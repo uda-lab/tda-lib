@@ -2388,3 +2388,12 @@ import TDA
 #print axioms TDA.Sheaf.BandConvolution.corrComparison_restr
 #print axioms TDA.Sheaf.BandConvolution.singleComparison_comp_fac
 #print axioms TDA.Sheaf.BandConvolution.corrSheaf_unitRes
+#print axioms TDA.Sheaf.BandConvolution.bandWindowSectionsIso
+#print axioms TDA.Sheaf.BandConvolution.bandWindowH0Edge
+#print axioms TDA.Sheaf.BandConvolution.bandWindowSectionsIso_homologyZero
+#print axioms TDA.Sheaf.BandConvolution.bandWindowSectionsIso_inv_fac
+#print axioms TDA.Sheaf.BandConvolution.bandWindowSectionsIso_restrict
+#print axioms TDA.Sheaf.BandConvolution.bandWindowSectionsIso_radius
+#print axioms TDA.Sheaf.BandConvolution.bandWindowSectionsIso_aug
+#print axioms TDA.Sheaf.BandConvolution.bandOpen_bandOpen
+#print axioms TDA.Sheaf.BandConvolution.bandWindowSectionsIso_comp

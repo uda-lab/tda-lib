@@ -10,6 +10,11 @@ cross-version compatibility promise.
 
 Changes on `develop` after v0.5.0; the next release version is undecided.
 
+- For an order-connected open `I` and a nonnegative radius `r`, `bandWindowSectionsIso`
+  identifies derived sections of the band convolution on `I` with derived sections of the
+  input on `bandOpen r I`. Its degree-zero formula recovers `H0TSectionsIso`. The comparison
+  commutes with window restriction, radius restriction, augmentation and band composition.
+
 - `hasConstructibleCohomology_boundedDirectImageRealizationHeight` gives constructibility
   at the sorted values of `vertexHeights`, and `hasConstructibleCohomology_realizationHeight`
   allows any stratification containing those heights. For two heights on the same complex,

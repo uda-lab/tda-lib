@@ -6195,6 +6195,31 @@ radius `0`, `(0, 1)` is unchanged (`bandOpen_zero_ioo`). `thickeningSectionsIoo 
 `ioo_quarter_le`) and `thickeningSectionsIoo_naturality` (naturality in `F`) check the two
 compatibilities.
 
+## Derived sections on thickened windows
+
+For a ring `k`, a nonnegative radius `r` and an order-connected open `I` of the real line,
+`TDA.Sheaf.BandWindowSections` gives the natural isomorphism `bandWindowSectionsIso`
+from `T k r ⋙ derivedSections k I` to `derivedSections k (bandOpen r I)`.
+It applies to bounded open intervals, both open rays, the whole line and the empty open.
+The coefficient can be any bounded-below derived sheaf of modules.
+
+- `bandWindowSectionsIso_homologyZero` recovers `H0TSectionsIso` through the degree-zero
+  map `bandWindowH0Edge` on a single sheaf.
+- `bandWindowSectionsIso_inv_fac` characterizes the inverse on cochain models by the
+  underived thickening formula and the correspondence comparison.
+- `bandWindowSectionsIso_restrict` identifies window restriction with restriction on the
+  thickenings. `bandWindowSectionsIso_radius` identifies a decrease of radius with restriction
+  to the smaller thickening. `bandWindowSectionsIso_aug` identifies augmentation with
+  restriction from the thickening to the original open.
+- In `TDA.Sheaf.BandWindowSectionsComp`, `bandOpen_bandOpen` identifies successive
+  thickenings with thickening by the sum. Under this equality, `bandWindowSectionsIso_comp`
+  identifies successive section comparisons with the comparison through `TComp`.
+
+The cochain comparisons in `TDA.Sheaf.BandIntervalMaps` are `corrComparison` for a
+correspondence and `corrSheaf` for a map between correspondences. `corrComparison_restr`
+relates them on cochain models, and `corrSheaf_unitRes` describes the effect on sections.
+`singleComparison_comp_fac` factors the comparison for successive functors on a single object.
+
 ## Degree-zero band convolution of interval sheaves
 
 `TDA.Sheaf.BandIntervalDegreeZero` works over a field `k` with the derived category

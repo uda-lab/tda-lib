@@ -49,3 +49,4 @@ import TDA.Sheaf.PLDirectImageBoundedExamples
 import TDA.Sheaf.SingularCochainsExamples
 import TDA.Sheaf.OpenDerivedSectionsExamples
 import TDA.Sheaf.PLConstructibleExamples
+import TDA.Sheaf.BandWindowSectionsExamples
