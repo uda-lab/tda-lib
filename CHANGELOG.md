@@ -10,6 +10,30 @@ cross-version compatibility promise.
 
 Changes on `develop` after v0.5.0; the next release version is undecided.
 
+- `openSections` and `openSectionsRestr` give evaluation and restriction on opens.
+  Evaluation is additive by `openSections_additive` and left exact by
+  `openSections_preservesFiniteLimits`.
+  `openSections_point_preservesFiniteColimits` gives exactness on the point.
+  `derivedSections` has derived restrictions
+  `derivedSectionsRestr` with `derivedSectionsRestr_id`, `derivedSectionsRestr_comp`,
+  and the termwise formula `derivedSectionsRestr_fac_app`.
+  `derivedSectionsH0Iso` and `derivedSectionsH0Iso_restrict` identify degree zero
+  and its restrictions on single sheaves. `acyclicClass_openSections` and
+  `isIso_derivedSections_comparison_of_isFlasque` compute derived sections on
+  flasque complexes. `derivedGlobalSectionsIso` and `derivedSectionsOpenIso` give
+  the comparisons to global sections on the point and on open subspaces.
+  `derivedSectionsPushforwardIso` identifies sections of a derived direct image with
+  sections on the preimage, with the model formula
+  `derivedSectionsPushforwardIso_inv_fac_app`, restriction law
+  `derivedSectionsPushforwardIso_restrict`, and composition law
+  `derivedSectionsPushforwardIso_comp`. The single-complex comparison laws are
+  `singlePlusFunctorCompIso_inv_app_ι_map`, `singlePlusFunctorCompIso_inv_app_comp`,
+  `singleRightDerivedComparison_naturality`,
+  and `homologyZero_single_comparison_naturality`.
+  The restriction and model equations can be postcomposed via
+  `derivedSectionsRestr_comp_assoc`, `derivedSectionsRestr_fac_app_assoc`,
+  `derivedSectionsH0Iso_restrict_assoc`, `derivedSectionsPushforwardIso_inv_fac_app_assoc`,
+  and `derivedSectionsPushforwardIso_restrict_assoc`.
 - Compact convex coordinate projections onto their images have invertible derived units.
   Closed embeddings have exact direct image. The restriction sequence for two closed
   pieces is short exact for constant coefficients.

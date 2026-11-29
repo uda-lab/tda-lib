@@ -1,4 +1,5 @@
 import TDA.Sheaf.BandIntervalDegreeZero
+import TDA.Sheaf.RightDerivedHomologyNaturality
 
 /-!
 # Degree-zero band convolution maps
@@ -16,21 +17,6 @@ open CategoryTheory CategoryTheory.Limits DerivedCategory TopologicalSpace Oppos
 namespace TDA.Sheaf.BandConvolution
 
 private abbrev Sh (k : Type) [Ring k] (X : TopCat.{0}) := X.Sheaf (ModuleCat.{0} k)
-
--- Apply degree-zero homology to a comparison of single-complex maps.
-private theorem singleHomology_naturality {C : Type*} [Category* C] [Abelian C]
-    [HasDerivedCategory C] {A B : C} {X Y : Plus C}
-    (f : A ⟶ B) (g : X ⟶ Y)
-    (c : (Plus.singleFunctor C 0).obj A ⟶ X)
-    (d : (Plus.singleFunctor C 0).obj B ⟶ Y)
-    (h : c ≫ g = (Plus.singleFunctor C 0).map f ≫ d) :
-    ((singleFunctorCompHomologyFunctorIsoPlus C 0).inv.app A ≫
-        (Plus.homologyFunctor C 0).map c) ≫ (Plus.homologyFunctor C 0).map g =
-      f ≫ (singleFunctorCompHomologyFunctorIsoPlus C 0).inv.app B ≫
-        (Plus.homologyFunctor C 0).map d := by
-  rw [Category.assoc, ← Functor.map_comp, h, Functor.map_comp]
-  have hn := (singleFunctorCompHomologyFunctorIsoPlus C 0).inv.naturality f
-  exact ((reassoc_of% hn) _).symm
 
 private theorem iso_hom_square {C : Type*} [Category* C] {A B A' B' : C}
     (e : A ≅ A') (d : B ≅ B') (f : A ⟶ B) (g : A' ⟶ B')
@@ -130,40 +116,6 @@ private theorem corrComparison_restr (j : X' ⟶ X) (p : X ⟶ Z) (q : X ⟶ W)
   exact congrArg (· ≫ corrComparison k (j ≫ p) (j ≫ q) K)
     ((Functor.map_comp Plus.Q _ _).symm.trans (congrArg Plus.Q.map ht.symm))
 
-private theorem singleCompInv_map {C D : Type*} [Category* C] [Category* D]
-    [Abelian C] [Abelian D] (F : C ⥤ D) [F.Additive] (A : C) :
-    (CochainComplex.Plus.ι D).map ((singlePlusFunctorCompIso F 0).inv.app A) =
-      (HomologicalComplex.singleMapHomologicalComplex F (ComplexShape.up ℤ) 0).inv.app A := by
-  simp [singlePlusFunctorCompIso, Functor.mapCochainComplexSingleFunctor]
-  rfl
-
-private theorem singleComp_inv {C D E : Type*} [Category* C] [Category* D] [Category* E]
-    [Abelian C] [Abelian D] [Abelian E] (F : C ⥤ D) (G : D ⥤ E)
-    [F.Additive] [G.Additive] (A : C) :
-    (singlePlusFunctorCompIso (F ⋙ G) 0).inv.app A =
-      (singlePlusFunctorCompIso G 0).inv.app (F.obj A) ≫
-        G.mapCochainComplexPlus.map ((singlePlusFunctorCompIso F 0).inv.app A) := by
-  apply (CochainComplex.Plus.ι E).map_injective
-  simp only [Functor.map_comp, singleCompInv_map]
-  have he : (CochainComplex.Plus.ι E).map
-      (G.mapCochainComplexPlus.map ((singlePlusFunctorCompIso F 0).inv.app A)) =
-      (G.mapHomologicalComplex (ComplexShape.up ℤ)).map
-        ((CochainComplex.Plus.ι D).map ((singlePlusFunctorCompIso F 0).inv.app A)) := rfl
-  rw [he, singleCompInv_map]
-  exact HomologicalComplex.singleMapHomologicalComplex_comp_inv_app F G (ComplexShape.up ℤ) 0 A
-
-private theorem singleTermwise_app {C D : Type*} [Category* C] [Category* D]
-    [Abelian C] [Abelian D] {F G : C ⥤ D} [F.Additive] [G.Additive] (τ : F ⟶ G) (A : C) :
-    (singlePlusFunctorCompIso F 0).inv.app A ≫
-      (NatTrans.mapCochainComplexPlus τ).app (singlePlus 0 A) =
-        (singlePlusFunctor D 0).map (τ.app A) ≫ (singlePlusFunctorCompIso G 0).inv.app A := by
-  apply (CochainComplex.Plus.ι D).map_injective
-  simp only [Functor.map_comp, singleCompInv_map]
-  change (HomologicalComplex.singleMapHomologicalComplex F (ComplexShape.up ℤ) 0).inv.app A ≫
-      (τ.mapHomologicalComplex _).app _ = _
-  rw [HomologicalComplex.natTransMapHomologicalComplex_app_single_obj, Iso.inv_hom_id_app_assoc]
-  rfl
-
 private def corrSingleComparison (p : X ⟶ Z) (q : X ⟶ W) (F : Sh k Z) :
     (Plus.singleFunctor _ 0).obj ((P p ⋙ Qf q).obj F) ⟶
       (pushforwardPlus k q).obj ((pullbackPlus k p).obj ((Plus.singleFunctor _ 0).obj F)) :=
@@ -184,7 +136,7 @@ private theorem singleComparison_comp_fac {C D E : Type*}
         (F.rightDerivedFunctorPlus ⋙ G.rightDerivedFunctorPlus).map
           ((singleFunctorIsoCompQPlus C 0).inv.app A) := by
   rw [singleRightDerivedFunctorPlusComparison_app, singleRightDerivedFunctorPlusComparison_app,
-    singleComp_inv]
+    singlePlusFunctorCompIso_inv_app_comp]
   let e := (singleFunctorIsoCompQPlus D 0).app (F.obj A)
   let d := (singlePlusFunctorCompIso F 0).inv.app A
   simp only [Functor.map_comp, Category.assoc, Functor.comp_obj, Functor.comp_map]
@@ -208,37 +160,13 @@ private theorem corrSingleComparison_fac (p : X ⟶ Z) (q : X ⟶ W) (F : Sh k Z
   rw [corrSingleComparison, corrComparison, Category.assoc]
   exact singleComparison_comp_fac (P p) (Qf q) F
 
-private theorem singleComparison_naturality {C D : Type*} [Category* C] [Category* D]
-    [Abelian C] [Abelian D] [HasDerivedCategory C] [HasDerivedCategory D]
-    {F G : C ⥤ D} [F.Additive] [G.Additive] {R S : Plus C ⥤ Plus D}
-    (τ : F ⟶ G) (ρ : R ⟶ S) (A : C)
-    (α : Plus.Q.obj (F.mapCochainComplexPlus.obj (singlePlus 0 A)) ⟶
-      R.obj (Plus.Q.obj (singlePlus 0 A)))
-    (β : Plus.Q.obj (G.mapCochainComplexPlus.obj (singlePlus 0 A)) ⟶
-      S.obj (Plus.Q.obj (singlePlus 0 A)))
-    (h : α ≫ ρ.app (Plus.Q.obj (singlePlus 0 A)) =
-      Plus.Q.map ((τ.mapCochainComplexPlus).app (singlePlus 0 A)) ≫ β) :
-    ((singleFunctorIsoCompQPlus D 0).hom.app (F.obj A) ≫
-      Plus.Q.map ((singlePlusFunctorCompIso F 0).inv.app A) ≫ α ≫
-      R.map ((singleFunctorIsoCompQPlus C 0).inv.app A)) ≫
-        ρ.app ((Plus.singleFunctor C 0).obj A) =
-      (Plus.singleFunctor D 0).map (τ.app A) ≫
-        (singleFunctorIsoCompQPlus D 0).hom.app (G.obj A) ≫
-        Plus.Q.map ((singlePlusFunctorCompIso G 0).inv.app A) ≫ β ≫
-        S.map ((singleFunctorIsoCompQPlus C 0).inv.app A) := by
-  simp only [Category.assoc]
-  rw [ρ.naturality, reassoc_of% h, ← Functor.map_comp_assoc, singleTermwise_app,
-    Functor.map_comp, Category.assoc]
-  have hn := (singleFunctorIsoCompQPlus D 0).hom.naturality (τ.app A)
-  exact ((reassoc_of% hn) _).symm
-
 private theorem corrSingleComparison_restr (j : X' ⟶ X) (p : X ⟶ Z) (q : X ⟶ W)
     (F : Sh k Z) :
     corrSingleComparison k p q F ≫ (corrRestr k j p q).app ((Plus.singleFunctor _ 0).obj F) =
       (Plus.singleFunctor _ 0).map ((corrSheaf k j p q).app F) ≫
         corrSingleComparison k (j ≫ p) (j ≫ q) F := by
   rw [corrSingleComparison_fac, corrSingleComparison_fac]
-  exact singleComparison_naturality (corrSheaf k j p q) (corrRestr k j p q) F _ _
+  exact singleRightDerivedComparison_naturality (corrSheaf k j p q) (corrRestr k j p q) F _ _
     (corrComparison_restr k j p q (singlePlus 0 F))
 
 private def derivedIdentityComparison (C : Type*) [Category* C] [Abelian C]
@@ -258,7 +186,7 @@ private theorem derivedIdentityComparison_single {C : Type*} [Category* C] [Abel
       (derivedIdentityComparison C).app ((Plus.singleFunctor C 0).obj A) = 𝟙 _ := by
   have hi : (singlePlusFunctorCompIso (𝟭 C) 0).inv.app A = 𝟙 _ := by
     apply (CochainComplex.Plus.ι C).map_injective
-    rw [singleCompInv_map, CategoryTheory.Functor.map_id]
+    rw [singlePlusFunctorCompIso_inv_app_ι_map, CategoryTheory.Functor.map_id]
     exact HomologicalComplex.singleMapHomologicalComplex_id_inv_app (ComplexShape.up ℤ) 0 A
   let e := (singleFunctorIsoCompQPlus C 0).app A
   let ρ := derivedIdentityComparison C
@@ -376,30 +304,6 @@ private theorem corrSheaf_unitRes (j : X' ⟶ X) (p : X ⟶ Z) (q : X ⟶ W)
       erw [Category.assoc, reassoc_of% hu, Category.assoc, hc]
       rfl
     _ = _ := (reassoc_of% he) _
-
-/-- The degree-zero comparison for additive left exact functors is natural in the functor.
-For `τ : F ⟶ G`, the map `H⁰(Rτ(X[0]))` corresponds to `τ.app X`. -/
-@[reassoc]
-theorem _root_.TDA.Sheaf.homologyZeroRightDerivedSingleIso_inv_naturality
-    {C D : Type*} [Category* C] [Category* D] [Abelian C] [Abelian D]
-    [HasDerivedCategory C] [HasDerivedCategory D] [EnoughInjectives C]
-    {F G : C ⥤ D} [F.Additive] [G.Additive] [PreservesFiniteLimits F] [PreservesFiniteLimits G]
-    (τ : F ⟶ G) (A : C) :
-    (homologyZeroRightDerivedSingleIso F).inv.app A ≫
-        (Plus.homologyFunctor D 0).map
-          (τ.rightDerivedFunctorPlus.app ((Plus.singleFunctor C 0).obj A)) =
-      τ.app A ≫ (homologyZeroRightDerivedSingleIso G).inv.app A := by
-  have h :
-      (singleRightDerivedFunctorPlusComparison F 0).app A ≫
-          τ.rightDerivedFunctorPlus.app ((Plus.singleFunctor C 0).obj A) =
-        (Plus.singleFunctor D 0).map (τ.app A) ≫
-          (singleRightDerivedFunctorPlusComparison G 0).app A := by
-    rw [singleRightDerivedFunctorPlusComparison_app, singleRightDerivedFunctorPlusComparison_app]
-    exact singleComparison_naturality τ τ.rightDerivedFunctorPlus A _ _
-      (τ.rightDerivedFunctorPlus_fac_app (singlePlus 0 A))
-  simp only [homologyZeroRightDerivedSingleIso_inv, toHomologyZeroRightDerivedSingle_app]
-  exact singleHomology_naturality _ _ _ _ h
-
 
 omit [HasDerivedCategory (Sh k X')] [HasDerivedCategory (Sh k W)] in
 private theorem derivedUnit_homology (q : X ⟶ Z) (F : Sh k Z) :
@@ -523,7 +427,7 @@ private theorem H0Restr_comparison {δ ε : ℝ} (h : δ ≤ ε) (F : Sh k realL
   have hs : corrSingleComparison k (p ε) (q ε) F ≫ r =
       (S₀).map a ≫ corrSingleComparison k (p δ) (q δ) F :=
     corrSingleComparison_restr k (incl h) (p ε) (q ε) F
-  have hn := singleHomology_naturality a r (corrSingleComparison k (p ε) (q ε) F)
+  have hn := homologyZero_single_comparison_naturality a r (corrSingleComparison k (p ε) (q ε) F)
     (corrSingleComparison k (p δ) (q δ) F) hs
   change _ ≫ (H₀).map r = a ≫ _
   rw [H0TIso_inv_app_eq, H0TIso_inv_app_eq]
