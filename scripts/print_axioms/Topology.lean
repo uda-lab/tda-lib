@@ -788,3 +788,6 @@ import TDA
 #print axioms TDA.Topology.Realization.isBasis_contractibleOpens
 #print axioms TDA.Topology.isBasis_contractibleOpens_of_isOpenEmbedding
 #print axioms TDA.Topology.Realization.isBasis_contractibleOpens_of_isOpen
+
+#print axioms TDA.Topology.Realization.metrizableSpace
+#print axioms TDA.Topology.paracompactSpace_subtype_of_pseudoMetrizable

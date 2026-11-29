@@ -7504,6 +7504,45 @@ sheaf concentrated in degree zero with the complex of singular cochain sheaves.
 open interval preimages of continuous heights. The fixtures use rational coefficients on
 a point, a segment, and the preimage of `(0, 1)` under its affine height.
 
+### Derived sections from singular cochains
+
+For a commutative ring, ordinary cochains extend by zero on the simplex basis
+(`surjective_restrict`). On a paracompact R₁ open, `surjective_toSheafComplex_app` lifts
+every section to a cochain. The germ of its image is given by `stalkIso_hom_germ`, and
+`toSheafComplex_app_eq_zero_iff` identifies the kernel with the locally zero cochains.
+On an R₁ space with paracompact opens, `isFlasque_sheafComplex` gives flasqueness in every degree.
+
+Over a field, `sectionsMap` compares ordinary cochains to sections as complexes on opens
+(`sectionsMap_f`). The kernel is the union over open covers of the kernels of
+`smallCochainRestriction` (`sectionsMap_eq_zero_iff_exists_cover`).
+The vanishing test `smallCochainRestriction_eq_zero_iff` uses ordinary restriction to
+each member. The kernel complex is acyclic on any open (`acyclic_kernel_sectionsMap`).
+The comparison is a quasi-isomorphism on a paracompact R₁ open (`quasiIso_sectionsMap`).
+The induced isomorphism on cohomology is `sectionsCohomologyIso` (`sectionsCohomologyIso_hom`).
+
+If the contractible opens form a basis, `resolutionIso` identifies the constant sheaf
+in degree zero with the localization of the bounded below complex `resolutionPlus`.
+With R₁ separation and paracompact opens, `flasqueSectionsIso` computes derived sections
+on the resolution. Its map and its restriction square are `flasqueSectionsIso_hom` and
+`flasqueSectionsIso_restrict`. The resulting identifications `derivedSectionsCochainIso`
+and `derivedSectionsDualIso` give singular cohomology and the dual of singular homology.
+The maps on nested opens are cochain pullback and the transpose of inclusion on homology
+(`derivedSectionsCochainIso_restrict`, `derivedSectionsDualIso_restrict`).
+The pairing evaluates a cocycle on a cycle (`derivedSectionsDualIso_apply`).
+
+For finite vertex labels, `Realization.metrizableSpace` supplies metrizability and
+`paracompactSpace_subtype_of_pseudoMetrizable` supplies paracompactness on subspaces.
+For a realization height, `heightSectionsDualIso` computes the cohomology of its derived
+direct image on any real open. `heightIntervalDualIso` gives the value on the interval
+singular homology functor. Their restriction formulas are `heightSectionsDualIso_restrict`
+and `heightIntervalDualIso_restrict`. The fixtures give vanishing in positive degrees
+on a point and restrict from `(0, 1)` to `(1/4, 3/4)` on the segment with endpoint heights
+zero and one.
+
+Each restriction square can be postcomposed using `flasqueSectionsIso_restrict_assoc`,
+`derivedSectionsCochainIso_restrict_assoc`, `derivedSectionsDualIso_restrict_assoc`,
+`heightSectionsDualIso_restrict_assoc`, or `heightIntervalDualIso_restrict_assoc`.
+
 ### Finite-tree realizations and quotient comparison
 
 For a leaf `ℓ` of `G : SimpleGraph V` with neighbour `m`, `leafHomotopyEquiv` is a homotopy
