@@ -1468,6 +1468,13 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   along square inclusions commutes with it. On the analytic circle with imaginary-part
   height, `circle_boundary_pairing_one` evaluates both sides of the equation to one over ℚ.
 
+- For finite PL heights over a field, `finiteDimensional_realizationHeight_window` and
+  `finite_intervalSingularHomology_realizationHeight` give finite-dimensional cohomology
+  and homology on every open interval, including rays, the full line, and the empty set.
+  `heightIntervalHomologyIso` identifies the covariant homology system with the dual of
+  derived sections. Evaluation transposes interval restrictions, both perturbation maps,
+  and the three Mayer–Vietoris arrows, with positive boundary sign.
+
 ## v0.5.0
 
 Published 2026-11-25. [Release notes](https://github.com/uda-lab/tda-lib/releases/tag/v0.5.0)

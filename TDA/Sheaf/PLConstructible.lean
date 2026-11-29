@@ -103,6 +103,17 @@ private theorem window_biprod (P Q : Plus Sh) (hP : windowProperty k i P)
 
 variable {K : PreAbstractSimplicialComplex V} {A : Finset V}
 
+private theorem finite_window_face (hA : A ∈ K) (h : V → ℝ) (hU : (U : Set ℝ).OrdConnected)
+    [HasDerivedCategory.{1} ((TopCat.of (closedFace K A)).Sheaf Mod)] (n : ℤ) :
+    Module.Finite k ((Plus.homologyFunctor Mod n).obj ((derivedSections k U).obj
+      ((pushforwardPlus k (closedFaceHeight K A h)).obj (constantCoefficients k _)))) := by
+  by_cases hn : n = 0
+  · subst n
+    by_cases hu : ((U : Set ℝ) ∩ range (closedFaceHeight K A h)).Nonempty
+    · exact Module.Finite.equiv (closedFaceWindowH0Iso k hA h U hU hu).toLinearEquiv.symm
+    · exact finite_of_zero k (isZero_closedFaceWindowH0 k hA h U hu)
+  · exact finite_of_zero k (isZero_closedFaceWindow_of_ne k hA h U hU hn)
+
 private theorem window_face (hA : A ∈ K) (h : V → ℝ) {S : Finset ℝ}
     (hs : ∀ v ∈ A, h v ∈ S) (hU : IsBasicOpen S U) (hW : IsBasicOpen S W)
     (he : (U : Set ℝ) ∩ S = (W : Set ℝ) ∩ S)
@@ -110,13 +121,7 @@ private theorem window_face (hA : A ∈ K) (h : V → ℝ) {S : Finset ℝ}
     windowProperty k i ((pushforwardPlus k (closedFaceHeight K A h)).obj
       (constantCoefficients k _)) := by
   constructor
-  · intro _ n
-    by_cases hn : n = 0
-    · subst n
-      by_cases hu : ((U : Set ℝ) ∩ range (closedFaceHeight K A h)).Nonempty
-      · exact Module.Finite.equiv (closedFaceWindowH0Iso k hA h U hU.2.1 hu).toLinearEquiv.symm
-      · exact finite_of_zero k (isZero_closedFaceWindowH0 k hA h U hu)
-    · exact finite_of_zero k (isZero_closedFaceWindow_of_ne k hA h U hU.2.1 hn)
+  · exact fun _ n => finite_window_face k hA h hU.2.1 n
   · rw [Plus.isIso_iff]
     intro n
     by_cases hn : n = 0
@@ -207,9 +212,10 @@ theorem closedFace_cover_induction (K : PreAbstractSimplicialComplex V)
       Finset.Subset.refl _⟩⟩
   exact hull ▸ aux all (fun _ ha => K.faces.toFinite.mem_toFinset.mp ha) Finset.univ
 
-private theorem windows_realizationHeight (K : PreAbstractSimplicialComplex V) (h : V → ℝ)
-    {S : Finset ℝ} (hs : ∀ v, h v ∈ S) (hU : IsBasicOpen S U) (hW : IsBasicOpen S W)
-    (he : (U : Set ℝ) ∩ S = (W : Set ℝ) ∩ S)
+private theorem windows_of_faces (K : PreAbstractSimplicialComplex V) (h : V → ℝ)
+    (faces : ∀ A ∈ K, ∀ [HasDerivedCategory.{1} ((TopCat.of (closedFace K A)).Sheaf Mod)],
+      windowProperty k i ((pushforwardPlus k (closedFaceHeight K A h)).obj
+        (constantCoefficients k _)))
     [HasDerivedCategory.{1} ((TopCat.of (Realization K)).Sheaf Mod)] :
     windowProperty k i ((pushforwardPlus k (realizationHeight K h)).obj
       (constantCoefficients k _)) := by
@@ -230,7 +236,7 @@ private theorem windows_realizationHeight (K : PreAbstractSimplicialComplex V) (
       have w : e ≫ realizationHeight K h = j.hom ≫ closedFaceHeight K A h := TopCat.ext fun _ => rfl
       exact window_of_iso k i ((eqToIso (congrArg (pushforwardPlus k) w)).app _ ≪≫
         directImageConstantCompIso k j.hom (closedFaceHeight K A h))
-        (window_face k i hA h (fun v _ => hs v) hU hW he)
+        (faces A hA)
     · intro B C hB hC pB pC pBC X _ e hE hr
       let f := e ≫ realizationHeight K h
       have restrict (D : Set Z) (sub : D ⊆ B ∪ C) (pD : Q D)
@@ -259,7 +265,8 @@ theorem isIso_realizationHeight_basicWindow_restrict (K : PreAbstractSimplicialC
     [HasDerivedCategory.{1} ((TopCat.of (Realization K)).Sheaf Mod)] :
     IsIso ((derivedSectionsRestr k i).app
       ((pushforwardPlus k (realizationHeight K h)).obj (constantCoefficients k _))) :=
-  (windows_realizationHeight k i K h hs hU hW he).2
+  (windows_of_faces k i K h (fun _ hA _ =>
+    window_face k i hA h (fun v _ => hs v) hU hW he)).2
 
 end Ring
 
@@ -268,6 +275,19 @@ section Field
 variable [Field k] [HasDerivedCategory.{1} (ModuleCat.{0} k)]
   [HasDerivedCategory.{1} (realLine.Sheaf (ModuleCat.{0} k))]
 
+/-- On every order-connected open of the line, the derived sections of a finite PL
+direct image have finite-dimensional cohomology in every integer degree. -/
+theorem finiteDimensional_realizationHeight_window (K : PreAbstractSimplicialComplex V)
+    (h : V → ℝ) {U : Opens realLine} (hU : (U : Set ℝ).OrdConnected)
+    [HasDerivedCategory.{1} ((TopCat.of (Realization K)).Sheaf Mod)] (n : ℤ) :
+    FiniteDimensional k ((Plus.homologyFunctor Mod n).obj ((derivedSections k U).obj
+      ((pushforwardPlus k (realizationHeight K h)).obj (constantCoefficients k _)))) := by
+  apply (windows_of_faces k (le_refl U) K h ?_).1 inferInstance n
+  intro A hA inst
+  refine ⟨fun _ j => finite_window_face k hA h hU j, ?_⟩
+  rw [derivedSectionsRestr_id]
+  infer_instance
+
 /-- On each basic window for the vertex heights, the PL direct image has
 finite-dimensional derived sections in every degree. -/
 theorem finiteDimensional_realizationHeight_basicWindow (K : PreAbstractSimplicialComplex V)
@@ -275,7 +295,8 @@ theorem finiteDimensional_realizationHeight_basicWindow (K : PreAbstractSimplici
     [HasDerivedCategory.{1} ((TopCat.of (Realization K)).Sheaf Mod)] (n : ℤ) :
     FiniteDimensional k ((Plus.homologyFunctor Mod n).obj ((derivedSections k U).obj
       ((pushforwardPlus k (realizationHeight K h)).obj (constantCoefficients k _)))) :=
-  (windows_realizationHeight k (le_refl U) K h hs hU hU rfl).1 inferInstance n
+  (windows_of_faces k (le_refl U) K h (fun _ hA _ =>
+    window_face k _ hA h (fun v _ => hs v) hU hU rfl)).1 inferInstance n
 
 open TDA.Sheaf.RealConstructible
 
