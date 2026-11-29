@@ -5,7 +5,7 @@ import Mathlib.CategoryTheory.Limits.Preserves.SigmaConst
 import Mathlib.Topology.Category.TopCat.EpiMono
 
 /-!
-# Small singular chains of a pair of subsets
+# Small singular chains of families of subsets
 
 For a space `Y : TopCat.{u}` and a subset `s`, `simplicesIn s` is the subcomplex of the singular
 simplicial set `TopCat.toSSet.obj Y` formed by the singular simplices whose image lies in `s`
@@ -15,14 +15,19 @@ subspace, so `singularChainsSubsetIso s R` identifies the singular chains of `s`
 `simplicesIn s`. More generally, `range_toSSet_map_eq_simplicesIn` computes the range of
 `TopCat.toSSet.map g` for an embedding `g`.
 
+For an indexed family `U`, `smallSimplicesCover U` consists of the singular simplices lying
+in a single member. Refinement gives an inclusion of subcomplexes, and a continuous map
+carrying each member into a target member induces `smallChainsCoverMap`, which commutes with
+the inclusions `smallChainsCoverι` into singular chains.
+
 For two subsets `s` and `t`, `smallSimplices s t = simplicesIn s ⊔ simplicesIn t` consists of the
 singular simplices lying wholly in `s` or wholly in `t` (`mem_smallSimplices_iff`), and
 `simplicesIn_inter` identifies `simplicesIn (s ∩ t)` with `simplicesIn s ⊓ simplicesIn t`.
 `smallChains s t R` is the chain complex of `smallSimplices s t` with coefficients `R`, and
 `smallChainsι s t R` its inclusion into all singular chains of `Y`, a monomorphism.
 
-No openness or other assumption on `s` and `t` is made here. The short exact Mayer–Vietoris
-sequence of small chains is in `TDA.Topology.SingularMayerVietoris`.
+The constructions apply to arbitrary subsets. The short exact Mayer–Vietoris sequence of
+small chains is in `TDA.Topology.SingularMayerVietoris`.
 -/
 
 open CategoryTheory Limits AlgebraicTopology Opposite
@@ -101,6 +106,54 @@ theorem mem_smallSimplices_iff {Y : TopCat.{u}} (s t : Set Y) {n : SimplexCatego
   change σ ∈ (simplicesIn s).obj n ∨ σ ∈ (simplicesIn t).obj n ↔ _
   rw [mem_simplicesIn_iff, mem_simplicesIn_iff]
 
+/-- Singular simplices whose image lies in one member of the family `U`. -/
+noncomputable def smallSimplicesCover {X : TopCat.{u}} {ι : Sort*} (U : ι → Set X) :
+    (TopCat.toSSet.obj X).Subcomplex :=
+  ⨆ i, simplicesIn (U i)
+
+/-- A simplex is small for `U` exactly when its image lies in some `U i`. -/
+theorem mem_smallSimplicesCover_iff {X : TopCat.{u}} {ι : Sort*} (U : ι → Set X)
+    {n : SimplexCategoryᵒᵖ} (σ : (TopCat.toSSet.obj X).obj n) :
+    σ ∈ (smallSimplicesCover U).obj n ↔ ∃ i, Set.range (X.toSSetObjEquiv n σ) ⊆ U i := by
+  simp only [smallSimplicesCover, Subfunctor.iSup_obj, Set.mem_iUnion, mem_simplicesIn_iff]
+
+/-- If each member of `U` is contained in some member of `V`, every `U)-small simplex is
+`V)-small. -/
+theorem smallSimplicesCover_mono {X : TopCat.{u}} {ι κ : Sort*}
+    {U : ι → Set X} {V : κ → Set X} (h : ∀ i, ∃ j, U i ⊆ V j) :
+    smallSimplicesCover U ≤ smallSimplicesCover V := by
+  refine iSup_le fun i => ?_
+  obtain ⟨j, hij⟩ := h i
+  exact (simplicesIn_mono hij).trans (le_iSup (fun j => simplicesIn (V j)) j)
+
+/-- The small simplices for two subsets are those for the family indexed by `Bool`. -/
+theorem smallSimplices_eq_smallSimplicesCover {X : TopCat.{u}} (s t : Set X) :
+    smallSimplices s t = smallSimplicesCover (fun b : Bool => cond b s t) := by
+  simp only [smallSimplices, smallSimplicesCover, iSup_bool_eq, Bool.cond_true, Bool.cond_false]
+
+/-- A simplex whose image is contained in the image of a small simplex is also small. -/
+theorem simplicesIn_range_le_smallSimplicesCover {X : TopCat.{u}} {ι : Sort*} (U : ι → Set X)
+    {n : SimplexCategoryᵒᵖ} (σ : (TopCat.toSSet.obj X).obj n)
+    (hσ : σ ∈ (smallSimplicesCover U).obj n) :
+    simplicesIn (Set.range (X.toSSetObjEquiv n σ)) ≤ smallSimplicesCover U := by
+  obtain ⟨i, hi⟩ := (mem_smallSimplicesCover_iff U σ).1 hσ
+  exact (simplicesIn_mono hi).trans (le_iSup (fun i => simplicesIn (U i)) i)
+
+/-- Post-composition carries small simplices to small simplices when the map sends each
+source member into the corresponding target member. -/
+theorem range_le_smallSimplicesCover {X Y : TopCat.{u}} {ι κ : Sort*}
+    {U : ι → Set X} {V : κ → Set Y} (f : X ⟶ Y) (φ : ι → κ)
+    (h : ∀ i, f '' U i ⊆ V (φ i)) :
+    SSet.Subcomplex.range ((smallSimplicesCover U).ι ≫ TopCat.toSSet.map f) ≤
+      smallSimplicesCover V := by
+  rintro n _ ⟨σ, rfl⟩
+  obtain ⟨i, hi⟩ := (mem_smallSimplicesCover_iff U σ.1).1 σ.2
+  change (TopCat.toSSet.map f).app n σ.1 ∈ (smallSimplicesCover V).obj n
+  rw [mem_smallSimplicesCover_iff, toSSetObjEquiv_map]
+  refine ⟨φ i, ?_⟩
+  rintro _ ⟨x, rfl⟩
+  exact h i ⟨_, hi ⟨x, rfl⟩, rfl⟩
+
 instance mono_toSSet_map_subsetIncl {Y : TopCat.{u}} (s : Set Y) :
     Mono (TopCat.toSSet.map (subsetIncl s)) := by
   have : Mono (subsetIncl s) := (TopCat.mono_iff_injective _).2 Subtype.val_injective
@@ -156,6 +209,35 @@ noncomputable abbrev smallChainsι {Y : TopCat.{u}} (s t : Set Y) (R : C) :
     smallChains s t R ⟶ ((singularChainComplexFunctor C).obj R).obj Y :=
   SSet.chainComplexMap (smallSimplices s t).ι R
 
+/-- Chains of small simplices for the family `U`, with coefficients `R`. -/
+noncomputable abbrev smallChainsCover {X : TopCat.{u}} {ι : Sort*} (U : ι → Set X) (R : C) :
+    ChainComplex C ℕ :=
+  (smallSimplicesCover U : SSet.{u}).chainComplex R
+
+/-- The inclusion of small chains for `U` into all singular chains. -/
+noncomputable abbrev smallChainsCoverι {X : TopCat.{u}} {ι : Sort*} (U : ι → Set X) (R : C) :
+    smallChainsCover U R ⟶ ((singularChainComplexFunctor C).obj R).obj X :=
+  SSet.chainComplexMap (smallSimplicesCover U).ι R
+
+/-- The map on small chains induced by a map carrying each source member into a target member. -/
+noncomputable def smallChainsCoverMap {X Y : TopCat.{u}} {ι κ : Sort*}
+    {U : ι → Set X} {V : κ → Set Y} (R : C) (f : X ⟶ Y) (φ : ι → κ)
+    (h : ∀ i, f '' U i ⊆ V (φ i)) : smallChainsCover U R ⟶ smallChainsCover V R :=
+  SSet.chainComplexMap (SSet.Subcomplex.lift _ (range_le_smallSimplicesCover f φ h)) R
+
+/-- The map on small chains commutes with the inclusions into singular chains. -/
+@[reassoc (attr := simp)]
+theorem smallChainsCoverMap_comp_ι {X Y : TopCat.{u}} {ι κ : Sort*}
+    {U : ι → Set X} {V : κ → Set Y} (R : C) (f : X ⟶ Y) (φ : ι → κ)
+    (h : ∀ i, f '' U i ⊆ V (φ i)) :
+    smallChainsCoverMap R f φ h ≫ smallChainsCoverι V R =
+      smallChainsCoverι U R ≫ ((singularChainComplexFunctor C).obj R).map f := by
+  change ((SSet.chainComplexFunctor C).obj R).map _ ≫
+      ((SSet.chainComplexFunctor C).obj R).map (smallSimplicesCover V).ι =
+    ((SSet.chainComplexFunctor C).obj R).map (smallSimplicesCover U).ι ≫
+      ((SSet.chainComplexFunctor C).obj R).map (TopCat.toSSet.map f)
+  rw [← Functor.map_comp, ← Functor.map_comp, SSet.Subcomplex.lift_ι]
+
 /-- The singular chains of the subspace `s` are the chains of the subcomplex `simplicesIn s`. -/
 noncomputable def singularChainsSubsetIso {Y : TopCat.{u}} (s : Set Y) (R : C) :
     ((singularChainComplexFunctor C).obj R).obj (TopCat.of s) ≅
@@ -195,6 +277,11 @@ instance mono_chainComplexMap_ι {X : SSet.{u}} (A : X.Subcomplex) (R : C) :
 instance mono_smallChainsι {Y : TopCat.{u}} (s t : Set Y) (R : C) : Mono (smallChainsι s t R) :=
   HomologicalComplex.mono_of_mono_f _ fun n =>
     inferInstanceAs (Mono ((sigmaConst.obj R).map ((smallSimplices s t).ι.app (op ⦋n⦌))))
+
+/-- The inclusion of small chains for an indexed family is a monomorphism. -/
+instance mono_smallChainsCoverι {X : TopCat.{u}} {ι : Sort*} (U : ι → Set X) (R : C) :
+    Mono (smallChainsCoverι U R) :=
+  mono_chainComplexMap_ι (smallSimplicesCover U) R
 
 end Mono
 

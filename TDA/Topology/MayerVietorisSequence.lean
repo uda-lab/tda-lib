@@ -288,17 +288,11 @@ private theorem range_le_smallSimplices {s t : Set X} {s' t' : Set Y} (hs : Set.
     (ht : Set.MapsTo f t t') :
     SSet.Subcomplex.range ((smallSimplices s t).ι ≫ TopCat.toSSet.map f) ≤
       smallSimplices s' t' := by
-  rintro m _ ⟨σ, rfl⟩
-  have hσ := (mem_smallSimplices_iff s t σ.1).1 σ.2
-  change (TopCat.toSSet.map f).app m σ.1 ∈ (smallSimplices s' t').obj m
-  rw [mem_smallSimplices_iff, toSSetObjEquiv_map]
-  rcases hσ with hσ | hσ
-  · left
-    rintro _ ⟨p, rfl⟩
-    exact hs (hσ ⟨p, rfl⟩)
-  · right
-    rintro _ ⟨p, rfl⟩
-    exact ht (hσ ⟨p, rfl⟩)
+  rw [smallSimplices_eq_smallSimplicesCover s t, smallSimplices_eq_smallSimplicesCover s' t']
+  refine range_le_smallSimplicesCover f id fun b => ?_
+  cases b
+  · exact Set.image_subset_iff.2 ht
+  · exact Set.image_subset_iff.2 hs
 
 /-- The restriction of `TopCat.toSSet.map f` to the simplices lying in `A`. -/
 private def simplicesInMap {A : Set X} {A' : Set Y} (hA : Set.MapsTo f A A') :

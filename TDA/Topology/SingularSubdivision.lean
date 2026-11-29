@@ -29,11 +29,10 @@ obtained in the same way from the affine homotopy `affineSubdivisionHomotopy` of
 
 Both preserve every subcomplex `A` of singular simplices that contains, with each simplex, all
 singular simplices with image inside its image (`exists_singularSubdivision_f_lift`,
-`exists_singularSubdivisionHomotopy_hom_lift`); the small simplices of two subsets form such a
-subcomplex. For complexes of modules over a ring `k`, this gives the element-wise hypotheses of
-`quasiIso_of_iterate_mem` for the inclusion of small chains
-(`singularSubdivision_f_apply_mem_range_smallChainsι`,
-`singularSubdivisionHomotopy_hom_apply_mem_range_smallChainsι`).
+`exists_singularSubdivisionHomotopy_hom_lift`); the small simplices of an indexed family form
+such a subcomplex. With module coefficients, `singularSubdivision_f_apply_mem_range` and
+`singularSubdivisionHomotopy_hom_apply_mem_range` give the corresponding element-wise
+hypotheses of `quasiIso_of_iterate_mem`.
 -/
 
 namespace TDA.Topology
@@ -408,37 +407,62 @@ image in its image. -/
 theorem simplicesIn_range_le_smallSimplices {X : TopCat.{u}} (s t : Set X) (n : ℕ)
     (σ : (TopCat.toSSet.obj X) _⦋n⦌) (hσ : σ ∈ (smallSimplices s t).obj (op ⦋n⦌)) :
     simplicesIn (Set.range (X.toSSetObjEquiv _ σ)) ≤ smallSimplices s t := by
-  rcases (mem_smallSimplices_iff s t σ).1 hσ with h | h
-  · exact (simplicesIn_mono h).trans le_sup_left
-  · exact (simplicesIn_mono h).trans le_sup_right
+  rw [smallSimplices_eq_smallSimplicesCover] at hσ ⊢
+  exact simplicesIn_range_le_smallSimplicesCover _ σ hσ
 
 section ModuleCat
 
-variable {k : Type u} [Ring k] {X : TopCat.{u}} (s t : Set X) (M : ModuleCat.{u} k)
+variable {k : Type u} [Ring k] {X : TopCat.{u}}
 
-/-- Singular subdivision carries small chains to small chains, element-wise (the hypothesis `hS`
-of `quasiIso_of_iterate_mem`). -/
-theorem singularSubdivision_f_apply_mem_range_smallChainsι (n : ℕ)
-    (a : (smallChains s t M).X n) :
-    ((singularSubdivision M X).f n).hom (((smallChainsι s t M).f n).hom a) ∈
-      LinearMap.range ((smallChainsι s t M).f n).hom := by
-  obtain ⟨g, hg⟩ := exists_singularSubdivision_f_lift M (smallSimplices s t)
-    (simplicesIn_range_le_smallSimplices s t) n
+section
+
+variable (M : ModuleCat.{u} k) (A : (TopCat.toSSet.obj X).Subcomplex)
+  (hA : ∀ (n : ℕ) (σ : (TopCat.toSSet.obj X) _⦋n⦌), σ ∈ A.obj (op ⦋n⦌) →
+    simplicesIn (Set.range (X.toSSetObjEquiv _ σ)) ≤ A)
+
+include hA in
+/-- If `A` contains all simplices whose images lie in those of its simplices, singular
+subdivision sends chains in the image of its inclusion to chains in that image. -/
+theorem singularSubdivision_f_apply_mem_range (n : ℕ) (a : ((A : SSet.{u}).chainComplex M).X n) :
+    ((singularSubdivision M X).f n).hom (((SSet.chainComplexMap A.ι M).f n).hom a) ∈
+      LinearMap.range ((SSet.chainComplexMap A.ι M).f n).hom := by
+  obtain ⟨g, hg⟩ := exists_singularSubdivision_f_lift M A hA n
   exact ⟨g.hom a, congrArg (fun φ => φ.hom a) hg⟩
 
-/-- The subdivision homotopy carries small chains to small chains, element-wise (the hypothesis
-`hT` of `quasiIso_of_iterate_mem`). -/
-theorem singularSubdivisionHomotopy_hom_apply_mem_range_smallChainsι (n m : ℕ)
-    (a : (smallChains s t M).X n) :
-    ((singularSubdivisionHomotopy M X).hom n m).hom (((smallChainsι s t M).f n).hom a) ∈
-      LinearMap.range ((smallChainsι s t M).f m).hom := by
+include hA in
+/-- If `A` contains all simplices whose images lie in those of its simplices, the subdivision
+homotopy sends chains in the image of its inclusion to chains in that image. -/
+theorem singularSubdivisionHomotopy_hom_apply_mem_range (n m : ℕ)
+    (a : ((A : SSet.{u}).chainComplex M).X n) :
+    ((singularSubdivisionHomotopy M X).hom n m).hom
+        (((SSet.chainComplexMap A.ι M).f n).hom a) ∈
+      LinearMap.range ((SSet.chainComplexMap A.ι M).f m).hom := by
   by_cases hnm : n + 1 = m
   · subst hnm
-    obtain ⟨g, hg⟩ := exists_singularSubdivisionHomotopy_hom_lift M (smallSimplices s t)
-      (simplicesIn_range_le_smallSimplices s t) n
+    obtain ⟨g, hg⟩ := exists_singularSubdivisionHomotopy_hom_lift M A hA n
     exact ⟨g.hom a, congrArg (fun φ => φ.hom a) hg⟩
   · rw [(singularSubdivisionHomotopy M X).zero n m hnm]
     exact Submodule.zero_mem _
+
+end
+
+variable (s t : Set X) (M : ModuleCat.{u} k)
+
+/-- Singular subdivision carries small chains of two subsets to small chains. -/
+theorem singularSubdivision_f_apply_mem_range_smallChainsι (n : ℕ)
+    (a : (smallChains s t M).X n) :
+    ((singularSubdivision M X).f n).hom (((smallChainsι s t M).f n).hom a) ∈
+      LinearMap.range ((smallChainsι s t M).f n).hom :=
+  singularSubdivision_f_apply_mem_range M (smallSimplices s t)
+    (simplicesIn_range_le_smallSimplices s t) n a
+
+/-- The subdivision homotopy carries small chains of two subsets to small chains. -/
+theorem singularSubdivisionHomotopy_hom_apply_mem_range_smallChainsι (n m : ℕ)
+    (a : (smallChains s t M).X n) :
+    ((singularSubdivisionHomotopy M X).hom n m).hom (((smallChainsι s t M).f n).hom a) ∈
+      LinearMap.range ((smallChainsι s t M).f m).hom :=
+  singularSubdivisionHomotopy_hom_apply_mem_range M (smallSimplices s t)
+    (simplicesIn_range_le_smallSimplices s t) n m a
 
 end ModuleCat
 

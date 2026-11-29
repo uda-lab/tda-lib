@@ -763,3 +763,25 @@ import TDA
 #print axioms TDA.Topology.DualCochains.homologyDualCohomologyEquiv
 #print axioms TDA.Topology.DualCochains.homologyDualCohomologyEquiv_apply
 #print axioms TDA.Topology.DualCochains.homologyDualCohomologyEquiv_naturality
+
+-- Small singular chains for an indexed family of subsets.
+#print axioms TDA.Topology.smallSimplicesCover
+#print axioms TDA.Topology.mem_smallSimplicesCover_iff
+#print axioms TDA.Topology.smallSimplicesCover_mono
+#print axioms TDA.Topology.smallSimplices_eq_smallSimplicesCover
+#print axioms TDA.Topology.simplicesIn_range_le_smallSimplicesCover
+#print axioms TDA.Topology.range_le_smallSimplicesCover
+#print axioms TDA.Topology.smallChainsCover
+#print axioms TDA.Topology.smallChainsCoverι
+#print axioms TDA.Topology.mono_smallChainsCoverι
+#print axioms TDA.Topology.smallChainsCoverMap
+#print axioms TDA.Topology.smallChainsCoverMap_comp_ι
+#print axioms TDA.Topology.smallChainsCoverMap_comp_ι_assoc
+#print axioms TDA.Topology.singularSubdivision_f_apply_mem_range
+#print axioms TDA.Topology.singularSubdivisionHomotopy_hom_apply_mem_range
+#print axioms TDA.Topology.exists_iterate_singularSubdivision_ιChainComplex_mem_range_cover
+#print axioms TDA.Topology.exists_iterate_singularSubdivision_mem_range_smallChainsCoverι
+#print axioms TDA.Topology.quasiIso_smallChainsCoverι
+#print axioms TDA.Topology.SmallChainsQuasiIsoExamples.integerInterval
+#print axioms TDA.Topology.SmallChainsQuasiIsoExamples.iUnion_interior_integerInterval
+#print axioms TDA.Topology.SmallChainsQuasiIsoExamples.quasiIso_smallChainsCoverι_integerInterval

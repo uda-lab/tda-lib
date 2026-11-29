@@ -7304,11 +7304,12 @@ compatibility (`toSingularChains_comp_singularSubdivisionHomotopy_hom`) and natu
 
 For a subcomplex `A` of singular simplices that contains, with each simplex, every singular
 simplex with image in its image, the subdivision and the homotopy factor through the chains of
-`A` (`exists_singularSubdivision_f_lift`, `exists_singularSubdivisionHomotopy_hom_lift`);
-`simplicesIn_range_le_smallSimplices` shows that the small simplices of two subsets form such a
-subcomplex. Over a ring `k`, `singularSubdivision_f_apply_mem_range_smallChainsι` and
-`singularSubdivisionHomotopy_hom_apply_mem_range_smallChainsι` are the hypotheses `hS` and `hT`
-of `quasiIso_of_iterate_mem` for `smallChainsι s t M`. `TDA.Topology.SingularSubdivisionExamples`
+`A` (`exists_singularSubdivision_f_lift`, `exists_singularSubdivisionHomotopy_hom_lift`).
+For module coefficients, `singularSubdivision_f_apply_mem_range` and
+`singularSubdivisionHomotopy_hom_apply_mem_range` give the two image preservation hypotheses
+of `quasiIso_of_iterate_mem`. The small simplices of an indexed family, or of two subsets, form
+such a subcomplex by `simplicesIn_range_le_smallSimplicesCover` and
+`simplicesIn_range_le_smallSimplices`. `TDA.Topology.SingularSubdivisionExamples`
 (imported by `TDA.Topology.Examples`) shows, over any ring, that a singular segment subdivides to
 its two half-segments from the midpoint with signs `+` towards `v₁` and `-` towards `v₀`
 (`singularSubdivision_segment`, `halfSegment_apply_zero`, `halfSegment_apply_one`), that the
@@ -7317,26 +7318,37 @@ boundary is preserved (`singularSubdivision_segment_d`), and one naturality inst
 
 ### Small chains of a cover and the Mayer–Vietoris sequence
 
-`TDA.Topology.SmallChainsQuasiIso` (#1190, imported by `TDA.Topology`, namespace `TDA.Topology`)
-proves that small chains compute singular homology. For subsets `s` and `t` of `X : TopCat.{u}`
-with `interior s ∪ interior t = Set.univ` and coefficients in any module `M : ModuleCat.{u} k`
-over a ring `k : Type u`, `quasiIso_smallChainsι s t M h : QuasiIso (smallChainsι s t M)`. It
-applies `quasiIso_of_iterate_mem` to `singularSubdivision` and `singularSubdivisionHomotopy`; the
-remaining hypothesis is proved in three steps.
+`smallSimplicesCover U` is the subcomplex of singular simplices whose images lie in a single
+member of a family `U : ι → Set X` (`mem_smallSimplicesCover_iff`). Refinement gives
+`smallSimplicesCover_mono`, and `smallSimplices_eq_smallSimplicesCover` identifies
+`smallSimplices s t` with the instance indexed by `Bool`. The chain complex
+`smallChainsCover U R` maps into singular chains by `smallChainsCoverι U R`, which is
+monic for abelian coefficients with coproducts (`mono_smallChainsCoverι`).
+Given `f : X ⟶ Y` and `φ : ι → κ` with `f '' U i ⊆ V (φ i)` for each `i`,
+`range_le_smallSimplicesCover` restricts the map of simplicial sets to the small simplices.
+`smallChainsCoverMap R f φ h` is the induced chain map, and `smallChainsCoverMap_comp_ι`
+and `smallChainsCoverMap_comp_ι_assoc` express commutation with the singular-chain inclusions.
+
+For any family `U : ι → Set X` with `⋃ i, interior (U i) = Set.univ`,
+`quasiIso_smallChainsCoverι U M h` makes the small-chain inclusion a quasi-isomorphism. Here
+`X : TopCat.{u}` and `M : ModuleCat.{u} k` for a ring `k : Type u`. The proof applies
+`quasiIso_of_iterate_mem` to `singularSubdivision` and `singularSubdivisionHomotopy`.
+The eventual smallness of each chain follows in three steps.
 
 - `exists_isIteratedSubdivisionSimplex_subset`: for an open cover of `modelSimplex n` there is an
   `N` such that for every `N' ≥ N` each simplex of the `N'`-fold subdivision of `idSimplex n`
   lies in one member. Distances are taken on weight vectors in `Fin (n + 1) → ℝ`, with Mathlib's
   `lebesgue_number_lemma_of_metric` on the compact simplex and the bound
   `IsIteratedSubdivisionSimplex.diam_range_realize_le`.
-- `exists_iterate_singularSubdivision_ιChainComplex_mem_range`: for a singular simplex `σ` there is
-  an `N` such that every iterate `sd^{N'}`, `N' ≥ N`, carries the generators `r · σ` into the
-  image of `smallChainsι s t M`.
-- `exists_iterate_singularSubdivision_mem_range_smallChainsι` extends this to every chain, which is
-  a finite sum of generators: `iSup_range_ιChainComplex` states that the simplicial `n`-chains with
-  coefficients in a module are spanned by the images of the summand inclusions.
+- `exists_iterate_singularSubdivision_ιChainComplex_mem_range_cover` gives a bound `N`
+  for each singular simplex `σ`. Every iterate `sd^{N'}` with `N' ≥ N` carries all
+  generators `r · σ` into the image of `smallChainsCoverι U M`.
+- `exists_iterate_singularSubdivision_mem_range_smallChainsCoverι` extends this to every
+  chain using `iSup_range_ιChainComplex`. Each chain is a finite sum of generators.
 
-With `shortExact_smallChains` this gives the Mayer–Vietoris long exact sequence on
+For two subsets with `interior s ∪ interior t = Set.univ`, `quasiIso_smallChainsι s t M h`
+gives the quasi-isomorphism for the pair. With `shortExact_smallChains` this gives the
+Mayer–Vietoris long exact sequence on
 `singularHomologyFunctor`: the connecting map `mayerVietorisδ s t M h n : H_{n+1}(X) ⟶ H_n(s ∩ t)`
 (the inverse of the homology isomorphism of `smallChainsι`, then `bicartδ`, whose sign is
 `bicartδ_eq`), `mayerVietorisInterMap s t M n : H_n(s ∩ t) ⟶ H_n(s) ⊞ H_n(t)` (the inclusions,
@@ -7344,10 +7356,12 @@ with the sign `(inc, -inc)`), and `mayerVietorisSumMap s t M n : H_n(s) ⊞ H_n(
 sum of the inclusions). The composites vanish (`mayerVietorisδ_comp_mayerVietorisInterMap`,
 `mayerVietorisInterMap_comp_mayerVietorisSumMap`, `mayerVietorisSumMap_comp_mayerVietorisδ`), and
 the sequence is exact at `H_n(s ∩ t)` (`mayerVietoris_exact_inter`), at `H_n(s) ⊞ H_n(t)`
-(`mayerVietoris_exact_sum`) and at `H_{n+1}(X)` (`mayerVietoris_exact_space`). Naturality of the
-connecting map in the space and the interval-square specialisation are not part of this module.
-`TDA.Topology.SmallChainsQuasiIsoExamples` (imported by `TDA.Topology.Examples`) shows that the
-small chains of the two open rays of `ℝ` compute the singular homology of the line
+(`mayerVietoris_exact_sum`) and at `H_{n+1}(X)` (`mayerVietoris_exact_space`).
+`TDA.Topology.SmallChainsQuasiIsoExamples` (imported by `TDA.Topology.Examples`) gives the
+cover of `ℝ` by the bounded open intervals `integerInterval n = (n − 1, n + 1)`,
+with coverage `iUnion_interior_integerInterval` and quasi-isomorphism
+`quasiIso_smallChainsCoverι_integerInterval`. It also specializes the general theorem to
+the two open rays of `ℝ`
 (`quasiIso_smallChainsι_rays`), with the exact Mayer–Vietoris sequence of the rays
 (`mayerVietoris_exact_rays`); that the segment from `2` to `-1`, which is not small, has small
 iterated subdivisions from some step on (`segmentSimplex_not_small_and_eventually_small`); and a
