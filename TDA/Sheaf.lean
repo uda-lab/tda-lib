@@ -83,3 +83,6 @@ import TDA.Sheaf.BandDirectImageApplications
 import TDA.Sheaf.SingularCochains
 import TDA.Sheaf.SingularCochainResolution
 import TDA.Sheaf.OpenDerivedSections
+import TDA.Sheaf.BasicWindowCohomology
+import TDA.Sheaf.PLFaceWindows
+import TDA.Sheaf.PLConstructible

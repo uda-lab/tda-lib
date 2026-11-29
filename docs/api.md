@@ -6577,6 +6577,38 @@ image in degrees `[0, N - 1]` for a cover by `N` closed faces.
 `distanceB_boundedDirectImageRealizationHeight_le` bounds the distance of these
 representatives by the extended supremum of the pointwise height displacement.
 
+### Constructibility of finite PL direct images
+
+For a face `A`, `height_mem_range_closedFaceHeight` realizes each vertex height,
+and `range_closedFaceHeight_eq_Icc_vertexHeights` gives two vertices attaining the endpoints.
+An order-connected open window meeting this closed interval has coefficient module `k` in
+degree zero (`closedFaceWindowH0Iso`). Degree zero vanishes on disjoint opens
+(`isZero_closedFaceWindowH0`), and the other degrees vanish on every order-connected window
+(`isZero_closedFaceWindow_of_ne`). For nested windows meeting the interval,
+`isIso_closedFaceWindowH0_restrict` gives an isomorphism, and
+`closedFaceWindowH0Iso_inv_restrict` identifies it with the identity on coefficients.
+The intersection test is invariant for equal strata (`inter_heightRange_nonempty_iff_of_tau_eq`)
+and for nested basic opens with equal breakpoint intersections
+(`inter_heightRange_nonempty_iff_of_le`). If a strata-path interval has this support,
+`nonempty_closedFaceIntervalIso` identifies its degree-zero interval sheaf with the direct image.
+
+For a finite complex, `closedFace_cover_induction` extends a property from faces and the empty
+set to the entire realization using two-piece closed covers and their intersections.
+`isIso_realizationHeight_basicWindow_restrict` gives invertible derived restrictions over a ring.
+Over a field, `finiteDimensional_realizationHeight_basicWindow` gives finite-dimensional
+cohomology in every degree. In both results the basic opens may use any finite set of
+breakpoints containing the vertex heights.
+
+`basicWindowSections` is the presheaf of derived sections on the basis.
+`nonempty_basicWindowCohomologyIso` identifies its degree-`n` cohomology with the sections of
+the cohomology sheaf when same-stratum inclusions act invertibly in degree `n`.
+`hasConstructibleCohomology_realizationHeight` gives constructibility for any list of
+breakpoints containing the vertex heights.
+`hasConstructibleCohomology_boundedDirectImageRealizationHeight` uses the sorted distinct
+values of `vertexHeights`. For two heights on the same complex,
+`distanceB_realizationHeight_eq_matchingDistance` identifies their band distance with the
+matching distance of their graded barcodes in degrees `[0, N - 1]` for any cover by `N` faces.
+
 ## Finite graded matching for band convolution
 
 In `TDA.Sheaf.BandConvolution`, `Witness.biproduct` assembles a finite family of witnesses at one

@@ -10,6 +10,25 @@ cross-version compatibility promise.
 
 Changes on `develop` after v0.5.0; the next release version is undecided.
 
+- `hasConstructibleCohomology_boundedDirectImageRealizationHeight` gives constructibility
+  at the sorted values of `vertexHeights`, and `hasConstructibleCohomology_realizationHeight`
+  allows any stratification containing those heights. For two heights on the same complex,
+  `distanceB_realizationHeight_eq_matchingDistance` computes the band distance from their
+  graded barcodes in the amplitude of a closed-face cover.
+  `height_mem_range_closedFaceHeight` and `range_closedFaceHeight_eq_Icc_vertexHeights`
+  identify the vertex values and the endpoints of a face range. The intersection test on windows
+  is invariant under `inter_heightRange_nonempty_iff_of_tau_eq` and its nested-window form
+  `inter_heightRange_nonempty_iff_of_le`. The value in degree zero is given by
+  `closedFaceWindowH0Iso` and `isZero_closedFaceWindowH0`, with invertible restrictions
+  `isIso_closedFaceWindowH0_restrict` and unit formula `closedFaceWindowH0Iso_inv_restrict`.
+  `isZero_closedFaceWindow_of_ne` gives vanishing in other degrees.
+  `nonempty_closedFaceIntervalIso` identifies the face image with its closed-bar sheaf.
+  `closedFace_cover_induction` extends the window calculation to finite covers,
+  yielding `isIso_realizationHeight_basicWindow_restrict` over a ring and
+  `finiteDimensional_realizationHeight_basicWindow` over a field.
+  `nonempty_basicWindowCohomologyIso` compares the cohomology of `basicWindowSections`
+  with the sections of the cohomology sheaf on the basis.
+
 - `openSections` and `openSectionsRestr` give evaluation and restriction on opens.
   Evaluation is additive by `openSections_additive` and left exact by
   `openSections_preservesFiniteLimits`.
