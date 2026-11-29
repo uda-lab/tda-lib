@@ -311,13 +311,15 @@ variable [HasDerivedCategory (realLine.Sheaf (ModuleCat k))]
 local notation "H[" k "," ε "," i "]" =>
   (Plus.singleFunctor _ 0 ⋙ T k ε ⋙ Plus.homologyFunctor _ i)
 
-private def singleTrianglePlus {C : Type*} [Category C] [Abelian C] [HasDerivedCategory C]
+/-- The degree-zero triangle of a short exact sequence in the bounded-below derived category. -/
+def singleTrianglePlus {C : Type*} [Category C] [Abelian C] [HasDerivedCategory C]
     {S : ShortComplex C} (hS : S.ShortExact) : Triangle (Plus C) :=
   Triangle.mk ((Plus.singleFunctor C 0).map S.f) ((Plus.singleFunctor C 0).map S.g)
     (Plus.ι.preimage (hS.singleδ ≫
       ((Plus.ι (C := C)).commShiftIso (1 : ℤ)).inv.app ((Plus.singleFunctor C 0).obj S.X₁)))
 
-private theorem singleTrianglePlus_distinguished
+/-- The degree-zero triangle of a short exact sequence is distinguished. -/
+theorem singleTrianglePlus_distinguished
     {C : Type*} [Category C] [Abelian C] [HasDerivedCategory C]
     {S : ShortComplex C} (hS : S.ShortExact) : singleTrianglePlus hS ∈ distTriang _ := by
   change Plus.ι.mapTriangle.obj (singleTrianglePlus hS) ∈ distTriang _

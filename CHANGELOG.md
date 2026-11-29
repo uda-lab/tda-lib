@@ -15,6 +15,14 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   with the dual of homology, and `evaluation_connecting_apply` pairs the dual connecting
   map with the chain connecting map with positive sign. In finite-dimensional homology,
   `homologyDualCohomologyEquiv` recovers homology by natural double-dual evaluation.
+- Compact convex coordinate projections onto their images have invertible derived units.
+  Closed embeddings have exact direct image. The restriction sequence for two closed
+  pieces is short exact for constant coefficients.
+- A closed face has degree-zero direct image given by the constant sheaf on its closed
+  height interval, with a skyscraper for a singleton range. A cover by `N` closed faces
+  gives amplitude `[0, N - 1]`, and the empty realization gives the zero object.
+  `boundedDirectImageRealizationHeight` and `distanceB_boundedDirectImageRealizationHeight_le`
+  give bounded representatives and their extended sup stability bound.
 - `IntervalEndpoints.nonempty_witness_iff_totalPairCost_le` and
   `IntervalEndpoints.nonempty_witness_zero_iff_deletionCost_le` characterize witness radii
   by the endpoint costs. `nonempty_witness_biproduct_iff_distance_le`,

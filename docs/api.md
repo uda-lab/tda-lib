@@ -6500,6 +6500,39 @@ For a field, `directImageConstantPointIso` identifies the direct image along
 `distance_directImage_constantPoint` gives equality with the extended supremum
 for any two point maps, which is `ENNReal.ofReal |a - b|` for heights `a` and `b`.
 
+## Bounded direct images of real PL heights
+
+`TDA.Sheaf.CompactConvexProjection.project C` is projection onto the
+first-coordinate image. If `C ⊆ E × ℝ` is compact and convex, `intervalFibration`
+parametrizes each fibre by the closed interval between its second-coordinate extrema.
+`isIso_derivedUnit_project` identifies the derived unit as an isomorphism.
+`isIso_derivedUnit_project_pi` gives the same identification when the projection
+forgets a finite family of real coordinates.
+
+`preservesFiniteColimits_pushforward_of_isClosedEmbedding` gives exact direct image
+along a closed embedding. `stalkPushforwardNatIso` identifies stalks on the image
+and `isZero_stalk_pushforward_of_notMem_range` gives their vanishing off the closed
+image. `closedCoverSequence_shortExact` applies to a sheaf and its restrictions
+to two closed pieces and their intersection. For a constant sheaf,
+`closedCoverConstantSequence_shortExact` gives the sequence of pushed-forward
+constant sheaves. The last arrow is the difference of restrictions.
+
+For a ring `k`, `closedFace K A` consists of points supported on the face `A`.
+`range_closedFaceHeight` identifies its affine height range with the closed interval
+between the minimum and maximum height on that face.
+`directImageConstantClosedFaceIso` identifies the derived direct image with the
+constant sheaf on that interval pushed to the real line in degree zero.
+`directImageConstantClosedFaceSkyscraperIso` gives the skyscraper when the range
+is a singleton.
+
+`isGE_isLE_directImage_realizationHeight` bounds the cohomology of the constant-coefficient
+image in degrees `[0, N - 1]` for a cover by `N` closed faces.
+`isZero_directImageConstant_of_isEmpty` gives the zero object on an empty source.
+`boundedDirectImageRealizationHeight` packages the same derived object in
+`Dᵇ`, with the identification `boundedDirectImageRealizationHeightIso`.
+`distanceB_boundedDirectImageRealizationHeight_le` bounds the distance of these
+representatives by the extended supremum of the pointwise height displacement.
+
 ## Finite graded matching for band convolution
 
 In `TDA.Sheaf.BandConvolution`, `Witness.biproduct` assembles a finite family of witnesses at one

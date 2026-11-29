@@ -23,7 +23,8 @@ attribute [local instance] Classical.propDecidable
 
 variable (k : Type) [Ring k]
 
-private abbrev pointCoefficients : pt.Sheaf (ModuleCat k) :=
+/-- The sheaf with value `k` on the one-point space. -/
+abbrev pointCoefficients : pt.Sheaf (ModuleCat k) :=
   _root_.skyscraperSheaf PUnit.unit (ModuleCat.of k k)
 
 /-- The constant sheaf with value `k` in degree zero on the source space. -/
@@ -70,7 +71,8 @@ theorem distanceB_directImage_realizationHeight_le {V : Type} [Fintype V]
 section Point
 
 variable {k} in
-private def constSh_pt_iso (N : pt.Sheaf (ModuleCat k)) : constSh k pt N ≅ N := by
+/-- The constant sheaf on the point identifies with its coefficient sheaf. -/
+def constSh_pt_iso (N : pt.Sheaf (ModuleCat k)) : constSh k pt N ≅ N := by
   have hi : toPt pt = 𝟙 pt := TopCat.ext fun x => Subsingleton.elim _ _
   let adj : TopCat.Sheaf.pullback (ModuleCat k) (toPt pt) ⊣ 𝟭 _ := by
     have ha := TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat k) (toPt pt)
@@ -78,7 +80,8 @@ private def constSh_pt_iso (N : pt.Sheaf (ModuleCat k)) : constSh k pt N ≅ N :
     exact ha
   exact (adj.leftAdjointUniq Adjunction.id).app N
 
-private def pushforward_ptOf_pointCoefficients_iso (a : ℝ) :
+/-- The direct image of the coefficient sheaf along a point inclusion is a skyscraper. -/
+def pushforward_ptOf_pointCoefficients_iso (a : ℝ) :
     (TopCat.Sheaf.pushforward (ModuleCat k) (ptOf (X := realLine) a)).obj (pointCoefficients k) ≅
       _root_.skyscraperSheaf a (ModuleCat.of k k) := by
   apply eqToIso

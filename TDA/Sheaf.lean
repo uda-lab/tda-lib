@@ -42,6 +42,11 @@ import TDA.Sheaf.BaseChangePasting
 import TDA.Sheaf.BandBaseChange
 import TDA.Sheaf.PointDetection
 import TDA.Sheaf.IntervalFibration
+import TDA.Sheaf.CompactConvexProjection
+import TDA.Sheaf.ClosedEmbedding
+import TDA.Sheaf.ClosedCover
+import TDA.Sheaf.PLFaceDirectImage
+import TDA.Sheaf.PLDirectImageBounded
 import TDA.Sheaf.BandComposition
 import TDA.Sheaf.HereditarySplitting
 import TDA.Sheaf.RealConstructibleDerived
