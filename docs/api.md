@@ -6587,6 +6587,7 @@ degree zero (`closedFaceWindowH0Iso`). Degree zero vanishes on disjoint opens
 (`isZero_closedFaceWindow_of_ne`). For nested windows meeting the interval,
 `isIso_closedFaceWindowH0_restrict` gives an isomorphism, and
 `closedFaceWindowH0Iso_inv_restrict` identifies it with the identity on coefficients.
+`closedFaceWindowH0Iso_inv_restrict_assoc` gives the same formula after postcomposition.
 The intersection test is invariant for equal strata (`inter_heightRange_nonempty_iff_of_tau_eq`)
 and for nested basic opens with equal breakpoint intersections
 (`inter_heightRange_nonempty_iff_of_le`). If a strata-path interval has this support,

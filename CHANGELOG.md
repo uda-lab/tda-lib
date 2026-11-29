@@ -21,6 +21,7 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   `inter_heightRange_nonempty_iff_of_le`. The value in degree zero is given by
   `closedFaceWindowH0Iso` and `isZero_closedFaceWindowH0`, with invertible restrictions
   `isIso_closedFaceWindowH0_restrict` and unit formula `closedFaceWindowH0Iso_inv_restrict`.
+  `closedFaceWindowH0Iso_inv_restrict_assoc` composes the formula with a further map.
   `isZero_closedFaceWindow_of_ne` gives vanishing in other degrees.
   `nonempty_closedFaceIntervalIso` identifies the face image with its closed-bar sheaf.
   `closedFace_cover_induction` extends the window calculation to finite covers,

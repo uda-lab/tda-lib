@@ -96,6 +96,13 @@ example : (boundedToPlus _).obj
   exact boundedDirectImageRealizationHeightIso ℚ _ h ≪≫ fullFaceIso 1 h ≪≫
     directImageConstantClosedFaceSkyscraperIso ℚ face h hr
 
+example : HasConstructibleCohomology ℚ (sortedBreakpoints {0})
+    (boundedDirectImageRealizationHeight ℚ (full 1) (fun _ => 0)).obj := by
+  apply hasConstructibleCohomology_realizationHeight
+  intro v
+  rw [breakpoints_sortedBreakpoints]
+  exact Finset.mem_singleton_self _
+
 example (h : Fin 0 → ℝ) : HasConstructibleCohomology ℚ (sortedBreakpoints ∅)
     (boundedDirectImageRealizationHeight ℚ (full 0) h).obj :=
   hasConstructibleCohomology_realizationHeight ℚ _ h _ fun v => v.elim0
