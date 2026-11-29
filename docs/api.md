@@ -7484,6 +7484,26 @@ complex, and `homologyDualCohomologyEquiv_naturality` gives its covariant commut
 functional on the class of `1` in the degree-one quotient of `ℚ ⟶ ℚ` with identity
 differential. The value is `1`.
 
+### Augmented singular cochain sheaves
+
+In `TDA.Sheaf.SingularCochains`, `presheafComplex k X` assigns the linear dual of
+singular chains to each open subspace. Over any commutative ring, `restrict_apply` and
+`differential_apply` compute restriction and coboundary by precomposition with the
+inclusion and the boundary on chains. The augmentation sends a scalar to the
+zero-cochain taking that value on every singular vertex (`augmentation_apply_vertex`).
+
+`sheafComplex` sheafifies the terms. The sheafification units assemble into the cochain map
+`toSheafComplex` and induce the stalk identifications `stalkIso`. The constant sheaf maps
+into degree zero by `sheafAugmentation`. Over a field, `acyclic_augmentedStalk` and
+`acyclic_augmentedSheaf` give exactness on stalks and on sheaves whenever the contractible
+opens form a basis. In resolution form, `quasiIso_augmentedMap` identifies the constant
+sheaf concentrated in degree zero with the complex of singular cochain sheaves.
+
+`Realization.isBasis_contractibleOpens` establishes the basis condition for finite labels.
+`Realization.isBasis_contractibleOpens_of_isOpen` gives the basis on open subspaces, including
+open interval preimages of continuous heights. The fixtures use rational coefficients on
+a point, a segment, and the preimage of `(0, 1)` under its affine height.
+
 ### Finite-tree realizations and quotient comparison
 
 For a leaf `ℓ` of `G : SimpleGraph V` with neighbour `m`, `leafHomotopyEquiv` is a homotopy

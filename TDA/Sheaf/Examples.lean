@@ -46,4 +46,5 @@ import TDA.Sheaf.BandIntervalCostTableExamples
 import TDA.Sheaf.BandIntervalHomExamples
 import TDA.Sheaf.BandDirectImageStabilityExamples
 import TDA.Sheaf.PLDirectImageBoundedExamples
+import TDA.Sheaf.SingularCochainsExamples
 import TDA.Sheaf.OpenDerivedSectionsExamples

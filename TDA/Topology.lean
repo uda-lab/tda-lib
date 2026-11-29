@@ -31,3 +31,4 @@ import TDA.Topology.SingularSubdivision
 import TDA.Topology.SmallChainsQuasiIso
 import TDA.Topology.MayerVietorisSequence
 import TDA.Topology.DualCochains
+import TDA.Topology.RealizationContractibleBasis
