@@ -87,3 +87,6 @@ import TDA.Sheaf.SingularCochainSections
 import TDA.Sheaf.SingularCochainComparison
 import TDA.Sheaf.SingularCochainDerivedSections
 import TDA.Sheaf.SingularCochainHeight
+import TDA.Sheaf.BasicWindowCohomology
+import TDA.Sheaf.PLFaceWindows
+import TDA.Sheaf.PLConstructible
