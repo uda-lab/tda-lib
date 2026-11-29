@@ -37,8 +37,10 @@ private def mapExtendTerm : ∀ i : ℤ, F.obj ((K.extend e).X i) ≅ ((mapNat F
       (zero_neg (mapNat F K) _)
 
 set_option backward.isDefEq.respectTransparency false in
-private def mapExtendIso :
-    (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj (K.extend e) ≅ (mapNat F K).extend e :=
+/-- Applying an additive functor termwise commutes with extension by zero to integer degrees. -/
+def mapExtendIso :
+    (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj (K.extend e) ≅
+      ((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj K).extend e :=
   Hom.isoOfComponents (mapExtendTerm F K) (by
     intro i j _
     change _ ≫ _ = F.map ((K.extend e).d i j) ≫ _
@@ -61,7 +63,8 @@ private def mapExtendIso :
 variable {F} {G : C ⥤ D} [G.Additive]
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem mapExtendIso_naturality (τ : F ⟶ G) :
+/-- The extension comparison intertwines the maps induced by a natural transformation. -/
+theorem mapExtendIso_naturality (τ : F ⟶ G) :
     (τ.mapHomologicalComplex _).app (K.extend e) ≫ (mapExtendIso G K).hom =
       (mapExtendIso F K).hom ≫ extendMap ((τ.mapHomologicalComplex _).app K) e := by
   ext i
@@ -115,7 +118,8 @@ local notation "Sh" => TopCat.Sheaf (ModuleCat.{0} k) X
 abbrev resolutionPlus : CochainComplex.Plus Sh :=
   ⟨(sheafComplex k X).extend e, 0, inferInstance⟩
 
-private theorem flasque_resolutionPlus [R1Space X] (hp : ∀ U : Opens X, ParacompactSpace U)
+/-- The singular cochain resolution is termwise flasque, including its negative degrees. -/
+theorem flasque_resolutionPlus [R1Space X] (hp : ∀ U : Opens X, ParacompactSpace U)
     (i : ℤ) : TopCat.Sheaf.IsFlasque ((resolutionPlus k X).obj.X i) := by
   cases i with
   | ofNat n =>
@@ -201,6 +205,21 @@ def derivedSectionsCochainIso (U : Opens X) (n : ℕ) :
   (Plus.homologyFunctor Mod n).mapIso (flasqueSectionsIso k hp hB U).symm ≪≫
     modelHomologyIso (openSections k U) (sheafComplex k X) n ≪≫
       (sectionsCohomologyIso k U n).symm
+
+/-- The map from singular cohomology to derived sections factors through cohomology of
+the sheafified cochains, extension by zero, and the flasque-model comparison. -/
+theorem derivedSectionsCochainIso_inv (U : Opens X) (n : ℕ) :
+    (derivedSectionsCochainIso k hp hB U n).inv =
+      homologyMap ((sectionsMap k X).app (op U)) n ≫
+        ((((openSections k U).mapHomologicalComplex _).obj
+          (sheafComplex k X)).extendHomologyIso e (j := n) rfl).inv ≫
+        homologyMap (mapExtendIso (openSections k U) (sheafComplex k X)).inv (n : ℤ) ≫
+        (DerivedCategory.homologyFunctorFactors Mod (n : ℤ)).inv.app _ ≫
+        (Plus.homologyFunctor Mod (n : ℤ)).map (flasqueSectionsIso k hp hB U).hom := by
+  have := hp U
+  simp only [derivedSectionsCochainIso, modelHomologyIso, Iso.trans_inv, Iso.symm_inv,
+    Functor.mapIso_inv, sectionsCohomologyIso_hom, Category.assoc]
+  rfl
 
 /-- Derived restriction acts on singular cohomology by pullback of cochains. -/
 @[reassoc]

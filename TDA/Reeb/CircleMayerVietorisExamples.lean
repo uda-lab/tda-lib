@@ -286,22 +286,32 @@ private theorem isLocallyConstant_posIndicator : IsLocallyConstant posIndicator 
     have hy' : 0 < (y.1 : ℂ).re := hy
     simp [posIndicator, hy', h]
 
-/-- The class `[1] - [-1]` is nonzero: the functional induced by the locally constant indicator of
-`{Re > 0}` takes the value `1` on it. -/
+/-- The degree-zero functional given by the positive-real-component indicator. -/
+def positiveComponentFunctional :
+    (intervalSingularHomology ℚ 0 circleHeight).obj circleSquare.sw ⟶ Rℚ :=
+  singularHomology₀Desc Overlap Rℚ posIndicator isLocallyConstant_posIndicator
+
+/-- The indicator evaluates the difference of the classes of `1` and `-1` to one. -/
+theorem overlapClassDiff_comp_positiveComponentFunctional :
+    overlapClassDiff ≫ positiveComponentFunctional = 𝟙 Rℚ := by
+  unfold positiveComponentFunctional
+  have hP : 0 < ((pointPos.1 : Circle) : ℂ).re := by
+    change (0 : ℝ) < (1 : ℂ).re
+    norm_num
+  have hN : ¬ 0 < ((pointNeg.1 : Circle) : ℂ).re := by
+    change ¬ (0 : ℝ) < ((-1 : Circle) : ℂ).re
+    rw [Circle.coe_neg]
+    norm_num
+  simp only [overlapClassDiff, Preadditive.sub_comp,
+    singularHomology₀Class_comp_singularHomology₀Desc, posIndicator, hP, hN, ite_true, ite_false,
+    sub_zero]
+
+/-- The class `[1] - [-1]` is nonzero. -/
 theorem overlapClassDiff_ne_zero : overlapClassDiff ≠ 0 := by
   intro h
-  have e : overlapClassDiff ≫ singularHomology₀Desc Overlap Rℚ posIndicator
-      isLocallyConstant_posIndicator = 𝟙 Rℚ := by
-    have hP : 0 < ((pointPos.1 : Circle) : ℂ).re := by
-      change (0 : ℝ) < (1 : ℂ).re
-      norm_num
-    have hN : ¬ 0 < ((pointNeg.1 : Circle) : ℂ).re := by
-      change ¬ (0 : ℝ) < ((-1 : Circle) : ℂ).re
-      rw [Circle.coe_neg]
-      norm_num
-    simp only [overlapClassDiff, Preadditive.sub_comp,
-      singularHomology₀Class_comp_singularHomology₀Desc, posIndicator, hP, hN, ite_true, ite_false,
-      sub_zero]
+  let φ : ((singularHomologyFunctor (ModuleCat.{0} ℚ) 0).obj Rℚ).obj Overlap ⟶ Rℚ :=
+    positiveComponentFunctional
+  have e : overlapClassDiff ≫ φ = 𝟙 Rℚ := overlapClassDiff_comp_positiveComponentFunctional
   rw [h, zero_comp] at e
   have e₁ := congrArg (fun φ : Rℚ ⟶ Rℚ => φ.hom (1 : ℚ)) e
   simp at e₁
