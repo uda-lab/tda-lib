@@ -29,6 +29,7 @@ reverse-dependency computation needed.
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -210,7 +211,7 @@ def read_common_inputs():
     return toolchain, manifest, tool_sources, allowlist
 
 
-def module_key(module: str, closure: list[str], common) -> str:
+def module_key(closure: list[str], common, artifact_digests: dict[str, bytes]) -> str:
     toolchain, manifest, tool_sources, allowlist = common
     digest = hashlib.sha256()
     digest.update(DOMAIN_AUDIT)
@@ -219,7 +220,7 @@ def module_key(module: str, closure: list[str], common) -> str:
     framed(digest, "audit-tool-sources", tool_sources)
     framed(digest, "allowlist", allowlist)
     for n in closure:  # already sorted by forward_closure
-        framed(digest, n, hash_module_artifacts(n))
+        framed(digest, n, artifact_digests[n])
     return digest.hexdigest()
 
 
@@ -351,9 +352,9 @@ def cmd_keys(_args: list[str]) -> int:
         common = read_common_inputs()
         if "TDA" not in graph:
             raise KeyError_("TDA.lean (root aggregator) is missing or has no parseable imports")
-        reachable = set(forward_closure(graph, "TDA"))
+        reachable = forward_closure(graph, "TDA")
         declared = set(graph)
-        unreachable = sorted(declared - reachable)
+        unreachable = sorted(declared.difference(reachable))
         if unreachable:
             raise KeyError_(
                 "TDA module(s) on disk are not reachable from TDA.lean by a static header "
@@ -371,10 +372,14 @@ def cmd_keys(_args: list[str]) -> int:
                 "module set from TDA/**/*.lean headers does not match Lake's build output "
                 f"(declared-not-built={only_declared[:5]}, built-not-declared={only_built[:5]})"
             )
+        # Every closure is contained in the root's closure. Each module identifies the
+        # same .olean* paths throughout this build-locked invocation; hash their framed
+        # names and bytes once and reuse that digest in every containing closure.
+        artifact_digests = {module: hash_module_artifacts(module) for module in reachable}
         lines = []
         for module in sorted(graph):
             closure = forward_closure(graph, module)
-            lines.append(f"{module}\t{module_key(module, closure, common)}")
+            lines.append(f"{module}\t{module_key(closure, common, artifact_digests)}")
         sys.stdout.write("\n".join(lines) + ("\n" if lines else ""))
         return 0
     except KeyError_ as error:
@@ -486,6 +491,14 @@ def cmd_read_record(args: list[str]) -> int:
     return 0
 
 
+def write_record(directory: Path, key: str, kind: str, data) -> None:
+    validate_record(data, kind)
+    directory.mkdir(parents=True, exist_ok=True)
+    temp_path = directory / f".tmp-{os.getpid()}-{key}.json"
+    temp_path.write_text(json.dumps(data), encoding="utf-8")
+    os.replace(temp_path, directory / f"{key}.json")
+
+
 def cmd_write_record(args: list[str]) -> int:
     """`write-record <key> <kind>`: reads the record JSON from stdin, validates it, and
     writes it via a temp file + rename (POSIX-atomic within the same directory). Only ever
@@ -497,27 +510,62 @@ def cmd_write_record(args: list[str]) -> int:
     key, kind = args
     try:
         data = json.loads(sys.stdin.read())
-        validate_record(data, kind)
+        write_record(store_dir(), key, kind, data)
     except (UnicodeError, ValueError, KeyError_) as error:
         print(f"ERROR: refusing to write an invalid record: {error}", file=sys.stderr)
         return 1
-    directory = store_dir()
-    try:
-        directory.mkdir(parents=True, exist_ok=True)
-        fd_path = directory / f".tmp-{os.getpid()}-{key}.json"
-        fd_path.write_text(json.dumps(data), encoding="utf-8")
-        os.replace(fd_path, directory / f"{key}.json")
     except OSError as error:
         print(f"ERROR: could not write record: {error}", file=sys.stderr)
         return 1
     return 0
 
 
+def cmd_refresh_audit_records(args: list[str]) -> int:
+    """Refresh validated audit records from a passed full audit and `keys` on stdin."""
+    if len(args) != 1:
+        print("usage: incremental-cache.py refresh-audit-records <audit-json>", file=sys.stderr)
+        return 64
+    try:
+        modules = json.loads(Path(args[0]).read_text(encoding="utf-8"))["modules"]
+        if not isinstance(modules, dict):
+            raise ValueError("'modules' must be an object")
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        print(f"ERROR: could not read full-gate audit output: {error}", file=sys.stderr)
+        return 1
+
+    directory = store_dir()
+    status = 0
+    for line in sys.stdin:
+        module, separator, key = line.rstrip("\n").partition("\t")
+        if not module or not separator or re.fullmatch(r"[0-9a-f]{64}", key) is None:
+            print("ERROR: expected a module and SHA-256 key on stdin", file=sys.stderr)
+            return 1
+        try:
+            audit = modules.get(module)
+            if audit is None or audit is False:
+                # Aggregators and modules without covered declarations have no sidecar entry.
+                audit = {"public": [], "declared": [], "clean": []}
+            if not isinstance(audit, dict):
+                raise KeyError_("audit entry is not an object")
+            record = {
+                "schema": 1, "kind": "audit", "module": module,
+                "public": audit.get("public"), "declared": audit.get("declared"),
+                "clean": audit.get("clean"),
+            }
+            write_record(directory, key, "audit", record)
+        except (OSError, KeyError_) as error:
+            print(f"WARNING: could not refresh the incremental-audit record for {module}: {error}",
+                  file=sys.stderr)
+            status = 1
+    return status
+
+
 def main(argv: list[str]) -> int:
     if not argv:
         print(
             "usage: incremental-cache.py "
-            "{keys|graph|reverse-closure|smallest-leaf|comparator-key|store-dir|read-record|write-record} ...",
+            "{keys|graph|reverse-closure|smallest-leaf|comparator-key|store-dir|read-record|"
+            "write-record|refresh-audit-records} ...",
             file=sys.stderr,
         )
         return 64
@@ -541,6 +589,8 @@ def main(argv: list[str]) -> int:
         return cmd_read_record(rest)
     if command == "write-record":
         return cmd_write_record(rest)
+    if command == "refresh-audit-records":
+        return cmd_refresh_audit_records(rest)
     print(f"ERROR: unknown command {command!r}", file=sys.stderr)
     return 64
 
