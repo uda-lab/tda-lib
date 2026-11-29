@@ -1461,6 +1461,11 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   `derivedSectionsDualIso_restrict_assoc`, `heightSectionsDualIso_restrict_assoc`, and
   `heightIntervalDualIso_restrict_assoc`.
 
+- For two opens, `openMV_exact` gives the Mayer–Vietoris sequence of bounded below derived
+  sections with the restriction pair `openMVPair`, the left-minus-right difference
+  `openMVDifference`, and connecting map `openMVδ`. The boundary is natural in the sheaf
+  and agrees with the connecting map of the short exact section sequence on a flasque model.
+
 ## v0.5.0
 
 Published 2026-11-25. [Release notes](https://github.com/uda-lab/tda-lib/releases/tag/v0.5.0)
