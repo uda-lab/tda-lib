@@ -733,3 +733,33 @@ import TDA
 #print axioms TDA.Topology.NerveRelabelClientExamples.fin_three_multiNerveMap_face
 #print axioms TDA.Topology.NerveRelabelClientExamples.fin_three_projection_multiNerveMap
 #print axioms TDA.Topology.NerveRelabelClientExamples.fin_four_mem_largeFaceNerve
+
+-- Dual cochains and evaluation on homology.
+#print axioms TDA.Topology.DualCochains.moduleDual
+#print axioms TDA.Topology.DualCochains.moduleDual_additive
+#print axioms TDA.Topology.DualCochains.dualCochainFunctor
+#print axioms TDA.Topology.DualCochains.dualCochainFunctor_additive
+#print axioms TDA.Topology.DualCochains.dualCochain
+#print axioms TDA.Topology.DualCochains.dualCochainMap
+#print axioms TDA.Topology.DualCochains.dualCochain_d_apply
+#print axioms TDA.Topology.DualCochains.dualCochainMap_f_apply
+#print axioms TDA.Topology.DualCochains.dualCochainHomotopy
+#print axioms TDA.Topology.DualCochains.dualCochainHomotopyEquiv
+#print axioms TDA.Topology.DualCochains.evaluation
+#print axioms TDA.Topology.DualCochains.evaluation_apply
+#print axioms TDA.Topology.DualCochains.evaluation_naturality
+#print axioms TDA.Topology.DualCochains.evaluation_naturality_assoc
+#print axioms TDA.Topology.DualCochains.evaluationNatTrans
+#print axioms TDA.Topology.DualCochains.evaluation_isIso
+#print axioms TDA.Topology.DualCochains.evaluationIso
+#print axioms TDA.Topology.DualCochains.evaluationIso_hom
+#print axioms TDA.Topology.DualCochains.evaluationNatIso
+#print axioms TDA.Topology.DualCochains.quasiIso_dualCochainMap
+#print axioms TDA.Topology.DualCochains.dualSequence
+#print axioms TDA.Topology.DualCochains.evaluation_comp_connecting
+#print axioms TDA.Topology.DualCochains.evaluation_comp_connecting_assoc
+#print axioms TDA.Topology.DualCochains.dualSequence_shortExact
+#print axioms TDA.Topology.DualCochains.evaluation_connecting_apply
+#print axioms TDA.Topology.DualCochains.homologyDualCohomologyEquiv
+#print axioms TDA.Topology.DualCochains.homologyDualCohomologyEquiv_apply
+#print axioms TDA.Topology.DualCochains.homologyDualCohomologyEquiv_naturality

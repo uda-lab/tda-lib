@@ -10,6 +10,11 @@ cross-version compatibility promise.
 
 Changes on `develop` after v0.5.0; the next release version is undecided.
 
+- `TDA.Topology.DualCochains` gives the unsigned transpose cochain complex and its
+  natural pairing with homology. Over a field, `evaluationNatIso` identifies cohomology
+  with the dual of homology, and `evaluation_connecting_apply` pairs the dual connecting
+  map with the chain connecting map with positive sign. In finite-dimensional homology,
+  `homologyDualCohomologyEquiv` recovers homology by natural double-dual evaluation.
 - `IntervalEndpoints.nonempty_witness_iff_totalPairCost_le` and
   `IntervalEndpoints.nonempty_witness_zero_iff_deletionCost_le` characterize witness radii
   by the endpoint costs. `nonempty_witness_biproduct_iff_distance_le`,

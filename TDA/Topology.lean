@@ -30,3 +30,4 @@ import TDA.Topology.AffineSubdivision
 import TDA.Topology.SingularSubdivision
 import TDA.Topology.SmallChainsQuasiIso
 import TDA.Topology.MayerVietorisSequence
+import TDA.Topology.DualCochains
