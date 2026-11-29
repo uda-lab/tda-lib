@@ -1473,6 +1473,13 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   `openMVDifference`, and connecting map `openMVδ`. The boundary is natural in the sheaf
   and agrees with the connecting map of the short exact section sequence on a flasque model.
 
+- For the derived direct image of the constant sheaf, `intervalSectionsDualIso_boundary`
+  identifies the connecting map for two ordered windows with the unsigned transpose of
+  the singular interval boundary. The restriction pair and difference transpose the sum
+  and signed overlap maps. Swapping the windows negates the boundary, and restriction
+  along square inclusions commutes with it. On the analytic circle with imaginary-part
+  height, `circle_boundary_pairing_one` evaluates both sides of the equation to one over ℚ.
+
 ## v0.5.0
 
 Published 2026-11-25. [Release notes](https://github.com/uda-lab/tda-lib/releases/tag/v0.5.0)
