@@ -7400,6 +7400,32 @@ is the sign lemma on this loop. `halfMap : x ↦ x / 2` is not the identity (`ha
 maps each ray into itself (`halfMap_mapsTo_lowerRay`, `halfMap_mapsTo_upperRay`), and
 `mayerVietoris_naturality_halfMap` is naturality of the three maps for it.
 
+### Dual cochains and homology evaluation
+
+`TDA.Topology.DualCochains` constructs the contravariant `dualCochainFunctor` on
+natural-number-indexed chain complexes over a commutative ring. The degree-`n` cochains are
+`Module.Dual k (C.X n)`. The differential and the map on cochains act by precomposition
+(`dualCochain_d_apply`, `dualCochainMap_f_apply`). The differential is the unsigned
+transpose of the chain differential. Chain homotopies and homotopy equivalences transpose
+via `dualCochainHomotopy` and `dualCochainHomotopyEquiv`.
+
+The natural transformation `evaluationNatTrans` pairs cohomology and homology.
+`evaluation_apply` gives `evaluation [λ] [z] = λ z` on cocycle and cycle representatives.
+Over a field, `evaluationNatIso` identifies the dual cochain cohomology with the dual of
+homology in every degree, and `quasiIso_dualCochainMap` transposes quasi-isomorphisms.
+
+The reversed sequence `dualSequence S` of a short exact sequence `S` over a field is short
+exact (`dualSequence_shortExact`). With Mathlib's `ShortExact.δ` on both sides,
+`evaluation_connecting_apply` gives `⟨δcoh ξ, z⟩ = ⟨ξ, δchain z⟩`.
+The commuting square `evaluation_comp_connecting` works over any commutative ring given
+short exactness of both sequences. For reflexive homology, including finite-dimensional homology,
+`homologyDualCohomologyEquiv` identifies homology with the dual of the cohomology of the dual
+complex, and `homologyDualCohomologyEquiv_naturality` gives its covariant commuting square.
+
+`TDA.Topology.DualCochainsExamples` evaluates the cochain connecting image of the identity
+functional on the class of `1` in the degree-one quotient of `ℚ ⟶ ℚ` with identity
+differential. The value is `1`.
+
 ### Finite-tree realizations and quotient comparison
 
 For a leaf `ℓ` of `G : SimpleGraph V` with neighbour `m`, `leafHomotopyEquiv` is a homotopy
