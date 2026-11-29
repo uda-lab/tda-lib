@@ -275,12 +275,14 @@ end Acyclic
 
 private abbrev pull (r : ℝ) := TopCat.Sheaf.pullback (ModuleCat.{0} k) (p r)
 
-local instance (r : ℝ) (I : Opens realLine) : (openSections k (tube r I)).Additive :=
+private local instance (r : ℝ) (I : Opens realLine) : (openSections k (tube r I)).Additive :=
   openSections_additive k _
 
-local instance (I : Opens realLine) : (openSections k I).Additive := openSections_additive k I
+private local instance (I : Opens realLine) : (openSections k I).Additive :=
+  openSections_additive k I
 
-local instance (r : ℝ) (I : Opens realLine) : PreservesFiniteLimits (openSections k (tube r I)) :=
+private local instance (r : ℝ) (I : Opens realLine) :
+    PreservesFiniteLimits (openSections k (tube r I)) :=
   openSections_preservesFiniteLimits k _
 
 private theorem positiveAcyclic_pull {r : ℝ} (hr : 0 ≤ r) (I : Opens realLine)
@@ -464,6 +466,8 @@ private theorem factor_comparison {C : Type*} [Category C] {A B C' D E F G H : C
 isomorphism into the section and correspondence comparisons. -/
 theorem bandWindowSectionsIso_inv_fac {r : ℝ} (hr : 0 ≤ r) (I : Opens realLine)
     (hI : (I : Set ℝ).OrdConnected) (K : CochainComplex.Plus (realLine.Sheaf Mod)) :
+    letI := openSections_additive k I
+    letI := openSections_additive k (bandOpen r I)
     (η (openSections k (bandOpen r I))).app K ≫
         (bandWindowSectionsIso k hr I hI).inv.app (Plus.Q.obj K) =
       Plus.Q.map ((mapCochainComplexPlusCompIso (F := thickening k r) (G := openSections k I)
