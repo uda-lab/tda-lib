@@ -10,6 +10,9 @@ cross-version compatibility promise.
 
 Changes on `develop` after v0.5.0; the next release version is undecided.
 
+- Degreewise sheafification of ordinary singular cochains gives a resolution of the
+  constant sheaf over a field on spaces with a basis of contractible opens. Finite
+  simplicial realizations and their open subspaces have such a basis.
 - `smallSimplicesCover` and `smallChainsCover` give the small simplices and chains of an
   indexed family. If the interiors cover the space, `quasiIso_smallChainsCoverι` identifies
   their homology with singular homology. `smallChainsCoverMap_comp_ι` gives the

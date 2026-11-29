@@ -785,3 +785,6 @@ import TDA
 #print axioms TDA.Topology.SmallChainsQuasiIsoExamples.integerInterval
 #print axioms TDA.Topology.SmallChainsQuasiIsoExamples.iUnion_interior_integerInterval
 #print axioms TDA.Topology.SmallChainsQuasiIsoExamples.quasiIso_smallChainsCoverι_integerInterval
+#print axioms TDA.Topology.Realization.isBasis_contractibleOpens
+#print axioms TDA.Topology.isBasis_contractibleOpens_of_isOpenEmbedding
+#print axioms TDA.Topology.Realization.isBasis_contractibleOpens_of_isOpen
