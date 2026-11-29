@@ -1413,6 +1413,29 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   `TCompOfEq_zero_right_one`, `not_isZero_H0_stalk_TT_zero_one`, `not_isZero_H0_stalk_TT_one_zero`,
   `hcomp_aug_TComp_constOn`, `compIsoB_TCompOfEq_zero_left_one`.
 
+- On an R₁ space with paracompact opens, `surjective_toSheafComplex_app`
+  and `surjective_restrict` give `isFlasque_sheafComplex`. The section comparison
+  `sectionsMap` is sheafification in each degree (`sectionsMap_f`, `stalkIso_hom_germ`).
+  Its kernel consists of locally zero cochains (`toSheafComplex_app_eq_zero_iff`),
+  equivalently cochains annihilating the small chains of a cover (`smallCochainRestriction`,
+  `smallCochainRestriction_eq_zero_iff`, `sectionsMap_eq_zero_iff_exists_cover`).
+  Over a field, `acyclic_kernel_sectionsMap` and `quasiIso_sectionsMap` identify cohomology
+  through `sectionsCohomologyIso` and `sectionsCohomologyIso_hom`.
+  On a basis of contractible opens, `resolutionPlus` and `resolutionIso` identify the
+  constant sheaf with the localized cochain resolution. Its termwise sections give
+  `flasqueSectionsIso`, with map `flasqueSectionsIso_hom` and law `flasqueSectionsIso_restrict`.
+  The isomorphisms `derivedSectionsCochainIso` and `derivedSectionsDualIso` give singular
+  cohomology and the dual of homology, with restrictions `derivedSectionsCochainIso_restrict`
+  and `derivedSectionsDualIso_restrict` and pairing `derivedSectionsDualIso_apply`.
+  Finite realizations satisfy `Realization.metrizableSpace` and
+  `paracompactSpace_subtype_of_pseudoMetrizable`. For a realization height,
+  `heightSectionsDualIso` and `heightIntervalDualIso` compute open and interval sections
+  of the derived direct image. The restriction maps are `heightSectionsDualIso_restrict`
+  and `heightIntervalDualIso_restrict`. The postcomposition laws are
+  `flasqueSectionsIso_restrict_assoc`, `derivedSectionsCochainIso_restrict_assoc`,
+  `derivedSectionsDualIso_restrict_assoc`, `heightSectionsDualIso_restrict_assoc`, and
+  `heightIntervalDualIso_restrict_assoc`.
+
 ## v0.5.0
 
 Published 2026-11-25. [Release notes](https://github.com/uda-lab/tda-lib/releases/tag/v0.5.0)
