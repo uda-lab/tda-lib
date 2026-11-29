@@ -2383,3 +2383,8 @@ import TDA
 #print axioms TDA.Sheaf.BandConvolution.hasConstructibleCohomology_realizationHeight
 #print axioms TDA.Sheaf.BandConvolution.hasConstructibleCohomology_boundedDirectImageRealizationHeight
 #print axioms TDA.Sheaf.BandConvolution.distanceB_realizationHeight_eq_matchingDistance
+#print axioms TDA.Sheaf.BandConvolution.corrSheaf
+#print axioms TDA.Sheaf.BandConvolution.corrComparison
+#print axioms TDA.Sheaf.BandConvolution.corrComparison_restr
+#print axioms TDA.Sheaf.BandConvolution.singleComparison_comp_fac
+#print axioms TDA.Sheaf.BandConvolution.corrSheaf_unitRes

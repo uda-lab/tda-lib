@@ -51,28 +51,32 @@ private theorem comparison_restr_paste {A B C : Type*} [Category* A] [Category* 
 section Comparison
 
 variable (k : Type) [Ring k] {X X' Z W : TopCat.{0}}
-  [HasDerivedCategory (Sh k X)] [HasDerivedCategory (Sh k X')]
-  [HasDerivedCategory (Sh k Z)] [HasDerivedCategory (Sh k W)]
+  [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (X'.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (Z.Sheaf (ModuleCat.{0} k))] [HasDerivedCategory (W.Sheaf (ModuleCat.{0} k))]
 
 local notation "P" => TopCat.Sheaf.pullback (ModuleCat k)
 local notation "Qf" => TopCat.Sheaf.pushforward (ModuleCat k)
 local notation "η" => Functor.rightDerivedFunctorPlusUnit
 
-private def corrSheaf (j : X' ⟶ X) (p : X ⟶ Z) (q : X ⟶ W) :
+/-- Restriction of the underived correspondence along a map of its middle space. -/
+def corrSheaf (j : X' ⟶ X) (p : X ⟶ Z) (q : X ⟶ W) :
     P p ⋙ Qf q ⟶ P (j ≫ p) ⋙ Qf (j ≫ q) :=
   Functor.whiskerLeft _ (Functor.whiskerRight
     (TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) j).unit (Qf q)) ≫
       Functor.whiskerRight (pullbackCompIso k j p).hom (Qf (j ≫ q))
 
-private def corrComparison (p : X ⟶ Z) (q : X ⟶ W)
-    (K : CochainComplex.Plus (Sh k Z)) :
+/-- The comparison from a termwise correspondence on a complex to its derived transform. -/
+def corrComparison (p : X ⟶ Z) (q : X ⟶ W)
+    (K : CochainComplex.Plus (Z.Sheaf (ModuleCat.{0} k))) :
     Plus.Q.obj (((P p ⋙ Qf q).mapCochainComplexPlus).obj K) ⟶
       (pushforwardPlus k q).obj ((pullbackPlus k p).obj (Plus.Q.obj K)) :=
   (η (Qf q)).app ((P p).mapCochainComplexPlus.obj K) ≫
     (pushforwardPlus k q).map ((η (P p)).app K)
 
-private theorem corrComparison_restr (j : X' ⟶ X) (p : X ⟶ Z) (q : X ⟶ W)
-    (K : CochainComplex.Plus (Sh k Z)) :
+/-- The cochain comparison intertwines underived and derived correspondence restrictions. -/
+theorem corrComparison_restr (j : X' ⟶ X) (p : X ⟶ Z) (q : X ⟶ W)
+    (K : CochainComplex.Plus (Z.Sheaf (ModuleCat.{0} k))) :
     corrComparison k p q K ≫ (corrRestr k j p q).app (Plus.Q.obj K) =
       Plus.Q.map ((NatTrans.mapCochainComplexPlus (corrSheaf k j p q)).app K) ≫
         corrComparison k (j ≫ p) (j ≫ q) K := by
@@ -122,7 +126,9 @@ private def corrSingleComparison (p : X ⟶ Z) (q : X ⟶ W) (F : Sh k Z) :
   (singleRightDerivedFunctorPlusComparison (Qf q) 0).app ((P p).obj F) ≫
     (pushforwardPlus k q).map ((singleRightDerivedFunctorPlusComparison (P p) 0).app F)
 
-private theorem singleComparison_comp_fac {C D E : Type*}
+/-- The comparison for two functors on an object in degree zero factors through their
+successive cochain comparisons. -/
+theorem singleComparison_comp_fac {C D E : Type*}
     [Category* C] [Category* D] [Category* E] [Abelian C] [Abelian D] [Abelian E]
     [HasDerivedCategory C] [HasDerivedCategory D] [HasDerivedCategory E]
     [EnoughInjectives C] [EnoughInjectives D] (F : C ⥤ D) (G : D ⥤ E)
@@ -276,8 +282,10 @@ private theorem homologyZero_comparison_comp
 
 omit [HasDerivedCategory (Sh k X)] [HasDerivedCategory (Sh k X')]
   [HasDerivedCategory (Sh k Z)] [HasDerivedCategory (Sh k W)] in
-private theorem corrSheaf_unitRes (j : X' ⟶ X) (p : X ⟶ Z) (q : X ⟶ W)
-    (F : Sh k Z) (U : Opens W) (V : Opens Z)
+/-- Restriction of a correspondence carries a section pulled back from the base to its
+pullback on the smaller correspondence. -/
+theorem corrSheaf_unitRes (j : X' ⟶ X) (p : X ⟶ Z) (q : X ⟶ W)
+    (F : Z.Sheaf (ModuleCat.{0} k)) (U : Opens W) (V : Opens Z)
     (h : (Opens.map q).obj U ≤ (Opens.map p).obj V)
     (h' : (Opens.map (j ≫ q)).obj U ≤ (Opens.map (j ≫ p)).obj V) :
     pullbackUnitRes k p F h ≫ ((corrSheaf k j p q).app F).hom.app (op U) =
