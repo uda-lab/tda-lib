@@ -5454,6 +5454,50 @@ by exactness (`section_lift_of_exact`, through `sections_exact_ordConnected`); t
 `(0, 1)` with `midIoo = 1/2` (`section_lift_Ioo`, `section_lift_exact_Ioo`) and the half-line
 `[0, ∞)` with `zeroIci = 0` (`section_lift_Ici`, `section_lift_exact_Ici`) are instances.
 
+## Derived sections on opens
+
+`TDA.Sheaf.OpenDerivedSections` works with a ring `k : Type`, spaces in universe zero,
+and derived categories supplied as instance arguments. `openSections k U` evaluates
+a sheaf at `U`, and `openSectionsRestr k h` restricts along `h : V ≤ U`.
+Evaluation is left exact (`openSections_preservesFiniteLimits`) and additive
+(`openSections_additive`).
+At the point it also preserves finite colimits
+(`openSections_point_preservesFiniteColimits`).
+
+- `derivedSections k U` derives evaluation on the bounded below derived category.
+  `derivedSectionsRestr k h` derives ordinary restriction. The laws are
+  `derivedSectionsRestr_id` and `derivedSectionsRestr_comp`.
+  The comparison from termwise sections intertwines restrictions by
+  `derivedSectionsRestr_fac_app`.
+- `derivedSectionsH0Iso k U` identifies the degree-zero cohomology of derived sections
+  of a sheaf placed in degree zero with its ordinary sections, naturally in the sheaf.
+  The identification commutes with restriction by `derivedSectionsH0Iso_restrict`.
+  `acyclicClass_openSections` and `isIso_derivedSections_comparison_of_isFlasque`
+  compute derived sections by taking sections termwise on a bounded below flasque model.
+- `derivedGlobalSectionsIso` identifies sections over the whole space with the derived
+  direct image to the point followed by evaluation there. `derivedSectionsOpenIso k U`
+  identifies sections over `U` with derived global sections after derived inverse image
+  to the open subspace.
+- `derivedSectionsPushforwardIso k f I` identifies derived sections of `Rf_*` over
+  `I` with derived sections over `f⁻¹ I`. Its inverse satisfies the termwise comparison
+  formula `derivedSectionsPushforwardIso_inv_fac_app`. The isomorphism commutes with
+  restriction by `derivedSectionsPushforwardIso_restrict` and with
+  `pushforwardPlusCompIso` by `derivedSectionsPushforwardIso_comp`.
+  Postcomposition forms are `derivedSectionsRestr_comp_assoc`,
+  `derivedSectionsRestr_fac_app_assoc`, `derivedSectionsH0Iso_restrict_assoc`,
+  `derivedSectionsPushforwardIso_inv_fac_app_assoc`, and
+  `derivedSectionsPushforwardIso_restrict_assoc`.
+
+`TDA.Sheaf.RightDerivedHomologyNaturality` gives the underlying comparison
+`singlePlusFunctorCompIso_inv_app_ι_map`, the single-complex composition law
+`singlePlusFunctorCompIso_inv_app_comp`, the induced comparison
+`singleRightDerivedComparison_naturality` on derived single objects, and
+`homologyZero_single_comparison_naturality` after taking degree-zero homology.
+
+The fixtures in `TDA.Sheaf.OpenDerivedSectionsExamples` compute the degree-zero and higher
+cohomology of the constant rational sheaf on order-connected real opens and exercise
+restriction and the affine segment height comparison.
+
 ## Cohomology of compact intervals
 
 Let `k : Type` be a ring. `pt` is the one-point space in `TopCat.{0}` and `toPt X : X ⟶ pt`

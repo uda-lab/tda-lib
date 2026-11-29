@@ -82,3 +82,4 @@ import TDA.Sheaf.BandDirectImageStability
 import TDA.Sheaf.BandDirectImageApplications
 import TDA.Sheaf.SingularCochains
 import TDA.Sheaf.SingularCochainResolution
+import TDA.Sheaf.OpenDerivedSections
