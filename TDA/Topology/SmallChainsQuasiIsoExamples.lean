@@ -1,8 +1,12 @@
 import TDA.Topology.SmallChainsQuasiIso
 import TDA.Topology.SingularMayerVietorisExamples
+import Mathlib.Algebra.Order.Floor.Ring
 
 /-!
 # Examples for small chains of a cover
+
+The bounded open intervals `(n − 1, n + 1)` for `n : ℤ` cover the real line. The inclusion of
+their small chains into singular chains is a quasi-isomorphism.
 
 The open rays `(-∞, 1)` and `(0, ∞)` of `TDA.Topology.SingularMayerVietorisExamples` are open
 and cover the real line, so their small chains compute the singular homology of the line, for
@@ -22,6 +26,24 @@ open TDA.Topology.SingularMayerVietorisExamples
 
 noncomputable section
 
+/-- The bounded open interval of radius one about the integer `n`. -/
+def integerInterval (n : ℤ) : Set lineSpace := Set.Ioo ((n : ℝ) - 1) ((n : ℝ) + 1)
+
+/-- The intervals about the integers cover the line, since `x` belongs to the interval
+centred at its floor. -/
+theorem iUnion_interior_integerInterval : ⋃ n, interior (integerInterval n) = Set.univ := by
+  have hopen (n : ℤ) : IsOpen (integerInterval n) := isOpen_Ioo
+  simp only [IsOpen.interior_eq (hopen _)]
+  refine Set.iUnion_eq_univ_iff.2 fun x => ⟨⌊(x : ℝ)⌋, ?_⟩
+  exact ⟨(sub_lt_self _ zero_lt_one).trans_le (Int.floor_le (x : ℝ)),
+    Int.lt_floor_add_one (x : ℝ)⟩
+
+/-- The small chains for the bounded interval cover compute the singular homology of the
+real line. -/
+theorem quasiIso_smallChainsCoverι_integerInterval {k : Type} [Ring k]
+    (M : ModuleCat.{0} k) : QuasiIso (smallChainsCoverι integerInterval M) :=
+  quasiIso_smallChainsCoverι integerInterval M iUnion_interior_integerInterval
+
 /-- The interiors of the two open rays cover the real line. -/
 theorem interior_lowerRay_union_interior_upperRay :
     interior lowerRay ∪ interior upperRay = Set.univ := by
@@ -33,8 +55,13 @@ theorem interior_lowerRay_union_interior_upperRay :
 /-- **The small chains of the two rays compute the singular homology of the line**, for
 coefficients in any module. -/
 theorem quasiIso_smallChainsι_rays {k : Type} [Ring k] (M : ModuleCat.{0} k) :
-    QuasiIso (smallChainsι lowerRay upperRay M) :=
-  quasiIso_smallChainsι lowerRay upperRay M interior_lowerRay_union_interior_upperRay
+    QuasiIso (smallChainsι lowerRay upperRay M) := by
+  change QuasiIso (SSet.chainComplexMap (smallSimplices lowerRay upperRay).ι M)
+  rw [smallSimplices_eq_smallSimplicesCover]
+  refine quasiIso_smallChainsCoverι (fun b : Bool => cond b lowerRay upperRay) M ?_
+  change (⨆ b : Bool, interior (cond b lowerRay upperRay)) = Set.univ
+  rw [iSup_bool_eq]
+  exact interior_lowerRay_union_interior_upperRay
 
 /-- The segment from `2` to `-1` is not small for the rays, but from some step on its iterated
 singular subdivisions are small. -/

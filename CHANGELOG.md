@@ -10,6 +10,10 @@ cross-version compatibility promise.
 
 Changes on `develop` after v0.5.0; the next release version is undecided.
 
+- `smallSimplicesCover` and `smallChainsCover` give the small simplices and chains of an
+  indexed family. If the interiors cover the space, `quasiIso_smallChainsCoverι` identifies
+  their homology with singular homology. `smallChainsCoverMap_comp_ι` gives the
+  commutative square for maps carrying each member into a target member.
 - `TDA.Topology.DualCochains` gives the unsigned transpose cochain complex and its
   natural pairing with homology. Over a field, `evaluationNatIso` identifies cohomology
   with the dual of homology, and `evaluation_connecting_apply` pairs the dual connecting
