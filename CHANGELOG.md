@@ -1468,6 +1468,24 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   along square inclusions commutes with it. On the analytic circle with imaginary-part
   height, `circle_boundary_pairing_one` evaluates both sides of the equation to one over ℚ.
 
+- For finite PL heights over a field, `finiteDimensional_realizationHeight_window` and
+  `finite_intervalSingularHomology_realizationHeight` give finite-dimensional cohomology
+  and homology on every open interval, including rays, the full line, and the empty set.
+  `intervalDerivedSections` gives the restriction functor, and `intervalSectionDual` its
+  covariant dual in each degree. The evaluation map `intervalHomologyEvaluation` is given by
+  `intervalHomologyEvaluation_apply`. On reflexive homology it is the forward map of
+  `intervalHomologySectionDualIso` by `intervalHomologySectionDualIso_hom`.
+  The finite PL specialization is `heightIntervalHomologyIso`, with forward transformation
+  `heightIntervalHomologyIso_hom` and scalar formula `heightIntervalHomologyIso_apply`.
+  On a pair of windows `intervalHomologyPiecesEvaluation`
+  is invertible for finite homology by `isIso_intervalHomologyPiecesEvaluation`.
+  The squares `intervalHomologyEvaluation_boundary`, `intervalHomologyEvaluation_sum` and
+  `intervalHomologyEvaluation_inter` transpose the three Mayer–Vietoris arrows, with positive
+  boundary sign. Each E2 witness transposes the restriction `intervalSectionsPerturbation` by
+  `intervalHomologyEvaluation_perturbation`. The postcomposition forms are
+  `intervalHomologyEvaluation_boundary_assoc`, `intervalHomologyEvaluation_sum_assoc`,
+  `intervalHomologyEvaluation_inter_assoc` and `intervalHomologyEvaluation_perturbation_assoc`.
+
 ## v0.5.0
 
 Published 2026-11-25. [Release notes](https://github.com/uda-lab/tda-lib/releases/tag/v0.5.0)

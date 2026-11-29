@@ -5564,6 +5564,40 @@ isomorphism on these intervals. For the cohomology class `positiveOverlapClass`,
 `circle_boundary_pairing_one` gives a degree-one lift of the difference on which both
 boundary pairings equal one.
 
+### Covariant interval homology
+
+For a finite realization and an affine interpolation of vertex heights,
+`BandConvolution.finiteDimensional_realizationHeight_window` gives finite-dimensional
+cohomology over each order-connected open in every integer degree. The closed-face induction
+applies to bounded windows, rays, the empty window, and the whole line.
+`finite_intervalSingularHomology_realizationHeight` gives finite singular homology in every
+natural degree by applying field duality to this calculation.
+
+In `TDA.Sheaf.SingularCochains`, `intervalDerivedSections` restricts the derived sections of
+a sheaf along interval inclusions. Taking degree-`n` cohomology and then the field dual gives
+the covariant functor `intervalSectionDual`. Under the hypotheses of the singular comparison,
+`intervalHomologyEvaluation` maps interval homology naturally to this functor.
+`intervalHomologyEvaluation_apply` evaluates a section class on the given homology class.
+For homology reflexive on each window, `intervalHomologySectionDualIso` is a natural
+isomorphism with forward transformation `intervalHomologySectionDualIso_hom`.
+For a finite PL height, `heightIntervalHomologyIso` supplies the isomorphism in every degree.
+`heightIntervalHomologyIso_hom` identifies its forward map in the squares below.
+Its evaluation formula `heightIntervalHomologyIso_apply` uses `heightIntervalDualIso`.
+
+- `intervalHomologyEvaluation_boundary` identifies the singular boundary from the union to
+  the overlap with the transpose of the derived-sections boundary, with coefficient +1.
+  `intervalHomologyEvaluation_sum` and `intervalHomologyEvaluation_inter` identify the sum
+  and signed overlap inclusion with the transposes of the pair and difference. The middle
+  comparison is `intervalHomologyPiecesEvaluation`, invertible for finite-dimensional pieces
+  by `isIso_intervalHomologyPiecesEvaluation`.
+- `intervalSectionsPerturbation` restricts sections along the inclusion of the source
+  preimage in the target preimage of the thickened interval. By
+  `intervalHomologyEvaluation_perturbation`, its transpose corresponds to the E2 witness.
+  Applying the formula to `perturbationBound_symm` gives the reverse witness.
+- The postcomposition forms are `intervalHomologyEvaluation_boundary_assoc`,
+  `intervalHomologyEvaluation_sum_assoc`, `intervalHomologyEvaluation_inter_assoc`, and
+  `intervalHomologyEvaluation_perturbation_assoc`.
+
 ## Cohomology of compact intervals
 
 Let `k : Type` be a ring. `pt` is the one-point space in `TopCat.{0}` and `toPt X : X ⟶ pt`
