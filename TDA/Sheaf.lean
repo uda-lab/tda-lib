@@ -80,3 +80,5 @@ import TDA.Sheaf.BandMatchingLowerBound
 import TDA.Sheaf.BandDistanceAttainment
 import TDA.Sheaf.BandDirectImageStability
 import TDA.Sheaf.BandDirectImageApplications
+import TDA.Sheaf.SingularCochains
+import TDA.Sheaf.SingularCochainResolution
