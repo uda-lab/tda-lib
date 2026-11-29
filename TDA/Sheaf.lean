@@ -91,3 +91,4 @@ import TDA.Sheaf.BasicWindowCohomology
 import TDA.Sheaf.PLFaceWindows
 import TDA.Sheaf.PLConstructible
 import TDA.Sheaf.OpenMayerVietoris
+import TDA.Sheaf.SingularCochainMayerVietoris

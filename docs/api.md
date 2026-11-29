@@ -5520,6 +5520,50 @@ derived-section cohomology. Under `openCohomologyComparison`, `openMVδ_fac` ide
 the boundary with `ShortComplex.ShortExact.δ`. The postcomposition forms are
 `openMVδ_fac_assoc` and `openMVδ_naturality_assoc`.
 
+### Comparison with the singular interval sequence
+
+Let `f : X ⟶ realLine`, let `k` be a field, and write `P = Rf_* k_X`. Suppose that
+`X` is R₁, every open of `X` is paracompact, and the contractible opens form a basis.
+For an interval square `Q`, `intervalSectionsDualIso` evaluates derived-section
+cohomology against singular homology of the preimage. The map
+`intervalSectionsDualBiprodIso` uses the direct sum of the two evaluation pairings.
+All interval declarations in this comparison belong to `TDA.Sheaf.SingularCochains`.
+
+- On the northeast, side and southwest windows, the three maps are
+  `intervalSectionsMVPair`, `intervalSectionsMVDifference`, and `intervalSectionsMVδ`.
+  The formulas `intervalSectionsMVPair_fac` and `intervalSectionsMVDifference_fac`
+  identify the corner maps with the union and intersection maps.
+  Under evaluation the pair is the transpose of `intervalMVSumMap`, and the difference
+  is the transpose of `intervalMVInterMap`, whose components are the first inclusion
+  and the negative of the second. The equations are `intervalSectionsDualIso_pair`
+  and `intervalSectionsDualIso_difference`.
+- For an overlap class ξ in degree `n` and a union class z in degree `n + 1`,
+  `intervalSectionsDualIso_boundary_apply` gives ⟨δξ, z⟩ = ⟨ξ, δz⟩. The morphism form
+  is `intervalSectionsDualIso_boundary`. For a finite realization with a vertex height,
+  `heightIntervalDualIso_boundary_apply` gives this equation under `heightIntervalDualIso`.
+- `TDA.Sheaf.openMVδ_swap` negates the boundary under the canonical restrictions
+  for the exchanged opens. On an interval square, `intervalSectionsMVδ_swap` expresses
+  this negation on the same two corners. `intervalSectionsDualIso_restrict` transposes
+  interval inclusions, and `intervalSectionsMVδ_restrict` commutes with restriction
+  along an inclusion of squares.
+- The postcomposition forms are `openMVδ_swap_assoc`, `intervalSectionsDualIso_pair_assoc`,
+  `intervalSectionsDualIso_difference_assoc`, `intervalSectionsDualIso_boundary_assoc`,
+  `intervalSectionsDualIso_restrict_assoc`, and `intervalSectionsMVδ_restrict_assoc`.
+
+The model calculation uses `flasque_resolutionPlus`, the extension-by-zero comparison
+`mapExtendIso` and its naturality `mapExtendIso_naturality`.
+`derivedSectionsCochainIso_inv` gives the map from ordinary singular cochains through
+sheafification to derived cohomology.
+
+Over ℚ, take the imaginary-part height on the unit circle. Its overlap `|Im| < 1/2`
+has a positive-real and a negative-real component. In the Reeb circle example,
+`positiveComponentFunctional` evaluates to one on `[1] − [−1]` by
+`overlapClassDiff_comp_positiveComponentFunctional`. In
+`TDA.Sheaf.SingularCochains.Examples`, `circleIntervalDualIso` gives the evaluation
+isomorphism on these intervals. For the cohomology class `positiveOverlapClass`,
+`circle_boundary_pairing_one` gives a degree-one lift of the difference on which both
+boundary pairings equal one.
+
 ## Cohomology of compact intervals
 
 Let `k : Type` be a ring. `pt` is the one-point space in `TopCat.{0}` and `toPt X : X ⟶ pt`

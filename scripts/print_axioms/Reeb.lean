@@ -3989,3 +3989,5 @@ import TDA
 #print axioms TDA.Reeb.ConstructibleTransportClientExamples.isConstructibleSpace_constUp_transport
 #print axioms TDA.Reeb.ConstructibleTransportClientExamples.constructibleInterleavingDistance_constUp_le
 #print axioms TDA.Reeb.ConstructibleTransportClientExamples.constructibleInterleavingDistance_ulift_zero_eq
+#print axioms TDA.Reeb.Examples.CircleMayerVietoris.positiveComponentFunctional
+#print axioms TDA.Reeb.Examples.CircleMayerVietoris.overlapClassDiff_comp_positiveComponentFunctional

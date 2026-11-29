@@ -110,6 +110,24 @@ private def sectionsSquareMap {K L : HomologicalComplex Sh c} (a : K ⟶ L) :
   comm₂₄ := termRestr_naturality k inf_le_left a
   comm₃₄ := termRestr_naturality k inf_le_right a
 
+private theorem termRestr_comp {A B W : Opens X} (h : B ≤ A) (h' : W ≤ B)
+    (K : HomologicalComplex Sh c) :
+    termRestr k h K ≫ termRestr k h' K = termRestr k (h'.trans h) K := by
+  ext i : 1
+  exact ((K.X i).obj.map_comp (homOfLE h).op (homOfLE h').op).symm
+
+private def swapSequenceMap (K : HomologicalComplex Sh c) :
+    openMVSequence k U V K ⟶ openMVSequence k V U K := by
+  refine ShortComplex.homMk (termRestr k (le_of_eq (sup_comm V U)) K)
+    (biprod.braiding _ _).hom (-termRestr k (le_of_eq (inf_comm V U)) K) ?_ ?_
+  · change _ ≫ biprod.lift _ _ = biprod.lift _ _ ≫ _
+    apply biprod.hom_ext <;>
+      simp [sectionsSquare, biprod.braiding, termRestr_comp]
+  · change _ ≫ biprod.desc _ (-_) = biprod.desc _ (-_) ≫ (-_)
+    rw [← biprod.braiding'_eq_braiding]
+    apply biprod.hom_ext' <;>
+      simp [sectionsSquare, biprod.braiding', termRestr_comp]
+
 private theorem modelBoundary_naturality {K L : HomologicalComplex Sh c}
     [∀ i, TopCat.Sheaf.IsFlasque (K.X i)] [∀ i, TopCat.Sheaf.IsFlasque (L.X i)]
     (a : K ⟶ L) (i j : ι) (hij : c.Rel i j) :
@@ -134,7 +152,8 @@ def openCohomologyComparison (W : Opens X) (K : CochainComplex.Plus Sh) (i : ℤ
 
 /-- Termwise sections compute derived-section cohomology on a flasque model. -/
 instance isIso_openCohomologyComparison (W : Opens X) (K : CochainComplex.Plus Sh)
-    [∀ i, TopCat.Sheaf.IsFlasque (K.obj.X i)] (i : ℤ) : IsIso (openCohomologyComparison k W K i) := by
+    [∀ i, TopCat.Sheaf.IsFlasque (K.obj.X i)] (i : ℤ) :
+    IsIso (openCohomologyComparison k W K i) := by
   have := isIso_derivedSections_comparison_of_isFlasque k W K
   exact ((DerivedCategory.homologyFunctorFactors Mod i).symm.app _ ≪≫
     (Plus.homologyFunctor Mod i).mapIso
@@ -321,5 +340,27 @@ theorem openMV_exact (F : Plus Sh) (i : ℤ) :
       (pair_fac k U V F (i + 1)) (difference_fac k U V F (i + 1)))
     (HomologySequence.composableArrows₅_exact
       (openMVSequence_shortExact k U V (modelComplex k F).obj) i (i + 1) rfl)
+
+/-- Exchanging the opens negates the connecting map after the canonical restrictions
+identifying the intersection and the union. -/
+@[reassoc]
+theorem openMVδ_swap (F : Plus Sh) (i : ℤ) :
+    openCohomologyRestr k (le_of_eq (inf_comm V U)) F i ≫ openMVδ k V U F i =
+      -(openMVδ k U V F i ≫ openCohomologyRestr k (le_of_eq (sup_comm V U)) F (i + 1)) := by
+  let K := (modelComplex k F).obj
+  let a := swapSequenceMap k U V K
+  let H := HomologicalComplex.homologyFunctor Mod (.up ℤ) i
+  have h := HomologySequence.δ_naturality a (openMVSequence_shortExact k U V K)
+    (openMVSequence_shortExact k V U K) i (i + 1) rfl
+  change _ ≫ homologyMap (termRestr k (le_of_eq (sup_comm V U)) K) _ =
+    H.map (-termRestr k (le_of_eq (inf_comm V U)) K) ≫ _ at h
+  rw [H.map_neg, Preadditive.neg_comp] at h
+  apply (cancel_epi (modelIso k (U ⊓ V) F i).hom).1
+  rw [Preadditive.comp_neg, ← Category.assoc, ← modelIso_restrict,
+    openMVδ, Category.assoc, Iso.hom_inv_id_assoc, openMVδ,
+    ← Category.assoc (modelIso k (U ⊓ V) F i).hom, Iso.hom_inv_id_assoc,
+    Category.assoc, ← modelIso_restrict, ← Category.assoc, ← Category.assoc, h,
+    Preadditive.neg_comp, neg_neg]
+  rfl
 
 end TDA.Sheaf
