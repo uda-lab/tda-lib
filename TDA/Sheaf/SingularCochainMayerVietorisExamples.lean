@@ -1,4 +1,4 @@
-import TDA.Sheaf.SingularCochainMayerVietoris
+import TDA.Sheaf.IntervalHomologyDual
 import TDA.Reeb.CircleMayerVietorisExamples
 import Mathlib.Analysis.Normed.Module.Connected
 import Mathlib.Analysis.SpecialFunctions.Complex.Circle
@@ -89,5 +89,21 @@ theorem circle_boundary_pairing_one :
   have he := eval_lift z hz
   exact ⟨z, hz, (intervalSectionsDualIso_boundary_apply ℚ circleSquare opens_circle basis_circle f
     0 positiveOverlapClass z).trans he, he⟩
+
+-- The transposed boundary takes the functional of the lifted cycle to the functional
+-- of its boundary. Both take value one on the positive-component indicator.
+example :
+    let Φ := intervalHomologyEvaluation ℚ opens_circle basis_circle f
+    let δ := intervalSectionsMVδ ℚ circleSquare P 0
+    ∃ z : (intervalSingularHomology ℚ 1 circleHeight).obj N,
+      intervalMVδ circleHeight circleSquare ℚ 0 z = overlapClassDiff 1 ∧
+      (DualCochains.moduleDual ℚ).map δ.op ((Φ 1).app N z) =
+        (Φ 0).app I (intervalMVδ circleHeight circleSquare ℚ 0 z) ∧
+      let φ : Module.Dual ℚ ((openCohomology ℚ (I).toOpens 0).obj P) :=
+        ((Φ 0).app I).hom (intervalMVδ circleHeight circleSquare ℚ 0 z)
+      φ positiveOverlapClass = 1 := by
+  obtain ⟨z, hz, _, he⟩ := circle_boundary_pairing_one
+  have sq := intervalHomologyEvaluation_boundary ℚ opens_circle basis_circle f circleSquare 0
+  exact ⟨z, hz, (ConcreteCategory.congr_hom sq z).symm, he⟩
 
 end TDA.Sheaf.SingularCochains.Examples
