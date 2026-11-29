@@ -2363,3 +2363,17 @@ import TDA
 #print axioms TDA.Sheaf.SingularCochains.toSheafComplex_app_eq_zero_iff
 #print axioms TDA.Sheaf.SingularCochains.surjective_toSheafComplex_app
 #print axioms TDA.Sheaf.SingularCochains.isFlasque_sheafComplex
+#print axioms TDA.Sheaf.openMVSequence
+#print axioms TDA.Sheaf.openMVSequence_shortExact
+#print axioms TDA.Sheaf.openCohomology
+#print axioms TDA.Sheaf.openCohomologyComparison
+#print axioms TDA.Sheaf.isIso_openCohomologyComparison
+#print axioms TDA.Sheaf.openMVδ
+#print axioms TDA.Sheaf.openMVδ_fac
+#print axioms TDA.Sheaf.openMVδ_fac_assoc
+#print axioms TDA.Sheaf.openMVδ_naturality
+#print axioms TDA.Sheaf.openMVδ_naturality_assoc
+#print axioms TDA.Sheaf.openCohomologyRestr
+#print axioms TDA.Sheaf.openMVPair
+#print axioms TDA.Sheaf.openMVDifference
+#print axioms TDA.Sheaf.openMV_exact

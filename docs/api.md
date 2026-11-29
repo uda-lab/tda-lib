@@ -5498,6 +5498,28 @@ The fixtures in `TDA.Sheaf.OpenDerivedSectionsExamples` compute the degree-zero 
 cohomology of the constant rational sheaf on order-connected real opens and exercise
 restriction and the affine segment height comparison.
 
+### Mayer–Vietoris for two open sets
+
+For opens `U`, `V` and a bounded below derived sheaf of modules over a ring `k`,
+`TDA.Sheaf.OpenMayerVietoris` gives the sequence
+
+```text
+Hⁱ(U ∪ V) → Hⁱ(U) ⊕ Hⁱ(V) → Hⁱ(U ∩ V) → Hⁱ⁺¹(U ∪ V) → Hⁱ⁺¹(U) ⊕ Hⁱ⁺¹(V) → Hⁱ⁺¹(U ∩ V).
+```
+
+Here `openCohomology` is the cohomology of derived sections and `openCohomologyRestr`
+is restriction. The first two maps are `openMVPair`, the pair of restrictions, and
+`openMVDifference`, left restriction minus right restriction. The connecting map
+`openMVδ` is natural in the derived sheaf by `openMVδ_naturality`. For every integer
+degree, `openMV_exact` gives exactness at the four interior terms displayed above.
+
+On a termwise flasque complex, `openMVSequence_shortExact` makes `openMVSequence`
+a short exact sequence of section complexes. On a bounded below flasque model,
+`isIso_openCohomologyComparison` identifies the cohomology of termwise sections with
+derived-section cohomology. Under `openCohomologyComparison`, `openMVδ_fac` identifies
+the boundary with `ShortComplex.ShortExact.δ`. The postcomposition forms are
+`openMVδ_fac_assoc` and `openMVδ_naturality_assoc`.
+
 ## Cohomology of compact intervals
 
 Let `k : Type` be a ring. `pt` is the one-point space in `TopCat.{0}` and `toPt X : X ⟶ pt`

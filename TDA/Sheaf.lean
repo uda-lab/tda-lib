@@ -87,3 +87,4 @@ import TDA.Sheaf.SingularCochainSections
 import TDA.Sheaf.SingularCochainComparison
 import TDA.Sheaf.SingularCochainDerivedSections
 import TDA.Sheaf.SingularCochainHeight
+import TDA.Sheaf.OpenMayerVietoris
