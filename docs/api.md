@@ -5581,6 +5581,7 @@ the covariant functor `intervalSectionDual`. Under the hypotheses of the singula
 For homology reflexive on each window, `intervalHomologySectionDualIso` is a natural
 isomorphism with forward transformation `intervalHomologySectionDualIso_hom`.
 For a finite PL height, `heightIntervalHomologyIso` supplies the isomorphism in every degree.
+`heightIntervalHomologyIso_hom` identifies its forward map in the squares below.
 Its evaluation formula `heightIntervalHomologyIso_apply` uses `heightIntervalDualIso`.
 
 - `intervalHomologyEvaluation_boundary` identifies the singular boundary from the union to

@@ -230,6 +230,14 @@ def heightIntervalHomologyIso (n : ℕ) :
       have := finite_intervalSingularHomology_realizationHeight k K h I n
       infer_instance
 
+/-- The forward transformation of the PL isomorphism is the evaluation used in the
+Mayer–Vietoris and perturbation squares. -/
+@[simp]
+theorem heightIntervalHomologyIso_hom (n : ℕ) :
+    (heightIntervalHomologyIso k K h n).hom = intervalHomologyEvaluation k
+      (fun W => paracompactSpace_subtype_of_pseudoMetrizable (Y := Realization K) W)
+      (Realization.isBasis_contractibleOpens K) f n := rfl
+
 /-- The comparison for a PL height sends a class to its canonical evaluation functional. -/
 theorem heightIntervalHomologyIso_apply (I : OpenInterval) (n : ℕ)
     (z : (intervalSingularHomology k n (realizationHeight K h).hom).obj I)

@@ -2447,3 +2447,4 @@ import TDA
 #print axioms TDA.Sheaf.SingularCochains.finite_intervalSingularHomology_realizationHeight
 #print axioms TDA.Sheaf.SingularCochains.heightIntervalHomologyIso
 #print axioms TDA.Sheaf.SingularCochains.heightIntervalHomologyIso_apply
+#print axioms TDA.Sheaf.SingularCochains.heightIntervalHomologyIso_hom
