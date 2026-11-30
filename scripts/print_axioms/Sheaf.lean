@@ -2469,3 +2469,12 @@ import TDA
 #print axioms TDA.Sheaf.TriangleBarcodeExamples.intervalSet_closedBar
 #print axioms TDA.Sheaf.TriangleBarcodeExamples.intervalSet_openBar
 #print axioms TDA.Sheaf.TriangleBarcodeExamples.distanceB_translate
+#print axioms TDA.Sheaf.BandConvolution.bandOpen_toOpens
+#print axioms TDA.Sheaf.BandConvolution.bandOpen_sup
+#print axioms TDA.Sheaf.BandConvolution.bandOpen_inf
+#print axioms TDA.Sheaf.BandConvolution.bandWindowCohomologyIso
+#print axioms TDA.Sheaf.BandConvolution.bandWindowCohomologyIso_inv_openMVδ
+#print axioms TDA.Sheaf.BandConvolution.Witness.intervalMVInterleaving
+#print axioms TDA.Sheaf.BandConvolution.intervalMVDistance_le_distance
+#print axioms TDA.Sheaf.BandConvolution.intervalMVDistance_le_distanceB_realizationHeight
+#print axioms TDA.Sheaf.TriangleBarcodeExamples.intervalMVDistance_translate
