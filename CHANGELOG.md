@@ -1617,6 +1617,23 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   a relatively closed interval and extension by zero from a relatively open interval
   with the corresponding maps of strata interval diagrams.
 
+- `TDA.Sheaf.ProperSupport` constructs `pushforwardWithProperSupport` for
+  continuous maps and sheaves of modules over a ring. The closed relative locus
+  `sectionGermSupport` (`isClosed_sectionGermSupport`) restricts by preimage
+  (`sectionGermSupport_res`). The submodule `properSupportSections` has
+  membership and restriction lemmas `mem_properSupportSections_iff` and
+  `res_mem_properSupportSections`, and the functor has section comparison
+  `pushforwardWithProperSupportSectionsIso`, additivity
+  `pushforwardWithProperSupport_additive` and left exactness
+  `pushforwardWithProperSupport_preservesFiniteLimits`.
+  `pushforwardWithProperSupportInclusion` is the ordinary direct-image
+  comparison. Proper maps give `mem_properSupportSections_of_isProperMap`
+  and `pushforwardWithProperSupportIsoPushforward`, with its map given by
+  `pushforwardWithProperSupportIsoPushforward_hom`. Open embeddings give
+  `mem_properSupportSections_iff_mem_extensionByZeroSections` and
+  `pushforwardWithProperSupportIsoExtensionByZero`, compatible with the
+  inclusion by `pushforwardWithProperSupportIsoExtensionByZero_inclusion`.
+
 ## v0.5.0
 
 Published 2026-11-25. [Release notes](https://github.com/uda-lab/tda-lib/releases/tag/v0.5.0)

@@ -2573,3 +2573,21 @@ import TDA
 #print axioms TDA.Sheaf.BandConvolution.bandComposite_eq_zero_of_ne_normalized_block
 #print axioms TDA.Sheaf.BandConvolution.convolveRadiusMap_comp
 #print axioms TDA.Sheaf.BandConvolution.Witness.convolve_hom_eq_convolveRadiusMap
+
+#print axioms TDA.Sheaf.sectionGermSupport
+#print axioms TDA.Sheaf.isClosed_sectionGermSupport
+#print axioms TDA.Sheaf.sectionGermSupport_res
+#print axioms TDA.Sheaf.properSupportSections
+#print axioms TDA.Sheaf.mem_properSupportSections_iff
+#print axioms TDA.Sheaf.res_mem_properSupportSections
+#print axioms TDA.Sheaf.pushforwardWithProperSupport
+#print axioms TDA.Sheaf.pushforwardWithProperSupportSectionsIso
+#print axioms TDA.Sheaf.pushforwardWithProperSupportInclusion
+#print axioms TDA.Sheaf.pushforwardWithProperSupport_additive
+#print axioms TDA.Sheaf.pushforwardWithProperSupport_preservesFiniteLimits
+#print axioms TDA.Sheaf.mem_properSupportSections_of_isProperMap
+#print axioms TDA.Sheaf.pushforwardWithProperSupportIsoPushforward
+#print axioms TDA.Sheaf.pushforwardWithProperSupportIsoPushforward_hom
+#print axioms TDA.Sheaf.mem_properSupportSections_iff_mem_extensionByZeroSections
+#print axioms TDA.Sheaf.pushforwardWithProperSupportIsoExtensionByZero
+#print axioms TDA.Sheaf.pushforwardWithProperSupportIsoExtensionByZero_inclusion
