@@ -41,6 +41,7 @@ import TDA.Sheaf.AcyclicClass
 import TDA.Sheaf.IntervalAcyclic
 import TDA.Sheaf.BandStalks
 import TDA.Sheaf.BandAmplitude
+import TDA.Sheaf.BandBoundedConvolution
 import TDA.Sheaf.BaseChangePasting
 import TDA.Sheaf.BandBaseChange
 import TDA.Sheaf.PointDetection

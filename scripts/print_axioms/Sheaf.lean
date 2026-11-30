@@ -2666,3 +2666,11 @@ import TDA
 #print axioms TDA.Sheaf.BandConvolution.additionCylinderIsoBand_restrict
 #print axioms TDA.Sheaf.BandConvolution.bandIsoConvolutionPlus_restr
 #print axioms TDA.Sheaf.BandConvolution.bandIsoConvolutionPlus_unit
+
+-- BandBoundedConvolution
+#print axioms TDA.Sheaf.BandConvolution.isLE_convolutionPlus_obj
+#print axioms TDA.Sheaf.BandConvolution.isGE_isLE_convolutionPlus_obj
+#print axioms TDA.Sheaf.BandConvolution.preservesBounded_convolutionPlus
+#print axioms TDA.Sheaf.BandConvolution.convolutionBounded_comp_boundedToPlus
+#print axioms TDA.Sheaf.BandConvolution.bandIsoConvolutionBounded_restr
+#print axioms TDA.Sheaf.BandConvolution.bandIsoConvolutionBounded_unit

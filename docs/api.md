@@ -6749,6 +6749,17 @@ with proper support along `additionMap`.
   radius zero. The equation `bandIsoConvolutionPlus_unit` identifies it
   with the band unit `T0Iso` under the same comparison.
 
+### Bounded real-line convolution
+
+`isGE_isLE_convolutionPlus_obj` sends an input in cohomological degrees
+`[m,n]` to degrees `[m,n+1]`. The theorem `preservesBounded_convolutionPlus`
+gives the restriction `convolutionBounded` along `boundedToPlus`.
+`convolutionBounded_comp_boundedToPlus` identifies the restricted functor
+after inclusion with the original functor applied to the included object.
+The comparison `bandIsoConvolutionBounded` with `TB` respects the scalar
+radius maps and the zero-radius unit by `bandIsoConvolutionBounded_restr`
+and `bandIsoConvolutionBounded_unit`.
+
 ## Sheaf statements as a client writes them
 
 `TDA.Sheaf.ClientExamples` (namespace `TDA.Sheaf.ClientExamples`) states results of `TDA.Sheaf` as a
