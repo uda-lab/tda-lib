@@ -12,8 +12,9 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
 
 - `TDA.Sheaf.CompactSections` identifies sections of an inverse-image sheaf on a compact
   subset of a regular space with the filtered colimit over its open neighbourhoods.
-  `OpenNhdsOfImage`, `openNhdsSections` and `compactSectionsCocone` give the diagram
-  and comparison maps. `exists_pullbackUnitRes_eq_of_compactSpace` gives neighbourhood
+  `OpenNhdsOfImage` is nonempty (`instNonemptyOpenNhdsOfImage`).
+  `openNhdsSections` and `compactSectionsCocone` give the diagram and comparison maps.
+  `exists_pullbackUnitRes_eq_of_compactSpace` gives neighbourhood
   representatives, and `isColimit_compactSectionsCocone` and
   `isColimit_compactSubsetSectionsCocone` give the colimit property.
   `isIso_baseChangeSheaf_app_of_compactFibre` gives the underived point base-change

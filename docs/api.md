@@ -6076,7 +6076,9 @@ composite `pastedSquare`, `baseChange_pastedSquare_app` is the pasting formula, 
 
 `TDA.Sheaf.CompactSections` works with sheaves of modules over a ring `k : Type` on
 spaces in `TopCat.{0}`. For a continuous map `i : K ⟶ X`, `OpenNhdsOfImage i` consists
-of open neighbourhoods of the image of `i`. The restriction diagram
+of open neighbourhoods of the image of `i`. The full space gives
+`instNonemptyOpenNhdsOfImage`, and intersections give finite lower bounds.
+The restriction diagram
 `openNhdsSections i G` has a canonical cocone `compactSectionsCocone i G` with vertex
 the global sections of the inverse image of `G` along `i`. The legs are the maps
 `pullbackUnitRes`.
