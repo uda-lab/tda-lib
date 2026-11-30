@@ -67,3 +67,4 @@ import TDA.Sheaf.BandIntervalMVReverseExamples
 import TDA.Sheaf.ProperSupportExamples
 import TDA.Sheaf.DerivedProperSupportExamples
 import TDA.Sheaf.SheafTensorExamples
+import TDA.Sheaf.ClosedExternalTensorExamples

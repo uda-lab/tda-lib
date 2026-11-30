@@ -10,6 +10,13 @@ cross-version compatibility promise.
 
 Changes on `develop` after v0.5.0; the next release version is undecided.
 
+- `TDA.Sheaf.ClosedExternalTensor` identifies the external tensor with a closed
+  scalar kernel with the direct image of the second projection pullback on the
+  closed cylinder. `closedKernelExternalTensorIso_stalk_tmul` computes the
+  comparison as scalar multiplication on the cylinder, and
+  `closedKernelExternalTensorPlusIso_restrict` identifies derived scalar
+  restriction with the inclusion unit.
+
 - `TDA.Sheaf.SheafTensor` constructs tensor and external products of module
   sheaves. The natural stalk comparisons `stalkSheafTensorIso` and
   `stalkExternalTensorIso` identify the germ of a tensor of sections with the

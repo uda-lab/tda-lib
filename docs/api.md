@@ -6706,6 +6706,28 @@ product space.
   on bounded-below complexes, and `externalTensorLeftPlusMap` gives the induced
   maps on the bounded-below derived category.
 
+## External tensors with closed scalar kernels
+
+For a closed subset `A ⊆ X`, `locallyClosedConstantIsoClosedPushforward`
+identifies its scalar kernel with the constant sheaf on `A` pushed forward
+to `X`. The theorem `locallyClosedConstantIsoClosedPushforward_restrict`
+identifies scalar restriction with `closedConstantPushforwardRestrict`.
+The stalk isomorphism `closedKernelStalkIso` evaluates scalar germs at points
+of `A` by `germ_closedKernelStalkIso`.
+
+The isomorphism `closedKernelExternalTensorIso` identifies tensor with this
+kernel on `X × Y` with inverse image from `Y` along the second projection
+of `A × Y`, followed by direct image along `closedCylinderInclusion`.
+On the cylinder, `closedKernelExternalTensorIso_stalk_tmul` computes the
+comparison as scalar multiplication, and
+`isZero_stalk_externalTensor_closedKernel` gives vanishing off the cylinder.
+The theorem `closedKernelExternalTensorIso_restrict` compares the maps
+for nested closed subsets. Over a field,
+`closedKernelExternalTensorPlusIso` gives the bounded-below comparison,
+and `closedKernelExternalTensorPlusIso_restrict` identifies the derived
+scalar restriction with the canonical derived inclusion unit expressed by
+`corrRestr`.
+
 ## Sheaf statements as a client writes them
 
 `TDA.Sheaf.ClientExamples` (namespace `TDA.Sheaf.ClientExamples`) states results of `TDA.Sheaf` as a

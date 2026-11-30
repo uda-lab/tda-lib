@@ -58,7 +58,8 @@ private theorem isSheaf_locallyConstantPresheaf (X : TopCat.{0}) :
   exact (isSheaf_iff_isSheaf_comp' (forget (ModuleCat.{0} k)) _).2
     (isSheaf_of_iso e.symm F.property)
 
-private def locallyConstantScalarSheaf (X : TopCat.{0}) : Sh[X] :=
+/-- The sheaf of locally constant scalar functions. -/
+def locallyConstantScalarSheaf (X : TopCat.{0}) : Sh[X] :=
   ⟨locallyConstantPresheaf k X, isSheaf_locallyConstantPresheaf k X⟩
 
 private def constantToLocallyConstant (X : TopCat.{0}) :
@@ -104,7 +105,8 @@ private theorem isIso_stalk_constantToLocallyConstant (x : X) :
     rw [hres] at he
     exact ⟨C.germ V x hxV (s y), (stalkFunctor_map_germ_apply V x hxV φ (s y)).trans he⟩
 
-private def constantScalarSheafIso (X : TopCat.{0}) :
+/-- The constant scalar sheaf is represented by locally constant functions. -/
+def constantScalarSheafIso (X : TopCat.{0}) :
     (constantSheaf (Opens.grothendieckTopology X) (ModuleCat.{0} k)).obj (ModuleCat.of k k) ≅
       locallyConstantScalarSheaf k X := by
   let J := Opens.grothendieckTopology X
@@ -252,5 +254,58 @@ theorem locallyClosedConstantToFunction_map_apply {I : Set X} (hI : IsLocallyClo
     locallyClosedConstantToFunction k hI U ((locallyClosedConstant k I hI).presheaf.map i.op s) x =
       locallyClosedConstantToFunction k hI V s ⟨x.val, i.le x.property⟩ :=
   rfl
+
+set_option quotPrecheck false in
+local notation "Mod" => ModuleCat.{0} k
+
+private def scalarStalkEval (x : X) :
+    (locallyConstantScalarSheaf k X).presheaf.stalk x ⟶ ModuleCat.of k k := by
+  let F : (OpenNhds x)ᵒᵖ ⥤ Mod :=
+    (OpenNhds.inclusion x).op ⋙ (locallyConstantScalarSheaf k X).presheaf
+  exact colimit.desc F ⟨ModuleCat.of k k,
+    { app := fun U => ModuleCat.ofHom (LocallyConstant.evalₗ k ⟨x, U.unop.property⟩)
+      naturality := by intro U V i; ext s; rfl }⟩
+
+private theorem germ_scalarStalkEval (U : Opens X) (x : X) (hx : x ∈ U) :
+    (locallyConstantScalarSheaf k X).presheaf.germ U x hx ≫ scalarStalkEval k x =
+      ModuleCat.ofHom (LocallyConstant.evalₗ k ⟨x, hx⟩) := by
+  let F : (OpenNhds x)ᵒᵖ ⥤ Mod :=
+    (OpenNhds.inclusion x).op ⋙ (locallyConstantScalarSheaf k X).presheaf
+  exact colimit.ι_desc (F := F) _ (op (⟨U, hx⟩ : OpenNhds x))
+
+private theorem isIso_scalarStalkEval (x : X) : IsIso (scalarStalkEval k x) := by
+  let C : X.Presheaf Mod := (Functor.const (Opens X)ᵒᵖ).obj (ModuleCat.of k k)
+  let T := stalkFunctor Mod x
+  let η := T.map (constantToLocallyConstant k X)
+  let a := C.Γgerm x
+  have ha : IsIso a := (ConcreteCategory.isIso_iff_bijective _).2 (by
+    constructor
+    · intro s t h
+      obtain ⟨V, hxV, i, j, he⟩ := C.germ_eq x (Opens.mem_top x) (Opens.mem_top x) s t h
+      exact he
+    · intro t
+      obtain ⟨U, hx, s, rfl⟩ := C.exists_germ_eq t
+      exact ⟨s, (C.germ_res_apply (homOfLE le_top) x hx s).symm⟩)
+  have hη : IsIso η := isIso_stalk_constantToLocallyConstant k x
+  have h : (a ≫ η) ≫ scalarStalkEval k x = 𝟙 _ := by
+    change C.germ ⊤ x (Opens.mem_top x) ≫ T.map (constantToLocallyConstant k X) ≫
+      scalarStalkEval k x = _
+    erw [stalkFunctor_map_germ_assoc, germ_scalarStalkEval]
+    rfl
+  have : IsIso ((a ≫ η) ≫ scalarStalkEval k x) := h.symm ▸ inferInstanceAs (IsIso (𝟙 _))
+  have : IsIso (a ≫ η) := (@asIso _ _ _ _ a ha ≪≫ @asIso _ _ _ _ η hη).isIso_hom
+  exact IsIso.of_isIso_comp_left (a ≫ η) (scalarStalkEval k x)
+
+/-- Evaluating a locally constant function gives the scalar of its stalk germ. -/
+def locallyConstantScalarStalkIso (x : X) :
+    (locallyConstantScalarSheaf k X).presheaf.stalk x ≅ ModuleCat.of k k :=
+  @asIso _ _ _ _ (scalarStalkEval k x) (isIso_scalarStalkEval k x)
+
+/-- The stalk evaluation sends the germ of a section to its value at the point. -/
+theorem germ_locallyConstantScalarStalkIso (U : Opens X) (x : X) (hx : x ∈ U) :
+    (locallyConstantScalarSheaf k X).presheaf.germ U x hx ≫
+      (locallyConstantScalarStalkIso k x).hom =
+    ModuleCat.ofHom (LocallyConstant.evalₗ k ⟨x, hx⟩) :=
+  germ_scalarStalkEval k U x hx
 
 end TDA.Sheaf
