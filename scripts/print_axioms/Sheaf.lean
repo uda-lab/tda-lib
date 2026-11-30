@@ -2624,3 +2624,24 @@ import TDA
 #print axioms TDA.Sheaf.externalTensorLeft_preservesFiniteColimits
 #print axioms TDA.Sheaf.externalTensorLeftPlus
 #print axioms TDA.Sheaf.externalTensorLeftPlusMap
+
+#print axioms TDA.Sheaf.locallyConstantScalarSheaf
+#print axioms TDA.Sheaf.constantScalarSheafIso
+#print axioms TDA.Sheaf.locallyConstantScalarStalkIso
+#print axioms TDA.Sheaf.germ_locallyConstantScalarStalkIso
+#print axioms TDA.Sheaf.closedCylinder
+#print axioms TDA.Sheaf.closedCylinderInclusion
+#print axioms TDA.Sheaf.closedCylinderMap
+#print axioms TDA.Sheaf.isClosedEmbedding_closedCylinderInclusion
+#print axioms TDA.Sheaf.locallyClosedConstantIsoClosedPushforward
+#print axioms TDA.Sheaf.closedKernelStalkIso
+#print axioms TDA.Sheaf.germ_closedKernelStalkIso
+#print axioms TDA.Sheaf.closedKernelExternalTensorIso
+#print axioms TDA.Sheaf.closedKernelExternalTensorIso_stalk_tmul
+#print axioms TDA.Sheaf.isZero_stalk_externalTensor_closedKernel
+#print axioms TDA.Sheaf.closedKernelRestrict
+#print axioms TDA.Sheaf.closedConstantPushforwardRestrict
+#print axioms TDA.Sheaf.locallyClosedConstantIsoClosedPushforward_restrict
+#print axioms TDA.Sheaf.closedKernelExternalTensorIso_restrict
+#print axioms TDA.Sheaf.closedKernelExternalTensorPlusIso
+#print axioms TDA.Sheaf.closedKernelExternalTensorPlusIso_restrict
