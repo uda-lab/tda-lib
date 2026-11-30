@@ -1,0 +1,905 @@
+import TDA.Sheaf.PLConstructible
+import TDA.Topology.RealizationExamples
+import Mathlib.CategoryTheory.Limits.Preserves.FunctorCategory
+
+/-!
+# The barcode of the triangle boundary
+
+The edge from the lowest to the highest vertex and the union of the other two edges
+are closed arcs. The height restricts to a homeomorphism on each arc and identifies
+their common endpoints. The closed-cover sequence reads the diagonal restrictions.
+-/
+
+noncomputable section
+
+open CategoryTheory Convexity DerivedCategory Limits Opposite Pretriangulated Set
+open TopologicalSpace Topology TDA.Persistence TDA.Simplicial TDA.Topology
+open ZeroObject
+open TDA.Sheaf.AlternatingDiagram TDA.Sheaf.BandConvolution TDA.Sheaf.RealConstructible
+open TDA.Sheaf.RealStratification
+
+namespace TDA.Sheaf.TriangleBarcodeExamples
+
+attribute [local instance] HasDerivedCategory.standard
+
+local notation "K" => RealizationExamples.triangleBoundary
+local notation "X" => TopCat.of (Realization K)
+
+/-- The vertex heights of the triangle boundary, translated by `t`. -/
+def height (t : ℝ) (v : Fin 3) : ℝ := (v.val : ℝ) + t
+
+/-- The vertex heights increase in label order. -/
+theorem height_strictMono (t : ℝ) : StrictMono (height t) :=
+  fun _ _ h => add_lt_add_left (Nat.cast_lt.mpr h) _
+
+local notation "f[" t "]" => realizationHeight K (height t)
+local notation "w" => (fun x : StdSimplex ℝ (Fin 3) => StdSimplex.weights x)
+
+private lemma zero_coordinate {s : StdSimplex ℝ (Fin 3)} :
+    s.weights.support ∈ K ↔ w s 0 = 0 ∨ w s 1 = 0 ∨ w s 2 = 0 := by
+  constructor
+  · intro h
+    by_contra! hn
+    have hfull : s.weights.support = Finset.univ := by
+      ext i
+      fin_cases i <;> simp [Finsupp.mem_support_iff, hn]
+    rw [hfull, show (Finset.univ : Finset (Fin 3)) = {0, 1, 2} by decide] at h
+    exact NerveExamples.pairwiseFamily_has_no_triangle h
+  · have h := NerveExamples.pairwiseFamily_has_all_edges
+    have sub (i j r : Fin 3) (hijr : ∀ a, a = i ∨ a = j ∨ a = r)
+        (hr : w s r = 0) : s.weights.support ⊆ {i, j} := by
+      intro a ha
+      rcases hijr a with rfl | rfl | rfl
+      · simp
+      · simp
+      · exact (Finsupp.mem_support_iff.mp ha hr).elim
+    rintro (h₀ | h₁ | h₂)
+    · exact (RealizationExamples.triangleBoundary.isRelLowerSet_faces h.2.2).2
+        (sub 1 2 0 (by decide) h₀) s.support_weights_nonempty
+    · exact (RealizationExamples.triangleBoundary.isRelLowerSet_faces h.2.1).2
+        (sub 0 2 1 (by decide) h₁) s.support_weights_nonempty
+    · exact (RealizationExamples.triangleBoundary.isRelLowerSet_faces h.1).2
+        (sub 0 1 2 (by decide) h₂) s.support_weights_nonempty
+
+private instance : CompactSpace (Realization K) := by
+  apply isCompact_iff_compactSpace.mp
+  exact (show IsClosed {s : StdSimplex ℝ (Fin 3) | s.weights.support ∈ K} from by
+    simp only [zero_coordinate, ofPred_or]
+    exact (isClosed_eq (StdSimplex.continuous_weights_apply ℝ 0) continuous_const).union
+      ((isClosed_eq (StdSimplex.continuous_weights_apply ℝ 1) continuous_const).union
+        (isClosed_eq (StdSimplex.continuous_weights_apply ℝ 2) continuous_const))).isCompact
+
+private def longArc : Set X := closedFace K {0, 2}
+private def shortArc : Set X := closedFace K {0, 1} ∪ closedFace K {1, 2}
+
+private lemma mem_edge_iff (x : X) (i j r : Fin 3) (hr : r ∉ ({i, j} : Finset (Fin 3)))
+    (hall : ∀ a, a = i ∨ a = j ∨ a = r) :
+    x ∈ closedFace K {i, j} ↔ w x.val r = 0 := by
+  constructor
+  · intro h
+    exact Finsupp.notMem_support_iff.mp (fun ha => hr (h ha))
+  · intro h a ha
+    rcases hall a with rfl | rfl | rfl
+    · simp
+    · simp
+    · exact (Finsupp.mem_support_iff.mp ha h).elim
+
+private lemma longArc_iff (x : X) : x ∈ longArc ↔ w x.val 1 = 0 :=
+  mem_edge_iff x 0 2 1 (by decide) (by decide)
+
+private lemma shortArc_iff (x : X) : x ∈ shortArc ↔ w x.val 2 = 0 ∨ w x.val 0 = 0 :=
+  or_congr (mem_edge_iff x 0 1 2 (by decide) (by decide))
+    (mem_edge_iff x 1 2 0 (by decide) (by decide))
+
+private lemma isClosed_longArc : IsClosed longArc := isClosed_closedFace K _
+private lemma isClosed_shortArc : IsClosed shortArc :=
+  (isClosed_closedFace K _).union (isClosed_closedFace K _)
+
+private lemma arcCover : longArc ∪ shortArc = univ := by
+  apply eq_univ_of_forall
+  intro x
+  rw [mem_union, longArc_iff, shortArc_iff]
+  have h := zero_coordinate.mp x.property
+  tauto
+
+private lemma weight_sum (x : X) : w x.val 0 + w x.val 1 + w x.val 2 = 1 := by
+  simpa only [Fin.sum_univ_three] using x.val.total_of_fintype
+
+private lemma height_apply (t : ℝ) (x : X) :
+    f[t] x = w x.val 1 + 2 * w x.val 2 + t := by
+  change (∑ v : Fin 3, w x.val v • height t v) = _
+  simp [Fin.sum_univ_three, height, smul_eq_mul]
+  linear_combination t * weight_sum x
+
+private lemma eq_of_weights {x y : X} (h₀ : w x.val 0 = w y.val 0)
+    (h₁ : w x.val 1 = w y.val 1) (h₂ : w x.val 2 = w y.val 2) : x = y := by
+  apply Subtype.ext
+  apply StdSimplex.ext
+  ext i
+  fin_cases i <;> assumption
+
+private abbrev pieceHeight (t : ℝ) (A : Set X) := subspaceInclusion A ≫ f[t]
+local notation "f[" t ";" A "]" => pieceHeight t A
+
+private lemma isClosedEmbedding_arc (t : ℝ) :
+    IsClosedEmbedding (f[t; longArc]) ∧ IsClosedEmbedding (f[t; shortArc]) := by
+  have := isCompact_iff_compactSpace.mp isClosed_longArc.isCompact
+  have := isCompact_iff_compactSpace.mp isClosed_shortArc.isCompact
+  constructor
+  · apply (f[t; longArc]).hom.continuous.isClosedEmbedding
+    intro x y e
+    change f[t] x.val = f[t] y.val at e
+    rw [height_apply, height_apply] at e
+    have hx := (longArc_iff x.val).mp x.property
+    have hy := (longArc_iff y.val).mp y.property
+    exact Subtype.ext (eq_of_weights (by linarith [weight_sum x.val, weight_sum y.val])
+      (hx.trans hy.symm) (by linarith))
+  · apply (f[t; shortArc]).hom.continuous.isClosedEmbedding
+    intro x y e
+    change f[t] x.val = f[t] y.val at e
+    rw [height_apply, height_apply] at e
+    rcases (shortArc_iff x.val).mp x.property with hx | hx <;>
+      rcases (shortArc_iff y.val).mp y.property with hy | hy <;>
+      exact Subtype.ext (eq_of_weights
+        (by linarith [weight_sum x.val, weight_sum y.val, x.val.val.weights_nonneg 2,
+          y.val.val.weights_nonneg 2, x.val.val.weights_nonneg 0, y.val.val.weights_nonneg 0])
+        (by linarith [weight_sum x.val, weight_sum y.val, x.val.val.weights_nonneg 2,
+          y.val.val.weights_nonneg 2, x.val.val.weights_nonneg 0, y.val.val.weights_nonneg 0])
+        (by linarith [weight_sum x.val, weight_sum y.val, x.val.val.weights_nonneg 2,
+          y.val.val.weights_nonneg 2, x.val.val.weights_nonneg 0, y.val.val.weights_nonneg 0]))
+
+private lemma edgeRange (t : ℝ) {i j : Fin 3} (hij : i ≤ j) (hf : {i, j} ∈ K) :
+    range (f[t; closedFace K {i, j}]) = Icc (height t i) (height t j) := by
+  have hi := height_mem_range_closedFaceHeight hf (height t) (by simp : i ∈ ({i, j} : Finset _))
+  have hj := height_mem_range_closedFaceHeight hf (height t) (by simp : j ∈ ({i, j} : Finset _))
+  obtain ⟨a, ha, b, hb, h⟩ := range_closedFaceHeight_eq_Icc_vertexHeights hf (height t)
+  change range (closedFaceHeight K {i, j} (height t)) = _
+  rw [h] at hi
+  rw [h] at hj ⊢
+  refine subset_antisymm (Icc_subset_Icc ?_ ?_) (Icc_subset_Icc hi.1 hj.2)
+  · rcases Finset.mem_insert.mp ha with rfl | ha
+    · rfl
+    · rw [Finset.mem_singleton.mp ha]
+      exact (height_strictMono t).monotone hij
+  · rcases Finset.mem_insert.mp hb with rfl | hb
+    · exact (height_strictMono t).monotone hij
+    · rw [Finset.mem_singleton.mp hb]
+
+private lemma longArc_range (t : ℝ) : range (f[t; longArc]) = Icc t (t + 2) := by
+  rw [longArc, edgeRange t (by decide) NerveExamples.pairwiseFamily_has_all_edges.2.1]
+  simp [height, add_comm]
+
+private lemma shortArc_range (t : ℝ) : range (f[t; shortArc]) = Icc t (t + 2) := by
+  change (range fun x : shortArc => f[t] x.val) = _
+  have hr (D : Set X) : (range fun x : D => f[t] x.val) = f[t] '' D := by
+    ext r
+    exact ⟨fun ⟨x, hx⟩ => ⟨x.val, x.property, hx⟩,
+      fun ⟨x, hx, hr⟩ => ⟨⟨x, hx⟩, hr⟩⟩
+  rw [hr, shortArc, image_union, ← hr, ← hr]
+  change range (f[t; closedFace K {0, 1}]) ∪ range (f[t; closedFace K {1, 2}]) = _
+  rw [edgeRange t (by decide) NerveExamples.pairwiseFamily_has_all_edges.1,
+    edgeRange t (by decide) NerveExamples.pairwiseFamily_has_all_edges.2.2, Icc_union_Icc_eq_Icc]
+  · simp [height, add_comm]
+  · exact (height_strictMono t).monotone (by decide)
+  · exact (height_strictMono t).monotone (by decide)
+
+private lemma arcEnds_range (t : ℝ) : range (f[t; longArc ∩ shortArc]) = {t, t + 2} := by
+  ext r
+  simp only [mem_range, mem_insert_iff, mem_singleton_iff]
+  constructor
+  · rintro ⟨x, rfl⟩
+    have hx := (longArc_iff x.val).mp x.property.1
+    change f[t] x.val = t ∨ f[t] x.val = t + 2
+    rw [height_apply]
+    rcases (shortArc_iff x.val).mp x.property.2 with h | h
+    · left; linarith
+    · right; linarith [weight_sum x.val]
+  · intro hr
+    have h : r ∈ range (f[t; longArc]) := by
+      rw [longArc_range]
+      rcases hr with rfl | rfl <;> simp
+    obtain ⟨x, hx⟩ := h
+    have h₁ := (longArc_iff x.val).mp x.property
+    have hshort : x.val ∈ shortArc := by
+      change f[t] x.val = r at hx
+      rw [height_apply, h₁, zero_add] at hx
+      apply (shortArc_iff x.val).mpr
+      rcases hr with rfl | rfl
+      · exact Or.inl (by linarith)
+      · exact Or.inr (by linarith [weight_sum x.val])
+    exact ⟨⟨x.val, x.property, hshort⟩, hx⟩
+
+/-- The closed support `[t, t + 2]` in the strata of `height t`. -/
+def closedBar : FiniteInterval 7 := ⟨1, 6, by decide, by decide⟩
+
+/-- The open support `(t, t + 2)` in the strata of `height t`. -/
+def openBar : FiniteInterval 7 := ⟨2, 5, by decide, by decide⟩
+
+/-- The closed bar is supported on the closed height range. -/
+theorem intervalSet_closedBar (t : ℝ) : intervalSet (height t) closedBar = Icc t (t + 2) := by
+  rw [intervalSet_eq_Icc (height_strictMono t) (i := 0) (j := 2) rfl rfl]
+  simp [height, add_comm]
+
+/-- The open bar is supported on the interior of the height range. -/
+theorem intervalSet_openBar (t : ℝ) : intervalSet (height t) openBar = Ioo t (t + 2) := by
+  rw [intervalSet_eq_Ioo (height_strictMono t) (i := 0) (j := 2) rfl rfl]
+  simp [height, add_comm]
+
+private lemma meets_arc (t : ℝ) (j : Fin 7) :
+    ((star (height t) j : Set ℝ) ∩ Icc t (t + 2)).Nonempty ↔ closedBar.alive j := by
+  constructor
+  · rintro ⟨r, hr, hx⟩
+    by_contra hn
+    have h : j = 0 ∨ j = 6 := by
+      simp only [closedBar, FiniteInterval.alive] at hn
+      by_cases hj : j.val = 0
+      · exact Or.inl (Fin.ext hj)
+      · exact Or.inr (Fin.ext (by omega))
+    rcases h with rfl | rfl
+    · exact (not_lt_of_ge hx.1) (by simpa [height] using (mem_star.mp hr 0).2 (by decide))
+    · exact (not_lt_of_ge hx.2)
+        (by simpa [height, add_comm] using (mem_star.mp hr 2).1 (by decide))
+  · intro h
+    obtain ⟨r, hr⟩ := stratum_nonempty (height_strictMono t) j
+    refine ⟨r, stratum_subset_star (p := height t) j hr, ?_⟩
+    rw [← intervalSet_closedBar]
+    exact (mem_intervalSet_iff_alive hr).mpr h
+
+private lemma meets_ends (t : ℝ) (j : Fin 7) :
+    ((star (height t) j : Set ℝ) ∩ ({t, t + 2} : Set ℝ)).Nonempty ↔ j = 1 ∨ j = 5 := by
+  have l : t ∈ star (height t) j ↔ j = 1 := by
+    have h := apply_mem_star_iff (height_strictMono t) 0 (v := j)
+    rw [show height t 0 = t by simp [height]] at h
+    exact h.trans (show j.val = (1 : Fin 7).val ↔ j = 1 from Fin.ext_iff.symm)
+  have r : t + 2 ∈ star (height t) j ↔ j = 5 := by
+    have h := apply_mem_star_iff (height_strictMono t) 2 (v := j)
+    rw [show height t 2 = t + 2 by simp [height, add_comm]] at h
+    exact h.trans (show j.val = (5 : Fin 7).val ↔ j = 5 from Fin.ext_iff.symm)
+  constructor
+  · rintro ⟨x, hx, hxE⟩
+    rcases (mem_insert_iff.mp hxE) with rfl | hxE
+    · exact Or.inl (l.mp hx)
+    · rw [mem_singleton_iff.mp hxE] at hx
+      exact Or.inr (r.mp hx)
+  · rintro (hl | hr)
+    · exact ⟨t, l.mpr hl, mem_insert _ _⟩
+    · exact ⟨t + 2, r.mpr hr, mem_insert_of_mem _ (mem_singleton _)⟩
+
+private lemma isClosedEmbedding_ends (t : ℝ) :
+    IsClosedEmbedding (f[t; longArc ∩ shortArc]) := by
+  refine ⟨(isClosedEmbedding_arc t).1.isEmbedding.comp
+    (IsEmbedding.inclusion inter_subset_left), ?_⟩
+  rw [arcEnds_range]
+  rw [← singleton_union]
+  exact isClosed_singleton.union isClosed_singleton
+
+private lemma image_inverseWindow (t : ℝ) (A : Set X) (U : Opens realLine) :
+    (f[t; A]) '' ((f[t; A]) ⁻¹' (U : Set ℝ)) = (U : Set ℝ) ∩ range (f[t; A]) := by
+  rw [image_preimage_eq_range_inter, inter_comm]
+
+private lemma preconnected_inverseWindow (t : ℝ) (A : Set X) (U : Opens realLine)
+    (he : IsEmbedding (f[t; A])) (hc : IsPreconnected ((U : Set ℝ) ∩ range (f[t; A]))) :
+    IsPreconnected ((f[t; A]) ⁻¹' (U : Set ℝ)) :=
+  he.isInducing.isPreconnected_image.mp (image_inverseWindow t A U ▸ hc)
+
+section Coefficients
+
+variable (k : Type) [Field k]
+attribute [local instance] Classical.propDecidable
+local notation "N" => pointCoefficients k
+local notation "F" => constSh k X N
+local notation "push[" t "]" => TopCat.Sheaf.pushforward (ModuleCat k) (f[t])
+set_option quotPrecheck false in
+local notation "G[" t ";" A "]" => (push[t]).obj ((subspaceRestriction k A).obj F)
+set_option quotPrecheck false in
+local notation "V[" t ";" U "]" => (Opens.map (f[t])).obj U
+
+private def coeffIso : ModuleCat.of k k ≅ (N).presheaf.obj (op ⊤) :=
+  (eqToIso (ite_eq_left (Opens.mem_top PUnit.unit))).symm
+
+private abbrev pieceSections (t : ℝ) (A : Set X) (U : Opens realLine) :=
+  (G[t; A]).presheaf.obj (op U)
+
+private def pieceUnit (t : ℝ) (A : Set X) (U : Opens realLine) :
+    ModuleCat.of k k ⟶ pieceSections k t A U :=
+  (coeffIso k).hom ≫ pullbackUnitRes k (toPt X) N (B := ⊤) (W := V[t; U]) le_top ≫
+    ((subspaceRestrictionUnit k A).app F).hom.app (op (V[t; U]))
+
+set_option backward.isDefEq.respectTransparency false in
+private lemma pieceUnit_comp_res (t : ℝ) (A : Set X) {U W : Opens realLine} (h : U ≤ W) :
+    pieceUnit k t A W ≫ (G[t; A]).presheaf.map (homOfLE h).op = pieceUnit k t A U := by
+  unfold pieceUnit
+  simp only [Category.assoc]
+  change _ ≫ _ ≫ (((subspaceRestrictionUnit k A).app F).hom.app (op (V[t; W])) ≫
+    ((subspaceRestriction k A).obj F).presheaf.map ((Opens.map (f[t])).map (homOfLE h)).op) = _
+  let u := ((subspaceRestrictionUnit k A).app F).hom
+  let l := ((Opens.map (f[t])).map (homOfLE h)).op
+  erw [← u.naturality l]
+  rw [← Category.assoc (pullbackUnitRes k (toPt X) N le_top)]
+  erw [pullbackUnitRes_map k (toPt X) N le_top le_top ((Opens.map (f[t])).monotone h) le_rfl]
+  have hid : (homOfLE (le_rfl : (⊤ : Opens pt) ≤ ⊤)).op = 𝟙 _ := Subsingleton.elim _ _
+  simp only [hid, (N).presheaf.map_id, Category.id_comp]
+  rfl
+
+set_option backward.isDefEq.respectTransparency false in
+private lemma pieceUnit_comp_piece (t : ℝ) {A B : Set X} (h : B ⊆ A) (U : Opens realLine) :
+    pieceUnit k t A U ≫ ((push[t]).map ((subspaceRestrictionMap k h).app F)).hom.app (op U) =
+      pieceUnit k t B U := by
+  unfold pieceUnit
+  simp only [Category.assoc]
+  exact congrArg (fun φ => (coeffIso k).hom ≫
+      pullbackUnitRes k (toPt X) N (B := ⊤) (W := V[t; U]) le_top ≫ φ.hom.app (op (V[t; U])))
+    (subspaceRestrictionUnit_comp_map k h F)
+
+set_option backward.isDefEq.respectTransparency false in
+private lemma isIso_pieceUnit (t : ℝ) (A : Set X) (U : Opens realLine)
+    (hne : ((f[t; A]) ⁻¹' (U : Set ℝ)).Nonempty)
+    (hc : IsPreconnected ((f[t; A]) ⁻¹' (U : Set ℝ))) : IsIso (pieceUnit k t A U) := by
+  let i := subspaceInclusion A
+  let W := (Opens.map i).obj (V[t; U])
+  let e := (pullbackCompIso k i (toPt X)).app N
+  have h : pieceUnit k t A U ≫ e.hom.hom.app (op W) =
+      (coeffIso k).hom ≫ pullbackUnitRes k (toPt (TopCat.of A)) N (B := ⊤) (W := W) le_top := by
+    unfold pieceUnit pullbackUnitRes
+    simp only [Category.assoc]
+    let u := (TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat k) i).unit.app F
+    let v := (TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat k) (toPt X)).unit.app N
+    let l : V[t; U] ⟶ (Opens.map (toPt X)).obj ⊤ := homOfLE le_top
+    change (coeffIso k).hom ≫ v.hom.app (op ⊤) ≫ (F).presheaf.map l.op ≫
+        u.hom.app (op (V[t; U])) ≫ e.hom.hom.app (op W) = _
+    erw [u.hom.naturality_assoc l.op,
+      e.hom.hom.naturality ((Opens.map i).map l).op]
+    have hu := congrArg (fun φ => φ.hom.app (op (⊤ : Opens pt)))
+      (unit_pullbackCompIso_hom_app k i (toPt X) N)
+    change (v.hom.app (op ⊤) ≫ u.hom.app _ ≫ e.hom.hom.app _) = _ at hu
+    let q := ((TopCat.Sheaf.pullback (ModuleCat k) (i ≫ toPt X)).obj N).presheaf.map
+      ((Opens.map i).map l).op
+    have hq := congrArg (fun d => (coeffIso k).hom ≫ d ≫ q) hu
+    simp only [Category.assoc] at hq
+    exact hq
+  have := isIso_constSh_unitRes k N (V := W) hne hc
+  have : IsIso (pieceUnit k t A U ≫ e.hom.hom.app (op W)) := h.symm ▸ inferInstance
+  have : IsIso e.hom.hom := by
+    let forget := TopCat.Sheaf.forget (ModuleCat k) (TopCat.of A)
+    exact Functor.map_isIso forget e.hom
+  exact IsIso.of_isIso_comp_right _ (e.hom.hom.app (op W))
+
+private lemma isZero_pieceSections (t : ℝ) (A : Set X) (U : Opens realLine)
+    (h : ¬ ((U : Set ℝ) ∩ range (f[t; A])).Nonempty) : IsZero (pieceSections k t A U) := by
+  let i := subspaceInclusion A
+  have he : (Opens.map i).obj (V[t; U]) = ⊥ := by
+    ext x
+    exact ⟨fun hx => h ⟨(f[t; A]) x, hx, mem_range_self x⟩, False.elim⟩
+  exact (TopCat.Sheaf.isTerminalOfEqEmpty _ he).isZero
+
+private lemma isIso_pieceUnit_of_range (t : ℝ) (A : Set X) (U : Opens realLine)
+    (he : IsEmbedding (f[t; A])) (hne : ((U : Set ℝ) ∩ range (f[t; A])).Nonempty)
+    (hc : IsPreconnected ((U : Set ℝ) ∩ range (f[t; A]))) : IsIso (pieceUnit k t A U) := by
+  apply isIso_pieceUnit k t A U
+    (Set.image_nonempty.mp (image_inverseWindow t A U ▸ hne))
+    (preconnected_inverseWindow t A U he hc)
+
+private abbrev arcDiagram (t : ℝ) (A : Set X) := (sections k (height t)).obj G[t; A]
+
+set_option backward.isDefEq.respectTransparency false in
+private def arcDiagramIso (t : ℝ) (A : Set X) (he : IsEmbedding (f[t; A]))
+    (hr : range (f[t; A]) = Icc t (t + 2)) :
+    interval (k := k) (orient 3) closedBar ≅ arcDiagram k t A := by
+  let u (j : Fin 7) := pieceUnit k t A (star (height t) j)
+  have himp (j : Fin 7) (hj : closedBar.alive j) : IsIso (u j) := by
+    apply isIso_pieceUnit_of_range k t A _ he
+    · rw [hr]; exact (meets_arc t j).mpr hj
+    · rw [hr]
+      exact ((isBasicOpen_star (height_strictMono t) j).2.1.inter ordConnected_Icc).isPreconnected
+  have hz (j : Fin 7) (hj : ¬ closedBar.alive j) :
+      IsZero (pieceSections k t A (star (height t) j)) :=
+    isZero_pieceSections k t A _ (hr.symm ▸ mt (meets_arc t j).mp hj)
+  refine intervalIso (arcDiagram k t A) closedBar (fun j => u j 1) ?_ ?_ ?_ ?_
+  · intro j x
+    by_cases hj : closedBar.alive j
+    · have := himp j hj
+      obtain ⟨c, rfl⟩ := ((ConcreteCategory.isIso_iff_bijective (u j)).mp inferInstance).2 x
+      refine ⟨c, ?_⟩
+      change (u j).hom c = c • (u j).hom (1 : k)
+      rw [← map_smul, smul_eq_mul, mul_one]
+    · exact ⟨0, (ModuleCat.subsingleton_of_isZero (hz j hj)).elim _ _⟩
+  · intro j hj e
+    have := himp j hj
+    exact one_ne_zero (((ConcreteCategory.isIso_iff_bijective (u j)).mp inferInstance).1
+      (e.trans (map_zero (u j).hom).symm))
+  · intro j hj
+    exact (ModuleCat.subsingleton_of_isZero (hz j hj)).elim _ _
+  · intro i j h _ _
+    rw [sections_map_gen]
+    exact congrArg (fun m : ModuleCat.of k k ⟶ pieceSections k t A (star (height t) j) => m 1)
+      (pieceUnit_comp_res k t A (star_le_star_of_arrow _ h))
+
+private abbrev arcRestriction (t : ℝ) {A B : Set X} (h : B ⊆ A) :
+    arcDiagram k t A ⟶ arcDiagram k t B :=
+  (sections k (height t)).map ((push[t]).map ((subspaceRestrictionMap k h).app F))
+
+private lemma endUnit_iso (t : ℝ) {j : Fin 7} (hj : j = 1 ∨ j = 5) :
+    IsIso (pieceUnit k t (longArc ∩ shortArc) (star (height t) j)) := by
+  apply isIso_pieceUnit_of_range k _ _ _ (isClosedEmbedding_ends t).isEmbedding
+  · rw [arcEnds_range, meets_ends]
+    exact hj
+  · rw [arcEnds_range]
+    apply Set.Subsingleton.isPreconnected
+    have hs : ((star (height t) j : Set ℝ) ∩ ↑(breakpoints (height t))).Subsingleton :=
+      (isBasicOpen_star (height_strictMono t) j).2.2
+    refine hs.anti (inter_subset_inter_right _ ?_)
+    intro x hx
+    rcases mem_insert_iff.mp hx with hx | hx
+    · rw [hx]
+      simpa [height] using apply_mem_breakpoints (height t) 0
+    · rw [mem_singleton_iff.mp hx]
+      simpa [height, add_comm] using apply_mem_breakpoints (height t) 2
+
+private lemma isZero_ends (t : ℝ) {j : Fin 7} (hl : j ≠ 1) (hr : j ≠ 5) :
+    IsZero (pieceSections k t (longArc ∩ shortArc) (star (height t) j)) := by
+  apply isZero_pieceSections
+  rw [arcEnds_range, meets_ends]
+  exact not_or.mpr ⟨hl, hr⟩
+
+private abbrev closedDiagram := interval (k := k) (orient 3) closedBar
+private abbrev openDiagram := interval (k := k) (orient 3) openBar
+
+private lemma open_alive_imp_closed {j : Fin 7} (h : openBar.alive j) : closedBar.alive j := by
+  simp only [closedBar, openBar, FiniteInterval.alive] at h ⊢
+  omega
+
+private lemma fiber_subset (j : Fin 7) : openBar.fiber (k := k) j ≤ closedBar.fiber j := by
+  by_cases h : openBar.alive j
+  · rw [FiniteInterval.fiber, FiniteInterval.fiber, ite_eq_left h,
+      ite_eq_left (open_alive_imp_closed h)]
+  · rw [FiniteInterval.fiber, ite_eq_right h]
+    exact bot_le
+
+private def openInclusion : openDiagram k ⟶ closedDiagram k :=
+  homMk (fun j => ModuleCat.ofHom (Submodule.inclusion (fiber_subset k j))) (by
+    intro i j h
+    have hab := arrow_orient_iff.mp h
+    apply ModuleCat.hom_ext
+    apply LinearMap.ext
+    intro x
+    change openBar.fiber (k := k) i at x
+    by_cases hi : openBar.alive i
+    · have hj : openBar.alive j := by
+        simp only [openBar, FiniteInterval.alive] at hi ⊢
+        omega
+      apply Subtype.ext
+      change (fiberMap openBar i j x : k) =
+        (fiberMap closedBar i j (⟨x.val, _⟩ : closedBar.fiber i) : k)
+      rw [fiberMap_val, fiberMap_val, ite_eq_left ⟨hi, hj⟩,
+        ite_eq_left ⟨open_alive_imp_closed hi, open_alive_imp_closed hj⟩]
+    · have hx : x = 0 := Subtype.ext (fiber_val_eq_zero hi x)
+      rw [hx]
+      exact (LinearMap.map_zero _).trans (LinearMap.map_zero _).symm)
+
+private lemma openInclusion_mono : Mono (openInclusion k) := by
+  have (j : Paths (Vertex (orient 3))) : Mono ((openInclusion k).app j) :=
+    (ModuleCat.mono_iff_injective _).2 (Submodule.inclusion_injective (fiber_subset k j))
+  exact NatTrans.mono_of_mono_app _
+
+private lemma openInclusion_app_isIso {j : Fin 7} (hj : openBar.alive j) :
+    IsIso ((openInclusion k).app (vtx (orient 3) j)) := by
+  apply (ConcreteCategory.isIso_iff_bijective _).2
+  refine ⟨Submodule.inclusion_injective (fiber_subset k j), fun x => ?_⟩
+  change closedBar.fiber (k := k) j at x
+  refine ⟨(⟨x.val, ?_⟩ : openBar.fiber (k := k) j), Subtype.ext rfl⟩
+  rw [FiniteInterval.fiber, ite_eq_left hj]
+  exact Submodule.mem_top
+
+private abbrev arcLeft (t : ℝ) :=
+  arcDiagramIso k t longArc (isClosedEmbedding_arc t).1.isEmbedding (longArc_range t)
+private abbrev arcRight (t : ℝ) :=
+  arcDiagramIso k t shortArc (isClosedEmbedding_arc t).2.isEmbedding (shortArc_range t)
+private abbrev endsLeft (t : ℝ) :=
+  arcRestriction k t (A := longArc) (B := longArc ∩ shortArc) inter_subset_left
+private abbrev endsRight (t : ℝ) :=
+  arcRestriction k t (A := shortArc) (B := longArc ∩ shortArc) inter_subset_right
+
+private lemma arcDiagramIso_hom_app (t : ℝ) (A : Set X) (he : IsEmbedding (f[t; A]))
+    (hr : range (f[t; A]) = Icc t (t + 2)) (j : Fin 7) (x : closedBar.fiber (k := k) j) :
+    (arcDiagramIso k t A he hr).hom.app (vtx (orient 3) j) x =
+      pieceUnit k t A (star (height t) j) (x : k) := by
+  change (x : k) • pieceUnit k t A (star (height t) j) (1 : k) = _
+  rw [← map_smul]
+  simp
+
+set_option backward.isDefEq.respectTransparency false in
+private lemma arc_left_right (t : ℝ) :
+    (arcLeft k t).hom ≫ endsLeft k t = (arcRight k t).hom ≫ endsRight k t := by
+  apply NatTrans.ext
+  funext j
+  apply ModuleCat.hom_ext
+  ext x : 1
+  let v : Fin 7 := j
+  change closedBar.fiber (k := k) v at x
+  change ((arcLeft k t).hom ≫ endsLeft k t).app (vtx (orient 3) v) x =
+    ((arcRight k t).hom ≫ endsRight k t).app (vtx (orient 3) v) x
+  rw [NatTrans.comp_app, NatTrans.comp_app, ModuleCat.comp_apply, ModuleCat.comp_apply,
+    arcDiagramIso_hom_app, arcDiagramIso_hom_app]
+  exact (congrArg (fun m : ModuleCat.of k k ⟶ _ => m (x : k))
+    (pieceUnit_comp_piece k t (A := longArc) (B := longArc ∩ shortArc)
+      inter_subset_left (star (height t) v))).trans
+    (congrArg (fun m : ModuleCat.of k k ⟶ _ => m (x : k))
+      (pieceUnit_comp_piece k t (A := shortArc) (B := longArc ∩ shortArc)
+        inter_subset_right (star (height t) v))).symm
+
+private lemma mono_endsRight_app (t : ℝ) {j : Fin 7} (hj : ¬ openBar.alive j) :
+    Mono ((endsRight k t).app (vtx (orient 3) j)) := by
+  by_cases hend : j = 1 ∨ j = 5
+  · have hU := endUnit_iso k t hend
+    have hu : IsIso (pieceUnit k t shortArc (star (height t) j)) := by
+      apply isIso_pieceUnit_of_range k _ _ _ (isClosedEmbedding_arc t).2.isEmbedding
+      · rw [shortArc_range, meets_arc]
+        rcases hend with rfl | rfl <;> decide
+      · rw [shortArc_range]
+        exact ((isBasicOpen_star (height_strictMono t) j).2.1.inter ordConnected_Icc).isPreconnected
+    have eq := pieceUnit_comp_piece k t (A := shortArc) (B := longArc ∩ shortArc)
+      inter_subset_right (star (height t) j)
+    have : IsIso (pieceUnit k t shortArc (star (height t) j) ≫
+        (endsRight k t).app (vtx (orient 3) j)) := eq ▸ hU
+    have : IsIso ((endsRight k t).app (vtx (orient 3) j)) :=
+      IsIso.of_isIso_comp_left (pieceUnit k t shortArc (star (height t) j))
+      ((endsRight k t).app (vtx (orient 3) j))
+    infer_instance
+  · have hc : ¬ closedBar.alive j := by
+      simp only [openBar, closedBar, FiniteInterval.alive, not_or] at hj hend ⊢
+      have ha : j.val ≠ 1 := fun e => hend.1 (Fin.ext e)
+      have hb : j.val ≠ 5 := fun e => hend.2 (Fin.ext e)
+      omega
+    exact (isZero_pieceSections k t shortArc _
+      ((shortArc_range t).symm ▸ mt (meets_arc t j).mp hc)).mono _
+
+private def openKernelSequence (t : ℝ) : ShortComplex (Diagram k (orient 3)) :=
+  .mk (openInclusion k ≫ (arcRight k t).hom) (endsRight k t) (by
+    apply NatTrans.ext
+    funext j
+    let i : Fin 7 := j
+    by_cases hj : openBar.alive i
+    · have hl : i ≠ 1 := fun e => (by decide : ¬ openBar.alive 1) (e ▸ hj)
+      have hr : i ≠ 5 := fun e => (by decide : ¬ openBar.alive 5) (e ▸ hj)
+      exact (isZero_ends k t hl hr).eq_of_tgt _ _
+    · have hz : Subsingleton (openBar.fiber (k := k) i) :=
+        ⟨fun x y => Subtype.ext ((fiber_val_eq_zero hj x).trans (fiber_val_eq_zero hj y).symm)⟩
+      have hzero : IsZero ((openDiagram k).obj j) :=
+        @ModuleCat.isZero_of_subsingleton k _ (ModuleCat.of k (openBar.fiber i)) hz
+      exact hzero.eq_of_src _ _)
+
+private lemma openKernelSequence_exact (t : ℝ) : (openKernelSequence k t).Exact := by
+  let S := openKernelSequence k t
+  rw [ShortComplex.exact_iff_isZero_homology]
+  refine Functor.isZero _ fun j => IsZero.of_iso ?_ (S.mapHomologyIso ((evaluation _ _).obj j)).symm
+  rw [← ShortComplex.exact_iff_isZero_homology]
+  let E := S.map ((evaluation _ _).obj j)
+  change E.Exact
+  by_cases hj : openBar.alive j
+  · have : IsIso ((openInclusion k).app j) := openInclusion_app_isIso k hj
+    have : IsIso E.f := by
+      change IsIso ((openInclusion k).app j ≫ (arcRight k t).hom.app j)
+      infer_instance
+    exact (E.exact_iff_epi (by rw [← cancel_epi E.f, E.zero, comp_zero])).2 inferInstance
+  · have := mono_endsRight_app k t hj
+    have : Mono E.g := this
+    exact (E.exact_iff_mono (by rw [← cancel_mono E.g, E.zero, zero_comp])).2 inferInstance
+
+private abbrev coverSequence := closedCoverSequence k longArc shortArc F
+
+private lemma coverSequence_shortExact : (coverSequence k).ShortExact :=
+  closedCoverSequence_shortExact k isClosed_longArc isClosed_shortArc arcCover F
+
+private abbrev sectionFunctor (t : ℝ) := push[t] ⋙ sections k (height t)
+
+private instance sectionFunctor_leftExact (t : ℝ) :
+    PreservesFiniteLimits (sectionFunctor k t) := by
+  let G := TopCat.Sheaf.forget (ModuleCat k) realLine
+  let W := (Functor.whiskeringLeft _ _ (ModuleCat k)).obj (starFunctor (height t))
+  have : PreservesFiniteLimits G := inferInstance
+  have : PreservesFiniteLimits W := inferInstance
+  have : PreservesFiniteLimits (G ⋙ W) := comp_preservesFiniteLimits G W
+  exact comp_preservesFiniteLimits push[t] (G ⋙ W)
+
+private def diagramCover (t : ℝ) : ShortComplex (Diagram k (orient 3)) :=
+  let G := sectionFunctor k t
+  let a := G.map ((subspaceRestrictionUnit k longArc).app F)
+  let b := G.map ((subspaceRestrictionUnit k shortArc).app F)
+  .mk (biprod.lift a b) (biprod.desc (endsLeft k t) (-endsRight k t)) (by
+    rw [biprod.lift_desc, Preadditive.comp_neg, ← sub_eq_add_neg]
+    apply sub_eq_zero.mpr
+    change G.map _ ≫ G.map _ = G.map _ ≫ G.map _
+    rw [← G.map_comp, ← G.map_comp]
+    simp only [subspaceRestrictionUnit_comp_map])
+
+set_option backward.isDefEq.respectTransparency false in
+private def diagramCoverIso (t : ℝ) :
+    (coverSequence k).map (sectionFunctor k t) ≅ diagramCover k t := by
+  let G := sectionFunctor k t
+  have : PreservesFiniteProducts G := Functor.preservesFiniteProductsOfAdditive G
+  have : PreservesBinaryBiproducts G := preservesBinaryBiproducts_of_preservesBinaryProducts G
+  let B := G.mapBiprod ((subspaceRestriction k longArc).obj F)
+    ((subspaceRestriction k shortArc).obj F)
+  refine ShortComplex.isoMk (Iso.refl _) B (Iso.refl _) ?_ ?_
+  · rw [Iso.refl_hom, Category.id_comp]
+    exact (biprod.map_lift_mapBiprod G _ _ _ _).symm
+  · rw [Iso.refl_hom, Category.comp_id]
+    change B.hom ≫ biprod.desc (G.map _) (-G.map _) = G.map (biprod.desc _ _)
+    rw [← G.map_neg]
+    exact biprod.mapBiprod_hom_desc G _ _ _ _
+
+private lemma diagramCover_leftExact (t : ℝ) :
+    (diagramCover k t).Exact ∧ Mono (diagramCover k t).f := by
+  let S := coverSequence k
+  let G := sectionFunctor k t
+  have h := coverSequence_shortExact k
+  have : Mono S.f := h.mono_f
+  apply (ShortComplex.exact_and_mono_f_iff_of_iso (diagramCoverIso k t)).mp
+  exact ⟨h.exact.map_of_mono_of_preservesKernel G inferInstance inferInstance, G.map_mono S.f⟩
+
+set_option backward.isDefEq.respectTransparency false in
+private def diagramSplit (t : ℝ) :
+    arcDiagram k t longArc ⊞ openDiagram k ≅ (diagramCover k t).X₁ := by
+  let S := diagramCover k t
+  let T := openKernelSequence k t
+  let a := S.f ≫ (biprod.fst : arcDiagram k t longArc ⊞ arcDiagram k t shortArc ⟶ _)
+  let b := S.f ≫ (biprod.snd : arcDiagram k t longArc ⊞ arcDiagram k t shortArc ⟶ _)
+  let d := (arcLeft k t).inv ≫ (arcRight k t).hom
+  have hd : d ≫ T.g = endsLeft k t := by
+    change ((arcLeft k t).inv ≫ (arcRight k t).hom) ≫ endsRight k t = _
+    rw [Category.assoc, ← arc_left_right]
+    simp
+  have hab : a ≫ endsLeft k t = b ≫ T.g := by
+    apply sub_eq_zero.mp
+    have h := S.zero
+    change S.f ≫ biprod.desc (endsLeft k t) (-T.g) = 0 at h
+    have e : biprod.lift a b = S.f := by apply biprod.hom_ext <;> simp [a, b]
+    rw [← e, biprod.lift_desc, Preadditive.comp_neg, ← sub_eq_add_neg] at h
+    exact h
+  let W := arcDiagram k t longArc ⊞ openDiagram k
+  let fstW : W ⟶ arcDiagram k t longArc := biprod.fst
+  let sndW : W ⟶ openDiagram k := biprod.snd
+  let i : openDiagram k ⟶ arcDiagram k t shortArc := T.f
+  let l : W ⟶ S.X₂ := biprod.lift fstW (fstW ≫ d + sndW ≫ i)
+  have hl : l ≫ S.g = 0 := by
+    change _ ≫ biprod.desc (endsLeft k t) (-T.g) = _
+    simp only [l, biprod.lift_desc, Preadditive.comp_neg, Preadditive.add_comp,
+      Category.assoc, hd, show i ≫ T.g = 0 from T.zero, comp_zero, add_zero]
+    exact add_neg_cancel _
+  have hq : (b - a ≫ d) ≫ T.g = 0 := by
+    rw [Preadditive.sub_comp, Category.assoc a, hd, hab, sub_self]
+  have : Mono S.f := (diagramCover_leftExact k t).2
+  have : Mono T.f := by
+    have := openInclusion_mono k
+    change Mono (openInclusion k ≫ (arcRight k t).hom)
+    infer_instance
+  let e : S.Exact := (diagramCover_leftExact k t).1
+  let g : T.Exact := openKernelSequence_exact k t
+  let j := e.lift l hl
+  let q : S.X₁ ⟶ openDiagram k := g.lift (b - a ≫ d) hq
+  have hj₁ : j ≫ a = biprod.fst :=
+    (e.lift_f_assoc l hl _).trans (biprod.lift_fst _ _)
+  have hj₂ : j ≫ b = fstW ≫ d + sndW ≫ i :=
+    (e.lift_f_assoc l hl _).trans (biprod.lift_snd _ _)
+  have hq' : q ≫ T.f = b - a ≫ d := g.lift_f _ _
+  refine ⟨j, biprod.lift a q, ?_, ?_⟩
+  · apply biprod.hom_ext
+    · simpa using hj₁
+    · rw [Category.assoc, biprod.lift_snd, Category.id_comp, ← cancel_mono T.f,
+        Category.assoc, hq', Preadditive.comp_sub, ← Category.assoc j a, hj₁, hj₂]
+      exact add_sub_cancel_left _ _
+  · have hj : j ≫ S.f = l := e.lift_f _ _
+    rw [← cancel_mono S.f, Category.assoc, hj, Category.id_comp]
+    apply biprod.hom_ext
+    · change (biprod.lift a q ≫ l) ≫ biprod.fst = a
+      rw [Category.assoc, show l ≫ biprod.fst = fstW from biprod.lift_fst _ _]
+      exact biprod.lift_fst a q
+    · change (biprod.lift a q ≫ l) ≫ biprod.snd = b
+      have hls : l ≫ biprod.snd = fstW ≫ d + sndW ≫ i := biprod.lift_snd _ _
+      rw [Category.assoc, hls, Preadditive.comp_add]
+      erw [biprod.lift_fst_assoc a q d, biprod.lift_snd_assoc a q i, hq']
+      exact add_sub_cancel _ _
+
+private def ordinaryDiagramIso (t : ℝ) :
+    barcodeDiagram (k := k) (orient 3) {closedBar, openBar} ≅
+      (sections k (height t)).obj ((push[t]).obj F) :=
+  (intervalSumIsoBarcodeDiagram (k := k) (o := orient 3) [closedBar, openBar]).symm ≪≫
+    biprod.mapIso (arcLeft k t) ((biprod.isoProd _ _) ≪≫
+      prod.mapIso (Iso.refl _) ((isZero_zero _).isTerminal.uniqueUpToIso terminalIsTerminal) ≪≫
+      prod.rightUnitor _) ≪≫ diagramSplit k t
+
+/-- The bounded direct image of the constant sheaf on the triangle boundary. -/
+abbrev directImage (t : ℝ) := boundedDirectImageRealizationHeight k K (height t)
+
+/-- The cohomology sheaves of the triangle direct image are constructible at the vertex heights. -/
+theorem constructible (t : ℝ) :
+    HasConstructibleCohomology k (height t) (directImage k t).obj :=
+  hasConstructibleCohomology_realizationHeight k K _ _ (apply_mem_breakpoints _)
+
+private def homologyZeroIso (t : ℝ) :
+    (DerivedCategory.homologyFunctor _ 0).obj (directImage k t).obj ≅ (push[t]).obj F :=
+  (Plus.homologyFunctor _ 0).mapIso (boundedDirectImageRealizationHeightIso k K (height t)) ≪≫
+    (homologyZeroRightDerivedSingleIso (push[t])).app F
+
+/-- The degree-zero cohomology of the triangle direct image has a closed and an open bar. -/
+theorem gradedBarcode_zero (t : ℝ) :
+    gradedBarcode k (height_strictMono t) (directImage k t).obj (constructible k t) 0 =
+      {closedBar, openBar} :=
+  gradedBarcode_eq_of_iso_barcodeDiagram k (height_strictMono t) (constructible k t)
+    ((sections k (height t)).mapIso (homologyZeroIso k t) ≪≫ (ordinaryDiagramIso k t).symm)
+
+private lemma epi_cover_difference (t : ℝ) : Epi ((push[t]).map (coverSequence k).g) := by
+  let c := (subspaceRestrictionMap k (A := longArc) (B := longArc ∩ shortArc)
+    inter_subset_left).app F
+  let γ := (push[t]).map c
+  have hγ : Epi γ := by
+    apply (TopCat.Sheaf.isLocallySurjective_iff_epi γ).mp
+    rw [TopCat.Presheaf.isLocallySurjective_iff]
+    intro U s x hx
+    let S : Finset ℝ := {t, t + 2}
+    obtain ⟨W, hW, hxW, hWU⟩ := Opens.isBasis_iff_nbhd.1 (isBasis_basicOpen S) hx
+    refine ⟨W, hWU, ?_, hxW⟩
+    by_cases h : ((W : Set ℝ) ∩ range (f[t; longArc ∩ shortArc])).Nonempty
+    · have hEnds : IsIso (pieceUnit k t (longArc ∩ shortArc) W) := by
+        apply isIso_pieceUnit_of_range k _ _ _ (isClosedEmbedding_ends t).isEmbedding h
+        rw [arcEnds_range]
+        simpa only [S, Finset.coe_insert, Finset.coe_singleton] using hW.2.2.isPreconnected
+      obtain ⟨a, ha⟩ := ((ConcreteCategory.isIso_iff_bijective _).mp hEnds).2
+        ((G[t; longArc ∩ shortArc]).presheaf.map (homOfLE hWU).op s)
+      refine ⟨pieceUnit k t longArc W a, ?_⟩
+      exact (congrArg (fun m : ModuleCat.of k k ⟶ _ => m a)
+        (pieceUnit_comp_piece k t (A := longArc) (B := longArc ∩ shortArc)
+          inter_subset_left W)).trans ha
+    · have hz := isZero_pieceSections k t (longArc ∩ shortArc) W h
+      exact ⟨0, (ModuleCat.subsingleton_of_isZero hz).elim _ _⟩
+  have he : (push[t]).map (biprod.inl : (subspaceRestriction k longArc).obj F ⟶ _) ≫
+      (push[t]).map (coverSequence k).g = γ := by
+    exact ((push[t]).map_comp _ _).symm.trans (congrArg (push[t]).map (biprod.inl_desc _ _))
+  exact @epi_of_epi_fac _ _ _ _ _ _ _ γ hγ he
+
+private lemma isLE_push_piece (t : ℝ) (A : Set X) (hA : IsClosed A)
+    (hf : IsClosedEmbedding (f[t; A])) :
+    ((pushforwardPlus k (f[t])).obj ((Plus.singleFunctor _ 0).obj
+      ((subspaceRestriction k A).obj F))).IsLE 0 := by
+  let i := subspaceInclusion A
+  let Gi := TopCat.Sheaf.pushforward (ModuleCat k) i
+  let Gf := TopCat.Sheaf.pushforward (ModuleCat k) (i ≫ f[t])
+  let C := (TopCat.Sheaf.pullback (ModuleCat k) i).obj F
+  have : PreservesFiniteColimits Gi :=
+    preservesFiniteColimits_pushforward_of_isClosedEmbedding k hA.isClosedEmbedding_subtypeVal
+  have : PreservesFiniteColimits Gf := preservesFiniteColimits_pushforward_of_isClosedEmbedding k hf
+  let e := (pushforwardPlus k (f[t])).mapIso (rightDerivedFunctorPlusSingleIso Gi 0 C).symm ≪≫
+    ((pushforwardPlusCompIso k i (f[t])).app ((Plus.singleFunctor _ 0).obj C)).symm ≪≫
+    rightDerivedFunctorPlusSingleIso Gf 0 C
+  exact Plus.TStructure.t.isLE_of_iso e.symm 0
+
+private lemma isLE_directImage (t : ℝ) : (directImage k t).obj.IsLE 0 := by
+  let S := coverSequence k
+  let R := pushforwardPlus k (f[t])
+  let T := R.mapTriangle.obj (singleTrianglePlus (coverSequence_shortExact k))
+  have hT := R.map_distinguished _ (singleTrianglePlus_distinguished (coverSequence_shortExact k))
+  let H (n : ℤ) := Plus.homologyFunctor (realLine.Sheaf (ModuleCat k)) n
+  have ha := isLE_push_piece k t longArc isClosed_longArc (isClosedEmbedding_arc t).1
+  have hb := isLE_push_piece k t shortArc isClosed_shortArc (isClosedEmbedding_arc t).2
+  have hc := isLE_push_piece k t (longArc ∩ shortArc) (isClosed_longArc.inter isClosed_shortArc)
+    (isClosedEmbedding_ends t)
+  have : T.obj₃.IsLE 0 := hc
+  have hz₂ (n : ℤ) (hn : 0 < n) : IsZero ((H n).obj T.obj₂) := by
+    let J := Plus.singleFunctor (TopCat.Sheaf (ModuleCat k) X) 0 ⋙ R ⋙ H n
+    have : PreservesFiniteProducts J := Functor.preservesFiniteProductsOfAdditive J
+    have : PreservesBinaryBiproducts J := preservesBinaryBiproducts_of_preservesBinaryProducts J
+    have h₁ : IsZero (J.obj ((subspaceRestriction k longArc).obj F)) :=
+      Plus.isZero_homology_of_isLE _ 0 n hn
+    have h₂ : IsZero (J.obj ((subspaceRestriction k shortArc).obj F)) :=
+      Plus.isZero_homology_of_isLE _ 0 n hn
+    exact ((biprod_isZero_iff _ _).2 ⟨h₁, h₂⟩).of_iso
+      (J.mapBiprod ((subspaceRestriction k longArc).obj F) ((subspaceRestriction k shortArc).obj F))
+  have hp (n : ℤ) (hn : 0 < n) : IsZero ((H n).obj T.obj₁) := by
+    by_cases h : n = 1
+    · subst n
+      have : Epi ((H 0).map T.mor₂) := by
+        let e := homologyZeroRightDerivedSingleIso (push[t])
+        let u := (e.app S.X₃).inv
+        have hu : Epi u := inferInstance
+        have he := epi_comp' (epi_cover_difference k t) hu
+        exact @epi_of_epi_fac _ _ _ _ _ _ _ _ he (e.inv.naturality S.g).symm
+      have he := (H 0).homologySequence_exact₃ T hT 0 1 (by decide)
+      have hδ := he.epi_f_iff.mp (show Epi ((H 0).map T.mor₂) from inferInstance)
+      have he' := (H 0).homologySequence_exact₁ T hT 0 1 (by decide)
+      exact he'.isZero_X₂ hδ ((hz₂ 1 one_pos).eq_of_tgt _ _)
+    · have he := (H 0).homologySequence_exact₁ T hT (n - 1) n (by omega)
+      exact he.isZero_of_both_isZero (Plus.isZero_homology_of_isLE _ 0 _ (by omega)) (hz₂ n hn)
+  have ht : T.obj₁.IsLE 0 := by
+    rw [← Plus.isLE_ι_obj_iff, DerivedCategory.isLE_iff]
+    exact hp
+  have : ((pushforwardPlus k (f[t])).obj (constantCoefficients k X)).IsLE 0 := ht
+  exact (Plus.isLE_ι_obj_iff _ _).2 (Plus.TStructure.t.isLE_of_iso
+    (boundedDirectImageRealizationHeightIso k K (height t)).symm 0)
+
+private lemma isGE_directImage (t : ℝ) : (directImage k t).obj.IsGE 0 := by
+  let e := boundedDirectImageRealizationHeightIso k K (height t)
+  have := isGE_rightDerivedFunctorPlus_obj (push[t]) (constantCoefficients k X) 0
+  exact (Plus.isGE_ι_obj_iff _ 0).2 (Plus.TStructure.t.isGE_of_iso e.symm 0)
+
+/-- The translated triangle direct image has both interval summands in degree zero. -/
+theorem gradedBarcode_eq (t : ℝ) (n : ℤ) :
+    gradedBarcode k (height_strictMono t) (directImage k t).obj (constructible k t) n =
+      if n = 0 then {closedBar, openBar} else 0 := by
+  rcases lt_trichotomy n 0 with hn | rfl | hn
+  · have := isGE_directImage k t
+    rw [ite_eq_right hn.ne]
+    exact gradedBarcode_eq_zero_of_lt k (height_strictMono t) (constructible k t) hn
+  · exact (gradedBarcode_zero k t).trans (ite_eq_left rfl).symm
+  · have := isLE_directImage k t
+    rw [ite_eq_right hn.ne']
+    exact gradedBarcode_eq_zero_of_gt k (height_strictMono t) (constructible k t) hn
+
+end Coefficients
+
+open scoped ENNReal
+
+/-- Translating the triangle height by `t` gives band distance `|t|` on direct images. -/
+theorem distanceB_translate (k : Type) [Field k] (t : ℝ) :
+    distanceB (directImage k 0) (directImage k t) = ENNReal.ofReal |t| := by
+  have hle : distanceB (directImage k 0) (directImage k t) ≤ ENNReal.ofReal |t| := by
+    apply (distanceB_boundedDirectImageRealizationHeight_le k K (height 0) (height t)).trans
+    apply iSup_le
+    intro x
+    rw [edist_dist, Real.dist_eq, height_apply, height_apply,
+      show w x.val 1 + 2 * w x.val 2 + 0 - (w x.val 1 + 2 * w x.val 2 + t) = -t by ring,
+      abs_neg]
+  refine le_antisymm hle ?_
+  have (s : ℝ) : (directImage k s).obj.IsLE 0 := isLE_directImage k s
+  have (s : ℝ) : (directImage k s).obj.IsGE 0 := isGE_directImage k s
+  rw [distanceB_eq_gradedBarcodeMatchingDistance (height_strictMono 0) (height_strictMono t)
+    (directImage k 0) (directImage k t) 0 0 0 0 (constructible k 0) (constructible k t)] at hle ⊢
+  let S := Finset.Icc (0 : ℤ) 0
+  let B (s : ℝ) := gradedBarcode k (height_strictMono s) (directImage k s).obj (constructible k s)
+  let J (s : ℝ) := gradedBarcodeOccurrence S (B s)
+  let A (s : ℝ) := fun i => (J s i).obj k (height_strictMono s)
+  change matchingDistance (A 0) (A t) ≤ _ at hle
+  change _ ≤ matchingDistance (A 0) (A t)
+  obtain ⟨M, hm⟩ := exists_matching_cost_eq (A 0) (A t)
+  have hfinite := (hm.trans_le hle).trans_lt (ENNReal.ofReal_lt_top (r := |t|))
+  let E (s : ℝ) := IntervalEndpoints.icc s (s + 2) (by linarith)
+  let O (s : ℝ) := IntervalEndpoints.ioo s (s + 2) (by linarith)
+  let z : S := ⟨0, by simp [S]⟩
+  have mem : closedBar ∈ (B 0 z).toList := by
+    apply Multiset.mem_toList.mpr
+    change closedBar ∈ B 0 0
+    rw [show B 0 0 = _ from gradedBarcode_zero k 0]
+    simp
+  obtain ⟨u, hu⟩ := List.mem_iff_get.mp mem
+  let i : Σ d : S, Fin (B 0 d).toList.length := ⟨z, u⟩
+  have hi : J 0 i = ⟨closedBar, 0⟩ := congrArg (fun L => GradedInterval.mk L 0) hu
+  have hdel : distance (A 0 i) 0 = ⊤ := by
+    change distance ((J 0 i).obj k (height_strictMono 0)) 0 = _
+    rw [hi]
+    exact IntervalEndpoints.distance_zero_eq k (height_strictMono 0) ⟨closedBar, 0⟩ (E 0)
+      (intervalSet_closedBar 0)
+  obtain ⟨j, hj⟩ := M.exists_partner_of_cost_lt_top i hdel hfinite
+  have hjdeg : (j.1 : ℤ) = 0 := by simpa [S] using j.1.property
+  have hjmem : (J t j).interval ∈ B t (j.1 : ℤ) :=
+    Multiset.mem_toList.mp (List.get_mem _ j.2)
+  rw [hjdeg, show B t 0 = _ from gradedBarcode_zero k t] at hjmem
+  have hcost : M.cost (A 0) (A t) ≤ M.cost (A 0) (A t) := le_rfl
+  have hpair := (M.cost_le_iff.mp hcost).1 i j hj
+  change distance ((J 0 i).obj k (height_strictMono 0))
+    ((J t j).obj k (height_strictMono t)) ≤ _ at hpair
+  rw [hi] at hpair
+  have hJ (L : FiniteInterval 7) (hL : (J t j).interval = L) : J t j = ⟨L, 0⟩ :=
+    congrArg₂ GradedInterval.mk hL hjdeg
+  rcases (by simpa using hjmem : (J t j).interval = closedBar ∨ (J t j).interval = openBar)
+    with hb | hb
+  · rw [hJ closedBar hb] at hpair
+    rw [distance_interval_Icc_Icc k _ _ _ _ 0 (by norm_num) (by linarith)
+      (intervalSet_closedBar 0) (intervalSet_closedBar t),
+      show (0 : ℝ) - t = -t by ring, show (0 : ℝ) + 2 - (t + 2) = -t by ring,
+      abs_neg, max_self, hm] at hpair
+    exact hpair
+  · rw [hJ openBar hb,
+      distance_interval_of_different_endpoint_types k _ _ _ _ 0 (E 0) (O t)
+        (intervalSet_closedBar 0) (intervalSet_openBar t) rfl] at hpair
+    exact (hfinite.not_ge (by simpa [E, IntervalEndpoints.deletionCost] using hpair)).elim
+
+end TDA.Sheaf.TriangleBarcodeExamples
