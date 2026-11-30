@@ -2592,6 +2592,18 @@ import TDA
 #print axioms TDA.Sheaf.pushforwardWithProperSupportIsoExtensionByZero
 #print axioms TDA.Sheaf.pushforwardWithProperSupportIsoExtensionByZero_inclusion
 
+#print axioms TDA.Sheaf.mem_sectionGermSupport_pushforward_iff
+#print axioms TDA.Sheaf.pushforwardWithProperSupportCompClosedEmbeddingIso
+#print axioms TDA.Sheaf.pushforwardWithProperSupportCompClosedEmbeddingIso_inclusion
+#print axioms TDA.Sheaf.pushforwardWithProperSupportPlus
+#print axioms TDA.Sheaf.pushforwardWithProperSupportPlusToPushforward
+#print axioms TDA.Sheaf.pushforwardWithProperSupportPlusIsoPushforward
+#print axioms TDA.Sheaf.pushforwardWithProperSupportPlusCompClosedEmbeddingIso
+#print axioms TDA.Sheaf.pushforwardWithProperSupportPlusCompClosedEmbeddingIso_inclusion
+#print axioms TDA.Sheaf.isIso_pushforwardWithProperSupportPlusToPushforward_app_pushforwardPlus
+#print axioms TDA.Sheaf.isIso_derivedUnit_of_closedSupport
+#print axioms TDA.Sheaf.isIso_pushforwardWithProperSupportPlusToPushforward_of_closedSupport
+
 #print axioms TDA.Sheaf.presheafTensor
 #print axioms TDA.Sheaf.sheafTensor
 #print axioms TDA.Sheaf.toSheafTensor

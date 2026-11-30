@@ -114,3 +114,4 @@ import TDA.Sheaf.BandIntervalMVDistance
 import TDA.Sheaf.BandWindowWitness
 import TDA.Sheaf.BandIntervalMVReverse
 import TDA.Sheaf.ProperSupport
+import TDA.Sheaf.DerivedProperSupport

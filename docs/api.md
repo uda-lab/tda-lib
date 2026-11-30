@@ -6919,6 +6919,34 @@ identifies the two functors.
 `pushforwardWithProperSupportIsoExtensionByZero_inclusion` relates their
 inclusions into ordinary direct image.
 
+`mem_sectionGermSupport_pushforward_iff` compares the source and
+ordinary direct-image germ supports at an image point of an embedding.
+
+## Derived direct image with proper support
+
+`pushforwardWithProperSupportPlus` is the right derived functor of direct image
+with proper support on `D⁺`, and `pushforwardWithProperSupportPlusToPushforward`
+is its natural map into derived ordinary direct image. For a proper map,
+`pushforwardWithProperSupportPlusIsoPushforward` gives the isomorphism induced
+by that map.
+
+For a closed embedding `i : S ⟶ X` and a continuous map `f : X ⟶ Y`,
+`pushforwardWithProperSupportCompClosedEmbeddingIso` identifies
+`i_* ⋙ f_!` with `(i ≫ f)_!`.
+`pushforwardWithProperSupportPlusCompClosedEmbeddingIso` identifies
+`R(i ≫ f)_!` with `Ri_* ⋙ Rf_!`. Their `_inclusion` lemmas
+`pushforwardWithProperSupportCompClosedEmbeddingIso_inclusion` and
+`pushforwardWithProperSupportPlusCompClosedEmbeddingIso_inclusion` give the
+compatibility squares with ordinary direct image.
+
+If `i ≫ f` is proper,
+`isIso_pushforwardWithProperSupportPlusToPushforward_app_pushforwardPlus`
+gives invertibility at every object of the form `Ri_* F`.
+For a complex whose cohomology stalks vanish outside the image of `i`,
+`isIso_derivedUnit_of_closedSupport` identifies that complex with the direct
+image of its inverse image. The resulting invertibility of the canonical
+map is `isIso_pushforwardWithProperSupportPlusToPushforward_of_closedSupport`.
+
 ## Constant sheaves on locally closed intervals
 
 `locallyClosedConstant k I hI` is the constant sheaf on the locally closed subset
