@@ -10,6 +10,12 @@ cross-version compatibility promise.
 
 Changes on `develop` after v0.5.0; the next release version is undecided.
 
+- `BandConvolution.bandIsoConvolutionPlus` identifies the real-line band
+  correspondence with convolution by the closed interval kernel on the
+  bounded-below derived category. The isomorphism respects scalar restriction
+  by `bandIsoConvolutionPlus_restr` and the zero-radius unit by
+  `bandIsoConvolutionPlus_unit`.
+
 - `TDA.Sheaf.ClosedExternalTensor` identifies the external tensor with a closed
   scalar kernel with the direct image of the second projection pullback on the
   closed cylinder. `closedKernelExternalTensorIso_stalk_tmul` computes the

@@ -12,6 +12,7 @@ import TDA.Sheaf.DerivedPlus
 import TDA.Sheaf.SheafTensor
 import TDA.Sheaf.ClosedExternalTensor
 import TDA.Sheaf.BandConvolution
+import TDA.Sheaf.BandConvolutionComparison
 import TDA.Sheaf.AlternatingHeredity
 import TDA.Sheaf.RaySheaf
 import TDA.Sheaf.RayLocalization

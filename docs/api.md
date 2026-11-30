@@ -6728,6 +6728,27 @@ and `closedKernelExternalTensorPlusIso_restrict` identifies the derived
 scalar restriction with the canonical derived inclusion unit expressed by
 `corrRestr`.
 
+## Real-line convolution in addition coordinates
+
+For field coefficients, `BandConvolution.convolutionPlus k a` tensors an
+object of the bounded-below derived category with the degree-zero kernel
+on `[-a,a]` using the external product, then takes derived direct image
+with proper support along `additionMap`.
+
+- `isProperMap_additionCylinderOutput` proves properness of addition on
+  the kernel cylinder. `convolutionPlusIsoAdditionCylinder` compares the
+  actual proper-support direct image there with the ordinary correspondence.
+- `additionCylinderIsoBand` uses the shear to transport that correspondence
+  to band coordinates. Composing the comparisons gives the isomorphism
+  `bandIsoConvolutionPlus : T k a ≅ convolutionPlus k a`, natural in the
+  derived input.
+- For `a ≤ b`, `convolutionRestr` is induced by restriction of the kernel on
+  `[-b,b]` to `[-a,a]`. The theorem `bandIsoConvolutionPlus_restr` identifies
+  this map with `restr` through the comparison.
+- `convolutionZeroIso` comes from the second projection of the cylinder at
+  radius zero. The equation `bandIsoConvolutionPlus_unit` identifies it
+  with the band unit `T0Iso` under the same comparison.
+
 ## Sheaf statements as a client writes them
 
 `TDA.Sheaf.ClientExamples` (namespace `TDA.Sheaf.ClientExamples`) states results of `TDA.Sheaf` as a

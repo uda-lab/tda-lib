@@ -68,3 +68,4 @@ import TDA.Sheaf.ProperSupportExamples
 import TDA.Sheaf.DerivedProperSupportExamples
 import TDA.Sheaf.SheafTensorExamples
 import TDA.Sheaf.ClosedExternalTensorExamples
+import TDA.Sheaf.BandConvolutionComparisonExamples
