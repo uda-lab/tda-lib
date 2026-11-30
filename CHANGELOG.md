@@ -10,6 +10,11 @@ cross-version compatibility promise.
 
 Changes on `develop` after v0.5.0; the next release version is undecided.
 
+- `TDA.Sheaf.TriangleBarcodeExamples.gradedBarcode_eq` computes the two degree-zero
+  bars `[t, t + 2]` and `(t, t + 2)` for the triangle boundary with vertex heights
+  `t`, `t + 1`, and `t + 2`. `distanceB_translate` gives the exact band distance `|t|`
+  from the height with vertices `0`, `1`, and `2`.
+
 - For an order-connected open `I` and a nonnegative radius `r`, `bandWindowSectionsIso`
   identifies derived sections of the band convolution on `I` with derived sections of the
   input on `bandOpen r I`. Through `bandWindowH0Edge`, `bandWindowSectionsIso_homologyZero`

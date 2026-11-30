@@ -6735,6 +6735,15 @@ values of `vertexHeights`. For two heights on the same complex,
 `distanceB_realizationHeight_eq_matchingDistance` identifies their band distance with the
 matching distance of their graded barcodes in degrees `[0, N - 1]` for any cover by `N` faces.
 
+In `TDA.Sheaf.TriangleBarcodeExamples`, `height t` assigns the vertex heights
+`t`, `t + 1`, and `t + 2` to `RealizationExamples.triangleBoundary`. Over a field,
+`gradedBarcode_eq` computes the barcode of `directImage k t`. Both intervals lie in
+cohomological degree zero. `intervalSet_closedBar` and `intervalSet_openBar` identify
+their supports as `[t, t + 2]` and `(t, t + 2)`. The restrictions from the extreme
+vertices into the adjacent gaps are diagonal in the two arc coordinates.
+`distanceB_translate` identifies the band distance between `directImage k 0` and
+`directImage k t` with `ENNReal.ofReal |t|`.
+
 ## Finite graded matching for band convolution
 
 In `TDA.Sheaf.BandConvolution`, `Witness.biproduct` assembles a finite family of witnesses at one
