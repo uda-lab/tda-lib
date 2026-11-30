@@ -2511,3 +2511,13 @@ import TDA
 #print axioms TDA.Sheaf.windowCohomologySingleIso_naturality
 #print axioms TDA.Sheaf.BandConvolution.isZero_windowCohomology_gradedInterval
 #print axioms TDA.Sheaf.windowCohomology_additive
+
+#print axioms TDA.Sheaf.extensionByZeroSections
+#print axioms TDA.Sheaf.mem_extensionByZeroSections_iff
+#print axioms TDA.Sheaf.extensionByZero
+#print axioms TDA.Sheaf.extensionByZeroSectionsIso
+#print axioms TDA.Sheaf.extensionByZeroInclusion
+#print axioms TDA.Sheaf.extensionByZeroFunctor
+#print axioms TDA.Sheaf.isIso_stalk_extensionByZeroInclusion
+#print axioms TDA.Sheaf.stalkExtensionByZeroIso
+#print axioms TDA.Sheaf.isZero_stalk_extensionByZero

@@ -101,3 +101,4 @@ import TDA.Sheaf.IntervalHomologyDual
 import TDA.Sheaf.BandWindowMayerVietoris
 import TDA.Sheaf.BandIntervalMVDistance
 import TDA.Sheaf.IntervalWindowCohomology
+import TDA.Sheaf.OpenExtensionByZero
