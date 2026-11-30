@@ -1,0 +1,57 @@
+import TDA.Sheaf.RealIntervalConstantMaps
+import TDA.Sheaf.RealIntervalSetsExamples
+
+/-!
+# Naturality fixtures at a single breakpoint
+
+The closed left ray restricts to its endpoint. The open left ray extends by zero into
+the closed left ray.
+-/
+
+set_option autoImplicit false
+
+noncomputable section
+
+open CategoryTheory TDA.Sheaf.RealConstructible TDA.Sheaf.RealStratification
+  TDA.Sheaf.RealIntervalSetsExamples TDA.Sheaf.RealStratificationExamples
+  TDA.Sheaf.RealConstructibleExamples
+
+namespace TDA.Sheaf.RealIntervalConstantMapsExamples
+
+private theorem point_subset : intervalSet p₁ pointSegment ⊆ intervalSet p₁ segLeft := by
+  rw [intervalSet_pointSegment, intervalSet_segLeft, Set.singleton_subset_iff]
+  exact Set.mem_Iic.2 (le_rfl : (0 : ℝ) ≤ 0)
+
+private theorem point_closed :
+    IsClosed ((Subtype.val : intervalSet p₁ segLeft → ℝ) ⁻¹' intervalSet p₁ pointSegment) := by
+  rw [intervalSet_pointSegment]
+  exact isClosed_singleton.preimage continuous_subtype_val
+
+private theorem left_subset : intervalSet p₁ leftCell ⊆ intervalSet p₁ segLeft := by
+  rw [intervalSet_leftCell, intervalSet_segLeft]
+  exact fun _ hx => Set.mem_Iic.2 (Set.mem_Iio.1 hx).le
+
+private theorem left_open :
+    IsOpen ((Subtype.val : intervalSet p₁ segLeft → ℝ) ⁻¹' intervalSet p₁ leftCell) := by
+  rw [intervalSet_leftCell]
+  exact isOpen_Iio.preimage continuous_subtype_val
+
+example :
+    (extension ℚ p₁_strictMono).map
+        (intervalDiagramRestrict ℚ p₁_strictMono point_subset point_closed) ≫
+      (extensionIntervalIsoLocallyClosedConstant ℚ p₁_strictMono pointSegment).hom =
+    (extensionIntervalIsoLocallyClosedConstant ℚ p₁_strictMono segLeft).hom ≫
+      locallyClosedConstantRestrict ℚ (isLocallyClosed_intervalSet p₁_strictMono pointSegment)
+        (isLocallyClosed_intervalSet p₁_strictMono segLeft) point_subset point_closed :=
+  extensionIntervalIsoLocallyClosedConstant_restrict ℚ p₁_strictMono point_subset point_closed
+
+example :
+    (extension ℚ p₁_strictMono).map
+        (intervalDiagramExtend ℚ p₁_strictMono left_subset left_open) ≫
+      (extensionIntervalIsoLocallyClosedConstant ℚ p₁_strictMono segLeft).hom =
+    (extensionIntervalIsoLocallyClosedConstant ℚ p₁_strictMono leftCell).hom ≫
+      locallyClosedConstantExtend ℚ (isLocallyClosed_intervalSet p₁_strictMono leftCell)
+        (isLocallyClosed_intervalSet p₁_strictMono segLeft) left_subset left_open :=
+  extensionIntervalIsoLocallyClosedConstant_extend ℚ p₁_strictMono left_subset left_open
+
+end TDA.Sheaf.RealIntervalConstantMapsExamples

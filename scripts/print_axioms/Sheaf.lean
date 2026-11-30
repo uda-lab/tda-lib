@@ -2547,3 +2547,14 @@ import TDA
 #print axioms TDA.Sheaf.locallyClosedConstantToFunction_map_apply
 #print axioms TDA.Sheaf.RealConstructible.extensionIntervalIsoLocallyClosedConstant
 #print axioms TDA.Sheaf.RealConstructible.extensionIntervalIsoLocallyClosedConstant_hom_app_star_apply
+
+#print axioms TDA.Sheaf.locallyClosedConstantRestrict
+#print axioms TDA.Sheaf.locallyClosedConstantRestrict_app_apply
+#print axioms TDA.Sheaf.locallyClosedConstantExtend
+#print axioms TDA.Sheaf.locallyClosedConstantExtend_app_apply
+#print axioms TDA.Sheaf.RealConstructible.intervalDiagramRestrict
+#print axioms TDA.Sheaf.RealConstructible.intervalDiagramRestrict_app_val
+#print axioms TDA.Sheaf.RealConstructible.extensionIntervalIsoLocallyClosedConstant_restrict
+#print axioms TDA.Sheaf.RealConstructible.intervalDiagramExtend
+#print axioms TDA.Sheaf.RealConstructible.intervalDiagramExtend_app_val
+#print axioms TDA.Sheaf.RealConstructible.extensionIntervalIsoLocallyClosedConstant_extend

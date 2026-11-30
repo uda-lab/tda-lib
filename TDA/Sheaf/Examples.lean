@@ -31,6 +31,7 @@ import TDA.Sheaf.HereditarySplittingExamples
 import TDA.Sheaf.RealConstructibleDerivedExamples
 import TDA.Sheaf.RealIntervalSetsExamples
 import TDA.Sheaf.RealIntervalConstantExamples
+import TDA.Sheaf.RealIntervalConstantMapsExamples
 import TDA.Sheaf.LocalSystemConstantExamples
 import TDA.Sheaf.RealConstructibleRefinementExamples
 import TDA.Sheaf.BandCompositionLawsExamples
