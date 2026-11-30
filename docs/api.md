@@ -4752,16 +4752,22 @@ the connecting map of the swapped square differs from it.
 continuous real heights, with coefficients in a ring. The heights may have different domains.
 `IntervalMVInterleaving k ε f g` gives one interleaving in each degree at the common radius
 `ε`. Its two maps commute with the signed connecting maps for every ordered interval
-cover `Q` and its cornerwise thickening `Q.thicken ε`. The windows include empty intervals,
-rays and the full line. Two nonempty open pieces of an interval cover intersect, which
-ensures that their thickened intersection is the intersection of their thickenings.
+cover `Q` and its cornerwise thickening `Q.thicken ε` (`comm_φ` and `comm_ψ`).
+The windows include empty intervals, rays and the full line. Two nonempty open pieces
+of an interval cover intersect, which ensures their thickened intersection is the intersection
+of their thickenings. The four corner formulas are `IntervalMVSquare.thicken_sw`,
+`thicken_left`, `thicken_right` and `thicken_ne`. The map `IntervalMVSquare.thickenHom`
+is the componentwise inclusion for an increase of radius.
 
 Witnesses are determined by their degreewise interleavings (`IntervalMVInterleaving.ext`).
 They admit identities, symmetry, composition with sum of radii, and enlargement of the
 radius (`refl`, `symm`, `trans`, `mono` in `IntervalMVInterleaving`).
-`intervalMVDistance k f g` is the extended infimum of witness radii. It is zero on identical
-heights, is symmetric, satisfies the triangle inequality, and is infinite exactly when
-there is no witness. The graded distance bounds each degree's ordinary interleaving distance
+`intervalMVDistance k f g` is the extended infimum of witness radii.
+`le_intervalMVDistance_iff` characterizes its lower bounds.
+`intervalMVDistance_self`, `intervalMVDistance_comm` and `intervalMVDistance_triangle`
+give the extended pseudometric laws. Infinite distance is equivalent to the absence
+of a witness at every radius (`intervalMVDistance_eq_top_iff`).
+The graded distance bounds each degree's ordinary interleaving distance
 (`interleavingDistance_le_intervalMVDistance`). A homeomorphism over the real line gives
 distance zero (`intervalMVDistance_eq_zero_of_homeomorph`) and preserves distances to a
 third height (`intervalMVDistance_congr_of_homeomorph`).

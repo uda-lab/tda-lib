@@ -6,9 +6,9 @@ import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 /-!
 # Translation and discrimination for the graded Mayer–Vietoris distance
 
-A translate of a height on a nonempty compact space has distance equal to the absolute
-displacement. A point and a circle at the same constant height have isomorphic degree-zero
-systems, but their graded distance is infinite.
+With coefficients in a nontrivial ring, a translate of a height on a nonempty compact space
+has distance equal to the absolute displacement. A point and a circle at the same constant height
+have infinite graded distance. Their degree-zero systems are naturally isomorphic over any ring.
 -/
 
 open CategoryTheory Limits AlgebraicTopology

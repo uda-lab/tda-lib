@@ -1502,9 +1502,9 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   homological degrees and commutes with the signed connecting maps for every ordered
   interval cover. `intervalMVDistance` is symmetric, satisfies the triangle inequality,
   bounds the distance in each degree, and is stable under pointwise perturbations.
-  Translation on a nonempty compact space has distance equal to the absolute displacement.
-  A point and a circle at the same constant height have infinite graded distance over a
-  nontrivial ring, and their degree-zero systems are naturally isomorphic.
+  Over a nontrivial ring, translation on a nonempty compact space has distance equal to the
+  absolute displacement, and a point and a circle at the same constant height have infinite
+  graded distance. Their degree-zero systems are naturally isomorphic over any ring.
 
 ## v0.5.0
 
