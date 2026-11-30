@@ -2504,3 +2504,5 @@ import TDA
 #print axioms TDA.Sheaf.isIso_baseChange_of_isProperMap
 #print axioms TDA.Sheaf.ProperBaseChangeExamples.isIso_baseChange_compactProjection
 #print axioms TDA.Sheaf.ProperBaseChangeExamples.isIso_baseChange_intervalFibre
+
+#print axioms TDA.Sheaf.RaySheaf.rayTranslation

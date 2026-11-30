@@ -4291,8 +4291,9 @@ identity, and `C : Type u` has `[Category.{0} C]` (with `[HasLimits C]` for `Q`)
   limit of `F(ray p)` over the points `p` of `V`, by the sheaf condition for the ray cover
   (`iSup_ray`, with the empty cover of `⊥`, and `ray_inf`); on rays
   `rayCounitIso_inv_app_hom_app_rayProj`. `rayB_faithful` follows.
-- `rayShift C ε` is `TopCat.Sheaf.pushforward` along `rayTranslate ε : x ↦ x - ε`
-  (`map_rayTranslate_ray`), with `rayTransition`, `rayCompIso` and `rayTransition_add`.
+- `rayTranslation : SpaceTranslation raySpace` packages `rayTranslate ε : x ↦ x - ε`
+  (`map_rayTranslate_ray`). Its `shift`, `transition` and `compIso` are `rayShift C ε`,
+  `rayTransition` and `rayCompIso`; `rayTransition_add` is the translation law.
   `pushforward_map_sheafShift_map`, `pushforward_map_sheafTransition` and
   `pushforward_map_sheafCompIso` match them with `sheafShift`, `sheafTransition` and
   `sheafCompIso` of `TDA.Sheaf.AlexandrovTranslation` at the same radius
@@ -4330,6 +4331,8 @@ whose unit is an isomorphism (`isIso_rayUnit_constModule`, `constModule_zeroInte
   counit `(rayCounitIso C).hom` (`rayAdjunction_unit`, `rayAdjunction_counit`). A map
   `φ : Q M ⟶ F` corresponds to `rayUnit ≫ B φ` (`rayAdjunction_homEquiv_apply`) and
   `ψ : M ⟶ B F` to `Q ψ ≫ rayCounitIso.hom` (`rayAdjunction_homEquiv_symm_apply`).
+- The ray adjunction, exactness, ephemeral class and Serre localization statements are the
+  `StrictBasisLocalization` constructions at `rayStrictBasis`.
 - `rayBFullyFaithful C : (rayB C).FullyFaithful`, with the instance `rayB_full`.
 - `rayQ_isLocalization`: `(rayQ C).IsLocalization ((isomorphisms _).inverseImage (rayQ C))`,
   from Mathlib's `Adjunction.isLocalization`.
