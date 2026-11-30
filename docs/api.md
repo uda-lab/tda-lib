@@ -6807,6 +6807,16 @@ For a field, `directImageConstantPointIso` identifies the direct image along
 `distance_directImage_constantPoint` gives equality with the extended supremum
 for any two point maps, which is `ENNReal.ofReal |a - b|` for heights `a` and `b`.
 
+## Extension by zero along open embeddings
+
+For an open embedding `j` and a sheaf `F` of modules over a ring, `extensionByZero`
+is the subsheaf of the direct image with vanishing germs off the image.
+`mem_extensionByZeroSections_iff` expresses this as vanishing on a neighborhood
+of each point of the open outside the image. `stalkExtensionByZeroIso` identifies
+the stalk at `j x` with the original stalk at `x`.
+`isZero_stalk_extensionByZero` gives vanishing at points outside the image.
+`extensionByZeroFunctor` restricts morphisms of direct images to these sections.
+
 ## Bounded direct images of real PL heights
 
 `TDA.Sheaf.CompactConvexProjection.project C` is projection onto the
