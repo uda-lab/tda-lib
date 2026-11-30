@@ -2504,6 +2504,8 @@ import TDA
 #print axioms TDA.Sheaf.isIso_baseChange_of_isProperMap
 #print axioms TDA.Sheaf.ProperBaseChangeExamples.isIso_baseChange_compactProjection
 #print axioms TDA.Sheaf.ProperBaseChangeExamples.isIso_baseChange_intervalFibre
+
+#print axioms TDA.Sheaf.RaySheaf.rayTranslation
 #print axioms TDA.Sheaf.windowSectionsHomEquiv_apply
 #print axioms TDA.Sheaf.windowSectionsHomEquiv_symm_apply
 #print axioms TDA.Sheaf.windowCohomologySingleIso_naturality
