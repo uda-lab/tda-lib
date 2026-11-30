@@ -1673,6 +1673,12 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   `mem_sectionGermSupport_pushforward_iff` gives the relative germ support
   formula at image points of an embedding.
 
+- `BandConvolution.convolutionBounded` restricts real-line closed-interval
+  convolution to bounded complexes over a field. Inputs in degrees
+  `[m,n]` give outputs in degrees `[m,n+1]`. The comparison with the
+  bounded band correspondence respects the kernel radius maps and the
+  zero-radius unit.
+
 ## v0.5.0
 
 Published 2026-11-25. [Release notes](https://github.com/uda-lab/tda-lib/releases/tag/v0.5.0)
