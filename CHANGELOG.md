@@ -1613,6 +1613,10 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   `extensionIntervalIsoLocallyClosedConstant` identifies this sheaf on an interval set
   with the corresponding strata interval diagram sheaf.
 
+- **Naturality of the interval comparison.** The comparison intertwines restriction to
+  a relatively closed interval and extension by zero from a relatively open interval
+  with the corresponding maps of strata interval diagrams.
+
 ## v0.5.0
 
 Published 2026-11-25. [Release notes](https://github.com/uda-lab/tda-lib/releases/tag/v0.5.0)
