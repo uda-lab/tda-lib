@@ -10,6 +10,15 @@ cross-version compatibility promise.
 
 Changes on `develop` after v0.5.0; the next release version is undecided.
 
+- `IntervalEndpoints.finrank_intervalExtOne` and
+  `IntervalEndpoints.finrank_gradedInterval_hom_adjacent` compute the adjacent
+  morphism dimension by the decidable endpoint test `extOneAllowed`.
+  `bandComposite_eq_zero_of_ne_normalized_block` gives vanishing of individual
+  original terms through a different normalized block. `convolveRadiusMap_comp`
+  identifies common convolution of an individual composite with the composite
+  of the convolved maps. `Witness.convolve_hom_eq_convolveRadiusMap` gives the
+  comparison on the forward map of a witness.
+
 - `TDA.Sheaf.BandIntervalRawExt` computes first extension groups of real interval
   sheaves on a common stratification by the point-to-cell coboundary. For graded
   interval sheaves the endpoint cuts give the dimension in equal degrees, and

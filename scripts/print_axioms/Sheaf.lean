@@ -2557,3 +2557,8 @@ import TDA
 #print axioms TDA.Sheaf.BandConvolution.finrank_gradedInterval_hom_adjacent_add_card
 #print axioms TDA.Sheaf.BandConvolution.gradedInterval_hom_eq_zero_of_lt_degree
 #print axioms TDA.Sheaf.BandConvolution.gradedInterval_hom_eq_zero_of_two_le_degree_sub
+#print axioms TDA.Sheaf.BandConvolution.IntervalEndpoints.finrank_intervalExtOne
+#print axioms TDA.Sheaf.BandConvolution.IntervalEndpoints.finrank_gradedInterval_hom_adjacent
+#print axioms TDA.Sheaf.BandConvolution.bandComposite_eq_zero_of_ne_normalized_block
+#print axioms TDA.Sheaf.BandConvolution.convolveRadiusMap_comp
+#print axioms TDA.Sheaf.BandConvolution.Witness.convolve_hom_eq_convolveRadiusMap

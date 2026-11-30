@@ -7160,6 +7160,22 @@ vertices and eligible arrows and the dimension of ordinary morphisms.
 `finrank_gradedInterval_hom_adjacent_add_card` gives the same count for derived
 morphisms when the source degree is one above the target degree.
 
+`IntervalEndpoints.extOneAllowed` computes the adjacent-degree test on the
+sorted union of finite endpoints. For overlapping supports it requires an
+eligible arrow across each end of the common vertex path. For disjoint supports
+it requires an arrow from an included source boundary to an adjacent target cell
+at an omitted target boundary. `IntervalEndpoints.finrank_intervalExtOne` and
+`IntervalEndpoints.finrank_gradedInterval_hom_adjacent` give dimension one
+when the test holds and zero otherwise, on arbitrary breakpoint grids.
+
+`bandComposite_eq_zero_of_ne_normalized_block` applies to one term in the
+original band composite. When the outer labels share an effective degree and
+normalized endpoint type, an intermediate label of a different effective degree
+or type contributes zero. `convolveRadiusMap_comp` identifies the common
+convolution of an individual composite with the composite of the convolved
+radius maps. `Witness.convolve_hom_eq_convolveRadiusMap` identifies this
+comparison with the forward map of a convolved witness.
+
 `IntervalEndpoints.homAllowed` tests support intersection and both endpoint cuts. At either
 end, status increases from finite open through unbounded to finite closed. For equal finite
 left statuses, a closed source endpoint is at most the target endpoint, and an open source
