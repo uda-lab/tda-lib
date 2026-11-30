@@ -31,6 +31,7 @@ import TDA.Reeb.IntervalSingularHomologyExamples
 import TDA.Reeb.IntervalSingularHomologyStabilityExamples
 import TDA.Reeb.IntervalMayerVietorisExamples
 import TDA.Reeb.CircleMayerVietorisExamples
+import TDA.Reeb.IntervalMayerVietorisDistanceExamples
 import TDA.Reeb.PerturbationExamples
 import TDA.Reeb.QuotientComparisonExamples
 import TDA.Reeb.QuotientThickeningAbsorptionExamples

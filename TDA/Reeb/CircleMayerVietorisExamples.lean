@@ -255,27 +255,39 @@ private def upperArcPath :
       have h₁ := Real.sin_le_one (Real.pi * t)
       constructor <;> linarith⟩).somePath
 
+private def overlapClassDiffWith (k : Type) [Ring k] :
+    ModuleCat.of k k ⟶ ((singularHomologyFunctor (ModuleCat.{0} k) 0).obj
+      (ModuleCat.of k k)).obj Overlap :=
+  singularHomology₀Class Overlap (ModuleCat.of k k) pointPos -
+    singularHomology₀Class Overlap (ModuleCat.of k k) pointNeg
+
+private theorem overlapClassDiffWith_comp_intervalMVInterMap (k : Type) [Ring k] :
+    overlapClassDiffWith k ≫ intervalMVInterMap circleHeight circleSquare k 0 = 0 := by
+  unfold overlapClassDiffWith
+  apply biprod.hom_ext
+  · simp only [intervalMVInterMap, Category.assoc, biprod.lift_fst,
+      Preadditive.sub_comp, singularHomology₀Class_comp_map, zero_comp]
+    rw [singularHomology₀Class_eq_of_path _ (ModuleCat.of k k) lowerArcPath, sub_self]
+  · simp only [intervalMVInterMap, Category.assoc, biprod.lift_snd,
+      Preadditive.comp_neg, Preadditive.sub_comp, singularHomology₀Class_comp_map, zero_comp]
+    rw [singularHomology₀Class_eq_of_path _ (ModuleCat.of k k) upperArcPath, sub_self]
+
 /-- The class `[1] - [-1]` in `H₀` of the overlap, with coefficients `ℚ`. -/
 def overlapClassDiff : Rℚ ⟶ ((singularHomologyFunctor (ModuleCat.{0} ℚ) 0).obj Rℚ).obj Overlap :=
-  singularHomology₀Class Overlap Rℚ pointPos - singularHomology₀Class Overlap Rℚ pointNeg
+  overlapClassDiffWith ℚ
 
 /-- The class `[1] - [-1]` is killed by `(inc, -inc)`: in each arc the two points are joined by a
 half circle. -/
 theorem overlapClassDiff_comp_intervalMVInterMap :
-    overlapClassDiff ≫ intervalMVInterMap circleHeight circleSquare ℚ 0 = 0 := by
-  apply biprod.hom_ext
-  · simp only [overlapClassDiff, intervalMVInterMap, Category.assoc, biprod.lift_fst,
-      Preadditive.sub_comp, singularHomology₀Class_comp_map, zero_comp]
-    rw [singularHomology₀Class_eq_of_path _ Rℚ lowerArcPath, sub_self]
-  · simp only [overlapClassDiff, intervalMVInterMap, Category.assoc, biprod.lift_snd,
-      Preadditive.comp_neg, Preadditive.sub_comp, singularHomology₀Class_comp_map, zero_comp]
-    rw [singularHomology₀Class_eq_of_path _ Rℚ upperArcPath, sub_self]
+    overlapClassDiff ≫ intervalMVInterMap circleHeight circleSquare ℚ 0 = 0 :=
+  overlapClassDiffWith_comp_intervalMVInterMap ℚ
 
-/-- The indicator of `{Re > 0}` on the overlap, with values in the endomorphisms of `ℚ`. -/
-private def posIndicator (y : Overlap) : Rℚ ⟶ Rℚ :=
+/-- The indicator of the positive-real component, valued in coefficient endomorphisms. -/
+private def posIndicator (k : Type) [Ring k] (y : Overlap) : ModuleCat.of k k ⟶ ModuleCat.of k k :=
   if 0 < (y.1 : ℂ).re then 𝟙 _ else 0
 
-private theorem isLocallyConstant_posIndicator : IsLocallyConstant posIndicator := by
+private theorem isLocallyConstant_posIndicator (k : Type) [Ring k] :
+    IsLocallyConstant (posIndicator k) := by
   rw [IsLocallyConstant.iff_eventually_eq]
   intro x
   rcases lt_or_gt_of_ne (re_ne_zero_of_mem_overlap x) with h | h
@@ -286,15 +298,14 @@ private theorem isLocallyConstant_posIndicator : IsLocallyConstant posIndicator 
     have hy' : 0 < (y.1 : ℂ).re := hy
     simp [posIndicator, hy', h]
 
-/-- The degree-zero functional given by the positive-real-component indicator. -/
-def positiveComponentFunctional :
-    (intervalSingularHomology ℚ 0 circleHeight).obj circleSquare.sw ⟶ Rℚ :=
-  singularHomology₀Desc Overlap Rℚ posIndicator isLocallyConstant_posIndicator
+private def positiveComponentFunctionalWith (k : Type) [Ring k] :
+    ((singularHomologyFunctor (ModuleCat.{0} k) 0).obj (ModuleCat.of k k)).obj Overlap ⟶
+      ModuleCat.of k k :=
+  singularHomology₀Desc Overlap (ModuleCat.of k k) (posIndicator k) (isLocallyConstant_posIndicator k)
 
-/-- The indicator evaluates the difference of the classes of `1` and `-1` to one. -/
-theorem overlapClassDiff_comp_positiveComponentFunctional :
-    overlapClassDiff ≫ positiveComponentFunctional = 𝟙 Rℚ := by
-  unfold positiveComponentFunctional
+private theorem overlapClassDiffWith_comp_positiveComponentFunctionalWith (k : Type) [Ring k] :
+    overlapClassDiffWith k ≫ positiveComponentFunctionalWith k = 𝟙 (ModuleCat.of k k) := by
+  unfold positiveComponentFunctionalWith
   have hP : 0 < ((pointPos.1 : Circle) : ℂ).re := by
     change (0 : ℝ) < (1 : ℂ).re
     norm_num
@@ -302,29 +313,45 @@ theorem overlapClassDiff_comp_positiveComponentFunctional :
     change ¬ (0 : ℝ) < ((-1 : Circle) : ℂ).re
     rw [Circle.coe_neg]
     norm_num
-  simp only [overlapClassDiff, Preadditive.sub_comp,
+  simp only [overlapClassDiffWith, Preadditive.sub_comp,
     singularHomology₀Class_comp_singularHomology₀Desc, posIndicator, hP, hN, ite_true, ite_false,
     sub_zero]
 
-/-- The class `[1] - [-1]` is nonzero. -/
-theorem overlapClassDiff_ne_zero : overlapClassDiff ≠ 0 := by
+/-- The degree-zero functional given by the positive-real-component indicator. -/
+def positiveComponentFunctional :
+    (intervalSingularHomology ℚ 0 circleHeight).obj circleSquare.sw ⟶ Rℚ :=
+  positiveComponentFunctionalWith ℚ
+
+/-- The indicator evaluates the difference of the classes of `1` and `-1` to one. -/
+theorem overlapClassDiff_comp_positiveComponentFunctional :
+    overlapClassDiff ≫ positiveComponentFunctional = 𝟙 Rℚ :=
+  overlapClassDiffWith_comp_positiveComponentFunctionalWith ℚ
+
+private theorem overlapClassDiffWith_ne_zero (k : Type) [Ring k] [Nontrivial k] :
+    overlapClassDiffWith k ≠ 0 := by
   intro h
-  let φ : ((singularHomologyFunctor (ModuleCat.{0} ℚ) 0).obj Rℚ).obj Overlap ⟶ Rℚ :=
-    positiveComponentFunctional
-  have e : overlapClassDiff ≫ φ = 𝟙 Rℚ := overlapClassDiff_comp_positiveComponentFunctional
+  have e := overlapClassDiffWith_comp_positiveComponentFunctionalWith k
   rw [h, zero_comp] at e
-  have e₁ := congrArg (fun φ : Rℚ ⟶ Rℚ => φ.hom (1 : ℚ)) e
+  have e₁ := congrArg (fun φ : ModuleCat.of k k ⟶ ModuleCat.of k k => φ.hom (1 : k)) e
   simp at e₁
 
-/-- **The connecting map is nonzero (C2).** `δ : H₁(S¹; ℚ) ⟶ H₀({|Im| < 1/2}; ℚ)` is not the zero
-map: if it were, `(inc, -inc)` would be a monomorphism by exactness at `H₀` of the overlap, and the
-nonzero class `[1] - [-1]` in its kernel would vanish. -/
-theorem circle_intervalMVδ_ne_zero : intervalMVδ circleHeight circleSquare ℚ 0 ≠ 0 := by
+/-- The class `[1] - [-1]` is nonzero. -/
+theorem overlapClassDiff_ne_zero : overlapClassDiff ≠ 0 :=
+  overlapClassDiffWith_ne_zero ℚ
+
+/-- The circle's connecting map is nonzero over any nontrivial coefficient ring, by exactness
+and the difference of the two point classes in the overlap. -/
+theorem circle_intervalMVδ_ne_zero_of_nontrivial (k : Type) [Ring k] [Nontrivial k] :
+    intervalMVδ circleHeight circleSquare k 0 ≠ 0 := by
   intro hδ
-  have hmono := (intervalMV_exact_inter circleHeight circleSquare ℚ 0).mono_g hδ
-  apply overlapClassDiff_ne_zero
-  rw [← cancel_mono (intervalMVInterMap circleHeight circleSquare ℚ 0), zero_comp]
-  exact overlapClassDiff_comp_intervalMVInterMap
+  have hmono := (intervalMV_exact_inter circleHeight circleSquare k 0).mono_g hδ
+  apply overlapClassDiffWith_ne_zero k
+  rw [← cancel_mono (intervalMVInterMap circleHeight circleSquare k 0), zero_comp]
+  exact overlapClassDiffWith_comp_intervalMVInterMap k
+
+/-- The connecting map of the circle square is nonzero over `ℚ`. -/
+theorem circle_intervalMVδ_ne_zero : intervalMVδ circleHeight circleSquare ℚ 0 ≠ 0 :=
+  circle_intervalMVδ_ne_zero_of_nontrivial ℚ
 
 /-- **Sign reversal on swapping the arcs, over `ℚ`.** The connecting map of the swapped circle
 square is minus the original one (`intervalMVδ_swap`), and it is different from it, since the
