@@ -6869,6 +6869,34 @@ the stalk at `j x` with the original stalk at `x`.
 `isZero_stalk_extensionByZero` gives vanishing at points outside the image.
 `extensionByZeroFunctor` restricts morphisms of direct images to these sections.
 
+## Direct image with proper support
+
+For a continuous map `f : X ⟶ Y` and a sheaf of modules over a ring,
+`pushforwardWithProperSupport k f` takes the sections over each open preimage
+whose nonzero germ locus maps properly to the target open.
+`sectionGermSupport` is this relative locus,
+`isClosed_sectionGermSupport` proves its closedness, and
+`sectionGermSupport_res` describes its restriction by preimage.
+`properSupportSections` is the associated submodule.
+`mem_properSupportSections_iff` gives its test for membership, and
+`res_mem_properSupportSections` gives restriction.
+`pushforwardWithProperSupportSectionsIso` identifies the functor's sections
+with that submodule. The instances `pushforwardWithProperSupport_additive`
+and `pushforwardWithProperSupport_preservesFiniteLimits` give additivity
+and left exactness.
+
+`pushforwardWithProperSupportInclusion` forgets the support condition.
+For proper maps, `mem_properSupportSections_of_isProperMap` gives membership
+for every section, and `pushforwardWithProperSupportIsoPushforward` is the
+isomorphism whose map is that inclusion
+(`pushforwardWithProperSupportIsoPushforward_hom`).
+For open embeddings,
+`mem_properSupportSections_iff_mem_extensionByZeroSections` identifies the
+section conditions, and `pushforwardWithProperSupportIsoExtensionByZero`
+identifies the two functors.
+`pushforwardWithProperSupportIsoExtensionByZero_inclusion` relates their
+inclusions into ordinary direct image.
+
 ## Constant sheaves on locally closed intervals
 
 `locallyClosedConstant k I hI` is the constant sheaf on the locally closed subset
