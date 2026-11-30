@@ -6886,6 +6886,14 @@ uses the constant section with value one at every nonzero interval fibre.
 `extensionIntervalIsoLocallyClosedConstant_hom_app_star_apply` gives the value
 of the comparison at each point of a star in the interval set.
 
+For nested locally closed sets `A ⊆ B`, `locallyClosedConstantRestrict` restricts a
+section from `B` to `A` when `A` is closed in `B`. `locallyClosedConstantExtend`
+extends by zero from `A` to `B` when `A` is open in `B`. For two interval sets of the
+same strata path, `intervalDiagramRestrict` and `intervalDiagramExtend` give the
+maps with identity components on the smaller interval and zero components elsewhere.
+`extensionIntervalIsoLocallyClosedConstant_restrict` and
+`extensionIntervalIsoLocallyClosedConstant_extend` give the commutative squares.
+
 ## Bounded direct images of real PL heights
 
 `TDA.Sheaf.CompactConvexProjection.project C` is projection onto the

@@ -2557,3 +2557,13 @@ import TDA
 #print axioms TDA.Sheaf.BandConvolution.finrank_gradedInterval_hom_adjacent_add_card
 #print axioms TDA.Sheaf.BandConvolution.gradedInterval_hom_eq_zero_of_lt_degree
 #print axioms TDA.Sheaf.BandConvolution.gradedInterval_hom_eq_zero_of_two_le_degree_sub
+#print axioms TDA.Sheaf.locallyClosedConstantRestrict
+#print axioms TDA.Sheaf.locallyClosedConstantRestrict_app_apply
+#print axioms TDA.Sheaf.locallyClosedConstantExtend
+#print axioms TDA.Sheaf.locallyClosedConstantExtend_app_apply
+#print axioms TDA.Sheaf.RealConstructible.intervalDiagramRestrict
+#print axioms TDA.Sheaf.RealConstructible.intervalDiagramRestrict_app_val
+#print axioms TDA.Sheaf.RealConstructible.extensionIntervalIsoLocallyClosedConstant_restrict
+#print axioms TDA.Sheaf.RealConstructible.intervalDiagramExtend
+#print axioms TDA.Sheaf.RealConstructible.intervalDiagramExtend_app_val
+#print axioms TDA.Sheaf.RealConstructible.extensionIntervalIsoLocallyClosedConstant_extend

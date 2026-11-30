@@ -60,7 +60,9 @@ import TDA.Sheaf.BandCompositionLaws
 import TDA.Sheaf.BandThickening
 import TDA.Sheaf.RealIntervalSections
 import TDA.Sheaf.LocallyClosedConstant
+import TDA.Sheaf.LocallyClosedConstantMaps
 import TDA.Sheaf.RealIntervalConstant
+import TDA.Sheaf.RealIntervalConstantMaps
 import TDA.Sheaf.RealIntervalHom
 import TDA.Sheaf.RealIntervalRecognition
 import TDA.Sheaf.BandIntervalDegreeZero
