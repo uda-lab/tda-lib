@@ -2645,3 +2645,24 @@ import TDA
 #print axioms TDA.Sheaf.closedKernelExternalTensorIso_restrict
 #print axioms TDA.Sheaf.closedKernelExternalTensorPlusIso
 #print axioms TDA.Sheaf.closedKernelExternalTensorPlusIso_restrict
+
+#print axioms TDA.Sheaf.BandConvolution.additionMap
+#print axioms TDA.Sheaf.BandConvolution.additionCylinder
+#print axioms TDA.Sheaf.BandConvolution.additionCylinderInclusion
+#print axioms TDA.Sheaf.BandConvolution.additionCylinderInput
+#print axioms TDA.Sheaf.BandConvolution.additionCylinderOutput
+#print axioms TDA.Sheaf.BandConvolution.additionCylinderMap
+#print axioms TDA.Sheaf.BandConvolution.bandToAdditionCylinder
+#print axioms TDA.Sheaf.BandConvolution.isProperMap_additionCylinderOutput
+#print axioms TDA.Sheaf.BandConvolution.convolutionPlus
+#print axioms TDA.Sheaf.BandConvolution.convolutionRestr
+#print axioms TDA.Sheaf.BandConvolution.additionCylinderCorrespondence
+#print axioms TDA.Sheaf.BandConvolution.additionCylinderRestr
+#print axioms TDA.Sheaf.BandConvolution.convolutionPlusIsoAdditionCylinder
+#print axioms TDA.Sheaf.BandConvolution.additionCylinderIsoBand
+#print axioms TDA.Sheaf.BandConvolution.bandIsoConvolutionPlus
+#print axioms TDA.Sheaf.BandConvolution.convolutionZeroIso
+#print axioms TDA.Sheaf.BandConvolution.convolutionPlusIsoAdditionCylinder_restrict
+#print axioms TDA.Sheaf.BandConvolution.additionCylinderIsoBand_restrict
+#print axioms TDA.Sheaf.BandConvolution.bandIsoConvolutionPlus_restr
+#print axioms TDA.Sheaf.BandConvolution.bandIsoConvolutionPlus_unit
