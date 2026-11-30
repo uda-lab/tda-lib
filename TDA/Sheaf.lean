@@ -9,6 +9,7 @@ import TDA.Sheaf.AlternatingSourceReflection
 import TDA.Sheaf.AlternatingDecomposition
 import TDA.Sheaf.RealLine
 import TDA.Sheaf.DerivedPlus
+import TDA.Sheaf.SheafTensor
 import TDA.Sheaf.BandConvolution
 import TDA.Sheaf.AlternatingHeredity
 import TDA.Sheaf.RaySheaf
