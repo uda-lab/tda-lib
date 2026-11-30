@@ -56,3 +56,4 @@ import TDA.Sheaf.SingularCochainMayerVietorisExamples
 import TDA.Sheaf.BandWindowSectionsExamples
 import TDA.Sheaf.IntervalHomologyDualExamples
 import TDA.Sheaf.TriangleBarcodeExamples
+import TDA.Sheaf.IntervalWindowCohomologyExamples
