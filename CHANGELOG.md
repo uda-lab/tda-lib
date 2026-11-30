@@ -10,6 +10,11 @@ cross-version compatibility promise.
 
 Changes on `develop` after v0.5.0; the next release version is undecided.
 
+- `TDA.Sheaf.BandIntervalRawExt` computes first extension groups of real interval
+  sheaves on a common stratification by the point-to-cell coboundary. For graded
+  interval sheaves the endpoint cuts give the dimension in equal degrees, and
+  morphisms vanish outside degree differences zero and one.
+
 - `TDA.Sheaf.BandIntervalMVReverse` proves the reverse finite PL bound
   `distanceB_realizationHeight_le_intervalMVDistance` and the equality
   `intervalMVDistance_eq_distanceB_realizationHeight` over a field.

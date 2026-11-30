@@ -7125,6 +7125,24 @@ distance. These statements use the decompositions given by the graded barcodes.
 
 ## Morphisms of real interval sheaves
 
+`singleHomExtLinearEquiv` identifies the morphisms between single complexes of
+real sheaves in degrees `a` and `b` with `Ext^(a - b)` when `b ≤ a`.
+`gradedInterval_hom_eq_zero_of_lt_degree` and
+`gradedInterval_hom_eq_zero_of_two_le_degree_sub` give vanishing below zero
+and above one for the degree difference.
+`IntervalEndpoints.finrank_intervalSheaf_hom` and
+`IntervalEndpoints.finrank_gradedInterval_hom_same_degree` give the dimensions
+for the two values of the endpoint-cut test.
+
+On a common breakpoint refinement, `intervalExtDifferential_apply` reads the
+coboundary on each eligible point-to-cell arrow as the source coordinate minus
+the target coordinate, with missing coordinates set to zero. `intervalExtOneEquiv`
+identifies its cokernel with the first extension group in real sheaves.
+`finrank_intervalExtOne_add_card` gives its dimension from the counts of common
+vertices and eligible arrows and the dimension of ordinary morphisms.
+`finrank_gradedInterval_hom_adjacent_add_card` gives the same count for derived
+morphisms when the source degree is one above the target degree.
+
 `IntervalEndpoints.homAllowed` tests support intersection and both endpoint cuts. At either
 end, status increases from finite open through unbounded to finite closed. For equal finite
 left statuses, a closed source endpoint is at most the target endpoint, and an open source
