@@ -1522,6 +1522,12 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   absolute displacement, and a point and a circle at the same constant height have infinite
   graded distance. Their degree-zero systems are naturally isomorphic over any ring.
 
+- `rayStrictBasis` identifies the ray functors, projections, limit description and unit with the
+  `StrictBasis` constructions. `rayTranslation : SpaceTranslation raySpace` supplies the ray
+  shift, transition and addition isomorphism; the ray interleaving operations use its general
+  construction. The ray adjunction and localization statements are instances of
+  `StrictBasisLocalization`, with the existing ray names and types preserved.
+
 ## v0.5.0
 
 Published 2026-11-25. [Release notes](https://github.com/uda-lab/tda-lib/releases/tag/v0.5.0)

@@ -2478,3 +2478,5 @@ import TDA
 #print axioms TDA.Sheaf.BandConvolution.intervalMVDistance_le_distance
 #print axioms TDA.Sheaf.BandConvolution.intervalMVDistance_le_distanceB_realizationHeight
 #print axioms TDA.Sheaf.TriangleBarcodeExamples.intervalMVDistance_translate
+
+#print axioms TDA.Sheaf.RaySheaf.rayTranslation

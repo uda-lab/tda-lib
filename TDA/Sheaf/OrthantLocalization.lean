@@ -49,58 +49,6 @@ open scoped TDA.Persistence
 
 namespace TDA.Sheaf
 
-/-! ## The ray basis -/
-
-namespace RaySheaf
-
-/-- The open rays as a strict basis of the ray space: the strict order is `<`, two rays meet
-in the ray at the larger endpoint, and the midpoint interpolates. -/
-noncomputable def rayStrictBasis : StrictBasis ℝ raySpace where
-  ι := rayId
-  U := ray
-  antitone := ray_antitone
-  le_of_mem h := le_of_lt h
-  U_le := ray_le
-  exists_mem := exists_ray_mem
-  inf_le s t := (ray_inf s t).le
-  interpolate {t s} h := by
-    have hts : t < s := h
-    refine ⟨(t + s) / 2, ?_, ?_⟩
-    · change t < (t + s) / 2
-      linarith
-    · change (t + s) / 2 < s
-      linarith
-
-/-- The strict order of the ray basis is `<`. -/
-theorem rayStrictBasis_strict_iff {s t : ℝ} : rayStrictBasis.Strict s t ↔ s < t :=
-  Iff.rfl
-
-/-- The `B` of the ray basis is `rayB`. -/
-theorem rayStrictBasis_B (C : Type u) [Category.{0} C] : rayStrictBasis.B C = rayB C :=
-  rfl
-
-/-- The `Q` of the ray basis is `rayQ`. -/
-theorem rayStrictBasis_Q (C : Type u) [Category.{0} C] [HasLimits C] :
-    rayStrictBasis.Q C = rayQ C :=
-  rfl
-
-/-- The projections of the ray basis are `rayProj`. -/
-theorem rayStrictBasis_proj {C : Type u} [Category.{0} C] [HasLimits C] (M : ℝ ⥤ C)
-    {t s : ℝ} (h : t < s) : rayStrictBasis.proj M h = rayProj M h :=
-  rfl
-
-/-- The unit of the ray basis is `rayUnit`. -/
-theorem rayStrictBasis_unit (C : Type u) [Category.{0} C] [HasLimits C] :
-    rayStrictBasis.unit C = rayUnit C :=
-  rfl
-
-/-- The ephemeral class of the ray basis is `rayEphemeral`. -/
-theorem rayStrictBasis_ephemeral (C : Type u) [Category.{0} C] [HasZeroMorphisms C] :
-    rayStrictBasis.ephemeral C = rayEphemeral C :=
-  rfl
-
-end RaySheaf
-
 namespace OrthantSheaf
 
 open WithOrthant RaySheaf

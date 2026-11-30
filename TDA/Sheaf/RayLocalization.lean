@@ -1,4 +1,5 @@
 import TDA.Sheaf.RaySheaf
+import TDA.Sheaf.StrictBasisLocalization
 import Mathlib.CategoryTheory.Abelian.SerreClass.Bousfield
 import Mathlib.CategoryTheory.Abelian.Transfer
 import Mathlib.CategoryTheory.Abelian.FunctorCategory
@@ -36,6 +37,8 @@ Serre localization uses `[Abelian C]`. The abelian structure of `ℝ ⥤ C` is M
   `(rayEphemeral C).isoModSerre`, and `rayLocalizationEquivalence C` compares Mathlib's
   localization `(rayEphemeral C).isoModSerre.Localization` with `raySpace.Sheaf C`, compatibly
   with `Q` (`rayLocalizationEquivalenceCompIso`).
+* The ray adjunction and counit, together with the exactness and Serre localization statements,
+  are identified with the corresponding `StrictBasis` constructions at `rayStrictBasis`.
 
 `TDA.Sheaf.RayLocalizationExamples` checks an endpoint alteration that `Q` inverts, a positive
 interval with nonzero image and an ephemeral singleton.
@@ -94,13 +97,24 @@ def rayAdjunction : rayQ C ⊣ rayB C :=
         refine NatTrans.ext (funext fun F => ?_)
         simpa using rayUnit_app_rayB_comp C F }
 
+private theorem rayAdjunction_eq : rayAdjunction C = rayStrictBasis.adjunction C := by
+  apply Adjunction.ext
+  rfl
+
+private theorem rayStrictBasis_counitIso_eq :
+    rayStrictBasis.counitIso C = rayCounitIso C := by
+  apply Iso.ext
+  exact (congrArg (fun a : rayQ C ⊣ rayB C => a.counit) (rayAdjunction_eq C)).symm
+
 @[simp]
 theorem rayAdjunction_unit : (rayAdjunction C).unit = rayUnit C :=
   rfl
 
 @[simp]
 theorem rayAdjunction_counit : (rayAdjunction C).counit = (rayCounitIso C).hom :=
-  rfl
+  (congrArg (fun a : rayQ C ⊣ rayB C => a.counit) (rayAdjunction_eq C)).trans
+    ((rayStrictBasis.adjunction_counit C).trans
+      (congrArg Iso.hom (rayStrictBasis_counitIso_eq C)))
 
 variable {C}
 
@@ -120,8 +134,7 @@ variable (C)
 
 /-- `B` is fully faithful: the counit of `Q ⊣ B` is the isomorphism `rayCounitIso`. -/
 def rayBFullyFaithful : (rayB C).FullyFaithful :=
-  haveI : IsIso (rayAdjunction C).counit := (inferInstance : IsIso (rayCounitIso C).hom)
-  (rayAdjunction C).fullyFaithfulROfIsIsoCounit
+  rayStrictBasis.BFullyFaithful C
 
 /-- `B` is full. -/
 instance rayB_full : (rayB C).Full :=
@@ -130,24 +143,16 @@ instance rayB_full : (rayB C).Full :=
 /-- `Q` is a localization functor at the morphisms that it inverts. -/
 instance rayQ_isLocalization :
     (rayQ C).IsLocalization ((MorphismProperty.isomorphisms _).inverseImage (rayQ C)) :=
-  (rayAdjunction C).isLocalization
+  rayStrictBasis.Q_isLocalization C
 
 /-- `Q` preserves limits: pushforward of sheaves is computed on presheaves, and the Alexandrov
 sheaf functor is an equivalence. -/
-instance rayQ_preservesLimits : PreservesLimits (rayQ C) := by
-  have : PreservesLimits (TopCat.Presheaf.pushforward C rayId) :=
-    inferInstanceAs (PreservesLimits ((Functor.whiskeringLeft _ _ C).obj (Opens.map rayId).op))
-  have : PreservesLimits (TopCat.Sheaf.pushforward C rayId ⋙ TopCat.Sheaf.forget C raySpace) :=
-    inferInstanceAs
-      (PreservesLimits (TopCat.Sheaf.forget C _ ⋙ TopCat.Presheaf.pushforward C rayId))
-  have : PreservesLimits (TopCat.Sheaf.pushforward C rayId) :=
-    preservesLimits_of_reflects_of_preserves _ (TopCat.Sheaf.forget C raySpace)
-  unfold rayQ
-  infer_instance
+instance rayQ_preservesLimits : PreservesLimits (rayQ C) :=
+  rayStrictBasis.Q_preservesLimits C
 
 /-- `Q` preserves colimits, as the left adjoint of `B`. -/
 instance rayQ_preservesColimits : PreservesColimits (rayQ C) :=
-  (rayAdjunction C).leftAdjoint_preservesColimits
+  rayStrictBasis.Q_preservesColimits C
 
 example : PreservesFiniteLimits (rayQ C) := inferInstance
 example : PreservesFiniteColimits (rayQ C) := inferInstance
@@ -164,33 +169,24 @@ variable (C : Type u) [Category.{0} C]
 def rayEphemeral [HasZeroMorphisms C] : ObjectProperty (ℝ ⥤ C) :=
   fun M => ∀ (s t : ℝ) (h : s < t), M.map (homOfLE h.le) = 0
 
+/-- The ephemeral class of the ray basis is `rayEphemeral`. -/
+theorem rayStrictBasis_ephemeral (C : Type u) [Category.{0} C] [HasZeroMorphisms C] :
+    rayStrictBasis.ephemeral C = rayEphemeral C :=
+  rfl
+
 variable {C} [HasZeroMorphisms C] [HasLimits C]
 
 /-- A sheaf on the ray space is zero exactly when its values on rays are. -/
-theorem isZero_rayB_iff (F : raySpace.Sheaf C) : IsZero ((rayB C).obj F) ↔ IsZero F := by
-  refine ⟨IsZero.of_full_of_faithful_of_isZero (rayB C) F, fun h => ?_⟩
-  have : PreservesLimits (rayB C) := (rayAdjunction C).rightAdjoint_preservesLimits
-  exact (IsZero.iff_id_eq_zero _).2 ((h.isTerminal.isTerminalObj (rayB C) F).hom_ext _ _)
+theorem isZero_rayB_iff (F : raySpace.Sheaf C) : IsZero ((rayB C).obj F) ↔ IsZero F :=
+  rayStrictBasis.isZero_B_iff F
 
 /-- `Q M` is zero exactly when `M` is ephemeral. -/
-theorem rayEphemeral_iff (M : ℝ ⥤ C) : rayEphemeral C M ↔ IsZero ((rayQ C).obj M) := by
-  rw [← isZero_rayB_iff]
-  constructor
-  · intro h
-    refine Functor.isZero _ fun t => (IsZero.iff_id_eq_zero _).2 ?_
-    refine rayProj_ext M fun s hs => ?_
-    have hr : t < (t + s) / 2 := by linarith
-    have hrs : (t + s) / 2 < s := by linarith
-    rw [Category.id_comp, zero_comp, ← rayProj_comp_map M hr (homOfLE hrs.le), h _ _ hrs,
-      comp_zero]
-  · intro hz s t h
-    rw [← rayUnit_app_app_rayProj M h, hz.eq_of_tgt ((rayUnit C).app M) 0]
-    exact zero_comp
+theorem rayEphemeral_iff (M : ℝ ⥤ C) : rayEphemeral C M ↔ IsZero ((rayQ C).obj M) :=
+  rayStrictBasis.ephemeral_iff M
 
 /-- The ephemeral diagrams are the kernel of `Q`. -/
-theorem rayEphemeral_eq_kernel : rayEphemeral C = (rayQ C).kernel := by
-  funext M
-  exact propext (rayEphemeral_iff M)
+theorem rayEphemeral_eq_kernel : rayEphemeral C = (rayQ C).kernel :=
+  rayStrictBasis.ephemeral_eq_kernel
 
 end Ephemeral
 
@@ -204,51 +200,40 @@ variable (C : Type u) [Category.{0} C] [Abelian C] [HasLimits C]
 `QB ≅ 𝟭` (`abelianOfAdjunction`). -/
 @[instance_reducible]
 def raySheafAbelian : Abelian (raySpace.Sheaf C) :=
-  letI : Preadditive (raySpace.Sheaf C) :=
-    inferInstanceAs (Preadditive (CategoryTheory.Sheaf (Opens.grothendieckTopology raySpace) C))
-  letI : (rayQ C).IsLeftAdjoint := (rayAdjunction C).isLeftAdjoint
-  abelianOfAdjunction (rayB C) (rayQ C) (rayCounitIso C) (rayAdjunction C)
+  rayStrictBasis.sheafAbelian C
 
 /-- The ephemeral diagrams form a Serre class. -/
-instance rayEphemeral_isSerreClass : (rayEphemeral C).IsSerreClass := by
-  let _ := raySheafAbelian C
-  rw [rayEphemeral_eq_kernel]
-  infer_instance
+instance rayEphemeral_isSerreClass : (rayEphemeral C).IsSerreClass :=
+  rayStrictBasis.ephemeral_isSerreClass C
 
 /-- The morphisms inverted by `Q` are the isomorphisms modulo ephemeral diagrams. -/
 theorem rayEphemeral_isoModSerre :
-    (rayEphemeral C).isoModSerre = (MorphismProperty.isomorphisms _).inverseImage (rayQ C) := by
-  let _ := raySheafAbelian C
-  have key : ∀ (P : ObjectProperty (ℝ ⥤ C)) [P.IsSerreClass], P = (rayQ C).kernel →
-      P.isoModSerre = (MorphismProperty.isomorphisms _).inverseImage (rayQ C) := by
-    rintro P _ rfl
-    exact Abelian.isoModSerre_kernel_eq_inverseImage_isomorphisms (rayQ C)
-  exact key _ (rayEphemeral_eq_kernel)
+    (rayEphemeral C).isoModSerre = (MorphismProperty.isomorphisms _).inverseImage (rayQ C) :=
+  rayStrictBasis.ephemeral_isoModSerre C
 
 variable {C}
 
 /-- `Q` inverts `f` exactly when the kernel and the cokernel of `f` are ephemeral. -/
 theorem isIso_rayQ_map_iff {M N : ℝ ⥤ C} (f : M ⟶ N) :
-    IsIso ((rayQ C).map f) ↔ rayEphemeral C (kernel f) ∧ rayEphemeral C (cokernel f) := by
-  have h := congrArg (fun W : MorphismProperty (ℝ ⥤ C) => W f) (rayEphemeral_isoModSerre C)
-  exact (iff_of_eq h).symm
+    IsIso ((rayQ C).map f) ↔ rayEphemeral C (kernel f) ∧ rayEphemeral C (cokernel f) :=
+  rayStrictBasis.isIso_Q_map_iff f
 
 variable (C)
 
 /-- `Q` is a localization functor at the isomorphisms modulo ephemeral diagrams. -/
 instance rayQ_isLocalization_isoModSerre : (rayQ C).IsLocalization (rayEphemeral C).isoModSerre :=
-  (rayEphemeral_isoModSerre C) ▸ rayQ_isLocalization C
+  rayStrictBasis.Q_isLocalization_isoModSerre C
 
 /-- The comparison of Mathlib's localization at the isomorphisms modulo ephemeral diagrams with
 sheaves on the ray space. -/
 def rayLocalizationEquivalence :
     (rayEphemeral C).isoModSerre.Localization ≌ raySpace.Sheaf C :=
-  Localization.uniq (rayEphemeral C).isoModSerre.Q (rayQ C) (rayEphemeral C).isoModSerre
+  rayStrictBasis.localizationEquivalence C
 
 /-- The comparison is compatible with the localization functor and `Q`. -/
 def rayLocalizationEquivalenceCompIso :
     (rayEphemeral C).isoModSerre.Q ⋙ (rayLocalizationEquivalence C).functor ≅ rayQ C :=
-  Localization.compUniqFunctor _ _ _
+  rayStrictBasis.localizationEquivalenceCompIso C
 
 end Serre
 

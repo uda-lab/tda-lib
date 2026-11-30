@@ -1,4 +1,6 @@
 import TDA.Sheaf.AlexandrovTranslation
+import TDA.Sheaf.StrictBasis
+import TDA.Sheaf.SpaceTranslation
 import Mathlib.Topology.Order.LowerUpperTopology
 import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
 import Mathlib.Topology.Sheaves.SheafCondition.PairwiseIntersections
@@ -14,6 +16,8 @@ ordinary open upper sets of `ℝ` (`isOpen_ofUpper_preimage_iff`). The identity
 * `rayQ C : (ℝ ⥤ C) ⥤ raySpace.Sheaf C` is the Alexandrov sheaf `upperSetEquivalence ℝ C` of
   `TDA.Sheaf.Alexandrov`, pushed forward along `rayId`.
 * `rayB C : raySpace.Sheaf C ⥤ (ℝ ⥤ C)` is `B(F)(t) = F((t, ∞))` with the restrictions of `F`.
+* `rayStrictBasis : StrictBasis ℝ raySpace` has strict relation `<`; its functors, projections,
+  limit description and unit give `rayB`, `rayQ`, `rayProj`, `rayLimitIso` and `rayUnit`.
 * `rayProj M h : BQ(M)(t) ⟶ M(s)` for `t < s` is the limit projection of the Kan extension at
   `↑s ⊆ (t, ∞)`; `rayConeIsLimit` and `rayLimitIso` identify `BQ(M)(t)` with
   `lim_{s > t} M(s)` (`rayDiagram`), with projection equations `rayLimitIso_hom_π`,
@@ -23,8 +27,9 @@ ordinary open upper sets of `ℝ` (`isOpen_ofUpper_preimage_iff`). The identity
 * `rayCounitIso C : rayB C ⋙ rayQ C ≅ 𝟭` is `QB ≅ 𝟭`: by the sheaf condition for the cover of an
   open `V` by the rays at its points, whose pairwise intersections are the rays at the larger
   point (`ray_inf`); the empty open has the empty cover (`iSup_ray`). Hence `rayB` is faithful.
-* `rayShift C ε` is pushforward along `rayTranslate ε : x ↦ x - ε`, with `rayTransition` and
-  `rayCompIso`; pushforward along `rayId` carries `sheafShift`, `sheafTransition` and
+* `rayTranslation : SpaceTranslation raySpace` packages `rayTranslate ε : x ↦ x - ε`;
+  `rayShift C ε`, `rayTransition` and `rayCompIso` are its shift, transition and addition
+  isomorphism. Pushforward along `rayId` carries `sheafShift`, `sheafTransition` and
   `sheafCompIso` of `TDA.Sheaf.AlexandrovTranslation` to them at the same radius, and
   `rayShiftComparison R ε : rayShift ε ⋙ rayB ≅ rayB ⋙ RealShift.shift ε` carries them to
   `RealShift.transition` and `RealShift.compIso`.
@@ -152,6 +157,30 @@ theorem principalOpen_le_map_ray {t s : ℝ} (h : t < s) :
       (Opens.map rayId).obj (ray t) :=
   (_root_.Alexandrov.principalOpen_le_iff _).2 h
 
+/-! ## The ray basis -/
+
+/-- The open rays as a strict basis of the ray space: the strict order is `<`, two rays meet
+in the ray at the larger endpoint, and the midpoint interpolates. -/
+noncomputable def rayStrictBasis : StrictBasis ℝ raySpace where
+  ι := rayId
+  U := ray
+  antitone := ray_antitone
+  le_of_mem h := le_of_lt h
+  U_le := ray_le
+  exists_mem := exists_ray_mem
+  inf_le s t := (ray_inf s t).le
+  interpolate {t s} h := by
+    have hts : t < s := h
+    refine ⟨(t + s) / 2, ?_, ?_⟩
+    · change t < (t + s) / 2
+      linarith
+    · change (t + s) / 2 < s
+      linarith
+
+/-- The strict order of the ray basis is `<`. -/
+theorem rayStrictBasis_strict_iff {s t : ℝ} : rayStrictBasis.Strict s t ↔ s < t :=
+  Iff.rfl
+
 /-! ## The functors `Q` and `B` -/
 
 section Functors
@@ -167,8 +196,11 @@ def rayFunctor : ℝ ⥤ (Opens raySpace)ᵒᵖ where
 /-- The functor `B`: `B(F)(t) = F((t, ∞))`, and for `s ≤ t` the map `B(F)(s) ⟶ B(F)(t)` is the
 restriction along `(t, ∞) ⊆ (s, ∞)`. -/
 def rayB : raySpace.Sheaf C ⥤ (ℝ ⥤ C) :=
-  TopCat.Sheaf.forget C raySpace ⋙
-    (Functor.whiskeringLeft ℝ (Opens raySpace)ᵒᵖ C).obj rayFunctor
+  rayStrictBasis.B C
+
+/-- The `B` of the ray basis is `rayB`. -/
+theorem rayStrictBasis_B (C : Type u) [Category.{0} C] : rayStrictBasis.B C = rayB C :=
+  rfl
 
 variable {C}
 
@@ -192,7 +224,12 @@ variable (C) [HasLimits C]
 /-- The functor `Q`: the Alexandrov sheaf `(upperSetEquivalence ℝ C).functor.obj M` of a
 diagram `M`, pushed forward along the continuous identity `rayId` to the ray space. -/
 def rayQ : (ℝ ⥤ C) ⥤ raySpace.Sheaf C :=
-  (upperSetEquivalence ℝ C).functor ⋙ TopCat.Sheaf.pushforward C rayId
+  rayStrictBasis.Q C
+
+/-- The `Q` of the ray basis is `rayQ`. -/
+theorem rayStrictBasis_Q (C : Type u) [Category.{0} C] [HasLimits C] :
+    rayStrictBasis.Q C = rayQ C :=
+  rfl
 
 variable {C}
 
@@ -234,14 +271,18 @@ private theorem mem_of_kanIndex {V : Opens raySpace}
 the principal open `↑s ⊆ (t, ∞)`. -/
 def rayProj (M : ℝ ⥤ C) {t s : ℝ} (h : t < s) :
     ((rayB C).obj ((rayQ C).obj M)).obj t ⟶ M.obj s :=
-  limit.π (kanDiagram M (ray t)) (kanIndex h)
+  rayStrictBasis.proj M h
+
+/-- The projections of the ray basis are `rayProj`. -/
+theorem rayStrictBasis_proj {C : Type u} [Category.{0} C] [HasLimits C] (M : ℝ ⥤ C)
+    {t s : ℝ} (h : t < s) : rayStrictBasis.proj M h = rayProj M h :=
+  rfl
 
 /-- Projections are compatible with the maps of `M`. -/
 @[reassoc]
 theorem rayProj_comp_map (M : ℝ ⥤ C) {t s s' : ℝ} (h : t < s) (f : s ⟶ s') :
     rayProj M h ≫ M.map f = rayProj M (h.trans_le (leOfHom f)) :=
-  limit.w (kanDiagram M (ray t)) (StructuredArrow.homMk (homOfLE (leOfHom f)) rfl :
-    kanIndex h ⟶ kanIndex (h.trans_le (leOfHom f)))
+  rayStrictBasis.proj_comp_map M h f
 
 /-- A restriction of `Q(M)` followed by a limit projection is the projection at the same
 principal open. -/
@@ -262,28 +303,23 @@ private theorem kan_map_π (M : ℝ ⥤ C) {V W : Opens raySpace} (h : W ≤ V)
 theorem map_rayProj (M : ℝ ⥤ C) {t t' s : ℝ} (f : t ⟶ t') (h : t' < s) :
     ((rayB C).obj ((rayQ C).obj M)).map f ≫ rayProj M h =
       rayProj M ((leOfHom f).trans_lt h) :=
-  kan_map_π M (ray_antitone (leOfHom f)) (kanIndex h)
+  rayStrictBasis.map_proj M f h
 
 /-- Two maps into `BQ(M)(t)` agree when all their projections agree. -/
 theorem rayProj_ext (M : ℝ ⥤ C) {t : ℝ} {X : C}
     {f g : X ⟶ ((rayB C).obj ((rayQ C).obj M)).obj t}
-    (h : ∀ (s : ℝ) (hs : t < s), f ≫ rayProj M hs = g ≫ rayProj M hs) : f = g := by
-  refine limit.hom_ext (F := kanDiagram M (ray t)) fun j => ?_
-  obtain ⟨⟨⟨⟩⟩, p, j⟩ := j
-  exact h (WithUpperSet.ofUpperSet (α := ℝ) p)
-    ((_root_.Alexandrov.principalOpen_le_iff (X := upperSpace ℝ) _).1 j.unop.le)
+    (h : ∀ (s : ℝ) (hs : t < s), f ≫ rayProj M hs = g ≫ rayProj M hs) : f = g :=
+  rayStrictBasis.proj_ext M h
 
 /-- The projections commute with `Q` and `B` applied to a morphism. -/
 @[reassoc]
 theorem map_app_rayProj {M N : ℝ ⥤ C} (α : M ⟶ N) {t s : ℝ} (h : t < s) :
     ((rayB C).map ((rayQ C).map α)).app t ≫ rayProj N h = rayProj M h ≫ α.app s :=
-  kanSheaf_map_hom_app_π (X := upperSpace ℝ) (C := C)
-    (Functor.whiskerLeft (WithUpperSet.toUpperSetOrderIso (α := ℝ)).symm.monotone.functor α)
-    (op ((Opens.map rayId).obj (ray t))) (kanIndex h)
+  rayStrictBasis.map_app_proj α h
 
 /-- The diagram `s ↦ M(s)` on the open ray `(t, ∞)` of `ℝ`. -/
 def rayDiagram (M : ℝ ⥤ C) (t : ℝ) : Set.Ioi t ⥤ C :=
-  (show Monotone (Subtype.val : Set.Ioi t → ℝ) from fun _ _ h => h).functor ⋙ M
+  rayStrictBasis.diagram M t
 
 omit [HasLimits C] in
 @[simp]
@@ -292,43 +328,37 @@ theorem rayDiagram_obj (M : ℝ ⥤ C) (t : ℝ) (s : Set.Ioi t) :
   rfl
 
 /-- The cone of projections from `BQ(M)(t)` over `s ↦ M(s)` on `(t, ∞)`. -/
-@[simps]
-def rayCone (M : ℝ ⥤ C) (t : ℝ) : Cone (rayDiagram M t) where
-  pt := ((rayB C).obj ((rayQ C).obj M)).obj t
-  π :=
-    { app := fun s => rayProj M s.2
-      naturality := fun s _ _ => (Category.id_comp _).trans (rayProj_comp_map M s.2 _).symm }
+def rayCone (M : ℝ ⥤ C) (t : ℝ) : Cone (rayDiagram M t) :=
+  rayStrictBasis.cone M t
+
+@[simp]
+theorem rayCone_pt (M : ℝ ⥤ C) (t : ℝ) :
+    (rayCone M t).pt = ((rayB C).obj ((rayQ C).obj M)).obj t :=
+  rfl
+
+@[simp]
+theorem rayCone_π_app (M : ℝ ⥤ C) (t : ℝ) (s : Set.Ioi t) :
+    (rayCone M t).π.app s = rayProj M s.2 :=
+  rfl
 
 /-- `BQ(M)(t)` is the limit of `s ↦ M(s)` over `s > t`, with the projections `rayProj`. -/
-def rayConeIsLimit (M : ℝ ⥤ C) (t : ℝ) : IsLimit (rayCone M t) where
-  lift c := limit.lift (kanDiagram M (ray t))
-    { pt := c.pt
-      π :=
-        { app := fun j => c.π.app ⟨WithUpperSet.ofUpperSet (α := ℝ) j.right, mem_of_kanIndex j⟩
-          naturality := fun j j' g => (Category.id_comp _).trans
-            (c.w (homOfLE (leOfHom g.right) :
-              (⟨_, mem_of_kanIndex j⟩ : Set.Ioi t) ⟶ ⟨_, mem_of_kanIndex j'⟩)).symm } }
-  fac c s := limit.lift_π _ (kanIndex s.2)
-  uniq c m hm := rayProj_ext M fun s hs => by
-    refine (hm ⟨s, hs⟩).trans ?_
-    change _ = _ ≫ limit.π (kanDiagram M (ray t)) (kanIndex hs)
-    rw [limit.lift_π]
-    rfl
+def rayConeIsLimit (M : ℝ ⥤ C) (t : ℝ) : IsLimit (rayCone M t) :=
+  rayStrictBasis.coneIsLimit M t
 
 /-- The comparison `BQ(M)(t) ≅ lim_{s > t} M(s)`. -/
 def rayLimitIso (M : ℝ ⥤ C) (t : ℝ) :
     ((rayB C).obj ((rayQ C).obj M)).obj t ≅ limit (rayDiagram M t) :=
-  (rayConeIsLimit M t).conePointUniqueUpToIso (limit.isLimit _)
+  rayStrictBasis.limitIso M t
 
 @[reassoc (attr := simp)]
 theorem rayLimitIso_hom_π (M : ℝ ⥤ C) (t : ℝ) (s : Set.Ioi t) :
     (rayLimitIso M t).hom ≫ limit.π (rayDiagram M t) s = rayProj M s.2 :=
-  IsLimit.conePointUniqueUpToIso_hom_comp _ _ s
+  rayStrictBasis.limitIso_hom_π M t s
 
 @[reassoc (attr := simp)]
 theorem rayLimitIso_inv_rayProj (M : ℝ ⥤ C) (t : ℝ) (s : Set.Ioi t) :
     (rayLimitIso M t).inv ≫ rayProj M s.2 = limit.π (rayDiagram M t) s :=
-  IsLimit.conePointUniqueUpToIso_inv_comp _ _ s
+  rayStrictBasis.limitIso_inv_proj M t s
 
 /-- A family of maps `X ⟶ M(s)` for `s > t`, compatible with the maps of `M`, lifts to
 `X ⟶ BQ(M)(t)`. -/
@@ -336,46 +366,27 @@ def rayLift (M : ℝ ⥤ C) {t : ℝ} {X : C} (f : ∀ s : ℝ, t < s → (X ⟶
     (hf : ∀ (s s' : ℝ) (hs : t < s) (h : s ≤ s'),
       f s hs ≫ M.map (homOfLE h) = f s' (hs.trans_le h)) :
     X ⟶ ((rayB C).obj ((rayQ C).obj M)).obj t :=
-  (rayConeIsLimit M t).lift
-    { pt := X
-      π :=
-        { app := fun s => f s.1 s.2
-          naturality := fun s s' g =>
-            (Category.id_comp _).trans (hf s.1 s'.1 s.2 (leOfHom g)).symm } }
+  rayStrictBasis.lift M f (by simpa only [rayStrictBasis_strict_iff] using hf)
 
 @[reassoc (attr := simp)]
 theorem rayLift_rayProj (M : ℝ ⥤ C) {t : ℝ} {X : C} (f : ∀ s : ℝ, t < s → (X ⟶ M.obj s))
     (hf : ∀ (s s' : ℝ) (hs : t < s) (h : s ≤ s'),
       f s hs ≫ M.map (homOfLE h) = f s' (hs.trans_le h)) {s : ℝ} (hs : t < s) :
     rayLift M f hf ≫ rayProj M hs = f s hs :=
-  (rayConeIsLimit M t).fac _ ⟨s, hs⟩
+  rayStrictBasis.lift_proj M f (by simpa only [rayStrictBasis_strict_iff] using hf) hs
 
 /-! ## The unit -/
-
-omit [HasLimits C] in
-/-- The maps `M(t ≤ s)` for `s > t` are compatible with the maps of `M`. -/
-private theorem unit_compat (M : ℝ ⥤ C) (t : ℝ) (s s' : ℝ) (hs : t < s) (h : s ≤ s') :
-    M.map (homOfLE hs.le) ≫ M.map (homOfLE h) = M.map (homOfLE (hs.trans_le h).le) := by
-  rw [← M.map_comp]
-  rfl
 
 variable (C)
 
 /-- The unit `η : M ⟶ BQ(M)`: at `t`, the lift of the maps `M(t ≤ s)` for `s > t`. -/
-def rayUnit : 𝟭 (ℝ ⥤ C) ⟶ rayQ C ⋙ rayB C where
-  app M :=
-    { app := fun t => rayLift M (fun _ hs => M.map (homOfLE hs.le)) (unit_compat M t)
-      naturality := fun t t' f => rayProj_ext M fun _ hs => by
-        simp only [Functor.id_obj, Functor.comp_obj, Category.assoc, rayLift_rayProj,
-          map_rayProj, ← M.map_comp]
-        rfl }
-  naturality M N α := by
-    ext t
-    exact rayProj_ext N fun _ hs => by
-      simp only [Functor.id_obj, Functor.comp_obj, Functor.id_map, NatTrans.comp_app,
-        Functor.comp_map, Category.assoc, rayLift_rayProj, map_app_rayProj,
-        rayLift_rayProj_assoc]
-      exact (α.naturality _).symm
+def rayUnit : 𝟭 (ℝ ⥤ C) ⟶ rayQ C ⋙ rayB C :=
+  rayStrictBasis.unit C
+
+/-- The unit of the ray basis is `rayUnit`. -/
+theorem rayStrictBasis_unit (C : Type u) [Category.{0} C] [HasLimits C] :
+    rayStrictBasis.unit C = rayUnit C :=
+  rfl
 
 variable {C}
 
@@ -383,7 +394,7 @@ variable {C}
 @[reassoc (attr := simp)]
 theorem rayUnit_app_app_rayProj (M : ℝ ⥤ C) {t s : ℝ} (h : t < s) :
     ((rayUnit C).app M).app t ≫ rayProj M h = M.map (homOfLE h.le) :=
-  rayLift_rayProj M (fun _ hs => M.map (homOfLE hs.le)) (unit_compat M t) h
+  rayStrictBasis.unit_app_app_proj M h
 
 end Functors
 
@@ -583,7 +594,7 @@ theorem rayCounitIso_hom_app_hom_app_map (F : raySpace.Sheaf C) {t s : ℝ} (h :
   exact (Category.assoc _ _ _).symm
 
 instance rayB_faithful : (rayB C).Faithful :=
-  Functor.Faithful.of_comp_iso (rayCounitIso C)
+  rayStrictBasis.B_faithful
 
 end Counit
 
@@ -628,54 +639,31 @@ theorem map_rayTranslate_comp (ε δ : ℝ≥0) (V : Opens raySpace) :
     WithUpper.toUpper (WithUpper.ofUpper (α := ℝ) x - ((ε + δ : ℝ≥0) : ℝ)) ∈ V
   rw [NNReal.coe_add, sub_sub, add_comm (δ : ℝ)]
 
+/-- The maps `x ↦ x - ε` form a space translation of the ray space. -/
+def rayTranslation : SpaceTranslation raySpace where
+  T := rayTranslate
+  map_le := map_rayTranslate_le
+  map_comp := map_rayTranslate_comp
+
 /-- The identity to the ray space intertwines the translations of the two lines. -/
 theorem translate_comp_rayId (ε : ℝ≥0) : translate ε ≫ rayId = rayId ≫ rayTranslate ε :=
   rfl
 
 variable {C : Type u} [Category.{0} C]
 
-
-
-
-
-/-- A composite of three restrictions is the restriction between the outer opens. -/
-private theorem map_comp_map_comp (P : (Opens raySpace)ᵒᵖ ⥤ C) {U V W Z : (Opens raySpace)ᵒᵖ}
-    (f : U ⟶ V) (g : V ⟶ W) (h : W ⟶ Z) (k : U ⟶ Z) :
-    P.map f ≫ P.map g ≫ P.map h = P.map k :=
-  (congrArg (P.map f ≫ ·) (presheaf_map_comp_map P g h (g ≫ h))).trans (presheaf_map_comp_map P _ _ _)
-
-
-
 variable (C)
 
 /-- The ray-sheaf shift: pushforward along `x ↦ x - ε`, so `(S ε F)(V) = F(V + ε)`. -/
 def rayShift (ε : ℝ≥0) : raySpace.Sheaf C ⥤ raySpace.Sheaf C :=
-  TopCat.Sheaf.pushforward C (rayTranslate ε)
+  rayTranslation.shift C ε
 
 /-- The transition `F ⟶ S ε F`: restriction along `V + ε ⊆ V`. -/
-def rayTransition (ε : ℝ≥0) : 𝟭 (raySpace.Sheaf C) ⟶ rayShift C ε where
-  app F := ObjectProperty.homMk
-    { app := fun V => F.presheaf.map (homOfLE (map_rayTranslate_le ε V.unop)).op
-      naturality := fun _ _ _ => by
-        change F.presheaf.map _ ≫ F.presheaf.map _ = F.presheaf.map _ ≫ F.presheaf.map _
-        exact presheaf_map_comp_map_eq _ _ _ _ _ }
-  naturality _ _ φ := by
-    apply CategoryTheory.Sheaf.hom_ext
-    ext V
-    exact (φ.hom.naturality _).symm
+def rayTransition (ε : ℝ≥0) : 𝟭 (raySpace.Sheaf C) ⟶ rayShift C ε :=
+  rayTranslation.transition C ε
 
 /-- The addition isomorphism `S δ ⋙ S ε ≅ S (ε + δ)`, by `(V + ε) + δ = V + (ε + δ)`. -/
 def rayCompIso (ε δ : ℝ≥0) : rayShift C δ ⋙ rayShift C ε ≅ rayShift C (ε + δ) :=
-  NatIso.ofComponents
-    (fun F => ObjectProperty.isoMk _ (NatIso.ofComponents
-      (fun V => TDA.Sheaf.restrictIso F.presheaf (map_rayTranslate_comp ε δ V.unop))
-      (fun _ => by
-        change F.presheaf.map _ ≫ F.presheaf.map _ = F.presheaf.map _ ≫ F.presheaf.map _
-        exact presheaf_map_comp_map_eq _ _ _ _ _)))
-    (fun φ => by
-      apply CategoryTheory.Sheaf.hom_ext
-      ext V
-      exact (φ.hom.naturality _).symm)
+  rayTranslation.compIso C ε δ
 
 variable {C}
 
@@ -708,22 +696,20 @@ theorem rayCompIso_hom_app_hom_app (ε δ : ℝ≥0) (F : raySpace.Sheaf C) (V :
 theorem rayCompIso_hom_naturality (ε δ : ℝ≥0) {F G : raySpace.Sheaf C} (φ : F ⟶ G) :
     (rayShift C ε).map ((rayShift C δ).map φ) ≫ (rayCompIso C ε δ).hom.app G =
       (rayCompIso C ε δ).hom.app F ≫ (rayShift C (ε + δ)).map φ :=
-  (rayCompIso C ε δ).hom.naturality φ
+  rayTranslation.compIso_hom_naturality ε δ φ
 
 /-- Naturality of the transition. -/
 @[reassoc]
 theorem rayTransition_naturality (ε : ℝ≥0) {F G : raySpace.Sheaf C} (φ : F ⟶ G) :
     φ ≫ (rayTransition C ε).app G = (rayTransition C ε).app F ≫ (rayShift C ε).map φ :=
-  (rayTransition C ε).naturality φ
+  rayTranslation.transition_naturality ε φ
 
 /-- Two transitions compose to the transition by the sum. -/
 theorem rayTransition_add (ε δ : ℝ≥0) (F : raySpace.Sheaf C) :
     (rayTransition C ε).app F ≫ (rayShift C ε).map ((rayTransition C δ).app F) ≫
         (rayCompIso C ε δ).hom.app F =
-      (rayTransition C (ε + δ)).app F := by
-  apply CategoryTheory.Sheaf.hom_ext
-  ext V
-  exact map_comp_map_comp _ _ _ _ _
+      (rayTransition C (ε + δ)).app F :=
+  rayTranslation.transition_add ε δ F
 
 /-! ### Matching the translations of the upper Alexandrov line -/
 
@@ -770,6 +756,21 @@ structure RaySheafInterleaving (ε : ℝ≥0) (F G : raySpace.Sheaf C) where
   ψ_φ : ψ ≫ (rayShift C ε).map φ ≫ (rayCompIso C ε ε).hom.app G =
     (rayTransition C (ε + ε)).app G
 
+private def toSpaceInterleaving {ε : ℝ≥0} {F G : raySpace.Sheaf C}
+    (i : RaySheafInterleaving ε F G) : rayTranslation.Interleaving ε F G :=
+  ⟨i.φ, i.ψ, i.φ_ψ, i.ψ_φ⟩
+
+private def ofSpaceInterleaving {ε : ℝ≥0} {F G : raySpace.Sheaf C}
+    (i : rayTranslation.Interleaving ε F G) : RaySheafInterleaving ε F G :=
+  ⟨i.φ, i.ψ, i.φ_ψ, i.ψ_φ⟩
+
+private def rayInterleavingEquiv (ε : ℝ≥0) (F G : raySpace.Sheaf C) :
+    RaySheafInterleaving ε F G ≃ rayTranslation.Interleaving ε F G where
+  toFun := toSpaceInterleaving
+  invFun := ofSpaceInterleaving
+  left_inv := by intro i; cases i; rfl
+  right_inv := by intro i; cases i; rfl
+
 namespace RaySheafInterleaving
 
 variable {ε : ℝ≥0} {F G : raySpace.Sheaf C}
@@ -777,37 +778,21 @@ variable {ε : ℝ≥0} {F G : raySpace.Sheaf C}
 /-- Two witnesses agree when their two arrows agree. -/
 @[ext]
 theorem ext {i j : RaySheafInterleaving ε F G} (hφ : i.φ = j.φ) (hψ : i.ψ = j.ψ) : i = j := by
-  cases i; cases j; cases hφ; cases hψ; rfl
+  apply (rayInterleavingEquiv ε F G).injective
+  exact TDA.Sheaf.SpaceTranslation.Interleaving.ext hφ hψ
 
 /-- Interchange the two arrows. -/
 def symm (i : RaySheafInterleaving ε F G) : RaySheafInterleaving ε G F :=
-  ⟨i.ψ, i.φ, i.ψ_φ, i.φ_ψ⟩
+  ofSpaceInterleaving (TDA.Sheaf.SpaceTranslation.Interleaving.symm (toSpaceInterleaving i))
 
 /-- A sheaf is interleaved with itself by its transitions. -/
 def refl (ε : ℝ≥0) (F : raySpace.Sheaf C) : RaySheafInterleaving ε F F :=
-  ⟨(rayTransition C ε).app F, (rayTransition C ε).app F, rayTransition_add ε ε F,
-    rayTransition_add ε ε F⟩
+  ofSpaceInterleaving (TDA.Sheaf.SpaceTranslation.Interleaving.refl rayTranslation ε F)
 
 /-- Transport a witness along isomorphisms of both sheaves. -/
 def congr {F' G' : raySpace.Sheaf C} (i : RaySheafInterleaving ε F G) (e : F ≅ F')
-    (d : G ≅ G') : RaySheafInterleaving ε F' G' := by
-  have comp {A B A' B' : raySpace.Sheaf C}
-      (f : A ⟶ (rayShift C ε).obj B) (g : B ⟶ (rayShift C ε).obj A)
-      (h : f ≫ (rayShift C ε).map g ≫ (rayCompIso C ε ε).hom.app A =
-        (rayTransition C (ε + ε)).app A)
-      (a : A ≅ A') (b : B ≅ B') :
-      (a.inv ≫ f ≫ (rayShift C ε).map b.hom) ≫
-        (rayShift C ε).map (b.inv ≫ g ≫ (rayShift C ε).map a.hom) ≫
-          (rayCompIso C ε ε).hom.app A' = (rayTransition C (ε + ε)).app A' := by
-    simp only [Functor.map_comp, Category.assoc]
-    rw [← Functor.map_comp_assoc, b.hom_inv_id, (rayShift C ε).map_id, Category.id_comp]
-    rw [rayCompIso_hom_naturality]
-    have hh := congrArg (fun m => a.inv ≫ m ≫ (rayShift C (ε + ε)).map a.hom) h
-    simp only [Category.assoc] at hh
-    rw [hh, ← rayTransition_naturality, Iso.inv_hom_id_assoc]
-  exact ⟨e.inv ≫ i.φ ≫ (rayShift C ε).map d.hom,
-    d.inv ≫ i.ψ ≫ (rayShift C ε).map e.hom,
-    comp i.φ i.ψ i.φ_ψ e d, comp i.ψ i.φ i.ψ_φ d e⟩
+    (d : G ≅ G') : RaySheafInterleaving ε F' G' :=
+  ofSpaceInterleaving (TDA.Sheaf.SpaceTranslation.Interleaving.congr (toSpaceInterleaving i) e d)
 
 end RaySheafInterleaving
 
@@ -815,11 +800,18 @@ end RaySheafInterleaving
 def raySheafInterleavingDistance (F G : raySpace.Sheaf C) : ℝ≥0∞ :=
   ⨅ (ε : ℝ≥0) (_ : Nonempty (RaySheafInterleaving ε F G)), (ε : ℝ≥0∞)
 
+private theorem raySheafInterleavingDistance_eq_space (F G : raySpace.Sheaf C) :
+    raySheafInterleavingDistance F G = rayTranslation.interleavingDistance F G := by
+  apply le_antisymm
+  · exact le_iInf₂ fun ε ⟨i⟩ => iInf₂_le ε ⟨ofSpaceInterleaving i⟩
+  · exact le_iInf₂ fun ε ⟨i⟩ => iInf₂_le ε ⟨toSpaceInterleaving i⟩
+
 /-- Isomorphisms preserve the ray-sheaf distance in both arguments. -/
 theorem raySheafInterleavingDistance_congr {F G F' G' : raySpace.Sheaf C} (e : F ≅ F')
     (d : G ≅ G') : raySheafInterleavingDistance F G = raySheafInterleavingDistance F' G' :=
-  le_antisymm (le_iInf₂ fun ε ⟨i⟩ => iInf₂_le ε ⟨i.congr e.symm d.symm⟩)
-    (le_iInf₂ fun ε ⟨i⟩ => iInf₂_le ε ⟨i.congr e d⟩)
+  (raySheafInterleavingDistance_eq_space F G).trans
+    ((rayTranslation.interleavingDistance_congr e d).trans
+      (raySheafInterleavingDistance_eq_space F' G').symm)
 
 /-- A sheaf witness on the upper Alexandrov line, pushed forward along `rayId`, is a ray-sheaf
 witness at the same radius. -/
