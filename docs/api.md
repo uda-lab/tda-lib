@@ -6072,6 +6072,30 @@ nonvanishing (`not_isZero_H0_stalk_kD_of_stalkFormula`). For the band inclusion 
 composite `pastedSquare`, `baseChange_pastedSquare_app` is the pasting formula, and
 `isIso_baseChange_fibreSquare_app` the invertibility on the fibre square.
 
+## Sections on compact subspaces
+
+`TDA.Sheaf.CompactSections` works with sheaves of modules over a ring `k : Type` on
+spaces in `TopCat.{0}`. For a continuous map `i : K ⟶ X`, `OpenNhdsOfImage i` consists
+of open neighbourhoods of the image of `i`. The restriction diagram
+`openNhdsSections i G` has a canonical cocone `compactSectionsCocone i G` with vertex
+the global sections of the inverse image of `G` along `i`. The legs are the maps
+`pullbackUnitRes`.
+
+If `K` is compact and a continuous map `r : X ⟶ A` into a regular space induces the
+topology of `K` via `i ≫ r`, `exists_pullbackUnitRes_eq_of_compactSpace` gives a
+representative of each section on an open neighbourhood. Together with vanishing
+after shrinking, this yields `isColimit_compactSectionsCocone`.
+`isColimit_compactSubsetSectionsCocone` specializes it to a compact subset of a
+regular space.
+
+For a closed map `f` with a compact fibre parametrised by `i` and with the induced
+topology above, inverse images of neighbourhoods of the point are cofinal among
+neighbourhoods of the fibre. `isIso_baseChangeSheaf_app_of_compactFibre` identifies
+the stalk of the direct image with sections on the fibre through the underived
+base-change mate. `TDA.Sheaf.CompactSectionsExamples` treats the closed unit interval
+(`isColimit_unitInterval`), the empty subspace (`isColimit_empty`), and projection
+from the real line times the closed unit interval (`isIso_baseChangeSheaf_app_projection`).
+
 ## Interval fibrations and the fibrewise criterion
 
 `TDA.Sheaf.PointDetection` detects isomorphisms at points and gives the fibrewise criterion for
