@@ -50,6 +50,7 @@ import TDA.Sheaf.BandGradedMatchingExamples
 import TDA.Sheaf.BandIntervalCostTableExamples
 import TDA.Sheaf.BandIntervalHomExamples
 import TDA.Sheaf.BandIntervalRawExtExamples
+import TDA.Sheaf.BandIntervalCrossBlockExamples
 import TDA.Sheaf.BandDirectImageStabilityExamples
 import TDA.Sheaf.PLDirectImageBoundedExamples
 import TDA.Sheaf.SingularCochainsExamples
