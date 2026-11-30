@@ -59,6 +59,8 @@ import TDA.Sheaf.BaseChangeRestriction
 import TDA.Sheaf.BandCompositionLaws
 import TDA.Sheaf.BandThickening
 import TDA.Sheaf.RealIntervalSections
+import TDA.Sheaf.LocallyClosedConstant
+import TDA.Sheaf.RealIntervalConstant
 import TDA.Sheaf.RealIntervalHom
 import TDA.Sheaf.RealIntervalRecognition
 import TDA.Sheaf.BandIntervalDegreeZero

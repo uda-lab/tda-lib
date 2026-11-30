@@ -2532,6 +2532,22 @@ import TDA
 #print axioms TDA.Sheaf.BandConvolution.intervalMVDistance_eq_distanceB_realizationHeight
 #print axioms TDA.Sheaf.BandConvolution.intervalMVDistance_realizationHeight_eq_zero_iff_nonempty_iso
 #print axioms TDA.Sheaf.BandConvolution.intervalMVDistance_realizationHeight_eq_zero_iff_gradedBarcodeSets
+
+#print axioms TDA.Sheaf.inclusionClosure
+#print axioms TDA.Sheaf.isOpenEmbedding_inclusionClosure
+#print axioms TDA.Sheaf.locallyClosedConstant
+#print axioms TDA.Sheaf.locallyClosedConstantIso
+#print axioms TDA.Sheaf.locallyClosedConstantDomain
+#print axioms TDA.Sheaf.locallyClosedConstantSupport
+#print axioms TDA.Sheaf.locallyClosedConstantToFunction
+#print axioms TDA.Sheaf.locallyClosedConstantToFunction_injective
+#print axioms TDA.Sheaf.locallyClosedConstantToFunction_supported
+#print axioms TDA.Sheaf.locallyClosedConstantSection
+#print axioms TDA.Sheaf.locallyClosedConstantToFunction_section
+#print axioms TDA.Sheaf.locallyClosedConstantToFunction_map_apply
+#print axioms TDA.Sheaf.RealConstructible.extensionIntervalIsoLocallyClosedConstant
+#print axioms TDA.Sheaf.RealConstructible.extensionIntervalIsoLocallyClosedConstant_hom_app_star_apply
+
 #print axioms TDA.Sheaf.BandConvolution.intervalExtDifferential_apply
 #print axioms TDA.Sheaf.BandConvolution.intervalExtOneEquiv
 #print axioms TDA.Sheaf.BandConvolution.finrank_intervalExtOne_add_card
