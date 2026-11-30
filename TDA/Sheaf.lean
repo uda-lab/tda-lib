@@ -43,6 +43,7 @@ import TDA.Sheaf.BandBaseChange
 import TDA.Sheaf.PointDetection
 import TDA.Sheaf.IntervalFibration
 import TDA.Sheaf.CompactSections
+import TDA.Sheaf.SoftAcyclic
 import TDA.Sheaf.CompactConvexProjection
 import TDA.Sheaf.ClosedEmbedding
 import TDA.Sheaf.ClosedCover
