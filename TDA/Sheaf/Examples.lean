@@ -64,4 +64,5 @@ import TDA.Sheaf.IntervalWindowCohomologyExamples
 import TDA.Sheaf.OpenExtensionByZeroExamples
 import TDA.Sheaf.BandWindowWitnessExamples
 import TDA.Sheaf.BandIntervalMVReverseExamples
+import TDA.Sheaf.ProperSupportExamples
 import TDA.Sheaf.SheafTensorExamples
