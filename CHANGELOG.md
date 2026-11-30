@@ -10,6 +10,14 @@ cross-version compatibility promise.
 
 Changes on `develop` after v0.5.0; the next release version is undecided.
 
+- `TDA.Sheaf.ProperBaseChange` proves that the derived base-change mate of
+  a proper map from a regular Hausdorff space to a Hausdorff space is
+  invertible in every pullback square (`isIso_baseChange_of_isProperMap`).
+  `isIso_baseChange_of_compactFibre` gives the derived point comparison
+  with sections on the compact Hausdorff fibre. The fixtures
+  `isIso_baseChange_compactProjection` and `isIso_baseChange_intervalFibre`
+  apply the comparisons to compact projections and interval fibrations.
+
 - `TDA.Sheaf.SoftAcyclic` defines softness on compact subsets (`IsSoft`).
   `isSoft_pullback_of_isFlasque` and `isSoft_of_isFlasque` give softness from
   flasqueness. On a compact Hausdorff space, `exists_lift_near_compact_of_isSoft`,

@@ -6121,6 +6121,30 @@ placed in degree zero, `isZero_H_of_isSoft` gives zero positive-degree cohomolog
 `TDA.Sheaf.SoftAcyclicExamples` apply the results over `ℚ` to the restriction of
 a flasque sheaf to the closed unit interval.
 
+## Proper base change
+
+In `TDA.Sheaf.ProperBaseChange`, `isIso_baseChange_of_isProperMap` proves that
+for a proper map `f : X ⟶ Y` from a regular Hausdorff space to a Hausdorff space,
+the canonical mate `baseChange k h.w` is invertible for every pullback square
+`h : IsPullback g' f' f g`. In particular it applies to proper maps between
+locally compact Hausdorff spaces. The base map `g : Y' ⟶ Y` is any continuous
+map. Coefficients are modules over a ring `k : Type`, and the spaces lie in
+`TopCat.{0}`.
+
+`isIso_baseChange_of_compactFibre` is the point formula. For a closed map with
+compact Hausdorff fibre `K` at `y`, it identifies
+`(ptOf y)⁻¹ Rf_* G` with `RΓ(K; i⁻¹ G)` through the derived mate. The topology
+of `K` must be induced by the composite of the fibre parametrisation
+`i : K ⟶ X` and a continuous map from `X` into a regular space. In a pullback
+square, the projection to the original domain supplies that continuous map
+for the pulled-back fibre.
+
+`TDA.Sheaf.ProperBaseChangeExamples` proves the square comparison for a
+projection with a compact Hausdorff factor along an arbitrary base map
+(`isIso_baseChange_compactProjection`). `isIso_baseChange_intervalFibre`
+recovers the canonical point mate of an interval fibration, including empty
+and singleton fibres.
+
 ## Interval fibrations and the fibrewise criterion
 
 `TDA.Sheaf.PointDetection` detects isomorphisms at points and gives the fibrewise criterion for
