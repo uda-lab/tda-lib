@@ -2573,3 +2573,24 @@ import TDA
 #print axioms TDA.Sheaf.BandConvolution.bandComposite_eq_zero_of_ne_normalized_block
 #print axioms TDA.Sheaf.BandConvolution.convolveRadiusMap_comp
 #print axioms TDA.Sheaf.BandConvolution.Witness.convolve_hom_eq_convolveRadiusMap
+
+#print axioms TDA.Sheaf.presheafTensor
+#print axioms TDA.Sheaf.sheafTensor
+#print axioms TDA.Sheaf.toSheafTensor
+#print axioms TDA.Sheaf.stalkSheafTensorIso
+#print axioms TDA.Sheaf.toSheafTensor_germ
+#print axioms TDA.Sheaf.toSheafTensor_germ_assoc
+#print axioms TDA.Sheaf.stalkSheafTensorIso_germ_tmul
+#print axioms TDA.Sheaf.stalkSheafTensorIso_naturality
+#print axioms TDA.Sheaf.externalTensor
+#print axioms TDA.Sheaf.stalkExternalTensorIso
+#print axioms TDA.Sheaf.stalkExternalTensorIso_naturality
+#print axioms TDA.Sheaf.stalkExternalTensorIso_naturality_assoc
+#print axioms TDA.Sheaf.externalTensorLeft
+#print axioms TDA.Sheaf.externalTensorLeftMap
+#print axioms TDA.Sheaf.externalTensorLeft_additive
+#print axioms TDA.Sheaf.externalTensorLeft_exact
+#print axioms TDA.Sheaf.externalTensorLeft_preservesFiniteLimits
+#print axioms TDA.Sheaf.externalTensorLeft_preservesFiniteColimits
+#print axioms TDA.Sheaf.externalTensorLeftPlus
+#print axioms TDA.Sheaf.externalTensorLeftPlusMap

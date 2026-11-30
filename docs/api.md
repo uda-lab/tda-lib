@@ -6684,6 +6684,28 @@ on the real line, supplied by `hasExt_sheaf_realLine`.
 `TDA.Sheaf.BandIntervalAugmentationExamples` checks the augmentation and its
 `Ext¹` class for `(0, 2)` at radius one over `ℚ`, and the zero cohomology sheaf maps.
 
+## Tensor products of sheaves
+
+`TDA.Sheaf.SheafTensor` defines `presheafTensor` as the sectionwise tensor of
+presheaves of modules over a commutative ring. The bifunctor `sheafTensor` sheafifies
+that tensor, with unit `toSheafTensor`. The bifunctor `externalTensor` applies
+inverse image along the two projections before taking the sheaf tensor on the
+product space.
+
+- `stalkSheafTensorIso` and `stalkExternalTensorIso` identify the stalk of the
+  corresponding tensor with the tensor of the stalks. The equations
+  `stalkSheafTensorIso_naturality` and `stalkExternalTensorIso_naturality` express
+  naturality in both arguments.
+- `toSheafTensor_germ` computes the stalk comparison on sections of the
+  presheaf tensor. In particular, `stalkSheafTensorIso_germ_tmul` sends the germ
+  of a pure tensor to the pure tensor of the two germs.
+- `externalTensorLeft` fixes the first factor, and `externalTensorLeftMap`
+  gives the natural transformation induced by a morphism of first factors.
+  Over a field, `externalTensorLeft_exact` gives preservation of finite limits
+  and colimits. Thus `externalTensorLeftPlus` acts by termwise external tensor
+  on bounded-below complexes, and `externalTensorLeftPlusMap` gives the induced
+  maps on the bounded-below derived category.
+
 ## Sheaf statements as a client writes them
 
 `TDA.Sheaf.ClientExamples` (namespace `TDA.Sheaf.ClientExamples`) states results of `TDA.Sheaf` as a

@@ -1,0 +1,36 @@
+import TDA.Sheaf.SheafTensor
+import TDA.Sheaf.LocallyClosedConstant
+import TDA.Sheaf.RealLine
+
+/-! Checks for tensor stalks and exact external products with a fixed first factor. -/
+
+noncomputable section
+
+open CategoryTheory Limits MonoidalCategory Opposite TopologicalSpace
+
+namespace TDA.Sheaf
+
+private abbrev line : TopCat.{0} := realLine
+
+private def closedInterval : line.Sheaf (ModuleCat.{0} ℚ) :=
+  locallyClosedConstant ℚ (Set.Icc (0 : ℝ) 1) isClosed_Icc.isLocallyClosed
+
+example (G : line.Sheaf (ModuleCat.{0} ℚ)) :
+    ((externalTensor ℚ line line).obj (closedInterval, G)).presheaf.stalk (1, 2) ≅
+      closedInterval.presheaf.stalk 1 ⊗ G.presheaf.stalk 2 :=
+  stalkExternalTensorIso ℚ closedInterval G 1 2
+
+example (S : ShortComplex (line.Sheaf (ModuleCat.{0} ℚ))) (h : S.Exact) :
+    (S.map (externalTensorLeft ℚ line closedInterval)).Exact :=
+  h.map _
+
+example (G : line.Sheaf (ModuleCat.{0} ℚ)) (U : Opens line) (hx : (1 : line) ∈ U)
+    (e : closedInterval.presheaf.obj (op U)) (g : G.presheaf.obj (op U)) :
+    (stalkSheafTensorIso ℚ closedInterval G (1 : line)).hom
+      (((sheafTensor ℚ line).obj (closedInterval, G)).presheaf.germ U (1 : line) hx
+        ((toSheafTensor ℚ closedInterval G).app (op U) (TensorProduct.tmul ℚ e g))) =
+      TensorProduct.tmul ℚ (closedInterval.presheaf.germ U (1 : line) hx e)
+        (G.presheaf.germ U (1 : line) hx g) :=
+  stalkSheafTensorIso_germ_tmul ℚ closedInterval G U 1 hx e g
+
+end TDA.Sheaf

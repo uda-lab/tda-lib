@@ -10,6 +10,13 @@ cross-version compatibility promise.
 
 Changes on `develop` after v0.5.0; the next release version is undecided.
 
+- `TDA.Sheaf.SheafTensor` constructs tensor and external products of module
+  sheaves. The natural stalk comparisons `stalkSheafTensorIso` and
+  `stalkExternalTensorIso` identify the germ of a tensor of sections with the
+  tensor of their germs. Over a field, `externalTensorLeft_exact` gives exactness
+  with a fixed first factor and `externalTensorLeftPlus` acts on bounded-below
+  derived objects.
+
 - `IntervalEndpoints.finrank_intervalExtOne` and
   `IntervalEndpoints.finrank_gradedInterval_hom_adjacent` compute the adjacent
   morphism dimension by the decidable endpoint test `extOneAllowed`.
