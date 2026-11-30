@@ -6458,6 +6458,24 @@ the interval Mayer–Vietoris distance, the bounded band distance, and the grade
 barcode matching distance for the triangle boundary height with vertex values
 `0, 1, 2` and its translate by `t`. Their common value is `ENNReal.ofReal |t|`.
 
+## Cohomology on open interval windows
+
+In `TDA.Sheaf.IntervalWindowCohomology`, `windowSectionsHomEquiv` reconstructs
+a morphism of real-line module sheaves from a natural transformation on their
+ordinary interval sections. `windowSectionsHomEquiv_apply` computes its action
+on every window and `windowSectionsHomEquiv_symm_apply` computes restriction of
+a sheaf morphism. The window category includes the empty interval, rays and the
+whole line.
+
+`windowCohomology` gives the contravariant window presheaf in an integer
+cohomological degree and acts additively on derived morphisms
+(`windowCohomology_additive`).
+`windowCohomologySingleIso` identifies this presheaf in the degree of a single
+with its ordinary section presheaf. The comparison intertwines maps of singles
+by `windowCohomologySingleIso_naturality`. Over a field,
+`isZero_windowCohomology_gradedInterval` gives vanishing in other degrees for
+closed intervals, half-open intervals, open and closed rays, and the whole line.
+
 ## Degree-zero band convolution of interval sheaves
 
 `TDA.Sheaf.BandIntervalDegreeZero` works over a field `k` with the derived category

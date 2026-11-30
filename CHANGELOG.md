@@ -10,6 +10,16 @@ cross-version compatibility promise.
 
 Changes on `develop` after v0.5.0; the next release version is undecided.
 
+- `TDA.Sheaf.IntervalWindowCohomology` gives `windowSectionsHomEquiv` for
+  reconstructing real-line sheaf morphisms from natural maps of interval sections.
+  `windowSectionsHomEquiv_apply` and `windowSectionsHomEquiv_symm_apply` compute
+  the two directions on each window. `windowCohomologySingleIso` identifies the
+  cohomology in the degree of a single with ordinary sections and intertwines
+  pure maps by `windowCohomologySingleIso_naturality`.
+  `windowCohomology_additive` gives additivity on derived morphisms.
+  `isZero_windowCohomology_gradedInterval` gives vanishing outside the sheaf
+  degree for each interval with at most one omitted endpoint.
+
 - `TDA.Sheaf.ProperBaseChange` proves that the derived base-change mate of
   a proper map from a regular Hausdorff space to a Hausdorff space is
   invertible in every pullback square (`isIso_baseChange_of_isProperMap`).
