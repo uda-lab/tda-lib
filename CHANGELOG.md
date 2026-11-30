@@ -10,6 +10,19 @@ cross-version compatibility promise.
 
 Changes on `develop` after v0.5.0; the next release version is undecided.
 
+- `TDA.Sheaf.BandIntervalMVReverse` proves the reverse finite PL bound
+  `distanceB_realizationHeight_le_intervalMVDistance` and the equality
+  `intervalMVDistance_eq_distanceB_realizationHeight` over a field.
+  `Witness.exists_gradedMatching_cost_le_of_normalized` transfers matching costs
+  from a normalized band witness to the original occurrences, and
+  `HasWindowCohomologyInterleaving.exists_gradedMatching_cost_le` applies the
+  transfer to an ordinary cohomological window interleaving.
+  `intervalMVDistance_realizationHeight_eq_zero_iff_nonempty_iso` and
+  `intervalMVDistance_realizationHeight_eq_zero_iff_gradedBarcodeSets` classify
+  distance zero by the bounded direct image up to isomorphism and the graded
+  multisets of interval supports. The triangle boundary fixture uses the
+  equality to compute the interval Mayer–Vietoris distance under translation.
+
 - `TDA.Sheaf.BandWindowWitness` constructs a band witness on normalized interval
   sums from `HasWindowCohomologyInterleaving`, the common-radius cohomological
   window equations in all integer degrees. `HasWindowCohomologyInterleaving.congr`

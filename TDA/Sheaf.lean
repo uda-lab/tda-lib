@@ -104,3 +104,4 @@ import TDA.Sheaf.OpenExtensionByZero
 import TDA.Sheaf.BandIntervalWindowPull
 import TDA.Sheaf.BandIntervalMVDistance
 import TDA.Sheaf.BandWindowWitness
+import TDA.Sheaf.BandIntervalMVReverse
