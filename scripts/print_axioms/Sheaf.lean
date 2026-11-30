@@ -2506,6 +2506,11 @@ import TDA
 #print axioms TDA.Sheaf.ProperBaseChangeExamples.isIso_baseChange_intervalFibre
 
 #print axioms TDA.Sheaf.RaySheaf.rayTranslation
+#print axioms TDA.Sheaf.windowSectionsHomEquiv_apply
+#print axioms TDA.Sheaf.windowSectionsHomEquiv_symm_apply
+#print axioms TDA.Sheaf.windowCohomologySingleIso_naturality
+#print axioms TDA.Sheaf.BandConvolution.isZero_windowCohomology_gradedInterval
+#print axioms TDA.Sheaf.windowCohomology_additive
 
 #print axioms TDA.Sheaf.extensionByZeroSections
 #print axioms TDA.Sheaf.mem_extensionByZeroSections_iff
