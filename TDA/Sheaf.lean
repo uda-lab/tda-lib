@@ -95,3 +95,5 @@ import TDA.Sheaf.SingularCochainMayerVietoris
 import TDA.Sheaf.BandWindowSections
 import TDA.Sheaf.BandWindowSectionsComp
 import TDA.Sheaf.IntervalHomologyDual
+import TDA.Sheaf.BandWindowMayerVietoris
+import TDA.Sheaf.BandIntervalMVDistance

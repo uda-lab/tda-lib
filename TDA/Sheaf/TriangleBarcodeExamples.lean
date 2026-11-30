@@ -1,4 +1,6 @@
 import TDA.Sheaf.PLConstructible
+import TDA.Sheaf.BandIntervalMVDistance
+import TDA.Reeb.IntervalMayerVietorisDistanceExamples
 import TDA.Topology.RealizationExamples
 import Mathlib.CategoryTheory.Limits.Preserves.FunctorCategory
 
@@ -901,5 +903,38 @@ theorem distanceB_translate (k : Type) [Field k] (t : ℝ) :
       distance_interval_of_different_endpoint_types k _ _ _ _ 0 (E 0) (O t)
         (intervalSet_closedBar 0) (intervalSet_openBar t) rfl] at hpair
     exact (hfinite.not_ge (by simpa [E, IntervalEndpoints.deletionCost] using hpair)).elim
+
+
+open TDA.Reeb.Examples.IntervalMayerVietorisDistance in
+/-- The Mayer–Vietoris, band, and graded barcode matching distances for a translation of
+the triangle boundary height all equal the absolute translation.
+The point and circle at constant height are compared by `intervalMVDistance_point_circle_const`
+in `TDA.Reeb.IntervalMayerVietorisDistanceExamples`.
+-/
+theorem intervalMVDistance_translate (k : Type) [Field k] (t : ℝ) :
+    let B (s : ℝ) := gradedBarcode k (height_strictMono s) (directImage k s).obj (constructible k s)
+    let A (s : ℝ) := fun i =>
+      (gradedBarcodeOccurrence (Finset.Icc (0 : ℤ) 0) (B s) i).obj k (height_strictMono s)
+    TDA.Reeb.intervalMVDistance k f[0].hom f[t].hom =
+        distanceB (directImage k 0) (directImage k t) ∧
+      distanceB (directImage k 0) (directImage k t) = matchingDistance (A 0) (A t) ∧
+      matchingDistance (A 0) (A t) = ENNReal.ofReal |t| := by
+  let : Nonempty (Realization K) := by
+    have h : (0 : ℝ) ∈ range (f[0; longArc]) := by rw [longArc_range]; norm_num
+    obtain ⟨x, _⟩ := h
+    exact ⟨x.val⟩
+  have shift : f[t].hom = f[0].hom + ContinuousMap.const (Realization K) t := by
+    ext x
+    change f[t] x = f[0] x + t
+    rw [height_apply, height_apply, add_zero]
+  have hMV : TDA.Reeb.intervalMVDistance k f[0].hom f[t].hom = ENNReal.ofReal |t| := by
+    rw [shift, intervalMVDistance_add_const]
+  have (s : ℝ) : (directImage k s).obj.IsLE 0 := isLE_directImage k s
+  have (s : ℝ) : (directImage k s).obj.IsGE 0 := isGE_directImage k s
+  have hM := distanceB_eq_gradedBarcodeMatchingDistance (height_strictMono 0) (height_strictMono t)
+    (directImage k 0) (directImage k t) 0 0 0 0 (constructible k 0) (constructible k t)
+  have hb := intervalMVDistance_le_distanceB_realizationHeight k K K (height 0) (height t)
+  exact ⟨le_antisymm hb (hMV.trans (distanceB_translate k t).symm).ge,
+    hM, hM.symm.trans (distanceB_translate k t)⟩
 
 end TDA.Sheaf.TriangleBarcodeExamples

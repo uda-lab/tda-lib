@@ -10,6 +10,17 @@ cross-version compatibility promise.
 
 Changes on `develop` after v0.5.0; the next release version is undecided.
 
+- `bandOpen_toOpens`, `bandOpen_sup`, and `bandOpen_inf` identify the thickened
+  windows of an interval cover. The inverse comparisons `bandWindowCohomologyIso`
+  commute with the signed connecting maps by `bandWindowCohomologyIso_inv_openMVδ`.
+  `Witness.intervalMVInterleaving` turns a band witness on constant-coefficient
+  direct images into a graded interval Mayer–Vietoris witness at the same radius.
+  The resulting bound is `intervalMVDistance_le_distance` and, for finite PL heights,
+  `intervalMVDistance_le_distanceB_realizationHeight`.
+  `TriangleBarcodeExamples.intervalMVDistance_translate` identifies the
+  Mayer–Vietoris, band, and graded barcode matching distances with `|t|`
+  for translation of the triangle boundary height.
+
 - `TDA.Sheaf.TriangleBarcodeExamples.gradedBarcode_eq` computes the two degree-zero
   bars `[t, t + 2]` and `(t, t + 2)` for the triangle boundary with vertex heights
   `t`, `t + 1`, and `t + 2`. `distanceB_translate` gives the exact band distance `|t|`

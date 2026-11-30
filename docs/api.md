@@ -6359,6 +6359,29 @@ correspondence and `corrSheaf` for a map between correspondences. `corrCompariso
 relates them on cochain models, and `corrSheaf_unitRes` describes the effect on sections.
 `singleComparison_comp_fac` factors the comparison for successive functors on a single object.
 
+## Mayer–Vietoris distance and band distance
+
+In `TDA.Sheaf.BandWindowMayerVietoris`, `bandOpen_toOpens` identifies band and interval
+thickening. The band thickening preserves unions by `bandOpen_sup`. It preserves the
+intersection of two order-connected opens with order-connected union by `bandOpen_inf`.
+For such a cover, `bandWindowCohomologyIso_inv_openMVδ` identifies the signed connecting
+maps through the inverse degreewise window comparisons `bandWindowCohomologyIso`.
+
+In `TDA.Sheaf.BandIntervalMVDistance`, `Witness.intervalMVInterleaving` takes a band
+witness between the derived direct images of the constant sheaves over a field to a
+graded interval Mayer–Vietoris interleaving at the same radius. The source spaces are
+`R1Space`s with paracompact opens and bases of contractible opens. Every interval
+singular homology group of each height is assumed reflexive. The interleaving uses the
+duals of the cohomological maps and commutes with the signed boundary in every degree.
+`intervalMVDistance_le_distance` gives the corresponding distance bound.
+`intervalMVDistance_le_distanceB_realizationHeight` gives the bound for bounded direct
+images of two finite PL heights, using interval homology finiteness.
+
+`TDA.Sheaf.TriangleBarcodeExamples.intervalMVDistance_translate` gives equality of
+the interval Mayer–Vietoris distance, the bounded band distance, and the graded
+barcode matching distance for the triangle boundary height with vertex values
+`0, 1, 2` and its translate by `t`. Their common value is `ENNReal.ofReal |t|`.
+
 ## Degree-zero band convolution of interval sheaves
 
 `TDA.Sheaf.BandIntervalDegreeZero` works over a field `k` with the derived category
