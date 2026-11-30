@@ -447,18 +447,12 @@ def pushforwardWithProperSupportIsoPushforward (hf : IsProperMap f) :
     (pushforwardWithProperSupportIsoPushforward k f hf).hom =
       pushforwardWithProperSupportInclusion k f := rfl
 
-private theorem mem_range_supportMap_iff (hf : IsEmbedding f) (F : Sh[X]) (U : Opens Y)
+/-- At a point in the image of an embedding, nonzero germs of pushed-forward sections
+are exactly the nonzero germs of the original section. -/
+theorem mem_sectionGermSupport_pushforward_iff (hf : IsEmbedding f) (F : Sh[X]) (U : Opens Y)
     (s : ((f₁ f).obj F).presheaf.obj (op U)) (x : pre[f, U]) :
-    restrictedMap f U x ∈ Set.range (supportMap k f F U s) ↔
-      restrictedMap f U x ∈ sectionGermSupport k ((f₁ f).obj F) U s := by
-  have h₁ : restrictedMap f U x ∈ Set.range (supportMap k f F U s) ↔
-      x ∈ sectionGermSupport k F pre[f, U] s := by
-    constructor
-    · rintro ⟨z, hz⟩
-      have : z.val = x := Subtype.ext (hf.injective (congrArg Subtype.val hz))
-      exact this ▸ z.property
-    · exact fun hx => ⟨⟨x, hx⟩, rfl⟩
-  rw [h₁]
+    x ∈ sectionGermSupport k F pre[f, U] s ↔
+      (⟨f x.val, x.property⟩ : U) ∈ sectionGermSupport k ((f₁ f).obj F) U s := by
   let g := F.presheaf.stalkPushforward (ModuleCat.{0} k) f x.val
   have hg : IsIso g :=
     stalkPushforward.stalkPushforward_iso_of_isInducing
@@ -474,6 +468,19 @@ private theorem mem_range_supportMap_iff (hf : IsEmbedding f) (F : Sh[X]) (U : O
   have hginj := ((ConcreteCategory.isIso_iff_bijective g).mp hg).injective
   exact not_congr ⟨fun hz => hginj (hz.trans g.hom.map_zero.symm),
     fun hz => (congrArg g.hom hz).trans g.hom.map_zero⟩
+
+private theorem mem_range_supportMap_iff (hf : IsEmbedding f) (F : Sh[X]) (U : Opens Y)
+    (s : ((f₁ f).obj F).presheaf.obj (op U)) (x : pre[f, U]) :
+    restrictedMap f U x ∈ Set.range (supportMap k f F U s) ↔
+      restrictedMap f U x ∈ sectionGermSupport k ((f₁ f).obj F) U s := by
+  have h₁ : restrictedMap f U x ∈ Set.range (supportMap k f F U s) ↔
+      x ∈ sectionGermSupport k F pre[f, U] s := by
+    constructor
+    · rintro ⟨z, hz⟩
+      have : z.val = x := Subtype.ext (hf.injective (congrArg Subtype.val hz))
+      exact this ▸ z.property
+    · exact fun hx => ⟨⟨x, hx⟩, rfl⟩
+  exact h₁.trans (mem_sectionGermSupport_pushforward_iff k f hf F U s x)
 
 /-- For an open embedding, proper support is precisely vanishing of the direct-image germs
 outside the image. -/

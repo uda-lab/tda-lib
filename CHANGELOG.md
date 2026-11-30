@@ -1634,6 +1634,25 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   `pushforwardWithProperSupportIsoExtensionByZero`, compatible with the
   inclusion by `pushforwardWithProperSupportIsoExtensionByZero_inclusion`.
 
+- `TDA.Sheaf.DerivedProperSupport` defines `pushforwardWithProperSupportPlus`
+  on `D⁺` and its natural map `pushforwardWithProperSupportPlusToPushforward`
+  to derived ordinary direct image. For a proper map,
+  `pushforwardWithProperSupportPlusIsoPushforward` identifies the two.
+  `pushforwardWithProperSupportCompClosedEmbeddingIso` gives composition
+  with closed direct image, and
+  `pushforwardWithProperSupportPlusCompClosedEmbeddingIso` gives the derived
+  composition. Their compatibility with the ordinary direct-image inclusion
+  is given by `pushforwardWithProperSupportCompClosedEmbeddingIso_inclusion`
+  and `pushforwardWithProperSupportPlusCompClosedEmbeddingIso_inclusion`.
+  If the composite map is proper,
+  `isIso_pushforwardWithProperSupportPlusToPushforward_app_pushforwardPlus`
+  gives invertibility on derived direct images along the embedding.
+  The unit criterion `isIso_derivedUnit_of_closedSupport` and
+  `isIso_pushforwardWithProperSupportPlusToPushforward_of_closedSupport`
+  give the comparison for cohomology supported in that common closed image.
+  `mem_sectionGermSupport_pushforward_iff` gives the relative germ support
+  formula at image points of an embedding.
+
 ## v0.5.0
 
 Published 2026-11-25. [Release notes](https://github.com/uda-lab/tda-lib/releases/tag/v0.5.0)
