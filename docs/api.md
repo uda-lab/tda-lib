@@ -6101,6 +6101,29 @@ base-change mate. `TDA.Sheaf.CompactSectionsExamples` treats the closed unit int
 (`isColimit_unitInterval`), the empty subspace (`isColimit_empty`), and projection
 from the real line times the closed unit interval (`isIso_baseChangeSheaf_app_projection`).
 
+## Soft sheaves on compact Hausdorff spaces
+
+`TDA.Sheaf.SoftAcyclic` defines `IsSoft F` by surjectivity of the restriction from
+global sections to the inverse image on each compact subset. On a compact Hausdorff
+space every closed subset is compact, and every compact subset is closed.
+`isSoft_pullback_of_isFlasque` proves softness after pulling back a flasque sheaf
+along a map whose source topology is induced through a regular space.
+`isSoft_of_isFlasque` gives softness on compact subsets of any regular space.
+
+For a short exact sequence with soft kernel on a compact Hausdorff space,
+`exists_lift_near_compact_of_isSoft` lifts quotient sections near any compact
+subset of the domain of the section. Consequently global sections are surjective
+onto the quotient's global sections (`surjective_globalSections_of_isSoft`), and
+the quotient is soft if the middle term is also soft (`isSoft_of_shortExact`).
+
+`acyclicClass_isSoft` assembles these results for the direct image to a point.
+`isIso_rightDerivedFunctorPlusUnit_app_toPt_of_isSoft` says a bounded-below complex
+of soft sheaves computes derived global sections termwise. For a soft sheaf
+placed in degree zero, `isZero_H_of_isSoft` gives zero positive-degree cohomology.
+`isSoft_pullback_unitInterval` and `isZero_H1_pullback_unitInterval` in
+`TDA.Sheaf.SoftAcyclicExamples` apply the results over `ℚ` to the restriction of
+a flasque sheaf to the closed unit interval.
+
 ## Interval fibrations and the fibrewise criterion
 
 `TDA.Sheaf.PointDetection` detects isomorphisms at points and gives the fibrewise criterion for

@@ -10,6 +10,16 @@ cross-version compatibility promise.
 
 Changes on `develop` after v0.5.0; the next release version is undecided.
 
+- `TDA.Sheaf.SoftAcyclic` defines softness on compact subsets (`IsSoft`).
+  `isSoft_pullback_of_isFlasque` and `isSoft_of_isFlasque` give softness from
+  flasqueness. On a compact Hausdorff space, `exists_lift_near_compact_of_isSoft`,
+  `surjective_globalSections_of_isSoft`, and `isSoft_of_shortExact` give lifting
+  and quotient results. `acyclicClass_isSoft` gives the acyclic class for global
+  sections, `isIso_rightDerivedFunctorPlusUnit_app_toPt_of_isSoft` computes
+  derived sections of bounded-below soft complexes, and `isZero_H_of_isSoft`
+  gives positive-degree vanishing. Unit-interval fixtures are
+  `isSoft_pullback_unitInterval` and `isZero_H1_pullback_unitInterval`.
+
 - `TDA.Sheaf.CompactSections` identifies sections of an inverse-image sheaf on a compact
   subset of a regular space with the filtered colimit over its open neighbourhoods.
   `OpenNhdsOfImage` is nonempty (`instNonemptyOpenNhdsOfImage`).

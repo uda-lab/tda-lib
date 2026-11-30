@@ -2489,5 +2489,16 @@ import TDA
 #print axioms TDA.Sheaf.CompactSectionsExamples.isColimit_empty
 #print axioms TDA.Sheaf.CompactSectionsExamples.isIso_baseChangeSheaf_app_projection
 #print axioms TDA.Sheaf.instNonemptyOpenNhdsOfImage
+#print axioms TDA.Sheaf.IsSoft
+#print axioms TDA.Sheaf.isSoft_pullback_of_isFlasque
+#print axioms TDA.Sheaf.isSoft_of_isFlasque
+#print axioms TDA.Sheaf.exists_lift_near_compact_of_isSoft
+#print axioms TDA.Sheaf.surjective_globalSections_of_isSoft
+#print axioms TDA.Sheaf.isSoft_of_shortExact
+#print axioms TDA.Sheaf.acyclicClass_isSoft
+#print axioms TDA.Sheaf.isIso_rightDerivedFunctorPlusUnit_app_toPt_of_isSoft
+#print axioms TDA.Sheaf.isZero_H_of_isSoft
+#print axioms TDA.Sheaf.SoftAcyclicExamples.isSoft_pullback_unitInterval
+#print axioms TDA.Sheaf.SoftAcyclicExamples.isZero_H1_pullback_unitInterval
 
 #print axioms TDA.Sheaf.RaySheaf.rayTranslation
