@@ -2521,3 +2521,8 @@ import TDA
 #print axioms TDA.Sheaf.isIso_stalk_extensionByZeroInclusion
 #print axioms TDA.Sheaf.stalkExtensionByZeroIso
 #print axioms TDA.Sheaf.isZero_stalk_extensionByZero
+#print axioms TDA.Sheaf.BandConvolution.windowPull_restrict
+#print axioms TDA.Sheaf.BandConvolution.windowPull_comp_map
+#print axioms TDA.Sheaf.BandConvolution.windowPull_aug
+#print axioms TDA.Sheaf.BandConvolution.HasWindowCohomologyInterleaving.congr
+#print axioms TDA.Sheaf.BandConvolution.HasWindowCohomologyInterleaving.exists_normalized_biproduct

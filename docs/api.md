@@ -6476,6 +6476,24 @@ by `windowCohomologySingleIso_naturality`. Over a field,
 `isZero_windowCohomology_gradedInterval` gives vanishing in other degrees for
 closed intervals, half-open intervals, open and closed rays, and the whole line.
 
+## Derived witnesses from window equations
+
+In `TDA.Sheaf.BandIntervalWindowPull`, `intervalBandWindowSectionsIso` identifies
+derived sections on an interval after band convolution with those on the thickened interval. The resulting
+`windowPull` of a derived map from a convolution is natural in the window by
+`windowPull_restrict`. `windowPull_comp_map` describes the action of two
+successive maps through the inverse band comparison. `windowPull_aug`
+identifies the action of augmentation with window restriction.
+
+`HasWindowCohomologyInterleaving` means that the cohomological window systems
+admit ordinary interleavings in all integer degrees at one radius. It is
+invariant under isomorphism of the inputs by `HasWindowCohomologyInterleaving.congr`.
+For two finite graded interval sums,
+`HasWindowCohomologyInterleaving.exists_normalized_biproduct` constructs a
+derived band witness at that radius after a common convolution above all
+bounded-open half-lengths. The normalized support and effective degree of
+each occurrence are part of the result.
+
 ## Degree-zero band convolution of interval sheaves
 
 `TDA.Sheaf.BandIntervalDegreeZero` works over a field `k` with the derived category
