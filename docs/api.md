@@ -6458,6 +6458,22 @@ the interval Mayer–Vietoris distance, the bounded band distance, and the grade
 barcode matching distance for the triangle boundary height with vertex values
 `0, 1, 2` and its translate by `t`. Their common value is `ENNReal.ofReal |t|`.
 
+In `TDA.Sheaf.BandIntervalMVReverse`,
+`Witness.exists_gradedMatching_cost_le_of_normalized` transfers a normalized band
+witness to an affordable matching of the original interval occurrences.
+`HasWindowCohomologyInterleaving.exists_gradedMatching_cost_le` takes ordinary
+cohomological window equations at a common radius and gives that matching directly.
+
+`distanceB_realizationHeight_le_intervalMVDistance` gives the reverse bound for
+the bounded direct images of two finite PL heights under the forward theorem's
+hypotheses. `intervalMVDistance_eq_distanceB_realizationHeight` gives equality.
+At distance zero, `intervalMVDistance_realizationHeight_eq_zero_iff_nonempty_iso`
+identifies the bounded direct images up to isomorphism, and
+`intervalMVDistance_realizationHeight_eq_zero_iff_gradedBarcodeSets` identifies
+their multisets of real interval supports in every cohomological degree.
+`BandIntervalMVReverseExamples` uses the equality for the triangle boundary
+height and its translate.
+
 ## Cohomology on open interval windows
 
 In `TDA.Sheaf.IntervalWindowCohomology`, `windowSectionsHomEquiv` reconstructs

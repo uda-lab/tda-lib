@@ -2526,6 +2526,12 @@ import TDA
 #print axioms TDA.Sheaf.BandConvolution.windowPull_aug
 #print axioms TDA.Sheaf.BandConvolution.HasWindowCohomologyInterleaving.congr
 #print axioms TDA.Sheaf.BandConvolution.HasWindowCohomologyInterleaving.exists_normalized_biproduct
+#print axioms TDA.Sheaf.BandConvolution.Witness.exists_gradedMatching_cost_le_of_normalized
+#print axioms TDA.Sheaf.BandConvolution.HasWindowCohomologyInterleaving.exists_gradedMatching_cost_le
+#print axioms TDA.Sheaf.BandConvolution.distanceB_realizationHeight_le_intervalMVDistance
+#print axioms TDA.Sheaf.BandConvolution.intervalMVDistance_eq_distanceB_realizationHeight
+#print axioms TDA.Sheaf.BandConvolution.intervalMVDistance_realizationHeight_eq_zero_iff_nonempty_iso
+#print axioms TDA.Sheaf.BandConvolution.intervalMVDistance_realizationHeight_eq_zero_iff_gradedBarcodeSets
 
 #print axioms TDA.Sheaf.inclusionClosure
 #print axioms TDA.Sheaf.isOpenEmbedding_inclusionClosure
