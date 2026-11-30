@@ -1498,6 +1498,14 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   `intervalHomologyEvaluation_boundary_assoc`, `intervalHomologyEvaluation_sum_assoc`,
   `intervalHomologyEvaluation_inter_assoc` and `intervalHomologyEvaluation_perturbation_assoc`.
 
+- **Graded Mayer–Vietoris distance.** `IntervalMVInterleaving` uses one radius across all
+  homological degrees and commutes with the signed connecting maps for every ordered
+  interval cover. `intervalMVDistance` is symmetric, satisfies the triangle inequality,
+  bounds the distance in each degree, and is stable under pointwise perturbations.
+  Translation on a nonempty compact space has distance equal to the absolute displacement.
+  A point and a circle at the same constant height have infinite graded distance over a
+  nontrivial ring, and their degree-zero systems are naturally isomorphic.
+
 ## v0.5.0
 
 Published 2026-11-25. [Release notes](https://github.com/uda-lab/tda-lib/releases/tag/v0.5.0)

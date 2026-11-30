@@ -4663,8 +4663,7 @@ preimages (`isZero_obj_of_preimage_empty`), and constant maps from a point at he
 a nontrivial ring: the distance is exactly `|a - b|` (`interleavingDistance_const`). For the lower
 bound (`isEmpty_interleaving_const`), if `ε < |a - b|`, a small open interval around `a` has an
 `ε`-thickening omitting `b`; the first composite then factors through the zero value at that
-thickening, while the transition on `H₀` of the point is the identity on `k`. Mayer–Vietoris
-compatibility is a separate unit.
+thickening, while the transition on `H₀` of the point is the identity on `k`.
 
 ### Mayer–Vietoris sequences of interval squares
 
@@ -4746,6 +4745,40 @@ preconnected. The class `overlapClassDiff = [1] - [-1]` is killed by `intervalMV
 functional of the indicator of `{Re > 0}`); by exactness, `circle_intervalMVδ_ne_zero` states that
 the connecting map `H₁(S¹; ℚ) ⟶ H₀(overlap; ℚ)` is nonzero, and `circle_intervalMVδ_swap_ne` that
 the connecting map of the swapped square differs from it.
+
+### Graded Mayer–Vietoris distance
+
+`TDA.Reeb.IntervalMayerVietorisDistance` compares the interval singular homology of two
+continuous real heights, with coefficients in a ring. The heights may have different domains.
+`IntervalMVInterleaving k ε f g` gives one interleaving in each degree at the common radius
+`ε`. Its two maps commute with the signed connecting maps for every ordered interval
+cover `Q` and its cornerwise thickening `Q.thicken ε`. The windows include empty intervals,
+rays and the full line. Two nonempty open pieces of an interval cover intersect, which
+ensures that their thickened intersection is the intersection of their thickenings.
+
+Witnesses are determined by their degreewise interleavings (`IntervalMVInterleaving.ext`).
+They admit identities, symmetry, composition with sum of radii, and enlargement of the
+radius (`refl`, `symm`, `trans`, `mono` in `IntervalMVInterleaving`).
+`intervalMVDistance k f g` is the extended infimum of witness radii. It is zero on identical
+heights, is symmetric, satisfies the triangle inequality, and is infinite exactly when
+there is no witness. The graded distance bounds each degree's ordinary interleaving distance
+(`interleavingDistance_le_intervalMVDistance`). A homeomorphism over the real line gives
+distance zero (`intervalMVDistance_eq_zero_of_homeomorph`) and preserves distances to a
+third height (`intervalMVDistance_congr_of_homeomorph`).
+
+For two heights on the same space, `intervalMVInterleavingOfPerturbation` constructs a
+witness from a uniform pointwise displacement bound. The distance bounds are
+`intervalMVDistance_le_of_abs_sub_le` for a nonnegative real bound and
+`intervalMVDistance_le_edist` for the extended supremum of pointwise displacements.
+
+`TDA.Reeb.IntervalMayerVietorisDistanceExamples` proves the exact translation distance
+`ENNReal.ofReal |t|` on a nonempty compact space over a nontrivial ring
+(`intervalMVDistance_add_const`). A constant point and circle at the same height have
+naturally isomorphic degree-zero systems (`intervalSingularHomology₀CircleIsoPoint`) and
+degree-zero interleaving distance zero (`interleavingDistance₀_point_circle_const`).
+Their graded distance is infinite over a nontrivial ring
+(`intervalMVDistance_point_circle_const`). The obstruction uses the nonzero circle
+connecting map `circle_intervalMVδ_ne_zero_of_nontrivial` in degree one.
 
 ## The algebraic core of singular Mayer–Vietoris
 
