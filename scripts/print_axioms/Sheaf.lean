@@ -2478,5 +2478,16 @@ import TDA
 #print axioms TDA.Sheaf.BandConvolution.intervalMVDistance_le_distance
 #print axioms TDA.Sheaf.BandConvolution.intervalMVDistance_le_distanceB_realizationHeight
 #print axioms TDA.Sheaf.TriangleBarcodeExamples.intervalMVDistance_translate
+#print axioms TDA.Sheaf.exists_pullbackUnitRes_eq_of_compactSpace
+#print axioms TDA.Sheaf.OpenNhdsOfImage
+#print axioms TDA.Sheaf.openNhdsSections
+#print axioms TDA.Sheaf.compactSectionsCocone
+#print axioms TDA.Sheaf.isColimit_compactSectionsCocone
+#print axioms TDA.Sheaf.isColimit_compactSubsetSectionsCocone
+#print axioms TDA.Sheaf.isIso_baseChangeSheaf_app_of_compactFibre
+#print axioms TDA.Sheaf.CompactSectionsExamples.isColimit_unitInterval
+#print axioms TDA.Sheaf.CompactSectionsExamples.isColimit_empty
+#print axioms TDA.Sheaf.CompactSectionsExamples.isIso_baseChangeSheaf_app_projection
+#print axioms TDA.Sheaf.instNonemptyOpenNhdsOfImage
 
 #print axioms TDA.Sheaf.RaySheaf.rayTranslation
