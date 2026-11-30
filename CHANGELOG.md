@@ -10,6 +10,15 @@ cross-version compatibility promise.
 
 Changes on `develop` after v0.5.0; the next release version is undecided.
 
+- `TDA.Sheaf.BandWindowWitness` constructs a band witness on normalized interval
+  sums from `HasWindowCohomologyInterleaving`, the common-radius cohomological
+  window equations in all integer degrees. `HasWindowCohomologyInterleaving.congr`
+  transports the equations along isomorphisms, and
+  `HasWindowCohomologyInterleaving.exists_normalized_biproduct` lifts them after
+  common convolution above the bounded-open thresholds. The window pull
+  respects inclusions by `windowPull_restrict`, composition by
+  `windowPull_comp_map`, and augmentation by `windowPull_aug`.
+
 - `TDA.Sheaf.IntervalWindowCohomology` gives `windowSectionsHomEquiv` for
   reconstructing real-line sheaf morphisms from natural maps of interval sections.
   `windowSectionsHomEquiv_apply` and `windowSectionsHomEquiv_symm_apply` compute
