@@ -10,6 +10,18 @@ cross-version compatibility promise.
 
 Changes on `develop` after v0.5.0; the next release version is undecided.
 
+- For an order-connected open `I` and a nonnegative radius `r`, `bandWindowSectionsIso`
+  identifies derived sections of the band convolution on `I` with derived sections of the
+  input on `bandOpen r I`. Through `bandWindowH0Edge`, `bandWindowSectionsIso_homologyZero`
+  recovers `H0TSectionsIso`. The cochain formula is `bandWindowSectionsIso_inv_fac`.
+  Window and radius restrictions commute by `bandWindowSectionsIso_restrict` and
+  `bandWindowSectionsIso_radius`. Augmentation restricts to the original window by
+  `bandWindowSectionsIso_aug`. For successive convolutions, `bandWindowSectionsIso_comp`
+  uses the equality of opens `bandOpen_bandOpen`.
+  The correspondence maps `corrSheaf` and `corrComparison` have the formulas
+  `corrComparison_restr` on complexes and `corrSheaf_unitRes` on sections.
+  `singleComparison_comp_fac` factors successive derived comparisons on single objects.
+
 - `hasConstructibleCohomology_boundedDirectImageRealizationHeight` gives constructibility
   at the sorted values of `vertexHeights`, and `hasConstructibleCohomology_realizationHeight`
   allows any stratification containing those heights. For two heights on the same complex,
