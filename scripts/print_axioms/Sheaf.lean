@@ -2521,3 +2521,18 @@ import TDA
 #print axioms TDA.Sheaf.isIso_stalk_extensionByZeroInclusion
 #print axioms TDA.Sheaf.stalkExtensionByZeroIso
 #print axioms TDA.Sheaf.isZero_stalk_extensionByZero
+
+#print axioms TDA.Sheaf.inclusionClosure
+#print axioms TDA.Sheaf.isOpenEmbedding_inclusionClosure
+#print axioms TDA.Sheaf.locallyClosedConstant
+#print axioms TDA.Sheaf.locallyClosedConstantIso
+#print axioms TDA.Sheaf.locallyClosedConstantDomain
+#print axioms TDA.Sheaf.locallyClosedConstantSupport
+#print axioms TDA.Sheaf.locallyClosedConstantToFunction
+#print axioms TDA.Sheaf.locallyClosedConstantToFunction_injective
+#print axioms TDA.Sheaf.locallyClosedConstantToFunction_supported
+#print axioms TDA.Sheaf.locallyClosedConstantSection
+#print axioms TDA.Sheaf.locallyClosedConstantToFunction_section
+#print axioms TDA.Sheaf.locallyClosedConstantToFunction_map_apply
+#print axioms TDA.Sheaf.RealConstructible.extensionIntervalIsoLocallyClosedConstant
+#print axioms TDA.Sheaf.RealConstructible.extensionIntervalIsoLocallyClosedConstant_hom_app_star_apply

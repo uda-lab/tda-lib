@@ -6835,6 +6835,23 @@ the stalk at `j x` with the original stalk at `x`.
 `isZero_stalk_extensionByZero` gives vanishing at points outside the image.
 `extensionByZeroFunctor` restricts morphisms of direct images to these sections.
 
+## Constant sheaves on locally closed intervals
+
+`locallyClosedConstant k I hI` is the constant sheaf on the locally closed subset
+`I`, extended by zero to its closure and pushed forward. Its explicit sections
+are locally constant functions on the intersection with the ambient open.
+`locallyClosedConstantToFunction_supported` says their nonzero locus can accumulate
+within the open only at points of `I`. `locallyClosedConstantSection` constructs a
+section from a function with this property. `locallyClosedConstantIso` identifies
+the construction starting from Mathlib's constant sheaf.
+
+For strictly increasing real breakpoints and a finite interval `J` of their
+strata path, `extensionIntervalIsoLocallyClosedConstant` identifies the extended
+interval diagram with `locallyClosedConstant` on `intervalSet p J`. The comparison
+uses the constant section with value one at every nonzero interval fibre.
+`extensionIntervalIsoLocallyClosedConstant_hom_app_star_apply` gives the value
+of the comparison at each point of a star in the interval set.
+
 ## Bounded direct images of real PL heights
 
 `TDA.Sheaf.CompactConvexProjection.project C` is projection onto the

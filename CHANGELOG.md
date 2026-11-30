@@ -1572,6 +1572,11 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   vanish near each point outside an open embedding. Its stalks agree with the original
   stalks on the image and vanish outside it.
 
+- **Constant sheaves on intervals.** `locallyClosedConstant` extends the constant sheaf
+  to the closure of a locally closed subset by zero and pushes it forward.
+  `extensionIntervalIsoLocallyClosedConstant` identifies this sheaf on an interval set
+  with the corresponding strata interval diagram sheaf.
+
 ## v0.5.0
 
 Published 2026-11-25. [Release notes](https://github.com/uda-lab/tda-lib/releases/tag/v0.5.0)
