@@ -2547,3 +2547,13 @@ import TDA
 #print axioms TDA.Sheaf.locallyClosedConstantToFunction_map_apply
 #print axioms TDA.Sheaf.RealConstructible.extensionIntervalIsoLocallyClosedConstant
 #print axioms TDA.Sheaf.RealConstructible.extensionIntervalIsoLocallyClosedConstant_hom_app_star_apply
+
+#print axioms TDA.Sheaf.BandConvolution.intervalExtDifferential_apply
+#print axioms TDA.Sheaf.BandConvolution.intervalExtOneEquiv
+#print axioms TDA.Sheaf.BandConvolution.finrank_intervalExtOne_add_card
+#print axioms TDA.Sheaf.BandConvolution.singleHomExtLinearEquiv
+#print axioms TDA.Sheaf.BandConvolution.IntervalEndpoints.finrank_intervalSheaf_hom
+#print axioms TDA.Sheaf.BandConvolution.IntervalEndpoints.finrank_gradedInterval_hom_same_degree
+#print axioms TDA.Sheaf.BandConvolution.finrank_gradedInterval_hom_adjacent_add_card
+#print axioms TDA.Sheaf.BandConvolution.gradedInterval_hom_eq_zero_of_lt_degree
+#print axioms TDA.Sheaf.BandConvolution.gradedInterval_hom_eq_zero_of_two_le_degree_sub
