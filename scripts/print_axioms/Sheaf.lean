@@ -2500,5 +2500,9 @@ import TDA
 #print axioms TDA.Sheaf.isZero_H_of_isSoft
 #print axioms TDA.Sheaf.SoftAcyclicExamples.isSoft_pullback_unitInterval
 #print axioms TDA.Sheaf.SoftAcyclicExamples.isZero_H1_pullback_unitInterval
+#print axioms TDA.Sheaf.isIso_baseChange_of_compactFibre
+#print axioms TDA.Sheaf.isIso_baseChange_of_isProperMap
+#print axioms TDA.Sheaf.ProperBaseChangeExamples.isIso_baseChange_compactProjection
+#print axioms TDA.Sheaf.ProperBaseChangeExamples.isIso_baseChange_intervalFibre
 
 #print axioms TDA.Sheaf.RaySheaf.rayTranslation
