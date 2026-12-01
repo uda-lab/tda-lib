@@ -6823,6 +6823,12 @@ In a proper space, in particular in a finite-dimensional real normed space, lens
 involve no sheaves. For the supremum norm a lens at the boundary distance can contain more than
 one point (`TDA.Sheaf.NormedBandGeometryExamples`).
 
+Supporting declarations: `mem_band`, `mem_lens`, `mem_band_iff_mem_closedBall` (the second points
+of the band over `x` form `closedBall x a`), `isClosed_band`, `isClosed_bandChain`,
+`isClosed_lens`, `dist_le_add_of_mem_bandChain`, `dist_le_add_of_lens_nonempty`,
+`lensPoint_of_add_eq_zero`, and, for the projections `forgetFirst` and `forgetMiddle`,
+`coe_forgetFirst`, `coe_forgetMiddle`, `continuous_forgetFirst`, `continuous_forgetMiddle`.
+
 ## Sheaf statements as a client writes them
 
 `TDA.Sheaf.ClientExamples` (namespace `TDA.Sheaf.ClientExamples`) states results of `TDA.Sheaf` as a
