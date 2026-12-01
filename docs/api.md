@@ -6922,6 +6922,26 @@ radius `a + b`. The proof uses the coordinate projections of
 - `TComp k E ha hb : T k E a ⋙ T k E b ≅ T k E (a + b)` for `0 ≤ a`, `0 ≤ b`, with components
   described by `TComp_hom_app_TCompRestr`.
 
+### Radius maps and witnesses on a normed space
+
+`TDA.Sheaf.NormedBandWitness` uses the namespace `TDA.Sheaf.NormedBand`. For `a ≤ b`,
+`incl E h` is the inclusion of the two bands, and `restr k E h : T k E b ⟶ T k E a`
+restricts along it. The restrictions preserve identities (`restr_refl`) and compose
+(`restr_trans`). The diagonal identifies the zero band with the target, giving
+`T0Iso k E : T k E 0 ≅ 𝟭 _`. For `0 ≤ a`, restricting to radius zero and applying this
+isomorphism gives the augmentation `aug k E ha`. Its value at zero is `aug_zero`,
+and `restr_comp_aug` identifies its composite with restriction.
+
+For a finite-dimensional real normed space, `Witness k E ha F G` consists of arrows
+`T_a F ⟶ G` and `T_a G ⟶ F`. Its fields `hom_inv` and `inv_hom` identify the two
+composites starting at radius `a + a` with the augmentations of `F` and `G`,
+using the inverse of `TComp`. The operation `Witness.symm` exchanges the two arrows.
+
+`TComp_hom_app_TCompRestr_eq` expresses composition followed by the outer restriction
+in terms of the central counit `TCompCounit`. In `TComp_transportCounit` the adjoint
+on a chain is the composite of the two adjacent counits. The same identity holds after
+inverse image along any map into the chains (`transportCounit_TComp`).
+
 ## Sheaf statements as a client writes them
 
 `TDA.Sheaf.ClientExamples` (namespace `TDA.Sheaf.ClientExamples`) states results of `TDA.Sheaf` as a
