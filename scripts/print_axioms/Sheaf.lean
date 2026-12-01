@@ -2910,3 +2910,7 @@ import TDA
 #print axioms TDA.Sheaf.OrthantBirthFixture.openBirth_hom_ext
 #print axioms TDA.Sheaf.OrthantBirthFixture.boxBirthIso_inv_generator
 #print axioms TDA.Sheaf.OrthantBirthFixture.boxBirthIso_inv_restr
+#print axioms TDA.Sheaf.OrthantBirthFixture.inclusionMap_ne_zero
+#print axioms TDA.Sheaf.OrthantBirthFixture.norm_sub_le_of_boxWitness
+#print axioms TDA.Sheaf.OrthantBirthFixture.exists_nonzero_boxHom_iff
+#print axioms TDA.Sheaf.OrthantBirthFixture.one_le_of_zero_one_boxWitness

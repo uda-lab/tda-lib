@@ -332,6 +332,19 @@ private theorem preconnected_strictOpen (a : Plane) : PreconnectedSpace (strictO
   rw [e]
   exact (convex_pi fun i _ => convex_Ioi (𝕜 := ℝ) (a i)).isPreconnected
 
+/-- Every inclusion of strict birth opens is nonzero on extension by zero. -/
+theorem inclusionMap_ne_zero {a b : Plane} (h : b ≤ a) : inclusionMap k h ≠ 0 := by
+  intro z
+  have he := inclusionMap_generator k h
+  rw [z] at he
+  let x : Plane := fun i => a i + 1
+  have hx : x ∈ strictOpen a := fun i => lt_add_one (a i)
+  let v : (Opens.map (strictOpen b).inclusion').obj (strictOpen a) :=
+    ⟨⟨x, strictOpen_antitone h hx⟩, hx⟩
+  let eval (t : (openBirth k b).presheaf.obj (op (strictOpen a))) : k :=
+    (show LocallyConstant _ k from t.val) v
+  exact zero_ne_one (congrArg eval he)
+
 /-- A nonzero sheaf morphism between two open births exists exactly when the source open
 is contained in the target open. -/
 theorem exists_nonzero_hom_iff (a b : Plane) :
@@ -366,16 +379,6 @@ theorem exists_nonzero_hom_iff (a b : Plane) :
     have h := closure_mono (show (strictOpen a : Set Plane) ⊆ strictOpen b from hsub)
     rw [closure_strictOpen, closure_strictOpen] at h
     exact h (mem_Ici.mpr (le_refl a))
-  · intro h
-    refine ⟨inclusionMap k h, fun hz => ?_⟩
-    have he := inclusionMap_generator k h
-    rw [hz] at he
-    let x : Plane := fun i => a i + 1
-    have hx : x ∈ strictOpen a := fun i => lt_add_one (a i)
-    let z : (Opens.map (strictOpen b).inclusion').obj (strictOpen a) :=
-      ⟨⟨x, strictOpen_antitone h hx⟩, hx⟩
-    let eval (t : (openBirth k b).presheaf.obj (op (strictOpen a))) : k :=
-      (show LocallyConstant _ k from t.val) z
-    exact zero_ne_one (congrArg eval he)
+  · exact fun h => ⟨inclusionMap k h, inclusionMap_ne_zero k h⟩
 
 end TDA.Sheaf.OrthantBirthFixture
