@@ -1754,6 +1754,13 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   at twice the radius. `transportCounit_TComp` computes the adjoint of composition after
   pullback along any map into the chain space.
 
+- `NormedBand.directImageWitness` gives ordinary derived direct-image stability for maps
+  to a finite-dimensional real normed space with pointwise displacement bounded by
+  a nonnegative radius `a`.
+  For any source space, ring, and bounded-below derived sheaf, both composites of the graph
+  comparisons are the augmentations at radius `a + a`. The composition and self-comparison
+  identities are `directImageComparison_comp` and `directImageComparison_self`.
+
 ## v0.5.0
 
 Published 2026-11-25. [Release notes](https://github.com/uda-lab/tda-lib/releases/tag/v0.5.0)

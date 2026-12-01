@@ -2859,3 +2859,14 @@ import TDA
 #print axioms TDA.Sheaf.NormedBand.TComp_hom_app_TCompRestr_eq_assoc
 #print axioms TDA.Sheaf.NormedBand.TComp_transportCounit
 #print axioms TDA.Sheaf.NormedBand.transportCounit_TComp
+
+-- Stability of ordinary direct images into a normed space
+#print axioms TDA.Sheaf.NormedBand.directImageGraph
+#print axioms TDA.Sheaf.NormedBand.directImageGraph_p
+#print axioms TDA.Sheaf.NormedBand.directImageGraph_q
+#print axioms TDA.Sheaf.NormedBand.directImageComparison
+#print axioms TDA.Sheaf.NormedBand.directImageComparison_adjoint
+#print axioms TDA.Sheaf.NormedBand.directImageComparison_self
+#print axioms TDA.Sheaf.NormedBand.graphChain
+#print axioms TDA.Sheaf.NormedBand.directImageComparison_comp
+#print axioms TDA.Sheaf.NormedBand.directImageWitness
