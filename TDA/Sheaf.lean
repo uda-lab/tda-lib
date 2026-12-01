@@ -118,3 +118,8 @@ import TDA.Sheaf.BandWindowWitness
 import TDA.Sheaf.BandIntervalMVReverse
 import TDA.Sheaf.ProperSupport
 import TDA.Sheaf.DerivedProperSupport
+import TDA.Sheaf.BandAdditionChain
+import TDA.Sheaf.CorrespondenceComposition
+import TDA.Sheaf.CorrespondenceCompositionTransport
+import TDA.Sheaf.BandAdditionComposition
+import TDA.Sheaf.BandAdditionComparison

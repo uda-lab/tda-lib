@@ -2674,3 +2674,52 @@ import TDA
 #print axioms TDA.Sheaf.BandConvolution.convolutionBounded_comp_boundedToPlus
 #print axioms TDA.Sheaf.BandConvolution.bandIsoConvolutionBounded_restr
 #print axioms TDA.Sheaf.BandConvolution.bandIsoConvolutionBounded_unit
+
+-- CorrespondenceComposition
+#print axioms TDA.Sheaf.transportCounit_corrRestr
+#print axioms TDA.Sheaf.transportCounit_comp
+#print axioms TDA.Sheaf.transportCounit_eq
+#print axioms TDA.Sheaf.chainCounitNat_eq_whiskerLeft
+#print axioms TDA.Sheaf.chainCounit_app
+#print axioms TDA.Sheaf.corrCompToChain_app_whisker
+#print axioms TDA.Sheaf.isIso_corrCompToChain
+#print axioms TDA.Sheaf.chainCounit_map_corrRestr
+
+-- CorrespondenceCompositionTransport
+#print axioms TDA.Sheaf.corrCompToChain_app
+#print axioms TDA.Sheaf.chainMapByCounit_corrRestr
+#print axioms TDA.Sheaf.corrCast_trans
+#print axioms TDA.Sheaf.corrCast_app
+#print axioms TDA.Sheaf.corrCast_corrRestr
+#print axioms TDA.Sheaf.corrCast_hcomp
+#print axioms TDA.Sheaf.corrCompToChain_corrRestr
+#print axioms TDA.Sheaf.corrCompToChain_congr
+#print axioms TDA.Sheaf.corrCompToChain_naturality
+
+-- BandAdditionChain
+#print axioms TDA.Sheaf.BandConvolution.AdditionChain.first_output
+#print axioms TDA.Sheaf.BandConvolution.AdditionChain.total_input
+#print axioms TDA.Sheaf.BandConvolution.AdditionChain.total_output
+#print axioms TDA.Sheaf.BandConvolution.AdditionChain.isPullback_first_second
+#print axioms TDA.Sheaf.BandConvolution.AdditionChain.isProperMap_total
+#print axioms TDA.Sheaf.BandConvolution.AdditionChain.fibre_nonempty
+#print axioms TDA.Sheaf.BandConvolution.AdditionChain.shearChain_first
+#print axioms TDA.Sheaf.BandConvolution.AdditionChain.shearChain_second
+#print axioms TDA.Sheaf.BandConvolution.AdditionChain.shearChain_total
+
+-- BandAdditionComposition
+#print axioms TDA.Sheaf.BandConvolution.AdditionChain.toChain_app
+#print axioms TDA.Sheaf.BandConvolution.AdditionChain.isIso_toChain
+#print axioms TDA.Sheaf.BandConvolution.AdditionChain.isIso_totalRestr
+#print axioms TDA.Sheaf.BandConvolution.AdditionChain.cylinderCompPlus_hom_totalRestr
+
+-- BandAdditionComparison
+#print axioms TDA.Sheaf.BandConvolution.AdditionChain.shear_totalRestr
+#print axioms TDA.Sheaf.BandConvolution.AdditionChain.shear_toChain
+#print axioms TDA.Sheaf.BandConvolution.AdditionChain.shear_cylinderCompPlus
+#print axioms TDA.Sheaf.BandConvolution.bandIsoConvolutionPlus_comp
+
+-- BandConvolutionComparison shear maps
+#print axioms TDA.Sheaf.BandConvolution.bandToAdditionCylinder_input
+#print axioms TDA.Sheaf.BandConvolution.bandToAdditionCylinder_output
+#print axioms TDA.Sheaf.BandConvolution.additionCylinderIsoBand_hom_eq_corrRestr

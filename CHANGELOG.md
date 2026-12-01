@@ -1679,6 +1679,12 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   bounded band correspondence respects the kernel radius maps and the
   zero-radius unit.
 
+- `BandConvolution.convolutionCompPlus` gives the real-line convolution
+  product for nonnegative radii by proper base change on the closed
+  addition-coordinate chain and the derived unit of its interval-fibre
+  sum map. `bandIsoConvolutionPlus_comp` identifies this product
+  with `TComp` through the band-to-convolution comparison.
+
 ## v0.5.0
 
 Published 2026-11-25. [Release notes](https://github.com/uda-lab/tda-lib/releases/tag/v0.5.0)
