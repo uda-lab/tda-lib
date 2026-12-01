@@ -2914,3 +2914,7 @@ import TDA
 #print axioms TDA.Sheaf.OrthantBirthFixture.norm_sub_le_of_boxWitness
 #print axioms TDA.Sheaf.OrthantBirthFixture.exists_nonzero_boxHom_iff
 #print axioms TDA.Sheaf.OrthantBirthFixture.one_le_of_zero_one_boxWitness
+#print axioms TDA.Sheaf.OrthantBirthFixture.inclusionMap_intoScalar
+#print axioms TDA.Sheaf.OrthantBirthFixture.iteratedCornerBirthIso
+#print axioms TDA.Sheaf.OrthantBirthFixture.iteratedCornerBirthIso_hom
+#print axioms TDA.Sheaf.OrthantBirthFixture.boxGenerator_intoScalar
