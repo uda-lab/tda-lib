@@ -79,3 +79,4 @@ import TDA.Sheaf.CompactConvexAmplitudeExamples
 import TDA.Sheaf.NormedBandExamples
 import TDA.Sheaf.NormedBandUnitExamples
 import TDA.Sheaf.NormedBandCompositionExamples
+import TDA.Sheaf.NormedBandWitnessExamples

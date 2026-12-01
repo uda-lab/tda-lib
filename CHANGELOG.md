@@ -1748,6 +1748,12 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   in a proper space for all radii, `TCompRestr` the restriction along `pr₁₃` with
   `isIso_TCompRestr`, and `TComp_hom_app_TCompRestr` describes the components.
 
+- For normed-space bands, `NormedBand.restr` restricts along a radius inequality and
+  `T0Iso` identifies the zero-radius functor with the identity. The augmentation is `aug`.
+  A `Witness` consists of two arrows whose composites through `TComp` are the augmentations
+  at twice the radius. `transportCounit_TComp` computes the adjoint of composition after
+  pullback along any map into the chain space.
+
 ## v0.5.0
 
 Published 2026-11-25. [Release notes](https://github.com/uda-lab/tda-lib/releases/tag/v0.5.0)

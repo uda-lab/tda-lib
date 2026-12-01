@@ -2834,3 +2834,28 @@ import TDA
 #print axioms TDA.Sheaf.OrthantSheaf.homEquiv_sourceComposite
 #print axioms TDA.Sheaf.OrthantSheaf.sourceComposite_eq_iff
 #print axioms TDA.Sheaf.OrthantSheaf.iInf_sourceInterleaving_orthantQ
+
+-- Radius maps and witnesses on a normed space
+#print axioms TDA.Sheaf.NormedBand.incl
+#print axioms TDA.Sheaf.NormedBand.incl_p
+#print axioms TDA.Sheaf.NormedBand.incl_q
+#print axioms TDA.Sheaf.NormedBand.p_zero_eq_q_zero
+#print axioms TDA.Sheaf.NormedBand.diagonalZero
+#print axioms TDA.Sheaf.NormedBand.isIso_q_zero
+#print axioms TDA.Sheaf.NormedBand.restr
+#print axioms TDA.Sheaf.NormedBand.restr_refl
+#print axioms TDA.Sheaf.NormedBand.restr_trans
+#print axioms TDA.Sheaf.NormedBand.T0Iso
+#print axioms TDA.Sheaf.NormedBand.aug
+#print axioms TDA.Sheaf.NormedBand.aug_zero
+#print axioms TDA.Sheaf.NormedBand.restr_comp_aug
+#print axioms TDA.Sheaf.NormedBand.TCompCounit
+#print axioms TDA.Sheaf.NormedBand.transportCounit_pr₁₂_app
+#print axioms TDA.Sheaf.NormedBand.Witness
+#print axioms TDA.Sheaf.NormedBand.Witness.hom_inv
+#print axioms TDA.Sheaf.NormedBand.Witness.inv_hom
+#print axioms TDA.Sheaf.NormedBand.Witness.symm
+#print axioms TDA.Sheaf.NormedBand.TComp_hom_app_TCompRestr_eq
+#print axioms TDA.Sheaf.NormedBand.TComp_hom_app_TCompRestr_eq_assoc
+#print axioms TDA.Sheaf.NormedBand.TComp_transportCounit
+#print axioms TDA.Sheaf.NormedBand.transportCounit_TComp
