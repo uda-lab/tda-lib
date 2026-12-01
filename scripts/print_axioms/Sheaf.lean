@@ -2774,3 +2774,18 @@ import TDA
 #print axioms TDA.Sheaf.isLE_pushforwardPlus_toPt_of_isCompact_convex
 #print axioms TDA.Sheaf.isLE_pushforwardPlus_toPt_of_isCompact_convex_finrank
 #print axioms TDA.Sheaf.isGE_isLE_pushforwardPlus_toPt_of_isCompact_convex_finrank
+
+-- Band functors on a finite-dimensional normed space
+#print axioms TDA.Sheaf.isLE_pushforwardPlus_obj_of_compactFibres
+#print axioms TDA.Sheaf.NormedBand.p_apply
+#print axioms TDA.Sheaf.NormedBand.q_apply
+#print axioms TDA.Sheaf.NormedBand.toProd_apply
+#print axioms TDA.Sheaf.NormedBand.isProperMap_q
+#print axioms TDA.Sheaf.NormedBand.isProperMap_p
+#print axioms TDA.Sheaf.NormedBand.coe_fibreEmb_apply
+#print axioms TDA.Sheaf.NormedBand.fibreEmb_comp_q
+#print axioms TDA.Sheaf.NormedBand.range_fibreEmb
+#print axioms TDA.Sheaf.NormedBand.isInducing_fibreEmb_toProd
+#print axioms TDA.Sheaf.NormedBand.isGE_T_obj
+#print axioms TDA.Sheaf.NormedBand.isLE_T_obj
+#print axioms TDA.Sheaf.NormedBand.isGE_isLE_T_obj
