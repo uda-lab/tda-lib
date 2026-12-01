@@ -1,4 +1,4 @@
-import TDA.Sheaf.BandBoundedConvolution
+import TDA.Sheaf.BandBoundedConvolutionProduct
 import TDA.Sheaf.BandAmplitudeExamples
 
 /-! Bounded closed-interval convolution on the rational scalar sheaf in degree zero. -/
@@ -26,5 +26,10 @@ example :=
 
 example :=
   NatTrans.congr_app (bandIsoConvolutionBounded_restr ℚ (show (1 : ℝ) ≤ 2 by norm_num)) scalar
+
+example :=
+  NatTrans.congr_app
+    (bandIsoConvolutionBounded_comp ℚ (a := 1) (b := 2) (by norm_num) (by norm_num))
+    scalar
 
 end TDA.Sheaf.BandBoundedConvolutionExamples

@@ -6781,6 +6781,11 @@ The comparison `bandIsoConvolutionBounded` with `TB` respects the scalar
 radius maps and the zero-radius unit by `bandIsoConvolutionBounded_restr`
 and `bandIsoConvolutionBounded_unit`.
 
+The bounded product `convolutionCompBounded` is the restriction of
+`convolutionCompPlus` along `boundedToPlus`. Theorems
+`whiskerRight_convolutionCompBounded_hom` and `bandIsoConvolutionBounded_comp`
+give its compatibility with the inclusion and with the bounded band comparison.
+
 ## Sheaf statements as a client writes them
 
 `TDA.Sheaf.ClientExamples` (namespace `TDA.Sheaf.ClientExamples`) states results of `TDA.Sheaf` as a
