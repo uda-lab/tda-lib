@@ -2824,6 +2824,17 @@ import TDA
 #print axioms TDA.Sheaf.NormedBand.TComp_hom_app_TCompRestr
 #print axioms TDA.Sheaf.NormedBand.TComp
 
+#print axioms TDA.Sheaf.OrthantSheaf.diagonal_gaugeBody_eq_Icc
+#print axioms TDA.Sheaf.OrthantSheaf.gauge_diagonal_cube
+#print axioms TDA.Sheaf.OrthantSheaf.map_inverseTranslation_orthant
+#print axioms TDA.Sheaf.OrthantSheaf.inverseTranslationAdjunction_homEquiv_app
+#print axioms TDA.Sheaf.OrthantSheaf.homEquiv_sourceTransition
+#print axioms TDA.Sheaf.OrthantSheaf.homEquiv_radiusMap
+#print axioms TDA.Sheaf.OrthantSheaf.sourceTransition_zero_app
+#print axioms TDA.Sheaf.OrthantSheaf.homEquiv_sourceComposite
+#print axioms TDA.Sheaf.OrthantSheaf.sourceComposite_eq_iff
+#print axioms TDA.Sheaf.OrthantSheaf.iInf_sourceInterleaving_orthantQ
+
 -- Radius maps and witnesses on a normed space
 #print axioms TDA.Sheaf.NormedBand.incl
 #print axioms TDA.Sheaf.NormedBand.incl_p
