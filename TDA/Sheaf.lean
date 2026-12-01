@@ -20,6 +20,7 @@ import TDA.Sheaf.StrictBasis
 import TDA.Sheaf.SpaceTranslation
 import TDA.Sheaf.OrthantSheaf
 import TDA.Sheaf.OrthantClipping
+import TDA.Sheaf.OrthantInverseTranslation
 import TDA.Sheaf.StrictBasisLocalization
 import TDA.Sheaf.OrthantLocalization
 import TDA.Sheaf.RealStratification
