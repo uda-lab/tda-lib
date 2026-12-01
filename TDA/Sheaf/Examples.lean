@@ -22,6 +22,7 @@ import TDA.Sheaf.BaseChangeExamples
 import TDA.Sheaf.BandStalksExamples
 import TDA.Sheaf.BandAmplitudeExamples
 import TDA.Sheaf.BandBoundedConvolutionExamples
+import TDA.Sheaf.BandConvolutionWitnessExamples
 import TDA.Sheaf.BandBaseChangeExamples
 import TDA.Sheaf.IntervalFibrationExamples
 import TDA.Sheaf.CompactSectionsExamples
