@@ -32,11 +32,11 @@ example (x : Fin 3 → ℝ) {a : ℝ} (ha : 0 ≤ a) :
 /-- A lens at the boundary distance for the supremum norm: the unit is invertible although the
 lens is not a point. -/
 example : IsIso (derivedUnit k
-    (toPt (TopCat.of (lens (0 : Fin 2 → ℝ) (fun _ => 2) 1 1)))) :=
+    (toPt (TopCat.of (lens (0 : Fin 2 → ℝ) ![2, 0] 1 1)))) :=
   isIso_derivedUnit_toPt_of_isCompact_convex k (isCompact_lens _ _ 1 1) (convex_lens _ _ 1 1)
     ((lens_nonempty_iff zero_le_one zero_le_one).2 (by
       rw [dist_pi_le_iff (by norm_num)]
       intro i
-      norm_num [Real.dist_eq]))
+      fin_cases i <;> norm_num [Real.dist_eq]))
 
 end TDA.Sheaf.NormedBandUnitExamples
