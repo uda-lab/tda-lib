@@ -1685,6 +1685,10 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   sum map. `bandIsoConvolutionPlus_comp` identifies this product
   with `TComp` through the band-to-convolution comparison.
 
+- `BandConvolution.convolutionCompBounded` restricts the real-line convolution product
+  to the bounded derived category. `bandIsoConvolutionBounded_comp` identifies it with
+  the bounded band product.
+
 ## v0.5.0
 
 Published 2026-11-25. [Release notes](https://github.com/uda-lab/tda-lib/releases/tag/v0.5.0)

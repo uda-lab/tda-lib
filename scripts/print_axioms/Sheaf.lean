@@ -2724,3 +2724,7 @@ import TDA
 #print axioms TDA.Sheaf.BandConvolution.bandToAdditionCylinder_input
 #print axioms TDA.Sheaf.BandConvolution.bandToAdditionCylinder_output
 #print axioms TDA.Sheaf.BandConvolution.additionCylinderIsoBand_hom_eq_corrRestr
+
+-- BandBoundedConvolutionProduct
+#print axioms TDA.Sheaf.BandConvolution.whiskerRight_convolutionCompBounded_hom
+#print axioms TDA.Sheaf.BandConvolution.bandIsoConvolutionBounded_comp
