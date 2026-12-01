@@ -6829,6 +6829,29 @@ of the band over `x` form `closedBall x a`), `isClosed_band`, `isClosed_bandChai
 `lensPoint_of_add_eq_zero`, and, for the projections `forgetFirst` and `forgetMiddle`,
 `coe_forgetFirst`, `coe_forgetMiddle`, `continuous_forgetFirst`, `continuous_forgetMiddle`.
 
+### Amplitude of derived sections on compact convex sets
+
+`TDA.Sheaf.CompactConvexAmplitude` bounds the degrees of derived direct images of bounded-below
+complexes of sheaves of `k`-modules, for a ring `k`. Degrees are those of the canonical
+t-structure on `D⁺`; `plus_isLE_iff` states that `X.IsLE n` holds exactly when the homology of
+`X` vanishes in every degree above `n`.
+
+- `isLE_pushforwardPlus_obj_of_isClosedEmbedding`: `Rf_*` keeps `IsLE n` for a closed embedding
+  `f`.
+- `isLE_pushforwardPlus_comp_obj`: if `Rg_* (Rf_* G)` is `IsLE m`, so is `R(f ≫ g)_* G`.
+- `IntervalFibration.isLE_pushforwardPlus_obj`: along an interval fibration, `IsLE n` becomes
+  `IsLE (n + 1)`.
+- `isLE_pushforwardPlus_toPt_of_isCompact_convex`: for a compact convex `C ⊆ V → ℝ` with `V`
+  finite, `RΓ(C; G)` is `IsLE (n + Nat.card V)` when `G` is `IsLE n`.
+- `isLE_pushforwardPlus_toPt_of_isCompact_convex_finrank` and
+  `isGE_isLE_pushforwardPlus_toPt_of_isCompact_convex_finrank`: for a compact convex subset `K`
+  of a finite-dimensional real normed space `E`, a complex in degrees `[m, n]` has `RΓ(K; -)`
+  in degrees `[m, n + finrank ℝ E]`.
+
+The convex set may be empty or a point. The statements bound degrees only; invertibility of a
+derived unit is a separate statement (`CompactConvexProjection.isIso_derivedUnit_project_pi`).
+Derived category structures on the point and on every compact interval are instance arguments.
+
 ## Sheaf statements as a client writes them
 
 `TDA.Sheaf.ClientExamples` (namespace `TDA.Sheaf.ClientExamples`) states results of `TDA.Sheaf` as a

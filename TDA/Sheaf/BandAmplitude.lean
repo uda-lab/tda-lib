@@ -66,7 +66,7 @@ private def homologyQIso (X : CochainComplex.Plus C) (i : ℤ) :
     (DerivedCategory.homologyFunctorFactors C i).app X.obj
 
 /-- `IsLE n` on `D⁺` is the vanishing of the homology above `n`. -/
-private theorem plus_isLE_iff (X : DerivedCategory.Plus C) (n : ℤ) :
+theorem plus_isLE_iff (X : DerivedCategory.Plus C) (n : ℤ) :
     X.IsLE n ↔ ∀ i, n < i → IsZero ((DerivedCategory.Plus.homologyFunctor C i).obj X) := by
   rw [← DerivedCategory.Plus.isLE_ι_obj_iff, DerivedCategory.isLE_iff]
   rfl

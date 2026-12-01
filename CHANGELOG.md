@@ -1701,6 +1701,16 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   In a proper space lenses are compact and `isProperMap_forgetFirst` and
   `isProperMap_forgetMiddle` show that the two projections of the chains are proper.
 
+- `isLE_pushforwardPlus_toPt_of_isCompact_convex_finrank` bounds derived sections on a compact
+  convex subset `K` of a finite-dimensional real normed space `E`: a complex in degrees `≤ n`
+  has `RΓ(K; -)` in degrees `≤ n + finrank ℝ E`, for sheaves of modules over any ring.
+  `isGE_isLE_pushforwardPlus_toPt_of_isCompact_convex_finrank` adds the lower bound, and
+  `isLE_pushforwardPlus_toPt_of_isCompact_convex` is the coordinate form with `Nat.card V`.
+  `IntervalFibration.isLE_pushforwardPlus_obj` gives the bound `n + 1` along an interval
+  fibration, `isLE_pushforwardPlus_obj_of_isClosedEmbedding` the bound `n` along a closed
+  embedding, and `isLE_pushforwardPlus_comp_obj` passes a bound to a composite. `plus_isLE_iff`
+  characterises `IsLE n` on `D⁺` by vanishing homology above `n`.
+
 ## v0.5.0
 
 Published 2026-11-25. [Release notes](https://github.com/uda-lab/tda-lib/releases/tag/v0.5.0)

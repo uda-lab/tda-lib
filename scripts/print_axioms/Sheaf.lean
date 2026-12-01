@@ -2765,3 +2765,12 @@ import TDA
 #print axioms TDA.Sheaf.NormedBand.lensPoint_mem_lens
 #print axioms TDA.Sheaf.NormedBand.lens_nonempty_iff
 #print axioms TDA.Sheaf.NormedBand.surjective_forgetMiddle
+
+-- Amplitude of derived sections on compact convex sets
+#print axioms TDA.Sheaf.plus_isLE_iff
+#print axioms TDA.Sheaf.isLE_pushforwardPlus_obj_of_isClosedEmbedding
+#print axioms TDA.Sheaf.isLE_pushforwardPlus_comp_obj
+#print axioms TDA.Sheaf.IntervalFibration.isLE_pushforwardPlus_obj
+#print axioms TDA.Sheaf.isLE_pushforwardPlus_toPt_of_isCompact_convex
+#print axioms TDA.Sheaf.isLE_pushforwardPlus_toPt_of_isCompact_convex_finrank
+#print axioms TDA.Sheaf.isGE_isLE_pushforwardPlus_toPt_of_isCompact_convex_finrank
