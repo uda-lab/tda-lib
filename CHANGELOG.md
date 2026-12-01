@@ -1711,6 +1711,14 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   embedding, and `isLE_pushforwardPlus_comp_obj` passes a bound to a composite. `plus_isLE_iff`
   characterises `IsLE n` on `D⁺` by vanishing homology above `n`.
 
+- `NormedBand.T k E a = R(q E a)_* (p E a)⁻¹` is the band functor of a normed group `E` on
+  bounded-below complexes of sheaves of `k`-modules. `NormedBand.isLE_T_obj` shows that, on a
+  finite-dimensional real normed space, it sends degrees `≤ n` to degrees `≤ n + finrank ℝ E`
+  for every radius and every ring `k`; `isGE_T_obj` and `isGE_isLE_T_obj` give the lower bound
+  and the amplitude `[0, finrank ℝ E]`. `isProperMap_p` and `isProperMap_q` are properness of
+  the band projections in a proper space, and `isLE_pushforwardPlus_obj_of_compactFibres` is
+  the fibrewise degree bound for a closed map with compact Hausdorff fibres.
+
 ## v0.5.0
 
 Published 2026-11-25. [Release notes](https://github.com/uda-lab/tda-lib/releases/tag/v0.5.0)

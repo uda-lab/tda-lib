@@ -6852,6 +6852,27 @@ The convex set may be empty or a point. The statements bound degrees only; inver
 derived unit is a separate statement (`CompactConvexProjection.isIso_derivedUnit_project_pi`).
 Derived category structures on the point and on every compact interval are instance arguments.
 
+### Band functors on a finite-dimensional normed space
+
+`TDA.Sheaf.NormedBand` (namespace `TDA.Sheaf.NormedBand`) takes a normed group `E : Type`.
+`space E` is `E` as a topological space, `D E a` the closed band `band E a` as a space, and
+`p E a`, `q E a : D E a ⟶ space E` its projections (`p_apply`, `q_apply`); `toProd E a` is the
+inclusion into `E × E` (`toProd_apply`). In a proper space `isProperMap_p` and `isProperMap_q`
+hold. The fibre of `q E a` over `y` is the closed ball around `y`, embedded by `fibreEmb E a y`
+(`coe_fibreEmb_apply`, `fibreEmb_comp_q`, `range_fibreEmb`, `isInducing_fibreEmb_toProd`).
+
+`T k E a` is `pullbackPlus k (p E a) ⋙ pushforwardPlus k (q E a)` on `D⁺` of sheaves of
+`k`-modules on `E`, for a ring `k`. `isGE_T_obj` keeps `IsGE m`. For a finite-dimensional real
+normed space, `isLE_T_obj` sends `IsLE n` to `IsLE (n + finrank ℝ E)` and `isGE_isLE_T_obj`
+states the amplitude `[0, finrank ℝ E]`; no condition on the radius `a` or on `k` occurs.
+
+`isLE_pushforwardPlus_obj_of_compactFibres` is the fibrewise bound used in the proof: for a
+closed map `f : X ⟶ Y` and a map `r : X ⟶ A` to a regular space, if every fibre of `f` is the
+range of a map `i` from a compact Hausdorff space `K` with `i ≫ r` inducing, and `RΓ(K; -)` sends
+`IsLE n` to `IsLE (n + d)`, then `Rf_*` sends `IsLE n` to `IsLE (n + d)`. Derived category
+structures on `E`, on every band and on the point are instance arguments; `isLE_T_obj` also
+takes them on every compact interval.
+
 ## Sheaf statements as a client writes them
 
 `TDA.Sheaf.ClientExamples` (namespace `TDA.Sheaf.ClientExamples`) states results of `TDA.Sheaf` as a
