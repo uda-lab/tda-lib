@@ -2812,6 +2812,18 @@ import TDA
 #print axioms TDA.Sheaf.OrthantClipping.not_isCompact_addOn_Iic_fibre
 #print axioms TDA.Sheaf.OrthantClipping.not_isProperMap_addOn_Iic
 
+-- Composition isomorphism of the band functors on a normed space
+#print axioms TDA.Sheaf.NormedBand.coe_chainBallEmb_apply
+#print axioms TDA.Sheaf.NormedBand.chainBallEmb_comp_pr₂₃
+#print axioms TDA.Sheaf.NormedBand.chainBallEmb_comp_pr₁₂
+#print axioms TDA.Sheaf.NormedBand.range_chainBallEmb
+#print axioms TDA.Sheaf.NormedBand.isInducing_chainBallEmb_toProd₃
+#print axioms TDA.Sheaf.NormedBand.TCompRestr_eq
+#print axioms TDA.Sheaf.NormedBand.isIso_baseChange_pr₁₂_q
+#print axioms TDA.Sheaf.NormedBand.isIso_TCompRestr
+#print axioms TDA.Sheaf.NormedBand.TComp_hom_app_TCompRestr
+#print axioms TDA.Sheaf.NormedBand.TComp
+
 #print axioms TDA.Sheaf.OrthantSheaf.diagonal_gaugeBody_eq_Icc
 #print axioms TDA.Sheaf.OrthantSheaf.gauge_diagonal_cube
 #print axioms TDA.Sheaf.OrthantSheaf.map_inverseTranslation_orthant

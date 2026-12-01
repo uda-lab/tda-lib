@@ -131,3 +131,4 @@ import TDA.Sheaf.NormedBandGeometry
 import TDA.Sheaf.CompactConvexAmplitude
 import TDA.Sheaf.NormedBand
 import TDA.Sheaf.NormedBandUnit
+import TDA.Sheaf.NormedBandComposition
