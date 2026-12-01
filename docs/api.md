@@ -6873,6 +6873,29 @@ range of a map `i` from a compact Hausdorff space `K` with `i ≫ r` inducing, a
 structures on `E`, on every band and on the point are instance arguments; `isLE_T_obj` also
 takes them on every compact interval.
 
+### The derived unit of the forget-middle projection of band chains
+
+`TDA.Sheaf.NormedBandUnit` continues `TDA.Sheaf.NormedBand` for a normed group `E : Type`.
+`Z E a b` is the space of chains `bandChain E a b`, with projections `pr₁₂ E a b`, `pr₂₃ E a b`
+and `pr₁₃ E a b` to `D E a`, `D E b` and `D E (a + b)` (`coe_pr₁₂_apply`, `coe_pr₂₃_apply`,
+`coe_pr₁₃_apply`) and the inclusion `toProd₃ E a b` into `E × E × E`. The equations `pr₁₂_q`,
+`pr₁₃_p` and `pr₁₃_q` hold definitionally. In a proper space `isProperMap_pr₂₃` and
+`isProperMap_pr₁₃` hold. `lensEmb E a b v` embeds the lens of the two points of `v` as the fibre
+of `pr₁₃` over `v` (`coe_lensEmb_apply`, `range_lensEmb`, `isInducing_lensEmb_toProd₃`).
+
+- `isIso_derivedUnit_of_compactFibres`: for a closed map `f : X ⟶ Y` and a map `r : X ⟶ A` to a
+  regular space, if every fibre of `f` is the range of a map `i` from a compact Hausdorff space
+  `K` with `i ≫ r` inducing and the derived unit of `K ⟶ pt` is an isomorphism, then the derived
+  unit of `f` is an isomorphism.
+- `isIso_derivedUnit_toPt_of_isCompact_convex`: the derived unit of `K ⟶ pt` is an isomorphism
+  for a nonempty compact convex subset `K` of a finite-dimensional real normed space.
+- `NormedBand.isIso_derivedUnit_pr₁₃`: for a finite-dimensional real normed space, `0 ≤ a` and
+  `0 ≤ b`, the derived unit of `pr₁₃ E a b` is an isomorphism.
+
+Nonemptiness of the lens fibres comes from `lens_nonempty_iff` and holds on the whole band of
+radius `a + b`. The proof uses the coordinate projections of
+`TDA.Sheaf.CompactConvexProjection` and no degree bound.
+
 ## Sheaf statements as a client writes them
 
 `TDA.Sheaf.ClientExamples` (namespace `TDA.Sheaf.ClientExamples`) states results of `TDA.Sheaf` as a
