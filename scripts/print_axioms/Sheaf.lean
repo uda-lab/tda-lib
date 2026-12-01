@@ -2790,6 +2790,22 @@ import TDA
 #print axioms TDA.Sheaf.NormedBand.isLE_T_obj
 #print axioms TDA.Sheaf.NormedBand.isGE_isLE_T_obj
 
+-- Derived unit of the forget-middle projection of band chains
+#print axioms TDA.Sheaf.isIso_derivedUnit_of_compactFibres
+#print axioms TDA.Sheaf.isIso_derivedUnit_toPt_of_isCompact_convex
+#print axioms TDA.Sheaf.NormedBand.coe_pr₁₂_apply
+#print axioms TDA.Sheaf.NormedBand.coe_pr₂₃_apply
+#print axioms TDA.Sheaf.NormedBand.coe_pr₁₃_apply
+#print axioms TDA.Sheaf.NormedBand.pr₁₂_q
+#print axioms TDA.Sheaf.NormedBand.pr₁₃_p
+#print axioms TDA.Sheaf.NormedBand.pr₁₃_q
+#print axioms TDA.Sheaf.NormedBand.isProperMap_pr₂₃
+#print axioms TDA.Sheaf.NormedBand.isProperMap_pr₁₃
+#print axioms TDA.Sheaf.NormedBand.coe_lensEmb_apply
+#print axioms TDA.Sheaf.NormedBand.range_lensEmb
+#print axioms TDA.Sheaf.NormedBand.isInducing_lensEmb_toProd₃
+#print axioms TDA.Sheaf.NormedBand.isIso_derivedUnit_pr₁₃
+
 #print axioms TDA.Sheaf.OrthantClipping.fst_image_addOn_fibre
 #print axioms TDA.Sheaf.OrthantClipping.isProperMap_addOn_iff
 #print axioms TDA.Sheaf.OrthantClipping.isProperMap_addOn_Ici

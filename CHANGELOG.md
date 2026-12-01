@@ -1724,6 +1724,14 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   the band projections in a proper space, and `isLE_pushforwardPlus_obj_of_compactFibres` is
   the fibrewise degree bound for a closed map with compact Hausdorff fibres.
 
+- `NormedBand.isIso_derivedUnit_pr₁₃` shows that, on a finite-dimensional real normed space and
+  for `0 ≤ a`, `0 ≤ b`, the derived unit of the projection `pr₁₃ E a b` of band chains onto the
+  band of radius `a + b` is an isomorphism, the boundary distance and `a = b = 0` included.
+  `isIso_derivedUnit_toPt_of_isCompact_convex` is the unit of a nonempty compact convex set,
+  and `isIso_derivedUnit_of_compactFibres` detects the unit of a closed map on compact
+  Hausdorff fibres. `NormedBand.Z`, `pr₁₂`, `pr₂₃`, `pr₁₃` and `lensEmb` are the chain space, its
+  projections and the lens fibres.
+
 ## v0.5.0
 
 Published 2026-11-25. [Release notes](https://github.com/uda-lab/tda-lib/releases/tag/v0.5.0)
