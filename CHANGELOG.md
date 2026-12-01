@@ -1694,6 +1694,13 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   at each nonnegative radius. `convolutionDistance_eq` and `convolutionDistanceBounded_eq`
   identify the extended distances for bounded-below and bounded complexes.
 
+- `NormedBand.band`, `bandChain` and `lens` are the closed band, the chains of two bands and
+  the lens `closedBall x a ∩ closedBall z b` in a normed group. `lens_nonempty_iff` shows that,
+  in a real normed space with `0 ≤ a` and `0 ≤ b`, the lens is nonempty exactly when
+  `dist x z ≤ a + b`, with `lensPoint_mem_lens` giving the point `x + (a / (a + b)) • (z - x)`.
+  In a proper space lenses are compact and `isProperMap_forgetFirst` and
+  `isProperMap_forgetMiddle` show that the two projections of the chains are proper.
+
 ## v0.5.0
 
 Published 2026-11-25. [Release notes](https://github.com/uda-lab/tda-lib/releases/tag/v0.5.0)
