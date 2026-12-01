@@ -2734,3 +2734,8 @@ import TDA
 #print axioms TDA.Sheaf.BandConvolution.bandIsoConvolutionBounded_aug
 #print axioms TDA.Sheaf.BandConvolution.convolutionDistance_eq
 #print axioms TDA.Sheaf.BandConvolution.convolutionDistanceBounded_eq
+
+-- Bounded convolution and witness equivalences
+#print axioms TDA.Sheaf.BandConvolution.convolutionBounded
+#print axioms TDA.Sheaf.BandConvolution.convolutionWitnessEquiv
+#print axioms TDA.Sheaf.BandConvolution.convolutionWitnessBoundedEquiv
