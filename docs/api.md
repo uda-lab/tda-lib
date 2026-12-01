@@ -4468,6 +4468,30 @@ For `A = Ici a`, the clipping is `Icc a b` and `isProperMap_addOn_Ici` gives pro
 For `0 < n`, the diagonal ray over `a` gives `not_isCompact_addOn_Iic_fibre` and
 `not_isProperMap_addOn_Iic` for addition on `Ici a ×ˢ Iic 0`.
 
+### Inverse translation on orthant sheaves
+
+`TDA.Sheaf.OrthantInverseTranslation` extends the namespace `TDA.Sheaf.OrthantSheaf`.
+For the negative diagonal, `diagonal_gaugeBody_eq_Icc` identifies the intersection of
+the two translated cones with the unit cube. Its gauge is the sup norm (`gauge_diagonal_cube`).
+
+The forward map of `inverseTranslationIso r` adds the radius in every coordinate.
+Its preimage of the open orthant at `x` is the orthant at `x − r • 1`
+(`map_inverseTranslation_orthant`). Pushforward along this map is `sourceShift C r`.
+The inverse point map is `orthantTranslate r`, whose pushforward evaluates at `x + r • 1`.
+`inverseTranslationAdjunction` takes a source-shift arrow to a target-shift arrow.
+`inverseTranslationAdjunction_homEquiv_app` gives its component on any open.
+It sends the restriction `sourceTransition` to the target transition
+(`homEquiv_sourceTransition`). At zero this is restriction along equality of opens
+(`sourceTransition_zero_app`). For `r ≤ s`, precomposition with `sourceRadiusMap`
+corresponds to postcomposition with `targetRadiusMap` (`homEquiv_radiusMap`).
+
+`homEquiv_sourceComposite` computes the adjoint of a composite, and
+`sourceComposite_eq_iff` tests it against the double-radius transition.
+`sourceInterleavingEquiv` applies the test in both directions to identify
+`SourceInterleaving r F G` with an orthant interleaving at `r`.
+`iInf_sourceInterleaving_orthantQ` gives the coordinate distance as the infimum of
+the source-witness radii between the two orthant images.
+
 ### Strict-basis and orthant sheaves as a localization
 
 `TDA.Sheaf.StrictBasisLocalization` continues `TDA.Sheaf.StrictBasis` for

@@ -8,6 +8,16 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- On orthant sheaves, `inverseTranslationAdjunction` identifies arrows out of pushforward
+  by the positive diagonal translation with arrows into the orthant shift.
+  `inverseTranslationAdjunction_homEquiv_app` evaluates the adjoint on any open.
+  `homEquiv_sourceTransition`, `sourceTransition_zero_app`, and `homEquiv_radiusMap` describe
+  restrictions. `homEquiv_sourceComposite` and `sourceComposite_eq_iff` give the two
+  witness equations in `sourceInterleavingEquiv`, with the coordinate distance recovered by
+  `iInf_sourceInterleaving_orthantQ`. The preimage of a basic open is computed by
+  `map_inverseTranslation_orthant`. The diagonal gauge body and its sup norm are given by
+  `diagonal_gaugeBody_eq_Icc` and `gauge_diagonal_cube`.
+
 - `OrthantClipping.isProperMap_addOn_iff` characterizes properness of addition on
   `A ×ˢ Ici 0` for closed coordinate sets `A` by compactness of their lower clippings.
   For a translated positive orthant the clipping is a compact box. With the negative
