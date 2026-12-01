@@ -17,7 +17,8 @@ cross-version compatibility promise.
   open extension vanish, including at a boundary face. On a box inside the birth open, corner
   evaluation preserves the constant generator. The map `cornerEvaluation` is an isomorphism
   at every nonnegative radius. Under the resulting birth isomorphism, the radius map is
-  the inclusion of the corresponding translated birth opens.
+  the inclusion of the corresponding translated birth opens. Every two-birth band witness
+  bounds the sup-norm distance of the births by its radius.
 
 - On orthant sheaves, `inverseTranslationAdjunction` identifies arrows out of pushforward
   by the positive diagonal translation with arrows into the orthant shift.

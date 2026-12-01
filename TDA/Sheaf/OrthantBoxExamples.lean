@@ -1,4 +1,4 @@
-import TDA.Sheaf.OrthantBoxRadius
+import TDA.Sheaf.OrthantBoxLowerBound
 
 /-! # The diagonal births at the threshold and on a boundary face -/
 
@@ -75,5 +75,16 @@ example (a : Plane) (s : ℝ≥0) (h : 1 ≤ s) :
           (fun i => add_le_add_right (show ((1 : ℝ≥0) : ℝ) ≤ s from h) (a i))) ≫
             (boxBirthIso k 1 a).inv :=
   boxBirthIso_inv_restr k a (r := 1) (s := s) h
+
+/-- The one-sided box arrow from the origin birth to the birth at one is nonzero at radius one. -/
+example : ∃ f : (T k Plane 1).obj (derivedOpenBirth k 0) ⟶ derivedOpenBirth k 1, f ≠ 0 := by
+  apply (exists_nonzero_boxHom_iff k 1 0 1).2
+  intro i
+  norm_num
+
+/-- No witness between the two diagonal births exists at a radius below one. -/
+example (r : ℝ≥0) (hr : (r : ℝ) < 1) :
+    ¬ Nonempty (Witness k Plane r.coe_nonneg (derivedOpenBirth k 0) (derivedOpenBirth k 1)) :=
+  fun ⟨w⟩ => hr.not_ge (one_le_of_zero_one_boxWitness k r w)
 
 end TDA.Sheaf.OrthantBoxExamples
