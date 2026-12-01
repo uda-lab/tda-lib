@@ -125,3 +125,4 @@ import TDA.Sheaf.CorrespondenceComposition
 import TDA.Sheaf.CorrespondenceCompositionTransport
 import TDA.Sheaf.BandAdditionComposition
 import TDA.Sheaf.BandAdditionComparison
+import TDA.Sheaf.NormedBandGeometry

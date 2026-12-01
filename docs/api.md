@@ -6800,6 +6800,35 @@ identify the extended convolution distances with `distance` and
 `distanceB`. The infima use the same radii for which a witness exists,
 so both distances have value `⊤` when the set of radii is empty.
 
+### Closed bands and lenses in a normed space
+
+`TDA.Sheaf.NormedBandGeometry` (namespace `TDA.Sheaf.NormedBand`) works in a normed group `E`.
+`band E a` is the set of pairs at distance at most `a`, `bandChain E a b` the set of triples
+`(x, y, z)` with `dist x y ≤ a` and `dist y z ≤ b`, and `lens x z a b` the intersection
+`closedBall x a ∩ closedBall z b`. All three are closed, and `mem_bandChain_iff_mem_lens`
+identifies the lens with the middle points of the chains over `(x, z)`.
+
+In a real normed space a lens is convex (`convex_lens`). For `0 ≤ a` and `0 ≤ b`,
+`lens_nonempty_iff` states that the lens is nonempty exactly when `dist x z ≤ a + b`; the
+equality case and `a = b = 0` are included. The point `lensPoint x z a b` is
+`x + (a / (a + b)) • (z - x)`, which is `x` when `a + b = 0`, and `lensPoint_mem_lens` places it
+in the lens. `surjective_forgetMiddle` is the resulting surjectivity of the projection of the
+chains to the band of radius `a + b`.
+
+In a proper space, in particular in a finite-dimensional real normed space, lenses are compact
+(`isCompact_lens`) and both projections of the chains are proper: `isProperMap_forgetFirst` for
+`(x, y, z) ↦ (y, z)`, whose fibres are closed balls (`forgetFirst_eq_iff`), and
+`isProperMap_forgetMiddle` for `(x, y, z) ↦ (x, z)`, whose fibres are lenses
+(`forgetMiddle_eq_iff`). The statements are about sets and continuous maps of subspaces; they
+involve no sheaves. For the supremum norm a lens at the boundary distance can contain more than
+one point (`TDA.Sheaf.NormedBandGeometryExamples`).
+
+Supporting declarations: `mem_band`, `mem_lens`, `mem_band_iff_mem_closedBall` (the second points
+of the band over `x` form `closedBall x a`), `isClosed_band`, `isClosed_bandChain`,
+`isClosed_lens`, `dist_le_add_of_mem_bandChain`, `dist_le_add_of_lens_nonempty`,
+`lensPoint_of_add_eq_zero`, and, for the projections `forgetFirst` and `forgetMiddle`,
+`coe_forgetFirst`, `coe_forgetMiddle`, `continuous_forgetFirst`, `continuous_forgetMiddle`.
+
 ## Sheaf statements as a client writes them
 
 `TDA.Sheaf.ClientExamples` (namespace `TDA.Sheaf.ClientExamples`) states results of `TDA.Sheaf` as a

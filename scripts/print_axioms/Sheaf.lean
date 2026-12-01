@@ -2739,3 +2739,29 @@ import TDA
 #print axioms TDA.Sheaf.BandConvolution.convolutionBounded
 #print axioms TDA.Sheaf.BandConvolution.convolutionWitnessEquiv
 #print axioms TDA.Sheaf.BandConvolution.convolutionWitnessBoundedEquiv
+
+-- Closed bands and lenses in a normed space
+#print axioms TDA.Sheaf.NormedBand.mem_band
+#print axioms TDA.Sheaf.NormedBand.mem_bandChain
+#print axioms TDA.Sheaf.NormedBand.isClosed_band
+#print axioms TDA.Sheaf.NormedBand.isClosed_bandChain
+#print axioms TDA.Sheaf.NormedBand.dist_le_add_of_mem_bandChain
+#print axioms TDA.Sheaf.NormedBand.mem_lens
+#print axioms TDA.Sheaf.NormedBand.mem_bandChain_iff_mem_lens
+#print axioms TDA.Sheaf.NormedBand.mem_band_iff_mem_closedBall
+#print axioms TDA.Sheaf.NormedBand.isClosed_lens
+#print axioms TDA.Sheaf.NormedBand.isCompact_lens
+#print axioms TDA.Sheaf.NormedBand.dist_le_add_of_lens_nonempty
+#print axioms TDA.Sheaf.NormedBand.coe_forgetFirst
+#print axioms TDA.Sheaf.NormedBand.coe_forgetMiddle
+#print axioms TDA.Sheaf.NormedBand.continuous_forgetFirst
+#print axioms TDA.Sheaf.NormedBand.continuous_forgetMiddle
+#print axioms TDA.Sheaf.NormedBand.forgetFirst_eq_iff
+#print axioms TDA.Sheaf.NormedBand.forgetMiddle_eq_iff
+#print axioms TDA.Sheaf.NormedBand.isProperMap_forgetFirst
+#print axioms TDA.Sheaf.NormedBand.isProperMap_forgetMiddle
+#print axioms TDA.Sheaf.NormedBand.convex_lens
+#print axioms TDA.Sheaf.NormedBand.lensPoint_of_add_eq_zero
+#print axioms TDA.Sheaf.NormedBand.lensPoint_mem_lens
+#print axioms TDA.Sheaf.NormedBand.lens_nonempty_iff
+#print axioms TDA.Sheaf.NormedBand.surjective_forgetMiddle
