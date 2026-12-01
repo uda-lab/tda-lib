@@ -8,6 +8,11 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `OrthantClipping.isProperMap_addOn_iff` characterizes properness of addition on
+  `A ×ˢ Ici 0` for closed coordinate sets `A` by compactness of their lower clippings.
+  For a translated positive orthant the clipping is a compact box. With the negative
+  orthant the fibre over the birth contains an unbounded diagonal ray in positive dimension.
+
 Changes on `develop` after v0.5.0; the next release version is undecided.
 
 - `BandConvolution.bandIsoConvolutionPlus` identifies the real-line band

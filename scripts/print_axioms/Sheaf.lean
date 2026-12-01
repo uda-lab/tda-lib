@@ -2805,3 +2805,9 @@ import TDA
 #print axioms TDA.Sheaf.NormedBand.range_lensEmb
 #print axioms TDA.Sheaf.NormedBand.isInducing_lensEmb_toProd₃
 #print axioms TDA.Sheaf.NormedBand.isIso_derivedUnit_pr₁₃
+
+#print axioms TDA.Sheaf.OrthantClipping.fst_image_addOn_fibre
+#print axioms TDA.Sheaf.OrthantClipping.isProperMap_addOn_iff
+#print axioms TDA.Sheaf.OrthantClipping.isProperMap_addOn_Ici
+#print axioms TDA.Sheaf.OrthantClipping.not_isCompact_addOn_Iic_fibre
+#print axioms TDA.Sheaf.OrthantClipping.not_isProperMap_addOn_Iic
