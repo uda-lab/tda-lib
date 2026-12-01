@@ -4492,6 +4492,37 @@ corresponds to postcomposition with `targetRadiusMap` (`homEquiv_radiusMap`).
 `iInf_sourceInterleaving_orthantQ` gives the coordinate distance as the infimum of
 the source-witness radii between the two orthant images.
 
+### Principal births and box restrictions on the plane
+
+In `TDA.Sheaf.OrthantBirthFixture`, let `k` be a field and `a b : Fin 2 → ℝ`.
+The principal coordinate modules born at `a` and `b` admit an interleaving at
+`r : ℝ≥0` precisely when `‖a - b‖ ≤ r` (`coordinateWitness_iff`). For the
+diagonal births zero and one the threshold is one (`zero_one_coordinateWitness_iff`).
+
+`birthImageIsoOpenBirth` identifies the Euclidean inverse image of the orthant sheaf
+of a principal module with the constant scalar sheaf on its strict orthant extended by zero.
+`nonzero_stalk_locus` gives the strict orthant and `closedSupport_openBirth` gives its
+closure. `birthHomEquiv` identifies maps out of the image with sections over the strict open.
+The map `inclusionMap` restricts the constant generator and composes by `inclusionMap_comp`.
+A nonzero map between open extensions exists exactly when `b ≤ a` (`exists_nonzero_hom_iff`).
+
+`TDA.Sheaf.OrthantBoxBand` evaluates the derived sup-norm band at its lower-corner section.
+`corner_zero` identifies the radius-zero corner with the diagonal. The intermediate point of a
+chain with the extreme source is unique (`middle_eq_lower`). Its projection to the sum band
+is the sum-radius corner (`cornerChain_forgetMiddle`). The equality
+`iteratedCornerEvaluation_eq` compares the two restrictions through `NormedBand.TComp`.
+
+`TDA.Sheaf.OrthantBoxArrows` identifies ordinary inverse image along the lower-corner
+translation with the positively shifted birth (`cornerPullbackIso`). At the coordinate
+bound, `boxGeneratorPair` gives arrows between each convolved birth and the other birth
+by evaluating at the corner and applying the constant-generator map.
+
+In `TDA.Sheaf.OrthantBoxFibre`, `omitted` is the closed complement of the birth open in
+a box fibre. It contains a point exactly when it contains the lower corner. For a nonempty
+complement, `isIso_derivedUnit_omitted` identifies derived sections of a constant complex on
+the complement with its coefficients. The proof projects the complement onto a compact interval
+with nonempty compact convex vertical slices.
+
 ### Strict-basis and orthant sheaves as a localization
 
 `TDA.Sheaf.StrictBasisLocalization` continues `TDA.Sheaf.StrictBasis` for

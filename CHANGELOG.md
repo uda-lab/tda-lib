@@ -8,6 +8,13 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- For two principal births in the plane, the coordinate witness threshold is the sup norm
+  of their difference, including equality. Their Euclidean inverse images are constant sheaves
+  on the strict birth orthants extended by zero. The lower corners of two successive box bands
+  compose under `NormedBand.TComp`. At the coordinate bound, `boxGeneratorPair` constructs
+  both derived sheaf arrows. The nonempty closed complement in each box fibre has the derived
+  cohomology of a point for constant coefficients.
+
 - On orthant sheaves, `inverseTranslationAdjunction` identifies arrows out of pushforward
   by the positive diagonal translation with arrows into the orthant shift.
   `inverseTranslationAdjunction_homEquiv_app` evaluates the adjoint on any open.
