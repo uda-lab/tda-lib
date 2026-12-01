@@ -6896,6 +6896,22 @@ Nonemptiness of the lens fibres comes from `lens_nonempty_iff` and holds on the 
 radius `a + b`. The proof uses the coordinate projections of
 `TDA.Sheaf.CompactConvexProjection` and no degree bound.
 
+### The composition isomorphism of the band functors on a normed space
+
+`TDA.Sheaf.NormedBandComposition` continues `TDA.Sheaf.NormedBandUnit` for a normed group
+`E : Type`. `chainBallEmb E a b v` embeds the closed ball of radius `a` around the first point of
+`v : D E b` as the fibre of `pr₂₃` over `v` (`coe_chainBallEmb_apply`, `chainBallEmb_comp_pr₂₃`,
+`range_chainBallEmb`, `isInducing_chainBallEmb_toProd₃`), and `chainBallEmb_comp_pr₁₂` states that
+`pr₁₂` carries it onto `fibreEmb E a` of that point.
+
+- `isIso_baseChange_pr₁₂_q`: in a proper space and for all `a b : ℝ`, the base-change morphism
+  `R(q a)_* ⋙ (p b)⁻¹ ⟶ pr₁₂⁻¹ ⋙ R(pr₂₃)_*` of the square `pr₁₂_q` is an isomorphism.
+- `TCompRestr k E a b` is `corrRestr` along `pr₁₃` (`TCompRestr_eq`), from `T k E (a + b)` to
+  `(pr₁₂ ≫ p a)⁻¹ ⋙ R(pr₂₃ ≫ q b)_*`; `isIso_TCompRestr` holds on a finite-dimensional real normed
+  space for `0 ≤ a`, `0 ≤ b`.
+- `TComp k E ha hb : T k E a ⋙ T k E b ≅ T k E (a + b)` for `0 ≤ a`, `0 ≤ b`, with components
+  described by `TComp_hom_app_TCompRestr`.
+
 ## Sheaf statements as a client writes them
 
 `TDA.Sheaf.ClientExamples` (namespace `TDA.Sheaf.ClientExamples`) states results of `TDA.Sheaf` as a

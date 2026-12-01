@@ -2805,3 +2805,15 @@ import TDA
 #print axioms TDA.Sheaf.NormedBand.range_lensEmb
 #print axioms TDA.Sheaf.NormedBand.isInducing_lensEmb_toProd₃
 #print axioms TDA.Sheaf.NormedBand.isIso_derivedUnit_pr₁₃
+
+-- Composition isomorphism of the band functors on a normed space
+#print axioms TDA.Sheaf.NormedBand.coe_chainBallEmb_apply
+#print axioms TDA.Sheaf.NormedBand.chainBallEmb_comp_pr₂₃
+#print axioms TDA.Sheaf.NormedBand.chainBallEmb_comp_pr₁₂
+#print axioms TDA.Sheaf.NormedBand.range_chainBallEmb
+#print axioms TDA.Sheaf.NormedBand.isInducing_chainBallEmb_toProd₃
+#print axioms TDA.Sheaf.NormedBand.TCompRestr_eq
+#print axioms TDA.Sheaf.NormedBand.isIso_baseChange_pr₁₂_q
+#print axioms TDA.Sheaf.NormedBand.isIso_TCompRestr
+#print axioms TDA.Sheaf.NormedBand.TComp_hom_app_TCompRestr
+#print axioms TDA.Sheaf.NormedBand.TComp

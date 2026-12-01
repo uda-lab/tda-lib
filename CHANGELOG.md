@@ -1727,6 +1727,12 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   Hausdorff fibres. `NormedBand.Z`, `pr₁₂`, `pr₂₃`, `pr₁₃` and `lensEmb` are the chain space, its
   projections and the lens fibres.
 
+- `NormedBand.TComp k E ha hb : T k E a ⋙ T k E b ≅ T k E (a + b)` is the composition
+  isomorphism of the band functors on a finite-dimensional real normed space, for `0 ≤ a` and
+  `0 ≤ b`. `isIso_baseChange_pr₁₂_q` is base change on the central square of the chains, valid
+  in a proper space for all radii, `TCompRestr` the restriction along `pr₁₃` with
+  `isIso_TCompRestr`, and `TComp_hom_app_TCompRestr` describes the components.
+
 ## v0.5.0
 
 Published 2026-11-25. [Release notes](https://github.com/uda-lab/tda-lib/releases/tag/v0.5.0)
