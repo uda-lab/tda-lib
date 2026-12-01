@@ -13,7 +13,10 @@ cross-version compatibility promise.
   on the strict birth orthants extended by zero. The lower corners of two successive box bands
   compose under `NormedBand.TComp`. At the coordinate bound, `boxGeneratorPair` constructs
   both derived sheaf arrows. The nonempty closed complement in each box fibre has the derived
-  cohomology of a point for constant coefficients.
+  cohomology of a point for constant coefficients. On such a box the derived sections of the
+  open extension vanish, including at a boundary face. On a box inside the birth open, corner
+  evaluation preserves the constant generator. The map `cornerEvaluation` is an isomorphism
+  at every nonnegative radius.
 
 - On orthant sheaves, `inverseTranslationAdjunction` identifies arrows out of pushforward
   by the positive diagonal translation with arrows into the orthant shift.

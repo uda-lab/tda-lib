@@ -1,5 +1,4 @@
-import TDA.Sheaf.OrthantBoxArrows
-import TDA.Sheaf.OrthantBoxFibre
+import TDA.Sheaf.OrthantBoxRelative
 
 /-! # The diagonal births at the threshold and on a boundary face -/
 
@@ -46,5 +45,25 @@ example : IsIso (derivedUnit k (toPt (TopCat.of (omitted 1 0 1)))) := by
   intro h
   have h₀ : (0 : ℝ) < 1 - 1 := h 0
   linarith
+
+/-- Over `(1,2)` the radius-one box meets the omitted part along its left face. -/
+example : IsZero ((pullbackPlus k (subspaceInclusion (X := space Plane)
+      (Metric.closedBall (![1, 2] : Plane) 1)) ⋙
+    pushforwardPlus k (toPt (TopCat.of (Metric.closedBall (![1, 2] : Plane) 1)))).obj
+      (derivedOpenBirth k 0)) := by
+  apply isZero_box_sections_of_omitted k 1
+  apply (omitted_nonempty_iff ..).2
+  intro h
+  have h₀ : (0 : ℝ) < 1 - 1 := h 0
+  linarith
+
+/-- The radius-one transform of the origin birth is identified by lower-corner evaluation. -/
+example : IsIso (cornerEvaluation k 1 (0 : Plane)) := isIso_cornerEvaluation k 1 0
+
+/-- Convolution at radius one moves the birth at zero to the open birth at one. -/
+example : (T k Plane 1).obj (derivedOpenBirth k 0) ≅ derivedOpenBirth k 1 := by
+  have e : (fun i => (0 : Plane) i + ((1 : ℝ≥0) : ℝ)) = (1 : Plane) :=
+    funext fun _ => zero_add 1
+  exact e ▸ boxBirthIso k 1 (0 : Plane)
 
 end TDA.Sheaf.OrthantBoxExamples

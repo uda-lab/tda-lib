@@ -4523,6 +4523,18 @@ complement, `isIso_derivedUnit_omitted` identifies derived sections of a constan
 the complement with its coefficients. The proof projects the complement onto a compact interval
 with nonempty compact convex vertical slices.
 
+In `TDA.Sheaf.OrthantBoxRelative`, the scalar inclusion `intoScalar` sends the birth generator
+to one (`intoScalar_generator`). It is monic (`intoScalar_mono`) and invertible on interior
+stalks (`isIso_stalk_intoScalar`).
+If the box meets the omitted part, its derived sections with coefficients in the open extension
+vanish (`isZero_box_sections_of_omitted`). On a box contained in the birth open, `fullBoxScalar`
+identifies the inverse image with constant coefficients, and `boxCornerRestriction_generator`
+computes the restriction of a constant section. Restriction to `boxCornerPoint` is invertible
+in both cases (`isIso_boxCornerRestriction`). Proper base change identifies the resulting
+lower-corner comparison on the plane as an isomorphism (`isIso_cornerEvaluation`).
+The isomorphism `boxBirthIso` identifies the convolved birth with the birth at `a + r·1`.
+Its forward arrow is `boxGenerator` at that birth (`boxBirthIso_hom`).
+
 ### Strict-basis and orthant sheaves as a localization
 
 `TDA.Sheaf.StrictBasisLocalization` continues `TDA.Sheaf.StrictBasis` for
