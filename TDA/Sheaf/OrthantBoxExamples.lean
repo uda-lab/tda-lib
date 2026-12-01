@@ -1,4 +1,5 @@
 import TDA.Sheaf.OrthantBoxLowerBound
+import TDA.Sheaf.OrthantBoxTwoStep
 
 /-! # The diagonal births at the threshold and on a boundary face -/
 
@@ -86,5 +87,24 @@ example : ∃ f : (T k Plane 1).obj (derivedOpenBirth k 0) ⟶ derivedOpenBirth 
 example (r : ℝ≥0) (hr : (r : ℝ) < 1) :
     ¬ Nonempty (Witness k Plane r.coe_nonneg (derivedOpenBirth k 0) (derivedOpenBirth k 1)) :=
   fun ⟨w⟩ => hr.not_ge (one_le_of_zero_one_boxWitness k r w)
+
+/-- Two radius-one transforms move the origin birth to the diagonal point `(2,2)`. -/
+example : (T k Plane 1 ⋙ T k Plane 1).obj (derivedOpenBirth k 0) ≅
+    derivedOpenBirth k 2 := by
+  have e : (fun i => (0 : Plane) i + ((1 + 1 : ℝ≥0) : ℝ)) = (2 : Plane) := by
+    funext i
+    change (0 : ℝ) + (1 + 1) = 2
+    norm_num
+  exact e ▸ iteratedCornerBirthIso k 1 1 (0 : Plane)
+
+/-- At radius one the arrows into the two diagonal births agree in the scalar sheaf. -/
+example :
+    boxGenerator k 1 (a := 0) (b := 1) (fun i => by norm_num) ≫
+      (DerivedCategory.Plus.singleFunctor ((space Plane).Sheaf (ModuleCat.{0} k)) 0).map
+        (intoScalar k (1 : Plane)) =
+    boxGenerator k 1 (a := 0) (b := 0) (fun i => by norm_num) ≫
+      (DerivedCategory.Plus.singleFunctor ((space Plane).Sheaf (ModuleCat.{0} k)) 0).map
+        (intoScalar k (0 : Plane)) :=
+  boxGenerator_intoScalar k 1 (a := 0) (b := 1) (fun i => by norm_num)
 
 end TDA.Sheaf.OrthantBoxExamples

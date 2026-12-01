@@ -18,7 +18,9 @@ cross-version compatibility promise.
   evaluation preserves the constant generator. The map `cornerEvaluation` is an isomorphism
   at every nonnegative radius. Under the resulting birth isomorphism, the radius map is
   the inclusion of the corresponding translated birth opens. Every two-birth band witness
-  bounds the sup-norm distance of the births by its radius.
+  bounds the sup-norm distance of the births by its radius. Two successive lower corners
+  shift the birth by the sum of the radii through the band compositor. Box generators from
+  one convolved birth agree after inclusion of their targets into the scalar sheaf.
 
 - On orthant sheaves, `inverseTranslationAdjunction` identifies arrows out of pushforward
   by the positive diagonal translation with arrows into the orthant shift.
