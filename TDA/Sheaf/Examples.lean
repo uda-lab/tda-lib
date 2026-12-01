@@ -73,3 +73,4 @@ import TDA.Sheaf.ClosedExternalTensorExamples
 import TDA.Sheaf.BandConvolutionComparisonExamples
 import TDA.Sheaf.BandAdditionCompositionExamples
 import TDA.Sheaf.NormedBandGeometryExamples
+import TDA.Sheaf.CompactConvexAmplitudeExamples
