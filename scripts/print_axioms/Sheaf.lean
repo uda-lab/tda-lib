@@ -2728,3 +2728,9 @@ import TDA
 -- BandBoundedConvolutionProduct
 #print axioms TDA.Sheaf.BandConvolution.whiskerRight_convolutionCompBounded_hom
 #print axioms TDA.Sheaf.BandConvolution.bandIsoConvolutionBounded_comp
+
+-- BandConvolutionWitness
+#print axioms TDA.Sheaf.BandConvolution.bandIsoConvolutionPlus_aug
+#print axioms TDA.Sheaf.BandConvolution.bandIsoConvolutionBounded_aug
+#print axioms TDA.Sheaf.BandConvolution.convolutionDistance_eq
+#print axioms TDA.Sheaf.BandConvolution.convolutionDistanceBounded_eq

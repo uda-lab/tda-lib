@@ -6786,6 +6786,20 @@ The bounded product `convolutionCompBounded` is the restriction of
 `whiskerRight_convolutionCompBounded_hom` and `bandIsoConvolutionBounded_comp`
 give its compatibility with the inclusion and with the bounded band comparison.
 
+### Convolution witnesses and distances
+
+A `ConvolutionWitness` or `ConvolutionWitnessBounded` at a finite
+nonnegative radius consists of two maps. Each composite uses the inverse
+product for that radius with itself and the augmentation at the sum
+radius. The equivalences `convolutionWitnessEquiv` and
+`convolutionWitnessBoundedEquiv` transport the maps across the comparison
+at the same radius.
+
+The equations `convolutionDistance_eq` and `convolutionDistanceBounded_eq`
+identify the extended convolution distances with `distance` and
+`distanceB`. The infima use the same radii for which a witness exists,
+so both distances have value `⊤` when the set of radii is empty.
+
 ## Sheaf statements as a client writes them
 
 `TDA.Sheaf.ClientExamples` (namespace `TDA.Sheaf.ClientExamples`) states results of `TDA.Sheaf` as a

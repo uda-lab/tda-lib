@@ -1689,6 +1689,11 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   to the bounded derived category. `bandIsoConvolutionBounded_comp` identifies it with
   the bounded band product.
 
+- `BandConvolution.convolutionWitnessEquiv` and `convolutionWitnessBoundedEquiv` identify
+  the witnesses for closed-interval convolution with the corresponding band witnesses
+  at each nonnegative radius. `convolutionDistance_eq` and `convolutionDistanceBounded_eq`
+  identify the extended distances for bounded-below and bounded complexes.
+
 ## v0.5.0
 
 Published 2026-11-25. [Release notes](https://github.com/uda-lab/tda-lib/releases/tag/v0.5.0)
