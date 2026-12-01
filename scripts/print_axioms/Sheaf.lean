@@ -2897,3 +2897,13 @@ import TDA
 #print axioms TDA.Sheaf.OrthantBirthFixture.boxGeneratorPair
 #print axioms TDA.Sheaf.OrthantBirthFixture.omitted_nonempty_iff
 #print axioms TDA.Sheaf.OrthantBirthFixture.isIso_derivedUnit_omitted
+#print axioms TDA.Sheaf.OrthantBirthFixture.intoScalar_generator
+#print axioms TDA.Sheaf.OrthantBirthFixture.isIso_stalk_intoScalar
+#print axioms TDA.Sheaf.OrthantBirthFixture.isZero_box_sections_of_omitted
+#print axioms TDA.Sheaf.OrthantBirthFixture.fullBoxScalar
+#print axioms TDA.Sheaf.OrthantBirthFixture.boxCornerRestriction_generator
+#print axioms TDA.Sheaf.OrthantBirthFixture.isIso_boxCornerRestriction
+#print axioms TDA.Sheaf.OrthantBirthFixture.isIso_cornerEvaluation
+#print axioms TDA.Sheaf.OrthantBirthFixture.boxBirthIso
+#print axioms TDA.Sheaf.OrthantBirthFixture.boxBirthIso_hom
+#print axioms TDA.Sheaf.OrthantBirthFixture.intoScalar_mono

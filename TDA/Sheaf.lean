@@ -25,6 +25,7 @@ import TDA.Sheaf.OrthantBirthFixture
 import TDA.Sheaf.OrthantBoxBand
 import TDA.Sheaf.OrthantBoxArrows
 import TDA.Sheaf.OrthantBoxFibre
+import TDA.Sheaf.OrthantBoxRelative
 import TDA.Sheaf.StrictBasisLocalization
 import TDA.Sheaf.OrthantLocalization
 import TDA.Sheaf.RealStratification

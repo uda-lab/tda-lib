@@ -282,11 +282,13 @@ theorem inclusionMap_comp {a b c : Plane} (h : b ≤ a) (j : c ≤ b) :
     (homOfLE (strictOpen_antitone j)).op (homOfLE (strictOpen_antitone h)).op)
     (openGenerator k c)).symm
 
-private def intoScalar (a : Plane) :
+/-- The generator-preserving inclusion of the open extension in the scalar sheaf. -/
+def intoScalar (a : Plane) :
     openBirth k a ⟶ locallyConstantScalarSheaf k (TopCat.of Plane) :=
   (birthImageIsoOpenBirth k a).inv ≫ (birthHomEquiv k a _).symm (LocallyConstant.const _ 1)
 
-private theorem intoScalar_generator (a : Plane) :
+/-- The inclusion sends the section one to the constant function one. -/
+theorem intoScalar_generator (a : Plane) :
     (intoScalar k a).hom.app (op (strictOpen a)) (openGenerator k a) =
       LocallyConstant.const _ 1 := by
   have h : birthHomEquiv k a _ (birthImageIsoOpenBirth k a).hom = openGenerator k a :=
@@ -295,25 +297,30 @@ private theorem intoScalar_generator (a : Plane) :
   exact (birthHomEquiv k a _).apply_symm_apply _
 
 set_option backward.isDefEq.respectTransparency false in
-private instance (a : Plane) : Mono (intoScalar k a) := by
+/-- Inside the birth orthant, taking germs of the scalar inclusion identifies both stalks. -/
+theorem isIso_stalk_intoScalar (a x : Plane) (hx : x ∈ strictOpen a) :
+    IsIso ((stalkFunctor Mod x).map (intoScalar k a).hom) := by
+  let e := locallyConstantScalarStalkIso (X := TopCat.of Plane) k x
+  have h : (stalkFunctor Mod x).map (intoScalar k a).hom ≫ e.hom =
+      (openBirthStalkIso k a x hx).hom := by
+    apply (generatorEval_bijective k a x hx _).injective
+    change e.hom (((stalkFunctor Mod x).map (intoScalar k a).hom)
+      ((openBirth k a).presheaf.germ _ x hx (openGenerator k a))) =
+        (openBirthStalkIso k a x hx).hom
+          ((openBirth k a).presheaf.germ _ x hx (openGenerator k a))
+    rw [openBirthStalkIso_generator, stalkFunctor_map_germ_apply, intoScalar_generator]
+    exact ConcreteCategory.congr_hom
+      (germ_locallyConstantScalarStalkIso (X := TopCat.of Plane) k (strictOpen a) x hx) _
+  have : IsIso e.hom := e.isIso_hom
+  exact IsIso.of_isIso_fac_right h
+
+/-- Extension by zero embeds in the plane scalar sheaf. -/
+instance intoScalar_mono (a : Plane) : Mono (intoScalar k a) := by
   apply (TopCat.Presheaf.mono_iff_stalk_mono _).2
   intro x
   by_cases hx : x ∈ strictOpen a
-  · let e := locallyConstantScalarStalkIso (X := TopCat.of Plane) k x
-    have h : (stalkFunctor Mod x).map (intoScalar k a).hom ≫ e.hom =
-        (openBirthStalkIso k a x hx).hom := by
-      apply (generatorEval_bijective k a x hx _).injective
-      change e.hom (((stalkFunctor Mod x).map (intoScalar k a).hom)
-        ((openBirth k a).presheaf.germ _ x hx (openGenerator k a))) =
-          (openBirthStalkIso k a x hx).hom
-            ((openBirth k a).presheaf.germ _ x hx (openGenerator k a))
-      rw [openBirthStalkIso_generator, stalkFunctor_map_germ_apply, intoScalar_generator]
-      exact ConcreteCategory.congr_hom (germ_locallyConstantScalarStalkIso k _ x hx) _
-    apply (ModuleCat.mono_iff_injective _).mpr
-    intro m n hmn
-    apply (openBirthStalkIso k a x hx).toLinearEquiv.injective
-    exact (ConcreteCategory.congr_hom h m).symm.trans
-      ((congrArg e.hom hmn).trans (ConcreteCategory.congr_hom h n))
+  · have := isIso_stalk_intoScalar k a x hx
+    infer_instance
   · exact ⟨fun f g _ => (isZero_openBirth_stalk k a x hx).eq_of_tgt f g⟩
 
 private theorem preconnected_strictOpen (a : Plane) : PreconnectedSpace (strictOpen a) := by
