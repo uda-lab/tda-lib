@@ -190,10 +190,12 @@ abbrev additionCylinderMap {a b : ℝ} (h : a ≤ b) : additionCylinder a ⟶ ad
 abbrev bandToAdditionCylinder (a : ℝ) : D a ≅ additionCylinder a :=
   TopCat.isoOfHomeo (shear a)
 
-private theorem bandToAdditionCylinder_input (a : ℝ) :
+/-- The shear identifies the first band projection with the cylinder input. -/
+theorem bandToAdditionCylinder_input (a : ℝ) :
     (bandToAdditionCylinder a).hom ≫ additionCylinderInput a = p a := rfl
 
-private theorem bandToAdditionCylinder_output (a : ℝ) :
+/-- The shear identifies the second band projection with the cylinder output. -/
+theorem bandToAdditionCylinder_output (a : ℝ) :
     (bandToAdditionCylinder a).hom ≫ additionCylinderOutput a = q a :=
   TopCat.ext fun z => (add_comm _ _).trans (shear_add a z)
 
@@ -327,6 +329,16 @@ private theorem additionCylinderIsoBand_hom (a : ℝ) :
   corrRestrToIso_hom k (bandToAdditionCylinder a).hom (additionCylinderInput a)
     (additionCylinderOutput a) (p a) (q a)
     (bandToAdditionCylinder_input a) (bandToAdditionCylinder_output a)
+
+omit [HasDerivedCategory ((TopCat.of (ℝ × ℝ)).Sheaf (ModuleCat.{0} k))] in
+/-- The shear isomorphism is restriction along the shear with the identified endpoint maps. -/
+theorem additionCylinderIsoBand_hom_eq_corrRestr (a : ℝ) :
+    (additionCylinderIsoBand k a).hom =
+      corrRestr k (bandToAdditionCylinder a).hom (additionCylinderInput a)
+        (additionCylinderOutput a) ≫
+      eqToHom (congrArg₂ (fun l r => pullbackPlus k l ⋙ pushforwardPlus k r)
+        (bandToAdditionCylinder_input a) (bandToAdditionCylinder_output a)) :=
+  additionCylinderIsoBand_hom k a
 
 /-- The band correspondence agrees with the convolution by the closed-interval kernel. -/
 def bandIsoConvolutionPlus (a : ℝ) : T k a ≅ convolutionPlus k a :=

@@ -6739,7 +6739,11 @@ with proper support along `additionMap`.
   the kernel cylinder. `convolutionPlusIsoAdditionCylinder` compares the
   actual proper-support direct image there with the ordinary correspondence.
 - `additionCylinderIsoBand` uses the shear to transport that correspondence
-  to band coordinates. Composing the comparisons gives the isomorphism
+  to band coordinates. `bandToAdditionCylinder_input` and
+  `bandToAdditionCylinder_output` identify the two projections.
+  `additionCylinderIsoBand_hom_eq_corrRestr` gives the shear map as
+  correspondence restriction with these endpoint identifications. Composing
+  the comparisons gives the isomorphism
   `bandIsoConvolutionPlus : T k a ≅ convolutionPlus k a`, natural in the
   derived input.
 - For `a ≤ b`, `convolutionRestr` is induced by restriction of the kernel on
@@ -6748,6 +6752,23 @@ with proper support along `additionMap`.
 - `convolutionZeroIso` comes from the second projection of the cylinder at
   radius zero. The equation `bandIsoConvolutionPlus_unit` identifies it
   with the band unit `T0Iso` under the same comparison.
+
+`AdditionChain.isPullback_first_second` identifies the chain of
+cylinders with the pullback over the middle real coordinate. The sum map sends
+`(u,v,x)` to `(u+v,x)`. It is proper, and `AdditionChain.intervalFibration`
+describes its fibres as closed intervals, which are nonempty by
+`AdditionChain.fibre_nonempty` for nonnegative radii. Proper base change gives `AdditionChain.toChain`,
+and the interval-fibre unit makes `AdditionChain.totalRestr` invertible.
+The product `convolutionCompPlus` uses the base-change map followed by the inverse
+of this restriction through the closed-cylinder comparison.
+
+The counit transport `chainCounit_map_corrRestr` identifies the counits of two
+commuting central squares. `corrCompToChain_naturality` gives the naturality of
+the base-change mate with the specified identifications of the correspondence
+legs. `AdditionChain.shear_toChain` and
+`AdditionChain.shear_totalRestr` give the corresponding squares for the base-change
+map and the sum-radius restriction. The equation `bandIsoConvolutionPlus_comp`
+identifies `convolutionCompPlus` with `TComp` through the comparison.
 
 ### Bounded real-line convolution
 
