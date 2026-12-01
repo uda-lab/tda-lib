@@ -6997,6 +6997,24 @@ in terms of the central counit `TCompCounit`. In `TComp_transportCounit` the adj
 on a chain is the composite of the two adjacent counits. The same identity holds after
 inverse image along any map into the chains (`transportCounit_TComp`).
 
+### Stability of ordinary direct images into a normed space
+
+For any ring `k : Type`, space `X : TopCat.{0}`, finite-dimensional real normed space
+`E : Type`, and continuous maps `f g : X ⟶ space E`, suppose
+`h : ∀ x, dist (f x) (g x) ≤ a`. For every `F` in the bounded-below derived category
+of sheaves of `k`-modules on `X`, the graph section `directImageGraph f g h` gives
+`directImageComparison k E f g h F : (T k E a).obj ((pushforwardPlus k f).obj F) ⟶
+(pushforwardPlus k g).obj F`. The mate along `g` is the transported band counit
+followed by the counit of `f` (`directImageComparison_adjoint`).
+
+For nonnegative radii, `directImageComparison_comp` identifies the composite along
+`f, g, l` with the comparison along `f, l` at the sum of the radii. The comparison
+of a map with itself is its augmentation (`directImageComparison_self`). Together these
+give `directImageWitness k E ha f g h F`. Its two equations identify the composites
+with the radius-`a + a` augmentations of the ordinary direct images along `f` and `g`,
+respectively. The two images live in `D⁺`; applying the result to images bounded above
+requires an upper bound for each image.
+
 ## Sheaf statements as a client writes them
 
 `TDA.Sheaf.ClientExamples` (namespace `TDA.Sheaf.ClientExamples`) states results of `TDA.Sheaf` as a

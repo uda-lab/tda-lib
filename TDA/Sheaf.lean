@@ -137,3 +137,4 @@ import TDA.Sheaf.NormedBand
 import TDA.Sheaf.NormedBandUnit
 import TDA.Sheaf.NormedBandComposition
 import TDA.Sheaf.NormedBandWitness
+import TDA.Sheaf.NormedBandDirectImage
