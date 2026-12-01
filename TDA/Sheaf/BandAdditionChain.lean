@@ -18,10 +18,8 @@ open CategoryTheory Limits Topology
 
 namespace TDA.Sheaf.BandConvolution.AdditionChain
 
-private abbrev I (a : ℝ) := Set.Icc (-a) a
-
 /-- Two increments and the initial point. -/
-abbrev Space (a b : ℝ) : TopCat.{0} := TopCat.of (I a × I b × ℝ)
+abbrev Space (a b : ℝ) : TopCat.{0} := TopCat.of (Set.Icc (-a) a × Set.Icc (-b) b × ℝ)
 
 variable (a b : ℝ)
 
@@ -33,7 +31,7 @@ def first : Space a b ⟶ additionCylinder a :=
 def second : Space a b ⟶ additionCylinder b :=
   TopCat.ofHom ⟨fun z : Space a b => (z.2.1, z.1.val + z.2.2), by fun_prop⟩
 
-private def intervalAdd : I a × I b → I (a + b) :=
+private def intervalAdd : Set.Icc (-a) a × Set.Icc (-b) b → Set.Icc (-(a + b)) (a + b) :=
   fun z => ⟨z.1.val + z.2.val, by
     exact ⟨by linarith [z.1.property.1, z.2.property.1],
       add_le_add z.1.property.2 z.2.property.2⟩⟩
@@ -92,7 +90,8 @@ theorem isProperMap_total : IsProperMap (total a b) := by
   have h : IsProperMap (intervalAdd a b) := (show Continuous (intervalAdd a b) by
     unfold intervalAdd
     fun_prop).isProperMap
-  exact (h.prodMap isProperMap_id).comp (Homeomorph.prodAssoc (I a) (I b) ℝ).symm.isProperMap
+  exact (h.prodMap isProperMap_id).comp
+    (Homeomorph.prodAssoc (Set.Icc (-a) a) (Set.Icc (-b) b) ℝ).symm.isProperMap
 
 /-- The first increment is a fibre coordinate for addition of the increments. -/
 def fibreCoordinate : FibreCoordinate (total a b) where

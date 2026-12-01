@@ -340,7 +340,8 @@ theorem corrCast_hcomp
   simp [correspondenceCompCast, corrCast]
 
 
-private theorem assocWhisker {W U V T : TopCat.{0}}
+/-- Postcomposing the two paths in a commuting square gives equal composites. -/
+theorem assocWhisker {W U V T : TopCat.{0}}
     {i : W ⟶ U} {j : U ⟶ V} {i' : W ⟶ T} {j' : T ⟶ V}
     (h : i ≫ j = i' ≫ j') {S : TopCat.{0}} (f : V ⟶ S) :
     i ≫ j ≫ f = i' ≫ j' ≫ f :=

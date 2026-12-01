@@ -2692,6 +2692,7 @@ import TDA
 #print axioms TDA.Sheaf.corrCast_app
 #print axioms TDA.Sheaf.corrCast_corrRestr
 #print axioms TDA.Sheaf.corrCast_hcomp
+#print axioms TDA.Sheaf.assocWhisker
 #print axioms TDA.Sheaf.corrCompToChain_corrRestr
 #print axioms TDA.Sheaf.corrCompToChain_congr
 #print axioms TDA.Sheaf.corrCompToChain_naturality
