@@ -2789,3 +2789,9 @@ import TDA
 #print axioms TDA.Sheaf.NormedBand.isGE_T_obj
 #print axioms TDA.Sheaf.NormedBand.isLE_T_obj
 #print axioms TDA.Sheaf.NormedBand.isGE_isLE_T_obj
+
+#print axioms TDA.Sheaf.OrthantClipping.fst_image_addOn_fibre
+#print axioms TDA.Sheaf.OrthantClipping.isProperMap_addOn_iff
+#print axioms TDA.Sheaf.OrthantClipping.isProperMap_addOn_Ici
+#print axioms TDA.Sheaf.OrthantClipping.not_isCompact_addOn_Iic_fibre
+#print axioms TDA.Sheaf.OrthantClipping.not_isProperMap_addOn_Iic

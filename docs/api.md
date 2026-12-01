@@ -4458,6 +4458,16 @@ a `PModule` on `Fin n → ℝ` are written through `TDA.Persistence.structureMap
   coordinateInterleavingDistance M N` and `coordinateInterleavingDistance_orthantB :
   coordinateInterleavingDistance (B F) (B G) = (orthantTranslation n).interleavingDistance F G`.
 
+### Proper addition on a coordinate orthant
+
+`TDA.Sheaf.OrthantClipping` uses the usual product topology on `Fin n → ℝ`.
+For closed `A`, `isProperMap_addOn_iff` characterizes properness of addition on
+`A ×ˢ Ici 0` by compactness of every clipping `A ∩ Iic b`.
+`fst_image_addOn_fibre` identifies this clipping with the first projection of the fibre over `b`.
+For `A = Ici a`, the clipping is `Icc a b` and `isProperMap_addOn_Ici` gives properness.
+For `0 < n`, the diagonal ray over `a` gives `not_isCompact_addOn_Iic_fibre` and
+`not_isProperMap_addOn_Iic` for addition on `Ici a ×ˢ Iic 0`.
+
 ### Strict-basis and orthant sheaves as a localization
 
 `TDA.Sheaf.StrictBasisLocalization` continues `TDA.Sheaf.StrictBasis` for
