@@ -256,7 +256,8 @@ theorem inclusionMap_generator {a b : Plane} (h : b ≤ a) :
     (birthHomEquiv k a _).apply_symm_apply _
   rw [← h₁, ← birthHomEquiv_comp, inclusionMap, Iso.hom_inv_id_assoc, Equiv.apply_symm_apply]
 
-private theorem openBirth_hom_ext (a : Plane) {F : (TopCat.of Plane).Sheaf Mod}
+/-- A morphism from the open birth is determined by the image of its generator. -/
+theorem openBirth_hom_ext (a : Plane) {F : (TopCat.of Plane).Sheaf Mod}
     {f g : openBirth k a ⟶ F}
     (h : f.hom.app (op (strictOpen a)) (openGenerator k a) =
       g.hom.app (op (strictOpen a)) (openGenerator k a)) : f = g := by

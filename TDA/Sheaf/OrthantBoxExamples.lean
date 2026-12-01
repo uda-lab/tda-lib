@@ -1,4 +1,4 @@
-import TDA.Sheaf.OrthantBoxRelative
+import TDA.Sheaf.OrthantBoxRadius
 
 /-! # The diagonal births at the threshold and on a boundary face -/
 
@@ -65,5 +65,15 @@ example : (T k Plane 1).obj (derivedOpenBirth k 0) ≅ derivedOpenBirth k 1 := b
   have e : (fun i => (0 : Plane) i + ((1 : ℝ≥0) : ℝ)) = (1 : Plane) :=
     funext fun _ => zero_add 1
   exact e ▸ boxBirthIso k 1 (0 : Plane)
+
+/-- Restriction from a larger radius to radius one is inclusion of the shifted opens. -/
+example (a : Plane) (s : ℝ≥0) (h : 1 ≤ s) :
+    (boxBirthIso k s a).inv ≫ (restr k Plane (show (1 : ℝ) ≤ s from h)).app
+      (derivedOpenBirth k a) = (DerivedCategory.Plus.singleFunctor
+        ((space Plane).Sheaf (ModuleCat.{0} k)) 0).map (inclusionMap k
+          (a := fun i => a i + s) (b := fun i => a i + ((1 : ℝ≥0) : ℝ))
+          (fun i => add_le_add_right (show ((1 : ℝ≥0) : ℝ) ≤ s from h) (a i))) ≫
+            (boxBirthIso k 1 a).inv :=
+  boxBirthIso_inv_restr k a (r := 1) (s := s) h
 
 end TDA.Sheaf.OrthantBoxExamples

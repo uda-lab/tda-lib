@@ -4534,6 +4534,9 @@ in both cases (`isIso_boxCornerRestriction`). Proper base change identifies the 
 lower-corner comparison on the plane as an isomorphism (`isIso_cornerEvaluation`).
 The isomorphism `boxBirthIso` identifies the convolved birth with the birth at `a + r·1`.
 Its forward arrow is `boxGenerator` at that birth (`boxBirthIso_hom`).
+In these coordinates, `boxBirthIso_inv_generator` identifies each generator arrow with
+the degree-zero inclusion of open extensions. The radius map for `r ≤ s` is the inclusion from
+the birth at `a + s·1` to the birth at `a + r·1` (`boxBirthIso_inv_restr`).
 
 ### Strict-basis and orthant sheaves as a localization
 
