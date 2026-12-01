@@ -2907,3 +2907,6 @@ import TDA
 #print axioms TDA.Sheaf.OrthantBirthFixture.boxBirthIso
 #print axioms TDA.Sheaf.OrthantBirthFixture.boxBirthIso_hom
 #print axioms TDA.Sheaf.OrthantBirthFixture.intoScalar_mono
+#print axioms TDA.Sheaf.OrthantBirthFixture.openBirth_hom_ext
+#print axioms TDA.Sheaf.OrthantBirthFixture.boxBirthIso_inv_generator
+#print axioms TDA.Sheaf.OrthantBirthFixture.boxBirthIso_inv_restr

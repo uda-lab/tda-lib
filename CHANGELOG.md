@@ -16,7 +16,8 @@ cross-version compatibility promise.
   cohomology of a point for constant coefficients. On such a box the derived sections of the
   open extension vanish, including at a boundary face. On a box inside the birth open, corner
   evaluation preserves the constant generator. The map `cornerEvaluation` is an isomorphism
-  at every nonnegative radius.
+  at every nonnegative radius. Under the resulting birth isomorphism, the radius map is
+  the inclusion of the corresponding translated birth opens.
 
 - On orthant sheaves, `inverseTranslationAdjunction` identifies arrows out of pushforward
   by the positive diagonal translation with arrows into the orthant shift.
