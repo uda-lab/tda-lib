@@ -1,5 +1,4 @@
-import TDA.Sheaf.OrthantBoxLowerBound
-import TDA.Sheaf.OrthantBoxCorrection
+import TDA.Sheaf.OrthantBoxWitness
 
 /-! # The diagonal births at the threshold and on a boundary face -/
 
@@ -134,5 +133,10 @@ example :
     (T k Plane 1).map (thetaInv k 0) ≫ boxGenerator k 1 h =
       boxGenerator k 1 h ≫ thetaInv k 1 :=
   boxGenerator_correction k 1 (x := 0) (y := 1) (fun i => by norm_num)
+
+/-- At radius one the derived births at `(0, 0)` and `(1, 1)` admit a band witness. -/
+example : Nonempty (Witness k Plane (show (0 : ℝ) ≤ 1 by norm_num)
+    (derivedOpenBirth k 0) (derivedOpenBirth k 1)) :=
+  (nonempty_boxWitness_iff k 1 0 1).2 (by simp)
 
 end TDA.Sheaf.OrthantBoxExamples

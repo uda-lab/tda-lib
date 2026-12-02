@@ -4556,6 +4556,11 @@ The zero-band and lower-corner identifications give the invertible endomorphism 
 In shifted birth coordinates the augmentation is inclusion followed by this inverse correction
 (`aug_boxBirth`). Each box generator intertwines the band transform of the inverse source
 correction with the inverse target correction (`boxGenerator_correction`).
+For the two coordinate inequalities, `exists_boxWitness_corrected` constructs a band witness
+whose forward arrow is the box generator and whose return arrow is the reverse generator
+followed by `thetaInv` at the original birth. Thus a witness between derived strict plane births
+exists exactly when their sup-norm distance is at most the radius (`nonempty_boxWitness_iff`).
+At radius one this includes the births at `(0, 0)` and `(1, 1)`.
 
 ### Strict-basis and orthant sheaves as a localization
 
