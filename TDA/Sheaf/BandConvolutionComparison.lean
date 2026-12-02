@@ -1,5 +1,4 @@
 import TDA.Sheaf.ClosedKernelImage
-import TDA.Sheaf.CorrespondenceRestrictionSquare
 
 /-!
 # Real-line convolution by a closed interval kernel
@@ -275,7 +274,7 @@ theorem additionCylinderIsoBand_restrict {a b : ℝ} (h : a ≤ b) :
   let ta := additionCylinderOutput a
   let tb := additionCylinderOutput b
   let j := additionCylinderMap h
-  have he := corrRestrAlong_square k sa j (incl h) sb
+  have he := corrRestrAlong_comp_eq k sa j (incl h) sb
     (bandToAdditionCylinder_restrict h).symm rb tb ra ta (p b) (q b) (p a) (q a)
     rfl rfl (bandToAdditionCylinder_input b) (bandToAdditionCylinder_output b)
     (bandToAdditionCylinder_input a) (bandToAdditionCylinder_output a) (incl_p h) (incl_q h)

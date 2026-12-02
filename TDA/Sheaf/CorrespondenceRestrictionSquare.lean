@@ -10,6 +10,51 @@ open CategoryTheory
 
 namespace TDA.Sheaf
 
+namespace BandConvolution
+
+section Composition
+
+variable (k : Type) [Ring k] {S T X Y Z : TopCat.{0}}
+  [HasDerivedCategory (S.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (T.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (Z.Sheaf (ModuleCat.{0} k))]
+
+/-- Postcomposing the output leg commutes with restriction of a correspondence. -/
+theorem corrRestr_postcompose_app (j : S ⟶ T) (p : T ⟶ X) (q : T ⟶ Y)
+    (s : Y ⟶ Z) (F : DerivedCategory.Plus (X.Sheaf (ModuleCat.{0} k))) :
+    (pushforwardPlus k s).map ((corrRestr k j p q).app F) ≫
+        (pushforwardPlusCompIso k (j ≫ q) s).inv.app ((pullbackPlus k (j ≫ p)).obj F) =
+      (pushforwardPlusCompIso k q s).inv.app ((pullbackPlus k p).obj F) ≫
+        (corrRestr k j p (q ≫ s)).app F := by
+  let u := (derivedUnit k j).app ((pullbackPlus k p).obj F)
+  let v := (pullbackPlusCompIso k j p).hom.app F
+  let R := pushforwardPlus k s
+  let Q := pushforwardPlus k q
+  let Qj := pushforwardPlus k (j ≫ q)
+  let d := pushforwardPlusCompIso k q s
+  let e := pushforwardPlusCompIso k (j ≫ q) s
+  have hu := d.inv.naturality u
+  have hv := e.inv.naturality v
+  change R.map (Q.map u) ≫ d.inv.app _ =
+    d.inv.app _ ≫ (pushforwardPlus k (q ≫ s)).map u at hu
+  change R.map (Qj.map v) ≫ e.inv.app _ =
+    e.inv.app _ ≫ (pushforwardPlus k ((j ≫ q) ≫ s)).map v at hv
+  rw [corrRestr_app, corrRestr_app]
+  simp only [Functor.map_comp, Category.assoc]
+  change R.map (Q.map u) ≫ R.map
+      ((pushforwardPlusCompIso k j q).inv.app _) ≫
+      R.map (Qj.map v) ≫ e.inv.app _ =
+    d.inv.app _ ≫ (pushforwardPlus k (q ≫ s)).map u ≫
+      (pushforwardPlusCompIso k j (q ≫ s)).inv.app _ ≫
+      (pushforwardPlus k (j ≫ q ≫ s)).map v
+  erw [hv, reassoc_of% (pushforwardPlusCompIso_inv_assoc_app k j q s
+    ((pullbackPlus k j).obj ((pullbackPlus k p).obj F))), reassoc_of% hu]
+  rfl
+
+end Composition
+
 variable (k : Type) [Ring k] {A B C X Y : TopCat.{0}}
   [HasDerivedCategory (A.Sheaf (ModuleCat.{0} k))]
   [HasDerivedCategory (B.Sheaf (ModuleCat.{0} k))]
@@ -40,7 +85,7 @@ private theorem corrRestrTo_congr {i j : A ⟶ B} (h : i = j)
   rfl
 
 /-- A commuting square of maps of correspondences gives equal composites of restrictions. -/
-theorem corrRestrAlong_square {D : TopCat.{0}}
+theorem corrRestrAlong_comp_eq {D : TopCat.{0}}
     [HasDerivedCategory (D.Sheaf (ModuleCat.{0} k))]
     (i : A ⟶ B) (j : B ⟶ D) (i' : A ⟶ C) (j' : C ⟶ D)
     (h : i ≫ j = i' ≫ j') (r : D ⟶ X) (t : D ⟶ Y)
@@ -58,6 +103,15 @@ theorem corrRestrAlong_square {D : TopCat.{0}}
     (by rw [Category.assoc, hr, hu]) (by rw [Category.assoc, ht, hv])
     (by rw [Category.assoc, hr', hu']) (by rw [Category.assoc, ht', hv'])
   exact h₁.trans (h₃.trans h₂.symm)
+
+end BandConvolution
+
+variable (k : Type) [Ring k] {A B C X Y : TopCat.{0}}
+  [HasDerivedCategory (A.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (B.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (C.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} k))]
 
 /-- The derived unit for an invertible pair of equal legs agrees with restriction along a
 map of correspondences whose two target legs also agree. -/

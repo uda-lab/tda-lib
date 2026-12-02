@@ -11,6 +11,8 @@ import TDA.Sheaf.RealLine
 import TDA.Sheaf.DerivedPlus
 import TDA.Sheaf.SheafTensor
 import TDA.Sheaf.ClosedExternalTensor
+import TDA.Sheaf.CorrespondenceRestrictionSquare
+import TDA.Sheaf.ClosedKernelImage
 import TDA.Sheaf.BandConvolution
 import TDA.Sheaf.BandConvolutionComparison
 import TDA.Sheaf.AlternatingHeredity
@@ -22,6 +24,7 @@ import TDA.Sheaf.OrthantSheaf
 import TDA.Sheaf.OrthantClipping
 import TDA.Sheaf.OrthantInverseTranslation
 import TDA.Sheaf.ClosedBoxConvolution
+import TDA.Sheaf.ClosedBoxRadius
 import TDA.Sheaf.OrthantBirthFixture
 import TDA.Sheaf.GraphSingleComparison
 import TDA.Sheaf.OrthantBoxBand

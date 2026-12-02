@@ -1,5 +1,4 @@
 import TDA.Sheaf.ClosedKernelImage
-import TDA.Sheaf.CorrespondenceRestrictionSquare
 import TDA.Sheaf.NormedBandWitness
 
 /-!
@@ -150,7 +149,7 @@ private theorem cylinderIsoBand_restrict {a b : ℝ} (h : a ≤ b) :
       (cylinderIsoBand k E a).hom = (cylinderIsoBand k E b).hom ≫ restr k E h := by
   let sa := (TopCat.isoOfHomeo (shear E a)).hom
   let sb := (TopCat.isoOfHomeo (shear E b)).hom
-  have sq := corrRestrAlong_square k sa (cylinderMap E h) (incl E h) sb rfl
+  have sq := BandConvolution.corrRestrAlong_comp_eq k sa (cylinderMap E h) (incl E h) sb rfl
     (cylinderInput E b) (cylinderOutput E b) (cylinderInput E a) (cylinderOutput E a)
     (p E b) (q E b) (p E a) (q E a) rfl rfl (shear_input E b) (shear_output E b)
     (shear_input E a) (shear_output E a) rfl rfl

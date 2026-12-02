@@ -1,5 +1,6 @@
 import TDA.Sheaf.ClosedExternalTensor
 import TDA.Sheaf.DerivedProperSupport
+import TDA.Sheaf.CorrespondenceRestrictionSquare
 
 /-!
 # Proper-support images of a closed scalar kernel
@@ -17,48 +18,6 @@ noncomputable section
 open CategoryTheory Limits Topology
 
 namespace TDA.Sheaf.ClosedKernelImage
-
-section Composition
-
-variable (k : Type) [Ring k] {S T X Y Z : TopCat.{0}}
-  [HasDerivedCategory (S.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (T.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Z.Sheaf (ModuleCat.{0} k))]
-
-private theorem corrRestr_postcompose_app (j : S ⟶ T) (p : T ⟶ X) (q : T ⟶ Y)
-    (s : Y ⟶ Z) (F : DerivedCategory.Plus (X.Sheaf (ModuleCat.{0} k))) :
-    (pushforwardPlus k s).map ((corrRestr k j p q).app F) ≫
-        (pushforwardPlusCompIso k (j ≫ q) s).inv.app ((pullbackPlus k (j ≫ p)).obj F) =
-      (pushforwardPlusCompIso k q s).inv.app ((pullbackPlus k p).obj F) ≫
-        (corrRestr k j p (q ≫ s)).app F := by
-  let u := (derivedUnit k j).app ((pullbackPlus k p).obj F)
-  let v := (pullbackPlusCompIso k j p).hom.app F
-  let R := pushforwardPlus k s
-  let Q := pushforwardPlus k q
-  let Qj := pushforwardPlus k (j ≫ q)
-  let d := pushforwardPlusCompIso k q s
-  let e := pushforwardPlusCompIso k (j ≫ q) s
-  have hu := d.inv.naturality u
-  have hv := e.inv.naturality v
-  change R.map (Q.map u) ≫ d.inv.app _ =
-    d.inv.app _ ≫ (pushforwardPlus k (q ≫ s)).map u at hu
-  change R.map (Qj.map v) ≫ e.inv.app _ =
-    e.inv.app _ ≫ (pushforwardPlus k ((j ≫ q) ≫ s)).map v at hv
-  rw [corrRestr_app, corrRestr_app]
-  simp only [Functor.map_comp, Category.assoc]
-  change R.map (Q.map u) ≫ R.map
-      ((pushforwardPlusCompIso k j q).inv.app _) ≫
-      R.map (Qj.map v) ≫ e.inv.app _ =
-    d.inv.app _ ≫ (pushforwardPlus k (q ≫ s)).map u ≫
-      (pushforwardPlusCompIso k j (q ≫ s)).inv.app _ ≫
-      (pushforwardPlus k (j ≫ q ≫ s)).map v
-  erw [hv, reassoc_of% (pushforwardPlusCompIso_inv_assoc_app k j q s
-    ((pullbackPlus k j).obj ((pullbackPlus k p).obj F))), reassoc_of% hu]
-  rfl
-
-end Composition
 
 variable (k : Type) [Field k] {X Y Z : TopCat.{0}} (f : TopCat.of (X × Y) ⟶ Z)
   {A B : Set X}
@@ -146,7 +105,8 @@ theorem isoCylinder_restrict (hA : IsClosed A) (hB : IsClosed B) (h : A ⊆ B)
     let t := (corrRestr k j π₂(B) (ι(B) ≫ f)).app F
     have hθ : ρ ≫ θa = θb ≫ g := NatTrans.congr_app
       (closedKernelExternalTensorPlusIso_restrict (l := k) (Y := Y) hA hB h) F
-    have hp : R.map g ≫ ca = cb ≫ t := corrRestr_postcompose_app k j π₂(B) ι(B) f F
+    have hp : R.map g ≫ ca = cb ≫ t :=
+      BandConvolution.corrRestr_postcompose_app k j π₂(B) ι(B) f F
     simp only [NatTrans.comp_app, Functor.whiskerRight_app, ordinaryIso_hom_app]
     change R.map ρ ≫ R.map θa ≫ ca = (R.map θb ≫ cb) ≫ t
     exact (R.map_comp_assoc ρ θa ca).symm.trans

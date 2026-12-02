@@ -20,6 +20,11 @@ cross-version compatibility promise.
   `mem_properSupportSections_toPt_iff` characterizes properly supported global sections
   by vanishing of their germs outside a compact subset.
 
+- The sup-norm band comparison takes radius restriction to restriction of the scalar box
+  kernel (`bandIsoConvolution_restr`). The diagonal unit and augmentation correspond to
+  `convolutionZeroIso` and `convolutionAug`. The isomorphism `convolutionComp` composes two
+  closed-box convolutions at the sum of their radii.
+
 - On `Fin n → ℝ`, `ClosedBoxConvolution.bandIsoConvolution` identifies the sup-norm band
   with convolution by the scalar sheaf of the closed coordinate box. The gauge inequality
   and the displacement test describe the kernel (`mem_box_iff_gauge_le`,
