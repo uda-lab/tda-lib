@@ -21,6 +21,8 @@ cross-version compatibility promise.
   bounds the sup-norm distance of the births by its radius. Two successive lower corners
   shift the birth by the sum of the radii through the band compositor. Box generators from
   one convolved birth agree after inclusion of their targets into the scalar sheaf.
+  At fixed radius, `boxBirthIso_hom_inclusion` identifies the band transform of a birth
+  inclusion with the inclusion between the translated strict orthants.
 
 - On orthant sheaves, `inverseTranslationAdjunction` identifies arrows out of pushforward
   by the positive diagonal translation with arrows into the orthant shift.

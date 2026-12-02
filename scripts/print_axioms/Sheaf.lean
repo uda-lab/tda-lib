@@ -2918,3 +2918,4 @@ import TDA
 #print axioms TDA.Sheaf.OrthantBirthFixture.iteratedCornerBirthIso
 #print axioms TDA.Sheaf.OrthantBirthFixture.iteratedCornerBirthIso_hom
 #print axioms TDA.Sheaf.OrthantBirthFixture.boxGenerator_intoScalar
+#print axioms TDA.Sheaf.OrthantBirthFixture.boxBirthIso_hom_inclusion
