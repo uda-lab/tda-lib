@@ -22,7 +22,9 @@ cross-version compatibility promise.
   shift the birth by the sum of the radii through the band compositor. Box generators from
   one convolved birth agree after inclusion of their targets into the scalar sheaf.
   At fixed radius, `boxBirthIso_hom_inclusion` identifies the band transform of a birth
-  inclusion with the inclusion between the translated strict orthants.
+  inclusion with the inclusion between the translated strict orthants. The two successive
+  birth isomorphisms compose to the iterated corner isomorphism after reassociating the
+  coordinate shifts (`boxBirthIso_comp`).
 
 - On orthant sheaves, `inverseTranslationAdjunction` identifies arrows out of pushforward
   by the positive diagonal translation with arrows into the orthant shift.

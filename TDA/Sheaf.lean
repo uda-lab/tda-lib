@@ -22,6 +22,7 @@ import TDA.Sheaf.OrthantSheaf
 import TDA.Sheaf.OrthantClipping
 import TDA.Sheaf.OrthantInverseTranslation
 import TDA.Sheaf.OrthantBirthFixture
+import TDA.Sheaf.GraphSingleComparison
 import TDA.Sheaf.OrthantBoxBand
 import TDA.Sheaf.OrthantBoxArrows
 import TDA.Sheaf.OrthantBoxFibre

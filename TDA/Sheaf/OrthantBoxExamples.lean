@@ -118,4 +118,14 @@ example :
         (fun i => add_le_add (h i) le_rfl)) :=
   boxBirthIso_hom_inclusion k 1 (a := 0) (b := 1) (fun _ => zero_le_one)
 
+/-- At the origin the two radius-one birth isomorphisms compose to iterated corner evaluation
+with endpoint at the radius sum. -/
+example :
+    (T k Plane 1).map (boxBirthIso k 1 (0 : Plane)).hom ≫
+      (boxBirthIso k 1 (fun i => (0 : Plane) i + (1 : ℝ))).hom ≫
+        eqToHom (congrArg (derivedOpenBirth k)
+          (funext fun i => add_assoc ((0 : Plane) i) (1 : ℝ) (1 : ℝ))) =
+      (iteratedCornerBirthIso k 1 1 (0 : Plane)).hom :=
+  boxBirthIso_comp k 1 1 0
+
 end TDA.Sheaf.OrthantBoxExamples

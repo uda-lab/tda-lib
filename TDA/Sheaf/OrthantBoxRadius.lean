@@ -1,5 +1,6 @@
 import TDA.Sheaf.OrthantBoxRelative
 import TDA.Sheaf.NormedBandWitness
+import TDA.Sheaf.GraphSingleComparison
 
 /-! # Radius restriction on plane births
 
@@ -181,65 +182,14 @@ private theorem boxLiftDerived_restr {X X' Y Z : TopCat.{0}} (j : X' ⟶ X) (p :
   exact singleRightDerivedComparison_naturality (corrSheaf k j p q) (corrRestr k j p q) F _ _
     (BandConvolution.corrComparison_restr k j p q (singlePlus 0 F))
 
-section
-open DerivedCategory
-variable {C D : Type*} [Category* C] [Category* D] [Abelian C] [Abelian D]
-  [HasDerivedCategory C] [HasDerivedCategory D] [EnoughInjectives C] [EnoughInjectives D]
-omit [EnoughInjectives C] in
-private theorem component_Q (A : C) :
-    (singleFunctorIsoCompQPlus C 0).app A = singleFunctorIsoQ 0 A := by
-  apply Iso.ext
-  apply Plus.ι.map_injective
-  simp [singleFunctorIsoCompQPlus, singleFunctorIsoQ]
-  simp only [Functor.FullyFaithful.ofFullyFaithful]
-  exact congrArg (fun m => (Plus.ι.preimage (X := (Plus.singleFunctor C 0).obj A)
-    (Y := Plus.Q.obj (singlePlus 0 A)) ((Plus.singleFunctorιIso C 0).hom.app A ≫ m)).hom)
-    (Category.comp_id ((DerivedCategory.singleFunctorIsoCompQ C 0).hom.app A))
-
-omit [HasDerivedCategory C] [HasDerivedCategory D] [EnoughInjectives C] [EnoughInjectives D] in
-private theorem component_term (F : C ⥤ D) [F.Additive] (A : C) :
-    (singlePlusFunctorCompIso F 0).inv.app A =
-      ((CochainComplex.Plus.fullyFaithfulι D).preimageIso
-        (X := F.mapCochainComplexPlus.obj (singlePlus 0 A)) (Y := singlePlus 0 (F.obj A))
-        ((HomologicalComplex.singleMapHomologicalComplex F (ComplexShape.up ℤ) 0).app A)).inv := by
-  apply (CochainComplex.Plus.ι D).map_injective
-  rw [singlePlusFunctorCompIso_inv_app_ι_map]
-  rfl
-
-omit [EnoughInjectives D] in
-private theorem comparison_inv_single (F : C ⥤ D) [F.Additive] [PreservesFiniteLimits F]
-    [PreservesFiniteColimits F] (A : C) :
-    (singleRightDerivedFunctorPlusComparison F 0).app A =
-      (rightDerivedFunctorPlusSingleIso F 0 A).inv := by
-  rw [singleRightDerivedFunctorPlusComparison_app]
-  change ((singleFunctorIsoCompQPlus D 0).app (F.obj A)).hom ≫
-      Plus.Q.map ((singlePlusFunctorCompIso F 0).inv.app A) ≫
-      F.rightDerivedFunctorPlusUnit.app (singlePlus 0 A) ≫
-      F.rightDerivedFunctorPlus.map (((singleFunctorIsoCompQPlus C 0).app A).inv) = _
-  rw [component_Q, component_Q, component_term]
-  simp [rightDerivedFunctorPlusSingleIso, Category.assoc]
-
-end
-
 private theorem graph_comparison {X Y Z : TopCat.{0}} (l : X ⟶ Z) (q : X ⟶ Y)
     [PreservesFiniteColimits (PF[q])] (F : Sh[Z]) (G : Sh[X]) (m : (PB[l]).obj F ⟶ G) :
     boxLiftDerived k l q F ≫ (pushforwardPlus k q).map
         ((rightDerivedFunctorPlusSingleIso (PB[l]) 0 F).hom ≫ (single[X]).map m) ≫
       (rightDerivedFunctorPlusSingleIso (PF[q]) 0 G).hom =
         (single[Y]).map ((PF[q]).map m) := by
-  let R := pushforwardPlus k q
-  let e := rightDerivedFunctorPlusSingleIso (PB[l]) 0 F
-  let a := (singleRightDerivedFunctorPlusComparison (PF[q]) 0).app ((PB[l]).obj F)
-  let c := rightDerivedFunctorPlusSingleIso (PF[q]) 0 G
-  let s := (single[Y]).map ((PF[q]).map m)
-  have hn : s ≫ c.inv = a ≫ R.map ((single[X]).map m) := by
-    rw [← comparison_inv_single]
-    exact (singleRightDerivedFunctorPlusComparison (PF[q]) 0).naturality m
-  have e₁ : boxLiftDerived k l q F = a ≫ R.map e.inv :=
-    (boxLiftDerived_fac k l q F).symm.trans
-      (congrArg (fun t => a ≫ R.map t) (comparison_inv_single (PB[l]) F))
-  rw [e₁, Category.assoc, ← R.map_comp_assoc, e.inv_hom_id_assoc, ← reassoc_of% hn,
-    c.inv_hom_id, Category.comp_id]
+  rw [← boxLiftDerived_fac]
+  exact pairedSingleComparison_exact_map (PB[l]) (PF[q]) F G m
 
 /-! ## The inverse on generators and radius restriction -/
 
@@ -349,28 +299,13 @@ private theorem boxLiftOrd_inclusion (r : ℝ≥0) {a b : Plane} (h : a ≤ b)
   rw [inclusionMap_generator] at nat
   exact nat.symm.trans res.symm
 
-private theorem paste_mapped_square {C D : Type*} [Category* C] [Category* D] (R : C ⥤ D)
-    {P Q P' Q' : C} {X Y : D} {u : P ⟶ Q} {v : P' ⟶ Q'} {f : P ⟶ P'} {g : Q ⟶ Q'}
-    {e : X ⟶ R.obj P} {e' : Y ⟶ R.obj P'} {n : X ⟶ Y}
-    {l : X ⟶ R.obj Q} {m : Y ⟶ R.obj Q'}
-    (hl : e ≫ R.map u = l) (hm : e' ≫ R.map v = m)
-    (hn : n ≫ e' = e ≫ R.map f) (hf : f ≫ v = u ≫ g) : n ≫ m = l ≫ R.map g := by
-  subst l m
-  rw [← Category.assoc, hn, Category.assoc, ← R.map_comp, hf, R.map_comp, Category.assoc]
-
 private theorem boxLiftDerived_naturality {X Y Z : TopCat.{0}} (p : X ⟶ Z) (q : X ⟶ Y)
     {A B : Sh[Z]} (f : A ⟶ B) :
     (single[Y]).map ((PB[p] ⋙ PF[q]).map f) ≫ boxLiftDerived k p q B =
       boxLiftDerived k p q A ≫
         (pullbackPlus k p ⋙ pushforwardPlus k q).map ((single[Z]).map f) := by
-  let c := singleRightDerivedFunctorPlusComparison (PB[p]) 0
-  let d := singleRightDerivedFunctorPlusComparison (PF[q]) 0
-  let R := pushforwardPlus k q
-  have e : (single[Y]).map ((PB[p] ⋙ PF[q]).map f) ≫ d.app ((PB[p]).obj B) =
-      d.app ((PB[p]).obj A) ≫ R.map ((single[X]).map ((PB[p]).map f)) := d.naturality _
-  have g : (single[X]).map ((PB[p]).map f) ≫ c.app B =
-      c.app A ≫ (pullbackPlus k p).map ((single[Z]).map f) := c.naturality f
-  exact paste_mapped_square R (boxLiftDerived_fac k p q A) (boxLiftDerived_fac k p q B) e g
+  rw [← boxLiftDerived_fac, ← boxLiftDerived_fac]
+  exact pairedSingleComparison_naturality (PB[p]) (PF[q]) f
 
 private theorem boxLift_inclusion (r : ℝ≥0) {a b : Plane} (h : a ≤ b)
     (ht : shiftBirth r a ≤ shiftBirth r b) :
