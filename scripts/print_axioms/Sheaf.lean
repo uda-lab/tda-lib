@@ -3052,3 +3052,13 @@ import TDA
 #print axioms TDA.Sheaf.ClosedBoxConvolution.isIso_cornerEvaluation_zero
 #print axioms TDA.Sheaf.ClosedBoxConvolution.iteratedCornerEvaluation
 #print axioms TDA.Sheaf.ClosedBoxConvolution.iteratedCornerEvaluation_eq
+#print axioms TDA.Sheaf.BandConvolution.ConvolutionWitnessData.equivOfIso
+#print axioms TDA.Sheaf.NormedBand.ConvolutionWitness
+#print axioms TDA.Sheaf.NormedBand.convolutionWitnessEquiv
+#print axioms TDA.Sheaf.NormedBand.convolutionDirectImageWitness
+#print axioms TDA.Sheaf.NormedBand.convolutionProperSupportDirectImageWitness
+#print axioms TDA.Sheaf.NormedBand.convolutionAug_real
+#print axioms TDA.Sheaf.NormedBand.realBandWitnessEquiv
+#print axioms TDA.Sheaf.NormedBand.realConvolutionWitnessEquiv
+#print axioms TDA.Sheaf.NormedBand.realConvolutionWitnessEquiv_apply
+#print axioms TDA.Sheaf.NormedBand.realConvolutionWitnessEquiv_maps
