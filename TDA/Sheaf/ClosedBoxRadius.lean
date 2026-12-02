@@ -224,6 +224,20 @@ theorem convolutionRestr_trans {r s t : ℝ≥0} (h : r ≤ s) (j : s ≤ t) :
     ← bandIsoConvolution_restr n k h, ← Category.assoc, restr_trans,
     bandIsoConvolution_restr n k (h.trans j)]
 
+/-- Restricting the scalar kernel to the same box is the identity. -/
+theorem convolutionRestr_refl (r : ℝ≥0) : convolutionRestr n k (le_refl r) = 𝟙 _ := by
+  let e := bandIsoConvolution n k r
+  apply (cancel_epi e.hom).1
+  exact (bandIsoConvolution_restr n k (le_refl r)).symm.trans
+    ((congrArg (· ≫ e.hom) (restr_refl k V (r : ℝ))).trans
+      ((Category.id_comp e.hom).trans (Category.comp_id e.hom).symm))
+
+/-- Restricting through an intermediate box gives the same augmentation. -/
+theorem convolutionRestr_aug {r s : ℝ≥0} (h : r ≤ s) :
+    convolutionRestr n k h ≫ convolutionAug n k r = convolutionAug n k s := by
+  unfold convolutionAug
+  rw [← Category.assoc, convolutionRestr_trans]
+
 variable [∀ a b : ℝ, HasDerivedCategory ((Z (Fin n → ℝ) a b).Sheaf (ModuleCat.{0} k))]
   [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
   [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Icc u v)).Sheaf (ModuleCat.{0} k))]

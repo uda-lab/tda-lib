@@ -4477,11 +4477,12 @@ isomorphism from `NormedBand.T k V r` to this convolution on bounded-below compl
 
 In `TDA.Sheaf.ClosedBoxRadius`, `convolutionRestr` applies the scalar kernel restriction
 for nested boxes, and `convolutionZeroIso` identifies the zero-box convolution with the
-identity using its equal input and output legs. The transformations `bandIsoConvolution_restr`,
+identity using its equal input and output legs. The equalities `bandIsoConvolution_restr`,
 `bandIsoConvolution_unit` and `bandIsoConvolution_aug` identify the band restriction, diagonal
-unit and augmentation with these closed-box maps. Successive radius maps compose by
-`convolutionRestr_trans`. Transport of the band compositor gives `convolutionComp`, with
-comparison square `bandIsoConvolution_comp`.
+unit and augmentation with these closed-box maps. The radius maps satisfy the identity and
+composition laws (`convolutionRestr_refl`, `convolutionRestr_trans`) and commute with augmentation
+(`convolutionRestr_aug`). Transport of the band compositor gives `convolutionComp`, with comparison
+square `bandIsoConvolution_comp`.
 
 For a correspondence with input `p` and output `q`,
 `BandConvolution.corrRestr_postcompose_app` commutes restriction past postcomposition of `q`.

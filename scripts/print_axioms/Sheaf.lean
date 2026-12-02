@@ -2959,5 +2959,7 @@ import TDA
 #print axioms TDA.Sheaf.ClosedBoxConvolution.convolutionAug
 #print axioms TDA.Sheaf.ClosedBoxConvolution.bandIsoConvolution_aug
 #print axioms TDA.Sheaf.ClosedBoxConvolution.convolutionRestr_trans
+#print axioms TDA.Sheaf.ClosedBoxConvolution.convolutionRestr_refl
+#print axioms TDA.Sheaf.ClosedBoxConvolution.convolutionRestr_aug
 #print axioms TDA.Sheaf.ClosedBoxConvolution.convolutionComp
 #print axioms TDA.Sheaf.ClosedBoxConvolution.bandIsoConvolution_comp
