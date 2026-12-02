@@ -148,3 +148,5 @@ import TDA.Sheaf.NormedBandComposition
 import TDA.Sheaf.NormedBandWitness
 import TDA.Sheaf.NormedBandDirectImage
 import TDA.Sheaf.NormedBandProperSupport
+import TDA.Sheaf.NormedBandConvolution
+import TDA.Sheaf.NormedBandConvolutionSpecialization
