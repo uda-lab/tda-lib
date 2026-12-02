@@ -4484,6 +4484,11 @@ composition laws (`convolutionRestr_refl`, `convolutionRestr_trans`) and commute
 (`convolutionRestr_aug`). Transport of the band compositor gives `convolutionComp`, with comparison
 square `bandIsoConvolution_comp`.
 
+For the sup norm on `Fin n → ℝ` over a field `k`, `band_aug_composite` in
+`TDA.Sheaf.ClosedBoxAugmentation` states that the inverse of `TComp`, followed by the
+radius-`r` augmentation mapped by `T s` and the radius-`s` augmentation, is the
+radius-`r + s` augmentation on each bounded-below input.
+
 For a correspondence with input `p` and output `q`,
 `BandConvolution.corrRestr_postcompose_app` commutes restriction past postcomposition of `q`.
 `BandConvolution.corrRestrAlong_comp_eq` identifies restrictions along two equal composites

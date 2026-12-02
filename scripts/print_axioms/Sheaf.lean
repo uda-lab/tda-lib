@@ -3097,3 +3097,4 @@ import TDA
 #print axioms TDA.Sheaf.EuclideanOrthantImage.fullyFaithfulPullback
 #print axioms TDA.Sheaf.EuclideanOrthantImage.fullyFaithfulInverseImage
 #print axioms TDA.Sheaf.EuclideanOrthantImage.bandSourceShiftIso
+#print axioms TDA.Sheaf.ClosedBoxConvolution.band_aug_composite
