@@ -2936,6 +2936,10 @@ import TDA
 #print axioms TDA.Sheaf.properSupportImageIsoRestricted
 #print axioms TDA.Sheaf.NormedBand.Witness.congr
 #print axioms TDA.Sheaf.NormedBand.properSupportDirectImageWitness
+#print axioms TDA.Sheaf.mem_properSupportSections_toPt_iff
+#print axioms TDA.Sheaf.RealLineProperSupport.ordinaryH0RealLineIso
+#print axioms TDA.Sheaf.RealLineProperSupport.isZero_compactSupportH0RealLine
+#print axioms TDA.Sheaf.RealLineProperSupport.compactSupportH1RealLineIso
 #print axioms TDA.Sheaf.ClosedBoxConvolution.mem_box_iff_gauge_le
 #print axioms TDA.Sheaf.ClosedBoxConvolution.mem_band_iff_sub_mem_box
 #print axioms TDA.Sheaf.ClosedBoxConvolution.shear

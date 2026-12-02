@@ -134,6 +134,7 @@ import TDA.Sheaf.BandWindowWitness
 import TDA.Sheaf.BandIntervalMVReverse
 import TDA.Sheaf.ProperSupport
 import TDA.Sheaf.DerivedProperSupport
+import TDA.Sheaf.RealLineProperSupport
 import TDA.Sheaf.BandAdditionChain
 import TDA.Sheaf.CorrespondenceComposition
 import TDA.Sheaf.CorrespondenceCompositionTransport

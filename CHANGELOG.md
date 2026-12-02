@@ -8,12 +8,12 @@ cross-version compatibility promise.
 
 ## Unreleased
 
-- `NormedBand.properSupportDirectImageWitness` gives a radius-`r` band witness for maps
-  to a finite-dimensional real normed space with displacement at most `r ≥ 0` on a common
-  closed support of the input cohomology sheaves. Properness of one restriction implies
-  properness of the other by `isProperMap_of_dist_le`. The comparison
-  `properSupportImageIsoRestricted` identifies each proper-support image with the ordinary
-  image of the restriction. Both witness composites are the augmentations at `r + r`.
+- For a constant sheaf on the real line with value `N` on the point, `ordinaryH0RealLineIso`
+  identifies ordinary degree-zero cohomology with `N`. With proper support, degree zero vanishes
+  (`isZero_compactSupportH0RealLine`) and degree one is `N` (`compactSupportH1RealLineIso`).
+  The boundary for the two closed rays gives the latter isomorphism.
+  `mem_properSupportSections_toPt_iff` characterizes properly supported global sections
+  by vanishing of their germs outside a compact subset.
 
 - On `Fin n → ℝ`, `ClosedBoxConvolution.bandIsoConvolution` identifies the sup-norm band
   with convolution by the scalar sheaf of the closed coordinate box. The gauge inequality
@@ -21,6 +21,13 @@ cross-version compatibility promise.
   `mem_band_iff_sub_mem_box`). The `shear` identifies input, output, and nested boxes via
   `shear_input`, `shear_output`, and `incl_shear`. Addition on the support cylinder is proper
   (`isProperMap_output`), giving the proper-support comparison `convolutionIsoCylinder`.
+
+- `NormedBand.properSupportDirectImageWitness` gives a radius-`r` band witness for maps
+  to a finite-dimensional real normed space with displacement at most `r ≥ 0` on a common
+  closed support of the input cohomology sheaves. Properness of one restriction implies
+  properness of the other by `isProperMap_of_dist_le`. The comparison
+  `properSupportImageIsoRestricted` identifies each proper-support image with the ordinary
+  image of the restriction. Both witness composites are the augmentations at `r + r`.
 
 - For two principal births in the plane, the coordinate witness threshold is the sup norm
   of their difference, including equality. Their Euclidean inverse images are constant sheaves
