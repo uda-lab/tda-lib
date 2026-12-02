@@ -12,6 +12,7 @@ import TDA.Sheaf.OrthantClippingExamples
 import TDA.Sheaf.OrthantInverseTranslationExamples
 import TDA.Sheaf.EuclideanOrthantImageExamples
 import TDA.Sheaf.ClosedBoxConvolutionExamples
+import TDA.Sheaf.OrthantBandSourceShiftExamples
 import TDA.Sheaf.ClosedBoxCornerImageExamples
 import TDA.Sheaf.ClosedBoxCornersExamples
 import TDA.Sheaf.ClosedBoxRadiusExamples

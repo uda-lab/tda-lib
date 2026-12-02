@@ -210,8 +210,9 @@ private theorem germ_eq_of_germ_unit_eq {z : X} {O O' : Opens Y} (h : f z ∈ O)
   rw [stalkPullbackSheafIso_unit, stalkPullbackSheafIso_unit]
   exact he
 
-/-- A local representative of a section of `f⁻¹ G` near `z`. -/
-private theorem exists_rep {W : Opens X}
+/-- On a neighborhood of each point, a pullback section is the restriction of a section
+from an open neighborhood of its image. -/
+theorem exists_pullback_section_representative {W : Opens X}
     (t : ((TopCat.Sheaf.pullback (ModuleCat.{0} k) f).obj G).presheaf.obj (op W)) {z : X}
     (hz : z ∈ W) :
     ∃ (O : Opens Y) (_ : f z ∈ O) (σ : G.presheaf.obj (op O)) (N : Opens X) (_ : z ∈ N)
@@ -258,7 +259,7 @@ theorem surjective_pullbackUnitRes {W : Opens X} {B : Opens Y} (hWB : W ≤ (Ope
     Function.Surjective (pullbackUnitRes k f G hWB).hom := by
   intro t
   -- Representatives at every point of `W`.
-  have hrep := fun z : W => exists_rep k f G t z.2
+  have hrep := fun z : W => exists_pullback_section_representative k f G t z.2
   choose O hO σ N hzN hNW hNO hN using hrep
   -- On `N z`, the unit image of `σ z` has the germs of `t`.
   have hloc : ∀ (z : W) (w : X) (hw : w ∈ N z),

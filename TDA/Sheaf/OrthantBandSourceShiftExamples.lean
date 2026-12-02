@@ -1,0 +1,30 @@
+import TDA.Sheaf.OrthantBandSourceShift
+import TDA.Sheaf.OrthantPullbackFullyFaithful
+
+/-! # Recovery of image maps and the radius-zero source transition -/
+
+noncomputable section
+
+open CategoryTheory TopCat DerivedCategory
+open scoped NNReal
+
+namespace TDA.Sheaf.EuclideanOrthantImage
+
+open OrthantSheaf NormedBand
+
+attribute [local instance] HasDerivedCategory.standard
+variable (k : Type) [Field k]
+
+/-- A Euclidean map between two inverse images in dimension three recovers its orthant map. -/
+example {F G : (orthantSpace 3).Sheaf (ModuleCat.{0} k)}
+    (f : (inverseImage 3 k).obj F ⟶ (inverseImage 3 k).obj G) :
+    (inverseImage 3 k).map ((fullyFaithfulInverseImage 3 k).preimage f) = f :=
+  (fullyFaithfulInverseImage 3 k).map_preimage f
+
+/-- At positive radius, the plane band is the inverse image of the orthant source shift. -/
+example (F : (orthantSpace 2).Sheaf (ModuleCat.{0} k)) :
+    ((inverseImage 2 k ⋙ T k (Fin 2 → ℝ) 1).obj F) ≅
+      ((sourceShift (ModuleCat.{0} k) 1 ⋙ inverseImage 2 k).obj F) :=
+  (bandSourceShiftIso 2 k 1).app F
+
+end TDA.Sheaf.EuclideanOrthantImage

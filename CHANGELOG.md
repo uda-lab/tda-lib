@@ -13,11 +13,6 @@ cross-version compatibility promise.
   `convolutionDirectImageWitness` and `convolutionProperSupportDirectImageWitness` give the
   ordinary and proper-support direct-image applications.
 
-- In finite real dimension, `NormedBand.convolutionCompPlus` composes two closed-ball
-  convolutions at nonnegative radii. The map uses proper base change and restriction along
-  addition of the two increments. `bandIsoConvolutionPlus_comp` identifies it with the band
-  composition isomorphism.
-
 - For each Euclidean inverse image of an orthant sheaf, restriction of the closed-box
   correspondence to its lower corner is invertible (`isIso_cornerEvaluation_inverseImage`).
   The proof contracts the box along its ordered segments. The correspondence lemmas
@@ -33,6 +28,20 @@ cross-version compatibility promise.
   `specializes_toOrthant`, `upperInput`, `specializes_lower` and
   `isIso_lower_restriction` establish the lower-corner comparison. The image-class
   conclusion is `isIso_cornerEvaluation_of_mem_essImage`.
+
+- The inverse-image functor on ordinary positive-orthant sheaves is fully faithful
+  (`fullyFaithfulPullback`); its degree-zero derived image is fully faithful as well
+  (`fullyFaithfulInverseImage`). The local-section theorem
+  `exists_pullback_section_representative` supports the stalk argument. The germ maps
+  `germAtGeneralization` and `isLocallyConstant_germAtGeneralization` track sections along
+  continuous families; `germ_eq_zero_of_le` propagates vanishing and `exists_lower_mem`
+  supplies strictly lower points in Euclidean open sets. Over a field, `bandSourceShiftIso`
+  identifies the finite-radius band with the inverse image of the orthant source shift.
+
+- In finite real dimension, `NormedBand.convolutionCompPlus` composes two closed-ball
+  convolutions at nonnegative radii. The map uses proper base change and restriction along
+  addition of the two increments. `bandIsoConvolutionPlus_comp` identifies it with the band
+  composition isomorphism.
 
 - For sup-norm boxes on finite coordinate space, `cornerEvaluation` restricts the band
   to the graph of its lower corner. Two successive evaluations factor through the band
