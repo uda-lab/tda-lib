@@ -8,16 +8,21 @@ cross-version compatibility promise.
 
 ## Unreleased
 
-- Over a field, `NormedBand.bandIsoConvolutionPlus` identifies the band functor of a proper
-  normed additive commutative group with convolution by the constant sheaf on a closed ball.
-  The comparison respects scalar restriction and augmentation. In finite real dimension its
-  cohomological amplitude is bounded by `[0, finrank ℝ E]`.
+- In finite real dimension, `NormedBand.convolutionCompPlus` composes two closed-ball
+  convolutions at nonnegative radii. The map uses proper base change and restriction along
+  addition of the two increments. `bandIsoConvolutionPlus_comp` identifies it with the band
+  composition isomorphism.
 
 - A `EuclideanOrthantImage.Presentation` identifies a Euclidean object with the degree-zero
   inverse image of an orthant quotient and requires proper addition on its closed support
   times the positive orthant. The criterion `hasProperImagePresentation_iff` tests compactness
   of lower clippings. The images of the plane line module and zero have empty support and
   admit `imageWitness_lineModule_zero` at every radius. The raw modules admit no witness at zero.
+
+- Over a field, `NormedBand.bandIsoConvolutionPlus` identifies the band functor of a proper
+  normed additive commutative group with convolution by the constant sheaf on a closed ball.
+  The comparison respects scalar restriction and augmentation. In finite real dimension its
+  cohomological amplitude is bounded by `[0, finrank ℝ E]`.
 
 - For a constant sheaf on the real line with value `N` on the point, `ordinaryH0RealLineIso`
   identifies ordinary degree-zero cohomology with `N`. With proper support, degree zero vanishes

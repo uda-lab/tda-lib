@@ -155,3 +155,4 @@ import TDA.Sheaf.NormedBandDirectImage
 import TDA.Sheaf.NormedBandProperSupport
 import TDA.Sheaf.NormedBandConvolution
 import TDA.Sheaf.NormedBandConvolutionSpecialization
+import TDA.Sheaf.NormedBandConvolutionProduct
