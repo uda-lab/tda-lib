@@ -3089,3 +3089,11 @@ import TDA
 #print axioms TDA.Sheaf.NormedBand.realConvolutionWitnessEquiv
 #print axioms TDA.Sheaf.NormedBand.realConvolutionWitnessEquiv_apply
 #print axioms TDA.Sheaf.NormedBand.realConvolutionWitnessEquiv_maps
+#print axioms TDA.Sheaf.exists_pullback_section_representative
+#print axioms TDA.Sheaf.germAtGeneralization
+#print axioms TDA.Sheaf.isLocallyConstant_germAtGeneralization
+#print axioms TDA.Sheaf.EuclideanOrthantImage.germ_eq_zero_of_le
+#print axioms TDA.Sheaf.EuclideanOrthantImage.exists_lower_mem
+#print axioms TDA.Sheaf.EuclideanOrthantImage.fullyFaithfulPullback
+#print axioms TDA.Sheaf.EuclideanOrthantImage.fullyFaithfulInverseImage
+#print axioms TDA.Sheaf.EuclideanOrthantImage.bandSourceShiftIso

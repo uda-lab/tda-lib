@@ -4538,6 +4538,22 @@ inverse image of any ordinary orthant sheaf.
 `isIso_cornerEvaluation_of_mem_essImage` transports it to each object isomorphic to the
 degree-zero Euclidean inverse image of an orthant quotient.
 
+### Morphisms and shifts of Euclidean inverse images
+
+`StalkPullback.exists_pullback_section_representative` represents each section of an
+inverse image locally by a section near the image point. For an ordinary orthant sheaf of
+modules over a ring, `EuclideanOrthantImage.fullyFaithfulPullback` recovers a sheaf map from
+its Euclidean inverse image. `fullyFaithfulInverseImage` gives the same result in the
+bounded-below derived category for degree-zero inverse images. The proof uses
+`germAtGeneralization` to transport germs of a pullback section to a fixed target stalk;
+`isLocallyConstant_germAtGeneralization` states its local constancy on continuous families
+whose images specialize from that point. On coordinate order intervals,
+`germ_eq_zero_of_le` propagates vanishing, and `exists_lower_mem` supplies a strictly lower
+point inside a Euclidean open set.
+
+Over a field, `bandSourceShiftIso` identifies the band of radius `r` on a Euclidean inverse
+image with the inverse image of the orthant source shift at `r`.
+
 ### Euclidean images of orthant sheaves
 
 For a ring `k`, `EuclideanOrthantImage.toOrthant` is the identity from Euclidean coordinate
