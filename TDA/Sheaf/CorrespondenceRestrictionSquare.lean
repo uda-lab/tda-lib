@@ -62,7 +62,8 @@ variable (k : Type) [Ring k] {A B C X Y : TopCat.{0}}
   [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
   [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} k))]
 
-private theorem corrRestrTo_comp (i : A ⟶ B) (j : B ⟶ C)
+/-- Two successive restrictions with identified legs equal restriction along the composite. -/
+theorem corrRestrAlong_comp (i : A ⟶ B) (j : B ⟶ C)
     (p : C ⟶ X) (q : C ⟶ Y) (p' : B ⟶ X) (q' : B ⟶ Y)
     (p'' : A ⟶ X) (q'' : A ⟶ Y)
     (hp : j ≫ p = p') (hq : j ≫ q = q')
@@ -77,7 +78,8 @@ private theorem corrRestrTo_comp (i : A ⟶ B) (j : B ⟶ C)
   simp only [corrRestrAlong, corrCast, eqToHom_refl, Category.comp_id]
   exact corrRestr_comp k i j p q
 
-private theorem corrRestrTo_congr {i j : A ⟶ B} (h : i = j)
+/-- Equal maps of correspondences induce equal restrictions after identifying the legs. -/
+theorem corrRestrAlong_congr {i j : A ⟶ B} (h : i = j)
     (p : B ⟶ X) (q : B ⟶ Y) (p' : A ⟶ X) (q' : A ⟶ Y)
     (hi : i ≫ p = p') (hj : i ≫ q = q') (ki : j ≫ p = p') (kj : j ≫ q = q') :
     corrRestrAlong k i p q hi hj = corrRestrAlong k j p q ki kj := by
@@ -97,9 +99,9 @@ theorem corrRestrAlong_comp_eq {D : TopCat.{0}}
     (hu' : i' ≫ p' = u) (hv' : i' ≫ q' = v) :
     corrRestrAlong k j r t hr ht ≫ corrRestrAlong k i p q hu hv =
       corrRestrAlong k j' r t hr' ht' ≫ corrRestrAlong k i' p' q' hu' hv' := by
-  have h₁ := corrRestrTo_comp k i j r t p q u v hr ht hu hv
-  have h₂ := corrRestrTo_comp k i' j' r t p' q' u v hr' ht' hu' hv'
-  have h₃ := corrRestrTo_congr k h r t u v
+  have h₁ := corrRestrAlong_comp k i j r t p q u v hr ht hu hv
+  have h₂ := corrRestrAlong_comp k i' j' r t p' q' u v hr' ht' hu' hv'
+  have h₃ := corrRestrAlong_congr k h r t u v
     (by rw [Category.assoc, hr, hu]) (by rw [Category.assoc, ht, hv])
     (by rw [Category.assoc, hr', hu']) (by rw [Category.assoc, ht', hv'])
   exact h₁.trans (h₃.trans h₂.symm)

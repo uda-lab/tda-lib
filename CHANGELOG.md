@@ -18,6 +18,22 @@ cross-version compatibility promise.
   addition of the two increments. `bandIsoConvolutionPlus_comp` identifies it with the band
   composition isomorphism.
 
+- For each Euclidean inverse image of an orthant sheaf, restriction of the closed-box
+  correspondence to its lower corner is invertible (`isIso_cornerEvaluation_inverseImage`).
+  The proof contracts the box along its ordered segments. The correspondence lemmas
+  `isIso_restrict_section` and `restrict_section_factors` compute restrictions along a
+  deformation and along any second section. The API includes `pushforwardSpecializes`,
+  `pushforwardSpecializes_refl`, `pushforwardSpecializes_trans`, `pullbackSpecializes`,
+  `pullbackSpecializes_refl`, `pullbackSpecializes_trans`, `conjugate_leftAdjointUniq`,
+  `pullbackSpecializes_comp`, `pullbackSpecializesPlus`, `pullbackSpecializesPlus_refl`,
+  `pullbackSpecializesPlus_trans` and `pullbackSpecializesPlus_comp`.
+  `specializeInput`, `isIso_restrictAlong`, `corrPullbackInputIso`,
+  `corrRestr_pullbackInput_app`, `corrRestrAlong_pullbackInput_app`,
+  `corrRestrAlong_comp` and `corrRestrAlong_congr` support restrictions of correspondences;
+  `specializes_toOrthant`, `upperInput`, `specializes_lower` and
+  `isIso_lower_restriction` establish the lower-corner comparison. The image-class
+  conclusion is `isIso_cornerEvaluation_of_mem_essImage`.
+
 - For sup-norm boxes on finite coordinate space, `cornerEvaluation` restricts the band
   to the graph of its lower corner. Two successive evaluations factor through the band
   compositor and the lower corner at the sum radius (`iteratedCornerEvaluation_eq`).

@@ -25,6 +25,9 @@ import TDA.Sheaf.OrthantClipping
 import TDA.Sheaf.OrthantInverseTranslation
 import TDA.Sheaf.EuclideanOrthantImage
 import TDA.Sheaf.ClosedBoxConvolution
+import TDA.Sheaf.InverseImageSpecialization
+import TDA.Sheaf.CorrespondenceSection
+import TDA.Sheaf.ClosedBoxCornerImage
 import TDA.Sheaf.ClosedBoxCorners
 import TDA.Sheaf.ClosedBoxRadius
 import TDA.Sheaf.OrthantBirthFixture
