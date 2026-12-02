@@ -319,4 +319,89 @@ theorem boxBirthIso_inv_restr (a : Plane) {r s : ℝ≥0} (h : r ≤ s) :
   exact (congrArg (· ≫ _) (boxLift_eq_inv k s a)).symm.trans
     ((boxLift_restr k a h).trans (congrArg (_ ≫ ·) (boxLift_eq_inv k r a)))
 
+private theorem boxLiftOrd_inclusion (r : ℝ≥0) {a b : Plane} (h : a ≤ b)
+    (ht : shiftBirth r a ≤ shiftBirth r b) :
+    boxLiftOrd k r b ≫ (PB[p Plane r] ⋙ PF[q Plane r]).map (inclusionMap k h) =
+      inclusionMap k ht ≫ boxLiftOrd k r a := by
+  let p := NormedBand.p Plane r
+  let q := NormedBand.q Plane r
+  let i := strictOpen_antitone ht
+  let j := strictOpen_antitone h
+  let V := strictOpen (shiftBirth r b)
+  have eval (x : Plane) : (boxLiftOrd k r x).hom.app _ (openGenerator k (shiftBirth r x)) =
+      pullbackUnitRes k p (openBirth k x) (band_le_birth r x) (openGenerator k x) :=
+    classify_generator k _ _
+  have nat := ConcreteCategory.congr_hom
+    (pullbackUnitRes_naturality k p (inclusionMap k h) (band_le_birth r b)) (openGenerator k b)
+  have res := ConcreteCategory.congr_hom
+    (pullbackUnitRes_map k p (openBirth k a) (band_le_birth r a) (band_le_birth r b)
+      ((Opens.map q).monotone i) j) (openGenerator k a)
+  have n := ConcreteCategory.congr_hom ((boxLiftOrd k r a).hom.naturality (homOfLE i).op)
+    (openGenerator k (shiftBirth r a))
+  apply openBirth_hom_ext
+  change ((PB[p]).map (inclusionMap k h)).hom.app _ ((boxLiftOrd k r b).hom.app _ _) =
+    (boxLiftOrd k r a).hom.app (op V) ((inclusionMap k ht).hom.app _ _)
+  rw [inclusionMap_generator, eval]
+  change (boxLiftOrd k r a).hom.app (op V) ((openBirth k _).presheaf.map _ _) =
+    ((PB[p]).obj (openBirth k a)).presheaf.map _ ((boxLiftOrd k r a).hom.app _ _) at n
+  rw [n, eval]
+  change (pullbackUnitRes k p (openBirth k a) _) ((inclusionMap k h).hom.app _ _) = _ at nat
+  rw [inclusionMap_generator] at nat
+  exact nat.symm.trans res.symm
+
+private theorem paste_mapped_square {C D : Type*} [Category* C] [Category* D] (R : C ⥤ D)
+    {P Q P' Q' : C} {X Y : D} {u : P ⟶ Q} {v : P' ⟶ Q'} {f : P ⟶ P'} {g : Q ⟶ Q'}
+    {e : X ⟶ R.obj P} {e' : Y ⟶ R.obj P'} {n : X ⟶ Y}
+    {l : X ⟶ R.obj Q} {m : Y ⟶ R.obj Q'}
+    (hl : e ≫ R.map u = l) (hm : e' ≫ R.map v = m)
+    (hn : n ≫ e' = e ≫ R.map f) (hf : f ≫ v = u ≫ g) : n ≫ m = l ≫ R.map g := by
+  subst l m
+  rw [← Category.assoc, hn, Category.assoc, ← R.map_comp, hf, R.map_comp, Category.assoc]
+
+private theorem boxLiftDerived_naturality {X Y Z : TopCat.{0}} (p : X ⟶ Z) (q : X ⟶ Y)
+    {A B : Sh[Z]} (f : A ⟶ B) :
+    (single[Y]).map ((PB[p] ⋙ PF[q]).map f) ≫ boxLiftDerived k p q B =
+      boxLiftDerived k p q A ≫
+        (pullbackPlus k p ⋙ pushforwardPlus k q).map ((single[Z]).map f) := by
+  let c := singleRightDerivedFunctorPlusComparison (PB[p]) 0
+  let d := singleRightDerivedFunctorPlusComparison (PF[q]) 0
+  let R := pushforwardPlus k q
+  have e : (single[Y]).map ((PB[p] ⋙ PF[q]).map f) ≫ d.app ((PB[p]).obj B) =
+      d.app ((PB[p]).obj A) ≫ R.map ((single[X]).map ((PB[p]).map f)) := d.naturality _
+  have g : (single[X]).map ((PB[p]).map f) ≫ c.app B =
+      c.app A ≫ (pullbackPlus k p).map ((single[Z]).map f) := c.naturality f
+  exact paste_mapped_square R (boxLiftDerived_fac k p q A) (boxLiftDerived_fac k p q B) e g
+
+private theorem boxLift_inclusion (r : ℝ≥0) {a b : Plane} (h : a ≤ b)
+    (ht : shiftBirth r a ≤ shiftBirth r b) :
+    boxLift k r b ≫ (T k Plane r).map ((single[space Plane]).map (inclusionMap k h)) =
+      (single[space Plane]).map (inclusionMap k ht) ≫ boxLift k r a := by
+  exact paste_restr (single[space Plane]) (boxLiftOrd k r b)
+    ((PB[p Plane r] ⋙ PF[q Plane r]).map (inclusionMap k h)) (inclusionMap k ht)
+    (boxLiftOrd k r a) (boxLiftDerived k (p Plane r) (q Plane r) _)
+    ((T k Plane r).map ((single[space Plane]).map (inclusionMap k h)))
+    (boxLiftDerived k (p Plane r) (q Plane r) _)
+    (boxLiftDerived_naturality k _ _ (inclusionMap k h)).symm (boxLiftOrd_inclusion k r h ht)
+
+private theorem square_of_inverse_lifts {C : Type*} [Category* C]
+    {A B U V : C} (i : A ≅ U) (j : B ≅ V) (f : A ⟶ B) (g : U ⟶ V)
+    {u : U ⟶ A} {v : V ⟶ B} (hu : u = i.inv) (hv : v = j.inv)
+    (h : u ≫ f = g ≫ v) : f ≫ j.hom = i.hom ≫ g := by
+  subst u v
+  apply (cancel_epi i.inv).mp
+  rw [Iso.inv_hom_id_assoc, ← Category.assoc, h, Category.assoc, Iso.inv_hom_id, Category.comp_id]
+
+/-- Under the two box birth isomorphisms, the band transform of an inclusion of strict
+orthants is the inclusion of the two translated strict orthants. -/
+theorem boxBirthIso_hom_inclusion (r : ℝ≥0) {a b : Plane} (h : a ≤ b) :
+    (T k Plane r).map ((single[space Plane]).map (inclusionMap k h)) ≫ (boxBirthIso k r a).hom =
+      (boxBirthIso k r b).hom ≫ (single[space Plane]).map (inclusionMap k
+        (a := fun i => b i + r) (b := fun i => a i + r)
+        (fun i => add_le_add (h i) (le_refl (r : ℝ)))) := by
+  have ht : shiftBirth r a ≤ shiftBirth r b := fun i => add_le_add (h i) (le_refl (r : ℝ))
+  exact square_of_inverse_lifts (boxBirthIso k r b) (boxBirthIso k r a)
+    ((T k Plane r).map ((single[space Plane]).map (inclusionMap k h)))
+    ((single[space Plane]).map (inclusionMap k ht)) (boxLift_eq_inv k r b) (boxLift_eq_inv k r a)
+    (boxLift_inclusion k r h ht)
+
 end TDA.Sheaf.OrthantBirthFixture

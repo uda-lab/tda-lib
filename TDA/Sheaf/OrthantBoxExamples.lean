@@ -107,4 +107,15 @@ example :
         (intoScalar k (0 : Plane)) :=
   boxGenerator_intoScalar k 1 (a := 0) (b := 1) (fun i => by norm_num)
 
+/-- At radius one, the inclusion from birth one to birth zero translates both endpoints by one. -/
+example :
+    let S := DerivedCategory.Plus.singleFunctor ((space Plane).Sheaf (ModuleCat.{0} k)) 0
+    let h : (0 : Plane) ≤ 1 := fun _ => zero_le_one
+    (T k Plane 1).map (S.map (inclusionMap k h)) ≫ (boxBirthIso k 1 0).hom =
+      (boxBirthIso k 1 1).hom ≫ S.map (inclusionMap k
+        (a := fun i => (1 : Plane) i + ((1 : ℝ≥0) : ℝ))
+        (b := fun i => (0 : Plane) i + ((1 : ℝ≥0) : ℝ))
+        (fun i => add_le_add (h i) le_rfl)) :=
+  boxBirthIso_hom_inclusion k 1 (a := 0) (b := 1) (fun _ => zero_le_one)
+
 end TDA.Sheaf.OrthantBoxExamples
