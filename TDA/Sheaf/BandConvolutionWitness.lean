@@ -66,7 +66,9 @@ structure ConvolutionWitnessData {D : Type*} [Category* D] {C C₂ : D ⥤ D}
   hom_inv : product.inv.app F ≫ C.map hom ≫ inv = augmentation.app F
   inv_hom : product.inv.app G ≫ C.map inv ≫ hom = augmentation.app G
 
-private def transportWitnessData {D : Type*} [Category* D] {T C T₂ C₂ : D ⥤ D}
+/-- Transport convolution witnesses through natural isomorphisms commuting with the
+product and augmentation. -/
+def ConvolutionWitnessData.equivOfIso {D : Type*} [Category* D] {T C T₂ C₂ : D ⥤ D}
     (e : T ≅ C) (E : T₂ ≅ C₂) (ν : T ⋙ T ≅ T₂) (μ : C ⋙ C ≅ C₂)
     (α : T₂ ⟶ 𝟭 D) (β : C₂ ⟶ 𝟭 D)
     (product : ν.hom ≫ E.hom = (e.hom ◫ e.hom) ≫ μ.hom)
@@ -155,7 +157,8 @@ private def bandWitnessView : Witness k hr F G ≃
 /-- Transport both radius-`r` witness maps across the comparison. -/
 def convolutionWitnessEquiv : Witness k hr F G ≃ ConvolutionWitness k hr F G :=
   bandWitnessView.trans
-    (transportWitnessData (bandIsoConvolutionPlus k r) (bandIsoConvolutionPlus k (r + r))
+    (ConvolutionWitnessData.equivOfIso (bandIsoConvolutionPlus k r)
+      (bandIsoConvolutionPlus k (r + r))
       (TComp k hr hr) (convolutionCompPlus k hr hr) (aug k (add_nonneg hr hr))
       (convolutionAug k (add_nonneg hr hr))
       (bandIsoConvolutionPlus_comp k hr hr) (bandIsoConvolutionPlus_aug k (add_nonneg hr hr)) F G)
@@ -207,7 +210,8 @@ private def bandWitnessViewBounded : WitnessB k hr F G ≃
 /-- Transport both radius-`r` witness maps across the comparison. -/
 def convolutionWitnessBoundedEquiv : WitnessB k hr F G ≃ ConvolutionWitnessBounded k hr F G :=
   bandWitnessViewBounded.trans
-    (transportWitnessData (bandIsoConvolutionBounded k r) (bandIsoConvolutionBounded k (r + r))
+    (ConvolutionWitnessData.equivOfIso (bandIsoConvolutionBounded k r)
+      (bandIsoConvolutionBounded k (r + r))
       (TCompB k hr hr) (convolutionCompBounded k hr hr) (augB k (add_nonneg hr hr))
       (convolutionAugBounded k (add_nonneg hr hr))
       (bandIsoConvolutionBounded_comp k hr hr)

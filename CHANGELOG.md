@@ -8,6 +8,11 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- For field coefficients, `NormedBand.convolutionWitnessEquiv` identifies each band witness
+  with a closed-ball convolution witness, with both equations at twice the radius.
+  `convolutionDirectImageWitness` and `convolutionProperSupportDirectImageWitness` give the
+  ordinary and proper-support direct-image applications.
+
 - In finite real dimension, `NormedBand.convolutionCompPlus` composes two closed-ball
   convolutions at nonnegative radii. The map uses proper base change and restriction along
   addition of the two increments. `bandIsoConvolutionPlus_comp` identifies it with the band
