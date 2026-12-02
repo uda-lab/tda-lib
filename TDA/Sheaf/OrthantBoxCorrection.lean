@@ -85,6 +85,22 @@ lower-corner isomorphism, and applies the diagonal isomorphism. -/
 def thetaInv (x : Plane) : derivedOpenBirth k x ⟶ derivedOpenBirth k x :=
   zeroEndpoint k x ≫ zeroCornerInv k x ≫ zeroBandHom k x
 
+private theorem close_diagonal {C : Type*} [Category* C] {A B V : C}
+    (p : A ⟶ B) (q : B ⟶ V) (u u' : V ⟶ A) (hu : u = u') (i : B ⟶ A)
+    (c : A ⟶ A) (hc : c = p ≫ q ≫ u) (hd : q ≫ u' = i) (hi : p ≫ i = 𝟙 A) :
+    c = 𝟙 A := by
+  rw [hc, hu, hd, hi]
+
+/-- The correction at a plane birth is the identity. -/
+theorem thetaInv_eq_id (x : Plane) : thetaInv k x = 𝟙 (derivedOpenBirth k x) := by
+  have h : x ≤ shifted 0 x := (shifted_zero x).ge
+  exact close_diagonal (A := derivedOpenBirth k x) (B := derivedOpenBirth k (shifted 0 x))
+    (V := (T k Plane 0).obj (derivedOpenBirth k x))
+    (zeroEndpoint k x) (zeroCornerInv k x) (zeroBandHom k x)
+    ((T0Iso k Plane).hom.app (derivedOpenBirth k x)) (zeroBandHom_eq k x)
+    (derivedBirthInclusion k h) (thetaInv k x) rfl (boxBirthIso_inv_zero k x)
+    ((map_inclusion_comp k (shifted_zero x).le h).trans (map_inclusion_eq k (rfl : x = x)))
+
 private theorem zeroEndpoint_isIso (x : Plane) : IsIso (zeroEndpoint k x) :=
   isIso_equal_inclusion k (shifted_zero x).symm
 

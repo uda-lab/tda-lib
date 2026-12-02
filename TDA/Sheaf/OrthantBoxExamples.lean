@@ -139,4 +139,12 @@ example : Nonempty (Witness k Plane (show (0 : ℝ) ≤ 1 by norm_num)
     (derivedOpenBirth k 0) (derivedOpenBirth k 1)) :=
   (nonempty_boxWitness_iff k 1 0 1).2 (by simp)
 
+/-- At the sup-norm threshold the two box generators give a witness from zero to one. -/
+example : Witness k Plane (show (0 : ℝ) ≤ 1 by norm_num)
+    (derivedOpenBirth k 0) (derivedOpenBirth k 1) := by
+  have h : ‖(0 : Plane) - 1‖ ≤ ((1 : ℝ≥0) : ℝ) := by simp
+  let pair := boxGeneratorPair k 1 h
+  have eqs := boxGeneratorPair_witness_equations k 1 h
+  exact ⟨pair.1, pair.2, eqs.1, eqs.2⟩
+
 end TDA.Sheaf.OrthantBoxExamples

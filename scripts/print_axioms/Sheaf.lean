@@ -2997,6 +2997,13 @@ import TDA
 #print axioms TDA.Sheaf.NormedBand.bandIsoConvolutionPlus_eq_box
 #print axioms TDA.Sheaf.NormedBand.convolutionRestr_real
 #print axioms TDA.Sheaf.NormedBand.convolutionZeroIso_real
+#print axioms TDA.Sheaf.NormedBand.p_eq_q_of_eq_zero
+#print axioms TDA.Sheaf.NormedBand.T0IsoOfEq
+#print axioms TDA.Sheaf.NormedBand.T0IsoOfEq_zero
+#print axioms TDA.Sheaf.NormedBand.aug_eq_T0IsoOfEq_hom
+#print axioms TDA.Sheaf.OrthantBirthFixture.boxBirthIso_inv_zero
+#print axioms TDA.Sheaf.OrthantBirthFixture.thetaInv_eq_id
+#print axioms TDA.Sheaf.OrthantBirthFixture.boxGeneratorPair_witness_equations
 #print axioms TDA.Sheaf.EuclideanOrthantImage.inverseImage
 #print axioms TDA.Sheaf.EuclideanOrthantImage.ofModule
 #print axioms TDA.Sheaf.EuclideanOrthantImage.isGE_isLE_of_mem_essImage
