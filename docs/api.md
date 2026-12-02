@@ -4503,6 +4503,41 @@ by the two distance bounds (`middle_eq_lower`). On each complex,
 by evaluation along the endpoint of this chain. In dimension two these maps specialize
 to the lower-corner maps of a strict plane birth.
 
+### Lower-corner evaluation on Euclidean inverse images
+
+For continuous maps `f, g : X ⟶ Y` with `g x ⤳ f x` at every point,
+`pushforwardSpecializes` restricts sections and `pullbackSpecializes` gives the
+corresponding map of inverse images. Both preserve reflexive and transitive
+specializations. `pullbackSpecializesPlus` gives the bounded-below derived map.
+`pullbackSpecializes_comp` and `pullbackSpecializesPlus_comp` identify these maps after
+composition with another inverse image. The restriction maps satisfy
+`pushforwardSpecializes_refl`, `pushforwardSpecializes_trans`,
+`pullbackSpecializes_refl`, `pullbackSpecializes_trans`,
+`pullbackSpecializesPlus_refl` and `pullbackSpecializesPlus_trans`.
+`conjugate_leftAdjointUniq` identifies the mate of the canonical isomorphism between
+left adjoints.
+
+In a correspondence with fixed output, `specializeInput` specializes its input leg.
+`isIso_restrict_section` applies to a deformation from projection to the graph of a section
+to the identity. The deformation fixes outputs, the input moves by specialization,
+and the parameter projection has invertible derived unit. Under these hypotheses restriction
+to the section is invertible. If all inputs specialize to the lower graph,
+`restrict_section_factors` computes restriction to another section through the lower graph.
+`isIso_restrictAlong` transports invertibility across identified legs.
+`corrPullbackInputIso` composes an inverse image with the input leg.
+`corrRestr_pullbackInput_app` and `corrRestrAlong_pullbackInput_app` give its compatibility
+with restriction. `corrRestrAlong_comp` composes restrictions along identified legs, and
+`corrRestrAlong_congr` identifies restrictions along equal maps.
+
+Over a field, the closed box contracts to its lower corner along the coordinatewise affine
+segment. `ClosedBoxConvolution.isIso_lower_restriction` gives an invertible restriction for
+the correspondence with orthant input. `specializes_toOrthant` states the coordinatewise
+specialization relation; `upperInput` and `specializes_lower` give it for the band input
+and lower graph. `isIso_cornerEvaluation_inverseImage` gives the component on the Euclidean
+inverse image of any ordinary orthant sheaf.
+`isIso_cornerEvaluation_of_mem_essImage` transports it to each object isomorphic to the
+degree-zero Euclidean inverse image of an orthant quotient.
+
 ### Euclidean images of orthant sheaves
 
 For a ring `k`, `EuclideanOrthantImage.toOrthant` is the identity from Euclidean coordinate
