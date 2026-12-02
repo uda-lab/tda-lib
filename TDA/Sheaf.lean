@@ -11,6 +11,8 @@ import TDA.Sheaf.RealLine
 import TDA.Sheaf.DerivedPlus
 import TDA.Sheaf.SheafTensor
 import TDA.Sheaf.ClosedExternalTensor
+import TDA.Sheaf.CorrespondenceRestrictionSquare
+import TDA.Sheaf.ClosedKernelImage
 import TDA.Sheaf.BandConvolution
 import TDA.Sheaf.BandConvolutionComparison
 import TDA.Sheaf.AlternatingHeredity
@@ -149,3 +151,5 @@ import TDA.Sheaf.NormedBandComposition
 import TDA.Sheaf.NormedBandWitness
 import TDA.Sheaf.NormedBandDirectImage
 import TDA.Sheaf.NormedBandProperSupport
+import TDA.Sheaf.NormedBandConvolution
+import TDA.Sheaf.NormedBandConvolutionSpecialization
