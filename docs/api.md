@@ -7291,7 +7291,8 @@ ordinary direct-image germ supports at an image point of an embedding.
 with proper support on `D⁺`, and `pushforwardWithProperSupportPlusToPushforward`
 is its natural map into derived ordinary direct image. For a proper map,
 `pushforwardWithProperSupportPlusIsoPushforward` gives the isomorphism induced
-by that map.
+by that map. The bound `F.IsGE n` gives `((pushforwardWithProperSupportPlus k f).obj F).IsGE n`
+by `isGE_rightDerivedFunctorPlus_obj`.
 
 For a closed embedding `i : S ⟶ X` and a continuous map `f : X ⟶ Y`,
 `pushforwardWithProperSupportCompClosedEmbeddingIso` identifies
@@ -7309,6 +7310,23 @@ For a complex whose cohomology stalks vanish outside the image of `i`,
 `isIso_derivedUnit_of_closedSupport` identifies that complex with the direct
 image of its inverse image. The resulting invertibility of the canonical
 map is `isIso_pushforwardWithProperSupportPlusToPushforward_of_closedSupport`.
+
+### The constant sheaf on the real line over a point
+
+Let `p : realLine ⟶ pt` and let `F` be the constant sheaf on ℝ with coefficient sheaf
+`N : pt.Sheaf (ModuleCat k)`, placed in degree zero. For a global section,
+`mem_properSupportSections_toPt_iff` identifies proper support over the point with vanishing
+of all germs outside some compact subset of the source.
+
+| Cohomology sheaf on the point | Value | Declaration in `RealLineProperSupport` |
+| --- | --- | --- |
+| `H⁰(Rp_* F)` | `N` | `ordinaryH0RealLineIso` |
+| `H⁰(Rp_! F)` | zero | `isZero_compactSupportH0RealLine` |
+| `H¹(Rp_! F)` | `N` | `compactSupportH1RealLineIso` |
+
+The degree-one identification is the inverse of the connecting isomorphism from the
+intersection of the two closed rays. With rational coefficients the two copies of `N`
+have global sections ℚ, and the canonical comparison `Rp_! F ⟶ Rp_* F` fails to be invertible.
 
 ## Constant sheaves on locally closed intervals
 

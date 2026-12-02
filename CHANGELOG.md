@@ -8,6 +8,13 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- For a constant sheaf on the real line with value `N` on the point, `ordinaryH0RealLineIso`
+  identifies ordinary degree-zero cohomology with `N`. With proper support, degree zero vanishes
+  (`isZero_compactSupportH0RealLine`) and degree one is `N` (`compactSupportH1RealLineIso`).
+  The boundary for the two closed rays gives the latter isomorphism.
+  `mem_properSupportSections_toPt_iff` characterizes properly supported global sections
+  by vanishing of their germs outside a compact subset.
+
 - `NormedBand.properSupportDirectImageWitness` gives a radius-`r` band witness for maps
   to a finite-dimensional real normed space with displacement at most `r ≥ 0` on a common
   closed support of the input cohomology sheaves. Properness of one restriction implies
