@@ -2949,3 +2949,15 @@ import TDA
 #print axioms TDA.Sheaf.ClosedBoxConvolution.isProperMap_output
 #print axioms TDA.Sheaf.ClosedBoxConvolution.convolutionIsoCylinder
 #print axioms TDA.Sheaf.ClosedBoxConvolution.bandIsoConvolution
+#print axioms TDA.Sheaf.BandConvolution.corrRestr_postcompose_app
+#print axioms TDA.Sheaf.BandConvolution.corrRestrAlong_comp_eq
+#print axioms TDA.Sheaf.ClosedBoxConvolution.box_mono
+#print axioms TDA.Sheaf.ClosedBoxConvolution.convolutionRestr
+#print axioms TDA.Sheaf.ClosedBoxConvolution.convolutionZeroIso
+#print axioms TDA.Sheaf.ClosedBoxConvolution.bandIsoConvolution_restr
+#print axioms TDA.Sheaf.ClosedBoxConvolution.bandIsoConvolution_unit
+#print axioms TDA.Sheaf.ClosedBoxConvolution.convolutionAug
+#print axioms TDA.Sheaf.ClosedBoxConvolution.bandIsoConvolution_aug
+#print axioms TDA.Sheaf.ClosedBoxConvolution.convolutionRestr_trans
+#print axioms TDA.Sheaf.ClosedBoxConvolution.convolutionComp
+#print axioms TDA.Sheaf.ClosedBoxConvolution.bandIsoConvolution_comp

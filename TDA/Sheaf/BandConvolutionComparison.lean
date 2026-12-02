@@ -1,5 +1,6 @@
 import TDA.Sheaf.ClosedExternalTensor
 import TDA.Sheaf.DerivedProperSupport
+import TDA.Sheaf.CorrespondenceCompositionTransport
 
 /-!
 # Real-line convolution by a closed interval kernel
@@ -29,7 +30,8 @@ variable (k : Type) [Ring k] {S T X Y Z : TopCat.{0}}
   [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} k))]
   [HasDerivedCategory (Z.Sheaf (ModuleCat.{0} k))]
 
-private theorem corrRestr_postcompose_app (j : S ⟶ T) (p : T ⟶ X) (q : T ⟶ Y)
+/-- Postcomposing the output leg commutes with restriction of a correspondence. -/
+theorem corrRestr_postcompose_app (j : S ⟶ T) (p : T ⟶ X) (q : T ⟶ Y)
     (s : Y ⟶ Z) (F : DerivedCategory.Plus (X.Sheaf (ModuleCat.{0} k))) :
     (pushforwardPlus k s).map ((corrRestr k j p q).app F) ≫
         (pushforwardPlusCompIso k (j ≫ q) s).inv.app ((pullbackPlus k (j ≫ p)).obj F) =
@@ -110,7 +112,8 @@ private theorem corrRestrTo_congr {i j : A ⟶ B} (h : i = j)
   subst j
   rfl
 
-private theorem corrRestrTo_comp_eq {D : TopCat.{0}}
+/-- Restricting along two equal composites agrees after identifying the legs. -/
+theorem corrRestrAlong_comp_eq {D : TopCat.{0}}
     [HasDerivedCategory (D.Sheaf (ModuleCat.{0} k))]
     (i : A ⟶ B) (j : B ⟶ D) (i' : A ⟶ C) (j' : C ⟶ D)
     (h : i ≫ j = i' ≫ j') (r : D ⟶ X) (t : D ⟶ Y)
@@ -120,8 +123,8 @@ private theorem corrRestrTo_comp_eq {D : TopCat.{0}}
     (hr' : j' ≫ r = p') (ht' : j' ≫ t = q')
     (hu : i ≫ p = u) (hv : i ≫ q = v)
     (hu' : i' ≫ p' = u) (hv' : i' ≫ q' = v) :
-    corrRestrTo k j r t p q hr ht ≫ corrRestrTo k i p q u v hu hv =
-      corrRestrTo k j' r t p' q' hr' ht' ≫ corrRestrTo k i' p' q' u v hu' hv' := by
+    corrRestrAlong k j r t hr ht ≫ corrRestrAlong k i p q hu hv =
+      corrRestrAlong k j' r t hr' ht' ≫ corrRestrAlong k i' p' q' hu' hv' := by
   have h₁ := corrRestrTo_comp k i j r t p q u v hr ht hu hv
   have h₂ := corrRestrTo_comp k i' j' r t p' q' u v hr' ht' hu' hv'
   have h₃ := corrRestrTo_congr k h r t u v
@@ -458,7 +461,7 @@ theorem additionCylinderIsoBand_restrict {a b : ℝ} (h : a ≤ b) :
   let ta := additionCylinderOutput a
   let tb := additionCylinderOutput b
   let j := additionCylinderMap h
-  have he := corrRestrTo_comp_eq k sa j (incl h) sb
+  have he := corrRestrAlong_comp_eq k sa j (incl h) sb
     (bandToAdditionCylinder_restrict h).symm rb tb ra ta (p b) (q b) (p a) (q a)
     rfl rfl (bandToAdditionCylinder_input b) (bandToAdditionCylinder_output b)
     (bandToAdditionCylinder_input a) (bandToAdditionCylinder_output a) (incl_p h) (incl_q h)

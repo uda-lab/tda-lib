@@ -4475,6 +4475,19 @@ Addition on its support cylinder is proper (`isProperMap_output`).
 derived pushforward along the output. The shear gives `bandIsoConvolution`, a natural
 isomorphism from `NormedBand.T k V r` to this convolution on bounded-below complexes.
 
+In `TDA.Sheaf.ClosedBoxRadius`, `convolutionRestr` applies the scalar kernel restriction
+for nested boxes, and `convolutionZeroIso` identifies the zero-box convolution with the
+identity using its equal input and output legs. The transformations `bandIsoConvolution_restr`,
+`bandIsoConvolution_unit` and `bandIsoConvolution_aug` identify the band restriction, diagonal
+unit and augmentation with these closed-box maps. Successive radius maps compose by
+`convolutionRestr_trans`. Transport of the band compositor gives `convolutionComp`, with
+comparison square `bandIsoConvolution_comp`.
+
+For a correspondence with input `p` and output `q`,
+`BandConvolution.corrRestr_postcompose_app` commutes restriction past postcomposition of `q`.
+`BandConvolution.corrRestrAlong_comp_eq` identifies restrictions along two equal composites
+when the endpoint maps are presented by equalities.
+
 ### Proper addition on a coordinate orthant
 
 `TDA.Sheaf.OrthantClipping` uses the usual product topology on `Fin n → ℝ`.
