@@ -7054,6 +7054,21 @@ with the radius-`a + a` augmentations of the ordinary direct images along `f` an
 respectively. The two images live in `D⁺`; applying the result to images bounded above
 requires an upper bound for each image.
 
+### Direct images with proper support on a common closed subspace
+
+Let `i : S ⟶ X` be a closed embedding and let every cohomology sheaf of `F : D⁺(X; k)`
+have zero stalks outside its image. If `i ≫ f` is proper, `properSupportImageIsoRestricted`
+identifies `Rf_! F` with the ordinary image of `i⁻¹ F` along `i ≫ f`. It composes the derived
+inclusion into ordinary direct image with the closed-support unit and the composition isomorphism.
+
+For maps `f g : X ⟶ space V` into a finite-dimensional real normed space, assume
+`‖f (i s) - g (i s)‖ ≤ r` for every `s : S` and `0 ≤ r`. Properness of `i ≫ f` implies
+properness of `i ≫ g` by `isProperMap_of_dist_le`. Then `NormedBand.properSupportDirectImageWitness`
+gives a radius-`r` witness between `Rf_! F` and `Rg_! F` over any coefficient ring `k : Type`.
+Its two composites are the augmentations at `r + r`, obtained by `NormedBand.Witness.congr`
+from the ordinary witness on `S`. The images lie in `D⁺`. Applying this result to bounded
+images requires an upper bound on each image.
+
 ## Sheaf statements as a client writes them
 
 `TDA.Sheaf.ClientExamples` (namespace `TDA.Sheaf.ClientExamples`) states results of `TDA.Sheaf` as a
