@@ -8,6 +8,20 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `NormedBand.properSupportDirectImageWitness` gives a radius-`r` band witness for maps
+  to a finite-dimensional real normed space with displacement at most `r ≥ 0` on a common
+  closed support of the input cohomology sheaves. Properness of one restriction implies
+  properness of the other by `isProperMap_of_dist_le`. The comparison
+  `properSupportImageIsoRestricted` identifies each proper-support image with the ordinary
+  image of the restriction. Both witness composites are the augmentations at `r + r`.
+
+- On `Fin n → ℝ`, `ClosedBoxConvolution.bandIsoConvolution` identifies the sup-norm band
+  with convolution by the scalar sheaf of the closed coordinate box. The gauge inequality
+  and the displacement test describe the kernel (`mem_box_iff_gauge_le`,
+  `mem_band_iff_sub_mem_box`). The `shear` identifies input, output, and nested boxes via
+  `shear_input`, `shear_output`, and `incl_shear`. Addition on the support cylinder is proper
+  (`isProperMap_output`), giving the proper-support comparison `convolutionIsoCylinder`.
+
 - For two principal births in the plane, the coordinate witness threshold is the sup norm
   of their difference, including equality. Their Euclidean inverse images are constant sheaves
   on the strict birth orthants extended by zero. The lower corners of two successive box bands
@@ -29,10 +43,6 @@ cross-version compatibility promise.
   The corrected pair gives a band witness (`exists_boxWitness_corrected`). Such a witness
   exists exactly at radii bounding the sup-norm distance (`nonempty_boxWitness_iff`),
   including radius one for the diagonal births at zero and one.
-
-- On `Fin n → ℝ`, `ClosedBoxConvolution.bandIsoConvolution` identifies the sup-norm band
-  with convolution by the scalar sheaf of the closed coordinate box. The displacement
-  and input coordinates identify the band with a cylinder on which addition is proper.
 
 - On orthant sheaves, `inverseTranslationAdjunction` identifies arrows out of pushforward
   by the positive diagonal translation with arrows into the orthant shift.
