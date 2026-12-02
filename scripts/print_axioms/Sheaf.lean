@@ -2919,3 +2919,9 @@ import TDA
 #print axioms TDA.Sheaf.OrthantBirthFixture.iteratedCornerBirthIso_hom
 #print axioms TDA.Sheaf.OrthantBirthFixture.boxGenerator_intoScalar
 #print axioms TDA.Sheaf.OrthantBirthFixture.boxBirthIso_hom_inclusion
+#print axioms TDA.Sheaf.pairedSingleComparison
+#print axioms TDA.Sheaf.pairedSingleComparison_exact_map
+#print axioms TDA.Sheaf.pairedSingleComparison_naturality
+#print axioms TDA.Sheaf.isIso_pairedSingleComparison
+#print axioms TDA.Sheaf.corrCompToChain_graph_singleComparison
+#print axioms TDA.Sheaf.OrthantBirthFixture.boxBirthIso_comp

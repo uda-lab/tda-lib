@@ -4545,6 +4545,11 @@ so `norm_sub_le_of_boxWitness` gives `‖a-b‖ ≤ r`. For the births at zero a
 `one_le_of_zero_one_boxWitness` gives `1 ≤ r`. Evaluating along two successive lower corners
 gives the birth at `a + (r+s)·1` (`iteratedCornerBirthIso`). Its forward map is the band
 compositor followed by the single-corner isomorphism (`iteratedCornerBirthIso_hom`).
+Applying the second band to the first birth isomorphism and then identifying the shifted
+birth gives this same map after reassociating the shifts (`boxBirthIso_comp`).
+For two graphs, `corrCompToChain_graph_singleComparison` relates their derived composition
+on a sheaf in degree zero to the ordinary inverse-image compositor. The comparison
+`pairedSingleComparison` is natural in the sheaf and invertible for two exact functors.
 After inclusion into the plane scalar sheaf, a box generator into any allowed target agrees
 with the box generator into the original birth (`boxGenerator_intoScalar`).
 
