@@ -1,4 +1,5 @@
 import TDA.Sheaf.CorrespondenceComposition
+import TDA.Sheaf.BaseChangePasting
 
 /-!
 # Restriction of chain correspondence maps
@@ -14,6 +15,203 @@ noncomputable section
 open CategoryTheory
 
 namespace TDA.Sheaf
+
+section PullbackCoherence
+
+open CategoryTheory.Functor
+open scoped CategoryTheory.TwoSquare
+
+private theorem mate_whisker_app {A B C D : Type*} [Category* A] [Category* B]
+    [Category* C] [Category* D] {L : A ⥤ B} {R : B ⥤ A} {J : C ⥤ D} {S : D ⥤ C}
+    (a : L ⊣ R) (b : J ⊣ S) {G G' : A ⥤ C} {H H' : B ⥤ D}
+    (f : TwoSquare G' L J H') (u : G ⟶ G') (v : H' ⟶ H) (X : B) :
+    (mateEquiv a b ((f.whiskerTop u).whiskerBottom v)).app X =
+      u.app (R.obj X) ≫ (mateEquiv a b f).app X ≫ S.map (v.app X) := by
+  simp [mateEquiv_apply, TwoSquare.whiskerTop, TwoSquare.whiskerBottom, Category.assoc]
+
+-- Recover a square from the component formula for the pasting of its mates.
+private theorem square_of_pasted_mates {A B C D E F : Type*}
+    [Category* A] [Category* B] [Category* C] [Category* D] [Category* E] [Category* F]
+    {G₁ : A ⥤ C} {G₂ : C ⥤ E} {H₁ : B ⥤ D} {H₂ : D ⥤ F} {G : A ⥤ E} {H : B ⥤ F}
+    {L₁ : A ⥤ B} {R₁ : B ⥤ A} {L₂ : C ⥤ D} {R₂ : D ⥤ C} {L₃ : E ⥤ F} {R₃ : F ⥤ E}
+    (a : L₁ ⊣ R₁) (b : L₂ ⊣ R₂) (c : L₃ ⊣ R₃)
+    (e : TwoSquare G₁ L₁ L₂ H₁) (f : TwoSquare G₂ L₂ L₃ H₂)
+    (s : TwoSquare G L₁ L₃ H) (u : G ⟶ G₁ ⋙ G₂) (v : H₁ ⋙ H₂ ⟶ H)
+    (h : ∀ X, (mateEquiv a c s).app X = u.app (R₁.obj X) ≫
+      G₂.map ((mateEquiv a b e).app X) ≫ (mateEquiv b c f).app (H₁.obj X) ≫ R₃.map (v.app X))
+    (Y : A) :
+    s.app Y = L₃.map (u.app Y) ≫ f.app (G₁.obj Y) ≫ H₂.map (e.app Y) ≫ v.app (L₁.obj Y) := by
+  have hs : s = ((e ≫ₕ f).whiskerTop u).whiskerBottom v := by
+    apply (mateEquiv a c).injective
+    exact NatTrans.ext (funext fun X => by
+      rw [mate_whisker_app, mateEquiv_vcomp a b c e f, h]
+      simp [TwoSquare.vComp])
+  rw [hs]
+  simp [TwoSquare.whiskerTop, TwoSquare.whiskerBottom, TwoSquare.hComp]
+
+private theorem cancel_square_isos {D : Type*} [Category* D] {X Y Z U V : D}
+    (a : X ≅ Y) (b : U ≅ V) (f : Y ⟶ Z) (c : Z ⟶ V) (g : X ⟶ U)
+    (h : f ≫ c ≫ b.inv = a.inv ≫ g) : a.hom ≫ f ≫ c = g ≫ b.hom := by
+  rw [← cancel_mono b.inv]
+  simp only [Category.assoc, h, a.hom_inv_id_assoc, b.hom_inv_id, Category.comp_id]
+
+-- Each endpoint square identifies the two paths of isomorphisms.
+-- A morphism commuting with their middle arrows commutes with the conjugated paths.
+private theorem conjugate_across {C : Type*} [Category* C]
+    {X Y X₁ Y₁ X₂ Y₂ Xr Yr Xl Yl : C}
+    (a : X ≅ X₁) (b : Y ≅ Y₁) (c : X₁ ≅ Xr) (d : Y₁ ≅ Yr)
+    (e : X ≅ X₂) (f : Y ≅ Y₂) (g : X₂ ≅ Xl) (h : Y₂ ≅ Yl)
+    (l : Xr ≅ Xl) (r : Yr ≅ Yl) (v : X ⟶ Y) (w : X₂ ⟶ Y₂)
+    (hx : a.hom ≫ c.hom ≫ l.hom = e.hom ≫ g.hom)
+    (hy : b.hom ≫ d.hom ≫ r.hom = f.hom ≫ h.hom)
+    (hn : v ≫ f.hom = e.hom ≫ w) :
+    (g.inv ≫ w ≫ h.hom) ≫ r.inv =
+      l.inv ≫ c.inv ≫ (a.inv ≫ v ≫ b.hom) ≫ d.hom := by
+  apply (cancel_epi (e.hom ≫ g.hom)).mp
+  simp only [Category.assoc, Iso.hom_inv_id_assoc]
+  rw [← reassoc_of% hn]
+  have hy' : f.hom ≫ h.hom ≫ r.inv = b.hom ≫ d.hom := by
+    rw [← Category.assoc, ← hy]
+    simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id]
+  rw [hy']
+  have hx' : e.hom ≫ g.hom ≫ l.inv = a.hom ≫ c.hom := by
+    rw [← Category.assoc, ← hx]
+    simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id]
+  rw [reassoc_of% hx']
+  simp only [Iso.hom_inv_id_assoc]
+
+private theorem map_comp_through {U V W : Type*} [Category* U] [Category* V] [Category* W]
+    (P : U ⥤ V) (Q : V ⥤ W) (R : U ⥤ W) (n : R ⟶ P ⋙ Q)
+    {A B : U} {Z : V} {Y : W} (m : A ⟶ B) (e : P.obj B ⟶ Z)
+    (t : P.obj A ⟶ Z) (v : Q.obj Z ⟶ Y) (hm : P.map m ≫ e = t) :
+    R.map m ≫ n.app B ≫ Q.map e ≫ v = n.app A ≫ Q.map t ≫ v := by
+  have h := n.naturality m
+  simp only [Functor.comp_map] at h
+  rw [reassoc_of% h, ← Functor.map_comp_assoc, hm]
+
+private theorem reverse_cast_square {D : Type*} [Category* D] {L R L' R' : D}
+    (l : L ≅ L') (r : R ≅ R') (f : L ⟶ R) (g : L' ⟶ R') (h : f ≫ r.hom = l.hom ≫ g) :
+    g ≫ r.inv = l.inv ≫ f := by
+  rw [l.eq_inv_comp, ← Category.assoc, ← h, Category.assoc, r.hom_inv_id, Category.comp_id]
+
+private theorem transpose_comp {A₀ B₀ : Type*} [Category* A₀] [Category* B₀]
+    {P : A₀ ⥤ B₀} {Q : B₀ ⥤ A₀} (a : P ⊣ Q) {U V : A₀} {W : B₀} (u : U ⟶ V)
+    (v : V ⟶ Q.obj W) :
+    (a.homEquiv U W).symm (u ≫ v) = P.map u ≫ (a.homEquiv V W).symm v := by
+  simp only [Adjunction.homEquiv_counit, CategoryTheory.Functor.map_comp, Category.assoc]
+
+private theorem cancel_target_cast {D : Type*} [Category* D] {L R X Y : D} (a : L ≅ R)
+    (x : X ⟶ L) (u : X ⟶ Y) (v : Y ⟶ R) (h : x ≫ a.hom = u ≫ v) :
+    u ≫ v ≫ a.inv = x := by
+  rw [← Category.assoc, ← h, Category.assoc, a.hom_inv_id, Category.comp_id]
+
+variable (k : Type) [Ring k]
+variable {A B C D X Y : TopCat.{0}}
+  [HasDerivedCategory (A.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (B.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (C.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (D.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} k))]
+
+-- Paste the two reflexive squares; the outer square carries the associativity equation.
+private theorem pullbackSquare_assoc (i : A ⟶ B) (j : B ⟶ C) (p : C ⟶ D)
+    (M : DerivedCategory.Plus (D.Sheaf (ModuleCat.{0} k))) :
+    (pullbackPlusSquare k (Category.assoc i j p)).app M =
+      (pullbackPlus k i).map ((pullbackPlusCompIso k j p).inv.app M) ≫
+        (pullbackPlusSquare k (rfl : i ≫ j = i ≫ j)).app ((pullbackPlus k p).obj M) ≫
+        (pullbackPlus k i).map ((pullbackPlusSquare k (rfl : j ≫ p = j ≫ p)).app M) ≫
+        (pullbackPlusCompIso k i j).hom.app ((pullbackPlus k p).obj M) := by
+  apply square_of_pasted_mates
+    (derivedAdjunction k p) (derivedAdjunction k j) (derivedAdjunction k i)
+    (pullbackPlusSquare k (rfl : j ≫ p = j ≫ p)) (pullbackPlusSquare k (rfl : i ≫ j = i ≫ j))
+    (pullbackPlusSquare k (Category.assoc i j p))
+    (pullbackPlusCompIso k j p).inv (pullbackPlusCompIso k i j).hom _ M
+  intro X
+  exact baseChange_comp_app k (rfl : j ≫ p = j ≫ p) (rfl : i ≫ j = i ≫ j)
+    (Category.assoc i j p) X
+
+private theorem pullbackSquare_refl (i : A ⟶ B) (j : B ⟶ C) :
+    pullbackPlusSquare k (rfl : i ≫ j = i ≫ j) = 𝟙 _ := by
+  simp [pullbackPlusSquare]
+
+private theorem pullbackSquare_at_eq {i : A ⟶ B} {p : B ⟶ D} {j : A ⟶ C} {q : C ⟶ D}
+    (h : i ≫ p = j ≫ q) :
+    pullbackPlusSquare k h =
+      (pullbackPlusCompIso k j q).hom ≫ eqToHom (congrArg (pullbackPlus k) h.symm) ≫
+        (pullbackPlusCompIso k i p).inv := rfl
+
+-- Both paths start at the triple inverse image. The cast identifies their composite indices.
+private theorem pullbackComp_assoc_cast (i : A ⟶ B) (j : B ⟶ C) (p : C ⟶ D)
+    (M : DerivedCategory.Plus (D.Sheaf (ModuleCat.{0} k))) :
+    (pullbackPlus k i).map ((pullbackPlusCompIso k j p).hom.app M) ≫
+      (pullbackPlusCompIso k i (j ≫ p)).hom.app M ≫
+      (eqToHom (congrArg (pullbackPlus k) (Category.assoc i j p).symm)).app M =
+    (pullbackPlusCompIso k i j).hom.app ((pullbackPlus k p).obj M) ≫
+      (pullbackPlusCompIso k (i ≫ j) p).hom.app M := by
+  have h := pullbackSquare_assoc k i j p M
+  rw [pullbackSquare_refl, pullbackSquare_refl, pullbackSquare_at_eq] at h
+  simp only [NatTrans.comp_app, NatTrans.id_app, Functor.comp_obj, CategoryTheory.Functor.map_id,
+    Category.id_comp] at h
+  exact cancel_square_isos ((pullbackPlus k i).mapIso ((pullbackPlusCompIso k j p).app M))
+    ((pullbackPlusCompIso k (i ≫ j) p).app M) _ _ _ h
+
+private theorem pullbackTransport_cast (i : A ⟶ B) (j : B ⟶ C) (w : A ⟶ C) (hw : w = i ≫ j)
+    (q : C ⟶ Y) (p : C ⟶ X)
+    (N : DerivedCategory.Plus (Y.Sheaf (ModuleCat.{0} k)))
+    (M : DerivedCategory.Plus (X.Sheaf (ModuleCat.{0} k)))
+    (φ : (pullbackPlus k q).obj N ⟶ (pullbackPlus k p).obj M) :
+    ((pullbackPlusCompIso k w q).inv.app N ≫ (pullbackPlus k w).map φ ≫
+        (pullbackPlusCompIso k w p).hom.app M) ≫
+        eqToHom (congrArg (fun t => (pullbackPlus k t).obj M)
+          ((congrArg (· ≫ p) hw).trans (Category.assoc i j p))) =
+      eqToHom (congrArg (fun t => (pullbackPlus k t).obj N)
+        ((congrArg (· ≫ q) hw).trans (Category.assoc i j q))) ≫
+        (pullbackPlusCompIso k i (j ≫ q)).inv.app N ≫
+        (pullbackPlus k i).map ((pullbackPlusCompIso k j q).inv.app N ≫
+          (pullbackPlus k j).map φ ≫ (pullbackPlusCompIso k j p).hom.app M) ≫
+        (pullbackPlusCompIso k i (j ≫ p)).hom.app M := by
+  subst w
+  let eqN := congrArg (fun t => (pullbackPlus k t).obj N) (Category.assoc i j q).symm
+  let eqM := congrArg (fun t => (pullbackPlus k t).obj M) (Category.assoc i j p).symm
+  have x := pullbackComp_assoc_cast k i j q N
+  have y := pullbackComp_assoc_cast k i j p M
+  rw [eqToHom_app] at x y
+  simp only [CategoryTheory.Functor.map_comp]
+  exact conjugate_across
+    ((pullbackPlus k i).mapIso ((pullbackPlusCompIso k j q).app N))
+    ((pullbackPlus k i).mapIso ((pullbackPlusCompIso k j p).app M))
+    ((pullbackPlusCompIso k i (j ≫ q)).app N) ((pullbackPlusCompIso k i (j ≫ p)).app M)
+    ((pullbackPlusCompIso k i j).app ((pullbackPlus k q).obj N))
+    ((pullbackPlusCompIso k i j).app ((pullbackPlus k p).obj M))
+    ((pullbackPlusCompIso k (i ≫ j) q).app N) ((pullbackPlusCompIso k (i ≫ j) p).app M)
+    (eqToIso eqN) (eqToIso eqM) ((pullbackPlus k i).map ((pullbackPlus k j).map φ))
+    ((pullbackPlus k (i ≫ j)).map φ) x y ((pullbackPlusCompIso k i j).hom.naturality φ)
+
+private theorem transpose_corrRestr (j : B ⟶ C) (p : C ⟶ X) (q : C ⟶ Y)
+    (M : DerivedCategory.Plus (X.Sheaf (ModuleCat.{0} k))) :
+    (pullbackPlus k (j ≫ q)).map ((corrRestr k j p q).app M) ≫
+      (derivedCounit k (j ≫ q)).app ((pullbackPlus k (j ≫ p)).obj M) =
+      (transportCounit k j p q).app M :=
+  (corrRestr_counit k j p q M).trans (transportCounit_app k j p q M).symm
+
+private theorem counit_after_restrictions (i : A ⟶ B) (j : B ⟶ C) (p : C ⟶ X) (q : C ⟶ Y)
+    (M : DerivedCategory.Plus (X.Sheaf (ModuleCat.{0} k))) :
+    let F := (pullbackPlus k p ⋙ pushforwardPlus k q).obj M
+    (pullbackPlus k (i ≫ j ≫ q)).map ((corrRestr k j p q).app M) ≫
+        (transportCounit k i (j ≫ p) (j ≫ q)).app M =
+      (pullbackPlusCompIso k i (j ≫ q)).inv.app F ≫
+        (pullbackPlus k i).map ((transportCounit k j p q).app M) ≫
+        (pullbackPlusCompIso k i (j ≫ p)).hom.app M := by
+  dsimp only
+  rw [transportCounit_app k i (j ≫ p) (j ≫ q) M]
+  exact map_comp_through (pullbackPlus k (j ≫ q)) (pullbackPlus k i)
+    (pullbackPlus k (i ≫ j ≫ q)) (pullbackPlusCompIso k i (j ≫ q)).inv
+    ((corrRestr k j p q).app M) ((derivedCounit k (j ≫ q)).app ((pullbackPlus k (j ≫ p)).obj M))
+    ((transportCounit k j p q).app M) ((pullbackPlusCompIso k i (j ≫ p)).hom.app M)
+    (transpose_corrRestr k j p q M)
+
+end PullbackCoherence
 
 private theorem postcomposeRestrictionTriangle {D : Type*} [Category* D]
     {O A B C E W : D} (f : O ⟶ A) (g : A ⟶ B) (h : B ⟶ C)
@@ -367,6 +565,61 @@ private theorem corrCompToChain_counitComponent
         (pushforwardPlus k (β ≫ s)).map ((chainCounitNat k p q α (β ≫ r) w).app M) :=
   corrCompToChain_app k p q r s α β w M
 
+omit [HasDerivedCategory (A'.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (B.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (B'.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (Z.Sheaf (ModuleCat.{0} k))] in
+private theorem transportCounit_composition_cast
+    (p : A ⟶ X) (q : A ⟶ Y) (α : H ⟶ A) (d : H' ⟶ H) (M : D⁺[X]) :
+    let F := (C[p, q]).obj M
+    let e := congrArg (fun l => (pullbackPlus k l).obj F) (Category.assoc d α q)
+    let e' := congrArg (fun l => (pullbackPlus k l).obj M) (Category.assoc d α p)
+    (transportCounit k (d ≫ α) p q).app M ≫ eqToHom e' =
+      eqToHom e ≫ (pullbackPlusCompIso k d (α ≫ q)).inv.app F ≫
+        (pullbackPlus k d).map ((transportCounit k α p q).app M) ≫
+        (pullbackPlusCompIso k d (α ≫ p)).hom.app M := by
+  dsimp only
+  rw [transportCounit_app k (d ≫ α) p q M, transportCounit_app k α p q M]
+  exact pullbackTransport_cast k d α (d ≫ α) rfl q p _ M
+    ((derivedCounit k q).app ((pullbackPlus k p).obj M))
+
+omit [HasDerivedCategory (B.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (B'.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (H.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (Z.Sheaf (ModuleCat.{0} k))] in
+private theorem transportCounit_restriction_cast
+    (p : A ⟶ X) (q : A ⟶ Y) (α' : H' ⟶ A') (j : A' ⟶ A) (M : D⁺[X]) :
+    let F := (C[p, q]).obj M
+    let e := congrArg (fun l => (pullbackPlus k l).obj F) (Category.assoc α' j q).symm
+    let e' := congrArg (fun l => (pullbackPlus k l).obj M) (Category.assoc α' j p).symm
+    ((pullbackPlus k (α' ≫ j ≫ q)).map ((corrRestr k j p q).app M) ≫
+        (transportCounit k α' (j ≫ p) (j ≫ q)).app M) ≫ eqToHom e' =
+      eqToHom e ≫ (transportCounit k (α' ≫ j) p q).app M := by
+  dsimp only
+  let F := (pullbackPlus k p ⋙ pushforwardPlus k q).obj M
+  let L := eqToIso (congrArg (fun t => (pullbackPlus k t).obj F) (Category.assoc α' j q))
+  let R := eqToIso (congrArg (fun t => (pullbackPlus k t).obj M) (Category.assoc α' j p))
+  exact reverse_cast_square L R _ _ ((transportCounit_composition_cast k p q j α' M).trans
+    (congrArg (L.hom ≫ ·) (counit_after_restrictions k α' j p q M)).symm)
+
+omit [HasDerivedCategory (A.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (A'.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (H.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))] in
+private theorem transpose_corrRestrAlong (i : H' ⟶ B) (p : B ⟶ Y) (q : B ⟶ Z)
+    {u : H' ⟶ Y} {v : H' ⟶ Z} (hp : i ≫ p = u) (hq : i ≫ q = v)
+    (M : D⁺[Y]) :
+    let F := (pullbackPlus k p ⋙ pushforwardPlus k q).obj M
+    ((derivedAdjunction k v).homEquiv F ((pullbackPlus k u).obj M)).symm
+      ((corrRestrAlong k i p q hp hq).app M) =
+      eqToHom (congrArg (fun t => (pullbackPlus k t).obj F) hq.symm) ≫
+        (transportCounit k i p q).app M ≫
+          eqToHom (congrArg (fun t => (pullbackPlus k t).obj M) hp) := by
+  subst u v
+  simp only [corrRestrAlong, corrCast, eqToHom_refl, Category.comp_id, Category.id_comp,
+    Adjunction.homEquiv_counit, derivedAdjunction_counit, transportCounit_app]
+  exact corrRestr_counit k i p q M
+
 omit [HasDerivedCategory (A.Sheaf (ModuleCat.{0} k))]
   [HasDerivedCategory (A'.Sheaf (ModuleCat.{0} k))]
   [HasDerivedCategory (H.Sheaf (ModuleCat.{0} k))]
@@ -376,9 +629,21 @@ private theorem corrRestr_comp_cast (r : B ⟶ Y) (s : B ⟶ Z) (j : B' ⟶ B)
     corrRestr k (i ≫ j) r s ≫
         corrCast k (Category.assoc i j r) (Category.assoc i j s) =
       corrRestr k j r s ≫ corrRestr k i (j ≫ r) (j ≫ s) := by
-  apply eq_of_heq
-  refine (comp_eqToHom_heq _ _).trans ?_
-  exact heq_of_eq (corrRestr_comp k i j r s).symm
+  apply NatTrans.ext
+  funext M
+  let u := i ≫ j ≫ r
+  let v := i ≫ j ≫ s
+  let F := (pullbackPlus k r ⋙ pushforwardPlus k s).obj M
+  apply ((derivedAdjunction k v).homEquiv F ((pullbackPlus k u).obj M)).symm.injective
+  change ((derivedAdjunction k v).homEquiv _ _).symm
+    ((corrRestrAlong k (i ≫ j) r s (Category.assoc i j r) (Category.assoc i j s)).app M) =
+    ((derivedAdjunction k v).homEquiv _ _).symm
+      ((corrRestr k j r s).app M ≫ (corrRestr k i (j ≫ r) (j ≫ s)).app M)
+  rw [transpose_corrRestrAlong, transpose_comp, Adjunction.homEquiv_counit,
+    derivedAdjunction_counit, transpose_corrRestr k i (j ≫ r) (j ≫ s) M]
+  apply cancel_target_cast
+    (eqToIso (congrArg (fun t => (pullbackPlus k t).obj M) (Category.assoc i j r).symm))
+  exact transportCounit_restriction_cast k r s i j M
 
 omit [HasDerivedCategory (A.Sheaf (ModuleCat.{0} k))]
   [HasDerivedCategory (A'.Sheaf (ModuleCat.{0} k))]
@@ -433,37 +698,6 @@ private theorem corrRestr_reindex_cast
   subst z'
   exact (Category.assoc _ _ _).trans
     (congrArg (corrRestr k z r s ≫ ·) (eqToHom_trans _ _))
-
-omit [HasDerivedCategory (B.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (B'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (H.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Z.Sheaf (ModuleCat.{0} k))] in
-private theorem transportCounit_restriction_cast
-    (p : A ⟶ X) (q : A ⟶ Y) (α' : H' ⟶ A') (j : A' ⟶ A) (M : D⁺[X]) :
-    let F := (C[p, q]).obj M
-    let e := congrArg (fun l => (pullbackPlus k l).obj F) (Category.assoc α' j q).symm
-    let e' := congrArg (fun l => (pullbackPlus k l).obj M) (Category.assoc α' j p).symm
-    ((pullbackPlus k (α' ≫ j ≫ q)).map ((corrRestr k j p q).app M) ≫
-        (transportCounit k α' (j ≫ p) (j ≫ q)).app M) ≫ eqToHom e' =
-      eqToHom e ≫ (transportCounit k (α' ≫ j) p q).app M := by
-  exact commuteCastOfHEq _ _ _ _
-    (heq_of_eq (transportCounit_corrRestr k α' j p q M))
-
-omit [HasDerivedCategory (A'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (B.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (B'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Z.Sheaf (ModuleCat.{0} k))] in
-private theorem transportCounit_composition_cast
-    (p : A ⟶ X) (q : A ⟶ Y) (α : H ⟶ A) (d : H' ⟶ H) (M : D⁺[X]) :
-    let F := (C[p, q]).obj M
-    let e := congrArg (fun l => (pullbackPlus k l).obj F) (Category.assoc d α q)
-    let e' := congrArg (fun l => (pullbackPlus k l).obj M) (Category.assoc d α p)
-    (transportCounit k (d ≫ α) p q).app M ≫ eqToHom e' =
-      eqToHom e ≫ (pullbackPlusCompIso k d (α ≫ q)).inv.app F ≫
-        (pullbackPlus k d).map ((transportCounit k α p q).app M) ≫
-        (pullbackPlusCompIso k d (α ≫ p)).hom.app M := by
-  exact commuteCastOfHEq _ _ _ _
-    (heq_of_eq (transportCounit_comp k α d p q M))
 
 omit [HasDerivedCategory (A'.Sheaf (ModuleCat.{0} k))]
   [HasDerivedCategory (B.Sheaf (ModuleCat.{0} k))]
