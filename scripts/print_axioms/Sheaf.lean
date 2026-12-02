@@ -2930,3 +2930,5 @@ import TDA
 #print axioms TDA.Sheaf.OrthantBirthFixture.isIso_thetaInv
 #print axioms TDA.Sheaf.OrthantBirthFixture.aug_boxBirth
 #print axioms TDA.Sheaf.OrthantBirthFixture.boxGenerator_correction
+#print axioms TDA.Sheaf.OrthantBirthFixture.exists_boxWitness_corrected
+#print axioms TDA.Sheaf.OrthantBirthFixture.nonempty_boxWitness_iff

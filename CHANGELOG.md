@@ -26,6 +26,9 @@ cross-version compatibility promise.
   birth isomorphisms compose to the iterated corner isomorphism after reassociating the
   coordinate shifts (`boxBirthIso_comp`). Every box generator intertwines the inverse
   birth corrections at its source and target (`boxGenerator_correction`).
+  The corrected pair gives a band witness (`exists_boxWitness_corrected`). Such a witness
+  exists exactly at radii bounding the sup-norm distance (`nonempty_boxWitness_iff`),
+  including radius one for the diagonal births at zero and one.
 
 - On orthant sheaves, `inverseTranslationAdjunction` identifies arrows out of pushforward
   by the positive diagonal translation with arrows into the orthant shift.
