@@ -106,6 +106,37 @@ theorem exists_boxWitness_corrected (r : ℝ≥0) {a b : Plane}
   ⟨⟨boxGenerator k r h, boxGenerator k r j ≫ thetaInv k a,
     generator_return k r h j, generator_reverse k r h j⟩, rfl, rfl⟩
 
+private theorem equations_of_pair {C : Type*} [Category* C] (F : C ⥤ C) {X Y A B : C}
+    (f : F.obj X ⟶ Y) (g : F.obj Y ⟶ X) (pair : (F.obj X ⟶ Y) × (F.obj Y ⟶ X))
+    (hp : pair = (f, g)) (i : A ⟶ F.obj (F.obj X)) (j : B ⟶ F.obj (F.obj Y))
+    (u : A ⟶ X) (v : B ⟶ Y) (x : X ⟶ X) (y : Y ⟶ Y) (hx : x = 𝟙 X) (hy : y = 𝟙 Y)
+    (h : i ≫ F.map f ≫ g ≫ x = u) (k' : j ≫ F.map g ≫ f ≫ y = v) :
+    (i ≫ F.map pair.1 ≫ pair.2 = u) ∧ (j ≫ F.map pair.2 ≫ pair.1 = v) := by
+  subst pair x y
+  exact ⟨by simpa only [Category.comp_id] using h, by simpa only [Category.comp_id] using k'⟩
+
+/-- Both composites of the plane box generator pair are the augmentation at twice the radius. -/
+theorem boxGeneratorPair_witness_equations (r : ℝ≥0) {a b : Plane} (h : ‖a - b‖ ≤ (r : ℝ)) :
+    let pair := boxGeneratorPair k r (a := a) (b := b) h
+    ((TComp k Plane r.2 r.2).inv.app (derivedOpenBirth k a) ≫
+        (T k Plane r).map pair.1 ≫ pair.2 =
+      (aug k Plane (add_nonneg r.2 r.2)).app (derivedOpenBirth k a)) ∧
+    ((TComp k Plane r.2 r.2).inv.app (derivedOpenBirth k b) ≫
+        (T k Plane r).map pair.2 ≫ pair.1 =
+      (aug k Plane (add_nonneg r.2 r.2)).app (derivedOpenBirth k b)) := by
+  let hab := (birth_bounds r (a := a) (b := b) h).1
+  let hba := (birth_bounds r (a := a) (b := b) h).2
+  exact equations_of_pair (T k Plane r) (X := derivedOpenBirth k a) (Y := derivedOpenBirth k b)
+    (A := (T k Plane ((r + r : ℝ≥0) : ℝ)).obj (derivedOpenBirth k a))
+    (B := (T k Plane ((r + r : ℝ≥0) : ℝ)).obj (derivedOpenBirth k b))
+    (boxGenerator k r hab) (boxGenerator k r hba) (boxGeneratorPair k r (a := a) (b := b) h) rfl
+    ((TComp k Plane r.2 r.2).inv.app (derivedOpenBirth k a))
+    ((TComp k Plane r.2 r.2).inv.app (derivedOpenBirth k b))
+    ((aug k Plane (add_nonneg r.2 r.2)).app (derivedOpenBirth k a))
+    ((aug k Plane (add_nonneg r.2 r.2)).app (derivedOpenBirth k b))
+    (thetaInv k a) (thetaInv k b) (thetaInv_eq_id k a) (thetaInv_eq_id k b)
+    (generator_return k r hab hba) (generator_return k r hba hab)
+
 /-- A band witness between two derived strict plane births exists exactly when their
 sup-norm distance is at most the radius. -/
 theorem nonempty_boxWitness_iff (r : ℝ≥0) (a b : Plane) :
