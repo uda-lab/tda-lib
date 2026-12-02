@@ -2932,3 +2932,12 @@ import TDA
 #print axioms TDA.Sheaf.OrthantBirthFixture.boxGenerator_correction
 #print axioms TDA.Sheaf.OrthantBirthFixture.exists_boxWitness_corrected
 #print axioms TDA.Sheaf.OrthantBirthFixture.nonempty_boxWitness_iff
+#print axioms TDA.Sheaf.ClosedBoxConvolution.mem_box_iff_gauge_le
+#print axioms TDA.Sheaf.ClosedBoxConvolution.mem_band_iff_sub_mem_box
+#print axioms TDA.Sheaf.ClosedBoxConvolution.shear
+#print axioms TDA.Sheaf.ClosedBoxConvolution.shear_input
+#print axioms TDA.Sheaf.ClosedBoxConvolution.shear_output
+#print axioms TDA.Sheaf.ClosedBoxConvolution.incl_shear
+#print axioms TDA.Sheaf.ClosedBoxConvolution.isProperMap_output
+#print axioms TDA.Sheaf.ClosedBoxConvolution.convolutionIsoCylinder
+#print axioms TDA.Sheaf.ClosedBoxConvolution.bandIsoConvolution

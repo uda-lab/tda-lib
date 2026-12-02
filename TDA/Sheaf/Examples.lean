@@ -10,6 +10,7 @@ import TDA.Sheaf.RayLocalizationExamples
 import TDA.Sheaf.OrthantLocalizationExamples
 import TDA.Sheaf.OrthantClippingExamples
 import TDA.Sheaf.OrthantInverseTranslationExamples
+import TDA.Sheaf.ClosedBoxConvolutionExamples
 import TDA.Sheaf.OrthantBoxExamples
 import TDA.Sheaf.RealStratificationExamples
 import TDA.Sheaf.LocalSystemExamples

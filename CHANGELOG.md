@@ -30,6 +30,10 @@ cross-version compatibility promise.
   exists exactly at radii bounding the sup-norm distance (`nonempty_boxWitness_iff`),
   including radius one for the diagonal births at zero and one.
 
+- On `Fin n → ℝ`, `ClosedBoxConvolution.bandIsoConvolution` identifies the sup-norm band
+  with convolution by the scalar sheaf of the closed coordinate box. The displacement
+  and input coordinates identify the band with a cylinder on which addition is proper.
+
 - On orthant sheaves, `inverseTranslationAdjunction` identifies arrows out of pushforward
   by the positive diagonal translation with arrows into the orthant shift.
   `inverseTranslationAdjunction_homEquiv_app` evaluates the adjoint on any open.
