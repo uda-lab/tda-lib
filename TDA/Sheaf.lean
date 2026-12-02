@@ -25,6 +25,7 @@ import TDA.Sheaf.OrthantClipping
 import TDA.Sheaf.OrthantInverseTranslation
 import TDA.Sheaf.EuclideanOrthantImage
 import TDA.Sheaf.ClosedBoxConvolution
+import TDA.Sheaf.ClosedBoxCorners
 import TDA.Sheaf.ClosedBoxRadius
 import TDA.Sheaf.OrthantBirthFixture
 import TDA.Sheaf.GraphSingleComparison

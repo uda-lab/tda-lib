@@ -3043,6 +3043,15 @@ import TDA
 #print axioms TDA.Sheaf.EuclideanOrthantImageExamples.imageWitness_lineModule_zero
 #print axioms TDA.Sheaf.EuclideanOrthantImage.inverseImage_preservesZeroMorphisms
 #print axioms TDA.Sheaf.EuclideanOrthantImage.ofModule_preservesZeroMorphisms
+#print axioms TDA.Sheaf.ClosedBoxConvolution.corner_p
+#print axioms TDA.Sheaf.ClosedBoxConvolution.corner_q
+#print axioms TDA.Sheaf.ClosedBoxConvolution.middle_eq_lower
+#print axioms TDA.Sheaf.ClosedBoxConvolution.cornerChain_forgetMiddle
+#print axioms TDA.Sheaf.ClosedBoxConvolution.cornerEvaluation
+#print axioms TDA.Sheaf.ClosedBoxConvolution.isIso_corner_zero
+#print axioms TDA.Sheaf.ClosedBoxConvolution.isIso_cornerEvaluation_zero
+#print axioms TDA.Sheaf.ClosedBoxConvolution.iteratedCornerEvaluation
+#print axioms TDA.Sheaf.ClosedBoxConvolution.iteratedCornerEvaluation_eq
 #print axioms TDA.Sheaf.BandConvolution.ConvolutionWitnessData.equivOfIso
 #print axioms TDA.Sheaf.NormedBand.ConvolutionWitness
 #print axioms TDA.Sheaf.NormedBand.convolutionWitnessEquiv

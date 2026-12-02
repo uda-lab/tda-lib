@@ -4489,6 +4489,20 @@ For a correspondence with input `p` and output `q`,
 `BandConvolution.corrRestrAlong_comp_eq` identifies restrictions along two equal composites
 when the endpoint maps are presented by equalities.
 
+### Lower-corner evaluation on closed boxes
+
+In `TDA.Sheaf.ClosedBoxCorners`, `corner n r` selects the point `lower n r y = y - r • 1`
+in the box over `y`. Its two projections are `corner_p` and `corner_q`. Restriction along
+this section defines `cornerEvaluation` on all bounded-below inputs. At radius zero the
+section and evaluation are isomorphisms (`isIso_corner_zero`, `isIso_cornerEvaluation_zero`).
+
+For successive radii `r,s`, `cornerChain_forgetMiddle` identifies the endpoint of the two
+lower corners with the corner at `r + s`. The intermediate point is uniquely determined
+by the two distance bounds (`middle_eq_lower`). On each complex,
+`iteratedCornerEvaluation_eq` expresses evaluating twice as the band compositor followed
+by evaluation along the endpoint of this chain. In dimension two these maps specialize
+to the lower-corner maps of a strict plane birth.
+
 ### Euclidean images of orthant sheaves
 
 For a ring `k`, `EuclideanOrthantImage.toOrthant` is the identity from Euclidean coordinate
