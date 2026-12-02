@@ -21,6 +21,7 @@ import TDA.Sheaf.SpaceTranslation
 import TDA.Sheaf.OrthantSheaf
 import TDA.Sheaf.OrthantClipping
 import TDA.Sheaf.OrthantInverseTranslation
+import TDA.Sheaf.ClosedBoxConvolution
 import TDA.Sheaf.OrthantBirthFixture
 import TDA.Sheaf.GraphSingleComparison
 import TDA.Sheaf.OrthantBoxBand

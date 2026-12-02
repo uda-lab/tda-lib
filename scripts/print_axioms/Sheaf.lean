@@ -2940,3 +2940,12 @@ import TDA
 #print axioms TDA.Sheaf.RealLineProperSupport.ordinaryH0RealLineIso
 #print axioms TDA.Sheaf.RealLineProperSupport.isZero_compactSupportH0RealLine
 #print axioms TDA.Sheaf.RealLineProperSupport.compactSupportH1RealLineIso
+#print axioms TDA.Sheaf.ClosedBoxConvolution.mem_box_iff_gauge_le
+#print axioms TDA.Sheaf.ClosedBoxConvolution.mem_band_iff_sub_mem_box
+#print axioms TDA.Sheaf.ClosedBoxConvolution.shear
+#print axioms TDA.Sheaf.ClosedBoxConvolution.shear_input
+#print axioms TDA.Sheaf.ClosedBoxConvolution.shear_output
+#print axioms TDA.Sheaf.ClosedBoxConvolution.incl_shear
+#print axioms TDA.Sheaf.ClosedBoxConvolution.isProperMap_output
+#print axioms TDA.Sheaf.ClosedBoxConvolution.convolutionIsoCylinder
+#print axioms TDA.Sheaf.ClosedBoxConvolution.bandIsoConvolution

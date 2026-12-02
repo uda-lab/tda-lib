@@ -15,6 +15,13 @@ cross-version compatibility promise.
   `mem_properSupportSections_toPt_iff` characterizes properly supported global sections
   by vanishing of their germs outside a compact subset.
 
+- On `Fin n → ℝ`, `ClosedBoxConvolution.bandIsoConvolution` identifies the sup-norm band
+  with convolution by the scalar sheaf of the closed coordinate box. The gauge inequality
+  and the displacement test describe the kernel (`mem_box_iff_gauge_le`,
+  `mem_band_iff_sub_mem_box`). The `shear` identifies input, output, and nested boxes via
+  `shear_input`, `shear_output`, and `incl_shear`. Addition on the support cylinder is proper
+  (`isProperMap_output`), giving the proper-support comparison `convolutionIsoCylinder`.
+
 - `NormedBand.properSupportDirectImageWitness` gives a radius-`r` band witness for maps
   to a finite-dimensional real normed space with displacement at most `r ≥ 0` on a common
   closed support of the input cohomology sheaves. Properness of one restriction implies

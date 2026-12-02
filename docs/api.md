@@ -4458,6 +4458,23 @@ a `PModule` on `Fin n → ℝ` are written through `TDA.Persistence.structureMap
   coordinateInterleavingDistance M N` and `coordinateInterleavingDistance_orthantB :
   coordinateInterleavingDistance (B F) (B G) = (orthantTranslation n).interleavingDistance F G`.
 
+### Convolution by a closed coordinate box
+
+In `TDA.Sheaf.ClosedBoxConvolution`, let `V = Fin n → ℝ` and `r : ℝ≥0`.
+The displacement belongs to `box n r = [-r,r]^n` exactly when its negative-diagonal
+gauge is at most `r` (`mem_box_iff_gauge_le`). Thus the band contains `(x,y)` precisely
+when `y-x` belongs to the box (`mem_band_iff_sub_mem_box`). The isomorphism `shear`
+sends `(x,y)` to `(y-x,x)` in the cylinder `box n r × V`. The endpoint identities
+`shear_input` and `shear_output` identify the two projections with input and addition.
+The shear commutes with inclusion of nested cubes (`incl_shear`).
+
+For a field `k`, `convolution n k r` applies the external tensor with the closed-box
+scalar kernel and takes derived direct image with proper support along addition.
+Addition on its support cylinder is proper (`isProperMap_output`).
+`convolutionIsoCylinder` expresses the convolution by pullback along the input and
+derived pushforward along the output. The shear gives `bandIsoConvolution`, a natural
+isomorphism from `NormedBand.T k V r` to this convolution on bounded-below complexes.
+
 ### Proper addition on a coordinate orthant
 
 `TDA.Sheaf.OrthantClipping` uses the usual product topology on `Fin n → ℝ`.
