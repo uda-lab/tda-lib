@@ -36,6 +36,16 @@ example :
       (aug k V (add_nonneg ha ha)).app ((pushforwardPlus k g).obj F) :=
   (directImageWitness k V ha f g h F).inv_hom
 
+example (k : Type) [Field k]
+    (M : Plus ((space (Fin 2 → ℝ)).Sheaf (ModuleCat.{0} k))) :
+    (TComp k (Fin 2 → ℝ) (NNReal.coe_nonneg 1) (NNReal.coe_nonneg 2)).inv.app M ≫
+      (T k (Fin 2 → ℝ) 2).map
+        ((aug k (Fin 2 → ℝ) (NNReal.coe_nonneg 1)).app M) ≫
+      (aug k (Fin 2 → ℝ) (NNReal.coe_nonneg 2)).app M =
+        (aug k (Fin 2 → ℝ)
+          (add_nonneg (NNReal.coe_nonneg 1) (NNReal.coe_nonneg 2))).app M :=
+  TComp_inv_app_aug k (Fin 2 → ℝ) (NNReal.coe_nonneg 1) (NNReal.coe_nonneg 2) M
+
 /-- The points at the origin and at `(1, 0)` give a radius-one witness over any ring. -/
 example (M : Plus (pt.Sheaf (ModuleCat.{0} k))) :
     Witness k V zero_le_one ((pushforwardPlus k (ptOf (X := space V) 0)).obj M)

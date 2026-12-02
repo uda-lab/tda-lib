@@ -1868,9 +1868,9 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   is the inclusion of the shifted orthant. The correction is the identity, so both arrows
   of the box generator pair satisfy the witness equations at the sup-norm bound.
 
-- For the sup norm on `Fin n → ℝ` over a field, `band_aug_composite` states that the
-  augmentations at radii `r` and `s` compose through the inverse of `TComp` to the
-  augmentation at radius `r + s`.
+- For a finite-dimensional real normed space and a coefficient ring,
+  `NormedBand.TComp_inv_app_aug` states that the augmentations at radii `a` and `b` compose
+  through the inverse of `TComp` to the augmentation at radius `a + b`.
 
 ## v0.5.0
 

@@ -4484,11 +4484,6 @@ composition laws (`convolutionRestr_refl`, `convolutionRestr_trans`) and commute
 (`convolutionRestr_aug`). Transport of the band compositor gives `convolutionComp`, with comparison
 square `bandIsoConvolution_comp`.
 
-For the sup norm on `Fin n → ℝ` over a field `k`, `band_aug_composite` in
-`TDA.Sheaf.ClosedBoxAugmentation` states that the inverse of `TComp`, followed by the
-radius-`r` augmentation mapped by `T s` and the radius-`s` augmentation, is the
-radius-`r + s` augmentation on each bounded-below input.
-
 For a correspondence with input `p` and output `q`,
 `BandConvolution.corrRestr_postcompose_app` commutes restriction past postcomposition of `q`.
 `BandConvolution.corrRestrAlong_comp_eq` identifies restrictions along two equal composites
@@ -7183,6 +7178,11 @@ give `directImageWitness k E ha f g h F`. Its two equations identify the composi
 with the radius-`a + a` augmentations of the ordinary direct images along `f` and `g`,
 respectively. The two images live in `D⁺`; applying the result to images bounded above
 requires an upper bound for each image.
+
+For a finite-dimensional real normed space `E` and a ring `k`,
+`TDA.Sheaf.NormedBand.TComp_inv_app_aug` states that the augmentations at radii `a` and `b`
+compose through the inverse of `TComp` to the augmentation at radius `a + b`, for every
+bounded-below input on `space E`.
 
 ### Direct images with proper support on a common closed subspace
 
