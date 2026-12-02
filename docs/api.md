@@ -7130,6 +7130,15 @@ closed-set cylinder, `bandIsoConvolutionPlus_real` and `bandIsoConvolutionPlus_e
 identify the corresponding natural isomorphisms as well. On the line, `convolutionRestr_real`
 and `convolutionZeroIso_real` give the scalar-restriction and zero-unit squares.
 
+For `a,b ≥ 0` in finite real dimension, `NormedBand.convolutionCompPlus` identifies
+successive convolutions with convolution at radius `a+b`. In `NormedBand.AdditionChain`,
+`Space E a b` consists of `(u,v,x)` with increments in the two balls. Its first two arrows
+are `(u,x)` and `(v,u+x)`. Proper base change gives `toChain`. The third arrow `(u+v,x)`
+induces `totalRestr`, invertible by the compact-convex lens computation under the chain
+shear. `bandIsoConvolutionPlus_comp` proves that the resulting product agrees with
+`NormedBand.TComp`. On the real line, `convolutionCompPlus_real` gives the product square
+with interval convolution.
+
 ## Sheaf statements as a client writes them
 
 `TDA.Sheaf.ClientExamples` (namespace `TDA.Sheaf.ClientExamples`) states results of `TDA.Sheaf` as a
