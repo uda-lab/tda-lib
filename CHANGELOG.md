@@ -13,6 +13,11 @@ cross-version compatibility promise.
   addition of the two increments. `bandIsoConvolutionPlus_comp` identifies it with the band
   composition isomorphism.
 
+- For sup-norm boxes on finite coordinate space, `cornerEvaluation` restricts the band
+  to the graph of its lower corner. Two successive evaluations factor through the band
+  compositor and the lower corner at the sum radius (`iteratedCornerEvaluation_eq`).
+  The intermediate point at that endpoint is unique (`middle_eq_lower`).
+
 - A `EuclideanOrthantImage.Presentation` identifies a Euclidean object with the degree-zero
   inverse image of an orthant quotient and requires proper addition on its closed support
   times the positive orthant. The criterion `hasProperImagePresentation_iff` tests compactness
