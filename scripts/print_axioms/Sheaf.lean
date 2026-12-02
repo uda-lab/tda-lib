@@ -2925,3 +2925,8 @@ import TDA
 #print axioms TDA.Sheaf.isIso_pairedSingleComparison
 #print axioms TDA.Sheaf.corrCompToChain_graph_singleComparison
 #print axioms TDA.Sheaf.OrthantBirthFixture.boxBirthIso_comp
+#print axioms TDA.Sheaf.OrthantBirthFixture.derivedBirthInclusion
+#print axioms TDA.Sheaf.OrthantBirthFixture.thetaInv
+#print axioms TDA.Sheaf.OrthantBirthFixture.isIso_thetaInv
+#print axioms TDA.Sheaf.OrthantBirthFixture.aug_boxBirth
+#print axioms TDA.Sheaf.OrthantBirthFixture.boxGenerator_correction

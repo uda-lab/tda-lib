@@ -24,7 +24,8 @@ cross-version compatibility promise.
   At fixed radius, `boxBirthIso_hom_inclusion` identifies the band transform of a birth
   inclusion with the inclusion between the translated strict orthants. The two successive
   birth isomorphisms compose to the iterated corner isomorphism after reassociating the
-  coordinate shifts (`boxBirthIso_comp`).
+  coordinate shifts (`boxBirthIso_comp`). Every box generator intertwines the inverse
+  birth corrections at its source and target (`boxGenerator_correction`).
 
 - On orthant sheaves, `inverseTranslationAdjunction` identifies arrows out of pushforward
   by the positive diagonal translation with arrows into the orthant shift.

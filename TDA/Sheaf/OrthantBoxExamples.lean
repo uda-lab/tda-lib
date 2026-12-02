@@ -1,5 +1,5 @@
 import TDA.Sheaf.OrthantBoxLowerBound
-import TDA.Sheaf.OrthantBoxTwoStep
+import TDA.Sheaf.OrthantBoxCorrection
 
 /-! # The diagonal births at the threshold and on a boundary face -/
 
@@ -127,5 +127,12 @@ example :
           (funext fun i => add_assoc ((0 : Plane) i) (1 : ℝ) (1 : ℝ))) =
       (iteratedCornerBirthIso k 1 1 (0 : Plane)).hom :=
   boxBirthIso_comp k 1 1 0
+
+/-- The radius-one generator from zero to one intertwines the two birth corrections. -/
+example :
+    let h : (1 : Plane) ≤ fun i => (0 : Plane) i + ((1 : ℝ≥0) : ℝ) := fun i => by norm_num
+    (T k Plane 1).map (thetaInv k 0) ≫ boxGenerator k 1 h =
+      boxGenerator k 1 h ≫ thetaInv k 1 :=
+  boxGenerator_correction k 1 (x := 0) (y := 1) (fun i => by norm_num)
 
 end TDA.Sheaf.OrthantBoxExamples

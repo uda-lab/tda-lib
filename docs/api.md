@@ -4552,6 +4552,10 @@ on a sheaf in degree zero to the ordinary inverse-image compositor. The comparis
 `pairedSingleComparison` is natural in the sheaf and invertible for two exact functors.
 After inclusion into the plane scalar sheaf, a box generator into any allowed target agrees
 with the box generator into the original birth (`boxGenerator_intoScalar`).
+The zero-band and lower-corner identifications give the invertible endomorphism `thetaInv`.
+In shifted birth coordinates the augmentation is inclusion followed by this inverse correction
+(`aug_boxBirth`). Each box generator intertwines the band transform of the inverse source
+correction with the inverse target correction (`boxGenerator_correction`).
 
 ### Strict-basis and orthant sheaves as a localization
 
