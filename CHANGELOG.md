@@ -8,6 +8,13 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `NormedBand.properSupportDirectImageWitness` gives a radius-`r` band witness for maps
+  to a finite-dimensional real normed space with displacement at most `r ≥ 0` on a common
+  closed support of the input cohomology sheaves. Properness of one restriction implies
+  properness of the other by `isProperMap_of_dist_le`. The comparison
+  `properSupportImageIsoRestricted` identifies each proper-support image with the ordinary
+  image of the restriction. Both witness composites are the augmentations at `r + r`.
+
 - For two principal births in the plane, the coordinate witness threshold is the sup norm
   of their difference, including equality. Their Euclidean inverse images are constant sheaves
   on the strict birth orthants extended by zero. The lower corners of two successive box bands

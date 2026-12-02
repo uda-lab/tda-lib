@@ -2932,3 +2932,7 @@ import TDA
 #print axioms TDA.Sheaf.OrthantBirthFixture.boxGenerator_correction
 #print axioms TDA.Sheaf.OrthantBirthFixture.exists_boxWitness_corrected
 #print axioms TDA.Sheaf.OrthantBirthFixture.nonempty_boxWitness_iff
+#print axioms TDA.Sheaf.isProperMap_of_dist_le
+#print axioms TDA.Sheaf.properSupportImageIsoRestricted
+#print axioms TDA.Sheaf.NormedBand.Witness.congr
+#print axioms TDA.Sheaf.NormedBand.properSupportDirectImageWitness
