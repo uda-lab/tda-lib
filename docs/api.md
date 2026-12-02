@@ -6886,7 +6886,9 @@ of this restriction through the closed-cylinder comparison.
 The counit transport `chainCounit_map_corrRestr` identifies the counits of two
 commuting central squares. `corrCompToChain_naturality` gives the naturality of
 the base-change mate with the specified identifications of the correspondence
-legs. `AdditionChain.shear_toChain` and
+legs. The pullback compositor used in this transport identifies the targets along
+the associativity equation of the underlying continuous maps.
+`AdditionChain.shear_toChain` and
 `AdditionChain.shear_totalRestr` give the corresponding squares for the base-change
 map and the sum-radius restriction. The equation `bandIsoConvolutionPlus_comp`
 identifies `convolutionCompPlus` with `TComp` through the comparison.
