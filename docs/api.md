@@ -7208,6 +7208,16 @@ shear. `bandIsoConvolutionPlus_comp` proves that the resulting product agrees wi
 `NormedBand.TComp`. On the real line, `convolutionCompPlus_real` gives the product square
 with interval convolution.
 
+For a finite-dimensional real normed space and a field, `NormedBand.ConvolutionWitness`
+consists of two convolution maps whose composites give the augmentations at radius `r+r`.
+`convolutionWitnessEquiv` identifies it with `NormedBand.Witness`. For a bounded-below input,
+`convolutionDirectImageWitness` uses the displacement bound everywhere on the source.
+`convolutionProperSupportDirectImageWitness` uses the bound on a common closed support of
+all cohomology sheaves and properness of the first map there. Its endpoints are the actual
+derived images with proper support. `realConvolutionWitnessEquiv_apply` identifies the
+transported witness on the real line with the closed-interval construction.
+`realConvolutionWitnessEquiv_maps` computes both arrows by the equality of kernel functors.
+
 ## Sheaf statements as a client writes them
 
 `TDA.Sheaf.ClientExamples` (namespace `TDA.Sheaf.ClientExamples`) states results of `TDA.Sheaf` as a

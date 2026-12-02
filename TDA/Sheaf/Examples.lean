@@ -91,3 +91,4 @@ import TDA.Sheaf.NormedBandDirectImageExamples
 import TDA.Sheaf.NormedBandProperSupportExamples
 import TDA.Sheaf.NormedBandConvolutionExamples
 import TDA.Sheaf.NormedBandConvolutionProductExamples
+import TDA.Sheaf.NormedBandConvolutionWitnessExamples
