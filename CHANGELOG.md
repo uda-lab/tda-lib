@@ -8,6 +8,11 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- Over a field, `NormedBand.bandIsoConvolutionPlus` identifies the band functor of a proper
+  normed additive commutative group with convolution by the constant sheaf on a closed ball.
+  The comparison respects scalar restriction and augmentation. In finite real dimension its
+  cohomological amplitude is bounded by `[0, finrank ℝ E]`.
+
 - For a constant sheaf on the real line with value `N` on the point, `ordinaryH0RealLineIso`
   identifies ordinary degree-zero cohomology with `N`. With proper support, degree zero vanishes
   (`isZero_compactSupportH0RealLine`) and degree one is `N` (`compactSupportH1RealLineIso`).

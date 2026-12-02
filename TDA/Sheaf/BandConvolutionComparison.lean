@@ -1,6 +1,4 @@
-import TDA.Sheaf.ClosedExternalTensor
-import TDA.Sheaf.DerivedProperSupport
-import TDA.Sheaf.CorrespondenceCompositionTransport
+import TDA.Sheaf.ClosedKernelImage
 
 /-!
 # Real-line convolution by a closed interval kernel
@@ -20,49 +18,6 @@ open CategoryTheory Limits Topology
 open TDA.Sheaf
 
 namespace TDA.Sheaf.BandConvolution
-
-section Composition
-
-variable (k : Type) [Ring k] {S T X Y Z : TopCat.{0}}
-  [HasDerivedCategory (S.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (T.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Z.Sheaf (ModuleCat.{0} k))]
-
-/-- Postcomposing the output leg commutes with restriction of a correspondence. -/
-theorem corrRestr_postcompose_app (j : S ⟶ T) (p : T ⟶ X) (q : T ⟶ Y)
-    (s : Y ⟶ Z) (F : DerivedCategory.Plus (X.Sheaf (ModuleCat.{0} k))) :
-    (pushforwardPlus k s).map ((corrRestr k j p q).app F) ≫
-        (pushforwardPlusCompIso k (j ≫ q) s).inv.app ((pullbackPlus k (j ≫ p)).obj F) =
-      (pushforwardPlusCompIso k q s).inv.app ((pullbackPlus k p).obj F) ≫
-        (corrRestr k j p (q ≫ s)).app F := by
-  let u := (derivedUnit k j).app ((pullbackPlus k p).obj F)
-  let v := (pullbackPlusCompIso k j p).hom.app F
-  let R := pushforwardPlus k s
-  let Q := pushforwardPlus k q
-  let Qj := pushforwardPlus k (j ≫ q)
-  let d := pushforwardPlusCompIso k q s
-  let e := pushforwardPlusCompIso k (j ≫ q) s
-  have hu := d.inv.naturality u
-  have hv := e.inv.naturality v
-  change R.map (Q.map u) ≫ d.inv.app _ =
-    d.inv.app _ ≫ (pushforwardPlus k (q ≫ s)).map u at hu
-  change R.map (Qj.map v) ≫ e.inv.app _ =
-    e.inv.app _ ≫ (pushforwardPlus k ((j ≫ q) ≫ s)).map v at hv
-  rw [corrRestr_app, corrRestr_app]
-  simp only [Functor.map_comp, Category.assoc]
-  change R.map (Q.map u) ≫ R.map
-      ((pushforwardPlusCompIso k j q).inv.app _) ≫
-      R.map (Qj.map v) ≫ e.inv.app _ =
-    d.inv.app _ ≫ (pushforwardPlus k (q ≫ s)).map u ≫
-      (pushforwardPlusCompIso k j (q ≫ s)).inv.app _ ≫
-      (pushforwardPlus k (j ≫ q ≫ s)).map v
-  erw [hv, reassoc_of% (pushforwardPlusCompIso_inv_assoc_app k j q s
-    ((pullbackPlus k j).obj ((pullbackPlus k p).obj F))), reassoc_of% hu]
-  rfl
-
-end Composition
 
 section Transport
 variable (k : Type) [Ring k] {A B C X Y : TopCat.{0}}
@@ -89,48 +44,6 @@ private theorem corrRestrToIso_hom (j : A ⟶ B) [IsIso j] (p : B ⟶ X) (q : B 
     (p' : A ⟶ X) (q' : A ⟶ Y) (hp : j ≫ p = p') (hq : j ≫ q = q') :
     (corrRestrToIso k j p q p' q' hp hq).hom = corrRestrTo k j p q p' q' hp hq := by
   simp only [corrRestrToIso, Iso.trans_hom, asIso_hom, eqToIso.hom, corrRestrTo]
-
-private theorem corrRestrTo_comp (i : A ⟶ B) (j : B ⟶ C)
-    (p : C ⟶ X) (q : C ⟶ Y) (p' : B ⟶ X) (q' : B ⟶ Y)
-    (p'' : A ⟶ X) (q'' : A ⟶ Y)
-    (hp : j ≫ p = p') (hq : j ≫ q = q')
-    (hi : i ≫ p' = p'') (hj : i ≫ q' = q'') :
-    corrRestrTo k j p q p' q' hp hq ≫ corrRestrTo k i p' q' p'' q'' hi hj =
-      corrRestrTo k (i ≫ j) p q p'' q''
-        (by rw [Category.assoc, hp, hi]) (by rw [Category.assoc, hq, hj]) := by
-  subst p'
-  subst q'
-  subst p''
-  subst q''
-  simp only [corrRestrTo, eqToHom_refl, Category.comp_id]
-  exact corrRestr_comp k i j p q
-
-private theorem corrRestrTo_congr {i j : A ⟶ B} (h : i = j)
-    (p : B ⟶ X) (q : B ⟶ Y) (p' : A ⟶ X) (q' : A ⟶ Y)
-    (hi : i ≫ p = p') (hj : i ≫ q = q') (ki : j ≫ p = p') (kj : j ≫ q = q') :
-    corrRestrTo k i p q p' q' hi hj = corrRestrTo k j p q p' q' ki kj := by
-  subst j
-  rfl
-
-/-- Restricting along two equal composites agrees after identifying the legs. -/
-theorem corrRestrAlong_comp_eq {D : TopCat.{0}}
-    [HasDerivedCategory (D.Sheaf (ModuleCat.{0} k))]
-    (i : A ⟶ B) (j : B ⟶ D) (i' : A ⟶ C) (j' : C ⟶ D)
-    (h : i ≫ j = i' ≫ j') (r : D ⟶ X) (t : D ⟶ Y)
-    (p : B ⟶ X) (q : B ⟶ Y) (p' : C ⟶ X) (q' : C ⟶ Y)
-    (u : A ⟶ X) (v : A ⟶ Y)
-    (hr : j ≫ r = p) (ht : j ≫ t = q)
-    (hr' : j' ≫ r = p') (ht' : j' ≫ t = q')
-    (hu : i ≫ p = u) (hv : i ≫ q = v)
-    (hu' : i' ≫ p' = u) (hv' : i' ≫ q' = v) :
-    corrRestrAlong k j r t hr ht ≫ corrRestrAlong k i p q hu hv =
-      corrRestrAlong k j' r t hr' ht' ≫ corrRestrAlong k i' p' q' hu' hv' := by
-  have h₁ := corrRestrTo_comp k i j r t p q u v hr ht hu hv
-  have h₂ := corrRestrTo_comp k i' j' r t p' q' u v hr' ht' hu' hv'
-  have h₃ := corrRestrTo_congr k h r t u v
-    (by rw [Category.assoc, hr, hu]) (by rw [Category.assoc, ht, hv])
-    (by rw [Category.assoc, hr', hu']) (by rw [Category.assoc, ht', hv'])
-  exact h₁.trans (h₃.trans h₂.symm)
 
 private theorem derivedUnit_comp_corrRestr (j : A ⟶ B) (r : B ⟶ X) :
     derivedUnit k r ≫ corrRestr k j r r = derivedUnit k (j ≫ r) := by
@@ -277,45 +190,12 @@ abbrev additionCylinderRestr {a b : ℝ} (h : a ≤ b) :
     additionCylinderCorrespondence k b ⟶ additionCylinderCorrespondence k a :=
   corrRestr k (additionCylinderMap h) (additionCylinderInput b) (additionCylinderOutput b)
 
-private def kernelCylinderIso (a : ℝ) :
-    kernelExternal k a ≅ pullbackPlus k (additionCylinderInput a) ⋙
-      pushforwardPlus k (additionCylinderInclusion a) :=
-  closedKernelExternalTensorPlusIso (l := k) (X := realLine) (Y := realLine)
-    (A := Set.Icc (-a) a) isClosed_Icc
-
-private abbrev ordinaryConvolution (a : ℝ) : DLine ⥤ DLine :=
-  kernelExternal k a ⋙ pushforwardPlus k additionMap
-
-private def convolutionInclusion (a : ℝ) : convolutionPlus k a ⟶ ordinaryConvolution k a :=
-  Functor.whiskerLeft (kernelExternal k a)
-    (pushforwardWithProperSupportPlusToPushforward k additionMap)
-
-omit [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat.{0} k))] in
-private theorem isIso_convolutionInclusion (a : ℝ) : IsIso (convolutionInclusion k a) := by
-  apply (NatTrans.isIso_iff_isIso_app _).2
-  intro F
-  let R := pushforwardWithProperSupportPlusToPushforward k additionMap
-  let e := (kernelCylinderIso k a).app F
-  let i := additionCylinderInclusion a
-  change IsIso (R.app ((kernelExternal k a).obj F))
-  exact (NatTrans.isIso_app_iff_of_iso R e).2
-    (isIso_pushforwardWithProperSupportPlusToPushforward_app_pushforwardPlus k i additionMap
-      (isClosedEmbedding_closedCylinderInclusion (Y := realLine) isClosed_Icc)
-      (isProperMap_additionCylinderOutput a) ((pullbackPlus k (additionCylinderInput a)).obj F))
-
-private def ordinaryConvolutionIsoCylinder (a : ℝ) :
-    ordinaryConvolution k a ≅ additionCylinderCorrespondence k a :=
-  Functor.isoWhiskerRight (kernelCylinderIso k a) (pushforwardPlus k additionMap) ≪≫
-    Functor.associator _ _ _ ≪≫
-    Functor.isoWhiskerLeft (pullbackPlus k (additionCylinderInput a))
-      (pushforwardPlusCompIso k (additionCylinderInclusion a) additionMap).symm
-
 /-- The proper-support comparison identifies ambient convolution with the
 correspondence on the closed kernel cylinder. -/
 def convolutionPlusIsoAdditionCylinder (a : ℝ) :
     convolutionPlus k a ≅ additionCylinderCorrespondence k a :=
-  @asIso _ _ _ _ (convolutionInclusion k a) (isIso_convolutionInclusion k a) ≪≫
-    ordinaryConvolutionIsoCylinder k a
+  ClosedKernelImage.isoCylinder k additionMap (X := realLine) (Y := realLine)
+    (A := Set.Icc (-a) a) isClosed_Icc (isProperMap_additionCylinderOutput a)
 
 /-- Shearing the band gives the addition-coordinate correspondence. -/
 def additionCylinderIsoBand (a : ℝ) : additionCylinderCorrespondence k a ≅ T k a :=
@@ -373,81 +253,14 @@ def convolutionZeroIso : convolutionPlus k 0 ≅ 𝟭 DLine :=
   convolutionPlusIsoAdditionCylinder k 0 ≪≫ zeroCylinderIso k
 
 omit [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat.{0} k))] in
-private theorem ordinaryConvolutionIsoCylinder_hom_app (a : ℝ) (F : DLine) :
-    (ordinaryConvolutionIsoCylinder k a).hom.app F =
-      (pushforwardPlus k additionMap).map ((kernelCylinderIso k a).hom.app F) ≫
-        (pushforwardPlusCompIso k (additionCylinderInclusion a) additionMap).inv.app
-          ((pullbackPlus k (additionCylinderInput a)).obj F) := by
-  let x := (pushforwardPlus k additionMap).map ((kernelCylinderIso k a).hom.app F)
-  let y := (pushforwardPlusCompIso k (additionCylinderInclusion a) additionMap).inv.app
-    ((pullbackPlus k (additionCylinderInput a)).obj F)
-  change x ≫ 𝟙 _ ≫ y = x ≫ y
-  exact congrArg (x ≫ ·) (Category.id_comp y)
-
-omit [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat.{0} k))] in
-private theorem ordinaryConvolutionIsoCylinder_restrict {a b : ℝ} (h : a ≤ b) :
-    Functor.whiskerRight (kernelExternalRestr k h) (pushforwardPlus k additionMap) ≫
-      (ordinaryConvolutionIsoCylinder k a).hom =
-    (ordinaryConvolutionIsoCylinder k b).hom ≫ additionCylinderRestr k h := by
-  apply NatTrans.ext
-  funext F
-  let R := pushforwardPlus k additionMap
-  let ia := additionCylinderInclusion a
-  let ib := additionCylinderInclusion b
-  let j := additionCylinderMap h
-  let pa := additionCylinderInput a
-  let pb := additionCylinderInput b
-  let ta := additionCylinderOutput a
-  let tb := additionCylinderOutput b
-  let ρ := (kernelExternalRestr k h).app F
-  let θa := (kernelCylinderIso k a).hom.app F
-  let θb := (kernelCylinderIso k b).hom.app F
-  let g := (corrRestr k j pb ib).app F
-  let ca := (pushforwardPlusCompIso k ia additionMap).inv.app ((pullbackPlus k pa).obj F)
-  let cb := (pushforwardPlusCompIso k ib additionMap).inv.app ((pullbackPlus k pb).obj F)
-  let t := (corrRestr k j pb tb).app F
-  have hθ : ρ ≫ θa = θb ≫ (corrRestr k j pb ib).app F :=
-    NatTrans.congr_app
-      (closedKernelExternalTensorPlusIso_restrict (l := k) (X := realLine) (Y := realLine)
-        (A := Set.Icc (-a) a) (B := Set.Icc (-b) b) isClosed_Icc isClosed_Icc
-        (Set.Icc_subset_Icc (neg_le_neg h) h)) F
-  have hpost : R.map g ≫ ca = cb ≫ t := corrRestr_postcompose_app k j pb ib additionMap F
-  simp only [NatTrans.comp_app, Functor.whiskerRight_app, ordinaryConvolutionIsoCylinder_hom_app]
-  change R.map ρ ≫ R.map θa ≫ ca = (R.map θb ≫ cb) ≫ t
-  exact (R.map_comp_assoc ρ θa ca).symm.trans
-    ((congrArg (fun f => R.map f ≫ ca) hθ).trans
-      ((R.map_comp_assoc θb g ca).trans
-        ((congrArg (R.map θb ≫ ·) hpost).trans (Category.assoc _ _ _).symm)))
-
-omit [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat.{0} k))]
-  [∀ a : ℝ, HasDerivedCategory ((additionCylinder a).Sheaf (ModuleCat.{0} k))] in
-private theorem convolutionInclusion_restrict {a b : ℝ} (h : a ≤ b) :
-    convolutionRestr k h ≫ convolutionInclusion k a =
-      convolutionInclusion k b ≫
-        Functor.whiskerRight (kernelExternalRestr k h) (pushforwardPlus k additionMap) := by
-  apply NatTrans.ext
-  funext F
-  exact (pushforwardWithProperSupportPlusToPushforward k additionMap).naturality
-    ((kernelExternalRestr k h).app F)
-
-omit [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat.{0} k))] in
 /-- The comparison with the addition-coordinate correspondence respects scalar restriction. -/
 theorem convolutionPlusIsoAdditionCylinder_restrict {a b : ℝ} (h : a ≤ b) :
     convolutionRestr k h ≫ (convolutionPlusIsoAdditionCylinder k a).hom =
-      (convolutionPlusIsoAdditionCylinder k b).hom ≫ additionCylinderRestr k h := by
-  change convolutionRestr k h ≫
-      convolutionInclusion k a ≫ (ordinaryConvolutionIsoCylinder k a).hom =
-    (convolutionInclusion k b ≫ (ordinaryConvolutionIsoCylinder k b).hom) ≫
-      additionCylinderRestr k h
-  let i := convolutionInclusion k b
-  let d := (ordinaryConvolutionIsoCylinder k b).hom
-  let e := (ordinaryConvolutionIsoCylinder k a).hom
-  let r := additionCylinderRestr k h
-  exact (Category.assoc _ _ e).symm.trans
-    ((congrArg (· ≫ e) (convolutionInclusion_restrict k h)).trans
-      ((Category.assoc i _ e).trans
-        ((congrArg (i ≫ ·) (ordinaryConvolutionIsoCylinder_restrict k h)).trans
-          (Category.assoc i d r).symm)))
+      (convolutionPlusIsoAdditionCylinder k b).hom ≫ additionCylinderRestr k h :=
+  ClosedKernelImage.isoCylinder_restrict k (X := realLine) (Y := realLine) additionMap
+    (A := Set.Icc (-a) a) (B := Set.Icc (-b) b) isClosed_Icc isClosed_Icc
+    (Set.Icc_subset_Icc (neg_le_neg h) h)
+    (isProperMap_additionCylinderOutput a) (isProperMap_additionCylinderOutput b)
 
 omit [HasDerivedCategory ((TopCat.of (ℝ × ℝ)).Sheaf (ModuleCat.{0} k))] in
 /-- Shearing commutes with inclusion of nested radius cylinders. -/

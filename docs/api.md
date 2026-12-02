@@ -7109,6 +7109,27 @@ Its two composites are the augmentations at `r + r`, obtained by `NormedBand.Wit
 from the ordinary witness on `S`. The images lie in `D⁺`. Applying this result to bounded
 images requires an upper bound on each image.
 
+### Convolution with the constant sheaf on a closed ball
+
+In `TDA.Sheaf.NormedBandConvolution`, `NormedBand.convolutionPlus k E a` on bounded-below
+complexes takes the external tensor product with the closed-ball scalar kernel and then the
+derived proper-support image along addition. The coefficients form a field. On a proper
+normed additive commutative group, `bandIsoConvolutionPlus` identifies this functor with
+`NormedBand.T k E a`. The shear sends a band point `(x,y)` to the increment and input
+`(y-x,x)`. The restricted addition map is proper on this cylinder.
+
+For `a ≤ b`, `bandIsoConvolutionPlus_restr` identifies restriction of the band with the scalar
+kernel map from the larger ball to the smaller ball. At radius zero the cylinder projects
+homeomorphically onto the input. Its unit and the radius restrictions give the augmentation
+square `bandIsoConvolutionPlus_aug` for `0 ≤ a`. In finite real dimension,
+`isGE_isLE_convolutionPlus_obj` sends degree bounds `[m,n]` to `[m,n + finrank ℝ E]`.
+On the line, `convolutionPlus_real` identifies the functor with interval convolution.
+For the sup norm on `Fin n → ℝ` and `r : ℝ≥0`, `convolutionPlus_eq_box` identifies it with
+`ClosedBoxConvolution.convolution n k r`. With a common choice of derived category on each
+closed-set cylinder, `bandIsoConvolutionPlus_real` and `bandIsoConvolutionPlus_eq_box`
+identify the corresponding natural isomorphisms as well. On the line, `convolutionRestr_real`
+and `convolutionZeroIso_real` give the scalar-restriction and zero-unit squares.
+
 ## Sheaf statements as a client writes them
 
 `TDA.Sheaf.ClientExamples` (namespace `TDA.Sheaf.ClientExamples`) states results of `TDA.Sheaf` as a
