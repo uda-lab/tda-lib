@@ -1,5 +1,5 @@
 import TDA.Sheaf.OrthantBoxRelative
-import TDA.Sheaf.NormedBandWitness
+import TDA.Sheaf.NormedBandZero
 import TDA.Sheaf.GraphSingleComparison
 
 /-! # Radius restriction on plane births
@@ -338,5 +338,213 @@ theorem boxBirthIso_hom_inclusion (r : ℝ≥0) {a b : Plane} (h : a ≤ b) :
     ((T k Plane r).map ((single[space Plane]).map (inclusionMap k h)))
     ((single[space Plane]).map (inclusionMap k ht)) (boxLift_eq_inv k r b) (boxLift_eq_inv k r a)
     (boxLift_inclusion k r h ht)
+
+/-! ## Evaluation on the zero band -/
+
+private theorem identity_term {C : Type*} [Category* C] [Abelian C] (F : C) :
+    (singlePlusFunctorCompIso (𝟭 C) 0).inv.app F = 𝟙 _ := by
+  apply (CochainComplex.Plus.ι C).map_injective
+  rw [singlePlusFunctorCompIso_inv_app_ι_map, CategoryTheory.Functor.map_id]
+  exact HomologicalComplex.singleMapHomologicalComplex_id_inv_app (ComplexShape.up ℤ) 0 F
+
+private theorem iso_two_ids {C : Type*} [Category* C] {X Y : C} (e : X ≅ Y) :
+    e.hom ≫ 𝟙 Y ≫ 𝟙 Y ≫ e.inv = 𝟙 X := by simp
+
+private theorem id_single_comparison {C : Type*} [Category* C] [Abelian C]
+    [HasDerivedCategory C] (F : C) :
+    (singleFunctorIsoCompQPlus C 0).hom.app F ≫
+      DerivedCategory.Plus.Q.map ((singlePlusFunctorCompIso (𝟭 C) 0).inv.app F) ≫
+      𝟙 _ ≫ (𝟭 (DerivedCategory.Plus C)).map ((singleFunctorIsoCompQPlus C 0).inv.app F) =
+      𝟙 _ := by
+  rw [identity_term]
+  let e := (singleFunctorIsoCompQPlus C 0).app F
+  change e.hom ≫ DerivedCategory.Plus.Q.map (𝟙 (singlePlus 0 F)) ≫ 𝟙 _ ≫ e.inv = 𝟙 _
+  have z := (DerivedCategory.Plus.Q (C := C)).map_id (singlePlus 0 F)
+  exact (congrArg (fun t => e.hom ≫ t ≫ 𝟙 _ ≫ e.inv) z).trans
+    (iso_two_ids e)
+
+private theorem unit_single {X Y : TopCat.{0}} (q : X ⟶ Y) (F : Sh[Y]) :
+    (derivedUnit k q).app ((single[Y]).obj F) =
+      (single[Y]).map ((TopCat.Sheaf.pullbackPushforwardAdjunction Mod q).unit.app F) ≫
+        boxLiftDerived k q q F := by
+  let u := (TopCat.Sheaf.pullbackPushforwardAdjunction Mod q).unit
+  let K := singlePlus 0 F
+  let C := BandConvolution.corrComparison k q q K
+  have h : 𝟙 _ ≫ (derivedUnit k q).app (DerivedCategory.Plus.Q.obj K) =
+      DerivedCategory.Plus.Q.map (u.mapCochainComplexPlus.app K) ≫ C :=
+    (Category.id_comp _).trans (derivedUnit_app_Q k q K)
+  have p := singleRightDerivedComparison_naturality u (derivedUnit k q) F
+    (𝟙 (DerivedCategory.Plus.Q.obj K)) C h
+  have hi := id_single_comparison F
+  exact ((congrArg (· ≫ (derivedUnit k q).app ((single[Y]).obj F)) hi).trans
+    (Category.id_comp _)).symm.trans p
+
+section
+variable (K : Type) [Ring K] {X Y : TopCat.{0}}
+  [HasDerivedCategory (X.Sheaf (ModuleCat.{0} K))]
+  [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} K))]
+
+private def alignedUnit {p q : X ⟶ Y} (e : p = q) :
+    𝟭 _ ⟶ pullbackPlus K p ⋙ pushforwardPlus K q :=
+  derivedUnit K q ≫
+    (Functor.isoWhiskerRight (eqToIso (congrArg (pullbackPlus K) e)) (pushforwardPlus K q)).inv
+
+private theorem alignedUnit_refl (q : X ⟶ Y) :
+    alignedUnit K (rfl : q = q) = derivedUnit K q := by
+  simp [alignedUnit]
+
+end
+
+private theorem normalize_iso {C D₀ : Type*} [Category* C] [Category* D₀] {F G : C ⥤ D₀}
+    (u : F ≅ G) (n : G ⟶ F) (hn : u.inv = n) (M : C) {A : D₀}
+    (i : A ⟶ G.obj M) (l : A ⟶ F.obj M) (h : l = i ≫ n.app M) :
+    l ≫ u.hom.app M = i := by
+  subst n
+  rw [h, Category.assoc, u.inv_hom_id_app, Category.comp_id]
+
+section
+variable (K : Type) [Ring K] (E : Type) [NormedAddCommGroup E]
+  [HasDerivedCategory ((space E).Sheaf (ModuleCat.{0} K))]
+
+private theorem normalize_radius {A : DerivedCategory.Plus ((space E).Sheaf (ModuleCat.{0} K))}
+    (s : ℝ) (hs : s = 0) [HasDerivedCategory ((D E s).Sheaf (ModuleCat.{0} K))]
+    (M : DerivedCategory.Plus ((space E).Sheaf (ModuleCat.{0} K)))
+    (i : A ⟶ M) (l : A ⟶ (pullbackPlus K (p E s) ⋙ pushforwardPlus K (q E s)).obj M)
+    (h : l = i ≫ (alignedUnit K (p_eq_q_of_eq_zero E s hs)).app M) :
+    l ≫ (T0IsoOfEq K E s hs).hom.app M = i :=
+  normalize_iso (T0IsoOfEq K E s hs) (alignedUnit K (p_eq_q_of_eq_zero E s hs))
+    rfl M i l h
+
+end
+
+section
+
+-- The unit and its component use the same derived-category instance at the coerced radius.
+private theorem fixtureSheafify (X : TopCat.{0}) :
+    HasSheafify (Opens.grothendieckTopology X) Mod := inferInstance
+
+attribute [local instance 2200] fixtureSheafify
+
+@[instance_reducible] private noncomputable def fixtureDerived (X : TopCat.{0}) :
+    HasDerivedCategory (X.Sheaf Mod) := HasDerivedCategory.standard _
+
+attribute [local instance 2200] fixtureDerived
+
+private theorem diagonal_lift_ord {X : TopCat.{0}} (q : X ⟶ space Plane) {a d : Plane}
+    (h : a ≤ d) (i : (Opens.map q).obj (strictOpen d) ≤ (Opens.map q).obj (strictOpen a)) :
+    classify k d (F := (PB[q] ⋙ PF[q]).obj (openBirth k a))
+      (pullbackUnitRes k q (openBirth k a) i (openGenerator k a)) =
+      inclusionMap k h ≫ (TopCat.Sheaf.pullbackPushforwardAdjunction Mod q).unit.app
+        (openBirth k a) := by
+  let u := (TopCat.Sheaf.pullbackPushforwardAdjunction Mod q).unit.app (openBirth k a)
+  apply openBirth_hom_ext
+  refine (classify_generator k d (F := (PB[q] ⋙ PF[q]).obj (openBirth k a)) _).trans ?_
+  change pullbackUnitRes k q _ i _ = u.hom.app _ ((inclusionMap k h).hom.app _ _)
+  have n := ConcreteCategory.congr_hom (u.hom.naturality (homOfLE (strictOpen_antitone h)).op)
+    (openGenerator k a)
+  exact n.symm.trans (congrArg (fun v => u.hom.app (op (strictOpen d)) v)
+    (inclusionMap_generator k h).symm)
+
+private def liftAlong {X : TopCat.{0}} (p q : X ⟶ space Plane) {a d : Plane}
+    (i : (Opens.map q).obj (strictOpen d) ≤ (Opens.map p).obj (strictOpen a)) :
+    derivedOpenBirth k d ⟶
+      (pullbackPlus k p ⋙ pushforwardPlus k q).obj (derivedOpenBirth k a) :=
+  (single[space Plane]).map (classify k d (F := (PB[p] ⋙ PF[q]).obj (openBirth k a))
+    (pullbackUnitRes k p (openBirth k a) i (openGenerator k a))) ≫ boxLiftDerived k p q _
+
+private def unitAlong {X Y : TopCat.{0}} {p q : X ⟶ Y} (e : p = q)
+    (M : DerivedCategory.Plus Sh[Y]) :
+    M ⟶ (pullbackPlus k p ⋙ pushforwardPlus k q).obj M :=
+  (alignedUnit k e).app M
+
+private theorem unitAlong_refl {X Y : TopCat.{0}} (q : X ⟶ Y) (M : DerivedCategory.Plus Sh[Y]) :
+    unitAlong k (rfl : q = q) M = (derivedUnit k q).app M :=
+  NatTrans.congr_app (alignedUnit_refl k q) M
+
+private theorem paste_unit {C D : Type*} [Category* C] [Category* D] (F : C ⥤ D)
+    {A B E : C} {Q : D} (l : A ⟶ E) (i : A ⟶ B) (u : B ⟶ E) (c : F.obj E ⟶ Q)
+    (v : F.obj B ⟶ Q) (h : l = i ≫ u) (j : v = F.map u ≫ c) :
+    F.map l ≫ c = F.map i ≫ v := by
+  rw [h, F.map_comp, Category.assoc, ← j]
+
+private theorem liftAlong_unit_refl {X : TopCat.{0}} (q : X ⟶ space Plane) {a d : Plane}
+    (h : a ≤ d) (i : (Opens.map q).obj (strictOpen d) ≤ (Opens.map q).obj (strictOpen a)) :
+    liftAlong k q q i = (single[space Plane]).map (inclusionMap k h) ≫
+      unitAlong k (rfl : q = q) (derivedOpenBirth k a) := by
+  let B := openBirth k a
+  let l := classify k d (F := (PB[q] ⋙ PF[q]).obj B)
+    (pullbackUnitRes k q B i (openGenerator k a))
+  let u := (TopCat.Sheaf.pullbackPushforwardAdjunction Mod q).unit.app B
+  exact paste_unit (single[space Plane]) l (inclusionMap k h) u (boxLiftDerived k q q B)
+    (unitAlong k (rfl : q = q) (derivedOpenBirth k a)) (diagonal_lift_ord k q h i)
+    ((unitAlong_refl k q _).trans (unit_single k q B))
+
+private theorem fact_at_equal {I C : Type*} [Category* C] (H : I → Prop) (S : I → C)
+    {A B : C} (f : ∀ p, H p → (A ⟶ S p)) (q : I) (g : ∀ p, p = q → (B ⟶ S p))
+    (m : A ⟶ B) (z : ∀ hq, f q hq = m ≫ g q rfl) (p : I) (e : p = q) (hp : H p) :
+    f p hp = m ≫ g p e := by
+  subst p
+  exact z hp
+
+private theorem liftAlong_unit {X : TopCat.{0}} (p q : X ⟶ space Plane) (e : p = q) {a d : Plane}
+    (h : a ≤ d) (i : (Opens.map q).obj (strictOpen d) ≤ (Opens.map p).obj (strictOpen a)) :
+    liftAlong k p q i = (single[space Plane]).map (inclusionMap k h) ≫
+      unitAlong k e (derivedOpenBirth k a) := by
+  let H (p : X ⟶ space Plane) :=
+    (Opens.map q).obj (strictOpen d) ≤ (Opens.map p).obj (strictOpen a)
+  let S (p : X ⟶ space Plane) :=
+    (pullbackPlus k p ⋙ pushforwardPlus k q).obj (derivedOpenBirth k a)
+  let f (p : X ⟶ space Plane) (hp : H p) : derivedOpenBirth k d ⟶ S p := liftAlong k p q hp
+  let g (p : X ⟶ space Plane) (eq : p = q) : derivedOpenBirth k a ⟶ S p :=
+    unitAlong k eq (derivedOpenBirth k a)
+  exact fact_at_equal H S f q g ((single[space Plane]).map (inclusionMap k h))
+    (liftAlong_unit_refl k q h) p e i
+
+private theorem base_le_shift (a : Plane) (r : ℝ≥0) : a ≤ shiftBirth r a :=
+  fun _ => le_add_of_nonneg_right r.coe_nonneg
+
+private theorem boxLift_unit (r : ℝ≥0) (a : Plane) (e : p Plane r = q Plane r) :
+    boxLift k r a = (single[space Plane]).map (inclusionMap k (base_le_shift a r)) ≫
+      unitAlong k e (derivedOpenBirth k a) :=
+  liftAlong_unit k (p Plane r) (q Plane r) e (a := a) (d := shiftBirth r a)
+    (base_le_shift a r) (band_le_birth r a)
+
+private theorem boxLift_zero (a : Plane) :
+    boxLift k 0 a ≫ (@T0IsoOfEq k _ Plane _ (fixtureDerived k (space Plane))
+        ((0 : ℝ≥0) : ℝ) NNReal.coe_zero (fixtureDerived k (D Plane ((0 : ℝ≥0) : ℝ)))).hom.app
+      (derivedOpenBirth k a) =
+      (single[space Plane]).map (inclusionMap k (base_le_shift a 0)) :=
+  @normalize_radius k _ Plane _ (fixtureDerived k (space Plane)) _ ((0 : ℝ≥0) : ℝ)
+    NNReal.coe_zero (fixtureDerived k (D Plane ((0 : ℝ≥0) : ℝ)))
+    (derivedOpenBirth k a)
+    ((single[space Plane]).map (inclusionMap k (base_le_shift a 0))) (boxLift k 0 a)
+    (boxLift_unit k 0 a (p_eq_q_of_eq_zero Plane ((0 : ℝ≥0) : ℝ) NNReal.coe_zero))
+
+private def planePointUnit : T k Plane ((0 : ℝ≥0) : ℝ) ≅ 𝟭 _ :=
+  @T0IsoOfEq k _ Plane _ (fixtureDerived k (space Plane)) ((0 : ℝ≥0) : ℝ)
+    NNReal.coe_zero (fixtureDerived k (D Plane ((0 : ℝ≥0) : ℝ)))
+
+end
+
+private theorem planePointUnit_eq : planePointUnit k = T0Iso k Plane :=
+  T0IsoOfEq_zero k Plane
+
+private theorem replace_unit {C : Type*} [Category* C] {F : C ⥤ C}
+    {M A : C} (u v : F ≅ 𝟭 C) (hu : u = v) (l l' : A ⟶ F.obj M) (hl : l = l')
+    (i : A ⟶ M) (h : l ≫ u.hom.app M = i) : l' ≫ v.hom.app M = i := by
+  subst l' v
+  exact h
+
+/-- The inverse corner evaluation at zero followed by the diagonal sends the shifted generator
+to the inclusion of the strict orthant. -/
+theorem boxBirthIso_inv_zero (a : Plane) :
+    (boxBirthIso k 0 a).inv ≫ (T0Iso k Plane).hom.app (derivedOpenBirth k a) =
+      (single[space Plane]).map (inclusionMap k (a := fun i => a i + (0 : ℝ))
+        (fun i => le_of_eq (add_zero (a i)).symm)) :=
+  replace_unit (F := T k Plane ((0 : ℝ≥0) : ℝ))
+    (A := derivedOpenBirth k (shiftBirth 0 a)) (M := derivedOpenBirth k a)
+    (planePointUnit k) (T0Iso k Plane) (planePointUnit_eq k) (boxLift k 0 a)
+    (boxBirthIso k 0 a).inv (boxLift_eq_inv k 0 a)
+    ((single[space Plane]).map (inclusionMap k (base_le_shift a 0))) (boxLift_zero k a)
 
 end TDA.Sheaf.OrthantBirthFixture

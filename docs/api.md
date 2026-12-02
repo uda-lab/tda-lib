@@ -4592,6 +4592,10 @@ whose forward arrow is the box generator and whose return arrow is the reverse g
 followed by `thetaInv` at the original birth. Thus a witness between derived strict plane births
 exists exactly when their sup-norm distance is at most the radius (`nonempty_boxWitness_iff`).
 At radius one this includes the births at `(0, 0)` and `(1, 1)`.
+At zero, inverse corner evaluation followed by the band diagonal is the inclusion
+of the shifted orthant (`boxBirthIso_inv_zero`). Thus `thetaInv` is the identity
+(`thetaInv_eq_id`). Both composites of `boxGeneratorPair` are the augmentations
+at twice the radius (`boxGeneratorPair_witness_equations`).
 
 ### Strict-basis and orthant sheaves as a localization
 
@@ -7058,6 +7062,9 @@ restricts along it. The restrictions preserve identities (`restr_refl`) and comp
 `T0Iso k E : T k E 0 ≅ 𝟭 _`. For `0 ≤ a`, restricting to radius zero and applying this
 isomorphism gives the augmentation `aug k E ha`. Its value at zero is `aug_zero`,
 and `restr_comp_aug` identifies its composite with restriction.
+For `hs : s = 0`, `T0IsoOfEq k E s hs` uses the derived category at the given radius.
+At reflexivity it agrees with `T0Iso` (`T0IsoOfEq_zero`). Its forward map is the
+augmentation (`aug_eq_T0IsoOfEq_hom`).
 
 For a finite-dimensional real normed space, `Witness k E ha F G` consists of arrows
 `T_a F ⟶ G` and `T_a G ⟶ F`. Its fields `hom_inv` and `inv_hom` identify the two

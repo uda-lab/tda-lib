@@ -2963,3 +2963,10 @@ import TDA
 #print axioms TDA.Sheaf.ClosedBoxConvolution.convolutionRestr_aug
 #print axioms TDA.Sheaf.ClosedBoxConvolution.convolutionComp
 #print axioms TDA.Sheaf.ClosedBoxConvolution.bandIsoConvolution_comp
+#print axioms TDA.Sheaf.NormedBand.p_eq_q_of_eq_zero
+#print axioms TDA.Sheaf.NormedBand.T0IsoOfEq
+#print axioms TDA.Sheaf.NormedBand.T0IsoOfEq_zero
+#print axioms TDA.Sheaf.NormedBand.aug_eq_T0IsoOfEq_hom
+#print axioms TDA.Sheaf.OrthantBirthFixture.boxBirthIso_inv_zero
+#print axioms TDA.Sheaf.OrthantBirthFixture.thetaInv_eq_id
+#print axioms TDA.Sheaf.OrthantBirthFixture.boxGeneratorPair_witness_equations
