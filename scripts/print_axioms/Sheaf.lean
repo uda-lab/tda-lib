@@ -3031,3 +3031,15 @@ import TDA
 #print axioms TDA.Sheaf.NormedBand.convolutionCompPlus
 #print axioms TDA.Sheaf.NormedBand.bandIsoConvolutionPlus_comp
 #print axioms TDA.Sheaf.NormedBand.convolutionCompPlus_real
+#print axioms TDA.Sheaf.EuclideanOrthantImage.inverseImage
+#print axioms TDA.Sheaf.EuclideanOrthantImage.ofModule
+#print axioms TDA.Sheaf.EuclideanOrthantImage.isGE_isLE_of_mem_essImage
+#print axioms TDA.Sheaf.EuclideanOrthantImage.closedSupport
+#print axioms TDA.Sheaf.EuclideanOrthantImage.closedSupport_eq_empty_of_isZero
+#print axioms TDA.Sheaf.EuclideanOrthantImage.hasProperImagePresentation_iff
+#print axioms TDA.Sheaf.EuclideanOrthantImage.hasProperImagePresentation_iff_nonempty
+#print axioms TDA.Sheaf.EuclideanOrthantImageExamples.no_zero_coordinateWitness_lineModule
+#print axioms TDA.Sheaf.EuclideanOrthantImageExamples.closedSupports_lineModule_zero
+#print axioms TDA.Sheaf.EuclideanOrthantImageExamples.imageWitness_lineModule_zero
+#print axioms TDA.Sheaf.EuclideanOrthantImage.inverseImage_preservesZeroMorphisms
+#print axioms TDA.Sheaf.EuclideanOrthantImage.ofModule_preservesZeroMorphisms

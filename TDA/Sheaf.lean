@@ -23,6 +23,7 @@ import TDA.Sheaf.SpaceTranslation
 import TDA.Sheaf.OrthantSheaf
 import TDA.Sheaf.OrthantClipping
 import TDA.Sheaf.OrthantInverseTranslation
+import TDA.Sheaf.EuclideanOrthantImage
 import TDA.Sheaf.ClosedBoxConvolution
 import TDA.Sheaf.ClosedBoxRadius
 import TDA.Sheaf.OrthantBirthFixture

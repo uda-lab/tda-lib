@@ -4489,6 +4489,26 @@ For a correspondence with input `p` and output `q`,
 `BandConvolution.corrRestrAlong_comp_eq` identifies restrictions along two equal composites
 when the endpoint maps are presented by equalities.
 
+### Euclidean images of orthant sheaves
+
+For a ring `k`, `EuclideanOrthantImage.toOrthant` is the identity from Euclidean coordinate
+space to the orthant topology. The functor `inverseImage` takes ordinary sheaf inverse image
+and places the result in degree zero. The functor `ofModule` first applies the orthant quotient.
+The bounds in `isGE_isLE_of_mem_essImage` therefore hold for each object in its essential image.
+
+The `closedSupport` is the closure of the locus where a cohomology sheaf has a nonzero stalk.
+An object has a proper image presentation when it is isomorphic to the image of a coordinate
+module and addition on its closed support times the positive orthant is proper.
+A `Presentation` specifies the module and the isomorphism. The equivalence
+`hasProperImagePresentation_iff_nonempty` forgets this choice. By
+`hasProperImagePresentation_iff`, the support condition is equivalent to compactness of every
+coordinatewise lower clipping.
+
+For the plane line module and zero, `EuclideanOrthantImageExamples.closedSupports_lineModule_zero`
+gives two empty closed supports. The map `imageWitness_lineModule_zero` gives a Euclidean band
+witness at every radius. The raw modules admit no radius-zero coordinate witness
+(`no_zero_coordinateWitness_lineModule`).
+
 ### Proper addition on a coordinate orthant
 
 `TDA.Sheaf.OrthantClipping` uses the usual product topology on `Fin n → ℝ`.
