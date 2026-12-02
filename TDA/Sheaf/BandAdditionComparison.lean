@@ -235,14 +235,9 @@ end TDA.Sheaf.BandConvolution.AdditionChain
 
 namespace TDA.Sheaf.BandConvolution
 
-private def composeNaturalIsos {C : Type*} [Category* C]
-    {F F' G G' : C ⥤ C} (e : F ≅ F') (d : G ≅ G') : F ⋙ G ≅ F' ⋙ G' where
-  hom := e.hom ◫ d.hom
-  inv := e.inv ◫ d.inv
-  hom_inv_id := by rw [← NatTrans.exchange, e.hom_inv_id, d.hom_inv_id]; ext X; simp
-  inv_hom_id := by rw [← NatTrans.exchange, e.inv_hom_id, d.inv_hom_id]; ext X; simp
-
-private theorem compareProducts {C : Type*} [Category* C]
+/-- Pasting two comparisons of convolution factors carries their product square to the
+composite comparison. -/
+theorem compareConvolutionProducts {C : Type*} [Category* C]
     {T₁ T₂ T₃ S₁ S₂ S₃ C₁ C₂ C₃ : C ⥤ C}
     (s₁ : S₁ ≅ T₁) (s₂ : S₂ ≅ T₂) (s₃ : S₃ ≅ T₃)
     (c₁ : C₁ ≅ S₁) (c₂ : C₂ ≅ S₂) (c₃ : C₃ ≅ S₃)
@@ -250,9 +245,9 @@ private theorem compareProducts {C : Type*} [Category* C]
     (h : (s₁.hom ◫ s₂.hom) ≫ ν.hom = μ.hom ≫ s₃.hom) :
     ν.hom ≫ (s₃.symm ≪≫ c₃.symm).hom =
       ((s₁.symm ≪≫ c₁.symm).hom ◫ (s₂.symm ≪≫ c₂.symm).hom) ≫
-        (composeNaturalIsos c₁ c₂ ≪≫ μ ≪≫ c₃.symm).hom := by
-  let S := composeNaturalIsos s₁ s₂
-  let E := composeNaturalIsos c₁ c₂
+        (NatIso.hcomp c₁ c₂ ≪≫ μ ≪≫ c₃.symm).hom := by
+  let S := NatIso.hcomp s₁ s₂
+  let E := NatIso.hcomp c₁ c₂
   have h' : ν.hom ≫ s₃.inv = S.inv ≫ μ.hom := by
     change S.hom ≫ ν.hom = μ.hom ≫ s₃.hom at h
     simpa only [Category.assoc, Iso.hom_inv_id, Category.comp_id, Iso.inv_hom_id_assoc]
@@ -275,7 +270,7 @@ variable (k : Type) [Field k]
 coordinates and the interval-fibre unit of the map adding its two increments. -/
 def convolutionCompPlus {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
     convolutionPlus k a ⋙ convolutionPlus k b ≅ convolutionPlus k (a + b) :=
-  composeNaturalIsos (convolutionPlusIsoAdditionCylinder k a)
+  NatIso.hcomp (convolutionPlusIsoAdditionCylinder k a)
       (convolutionPlusIsoAdditionCylinder k b) ≪≫
     AdditionChain.cylinderCompPlus k ha hb ≪≫
       (convolutionPlusIsoAdditionCylinder k (a + b)).symm
@@ -289,7 +284,7 @@ theorem bandIsoConvolutionPlus_comp {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
     (TComp k ha hb).hom ≫ (bandIsoConvolutionPlus k (a + b)).hom =
       ((bandIsoConvolutionPlus k a).hom ◫ (bandIsoConvolutionPlus k b).hom) ≫
         (convolutionCompPlus k ha hb).hom :=
-  compareProducts (additionCylinderIsoBand k a) (additionCylinderIsoBand k b)
+  compareConvolutionProducts (additionCylinderIsoBand k a) (additionCylinderIsoBand k b)
     (additionCylinderIsoBand k (a + b)) (convolutionPlusIsoAdditionCylinder k a)
     (convolutionPlusIsoAdditionCylinder k b) (convolutionPlusIsoAdditionCylinder k (a + b))
     (AdditionChain.cylinderCompPlus k ha hb) (TComp k ha hb)

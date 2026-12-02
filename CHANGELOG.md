@@ -8,6 +8,11 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- In finite real dimension, `NormedBand.convolutionCompPlus` composes two closed-ball
+  convolutions at nonnegative radii. The map uses proper base change and restriction along
+  addition of the two increments. `bandIsoConvolutionPlus_comp` identifies it with the band
+  composition isomorphism.
+
 - Over a field, `NormedBand.bandIsoConvolutionPlus` identifies the band functor of a proper
   normed additive commutative group with convolution by the constant sheaf on a closed ball.
   The comparison respects scalar restriction and augmentation. In finite real dimension its
