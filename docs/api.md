@@ -7830,6 +7830,28 @@ convolution of an individual composite with the composite of the convolved
 radius maps. `Witness.convolve_hom_eq_convolveRadiusMap` identifies this
 comparison with the forward map of a convolved witness.
 
+`extOneAllowed_icc_iff_closures_meet` characterizes the adjacent-degree test
+from a closed interval to an open interval by intersection of their closures.
+`extOneAllowed_icc_iff_subset_interior` characterizes the test from a closed
+source to a closed target: it holds exactly when the source lies in the target's
+interior. `homology_T_map_single_eq_zero_iff_thickening` identifies vanishing of
+the degree-zero homology map after band convolution with vanishing of the
+corresponding thickening map.
+
+`map_T_ne_zero_of_stable_hom` preserves nonzero same-degree interval maps under
+convolution under its support, degree, endpoint and radius hypotheses.
+`rankOne_map_ne_zero` reduces preservation of all nonzero maps to one nonzero
+image when the source Hom space has dimension one. `map_forward_ne_zero` keeps a
+witness forward map nonzero when the convolved target has infinite distance from
+zero. `map_icc_ioo_ne_zero` and `map_ioo_ioo_ne_zero` give nonvanishing for
+closed-to-open adjacent maps and open-to-open maps under their endpoint and
+radius hypotheses.
+
+`convolveRadiusMap_injective_of_normalized_match` proves injectivity of the
+outer map on graded interval sheaves when the normalized endpoint types and
+effective degrees match and the convolution radius exceeds both normalization
+thresholds.
+
 `IntervalEndpoints.homAllowed` tests support intersection and both endpoint cuts. At either
 end, status increases from finite open through unbounded to finite closed. For equal finite
 left statuses, a closed source endpoint is at most the target endpoint, and an open source
