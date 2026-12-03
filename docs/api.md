@@ -7179,6 +7179,11 @@ with the radius-`a + a` augmentations of the ordinary direct images along `f` an
 respectively. The two images live in `D⁺`; applying the result to images bounded above
 requires an upper bound for each image.
 
+For a finite-dimensional real normed space `E` and a ring `k`,
+`TDA.Sheaf.NormedBand.TComp_inv_app_aug` states that the augmentations at radii `a` and `b`
+compose through the inverse of `TComp` to the augmentation at radius `a + b`, for every
+bounded-below input on `space E`.
+
 ### Direct images with proper support on a common closed subspace
 
 Let `i : S ⟶ X` be a closed embedding and let every cohomology sheaf of `F : D⁺(X; k)`

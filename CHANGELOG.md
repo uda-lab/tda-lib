@@ -1868,6 +1868,10 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   is the inclusion of the shifted orthant. The correction is the identity, so both arrows
   of the box generator pair satisfy the witness equations at the sup-norm bound.
 
+- For a finite-dimensional real normed space and a coefficient ring,
+  `NormedBand.TComp_inv_app_aug` states that the augmentations at radii `a` and `b` compose
+  through the inverse of `TComp` to the augmentation at radius `a + b`.
+
 ## v0.5.0
 
 Published 2026-11-25. [Release notes](https://github.com/uda-lab/tda-lib/releases/tag/v0.5.0)

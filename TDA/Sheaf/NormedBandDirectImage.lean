@@ -14,6 +14,8 @@ Let `E` be a finite-dimensional real normed space in `Type`, `X` a topological s
 * `directImageComparison_comp`: two comparisons compose, through the composition isomorphism
   `TComp`, to the comparison of the outer maps with the sum of the radii. The proof restricts to
   the triples `x ↦ (f x, g x, l x)` and uses the pasting `transportCounit_TComp`.
+* `TComp_inv_app_aug`: the augmentations at radii `a` and `b` compose through the inverse of
+  `TComp` to the augmentation at radius `a + b`.
 * `directImageWitness k E ha f g hfg F : Witness k E ha (Rf_* F) (Rg_* F)`: both composites at
   radius `a + a` are augmentations.
 
@@ -232,6 +234,44 @@ def directImageWitness {a : ℝ} (ha : 0 ≤ a) (f g : X ⟶ space E)
   exact witnessOfAugmentedComposites k E ha
     (directImageComparison k E f g hfg F) (directImageComparison k E g f hgf F)
     (directImageRoundTrip k E ha f g hfg hgf F) (directImageRoundTrip k E ha g f hgf hfg F)
+
+/-- A componentwise composite identity at one object transfers along an isomorphism to another
+object, after replacing the components by the given transformations. The equations let callers
+supply components whose objects agree only up to `Functor.id_obj` and `Functor.comp_obj`. -/
+private theorem composite_app_of_iso {C : Type*} [Category* C] {Q A B : C ⥤ C}
+    (c : Q ⟶ A ⋙ B) (a : A ⟶ 𝟭 C) (b : B ⟶ 𝟭 C) (e : Q ⟶ 𝟭 C) {X₀ X Y₀ Y : C}
+    (d : X₀ ≅ Y₀) (hX : X₀ = X) (hY : Y₀ = Y)
+    {fa : A.obj Y ⟶ Y} {fb : B.obj Y ⟶ Y} {fe : Q.obj Y ⟶ Y}
+    (comp : c.app Y ≫ B.map fa ≫ fb = fe)
+    (ha : fa = a.app Y) (hb : fb = b.app Y) (he : fe = e.app Y) :
+    c.app X ≫ B.map (a.app X) ≫ b.app X = e.app X := by
+  subst hX hY ha hb he
+  apply (cancel_mono d.hom).1
+  have hb := b.naturality d.hom
+  have ha := a.naturality d.hom
+  have hc := c.naturality d.hom
+  have he := e.naturality d.hom
+  simp only [Functor.id_map, Functor.comp_map] at ha hb hc he
+  rw [Category.assoc, Category.assoc, ← hb, ← Functor.map_comp_assoc, ← ha,
+    Functor.map_comp_assoc,
+    ← Category.assoc, ← hc, Category.assoc, comp, he]
+
+/-- The augmentations at radii `a` and `b` compose through the inverse of `TComp` to the
+augmentation at radius `a + b`. -/
+theorem TComp_inv_app_aug {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
+    (M : Plus ((space E).Sheaf (ModuleCat.{0} k))) :
+    (TComp k E ha hb).inv.app M ≫ (T k E b).map ((aug k E ha).app M) ≫
+      (aug k E hb).app M = (aug k E (add_nonneg ha hb)).app M :=
+  composite_app_of_iso (TComp k E ha hb).inv (aug k E ha) (aug k E hb)
+    (aug k E (add_nonneg ha hb)) ((asIso (derivedUnit k (𝟙 (space E)))).app M)
+    (Functor.id_obj M)
+    (Functor.comp_obj (pullbackPlus k (𝟙 (space E))) (pushforwardPlus k (𝟙 (space E))) M)
+    (directImageComparison_comp k E ha hb (𝟙 (space E)) (𝟙 (space E)) (𝟙 (space E))
+      (fun _ => (dist_self _).le.trans ha) (fun _ => (dist_self _).le.trans hb)
+      ((pullbackPlus k (𝟙 (space E))).obj M))
+    (directImageComparison_self k E ha (𝟙 (space E)) _)
+    (directImageComparison_self k E hb (𝟙 (space E)) _)
+    (directImageComparison_self k E (add_nonneg ha hb) (𝟙 (space E)) _)
 
 end Composition
 
