@@ -49,6 +49,19 @@ example (r : ℝ≥0) :
           (((orthantBasis 2).Q (ModuleCat.{0} k)).obj (0 : PModule.{0,0,0} k (Fin 2 → ℝ))))) :=
   witness_iff_localized 2 k (presentation_lineModule k) (presentation_zero k) r
 
+/-- The localized modules have a radius-zero coordinate interleaving, from the band witness
+`imageWitness_lineModule_zero`, even though `no_zero_coordinateWitness_lineModule` shows the
+raw modules have none: the invertible-unit hypothesis of `coordinate_iff_witness_of_unitIso`
+cannot be dropped. -/
+example :
+    Nonempty (CoordinateInterleaving 0
+        (((orthantBasis 2).B (ModuleCat.{0} k)).obj
+          (((orthantBasis 2).Q (ModuleCat.{0} k)).obj (lineModule (k := k))))
+        (((orthantBasis 2).B (ModuleCat.{0} k)).obj
+          (((orthantBasis 2).Q (ModuleCat.{0} k)).obj (0 : PModule.{0,0,0} k (Fin 2 → ℝ))))) :=
+  (witness_iff_localized 2 k (presentation_lineModule k) (presentation_zero k) 0).mp
+    ⟨imageWitness_lineModule_zero k 0⟩
+
 /-- The extended infimum of band radii between the two Euclidean images equals the raw
 coordinate interleaving distance between the plane line module and zero. -/
 example :

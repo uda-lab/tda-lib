@@ -6,10 +6,12 @@ import TDA.Sheaf.NormedBandProperSupport
 /-!
 # Fixed-radius witness equivalence and distance on Euclidean orthant images
 
+Over a ring, `nonempty_sourceInterleaving_iff` identifies, on any two orthant sheaves, a
+fixed-radius source translation with a coordinate interleaving of their sections over strict
+orthants.
+
 On Euclidean inverse images with proper positive-orthant closed support:
 
-* `nonempty_sourceInterleaving_iff`: a fixed-radius source translation on orthant sheaves exists
-  iff a coordinate interleaving exists on their sections over strict orthants.
 * `witness_iff_localized`: for presentations `a`, `b` of `X`, `Y`, a band witness at radius `r`
   for `X`, `Y` exists iff a coordinate interleaving at `r` exists for the localized modules
   `B (Q M)`, `B (Q N)`.
@@ -58,13 +60,6 @@ private theorem transportArrow_roundTrip_iff [I.Faithful] {A B : C}
   rw [← he, transportArrow_comp, transportArrow_comp, cancel_epi, cancel_epi]
   exact I.map_injective.eq_iff
 
-private def recoverArrow [I.Full] {A B : C} (f : T.obj (I.obj A) ⟶ I.obj B) : S.obj A ⟶ B :=
-  I.preimage (e.inv.app A ≫ f)
-
-private theorem transport_recoverArrow [I.Full] {A B : C} (f : T.obj (I.obj A) ⟶ I.obj B) :
-    transportArrow I S T e (recoverArrow I S T e f) = f := by
-  simp only [transportArrow, recoverArrow, Functor.map_preimage, Iso.hom_inv_id_app_assoc]
-
 end
 
 end TDA.Sheaf.EuclideanOrthantImage
@@ -101,6 +96,7 @@ attribute [local instance] HasDerivedCategory.standard
 variable (n : ℕ) (k : Type) [Field k]
 local notation "V" => (Fin n → ℝ)
 
+/-- Along an isomorphism, equality with a fixed composite is equality with its other factor. -/
 private theorem split_eq_iff {C : Type*} [Category* C] {A B D : C} (i : A ≅ B)
     (f a : B ⟶ D) (b : A ⟶ D) (h : i.hom ≫ a = b) : i.hom ≫ f = b ↔ f = a := by
   rw [← h, cancel_epi]
@@ -230,22 +226,22 @@ private theorem source_iff_band_of_presentation
       Nonempty (Witness k V r.coe_nonneg ((ofModule n k).obj M) ((ofModule n k).obj N)))
     {M N : PMod}
     {X Y : Plus ((TopCat.of (Fin n → ℝ)).Sheaf (ModuleCat.{0} k))}
-    (a : Presentation n k M X) (b : Presentation n k N Y) (r : ℝ≥0) :
+    (a : (ofModule n k).obj M ≅ X) (b : (ofModule n k).obj N ≅ Y) (r : ℝ≥0) :
     Nonempty (SourceInterleaving r ((Q).obj M) ((Q).obj N)) ↔
       Nonempty (Witness k V r.coe_nonneg X Y) :=
   (w M N r).trans (by
     constructor
     · rintro ⟨v⟩
-      exact ⟨NormedBand.Witness.congr v a.iso b.iso⟩
+      exact ⟨NormedBand.Witness.congr v a b⟩
     · rintro ⟨v⟩
-      exact ⟨NormedBand.Witness.congr v a.iso.symm b.iso.symm⟩)
+      exact ⟨NormedBand.Witness.congr v a.symm b.symm⟩)
 
 private theorem band_iff_localized_of_comparison
     (w : ∀ (M N : PMod) (r : ℝ≥0), Nonempty (SourceInterleaving r ((Q).obj M) ((Q).obj N)) ↔
       Nonempty (Witness k V r.coe_nonneg ((ofModule n k).obj M) ((ofModule n k).obj N)))
     {M N : PMod}
     {X Y : Plus ((TopCat.of (Fin n → ℝ)).Sheaf (ModuleCat.{0} k))}
-    (a : Presentation n k M X) (b : Presentation n k N Y) (r : ℝ≥0) :
+    (a : (ofModule n k).obj M ≅ X) (b : (ofModule n k).obj N ≅ Y) (r : ℝ≥0) :
     Nonempty (Witness k V r.coe_nonneg X Y) ↔
       Nonempty (CoordinateInterleaving r ((B).obj ((Q).obj M)) ((B).obj ((Q).obj N))) :=
   (source_iff_band_of_presentation n k w a b r).symm.trans
@@ -256,7 +252,7 @@ private theorem raw_iff_band_of_unitIso
       Nonempty (Witness k V r.coe_nonneg ((ofModule n k).obj M) ((ofModule n k).obj N)))
     {M N : PMod}
     {X Y : Plus ((TopCat.of (Fin n → ℝ)).Sheaf (ModuleCat.{0} k))}
-    (a : Presentation n k M X) (b : Presentation n k N Y)
+    (a : (ofModule n k).obj M ≅ X) (b : (ofModule n k).obj N ≅ Y)
     [IsIso (((orthantBasis n).adjunction (ModuleCat.{0} k)).unit.app M)]
     [IsIso (((orthantBasis n).adjunction (ModuleCat.{0} k)).unit.app N)] (r : ℝ≥0) :
     Nonempty (CoordinateInterleaving r M N) ↔ Nonempty (Witness k V r.coe_nonneg X Y) := by
@@ -269,7 +265,7 @@ private theorem iInf_band_of_comparison
     (w : ∀ (M N : PMod) (r : ℝ≥0), Nonempty (SourceInterleaving r ((Q).obj M) ((Q).obj N)) ↔
       Nonempty (Witness k V r.coe_nonneg ((ofModule n k).obj M) ((ofModule n k).obj N)))
     {M N : PMod} {X Y : Plus ((TopCat.of (Fin n → ℝ)).Sheaf (ModuleCat.{0} k))}
-    (a : Presentation n k M X) (b : Presentation n k N Y) :
+    (a : (ofModule n k).obj M ≅ X) (b : (ofModule n k).obj N ≅ Y) :
     (⨅ (r : ℝ≥0) (_ : Nonempty (Witness k V r.coe_nonneg X Y)), (r : ℝ≥0∞)) =
       coordinateInterleavingDistance M N := by
   rw [← iInf_sourceInterleaving_orthantQ M N]
@@ -306,31 +302,35 @@ private theorem source_iff_band_image (M N : PMod) (r : ℝ≥0) :
     (bandSourceShiftIso_aug n k r) ((Q).obj M) ((Q).obj N)
 
 /-- For objects with proper image presentations the admissible finite band radii are exactly
-the coordinate interleaving radii of their localized coordinate modules. -/
+the coordinate interleaving radii of their localized coordinate modules. Properness of the
+presentations defines the image class; the proof uses only the isomorphisms. -/
 theorem witness_iff_localized {M N : PMod} {X Y : Plus ((E).Sheaf (ModuleCat.{0} k))}
     (a : Presentation n k M X) (b : Presentation n k N Y) (r : ℝ≥0) :
     Nonempty (Witness k V r.coe_nonneg X Y) ↔
       Nonempty (CoordinateInterleaving r ((B).obj ((Q).obj M)) ((B).obj ((Q).obj N))) :=
-  band_iff_localized_of_comparison n k (source_iff_band_image n k) a b r
+  band_iff_localized_of_comparison n k (source_iff_band_image n k) a.iso b.iso r
 
 /-- An invertible unit for each coordinate representative gives the fixed-radius comparison
-directly on those representatives. -/
+directly on those representatives. Properness of the presentations defines the image class;
+the proof uses only the isomorphisms. -/
 theorem coordinate_iff_witness_of_unitIso {M N : PMod}
     {X Y : Plus ((E).Sheaf (ModuleCat.{0} k))}
     (a : Presentation n k M X) (b : Presentation n k N Y)
     [IsIso (((orthantBasis n).adjunction (ModuleCat.{0} k)).unit.app M)]
     [IsIso (((orthantBasis n).adjunction (ModuleCat.{0} k)).unit.app N)] (r : ℝ≥0) :
     Nonempty (CoordinateInterleaving r M N) ↔ Nonempty (Witness k V r.coe_nonneg X Y) :=
-  raw_iff_band_of_unitIso n k (source_iff_band_image n k) a b r
+  raw_iff_band_of_unitIso n k (source_iff_band_image n k) a.iso b.iso r
 
 /-- The extended infimum of Euclidean band radii equals the raw coordinate interleaving
 distance of any two representatives with proper image presentations. An empty family of
-witnesses (no admissible finite radius) gives `⊤`, the value of `iInf` over an empty index. -/
+witnesses (no admissible finite radius) gives `⊤`, the value of `iInf` over an empty index.
+Properness of the presentations defines the image class; the proof uses only the
+isomorphisms. -/
 theorem iInf_witness_eq_coordinateInterleavingDistance {M N : PMod}
     {X Y : Plus ((E).Sheaf (ModuleCat.{0} k))}
     (a : Presentation n k M X) (b : Presentation n k N Y) :
     (⨅ (r : ℝ≥0) (_ : Nonempty (Witness k V r.coe_nonneg X Y)), (r : ℝ≥0∞)) =
       coordinateInterleavingDistance M N :=
-  iInf_band_of_comparison n k (source_iff_band_image n k) a b
+  iInf_band_of_comparison n k (source_iff_band_image n k) a.iso b.iso
 
 end TDA.Sheaf.EuclideanOrthantImage

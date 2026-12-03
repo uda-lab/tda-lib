@@ -1878,8 +1878,9 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
 
 - On Euclidean inverse images with proper positive-orthant closed support,
   `witness_iff_localized` compares the band witnesses with coordinate interleavings of
-  the localized modules at each finite radius. The extended infimum equals the raw
-  coordinate distance (`iInf_witness_eq_coordinateInterleavingDistance`).
+  the localized modules at each finite radius; `coordinate_iff_witness_of_unitIso` compares
+  the raw representatives when both localization units are invertible. The extended infimum
+  equals the raw coordinate distance (`iInf_witness_eq_coordinateInterleavingDistance`).
 
 ## v0.5.0
 
