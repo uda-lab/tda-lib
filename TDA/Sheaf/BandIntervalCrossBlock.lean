@@ -681,6 +681,206 @@ theorem convolveRadiusMap_comp {a b s : ℝ} (hs : 0 ≤ s) (ha : 0 ≤ a) (hb :
 
 end Compare
 
+/-! ### Stable degree zero -/
+
+/-- Point of the convolved support lying over `y` at distance at most the radius. -/
+private def bandPreimage (E : IntervalEndpoints) (r y : ℝ) : ℝ :=
+  match E with
+  | .ico _ _ _ | .iio _ => y - r
+  | .ioc _ _ _ | .ioi _ => y + r
+  | .icc _ _ _ | .ioo _ _ _ | .ici _ | .iic _ | .univ => y
+
+private theorem dist_y_bandPreimage (E : IntervalEndpoints) {r y : ℝ} (hr : 0 ≤ r) :
+    dist y (bandPreimage E r y) ≤ r := by
+  cases E <;> simp only [bandPreimage, Real.dist_eq]
+  case ico | iio =>
+    rw [show y - (y - r) = r by ring, abs_of_nonneg hr]
+  case ioc | ioi =>
+    rw [show y - (y + r) = -r by ring, abs_neg, abs_of_nonneg hr]
+  all_goals
+    rw [sub_self, abs_zero]
+    exact hr
+
+private theorem mem_source_convolved_bandPreimage (E : IntervalEndpoints) {r y : ℝ}
+    (hr : 0 ≤ r) (hE : E.hasDegreeOneOutput = false) (hy : y ∈ E.support) :
+    bandPreimage E r y ∈ (E.convolved r hr).support := by
+  cases E with
+  | ioo _ _ _ => cases hE
+  | icc _ _ _ =>
+    simp only [bandPreimage, IntervalEndpoints.convolved, IntervalEndpoints.support] at hy ⊢
+    rcases hy with ⟨hy1, hy2⟩
+    exact ⟨by linarith, by linarith⟩
+  | ico _ _ _ =>
+    simp only [bandPreimage, IntervalEndpoints.convolved, IntervalEndpoints.support] at hy ⊢
+    rcases hy with ⟨hy1, hy2⟩
+    exact ⟨by linarith, by linarith⟩
+  | ioc _ _ _ =>
+    simp only [bandPreimage, IntervalEndpoints.convolved, IntervalEndpoints.support] at hy ⊢
+    rcases hy with ⟨hy1, hy2⟩
+    exact ⟨by linarith, by linarith⟩
+  | ici a =>
+    change a ≤ y at hy
+    change a - r ≤ y
+    exact (sub_le_self a hr).trans hy
+  | iic b =>
+    change y ≤ b at hy
+    change y ≤ b + r
+    exact le_trans hy (le_add_of_nonneg_right hr)
+  | ioi a =>
+    change a < y at hy
+    change a + r < y + r
+    simpa only [add_comm] using add_lt_add_right hy r
+  | iio b =>
+    change y < b at hy
+    change y - r < b - r
+    exact sub_lt_sub_right hy r
+  | univ =>
+    simp only [bandPreimage, IntervalEndpoints.convolved, IntervalEndpoints.support]
+    trivial
+
+private theorem exists_stable_band_window (E F : IntervalEndpoints) {r : ℝ} (hr : 0 ≤ r)
+    (hE : E.hasDegreeOneOutput = false) (h : E.homAllowed F) :
+    ∃ (U : TopologicalSpace.Opens realLine) (_ : (U : Set ℝ).OrdConnected)
+      (_ : U ≤ (E.convolved r hr).openWindow) (y : ℝ) (_ : y ∈ E.support ∩ F.support),
+      y ∈ bandOpen r U := by
+  obtain ⟨y, hy⟩ := h.1
+  let x := bandPreimage E r y
+  have hxE : x ∈ (E.convolved r hr).openWindow :=
+    (E.convolved r hr).mem_openWindow (mem_source_convolved_bandPreimage E hr hE hy.1)
+  obtain ⟨δ, hδ, hball⟩ :=
+    Metric.isOpen_iff.mp (E.convolved r hr).openWindow.isOpen x hxE
+  let U : TopologicalSpace.Opens realLine := ⟨Set.Ioo (x - δ / 2) (x + δ / 2), isOpen_Ioo⟩
+  have hsub : (U : Set ℝ) ⊆ Metric.ball x δ := by
+    intro z hz
+    change z ∈ Set.Ioo (x - δ / 2) (x + δ / 2) at hz
+    rw [Metric.mem_ball, Real.dist_eq, abs_lt]
+    constructor <;> linarith [hz.1, hz.2, half_pos hδ]
+  have hxU : x ∈ U := by
+    change x ∈ Set.Ioo (x - δ / 2) (x + δ / 2)
+    constructor <;> linarith [half_pos hδ]
+  have hyB : y ∈ bandOpen r U := mem_bandOpen.mpr ⟨x, hxU, dist_y_bandPreimage E hr⟩
+  refine ⟨U, Set.ordConnected_Ioo, ?_, y, hy, hyB⟩
+  intro z hz
+  exact hball (hsub hz)
+
+private theorem exists_map_of_single {A B : Sh} {d : ℤ}
+    (f : (Single d).obj A ⟶ (Single d).obj B) :
+    ∃ φ : A ⟶ B, (Single d).map φ = f := by
+  obtain ⟨φ, hφ⟩ := (DerivedCategory.singleFunctor Sh d).map_surjective (Plus.ι.map f)
+  exact ⟨φ, Plus.ι.map_injective hφ⟩
+
+private theorem T_map_single_zero_of_degree_zero {A B : Sh} (φ : A ⟶ B) (d : ℤ) {r : ℝ}
+    (h : (T k r).map ((Single d).map φ) = 0) :
+    (T k r).map ((Single 0).map φ) = 0 := by
+  let e : (Single d ⋙ T k r) ⋙ shiftFunctor D⁺ d ≅ Single 0 ⋙ T k r :=
+    ((Plus.singleFunctors Sh).postcomp (T k r)).shiftIso d 0 d (add_zero d)
+  apply (NatIso.naturality_1 e φ).symm.trans
+  change e.inv.app A ≫ (shiftFunctor D⁺ d).map ((T k r).map ((Single d).map φ)) ≫
+    e.hom.app B = 0
+  rw [h, Functor.map_zero, zero_comp, comp_zero]
+
+/-- Degree-zero homology intertwines the band functor on a degree-zero sheaf map
+with the underived thickening functor. -/
+theorem homology_T_map_single_eq_zero_iff_thickening {F G : Sh} (φ : F ⟶ G) (r : ℝ) :
+    (Plus.homologyFunctor Sh 0).map ((T k r).map ((Single 0).map φ)) = 0
+      ↔ (thickening k r).map φ = 0 := by
+  let e := H0TIso k r
+  have hn := e.hom.naturality φ
+  have hn' :
+      (Plus.homologyFunctor Sh 0).map ((T k r).map ((Single 0).map φ)) ≫ e.hom.app G =
+        e.hom.app F ≫ (thickening k r).map φ := by
+    simpa only [Functor.comp_map] using hn
+  constructor
+  · intro hH
+    apply (cancel_epi (e.hom.app F)).mp
+    rw [← hn', hH, zero_comp, comp_zero]
+  · intro ht
+    apply (cancel_mono (e.hom.app G)).mp
+    rw [hn', ht, comp_zero, zero_comp]
+
+private theorem thickening_map_ne_zero_of_stable_hom (hp : StrictMono p) (hq : StrictMono q)
+    {J : FiniteInterval (2 * m + 1)} {K : FiniteInterval (2 * n + 1)}
+    (E F : IntervalEndpoints) (hJ : intervalSet p J = E.support)
+    (hK : intervalSet q K = F.support) (hE : E.hasDegreeOneOutput = false)
+    (hF : F.hasDegreeOneOutput = false) (h : E.homAllowed F) {r : ℝ} (hr : 0 ≤ r)
+    (φ : ISh[hp,J] ⟶ ISh[hq,K]) (hφ : φ ≠ 0) : (thickening k r).map φ ≠ 0 := by
+  intro hz
+  obtain ⟨U, hUord, hUE, y, hy, hyB⟩ := exists_stable_band_window E F hr hE h
+  have hBU : bandOpen r U ≤ E.openWindow := E.bandOpen_openWindow_le hr hE hUE
+  have hcl : closure (intervalSet p J) ∩ (bandOpen r U : Set ℝ) ⊆ intervalSet p J := by
+    rw [hJ]
+    exact E.closure_inter_openWindow_subset hBU
+  have hyI : y ∈ intervalSet p J := by
+    rw [hJ]
+    exact hy.1
+  let src : Sh := ISh[hp,J]
+  let tgt : Sh := ISh[hq,K]
+  let isoF := thickeningSectionsIso k r src U hUord
+  have hn := thickeningSectionsIso_hom_naturality k r φ U hUord
+  have happ : ((thickening k r).map φ).hom.app (Opposite.op U) = 0 :=
+    congrArg (fun ψ => ψ.hom.app (Opposite.op U)) hz
+  have hsec : isoF.hom ≫ φ.hom.app (Opposite.op (bandOpen r U)) = 0 := by
+    rw [← hn, happ, zero_comp]
+  have happB : φ.hom.app (Opposite.op (bandOpen r U)) = 0 := by
+    have hsec0 : isoF.hom ≫ φ.hom.app (Opposite.op (bandOpen r U)) =
+        isoF.hom ≫ (0 : src.presheaf.obj (Opposite.op (bandOpen r U)) ⟶
+          tgt.presheaf.obj (Opposite.op (bandOpen r U))) := by
+      rw [hsec, comp_zero]
+    exact (cancel_epi isoF.hom).mp hsec0
+  have hordB : (bandOpen r U : Set ℝ).OrdConnected := ordConnected_bandOpen r hUord
+  have := isIso_germ_extension_interval k hp J hordB hcl hyB hyI
+  let st := TopCat.Presheaf.stalkFunctor (ModuleCat k) (X := realLine) y
+  have hgerm : src.presheaf.germ (bandOpen r U) y hyB ≫ st.map φ.hom =
+      φ.hom.app (Opposite.op (bandOpen r U)) ≫
+        tgt.presheaf.germ (bandOpen r U) y hyB :=
+    TopCat.Presheaf.stalkFunctor_map_germ (bandOpen r U) y hyB φ.hom
+  have hst : st.map φ.hom = 0 := by
+    apply zero_of_epi_comp (src.presheaf.germ (bandOpen r U) y hyB) (g := st.map φ.hom)
+    apply hgerm.trans
+    rw [happB]
+    exact zero_comp (f := tgt.presheaf.germ (bandOpen r U) y hyB)
+  have hst0 : st.map (0 : src.presheaf ⟶ tgt.presheaf) = 0 :=
+    Functor.map_zero st _ _
+  have hinj := (E.bijective_stalkMap_of_homAllowed k hp hq F hJ hK h hy).1
+  apply hφ
+  apply hinj
+  exact hst.trans hst0.symm
+
+/-- A nonzero map between stable interval sheaves in one degree stays nonzero
+after the band functor. -/
+theorem map_T_ne_zero_of_stable_hom (hp : StrictMono p) (hq : StrictMono q)
+    (J : GradedInterval m) (K : GradedInterval n) (E F : IntervalEndpoints)
+    (hJ : intervalSet p J.interval = E.support) (hK : intervalSet q K.interval = F.support)
+    (hE : E.hasDegreeOneOutput = false) (hF : F.hasDegreeOneOutput = false)
+    (hdeg : J.degree = K.degree) (h : E.homAllowed F) {r : ℝ} (hr : 0 ≤ r)
+    (f : J.obj k hp ⟶ K.obj k hq) (hf : f ≠ 0) : (T k r).map f ≠ 0 := by
+  intro hz
+  let d := J.degree
+  let eK : K.obj k hq ≅ (Single d).obj ISh[hq,K.interval] :=
+    eqToIso (congrArg (fun i => (Single i).obj ISh[hq,K.interval]) hdeg.symm)
+  have hf' : f ≫ eK.hom ≠ 0 := by
+    intro h0
+    apply hf
+    apply (cancel_mono eK.hom).mp
+    rw [zero_comp]
+    exact h0
+  have hz' : (T k r).map (f ≫ eK.hom) = 0 := by
+    rw [Functor.map_comp, hz, zero_comp]
+  obtain ⟨φ, hφ⟩ := exists_map_of_single (f ≫ eK.hom)
+  have hφne : φ ≠ 0 := by
+    intro hz0
+    apply hf'
+    exact hφ.symm.trans ((congrArg ((Single d).map) hz0).trans (Functor.map_zero _ _ _))
+  have hzφ : (T k r).map ((Single d).map φ) = 0 :=
+    (congrArg ((T k r).map) hφ).trans hz'
+  have h0 := T_map_single_zero_of_degree_zero φ d hzφ
+  have hH : (Plus.homologyFunctor Sh 0).map ((T k r).map ((Single 0).map φ)) = 0 :=
+    (congrArg ((Plus.homologyFunctor Sh 0).map) h0).trans
+      ((Plus.homologyFunctor Sh 0).map_zero _ _)
+  exact thickening_map_ne_zero_of_stable_hom hp hq (J := J.interval) (K := K.interval)
+    E F hJ hK hE hF h hr φ hφne
+    ((homology_T_map_single_eq_zero_iff_thickening φ r).mp hH)
+
 end Derived
 
 end TDA.Sheaf.BandConvolution
