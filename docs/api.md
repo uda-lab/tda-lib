@@ -7822,35 +7822,31 @@ at an omitted target boundary. `IntervalEndpoints.finrank_intervalExtOne` and
 `IntervalEndpoints.finrank_gradedInterval_hom_adjacent` give dimension one
 when the test holds and zero otherwise, on arbitrary breakpoint grids.
 
-`bandComposite_eq_zero_of_ne_normalized_block` applies to one term in the
-original band composite. When the outer labels share an effective degree and
+`bandComposite_eq_zero_of_ne_normalized_block` applies to one term in a
+band composite. When the outer labels share an effective degree and
 normalized endpoint type, an intermediate label of a different effective degree
 or type contributes zero. `convolveRadiusMap_comp` identifies the common
 convolution of an individual composite with the composite of the convolved
 radius maps. `Witness.convolve_hom_eq_convolveRadiusMap` identifies this
 comparison with the forward map of a convolved witness.
 
-`extOneAllowed_icc_iff_closures_meet` characterizes the adjacent-degree test
-from a closed interval to an open interval by intersection of their closures.
-`extOneAllowed_icc_iff_subset_interior` characterizes the test from a closed
-source to a closed target: it holds exactly when the source lies in the target's
-interior. `homology_T_map_single_eq_zero_iff_thickening` identifies vanishing of
-the degree-zero homology map after band convolution with vanishing of the
-corresponding thickening map.
+`IntervalEndpoints.extOneAllowed_icc_ioo_iff` characterizes the adjacent-degree
+test from a closed interval to an open interval by intersection of their
+closures. `IntervalEndpoints.extOneAllowed_icc_icc_iff` characterizes the test
+from a closed source to a closed target: it holds exactly when the source lies
+in the target's interior. `homology_T_map_single_eq_zero_iff_thickening`
+identifies vanishing of the degree-zero homology map after band convolution
+with vanishing of the corresponding thickening map.
 
 `map_T_ne_zero_of_stable_hom` preserves nonzero same-degree interval maps under
 convolution under its support, degree, endpoint and radius hypotheses.
-`rankOne_map_ne_zero` reduces preservation of all nonzero maps to one nonzero
-image when the source Hom space has dimension one. `map_forward_ne_zero` keeps a
-witness forward map nonzero when the convolved target has infinite distance from
-zero. `map_icc_ioo_ne_zero` and `map_ioo_ioo_ne_zero` give nonvanishing for
-closed-to-open adjacent maps and open-to-open maps under their endpoint and
-radius hypotheses.
+`map_forward_ne_zero` keeps a witness forward map nonzero when the convolved
+target has infinite distance from zero.
 
-`convolveRadiusMap_injective_of_normalized_match` proves injectivity of the
-outer map on graded interval sheaves when the normalized endpoint types and
-effective degrees match and the convolution radius exceeds both normalization
-thresholds.
+For `ε, s ≥ 0`, `map_T_injective_of_normalized_match` states that `(T k s).map`
+is injective on outer maps `(T k (ε + ε)).obj X ⟶ Z` between graded interval
+sheaves when the normalized endpoint types and effective degrees match and
+`2 * s` exceeds both normalization thresholds.
 
 `IntervalEndpoints.homAllowed` tests support intersection and both endpoint cuts. At either
 end, status increases from finite open through unbounded to finite closed. For equal finite

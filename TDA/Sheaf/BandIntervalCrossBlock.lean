@@ -1,11 +1,13 @@
 import TDA.Sheaf.BandIntervalEndpointExt
 
 /-!
-# Individual band composites between real interval sheaves
+# Band composites and outer-map injectivity for real interval sheaves
 
 The normalized endpoint type and effective degree determine which intermediate
-labels can contribute to the original composites with both outer labels in
-the same block.
+labels can contribute to a band composite with both outer labels in the same
+block. For `ε, s ≥ 0`, matching normalized endpoint types and effective degrees
+make `(T k s).map` injective on outer maps
+`(T k (ε + ε)).obj X ⟶ Z` once `2 * s` exceeds both normalization thresholds.
 -/
 
 noncomputable section
@@ -222,14 +224,6 @@ private theorem class_and_degree_of_two_factors
   unfold normalizedClass effectiveShift at *
   split_ifs at * <;> omega
 
-private theorem homAllowed_icc_iff {a b c d : ℝ} (hab : a ≤ b) (hcd : c ≤ d) :
-    (IntervalEndpoints.icc a b hab).homAllowed (.icc c d hcd) ↔ a ≤ c ∧ d ≤ b := by
-  constructor
-  · intro h
-    exact ⟨h.2.1, (neg_le_neg_iff).mp h.2.2⟩
-  · rintro ⟨hl, hr⟩
-    exact ⟨⟨c, ⟨⟨hl, hcd.trans hr⟩, ⟨le_rfl, hcd⟩⟩⟩, hl, neg_le_neg hr⟩
-
 private theorem homAllowed_ioo_iff {a b c d : ℝ} (hab : a < b) (hcd : c < d) :
     (IntervalEndpoints.ioo a b hab).homAllowed (.ioo c d hcd) ↔ c ≤ a ∧ b ≤ d := by
   constructor
@@ -238,257 +232,6 @@ private theorem homAllowed_ioo_iff {a b c d : ℝ} (hab : a < b) (hcd : c < d) :
   · rintro ⟨hl, hr⟩
     obtain ⟨x, hx⟩ := exists_between hab
     exact ⟨⟨x, ⟨hx, ⟨hl.trans_lt hx.1, hx.2.trans_le hr⟩⟩⟩, hl, neg_le_neg hr⟩
-
-private theorem homAllowed_ico_iff {a b c d : ℝ} (hab : a < b) (hcd : c < d) :
-    (IntervalEndpoints.ico a b hab).homAllowed (.ico c d hcd) ↔
-      a ≤ c ∧ b ≤ d ∧ c < b := by
-  constructor
-  · intro h
-    rcases h.1 with ⟨x, hxE, hxG⟩
-    exact ⟨h.2.1, (neg_le_neg_iff).mp h.2.2, lt_of_le_of_lt hxG.1 hxE.2⟩
-  · rintro ⟨hl, hr, hcb⟩
-    exact ⟨⟨c, ⟨⟨hl, hcb⟩, ⟨le_rfl, hcd⟩⟩⟩, hl, neg_le_neg hr⟩
-
-private theorem homAllowed_ioc_iff {a b c d : ℝ} (hab : a < b) (hcd : c < d) :
-    (IntervalEndpoints.ioc a b hab).homAllowed (.ioc c d hcd) ↔
-      c ≤ a ∧ d ≤ b ∧ a < d := by
-  constructor
-  · intro h
-    rcases h.1 with ⟨x, hxE, hxG⟩
-    exact ⟨h.2.1, (neg_le_neg_iff).mp h.2.2, lt_of_lt_of_le hxE.1 hxG.2⟩
-  · rintro ⟨hl, hr, had⟩
-    exact ⟨⟨d, ⟨⟨had, hr⟩, ⟨hcd, le_rfl⟩⟩⟩, hl, neg_le_neg hr⟩
-
-private theorem homAllowed_ici_iff {a c : ℝ} :
-    (IntervalEndpoints.ici a).homAllowed (.ici c) ↔ a ≤ c := by
-  constructor
-  · intro h
-    exact h.2.1
-  · intro h
-    refine ⟨⟨c, ?_⟩, h, trivial⟩
-    simp only [IntervalEndpoints.support, Set.mem_inter_iff, Set.mem_Ici]
-    exact ⟨h, le_refl c⟩
-
-private theorem homAllowed_iic_iff {b d : ℝ} :
-    (IntervalEndpoints.iic b).homAllowed (.iic d) ↔ d ≤ b := by
-  constructor
-  · intro h
-    exact (neg_le_neg_iff).mp h.2.2
-  · intro h
-    refine ⟨⟨d, ?_⟩, trivial, neg_le_neg h⟩
-    simp only [IntervalEndpoints.support, Set.mem_inter_iff, Set.mem_Iic]
-    exact ⟨h, le_refl d⟩
-
-private theorem homAllowed_ioi_iff {a c : ℝ} :
-    (IntervalEndpoints.ioi a).homAllowed (.ioi c) ↔ c ≤ a := by
-  constructor
-  · intro h
-    exact h.2.1
-  · intro h
-    exact ⟨⟨a + 1, ⟨lt_add_one a, h.trans_lt (lt_add_one a)⟩⟩, h, trivial⟩
-
-private theorem homAllowed_iio_iff {b d : ℝ} :
-    (IntervalEndpoints.iio b).homAllowed (.iio d) ↔ b ≤ d := by
-  constructor
-  · intro h
-    exact (neg_le_neg_iff).mp h.2.2
-  · intro h
-    refine ⟨⟨b - 1, ?_⟩, trivial, neg_le_neg h⟩
-    simp only [IntervalEndpoints.support, Set.mem_inter_iff, Set.mem_Iio]
-    constructor <;> linarith
-
-private theorem homAllowed_univ_univ :
-    IntervalEndpoints.univ.homAllowed .univ :=
-  ⟨⟨0, ⟨trivial, trivial⟩⟩, trivial, trivial⟩
-
-private theorem or_left_iff {P R Q : Prop} {a b : ℤ}
-    (ha : a = b) (hb : ¬ a = b + 1) (hPQ : P ↔ Q) :
-    (P ∧ a = b) ∨ (R ∧ a = b + 1) ↔ Q := by
-  constructor
-  · rintro (⟨h, _⟩ | ⟨_, h⟩)
-    · exact hPQ.mp h
-    · exact absurd h hb
-  · intro h
-    exact Or.inl ⟨hPQ.mpr h, ha⟩
-
-private theorem or_right_iff {P R Q : Prop} {a b : ℤ}
-    (ha : ¬ a = b) (hb : a = b + 1) (hRQ : R ↔ Q) :
-    (P ∧ a = b) ∨ (R ∧ a = b + 1) ↔ Q := by
-  constructor
-  · rintro (⟨_, h⟩ | ⟨h, _⟩)
-    · exact absurd h ha
-    · exact hRQ.mp h
-  · intro h
-    exact Or.inr ⟨hRQ.mpr h, hb⟩
-
-private theorem or_false_iff {P R Q : Prop} {a b : ℤ}
-    (ha : ¬ a = b) (hb : ¬ a = b + 1) (hQ : ¬ Q) :
-    (P ∧ a = b) ∨ (R ∧ a = b + 1) ↔ Q := by
-  constructor
-  · rintro (⟨_, h⟩ | ⟨_, h⟩)
-    · exact absurd h ha
-    · exact absurd h hb
-  · intro h
-    exact absurd h hQ
-
-/-- Above both normalization thresholds, raw degree-zero or degree-one allowance
-matches normalized degree-zero allowance at the summed radius. -/
-private theorem raw_allowed_iff_normalized_homAllowed
-    (E G : IntervalEndpoints) (d e : ℤ) {ε s : ℝ}
-    (hε : 0 ≤ ε) (hs : 0 ≤ s)
-    (hE : E.normalizationThreshold < 2 * s)
-    (hG : G.normalizationThreshold < 2 * s)
-    (hType : (E.normalized hs hE).sameType (G.normalized hs hG) = true)
-    (hDeg : E.effectiveDegree d = G.effectiveDegree e) :
-    ((rawOutput E (ε + ε) (add_nonneg hε hε)).homAllowed G ∧
-        d + degreeJump E (ε + ε) = e) ∨
-      ((rawOutput E (ε + ε) (add_nonneg hε hε)).extOneAllowed G ∧
-        d + degreeJump E (ε + ε) = e + 1) ↔
-    (E.normalized (add_nonneg hs (add_nonneg hε hε)) (by nlinarith)).homAllowed
-      (G.normalized hs hG) := by
-  cases E with
-  | icc a b hab =>
-    cases G with
-    | icc c g hcg =>
-      have hde : d = e := by
-        simpa [IntervalEndpoints.effectiveDegree,
-          IntervalEndpoints.hasDegreeOneOutput] using hDeg
-      simp only [rawOutput, degreeJump, IntervalEndpoints.normalized,
-        IntervalEndpoints.convolved, add_zero]
-      apply or_left_iff hde (by omega)
-      rw [homAllowed_icc_iff, homAllowed_icc_iff]
-      constructor <;> rintro ⟨h1, h2⟩ <;> exact ⟨by linarith, by linarith⟩
-    | ioo c g hcg =>
-      have hde : d = e + 1 := by
-        simpa [IntervalEndpoints.effectiveDegree,
-          IntervalEndpoints.hasDegreeOneOutput] using hDeg
-      simp only [rawOutput, degreeJump, IntervalEndpoints.normalized,
-        IntervalEndpoints.convolved, add_zero]
-      apply or_right_iff (by omega) hde
-      rw [extOneAllowed_icc_iff_closures_meet, homAllowed_icc_iff]
-      constructor <;> rintro ⟨h1, h2⟩ <;> exact ⟨by linarith, by linarith⟩
-    | _ => cases hType
-  | ioo a b hab =>
-    cases G with
-    | icc c g hcg =>
-      have hde : d + 1 = e := by
-        simpa [IntervalEndpoints.effectiveDegree,
-          IntervalEndpoints.hasDegreeOneOutput] using hDeg
-      by_cases hjump : 2 * (ε + ε) < b - a
-      · simp only [rawOutput, degreeJump, IntervalEndpoints.normalized,
-          IntervalEndpoints.convolved, dite_eq_left hjump, ite_eq_left hjump,
-          add_zero]
-        apply or_false_iff (by omega) (by omega)
-        rw [homAllowed_icc_iff]
-        rintro ⟨h1, h2⟩
-        linarith [hcg, hjump]
-      · simp only [rawOutput, degreeJump, IntervalEndpoints.normalized,
-          IntervalEndpoints.convolved, dite_eq_right hjump, ite_eq_right hjump]
-        apply or_left_iff hde (by omega)
-        rw [homAllowed_icc_iff, homAllowed_icc_iff]
-        constructor <;> rintro ⟨h1, h2⟩ <;> exact ⟨by linarith, by linarith⟩
-    | ioo c g hcg =>
-      have hde : d = e := by
-        have h := by
-          simpa [IntervalEndpoints.effectiveDegree,
-            IntervalEndpoints.hasDegreeOneOutput] using hDeg
-        omega
-      by_cases hjump : 2 * (ε + ε) < b - a
-      · simp only [rawOutput, degreeJump, IntervalEndpoints.normalized,
-          IntervalEndpoints.convolved, dite_eq_left hjump, ite_eq_left hjump,
-          add_zero]
-        apply or_left_iff hde (by omega)
-        rw [homAllowed_ioo_iff, homAllowed_icc_iff]
-        constructor <;> rintro ⟨h1, h2⟩ <;> exact ⟨by linarith, by linarith⟩
-      · simp only [rawOutput, degreeJump, IntervalEndpoints.normalized,
-          IntervalEndpoints.convolved, dite_eq_right hjump, ite_eq_right hjump]
-        apply or_right_iff (by omega) (by omega)
-        rw [extOneAllowed_icc_iff_closures_meet, homAllowed_icc_iff]
-        constructor <;> rintro ⟨h1, h2⟩ <;> exact ⟨by linarith, by linarith⟩
-    | _ => cases hType
-  | ico a b hab =>
-    cases G with
-    | ico c g hcg =>
-      have hde : d = e := by
-        simpa [IntervalEndpoints.effectiveDegree,
-          IntervalEndpoints.hasDegreeOneOutput] using hDeg
-      simp only [rawOutput, degreeJump, IntervalEndpoints.normalized,
-        IntervalEndpoints.convolved, add_zero]
-      apply or_left_iff hde (by omega)
-      rw [homAllowed_ico_iff, homAllowed_ico_iff]
-      constructor <;> rintro ⟨h1, h2, h3⟩ <;> exact ⟨by linarith, by linarith, by linarith⟩
-    | _ => cases hType
-  | ioc a b hab =>
-    cases G with
-    | ioc c g hcg =>
-      have hde : d = e := by
-        simpa [IntervalEndpoints.effectiveDegree,
-          IntervalEndpoints.hasDegreeOneOutput] using hDeg
-      simp only [rawOutput, degreeJump, IntervalEndpoints.normalized,
-        IntervalEndpoints.convolved, add_zero]
-      apply or_left_iff hde (by omega)
-      rw [homAllowed_ioc_iff, homAllowed_ioc_iff]
-      constructor <;> rintro ⟨h1, h2, h3⟩ <;> exact ⟨by linarith, by linarith, by linarith⟩
-    | _ => cases hType
-  | ici a =>
-    cases G with
-    | ici c =>
-      have hde : d = e := by
-        simpa [IntervalEndpoints.effectiveDegree,
-          IntervalEndpoints.hasDegreeOneOutput] using hDeg
-      simp only [rawOutput, degreeJump, IntervalEndpoints.normalized,
-        IntervalEndpoints.convolved, add_zero]
-      apply or_left_iff hde (by omega)
-      rw [homAllowed_ici_iff, homAllowed_ici_iff]
-      constructor <;> intro h <;> linarith
-    | _ => cases hType
-  | iic b =>
-    cases G with
-    | iic g =>
-      have hde : d = e := by
-        simpa [IntervalEndpoints.effectiveDegree,
-          IntervalEndpoints.hasDegreeOneOutput] using hDeg
-      simp only [rawOutput, degreeJump, IntervalEndpoints.normalized,
-        IntervalEndpoints.convolved, add_zero]
-      apply or_left_iff hde (by omega)
-      rw [homAllowed_iic_iff, homAllowed_iic_iff]
-      constructor <;> intro h <;> linarith
-    | _ => cases hType
-  | ioi a =>
-    cases G with
-    | ioi c =>
-      have hde : d = e := by
-        simpa [IntervalEndpoints.effectiveDegree,
-          IntervalEndpoints.hasDegreeOneOutput] using hDeg
-      simp only [rawOutput, degreeJump, IntervalEndpoints.normalized,
-        IntervalEndpoints.convolved, add_zero]
-      apply or_left_iff hde (by omega)
-      rw [homAllowed_ioi_iff, homAllowed_ioi_iff]
-      constructor <;> intro h <;> linarith
-    | _ => cases hType
-  | iio b =>
-    cases G with
-    | iio g =>
-      have hde : d = e := by
-        simpa [IntervalEndpoints.effectiveDegree,
-          IntervalEndpoints.hasDegreeOneOutput] using hDeg
-      simp only [rawOutput, degreeJump, IntervalEndpoints.normalized,
-        IntervalEndpoints.convolved, add_zero]
-      apply or_left_iff hde (by omega)
-      rw [homAllowed_iio_iff, homAllowed_iio_iff]
-      constructor <;> intro h <;> linarith
-    | _ => cases hType
-  | univ =>
-    cases G with
-    | univ =>
-      have hde : d = e := by
-        simpa [IntervalEndpoints.effectiveDegree,
-          IntervalEndpoints.hasDegreeOneOutput] using hDeg
-      simp only [rawOutput, degreeJump, IntervalEndpoints.normalized,
-        IntervalEndpoints.convolved, add_zero]
-      apply or_left_iff hde (by omega)
-      exact iff_of_true homAllowed_univ_univ homAllowed_univ_univ
-    | _ => cases hType
 
 section Derived
 
@@ -507,11 +250,6 @@ local notation "ISh[" hp "," J "]" => Functor.obj (extension k hp) (interval _ J
 attribute [local instance] hasExt_sheaf_realLine
 
 variable {m n o : ℕ} {p : Fin m → ℝ} {q : Fin n → ℝ} {u : Fin o → ℝ}
-
-private def extLinearCongr (i : ℕ) {A A' B B' : Sh}
-    (a : A ≅ A') (b : B ≅ B') : Ext A B i ≃ₗ[k] Ext A' B' i :=
-  ((((linearExtFunctor k (C := Sh) i).mapIso a.op.symm).app B) ≪≫
-    (linearExtFunctorObj k A' i).mapIso b).toLinearEquiv
 
 private theorem finiteDimensional_gradedInterval_hom_adjacent
     (hp : StrictMono p) (hq : StrictMono q)
@@ -758,7 +496,7 @@ theorem Witness.convolve_hom_eq_convolveRadiusMap {a s : ℝ} (hs : 0 ≤ s) {ha
 
 /-- A functor preserves every nonzero map when the source Hom space has rank one
 and it preserves one nonzero map in that space. -/
-theorem rankOne_map_ne_zero {k C D : Type*} [Field k] [Category C]
+private theorem rankOne_map_ne_zero {k C D : Type*} [Field k] [Category C]
     [Preadditive C] [Linear k C] [Category D] [HasZeroMorphisms D] (F : C ⥤ D)
     {X Y : C} (hr : Module.finrank k (X ⟶ Y) = 1)
     {g f : X ⟶ Y} (hg : F.map g ≠ 0) (hf : f ≠ 0) : F.map f ≠ 0 := by
@@ -790,7 +528,7 @@ theorem map_forward_ne_zero {X Y : Plus (realLine.Sheaf (ModuleCat k))}
 
 private theorem open_preimage_radius {a b c e : ℝ} (hab : a ≤ b) (hce : c < e)
     (hae : a ≤ e) (hcb : c ≤ b) :
-    ∃ r : ℝ, 0 ≤ r ∧ b - r < a + r ∧ (a + r) - (b - r) ≤ 2 * r ∧
+    ∃ r : ℝ, 0 ≤ r ∧ b - r < a + r ∧
       max |(b - r) - c| |(a + r) - e| ≤ r := by
   let r := 1 + max (b-a) (max (b-c) (e-a))
   have h₁ : b-a < r := by
@@ -802,7 +540,7 @@ private theorem open_preimage_radius {a b c e : ℝ} (hab : a ≤ b) (hce : c < 
   have h₃ : e-a < r := by
     dsimp [r]
     linarith [(le_max_right (b-c) (e-a)).trans (le_max_right (b-a) _)]
-  exact ⟨r, by linarith, by linarith, by linarith,
+  exact ⟨r, by linarith, by linarith,
     max_le (abs_le.mpr ⟨by linarith, by linarith⟩)
       (abs_le.mpr ⟨by linarith, by linarith⟩)⟩
 
@@ -819,7 +557,7 @@ private theorem present_open {l u : ℝ} (h : l < u) :
 
 /-- A nonzero adjacent Ext¹ map from a closed interval to an open interval
 survives convolution once the target reaches its closed normalization. -/
-theorem map_icc_ioo_ne_zero {m n : ℕ} {p : Fin m → ℝ} {q : Fin n → ℝ}
+private theorem map_icc_ioo_ne_zero {m n : ℕ} {p : Fin m → ℝ} {q : Fin n → ℝ}
     (hp : StrictMono p) (hq : StrictMono q)
     (J : FiniteInterval (2 * m + 1)) (K : FiniteInterval (2 * n + 1))
     {a b c e s : ℝ} (hab : a ≤ b) (hce : c < e) (hae : a ≤ e) (hcb : c ≤ b)
@@ -828,7 +566,7 @@ theorem map_icc_ioo_ne_zero {m n : ℕ} {p : Fin m → ℝ} {q : Fin n → ℝ}
     (f : (GradedInterval.mk J (d+1)).obj k hp ⟶ (GradedInterval.mk K d).obj k hq)
     (hf : f ≠ 0) : (T k s).map f ≠ 0 := by
   classical
-  obtain ⟨r, hr, hlen, _, hcost⟩ := open_preimage_radius hab hce hae hcb
+  obtain ⟨r, hr, hlen, hcost⟩ := open_preimage_radius hab hce hae hcb
   obtain ⟨v, hv, U, hU⟩ := present_open hlen
   let Y := (GradedInterval.mk K d).obj k hq
   let V := (GradedInterval.mk U d).obj k hv
@@ -859,14 +597,15 @@ theorem map_icc_ioo_ne_zero {m n : ℕ} {p : Fin m → ℝ} {q : Fin n → ℝ}
     dsimp only [g]
     rw [Functor.map_comp]
     exact fun hz => hwne ((Preadditive.IsIso.comp_left_eq_zero _ _).mp hz)
-  have hallow := (extOneAllowed_icc_iff_closures_meet hab hce).mpr ⟨hae, hcb⟩
+  have hallow := (IntervalEndpoints.extOneAllowed_icc_ioo_iff hab hce).mpr
+    ⟨hae, hcb⟩
   have hdim := (IntervalEndpoints.icc a b hab).finrank_gradedInterval_hom_adjacent
     (k := k) G hp hq ⟨J,d+1⟩ ⟨K,d⟩ rfl hJ hK
   exact rankOne_map_ne_zero (k := k) (T k s) (hdim.trans (if_pos hallow)) hg hf
 
 /-- A nonzero same-degree Hom map between nested open intervals survives convolution
 after the target reaches its closed normalization. -/
-theorem map_ioo_ioo_ne_zero {m n : ℕ} {p : Fin m → ℝ} {q : Fin n → ℝ}
+private theorem map_ioo_ioo_ne_zero {m n : ℕ} {p : Fin m → ℝ} {q : Fin n → ℝ}
     (hp : StrictMono p) (hq : StrictMono q)
     (J : FiniteInterval (2 * m + 1)) (K : FiniteInterval (2 * n + 1))
     {a b c e s : ℝ} (hab : a < b) (hce : c < e) (hca : c ≤ a) (hbe : b ≤ e)
@@ -1125,7 +864,7 @@ private theorem thickening_map_ne_zero_of_stable_hom (hp : StrictMono p) (hq : S
     {J : FiniteInterval (2 * m + 1)} {K : FiniteInterval (2 * n + 1)}
     (E F : IntervalEndpoints) (hJ : intervalSet p J = E.support)
     (hK : intervalSet q K = F.support) (hE : E.hasDegreeOneOutput = false)
-    (hF : F.hasDegreeOneOutput = false) (h : E.homAllowed F) {r : ℝ} (hr : 0 ≤ r)
+    (h : E.homAllowed F) {r : ℝ} (hr : 0 ≤ r)
     (φ : ISh[hp,J] ⟶ ISh[hq,K]) (hφ : φ ≠ 0) : (thickening k r).map φ ≠ 0 := by
   intro hz
   obtain ⟨U, hUord, hUE, y, hy, hyB⟩ := exists_stable_band_window E F hr hE h
@@ -1174,7 +913,7 @@ after the band functor. -/
 theorem map_T_ne_zero_of_stable_hom (hp : StrictMono p) (hq : StrictMono q)
     (J : GradedInterval m) (K : GradedInterval n) (E F : IntervalEndpoints)
     (hJ : intervalSet p J.interval = E.support) (hK : intervalSet q K.interval = F.support)
-    (hE : E.hasDegreeOneOutput = false) (hF : F.hasDegreeOneOutput = false)
+    (hE : E.hasDegreeOneOutput = false)
     (hdeg : J.degree = K.degree) (h : E.homAllowed F) {r : ℝ} (hr : 0 ≤ r)
     (f : J.obj k hp ⟶ K.obj k hq) (hf : f ≠ 0) : (T k r).map f ≠ 0 := by
   intro hz
@@ -1201,12 +940,13 @@ theorem map_T_ne_zero_of_stable_hom (hp : StrictMono p) (hq : StrictMono q)
     (congrArg ((Plus.homologyFunctor Sh 0).map) h0).trans
       ((Plus.homologyFunctor Sh 0).map_zero _ _)
   exact thickening_map_ne_zero_of_stable_hom hp hq (J := J.interval) (K := K.interval)
-    E F hJ hK hE hF h hr φ hφne
+    E F hJ hK hE h hr φ hφne
     ((homology_T_map_single_eq_zero_iff_thickening φ r).mp hH)
 
-/-- Matching normalized endpoint types and effective degrees make the outer map
-injective after a common band convolution. -/
-theorem convolveRadiusMap_injective_of_normalized_match
+/-- For `ε, s ≥ 0`, matching normalized endpoint types and effective degrees
+make `(T k s).map` injective on outer maps
+`(T k (ε + ε)).obj X ⟶ Z` once `2 * s` exceeds both normalization thresholds. -/
+theorem map_T_injective_of_normalized_match
     (hp : StrictMono p) (hu : StrictMono u)
     (A : GradedInterval m) (C : GradedInterval o) (E G : IntervalEndpoints)
     (hA : intervalSet p A.interval = E.support)
@@ -1285,10 +1025,8 @@ theorem convolveRadiusMap_injective_of_normalized_match
         exact hraw_ne (e.injective (hz.trans e.map_zero.symm))
       have hRstable : R.hasDegreeOneOutput = false :=
         stable_of_nonzero_class hstable.1
-      have hGstable : G.hasDegreeOneOutput = false :=
-        stable_of_nonzero_class hstable.2
       have hmap_ne := map_T_ne_zero_of_stable_hom hp' hu Araw C R G hJ hC
-        hRstable hGstable hsame hallow hs hraw hraw_ne
+        hRstable hsame hallow hs hraw hraw_ne
       exact hmap_ne hraw_zero
   · have hgapRaw : A.degree + degreeJump E r = C.degree + 1 := by
       simpa [Araw] using hgap
@@ -1312,7 +1050,7 @@ theorem convolveRadiusMap_injective_of_normalized_match
         (Module.finrank_zero_iff (R := k)).mp hdim0
       exact hraw_ne (Subsingleton.elim hraw 0)
     rw [hR, hG'] at hallow
-    have hmeet := (extOneAllowed_icc_iff_closures_meet hab hce).mp hallow
+    have hmeet := (IntervalEndpoints.extOneAllowed_icc_ioo_iff hab hce).mp hallow
     let hraw' : (GradedInterval.mk J (C.degree + 1)).obj k hp' ⟶ C.obj k hu := by
       simpa [Araw, hgapRaw] using hraw
     have hraw'_ne : hraw' ≠ 0 := by
