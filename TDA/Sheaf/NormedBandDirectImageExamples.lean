@@ -36,8 +36,9 @@ example :
       (aug k V (add_nonneg ha ha)).app ((pushforwardPlus k g).obj F) :=
   (directImageWitness k V ha f g h F).inv_hom
 
-example (k : Type) [Field k]
-    (M : Plus ((space (Fin 2 → ℝ)).Sheaf (ModuleCat.{0} k))) :
+/-- In the plane, the augmentations at radii one and two compose to the augmentation at radius
+three. -/
+example (M : Plus ((space (Fin 2 → ℝ)).Sheaf (ModuleCat.{0} k))) :
     (TComp k (Fin 2 → ℝ) (NNReal.coe_nonneg 1) (NNReal.coe_nonneg 2)).inv.app M ≫
       (T k (Fin 2 → ℝ) 2).map
         ((aug k (Fin 2 → ℝ) (NNReal.coe_nonneg 1)).app M) ≫
