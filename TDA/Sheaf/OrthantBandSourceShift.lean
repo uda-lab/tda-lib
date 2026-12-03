@@ -204,6 +204,19 @@ private theorem normalizedGraphComparison_aug (ρ : Bᵣ ⟶ B₀) (σ : S ⟶ �
     ρ.app (I.obj F) ≫ u.hom.app (I.obj F)
   rw [reassoc_of% (h F), e]
 
+/-- Augmentation compatibility for any isomorphism equal to the normalized comparison. -/
+private theorem normalizedGraphComparison_aug' {C D : Type*} [Category* C] [Category* D]
+    (I : C ⥤ D) (S : C ⥤ C) (B₀ Bᵣ : D ⥤ D) (G₀ Gᵣ : C ⥤ D)
+    (z : I ⋙ B₀ ≅ G₀) (b : I ⋙ Bᵣ ≅ Gᵣ) (g : Gᵣ ≅ S ⋙ G₀)
+    (u : B₀ ≅ 𝟭 D) (ρ : Bᵣ ⟶ B₀) (σ : S ⟶ 𝟭 C)
+    (h : ∀ F, b.hom.app F ≫ g.hom.app F ≫ G₀.map (σ.app F) =
+      ρ.app (I.obj F) ≫ z.hom.app F) (F : C)
+    (e : I ⋙ Bᵣ ≅ S ⋙ I)
+    (he : normalizedGraphComparison I S B₀ Bᵣ G₀ Gᵣ z b g u = e) :
+    e.hom.app F ≫ I.map (σ.app F) = (ρ ≫ u.hom).app (I.obj F) := by
+  subst he
+  exact normalizedGraphComparison_aug I S B₀ Bᵣ G₀ Gᵣ z b g u ρ σ h F
+
 end TDA.Sheaf.EuclideanOrthantImage
 
 namespace TDA.Sheaf.EuclideanOrthantImage
@@ -380,6 +393,20 @@ private def bandOnJ (r : ℝ≥0) : J ⋙ T k V r ≅ sourceShift (ModuleCat.{0}
   normalizedGraphComparison J _ (T k V 0) (T k V r) _ _ (zeroGraph n k) (lowerGraph n k r)
     (imageGraphShift n k r) (T0Iso k V)
 
+/-- The band comparison is given by the normalized graph comparison. -/
+private theorem bandOnJ_eq_ngc (r : ℝ≥0) :
+    normalizedGraphComparison J _ (T k V 0) (T k V r) _ _ (zeroGraph n k)
+      (lowerGraph n k r) (imageGraphShift n k r) (T0Iso k V) = bandOnJ n k r := rfl
+
+/-- The source transition commutes with the band comparison. -/
+private theorem bandOnJ_aug (r : ℝ≥0)
+    (F : (orthantSpace n).Sheaf (ModuleCat.{0} k)) :
+    (bandOnJ n k r).hom.app F ≫ (J).map (sourceTransition r F) =
+      (aug k V r.coe_nonneg).app ((J).obj F) :=
+  normalizedGraphComparison_aug' J _ _ _ _ _ (zeroGraph n k) (lowerGraph n k r)
+    (imageGraphShift n k r) (T0Iso k V) (restr k V r.coe_nonneg)
+    (sourceRestriction n k r) (bandGraph_restrict n k r) F (e := bandOnJ n k r)
+    (he := bandOnJ_eq_ngc n k r)
 
 end TDA.Sheaf.EuclideanOrthantImage
 
@@ -416,6 +443,5 @@ def bandSourceShiftIso (r : ℝ≥0) :
     inverseImage n k ⋙ T k (Fin n → ℝ) r ≅ sourceShift (ModuleCat.{0} k) r ⋙ inverseImage n k :=
   shiftAlongIso (singleRightDerivedFunctorPlusIso (TopCat.Sheaf.pullback (ModuleCat.{0} k)
     (toOrthant n)) 0) (bandOnJ n k r)
-
 
 end TDA.Sheaf.EuclideanOrthantImage
