@@ -599,6 +599,172 @@ theorem Witness.convolve_hom_eq_convolveRadiusMap {a s : ℝ} (hs : 0 ≤ s) {ha
     (TComp k hs ha).hom.app X ≫ (TCompOfEq k ha hs (add_comm a s)).inv.app X ≫ g)
     (Category.comp_id ((T k s).map w.hom))
 
+/-- A functor preserves every nonzero map when the source Hom space has rank one
+and it preserves one nonzero map in that space. -/
+theorem rankOne_map_ne_zero {k C D : Type*} [Field k] [Category C]
+    [Preadditive C] [Linear k C] [Category D] [HasZeroMorphisms D] (F : C ⥤ D)
+    {X Y : C} (hr : Module.finrank k (X ⟶ Y) = 1)
+    {g f : X ⟶ Y} (hg : F.map g ≠ 0) (hf : f ≠ 0) : F.map f ≠ 0 := by
+  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' f hf).mp hr g
+  have hcomp : (c • 𝟙 X) ≫ f = g := by
+    simpa only [Linear.smul_comp, Category.id_comp] using hc
+  intro h
+  apply hg
+  rw [← hcomp, F.map_comp, h, comp_zero]
+
+private theorem nonzero_forward {X Y : Plus (realLine.Sheaf (ModuleCat k))}
+    {r : ℝ} {hr : 0 ≤ r} (w : Witness k hr X Y)
+    (hy : distance Y 0 = ⊤) : w.hom ≠ 0 := by
+  intro h
+  have hz : (aug k (add_nonneg hr hr)).app Y = 0 := by
+    simpa only [h, comp_zero] using w.inv_hom.symm
+  obtain ⟨v⟩ := (nonempty_witness_zero_iff (hε := hr)).mpr hz
+  exact (distance_eq_top_iff.mp hy ⟨r, hr⟩).false v
+
+/-- Convolution by a band keeps the forward map of a witness nonzero when its
+target has infinite distance from zero. -/
+theorem map_forward_ne_zero {X Y : Plus (realLine.Sheaf (ModuleCat k))}
+    {r s : ℝ} {hr : 0 ≤ r} (hs : 0 ≤ s) (w : Witness k hr X Y)
+    (hy : distance ((T k s).obj Y) 0 = ⊤) : (T k s).map w.hom ≠ 0 := by
+  intro h
+  apply nonzero_forward (w.convolve hs) hy
+  exact (w.convolve_hom_eq_convolveRadiusMap hs).trans (by
+    simp only [convolveRadiusMap, h, comp_zero])
+
+private theorem open_preimage_radius {a b c e : ℝ} (hab : a ≤ b) (hce : c < e)
+    (hae : a ≤ e) (hcb : c ≤ b) :
+    ∃ r : ℝ, 0 ≤ r ∧ b - r < a + r ∧ (a + r) - (b - r) ≤ 2 * r ∧
+      max |(b - r) - c| |(a + r) - e| ≤ r := by
+  let r := 1 + max (b-a) (max (b-c) (e-a))
+  have h₁ : b-a < r := by
+    dsimp [r]
+    linarith [le_max_left (b-a) (max (b-c) (e-a))]
+  have h₂ : b-c < r := by
+    dsimp [r]
+    linarith [(le_max_left (b-c) (e-a)).trans (le_max_right (b-a) _)]
+  have h₃ : e-a < r := by
+    dsimp [r]
+    linarith [(le_max_right (b-c) (e-a)).trans (le_max_right (b-a) _)]
+  exact ⟨r, by linarith, by linarith, by linarith,
+    max_le (abs_le.mpr ⟨by linarith, by linarith⟩)
+      (abs_le.mpr ⟨by linarith, by linarith⟩)⟩
+
+private theorem present_open {l u : ℝ} (h : l < u) :
+    ∃ (p : Fin 2 → ℝ) (_ : StrictMono p) (J : FiniteInterval (2 * 2 + 1)),
+      intervalSet p J = Set.Ioo l u := by
+  let p : Fin 2 → ℝ := ![l, u]
+  have hp : StrictMono p := by
+    refine Fin.strictMono_iff_lt_succ.2 fun i => ?_
+    fin_cases i
+    exact h
+  let J : FiniteInterval (2 * 2 + 1) := ⟨2, 3, by decide, by decide⟩
+  exact ⟨p, hp, J, intervalSet_eq_Ioo hp (i := 0) (j := 1) rfl rfl⟩
+
+/-- A nonzero adjacent Ext¹ map from a closed interval to an open interval
+survives convolution once the target reaches its closed normalization. -/
+theorem map_icc_ioo_ne_zero {m n : ℕ} {p : Fin m → ℝ} {q : Fin n → ℝ}
+    (hp : StrictMono p) (hq : StrictMono q)
+    (J : FiniteInterval (2 * m + 1)) (K : FiniteInterval (2 * n + 1))
+    {a b c e s : ℝ} (hab : a ≤ b) (hce : c < e) (hae : a ≤ e) (hcb : c ≤ b)
+    (hJ : intervalSet p J = Set.Icc a b) (hK : intervalSet q K = Set.Ioo c e)
+    (hs : 0 ≤ s) (hjump : e-c < 2*s) (d : ℤ)
+    (f : (GradedInterval.mk J (d+1)).obj k hp ⟶ (GradedInterval.mk K d).obj k hq)
+    (hf : f ≠ 0) : (T k s).map f ≠ 0 := by
+  classical
+  obtain ⟨r, hr, hlen, _, hcost⟩ := open_preimage_radius hab hce hae hcb
+  obtain ⟨v, hv, U, hU⟩ := present_open hlen
+  let Y := (GradedInterval.mk K d).obj k hq
+  let V := (GradedInterval.mk U d).obj k hv
+  have hout : intervalSet p J = outSet1 r (intervalSet v U) := by
+    rw [hJ, hU, outSet1_Ioo hr hlen, add_sub_cancel_right, sub_add_cancel]
+  obtain ⟨i⟩ := nonempty_iso_T_interval_one (k := k) hv U hr hp J hout
+  let j : (T k r).obj V ≅ (GradedInterval.mk J (d+1)).obj k hp :=
+    (T k r).mapIso (((Plus.singleFunctors Sh).shiftIso (-d) d 0 (by omega)).app _).symm ≪≫
+      ((T k r).commShiftIso (-d)).app _ ≪≫
+      (shiftFunctor (Plus Sh) (-d)).mapIso i ≪≫
+      ((Plus.singleFunctors Sh).shiftIso (-d) (d+1) 1 (by omega)).app _
+  let E := IntervalEndpoints.ioo (b-r) (a+r) hlen
+  let G := IntervalEndpoints.ioo c e hce
+  have hw : Nonempty (Witness k hr V Y) := by
+    apply (E.nonempty_witness_iff_totalPairCost_le k hv hq
+      ⟨U,d⟩ ⟨K,d⟩ G hU hK hr).mpr
+    rw [← E.distance_eq_totalPairCost k hv hq ⟨U,d⟩ ⟨K,d⟩ G hU hK,
+      distance_interval_Ioo_Ioo k hv hq U K d hlen hce hU hK]
+    exact ENNReal.ofReal_le_ofReal hcost
+  obtain ⟨w⟩ := hw
+  obtain ⟨L, hL, ⟨iY⟩⟩ := G.exists_iso_normalized k hq ⟨K,d⟩ hK hs hjump
+  have hY : distance ((T k s).obj Y) 0 = ⊤ :=
+    (distance_congr iY (Iso.refl _)).trans (distance_interval_Icc_zero k _
+      ⟨L, G.effectiveDegree d⟩ (show e-s ≤ c+s by linarith) hL)
+  have hwne := map_forward_ne_zero hs w hY
+  let g := j.inv ≫ w.hom
+  have hg : (T k s).map g ≠ 0 := by
+    dsimp only [g]
+    rw [Functor.map_comp]
+    exact fun hz => hwne ((Preadditive.IsIso.comp_left_eq_zero _ _).mp hz)
+  have hallow := (extOneAllowed_icc_iff_closures_meet hab hce).mpr ⟨hae, hcb⟩
+  have hdim := (IntervalEndpoints.icc a b hab).finrank_gradedInterval_hom_adjacent
+    (k := k) G hp hq ⟨J,d+1⟩ ⟨K,d⟩ rfl hJ hK
+  exact rankOne_map_ne_zero (k := k) (T k s) (hdim.trans (if_pos hallow)) hg hf
+
+/-- A nonzero same-degree Hom map between nested open intervals survives convolution
+after the target reaches its closed normalization. -/
+theorem map_ioo_ioo_ne_zero {m n : ℕ} {p : Fin m → ℝ} {q : Fin n → ℝ}
+    (hp : StrictMono p) (hq : StrictMono q)
+    (J : FiniteInterval (2 * m + 1)) (K : FiniteInterval (2 * n + 1))
+    {a b c e s : ℝ} (hab : a < b) (hce : c < e) (hca : c ≤ a) (hbe : b ≤ e)
+    (hJ : intervalSet p J = Set.Ioo a b) (hK : intervalSet q K = Set.Ioo c e)
+    (hs : 0 ≤ s) (hjump : e-c < 2*s) (d : ℤ)
+    (f : (GradedInterval.mk J d).obj k hp ⟶ (GradedInterval.mk K d).obj k hq)
+    (hf : f ≠ 0) : (T k s).map f ≠ 0 := by
+  classical
+  let t := 1 + max (a-c) (e-b)
+  have ht : 0 ≤ t := by
+    dsimp [t]
+    linarith [le_max_left (a-c) (e-b)]
+  have hlen : a-t < b+t := by
+    linarith [hab]
+  have hcost : max |(a-t)-c| |(b+t)-e| ≤ t := by
+    apply max_le
+    · rw [abs_le]
+      constructor <;> dsimp [t] <;> nlinarith [le_max_left (a-c) (e-b)]
+    · rw [abs_le]
+      constructor <;> dsimp [t] <;> nlinarith [le_max_right (a-c) (e-b)]
+  obtain ⟨v, hv, U, hU⟩ := present_open hlen
+  let Y := (GradedInterval.mk K d).obj k hq
+  let V := (GradedInterval.mk U d).obj k hv
+  have hout : intervalSet p J = outSet0 t (intervalSet v U) := by
+    rw [hJ, hU, outSet0_Ioo ht hlen, sub_add_cancel, add_sub_cancel_right]
+  obtain ⟨i⟩ := nonempty_iso_T_interval_zero (k := k) hv U ht hp J hout
+  let j : (T k t).obj V ≅ (GradedInterval.mk J d).obj k hp :=
+    (T k t).mapIso (((Plus.singleFunctors Sh).shiftIso (-d) d 0 (by omega)).app _).symm ≪≫
+      ((T k t).commShiftIso (-d)).app _ ≪≫
+      (shiftFunctor (Plus Sh) (-d)).mapIso i ≪≫
+      ((Plus.singleFunctors Sh).shiftIso (-d) d 0 (by omega)).app _
+  let E := IntervalEndpoints.ioo (a-t) (b+t) hlen
+  let G := IntervalEndpoints.ioo c e hce
+  have hw : Nonempty (Witness k ht V Y) := by
+    apply (E.nonempty_witness_iff_totalPairCost_le k hv hq
+      ⟨U,d⟩ ⟨K,d⟩ G hU hK ht).mpr
+    rw [← E.distance_eq_totalPairCost k hv hq ⟨U,d⟩ ⟨K,d⟩ G hU hK,
+      distance_interval_Ioo_Ioo k hv hq U K d hlen hce hU hK]
+    exact ENNReal.ofReal_le_ofReal hcost
+  obtain ⟨w⟩ := hw
+  obtain ⟨L, hL, ⟨iY⟩⟩ := G.exists_iso_normalized k hq ⟨K,d⟩ hK hs hjump
+  have hY : distance ((T k s).obj Y) 0 = ⊤ :=
+    (distance_congr iY (Iso.refl _)).trans (distance_interval_Icc_zero k _
+      ⟨L, G.effectiveDegree d⟩ (show e-s ≤ c+s by linarith) hL)
+  have hwne := map_forward_ne_zero hs w hY
+  let g := j.inv ≫ w.hom
+  have hg : (T k s).map g ≠ 0 := by
+    dsimp only [g]
+    rw [Functor.map_comp]
+    exact fun hz => hwne ((Preadditive.IsIso.comp_left_eq_zero _ _).mp hz)
+  have hallow := (homAllowed_ioo_iff hab hce).mpr ⟨hca, hbe⟩
+  have hdim := (IntervalEndpoints.ioo a b hab).finrank_gradedInterval_hom_same_degree
+    (k := k) G hp hq ⟨J,d⟩ ⟨K,d⟩ rfl hJ hK
+  exact rankOne_map_ne_zero (k := k) (T k s) (hdim.trans (if_pos hallow)) hg hf
+
 private def radiusComp {a b c : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (h : a + b = c)
     {X Y Z : D⁺} (f : (T k a).obj X ⟶ Y) (g : (T k b).obj Y ⟶ Z) : (T k c).obj X ⟶ Z :=
   (TCompOfEq k ha hb h).inv.app X ≫ (T k b).map f ≫ g

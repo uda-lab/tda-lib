@@ -2575,6 +2575,10 @@ import TDA
 #print axioms TDA.Sheaf.BandConvolution.bandComposite_eq_zero_of_ne_normalized_block
 #print axioms TDA.Sheaf.BandConvolution.convolveRadiusMap_comp
 #print axioms TDA.Sheaf.BandConvolution.Witness.convolve_hom_eq_convolveRadiusMap
+#print axioms TDA.Sheaf.BandConvolution.rankOne_map_ne_zero
+#print axioms TDA.Sheaf.BandConvolution.map_forward_ne_zero
+#print axioms TDA.Sheaf.BandConvolution.map_icc_ioo_ne_zero
+#print axioms TDA.Sheaf.BandConvolution.map_ioo_ioo_ne_zero
 #print axioms TDA.Sheaf.BandConvolution.homology_T_map_single_eq_zero_iff_thickening
 #print axioms TDA.Sheaf.BandConvolution.map_T_ne_zero_of_stable_hom
 
