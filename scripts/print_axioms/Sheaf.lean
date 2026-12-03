@@ -2581,6 +2581,7 @@ import TDA
 #print axioms TDA.Sheaf.BandConvolution.map_ioo_ioo_ne_zero
 #print axioms TDA.Sheaf.BandConvolution.homology_T_map_single_eq_zero_iff_thickening
 #print axioms TDA.Sheaf.BandConvolution.map_T_ne_zero_of_stable_hom
+#print axioms TDA.Sheaf.BandConvolution.convolveRadiusMap_injective_of_normalized_match
 
 #print axioms TDA.Sheaf.sectionGermSupport
 #print axioms TDA.Sheaf.isClosed_sectionGermSupport

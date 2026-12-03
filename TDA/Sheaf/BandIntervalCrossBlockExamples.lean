@@ -21,9 +21,11 @@ private def openEndpoints : IntervalEndpoints := .ioo 0 1 zero_lt_one
 
 private def closedSingle : GradedInterval 2 := ⟨Jc, 1⟩
 private def openSingle : GradedInterval 2 := ⟨Joo, 1⟩
+private def closedDegreeZero : GradedInterval 2 := ⟨Jc, 0⟩
 
 local notation "A" => GradedInterval.obj ℚ q2_strictMono closedSingle
 local notation "B" => GradedInterval.obj ℚ q2_strictMono openSingle
+local notation "A0" => GradedInterval.obj ℚ q2_strictMono closedDegreeZero
 
 example : closedEndpoints.extOneAllowed openEndpoints := by
   have h := finrank_intervalExtOne_add_card ℚ q2_strictMono Jc Joo
@@ -53,5 +55,43 @@ example (f : (T ℚ (1 / 2)).obj A ⟶ B) (g : (T ℚ (1 / 2)).obj B ⟶ A) :
   · rfl
   · norm_num [IntervalEndpoints.effectiveDegree, IntervalEndpoints.hasDegreeOneOutput,
       closedEndpoints, openEndpoints, closedSingle, openSingle]
+
+/-- Radius-one convolution is injective on outer maps of a closed unit interval. -/
+example (f g : (T ℚ (0 + 0)).obj A0 ⟶ A0)
+    (hfg : (T ℚ 1).map f = (T ℚ 1).map g) : f = g := by
+  exact convolveRadiusMap_injective_of_normalized_match
+    q2_strictMono q2_strictMono closedDegreeZero closedDegreeZero
+    closedEndpoints closedEndpoints
+    (by simpa [closedDegreeZero, closedEndpoints, IntervalEndpoints.support]
+      using intervalSet_q2_Jc)
+    (by simpa [closedDegreeZero, closedEndpoints, IntervalEndpoints.support]
+      using intervalSet_q2_Jc)
+    (ε := 0) (s := 1) (by norm_num) (by norm_num)
+    (by norm_num [closedEndpoints, IntervalEndpoints.normalizationThreshold])
+    (by norm_num [closedEndpoints, IntervalEndpoints.normalizationThreshold])
+    rfl
+    rfl f g hfg
+
+/-- Radius-one convolution preserves each nonzero closed-interval outer map at radius zero. -/
+example (f : (T ℚ (0 + 0)).obj A0 ⟶ A0) (hf : f ≠ 0) :
+    (T ℚ 1).map f ≠ 0 := by
+  intro hzero
+  have hfg : (T ℚ 1).map f =
+      (T ℚ 1).map (0 : (T ℚ (0 + 0)).obj A0 ⟶ A0) := by
+    rw [hzero]
+    simp
+  have heq := convolveRadiusMap_injective_of_normalized_match
+    q2_strictMono q2_strictMono closedDegreeZero closedDegreeZero
+    closedEndpoints closedEndpoints
+    (by simpa [closedDegreeZero, closedEndpoints, IntervalEndpoints.support]
+      using intervalSet_q2_Jc)
+    (by simpa [closedDegreeZero, closedEndpoints, IntervalEndpoints.support]
+      using intervalSet_q2_Jc)
+    (ε := 0) (s := 1) (by norm_num) (by norm_num)
+    (by norm_num [closedEndpoints, IntervalEndpoints.normalizationThreshold])
+    (by norm_num [closedEndpoints, IntervalEndpoints.normalizationThreshold])
+    rfl
+    rfl f 0 hfg
+  exact hf heq
 
 end TDA.Sheaf.BandConvolution.Examples
