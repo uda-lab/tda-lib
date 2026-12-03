@@ -359,13 +359,17 @@ private theorem sortedBreakpoints_index (S : Finset ℝ) {x : ℝ} (hx : x ∈ S
   change ((S.orderIsoOfFin rfl) ((S.orderIsoOfFin rfl).symm ⟨x, hx⟩)).val = x
   rw [OrderIso.apply_symm_apply]
 
-private theorem breakpointIndex_le (S : Finset ℝ) {x y : ℝ} (hx : x ∈ S) (hy : y ∈ S)
-    (h : x ≤ y) : (breakpointIndex S hx).val ≤ (breakpointIndex S hy).val :=
-  (S.orderIsoOfFin rfl).symm.monotone (show (⟨x, hx⟩ : S) ≤ ⟨y, hy⟩ from h)
+private theorem breakpointIndex_le (S : Finset ℝ) {x y : ℝ}
+    (hx : x ∈ S) (hy : y ∈ S) :
+    x ≤ y ↔ (breakpointIndex S hx).val ≤ (breakpointIndex S hy).val := by
+  simp only [breakpointIndex]
+  rw [← Fin.le_def, (S.orderIsoOfFin rfl).symm.le_iff_le, Subtype.mk_le_mk]
 
-private theorem breakpointIndex_lt (S : Finset ℝ) {x y : ℝ} (hx : x ∈ S) (hy : y ∈ S)
-    (h : x < y) : (breakpointIndex S hx).val < (breakpointIndex S hy).val :=
-  (S.orderIsoOfFin rfl).symm.strictMono (show (⟨x, hx⟩ : S) < ⟨y, hy⟩ from h)
+private theorem breakpointIndex_lt (S : Finset ℝ) {x y : ℝ}
+    (hx : x ∈ S) (hy : y ∈ S) :
+    x < y ↔ (breakpointIndex S hx).val < (breakpointIndex S hy).val := by
+  simp only [breakpointIndex]
+  rw [← Fin.lt_def, (S.orderIsoOfFin rfl).symm.lt_iff_lt, Subtype.mk_lt_mk]
 
 private def IntervalEndpoints.onGrid (E : IntervalEndpoints) (S : Finset ℝ)
     (hS : E.finiteBreakpoints ⊆ S) :
@@ -377,7 +381,7 @@ private def IntervalEndpoints.onGrid (E : IntervalEndpoints) (S : Finset ℝ)
     have hb : b ∈ S := hS (by simp [IntervalEndpoints.finiteBreakpoints])
     let i := breakpointIndex S ha
     let j := breakpointIndex S hb
-    have hij : i.val ≤ j.val := breakpointIndex_le S ha hb hab
+    have hij : i.val ≤ j.val := (breakpointIndex_le S ha hb).mp hab
     have hj := j.isLt
     let J : FiniteInterval (2 * S.card + 1) :=
       ⟨2 * i.val + 1, 2 * j.val + 2, by omega, by omega⟩
@@ -389,7 +393,7 @@ private def IntervalEndpoints.onGrid (E : IntervalEndpoints) (S : Finset ℝ)
     have hb : b ∈ S := hS (by simp [IntervalEndpoints.finiteBreakpoints])
     let i := breakpointIndex S ha
     let j := breakpointIndex S hb
-    have hij : i.val < j.val := breakpointIndex_lt S ha hb hab
+    have hij : i.val < j.val := (breakpointIndex_lt S ha hb).mp hab
     have hj := j.isLt
     let J : FiniteInterval (2 * S.card + 1) :=
       ⟨2 * i.val + 1, 2 * j.val + 1, by omega, by omega⟩
@@ -401,7 +405,7 @@ private def IntervalEndpoints.onGrid (E : IntervalEndpoints) (S : Finset ℝ)
     have hb : b ∈ S := hS (by simp [IntervalEndpoints.finiteBreakpoints])
     let i := breakpointIndex S ha
     let j := breakpointIndex S hb
-    have hij : i.val < j.val := breakpointIndex_lt S ha hb hab
+    have hij : i.val < j.val := (breakpointIndex_lt S ha hb).mp hab
     have hj := j.isLt
     let J : FiniteInterval (2 * S.card + 1) :=
       ⟨2 * i.val + 2, 2 * j.val + 2, by omega, by omega⟩
@@ -413,7 +417,7 @@ private def IntervalEndpoints.onGrid (E : IntervalEndpoints) (S : Finset ℝ)
     have hb : b ∈ S := hS (by simp [IntervalEndpoints.finiteBreakpoints])
     let i := breakpointIndex S ha
     let j := breakpointIndex S hb
-    have hij : i.val < j.val := breakpointIndex_lt S ha hb hab
+    have hij : i.val < j.val := (breakpointIndex_lt S ha hb).mp hab
     have hj := j.isLt
     let J : FiniteInterval (2 * S.card + 1) :=
       ⟨2 * i.val + 2, 2 * j.val + 1, by omega, by omega⟩
@@ -468,7 +472,383 @@ instance IntervalEndpoints.decidableExtOneAllowed (E F : IntervalEndpoints) :
   unfold IntervalEndpoints.extOneAllowed
   infer_instance
 
+private theorem two_mul_mod_two (t : ℕ) : (2 * t) % 2 = 0 :=
+  Nat.mod_eq_zero_of_dvd (Nat.dvd_mul_right 2 t)
+
+private theorem two_mul_add_one_not_mod_two (t : ℕ) : ¬ (2 * t + 1) % 2 = 0 := by
+  have h : (2 * t + 1) % 2 = 1 := by
+    rw [Nat.add_mod, two_mul_mod_two, Nat.zero_add]
+  omega
+
+private theorem birth_death_Icc {m : ℕ} {p : Fin m → ℝ} (hp : StrictMono p)
+    (J : FiniteInterval (2 * m + 1)) {i j : Fin m} (hij : i.val ≤ j.val)
+    (hJ : intervalSet p J = Set.Icc (p i) (p j)) :
+    J.birth = 2 * i.val + 1 ∧ J.death = 2 * j.val + 2 := by
+  let J0 : FiniteInterval (2 * m + 1) :=
+    ⟨2 * i.val + 1, 2 * j.val + 2, by omega, by have := j.isLt; omega⟩
+  have h0 := intervalSet_eq_Icc hp (J := J0) (i := i) (j := j) rfl rfl
+  have hEq : J = J0 := by
+    apply AlternatingDiagram.eq_of_alive_iff
+    intro v
+    obtain ⟨x, hx⟩ := stratum_nonempty hp v
+    exact (mem_intervalSet_iff_alive hx).symm.trans
+      ((Set.ext_iff.mp (hJ.trans h0.symm) x).trans (mem_intervalSet_iff_alive hx))
+  rw [hEq]
+  exact ⟨rfl, rfl⟩
+
+private theorem birth_death_Ioo {m : ℕ} {p : Fin m → ℝ} (hp : StrictMono p)
+    (J : FiniteInterval (2 * m + 1)) {i j : Fin m} (hij : i.val < j.val)
+    (hJ : intervalSet p J = Set.Ioo (p i) (p j)) :
+    J.birth = 2 * i.val + 2 ∧ J.death = 2 * j.val + 1 := by
+  let J0 : FiniteInterval (2 * m + 1) :=
+    ⟨2 * i.val + 2, 2 * j.val + 1, by omega, by have := j.isLt; omega⟩
+  have h0 := intervalSet_eq_Ioo hp (J := J0) (i := i) (j := j) rfl rfl
+  have hEq : J = J0 := by
+    apply AlternatingDiagram.eq_of_alive_iff
+    intro v
+    obtain ⟨x, hx⟩ := stratum_nonempty hp v
+    exact (mem_intervalSet_iff_alive hx).symm.trans
+      ((Set.ext_iff.mp (hJ.trans h0.symm) x).trans (mem_intervalSet_iff_alive hx))
+  rw [hEq]
+  exact ⟨rfl, rfl⟩
+
+private theorem eligible_icc_ioo_even {m A B C D t : ℕ}
+    {J K : FiniteInterval (2 * m + 1)}
+    (hJb : J.birth = 2 * A + 1) (hJd : J.death = 2 * B + 2)
+    (hKb : K.birth = 2 * C + 2) (hKd : K.death = 2 * D + 1) :
+    eligible J K (2 * t) ↔
+      2 * t < 2 * m ∧ A ≤ t ∧ t ≤ B ∧ C < t ∧ t ≤ D := by
+  unfold eligible pointVertex cellVertex
+  simp only [if_pos (two_mul_mod_two t), hJb, hJd, hKb, hKd]
+  constructor <;> intro h <;> omega
+
+private theorem eligible_icc_ioo_odd {m A B C D t : ℕ}
+    {J K : FiniteInterval (2 * m + 1)}
+    (hJb : J.birth = 2 * A + 1) (hJd : J.death = 2 * B + 2)
+    (hKb : K.birth = 2 * C + 2) (hKd : K.death = 2 * D + 1) :
+    eligible J K (2 * t + 1) ↔
+      2 * t + 1 < 2 * m ∧ A ≤ t ∧ t ≤ B ∧ C ≤ t ∧ t < D := by
+  unfold eligible pointVertex cellVertex
+  simp only [if_neg (two_mul_add_one_not_mod_two t), hJb, hJd, hKb, hKd]
+  constructor <;> intro h <;> omega
+
+private theorem eligible_icc_icc_even {m A B C D t : ℕ}
+    {J K : FiniteInterval (2 * m + 1)}
+    (hJb : J.birth = 2 * A + 1) (hJd : J.death = 2 * B + 2)
+    (hKb : K.birth = 2 * C + 1) (hKd : K.death = 2 * D + 2) :
+    eligible J K (2 * t) ↔
+      2 * t < 2 * m ∧ A ≤ t ∧ t ≤ B ∧ C < t ∧ t ≤ D := by
+  unfold eligible pointVertex cellVertex
+  simp only [if_pos (two_mul_mod_two t), hJb, hJd, hKb, hKd]
+  constructor <;> intro h <;> omega
+
+private theorem eligible_icc_icc_odd {m A B C D t : ℕ}
+    {J K : FiniteInterval (2 * m + 1)}
+    (hJb : J.birth = 2 * A + 1) (hJd : J.death = 2 * B + 2)
+    (hKb : K.birth = 2 * C + 1) (hKd : K.death = 2 * D + 2) :
+    eligible J K (2 * t + 1) ↔
+      2 * t + 1 < 2 * m ∧ A ≤ t ∧ t ≤ B ∧ C ≤ t ∧ t < D := by
+  unfold eligible pointVertex cellVertex
+  simp only [if_neg (two_mul_add_one_not_mod_two t), hJb, hJd, hKb, hKd]
+  constructor <;> intro h <;> omega
+
+private theorem extOneOnPath_of_boundaries {m : ℕ} {J K : FiniteInterval (2 * m + 1)}
+    (hl : leftBoundary J K) (hr : eligible J K (right J K - 1)) :
+    extOneOnPath J K := by
+  by_cases h : left J K < right J K
+  · unfold extOneOnPath
+    rw [if_pos h]
+    exact ⟨hl, hr⟩
+  · unfold extOneOnPath
+    rw [if_neg h]
+    exact hr
+
+private theorem not_extOneOnPath_of_not_right {m : ℕ}
+    {J K : FiniteInterval (2 * m + 1)}
+    (hr : ¬ eligible J K (right J K - 1)) : ¬ extOneOnPath J K := by
+  intro h
+  by_cases hc : left J K < right J K
+  · unfold extOneOnPath at h
+    rw [if_pos hc] at h
+    exact hr h.2
+  · unfold extOneOnPath at h
+    rw [if_neg hc] at h
+    exact hr h
+
+private theorem not_extOneOnPath_of_not_left {m : ℕ}
+    {J K : FiniteInterval (2 * m + 1)}
+    (hlt : left J K < right J K) (hl : ¬ leftBoundary J K) :
+    ¬ extOneOnPath J K := by
+  intro h
+  unfold extOneOnPath at h
+  rw [if_pos hlt] at h
+  exact hl h.1
+
+private theorem extOneOnPath_icc_ioo {m : ℕ} {J K : FiniteInterval (2 * m + 1)}
+    {A B C D : ℕ} (hAB : A ≤ B) (hCD : C < D)
+    (hAm : A < m) (hBm : B < m) (hCm : C < m) (hDm : D < m)
+    (hJb : J.birth = 2 * A + 1) (hJd : J.death = 2 * B + 2)
+    (hKb : K.birth = 2 * C + 2) (hKd : K.death = 2 * D + 1) :
+    extOneOnPath J K ↔ A ≤ D ∧ C ≤ B := by
+  have hleft : left J K = max (2 * A + 1) (2 * C + 2) := by
+    simp [left, hJb, hKb]
+  have hright : right J K = min (2 * B + 2) (2 * D + 1) := by
+    simp [right, hJd, hKd]
+  constructor
+  · intro hExt
+    refine ⟨?_, ?_⟩
+    · by_contra hDA
+      have hDlt : D < A := by omega
+      have hr : right J K = 2 * D + 1 := by
+        rw [hright]
+        exact min_eq_right (by omega)
+      have hr1 : right J K - 1 = 2 * D := by rw [hr]; omega
+      apply not_extOneOnPath_of_not_right (J := J) (K := K) _ hExt
+      rw [hr1]
+      intro hE
+      have hiff := (eligible_icc_ioo_even (t := D) hJb hJd hKb hKd).mp hE
+      omega
+    · by_contra hBC
+      have hBlt : B < C := by omega
+      have hr : right J K = 2 * B + 2 := by
+        rw [hright]
+        exact min_eq_left (by omega)
+      have hr1 : right J K - 1 = 2 * B + 1 := by rw [hr]; omega
+      apply not_extOneOnPath_of_not_right (J := J) (K := K) _ hExt
+      rw [hr1]
+      intro hE
+      have hiff := (eligible_icc_ioo_odd (t := B) hJb hJd hKb hKd).mp hE
+      omega
+  · rintro ⟨hAD, hCB⟩
+    have hrighte : eligible J K (right J K - 1) := by
+      by_cases hBD : B < D
+      · have hr : right J K = 2 * B + 2 := by
+          rw [hright]
+          exact min_eq_left (by omega)
+        have hr1 : right J K - 1 = 2 * B + 1 := by rw [hr]; omega
+        rw [hr1]
+        exact (eligible_icc_ioo_odd (t := B) hJb hJd hKb hKd).mpr (by omega)
+      · have hr : right J K = 2 * D + 1 := by
+          rw [hright]
+          exact min_eq_right (by omega)
+        have hr1 : right J K - 1 = 2 * D := by rw [hr]; omega
+        rw [hr1]
+        exact (eligible_icc_ioo_even (t := D) hJb hJd hKb hKd).mpr (by omega)
+    have hleftb : leftBoundary J K := by
+      by_cases hAC : A ≤ C
+      · have hl : left J K = 2 * C + 2 := by
+          rw [hleft]
+          exact max_eq_right (by omega)
+        have hl1 : left J K - 1 = 2 * C + 1 := by rw [hl]; omega
+        refine ⟨?_, ?_⟩
+        · rw [hl]; omega
+        · rw [hl1]
+          exact (eligible_icc_ioo_odd (t := C) hJb hJd hKb hKd).mpr (by omega)
+      · have hl : left J K = 2 * A + 1 := by
+          rw [hleft]
+          exact max_eq_left (by omega)
+        have hl1 : left J K - 1 = 2 * A := by rw [hl]; omega
+        refine ⟨?_, ?_⟩
+        · rw [hl]; omega
+        · rw [hl1]
+          exact (eligible_icc_ioo_even (t := A) hJb hJd hKb hKd).mpr (by omega)
+    exact extOneOnPath_of_boundaries hleftb hrighte
+
+private theorem extOneOnPath_icc_icc {m : ℕ} {J K : FiniteInterval (2 * m + 1)}
+    {A B C D : ℕ} (hAB : A ≤ B) (hCD : C ≤ D)
+    (hAm : A < m) (hBm : B < m) (hCm : C < m) (hDm : D < m)
+    (hJb : J.birth = 2 * A + 1) (hJd : J.death = 2 * B + 2)
+    (hKb : K.birth = 2 * C + 1) (hKd : K.death = 2 * D + 2) :
+    extOneOnPath J K ↔ C < A ∧ B < D := by
+  have hleft : left J K = max (2 * A + 1) (2 * C + 1) := by
+    simp [left, hJb, hKb]
+  have hright : right J K = min (2 * B + 2) (2 * D + 2) := by
+    simp [right, hJd, hKd]
+  constructor
+  · intro hExt
+    refine ⟨?_, ?_⟩
+    · by_contra hAC
+      have hAle : A ≤ C := by omega
+      have hl : left J K = 2 * C + 1 := by
+        rw [hleft]
+        exact max_eq_right (by omega)
+      have hl1 : left J K - 1 = 2 * C := by rw [hl]; omega
+      by_cases hBE : B < D
+      · by_cases hCB : C ≤ B
+        · have hr : right J K = 2 * B + 2 := by
+            rw [hright]
+            exact min_eq_left (by omega)
+          have hlt : left J K < right J K := by rw [hl, hr]; omega
+          have hnot : ¬ leftBoundary J K := by
+            intro hbnd
+            unfold leftBoundary at hbnd
+            rw [hl1] at hbnd
+            have hiff := (eligible_icc_icc_even (t := C) hJb hJd hKb hKd).mp hbnd.2
+            omega
+          exact not_extOneOnPath_of_not_left hlt hnot hExt
+        · have hr : right J K = 2 * B + 2 := by
+            rw [hright]
+            exact min_eq_left (by omega)
+          have hr1 : right J K - 1 = 2 * B + 1 := by rw [hr]; omega
+          apply not_extOneOnPath_of_not_right (J := J) (K := K) _ hExt
+          rw [hr1]
+          intro hE
+          have hiff := (eligible_icc_icc_odd (t := B) hJb hJd hKb hKd).mp hE
+          omega
+      · have hr : right J K = 2 * D + 2 := by
+          rw [hright]
+          exact min_eq_right (by omega)
+        have hr1 : right J K - 1 = 2 * D + 1 := by rw [hr]; omega
+        apply not_extOneOnPath_of_not_right (J := J) (K := K) _ hExt
+        rw [hr1]
+        intro hE
+        have hiff := (eligible_icc_icc_odd (t := D) hJb hJd hKb hKd).mp hE
+        omega
+    · by_contra hBD
+      have hDle : D ≤ B := by omega
+      have hr : right J K = 2 * D + 2 := by
+        rw [hright]
+        exact min_eq_right (by omega)
+      have hr1 : right J K - 1 = 2 * D + 1 := by rw [hr]; omega
+      apply not_extOneOnPath_of_not_right (J := J) (K := K) _ hExt
+      rw [hr1]
+      intro hE
+      have hiff := (eligible_icc_icc_odd (t := D) hJb hJd hKb hKd).mp hE
+      omega
+  · rintro ⟨hCA, hBD⟩
+    have hr : right J K = 2 * B + 2 := by
+      rw [hright]
+      exact min_eq_left (by omega)
+    have hr1 : right J K - 1 = 2 * B + 1 := by rw [hr]; omega
+    have hl : left J K = 2 * A + 1 := by
+      rw [hleft]
+      exact max_eq_left (by omega)
+    have hl1 : left J K - 1 = 2 * A := by rw [hl]; omega
+    have hrighte : eligible J K (right J K - 1) := by
+      rw [hr1]
+      exact (eligible_icc_icc_odd (t := B) hJb hJd hKb hKd).mpr (by omega)
+    have hleftb : leftBoundary J K := by
+      refine ⟨?_, ?_⟩
+      · rw [hl]; omega
+      · rw [hl1]
+        exact (eligible_icc_icc_even (t := A) hJb hJd hKb hKd).mpr (by omega)
+    exact extOneOnPath_of_boundaries hleftb hrighte
+
 end EndpointGrid
+
+/-- A closed interval admits a first extension into an open interval exactly when
+the closures meet. -/
+theorem IntervalEndpoints.extOneAllowed_icc_ioo_iff
+    {α β c e : ℝ} (hαβ : α ≤ β) (hce : c < e) :
+    (IntervalEndpoints.icc α β hαβ).extOneAllowed (.ioo c e hce) ↔
+      α ≤ e ∧ c ≤ β := by
+  let E := IntervalEndpoints.icc α β hαβ
+  let F := IntervalEndpoints.ioo c e hce
+  let S := E.finiteBreakpoints ∪ F.finiteBreakpoints
+  have ha : α ∈ S :=
+    Finset.subset_union_left (by simp [E, IntervalEndpoints.finiteBreakpoints])
+  have hb : β ∈ S :=
+    Finset.subset_union_left (by simp [E, IntervalEndpoints.finiteBreakpoints])
+  have hc : c ∈ S :=
+    Finset.subset_union_right (by simp [F, IntervalEndpoints.finiteBreakpoints])
+  have he : e ∈ S :=
+    Finset.subset_union_right (by simp [F, IntervalEndpoints.finiteBreakpoints])
+  let iα : Fin S.card := breakpointIndex S ha
+  let iβ : Fin S.card := breakpointIndex S hb
+  let ic : Fin S.card := breakpointIndex S hc
+  let ie : Fin S.card := breakpointIndex S he
+  have hiα : sortedBreakpoints S iα = α := sortedBreakpoints_index S ha
+  have hiβ : sortedBreakpoints S iβ = β := sortedBreakpoints_index S hb
+  have hic : sortedBreakpoints S ic = c := sortedBreakpoints_index S hc
+  have hie : sortedBreakpoints S ie = e := sortedBreakpoints_index S he
+  have hαβi : iα.val ≤ iβ.val := (breakpointIndex_le S ha hb).mp hαβ
+  have hcei : ic.val < ie.val := (breakpointIndex_lt S hc he).mp hce
+  let hSE : E.finiteBreakpoints ⊆ S := Finset.subset_union_left
+  let hSF : F.finiteBreakpoints ⊆ S := Finset.subset_union_right
+  let J := (E.onGrid S hSE).val
+  let K := (F.onGrid S hSF).val
+  have hJ : intervalSet (sortedBreakpoints S) J =
+      Set.Icc (sortedBreakpoints S iα) (sortedBreakpoints S iβ) := by
+    have hprop := (E.onGrid S hSE).property
+    change intervalSet (sortedBreakpoints S) J = E.support at hprop
+    simp only [E, IntervalEndpoints.support] at hprop
+    rw [← hiα, ← hiβ] at hprop
+    exact hprop
+  have hK : intervalSet (sortedBreakpoints S) K =
+      Set.Ioo (sortedBreakpoints S ic) (sortedBreakpoints S ie) := by
+    have hprop := (F.onGrid S hSF).property
+    change intervalSet (sortedBreakpoints S) K = F.support at hprop
+    simp only [F, IntervalEndpoints.support] at hprop
+    rw [← hic, ← hie] at hprop
+    exact hprop
+  obtain ⟨hJb, hJd⟩ :=
+    birth_death_Icc (strictMono_sortedBreakpoints S) J hαβi hJ
+  obtain ⟨hKb, hKd⟩ :=
+    birth_death_Ioo (strictMono_sortedBreakpoints S) K hcei hK
+  have hpath : E.extOneAllowed F ↔ extOneOnPath J K := by
+    unfold IntervalEndpoints.extOneAllowed
+    rfl
+  rw [hpath]
+  rw [extOneOnPath_icc_ioo hαβi hcei iα.isLt iβ.isLt ic.isLt ie.isLt
+    hJb hJd hKb hKd]
+  rw [breakpointIndex_le S ha he, breakpointIndex_le S hc hb]
+
+/-- A closed interval admits a first extension into a closed interval exactly when
+the source lies in the interior of the target. -/
+theorem IntervalEndpoints.extOneAllowed_icc_icc_iff
+    {α β c e : ℝ} (hαβ : α ≤ β) (hce : c ≤ e) :
+    (IntervalEndpoints.icc α β hαβ).extOneAllowed (.icc c e hce) ↔
+      c < α ∧ β < e := by
+  let E := IntervalEndpoints.icc α β hαβ
+  let F := IntervalEndpoints.icc c e hce
+  let S := E.finiteBreakpoints ∪ F.finiteBreakpoints
+  have ha : α ∈ S :=
+    Finset.subset_union_left (by simp [E, IntervalEndpoints.finiteBreakpoints])
+  have hb : β ∈ S :=
+    Finset.subset_union_left (by simp [E, IntervalEndpoints.finiteBreakpoints])
+  have hc : c ∈ S :=
+    Finset.subset_union_right (by simp [F, IntervalEndpoints.finiteBreakpoints])
+  have he : e ∈ S :=
+    Finset.subset_union_right (by simp [F, IntervalEndpoints.finiteBreakpoints])
+  let iα : Fin S.card := breakpointIndex S ha
+  let iβ : Fin S.card := breakpointIndex S hb
+  let ic : Fin S.card := breakpointIndex S hc
+  let ie : Fin S.card := breakpointIndex S he
+  have hiα : sortedBreakpoints S iα = α := sortedBreakpoints_index S ha
+  have hiβ : sortedBreakpoints S iβ = β := sortedBreakpoints_index S hb
+  have hic : sortedBreakpoints S ic = c := sortedBreakpoints_index S hc
+  have hie : sortedBreakpoints S ie = e := sortedBreakpoints_index S he
+  have hαβi : iα.val ≤ iβ.val := (breakpointIndex_le S ha hb).mp hαβ
+  have hcei : ic.val ≤ ie.val := (breakpointIndex_le S hc he).mp hce
+  let hSE : E.finiteBreakpoints ⊆ S := Finset.subset_union_left
+  let hSF : F.finiteBreakpoints ⊆ S := Finset.subset_union_right
+  let J := (E.onGrid S hSE).val
+  let K := (F.onGrid S hSF).val
+  have hJ : intervalSet (sortedBreakpoints S) J =
+      Set.Icc (sortedBreakpoints S iα) (sortedBreakpoints S iβ) := by
+    have hprop := (E.onGrid S hSE).property
+    change intervalSet (sortedBreakpoints S) J = E.support at hprop
+    simp only [E, IntervalEndpoints.support] at hprop
+    rw [← hiα, ← hiβ] at hprop
+    exact hprop
+  have hK : intervalSet (sortedBreakpoints S) K =
+      Set.Icc (sortedBreakpoints S ic) (sortedBreakpoints S ie) := by
+    have hprop := (F.onGrid S hSF).property
+    change intervalSet (sortedBreakpoints S) K = F.support at hprop
+    simp only [F, IntervalEndpoints.support] at hprop
+    rw [← hic, ← hie] at hprop
+    exact hprop
+  obtain ⟨hJb, hJd⟩ :=
+    birth_death_Icc (strictMono_sortedBreakpoints S) J hαβi hJ
+  obtain ⟨hKb, hKd⟩ :=
+    birth_death_Icc (strictMono_sortedBreakpoints S) K hcei hK
+  have hpath : E.extOneAllowed F ↔ extOneOnPath J K := by
+    unfold IntervalEndpoints.extOneAllowed
+    rfl
+  rw [hpath]
+  rw [extOneOnPath_icc_icc hαβi hcei iα.isLt iβ.isLt ic.isLt ie.isLt
+    hJb hJd hKb hKd]
+  rw [breakpointIndex_lt S hc ha, breakpointIndex_lt S hb he]
 
 section RealIntervals
 
@@ -479,7 +859,7 @@ attribute [local instance] hasExt_sheaf_realLine
 local notation "Sh" => realLine.Sheaf (ModuleCat k)
 local notation "ISh[" hp "," J "]" => Functor.obj (extension k hp) (interval _ J)
 
-private def extLinearCongr (i : ℕ) {A A' B B' : Sh} (a : A ≅ A') (b : B ≅ B') :
+def extLinearCongr (i : ℕ) {A A' B B' : Sh} (a : A ≅ A') (b : B ≅ B') :
     Ext A B i ≃ₗ[k] Ext A' B' i :=
   ((((linearExtFunctor k (C := Sh) i).mapIso a.op.symm).app B) ≪≫
     (linearExtFunctorObj k A' i).mapIso b).toLinearEquiv

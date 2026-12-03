@@ -1882,6 +1882,16 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   the raw representatives when both localization units are invertible. The extended infimum
   equals the raw coordinate distance (`iInf_witness_eq_coordinateInterleavingDistance`).
 
+- For outer graded interval maps, `map_T_injective_of_normalized_match` states
+  that for `ε, s ≥ 0`, `(T k s).map` is injective on maps
+  `(T k (ε + ε)).obj X ⟶ Z` when normalized endpoint types and effective degrees
+  match and `2 * s` exceeds both normalization thresholds. The endpoint tests
+  `IntervalEndpoints.extOneAllowed_icc_ioo_iff` and
+  `IntervalEndpoints.extOneAllowed_icc_icc_iff` characterize the adjacent-degree
+  cases. The degree-zero test is
+  `homology_T_map_single_eq_zero_iff_thickening`; nonvanishing results are
+  `map_T_ne_zero_of_stable_hom` and `map_forward_ne_zero`.
+
 ## v0.5.0
 
 Published 2026-11-25. [Release notes](https://github.com/uda-lab/tda-lib/releases/tag/v0.5.0)

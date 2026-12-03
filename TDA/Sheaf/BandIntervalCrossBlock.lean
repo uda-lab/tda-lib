@@ -1,11 +1,13 @@
-import TDA.Sheaf.BandIntervalRawExt
+import TDA.Sheaf.BandIntervalEndpointExt
 
 /-!
-# Individual band composites between real interval sheaves
+# Band composites and outer-map injectivity for real interval sheaves
 
 The normalized endpoint type and effective degree determine which intermediate
-labels can contribute to the original composites with both outer labels in
-the same block.
+labels can contribute to a band composite with both outer labels in the same
+block. For `ε, s ≥ 0`, matching normalized endpoint types and effective degrees
+make `(T k s).map` injective on outer maps
+`(T k (ε + ε)).obj X ⟶ Z` once `2 * s` exceeds both normalization thresholds.
 -/
 
 noncomputable section
@@ -83,6 +85,131 @@ private theorem endpointClass_rawOutput (E : IntervalEndpoints) (r : ℝ) (hr : 
   rename_i a b hab
   by_cases h : 2 * r < b - a <;> simp [rawOutput, degreeJump, h, endpointClass]
 
+private theorem endpointClass_eq_zero_iff_ioo (E : IntervalEndpoints) :
+    endpointClass E = 0 ↔ ∃ a b hab, E = .ioo a b hab := by
+  cases E with
+  | ioo a b hab =>
+    constructor
+    · intro _
+      exact ⟨a, b, hab, rfl⟩
+    · intro _
+      rfl
+  | icc _ _ _ => simp [endpointClass]
+  | ico _ _ _ => simp [endpointClass]
+  | ioc _ _ _ => simp [endpointClass]
+  | ici _ => simp [endpointClass]
+  | iic _ => simp [endpointClass]
+  | ioi _ => simp [endpointClass]
+  | iio _ => simp [endpointClass]
+  | univ => simp [endpointClass]
+
+private theorem endpointClass_eq_two_iff_icc (E : IntervalEndpoints) :
+    endpointClass E = 2 ↔ ∃ a b hab, E = .icc a b hab := by
+  cases E with
+  | icc a b hab =>
+    constructor
+    · intro _
+      exact ⟨a, b, hab, rfl⟩
+    · intro _
+      rfl
+  | ioo _ _ _ => simp [endpointClass]
+  | ico _ _ _ => simp [endpointClass]
+  | ioc _ _ _ => simp [endpointClass]
+  | ici _ => simp [endpointClass]
+  | iic _ => simp [endpointClass]
+  | ioi _ => simp [endpointClass]
+  | iio _ => simp [endpointClass]
+  | univ => simp [endpointClass]
+
+private theorem rawDegree_gap_zero_cases
+    (E G : IntervalEndpoints) {r s : ℝ} {d' e' : ℤ}
+    (hr : 0 ≤ r) (hs : 0 ≤ s)
+    (hE : E.normalizationThreshold < 2 * s)
+    (hG : G.normalizationThreshold < 2 * s)
+    (hType : (E.normalized hs hE).sameType (G.normalized hs hG) = true)
+    (hDeg : E.effectiveDegree d' = G.effectiveDegree e')
+    (hGap : d' + degreeJump E r = e') :
+    (endpointClass (rawOutput E r hr) = 0 ∧ endpointClass G = 0) ∨
+      (endpointClass (rawOutput E r hr) ≠ 0 ∧ endpointClass G ≠ 0) := by
+  have hclass : normalizedClass (endpointClass E) = normalizedClass (endpointClass G) := by
+    rw [← endpointClass_normalized E hs hE, ← endpointClass_normalized G hs hG]
+    exact endpointClass_eq_of_sameType hType
+  have hdegree : d' + effectiveShift (endpointClass E) =
+      e' + effectiveShift (endpointClass G) := by
+    simpa only [effectiveDegree_eq] using hDeg
+  have hraw := endpointClass_rawOutput E r hr
+  by_cases hEz : endpointClass E = 0
+  · by_cases hGz : endpointClass G = 0
+    · have hdegree' : d' + 1 = e' + 1 := by
+        simpa [effectiveShift, hEz, hGz] using hdegree
+      have hjump : degreeJump E r = 0 := by omega
+      simp only [hraw, hjump]
+      exact Or.inl ⟨by simpa [hEz], hGz⟩
+    · have hGtwo : endpointClass G = 2 := by
+        simpa [normalizedClass, hEz, hGz] using hclass.symm
+      have hdegree' : d' + 1 = e' := by
+        simpa [effectiveShift, hEz, hGz] using hdegree
+      have hjump : degreeJump E r = 1 := by omega
+      simp only [hraw, hjump]
+      exact Or.inr ⟨by norm_num, by simpa [hGz]⟩
+  · by_cases hGz : endpointClass G = 0
+    · have hEtwo : endpointClass E = 2 := by
+        simpa [normalizedClass, hEz, hGz] using hclass
+      have hdegree' : d' = e' + 1 := by
+        simpa [effectiveShift, hEz, hGz] using hdegree
+      rcases degreeJump_cases E r with hjump | ⟨hjump, hEzero⟩
+      · omega
+      · exact (hEz hEzero).elim
+    · have hdegree' : d' = e' := by
+        simpa [effectiveShift, hEz, hGz] using hdegree
+      have hjump : degreeJump E r = 0 := by omega
+      simp only [hraw, hjump]
+      exact Or.inr ⟨by simpa [hEz], hGz⟩
+
+private theorem rawDegree_gap_one_cases
+    (E G : IntervalEndpoints) {r s : ℝ} {d' e' : ℤ}
+    (hr : 0 ≤ r) (hs : 0 ≤ s)
+    (hE : E.normalizationThreshold < 2 * s)
+    (hG : G.normalizationThreshold < 2 * s)
+    (hType : (E.normalized hs hE).sameType (G.normalized hs hG) = true)
+    (hDeg : E.effectiveDegree d' = G.effectiveDegree e')
+    (hGap : d' + degreeJump E r = e' + 1) :
+    endpointClass (rawOutput E r hr) = 2 ∧ endpointClass G = 0 := by
+  have hclass : normalizedClass (endpointClass E) = normalizedClass (endpointClass G) := by
+    rw [← endpointClass_normalized E hs hE, ← endpointClass_normalized G hs hG]
+    exact endpointClass_eq_of_sameType hType
+  have hdegree : d' + effectiveShift (endpointClass E) =
+      e' + effectiveShift (endpointClass G) := by
+    simpa only [effectiveDegree_eq] using hDeg
+  have hraw := endpointClass_rawOutput E r hr
+  by_cases hEz : endpointClass E = 0
+  · by_cases hGz : endpointClass G = 0
+    · have hdegree' : d' + 1 = e' + 1 := by
+        simpa [effectiveShift, hEz, hGz] using hdegree
+      have hjump : degreeJump E r = 1 := by omega
+      simp only [hraw, hjump]
+      exact ⟨by norm_num, hGz⟩
+    · have hGtwo : endpointClass G = 2 := by
+        simpa [normalizedClass, hEz, hGz] using hclass.symm
+      have hdegree' : d' + 1 = e' := by
+        simpa [effectiveShift, hEz, hGz] using hdegree
+      rcases degreeJump_cases E r with hjump | ⟨hjump, hEzero⟩
+      · omega
+      · omega
+  · by_cases hGz : endpointClass G = 0
+    · have hEtwo : endpointClass E = 2 := by
+        simpa [normalizedClass, hEz, hGz] using hclass
+      have hdegree' : d' = e' + 1 := by
+        simpa [effectiveShift, hEz, hGz] using hdegree
+      have hjump : degreeJump E r = 0 := by omega
+      simp only [hraw, hjump]
+      exact ⟨by simpa [hEtwo], hGz⟩
+    · have hdegree' : d' = e' := by
+        simpa [effectiveShift, hEz, hGz] using hdegree
+      rcases degreeJump_cases E r with hjump | ⟨hjump, hEzero⟩
+      · omega
+      · exact (hEz hEzero).elim
+
 private theorem class_and_degree_of_two_factors
     (a b c : ℕ) (ha : a ≤ 2) (hb : b ≤ 2)
     (x y z j l : ℤ)
@@ -96,6 +223,15 @@ private theorem class_and_degree_of_two_factors
     normalizedClass a = normalizedClass b ∧ x + effectiveShift a = y + effectiveShift b := by
   unfold normalizedClass effectiveShift at *
   split_ifs at * <;> omega
+
+private theorem homAllowed_ioo_iff {a b c d : ℝ} (hab : a < b) (hcd : c < d) :
+    (IntervalEndpoints.ioo a b hab).homAllowed (.ioo c d hcd) ↔ c ≤ a ∧ b ≤ d := by
+  constructor
+  · intro h
+    exact ⟨h.2.1, (neg_le_neg_iff).mp h.2.2⟩
+  · rintro ⟨hl, hr⟩
+    obtain ⟨x, hx⟩ := exists_between hab
+    exact ⟨⟨x, ⟨hx, ⟨hl.trans_lt hx.1, hx.2.trans_le hr⟩⟩⟩, hl, neg_le_neg hr⟩
 
 section Derived
 
@@ -114,6 +250,33 @@ local notation "ISh[" hp "," J "]" => Functor.obj (extension k hp) (interval _ J
 attribute [local instance] hasExt_sheaf_realLine
 
 variable {m n o : ℕ} {p : Fin m → ℝ} {q : Fin n → ℝ} {u : Fin o → ℝ}
+
+private theorem finiteDimensional_gradedInterval_hom_adjacent
+    (hp : StrictMono p) (hq : StrictMono q)
+    (J : GradedInterval m) (K : GradedInterval n)
+    (hdeg : J.degree = K.degree + 1) :
+    FiniteDimensional k (J.obj k hp ⟶ K.obj k hq) := by
+  let B := breakpoints p ∪ breakpoints q
+  let hs := strictMono_sortedBreakpoints B
+  have hps : breakpoints p ⊆ breakpoints (sortedBreakpoints B) := by
+    rw [breakpoints_sortedBreakpoints]
+    exact Finset.subset_union_left
+  have hqs : breakpoints q ⊆ breakpoints (sortedBreakpoints B) := by
+    rw [breakpoints_sortedBreakpoints]
+    exact Finset.subset_union_right
+  let J' := refineInterval hp hs hps J.interval
+  let K' := refineInterval hq hs hqs K.interval
+  obtain ⟨eJ⟩ := nonempty_iso_intervalSheaf_of_intervalSet_eq k hp hs
+    (intervalSet_refineInterval hp hs hps J.interval).symm
+  obtain ⟨eK⟩ := nonempty_iso_intervalSheaf_of_intervalSet_eq k hq hs
+    (intervalSet_refineInterval hq hs hqs K.interval).symm
+  let e := (singleHomExtLinearEquiv k ISh[hp,J.interval] ISh[hq,K.interval]
+      J.degree K.degree 1 (by omega)).trans
+    ((extLinearCongr 1 eJ eK).trans (intervalExtOneEquiv k hs J' K').symm)
+  letI : FiniteDimensional k
+      ((intervalExtArrows J' K' → k) ⧸
+        LinearMap.range (intervalExtDifferential k J' K')) := inferInstance
+  exact e.symm.finiteDimensional
 
 omit [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat k))] in
 private theorem exists_iso_rawOutput (hp : StrictMono p) (J : GradedInterval m)
@@ -331,6 +494,173 @@ theorem Witness.convolve_hom_eq_convolveRadiusMap {a s : ℝ} (hs : 0 ≤ s) {ha
     (TComp k hs ha).hom.app X ≫ (TCompOfEq k ha hs (add_comm a s)).inv.app X ≫ g)
     (Category.comp_id ((T k s).map w.hom))
 
+/-- A functor preserves every nonzero map when the source Hom space has rank one
+and it preserves one nonzero map in that space. -/
+private theorem rankOne_map_ne_zero {k C D : Type*} [Field k] [Category C]
+    [Preadditive C] [Linear k C] [Category D] [HasZeroMorphisms D] (F : C ⥤ D)
+    {X Y : C} (hr : Module.finrank k (X ⟶ Y) = 1)
+    {g f : X ⟶ Y} (hg : F.map g ≠ 0) (hf : f ≠ 0) : F.map f ≠ 0 := by
+  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' f hf).mp hr g
+  have hcomp : (c • 𝟙 X) ≫ f = g := by
+    simpa only [Linear.smul_comp, Category.id_comp] using hc
+  intro h
+  apply hg
+  rw [← hcomp, F.map_comp, h, comp_zero]
+
+private theorem nonzero_forward {X Y : Plus (realLine.Sheaf (ModuleCat k))}
+    {r : ℝ} {hr : 0 ≤ r} (w : Witness k hr X Y)
+    (hy : distance Y 0 = ⊤) : w.hom ≠ 0 := by
+  intro h
+  have hz : (aug k (add_nonneg hr hr)).app Y = 0 := by
+    simpa only [h, comp_zero] using w.inv_hom.symm
+  obtain ⟨v⟩ := (nonempty_witness_zero_iff (hε := hr)).mpr hz
+  exact (distance_eq_top_iff.mp hy ⟨r, hr⟩).false v
+
+/-- Convolution by a band keeps the forward map of a witness nonzero when its
+target has infinite distance from zero. -/
+theorem map_forward_ne_zero {X Y : Plus (realLine.Sheaf (ModuleCat k))}
+    {r s : ℝ} {hr : 0 ≤ r} (hs : 0 ≤ s) (w : Witness k hr X Y)
+    (hy : distance ((T k s).obj Y) 0 = ⊤) : (T k s).map w.hom ≠ 0 := by
+  intro h
+  apply nonzero_forward (w.convolve hs) hy
+  exact (w.convolve_hom_eq_convolveRadiusMap hs).trans (by
+    simp only [convolveRadiusMap, h, comp_zero])
+
+private theorem open_preimage_radius {a b c e : ℝ} (hab : a ≤ b) (hce : c < e)
+    (hae : a ≤ e) (hcb : c ≤ b) :
+    ∃ r : ℝ, 0 ≤ r ∧ b - r < a + r ∧
+      max |(b - r) - c| |(a + r) - e| ≤ r := by
+  let r := 1 + max (b-a) (max (b-c) (e-a))
+  have h₁ : b-a < r := by
+    dsimp [r]
+    linarith [le_max_left (b-a) (max (b-c) (e-a))]
+  have h₂ : b-c < r := by
+    dsimp [r]
+    linarith [(le_max_left (b-c) (e-a)).trans (le_max_right (b-a) _)]
+  have h₃ : e-a < r := by
+    dsimp [r]
+    linarith [(le_max_right (b-c) (e-a)).trans (le_max_right (b-a) _)]
+  exact ⟨r, by linarith, by linarith,
+    max_le (abs_le.mpr ⟨by linarith, by linarith⟩)
+      (abs_le.mpr ⟨by linarith, by linarith⟩)⟩
+
+private theorem present_open {l u : ℝ} (h : l < u) :
+    ∃ (p : Fin 2 → ℝ) (_ : StrictMono p) (J : FiniteInterval (2 * 2 + 1)),
+      intervalSet p J = Set.Ioo l u := by
+  let p : Fin 2 → ℝ := ![l, u]
+  have hp : StrictMono p := by
+    refine Fin.strictMono_iff_lt_succ.2 fun i => ?_
+    fin_cases i
+    exact h
+  let J : FiniteInterval (2 * 2 + 1) := ⟨2, 3, by decide, by decide⟩
+  exact ⟨p, hp, J, intervalSet_eq_Ioo hp (i := 0) (j := 1) rfl rfl⟩
+
+/-- A nonzero adjacent Ext¹ map from a closed interval to an open interval
+survives convolution once the target reaches its closed normalization. -/
+private theorem map_icc_ioo_ne_zero {m n : ℕ} {p : Fin m → ℝ} {q : Fin n → ℝ}
+    (hp : StrictMono p) (hq : StrictMono q)
+    (J : FiniteInterval (2 * m + 1)) (K : FiniteInterval (2 * n + 1))
+    {a b c e s : ℝ} (hab : a ≤ b) (hce : c < e) (hae : a ≤ e) (hcb : c ≤ b)
+    (hJ : intervalSet p J = Set.Icc a b) (hK : intervalSet q K = Set.Ioo c e)
+    (hs : 0 ≤ s) (hjump : e-c < 2*s) (d : ℤ)
+    (f : (GradedInterval.mk J (d+1)).obj k hp ⟶ (GradedInterval.mk K d).obj k hq)
+    (hf : f ≠ 0) : (T k s).map f ≠ 0 := by
+  classical
+  obtain ⟨r, hr, hlen, hcost⟩ := open_preimage_radius hab hce hae hcb
+  obtain ⟨v, hv, U, hU⟩ := present_open hlen
+  let Y := (GradedInterval.mk K d).obj k hq
+  let V := (GradedInterval.mk U d).obj k hv
+  have hout : intervalSet p J = outSet1 r (intervalSet v U) := by
+    rw [hJ, hU, outSet1_Ioo hr hlen, add_sub_cancel_right, sub_add_cancel]
+  obtain ⟨i⟩ := nonempty_iso_T_interval_one (k := k) hv U hr hp J hout
+  let j : (T k r).obj V ≅ (GradedInterval.mk J (d+1)).obj k hp :=
+    (T k r).mapIso (((Plus.singleFunctors Sh).shiftIso (-d) d 0 (by omega)).app _).symm ≪≫
+      ((T k r).commShiftIso (-d)).app _ ≪≫
+      (shiftFunctor (Plus Sh) (-d)).mapIso i ≪≫
+      ((Plus.singleFunctors Sh).shiftIso (-d) (d+1) 1 (by omega)).app _
+  let E := IntervalEndpoints.ioo (b-r) (a+r) hlen
+  let G := IntervalEndpoints.ioo c e hce
+  have hw : Nonempty (Witness k hr V Y) := by
+    apply (E.nonempty_witness_iff_totalPairCost_le k hv hq
+      ⟨U,d⟩ ⟨K,d⟩ G hU hK hr).mpr
+    rw [← E.distance_eq_totalPairCost k hv hq ⟨U,d⟩ ⟨K,d⟩ G hU hK,
+      distance_interval_Ioo_Ioo k hv hq U K d hlen hce hU hK]
+    exact ENNReal.ofReal_le_ofReal hcost
+  obtain ⟨w⟩ := hw
+  obtain ⟨L, hL, ⟨iY⟩⟩ := G.exists_iso_normalized k hq ⟨K,d⟩ hK hs hjump
+  have hY : distance ((T k s).obj Y) 0 = ⊤ :=
+    (distance_congr iY (Iso.refl _)).trans (distance_interval_Icc_zero k _
+      ⟨L, G.effectiveDegree d⟩ (show e-s ≤ c+s by linarith) hL)
+  have hwne := map_forward_ne_zero hs w hY
+  let g := j.inv ≫ w.hom
+  have hg : (T k s).map g ≠ 0 := by
+    dsimp only [g]
+    rw [Functor.map_comp]
+    exact fun hz => hwne ((Preadditive.IsIso.comp_left_eq_zero _ _).mp hz)
+  have hallow := (IntervalEndpoints.extOneAllowed_icc_ioo_iff hab hce).mpr
+    ⟨hae, hcb⟩
+  have hdim := (IntervalEndpoints.icc a b hab).finrank_gradedInterval_hom_adjacent
+    (k := k) G hp hq ⟨J,d+1⟩ ⟨K,d⟩ rfl hJ hK
+  exact rankOne_map_ne_zero (k := k) (T k s) (hdim.trans (if_pos hallow)) hg hf
+
+/-- A nonzero same-degree Hom map between nested open intervals survives convolution
+after the target reaches its closed normalization. -/
+private theorem map_ioo_ioo_ne_zero {m n : ℕ} {p : Fin m → ℝ} {q : Fin n → ℝ}
+    (hp : StrictMono p) (hq : StrictMono q)
+    (J : FiniteInterval (2 * m + 1)) (K : FiniteInterval (2 * n + 1))
+    {a b c e s : ℝ} (hab : a < b) (hce : c < e) (hca : c ≤ a) (hbe : b ≤ e)
+    (hJ : intervalSet p J = Set.Ioo a b) (hK : intervalSet q K = Set.Ioo c e)
+    (hs : 0 ≤ s) (hjump : e-c < 2*s) (d : ℤ)
+    (f : (GradedInterval.mk J d).obj k hp ⟶ (GradedInterval.mk K d).obj k hq)
+    (hf : f ≠ 0) : (T k s).map f ≠ 0 := by
+  classical
+  let t := 1 + max (a-c) (e-b)
+  have ht : 0 ≤ t := by
+    dsimp [t]
+    linarith [le_max_left (a-c) (e-b)]
+  have hlen : a-t < b+t := by
+    linarith [hab]
+  have hcost : max |(a-t)-c| |(b+t)-e| ≤ t := by
+    apply max_le
+    · rw [abs_le]
+      constructor <;> dsimp [t] <;> nlinarith [le_max_left (a-c) (e-b)]
+    · rw [abs_le]
+      constructor <;> dsimp [t] <;> nlinarith [le_max_right (a-c) (e-b)]
+  obtain ⟨v, hv, U, hU⟩ := present_open hlen
+  let Y := (GradedInterval.mk K d).obj k hq
+  let V := (GradedInterval.mk U d).obj k hv
+  have hout : intervalSet p J = outSet0 t (intervalSet v U) := by
+    rw [hJ, hU, outSet0_Ioo ht hlen, sub_add_cancel, add_sub_cancel_right]
+  obtain ⟨i⟩ := nonempty_iso_T_interval_zero (k := k) hv U ht hp J hout
+  let j : (T k t).obj V ≅ (GradedInterval.mk J d).obj k hp :=
+    (T k t).mapIso (((Plus.singleFunctors Sh).shiftIso (-d) d 0 (by omega)).app _).symm ≪≫
+      ((T k t).commShiftIso (-d)).app _ ≪≫
+      (shiftFunctor (Plus Sh) (-d)).mapIso i ≪≫
+      ((Plus.singleFunctors Sh).shiftIso (-d) d 0 (by omega)).app _
+  let E := IntervalEndpoints.ioo (a-t) (b+t) hlen
+  let G := IntervalEndpoints.ioo c e hce
+  have hw : Nonempty (Witness k ht V Y) := by
+    apply (E.nonempty_witness_iff_totalPairCost_le k hv hq
+      ⟨U,d⟩ ⟨K,d⟩ G hU hK ht).mpr
+    rw [← E.distance_eq_totalPairCost k hv hq ⟨U,d⟩ ⟨K,d⟩ G hU hK,
+      distance_interval_Ioo_Ioo k hv hq U K d hlen hce hU hK]
+    exact ENNReal.ofReal_le_ofReal hcost
+  obtain ⟨w⟩ := hw
+  obtain ⟨L, hL, ⟨iY⟩⟩ := G.exists_iso_normalized k hq ⟨K,d⟩ hK hs hjump
+  have hY : distance ((T k s).obj Y) 0 = ⊤ :=
+    (distance_congr iY (Iso.refl _)).trans (distance_interval_Icc_zero k _
+      ⟨L, G.effectiveDegree d⟩ (show e-s ≤ c+s by linarith) hL)
+  have hwne := map_forward_ne_zero hs w hY
+  let g := j.inv ≫ w.hom
+  have hg : (T k s).map g ≠ 0 := by
+    dsimp only [g]
+    rw [Functor.map_comp]
+    exact fun hz => hwne ((Preadditive.IsIso.comp_left_eq_zero _ _).mp hz)
+  have hallow := (homAllowed_ioo_iff hab hce).mpr ⟨hca, hbe⟩
+  have hdim := (IntervalEndpoints.ioo a b hab).finrank_gradedInterval_hom_same_degree
+    (k := k) G hp hq ⟨J,d⟩ ⟨K,d⟩ rfl hJ hK
+  exact rankOne_map_ne_zero (k := k) (T k s) (hdim.trans (if_pos hallow)) hg hf
+
 private def radiusComp {a b c : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (h : a + b = c)
     {X Y Z : D⁺} (f : (T k a).obj X ⟶ Y) (g : (T k b).obj Y ⟶ Z) : (T k c).obj X ⟶ Z :=
   (TCompOfEq k ha hb h).inv.app X ≫ (T k b).map f ≫ g
@@ -412,6 +742,328 @@ theorem convolveRadiusMap_comp {a b s : ℝ} (hs : 0 ≤ s) (ha : 0 ≤ a) (hb :
   exact (Category.id_comp _).symm.trans (h'.symm.trans (Category.id_comp _))
 
 end Compare
+
+/-! ### Stable degree zero -/
+
+/-- Point of the convolved support lying over `y` at distance at most the radius. -/
+private def bandPreimage (E : IntervalEndpoints) (r y : ℝ) : ℝ :=
+  match E with
+  | .ico _ _ _ | .iio _ => y - r
+  | .ioc _ _ _ | .ioi _ => y + r
+  | .icc _ _ _ | .ioo _ _ _ | .ici _ | .iic _ | .univ => y
+
+private theorem dist_y_bandPreimage (E : IntervalEndpoints) {r y : ℝ} (hr : 0 ≤ r) :
+    dist y (bandPreimage E r y) ≤ r := by
+  cases E <;> simp only [bandPreimage, Real.dist_eq]
+  case ico | iio =>
+    rw [show y - (y - r) = r by ring, abs_of_nonneg hr]
+  case ioc | ioi =>
+    rw [show y - (y + r) = -r by ring, abs_neg, abs_of_nonneg hr]
+  all_goals
+    rw [sub_self, abs_zero]
+    exact hr
+
+private theorem mem_source_convolved_bandPreimage (E : IntervalEndpoints) {r y : ℝ}
+    (hr : 0 ≤ r) (hE : E.hasDegreeOneOutput = false) (hy : y ∈ E.support) :
+    bandPreimage E r y ∈ (E.convolved r hr).support := by
+  cases E with
+  | ioo _ _ _ => cases hE
+  | icc _ _ _ =>
+    simp only [bandPreimage, IntervalEndpoints.convolved, IntervalEndpoints.support] at hy ⊢
+    rcases hy with ⟨hy1, hy2⟩
+    exact ⟨by linarith, by linarith⟩
+  | ico _ _ _ =>
+    simp only [bandPreimage, IntervalEndpoints.convolved, IntervalEndpoints.support] at hy ⊢
+    rcases hy with ⟨hy1, hy2⟩
+    exact ⟨by linarith, by linarith⟩
+  | ioc _ _ _ =>
+    simp only [bandPreimage, IntervalEndpoints.convolved, IntervalEndpoints.support] at hy ⊢
+    rcases hy with ⟨hy1, hy2⟩
+    exact ⟨by linarith, by linarith⟩
+  | ici a =>
+    change a ≤ y at hy
+    change a - r ≤ y
+    exact (sub_le_self a hr).trans hy
+  | iic b =>
+    change y ≤ b at hy
+    change y ≤ b + r
+    exact le_trans hy (le_add_of_nonneg_right hr)
+  | ioi a =>
+    change a < y at hy
+    change a + r < y + r
+    simpa only [add_comm] using add_lt_add_right hy r
+  | iio b =>
+    change y < b at hy
+    change y - r < b - r
+    exact sub_lt_sub_right hy r
+  | univ =>
+    simp only [bandPreimage, IntervalEndpoints.convolved, IntervalEndpoints.support]
+    trivial
+
+private theorem exists_stable_band_window (E F : IntervalEndpoints) {r : ℝ} (hr : 0 ≤ r)
+    (hE : E.hasDegreeOneOutput = false) (h : E.homAllowed F) :
+    ∃ (U : TopologicalSpace.Opens realLine) (_ : (U : Set ℝ).OrdConnected)
+      (_ : U ≤ (E.convolved r hr).openWindow) (y : ℝ) (_ : y ∈ E.support ∩ F.support),
+      y ∈ bandOpen r U := by
+  obtain ⟨y, hy⟩ := h.1
+  let x := bandPreimage E r y
+  have hxE : x ∈ (E.convolved r hr).openWindow :=
+    (E.convolved r hr).mem_openWindow (mem_source_convolved_bandPreimage E hr hE hy.1)
+  obtain ⟨δ, hδ, hball⟩ :=
+    Metric.isOpen_iff.mp (E.convolved r hr).openWindow.isOpen x hxE
+  let U : TopologicalSpace.Opens realLine := ⟨Set.Ioo (x - δ / 2) (x + δ / 2), isOpen_Ioo⟩
+  have hsub : (U : Set ℝ) ⊆ Metric.ball x δ := by
+    intro z hz
+    change z ∈ Set.Ioo (x - δ / 2) (x + δ / 2) at hz
+    rw [Metric.mem_ball, Real.dist_eq, abs_lt]
+    constructor <;> linarith [hz.1, hz.2, half_pos hδ]
+  have hxU : x ∈ U := by
+    change x ∈ Set.Ioo (x - δ / 2) (x + δ / 2)
+    constructor <;> linarith [half_pos hδ]
+  have hyB : y ∈ bandOpen r U := mem_bandOpen.mpr ⟨x, hxU, dist_y_bandPreimage E hr⟩
+  refine ⟨U, Set.ordConnected_Ioo, ?_, y, hy, hyB⟩
+  intro z hz
+  exact hball (hsub hz)
+
+private theorem exists_map_of_single {A B : Sh} {d : ℤ}
+    (f : (Single d).obj A ⟶ (Single d).obj B) :
+    ∃ φ : A ⟶ B, (Single d).map φ = f := by
+  obtain ⟨φ, hφ⟩ := (DerivedCategory.singleFunctor Sh d).map_surjective (Plus.ι.map f)
+  exact ⟨φ, Plus.ι.map_injective hφ⟩
+
+private theorem T_map_single_zero_of_degree_zero {A B : Sh} (φ : A ⟶ B) (d : ℤ) {r : ℝ}
+    (h : (T k r).map ((Single d).map φ) = 0) :
+    (T k r).map ((Single 0).map φ) = 0 := by
+  let e : (Single d ⋙ T k r) ⋙ shiftFunctor D⁺ d ≅ Single 0 ⋙ T k r :=
+    ((Plus.singleFunctors Sh).postcomp (T k r)).shiftIso d 0 d (add_zero d)
+  apply (NatIso.naturality_1 e φ).symm.trans
+  change e.inv.app A ≫ (shiftFunctor D⁺ d).map ((T k r).map ((Single d).map φ)) ≫
+    e.hom.app B = 0
+  rw [h, Functor.map_zero, zero_comp, comp_zero]
+
+/-- Degree-zero homology intertwines the band functor on a degree-zero sheaf map
+with the underived thickening functor. -/
+theorem homology_T_map_single_eq_zero_iff_thickening {F G : Sh} (φ : F ⟶ G) (r : ℝ) :
+    (Plus.homologyFunctor Sh 0).map ((T k r).map ((Single 0).map φ)) = 0
+      ↔ (thickening k r).map φ = 0 := by
+  let e := H0TIso k r
+  have hn := e.hom.naturality φ
+  have hn' :
+      (Plus.homologyFunctor Sh 0).map ((T k r).map ((Single 0).map φ)) ≫ e.hom.app G =
+        e.hom.app F ≫ (thickening k r).map φ := by
+    simpa only [Functor.comp_map] using hn
+  constructor
+  · intro hH
+    apply (cancel_epi (e.hom.app F)).mp
+    rw [← hn', hH, zero_comp, comp_zero]
+  · intro ht
+    apply (cancel_mono (e.hom.app G)).mp
+    rw [hn', ht, comp_zero, zero_comp]
+
+private theorem thickening_map_ne_zero_of_stable_hom (hp : StrictMono p) (hq : StrictMono q)
+    {J : FiniteInterval (2 * m + 1)} {K : FiniteInterval (2 * n + 1)}
+    (E F : IntervalEndpoints) (hJ : intervalSet p J = E.support)
+    (hK : intervalSet q K = F.support) (hE : E.hasDegreeOneOutput = false)
+    (h : E.homAllowed F) {r : ℝ} (hr : 0 ≤ r)
+    (φ : ISh[hp,J] ⟶ ISh[hq,K]) (hφ : φ ≠ 0) : (thickening k r).map φ ≠ 0 := by
+  intro hz
+  obtain ⟨U, hUord, hUE, y, hy, hyB⟩ := exists_stable_band_window E F hr hE h
+  have hBU : bandOpen r U ≤ E.openWindow := E.bandOpen_openWindow_le hr hE hUE
+  have hcl : closure (intervalSet p J) ∩ (bandOpen r U : Set ℝ) ⊆ intervalSet p J := by
+    rw [hJ]
+    exact E.closure_inter_openWindow_subset hBU
+  have hyI : y ∈ intervalSet p J := by
+    rw [hJ]
+    exact hy.1
+  let src : Sh := ISh[hp,J]
+  let tgt : Sh := ISh[hq,K]
+  let isoF := thickeningSectionsIso k r src U hUord
+  have hn := thickeningSectionsIso_hom_naturality k r φ U hUord
+  have happ : ((thickening k r).map φ).hom.app (Opposite.op U) = 0 :=
+    congrArg (fun ψ => ψ.hom.app (Opposite.op U)) hz
+  have hsec : isoF.hom ≫ φ.hom.app (Opposite.op (bandOpen r U)) = 0 := by
+    rw [← hn, happ, zero_comp]
+  have happB : φ.hom.app (Opposite.op (bandOpen r U)) = 0 := by
+    have hsec0 : isoF.hom ≫ φ.hom.app (Opposite.op (bandOpen r U)) =
+        isoF.hom ≫ (0 : src.presheaf.obj (Opposite.op (bandOpen r U)) ⟶
+          tgt.presheaf.obj (Opposite.op (bandOpen r U))) := by
+      rw [hsec, comp_zero]
+    exact (cancel_epi isoF.hom).mp hsec0
+  have hordB : (bandOpen r U : Set ℝ).OrdConnected := ordConnected_bandOpen r hUord
+  have := isIso_germ_extension_interval k hp J hordB hcl hyB hyI
+  let st := TopCat.Presheaf.stalkFunctor (ModuleCat k) (X := realLine) y
+  have hgerm : src.presheaf.germ (bandOpen r U) y hyB ≫ st.map φ.hom =
+      φ.hom.app (Opposite.op (bandOpen r U)) ≫
+        tgt.presheaf.germ (bandOpen r U) y hyB :=
+    TopCat.Presheaf.stalkFunctor_map_germ (bandOpen r U) y hyB φ.hom
+  have hst : st.map φ.hom = 0 := by
+    apply zero_of_epi_comp (src.presheaf.germ (bandOpen r U) y hyB) (g := st.map φ.hom)
+    apply hgerm.trans
+    rw [happB]
+    exact zero_comp (f := tgt.presheaf.germ (bandOpen r U) y hyB)
+  have hst0 : st.map (0 : src.presheaf ⟶ tgt.presheaf) = 0 :=
+    Functor.map_zero st _ _
+  have hinj := (E.bijective_stalkMap_of_homAllowed k hp hq F hJ hK h hy).1
+  apply hφ
+  apply hinj
+  exact hst.trans hst0.symm
+
+/-- A nonzero map between stable interval sheaves in one degree stays nonzero
+after the band functor. -/
+theorem map_T_ne_zero_of_stable_hom (hp : StrictMono p) (hq : StrictMono q)
+    (J : GradedInterval m) (K : GradedInterval n) (E F : IntervalEndpoints)
+    (hJ : intervalSet p J.interval = E.support) (hK : intervalSet q K.interval = F.support)
+    (hE : E.hasDegreeOneOutput = false)
+    (hdeg : J.degree = K.degree) (h : E.homAllowed F) {r : ℝ} (hr : 0 ≤ r)
+    (f : J.obj k hp ⟶ K.obj k hq) (hf : f ≠ 0) : (T k r).map f ≠ 0 := by
+  intro hz
+  let d := J.degree
+  let eK : K.obj k hq ≅ (Single d).obj ISh[hq,K.interval] :=
+    eqToIso (congrArg (fun i => (Single i).obj ISh[hq,K.interval]) hdeg.symm)
+  have hf' : f ≫ eK.hom ≠ 0 := by
+    intro h0
+    apply hf
+    apply (cancel_mono eK.hom).mp
+    rw [zero_comp]
+    exact h0
+  have hz' : (T k r).map (f ≫ eK.hom) = 0 := by
+    rw [Functor.map_comp, hz, zero_comp]
+  obtain ⟨φ, hφ⟩ := exists_map_of_single (f ≫ eK.hom)
+  have hφne : φ ≠ 0 := by
+    intro hz0
+    apply hf'
+    exact hφ.symm.trans ((congrArg ((Single d).map) hz0).trans (Functor.map_zero _ _ _))
+  have hzφ : (T k r).map ((Single d).map φ) = 0 :=
+    (congrArg ((T k r).map) hφ).trans hz'
+  have h0 := T_map_single_zero_of_degree_zero φ d hzφ
+  have hH : (Plus.homologyFunctor Sh 0).map ((T k r).map ((Single 0).map φ)) = 0 :=
+    (congrArg ((Plus.homologyFunctor Sh 0).map) h0).trans
+      ((Plus.homologyFunctor Sh 0).map_zero _ _)
+  exact thickening_map_ne_zero_of_stable_hom hp hq (J := J.interval) (K := K.interval)
+    E F hJ hK hE h hr φ hφne
+    ((homology_T_map_single_eq_zero_iff_thickening φ r).mp hH)
+
+/-- For `ε, s ≥ 0`, matching normalized endpoint types and effective degrees
+make `(T k s).map` injective on outer maps
+`(T k (ε + ε)).obj X ⟶ Z` once `2 * s` exceeds both normalization thresholds. -/
+theorem map_T_injective_of_normalized_match
+    (hp : StrictMono p) (hu : StrictMono u)
+    (A : GradedInterval m) (C : GradedInterval o) (E G : IntervalEndpoints)
+    (hA : intervalSet p A.interval = E.support)
+    (hC : intervalSet u C.interval = G.support)
+    {ε s : ℝ} (hε : 0 ≤ ε) (hs : 0 ≤ s)
+    (hE : E.normalizationThreshold < 2 * s)
+    (hG : G.normalizationThreshold < 2 * s)
+    (hType : (E.normalized hs hE).sameType (G.normalized hs hG) = true)
+    (hDeg : E.effectiveDegree A.degree = G.effectiveDegree C.degree)
+    (f g : (T k (ε + ε)).obj (A.obj k hp) ⟶ C.obj k hu)
+    (hfg : (T k s).map f = (T k s).map g) : f = g := by
+  let r := ε + ε
+  have hr : 0 ≤ r := add_nonneg hε hε
+  letI : Functor.Additive (T k s) := inferInstance
+  have hmap : (T k s).map (f - g) = 0 := by
+    rw [Functor.map_sub, hfg]
+    simp
+  obtain ⟨J, hJ, ⟨eA⟩⟩ :=
+    exists_iso_rawOutput (k := k) hp A E hA hr
+  let hp' := strictMono_sortedBreakpoints (bandBreakpoints p r)
+  let R := rawOutput E r hr
+  let Araw : GradedInterval (bandBreakpoints p r).card :=
+    ⟨J, A.degree + degreeJump E r⟩
+  let hraw := eA.inv ≫ (f - g)
+  by_contra hfg'
+  have hdiff : f - g ≠ 0 := sub_ne_zero.mpr hfg'
+  have hraw_ne : hraw ≠ 0 := by
+    intro hz
+    exact hdiff ((Preadditive.IsIso.comp_left_eq_zero _ _).mp hz)
+  have hraw_zero : (T k s).map hraw = 0 := by
+    dsimp only [hraw]
+    rw [Functor.map_comp, hmap]
+    simp
+  obtain ⟨⟨hlo, hhi⟩, _⟩ :=
+    nonzero_factor hp' hu Araw C R G hJ hC hraw hraw_ne
+  have hgapCases : Araw.degree = C.degree ∨ Araw.degree = C.degree + 1 := by omega
+  rcases hgapCases with hsame | hgap
+  · have hsameRaw : A.degree + degreeJump E r = C.degree := by
+      simpa [Araw] using hsame
+    have hshape := rawDegree_gap_zero_cases E G hr hs hE hG hType hDeg hsameRaw
+    rcases hshape with hopen | hstable
+    · obtain ⟨a, b, hab, hR⟩ := (endpointClass_eq_zero_iff_ioo R).mp hopen.1
+      obtain ⟨c, e, hce, hG'⟩ := (endpointClass_eq_zero_iff_ioo G).mp hopen.2
+      have hJ' : intervalSet (sortedBreakpoints (bandBreakpoints p r)) J =
+          Set.Ioo a b := by
+        simpa [R, hR, IntervalEndpoints.support] using hJ
+      have hC' : intervalSet u C.interval = Set.Ioo c e := by
+        simpa [hG', IntervalEndpoints.support] using hC
+      have hallow : R.homAllowed G := by
+        by_contra hnot
+        let e := (singleHomExtLinearEquiv k ISh[hp',J] ISh[hu,C.interval]
+          Araw.degree C.degree 0 (by omega)).trans (Ext.linearEquiv₀ (R := k))
+        have hz := R.hom_eq_zero_of_not_homAllowed k hp' hu G hJ hC hnot (e hraw)
+        exact hraw_ne (e.injective (hz.trans e.map_zero.symm))
+      have hnest : c ≤ a ∧ b ≤ e := by
+        rw [hR, hG'] at hallow
+        exact (homAllowed_ioo_iff hab hce).mp hallow
+      let hraw' : (GradedInterval.mk J C.degree).obj k hp' ⟶ C.obj k hu := by
+        simpa [Araw, hsameRaw] using hraw
+      have hraw'_ne : hraw' ≠ 0 := by
+        intro hz
+        apply hraw_ne
+        simpa [hraw', Araw, hsameRaw] using hz
+      have hraw'_zero : (T k s).map hraw' = 0 := by
+        simpa [hraw', Araw, hsameRaw] using hraw_zero
+      have hmap_ne := map_ioo_ioo_ne_zero hp' hu J C.interval hab hce
+        hnest.1 hnest.2 hJ' hC' hs
+        (by simpa [hG', IntervalEndpoints.normalizationThreshold] using hG)
+        C.degree hraw' hraw'_ne
+      exact hmap_ne hraw'_zero
+    · have hallow : R.homAllowed G := by
+        by_contra hnot
+        let e := (singleHomExtLinearEquiv k ISh[hp',J] ISh[hu,C.interval]
+          Araw.degree C.degree 0 (by omega)).trans (Ext.linearEquiv₀ (R := k))
+        have hz := R.hom_eq_zero_of_not_homAllowed k hp' hu G hJ hC hnot (e hraw)
+        exact hraw_ne (e.injective (hz.trans e.map_zero.symm))
+      have hRstable : R.hasDegreeOneOutput = false :=
+        stable_of_nonzero_class hstable.1
+      have hmap_ne := map_T_ne_zero_of_stable_hom hp' hu Araw C R G hJ hC
+        hRstable hsame hallow hs hraw hraw_ne
+      exact hmap_ne hraw_zero
+  · have hgapRaw : A.degree + degreeJump E r = C.degree + 1 := by
+      simpa [Araw] using hgap
+    have hshape := rawDegree_gap_one_cases E G hr hs hE hG hType hDeg hgapRaw
+    obtain ⟨a, b, hab, hR⟩ := (endpointClass_eq_two_iff_icc R).mp hshape.1
+    obtain ⟨c, e, hce, hG'⟩ := (endpointClass_eq_zero_iff_ioo G).mp hshape.2
+    have hJ' : intervalSet (sortedBreakpoints (bandBreakpoints p r)) J =
+        Set.Icc a b := by
+      simpa [R, hR, IntervalEndpoints.support] using hJ
+    have hC' : intervalSet u C.interval = Set.Ioo c e := by
+      simpa [hG', IntervalEndpoints.support] using hC
+    have hallow : R.extOneAllowed G := by
+      by_contra hnot
+      have hdim := R.finrank_gradedInterval_hom_adjacent (k := k) G hp' hu Araw C
+        hgap hJ hC
+      have hdim0 : Module.finrank k (Araw.obj k hp' ⟶ C.obj k hu) = 0 := by
+        simpa [hnot] using hdim
+      letI : FiniteDimensional k (Araw.obj k hp' ⟶ C.obj k hu) :=
+        finiteDimensional_gradedInterval_hom_adjacent hp' hu Araw C hgap
+      letI : Subsingleton (Araw.obj k hp' ⟶ C.obj k hu) :=
+        (Module.finrank_zero_iff (R := k)).mp hdim0
+      exact hraw_ne (Subsingleton.elim hraw 0)
+    rw [hR, hG'] at hallow
+    have hmeet := (IntervalEndpoints.extOneAllowed_icc_ioo_iff hab hce).mp hallow
+    let hraw' : (GradedInterval.mk J (C.degree + 1)).obj k hp' ⟶ C.obj k hu := by
+      simpa [Araw, hgapRaw] using hraw
+    have hraw'_ne : hraw' ≠ 0 := by
+      intro hz
+      apply hraw_ne
+      simpa [hraw', Araw, hgapRaw] using hz
+    have hraw'_zero : (T k s).map hraw' = 0 := by
+      simpa [hraw', Araw, hgapRaw] using hraw_zero
+    have hmap_ne := map_icc_ioo_ne_zero hp' hu J C.interval hab hce
+      hmeet.1 hmeet.2 hJ' hC' hs
+      (by simpa [hG', IntervalEndpoints.normalizationThreshold] using hG)
+      C.degree hraw' hraw'_ne
+    exact hmap_ne hraw'_zero
 
 end Derived
 
