@@ -3100,3 +3100,7 @@ import TDA
 #print axioms TDA.Sheaf.NormedBand.TComp_inv_app_aug
 #print axioms TDA.Sheaf.EuclideanOrthantImage.bandSourceShiftIso_aug
 #print axioms TDA.Sheaf.EuclideanOrthantImage.bandSourceShiftIso_zero
+#print axioms TDA.Sheaf.EuclideanOrthantImage.nonempty_sourceInterleaving_iff
+#print axioms TDA.Sheaf.EuclideanOrthantImage.witness_iff_localized
+#print axioms TDA.Sheaf.EuclideanOrthantImage.coordinate_iff_witness_of_unitIso
+#print axioms TDA.Sheaf.EuclideanOrthantImage.iInf_witness_eq_coordinateInterleavingDistance

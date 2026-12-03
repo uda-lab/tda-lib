@@ -1876,6 +1876,11 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   augmentation under the Euclidean inverse-image identification; `bandSourceShiftIso_zero`
   specializes it at radius zero to the diagonal unit isomorphism.
 
+- On Euclidean inverse images with proper positive-orthant closed support,
+  `witness_iff_localized` compares the band witnesses with coordinate interleavings of
+  the localized modules at each finite radius. The extended infimum equals the raw
+  coordinate distance (`iInf_witness_eq_coordinateInterleavingDistance`).
+
 ## v0.5.0
 
 Published 2026-11-25. [Release notes](https://github.com/uda-lab/tda-lib/releases/tag/v0.5.0)

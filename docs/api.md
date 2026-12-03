@@ -4577,6 +4577,20 @@ gives two empty closed supports. The map `imageWitness_lineModule_zero` gives a 
 witness at every radius. The raw modules admit no radius-zero coordinate witness
 (`no_zero_coordinateWitness_lineModule`).
 
+### Band and coordinate interleaving distances on proper image presentations
+
+For a ring `k`, `nonempty_sourceInterleaving_iff` identifies a fixed-radius source translation
+on orthant sheaves, as an existence condition, with a coordinate interleaving of their sections
+over strict orthants. Fix a finite radius `r : ℝ≥0` and a field of coefficients. Given
+`a : EuclideanOrthantImage.Presentation n k M X` and `b : Presentation n k N Y`,
+`witness_iff_localized` identifies existence of a band witness for `X`, `Y` with existence of a
+coordinate interleaving for `B (Q M)`, `B (Q N)`, where `Q` is the orthant quotient and `B` is its
+fully faithful right adjoint. `coordinate_iff_witness_of_unitIso` compares the raw
+representatives at that radius when both localization units are invertible. For arbitrary
+representatives with proper image presentations,
+`iInf_witness_eq_coordinateInterleavingDistance` identifies the extended infimum of band radii
+with the raw coordinate interleaving distance.
+
 ### Proper addition on a coordinate orthant
 
 `TDA.Sheaf.OrthantClipping` uses the usual product topology on `Fin n → ℝ`.

@@ -163,3 +163,4 @@ import TDA.Sheaf.NormedBandConvolution
 import TDA.Sheaf.NormedBandConvolutionSpecialization
 import TDA.Sheaf.NormedBandConvolutionProduct
 import TDA.Sheaf.NormedBandConvolutionWitness
+import TDA.Sheaf.EuclideanOrthantImageDistance
