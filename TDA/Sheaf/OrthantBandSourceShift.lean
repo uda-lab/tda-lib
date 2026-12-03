@@ -1,4 +1,3 @@
-import Mathlib.Tactic.IrreducibleDef
 import TDA.Sheaf.ClosedBoxCornerImage
 import TDA.Sheaf.RightDerivedHomologyNaturality
 import TDA.Sheaf.OrthantInverseTranslation
@@ -190,9 +189,12 @@ private def normalizedGraphComparison : I ⋙ Bᵣ ≅ S ⋙ I :=
 
 private theorem normalizedGraphComparison_aug (ρ : Bᵣ ⟶ B₀) (σ : S ⟶ 𝟭 C)
     (h : ∀ F, b.hom.app F ≫ g.hom.app F ≫ G₀.map (σ.app F) =
-      ρ.app (I.obj F) ≫ z.hom.app F) (F : C) :
-    (normalizedGraphComparison I S B₀ Bᵣ G₀ Gᵣ z b g u).hom.app F ≫ I.map (σ.app F) =
+      ρ.app (I.obj F) ≫ z.hom.app F) (F : C)
+    (e : I ⋙ Bᵣ ≅ S ⋙ I)
+    (he : normalizedGraphComparison I S B₀ Bᵣ G₀ Gᵣ z b g u = e) :
+    e.hom.app F ≫ I.map (σ.app F) =
       (ρ ≫ u.hom).app (I.obj F) := by
+  subst he
   let δ := graphZeroComparison I B₀ G₀ z u
   have e : z.hom.app F ≫ δ.hom.app F = u.hom.app (I.obj F) := by
     simp only [δ, graphZeroComparison, Iso.trans_hom, NatTrans.comp_app, Iso.symm_hom,
@@ -204,19 +206,6 @@ private theorem normalizedGraphComparison_aug (ρ : Bᵣ ⟶ B₀) (σ : S ⟶ �
   change b.hom.app F ≫ g.hom.app F ≫ G₀.map (σ.app F) ≫ δ.hom.app F =
     ρ.app (I.obj F) ≫ u.hom.app (I.obj F)
   rw [reassoc_of% (h F), e]
-
-/-- Augmentation compatibility for any isomorphism equal to the normalized comparison. -/
-private theorem normalizedGraphComparison_aug' {C D : Type*} [Category* C] [Category* D]
-    (I : C ⥤ D) (S : C ⥤ C) (B₀ Bᵣ : D ⥤ D) (G₀ Gᵣ : C ⥤ D)
-    (z : I ⋙ B₀ ≅ G₀) (b : I ⋙ Bᵣ ≅ Gᵣ) (g : Gᵣ ≅ S ⋙ G₀)
-    (u : B₀ ≅ 𝟭 D) (ρ : Bᵣ ⟶ B₀) (σ : S ⟶ 𝟭 C)
-    (h : ∀ F, b.hom.app F ≫ g.hom.app F ≫ G₀.map (σ.app F) =
-      ρ.app (I.obj F) ≫ z.hom.app F) (F : C)
-    (e : I ⋙ Bᵣ ≅ S ⋙ I)
-    (he : normalizedGraphComparison I S B₀ Bᵣ G₀ Gᵣ z b g u = e) :
-    e.hom.app F ≫ I.map (σ.app F) = (ρ ≫ u.hom).app (I.obj F) := by
-  subst he
-  exact normalizedGraphComparison_aug I S B₀ Bᵣ G₀ Gᵣ z b g u ρ σ h F
 
 end TDA.Sheaf.EuclideanOrthantImage
 
@@ -233,6 +222,7 @@ set_option quotPrecheck false in
 local notation "S₀" => (Plus.singleFunctor ((orthantSpace n).Sheaf (ModuleCat.{0} k)) 0)
 local notation "φ" => (toOrthant n)
 
+/-- The degree-zero derived inverse image, as one shared elaboration of `S₀ ⋙ pullbackPlus k φ`. -/
 private abbrev singleImage : (orthantSpace n).Sheaf (ModuleCat.{0} k) ⥤
     Plus ((TopCat.of V).Sheaf (ModuleCat.{0} k)) :=
   S₀ ⋙ pullbackPlus k φ
@@ -395,25 +385,19 @@ private theorem bandGraph_restrict (r : ℝ≥0) (F : (orthantSpace n).Sheaf (Mo
 
 /-- The band on the degree-zero derived inverse image is the source translation with its
 zero-radius graph normalized by the diagonal unit. -/
-private irreducible_def bandOnJ (r : ℝ≥0) : J ⋙ T k V r ≅ sourceShift (ModuleCat.{0} k) r ⋙ J :=
+private def bandOnJ (r : ℝ≥0) : J ⋙ T k V r ≅ sourceShift (ModuleCat.{0} k) r ⋙ J :=
   normalizedGraphComparison J _ (T k V 0) (T k V r) _ _ (zeroGraph n k) (lowerGraph n k r)
     (imageGraphShift n k r) (T0Iso k V)
-
-/-- The band comparison is given by the normalized graph comparison. -/
-private theorem bandOnJ_eq_ngc (r : ℝ≥0) :
-    normalizedGraphComparison J _ (T k V 0) (T k V r) _ _ (zeroGraph n k)
-      (lowerGraph n k r) (imageGraphShift n k r) (T0Iso k V) = bandOnJ n k r :=
-  (bandOnJ_def n k r).symm
 
 /-- The source transition commutes with the band comparison. -/
 private theorem bandOnJ_aug (r : ℝ≥0)
     (F : (orthantSpace n).Sheaf (ModuleCat.{0} k)) :
     (bandOnJ n k r).hom.app F ≫ (J).map (sourceTransition r F) =
       (aug k V r.coe_nonneg).app ((J).obj F) :=
-  normalizedGraphComparison_aug' J _ _ _ _ _ (zeroGraph n k) (lowerGraph n k r)
+  normalizedGraphComparison_aug J _ _ _ _ _ (zeroGraph n k) (lowerGraph n k r)
     (imageGraphShift n k r) (T0Iso k V) (restr k V r.coe_nonneg)
     (sourceRestriction n k r) (bandGraph_restrict n k r) F (e := bandOnJ n k r)
-    (he := bandOnJ_eq_ngc n k r)
+    (he := rfl)
 
 end TDA.Sheaf.EuclideanOrthantImage
 
@@ -447,16 +431,19 @@ open scoped NNReal
 attribute [local instance] HasDerivedCategory.standard
 variable (n : ℕ) (k : Type) [Field k]
 
-private irreducible_def imageSingleIso : inverseImage n k ≅ singleImage n k :=
+/-- The canonical identification of the Euclidean inverse image with the degree-zero derived
+inverse image. -/
+private def imageSingleIso : inverseImage n k ≅ singleImage n k :=
   singleRightDerivedFunctorPlusIso (TopCat.Sheaf.pullback (ModuleCat.{0} k) (toOrthant n)) 0
 
 set_option quotPrecheck false in
 local notation "C₀" => (orthantSpace n).Sheaf (ModuleCat.{0} k)
 local notation "V" => (Fin n → ℝ)
 
-/-- Transport a band comparison while retaining the source and target presentations
-of the derived Euclidean category. The functor types retain the instances used
-by the two inverse-image constructions. -/
+/-- Transport a band comparison along an isomorphism of image functors. Binding `I` and `J`
+at the declared types of `inverseImage` and `singleImage` keeps the category instances those
+declarations elaborate with, so the conclusion matches the type of `bandSourceShiftIso`
+without unfolding during kernel checking. -/
 private theorem transportImageAug
     (I : type_of% (inverseImage n k)) (J : type_of% (singleImage n k))
     (B : Plus ((space V).Sheaf (ModuleCat.{0} k)) ⥤ Plus ((space V).Sheaf (ModuleCat.{0} k)))
