@@ -27,4 +27,16 @@ example (F : (orthantSpace 2).Sheaf (ModuleCat.{0} k)) :
       ((sourceShift (ModuleCat.{0} k) 1 ⋙ inverseImage 2 k).obj F) :=
   (bandSourceShiftIso 2 k 1).app F
 
+/-- At radius one in the plane, the source transition corresponds to the band augmentation. -/
+example (F : (orthantSpace 2).Sheaf (ModuleCat.{0} k)) :
+    (bandSourceShiftIso 2 k 1).hom.app F ≫ (inverseImage 2 k).map (sourceTransition 1 F) =
+      (aug k (Fin 2 → ℝ) (1 : ℝ≥0).coe_nonneg).app ((inverseImage 2 k).obj F) :=
+  bandSourceShiftIso_aug 2 k 1 F
+
+/-- In the plane at radius zero, the source transition corresponds to the diagonal unit. -/
+example (F : (orthantSpace 2).Sheaf (ModuleCat.{0} k)) :
+    (bandSourceShiftIso 2 k 0).hom.app F ≫ (inverseImage 2 k).map (sourceTransition 0 F) =
+      (T0Iso k (Fin 2 → ℝ)).hom.app ((inverseImage 2 k).obj F) :=
+  bandSourceShiftIso_zero 2 k F
+
 end TDA.Sheaf.EuclideanOrthantImage

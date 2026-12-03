@@ -4552,7 +4552,10 @@ whose images specialize from that point. On coordinate order intervals,
 point inside a Euclidean open set.
 
 Over a field, `bandSourceShiftIso` identifies the band of radius `r` on a Euclidean inverse
-image with the inverse image of the orthant source shift at `r`.
+image with the inverse image of the orthant source shift at `r`. `bandSourceShiftIso_aug`
+states that this identification carries the orthant source transition to the band
+augmentation. `bandSourceShiftIso_zero` specializes it at radius zero to the diagonal
+unit isomorphism `T0Iso`.
 
 ### Euclidean images of orthant sheaves
 

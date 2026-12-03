@@ -3098,3 +3098,5 @@ import TDA
 #print axioms TDA.Sheaf.EuclideanOrthantImage.fullyFaithfulInverseImage
 #print axioms TDA.Sheaf.EuclideanOrthantImage.bandSourceShiftIso
 #print axioms TDA.Sheaf.NormedBand.TComp_inv_app_aug
+#print axioms TDA.Sheaf.EuclideanOrthantImage.bandSourceShiftIso_aug
+#print axioms TDA.Sheaf.EuclideanOrthantImage.bandSourceShiftIso_zero

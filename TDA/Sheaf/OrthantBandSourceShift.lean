@@ -189,9 +189,12 @@ private def normalizedGraphComparison : I ⋙ Bᵣ ≅ S ⋙ I :=
 
 private theorem normalizedGraphComparison_aug (ρ : Bᵣ ⟶ B₀) (σ : S ⟶ 𝟭 C)
     (h : ∀ F, b.hom.app F ≫ g.hom.app F ≫ G₀.map (σ.app F) =
-      ρ.app (I.obj F) ≫ z.hom.app F) (F : C) :
-    (normalizedGraphComparison I S B₀ Bᵣ G₀ Gᵣ z b g u).hom.app F ≫ I.map (σ.app F) =
+      ρ.app (I.obj F) ≫ z.hom.app F) (F : C)
+    (e : I ⋙ Bᵣ ≅ S ⋙ I)
+    (he : normalizedGraphComparison I S B₀ Bᵣ G₀ Gᵣ z b g u = e) :
+    e.hom.app F ≫ I.map (σ.app F) =
       (ρ ≫ u.hom).app (I.obj F) := by
+  subst he
   let δ := graphZeroComparison I B₀ G₀ z u
   have e : z.hom.app F ≫ δ.hom.app F = u.hom.app (I.obj F) := by
     simp only [δ, graphZeroComparison, Iso.trans_hom, NatTrans.comp_app, Iso.symm_hom,
@@ -218,8 +221,14 @@ local notation "E" => (TopCat.of (Fin n → ℝ))
 set_option quotPrecheck false in
 local notation "S₀" => (Plus.singleFunctor ((orthantSpace n).Sheaf (ModuleCat.{0} k)) 0)
 local notation "φ" => (toOrthant n)
+
+/-- The degree-zero derived inverse image, as one shared elaboration of `S₀ ⋙ pullbackPlus k φ`. -/
+private abbrev singleImage : (orthantSpace n).Sheaf (ModuleCat.{0} k) ⥤
+    Plus ((TopCat.of V).Sheaf (ModuleCat.{0} k)) :=
+  S₀ ⋙ pullbackPlus k φ
+
 set_option quotPrecheck false in
-local notation "J" => (S₀ ⋙ pullbackPlus k φ)
+local notation "J" => (singleImage n k)
 
 /-- On a single orthant sheaf the composite input leg gives the same band correspondence. -/
 private def bandUpperInput (r : ℝ≥0) :
@@ -312,7 +321,7 @@ set_option quotPrecheck false in
 local notation "S₀" => (Plus.singleFunctor ((orthantSpace n).Sheaf (ModuleCat.{0} k)) 0)
 local notation "φ" => (toOrthant n)
 set_option quotPrecheck false in
-local notation "J" => (S₀ ⋙ pullbackPlus k φ)
+local notation "J" => (singleImage n k)
 local notation "R" => (pushforwardPlus k (𝟙 E))
 
 private theorem bandUpperInput_hom_app (r : ℝ≥0) (F : (orthantSpace n).Sheaf (ModuleCat.{0} k)) :
@@ -380,6 +389,15 @@ private def bandOnJ (r : ℝ≥0) : J ⋙ T k V r ≅ sourceShift (ModuleCat.{0}
   normalizedGraphComparison J _ (T k V 0) (T k V r) _ _ (zeroGraph n k) (lowerGraph n k r)
     (imageGraphShift n k r) (T0Iso k V)
 
+/-- The source transition commutes with the band comparison. -/
+private theorem bandOnJ_aug (r : ℝ≥0)
+    (F : (orthantSpace n).Sheaf (ModuleCat.{0} k)) :
+    (bandOnJ n k r).hom.app F ≫ (J).map (sourceTransition r F) =
+      (aug k V r.coe_nonneg).app ((J).obj F) :=
+  normalizedGraphComparison_aug J _ _ _ _ _ (zeroGraph n k) (lowerGraph n k r)
+    (imageGraphShift n k r) (T0Iso k V) (restr k V r.coe_nonneg)
+    (sourceRestriction n k r) (bandGraph_restrict n k r) F (e := bandOnJ n k r)
+    (he := rfl)
 
 end TDA.Sheaf.EuclideanOrthantImage
 
@@ -391,10 +409,12 @@ variable {C D : Type*} [Category* C] [Category* D] {I J : C ⥤ D}
 private def shiftAlongIso : I ⋙ T ≅ S ⋙ I :=
   Functor.isoWhiskerRight d T ≪≫ e ≪≫ Functor.isoWhiskerLeft S d.symm
 
-private theorem shiftAlongIso_aug (σ : S ⟶ 𝟭 C) (α : T ⟶ 𝟭 D)
-    (h : ∀ F, e.hom.app F ≫ J.map (σ.app F) = α.app (J.obj F)) (F : C) :
-    (shiftAlongIso d e).hom.app F ≫ I.map (σ.app F) = α.app (I.obj F) := by
-  change (T.map (d.hom.app F) ≫ e.hom.app F ≫ d.inv.app (S.obj F)) ≫ I.map (σ.app F) = _
+private theorem shiftAlongIso_aug {F : C} (f : S.obj F ⟶ F) (α : T ⟶ 𝟭 D)
+    (e' : I ⋙ T ≅ S ⋙ I) (he : shiftAlongIso d e = e')
+    (h : e.hom.app F ≫ J.map f = α.app (J.obj F)) :
+    e'.hom.app F ≫ I.map f = α.app (I.obj F) := by
+  subst he
+  change (T.map (d.hom.app F) ≫ e.hom.app F ≫ d.inv.app (S.obj F)) ≫ I.map f = _
   rw [Category.assoc, Category.assoc, ← d.inv.naturality, ← Category.assoc (e.hom.app F), h]
   rw [← Category.assoc, α.naturality, Category.assoc]
   change α.app (I.obj F) ≫ d.hom.app F ≫ d.inv.app F = α.app (I.obj F)
@@ -411,11 +431,46 @@ open scoped NNReal
 attribute [local instance] HasDerivedCategory.standard
 variable (n : ℕ) (k : Type) [Field k]
 
+/-- The canonical identification of the Euclidean inverse image with the degree-zero derived
+inverse image. -/
+private def imageSingleIso : inverseImage n k ≅ singleImage n k :=
+  singleRightDerivedFunctorPlusIso (TopCat.Sheaf.pullback (ModuleCat.{0} k) (toOrthant n)) 0
+
+set_option quotPrecheck false in
+local notation "C₀" => (orthantSpace n).Sheaf (ModuleCat.{0} k)
+local notation "V" => (Fin n → ℝ)
+
+/-- Transport a band comparison along an isomorphism of image functors. Binding `I` and `J`
+at the declared types of `inverseImage` and `singleImage` keeps the category instances those
+declarations elaborate with, so the conclusion matches the type of `bandSourceShiftIso`
+without unfolding during kernel checking. -/
+private theorem transportImageAug
+    (I : type_of% (inverseImage n k)) (J : type_of% (singleImage n k))
+    (B : Plus ((space V).Sheaf (ModuleCat.{0} k)) ⥤ Plus ((space V).Sheaf (ModuleCat.{0} k)))
+    (S : C₀ ⥤ C₀) (d : I ≅ J) (b : J ⋙ B ≅ S ⋙ J) (α : B ⟶ 𝟭 _)
+    (e : I ⋙ B ≅ S ⋙ I) (he : shiftAlongIso d b = e) (F : C₀) (f : S.obj F ⟶ F)
+    (h : b.hom.app F ≫ J.map f = α.app (J.obj F)) :
+    e.hom.app F ≫ I.map f = α.app (I.obj F) :=
+  shiftAlongIso_aug d b f α e he h
+
 /-- The closed band on a Euclidean inverse image is the inverse image of the source shift. -/
 def bandSourceShiftIso (r : ℝ≥0) :
     inverseImage n k ⋙ T k (Fin n → ℝ) r ≅ sourceShift (ModuleCat.{0} k) r ⋙ inverseImage n k :=
-  shiftAlongIso (singleRightDerivedFunctorPlusIso (TopCat.Sheaf.pullback (ModuleCat.{0} k)
-    (toOrthant n)) 0) (bandOnJ n k r)
+  shiftAlongIso (imageSingleIso n k) (bandOnJ n k r)
 
+/-- The source transition corresponds to the band augmentation. -/
+theorem bandSourceShiftIso_aug (r : ℝ≥0) (F : (orthantSpace n).Sheaf (ModuleCat.{0} k)) :
+    (bandSourceShiftIso n k r).hom.app F ≫ (inverseImage n k).map (sourceTransition r F) =
+      (aug k (Fin n → ℝ) r.coe_nonneg).app ((inverseImage n k).obj F) :=
+  transportImageAug n k (inverseImage n k) (singleImage n k)
+    (T k (Fin n → ℝ) r) (sourceShift (ModuleCat.{0} k) r) (imageSingleIso n k)
+    (bandOnJ n k r) (aug k (Fin n → ℝ) r.coe_nonneg) (bandSourceShiftIso n k r) rfl F
+    (sourceTransition r F) (bandOnJ_aug n k r F)
+
+/-- The source transition at zero corresponds to the diagonal band unit. -/
+theorem bandSourceShiftIso_zero (F : (orthantSpace n).Sheaf (ModuleCat.{0} k)) :
+    (bandSourceShiftIso n k 0).hom.app F ≫ (inverseImage n k).map (sourceTransition 0 F) =
+      (T0Iso k (Fin n → ℝ)).hom.app ((inverseImage n k).obj F) :=
+  (bandSourceShiftIso_aug n k 0 F).trans (NatTrans.congr_app (aug_zero k _) _)
 
 end TDA.Sheaf.EuclideanOrthantImage
