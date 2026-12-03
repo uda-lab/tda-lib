@@ -2570,6 +2570,8 @@ import TDA
 
 #print axioms TDA.Sheaf.BandConvolution.IntervalEndpoints.finrank_intervalExtOne
 #print axioms TDA.Sheaf.BandConvolution.IntervalEndpoints.finrank_gradedInterval_hom_adjacent
+#print axioms TDA.Sheaf.BandConvolution.extOneAllowed_icc_iff_closures_meet
+#print axioms TDA.Sheaf.BandConvolution.extOneAllowed_icc_iff_subset_interior
 #print axioms TDA.Sheaf.BandConvolution.bandComposite_eq_zero_of_ne_normalized_block
 #print axioms TDA.Sheaf.BandConvolution.convolveRadiusMap_comp
 #print axioms TDA.Sheaf.BandConvolution.Witness.convolve_hom_eq_convolveRadiusMap

@@ -1,4 +1,4 @@
-import TDA.Sheaf.BandIntervalRawExt
+import TDA.Sheaf.BandIntervalEndpointExt
 
 /-!
 # Individual band composites between real interval sheaves
@@ -96,6 +96,274 @@ private theorem class_and_degree_of_two_factors
     normalizedClass a = normalizedClass b ∧ x + effectiveShift a = y + effectiveShift b := by
   unfold normalizedClass effectiveShift at *
   split_ifs at * <;> omega
+
+private theorem homAllowed_icc_iff {a b c d : ℝ} (hab : a ≤ b) (hcd : c ≤ d) :
+    (IntervalEndpoints.icc a b hab).homAllowed (.icc c d hcd) ↔ a ≤ c ∧ d ≤ b := by
+  constructor
+  · intro h
+    exact ⟨h.2.1, (neg_le_neg_iff).mp h.2.2⟩
+  · rintro ⟨hl, hr⟩
+    exact ⟨⟨c, ⟨⟨hl, hcd.trans hr⟩, ⟨le_rfl, hcd⟩⟩⟩, hl, neg_le_neg hr⟩
+
+private theorem homAllowed_ioo_iff {a b c d : ℝ} (hab : a < b) (hcd : c < d) :
+    (IntervalEndpoints.ioo a b hab).homAllowed (.ioo c d hcd) ↔ c ≤ a ∧ b ≤ d := by
+  constructor
+  · intro h
+    exact ⟨h.2.1, (neg_le_neg_iff).mp h.2.2⟩
+  · rintro ⟨hl, hr⟩
+    obtain ⟨x, hx⟩ := exists_between hab
+    exact ⟨⟨x, ⟨hx, ⟨hl.trans_lt hx.1, hx.2.trans_le hr⟩⟩⟩, hl, neg_le_neg hr⟩
+
+private theorem homAllowed_ico_iff {a b c d : ℝ} (hab : a < b) (hcd : c < d) :
+    (IntervalEndpoints.ico a b hab).homAllowed (.ico c d hcd) ↔
+      a ≤ c ∧ b ≤ d ∧ c < b := by
+  constructor
+  · intro h
+    rcases h.1 with ⟨x, hxE, hxG⟩
+    exact ⟨h.2.1, (neg_le_neg_iff).mp h.2.2, lt_of_le_of_lt hxG.1 hxE.2⟩
+  · rintro ⟨hl, hr, hcb⟩
+    exact ⟨⟨c, ⟨⟨hl, hcb⟩, ⟨le_rfl, hcd⟩⟩⟩, hl, neg_le_neg hr⟩
+
+private theorem homAllowed_ioc_iff {a b c d : ℝ} (hab : a < b) (hcd : c < d) :
+    (IntervalEndpoints.ioc a b hab).homAllowed (.ioc c d hcd) ↔
+      c ≤ a ∧ d ≤ b ∧ a < d := by
+  constructor
+  · intro h
+    rcases h.1 with ⟨x, hxE, hxG⟩
+    exact ⟨h.2.1, (neg_le_neg_iff).mp h.2.2, lt_of_lt_of_le hxE.1 hxG.2⟩
+  · rintro ⟨hl, hr, had⟩
+    exact ⟨⟨d, ⟨⟨had, hr⟩, ⟨hcd, le_rfl⟩⟩⟩, hl, neg_le_neg hr⟩
+
+private theorem homAllowed_ici_iff {a c : ℝ} :
+    (IntervalEndpoints.ici a).homAllowed (.ici c) ↔ a ≤ c := by
+  constructor
+  · intro h
+    exact h.2.1
+  · intro h
+    refine ⟨⟨c, ?_⟩, h, trivial⟩
+    simp only [IntervalEndpoints.support, Set.mem_inter_iff, Set.mem_Ici]
+    exact ⟨h, le_refl c⟩
+
+private theorem homAllowed_iic_iff {b d : ℝ} :
+    (IntervalEndpoints.iic b).homAllowed (.iic d) ↔ d ≤ b := by
+  constructor
+  · intro h
+    exact (neg_le_neg_iff).mp h.2.2
+  · intro h
+    refine ⟨⟨d, ?_⟩, trivial, neg_le_neg h⟩
+    simp only [IntervalEndpoints.support, Set.mem_inter_iff, Set.mem_Iic]
+    exact ⟨h, le_refl d⟩
+
+private theorem homAllowed_ioi_iff {a c : ℝ} :
+    (IntervalEndpoints.ioi a).homAllowed (.ioi c) ↔ c ≤ a := by
+  constructor
+  · intro h
+    exact h.2.1
+  · intro h
+    exact ⟨⟨a + 1, ⟨lt_add_one a, h.trans_lt (lt_add_one a)⟩⟩, h, trivial⟩
+
+private theorem homAllowed_iio_iff {b d : ℝ} :
+    (IntervalEndpoints.iio b).homAllowed (.iio d) ↔ b ≤ d := by
+  constructor
+  · intro h
+    exact (neg_le_neg_iff).mp h.2.2
+  · intro h
+    refine ⟨⟨b - 1, ?_⟩, trivial, neg_le_neg h⟩
+    simp only [IntervalEndpoints.support, Set.mem_inter_iff, Set.mem_Iio]
+    constructor <;> linarith
+
+private theorem homAllowed_univ_univ :
+    IntervalEndpoints.univ.homAllowed .univ :=
+  ⟨⟨0, ⟨trivial, trivial⟩⟩, trivial, trivial⟩
+
+private theorem or_left_iff {P R Q : Prop} {a b : ℤ}
+    (ha : a = b) (hb : ¬ a = b + 1) (hPQ : P ↔ Q) :
+    (P ∧ a = b) ∨ (R ∧ a = b + 1) ↔ Q := by
+  constructor
+  · rintro (⟨h, _⟩ | ⟨_, h⟩)
+    · exact hPQ.mp h
+    · exact absurd h hb
+  · intro h
+    exact Or.inl ⟨hPQ.mpr h, ha⟩
+
+private theorem or_right_iff {P R Q : Prop} {a b : ℤ}
+    (ha : ¬ a = b) (hb : a = b + 1) (hRQ : R ↔ Q) :
+    (P ∧ a = b) ∨ (R ∧ a = b + 1) ↔ Q := by
+  constructor
+  · rintro (⟨_, h⟩ | ⟨h, _⟩)
+    · exact absurd h ha
+    · exact hRQ.mp h
+  · intro h
+    exact Or.inr ⟨hRQ.mpr h, hb⟩
+
+private theorem or_false_iff {P R Q : Prop} {a b : ℤ}
+    (ha : ¬ a = b) (hb : ¬ a = b + 1) (hQ : ¬ Q) :
+    (P ∧ a = b) ∨ (R ∧ a = b + 1) ↔ Q := by
+  constructor
+  · rintro (⟨_, h⟩ | ⟨_, h⟩)
+    · exact absurd h ha
+    · exact absurd h hb
+  · intro h
+    exact absurd h hQ
+
+/-- Above both normalization thresholds, raw degree-zero or degree-one allowance
+matches normalized degree-zero allowance at the summed radius. -/
+private theorem raw_allowed_iff_normalized_homAllowed
+    (E G : IntervalEndpoints) (d e : ℤ) {ε s : ℝ}
+    (hε : 0 ≤ ε) (hs : 0 ≤ s)
+    (hE : E.normalizationThreshold < 2 * s)
+    (hG : G.normalizationThreshold < 2 * s)
+    (hType : (E.normalized hs hE).sameType (G.normalized hs hG) = true)
+    (hDeg : E.effectiveDegree d = G.effectiveDegree e) :
+    ((rawOutput E (ε + ε) (add_nonneg hε hε)).homAllowed G ∧
+        d + degreeJump E (ε + ε) = e) ∨
+      ((rawOutput E (ε + ε) (add_nonneg hε hε)).extOneAllowed G ∧
+        d + degreeJump E (ε + ε) = e + 1) ↔
+    (E.normalized (add_nonneg hs (add_nonneg hε hε)) (by nlinarith)).homAllowed
+      (G.normalized hs hG) := by
+  cases E with
+  | icc a b hab =>
+    cases G with
+    | icc c g hcg =>
+      have hde : d = e := by
+        simpa [IntervalEndpoints.effectiveDegree,
+          IntervalEndpoints.hasDegreeOneOutput] using hDeg
+      simp only [rawOutput, degreeJump, IntervalEndpoints.normalized,
+        IntervalEndpoints.convolved, add_zero]
+      apply or_left_iff hde (by omega)
+      rw [homAllowed_icc_iff, homAllowed_icc_iff]
+      constructor <;> rintro ⟨h1, h2⟩ <;> exact ⟨by linarith, by linarith⟩
+    | ioo c g hcg =>
+      have hde : d = e + 1 := by
+        simpa [IntervalEndpoints.effectiveDegree,
+          IntervalEndpoints.hasDegreeOneOutput] using hDeg
+      simp only [rawOutput, degreeJump, IntervalEndpoints.normalized,
+        IntervalEndpoints.convolved, add_zero]
+      apply or_right_iff (by omega) hde
+      rw [extOneAllowed_icc_iff_closures_meet, homAllowed_icc_iff]
+      constructor <;> rintro ⟨h1, h2⟩ <;> exact ⟨by linarith, by linarith⟩
+    | _ => cases hType
+  | ioo a b hab =>
+    cases G with
+    | icc c g hcg =>
+      have hde : d + 1 = e := by
+        simpa [IntervalEndpoints.effectiveDegree,
+          IntervalEndpoints.hasDegreeOneOutput] using hDeg
+      by_cases hjump : 2 * (ε + ε) < b - a
+      · simp only [rawOutput, degreeJump, IntervalEndpoints.normalized,
+          IntervalEndpoints.convolved, dite_eq_left hjump, ite_eq_left hjump,
+          add_zero]
+        apply or_false_iff (by omega) (by omega)
+        rw [homAllowed_icc_iff]
+        rintro ⟨h1, h2⟩
+        linarith [hcg, hjump]
+      · simp only [rawOutput, degreeJump, IntervalEndpoints.normalized,
+          IntervalEndpoints.convolved, dite_eq_right hjump, ite_eq_right hjump]
+        apply or_left_iff hde (by omega)
+        rw [homAllowed_icc_iff, homAllowed_icc_iff]
+        constructor <;> rintro ⟨h1, h2⟩ <;> exact ⟨by linarith, by linarith⟩
+    | ioo c g hcg =>
+      have hde : d = e := by
+        have h := by
+          simpa [IntervalEndpoints.effectiveDegree,
+            IntervalEndpoints.hasDegreeOneOutput] using hDeg
+        omega
+      by_cases hjump : 2 * (ε + ε) < b - a
+      · simp only [rawOutput, degreeJump, IntervalEndpoints.normalized,
+          IntervalEndpoints.convolved, dite_eq_left hjump, ite_eq_left hjump,
+          add_zero]
+        apply or_left_iff hde (by omega)
+        rw [homAllowed_ioo_iff, homAllowed_icc_iff]
+        constructor <;> rintro ⟨h1, h2⟩ <;> exact ⟨by linarith, by linarith⟩
+      · simp only [rawOutput, degreeJump, IntervalEndpoints.normalized,
+          IntervalEndpoints.convolved, dite_eq_right hjump, ite_eq_right hjump]
+        apply or_right_iff (by omega) (by omega)
+        rw [extOneAllowed_icc_iff_closures_meet, homAllowed_icc_iff]
+        constructor <;> rintro ⟨h1, h2⟩ <;> exact ⟨by linarith, by linarith⟩
+    | _ => cases hType
+  | ico a b hab =>
+    cases G with
+    | ico c g hcg =>
+      have hde : d = e := by
+        simpa [IntervalEndpoints.effectiveDegree,
+          IntervalEndpoints.hasDegreeOneOutput] using hDeg
+      simp only [rawOutput, degreeJump, IntervalEndpoints.normalized,
+        IntervalEndpoints.convolved, add_zero]
+      apply or_left_iff hde (by omega)
+      rw [homAllowed_ico_iff, homAllowed_ico_iff]
+      constructor <;> rintro ⟨h1, h2, h3⟩ <;> exact ⟨by linarith, by linarith, by linarith⟩
+    | _ => cases hType
+  | ioc a b hab =>
+    cases G with
+    | ioc c g hcg =>
+      have hde : d = e := by
+        simpa [IntervalEndpoints.effectiveDegree,
+          IntervalEndpoints.hasDegreeOneOutput] using hDeg
+      simp only [rawOutput, degreeJump, IntervalEndpoints.normalized,
+        IntervalEndpoints.convolved, add_zero]
+      apply or_left_iff hde (by omega)
+      rw [homAllowed_ioc_iff, homAllowed_ioc_iff]
+      constructor <;> rintro ⟨h1, h2, h3⟩ <;> exact ⟨by linarith, by linarith, by linarith⟩
+    | _ => cases hType
+  | ici a =>
+    cases G with
+    | ici c =>
+      have hde : d = e := by
+        simpa [IntervalEndpoints.effectiveDegree,
+          IntervalEndpoints.hasDegreeOneOutput] using hDeg
+      simp only [rawOutput, degreeJump, IntervalEndpoints.normalized,
+        IntervalEndpoints.convolved, add_zero]
+      apply or_left_iff hde (by omega)
+      rw [homAllowed_ici_iff, homAllowed_ici_iff]
+      constructor <;> intro h <;> linarith
+    | _ => cases hType
+  | iic b =>
+    cases G with
+    | iic g =>
+      have hde : d = e := by
+        simpa [IntervalEndpoints.effectiveDegree,
+          IntervalEndpoints.hasDegreeOneOutput] using hDeg
+      simp only [rawOutput, degreeJump, IntervalEndpoints.normalized,
+        IntervalEndpoints.convolved, add_zero]
+      apply or_left_iff hde (by omega)
+      rw [homAllowed_iic_iff, homAllowed_iic_iff]
+      constructor <;> intro h <;> linarith
+    | _ => cases hType
+  | ioi a =>
+    cases G with
+    | ioi c =>
+      have hde : d = e := by
+        simpa [IntervalEndpoints.effectiveDegree,
+          IntervalEndpoints.hasDegreeOneOutput] using hDeg
+      simp only [rawOutput, degreeJump, IntervalEndpoints.normalized,
+        IntervalEndpoints.convolved, add_zero]
+      apply or_left_iff hde (by omega)
+      rw [homAllowed_ioi_iff, homAllowed_ioi_iff]
+      constructor <;> intro h <;> linarith
+    | _ => cases hType
+  | iio b =>
+    cases G with
+    | iio g =>
+      have hde : d = e := by
+        simpa [IntervalEndpoints.effectiveDegree,
+          IntervalEndpoints.hasDegreeOneOutput] using hDeg
+      simp only [rawOutput, degreeJump, IntervalEndpoints.normalized,
+        IntervalEndpoints.convolved, add_zero]
+      apply or_left_iff hde (by omega)
+      rw [homAllowed_iio_iff, homAllowed_iio_iff]
+      constructor <;> intro h <;> linarith
+    | _ => cases hType
+  | univ =>
+    cases G with
+    | univ =>
+      have hde : d = e := by
+        simpa [IntervalEndpoints.effectiveDegree,
+          IntervalEndpoints.hasDegreeOneOutput] using hDeg
+      simp only [rawOutput, degreeJump, IntervalEndpoints.normalized,
+        IntervalEndpoints.convolved, add_zero]
+      apply or_left_iff hde (by omega)
+      exact iff_of_true homAllowed_univ_univ homAllowed_univ_univ
+    | _ => cases hType
 
 section Derived
 
