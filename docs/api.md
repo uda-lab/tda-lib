@@ -88,9 +88,12 @@ Namespaces containing `Examples` are for demonstrations, not the main consumer A
 `TDA.Topology.DirectionalLowerStar` defines the linear height, its maximum on each finite face,
 and the closed lower-star subcomplex, including vertices tied at the threshold.
 `range_barycentricMap` identifies the barycentric image with the geometric support without a
-finiteness hypothesis. For finite vertex sets, `barycentricHomeomorph` gives the corresponding
-homeomorphism. `lowerStarBarycentricHomeomorph` identifies a lower-star realization with its
-geometric support assuming only finitely many faces in the selected stage.
+finiteness hypothesis. `Vertex`, `labelComplex` and `GeometricRealization` require only an additive
+commutative group with a real module structure. The continuous barycentric map and its range
+theorem also require a topological additive group with continuous scalar multiplication;
+`barycentricHomeomorph` additionally requires a Hausdorff ambient space and finite vertex set.
+`lowerStarBarycentricHomeomorph` identifies a lower-star realization with its geometric support
+assuming only finitely many faces in the selected stage.
 `faceHeight_le_iff` and `mem_complex_iff`
 characterize the closed lower-star subcomplex, while `mem_labelSubcomplex_iff` gives the
 corresponding labelled-face criterion. For finite vertex sets,

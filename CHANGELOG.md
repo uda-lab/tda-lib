@@ -26,7 +26,7 @@ cross-version compatibility promise.
 - `TDA.Topology.DirectionalLowerStar` defines closed geometric lower-star subcomplexes for
   linear height functions, including tied vertices. `mem_labelSubcomplex_iff`,
   `faceHeight_le_iff` and `mem_complex_iff` characterize the closed faces; `range_barycentricMap`
-  identifies the barycentric realization with the geometric support.
+  states that the image of the barycentric map equals the geometric support.
   For complexes with finitely many vertices, `lowerStarRealizationHomotopyEquiv` compares each
   lower-star realization with the geometric sublevel, and
   `lowerStarRealizationHomotopyEquiv_toFun_eq_inclusion` identifies its forward map with the
