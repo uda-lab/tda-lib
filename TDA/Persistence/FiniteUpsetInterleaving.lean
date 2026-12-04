@@ -39,10 +39,9 @@ def shiftedFiniteUpsetSupport {m : ℕ} (r : ℝ≥0)
 private theorem shiftedFiniteUpsetSupport_ordConnected {m : ℕ} (r : ℝ≥0)
     (f : Fin m → Fin n → ℝ) :
     (shiftedFiniteUpsetSupport r f).OrdConnected := by
-  rw [Set.ordConnected_def]
-  intro p hp q hq x hx
-  obtain ⟨i, hi⟩ := hp
-  exact ⟨i, hi.trans ((CoordinateShift.translation r).monotone' hx.1)⟩
+  change ((CoordinateShift.translation r) ⁻¹' finiteUpsetSupport f).OrdConnected
+  exact (finiteUpsetSupport_ordConnected f).preimage_mono
+    (CoordinateShift.translation r).monotone'
 
 /-- The positive coordinatewise separation from one birth to another. -/
 def finiteUpsetPairCost (hn : 0 < n) (a b : Fin n → ℝ) : ℝ≥0 :=
@@ -64,7 +63,7 @@ def finiteUpsetInterleavingBound {m l : ℕ} (hn : 0 < n) (hm : 0 < m) (hl : 0 <
 
 theorem finiteUpsetPairCost_le_iff (hn : 0 < n) (a b : Fin n → ℝ) (r : ℝ≥0) :
     finiteUpsetPairCost hn a b ≤ r ↔ b ≤ CoordinateShift.translation r a := by
-  letI : NeZero n := ⟨Nat.ne_of_gt hn⟩
+  let : NeZero n := ⟨Nat.ne_of_gt hn⟩
   let L : PositiveAffineLine n := ⟨a, fun _ => 1, fun _ => zero_lt_one⟩
   have hcost : (finiteUpsetPairCost hn a b : ℝ) = max 0 (L.entrance b) := by
     change max 0 (Finset.univ.sup' (finUnivNonempty hn)

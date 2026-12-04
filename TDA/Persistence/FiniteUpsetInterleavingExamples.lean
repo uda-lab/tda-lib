@@ -17,15 +17,7 @@ private theorem finTwo_sup'_eq_max (f : Fin 2 → ℝ) :
     Finset.univ.sup' (show (Finset.univ : Finset (Fin 2)).Nonempty from
       ⟨0, Finset.mem_univ _⟩) f =
       max (f 0) (f 1) := by
-  apply le_antisymm
-  · apply (Finset.sup'_le_iff
-      (show (Finset.univ : Finset (Fin 2)).Nonempty from ⟨0, Finset.mem_univ _⟩)
-      f).2
-    intro i hi
-    fin_cases i <;> simp
-  · apply max_le
-    · exact Finset.le_sup' f (Finset.mem_univ 0)
-    · exact Finset.le_sup' f (Finset.mem_univ 1)
+  simp [Finset.univ_fin2]
 
 theorem twoBirths_directed_costs :
     directedFiniteUpsetCost (n := 2) (by decide) (by decide) (by decide)
