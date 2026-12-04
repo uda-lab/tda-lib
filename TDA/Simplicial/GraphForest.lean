@@ -1,9 +1,7 @@
-module
-
-public import Mathlib.Combinatorics.SimpleGraph.Acyclic
-public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
-public import Mathlib.Combinatorics.SimpleGraph.Finite
+import Mathlib.Combinatorics.SimpleGraph.Acyclic
+import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
+import Mathlib.Combinatorics.SimpleGraph.Finite
 
 set_option autoImplicit false
 
@@ -108,6 +106,7 @@ private def componentSupportEquiv (c : F.ConnectedComponent) : c ≃ c.supp wher
   left_inv _ := rfl
   right_inv _ := rfl
 
+/-- For a finite forest, edges plus connected components equal vertices. -/
 theorem IsAcyclic.card_edgeSet_add_card_connectedComponent [Fintype V]
     (hF : F.IsAcyclic) :
     Nat.card F.edgeSet + Nat.card F.ConnectedComponent = Nat.card V := by

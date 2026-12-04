@@ -466,3 +466,6 @@ import TDA
 #print axioms TDA.Simplicial.Graph.complex_eq_mathlib_ofSimpleGraph
 #print axioms TDA.Simplicial.Graph.edge_pair_mem
 #print axioms TDA.Simplicial.cycleIncl_zero_bijective
+
+-- Finite forest edge and component cardinality.
+#print axioms SimpleGraph.IsAcyclic.card_edgeSet_add_card_connectedComponent
