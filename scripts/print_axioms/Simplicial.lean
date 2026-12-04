@@ -441,3 +441,28 @@ import TDA
 #print axioms TDA.Simplicial.HomologyOrderFreeClientExamples.plane_homologyMapOrderFree_naturality
 #print axioms TDA.Simplicial.HomologyOrderFreeClientExamples.universes_finrank_top_zero
 #print axioms TDA.Simplicial.HomologyOrderFreeClientExamples.universes_homologyMapOrderFree_naturality
+
+-- Graph complexes and their ordinary H₀ component model.
+#print axioms TDA.Simplicial.Graph.complex
+#print axioms TDA.Simplicial.Graph.complex_mono
+#print axioms TDA.Simplicial.Graph.vertex
+#print axioms TDA.Simplicial.Graph.edgeEnds
+#print axioms TDA.Simplicial.Graph.edgeEnds_range
+#print axioms TDA.Simplicial.Graph.edgeEnds_pair
+#print axioms TDA.Simplicial.Graph.edgeEnds_mem
+#print axioms TDA.Simplicial.Graph.edgeEnds_ne
+#print axioms TDA.Simplicial.Graph.edgeEnds_adj
+#print axioms TDA.Simplicial.Graph.homologyComponentEquiv
+#print axioms TDA.Simplicial.Graph.homologyComponentEquiv_vertex
+#print axioms TDA.Simplicial.Graph.finrank_homology_eq_card_connectedComponent
+#print axioms TDA.Simplicial.Graph.finrank_homologyIncl_range_eq_card_connectedComponent
+
+-- Generic degree-zero chain computations for edge paths.
+#print axioms TDA.Simplicial.edgeEnds
+#print axioms TDA.Simplicial.vertexChain
+#print axioms TDA.Simplicial.face_eq_endpoints
+#print axioms TDA.Simplicial.signed_boundary_edge
+#print axioms TDA.Simplicial.signed_path_boundary
+#print axioms TDA.Simplicial.Graph.complex_eq_mathlib_ofSimpleGraph
+#print axioms TDA.Simplicial.Graph.edge_pair_mem
+#print axioms TDA.Simplicial.cycleIncl_zero_bijective

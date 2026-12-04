@@ -14,6 +14,20 @@ cross-version compatibility promise.
   `coordinateInterleavingDistance_finiteUpsetModule_eq` proves the formula is attained, and the
   two-birth fixture has directed costs `0` and `2`.
 
+- `Graph.homologyComponentEquiv` identifies degree-zero homology of a finite graph complex
+  with the free module on connected components, and `homologyComponentEquiv_vertex` gives the
+  image of each vertex class. `complex_eq_mathlib_ofSimpleGraph` relates the graph complex to
+  Mathlib, and `edge_pair_mem` constructs a face from an adjacency. `cycleIncl_zero_bijective`
+  gives the degree-zero cycle inclusion bijection when the source contains every ambient
+  singleton face.
+  `edgeSetWeightFilter` puts vertices at zero and edges at their nonnegative weights;
+  `thresholdGraph_complex_eq_sublevel` identifies its nonnegative sublevels with threshold
+  graphs. The edge-face API includes endpoint pairs. `TDA.Simplicial.vertexChain`,
+  `TDA.Simplicial.edgeEnds`, `TDA.Simplicial.signed_boundary_edge` and
+  `TDA.Simplicial.signed_path_boundary` give vertex chains, ordered endpoints, edge boundaries
+  and path differences. `GraphH0Examples.twoVertexThreshold_example` checks a unit-weight edge
+  insertion and the resulting H₀ image rank.
+
 - For field coefficients, `NormedBand.convolutionWitnessEquiv` identifies each band witness
   with a closed-ball convolution witness, with both equations at twice the radius.
   `convolutionDirectImageWitness` and `convolutionProperSupportDirectImageWitness` give the
