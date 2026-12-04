@@ -4,6 +4,7 @@ import TDA.Topology.DirectionalLowerStar
 set_option autoImplicit false
 
 open Set
+open CategoryTheory AlgebraicTopology
 open scoped Matrix
 open TDA.Filtration.RationalAlpha
 open TDA.Filtration.RationalAlpha.SignedBoundary
@@ -63,6 +64,42 @@ noncomputable abbrev unitSquareACComplex := assembled good ccwAC good_boundary
 
 /-- The unit square triangulated along the diagonal from `(1,0)` to `(0,1)`. -/
 noncomputable abbrev unitSquareBDComplex := assembled bd ccwBD bd_boundary
+
+private theorem assembled_vertices_subset_unitSquare_range (T : Fin 2 → Fin 3 → Fin 4)
+    (ccw : CCW T) (hb : suppliedBoundary T = hullBoundary cycle) :
+    (assembled T ccw hb).vertices ⊆ Set.range unitSquareVertex := by
+  intro x hx
+  rw [Geometry.SimplicialComplex.mem_vertices] at hx
+  change {x} ∈ (labelComplex T).map (embedSite unitSquareSite) at hx
+  simp only [PreAbstractSimplicialComplex.map, Set.mem_image] at hx
+  obtain ⟨s, hs, hxs⟩ := hx
+  change s.image (embedSite unitSquareSite) = {x} at hxs
+  have hxmem : x ∈ s.image (embedSite unitSquareSite) := by
+    rw [hxs]
+    simp
+  obtain ⟨a, ha, hax⟩ := Finset.mem_image.mp hxmem
+  change s.Nonempty ∧ ∃ i, s ⊆ labelVertices (T i) at hs
+  obtain ⟨_, i, hsub⟩ := hs
+  obtain ⟨j, hja⟩ := mem_labelVertices.mp (hsub ha)
+  refine ⟨T i j, ?_⟩
+  calc
+    unitSquareVertex (T i j) = embedSite unitSquareSite a := by
+      rw [hja]
+      rfl
+    _ = x := hax
+
+private theorem assembled_vertices_finite (T : Fin 2 → Fin 3 → Fin 4)
+    (ccw : CCW T) (hb : suppliedBoundary T = hullBoundary cycle) :
+    Finite (Vertex (assembled T ccw hb)) := by
+  apply Set.Finite.to_subtype
+  exact (Set.finite_range unitSquareVertex).subset
+    (assembled_vertices_subset_unitSquare_range T ccw hb)
+
+/-- Both unit-square triangulations have finite vertex sets for the homology examples. -/
+theorem unitSquare_vertices_finite :
+    Finite (Vertex unitSquareACComplex) ∧ Finite (Vertex unitSquareBDComplex) := by
+  exact ⟨assembled_vertices_finite good ccwAC good_boundary,
+    assembled_vertices_finite bd ccwBD bd_boundary⟩
 
 /-- The common geometric sublevel at height `x + y ≤ 1`. -/
 abbrev unitSquareSublevelTriangle : Set Plane :=
@@ -253,5 +290,50 @@ theorem unitSquare_xPlusY_thresholdOne :
       unitSquareMidpoint ∉ (complex unitSquareACComplex (unitSquareVertex 2) 1).space := by
   exact ⟨ac_low_space, bd_low_space, geo good ccwAC good_boundary,
     geo bd ccwBD bd_boundary, midpoint_distinguishes⟩
+
+/-- The degree-zero integer singular homology comparison for the AC triangulation. -/
+noncomputable def unitSquareAC_integerHomologyComparison :
+    (lowerStarRealizationFiltration (K := unitSquareACComplex) (unitSquareVertex 2) ⋙
+      (AlgebraicTopology.singularHomologyFunctor (ModuleCat.{0} ℤ) 0).obj
+        (ModuleCat.of ℤ ℤ)) ≅
+      (geometricSublevelFiltration (K := unitSquareACComplex) (unitSquareVertex 2) ⋙
+        (AlgebraicTopology.singularHomologyFunctor (ModuleCat.{0} ℤ) 0).obj
+          (ModuleCat.of ℤ ℤ)) := by
+  letI : Finite (Vertex unitSquareACComplex) := unitSquare_vertices_finite.1
+  exact lowerStarHomologyComparison (K := unitSquareACComplex) (unitSquareVertex 2)
+    (ModuleCat.of ℤ ℤ) 0
+
+/-- The degree-zero integer singular homology comparison for the BD triangulation. -/
+noncomputable def unitSquareBD_integerHomologyComparison :
+    (lowerStarRealizationFiltration (K := unitSquareBDComplex) (unitSquareVertex 2) ⋙
+      (AlgebraicTopology.singularHomologyFunctor (ModuleCat.{0} ℤ) 0).obj
+        (ModuleCat.of ℤ ℤ)) ≅
+      (geometricSublevelFiltration (K := unitSquareBDComplex) (unitSquareVertex 2) ⋙
+        (AlgebraicTopology.singularHomologyFunctor (ModuleCat.{0} ℤ) 0).obj
+          (ModuleCat.of ℤ ℤ)) := by
+  letI : Finite (Vertex unitSquareBDComplex) := unitSquare_vertices_finite.2
+  exact lowerStarHomologyComparison (K := unitSquareBDComplex) (unitSquareVertex 2)
+    (ModuleCat.of ℤ ℤ) 0
+
+/-- At threshold `1`, both integer degree-zero comparison maps are induced by their
+realization inclusions into the geometric height sublevels. -/
+theorem unitSquare_integerDegreeZeroComparison_maps :
+    unitSquareAC_integerHomologyComparison.hom.app 1 =
+        ((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{0} ℤ) 0).obj
+          (ModuleCat.of ℤ ℤ)).map
+          ((lowerStarRealizationInclusionNatTrans (K := unitSquareACComplex)
+            (unitSquareVertex 2)).app 1) ∧
+    unitSquareBD_integerHomologyComparison.hom.app 1 =
+        ((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{0} ℤ) 0).obj
+          (ModuleCat.of ℤ ℤ)).map
+          ((lowerStarRealizationInclusionNatTrans (K := unitSquareBDComplex)
+            (unitSquareVertex 2)).app 1) := by
+  constructor
+  · letI : Finite (Vertex unitSquareACComplex) := unitSquare_vertices_finite.1
+    simp [unitSquareAC_integerHomologyComparison, lowerStarHomologyComparison_hom,
+      Functor.whiskerRight_app]
+  · letI : Finite (Vertex unitSquareBDComplex) := unitSquare_vertices_finite.2
+    simp [unitSquareBD_integerHomologyComparison, lowerStarHomologyComparison_hom,
+      Functor.whiskerRight_app]
 
 end TDA.Topology.DirectionalLowerStarExamples

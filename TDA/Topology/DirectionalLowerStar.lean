@@ -17,7 +17,7 @@ sublevels are the geometric lower-star subcomplexes, with tied vertices included
 
 namespace TDA.Topology.DirectionalLowerStar
 
-open CategoryTheory Convexity Geometry
+open CategoryTheory Convexity Geometry Limits
 open scoped Classical
 
 variable {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
@@ -39,22 +39,6 @@ private noncomputable def faceLabelEmbedding (K : Geometry.SimplicialComplex ℝ
   apply Subtype.val_injective
   exact congrArg (fun z : Vertex K => z.val) h
 
-/-- The labels in a geometric face, regarded as vertices of the complex. -/
-private noncomputable def faceLabels (K : Geometry.SimplicialComplex ℝ E) (s : Finset E)
-    (hs : s ∈ K.faces) : Finset (Vertex K) := by
-  classical
-  exact s.attach.map (faceLabelEmbedding K s hs)
-
-private theorem image_faceLabels (K : Geometry.SimplicialComplex ℝ E) (s : Finset E)
-    (hs : s ∈ K.faces) : (faceLabels K s hs).image Subtype.val = s := by
-  classical
-  unfold faceLabels
-  rw [Finset.map_eq_image, Finset.image_image]
-  change s.attach.image (fun x : s => (faceLabelEmbedding K s hs x).val) = s
-  rw [show (fun x : s => (faceLabelEmbedding K s hs x).val) = Subtype.val from rfl]
-  ext x
-  simp
-
 /-- The abstract face complex carried by the vertices of a geometric complex. -/
 noncomputable def labelComplex (K : Geometry.SimplicialComplex ℝ E) :
     PreAbstractSimplicialComplex (Vertex K) := by
@@ -69,21 +53,6 @@ noncomputable def labelComplex (K : Geometry.SimplicialComplex ℝ E) :
   refine ⟨ht, K.down_closed hs.2 (Finset.image_mono Subtype.val hts) ?_⟩
   rcases ht with ⟨v, hv⟩
   exact ⟨v.val, Finset.mem_image.mpr ⟨v, hv, rfl⟩⟩
-
-private theorem faceLabels_mem_labelComplex (K : Geometry.SimplicialComplex ℝ E)
-    (s : Finset E) (hs : s ∈ K.faces) : faceLabels K s hs ∈ labelComplex K := by
-  classical
-  change (faceLabels K s hs).Nonempty ∧
-    (faceLabels K s hs).image Subtype.val ∈ K.faces
-  constructor
-  · by_contra h
-    have h0 : faceLabels K s hs = ∅ := Finset.not_nonempty_iff_eq_empty.mp h
-    have hs0 : s = ∅ := by
-      rw [← image_faceLabels K s hs, h0]
-      simp
-    exact (K.nonempty_of_mem_faces hs).ne_empty hs0
-  · rw [image_faceLabels (K := K) (s := s) (hs := hs)]
-    exact hs
 
 /-- The closed lower-star subcomplex of the label complex at threshold `t`. -/
 noncomputable def labelSubcomplex (K : Geometry.SimplicialComplex ℝ E) (u : E) (t : ℝ) :
@@ -236,33 +205,32 @@ private theorem barycentricPoint_eq_iConvexComb [ConvexSpace ℝ E]
   change p.weights.sum (fun v w => w • v.val) = _
   rw [Convexity.iConvexComb_eq_sum]
 
-private theorem continuous_barycentricPoint [Finite (Vertex K)] :
+private theorem barycentricPoint_eq_affineMapMk [ConvexSpace ℝ E]
+    [IsModuleConvexSpace ℝ E] (p : StdSimplex ℝ (Vertex K)) :
+    barycentricPoint p =
+      StdSimplex.affineMapMk (R := ℝ) (Subtype.val : Vertex K → E) p := by
+  rw [barycentricPoint_eq_iConvexComb, StdSimplex.affineMapMk_apply]
+
+private theorem continuous_barycentricPoint :
     Continuous (fun p : GeometricRealization K => barycentricPoint p.val) := by
-  classical
-  let : Fintype (Vertex K) := Fintype.ofFinite _
-  have hsum : Continuous (fun w : Vertex K → ℝ => ∑ v : Vertex K, w v • v.val) := by
-    fun_prop
-  have hweights : Continuous fun p : GeometricRealization K =>
-      (p.val.weights : Vertex K → ℝ) :=
-    TDA.Topology.Realization.isEmbedding_weights.continuous
-  have hpoint (p : GeometricRealization K) :
-      barycentricPoint p.val = ∑ v : Vertex K, p.val.weights v • v.val := by
-    unfold barycentricPoint
-    rw [Finsupp.sum_fintype _ _ (by simp)]
-  convert hsum.comp hweights using 1
-  funext p
-  exact hpoint p
+  let _ : ConvexSpace ℝ E := Convexity.ConvexSpace.ofModule
+  let _ : IsModuleConvexSpace ℝ E := inferInstance
+  have hpoint : (fun p : GeometricRealization K => barycentricPoint p.val) =
+      fun p => StdSimplex.affineMapMk (R := ℝ) (Subtype.val : Vertex K → E) p.val := by
+    funext p
+    exact barycentricPoint_eq_affineMapMk p.val
+  rw [hpoint]
+  exact (Convexity.StdSimplex.continuous_of_affineMap
+    (StdSimplex.affineMapMk (R := ℝ) (Subtype.val : Vertex K → E))).comp
+      continuous_subtype_val
 
 /-- The barycentric map from the labelled realization to the ambient geometric space. -/
-noncomputable def barycentricMap [Finite (Vertex K)] : C(GeometricRealization K, E) := by
-  classical
-  letI : Fintype (Vertex K) := Fintype.ofFinite _
+noncomputable def barycentricMap : C(GeometricRealization K, E) := by
   exact ⟨fun p => barycentricPoint p.val, continuous_barycentricPoint⟩
 
-private theorem barycentricMap_mem_space [Finite (Vertex K)]
+private theorem barycentricMap_mem_space
     (p : GeometricRealization K) : barycentricMap p ∈ K.space := by
   classical
-  let : Fintype (Vertex K) := Fintype.ofFinite _
   let : ConvexSpace ℝ E := Convexity.ConvexSpace.ofModule
   let : IsModuleConvexSpace ℝ E := inferInstance
   let S : Finset E := p.val.weights.support.image Subtype.val
@@ -404,12 +372,13 @@ private theorem barycentricMap_injective [Finite (Vertex K)] :
   apply StdSimplex.ext
   exact hpw
 
-private theorem exists_preimage_barycentricMap [Finite (Vertex K)] {x : E}
-    (hx : x ∈ K.space) : ∃ p : GeometricRealization K, barycentricMap p = x := by
+private theorem exists_lift_ambientSimplex_to_vertices {s : Finset E}
+    (hs : s ∈ K.faces) (a : StdSimplex ℝ E)
+    (has : (a.weights.support : Set E) ⊆ s) :
+    ∃ q : StdSimplex ℝ (Vertex K), q.map Subtype.val = a ∧
+      q.weights.support.image Subtype.val = a.weights.support ∧
+      q.weights.support ∈ labelComplex K := by
   classical
-  let : Fintype (Vertex K) := Fintype.ofFinite _
-  obtain ⟨s, hs, hxs⟩ := Geometry.SimplicialComplex.mem_space_iff.mp hx
-  obtain ⟨a, has, hax⟩ := (mem_convexHull_iff (s : Set E) x).mp hxs
   have ha_vertices : (a.weights.support : Set E) ⊆ K.vertices := by
     intro y hy
     exact (faceLabelEmbedding K s hs ⟨y, has hy⟩).property
@@ -419,7 +388,7 @@ private theorem exists_preimage_barycentricMap [Finite (Vertex K)] {x : E}
     simpa only [StdSimplex.weights_map,
       Finsupp.mapDomain_support_of_injective Subtype.val_injective] using
       congrArg Finsupp.support hweights
-  have hsupport_subset : q.weights.support.image Subtype.val ⊆ s := by
+  have hsupport_subset : (q.weights.support.image Subtype.val : Set E) ⊆ s := by
     rw [hsupport]
     exact has
   have himage_nonempty : (q.weights.support.image Subtype.val).Nonempty := by
@@ -428,6 +397,14 @@ private theorem exists_preimage_barycentricMap [Finite (Vertex K)] {x : E}
   have hqface : q.weights.support ∈ labelComplex K := by
     change q.weights.support.Nonempty ∧ q.weights.support.image Subtype.val ∈ K.faces
     exact ⟨q.support_weights_nonempty, K.down_closed hs hsupport_subset himage_nonempty⟩
+  exact ⟨q, hqa, hsupport, hqface⟩
+
+private theorem exists_preimage_barycentricMap {x : E}
+    (hx : x ∈ K.space) : ∃ p : GeometricRealization K, barycentricMap p = x := by
+  classical
+  obtain ⟨s, hs, hxs⟩ := Geometry.SimplicialComplex.mem_space_iff.mp hx
+  obtain ⟨a, has, hax⟩ := (mem_convexHull_iff (s : Set E) x).mp hxs
+  obtain ⟨q, hqa, _, hqface⟩ := exists_lift_ambientSimplex_to_vertices hs a has
   refine ⟨⟨q, hqface⟩, ?_⟩
   change barycentricPoint q = x
   calc
@@ -435,7 +412,7 @@ private theorem exists_preimage_barycentricMap [Finite (Vertex K)] {x : E}
     _ = moment a := by rw [ambientSimplex, hqa]
     _ = x := hax
 
-theorem range_barycentricMap [Finite (Vertex K)] :
+theorem range_barycentricMap :
     Set.range (barycentricMap (K := K)) = K.space := by
   ext x
   constructor
@@ -466,7 +443,7 @@ private noncomputable def lowerStarRealizationInclusion (u : E) (t : ℝ) :
   TDA.Topology.Realization.incl (labelSubcomplex_le (K := K) u t)
 
 /-- The barycentric map from a lower-star realization to ambient space. -/
-noncomputable def lowerStarBarycentricMap (u : E) (t : ℝ) [Finite (Vertex K)] :
+noncomputable def lowerStarBarycentricMap (u : E) (t : ℝ) :
     C(LowerStarRealization (K := K) u t, E) :=
   (barycentricMap (K := K)).comp (lowerStarRealizationInclusion (K := K) u t)
 
@@ -530,11 +507,10 @@ private theorem complex_space_height_le (u : E) (t : ℝ) {x : E}
     height u x = height u (moment a) := by rw [hax]
     _ ≤ t := height_moment_le u t a hsupport
 
-private theorem lowerStarBarycentricMap_mem_space [Finite (Vertex K)]
+private theorem lowerStarBarycentricMap_mem_space
     (u : E) (t : ℝ) (p : LowerStarRealization (K := K) u t) :
     lowerStarBarycentricMap (K := K) u t p ∈ (complex K u t).space := by
   classical
-  let : Fintype (Vertex K) := Fintype.ofFinite _
   have hp := p.property
   change p.val.weights.support ∈ (labelComplex K).faces ∧
     (∀ v ∈ p.val.weights.support, height u v.val ≤ t) at hp
@@ -560,26 +536,11 @@ private theorem lowerStarBarycentricMap_mem_space [Finite (Vertex K)]
   exact hpoint.symm ▸
     (mem_convexHull_iff (s : Set E) (moment a)).2 ⟨a, (by intro y hy; exact hy), rfl⟩
 
-private theorem lowerStarBarycentricMap_height_le [Finite (Vertex K)]
+private theorem lowerStarBarycentricMap_height_le
     (u : E) (t : ℝ) (p : LowerStarRealization (K := K) u t) :
-    height u (lowerStarBarycentricMap (K := K) u t p) ≤ t := by
-  classical
-  let : Fintype (Vertex K) := Fintype.ofFinite _
-  have hp := p.property
-  change p.val.weights.support ∈ (labelComplex K).faces ∧
-    (∀ v ∈ p.val.weights.support, height u v.val ≤ t) at hp
-  let a := ambientSimplex p.val
-  have hvertices : ∀ y ∈ a.weights.support, height u y ≤ t := by
-    intro y hy
-    change y ∈ (ambientSimplex p.val).weights.support at hy
-    rw [ambientSimplex_support] at hy
-    obtain ⟨v, hv, rfl⟩ := Finset.mem_image.mp hy
-    exact hp.2 v hv
-  have hpoint : barycentricPoint p.val = moment a := (moment_ambientSimplex p.val).symm
-  calc
-    height u (lowerStarBarycentricMap (K := K) u t p) = height u (barycentricPoint p.val) := rfl
-    _ = height u (moment a) := congrArg (height u) hpoint
-    _ ≤ t := height_moment_le u t a hvertices
+    height u (lowerStarBarycentricMap (K := K) u t p) ≤ t :=
+  complex_space_height_le (K := K) u t
+    (lowerStarBarycentricMap_mem_space (K := K) u t p)
 
 private def lowVertices (u : E) (t : ℝ) : Set (Vertex K) :=
   {v | height u v.val ≤ t}
@@ -783,7 +744,7 @@ private theorem stdSimplex_restrict_eq_self {V : Type*} (w : StdSimplex ℝ V)
   rw [StdSimplex.weights_restrict, htotal, hfilter]
   simp
 
-private noncomputable def lowerStarIntoSublevel [Finite (Vertex K)] (u : E) (t : ℝ) :
+private noncomputable def lowerStarIntoSublevel (u : E) (t : ℝ) :
     C(LowerStarRealization (K := K) u t, GeometricSublevel (K := K) u t) :=
   ⟨fun p => ⟨lowerStarBarycentricMap (K := K) u t p,
       complex_space_subset (K := K) u t (lowerStarBarycentricMap_mem_space (K := K) u t p),
@@ -893,7 +854,7 @@ noncomputable def lowerStarRealizationHomotopyEquiv [Finite (Vertex K)] (u : E) 
       apply Subtype.ext
       exact H.map_one_left x
 
-private theorem labelSubcomplex_mono [Finite (Vertex K)] (u : E) {s t : ℝ}
+private theorem labelSubcomplex_mono (u : E) {s t : ℝ}
     (hst : s ≤ t) : labelSubcomplex K u s ≤ labelSubcomplex K u t := by
   intro a ha
   change a ∈ (labelComplex K).faces ∧
@@ -908,7 +869,7 @@ private noncomputable def geometricSublevelInclusion (u : E) {s t : ℝ} (hst : 
     continuous_subtype_val.subtype_mk _⟩
 
 /-- The closed lower-star realizations and their inclusion maps over the real threshold order. -/
-noncomputable def lowerStarRealizationFiltration [Finite (Vertex K)] (u : E) :
+noncomputable def lowerStarRealizationFiltration (u : E) :
     ℝ ⥤ TopCat.{u} where
   obj t := TopCat.of (LowerStarRealization (K := K) u t)
   map f := TopCat.ofHom
@@ -936,7 +897,7 @@ noncomputable def geometricSublevelFiltration (u : E) : ℝ ⥤ TopCat.{u} where
     rfl
 
 /-- The natural inclusion from each lower-star realization into its geometric height sublevel. -/
-noncomputable def lowerStarRealizationInclusionNatTrans [Finite (Vertex K)] (u : E) :
+noncomputable def lowerStarRealizationInclusionNatTrans (u : E) :
     lowerStarRealizationFiltration (K := K) u ⟶
       geometricSublevelFiltration (K := K) u where
   app t := TopCat.ofHom (lowerStarIntoSublevel (K := K) u t)
@@ -946,24 +907,28 @@ noncomputable def lowerStarRealizationInclusionNatTrans [Finite (Vertex K)] (u :
     apply Subtype.ext
     rfl
 
+@[simp]
+theorem lowerStarRealizationHomotopyEquiv_toFun_eq_inclusion
+    [Finite (Vertex K)] (u : E) (t : ℝ) :
+    TopCat.ofHom (lowerStarRealizationHomotopyEquiv (K := K) u t).toFun =
+      (lowerStarRealizationInclusionNatTrans (K := K) u).app t := rfl
+
 private theorem singularHomologyMap_isIso_of_homotopyEquiv
-    (k : Type u) [Field k] (n : ℕ) {X Y : Type u}
+    {C : Type*} [Category C] [HasCoproducts.{u} C] [Preadditive C]
+    [CategoryWithHomology C] (R : C) (n : ℕ) {X Y : Type u}
     [TopologicalSpace X] [TopologicalSpace Y]
     (e : ContinuousMap.HomotopyEquiv X Y) :
-    IsIso (((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{u} k) n).obj
-      (ModuleCat.of k k)).map (TopCat.ofHom e.toFun)) := by
-  let H := ((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{u} k) n).obj
-    (ModuleCat.of k k))
+    IsIso (((AlgebraicTopology.singularHomologyFunctor C n).obj R).map
+      (TopCat.ofHom e.toFun)) := by
+  let H := (AlgebraicTopology.singularHomologyFunctor C n).obj R
   let i : TopCat.of.{u} X ⟶ TopCat.of.{u} Y := TopCat.ofHom e.toFun
   let r : TopCat.of.{u} Y ⟶ TopCat.of.{u} X := TopCat.ofHom e.invFun
   have hleft : H.map (i ≫ r) = H.map (𝟙 _) := by
     obtain ⟨h⟩ := e.left_inv
-    exact TopCat.Homotopy.congr_homologyMap_singularChainComplexFunctor
-      h (ModuleCat.of k k) n
+    exact TopCat.Homotopy.congr_homologyMap_singularChainComplexFunctor h R n
   have hright : H.map (r ≫ i) = H.map (𝟙 _) := by
     obtain ⟨h⟩ := e.right_inv
-    exact TopCat.Homotopy.congr_homologyMap_singularChainComplexFunctor
-      h (ModuleCat.of k k) n
+    exact TopCat.Homotopy.congr_homologyMap_singularChainComplexFunctor h R n
   refine ⟨⟨H.map r, ?_, ?_⟩⟩
   · calc
       H.map i ≫ H.map r = H.map (i ≫ r) := (H.map_comp i r).symm
@@ -975,21 +940,19 @@ private theorem singularHomologyMap_isIso_of_homotopyEquiv
       _ = 𝟙 _ := H.map_id _
 
 /-- The inclusion induces a natural isomorphism on singular homology in every degree. -/
-noncomputable def lowerStarHomologyComparison [Finite (Vertex K)] (u : E) (k : Type u)
-    [Field k] (n : ℕ) :
+noncomputable def lowerStarHomologyComparison [Finite (Vertex K)] (u : E)
+    {C : Type*} [Category C] [HasCoproducts.{u} C] [Preadditive C]
+    [CategoryWithHomology C] (R : C) (n : ℕ) :
     (lowerStarRealizationFiltration (K := K) u ⋙
-      (AlgebraicTopology.singularHomologyFunctor (ModuleCat.{u} k) n).obj
-        (ModuleCat.of k k)) ≅
+      (AlgebraicTopology.singularHomologyFunctor C n).obj R) ≅
       (geometricSublevelFiltration (K := K) u ⋙
-        (AlgebraicTopology.singularHomologyFunctor (ModuleCat.{u} k) n).obj
-          (ModuleCat.of k k)) := by
-  let H := ((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{u} k) n).obj
-    (ModuleCat.of k k))
+        (AlgebraicTopology.singularHomologyFunctor C n).obj R) := by
+  let H := (AlgebraicTopology.singularHomologyFunctor C n).obj R
   let α := Functor.whiskerRight
     (lowerStarRealizationInclusionNatTrans (K := K) u) H
   have hα (t : ℝ) : IsIso (α.app t) := by
     dsimp [α]
-    exact singularHomologyMap_isIso_of_homotopyEquiv k n
+    exact singularHomologyMap_isIso_of_homotopyEquiv R n
       (lowerStarRealizationHomotopyEquiv (K := K) u t)
   letI : ∀ t, IsIso (α.app t) := hα
   letI := NatIso.isIso_of_isIso_app α
@@ -997,40 +960,26 @@ noncomputable def lowerStarHomologyComparison [Finite (Vertex K)] (u : E) (k : T
 
 /-- The homology isomorphism is induced by the natural inclusion of realizations. -/
 @[simp]
-theorem lowerStarHomologyComparison_hom [Finite (Vertex K)] (u : E) (k : Type u)
-    [Field k] (n : ℕ) :
-    (lowerStarHomologyComparison (K := K) u k n).hom =
+theorem lowerStarHomologyComparison_hom [Finite (Vertex K)] (u : E)
+    {C : Type*} [Category C] [HasCoproducts.{u} C] [Preadditive C]
+    [CategoryWithHomology C] (R : C) (n : ℕ) :
+    (lowerStarHomologyComparison (K := K) u R n).hom =
       Functor.whiskerRight (lowerStarRealizationInclusionNatTrans (K := K) u)
-        ((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{u} k) n).obj
-          (ModuleCat.of k k)) := rfl
+        ((AlgebraicTopology.singularHomologyFunctor C n).obj R) := rfl
 
 
 private theorem exists_preimage_lowerStarBarycentricMap [Finite (Vertex K)]
     (u : E) (t : ℝ) {x : E} (hx : x ∈ (complex K u t).space) :
     ∃ p : LowerStarRealization (K := K) u t, lowerStarBarycentricMap u t p = x := by
   classical
-  let : Fintype (Vertex K) := Fintype.ofFinite _
   obtain ⟨s, hsComplex, hxs⟩ := Geometry.SimplicialComplex.mem_space_iff.mp hx
   obtain ⟨hs, hvertices⟩ := (mem_complex_iff K u t s).mp hsComplex
   obtain ⟨a, has, hax⟩ := (mem_convexHull_iff (s : Set E) x).mp hxs
-  have ha_vertices : (a.weights.support : Set E) ⊆ K.vertices := by
-    intro y hy
-    exact (faceLabelEmbedding K s hs ⟨y, has hy⟩).property
-  obtain ⟨q, hqa⟩ := (mem_range_map_val K.vertices a).2 ha_vertices
-  have hweights := congrArg StdSimplex.weights hqa
-  have hsupport : q.weights.support.image Subtype.val = a.weights.support := by
-    simpa only [StdSimplex.weights_map,
-      Finsupp.mapDomain_support_of_injective Subtype.val_injective] using
-      congrArg Finsupp.support hweights
-  have hsupport_subset : q.weights.support.image Subtype.val ⊆ s := by
+  obtain ⟨q, hqa, hsupport, hqcomplex⟩ :=
+    exists_lift_ambientSimplex_to_vertices hs a has
+  have hsupport_subset : (q.weights.support.image Subtype.val : Set E) ⊆ s := by
     rw [hsupport]
     exact has
-  have himage_nonempty : (q.weights.support.image Subtype.val).Nonempty := by
-    rcases q.support_weights_nonempty with ⟨v, hv⟩
-    exact ⟨v.val, Finset.mem_image.mpr ⟨v, hv, rfl⟩⟩
-  have hqcomplex : q.weights.support ∈ labelComplex K := by
-    change q.weights.support.Nonempty ∧ q.weights.support.image Subtype.val ∈ K.faces
-    exact ⟨q.support_weights_nonempty, K.down_closed hs hsupport_subset himage_nonempty⟩
   have hqheight : ∀ v ∈ q.weights.support, height u v.val ≤ t := by
     intro v hv
     exact hvertices v.val (hsupport_subset (Finset.mem_image.mpr ⟨v, hv, rfl⟩))

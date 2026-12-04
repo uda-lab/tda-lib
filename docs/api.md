@@ -91,11 +91,17 @@ finitely many vertices, `range_barycentricMap` and `barycentricHomeomorph` ident
 barycentric realization with the geometric support. `faceHeight_le_iff` and `mem_complex_iff`
 characterize the closed lower-star subcomplex, while `mem_labelSubcomplex_iff` gives the
 corresponding labelled-face criterion. `lowerStarRealizationHomotopyEquiv` compares its
-realization with the geometric height sublevel. `lowerStarHomologyComparison` is the natural
-isomorphism on singular homology in every degree over a field; its maps are induced by the
+realization with the geometric height sublevel;
+`lowerStarRealizationHomotopyEquiv_toFun_eq_inclusion` identifies its forward map with the
+inclusion. `lowerStarHomologyComparison` gives the natural isomorphism on singular homology in
+every degree for a category `C` with category, coproduct, preadditive and
+`CategoryWithHomology` instances, and any coefficient object `R : C`. Its maps are induced by the
 inclusions, as stated by `lowerStarHomologyComparison_hom`.
 `TDA.Topology.DirectionalLowerStarExamples.unitSquare_xPlusY_thresholdOne` checks both square
 diagonals: the lower-star carriers differ, while their geometric sublevels agree.
+`unitSquare_integerDegreeZeroComparison_maps` specializes both degree-zero comparisons to integer
+coefficients and identifies the maps at threshold `1` with the induced inclusion maps;
+`unitSquare_vertices_finite` supplies the finite vertex instances for the two triangulations.
 
 ### Capped centred height-map pairs
 

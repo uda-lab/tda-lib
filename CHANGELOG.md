@@ -26,12 +26,16 @@ cross-version compatibility promise.
 - `TDA.Topology.DirectionalLowerStar` defines closed geometric lower-star subcomplexes for
   linear height functions, including tied vertices. `mem_labelSubcomplex_iff`,
   `faceHeight_le_iff` and `mem_complex_iff` characterize the closed faces; `range_barycentricMap`
-  identifies the barycentric realization with the geometric support. With finitely many vertices,
-  `lowerStarRealizationHomotopyEquiv` compares each lower-star realization with the geometric
-  sublevel. `lowerStarHomologyComparison` and `lowerStarHomologyComparison_hom` give the natural
-  singular homology isomorphism induced by the inclusions. The unit-square theorem
-  `unitSquare_xPlusY_thresholdOne` checks that the two diagonal lower-star carriers differ while
-  their geometric sublevels agree.
+  identifies the barycentric realization with the geometric support.
+  For complexes with finitely many vertices, `lowerStarRealizationHomotopyEquiv` compares each
+  lower-star realization with the geometric sublevel, and
+  `lowerStarRealizationHomotopyEquiv_toFun_eq_inclusion` identifies its forward map with the
+  inclusion. `lowerStarHomologyComparison` and `lowerStarHomologyComparison_hom` give the natural
+  singular homology isomorphism for a coefficient object in any category meeting the singular
+  homology functor's hypotheses. The unit-square theorem `unitSquare_xPlusY_thresholdOne` checks
+  that the two diagonal lower-star carriers differ while their geometric sublevels agree;
+  `unitSquare_vertices_finite` records the finite vertex sets, and
+  `unitSquare_integerDegreeZeroComparison_maps` checks the degree-zero comparison maps over `ℤ`.
 
 - `Graph.homologyComponentEquiv` identifies degree-zero homology of a finite graph complex
   with the free module on connected components, and `homologyComponentEquiv_vertex` gives the

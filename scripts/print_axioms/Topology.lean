@@ -803,3 +803,8 @@ import TDA
 
 -- Unit-square comparison fixture.
 #print axioms TDA.Topology.DirectionalLowerStarExamples.unitSquare_xPlusY_thresholdOne
+
+-- Additional directional lower-star map and integer comparison results.
+#print axioms TDA.Topology.DirectionalLowerStar.lowerStarRealizationHomotopyEquiv_toFun_eq_inclusion
+#print axioms TDA.Topology.DirectionalLowerStarExamples.unitSquare_vertices_finite
+#print axioms TDA.Topology.DirectionalLowerStarExamples.unitSquare_integerDegreeZeroComparison_maps
