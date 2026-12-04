@@ -81,12 +81,11 @@ private theorem assembled_vertices_finite (T : Fin 2 → Fin 3 → Fin 4)
     (ccw : CCW T) (hb : suppliedBoundary T = hullBoundary cycle) :
     Finite (Vertex (assembled T ccw hb)) := by
   have hfaces : Set.Finite (assembled T ccw hb).faces := by
-    unfold assembled certifiedComplex geometricComplex
-    change Set.Finite
-      ((labelComplex T).faces.image fun s => s.image (embedSite unitSquareSite))
-    rw [faces_eq_finset]
-    exact (Finset.finite_toSet (faceFinset T)).image
-      (fun s => Finset.image (embedSite unitSquareSite) s)
+    rw [show (assembled T ccw hb).faces =
+      ((faceFinset T).image (pointVertices unitSquareSite) : Set (Finset Plane)) by
+        unfold assembled certifiedComplex
+        exact geometric_faces_finite unitSquareSite site_inj T ccw _]
+    exact Finset.finite_toSet _
   letI : Finite (TDA.Simplicial.TotalFace
       (assembled T ccw hb).toPreAbstractSimplicialComplex) := hfaces.to_subtype
   exact finite_vertices_of_finite_faces (assembled T ccw hb)

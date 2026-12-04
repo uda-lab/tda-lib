@@ -359,7 +359,7 @@ end Geometric
 
 section Directional
 
-variable [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+variable [SeminormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- The linear height in direction `u`. -/
 def height (u : E) (x : E) : ℝ := inner ℝ u x
@@ -553,6 +553,10 @@ private theorem exists_low_weight (u : E) (t : ℝ)
     exact hp
   exact not_lt_of_ge hheight (height_moment_gt u t a hstrict)
 
+section Homotopy
+
+variable [T2Space K.space]
+
 private noncomputable def sublevelRealization [Finite (Vertex K)] (u : E) (t : ℝ) :
     C(GeometricSublevel (K := K) u t, GeometricRealization K) := by
   let e := barycentricHomeomorph (K := K)
@@ -598,6 +602,7 @@ private theorem restrictedSimplex_support_subset [Finite (Vertex K)] (u : E) (t 
 private noncomputable def retainedWeight (u : E) (t : ℝ) (p : StdSimplex ℝ (Vertex K)) : ℝ :=
   (p.weights.filter (· ∈ lowVertices (K := K) u t)).sum fun _ w => w
 
+omit [T2Space K.space] in
 private theorem retainedWeight_eq_sum [Fintype (Vertex K)] (u : E) (t : ℝ)
     (p : StdSimplex ℝ (Vertex K)) :
     retainedWeight (K := K) u t p =
@@ -826,6 +831,7 @@ noncomputable def lowerStarRealizationHomotopyEquiv [Finite (Vertex K)] (u : E) 
       apply Subtype.ext
       exact H.map_one_left x
 
+omit [T2Space K.space] in
 private theorem labelSubcomplex_mono (u : E) {s t : ℝ}
     (hst : s ≤ t) : labelSubcomplex K u s ≤ labelSubcomplex K u t := by
   intro a ha
@@ -840,6 +846,7 @@ private noncomputable def geometricSublevelInclusion (u : E) {s t : ℝ} (hst : 
   ⟨fun x => ⟨x.val, x.property.1, x.property.2.trans hst⟩,
     continuous_subtype_val.subtype_mk _⟩
 
+omit [T2Space K.space] in
 /-- The closed lower-star realizations and their inclusion maps over the real threshold order. -/
 noncomputable def lowerStarRealizationFiltration (u : E) :
     ℝ ⥤ TopCat.{u} where
@@ -855,6 +862,7 @@ noncomputable def lowerStarRealizationFiltration (u : E) :
     ext p v
     rfl
 
+omit [T2Space K.space] in
 /-- The ambient geometric height sublevels and their inclusion maps. -/
 noncomputable def geometricSublevelFiltration (u : E) : ℝ ⥤ TopCat.{u} where
   obj t := TopCat.of (GeometricSublevel (K := K) u t)
@@ -868,6 +876,7 @@ noncomputable def geometricSublevelFiltration (u : E) : ℝ ⥤ TopCat.{u} where
     ext x
     rfl
 
+omit [T2Space K.space] in
 /-- The natural inclusion from each lower-star realization into its geometric height sublevel. -/
 noncomputable def lowerStarRealizationInclusionNatTrans (u : E) :
     lowerStarRealizationFiltration (K := K) u ⟶
@@ -885,6 +894,7 @@ theorem lowerStarRealizationHomotopyEquiv_toFun_eq_inclusion
     TopCat.ofHom (lowerStarRealizationHomotopyEquiv (K := K) u t).toFun =
       (lowerStarRealizationInclusionNatTrans (K := K) u).app t := rfl
 
+omit [T2Space K.space] in
 private theorem singularHomologyMap_isIso_of_homotopyEquiv
     {C : Type*} [Category C] [HasCoproducts.{u} C] [Preadditive C]
     [CategoryWithHomology C] (R : C) (n : ℕ) {X Y : Type u}
@@ -939,6 +949,7 @@ theorem lowerStarHomologyComparison_hom [Finite (Vertex K)] (u : E)
       Functor.whiskerRight (lowerStarRealizationInclusionNatTrans (K := K) u)
         ((AlgebraicTopology.singularHomologyFunctor C n).obj R) := rfl
 
+end Homotopy
 
 private theorem exists_preimage_lowerStarBarycentricMap
     (u : E) (t : ℝ) {x : E} (hx : x ∈ (complex K u t).space) :
@@ -982,13 +993,27 @@ private theorem lowerStarBarycentricMap_injective (u : E) (t : ℝ) :
 /-- The lower-star realization is homeomorphic to the corresponding geometric subcomplex. -/
 noncomputable def lowerStarBarycentricHomeomorph
     (u : E) (t : ℝ)
-    [Finite (TDA.Simplicial.TotalFace (labelSubcomplex K u t))] :
+    [Finite (TDA.Simplicial.TotalFace (labelSubcomplex K u t))]
+    [T2Space (complex K u t).space] :
     LowerStarRealization (K := K) u t ≃ₜ (complex K u t).space := by
   let : CompactSpace (LowerStarRealization (K := K) u t) :=
     compactSpace_realization (labelSubcomplex K u t)
-  exact ((lowerStarBarycentricMap (K := K) u t).continuous.isClosedEmbedding
-    (lowerStarBarycentricMap_injective (K := K) u t)).toIsEmbedding.toHomeomorph.trans
-      (Homeomorph.setCongr (range_lowerStarBarycentricMap (K := K) u t))
+  let f : C(LowerStarRealization (K := K) u t, (complex K u t).space) :=
+    ⟨fun p => ⟨lowerStarBarycentricMap (K := K) u t p,
+      lowerStarBarycentricMap_mem_space (K := K) u t p⟩,
+      (lowerStarBarycentricMap (K := K) u t).continuous.subtype_mk _⟩
+  have hf : Function.Bijective f := by
+    constructor
+    · intro p q hpq
+      exact lowerStarBarycentricMap_injective (K := K) u t (congrArg Subtype.val hpq)
+    · intro x
+      have hxrange : x.val ∈ Set.range (lowerStarBarycentricMap (K := K) u t) :=
+        ((Set.ext_iff.mp (range_lowerStarBarycentricMap (K := K) u t) x.val).mpr
+          x.property)
+      obtain ⟨p, hp⟩ := hxrange
+      exact ⟨p, Subtype.ext hp⟩
+  exact Continuous.homeoOfEquivCompactToT2
+    (f := Equiv.ofBijective f hf) f.continuous
 
 end Directional
 
