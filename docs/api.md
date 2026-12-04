@@ -83,6 +83,16 @@ Namespaces containing `Examples` are for demonstrations, not the main consumer A
 | `TDA.Sheaf` / `TDA.Sheaf.ClientExamples` | `isOpen_of_isOpen_generateFrom_orthant`, `isOpen_generateFrom_orthant`, `inferInstance_eq_generateFrom`; `ephemeral_orthantBasis_iff_two`, `isZero_orthantQ_iff_two`, `isZero_orthantQ_iff_structureMap`; `q2`, `q2_strictMono`, `Jc`, `Jco`, `stratum_q2_three`, `intervalSet_q2_Jc`, `half_mem_intervalSet_q2_Jc`, `two_notMem_intervalSet_q2_Jc`, `finrank_stalk_Jc_half_of_mem`, `finrank_stalk_Jc_two_of_notMem`, `decidableMemJc`, `finrank_stalk_Jc_half`, `finrank_stalk_Jc_two`, `finrank_stalk_extension_interval_isTrue`, `finrank_stalk_extension_interval_classical`, `barcode_sections_extension_Jc`, `barcode_sections_barcodeSheaf_Jc_Jco`, `isConstructible_Jc`, `gradedBarcode_singleFunctor_Jc`, `ext_representable_extension_Jc`; `isIso_baseChange_id_realLine`, `realLine_eq`, `isGE_isLE_T_one`, `TCompOneOne` | Fixtures written as a client writes them: public declarations and library instances, decidability supplied explicitly; the only local instances are `HasDerivedCategory.standard`, `hasExt_sheaf_realLine` and `hasExt_diagram`. See [Sheaf statements as a client writes them](#sheaf-statements-as-a-client-writes-them). |
 | `TDA.Sheaf` / `TDA.Sheaf.BandCompositionUnit` | `BandConvolution.pr₁₂_q_add_zero`, `TCompCounitNT`, `TCompCounitNT_app`, `TCompCounitNT_eq`, `whiskerRight_T0Iso_inv_TCompCounitNT`, `TComp_hom_TCompRestr`, `whiskerRight_T0Iso_inv_TComp_hom`, `TCompOfEq_zero_left_hom`, `whiskerLeft_T0Iso_inv_TComp_hom`, `TCompOfEq_zero_right_hom`, `restr_eqToHom`, `hcomp_aug_TComp_hom`; `compIsoB_TCompOfEq_zero_left_hom`, `compIsoB_TCompOfEq_zero_right_hom` | `0 ≤ a`, `0 ≤ b` for the composition isomorphism, `c ≤ d` and `c = c'` for `restr_eqToHom`; `k : Type` a ring; derived category structures on `ℝ`, every `D a`, every `Z a b`, `pt` and every `[u, v]` as instance arguments. See [Unit laws of the composition isomorphism](#unit-laws-of-the-composition-isomorphism). |
 
+### Directional lower-star homology
+
+`TDA.Topology.DirectionalLowerStar` defines the linear height, its maximum on each finite face,
+and the closed lower-star subcomplex, including vertices tied at the threshold. For a complex with
+finitely many vertices, `lowerStarRealizationHomotopyEquiv` compares its lower-star realization
+with the geometric height sublevel. `lowerStarHomologyComparison` is the natural isomorphism on
+singular homology in every degree over a field; its maps are induced by the inclusions.
+`TDA.Topology.DirectionalLowerStarExamples.unitSquare_xPlusY_thresholdOne` checks both square
+diagonals: the lower-star carriers differ, while their geometric sublevels agree.
+
 ### Capped centred height-map pairs
 
 `TDA.Mapper.RefinementHomologyCappedMapPair` adds direct stage maps, their strict naturality and

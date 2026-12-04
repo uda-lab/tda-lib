@@ -23,6 +23,12 @@ cross-version compatibility promise.
   `twoBirths_interleave_at_two`, `twoBirths_do_not_interleave_at_zero` and
   `twoBirths_distance_is_two` state the checks.
 
+- `TDA.Topology.DirectionalLowerStar` defines closed geometric lower-star subcomplexes for
+  linear height functions, including tied vertices. With finitely many vertices, the realization
+  inclusion into each geometric sublevel is a homotopy equivalence, and the induced singular
+  homology maps form a natural isomorphism in the threshold. The unit-square fixture checks that
+  the two diagonal lower-star carriers differ while their geometric sublevels agree.
+
 - `Graph.homologyComponentEquiv` identifies degree-zero homology of a finite graph complex
   with the free module on connected components, and `homologyComponentEquiv_vertex` gives the
   image of each vertex class. `complex_eq_mathlib_ofSimpleGraph` relates the graph complex to
