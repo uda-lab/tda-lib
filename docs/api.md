@@ -1262,13 +1262,19 @@ identifies the descended distance on representatives. These statements include t
 presentations and `n = 0`.
 
 For `n > 0`, a nonempty finite family `f : Fin m → Fin n → ℝ` defines the upper set
-`finiteUpsetSupport f` and its indicator module `finiteUpsetModule k f`. For births `a` and `b`,
-`finiteUpsetPairCost` is `max 0 (max_i (b i - a i))`; `directedFiniteUpsetCost` takes, for
+`finiteUpsetSupport f` and, for a ring `k`, its indicator module `finiteUpsetModule k f`. For births
+`a` and `b`, `finiteUpsetPairCost` is `max 0 (max_i (b i - a i))`; `directedFiniteUpsetCost` takes, for
 each birth in the source family, the minimum cost to a target birth, then the maximum over the
 source. `finiteUpsetInterleavingBound` is the maximum of the two directed costs.
-Over a field, `finiteUpsetCoordinateInterleaving_iff` identifies an interleaving at `r` with this
-bound being at most `r`, and `coordinateInterleavingDistance_finiteUpsetModule_eq` proves the bound
-is attained. Repeated births are allowed; they do not change the generated supports or costs.
+`finiteUpsetPairCost_le_iff` and `directedFiniteUpsetCost_le_iff` characterize the costs by
+coordinate inequalities. `mem_finiteUpsetSupport_iff` and
+`mem_shiftedFiniteUpsetSupport_iff` describe membership, while
+`finiteUpsetInterleavingBound_le_iff_supports` characterizes the symmetric bound by the two
+support inclusions. Over a field, `finiteUpsetCoordinateInterleaving_iff` identifies an
+interleaving at `r` with this bound being at most `r`; applying the iff at the bound gives an
+interleaving there. `coordinateInterleavingDistance_finiteUpsetModule_eq` proves the extended
+distance equals the bound. Repeated births are allowed; they do not change the generated supports
+or costs.
 `FiniteUpsetInterleavingExamples` checks directed costs `0` and `2` for a two-birth family and the
 origin, interleaving at `2`, non-interleaving at `0`, and distance `2`. The fixture inputs are
 `twoBirths` and `originBirth`; `twoBirths_directed_costs`, `twoBirths_interleave_at_two`,

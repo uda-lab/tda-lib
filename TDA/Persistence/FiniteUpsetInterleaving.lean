@@ -25,7 +25,7 @@ private theorem finiteUpsetSupport_ordConnected {m : ℕ} (f : Fin m → Fin n �
   simpa [finiteUpsetSupport] using generatedSupport_ordConnected f
 
 /-- The indicator module of a finitely generated coordinate upper set. -/
-noncomputable def finiteUpsetModule (k : Type u) [Field k] {m : ℕ}
+noncomputable def finiteUpsetModule (k : Type u) [Ring k] {m : ℕ}
     (f : Fin m → Fin n → ℝ) : PModule.{u, 0, u} k (Fin n → ℝ) :=
   SupportInterval.module (finiteUpsetSupport f)
     (finiteUpsetSupport_ordConnected f)
@@ -42,13 +42,6 @@ private theorem shiftedFiniteUpsetSupport_ordConnected {m : ℕ} (r : ℝ≥0)
   intro p hp q hq x hx
   obtain ⟨i, hi⟩ := hp
   exact ⟨i, hi.trans ((CoordinateShift.translation r).monotone' hx.1)⟩
-
-private theorem shift_finiteUpsetModule_eq (k : Type u) [Field k] {m : ℕ}
-    (r : ℝ≥0) (f : Fin m → Fin n → ℝ) :
-    (CoordinateShift.shift r).obj (finiteUpsetModule k f) =
-      SupportInterval.module (shiftedFiniteUpsetSupport r f)
-        (shiftedFiniteUpsetSupport_ordConnected r f) := by
-  rfl
 
 /-- The positive coordinatewise separation from one birth to another. -/
 def finiteUpsetPairCost (hn : 0 < n) (a b : Fin n → ℝ) : ℝ≥0 :=
@@ -132,12 +125,6 @@ private theorem finiteUpsetSupport_upper {m : ℕ} (f : Fin m → Fin n → ℝ)
   obtain ⟨i, hi⟩ := hp
   exact ⟨i, hi.trans hpq⟩
 
-private theorem shiftedFiniteUpsetSupport_upper {m : ℕ} (r : ℝ≥0)
-    (f : Fin m → Fin n → ℝ) {p q : Fin n → ℝ}
-    (hp : p ∈ shiftedFiniteUpsetSupport r f) (hpq : p ≤ q) :
-    q ∈ shiftedFiniteUpsetSupport r f :=
-  finiteUpsetSupport_upper f hp ((CoordinateShift.translation r).monotone' hpq)
-
 private theorem directedFiniteUpsetCost_le_iff_support_subset {m l : ℕ}
     (hn : 0 < n) (hm : 0 < m) (hl : 0 < l) (r : ℝ≥0)
     (f : Fin m → Fin n → ℝ) (g : Fin l → Fin n → ℝ) :
@@ -210,25 +197,13 @@ private noncomputable def finiteUpsetForwardMap {m l : ℕ} (k : Type u) [Field 
     (finiteUpsetSupport_ordConnected f) (shiftedFiniteUpsetSupport_ordConnected r g)
     (fun p q hpq hp => finiteUpsetSupport_upper f hp hpq) hfg
 
-private noncomputable def finiteUpsetReverseMap {m l : ℕ} (k : Type u) [Field k]
-    (r : ℝ≥0) (f : Fin m → Fin n → ℝ) (g : Fin l → Fin n → ℝ)
-    (hgf : ∀ p, p ∈ finiteUpsetSupport g → p ∈ shiftedFiniteUpsetSupport r f) :
-    finiteUpsetModule k g ⟶ (CoordinateShift.shift r).obj (finiteUpsetModule k f) := by
-  change SupportInterval.module (finiteUpsetSupport g)
-      (finiteUpsetSupport_ordConnected g) ⟶
-    SupportInterval.module (shiftedFiniteUpsetSupport r f)
-      (shiftedFiniteUpsetSupport_ordConnected r f)
-  exact supportInclusionMap (finiteUpsetSupport g) (shiftedFiniteUpsetSupport r f)
-    (finiteUpsetSupport_ordConnected g) (shiftedFiniteUpsetSupport_ordConnected r f)
-    (fun p q hpq hp => finiteUpsetSupport_upper g hp hpq) hgf
-
 private theorem finiteUpsetForwardReverse_eq {m l : ℕ} (k : Type u) [Field k]
     (r : ℝ≥0) (f : Fin m → Fin n → ℝ) (g : Fin l → Fin n → ℝ)
     (hfg : ∀ p, p ∈ finiteUpsetSupport f → p ∈ shiftedFiniteUpsetSupport r g)
     (hgf : ∀ p, p ∈ finiteUpsetSupport g → p ∈ shiftedFiniteUpsetSupport r f)
     (p : Fin n → ℝ) :
     (finiteUpsetForwardMap k r f g hfg).app p ≫
-        (finiteUpsetReverseMap k r f g hgf).app (CoordinateShift.translation r p) =
+        (finiteUpsetForwardMap k r g f hgf).app (CoordinateShift.translation r p) =
       structureMap (finiteUpsetModule k f) (CoordinateInterleaving.twice_le r p) := by
   classical
   let forward := supportInclusionMap (k := k) (finiteUpsetSupport f)
@@ -371,7 +346,7 @@ theorem finiteUpsetCoordinateInterleaving_iff {m l : ℕ} (k : Type u) [Field k]
     obtain ⟨hfg, hgf⟩ :=
       (finiteUpsetInterleavingBound_le_iff_supports hn hm hl r f g).1 hbound
     exact ⟨CoordinateInterleaving.ofStructureMapEquations
-      (finiteUpsetForwardMap k r f g hfg) (finiteUpsetReverseMap k r f g hgf)
+      (finiteUpsetForwardMap k r f g hfg) (finiteUpsetForwardMap k r g f hgf)
       (finiteUpsetForwardReverse_eq k r f g hfg hgf)
       (finiteUpsetForwardReverse_eq k r g f hgf hfg)⟩
 
