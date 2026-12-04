@@ -86,18 +86,21 @@ Namespaces containing `Examples` are for demonstrations, not the main consumer A
 ### Directional lower-star homology
 
 `TDA.Topology.DirectionalLowerStar` defines the linear height, its maximum on each finite face,
-and the closed lower-star subcomplex, including vertices tied at the threshold. For a complex with
+and the closed lower-star subcomplex, including vertices tied at the threshold.
 `range_barycentricMap` identifies the barycentric image with the geometric support without a
-finiteness hypothesis; `barycentricHomeomorph` gives the corresponding homeomorphism for a complex
-with finitely many vertices. `faceHeight_le_iff` and `mem_complex_iff`
+finiteness hypothesis. For finite vertex sets, `barycentricHomeomorph` gives the corresponding
+homeomorphism. `lowerStarBarycentricHomeomorph` identifies a lower-star realization with its
+geometric support assuming only finitely many faces in the selected stage.
+`faceHeight_le_iff` and `mem_complex_iff`
 characterize the closed lower-star subcomplex, while `mem_labelSubcomplex_iff` gives the
-corresponding labelled-face criterion. `lowerStarRealizationHomotopyEquiv` compares its
-realization with the geometric height sublevel;
-`lowerStarRealizationHomotopyEquiv_toFun_eq_inclusion` identifies its forward map with the
-inclusion. `lowerStarHomologyComparison` gives the natural isomorphism on singular homology in
-every degree for a category `C` with category, coproduct, preadditive and
-`CategoryWithHomology` instances, and any coefficient object `R : C`. Its maps are induced by the
+corresponding labelled-face criterion. For finite vertex sets,
+`lowerStarRealizationHomotopyEquiv` compares the lower-star realization with its geometric height
+sublevel, and `lowerStarHomologyComparison` gives the natural singular homology isomorphism in
+every degree. The homology comparison takes a coefficient object `R : C` for a category `C` with
+category, coproduct, preadditive and `CategoryWithHomology` instances. Its maps are induced by the
 inclusions, as stated by `lowerStarHomologyComparison_hom`.
+`lowerStarRealizationHomotopyEquiv_toFun_eq_inclusion` identifies its forward map with the
+inclusion.
 `TDA.Topology.DirectionalLowerStarExamples.unitSquare_xPlusY_thresholdOne` checks both square
 diagonals: the lower-star carriers differ, while their geometric sublevels agree.
 `unitSquare_integerDegreeZeroComparison_maps` specializes both degree-zero comparisons to integer

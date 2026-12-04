@@ -20,10 +20,11 @@ namespace TDA.Topology.DirectionalLowerStar
 open CategoryTheory Convexity Geometry Limits
 open scoped Classical
 
-variable {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+variable {E : Type u}
 
-/-- The linear height in direction `u`. -/
-def height (u : E) (x : E) : ℝ := inner ℝ u x
+section Geometric
+
+variable [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- The vertices of a geometric simplicial complex, with their ambient points retained. -/
 abbrev Vertex (K : Geometry.SimplicialComplex ℝ E) :=
@@ -44,27 +45,6 @@ noncomputable def labelComplex (K : Geometry.SimplicialComplex ℝ E) :
   rcases ht with ⟨v, hv⟩
   exact ⟨v.val, Finset.mem_image.mpr ⟨v, hv, rfl⟩⟩
 
-/-- The closed lower-star subcomplex of the label complex at threshold `t`. -/
-noncomputable def labelSubcomplex (K : Geometry.SimplicialComplex ℝ E) (u : E) (t : ℝ) :
-    PreAbstractSimplicialComplex (Vertex K) := by
-  classical
-  let faces : Set (Finset (Vertex K)) :=
-    {s | s ∈ (labelComplex K).faces ∧ ∀ v ∈ s, height u v.val ≤ t}
-  refine ⟨faces, ?_⟩
-  intro s hs
-  change s ∈ (labelComplex K).faces ∧ ∀ v ∈ s, height u v.val ≤ t at hs
-  refine ⟨(labelComplex K).isRelLowerSet_faces hs.1 |>.1, ?_⟩
-  intro q hqs hq
-  refine ⟨(labelComplex K).isRelLowerSet_faces hs.1 |>.2 hqs hq, ?_⟩
-  intro v hv
-  exact hs.2 v (hqs hv)
-
-/-- Membership in a label lower star means that every supported vertex has height at most `t`. -/
-theorem mem_labelSubcomplex_iff (K : Geometry.SimplicialComplex ℝ E) (u : E) (t : ℝ)
-    (s : Finset (Vertex K)) :
-    s ∈ (labelSubcomplex K u t).faces ↔
-      s ∈ (labelComplex K).faces ∧ ∀ v ∈ s, height u v.val ≤ t := Iff.rfl
-
 /-- The barycentric realization of the abstract complex on the geometric vertices. -/
 abbrev GeometricRealization (K : Geometry.SimplicialComplex ℝ E) :=
   TDA.Topology.Realization (labelComplex K)
@@ -75,10 +55,10 @@ private theorem mem_range_map_val {V : Type*} (S : Set V) (a : StdSimplex ℝ V)
   rw [StdSimplex.mem_range_map_iff, Subtype.range_val, Finsupp.support_subset_iff]
 
 private theorem compactSpace_realization {V : Type*}
-    (L : PreAbstractSimplicialComplex V) [Finite V] :
+    (L : PreAbstractSimplicialComplex V) [Finite (TDA.Simplicial.TotalFace L)] :
     CompactSpace (TDA.Topology.Realization L) := by
   classical
-  let : Fintype V := Fintype.ofFinite V
+  let : Fintype (TDA.Simplicial.TotalFace L) := Fintype.ofFinite _
   have hdecomp : {p : StdSimplex ℝ V | p.weights.support ∈ L.faces} =
       ⋃ s : {s : Finset V // s ∈ L.faces},
         {p : StdSimplex ℝ V | p.weights.support ⊆ s.val} := by
@@ -108,48 +88,6 @@ private def barycentricPoint (p : StdSimplex ℝ (Vertex K)) : E :=
 
 private def moment (p : StdSimplex ℝ E) : E :=
   p.weights.sum fun x w => w • x
-
-private theorem height_moment_eq_sum (u : E) (p : StdSimplex ℝ E) :
-    height u (moment p) = ∑ x ∈ p.weights.support, p.weights x * height u x := by
-  classical
-  unfold height moment
-  rw [Finsupp.inner_sum]
-  simp [Finsupp.sum, real_inner_smul_right]
-
-private theorem height_moment_le (u : E) (t : ℝ) (p : StdSimplex ℝ E)
-    (h : ∀ x ∈ p.weights.support, height u x ≤ t) : height u (moment p) ≤ t := by
-  have htotal : (∑ x ∈ p.weights.support, p.weights x) = 1 := by
-    simpa only [Finsupp.sum] using p.total
-  calc
-    height u (moment p) = ∑ x ∈ p.weights.support, p.weights x * height u x :=
-      height_moment_eq_sum u p
-    _ ≤ ∑ x ∈ p.weights.support, p.weights x * t := by
-      apply Finset.sum_le_sum
-      intro x hx
-      exact mul_le_mul_of_nonneg_left (h x hx) (p.weights_nonneg x)
-    _ = 1 * t := by rw [← Finset.sum_mul, htotal]
-    _ = t := one_mul t
-
-private theorem height_moment_gt (u : E) (t : ℝ) (p : StdSimplex ℝ E)
-    (h : ∀ x ∈ p.weights.support, t < height u x) : t < height u (moment p) := by
-  have htotal : (∑ x ∈ p.weights.support, p.weights x) = 1 := by
-    simpa only [Finsupp.sum] using p.total
-  have hsum : (∑ x ∈ p.weights.support, p.weights x * t) = t := by
-    rw [← Finset.sum_mul, htotal]
-    exact one_mul t
-  calc
-    t = ∑ x ∈ p.weights.support, p.weights x * t := hsum.symm
-    _ < ∑ x ∈ p.weights.support, p.weights x * height u x := by
-      apply Finset.sum_lt_sum
-      · intro x hx
-        have hw : 0 < p.weights x :=
-          lt_of_le_of_ne (p.weights_nonneg x) (Ne.symm (Finsupp.mem_support_iff.mp hx))
-        exact le_of_lt (mul_lt_mul_of_pos_left (h x hx) hw)
-      · obtain ⟨x, hx⟩ := p.support_weights_nonempty
-        have hw : 0 < p.weights x :=
-          lt_of_le_of_ne (p.weights_nonneg x) (Ne.symm (Finsupp.mem_support_iff.mp hx))
-        exact ⟨x, hx, mul_lt_mul_of_pos_left (h x hx) hw⟩
-    _ = height u (moment p) := (height_moment_eq_sum u p).symm
 
 private noncomputable def ambientSimplex (p : StdSimplex ℝ (Vertex K)) : StdSimplex ℝ E :=
   p.map Subtype.val
@@ -240,7 +178,7 @@ private theorem barycentricMap_mem_space
   exact K.convexHull_subset_space (ambientSimplex_mem_faces p)
     (barycentricMap_mem_convexHull_support p)
 
-omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] in
+omit [NormedAddCommGroup E] [NormedSpace ℝ E] in
 private theorem sum_weights_eq_one_of_support_subset (s : Finset E)
     (a : StdSimplex ℝ E) (ha : a.weights.support ⊆ s) :
     (∑ y ∈ s, a.weights y) = 1 := by
@@ -275,13 +213,7 @@ private theorem simplex_eq_of_moment_eq_on_face {s : Finset E} (hs : s ∈ K.fac
         by_contra hne
         exact hy (hb (Finsupp.mem_support_iff.mpr hne))
       rw [hya, hyb]
-  cases a with
-  | mk wa hna ta =>
-    cases b with
-    | mk wb hnb tb =>
-      change wa = wb at hweights
-      cases hweights
-      rfl
+  exact StdSimplex.ext hweights
 
 private theorem barycentricMap_injective :
     Function.Injective (barycentricMap (K := K)) := by
@@ -386,10 +318,87 @@ theorem range_barycentricMap :
 /-- The labelled barycentric realization is homeomorphic to the geometric realization. -/
 noncomputable def barycentricHomeomorph [Finite (Vertex K)] :
     GeometricRealization K ≃ₜ K.space := by
+  let : Fintype (Vertex K) := Fintype.ofFinite _
+  letI : Finite (TDA.Simplicial.TotalFace (labelComplex K)) :=
+    Finite.of_injective Subtype.val Subtype.val_injective
   let : CompactSpace (GeometricRealization K) := compactSpace_realization (labelComplex K)
   exact ((barycentricMap (K := K)).continuous.isClosedEmbedding
     (barycentricMap_injective (K := K))).toIsEmbedding.toHomeomorph.trans
       (Homeomorph.setCongr (range_barycentricMap (K := K)))
+
+end Geometric
+
+section Directional
+
+variable [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+
+/-- The linear height in direction `u`. -/
+def height (u : E) (x : E) : ℝ := inner ℝ u x
+
+private theorem height_moment_eq_sum (u : E) (p : StdSimplex ℝ E) :
+    height u (moment p) = ∑ x ∈ p.weights.support, p.weights x * height u x := by
+  classical
+  unfold height moment
+  rw [Finsupp.inner_sum]
+  simp [Finsupp.sum, real_inner_smul_right]
+
+private theorem height_moment_le (u : E) (t : ℝ) (p : StdSimplex ℝ E)
+    (h : ∀ x ∈ p.weights.support, height u x ≤ t) : height u (moment p) ≤ t := by
+  have htotal : (∑ x ∈ p.weights.support, p.weights x) = 1 := by
+    simpa only [Finsupp.sum] using p.total
+  calc
+    height u (moment p) = ∑ x ∈ p.weights.support, p.weights x * height u x :=
+      height_moment_eq_sum u p
+    _ ≤ ∑ x ∈ p.weights.support, p.weights x * t := by
+      apply Finset.sum_le_sum
+      intro x hx
+      exact mul_le_mul_of_nonneg_left (h x hx) (p.weights_nonneg x)
+    _ = 1 * t := by rw [← Finset.sum_mul, htotal]
+    _ = t := one_mul t
+
+private theorem height_moment_gt (u : E) (t : ℝ) (p : StdSimplex ℝ E)
+    (h : ∀ x ∈ p.weights.support, t < height u x) : t < height u (moment p) := by
+  have htotal : (∑ x ∈ p.weights.support, p.weights x) = 1 := by
+    simpa only [Finsupp.sum] using p.total
+  have hsum : (∑ x ∈ p.weights.support, p.weights x * t) = t := by
+    rw [← Finset.sum_mul, htotal]
+    exact one_mul t
+  calc
+    t = ∑ x ∈ p.weights.support, p.weights x * t := hsum.symm
+    _ < ∑ x ∈ p.weights.support, p.weights x * height u x := by
+      apply Finset.sum_lt_sum
+      · intro x hx
+        have hw : 0 < p.weights x :=
+          lt_of_le_of_ne (p.weights_nonneg x) (Ne.symm (Finsupp.mem_support_iff.mp hx))
+        exact le_of_lt (mul_lt_mul_of_pos_left (h x hx) hw)
+      · obtain ⟨x, hx⟩ := p.support_weights_nonempty
+        have hw : 0 < p.weights x :=
+          lt_of_le_of_ne (p.weights_nonneg x) (Ne.symm (Finsupp.mem_support_iff.mp hx))
+        exact ⟨x, hx, mul_lt_mul_of_pos_left (h x hx) hw⟩
+    _ = height u (moment p) := (height_moment_eq_sum u p).symm
+
+/-- The closed lower-star subcomplex of the label complex at threshold `t`. -/
+noncomputable def labelSubcomplex (K : Geometry.SimplicialComplex ℝ E) (u : E) (t : ℝ) :
+    PreAbstractSimplicialComplex (Vertex K) := by
+  classical
+  let faces : Set (Finset (Vertex K)) :=
+    {s | s ∈ (labelComplex K).faces ∧ ∀ v ∈ s, height u v.val ≤ t}
+  refine ⟨faces, ?_⟩
+  intro s hs
+  change s ∈ (labelComplex K).faces ∧ ∀ v ∈ s, height u v.val ≤ t at hs
+  refine ⟨(labelComplex K).isRelLowerSet_faces hs.1 |>.1, ?_⟩
+  intro q hqs hq
+  refine ⟨(labelComplex K).isRelLowerSet_faces hs.1 |>.2 hqs hq, ?_⟩
+  intro v hv
+  exact hs.2 v (hqs hv)
+
+/-- Membership in a label lower star means that every supported vertex has height at most `t`. -/
+theorem mem_labelSubcomplex_iff (K : Geometry.SimplicialComplex ℝ E) (u : E) (t : ℝ)
+    (s : Finset (Vertex K)) :
+    s ∈ (labelSubcomplex K u t).faces ↔
+      s ∈ (labelComplex K).faces ∧ ∀ v ∈ s, height u v.val ≤ t := Iff.rfl
+
+variable {K : Geometry.SimplicialComplex ℝ E}
 
 /-- The barycentric realization of the labelled lower-star subcomplex. -/
 noncomputable abbrev LowerStarRealization (u : E) (t : ℝ) :=
@@ -650,26 +659,17 @@ private theorem restrictedSimplex_mem_labelSubcomplex [Finite (Vertex K)] (u : E
     (x : GeometricSublevel (K := K) u t) :
     (restrictedSimplex (K := K) u t x).weights.support ∈ labelSubcomplex K u t := by
   classical
-  let : Fintype (Vertex K) := Fintype.ofFinite _
   let p := sublevelRealization (K := K) u t x
   let q := restrictedSimplex (K := K) u t x
-  have hp := p.property
-  change p.val.weights.support.Nonempty ∧
-    p.val.weights.support.image Subtype.val ∈ K.faces at hp
+  have hp : p.val.weights.support ∈ (labelComplex K).faces := p.property
   have hqsupport : q.weights.support =
       p.val.weights.support.filter (· ∈ lowVertices (K := K) u t) := by
     simp [p, q, restrictedSimplex, StdSimplex.support_weights_restrict]
-  have hqimage_subset : q.weights.support.image Subtype.val ⊆
-      p.val.weights.support.image Subtype.val := by
-    rw [hqsupport]
-    exact Finset.image_mono Subtype.val (Finset.filter_subset _ _)
-  have hqimage_nonempty : (q.weights.support.image Subtype.val).Nonempty := by
-    rcases q.support_weights_nonempty with ⟨v, hv⟩
-    exact ⟨v.val, Finset.mem_image.mpr ⟨v, hv, rfl⟩⟩
-  have hqcomplex : q.weights.support ∈ labelComplex K := by
-    change q.weights.support.Nonempty ∧ q.weights.support.image Subtype.val ∈ K.faces
-    exact ⟨q.support_weights_nonempty,
-      K.down_closed hp.2 hqimage_subset hqimage_nonempty⟩
+  have hqsubset : q.weights.support ⊆ p.val.weights.support := by
+    simpa [p, q, sublevelSimplex] using
+      (restrictedSimplex_support_subset (K := K) u t x)
+  have hqcomplex : q.weights.support ∈ (labelComplex K).faces :=
+    ((labelComplex K).isRelLowerSet_faces hp).2 hqsubset q.support_weights_nonempty
   have hqheight : ∀ v ∈ q.weights.support, height u v.val ≤ t := by
     intro v hv
     rw [hqsupport] at hv
@@ -964,12 +964,16 @@ private theorem lowerStarBarycentricMap_injective (u : E) (t : ℝ) :
   exact congrArg (fun z : GeometricRealization K => z.val) hglobal
 
 /-- The lower-star realization is homeomorphic to the corresponding geometric subcomplex. -/
-noncomputable def lowerStarBarycentricHomeomorph [Finite (Vertex K)] (u : E) (t : ℝ) :
+noncomputable def lowerStarBarycentricHomeomorph
+    (u : E) (t : ℝ)
+    [Finite (TDA.Simplicial.TotalFace (labelSubcomplex K u t))] :
     LowerStarRealization (K := K) u t ≃ₜ (complex K u t).space := by
   let : CompactSpace (LowerStarRealization (K := K) u t) :=
     compactSpace_realization (labelSubcomplex K u t)
   exact ((lowerStarBarycentricMap (K := K) u t).continuous.isClosedEmbedding
     (lowerStarBarycentricMap_injective (K := K) u t)).toIsEmbedding.toHomeomorph.trans
       (Homeomorph.setCongr (range_lowerStarBarycentricMap (K := K) u t))
+
+end Directional
 
 end TDA.Topology.DirectionalLowerStar

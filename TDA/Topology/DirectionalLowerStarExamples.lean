@@ -65,27 +65,35 @@ noncomputable abbrev unitSquareACComplex := assembled good ccwAC good_boundary
 /-- The unit square triangulated along the diagonal from `(1,0)` to `(0,1)`. -/
 noncomputable abbrev unitSquareBDComplex := assembled bd ccwBD bd_boundary
 
-private theorem assembled_vertices_subset_unitSquare_range (T : Fin 2 → Fin 3 → Fin 4)
-    (ccw : CCW T) (hb : suppliedBoundary T = hullBoundary cycle) :
-    (assembled T ccw hb).vertices ⊆ Set.range unitSquareVertex := by
-  intro x hx
-  rw [Geometry.SimplicialComplex.mem_vertices] at hx
-  change {x} ∈ (labelComplex T).map (embedSite unitSquareSite) at hx
-  simp only [PreAbstractSimplicialComplex.map] at hx
-  obtain ⟨s, _, hxs⟩ := hx
-  change s.image (embedSite unitSquareSite) = {x} at hxs
-  have hxmem : x ∈ s.image (embedSite unitSquareSite) := by
-    rw [hxs]
-    simp
-  obtain ⟨a, _, hax⟩ := Finset.mem_image.mp hxmem
-  exact ⟨a, hax⟩
+private theorem finite_vertices_of_finite_faces (K : Geometry.SimplicialComplex ℝ Plane)
+    [Finite (TDA.Simplicial.TotalFace K.toPreAbstractSimplicialComplex)] :
+    Finite (Vertex K) := by
+  apply Finite.of_injective
+    (fun v : Vertex K =>
+      (⟨{v.val}, Geometry.SimplicialComplex.mem_vertices.mp v.property⟩ :
+        TDA.Simplicial.TotalFace K.toPreAbstractSimplicialComplex))
+  intro v w h
+  apply Subtype.ext
+  exact Finset.singleton_inj.1 (congrArg Subtype.val h)
 
 private theorem assembled_vertices_finite (T : Fin 2 → Fin 3 → Fin 4)
     (ccw : CCW T) (hb : suppliedBoundary T = hullBoundary cycle) :
     Finite (Vertex (assembled T ccw hb)) := by
-  apply Set.Finite.to_subtype
-  exact (Set.finite_range unitSquareVertex).subset
-    (assembled_vertices_subset_unitSquare_range T ccw hb)
+  have hParent : ∀ i j, i ≠ j →
+      siteTriangle unitSquareSite (T i) ∩ siteTriangle unitSquareSite (T j) =
+        convexHull ℝ (pointVertices unitSquareSite
+          (labelVertices (T i) ∩ labelVertices (T j)) : Set Plane) := by
+    intro i j hij
+    exact triangle_inter_eq_shared_labels_of_signed_boundary unitSquareSite site_inj cycle
+      (fun _ _ h => h) T (cornerHullCheck_sound unitSquareSite cycle checked).1
+      contained ccw generalPos hb hij
+  have hfaces : Set.Finite (assembled T ccw hb).faces := by
+    change Set.Finite (geometricComplex unitSquareSite site_inj T ccw hParent).faces
+    rw [geometric_faces_finite unitSquareSite site_inj T ccw hParent]
+    exact Finset.finite_toSet _
+  letI : Finite (TDA.Simplicial.TotalFace
+      (assembled T ccw hb).toPreAbstractSimplicialComplex) := hfaces.to_subtype
+  exact finite_vertices_of_finite_faces (assembled T ccw hb)
 
 /-- Both unit-square triangulations have finite vertex sets for the homology examples. -/
 theorem unitSquare_vertices_finite :
