@@ -1229,5 +1229,4 @@ import TDA
 #print axioms TDA.Filtration.edgeSetWeightFilter
 #print axioms TDA.Filtration.edgeSetWeightFilter_edge
 #print axioms TDA.Filtration.edgeSetWeightFilter_vertex
-#print axioms TDA.Filtration.graphComplexFintype
 #print axioms TDA.Filtration.thresholdGraph_adj_iff_edgeSetWeight

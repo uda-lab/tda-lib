@@ -9,9 +9,13 @@ cross-version compatibility promise.
 ## Unreleased
 
 - `Graph.homologyComponentEquiv` identifies degree-zero homology of a finite graph complex
-  with the free module on connected components. `edgeSetWeightFilter` puts vertices at zero
-  and edges at their nonnegative weights; `thresholdGraph_complex_eq_sublevel` identifies
-  its nonnegative sublevels with threshold graphs.
+  with the free module on connected components, and `homologyComponentEquiv_vertex` gives the
+  image of each vertex class. `edgeSetWeightFilter` puts vertices at zero and edges at their
+  nonnegative weights; `thresholdGraph_complex_eq_sublevel` identifies its nonnegative
+  sublevels with threshold graphs. The edge-face API includes endpoint pairs.
+  `TDA.Simplicial.vertexChain`, `TDA.Simplicial.edgeEnds`,
+  `TDA.Simplicial.signed_boundary_edge` and `TDA.Simplicial.signed_path_boundary`
+  give the vertex generators, ordered endpoints, edge boundaries and path differences.
 
 - For field coefficients, `NormedBand.convolutionWitnessEquiv` identifies each band witness
   with a closed-ball convolution witness, with both equations at twice the radius.

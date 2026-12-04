@@ -120,31 +120,6 @@ theorem thresholdGraph_adj_iff (G : SimpleGraph V)
       ∃ hxy : G.Adj x y, w (edgeFace G hxy) ≤ r := Iff.rfl
 
 omit [Fintype V] in
-private theorem edgeEnds_pair (G : SimpleGraph V)
-    (e : Face (TDA.Simplicial.Graph.complex G) 1) :
-    ({TDA.Simplicial.Graph.edgeEnds G e 0,
-      TDA.Simplicial.Graph.edgeEnds G e 1} : Finset V) = e.1 := by
-  have himage :
-      Finset.univ.image (TDA.Simplicial.Graph.edgeEnds G e) =
-        {TDA.Simplicial.Graph.edgeEnds G e 0,
-          TDA.Simplicial.Graph.edgeEnds G e 1} := by
-    ext x
-    simp only [Finset.mem_image, Finset.mem_univ, true_and]
-    constructor
-    · rintro ⟨i, hi⟩
-      fin_cases i
-      · change TDA.Simplicial.Graph.edgeEnds G e 0 = x at hi
-        exact Finset.mem_insert.mpr (Or.inl hi.symm)
-      · change TDA.Simplicial.Graph.edgeEnds G e 1 = x at hi
-        exact Finset.mem_insert.mpr
-          (Or.inr (Finset.mem_singleton.mpr hi.symm))
-    · intro hx
-      rcases Finset.mem_insert.mp hx with hx | hx
-      · exact ⟨0, hx.symm⟩
-      · exact ⟨1, (Finset.mem_singleton.mp hx).symm⟩
-  exact himage.symm.trans (TDA.Simplicial.Graph.edgeEnds_range G e)
-
-omit [Fintype V] in
 /-- At every nonnegative threshold, the threshold graph complex is the filter sublevel. -/
 theorem thresholdGraph_complex_eq_sublevel (G : SimpleGraph V)
     (w : Face (TDA.Simplicial.Graph.complex G) 1 → ℝ)
@@ -179,7 +154,7 @@ theorem thresholdGraph_complex_eq_sublevel (G : SimpleGraph V)
       have hedgeFace :
           edgeFace G hedge = e := by
         apply Subtype.ext
-        exact edgeEnds_pair G e
+        exact TDA.Simplicial.Graph.edgeEnds_pair G e
       have hweight' : w e ≤ r := by
         simpa [hedgeFace] using hweight
       rw [graphFilter_edge G w hw e]

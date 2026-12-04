@@ -35,41 +35,25 @@ private noncomputable def faceComponent (σ : Face (complex G) 0) :
   G.connectedComponentMk (vertexOfFace G σ)
 
 omit [LinearOrder V] [Fintype V] in
+private theorem singleton_mem_complex (v : V) : ({v} : Finset V) ∈ complex G := by
+  simpa [vertex] using (vertex G v).property.1
+
+omit [LinearOrder V] [Fintype V] in
 private theorem faceComponent_vertex (v : V) :
     faceComponent G (vertex G v) = G.connectedComponentMk v := by
   simp [faceComponent, vertexOfFace_vertex]
 
-omit [Fintype V] in
-private theorem face_eq_edgeEnds (e : Face (complex G) 1) :
-    ({edgeEnds G e 0, edgeEnds G e 1} : Finset V) = e.1 := by
-  rw [← edgeEnds_range G e]
-  ext v
-  simp only [Finset.mem_insert, Finset.mem_singleton, Finset.mem_image,
-    Finset.mem_univ, true_and]
-  constructor
-  · rintro (rfl | rfl)
-    · exact ⟨0, rfl⟩
-    · exact ⟨1, rfl⟩
-  · rintro ⟨i, rfl⟩
-    fin_cases i
-    · exact Or.inl rfl
-    · exact Or.inr rfl
-
-omit [Fintype V] in
-private theorem deletedFace_edge_zero (e : Face (complex G) 1) :
-    deletedFace (complex G) 0 e 0 = vertex G (edgeEnds G e 1) := by
-  apply Subtype.ext
-  change e.1.erase (edgeEnds G e 0) = {edgeEnds G e 1}
-  rw [← face_eq_edgeEnds G e]
-  simp [edgeEnds_ne G e]
-
-omit [Fintype V] in
-private theorem deletedFace_edge_one (e : Face (complex G) 1) :
-    deletedFace (complex G) 0 e 1 = vertex G (edgeEnds G e 0) := by
-  apply Subtype.ext
-  change e.1.erase (edgeEnds G e 1) = {edgeEnds G e 0}
-  rw [← face_eq_edgeEnds G e]
-  simp [Finset.erase_insert_of_ne, edgeEnds_ne G e]
+omit [LinearOrder V] [Fintype V] in
+private theorem faceComponent_singleton (v : V) :
+    faceComponent G
+      (⟨{v}, singleton_mem_complex G v, Finset.card_singleton v⟩ : Face (complex G) 0) =
+        G.connectedComponentMk v := by
+  have hface :
+      (⟨{v}, singleton_mem_complex G v, Finset.card_singleton v⟩ : Face (complex G) 0) =
+        vertex G v := by
+    apply Subtype.ext
+    rfl
+  rw [hface, faceComponent_vertex]
 
 omit [Fintype V] in
 private theorem pair_mem_complex {u w : V} (h : G.Adj u w) :
@@ -91,64 +75,11 @@ private theorem pair_mem_complex {u w : V} (h : G.Adj u w) :
 private noncomputable def vertexChain (v : V) : Chain (complex G) k 0 :=
   Finsupp.single (vertex G v) 1
 
-omit [Fintype V] in
-private theorem signed_boundary_edge (e : Face (complex G) 1) :
-    boundary (complex G) k 0 (Finsupp.single e 1) =
-      vertexChain G k (edgeEnds G e 1) - vertexChain G k (edgeEnds G e 0) := by
-  have hne := edgeEnds_ne G e
-  have hd (i : Fin 2) : deletedFace (complex G) 0 e i =
-      vertex G (edgeEnds G e (1 - i)) := by
-    apply Subtype.ext
-    change e.1.erase (edgeEnds G e i) = {edgeEnds G e (1 - i)}
-    rw [← face_eq_edgeEnds G e]
-    fin_cases i
-    · simp [hne]
-    · simp [Finset.erase_insert_of_ne, hne]
-  have d0 : deletedFace (complex G) 0 e 0 = vertex G (edgeEnds G e 1) := by
-    simpa using hd 0
-  have d1 : deletedFace (complex G) 0 e 1 = vertex G (edgeEnds G e 0) := by
-    simpa using hd 1
-  rw [boundary_single, Fin.sum_univ_two, d0, d1, sub_eq_add_neg]
-  simp only [one_smul, Fin.val_zero, pow_zero, Fin.val_one, pow_one,
-    vertexChain, Finsupp.single_neg]
-
-omit [Fintype V] in
-private theorem signed_boundary_ordered_pair {u w : V} (huw : u < w)
-    (hm : ({u, w} : Finset V) ∈ complex G) :
-    vertexChain G k w - vertexChain G k u ∈
-      LinearMap.range (boundary (complex G) k 0) := by
-  let e : Face (complex G) 1 := ⟨{u, w}, hm, Finset.card_pair huw.ne⟩
-  have hends : edgeEnds G e = ![u, w] := by
-    symm
-    apply Finset.orderEmbOfFin_unique
-    · intro i
-      fin_cases i <;> simp [e]
-    · exact Fin.strictMono_iff_lt_succ.2 (fun i => by
-        fin_cases i
-        simpa using huw)
-  exact ⟨Finsupp.single e 1, by rw [signed_boundary_edge, hends]; rfl⟩
-
-private theorem signed_path_boundary {u w : V}
-    (h : Relation.EqvGen (fun a b => ({a, b} : Finset V) ∈ complex G) u w) :
-    vertexChain G k w - vertexChain G k u ∈
-      LinearMap.range (boundary (complex G) k 0) := by
-  let B := LinearMap.range (boundary (complex G) k 0)
-  change _ ∈ B
-  induction h with
-  | rel a b hab =>
-    rcases lt_trichotomy a b with ab | rfl | ba
-    · exact signed_boundary_ordered_pair G k ab hab
-    · rw [sub_self]
-      exact B.zero_mem
-    · have hba := signed_boundary_ordered_pair G k ba (by rwa [Finset.pair_comm])
-      simpa only [neg_sub] using B.neg_mem hba
-  | refl a =>
-    rw [sub_self]
-    exact B.zero_mem
-  | symm a b hab h =>
-    simpa only [neg_sub] using B.neg_mem h
-  | trans a b c hab hbc ha hb =>
-    simpa only [sub_add_sub_cancel] using B.add_mem hb ha
+omit [LinearOrder V] [Fintype V] in
+private theorem vertexChain_eq (v : V) :
+    TDA.Simplicial.vertexChain k (singleton_mem_complex G) v =
+      vertexChain G k v := by
+  simp [TDA.Simplicial.vertexChain, vertexChain, vertex]
 
 omit [Fintype V] in
 private theorem reachable_pair_eqvGen {u w : V} (h : G.Reachable u w) :
@@ -160,29 +91,23 @@ private theorem reachable_pair_eqvGen {u w : V} (h : G.Reachable u w) :
     exact Relation.EqvGen.trans _ _ _ ih
       (Relation.EqvGen.rel _ _ (pair_mem_complex G hbc))
 
+omit [LinearOrder V] [Fintype V] in
 private noncomputable def componentChainMap :
     Chain (complex G) k 0 →ₗ[k] (G.ConnectedComponent →₀ k) := by
   classical
   exact Finsupp.lmapDomain k k (faceComponent G)
 
 omit [LinearOrder V] [Fintype V] in
-private theorem component_exists_rep (c : G.ConnectedComponent) :
-    ∃ v : V, G.connectedComponentMk v = c := by
-  induction c using SimpleGraph.ConnectedComponent.ind with
-  | h v => exact ⟨v, rfl⟩
-
-private noncomputable def componentRepresentative (c : G.ConnectedComponent) : V :=
-  Classical.choose (component_exists_rep G c)
-
-omit [LinearOrder V] [Fintype V] in
-private theorem componentRepresentative_spec (c : G.ConnectedComponent) :
-    G.connectedComponentMk (componentRepresentative G c) = c :=
-  Classical.choose_spec (component_exists_rep G c)
-
 private noncomputable def componentRepFace (c : G.ConnectedComponent) :
     Face (complex G) 0 :=
-  vertex G (componentRepresentative G c)
+  vertex G c.out
 
+omit [LinearOrder V] [Fintype V] in
+private theorem component_out_rep (c : G.ConnectedComponent) :
+    G.connectedComponentMk c.out = c :=
+  (SimpleGraph.ConnectedComponent.mem_supp_iff c c.out).mp c.out_eq
+
+omit [LinearOrder V] [Fintype V] in
 private noncomputable def componentChainSection :
     (G.ConnectedComponent →₀ k) →ₗ[k] Chain (complex G) k 0 := by
   classical
@@ -200,36 +125,48 @@ private theorem componentChainSection_single (c : G.ConnectedComponent) (a : k) 
       Finsupp.single (componentRepFace G c) a := by
   simp [componentChainSection]
 
+omit [Fintype V] in
 private theorem componentChainMap_boundary :
     (componentChainMap G k).comp (boundary (complex G) k 0) = 0 := by
   classical
   apply Finsupp.lhom_ext
   intro e a
   change componentChainMap G k (boundary (complex G) k 0 (Finsupp.single e a)) = 0
-  rw [← Finsupp.smul_single_one e a, map_smul, map_smul, signed_boundary_edge]
-  simp only [map_sub, componentChainMap_single, vertexChain]
-  rw [faceComponent_vertex, faceComponent_vertex,
-    SimpleGraph.ConnectedComponent.connectedComponentMk_eq_of_adj (edgeEnds_adj G e)]
+  rw [← Finsupp.smul_single_one e a, map_smul, map_smul,
+    TDA.Simplicial.signed_boundary_edge k (singleton_mem_complex G) e]
+  simp only [map_sub, componentChainMap_single, TDA.Simplicial.vertexChain]
+  rw [faceComponent_singleton, faceComponent_singleton]
+  have hadj : G.Adj (TDA.Simplicial.edgeEnds e 0) (TDA.Simplicial.edgeEnds e 1) := by
+    simpa [TDA.Simplicial.edgeEnds, TDA.Simplicial.Graph.edgeEnds] using edgeEnds_adj G e
+  have hcomp : G.connectedComponentMk (TDA.Simplicial.edgeEnds e 0) =
+      G.connectedComponentMk (TDA.Simplicial.edgeEnds e 1) :=
+    SimpleGraph.ConnectedComponent.connectedComponentMk_eq_of_adj hadj
+  rw [hcomp]
   simp
 
+omit [LinearOrder V] [Fintype V] in
 private theorem componentChainMap_comp_section :
     (componentChainMap G k).comp (componentChainSection G k) = LinearMap.id := by
   classical
   apply Finsupp.lhom_ext
   intro c a
   rw [LinearMap.comp_apply, componentChainSection_single, componentChainMap_single]
-  simp [faceComponent_vertex, componentRepFace, componentRepresentative_spec]
+  rw [componentRepFace, faceComponent_vertex]
+  exact congrArg (fun c => Finsupp.single c a) (component_out_rep G c)
 
+omit [LinearOrder V] [Fintype V] in
 private theorem componentChainMap_surjective :
     Function.Surjective (componentChainMap G k) := by
   intro z
   refine ⟨componentChainSection G k z, ?_⟩
   exact DFunLike.congr_fun (componentChainMap_comp_section G k) z
 
+omit [Fintype V] in
 private noncomputable def componentCorrection :
     Chain (complex G) k 0 →ₗ[k] Chain (complex G) k 0 :=
   LinearMap.id - (componentChainSection G k).comp (componentChainMap G k)
 
+omit [Fintype V] in
 private theorem componentCorrection_mem_boundary (z : Chain (complex G) k 0) :
     componentCorrection G k z ∈ LinearMap.range (boundary (complex G) k 0) := by
   let B := LinearMap.range (boundary (complex G) k 0)
@@ -241,21 +178,24 @@ private theorem componentCorrection_mem_boundary (z : Chain (complex G) k 0) :
     rw [map_add]
     exact B.add_mem hx hy
   | single σ a =>
-    have hc : G.connectedComponentMk (componentRepresentative G (faceComponent G σ)) =
+    have hc : G.connectedComponentMk (faceComponent G σ).out =
         G.connectedComponentMk (vertexOfFace G σ) := by
-      rw [componentRepresentative_spec]
-      rfl
-    have hpath := signed_path_boundary G k
+      calc
+        _ = faceComponent G σ := component_out_rep G (faceComponent G σ)
+        _ = _ := rfl
+    have hpath := TDA.Simplicial.signed_path_boundary k
+      (singleton_mem_complex G)
       (reachable_pair_eqvGen G (SimpleGraph.ConnectedComponent.exact hc))
+    rw [vertexChain_eq, vertexChain_eq] at hpath
     have hsingle : componentCorrection G k (Finsupp.single σ a) =
         a • (vertexChain G k (vertexOfFace G σ) -
-          vertexChain G k (componentRepresentative G (faceComponent G σ))) := by
+          vertexChain G k (faceComponent G σ).out) := by
       simp only [componentCorrection, LinearMap.sub_apply, LinearMap.id_apply,
         LinearMap.comp_apply, componentChainMap_single, componentChainSection_single]
       change Finsupp.single σ a -
           Finsupp.single (componentRepFace G (faceComponent G σ)) a =
         a • (Finsupp.single (vertex G (vertexOfFace G σ)) (1 : k) -
-          Finsupp.single (vertex G (componentRepresentative G (faceComponent G σ))) 1)
+          Finsupp.single (vertex G (faceComponent G σ).out) 1)
       rw [← Finsupp.smul_single_one σ a,
         ← Finsupp.smul_single_one (componentRepFace G (faceComponent G σ)) a,
         ← smul_sub]
@@ -263,12 +203,11 @@ private theorem componentCorrection_mem_boundary (z : Chain (complex G) k 0) :
       rw [show Finsupp.single σ (1 : k) =
           Finsupp.single (vertex G (vertexOfFace G σ)) 1 from
             congrArg (fun τ => Finsupp.single τ (1 : k)) (vertexOfFace_eq G σ)]
-      rw [show Finsupp.single (componentRepFace G (faceComponent G σ)) (1 : k) =
-          Finsupp.single (vertex G (componentRepresentative G (faceComponent G σ))) 1
-          from rfl]
+      rfl
     rw [hsingle]
     exact B.smul_mem a hpath
 
+omit [Fintype V] in
 private theorem componentChainMap_ker_eq_boundary :
     LinearMap.ker (componentChainMap G k) =
       LinearMap.range (boundary (complex G) k 0) := by
@@ -281,6 +220,7 @@ private theorem componentChainMap_ker_eq_boundary :
         exact componentCorrection_mem_boundary G k x
   · exact LinearMap.range_le_ker_iff.mpr (componentChainMap_boundary G k)
 
+omit [Fintype V] in
 private theorem componentChainMap_exact :
     Function.Exact (boundary (complex G) k 0) (componentChainMap G k) := by
   rw [LinearMap.exact_iff]
@@ -293,6 +233,7 @@ private noncomputable def componentCokernelMap :
     (componentShortComplex G k).X₂ ⟶ ModuleCat.of k (G.ConnectedComponent →₀ k) :=
   ModuleCat.ofHom (componentChainMap G k)
 
+omit [Fintype V] in
 private theorem componentCokernelMap_exact :
     Function.Exact (componentShortComplex G k).f.hom (componentCokernelMap G k).hom := by
   change Function.Exact
@@ -301,6 +242,7 @@ private theorem componentCokernelMap_exact :
   rw [ChainComplex.prev, simplicialChainComplex_d]
   exact componentChainMap_exact G k
 
+omit [Fintype V] in
 private theorem componentCokernelMap_surjective :
     Function.Surjective (componentCokernelMap G k).hom := by
   change Function.Surjective (componentChainMap G k)
@@ -328,6 +270,28 @@ private noncomputable def componentLeftHomologyData :
 noncomputable def homologyComponentEquiv :
     simplicialHomology (complex G) k 0 ≃ₗ[k] G.ConnectedComponent →₀ k :=
   (componentLeftHomologyData G k).homologyIso.toLinearEquiv
+
+omit [Fintype V] in
+set_option backward.isDefEq.respectTransparency false in
+/-- The class of a vertex maps to the basis vector of its connected component. -/
+theorem homologyComponentEquiv_vertex (v : V) :
+    homologyComponentEquiv G k
+      (simplicialHomologyClass k (complex G) 0
+        (zeroVertexCycle (complex G) k (vertex G v))) =
+      Finsupp.single (G.connectedComponentMk v) (1 : k) := by
+  let S := componentShortComplex G k
+  let D := componentLeftHomologyData G k
+  let z := zeroVertexCycle (complex G) k (vertex G v)
+  have hi : D.cyclesIso.hom = S.iCycles := by
+    have h := D.cyclesIso_hom_comp_i
+    change D.cyclesIso.hom ≫ 𝟙 D.K = S.iCycles at h
+    rw [Category.comp_id] at h
+    exact h
+  change (S.moduleCatCyclesIso.inv ≫ S.homologyπ ≫ D.homologyIso.hom).hom z = _
+  rw [D.homologyπ_comp_homologyIso_hom, hi, ← Category.assoc,
+    S.moduleCatCyclesIso_inv_iCycles]
+  change componentChainMap G k (Finsupp.single (vertex G v) (1 : k)) = _
+  rw [componentChainMap_single, faceComponent_vertex]
 
 /-- The dimension of graph-complex H₀ is the number of connected components. -/
 theorem finrank_homology_eq_card_connectedComponent :

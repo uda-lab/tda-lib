@@ -1,4 +1,5 @@
 import TDA.Simplicial.H0Augmentation
+import TDA.Simplicial.H0EdgePaths
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
 
 set_option autoImplicit false
@@ -60,7 +61,12 @@ def edgeEnds [LinearOrder V] (G : SimpleGraph V) (e : Face (complex G) 1) : Fin 
 
 theorem edgeEnds_range [LinearOrder V] (G : SimpleGraph V) (e : Face (complex G) 1) :
     Finset.univ.image (edgeEnds G e) = e.1 := by
-  simpa [edgeEnds] using Finset.image_orderEmbOfFin_univ e.1 e.2.2
+  simp [edgeEnds]
+
+/-- The ordered endpoints of an edge face form its underlying unordered pair. -/
+theorem edgeEnds_pair [LinearOrder V] (G : SimpleGraph V) (e : Face (complex G) 1) :
+    ({edgeEnds G e 0, edgeEnds G e 1} : Finset V) = e.1 := by
+  simpa [TDA.Simplicial.edgeEnds, edgeEnds] using TDA.Simplicial.face_eq_endpoints e
 
 theorem edgeEnds_mem [LinearOrder V] (G : SimpleGraph V) (e : Face (complex G) 1)
     (i : Fin 2) : edgeEnds G e i ∈ e.1 := by

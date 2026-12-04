@@ -17,26 +17,6 @@ open TDA.Simplicial
 
 variable {V : Type u} [LinearOrder V]
 
-/-- The unordered pair formed by the ordered endpoints of an edge face. -/
-private theorem graphEdgeEnds_finset (G : SimpleGraph V)
-    (e : Face (TDA.Simplicial.Graph.complex G) 1) :
-    ({TDA.Simplicial.Graph.edgeEnds G e 0,
-      TDA.Simplicial.Graph.edgeEnds G e 1} : Finset V) = e.1 := by
-  calc
-    _ = Finset.univ.image (TDA.Simplicial.Graph.edgeEnds G e) := by
-      ext z
-      simp only [Finset.mem_insert, Finset.mem_singleton, Finset.mem_image,
-        Finset.mem_univ, true_and]
-      constructor
-      · rintro (hz | hz)
-        · exact ⟨0, hz.symm⟩
-        · exact ⟨1, hz.symm⟩
-      · rintro ⟨i, hi⟩
-        fin_cases i
-        · exact Or.inl hi.symm
-        · exact Or.inr hi.symm
-    _ = e.1 := TDA.Simplicial.Graph.edgeEnds_range G e
-
 /-- The edge of `G` represented by the two endpoints of an edge face. -/
 def edgeOfFace (G : SimpleGraph V) (e : Face (TDA.Simplicial.Graph.complex G) 1) :
     G.edgeSet :=
@@ -51,7 +31,7 @@ theorem edgeOfFace_toFinset (G : SimpleGraph V)
   change (Sym2.mk (TDA.Simplicial.Graph.edgeEnds G e 0)
     (TDA.Simplicial.Graph.edgeEnds G e 1)).toFinset = e.1
   rw [Sym2.toFinset_mk_eq]
-  exact graphEdgeEnds_finset G e
+  exact TDA.Simplicial.Graph.edgeEnds_pair G e
 
 private theorem sym2_eq_of_toFinset_eq {a b : Sym2 V}
     (h : a.toFinset = b.toFinset) : a = b := by
@@ -97,14 +77,6 @@ theorem edgeSetWeightFilter_vertex (G : SimpleGraph V) (w : G.edgeSet → ℝ)
         (TDA.Simplicial.Graph.vertex G v).2.1⟩ = 0 := by
   exact graphFilter_vertex G (edgeSetWeightOnFaces G w)
     (fun e => hw (edgeOfFace G e)) v
-
-/-- Nonnegative edge weights give a finite face type for persistence APIs. -/
-@[instance_reducible]
-noncomputable def graphComplexFintype (G : SimpleGraph V) :
-    Fintype (TDA.Simplicial.TotalFace (TDA.Simplicial.Graph.complex G)) := by
-  letI : Finite (TDA.Simplicial.TotalFace (TDA.Simplicial.Graph.complex G)) :=
-    Finite.of_injective Subtype.val Subtype.val_injective
-  exact Fintype.ofFinite _
 
 omit [Fintype V] in
 /-- Threshold adjacency for the lifted filter is exactly the original edge bound. -/
