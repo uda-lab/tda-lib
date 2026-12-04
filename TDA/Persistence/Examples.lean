@@ -266,3 +266,4 @@ import TDA.Persistence.OccurrenceMatchingClientExamples
 import TDA.Persistence.DiagramBoundsOrderFreeClientExamples
 import TDA.Persistence.SimplicialAdapterOrderFreeClientExamples
 import TDA.Persistence.IntervalDecompositionUniquenessClientExamples
+import TDA.Persistence.FiniteUpsetInterleavingExamples

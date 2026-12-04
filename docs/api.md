@@ -1214,6 +1214,21 @@ finite-presentation proof establishes all four. `FinitePresentationClosure` also
 identifies the descended distance on representatives. These statements include the zero ring, empty
 presentations and `n = 0`.
 
+For `n > 0`, a nonempty finite family `f : Fin m → Fin n → ℝ` defines the upper set
+`finiteUpsetSupport f` and its indicator module `finiteUpsetModule k f`. For births `a` and `b`,
+`finiteUpsetPairCost` is `max 0 (max_i (b i - a i))`; `directedFiniteUpsetCost` takes, for
+each birth in the source family, the minimum cost to a target birth, then the maximum over the
+source. `finiteUpsetInterleavingBound` is the maximum of the two directed costs.
+Over a field, `finiteUpsetCoordinateInterleaving_iff` identifies an interleaving at `r` with this
+bound being at most `r`, and `coordinateInterleavingDistance_finiteUpsetModule_eq` proves the bound
+is attained. Repeated births are allowed; they do not change the generated supports or costs.
+`FiniteUpsetInterleavingExamples` checks directed costs `0` and `2` for a two-birth family and the
+origin, interleaving at `2`, non-interleaving at `0`, and distance `2`. The fixture inputs are
+`twoBirths` and `originBirth`; `twoBirths_directed_costs`, `twoBirths_interleave_at_two`,
+`twoBirths_do_not_interleave_at_zero`, and `twoBirths_distance_is_two` state the checks. These
+results concern coordinate upper-set indicator modules; they do not cover arbitrary finitely
+presented modules.
+
 `CoordinateRealBridge.interleavingEquiv` identifies the real-indexed and one-coordinate interleaving
 witness types, and `CoordinateRealBridge.distance_eq` identifies their distances. Some hypothesis is
 needed for attainment and separation: over a field, `RealRay.distance_eq_zero` shows that

@@ -8,6 +8,12 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- For nonempty finite coordinate-birth families over a field,
+  `finiteUpsetCoordinateInterleaving_iff` characterizes interleavings of generated-upset indicator
+  modules by a finite max-min coordinate formula.
+  `coordinateInterleavingDistance_finiteUpsetModule_eq` proves the formula is attained, and the
+  two-birth fixture has directed costs `0` and `2`.
+
 - For field coefficients, `NormedBand.convolutionWitnessEquiv` identifies each band witness
   with a closed-ball convolution witness, with both equations at twice the radius.
   `convolutionDirectImageWitness` and `convolutionProperSupportDirectImageWitness` give the
