@@ -71,22 +71,14 @@ private theorem assembled_vertices_subset_unitSquare_range (T : Fin 2 → Fin 3 
   intro x hx
   rw [Geometry.SimplicialComplex.mem_vertices] at hx
   change {x} ∈ (labelComplex T).map (embedSite unitSquareSite) at hx
-  simp only [PreAbstractSimplicialComplex.map, Set.mem_image] at hx
-  obtain ⟨s, hs, hxs⟩ := hx
+  simp only [PreAbstractSimplicialComplex.map] at hx
+  obtain ⟨s, _, hxs⟩ := hx
   change s.image (embedSite unitSquareSite) = {x} at hxs
   have hxmem : x ∈ s.image (embedSite unitSquareSite) := by
     rw [hxs]
     simp
-  obtain ⟨a, ha, hax⟩ := Finset.mem_image.mp hxmem
-  change s.Nonempty ∧ ∃ i, s ⊆ labelVertices (T i) at hs
-  obtain ⟨_, i, hsub⟩ := hs
-  obtain ⟨j, hja⟩ := mem_labelVertices.mp (hsub ha)
-  refine ⟨T i j, ?_⟩
-  calc
-    unitSquareVertex (T i j) = embedSite unitSquareSite a := by
-      rw [hja]
-      rfl
-    _ = x := hax
+  obtain ⟨a, _, hax⟩ := Finset.mem_image.mp hxmem
+  exact ⟨a, hax⟩
 
 private theorem assembled_vertices_finite (T : Fin 2 → Fin 3 → Fin 4)
     (ccw : CCW T) (hb : suppliedBoundary T = hullBoundary cycle) :

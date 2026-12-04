@@ -29,16 +29,6 @@ def height (u : E) (x : E) : ℝ := inner ℝ u x
 abbrev Vertex (K : Geometry.SimplicialComplex ℝ E) :=
   {v : E // v ∈ K.vertices}
 
-/-- The embedding of a geometric face's vertices into the complex's vertex type. -/
-private noncomputable def faceLabelEmbedding (K : Geometry.SimplicialComplex ℝ E) (s : Finset E)
-    (hs : s ∈ K.faces) : s ↪ Vertex K := by
-  classical
-  refine ⟨fun x => ⟨x.1, K.down_closed hs
-    (Finset.singleton_subset_iff.mpr x.2) (Finset.singleton_nonempty _)⟩, ?_⟩
-  intro x y h
-  apply Subtype.val_injective
-  exact congrArg (fun z : Vertex K => z.val) h
-
 /-- The abstract face complex carried by the vertices of a geometric complex. -/
 noncomputable def labelComplex (K : Geometry.SimplicialComplex ℝ E) :
     PreAbstractSimplicialComplex (Vertex K) := by
@@ -228,47 +218,6 @@ private theorem continuous_barycentricPoint :
 noncomputable def barycentricMap : C(GeometricRealization K, E) := by
   exact ⟨fun p => barycentricPoint p.val, continuous_barycentricPoint⟩
 
-private theorem barycentricMap_mem_space
-    (p : GeometricRealization K) : barycentricMap p ∈ K.space := by
-  classical
-  let : ConvexSpace ℝ E := Convexity.ConvexSpace.ofModule
-  let : IsModuleConvexSpace ℝ E := inferInstance
-  let S : Finset E := p.val.weights.support.image Subtype.val
-  have hp := p.property
-  have hS : S ∈ K.faces := by
-    change p.val.weights.support.Nonempty ∧
-      p.val.weights.support.image Subtype.val ∈ K.faces at hp
-    exact hp.2
-  have hsub : (p.val.map Subtype.val).weights.support ⊆ S := by
-    rw [StdSimplex.weights_map]
-    exact Finsupp.mapDomain_support
-  have hrepr : p.val.map Subtype.val ∈
-      Set.range (StdSimplex.map (R := ℝ) (Subtype.val : S → E)) := by
-    rw [StdSimplex.mem_range_map_iff]
-    intro x hx
-    by_contra hne
-    have hx' : x ∈ (p.val.map Subtype.val).weights.support :=
-      Finsupp.mem_support_iff.mpr hne
-    exact hx ⟨⟨x, hsub hx'⟩, rfl⟩
-  obtain ⟨q, hq⟩ := Set.mem_range.mp hrepr
-  have hpoint : barycentricPoint p.val =
-      StdSimplex.affineMapMk (R := ℝ) (Subtype.val : S → E) q := by
-    rw [barycentricPoint_eq_iConvexComb]
-    calc
-      p.val.iConvexComb Subtype.val =
-          (p.val.map Subtype.val).iConvexComb id := by
-        exact (Convexity.iConvexComb_map p.val Subtype.val id).symm
-      _ = (q.map Subtype.val).iConvexComb id := by rw [hq]
-      _ = q.iConvexComb Subtype.val := by
-        exact Convexity.iConvexComb_map q Subtype.val id
-      _ = StdSimplex.affineMapMk (R := ℝ) (Subtype.val : S → E) q := by
-        rfl
-  change barycentricPoint p.val ∈ K.space
-  rw [Geometry.SimplicialComplex.mem_space_iff]
-  refine ⟨S, hS, ?_⟩
-  rw [Set.convexHull_eq_range_iConvexComb (R := ℝ) (s := (S : Set E))]
-  exact ⟨q, hpoint.symm⟩
-
 private theorem ambientSimplex_mem_faces (p : GeometricRealization K) :
     (ambientSimplex p.val).weights.support ∈ K.faces := by
   have hp := p.property
@@ -276,6 +225,20 @@ private theorem ambientSimplex_mem_faces (p : GeometricRealization K) :
     p.val.weights.support.image Subtype.val ∈ K.faces at hp
   rw [ambientSimplex_support]
   exact hp.2
+
+private theorem barycentricMap_mem_convexHull_support
+    (p : GeometricRealization K) :
+    barycentricMap (K := K) p ∈
+      convexHull ℝ ((ambientSimplex p.val).weights.support : Set E) := by
+  apply (mem_convexHull_iff _ _).2
+  exact ⟨ambientSimplex p.val, Set.Subset.rfl, moment_ambientSimplex p.val⟩
+
+private theorem barycentricMap_mem_space
+    (p : GeometricRealization K) : barycentricMap p ∈ K.space := by
+  let : ConvexSpace ℝ E := Convexity.ConvexSpace.ofModule
+  let : IsModuleConvexSpace ℝ E := inferInstance
+  exact K.convexHull_subset_space (ambientSimplex_mem_faces p)
+    (barycentricMap_mem_convexHull_support p)
 
 omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] in
 private theorem sum_weights_eq_one_of_support_subset (s : Finset E)
@@ -320,10 +283,9 @@ private theorem simplex_eq_of_moment_eq_on_face {s : Finset E} (hs : s ∈ K.fac
       cases hweights
       rfl
 
-private theorem barycentricMap_injective [Finite (Vertex K)] :
+private theorem barycentricMap_injective :
     Function.Injective (barycentricMap (K := K)) := by
   classical
-  let : Fintype (Vertex K) := Fintype.ofFinite _
   intro p q hpq
   change barycentricPoint p.val = barycentricPoint q.val at hpq
   let a := ambientSimplex p.val
@@ -381,7 +343,8 @@ private theorem exists_lift_ambientSimplex_to_vertices {s : Finset E}
   classical
   have ha_vertices : (a.weights.support : Set E) ⊆ K.vertices := by
     intro y hy
-    exact (faceLabelEmbedding K s hs ⟨y, has hy⟩).property
+    exact K.down_closed hs (Finset.singleton_subset_iff.mpr (has hy))
+      (Finset.singleton_nonempty _)
   obtain ⟨q, hqa⟩ := (mem_range_map_val K.vertices a).2 ha_vertices
   have hweights := congrArg StdSimplex.weights hqa
   have hsupport : q.weights.support.image Subtype.val = a.weights.support := by
@@ -545,7 +508,7 @@ private theorem lowerStarBarycentricMap_height_le
 private def lowVertices (u : E) (t : ℝ) : Set (Vertex K) :=
   {v | height u v.val ≤ t}
 
-private theorem exists_low_weight [Finite (Vertex K)] (u : E) (t : ℝ)
+private theorem exists_low_weight (u : E) (t : ℝ)
     (p : GeometricRealization K) (hp : height u (barycentricMap p) ≤ t) :
     ∃ v, height u v.val ≤ t ∧ p.val.weights v ≠ 0 := by
   classical
@@ -732,9 +695,6 @@ private theorem stdSimplex_restrict_eq_self {V : Type*} (w : StdSimplex ℝ V)
       rcases w.support_weights_nonempty with ⟨v, hv⟩
       exact ⟨v, hsub hv, Finsupp.mem_support_iff.mp hv⟩) = w := by
   classical
-  have hpos : ∃ v ∈ S, w.weights v ≠ 0 := by
-    rcases w.support_weights_nonempty with ⟨v, hv⟩
-    exact ⟨v, hsub hv, Finsupp.mem_support_iff.mp hv⟩
   have hfilter : w.weights.filter (· ∈ S) = w.weights :=
     (Finsupp.filter_eq_self_iff _ _).2 fun v hv => hsub (Finsupp.mem_support_iff.mpr hv)
   have htotal : (w.weights.filter (· ∈ S)).sum (fun _ r => r) = 1 := by
@@ -776,13 +736,6 @@ private theorem lowerStarProjection_left_inv [Finite (Vertex K)] (u : E) (t : �
     simp only [sublevelRealization_lowerStarIntoSublevel]
     exact stdSimplex_restrict_eq_self p.val (lowVertices (K := K) u t) hlow
   exact hsimplex
-
-private theorem barycentricMap_mem_convexHull_support [Finite (Vertex K)]
-    (p : GeometricRealization K) :
-    barycentricMap (K := K) p ∈
-      convexHull ℝ ((ambientSimplex p.val).weights.support : Set E) := by
-  apply (mem_convexHull_iff _ _).2
-  exact ⟨ambientSimplex p.val, Set.Subset.rfl, moment_ambientSimplex p.val⟩
 
 noncomputable def lowerStarRealizationHomotopyEquiv [Finite (Vertex K)] (u : E) (t : ℝ) :
     ContinuousMap.HomotopyEquiv (LowerStarRealization (K := K) u t)
@@ -968,7 +921,7 @@ theorem lowerStarHomologyComparison_hom [Finite (Vertex K)] (u : E)
         ((AlgebraicTopology.singularHomologyFunctor C n).obj R) := rfl
 
 
-private theorem exists_preimage_lowerStarBarycentricMap [Finite (Vertex K)]
+private theorem exists_preimage_lowerStarBarycentricMap
     (u : E) (t : ℝ) {x : E} (hx : x ∈ (complex K u t).space) :
     ∃ p : LowerStarRealization (K := K) u t, lowerStarBarycentricMap u t p = x := by
   classical
@@ -993,7 +946,7 @@ private theorem exists_preimage_lowerStarBarycentricMap [Finite (Vertex K)]
     _ = moment a := by rw [ambientSimplex, hqa]
     _ = x := hax
 
-private theorem range_lowerStarBarycentricMap [Finite (Vertex K)] (u : E) (t : ℝ) :
+private theorem range_lowerStarBarycentricMap (u : E) (t : ℝ) :
     Set.range (lowerStarBarycentricMap (K := K) u t) = (complex K u t).space := by
   ext x
   constructor
@@ -1001,7 +954,7 @@ private theorem range_lowerStarBarycentricMap [Finite (Vertex K)] (u : E) (t : �
     exact lowerStarBarycentricMap_mem_space u t p
   · exact exists_preimage_lowerStarBarycentricMap u t
 
-private theorem lowerStarBarycentricMap_injective [Finite (Vertex K)] (u : E) (t : ℝ) :
+private theorem lowerStarBarycentricMap_injective (u : E) (t : ℝ) :
     Function.Injective (lowerStarBarycentricMap (K := K) u t) := by
   intro p q hpq
   have hglobal : lowerStarRealizationInclusion (K := K) u t p =
