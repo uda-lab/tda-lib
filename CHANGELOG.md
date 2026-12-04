@@ -24,10 +24,14 @@ cross-version compatibility promise.
   `twoBirths_distance_is_two` state the checks.
 
 - `TDA.Topology.DirectionalLowerStar` defines closed geometric lower-star subcomplexes for
-  linear height functions, including tied vertices. With finitely many vertices, the realization
-  inclusion into each geometric sublevel is a homotopy equivalence, and the induced singular
-  homology maps form a natural isomorphism in the threshold. The unit-square fixture checks that
-  the two diagonal lower-star carriers differ while their geometric sublevels agree.
+  linear height functions, including tied vertices. `mem_labelSubcomplex_iff`,
+  `faceHeight_le_iff` and `mem_complex_iff` characterize the closed faces; `range_barycentricMap`
+  identifies the barycentric realization with the geometric support. With finitely many vertices,
+  `lowerStarRealizationHomotopyEquiv` compares each lower-star realization with the geometric
+  sublevel. `lowerStarHomologyComparison` and `lowerStarHomologyComparison_hom` give the natural
+  singular homology isomorphism induced by the inclusions. The unit-square theorem
+  `unitSquare_xPlusY_thresholdOne` checks that the two diagonal lower-star carriers differ while
+  their geometric sublevels agree.
 
 - `Graph.homologyComponentEquiv` identifies degree-zero homology of a finite graph complex
   with the free module on connected components, and `homologyComponentEquiv_vertex` gives the

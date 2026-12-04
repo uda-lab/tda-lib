@@ -217,21 +217,26 @@ private theorem bd_low_space :
   · exact (complex unitSquareBDComplex (unitSquareVertex 2) 1).convexHull_subset_space
       ((bd_faces _).mpr ⟨by simp [pts, pointVertices], Finset.Subset.rfl⟩)
 
-private noncomputable abbrev midpoint : Plane := castPoint ((1 / 2, 1 / 2) : Point)
+/-- The midpoint of the diagonal `AC`. -/
+abbrev unitSquareMidpoint : Plane := castPoint ((1 / 2, 1 / 2) : Point)
 
 private theorem midpoint_distinguishes :
-    midpoint ∈ (complex unitSquareBDComplex (unitSquareVertex 2) 1).space ∧
-      midpoint ∉ (complex unitSquareACComplex (unitSquareVertex 2) 1).space := by
+    unitSquareMidpoint ∈ (complex unitSquareBDComplex (unitSquareVertex 2) 1).space ∧
+      unitSquareMidpoint ∉ (complex unitSquareACComplex (unitSquareVertex 2) 1).space := by
   rw [ac_low_space, bd_low_space, filled_iff]
   constructor
-  · norm_num [midpoint, castPoint_apply_zero, castPoint_apply_one]
+  · norm_num [unitSquareMidpoint, castPoint_apply_zero, castPoint_apply_one]
   · rintro (⟨a, b, ha, hb, hab, he⟩ | ⟨a, b, ha, hb, hab, he⟩)
     · have h := congrArg (fun x : Plane => x 1) he
-      change a * (unitSquareVertex 0 1) + b * (unitSquareVertex 1 1) = midpoint 1 at h
-      norm_num [unitSquareVertex, unitSquareSite, midpoint, castPoint_apply_one] at h
+      change a * (unitSquareVertex 0 1) + b * (unitSquareVertex 1 1) =
+        unitSquareMidpoint 1 at h
+      norm_num [unitSquareVertex, unitSquareSite, unitSquareMidpoint,
+        castPoint_apply_one] at h
     · have h := congrArg (fun x : Plane => x 0) he
-      change a * (unitSquareVertex 0 0) + b * (unitSquareVertex 3 0) = midpoint 0 at h
-      norm_num [unitSquareVertex, unitSquareSite, midpoint, castPoint_apply_zero] at h
+      change a * (unitSquareVertex 0 0) + b * (unitSquareVertex 3 0) =
+        unitSquareMidpoint 0 at h
+      norm_num [unitSquareVertex, unitSquareSite, unitSquareMidpoint,
+        castPoint_apply_zero] at h
 
 /-- At height `x + y` and threshold `1`, the two lower-star carriers differ, while both
 geometric sublevels are the same filled triangle. -/
@@ -244,8 +249,8 @@ theorem unitSquare_xPlusY_thresholdOne :
       height (unitSquareVertex 2) x ≤ 1} = unitSquareSublevelTriangle ∧
     {x : Plane | x ∈ unitSquareBDComplex.space ∧
       height (unitSquareVertex 2) x ≤ 1} = unitSquareSublevelTriangle ∧
-    midpoint ∈ (complex unitSquareBDComplex (unitSquareVertex 2) 1).space ∧
-      midpoint ∉ (complex unitSquareACComplex (unitSquareVertex 2) 1).space := by
+    unitSquareMidpoint ∈ (complex unitSquareBDComplex (unitSquareVertex 2) 1).space ∧
+      unitSquareMidpoint ∉ (complex unitSquareACComplex (unitSquareVertex 2) 1).space := by
   exact ⟨ac_low_space, bd_low_space, geo good ccwAC good_boundary,
     geo bd ccwBD bd_boundary, midpoint_distinguishes⟩
 

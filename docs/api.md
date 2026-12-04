@@ -87,9 +87,13 @@ Namespaces containing `Examples` are for demonstrations, not the main consumer A
 
 `TDA.Topology.DirectionalLowerStar` defines the linear height, its maximum on each finite face,
 and the closed lower-star subcomplex, including vertices tied at the threshold. For a complex with
-finitely many vertices, `lowerStarRealizationHomotopyEquiv` compares its lower-star realization
-with the geometric height sublevel. `lowerStarHomologyComparison` is the natural isomorphism on
-singular homology in every degree over a field; its maps are induced by the inclusions.
+finitely many vertices, `range_barycentricMap` and `barycentricHomeomorph` identify the
+barycentric realization with the geometric support. `faceHeight_le_iff` and `mem_complex_iff`
+characterize the closed lower-star subcomplex, while `mem_labelSubcomplex_iff` gives the
+corresponding labelled-face criterion. `lowerStarRealizationHomotopyEquiv` compares its
+realization with the geometric height sublevel. `lowerStarHomologyComparison` is the natural
+isomorphism on singular homology in every degree over a field; its maps are induced by the
+inclusions, as stated by `lowerStarHomologyComparison_hom`.
 `TDA.Topology.DirectionalLowerStarExamples.unitSquare_xPlusY_thresholdOne` checks both square
 diagonals: the lower-star carriers differ, while their geometric sublevels agree.
 

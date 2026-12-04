@@ -793,34 +793,13 @@ import TDA
 #print axioms TDA.Topology.paracompactSpace_subtype_of_pseudoMetrizable
 
 -- Directional lower-star subcomplexes and natural singular homology comparison.
-#print axioms TDA.Topology.DirectionalLowerStar.height
-#print axioms TDA.Topology.DirectionalLowerStar.Vertex
-#print axioms TDA.Topology.DirectionalLowerStar.labelComplex
-#print axioms TDA.Topology.DirectionalLowerStar.labelSubcomplex
 #print axioms TDA.Topology.DirectionalLowerStar.mem_labelSubcomplex_iff
-#print axioms TDA.Topology.DirectionalLowerStar.GeometricRealization
-#print axioms TDA.Topology.DirectionalLowerStar.barycentricMap
 #print axioms TDA.Topology.DirectionalLowerStar.range_barycentricMap
-#print axioms TDA.Topology.DirectionalLowerStar.barycentricHomeomorph
-#print axioms TDA.Topology.DirectionalLowerStar.LowerStarRealization
-#print axioms TDA.Topology.DirectionalLowerStar.lowerStarBarycentricMap
-#print axioms TDA.Topology.DirectionalLowerStar.heightFilter
 #print axioms TDA.Topology.DirectionalLowerStar.faceHeight_le_iff
-#print axioms TDA.Topology.DirectionalLowerStar.complex
 #print axioms TDA.Topology.DirectionalLowerStar.mem_complex_iff
-#print axioms TDA.Topology.DirectionalLowerStar.GeometricSublevel
 #print axioms TDA.Topology.DirectionalLowerStar.lowerStarRealizationHomotopyEquiv
-#print axioms TDA.Topology.DirectionalLowerStar.lowerStarRealizationFiltration
-#print axioms TDA.Topology.DirectionalLowerStar.geometricSublevelFiltration
-#print axioms TDA.Topology.DirectionalLowerStar.lowerStarRealizationInclusionNatTrans
 #print axioms TDA.Topology.DirectionalLowerStar.lowerStarHomologyComparison
 #print axioms TDA.Topology.DirectionalLowerStar.lowerStarHomologyComparison_hom
-#print axioms TDA.Topology.DirectionalLowerStar.lowerStarBarycentricHomeomorph
 
 -- Unit-square comparison fixture.
-#print axioms TDA.Topology.DirectionalLowerStarExamples.unitSquareSite
-#print axioms TDA.Topology.DirectionalLowerStarExamples.unitSquareVertex
-#print axioms TDA.Topology.DirectionalLowerStarExamples.unitSquareACComplex
-#print axioms TDA.Topology.DirectionalLowerStarExamples.unitSquareBDComplex
-#print axioms TDA.Topology.DirectionalLowerStarExamples.unitSquareSublevelTriangle
 #print axioms TDA.Topology.DirectionalLowerStarExamples.unitSquare_xPlusY_thresholdOne
