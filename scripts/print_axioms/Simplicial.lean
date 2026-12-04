@@ -476,8 +476,10 @@ import TDA
 #print axioms TDA.Simplicial.Graph.weightThresholdGraph_adj_iff
 #print axioms TDA.Simplicial.Graph.weightThresholdGraph_eq_acceptedGraph_filter
 #print axioms TDA.Simplicial.Graph.kruskalGraph_isAcyclic
+#print axioms TDA.Simplicial.Graph.kruskalGraph_reachable_iff
 #print axioms TDA.Simplicial.Graph.kruskalGraph_connected
 #print axioms TDA.Simplicial.Graph.kruskalAccepted_filter_card_add_threshold_component_card
 #print axioms TDA.Simplicial.Graph.weightThresholdGraph_eq_thresholdGraph
 #print axioms TDA.Simplicial.Graph.weightThresholdGraph_complex_eq_sublevel
 #print axioms TDA.Simplicial.Graph.thresholdSublevelH0Rank_eq_card
+#print axioms TDA.Simplicial.Graph.edgeSetWeightFilter_sublevelH0Rank_eq_card

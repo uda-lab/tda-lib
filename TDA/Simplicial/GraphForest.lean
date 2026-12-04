@@ -107,10 +107,11 @@ private def componentSupportEquiv (c : F.ConnectedComponent) : c ≃ c.supp wher
   right_inv _ := rfl
 
 /-- For a finite forest, edges plus connected components equal vertices. -/
-theorem IsAcyclic.card_edgeSet_add_card_connectedComponent [Fintype V]
+theorem IsAcyclic.card_edgeSet_add_card_connectedComponent [Finite V]
     (hF : F.IsAcyclic) :
     Nat.card F.edgeSet + Nat.card F.ConnectedComponent = Nat.card V := by
   classical
+  letI : Fintype V := Fintype.ofFinite V
   have hEdges : Nat.card F.edgeSet =
       ∑ c : F.ConnectedComponent, Nat.card c.toSimpleGraph.edgeSet := by
     calc

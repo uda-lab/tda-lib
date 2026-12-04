@@ -38,22 +38,27 @@ cross-version compatibility promise.
   insertion and the resulting H₀ image rank.
 
 - `SimpleGraph.IsAcyclic.card_edgeSet_add_card_connectedComponent` counts the edges and
-  components of a finite forest. `TDA.Simplicial.Graph.acceptedGraph` represents a finite edge
-  set, with adjacency and edge-count characterizations in
-  `TDA.Simplicial.Graph.acceptedGraph_adj_iff` and
+  components of a forest on a finite vertex type. `TDA.Simplicial.Graph.acceptedGraph` represents
+  a finite edge set without requiring a finite vertex type, with adjacency and edge-count
+  characterizations in `TDA.Simplicial.Graph.acceptedGraph_adj_iff` and
   `TDA.Simplicial.Graph.acceptedGraph_card_edgeSet`. The `kruskalAccepted` and `kruskalGraph`
   constructions accept edges in nondecreasing weight order; the resulting graph is acyclic and
-  is connected when the input is connected. For every threshold, the accepted low-weight edge
-  count plus the threshold graph's component count equals the vertex count, including tied
-  weights. `TDA.Simplicial.Graph.weightThresholdGraph_adj_iff`,
+  preserves reachability, so it is connected exactly when the input is connected. For every
+  threshold, the accepted low-weight edge count plus the threshold graph's component count
+  equals the vertex count, including tied weights. For a finite ordered vertex type and field
+  coefficients, `edgeSetWeightFilter G w hw` with nonnegative weights gives an H₀ sublevel map
+  from `t` to `s` whose rank equals the component count at `s` when `0 ≤ t ≤ s`.
+  `TDA.Simplicial.Graph.weightThresholdGraph_adj_iff`,
   `TDA.Simplicial.Graph.weightThresholdGraph_eq_acceptedGraph_filter`,
   `TDA.Simplicial.Graph.kruskalGraph_isAcyclic`,
+  `TDA.Simplicial.Graph.kruskalGraph_reachable_iff`,
   `TDA.Simplicial.Graph.kruskalGraph_connected`,
   `TDA.Simplicial.Graph.kruskalAccepted_filter_card_add_threshold_component_card`,
   `TDA.Simplicial.Graph.weightThresholdGraph_eq_thresholdGraph`,
-  `TDA.Simplicial.Graph.weightThresholdGraph_complex_eq_sublevel` and
-  `TDA.Simplicial.Graph.thresholdSublevelH0Rank_eq_card` state these graph and homology
-  correspondences.
+  `TDA.Simplicial.Graph.weightThresholdGraph_complex_eq_sublevel`,
+  `TDA.Simplicial.Graph.thresholdSublevelH0Rank_eq_card`, and
+  `TDA.Simplicial.Graph.edgeSetWeightFilter_sublevelH0Rank_eq_card` state these graph and
+  homology correspondences.
 
 - For field coefficients, `NormedBand.convolutionWitnessEquiv` identifies each band witness
   with a closed-ball convolution witness, with both equations at twice the radius.

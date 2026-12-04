@@ -1,7 +1,6 @@
 import TDA.Simplicial.GraphKruskal
 import TDA.Simplicial.GraphComponentH0Inclusion
 import TDA.Filtration.GraphEdgeWeight
-import TDA.Persistence.SublevelDiagram
 
 set_option autoImplicit false
 
@@ -12,7 +11,7 @@ namespace TDA.Simplicial.Graph
 variable {V : Type u}
 
 /-- On an edge, the threshold graph agrees with the face-weight graph filtration. -/
-theorem weightThresholdGraph_eq_thresholdGraph [Fintype V] [LinearOrder V]
+theorem weightThresholdGraph_eq_thresholdGraph [LinearOrder V]
     (G : SimpleGraph V) (w : G.edgeSet → ℝ) (t : ℝ) :
     weightThresholdGraph G w t =
       TDA.Filtration.thresholdGraph G (TDA.Filtration.edgeSetWeightOnFaces G w) t := by
@@ -27,7 +26,7 @@ theorem weightThresholdGraph_eq_thresholdGraph [Fintype V] [LinearOrder V]
     exact (TDA.Filtration.thresholdGraph_adj_iff_edgeSetWeight G w t hxy).1 h
 
 /-- Nonnegative edge weights realize threshold graphs as simplicial sublevels. -/
-theorem weightThresholdGraph_complex_eq_sublevel [Fintype V] [LinearOrder V]
+theorem weightThresholdGraph_complex_eq_sublevel [LinearOrder V]
     (G : SimpleGraph V) (w : G.edgeSet → ℝ) (hw : ∀ e, 0 ≤ w e)
     (t : ℝ) (ht : 0 ≤ t) :
     complex (weightThresholdGraph G w t) =
@@ -62,5 +61,24 @@ theorem thresholdSublevelH0Rank_eq_card [Fintype V] [LinearOrder V]
       k (G := P) (H := Q) hPQ
   exact fromGraph (weightThresholdGraph G w t) (weightThresholdGraph G w s)
     hGraph (f.sublevel t) (f.sublevel s) htComplex hsComplex (f.sublevel_mono hts)
+
+/-- For nonnegative edge weights, the H₀ sublevel rank at `t ≤ s` counts the
+components at `s`, provided both thresholds are nonnegative. -/
+theorem edgeSetWeightFilter_sublevelH0Rank_eq_card [Fintype V] [LinearOrder V]
+    (k : Type*) [Field k] (G : SimpleGraph V) (w : G.edgeSet → ℝ)
+    (hw : ∀ e, 0 ≤ w e) (t s : ℝ) (ht : 0 ≤ t) (hts : t ≤ s) :
+    Module.finrank k (LinearMap.range
+      (TDA.Simplicial.simplicialHomologyIncl k
+        ((TDA.Filtration.edgeSetWeightFilter G w hw).sublevel_mono hts) 0).hom) =
+      Fintype.card (weightThresholdGraph G w s).ConnectedComponent := by
+  have hs : 0 ≤ s := ht.trans hts
+  have hGraph : weightThresholdGraph G w t ≤ weightThresholdGraph G w s := by
+    intro x y hxy
+    rcases (weightThresholdGraph_adj_iff G w t x y).1 hxy with ⟨hxy, hwt⟩
+    exact (weightThresholdGraph_adj_iff G w s x y).2 ⟨hxy, hwt.trans hts⟩
+  exact thresholdSublevelH0Rank_eq_card k G w
+    (TDA.Filtration.edgeSetWeightFilter G w hw) t s hts hGraph
+    (weightThresholdGraph_complex_eq_sublevel G w hw t ht)
+    (weightThresholdGraph_complex_eq_sublevel G w hw s hs)
 
 end TDA.Simplicial.Graph
