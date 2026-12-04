@@ -37,6 +37,24 @@ cross-version compatibility promise.
   and path differences. `GraphH0Examples.twoVertexThreshold_example` checks a unit-weight edge
   insertion and the resulting H₀ image rank.
 
+- `SimpleGraph.IsAcyclic.card_edgeSet_add_card_connectedComponent` counts the edges and
+  components of a finite forest. `TDA.Simplicial.Graph.acceptedGraph` represents a finite edge
+  set, with adjacency and edge-count characterizations in
+  `TDA.Simplicial.Graph.acceptedGraph_adj_iff` and
+  `TDA.Simplicial.Graph.acceptedGraph_card_edgeSet`. The `kruskalAccepted` and `kruskalGraph`
+  constructions accept edges in nondecreasing weight order; the resulting graph is acyclic and
+  is connected when the input is connected. For every threshold, the accepted low-weight edge
+  count plus the threshold graph's component count equals the vertex count, including tied
+  weights. `TDA.Simplicial.Graph.weightThresholdGraph_adj_iff`,
+  `TDA.Simplicial.Graph.weightThresholdGraph_eq_acceptedGraph_filter`,
+  `TDA.Simplicial.Graph.kruskalGraph_isAcyclic`,
+  `TDA.Simplicial.Graph.kruskalGraph_connected`,
+  `TDA.Simplicial.Graph.kruskalAccepted_filter_card_add_threshold_component_card`,
+  `TDA.Simplicial.Graph.weightThresholdGraph_eq_thresholdGraph`,
+  `TDA.Simplicial.Graph.weightThresholdGraph_complex_eq_sublevel` and
+  `TDA.Simplicial.Graph.thresholdSublevelH0Rank_eq_card` state these graph and homology
+  correspondences.
+
 - For field coefficients, `NormedBand.convolutionWitnessEquiv` identifies each band witness
   with a closed-ball convolution witness, with both equations at twice the radius.
   `convolutionDirectImageWitness` and `convolutionProperSupportDirectImageWitness` give the

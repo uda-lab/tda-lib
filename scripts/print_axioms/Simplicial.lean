@@ -469,3 +469,15 @@ import TDA
 
 -- Finite forest edge and component cardinality.
 #print axioms SimpleGraph.IsAcyclic.card_edgeSet_add_card_connectedComponent
+
+-- Finite, tie-aware Kruskal edge counts and their H₀ rank interpretation.
+#print axioms TDA.Simplicial.Graph.acceptedGraph_adj_iff
+#print axioms TDA.Simplicial.Graph.acceptedGraph_card_edgeSet
+#print axioms TDA.Simplicial.Graph.weightThresholdGraph_adj_iff
+#print axioms TDA.Simplicial.Graph.weightThresholdGraph_eq_acceptedGraph_filter
+#print axioms TDA.Simplicial.Graph.kruskalGraph_isAcyclic
+#print axioms TDA.Simplicial.Graph.kruskalGraph_connected
+#print axioms TDA.Simplicial.Graph.kruskalAccepted_filter_card_add_threshold_component_card
+#print axioms TDA.Simplicial.Graph.weightThresholdGraph_eq_thresholdGraph
+#print axioms TDA.Simplicial.Graph.weightThresholdGraph_complex_eq_sublevel
+#print axioms TDA.Simplicial.Graph.thresholdSublevelH0Rank_eq_card
