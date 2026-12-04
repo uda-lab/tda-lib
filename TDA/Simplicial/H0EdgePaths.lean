@@ -29,12 +29,15 @@ local instance h0CyclesHasQuotient (K : PreAbstractSimplicialComplex V) :
 private def vFace (hK : ∀ v : V, ({v} : Finset V) ∈ K) (v : V) : Face K 0 :=
   ⟨{v}, hK v, Finset.card_singleton v⟩
 
-private def vBasis (hK : ∀ v : V, ({v} : Finset V) ∈ K) (v : V) : Chain K R 0 :=
-  Finsupp.single (vFace hK v) 1
+/-- The degree-zero chain supported at the singleton face of a vertex. -/
+def vertexChain (hK : ∀ v : V, ({v} : Finset V) ∈ K) (v : V) : Chain K R 0 :=
+  Finsupp.single ⟨{v}, hK v, Finset.card_singleton v⟩ 1
 
-private def edgeEnds (s : Face K 1) : Fin 2 → V := s.val.orderEmbOfFin s.property.2
+/-- The ordered endpoints of an edge face. -/
+def edgeEnds (s : Face K 1) : Fin 2 → V := s.val.orderEmbOfFin s.property.2
 
-private theorem face_eq_endpoints (s : Face K 1) :
+/-- The endpoints of an edge face form its underlying unordered pair. -/
+theorem face_eq_endpoints (s : Face K 1) :
     ({edgeEnds s 0, edgeEnds s 1} : Finset V) = s.val := by
   rw [← Finset.image_orderEmbOfFin_univ s.val s.property.2]
   ext v
@@ -48,9 +51,10 @@ private theorem face_eq_endpoints (s : Face K 1) :
     · exact Or.inl rfl
     · exact Or.inr rfl
 
-private theorem signed_boundary_edge (hK : ∀ v : V, ({v} : Finset V) ∈ K) (s : Face K 1) :
+/-- The oriented boundary of an edge is the difference of its endpoint chains. -/
+theorem signed_boundary_edge (hK : ∀ v : V, ({v} : Finset V) ∈ K) (s : Face K 1) :
     boundary K R 0 (Finsupp.single s 1) =
-      vBasis R hK (edgeEnds s 1) - vBasis R hK (edgeEnds s 0) := by
+      vertexChain R hK (edgeEnds s 1) - vertexChain R hK (edgeEnds s 0) := by
   have hne : edgeEnds s 0 ≠ edgeEnds s 1 :=
     (s.val.orderEmbOfFin s.property.2).injective.ne (by decide)
   have hd (i : Fin 2) : deletedFace K 0 s i = vFace hK (edgeEnds s (1 - i)) := by
@@ -65,11 +69,12 @@ private theorem signed_boundary_edge (hK : ∀ v : V, ({v} : Finset V) ∈ K) (s
   have d1 : deletedFace K 0 s 1 = vFace hK (edgeEnds s 0) := by
     simpa using hd 1
   rw [boundary_single, Fin.sum_univ_two, d0, d1, sub_eq_add_neg]
-  simp only [one_smul, Fin.val_zero, pow_zero, Fin.val_one, pow_one, vBasis, Finsupp.single_neg]
+  simp only [one_smul, Fin.val_zero, pow_zero, Fin.val_one, pow_one,
+    vertexChain, vFace, Finsupp.single_neg]
 
 private theorem signed_boundary_ordered_pair (hK : ∀ v : V, ({v} : Finset V) ∈ K)
     {a b : V} (hab : a < b) (hm : ({a,b} : Finset V) ∈ K) :
-    vBasis R hK b - vBasis R hK a ∈ LinearMap.range (boundary K R 0) := by
+    vertexChain R hK b - vertexChain R hK a ∈ LinearMap.range (boundary K R 0) := by
   let s : Face K 1 := ⟨{a,b}, hm, Finset.card_pair hab.ne⟩
   have e : edgeEnds s = ![a,b] := by
     symm
@@ -79,9 +84,10 @@ private theorem signed_boundary_ordered_pair (hK : ∀ v : V, ({v} : Finset V) �
     · exact Fin.strictMono_iff_lt_succ.2 (fun i => by fin_cases i; simpa using hab)
   exact ⟨Finsupp.single s 1, by rw [signed_boundary_edge R hK s, e]; rfl⟩
 
-private theorem signed_path_boundary (hK : ∀ v : V, ({v} : Finset V) ∈ K)
+/-- A chain difference along an edge path is a boundary. -/
+theorem signed_path_boundary (hK : ∀ v : V, ({v} : Finset V) ∈ K)
     {u v : V} (h : Relation.EqvGen (fun a b => ({a,b} : Finset V) ∈ K) u v) :
-    vBasis R hK v - vBasis R hK u ∈ LinearMap.range (boundary K R 0) := by
+    vertexChain R hK v - vertexChain R hK u ∈ LinearMap.range (boundary K R 0) := by
   let B := LinearMap.range (boundary K R 0)
   change _ ∈ B
   induction h with
@@ -102,8 +108,9 @@ private theorem signed_path_boundary (hK : ∀ v : V, ({v} : Finset V) ∈ K)
 
 omit [LinearOrder V] in
 private theorem chainIncl_vertex (h : K ≤ L) (hK : ∀ v : V, ({v} : Finset V) ∈ K) (v : V) :
-    chainIncl R h 0 (vBasis R hK v) = vBasis R (fun v => h (hK v)) v := by
-  rw [vBasis, chainIncl_single]
+    chainIncl R h 0 (vertexChain R hK v) =
+      vertexChain R (fun v => h (hK v)) v := by
+  rw [vertexChain, vertexChain, chainIncl_single]
   rfl
 
 omit [LinearOrder V] in
@@ -145,7 +152,9 @@ private theorem transported_boundary_eq (h : K ≤ L) (hK : ∀ v : V, ({v} : Fi
       exact U.smul_mem a hU
     exact (Submodule.Quotient.mk_eq_zero U).1 (DFunLike.congr_fun hp c)
 
-private theorem cycleIncl_zero_bijective (h : K ≤ L) (hK : ∀ v : V, ({v} : Finset V) ∈ K) :
+/-- Inclusion of complexes whose source contains every ambient singleton face
+induces a bijection on zero-cycles. -/
+theorem cycleIncl_zero_bijective (h : K ≤ L) (hK : ∀ v : V, ({v} : Finset V) ∈ K) :
     Function.Bijective (simplicialCycleIncl R h 0) := by
   have chainBij := chainIncl_zero_bijective R h hK
   constructor

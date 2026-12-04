@@ -885,6 +885,53 @@ the input, presentation and interleaving APIs also allow `n = 0`.
 See [finite graded simplicial stability](math/finite-simplicial-stability.md)
 for the proof and conventions.
 
+### Finite graph complexes and edge-weight filtrations
+
+For a finite simple graph `G` on a linearly ordered vertex type,
+`TDA.Simplicial.Graph.complex G` is its one-dimensional simplicial complex.
+Under `[DecidableEq V]`,
+`TDA.Simplicial.Graph.complex_eq_mathlib_ofSimpleGraph` identifies it with
+Mathlib's abstract graph complex. `TDA.Simplicial.Graph.edge_pair_mem` constructs
+the face of any adjacent vertex pair.
+`TDA.Simplicial.Graph.homologyComponentEquiv` identifies its degree-zero
+homology over a field with the free module on `G.ConnectedComponent`;
+`TDA.Simplicial.Graph.homologyComponentEquiv_vertex` sends the class of a vertex
+to the basis vector of its connected component.
+`TDA.Simplicial.Graph.finrank_homology_eq_card_connectedComponent` gives the
+component count as its dimension. For an inclusion `G ≤ H`,
+`TDA.Simplicial.Graph.finrank_homologyIncl_range_eq_card_connectedComponent`
+gives the rank of the induced H₀ map.
+`TDA.Simplicial.Graph.edgeEnds_pair` gives an edge face as the unordered pair
+of its ordered endpoints.
+
+For nonnegative edge weights, `TDA.Filtration.edgeSetWeightFilter G w hw`
+assigns grade zero to every vertex and weight `w e` to each edge. The edge
+restriction lemmas `TDA.Filtration.edgeSetWeightFilter_vertex` and
+`TDA.Filtration.edgeSetWeightFilter_edge` recover these values.
+`TDA.Filtration.edgeFace` constructs the face of an adjacency, and
+`TDA.Filtration.edgeOfFace` maps an edge face back to the graph's edge set.
+`TDA.Filtration.thresholdGraph_adj_iff_edgeSetWeight` relates graph adjacency
+at a threshold to the edge weight, while
+`TDA.Filtration.thresholdGraph_complex_eq_sublevel` identifies each
+nonnegative filtration sublevel with the graph of edges at or below that
+threshold. `TDA.Filtration.graphFilter` also accepts weights directly on edge
+faces.
+
+For an ordered vertex type and a complex containing every singleton face,
+`TDA.Simplicial.vertexChain` is the degree-zero chain at a vertex.
+`TDA.Simplicial.edgeEnds` orders the endpoints of an edge face, and
+`TDA.Simplicial.face_eq_endpoints` identifies their unordered pair.
+`TDA.Simplicial.signed_boundary_edge` computes the boundary of an edge, and
+`TDA.Simplicial.signed_path_boundary` shows that a chain difference along a
+finite edge path is a boundary. `TDA.Simplicial.cycleIncl_zero_bijective` states
+that inclusion induces a bijection on zero-cycles when the source contains the
+singleton face of every ambient vertex.
+
+`TDA.Filtration.GraphH0Examples.twoVertexThreshold_example` checks the sublevels
+and H₀ inclusion rank for the unit-weight edge on two vertices. Its graph,
+weight, threshold graph and filter are `twoVertexGraph`, `twoVertexEdgeWeight`,
+`twoVertexThresholdGraph` and `twoVertexFilter`.
+
 ### Two-coordinate signed hook triangle failure
 
 For any field `k`, `RankSignedNontriangle` defines the two-coordinate

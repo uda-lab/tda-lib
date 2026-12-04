@@ -1,6 +1,8 @@
 -- Ordinary Filtration library modules; standalone fixtures are in TDA.Filtration.Examples.
 import TDA.Filtration.Basic
 import TDA.Filtration.FilterFunction
+import TDA.Filtration.GraphFilter
+import TDA.Filtration.GraphEdgeWeight
 import TDA.Filtration.Rips
 import TDA.Filtration.SparseRips.GreedyNet
 import TDA.Filtration.SparseRips.Weight
