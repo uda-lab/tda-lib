@@ -283,9 +283,9 @@ omit [TopologicalSpace E] [IsTopologicalAddGroup E] [ContinuousSMul ℝ E] in
 private theorem exists_lift_ambientSimplex_to_vertices {s : Finset E}
     (hs : s ∈ K.faces) (a : StdSimplex ℝ E)
     (has : (a.weights.support : Set E) ⊆ s) :
-    ∃ q : StdSimplex ℝ (Vertex K), q.map Subtype.val = a ∧
+    ∃ q : StdSimplex ℝ (Vertex K),
       q.weights.support.image Subtype.val = a.weights.support ∧
-      q.weights.support ∈ labelComplex K := by
+      q.weights.support ∈ labelComplex K ∧ barycentricPoint q = moment a := by
   classical
   have ha_vertices : (a.weights.support : Set E) ⊆ K.vertices := by
     intro y hy
@@ -306,20 +306,21 @@ private theorem exists_lift_ambientSimplex_to_vertices {s : Finset E}
   have hqface : q.weights.support ∈ labelComplex K := by
     change q.weights.support.image Subtype.val ∈ K.faces
     exact K.down_closed hs hsupport_subset himage_nonempty
-  exact ⟨q, hqa, hsupport, hqface⟩
+  have hpoint : barycentricPoint q = moment a := by
+    calc
+      barycentricPoint q = moment (ambientSimplex q) := (moment_ambientSimplex q).symm
+      _ = moment a := by rw [ambientSimplex, hqa]
+  exact ⟨q, hsupport, hqface, hpoint⟩
 
 private theorem exists_preimage_barycentricMap {x : E}
     (hx : x ∈ K.space) : ∃ p : GeometricRealization K, barycentricMap p = x := by
   classical
   obtain ⟨s, hs, hxs⟩ := Geometry.SimplicialComplex.mem_space_iff.mp hx
   obtain ⟨a, has, hax⟩ := (mem_convexHull_iff (s : Set E) x).mp hxs
-  obtain ⟨q, hqa, _, hqface⟩ := exists_lift_ambientSimplex_to_vertices hs a has
+  obtain ⟨q, _, hqface, hpoint⟩ := exists_lift_ambientSimplex_to_vertices hs a has
   refine ⟨⟨q, hqface⟩, ?_⟩
   change barycentricPoint q = x
-  calc
-    barycentricPoint q = moment (ambientSimplex q) := (moment_ambientSimplex q).symm
-    _ = moment a := by rw [ambientSimplex, hqa]
-    _ = x := hax
+  exact hpoint.trans hax
 
 theorem range_barycentricMap :
     Set.range (barycentricMap (K := K)) = K.space := by
@@ -330,15 +331,29 @@ theorem range_barycentricMap :
   · exact exists_preimage_barycentricMap
 
 /-- The labelled barycentric realization is homeomorphic to the geometric realization. -/
-noncomputable def barycentricHomeomorph [Finite (Vertex K)] [T2Space E] :
+noncomputable def barycentricHomeomorph [Finite (Vertex K)] [T2Space K.space] :
     GeometricRealization K ≃ₜ K.space := by
   let : Fintype (Vertex K) := Fintype.ofFinite _
   letI : Finite (TDA.Simplicial.TotalFace (labelComplex K)) :=
     Finite.of_injective Subtype.val Subtype.val_injective
   let : CompactSpace (GeometricRealization K) := compactSpace_realization (labelComplex K)
-  exact ((barycentricMap (K := K)).continuous.isClosedEmbedding
-    (barycentricMap_injective (K := K))).toIsEmbedding.toHomeomorph.trans
-      (Homeomorph.setCongr (range_barycentricMap (K := K)))
+  let f : C(GeometricRealization K, K.space) :=
+    ⟨fun p => ⟨barycentricMap p, barycentricMap_mem_space p⟩,
+      (barycentricMap (K := K)).continuous.subtype_mk _⟩
+  have hf : Function.Bijective f := by
+    constructor
+    · intro p q hpq
+      exact barycentricMap_injective (congrArg Subtype.val hpq)
+    · intro x
+      obtain ⟨p, hp⟩ := exists_preimage_barycentricMap x.property
+      exact ⟨p, Subtype.ext hp⟩
+  exact Continuous.homeoOfEquivCompactToT2
+    (f := Equiv.ofBijective f hf) f.continuous
+
+private theorem barycentricHomeomorph_val [Finite (Vertex K)] [T2Space K.space]
+    (p : GeometricRealization K) :
+    (barycentricHomeomorph (K := K) p).val = barycentricMap p := by
+  rfl
 
 end Geometric
 
@@ -349,47 +364,43 @@ variable [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 /-- The linear height in direction `u`. -/
 def height (u : E) (x : E) : ℝ := inner ℝ u x
 
-private theorem height_moment_eq_sum (u : E) (p : StdSimplex ℝ E) :
-    height u (moment p) = ∑ x ∈ p.weights.support, p.weights x * height u x := by
-  classical
-  unfold height moment
-  rw [Finsupp.inner_sum]
-  simp [Finsupp.sum, real_inner_smul_right]
-
 private theorem height_moment_le (u : E) (t : ℝ) (p : StdSimplex ℝ E)
     (h : ∀ x ∈ p.weights.support, height u x ≤ t) : height u (moment p) ≤ t := by
   have htotal : (∑ x ∈ p.weights.support, p.weights x) = 1 := by
     simpa only [Finsupp.sum] using p.total
+  have hsum : (∑ x ∈ p.weights.support, p.weights x • x) ∈
+      {x : E | height u x ≤ t} := by
+    change (∑ x ∈ p.weights.support, p.weights x • x) ∈
+      {x : E | inner ℝ u x ≤ t}
+    apply (convex_halfSpace_le (innerₛₗ ℝ u).isLinear t).sum_mem
+    · intro x hx
+      exact p.weights_nonneg x
+    · exact htotal
+    · intro x hx
+      exact h x hx
   calc
-    height u (moment p) = ∑ x ∈ p.weights.support, p.weights x * height u x :=
-      height_moment_eq_sum u p
-    _ ≤ ∑ x ∈ p.weights.support, p.weights x * t := by
-      apply Finset.sum_le_sum
-      intro x hx
-      exact mul_le_mul_of_nonneg_left (h x hx) (p.weights_nonneg x)
-    _ = 1 * t := by rw [← Finset.sum_mul, htotal]
-    _ = t := one_mul t
+    height u (moment p) = height u (∑ x ∈ p.weights.support, p.weights x • x) := by
+      rw [weighted_sum_eq_moment_of_support_subset p.weights.support p Finset.Subset.rfl]
+    _ ≤ t := hsum
 
 private theorem height_moment_gt (u : E) (t : ℝ) (p : StdSimplex ℝ E)
     (h : ∀ x ∈ p.weights.support, t < height u x) : t < height u (moment p) := by
   have htotal : (∑ x ∈ p.weights.support, p.weights x) = 1 := by
     simpa only [Finsupp.sum] using p.total
-  have hsum : (∑ x ∈ p.weights.support, p.weights x * t) = t := by
-    rw [← Finset.sum_mul, htotal]
-    exact one_mul t
+  have hsum : (∑ x ∈ p.weights.support, p.weights x • x) ∈
+      {x : E | t < height u x} := by
+    change (∑ x ∈ p.weights.support, p.weights x • x) ∈
+      {x : E | t < inner ℝ u x}
+    apply (convex_halfSpace_gt (innerₛₗ ℝ u).isLinear t).sum_mem
+    · intro x hx
+      exact p.weights_nonneg x
+    · exact htotal
+    · intro x hx
+      exact h x hx
   calc
-    t = ∑ x ∈ p.weights.support, p.weights x * t := hsum.symm
-    _ < ∑ x ∈ p.weights.support, p.weights x * height u x := by
-      apply Finset.sum_lt_sum
-      · intro x hx
-        have hw : 0 < p.weights x :=
-          lt_of_le_of_ne (p.weights_nonneg x) (Ne.symm (Finsupp.mem_support_iff.mp hx))
-        exact le_of_lt (mul_lt_mul_of_pos_left (h x hx) hw)
-      · obtain ⟨x, hx⟩ := p.support_weights_nonempty
-        have hw : 0 < p.weights x :=
-          lt_of_le_of_ne (p.weights_nonneg x) (Ne.symm (Finsupp.mem_support_iff.mp hx))
-        exact ⟨x, hx, mul_lt_mul_of_pos_left (h x hx) hw⟩
-    _ = height u (moment p) := (height_moment_eq_sum u p).symm
+    height u (moment p) = height u (∑ x ∈ p.weights.support, p.weights x • x) := by
+      rw [weighted_sum_eq_moment_of_support_subset p.weights.support p Finset.Subset.rfl]
+    _ > t := hsum
 
 /-- The closed lower-star subcomplex of the label complex at threshold `t`. -/
 noncomputable def labelSubcomplex (K : Geometry.SimplicialComplex ℝ E) (u : E) (t : ℝ) :
@@ -553,8 +564,10 @@ private theorem barycentricMap_sublevelRealization [Finite (Vertex K)]
     barycentricMap (sublevelRealization (K := K) u t x) = x.val := by
   have h := (barycentricHomeomorph (K := K)).apply_symm_apply
     (⟨x.val, x.property.1⟩ : K.space)
+  have hval := congrArg Subtype.val h
   change barycentricMap (sublevelRealization (K := K) u t x) = x.val
-  exact congrArg Subtype.val h
+  rw [← barycentricHomeomorph_val (K := K)]
+  exact hval
 
 private noncomputable def sublevelSimplex [Finite (Vertex K)] (u : E) (t : ℝ) :
     C(GeometricSublevel (K := K) u t, StdSimplex ℝ (Vertex K)) := by
@@ -934,7 +947,7 @@ private theorem exists_preimage_lowerStarBarycentricMap
   obtain ⟨s, hsComplex, hxs⟩ := Geometry.SimplicialComplex.mem_space_iff.mp hx
   obtain ⟨hs, hvertices⟩ := (mem_complex_iff K u t s).mp hsComplex
   obtain ⟨a, has, hax⟩ := (mem_convexHull_iff (s : Set E) x).mp hxs
-  obtain ⟨q, hqa, hsupport, hqcomplex⟩ :=
+  obtain ⟨q, hsupport, hqcomplex, hpoint⟩ :=
     exists_lift_ambientSimplex_to_vertices hs a has
   have hsupport_subset : (q.weights.support.image Subtype.val : Set E) ⊆ s := by
     rw [hsupport]
@@ -947,10 +960,7 @@ private theorem exists_preimage_lowerStarBarycentricMap
     exact ⟨hqcomplex, hqheight⟩
   refine ⟨⟨q, hqface⟩, ?_⟩
   change barycentricPoint q = x
-  calc
-    barycentricPoint q = moment (ambientSimplex q) := (moment_ambientSimplex q).symm
-    _ = moment a := by rw [ambientSimplex, hqa]
-    _ = x := hax
+  exact hpoint.trans hax
 
 private theorem range_lowerStarBarycentricMap (u : E) (t : ℝ) :
     Set.range (lowerStarBarycentricMap (K := K) u t) = (complex K u t).space := by

@@ -91,7 +91,7 @@ and the closed lower-star subcomplex, including vertices tied at the threshold.
 finiteness hypothesis. `Vertex`, `labelComplex` and `GeometricRealization` require only an additive
 commutative group with a real module structure. The continuous barycentric map and its range
 theorem also require a topological additive group with continuous scalar multiplication;
-`barycentricHomeomorph` additionally requires a Hausdorff ambient space and finite vertex set.
+`barycentricHomeomorph` additionally requires a Hausdorff geometric support and finite vertex set.
 `lowerStarBarycentricHomeomorph` identifies a lower-star realization with its geometric support
 assuming only finitely many faces in the selected stage.
 `faceHeight_le_iff` and `mem_complex_iff`

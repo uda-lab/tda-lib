@@ -56,7 +56,8 @@ private theorem bd_boundary : suppliedBoundary bd = hullBoundary cycle := by
 
 private noncomputable def assembled (T : Fin 2 → Fin 3 → Fin 4) (ccw : CCW T)
     (hb : suppliedBoundary T = hullBoundary cycle) : Geometry.SimplicialComplex ℝ Plane :=
-  certifiedComplex unitSquareSite site_inj cycle (fun _ _ h => h) T
+  certifiedComplex unitSquareSite site_inj cycle
+    (show Function.Injective cycle from Function.injective_id) T
     (cornerHullCheck_sound unitSquareSite cycle checked).1 contained ccw generalPos hb
 
 /-- The unit square triangulated along the diagonal from `(0,0)` to `(1,1)`. -/
@@ -79,18 +80,13 @@ private theorem finite_vertices_of_finite_faces (K : Geometry.SimplicialComplex 
 private theorem assembled_vertices_finite (T : Fin 2 → Fin 3 → Fin 4)
     (ccw : CCW T) (hb : suppliedBoundary T = hullBoundary cycle) :
     Finite (Vertex (assembled T ccw hb)) := by
-  have hParent : ∀ i j, i ≠ j →
-      siteTriangle unitSquareSite (T i) ∩ siteTriangle unitSquareSite (T j) =
-        convexHull ℝ (pointVertices unitSquareSite
-          (labelVertices (T i) ∩ labelVertices (T j)) : Set Plane) := by
-    intro i j hij
-    exact triangle_inter_eq_shared_labels_of_signed_boundary unitSquareSite site_inj cycle
-      (fun _ _ h => h) T (cornerHullCheck_sound unitSquareSite cycle checked).1
-      contained ccw generalPos hb hij
   have hfaces : Set.Finite (assembled T ccw hb).faces := by
-    change Set.Finite (geometricComplex unitSquareSite site_inj T ccw hParent).faces
-    rw [geometric_faces_finite unitSquareSite site_inj T ccw hParent]
-    exact Finset.finite_toSet _
+    unfold assembled certifiedComplex geometricComplex
+    change Set.Finite
+      ((labelComplex T).faces.image fun s => s.image (embedSite unitSquareSite))
+    rw [faces_eq_finset]
+    exact (Finset.finite_toSet (faceFinset T)).image
+      (fun s => Finset.image (embedSite unitSquareSite) s)
   letI : Finite (TDA.Simplicial.TotalFace
       (assembled T ccw hb).toPreAbstractSimplicialComplex) := hfaces.to_subtype
   exact finite_vertices_of_finite_faces (assembled T ccw hb)
