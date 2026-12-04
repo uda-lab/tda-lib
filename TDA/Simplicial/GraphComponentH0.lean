@@ -56,20 +56,6 @@ private theorem faceComponent_singleton (v : V) :
   rw [hface, faceComponent_vertex]
 
 omit [Fintype V] in
-private theorem pair_mem_complex {u w : V} (h : G.Adj u w) :
-    ({u, w} : Finset V) ∈ complex G := by
-  exact edge_pair_mem G h
-
-private noncomputable def vertexChain (v : V) : Chain (complex G) k 0 :=
-  Finsupp.single (vertex G v) 1
-
-omit [LinearOrder V] [Fintype V] in
-private theorem vertexChain_eq (v : V) :
-    TDA.Simplicial.vertexChain k (singleton_mem_complex G) v =
-      vertexChain G k v := by
-  simp [TDA.Simplicial.vertexChain, vertexChain, vertex]
-
-omit [Fintype V] in
 private theorem reachable_pair_eqvGen {u w : V} (h : G.Reachable u w) :
     Relation.EqvGen (fun a b => ({a, b} : Finset V) ∈ complex G) u w := by
   rw [SimpleGraph.reachable_iff_reflTransGen] at h
@@ -77,7 +63,7 @@ private theorem reachable_pair_eqvGen {u w : V} (h : G.Reachable u w) :
   | refl => exact Relation.EqvGen.refl _
   | tail _ hbc ih =>
     exact Relation.EqvGen.trans _ _ _ ih
-      (Relation.EqvGen.rel _ _ (pair_mem_complex G hbc))
+      (Relation.EqvGen.rel _ _ (edge_pair_mem G hbc))
 
 omit [LinearOrder V] [Fintype V] in
 private noncomputable def componentChainMap :
@@ -174,10 +160,11 @@ private theorem componentCorrection_mem_boundary (z : Chain (complex G) k 0) :
     have hpath := TDA.Simplicial.signed_path_boundary k
       (singleton_mem_complex G)
       (reachable_pair_eqvGen G (SimpleGraph.ConnectedComponent.exact hc))
-    rw [vertexChain_eq, vertexChain_eq] at hpath
     have hsingle : componentCorrection G k (Finsupp.single σ a) =
-        a • (vertexChain G k (vertexOfFace G σ) -
-          vertexChain G k (faceComponent G σ).out) := by
+        a • (TDA.Simplicial.vertexChain k (singleton_mem_complex G)
+            (vertexOfFace G σ) -
+          TDA.Simplicial.vertexChain k (singleton_mem_complex G)
+            (faceComponent G σ).out) := by
       simp only [componentCorrection, LinearMap.sub_apply, LinearMap.id_apply,
         LinearMap.comp_apply, componentChainMap_single, componentChainSection_single]
       change Finsupp.single σ a -

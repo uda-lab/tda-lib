@@ -12,7 +12,8 @@ cross-version compatibility promise.
   with the free module on connected components, and `homologyComponentEquiv_vertex` gives the
   image of each vertex class. `complex_eq_mathlib_ofSimpleGraph` relates the graph complex to
   Mathlib, and `edge_pair_mem` constructs a face from an adjacency. `cycleIncl_zero_bijective`
-  gives the degree-zero cycle inclusion bijection when all source vertices are present.
+  gives the degree-zero cycle inclusion bijection when the source contains every ambient
+  singleton face.
   `edgeSetWeightFilter` puts vertices at zero and edges at their nonnegative weights;
   `thresholdGraph_complex_eq_sublevel` identifies its nonnegative sublevels with threshold
   graphs. The edge-face API includes endpoint pairs. `TDA.Simplicial.vertexChain`,

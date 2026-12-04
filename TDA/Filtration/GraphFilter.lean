@@ -17,14 +17,15 @@ namespace TDA.Filtration
 
 open TDA.Simplicial
 
-variable {V : Type u} [LinearOrder V]
+variable {V : Type u}
 
 /-- The two-vertex face determined by an edge of a simple graph. -/
-def edgeFace (G : SimpleGraph V) {x y : V} (hxy : G.Adj x y) :
+def edgeFace [DecidableEq V] (G : SimpleGraph V) {x y : V} (hxy : G.Adj x y) :
     Face (TDA.Simplicial.Graph.complex G) 1 :=
   ⟨{x, y}, TDA.Simplicial.Graph.edge_pair_mem G hxy, by simp [hxy.ne]⟩
 
-private theorem edgeFace_swap (G : SimpleGraph V) {x y : V} (hxy : G.Adj x y) :
+private theorem edgeFace_swap [DecidableEq V] (G : SimpleGraph V) {x y : V}
+    (hxy : G.Adj x y) :
     edgeFace G hxy.symm = edgeFace G hxy := by
   apply Subtype.ext
   simp [edgeFace, Finset.pair_comm]
@@ -64,7 +65,7 @@ def graphFilter (G : SimpleGraph V)
       rw [dite_eq_right hτne]
       exact hσnonneg
 
-omit [LinearOrder V] [Fintype V] in
+omit [Fintype V] in
 /-- The value of a graph filter on an edge face is its edge weight. -/
 theorem graphFilter_edge (G : SimpleGraph V)
     (w : Face (TDA.Simplicial.Graph.complex G) 1 → ℝ)
@@ -72,7 +73,7 @@ theorem graphFilter_edge (G : SimpleGraph V)
     (graphFilter G w hw).value ⟨e.1, e.2.1⟩ = w e := by
   simp [graphFilter, e.2.2]
 
-omit [LinearOrder V] [Fintype V] in
+omit [Fintype V] in
 /-- Every vertex has value zero in the graph filter. -/
 theorem graphFilter_vertex (G : SimpleGraph V)
     (w : Face (TDA.Simplicial.Graph.complex G) 1 → ℝ)
@@ -83,7 +84,7 @@ theorem graphFilter_vertex (G : SimpleGraph V)
   simp [graphFilter, TDA.Simplicial.Graph.vertex]
 
 /-- Keep precisely the edges whose weights are at most `r`. -/
-def thresholdGraph (G : SimpleGraph V)
+def thresholdGraph [DecidableEq V] (G : SimpleGraph V)
     (w : Face (TDA.Simplicial.Graph.complex G) 1 → ℝ) (r : ℝ) : SimpleGraph V where
   Adj x y := ∃ hxy : G.Adj x y, w (edgeFace G hxy) ≤ r
   symm := {
@@ -102,14 +103,14 @@ def thresholdGraph (G : SimpleGraph V)
 
 omit [Fintype V] in
 /-- The edge condition in a threshold graph records the original edge and its weight bound. -/
-theorem thresholdGraph_adj_iff (G : SimpleGraph V)
+theorem thresholdGraph_adj_iff [DecidableEq V] (G : SimpleGraph V)
     (w : Face (TDA.Simplicial.Graph.complex G) 1 → ℝ) (r : ℝ) (x y : V) :
     (thresholdGraph G w r).Adj x y ↔
       ∃ hxy : G.Adj x y, w (edgeFace G hxy) ≤ r := Iff.rfl
 
 omit [Fintype V] in
 /-- At every nonnegative threshold, the threshold graph complex is the filter sublevel. -/
-theorem thresholdGraph_complex_eq_sublevel (G : SimpleGraph V)
+theorem thresholdGraph_complex_eq_sublevel [LinearOrder V] (G : SimpleGraph V)
     (w : Face (TDA.Simplicial.Graph.complex G) 1 → ℝ)
     (hw : ∀ e, 0 ≤ w e) (r : ℝ) (hr : 0 ≤ r) :
     TDA.Simplicial.Graph.complex (thresholdGraph G w r) =

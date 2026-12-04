@@ -924,8 +924,8 @@ For an ordered vertex type and a complex containing every singleton face,
 `TDA.Simplicial.signed_boundary_edge` computes the boundary of an edge, and
 `TDA.Simplicial.signed_path_boundary` shows that a chain difference along a
 finite edge path is a boundary. `TDA.Simplicial.cycleIncl_zero_bijective` states
-that inclusion of a complex containing every source vertex induces a bijection
-on zero-cycles.
+that inclusion induces a bijection on zero-cycles when the source contains the
+singleton face of every ambient vertex.
 
 `TDA.Filtration.GraphH0Examples.twoVertexThreshold_example` checks the sublevels
 and H₀ inclusion rank for the unit-weight edge on two vertices. Its graph,
