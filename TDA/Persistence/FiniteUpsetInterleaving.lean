@@ -1,5 +1,6 @@
 import TDA.Persistence.GeneratedUpsetResolution
 import TDA.Persistence.CoordinateInterleavingDistance
+import TDA.Persistence.PositiveAffineSlice
 
 set_option autoImplicit false
 
@@ -63,29 +64,32 @@ def finiteUpsetInterleavingBound {m l : ℕ} (hn : 0 < n) (hm : 0 < m) (hl : 0 <
 
 theorem finiteUpsetPairCost_le_iff (hn : 0 < n) (a b : Fin n → ℝ) (r : ℝ≥0) :
     finiteUpsetPairCost hn a b ≤ r ↔ b ≤ CoordinateShift.translation r a := by
-  constructor
-  · intro h i
-    have hreal : max 0 (Finset.univ.sup' (finUnivNonempty hn)
-        (fun j : Fin n => b j - a j)) ≤ (r : ℝ) := NNReal.coe_le_coe.mp h
-    have hs : Finset.univ.sup' (finUnivNonempty hn)
-        (fun j : Fin n => b j - a j) ≤ (r : ℝ) := (max_le_iff.mp hreal).2
-    have hi : b i - a i ≤ Finset.univ.sup' (finUnivNonempty hn)
-        (fun j : Fin n => b j - a j) :=
-      Finset.le_sup' (fun j : Fin n => b j - a j) (Finset.mem_univ i)
-    change b i ≤ a i + (r : ℝ)
-    linarith
-  · intro h
-    apply NNReal.coe_le_coe.mpr
+  letI : NeZero n := ⟨Nat.ne_of_gt hn⟩
+  let L : PositiveAffineLine n := ⟨a, fun _ => 1, fun _ => zero_lt_one⟩
+  have hcost : (finiteUpsetPairCost hn a b : ℝ) = max 0 (L.entrance b) := by
     change max 0 (Finset.univ.sup' (finUnivNonempty hn)
-      (fun i : Fin n => b i - a i)) ≤ (r : ℝ)
-    apply max_le
-    · exact r.2
-    · apply (Finset.sup'_le_iff (finUnivNonempty hn)
-      (fun i : Fin n => b i - a i)).mpr
-      intro i hi
-      have hcoord := h i
-      change b i ≤ a i + (r : ℝ) at hcoord
-      linarith
+        (fun i : Fin n => b i - a i)) =
+      max 0 (Finset.univ.sup' Finset.univ_nonempty
+        (fun i : Fin n => (b i - L.offset i) / L.slope i))
+    congr 1
+    apply Finset.sup'_congr (finUnivNonempty hn) rfl
+    intro i hi
+    simp [L]
+  have horder : L.orderHom (r : ℝ) = CoordinateShift.translation r a := by
+    ext i
+    change a i + (r : ℝ) * 1 = a i + (r : ℝ)
+    simp
+  change (finiteUpsetPairCost hn a b : ℝ) ≤ (r : ℝ) ↔ _
+  rw [hcost, max_le_iff]
+  constructor
+  · rintro ⟨_, h⟩
+    have hline := (L.entrance_le_iff b (r : ℝ)).mp h
+    rw [horder] at hline
+    exact hline
+  · intro h
+    refine ⟨r.2, ?_⟩
+    apply (L.entrance_le_iff b (r : ℝ)).mpr
+    simpa only [horder] using h
 
 theorem directedFiniteUpsetCost_le_iff {m l : ℕ} (hn : 0 < n) (hm : 0 < m)
     (hl : 0 < l) (f : Fin m → Fin n → ℝ) (g : Fin l → Fin n → ℝ) (r : ℝ≥0) :
@@ -279,7 +283,8 @@ private theorem finiteUpsetForwardReverse_eq {m l : ℕ} (k : Type u) [Field k]
     rfl
 
 private theorem coordinateInterleaving_forward_support {m l : ℕ} (k : Type u)
-    [Field k] (r : ℝ≥0) (f : Fin m → Fin n → ℝ) (g : Fin l → Fin n → ℝ)
+    [Ring k] [Nontrivial k] (r : ℝ≥0)
+    (f : Fin m → Fin n → ℝ) (g : Fin l → Fin n → ℝ)
     (i : CoordinateInterleaving r (finiteUpsetModule k f) (finiteUpsetModule k g)) :
     ∀ p, p ∈ finiteUpsetSupport f → p ∈ shiftedFiniteUpsetSupport r g := by
   intro p hp
@@ -328,9 +333,10 @@ private theorem coordinateInterleaving_forward_support {m l : ℕ} (k : Type u)
           (SupportInterval.one (finiteUpsetSupport f) hp))
     rw [hright] at heval
     exact zero_ne_one heval
-  exact SupportInterval.mem_target_of_nonzero (finiteUpsetSupport f)
-    (shiftedFiniteUpsetSupport r g) (finiteUpsetSupport_ordConnected f)
-    (shiftedFiniteUpsetSupport_ordConnected r g) α le_rfl hp hp hcoeff
+  by_contra hpT
+  exact hcoeff (SupportInterval.val_eq_zero (k := k)
+    (shiftedFiniteUpsetSupport r g) hpT
+    ((α.app p).hom (SupportInterval.one (k := k) (finiteUpsetSupport f) hp)))
 
 theorem finiteUpsetCoordinateInterleaving_iff {m l : ℕ} (k : Type u) [Field k]
     (hn : 0 < n) (hm : 0 < m) (hl : 0 < l) (r : ℝ≥0)

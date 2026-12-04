@@ -1261,11 +1261,13 @@ finite-presentation proof establishes all four. `FinitePresentationClosure` also
 identifies the descended distance on representatives. These statements include the zero ring, empty
 presentations and `n = 0`.
 
-For `n > 0`, a nonempty finite family `f : Fin m → Fin n → ℝ` defines the upper set
-`finiteUpsetSupport f` and, for a ring `k`, its indicator module `finiteUpsetModule k f`. For births
-`a` and `b`, `finiteUpsetPairCost` is `max 0 (max_i (b i - a i))`; `directedFiniteUpsetCost` takes, for
-each birth in the source family, the minimum cost to a target birth, then the maximum over the
-source. `finiteUpsetInterleavingBound` is the maximum of the two directed costs.
+The support and module constructors `finiteUpsetSupport` and `finiteUpsetModule` accept finite
+indexed families `f : Fin m → Fin n → ℝ`, including empty families and `n = 0`; the module is
+defined over a ring `k`. For `n > 0`, `finiteUpsetPairCost` for births `a` and `b` is
+`max 0 (max_i (b i - a i))`. Given nonempty families `f : Fin m → Fin n → ℝ` and
+`g : Fin l → Fin n → ℝ`, `directedFiniteUpsetCost` takes each source birth's minimum cost to a
+target birth, then the maximum over the source. `finiteUpsetInterleavingBound` is
+the maximum of the two directed costs.
 `finiteUpsetPairCost_le_iff` and `directedFiniteUpsetCost_le_iff` characterize the costs by
 coordinate inequalities. `mem_finiteUpsetSupport_iff` and
 `mem_shiftedFiniteUpsetSupport_iff` describe membership, while
@@ -1278,9 +1280,7 @@ or costs.
 `FiniteUpsetInterleavingExamples` checks directed costs `0` and `2` for a two-birth family and the
 origin, interleaving at `2`, non-interleaving at `0`, and distance `2`. The fixture inputs are
 `twoBirths` and `originBirth`; `twoBirths_directed_costs`, `twoBirths_interleave_at_two`,
-`twoBirths_do_not_interleave_at_zero`, and `twoBirths_distance_is_two` state the checks. These
-results concern coordinate upper-set indicator modules; they do not cover arbitrary finitely
-presented modules.
+`twoBirths_do_not_interleave_at_zero`, and `twoBirths_distance_is_two` state the checks.
 
 `CoordinateRealBridge.interleavingEquiv` identifies the real-indexed and one-coordinate interleaving
 witness types, and `CoordinateRealBridge.distance_eq` identifies their distances. Some hypothesis is

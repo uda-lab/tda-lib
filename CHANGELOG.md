@@ -8,7 +8,9 @@ cross-version compatibility promise.
 
 ## Unreleased
 
-- For nonempty finite coordinate-birth families over a field,
+- `finiteUpsetSupport` and `finiteUpsetModule` define the upper set and its indicator module for
+  finite indexed families over a ring. For nonempty finite coordinate-birth families in positive
+  dimension over a field,
   `finiteUpsetCoordinateInterleaving_iff` characterizes interleavings of generated-upset indicator
   modules by a finite max-min coordinate formula.
   `finiteUpsetPairCost_le_iff`, `directedFiniteUpsetCost_le_iff`,
