@@ -8,6 +8,11 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `Graph.homologyComponentEquiv` identifies degree-zero homology of a finite graph complex
+  with the free module on connected components. `edgeSetWeightFilter` puts vertices at zero
+  and edges at their nonnegative weights; `thresholdGraph_complex_eq_sublevel` identifies
+  its nonnegative sublevels with threshold graphs.
+
 - For field coefficients, `NormedBand.convolutionWitnessEquiv` identifies each band witness
   with a closed-ball convolution witness, with both equations at twice the radius.
   `convolutionDirectImageWitness` and `convolutionProperSupportDirectImageWitness` give the

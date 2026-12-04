@@ -885,6 +885,30 @@ the input, presentation and interleaving APIs also allow `n = 0`.
 See [finite graded simplicial stability](math/finite-simplicial-stability.md)
 for the proof and conventions.
 
+### Finite graph complexes and edge-weight filtrations
+
+For a finite simple graph `G` on a linearly ordered vertex type,
+`TDA.Simplicial.Graph.complex G` is its one-dimensional simplicial complex.
+`TDA.Simplicial.Graph.homologyComponentEquiv` identifies its degree-zero
+homology over a field with the free module on `G.ConnectedComponent`;
+`TDA.Simplicial.Graph.finrank_homology_eq_card_connectedComponent` gives the
+component count as its dimension. For an inclusion `G ≤ H`,
+`TDA.Simplicial.Graph.finrank_homologyIncl_range_eq_card_connectedComponent`
+gives the rank of the induced H₀ map.
+
+For nonnegative edge weights, `TDA.Filtration.edgeSetWeightFilter G w hw`
+assigns grade zero to every vertex and weight `w e` to each edge. The edge
+restriction lemmas `TDA.Filtration.edgeSetWeightFilter_vertex` and
+`TDA.Filtration.edgeSetWeightFilter_edge` recover these values.
+`TDA.Filtration.edgeFace` constructs the face of an adjacency, and
+`TDA.Filtration.edgeOfFace` maps an edge face back to the graph's edge set.
+`TDA.Filtration.thresholdGraph_adj_iff_edgeSetWeight` relates graph adjacency
+at a threshold to the edge weight, while
+`TDA.Filtration.thresholdGraph_complex_eq_sublevel` identifies each
+nonnegative filtration sublevel with the graph of edges at or below that
+threshold. `TDA.Filtration.graphFilter` also accepts weights directly on edge
+faces.
+
 ### Two-coordinate signed hook triangle failure
 
 For any field `k`, `RankSignedNontriangle` defines the two-coordinate

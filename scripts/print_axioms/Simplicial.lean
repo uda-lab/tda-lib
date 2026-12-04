@@ -441,3 +441,16 @@ import TDA
 #print axioms TDA.Simplicial.HomologyOrderFreeClientExamples.plane_homologyMapOrderFree_naturality
 #print axioms TDA.Simplicial.HomologyOrderFreeClientExamples.universes_finrank_top_zero
 #print axioms TDA.Simplicial.HomologyOrderFreeClientExamples.universes_homologyMapOrderFree_naturality
+
+-- Graph complexes, their ordinary H₀ component model, and finite forest counts.
+#print axioms TDA.Simplicial.Graph.complex
+#print axioms TDA.Simplicial.Graph.complex_mono
+#print axioms TDA.Simplicial.Graph.vertex
+#print axioms TDA.Simplicial.Graph.edgeEnds
+#print axioms TDA.Simplicial.Graph.edgeEnds_range
+#print axioms TDA.Simplicial.Graph.edgeEnds_mem
+#print axioms TDA.Simplicial.Graph.edgeEnds_ne
+#print axioms TDA.Simplicial.Graph.edgeEnds_adj
+#print axioms TDA.Simplicial.Graph.homologyComponentEquiv
+#print axioms TDA.Simplicial.Graph.finrank_homology_eq_card_connectedComponent
+#print axioms TDA.Simplicial.Graph.finrank_homologyIncl_range_eq_card_connectedComponent

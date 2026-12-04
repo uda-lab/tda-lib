@@ -1211,3 +1211,23 @@ import TDA
 #print axioms TDA.Filtration.SparseRips.DecidableEqClientExamples.deletionMap_image_later
 #print axioms TDA.Filtration.SparseRips.DecidableEqClientExamples.image_mem_later_of_noDeletion
 #print axioms TDA.Filtration.SparseRips.DecidableEqClientExamples.image_union_mem_relaxedComplex
+
+-- Edge-weight filtrations on finite graph complexes.
+#print axioms TDA.Filtration.edgeFace
+#print axioms TDA.Filtration.graphFilter
+#print axioms TDA.Filtration.graphFilter_edge
+#print axioms TDA.Filtration.graphFilter_vertex
+#print axioms TDA.Filtration.thresholdGraph
+#print axioms TDA.Filtration.thresholdGraph_adj_iff
+#print axioms TDA.Filtration.thresholdGraph_complex_eq_sublevel
+
+-- Edge-set weights on graph filtrations.
+#print axioms TDA.Filtration.edgeOfFace
+#print axioms TDA.Filtration.edgeOfFace_toFinset
+#print axioms TDA.Filtration.edgeOfFace_edgeFace
+#print axioms TDA.Filtration.edgeSetWeightOnFaces
+#print axioms TDA.Filtration.edgeSetWeightFilter
+#print axioms TDA.Filtration.edgeSetWeightFilter_edge
+#print axioms TDA.Filtration.edgeSetWeightFilter_vertex
+#print axioms TDA.Filtration.graphComplexFintype
+#print axioms TDA.Filtration.thresholdGraph_adj_iff_edgeSetWeight
