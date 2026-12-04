@@ -68,6 +68,7 @@ import TDA.Persistence.ConstructibleClosure
 import TDA.Persistence.HookInfinity
 import TDA.Persistence.HookInfinityProjective
 import TDA.Persistence.GeneratedUpsetResolution
+import TDA.Persistence.FiniteUpsetInterleaving
 import TDA.Persistence.GeneratedUpsetProjectiveDimension
 import TDA.Persistence.HookEndomorphisms
 import TDA.Persistence.RankResolutionDegreeTwoSimplicialFinite

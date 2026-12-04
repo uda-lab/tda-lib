@@ -8,6 +8,21 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `finiteUpsetSupport` and `finiteUpsetModule` define the upper set and its indicator module for
+  finite indexed families over a ring. For nonempty finite coordinate-birth families in positive
+  dimension over a field,
+  `finiteUpsetCoordinateInterleaving_iff` characterizes interleavings of generated-upset indicator
+  modules by a finite max-min coordinate formula.
+  `finiteUpsetPairCost_le_iff`, `directedFiniteUpsetCost_le_iff`,
+  `finiteUpsetInterleavingBound_le_iff_supports`, `mem_finiteUpsetSupport_iff` and
+  `mem_shiftedFiniteUpsetSupport_iff` characterize the finite support and cost inequalities.
+  Applying `finiteUpsetCoordinateInterleaving_iff` at the bound gives an interleaving, and
+  `coordinateInterleavingDistance_finiteUpsetModule_eq` proves the extended distance equals the
+  bound. The
+  two-birth fixture has directed costs `0` and `2`; `twoBirths_directed_costs`,
+  `twoBirths_interleave_at_two`, `twoBirths_do_not_interleave_at_zero` and
+  `twoBirths_distance_is_two` state the checks.
+
 - `Graph.homologyComponentEquiv` identifies degree-zero homology of a finite graph complex
   with the free module on connected components, and `homologyComponentEquiv_vertex` gives the
   image of each vertex class. `complex_eq_mathlib_ofSimpleGraph` relates the graph complex to

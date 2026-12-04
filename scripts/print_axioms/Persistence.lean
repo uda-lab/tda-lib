@@ -9662,3 +9662,14 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.FiniteMatchingRank.card_le_of_restricted_triangular_product
 #print axioms TDA.Persistence.FiniteMatchingRank.lt_of_abs_sub_gt
 #print axioms TDA.Persistence.FiniteMatchingRank.sum_lt_of_sup_abs_sub_gt
+#print axioms TDA.Persistence.finiteUpsetPairCost_le_iff
+#print axioms TDA.Persistence.directedFiniteUpsetCost_le_iff
+#print axioms TDA.Persistence.mem_finiteUpsetSupport_iff
+#print axioms TDA.Persistence.mem_shiftedFiniteUpsetSupport_iff
+#print axioms TDA.Persistence.finiteUpsetInterleavingBound_le_iff_supports
+#print axioms TDA.Persistence.finiteUpsetCoordinateInterleaving_iff
+#print axioms TDA.Persistence.coordinateInterleavingDistance_finiteUpsetModule_eq
+#print axioms TDA.Persistence.twoBirths_directed_costs
+#print axioms TDA.Persistence.twoBirths_interleave_at_two
+#print axioms TDA.Persistence.twoBirths_do_not_interleave_at_zero
+#print axioms TDA.Persistence.twoBirths_distance_is_two
