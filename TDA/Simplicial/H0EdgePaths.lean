@@ -152,7 +152,8 @@ private theorem transported_boundary_eq (h : K ≤ L) (hK : ∀ v : V, ({v} : Fi
       exact U.smul_mem a hU
     exact (Submodule.Quotient.mk_eq_zero U).1 (DFunLike.congr_fun hp c)
 
-private theorem cycleIncl_zero_bijective (h : K ≤ L) (hK : ∀ v : V, ({v} : Finset V) ∈ K) :
+/-- Inclusion of complexes containing every source vertex induces a bijection on zero-cycles. -/
+theorem cycleIncl_zero_bijective (h : K ≤ L) (hK : ∀ v : V, ({v} : Finset V) ∈ K) :
     Function.Bijective (simplicialCycleIncl R h 0) := by
   have chainBij := chainIncl_zero_bijective R h hK
   constructor

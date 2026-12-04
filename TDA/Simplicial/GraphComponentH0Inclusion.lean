@@ -13,38 +13,15 @@ universe u v
 variable {V : Type u} [LinearOrder V] [Fintype V]
 variable (k : Type v) [Field k]
 
-omit [LinearOrder V] [Fintype V] in
-private theorem faceIncl_zero_surjective {G H : SimpleGraph V} (h : G ≤ H) :
-    Function.Surjective (faceIncl (complex_mono h) 0) := by
-  intro σ
-  obtain ⟨v, hv⟩ := Finset.card_eq_one.mp σ.2.2
-  refine ⟨vertex G v, ?_⟩
-  apply Subtype.ext
-  change ({v} : Finset V) = σ.1
-  exact hv.symm
-
-omit [Fintype V] in
-private theorem cycleIncl_zero_surjective {G H : SimpleGraph V} (h : G ≤ H) :
-    Function.Surjective (simplicialCycleIncl k (complex_mono h) 0) := by
-  have hchain : Function.Surjective (chainIncl k (complex_mono h) 0) := by
-    change Function.Surjective (Finsupp.mapDomain (faceIncl (complex_mono h) 0))
-    exact Finsupp.mapDomain_surjective (faceIncl_zero_surjective h)
-  intro z
-  obtain ⟨c, hc⟩ := hchain (z : Chain (complex H) k 0)
-  refine ⟨⟨c, ?_⟩, ?_⟩
-  · rw [simplicialCycles_zero]
-    exact Submodule.mem_top
-  · apply Subtype.ext
-    rw [simplicialCycleIncl_coe]
-    exact hc
-
 omit [Fintype V] in
 private theorem quotientIncl_zero_surjective {G H : SimpleGraph V} (h : G ≤ H) :
     Function.Surjective (simplicialQuotientIncl k (complex_mono h) 0) := by
   intro x
   induction x using Quotient.inductionOn' with
   | _ z =>
-    obtain ⟨y, hy⟩ := cycleIncl_zero_surjective (k := k) h z
+    obtain ⟨y, hy⟩ :=
+      (cycleIncl_zero_bijective (R := k) (complex_mono h)
+        (fun v => (vertex G v).property.1)).surjective z
     refine ⟨Submodule.mkQ _ y, ?_⟩
     rw [simplicialQuotientIncl_mkQ, hy, Submodule.mkQ_apply]
     exact (Submodule.Quotient.mk''_eq_mk z).symm

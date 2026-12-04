@@ -21,20 +21,8 @@ variable {V : Type u} [LinearOrder V]
 
 /-- The two-vertex face determined by an edge of a simple graph. -/
 def edgeFace (G : SimpleGraph V) {x y : V} (hxy : G.Adj x y) :
-    Face (TDA.Simplicial.Graph.complex G) 1 := by
-  have hmem : ({x, y} : Finset V) ∈ TDA.Simplicial.Graph.complex G := by
-    change ({x, y} : Finset V).Nonempty ∧ ({x, y} : Finset V).card ≤ 2 ∧
-      ∀ a ∈ ({x, y} : Finset V), ∀ b ∈ ({x, y} : Finset V), a ≠ b → G.Adj a b
-    refine ⟨by simp, ?_, ?_⟩
-    · simp [hxy.ne]
-    · intro a ha b hb hab
-      simp only [Finset.mem_insert, Finset.mem_singleton] at ha hb
-      rcases ha with rfl | rfl <;> rcases hb with rfl | rfl
-      · exact (hab rfl).elim
-      · exact hxy
-      · exact hxy.symm
-      · exact (hab rfl).elim
-  exact ⟨{x, y}, hmem, by simp [hxy.ne]⟩
+    Face (TDA.Simplicial.Graph.complex G) 1 :=
+  ⟨{x, y}, TDA.Simplicial.Graph.edge_pair_mem G hxy, by simp [hxy.ne]⟩
 
 private theorem edgeFace_swap (G : SimpleGraph V) {x y : V} (hxy : G.Adj x y) :
     edgeFace G hxy.symm = edgeFace G hxy := by
@@ -159,9 +147,7 @@ theorem thresholdGraph_complex_eq_sublevel (G : SimpleGraph V)
         simpa [hedgeFace] using hweight
       rw [graphFilter_edge G w hw e]
       exact hweight'
-    · have hcard1 : s.card = 1 := by
-        have hpos : 0 < s.card := Finset.card_pos.mpr hs.1
-        omega
+    ·
       simp [graphFilter, hcard2]
       exact hr
   · intro s hs

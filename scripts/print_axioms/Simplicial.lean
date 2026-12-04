@@ -463,3 +463,6 @@ import TDA
 #print axioms TDA.Simplicial.face_eq_endpoints
 #print axioms TDA.Simplicial.signed_boundary_edge
 #print axioms TDA.Simplicial.signed_path_boundary
+#print axioms TDA.Simplicial.Graph.complex_eq_mathlib_ofSimpleGraph
+#print axioms TDA.Simplicial.Graph.edge_pair_mem
+#print axioms TDA.Simplicial.cycleIncl_zero_bijective

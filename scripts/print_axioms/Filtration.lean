@@ -1230,3 +1230,10 @@ import TDA
 #print axioms TDA.Filtration.edgeSetWeightFilter_edge
 #print axioms TDA.Filtration.edgeSetWeightFilter_vertex
 #print axioms TDA.Filtration.thresholdGraph_adj_iff_edgeSetWeight
+
+-- Two-vertex graph filtration fixture.
+#print axioms TDA.Filtration.GraphH0Examples.twoVertexGraph
+#print axioms TDA.Filtration.GraphH0Examples.twoVertexEdgeWeight
+#print axioms TDA.Filtration.GraphH0Examples.twoVertexThresholdGraph
+#print axioms TDA.Filtration.GraphH0Examples.twoVertexFilter
+#print axioms TDA.Filtration.GraphH0Examples.twoVertexThreshold_example

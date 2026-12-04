@@ -58,19 +58,7 @@ private theorem faceComponent_singleton (v : V) :
 omit [Fintype V] in
 private theorem pair_mem_complex {u w : V} (h : G.Adj u w) :
     ({u, w} : Finset V) ∈ complex G := by
-  change ({u, w} : Finset V).Nonempty ∧ ({u, w} : Finset V).card ≤ 2 ∧
-    ∀ a ∈ ({u, w} : Finset V), ∀ b ∈ ({u, w} : Finset V), a ≠ b → G.Adj a b
-  constructor
-  · simp
-  · constructor
-    · simp [h.ne]
-    · intro a ha b hb hab
-      simp only [Finset.mem_insert, Finset.mem_singleton] at ha hb
-      rcases ha with rfl | rfl <;> rcases hb with rfl | rfl
-      · exact (hab rfl).elim
-      · exact h
-      · exact h.symm
-      · exact (hab rfl).elim
+  exact edge_pair_mem G h
 
 private noncomputable def vertexChain (v : V) : Chain (complex G) k 0 :=
   Finsupp.single (vertex G v) 1

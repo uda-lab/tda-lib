@@ -889,6 +889,10 @@ for the proof and conventions.
 
 For a finite simple graph `G` on a linearly ordered vertex type,
 `TDA.Simplicial.Graph.complex G` is its one-dimensional simplicial complex.
+Under `[DecidableEq V]`,
+`TDA.Simplicial.Graph.complex_eq_mathlib_ofSimpleGraph` identifies it with
+Mathlib's abstract graph complex. `TDA.Simplicial.Graph.edge_pair_mem` constructs
+the face of any adjacent vertex pair.
 `TDA.Simplicial.Graph.homologyComponentEquiv` identifies its degree-zero
 homology over a field with the free module on `G.ConnectedComponent`;
 `TDA.Simplicial.Graph.homologyComponentEquiv_vertex` sends the class of a vertex
@@ -919,7 +923,14 @@ For an ordered vertex type and a complex containing every singleton face,
 `TDA.Simplicial.face_eq_endpoints` identifies their unordered pair.
 `TDA.Simplicial.signed_boundary_edge` computes the boundary of an edge, and
 `TDA.Simplicial.signed_path_boundary` shows that a chain difference along a
-finite edge path is a boundary.
+finite edge path is a boundary. `TDA.Simplicial.cycleIncl_zero_bijective` states
+that inclusion of a complex containing every source vertex induces a bijection
+on zero-cycles.
+
+`TDA.Filtration.GraphH0Examples.twoVertexThreshold_example` checks the sublevels
+and H₀ inclusion rank for the unit-weight edge on two vertices. Its graph,
+weight, threshold graph and filter are `twoVertexGraph`, `twoVertexEdgeWeight`,
+`twoVertexThresholdGraph` and `twoVertexFilter`.
 
 ### Two-coordinate signed hook triangle failure
 
