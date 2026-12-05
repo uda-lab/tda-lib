@@ -103,21 +103,8 @@ private theorem kruskalH0Barcode_finitePart (G : SimpleGraph V)
       ((kruskalAccepted G w).filter (fun e => 0 < w e)).val.map
         (fun e => (0, w e)) := by
   classical
-  rw [kruskalH0Barcode]
-  have hEss : finitePart ({(0, ⊤)} : Multiset (ℝ × WithTop ℝ)) = 0 := by
-    let f : ℝ × WithTop ℝ → Option (ℝ × ℝ) := fun p =>
-      match p.2 with
-      | none => none
-      | some d => some (p.1, d)
-    change Multiset.filterMap
-      f ((0, ⊤) ::ₘ 0) = 0
-    have hnone : f (0, ⊤) = none := rfl
-    rw [Multiset.filterMap_cons_none (f := f) (a := (0, ⊤)) (s := 0) hnone]
-    simp
-  have hAdd (s t : Multiset (ℝ × WithTop ℝ)) :
-      finitePart (s + t) = finitePart s + finitePart t :=
-    Multiset.filterMap_add _ _ _
-  rw [hAdd, hEss, zero_add]
+  rw [kruskalH0Barcode, Internal.finitePart_add,
+    Internal.finitePart_top_singleton, zero_add]
   rw [finitePart, Multiset.filterMap_map]
   have hFun :
       (fun p : ℝ × WithTop ℝ =>
@@ -197,6 +184,7 @@ private theorem h0_sublevel_rank_eq_component_count (G : SimpleGraph V)
       Nat.card_eq_fintype_card.symm
 
 private theorem kruskalH0Barcode_sliceCount (G : SimpleGraph V)
+    [Fintype (TDA.Simplicial.TotalFace (TDA.Simplicial.Graph.complex G))]
     (w : G.edgeSet → ℝ) (hG : G.Connected) (hw : ∀ e, 0 ≤ w e)
     (r s : ℝ) (hrs : r ≤ s) :
     (dgm k (edgeSetWeightFilter G w hw) 0).points.countP
@@ -243,6 +231,7 @@ private theorem kruskalH0Barcode_sliceCount (G : SimpleGraph V)
 /-- The ordinary degree-zero sublevel diagram consists of one essential class and
 positive finite deaths at the accepted Kruskal weights, with equal weights repeated. -/
 theorem dgm_edgeSetWeightFilter_eq_kruskalH0Barcode (G : SimpleGraph V)
+    [Fintype (TDA.Simplicial.TotalFace (TDA.Simplicial.Graph.complex G))]
     (w : G.edgeSet → ℝ) (hG : G.Connected) (hw : ∀ e, 0 ≤ w e) :
     dgm k (edgeSetWeightFilter G w hw) 0 = kruskalH0Barcode G w := by
   apply Diagram.eq_of_sliceCounts_eq
@@ -284,6 +273,7 @@ private theorem kruskalH0Barcode_finitePersistence_sum (G : SimpleGraph V)
 
 /-- The first total persistence of ordinary H₀ is the sum of the accepted edge weights. -/
 theorem totalPersistence_one_eq_kruskalAccepted_weight (G : SimpleGraph V)
+    [Fintype (TDA.Simplicial.TotalFace (TDA.Simplicial.Graph.complex G))]
     (w : G.edgeSet → ℝ) (hG : G.Connected) (hw : ∀ e, 0 ≤ w e) :
     (dgm k (edgeSetWeightFilter G w hw) 0).totalPersistence 1 =
       ∑ e ∈ kruskalAccepted G w, w e := by

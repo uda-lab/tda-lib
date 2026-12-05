@@ -84,8 +84,9 @@ cross-version compatibility promise.
   `kruskalThreshold_component_count` gives the threshold component count from
   accepted edges above the threshold. `kruskalH0Barcode` and
   `dgm_edgeSetWeightFilter_eq_kruskalH0Barcode` identify ordinary H₀ as one essential class
-  and finite bars at positive accepted Kruskal edge weights, retaining multiplicity. Zero-
-  weight edges add no finite bars. `totalPersistence_one_eq_kruskalAccepted_weight` sums the
+  and finite bars at positive accepted Kruskal edge weights, retaining multiplicity; the
+  diagram and total-persistence theorems accept a caller's graph-complex face enumeration.
+  Zero-weight edges add no finite bars. `totalPersistence_one_eq_kruskalAccepted_weight` sums the
   finite bar lengths as the accepted edge-weight sum. `spanningTreeWeight` defines a tree's
   weight, and `spanningTreeWeight_eq_edgeFinset_sum` gives its edge-sum formula for a
   subgraph. `kruskalGraph_le` states subgraph inclusion, and
@@ -99,7 +100,8 @@ cross-version compatibility promise.
   `zeroWeight_edges_produce_no_finite_bar` states the zero-weight fixture.
   `TDA.Persistence.Internal.bottomMapRank_zero` and
   `TDA.Persistence.Internal.incl_rank_congr` share zero-source and equal-endpoint
-  homology-map rank calculations within the library.
+  homology-map rank calculations within the library. `Internal.finitePart_add` and
+  `Internal.finitePart_top_singleton` share finite-part multiset calculations.
 
 - For field coefficients, `NormedBand.convolutionWitnessEquiv` identifies each band witness
   with a closed-ball convolution witness, with both equations at twice the radius.

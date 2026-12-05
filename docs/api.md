@@ -1001,7 +1001,9 @@ for each positive-weight accepted edge, retaining multiplicity. This point
 represents the half-open interval `[0, w e)`. Edges of weight zero contribute
 no finite bars, and the essential class represents `[0, ∞)` and is excluded
 from the finite persistence sum; `zeroWeight_edges_produce_no_finite_bar`
-verifies the zero-weight behavior.
+verifies the zero-weight behavior. The diagram and total-persistence theorems accept any
+`Fintype` instance for graph-complex faces, so a diagram built using a caller's
+face enumeration can be rewritten directly.
 `totalPersistence_one_eq_kruskalAccepted_weight` sums the finite bar lengths
 as the accepted edge-weight sum. `spanningTreeWeight` defines the weight of a
 spanning tree. For `T ≤ G`, `spanningTreeWeight_eq_edgeFinset_sum` expresses
@@ -1025,7 +1027,9 @@ positive deaths and total `triangle_1_1_2`. See
 
 `TDA.Persistence.Internal.bottomMapRank_zero` and
 `TDA.Persistence.Internal.incl_rank_congr` are internal utilities for zero-source
-and equal-endpoint homology-map rank calculations.
+and equal-endpoint homology-map rank calculations. `Internal.finitePart_add` and
+`Internal.finitePart_top_singleton` share the finite-part multiset calculations
+used by the graph and reduced-H₀ barcode proofs.
 
 When constructing `dgm` directly, install the graph-complex face finiteness
 instance locally:

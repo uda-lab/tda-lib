@@ -159,15 +159,12 @@ private theorem treeWeightMultiset_eq_kruskalAccepted (G T : SimpleGraph V)
   have hKle : K ≤ T := by
     change acceptedGraph T A ≤ T
     exact TDA.Simplicial.Graph.acceptedGraph_le T A
-  have hKedges : K.edgeFinset ⊆ T.edgeFinset :=
-    SimpleGraph.edgeFinset_mono hKle
-  have hKcard : K.edgeFinset.card + 1 = Fintype.card V := hKtree.card_edgeFinset
-  have hTcard : T.edgeFinset.card + 1 = Fintype.card V := hT.card_edgeFinset
-  have hKedgeEq : K.edgeFinset = T.edgeFinset :=
-    Finset.eq_of_subset_of_card_le hKedges (by omega)
+  have hKeq : K = T :=
+    Minimal.eq_of_le (SimpleGraph.isTree_iff_minimal_connected.mp hT)
+      hKtree.connected hKle
   have hImage : T.edgeFinset = A.image (fun e => e.val) := by
     calc
-      T.edgeFinset = K.edgeFinset := hKedgeEq.symm
+      T.edgeFinset = K.edgeFinset := by rw [hKeq]
       _ = A.image (fun e => e.val) := by
         change (acceptedGraph T A).edgeFinset = _
         exact acceptedGraph_edgeFinset T A
@@ -373,7 +370,9 @@ theorem kruskalGraph_isMinimumSpanningTree (G : SimpleGraph V)
 
 /-- The total finite H₀ persistence equals the weight of Kruskal's minimum spanning tree. -/
 theorem totalPersistence_one_eq_mst_weight (k : Type u) [Field k] [LinearOrder V]
-    (G : SimpleGraph V) (w : G.edgeSet → ℝ) (hG : G.Connected)
+    (G : SimpleGraph V)
+    [Fintype (TDA.Simplicial.TotalFace (TDA.Simplicial.Graph.complex G))]
+    (w : G.edgeSet → ℝ) (hG : G.Connected)
     (hw : ∀ e, 0 ≤ w e) :
     TDA.Persistence.Diagram.totalPersistence 1
         (TDA.Persistence.dgm k (TDA.Filtration.edgeSetWeightFilter G w hw) 0) =
@@ -384,7 +383,9 @@ theorem totalPersistence_one_eq_mst_weight (k : Type u) [Field k] [LinearOrder V
 
 /-- Total finite H₀ persistence is bounded by the weight of every spanning tree. -/
 theorem totalPersistence_one_le_spanningTreeWeight (k : Type u) [Field k] [LinearOrder V]
-    (G : SimpleGraph V) (w : G.edgeSet → ℝ) (hw : ∀ e, 0 ≤ w e)
+    (G : SimpleGraph V)
+    [Fintype (TDA.Simplicial.TotalFace (TDA.Simplicial.Graph.complex G))]
+    (w : G.edgeSet → ℝ) (hw : ∀ e, 0 ≤ w e)
     (T : SimpleGraph V) (hTG : T ≤ G) (hT : T.IsTree) :
     TDA.Persistence.Diagram.totalPersistence 1
         (TDA.Persistence.dgm k (TDA.Filtration.edgeSetWeightFilter G w hw) 0) ≤
