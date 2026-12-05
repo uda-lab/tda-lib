@@ -65,7 +65,7 @@ private theorem acceptedGraph_edgeFinset (G : SimpleGraph V)
     (acceptedGraph G A).edgeFinset = A.image (fun e => e.val) := by
   classical
   apply Finset.coe_injective
-  letI : Fintype (acceptedGraph G A).edgeSet := Fintype.ofFinite _
+  let : Fintype (acceptedGraph G A).edgeSet := Fintype.ofFinite _
   rw [SimpleGraph.coe_edgeFinset, acceptedGraph, SimpleGraph.edgeSet_fromEdgeSet]
   ext x
   simp only [Set.mem_sdiff, Finset.mem_coe]

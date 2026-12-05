@@ -166,24 +166,24 @@ private theorem triangleKruskalBarcodePoints :
   have hmap :
       (kruskalAccepted triangleGraph triangleWeight).val.map
           (fun e => ((0 : ℝ), (triangleWeight e : WithTop ℝ))) =
-        (kruskalAccepted triangleGraph triangleWeight).val.map
-          (fun _ => ((0 : ℝ), (1 : WithTop ℝ))) := by
+        ((kruskalAccepted triangleGraph triangleWeight).val.map
+          (fun e : triangleGraph.edgeSet => triangleWeight e)).map
+          (fun d : ℝ => ((0 : ℝ), (d : WithTop ℝ))) := by
+    rw [Multiset.map_map]
     apply Multiset.map_congr rfl
     intro e he
-    exact congrArg (fun x : ℝ => ((0 : ℝ), (x : WithTop ℝ)))
-      (triangleAcceptedWeight e (Finset.mem_coe.mp he))
+    rfl
   calc
     _ = {((0 : ℝ), ⊤)} +
-        (kruskalAccepted triangleGraph triangleWeight).val.map
-          (fun _ => ((0 : ℝ), (1 : WithTop ℝ))) :=
+        ((kruskalAccepted triangleGraph triangleWeight).val.map
+          (fun e : triangleGraph.edgeSet => triangleWeight e)).map
+          (fun d : ℝ => ((0 : ℝ), (d : WithTop ℝ))) :=
             congrArg (fun s : Multiset (ℝ × WithTop ℝ) => {((0 : ℝ), ⊤)} + s) hmap
-    _ = _ := by
-      rw [Multiset.map_const']
-      change {((0 : ℝ), ⊤)} +
-        Multiset.replicate (kruskalAccepted triangleGraph triangleWeight).card
-          ((0 : ℝ), (1 : WithTop ℝ)) = _
-      rw [triangleAcceptedCard]
-      rfl
+    _ = {((0 : ℝ), ⊤)} +
+        ({1, 1} : Multiset ℝ).map
+          (fun d : ℝ => ((0 : ℝ), (d : WithTop ℝ))) := by
+      rw [triangleAcceptedWeightMultiset]
+    _ = _ := by simp [add_comm]
 
 /-- The triangle has two death grades at one, and both its finite H₀ persistence and
 Kruskal tree weight equal two. -/
