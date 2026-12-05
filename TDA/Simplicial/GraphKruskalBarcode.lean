@@ -2,6 +2,7 @@ import TDA.Filtration.GraphEdgeWeight
 import TDA.Simplicial.GraphComponentH0Inclusion
 import TDA.Simplicial.GraphKruskalCut
 import TDA.Persistence.DiagramRankUniqueness
+import TDA.Persistence.SublevelDiagram
 import TDA.Persistence.TotalPersistence
 
 set_option autoImplicit false
@@ -182,33 +183,6 @@ private theorem kruskalH0Barcode_sliceCount_nonneg (G : SimpleGraph V)
     simp [hr]
   rw [hEssential]
 
-omit [Fintype V] in
-private theorem bottomHomology_subsingleton (n : ℕ) :
-    Subsingleton (simplicialHomology (⊥ : PreAbstractSimplicialComplex V) k n) :=
-  ModuleCat.subsingleton_of_isZero
-    (TDA.Simplicial.isZero_simplicialHomology_bot k n)
-
-omit [Fintype V] in
-private theorem bottomMapRank_zero {L : PreAbstractSimplicialComplex V}
-    (h : (⊥ : PreAbstractSimplicialComplex V) ≤ L) :
-    Module.finrank k (LinearMap.range (simplicialHomologyIncl k h 0).hom) = 0 := by
-  letI := bottomHomology_subsingleton k (V := V) 0
-  have hz : (simplicialHomologyIncl k h 0).hom = 0 := by
-    ext x
-    have hx : x = 0 := Subsingleton.elim _ _
-    simp [hx]
-  rw [hz, LinearMap.range_zero]
-  exact Module.finrank_zero_of_subsingleton (R := k)
-
-omit [Fintype V] in
-private theorem incl_rank_congr {A B A' B' : PreAbstractSimplicialComplex V}
-    (hA : A = A') (hB : B = B') (h : A ≤ B) (h' : A' ≤ B') (n : ℕ) :
-    Module.finrank k (LinearMap.range (simplicialHomologyIncl k h n).hom) =
-      Module.finrank k (LinearMap.range (simplicialHomologyIncl k h' n).hom) := by
-  subst A'
-  subst B'
-  rfl
-
 private theorem h0_sublevel_rank_eq_component_count (G : SimpleGraph V)
     (w : G.edgeSet → ℝ) (hw : ∀ e, 0 ≤ w e)
     (r s : ℝ) (hr : 0 ≤ r) (hrs : r ≤ s) :
@@ -249,8 +223,8 @@ private theorem kruskalH0Barcode_sliceCount (G : SimpleGraph V)
       calc
         _ = Module.finrank k (LinearMap.range
             (simplicialHomologyIncl k hBot 0).hom) :=
-          incl_rank_congr k hsubbot rfl hIncl hBot 0
-        _ = 0 := bottomMapRank_zero k hBot
+          TDA.Persistence.Internal.incl_rank_congr k hsubbot rfl hIncl hBot 0
+        _ = 0 := TDA.Persistence.Internal.bottomMapRank_zero k 0 hBot
     have hcount : (kruskalH0Barcode G w).points.countP
         (fun p => p.1 ≤ r ∧ (s : WithTop ℝ) < p.2) = 0 := by
       simp [kruskalH0Barcode, Multiset.countP_map, not_le_of_gt hrneg]

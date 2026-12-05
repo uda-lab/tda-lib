@@ -9673,3 +9673,5 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.twoBirths_interleave_at_two
 #print axioms TDA.Persistence.twoBirths_do_not_interleave_at_zero
 #print axioms TDA.Persistence.twoBirths_distance_is_two
+#print axioms TDA.Persistence.Internal.bottomMapRank_zero
+#print axioms TDA.Persistence.Internal.incl_rank_congr

@@ -34,10 +34,10 @@ the finite persistence sum. Thus
 bar lengths with the sum of accepted edge weights. For any `T ≤ G`,
 `spanningTreeWeight_eq_edgeFinset_sum` expresses `spanningTreeWeight G w T` as
 the sum of inherited weights over the attached finite edge set of `T`. The theorem
-`totalPersistence_one_eq_mst_weight` identifies it with the Kruskal minimum
-spanning-tree weight. The theorem
-`totalPersistence_one_le_spanningTreeWeight` compares that sum with every
-spanning tree of `G`, deriving the graph's connectedness from that tree.
+`totalPersistence_one_eq_mst_weight` identifies the finite H₀ bar sum with the
+Kruskal minimum spanning-tree weight. The theorem
+`totalPersistence_one_le_spanningTreeWeight` compares the finite bar sum with
+every spanning tree of `G`, deriving the graph's connectedness from that tree.
 
 The tie fixture uses the complete graph on three vertices with edge weights
 `w(01) = 1`, `w(12) = 1`, and `w(02) = 2`. Its ordinary H₀ diagram has one

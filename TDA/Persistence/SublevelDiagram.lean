@@ -61,16 +61,21 @@ private theorem bottomHomology_subsingleton (n : ℕ) :
     (simplicialChainComplex (⊥ : PreAbstractSimplicialComplex V) k) n).toLinearEquiv
   exact ⟨fun a b => e.injective (Subsingleton.elim _ _)⟩
 
-private theorem bottomMapRank_zero (n : ℕ) {L : PreAbstractSimplicialComplex V}
+namespace Internal
+
+/-- The inclusion from the bottom complex has zero homology-map rank. -/
+theorem bottomMapRank_zero (n : ℕ) {L : PreAbstractSimplicialComplex V}
     (h : (⊥ : PreAbstractSimplicialComplex V) ≤ L) :
     Module.finrank k (LinearMap.range (simplicialHomologyIncl k h n).hom) = 0 := by
-  letI := bottomHomology_subsingleton k (V := V) n
+  letI := TDA.Persistence.bottomHomology_subsingleton k (V := V) n
   have hz : (simplicialHomologyIncl k h n).hom = 0 := by
     ext x
     have hx : x = 0 := Subsingleton.elim _ _
     simp [hx]
   rw [hz, LinearMap.range_zero]
   exact Module.finrank_zero_of_subsingleton (R := k)
+
+end Internal
 
 private theorem cut_of_grade (f : TDA.Filtration.FilterFunction K α)
     (r : α) (i : Fin f.criticalValues.card)
@@ -119,13 +124,18 @@ private theorem incl_eq_square {A B A' B' : PreAbstractSimplicialComplex V}
   subst B'
   simp
 
-private theorem incl_rank_congr {A B A' B' : PreAbstractSimplicialComplex V}
+namespace Internal
+
+/-- Equal endpoint complexes give equal ranks for the induced homology maps. -/
+theorem incl_rank_congr {A B A' B' : PreAbstractSimplicialComplex V}
     (hA : A = A') (hB : B = B') (h : A ≤ B) (h' : A' ≤ B') (n : ℕ) :
     Module.finrank k (LinearMap.range (simplicialHomologyIncl k h n).hom) =
       Module.finrank k (LinearMap.range (simplicialHomologyIncl k h' n).hom) := by
   subst A'
   subst B'
   rfl
+
+end Internal
 
 private theorem same_stage_identity (f : TDA.Filtration.FilterFunction K α)
     (n : ℕ) (r s : α) (hrs : r ≤ s)
@@ -231,9 +241,9 @@ theorem rank_sublevelHomologyMap
         (fun p => p.1 ≤ r ∧ (s : WithTop α) < p.2) := by
   classical
   rcases f.sublevel_eq_bot_or_grade r with hr | ⟨i, _, hr⟩
-  · rw [incl_rank_congr k hr rfl (f.sublevel_mono hrs)
+  · rw [Internal.incl_rank_congr k hr rfl (f.sublevel_mono hrs)
         (bot_le : (⊥ : PreAbstractSimplicialComplex V) ≤ f.sublevel s) n,
-      bottomMapRank_zero k n]
+      Internal.bottomMapRank_zero k n]
     have hzero : (dgm k f n).points.countP
         (fun p => p.1 ≤ r ∧ (s : WithTop α) < p.2) = 0 := by
       change ((gradeHomologyBarcode k f n).map (point f.criticalValue)).countP _ = 0
@@ -255,7 +265,7 @@ theorem rank_sublevelHomologyMap
     · have hij : i ≤ j :=
         (cut_of_grade f s j hs i).1
           (((cut_of_grade f r i hr i).2 le_rfl).trans hrs)
-      rw [incl_rank_congr k hr hs (f.sublevel_mono hrs)
+      rw [Internal.incl_rank_congr k hr hs (f.sublevel_mono hrs)
         (f.gradeFiltration.monotone hij) n,
         rank_gradeHomologyMap k f n i j hij]
       exact (countP_threshold_grades k f n r s i j
@@ -268,7 +278,7 @@ private theorem same_stage_rank (f : FilterFunction K α)
     Module.finrank k (LinearMap.range
       (simplicialHomologyIncl k (f.sublevel_mono hrs) n).hom) =
       Module.finrank k (simplicialHomology C k n) := by
-  rw [incl_rank_congr k hr hs (f.sublevel_mono hrs) (le_refl C) n,
+  rw [Internal.incl_rank_congr k hr hs (f.sublevel_mono hrs) (le_refl C) n,
     simplicialHomologyIncl_id]
   change Module.finrank k (LinearMap.range
     (LinearMap.id : simplicialHomology C k n →ₗ[k] simplicialHomology C k n)) = _
