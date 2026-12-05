@@ -474,6 +474,7 @@ import TDA
 #print axioms TDA.Simplicial.Graph.acceptedGraph_adj_iff
 #print axioms TDA.Simplicial.Graph.acceptedGraph_mono
 #print axioms TDA.Simplicial.Graph.acceptedGraph_le
+#print axioms TDA.Simplicial.Graph.acceptedGraph_edgeSet
 #print axioms TDA.Simplicial.Graph.acceptedGraph_card_edgeSet
 #print axioms TDA.Simplicial.Graph.weightThresholdGraph_adj_iff
 #print axioms TDA.Simplicial.Graph.weightThresholdGraph_mono

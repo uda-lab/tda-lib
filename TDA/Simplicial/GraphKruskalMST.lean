@@ -66,15 +66,7 @@ private theorem acceptedGraph_edgeFinset (G : SimpleGraph V)
   classical
   apply Finset.coe_injective
   let : Fintype (acceptedGraph G A).edgeSet := Fintype.ofFinite _
-  rw [SimpleGraph.coe_edgeFinset, acceptedGraph, SimpleGraph.edgeSet_fromEdgeSet]
-  ext x
-  simp only [Set.mem_sdiff, Finset.mem_coe]
-  constructor
-  · exact And.left
-  · intro hx
-    refine ⟨hx, ?_⟩
-    rcases Finset.mem_image.mp hx with ⟨e, he, rfl⟩
-    exact fun hdiag => G.not_isDiag_of_mem_edgeSet e.property (by simpa using hdiag)
+  rw [SimpleGraph.coe_edgeFinset, acceptedGraph_edgeSet]
 
 /-- Kruskal's accepted-edge graph is a subgraph of the input graph. -/
 theorem kruskalGraph_le (G : SimpleGraph V) (w : G.edgeSet → ℝ) :

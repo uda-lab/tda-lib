@@ -972,6 +972,7 @@ edge and connected-component count for any acyclic graph on a finite vertex
 type. The API also includes `TDA.Simplicial.Graph.acceptedGraph_adj_iff`,
 `TDA.Simplicial.Graph.acceptedGraph_mono`,
 `TDA.Simplicial.Graph.acceptedGraph_le`,
+`TDA.Simplicial.Graph.acceptedGraph_edgeSet`,
 `TDA.Simplicial.Graph.acceptedGraph_card_edgeSet`,
 `TDA.Simplicial.Graph.weightThresholdGraph_adj_iff`,
 `TDA.Simplicial.Graph.weightThresholdGraph_mono`,
