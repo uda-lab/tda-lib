@@ -152,22 +152,9 @@ theorem kruskalH0Barcode_finitePart (G : SimpleGraph V)
   rw [kruskalH0Barcode, Internal.finitePart_add,
     Internal.finitePart_top_singleton, zero_add]
   rw [finitePart, Multiset.filterMap_map]
-  have hFun :
-      (fun p : ℝ × WithTop ℝ =>
-        match p.2 with
-        | none => none
-        | some d => some (p.1, d)) ∘
-        (fun e : G.edgeSet => (0, (w e : WithTop ℝ))) =
-        some ∘ fun e : G.edgeSet => (0, w e) := by
-    funext e
-    simp
-  calc
-    _ = Multiset.filterMap (some ∘ fun e : G.edgeSet => (0, w e))
-        ((kruskalAccepted G w).filter (fun e => 0 < w e)).val :=
-      congrArg (fun f : G.edgeSet → Option (ℝ × ℝ) =>
-        Multiset.filterMap f
-          ((kruskalAccepted G w).filter (fun e => 0 < w e)).val) hFun
-    _ = _ := by rw [Multiset.filterMap_eq_map]
+  change Multiset.filterMap (some ∘ fun e : G.edgeSet => (0, w e))
+    ((kruskalAccepted G w).filter (fun e => 0 < w e)).val = _
+  rw [Multiset.filterMap_eq_map]
 
 omit [LinearOrder V] in
 private theorem acceptedPositive_sliceCount (G : SimpleGraph V)
