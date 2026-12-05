@@ -543,24 +543,9 @@ private theorem kruskalLowGraph_card_connectedComponent [Fintype V] (G : SimpleG
 
 private theorem kruskalLowGraph_isAcyclic [Fintype V] (G : SimpleGraph V)
     (w : G.edgeSet → ℝ) (t : ℝ) : (kruskalLowGraph G w t).IsAcyclic := by
-  have hfilter := kruskalAccepted_filter_eq_fold_takeWhile G w t
-  have hsubset :
-      kruskalFold G ((sortedEdgeList G w).takeWhile (fun e => w e ≤ t)) ⊆
-        kruskalAccepted G w := by
-    intro e he
-    have heFiltered :
-        e ∈ (kruskalAccepted G w).filter (fun e => w e ≤ t) := by
-      rw [hfilter]
-      exact he
-    exact (Finset.mem_filter.mp heFiltered).1
-  have hGraphSubset : kruskalLowGraph G w t ≤ kruskalGraph G w := by
-    change acceptedGraph G
-        (kruskalFold G ((sortedEdgeList G w).takeWhile (fun e => w e ≤ t))) ≤
-      acceptedGraph G (kruskalAccepted G w)
-    intro x y hxy
-    rcases (acceptedGraph_adj_iff G _ x y).1 hxy with ⟨e, he, hval⟩
-    exact (acceptedGraph_adj_iff G _ x y).2 ⟨e, hsubset he, hval⟩
-  exact SimpleGraph.IsAcyclic.anti hGraphSubset (kruskalGraph_isAcyclic G w)
+  simpa [kruskalLowGraph, kruskalFold] using
+    (kruskalFoldFrom_acyclic G ∅
+      ((sortedEdgeList G w).takeWhile (fun e => w e ≤ t)) (by simp [acceptedGraph]))
 
 /-- The accepted-edge count at a threshold plus the threshold component count is the
 vertex count. The edge count includes the full batch at the threshold, so ties need no
