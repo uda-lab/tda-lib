@@ -78,6 +78,24 @@ cross-version compatibility promise.
   `TDA.Simplicial.Graph.edgeSetWeightFilter_sublevelH0Rank_eq_card` state these graph and
   homology correspondences.
 
+- For finite connected graphs with nonnegative edge weights and field coefficients,
+  `kruskalAccepted_card` counts the accepted spanning-tree edges, and
+  `kruskalThreshold_component_count` gives the threshold component count from
+  accepted edges above the threshold. `kruskalH0Barcode` and
+  `dgm_edgeSetWeightFilter_eq_kruskalH0Barcode` identify ordinary H₀ as one essential class
+  and finite bars at positive accepted Kruskal edge weights, retaining multiplicity. Zero-
+  weight edges add no finite bars. `totalPersistence_one_eq_kruskalAccepted_weight` sums the
+  finite bar lengths as the accepted edge-weight sum. `spanningTreeWeight` defines a tree's
+  weight, `kruskalGraph_le` states subgraph inclusion, and
+  `kruskalGraph_weight_eq_accepted_sum` computes Kruskal's tree weight from its accepted
+  edges. `kruskalGraph_weight_le` proves minimality among spanning trees;
+  `kruskalGraph_isMinimumSpanningTree` packages the result.
+  `totalPersistence_one_eq_mst_weight` identifies the finite H₀ lifetime sum with the
+  minimum spanning tree weight, and `totalPersistence_one_le_spanningTreeWeight` bounds it
+  by every spanning-tree weight. `triangle_edge_weights`, `triangleWeight_nonneg` and
+  `triangle_1_1_2` state the triangle data and tied-weight result;
+  `zeroWeight_edges_produce_no_finite_bar` states the zero-weight fixture.
+
 - For field coefficients, `NormedBand.convolutionWitnessEquiv` identifies each band witness
   with a closed-ball convolution witness, with both equations at twice the radius.
   `convolutionDirectImageWitness` and `convolutionProperSupportDirectImageWitness` give the

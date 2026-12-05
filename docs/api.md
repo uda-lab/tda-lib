@@ -985,6 +985,35 @@ type. The API also includes `TDA.Simplicial.Graph.acceptedGraph_adj_iff`,
 `TDA.Simplicial.Graph.thresholdSublevelH0Rank_eq_card`, and
 `TDA.Simplicial.Graph.edgeSetWeightFilter_sublevelH0Rank_eq_card`.
 
+For a finite connected graph with nonnegative edge weights,
+`kruskalThreshold_component_count` expresses each threshold component count as
+one plus the number of accepted edges above that threshold. The low-weight
+count identity `kruskalAccepted_filter_card_add_threshold_component_card`
+includes every edge in a tied batch. `kruskalAccepted_card` gives the number of
+edges in the spanning tree. For an ordered finite vertex type and a field,
+`kruskalH0Barcode` defines the predicted diagram, and
+`dgm_edgeSetWeightFilter_eq_kruskalH0Barcode` identifies it with the ordinary
+H₀ diagram: one essential class born at zero and one finite bar `(0, w e)` for
+each positive-weight accepted edge, retaining multiplicity. Edges of weight
+zero contribute no finite bars, and the essential class is excluded from the
+finite persistence sum; `zeroWeight_edges_produce_no_finite_bar` verifies this
+zero-weight behavior.
+`totalPersistence_one_eq_kruskalAccepted_weight` sums the finite bar lengths
+as the accepted edge-weight sum. `spanningTreeWeight` defines the weight of a
+spanning tree, and `kruskalGraph_weight_eq_accepted_sum` computes the Kruskal
+tree weight from its accepted edges. `kruskalGraph_le` states that the Kruskal
+graph is a subgraph of its input. `kruskalGraph_weight_le` proves its weight is
+no greater than that of any spanning tree, and
+`kruskalGraph_isMinimumSpanningTree` packages this minimality. The theorem
+`totalPersistence_one_eq_mst_weight` identifies the finite H₀ lifetime sum
+with the minimum spanning tree weight; `totalPersistence_one_le_spanningTreeWeight`
+also bounds it by the weight of every spanning tree. The triangle and all-zero
+fixtures are in `TDA.Simplicial.Graph.Examples.Triangle` and
+`TDA.Simplicial.Graph.Examples.ZeroWeight`. The triangle checks its edge weights
+with `triangle_edge_weights` and `triangleWeight_nonneg`, then proves the
+positive deaths and total `triangle_1_1_2`. See
+[finite H₀ lifetimes and spanning-tree weight](math/finite-h0-mst.md).
+
 For an ordered vertex type and a complex containing every singleton face,
 `TDA.Simplicial.vertexChain` is the degree-zero chain at a vertex.
 `TDA.Simplicial.edgeEnds` orders the endpoints of an edge face, and
