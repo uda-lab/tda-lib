@@ -88,8 +88,9 @@ cross-version compatibility promise.
   diagram and total-persistence theorems accept a caller's graph-complex face enumeration.
   Zero-weight edges add no finite bars. `totalPersistence_one_eq_kruskalAccepted_weight` sums the
   finite bar lengths as the accepted edge-weight sum. `spanningTreeWeight` defines a tree's
-  weight, and `spanningTreeWeight_eq_edgeFinset_sum` gives its edge-sum formula for a
-  subgraph. `kruskalGraph_le` states subgraph inclusion, and
+  weight, and `spanningTreeWeight_eq_edgeFinset_sum` gives its edge-sum formula
+  for a subgraph using the caller's `Fintype T.edgeSet` instance.
+  `kruskalGraph_le` states subgraph inclusion, and
   `kruskalGraph_weight_eq_accepted_sum` computes Kruskal's tree weight from its accepted
   edges. `kruskalGraph_weight_le` proves minimality among spanning trees;
   `kruskalGraph_isMinimumSpanningTree` packages the result.

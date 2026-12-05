@@ -33,7 +33,8 @@ the finite persistence sum. Thus
 `totalPersistence_one_eq_kruskalAccepted_weight` identifies the sum of finite
 bar lengths with the sum of accepted edge weights. For any `T ≤ G`,
 `spanningTreeWeight_eq_edgeFinset_sum` expresses `spanningTreeWeight G w T` as
-the sum of inherited weights over the attached finite edge set of `T`. The theorem
+the sum of inherited weights over the attached finite edge set of `T`, using the
+caller's `[Fintype T.edgeSet]` instance. The theorem
 `totalPersistence_one_eq_mst_weight` identifies the finite H₀ bar sum with the
 Kruskal minimum spanning-tree weight. The theorem
 `totalPersistence_one_le_spanningTreeWeight` compares the finite bar sum with

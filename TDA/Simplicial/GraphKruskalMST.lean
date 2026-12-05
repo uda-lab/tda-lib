@@ -94,19 +94,19 @@ private theorem edgeWeightMultiset_eq_image (G : SimpleGraph V)
 
 /-- For a subgraph, its ambient tree weight is the sum of the inherited edge weights. -/
 theorem spanningTreeWeight_eq_edgeFinset_sum (G : SimpleGraph V)
-    (w : G.edgeSet → ℝ) (T : SimpleGraph V) (hTG : T ≤ G) :
-    let edges : Finset (Sym2 V) :=
-      @SimpleGraph.edgeFinset V T (Fintype.ofFinite T.edgeSet)
-    spanningTreeWeight G w T = edges.attach.sum (fun e =>
+    (w : G.edgeSet → ℝ) (T : SimpleGraph V) [Fintype T.edgeSet]
+    (hTG : T ≤ G) :
+    spanningTreeWeight G w T = T.edgeFinset.attach.sum (fun e =>
       w ⟨e.val, SimpleGraph.edgeSet_mono hTG
-        ((@SimpleGraph.mem_edgeFinset V T e.val (Fintype.ofFinite T.edgeSet)).mp
-          e.property)⟩) := by
+        ((T.mem_edgeFinset).mp e.property)⟩) := by
   classical
-  letI : Fintype T.edgeSet := Fintype.ofFinite T.edgeSet
   let A := T.edgeFinset.attach
   let weight : ↥T.edgeFinset → ℝ := fun e =>
     w ⟨e.val, SimpleGraph.edgeSet_mono hTG ((T.mem_edgeFinset).mp e.property)⟩
-  have hEdges : T.edgeFinset = A.image (fun e => e.val) := by
+  have hEdges :
+      @SimpleGraph.edgeFinset V T (Fintype.ofFinite T.edgeSet) =
+        A.image (fun e => e.val) := by
+    ext e
     simp [A]
   have hInj : Set.InjOn (fun e : ↥T.edgeFinset => e.val) (↑A) := by
     intro e _ f _ hval

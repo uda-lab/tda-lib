@@ -1008,7 +1008,7 @@ face enumeration can be rewritten directly.
 as the accepted edge-weight sum. `spanningTreeWeight` defines the weight of a
 spanning tree. For `T ≤ G`, `spanningTreeWeight_eq_edgeFinset_sum` expresses
 this weight as the sum of inherited weights over the attached finite edge set
-of `T`.
+of `T`, using the caller's `[Fintype T.edgeSet]` instance.
 `kruskalGraph_weight_eq_accepted_sum` computes the Kruskal tree weight from its
 accepted edges. `kruskalGraph_le` states that the Kruskal graph is a subgraph
 of its input. `kruskalGraph_weight_le` proves its weight is
