@@ -69,6 +69,50 @@ theorem kruskalThreshold_component_count (G : SimpleGraph V) (w : G.edgeSet → 
         (s := kruskalAccepted G w) (p := fun e => w e ≤ t))
   omega
 
+omit [LinearOrder V] in
+/-- If no edge weight lies strictly between `r` and `a`, the threshold component
+count drop is the number of accepted edges of weight `a`. -/
+theorem kruskalThreshold_component_count_drop_at_weight
+    (G : SimpleGraph V) (w : G.edgeSet → ℝ) (hG : G.Connected)
+    (r a : ℝ) (hra : r < a)
+    (hgap : ∀ e : G.edgeSet, ¬ (r < w e ∧ w e < a)) :
+    Nat.card (weightThresholdGraph G w r).ConnectedComponent =
+      Nat.card (weightThresholdGraph G w a).ConnectedComponent +
+        ((kruskalAccepted G w).filter (fun e => w e = a)).card := by
+  classical
+  have hfilter :
+      (kruskalAccepted G w).filter (fun e => r < w e) =
+        (kruskalAccepted G w).filter (fun e => a < w e) ∪
+          (kruskalAccepted G w).filter (fun e => w e = a) := by
+    ext e
+    simp only [Finset.mem_filter, Finset.mem_union]
+    constructor
+    · rintro ⟨he, hrw⟩
+      by_cases haw : a < w e
+      · exact Or.inl ⟨he, haw⟩
+      · right
+        have hwa : w e ≤ a := le_of_not_gt haw
+        have haw' : a ≤ w e := by
+          by_contra hnot
+          exact hgap e ⟨hrw, lt_of_not_ge hnot⟩
+        exact ⟨he, le_antisymm hwa haw'⟩
+    · rintro (⟨he, haw⟩ | ⟨he, hEq⟩)
+      · exact ⟨he, lt_trans hra haw⟩
+      · exact ⟨he, by simpa [hEq] using hra⟩
+  have hdisjoint :
+      Disjoint ((kruskalAccepted G w).filter (fun e => a < w e))
+        ((kruskalAccepted G w).filter (fun e => w e = a)) := by
+    rw [Finset.disjoint_left]
+    intro e he hEq
+    simp only [Finset.mem_filter] at he hEq
+    rw [hEq.2] at he
+    exact (lt_irrefl a) he.2
+  have hcard := congrArg Finset.card hfilter
+  rw [Finset.card_union_of_disjoint hdisjoint] at hcard
+  rw [kruskalThreshold_component_count G w hG r,
+    kruskalThreshold_component_count G w hG a, hcard]
+  omega
+
 /-- For a connected graph with nonnegative edge weights, the ordinary H₀ barcode
 predicted by Kruskal: one essential class and one finite bar for each accepted
 edge of positive weight. -/

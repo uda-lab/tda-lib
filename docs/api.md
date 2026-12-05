@@ -987,11 +987,14 @@ type. The API also includes `TDA.Simplicial.Graph.acceptedGraph_adj_iff`,
 
 For a finite connected graph with nonnegative edge weights,
 `kruskalThreshold_component_count` expresses each threshold component count as
-one plus the number of accepted edges above that threshold. The low-weight
-count identity `kruskalAccepted_filter_card_add_threshold_component_card`
-counts accepted edges of weight at most the threshold, including all accepted
-edges in a tied batch. An edge rejected because it closes a cycle is not counted
-as accepted. `connectedComponentNatCardEqOne` gives the component count of a
+one plus the number of accepted edges above that threshold.
+`kruskalThreshold_component_count_drop_at_weight` specializes this identity to
+the number of accepted edges at a weight when no edge weight lies between the
+two thresholds. `kruskalAccepted_filter_card_add_threshold_component_card`
+states that the number of accepted edges at most the threshold plus the
+threshold component count equals the vertex count. Every accepted edge in a
+tied batch is included; rejected edges that close cycles are excluded.
+`connectedComponentNatCardEqOne` gives the component count of a
 connected graph, and `kruskalAccepted_card` gives the number of edges in the
 spanning tree. For an ordered finite vertex type and a field,
 `kruskalH0Barcode` defines the predicted diagram, and

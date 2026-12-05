@@ -25,10 +25,10 @@ Nat.card (weightThresholdGraph G w t).ConnectedComponent
 ```
 
 For each positive edge weight `a`, finiteness lets us choose `r < a` with no
-edge weight in `(r, a)`. Subtracting the component count at `a` from the count
-at `r` gives the number of accepted edges with `r < w e ≤ a`, which is exactly
-the number accepted at weight `a`. This recovers the multiplicity of each tied
-positive death grade.
+edge weight in `(r, a)`. The corollary
+`kruskalThreshold_component_count_drop_at_weight` states that the component
+count at `r` equals the count at `a` plus the number of accepted edges of weight
+`a`. This recovers the multiplicity of each tied positive death grade.
 
 For `t < 0`, the threshold graph retains every vertex and has no edges, while
 the filtration sublevel is empty. The barcode proof handles this negative
