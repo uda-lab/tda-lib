@@ -33,3 +33,4 @@ import TDA.Topology.MayerVietorisSequence
 import TDA.Topology.DualCochains
 import TDA.Topology.RealizationContractibleBasis
 import TDA.Topology.RealizationParacompact
+import TDA.Topology.DirectionalLowerStar

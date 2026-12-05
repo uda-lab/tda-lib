@@ -791,3 +791,20 @@ import TDA
 
 #print axioms TDA.Topology.Realization.metrizableSpace
 #print axioms TDA.Topology.paracompactSpace_subtype_of_pseudoMetrizable
+
+-- Directional lower-star subcomplexes and natural singular homology comparison.
+#print axioms TDA.Topology.DirectionalLowerStar.mem_labelSubcomplex_iff
+#print axioms TDA.Topology.DirectionalLowerStar.range_barycentricMap
+#print axioms TDA.Topology.DirectionalLowerStar.faceHeight_le_iff
+#print axioms TDA.Topology.DirectionalLowerStar.mem_complex_iff
+#print axioms TDA.Topology.DirectionalLowerStar.lowerStarRealizationHomotopyEquiv
+#print axioms TDA.Topology.DirectionalLowerStar.lowerStarHomologyComparison
+#print axioms TDA.Topology.DirectionalLowerStar.lowerStarHomologyComparison_hom
+
+-- Unit-square comparison fixture.
+#print axioms TDA.Topology.DirectionalLowerStarExamples.unitSquare_xPlusY_thresholdOne
+
+-- Additional directional lower-star map and integer comparison results.
+#print axioms TDA.Topology.DirectionalLowerStar.lowerStarRealizationHomotopyEquiv_toFun_eq_inclusion
+#print axioms TDA.Topology.DirectionalLowerStarExamples.unitSquare_vertices_finite
+#print axioms TDA.Topology.DirectionalLowerStarExamples.unitSquare_integerDegreeZeroComparison_maps
