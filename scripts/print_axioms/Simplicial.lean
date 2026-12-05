@@ -472,6 +472,7 @@ import TDA
 
 -- Finite, tie-aware Kruskal edge counts and their H₀ rank interpretation.
 #print axioms TDA.Simplicial.Graph.acceptedGraph_adj_iff
+#print axioms TDA.Simplicial.Graph.acceptedGraph_le
 #print axioms TDA.Simplicial.Graph.acceptedGraph_card_edgeSet
 #print axioms TDA.Simplicial.Graph.weightThresholdGraph_adj_iff
 #print axioms TDA.Simplicial.Graph.weightThresholdGraph_mono
