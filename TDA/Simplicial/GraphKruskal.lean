@@ -284,16 +284,10 @@ private theorem reachable_of_edge_eq [Fintype V] (G H : SimpleGraph V)
     calc
       s(e.val.out.1, e.val.out.2) = e.val := Sym2.mk_fst_out_snd_out e.val
       _ = s(x, y) := hval
-  have hends : e.val.out = (x, y) ∨ e.val.out = (x, y).swap :=
-    (Sym2.mk_eq_mk_iff (p := e.val.out) (q := (x, y))).1 hmk
-  rcases hends with hxy | hyx
-  · have hx : e.val.out.1 = x := congrArg Prod.fst hxy
-    have hy : e.val.out.2 = y := congrArg Prod.snd hxy
-    rw [hx, hy] at h
+  rcases Sym2.eq_iff.mp hmk with ⟨hx, hy⟩ | ⟨hy, hx⟩
+  · rw [hx, hy] at h
     exact h
-  · have hy : e.val.out.1 = y := by simpa using congrArg Prod.fst hyx
-    have hx : e.val.out.2 = x := by simpa using congrArg Prod.snd hyx
-    rw [hx, hy] at h
+  · rw [hx, hy] at h
     exact h.symm
 
 /-- Kruskal's fold preserves exactly the connected components of its input edges. -/
