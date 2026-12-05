@@ -1041,7 +1041,9 @@ letI : Fintype (TDA.Simplicial.TotalFace (TDA.Simplicial.Graph.complex G)) :=
   Fintype.ofFinite _
 ```
 
-The barcode and example modules supply this instance locally.
+The barcode proof installs this instance locally. The triangle and zero-weight
+fixture theorems accept it as an implicit argument, so callers can reuse an
+existing instance or install the snippet above.
 
 For an ordered vertex type and a complex containing every singleton face,
 `TDA.Simplicial.vertexChain` is the degree-zero chain at a vertex.
