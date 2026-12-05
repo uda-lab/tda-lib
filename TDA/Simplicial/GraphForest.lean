@@ -46,28 +46,21 @@ private noncomputable def edgeFromComponent (c : F.ConnectedComponent) (e : F.ed
   exact edge_adj_out e
 
 private noncomputable def edgeToComponent (c : F.ConnectedComponent)
-    (e : c.toSimpleGraph.edgeSet) :
-    F.edgeSet := by
-  refine ⟨Sym2.map Subtype.val e.val, ?_⟩
-  have he := e.property
-  rw [← Sym2.mk_fst_out_snd_out e.val] at he
-  have hadj : c.toSimpleGraph.Adj e.val.out.1 e.val.out.2 := by
-    simpa only [mem_edgeSet] using he
-  have hadj' : F.Adj e.val.out.1.val e.val.out.2.val := by
-    simpa only [ConnectedComponent.toSimpleGraph, induce_adj] using hadj
-  rw [← Sym2.mk_fst_out_snd_out e.val, Sym2.map_mk, mem_edgeSet]
-  exact hadj'
+    (e : c.toSimpleGraph.edgeSet) : F.edgeSet := c.toSimpleGraph_hom.mapEdgeSet e
 
 private lemma componentOf_edgeToComponent (c : F.ConnectedComponent)
     (e : c.toSimpleGraph.edgeSet) :
     componentOfEdge (F := F) (edgeToComponent (F := F) c e) = c := by
+  have hmap : (edgeToComponent (F := F) c e).val = Sym2.map Subtype.val e.val := rfl
+  change F.connectedComponentMk (edgeToComponent (F := F) c e).val.out.1 = c
+  rw [hmap]
   apply (ConnectedComponent.mem_supp_iff c _).mp
   have hmem : (Sym2.map Subtype.val e.val).out.1 ∈ Sym2.map Subtype.val e.val :=
     Sym2.out_fst_mem _
   obtain ⟨x, hx, hxval⟩ := Sym2.mem_map.mp hmem
   have hxcomp : F.connectedComponentMk x.val = c :=
     (ConnectedComponent.mem_supp_iff c x.val).mp x.property
-  simpa [edgeToComponent, componentOfEdge, hxval] using hxcomp
+  simpa [hxval] using hxcomp
 
 private lemma edgeToComponent_edgeFromComponent (c : F.ConnectedComponent)
     (e : F.edgeSet) (hc : componentOfEdge (F := F) e = c) :

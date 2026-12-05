@@ -922,6 +922,7 @@ edge set `A`, without requiring a finite vertex type. `acceptedGraph_adj_iff`
 characterizes its adjacency, and `acceptedGraph_card_edgeSet` gives its edge
 count. `kruskalAccepted G w` scans all graph edges in nondecreasing weight
 order, accepting an edge when its endpoints are not already connected;
+equal weights are ordered by edge position in the chosen finite enumeration.
 `kruskalGraph G w` is the resulting forest. Its acyclicity and reachability
 preservation hold for every finite input graph; in particular, it is connected
 exactly when `G` is connected. `weightThresholdGraph G w t` keeps exactly the

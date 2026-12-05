@@ -452,11 +452,7 @@ theorem kruskalGraph_connected [Fintype V] (G : SimpleGraph V)
 
 private def componentEquivOfReachableIff (G H : SimpleGraph V)
     (h : ∀ x y, G.Reachable x y ↔ H.Reachable x y) :
-    G.ConnectedComponent ≃ H.ConnectedComponent where
-  toFun := Quot.map id (fun x y hxy => (h x y).1 hxy)
-  invFun := Quot.map id (fun x y hxy => (h x y).2 hxy)
-  left_inv := Quot.ind (fun _ => rfl)
-  right_inv := Quot.ind (fun _ => rfl)
+    G.ConnectedComponent ≃ H.ConnectedComponent := Quot.congrRight h
 
 /-- Keep the edges of `G` whose weights are at most the threshold `t`. -/
 def weightThresholdGraph (G : SimpleGraph V) (w : G.edgeSet → ℝ) (t : ℝ) :

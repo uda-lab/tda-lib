@@ -42,8 +42,9 @@ cross-version compatibility promise.
   a finite edge set without requiring a finite vertex type, with adjacency and edge-count
   characterizations in `TDA.Simplicial.Graph.acceptedGraph_adj_iff` and
   `TDA.Simplicial.Graph.acceptedGraph_card_edgeSet`. The `kruskalAccepted` and `kruskalGraph`
-  constructions accept edges in nondecreasing weight order; the resulting graph is acyclic and
-  preserves reachability, so it is connected exactly when the input is connected. For every
+  constructions accept edges in nondecreasing weight order, with equal weights ordered by edge
+  position in the chosen finite enumeration. The resulting graph is acyclic and preserves
+  reachability, so it is connected exactly when the input is connected. For every
   threshold, the accepted low-weight edge count plus the threshold graph's component count
   equals the vertex count, including tied weights. For a finite ordered vertex type and field
   coefficients, `edgeSetWeightFilter G w hw` with nonnegative weights gives an H₀ sublevel map
