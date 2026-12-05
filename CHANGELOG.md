@@ -56,7 +56,7 @@ cross-version compatibility promise.
   components of a forest on a finite vertex type. `TDA.Simplicial.Graph.acceptedGraph` represents
   a finite edge set without requiring a finite vertex type, with adjacency, subgraph-inclusion,
   and edge-count results in `TDA.Simplicial.Graph.acceptedGraph_adj_iff`,
-  `TDA.Simplicial.Graph.acceptedGraph_le`, and
+  `TDA.Simplicial.Graph.acceptedGraph_mono`, `TDA.Simplicial.Graph.acceptedGraph_le`, and
   `TDA.Simplicial.Graph.acceptedGraph_card_edgeSet`. The `kruskalAccepted` and `kruskalGraph`
   constructions accept edges in nondecreasing weight order, with equal weights ordered by edge
   position in the chosen finite enumeration. The resulting graph is acyclic and preserves

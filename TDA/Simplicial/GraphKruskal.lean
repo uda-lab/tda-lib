@@ -94,7 +94,8 @@ theorem acceptedGraph_card_edgeSet (G : SimpleGraph V)
     _ = E.card := Set.ncard_coe_finset E
     _ = A.card := Finset.card_image_of_injective A Subtype.val_injective
 
-private theorem acceptedGraph_mono [Fintype V] (G : SimpleGraph V)
+/-- Inclusion of accepted edge sets induces subgraph inclusion for every vertex type. -/
+theorem acceptedGraph_mono (G : SimpleGraph V)
     {A B : Finset G.edgeSet} (hAB : A ⊆ B) : acceptedGraph G A ≤ acceptedGraph G B := by
   intro x y hxy
   rcases (acceptedGraph_adj_iff G A x y).1 hxy with ⟨e, he, hval⟩

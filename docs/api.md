@@ -970,6 +970,7 @@ degree-zero sublevel homology map from `t` to `s` equals the component count at
 `SimpleGraph.IsAcyclic.card_edgeSet_add_card_connectedComponent` gives the
 edge and connected-component count for any acyclic graph on a finite vertex
 type. The API also includes `TDA.Simplicial.Graph.acceptedGraph_adj_iff`,
+`TDA.Simplicial.Graph.acceptedGraph_mono`,
 `TDA.Simplicial.Graph.acceptedGraph_le`,
 `TDA.Simplicial.Graph.acceptedGraph_card_edgeSet`,
 `TDA.Simplicial.Graph.weightThresholdGraph_adj_iff`,
