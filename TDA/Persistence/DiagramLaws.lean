@@ -25,10 +25,27 @@ private def finiteEmbed {α : Type u} [LinearOrder α] (p : α × α) : α × Wi
 private def essentialEmbed {α : Type u} [LinearOrder α] (b : α) : α × WithTop α :=
   (b, ⊤)
 
-private theorem finitePart_add {α : Type u} [LinearOrder α]
+namespace Internal
+
+/-- The finite part preserves addition of persistence diagrams as multisets. -/
+theorem finitePart_add {α : Type u} [LinearOrder α]
     (s t : Multiset (α × WithTop α)) :
     finitePart (s + t) = finitePart s + finitePart t := by
   exact Multiset.filterMap_add _ _ _
+
+/-- An essential point contributes no occurrence to the finite part. -/
+theorem finitePart_top_singleton {α : Type u} [LinearOrder α] (b : α) :
+    finitePart ({(b, (⊤ : WithTop α))} : Multiset (α × WithTop α)) = 0 := by
+  rw [finitePart]
+  rw [← Multiset.cons_zero]
+  change Multiset.filterMap (fun p : α × WithTop α =>
+    match p.2 with
+    | none => none
+    | some q => some (p.1, q)) ((b, (⊤ : WithTop α)) ::ₘ 0) = 0
+  rw [Multiset.filterMap_cons_none _ _ (by rfl)]
+  rfl
+
+end Internal
 
 private theorem essentialPart_add {α : Type u} [LinearOrder α]
     (s t : Multiset (α × WithTop α)) :
@@ -86,7 +103,7 @@ theorem finitePart_orderedQ {α : Type u} [LinearOrder α] (m n : ℕ)
   change finitePart (((Multiset.ofList (List.ofFn z.1)).filter
     (fun p => p.1 ≠ p.2)).map finiteEmbed +
     (Multiset.ofList (List.ofFn z.2)).map essentialEmbed) = _
-  rw [finitePart_add, finitePart_finiteEmbed, finitePart_essentialEmbed, add_zero]
+  rw [Internal.finitePart_add, finitePart_finiteEmbed, finitePart_essentialEmbed, add_zero]
 
 theorem essentialPart_orderedQ {α : Type u} [LinearOrder α] (m n : ℕ)
     (z : (Fin m → α × α) × (Fin n → α)) :

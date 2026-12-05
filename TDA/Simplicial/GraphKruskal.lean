@@ -66,6 +66,32 @@ theorem acceptedGraph_adj_iff (G : SimpleGraph V)
     · exact Finset.mem_coe.mpr (Finset.mem_image.mpr ⟨e, he, hval⟩)
     · exact hxy.ne
 
+/-- The edge set of an accepted graph is the image of its accepted edges. -/
+theorem acceptedGraph_edgeSet [DecidableEq V] (G : SimpleGraph V) (A : Finset G.edgeSet) :
+    (acceptedGraph G A).edgeSet = (A.image (fun e : G.edgeSet => e.val) : Finset (Sym2 V)) := by
+  classical
+  let E : Finset (Sym2 V) := A.image fun e : G.edgeSet => e.val
+  change (acceptedGraph G A).edgeSet = (E : Set (Sym2 V))
+  have hGraph : acceptedGraph G A = SimpleGraph.fromEdgeSet (E : Set (Sym2 V)) := by
+    ext x y
+    rw [acceptedGraph_adj_iff, SimpleGraph.fromEdgeSet_adj]
+    change (∃ e ∈ A, e.val = Sym2.mk x y) ↔ Sym2.mk x y ∈ E ∧ x ≠ y
+    constructor
+    · rintro ⟨e, he, hval⟩
+      refine ⟨Finset.mem_image.mpr ⟨e, he, hval⟩, ?_⟩
+      exact (G.mem_edgeSet.mp (hval ▸ e.property)).ne
+    · rintro ⟨hmem, _⟩
+      change Sym2.mk x y ∈ A.image (fun e : G.edgeSet => e.val) at hmem
+      rcases Finset.mem_image.mp hmem with ⟨e, he, hval⟩
+      exact ⟨e, he, hval⟩
+  apply (SimpleGraph.edgeSet_eq_iff (acceptedGraph G A) (E : Set (Sym2 V))).mpr
+  refine ⟨hGraph, ?_⟩
+  rw [Set.disjoint_left]
+  intro e he hdiag
+  change e ∈ E at he
+  rcases Finset.mem_image.mp he with ⟨e', he', rfl⟩
+  exact G.not_isDiag_of_mem_edgeSet e'.property (Sym2.mem_diagSet.mp hdiag)
+
 /-- Every accepted-edge graph is a subgraph of its input graph. -/
 theorem acceptedGraph_le (G : SimpleGraph V) (A : Finset G.edgeSet) :
     acceptedGraph G A ≤ G := by
@@ -80,13 +106,7 @@ theorem acceptedGraph_card_edgeSet (G : SimpleGraph V)
   classical
   let E : Finset (Sym2 V) := A.image fun e : G.edgeSet => e.val
   have hEdgeSet : (acceptedGraph G A).edgeSet = (E : Set (Sym2 V)) := by
-    apply (SimpleGraph.edgeSet_eq_iff (acceptedGraph G A) (E : Set (Sym2 V))).mpr
-    refine ⟨rfl, ?_⟩
-    rw [Set.disjoint_left]
-    intro e he hdiag
-    change e ∈ E at he
-    rcases Finset.mem_image.mp he with ⟨e', he', rfl⟩
-    exact G.not_isDiag_of_mem_edgeSet e'.property (Sym2.mem_diagSet.mp hdiag)
+    simpa [E] using acceptedGraph_edgeSet G A
   calc
     Nat.card (acceptedGraph G A).edgeSet =
         (acceptedGraph G A).edgeSet.ncard := Nat.card_coe_set_eq _

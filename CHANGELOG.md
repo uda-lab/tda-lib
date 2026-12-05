@@ -55,8 +55,9 @@ cross-version compatibility promise.
 - `SimpleGraph.IsAcyclic.card_edgeSet_add_card_connectedComponent` counts the edges and
   components of a forest on a finite vertex type. `TDA.Simplicial.Graph.acceptedGraph` represents
   a finite edge set without requiring a finite vertex type, with adjacency, subgraph-inclusion,
-  and edge-count results in `TDA.Simplicial.Graph.acceptedGraph_adj_iff`,
-  `TDA.Simplicial.Graph.acceptedGraph_mono`, `TDA.Simplicial.Graph.acceptedGraph_le`, and
+  edge-set and edge-count results in `TDA.Simplicial.Graph.acceptedGraph_adj_iff`,
+  `TDA.Simplicial.Graph.acceptedGraph_mono`, `TDA.Simplicial.Graph.acceptedGraph_le`,
+  `TDA.Simplicial.Graph.acceptedGraph_edgeSet`, and
   `TDA.Simplicial.Graph.acceptedGraph_card_edgeSet`. The `kruskalAccepted` and `kruskalGraph`
   constructions accept edges in nondecreasing weight order, with equal weights ordered by edge
   position in the chosen finite enumeration. The resulting graph is acyclic and preserves
@@ -77,6 +78,36 @@ cross-version compatibility promise.
   `TDA.Simplicial.Graph.thresholdSublevelH0Rank_eq_card`, and
   `TDA.Simplicial.Graph.edgeSetWeightFilter_sublevelH0Rank_eq_card` state these graph and
   homology correspondences.
+
+- For finite connected graphs with nonnegative edge weights and field coefficients,
+  `kruskalAccepted_card` counts the accepted spanning-tree edges, and
+  `connectedComponentNatCardEqOne` gives the component count of a connected graph.
+  `kruskalThreshold_component_count` gives the threshold component count from
+  accepted edges above the threshold, and `kruskalThreshold_component_count_drop_at_weight`
+  equates the component-count drop across a gap-free threshold pair with the number
+  of accepted edges at that weight. `kruskalH0Barcode` defines the predicted ordinary H₀
+  diagram, and `kruskalH0Barcode_finitePart` gives its finite-point multiset.
+  `dgm_edgeSetWeightFilter_eq_kruskalH0Barcode` identifies ordinary H₀ as one essential class
+  and finite bars at positive accepted Kruskal edge weights, retaining multiplicity; the
+  diagram, total-persistence, triangle, and zero-weight theorems accept a caller's
+  graph-complex face enumeration.
+  Zero-weight edges add no finite bars. `totalPersistence_one_eq_kruskalAccepted_weight` sums the
+  finite bar lengths as the accepted edge-weight sum. `spanningTreeWeight` defines a tree's
+  weight, and `spanningTreeWeight_eq_edgeFinset_sum` gives its edge-sum formula
+  for a subgraph using the caller's `Fintype T.edgeSet` instance.
+  `kruskalGraph_le` states subgraph inclusion, and
+  `kruskalGraph_weight_eq_accepted_sum` computes Kruskal's tree weight from its accepted
+  edges. `kruskalGraph_weight_le` proves minimality among spanning trees;
+  `kruskalGraph_isMinimumSpanningTree` packages the result.
+  `totalPersistence_one_eq_mst_weight` identifies the finite H₀ lifetime sum with the
+  minimum spanning tree weight, and `totalPersistence_one_le_spanningTreeWeight` bounds it
+  by every spanning-tree weight. `triangle_edge_weights`, `triangleWeight_nonneg` and
+  `triangle_1_1_2` state the triangle data and tied-weight result;
+  `zeroWeight_edges_produce_no_finite_bar` states the zero-weight fixture.
+  `TDA.Persistence.Internal.bottomMapRank_zero` and
+  `TDA.Persistence.Internal.incl_rank_congr` share zero-source and equal-endpoint
+  homology-map rank calculations within the library. `Internal.finitePart_add` and
+  `Internal.finitePart_top_singleton` share finite-part multiset calculations.
 
 - For field coefficients, `NormedBand.convolutionWitnessEquiv` identifies each band witness
   with a closed-ball convolution witness, with both equations at twice the radius.

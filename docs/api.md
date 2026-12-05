@@ -972,6 +972,7 @@ edge and connected-component count for any acyclic graph on a finite vertex
 type. The API also includes `TDA.Simplicial.Graph.acceptedGraph_adj_iff`,
 `TDA.Simplicial.Graph.acceptedGraph_mono`,
 `TDA.Simplicial.Graph.acceptedGraph_le`,
+`TDA.Simplicial.Graph.acceptedGraph_edgeSet`,
 `TDA.Simplicial.Graph.acceptedGraph_card_edgeSet`,
 `TDA.Simplicial.Graph.weightThresholdGraph_adj_iff`,
 `TDA.Simplicial.Graph.weightThresholdGraph_mono`,
@@ -984,6 +985,69 @@ type. The API also includes `TDA.Simplicial.Graph.acceptedGraph_adj_iff`,
 `TDA.Simplicial.Graph.weightThresholdGraph_complex_eq_sublevel`,
 `TDA.Simplicial.Graph.thresholdSublevelH0Rank_eq_card`, and
 `TDA.Simplicial.Graph.edgeSetWeightFilter_sublevelH0Rank_eq_card`.
+
+For a finite connected graph with nonnegative edge weights,
+`kruskalThreshold_component_count` expresses each threshold component count as
+one plus the number of accepted edges above that threshold.
+`kruskalThreshold_component_count_drop_at_weight` specializes this identity to
+the number of accepted edges at a weight when no edge weight lies between the
+two thresholds. `kruskalAccepted_filter_card_add_threshold_component_card`
+states that the number of accepted edges at most the threshold plus the
+threshold component count equals the vertex count. Every accepted edge in a
+tied batch is included; rejected edges that close cycles are excluded.
+`connectedComponentNatCardEqOne` gives the component count of a
+connected graph, and `kruskalAccepted_card` gives the number of edges in the
+spanning tree. For an ordered finite vertex type and a field,
+`kruskalH0Barcode` defines the predicted diagram, and
+`dgm_edgeSetWeightFilter_eq_kruskalH0Barcode` identifies it with the ordinary
+H₀ diagram: one essential class born at zero and one diagram point `(0, w e)`
+for each positive-weight accepted edge, retaining multiplicity. This point
+represents the half-open interval `[0, w e)`. Edges of weight zero contribute
+no finite bars, and the essential class represents `[0, ∞)` and is excluded
+from the finite persistence sum; `zeroWeight_edges_produce_no_finite_bar`
+verifies the zero-weight behavior. `kruskalH0Barcode_finitePart` identifies the
+finite-point multiset with the positive accepted-edge weights, retaining
+multiplicity. The diagram, total-persistence, triangle, and zero-weight theorems
+accept any `Fintype` instance for graph-complex faces, so a diagram built using
+a caller's face enumeration can be rewritten directly.
+`totalPersistence_one_eq_kruskalAccepted_weight` sums the finite bar lengths
+as the accepted edge-weight sum. `spanningTreeWeight` defines the weight of a
+spanning tree. For `T ≤ G`, `spanningTreeWeight_eq_edgeFinset_sum` expresses
+this weight as the sum of inherited weights over the attached finite edge set
+of `T`, using the caller's `[Fintype T.edgeSet]` instance.
+`kruskalGraph_weight_eq_accepted_sum` computes the Kruskal tree weight from its
+accepted edges. `kruskalGraph_le` states that the Kruskal graph is a subgraph
+of its input. `kruskalGraph_weight_le` proves its weight is
+no greater than that of any spanning tree. The spanning-tree hypothesis implies
+that the input graph is connected, so callers need no separate connectivity
+proof. `kruskalGraph_isMinimumSpanningTree` packages this minimality. The theorem
+`totalPersistence_one_eq_mst_weight` identifies the finite H₀ lifetime sum
+with the minimum spanning tree weight; `totalPersistence_one_le_spanningTreeWeight`
+also bounds it by the weight of every spanning tree, again without a separate
+connectivity proof. The triangle and all-zero
+fixtures are in `TDA.Simplicial.Graph.Examples.Triangle` and
+`TDA.Simplicial.Graph.Examples.ZeroWeight`. The triangle checks its edge weights
+with `triangle_edge_weights` and `triangleWeight_nonneg`, then proves the
+positive deaths and total `triangle_1_1_2`. See
+[finite H₀ lifetimes and spanning-tree weight](math/finite-h0-mst.md).
+
+`TDA.Persistence.Internal.bottomMapRank_zero` and
+`TDA.Persistence.Internal.incl_rank_congr` are internal utilities for zero-source
+and equal-endpoint homology-map rank calculations. `Internal.finitePart_add` and
+`Internal.finitePart_top_singleton` share the finite-part multiset calculations
+used by the graph and reduced-H₀ barcode proofs.
+
+When constructing `dgm` directly, install the graph-complex face finiteness
+instance locally:
+
+```lean
+letI : Fintype (TDA.Simplicial.TotalFace (TDA.Simplicial.Graph.complex G)) :=
+  Fintype.ofFinite _
+```
+
+The barcode proof installs this instance locally. The triangle and zero-weight
+fixture theorems accept it as an implicit argument, so callers can reuse an
+existing instance or install the snippet above.
 
 For an ordered vertex type and a complex containing every singleton face,
 `TDA.Simplicial.vertexChain` is the degree-zero chain at a vertex.
