@@ -238,9 +238,9 @@ private theorem kruskalH0Barcode_sliceCount (G : SimpleGraph V)
           w (edgeOfFace G ⟨σ.val, σ.property, h⟩) else 0
         split_ifs <;> simp [hw]
       exact lt_of_lt_of_le hrneg hnonneg
-    have hIncl := (edgeSetWeightFilter G w hw).sublevel_mono hrs
     have hBot : ⊥ ≤ (edgeSetWeightFilter G w hw).sublevel s := by
       simp
+    have hIncl := (edgeSetWeightFilter G w hw).sublevel_mono hrs
     have hrank : Module.finrank k (LinearMap.range
         (simplicialHomologyIncl k
           ((edgeSetWeightFilter G w hw).sublevel_mono hrs) 0).hom) = 0 := by

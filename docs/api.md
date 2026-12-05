@@ -1017,6 +1017,16 @@ with `triangle_edge_weights` and `triangleWeight_nonneg`, then proves the
 positive deaths and total `triangle_1_1_2`. See
 [finite H₀ lifetimes and spanning-tree weight](math/finite-h0-mst.md).
 
+When constructing `dgm` directly, install the graph-complex face finiteness
+instance locally:
+
+```lean
+letI : Fintype (TDA.Simplicial.TotalFace (TDA.Simplicial.Graph.complex G)) :=
+  Fintype.ofFinite _
+```
+
+The barcode and example modules supply this instance locally.
+
 For an ordered vertex type and a complex containing every singleton face,
 `TDA.Simplicial.vertexChain` is the degree-zero chain at a vertex.
 `TDA.Simplicial.edgeEnds` orders the endpoints of an edge face, and
