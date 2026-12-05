@@ -183,28 +183,9 @@ private theorem kruskalH0Barcode_sliceCount_nonneg (G : SimpleGraph V)
 
 omit [Fintype V] in
 private theorem bottomHomology_subsingleton (n : ℕ) :
-    Subsingleton (simplicialHomology (⊥ : PreAbstractSimplicialComplex V) k n) := by
-  letI : Subsingleton (Chain (⊥ : PreAbstractSimplicialComplex V) k n) :=
-    ⟨fun a b => (emptyChain_eq_zero k n a).trans (emptyChain_eq_zero k n b).symm⟩
-  letI : Subsingleton (simplicialCycles (⊥ : PreAbstractSimplicialComplex V) k n) :=
-    inferInstance
-  letI : HasQuotient (simplicialCycles (⊥ : PreAbstractSimplicialComplex V) k n)
-      (Submodule k (simplicialCycles (⊥ : PreAbstractSimplicialComplex V) k n)) :=
-    Submodule.hasQuotient (R := k)
-      (M := simplicialCycles (⊥ : PreAbstractSimplicialComplex V) k n)
-  letI : Subsingleton (simplicialCycles (⊥ : PreAbstractSimplicialComplex V) k n ⧸
-      simplicialBoundaries (⊥ : PreAbstractSimplicialComplex V) k n) := inferInstance
-  letI : Subsingleton
-      (↑(ModuleCat.of k (LinearMap.ker
-        ((simplicialChainComplex (⊥ : PreAbstractSimplicialComplex V) k).sc n).g.hom ⧸
-        LinearMap.range ((simplicialChainComplex
-          (⊥ : PreAbstractSimplicialComplex V) k).sc n).moduleCatToCycles))) := by
-    change Subsingleton (simplicialCycles (⊥ : PreAbstractSimplicialComplex V) k n ⧸
-      simplicialBoundaries (⊥ : PreAbstractSimplicialComplex V) k n)
-    infer_instance
-  let e := (homologyKernelQuotient.{u,u,u} k
-    (simplicialChainComplex (⊥ : PreAbstractSimplicialComplex V) k) n).toLinearEquiv
-  exact ⟨fun a b => e.injective (Subsingleton.elim _ _)⟩
+    Subsingleton (simplicialHomology (⊥ : PreAbstractSimplicialComplex V) k n) :=
+  ModuleCat.subsingleton_of_isZero
+    (TDA.Simplicial.isZero_simplicialHomology_bot k n)
 
 omit [Fintype V] in
 private theorem bottomMapRank_zero {L : PreAbstractSimplicialComplex V}

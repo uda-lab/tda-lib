@@ -228,7 +228,7 @@ local instance zeroGraphFaceFintype :
       (TDA.Simplicial.Graph.complex (SimpleGraph.completeGraph (Fin 2)))) :=
   Fintype.ofFinite _
 
-/-- A connected graph with zero edge weights has no finite ordinary H₀ bars. -/
+/-- The complete graph on two vertices with zero edge weights has no finite ordinary H₀ bars. -/
 theorem zeroWeight_edges_produce_no_finite_bar :
     (dgm ℝ
       (edgeSetWeightFilter (SimpleGraph.completeGraph (Fin 2))
