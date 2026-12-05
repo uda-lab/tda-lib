@@ -15,6 +15,9 @@ import TDA.Simplicial.H0EdgePaths
 import TDA.Simplicial.GraphH0
 import TDA.Simplicial.GraphComponentH0
 import TDA.Simplicial.GraphComponentH0Inclusion
+import TDA.Simplicial.GraphForest
+import TDA.Simplicial.GraphKruskal
+import TDA.Simplicial.GraphKruskalCut
 import TDA.Simplicial.Cone
 import TDA.Simplicial.VertexMap
 import TDA.Simplicial.Contiguity

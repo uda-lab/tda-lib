@@ -52,6 +52,32 @@ cross-version compatibility promise.
   and path differences. `GraphH0Examples.twoVertexThreshold_example` checks a unit-weight edge
   insertion and the resulting H₀ image rank.
 
+- `SimpleGraph.IsAcyclic.card_edgeSet_add_card_connectedComponent` counts the edges and
+  components of a forest on a finite vertex type. `TDA.Simplicial.Graph.acceptedGraph` represents
+  a finite edge set without requiring a finite vertex type, with adjacency, subgraph-inclusion,
+  and edge-count results in `TDA.Simplicial.Graph.acceptedGraph_adj_iff`,
+  `TDA.Simplicial.Graph.acceptedGraph_mono`, `TDA.Simplicial.Graph.acceptedGraph_le`, and
+  `TDA.Simplicial.Graph.acceptedGraph_card_edgeSet`. The `kruskalAccepted` and `kruskalGraph`
+  constructions accept edges in nondecreasing weight order, with equal weights ordered by edge
+  position in the chosen finite enumeration. The resulting graph is acyclic and preserves
+  reachability, so it is connected exactly when the input is connected. For every
+  threshold, the accepted low-weight edge count plus the threshold graph's component count
+  equals the vertex count, including tied weights. For a finite ordered vertex type and field
+  coefficients, `edgeSetWeightFilter G w hw` with nonnegative weights gives an H₀ sublevel map
+  from `t` to `s` whose rank equals the component count at `s` when `0 ≤ t ≤ s`.
+  `TDA.Simplicial.Graph.weightThresholdGraph_adj_iff`,
+  `TDA.Simplicial.Graph.weightThresholdGraph_mono`,
+  `TDA.Simplicial.Graph.weightThresholdGraph_eq_acceptedGraph_filter`,
+  `TDA.Simplicial.Graph.kruskalGraph_isAcyclic`,
+  `TDA.Simplicial.Graph.kruskalGraph_reachable_iff`,
+  `TDA.Simplicial.Graph.kruskalGraph_connected`,
+  `TDA.Simplicial.Graph.kruskalAccepted_filter_card_add_threshold_component_card`,
+  `TDA.Simplicial.Graph.weightThresholdGraph_eq_thresholdGraph`,
+  `TDA.Simplicial.Graph.weightThresholdGraph_complex_eq_sublevel`,
+  `TDA.Simplicial.Graph.thresholdSublevelH0Rank_eq_card`, and
+  `TDA.Simplicial.Graph.edgeSetWeightFilter_sublevelH0Rank_eq_card` state these graph and
+  homology correspondences.
+
 - For field coefficients, `NormedBand.convolutionWitnessEquiv` identifies each band witness
   with a closed-ball convolution witness, with both equations at twice the radius.
   `convolutionDirectImageWitness` and `convolutionProperSupportDirectImageWitness` give the
