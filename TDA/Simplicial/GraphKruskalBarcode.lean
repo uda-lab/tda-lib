@@ -67,8 +67,9 @@ theorem kruskalThreshold_component_count (G : SimpleGraph V) (w : G.edgeSet → 
         (s := kruskalAccepted G w) (p := fun e => w e ≤ t))
   omega
 
-/-- The ordinary H₀ barcode predicted by Kruskal: one essential class and one
-finite bar for each accepted edge of positive weight. -/
+/-- For a connected graph with nonnegative edge weights, the ordinary H₀ barcode
+predicted by Kruskal: one essential class and one finite bar for each accepted
+edge of positive weight. -/
 def kruskalH0Barcode (G : SimpleGraph V) (w : G.edgeSet → ℝ) : Diagram ℝ where
   points := {(0, ⊤)} +
     ((kruskalAccepted G w).filter (fun e => 0 < w e)).val.map
