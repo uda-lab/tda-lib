@@ -474,7 +474,6 @@ import TDA
 #print axioms TDA.Simplicial.Graph.acceptedGraph_adj_iff
 #print axioms TDA.Simplicial.Graph.acceptedGraph_mono
 #print axioms TDA.Simplicial.Graph.acceptedGraph_le
-#print axioms TDA.Simplicial.Graph.acceptedGraph_edgeSet
 #print axioms TDA.Simplicial.Graph.acceptedGraph_card_edgeSet
 #print axioms TDA.Simplicial.Graph.weightThresholdGraph_adj_iff
 #print axioms TDA.Simplicial.Graph.weightThresholdGraph_mono
@@ -509,3 +508,4 @@ import TDA
 #print axioms TDA.Simplicial.Graph.Examples.Triangle.triangleWeight_nonneg
 #print axioms TDA.Simplicial.Graph.Examples.Triangle.triangle_1_1_2
 #print axioms TDA.Simplicial.Graph.Examples.ZeroWeight.zeroWeight_edges_produce_no_finite_bar
+#print axioms TDA.Simplicial.Graph.acceptedGraph_edgeSet
