@@ -204,15 +204,8 @@ private theorem kruskalStep_filter_high [Fintype V] (G : SimpleGraph V)
   unfold kruskalStep
   split_ifs
   · rfl
-  · ext f
-    simp only [Finset.mem_filter, Finset.mem_insert]
-    constructor
-    · rintro ⟨hfe | hfA, hwf⟩
-      · subst f
-        exact False.elim ((not_le_of_gt he) hwf)
-      · exact ⟨hfA, hwf⟩
-    · rintro ⟨hfA, hwf⟩
-      exact ⟨Or.inr hfA, hwf⟩
+  · rw [Finset.filter_insert]
+    simp [not_le_of_gt he]
 
 private theorem kruskalFoldFrom_filter_high [Fintype V] (G : SimpleGraph V)
     (w : G.edgeSet → ℝ) (t : ℝ) (A : Finset G.edgeSet) (es : List G.edgeSet)
@@ -395,31 +388,38 @@ private theorem mem_sortedEdgeList [Fintype V] (G : SimpleGraph V)
     (w : G.edgeSet → ℝ) (e : G.edgeSet) : e ∈ sortedEdgeList G w := by
   exact (sortedEdgeList_perm G w).mem_iff.mpr (by simp)
 
-private theorem kruskalGraph_adj_reachable [Fintype V] (G : SimpleGraph V)
-    (w : G.edgeSet → ℝ) {x y : V} (hxy : G.Adj x y) :
-    (kruskalGraph G w).Reachable x y := by
-  let e : G.edgeSet := ⟨s(x, y), G.mem_edgeSet.mpr hxy⟩
-  have hreach := kruskalFoldFrom_edge_reachable G ∅ (sortedEdgeList G w) e
-    (mem_sortedEdgeList G w e)
-  exact reachable_of_edge_eq G (kruskalGraph G w) e x y rfl hreach
-
 /-- Kruskal's accepted graph has exactly the input graph's reachable pairs. -/
 theorem kruskalGraph_reachable_iff [Fintype V] (G : SimpleGraph V)
     (w : G.edgeSet → ℝ) (x y : V) :
     (kruskalGraph G w).Reachable x y ↔ G.Reachable x y := by
+  classical
   constructor
   · intro h
     have hsub : kruskalGraph G w ≤ G := acceptedGraph_le G (kruskalAccepted G w)
     exact h.mono hsub
   · intro h
-    apply (kruskalGraph G w).reachable_iff_reflTransGen x y |>.2
-    have hpath := (G.reachable_iff_reflTransGen x y).1 h
-    have hedge : ∀ ⦃u v : V⦄, G.Adj u v →
-        Relation.ReflTransGen (kruskalGraph G w).Adj u v := by
-      intro u v huv
-      exact ((kruskalGraph G w).reachable_iff_reflTransGen u v).1
-        (kruskalGraph_adj_reachable G w huv)
-    exact (Relation.reflTransGen_closed hedge) x y hpath
+    have hsorted : (sortedEdgeList G w).toFinset = Finset.univ := by
+      calc
+        (sortedEdgeList G w).toFinset = ((Finset.univ : Finset G.edgeSet).toList).toFinset :=
+          List.toFinset_eq_of_perm (sortedEdgeList G w)
+            ((Finset.univ : Finset G.edgeSet).toList) (sortedEdgeList_perm G w)
+        _ = Finset.univ := Finset.toList_toFinset (Finset.univ : Finset G.edgeSet)
+    have hinput : acceptedGraph G (∅ ∪ (sortedEdgeList G w).toFinset) = G := by
+      rw [Finset.empty_union, hsorted]
+      ext u v
+      rw [acceptedGraph_adj_iff]
+      constructor
+      · rintro ⟨e, _, hval⟩
+        exact G.mem_edgeSet.mp (hval ▸ e.property)
+      · intro huv
+        exact ⟨⟨s(u, v), G.mem_edgeSet.mpr huv⟩, Finset.mem_univ _, rfl⟩
+    have hinput_reachable :
+        (acceptedGraph G (∅ ∪ (sortedEdgeList G w).toFinset)).Reachable x y := by
+      rw [hinput]
+      exact h
+    have hfold := (kruskalFoldFrom_reachable_iff G ∅ (sortedEdgeList G w) x y).2
+      hinput_reachable
+    simpa [kruskalGraph, kruskalAccepted, kruskalFold] using hfold
 
 /-- Kruskal's accepted graph is acyclic, including when some edge weights tie. -/
 theorem kruskalGraph_isAcyclic [Fintype V] (G : SimpleGraph V)
