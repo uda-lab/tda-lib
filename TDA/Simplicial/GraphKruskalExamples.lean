@@ -65,8 +65,7 @@ private theorem connectedComponentNatCardEqOne {G : SimpleGraph (Fin 3)}
     (hG : G.Connected) : Nat.card G.ConnectedComponent = 1 := by
   classical
   have hsub : Subsingleton G.ConnectedComponent :=
-    ⟨fun c d => SimpleGraph.ConnectedComponent.ind₂
-      (fun u v => SimpleGraph.ConnectedComponent.sound (hG u v)) c d⟩
+    hG.preconnected.subsingleton_connectedComponent
   have hne : Nonempty G.ConnectedComponent := by
     obtain ⟨v⟩ := hG.nonempty
     exact ⟨G.connectedComponentMk v⟩

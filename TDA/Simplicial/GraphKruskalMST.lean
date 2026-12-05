@@ -48,9 +48,9 @@ private def treeWeightMultiset (G : SimpleGraph V) (w : G.edgeSet → ℝ)
     (T : SimpleGraph V) : Multiset ℝ :=
   (T.edgeFinset.val.map (ambientEdgeWeight G w))
 
-/-- Sum the weights on `G` over the edges of `T`; for `T ≤ G`, this is its ambient edge sum.
-
-When `T` is a spanning tree, this is its total tree weight.
+/-- Sum weights over the edges of `T`, assigning zero to edges outside `G`.
+For `T ≤ G`, this is its ambient edge sum. When `T` is a spanning tree, this
+is its total tree weight.
 -/
 noncomputable def spanningTreeWeight (G : SimpleGraph V) (w : G.edgeSet → ℝ)
     (T : SimpleGraph V) : ℝ :=
