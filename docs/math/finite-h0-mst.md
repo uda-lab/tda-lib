@@ -24,6 +24,10 @@ Nat.card (weightThresholdGraph G w t).ConnectedComponent
   = 1 + ((kruskalAccepted G w).filter (fun e => t < w e)).card.
 ```
 
+For `t < 0`, the threshold graph retains every vertex and has no edges, while
+the filtration sublevel is empty. The barcode proof handles this negative
+source-grade case separately.
+
 This count determines the ordinary degree-zero sublevel diagram. It contains
 one essential class born at zero, representing `[0, ∞)`, and, with multiplicity,
 the diagram point `(0, w e)` for each accepted edge with positive weight. This
