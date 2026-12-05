@@ -160,17 +160,14 @@ private theorem kruskalStep_acyclic [Fintype V] (G : SimpleGraph V)
 
 /-- Run the Kruskal acceptance step along a list of edges. -/
 private noncomputable def kruskalFoldFrom [Fintype V] (G : SimpleGraph V)
-    (A : Finset G.edgeSet) : List G.edgeSet → Finset G.edgeSet
-  | [] => A
-  | e :: es => kruskalFoldFrom G (kruskalStep G A e) es
+    (A : Finset G.edgeSet) (es : List G.edgeSet) : Finset G.edgeSet :=
+  es.foldl (kruskalStep G) A
 
 private theorem kruskalFoldFrom_append [Fintype V] (G : SimpleGraph V)
     (A : Finset G.edgeSet) (es fs : List G.edgeSet) :
     kruskalFoldFrom G A (es ++ fs) =
       kruskalFoldFrom G (kruskalFoldFrom G A es) fs := by
-  induction es generalizing A with
-  | nil => rfl
-  | cons e es ih => simpa [kruskalFoldFrom] using ih (kruskalStep G A e)
+  simp only [kruskalFoldFrom, List.foldl_append]
 
 private theorem kruskalFoldFrom_mono [Fintype V] (G : SimpleGraph V)
     (A : Finset G.edgeSet) (es : List G.edgeSet) :
@@ -178,7 +175,7 @@ private theorem kruskalFoldFrom_mono [Fintype V] (G : SimpleGraph V)
   induction es generalizing A with
   | nil => simp [kruskalFoldFrom]
   | cons e es ih =>
-    simpa only [kruskalFoldFrom] using
+    simpa only [kruskalFoldFrom, List.foldl_cons] using
       Finset.Subset.trans (kruskalStep_subset G A e) (ih (kruskalStep G A e))
 
 private theorem kruskalFoldFrom_subset [Fintype V] (G : SimpleGraph V)
@@ -227,7 +224,8 @@ private theorem kruskalFoldFrom_filter_high [Fintype V] (G : SimpleGraph V)
   | cons e es ih =>
     have he : t < w e := hes e (by simp)
     have htail : ∀ f ∈ es, t < w f := fun f hf => hes f (by simp [hf])
-    simp only [kruskalFoldFrom]
+    change (kruskalFoldFrom G (kruskalStep G A e) es).filter
+      (fun f => w f ≤ t) = A.filter (fun f => w f ≤ t)
     rw [ih (kruskalStep G A e) htail, kruskalStep_filter_high G w t A e he]
 
 private theorem high_dropWhile_of_pairwise {α : Type u}
@@ -350,7 +348,7 @@ private theorem kruskalFoldFrom_acyclic [Fintype V] (G : SimpleGraph V)
   induction es generalizing A with
   | nil => simpa [kruskalFoldFrom] using hA
   | cons e es ih =>
-    simpa only [kruskalFoldFrom] using
+    simpa only [kruskalFoldFrom, List.foldl_cons] using
       ih (kruskalStep G A e) (kruskalStep_acyclic G A e hA)
 
 /-- The accepted edge set from scanning `es` in order. -/
