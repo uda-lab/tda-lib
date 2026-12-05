@@ -335,8 +335,6 @@ theorem range_barycentricMap :
 noncomputable def barycentricHomeomorph [Finite (Vertex K)] [T2Space K.space] :
     GeometricRealization K ≃ₜ K.space := by
   let : Fintype (Vertex K) := Fintype.ofFinite _
-  letI : Finite (TDA.Simplicial.TotalFace (labelComplex K)) :=
-    Finite.of_injective Subtype.val Subtype.val_injective
   let : CompactSpace (GeometricRealization K) := compactSpace_realization (labelComplex K)
   let f : C(GeometricRealization K, K.space) :=
     ⟨fun p => ⟨barycentricMap p, barycentricMap_mem_space p⟩,
@@ -350,11 +348,6 @@ noncomputable def barycentricHomeomorph [Finite (Vertex K)] [T2Space K.space] :
       exact ⟨p, Subtype.ext hp⟩
   exact Continuous.homeoOfEquivCompactToT2
     (f := Equiv.ofBijective f hf) f.continuous
-
-private theorem barycentricHomeomorph_val [Finite (Vertex K)] [T2Space K.space]
-    (p : GeometricRealization K) :
-    (barycentricHomeomorph (K := K) p).val = barycentricMap p := by
-  rfl
 
 end Geometric
 
@@ -496,8 +489,6 @@ private noncomputable def sublevelPreimageHomeomorph [Finite (Vertex K)]
     (u : E) (t : ℝ) [T2Space (GeometricSublevel (K := K) u t)] :
     GeometricSublevelPreimage (K := K) u t ≃ₜ GeometricSublevel (K := K) u t := by
   let : Fintype (Vertex K) := Fintype.ofFinite _
-  letI : Finite (TDA.Simplicial.TotalFace (labelComplex K)) :=
-    Finite.of_injective Subtype.val Subtype.val_injective
   letI : CompactSpace (GeometricRealization K) := compactSpace_realization (labelComplex K)
   have hheight_continuous : Continuous (fun p : GeometricRealization K =>
       height u (barycentricMap p)) := by
@@ -893,8 +884,7 @@ private theorem labelSubcomplex_mono (u : E) {s t : ℝ}
 
 private noncomputable def geometricSublevelInclusion (u : E) {s t : ℝ} (hst : s ≤ t) :
     C(GeometricSublevel (K := K) u s, GeometricSublevel (K := K) u t) :=
-  ⟨fun x => ⟨x.val, x.property.1, x.property.2.trans hst⟩,
-    continuous_subtype_val.subtype_mk _⟩
+  ContinuousMap.inclusion (fun x hx => ⟨hx.1, hx.2.trans hst⟩)
 
 /-- The closed lower-star realizations and their inclusion maps over the real threshold order. -/
 noncomputable def lowerStarRealizationFiltration (u : E) :
@@ -970,14 +960,8 @@ private theorem singularHomologyMap_isIso_of_homotopyEquiv
 
 private theorem t2Space_geometricSublevel (u : E) (t : ℝ) [T2Space K.space] :
     T2Space (GeometricSublevel (K := K) u t) := by
-  let f : GeometricSublevel (K := K) u t → K.space :=
-    fun x => ⟨x.val, x.property.1⟩
-  exact T2Space.of_injective_continuous (f := f)
-    (by
-      intro x y h
-      apply Subtype.ext
-      exact congrArg (fun z : K.space => z.val) h)
-    (continuous_subtype_val.subtype_mk _)
+  exact (Topology.IsEmbedding.inclusion (s := {x : E | x ∈ K.space ∧ height u x ≤ t})
+    (t := K.space) (fun x hx => hx.1)).t2Space
 
 /-- The inclusion induces a natural isomorphism on singular homology in every degree. -/
 noncomputable def lowerStarHomologyComparison [Finite (Vertex K)] (u : E)
