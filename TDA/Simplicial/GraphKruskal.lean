@@ -389,13 +389,11 @@ theorem kruskalGraph_reachable_iff [Fintype V] (G : SimpleGraph V)
         _ = Finset.univ := Finset.toList_toFinset (Finset.univ : Finset G.edgeSet)
     have hinput : acceptedGraph G (∅ ∪ (sortedEdgeList G w).toFinset) = G := by
       rw [Finset.empty_union, hsorted]
-      ext u v
-      rw [acceptedGraph_adj_iff]
-      constructor
-      · rintro ⟨e, _, hval⟩
-        exact G.mem_edgeSet.mp (hval ▸ e.property)
-      · intro huv
-        exact ⟨⟨s(u, v), G.mem_edgeSet.mpr huv⟩, Finset.mem_univ _, rfl⟩
+      unfold acceptedGraph
+      rw [← SimpleGraph.fromEdgeSet_edgeSet G]
+      congr 1
+      ext e
+      simp
     have hinput_reachable :
         (acceptedGraph G (∅ ∪ (sortedEdgeList G w).toFinset)).Reachable x y := by
       rw [hinput]
