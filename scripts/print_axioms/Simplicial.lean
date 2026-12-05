@@ -489,11 +489,13 @@ import TDA
 
 -- Barcode multiplicities and the minimum-spanning-tree identity (Issue #1415).
 #print axioms TDA.Simplicial.Graph.kruskalAccepted_card
+#print axioms TDA.Simplicial.Graph.connectedComponentNatCardEqOne
 #print axioms TDA.Simplicial.Graph.kruskalThreshold_component_count
 #print axioms TDA.Simplicial.Graph.kruskalH0Barcode
 #print axioms TDA.Simplicial.Graph.dgm_edgeSetWeightFilter_eq_kruskalH0Barcode
 #print axioms TDA.Simplicial.Graph.totalPersistence_one_eq_kruskalAccepted_weight
 #print axioms TDA.Simplicial.Graph.spanningTreeWeight
+#print axioms TDA.Simplicial.Graph.spanningTreeWeight_eq_edgeFinset_sum
 #print axioms TDA.Simplicial.Graph.kruskalGraph_le
 #print axioms TDA.Simplicial.Graph.kruskalGraph_weight_eq_accepted_sum
 #print axioms TDA.Simplicial.Graph.kruskalGraph_weight_le

@@ -61,16 +61,6 @@ local instance triangleFaceFintype :
     Fintype (TDA.Simplicial.TotalFace (TDA.Simplicial.Graph.complex triangleGraph)) :=
   Fintype.ofFinite _
 
-private theorem connectedComponentNatCardEqOne {G : SimpleGraph (Fin 3)}
-    (hG : G.Connected) : Nat.card G.ConnectedComponent = 1 := by
-  classical
-  have hsub : Subsingleton G.ConnectedComponent :=
-    hG.preconnected.subsingleton_connectedComponent
-  have hne : Nonempty G.ConnectedComponent := by
-    obtain ⟨v⟩ := hG.nonempty
-    exact ⟨G.connectedComponentMk v⟩
-  exact Nat.card_eq_one_iff_unique.2 ⟨hsub, hne⟩
-
 private theorem triangleThreshold_connected :
     (weightThresholdGraph triangleGraph triangleWeight 1).Connected := by
   let H := weightThresholdGraph triangleGraph triangleWeight 1
@@ -113,7 +103,8 @@ private theorem triangleAcceptedCard :
 
 private theorem triangleAcceptedWeight (e : triangleGraph.edgeSet)
     (he : e ∈ kruskalAccepted triangleGraph triangleWeight) : triangleWeight e = 1 := by
-  have hcomponents := connectedComponentNatCardEqOne triangleThreshold_connected
+  have hcomponents := TDA.Simplicial.Graph.connectedComponentNatCardEqOne _
+    triangleThreshold_connected
   have hcut :=
     kruskalThreshold_component_count triangleGraph triangleWeight triangleGraph_connected 1
   rw [hcomponents] at hcut

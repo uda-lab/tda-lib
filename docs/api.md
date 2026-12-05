@@ -991,8 +991,9 @@ one plus the number of accepted edges above that threshold. The low-weight
 count identity `kruskalAccepted_filter_card_add_threshold_component_card`
 counts accepted edges of weight at most the threshold, including all accepted
 edges in a tied batch. An edge rejected because it closes a cycle is not counted
-as accepted. `kruskalAccepted_card` gives the number of edges in the spanning
-tree. For an ordered finite vertex type and a field,
+as accepted. `connectedComponentNatCardEqOne` gives the component count of a
+connected graph, and `kruskalAccepted_card` gives the number of edges in the
+spanning tree. For an ordered finite vertex type and a field,
 `kruskalH0Barcode` defines the predicted diagram, and
 `dgm_edgeSetWeightFilter_eq_kruskalH0Barcode` identifies it with the ordinary
 H₀ diagram: one essential class born at zero and one diagram point `(0, w e)`
@@ -1003,9 +1004,12 @@ from the finite persistence sum; `zeroWeight_edges_produce_no_finite_bar`
 verifies the zero-weight behavior.
 `totalPersistence_one_eq_kruskalAccepted_weight` sums the finite bar lengths
 as the accepted edge-weight sum. `spanningTreeWeight` defines the weight of a
-spanning tree, and `kruskalGraph_weight_eq_accepted_sum` computes the Kruskal
-tree weight from its accepted edges. `kruskalGraph_le` states that the Kruskal
-graph is a subgraph of its input. `kruskalGraph_weight_le` proves its weight is
+spanning tree. For `T ≤ G`, `spanningTreeWeight_eq_edgeFinset_sum` expresses
+this weight as the sum of inherited weights over the attached finite edge set
+of `T`.
+`kruskalGraph_weight_eq_accepted_sum` computes the Kruskal tree weight from its
+accepted edges. `kruskalGraph_le` states that the Kruskal graph is a subgraph
+of its input. `kruskalGraph_weight_le` proves its weight is
 no greater than that of any spanning tree. The spanning-tree hypothesis implies
 that the input graph is connected, so callers need no separate connectivity
 proof. `kruskalGraph_isMinimumSpanningTree` packages this minimality. The theorem

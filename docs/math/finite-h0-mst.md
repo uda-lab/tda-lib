@@ -31,7 +31,9 @@ point represents the half-open interval `[0, w e)`. An accepted edge of weight
 zero contributes no finite interval, and the essential class is excluded from
 the finite persistence sum. Thus
 `totalPersistence_one_eq_kruskalAccepted_weight` identifies the sum of finite
-bar lengths with the sum of accepted edge weights, and
+bar lengths with the sum of accepted edge weights. For any `T ≤ G`,
+`spanningTreeWeight_eq_edgeFinset_sum` expresses `spanningTreeWeight G w T` as
+the sum of inherited weights over the attached finite edge set of `T`. The theorem
 `totalPersistence_one_eq_mst_weight` identifies it with the Kruskal minimum
 spanning-tree weight. The theorem
 `totalPersistence_one_le_spanningTreeWeight` compares that sum with every

@@ -22,7 +22,8 @@ local instance graphComplexFintype (G : SimpleGraph V) :
   Fintype.ofFinite _
 
 omit [LinearOrder V] [Fintype V] in
-private theorem connectedComponentNatCardEqOne (H : SimpleGraph V)
+/-- A connected graph has exactly one connected component. -/
+theorem connectedComponentNatCardEqOne (H : SimpleGraph V)
     (hH : H.Connected) : Nat.card H.ConnectedComponent = 1 := by
   classical
   have hsub : Subsingleton H.ConnectedComponent :=

@@ -80,13 +80,15 @@ cross-version compatibility promise.
 
 - For finite connected graphs with nonnegative edge weights and field coefficients,
   `kruskalAccepted_card` counts the accepted spanning-tree edges, and
+  `connectedComponentNatCardEqOne` gives the component count of a connected graph.
   `kruskalThreshold_component_count` gives the threshold component count from
   accepted edges above the threshold. `kruskalH0Barcode` and
   `dgm_edgeSetWeightFilter_eq_kruskalH0Barcode` identify ordinary H₀ as one essential class
   and finite bars at positive accepted Kruskal edge weights, retaining multiplicity. Zero-
   weight edges add no finite bars. `totalPersistence_one_eq_kruskalAccepted_weight` sums the
   finite bar lengths as the accepted edge-weight sum. `spanningTreeWeight` defines a tree's
-  weight, `kruskalGraph_le` states subgraph inclusion, and
+  weight, and `spanningTreeWeight_eq_edgeFinset_sum` gives its edge-sum formula for a
+  subgraph. `kruskalGraph_le` states subgraph inclusion, and
   `kruskalGraph_weight_eq_accepted_sum` computes Kruskal's tree weight from its accepted
   edges. `kruskalGraph_weight_le` proves minimality among spanning trees;
   `kruskalGraph_isMinimumSpanningTree` packages the result.
