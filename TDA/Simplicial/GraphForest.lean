@@ -18,12 +18,6 @@ private def supportPartitionEquiv :
     (Σ c : F.ConnectedComponent, c.supp) ≃ V :=
   Equiv.sigmaFiberEquiv F.connectedComponentMk
 
-private def componentSupportEquiv (c : F.ConnectedComponent) : c ≃ c.supp where
-  toFun v := ⟨v.val, v.property⟩
-  invFun v := ⟨v.val, v.property⟩
-  left_inv _ := rfl
-  right_inv _ := rfl
-
 /-- For a finite forest, edges plus connected components equal vertices. -/
 theorem IsAcyclic.card_edgeSet_add_card_connectedComponent [Finite V]
     (hF : F.IsAcyclic) :
@@ -46,9 +40,6 @@ theorem IsAcyclic.card_edgeSet_add_card_connectedComponent [Finite V]
       Nat.card c.toSimpleGraph.edgeSet + 1 = Nat.card c := by
     simpa only [Nat.card_eq_fintype_card, edgeFinset_card] using
       (hF.isTree_connectedComponent c).card_edgeFinset
-  have hTreeSupport (c : F.ConnectedComponent) :
-      Nat.card c.toSimpleGraph.edgeSet + 1 = Nat.card c.supp := by
-    exact (hTree c).trans (Nat.card_congr (componentSupportEquiv c))
   calc
     Nat.card F.edgeSet + Nat.card F.ConnectedComponent =
         (∑ c : F.ConnectedComponent, Nat.card c.toSimpleGraph.edgeSet) +
@@ -61,7 +52,7 @@ theorem IsAcyclic.card_edgeSet_add_card_connectedComponent [Finite V]
     _ = ∑ c : F.ConnectedComponent, Nat.card c.supp := by
       apply Finset.sum_congr rfl
       intro c _
-      exact hTreeSupport c
+      exact hTree c
     _ = Nat.card V := hVertices
 
 end SimpleGraph
