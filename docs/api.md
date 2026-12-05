@@ -926,7 +926,8 @@ equal weights are ordered by edge position in the chosen finite enumeration.
 `kruskalGraph G w` is the resulting forest. Its acyclicity and reachability
 preservation hold for every finite input graph; in particular, it is connected
 exactly when `G` is connected. `weightThresholdGraph G w t` keeps exactly the
-edges of weight at most `t`, also without requiring a finite vertex type. The
+edges of weight at most `t`, also without requiring a finite vertex type, and
+`weightThresholdGraph_mono` states that it is monotone in `t`. The
 accepted edges at or below `t` together with the threshold graph's connected
 components count to the number of vertices, including tied weights as one
 threshold batch. `weightThresholdGraph_eq_thresholdGraph` and
@@ -941,6 +942,7 @@ edge and connected-component count for any acyclic graph on a finite vertex
 type. The API also includes `TDA.Simplicial.Graph.acceptedGraph_adj_iff`,
 `TDA.Simplicial.Graph.acceptedGraph_card_edgeSet`,
 `TDA.Simplicial.Graph.weightThresholdGraph_adj_iff`,
+`TDA.Simplicial.Graph.weightThresholdGraph_mono`,
 `TDA.Simplicial.Graph.weightThresholdGraph_eq_acceptedGraph_filter`,
 `TDA.Simplicial.Graph.kruskalGraph_isAcyclic`,
 `TDA.Simplicial.Graph.kruskalGraph_reachable_iff`,

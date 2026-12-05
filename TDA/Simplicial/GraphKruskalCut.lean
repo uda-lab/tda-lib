@@ -42,7 +42,6 @@ theorem thresholdSublevelH0Rank_eq_card [Fintype V] [LinearOrder V]
     (k : Type*) [Field k] (G : SimpleGraph V) (w : G.edgeSet → ℝ)
     (f : TDA.Filtration.FilterFunction (TDA.Simplicial.Graph.complex G) ℝ)
     (t s : ℝ) (hts : t ≤ s)
-    (hGraph : weightThresholdGraph G w t ≤ weightThresholdGraph G w s)
     (htComplex : TDA.Simplicial.Graph.complex (weightThresholdGraph G w t) = f.sublevel t)
     (hsComplex : TDA.Simplicial.Graph.complex (weightThresholdGraph G w s) = f.sublevel s) :
     Module.finrank k (LinearMap.range
@@ -60,7 +59,8 @@ theorem thresholdSublevelH0Rank_eq_card [Fintype V] [LinearOrder V]
     exact TDA.Simplicial.Graph.finrank_homologyIncl_range_eq_card_connectedComponent
       k (G := P) (H := Q) hPQ
   exact fromGraph (weightThresholdGraph G w t) (weightThresholdGraph G w s)
-    hGraph (f.sublevel t) (f.sublevel s) htComplex hsComplex (f.sublevel_mono hts)
+    (weightThresholdGraph_mono G w hts) (f.sublevel t) (f.sublevel s)
+    htComplex hsComplex (f.sublevel_mono hts)
 
 /-- For nonnegative edge weights, the H₀ sublevel rank at `t ≤ s` counts the
 components at `s`, provided both thresholds are nonnegative. -/
@@ -72,12 +72,8 @@ theorem edgeSetWeightFilter_sublevelH0Rank_eq_card [Fintype V] [LinearOrder V]
         ((TDA.Filtration.edgeSetWeightFilter G w hw).sublevel_mono hts) 0).hom) =
       Fintype.card (weightThresholdGraph G w s).ConnectedComponent := by
   have hs : 0 ≤ s := ht.trans hts
-  have hGraph : weightThresholdGraph G w t ≤ weightThresholdGraph G w s := by
-    intro x y hxy
-    rcases (weightThresholdGraph_adj_iff G w t x y).1 hxy with ⟨hxy, hwt⟩
-    exact (weightThresholdGraph_adj_iff G w s x y).2 ⟨hxy, hwt.trans hts⟩
   exact thresholdSublevelH0Rank_eq_card k G w
-    (TDA.Filtration.edgeSetWeightFilter G w hw) t s hts hGraph
+    (TDA.Filtration.edgeSetWeightFilter G w hw) t s hts
     (weightThresholdGraph_complex_eq_sublevel G w hw t ht)
     (weightThresholdGraph_complex_eq_sublevel G w hw s hs)
 

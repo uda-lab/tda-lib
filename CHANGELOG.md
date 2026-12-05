@@ -50,6 +50,7 @@ cross-version compatibility promise.
   coefficients, `edgeSetWeightFilter G w hw` with nonnegative weights gives an H₀ sublevel map
   from `t` to `s` whose rank equals the component count at `s` when `0 ≤ t ≤ s`.
   `TDA.Simplicial.Graph.weightThresholdGraph_adj_iff`,
+  `TDA.Simplicial.Graph.weightThresholdGraph_mono`,
   `TDA.Simplicial.Graph.weightThresholdGraph_eq_acceptedGraph_filter`,
   `TDA.Simplicial.Graph.kruskalGraph_isAcyclic`,
   `TDA.Simplicial.Graph.kruskalGraph_reachable_iff`,
