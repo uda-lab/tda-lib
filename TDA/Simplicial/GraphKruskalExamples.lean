@@ -57,10 +57,6 @@ theorem triangleWeight_nonneg (e : triangleGraph.edgeSet) : 0 ≤ triangleWeight
 private theorem triangleGraph_connected : triangleGraph.Connected := by
   simp [triangleGraph]
 
-local instance triangleFaceFintype :
-    Fintype (TDA.Simplicial.TotalFace (TDA.Simplicial.Graph.complex triangleGraph)) :=
-  Fintype.ofFinite _
-
 private theorem triangleThreshold_connected :
     (weightThresholdGraph triangleGraph triangleWeight 1).Connected := by
   let H := weightThresholdGraph triangleGraph triangleWeight 1
@@ -187,7 +183,8 @@ private theorem triangleKruskalBarcodePoints :
 
 /-- The triangle has two death grades at one, and both its finite H₀ persistence and
 Kruskal tree weight equal two. -/
-theorem triangle_1_1_2 :
+theorem triangle_1_1_2
+    [Fintype (TDA.Simplicial.TotalFace (TDA.Simplicial.Graph.complex triangleGraph))] :
     (dgm ℝ (edgeSetWeightFilter triangleGraph triangleWeight triangleWeight_nonneg) 0).points =
         {(0, ⊤)} + {(0, (1 : WithTop ℝ))} + {(0, (1 : WithTop ℝ))} ∧
       Diagram.totalPersistence 1
@@ -213,13 +210,10 @@ open SimpleGraph TDA.Filtration TDA.Persistence
 
 noncomputable section
 
-local instance zeroGraphFaceFintype :
-    Fintype (TDA.Simplicial.TotalFace
-      (TDA.Simplicial.Graph.complex (SimpleGraph.completeGraph (Fin 2)))) :=
-  Fintype.ofFinite _
-
 /-- The complete graph on two vertices with zero edge weights has no finite ordinary H₀ bars. -/
-theorem zeroWeight_edges_produce_no_finite_bar :
+theorem zeroWeight_edges_produce_no_finite_bar
+    [Fintype (TDA.Simplicial.TotalFace
+      (TDA.Simplicial.Graph.complex (SimpleGraph.completeGraph (Fin 2))))] :
     (dgm ℝ
       (edgeSetWeightFilter (SimpleGraph.completeGraph (Fin 2))
         (fun _ => (0 : ℝ)) (by intro _; norm_num)) 0).points = {(0, ⊤)} := by

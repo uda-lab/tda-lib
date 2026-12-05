@@ -82,11 +82,12 @@ cross-version compatibility promise.
   `kruskalAccepted_card` counts the accepted spanning-tree edges, and
   `connectedComponentNatCardEqOne` gives the component count of a connected graph.
   `kruskalThreshold_component_count` gives the threshold component count from
-  accepted edges above the threshold. `kruskalH0Barcode`,
-  `kruskalH0Barcode_finitePart`, and
-  `dgm_edgeSetWeightFilter_eq_kruskalH0Barcode` identify ordinary H₀ as one essential class
+  accepted edges above the threshold. `kruskalH0Barcode` defines the predicted ordinary H₀
+  diagram, and `kruskalH0Barcode_finitePart` gives its finite-point multiset.
+  `dgm_edgeSetWeightFilter_eq_kruskalH0Barcode` identifies ordinary H₀ as one essential class
   and finite bars at positive accepted Kruskal edge weights, retaining multiplicity; the
-  diagram and total-persistence theorems accept a caller's graph-complex face enumeration.
+  diagram, total-persistence, triangle, and zero-weight theorems accept a caller's
+  graph-complex face enumeration.
   Zero-weight edges add no finite bars. `totalPersistence_one_eq_kruskalAccepted_weight` sums the
   finite bar lengths as the accepted edge-weight sum. `spanningTreeWeight` defines a tree's
   weight, and `spanningTreeWeight_eq_edgeFinset_sum` gives its edge-sum formula

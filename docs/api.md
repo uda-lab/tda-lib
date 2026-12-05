@@ -1003,9 +1003,9 @@ no finite bars, and the essential class represents `[0, ∞)` and is excluded
 from the finite persistence sum; `zeroWeight_edges_produce_no_finite_bar`
 verifies the zero-weight behavior. `kruskalH0Barcode_finitePart` identifies the
 finite-point multiset with the positive accepted-edge weights, retaining
-multiplicity. The diagram and total-persistence theorems accept any
-`Fintype` instance for graph-complex faces, so a diagram built using a caller's
-face enumeration can be rewritten directly.
+multiplicity. The diagram, total-persistence, triangle, and zero-weight theorems
+accept any `Fintype` instance for graph-complex faces, so a diagram built using
+a caller's face enumeration can be rewritten directly.
 `totalPersistence_one_eq_kruskalAccepted_weight` sums the finite bar lengths
 as the accepted edge-weight sum. `spanningTreeWeight` defines the weight of a
 spanning tree. For `T ≤ G`, `spanningTreeWeight_eq_edgeFinset_sum` expresses
