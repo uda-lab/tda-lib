@@ -492,6 +492,7 @@ import TDA
 #print axioms TDA.Simplicial.Graph.connectedComponentNatCardEqOne
 #print axioms TDA.Simplicial.Graph.kruskalThreshold_component_count
 #print axioms TDA.Simplicial.Graph.kruskalH0Barcode
+#print axioms TDA.Simplicial.Graph.kruskalH0Barcode_finitePart
 #print axioms TDA.Simplicial.Graph.dgm_edgeSetWeightFilter_eq_kruskalH0Barcode
 #print axioms TDA.Simplicial.Graph.totalPersistence_one_eq_kruskalAccepted_weight
 #print axioms TDA.Simplicial.Graph.spanningTreeWeight

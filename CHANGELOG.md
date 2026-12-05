@@ -82,7 +82,8 @@ cross-version compatibility promise.
   `kruskalAccepted_card` counts the accepted spanning-tree edges, and
   `connectedComponentNatCardEqOne` gives the component count of a connected graph.
   `kruskalThreshold_component_count` gives the threshold component count from
-  accepted edges above the threshold. `kruskalH0Barcode` and
+  accepted edges above the threshold. `kruskalH0Barcode`,
+  `kruskalH0Barcode_finitePart`, and
   `dgm_edgeSetWeightFilter_eq_kruskalH0Barcode` identify ordinary H₀ as one essential class
   and finite bars at positive accepted Kruskal edge weights, retaining multiplicity; the
   diagram and total-persistence theorems accept a caller's graph-complex face enumeration.

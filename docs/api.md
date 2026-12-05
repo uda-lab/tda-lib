@@ -1001,7 +1001,9 @@ for each positive-weight accepted edge, retaining multiplicity. This point
 represents the half-open interval `[0, w e)`. Edges of weight zero contribute
 no finite bars, and the essential class represents `[0, ∞)` and is excluded
 from the finite persistence sum; `zeroWeight_edges_produce_no_finite_bar`
-verifies the zero-weight behavior. The diagram and total-persistence theorems accept any
+verifies the zero-weight behavior. `kruskalH0Barcode_finitePart` identifies the
+finite-point multiset with the positive accepted-edge weights, retaining
+multiplicity. The diagram and total-persistence theorems accept any
 `Fintype` instance for graph-complex faces, so a diagram built using a caller's
 face enumeration can be rewritten directly.
 `totalPersistence_one_eq_kruskalAccepted_weight` sums the finite bar lengths

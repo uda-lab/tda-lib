@@ -97,7 +97,9 @@ private theorem kruskalH0Barcode_isPositive (G : SimpleGraph V)
     exact WithTop.coe_lt_coe.mpr (Finset.mem_filter.mp he).2
 
 omit [LinearOrder V] in
-private theorem kruskalH0Barcode_finitePart (G : SimpleGraph V)
+/-- The finite points of Kruskal's H₀ barcode are exactly its positive accepted
+edge weights, with multiplicity. -/
+theorem kruskalH0Barcode_finitePart (G : SimpleGraph V)
     (w : G.edgeSet → ℝ) :
     finitePart (kruskalH0Barcode G w).points =
       ((kruskalAccepted G w).filter (fun e => 0 < w e)).val.map
