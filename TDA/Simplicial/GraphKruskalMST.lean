@@ -170,19 +170,10 @@ private theorem treeWeightMultiset_eq_kruskalAccepted (G T : SimpleGraph V)
         exact Subtype.ext hval) hWeights)
 
 private def countLE (s : Multiset ℝ) (t : ℝ) : ℕ :=
-  (s.filter fun x => x ≤ t).card
+  s.countP fun x => x ≤ t
 
 private def countGT (s : Multiset ℝ) (t : ℝ) : ℕ :=
-  (s.filter fun x => t < x).card
-
-private theorem countLE_le_card (s : Multiset ℝ) (t : ℝ) :
-    countLE s t ≤ s.card := by
-  exact Multiset.card_le_card (Multiset.filter_le _ _)
-
-private theorem countLE_eq_card_of_forall (s : Multiset ℝ) (t : ℝ)
-    (h : ∀ x ∈ s, x ≤ t) : countLE s t = s.card := by
-  unfold countLE
-  rw [Multiset.filter_eq_self.mpr h]
+  s.countP fun x => t < x
 
 private theorem countLE_singleton_add (a : ℝ) (s : Multiset ℝ) (t : ℝ) :
     countLE ({a} + s) t = (if a ≤ t then 1 else 0) + countLE s t := by
@@ -190,19 +181,11 @@ private theorem countLE_singleton_add (a : ℝ) (s : Multiset ℝ) (t : ℝ) :
   by_cases h : a ≤ t <;>
     simp [countLE, h, Nat.add_comm]
 
-private theorem countLE_add_countGT (s : Multiset ℝ) (t : ℝ) :
-    countLE s t + countGT s t = s.card := by
-  classical
-  have h := congrArg Multiset.card
-    (Multiset.filter_add_not (p := fun x : ℝ => x ≤ t) s)
-  simpa [countLE, countGT, not_le] using h
-
 private theorem countGT_map_finset {α : Type*} (s : Finset α) (f : α → ℝ) (t : ℝ) :
     countGT (s.val.map f) t = (s.filter fun x => t < f x).card := by
   classical
   unfold countGT
-  rw [Multiset.filter_map, Multiset.card_map, Finset.card_def, Finset.filter_val]
-  rfl
+  rw [Multiset.countP_map, Finset.card_def, Finset.filter_val]
 
 private theorem multiset_sum_le_of_countLE (A B : Multiset ℝ)
     (hcard : A.card = B.card)
@@ -223,14 +206,14 @@ private theorem multiset_sum_le_of_countLE (A B : Multiset ℝ)
       obtain ⟨a, ha, hmaxA⟩ := Multiset.exists_max_image id hA0
       obtain ⟨b, hb, hmaxB⟩ := Multiset.exists_max_image id hBne
       have hBcount : countLE B b = B.card :=
-        countLE_eq_card_of_forall B b (fun x hx => hmaxB x hx)
+        Multiset.countP_eq_card.mpr (fun x hx => hmaxB x hx)
       have hAcount : countLE A b = A.card := by
-        have hle := countLE_le_card A b
+        have hle : countLE A b ≤ A.card := Multiset.countP_le_card _ _
         have hge := hcount b
         omega
       have hAfilter : A.filter (fun x => x ≤ b) = A :=
         Multiset.eq_of_le_of_card_le (Multiset.filter_le _ _)
-          (by simpa [countLE] using hAcount.ge)
+          (by simpa [countLE, Multiset.countP_eq_card_filter] using hAcount.ge)
       have hab : a ≤ b := by
         have ha' : a ∈ A.filter (fun x => x ≤ b) := by rw [hAfilter]; exact ha
         exact (Multiset.mem_filter.mp ha').2
@@ -279,9 +262,9 @@ private theorem multiset_sum_le_of_countLE (A B : Multiset ℝ)
               intro x hx
               exact (hmaxA x (Multiset.mem_of_mem_erase hx)).trans hat
             have hAerase : countLE (A.erase a) t = (A.erase a).card :=
-              countLE_eq_card_of_forall _ _ hAall
+              Multiset.countP_eq_card.mpr hAall
             have hBerase : countLE (B.erase b) t ≤ (B.erase b).card :=
-              countLE_le_card _ _
+              Multiset.countP_le_card _ _
             rw [hAerase, hcardErase]
             exact hBerase
           · simpa [hat, hbt] using hraw
@@ -341,8 +324,12 @@ theorem kruskalGraph_weight_le (G : SimpleGraph V) (w : G.edgeSet → ℝ)
     omega
   have hcounts : ∀ t, countLE acceptedG t ≥ countLE treeT t := by
     intro t
-    have hsplitG := countLE_add_countGT acceptedG t
-    have hsplitT := countLE_add_countGT treeT t
+    have hsplitG : acceptedG.card = countLE acceptedG t + countGT acceptedG t := by
+      simpa [countLE, countGT, not_le] using
+        (Multiset.card_eq_countP_add_countP (fun x : ℝ => x ≤ t) acceptedG)
+    have hsplitT : treeT.card = countLE treeT t + countGT treeT t := by
+      simpa [countLE, countGT, not_le] using
+        (Multiset.card_eq_countP_add_countP (fun x : ℝ => x ≤ t) treeT)
     have htail' := htail t
     omega
   have hsum := multiset_sum_le_of_countLE acceptedG treeT hcard hcounts
