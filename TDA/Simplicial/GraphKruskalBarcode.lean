@@ -228,32 +228,17 @@ private theorem incl_rank_congr {A B A' B' : PreAbstractSimplicialComplex V}
   rfl
 
 private theorem h0_sublevel_rank_eq_component_count (G : SimpleGraph V)
-    (w : G.edgeSet → ℝ) (hw : ∀ e, 0 ≤ w e) (hG : G.Connected)
+    (w : G.edgeSet → ℝ) (hw : ∀ e, 0 ≤ w e)
     (r s : ℝ) (hr : 0 ≤ r) (hrs : r ≤ s) :
     Module.finrank k (LinearMap.range
       (simplicialHomologyIncl k
         ((edgeSetWeightFilter G w hw).sublevel_mono hrs) 0).hom) =
       Nat.card (weightThresholdGraph G w s).ConnectedComponent := by
-  let f := edgeSetWeightFilter G w hw
-  have hsubr := weightThresholdGraph_complex_eq_sublevel G w hw r hr
-  have hsubs := weightThresholdGraph_complex_eq_sublevel G w hw s
-    (hr.trans hrs)
-  have hgraph := weightThresholdGraph_mono G w hrs
   calc
-    _ = Module.finrank k (LinearMap.range
-        (simplicialHomologyIncl k (TDA.Simplicial.Graph.complex_mono hgraph) 0).hom) :=
-      incl_rank_congr k hsubr.symm hsubs.symm (f.sublevel_mono hrs)
-        (TDA.Simplicial.Graph.complex_mono hgraph) 0
     _ = Fintype.card (weightThresholdGraph G w s).ConnectedComponent :=
-      finrank_homologyIncl_range_eq_card_connectedComponent k hgraph
-    _ = 1 + ((kruskalAccepted G w).filter (fun e => s < w e)).card :=
-      calc
-        _ = Nat.card (weightThresholdGraph G w s).ConnectedComponent :=
-          Nat.card_eq_fintype_card.symm
-        _ = 1 + ((kruskalAccepted G w).filter (fun e => s < w e)).card :=
-          kruskalThreshold_component_count G w hG s
+      edgeSetWeightFilter_sublevelH0Rank_eq_card k G w hw r s hr hrs
     _ = Nat.card (weightThresholdGraph G w s).ConnectedComponent :=
-      (kruskalThreshold_component_count G w hG s).symm
+      Nat.card_eq_fintype_card.symm
 
 private theorem kruskalH0Barcode_sliceCount (G : SimpleGraph V)
     (w : G.edgeSet → ℝ) (hG : G.Connected) (hw : ∀ e, 0 ≤ w e)
@@ -292,7 +277,7 @@ private theorem kruskalH0Barcode_sliceCount (G : SimpleGraph V)
     have hs0 : 0 ≤ s := hr0.trans hrs
     calc
       _ = Nat.card (weightThresholdGraph G w s).ConnectedComponent :=
-        h0_sublevel_rank_eq_component_count k G w hw hG r s hr0 hrs
+        h0_sublevel_rank_eq_component_count k G w hw r s hr0 hrs
       _ = 1 + ((kruskalAccepted G w).filter (fun e => s < w e)).card :=
         kruskalThreshold_component_count G w hG s
       _ = (kruskalH0Barcode G w).points.countP

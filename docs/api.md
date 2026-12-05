@@ -989,15 +989,18 @@ For a finite connected graph with nonnegative edge weights,
 `kruskalThreshold_component_count` expresses each threshold component count as
 one plus the number of accepted edges above that threshold. The low-weight
 count identity `kruskalAccepted_filter_card_add_threshold_component_card`
-includes every edge in a tied batch. `kruskalAccepted_card` gives the number of
-edges in the spanning tree. For an ordered finite vertex type and a field,
+counts accepted edges of weight at most the threshold, including all accepted
+edges in a tied batch. An edge rejected because it closes a cycle is not counted
+as accepted. `kruskalAccepted_card` gives the number of edges in the spanning
+tree. For an ordered finite vertex type and a field,
 `kruskalH0Barcode` defines the predicted diagram, and
 `dgm_edgeSetWeightFilter_eq_kruskalH0Barcode` identifies it with the ordinary
-H₀ diagram: one essential class born at zero and one finite bar `(0, w e)` for
-each positive-weight accepted edge, retaining multiplicity. Edges of weight
-zero contribute no finite bars, and the essential class is excluded from the
-finite persistence sum; `zeroWeight_edges_produce_no_finite_bar` verifies this
-zero-weight behavior.
+H₀ diagram: one essential class born at zero and one diagram point `(0, w e)`
+for each positive-weight accepted edge, retaining multiplicity. This point
+represents the half-open interval `[0, w e)`. Edges of weight zero contribute
+no finite bars, and the essential class represents `[0, ∞)` and is excluded
+from the finite persistence sum; `zeroWeight_edges_produce_no_finite_bar`
+verifies the zero-weight behavior.
 `totalPersistence_one_eq_kruskalAccepted_weight` sums the finite bar lengths
 as the accepted edge-weight sum. `spanningTreeWeight` defines the weight of a
 spanning tree, and `kruskalGraph_weight_eq_accepted_sum` computes the Kruskal

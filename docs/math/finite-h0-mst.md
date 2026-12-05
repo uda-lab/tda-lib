@@ -24,10 +24,11 @@ Nat.card (weightThresholdGraph G w t).ConnectedComponent
 ```
 
 This count determines the ordinary degree-zero sublevel diagram. It contains
-one essential class born at zero and, with multiplicity, a finite interval
-`(0, w e)` for each accepted edge with positive weight. An accepted edge of
-weight zero contributes no finite interval, and the essential class is excluded
-from the finite persistence sum. Thus
+one essential class born at zero, representing `[0, ∞)`, and, with multiplicity,
+the diagram point `(0, w e)` for each accepted edge with positive weight. This
+point represents the half-open interval `[0, w e)`. An accepted edge of weight
+zero contributes no finite interval, and the essential class is excluded from
+the finite persistence sum. Thus
 `totalPersistence_one_eq_kruskalAccepted_weight` identifies the sum of finite
 bar lengths with the sum of accepted edge weights, and
 `totalPersistence_one_eq_mst_weight` identifies it with the Kruskal minimum
