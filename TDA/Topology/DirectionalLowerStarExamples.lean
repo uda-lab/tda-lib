@@ -66,17 +66,6 @@ noncomputable abbrev unitSquareACComplex := assembled good ccwAC good_boundary
 /-- The unit square triangulated along the diagonal from `(1,0)` to `(0,1)`. -/
 noncomputable abbrev unitSquareBDComplex := assembled bd ccwBD bd_boundary
 
-private theorem finite_vertices_of_finite_faces (K : Geometry.SimplicialComplex ℝ Plane)
-    [Finite (TDA.Simplicial.TotalFace K.toPreAbstractSimplicialComplex)] :
-    Finite (Vertex K) := by
-  apply Finite.of_injective
-    (fun v : Vertex K =>
-      (⟨{v.val}, Geometry.SimplicialComplex.mem_vertices.mp v.property⟩ :
-        TDA.Simplicial.TotalFace K.toPreAbstractSimplicialComplex))
-  intro v w h
-  apply Subtype.ext
-  exact Finset.singleton_inj.1 (congrArg Subtype.val h)
-
 private theorem assembled_vertices_finite (T : Fin 2 → Fin 3 → Fin 4)
     (ccw : CCW T) (hb : suppliedBoundary T = hullBoundary cycle) :
     Finite (Vertex (assembled T ccw hb)) := by
@@ -86,9 +75,7 @@ private theorem assembled_vertices_finite (T : Fin 2 → Fin 3 → Fin 4)
         unfold assembled certifiedComplex
         exact geometric_faces_finite unitSquareSite site_inj T ccw _]
     exact Finset.finite_toSet _
-  letI : Finite (TDA.Simplicial.TotalFace
-      (assembled T ccw hb).toPreAbstractSimplicialComplex) := hfaces.to_subtype
-  exact finite_vertices_of_finite_faces (assembled T ccw hb)
+  exact (hfaces.preimage Finset.singleton_injective.injOn).to_subtype
 
 /-- Both unit-square triangulations have finite vertex sets for the homology examples. -/
 theorem unitSquare_vertices_finite :

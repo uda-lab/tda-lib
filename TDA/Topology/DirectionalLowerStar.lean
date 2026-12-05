@@ -1,5 +1,6 @@
 import Mathlib.Analysis.Convex.SimplicialComplex.Basic
 import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Analysis.InnerProductSpace.Continuous
 import Mathlib.AlgebraicTopology.SingularHomology.HomotopyInvariance
 import Mathlib.Topology.Homotopy.Affine
 import TDA.Filtration.FilterFunction
@@ -488,6 +489,47 @@ theorem mem_complex_iff (K : Geometry.SimplicialComplex ℝ E) (u : E) (t : ℝ)
 abbrev GeometricSublevel (u : E) (t : ℝ) :=
   {x : E // x ∈ K.space ∧ height u x ≤ t}
 
+private abbrev GeometricSublevelPreimage (u : E) (t : ℝ) :=
+  {p : GeometricRealization K // height u (barycentricMap p) ≤ t}
+
+private noncomputable def sublevelPreimageHomeomorph [Finite (Vertex K)]
+    (u : E) (t : ℝ) [T2Space (GeometricSublevel (K := K) u t)] :
+    GeometricSublevelPreimage (K := K) u t ≃ₜ GeometricSublevel (K := K) u t := by
+  let : Fintype (Vertex K) := Fintype.ofFinite _
+  letI : Finite (TDA.Simplicial.TotalFace (labelComplex K)) :=
+    Finite.of_injective Subtype.val Subtype.val_injective
+  letI : CompactSpace (GeometricRealization K) := compactSpace_realization (labelComplex K)
+  have hheight_continuous : Continuous (fun p : GeometricRealization K =>
+      height u (barycentricMap p)) := by
+    unfold height
+    exact continuous_inner.comp
+      (continuous_const.prodMk (barycentricMap (K := K)).continuous)
+  have hpreimage_closed : IsClosed
+      {p : GeometricRealization K | height u (barycentricMap p) ≤ t} := by
+    change IsClosed
+      ((fun p : GeometricRealization K => height u (barycentricMap p)) ⁻¹' Set.Iic t)
+    exact isClosed_Iic.preimage hheight_continuous
+  letI : CompactSpace (GeometricSublevelPreimage (K := K) u t) :=
+    hpreimage_closed.isClosedEmbedding_subtypeVal.compactSpace
+  let f : C(GeometricSublevelPreimage (K := K) u t,
+      GeometricSublevel (K := K) u t) :=
+    ⟨fun p => ⟨barycentricMap p.val, barycentricMap_mem_space p.val, p.property⟩,
+      ((barycentricMap (K := K)).continuous.comp continuous_subtype_val).subtype_mk _⟩
+  have hf : Function.Bijective f := by
+    constructor
+    · intro p q hpq
+      apply Subtype.ext
+      exact barycentricMap_injective (congrArg Subtype.val hpq)
+    · intro x
+      obtain ⟨p, hp⟩ := exists_preimage_barycentricMap x.property.1
+      refine ⟨⟨p, ?_⟩, ?_⟩
+      · change height u (barycentricMap p) ≤ t
+        rw [hp]
+        exact x.property.2
+      · exact Subtype.ext hp
+  exact Continuous.homeoOfEquivCompactToT2
+    (f := Equiv.ofBijective f hf) f.continuous
+
 private theorem complex_space_subset (u : E) (t : ℝ) :
     (complex K u t).space ⊆ K.space := by
   intro x hx
@@ -555,30 +597,30 @@ private theorem exists_low_weight (u : E) (t : ℝ)
 
 section Homotopy
 
-variable [T2Space K.space]
-
-private noncomputable def sublevelRealization [Finite (Vertex K)] (u : E) (t : ℝ) :
+private noncomputable def sublevelRealization [Finite (Vertex K)] (u : E) (t : ℝ)
+    [T2Space (GeometricSublevel (K := K) u t)] :
     C(GeometricSublevel (K := K) u t, GeometricRealization K) := by
-  let e := barycentricHomeomorph (K := K)
-  refine ⟨fun x => e.symm ⟨x.val, x.property.1⟩, ?_⟩
-  exact e.symm.continuous.comp (continuous_subtype_val.subtype_mk _)
+  let e := sublevelPreimageHomeomorph (K := K) u t
+  refine ⟨fun x => (e.symm x).val, ?_⟩
+  exact continuous_subtype_val.comp e.symm.continuous
 
 private theorem barycentricMap_sublevelRealization [Finite (Vertex K)]
-    (u : E) (t : ℝ) (x : GeometricSublevel (K := K) u t) :
+    (u : E) (t : ℝ) [T2Space (GeometricSublevel (K := K) u t)]
+    (x : GeometricSublevel (K := K) u t) :
     barycentricMap (sublevelRealization (K := K) u t x) = x.val := by
-  have h := (barycentricHomeomorph (K := K)).apply_symm_apply
-    (⟨x.val, x.property.1⟩ : K.space)
-  have hval := congrArg Subtype.val h
-  change barycentricMap (sublevelRealization (K := K) u t x) = x.val
-  rw [← barycentricHomeomorph_val (K := K)]
-  exact hval
+  let e := sublevelPreimageHomeomorph (K := K) u t
+  have h := e.apply_symm_apply x
+  change barycentricMap ((e.symm x).val) = x.val
+  exact congrArg Subtype.val h
 
-private noncomputable def sublevelSimplex [Finite (Vertex K)] (u : E) (t : ℝ) :
+private noncomputable def sublevelSimplex [Finite (Vertex K)] (u : E) (t : ℝ)
+    [T2Space (GeometricSublevel (K := K) u t)] :
     C(GeometricSublevel (K := K) u t, StdSimplex ℝ (Vertex K)) := by
   let p := sublevelRealization (K := K) u t
   exact ⟨fun x => (p x).val, continuous_subtype_val.comp p.continuous⟩
 
 private noncomputable def restrictedSimplex [Finite (Vertex K)] (u : E) (t : ℝ)
+    [T2Space (GeometricSublevel (K := K) u t)]
     (x : GeometricSublevel (K := K) u t) : StdSimplex ℝ (Vertex K) := by
   classical
   let p := sublevelRealization (K := K) u t x
@@ -590,6 +632,7 @@ private noncomputable def restrictedSimplex [Finite (Vertex K)] (u : E) (t : ℝ
   exact p.val.restrict (lowVertices (K := K) u t) hpos
 
 private theorem restrictedSimplex_support_subset [Finite (Vertex K)] (u : E) (t : ℝ)
+    [T2Space (GeometricSublevel (K := K) u t)]
     (x : GeometricSublevel (K := K) u t) :
     (restrictedSimplex (K := K) u t x).weights.support ⊆
       (sublevelSimplex (K := K) u t x).weights.support := by
@@ -602,7 +645,6 @@ private theorem restrictedSimplex_support_subset [Finite (Vertex K)] (u : E) (t 
 private noncomputable def retainedWeight (u : E) (t : ℝ) (p : StdSimplex ℝ (Vertex K)) : ℝ :=
   (p.weights.filter (· ∈ lowVertices (K := K) u t)).sum fun _ w => w
 
-omit [T2Space K.space] in
 private theorem retainedWeight_eq_sum [Fintype (Vertex K)] (u : E) (t : ℝ)
     (p : StdSimplex ℝ (Vertex K)) :
     retainedWeight (K := K) u t p =
@@ -616,6 +658,7 @@ private theorem retainedWeight_eq_sum [Fintype (Vertex K)] (u : E) (t : ℝ)
   rw [← Finset.sum_filter]
 
 private theorem retainedWeight_pos [Finite (Vertex K)] (u : E) (t : ℝ)
+    [T2Space (GeometricSublevel (K := K) u t)]
     (x : GeometricSublevel (K := K) u t) :
     0 < retainedWeight (K := K) u t (sublevelSimplex (K := K) u t x) := by
   classical
@@ -634,6 +677,7 @@ private theorem retainedWeight_pos [Finite (Vertex K)] (u : E) (t : ℝ)
   · exact ⟨v, Finset.mem_filter.mpr ⟨Finset.mem_univ v, hv⟩, hwpos⟩
 
 private theorem restrictedSimplex_weight [Finite (Vertex K)] (u : E) (t : ℝ)
+    [T2Space (GeometricSublevel (K := K) u t)]
     (x : GeometricSublevel (K := K) u t) (v : Vertex K) :
     (restrictedSimplex (K := K) u t x).weights v =
       if v ∈ lowVertices (K := K) u t then
@@ -645,7 +689,8 @@ private theorem restrictedSimplex_weight [Finite (Vertex K)] (u : E) (t : ℝ)
   rw [StdSimplex.weights_restrict]
   simp [sublevelSimplex, retainedWeight, Finsupp.filter_apply, smul_eq_mul]
 
-private theorem continuous_restrictedSimplex_weights [Finite (Vertex K)] (u : E) (t : ℝ) :
+private theorem continuous_restrictedSimplex_weights [Finite (Vertex K)] (u : E) (t : ℝ)
+    [T2Space (GeometricSublevel (K := K) u t)] :
     Continuous (fun x : GeometricSublevel (K := K) u t =>
       ((restrictedSimplex (K := K) u t x).weights : Vertex K → ℝ)) := by
   classical
@@ -680,6 +725,7 @@ private theorem continuous_restrictedSimplex_weights [Finite (Vertex K)] (u : E)
       Continuous fun _ : GeometricSublevel (K := K) u t => (0 : ℝ))
 
 private theorem restrictedSimplex_mem_labelSubcomplex [Finite (Vertex K)] (u : E) (t : ℝ)
+    [T2Space (GeometricSublevel (K := K) u t)]
     (x : GeometricSublevel (K := K) u t) :
     (restrictedSimplex (K := K) u t x).weights.support ∈ labelSubcomplex K u t := by
   classical
@@ -701,12 +747,14 @@ private theorem restrictedSimplex_mem_labelSubcomplex [Finite (Vertex K)] (u : E
   change q.weights.support ∈ (labelComplex K).faces ∧ _
   exact ⟨hqcomplex, hqheight⟩
 
-private noncomputable def restrictedRealization [Finite (Vertex K)] (u : E) (t : ℝ) :
+private noncomputable def restrictedRealization [Finite (Vertex K)] (u : E) (t : ℝ)
+    [T2Space (GeometricSublevel (K := K) u t)] :
     GeometricSublevel (K := K) u t → LowerStarRealization (K := K) u t :=
   fun x => ⟨restrictedSimplex (K := K) u t x,
     restrictedSimplex_mem_labelSubcomplex (K := K) u t x⟩
 
-private noncomputable def lowerStarProjection [Finite (Vertex K)] (u : E) (t : ℝ) :
+private noncomputable def lowerStarProjection [Finite (Vertex K)] (u : E) (t : ℝ)
+    [T2Space (GeometricSublevel (K := K) u t)] :
     C(GeometricSublevel (K := K) u t, LowerStarRealization (K := K) u t) := by
   refine ⟨restrictedRealization (K := K) u t, ?_⟩
   apply (TDA.Topology.Realization.isEmbedding_weights
@@ -736,7 +784,8 @@ private noncomputable def lowerStarIntoSublevel (u : E) (t : ℝ) :
     (lowerStarBarycentricMap (K := K) u t).continuous.subtype_mk _⟩
 
 private theorem sublevelRealization_lowerStarIntoSublevel [Finite (Vertex K)]
-    (u : E) (t : ℝ) (p : LowerStarRealization (K := K) u t) :
+    (u : E) (t : ℝ) [T2Space (GeometricSublevel (K := K) u t)]
+    (p : LowerStarRealization (K := K) u t) :
     sublevelRealization (K := K) u t (lowerStarIntoSublevel (K := K) u t p) =
       lowerStarRealizationInclusion (K := K) u t p := by
   apply barycentricMap_injective (K := K)
@@ -745,6 +794,7 @@ private theorem sublevelRealization_lowerStarIntoSublevel [Finite (Vertex K)]
   rfl
 
 private theorem lowerStarProjection_left_inv [Finite (Vertex K)] (u : E) (t : ℝ)
+    [T2Space (GeometricSublevel (K := K) u t)]
     (p : LowerStarRealization (K := K) u t) :
     lowerStarProjection (K := K) u t (lowerStarIntoSublevel (K := K) u t p) = p := by
   apply Subtype.ext
@@ -761,7 +811,8 @@ private theorem lowerStarProjection_left_inv [Finite (Vertex K)] (u : E) (t : �
     exact stdSimplex_restrict_eq_self p.val (lowVertices (K := K) u t) hlow
   exact hsimplex
 
-noncomputable def lowerStarRealizationHomotopyEquiv [Finite (Vertex K)] (u : E) (t : ℝ) :
+noncomputable def lowerStarRealizationHomotopyEquiv [Finite (Vertex K)] (u : E) (t : ℝ)
+    [T2Space (GeometricSublevel (K := K) u t)] :
     ContinuousMap.HomotopyEquiv (LowerStarRealization (K := K) u t)
       (GeometricSublevel (K := K) u t) where
   toFun := lowerStarIntoSublevel (K := K) u t
@@ -831,7 +882,6 @@ noncomputable def lowerStarRealizationHomotopyEquiv [Finite (Vertex K)] (u : E) 
       apply Subtype.ext
       exact H.map_one_left x
 
-omit [T2Space K.space] in
 private theorem labelSubcomplex_mono (u : E) {s t : ℝ}
     (hst : s ≤ t) : labelSubcomplex K u s ≤ labelSubcomplex K u t := by
   intro a ha
@@ -846,7 +896,6 @@ private noncomputable def geometricSublevelInclusion (u : E) {s t : ℝ} (hst : 
   ⟨fun x => ⟨x.val, x.property.1, x.property.2.trans hst⟩,
     continuous_subtype_val.subtype_mk _⟩
 
-omit [T2Space K.space] in
 /-- The closed lower-star realizations and their inclusion maps over the real threshold order. -/
 noncomputable def lowerStarRealizationFiltration (u : E) :
     ℝ ⥤ TopCat.{u} where
@@ -862,7 +911,6 @@ noncomputable def lowerStarRealizationFiltration (u : E) :
     ext p v
     rfl
 
-omit [T2Space K.space] in
 /-- The ambient geometric height sublevels and their inclusion maps. -/
 noncomputable def geometricSublevelFiltration (u : E) : ℝ ⥤ TopCat.{u} where
   obj t := TopCat.of (GeometricSublevel (K := K) u t)
@@ -876,7 +924,6 @@ noncomputable def geometricSublevelFiltration (u : E) : ℝ ⥤ TopCat.{u} where
     ext x
     rfl
 
-omit [T2Space K.space] in
 /-- The natural inclusion from each lower-star realization into its geometric height sublevel. -/
 noncomputable def lowerStarRealizationInclusionNatTrans (u : E) :
     lowerStarRealizationFiltration (K := K) u ⟶
@@ -890,11 +937,11 @@ noncomputable def lowerStarRealizationInclusionNatTrans (u : E) :
 
 @[simp]
 theorem lowerStarRealizationHomotopyEquiv_toFun_eq_inclusion
-    [Finite (Vertex K)] (u : E) (t : ℝ) :
+    [Finite (Vertex K)] (u : E) (t : ℝ)
+    [T2Space (GeometricSublevel (K := K) u t)] :
     TopCat.ofHom (lowerStarRealizationHomotopyEquiv (K := K) u t).toFun =
       (lowerStarRealizationInclusionNatTrans (K := K) u).app t := rfl
 
-omit [T2Space K.space] in
 private theorem singularHomologyMap_isIso_of_homotopyEquiv
     {C : Type*} [Category C] [HasCoproducts.{u} C] [Preadditive C]
     [CategoryWithHomology C] (R : C) (n : ℕ) {X Y : Type u}
@@ -921,8 +968,20 @@ private theorem singularHomologyMap_isIso_of_homotopyEquiv
       _ = H.map (𝟙 _) := hright
       _ = 𝟙 _ := H.map_id _
 
+private theorem t2Space_geometricSublevel (u : E) (t : ℝ) [T2Space K.space] :
+    T2Space (GeometricSublevel (K := K) u t) := by
+  let f : GeometricSublevel (K := K) u t → K.space :=
+    fun x => ⟨x.val, x.property.1⟩
+  exact T2Space.of_injective_continuous (f := f)
+    (by
+      intro x y h
+      apply Subtype.ext
+      exact congrArg (fun z : K.space => z.val) h)
+    (continuous_subtype_val.subtype_mk _)
+
 /-- The inclusion induces a natural isomorphism on singular homology in every degree. -/
 noncomputable def lowerStarHomologyComparison [Finite (Vertex K)] (u : E)
+    [T2Space K.space]
     {C : Type*} [Category C] [HasCoproducts.{u} C] [Preadditive C]
     [CategoryWithHomology C] (R : C) (n : ℕ) :
     (lowerStarRealizationFiltration (K := K) u ⋙
@@ -933,6 +992,8 @@ noncomputable def lowerStarHomologyComparison [Finite (Vertex K)] (u : E)
   let α := Functor.whiskerRight
     (lowerStarRealizationInclusionNatTrans (K := K) u) H
   have hα (t : ℝ) : IsIso (α.app t) := by
+    letI : T2Space (GeometricSublevel (K := K) u t) :=
+      t2Space_geometricSublevel (K := K) u t
     dsimp [α]
     exact singularHomologyMap_isIso_of_homotopyEquiv R n
       (lowerStarRealizationHomotopyEquiv (K := K) u t)
@@ -943,6 +1004,7 @@ noncomputable def lowerStarHomologyComparison [Finite (Vertex K)] (u : E)
 /-- The homology isomorphism is induced by the natural inclusion of realizations. -/
 @[simp]
 theorem lowerStarHomologyComparison_hom [Finite (Vertex K)] (u : E)
+    [T2Space K.space]
     {C : Type*} [Category C] [HasCoproducts.{u} C] [Preadditive C]
     [CategoryWithHomology C] (R : C) (n : ℕ) :
     (lowerStarHomologyComparison (K := K) u R n).hom =

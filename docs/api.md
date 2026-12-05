@@ -97,13 +97,13 @@ when the selected stage has finitely many faces and Hausdorff geometric support.
 `faceHeight_le_iff` and `mem_complex_iff`
 characterize the closed lower-star subcomplex, while `mem_labelSubcomplex_iff` gives the
 corresponding labelled-face criterion. The forward lower-star constructions use seminormed real
-inner product spaces. The homotopy equivalence and homology comparison additionally require
-Hausdorff geometric support. For finite vertex sets, `lowerStarRealizationHomotopyEquiv` compares
-the lower-star realization with its geometric height sublevel, and `lowerStarHomologyComparison`
-gives the natural singular homology isomorphism in every degree. The comparison takes a coefficient
-object `R : C` for a category `C` with
-category, coproduct, preadditive and `CategoryWithHomology` instances. Its maps are induced by the
-inclusions, as stated by `lowerStarHomologyComparison_hom`.
+inner product spaces. For finite vertex sets, `lowerStarRealizationHomotopyEquiv` compares the
+lower-star realization with its geometric sublevel and requires that sublevel to be Hausdorff. The
+all-threshold `lowerStarHomologyComparison` requires finite vertices and Hausdorff geometric
+support. It gives the natural singular homology isomorphism in every degree for a coefficient object
+`R : C`, where category `C` has category, coproduct, preadditive and `CategoryWithHomology`
+instances. Its maps are induced by the inclusions, as stated by
+`lowerStarHomologyComparison_hom`.
 `lowerStarRealizationHomotopyEquiv_toFun_eq_inclusion` identifies its forward map with the
 inclusion.
 `TDA.Topology.DirectionalLowerStarExamples.unitSquare_xPlusY_thresholdOne` checks both square

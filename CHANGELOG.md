@@ -27,8 +27,9 @@ cross-version compatibility promise.
   linear height functions, including tied vertices. `mem_labelSubcomplex_iff`,
   `faceHeight_le_iff` and `mem_complex_iff` characterize the closed faces; `range_barycentricMap`
   states that the image of the barycentric map equals the geometric support.
-  For complexes with finitely many vertices, `lowerStarRealizationHomotopyEquiv` compares each
-  lower-star realization with the geometric sublevel, and
+  For complexes with finitely many vertices and Hausdorff geometric support,
+  `lowerStarRealizationHomotopyEquiv` compares each lower-star realization with the geometric
+  sublevel, and
   `lowerStarRealizationHomotopyEquiv_toFun_eq_inclusion` identifies its forward map with the
   inclusion. `lowerStarHomologyComparison` and `lowerStarHomologyComparison_hom` give the natural
   singular homology isomorphism for a coefficient object in any category meeting the singular
