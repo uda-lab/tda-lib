@@ -1023,6 +1023,10 @@ with `triangle_edge_weights` and `triangleWeight_nonneg`, then proves the
 positive deaths and total `triangle_1_1_2`. See
 [finite H₀ lifetimes and spanning-tree weight](math/finite-h0-mst.md).
 
+`TDA.Persistence.Internal.bottomMapRank_zero` and
+`TDA.Persistence.Internal.incl_rank_congr` are internal utilities for zero-source
+and equal-endpoint homology-map rank calculations.
+
 When constructing `dgm` directly, install the graph-complex face finiteness
 instance locally:
 

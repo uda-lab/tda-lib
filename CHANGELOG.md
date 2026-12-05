@@ -97,6 +97,9 @@ cross-version compatibility promise.
   by every spanning-tree weight. `triangle_edge_weights`, `triangleWeight_nonneg` and
   `triangle_1_1_2` state the triangle data and tied-weight result;
   `zeroWeight_edges_produce_no_finite_bar` states the zero-weight fixture.
+  `TDA.Persistence.Internal.bottomMapRank_zero` and
+  `TDA.Persistence.Internal.incl_rank_congr` share zero-source and equal-endpoint
+  homology-map rank calculations within the library.
 
 - For field coefficients, `NormedBand.convolutionWitnessEquiv` identifies each band witness
   with a closed-ball convolution witness, with both equations at twice the radius.
