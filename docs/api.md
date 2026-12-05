@@ -1006,11 +1006,13 @@ as the accepted edge-weight sum. `spanningTreeWeight` defines the weight of a
 spanning tree, and `kruskalGraph_weight_eq_accepted_sum` computes the Kruskal
 tree weight from its accepted edges. `kruskalGraph_le` states that the Kruskal
 graph is a subgraph of its input. `kruskalGraph_weight_le` proves its weight is
-no greater than that of any spanning tree, and
-`kruskalGraph_isMinimumSpanningTree` packages this minimality. The theorem
+no greater than that of any spanning tree. The spanning-tree hypothesis implies
+that the input graph is connected, so callers need no separate connectivity
+proof. `kruskalGraph_isMinimumSpanningTree` packages this minimality. The theorem
 `totalPersistence_one_eq_mst_weight` identifies the finite H₀ lifetime sum
 with the minimum spanning tree weight; `totalPersistence_one_le_spanningTreeWeight`
-also bounds it by the weight of every spanning tree. The triangle and all-zero
+also bounds it by the weight of every spanning tree, again without a separate
+connectivity proof. The triangle and all-zero
 fixtures are in `TDA.Simplicial.Graph.Examples.Triangle` and
 `TDA.Simplicial.Graph.Examples.ZeroWeight`. The triangle checks its edge weights
 with `triangle_edge_weights` and `triangleWeight_nonneg`, then proves the

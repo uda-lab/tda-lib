@@ -35,14 +35,14 @@ omit [Fintype V] in
 private theorem ambientEdgeWeight_eq (G : SimpleGraph V) (w : G.edgeSet → ℝ)
     (e : G.edgeSet) : ambientEdgeWeight G w e.val = w e := by
   unfold ambientEdgeWeight
-  rw [dif_pos e.property]
+  rw [dite_eq_left e.property]
 
 omit [Fintype V] in
 private theorem ambientEdgeWeight_eq_of_subgraph (G T : SimpleGraph V)
     (w : G.edgeSet → ℝ) (hTG : T ≤ G) (e : T.edgeSet) :
     ambientEdgeWeight G w e.val = w ⟨e.val, SimpleGraph.edgeSet_mono hTG e.property⟩ := by
   unfold ambientEdgeWeight
-  rw [dif_pos (SimpleGraph.edgeSet_mono hTG e.property)]
+  rw [dite_eq_left (SimpleGraph.edgeSet_mono hTG e.property)]
 
 private def treeWeightMultiset (G : SimpleGraph V) (w : G.edgeSet → ℝ)
     (T : SimpleGraph V) : Multiset ℝ :=
@@ -279,9 +279,10 @@ private theorem multiset_sum_le_of_countLE (A B : Multiset ℝ)
 
 /-- Kruskal's tree has no greater weight than any spanning tree of `G`. -/
 theorem kruskalGraph_weight_le (G : SimpleGraph V) (w : G.edgeSet → ℝ)
-    (hG : G.Connected) (T : SimpleGraph V) (hTG : T ≤ G) (hT : T.IsTree) :
+    (T : SimpleGraph V) (hTG : T ≤ G) (hT : T.IsTree) :
     spanningTreeWeight G w (kruskalGraph G w) ≤ spanningTreeWeight G w T := by
   classical
+  have hG : G.Connected := SimpleGraph.Connected.mono hTG hT.connected
   let wT : T.edgeSet → ℝ := fun e =>
     w ⟨e.val, SimpleGraph.edgeSet_mono hTG e.property⟩
   let acceptedG : Multiset ℝ := (kruskalAccepted G w).val.map w
@@ -338,7 +339,7 @@ theorem kruskalGraph_isMinimumSpanningTree (G : SimpleGraph V)
   refine ⟨kruskalGraph_le G w,
     ⟨kruskalGraph_connected G w hG, kruskalGraph_isAcyclic G w⟩, ?_⟩
   intro T hTG hT
-  exact kruskalGraph_weight_le G w hG T hTG hT
+  exact kruskalGraph_weight_le G w T hTG hT
 
 /-- The total finite H₀ persistence equals the weight of Kruskal's minimum spanning tree. -/
 theorem totalPersistence_one_eq_mst_weight (k : Type u) [Field k] [LinearOrder V]
@@ -353,13 +354,14 @@ theorem totalPersistence_one_eq_mst_weight (k : Type u) [Field k] [LinearOrder V
 
 /-- Total finite H₀ persistence is bounded by the weight of every spanning tree. -/
 theorem totalPersistence_one_le_spanningTreeWeight (k : Type u) [Field k] [LinearOrder V]
-    (G : SimpleGraph V) (w : G.edgeSet → ℝ) (hG : G.Connected)
-    (hw : ∀ e, 0 ≤ w e) (T : SimpleGraph V) (hTG : T ≤ G) (hT : T.IsTree) :
+    (G : SimpleGraph V) (w : G.edgeSet → ℝ) (hw : ∀ e, 0 ≤ w e)
+    (T : SimpleGraph V) (hTG : T ≤ G) (hT : T.IsTree) :
     TDA.Persistence.Diagram.totalPersistence 1
         (TDA.Persistence.dgm k (TDA.Filtration.edgeSetWeightFilter G w hw) 0) ≤
       spanningTreeWeight G w T := by
+  have hG : G.Connected := SimpleGraph.Connected.mono hTG hT.connected
   rw [totalPersistence_one_eq_mst_weight k G w hG hw]
-  exact kruskalGraph_weight_le G w hG T hTG hT
+  exact kruskalGraph_weight_le G w T hTG hT
 
 end
 end TDA.Simplicial.Graph

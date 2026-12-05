@@ -14,7 +14,8 @@ The sorted edge list orders by weight and then by the finite enumeration of
 `G.edgeSet`. Kruskal accepts an edge when its endpoints are not already
 connected by accepted edges. The resulting graph is a spanning tree when `G` is
 connected, and `kruskalGraph_isMinimumSpanningTree` proves its weight is no
-greater than that of any spanning tree.
+greater than that of any spanning tree. A supplied spanning tree entails that
+`G` is connected, so the comparison theorem derives this fact from the tree.
 
 For every real threshold `t`, `kruskalThreshold_component_count` states
 
@@ -34,7 +35,7 @@ bar lengths with the sum of accepted edge weights, and
 `totalPersistence_one_eq_mst_weight` identifies it with the Kruskal minimum
 spanning-tree weight. The theorem
 `totalPersistence_one_le_spanningTreeWeight` compares that sum with every
-spanning tree of `G`.
+spanning tree of `G`, deriving the graph's connectedness from that tree.
 
 The tie fixture uses the complete graph on three vertices with edge weights
 `w(01) = 1`, `w(12) = 1`, and `w(02) = 2`. Its ordinary H₀ diagram has one
