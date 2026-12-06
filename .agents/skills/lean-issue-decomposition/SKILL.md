@@ -1,19 +1,19 @@
 ---
 name: lean-issue-decomposition
-description: Optional mathematical dependency analysis and statement-contract guidance when dot requests decomposition of an existing Issue.
+description: Optional mathematical dependency analysis and statement-contract guidance when a maintainer requests decomposition of an existing Issue.
 ---
 
 # Mathematical Issue decomposition
 
-Use only when the governing Issue or dot requests decomposition. Roadmap intake, Issue
-granularity and authorization belong to dot; do not impose a fixed milestone sequence,
+Use only when the governing Issue or a maintainer requests decomposition. Roadmap intake, Issue
+granularity and authorization belong to the maintainers; do not impose a fixed milestone sequence,
 line-count limit, charter or new template. Preserve existing Issue templates.
 
 Read the Issue and decisions, authoritative sources and available mathlib/TauCeti APIs.
 Identify actual mathematical dependencies, unresolved conventions and proof risks. Record
 needed decisions and child work on GitHub, not in a second local roadmap. Dependencies
 normally refer to declarations on develop. A missing API may warrant reconnaissance before
-implementation; dot chooses the work boundaries and authorizes `agent:ready`.
+implementation; a maintainer chooses the work boundaries and authorizes `agent:ready`.
 
 Where an Issue requires a statement contract, specify its domains, hypotheses, quantifier
 order, conventions and interface guarantee. Distinguish a frozen public name/type from a
@@ -30,5 +30,5 @@ Statement changes need renewed independent fidelity review; never silently weake
 A dispatch carries source anchors, declaration/API dependencies, scoped acceptance conditions,
 known traps and applicable decisions. Size jobs to available resources and maintain explicit
 ownership; no fixed vendor or plugin is assumed. When new dependencies or mathematical
-changes emerge, record them on the Issue and let dot revise scope or split work. Preserve
+changes emerge, record them on the Issue and let the maintainers revise scope or split work. Preserve
 already validated results and report what remains unproved.

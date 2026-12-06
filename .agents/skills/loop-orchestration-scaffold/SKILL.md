@@ -5,16 +5,16 @@ description: Continuing Issue-driven library development with independent review
 
 # Continuing formalization loop
 
-Load `tda-lib-orchestration` first, then apply available `github-loop-engineering`,
-`github-driven-workflow`, `lean-formalization-discipline` and `lean-review-routing` skills.
-Read their installed instructions; do not assume vendor-specific plugins exist. dot manages
-runtime scheduling and models externally. Codex is the primary route; Claude Code can follow
-the same procedure. Initialization is complete and there is no single terminal theorem.
+Load `tda-lib-orchestration` first, then `lean-review-routing`, and apply the Issue-queue,
+PR-delivery and Lean-discipline skills or tools your harness provides. Read their installed
+instructions; do not assume any vendor-specific plugin exists. Scheduling and model choice
+belong to whoever operates the session. Every harness follows the same procedure.
+Initialization is complete and there is no single terminal theorem.
 
 ## Resume and select
 
 Read the governing Issue and authorized decision comments, current PRs, review findings and
-labels. GitHub is the authoritative roadmap, queue and evidence surface. dot may create,
+labels. GitHub is the authoritative roadmap, queue and evidence surface. Maintainers create,
 revise and authorize work, including mathematical and dependency decisions. Do not prescribe
 roadmap Issue granularity or replace existing Issue templates. Dispatch only ready work with
 satisfied dependencies and no hard-stop labels. Keep one driver per lane; exclude concurrent writes to shared build/dependency paths and coordinate independent builds for resource capacity.
@@ -25,19 +25,20 @@ Use an Issue branch from `develop`, preferably in `.agents/worktrees/`. Keep dis
 prompts, logs and local review evidence in `.agents/scratch/`, never in tracked documentation.
 Read the mathematical source and research mathlib and TauCeti before duplicating foundations.
 Make statement contracts explicit where required by the Issue; do not weaken a statement to
-finish a proof. Report genuine specification changes on the Issue for dot's ruling.
+finish a proof. Report genuine specification changes on the Issue for the maintainers' ruling.
 
 Use the mandatory shared commands documented in `docs/orchestration.md`: `scripts/lean.sh`
-for direct Lean/Lake work and `scripts/codex.sh` for child Codex jobs. Bootstrap, full checks
-and axiom audits retain their own shared protection. Honor `/tmp/codex-stop`; stop dependent
-work when it exists. Resource limits are operational protection, not a financial budget cap.
-Record a distinct `LOOP_JOB_ID=tda-lib/issue-<n>/<role>` on every child job and clean up only
+for direct Lean/Lake work, and for a delegated agent job the launcher that the harness's
+adapter provides. Bootstrap, full checks and axiom audits retain their own shared protection.
+Honor the stop file; stop dependent work when it exists. Resource limits are operational
+protection, not a spending limit. Record a distinct job identity
+(`LOOP_JOB_ID=tda-lib/issue-<n>/<role>`) on every delegated job and clean up only
 process chains proved to belong to a finished job. Never kill by worktree path, name or broad
 process matching. Live or untagged processes are reported, not reclaimed.
 
 Delegate bounded jobs only through available harness facilities; give each job the governing
 Issue, inputs, scope, acceptance conditions and reporting route. A reviewer is distinct from
-the implementer and read-only. No Claude-only fallback or plugin is required.
+the implementer and read-only. No vendor-specific fallback or plugin is required.
 
 ## Review and integrate
 
@@ -45,7 +46,7 @@ Run `scripts/check.sh`, fix, open the PR, then obtain PR review as specified by
 `lean-review-routing` (a local adversarial review only under that skill's conditions). Give
 reviewers the actual source/specification and evaluated head. Observe all relevant comments
 and threads; fix or explicitly dispose of findings where they occur. Every push after review
-needs review of the final head re-acquired through the applicable route. No review ceiling
+needs a new review of the final head. No review ceiling
 waives a blocker.
 The driver merges its own gate-green reviewed PR, bound to the evaluated head; the
 orchestrator merges only when the driver cannot (ADR 0002). Regular PRs target develop.

@@ -66,18 +66,16 @@ else
   say "gh" "missing"
 fi
 
-echo "== review"
-say "REVIEW_ACQUIRE_SCRIPT" "${REVIEW_ACQUIRE_SCRIPT:-unset (bundled github-driven-workflow acquire-review.py, the PR comment route or a Reviewed-by artifact route applies)}"
-[ -n "${REVIEW_ACQUIRE_SCRIPT:-}" ] && say "review_script_executable" "$( [ -x "$REVIEW_ACQUIRE_SCRIPT" ] && echo yes || echo no )"
-
 echo "== harnesses"
+# Presence only: no gate, review requirement or merge rule depends on any of these.
 say "claude" "$(have claude && claude --version 2>/dev/null | head -1 || echo missing)"
 say "codex" "$(have codex && codex --version 2>/dev/null | head -1 || echo missing)"
 say "copilot" "$(have copilot && echo present || echo missing)"
 say "auggie" "$(have auggie && echo present || echo missing)"
 # Claude Code discovers skills under .claude/skills and ~/.claude/skills; Codex under
 # .agents/skills and ~/.agents/skills. The bundled skills are tracked under both (the
-# .claude entries are compatibility symlinks); prerequisites are reported per vendor.
+# .claude entries are compatibility symlinks). The general-purpose workflow skills below are
+# host tooling; a MISSING line reports the host and blocks nothing.
 say "skills_user_claude" "$(ls "$HOME/.claude/skills" 2>/dev/null | tr '\n' ' ')"
 say "skills_user_codex" "$(ls "$HOME/.agents/skills" 2>/dev/null | tr '\n' ' ')"
 say "skills_repo_claude" "$(ls .claude/skills 2>/dev/null | tr '\n' ' ')"
@@ -88,7 +86,6 @@ for s in github-driven-workflow github-loop-engineering lean-formalization-disci
 done
 codex_home="${CODEX_HOME:-$HOME/.codex}"
 if [ -f "$codex_home/config.toml" ]; then say "codex_default_model" "$(sed -n 's/^model *= *"\(.*\)"/\1/p' "$codex_home/config.toml" | head -1)"; fi
-say "financial_budget" "owner-managed; no repository quota or pay-as-you-go stop"
-say "codex_stop_switch" "$( [ -e /tmp/codex-stop ] && echo "ON ($(cat /tmp/codex-stop))" || echo off )"
+say "stop_file" "$( [ -e /tmp/codex-stop ] && echo "ON ($(cat /tmp/codex-stop))" || echo off )"
 
 echo "PREFLIGHT OK — next: scripts/bootstrap.sh (if mathlib_oleans is near 0), then scripts/check.sh"

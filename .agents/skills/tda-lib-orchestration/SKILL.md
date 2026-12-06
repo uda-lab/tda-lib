@@ -1,16 +1,20 @@
 ---
 name: tda-lib-orchestration
-description: Project entry policy for continuing Codex-driven TDA library development, integration and stable releases.
+description: Project entry policy for continuing agent-assisted TDA library development, integration and stable releases.
 ---
 
 # tda-lib orchestration
 
-Load this skill first. Apply `loop-orchestration-scaffold`, `github-loop-engineering`,
-`github-driven-workflow`, `lean-formalization-discipline` and `lean-review-routing` with
-this project specialization taking precedence over their template defaults.
-`github-loop-engineering`, `github-driven-workflow` and `lean-formalization-discipline` are not
-vendored in this repository; their source is `t-uda/skills`. On a host that has not installed
-them, read them from that source. Their absence removes no gate and no review.
+Load this skill first, then the repository's `loop-orchestration-scaffold` and
+`lean-review-routing`. This project policy takes precedence over the defaults of every other
+skill.
+
+The requirements themselves are in [CONTRIBUTING.md](../../../CONTRIBUTING.md) and in the
+skills of this repository. For running an Issue queue, delivering a PR, obtaining and
+disposing of review, and Lean proof discipline, apply the skills or tools your harness
+provides for those tasks. Which ones are installed is a property of the host
+(`scripts/preflight.sh` reports it); a missing one removes no gate and no review. Where a
+general-purpose skill and this repository disagree, this repository governs.
 
 ## Continuing library contract
 
@@ -18,20 +22,21 @@ Initialization is complete. Do not restart initialization, create a replacement 
 require one final target, prescribe roadmap Issue granularity or change Issue templates.
 The private [tda-lib Project](https://github.com/orgs/uda-lab/projects/5) holds the overall
 roadmap, milestones, priorities and progress. Issues carry full mathematical specifications
-and execution contracts. Both evolve under dot. The current library has bounded TDA results;
+and execution contracts. Both evolve under the maintainers: the repository owner and those the
+owner has delegated (ADR 0002). The current library has bounded TDA results;
 `docs/api.md` and `docs/math/references.md` state their contracts and review limits. The
 existing `v0.0.1` and `v0.0.2` releases and the permanent smoke theorem are infrastructure only.
 
-Project Ready does not authorize execution. dot or an authorized maintainer verifies the
+Project Ready does not authorize execution. A maintainer verifies the
 specification, required independent audits, dependencies and validation before applying
 `agent:ready` to the Issue. No routine human reapproval is required. Existing `blocked`,
 `needs-decision` and `do-not-merge` gates remain.
 
-dot has full authority over roadmap and mathematical scope, statement changes, dependency
-choices, queue authorization, review routing, merging, releases and autonomous Codex operation.
-Inherited owner reservations for mathematical gaps, target changes, mathlib pins, architecture,
-model selection and budget do not apply. dot rules on these matters with evidence and records
-its decisions on the governing Issue. Existing review, fidelity and soundness gates remain.
+The maintainers have full authority over roadmap and mathematical scope, statement changes,
+dependency choices, queue authorization, merging and releases. Reservations that a
+general-purpose skill assigns to a repository owner by default (mathematical gaps, target
+changes, mathlib pins, architecture) are decided by the maintainers here, with evidence, and
+recorded on the governing Issue. Existing review, fidelity and soundness gates remain.
 Externally unavailable credentials or permissions remain technical blockers for the dependent
 action; do not invent mathematical approval checkpoints.
 
@@ -60,9 +65,8 @@ Do not impose ordinary-PR refreshes or a new parent-approval checkpoint. No dire
 
 ### CI and validation
 
-Use normal hosted CI for this repository. The Owner lifted the October restriction;
-ADR 0002 retains the superseded exception as history. Let the existing workflow run on
-PRs and pushes to `develop` and `main`, and require its `check` to succeed for the evaluated
+Hosted CI is the validation authority for this repository (ADR 0002). Let the existing
+workflow run on PRs and pushes to `develop` and `main`, and require its `check` to succeed for the evaluated
 PR head before merge. Do not add CI-skip markers to suppress routine validation or use a
 local result as a replacement for hosted success. Observe actual checks and branch rules;
 never invent a status.
@@ -94,18 +98,17 @@ conflict resolution or source changes invalidate affected evidence; validate and
 actual final head. Merge ordinary develop topics with
 `gh pr merge <n> --squash --match-head-commit <evaluated head>`.
 
-There is no hosted full API-docs job (#1203, #852): it never succeeded on the hosted
-runner. API documentation is built with `scripts/build-docs.sh` at release snapshots,
+Hosted CI has no full API-docs job. API documentation is built with `scripts/build-docs.sh` at release snapshots,
 at low frequency, in a proven local or self-hosted container, with the provenance
 recorded under CONTRIBUTING.md § Preparing and completing a release. It is not a
 mandatory release gate and not a develop merge gate. Keep `scripts/build-docs.sh`'s
 revision invalidation and exact source-link binding; the lightweight Pages site and
-the exposition-note lane (opt-in) are unchanged. Restoring CI authorizes no credential,
+the exposition-note lane (opt-in) are unchanged. Running CI authorizes no credential,
 permission, protection, repository-setting, workflow-trigger, release or publication
-change, and choosing no hosting endpoint or permanent URL for the snapshot.
+change, and no hosting endpoint or permanent URL is chosen for the snapshot.
 
 When you merge a PR into `develop`, check the governing Issue's acceptance criteria
-against what merged (#1195 D-10; `Closes #N` on a `develop` PR closes nothing, because
+against what merged (`Closes #N` on a `develop` PR closes nothing, because
 the default branch is `main`). Record the PR and its squash commit on the Issue. Close
 the Issue when its acceptance criteria are met; otherwise put the unfinished acceptance
 items in the Issue body. This is part of the merge procedure, not a new CI gate or an
@@ -118,23 +121,18 @@ completion returns to the continuing queue, rather than terminating the program.
 
 ## Execution and repository defaults
 
-Codex operation and scheduling are managed by dot. No project budget cap is imposed.
+Scheduling, agent vendor, model, effort level and spending are chosen by whoever operates a
+session; this repository prescribes none of them and stores no host's hardware facts.
 Preserve memory/headroom and stop guards, exclusion for shared mutable build/dependency paths,
-one driver per lane, independent reviews, process ownership cleanup and notification rules. Resolve actual
-available models at dispatch time. Base workers use Luna xhigh; difficult mathematics/Lean
-work may use Sol low/high. Sol high may prepare Issues when dot is unavailable. Do not encode
-the initialization host's hardware facts in repository policy.
+one driver per lane, independent reviews, process ownership cleanup and notification rules.
 
-dot considers intake after roughly three hours without observed activity in other
-repositories, checking competition and dependencies. Two to three disjoint tasks are
+Before taking new work, check competing work and dependencies. Concurrent tasks are
 conditional on resources, independence and review capacity. Exclude writes to shared
 build/dependency paths; coordinate independent builds for actual resource capacity.
-If other-repository work starts, hold new intake rather than interrupt ongoing tasks.
 Ongoing work proceeds through quality-gated PR merge unless legitimately blocked.
 
-Public API documentation requires doc-gen4; Blueprint is optional. ellalpha is an independent
-consumer, not a completion condition. The first stable release need not finish all Project
-milestones. Do not invent dates or impose a serial milestone order.
+Public API documentation requires doc-gen4; Blueprint is optional. The first stable release
+need not finish all Project milestones. Do not invent dates or impose a serial milestone order.
 
 Research existing mathlib and TauCeti APIs before duplicating foundations; TauCeti becomes
 an actual dependency only through a justified infrastructure Issue and reviewed pin.
@@ -144,8 +142,9 @@ natural home when the import direction permits; a second use does not by itself 
 helper to public API, and no broad refactor is implied. A public theorem in an internal
 namespace is still pinned in its area's `scripts/print_axioms/<Area>.lean`.
 Theory APIs may be noncomputable; executable verified algorithms have their own contracts.
-The repository stays private until roadmap preparation is complete, then dot may publish it
-under the owner's standing authorization. English is used for tracked artifacts.
+The repository stays private until roadmap preparation is complete; publication is a
+maintainer decision under the owner's standing authorization. English is used for tracked artifacts.
 
-Canonical skills live in `.agents/skills/`; Claude compatibility links point here. Use shared
-guarded commands regardless of harness hook activation, as documented in `docs/orchestration.md`.
+Canonical skills live in `.agents/skills/`; compatibility links for harnesses that read another
+directory point here. Use the shared guarded commands regardless of harness hook activation, as
+documented in `docs/orchestration.md`.
