@@ -13,10 +13,10 @@ readonly LEAN_TOOLCHAIN='leanprover/lean4:v4.35.0'
 readonly MATHLIB_TAG='v4.35.0'
 readonly MATHLIB_COMMIT='56a005855ea17e0b0958f73ec801ae140b0a1679'
 readonly MAX_SETUP_SECONDS=250
-# Companion skills that scripts/preflight.sh expects under ~/.claude/skills. The commit is a
+# General-purpose workflow skills that scripts/preflight.sh looks for under ~/.claude/skills. The commit is a
 # reviewed pin, never a branch; the overrides exist for isolated smoke tests only.
 readonly SKILLS_REPO_URL="${TDA_CLAUDE_SETUP_SKILLS_URL:-https://github.com/t-uda/skills.git}"
-readonly SKILLS_COMMIT="${TDA_CLAUDE_SETUP_SKILLS_COMMIT:-f3bc1c250d2a47871c6527db2d7be779d72bef79}"
+readonly SKILLS_COMMIT="${TDA_CLAUDE_SETUP_SKILLS_COMMIT:-0b972c72b823fc8bdf107728331d0ffebc152991}"
 readonly SKILLS_NAMES=(github-driven-workflow github-loop-engineering lean-formalization-discipline)
 readonly SKILLS_STAGE_LIMIT=40
 

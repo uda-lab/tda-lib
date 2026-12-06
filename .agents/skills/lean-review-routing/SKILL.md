@@ -1,6 +1,6 @@
 ---
 name: lean-review-routing
-description: Review order, reviewer routes per vendor, observation and disposition of review feedback, contract-aware source ↔ Lean comparison and round ceiling for PRs in a Lean formalisation loop — conditional local adversarial review before the PR, review evidence on the PR, evidence placement, substantive-versus-not classification, the merge decision delegated to github-driven-workflow's evidence/disposition/authority checks, judge records, five-round ceiling. Use by drivers before opening a PR and after every review round, and by orchestrators when observing PRs, merging or changing routes.
+description: Review order, required review evidence, observation and disposition of review feedback, contract-aware source ↔ Lean comparison and round ceiling for PRs in a Lean formalisation loop — conditional local adversarial review before the PR, review evidence on the PR, evidence placement, substantive-versus-not classification, the merge decision under the merge gates of CONTRIBUTING.md, judge records, five-round ceiling. Use by drivers before opening a PR and after every review round, and by orchestrators when observing PRs, merging or changing routes.
 ---
 
 # lean-review-routing
@@ -16,7 +16,7 @@ Evidence lives where GitHub already records it. The PR body carries one validati
 updated in place for each new head rather than appended as comments. Findings and their
 dispositions live in the PR's review threads or one grouped PR comment. The governing Issue
 receives one short pickup line, one closing pointer to the integration commit, and only the
-reports this loop requires of the driver: a genuine specification change for dot's ruling,
+reports this loop requires of the driver: a genuine specification change for the maintainers' ruling,
 or a missing-source record under the source-fidelity policy. The governing release Issue
 defines the review scope, consumer paths and dependencies under CONTRIBUTING.md and links
 outstanding review/fix PRs that affect the selected scope. Detailed pilot results, findings,
@@ -57,15 +57,9 @@ exceeds the argument limit) and state what the gate already verified so the pass
 re-running it. Read the result in the same turn.
 
 Use either a fresh read-only reviewer session or subagent, or the long-lived teammate route
-below. The reviewer must be distinct from every implementer whose work it reviews. A child
-Codex route uses the shared launcher, with a distinct owned job identity:
-
-```sh
-LOOP_JOB_ID=tda-lib/issue-<n>/review scripts/codex.sh exec -C <worktree> --sandbox read-only -m <available-model> - < .agents/scratch/local-review-issue-<n>.md
-```
-
-Resolve model and effort using dot's runtime. Claude Code may use its available read-only
-reviewer facility under the same identity. No plugin is required.
+below, through whatever reviewer facility the harness provides. The reviewer must be distinct
+from every implementer whose work it reviews, and a delegated review job carries its own job
+identity (`docs/orchestration.md` § Shared execution safeguards).
 
 ### Long-lived read-only teammate
 
@@ -96,7 +90,7 @@ Write the report with `Verdict`, `Reviewer` (identity and reviewed full head SHA
 and disposition for each requested risk. Reply `REVIEW DONE` only after saving that report.
 Allow at most two local rounds per unit. The limit does not clear an unresolved blocking
 finding; stop the dependent PR step and report the blocker if it remains. The private report
-is never posted as PR review evidence. Continue through the PR review route below, including
+is never posted as PR review evidence. Continue through the PR review below, including
 its final-head requirement and separate five-request ceiling.
 
 ## Semantic and API quality
@@ -162,48 +156,35 @@ These criteria adapt the [TauCeti review rubrics](https://github.com/TauCetiProj
 on correctness, reuse, API design and generality. Their repository-specific scoring, routing
 and compatibility policies do not govern tda-lib.
 
-## PR review (evidence for `github-driven-workflow` §8)
+## PR review
 
-Include § Semantic and API quality in the review scope and give the reviewer the relevant
-consumer paths and existing gate evidence. Use the first route below that the session can
-run; this adds no review stage. The PR review does not depend on the broker. An unset
-`REVIEW_ACQUIRE_SCRIPT`, an absent `github-driven-workflow` skill directory or an absent `gh`
-CLI describes the host; none of them is evidence that no bot review will be delivered.
+Every PR needs an independent review of its final head before merge
+([CONTRIBUTING.md](../../../CONTRIBUTING.md#merge-gates)). The requirement is on the evidence,
+not on the means of obtaining it:
 
-- **Broker route** (when `REVIEW_ACQUIRE_SCRIPT` is set): `python3 "$REVIEW_ACQUIRE_SCRIPT"
-  <owner>/<repo> <PR> <kind>` verbatim — never copy, relocate, unset or self-point it. Kind
-  order from dot’s available review configuration (`codex` is the default; `copilot` while its allowance
-  lasts). A cooldown between requests on one PR is not an error. A
-  `chatgpt-codex-connector[bot]` reply telling you to create a Codex account is a canned
-  response to an unauthorised mention, not a failure: keep waiting for the real review.
-- **Bundled route** (no broker): `scripts/acquire-review.py <owner>/<repo> <PR> [kind]`,
-  resolved from the `github-driven-workflow` skill directory. That skill is not vendored in
-  this repository; its source is `t-uda/skills` (`skills/github-driven-workflow/`). The script
-  dispatches one request through `gh`; its `codex` kind posts the PR comment
-  `@codex please review this PR`.
-- **Comment route** (the session cannot run that script, for example a hosted session whose
-  GitHub writes go through a connector and not through `gh`): post the same comment,
-  `@codex please review this PR`, on the PR with the session's own GitHub tool. The bot review
-  it produces is the same evidence as on the bundled route.
-- **Reviewed-by route** (no bot reviewer available, affirmative broker failure, a judge the
-  governing Issue mandates, or any push that invalidates final-head evidence once the
-  five-request ceiling is reached): a read-only
-  reviewer distinct from the implementer (different model or session) posts a PR comment
-  beginning `Reviewed-by: <reviewer-id>` that states its findings and the head SHA it covered.
-  It is comment-based evidence under §7 and carries the same weight as a formal Review event.
-  Independence is by recorded identity. A bot review (formal Review event in any state, or a
-  `Codex Review:` top-level comment) is evidence as it stands; do not re-post it as a
-  `Reviewed-by:` artifact.
+- **Independent.** The reviewer is not the implementer: a person, a review service, or a
+  read-only agent session distinct from every session that wrote the change. Independence is
+  judged by the recorded reviewer identity, not by the account that posted the review.
+- **On the PR.** A formal review, or a PR comment beginning `Reviewed-by: <reviewer-id>`,
+  durably visible there. The output of a review service is evidence as it stands; do not
+  re-post it under another heading.
+- **Of the final head.** The review names the commit it covered, or GitHub records it, and
+  that commit is the head to be merged.
+- **Of the right content.** Its scope includes § Semantic and API quality for the changed
+  surface; give the reviewer the relevant consumer paths and the existing gate evidence.
 
-Wait for the review; minutes are normal. Poll without filtering by review state or author
-login — codex delivers formal reviews as `COMMENTED`; a top-level `Codex Review:` comment
-counts as it stands when it or the bot's review-summary comment names the reviewed commit and
-that commit is the current head, otherwise obtain review of the current head; the owner may
-review in any form. Change route only on affirmative evidence
-that this one will not deliver (explicit error, quota-exhausted body), never on elapsed time.
-A connector reply that the Codex usage limit for code reviews is reached is such evidence:
-run the read-only `codex exec` (or subagent) review on the PR head and post it as the
-`Reviewed-by:` artifact.
+Obtain the review through the review procedure of the delivery-workflow skill or tool your
+session has. That procedure, not this repository, knows which review services exist, which
+account may request them and how long they take. A session without such a procedure asks a
+maintainer or another contributor for review on the PR. This adds no review stage.
+
+A request that has been sent is not evidence: wait for the result. Elapsed time alone is no
+reason to conclude that a review will not arrive, and a tool missing on the host says nothing
+about the PR. Change the means only on affirmative evidence that the requested review will
+not be delivered (an explicit error or refusal recorded on the PR); then a read-only reviewer
+distinct from the implementer reviews the PR head and posts the `Reviewed-by:` comment with
+its findings and the head SHA it covered. Read reviews of every state and author; a review
+service may deliver its result as a comment.
 
 ## Observation, disposition and merge
 
@@ -212,8 +193,8 @@ prompt refer here.
 
 ```markdown
 Observe current review bodies, comments and threads without filters that
-hide relevant interventions. Apply github-driven-workflow's evidence,
-feedback-disposition and existing-authority checks before merge. Handle
+hide relevant interventions. Apply the evidence, feedback-disposition and
+existing-authority gates of CONTRIBUTING.md before merge. Handle
 ordinary corrections autonomously; owner participation alone creates no
 checkpoint. Pause only actions dependent on an actual blocking condition.
 ```
@@ -248,21 +229,20 @@ cosmetic API preferences alone are non-substantive. Wording, naming, comment sty
 preference and restatement of something already correct are not, however confidently argued.
 
 - Substantive → fix, push, record the disposition, and re-request review of the new head
-  through the applicable PR review route above. No additional reviewer is dispatched for this
-  beyond that route.
+  as § PR review requires. No additional reviewer is dispatched for this.
 - Non-substantive → no further round for it. The orchestrator files a hygiene Issue for anything
   worth keeping.
 - Any push after review, substantive or not (including a wording fix, rebase or conflict
   resolution), invalidates the evidence for the changed head: re-request review of the final
-  head through the applicable route before merge. Evidence on a stale head never covers later
+  head before merge. Evidence on a stale head never covers later
   changes.
 
 **Five rounds is the ceiling for new automatic review requests on one PR.** Same defect shape
 three rounds running → change the structure, not the instance. The ceiling limits rounds; it
 does not dispose of a blocking finding, pass a failing gate or satisfy a reserved decision, and
 neither does a clean result from another reviewer. A blocking finding raised at the ceiling is
-fixed and its changed content reviewed by the next available route (for example the read-only
-`Reviewed-by:` route); if blocking findings keep arriving, stop the merge and report a
+fixed and its changed content reviewed by another independent reviewer (a `Reviewed-by:`
+comment); if blocking findings keep arriving, stop the merge and report a
 Specification or Technical blocker with the evidence. Non-blocking remainder goes into one
 follow-up Issue.
 
@@ -287,8 +267,8 @@ tracked as outstanding work (the source-fidelity policy of `loop-orchestration-s
 Any PR that adds or changes a public statement carries a short source ↔ Lean correspondence
 section in its body, and its reviewer checks literal Lean vs source, hidden assumptions,
 boundary cases and quantifier/domain mistakes. The PR review covers this by default;
-the governing Issue may additionally require a judge (reasoning tier, read-only,
-`lean-formalization-discipline`, `math-semantic-preservation`) for results whose source
+the governing Issue may additionally require a judge (read-only, applying Lean proof
+discipline and semantic-preservation review) for results whose source
 comparison is contested or release-scoped, stated in the contract before dispatch. Every such review applies the next section.
 
 ## Contract-aware comparison

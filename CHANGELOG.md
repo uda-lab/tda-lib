@@ -789,6 +789,13 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   them in a hosted session. `STATUS.txt` records the commit and a per-skill result separately from
   the cache `state` (#683); `docs/claude-cloud-setup.md` adds `GIT_OPTIONAL_LOCKS=0` guidance for
   readers of the shared packages.
+- Repository guidance is harness-neutral (#1423, ADR 0004): `CONTRIBUTING.md` states the
+  ordinary workflow and its merge gates for every contributor; `AGENTS.md`,
+  `docs/orchestration.md` and the skills under `.agents/skills/` assign authority to the
+  maintainer role and state review as a requirement on evidence (an independent review of the
+  final head, recorded on the PR). `docs/orchestration.md` § Harness adapters lists the
+  launcher, command hooks, discovery links and hosted-session setup that the repository ships
+  for particular harnesses. `scripts/preflight.sh` reports the stop file as `stop_file`.
 - Canonical squared-grade α–Čech comparison (#1138): `Alpha.filtration_le_squaredCech`,
   `Alpha.inclusion_natural_squaredCech` and `isIso_alpha_filtration_le_squaredCech` (every
   grade) target `Alpha.squaredCechFiltration`, which is empty below zero. The legacy

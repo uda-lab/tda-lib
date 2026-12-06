@@ -1,19 +1,19 @@
 # Orchestration guide
 
 Load `.agents/skills/tda-lib-orchestration/SKILL.md` first in every continuing agent session.
-It defines continuing TDA library development for dot/Codex and compatible Claude Code
-sessions. Initialization is complete; no single final target ends development.
+This guide describes how agent sessions carry out the workflow of
+[CONTRIBUTING.md](../CONTRIBUTING.md) in this repository, whatever harness runs them.
+Initialization is complete; no single final target ends development.
 
 ## Authority and roles
 
-dot owns the roadmap, mathematical scope and decisions, Issue creation and authorization,
-implementation routing, review, integration, release selection and continuing Codex operation.
-The scaffold's orchestrator, driver, worker, independent reviewer and judge roles remain in
-use. Issue/PR evidence and independent review remain mandatory; authority does not bypass
-integrity gates. The owner has imposed no budget cap. Keep one driver per lane and exclude
-concurrent writes to shared build/dependency paths. Runtime scheduling remains external to
-this repository. Base workers use Luna xhigh; difficult mathematics/Lean work
-may use Sol low/high. Sol high may prepare Issues when dot is unavailable.
+The maintainers (the repository owner and those the owner has delegated, ADR 0002) own the
+roadmap, mathematical scope and decisions, Issue creation and authorization, integration and
+release selection. The roles orchestrator, driver, worker, independent reviewer and judge
+describe what a session does, not which product runs it. Issue/PR evidence and independent
+review remain mandatory; authority does not bypass integrity gates. Keep one driver per lane
+and exclude concurrent writes to shared build/dependency paths. Scheduling, agent vendor,
+model and spending are chosen by whoever operates a session and are not recorded here.
 
 ## Branches and releases
 
@@ -36,7 +36,7 @@ or through an active release, and verify both the intended fix and retention of 
 development. An active-release destination remains tracked until develop receives it.
 No extra synchronization PR is needed only when the relevant release head is already
 integrated and no release/main fixes remain unpropagated, not merely when trees match.
-dot determines release cadence and versions from actual maturity, scope and API changes.
+The maintainers determine release cadence and versions from actual maturity, scope and API changes.
 PR protection, applicable local validation and normal hosted CI remain in force. Require
 the existing workflow's `check` to succeed for the evaluated PR head. No direct/force pushes,
 long-lived branch deletion or new approval wait.
@@ -54,10 +54,9 @@ Read each Issue body and authorized decision comments before implementation and 
 The private [tda-lib Project](https://github.com/orgs/uda-lab/projects/5) holds the overall
 roadmap, milestones, priorities and progress. Issues hold full mathematical specifications
 and execution contracts: theorem statements, assumptions, sources, natural-language proofs,
-Lean APIs, dependencies and validation conditions. Preserve inherited templates and let dot
-choose granularity. Implementers may open follow-up Issues and bug reports.
-Project Ready is a planning status, not execution authorization. dot or an authorized
-maintainer verifies specification, required independent audits, dependencies and validation
+Lean APIs, dependencies and validation conditions. Preserve the Issue templates and let the
+maintainers choose granularity. Implementers may open follow-up Issues and bug reports.
+Project Ready is a planning status, not execution authorization. A maintainer verifies specification, required independent audits, dependencies and validation
 before applying `agent:ready` to the Issue. No routine human reapproval is required;
 `blocked`, `needs-decision` and `do-not-merge` remain hard stops.
 `docs/math/` holds durable source-grounded mathematics, not a second work queue.
@@ -72,40 +71,40 @@ those PRs and route targeted fixes through the normal gates.
 
 ## Intake and concurrency
 
-dot considers new intake after approximately three hours without observed activity in
-other repositories, then checks competing work and dependencies. Two to three disjoint
-tasks may run concurrently only when directory or other boundaries clearly separate work,
-shared API changes and merge conflicts are unlikely, and resources and review capacity permit;
-builds that share mutable paths remain mutually exclusive. Independent builds still need
-sufficient resources. When other-repository work starts, hold new intake rather than interrupt
-existing tasks. Ongoing tasks continue through quality-gated PR merge unless
-legitimately blocked. This is an intake guideline, not a repository-local scheduler.
+Before taking new work, check competing work and dependencies. Tasks may run concurrently
+only when directory or other boundaries clearly separate them, shared API changes and merge
+conflicts are unlikely, and resources and review capacity permit; builds that share mutable
+paths remain mutually exclusive. Independent builds still need sufficient resources. Ongoing
+tasks continue through quality-gated PR merge unless legitimately blocked. This is an intake
+guideline, not a repository-local scheduler.
 
 ## Documentation and milestone interpretation
 
 Public API documentation requires doc-gen4. It is built at release snapshots with
 `scripts/build-docs.sh` in a proven local or self-hosted container, not by a hosted CI
-job (#1203, #852); it is not a mandatory release gate. Provenance (tag and source SHA,
+job; it is not a mandatory release gate. Provenance (tag and source SHA,
 pins, checksum and size, storage and retention, navigation/search/source-link checks)
 is recorded as in CONTRIBUTING.md. No hosting endpoint or permanent URL is chosen
-unless needed. The agent that merges a PR into `develop` checks the governing Issue's
+unless needed. Whoever merges a PR into `develop` checks the governing Issue's
 acceptance criteria, records the PR and squash commit on the Issue, and closes it when
-complete or lists the unfinished acceptance items in its body (#1195 D-10); this is not
-a CI gate. Blueprint is optional; ellalpha is an
-independent consumer, not a completion condition. The first stable release need not finish
+complete or lists the unfinished acceptance items in its body; this is not
+a CI gate. Blueprint is optional. The first stable release need not finish
 all Project milestones. Do not invent dates or infer serial execution from milestone order;
-dot establishes dependencies and release scope from actual mathematical decisions.
+the maintainers establish dependencies and release scope from actual mathematical decisions.
 
 ## Prerequisites
 
-The repository vendors four skills under `.agents/skills/`, with compatibility links under
-`.claude/skills/`. The companion skills `github-loop-engineering`, `github-driven-workflow`
-and `lean-formalization-discipline` come from `t-uda/skills` and are installed per host;
-`scripts/preflight.sh` reports which are present; the Claude cloud setup snapshot carries them
-at a pinned commit. A host without them reads them from that source. `REVIEW_ACQUIRE_SCRIPT` and the `codex` and `gh` CLIs are host properties as well.
-[lean-review-routing](../.agents/skills/lean-review-routing/SKILL.md) gives the review route
-for a host that lacks one of them, and [Claude Code cloud setup](claude-cloud-setup.md)
-covers hosted sessions.
+A checkout needs the pinned Lean toolchain, the cached mathlib that `scripts/bootstrap.sh`
+fetches, and `git`. GitHub operations need a client that can read and write Issues and PRs.
+`scripts/preflight.sh` reports what the host has. Nothing else is required to follow
+[CONTRIBUTING.md](../CONTRIBUTING.md).
+
+The repository vendors four skills under `.agents/skills/`: the project policy, the
+continuing loop, review content and disposition, and Issue decomposition. General-purpose
+skills for running an Issue queue, delivering a PR, obtaining review and Lean proof
+discipline are tooling of the host, like an editor; an agent session applies the ones it has,
+and a session that has none follows CONTRIBUTING.md and the vendored skills directly.
+§ Harness adapters lists the tooling this repository ships for particular harnesses.
 
 ## Commands and gates
 
@@ -139,12 +138,12 @@ declarations whose elaborated type changed since the last tag, or that disappear
 whether the changelog "Unreleased" section names them. It always exits 0 after a comparison.
 `scripts/lean.sh lake env lean scripts/public_theorem_inventory.lean` (manual, outside every
 gate) prints a TSV of all public declarations with theorem, pinned, `*Examples`, alias,
-first-pass family and reference-count columns for the downstream-use audit (#1207).
-There is no automated check of review on the final head: review authority and the SHA-bound
-merge procedure are unchanged (owner decision of 2026-11-24 on #1154).
+first-pass family and reference-count columns for the downstream-use audit.
+Review on the final head is checked by whoever merges, under the merge gates of
+CONTRIBUTING.md; no script checks it.
 
-Issue #982 adds an opt-in remote executor for ordinary gate-required pushes. The default
-remains local. Enable an adapter only in this clone's Git config with
+An opt-in remote executor can run the gate of ordinary gate-required pushes. The default
+is local. Enable an adapter only in this clone's Git config with
 `git config --local tda.remoteGate.adapter /absolute/path/to/trusted-adapter`; the resolved
 executable must be outside every worktree and the common Git directory. The hook consults
 this setting only for ordinary pushes that need a gate. Stable/tag/main updates, deletions
@@ -160,7 +159,7 @@ digest, gate-source identity and a fresh one-use request ID; it holds the canoni
 locks through before/after checks and the canonical gate. The result binds the actual gate
 exit and returned log digest. The request timeout defaults to two hours and is capped at two
 hours; `TDA_REMOTE_GATE_TIMEOUT_SECONDS` is an external runtime override for bounded testing
-or a measured executor limit. The receiver honors `/tmp/codex-stop` and `CODEX_STOP_FILE`.
+or a measured executor limit. The receiver honors the stop file.
 
 The adapter and executor are trusted transport and execution endpoints, not cryptographic
 attestation. Keep their addresses, credentials and provisioning only in machine-local
@@ -182,21 +181,23 @@ module's build artifacts once per guarded invocation. After a successful full fa
 reads the audit output once and refreshes the per-module records in one batch with atomic writes
 for individual records. The full gate is authoritative in hosted CI on the evaluated PR head.
 Optional documentation generation and the note lane retain their own conditions.
-Review acquisition and merge evidence follow `github-driven-workflow`; review disposition
-follows `lean-review-routing`. All review findings are observed and resolved or disposed of.
+Review evidence and merge gates follow CONTRIBUTING.md; review content and disposition
+follow `lean-review-routing`. All review findings are observed and resolved or disposed of.
 No unsolicited notifications; authorized reports and the Issue/PR record are unaffected.
 
 ## Shared execution safeguards
 
-Canonical skills are real directories in `.agents/skills/`; `.claude/skills/` links to them.
-Use these entry points in every harness:
+Canonical skills are real directories in `.agents/skills/`. Use these entry points in every
+harness:
 
 ```sh
 scripts/lean.sh lake build
 scripts/lean.sh lean <file.lean>
-LOOP_JOB_ID=tda-lib/issue-<n>/worker scripts/codex.sh exec <arguments>
 scripts/agent/session-brief.sh
 ```
+
+A delegated agent job is started through a launcher that takes the same locks and carries a
+job identity; § Harness adapters names the launcher this repository ships.
 
 For jobs under the same execution account, the wrappers exclude concurrent writes to the same canonical checkout, Lake build or
 dependency paths, including symlink targets. Each target has an exclusive lock and its ancestors have shared locks, so overlapping
@@ -221,7 +222,7 @@ builds with the other owners according to CPU, memory/cgroup headroom and expect
 A free lock or the headroom probe alone does not establish capacity for another build.
 `LEAN_NUM_THREADS` configures each Lean process, separately from the number of concurrent
 builds. An explicit positive value is preserved exactly; an unset or empty value is not passed on, so
-Lean applies its own default (all hardware threads), as in uda-lab/reeb-ordering. The CPUs
+Lean applies its own default (all hardware threads). The CPUs
 detected as available to the process (affinity, capped by any cgroup CPU quota) are reported
 for visibility only and never set the thread count. Lean's default does not read a cgroup CPU
 quota, and each concurrent Lean worker maps a large span of oleans, so a CPU-quota-limited or
@@ -232,28 +233,25 @@ Cross-account jobs need external coordination; these locks are account-scoped.
 `LEAN_GUARD_MIN_AVAIL_MIB` defaults to 1536 and remains configurable. Unavailable
 platform metrics are reported as unknown, never as measured spare capacity.
 `scripts/bootstrap.sh`, `scripts/check.sh` and axiom audits use the same guarded wrappers.
-The stop file blocks guarded Lean work and new child Codex launches; remove it only when
-the stopping condition has been resolved. It does not terminate existing jobs automatically.
+The stop file (`/tmp/codex-stop`, or the path in `CODEX_STOP_FILE`) blocks guarded Lean work
+and new delegated job launches; remove it only when the stopping condition has been resolved. It does not terminate existing jobs automatically.
 
-Optional native adapters live in `.claude/settings.json` and `.codex/hooks.json`. They
-protect supported Bash command events when the harness supports them and the project hooks
-are enabled and trusted. Codex hook activation and trust follow the
-[official hook documentation](https://learn.chatgpt.com/docs/hooks). Shared command wrappers
-remain mandatory independently of hook activation; arbitrary commands and unsupported
-execution routes are not guaranteed to be intercepted. Do not bypass wrappers with
-raw build commands. Use the same entry points in linked worktrees; no per-worktree Claude
-hook installation is required for these shared commands.
+Command hooks that some harnesses can run before a shell command are optional adapters
+(§ Harness adapters). Shared command wrappers remain mandatory independently of hook
+activation; arbitrary commands and unsupported execution routes are not guaranteed to be
+intercepted. Do not bypass wrappers with raw build commands. Use the same entry points in
+linked worktrees.
 
-Each child Codex job has a distinct `LOOP_JOB_ID=tda-lib/issue-<n>/<role>`. After its workers
+Each delegated job has a distinct `LOOP_JOB_ID=tda-lib/issue-<n>/<role>`. After its workers
 and reviewers finish, source `scripts/agent/codex-chains.sh` and invoke
 `reap_codex_chains '<finished job id>'` without that job id in the cleanup caller's environment.
 Reclaim only proven finished owned chains. Never terminate live or untagged processes, or
 use a worktree path as proof of ownership. Remove unused worktrees and merged Issue branches
 after owned jobs finish. Shared disposable paths are `.agents/scratch/` and
-`.agents/worktrees/`; legacy Claude paths remain ignored for compatibility.
+`.agents/worktrees/`.
 
-There is no repository-local dot configuration or scheduler, and no financial budget cap.
-Runtime scheduling, available models and autonomous operation remain dot's responsibility.
+The repository holds no scheduler and no operator configuration. Runtime scheduling and
+available models are the responsibility of whoever operates the sessions.
 
 Lake 4.35 artifact caching and full artifact restoration default on in guarded entry points;
 explicit environment values, including `false`, are preserved. The cache defaults to the
@@ -261,3 +259,21 @@ main checkout's sibling `.cache/<repo>/lake-artifacts`, outside its linked workt
 resource plan locks it as a shared writable path. To warm a new worktree, run
 `scripts/bootstrap.sh` followed by `scripts/check.sh`. `scripts/agent/session-brief.sh`
 reports the cache path and runs the guarded `lake build --no-build TDA` freshness probe.
+
+## Harness adapters
+
+Everything above holds for every harness. The files below adapt particular harnesses to it.
+They are conveniences: a session that cannot use one still follows the same rules through
+the shared entry points, and no rule in this repository depends on them.
+
+| Adapter | Files | Purpose |
+|---|---|---|
+| Delegated-job launcher for the Codex CLI | `scripts/codex.sh`, `scripts/agent/codex-chains.sh` | Starts a child job under the shared locks with its `LOOP_JOB_ID`; `reap_codex_chains` reclaims the process chains of a finished job |
+| Shell-command hooks | `.claude/settings.json`, `.claude/hooks/`, `.codex/hooks.json` | Route supported shell commands of Claude Code and Codex through the guards when the harness supports hooks and the project hooks are enabled and trusted |
+| Skill discovery links | `.claude/skills/` | Symlinks to `.agents/skills/` for a harness that reads that directory |
+| Hosted-session setup | `scripts/claude-cloud-setup.sh`, `scripts/claude-cloud-activate.sh`, [Claude Code cloud setup](claude-cloud-setup.md) | Prepares the toolchain, the mathlib cache and a pinned copy of general-purpose workflow skills in an Anthropic-hosted environment |
+
+An adapter for another harness follows the same contract: take the locks of
+`scripts/lib/resources.sh` through the shared wrappers, honor the stop file, carry a job
+identity on every delegated job, and reclaim only process chains proved to belong to a
+finished job.

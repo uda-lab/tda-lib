@@ -1,5 +1,21 @@
 # Contributing to tda-lib
 
+This document is the workflow of the repository. It applies to every contributor, human or
+agent, and assumes no particular agent tooling: where a step needs a tool, it states what the
+step must achieve. Agent sessions additionally read [AGENTS.md](AGENTS.md).
+
+## Getting started
+
+Run `scripts/bootstrap.sh` once in a fresh checkout; it fetches the cached mathlib for the
+pinned toolchain and installs the Git hooks. Run Lean and Lake only through `scripts/lean.sh`
+(`scripts/lean.sh lake build`), which serializes builds that share files. `scripts/check.sh`
+is the full integrity gate (build, axiom audit, coverage, Comparator); the pre-push hook runs
+its incremental form. `scripts/preflight.sh` prints what the host has and changes nothing.
+
+Work starts from an Issue that states its scope and acceptance criteria. Maintainers (the
+repository owner and those the owner has delegated) authorize an Issue for execution with
+the label `agent:ready`; do not apply it to your own Issue.
+
 ## Branches and scope
 
 `develop` is the persistent integration branch. `main` is the stable branch. Keep both
@@ -27,14 +43,44 @@ of the exact head to be merged. No direct or force pushes to the long-lived bran
 ## Ordinary development
 
 Create the Issue branch from `develop`, implement its agreed scope, and open a draft PR
-to `develop` until it is ready. Use
-`gh pr merge <PR> --squash --match-head-commit <reviewed-head>` after its existing gates pass.
+to `develop` until it is ready. The PR body follows the template: the governing Issue, the
+public declarations added or changed, the validation that was run and its outcome. Merge
+with `gh pr merge <PR> --squash --match-head-commit <reviewed-head>` once the merge gates
+below hold.
 Unrelated changes on `develop` do not require a routine refresh of an otherwise mergeable,
 reviewed head. Actual conflicts or source changes require resolution and renewed affected
 validation and review. Existing merge authority continues to apply; this policy adds no
 parent-approval checkpoint.
 
-The agent that merges a PR into `develop` also closes out the governing Issue, because
+### Merge gates
+
+A PR is merged only when all of the following hold for one evaluated head. Whoever merges
+checks them; if one cannot be verified, the PR stays open with a comment naming it.
+
+1. The PR is open, not a draft, and targets the branch its role requires.
+2. The hosted workflow's `check` has succeeded on that head. A local result does not
+   replace it.
+3. An independent review of that head is recorded on the PR: a formal review, or a comment
+   beginning `Reviewed-by: <reviewer-id>` that names the reviewed commit, by a reviewer who is
+   not the implementer. A review of an earlier head does not cover later changes.
+4. Every blocking finding has been fixed and verified, or disposed of with a reason on the
+   PR, and no review thread is unresolved. A review having arrived does not by itself show
+   that its findings were addressed.
+5. The PR has none of the labels `blocked`, `do-not-merge`, `needs-decision`, and its body has
+   no unchecked task box.
+6. No decision that the governing Issue reserves is outstanding, and the merge is within
+   the authority of whoever performs it ([ADR 0002](docs/adr/0002-autonomous-merge-authority.md)).
+   Owner participation alone creates no reservation.
+7. The merge command is bound to the evaluated head (`--match-head-commit`). A push after
+   the evaluation requires a new evaluation of the affected gates.
+
+How a review is requested depends on the contributor's tooling and is not prescribed here;
+[lean-review-routing](.agents/skills/lean-review-routing/SKILL.md) states what the review must
+cover and how findings are classified and disposed of.
+
+### Closing the Issue
+
+Whoever merges a PR into `develop` also closes out the governing Issue, because
 `Closes #N` on a `develop` PR does not close it (the default branch is `main`):
 
 - check the Issue's acceptance criteria against what merged;
