@@ -88,6 +88,10 @@ example (hL : M.IsLeftBounded) (r : Cut ℝ) : mult M (infinityCut, r) = 0 :=
   mult_eq_zero_of_subsingleton_support M hL fun a ha _ _ =>
     (not_mem_upper_infinityCut a ha.1).elim
 
+example (hL : M.IsLeftBounded) (l : Cut ℝ) : mult M (l, cutOfLowerSet ⊥) = 0 :=
+  mult_eq_zero_of_subsingleton_support M hL fun a ha _ _ =>
+    (show False by simpa [cutOfLowerSet] using ha.2).elim
+
 example (hL : M.IsLeftBounded) (r : Cut ℝ) : mult M (cutOfLowerSet ⊥, r) = 0 := by
   rw [mult, leftBounded_pfd_multiplicity_eq_card M hL (cutOfLowerSet ⊥, r)]
   have hempty : IsEmpty (PositiveScalarOccurrence M (cutOfLowerSet ⊥, r)) := ⟨fun o => by

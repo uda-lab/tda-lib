@@ -8,30 +8,53 @@ cross-version compatibility promise.
 
 ## Unreleased
 
-- `PModule.IsLeftBounded` states that a real module has zero fibres below some real parameter;
-  `FiniteConstructible.IsConstructible.isLeftBounded` derives it from finite constructibility.
-  For a left-bounded pointwise finite-dimensional real module,
-  `leftBounded_pfd_multiplicity_eq_card` identifies, at every decorated cut pair, the canonical
-  finite-birth multiplicity `moduleExtendedDiagramMultiplicity` with the cardinality of the
-  positive-width occurrence fibre of the selected scalar decomposition. Both are zero at every
-  pair with death cut `infinityCut` whose birth cut lies in no finite decorated cell, and at
-  every pair with another death cut that lies in no strict rectangle cell.
-  `exists_cutCell_birth_of_isLeftBounded` and `exists_rectangleCell_of_positiveScalarWidth`
-  place the cuts of the occurrences in finite cells, from `not_mem_scalarSupport_of_isZero` and
-  `birthCut_mem_cutCell_of_zero_left`. `leftBounded_pfd_multiplicity_pos_iff`,
-  `le_cutEndpoint_birth_of_positiveScalarOccurrence` and
-  `positiveScalarOccurrence_card_eq_of_iso` give the positivity criterion, the numeric birth
-  bound and invariance of the counts under natural isomorphism.
-  `PositiveScalarOccurrence.finite` is the finiteness instance of each fibre,
-  `PModule.isLeftBounded_of_forall_isZero` and `PModule.IsLeftBounded.of_iso` are the basic
-  cases of left boundedness, and `RectangleMeasure.upper_nonempty_of_ne_infinityCut` gives a
-  real parameter above a death cut other than `infinityCut`.
-  `positiveScalarOccurrence_card_eq_card_family` counts the positive-width occurrences at a
-  pair by the summands of any presentation as a direct sum of nonempty interval modules, using
-  `cutPair_eq_of_support_eq`. `LeftBoundedMultiplicityExamples.constant_not_isLeftBounded` and
-  `constant_multiplicity_ne_card` show that the two counts differ for the whole-line scalar
-  module, and `FiniteConstructibleExamples.twisted_nonidentity_positiveOccurrence_card_eq`
-  compares two modules related by a nonidentity natural isomorphism.
+- `PModule.IsLeftBounded` states that a real persistence module has zero fibres below some real
+  parameter. `PModule.isLeftBounded_of_forall_isZero` gives it for a module with zero fibres,
+  `PModule.IsLeftBounded.of_iso` transports it along a natural isomorphism, and
+  `FiniteConstructible.IsConstructible.isLeftBounded` derives it from finite constructibility
+  on any grid, the empty grid included.
+
+- For a left-bounded pointwise finite-dimensional real module `M` over a field,
+  `leftBounded_pfd_multiplicity_eq_card` identifies, at every decorated cut pair `p`, the
+  canonical finite-birth multiplicity `moduleExtendedDiagramMultiplicity M _ p` with the
+  cardinality of `PositiveScalarOccurrence M p`, the positive-width occurrences of the selected
+  scalar decomposition whose exact decorated cut pair is `p`. Both are zero at every pair with
+  death cut `infinityCut` whose birth cut lies in no finite decorated cell, and at every pair
+  with another death cut that lies in no strict rectangle cell.
+  `PositiveScalarOccurrence.finite` is the `Finite` instance of each such exact fibre.
+  `not_mem_scalarSupport_of_isZero` excludes every occurrence of the selected scalar
+  decomposition from a parameter with zero fibre. If the fibres vanish below `T`,
+  `birthCut_mem_cutCell_of_zero_left` places the birth cut of an occurrence of the selected
+  scalar decomposition supported at `s` in `cutCell a s` for every `a < T`. In a left-bounded
+  module, `exists_cutCell_birth_of_isLeftBounded` places the birth cut of every occurrence of
+  the selected scalar decomposition in a finite decorated cell, and
+  `exists_rectangleCell_of_positiveScalarWidth` places the exact decorated cut pair of a
+  positive-width occurrence whose death cut differs from `infinityCut` in a strict rectangle
+  cell. `RectangleMeasure.upper_nonempty_of_ne_infinityCut` gives a real parameter in the upper
+  part of a real cut other than `infinityCut`. `leftBounded_pfd_multiplicity_pos_iff`
+  characterises positive canonical finite-birth multiplicity at `p` by the existence of a
+  positive-width occurrence of the selected scalar decomposition with exact decorated cut pair
+  `p`. If the fibres vanish below `T`, `le_cutEndpoint_birth_of_positiveScalarOccurrence` gives
+  `T ≤ cutEndpoint p.1` for every decorated cut pair `p` that is the exact pair of a
+  positive-width occurrence. `positiveScalarOccurrence_card_eq_of_iso` gives naturally
+  isomorphic left-bounded pointwise finite-dimensional real modules equally many positive-width
+  occurrences of their selected scalar decompositions at every exact decorated cut pair.
+
+- `cutPair_eq_of_support_eq` shows that two decorated cut pairs with the same nonempty support
+  are equal. For a pointwise finite-dimensional real module over a field,
+  `positiveScalarOccurrence_card_eq_card_family` counts the positive-width occurrences of the
+  selected scalar decomposition at an exact decorated cut pair `p` by the summands with support
+  `Cut.support p.1 p.2` containing two parameters `s < t`, in any presentation of the module as
+  a direct sum of nonempty interval modules.
+
+- `LeftBoundedMultiplicityExamples.constant_not_isLeftBounded` shows that the constant scalar
+  module on the whole real line is not left bounded, and `constant_multiplicity_ne_card` gives a
+  decorated cut pair at which its canonical finite-birth multiplicity differs from the number of
+  positive-width occurrences of its selected scalar decomposition.
+  `FiniteConstructibleExamples.twisted_nonidentity_positiveOccurrence_card_eq` shows that
+  `stepModule` and `twistedStep`, which are related by a nonidentity natural isomorphism, have
+  equally many positive-width occurrences of their selected scalar decompositions at every exact
+  decorated cut pair, with a positive count at some pair.
 
 - For pointwise finite-dimensional real modules,
   `persistenceMeasureValue_eq_card_scalarRectangle` counts the occurrences of the selected
