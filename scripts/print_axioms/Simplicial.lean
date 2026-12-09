@@ -509,3 +509,15 @@ import TDA
 #print axioms TDA.Simplicial.Graph.Examples.Triangle.triangle_1_1_2
 #print axioms TDA.Simplicial.Graph.Examples.ZeroWeight.zeroWeight_edges_produce_no_finite_bar
 #print axioms TDA.Simplicial.Graph.acceptedGraph_edgeSet
+
+#print axioms TDA.Simplicial.Graph.cayleyPruferEquiv
+#print axioms TDA.Simplicial.Graph.completeGraphEdgeSetEquiv
+#print axioms TDA.Simplicial.Graph.cayleyTree_count_one
+#print axioms TDA.Simplicial.Graph.cayleyTree_count
+#print axioms TDA.Simplicial.Graph.cayleyTree_count_finset
+#print axioms TDA.Simplicial.Graph.cayleyTree_completeGraphEdgeSet_count
+#print axioms TDA.Simplicial.Graph.cayleyTree_count_two
+#print axioms TDA.Simplicial.Graph.cayleyTree_count_three
+#print axioms TDA.Simplicial.Graph.cayleyTree_count_four
+#print axioms TDA.Simplicial.Graph.completeGraphEdgeSetEquiv_apply
+#print axioms TDA.Simplicial.Graph.mem_completeGraphEdgeSetEquiv_symm
