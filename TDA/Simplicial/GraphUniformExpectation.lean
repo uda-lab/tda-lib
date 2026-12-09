@@ -1,5 +1,6 @@
 import TDA.Simplicial.UniformThresholdComponents
 import Mathlib.MeasureTheory.Integral.Prod
+import Mathlib.Order.Interval.Set.ProjIcc
 
 set_option autoImplicit false
 
@@ -21,22 +22,23 @@ namespace TDA.Simplicial.Graph
 
 open MeasureTheory TDA.Filtration TDA.Persistence
 
-/-- Clamp every coordinate of a real weight function to `[0,1]`. -/
-def clampUnitWeight {E : Type*} (ω : E → ℝ) : E → ℝ := fun e => max 0 (min 1 (ω e))
+/-- Clamp every coordinate of a real weight function to `[0,1]`, by `Set.projIcc`. -/
+noncomputable def clampUnitWeight {E : Type*} (ω : E → ℝ) : E → ℝ :=
+  fun e => (Set.projIcc (0 : ℝ) 1 zero_le_one (ω e) : ℝ)
 
 /-- Clamped weights are nonnegative. -/
 theorem clampUnitWeight_nonneg {E : Type*} (ω : E → ℝ) (e : E) : 0 ≤ clampUnitWeight ω e :=
-  le_max_left _ _
+  (Set.projIcc (0 : ℝ) 1 zero_le_one (ω e)).2.1
 
 /-- Clamped weights are at most one. -/
 theorem clampUnitWeight_le_one {E : Type*} (ω : E → ℝ) (e : E) : clampUnitWeight ω e ≤ 1 :=
-  max_le zero_le_one (min_le_left _ _)
+  (Set.projIcc (0 : ℝ) 1 zero_le_one (ω e)).2.2
 
 /-- Clamping does not change a weight function with all values in `[0,1]`. -/
 theorem clampUnitWeight_eq_self {E : Type*} {ω : E → ℝ}
     (hω : ∀ e, ω e ∈ Set.Icc (0 : ℝ) 1) : clampUnitWeight ω = ω := by
   funext e
-  rw [clampUnitWeight, min_eq_right (hω e).2, max_eq_right (hω e).1]
+  rw [clampUnitWeight, Set.projIcc_of_mem zero_le_one (hω e)]
 
 /-- Under independent uniform `[0,1]` weights, the clamped weight function equals the
 sampled weight function almost surely. -/

@@ -7,6 +7,42 @@ namespace TDA.Simplicial.Graph.Examples
 
 open MeasureTheory TDA.Filtration TDA.Persistence
 
+/-- On an empty index type, `uniformWeightMeasure` has total mass one. -/
+example {E : Type*} [Fintype E] [IsEmpty E] : uniformWeightMeasure E Set.univ = 1 :=
+  measure_univ
+
+/-- On an empty index type, the cube `[0,1]^E` has mass one under `uniformWeightMeasure`. -/
+example {E : Type*} [Fintype E] [IsEmpty E] :
+    uniformWeightMeasure E (Set.pi Set.univ fun _ => Set.Icc (0 : ℝ) 1) = 1 :=
+  uniformWeightMeasure_cube
+
+/-- On an empty index type, the empty threshold pattern has probability one at every threshold
+`p ∈ [0,1]`, as an extended nonnegative real. -/
+example {E : Type*} [Fintype E] [IsEmpty E] {p : ℝ} (hp : p ∈ Set.Icc (0 : ℝ) 1) :
+    uniformWeightMeasure E {ω | thresholdEdgePattern ω p = ∅} = 1 := by
+  rw [uniformWeightMeasure_thresholdEdgePattern ∅ hp]
+  simp
+
+/-- On an empty index type, the empty threshold pattern has probability one at every threshold
+`p ∈ [0,1]`, as a real number. -/
+example {E : Type*} [Fintype E] [IsEmpty E] {p : ℝ} (hp : p ∈ Set.Icc (0 : ℝ) 1) :
+    (uniformWeightMeasure E).real {ω | thresholdEdgePattern ω p = ∅} = 1 := by
+  rw [uniformWeightMeasure_real_thresholdEdgePattern ∅ hp]
+  simp
+
+/-- The complete graph on one vertex has no edges, so its empty threshold edge pattern has
+probability one at every threshold `p ∈ [0,1]`. -/
+example [Fintype (⊤ : SimpleGraph (Fin 1)).edgeSet] {p : ℝ} (hp : p ∈ Set.Icc (0 : ℝ) 1) :
+    uniformWeightMeasure (⊤ : SimpleGraph (Fin 1)).edgeSet
+      {ω | thresholdEdgePattern ω p = ∅} = 1 := by
+  have hempty : IsEmpty (⊤ : SimpleGraph (Fin 1)).edgeSet := by
+    refine ⟨fun e => ?_⟩
+    obtain ⟨e, he⟩ := e
+    induction e using Sym2.ind with
+    | _ a b => exact ((SimpleGraph.mem_edgeSet _).mp he).ne (Subsingleton.elim a b)
+  rw [uniformWeightMeasure_thresholdEdgePattern ∅ hp]
+  simp
+
 /-- On the complete graph on one vertex, which has no edges, the expected weight of Kruskal's
 minimum spanning tree under independent uniform `[0,1]` edge weights is `0`. -/
 theorem integral_mst_weight_completeGraph_fin_one
