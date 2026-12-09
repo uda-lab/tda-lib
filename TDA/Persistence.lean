@@ -312,6 +312,7 @@ import TDA.Persistence.AlgebraicFamilyProjection
 import TDA.Persistence.IntervalEndomorphisms
 import TDA.Persistence.IntervalDecompositionUniqueness
 import TDA.Persistence.RealIntervalObservation
+import TDA.Persistence.PositiveScalarOccurrences
 import TDA.Persistence.RealIntervalObservationExamples
 
 import TDA.Persistence.BoundaryTransportGeometryCore

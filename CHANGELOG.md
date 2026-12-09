@@ -8,6 +8,13 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `PositiveScalarWidth` identifies selected scalar occurrences whose supports contain real
+  parameters `s < t`. `PositiveScalarOccurrence` selects these occurrences at an exact
+  decorated cut pair and retains their basis indices. For pointwise finite-dimensional real
+  modules, `positiveScalarOccurrence_finite` proves each exact fibre finite and
+  `positiveScalarOccurrences_countable` proves countability of the whole positive-width family.
+  `not_positiveScalarWidth_of_subsingleton_support` excludes singleton supports.
+
 - `finiteUpsetSupport` and `finiteUpsetModule` define the upper set and its indicator module for
   finite indexed families over a ring. For nonempty finite coordinate-birth families in positive
   dimension over a field,

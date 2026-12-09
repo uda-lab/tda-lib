@@ -3475,6 +3475,14 @@ naturally isomorphic modules have the same count, although their chosen index ty
 differ. See
 [crossing counts from structure-map ranks](math/real-interval-decomposition.md#crossing-counts-from-structure-map-ranks).
 
+`TDA.Persistence.PositiveScalarWidth M j` means that the support of the selected scalar
+occurrence `j` contains two real parameters `s < t`. `PositiveScalarOccurrence M p` is the
+subtype of those occurrences with exact decorated cut pair `p`, retaining their basis indices.
+For every pointwise finite-dimensional real module, `positiveScalarOccurrence_finite` proves
+each exact fibre finite and `positiveScalarOccurrences_countable` proves countability of the
+whole positive-width family. `not_positiveScalarWidth_of_subsingleton_support` excludes
+singleton supports from the positive-width family.
+
 `IntervalCompatibility` gives natural isomorphisms with the existing half-open
 interval modules and finite diagram realizations. Its `constructibleIso` result
 additionally assumes the existing constructibility predicate and

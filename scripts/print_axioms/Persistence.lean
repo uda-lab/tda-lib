@@ -9677,3 +9677,6 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.Internal.incl_rank_congr
 #print axioms TDA.Persistence.Internal.finitePart_add
 #print axioms TDA.Persistence.Internal.finitePart_top_singleton
+#print axioms TDA.Persistence.not_positiveScalarWidth_of_subsingleton_support
+#print axioms TDA.Persistence.positiveScalarOccurrence_finite
+#print axioms TDA.Persistence.positiveScalarOccurrences_countable
