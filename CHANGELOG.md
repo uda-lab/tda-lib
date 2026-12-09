@@ -21,6 +21,15 @@ cross-version compatibility promise.
   `positiveScalarOccurrences_countable` proves countability of the whole positive-width family.
   `not_positiveScalarWidth_of_subsingleton_support` excludes singleton supports.
 
+- For pointwise finite-dimensional real modules,
+  `persistenceTailMeasureValue_eq_ncard_scalarBirthStrip` counts selected scalar occurrences
+  in a finite-target tail rectangle.
+  `persistenceTailMeasureValue_self` gives zero for equal birth edges.
+  `scalarTail_eventually_eq_infiniteDeaths` identifies the surviving occurrences in a fixed strip.
+  `essentialMeasureValue_eq_essentialScalarCount` gives their number, and
+  `moduleEssentialMultiplicity_eq_card_occurrences` counts the positive-width occurrences at each
+  exact decorated birth with death cut `infinityCut`.
+
 - `Graph.cayleyTree_count` counts labelled simple trees on `Fin k` for `k ≥ 1`,
   using the word equivalence `cayleyPruferEquiv` for two or more vertices.
   `cayleyTree_count_finset` transports the count to any chosen vertex finset.
