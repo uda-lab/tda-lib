@@ -493,12 +493,14 @@ entire article or all its algorithms have been formalized.
   networks on `m + 2` specified vertices with `m + 1` edges correspond to words of length `m`
   in those labels. `TDA.Simplicial.CayleyPrufer` adapts [ProofAtlas](#ProofAtlas-Cayley).
 
-- Cooper, Frieze, Ince, Janson and Spencer, [arXiv:1208.5170v2](https://arxiv.org/pdf/1208.5170v2).
+- Cooper, Frieze, Ince, Janson and Spencer, “On the length of a random minimum spanning tree”,
+  [arXiv:1208.5170v2](https://arxiv.org/pdf/1208.5170v2).
   The **source-based** comparison uses the count immediately after (2.2) on p. 4. Its connected
   graphs on `[k]` with `k - 1` edges are exactly the labelled trees in
   `TDA.Simplicial.CayleyTree` for `k ≥ 1`. The singleton has one tree, with exponent zero in Lean.
 
-- Cooper, Frieze, Ince, Janson and Spencer, [arXiv:1208.5170v2](https://arxiv.org/pdf/1208.5170v2),
+- Cooper, Frieze, Ince, Janson and Spencer, “On the length of a random minimum spanning tree”,
+  [arXiv:1208.5170v2](https://arxiv.org/pdf/1208.5170v2),
   and James Allen Fill and J. Michael Steele, “Exact expectations of minimal spanning trees for
   graphs with random edge weights” (manuscript dated April 13, 2004,
   [author copy](https://www.ams.jhu.edu/~fill/papers/mst.pdf)). The **source-based** comparison

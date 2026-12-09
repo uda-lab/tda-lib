@@ -1083,8 +1083,9 @@ with the cube is the rectangle with sides $[0,p]$ on `A` and $(p,1]$ off `A`
 
 For a finite simple graph `G` with real edge weights `w`, `thresholdComponentExcess G w p` is
 the number of connected components of `weightThresholdGraph G w p` (all vertices, edges of
-weight $≤ p$) minus one, as a real number. It lies in $[0,|V|-1]$ by
-`thresholdComponentExcess_nonneg` and `thresholdComponentExcess_le`.
+weight $≤ p$) minus one, as a real number. It is at most $|V|-1$ by
+`thresholdComponentExcess_le` and, when the vertex type is nonempty, nonnegative by
+`thresholdComponentExcess_nonneg`.
 `intervalIntegral_zero_one_ite_lt` integrates the strict indicator $1_{p<a}$ over $p ∈ [0,1]$
 to $a$ for every $a ∈ [0,1]$. For a connected `G` whose weights all lie in $[0,1]$,
 `intervalIntegral_thresholdComponentExcess_eq_mst_weight` equates the integral of the excess

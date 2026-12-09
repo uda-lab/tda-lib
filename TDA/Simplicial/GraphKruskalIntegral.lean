@@ -9,11 +9,11 @@ set_option autoImplicit false
 
 For a finite simple graph `G` with real edge weights `w`, `thresholdComponentExcess G w p` is
 the number of connected components of the weight-threshold graph (all vertices of `G`, edges
-of weight `≤ p`) minus one; it takes values in `[0, |V| - 1]`. For a connected graph whose
-edge weights all lie in `[0,1]`, its interval integral over the threshold `p ∈ [0,1]` equals
-the weight of Kruskal's minimum spanning tree: by the Kruskal counting theorem the excess at
-`p` is the number of accepted edges of weight `> p`, and each strict indicator
-`p ↦ 1_{p < w e}` integrates to `w e`.
+of weight `≤ p`) minus one; it is at most `|V| - 1` and, when the vertex type is nonempty,
+nonnegative. For a connected graph whose edge weights all lie in `[0,1]`, its interval integral
+over the threshold `p ∈ [0,1]` equals the weight of Kruskal's minimum spanning tree: by the
+Kruskal counting theorem the excess at `p` is the number of accepted edges of weight `> p`,
+and each strict indicator `p ↦ 1_{p < w e}` integrates to `w e`.
 -/
 
 universe u

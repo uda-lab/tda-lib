@@ -176,11 +176,12 @@ cross-version compatibility promise.
   `integrable_thresholdComponentExcess` give joint measurability and integrability, and
   `integral_thresholdComponentExcess_eq_eval_componentCountPolynomial` gives the expectation at
   a fixed threshold. For a connected finite graph with independent uniform $[0,1]$ edge
-  weights, `integral_mst_weight_eq_integral_thresholdComponentExcess` and
-  `integral_mst_weight_eq_componentCountOracle` identify the expected minimum spanning tree
-  weight with the real cast of `componentCountOracle`, and
-  `integral_totalPersistence_one_eq_componentCountOracle` does the same for the expected sum of
-  finite H₀ lifetimes on the weights clamped to $[0,1]$ by `clampUnitWeight`
+  weights, `integral_mst_weight_eq_integral_thresholdComponentExcess` writes the expected
+  minimum spanning tree weight as the integral over $p ∈ [0,1]$ of the expected threshold
+  component excess, and `integral_mst_weight_eq_componentCountOracle` identifies it with the
+  real cast of `componentCountOracle`.
+  `integral_totalPersistence_one_eq_componentCountOracle` identifies the expected sum of
+  finite H₀ lifetimes on the weights clamped to $[0,1]$ by `clampUnitWeight` with the same cast
   (`clampUnitWeight_nonneg`, `clampUnitWeight_le_one`, `clampUnitWeight_eq_self`,
   `ae_clampUnitWeight_eq_self`); `integrable_mst_weight` and `integrable_totalPersistence_one`
   give integrability. The complete-graph theorems `integral_mst_weight_completeGraph_fin_one`,
