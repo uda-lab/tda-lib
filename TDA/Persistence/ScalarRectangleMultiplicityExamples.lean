@@ -1,10 +1,12 @@
+import TDA.Persistence.IntervalDecompositionUniqueness
 import TDA.Persistence.ScalarRectangleMultiplicity
 
 /-!
 # Scalar rectangle multiplicity fixtures
 
-An explicit locally finite interval family checks the decorated boundary cells,
-while infinitely many intervals remain outside each comparison window.
+Two copies of `[0,2)` and one `(0,2]` have distinct decorated cut pairs. The five sampled grades
+give the rectangle masses. Uniqueness of the interval decomposition identifies enough selected
+occurrences at each exact cut pair to attain its rectangle mass.
 -/
 
 set_option autoImplicit false
@@ -155,21 +157,99 @@ example :
     Cut.support (plusCut (0 : ℝ)) (plusCut 2) = familySupport (.inl 2) := by
   exact ⟨rfl, rfl, rfl⟩
 
-example :
-    moduleDiagramMultiplicity fixtureModule
-        (PModule.qTame_of_finiteDimensional fixtureModule (fun _ => inferInstance))
-        (minusCut 0, minusCut 2) =
-      Nat.card (PositiveScalarOccurrence fixtureModule (minusCut 0, minusCut 2)) :=
-  moduleDiagramMultiplicity_eq_card_positiveScalarOccurrence fixtureModule (by norm_num)
-    (by norm_num) (by norm_num) minus_pair_in_window
+/-- A nonempty support determines its birth and death cuts. -/
+private theorem cutPair_eq_of_support_eq {p q : Cut ℝ × Cut ℝ}
+    (h : Cut.support p.1 p.2 = Cut.support q.1 q.2) {t : ℝ} (ht : t ∈ Cut.support p.1 p.2) :
+    p = q := by
+  have upper (l r : Cut ℝ) (htr : t ∈ Cut.support l r) :
+      l.upper = Cut.support l r ∪ Set.Ici t := by
+    ext x
+    constructor
+    · intro hx
+      rcases le_total x t with hxt | htx
+      · exact Or.inl ⟨hx, Cut.lower_of_le hxt htr.2⟩
+      · exact Or.inr htx
+    · rintro (hx | hx)
+      · exact hx.1
+      · exact Cut.upper_of_le hx htr.1
+  have lower (l r : Cut ℝ) (htr : t ∈ Cut.support l r) :
+      r.lower = Cut.support l r ∪ Set.Iic t := by
+    ext x
+    constructor
+    · intro hx
+      rcases le_total t x with htx | hxt
+      · exact Or.inl ⟨Cut.upper_of_le htx htr.1, hx⟩
+      · exact Or.inr hxt
+    · rintro (hx | hx)
+      · exact hx.2
+      · exact Cut.lower_of_le hx htr.2
+  have ht' : t ∈ Cut.support q.1 q.2 := h ▸ ht
+  apply Prod.ext <;> apply cut_eq_of_lower_eq
+  · have hu : p.1.upper = q.1.upper := by rw [upper p.1 p.2 ht, upper q.1 q.2 ht', h]
+    rwa [cut_upper_eq_compl, cut_upper_eq_compl, compl_inj_iff] at hu
+  · rw [lower p.1 p.2 ht, lower q.1 q.2 ht', h]
 
-example :
-    moduleDiagramMultiplicity fixtureModule
-        (PModule.qTame_of_finiteDimensional fixtureModule (fun _ => inferInstance))
-        (plusCut 0, plusCut 2) =
-      Nat.card (PositiveScalarOccurrence fixtureModule (plusCut 0, plusCut 2)) :=
-  moduleDiagramMultiplicity_eq_card_positiveScalarOccurrence fixtureModule (by norm_num)
-    (by norm_num) (by norm_num) plus_pair_in_window
+private theorem familySupport_nonempty (j : Fin 5 ⊕ ℕ) : (familySupport j).Nonempty := by
+  cases j with
+  | inl i => fin_cases i <;> norm_num [familySupport, Set.nonempty_Ico, Set.nonempty_Ioc]
+  | inr n => exact ⟨(n : ℝ) + 3, le_rfl, by linarith⟩
+
+private theorem count_copies_le {n : ℕ} (f : Fin n ↪ (Fin 5 ⊕ ℕ)) {p : Cut ℝ × Cut ℝ}
+    (hf : ∀ i, familySupport (f i) = Cut.support p.1 p.2)
+    (hw : ∃ s t : ℝ, s < t ∧ s ∈ Cut.support p.1 p.2 ∧ t ∈ Cut.support p.1 p.2) :
+    n ≤ Nat.card (PositiveScalarOccurrence fixtureModule p) := by
+  obtain ⟨s, t, hst, hs, ht⟩ := hw
+  obtain ⟨e, he⟩ := AlgebraicFamily.exists_equiv_support_of_iso familySupport
+    familySupport_ordConnected familySupport_nonempty (scalarSupport fixtureModule)
+    (scalarSupport_ordConnected fixtureModule) (scalarSupport_nonempty fixtureModule)
+    (scalarIso fixtureModule).symm
+  let _ : Finite (PositiveScalarOccurrence fixtureModule p) :=
+    (positiveScalarOccurrence_finite fixtureModule p).to_subtype
+  let g (i : Fin n) : PositiveScalarOccurrence fixtureModule p := by
+    have h := (he (f i)).trans (hf i)
+    exact ⟨e (f i), cutPair_eq_of_support_eq h (h.symm ▸ hs),
+      s, t, hst, h.symm ▸ hs, h.symm ▸ ht⟩
+  simpa using Nat.card_le_card_of_injective g
+    (fun i j hij => f.injective (e.injective (congrArg Subtype.val hij)))
+
+private abbrev fixtureQTame := PModule.qTame_of_finiteDimensional fixtureModule
+  (fun _ => inferInstance)
+
+private theorem multiplicity_le_mass {a b c d : ℝ} (hab : a < b) (hbc : b < c) (hcd : c < d)
+    {p : Cut ℝ × Cut ℝ} (hp : p ∈ rectangleCell a b c d) :
+    moduleDiagramMultiplicity fixtureModule fixtureQTame p ≤
+      persistenceMeasureValue fixtureModule hab.le hbc.le hcd.le := by
+  rw [← moduleRectangleContent_apply fixtureModule fixtureQTame a b c d hab hbc hcd]
+  exact moduleDiagramMultiplicity_le_content fixtureModule fixtureQTame
+    (rectangleCell_mem_separatedRectangleCells a b c d hbc) hp
+
+example : moduleDiagramMultiplicity fixtureModule fixtureQTame (minusCut 0, minusCut 2) = 2 := by
+  apply le_antisymm
+  · exact (multiplicity_le_mass (by norm_num) (by norm_num) (by norm_num)
+      minus_pair_in_window).trans_eq first_mass
+  · rw [moduleDiagramMultiplicity_eq_card_positiveScalarOccurrence fixtureModule
+      (by norm_num) (by norm_num) (by norm_num) minus_pair_in_window]
+    let f : Fin 2 ↪ (Fin 5 ⊕ ℕ) := (Fin.castLEEmb (by decide : 2 ≤ 5)).trans Function.Embedding.inl
+    apply count_copies_le f
+    · intro i
+      fin_cases i <;> rfl
+    · refine ⟨0, 1, by norm_num, ?_, ?_⟩ <;> norm_num [Cut.support, minusCut]
+
+example : moduleDiagramMultiplicity fixtureModule fixtureQTame (plusCut 0, plusCut 2) = 1 := by
+  apply le_antisymm
+  · exact (multiplicity_le_mass (by norm_num) (by norm_num) (by norm_num)
+      plus_pair_in_window).trans_eq second_mass
+  · rw [moduleDiagramMultiplicity_eq_card_positiveScalarOccurrence fixtureModule
+      (by norm_num) (by norm_num) (by norm_num) plus_pair_in_window]
+    apply count_copies_le (⟨fun _ : Fin 1 => Sum.inl 2, fun _ _ _ => Subsingleton.elim _ _⟩)
+    · intro i
+      rfl
+    · refine ⟨1, 2, by norm_num, ?_, ?_⟩ <;> norm_num [Cut.support, plusCut]
+
+example : moduleDiagramMultiplicity fixtureModule fixtureQTame (minusCut 0, plusCut 0) = 0 := by
+  by_contra h
+  simpa using moduleDiagramMultiplicity_endpoints_lt fixtureModule fixtureQTame
+    (Nat.pos_of_ne_zero h)
 
 example {s t : ℝ} (hst : s < t) :
     structureMapLinear (SupportInterval.module (k := ℚ) (familySupport (.inl 4))
