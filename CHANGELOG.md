@@ -13,8 +13,9 @@ cross-version compatibility promise.
   For a left-bounded pointwise finite-dimensional real module,
   `leftBounded_pfd_multiplicity_eq_card` identifies, at every decorated cut pair, the canonical
   finite-birth multiplicity `moduleExtendedDiagramMultiplicity` with the cardinality of the
-  positive-width occurrence fibre of the selected scalar decomposition, both being zero at the
-  pairs seen by no strict rectangle cell and no finite birth cell.
+  positive-width occurrence fibre of the selected scalar decomposition. Both are zero at every
+  pair with death cut `infinityCut` whose birth cut lies in no finite decorated cell, and at
+  every pair with another death cut that lies in no strict rectangle cell.
   `exists_cutCell_birth_of_isLeftBounded` and `exists_rectangleCell_of_positiveScalarWidth`
   place the cuts of the occurrences in finite cells, from `not_mem_scalarSupport_of_isZero` and
   `birthCut_mem_cutCell_of_zero_left`. `leftBounded_pfd_multiplicity_pos_iff`,

@@ -12,7 +12,8 @@ For a left-bounded pointwise finite-dimensional module, the birth cut of every o
 of the selected scalar decomposition lies in a finite decorated cell. At every decorated
 cut pair, the canonical finite-birth multiplicity is the number of positive-width
 occurrences of the selected scalar decomposition with exactly that cut pair. Both sides
-vanish at the pairs seen by no strict rectangle and no finite birth cell.
+vanish at every pair with death cut `infinityCut` whose birth cut lies in no finite decorated
+cell, and at every pair with another death cut that lies in no strict rectangle cell.
 -/
 
 set_option autoImplicit false
