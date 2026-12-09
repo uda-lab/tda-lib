@@ -20,6 +20,8 @@ import TDA.Simplicial.GraphKruskal
 import TDA.Simplicial.GraphKruskalCut
 import TDA.Simplicial.GraphKruskalBarcode
 import TDA.Simplicial.GraphKruskalMST
+import TDA.Simplicial.CayleyPrufer
+import TDA.Simplicial.CayleyTree
 import TDA.Simplicial.BernsteinIntegral
 import TDA.Simplicial.GraphComponentCountPolynomial
 import TDA.Simplicial.Cone

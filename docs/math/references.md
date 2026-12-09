@@ -21,9 +21,9 @@ reviewed from digests. They are not complete reviews of every paper or future mi
 ## Rights profiles and intended acts
 
 The register contains metadata, links and original mathematical summaries. It does not
-redistribute articles, figures, supplements or third-party code, except for the previously
-identified software adaptation under its own license. Reading, limited quotation,
-AI-assisted research input/processing, local copies and repository reproduction are
+redistribute articles, figures, supplements or third-party code, except for the software
+adaptations identified below under their respective licenses. Reading, limited
+quotation, AI-assisted research input/processing, local copies and repository reproduction are
 separate acts. Training and bulk collection are outside the requested use; no permission
 for them is inferred. No jurisdictional copyright exception is relied on for clearance.
 
@@ -467,12 +467,36 @@ No academic affiliation/current institution or first-public/release date inferre
 declarations and changes, with attribution retained. The license grants code reuse under its notice,
 license and change requirements, not rights in other papers.
 
+<a id="ProofAtlas-Cayley"></a>
+### ProofAtlas — Cayley’s formula for labelled trees
+
+The [ProofAtlas formalization](https://www.proofatlas.ai/sources/cayley-tree-formula) at commit
+`f31d011b2b8860bfc9990007697b773f9bc96831`, file
+`AtlasKnownTheorems/CayleyTreeFormula/Basic.lean`, constructs the Prüfer equivalence by
+deleting the least leaf. `TDA.Simplicial.CayleyPrufer` adapts the encoding and decoding
+and their inverse laws to the pinned Mathlib. The source header credits Advameg, Inc.
+(© 2026). The pinned LICENSE grants Apache-2.0 (**AP2**). The port retains the header and
+identifies the modifications. The root [NOTICE](../../NOTICE) reproduces the upstream notice,
+and [LICENSE](../../LICENSE) supplies the license text.
+
 ## Existing declaration and proof mappings
 
 These mappings retain theorem numbers, conventions and explicit library extensions from
 the mathematical digests. Paper citation keys resolve to the manifestation cards above;
 software links resolve to immutable versions. A source reference is not a claim that its
 entire article or all its algorithms have been formalized.
+
+- Heinz Prüfer, “Neuer Beweis eines Satzes über Permutationen”, *Archiv der Mathematik und
+  Physik*, 3rd series **27** (1918), 142–144 (JFM 46.0106.04).
+  [St Andrews bibliography](https://mathshistory.st-andrews.ac.uk/Extras/Prufer_publications/).
+  The **digest-based** comparison uses the reproduction of p. 142 on MathOverflow. Its connected
+  networks on `m + 2` specified vertices with `m + 1` edges correspond to words of length `m`
+  in those labels. `TDA.Simplicial.CayleyPrufer` adapts [ProofAtlas](#ProofAtlas-Cayley).
+
+- Cooper, Frieze, Ince, Janson and Spencer, [arXiv:1208.5170v2](https://arxiv.org/pdf/1208.5170v2).
+  The **source-based** comparison uses the count immediately after (2.2) on p. 4. Its connected
+  graphs on `[k]` with `k - 1` edges are exactly the labelled trees in
+  `TDA.Simplicial.CayleyTree` for `k ≥ 1`. The singleton has one tree, with exponent zero in Lean.
 
 - [CB14-v3](#CB14-v3) — The [real interval decomposition note](real-interval-decomposition.md) explains the implemented `PModule.{u,0,u} k ℝ` scalar-sum and finite-observation results from their Lean declarations and proofs, with the attribution retained in #506 stated separately from that code/contract evidence. Primary-text comparison remains pending in [#506](https://github.com/uda-lab/tda-lib/issues/506); this is a digest-based account, not a new source match or full-proof certification.
 

@@ -1031,6 +1031,20 @@ with `triangle_edge_weights` and `triangleWeight_nonneg`, then proves the
 positive deaths and total `triangle_1_1_2`. See
 [finite H₀ lifetimes and spanning-tree weight](math/finite-h0-mst.md).
 
+For a fixed set of `k ≥ 1` vertex labels, there are `k ^ (k - 2)` simple trees.
+In `TDA.Simplicial.Graph`, `cayleyTree_count` counts the subtype of trees on `Fin k`,
+and `cayleyTree_count_finset` gives the same count for graphs on the elements of any
+`k`-element finset `S`. For `k = m + 2`, `cayleyPruferEquiv m` identifies these trees on
+`Fin (m + 2)` with words `Fin m → Fin (m + 2)`. Its `symm` assigns a tree to each word,
+and the two round-trip laws recover the original tree or word. The singleton has one tree.
+`completeGraphEdgeSetEquiv S` sends each subset of the complete graph’s edges to its
+spanning graph on `S` by `acceptedGraph` (`completeGraphEdgeSetEquiv_apply`).
+An edge belongs to the inverse image of a graph precisely when its value belongs to the graph’s
+edge set (`mem_completeGraphEdgeSetEquiv_symm`). Hence `cayleyTree_completeGraphEdgeSet_count`
+counts the subsets that give a tree. The specializations `cayleyTree_count_one`,
+`cayleyTree_count_two`, `cayleyTree_count_three` and `cayleyTree_count_four`
+give counts of 1, 1, 3 and 16, respectively.
+
 For a finite simple graph `G` on a nonempty vertex type, let `m` be its number of edges.
 For each edge subset `A`, let `κ(A)` count the connected components of `acceptedGraph G A`,
 including isolated vertices. In `TDA.Simplicial.Graph`, `componentCountContribution G A` is
@@ -3494,6 +3508,14 @@ both `s` and `t`; `persistenceImage_finrank_eq_scalar_crossing` is its strict ca
 naturally isomorphic modules have the same count, although their chosen index types may
 differ. See
 [crossing counts from structure-map ranks](math/real-interval-decomposition.md#crossing-counts-from-structure-map-ranks).
+
+`TDA.Persistence.PositiveScalarWidth M j` means that the support of the selected scalar
+occurrence `j` contains two real parameters `s < t`. `PositiveScalarOccurrence M p` is the
+subtype of those occurrences with exact decorated cut pair `p`, retaining their basis indices.
+For every pointwise finite-dimensional real module, `positiveScalarOccurrence_finite` proves
+each exact fibre finite and `positiveScalarOccurrences_countable` proves countability of the
+whole positive-width family. `not_positiveScalarWidth_of_subsingleton_support` excludes
+singleton supports from the positive-width family.
 
 `IntervalCompatibility` gives natural isomorphisms with the existing half-open
 interval modules and finite diagram realizations. Its `constructibleIso` result
