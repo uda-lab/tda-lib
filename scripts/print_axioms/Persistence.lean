@@ -9680,3 +9680,8 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.not_positiveScalarWidth_of_subsingleton_support
 #print axioms TDA.Persistence.positiveScalarOccurrence_finite
 #print axioms TDA.Persistence.positiveScalarOccurrences_countable
+#print axioms TDA.Persistence.RectangleMeasure.persistenceTailMeasureValue_eq_ncard_scalarBirthStrip
+#print axioms TDA.Persistence.RectangleMeasure.persistenceTailMeasureValue_self
+#print axioms TDA.Persistence.RectangleMeasure.scalarTail_eventually_eq_infiniteDeaths
+#print axioms TDA.Persistence.RectangleMeasure.essentialMeasureValue_eq_essentialScalarCount
+#print axioms TDA.Persistence.RectangleMeasure.moduleEssentialMultiplicity_eq_card_occurrences

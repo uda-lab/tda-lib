@@ -3497,6 +3497,16 @@ each exact fibre finite and `positiveScalarOccurrences_countable` proves countab
 whole positive-width family. `not_positiveScalarWidth_of_subsingleton_support` excludes
 singleton supports from the positive-width family.
 
+In `RectangleMeasure`, `persistenceTailMeasureValue_eq_ncard_scalarBirthStrip` counts the
+selected scalar occurrences with cut pairs in `tailRectangleCell a b c` for `a ≤ b < c`.
+Equal birth edges give zero by `persistenceTailMeasureValue_self`. On a fixed strip,
+`scalarTail_eventually_eq_infiniteDeaths` gives a threshold beyond which the surviving
+occurrence set equals the set of occurrences in the strip with infinite death.
+`essentialMeasureValue_eq_essentialScalarCount` identifies their number with the canonical
+essential strip content. For every decorated birth cut `ℓ ∈ cutCell a b`,
+`moduleEssentialMultiplicity_eq_card_occurrences` identifies the canonical
+essential multiplicity with `Nat.card (PositiveScalarOccurrence M (ℓ, infinityCut))`.
+
 `IntervalCompatibility` gives natural isomorphisms with the existing half-open
 interval modules and finite diagram realizations. Its `constructibleIso` result
 additionally assumes the existing constructibility predicate and
