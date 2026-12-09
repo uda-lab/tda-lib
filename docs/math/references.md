@@ -498,6 +498,21 @@ entire article or all its algorithms have been formalized.
   graphs on `[k]` with `k - 1` edges are exactly the labelled trees in
   `TDA.Simplicial.CayleyTree` for `k ≥ 1`. The singleton has one tree, with exponent zero in Lean.
 
+- Cooper, Frieze, Ince, Janson and Spencer, [arXiv:1208.5170v2](https://arxiv.org/pdf/1208.5170v2),
+  and James Allen Fill and J. Michael Steele, “Exact expectations of minimal spanning trees for
+  graphs with random edge weights” (manuscript dated April 13, 2004,
+  [author copy](https://www.ams.jhu.edu/~fill/papers/mst.pdf)). The **source-based** comparison
+  uses (2.1) of the first, `E(L_n) = ∫₀¹ E(κ(G_{n,p})) dp − 1` for the complete graph with
+  independent uniform `[0,1]` edge weights, and §2 (2), §4 (6) with the first paragraph of §5,
+  and the table on p. 6 of the second. `TDA.Simplicial.GraphKruskalIntegral` proves the
+  sample identity (2) of Fill–Steele for every connected finite simple graph with weights in
+  `[0,1]`, ties allowed. `TDA.Simplicial.UniformThresholdPattern` proves the threshold-pattern
+  probability `p^|A| (1−p)^(m−|A|)` described after (6), and
+  `TDA.Simplicial.GraphUniformExpectation` proves (2.1) for every connected finite simple graph;
+  the complete graph is a specialisation. The expected weights `1/2` and `3/4` for the complete
+  graphs on two and three vertices agree with the table. The Tutte-polynomial formula (1) of
+  Fill–Steele is not formalised.
+
 - [CB14-v3](#CB14-v3) — The [real interval decomposition note](real-interval-decomposition.md) explains the implemented `PModule.{u,0,u} k ℝ` scalar-sum and finite-observation results from their Lean declarations and proofs, with the attribution retained in #506 stated separately from that code/contract evidence. Primary-text comparison remains pending in [#506](https://github.com/uda-lab/tda-lib/issues/506); this is a digest-based account, not a new source match or full-proof certification.
 
 - [BOOS24-v3](#BOOS24-v3) — [Botnan–Oppermann–Oudot–Scoccola, *On the bottleneck stability of rank decompositions of multi-parameter persistence modules*, Proposition 5.1](https://arxiv.org/html/2208.00300v3#S5.SS1): `TDA.Persistence.GeneratedUpsetResolution` constructs the actual join-indexed resolution and proves ordinary projectivity, chain laws, and exactness at every lattice index via the simplex on active generator occurrences. `GeneratedUpsetProjectiveDimension` packages its canonical categorical projective resolution and proves the actual ordinary projective-dimension upper bound `m−1`. Repeated values retain their occurrence indices. Minimality and global-dimension results are not claimed; see [the proof exposition](generated-upset-resolution.md).

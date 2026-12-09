@@ -24,6 +24,10 @@ import TDA.Simplicial.CayleyPrufer
 import TDA.Simplicial.CayleyTree
 import TDA.Simplicial.BernsteinIntegral
 import TDA.Simplicial.GraphComponentCountPolynomial
+import TDA.Simplicial.GraphKruskalIntegral
+import TDA.Simplicial.UniformThresholdPattern
+import TDA.Simplicial.UniformThresholdComponents
+import TDA.Simplicial.GraphUniformExpectation
 import TDA.Simplicial.Cone
 import TDA.Simplicial.VertexMap
 import TDA.Simplicial.Contiguity
