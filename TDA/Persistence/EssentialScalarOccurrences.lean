@@ -66,7 +66,8 @@ theorem persistenceTailMeasureValue_self {a c : ℝ} (hac : a < c) :
   have heq := persistenceTailMeasureValue_add_image M (le_refl a) hac.le
   omega
 
-private theorem upper_nonempty_of_ne_infinityCut {d : Cut ℝ} (hd : d ≠ infinityCut) :
+/-- A real cut other than `infinityCut` has a nonempty upper part. -/
+theorem upper_nonempty_of_ne_infinityCut {d : Cut ℝ} (hd : d ≠ infinityCut) :
     d.upper.Nonempty := by
   by_contra h
   apply hd
