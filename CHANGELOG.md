@@ -16,11 +16,12 @@ cross-version compatibility promise.
   `not_positiveScalarWidth_of_subsingleton_support` excludes singleton supports.
 
 - `Graph.cayleyTree_count` counts labelled simple trees on `Fin k` for `k ≥ 1`,
-  using the Prüfer bijection `cayleyPruferEquiv` for two or more vertices.
+  using the word equivalence `cayleyPruferEquiv` for two or more vertices.
   `cayleyTree_count_finset` transports the count to any chosen vertex finset.
-  `completeGraphEdgeSetEquiv` and `cayleyTree_completeGraphEdgeSet_count` identify and
-  count its complete-graph edge subsets that span a tree. `completeGraphEdgeSetEquiv_apply` and
-  `mem_completeGraphEdgeSetEquiv_symm` describe both directions. `cayleyTree_count_one`,
+  `completeGraphEdgeSetEquiv` identifies all subsets of complete-graph edges with spanning graphs.
+  `cayleyTree_completeGraphEdgeSet_count` counts those that are trees.
+  `completeGraphEdgeSetEquiv_apply` and `mem_completeGraphEdgeSetEquiv_symm` describe both maps.
+  `cayleyTree_count_one`,
   `cayleyTree_count_two`, `cayleyTree_count_three` and `cayleyTree_count_four` give
   the first four counts, 1, 1, 3 and 16.
 

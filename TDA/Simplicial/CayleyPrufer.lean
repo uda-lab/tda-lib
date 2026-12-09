@@ -1980,34 +1980,14 @@ private theorem PruferState.liftedGraph_eq_edge_of_two {N : Nat} (S : PruferStat
       simp [SimpleGraph.edge_adj]
 
 private theorem edge_eq_edge_of_pair_finset_eq {N : Nat} (a b c d : Fin N)
-    (hab : a ≠ b) (_hcd : c ≠ d)
     (hset : ({a, b} : Finset (Fin N)) = {c, d}) :
     SimpleGraph.edge a b = SimpleGraph.edge c d := by
-  have ha : a = c ∨ a = d := by
-    have ha' : a ∈ ({c, d} : Finset (Fin N)) := by
-      rw [← hset]
-      simp
-    simpa using ha'
-  have hb : b = c ∨ b = d := by
-    have hb' : b ∈ ({c, d} : Finset (Fin N)) := by
-      rw [← hset]
-      simp
-    simpa using hb'
-  rcases ha with hac | had
-  · rcases hb with hbc | hbd
-    · subst a
-      subst b
-      exact False.elim (hab rfl)
-    · subst a
-      subst b
-      rfl
-  · rcases hb with hbc | hbd
-    · subst a
-      subst b
-      exact SimpleGraph.edge_comm d c
-    · subst a
-      subst b
-      exact False.elim (hab rfl)
+  have hp : Sym2.mk a b = Sym2.mk c d := by
+    apply SetLike.ext
+    intro x
+    rw [← Sym2.mem_toFinset, ← Sym2.mem_toFinset,
+      Sym2.toFinset_mk_eq, Sym2.toFinset_mk_eq, hset]
+  simp only [SimpleGraph.edge, hp]
 
 private theorem PruferDecodeState.finish_eq_graph_sup_liftedGraph_of_remaining_eq {N : Nat}
     (D : PruferDecodeState N) (hcard : Finset.card D.remaining = 2)
@@ -2017,14 +1997,11 @@ private theorem PruferDecodeState.finish_eq_graph_sup_liftedGraph_of_remaining_e
   rw [PruferState.liftedGraph_eq_edge_of_two S]
   congr 1
   apply edge_eq_edge_of_pair_finset_eq
-  · exact finalLeft_ne_finalRight D hcard
-  · intro h
-    exact (zero_ne_one (S.label.injective h))
-  · calc
-      ({finalLeft D hcard, finalRight D hcard} : Finset (Fin N)) = D.remaining := by
-        exact (remaining_eq_finalPair D hcard).symm
-      _ = S.labelFinset := hrem
-      _ = {S.label 0, S.label 1} := PruferState.labelFinset_two_eq S
+  calc
+    ({finalLeft D hcard, finalRight D hcard} : Finset (Fin N)) = D.remaining :=
+      (remaining_eq_finalPair D hcard).symm
+    _ = S.labelFinset := hrem
+    _ = {S.label 0, S.label 1} := PruferState.labelFinset_two_eq S
 
 private theorem pruferDecodeGraph_encode_eq {n : Nat} (T : LabeledTree (n + 2)) :
     pruferDecodeGraph (pruferEncode T) = T.1 := by
@@ -2058,7 +2035,8 @@ private theorem pruferEncode_decodeTree {n : Nat} (code : Fin n → Fin (n + 2))
     exact bot_sup_eq _
   · exact initialPruferState_labelStrictMono _
 
-/-- The Prüfer bijection between trees on `Fin (m + 2)` and words of length `m`. -/
+/-- An equivalence for counting labelled trees on `Fin (m + 2)` by words of length `m`
+in the same labels. -/
 noncomputable def cayleyPruferEquiv (m : ℕ) :
     {T : SimpleGraph (Fin (m + 2)) // T.IsTree} ≃ (Fin m → Fin (m + 2)) where
   toFun := pruferEncode

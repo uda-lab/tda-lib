@@ -486,13 +486,17 @@ the mathematical digests. Paper citation keys resolve to the manifestation cards
 software links resolve to immutable versions. A source reference is not a claim that its
 entire article or all its algorithms have been formalized.
 
-- [ProofAtlas](#ProofAtlas-Cayley) and [Prüfer (1918), p. 142](https://i.sstatic.net/WDvxyMwX.png).
-  `TDA.Simplicial.CayleyPrufer` matches Prüfer’s correspondence between connected networks on
-  `m + 2` specified vertices with `m + 1` edges and words of length `m` in their labels.
-  `TDA.Simplicial.CayleyTree` gives the labelled-tree count used by Cooper, Frieze, Ince,
-  Janson and Spencer immediately after [(2.2)](https://arxiv.org/pdf/1208.5170v2#page=4).
-  Their connected graphs with `k - 1` edges are exactly the trees on those `k ≥ 1` vertices.
-  The singleton has one tree, and natural subtraction gives exponent zero in Lean.
+- Heinz Prüfer, “Neuer Beweis eines Satzes über Permutationen”, *Archiv der Mathematik und
+  Physik*, 3rd series **27** (1918), 142–144 (JFM 46.0106.04).
+  [St Andrews bibliography](https://mathshistory.st-andrews.ac.uk/Extras/Prufer_publications/).
+  The **digest-based** comparison uses the reproduction of p. 142 on MathOverflow. Its connected
+  networks on `m + 2` specified vertices with `m + 1` edges correspond to words of length `m`
+  in those labels. `TDA.Simplicial.CayleyPrufer` adapts [ProofAtlas](#ProofAtlas-Cayley).
+
+- Cooper, Frieze, Ince, Janson and Spencer, [arXiv:1208.5170v2](https://arxiv.org/pdf/1208.5170v2).
+  The **source-based** comparison uses the count immediately after (2.2) on p. 4. Its connected
+  graphs on `[k]` with `k - 1` edges are exactly the labelled trees in
+  `TDA.Simplicial.CayleyTree` for `k ≥ 1`. The singleton has one tree, with exponent zero in Lean.
 
 - [CB14-v3](#CB14-v3) — The [real interval decomposition note](real-interval-decomposition.md) explains the implemented `PModule.{u,0,u} k ℝ` scalar-sum and finite-observation results from their Lean declarations and proofs, with the attribution retained in #506 stated separately from that code/contract evidence. Primary-text comparison remains pending in [#506](https://github.com/uda-lab/tda-lib/issues/506); this is a digest-based account, not a new source match or full-proof certification.
 

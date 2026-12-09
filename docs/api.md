@@ -1035,7 +1035,8 @@ For a fixed set of `k ≥ 1` vertex labels, there are `k ^ (k - 2)` simple trees
 In `TDA.Simplicial.Graph`, `cayleyTree_count` counts the subtype of trees on `Fin k`,
 and `cayleyTree_count_finset` gives the same count for graphs on the elements of any
 `k`-element finset `S`. For `k = m + 2`, `cayleyPruferEquiv m` identifies these trees on
-`Fin (m + 2)` with words `Fin m → Fin (m + 2)`. The singleton has one tree.
+`Fin (m + 2)` with words `Fin m → Fin (m + 2)`. Its `symm` assigns a tree to each word,
+and the two round-trip laws recover the original tree or word. The singleton has one tree.
 `completeGraphEdgeSetEquiv S` sends each subset of the complete graph’s edges to its
 spanning graph on `S` by `acceptedGraph` (`completeGraphEdgeSetEquiv_apply`).
 An edge belongs to the inverse image of a graph precisely when its value belongs to the graph’s
