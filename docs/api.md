@@ -1065,6 +1065,62 @@ $m+1$ layer means. For an edgeless graph,
 and `componentCountOracle_completeGraph_fin_three` evaluate the complete-graph oracles
 to $0$, $1/2$ and $3/4$, respectively.
 
+For a finite index type `E`, `uniformWeightMeasure E` is the product over `E` of Lebesgue
+measure restricted to $[0,1]$, a measure on `E → ℝ`: the law of independent uniform $[0,1]$
+weights. It is a probability measure for every finite `E`, the empty type included
+(`uniformWeightMeasure_isProbabilityMeasure`). `uniformWeightMeasure_pi` gives the mass of a box
+as the product of the Lebesgue measures of its sides intersected with $[0,1]$,
+`uniformWeightMeasure_cube` gives the cube $[0,1]^E$ mass one, and
+`ae_uniformWeightMeasure_mem_Icc` states that almost every weight function has all its values
+in $[0,1]$. `thresholdEdgePattern ω p` is the finite set of indices `e` with $ω(e) ≤ p$
+(`mem_thresholdEdgePattern`). The event that this pattern equals a given `A` is measurable
+jointly in $(ω,p)$ by `measurableSet_thresholdEdgePattern_prod` and at a fixed $p$ by
+`measurableSet_thresholdEdgePattern`. For $p ∈ [0,1]$, endpoints included, its intersection
+with the cube is the rectangle with sides $[0,p]$ on `A` and $(p,1]$ off `A`
+(`thresholdEdgePattern_eq_inter_cube`), and its probability is $p^{|A|}(1-p)^{|E|-|A|}$:
+`uniformWeightMeasure_thresholdEdgePattern` states this in the extended nonnegative reals and
+`uniformWeightMeasure_real_thresholdEdgePattern` in the reals.
+
+For a finite simple graph `G` with real edge weights `w`, `thresholdComponentExcess G w p` is
+the number of connected components of `weightThresholdGraph G w p` (all vertices, edges of
+weight $≤ p$) minus one, as a real number. It is at most $|V|-1$ by
+`thresholdComponentExcess_le` and, when the vertex type is nonempty, nonnegative by
+`thresholdComponentExcess_nonneg`.
+`intervalIntegral_zero_one_ite_lt` integrates the strict indicator $1_{p<a}$ over $p ∈ [0,1]$
+to $a$ for every $a ∈ [0,1]$. For a connected `G` whose weights all lie in $[0,1]$,
+`intervalIntegral_thresholdComponentExcess_eq_mst_weight` equates the integral of the excess
+over $p ∈ [0,1]$ with `spanningTreeWeight G w (kruskalGraph G w)`; tied weights are allowed.
+`weightThresholdGraph_eq_acceptedGraph_thresholdEdgePattern` identifies the threshold graph
+with `acceptedGraph G (thresholdEdgePattern w p)`, and
+`thresholdComponentExcess_eq_componentCountContribution` identifies the excess with the real
+cast of `componentCountContribution G (thresholdEdgePattern w p)`. The excess is jointly
+measurable in $(w,p)$ (`measurable_thresholdComponentExcess`) and integrable for the product of
+`uniformWeightMeasure G.edgeSet` with Lebesgue measure restricted to `Set.Ioc 0 1`
+(`integrable_thresholdComponentExcess`). For $p ∈ [0,1]$,
+`integral_thresholdComponentExcess_eq_eval_componentCountPolynomial` gives its expectation
+under `uniformWeightMeasure G.edgeSet` as the real evaluation of `componentCountPolynomial G`
+at $p$.
+
+Let `G` be connected and let its edge weights have the law `uniformWeightMeasure G.edgeSet`.
+`integral_mst_weight_eq_integral_thresholdComponentExcess` writes the expectation of
+`spanningTreeWeight G ω (kruskalGraph G ω)` as the integral over $p ∈ [0,1]$ of the expected
+threshold component excess, and `integral_mst_weight_eq_componentCountOracle` equates it with
+`(componentCountOracle G : ℝ)`; `integrable_mst_weight` gives integrability.
+`clampUnitWeight ω` clamps each coordinate to $[0,1]$ (`clampUnitWeight_nonneg`,
+`clampUnitWeight_le_one`, `clampUnitWeight_eq_self`), and `ae_clampUnitWeight_eq_self` states
+that it equals `ω` almost surely. With all vertices born at zero and coefficients in a field,
+`integral_totalPersistence_one_eq_componentCountOracle` equates the expectation of the sum of
+finite H₀ lifetimes of `edgeSetWeightFilter G (clampUnitWeight ω)` with
+`(componentCountOracle G : ℝ)`, and `integrable_totalPersistence_one` gives integrability.
+These statements use the caller's `Fintype G.edgeSet` instance. In
+`TDA.Simplicial.Graph.Examples`, `integral_mst_weight_completeGraph_fin_one`,
+`integral_mst_weight_completeGraph_fin_two` and `integral_mst_weight_completeGraph_fin_three`
+give expected minimum spanning tree weights $0$, $1/2$ and $3/4$ on the complete graphs with
+one, two and three vertices, and `integral_totalPersistence_one_completeGraph_fin_one`,
+`integral_totalPersistence_one_completeGraph_fin_two` and
+`integral_totalPersistence_one_completeGraph_fin_three` give the same values for the expected
+sums of finite H₀ lifetimes.
+
 `TDA.Persistence.Internal.bottomMapRank_zero` and
 `TDA.Persistence.Internal.incl_rank_congr` are internal utilities for zero-source
 and equal-endpoint homology-map rank calculations. `Internal.finitePart_add` and

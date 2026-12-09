@@ -155,6 +155,41 @@ cross-version compatibility promise.
   `componentCountOracle_completeGraph_fin_one`, `componentCountOracle_completeGraph_fin_two`
   and `componentCountOracle_completeGraph_fin_three` give $0$, $1/2$ and $3/4$.
 
+- `uniformWeightMeasure` is the law of independent uniform $[0,1]$ weights on a finite index
+  type: the product of Lebesgue measure restricted to $[0,1]$, a probability measure
+  (`uniformWeightMeasure_isProbabilityMeasure`) with box masses `uniformWeightMeasure_pi`,
+  cube mass `uniformWeightMeasure_cube` and almost sure cube membership
+  `ae_uniformWeightMeasure_mem_Icc`. `thresholdEdgePattern` collects the indices of weight at
+  most a threshold (`mem_thresholdEdgePattern`); its level events are measurable
+  (`measurableSet_thresholdEdgePattern_prod`, `measurableSet_thresholdEdgePattern`), meet the
+  cube in a rectangle (`thresholdEdgePattern_eq_inter_cube`) and have probability
+  $p^{|A|}(1-p)^{|E|-|A|}$ for $p ∈ [0,1]$ (`uniformWeightMeasure_thresholdEdgePattern`,
+  `uniformWeightMeasure_real_thresholdEdgePattern`).
+  `thresholdComponentExcess` is the number of connected components of a weight-threshold graph
+  minus one, with bounds `thresholdComponentExcess_nonneg` and `thresholdComponentExcess_le`.
+  `intervalIntegral_zero_one_ite_lt` integrates a strict indicator over $[0,1]$, and
+  `intervalIntegral_thresholdComponentExcess_eq_mst_weight` integrates the excess of a connected
+  graph with weights in $[0,1]$ to Kruskal's minimum spanning tree weight.
+  `weightThresholdGraph_eq_acceptedGraph_thresholdEdgePattern` and
+  `thresholdComponentExcess_eq_componentCountContribution` express the threshold graph and its
+  excess through the threshold edge pattern; `measurable_thresholdComponentExcess` and
+  `integrable_thresholdComponentExcess` give joint measurability and integrability, and
+  `integral_thresholdComponentExcess_eq_eval_componentCountPolynomial` gives the expectation at
+  a fixed threshold. For a connected finite graph with independent uniform $[0,1]$ edge
+  weights, `integral_mst_weight_eq_integral_thresholdComponentExcess` writes the expected
+  minimum spanning tree weight as the integral over $p ∈ [0,1]$ of the expected threshold
+  component excess, and `integral_mst_weight_eq_componentCountOracle` identifies it with the
+  real cast of `componentCountOracle`.
+  `integral_totalPersistence_one_eq_componentCountOracle` identifies the expected sum of
+  finite H₀ lifetimes on the weights clamped to $[0,1]$ by `clampUnitWeight` with the same cast
+  (`clampUnitWeight_nonneg`, `clampUnitWeight_le_one`, `clampUnitWeight_eq_self`,
+  `ae_clampUnitWeight_eq_self`); `integrable_mst_weight` and `integrable_totalPersistence_one`
+  give integrability. The complete-graph theorems `integral_mst_weight_completeGraph_fin_one`,
+  `integral_mst_weight_completeGraph_fin_two`, `integral_mst_weight_completeGraph_fin_three`,
+  `integral_totalPersistence_one_completeGraph_fin_one`,
+  `integral_totalPersistence_one_completeGraph_fin_two` and
+  `integral_totalPersistence_one_completeGraph_fin_three` give $0$, $1/2$ and $3/4$.
+
 - For field coefficients, `NormedBand.convolutionWitnessEquiv` identifies each band witness
   with a closed-ball convolution witness, with both equations at twice the radius.
   `convolutionDirectImageWitness` and `convolutionProperSupportDirectImageWitness` give the

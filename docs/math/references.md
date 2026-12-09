@@ -493,10 +493,27 @@ entire article or all its algorithms have been formalized.
   networks on `m + 2` specified vertices with `m + 1` edges correspond to words of length `m`
   in those labels. `TDA.Simplicial.CayleyPrufer` adapts [ProofAtlas](#ProofAtlas-Cayley).
 
-- Cooper, Frieze, Ince, Janson and Spencer, [arXiv:1208.5170v2](https://arxiv.org/pdf/1208.5170v2).
+- Cooper, Frieze, Ince, Janson and Spencer, “On the length of a random minimum spanning tree”,
+  [arXiv:1208.5170v2](https://arxiv.org/pdf/1208.5170v2).
   The **source-based** comparison uses the count immediately after (2.2) on p. 4. Its connected
   graphs on `[k]` with `k - 1` edges are exactly the labelled trees in
   `TDA.Simplicial.CayleyTree` for `k ≥ 1`. The singleton has one tree, with exponent zero in Lean.
+
+- Cooper, Frieze, Ince, Janson and Spencer, “On the length of a random minimum spanning tree”,
+  [arXiv:1208.5170v2](https://arxiv.org/pdf/1208.5170v2),
+  and James Allen Fill and J. Michael Steele, “Exact expectations of minimal spanning trees for
+  graphs with random edge weights” (manuscript dated April 13, 2004,
+  [author copy](https://www.ams.jhu.edu/~fill/papers/mst.pdf)). The **source-based** comparison
+  uses (2.1) of the first, `E(L_n) = ∫₀¹ E(κ(G_{n,p})) dp − 1` for the complete graph with
+  independent uniform `[0,1]` edge weights, and §2 (2), §4 (6) with the first paragraph of §5,
+  and the table on p. 6 of the second. `TDA.Simplicial.GraphKruskalIntegral` proves the
+  sample identity (2) of Fill–Steele for every connected finite simple graph with weights in
+  `[0,1]`, ties allowed. `TDA.Simplicial.UniformThresholdPattern` proves the threshold-pattern
+  probability `p^|A| (1−p)^(m−|A|)` described after (6), and
+  `TDA.Simplicial.GraphUniformExpectation` proves (2.1) for every connected finite simple graph;
+  the complete graph is a specialisation. The expected weights `1/2` and `3/4` for the complete
+  graphs on two and three vertices agree with the table. The Tutte-polynomial formula (1) of
+  Fill–Steele is not formalised.
 
 - [CB14-v3](#CB14-v3) — The [real interval decomposition note](real-interval-decomposition.md) explains the implemented `PModule.{u,0,u} k ℝ` scalar-sum and finite-observation results from their Lean declarations and proofs, with the attribution retained in #506 stated separately from that code/contract evidence. Primary-text comparison remains pending in [#506](https://github.com/uda-lab/tda-lib/issues/506); this is a digest-based account, not a new source match or full-proof certification.
 
