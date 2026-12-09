@@ -1031,6 +1031,20 @@ with `triangle_edge_weights` and `triangleWeight_nonneg`, then proves the
 positive deaths and total `triangle_1_1_2`. See
 [finite H₀ lifetimes and spanning-tree weight](math/finite-h0-mst.md).
 
+For a fixed set of `k ≥ 1` vertex labels, there are `k ^ (k - 2)` simple trees.
+In `TDA.Simplicial.Graph`, `cayleyTree_count` counts the subtype of trees on `Fin k`,
+and `cayleyTree_count_finset` gives the same count for graphs on the elements of any
+`k`-element finset `S`. For `k = m + 2`, `cayleyPruferEquiv m` identifies these trees on
+`Fin (m + 2)` with words `Fin m → Fin (m + 2)`. Its `symm` assigns a tree to each word,
+and the two round-trip laws recover the original tree or word. The singleton has one tree.
+`completeGraphEdgeSetEquiv S` sends each subset of the complete graph’s edges to its
+spanning graph on `S` by `acceptedGraph` (`completeGraphEdgeSetEquiv_apply`).
+An edge belongs to the inverse image of a graph precisely when its value belongs to the graph’s
+edge set (`mem_completeGraphEdgeSetEquiv_symm`). Hence `cayleyTree_completeGraphEdgeSet_count`
+counts the subsets that give a tree. The specializations `cayleyTree_count_one`,
+`cayleyTree_count_two`, `cayleyTree_count_three` and `cayleyTree_count_four`
+give counts of 1, 1, 3 and 16, respectively.
+
 `TDA.Persistence.Internal.bottomMapRank_zero` and
 `TDA.Persistence.Internal.incl_rank_congr` are internal utilities for zero-source
 and equal-endpoint homology-map rank calculations. `Internal.finitePart_add` and

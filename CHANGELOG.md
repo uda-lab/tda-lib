@@ -15,6 +15,16 @@ cross-version compatibility promise.
   `positiveScalarOccurrences_countable` proves countability of the whole positive-width family.
   `not_positiveScalarWidth_of_subsingleton_support` excludes singleton supports.
 
+- `Graph.cayleyTree_count` counts labelled simple trees on `Fin k` for `k ≥ 1`,
+  using the word equivalence `cayleyPruferEquiv` for two or more vertices.
+  `cayleyTree_count_finset` transports the count to any chosen vertex finset.
+  `completeGraphEdgeSetEquiv` identifies all subsets of complete-graph edges with spanning graphs.
+  `cayleyTree_completeGraphEdgeSet_count` counts those that are trees.
+  `completeGraphEdgeSetEquiv_apply` and `mem_completeGraphEdgeSetEquiv_symm` describe both maps.
+  `cayleyTree_count_one`,
+  `cayleyTree_count_two`, `cayleyTree_count_three` and `cayleyTree_count_four` give
+  the first four counts, 1, 1, 3 and 16.
+
 - `finiteUpsetSupport` and `finiteUpsetModule` define the upper set and its indicator module for
   finite indexed families over a ring. For nonempty finite coordinate-birth families in positive
   dimension over a field,
