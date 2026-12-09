@@ -9702,3 +9702,6 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.leftBounded_pfd_multiplicity_pos_iff
 #print axioms TDA.Persistence.le_cutEndpoint_birth_of_positiveScalarOccurrence
 #print axioms TDA.Persistence.positiveScalarOccurrence_card_eq_of_iso
+#print axioms TDA.Persistence.LeftBoundedMultiplicityExamples.constant_not_isLeftBounded
+#print axioms TDA.Persistence.LeftBoundedMultiplicityExamples.constant_multiplicity_ne_card
+#print axioms TDA.Persistence.FiniteConstructibleExamples.twisted_nonidentity_positiveOccurrence_card_eq
