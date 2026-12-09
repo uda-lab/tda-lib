@@ -1,4 +1,5 @@
-import TDA.Persistence.EssentialScalarOccurrences
+import TDA.Persistence.LeftBoundedMultiplicity
+import TDA.Persistence.ScalarOccurrencePresentation
 
 /-!
 # Essential scalar occurrence fixtures
@@ -6,6 +7,8 @@ import TDA.Persistence.EssentialScalarOccurrences
 The module has two copies of `[0,2)`, one `(0,2]`, one `[0,∞)`, the singleton
 `{0}`, two copies of `[−2,∞)`, and one `[n,n+1)` for each integer `n ≥ 3`.
 Two-point ranks give its tail counts and distinguish the two essential births.
+The module is left bounded, and its canonical multiplicity at every decorated cut pair is the
+number of source summands with that support and at least two parameters.
 -/
 
 set_option autoImplicit false
@@ -291,5 +294,347 @@ example :
     simp [births, Ne.symm hne]
   · rw [hcount (by norm_num [cutCell, minusCut] : minusCut (-2) ∈ cutCell (-3 : ℝ) 0)]
     simp [births, hne]
+
+private abbrev fixtureQTame : fixtureModule.QTame :=
+  PModule.qTame_of_finiteDimensional fixtureModule (fun _ => inferInstance)
+
+private theorem finiteSupport_of_lt_two {j : Fin 7} (h : j.val < 2) :
+    finiteSupport j = Set.Ico 0 2 := by
+  simp [finiteSupport, h]
+
+private theorem finiteSupport_two {j : Fin 7} (h : j.val = 2) :
+    finiteSupport j = Set.Ioc 0 2 := by
+  simp [finiteSupport, h]
+
+private theorem finiteSupport_three {j : Fin 7} (h : j.val = 3) :
+    finiteSupport j = Set.Ici 0 := by
+  simp [finiteSupport, h]
+
+private theorem finiteSupport_four {j : Fin 7} (h : j.val = 4) :
+    finiteSupport j = {0} := by
+  simp [finiteSupport, h]
+
+private theorem finiteSupport_ge_five {j : Fin 7} (h : 5 ≤ j.val) :
+    finiteSupport j = Set.Ici (-2) := by
+  have h1 : ¬ j.val < 2 := by omega
+  have h2 : ¬ j.val = 2 := by omega
+  have h3 : ¬ j.val = 3 := by omega
+  have h4 : ¬ j.val = 4 := by omega
+  simp [finiteSupport, h1, h2, h3, h4]
+
+/-- Every finite support contains a parameter below `3`, so it differs from every tail support. -/
+private theorem finiteSupport_exists_lt (j : Fin 7) : ∃ x ∈ finiteSupport j, x < 3 := by
+  rcases (by omega : j.val < 2 ∨ j.val = 2 ∨ j.val = 3 ∨ j.val = 4 ∨ 5 ≤ j.val) with
+    h | h | h | h | h
+  · exact ⟨0, by rw [finiteSupport_of_lt_two h]; norm_num, by norm_num⟩
+  · exact ⟨1, by rw [finiteSupport_two h]; norm_num, by norm_num⟩
+  · exact ⟨0, by rw [finiteSupport_three h]; norm_num, by norm_num⟩
+  · exact ⟨0, by rw [finiteSupport_four h]; norm_num, by norm_num⟩
+  · exact ⟨0, by rw [finiteSupport_ge_five h]; norm_num, by norm_num⟩
+
+private theorem set_ne_of_mem_iff {A B : Set ℝ} (x : ℝ) (h : ¬(x ∈ A ↔ x ∈ B)) : A ≠ B := by
+  rintro rfl
+  exact h Iff.rfl
+
+/-- The five finite supports `[0,2)`, `(0,2]`, `[0,∞)`, `{0}` and `[−2,∞)` are pairwise
+different. -/
+private theorem support_shapes_ne :
+    Set.Ico (0 : ℝ) 2 ≠ Set.Ioc 0 2 ∧ Set.Ico (0 : ℝ) 2 ≠ Set.Ici 0 ∧
+      Set.Ico (0 : ℝ) 2 ≠ {0} ∧ Set.Ico (0 : ℝ) 2 ≠ Set.Ici (-2) ∧
+      Set.Ioc (0 : ℝ) 2 ≠ Set.Ici 0 ∧ Set.Ioc (0 : ℝ) 2 ≠ {0} ∧
+      Set.Ioc (0 : ℝ) 2 ≠ Set.Ici (-2) ∧ Set.Ici (0 : ℝ) ≠ {0} ∧
+      Set.Ici (0 : ℝ) ≠ Set.Ici (-2) ∧ ({0} : Set ℝ) ≠ Set.Ici (-2) :=
+  ⟨set_ne_of_mem_iff 0 (by norm_num), set_ne_of_mem_iff 2 (by norm_num),
+    set_ne_of_mem_iff 1 (by norm_num), set_ne_of_mem_iff (-1) (by norm_num),
+    set_ne_of_mem_iff 0 (by norm_num), set_ne_of_mem_iff 2 (by norm_num),
+    set_ne_of_mem_iff (-1) (by norm_num), set_ne_of_mem_iff 1 (by norm_num),
+    set_ne_of_mem_iff (-1) (by norm_num), set_ne_of_mem_iff 1 (by norm_num)⟩
+
+private theorem finiteSupport_eq_Ico_iff (j : Fin 7) :
+    finiteSupport j = Set.Ico 0 2 ↔ j.val < 2 := by
+  obtain ⟨n12, n13, n14, n15, -⟩ := support_shapes_ne
+  refine ⟨fun h => ?_, finiteSupport_of_lt_two⟩
+  by_contra hj
+  rcases (by omega : j.val = 2 ∨ j.val = 3 ∨ j.val = 4 ∨ 5 ≤ j.val) with h2 | h3 | h4 | h5
+  · exact n12 (h.symm.trans (finiteSupport_two h2))
+  · exact n13 (h.symm.trans (finiteSupport_three h3))
+  · exact n14 (h.symm.trans (finiteSupport_four h4))
+  · exact n15 (h.symm.trans (finiteSupport_ge_five h5))
+
+private theorem finiteSupport_eq_Ioc_iff (j : Fin 7) :
+    finiteSupport j = Set.Ioc 0 2 ↔ j.val = 2 := by
+  obtain ⟨n12, -, -, -, n23, n24, n25, -⟩ := support_shapes_ne
+  refine ⟨fun h => ?_, finiteSupport_two⟩
+  by_contra hj
+  rcases (by omega : j.val < 2 ∨ j.val = 3 ∨ j.val = 4 ∨ 5 ≤ j.val) with h1 | h3 | h4 | h5
+  · exact n12 ((finiteSupport_of_lt_two h1).symm.trans h)
+  · exact n23 (h.symm.trans (finiteSupport_three h3))
+  · exact n24 (h.symm.trans (finiteSupport_four h4))
+  · exact n25 (h.symm.trans (finiteSupport_ge_five h5))
+
+private theorem finiteSupport_eq_Ici_zero_iff (j : Fin 7) :
+    finiteSupport j = Set.Ici 0 ↔ j.val = 3 := by
+  obtain ⟨-, n13, -, -, n23, -, -, n34, n35, -⟩ := support_shapes_ne
+  refine ⟨fun h => ?_, finiteSupport_three⟩
+  by_contra hj
+  rcases (by omega : j.val < 2 ∨ j.val = 2 ∨ j.val = 4 ∨ 5 ≤ j.val) with h1 | h2 | h4 | h5
+  · exact n13 ((finiteSupport_of_lt_two h1).symm.trans h)
+  · exact n23 ((finiteSupport_two h2).symm.trans h)
+  · exact n34 (h.symm.trans (finiteSupport_four h4))
+  · exact n35 (h.symm.trans (finiteSupport_ge_five h5))
+
+private theorem finiteSupport_eq_Ici_neg_two_iff (j : Fin 7) :
+    finiteSupport j = Set.Ici (-2) ↔ 5 ≤ j.val := by
+  obtain ⟨-, -, -, n15, -, -, n25, -, n35, n45⟩ := support_shapes_ne
+  refine ⟨fun h => ?_, finiteSupport_ge_five⟩
+  by_contra hj
+  rcases (by omega : j.val < 2 ∨ j.val = 2 ∨ j.val = 3 ∨ j.val = 4) with h1 | h2 | h3 | h4
+  · exact n15 ((finiteSupport_of_lt_two h1).symm.trans h)
+  · exact n25 ((finiteSupport_two h2).symm.trans h)
+  · exact n35 ((finiteSupport_three h3).symm.trans h)
+  · exact n45 ((finiteSupport_four h4).symm.trans h)
+
+/-- A tail support `[n+3,n+4)` differs from every set containing a parameter below `3`. -/
+private theorem fixtureSupport_inr_ne {n : ℕ} {A : Set ℝ} {x : ℝ} (hx : x ∈ A) (hlt : x < 3) :
+    fixtureSupport (Sum.inr n) ≠ A := by
+  intro h
+  subst h
+  have h3 : (n : ℝ) + 3 ≤ x := hx.1
+  have hn : (0 : ℝ) ≤ n := n.cast_nonneg
+  linarith
+
+private theorem fixtureSupport_eq_Ico_iff (i : Fin 7 ⊕ ℕ) :
+    fixtureSupport i = Set.Ico 0 2 ↔ i ∈ ({Sum.inl 0, Sum.inl 1} : Set (Fin 7 ⊕ ℕ)) := by
+  rcases i with j | n
+  · have hj : ∀ j : Fin 7, j.val < 2 ↔ j = 0 ∨ j = 1 := by decide
+    exact (finiteSupport_eq_Ico_iff j).trans ((hj j).trans (by simp))
+  · exact ⟨fun h => absurd h (fixtureSupport_inr_ne (x := 0) (by norm_num) (by norm_num)),
+      fun h => by simp at h⟩
+
+private theorem fixtureSupport_eq_Ioc_iff (i : Fin 7 ⊕ ℕ) :
+    fixtureSupport i = Set.Ioc 0 2 ↔ i ∈ ({Sum.inl 2} : Set (Fin 7 ⊕ ℕ)) := by
+  rcases i with j | n
+  · have hj : ∀ j : Fin 7, j.val = 2 ↔ j = 2 := by decide
+    exact (finiteSupport_eq_Ioc_iff j).trans ((hj j).trans (by simp))
+  · exact ⟨fun h => absurd h (fixtureSupport_inr_ne (x := 1) (by norm_num) (by norm_num)),
+      fun h => by simp at h⟩
+
+private theorem fixtureSupport_eq_Ici_zero_iff (i : Fin 7 ⊕ ℕ) :
+    fixtureSupport i = Set.Ici 0 ↔ i ∈ ({Sum.inl 3} : Set (Fin 7 ⊕ ℕ)) := by
+  rcases i with j | n
+  · have hj : ∀ j : Fin 7, j.val = 3 ↔ j = 3 := by decide
+    exact (finiteSupport_eq_Ici_zero_iff j).trans ((hj j).trans (by simp))
+  · exact ⟨fun h => absurd h (fixtureSupport_inr_ne (x := 0) (by norm_num) (by norm_num)),
+      fun h => by simp at h⟩
+
+private theorem fixtureSupport_eq_Ici_neg_two_iff (i : Fin 7 ⊕ ℕ) :
+    fixtureSupport i = Set.Ici (-2) ↔
+      i ∈ ({Sum.inl 5, Sum.inl 6} : Set (Fin 7 ⊕ ℕ)) := by
+  rcases i with j | n
+  · have hj : ∀ j : Fin 7, 5 ≤ j.val ↔ j = 5 ∨ j = 6 := by decide
+    exact (finiteSupport_eq_Ici_neg_two_iff j).trans ((hj j).trans (by simp))
+  · exact ⟨fun h => absurd h (fixtureSupport_inr_ne (x := 0) (by norm_num) (by norm_num)),
+      fun h => by simp at h⟩
+
+private theorem fixtureSupport_eq_tail_iff (m : ℕ) (i : Fin 7 ⊕ ℕ) :
+    fixtureSupport i = Set.Ico ((m : ℝ) + 3) ((m : ℝ) + 4) ↔
+      i ∈ ({Sum.inr m} : Set (Fin 7 ⊕ ℕ)) := by
+  rcases i with j | n
+  · refine ⟨fun h => ?_, fun h => by simp at h⟩
+    obtain ⟨x, hx, hlt⟩ := finiteSupport_exists_lt j
+    have hx' : x ∈ fixtureSupport (Sum.inl j) := hx
+    rw [h] at hx'
+    have h3 : (m : ℝ) + 3 ≤ x := hx'.1
+    have hm : (0 : ℝ) ≤ m := m.cast_nonneg
+    linarith
+  · refine ⟨fun h => ?_, fun h => ?_⟩
+    · have h3 : (n : ℝ) + 3 ∈ fixtureSupport (Sum.inr n) := ⟨le_rfl, by linarith⟩
+      have h4 : (m : ℝ) + 3 ∈ fixtureSupport (Sum.inr n) := by
+        rw [h]
+        exact ⟨le_rfl, by linarith⟩
+      rw [h] at h3
+      have e1 : (m : ℝ) ≤ n := by linarith [h3.1]
+      have e2 : (n : ℝ) ≤ m := by linarith [h4.1]
+      have hnm : n = m := le_antisymm (by exact_mod_cast e2) (by exact_mod_cast e1)
+      subst hnm
+      exact Set.mem_singleton _
+    · obtain rfl := Sum.inr.inj (Set.mem_singleton_iff.mp h)
+      rfl
+
+/-- Every parameter of a support of the fixture is at least `-2`. -/
+private theorem neg_two_le_of_mem_fixtureSupport {i : Fin 7 ⊕ ℕ} {x : ℝ}
+    (hx : x ∈ fixtureSupport i) : -2 ≤ x := by
+  rcases i with j | n
+  · change x ∈ finiteSupport j at hx
+    unfold finiteSupport at hx
+    split_ifs at hx
+    · exact le_trans (by norm_num) (Set.mem_Ico.mp hx).1
+    · exact le_trans (by norm_num) (Set.mem_Ioc.mp hx).1.le
+    · exact le_trans (by norm_num) (Set.mem_Ici.mp hx)
+    · rw [Set.mem_singleton_iff.mp hx]
+      norm_num
+    · exact Set.mem_Ici.mp hx
+  · have hn : (0 : ℝ) ≤ n := n.cast_nonneg
+    have h3 : (n : ℝ) + 3 ≤ x := hx.1
+    linarith
+
+private theorem fixtureSupport_nonempty (i : Fin 7 ⊕ ℕ) : (fixtureSupport i).Nonempty := by
+  cases i with
+  | inl j =>
+    obtain ⟨x, hx, -⟩ := finiteSupport_exists_lt j
+    exact ⟨x, hx⟩
+  | inr n => exact ⟨(n : ℝ) + 3, le_rfl, by linarith⟩
+
+/-- The fibres of the fixture vanish below `-2`, since no support contains such a parameter. -/
+private theorem fixture_isLeftBounded : fixtureModule.IsLeftBounded := by
+  refine ⟨-2, fun t ht => ?_⟩
+  have hnot : ∀ i, t ∉ fixtureSupport i := fun i hi =>
+    (not_le.mpr ht) (neg_two_le_of_mem_fixtureSupport hi)
+  refine ModuleCat.isZero_iff_subsingleton.mpr ⟨fun x y => ?_⟩
+  apply DFinsupp.ext
+  intro i
+  apply Subtype.ext
+  exact (SupportInterval.val_eq_zero _ (hnot i) _).trans
+    (SupportInterval.val_eq_zero _ (hnot i) _).symm
+
+/-- The canonical multiplicity of the fixture at a decorated cut pair is the number of
+summands whose support is the support of the pair and contains two parameters `s < t`. -/
+private theorem fixture_multiplicity_eq_card_summands (p : Cut ℝ × Cut ℝ) :
+    moduleExtendedDiagramMultiplicity fixtureModule fixtureQTame p =
+      Nat.card {i : Fin 7 ⊕ ℕ // fixtureSupport i = Cut.support p.1 p.2 ∧
+        ∃ s t : ℝ, s < t ∧ s ∈ fixtureSupport i ∧ t ∈ fixtureSupport i} :=
+  (leftBounded_pfd_multiplicity_eq_card fixtureModule fixture_isLeftBounded p).trans
+    (positiveScalarOccurrence_card_eq_card_family fixtureModule fixtureSupport
+      fixtureSupport_ordConnected fixtureSupport_nonempty (Iso.refl _) p)
+
+/-- The summands with a given support `S` that contains two parameters are indexed by the
+set of indices whose support is `S`. -/
+private theorem fixture_card_summands {S : Set ℝ} {T : Set (Fin 7 ⊕ ℕ)}
+    (hS : ∀ i, fixtureSupport i = S ↔ i ∈ T) (h2 : ∃ s t : ℝ, s < t ∧ s ∈ S ∧ t ∈ S) :
+    Nat.card {i : Fin 7 ⊕ ℕ // fixtureSupport i = S ∧
+      ∃ s t : ℝ, s < t ∧ s ∈ fixtureSupport i ∧ t ∈ fixtureSupport i} = T.ncard := by
+  obtain ⟨s, t, hst, hs, ht⟩ := h2
+  rw [← Nat.card_coe_set_eq]
+  refine Nat.card_congr (Equiv.subtypeEquivRight fun i => ⟨fun h => (hS i).mp h.1, fun h => ?_⟩)
+  have hi := (hS i).mpr h
+  exact ⟨hi, s, t, hst, by rw [hi]; exact hs, by rw [hi]; exact ht⟩
+
+private theorem cutSupport_minus_minus (a b : ℝ) :
+    Cut.support (minusCut a) (minusCut b) = Set.Ico a b := rfl
+
+private theorem cutSupport_plus_plus (a b : ℝ) :
+    Cut.support (plusCut a) (plusCut b) = Set.Ioc a b := rfl
+
+private theorem cutSupport_minus_infinity (a : ℝ) :
+    Cut.support (minusCut a) infinityCut = Set.Ici a := by
+  ext x
+  exact ⟨fun h => h.1, fun h => ⟨h, mem_lower_infinityCut x⟩⟩
+
+private theorem cutSupport_minus_plus (a : ℝ) :
+    Cut.support (minusCut a) (plusCut a) = {a} := by
+  ext x
+  constructor
+  · rintro ⟨h1, h2⟩
+    exact le_antisymm (show x ≤ a from h2) (show a ≤ x from h1)
+  · rintro rfl
+    exact ⟨show x ≤ x from le_rfl, show x ≤ x from le_rfl⟩
+
+private theorem fixture_multiplicity_minus_zero_two :
+    moduleExtendedDiagramMultiplicity fixtureModule fixtureQTame (minusCut 0, minusCut 2) = 2 := by
+  rw [fixture_multiplicity_eq_card_summands, cutSupport_minus_minus]
+  exact (fixture_card_summands fixtureSupport_eq_Ico_iff
+    ⟨0, 1, by norm_num, by norm_num, by norm_num⟩).trans (Set.ncard_pair (by decide))
+
+/-- The repeated finite interval `[0,2)` has multiplicity two. -/
+example : moduleExtendedDiagramMultiplicity fixtureModule fixtureQTame
+    (minusCut 0, minusCut 2) = 2 :=
+  fixture_multiplicity_minus_zero_two
+
+/-- The interval `(0,2]`, with open birth and closed death, has multiplicity one. -/
+example : moduleExtendedDiagramMultiplicity fixtureModule fixtureQTame
+    (plusCut 0, plusCut 2) = 1 := by
+  rw [fixture_multiplicity_eq_card_summands, cutSupport_plus_plus]
+  exact (fixture_card_summands fixtureSupport_eq_Ioc_iff
+    ⟨1, 2, by norm_num, by norm_num, by norm_num⟩).trans (Set.ncard_singleton _)
+
+/-- The essential intervals `[-2,∞)` (two copies) and `[0,∞)` have death cut `infinityCut`. -/
+example : moduleExtendedDiagramMultiplicity fixtureModule fixtureQTame
+      (minusCut (-2), infinityCut) = 2 ∧
+    moduleExtendedDiagramMultiplicity fixtureModule fixtureQTame
+      (minusCut 0, infinityCut) = 1 := by
+  constructor
+  · rw [fixture_multiplicity_eq_card_summands, cutSupport_minus_infinity]
+    exact (fixture_card_summands fixtureSupport_eq_Ici_neg_two_iff
+      ⟨-2, -1, by norm_num, by norm_num, by norm_num⟩).trans (Set.ncard_pair (by decide))
+  · rw [fixture_multiplicity_eq_card_summands, cutSupport_minus_infinity]
+    exact (fixture_card_summands fixtureSupport_eq_Ici_zero_iff
+      ⟨0, 1, by norm_num, by norm_num, by norm_num⟩).trans (Set.ncard_singleton _)
+
+/-- The singleton `{0}` has support `{0}` at the pair `(minusCut 0, plusCut 0)`, but no summand
+has two parameters, so the multiplicity is zero. -/
+example : moduleExtendedDiagramMultiplicity fixtureModule fixtureQTame
+    (minusCut 0, plusCut 0) = 0 := by
+  rw [fixture_multiplicity_eq_card_summands, cutSupport_minus_plus]
+  refine Nat.card_eq_zero.mpr (Or.inl ⟨fun ⟨i, h, s, t, hst, hs, ht⟩ => ?_⟩)
+  rw [h] at hs ht
+  exact hst.ne ((Set.mem_singleton_iff.mp hs).trans (Set.mem_singleton_iff.mp ht).symm)
+
+/-- The singleton summand `{0}` is retained in the selected scalar decomposition. -/
+example : ∃ j : RealIntervalDecomposition.ScalarIndex fixtureModule,
+    RealIntervalDecomposition.scalarSupport fixtureModule j = {0} := by
+  obtain ⟨σ, hσ⟩ := AlgebraicFamily.exists_equiv_support_of_iso_of_iso fixtureSupport
+    fixtureSupport_ordConnected fixtureSupport_nonempty
+    (RealIntervalDecomposition.scalarSupport fixtureModule)
+    (RealIntervalDecomposition.scalarSupport_ordConnected fixtureModule)
+    (RealIntervalDecomposition.scalarSupport_nonempty fixtureModule)
+    (Iso.refl _) (RealIntervalDecomposition.scalarIso fixtureModule).symm
+  refine ⟨σ (Sum.inl 4), ?_⟩
+  rw [hσ]
+  exact finiteSupport_four (j := 4) (by decide)
+
+/-- The tail intervals `[n+3,n+4)` give one occurrence at each of infinitely many pairs, with
+unbounded deaths. -/
+example (n : ℕ) : moduleExtendedDiagramMultiplicity fixtureModule fixtureQTame
+    (minusCut ((n : ℝ) + 3), minusCut ((n : ℝ) + 4)) = 1 := by
+  rw [fixture_multiplicity_eq_card_summands, cutSupport_minus_minus]
+  exact (fixture_card_summands (fixtureSupport_eq_tail_iff n)
+    ⟨(n : ℝ) + 3, (n : ℝ) + 7 / 2, by linarith, ⟨le_rfl, by linarith⟩,
+      ⟨by linarith, by linarith⟩⟩).trans (Set.ncard_singleton _)
+
+/-- On the essential strip, the rank-side count of births agrees with the count of source
+summands with the corresponding essential support. -/
+example {birth : Cut ℝ} (hb : birth ∈ cutCell (-3 : ℝ) 0) :
+    births.count birth =
+      Nat.card {i : Fin 7 ⊕ ℕ // fixtureSupport i = Cut.support birth infinityCut ∧
+        ∃ s t : ℝ, s < t ∧ s ∈ fixtureSupport i ∧ t ∈ fixtureSupport i} :=
+  calc births.count birth
+      = moduleEssentialMultiplicity fixtureModule fixtureQTame birth :=
+        (fixture_multiplicity birth hb).symm
+    _ = moduleExtendedDiagramMultiplicity fixtureModule fixtureQTame (birth, infinityCut) :=
+        (moduleExtendedDiagramMultiplicity_infinity fixtureModule fixtureQTame birth).symm
+    _ = _ := fixture_multiplicity_eq_card_summands (birth, infinityCut)
+
+/-- The four-rank formula gives the rectangle count of the fixture around the pair
+`(minusCut 0, minusCut 2)`. -/
+private theorem fixture_first_mass :
+    persistenceMeasureValue fixtureModule (a := -1) (b := 0) (c := 1) (d := 2)
+      (by norm_num) (by norm_num) (by norm_num) = 2 := by
+  have h := persistenceMeasureValue_four_rank fixtureModule (a := -1) (b := 0) (c := 1)
+    (d := 2) (by norm_num) (by norm_num) (by norm_num)
+  have h₁ := fixture_base_strict_rank 0 1 (by norm_num) (by norm_num)
+  have h₂ := fixture_base_strict_rank (-1) 1 (by norm_num) (by norm_num)
+  have h₃ := fixture_base_strict_rank 0 2 (by norm_num) (by norm_num)
+  have h₄ := fixture_base_strict_rank (-1) 2 (by norm_num) (by norm_num)
+  rw [card_finiteSupport_crossing] at h₁ h₂ h₃ h₄
+  norm_num at h₁ h₂ h₃ h₄
+  omega
+
+/-- The canonical multiplicity at a finite-death pair agrees with the rectangle count. -/
+example : moduleExtendedDiagramMultiplicity fixtureModule fixtureQTame
+    (minusCut 0, minusCut 2) =
+      persistenceMeasureValue fixtureModule (a := -1) (b := 0) (c := 1) (d := 2)
+        (by norm_num) (by norm_num) (by norm_num) := by
+  rw [fixture_first_mass]
+  exact fixture_multiplicity_minus_zero_two
 
 end TDA.Persistence.EssentialBirthStripExamples

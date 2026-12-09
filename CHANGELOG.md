@@ -8,6 +8,30 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `PModule.IsLeftBounded` states that a real module has zero fibres below some real parameter;
+  `FiniteConstructible.IsConstructible.isLeftBounded` derives it from finite constructibility.
+  For a left-bounded pointwise finite-dimensional real module,
+  `leftBounded_pfd_multiplicity_eq_card` identifies, at every decorated cut pair, the canonical
+  finite-birth multiplicity `moduleExtendedDiagramMultiplicity` with the cardinality of the
+  positive-width occurrence fibre of the selected scalar decomposition, both being zero at the
+  pairs seen by no strict rectangle cell and no finite birth cell.
+  `exists_cutCell_birth_of_isLeftBounded` and `exists_rectangleCell_of_positiveScalarWidth`
+  place the cuts of the occurrences in finite cells, from `not_mem_scalarSupport_of_isZero` and
+  `birthCut_mem_cutCell_of_zero_left`. `leftBounded_pfd_multiplicity_pos_iff`,
+  `le_cutEndpoint_birth_of_positiveScalarOccurrence` and
+  `positiveScalarOccurrence_card_eq_of_iso` give the positivity criterion, the numeric birth
+  bound and invariance of the counts under natural isomorphism.
+  `PositiveScalarOccurrence.finite` is the finiteness instance of each fibre,
+  `PModule.isLeftBounded_of_forall_isZero` and `PModule.IsLeftBounded.of_iso` are the basic
+  cases of left boundedness, and `RectangleMeasure.upper_nonempty_of_ne_infinityCut` gives a
+  real parameter above a death cut other than `infinityCut`.
+  `positiveScalarOccurrence_card_eq_card_family` counts the positive-width occurrences at a
+  pair by the summands of any presentation as a direct sum of nonempty interval modules, using
+  `cutPair_eq_of_support_eq`. `LeftBoundedMultiplicityExamples.constant_not_isLeftBounded` and
+  `constant_multiplicity_ne_card` show that the two counts differ for the whole-line scalar
+  module, and `FiniteConstructibleExamples.twisted_nonidentity_positiveOccurrence_card_eq`
+  compares two modules related by a nonidentity natural isomorphism.
+
 - For pointwise finite-dimensional real modules,
   `persistenceMeasureValue_eq_card_scalarRectangle` counts the occurrences of the selected
   scalar decomposition in a strict decorated rectangle. At each cut pair in that rectangle,
