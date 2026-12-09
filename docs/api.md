@@ -1031,6 +1031,26 @@ with `triangle_edge_weights` and `triangleWeight_nonneg`, then proves the
 positive deaths and total `triangle_1_1_2`. See
 [finite H₀ lifetimes and spanning-tree weight](math/finite-h0-mst.md).
 
+For a finite simple graph `G` on a nonempty vertex type, let `m` be its number of edges.
+For each edge subset `A`, let `κ(A)` count the connected components of `acceptedGraph G A`,
+including isolated vertices. In `TDA.Simplicial.Graph`, `componentCountContribution G A` is
+$κ(A)-1$ in $ℚ$. The polynomial `componentCountPolynomial G` sums
+$(κ(A)-1)X^{|A|}(1-X)^{m-|A|}$ over these subsets in $ℚ[X]$. Its real evaluation formula is
+`componentCountPolynomial_eval`. By `integral_pow_mul_one_sub_pow`, each subset of size $j$
+has integrated weight $1/((m+1)\binom{m}{j})$. The theorem
+`componentCountPolynomial_integral_eq_oracle` equates the real integral over $[0,1]$
+to the real cast of the rational weighted sum `componentCountOracle G`.
+
+`componentCountLayerTotal G j` sums $κ(A)-1$ over all $j$-edge subsets, and
+`componentCountLayerMean G j` divides the total by their count $\binom{m}{j}$,
+given by `Finset.card_powersetCard`.
+`componentCountOracle_eq_sum_layerMeans` gives the oracle as the average of the
+$m+1$ layer means. For an edgeless graph,
+`componentCountOracle_of_card_edgeSet_eq_zero` gives $|V|-1$. In `TDA.Simplicial.Graph.Examples`,
+`componentCountOracle_completeGraph_fin_one`, `componentCountOracle_completeGraph_fin_two`
+and `componentCountOracle_completeGraph_fin_three` evaluate the complete-graph oracles
+to $0$, $1/2$ and $3/4$, respectively.
+
 `TDA.Persistence.Internal.bottomMapRank_zero` and
 `TDA.Persistence.Internal.incl_rank_congr` are internal utilities for zero-source
 and equal-endpoint homology-map rank calculations. `Internal.finitePart_add` and

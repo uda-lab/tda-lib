@@ -509,3 +509,18 @@ import TDA
 #print axioms TDA.Simplicial.Graph.Examples.Triangle.triangle_1_1_2
 #print axioms TDA.Simplicial.Graph.Examples.ZeroWeight.zeroWeight_edges_produce_no_finite_bar
 #print axioms TDA.Simplicial.Graph.acceptedGraph_edgeSet
+
+-- Finite spanning-subgraph component counts and their integral.
+#print axioms TDA.Simplicial.Graph.integral_pow_mul_one_sub_pow
+#print axioms TDA.Simplicial.Graph.componentCountContribution
+#print axioms TDA.Simplicial.Graph.componentCountPolynomial
+#print axioms TDA.Simplicial.Graph.componentCountOracle
+#print axioms TDA.Simplicial.Graph.componentCountLayerTotal
+#print axioms TDA.Simplicial.Graph.componentCountLayerMean
+#print axioms TDA.Simplicial.Graph.componentCountPolynomial_eval
+#print axioms TDA.Simplicial.Graph.componentCountPolynomial_integral_eq_oracle
+#print axioms TDA.Simplicial.Graph.componentCountOracle_eq_sum_layerMeans
+#print axioms TDA.Simplicial.Graph.componentCountOracle_of_card_edgeSet_eq_zero
+#print axioms TDA.Simplicial.Graph.Examples.componentCountOracle_completeGraph_fin_one
+#print axioms TDA.Simplicial.Graph.Examples.componentCountOracle_completeGraph_fin_two
+#print axioms TDA.Simplicial.Graph.Examples.componentCountOracle_completeGraph_fin_three
