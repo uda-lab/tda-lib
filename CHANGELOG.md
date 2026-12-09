@@ -132,6 +132,20 @@ cross-version compatibility promise.
   homology-map rank calculations within the library. `Internal.finitePart_add` and
   `Internal.finitePart_top_singleton` share finite-part multiset calculations.
 
+- For finite simple graphs on a nonempty vertex type, `componentCountContribution` gives
+  the number of components minus one for each spanning edge subset. The polynomial
+  `componentCountPolynomial` weights these contributions by $p^{|A|}(1-p)^{m-|A|}$,
+  and `componentCountPolynomial_eval` gives the real evaluation formula.
+  `componentCountPolynomial_integral_eq_oracle` gives its integral over $[0,1]$ as the real
+  cast of `componentCountOracle`, using the coefficient integral `integral_pow_mul_one_sub_pow`.
+  `componentCountLayerTotal` sums the contributions within each edge-count layer.
+  `componentCountLayerMean` divides by the layer size, and
+  `componentCountOracle_eq_sum_layerMeans` averages those means.
+  `componentCountOracle_of_card_edgeSet_eq_zero` gives $|V|-1$
+  when the graph has no edges. The complete-graph theorems
+  `componentCountOracle_completeGraph_fin_one`, `componentCountOracle_completeGraph_fin_two`
+  and `componentCountOracle_completeGraph_fin_three` give $0$, $1/2$ and $3/4$.
+
 - For field coefficients, `NormedBand.convolutionWitnessEquiv` identifies each band witness
   with a closed-ball convolution witness, with both equations at twice the radius.
   `convolutionDirectImageWitness` and `convolutionProperSupportDirectImageWitness` give the
