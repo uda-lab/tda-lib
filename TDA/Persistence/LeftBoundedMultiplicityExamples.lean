@@ -149,7 +149,7 @@ exact cut pair carries a positive-width occurrence of its selected scalar decomp
 theorem constant_multiplicity_ne_card (k : Type u) [Field k] :
     ∃ p : Cut ℝ × Cut ℝ,
       moduleExtendedDiagramMultiplicity (WholeLineObstructionExamples.constant k)
-        (PModule.qTame_of_finiteDimensional _ (fun _ => inferInstance)) p ≠
+        (WholeLineObstructionExamples.constant_qTame k) p ≠
         Nat.card (PositiveScalarOccurrence (WholeLineObstructionExamples.constant k) p) := by
   have himage : persistenceImage (WholeLineObstructionExamples.constant k)
       (show (0 : ℝ) ≤ 1 by norm_num) = ⊤ := by
