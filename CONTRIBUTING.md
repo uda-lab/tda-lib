@@ -21,7 +21,7 @@ the label `agent:ready`; do not apply it to your own Issue.
 `develop` is the persistent integration branch. `main` is the stable branch. Keep both
 after every PR and release; branch cleanup applies only to finished temporary branches.
 Do not use a merge command's source-branch deletion option when its source is `develop`
-or `main`. Repository auto-deletion of merged branches must remain disabled.
+or `main`.
 
 Every work Issue and PR identifies its target scope or milestone. The existing Project
 and governing Issue hold that plan; a branch name does not choose it. A next-release
