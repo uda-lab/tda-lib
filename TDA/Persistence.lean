@@ -488,3 +488,4 @@ import TDA.Persistence.Morse.MorseDiagram
 import TDA.Persistence.AlphaCech
 import TDA.Persistence.AlphaRadiusStability
 import TDA.Persistence.DiagramBoundsOrderFree
+import TDA.Persistence.EssentialScalarOccurrences
