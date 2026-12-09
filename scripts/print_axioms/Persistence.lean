@@ -9680,3 +9680,5 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.not_positiveScalarWidth_of_subsingleton_support
 #print axioms TDA.Persistence.positiveScalarOccurrence_finite
 #print axioms TDA.Persistence.positiveScalarOccurrences_countable
+#print axioms TDA.Persistence.persistenceMeasureValue_eq_card_scalarRectangle
+#print axioms TDA.Persistence.moduleDiagramMultiplicity_eq_card_positiveScalarOccurrence

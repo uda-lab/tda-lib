@@ -8,6 +8,12 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- For pointwise finite-dimensional real modules,
+  `persistenceMeasureValue_eq_card_scalarRectangle` counts the occurrences of the selected
+  scalar decomposition in a strict decorated rectangle. At each cut pair in that rectangle,
+  `moduleDiagramMultiplicity_eq_card_positiveScalarOccurrence` identifies the canonical
+  multiplicity with the cardinality of its positive-width occurrence fibre.
+
 - `PositiveScalarWidth` identifies selected scalar occurrences whose supports contain real
   parameters `s < t`. `PositiveScalarOccurrence` selects these occurrences at an exact
   decorated cut pair and retains their basis indices. For pointwise finite-dimensional real

@@ -3517,6 +3517,13 @@ each exact fibre finite and `positiveScalarOccurrences_countable` proves countab
 whole positive-width family. `not_positiveScalarWidth_of_subsingleton_support` excludes
 singleton supports from the positive-width family.
 
+For a pointwise finite-dimensional real module over a field and real times `a < b < c < d`,
+`persistenceMeasureValue_eq_card_scalarRectangle` counts the selected scalar occurrences
+whose decorated cut pairs lie in `rectangleCell a b c d`. At each pair `p` in this rectangle,
+`moduleDiagramMultiplicity_eq_card_positiveScalarOccurrence` identifies the canonical
+multiplicity with `Nat.card (PositiveScalarOccurrence M p)`. Distinct basis indices with the
+same cut pair contribute separately.
+
 `IntervalCompatibility` gives natural isomorphisms with the existing half-open
 interval modules and finite diagram realizations. Its `constructibleIso` result
 additionally assumes the existing constructibility predicate and
