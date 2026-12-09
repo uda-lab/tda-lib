@@ -8,6 +8,13 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `PositiveScalarWidth` identifies selected scalar occurrences whose supports contain real
+  parameters `s < t`. `PositiveScalarOccurrence` selects these occurrences at an exact
+  decorated cut pair and retains their basis indices. For pointwise finite-dimensional real
+  modules, `positiveScalarOccurrence_finite` proves each exact fibre finite and
+  `positiveScalarOccurrences_countable` proves countability of the whole positive-width family.
+  `not_positiveScalarWidth_of_subsingleton_support` excludes singleton supports.
+
 - `Graph.cayleyTree_count` counts labelled simple trees on `Fin k` for `k ≥ 1`,
   using the Prüfer bijection `cayleyPruferEquiv` for two or more vertices.
   `cayleyTree_count_finset` transports the count to any chosen vertex finset.
