@@ -17,14 +17,17 @@ cross-version compatibility promise.
   simplicial complex with finitely many faces
   (`eulerChar_eq_sum_finrank_simplicialHomologyOrderFree`) and recovers supports;
   `complex_eq_self_of_forall_height_le` identifies the closed lower-star subcomplex at a
-  threshold above every vertex height with the whole complex. For geometric simplicial
-  complexes `K` and `L` with finitely many vertices in a finite-dimensional real inner product
-  space `E` with `0 < finrank ℝ E`, `space_eq_of_finrank_simplicialHomologyOrderFree_eq` gives
-  `K.space = L.space` when the closed lower-star subcomplexes `complex K u t` and
-  `complex L u t` have unreduced simplicial homology of equal dimension over a field for every
-  unit vector `u`, every `t : ℝ` and every degree `n : ℕ`; `space_eq_of_eulerCurve_eq` gives
-  the same conclusion from equal directional Euler curves, and `space_indicator_eq` recovers
-  `K.space.indicator 1 x` from `eulerChar K` and `signCellEulerSum K n x`.
+  threshold at or above every vertex height with the whole complex. For a geometric simplicial
+  complex `K` with finitely many vertices in a finite-dimensional real inner product space `E`
+  and a finite family of normals `n` containing `v - x` for every vertex `v` of `K`,
+  `space_indicator_eq` recovers `K.space.indicator 1 x` from `eulerChar K` and
+  `signCellEulerSum K n x`. For geometric simplicial complexes `K` and `L` with finitely many
+  vertices in such a space `E` with `0 < finrank ℝ E`,
+  `space_eq_of_finrank_simplicialHomologyOrderFree_eq` gives `K.space = L.space` when the closed
+  lower-star subcomplexes `complex K u t` and `complex L u t` have unreduced simplicial homology
+  of equal dimension over a field for every unit vector `u`, every `t : ℝ` and every degree
+  `n : ℕ`, and `space_eq_of_eulerCurve_eq` gives the same conclusion from equal directional Euler
+  curves.
   `DirectionalLowerStar.faces_finite` states that a geometric simplicial complex with finitely
   many vertices has finitely many faces.
   `TDA.Topology.DirectionalBettiInversionExamples` obtains `eulerChar unitSegment = 1` from the

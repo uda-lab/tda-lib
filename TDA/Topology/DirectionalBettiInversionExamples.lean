@@ -14,7 +14,12 @@ import TDA.Topology.DirectionalEulerInversionExamples
   subcomplexes differ. Nevertheless the Euler curves at the height of the midpoint agree in every
   direction (checked from the faces, without the inversion theorem), so with the common family of
   the corner displacements the sign-cell sums agree, and the recovered indicators agree and equal
-  `1`; both supports contain the midpoint.
+  `1`; both supports contain the midpoint. The values of the sign-cell sum for `AC` and for the
+  boundary below are taken from `unitSquareAC_signCellEulerSum` and
+  `unitSquareBoundary_signCellEulerSum`, which are computed from the membership of the midpoint;
+  reading that membership back for `AC` and for the boundary is a consistency check. The value
+  for `BD` is obtained only from the equality of the Euler curves, so its membership is recovered
+  independently.
 * The recovered indicator of the boundary of the square at the midpoint is `0`, so the boundary
   does not contain this interior point.
 -/
@@ -49,7 +54,7 @@ private theorem unitSegment_isApexCone :
 
 /-- The face complex of the unit segment has homology of dimension `1` in degree `0` and `0` in
 every positive degree, over any field. -/
-theorem unitSegment_finrank_simplicialHomologyOrderFree (k : Type) [Field k] :
+theorem unitSegment_finrank_simplicialHomologyOrderFree (k : Type*) [Field k] :
     finrank k (simplicialHomologyOrderFree unitSegment.toPreAbstractSimplicialComplex k 0) = 1 ∧
       ∀ n : ℕ, finrank k
         (simplicialHomologyOrderFree unitSegment.toPreAbstractSimplicialComplex k (n + 1)) = 0 := by
