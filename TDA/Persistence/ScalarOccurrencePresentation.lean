@@ -2,14 +2,16 @@ import TDA.Persistence.PositiveScalarOccurrences
 import TDA.Persistence.IntervalDecompositionUniqueness
 
 /-!
-# Positive-width occurrence counts in an arbitrary interval presentation
+# Occurrence counts in an arbitrary interval presentation
 
 A nonempty support determines its decorated cut pair. With uniqueness of interval
-decompositions, the positive-width occurrences of the selected scalar decomposition at an
-exact decorated cut pair are counted by the summands with that support in any presentation
-of the module as a direct sum of nonempty interval modules. Naturally isomorphic pointwise
-finite-dimensional real modules therefore have equally many such occurrences at every exact
-decorated cut pair.
+decompositions, in any presentation of the module as a direct sum of nonempty interval
+modules, the occurrences of the selected scalar decomposition whose support has a given
+property are counted by the summands whose support has it. In particular, the positive-width
+occurrences at an exact decorated cut pair are counted by the summands with that support
+containing two parameters `s < t`. Naturally isomorphic pointwise finite-dimensional real
+modules therefore have equally many positive-width occurrences at every exact decorated cut
+pair.
 -/
 
 set_option autoImplicit false
@@ -55,6 +57,21 @@ theorem cutPair_eq_of_support_eq {p q : Cut ℝ × Cut ℝ}
 variable {k : Type u} [Field k] (M : PModule.{u,0,u} k ℝ) [∀ t, FiniteDimensional k (M.obj t)]
 
 /-- In any presentation of a pointwise finite-dimensional real module as a direct sum of
+nonempty interval modules, for every predicate `P` on subsets of `ℝ`, the occurrences of the
+selected scalar decomposition whose support satisfies `P` are as numerous as the summands whose
+support satisfies `P`. -/
+theorem scalarIndex_card_eq_card_family {J : Type} (I : J → Set ℝ)
+    (hI : ∀ j, (I j).OrdConnected) (hne : ∀ j, (I j).Nonempty)
+    (e : M ≅ AlgebraicFamily.familyModule
+      (fun j => SupportInterval.module (k := k) (I j) (hI j)))
+    (P : Set ℝ → Prop) :
+    Nat.card {j : ScalarIndex M // P (scalarSupport M j)} = Nat.card {j : J // P (I j)} := by
+  obtain ⟨σ, hσ⟩ := AlgebraicFamily.exists_equiv_support_of_iso_of_iso I hI hne
+    (scalarSupport M) (scalarSupport_ordConnected M) (scalarSupport_nonempty M)
+    e (scalarIso M).symm
+  exact (Nat.card_congr (σ.subtypeEquiv fun j => by rw [hσ j])).symm
+
+/-- In any presentation of a pointwise finite-dimensional real module as a direct sum of
 nonempty interval modules, the positive-width occurrences of the selected scalar
 decomposition at an exact decorated cut pair `p` are as numerous as the summands whose
 support is the support of `p` and contains two parameters `s < t`. -/
@@ -66,28 +83,12 @@ theorem positiveScalarOccurrence_card_eq_card_family {J : Type} (I : J → Set �
     Nat.card (PositiveScalarOccurrence M p) =
       Nat.card {j : J // I j = Cut.support p.1 p.2 ∧
         ∃ s t : ℝ, s < t ∧ s ∈ I j ∧ t ∈ I j} := by
-  obtain ⟨σ, hσ⟩ := AlgebraicFamily.exists_equiv_support_of_iso_of_iso I hI hne
-    (scalarSupport M) (scalarSupport_ordConnected M) (scalarSupport_nonempty M)
-    e (scalarIso M).symm
-  refine Nat.card_congr
-    { toFun := fun o => ⟨σ.symm o.val, ?_, ?_⟩
-      invFun := fun j => ⟨σ j.val, ?_, ?_⟩
-      left_inv := fun o => Subtype.ext (σ.apply_symm_apply o.val)
-      right_inv := fun j => Subtype.ext (σ.symm_apply_apply j.val) }
-  · have h := hσ (σ.symm o.val)
-    rw [σ.apply_symm_apply] at h
-    rw [← h]
-    exact congrArg (fun q : Cut ℝ × Cut ℝ => Cut.support q.1 q.2) o.property.1
-  · have h := hσ (σ.symm o.val)
-    rw [σ.apply_symm_apply] at h
-    rw [← h]
-    exact o.property.2
-  · obtain ⟨s, t, _, hs, _⟩ := j.property.2
-    have h : Cut.support (σ j.val).1.val.1 (σ j.val).1.val.2 = Cut.support p.1 p.2 :=
-      (hσ j.val).trans j.property.1
-    exact cutPair_eq_of_support_eq h (h ▸ j.property.1 ▸ hs)
-  · obtain ⟨s, t, hst, hs, ht⟩ := j.property.2
-    exact ⟨s, t, hst, (hσ j.val).symm ▸ hs, (hσ j.val).symm ▸ ht⟩
+  rw [← scalarIndex_card_eq_card_family M I hI hne e
+    (fun S => S = Cut.support p.1 p.2 ∧ ∃ s t : ℝ, s < t ∧ s ∈ S ∧ t ∈ S)]
+  refine Nat.card_congr (Equiv.subtypeEquivRight fun j =>
+    ⟨fun h => ⟨by rw [← h.1]; rfl, h.2⟩, fun h => ⟨?_, h.2⟩⟩)
+  obtain ⟨s, -, -, hs, -⟩ := h.2
+  exact cutPair_eq_of_support_eq h.1 hs
 
 /-- Naturally isomorphic pointwise finite-dimensional real modules have equally many
 positive-width occurrences of their selected scalar decompositions at every exact decorated

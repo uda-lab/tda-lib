@@ -9721,3 +9721,4 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.scalarSupport_eq_univ_finite
 #print axioms TDA.Persistence.exists_scalarCrossing_eq_support_univ
 #print axioms TDA.Persistence.persistenceImage_finrank_eq_card_support_univ
+#print axioms TDA.Persistence.scalarIndex_card_eq_card_family

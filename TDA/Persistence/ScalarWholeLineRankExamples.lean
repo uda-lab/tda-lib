@@ -1,5 +1,5 @@
 import TDA.Persistence.ScalarWholeLineRank
-import TDA.Persistence.IntervalDecompositionUniqueness
+import TDA.Persistence.ScalarOccurrencePresentation
 
 /-!
 # Whole-line multiplicity from two-tail ranks: a fixture
@@ -43,17 +43,6 @@ private local instance fixtureModule_finiteDimensional (t : ℝ) :
   FiniteObservation.locallyFinite_family_finiteDimensional familySupport
     familySupport_ordConnected (fun _ => Set.toFinite _) t
 
-/-- Uniqueness of interval decompositions counts occurrences of the selected scalar
-decomposition with a property of their support by the summands of the fixture with it. -/
-private theorem scalar_card_eq_family (P : Set ℝ → Prop) :
-    Nat.card {j : ScalarIndex fixtureModule // P (scalarSupport fixtureModule j)} =
-      Nat.card {j : Fin 5 // P (familySupport j)} := by
-  obtain ⟨σ, hσ⟩ := AlgebraicFamily.exists_equiv_support_of_iso familySupport
-    familySupport_ordConnected familySupport_nonempty (scalarSupport fixtureModule)
-    (scalarSupport_ordConnected fixtureModule) (scalarSupport_nonempty fixtureModule)
-    (scalarIso fixtureModule).symm
-  exact (Nat.card_congr (σ.subtypeEquiv fun j => by rw [hσ j])).symm
-
 open scoped Classical in
 private theorem family_card (P : Set ℝ → Prop) :
     Nat.card {j : Fin 5 // P (familySupport j)} =
@@ -64,7 +53,8 @@ private theorem fixture_rank (a b : ℝ) (hab : a ≤ b) :
     Module.finrank ℚ (persistenceImage fixtureModule hab) =
       Nat.card {j : Fin 5 // a ∈ familySupport j ∧ b ∈ familySupport j} := by
   rw [persistenceImage_finrank_eq_scalar_crossing_of_le fixtureModule a b hab,
-    scalar_card_eq_family (fun S => a ∈ S ∧ b ∈ S)]
+    scalarIndex_card_eq_card_family fixtureModule familySupport familySupport_ordConnected
+      familySupport_nonempty (.refl _) (fun S => a ∈ S ∧ b ∈ S)]
 
 /-- For all `s ≤ -2` and `u ≥ 2` only the two whole-line summands cross from `s` to `u`. -/
 private theorem rank_tails {s u : ℝ} (hs : s ≤ -2) (hu : 2 ≤ u) (hsu : s ≤ u) :
@@ -82,8 +72,9 @@ private theorem rank_tails {s u : ℝ} (hs : s ≤ -2) (hu : 2 ≤ u) (hsu : s �
 private theorem active_card :
     Nat.card {j : ScalarIndex fixtureModule // (0 : ℝ) ∈ scalarSupport fixtureModule j} = 5 := by
   classical
-  rw [scalar_card_eq_family (fun S => (0 : ℝ) ∈ S), family_card (fun S => (0 : ℝ) ∈ S),
-    Fin.sum_univ_five]
+  rw [scalarIndex_card_eq_card_family fixtureModule familySupport familySupport_ordConnected
+      familySupport_nonempty (.refl _) (fun S => (0 : ℝ) ∈ S),
+    family_card (fun S => (0 : ℝ) ∈ S), Fin.sum_univ_five]
   norm_num [familySupport]
 
 private theorem Iic_zero_ne_univ : Set.Iic (0 : ℝ) ≠ Set.univ := fun h =>
@@ -100,7 +91,9 @@ all of `ℝ`. -/
 private theorem univ_card :
     Nat.card {j : ScalarIndex fixtureModule // scalarSupport fixtureModule j = Set.univ} = 2 := by
   classical
-  rw [scalar_card_eq_family (· = Set.univ), family_card (· = Set.univ), Fin.sum_univ_five]
+  rw [scalarIndex_card_eq_card_family fixtureModule familySupport familySupport_ordConnected
+      familySupport_nonempty (.refl _) (· = Set.univ),
+    family_card (· = Set.univ), Fin.sum_univ_five]
   simp [familySupport, Iic_zero_ne_univ, Ici_zero_ne_univ, Icc_ne_univ]
 
 /-- Four occurrences of the selected scalar decomposition of the fixture have support unbounded
@@ -110,7 +103,8 @@ private theorem unbounded_card :
       ¬ BddBelow (scalarSupport fixtureModule j) ∨ ¬ BddAbove (scalarSupport fixtureModule j)} =
       4 := by
   classical
-  rw [scalar_card_eq_family (fun S => ¬ BddBelow S ∨ ¬ BddAbove S),
+  rw [scalarIndex_card_eq_card_family fixtureModule familySupport familySupport_ordConnected
+      familySupport_nonempty (.refl _) (fun S => ¬ BddBelow S ∨ ¬ BddAbove S),
     family_card (fun S => ¬ BddBelow S ∨ ¬ BddAbove S), Fin.sum_univ_five]
   simp [familySupport, not_bddBelow_Iic, not_bddAbove_Ici, bddBelow_Ici, bddAbove_Iic,
     bddBelow_Icc, bddAbove_Icc]
