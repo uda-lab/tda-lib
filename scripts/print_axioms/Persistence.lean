@@ -9715,3 +9715,6 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.Cech.continuous_sampleDiagram
 #print axioms TDA.Persistence.Cech.measurable_sampleDiagram
 #print axioms TDA.Persistence.CechClientExamples.fairCoin_sampleDiagram_law
+#print axioms TDA.Persistence.scalarSupport_eq_singleton_iff
+#print axioms TDA.Persistence.scalarSupport_eq_singleton_finite
+#print axioms TDA.Persistence.persistenceImage_finrank_add_eq_add_card_singleton

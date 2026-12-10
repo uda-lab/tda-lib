@@ -8,6 +8,17 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- For a pointwise finite-dimensional real module `M` over a field and `t : ℝ`,
+  `persistenceImage_finrank_add_eq_add_card_singleton` gives `s₀ < t < u₀` such that for all
+  `s₀ ≤ s < t < u ≤ u₀` the structure-map ranks satisfy
+  `r(t,t) + r(s,u) = r(s,t) + r(t,u) + m({t})` in `ℕ`, where `m({t})` is the number of
+  occurrences of the selected scalar decomposition whose support is exactly `{t}`.
+  `scalarSupport_eq_singleton_finite` proves those occurrences finite, and
+  `scalarSupport_eq_singleton_iff` identifies support `{t}` with the decorated cut pair
+  `(minusCut t, plusCut t)`. `ScalarSingletonRankExamples` evaluates the formula at `t = 0`,
+  `s = -1/2`, `u = 1/2` on the direct sum of the interval modules on `{0}`, `[-1,0]`, `[0,1]` and
+  `[-1,1]`.
+
 - `TDA.Basic` provides `finitePositivePartMax` for the directed coordinate differences used
   by Mapper's `coverResolution` and Persistence's `finiteUpsetPairCost`, with a coordinatewise
   upper-bound criterion and value zero for empty index types.

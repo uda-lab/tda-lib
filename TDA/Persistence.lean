@@ -493,3 +493,4 @@ import TDA.Persistence.DiagramBoundsOrderFree
 import TDA.Persistence.EssentialScalarOccurrences
 import TDA.Persistence.ScalarOccurrencePresentation
 import TDA.Persistence.LeftBoundedMultiplicity
+import TDA.Persistence.ScalarSingletonRank
