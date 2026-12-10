@@ -1121,6 +1121,95 @@ one, two and three vertices, and `integral_totalPersistence_one_completeGraph_fi
 `integral_totalPersistence_one_completeGraph_fin_three` give the same values for the expected
 sums of finite H₀ lifetimes.
 
+For a finite index type `E` and the law `uniformWeightMeasure E`,
+`measurableSet_thresholdEdgePattern_mem` states that every set of patterns gives a measurable
+event `{ω | thresholdEdgePattern ω p ∈ s}`, for every real $p$. For disjoint finsets $F_1$,
+$F_0$ and $p ∈ [0,1]$, `uniformWeightMeasure_real_thresholdEdgePattern_cylinder` gives
+probability $p^{|F_1|}(1-p)^{|F_0|}$ to the event that every coordinate of $F_1$ is $≤ p$ and
+every coordinate of $F_0$ is $> p$; the other coordinates are unrestricted. For every real
+$p$, every real function of the `≤`-threshold pattern `thresholdEdgePattern ω p` is integrable
+(`integrable_comp_thresholdEdgePattern`); for $p ∈ [0,1]$ its expectation is the sum over
+patterns $A$ of its value times $p^{|A|}(1-p)^{|E|-|A|}$
+(`integral_comp_thresholdEdgePattern`). For every real $p$,
+`integral_card_filter_thresholdEdgePattern` writes the expected number of indices of a finite
+family whose pattern predicate holds as the sum of the probabilities of those predicates.
+
+For a simple graph `H`, `componentCountOfSize H k` is the number of connected components with
+exactly $k$ vertices and `treeComponentCountOfSize H k` the number of those whose induced graph
+is a tree; `treeComponentCountOfSize_le_componentCountOfSize` compares them on a finite vertex
+type. With $n$ vertices, `componentCountOfSize_zero` and `componentCountOfSize_eq_zero_of_lt`
+give zero for $k = 0$ and $k > n$, `card_connectedComponent_eq_sum_componentCountOfSize` writes
+the number of connected components as $\sum_{k=1}^{n}$ `componentCountOfSize H k`, and
+`sum_mul_componentCountOfSize` gives $\sum_{k=1}^{n} k \cdot{}$ `componentCountOfSize H k`
+$= n$. `exists_connectedComponent_supp_eq_iff` characterizes the vertex sets of connected
+components as the sets $S$ for which `H.induce S` is connected and no edge of `H` leaves $S$;
+`exists_connectedComponent_supp_eq_and_isTree_iff` is the statement for components whose
+induced graph is a tree. `ncard_connectedComponent_supp_eq_card_filter` counts the components
+with exactly $k$ vertices whose vertex set satisfies a predicate as a filtered family of
+$k$-element vertex finsets, with specializations `componentCountOfSize_eq_card_filter` and
+`treeComponentCountOfSize_eq_card_filter`.
+
+`treeComponentAbsentEdgeCount n k` is $b = k(n-k) + (\binom{k}{2} - (k-1))$ in natural
+numbers; `pred_le_choose_two` shows that the inner subtraction is exact, and
+`treeComponentAbsentEdgeCount_one` and `treeComponentAbsentEdgeCount_self` give $n-1$ at
+$k = 1$ and $\binom{n}{2} - (n-1)$ at $k = n$. `expectedTreeComponentCount n k p` is
+$T_{n,k}(p) = \binom{n}{k} k^{k-2} p^{k-1} (1-p)^{b}$ with natural-number exponents, so its
+tree factor is $1$ at $k = 1$, and `integratedTreeComponentCount n k` is
+$I_{n,k} = \binom{n}{k} k^{k-2} (k-1)!\, b!/(b+k)!$. `expectedTreeComponentCount_one`,
+`expectedTreeComponentCount_self` and `expectedTreeComponentCount_one_one` evaluate $T_{n,k}$
+at $k = 1$, at $k = n$ and at $n = k = 1$, for every real $p$;
+`expectedTreeComponentCount_eq_zero_of_lt` gives zero for $n < k$,
+`expectedTreeComponentCount_nonneg` nonnegativity for $p ∈ [0,1]$ and
+`continuous_expectedTreeComponentCount` continuity in $p$. For all natural numbers $n$ and
+$k$, `intervalIntegral_expectedTreeComponentCount` gives
+$\int_0^1 T_{n,k}(p)\,dp = I_{n,k}$ from `integral_pow_mul_one_sub_pow`.
+`integratedTreeComponentCount_one` gives $I_{n,1} = 1$ for $n ≥ 1$,
+`integratedTreeComponentCount_self` evaluates $I_{n,n}$,
+`integratedTreeComponentCount_eq_zero_of_lt` gives zero for $n < k$ and
+`integratedTreeComponentCount_nonneg` nonnegativity. For each fixed $k ≥ 1$,
+`tendsto_integratedTreeComponentCount` proves $I_{n,k} → 1/k^3$ as $n → ∞$. The values
+`integratedTreeComponentCount_one_one`, `integratedTreeComponentCount_two_one`,
+`integratedTreeComponentCount_two_two`, `integratedTreeComponentCount_three_one`,
+`integratedTreeComponentCount_three_two` and `integratedTreeComponentCount_three_three` are
+$1$; $1$, $1/2$; $1$, $1/4$, $1/4$.
+
+For a finset `S` of vertices of a type `V`, `completeGraphEdgeEmbedding S` includes the edges of
+the complete graph on the vertices of `S` into those of the complete graph on `V`
+(`completeGraphEdgeEmbedding_val`), and `restrictEdgePattern S A` is the part of an edge set
+`A` with both endpoints in `S` (`mem_restrictEdgePattern`, `restrictEdgePattern_eq_iff`).
+`induce_acceptedGraph_top` identifies the graph induced on `S` by `acceptedGraph ⊤ A` with
+`acceptedGraph ⊤ (restrictEdgePattern S A)`. `completeGraphCrossEdges S` is the finset of edges
+with exactly one endpoint in `S` (`mem_completeGraphCrossEdges`); for finite `V` it has
+$|S|(|V|-|S|)$ elements (`card_completeGraphCrossEdges`), it is disjoint from every image of
+`completeGraphEdgeEmbedding S` (`disjoint_map_completeGraphEdgeEmbedding_crossEdges`), and
+`disjoint_completeGraphCrossEdges_iff` states that it is disjoint from `A` exactly when no edge
+of `acceptedGraph ⊤ A` leaves `S`. `natCard_edgeSet_top_coe` counts the $\binom{|S|}{2}$ edges
+of the complete graph on the vertices of `S`, and `card_of_isTree_acceptedGraph_top` gives
+$|B| + 1 = |S|$ for an edge set `B` whose spanning subgraph is a tree.
+
+Let the edges of the complete graph on a finite vertex type `V` with $n$ vertices have the law
+`uniformWeightMeasure (⊤ : SimpleGraph V).edgeSet`, with the caller's `Fintype` instance on
+that edge subtype, let `weightThresholdGraph ⊤ ω p` keep all vertices and the edges of weight
+$≤ p$, and let $p ∈ [0,1]$, endpoints included.
+`uniformWeightMeasure_real_restrictEdgePattern_eq`
+gives probability $p^{|B|}(1-p)^{\binom{|S|}{2}-|B|+|S|(n-|S|)}$ to the event that the edges of
+weight $≤ p$ with both endpoints in `S` are exactly those of `B` and no edge of weight $≤ p$
+has exactly one endpoint in `S`. For $|S| = k ≥ 1$,
+`uniformWeightMeasure_real_isTree_induce_weightThresholdGraph_top` gives probability
+$k^{k-2} p^{k-1} (1-p)^{b}$, $b$ = `treeComponentAbsentEdgeCount n k`, to the event that
+`weightThresholdGraph ⊤ ω p` induces a tree on `S` and has no edge leaving `S`, and
+`uniformWeightMeasure_real_exists_treeComponent_supp_eq` states the same probability for the
+event that `S` is the vertex set of a connected component whose induced graph is a tree. For
+$k ≥ 1$, `integral_treeComponentCountOfSize_weightThresholdGraph_top` identifies the expectation
+of `treeComponentCountOfSize (weightThresholdGraph ⊤ ω p) k` with
+`expectedTreeComponentCount n k p`. In `TDA.Simplicial.Graph.Examples`,
+`integral_treeComponentCountOfSize_one_completeGraph_fin_one`,
+`integral_treeComponentCountOfSize_two_completeGraph_fin_two`,
+`integral_treeComponentCountOfSize_one_completeGraph_fin_two` and
+`integral_treeComponentCountOfSize_three_completeGraph_fin_three` evaluate it, on the complete
+graphs on one, two, two and three vertices and for $k = 1, 2, 1, 3$, to $1$, $p$, $2(1-p)$
+and $3p^2(1-p)$.
+
 `TDA.Persistence.Internal.bottomMapRank_zero` and
 `TDA.Persistence.Internal.incl_rank_congr` are internal utilities for zero-source
 and equal-endpoint homology-map rank calculations. `Internal.finitePart_add` and

@@ -494,26 +494,39 @@ entire article or all its algorithms have been formalized.
   in those labels. `TDA.Simplicial.CayleyPrufer` adapts [ProofAtlas](#ProofAtlas-Cayley).
 
 - Cooper, Frieze, Ince, Janson and Spencer, “On the length of a random minimum spanning tree”,
-  [arXiv:1208.5170v2](https://arxiv.org/pdf/1208.5170v2).
-  The **source-based** comparison uses the count immediately after (2.2) on p. 4. Its connected
-  graphs on `[k]` with `k - 1` edges are exactly the labelled trees in
-  `TDA.Simplicial.CayleyTree` for `k ≥ 1`. The singleton has one tree, with exponent zero in Lean.
+  [arXiv:1208.5170v2](https://arxiv.org/pdf/1208.5170v2). The **source-based** comparison uses
+  §2. (2.1) is `E(L_n) = ∫₀¹ E(κ(G_{n,p})) dp − 1` for the complete graph with independent
+  uniform `[0,1]` edge weights; `TDA.Simplicial.GraphUniformExpectation` proves it for every
+  connected finite simple graph, and the complete graph is a specialisation. (2.2) is
+  `E κ(k,j,p) = binom(n,k) C(k,k+j) p^(k+j) (1−p)^(k(n−k)+binom(k,2)−k−j)` for the number of
+  components of `G_{n,p}` with `k` vertices and `k+j` edges, where `C(k,ℓ)` is the number of
+  connected graphs on `[k]` with `ℓ` edges. For the count `C(k,k−1) = k^(k−2)` stated
+  immediately after (2.2) on p. 4, the connected graphs on `[k]` with `k − 1` edges are exactly
+  the labelled trees in `TDA.Simplicial.CayleyTree` for `k ≥ 1`; the singleton has one tree,
+  with exponent zero in Lean. `TDA.Simplicial.CompleteGraphTreeComponents` proves (2.2) at
+  `j = −1` for the threshold graph (edges of weight `≤ p`) of the complete graph on any finite
+  vertex type with independent uniform `[0,1]` edge weights, for every `k ≥ 1` and
+  `p ∈ [0,1]`; a connected component with `k` vertices has `k − 1` edges exactly when its
+  induced graph is a tree, which is the Lean formulation. (2.6) is the integral of (2.2) over
+  `p ∈ [0,1]`, `binom(n,k) C(k,k+j) (k+j)! (k(n−k)+binom(k,2)−k−j)! / (k(n−k)+binom(k,2)+1)!`;
+  `TDA.Simplicial.TreeComponentIntegral` proves it at `j = −1` for `k ≥ 1`, with
+  `b = k(n−k)+binom(k,2)−(k−1)` and `b + k = k(n−k)+binom(k,2)+1`, and proves directly that
+  this integral tends to `1/k³` as `n → ∞` for fixed `k`: the limit `1/k³` is
+  `k^(k−2) (k−1)!/k!` times the leading factor `1/k^k` of the product form (2.7) at `j = −1`.
+  Lemma 2.1 of the source is a stronger expansion and is not used.
+  `TDA.Simplicial.GraphComponentSize` and `TDA.Simplicial.UniformThresholdCylinder` supply the
+  component counts by size and the cylinder probabilities used in the proof.
 
-- Cooper, Frieze, Ince, Janson and Spencer, “On the length of a random minimum spanning tree”,
-  [arXiv:1208.5170v2](https://arxiv.org/pdf/1208.5170v2),
-  and James Allen Fill and J. Michael Steele, “Exact expectations of minimal spanning trees for
+- James Allen Fill and J. Michael Steele, “Exact expectations of minimal spanning trees for
   graphs with random edge weights” (manuscript dated April 13, 2004,
   [author copy](https://www.ams.jhu.edu/~fill/papers/mst.pdf)). The **source-based** comparison
-  uses (2.1) of the first, `E(L_n) = ∫₀¹ E(κ(G_{n,p})) dp − 1` for the complete graph with
-  independent uniform `[0,1]` edge weights, and §2 (2), §4 (6) with the first paragraph of §5,
-  and the table on p. 6 of the second. `TDA.Simplicial.GraphKruskalIntegral` proves the
-  sample identity (2) of Fill–Steele for every connected finite simple graph with weights in
-  `[0,1]`, ties allowed. `TDA.Simplicial.UniformThresholdPattern` proves the threshold-pattern
-  probability `p^|A| (1−p)^(m−|A|)` described after (6), and
-  `TDA.Simplicial.GraphUniformExpectation` proves (2.1) for every connected finite simple graph;
-  the complete graph is a specialisation. The expected weights `1/2` and `3/4` for the complete
-  graphs on two and three vertices agree with the table. The Tutte-polynomial formula (1) of
-  Fill–Steele is not formalised.
+  uses §2 (2), §4 (6) with the first paragraph of §5, and the table on p. 6.
+  `TDA.Simplicial.GraphKruskalIntegral` proves the sample identity (2) for every connected
+  finite simple graph with weights in `[0,1]`, ties allowed.
+  `TDA.Simplicial.UniformThresholdPattern` proves the threshold-pattern probability
+  `p^|A| (1−p)^(m−|A|)` described after (6). The expected weights `1/2` and `3/4` for the
+  complete graphs on two and three vertices agree with the table. The Tutte-polynomial
+  formula (1) is not formalised.
 
 - [CB14-v3](#CB14-v3) — The [real interval decomposition note](real-interval-decomposition.md) explains the implemented `PModule.{u,0,u} k ℝ` scalar-sum and finite-observation results from their Lean declarations and proofs, with the attribution retained in #506 stated separately from that code/contract evidence. Primary-text comparison remains pending in [#506](https://github.com/uda-lab/tda-lib/issues/506); this is a digest-based account, not a new source match or full-proof certification.
 

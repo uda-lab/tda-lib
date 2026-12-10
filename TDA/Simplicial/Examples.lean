@@ -17,3 +17,4 @@ import TDA.Simplicial.HomologyOrderFreeClientExamples
 import TDA.Simplicial.GraphKruskalExamples
 import TDA.Simplicial.GraphComponentCountExamples
 import TDA.Simplicial.GraphUniformExpectationExamples
+import TDA.Simplicial.CompleteGraphTreeComponentsExamples
