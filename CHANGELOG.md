@@ -8,6 +8,18 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `TDA.Simplicial.Link` defines the link `link K v` of a label `v` in a preabstract simplicial
+  complex `K`, with faces the nonempty `σ` with `v ∉ σ` and `insert v σ ∈ K` (`mem_link`), and
+  `link_le_deletion`. `TDA.Topology.VertexCover` covers `Realization K` by the open sets
+  `vertexComplement K v` (weight at `v` less than one) and `coordinateStar K v`
+  (`vertexComplement_union_coordinateStar`,
+  `interior_vertexComplement_union_interior_coordinateStar`). For a finite label type,
+  `deletionHomotopyEquiv` and `linkHomotopyEquiv` are homotopy equivalences from
+  `vertexComplement K v` to `Realization (deletion K {v})` and from
+  `vertexComplement K v ∩ coordinateStar K v` to `Realization (link K v)`, and
+  `contractibleSpace_coordinateStar` states that `coordinateStar K v` is contractible when
+  `{v} ∈ K`. `TDA.Topology.VertexCoverExamples` checks the link and the deletion of a vertex of
+  the boundary of a triangle on faces.
 - `TDA.Simplicial.EulerPoincare` proves the Euler–Poincaré formula for a preabstract simplicial
   complex with finitely many faces: its alternating face count is the alternating sum of the
   dimensions over a field of its unreduced simplicial homology in degrees `0, …, N`, for every

@@ -860,3 +860,25 @@ import TDA
 #print axioms TDA.Topology.DirectionalBettiInversionExamples.unitSquare_midpoint_mem_space
 #print axioms TDA.Topology.DirectionalBettiInversionExamples.unitSquareBoundary_recoveredIndicator_midpoint
 #print axioms TDA.Topology.DirectionalBettiInversionExamples.unitSquare_midpoint_notMem_boundary
+
+-- The vertex cover of a realization: deletion and link up to homotopy.
+#print axioms TDA.Topology.Realization.vertexComplement
+#print axioms TDA.Topology.Realization.mem_vertexComplement_iff
+#print axioms TDA.Topology.Realization.isOpen_vertexComplement
+#print axioms TDA.Topology.Realization.vertexComplement_union_coordinateStar
+#print axioms TDA.Topology.Realization.interior_vertexComplement_union_interior_coordinateStar
+#print axioms TDA.Topology.Realization.contractibleSpace_coordinateStar
+#print axioms TDA.Topology.Realization.deletionHomotopyEquiv
+#print axioms TDA.Topology.Realization.deletionHomotopyEquiv_apply_weights_self
+#print axioms TDA.Topology.Realization.deletionHomotopyEquiv_apply_weights_of_ne
+#print axioms TDA.Topology.Realization.deletionHomotopyEquiv_symm_apply
+#print axioms TDA.Topology.Realization.linkHomotopyEquiv
+#print axioms TDA.Topology.Realization.linkHomotopyEquiv_apply_weights_self
+#print axioms TDA.Topology.Realization.linkHomotopyEquiv_apply_weights_of_ne
+#print axioms TDA.Topology.Realization.linkHomotopyEquiv_symm_apply_weights_self
+#print axioms TDA.Topology.Realization.linkHomotopyEquiv_symm_apply_weights_of_ne
+#print axioms TDA.Topology.VertexCoverExamples.triangleBoundary
+#print axioms TDA.Topology.VertexCoverExamples.mem_triangleBoundary
+#print axioms TDA.Topology.VertexCoverExamples.mem_link_triangleBoundary
+#print axioms TDA.Topology.VertexCoverExamples.mem_deletion_triangleBoundary
+#print axioms TDA.Topology.VertexCoverExamples.triangleBoundary_vertexCover

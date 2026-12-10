@@ -3665,6 +3665,11 @@ finite, possibly empty, sequence of elementary collapses, and `CollapsesTo.le` s
 This module makes no homotopy or homology statement; the homology isomorphism of a collapse is
 in `TDA.Simplicial.CollapseHomology`.
 
+`TDA.Simplicial.Link` (imported by `TDA.Simplicial`) defines, in namespace `TDA.Simplicial`,
+for `[DecidableEq V]`, `K : PreAbstractSimplicialComplex V` and `v : V`, the link `link K v`:
+its faces are the nonempty `σ : Finset V` with `v ∉ σ` and `insert v σ ∈ K` (`mem_link`).
+`link_le_deletion` states `link K v ≤ deletion K {v}`.
+
 `TDA.Filtration.AlphaCollapseExamples` (imported by `TDA.Filtration.Examples`) works on
 `RationalAlpha.Examples.obtuse`, the sites `(0,0)`, `(4,0)` and `(1,1)` with labels `0, 1, 2`,
 and on the two stages `Alpha.squaredCechFiltration (realSites obtuse) t` and
@@ -9025,6 +9030,33 @@ map at `faceBarycenter` along straight lines, which gives
 `contractibleSpace_starIntersection`. `pullback_coordinateStar` states that `incl` pulls
 stars back to stars, and `starNerveInclusion_naturality` that the induced map of star nerves
 is the inclusion `K ≤ L` under `nerve_coordinateStar`.
+
+`TDA.Topology.VertexCover` (imported by `TDA.Topology`, namespace `TDA.Topology.Realization`)
+attaches to a label `v` the set `vertexComplement K v` of points of `Realization K` with weight
+less than one at `v` (`mem_vertexComplement_iff`). For every vertex type it is open
+(`isOpen_vertexComplement`), its union with `coordinateStar K v` is `Set.univ`
+(`vertexComplement_union_coordinateStar`), and
+`interior_vertexComplement_union_interior_coordinateStar` states the same cover with interiors.
+Under `[Finite V]`, `contractibleSpace_coordinateStar` gives `ContractibleSpace` of
+`coordinateStar K v` when `{v} ∈ K`, and two homotopy equivalences
+(`ContinuousMap.HomotopyEquiv`) identify the other pieces:
+`deletionHomotopyEquiv K v` from `vertexComplement K v` to `Realization (deletion K {v})`, and,
+under `[DecidableEq V]`, `linkHomotopyEquiv K v` from
+`vertexComplement K v ∩ coordinateStar K v` to `Realization (link K v)`. Both forward maps set
+the weight of `v` to zero and multiply every other weight by `(1 - w_v)⁻¹`, where `w_v` is the
+weight at `v` (`deletionHomotopyEquiv_apply_weights_self`,
+`deletionHomotopyEquiv_apply_weights_of_ne`, `linkHomotopyEquiv_apply_weights_self`,
+`linkHomotopyEquiv_apply_weights_of_ne`). The inverse of `deletionHomotopyEquiv` is the
+inclusion `incl (deletion_le K {v})` (`deletionHomotopyEquiv_symm_apply`); the inverse of
+`linkHomotopyEquiv` sends `q` to the midpoint of `q` and the vertex point of `v`, with weight
+`1 / 2` at `v` and `1 / 2 * q.val.weights u` at `u ≠ v`
+(`linkHomotopyEquiv_symm_apply_weights_self`, `linkHomotopyEquiv_symm_apply_weights_of_ne`).
+The statements cover the degenerate cases in which these sets are empty.
+`TDA.Topology.VertexCoverExamples` (imported by `TDA.Topology.Examples`) takes the boundary of
+the triangle on `Fin 3` (`triangleBoundary`, `mem_triangleBoundary`): the link of `0` has the
+faces `{1}` and `{2}` (`mem_link_triangleBoundary`), the deletion of `0` has the faces `{1}`,
+`{2}` and `{1, 2}` (`mem_deletion_triangleBoundary`), and `triangleBoundary_vertexCover`
+collects the cover and its three pieces at `0`.
 
 `TDA.Topology.SubdivisionRealization` (namespace of the same name) iterates barycentric
 subdivision for a finite vertex type `V`. The labels `Vertex V n` depend only on `V` and
