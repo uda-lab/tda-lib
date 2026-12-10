@@ -9033,7 +9033,7 @@ is the inclusion `K ≤ L` under `nerve_coordinateStar`.
 
 `TDA.Topology.VertexCover` (imported by `TDA.Topology`, namespace `TDA.Topology.Realization`)
 attaches to a label `v` the set `vertexComplement K v` of points of `Realization K` with weight
-less than one at `v` (`mem_vertexComplement_iff`). For every vertex type it is open
+less than one at `v` (`mem_vertexComplement_iff`). For every label type it is open
 (`isOpen_vertexComplement`), its union with `coordinateStar K v` is `Set.univ`
 (`vertexComplement_union_coordinateStar`), and
 `interior_vertexComplement_union_interior_coordinateStar` states the same cover with interiors.

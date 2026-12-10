@@ -14,9 +14,9 @@ cross-version compatibility promise.
   `vertexComplement K v` (weight at `v` less than one) and `coordinateStar K v`
   (`vertexComplement_union_coordinateStar`,
   `interior_vertexComplement_union_interior_coordinateStar`). For a finite label type,
-  `deletionHomotopyEquiv` and `linkHomotopyEquiv` are homotopy equivalences from
-  `vertexComplement K v` to `Realization (deletion K {v})` and from
-  `vertexComplement K v ∩ coordinateStar K v` to `Realization (link K v)`, and
+  `deletionHomotopyEquiv` is a homotopy equivalence from `vertexComplement K v` to
+  `Realization (deletion K {v})`, with decidable equality of labels `linkHomotopyEquiv` is one
+  from `vertexComplement K v ∩ coordinateStar K v` to `Realization (link K v)`, and
   `contractibleSpace_coordinateStar` states that `coordinateStar K v` is contractible when
   `{v} ∈ K`. `TDA.Topology.VertexCoverExamples` checks the link and the deletion of a vertex of
   the boundary of a triangle on faces.
