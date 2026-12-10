@@ -40,23 +40,13 @@ private local instance fixtureModule_finiteDimensional (t : ℝ) :
   FiniteObservation.locallyFinite_family_finiteDimensional familySupport
     familySupport_ordConnected (fun _ => Set.toFinite _) t
 
-/-- Uniqueness of interval decompositions counts occurrences of the selected scalar
-decomposition with a property of their support by the summands of the fixture with it. -/
-private theorem scalar_card_eq_family (P : Set ℝ → Prop) :
-    Nat.card {j : ScalarIndex fixtureModule // P (scalarSupport fixtureModule j)} =
-      Nat.card {j : Fin 4 // P (familySupport j)} := by
-  obtain ⟨σ, hσ⟩ := AlgebraicFamily.exists_equiv_support_of_iso familySupport
-    familySupport_ordConnected familySupport_nonempty (scalarSupport fixtureModule)
-    (scalarSupport_ordConnected fixtureModule) (scalarSupport_nonempty fixtureModule)
-    (scalarIso fixtureModule).symm
-  exact (Nat.card_congr (σ.subtypeEquiv fun j => by rw [hσ j])).symm
-
 open scoped Classical in
 private theorem fixture_rank (a b : ℝ) (hab : a ≤ b) :
     Module.finrank ℚ (persistenceImage fixtureModule hab) =
       ∑ j : Fin 4, if a ∈ familySupport j ∧ b ∈ familySupport j then 1 else 0 := by
   rw [persistenceImage_finrank_eq_scalar_crossing_of_le fixtureModule a b hab,
-    scalar_card_eq_family (fun S => a ∈ S ∧ b ∈ S), Nat.card_eq_fintype_card,
+    scalarIndex_card_eq_card_family fixtureModule familySupport familySupport_ordConnected
+      familySupport_nonempty (.refl _) (fun S => a ∈ S ∧ b ∈ S), Nat.card_eq_fintype_card,
     Fintype.card_subtype, Finset.card_filter]
 
 private theorem rank_diagonal :
@@ -89,7 +79,8 @@ private theorem rank_across {s u : ℝ} (hs₁ : -1 ≤ s) (hs₂ : s < 0) (hu�
 support `{0}`. -/
 private theorem singleton_card :
     Nat.card {j : ScalarIndex fixtureModule // scalarSupport fixtureModule j = {0}} = 1 := by
-  rw [scalar_card_eq_family (· = {0}), Nat.card_eq_one_iff_exists]
+  rw [scalarIndex_card_eq_card_family fixtureModule familySupport familySupport_ordConnected
+      familySupport_nonempty (.refl _) (· = {0}), Nat.card_eq_one_iff_exists]
   refine ⟨⟨0, rfl⟩, fun j => Subtype.ext ?_⟩
   obtain ⟨j, hj⟩ := j
   have hmem (x : ℝ) (hx : x ∈ familySupport j) : x = 0 := by

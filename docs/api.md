@@ -3977,11 +3977,13 @@ decorated cut pairs with the same nonempty support are equal. For a pointwise fi
 real module over a field, `positiveScalarOccurrence_card_eq_card_family` counts the
 positive-width occurrences of the selected scalar decomposition at an exact decorated cut pair
 `p` by the summands with support `Cut.support p.1 p.2` containing two parameters `s < t`, in
-any presentation of the module as a direct sum of nonempty interval modules.
-`positiveScalarOccurrence_card_eq_of_iso` gives naturally isomorphic pointwise
-finite-dimensional real modules over a field equally many positive-width occurrences of their
-selected scalar decompositions at every exact decorated cut pair, by uniqueness of interval
-decompositions.
+any presentation of the module as a direct sum of nonempty interval modules. In any such
+presentation and for every predicate `P` on subsets of `ℝ`, `scalarIndex_card_eq_card_family`
+counts the occurrences of the selected scalar decomposition whose support satisfies `P` by the
+summands whose support satisfies `P`. `positiveScalarOccurrence_card_eq_of_iso` gives naturally
+isomorphic pointwise finite-dimensional real modules over a field equally many positive-width
+occurrences of their selected scalar decompositions at every exact decorated cut pair, by
+uniqueness of interval decompositions.
 
 In `TDA.Persistence.ScalarSingletonRank`, for a pointwise finite-dimensional real module `M`
 over a field and `t : ℝ`, `persistenceImage_finrank_add_eq_add_card_singleton` gives
