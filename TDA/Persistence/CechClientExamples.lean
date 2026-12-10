@@ -1,6 +1,7 @@
 import TDA.Persistence.CechStability
 import TDA.Persistence.CechHausdorff
 import TDA.Persistence.CechSamplingMeasure
+import TDA.Persistence.SublevelDiagramMonotone
 import TDA.Simplicial.H0Augmentation
 import Mathlib.MeasureTheory.Measure.MeasureSpaceDef
 import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
@@ -135,10 +136,7 @@ private theorem rank_zero_sublevel_eq_diagram_count (p : Fin 2 → ℝ) :
       (TDA.Persistence.Cech.diagram ℚ p 0).points.countP
         (fun x => x.1 ≤ 0 ∧ (0 : WithTop ℝ) < x.2) := by
   rw [TDA.Persistence.Cech.diagram_eq_dgm]
-  have h := rank_sublevelHomologyMap ℚ (Cech.filter p) 0 0 0 le_rfl
-  rw [simplicialHomologyIncl_id] at h
-  change Module.finrank ℚ (LinearMap.range (LinearMap.id : _ →ₗ[ℚ] _)) = _ at h
-  rwa [LinearMap.range_id, finrank_top] at h
+  exact finrank_sublevelHomology_eq_countP ℚ (Cech.filter p) 0 0
 
 private theorem diagram_const_ne_separated :
     TDA.Persistence.Cech.diagram ℚ (fun _ : Fin 2 => (0 : ℝ)) 0 ≠
