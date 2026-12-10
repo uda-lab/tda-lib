@@ -808,3 +808,19 @@ import TDA
 #print axioms TDA.Topology.DirectionalLowerStar.lowerStarRealizationHomotopyEquiv_toFun_eq_inclusion
 #print axioms TDA.Topology.DirectionalLowerStarExamples.unitSquare_vertices_finite
 #print axioms TDA.Topology.DirectionalLowerStarExamples.unitSquare_integerDegreeZeroComparison_maps
+
+-- Sign cells of a finite family of normals and the directional Euler inversion.
+#print axioms TDA.Topology.SignCell.mem_equalitySubspace
+#print axioms TDA.Topology.SignCell.norm_cellPoint
+#print axioms TDA.Topology.SignCell.signPattern_cellPoint
+#print axioms TDA.Topology.SignCell.IsCellConstant.apply_cellPoint
+#print axioms TDA.Topology.SignCell.cellSum_eq_of_isCellConstant
+#print axioms TDA.Topology.SignCell.cellSum_one
+#print axioms TDA.Topology.SignCell.cellSum_openHemispheres
+#print axioms TDA.Topology.SignCell.cellSum_add
+#print axioms TDA.Topology.SignCell.cellSum_const_mul
+#print axioms TDA.Topology.SignCell.cellSum_sum
+#print axioms TDA.Topology.SignCell.cellSum_eq_finset_sum
+#print axioms TDA.Topology.DirectionalLowerStar.complex_eq_of_signPattern_eq
+#print axioms TDA.Topology.DirectionalLowerStar.isCellConstant_eulerCurve
+#print axioms TDA.Topology.DirectionalLowerStar.signCellEulerSum_eq

@@ -53,6 +53,7 @@ def equalitySubspace (n : ι → E) (σ : ι → SignType) : Submodule ℝ E whe
   smul_mem' c w hw i hi := by
     rw [inner_smul_right, hw i hi, mul_zero]
 
+/-- Membership in the equality subspace. -/
 theorem mem_equalitySubspace {n : ι → E} {σ : ι → SignType} {w : E} :
     w ∈ equalitySubspace n σ ↔ ∀ i, σ i = 0 → ⟪n i, w⟫ = 0 :=
   Iff.rfl
@@ -79,11 +80,13 @@ same value. -/
 def IsCellConstant (n : ι → E) (f : E → ℤ) : Prop :=
   ∀ u v : E, ‖u‖ = 1 → ‖v‖ = 1 → signPattern n u = signPattern n v → f u = f v
 
+/-- The chosen point of a realizable cell is a unit vector. -/
 theorem norm_cellPoint {n : ι → E} {σ : ι → SignType} (h : IsRealizable n σ) :
     ‖cellPoint n σ‖ = 1 := by
   simp only [cellPoint, h, ↓reduceDIte]
   exact h.choose_spec.1
 
+/-- The chosen point of a realizable cell has the cell's sign pattern. -/
 theorem signPattern_cellPoint {n : ι → E} {σ : ι → SignType} (h : IsRealizable n σ) :
     signPattern n (cellPoint n σ) = σ := by
   simp only [cellPoint, h, ↓reduceDIte]
@@ -694,17 +697,20 @@ theorem cellSum_openHemispheres [FiniteDimensional ℝ E] [Finite ι] (n : ι �
   · intro h
     exact absurd (Finset.mem_univ _) h
 
+/-- The weighted sign-cell sum is additive in the function. -/
 theorem cellSum_add [Finite ι] (n : ι → E) (f g : E → ℤ) :
     cellSum n (f + g) = cellSum n f + cellSum n g := by
   cases nonempty_fintype ι
   simp only [cellSum_eq_sum_effWeight, Pi.add_apply, mul_add, Finset.sum_add_distrib]
 
+/-- The weighted sign-cell sum commutes with multiplication by a constant. -/
 theorem cellSum_const_mul [Finite ι] (n : ι → E) (c : ℤ) (f : E → ℤ) :
     cellSum n (fun u => c * f u) = c * cellSum n f := by
   cases nonempty_fintype ι
   simp only [cellSum_eq_sum_effWeight, Finset.mul_sum]
   exact Finset.sum_congr rfl fun σ _ => by ring
 
+/-- The weighted sign-cell sum commutes with finite sums of functions. -/
 theorem cellSum_sum [Finite ι] {α : Type*} (n : ι → E) (s : Finset α) (f : α → E → ℤ) :
     cellSum n (fun u => ∑ a ∈ s, f a u) = ∑ a ∈ s, cellSum n (f a) := by
   cases nonempty_fintype ι
