@@ -882,3 +882,25 @@ import TDA
 #print axioms TDA.Topology.VertexCoverExamples.mem_link_triangleBoundary
 #print axioms TDA.Topology.VertexCoverExamples.mem_deletion_triangleBoundary
 #print axioms TDA.Topology.VertexCoverExamples.triangleBoundary_vertexCover
+
+-- Singular homology of contractible spaces and Mayer–Vietoris dimension counts.
+#print axioms TDA.Topology.isIso_singularHomologyFunctor_map_of_homotopyEquiv
+#print axioms TDA.Topology.singularHomologyIsoOfHomotopyEquiv
+#print axioms TDA.Topology.singularHomologyIsoOfHomotopyEquiv_hom
+#print axioms TDA.Topology.isZero_singularHomology_of_contractibleSpace
+#print axioms TDA.Topology.isZero_singularHomology_of_isEmpty
+#print axioms TDA.Topology.finrank_singularHomology_eq_of_homotopyEquiv
+#print axioms TDA.Topology.finrank_singularHomology_zero_of_contractibleSpace
+#print axioms TDA.Topology.finiteDimensional_singularHomology_of_contractibleSpace
+#print axioms TDA.Topology.epi_mayerVietorisSumMap_zero
+#print axioms TDA.Topology.sum_range_finrank_singularHomology_eq_of_le
+#print axioms TDA.Topology.sum_range_finrank_singularHomology_of_contractibleSpace
+#print axioms TDA.Topology.isZero_singularHomology_zero_of_mayerVietoris
+#print axioms TDA.Topology.isZero_singularHomology_succ_of_mayerVietoris
+#print axioms TDA.Topology.isZero_singularHomology_of_mayerVietoris
+#print axioms TDA.Topology.finiteDimensional_singularHomology_zero_of_mayerVietoris
+#print axioms TDA.Topology.finiteDimensional_singularHomology_succ_of_mayerVietoris
+#print axioms TDA.Topology.finiteDimensional_singularHomology_of_mayerVietoris
+#print axioms TDA.Topology.sum_finrank_singularHomology_of_mayerVietoris
+#print axioms TDA.Topology.MayerVietorisEulerExamples.sum_finrank_singularHomology_line
+#print axioms TDA.Topology.MayerVietorisEulerExamples.sum_finrank_singularHomology_bool

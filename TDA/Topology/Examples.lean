@@ -17,6 +17,7 @@ import TDA.Topology.AffineChainsExamples
 import TDA.Topology.SingularSubdivisionExamples
 import TDA.Topology.SmallChainsQuasiIsoExamples
 import TDA.Topology.MayerVietorisSequenceExamples
+import TDA.Topology.MayerVietorisEulerExamples
 import TDA.Topology.DualCochainsExamples
 import TDA.Topology.DirectionalLowerStarExamples
 import TDA.Topology.DirectionalEulerInversionExamples

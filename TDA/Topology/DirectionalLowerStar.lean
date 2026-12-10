@@ -5,6 +5,7 @@ import Mathlib.AlgebraicTopology.SingularHomology.HomotopyInvariance
 import Mathlib.Topology.Homotopy.Affine
 import TDA.Filtration.FilterFunction
 import TDA.Topology.Realization
+import TDA.Topology.SingularHomologyBasic
 
 set_option autoImplicit false
 universe u
@@ -932,32 +933,6 @@ theorem lowerStarRealizationHomotopyEquiv_toFun_eq_inclusion
     TopCat.ofHom (lowerStarRealizationHomotopyEquiv (K := K) u t).toFun =
       (lowerStarRealizationInclusionNatTrans (K := K) u).app t := rfl
 
-private theorem singularHomologyMap_isIso_of_homotopyEquiv
-    {C : Type*} [Category C] [HasCoproducts.{u} C] [Preadditive C]
-    [CategoryWithHomology C] (R : C) (n : ℕ) {X Y : Type u}
-    [TopologicalSpace X] [TopologicalSpace Y]
-    (e : ContinuousMap.HomotopyEquiv X Y) :
-    IsIso (((AlgebraicTopology.singularHomologyFunctor C n).obj R).map
-      (TopCat.ofHom e.toFun)) := by
-  let H := (AlgebraicTopology.singularHomologyFunctor C n).obj R
-  let i : TopCat.of.{u} X ⟶ TopCat.of.{u} Y := TopCat.ofHom e.toFun
-  let r : TopCat.of.{u} Y ⟶ TopCat.of.{u} X := TopCat.ofHom e.invFun
-  have hleft : H.map (i ≫ r) = H.map (𝟙 _) := by
-    obtain ⟨h⟩ := e.left_inv
-    exact TopCat.Homotopy.congr_homologyMap_singularChainComplexFunctor h R n
-  have hright : H.map (r ≫ i) = H.map (𝟙 _) := by
-    obtain ⟨h⟩ := e.right_inv
-    exact TopCat.Homotopy.congr_homologyMap_singularChainComplexFunctor h R n
-  refine ⟨⟨H.map r, ?_, ?_⟩⟩
-  · calc
-      H.map i ≫ H.map r = H.map (i ≫ r) := (H.map_comp i r).symm
-      _ = H.map (𝟙 _) := hleft
-      _ = 𝟙 _ := H.map_id _
-  · calc
-      H.map r ≫ H.map i = H.map (r ≫ i) := (H.map_comp r i).symm
-      _ = H.map (𝟙 _) := hright
-      _ = 𝟙 _ := H.map_id _
-
 private theorem t2Space_geometricSublevel (u : E) (t : ℝ) [T2Space K.space] :
     T2Space (GeometricSublevel (K := K) u t) := by
   exact (Topology.IsEmbedding.inclusion (s := {x : E | x ∈ K.space ∧ height u x ≤ t})
@@ -979,7 +954,7 @@ noncomputable def lowerStarHomologyComparison [Finite (Vertex K)] (u : E)
     letI : T2Space (GeometricSublevel (K := K) u t) :=
       t2Space_geometricSublevel (K := K) u t
     dsimp [α]
-    exact singularHomologyMap_isIso_of_homotopyEquiv R n
+    exact isIso_singularHomologyFunctor_map_of_homotopyEquiv R n
       (lowerStarRealizationHomotopyEquiv (K := K) u t)
   letI : ∀ t, IsIso (α.app t) := hα
   letI := NatIso.isIso_of_isIso_app α
