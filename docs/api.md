@@ -125,7 +125,8 @@ coefficients and identifies the maps at threshold `1` with the induced inclusion
 `signPattern n u` records the signs of `⟪n i, u⟫`; `IsRealizable n σ` states that some unit vector
 has the sign pattern `σ`; `equalitySubspace n σ` is the common kernel of the normals whose sign
 in `σ` is zero; `cellWeight n σ` is `1 - (-1) ^ finrank ℝ W` for the all-zero pattern and
-`(-1) ^ (finrank ℝ W - 1)` for any other pattern, where `W = equalitySubspace n σ`.
+`(-1) ^ (finrank ℝ W - 1)` for any other pattern, where `W = equalitySubspace n σ`
+(`cellWeight_zero`, `cellWeight_of_ne_zero`).
 `cellPoint n σ` is a chosen unit vector of a realizable pattern (`norm_cellPoint`,
 `signPattern_cellPoint`), and `cellSum n f` adds `cellWeight n σ * f (cellPoint n σ)` over the
 realizable patterns; `cellSum_eq_finset_sum` evaluates it from an explicit finset of the

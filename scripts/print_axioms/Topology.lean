@@ -841,3 +841,5 @@ import TDA
 #print axioms TDA.Topology.DirectionalEulerInversionExamples.mem_unitSquareBoundary_faces
 #print axioms TDA.Topology.DirectionalEulerInversionExamples.unitSquareAC_signCellEulerSum
 #print axioms TDA.Topology.DirectionalEulerInversionExamples.unitSquareBoundary_signCellEulerSum
+#print axioms TDA.Topology.SignCell.cellWeight_zero
+#print axioms TDA.Topology.SignCell.cellWeight_of_ne_zero

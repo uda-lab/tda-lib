@@ -70,10 +70,20 @@ noncomputable def cellPoint (n : ι → E) (σ : ι → SignType) : E :=
   if h : IsRealizable n σ then h.choose else 0
 
 /-- The weighted sign-cell sum of `f`: each realizable sign pattern contributes its weight times
-the value of `f` at its chosen unit vector. The index type is finite in every theorem about it,
-so the sum is finite. -/
+the value of `f` at its chosen unit vector. For a finite index type the sum is finite; for an
+infinite one the `finsum` convention can give `0`. -/
 noncomputable def cellSum (n : ι → E) (f : E → ℤ) : ℤ :=
   ∑ᶠ (σ : ι → SignType) (_ : IsRealizable n σ), cellWeight n σ * f (cellPoint n σ)
+
+/-- The weight of the all-zero pattern. -/
+theorem cellWeight_zero (n : ι → E) :
+    cellWeight n 0 = 1 - (-1) ^ finrank ℝ (equalitySubspace n 0) := by
+  simp [cellWeight]
+
+/-- The weight of a pattern with a strict sign. -/
+theorem cellWeight_of_ne_zero (n : ι → E) {σ : ι → SignType} (hσ : σ ≠ 0) :
+    cellWeight n σ = (-1) ^ (finrank ℝ (equalitySubspace n σ) - 1) := by
+  simp [cellWeight, hσ]
 
 /-- `f` is constant on the sign cells of `n`: unit vectors with the same sign pattern have the
 same value. -/
