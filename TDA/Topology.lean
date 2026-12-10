@@ -36,3 +36,4 @@ import TDA.Topology.RealizationParacompact
 import TDA.Topology.DirectionalLowerStar
 import TDA.Topology.SignCell
 import TDA.Topology.DirectionalEulerInversion
+import TDA.Topology.DirectionalBettiInversion

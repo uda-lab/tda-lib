@@ -843,3 +843,11 @@ import TDA
 #print axioms TDA.Topology.DirectionalEulerInversionExamples.unitSquareBoundary_signCellEulerSum
 #print axioms TDA.Topology.SignCell.cellWeight_zero
 #print axioms TDA.Topology.SignCell.cellWeight_of_ne_zero
+
+-- Support recovery from directional simplicial Betti numbers.
+#print axioms TDA.Topology.DirectionalLowerStar.faces_finite
+#print axioms TDA.Topology.DirectionalLowerStar.eulerChar_eq_sum_finrank_simplicialHomologyOrderFree
+#print axioms TDA.Topology.DirectionalLowerStar.complex_eq_self_of_forall_height_le
+#print axioms TDA.Topology.DirectionalLowerStar.space_indicator_eq
+#print axioms TDA.Topology.DirectionalLowerStar.space_eq_of_eulerCurve_eq
+#print axioms TDA.Topology.DirectionalLowerStar.space_eq_of_finrank_simplicialHomologyOrderFree_eq
