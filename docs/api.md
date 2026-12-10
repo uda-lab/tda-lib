@@ -1183,8 +1183,9 @@ with exactly one endpoint in `S` (`mem_completeGraphCrossEdges`); for finite `V`
 $|S|(|V|-|S|)$ elements (`card_completeGraphCrossEdges`), it is disjoint from every image of
 `completeGraphEdgeEmbedding S` (`disjoint_map_completeGraphEdgeEmbedding_crossEdges`), and
 `disjoint_completeGraphCrossEdges_iff` states that it is disjoint from `A` exactly when no edge
-of `acceptedGraph ⊤ A` leaves `S`. `natCard_edgeSet_top_coe` counts the $\binom{|S|}{2}$ edges
-of the complete graph on the vertices of `S`, and `card_of_isTree_acceptedGraph_top` gives
+of `acceptedGraph ⊤ A` leaves `S`. `natCard_edgeSet_top` counts the $\binom{|W|}{2}$ edges of
+the complete graph on any finite type `W`; `natCard_edgeSet_top_coe` is its specialization
+$\binom{|S|}{2}$ to the vertices of `S`, and `card_of_isTree_acceptedGraph_top` gives
 $|B| + 1 = |S|$ for an edge set `B` whose spanning subgraph is a tree.
 
 Let the edges of the complete graph on a finite vertex type `V` with $n$ vertices have the law
@@ -1209,6 +1210,92 @@ of `treeComponentCountOfSize (weightThresholdGraph ⊤ ω p) k` with
 `integral_treeComponentCountOfSize_three_completeGraph_fin_three` evaluate it, on the complete
 graphs on one, two, two and three vertices and for $k = 1, 2, 1, 3$, to $1$, $p$, $2(1-p)$
 and $3p^2(1-p)$.
+
+For a simple graph `H`, `nonTreeComponentCountOfSize H k` is the number of connected components
+with exactly $k$ vertices whose induced graph is not a tree. On a finite vertex type,
+`componentCountOfSize_eq_treeComponentCountOfSize_add` writes `componentCountOfSize H k` as the
+sum of the tree and non-tree counts, and `nonTreeComponentCountOfSize_eq_card_filter` counts
+the non-tree components through $k$-element vertex finsets. On a finite vertex type with $n$
+vertices and for every natural number $K$, `card_connectedComponent_eq_sum_Icc_add_sum_Ioc`
+splits the number of connected components into the components with at most $K$ vertices and
+those with more than $K$ vertices; `succ_mul_sum_Ioc_componentCountOfSize_le` states that
+$K+1$ times the number of components with more than $K$ vertices is at most $n$, and
+`sum_Ioc_componentCountOfSize_le_div` is its real form, at most $n/(K+1)$;
+`sum_componentCountOfSize_of_card_lt_two_mul_le_one` states that at most one component has
+more than $n/2$ vertices; and `card_connectedComponent_le_one_add_sum` bounds the number of
+components by one plus the number of components with at most $n/2$ vertices.
+
+Let the edges of the complete graph on a finite vertex type `V` with $n$ vertices have the law
+`uniformWeightMeasure (⊤ : SimpleGraph V).edgeSet`, with the caller's `Fintype` instance on
+that edge subtype, let `weightThresholdGraph ⊤ ω p` keep all vertices and the edges of weight
+$≤ p$, and let $p ∈ [0,1]$, endpoints included. For a set `S` of $k ≥ 1$ vertices,
+`uniformWeightMeasure_real_connected_induce_weightThresholdGraph_top_le` bounds by
+$k^{k-2} p^{k-1} (1-p)^{k(n-k)}$ the probability that the threshold graph induces a connected
+graph on `S` and has no edge leaving `S`. For a set `S` of $k$ vertices,
+`uniformWeightMeasure_real_connected_not_isTree_induce_weightThresholdGraph_top_le` bounds by
+$\binom{\binom{k}{2}}{k} p^k$ the probability that it induces on `S` a connected graph that is
+not a tree; `val_mem_edgeSet_acceptedGraph_top_iff` is the edge-membership lemma for
+`acceptedGraph ⊤ B` on the vertices of `S` used there. Hence
+`integral_componentCountOfSize_weightThresholdGraph_top_le` bounds the expected number of
+connected components with exactly $k ≥ 1$ vertices by
+$\binom{n}{k} k^{k-2} p^{k-1} (1-p)^{k(n-k)}$, and
+`integral_nonTreeComponentCountOfSize_weightThresholdGraph_top_le` bounds the expected number
+of components with exactly $k$ vertices whose induced graph is not a tree by
+$\binom{n}{k}\binom{\binom{k}{2}}{k} p^k$, for every $k$. Write $h(p)$ for the expected
+threshold component excess `∫ ω, thresholdComponentExcess ⊤ ω p`, the expected number of
+connected components minus one, and $T_{n,k}(p)$ for `expectedTreeComponentCount n k p`.
+`abs_integral_thresholdComponentExcess_top_sub_sum_le` gives
+$|h(p) - \sum_{k=1}^{K} T_{n,k}(p)| ≤ 1 + n/(K+1) + \sum_{k=1}^{K}
+\binom{n}{k}\binom{\binom{k}{2}}{k} p^k$ for every natural number $K$; its two sides are
+`neg_one_le_integral_thresholdComponentExcess_top_sub_sum`
+($h(p) - \sum_{k=1}^{K} T_{n,k}(p) ≥ -1$) and
+`integral_thresholdComponentExcess_top_sub_sum_le` (at most $n/(K+1) + \sum_{k=1}^{K}
+\binom{n}{k}\binom{\binom{k}{2}}{k} p^k - 1$), and
+`abs_integral_thresholdComponentExcess_top_sub_sum_card_le` gives the same bound, for every
+natural number $K$, for $|h(p) - \sum_{k=1}^{n} T_{n,k}(p)|$;
+`sum_Ioc_expectedTreeComponentCount_le` gives $\sum_{K<k≤n} T_{n,k}(p) ≤ n/(K+1)$ for all
+natural numbers $n$ and $K$; and `integral_thresholdComponentExcess_top_le_sum` gives
+$h(p) ≤ \sum_{1≤k,\,2k≤n} \binom{n}{k} k^{k-2} p^{k-1} (1-p)^{k(n-k)}$. For any simple graph
+with a finite edge type and every real $p$, `integrable_comp_weightThresholdGraph` makes every
+real function of the threshold graph integrable under `uniformWeightMeasure G.edgeSet`, and
+`integral_thresholdComponentExcess_nonneg` gives a nonnegative expected threshold component
+excess when the vertex type is finite and nonempty.
+
+`nonTreeComponentConstant A K` is $C(A,K) = \sum_{k=1}^{K} \binom{\binom{k}{2}}{k} A^k/k!$,
+nonnegative for $A ≥ 0$ (`nonTreeComponentConstant_nonneg`).
+`choose_mul_pow_le_pow_div_factorial` gives $\binom{n}{k} p^k ≤ (np)^k/k!$ for $p ≥ 0$, and
+`sum_choose_mul_choose_mul_pow_le_nonTreeComponentConstant` gives
+$\sum_{k=1}^{K}\binom{n}{k}\binom{\binom{k}{2}}{k}p^k ≤ C(A,K)$ for $p ≥ 0$ and $np ≤ A$.
+`mul_le_three_mul_treeComponentAbsentEdgeCount` gives $kn ≤ 3b$ with $b$ =
+`treeComponentAbsentEdgeCount n k` for $n ≥ 9$ and $1 ≤ k ≤ n$, and `mul_le_three_mul_mul_sub`
+gives $kn ≤ 3k(n-k)$ for $2k ≤ n$. `treeCount_div_factorial_le_exp` gives
+$k^{k-2}/k! ≤ e^k$ for every natural number $k$, with the natural-number power $k^{k-2}$, and
+`exp_one_mul_mul_exp_neg_div_three_le_half` gives $e\,x\,e^{-x/3} ≤ 1/2$ for real $x ≥ 40$. For $k ≥ 1$, a natural number $m$ with $kn ≤ 3m$
+and $p ∈ [0,1]$, `choose_mul_treeCount_mul_pow_mul_one_sub_pow_le` gives
+$\binom{n}{k} k^{k-2} p^{k-1}(1-p)^m ≤ n\,e\,e^{-np/3}\,(e\,np\,e^{-np/3})^{k-1}$, and for
+$np ≥ 40$, `sum_Icc_geometric_exp_le` bounds the sum of the right-hand sides over
+$1 ≤ k ≤ N$ by $2e\,n\,e^{-np/3}$. Consequently, for $p ∈ [0,1]$ and $np ≥ 40$,
+`sum_expectedTreeComponentCount_le_exp` gives $\sum_{k=1}^{n} T_{n,k}(p) ≤ 2e\,n\,e^{-np/3}$
+for $n ≥ 9$, and `sum_filter_choose_mul_treeCount_mul_pow_le_exp` gives the same bound for
+$\sum_{1≤k,\,2k≤n}\binom{n}{k}k^{k-2}p^{k-1}(1-p)^{k(n-k)}$ for every $n$.
+`intervalIntegral_exp_tail_le` gives $\int_a^1 2e\,n\,e^{-np/3}\,dp ≤ 6e\,e^{-na/3}$ for
+every natural number $n$ and real $a$.
+
+For the complete graph with the same law and threshold rule and $p ∈ [0,1]$,
+`abs_integral_thresholdComponentExcess_top_sub_sum_le_of_mul_le` gives
+$|h(p) - \sum_{k=1}^{K} T_{n,k}(p)| ≤ 1 + n/(K+1) + C(A,K)$ when $np ≤ A$,
+`abs_integral_thresholdComponentExcess_top_sub_sum_card_le_of_mul_le` gives the same bound for
+$|h(p) - \sum_{k=1}^{n} T_{n,k}(p)|$, and
+`integral_thresholdComponentExcess_top_le_exp` gives $h(p) ≤ 2e\,n\,e^{-np/3}$ when
+$np ≥ 40$. In the rescaled threshold $x = np$ and after division by $n$:
+`abs_integral_thresholdComponentExcess_top_sub_sum_div_card_le` is the bound
+$1/n + 1/(K+1) + C(A,K)/n$ for a nonempty vertex type and $x ≤ A$;
+`integral_thresholdComponentExcess_top_div_card_mem_Icc` places $h(p)/n$ in
+$[0, 2e\,e^{-x/3}]$ for a nonempty vertex type and $x ≥ 40$; and
+`sum_expectedTreeComponentCount_div_mem_Icc` places $\sum_{k=1}^{n} T_{n,k}(p)/n$ in the same
+interval for $n ≥ 9$ and $x ≥ 40$. In `TDA.Simplicial.Graph.Examples`,
+`nonTreeComponentConstant_two` and `nonTreeComponentConstant_three` evaluate $C(A,2) = 0$ and
+$C(A,3) = A^3/6$ for every real $A$.
 
 `TDA.Persistence.Internal.bottomMapRank_zero` and
 `TDA.Persistence.Internal.incl_rank_congr` are internal utilities for zero-source

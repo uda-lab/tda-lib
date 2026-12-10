@@ -34,16 +34,12 @@ open MeasureTheory
 variable {V : Type*}
 
 /-- The inclusion of the edges of the complete graph on the vertices of a finset `S` into the
-edges of the complete graph on `V`: the edge `s(u, v)` with `u v : ↥S` goes to `s(↑u, ↑v)`. -/
+edges of the complete graph on `V`: the edge `s(u, v)` with `u v : ↥S` goes to `s(↑u, ↑v)`. It
+is the edge-set map of `SimpleGraph.Embedding.completeGraph` applied to the inclusion
+`↥S ↪ V`. -/
 def completeGraphEdgeEmbedding (S : Finset V) :
-    (⊤ : SimpleGraph ↥S).edgeSet ↪ (⊤ : SimpleGraph V).edgeSet where
-  toFun e := ⟨Sym2.map Subtype.val e.val, by
-    obtain ⟨e, he⟩ := e
-    induction e using Sym2.ind with
-    | _ u v =>
-      rw [SimpleGraph.mem_edgeSet, SimpleGraph.top_adj] at he
-      simpa using Subtype.val_injective.ne he⟩
-  inj' e f h := Subtype.ext (Sym2.map.injective Subtype.val_injective (congrArg Subtype.val h))
+    (⊤ : SimpleGraph ↥S).edgeSet ↪ (⊤ : SimpleGraph V).edgeSet :=
+  (SimpleGraph.Embedding.completeGraph (Function.Embedding.subtype (· ∈ S))).mapEdgeSet
 
 /-- The unordered pair underlying `completeGraphEdgeEmbedding S e` is the image of the pair
 underlying `e` under the inclusion `↥S → V`. -/
@@ -186,13 +182,10 @@ theorem disjoint_map_completeGraphEdgeEmbedding_crossEdges
   exact hv a.property
 
 /-- The complete graph on the vertices of a finset `S` has `binom(|S|, 2)` edges, including
-`|S| ≤ 1`. -/
+`|S| ≤ 1`: the specialization of `natCard_edgeSet_top` to the vertex type `↥S`. -/
 theorem natCard_edgeSet_top_coe (S : Finset V) :
     Nat.card (⊤ : SimpleGraph ↥S).edgeSet = S.card.choose 2 := by
-  classical
-  have h : Nat.card (Sym2.diagSetᶜ : Set (Sym2 ↥S)) = (Fintype.card ↥S).choose 2 :=
-    Nat.card_eq_fintype_card.trans Sym2.card_diagSet_compl
-  rw [SimpleGraph.edgeSet_top, h, Fintype.card_coe]
+  rw [natCard_edgeSet_top, Nat.card_eq_fintype_card, Fintype.card_coe]
 
 /-- An edge set `B` of the complete graph on the vertices of `S` whose spanning subgraph is a
 tree has `|S| - 1` edges, stated without subtraction. -/

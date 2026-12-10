@@ -315,6 +315,82 @@ cross-version compatibility promise.
   number of $k$-vertex tree components of the threshold graph at $p ∈ [0,1]$ to $1$, $p$,
   $2(1-p)$ and $3p^2(1-p)$.
 
+- For a simple graph `H`, `nonTreeComponentCountOfSize H k` is the number of connected
+  components with exactly $k$ vertices whose induced graph is not a tree
+  (`componentCountOfSize_eq_treeComponentCountOfSize_add`,
+  `nonTreeComponentCountOfSize_eq_card_filter`, on a finite vertex type). On a finite vertex
+  type with $n$ vertices and for every natural number $K$,
+  `card_connectedComponent_eq_sum_Icc_add_sum_Ioc` splits the number of connected components
+  at size $K$, `succ_mul_sum_Ioc_componentCountOfSize_le` and
+  `sum_Ioc_componentCountOfSize_le_div` bound the number of components with more than $K$
+  vertices by $n/(K+1)$, `sum_componentCountOfSize_of_card_lt_two_mul_le_one` states that at
+  most one component has more than $n/2$ vertices, and
+  `card_connectedComponent_le_one_add_sum` bounds the number of components by one plus the
+  number of components with at most $n/2$ vertices.
+  Let the edges of the complete graph `⊤ : SimpleGraph V` on a finite vertex type with $n$
+  vertices have the law `uniformWeightMeasure (⊤ : SimpleGraph V).edgeSet` on the actual edge
+  subtype, with the caller's `Fintype` instance, let `weightThresholdGraph ⊤ ω p` keep all
+  vertices and the edges of weight $≤ p$, and let $p ∈ [0,1]$, endpoints included. For a set
+  `S` of $k ≥ 1$ vertices,
+  `uniformWeightMeasure_real_connected_induce_weightThresholdGraph_top_le` bounds by
+  $k^{k-2} p^{k-1} (1-p)^{k(n-k)}$ the probability that the threshold graph induces a
+  connected graph on `S` and has no edge leaving `S`; for a set `S` of $k$ vertices,
+  `uniformWeightMeasure_real_connected_not_isTree_induce_weightThresholdGraph_top_le` bounds
+  by $\binom{\binom{k}{2}}{k} p^k$ the probability that it induces on `S` a connected graph
+  that is not a tree (`val_mem_edgeSet_acceptedGraph_top_iff`).
+  `integral_componentCountOfSize_weightThresholdGraph_top_le` bounds the expected number of
+  connected components with exactly $k ≥ 1$ vertices by
+  $\binom{n}{k} k^{k-2} p^{k-1} (1-p)^{k(n-k)}$, and
+  `integral_nonTreeComponentCountOfSize_weightThresholdGraph_top_le` bounds the expected
+  number of components with exactly $k$ vertices whose induced graph is not a tree by
+  $\binom{n}{k}\binom{\binom{k}{2}}{k} p^k$, for every $k$. For the expected threshold
+  component excess $h(p)$ (expected number of connected components minus one) and
+  $T_{n,k}(p)$ = `expectedTreeComponentCount n k p`:
+  `abs_integral_thresholdComponentExcess_top_sub_sum_le` gives
+  $|h(p) - \sum_{k=1}^{K} T_{n,k}(p)| ≤ 1 + n/(K+1) + \sum_{k=1}^{K}
+  \binom{n}{k}\binom{\binom{k}{2}}{k} p^k$ for every natural number $K$
+  (`neg_one_le_integral_thresholdComponentExcess_top_sub_sum` and
+  `integral_thresholdComponentExcess_top_sub_sum_le` are the lower bound $-1$ and the upper
+  bound with $-1$ kept), `abs_integral_thresholdComponentExcess_top_sub_sum_card_le` gives the
+  same bound for $|h(p) - \sum_{k=1}^{n} T_{n,k}(p)|$,
+  `sum_Ioc_expectedTreeComponentCount_le` gives $\sum_{K<k≤n} T_{n,k}(p) ≤ n/(K+1)$ for all
+  natural numbers $n$ and $K$, and `integral_thresholdComponentExcess_top_le_sum` gives
+  $h(p) ≤ \sum_{1≤k,\,2k≤n} \binom{n}{k} k^{k-2} p^{k-1} (1-p)^{k(n-k)}$.
+  `integrable_comp_weightThresholdGraph` (every real function of the threshold graph of a
+  graph with a finite edge type is integrable, for every real $p$) and
+  `integral_thresholdComponentExcess_nonneg` (nonempty finite vertex type, every real $p$)
+  hold for every simple graph.
+  With $C(A,K)$ = `nonTreeComponentConstant A K`
+  $= \sum_{k=1}^{K} \binom{\binom{k}{2}}{k} A^k/k!$ (`nonTreeComponentConstant_nonneg` for
+  $A ≥ 0$): `abs_integral_thresholdComponentExcess_top_sub_sum_le_of_mul_le` gives
+  $|h(p) - \sum_{k=1}^{K} T_{n,k}(p)| ≤ 1 + n/(K+1) + C(A,K)$ for $p ∈ [0,1]$ and $np ≤ A$,
+  `abs_integral_thresholdComponentExcess_top_sub_sum_card_le_of_mul_le` gives the same bound
+  for $|h(p) - \sum_{k=1}^{n} T_{n,k}(p)|$,
+  and `integral_thresholdComponentExcess_top_le_exp` gives $h(p) ≤ 2e\,n\,e^{-np/3}$ for
+  $p ∈ [0,1]$ and $np ≥ 40$; for $n ≥ 9$, `sum_expectedTreeComponentCount_le_exp` gives the
+  same bound for $\sum_{k=1}^{n} T_{n,k}(p)$. Their forms divided by $n$ in the rescaled
+  threshold $x = np$ are `abs_integral_thresholdComponentExcess_top_sub_sum_div_card_le`
+  ($1/n + 1/(K+1) + C(A,K)/n$, nonempty vertex type, $x ≤ A$),
+  `integral_thresholdComponentExcess_top_div_card_mem_Icc` ($h(p)/n ∈ [0, 2e\,e^{-x/3}]$,
+  nonempty vertex type, $x ≥ 40$) and `sum_expectedTreeComponentCount_div_mem_Icc`
+  ($\sum_{k=1}^{n} T_{n,k}(p)/n$ in the same interval, $n ≥ 9$, $x ≥ 40$). The supporting
+  elementary estimates are `choose_mul_pow_le_pow_div_factorial`
+  ($\binom{n}{k} p^k ≤ (np)^k/k!$, $p ≥ 0$),
+  `sum_choose_mul_choose_mul_pow_le_nonTreeComponentConstant` ($p ≥ 0$, $np ≤ A$),
+  `mul_le_three_mul_treeComponentAbsentEdgeCount` ($kn ≤ 3b$ for $n ≥ 9$, $1 ≤ k ≤ n$, $b$ =
+  `treeComponentAbsentEdgeCount n k`), `mul_le_three_mul_mul_sub` ($kn ≤ 3k(n-k)$ for
+  $2k ≤ n$), `treeCount_div_factorial_le_exp` ($k^{k-2}/k! ≤ e^k$ for every natural $k$),
+  `exp_one_mul_mul_exp_neg_div_three_le_half` ($e\,x\,e^{-x/3} ≤ 1/2$ for
+  $x ≥ 40$), `choose_mul_treeCount_mul_pow_mul_one_sub_pow_le`
+  ($\binom{n}{k} k^{k-2} p^{k-1}(1-p)^m ≤ n\,e\,e^{-np/3}(e\,np\,e^{-np/3})^{k-1}$ for
+  $k ≥ 1$, $kn ≤ 3m$, $p ∈ [0,1]$), `sum_Icc_geometric_exp_le` ($np ≥ 40$),
+  `sum_filter_choose_mul_treeCount_mul_pow_le_exp` ($p ∈ [0,1]$, $np ≥ 40$, every $n$) and
+  `intervalIntegral_exp_tail_le`
+  ($\int_a^1 2e\,n\,e^{-np/3}\,dp ≤ 6e\,e^{-na/3}$ for every natural $n$ and real $a$).
+  `natCard_edgeSet_top` counts the $\binom{|W|}{2}$ edges of the complete graph on any finite
+  type `W`. `nonTreeComponentConstant_two` and `nonTreeComponentConstant_three` give
+  $C(A,2) = 0$ and $C(A,3) = A^3/6$ for every real $A$.
+
 - For field coefficients, `NormedBand.convolutionWitnessEquiv` identifies each band witness
   with a closed-ball convolution witness, with both equations at twice the radius.
   `convolutionDirectImageWitness` and `convolutionProperSupportDirectImageWitness` give the
