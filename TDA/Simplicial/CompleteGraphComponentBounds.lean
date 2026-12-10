@@ -303,14 +303,27 @@ theorem integral_thresholdComponentExcess_nonneg [Fintype V] [Nonempty V] (G : S
     0 ≤ ∫ ω, thresholdComponentExcess G ω p ∂uniformWeightMeasure G.edgeSet :=
   integral_nonneg fun ω => thresholdComponentExcess_nonneg G ω p
 
-private theorem integral_thresholdComponentExcess_top_sub_sum_mem_Icc [Fintype V]
+/-- **Exact decomposition of the expected component excess.** Let the edges of the complete
+graph on a finite vertex type `V` with `n` vertices carry independent uniform `[0,1]` weights,
+let `p ∈ [0,1]` (endpoints included) and let `K` be a natural number. The expected threshold
+component excess `E[κ - 1]` (number of connected components of the threshold graph, edges of
+weight `≤ p`, minus one) minus `∑_{1 ≤ k ≤ K} expectedTreeComponentCount n k p` equals the
+expected number of components with at most `K` vertices whose induced graph is not a tree,
+plus the expected number of components with more than `K` vertices, minus one. For `K ≥ n`
+the second term vanishes and the right-hand side is the expected number of non-tree
+components minus one. -/
+theorem integral_thresholdComponentExcess_top_sub_sum_eq [Fintype V]
     [Fintype (⊤ : SimpleGraph V).edgeSet] (K : ℕ) {p : ℝ} (hp : p ∈ Set.Icc (0 : ℝ) 1) :
     ∫ ω, thresholdComponentExcess (⊤ : SimpleGraph V) ω p
-          ∂uniformWeightMeasure (⊤ : SimpleGraph V).edgeSet -
-        ∑ k ∈ Finset.Icc 1 K, expectedTreeComponentCount (Fintype.card V) k p ∈
-      Set.Icc (-1 : ℝ) ((Fintype.card V : ℝ) / ((K : ℝ) + 1) +
-        ∑ k ∈ Finset.Icc 1 K, ((Fintype.card V).choose k : ℝ) *
-          (((k.choose 2).choose k : ℕ) : ℝ) * p ^ k - 1) := by
+        ∂uniformWeightMeasure (⊤ : SimpleGraph V).edgeSet -
+      ∑ k ∈ Finset.Icc 1 K, expectedTreeComponentCount (Fintype.card V) k p =
+      ∑ k ∈ Finset.Icc 1 K,
+          ∫ ω, (nonTreeComponentCountOfSize
+            (weightThresholdGraph (⊤ : SimpleGraph V) ω p) k : ℝ)
+            ∂uniformWeightMeasure (⊤ : SimpleGraph V).edgeSet +
+        ∫ ω, ((∑ k ∈ Finset.Ioc K (Fintype.card V),
+          componentCountOfSize (weightThresholdGraph (⊤ : SimpleGraph V) ω p) k : ℕ) : ℝ)
+          ∂uniformWeightMeasure (⊤ : SimpleGraph V).edgeSet - 1 := by
   have hpoint : ∀ ω : (⊤ : SimpleGraph V).edgeSet → ℝ,
       thresholdComponentExcess (⊤ : SimpleGraph V) ω p =
         ∑ k ∈ Finset.Icc 1 K,
@@ -357,36 +370,42 @@ private theorem integral_thresholdComponentExcess_top_sub_sum_mem_Icc [Fintype V
       (fun H => ((∑ k ∈ Finset.Ioc K (Fintype.card V), componentCountOfSize H k : ℕ) : ℝ)) p
   have hsτ := integrable_finsetSum (Finset.Icc 1 K) fun k _ => hiτ k
   have hsν := integrable_finsetSum (Finset.Icc 1 K) fun k _ => hiν k
-  have heq : ∫ ω, thresholdComponentExcess (⊤ : SimpleGraph V) ω p
-        ∂uniformWeightMeasure (⊤ : SimpleGraph V).edgeSet -
-      ∑ k ∈ Finset.Icc 1 K, expectedTreeComponentCount (Fintype.card V) k p =
+  have h2 : Integrable (fun ω : (⊤ : SimpleGraph V).edgeSet → ℝ =>
       ∑ k ∈ Finset.Icc 1 K,
-          ∫ ω, (nonTreeComponentCountOfSize
-            (weightThresholdGraph (⊤ : SimpleGraph V) ω p) k : ℝ)
-            ∂uniformWeightMeasure (⊤ : SimpleGraph V).edgeSet +
-        ∫ ω, ((∑ k ∈ Finset.Ioc K (Fintype.card V),
-          componentCountOfSize (weightThresholdGraph (⊤ : SimpleGraph V) ω p) k : ℕ) : ℝ)
-          ∂uniformWeightMeasure (⊤ : SimpleGraph V).edgeSet - 1 := by
-    have h2 : Integrable (fun ω : (⊤ : SimpleGraph V).edgeSet → ℝ =>
-        ∑ k ∈ Finset.Icc 1 K,
-            (nonTreeComponentCountOfSize (weightThresholdGraph (⊤ : SimpleGraph V) ω p) k : ℝ) +
+          (nonTreeComponentCountOfSize (weightThresholdGraph (⊤ : SimpleGraph V) ω p) k : ℝ) +
+        ((∑ k ∈ Finset.Ioc K (Fintype.card V),
+          componentCountOfSize (weightThresholdGraph (⊤ : SimpleGraph V) ω p) k : ℕ) : ℝ))
+      (uniformWeightMeasure (⊤ : SimpleGraph V).edgeSet) := hsν.add hic
+  have h1 : Integrable (fun ω : (⊤ : SimpleGraph V).edgeSet → ℝ =>
+      ∑ k ∈ Finset.Icc 1 K,
+          (treeComponentCountOfSize (weightThresholdGraph (⊤ : SimpleGraph V) ω p) k : ℝ) +
+        (∑ k ∈ Finset.Icc 1 K,
+            (nonTreeComponentCountOfSize
+              (weightThresholdGraph (⊤ : SimpleGraph V) ω p) k : ℝ) +
           ((∑ k ∈ Finset.Ioc K (Fintype.card V),
-            componentCountOfSize (weightThresholdGraph (⊤ : SimpleGraph V) ω p) k : ℕ) : ℝ))
-        (uniformWeightMeasure (⊤ : SimpleGraph V).edgeSet) := hsν.add hic
-    have h1 : Integrable (fun ω : (⊤ : SimpleGraph V).edgeSet → ℝ =>
-        ∑ k ∈ Finset.Icc 1 K,
-            (treeComponentCountOfSize (weightThresholdGraph (⊤ : SimpleGraph V) ω p) k : ℝ) +
-          (∑ k ∈ Finset.Icc 1 K,
-              (nonTreeComponentCountOfSize
-                (weightThresholdGraph (⊤ : SimpleGraph V) ω p) k : ℝ) +
-            ((∑ k ∈ Finset.Ioc K (Fintype.card V),
-              componentCountOfSize (weightThresholdGraph (⊤ : SimpleGraph V) ω p) k : ℕ) : ℝ)))
-        (uniformWeightMeasure (⊤ : SimpleGraph V).edgeSet) := hsτ.add h2
-    rw [integral_congr_ae (Filter.Eventually.of_forall hpoint),
-      integral_sub h1 (integrable_const 1), integral_add hsτ h2, integral_add hsν hic,
-      integral_finsetSum _ (fun k _ => hiτ k), integral_finsetSum _ (fun k _ => hiν k),
-      Finset.sum_congr rfl hτ, integral_const, probReal_univ, one_smul]
-    ring
+            componentCountOfSize (weightThresholdGraph (⊤ : SimpleGraph V) ω p) k : ℕ) : ℝ)))
+      (uniformWeightMeasure (⊤ : SimpleGraph V).edgeSet) := hsτ.add h2
+  rw [integral_congr_ae (Filter.Eventually.of_forall hpoint),
+    integral_sub h1 (integrable_const 1), integral_add hsτ h2, integral_add hsν hic,
+    integral_finsetSum _ (fun k _ => hiτ k), integral_finsetSum _ (fun k _ => hiν k),
+    Finset.sum_congr rfl hτ, integral_const, probReal_univ, one_smul]
+  ring
+
+private theorem integral_thresholdComponentExcess_top_sub_sum_mem_Icc [Fintype V]
+    [Fintype (⊤ : SimpleGraph V).edgeSet] (K : ℕ) {p : ℝ} (hp : p ∈ Set.Icc (0 : ℝ) 1) :
+    ∫ ω, thresholdComponentExcess (⊤ : SimpleGraph V) ω p
+          ∂uniformWeightMeasure (⊤ : SimpleGraph V).edgeSet -
+        ∑ k ∈ Finset.Icc 1 K, expectedTreeComponentCount (Fintype.card V) k p ∈
+      Set.Icc (-1 : ℝ) ((Fintype.card V : ℝ) / ((K : ℝ) + 1) +
+        ∑ k ∈ Finset.Icc 1 K, ((Fintype.card V).choose k : ℝ) *
+          (((k.choose 2).choose k : ℕ) : ℝ) * p ^ k - 1) := by
+  have heq := integral_thresholdComponentExcess_top_sub_sum_eq (V := V) K hp
+  have hic : Integrable (fun ω : (⊤ : SimpleGraph V).edgeSet → ℝ =>
+      ((∑ k ∈ Finset.Ioc K (Fintype.card V),
+        componentCountOfSize (weightThresholdGraph (⊤ : SimpleGraph V) ω p) k : ℕ) : ℝ))
+      (uniformWeightMeasure (⊤ : SimpleGraph V).edgeSet) :=
+    integrable_comp_weightThresholdGraph ⊤
+      (fun H => ((∑ k ∈ Finset.Ioc K (Fintype.card V), componentCountOfSize H k : ℕ) : ℝ)) p
   have hν_le : ∑ k ∈ Finset.Icc 1 K,
       ∫ ω, (nonTreeComponentCountOfSize
         (weightThresholdGraph (⊤ : SimpleGraph V) ω p) k : ℝ)

@@ -35,6 +35,7 @@ import TDA.Simplicial.CompleteGraphTreeComponents
 import TDA.Simplicial.CompleteGraphComponentBounds
 import TDA.Simplicial.TreeComponentEstimates
 import TDA.Simplicial.CompleteGraphThresholdEstimates
+import TDA.Simplicial.CompleteGraphZetaThreeLimit
 import TDA.Simplicial.Cone
 import TDA.Simplicial.VertexMap
 import TDA.Simplicial.Contiguity

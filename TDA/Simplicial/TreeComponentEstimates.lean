@@ -26,7 +26,7 @@ below bound the expected numbers of tree components
    It combines `binom(n, k) ≤ n ^ k / k!`, `k ^ k / k! ≤ e ^ k` and `(1 - p) ^ m ≤ T ^ k`.
 5. For `x ≥ 40` the ratio `e x T` lies in `[0, 1 / 2]`, so the sum of the bounds of 4 over
    `1 ≤ k ≤ N` is at most the geometric sum `2 e n T`. Together with 2 this bounds both
-   `∑_{1 ≤ k ≤ n} expectedTreeComponentCount n k p` (for `n ≥ 9`) and the sum over
+   `∑_{1 ≤ k ≤ n} expectedTreeComponentCount n k p` (where `x ≥ 40` forces `n ≥ 9`) and the sum over
    `1 ≤ k ≤ n` with `2 k ≤ n` of the terms with `m = k (n - k)` by `2 e n T`.
 6. The integral `∫_a^1 2 e n exp (-n p / 3) dp` is at most `6 e exp (-n a / 3)`, for every
    natural number `n` and real `a`.
@@ -219,13 +219,19 @@ theorem sum_Icc_geometric_exp_le (n N : ℕ) {p : ℝ} (hx : 40 ≤ (n : ℝ) * 
   calc _ ≤ _ := h
     _ = _ := by ring
 
-/-- For `n ≥ 9`, `0 ≤ p ≤ 1` and `40 ≤ n p`,
+/-- For every natural number `n`, `0 ≤ p ≤ 1` and `40 ≤ n p`,
 `∑_{1 ≤ k ≤ n} expectedTreeComponentCount n k p ≤ 2 · e · n · exp (-n p / 3)`, with `e = exp 1`
-and the sum over the natural numbers `k` with `1 ≤ k ≤ n`. -/
-theorem sum_expectedTreeComponentCount_le_exp {n : ℕ} (hn : 9 ≤ n) {p : ℝ}
+and the sum over the natural numbers `k` with `1 ≤ k ≤ n`. The hypotheses force `n ≥ 40`, so
+that `mul_le_three_mul_treeComponentAbsentEdgeCount` (which needs `n ≥ 9`) applies. -/
+theorem sum_expectedTreeComponentCount_le_exp (n : ℕ) {p : ℝ}
     (hp : p ∈ Set.Icc (0 : ℝ) 1) (hx : 40 ≤ (n : ℝ) * p) :
     ∑ k ∈ Finset.Icc 1 n, expectedTreeComponentCount n k p ≤
       2 * Real.exp 1 * (n : ℝ) * Real.exp (-((n : ℝ) * p) / 3) := by
+  have hn : 9 ≤ n := by
+    have h : (40 : ℝ) ≤ n :=
+      hx.trans (mul_le_of_le_one_right (Nat.cast_nonneg n) hp.2)
+    have h' : 40 ≤ n := by exact_mod_cast h
+    omega
   refine le_trans (Finset.sum_le_sum fun k hk => ?_) (sum_Icc_geometric_exp_le n n hx)
   obtain ⟨hk1, hkn⟩ := Finset.mem_Icc.1 hk
   exact choose_mul_treeCount_mul_pow_mul_one_sub_pow_le hk1
