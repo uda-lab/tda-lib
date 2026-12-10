@@ -904,3 +904,13 @@ import TDA
 #print axioms TDA.Topology.sum_finrank_singularHomology_of_mayerVietoris
 #print axioms TDA.Topology.MayerVietorisEulerExamples.sum_finrank_singularHomology_line
 #print axioms TDA.Topology.MayerVietorisEulerExamples.sum_finrank_singularHomology_bool
+
+-- Singular Euler–Poincaré formula for realizations of finite complexes.
+#print axioms TDA.Topology.isZero_singularHomology_realization
+#print axioms TDA.Topology.finiteDimensional_singularHomology_realization
+#print axioms TDA.Topology.sum_finrank_singularHomology_realization
+#print axioms TDA.Topology.sum_finrank_singularHomology_realization_eq_sum_finrank_simplicialHomologyOrderFree
+#print axioms TDA.Topology.RealizationEulerPoincareExamples.filledTriangle
+#print axioms TDA.Topology.RealizationEulerPoincareExamples.mem_filledTriangle
+#print axioms TDA.Topology.RealizationEulerPoincareExamples.sum_finrank_singularHomology_triangleBoundary
+#print axioms TDA.Topology.RealizationEulerPoincareExamples.sum_finrank_singularHomology_filledTriangle

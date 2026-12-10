@@ -5,8 +5,8 @@ import TDA.Simplicial.EulerPoincare
 /-!
 # The singular Euler–Poincaré formula for realizations of finite complexes
 
-Let `V` be a finite type, `K` a preabstract simplicial complex on `V` and `N` a natural number
-such that every face of `K` has at most `N + 1` vertices. Write `Hₙ(Realization K; M)` for the
+Let `V` be a finite type, `K` a preabstract simplicial complex on `V` (it has finitely many
+faces) and `N` a natural number such that every face of `K` has at most `N + 1` vertices. Write `Hₙ(Realization K; M)` for the
 singular homology `((singularHomologyFunctor (ModuleCat k) n).obj M).obj (TopCat.of
 (Realization K))` of the realization with coefficients in a `k`-module `M`, where the ring `k`
 lies in the universe of `V`.
@@ -43,8 +43,8 @@ universe u
 variable {V : Type u} [Finite V]
 
 /-- Induction over complexes on a finite type: a property that holds for every complex with no
-faces, and that holds for `K` whenever it holds for `deletion K {v}` and `link K v` for some `v`
-with `{v} ∈ K`, holds for every complex. -/
+faces, and that holds for `K` whenever `{v} ∈ K` and it holds for `deletion K {v}` and
+`link K v`, holds for every complex. -/
 private theorem induction_deletion_link [DecidableEq V]
     {P : PreAbstractSimplicialComplex V → Prop}
     (empty : ∀ K : PreAbstractSimplicialComplex V, (∀ s, s ∉ K) → P K)

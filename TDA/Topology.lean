@@ -40,3 +40,4 @@ import TDA.Topology.SignCell
 import TDA.Topology.DirectionalEulerInversion
 import TDA.Topology.DirectionalBettiInversion
 import TDA.Topology.VertexCover
+import TDA.Topology.RealizationEulerPoincare

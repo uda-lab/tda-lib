@@ -8,6 +8,17 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `TDA.Topology.RealizationEulerPoincare` states, for a complex `K` on a finite type whose faces
+  have at most `N + 1` vertices, that the singular homology of `Realization K` vanishes in every
+  degree above `N` (`isZero_singularHomology_realization`), is finite-dimensional over a division
+  ring (`finiteDimensional_singularHomology_realization`), and has alternating sum of dimensions
+  over the degrees `0, …, N` equal to the alternating face count of `K`
+  (`sum_finrank_singularHomology_realization`); over a field this alternating sum equals that of
+  `simplicialHomologyOrderFree K k n`
+  (`sum_finrank_singularHomology_realization_eq_sum_finrank_simplicialHomologyOrderFree`).
+  `TDA.Simplicial.finsum_faces_eq_deletion_add_one_sub_link` gives the recursion of the
+  alternating face count along a vertex. `TDA.Topology.RealizationEulerPoincareExamples` obtains
+  the values `0` for the boundary of a triangle and `1` for the filled triangle.
 - `TDA.Topology.SingularHomologyBasic` states, for singular homology with coefficients in any
   object of a preadditive category with homology and coproducts, that homotopy equivalences
   induce isomorphisms (`isIso_singularHomologyFunctor_map_of_homotopyEquiv`,
