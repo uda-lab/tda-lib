@@ -269,3 +269,4 @@ import TDA.Persistence.SimplicialAdapterOrderFreeClientExamples
 import TDA.Persistence.IntervalDecompositionUniquenessClientExamples
 import TDA.Persistence.FiniteUpsetInterleavingExamples
 import TDA.Persistence.EssentialBirthStripExamples
+import TDA.Persistence.LeftBoundedMultiplicityExamples

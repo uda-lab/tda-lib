@@ -3590,6 +3590,65 @@ essential strip content. For every decorated birth cut `ℓ ∈ cutCell a b`,
 `moduleEssentialMultiplicity_eq_card_occurrences` identifies the canonical
 essential multiplicity with `Nat.card (PositiveScalarOccurrence M (ℓ, infinityCut))`.
 
+`PModule.IsLeftBounded M` states that the fibres of a real persistence module `M` are zero below
+some real parameter. `PModule.isLeftBounded_of_forall_isZero` covers a module with zero fibres,
+`PModule.IsLeftBounded.of_iso` transports the property along a natural isomorphism, and
+`FiniteConstructible.IsConstructible.isLeftBounded` derives it from finite constructibility on
+any grid, the empty grid included. For a pointwise finite-dimensional real module over a field,
+`not_mem_scalarSupport_of_isZero` excludes every occurrence of the selected scalar decomposition
+from a parameter with zero fibre. If the fibres vanish below `T`,
+`birthCut_mem_cutCell_of_zero_left` places the birth cut of an occurrence of the selected scalar
+decomposition supported at `s` in `cutCell a s` for every `a < T`. For a left-bounded module,
+`exists_cutCell_birth_of_isLeftBounded` places the birth cut of every occurrence of the selected
+scalar decomposition in a finite decorated cell, and
+`exists_rectangleCell_of_positiveScalarWidth` places the exact decorated cut pair of a
+positive-width occurrence whose death cut differs from `infinityCut` in a strict rectangle cell.
+`RectangleMeasure.upper_nonempty_of_ne_infinityCut` supplies a real parameter in the upper part
+of a real cut other than `infinityCut`.
+
+`leftBounded_pfd_multiplicity_eq_card` is the identification at every decorated cut pair
+`p : Cut ℝ × Cut ℝ`: for a left-bounded pointwise finite-dimensional real module `M` over a
+field, the canonical finite-birth multiplicity
+`moduleExtendedDiagramMultiplicity M (PModule.qTame_of_finiteDimensional M _) p` equals
+`Nat.card (PositiveScalarOccurrence M p)`, the number of positive-width occurrences of the
+selected scalar decomposition whose exact decorated cut pair is `p`. This occurrence type is
+finite by `PositiveScalarOccurrence.finite`. At a pair with death cut `infinityCut` and birth
+cut in a finite decorated cell the identification is
+`moduleEssentialMultiplicity_eq_card_occurrences`; at a pair in a strict rectangle cell it is
+`moduleDiagramMultiplicity_eq_card_positiveScalarOccurrence`; at every other pair both sides are
+zero. `leftBounded_pfd_multiplicity_pos_iff` characterises positive canonical finite-birth
+multiplicity at `p` by the existence of a positive-width occurrence of the selected scalar
+decomposition with exact decorated cut pair `p`. If the fibres vanish below `T`,
+`le_cutEndpoint_birth_of_positiveScalarOccurrence` gives `T ≤ cutEndpoint p.1` for every
+decorated cut pair `p` that is the exact pair of a positive-width occurrence.
+`positiveScalarOccurrence_card_eq_of_iso` gives naturally isomorphic left-bounded pointwise
+finite-dimensional real modules equally many positive-width occurrences of their selected scalar
+decompositions at every exact decorated cut pair; its proof compares the canonical finite-birth
+multiplicities of the two modules.
+
+In `TDA.Persistence.ScalarOccurrencePresentation`, `cutPair_eq_of_support_eq` shows that two
+decorated cut pairs with the same nonempty support are equal. For a pointwise finite-dimensional
+real module over a field, `positiveScalarOccurrence_card_eq_card_family` counts the
+positive-width occurrences of the selected scalar decomposition at an exact decorated cut pair
+`p` by the summands with support `Cut.support p.1 p.2` containing two parameters `s < t`, in
+any presentation of the module as a direct sum of nonempty interval modules.
+
+`LeftBoundedMultiplicityExamples` evaluates `leftBounded_pfd_multiplicity_eq_card` on the zero
+module and, for every left-bounded pointwise finite-dimensional real module, at the decorated
+cut pairs with equal cuts, with reversed numeric endpoints, with equal numeric endpoints and
+different cuts, with a birth cut whose lower or upper part is empty, and with a death cut whose
+lower part is empty. Its `constant_not_isLeftBounded` shows that the constant scalar module on
+the whole real line is not left bounded, and `constant_multiplicity_ne_card` gives a decorated
+cut pair at which the canonical finite-birth multiplicity of that module differs from the number
+of positive-width occurrences of its selected scalar decomposition.
+`EssentialBirthStripExamples` evaluates the canonical finite-birth multiplicity of a left-bounded
+infinite locally finite direct sum of interval modules at every decorated cut pair, as the number
+of summands with the support of the pair and two parameters `s < t`.
+`FiniteConstructibleExamples.twisted_nonidentity_positiveOccurrence_card_eq` shows that
+`stepModule` and `twistedStep`, which are related by a nonidentity natural isomorphism, have
+equally many positive-width occurrences of their selected scalar decompositions at every exact
+decorated cut pair, with a positive count at some pair.
+
 `IntervalCompatibility` gives natural isomorphisms with the existing half-open
 interval modules and finite diagram realizations. Its `constructibleIso` result
 additionally assumes the existing constructibility predicate and

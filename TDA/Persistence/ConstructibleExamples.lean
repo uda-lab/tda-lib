@@ -1,4 +1,5 @@
 import TDA.Persistence.ConstructibleQTameCompatibility
+import TDA.Persistence.LeftBoundedMultiplicity
 import TDA.Persistence.RealIntervalObservation
 import Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
 
@@ -201,5 +202,48 @@ theorem zero_transition_not_isIso :
     (zeroTransitionDiagram ℚ).obj 0 => f.hom (1 : ℚ)) he
   change (0 : ℚ) = 1 at hv
   norm_num at hv
+
+/-- The two modules are related by an actual nonidentity natural isomorphism: the transitions
+from `0` to `1` differ. Their positive-width occurrence counts agree at every exact decorated
+cut pair, by invariance of the canonical multiplicities under the isomorphism, although the
+selected index types are not compared, and some pair has a positive count. -/
+theorem twisted_nonidentity_positiveOccurrence_card_eq :
+    structureMap twistedStep (show (0 : ℝ) ≤ 1 by norm_num) ≠
+        structureMap stepModule (show (0 : ℝ) ≤ 1 by norm_num) ∧
+      (∀ p : Cut ℝ × Cut ℝ,
+        Nat.card (PositiveScalarOccurrence stepModule p) =
+          Nat.card (PositiveScalarOccurrence twistedStep p)) ∧
+      ∃ p : Cut ℝ × Cut ℝ, 0 < Nat.card (PositiveScalarOccurrence twistedStep p) := by
+  let : ∀ t, FiniteDimensional ℚ (stepModule.obj t) :=
+    step_pointwiseFiniteDimensional
+  let : ∀ t, FiniteDimensional ℚ (twistedStep.obj t) :=
+    twisted_pointwiseFiniteDimensional
+  have hcard (p : Cut ℝ × Cut ℝ) : Nat.card (PositiveScalarOccurrence stepModule p) =
+      Nat.card (PositiveScalarOccurrence twistedStep p) :=
+    positiveScalarOccurrence_card_eq_of_iso stepModule stepTwistedIso
+      step_constructible.isLeftBounded p
+  refine ⟨twisted_transition_nonidentity, hcard, ?_⟩
+  have hcells : cellIndex oneGrid 0 = cellIndex oneGrid 1 := by
+    rw [unbounded_final_cell 0 le_rfl, unbounded_final_cell 1 (by norm_num)]
+  have hiso := step_constructible.isIso_map 0 1 (by norm_num) hcells
+  have hsurj : Function.Surjective
+      (structureMapLinear stepModule (show (0 : ℝ) ≤ 1 by norm_num)) :=
+    ((ConcreteCategory.isIso_iff_bijective _).mp hiso).2
+  have hnontrivial : Nontrivial (stepModule.obj 1) := by
+    refine not_subsingleton_iff_nontrivial.mp fun hs => step_nonzero_tail 1 (by norm_num) ?_
+    exact ModuleCat.isZero_iff_subsingleton.mpr hs
+  have hrank : 0 < Module.finrank ℚ
+      (persistenceImage stepModule (show (0 : ℝ) ≤ 1 by norm_num)) := by
+    rw [persistenceImage, LinearMap.range_eq_top.mpr hsurj, finrank_top]
+    exact Module.finrank_pos
+  have hpos := lt_of_lt_of_eq hrank
+    (RealIntervalDecomposition.persistenceImage_finrank_eq_scalar_crossing stepModule 0 1
+      zero_lt_one)
+  obtain ⟨⟨⟨j, hj0, hj1⟩⟩, _⟩ := Nat.card_pos_iff.mp hpos
+  refine ⟨j.1.val, ?_⟩
+  rw [← hcard]
+  have : Nonempty (PositiveScalarOccurrence stepModule j.1.val) :=
+    ⟨⟨j, rfl, 0, 1, zero_lt_one, hj0, hj1⟩⟩
+  exact Nat.card_pos
 
 end TDA.Persistence.FiniteConstructibleExamples
