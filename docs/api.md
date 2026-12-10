@@ -4002,8 +4002,8 @@ such that for all `s ≤ s₀` and `u ≥ u₀` the crossing set `scalarCrossing
 constant rational interval module on `ℝ` and the rational interval modules on `(-∞,0]`, `[0,∞)`
 and `[-1,1]`: the rank from `s` to `u` is `2` for all `s ≤ -2` and `u ≥ 2`, all five occurrences
 are active at `0`, exactly two have support `ℝ`, and the theorem at `t = 0` recovers that count
-from the ranks; the four occurrences with support unbounded below or above are not counted by the
-rank.
+from the ranks; the number `4` of occurrences with support unbounded below or above and the number
+`5` of occurrences active at `0` both differ from the rank `2` from `-2` to `2`.
 
 `LeftBoundedMultiplicityExamples` evaluates `leftBounded_pfd_multiplicity_eq_card` on the zero
 module and, for every left-bounded pointwise finite-dimensional real module, at the decorated

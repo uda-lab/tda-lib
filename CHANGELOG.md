@@ -70,8 +70,8 @@ cross-version compatibility promise.
   `s ≤ s₀` and `u ≥ u₀` the rank of the structure map of `M` from `s` to `u` is the number
   `Nat.card {j : ScalarIndex M // scalarSupport M j = Set.univ}` of occurrences of the selected
   scalar decomposition whose support is all of `ℝ`. `scalarSupport_eq_univ_finite` proves those
-  occurrences finite, and `exists_scalarCrossing_eq_support_univ` identifies them with the
-  crossing set `scalarCrossing M s u` for the same range of `s` and `u`.
+  occurrences finite, and `exists_scalarCrossing_eq_support_univ` gives `s₀ < t < u₀` such that
+  for all `s ≤ s₀` and `u ≥ u₀` the crossing set `scalarCrossing M s u` is that set of occurrences.
   `ScalarWholeLineRankExamples` evaluates the rank `2` at `s = -2`, `u = 2` on the direct sum of
   two copies of the constant interval module on `ℝ` and the interval modules on `(-∞,0]`,
   `[0,∞)` and `[-1,1]`, all five of whose occurrences are active at `t = 0`.
