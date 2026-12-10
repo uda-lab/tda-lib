@@ -125,7 +125,7 @@ let `p ∈ [0,1]` (endpoints included). For a set `S` of `k` vertices, the proba
 threshold graph (edges of weight `≤ p`) induces on `S` a connected graph that is not a tree is
 at most `binom(binom(k, 2), k) * p ^ k`: such a graph has at least `k` edges, so some `k` of
 the `binom(k, 2)` edges inside `S` are present (union bound over the `k`-element edge sets).
-When `binom(k, 2) < k`, that is `k ≤ 2`, the bound is `0`. -/
+When `binom(k, 2) < k`, that is for `k = 1` and `k = 2`, the bound is `0`. -/
 theorem uniformWeightMeasure_real_connected_not_isTree_induce_weightThresholdGraph_top_le
     [Fintype (⊤ : SimpleGraph V).edgeSet] (S : Finset V) {p : ℝ}
     (hp : p ∈ Set.Icc (0 : ℝ) 1) :
