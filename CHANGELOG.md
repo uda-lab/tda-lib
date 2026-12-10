@@ -84,6 +84,17 @@ cross-version compatibility promise.
   `s = -1/2`, `u = 1/2` on the direct sum of the interval modules on `{0}`, `[-1,0]`, `[0,1]` and
   `[-1,1]`, and at `t = 2`, where no summand is active.
 
+- For a pointwise finite-dimensional real module `M` over a field and `t : ℝ`,
+  `persistenceImage_finrank_eq_card_support_univ` gives `s₀ < t < u₀` such that for all
+  `s ≤ s₀` and `u ≥ u₀` the rank of the structure map of `M` from `s` to `u` is the number
+  `Nat.card {j : ScalarIndex M // scalarSupport M j = Set.univ}` of occurrences of the selected
+  scalar decomposition whose support is all of `ℝ`. `scalarSupport_eq_univ_finite` proves those
+  occurrences finite, and `exists_scalarCrossing_eq_support_univ` gives `s₀ < t < u₀` such that
+  for all `s ≤ s₀` and `u ≥ u₀` the crossing set `scalarCrossing M s u` is that set of occurrences.
+  `ScalarWholeLineRankExamples` evaluates the rank `2` at `s = -2`, `u = 2` on the direct sum of
+  two copies of the constant interval module on `ℝ` and the interval modules on `(-∞,0]`,
+  `[0,∞)` and `[-1,1]`, all five of whose occurrences are active at `t = 0`.
+
 - `TDA.Basic` provides `finitePositivePartMax` for the directed coordinate differences used
   by Mapper's `coverResolution` and Persistence's `finiteUpsetPairCost`, with a coordinatewise
   upper-bound criterion and value zero for empty index types.
