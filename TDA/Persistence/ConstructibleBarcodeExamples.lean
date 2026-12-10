@@ -1,4 +1,5 @@
 import TDA.Persistence.ConstructibleQTameCompatibility
+import TDA.Persistence.LeftBoundedMultiplicity
 
 /-!
 # Real-barcode reconstruction boundary cases
@@ -177,5 +178,20 @@ noncomputable def emptyBarcodeIso : zeroModule ≅ RealBarcode.realize (k := ℚ
   barcodeRealizationIso emptyGrid zeroModule
     ((isConstructible_empty_iff emptyGrid zeroModule).mpr (fun _ => isZero_zero (ModuleCat ℚ)))
     (fun i => Fin.elim0 i)
+
+private instance inputModule_fibre_finiteDimensional (t : ℝ) :
+    FiniteDimensional ℚ (inputModule.obj t) :=
+  finiteDimensional_of_isConstructible inputModule input_constructible critical_finite t
+
+/-- The selected scalar decomposition has two positive-width occurrences at the repeated
+finite pair with negative birth and one at the essential pair. -/
+example :
+    Nat.card (PositiveScalarOccurrence inputModule (minusCut (-2), minusCut 3)) = 2 ∧
+      Nat.card (PositiveScalarOccurrence inputModule (minusCut 3, infinityCut)) = 1 := by
+  obtain ⟨h₁, h₂⟩ := canonical_decorated_counts
+  exact ⟨(leftBounded_pfd_multiplicity_eq_card inputModule
+      input_constructible.isLeftBounded _).symm.trans h₁,
+    (leftBounded_pfd_multiplicity_eq_card inputModule
+      input_constructible.isLeftBounded _).symm.trans h₂⟩
 
 end TDA.Persistence.ConstructibleBarcodeExamples

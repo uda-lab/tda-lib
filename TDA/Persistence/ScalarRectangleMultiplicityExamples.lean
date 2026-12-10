@@ -1,4 +1,4 @@
-import TDA.Persistence.IntervalDecompositionUniqueness
+import TDA.Persistence.ScalarOccurrencePresentation
 import TDA.Persistence.ScalarRectangleMultiplicity
 
 /-!
@@ -156,38 +156,6 @@ example :
     Cut.support (minusCut (0 : ℝ)) (minusCut 2) = familySupport (.inl 1) ∧
     Cut.support (plusCut (0 : ℝ)) (plusCut 2) = familySupport (.inl 2) := by
   exact ⟨rfl, rfl, rfl⟩
-
-/-- A nonempty support determines its birth and death cuts. -/
-private theorem cutPair_eq_of_support_eq {p q : Cut ℝ × Cut ℝ}
-    (h : Cut.support p.1 p.2 = Cut.support q.1 q.2) {t : ℝ} (ht : t ∈ Cut.support p.1 p.2) :
-    p = q := by
-  have upper (l r : Cut ℝ) (htr : t ∈ Cut.support l r) :
-      l.upper = Cut.support l r ∪ Set.Ici t := by
-    ext x
-    constructor
-    · intro hx
-      rcases le_total x t with hxt | htx
-      · exact Or.inl ⟨hx, Cut.lower_of_le hxt htr.2⟩
-      · exact Or.inr htx
-    · rintro (hx | hx)
-      · exact hx.1
-      · exact Cut.upper_of_le hx htr.1
-  have lower (l r : Cut ℝ) (htr : t ∈ Cut.support l r) :
-      r.lower = Cut.support l r ∪ Set.Iic t := by
-    ext x
-    constructor
-    · intro hx
-      rcases le_total t x with htx | hxt
-      · exact Or.inl ⟨Cut.upper_of_le htx htr.1, hx⟩
-      · exact Or.inr hxt
-    · rintro (hx | hx)
-      · exact hx.2
-      · exact Cut.lower_of_le hx htr.2
-  have ht' : t ∈ Cut.support q.1 q.2 := h ▸ ht
-  apply Prod.ext <;> apply cut_eq_of_lower_eq
-  · have hu : p.1.upper = q.1.upper := by rw [upper p.1 p.2 ht, upper q.1 q.2 ht', h]
-    rwa [cut_upper_eq_compl, cut_upper_eq_compl, compl_inj_iff] at hu
-  · rw [lower p.1 p.2 ht, lower q.1 q.2 ht', h]
 
 private theorem familySupport_nonempty (j : Fin 5 ⊕ ℕ) : (familySupport j).Nonempty := by
   cases j with
