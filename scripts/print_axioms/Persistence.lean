@@ -9705,3 +9705,9 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.LeftBoundedMultiplicityExamples.constant_not_isLeftBounded
 #print axioms TDA.Persistence.LeftBoundedMultiplicityExamples.constant_multiplicity_ne_card
 #print axioms TDA.Persistence.FiniteConstructibleExamples.twisted_nonidentity_positiveOccurrence_card_eq
+#print axioms TDA.Persistence.multiset_filter_map_card_eq_ncard
+#print axioms TDA.Persistence.mem_scalarCrossing
+#print axioms TDA.Persistence.scalarCrossing_finite
+#print axioms TDA.Persistence.RectangleMeasure.scalarBirthStrip_finite
+#print axioms TDA.Persistence.RectangleMeasure.essentialScalarBirthStrip_finite
+#print axioms TDA.Persistence.scalarRectangle_finite

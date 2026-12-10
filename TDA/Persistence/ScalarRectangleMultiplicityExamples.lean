@@ -171,8 +171,6 @@ private theorem count_copies_le {n : ℕ} (f : Fin n ↪ (Fin 5 ⊕ ℕ)) {p : C
     familySupport_ordConnected familySupport_nonempty (scalarSupport fixtureModule)
     (scalarSupport_ordConnected fixtureModule) (scalarSupport_nonempty fixtureModule)
     (scalarIso fixtureModule).symm
-  let _ : Finite (PositiveScalarOccurrence fixtureModule p) :=
-    (positiveScalarOccurrence_finite fixtureModule p).to_subtype
   let g (i : Fin n) : PositiveScalarOccurrence fixtureModule p := by
     have h := (he (f i)).trans (hf i)
     exact ⟨e (f i), cutPair_eq_of_support_eq h (h.symm ▸ hs),

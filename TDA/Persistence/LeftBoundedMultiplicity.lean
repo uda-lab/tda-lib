@@ -2,7 +2,6 @@ import TDA.Persistence.ScalarRectangleMultiplicity
 import TDA.Persistence.EssentialScalarOccurrences
 import TDA.Persistence.PersistenceMeasureLowerBound
 import TDA.Persistence.Constructible
-import TDA.Persistence.QTameDiagramStability
 
 /-!
 # Canonical multiplicities of left-bounded pointwise finite-dimensional real modules
@@ -60,12 +59,6 @@ theorem IsConstructible.isLeftBounded {c : Fin n ↪o ℝ} {M : PModule.{u,0,w} 
 end FiniteConstructible
 
 variable {k : Type u} [Field k] (M : PModule.{u,0,u} k ℝ) [∀ t, FiniteDimensional k (M.obj t)]
-
-/-- Each exact decorated positive-width fibre of the selected scalar decomposition is a
-finite type. -/
-instance PositiveScalarOccurrence.finite (p : Cut ℝ × Cut ℝ) :
-    Finite (PositiveScalarOccurrence M p) :=
-  (positiveScalarOccurrence_finite M p).to_subtype
 
 /-- No occurrence of the selected scalar decomposition is supported at a parameter whose
 fibre is zero. -/
@@ -181,20 +174,5 @@ theorem le_cutEndpoint_birth_of_positiveScalarOccurrence {T : ℝ}
   moduleExtendedDiagramMultiplicity_birth_lower_bound M
     (PModule.qTame_of_finiteDimensional M (fun _ => inferInstance)) T hzero
     ((leftBounded_pfd_multiplicity_pos_iff M ⟨T, hzero⟩ p).mpr ⟨o⟩)
-
-/-- Naturally isomorphic left-bounded pointwise finite-dimensional real modules have equally
-many positive-width occurrences at every exact decorated cut pair, although their selected
-index types may differ. The comparison passes through the canonical multiplicities, which
-depend only on ranks of structure maps. -/
-theorem positiveScalarOccurrence_card_eq_of_iso {N : PModule.{u,0,u} k ℝ}
-    [∀ t, FiniteDimensional k (N.obj t)] (e : M ≅ N) (hL : M.IsLeftBounded)
-    (p : Cut ℝ × Cut ℝ) :
-    Nat.card (PositiveScalarOccurrence M p) = Nat.card (PositiveScalarOccurrence N p) := by
-  rw [← leftBounded_pfd_multiplicity_eq_card M hL p,
-    ← leftBounded_pfd_multiplicity_eq_card N (hL.of_iso e) p]
-  exact congrArg (fun D => D.multiplicity p)
-    (LocallyFiniteDecoratedDiagram.ofQModule_eq_of_iso e
-      (PModule.qTame_of_finiteDimensional M (fun _ => inferInstance))
-      (PModule.qTame_of_finiteDimensional N (fun _ => inferInstance)))
 
 end TDA.Persistence

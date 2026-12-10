@@ -19,11 +19,8 @@ open scoped Filter Classical
 
 variable {k : Type u} [Field k] (M : PModule.{u,0,u} k ℝ)
 
-private def scalarCrossings (s t : ℝ) : Set (ScalarIndex M) :=
-  {j | s ∈ scalarSupport M j ∧ t ∈ scalarSupport M j}
-
 private theorem scalarCrossing_diff_eq_birthStrip {a b c : ℝ} (hab : a ≤ b) (hbc : b ≤ c) :
-    scalarCrossings M b c \ scalarCrossings M a c =
+    scalarCrossing M b c \ scalarCrossing M a c =
       {j : ScalarIndex M | j.1.val ∈ tailRectangleCell a b c} := by
   ext j
   constructor
@@ -37,10 +34,11 @@ private theorem scalarCrossing_diff_eq_birthStrip {a b c : ℝ} (hab : a ≤ b) 
 
 variable [∀ t, FiniteDimensional k (M.obj t)]
 
-private theorem scalarBirthStrip_crossings_finite {a b c : ℝ} (hab : a ≤ b) (hbc : b < c) :
-    Set.Finite {j : ScalarIndex M | j.1.val ∈ tailRectangleCell a b c} := by
-  rw [← scalarCrossing_diff_eq_birthStrip M hab hbc.le]
-  exact (scalar_crossing_finite M b c).sdiff
+/-- The selected scalar occurrences in the decorated tail rectangle `tailRectangleCell a b c`
+form a finite set when `b ≤ c`: each of them is supported at `b`. -/
+theorem scalarBirthStrip_finite {a b c : ℝ} (hbc : b ≤ c) :
+    Set.Finite {j : ScalarIndex M | j.1.val ∈ tailRectangleCell a b c} :=
+  (scalar_finite_active M b).subset fun _ hj => ⟨hj.1.2, Cut.lower_of_le hbc hj.2⟩
 
 /-- The finite-target quotient counts the selected scalar occurrences in the decorated
 tail rectangle, retaining each occurrence's basis index. -/
@@ -48,22 +46,16 @@ theorem persistenceTailMeasureValue_eq_ncard_scalarBirthStrip {a b c : ℝ}
     (hab : a ≤ b) (hbc : b < c) :
     persistenceTailMeasureValue M hab hbc.le =
       {j : ScalarIndex M | j.1.val ∈ tailRectangleCell a b c}.ncard := by
-  have hsub : scalarCrossings M a c ⊆ scalarCrossings M b c := fun j hj =>
+  have hsub : scalarCrossing M a c ⊆ scalarCrossing M b c := fun j hj =>
     ⟨(scalarSupport_ordConnected M j).out hj.1 hj.2 ⟨hab, hbc.le⟩, hj.2⟩
   have hrank (s : ℝ) (hs : s < c) :
-      Module.finrank k (persistenceImage M hs.le) = (scalarCrossings M s c).ncard :=
+      Module.finrank k (persistenceImage M hs.le) = (scalarCrossing M s c).ncard :=
     (persistenceImage_finrank_eq_scalar_crossing M s c hs).trans
-      (Nat.card_coe_set_eq (scalarCrossings M s c))
+      (Nat.card_coe_set_eq (scalarCrossing M s c))
   have heq := persistenceTailMeasureValue_add_image M hab hbc.le
   rw [hrank b hbc, hrank a (hab.trans_lt hbc)] at heq
   rw [← scalarCrossing_diff_eq_birthStrip M hab hbc.le,
-    Set.ncard_sdiff hsub (scalar_crossing_finite M a c)]
-  omega
-
-/-- A finite-target tail with equal birth edges has zero mass. -/
-theorem persistenceTailMeasureValue_self {a c : ℝ} (hac : a < c) :
-    persistenceTailMeasureValue M (le_rfl : a ≤ a) hac.le = 0 := by
-  have heq := persistenceTailMeasureValue_add_image M (le_refl a) hac.le
+    Set.ncard_sdiff hsub (scalarCrossing_finite M a c)]
   omega
 
 /-- A real cut other than `infinityCut` has a nonempty upper part. -/
@@ -84,7 +76,10 @@ theorem scalarTail_eventually_eq_infiniteDeaths {a b c₀ : ℝ}
       {j : ScalarIndex M | j.1.val.1 ∈ cutCell a b ∧ j.1.val.2 = infinityCut} := by
   classical
   let S := {j : ScalarIndex M | j.1.val ∈ tailRectangleCell a b c₀}
-  have hS : S.Finite := scalarBirthStrip_crossings_finite M hab hbc₀
+  have hS : S.Finite := by
+    have h : (scalarCrossing M b c₀ \ scalarCrossing M a c₀).Finite :=
+      (scalarCrossing_finite M b c₀).sdiff
+    rwa [scalarCrossing_diff_eq_birthStrip M hab hbc₀.le] at h
   have hlater : ∀ᶠ c in Filter.atTop, ∀ j ∈ S,
       c ∈ j.1.val.2.lower → j.1.val.2 = infinityCut := by
     apply hS.eventually_all.mpr
@@ -104,10 +99,11 @@ theorem scalarTail_eventually_eq_infiniteDeaths {a b c₀ : ℝ}
   · rintro ⟨hbirth, hdeath⟩
     exact ⟨hbirth, hdeath ▸ mem_lower_infinityCut c⟩
 
-private theorem essentialScalarBirthStrip_finite {a b : ℝ} (hab : a ≤ b) :
-    Set.Finite {j : ScalarIndex M | j.1.val.1 ∈ cutCell a b ∧ j.1.val.2 = infinityCut} := by
-  refine (scalarBirthStrip_crossings_finite M hab (lt_add_one b)).subset fun j hj => ?_
-  exact ⟨hj.1, hj.2 ▸ mem_lower_infinityCut (b + 1)⟩
+/-- The selected scalar occurrences with birth cut in the finite decorated cell `cutCell a b`
+and death cut `infinityCut` form a finite set: each of them is supported at `b`. -/
+theorem essentialScalarBirthStrip_finite (a b : ℝ) :
+    Set.Finite {j : ScalarIndex M | j.1.val.1 ∈ cutCell a b ∧ j.1.val.2 = infinityCut} :=
+  (scalar_finite_active M b).subset fun _ hj => ⟨hj.1.2, hj.2 ▸ mem_lower_infinityCut b⟩
 
 /-- The canonical essential content of a finite birth strip counts its selected scalar
 occurrences with death cut equal to `infinityCut`. -/
@@ -120,26 +116,7 @@ theorem essentialMeasureValue_eq_essentialScalarCount (hM : M.QTame) {a b : ℝ}
     persistenceTailMeasureValue_eq_ncard_scalarBirthStrip M hab (hbc₀.trans_le hC),
     hsurvive C le_rfl]
 
-private theorem multiset_filter_map_card_eq_ncard {α β : Type*} (s : Set α)
-    (hs : s.Finite) (f : α → β) (P : β → Prop) :
-    ((hs.toFinset.val.map f).filter P).card =
-      {x : α | x ∈ s ∧ P (f x)}.ncard := by
-  classical
-  let T : Set α := {x | x ∈ s ∧ P (f x)}
-  have hT : T.Finite := hs.subset (by
-    intro x hx
-    exact hx.1)
-  have hTtoFinset : hT.toFinset = hs.toFinset.filter (fun x => P (f x)) := by
-    ext x
-    simp [T]
-  calc
-    ((hs.toFinset.val.map f).filter P).card =
-        (hs.toFinset.filter (fun x => P (f x))).card := by
-      simp only [Multiset.filter_map, Function.comp_apply, Multiset.card_map,
-        Finset.card_def, Finset.filter_val]
-    _ = T.ncard := by rw [Set.ncard_eq_toFinset_card T hT, hTtoFinset]
-    _ = {x : α | x ∈ s ∧ P (f x)}.ncard := rfl
-
+set_option linter.unusedVariables false in
 /-- At each decorated birth cut in a finite strip, the canonical essential multiplicity counts
 the positive-width occurrences of the selected scalar decomposition with that birth cut and
 infinite death cut. -/
@@ -149,7 +126,7 @@ theorem moduleEssentialMultiplicity_eq_card_occurrences (hM : M.QTame)
       Nat.card (PositiveScalarOccurrence M (ℓ, infinityCut)) := by
   classical
   let E := {j : ScalarIndex M | j.1.val.1 ∈ cutCell a b ∧ j.1.val.2 = infinityCut}
-  have hE : E.Finite := essentialScalarBirthStrip_finite M hab.le
+  have hE : E.Finite := essentialScalarBirthStrip_finite M a b
   let birth := fun j : ScalarIndex M => j.1.val.1
   let points := hE.toFinset.val.map birth
   have hRepr : ∀ U ∈ cutCells, U ⊆ cutCell a b →
@@ -158,7 +135,7 @@ theorem moduleEssentialMultiplicity_eq_card_occurrences (hM : M.QTame)
     rcases hcd.lt_or_eq with hlt | rfl
     · rw [essentialCutContent_apply M hM hlt.le,
         essentialMeasureValue_eq_essentialScalarCount M hM hlt.le]
-      rw [multiset_filter_map_card_eq_ncard E hE birth (· ∈ cutCell c d)]
+      rw [multiset_filter_map_card_eq_ncard hE birth (· ∈ cutCell c d)]
       congr 1
       ext j
       exact ⟨fun h => ⟨⟨hsub h.1, h.2⟩, h.1⟩, fun h => ⟨h.2, h.1.2⟩⟩
@@ -184,7 +161,7 @@ theorem moduleEssentialMultiplicity_eq_card_occurrences (hM : M.QTame)
     moduleEssentialMultiplicity M hM ℓ = points.count ℓ := hpoint
     _ = (points.filter (ℓ = ·)).card := Multiset.count_eq_card_filter_eq points ℓ
     _ = {j : ScalarIndex M | j ∈ E ∧ ℓ = birth j}.ncard :=
-      multiset_filter_map_card_eq_ncard E hE birth (ℓ = ·)
+      multiset_filter_map_card_eq_ncard hE birth (ℓ = ·)
     _ = fibre.ncard := congrArg Set.ncard hfibre
     _ = Fintype.card fibre := (Set.fintypeCard_eq_ncard fibre).symm
     _ = Nat.card (PositiveScalarOccurrence M (ℓ, infinityCut)) := Nat.card_eq_fintype_card.symm
