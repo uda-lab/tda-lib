@@ -367,13 +367,18 @@ cross-version compatibility promise.
   `abs_integral_thresholdComponentExcess_top_sub_sum_card_le_of_mul_le` gives the same bound
   for $|h(p) - \sum_{k=1}^{n} T_{n,k}(p)|$,
   and `integral_thresholdComponentExcess_top_le_exp` gives $h(p) ≤ 2e\,n\,e^{-np/3}$ for
-  $p ∈ [0,1]$ and $np ≥ 40$; for $n ≥ 9$, `sum_expectedTreeComponentCount_le_exp` gives the
-  same bound for $\sum_{k=1}^{n} T_{n,k}(p)$. Their forms divided by $n$ in the rescaled
+  $p ∈ [0,1]$ and $np ≥ 40$; `sum_expectedTreeComponentCount_le_exp` gives the same bound
+  for $\sum_{k=1}^{n} T_{n,k}(p)$, for every natural number $n$, $p ∈ [0,1]$ and $np ≥ 40$.
+  Their forms divided by $n$ in the rescaled
   threshold $x = np$ are `abs_integral_thresholdComponentExcess_top_sub_sum_div_card_le`
   ($1/n + 1/(K+1) + C(A,K)/n$, nonempty vertex type, $x ≤ A$),
   `integral_thresholdComponentExcess_top_div_card_mem_Icc` ($h(p)/n ∈ [0, 2e\,e^{-x/3}]$,
   nonempty vertex type, $x ≥ 40$) and `sum_expectedTreeComponentCount_div_mem_Icc`
-  ($\sum_{k=1}^{n} T_{n,k}(p)/n$ in the same interval, $n ≥ 9$, $x ≥ 40$). The supporting
+  ($\sum_{k=1}^{n} T_{n,k}(p)/n$ in the same interval, every natural number $n$, $x ≥ 40$).
+  `integral_thresholdComponentExcess_top_sub_sum_eq` is the exact decomposition:
+  $h(p) - \sum_{k=1}^{K} T_{n,k}(p)$ equals the expected number of components with at most
+  $K$ vertices whose induced graph is not a tree, plus the expected number of components with
+  more than $K$ vertices, minus one, for $p ∈ [0,1]$ and every natural number $K$. The supporting
   elementary estimates are `choose_mul_pow_le_pow_div_factorial`
   ($\binom{n}{k} p^k ≤ (np)^k/k!$, $p ≥ 0$),
   `sum_choose_mul_choose_mul_pow_le_nonTreeComponentConstant` ($p ≥ 0$, $np ≤ A$),
@@ -389,7 +394,59 @@ cross-version compatibility promise.
   ($\int_a^1 2e\,n\,e^{-np/3}\,dp ≤ 6e\,e^{-na/3}$ for every natural $n$ and real $a$).
   `natCard_edgeSet_top` counts the $\binom{|W|}{2}$ edges of the complete graph on any finite
   type `W`. `nonTreeComponentConstant_two` and `nonTreeComponentConstant_three` give
-  $C(A,2) = 0$ and $C(A,3) = A^3/6$ for every real $A$.
+  $C(A,2) = 0$ and $C(A,3) = A^3/6$ for every real $A$, and
+  `integral_thresholdComponentExcess_completeGraph_fin_two_sub_sum` shows that the lower bound
+  $-1$ is attained on the complete graph on two vertices:
+  $h(p) - (T_{2,1}(p) + T_{2,2}(p)) = -1$ for every $p ∈ [0,1]$.
+
+- **The ζ(3) limit for the complete graph.** Let each edge of the complete graph on $n$
+  vertices carry an independent uniform $[0,1]$ weight: the weights have the law
+  `uniformWeightMeasure (⊤ : SimpleGraph (Fin n)).edgeSet` on the actual edge subtype, with the
+  caller's `Fintype` instances for every $n$. `tendsto_integral_mst_weight_completeGraph`
+  proves that the expectation of `spanningTreeWeight ⊤ ω (kruskalGraph ⊤ ω)`, the weight of
+  Kruskal's minimum spanning tree, tends as $n → ∞$ to the real number
+  `∑' k : ℕ, 1 / ((k : ℝ) + 1) ^ 3`, that is $\sum_{k ≥ 1} 1/k^3 = ζ(3)$ with the index
+  shifted to start at $0$; `tendsto_integral_totalPersistence_one_completeGraph` proves the
+  same limit for the expectation of
+  `Diagram.totalPersistence 1 (dgm k (edgeSetWeightFilter ⊤ (clampUnitWeight ω) _) 0)`, the
+  sum of the finite H₀ lifetimes over a field `k` on the weights clamped to $[0,1]$, with the
+  caller's `Fintype` instances on the faces of the graph complexes. Both sequences are indexed
+  by the number $n$ of vertices; the term at $n = 0$ does not affect the limit, and the terms
+  for $n ≥ 1$ are `(componentCountOracle ⊤ : ℝ)`, whose limit along `Fin (n + 1)` is
+  `tendsto_componentCountOracle_completeGraph`.
+  `summable_one_div_succ_pow_three` proves that the series is summable,
+  `sum_Icc_one_div_pow_three_eq_sum_range` identifies $\sum_{k=1}^{K} 1/k^3$ with its $K$-th
+  partial sum, `tsum_one_div_succ_pow_three_eq_riemannZeta` identifies the coercion of its
+  sum to `ℂ` with `riemannZeta 3`, and `tsum_one_div_succ_pow_three_eq_re_riemannZeta`
+  identifies the sum with `(riemannZeta 3).re`;
+  `tendsto_integral_mst_weight_completeGraph_riemannZeta` and
+  `tendsto_integral_totalPersistence_one_completeGraph_riemannZeta` state the two limits with
+  that value. With $I_{n,k}$ = `integratedTreeComponentCount n k` and $C(A,K)$ =
+  `nonTreeComponentConstant A K`, for a real $A$ with $40 ≤ A ≤ n$ and every natural number
+  $K$: `sum_Ioc_integratedTreeComponentCount_le` gives
+  $\sum_{K<k≤n} I_{n,k} ≤ A/(K+1) + 6e\,e^{-A/3}$;
+  on a nonempty finite vertex type with $n$ vertices,
+  `abs_componentCountOracle_top_sub_sum_integratedTreeComponentCount_le` gives
+  $|$`componentCountOracle ⊤`$ - \sum_{k=1}^{n} I_{n,k}| ≤ A(1 + C(A,K))/n + A/(K+1) +
+  6e\,e^{-A/3}$, and
+  `abs_componentCountOracle_top_sub_sum_Icc_integratedTreeComponentCount_le` gives
+  $|$`componentCountOracle ⊤`$ - \sum_{k=1}^{K} I_{n,k}| ≤ A(1 + C(A,K))/n + 2A/(K+1) +
+  12e\,e^{-A/3}$. On a nonempty finite vertex type with $n$ vertices and with the caller's
+  `Fintype` instance on the edge subtype,
+  `componentCountOracle_top_sub_sum_eq_intervalIntegral_nonTree` identifies
+  `componentCountOracle ⊤` minus $\sum_{k=1}^{n} I_{n,k}$ with the integral over $p ∈ [0,1]$
+  of the expected number, under independent uniform $[0,1]$ edge weights, of connected
+  components of the threshold graph (edges of weight $≤ p$) whose induced graph is not a
+  tree, minus one;
+  `tendsto_componentCountOracle_completeGraph_sub_sum_integratedTreeComponentCount` proves
+  that this quantity tends to $0$ along `Fin (n + 1)`,
+  `tendsto_intervalIntegral_nonTreeComponentCount_sub_one_completeGraph` states the same limit
+  for the complete graph on $n$ vertices as the limit of that integral, with the subtraction
+  of one inside the integral over the whole threshold interval, and
+  `exists_forall_sum_Ioc_integratedTreeComponentCount_le` gives, for every $ε > 0$, natural
+  numbers $K_0$ and $N$ with $\sum_{K<k≤n} I_{n,k} ≤ ε$ for all $K ≥ K_0$ and $n ≥ N$.
+  `nine_eighths_le_tsum_one_div_succ_pow_three` gives the lower bound $9/8$ for the limit
+  value.
 
 - For field coefficients, `NormedBand.convolutionWitnessEquiv` identifies each band witness
   with a closed-ball convolution witness, with both equations at twice the radius.

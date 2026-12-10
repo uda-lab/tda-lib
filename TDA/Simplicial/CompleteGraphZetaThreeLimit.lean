@@ -255,13 +255,12 @@ theorem abs_componentCountOracle_top_sub_sum_integratedTreeComponentCount_le [Fi
     _ ≤ _ := by linarith
 
 /-- **Uniform closeness to the truncated sum.** On a nonempty finite vertex type `V` with `n`
-vertices, for a real `A` with `40 ≤ A ≤ n` and a natural number `K ≤ n`, the component-count
+vertices, for a real `A` with `40 ≤ A ≤ n` and every natural number `K`, the component-count
 oracle of the complete graph differs from `∑_{1 ≤ k ≤ K} integratedTreeComponentCount n k` by
 at most
 `A * (1 + nonTreeComponentConstant A K) / n + 2 * (A / (K + 1)) + 12 * exp 1 * exp (-A / 3)`. -/
 theorem abs_componentCountOracle_top_sub_sum_Icc_integratedTreeComponentCount_le [Fintype V]
-    [Nonempty V] {A : ℝ} (hA : 40 ≤ A) (hAn : A ≤ Fintype.card V) {K : ℕ}
-    (hK : K ≤ Fintype.card V) :
+    [Nonempty V] {A : ℝ} (hA : 40 ≤ A) (hAn : A ≤ Fintype.card V) (K : ℕ) :
     |(componentCountOracle (⊤ : SimpleGraph V) : ℝ) -
         ∑ k ∈ Finset.Icc 1 K, integratedTreeComponentCount (Fintype.card V) k| ≤
       A * (1 + nonTreeComponentConstant A K) / (Fintype.card V : ℝ) +
@@ -276,14 +275,20 @@ theorem abs_componentCountOracle_top_sub_sum_Icc_integratedTreeComponentCount_le
       ∑ k ∈ Finset.Icc 1 K, integratedTreeComponentCount (Fintype.card V) k +
         ∑ k ∈ Finset.Ioc K (Fintype.card V),
           integratedTreeComponentCount (Fintype.card V) k := by
-    rw [← Finset.sum_union]
-    · congr 1
-      ext k
-      simp only [Finset.mem_Icc, Finset.mem_union, Finset.mem_Ioc]
-      omega
-    · rw [Finset.disjoint_left]
-      intro k hk hk'
-      simp only [Finset.mem_Icc, Finset.mem_Ioc] at hk hk'
+    rcases le_total K (Fintype.card V) with hK | hK
+    · rw [← Finset.sum_union]
+      · congr 1
+        ext k
+        simp only [Finset.mem_Icc, Finset.mem_union, Finset.mem_Ioc]
+        omega
+      · rw [Finset.disjoint_left]
+        intro k hk hk'
+        simp only [Finset.mem_Icc, Finset.mem_Ioc] at hk hk'
+        omega
+    · rw [Finset.Ioc_eq_empty (by omega), Finset.sum_empty, add_zero]
+      refine Finset.sum_subset (Finset.Icc_subset_Icc_right hK) fun k hk hk' => ?_
+      apply integratedTreeComponentCount_eq_zero_of_lt
+      simp only [Finset.mem_Icc] at hk hk'
       omega
   rw [hsplit] at h1
   rw [abs_le] at h1 ⊢
@@ -356,6 +361,27 @@ theorem tendsto_componentCountOracle_completeGraph_sub_sum_integratedTreeCompone
   rw [Real.dist_eq, sub_zero]
   linarith
 
+/-- **The integrated non-tree-minus-one contribution tends to zero, in terms of the model.**
+Let each edge of the complete graph on `n` vertices carry an independent uniform `[0,1]` weight
+(`uniformWeightMeasure` on the edge subtype of `⊤ : SimpleGraph (Fin n)`, with the caller's
+`Fintype` instances). As `n → ∞`, the integral over the threshold `p ∈ [0,1]` of the expected
+number of connected components of the threshold graph (edges of weight `≤ p`) whose induced
+graph is not a tree, minus one, tends to `0`. The subtraction of one is inside the integral
+over the whole threshold interval. -/
+theorem tendsto_intervalIntegral_nonTreeComponentCount_sub_one_completeGraph
+    [∀ n : ℕ, Fintype (⊤ : SimpleGraph (Fin n)).edgeSet] :
+    Tendsto (fun n : ℕ => ∫ p in (0 : ℝ)..1,
+      (∑ k ∈ Finset.Icc 1 n,
+          ∫ ω, (nonTreeComponentCountOfSize
+            (weightThresholdGraph (⊤ : SimpleGraph (Fin n)) ω p) k : ℝ)
+            ∂uniformWeightMeasure (⊤ : SimpleGraph (Fin n)).edgeSet - 1)) atTop (𝓝 0) := by
+  rw [← tendsto_add_atTop_iff_nat 1]
+  refine tendsto_componentCountOracle_completeGraph_sub_sum_integratedTreeComponentCount.congr
+    fun n => ?_
+  have h := componentCountOracle_top_sub_sum_eq_intervalIntegral_nonTree (V := Fin (n + 1))
+  rw [Fintype.card_fin] at h
+  exact h
+
 /-- **The component-count oracle of the complete graph tends to `ζ(3)`.** As `n → ∞`, the real
 value of `componentCountOracle` of the complete graph on `n + 1` vertices tends to
 `∑' k : ℕ, 1 / (k + 1) ^ 3 = ∑_{k ≥ 1} 1 / k ^ 3`. The vertex type is `Fin (n + 1)` because
@@ -388,20 +414,16 @@ theorem tendsto_componentCountOracle_completeGraph :
         (tendsto_add_atTop_nat 1)
   have hsum := sum_Icc_one_div_pow_three_eq_sum_range K
   obtain ⟨N, hN⟩ := eventually_atTop.1
-    (((eventually_ge_atTop (max K ⌈A⌉₊)).and
+    (((eventually_ge_atTop ⌈A⌉₊).and
       (hn1.eventually (gt_mem_nhds (by positivity : (0 : ℝ) < ε / 5)))).and
       (hn2.eventually (Metric.ball_mem_nhds _ (by positivity : (0 : ℝ) < ε / 5))))
   refine ⟨N, fun n hn => ?_⟩
   obtain ⟨⟨hnbig, hnε1⟩, hnε2⟩ := hN n hn
-  have hKn : K ≤ Fintype.card (Fin (n + 1)) := by
-    rw [Fintype.card_fin]
-    exact (le_max_left K ⌈A⌉₊).trans (hnbig.trans (Nat.le_succ n))
   have hAn : A ≤ (Fintype.card (Fin (n + 1)) : ℝ) := by
     rw [Fintype.card_fin]
-    exact (Nat.le_ceil A).trans
-      (by exact_mod_cast (le_max_right K ⌈A⌉₊).trans (hnbig.trans (Nat.le_succ n)))
+    exact (Nat.le_ceil A).trans (by exact_mod_cast hnbig.trans (Nat.le_succ n))
   have hmain := abs_componentCountOracle_top_sub_sum_Icc_integratedTreeComponentCount_le
-    (V := Fin (n + 1)) hA40 hAn hKn
+    (V := Fin (n + 1)) hA40 hAn K
   rw [Fintype.card_fin] at hmain
   rw [Real.dist_eq] at hnε2 hKε2 ⊢
   rw [hsum] at hnε2

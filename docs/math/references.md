@@ -515,7 +515,34 @@ entire article or all its algorithms have been formalized.
   `k^(k−2) (k−1)!/k!` times the leading factor `1/k^k` of the product form (2.7) at `j = −1`.
   Lemma 2.1 of the source is a stronger expansion and is not used.
   `TDA.Simplicial.GraphComponentSize` and `TDA.Simplicial.UniformThresholdCylinder` supply the
-  component counts by size and the cylinder probabilities used in the proof.
+  component counts by size and the cylinder probabilities used in the proof. (1.1) of the
+  source records the limit `lim E(L_n) = ζ(3) = ∑_{k≥1} 1/k³` for independent uniform `[0,1]`
+  edge weights, attributed there to Frieze; `TDA.Simplicial.CompleteGraphZetaThreeLimit` proves
+  it starting from (2.1), with the elementary union bounds and estimates of
+  `TDA.Simplicial.CompleteGraphComponentBounds`, `TDA.Simplicial.TreeComponentEstimates` and
+  `TDA.Simplicial.CompleteGraphThresholdEstimates` in place of the expansions of Lemma 2.1.
+
+- A. M. Frieze, “On the value of a random minimum spanning tree problem”, *Discrete Applied
+  Mathematics* **10** (1985), 47–56,
+  [DOI 10.1016/0166-218X(85)90058-7](https://doi.org/10.1016/0166-218X(85)90058-7)
+  (bibliographic record checked against Crossref);
+  [author copy](https://www.math.cmu.edu/~af1p/Texfiles/MST.pdf), a scan with an OCR text
+  layer. The **source-based** comparison, read through that OCR layer, uses the Theorem on
+  p. 47. Its setting is a complete graph on `n` vertices whose edge lengths are independent
+  identically distributed non-negative random variables with a distribution function `F`
+  differentiable at zero and `D = F′(0) > 0`, `X` a random variable with this distribution and
+  `L_n` the length of the minimum spanning tree. (1a): if `X` has finite mean, then
+  `lim E(L_n) = ζ(3)/D` with `ζ(3) = ∑_{k≥1} 1/k³`. (1b): if `X` has finite variance, then
+  `Pr(|L_n − ζ(3)/D| > ε) → 0` for every `ε > 0`.
+  `TDA.Simplicial.CompleteGraphZetaThreeLimit` proves (1a) for the uniform distribution on
+  `[0,1]`, where `F(x) = x` on `[0,1]` and `D = 1`: in
+  `tendsto_integral_mst_weight_completeGraph`, `L_n` is the weight of Kruskal's minimum
+  spanning tree under `uniformWeightMeasure` on the edge subtype of the complete graph on
+  `Fin n`, and the limit is the real number `∑' k : ℕ, 1 / (k + 1) ^ 3`, identified with
+  `riemannZeta 3`. The same limit for the expected sum of the finite H₀ lifetimes
+  (`tendsto_integral_totalPersistence_one_completeGraph`) is a library extension through the
+  identity of `TDA.Simplicial.GraphUniformExpectation`. Statement (1b) and distributions other
+  than the uniform one are not formalised, and the proof is not the one of the source.
 
 - James Allen Fill and J. Michael Steele, “Exact expectations of minimal spanning trees for
   graphs with random edge weights” (manuscript dated April 13, 2004,
