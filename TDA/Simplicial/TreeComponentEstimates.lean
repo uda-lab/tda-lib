@@ -26,8 +26,9 @@ below bound the expected numbers of tree components
    It combines `binom(n, k) ≤ n ^ k / k!`, `k ^ k / k! ≤ e ^ k` and `(1 - p) ^ m ≤ T ^ k`.
 5. For `x ≥ 40` the ratio `e x T` lies in `[0, 1 / 2]`, so the sum of the bounds of 4 over
    `1 ≤ k ≤ N` is at most the geometric sum `2 e n T`. Together with 2 this bounds both
-   `∑_{1 ≤ k ≤ n} expectedTreeComponentCount n k p` (where `x ≥ 40` forces `n ≥ 9`) and the sum over
-   `1 ≤ k ≤ n` with `2 k ≤ n` of the terms with `m = k (n - k)` by `2 e n T`.
+   `∑_{1 ≤ k ≤ n} expectedTreeComponentCount n k p` (`p ≤ 1` and `x ≥ 40` force `n ≥ 40`, so
+   the condition `n ≥ 9` of 2 holds) and the sum over `1 ≤ k ≤ n` with `2 k ≤ n` of the terms
+   with `m = k (n - k)` by `2 e n T`.
 6. The integral `∫_a^1 2 e n exp (-n p / 3) dp` is at most `6 e exp (-n a / 3)`, for every
    natural number `n` and real `a`.
 -/

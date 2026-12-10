@@ -1320,15 +1320,17 @@ of `spanningTreeWeight ⊤ ω (kruskalGraph ⊤ ω)`, the weight of Kruskal's mi
 tends to this value as $n → ∞$, and `tendsto_integral_totalPersistence_one_completeGraph`
 proves the same limit for the expectation of
 `Diagram.totalPersistence 1 (dgm k (edgeSetWeightFilter ⊤ (clampUnitWeight ω) _) 0)`, the sum
-of the finite H₀ lifetimes over a field `k` on the weights clamped to $[0,1]$, with the
-caller's `Fintype` instances on the faces of the graph complexes. Both sequences are indexed
-by the number $n$ of vertices; their terms for $n ≥ 1$ are `(componentCountOracle ⊤ : ℝ)`, and
-the term at $n = 0$ does not affect the limit.
-`tendsto_integral_mst_weight_completeGraph_riemannZeta` and
-`tendsto_integral_totalPersistence_one_completeGraph_riemannZeta` state the two limits with
-the value `(riemannZeta 3).re`. `tendsto_componentCountOracle_completeGraph` is the limit of
+of the finite H₀ lifetimes of the edge-weight filtration of the complete graph, with all
+vertices born at zero, on the weights clamped to $[0,1]$, over a field `k : Type` (a field in
+the universe of the vertex types `Fin n`), with the caller's `Fintype` instances on the faces
+of the graph complexes. Both sequences are indexed by the number $n$ of vertices; their terms
+for $n ≥ 1$ are `(componentCountOracle ⊤ : ℝ)`, and the term at $n = 0$ does not affect the
+limit. `tendsto_integral_mst_weight_completeGraph_riemannZeta` and
+`tendsto_integral_totalPersistence_one_completeGraph_riemannZeta` (again for a field
+`k : Type`) state the two limits, for the same law, observables and indexing, with the value
+`(riemannZeta 3).re`. `tendsto_componentCountOracle_completeGraph` proves that
 `(componentCountOracle (⊤ : SimpleGraph (Fin (n + 1))) : ℝ)`, indexed so that the vertex type
-is nonempty.
+is nonempty, tends to `∑' k : ℕ, 1 / ((k : ℝ) + 1) ^ 3` as $n → ∞$.
 
 The limit is assembled from integrated estimates with $I_{n,k}$ =
 `integratedTreeComponentCount n k` and $C(A,K)$ = `nonTreeComponentConstant A K`. For a
@@ -1337,9 +1339,11 @@ natural number $n$, a real $A$ with $40 ≤ A ≤ n$ and every natural number $K
 $\sum_{K<k≤n} I_{n,k} ≤ A/(K+1) + 6e\,e^{-A/3}$. On a nonempty finite vertex type `V` with
 $n$ vertices, `componentCountOracle_top_sub_sum_eq_intervalIntegral_nonTree` identifies
 `(componentCountOracle ⊤ : ℝ)` minus $\sum_{k=1}^{n} I_{n,k}$ with the integral over
-$p ∈ [0,1]$ of the expected number of connected components of the threshold graph whose
-induced graph is not a tree, minus one (with the caller's `Fintype` instance on the edge
-subtype); for $40 ≤ A ≤ n$ and every natural number $K$,
+$p ∈ [0,1]$ of the expected number, under the law
+`uniformWeightMeasure (⊤ : SimpleGraph V).edgeSet` with the caller's `Fintype` instance on the
+edge subtype, of connected components of the threshold graph of the complete graph on `V`
+(all vertices, edges of weight $≤ p$) whose induced graph is not a tree, minus one; for
+$40 ≤ A ≤ n$ and every natural number $K$,
 `abs_componentCountOracle_top_sub_sum_integratedTreeComponentCount_le` bounds its absolute
 value by $A(1 + C(A,K))/n + A/(K+1) + 6e\,e^{-A/3}$, and
 `abs_componentCountOracle_top_sub_sum_Icc_integratedTreeComponentCount_le` bounds
@@ -1349,13 +1353,17 @@ $A(1 + C(A,K))/n + 2A/(K+1) + 12e\,e^{-A/3}$.
 `(componentCountOracle (⊤ : SimpleGraph (Fin (n + 1))) : ℝ)` minus
 $\sum_{k=1}^{n+1} I_{n+1,k}$ tends to $0$ as $n → ∞$;
 `tendsto_intervalIntegral_nonTreeComponentCount_sub_one_completeGraph` states this for the
-complete graph on $n$ vertices in terms of the model, as the limit $0$ of the integral over
-$p ∈ [0,1]$ of the expected number of connected components of the threshold graph whose
-induced graph is not a tree, minus one, with the subtraction inside the integral; and
+complete graph on $n$ vertices in terms of the model (the law
+`uniformWeightMeasure (⊤ : SimpleGraph (Fin n)).edgeSet` with the caller's `Fintype`
+instances, indexed by the number $n$ of vertices), as the limit $0$ of the integral over
+$p ∈ [0,1]$ of the expected number of connected components of the threshold graph (all
+vertices, edges of weight $≤ p$) whose induced graph is not a tree, minus one, with the
+subtraction inside the integral; and
 `exists_forall_sum_Ioc_integratedTreeComponentCount_le` gives, for every $ε > 0$, natural
 numbers $K_0$ and $N$ with $\sum_{K<k≤n} I_{n,k} ≤ ε$ for all $K ≥ K_0$ and $n ≥ N$. In
-`TDA.Simplicial.Graph.Examples`, `nine_eighths_le_tsum_one_div_succ_pow_three` gives the
-lower bound $9/8$ for the limit value.
+`TDA.Simplicial.Graph.Examples`, `nine_eighths_le_tsum_one_div_succ_pow_three` and
+`tsum_one_div_succ_pow_three_le_five_fourths` give the bounds $9/8$ and $5/4$ for the limit
+value `∑' k : ℕ, 1 / ((k : ℝ) + 1) ^ 3`.
 
 `TDA.Persistence.Internal.bottomMapRank_zero` and
 `TDA.Persistence.Internal.incl_rank_congr` are internal utilities for zero-source

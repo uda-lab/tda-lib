@@ -19,6 +19,42 @@ theorem nine_eighths_le_tsum_one_div_succ_pow_three :
     norm_num [Finset.sum_range_succ]
   linarith
 
+private theorem one_div_succ_pow_three_le_sub {m : ℝ} (hm : 1 ≤ m) :
+    1 / (m + 1) ^ 3 ≤ 1 / (2 * m * (m + 1)) - 1 / (2 * (m + 1) * (m + 2)) := by
+  have h : 1 / (2 * m * (m + 1)) - 1 / (2 * (m + 1) * (m + 2)) = 1 / (m * (m + 1) * (m + 2)) := by
+    field_simp
+    ring
+  rw [h]
+  exact one_div_le_one_div_of_le (by positivity) (by nlinarith)
+
+private theorem sum_range_succ_one_div_succ_pow_three_le (N : ℕ) :
+    ∑ k ∈ Finset.range (N + 1), 1 / ((k : ℝ) + 1) ^ 3 ≤
+      5 / 4 - 1 / (2 * ((N : ℝ) + 1) * ((N : ℝ) + 2)) := by
+  induction N with
+  | zero => norm_num
+  | succ N ih =>
+    rw [Finset.sum_range_succ]
+    have hN : (0 : ℝ) ≤ N := Nat.cast_nonneg N
+    have hstep := one_div_succ_pow_three_le_sub (m := (N : ℝ) + 1) (by linarith)
+    push_cast at hstep ⊢
+    have e1 : (N : ℝ) + 1 + 1 = (N : ℝ) + 2 := by ring
+    have e2 : (N : ℝ) + 1 + 2 = (N : ℝ) + 3 := by ring
+    rw [e1, e2] at hstep ⊢
+    linarith
+
+/-- The limit value `∑' k : ℕ, 1 / (k + 1) ^ 3` is at most `5 / 4`: for `k ≥ 1`,
+`1 / (k + 1) ^ 3 ≤ 1 / (2 k (k + 1)) - 1 / (2 (k + 1) (k + 2))`, and the telescoping sum of the
+right-hand sides is `1 / 4`. With `nine_eighths_le_tsum_one_div_succ_pow_three` the value lies
+in `[9 / 8, 5 / 4]`, which excludes a shifted start of the series and the exponent `2`. -/
+theorem tsum_one_div_succ_pow_three_le_five_fourths :
+    ∑' k : ℕ, 1 / ((k : ℝ) + 1) ^ 3 ≤ 5 / 4 := by
+  refine summable_one_div_succ_pow_three.tsum_le_of_sum_range_le fun n => ?_
+  rcases n with _ | N
+  · norm_num
+  · have h := sum_range_succ_one_div_succ_pow_three_le N
+    have hpos : (0 : ℝ) ≤ 1 / (2 * ((N : ℝ) + 1) * ((N : ℝ) + 2)) := by positivity
+    linarith
+
 /-- The exact expected minimum spanning tree weight `3 / 4` of the complete graph on three
 vertices with independent uniform `[0,1]` edge weights is below the limit value
 `∑' k : ℕ, 1 / (k + 1) ^ 3` of `tendsto_integral_mst_weight_completeGraph`. -/

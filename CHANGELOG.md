@@ -409,21 +409,25 @@ cross-version compatibility promise.
   shifted to start at $0$; `tendsto_integral_totalPersistence_one_completeGraph` proves the
   same limit for the expectation of
   `Diagram.totalPersistence 1 (dgm k (edgeSetWeightFilter ⊤ (clampUnitWeight ω) _) 0)`, the
-  sum of the finite H₀ lifetimes over a field `k` on the weights clamped to $[0,1]$, with the
-  caller's `Fintype` instances on the faces of the graph complexes. Both sequences are indexed
+  sum of the finite H₀ lifetimes of the edge-weight filtration of the complete graph, with
+  all vertices born at zero, on the weights clamped to $[0,1]$, over a field `k : Type` (a
+  field in the universe of the vertex types `Fin n`), with the caller's `Fintype` instances
+  on the faces of the graph complexes. Both sequences are indexed
   by the number $n$ of vertices; the term at $n = 0$ does not affect the limit, and the terms
-  for $n ≥ 1$ are `(componentCountOracle ⊤ : ℝ)`, whose limit along `Fin (n + 1)` is
-  `tendsto_componentCountOracle_completeGraph`.
+  for $n ≥ 1$ are `(componentCountOracle ⊤ : ℝ)`;
+  `tendsto_componentCountOracle_completeGraph` proves that
+  `(componentCountOracle (⊤ : SimpleGraph (Fin (n + 1))) : ℝ)` tends to the same series value.
   `summable_one_div_succ_pow_three` proves that the series is summable,
   `sum_Icc_one_div_pow_three_eq_sum_range` identifies $\sum_{k=1}^{K} 1/k^3$ with its $K$-th
   partial sum, `tsum_one_div_succ_pow_three_eq_riemannZeta` identifies the coercion of its
   sum to `ℂ` with `riemannZeta 3`, and `tsum_one_div_succ_pow_three_eq_re_riemannZeta`
   identifies the sum with `(riemannZeta 3).re`;
   `tendsto_integral_mst_weight_completeGraph_riemannZeta` and
-  `tendsto_integral_totalPersistence_one_completeGraph_riemannZeta` state the two limits with
-  that value. With $I_{n,k}$ = `integratedTreeComponentCount n k` and $C(A,K)$ =
-  `nonTreeComponentConstant A K`, for a real $A$ with $40 ≤ A ≤ n$ and every natural number
-  $K$: `sum_Ioc_integratedTreeComponentCount_le` gives
+  `tendsto_integral_totalPersistence_one_completeGraph_riemannZeta` (again for a field
+  `k : Type`) state the two limits, for the same law, observables and indexing, with that
+  value. With $I_{n,k}$ = `integratedTreeComponentCount n k` and $C(A,K)$ =
+  `nonTreeComponentConstant A K`, for a natural number $n$, a real $A$ with $40 ≤ A ≤ n$ and
+  every natural number $K$: `sum_Ioc_integratedTreeComponentCount_le` gives
   $\sum_{K<k≤n} I_{n,k} ≤ A/(K+1) + 6e\,e^{-A/3}$;
   on a nonempty finite vertex type with $n$ vertices,
   `abs_componentCountOracle_top_sub_sum_integratedTreeComponentCount_le` gives
@@ -441,12 +445,15 @@ cross-version compatibility promise.
   `tendsto_componentCountOracle_completeGraph_sub_sum_integratedTreeComponentCount` proves
   that this quantity tends to $0$ along `Fin (n + 1)`,
   `tendsto_intervalIntegral_nonTreeComponentCount_sub_one_completeGraph` states the same limit
-  for the complete graph on $n$ vertices as the limit of that integral, with the subtraction
-  of one inside the integral over the whole threshold interval, and
+  for the complete graph on $n$ vertices, with the law
+  `uniformWeightMeasure (⊤ : SimpleGraph (Fin n)).edgeSet` and indexed by the number $n$ of
+  vertices, as the limit of that integral, with the subtraction of one inside the integral
+  over the whole threshold interval, and
   `exists_forall_sum_Ioc_integratedTreeComponentCount_le` gives, for every $ε > 0$, natural
   numbers $K_0$ and $N$ with $\sum_{K<k≤n} I_{n,k} ≤ ε$ for all $K ≥ K_0$ and $n ≥ N$.
-  `nine_eighths_le_tsum_one_div_succ_pow_three` gives the lower bound $9/8$ for the limit
-  value.
+  `nine_eighths_le_tsum_one_div_succ_pow_three` and
+  `tsum_one_div_succ_pow_three_le_five_fourths` give the bounds $9/8$ and $5/4$ for the limit
+  value `∑' k : ℕ, 1 / ((k : ℝ) + 1) ^ 3`.
 
 - For field coefficients, `NormedBand.convolutionWitnessEquiv` identifies each band witness
   with a closed-ball convolution witness, with both equations at twice the radius.

@@ -700,3 +700,4 @@ import TDA
 #print axioms TDA.Simplicial.Graph.tendsto_integral_totalPersistence_one_completeGraph_riemannZeta
 #print axioms TDA.Simplicial.Graph.Examples.nine_eighths_le_tsum_one_div_succ_pow_three
 #print axioms TDA.Simplicial.Graph.tendsto_intervalIntegral_nonTreeComponentCount_sub_one_completeGraph
+#print axioms TDA.Simplicial.Graph.Examples.tsum_one_div_succ_pow_three_le_five_fourths

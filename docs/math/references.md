@@ -537,9 +537,12 @@ entire article or all its algorithms have been formalized.
   `TDA.Simplicial.CompleteGraphZetaThreeLimit` proves (1a) for the uniform distribution on
   `[0,1]`, where `F(x) = x` on `[0,1]` and `D = 1`: in
   `tendsto_integral_mst_weight_completeGraph`, `L_n` is the weight of Kruskal's minimum
-  spanning tree under `uniformWeightMeasure` on the edge subtype of the complete graph on
-  `Fin n`, and the limit is the real number `∑' k : ℕ, 1 / (k + 1) ^ 3`, identified with
-  `riemannZeta 3`. The same limit for the expected sum of the finite H₀ lifetimes
+  spanning tree under `uniformWeightMeasure` on the edge subtype of the complete graph
+  `⊤ : SimpleGraph (Fin n)`, the sequence is indexed by the number `n` of vertices, and the
+  limit is the real number `∑' k : ℕ, 1 / (k + 1) ^ 3`, the series `∑_{k≥1} 1/k³` with its
+  index shifted to start at `0`, identified with `riemannZeta 3`. The same limit for the
+  expected sum of the finite H₀ lifetimes of the edge-weight filtration, with all vertices
+  born at zero, on the weights clamped to `[0,1]`, over a field `k : Type`
   (`tendsto_integral_totalPersistence_one_completeGraph`) is a library extension through the
   identity of `TDA.Simplicial.GraphUniformExpectation`. Statement (1b) and distributions other
   than the uniform one are not formalised, and the proof is not the one of the source.
