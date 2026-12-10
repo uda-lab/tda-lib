@@ -4229,6 +4229,19 @@ universe; lift the labels with `ULift` for a field in a higher universe.
 transfer, the resampling bound, finite subsets of an unordered space, relabelling and the
 `ULift` route.
 
+`TDA.Persistence.CechSamplingMeasure` applies `Cech.diagram` to labelled samples
+`Fin n → X` in a pseudometric space, with coefficients in a field of any universe.
+`Cech.lipschitzWith_sampleDiagram` gives Lipschitz constant 1 from the finite product
+sup pseudometric to the extended bottleneck metric on `Diagram ℝ`.
+`Cech.continuous_sampleDiagram` gives continuity on the whole sample space. Both hold in
+every degree, including for empty samples and coincident labelled points.
+`Cech.measurable_sampleDiagram` uses any sample σ-algebra containing the open sets of the
+sup topology (`OpensMeasurableSpace`), and the Borel σ-algebra of the same bottleneck metric
+used for Rips diagrams. This applies to the product σ-algebra, for example, when the
+ambient space is second countable and its measurable sets include its open sets.
+`CechClientExamples.fairCoin_sampleDiagram_law` pushes a fair coin forward to the two
+distinct degree-zero diagrams of the samples `(0, 0)` and `(0, 2)` on the real line.
+
 `TDA.Filtration.CechWitness` compares Čech complexes over a witness space W mapped into X
 by f. An isometry can only add faces and lower values; a 1-Lipschitz g : X → W fixing the
 labelled points reverses both, so with both maps the complexes and values agree. The

@@ -1,13 +1,15 @@
 import TDA.Persistence.CechStability
 import TDA.Persistence.CechHausdorff
+import TDA.Persistence.CechSamplingMeasure
+import TDA.Simplicial.H0Augmentation
 import Mathlib.MeasureTheory.Measure.MeasureSpaceDef
+import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+import Mathlib.Probability.Distributions.Bernoulli
 
 /-!
-# Client statements of finite Čech perturbation and resampling stability
+# Client examples for finite Čech diagrams
 
-Regression fixtures for #1245, family 1 of the downstream-use audit (#1207). Each statement is
-written as a downstream client writes it: the file opens no scope and declares no instance, and
-imports only the two public stability modules and mathlib measure theory.
+These examples use public library and Mathlib modules.
 
 * Noise: a labelled cloud on `Fin m` whose points move by at most `ε`, the threshold form, the
   event inclusion for an outcome-dependent cloud and the tail transfer by measure monotonicity.
@@ -16,6 +18,7 @@ imports only the two public stability modules and mathlib measure theory.
 * Finite subsets of a space with no order, with a classically chosen label order; the diagram
   does not depend on that choice.
 * Labels lifted to the coefficient field's universe with `ULift`.
+* The Borel law of a two-point sample that is coincident or separated according to a fair coin.
 -/
 
 universe u w
@@ -122,5 +125,72 @@ theorem noise_bottleneck_le_ulift {Z : Type w} [PseudoMetricSpace Z] {m : ℕ}
         (TDA.Persistence.dgm k (TDA.Filtration.Cech.filter p) n)
         (TDA.Persistence.dgm k (TDA.Filtration.Cech.filter q) n) ≤ ENNReal.ofReal ε :=
   TDA.Persistence.Cech.bottleneck_dgm_le_of_dist_le k p q hε h n
+
+section SampleLaw
+
+open TDA.Filtration TDA.Simplicial MeasureTheory ProbabilityTheory
+
+private theorem rank_zero_sublevel_eq_diagram_count (p : Fin 2 → ℝ) :
+    Module.finrank ℚ (simplicialHomology ((Cech.filter p).sublevel 0) ℚ 0) =
+      (TDA.Persistence.Cech.diagram ℚ p 0).points.countP
+        (fun x => x.1 ≤ 0 ∧ (0 : WithTop ℝ) < x.2) := by
+  rw [TDA.Persistence.Cech.diagram_eq_dgm]
+  have h := rank_sublevelHomologyMap ℚ (Cech.filter p) 0 0 0 le_rfl
+  rw [simplicialHomologyIncl_id] at h
+  change Module.finrank ℚ (LinearMap.range (LinearMap.id : _ →ₗ[ℚ] _)) = _ at h
+  rwa [LinearMap.range_id, finrank_top] at h
+
+private theorem diagram_const_ne_separated :
+    TDA.Persistence.Cech.diagram ℚ (fun _ : Fin 2 => (0 : ℝ)) 0 ≠
+      TDA.Persistence.Cech.diagram ℚ (![0, 2] : Fin 2 → ℝ) 0 := by
+  let p : Fin 2 → ℝ := ![0, 2]
+  have hc : (Cech.filter (fun _ : Fin 2 => (0 : ℝ))).sublevel 0 = ⊤ := by
+    rw [Cech.sublevel_eq_complex]
+    apply top_unique
+    intro s hs
+    exact (Cech.mem_complex_iff _ _ _).2 ⟨hs, 0, by simp⟩
+  have he : IsEmpty (Face (Cech.complex p 0) 1) := by
+    refine ⟨fun s => ?_⟩
+    have hs : s.val = Finset.univ :=
+      s.val.eq_univ_of_card (by simpa using s.property.2)
+    have hdist := Cech.dist_le_two_mul_of_mem_complex p s.property.1
+      (v := 0) (w := 1) (by simp [hs]) (by simp [hs])
+    norm_num [p, Real.dist_eq] at hdist
+  let vertex (i : Fin 2) : Face (Cech.complex p 0) 0 :=
+    ⟨{i}, (Cech.singleton_mem_complex_iff p 0 i).2 le_rfl, by simp⟩
+  have hv : Function.Bijective vertex := by
+    constructor
+    · intro i j h
+      simpa [vertex] using congrArg Subtype.val h
+    · intro s
+      obtain ⟨i, hi⟩ := Finset.card_eq_one.mp s.property.2
+      exact ⟨i, Subtype.ext hi.symm⟩
+  let e := Equiv.ofBijective vertex hv
+  let faceFintype := Fintype.ofEquiv (Fin 2) e
+  have hp : Module.finrank ℚ (simplicialHomology ((Cech.filter p).sublevel 0) ℚ 0) = 2 := by
+    rw [Cech.sublevel_eq_complex, finrank_zeroHomology_of_no_edges (Cech.complex p 0) ℚ]
+    exact (Fintype.card_congr e).symm.trans (Fintype.card_fin 2)
+  intro h
+  have hr := rank_zero_sublevel_eq_diagram_count (fun _ => 0)
+  rw [hc, finrank_simplicialHomology_top_zero, h, ← rank_zero_sublevel_eq_diagram_count, hp] at hr
+  omega
+
+/-- A fair coin chooses between the labelled samples `(0, 0)` and `(0, 2)`.
+Their degree-zero Čech diagrams are distinct, and the pushforward probability law
+is the fair Bernoulli measure on those two diagrams. -/
+theorem fairCoin_sampleDiagram_law :
+    let sample : Bool → Fin 2 → ℝ := fun b => if b then ![0, 2] else fun _ => 0
+    let draw : Bool → Diagram ℝ := fun b => TDA.Persistence.Cech.diagram ℚ (sample b) 0
+    let half : Set.Icc (0 : ℝ) 1 := ⟨1 / 2, by constructor <;> norm_num⟩
+    let coin : ProbabilityMeasure Bool := ⟨bernoulliMeasure false true half, inferInstance⟩
+    draw false ≠ draw true ∧
+      (coin.map draw : Measure (Diagram ℝ)) = bernoulliMeasure (draw false) (draw true) half := by
+  intro sample draw half coin
+  refine ⟨by simpa [draw, sample] using diagram_const_ne_separated, ?_⟩
+  have hdraw : Measurable draw :=
+    (TDA.Persistence.Cech.measurable_sampleDiagram ℚ 0).comp (measurable_of_finite sample)
+  exact map_bernoulliMeasure' false true hdraw half
+
+end SampleLaw
 
 end TDA.Persistence.CechClientExamples

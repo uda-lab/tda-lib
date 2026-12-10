@@ -117,6 +117,7 @@ import TDA.Persistence.PersistenceImageDiagram
 import TDA.Persistence.DiagramBottleneckLaws
 import TDA.Persistence.DiagramBottleneckTopology
 import TDA.Persistence.RipsSamplingMeasure
+import TDA.Persistence.CechSamplingMeasure
 import TDA.Persistence.RipsSamplingMeasureStability
 import TDA.Persistence.RipsSamplingEmpirical
 import TDA.Persistence.RipsSamplingConfidence

@@ -8,6 +8,14 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- On finite labelled samples in a pseudometric ambient space,
+  `Cech.lipschitzWith_sampleDiagram` and `Cech.continuous_sampleDiagram` give
+  1-Lipschitz continuity from the product sup pseudometric to the extended bottleneck
+  metric in every degree. `Cech.measurable_sampleDiagram` gives measurability into
+  the bottleneck Borel σ-algebra from a sample σ-algebra containing the open sets.
+  `CechClientExamples.fairCoin_sampleDiagram_law` forms the fair two-atom law of the
+  distinct degree-zero diagrams of `(0, 0)` and `(0, 2)` on the real line.
+
 - `PModule.IsLeftBounded` states that a real persistence module has zero fibres below some real
   parameter. `PModule.isLeftBounded_of_forall_isZero` gives it for a module with zero fibres,
   `PModule.IsLeftBounded.of_iso` transports it along a natural isomorphism, and
