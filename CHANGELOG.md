@@ -1513,6 +1513,13 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   `Cech.exists_lt_dist_of_ofReal_lt_bottleneck_dgm` and
   `Cech.lt_hausdorffDist_of_ofReal_lt_bottleneck_dgm`; the downstream regression fixture
   `CechClientExamples`.
+- On finite labelled samples in a pseudometric ambient space,
+  `Cech.lipschitzWith_sampleDiagram` and `Cech.continuous_sampleDiagram` give
+  1-Lipschitz continuity from the product sup pseudometric to the extended bottleneck
+  metric in every degree. `Cech.measurable_sampleDiagram` gives measurability into
+  the bottleneck Borel σ-algebra from a sample σ-algebra containing the open sets.
+  `CechClientExamples.fairCoin_sampleDiagram_law` forms the fair two-atom law of the
+  distinct degree-zero diagrams of `(0, 0)` and `(0, 2)` on the real line.
 - Singular barycentric subdivision (#1190, part S3): `TDA.Topology.AffineSubdivision` defines the
   subdivision chain map `affineSubdivision hK R` on affine chains of a convex subset of a standard
   simplex (`sd(σ) = b_σ · sd(∂σ)`, identity in degree `0`) and its homotopy to the identity

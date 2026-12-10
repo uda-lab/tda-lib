@@ -9711,3 +9711,7 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.RectangleMeasure.scalarBirthStrip_finite
 #print axioms TDA.Persistence.RectangleMeasure.essentialScalarBirthStrip_finite
 #print axioms TDA.Persistence.scalarRectangle_finite
+#print axioms TDA.Persistence.Cech.lipschitzWith_sampleDiagram
+#print axioms TDA.Persistence.Cech.continuous_sampleDiagram
+#print axioms TDA.Persistence.Cech.measurable_sampleDiagram
+#print axioms TDA.Persistence.CechClientExamples.fairCoin_sampleDiagram_law
