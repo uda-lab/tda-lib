@@ -33,6 +33,13 @@ of their dependencies, including existing small examples embedded in implementat
 modules. The area aggregators and the library/example roots contain only imports.
 Namespaces containing `Examples` are for demonstrations, not the main consumer API.
 
+`TDA.Basic` provides `TDA.finitePositivePartMax` for two real coordinate families
+over a `Fintype`. It returns the maximum of the positive parts of `b i - a i`
+as a nonnegative real. `finitePositivePartMax_le_iff` characterises an upper bound
+by the corresponding inequalities on every coordinate, and
+`finitePositivePartMax_eq_zero_of_isEmpty` gives zero for an empty index type.
+Mapper's `coverResolution` and Persistence's `finiteUpsetPairCost` use this maximum.
+
 ## Areas and intended use
 
 | Import and namespace | Main definitions and theorem families | Requirements and scope |

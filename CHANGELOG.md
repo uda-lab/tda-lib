@@ -8,6 +8,10 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `TDA.Basic` provides `finitePositivePartMax` for the directed coordinate differences used
+  by Mapper's `coverResolution` and Persistence's `finiteUpsetPairCost`, with a coordinatewise
+  upper-bound criterion and value zero for empty index types.
+
 - `PModule.IsLeftBounded` states that a real persistence module has zero fibres below some real
   parameter. `PModule.isLeftBounded_of_forall_isZero` gives it for a module with zero fibres,
   `PModule.IsLeftBounded.of_iso` transports it along a natural isomorphism, and

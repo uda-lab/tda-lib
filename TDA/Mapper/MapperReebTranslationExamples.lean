@@ -148,8 +148,8 @@ theorem empty_cover_translation {V : Type} [Fintype V] [Nonempty V] (G : SimpleG
   have h0 := geometricInterleavingDistance_graphPLMapperReconstruction_of_isEmpty G h
     (fun v => h v + 1) a b (fun i => a i + 1) (fun i => b i + 1)
   have hres : ∀ a b : Empty → ℝ, coverResolution a b = 0 := fun a b => by
-    unfold coverResolution
-    simp
+    let _ := Fintype.ofFinite Empty
+    exact finitePositivePartMax_eq_zero_of_isEmpty a b
   have hReeb : RGraph.geometricInterleavingDistance (graphPLReebGraph G h)
       (graphPLReebGraph G fun v => h v + 1) = 1 := by
     rw [geometricInterleavingDistance_graphPLReebGraph_add_const, abs_one, ENNReal.ofReal_one]
