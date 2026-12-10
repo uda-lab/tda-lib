@@ -3990,6 +3990,21 @@ pair `(minusCut t, plusCut t)`. `ScalarSingletonRankExamples` evaluates the five
 `r(-1/2,1/2) = 1` and `m({0}) = 1`, and recovers `m({0}) = 1` from the theorem and the ranks;
 at `t = 2`, where no summand is active, it recovers `m({2}) = 0` the same way.
 
+In `TDA.Persistence.ScalarWholeLineRank`, for a pointwise finite-dimensional real module `M`
+over a field and `t : ℝ`, `persistenceImage_finrank_eq_card_support_univ` gives `s₀ < t < u₀`
+such that for all `s ≤ s₀` and `u ≥ u₀` the rank `Module.finrank k (persistenceImage M _)` of the
+structure map of `M` from `s` to `u` is
+`Nat.card {j : ScalarIndex M // scalarSupport M j = Set.univ}`, the number of occurrences of the
+selected scalar decomposition whose support is all of `ℝ`. `scalarSupport_eq_univ_finite` proves
+that set of occurrences finite, and `exists_scalarCrossing_eq_support_univ` gives `s₀ < t < u₀`
+such that for all `s ≤ s₀` and `u ≥ u₀` the crossing set `scalarCrossing M s u` is that set.
+`ScalarWholeLineRankExamples` evaluates the theorem on the direct sum of two copies of the
+constant rational interval module on `ℝ` and the rational interval modules on `(-∞,0]`, `[0,∞)`
+and `[-1,1]`: the rank from `s` to `u` is `2` for all `s ≤ -2` and `u ≥ 2`, all five occurrences
+are active at `0`, exactly two have support `ℝ`, and the theorem at `t = 0` recovers that count
+from the ranks; the four occurrences with support unbounded below or above are not counted by the
+rank.
+
 `LeftBoundedMultiplicityExamples` evaluates `leftBounded_pfd_multiplicity_eq_card` on the zero
 module and, for every left-bounded pointwise finite-dimensional real module, at the decorated
 cut pairs with equal cuts, with reversed numeric endpoints, with equal numeric endpoints and
