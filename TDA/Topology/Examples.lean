@@ -24,3 +24,4 @@ import TDA.Topology.DirectionalEulerInversionExamples
 import TDA.Topology.DirectionalBettiInversionExamples
 import TDA.Topology.VertexCoverExamples
 import TDA.Topology.RealizationEulerPoincareExamples
+import TDA.Topology.DirectionalSingularBettiInversionExamples

@@ -117,7 +117,8 @@ inclusion.
 diagonals: the lower-star carriers differ, while their geometric sublevels agree.
 `unitSquare_integerDegreeZeroComparison_maps` specializes both degree-zero comparisons to integer
 coefficients and identifies the maps at threshold `1` with the induced inclusion maps;
-`unitSquare_vertices_finite` supplies the finite vertex instances for the two triangulations.
+`unitSquare_vertices_finite` supplies the finite vertex instances for the two triangulations, and
+`unitSquare_space_eq` states that the two triangulations have the same support.
 
 ### Sign-cell Euler inversion
 
@@ -198,6 +199,51 @@ every direction (`unitSquare_eulerCurve_midpoint_eq`), the indicators recovered 
 displacements agree and equal `1` (`unitSquare_recoveredIndicator_midpoint`,
 `unitSquare_midpoint_mem_space`), and the recovered indicator of `unitSquareBoundary` is `0`
 (`unitSquareBoundary_recoveredIndicator_midpoint`, `unitSquare_midpoint_notMem_boundary`).
+The same module gives the Euler characteristics `1` of `unitSquareACComplex` and `0` of
+`unitSquareBoundary` (`eulerChar_unitSquareAC`, `eulerChar_unitSquareBoundary`), the Euler curves
+at every threshold at or above the heights of the four corners
+(`unitSquareAC_eulerCurve_of_forall_height_le`,
+`unitSquareBoundary_eulerCurve_of_forall_height_le`), and the finite vertex instance of the
+boundary (`unitSquareBoundary_vertices_finite`).
+
+### Support recovery from singular homology of geometric sublevels
+
+`TDA.Topology.DirectionalSingularBettiInversion` works with a geometric simplicial complex `K` in a
+real inner product space `E : Type u`, a direction `u : E` and a threshold `t : ℝ`. The geometric
+sublevel `(geometricSublevelFiltration (K := K) u).obj t` is the space
+`{x : E // x ∈ K.space ∧ height u x ≤ t}`. For `[DecidableEq E]`,
+`bijOn_image_val_faces_labelSubcomplex` states that `Finset.image Subtype.val` is a bijection from
+the faces of `labelSubcomplex K u t` onto the faces of `complex K u t`; it preserves the number of
+vertices, and `finsum_faces_labelSubcomplex` gives
+`∑ᶠ s ∈ (labelSubcomplex K u t).faces, (-1) ^ (s.card - 1) = eulerCurve K u t`. Let `K` have
+finitely many vertices in a real normed inner product space, let `N` be such that every face of
+`complex K u t` has at most `N + 1` vertices, and write
+`((singularHomologyFunctor (ModuleCat k) n).obj M).obj` for singular homology in degree `n` with
+coefficients in a `k`-module `M`, where the ring `k` lies in the universe of `E`.
+`isZero_singularHomology_geometricSublevel` gives vanishing of the singular homology of the
+geometric sublevel in every degree `n > N`. Over a division ring `k` with `M = ModuleCat.of k k`,
+`finiteDimensional_singularHomology_geometricSublevel` gives finite dimension in every degree, and
+`sum_finrank_singularHomology_geometricSublevel` states that the alternating sum of the dimensions
+over the degrees `0, …, N` is `eulerCurve K u t`, for every such `N`. These identify alternating
+sums only. Let `K` and `L` have finitely many vertices in a finite-dimensional real inner product
+space `E` with `0 < finrank ℝ E`, and let `k : Type u` be a division ring.
+`space_eq_of_finrank_singularHomology_geometricSublevel_eq` gives `K.space = L.space` when, for
+every unit vector `u`, every `t : ℝ` and every `n : ℕ`, the singular homology over `k` in degree
+`n` of `(geometricSublevelFiltration (K := K) u).obj t` has the same dimension as that of
+`(geometricSublevelFiltration (K := L) u).obj t`;
+`space_eq_of_singularHomology_geometricSublevelFiltration_iso` gives the same conclusion when,
+for every unit vector `u` and every `n : ℕ`, the functors
+`geometricSublevelFiltration (K := K) u ⋙ (singularHomologyFunctor (ModuleCat k) n).obj
+(ModuleCat.of k k)` and the same for `L` are isomorphic. The hypothesis `0 < finrank ℝ E` is
+needed, as for `space_eq_of_eulerCurve_eq`.
+`TDA.Topology.DirectionalSingularBettiInversionExamples` checks that the two triangulations
+`unitSquareACComplex` and `unitSquareBDComplex` of the filled square have the same geometric
+sublevels and singular homology of the same dimension in every direction, threshold and degree
+(`unitSquare_geometricSublevel_eq`, `unitSquare_finrank_singularHomology_eq`). As clients of the
+Euler-curve identity, in the unit direction `xDirection` (`norm_xDirection`) at threshold `1` the
+alternating sums over the degrees `0, 1, 2` are `1` for `unitSquareACComplex` and `0` for
+`unitSquareBoundary` (`unitSquare_sum_finrank_singularHomology_geometricSublevel`), so their
+dimensions differ in some degree (`unitSquare_finrank_singularHomology_ne_boundary`).
 
 ### Capped centred height-map pairs
 
