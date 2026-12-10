@@ -6,15 +6,17 @@ set_option autoImplicit false
 /-!
 # Expected tree-component counts and their integrals over the threshold interval
 
-Fix `1 ≤ k ≤ n`. A `k`-element vertex set of the complete graph on `n` vertices is a tree
-component of the threshold graph at threshold `p` exactly when the edges present inside it form
-a spanning tree (`k ^ (k - 2)` choices, `k - 1` edges, each present with probability `p`) and
-the other `b = k (n - k) + (binom(k, 2) - (k - 1))` pairs meeting it, inside it or towards its
-complement, are absent (probability `1 - p` each). The closed form of the expected number of
-`k`-vertex tree components is therefore
+Fix `1 ≤ k ≤ n` and let the edges of the complete graph on `n` vertices carry independent
+uniform `[0,1]` weights; the threshold graph at `p` keeps the edges of weight `≤ p`. A
+`k`-element vertex set is the vertex set of a tree component of the threshold graph exactly when
+the edges present inside it form a spanning tree (`k ^ (k - 2)` choices, `k - 1` edges, each
+present with probability `p`) and the other `b = k (n - k) + (binom(k, 2) - (k - 1))` pairs
+meeting it, inside it or towards its complement, are absent (probability `1 - p` each). The
+closed form of the expected number of `k`-vertex tree components is therefore
 `Tₙ,ₖ(p) = binom(n, k) · k ^ (k - 2) · p ^ (k - 1) · (1 - p) ^ b`
-(`expectedTreeComponentCount`). This file takes the closed form as a definition; that it is the
-expected count is not part of it.
+(`expectedTreeComponentCount`). This file takes the closed form as a definition;
+`integral_treeComponentCountOfSize_weightThresholdGraph_top` in
+`TDA.Simplicial.CompleteGraphTreeComponents` identifies it with the expected count.
 
 The integral of `Tₙ,ₖ` over `[0, 1]` follows from the unit-interval integral of an unnormalized
 Bernstein term (`integral_pow_mul_one_sub_pow`, total degree `b + k - 1`, exponent `k - 1`):
@@ -31,25 +33,26 @@ ratios `(n - i) / (b + 1 + i)` tend to `1 / k`, hence
 namespace TDA.Simplicial.Graph
 
 /-- The exponent `b = k (n - k) + (binom(k, 2) - (k - 1))` of `1 - p` in the closed form of the
-expected number of `k`-vertex tree components among `n` vertices: the `k (n - k)` pairs joining a
-`k`-set to its complement plus the `binom(k, 2) - (k - 1)` non-tree pairs inside it. Natural
-number subtraction is used throughout (`n - k` is `0` for `n < k`); `pred_le_choose_two` shows
-the inner subtraction is exact. -/
+expected number of `k`-vertex tree components of the threshold graph of the complete graph on
+`n` vertices: the `k (n - k)` pairs joining a `k`-set to its complement plus the
+`binom(k, 2) - (k - 1)` non-tree pairs inside it. Natural number subtraction is used throughout
+(`n - k` is `0` for `n < k`); `pred_le_choose_two` shows the inner subtraction is exact. -/
 def treeComponentAbsentEdgeCount (n k : ℕ) : ℕ := k * (n - k) + (k.choose 2 - (k - 1))
 
 /-- The closed form `Tₙ,ₖ(p) = binom(n, k) · k ^ (k - 2) · p ^ (k - 1) · (1 - p) ^ b`, with
 `b = treeComponentAbsentEdgeCount n k`, of the expected number of `k`-vertex tree components of
-the threshold graph on `n` vertices at threshold `p : ℝ`. The factor `k ^ (k - 2)` is a natural
-number power with truncated exponent, so it equals `1` for `k = 0` and `k = 1`. The definition
-has no restriction on `n`, `k` or `p`; it is `0` when `n < k`. -/
+the threshold graph (edges of weight `≤ p`) of the complete graph on `n` vertices with
+independent uniform `[0,1]` edge weights. The factor `k ^ (k - 2)` is a natural number power
+with truncated exponent, so it equals `1` for `k = 0` and `k = 1`. The definition has no
+restriction on `n`, `k` or `p : ℝ`; it is `0` when `n < k`. -/
 noncomputable def expectedTreeComponentCount (n k : ℕ) (p : ℝ) : ℝ :=
   (n.choose k : ℝ) * ((k ^ (k - 2) : ℕ) : ℝ) *
     (p ^ (k - 1) * (1 - p) ^ treeComponentAbsentEdgeCount n k)
 
 /-- The value `Iₙ,ₖ = binom(n, k) · k ^ (k - 2) · (k - 1)! · b! / (b + k)!` with
 `b = treeComponentAbsentEdgeCount n k`, the Lebesgue integral of `expectedTreeComponentCount n k`
-over `[0, 1]` when `1 ≤ k` (`intervalIntegral_expectedTreeComponentCount`). It is `0` for
-`n < k`, and no restriction on `n`, `k` is imposed in the definition. -/
+over `[0, 1]` (`intervalIntegral_expectedTreeComponentCount`). It is `0` for `n < k`, and no
+restriction on `n`, `k` is imposed in the definition. -/
 noncomputable def integratedTreeComponentCount (n k : ℕ) : ℝ :=
   (n.choose k : ℝ) * ((k ^ (k - 2) : ℕ) : ℝ) *
     (((k - 1).factorial : ℝ) * ((treeComponentAbsentEdgeCount n k).factorial : ℝ) /
@@ -136,10 +139,15 @@ private theorem one_div_succ_mul_choose_eq (b j : ℕ) :
   rw [hs', ← hc']
   field_simp
 
-/-- For natural numbers `n` and `k ≥ 1`, the integral of `p ↦ Tₙ,ₖ(p)` over `[0, 1]` equals
-`Iₙ,ₖ`. -/
-theorem intervalIntegral_expectedTreeComponentCount (n : ℕ) {k : ℕ} (hk : 1 ≤ k) :
+/-- For all natural numbers `n` and `k`, the integral of `p ↦ Tₙ,ₖ(p)` over `[0, 1]` equals
+`Iₙ,ₖ`. For `k ≥ 1` this is the unit-interval integral of `p ^ (k - 1) * (1 - p) ^ b` with
+`b = treeComponentAbsentEdgeCount n k`; for `k = 0` both sides are `1` by the truncated
+exponents in the two definitions. -/
+theorem intervalIntegral_expectedTreeComponentCount (n k : ℕ) :
     ∫ p in (0 : ℝ)..1, expectedTreeComponentCount n k p = integratedTreeComponentCount n k := by
+  rcases Nat.eq_zero_or_pos k with rfl | hk
+  · simp [expectedTreeComponentCount, integratedTreeComponentCount,
+      treeComponentAbsentEdgeCount]
   obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
   set b := treeComponentAbsentEdgeCount n (j + 1) with hb
   have hint := integral_pow_mul_one_sub_pow (b + j) j (Nat.le_add_left j b)

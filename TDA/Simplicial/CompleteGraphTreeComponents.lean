@@ -246,10 +246,10 @@ theorem uniformWeightMeasure_real_restrictEdgePattern_eq [Fintype V]
 vertices, the probability that the threshold graph (edges of weight `≤ p`) induces a tree on
 `S` and has no edge leaving `S` is `k ^ (k - 2) * p ^ (k - 1) * (1 - p) ^ b` with
 `b = treeComponentAbsentEdgeCount |V| k = k * (|V| - k) + (binom(k, 2) - (k - 1))`: each of the
-`k ^ (k - 2)` labelled trees on `S` (Cayley) has `k - 1` present edges, the other
-`binom(k, 2) - (k - 1)` edges inside `S` and the `k * (|V| - k)` edges leaving `S` are absent,
-and the edges with no endpoint in `S` are unrestricted. For `k = 1` all exponents except that
-of `1 - p` are zero. -/
+`k ^ (k - 2)` labelled trees on `S` (`cayleyTree_completeGraphEdgeSet_count`) has `k - 1`
+present edges, the other `binom(k, 2) - (k - 1)` edges inside `S` and the `k * (|V| - k)` edges
+leaving `S` are absent, and the edges with no endpoint in `S` are unrestricted. For `k = 1`
+all exponents except that of `1 - p` are zero. -/
 theorem uniformWeightMeasure_real_isTree_induce_weightThresholdGraph_top [Fintype V]
     [Fintype (⊤ : SimpleGraph V).edgeSet] (S : Finset V) (hS : 1 ≤ S.card) {p : ℝ}
     (hp : p ∈ Set.Icc (0 : ℝ) 1) :

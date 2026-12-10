@@ -515,6 +515,24 @@ entire article or all its algorithms have been formalized.
   graphs on two and three vertices agree with the table. The Tutte-polynomial formula (1) of
   Fill–Steele is not formalised.
 
+- Cooper, Frieze, Ince, Janson and Spencer, “On the length of a random minimum spanning tree”,
+  [arXiv:1208.5170v2](https://arxiv.org/pdf/1208.5170v2). The **source-based** comparison uses
+  §2 (2.2), `E κ(k,j,p) = binom(n,k) C(k,k+j) p^(k+j) (1−p)^(k(n−k)+binom(k,2)−k−j)` for the
+  number of components of `G_{n,p}` with `k` vertices and `k+j` edges, at `j = −1` with
+  `C(k,k−1) = k^(k−2)`, and (2.6), its integral over `p ∈ [0,1]`,
+  `binom(n,k) C(k,k+j) (k+j)! (k(n−k)+binom(k,2)−k−j)! / (k(n−k)+binom(k,2)+1)!`, at `j = −1`.
+  `TDA.Simplicial.CompleteGraphTreeComponents` proves (2.2) at `j = −1` for the threshold graph
+  (edges of weight `≤ p`) of the complete graph on any finite vertex type with independent
+  uniform `[0,1]` edge weights, for every `k ≥ 1` and `p ∈ [0,1]`; a connected component with
+  `k` vertices has `k − 1` edges exactly when its induced graph is a tree, which is the Lean
+  formulation. `TDA.Simplicial.TreeComponentIntegral` proves (2.6) at `j = −1` for `k ≥ 1`,
+  with `b = k(n−k)+binom(k,2)−(k−1)` and `b + k = k(n−k)+binom(k,2)+1`, and the limit
+  `1/k³` of that integral as `n → ∞` for fixed `k`; the limit is the leading factor of the
+  product form (2.7) at `j = −1` and is proved directly. Lemma 2.1 of the source is a stronger
+  expansion and is not used. `TDA.Simplicial.GraphComponentSize` and
+  `TDA.Simplicial.UniformThresholdCylinder` supply the component counts by size and the
+  cylinder probabilities used in the proof.
+
 - [CB14-v3](#CB14-v3) — The [real interval decomposition note](real-interval-decomposition.md) explains the implemented `PModule.{u,0,u} k ℝ` scalar-sum and finite-observation results from their Lean declarations and proofs, with the attribution retained in #506 stated separately from that code/contract evidence. Primary-text comparison remains pending in [#506](https://github.com/uda-lab/tda-lib/issues/506); this is a digest-based account, not a new source match or full-proof certification.
 
 - [BOOS24-v3](#BOOS24-v3) — [Botnan–Oppermann–Oudot–Scoccola, *On the bottleneck stability of rank decompositions of multi-parameter persistence modules*, Proposition 5.1](https://arxiv.org/html/2208.00300v3#S5.SS1): `TDA.Persistence.GeneratedUpsetResolution` constructs the actual join-indexed resolution and proves ordinary projectivity, chain laws, and exactness at every lattice index via the simplex on active generator occurrences. `GeneratedUpsetProjectiveDimension` packages its canonical categorical projective resolution and proves the actual ordinary projective-dimension upper bound `m−1`. Repeated values retain their occurrence indices. Minimality and global-dimension results are not claimed; see [the proof exposition](generated-upset-resolution.md).

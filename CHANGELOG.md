@@ -190,6 +190,53 @@ cross-version compatibility promise.
   `integral_totalPersistence_one_completeGraph_fin_two` and
   `integral_totalPersistence_one_completeGraph_fin_three` give $0$, $1/2$ and $3/4$.
 
+- For independent uniform $[0,1]$ weights on a finite index type,
+  `uniformWeightMeasure_real_thresholdEdgePattern_cylinder` gives probability
+  $p^{|F_1|}(1-p)^{|F_0|}$ to the event that the coordinates of $F_1$ are $≤ p$ and those of a
+  disjoint $F_0$ are $> p$, for $p ∈ [0,1]$; `measurableSet_thresholdEdgePattern_mem`,
+  `integrable_comp_thresholdEdgePattern`, `integral_comp_thresholdEdgePattern` and
+  `integral_card_filter_thresholdEdgePattern` give measurability, integrability and the
+  expectation of functions and counts of the threshold pattern.
+  `componentCountOfSize` and `treeComponentCountOfSize` count the connected components of a
+  simple graph with exactly $k$ vertices and those among them whose induced graph is a tree
+  (`treeComponentCountOfSize_le_componentCountOfSize`, `componentCountOfSize_zero`,
+  `componentCountOfSize_eq_zero_of_lt`, `card_connectedComponent_eq_sum_componentCountOfSize`,
+  `sum_mul_componentCountOfSize`); `exists_connectedComponent_supp_eq_iff` and
+  `exists_connectedComponent_supp_eq_and_isTree_iff` characterize their vertex sets, and
+  `ncard_connectedComponent_supp_eq_card_filter`, `componentCountOfSize_eq_card_filter` and
+  `treeComponentCountOfSize_eq_card_filter` count them through vertex finsets.
+  For the complete graph on a finite vertex type with $n$ vertices and $k ≥ 1$,
+  `integral_treeComponentCountOfSize_weightThresholdGraph_top` identifies the expected number
+  of $k$-vertex tree components of the threshold graph at $p ∈ [0,1]$ with
+  `expectedTreeComponentCount n k p`, that is
+  $\binom{n}{k} k^{k-2} p^{k-1} (1-p)^{b}$ with $b$ = `treeComponentAbsentEdgeCount n k`
+  $= k(n-k) + (\binom{k}{2} - (k-1))$; the probability for one vertex set is
+  `uniformWeightMeasure_real_isTree_induce_weightThresholdGraph_top` and
+  `uniformWeightMeasure_real_exists_treeComponent_supp_eq`, from
+  `uniformWeightMeasure_real_restrictEdgePattern_eq`. The supporting edge bookkeeping is
+  `completeGraphEdgeEmbedding`, `completeGraphEdgeEmbedding_val`, `restrictEdgePattern`,
+  `mem_restrictEdgePattern`, `restrictEdgePattern_eq_iff`, `induce_acceptedGraph_top`,
+  `completeGraphCrossEdges`, `mem_completeGraphCrossEdges`, `card_completeGraphCrossEdges`,
+  `disjoint_completeGraphCrossEdges_iff`, `disjoint_map_completeGraphEdgeEmbedding_crossEdges`,
+  `natCard_edgeSet_top_coe` and `card_of_isTree_acceptedGraph_top`.
+  `intervalIntegral_expectedTreeComponentCount` integrates the closed form over $[0,1]$ to
+  `integratedTreeComponentCount n k` $= \binom{n}{k} k^{k-2} (k-1)!\, b!/(b+k)!$, and
+  `tendsto_integratedTreeComponentCount` proves that it tends to $1/k^3$ as $n → ∞$ for each
+  fixed $k ≥ 1$. Specializations and bounds: `pred_le_choose_two`,
+  `treeComponentAbsentEdgeCount_one`, `treeComponentAbsentEdgeCount_self`,
+  `expectedTreeComponentCount_one`, `expectedTreeComponentCount_self`,
+  `expectedTreeComponentCount_one_one`, `expectedTreeComponentCount_eq_zero_of_lt`,
+  `expectedTreeComponentCount_nonneg`, `continuous_expectedTreeComponentCount`,
+  `integratedTreeComponentCount_one`, `integratedTreeComponentCount_self`,
+  `integratedTreeComponentCount_eq_zero_of_lt` and `integratedTreeComponentCount_nonneg`.
+  Exact values: `integratedTreeComponentCount_one_one`, `integratedTreeComponentCount_two_one`,
+  `integratedTreeComponentCount_two_two`, `integratedTreeComponentCount_three_one`,
+  `integratedTreeComponentCount_three_two`, `integratedTreeComponentCount_three_three`, and the
+  expectations `integral_treeComponentCountOfSize_one_completeGraph_fin_one`,
+  `integral_treeComponentCountOfSize_two_completeGraph_fin_two`,
+  `integral_treeComponentCountOfSize_one_completeGraph_fin_two` and
+  `integral_treeComponentCountOfSize_three_completeGraph_fin_three`.
+
 - For field coefficients, `NormedBand.convolutionWitnessEquiv` identifies each band witness
   with a closed-ball convolution witness, with both equations at twice the radius.
   `convolutionDirectImageWitness` and `convolutionProperSupportDirectImageWitness` give the

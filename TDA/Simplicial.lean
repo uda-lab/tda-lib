@@ -28,6 +28,10 @@ import TDA.Simplicial.GraphKruskalIntegral
 import TDA.Simplicial.UniformThresholdPattern
 import TDA.Simplicial.UniformThresholdComponents
 import TDA.Simplicial.GraphUniformExpectation
+import TDA.Simplicial.UniformThresholdCylinder
+import TDA.Simplicial.GraphComponentSize
+import TDA.Simplicial.TreeComponentIntegral
+import TDA.Simplicial.CompleteGraphTreeComponents
 import TDA.Simplicial.Cone
 import TDA.Simplicial.VertexMap
 import TDA.Simplicial.Contiguity
