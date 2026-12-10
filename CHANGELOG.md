@@ -21,7 +21,6 @@ cross-version compatibility promise.
   scalar decomposition whose exact decorated cut pair is `p`. Both are zero at every pair with
   death cut `infinityCut` whose birth cut lies in no finite decorated cell, and at every pair
   with another death cut that lies in no strict rectangle cell.
-  `PositiveScalarOccurrence.finite` is the `Finite` instance of each such exact fibre.
   `not_mem_scalarSupport_of_isZero` excludes every occurrence of the selected scalar
   decomposition from a parameter with zero fibre. If the fibres vanish below `T`,
   `birthCut_mem_cutCell_of_zero_left` places the birth cut of an occurrence of the selected
@@ -36,16 +35,24 @@ cross-version compatibility promise.
   positive-width occurrence of the selected scalar decomposition with exact decorated cut pair
   `p`. If the fibres vanish below `T`, `le_cutEndpoint_birth_of_positiveScalarOccurrence` gives
   `T ≤ cutEndpoint p.1` for every decorated cut pair `p` that is the exact pair of a
-  positive-width occurrence. `positiveScalarOccurrence_card_eq_of_iso` gives naturally
-  isomorphic left-bounded pointwise finite-dimensional real modules equally many positive-width
-  occurrences of their selected scalar decompositions at every exact decorated cut pair.
+  positive-width occurrence.
 
 - `cutPair_eq_of_support_eq` shows that two decorated cut pairs with the same nonempty support
   are equal. For a pointwise finite-dimensional real module over a field,
   `positiveScalarOccurrence_card_eq_card_family` counts the positive-width occurrences of the
   selected scalar decomposition at an exact decorated cut pair `p` by the summands with support
   `Cut.support p.1 p.2` containing two parameters `s < t`, in any presentation of the module as
-  a direct sum of nonempty interval modules.
+  a direct sum of nonempty interval modules. `positiveScalarOccurrence_card_eq_of_iso` gives
+  naturally isomorphic pointwise finite-dimensional real modules over a field equally many
+  positive-width occurrences of their selected scalar decompositions at every exact decorated
+  cut pair.
+
+- Migration (#1440): `positiveScalarOccurrence_card_eq_of_iso` is in
+  `TDA.Persistence.ScalarOccurrencePresentation` and takes no left-boundedness hypothesis;
+  callers drop the argument `hL`. `RectangleMeasure.persistenceTailMeasureValue_self` is in
+  `TDA.Persistence.PersistenceMeasureEssential`, takes `hac : a ≤ c` instead of `a < c`, and
+  needs no finite-dimensional fibres. `PositiveScalarOccurrence.finite` is in
+  `TDA.Persistence.PositiveScalarOccurrences`.
 
 - `LeftBoundedMultiplicityExamples.constant_not_isLeftBounded` shows that the constant scalar
   module on the whole real line is not left bounded, and `constant_multiplicity_ne_card` gives a
@@ -58,22 +65,31 @@ cross-version compatibility promise.
 
 - For pointwise finite-dimensional real modules,
   `persistenceMeasureValue_eq_card_scalarRectangle` counts the occurrences of the selected
-  scalar decomposition in a strict decorated rectangle. At each cut pair in that rectangle,
+  scalar decomposition in a strict decorated rectangle, and `scalarRectangle_finite` proves
+  that set of occurrences finite. At each cut pair in that rectangle,
   `moduleDiagramMultiplicity_eq_card_positiveScalarOccurrence` identifies the canonical
   multiplicity with the cardinality of its positive-width occurrence fibre.
 
 - `PositiveScalarWidth` identifies selected scalar occurrences whose supports contain real
   parameters `s < t`. `PositiveScalarOccurrence` selects these occurrences at an exact
   decorated cut pair and retains their basis indices. For pointwise finite-dimensional real
-  modules, `positiveScalarOccurrence_finite` proves each exact fibre finite and
+  modules, `positiveScalarOccurrence_finite` proves each exact fibre finite,
+  `PositiveScalarOccurrence.finite` is its `Finite` instance, and
   `positiveScalarOccurrences_countable` proves countability of the whole positive-width family.
   `not_positiveScalarWidth_of_subsingleton_support` excludes singleton supports.
+  `scalarCrossing M s t` is the set of selected scalar occurrences whose support contains both
+  `s` and `t`; `mem_scalarCrossing` is its membership lemma and `scalarCrossing_finite` proves
+  it finite. `multiset_filter_map_card_eq_ncard` counts a filtered multiset image of a finite
+  set by `Set.ncard`.
 
 - For pointwise finite-dimensional real modules,
   `persistenceTailMeasureValue_eq_ncard_scalarBirthStrip` counts selected scalar occurrences
-  in a finite-target tail rectangle.
+  in a finite-target tail rectangle, and `scalarBirthStrip_finite` proves that set of
+  occurrences finite. For every real persistence module over a field,
   `persistenceTailMeasureValue_self` gives zero for equal birth edges.
   `scalarTail_eventually_eq_infiniteDeaths` identifies the surviving occurrences in a fixed strip.
+  `essentialScalarBirthStrip_finite` proves finite the set of selected scalar occurrences with
+  birth cut in `cutCell a b` and death cut `infinityCut`.
   `essentialMeasureValue_eq_essentialScalarCount` gives their number, and
   `moduleEssentialMultiplicity_eq_card_occurrences` counts the positive-width occurrences at each
   exact decorated birth with death cut `infinityCut`.

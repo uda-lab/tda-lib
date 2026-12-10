@@ -7,7 +7,9 @@ import TDA.Persistence.IntervalDecompositionUniqueness
 A nonempty support determines its decorated cut pair. With uniqueness of interval
 decompositions, the positive-width occurrences of the selected scalar decomposition at an
 exact decorated cut pair are counted by the summands with that support in any presentation
-of the module as a direct sum of nonempty interval modules.
+of the module as a direct sum of nonempty interval modules. Naturally isomorphic pointwise
+finite-dimensional real modules therefore have equally many such occurrences at every exact
+decorated cut pair.
 -/
 
 set_option autoImplicit false
