@@ -1126,12 +1126,13 @@ For a finite index type `E` and the law `uniformWeightMeasure E`,
 event `{ω | thresholdEdgePattern ω p ∈ s}`, for every real $p$. For disjoint finsets $F_1$,
 $F_0$ and $p ∈ [0,1]$, `uniformWeightMeasure_real_thresholdEdgePattern_cylinder` gives
 probability $p^{|F_1|}(1-p)^{|F_0|}$ to the event that every coordinate of $F_1$ is $≤ p$ and
-every coordinate of $F_0$ is $> p$; the other coordinates are unrestricted. Every real function
-of the pattern is integrable (`integrable_comp_thresholdEdgePattern`); for $p ∈ [0,1]$ its
-expectation is the sum over patterns $A$ of its value times $p^{|A|}(1-p)^{|E|-|A|}$
-(`integral_comp_thresholdEdgePattern`). `integral_card_filter_thresholdEdgePattern` writes the
-expected number of indices of a finite family whose pattern predicate holds as the sum of the
-probabilities of those predicates.
+every coordinate of $F_0$ is $> p$; the other coordinates are unrestricted. For every real
+$p$, every real function of the `≤`-threshold pattern `thresholdEdgePattern ω p` is integrable
+(`integrable_comp_thresholdEdgePattern`); for $p ∈ [0,1]$ its expectation is the sum over
+patterns $A$ of its value times $p^{|A|}(1-p)^{|E|-|A|}$
+(`integral_comp_thresholdEdgePattern`). For every real $p$,
+`integral_card_filter_thresholdEdgePattern` writes the expected number of indices of a finite
+family whose pattern predicate holds as the sum of the probabilities of those predicates.
 
 For a simple graph `H`, `componentCountOfSize H k` is the number of connected components with
 exactly $k$ vertices and `treeComponentCountOfSize H k` the number of those whose induced graph
@@ -1156,10 +1157,11 @@ $T_{n,k}(p) = \binom{n}{k} k^{k-2} p^{k-1} (1-p)^{b}$ with natural-number expone
 tree factor is $1$ at $k = 1$, and `integratedTreeComponentCount n k` is
 $I_{n,k} = \binom{n}{k} k^{k-2} (k-1)!\, b!/(b+k)!$. `expectedTreeComponentCount_one`,
 `expectedTreeComponentCount_self` and `expectedTreeComponentCount_one_one` evaluate $T_{n,k}$
-at $k = 1$, at $k = n$ and at $n = k = 1$; `expectedTreeComponentCount_eq_zero_of_lt` gives
-zero for $n < k$, `expectedTreeComponentCount_nonneg` nonnegativity for $p ∈ [0,1]$ and
-`continuous_expectedTreeComponentCount` continuity in $p$.
-`intervalIntegral_expectedTreeComponentCount` gives
+at $k = 1$, at $k = n$ and at $n = k = 1$, for every real $p$;
+`expectedTreeComponentCount_eq_zero_of_lt` gives zero for $n < k$,
+`expectedTreeComponentCount_nonneg` nonnegativity for $p ∈ [0,1]$ and
+`continuous_expectedTreeComponentCount` continuity in $p$. For all natural numbers $n$ and
+$k$, `intervalIntegral_expectedTreeComponentCount` gives
 $\int_0^1 T_{n,k}(p)\,dp = I_{n,k}$ from `integral_pow_mul_one_sub_pow`.
 `integratedTreeComponentCount_one` gives $I_{n,1} = 1$ for $n ≥ 1$,
 `integratedTreeComponentCount_self` evaluates $I_{n,n}$,
@@ -1177,8 +1179,8 @@ the complete graph on the vertices of `S` into those of the complete graph on `V
 `A` with both endpoints in `S` (`mem_restrictEdgePattern`, `restrictEdgePattern_eq_iff`).
 `induce_acceptedGraph_top` identifies the graph induced on `S` by `acceptedGraph ⊤ A` with
 `acceptedGraph ⊤ (restrictEdgePattern S A)`. `completeGraphCrossEdges S` is the finset of edges
-with exactly one endpoint in `S` (`mem_completeGraphCrossEdges`); it has $|S|(|V|-|S|)$
-elements (`card_completeGraphCrossEdges`), it is disjoint from every image of
+with exactly one endpoint in `S` (`mem_completeGraphCrossEdges`); for finite `V` it has
+$|S|(|V|-|S|)$ elements (`card_completeGraphCrossEdges`), it is disjoint from every image of
 `completeGraphEdgeEmbedding S` (`disjoint_map_completeGraphEdgeEmbedding_crossEdges`), and
 `disjoint_completeGraphCrossEdges_iff` states that it is disjoint from `A` exactly when no edge
 of `acceptedGraph ⊤ A` leaves `S`. `natCard_edgeSet_top_coe` counts the $\binom{|S|}{2}$ edges
@@ -1187,7 +1189,9 @@ $|B| + 1 = |S|$ for an edge set `B` whose spanning subgraph is a tree.
 
 Let the edges of the complete graph on a finite vertex type `V` with $n$ vertices have the law
 `uniformWeightMeasure (⊤ : SimpleGraph V).edgeSet`, with the caller's `Fintype` instance on
-that edge subtype, and let $p ∈ [0,1]$. `uniformWeightMeasure_real_restrictEdgePattern_eq`
+that edge subtype, let `weightThresholdGraph ⊤ ω p` keep all vertices and the edges of weight
+$≤ p$, and let $p ∈ [0,1]$, endpoints included.
+`uniformWeightMeasure_real_restrictEdgePattern_eq`
 gives probability $p^{|B|}(1-p)^{\binom{|S|}{2}-|B|+|S|(n-|S|)}$ to the event that the edges of
 weight $≤ p$ with both endpoints in `S` are exactly those of `B` and no edge of weight $≤ p$
 has exactly one endpoint in `S`. For $|S| = k ≥ 1$,
@@ -1202,8 +1206,9 @@ of `treeComponentCountOfSize (weightThresholdGraph ⊤ ω p) k` with
 `integral_treeComponentCountOfSize_one_completeGraph_fin_one`,
 `integral_treeComponentCountOfSize_two_completeGraph_fin_two`,
 `integral_treeComponentCountOfSize_one_completeGraph_fin_two` and
-`integral_treeComponentCountOfSize_three_completeGraph_fin_three` evaluate it to $1$, $p$,
-$2(1-p)$ and $3p^2(1-p)$.
+`integral_treeComponentCountOfSize_three_completeGraph_fin_three` evaluate it, on the complete
+graphs on one, two, two and three vertices and for $k = 1, 2, 1, 3$, to $1$, $p$, $2(1-p)$
+and $3p^2(1-p)$.
 
 `TDA.Persistence.Internal.bottomMapRank_zero` and
 `TDA.Persistence.Internal.incl_rank_congr` are internal utilities for zero-source
