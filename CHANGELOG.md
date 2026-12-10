@@ -8,6 +8,25 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `TDA.Topology.SingularHomologyBasic` states, for singular homology with coefficients in any
+  object of a preadditive category with homology and coproducts, that homotopy equivalences
+  induce isomorphisms (`isIso_singularHomologyFunctor_map_of_homotopyEquiv`,
+  `singularHomologyIsoOfHomotopyEquiv`), that contractible spaces have zero homology in nonzero
+  degrees (`isZero_singularHomology_of_contractibleSpace`) and that empty spaces have zero
+  homology (`isZero_singularHomology_of_isEmpty`); over a division ring `k`, `H_0` of a
+  contractible space with coefficients in `k` has dimension `1`
+  (`finrank_singularHomology_zero_of_contractibleSpace`). The Mayer–Vietoris sequence of
+  `TDA.Topology.SmallChainsQuasiIso` ends with an epimorphism onto `H_0(X)`
+  (`epi_mayerVietorisSumMap_zero`). `TDA.Topology.MayerVietorisEuler` derives from it, for subsets
+  `s` and `t` whose interiors cover `X`, degreewise vanishing
+  (`isZero_singularHomology_succ_of_mayerVietoris`) and finiteness
+  (`finiteDimensional_singularHomology_succ_of_mayerVietoris`) of `H_n(X)` from those of
+  `H_n(s)`, `H_n(t)` and `H_{n-1}(s ∩ t)`, and the Euler identity
+  `sum_finrank_singularHomology_of_mayerVietoris`: over a division ring, if the homology of `s`,
+  `t` and `s ∩ t` is finite-dimensional and that of `s` and `t` vanishes above degree `N`, the
+  alternating sum of the dimensions of `H_n(X)` over `n ≤ N + 1` is that of `s` plus that of `t`
+  minus that of `s ∩ t`, each over `n ≤ N`. `TDA.Topology.MayerVietorisEulerExamples` computes
+  this sum for the real line covered by two open rays.
 - `TDA.Simplicial.EulerPoincare` proves the Euler–Poincaré formula for a preabstract simplicial
   complex with finitely many faces: its alternating face count is the alternating sum of the
   dimensions over a field of its unreduced simplicial homology in degrees `0, …, N`, for every

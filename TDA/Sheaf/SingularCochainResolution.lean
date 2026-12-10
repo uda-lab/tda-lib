@@ -1,4 +1,5 @@
 import TDA.Sheaf.SingularCochains
+import TDA.Topology.SingularHomologyBasic
 import Mathlib.AlgebraicTopology.SingularHomology.HomotopyInvariance
 import Mathlib.Topology.Homotopy.Contractible
 import Mathlib.Algebra.Homology.SingleHomology
@@ -68,19 +69,6 @@ private theorem augmentation_app_exact (U : Opens X) [PathConnectedSpace U] :
   apply LinearMap.ext_ring
   exact augmentation_apply_vertex k X U (e 1) σ
 
-private theorem positive_homology_isZero (Y : TopCat.{0}) [ContractibleSpace Y] (n : ℕ) :
-    IsZero (((singularHomologyFunctor (ModuleCat.{0} k) (n + 1)).obj
-      (ModuleCat.of k k)).obj Y) := by
-  obtain ⟨y, ⟨h⟩⟩ := id_nullhomotopic Y
-  let H := (singularHomologyFunctor (ModuleCat.{0} k) (n + 1)).obj (ModuleCat.of k k)
-  have e : H.map (𝟙 Y) = H.map (toPt Y ≫ ptOf y) :=
-    TopCat.Homotopy.congr_homologyMap_singularChainComplexFunctor
-      (f := 𝟙 Y) (g := toPt Y ≫ ptOf y) h (ModuleCat.of k k) (n + 1)
-  have hp : IsZero (H.obj pt) :=
-    isZero_singularHomologyFunctor_of_totallyDisconnectedSpace _ _ _ _ (Nat.succ_ne_zero _)
-  apply (IsZero.iff_id_eq_zero _).2
-  rw [← H.map_id, e, H.map_comp, hp.eq_zero_of_tgt (H.map (toPt Y)), zero_comp]
-
 end Local
 
 variable (k : Type) [Field k] (X : TopCat.{0})
@@ -105,7 +93,9 @@ theorem acyclic_on_contractible_open (U : Opens X) [ContractibleSpace U] :
       let Y := (Opens.toTopCat X).obj U
       have : ContractibleSpace Y := ‹ContractibleSpace U›
       let C := (TopCat.toSSet.obj Y).chainComplex (ModuleCat.of k k)
-      have hz := positive_homology_isZero k Y n
+      have hz : IsZero (((singularHomologyFunctor (ModuleCat.{0} k) (n + 1)).obj
+          (ModuleCat.of k k)).obj Y) :=
+        TDA.Topology.isZero_singularHomology_of_contractibleSpace _ Y n.succ_ne_zero
       have hd : IsZero ((dualCochain C).homology (n + 1)) :=
         ((moduleDual k).map_isZero hz.op).of_iso (evaluationIso C (n + 1))
       rw [exactAt_iff' P (n + 1) (n + 2) (n + 3) (by simp) (by simp)]

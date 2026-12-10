@@ -4,6 +4,7 @@ import Mathlib.Topology.Homotopy.Contractible
 import Mathlib.Algebra.Category.ModuleCat.Abelian
 import Mathlib.Algebra.Category.ModuleCat.Colimits
 import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
+import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
 /-!
 # Singular homology of contractible and empty spaces
@@ -18,8 +19,9 @@ with coefficients in `R`.
   rank (`finrank_singularHomology_eq_of_homotopyEquiv`).
 * A contractible space has `Hₙ(Y; R) = 0` for `n ≠ 0`
   (`isZero_singularHomology_of_contractibleSpace`), and its augmentation `H₀(Y; R) ⟶ R` is an
-  isomorphism; over a division ring `k`, `H₀(Y; k)` has dimension `1`
-  (`finrank_singularHomology_zero_of_contractibleSpace`).
+  isomorphism (a `PathConnectedSpace` instance of mathlib); over a division ring `k`, `H₀(Y; k)`
+  has dimension `1` (`finrank_singularHomology_zero_of_contractibleSpace`) and every `Hₙ(Y; k)` is
+  finite-dimensional (`finiteDimensional_singularHomology_of_contractibleSpace`).
 * The empty space has `Hₙ(Y; R) = 0` in every degree (`isZero_singularHomology_of_isEmpty`).
 -/
 
@@ -109,5 +111,17 @@ theorem finrank_singularHomology_zero_of_contractibleSpace (k : Type u) [Divisio
       (((singularHomologyFunctor (ModuleCat.{u} k) 0).obj (ModuleCat.of k k)).obj Y) = 1 :=
   (asIso (Y.singularHomology₀ε (ModuleCat.of k k))).toLinearEquiv.finrank_eq.trans
     (Module.finrank_self k)
+
+/-- Over a division ring `k`, the singular homology of a contractible space with coefficients in
+`k` is finite-dimensional in every degree. -/
+theorem finiteDimensional_singularHomology_of_contractibleSpace (k : Type u) [DivisionRing k]
+    (Y : TopCat.{u}) [ContractibleSpace Y] (n : ℕ) :
+    FiniteDimensional k
+      (((singularHomologyFunctor (ModuleCat.{u} k) n).obj (ModuleCat.of k k)).obj Y) := by
+  rcases eq_or_ne n 0 with rfl | hn
+  · exact Module.finite_of_finrank_eq_succ (finrank_singularHomology_zero_of_contractibleSpace k Y)
+  · have := (ModuleCat.isZero_iff_subsingleton).1
+      (isZero_singularHomology_of_contractibleSpace (ModuleCat.of k k) Y hn)
+    infer_instance
 
 end TDA.Topology
