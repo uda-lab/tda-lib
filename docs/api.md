@@ -209,7 +209,7 @@ boundary (`unitSquareBoundary_vertices_finite`).
 ### Support recovery from singular homology of geometric sublevels
 
 `TDA.Topology.DirectionalSingularBettiInversion` works with a geometric simplicial complex `K` in a
-real inner product space `E : Type u`, a direction `u : E` and a threshold `t : ℝ`. The geometric
+real inner product space `E`, a direction `u : E` and a threshold `t : ℝ`. The geometric
 sublevel `(geometricSublevelFiltration (K := K) u).obj t` is the space
 `{x : E // x ∈ K.space ∧ height u x ≤ t}`. For `[DecidableEq E]`,
 `bijOn_image_val_faces_labelSubcomplex` states that `Finset.image Subtype.val` is a bijection from
@@ -226,7 +226,7 @@ geometric sublevel in every degree `n > N`. Over a division ring `k` with `M = M
 `sum_finrank_singularHomology_geometricSublevel` states that the alternating sum of the dimensions
 over the degrees `0, …, N` is `eulerCurve K u t`, for every such `N`. These identify alternating
 sums only. Let `K` and `L` have finitely many vertices in a finite-dimensional real inner product
-space `E` with `0 < finrank ℝ E`, and let `k : Type u` be a division ring.
+space `E` with `0 < finrank ℝ E`, and let `k` be a division ring in the universe of `E`.
 `space_eq_of_finrank_singularHomology_geometricSublevel_eq` gives `K.space = L.space` when, for
 every unit vector `u`, every `t : ℝ` and every `n : ℕ`, the singular homology over `k` in degree
 `n` of `(geometricSublevelFiltration (K := K) u).obj t` has the same dimension as that of
@@ -234,8 +234,8 @@ every unit vector `u`, every `t : ℝ` and every `n : ℕ`, the singular homolog
 `space_eq_of_singularHomology_geometricSublevelFiltration_iso` gives the same conclusion when,
 for every unit vector `u` and every `n : ℕ`, the functors
 `geometricSublevelFiltration (K := K) u ⋙ (singularHomologyFunctor (ModuleCat k) n).obj
-(ModuleCat.of k k)` and the same for `L` are isomorphic. The hypothesis `0 < finrank ℝ E` is
-needed, as for `space_eq_of_eulerCurve_eq`.
+(ModuleCat.of k k)` (persistence modules `PModule k ℝ`) and the same for `L` are isomorphic.
+The hypothesis `0 < finrank ℝ E` is needed, as for `space_eq_of_eulerCurve_eq`.
 `TDA.Topology.DirectionalSingularBettiInversionExamples` checks that the two triangulations
 `unitSquareACComplex` and `unitSquareBDComplex` of the filled square have the same geometric
 sublevels and singular homology of the same dimension in every direction, threshold and degree

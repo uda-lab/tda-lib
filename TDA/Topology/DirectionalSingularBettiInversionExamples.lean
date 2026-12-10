@@ -57,6 +57,14 @@ theorem unitSquare_finrank_singularHomology_eq (k : Type) [DivisionRing k] (u : 
         ((geometricSublevelFiltration (K := unitSquareBDComplex) u).obj t)) := by
   rw [unitSquare_geometricSublevel_eq]
 
+/-- The main theorem applies to the two triangulations of the filled square. -/
+example (k : Type) [DivisionRing k] : unitSquareACComplex.space = unitSquareBDComplex.space := by
+  have := unitSquare_vertices_finite.1
+  have := unitSquare_vertices_finite.2
+  exact space_eq_of_finrank_singularHomology_geometricSublevel_eq
+    (by rw [finrank_euclideanSpace_fin]; norm_num) _ _ k fun u _ t n =>
+      unitSquare_finrank_singularHomology_eq k u t n
+
 /-! ### The filled square and its boundary -/
 
 /-- The unit vector of the first coordinate of the plane. -/

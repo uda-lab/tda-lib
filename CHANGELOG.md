@@ -10,7 +10,7 @@ cross-version compatibility promise.
 
 - `TDA.Topology.DirectionalSingularBettiInversion` recovers the support of a geometric simplicial
   complex with finitely many vertices in a finite-dimensional real inner product space `E` with
-  `0 < finrank ℝ E` from the dimensions over a division ring `k : Type u` (in the universe of `E`)
+  `0 < finrank ℝ E` from the dimensions over a division ring `k` in the universe of `E`
   of the singular homology of its geometric height sublevels
   `(geometricSublevelFiltration u).obj t`, for every unit vector `u`, every `t : ℝ` and every
   degree (`space_eq_of_finrank_singularHomology_geometricSublevel_eq`), and from isomorphic

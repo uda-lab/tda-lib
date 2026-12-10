@@ -5,12 +5,12 @@ import TDA.Topology.RealizationEulerPoincare
 # Support recovery from singular homology of geometric height sublevels
 
 Let `K` be a geometric simplicial complex with finitely many vertices in a real inner product space
-`E` of universe `u`, let `u : E` be a direction and `t : ℝ` a threshold. The geometric height
+`E`, let `u : E` be a direction and `t : ℝ` a threshold. The geometric height
 sublevel `(geometricSublevelFiltration u).obj t` is the space
 `GeometricSublevel u t = {x : E // x ∈ K.space ∧ height u x ≤ t}` with the subspace topology,
 where `height u x = ⟪u, x⟫`. Write `Hₙ(−; k)` for the singular homology
 `((singularHomologyFunctor (ModuleCat k) n).obj (ModuleCat.of k k)).obj` with coefficients in a
-division ring `k`; the singular homology API requires `k : Type u`, the universe of `E`.
+division ring `k`; the singular homology API requires `k` to lie in the universe of `E`.
 
 * `bijOn_image_val_faces_labelSubcomplex`: taking images under `Subtype.val` is a bijection from
   the faces of the label lower-star subcomplex `labelSubcomplex K u t`, a complex on `Vertex K`,
@@ -207,8 +207,8 @@ filtrations.** Under the hypotheses of
 `space_eq_of_finrank_singularHomology_geometricSublevel_eq` on `E`, `K`, `L` and `k`, suppose
 that for every unit vector `u` and every degree `n : ℕ` the functors `ℝ ⥤ ModuleCat k` sending
 `t` to the singular homology in degree `n` with coefficients in `k` of the geometric sublevel of
-`K`, resp. `L`, are isomorphic. Then `K.space = L.space`. Isomorphic functors have equal
-dimensions at every threshold. -/
+`K`, resp. `L`, are isomorphic. Then `K.space = L.space`. These functors are persistence modules
+`TDA.Persistence.PModule k ℝ`; isomorphic functors have equal dimensions at every threshold. -/
 theorem space_eq_of_singularHomology_geometricSublevelFiltration_iso [FiniteDimensional ℝ E]
     (hE : 0 < finrank ℝ E) (K L : Geometry.SimplicialComplex ℝ E) [Finite (Vertex K)]
     [Finite (Vertex L)] (k : Type u) [DivisionRing k]
