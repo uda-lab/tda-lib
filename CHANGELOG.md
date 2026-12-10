@@ -422,10 +422,10 @@ cross-version compatibility promise.
   partial sum, `tsum_one_div_succ_pow_three_eq_riemannZeta` identifies the coercion of its
   sum to `ℂ` with `riemannZeta 3`, and `tsum_one_div_succ_pow_three_eq_re_riemannZeta`
   identifies the sum with `(riemannZeta 3).re`;
-  `tendsto_integral_mst_weight_completeGraph_riemannZeta` and
-  `tendsto_integral_totalPersistence_one_completeGraph_riemannZeta` (again for a field
-  `k : Type`) state the two limits, for the same law, observables and indexing, with that
-  value. With $I_{n,k}$ = `integratedTreeComponentCount n k` and $C(A,K)$ =
+  `tendsto_integral_mst_weight_completeGraph_riemannZeta` states the first limit and
+  `tendsto_integral_totalPersistence_one_completeGraph_riemannZeta`, which again takes a
+  field `k : Type`, the second, for the same law, observables and indexing, with that value.
+  With $I_{n,k}$ = `integratedTreeComponentCount n k` and $C(A,K)$ =
   `nonTreeComponentConstant A K`, for a natural number $n$, a real $A$ with $40 ≤ A ≤ n$ and
   every natural number $K$: `sum_Ioc_integratedTreeComponentCount_le` gives
   $\sum_{K<k≤n} I_{n,k} ≤ A/(K+1) + 6e\,e^{-A/3}$;

@@ -1325,9 +1325,9 @@ vertices born at zero, on the weights clamped to $[0,1]$, over a field `k : Type
 the universe of the vertex types `Fin n`), with the caller's `Fintype` instances on the faces
 of the graph complexes. Both sequences are indexed by the number $n$ of vertices; their terms
 for $n ≥ 1$ are `(componentCountOracle ⊤ : ℝ)`, and the term at $n = 0$ does not affect the
-limit. `tendsto_integral_mst_weight_completeGraph_riemannZeta` and
-`tendsto_integral_totalPersistence_one_completeGraph_riemannZeta` (again for a field
-`k : Type`) state the two limits, for the same law, observables and indexing, with the value
+limit. `tendsto_integral_mst_weight_completeGraph_riemannZeta` states the first limit and
+`tendsto_integral_totalPersistence_one_completeGraph_riemannZeta`, which again takes a field
+`k : Type`, the second, for the same law, observables and indexing, with the value
 `(riemannZeta 3).re`. `tendsto_componentCountOracle_completeGraph` proves that
 `(componentCountOracle (⊤ : SimpleGraph (Fin (n + 1))) : ℝ)`, indexed so that the vertex type
 is nonempty, tends to `∑' k : ℕ, 1 / ((k : ℝ) + 1) ^ 3` as $n → ∞$.

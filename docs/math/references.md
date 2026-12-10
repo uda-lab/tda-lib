@@ -535,8 +535,8 @@ entire article or all its algorithms have been formalized.
   `lim E(L_n) = ζ(3)/D` with `ζ(3) = ∑_{k≥1} 1/k³`. (1b): if `X` has finite variance, then
   `Pr(|L_n − ζ(3)/D| > ε) → 0` for every `ε > 0`.
   `TDA.Simplicial.CompleteGraphZetaThreeLimit` proves (1a) for the uniform distribution on
-  `[0,1]`, where `F(x) = x` on `[0,1]` and `D = 1`: in
-  `tendsto_integral_mst_weight_completeGraph`, `L_n` is the weight of Kruskal's minimum
+  `[0,1]`, where `F(x) = x` on `[0,1]` and `D = F′(0) = 1` is the one-sided derivative at
+  zero: in `tendsto_integral_mst_weight_completeGraph`, `L_n` is the weight of Kruskal's minimum
   spanning tree under `uniformWeightMeasure` on the edge subtype of the complete graph
   `⊤ : SimpleGraph (Fin n)`, the sequence is indexed by the number `n` of vertices, and the
   limit is the real number `∑' k : ℕ, 1 / (k + 1) ^ 3`, the series `∑_{k≥1} 1/k³` with its
