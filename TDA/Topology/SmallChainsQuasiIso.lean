@@ -578,6 +578,17 @@ theorem mayerVietoris_exact_space (h : interior s ∪ interior t = Set.univ) (n 
       (smallChainsHomologyIso_hom_comp_mayerVietorisδ s t M h n))
     ((shortExact_of_bicartSq M (bicartSq_simplicesIn s t)).homology_exact₃ (n + 1) n rfl)
 
+/-- **The Mayer–Vietoris sequence ends with an epimorphism**: the sum of the inclusions
+`H_0(s) ⊞ H_0(t) ⟶ H_0(X)` is an epimorphism. -/
+theorem epi_mayerVietorisSumMap_zero (h : interior s ∪ interior t = Set.univ) :
+    Epi (mayerVietorisSumMap s t M 0) := by
+  have := (shortExact_of_bicartSq M (bicartSq_simplicesIn s t)).epi_g
+  have := epi_homologyMap_of_epi_of_not_rel
+    (mvShortComplex (isPushout_chainComplex M (bicartSq_simplicesIn s t))).g 0
+    (fun j hj => by simp at hj)
+  rw [mayerVietorisSumMap_eq s t M h]
+  infer_instance
+
 end MayerVietoris
 
 end
