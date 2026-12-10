@@ -182,7 +182,7 @@ private theorem finite_vertex_of_labels {K : Geometry.SimplicialComplex ℝ Plan
   exact (hfin.preimage Finset.singleton_injective.injOn).to_subtype
 
 /-- The Euler characteristic of the triangulation `unitSquareACComplex` is `1`. -/
-private theorem eulerChar_unitSquareAC : eulerChar unitSquareACComplex = 1 := by
+theorem eulerChar_unitSquareAC : eulerChar unitSquareACComplex = 1 := by
   rw [eulerChar_of_labels mem_unitSquareAC_faces_iff]
   decide
 
@@ -192,9 +192,31 @@ private theorem eulerChar_unitSquareBD : eulerChar unitSquareBDComplex = 1 := by
   decide
 
 /-- The Euler characteristic of the boundary of the square is `0`. -/
-private theorem eulerChar_unitSquareBoundary : eulerChar unitSquareBoundary = 0 := by
+theorem eulerChar_unitSquareBoundary : eulerChar unitSquareBoundary = 0 := by
   rw [eulerChar_of_labels mem_unitSquareBoundary_faces_iff]
   decide
+
+/-- The boundary of the square has finitely many vertices. -/
+theorem unitSquareBoundary_vertices_finite : Finite (Vertex unitSquareBoundary) :=
+  finite_vertex_of_labels mem_unitSquareBoundary_faces_iff
+
+/-- At a threshold at or above the heights of the four corners in direction `u`, the Euler curve
+of `unitSquareACComplex` is its Euler characteristic `1`. -/
+theorem unitSquareAC_eulerCurve_of_forall_height_le {u : Plane} {t : ℝ}
+    (h : ∀ j, height u (unitSquareVertex j) ≤ t) : eulerCurve unitSquareACComplex u t = 1 := by
+  rw [eulerCurve, complex_eq_self_of_forall_height_le _ fun v hv => by
+    obtain ⟨j, rfl⟩ := exists_corner_of_labels mem_unitSquareAC_faces_iff hv
+    exact h j]
+  exact eulerChar_unitSquareAC
+
+/-- At a threshold at or above the heights of the four corners in direction `u`, the Euler curve
+of `unitSquareBoundary` is its Euler characteristic `0`. -/
+theorem unitSquareBoundary_eulerCurve_of_forall_height_le {u : Plane} {t : ℝ}
+    (h : ∀ j, height u (unitSquareVertex j) ≤ t) : eulerCurve unitSquareBoundary u t = 0 := by
+  rw [eulerCurve, complex_eq_self_of_forall_height_le _ fun v hv => by
+    obtain ⟨j, rfl⟩ := exists_corner_of_labels mem_unitSquareBoundary_faces_iff hv
+    exact h j]
+  exact eulerChar_unitSquareBoundary
 
 /-- The height in direction `u` in coordinates. -/
 private theorem height_eq (u x : Plane) : height u x = u 0 * x 0 + u 1 * x 1 := by

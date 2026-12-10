@@ -273,6 +273,10 @@ theorem unitSquare_xPlusY_thresholdOne :
   exact ⟨ac_low_space, bd_low_space, geo good ccwAC good_boundary,
     geo bd ccwBD bd_boundary, midpoint_distinguishes⟩
 
+/-- The two triangulations of the unit square have the same support. -/
+theorem unitSquare_space_eq : unitSquareACComplex.space = unitSquareBDComplex.space :=
+  (space_eq good ccwAC good_boundary).trans (space_eq bd ccwBD bd_boundary).symm
+
 /-- The degree-zero integer singular homology comparison for the AC triangulation. -/
 noncomputable def unitSquareAC_integerHomologyComparison :
     (lowerStarRealizationFiltration (K := unitSquareACComplex) (unitSquareVertex 2) ⋙

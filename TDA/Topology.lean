@@ -41,3 +41,4 @@ import TDA.Topology.DirectionalEulerInversion
 import TDA.Topology.DirectionalBettiInversion
 import TDA.Topology.VertexCover
 import TDA.Topology.RealizationEulerPoincare
+import TDA.Topology.DirectionalSingularBettiInversion

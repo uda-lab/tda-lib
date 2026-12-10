@@ -8,6 +8,21 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `TDA.Topology.DirectionalSingularBettiInversion` recovers the support of a geometric simplicial
+  complex with finitely many vertices in a finite-dimensional real inner product space `E` with
+  `0 < finrank ℝ E` from the dimensions over a division ring `k` in the universe of `E`
+  of the singular homology of its geometric height sublevels
+  `(geometricSublevelFiltration u).obj t`, for every unit vector `u`, every `t : ℝ` and every
+  degree (`space_eq_of_finrank_singularHomology_geometricSublevel_eq`), and from isomorphic
+  singular homology functors of the geometric sublevel filtrations
+  (`space_eq_of_singularHomology_geometricSublevelFiltration_iso`). Along the way,
+  `bijOn_image_val_faces_labelSubcomplex` and `finsum_faces_labelSubcomplex` identify the faces of
+  `labelSubcomplex K u t` with those of `complex K u t`, and the singular homology of a geometric
+  sublevel vanishes above the face dimension (`isZero_singularHomology_geometricSublevel`), is
+  finite-dimensional (`finiteDimensional_singularHomology_geometricSublevel`), and has alternating
+  sum of dimensions `eulerCurve K u t` (`sum_finrank_singularHomology_geometricSublevel`).
+  `TDA.Topology.DirectionalSingularBettiInversionExamples` checks these on the two triangulations of
+  the filled unit square and its boundary.
 - `TDA.Topology.RealizationEulerPoincare` states, for a complex `K` on a finite type whose faces
   have at most `N + 1` vertices, that the singular homology of `Realization K` vanishes in every
   degree above `N` (`isZero_singularHomology_realization`), is finite-dimensional over a division
