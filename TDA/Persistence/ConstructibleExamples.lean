@@ -1,5 +1,4 @@
 import TDA.Persistence.ConstructibleQTameCompatibility
-import TDA.Persistence.LeftBoundedMultiplicity
 import TDA.Persistence.ScalarOccurrencePresentation
 import TDA.Persistence.RealIntervalObservation
 import Mathlib.CategoryTheory.ConcreteCategory.EpiMono

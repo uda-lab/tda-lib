@@ -119,7 +119,8 @@ theorem essentialMeasureValue_eq_essentialScalarCount (hM : M.QTame) {a b : ℝ}
 set_option linter.unusedVariables false in
 /-- At each decorated birth cut in a finite strip, the canonical essential multiplicity counts
 the positive-width occurrences of the selected scalar decomposition with that birth cut and
-infinite death cut. -/
+infinite death cut. The hypothesis `hab : a < b` follows from `hℓ` by `lt_of_mem_cutCell`; it
+is kept because the statement is a fixed interface. -/
 theorem moduleEssentialMultiplicity_eq_card_occurrences (hM : M.QTame)
     {a b : ℝ} (hab : a < b) {ℓ : Cut ℝ} (hℓ : ℓ ∈ cutCell a b) :
     moduleEssentialMultiplicity M hM ℓ =
