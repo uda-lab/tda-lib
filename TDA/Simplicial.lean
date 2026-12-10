@@ -32,6 +32,9 @@ import TDA.Simplicial.UniformThresholdCylinder
 import TDA.Simplicial.GraphComponentSize
 import TDA.Simplicial.TreeComponentIntegral
 import TDA.Simplicial.CompleteGraphTreeComponents
+import TDA.Simplicial.CompleteGraphComponentBounds
+import TDA.Simplicial.TreeComponentEstimates
+import TDA.Simplicial.CompleteGraphThresholdEstimates
 import TDA.Simplicial.Cone
 import TDA.Simplicial.VertexMap
 import TDA.Simplicial.Contiguity

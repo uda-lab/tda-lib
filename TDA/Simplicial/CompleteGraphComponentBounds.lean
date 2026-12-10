@@ -22,7 +22,9 @@ Three consequences for the expected component excess `E[κ - 1]`, with the subtr
 kept throughout: it is within
 `1 + n / (K + 1) + ∑_{k ≤ K} binom(n, k) binom(binom(k, 2), k) p ^ k` of the sum over
 `1 ≤ k ≤ K` of the expected numbers of `k`-vertex tree components
-(`abs_integral_thresholdComponentExcess_top_sub_sum_le`); the expected number of tree
+(`abs_integral_thresholdComponentExcess_top_sub_sum_le`), and within the same bound of the
+expected number of tree components of all sizes
+(`abs_integral_thresholdComponentExcess_top_sub_sum_card_le`); the expected number of tree
 components with more than `K` vertices is at most `n / (K + 1)`
 (`sum_Ioc_expectedTreeComponentCount_le`); and, since at most one component has more than
 `n / 2` vertices, `E[κ - 1]` is at most the union bound for the components with at most `n / 2`
@@ -301,25 +303,14 @@ theorem integral_thresholdComponentExcess_nonneg [Fintype V] [Nonempty V] (G : S
     0 ≤ ∫ ω, thresholdComponentExcess G ω p ∂uniformWeightMeasure G.edgeSet :=
   integral_nonneg fun ω => thresholdComponentExcess_nonneg G ω p
 
-/-- **Truncated tree-count approximation of the expected component excess.** Let the edges of
-the complete graph on a finite vertex type `V` with `n` vertices carry independent uniform
-`[0,1]` weights, let `p ∈ [0,1]` (endpoints included) and let `K` be a natural number. The
-expected threshold component excess `E[κ - 1]` (number of connected components of the
-threshold graph, edges of weight `≤ p`, minus one, as a real difference) differs from the sum
-over `1 ≤ k ≤ K` of the expected numbers `expectedTreeComponentCount n k p` of `k`-vertex tree
-components by at most
-`1 + n / (K + 1) + ∑_{1 ≤ k ≤ K} binom(n, k) * binom(binom(k, 2), k) * p ^ k`:
-the difference is the expected number of non-tree components with at most `K` vertices, plus
-the expected number of components with more than `K` vertices (at most `n / (K + 1)`,
-deterministically), minus one. -/
-theorem abs_integral_thresholdComponentExcess_top_sub_sum_le [Fintype V]
+private theorem integral_thresholdComponentExcess_top_sub_sum_mem_Icc [Fintype V]
     [Fintype (⊤ : SimpleGraph V).edgeSet] (K : ℕ) {p : ℝ} (hp : p ∈ Set.Icc (0 : ℝ) 1) :
-    |∫ ω, thresholdComponentExcess (⊤ : SimpleGraph V) ω p
+    ∫ ω, thresholdComponentExcess (⊤ : SimpleGraph V) ω p
           ∂uniformWeightMeasure (⊤ : SimpleGraph V).edgeSet -
-        ∑ k ∈ Finset.Icc 1 K, expectedTreeComponentCount (Fintype.card V) k p| ≤
-      1 + (Fintype.card V : ℝ) / ((K : ℝ) + 1) +
+        ∑ k ∈ Finset.Icc 1 K, expectedTreeComponentCount (Fintype.card V) k p ∈
+      Set.Icc (-1 : ℝ) ((Fintype.card V : ℝ) / ((K : ℝ) + 1) +
         ∑ k ∈ Finset.Icc 1 K, ((Fintype.card V).choose k : ℝ) *
-          (((k.choose 2).choose k : ℕ) : ℝ) * p ^ k := by
+          (((k.choose 2).choose k : ℕ) : ℝ) * p ^ k - 1) := by
   have hpoint : ∀ ω : (⊤ : SimpleGraph V).edgeSet → ℝ,
       thresholdComponentExcess (⊤ : SimpleGraph V) ω p =
         ∑ k ∈ Finset.Icc 1 K,
@@ -424,7 +415,104 @@ theorem abs_integral_thresholdComponentExcess_top_sub_sum_le [Fintype V]
   have hsum_nonneg : (0 : ℝ) ≤ ∑ k ∈ Finset.Icc 1 K, ((Fintype.card V).choose k : ℝ) *
       (((k.choose 2).choose k : ℕ) : ℝ) * p ^ k :=
     Finset.sum_nonneg fun k _ => by have := hp.1; positivity
-  rw [heq, abs_le]
+  rw [heq]
+  constructor <;> linarith
+
+/-- Let the edges of the complete graph on a finite vertex type `V` with `n` vertices carry
+independent uniform `[0,1]` weights, let `p ∈ [0,1]` (endpoints included) and let `K` be a
+natural number. The expected threshold component excess `E[κ - 1]` (number of connected
+components of the threshold graph, edges of weight `≤ p`, minus one) is at least
+`∑_{1 ≤ k ≤ K} expectedTreeComponentCount n k p - 1`: every tree component is a component. -/
+theorem neg_one_le_integral_thresholdComponentExcess_top_sub_sum [Fintype V]
+    [Fintype (⊤ : SimpleGraph V).edgeSet] (K : ℕ) {p : ℝ} (hp : p ∈ Set.Icc (0 : ℝ) 1) :
+    -1 ≤ ∫ ω, thresholdComponentExcess (⊤ : SimpleGraph V) ω p
+          ∂uniformWeightMeasure (⊤ : SimpleGraph V).edgeSet -
+        ∑ k ∈ Finset.Icc 1 K, expectedTreeComponentCount (Fintype.card V) k p :=
+  (integral_thresholdComponentExcess_top_sub_sum_mem_Icc K hp).1
+
+/-- Let the edges of the complete graph on a finite vertex type `V` with `n` vertices carry
+independent uniform `[0,1]` weights, let `p ∈ [0,1]` (endpoints included) and let `K` be a
+natural number. The expected threshold component excess `E[κ - 1]` (number of connected
+components of the threshold graph, edges of weight `≤ p`, minus one) exceeds
+`∑_{1 ≤ k ≤ K} expectedTreeComponentCount n k p` by at most
+`n / (K + 1) + ∑_{1 ≤ k ≤ K} binom(n, k) * binom(binom(k, 2), k) * p ^ k - 1`: the difference
+is the expected number of non-tree components with at most `K` vertices, plus the expected
+number of components with more than `K` vertices (at most `n / (K + 1)`, deterministically),
+minus one. -/
+theorem integral_thresholdComponentExcess_top_sub_sum_le [Fintype V]
+    [Fintype (⊤ : SimpleGraph V).edgeSet] (K : ℕ) {p : ℝ} (hp : p ∈ Set.Icc (0 : ℝ) 1) :
+    ∫ ω, thresholdComponentExcess (⊤ : SimpleGraph V) ω p
+          ∂uniformWeightMeasure (⊤ : SimpleGraph V).edgeSet -
+        ∑ k ∈ Finset.Icc 1 K, expectedTreeComponentCount (Fintype.card V) k p ≤
+      (Fintype.card V : ℝ) / ((K : ℝ) + 1) +
+        ∑ k ∈ Finset.Icc 1 K, ((Fintype.card V).choose k : ℝ) *
+          (((k.choose 2).choose k : ℕ) : ℝ) * p ^ k - 1 :=
+  (integral_thresholdComponentExcess_top_sub_sum_mem_Icc K hp).2
+
+/-- **Truncated tree-count approximation of the expected component excess.** Let the edges of
+the complete graph on a finite vertex type `V` with `n` vertices carry independent uniform
+`[0,1]` weights, let `p ∈ [0,1]` (endpoints included) and let `K` be a natural number. The
+expected threshold component excess `E[κ - 1]` (number of connected components of the
+threshold graph, edges of weight `≤ p`, minus one, as a real difference) differs from the sum
+over `1 ≤ k ≤ K` of the expected numbers `expectedTreeComponentCount n k p` of `k`-vertex tree
+components by at most
+`1 + n / (K + 1) + ∑_{1 ≤ k ≤ K} binom(n, k) * binom(binom(k, 2), k) * p ^ k`. -/
+theorem abs_integral_thresholdComponentExcess_top_sub_sum_le [Fintype V]
+    [Fintype (⊤ : SimpleGraph V).edgeSet] (K : ℕ) {p : ℝ} (hp : p ∈ Set.Icc (0 : ℝ) 1) :
+    |∫ ω, thresholdComponentExcess (⊤ : SimpleGraph V) ω p
+          ∂uniformWeightMeasure (⊤ : SimpleGraph V).edgeSet -
+        ∑ k ∈ Finset.Icc 1 K, expectedTreeComponentCount (Fintype.card V) k p| ≤
+      1 + (Fintype.card V : ℝ) / ((K : ℝ) + 1) +
+        ∑ k ∈ Finset.Icc 1 K, ((Fintype.card V).choose k : ℝ) *
+          (((k.choose 2).choose k : ℕ) : ℝ) * p ^ k := by
+  have h1 := neg_one_le_integral_thresholdComponentExcess_top_sub_sum (V := V) K hp
+  have h2 := integral_thresholdComponentExcess_top_sub_sum_le (V := V) K hp
+  have hdiv : (0 : ℝ) ≤ (Fintype.card V : ℝ) / ((K : ℝ) + 1) := by positivity
+  have hsum : (0 : ℝ) ≤ ∑ k ∈ Finset.Icc 1 K, ((Fintype.card V).choose k : ℝ) *
+      (((k.choose 2).choose k : ℕ) : ℝ) * p ^ k :=
+    Finset.sum_nonneg fun k _ => by have := hp.1; positivity
+  rw [abs_le]
+  constructor <;> linarith
+
+private theorem sum_Icc_expectedTreeComponentCount_le_sum_Icc (n K : ℕ) {p : ℝ}
+    (hp : p ∈ Set.Icc (0 : ℝ) 1) :
+    ∑ k ∈ Finset.Icc 1 K, expectedTreeComponentCount n k p ≤
+      ∑ k ∈ Finset.Icc 1 n, expectedTreeComponentCount n k p := by
+  rcases le_total K n with h | h
+  · exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.Icc_subset_Icc_right h)
+      fun k _ _ => expectedTreeComponentCount_nonneg n k hp
+  · refine le_of_eq (Finset.sum_subset (Finset.Icc_subset_Icc_right h) fun k hk hk' => ?_).symm
+    apply expectedTreeComponentCount_eq_zero_of_lt
+    simp only [Finset.mem_Icc] at hk hk'
+    omega
+
+/-- **Full tree-count approximation of the expected component excess.** Let the edges of the
+complete graph on a finite vertex type `V` with `n` vertices carry independent uniform `[0,1]`
+weights, let `p ∈ [0,1]` (endpoints included) and let `K` be a natural number. The expected
+threshold component excess `E[κ - 1]` (number of connected components of the threshold graph,
+edges of weight `≤ p`, minus one) differs from the expected number
+`∑_{1 ≤ k ≤ n} expectedTreeComponentCount n k p` of tree components of all sizes by at most
+`1 + n / (K + 1) + ∑_{1 ≤ k ≤ K} binom(n, k) * binom(binom(k, 2), k) * p ^ k`, the same bound
+as for the sum truncated at `K`: the difference is the expected number of non-tree components
+minus one. -/
+theorem abs_integral_thresholdComponentExcess_top_sub_sum_card_le [Fintype V]
+    [Fintype (⊤ : SimpleGraph V).edgeSet] (K : ℕ) {p : ℝ} (hp : p ∈ Set.Icc (0 : ℝ) 1) :
+    |∫ ω, thresholdComponentExcess (⊤ : SimpleGraph V) ω p
+          ∂uniformWeightMeasure (⊤ : SimpleGraph V).edgeSet -
+        ∑ k ∈ Finset.Icc 1 (Fintype.card V),
+          expectedTreeComponentCount (Fintype.card V) k p| ≤
+      1 + (Fintype.card V : ℝ) / ((K : ℝ) + 1) +
+        ∑ k ∈ Finset.Icc 1 K, ((Fintype.card V).choose k : ℝ) *
+          (((k.choose 2).choose k : ℕ) : ℝ) * p ^ k := by
+  have h1 := neg_one_le_integral_thresholdComponentExcess_top_sub_sum (V := V)
+    (Fintype.card V) hp
+  have h2 := integral_thresholdComponentExcess_top_sub_sum_le (V := V) K hp
+  have h3 := sum_Icc_expectedTreeComponentCount_le_sum_Icc (Fintype.card V) K hp
+  have hdiv : (0 : ℝ) ≤ (Fintype.card V : ℝ) / ((K : ℝ) + 1) := by positivity
+  have hsum : (0 : ℝ) ≤ ∑ k ∈ Finset.Icc 1 K, ((Fintype.card V).choose k : ℝ) *
+      (((k.choose 2).choose k : ℕ) : ℝ) * p ^ k :=
+    Finset.sum_nonneg fun k _ => by have := hp.1; positivity
+  rw [abs_le]
   constructor <;> linarith
 
 /-- For natural numbers `n`, `K` and `p ∈ [0,1]` (endpoints included), the expected number of

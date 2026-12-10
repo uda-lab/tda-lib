@@ -34,7 +34,9 @@ open MeasureTheory
 variable {V : Type*}
 
 /-- The inclusion of the edges of the complete graph on the vertices of a finset `S` into the
-edges of the complete graph on `V`: the edge `s(u, v)` with `u v : ↥S` goes to `s(↑u, ↑v)`. -/
+edges of the complete graph on `V`: the edge `s(u, v)` with `u v : ↥S` goes to `s(↑u, ↑v)`. It
+is the edge-set map of `SimpleGraph.Embedding.completeGraph` applied to the inclusion
+`↥S ↪ V`. -/
 def completeGraphEdgeEmbedding (S : Finset V) :
     (⊤ : SimpleGraph ↥S).edgeSet ↪ (⊤ : SimpleGraph V).edgeSet :=
   (SimpleGraph.Embedding.completeGraph (Function.Embedding.subtype (· ∈ S))).mapEdgeSet
@@ -180,7 +182,7 @@ theorem disjoint_map_completeGraphEdgeEmbedding_crossEdges
   exact hv a.property
 
 /-- The complete graph on the vertices of a finset `S` has `binom(|S|, 2)` edges, including
-`|S| ≤ 1`. -/
+`|S| ≤ 1`: the specialization of `natCard_edgeSet_top` to the vertex type `↥S`. -/
 theorem natCard_edgeSet_top_coe (S : Finset V) :
     Nat.card (⊤ : SimpleGraph ↥S).edgeSet = S.card.choose 2 := by
   rw [natCard_edgeSet_top, Nat.card_eq_fintype_card, Fintype.card_coe]
