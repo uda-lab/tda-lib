@@ -57,8 +57,7 @@ theorem vertexComplement_union_coordinateStar (v : V) :
 
 /-- The cover by the complement of the vertex point and the open star of `v`, in the form of
 a cover by interiors. -/
-theorem interior_vertexComplement_union_interior_coordinateStar
-    (v : V) :
+theorem interior_vertexComplement_union_interior_coordinateStar (v : V) :
     interior (vertexComplement K v) ∪ interior (coordinateStar K v) = Set.univ := by
   rw [(isOpen_vertexComplement v).interior_eq, (isOpen_coordinateStar v).interior_eq,
     vertexComplement_union_coordinateStar]
