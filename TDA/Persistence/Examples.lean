@@ -271,3 +271,4 @@ import TDA.Persistence.FiniteUpsetInterleavingExamples
 import TDA.Persistence.EssentialBirthStripExamples
 import TDA.Persistence.LeftBoundedMultiplicityExamples
 import TDA.Persistence.ScalarSingletonRankExamples
+import TDA.Persistence.ScalarWholeLineRankExamples
