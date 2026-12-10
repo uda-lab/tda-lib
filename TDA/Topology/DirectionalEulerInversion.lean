@@ -38,7 +38,8 @@ infinitely many faces. -/
 noncomputable def eulerChar (L : Geometry.SimplicialComplex ℝ E) : ℤ :=
   ∑ᶠ s ∈ L.faces, (-1) ^ (s.card - 1)
 
-private theorem faces_finite (K : Geometry.SimplicialComplex ℝ E) [Finite (Vertex K)] :
+/-- A geometric simplicial complex with finitely many vertices has finitely many faces. -/
+theorem faces_finite (K : Geometry.SimplicialComplex ℝ E) [Finite (Vertex K)] :
     K.faces.Finite := by
   refine (Set.finite_range
     (fun s : Finset (Vertex K) => s.map (Function.Embedding.subtype _))).subset ?_

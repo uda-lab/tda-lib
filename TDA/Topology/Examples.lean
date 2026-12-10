@@ -20,3 +20,4 @@ import TDA.Topology.MayerVietorisSequenceExamples
 import TDA.Topology.DualCochainsExamples
 import TDA.Topology.DirectionalLowerStarExamples
 import TDA.Topology.DirectionalEulerInversionExamples
+import TDA.Topology.DirectionalBettiInversionExamples

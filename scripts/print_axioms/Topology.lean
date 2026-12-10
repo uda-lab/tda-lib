@@ -843,3 +843,20 @@ import TDA
 #print axioms TDA.Topology.DirectionalEulerInversionExamples.unitSquareBoundary_signCellEulerSum
 #print axioms TDA.Topology.SignCell.cellWeight_zero
 #print axioms TDA.Topology.SignCell.cellWeight_of_ne_zero
+
+-- Support recovery from directional simplicial Betti numbers.
+#print axioms TDA.Topology.DirectionalLowerStar.faces_finite
+#print axioms TDA.Topology.DirectionalLowerStar.eulerChar_eq_sum_finrank_simplicialHomologyOrderFree
+#print axioms TDA.Topology.DirectionalLowerStar.complex_eq_self_of_forall_height_le
+#print axioms TDA.Topology.DirectionalLowerStar.space_indicator_eq
+#print axioms TDA.Topology.DirectionalLowerStar.space_eq_of_eulerCurve_eq
+#print axioms TDA.Topology.DirectionalLowerStar.space_eq_of_finrank_simplicialHomologyOrderFree_eq
+#print axioms TDA.Topology.DirectionalBettiInversionExamples.unitSegment_finrank_simplicialHomologyOrderFree
+#print axioms TDA.Topology.DirectionalBettiInversionExamples.unitSegment_eulerChar_eq_one
+#print axioms TDA.Topology.DirectionalBettiInversionExamples.norm_diagonalDirection
+#print axioms TDA.Topology.DirectionalBettiInversionExamples.unitSquare_lowerStar_ne_at_midpoint
+#print axioms TDA.Topology.DirectionalBettiInversionExamples.unitSquare_eulerCurve_midpoint_eq
+#print axioms TDA.Topology.DirectionalBettiInversionExamples.unitSquare_recoveredIndicator_midpoint
+#print axioms TDA.Topology.DirectionalBettiInversionExamples.unitSquare_midpoint_mem_space
+#print axioms TDA.Topology.DirectionalBettiInversionExamples.unitSquareBoundary_recoveredIndicator_midpoint
+#print axioms TDA.Topology.DirectionalBettiInversionExamples.unitSquare_midpoint_notMem_boundary

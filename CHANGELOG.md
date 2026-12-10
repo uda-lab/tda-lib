@@ -8,6 +8,39 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `TDA.Simplicial.EulerPoincare` proves the Euler–Poincaré formula for a preabstract simplicial
+  complex with finitely many faces: its alternating face count is the alternating sum of the
+  dimensions over a field of its unreduced simplicial homology in degrees `0, …, N`, for every
+  `N` bounding the face dimensions (`finsum_faces_eq_sum_finrank_simplicialHomology`, and
+  `finsum_faces_eq_sum_finrank_simplicialHomologyOrderFree` for an arbitrary vertex type).
+  `TDA.Topology.DirectionalBettiInversion` specializes it to `eulerChar` of a geometric
+  simplicial complex with finitely many faces
+  (`eulerChar_eq_sum_finrank_simplicialHomologyOrderFree`) and recovers supports;
+  `complex_eq_self_of_forall_height_le` identifies the closed lower-star subcomplex at a
+  threshold at or above every vertex height with the whole complex. For a geometric simplicial
+  complex `K` with finitely many vertices in a finite-dimensional real inner product space `E`
+  and a finite family of normals `n` containing `v - x` for every vertex `v` of `K`,
+  `space_indicator_eq` recovers `K.space.indicator 1 x` from `eulerChar K` and
+  `signCellEulerSum K n x`. For geometric simplicial complexes `K` and `L` with finitely many
+  vertices in such a space `E` with `0 < finrank ℝ E`,
+  `space_eq_of_finrank_simplicialHomologyOrderFree_eq` gives `K.space = L.space` when the closed
+  lower-star subcomplexes `complex K u t` and `complex L u t` have unreduced simplicial homology
+  of equal dimension over a field for every unit vector `u`, every `t : ℝ` and every degree
+  `n : ℕ`, and `space_eq_of_eulerCurve_eq` gives the same conclusion from equal directional Euler
+  curves.
+  `DirectionalLowerStar.faces_finite` states that a geometric simplicial complex with finitely
+  many vertices has finitely many faces.
+  `TDA.Topology.DirectionalBettiInversionExamples` obtains `eulerChar unitSegment = 1` from the
+  homology of its face complex (`unitSegment_finrank_simplicialHomologyOrderFree`,
+  `unitSegment_eulerChar_eq_one`) and tests the inversion step at the midpoint of the filled unit
+  square: in the unit direction `diagonalDirection` (`norm_diagonalDirection`) the lower-star
+  subcomplexes of the two diagonal triangulations differ (`unitSquare_lowerStar_ne_at_midpoint`),
+  their Euler curves at the midpoint height agree in every direction
+  (`unitSquare_eulerCurve_midpoint_eq`), their recovered indicators are both `1`
+  (`unitSquare_recoveredIndicator_midpoint`, `unitSquare_midpoint_mem_space`), and the recovered
+  indicator of the boundary of the square is `0`
+  (`unitSquareBoundary_recoveredIndicator_midpoint`, `unitSquare_midpoint_notMem_boundary`).
+
 - `TDA.Topology.SignCell` defines the sign patterns of unit directions against a finite family
   of normals in a real inner product space, their equality subspaces, the cell weights
   `1 - (-1) ^ dim W` (all-zero pattern) and `(-1) ^ (dim W - 1)` (patterns with a strict sign),

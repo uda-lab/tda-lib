@@ -161,6 +161,44 @@ square `unitSquareACComplex` and its boundary `unitSquareBoundary` at an interio
 point, a corner and an exterior point (`unitSquareAC_signCellEulerSum`,
 `unitSquareBoundary_signCellEulerSum`).
 
+### Support recovery from directional Betti numbers
+
+`TDA.Simplicial.EulerPoincare` states the Euler–Poincaré formula. For a preabstract simplicial
+complex `K` with finitely many faces, a field `k` and a degree `N` such that every face has at most
+`N + 1` vertices, `finsum_faces_eq_sum_finrank_simplicialHomology` (for a supplied linear order on
+the vertices) gives `∑ᶠ s ∈ K.faces, (-1) ^ (s.card - 1)` =
+`∑ n ∈ Finset.range (N + 1), (-1) ^ n * finrank k (simplicialHomology K k n)`, and `finsum_faces_eq_sum_finrank_simplicialHomologyOrderFree` gives the same formula with
+`simplicialHomologyOrderFree K k n` for an arbitrary vertex type. The homology is that of the
+unaugmented face chain complex, and the empty complex is included.
+
+`TDA.Topology.DirectionalBettiInversion` specializes the formula to a geometric simplicial complex
+`L` with finitely many faces and its face complex `L.toPreAbstractSimplicialComplex`
+(`eulerChar_eq_sum_finrank_simplicialHomologyOrderFree`). `faces_finite` gives finitely many faces
+from finitely many vertices, and `complex_eq_self_of_forall_height_le` identifies the closed
+lower-star subcomplex with the whole complex at a threshold at or above every vertex height. For
+`K` with finitely many vertices in a finite-dimensional real inner product space `E`, a probe point
+`x` and a finite family `n` containing `v - x` for every vertex `v` of `K`, `space_indicator_eq`
+recovers the indicator of the support:
+`K.space.indicator 1 x = (-1) ^ finrank ℝ E * (eulerChar K - signCellEulerSum K n x)`. Let `K` and
+`L` have finitely many vertices in a finite-dimensional real inner product space `E` with
+`0 < finrank ℝ E`. `space_eq_of_eulerCurve_eq` gives `K.space = L.space` when
+`eulerCurve K u t = eulerCurve L u t` for every unit vector `u` and every `t : ℝ`.
+`space_eq_of_finrank_simplicialHomologyOrderFree_eq` gives `K.space = L.space` for a field `k`
+when, for every unit vector `u`, every `t : ℝ` and every `n : ℕ`,
+`finrank k (simplicialHomologyOrderFree (complex K u t).toPreAbstractSimplicialComplex k n)`
+equals the same dimension for `L`.
+`TDA.Topology.DirectionalBettiInversionExamples` obtains `eulerChar unitSegment = 1` from the
+homology dimensions `1` and `0` of the face complex of the unit segment
+(`unitSegment_finrank_simplicialHomologyOrderFree`, `unitSegment_eulerChar_eq_one`). As tests of
+the inversion step on the two triangulations `unitSquareACComplex` and `unitSquareBDComplex` of
+the filled unit square, at its midpoint: in the unit direction `diagonalDirection` (`norm_diagonalDirection`) the two closed
+lower-star subcomplexes at the height of the midpoint differ
+(`unitSquare_lowerStar_ne_at_midpoint`), the Euler curves at the height of the midpoint agree in
+every direction (`unitSquare_eulerCurve_midpoint_eq`), the indicators recovered with the corner
+displacements agree and equal `1` (`unitSquare_recoveredIndicator_midpoint`,
+`unitSquare_midpoint_mem_space`), and the recovered indicator of `unitSquareBoundary` is `0`
+(`unitSquareBoundary_recoveredIndicator_midpoint`, `unitSquare_midpoint_notMem_boundary`).
+
 ### Capped centred height-map pairs
 
 `TDA.Mapper.RefinementHomologyCappedMapPair` adds direct stage maps, their strict naturality and
