@@ -119,6 +119,48 @@ diagonals: the lower-star carriers differ, while their geometric sublevels agree
 coefficients and identifies the maps at threshold `1` with the induced inclusion maps;
 `unitSquare_vertices_finite` supplies the finite vertex instances for the two triangulations.
 
+### Sign-cell Euler inversion
+
+`TDA.Topology.SignCell` works with a family of normals `n : ι → E` in a real inner product space.
+`signPattern n u` records the signs of `⟪n i, u⟫`; `IsRealizable n σ` states that some unit vector
+has the sign pattern `σ`; `equalitySubspace n σ` is the common kernel of the normals whose sign
+in `σ` is zero; `cellWeight n σ` is `1 - (-1) ^ finrank ℝ W` for the all-zero pattern and
+`(-1) ^ (finrank ℝ W - 1)` for any other pattern, where `W = equalitySubspace n σ`
+(`cellWeight_zero`, `cellWeight_of_ne_zero`).
+`cellPoint n σ` is a chosen unit vector of a realizable pattern (`norm_cellPoint`,
+`signPattern_cellPoint`), and `cellSum n f` adds `cellWeight n σ * f (cellPoint n σ)` over the
+realizable patterns; `cellSum_eq_finset_sum` evaluates it from an explicit finset of the
+realizable patterns. `IsCellConstant n f` states that `f` takes equal values at unit vectors with
+equal sign patterns, and `IsCellConstant.apply_cellPoint` replaces the chosen point by any unit
+vector of the cell. For finite index types and finite-dimensional `E`,
+`cellSum_eq_of_isCellConstant` gives `cellSum n f = cellSum m f` whenever `f` is constant on the
+cells of both families, which may contain zero, repeated or proportional normals; `cellSum_one`
+gives the total weight `1 - (-1) ^ finrank ℝ E`; and `cellSum_openHemispheres` gives the weight
+`(-1) ^ (finrank ℝ E - 1)` of the common open hemisphere `{u | ∀ a ∈ A, 0 < ⟪a, u⟫}` of a
+nonempty finset `A` of normals of the family when it is nonempty, and `0` otherwise.
+`cellSum_add`, `cellSum_const_mul` and `cellSum_sum` state linearity in `f`.
+
+`TDA.Topology.DirectionalEulerInversion` defines `eulerChar L`, the `finsum` of
+`(-1) ^ (s.card - 1)` over the faces `s` of a geometric simplicial complex (`0` when there are
+infinitely many faces), the directional Euler curve `eulerCurve K u t = eulerChar (complex K u t)`
+and `signCellEulerSum K n x = cellSum n (fun u => eulerCurve K u (height u x))`. When `n` contains
+`v - x` for every vertex `v` of `K`, `complex_eq_of_signPattern_eq` shows that the closed
+lower-star subcomplex at the probe height `height u x` depends only on the sign pattern of `u`,
+and `isCellConstant_eulerCurve` records the consequence for the Euler curve. For `K` with finitely
+many vertices in a finite-dimensional real inner product space `E`, a finite index type and any
+such family, `signCellEulerSum_eq` states
+`signCellEulerSum K n x = eulerChar K - (-1) ^ finrank ℝ E * K.space.indicator 1 x` at every probe
+point `x`.
+`TDA.Topology.DirectionalEulerInversionExamples` evaluates the sum on the closed unit segment of
+the real line (`2` at the endpoints `0` and `1` and at `1 / 2`, `1` at `2`), directly from the
+sign cells at the endpoint `0` (`unitSegment_signCellEulerSum_zero_direct`,
+`unitSegment_eulerCurve_endpoint`), for a family with zero, repeated and proportional normals
+(`unitSegment_signCellEulerSum_redundant`), for a single point where only the all-zero sphere
+contributes (`originPoint_signCellEulerSum_direct`), and in the Euclidean plane on the filled unit
+square `unitSquareACComplex` and its boundary `unitSquareBoundary` at an interior point, an edge
+point, a corner and an exterior point (`unitSquareAC_signCellEulerSum`,
+`unitSquareBoundary_signCellEulerSum`).
+
 ### Capped centred height-map pairs
 
 `TDA.Mapper.RefinementHomologyCappedMapPair` adds direct stage maps, their strict naturality and

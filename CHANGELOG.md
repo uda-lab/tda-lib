@@ -8,6 +8,19 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `TDA.Topology.SignCell` defines the sign patterns of unit directions against a finite family
+  of normals in a real inner product space, their equality subspaces, the cell weights
+  `1 - (-1) ^ dim W` (all-zero pattern) and `(-1) ^ (dim W - 1)` (patterns with a strict sign),
+  and the weighted sign-cell sum `cellSum`. In finite dimension, `cellSum_eq_of_isCellConstant`
+  shows that the sum of a function constant on the cells of two finite families is the same for
+  both, `cellSum_one` gives the total weight `1 - (-1) ^ finrank ℝ E`, and
+  `cellSum_openHemispheres` evaluates common open hemispheres of normals of the family.
+  `TDA.Topology.DirectionalEulerInversion` defines `eulerChar`, `eulerCurve` and
+  `signCellEulerSum`; for a geometric simplicial complex `K` with finitely many vertices in a
+  finite-dimensional real inner product space and any finite family of normals containing
+  `v - x` for every vertex `v`, `signCellEulerSum_eq` states
+  `signCellEulerSum K n x = eulerChar K - (-1) ^ finrank ℝ E * K.space.indicator 1 x`.
+
 - For a pointwise finite-dimensional real module `M` over a field and `t : ℝ`,
   `persistenceImage_finrank_add_eq_add_card_singleton` gives `s₀ < t < u₀` such that for all
   `s₀ ≤ s < t < u ≤ u₀` the structure-map ranks satisfy

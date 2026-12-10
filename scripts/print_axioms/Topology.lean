@@ -808,3 +808,38 @@ import TDA
 #print axioms TDA.Topology.DirectionalLowerStar.lowerStarRealizationHomotopyEquiv_toFun_eq_inclusion
 #print axioms TDA.Topology.DirectionalLowerStarExamples.unitSquare_vertices_finite
 #print axioms TDA.Topology.DirectionalLowerStarExamples.unitSquare_integerDegreeZeroComparison_maps
+
+-- Sign cells of a finite family of normals and the directional Euler inversion.
+#print axioms TDA.Topology.SignCell.mem_equalitySubspace
+#print axioms TDA.Topology.SignCell.norm_cellPoint
+#print axioms TDA.Topology.SignCell.signPattern_cellPoint
+#print axioms TDA.Topology.SignCell.IsCellConstant.apply_cellPoint
+#print axioms TDA.Topology.SignCell.cellSum_eq_of_isCellConstant
+#print axioms TDA.Topology.SignCell.cellSum_one
+#print axioms TDA.Topology.SignCell.cellSum_openHemispheres
+#print axioms TDA.Topology.SignCell.cellSum_add
+#print axioms TDA.Topology.SignCell.cellSum_const_mul
+#print axioms TDA.Topology.SignCell.cellSum_sum
+#print axioms TDA.Topology.SignCell.cellSum_eq_finset_sum
+#print axioms TDA.Topology.DirectionalLowerStar.complex_eq_of_signPattern_eq
+#print axioms TDA.Topology.DirectionalLowerStar.isCellConstant_eulerCurve
+#print axioms TDA.Topology.DirectionalLowerStar.signCellEulerSum_eq
+
+-- Sign-cell Euler inversion fixtures.
+#print axioms TDA.Topology.DirectionalEulerInversionExamples.unitSegment_faces
+#print axioms TDA.Topology.DirectionalEulerInversionExamples.unitSegment_space
+#print axioms TDA.Topology.DirectionalEulerInversionExamples.unitSegment_finiteVertex
+#print axioms TDA.Topology.DirectionalEulerInversionExamples.unitSegment_signCellEulerSum_zero
+#print axioms TDA.Topology.DirectionalEulerInversionExamples.unitSegment_signCellEulerSum_one
+#print axioms TDA.Topology.DirectionalEulerInversionExamples.unitSegment_signCellEulerSum_half
+#print axioms TDA.Topology.DirectionalEulerInversionExamples.unitSegment_signCellEulerSum_two
+#print axioms TDA.Topology.DirectionalEulerInversionExamples.unitSegment_eulerCurve_endpoint
+#print axioms TDA.Topology.DirectionalEulerInversionExamples.unitSegment_signCellEulerSum_zero_direct
+#print axioms TDA.Topology.DirectionalEulerInversionExamples.unitSegment_signCellEulerSum_redundant
+#print axioms TDA.Topology.DirectionalEulerInversionExamples.originPoint_faces
+#print axioms TDA.Topology.DirectionalEulerInversionExamples.originPoint_signCellEulerSum_direct
+#print axioms TDA.Topology.DirectionalEulerInversionExamples.mem_unitSquareBoundary_faces
+#print axioms TDA.Topology.DirectionalEulerInversionExamples.unitSquareAC_signCellEulerSum
+#print axioms TDA.Topology.DirectionalEulerInversionExamples.unitSquareBoundary_signCellEulerSum
+#print axioms TDA.Topology.SignCell.cellWeight_zero
+#print axioms TDA.Topology.SignCell.cellWeight_of_ne_zero
