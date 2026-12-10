@@ -45,6 +45,7 @@ import TDA.Simplicial.ContiguityHomotopy
 import TDA.Simplicial.ArbitraryApexCone
 import TDA.Simplicial.BarycentricHomology
 import TDA.Simplicial.Collapse
+import TDA.Simplicial.Link
 import TDA.Simplicial.CollapseHomology
 import TDA.Simplicial.CollapseCertificate
 import TDA.Simplicial.DeletedFaceValues

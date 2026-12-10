@@ -22,3 +22,4 @@ import TDA.Topology.DualCochainsExamples
 import TDA.Topology.DirectionalLowerStarExamples
 import TDA.Topology.DirectionalEulerInversionExamples
 import TDA.Topology.DirectionalBettiInversionExamples
+import TDA.Topology.VertexCoverExamples
