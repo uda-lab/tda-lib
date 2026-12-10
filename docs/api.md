@@ -9424,12 +9424,12 @@ coefficient ring `k : Type u` lies in the universe of `V`. Let `N : ℕ` with
 The proofs induct on a finite set of labels containing every face, using the cover of
 `TDA.Topology.VertexCover` at a vertex `v` with `{v} ∈ K`, the Mayer–Vietoris statements of
 `TDA.Topology.MayerVietorisEuler` and `TDA.Simplicial.finsum_faces_eq_deletion_add_one_sub_link`.
-`TDA.Topology.RealizationEulerPoincareExamples` (imported by `TDA.Topology.Examples`) defines the
-filled triangle on `Fin 3` (`filledTriangle`, `mem_filledTriangle`) and obtains from
-`sum_finrank_singularHomology_realization`, for every division ring `k : Type`, the alternating
-sum `0` over the degrees `0, 1` for the boundary of the triangle
+`TDA.Topology.RealizationEulerPoincareExamples` (imported by `TDA.Topology.Examples`) obtains
+from `sum_finrank_singularHomology_realization`, for every division ring `k : Type`, the
+alternating sum `0` over the degrees `0, 1` for the boundary of the triangle on `Fin 3`
 (`sum_finrank_singularHomology_triangleBoundary`) and `1` over the degrees `0, 1, 2` for the
-filled triangle (`sum_finrank_singularHomology_filledTriangle`).
+filled triangle `⊤ : PreAbstractSimplicialComplex (Fin 3)`
+(`sum_finrank_singularHomology_filledTriangle`).
 
 ### Dual cochains and homology evaluation
 

@@ -910,7 +910,5 @@ import TDA
 #print axioms TDA.Topology.finiteDimensional_singularHomology_realization
 #print axioms TDA.Topology.sum_finrank_singularHomology_realization
 #print axioms TDA.Topology.sum_finrank_singularHomology_realization_eq_sum_finrank_simplicialHomologyOrderFree
-#print axioms TDA.Topology.RealizationEulerPoincareExamples.filledTriangle
-#print axioms TDA.Topology.RealizationEulerPoincareExamples.mem_filledTriangle
 #print axioms TDA.Topology.RealizationEulerPoincareExamples.sum_finrank_singularHomology_triangleBoundary
 #print axioms TDA.Topology.RealizationEulerPoincareExamples.sum_finrank_singularHomology_filledTriangle

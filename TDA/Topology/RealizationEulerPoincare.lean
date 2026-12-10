@@ -6,10 +6,11 @@ import TDA.Simplicial.EulerPoincare
 # The singular Euler–Poincaré formula for realizations of finite complexes
 
 Let `V` be a finite type, `K` a preabstract simplicial complex on `V` (it has finitely many
-faces) and `N` a natural number such that every face of `K` has at most `N + 1` vertices. Write `Hₙ(Realization K; M)` for the
-singular homology `((singularHomologyFunctor (ModuleCat k) n).obj M).obj (TopCat.of
-(Realization K))` of the realization with coefficients in a `k`-module `M`, where the ring `k`
-lies in the universe of `V`.
+faces) and `N` a natural number such that every face of `K` has at most `N + 1` vertices.
+Write `Hₙ(Realization K; M)` for the singular homology
+`((singularHomologyFunctor (ModuleCat k) n).obj M).obj (TopCat.of (Realization K))` of the
+realization with coefficients in a `k`-module `M`, where the ring `k` lies in the universe of
+`V`.
 
 * `Hₙ(Realization K; M) = 0` for every `n > N`
   (`isZero_singularHomology_realization`).
