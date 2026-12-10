@@ -8,7 +8,8 @@ The direct sum of the rational interval modules supported on `{0}`, `[-1,0]`, `[
 exactly one occurrence of its selected scalar decomposition has support `{0}`. These five numbers
 satisfy the four-rank formula, and the formula would fail without its diagonal or singleton
 term. The theorem `persistenceImage_finrank_add_eq_add_card_singleton` alone, with the ranks of
-the fixture on `[-1/2,0) × (0,1/2]`, recovers the singleton count.
+the fixture on `[-1/2,0) × (0,1/2]`, recovers the singleton count. At `t = 2` no summand is
+active, and the theorem gives `m({2}) = 0` from the vanishing ranks.
 -/
 
 set_option autoImplicit false
@@ -159,6 +160,27 @@ example : Nat.card {j : ScalarIndex fixtureModule // scalarSupport fixtureModule
   have hu₁ : min u₀ (1 / 2) ≤ 1 := (min_le_right _ _).trans (by norm_num)
   have key := h (max s₀ (-1 / 2)) (min u₀ (1 / 2)) (le_max_left _ _) hs hu (min_le_left _ _)
   rw [rank_diagonal, rank_left hs₁ hs, rank_right hu hu₁, rank_across hs₁ hs hu hu₁] at key
+  omega
+
+/-- Every rank from a parameter `a > 1` vanishes: no summand of the fixture meets `a`. -/
+private theorem rank_beyond {a b : ℝ} (ha : 1 < a) (hab : a ≤ b) :
+    Module.finrank ℚ (persistenceImage fixtureModule hab) = 0 := by
+  rw [fixture_rank]
+  have ha₀ : a ≠ 0 := by linarith
+  have ha₁ : ¬ a ≤ 0 := by linarith
+  simp [Fin.sum_univ_four, familySupport, ha₀, ha₁, not_le.mpr ha]
+
+/-- At `t = 2` the active fibre of the fixture is empty, and the four-rank theorem gives
+`m({2}) = 0` from the vanishing ranks. -/
+example : Nat.card {j : ScalarIndex fixtureModule // scalarSupport fixtureModule j = {2}} = 0 := by
+  obtain ⟨s₀, u₀, hs₀, hu₀, h⟩ :=
+    persistenceImage_finrank_add_eq_add_card_singleton fixtureModule 2
+  have hs : max s₀ (3 / 2) < 2 := max_lt hs₀ (by norm_num)
+  have hu : 2 < min u₀ 3 := lt_min hu₀ (by norm_num)
+  have hs₁ : 1 < max s₀ (3 / 2) := (show (1 : ℝ) < 3 / 2 by norm_num).trans_le (le_max_right _ _)
+  have key := h (max s₀ (3 / 2)) (min u₀ 3) (le_max_left _ _) hs hu (min_le_left _ _)
+  rw [rank_beyond (by norm_num), rank_beyond hs₁, rank_beyond hs₁,
+    rank_beyond (by norm_num)] at key
   omega
 
 end TDA.Persistence.ScalarSingletonRankExamples

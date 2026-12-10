@@ -3907,7 +3907,8 @@ finite, and `scalarSupport_eq_singleton_iff` identifies support `{t}` with the d
 pair `(minusCut t, plusCut t)`. `ScalarSingletonRankExamples` evaluates the five numbers at
 `t = 0`, `s = -1/2`, `u = 1/2` on the direct sum of the rational interval modules on `{0}`,
 `[-1,0]`, `[0,1]` and `[-1,1]` as `r(0,0) = 4`, `r(-1/2,0) = 2`, `r(0,1/2) = 2`,
-`r(-1/2,1/2) = 1` and `m({0}) = 1`, and recovers `m({0}) = 1` from the theorem and the ranks.
+`r(-1/2,1/2) = 1` and `m({0}) = 1`, and recovers `m({0}) = 1` from the theorem and the ranks;
+at `t = 2`, where no summand is active, it recovers `m({2}) = 0` the same way.
 
 `LeftBoundedMultiplicityExamples` evaluates `leftBounded_pfd_multiplicity_eq_card` on the zero
 module and, for every left-bounded pointwise finite-dimensional real module, at the decorated

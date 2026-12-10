@@ -17,7 +17,7 @@ cross-version compatibility promise.
   `scalarSupport_eq_singleton_iff` identifies support `{t}` with the decorated cut pair
   `(minusCut t, plusCut t)`. `ScalarSingletonRankExamples` evaluates the formula at `t = 0`,
   `s = -1/2`, `u = 1/2` on the direct sum of the interval modules on `{0}`, `[-1,0]`, `[0,1]` and
-  `[-1,1]`.
+  `[-1,1]`, and at `t = 2`, where no summand is active.
 
 - `TDA.Basic` provides `finitePositivePartMax` for the directed coordinate differences used
   by Mapper's `coverResolution` and Persistence's `finiteUpsetPairCost`, with a coordinatewise
