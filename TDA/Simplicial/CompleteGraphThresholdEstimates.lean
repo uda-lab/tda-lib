@@ -19,7 +19,7 @@ expected number of `k`-vertex tree components, and `x = n p` for the rescaled th
   `C(A, K) = nonTreeComponentConstant A K`, that is
   `|Hₙ - Sₙ,≤K| ≤ 1 / n + 1 / (K + 1) + C(A, K) / n`; the same bound holds for
   `|h(p) - ∑_{1 ≤ k ≤ n} Tₙ,ₖ(p)|`, that is for `|Hₙ - Sₙ|`;
-* uniform threshold tail: for `x ≥ 40`, `h(p) ≤ 2 e n exp (-x / 3)`, and for `n ≥ 9` also
+* uniform threshold tail: for `x ≥ 40`, `h(p) ≤ 2 e n exp (-x / 3)` and
   `∑_{1 ≤ k ≤ n} Tₙ,ₖ(p) ≤ 2 e n exp (-x / 3)`, that is `Hₙ, Sₙ ≤ 2 e exp (-x / 3)`.
 
 The subtraction of one in `h` is kept at every threshold.
@@ -124,18 +124,20 @@ theorem integral_thresholdComponentExcess_top_div_card_mem_Icc [Fintype V] [None
   have h := integral_thresholdComponentExcess_top_le_exp hp hx
   linarith
 
-/-- **Uniform threshold tail of the tree counts, normalized.** For `n ≥ 9`, `p ∈ [0,1]` and
-`40 ≤ n p`, the sum over `1 ≤ k ≤ n` of `expectedTreeComponentCount n k p` divided by `n` lies
-between `0` and `2 * exp 1 * exp (-(n p) / 3)`. -/
-theorem sum_expectedTreeComponentCount_div_mem_Icc {n : ℕ} (hn : 9 ≤ n) {p : ℝ}
+/-- **Uniform threshold tail of the tree counts, normalized.** For every natural number `n`,
+`p ∈ [0,1]` and `40 ≤ n p` (which force `n ≥ 40`), the sum over `1 ≤ k ≤ n` of
+`expectedTreeComponentCount n k p` divided by `n` lies between `0` and
+`2 * exp 1 * exp (-(n p) / 3)`. -/
+theorem sum_expectedTreeComponentCount_div_mem_Icc (n : ℕ) {p : ℝ}
     (hp : p ∈ Set.Icc (0 : ℝ) 1) (hx : 40 ≤ (n : ℝ) * p) :
     (∑ k ∈ Finset.Icc 1 n, expectedTreeComponentCount n k p) / (n : ℝ) ∈
       Set.Icc (0 : ℝ) (2 * Real.exp 1 * Real.exp (-((n : ℝ) * p) / 3)) := by
-  have hn' : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
+  have hn' : (0 : ℝ) < n :=
+    lt_of_lt_of_le (by norm_num) (hx.trans (mul_le_of_le_one_right (Nat.cast_nonneg n) hp.2))
   refine ⟨div_nonneg (Finset.sum_nonneg fun k _ => expectedTreeComponentCount_nonneg n k hp)
     hn'.le, ?_⟩
   rw [div_le_iff₀ hn']
-  have h := sum_expectedTreeComponentCount_le_exp hn hp hx
+  have h := sum_expectedTreeComponentCount_le_exp n hp hx
   linarith
 
 end TDA.Simplicial.Graph

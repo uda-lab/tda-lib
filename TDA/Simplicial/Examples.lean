@@ -19,3 +19,4 @@ import TDA.Simplicial.GraphComponentCountExamples
 import TDA.Simplicial.GraphUniformExpectationExamples
 import TDA.Simplicial.CompleteGraphTreeComponentsExamples
 import TDA.Simplicial.CompleteGraphThresholdEstimatesExamples
+import TDA.Simplicial.CompleteGraphZetaThreeLimitExamples

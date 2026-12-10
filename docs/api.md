@@ -1253,6 +1253,10 @@ $|h(p) - \sum_{k=1}^{K} T_{n,k}(p)| ≤ 1 + n/(K+1) + \sum_{k=1}^{K}
 \binom{n}{k}\binom{\binom{k}{2}}{k} p^k - 1$), and
 `abs_integral_thresholdComponentExcess_top_sub_sum_card_le` gives the same bound, for every
 natural number $K$, for $|h(p) - \sum_{k=1}^{n} T_{n,k}(p)|$;
+`integral_thresholdComponentExcess_top_sub_sum_eq` is the exact decomposition behind them:
+$h(p) - \sum_{k=1}^{K} T_{n,k}(p)$ equals the expected number of components with at most $K$
+vertices whose induced graph is not a tree, plus the expected number of components with more
+than $K$ vertices, minus one;
 `sum_Ioc_expectedTreeComponentCount_le` gives $\sum_{K<k≤n} T_{n,k}(p) ≤ n/(K+1)$ for all
 natural numbers $n$ and $K$; and `integral_thresholdComponentExcess_top_le_sum` gives
 $h(p) ≤ \sum_{1≤k,\,2k≤n} \binom{n}{k} k^{k-2} p^{k-1} (1-p)^{k(n-k)}$. For any simple graph
@@ -1270,14 +1274,16 @@ $\sum_{k=1}^{K}\binom{n}{k}\binom{\binom{k}{2}}{k}p^k ≤ C(A,K)$ for $p ≥ 0$ 
 `treeComponentAbsentEdgeCount n k` for $n ≥ 9$ and $1 ≤ k ≤ n$, and `mul_le_three_mul_mul_sub`
 gives $kn ≤ 3k(n-k)$ for $2k ≤ n$. `treeCount_div_factorial_le_exp` gives
 $k^{k-2}/k! ≤ e^k$ for every natural number $k$, with the natural-number power $k^{k-2}$, and
-`exp_one_mul_mul_exp_neg_div_three_le_half` gives $e\,x\,e^{-x/3} ≤ 1/2$ for real $x ≥ 40$. For $k ≥ 1$, a natural number $m$ with $kn ≤ 3m$
-and $p ∈ [0,1]$, `choose_mul_treeCount_mul_pow_mul_one_sub_pow_le` gives
+`exp_one_mul_mul_exp_neg_div_three_le_half` gives $e\,x\,e^{-x/3} ≤ 1/2$ for real $x ≥ 40$.
+For $k ≥ 1$, a natural number $m$ with $kn ≤ 3m$ and $p ∈ [0,1]$,
+`choose_mul_treeCount_mul_pow_mul_one_sub_pow_le` gives
 $\binom{n}{k} k^{k-2} p^{k-1}(1-p)^m ≤ n\,e\,e^{-np/3}\,(e\,np\,e^{-np/3})^{k-1}$, and for
 $np ≥ 40$, `sum_Icc_geometric_exp_le` bounds the sum of the right-hand sides over
 $1 ≤ k ≤ N$ by $2e\,n\,e^{-np/3}$. Consequently, for $p ∈ [0,1]$ and $np ≥ 40$,
 `sum_expectedTreeComponentCount_le_exp` gives $\sum_{k=1}^{n} T_{n,k}(p) ≤ 2e\,n\,e^{-np/3}$
-for $n ≥ 9$, and `sum_filter_choose_mul_treeCount_mul_pow_le_exp` gives the same bound for
-$\sum_{1≤k,\,2k≤n}\binom{n}{k}k^{k-2}p^{k-1}(1-p)^{k(n-k)}$ for every $n$.
+and `sum_filter_choose_mul_treeCount_mul_pow_le_exp` gives the same bound for
+$\sum_{1≤k,\,2k≤n}\binom{n}{k}k^{k-2}p^{k-1}(1-p)^{k(n-k)}$, both for every natural number
+$n$ (the hypotheses force $n ≥ 40$).
 `intervalIntegral_exp_tail_le` gives $\int_a^1 2e\,n\,e^{-np/3}\,dp ≤ 6e\,e^{-na/3}$ for
 every natural number $n$ and real $a$.
 
@@ -1293,9 +1299,71 @@ $1/n + 1/(K+1) + C(A,K)/n$ for a nonempty vertex type and $x ≤ A$;
 `integral_thresholdComponentExcess_top_div_card_mem_Icc` places $h(p)/n$ in
 $[0, 2e\,e^{-x/3}]$ for a nonempty vertex type and $x ≥ 40$; and
 `sum_expectedTreeComponentCount_div_mem_Icc` places $\sum_{k=1}^{n} T_{n,k}(p)/n$ in the same
-interval for $n ≥ 9$ and $x ≥ 40$. In `TDA.Simplicial.Graph.Examples`,
+interval for every natural number $n$ and $x ≥ 40$. In `TDA.Simplicial.Graph.Examples`,
 `nonTreeComponentConstant_two` and `nonTreeComponentConstant_three` evaluate $C(A,2) = 0$ and
-$C(A,3) = A^3/6$ for every real $A$.
+$C(A,3) = A^3/6$ for every real $A$, and
+`integral_thresholdComponentExcess_completeGraph_fin_two_sub_sum` shows that the lower bound
+$-1$ is attained: on the complete graph on two vertices,
+$h(p) - (T_{2,1}(p) + T_{2,2}(p)) = -1$ for every $p ∈ [0,1]$.
+
+Let the edges of the complete graph on $n$ vertices have the law
+`uniformWeightMeasure (⊤ : SimpleGraph (Fin n)).edgeSet`, independent uniform $[0,1]$ weights
+on the actual edge subtype, with the caller's `Fintype` instances for every $n$. The limit
+value is the real number `∑' k : ℕ, 1 / ((k : ℝ) + 1) ^ 3`, the series
+$\sum_{k ≥ 1} 1/k^3$ with its index shifted to start at $0$:
+`summable_one_div_succ_pow_three` proves that the series is summable,
+`sum_Icc_one_div_pow_three_eq_sum_range` identifies $\sum_{k=1}^{K} 1/k^3$ with its $K$-th
+partial sum, `tsum_one_div_succ_pow_three_eq_riemannZeta` identifies its coercion to `ℂ` with
+`riemannZeta 3`, and `tsum_one_div_succ_pow_three_eq_re_riemannZeta` identifies it with
+`(riemannZeta 3).re`. `tendsto_integral_mst_weight_completeGraph` proves that the expectation
+of `spanningTreeWeight ⊤ ω (kruskalGraph ⊤ ω)`, the weight of Kruskal's minimum spanning tree,
+tends to this value as $n → ∞$, and `tendsto_integral_totalPersistence_one_completeGraph`
+proves the same limit for the expectation of
+`Diagram.totalPersistence 1 (dgm k (edgeSetWeightFilter ⊤ (clampUnitWeight ω) _) 0)`, the sum
+of the finite H₀ lifetimes of the edge-weight filtration of the complete graph, with all
+vertices born at zero, on the weights clamped to $[0,1]$, over a field `k : Type` (a field in
+the universe of the vertex types `Fin n`), with the caller's `Fintype` instances on the faces
+of the graph complexes. Both sequences are indexed by the number $n$ of vertices; their terms
+for $n ≥ 1$ are `(componentCountOracle ⊤ : ℝ)`, and the term at $n = 0$ does not affect the
+limit. `tendsto_integral_mst_weight_completeGraph_riemannZeta` states the first limit and
+`tendsto_integral_totalPersistence_one_completeGraph_riemannZeta`, which again takes a field
+`k : Type`, the second, for the same law, observables and indexing, with the value
+`(riemannZeta 3).re`. `tendsto_componentCountOracle_completeGraph` proves that
+`(componentCountOracle (⊤ : SimpleGraph (Fin (n + 1))) : ℝ)`, indexed so that the vertex type
+is nonempty, tends to `∑' k : ℕ, 1 / ((k : ℝ) + 1) ^ 3` as $n → ∞$.
+
+The limit is assembled from integrated estimates with $I_{n,k}$ =
+`integratedTreeComponentCount n k` and $C(A,K)$ = `nonTreeComponentConstant A K`. For a
+natural number $n$, a real $A$ with $40 ≤ A ≤ n$ and every natural number $K$,
+`sum_Ioc_integratedTreeComponentCount_le` gives
+$\sum_{K<k≤n} I_{n,k} ≤ A/(K+1) + 6e\,e^{-A/3}$. On a nonempty finite vertex type `V` with
+$n$ vertices, `componentCountOracle_top_sub_sum_eq_intervalIntegral_nonTree` identifies
+`(componentCountOracle ⊤ : ℝ)` minus $\sum_{k=1}^{n} I_{n,k}$ with the integral over
+$p ∈ [0,1]$ of the expected number, under the law
+`uniformWeightMeasure (⊤ : SimpleGraph V).edgeSet` with the caller's `Fintype` instance on the
+edge subtype, of connected components of the threshold graph of the complete graph on `V`
+(all vertices, edges of weight $≤ p$) whose induced graph is not a tree, minus one; for
+$40 ≤ A ≤ n$ and every natural number $K$,
+`abs_componentCountOracle_top_sub_sum_integratedTreeComponentCount_le` bounds its absolute
+value by $A(1 + C(A,K))/n + A/(K+1) + 6e\,e^{-A/3}$, and
+`abs_componentCountOracle_top_sub_sum_Icc_integratedTreeComponentCount_le` bounds
+$|$`componentCountOracle ⊤`$ - \sum_{k=1}^{K} I_{n,k}|$ by
+$A(1 + C(A,K))/n + 2A/(K+1) + 12e\,e^{-A/3}$.
+`tendsto_componentCountOracle_completeGraph_sub_sum_integratedTreeComponentCount` proves that
+`(componentCountOracle (⊤ : SimpleGraph (Fin (n + 1))) : ℝ)` minus
+$\sum_{k=1}^{n+1} I_{n+1,k}$ tends to $0$ as $n → ∞$;
+`tendsto_intervalIntegral_nonTreeComponentCount_sub_one_completeGraph` states this for the
+complete graph on $n$ vertices in terms of the model (the law
+`uniformWeightMeasure (⊤ : SimpleGraph (Fin n)).edgeSet` with the caller's `Fintype`
+instances, indexed by the number $n$ of vertices), as the limit $0$ of the integral over
+$p ∈ [0,1]$ of the expected number of connected components of the threshold graph (all
+vertices, edges of weight $≤ p$) whose induced graph is not a tree, minus one, with the
+subtraction inside the integral; and
+`exists_forall_sum_Ioc_integratedTreeComponentCount_le` gives, for every $ε > 0$, natural
+numbers $K_0$ and $N$ with $\sum_{K<k≤n} I_{n,k} ≤ ε$ for all $K ≥ K_0$ and $n ≥ N$. In
+`TDA.Simplicial.Graph.Examples`, `nine_eighths_le_tsum_one_div_succ_pow_three` and
+`tsum_one_div_succ_pow_three_le_five_fourths` give the bounds $9/8$ and $5/4$ for the limit
+value `∑' k : ℕ, 1 / ((k : ℝ) + 1) ^ 3`.
 
 `TDA.Persistence.Internal.bottomMapRank_zero` and
 `TDA.Persistence.Internal.incl_rank_congr` are internal utilities for zero-source
