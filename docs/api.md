@@ -3895,6 +3895,21 @@ finite-dimensional real modules over a field equally many positive-width occurre
 selected scalar decompositions at every exact decorated cut pair, by uniqueness of interval
 decompositions.
 
+In `TDA.Persistence.ScalarSingletonRank`, for a pointwise finite-dimensional real module `M`
+over a field and `t : ℝ`, `persistenceImage_finrank_add_eq_add_card_singleton` gives
+`s₀ < t < u₀` such that for all `s₀ ≤ s < t < u ≤ u₀` the ranks of the structure maps satisfy
+`r(t,t) + r(s,u) = r(s,t) + r(t,u) + m({t})` in `ℕ`, where `r(a,b)` is
+`Module.finrank k (persistenceImage M _)` for `a ≤ b` and `m({t})` is
+`Nat.card {j : ScalarIndex M // scalarSupport M j = {t}}`, the number of occurrences of the
+selected scalar decomposition whose support is exactly `{t}`. The diagonal rank `r(t,t)` is the
+dimension of `M` at `t`. `scalarSupport_eq_singleton_finite` proves that set of occurrences
+finite, and `scalarSupport_eq_singleton_iff` identifies support `{t}` with the decorated cut
+pair `(minusCut t, plusCut t)`. `ScalarSingletonRankExamples` evaluates the five numbers at
+`t = 0`, `s = -1/2`, `u = 1/2` on the direct sum of the rational interval modules on `{0}`,
+`[-1,0]`, `[0,1]` and `[-1,1]` as `r(0,0) = 4`, `r(-1/2,0) = 2`, `r(0,1/2) = 2`,
+`r(-1/2,1/2) = 1` and `m({0}) = 1`, and recovers `m({0}) = 1` from the theorem and the ranks;
+at `t = 2`, where no summand is active, it recovers `m({2}) = 0` the same way.
+
 `LeftBoundedMultiplicityExamples` evaluates `leftBounded_pfd_multiplicity_eq_card` on the zero
 module and, for every left-bounded pointwise finite-dimensional real module, at the decorated
 cut pairs with equal cuts, with reversed numeric endpoints, with equal numeric endpoints and
