@@ -710,3 +710,6 @@ import TDA
 #print axioms TDA.Simplicial.link
 #print axioms TDA.Simplicial.mem_link
 #print axioms TDA.Simplicial.link_le_deletion
+
+-- Alternating face count along a vertex.
+#print axioms TDA.Simplicial.finsum_faces_eq_deletion_add_one_sub_link
