@@ -19,7 +19,9 @@ vertices (`integral_componentCountOfSize_weightThresholdGraph_top_le`,
 `integral_nonTreeComponentCountOfSize_weightThresholdGraph_top_le`).
 
 Three consequences for the expected component excess `E[κ - 1]`, with the subtraction of one
-kept throughout: it is within
+kept throughout. By the exact decomposition `integral_thresholdComponentExcess_top_sub_sum_eq`
+(non-tree components with at most `K` vertices, plus components with more than `K` vertices,
+minus one), it is within
 `1 + n / (K + 1) + ∑_{k ≤ K} binom(n, k) binom(binom(k, 2), k) p ^ k` of the sum over
 `1 ≤ k ≤ K` of the expected numbers of `k`-vertex tree components
 (`abs_integral_thresholdComponentExcess_top_sub_sum_le`), and within the same bound of the

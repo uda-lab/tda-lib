@@ -458,8 +458,10 @@ complete graph on `n` vertices carry an independent uniform `[0,1]` weight
 `Fintype` instances), all vertices being born at zero. As `n → ∞`, the expected sum of the
 finite degree-zero lifetimes over a field `k` of the edge-weight filtration, evaluated on the
 weights clamped to `[0,1]` (which equal the sampled weights almost surely), tends to
-`∑' j : ℕ, 1 / (j + 1) ^ 3`, that is `∑_{j ≥ 1} 1 / j ^ 3 = ζ(3)`. The value of the sequence at
-`n = 0` does not affect the limit. -/
+`∑' j : ℕ, 1 / (j + 1) ^ 3`, that is `∑_{j ≥ 1} 1 / j ^ 3 = ζ(3)`. The field `k` lives in
+`Type`, the universe of the vertex types `Fin n`, as in
+`integral_totalPersistence_one_eq_componentCountOracle`. The value of the sequence at `n = 0`
+does not affect the limit. -/
 theorem tendsto_integral_totalPersistence_one_completeGraph (k : Type) [Field k]
     [∀ n : ℕ, Fintype (⊤ : SimpleGraph (Fin n)).edgeSet]
     [∀ n : ℕ, Fintype (TDA.Simplicial.TotalFace (complex (⊤ : SimpleGraph (Fin n))))] :
