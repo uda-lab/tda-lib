@@ -879,3 +879,4 @@ import TDA
 #print axioms TDA.Topology.finiteDimensional_singularHomology_of_mayerVietoris
 #print axioms TDA.Topology.sum_finrank_singularHomology_of_mayerVietoris
 #print axioms TDA.Topology.MayerVietorisEulerExamples.sum_finrank_singularHomology_line
+#print axioms TDA.Topology.MayerVietorisEulerExamples.sum_finrank_singularHomology_bool

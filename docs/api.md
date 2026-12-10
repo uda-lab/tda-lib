@@ -9361,7 +9361,10 @@ exactness theorems.
 the two open rays of `TDA.Topology.SingularMayerVietorisExamples`, which with their intersection
 `(0, 1)` are convex and hence contractible, and computes with
 `sum_finrank_singularHomology_of_mayerVietoris` that for every field `k` and every `N` the sum for
-the line over `0, …, N + 1` is `1 + 1 - 1 = 1` (`sum_finrank_singularHomology_line`).
+the line over `0, …, N + 1` is `1 + 1 - 1 = 1` (`sum_finrank_singularHomology_line`). The discrete
+space `Bool` is covered by its open singletons, contractible with empty intersection
+(`isZero_singularHomology_of_isEmpty`), and the sum for `Bool` is `1 + 1 - 0 = 2`
+(`sum_finrank_singularHomology_bool`).
 
 ### Dual cochains and homology evaluation
 

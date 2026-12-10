@@ -54,12 +54,7 @@ universe u
 private theorem finrank_eq_zero_of_isZero {k : Type u} [Ring k] [Nontrivial k]
     {A : ModuleCat.{u} k} (hA : IsZero A) : Module.finrank k A = 0 := by
   have := (ModuleCat.isZero_iff_subsingleton).1 hA
-  rw [Module.finrank, rank_subsingleton', map_zero]
-
-/-- The biproduct of two zero modules is zero. -/
-private theorem isZero_biprod {k : Type u} [Ring k] {A B : ModuleCat.{u} k} (hA : IsZero A)
-    (hB : IsZero B) : IsZero (A ⊞ B) :=
-  (IsZero.iff_id_eq_zero _).2 (biprod.hom_ext _ _ (hA.eq_of_tgt _ _) (hB.eq_of_tgt _ _))
+  exact Module.finrank_zero_of_subsingleton
 
 /-- The biproduct of two finite modules is finite. -/
 private theorem finite_biprod {k : Type u} [Ring k] {A B : ModuleCat.{u} k}
@@ -136,7 +131,7 @@ theorem isZero_singularHomology_zero_of_mayerVietoris (h : interior s ∪ interi
     (ht : IsZero (((singularHomologyFunctor (ModuleCat.{u} k) 0).obj M).obj (TopCat.of t))) :
     IsZero (((singularHomologyFunctor (ModuleCat.{u} k) 0).obj M).obj X) := by
   have := epi_mayerVietorisSumMap_zero s t M h
-  exact IsZero.of_epi (mayerVietorisSumMap s t M 0) (isZero_biprod hs ht)
+  exact IsZero.of_epi (mayerVietorisSumMap s t M 0) ((biprod_isZero_iff _ _).2 ⟨hs, ht⟩)
 
 /-- **Mayer–Vietoris vanishing in degree `n + 1`.** If `H_{n+1}(s) = 0`, `H_{n+1}(t) = 0` and
 `H_n(s ∩ t) = 0`, then `H_{n+1}(X) = 0`. -/
@@ -148,7 +143,7 @@ theorem isZero_singularHomology_succ_of_mayerVietoris (h : interior s ∪ interi
       (((singularHomologyFunctor (ModuleCat.{u} k) n).obj M).obj (TopCat.of ↥(s ∩ t)))) :
     IsZero (((singularHomologyFunctor (ModuleCat.{u} k) (n + 1)).obj M).obj X) :=
   (mayerVietoris_exact_space s t M h n).isZero_X₂_iff.2
-    ⟨(isZero_biprod hs ht).eq_of_src _ _, hst.eq_of_tgt _ _⟩
+    ⟨((biprod_isZero_iff _ _).2 ⟨hs, ht⟩).eq_of_src _ _, hst.eq_of_tgt _ _⟩
 
 /-- **Mayer–Vietoris vanishing above a degree.** If `H_n(s)` and `H_n(t)` vanish for every
 `n > N` and `H_n(s ∩ t)` vanishes for every `n ≥ N`, then `H_n(X)` vanishes for every `n > N`. -/
@@ -292,7 +287,8 @@ theorem sum_finrank_singularHomology_of_mayerVietoris
   have hg : g (N + 1) = 0 := by
     have := finite_biprod (hs (N + 1)) (ht (N + 1))
     have hle := LinearMap.finrank_range_le (mayerVietorisSumMap s t M (N + 1)).hom
-    rw [finrank_eq_zero_of_isZero (isZero_biprod (hs' _ N.lt_succ_self) (ht' _ N.lt_succ_self)),
+    rw [finrank_eq_zero_of_isZero ((biprod_isZero_iff _ _).2
+      ⟨hs' _ N.lt_succ_self, ht' _ N.lt_succ_self⟩),
       Nat.le_zero] at hle
     simp only [g, hle, Nat.cast_zero]
   refine (sum_alternating_of_eq_add _ g d hc0 hc N).trans ?_

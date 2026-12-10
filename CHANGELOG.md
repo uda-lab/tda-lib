@@ -26,7 +26,8 @@ cross-version compatibility promise.
   `t` and `s ∩ t` is finite-dimensional and that of `s` and `t` vanishes above degree `N`, the
   alternating sum of the dimensions of `H_n(X)` over `n ≤ N + 1` is that of `s` plus that of `t`
   minus that of `s ∩ t`, each over `n ≤ N`. `TDA.Topology.MayerVietorisEulerExamples` computes
-  this sum for the real line covered by two open rays.
+  this sum for the real line covered by two open rays and for the discrete space `Bool` covered by
+  its two open singletons.
 - `TDA.Simplicial.EulerPoincare` proves the Euler–Poincaré formula for a preabstract simplicial
   complex with finitely many faces: its alternating face count is the alternating sum of the
   dimensions over a field of its unreduced simplicial homology in degrees `0, …, N`, for every
