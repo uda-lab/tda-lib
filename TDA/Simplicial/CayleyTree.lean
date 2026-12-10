@@ -35,6 +35,16 @@ theorem cayleyTree_count_finset (S : Finset V) {k : ℕ} (hS : S.card = k)
   rw [Nat.card_congr (e.simpleGraph.subtypeEquiv htree)]
   exact cayleyTree_count hk
 
+/-- The complete graph on a finite vertex type `W` has `binom(|W|, 2)` edges, for every finite
+`W`, including the empty type and a one-element type. -/
+theorem natCard_edgeSet_top (W : Type*) [Finite W] :
+    Nat.card (⊤ : SimpleGraph W).edgeSet = (Nat.card W).choose 2 := by
+  classical
+  have : Fintype W := Fintype.ofFinite W
+  let _ : Fintype (⊤ : SimpleGraph W).edgeSet := SimpleGraph.fintypeEdgeSet (⊤ : SimpleGraph W)
+  rw [Nat.card_eq_fintype_card, SimpleGraph.card_edgeSet,
+    SimpleGraph.card_edgeFinset_top_eq_card_choose_two, Nat.card_eq_fintype_card]
+
 /-- The spanning graph of a subset of the complete graph's edges on `S`. The inverse selects
 the edges present in the given simple graph on all vertices of `S`. -/
 noncomputable def completeGraphEdgeSetEquiv (S : Finset V) :

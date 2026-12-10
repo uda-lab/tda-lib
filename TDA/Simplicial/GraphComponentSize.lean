@@ -22,7 +22,13 @@ Consequently, `c ↦ c.supp` identifies the components with exactly `k` vertices
 `k`-element vertex finsets `S` such that `H.induce S` is connected and no edge leaves `S`; the
 tree components correspond to those `S` for which `H.induce S` is a tree. A general counting lemma
 `ncard_connectedComponent_supp_eq_card_filter` handles an arbitrary extra predicate on the vertex
-set of the component.
+set of the component; `nonTreeComponentCountOfSize H k` counts the components with exactly `k`
+vertices whose induced graph is not a tree.
+
+Since the vertex sets of the components are disjoint, a graph on `n` vertices has at most
+`n / (K + 1)` components with more than `K` vertices and at most one component with more than
+`n / 2` vertices; hence its number of components is at most one plus the number of components
+with at most `n / 2` vertices.
 -/
 
 namespace TDA.Simplicial.Graph
@@ -233,5 +239,126 @@ theorem treeComponentCountOfSize_eq_card_filter [Fintype V] (H : SimpleGraph V) 
   congr 1
   exact Finset.filter_congr fun S _ =>
     ⟨fun ⟨⟨_, hS⟩, ht⟩ => ⟨ht, hS⟩, fun ⟨ht, hS⟩ => ⟨⟨ht.connected, hS⟩, ht⟩⟩
+
+/-- The number of connected components of `H` with exactly `k` vertices whose induced graph
+`c.toSimpleGraph` is not a tree, that is, contains a cycle. On a finite vertex type it is
+`componentCountOfSize H k - treeComponentCountOfSize H k`. -/
+noncomputable def nonTreeComponentCountOfSize (H : SimpleGraph V) (k : ℕ) : ℕ :=
+  {c : H.ConnectedComponent | c.supp.ncard = k ∧ ¬ c.toSimpleGraph.IsTree}.ncard
+
+/-- On a finite vertex type, a connected component with exactly `k` vertices either induces a
+tree or does not: the number of such components is the number of tree components plus the
+number of non-tree components. -/
+theorem componentCountOfSize_eq_treeComponentCountOfSize_add [Finite V] (H : SimpleGraph V)
+    (k : ℕ) :
+    componentCountOfSize H k =
+      treeComponentCountOfSize H k + nonTreeComponentCountOfSize H k := by
+  rw [componentCountOfSize, treeComponentCountOfSize, nonTreeComponentCountOfSize,
+    ← Set.ncard_union_eq _ (Set.toFinite _) (Set.toFinite _)]
+  · congr 1
+    ext c
+    simp only [Set.mem_ofPred_eq, Set.mem_union]
+    tauto
+  · rw [Set.disjoint_left]
+    rintro c ⟨-, h1⟩ ⟨-, h2⟩
+    exact h2 h1
+
+/-- On a finite vertex type, the number of connected components of `H` with exactly `k`
+vertices whose induced graph is not a tree equals the number of `k`-element vertex finsets `S`
+with `H.induce S` connected, no edge of `H` leaving `S`, and `H.induce S` not a tree. -/
+theorem nonTreeComponentCountOfSize_eq_card_filter [Fintype V] (H : SimpleGraph V) (k : ℕ)
+    [DecidablePred fun S : Finset V =>
+      ((H.induce (S : Set V)).Connected ∧ ∀ u ∈ S, ∀ v, H.Adj u v → v ∈ S) ∧
+        ¬ (H.induce (S : Set V)).IsTree] :
+    nonTreeComponentCountOfSize H k =
+      (((Finset.univ : Finset V).powersetCard k).filter fun S : Finset V =>
+        ((H.induce (S : Set V)).Connected ∧ ∀ u ∈ S, ∀ v, H.Adj u v → v ∈ S) ∧
+          ¬ (H.induce (S : Set V)).IsTree).card :=
+  ncard_connectedComponent_supp_eq_card_filter H k fun S => ¬ (H.induce S).IsTree
+
+/-- On a finite vertex type with `n` vertices and for every `K`, the number of connected
+components is the number of components with at most `K` vertices plus the number of components
+with more than `K` vertices. For `K ≥ n` the second sum is empty and the extra terms of the
+first are zero. -/
+theorem card_connectedComponent_eq_sum_Icc_add_sum_Ioc [Fintype V] (H : SimpleGraph V)
+    (K : ℕ) :
+    Nat.card H.ConnectedComponent =
+      ∑ k ∈ Finset.Icc 1 K, componentCountOfSize H k +
+        ∑ k ∈ Finset.Ioc K (Fintype.card V), componentCountOfSize H k := by
+  rw [card_connectedComponent_eq_sum_componentCountOfSize]
+  rcases le_total K (Fintype.card V) with h | h
+  · rw [← Finset.sum_union]
+    · congr 1
+      ext k
+      simp only [Finset.mem_Icc, Finset.mem_union, Finset.mem_Ioc]
+      omega
+    · rw [Finset.disjoint_left]
+      intro k hk hk'
+      simp only [Finset.mem_Icc, Finset.mem_Ioc] at hk hk'
+      omega
+  · rw [Finset.Ioc_eq_empty (by omega), Finset.sum_empty, add_zero]
+    refine Finset.sum_subset (Finset.Icc_subset_Icc_right h) fun k hk hk' => ?_
+    apply componentCountOfSize_eq_zero_of_lt
+    simp only [Finset.mem_Icc] at hk hk'
+    omega
+
+/-- On a finite vertex type with `n` vertices, the components with more than `K` vertices are
+at most `n / (K + 1)` in number: `(K + 1)` times their number is at most `n`, because their
+vertex sets are disjoint. -/
+theorem succ_mul_sum_Ioc_componentCountOfSize_le [Fintype V] (H : SimpleGraph V) (K : ℕ) :
+    (K + 1) * ∑ k ∈ Finset.Ioc K (Fintype.card V), componentCountOfSize H k ≤
+      Fintype.card V := by
+  calc (K + 1) * ∑ k ∈ Finset.Ioc K (Fintype.card V), componentCountOfSize H k
+      = ∑ k ∈ Finset.Ioc K (Fintype.card V), (K + 1) * componentCountOfSize H k :=
+        Finset.mul_sum _ _ _
+    _ ≤ ∑ k ∈ Finset.Ioc K (Fintype.card V), k * componentCountOfSize H k :=
+        Finset.sum_le_sum fun k hk => Nat.mul_le_mul_right _ (Finset.mem_Ioc.1 hk).1
+    _ ≤ ∑ k ∈ Finset.Icc 1 (Fintype.card V), k * componentCountOfSize H k :=
+        Finset.sum_le_sum_of_subset fun k hk => by
+          simp only [Finset.mem_Ioc, Finset.mem_Icc] at hk ⊢
+          omega
+    _ = Fintype.card V := sum_mul_componentCountOfSize H
+
+/-- On a finite vertex type with `n` vertices, at most one connected component has more than
+`n / 2` vertices (that is, `n < 2 * k` for its number `k` of vertices). -/
+theorem sum_componentCountOfSize_of_card_lt_two_mul_le_one [Fintype V] (H : SimpleGraph V) :
+    ∑ k ∈ (Finset.Icc 1 (Fintype.card V)).filter (fun k => Fintype.card V < 2 * k),
+      componentCountOfSize H k ≤ 1 := by
+  by_contra hcon
+  have h1 : (Fintype.card V + 1) *
+      ∑ k ∈ (Finset.Icc 1 (Fintype.card V)).filter (fun k => Fintype.card V < 2 * k),
+        componentCountOfSize H k ≤ 2 * Fintype.card V := by
+    calc (Fintype.card V + 1) *
+        ∑ k ∈ (Finset.Icc 1 (Fintype.card V)).filter (fun k => Fintype.card V < 2 * k),
+          componentCountOfSize H k
+        = ∑ k ∈ (Finset.Icc 1 (Fintype.card V)).filter (fun k => Fintype.card V < 2 * k),
+            (Fintype.card V + 1) * componentCountOfSize H k := Finset.mul_sum _ _ _
+      _ ≤ ∑ k ∈ (Finset.Icc 1 (Fintype.card V)).filter (fun k => Fintype.card V < 2 * k),
+            2 * (k * componentCountOfSize H k) :=
+          Finset.sum_le_sum fun k hk => by
+            have hk' := (Finset.mem_filter.1 hk).2
+            rw [← mul_assoc]
+            exact Nat.mul_le_mul_right _ (by omega)
+      _ ≤ ∑ k ∈ Finset.Icc 1 (Fintype.card V), 2 * (k * componentCountOfSize H k) :=
+          Finset.sum_le_sum_of_subset (Finset.filter_subset _ _)
+      _ = 2 * Fintype.card V := by
+          rw [← Finset.mul_sum, sum_mul_componentCountOfSize]
+  have h2 : 2 ≤ ∑ k ∈ (Finset.Icc 1 (Fintype.card V)).filter
+      (fun k => Fintype.card V < 2 * k), componentCountOfSize H k := by omega
+  have h3 := Nat.mul_le_mul_left (Fintype.card V + 1) h2
+  omega
+
+/-- On a finite vertex type with `n` vertices, the number of connected components is at most
+one plus the number of components with at most `n / 2` vertices (`2 * k ≤ n`). -/
+theorem card_connectedComponent_le_one_add_sum [Fintype V] (H : SimpleGraph V) :
+    Nat.card H.ConnectedComponent ≤
+      1 + ∑ k ∈ (Finset.Icc 1 (Fintype.card V)).filter (fun k => 2 * k ≤ Fintype.card V),
+        componentCountOfSize H k := by
+  have h := sum_componentCountOfSize_of_card_lt_two_mul_le_one H
+  rw [card_connectedComponent_eq_sum_componentCountOfSize,
+    ← Finset.sum_filter_add_sum_filter_not (Finset.Icc 1 (Fintype.card V))
+      (fun k => 2 * k ≤ Fintype.card V)]
+  simp only [not_le]
+  omega
 
 end TDA.Simplicial.Graph

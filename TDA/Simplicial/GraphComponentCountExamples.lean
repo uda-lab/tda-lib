@@ -1,3 +1,4 @@
+import TDA.Simplicial.CayleyTree
 import TDA.Simplicial.GraphComponentCountPolynomial
 import TDA.Simplicial.GraphKruskalBarcode
 import Mathlib.Data.Nat.Choose.Sum
@@ -18,10 +19,7 @@ private theorem completeGraph_oracle_of_le_three_edges (n : ℕ) [NeZero n]
   let S : Finset G.edgeSet := Finset.univ
   have hm : Nat.card G.edgeSet = n.choose 2 := by
     change Nat.card (⊤ : SimpleGraph (Fin n)).edgeSet = _
-    let _ : Fintype (⊤ : SimpleGraph (Fin n)).edgeSet :=
-      SimpleGraph.fintypeEdgeSet (⊤ : SimpleGraph (Fin n))
-    rw [Nat.card_eq_fintype_card, SimpleGraph.card_edgeSet,
-      SimpleGraph.card_edgeFinset_top_eq_card_choose_two, Fintype.card_fin]
+    rw [natCard_edgeSet_top, Nat.card_eq_fintype_card, Fintype.card_fin]
   have hS : S.card = n.choose 2 := by
     simpa only [S, Finset.card_univ, Nat.card_eq_fintype_card] using hm
   have contribution (A : Finset G.edgeSet) :
