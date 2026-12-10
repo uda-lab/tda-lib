@@ -111,7 +111,7 @@ theorem empty_graph_zero_resolution :
   apply le_antisymm _ bot_le
   have h := geometricInterleavingDistance_mapperReeb_le (⊥ : SimpleGraph Empty) Empty.elim
     (fun i : Empty => i.elim) (fun i => i.elim) (fun x => isEmptyElim x)
-  norm_num [coverResolution] at h
+  norm_num [coverResolution, finitePositivePartMax] at h
   exact h.le
 
 /-- The horizontal-edge reconstruction has the geometric error bound without a strict-height
@@ -124,7 +124,7 @@ theorem horizontal_edge_error :
   have h := geometricInterleavingDistance_mapperReeb_le edgeGraph (fun _ => (0 : ℝ))
     (fun _ : Unit => -1) (fun _ => 1) (fun x => ⟨(), by
       rw [flat_height edgeGraph x]; norm_num [mem_ioo]⟩)
-  norm_num [coverResolution] at h
+  norm_num [coverResolution, finitePositivePartMax] at h
   exact h
 
 /-- A disconnected graph with repeated vertex heights satisfies the same quotient bound. -/
@@ -136,7 +136,7 @@ theorem disconnected_repeated_height_error :
   have h := geometricInterleavingDistance_mapperReeb_le (⊥ : SimpleGraph Bool)
     (fun _ => (0 : ℝ)) (fun _ : Unit => -1) (fun _ => 1) (fun x => ⟨(), by
       rw [flat_height (⊥ : SimpleGraph Bool) x]; norm_num [mem_ioo]⟩)
-  norm_num [coverResolution] at h
+  norm_num [coverResolution, finitePositivePartMax] at h
   exact h
 
 /-- Retention uses the edge interior, even when no vertex height meets the member. -/

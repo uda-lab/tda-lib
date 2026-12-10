@@ -13,12 +13,6 @@ def twoBirths (i : Fin 2) : Fin 2 → ℝ :=
 /-- The origin birth in two coordinates. -/
 def originBirth (_ : Fin 1) : Fin 2 → ℝ := ![0, 0]
 
-private theorem finTwo_sup'_eq_max (f : Fin 2 → ℝ) :
-    Finset.univ.sup' (show (Finset.univ : Finset (Fin 2)).Nonempty from
-      ⟨0, Finset.mem_univ _⟩) f =
-      max (f 0) (f 1) := by
-  simp [Finset.univ_fin2]
-
 theorem twoBirths_directed_costs :
     directedFiniteUpsetCost (n := 2) (by decide) (by decide) (by decide)
         twoBirths originBirth = 0 ∧
@@ -31,8 +25,8 @@ theorem twoBirths_directed_costs :
     apply Finset.inf'_eq_of_forall (Finset.univ_nonempty_iff.mpr ⟨0⟩)
     intro j hj
     fin_cases i <;> fin_cases j <;>
-      (apply Subtype.ext; norm_num [finiteUpsetPairCost, twoBirths, originBirth,
-        finTwo_sup'_eq_max])
+      (apply Subtype.ext; norm_num [finiteUpsetPairCost, finitePositivePartMax, Finset.univ_fin2,
+        twoBirths, originBirth, NNReal.coe_max, Real.coe_toNNReal'])
   · unfold directedFiniteUpsetCost
     apply Finset.sup'_eq_of_forall (Finset.univ_nonempty_iff.mpr ⟨0⟩)
     intro i hi
@@ -40,8 +34,8 @@ theorem twoBirths_directed_costs :
     intro j hj
     fin_cases i
     fin_cases j <;>
-      (apply Subtype.ext; norm_num [finiteUpsetPairCost, twoBirths, originBirth,
-        finTwo_sup'_eq_max])
+      (apply Subtype.ext; norm_num [finiteUpsetPairCost, finitePositivePartMax, Finset.univ_fin2,
+        twoBirths, originBirth, NNReal.coe_max, Real.coe_toNNReal'])
 
 theorem twoBirths_interleave_at_two :
     Nonempty (CoordinateInterleaving (R := ℚ) (n := 2) (2 : ℝ≥0)
