@@ -1,3 +1,4 @@
+import TDA.Basic.FinitePositivePartMax
 import TDA.Persistence.GeneratedUpsetResolution
 import TDA.Persistence.CoordinateInterleavingDistance
 import TDA.Persistence.PositiveAffineSlice
@@ -43,10 +44,10 @@ private theorem shiftedFiniteUpsetSupport_ordConnected {m : ℕ} (r : ℝ≥0)
   exact (finiteUpsetSupport_ordConnected f).preimage_mono
     (CoordinateShift.translation r).monotone'
 
-/-- The positive coordinatewise separation from one birth to another. -/
+set_option linter.unusedVariables false in
+/-- The positive coordinatewise separation from one birth to another, for a positive dimension. -/
 def finiteUpsetPairCost (hn : 0 < n) (a b : Fin n → ℝ) : ℝ≥0 :=
-  ⟨max 0 (Finset.univ.sup' (finUnivNonempty hn) (fun i : Fin n => b i - a i)),
-    le_max_left 0 _⟩
+  finitePositivePartMax a b
 
 /-- The directed max-min coordinate cost from one finite generator family to another. -/
 def directedFiniteUpsetCost {m l : ℕ} (hn : 0 < n) (hm : 0 < m) (hl : 0 < l)
@@ -63,32 +64,8 @@ def finiteUpsetInterleavingBound {m l : ℕ} (hn : 0 < n) (hm : 0 < m) (hl : 0 <
 
 theorem finiteUpsetPairCost_le_iff (hn : 0 < n) (a b : Fin n → ℝ) (r : ℝ≥0) :
     finiteUpsetPairCost hn a b ≤ r ↔ b ≤ CoordinateShift.translation r a := by
-  let : NeZero n := ⟨Nat.ne_of_gt hn⟩
-  let L : PositiveAffineLine n := ⟨a, fun _ => 1, fun _ => zero_lt_one⟩
-  have hcost : (finiteUpsetPairCost hn a b : ℝ) = max 0 (L.entrance b) := by
-    change max 0 (Finset.univ.sup' (finUnivNonempty hn)
-        (fun i : Fin n => b i - a i)) =
-      max 0 (Finset.univ.sup' Finset.univ_nonempty
-        (fun i : Fin n => (b i - L.offset i) / L.slope i))
-    congr 1
-    apply Finset.sup'_congr (finUnivNonempty hn) rfl
-    intro i hi
-    simp [L]
-  have horder : L.orderHom (r : ℝ) = CoordinateShift.translation r a := by
-    ext i
-    change a i + (r : ℝ) * 1 = a i + (r : ℝ)
-    simp
-  change (finiteUpsetPairCost hn a b : ℝ) ≤ (r : ℝ) ↔ _
-  rw [hcost, max_le_iff]
-  constructor
-  · rintro ⟨_, h⟩
-    have hline := (L.entrance_le_iff b (r : ℝ)).mp h
-    rw [horder] at hline
-    exact hline
-  · intro h
-    refine ⟨r.2, ?_⟩
-    apply (L.entrance_le_iff b (r : ℝ)).mpr
-    simpa only [horder] using h
+  change finitePositivePartMax a b ≤ r ↔ ∀ i, b i ≤ a i + (r : ℝ)
+  simp only [finitePositivePartMax_le_iff, sub_le_iff_le_add']
 
 theorem directedFiniteUpsetCost_le_iff {m l : ℕ} (hn : 0 < n) (hm : 0 < m)
     (hl : 0 < l) (f : Fin m → Fin n → ℝ) (g : Fin l → Fin n → ℝ) (r : ℝ≥0) :

@@ -60,10 +60,8 @@ resolution. -/
 theorem retainedCoverResolution_le_coverResolution (f : C(X, ℝ)) (a b : ι → ℝ) :
     retainedCoverResolution f a b ≤ coverResolution a b := by
   let _ := Fintype.ofFinite (RetainedCoverMember f (fun i => ioo (a i) (b i)))
-  unfold retainedCoverResolution coverResolution
-  refine Finset.sup_le fun i _ => ?_
-  rw [← NNReal.coe_le_coe, Real.coe_toNNReal']
-  exact max_le (width_le_coverResolution a b i.val) (coverResolution a b).coe_nonneg
+  exact (finitePositivePartMax_le_iff _ _ (coverResolution a b)).mpr fun i =>
+    width_le_coverResolution a b i.val
 
 end Resolution
 

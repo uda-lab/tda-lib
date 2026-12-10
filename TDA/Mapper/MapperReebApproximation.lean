@@ -1,3 +1,4 @@
+import TDA.Basic.FinitePositivePartMax
 import TDA.Mapper.CoverComponentsConstructible
 import TDA.Mapper.RetainedCover
 import TDA.Mapper.UniformCover
@@ -56,13 +57,12 @@ def categoricalMapperReconstructionIso (f : C(X, ℝ)) (a b : ι → ℝ)
 /-- The full bounded-interval resolution, including a zero value for the empty index type. -/
 def coverResolution (a b : ι → ℝ) : ℝ≥0 :=
   letI := Fintype.ofFinite ι
-  Finset.univ.sup (fun i => Real.toNNReal (b i - a i))
+  finitePositivePartMax a b
 
 /-- Translating a cover by `c` preserves its resolution. -/
 theorem coverResolution_add_const (a b : ι → ℝ) (c : ℝ) :
     coverResolution (fun i => a i + c) (fun i => b i + c) = coverResolution a b := by
-  unfold coverResolution
-  simp
+  simp [coverResolution, finitePositivePartMax]
 
 /-- The distinct attained-range resolution. This clips each interval to the height
 range; it is not the resolution in the categorical reconstruction bound. -/
@@ -75,9 +75,7 @@ def clippedCoverResolution (f : C(X, ℝ)) (a b : ι → ℝ) : ℝ≥0 :=
 theorem width_le_coverResolution (a b : ι → ℝ) (i : ι) :
     b i - a i ≤ (coverResolution a b : ℝ) := by
   let _ := Fintype.ofFinite ι
-  exact (Real.le_coe_toNNReal _).trans
-    (NNReal.coe_le_coe.mpr (Finset.le_sup (f := fun i => Real.toNNReal (b i - a i))
-      (Finset.mem_univ i)))
+  exact (finitePositivePartMax_le_iff a b (coverResolution a b)).mp le_rfl i
 
 /-- Full interval widths bound pairwise distances within each cover member. -/
 theorem diameter_le_coverResolution (a b : ι → ℝ) (i : ι) (x : ℝ)
@@ -174,8 +172,10 @@ theorem exists_graphPLMapperCover_resolution_le_of_bounds {m M r : ℝ}
     exact uniformCover_covers_range hh (by linarith : m - r < m) hM
       (by linarith : 0 < r / 2) hn _ ⟨x, rfl⟩
   refine ⟨n, a, b, hcov, ?_⟩
-  unfold coverResolution
-  exact Finset.sup_le (fun _ _ => by simp [b])
+  let _ := Fintype.ofFinite (Fin n)
+  change finitePositivePartMax a b ≤ Real.toNNReal r
+  exact (finitePositivePartMax_le_iff a b _).mpr fun i =>
+    (show b i - a i ≤ r by simp [b]).trans (Real.le_coe_toNNReal r)
 
 /-- Finite vertex heights supply a bounded interval cover at any positive resolution. -/
 theorem exists_graphPLMapperCover_resolution_le {r : ℝ} (hr : 0 < r) :
