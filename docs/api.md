@@ -3813,22 +3813,33 @@ differ. See
 occurrence `j` contains two real parameters `s < t`. `PositiveScalarOccurrence M p` is the
 subtype of those occurrences with exact decorated cut pair `p`, retaining their basis indices.
 For every pointwise finite-dimensional real module, `positiveScalarOccurrence_finite` proves
-each exact fibre finite and `positiveScalarOccurrences_countable` proves countability of the
-whole positive-width family. `not_positiveScalarWidth_of_subsingleton_support` excludes
-singleton supports from the positive-width family.
+each exact fibre finite, `PositiveScalarOccurrence.finite` is the corresponding `Finite`
+instance of `PositiveScalarOccurrence M p`, and `positiveScalarOccurrences_countable` proves
+countability of the whole positive-width family.
+`not_positiveScalarWidth_of_subsingleton_support` excludes singleton supports from the
+positive-width family. `scalarCrossing M s t` is the set of selected scalar occurrences whose
+support contains both `s` and `t`, with membership lemma `mem_scalarCrossing`;
+`scalarCrossing_finite` proves it finite for a pointwise finite-dimensional real module.
+`multiset_filter_map_card_eq_ncard` counts the elements of the multiset image of a finite set
+`s` under `f` that satisfy `P` by the `Set.ncard` of `{x | x ∈ s ∧ P (f x)}`.
 
 For a pointwise finite-dimensional real module over a field and real times `a < b < c < d`,
 `persistenceMeasureValue_eq_card_scalarRectangle` counts the selected scalar occurrences
 whose decorated cut pairs lie in `rectangleCell a b c d`. At each pair `p` in this rectangle,
 `moduleDiagramMultiplicity_eq_card_positiveScalarOccurrence` identifies the canonical
 multiplicity with `Nat.card (PositiveScalarOccurrence M p)`. Distinct basis indices with the
-same cut pair contribute separately.
+same cut pair contribute separately. For `b ≤ c`, `scalarRectangle_finite` proves the set of
+selected scalar occurrences whose decorated cut pairs lie in `rectangleCell a b c d` finite.
 
 In `RectangleMeasure`, `persistenceTailMeasureValue_eq_ncard_scalarBirthStrip` counts the
-selected scalar occurrences with cut pairs in `tailRectangleCell a b c` for `a ≤ b < c`.
-Equal birth edges give zero by `persistenceTailMeasureValue_self`. On a fixed strip,
+selected scalar occurrences with cut pairs in `tailRectangleCell a b c` for `a ≤ b < c`, and
+`scalarBirthStrip_finite` proves this set of occurrences finite for every `b ≤ c`. For every
+real persistence module over a field and `a ≤ c`, `persistenceTailMeasureValue_self` gives
+zero for equal birth edges. On a fixed strip,
 `scalarTail_eventually_eq_infiniteDeaths` gives a threshold beyond which the surviving
 occurrence set equals the set of occurrences in the strip with infinite death.
+`essentialScalarBirthStrip_finite` proves finite the set of selected scalar occurrences with
+birth cut in `cutCell a b` and death cut `infinityCut`, and
 `essentialMeasureValue_eq_essentialScalarCount` identifies their number with the canonical
 essential strip content. For every decorated birth cut `ℓ ∈ cutCell a b`,
 `moduleEssentialMultiplicity_eq_card_occurrences` identifies the canonical
@@ -3865,10 +3876,6 @@ multiplicity at `p` by the existence of a positive-width occurrence of the selec
 decomposition with exact decorated cut pair `p`. If the fibres vanish below `T`,
 `le_cutEndpoint_birth_of_positiveScalarOccurrence` gives `T ≤ cutEndpoint p.1` for every
 decorated cut pair `p` that is the exact pair of a positive-width occurrence.
-`positiveScalarOccurrence_card_eq_of_iso` gives naturally isomorphic left-bounded pointwise
-finite-dimensional real modules equally many positive-width occurrences of their selected scalar
-decompositions at every exact decorated cut pair; its proof compares the canonical finite-birth
-multiplicities of the two modules.
 
 In `TDA.Persistence.ScalarOccurrencePresentation`, `cutPair_eq_of_support_eq` shows that two
 decorated cut pairs with the same nonempty support are equal. For a pointwise finite-dimensional
@@ -3876,6 +3883,10 @@ real module over a field, `positiveScalarOccurrence_card_eq_card_family` counts 
 positive-width occurrences of the selected scalar decomposition at an exact decorated cut pair
 `p` by the summands with support `Cut.support p.1 p.2` containing two parameters `s < t`, in
 any presentation of the module as a direct sum of nonempty interval modules.
+`positiveScalarOccurrence_card_eq_of_iso` gives naturally isomorphic pointwise
+finite-dimensional real modules over a field equally many positive-width occurrences of their
+selected scalar decompositions at every exact decorated cut pair, by uniqueness of interval
+decompositions.
 
 `LeftBoundedMultiplicityExamples` evaluates `leftBounded_pfd_multiplicity_eq_card` on the zero
 module and, for every left-bounded pointwise finite-dimensional real module, at the decorated

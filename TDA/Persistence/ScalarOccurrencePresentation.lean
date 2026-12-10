@@ -7,7 +7,9 @@ import TDA.Persistence.IntervalDecompositionUniqueness
 A nonempty support determines its decorated cut pair. With uniqueness of interval
 decompositions, the positive-width occurrences of the selected scalar decomposition at an
 exact decorated cut pair are counted by the summands with that support in any presentation
-of the module as a direct sum of nonempty interval modules.
+of the module as a direct sum of nonempty interval modules. Naturally isomorphic pointwise
+finite-dimensional real modules therefore have equally many such occurrences at every exact
+decorated cut pair.
 -/
 
 set_option autoImplicit false
@@ -86,5 +88,18 @@ theorem positiveScalarOccurrence_card_eq_card_family {J : Type} (I : J → Set �
     exact cutPair_eq_of_support_eq h (h ▸ j.property.1 ▸ hs)
   · obtain ⟨s, t, hst, hs, ht⟩ := j.property.2
     exact ⟨s, t, hst, (hσ j.val).symm ▸ hs, (hσ j.val).symm ▸ ht⟩
+
+/-- Naturally isomorphic pointwise finite-dimensional real modules have equally many
+positive-width occurrences of their selected scalar decompositions at every exact decorated
+cut pair, although their selected index types may differ. Both counts equal the number of
+summands with that support and positive width in the selected scalar decomposition of `N`,
+by uniqueness of interval decompositions. -/
+theorem positiveScalarOccurrence_card_eq_of_iso {N : PModule.{u,0,u} k ℝ}
+    [∀ t, FiniteDimensional k (N.obj t)] (e : M ≅ N) (p : Cut ℝ × Cut ℝ) :
+    Nat.card (PositiveScalarOccurrence M p) = Nat.card (PositiveScalarOccurrence N p) :=
+  (positiveScalarOccurrence_card_eq_card_family M (scalarSupport N)
+      (scalarSupport_ordConnected N) (scalarSupport_nonempty N) (e ≪≫ (scalarIso N).symm) p).trans
+    (positiveScalarOccurrence_card_eq_card_family N (scalarSupport N)
+      (scalarSupport_ordConnected N) (scalarSupport_nonempty N) (scalarIso N).symm p).symm
 
 end TDA.Persistence

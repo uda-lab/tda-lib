@@ -1,6 +1,7 @@
 import TDA.Persistence.ConstructibleQTameCompatibility
-import TDA.Persistence.LeftBoundedMultiplicity
+import TDA.Persistence.ScalarOccurrencePresentation
 import TDA.Persistence.RealIntervalObservation
+import Mathlib.CategoryTheory.ConcreteCategory.EpiMono
 import Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
 
 /-!
@@ -205,8 +206,8 @@ theorem zero_transition_not_isIso :
 
 /-- The two modules are related by an actual nonidentity natural isomorphism: the transitions
 from `0` to `1` differ. Their positive-width occurrence counts agree at every exact decorated
-cut pair, by invariance of the canonical multiplicities under the isomorphism, although the
-selected index types are not compared, and some pair has a positive count. -/
+cut pair, by uniqueness of interval decompositions, although the selected index types are
+not compared, and some pair has a positive count. -/
 theorem twisted_nonidentity_positiveOccurrence_card_eq :
     structureMap twistedStep (show (0 : ℝ) ≤ 1 by norm_num) ≠
         structureMap stepModule (show (0 : ℝ) ≤ 1 by norm_num) ∧
@@ -220,8 +221,7 @@ theorem twisted_nonidentity_positiveOccurrence_card_eq :
     twisted_pointwiseFiniteDimensional
   have hcard (p : Cut ℝ × Cut ℝ) : Nat.card (PositiveScalarOccurrence stepModule p) =
       Nat.card (PositiveScalarOccurrence twistedStep p) :=
-    positiveScalarOccurrence_card_eq_of_iso stepModule stepTwistedIso
-      step_constructible.isLeftBounded p
+    positiveScalarOccurrence_card_eq_of_iso stepModule stepTwistedIso p
   refine ⟨twisted_transition_nonidentity, hcard, ?_⟩
   have hcells : cellIndex oneGrid 0 = cellIndex oneGrid 1 := by
     rw [unbounded_final_cell 0 le_rfl, unbounded_final_cell 1 (by norm_num)]

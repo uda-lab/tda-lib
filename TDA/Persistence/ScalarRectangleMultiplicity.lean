@@ -20,9 +20,6 @@ open RealIntervalDecomposition RectangleMeasure
 variable {k : Type u} [Field k]
   (M : PModule.{u,0,u} k ℝ)
 
-private def scalarCrossing (s t : ℝ) : Set (ScalarIndex M) :=
-  {j | s ∈ scalarSupport M j ∧ t ∈ scalarSupport M j}
-
 private theorem scalarSupport_bounds_of_mem_rectangleCell {a b c d : ℝ}
     {j : ScalarIndex M} (hbc : b < c)
     (hj : j.1.val ∈ rectangleCell a b c d) :
@@ -89,10 +86,11 @@ private theorem scalarCrossing_difference_eq_rectangleCell {a b c d : ℝ}
 
 variable [∀ t, FiniteDimensional k (M.obj t)]
 
-private theorem rectangleOccurrences_finite {a b c d : ℝ} (hbc : b < c) :
+/-- The selected scalar occurrences in the exact decorated rectangle cell
+`rectangleCell a b c d` form a finite set when `b ≤ c`: each of them is supported at `b`. -/
+theorem scalarRectangle_finite {a b c d : ℝ} (hbc : b ≤ c) :
     Set.Finite {j : ScalarIndex M | j.1.val ∈ rectangleCell a b c d} :=
-  (scalar_crossing_finite M b c).subset fun _ hj =>
-    scalarSupport_bounds_of_mem_rectangleCell M hbc hj
+  (scalar_finite_active M b).subset fun _ hj => ⟨hj.1.2, Cut.lower_of_le hbc hj.2.1⟩
 
 private theorem scalarRectangle_card_alternating {a b c d : ℝ}
     (hab : a < b) (hbc : b < c) (hcd : c < d) :
@@ -109,7 +107,7 @@ private theorem scalarRectangle_card_alternating {a b c d : ℝ}
   have hXY : X ∩ Y = Z := scalarCrossing_ac_inter_bd_eq_ad M hab hbc hcd
   have hR : A \ (X ∪ Y) = {j | j.1.val ∈ rectangleCell a b c d} :=
     scalarCrossing_difference_eq_rectangleCell M hab hbc hcd
-  have hA : A.Finite := scalar_crossing_finite M b c
+  have hA : A.Finite := scalarCrossing_finite M b c
   have hdiff := Set.ncard_sdiff_add_ncard_of_subset (Set.union_subset hX hY) hA
   have hunion := Set.ncard_union_add_ncard_inter X Y (hA.subset hX) (hA.subset hY)
   rw [hXY] at hunion
@@ -145,22 +143,17 @@ open scoped Classical
 
 private noncomputable def rectangleCutPairs {a b c d : ℝ} (hbc : b < c) :
     Multiset (Cut ℝ × Cut ℝ) :=
-  (rectangleOccurrences_finite M (a := a) (d := d) hbc).toFinset.val.map (fun j => j.1.val)
+  (scalarRectangle_finite M (a := a) (d := d) hbc.le).toFinset.val.map (fun j => j.1.val)
 
 private theorem rectangleCutPairs_filter_card {a b c d : ℝ} (hbc : b < c)
     {U : Set (Cut ℝ × Cut ℝ)} (hUK : U ⊆ rectangleCell a b c d) :
     ((rectangleCutPairs M (a := a) (d := d) hbc).filter (· ∈ U)).card =
       Nat.card {j : ScalarIndex M // j.1.val ∈ U} := by
-  let hK := rectangleOccurrences_finite M (a := a) (d := d) hbc
-  have hU : Set.Finite {j : ScalarIndex M | j.1.val ∈ U} := hK.subset fun _ hj => hUK hj
-  have hrestrict : hK.toFinset.filter (fun j => j.1.val ∈ U) = hU.toFinset := by
-    ext j
-    simp only [Finset.mem_filter, Set.Finite.mem_toFinset, Set.mem_ofPred_eq, and_iff_right_iff_imp]
-    exact fun hj => hUK hj
-  rw [rectangleCutPairs, Multiset.filter_map, Multiset.card_map]
-  change (hK.toFinset.filter (fun j => j.1.val ∈ U)).card = _
-  rw [hrestrict]
-  exact (Set.ncard_eq_toFinset_card _ hU).symm
+  have hU : {j : ScalarIndex M | j ∈ {j : ScalarIndex M | j.1.val ∈ rectangleCell a b c d} ∧
+      j.1.val ∈ U} = {j | j.1.val ∈ U} :=
+    Set.ext fun _ => ⟨fun h => h.2, fun h => ⟨hUK h, h⟩⟩
+  rw [rectangleCutPairs, multiset_filter_map_card_eq_ncard, hU]
+  exact (Nat.card_coe_set_eq _).symm
 
 private theorem moduleRectangleContent_eq_rectangleCutPairs_filter_card {a b c d : ℝ}
     (hbc : b < c) (hQ : M.QTame) {U : Set (Cut ℝ × Cut ℝ)}
@@ -183,7 +176,6 @@ theorem moduleDiagramMultiplicity_eq_card_positiveScalarOccurrence
   let _ : DecidableEq (Cut ℝ × Cut ℝ) := fun x y => Classical.propDecidable (x = y)
   let hQ := PModule.qTame_of_finiteDimensional M (fun _ => inferInstance)
   let points := rectangleCutPairs M (a := a) (d := d) hbc
-  let _ : Finite (PositiveScalarOccurrence M p) := (positiveScalarOccurrence_finite M p).to_subtype
   have hcount := contentMultiplicity_eq_count isSetSemiring_separatedRectangleCells
     (fun _ hpq => exists_rectangleCell_separating hpq hbc hp) (moduleRectangleContent M hQ)
     (show rectangleCell a b c d ∈ separatedRectangleCells from

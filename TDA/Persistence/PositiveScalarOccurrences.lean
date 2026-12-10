@@ -6,6 +6,7 @@ import TDA.Persistence.DecoratedMeasureCuts
 
 Each exact decorated fibre is finite by finite activity at one support time.
 The positive-width family is countable because each support in it contains a rational.
+The occurrences whose support contains two given parameters form a finite crossing set.
 -/
 
 set_option autoImplicit false
@@ -18,7 +19,30 @@ open RealIntervalDecomposition
 open TDA.Persistence.Cut
 open TDA.Persistence.CutDecomposition
 
+/-- Mapping a finite set `s` by `f` to a multiset and filtering it by `P` leaves as many
+elements as there are elements of `s` whose image satisfies `P`. -/
+theorem multiset_filter_map_card_eq_ncard {α β : Type*} {s : Set α} (hs : s.Finite)
+    (f : α → β) (P : β → Prop) [DecidablePred P] :
+    ((hs.toFinset.val.map f).filter P).card = {x : α | x ∈ s ∧ P (f x)}.ncard := by
+  have hT : {x : α | x ∈ s ∧ P (f x)}.Finite := hs.subset fun _ hx => hx.1
+  have hTtoFinset : hT.toFinset = hs.toFinset.filter (fun x => P (f x)) := by
+    ext x
+    simp
+  rw [Set.ncard_eq_toFinset_card _ hT, hTtoFinset]
+  simp only [Multiset.filter_map, Function.comp_apply, Multiset.card_map,
+    Finset.card_def, Finset.filter_val]
+
 variable {k : Type u} [Field k] (M : PModule.{u,0,u} k ℝ)
+
+/-- The crossing set of two parameters `s` and `t`: the occurrences of the selected scalar
+decomposition whose support contains both `s` and `t`. -/
+def scalarCrossing (s t : ℝ) : Set (ScalarIndex M) :=
+  {j | s ∈ scalarSupport M j ∧ t ∈ scalarSupport M j}
+
+@[simp]
+theorem mem_scalarCrossing {s t : ℝ} {j : ScalarIndex M} :
+    j ∈ scalarCrossing M s t ↔ s ∈ scalarSupport M j ∧ t ∈ scalarSupport M j :=
+  Iff.rfl
 
 /-- A selected scalar occurrence has positive width if its support contains times `s < t`. -/
 def PositiveScalarWidth (j : ScalarIndex M) : Prop :=
@@ -54,6 +78,16 @@ theorem positiveScalarOccurrence_finite (p : Cut ℝ × Cut ℝ) :
     exact hs
   · rw [Set.not_nonempty_iff_eq_empty.mp h]
     exact Set.finite_empty
+
+/-- Each exact decorated positive-width fibre of the selected scalar decomposition is a
+finite type. -/
+instance PositiveScalarOccurrence.finite (p : Cut ℝ × Cut ℝ) :
+    Finite (PositiveScalarOccurrence M p) :=
+  (positiveScalarOccurrence_finite M p).to_subtype
+
+/-- The crossing set of any two parameters is finite. -/
+theorem scalarCrossing_finite (s t : ℝ) : (scalarCrossing M s t).Finite :=
+  scalar_crossing_finite M s t
 
 /-- The set of all positive-width occurrences in the selected decomposition is countable. -/
 theorem positiveScalarOccurrences_countable :
