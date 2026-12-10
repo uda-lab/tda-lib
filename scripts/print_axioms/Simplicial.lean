@@ -705,3 +705,8 @@ import TDA
 -- Euler–Poincaré formula for finite simplicial complexes.
 #print axioms TDA.Simplicial.finsum_faces_eq_sum_finrank_simplicialHomology
 #print axioms TDA.Simplicial.finsum_faces_eq_sum_finrank_simplicialHomologyOrderFree
+
+-- Links of vertices.
+#print axioms TDA.Simplicial.link
+#print axioms TDA.Simplicial.mem_link
+#print axioms TDA.Simplicial.link_le_deletion
