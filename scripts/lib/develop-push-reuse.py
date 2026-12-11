@@ -1,13 +1,10 @@
 #!/usr/bin/env python3
 """Decide whether a develop push may reuse the merged PR's hosted full gate.
 
-ADR 0002 (2026-12-12 addendum, Issue #1498). A develop push whose tree equals the tree
-that the merged pull request's final-head `ci / check` full gate already checked need not
-run the guard self-tests, the textual guards and the audit part of `scripts/check.sh`
-again. It still runs `lake build` and saves the develop build cache.
-
-The decision is fail-closed: every fact is re-checked by `decide`, and anything missing,
-ambiguous or unexpected yields `eligible=false`, which keeps the existing full gate.
+The rule and its fallback conditions are in `.agents/skills/tda-lib-orchestration/SKILL.md`
+(CI and validation); the authorization is ADR 0002's 2026-12-12 addendum (#1498). This
+helper implements them fail-closed: `decide` re-checks every fact, and anything missing,
+malformed, ambiguous or unexpected yields `eligible=false`, which keeps the full gate.
 
 Subcommands:
 
@@ -16,9 +13,9 @@ Subcommands:
                   Never exits non-zero; an internal error is an ineligible decision.
   decide FILE     Print the decision for a facts JSON file (offline; used by tests).
 
-Evidence is read, never executed: the job log is scanned for the checkout line of the
-pull request's test merge, and the merge commit it names is then verified through the
-API (parents and tree). No build artifact of the pull request run is used.
+Evidence is read, never executed: the job log is scanned for the checkout of the pull
+request's test merge, and the merge commit it names is then verified through the API
+(parents and tree). No build artifact of the pull request run is used.
 """
 
 import datetime
@@ -42,6 +39,9 @@ MODES = ("shadow", "enforce")
 CHECKOUT_LINE = re.compile(
     r"HEAD is now at ([0-9a-f]{7,40}) Merge ([0-9a-f]{40}) into ([0-9a-f]{40})\s*$"
 )
+# actions/checkout prints the full commit right after the detached-HEAD message.
+LOG_PREFIX = re.compile(r"\A\S+ ")
+FULL_SHA_COMMAND = "[command]/usr/bin/git log -1 --format=%H"
 SHA = re.compile(r"\A[0-9a-f]{40}\Z")
 ZERO_SHA = "0" * 40
 LOG_SCAN_LIMIT = 8 * 1024 * 1024
@@ -68,13 +68,37 @@ def is_sha(value):
     return isinstance(value, str) and SHA.match(value) is not None
 
 
+def is_id(value):
+    return type(value) is int and value > 0
+
+
+def log_text(line):
+    """Strip the runner's timestamp column."""
+    return LOG_PREFIX.sub("", line, count=1)
+
+
 def parse_checkout_line(lines):
-    """Return (abbreviated merge, head, base) from the first checkout line, or None."""
+    """Return (full merge SHA, head, base) from the job's checkout, or None.
+
+    The first `HEAD is now at` line must name a test merge `Merge <head> into <base>`, and
+    the checkout's next `git log -1 --format=%H` output must be the full SHA it abbreviates.
+    """
+    lines = iter(lines)
     for line in lines:
         if "HEAD is now at " not in line:
             continue
         match = CHECKOUT_LINE.search(line)
-        return match.groups() if match else None
+        if not match:
+            return None
+        abbreviated, head, base = match.groups()
+        following = [log_text(next_line) for _, next_line in zip(range(4), lines)]
+        for index, text in enumerate(following[:-1]):
+            if text == FULL_SHA_COMMAND:
+                full = following[index + 1]
+                if is_sha(full) and full.startswith(abbreviated):
+                    return full, head, base
+                return None
+        return None
     return None
 
 
@@ -96,16 +120,26 @@ def select_pull(facts):
     return pull
 
 
-def select_run(facts, head):
-    runs = [
-        run for run in facts.get("runs") or []
+def newest_run(runs, head):
+    """The newest ci.yml pull_request run on `head`, or None."""
+    candidates = [
+        run for run in runs or []
         if run.get("path") == WORKFLOW_PATH
         and run.get("event") == "pull_request"
         and run.get("head_sha") == head
     ]
-    if not runs:
+    if not candidates:
+        return None
+    for run in candidates:
+        if not is_id(run.get("id")):
+            raise Ineligible("ci run without an id")
+    return max(candidates, key=lambda item: (parse_time(item.get("created_at")), item["id"]))
+
+
+def select_run(facts, head):
+    run = newest_run(facts.get("runs"), head)
+    if run is None:
         raise Ineligible("no ci pull_request run on the final head")
-    run = max(runs, key=lambda item: (parse_time(item.get("created_at")), item.get("id") or 0))
     if run.get("status") != "completed" or run.get("conclusion") != "success":
         raise Ineligible(
             f"newest ci run on the final head is {run.get('status')}/{run.get('conclusion')}"
@@ -122,7 +156,7 @@ def select_gate_job(facts, run):
     if len(jobs) != 1:
         raise Ineligible(f"{len(jobs)} '{JOB_NAME}' jobs in the evidence attempt")
     job = jobs[0]
-    if facts.get("jobs_attempt") != run.get("run_attempt"):
+    if not is_id(run.get("run_attempt")) or facts.get("jobs_attempt") != run["run_attempt"]:
         raise Ineligible("jobs are not from the run's latest attempt")
     if job.get("conclusion") != "success":
         raise Ineligible(f"'{JOB_NAME}' job conclusion is {job.get('conclusion')}")
@@ -130,7 +164,7 @@ def select_gate_job(facts, run):
     if len(gates) != 1 or gates[0].get("conclusion") != "success":
         state = gates[0].get("conclusion") if len(gates) == 1 else f"{len(gates)} steps"
         raise Ineligible(f"full gate step was not run successfully ({state})")
-    if job.get("id") != facts.get("log_job_id"):
+    if not is_id(job.get("id")) or job["id"] != facts.get("log_job_id"):
         raise Ineligible("checkout evidence belongs to another job")
     return job
 
@@ -167,13 +201,17 @@ def check(facts):
     checkout = facts.get("checkout")
     if not checkout:
         raise Ineligible("checkout line of the test merge not found in the job log")
-    abbreviated, logged_head, logged_base = checkout
+    if not isinstance(checkout, (list, tuple)) or len(checkout) != 3:
+        raise Ineligible("malformed checkout evidence")
+    logged_merge, logged_head, logged_base = checkout
+    if not is_sha(logged_merge):
+        raise Ineligible("full test merge SHA missing from the job log")
     if logged_head != head:
         raise Ineligible("job checked a different pull request head")
     if logged_base != parent:
         raise Ineligible("develop moved after the pull request's full gate")
     merge = facts.get("merge_commit") or {}
-    if not is_sha(merge.get("sha")) or not merge["sha"].startswith(abbreviated):
+    if merge.get("sha") != logged_merge:
         raise Ineligible("test merge commit could not be resolved")
     if merge.get("parents") != [parent, head]:
         raise Ineligible("test merge commit has other parents")
@@ -188,6 +226,8 @@ def decide(facts, mode):
         run = check(facts)
     except Ineligible as reason:
         eligible, text, evidence = False, str(reason), ""
+    except Exception as error:  # malformed facts are never evidence
+        eligible, text, evidence = False, f"malformed evidence: {type(error).__name__}", ""
     else:
         eligible = True
         text = f"tree {facts['commit']['tree']} already passed the full gate in run {run['id']}"
@@ -206,7 +246,8 @@ class StripAuthorizationOnHostChange(urllib.request.HTTPRedirectHandler):
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         new = super().redirect_request(req, fp, code, msg, headers, newurl)
-        if new is not None and urllib.parse.urlsplit(newurl).netloc != urllib.parse.urlsplit(req.full_url).netloc:
+        old, target = urllib.parse.urlsplit(req.full_url), urllib.parse.urlsplit(newurl)
+        if new is not None and (target.scheme != "https" or target.netloc != old.netloc):
             for name in list(new.headers):
                 if name.lower() == "authorization":
                     del new.headers[name]
@@ -295,14 +336,12 @@ def collect(environ, api):
         "updated_at": run.get("updated_at"),
         "run_attempt": run.get("run_attempt"),
     } for run in runs]
-    candidates = [
-        run for run in facts["runs"]
-        if run["path"] == WORKFLOW_PATH and run["event"] == "pull_request"
-        and run["head_sha"] == pull["head_sha"]
-    ]
-    if not candidates:
+    try:
+        run = newest_run(facts["runs"], pull["head_sha"])
+    except Ineligible:
         return facts
-    run = max(candidates, key=lambda item: (parse_time(item["created_at"]), item["id"] or 0))
+    if run is None:
+        return facts
     facts["evidence_run_id"] = run["id"]
     attempt = run["run_attempt"]
     jobs = api.json(f"actions/runs/{run['id']}/attempts/{attempt}/jobs", {"per_page": 100})
@@ -321,10 +360,10 @@ def collect(environ, api):
     checkout = parse_checkout_line(api.log_lines(named[0]["id"]))
     facts["checkout"] = list(checkout) if checkout else None
     if checkout:
-        merge = api.json(f"commits/{checkout[0]}")
+        merge = api.json(f"git/commits/{checkout[0]}")
         facts["merge_commit"] = {
             "sha": merge.get("sha"),
-            "tree": ((merge.get("commit") or {}).get("tree") or {}).get("sha"),
+            "tree": (merge.get("tree") or {}).get("sha"),
             "parents": [parent.get("sha") for parent in merge.get("parents") or []],
         }
     return facts
@@ -337,25 +376,30 @@ def write_outputs(decision, environ):
         f"evidence-run={decision['evidence_run']}",
         "reason=" + decision["reason"].replace("\n", " "),
     ]
+    print(
+        f"develop-push-reuse: mode={decision['mode']} eligible={str(decision['eligible']).lower()} "
+        f"skip={str(decision['skip']).lower()} evidence-run={decision['evidence_run'] or '-'} "
+        f"reason={decision['reason']}",
+        flush=True,
+    )
+    summary = environ.get("GITHUB_STEP_SUMMARY")
+    if summary:
+        try:
+            with open(summary, "a", encoding="utf-8") as handle:
+                handle.write(
+                    "### Develop push evidence reuse\n\n"
+                    f"- mode: `{decision['mode']}`\n"
+                    f"- eligible: `{str(decision['eligible']).lower()}`\n"
+                    f"- skip: `{str(decision['skip']).lower()}`\n"
+                    f"- reason: {decision['reason']}\n"
+                )
+        except OSError as error:
+            print(f"develop-push-reuse: step summary not written: {error}", file=sys.stderr)
+    # Outputs last: a failure before this point leaves `skip` unset, i.e. the full gate.
     output = environ.get("GITHUB_OUTPUT")
     if output:
         with open(output, "a", encoding="utf-8") as handle:
             handle.write("\n".join(lines) + "\n")
-    summary = environ.get("GITHUB_STEP_SUMMARY")
-    if summary:
-        with open(summary, "a", encoding="utf-8") as handle:
-            handle.write(
-                "### Develop push evidence reuse\n\n"
-                f"- mode: `{decision['mode']}`\n"
-                f"- eligible: `{str(decision['eligible']).lower()}`\n"
-                f"- skip: `{str(decision['skip']).lower()}`\n"
-                f"- reason: {decision['reason']}\n"
-            )
-    print(
-        f"develop-push-reuse: mode={decision['mode']} eligible={str(decision['eligible']).lower()} "
-        f"skip={str(decision['skip']).lower()} evidence-run={decision['evidence_run'] or '-'} "
-        f"reason={decision['reason']}"
-    )
 
 
 def evaluate(environ):

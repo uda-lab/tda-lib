@@ -71,10 +71,19 @@ PR head before merge. Do not add CI-skip markers to suppress routine validation 
 local result as a replacement for hosted success. Observe actual checks and branch rules;
 never invent a status.
 
-A develop push may reuse the merged PR's final-head full gate when its tree is the tree that
-gate checked (ADR 0002, 2026-12-12 addendum; `scripts/lib/develop-push-reuse.py` decides,
-fail-closed). It still builds and saves the develop cache. Do not extend the reuse to other
-events or branches, and keep its fallback conditions.
+Develop-push evidence reuse (ADR 0002, 2026-12-12 addendum): a develop push may skip the
+guard self-tests, textual guards and audit, while still running `lake build` and saving the
+develop cache, only when its tree is the tree that the merged pull request's final-head
+`check` full gate checked. Evidence is the gate job's checkout of the test merge, verified to
+have the pushed commit's parent and the pull request head as parents and the pushed tree as
+tree. Fall back to the full gate when the evidence is missing or older than 24 hours, the
+gate step was skipped, the run failed, was cancelled or superseded by a newer run on that
+head, the base moved, the head is a fork, the push is not a single-parent squash of exactly
+one merged develop pull request, or anything is malformed or the evaluator errs.
+`scripts/lib/develop-push-reuse.py` implements this; its workflow mode stays `shadow`
+(nothing skipped) until five develop pushes' shadow decisions agree with their full-gate
+results, then `enforce`. Do not extend the reuse to other events or branches, widen token
+permissions, or use pull request build outputs.
 
 Run applicable local checks and the mandatory pre-push gate.
 

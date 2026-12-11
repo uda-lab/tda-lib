@@ -146,18 +146,16 @@ individual workflow-trigger authorization the CI policy requires.
 
 A develop push still runs the existing workflow. When its tree equals the tree that the
 merged pull request's final-head hosted full gate checked, the push may skip the guard
-self-tests, the textual guards and the audit part of `scripts/check.sh`, because those are
-functions of that same tree. It still runs `lake build` and saves the develop build cache,
-so later pull requests restore a current cache. The evidence is bound to the tree actually
-checked: the test-merge commit named by that job's checkout, verified to have the pushed
-commit's parent and the pull request head as parents and the pushed tree as tree. Missing or
-expired evidence, a skipped gate, a failed, cancelled or superseded run, a changed base, a
-fork, a non-squash or non-PR push and ambiguous linkage fall back to the full gate.
-Configuration of the gate is part of the tree, so a changed gate never matches. No build
-output of a pull request run is used, and the workflow's token permissions are unchanged.
-The evaluator is `scripts/lib/develop-push-reuse.py`; its mode in the workflow is `shadow`
-(decision recorded, nothing skipped) until shadow decisions on develop pushes agree with the
-full-gate results there, then `enforce`.
+self-tests, the textual guards and the audit part of `scripts/check.sh`: those are functions
+of that tree, which the gate already checked. The push still runs `lake build` and saves the
+develop build cache, so later pull requests restore a current cache. No build output of a
+pull request run is used, and the workflow's token permissions are unchanged. The gate's own
+configuration is part of the tree; what lies outside it (pinned action versions resolved at
+run time, the runner image) is bounded by the evidence's age limit.
+
+The rule, its fallback conditions and the shadow-then-enforce rollout are kept in
+`.agents/skills/tda-lib-orchestration/SKILL.md` (CI and validation) and implemented
+fail-closed by `scripts/lib/develop-push-reuse.py`.
 
 Pull request `check`, main pushes, release PRs into main and dispatched release checks are
 unchanged.

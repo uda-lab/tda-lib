@@ -85,12 +85,10 @@ jobs:
           echo "build=$build" >> "$GITHUB_OUTPUT"
           echo "build-relevant changes: $build"; cat "$matches"
 
-      # Develop-push evidence reuse (ADR 0002, 2026-12-12 addendum; #1498). A develop push
-      # whose tree equals the tree that the merged PR's final-head full gate checked keeps
-      # `lake build` and the cache save below but skips the steps marked with
-      # `steps.reuse.outputs.skip`. The evaluator fails closed: any missing, ambiguous or
-      # unexpected evidence, or an error here, leaves `skip` unset and runs the full gate.
-      # `shadow` only records the decision; `enforce` applies it.
+      # Develop-push evidence reuse: rule and fallbacks in the tda-lib-orchestration skill
+      # (CI and validation), authorization in ADR 0002's 2026-12-12 addendum. Steps marked
+      # with `steps.reuse.outputs.skip` are skipped only when the evaluator succeeds in
+      # `enforce` mode; `shadow` records the decision and skips nothing.
       - name: Develop push evidence reuse
         id: reuse
         if: github.event_name == 'push' && github.ref == 'refs/heads/develop'

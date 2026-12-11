@@ -16,6 +16,7 @@ import re
 import subprocess
 import tempfile
 import unittest
+from unittest import mock
 import urllib.request
 
 
@@ -77,7 +78,7 @@ def base_facts():
             {"name": "Save TDA build cache", "conclusion": "skipped"},
         ]}],
         "log_job_id": JOB,
-        "checkout": ["89720b3", HEAD, PARENT],
+        "checkout": [MERGE, HEAD, PARENT],
         "merge_commit": {"sha": MERGE, "tree": TREE, "parents": [PARENT, HEAD]},
     }
 
@@ -231,6 +232,13 @@ class DecisionTests(unittest.TestCase):
         facts["checkout"][2] = OTHER
         self.assertIneligible(facts, "develop moved")
         facts = base_facts()
+        facts["checkout"][0] = "89720b3"
+        self.assertIneligible(facts, "full test merge SHA missing")
+        for malformed in ([MERGE, HEAD], "x", 7):
+            facts = base_facts()
+            facts["checkout"] = malformed
+            self.assertIneligible(facts, "malformed checkout")
+        facts = base_facts()
         facts["merge_commit"] = None
         self.assertIneligible(facts, "could not be resolved")
         facts = base_facts()
@@ -251,6 +259,37 @@ class DecisionTests(unittest.TestCase):
         facts["commit"]["tree"] = OTHER
         self.assertIneligible(facts, "develop moved")
 
+    def test_missing_ids_and_attempts_are_not_equal(self):
+        facts = base_facts()
+        evidence_run(facts)["id"] = None
+        facts["evidence_run_id"] = None
+        self.assertIneligible(facts, "without an id")
+        facts = base_facts()
+        evidence_run(facts)["run_attempt"] = None
+        facts["jobs_attempt"] = None
+        self.assertIneligible(facts, "latest attempt")
+        facts = base_facts()
+        facts["jobs"][0]["id"] = None
+        facts["log_job_id"] = None
+        self.assertIneligible(facts, "another job")
+        facts = base_facts()
+        facts["jobs"][0]["id"] = True
+        facts["log_job_id"] = True
+        self.assertIneligible(facts, "another job")
+
+    def test_malformed_facts_fail_closed(self):
+        for mutate in (
+            lambda facts: facts.update(runs="x"),
+            lambda facts: facts.update(commit=[]),
+            lambda facts: facts.update(pulls=[None]),
+            lambda facts: facts["jobs"][0].update(steps=[None]),
+        ):
+            facts = base_facts()
+            mutate(facts)
+            decision = reuse.decide(facts, "enforce")
+            self.assertFalse(decision["eligible"])
+            self.assertFalse(decision["skip"])
+
     def test_decide_cli_matches_module(self):
         with tempfile.TemporaryDirectory(prefix="reuse-decide-") as tmp:
             path = Path(tmp) / "facts.json"
@@ -261,25 +300,44 @@ class DecisionTests(unittest.TestCase):
             self.assertEqual(json.loads(result.stdout), reuse.decide(base_facts(), "enforce"))
 
 
+def checkout_lines(abbreviated="89720b3", full=MERGE, head=HEAD, base=PARENT):
+    """The checkout step's lines as recorded in run 48808344343 (job log of #1495)."""
+    return [
+        "2026-12-11T14:59:25.2485615Z You are in 'detached HEAD' state.",
+        f"2026-12-11T14:59:25.2508218Z HEAD is now at {abbreviated} Merge {head} into {base}",
+        "2026-12-11T14:59:25.2509845Z ##[endgroup]",
+        "2026-12-11T14:59:25.2545461Z [command]/usr/bin/git log -1 --format=%H",
+        f"2026-12-11T14:59:25.2567398Z {full}",
+    ]
+
+
 class CheckoutLineTests(unittest.TestCase):
+    def test_recorded_checkout(self):
+        lines = checkout_lines()
+        self.assertEqual(reuse.parse_checkout_line(lines), (MERGE, HEAD, PARENT))
+        self.assertEqual(reuse.parse_checkout_line(iter(lines)), (MERGE, HEAD, PARENT))
+
     def test_first_checkout_line_only(self):
-        lines = [
-            "2026-12-11T14:59:25.2485615Z You are in 'detached HEAD' state.",
-            f"2026-12-11T14:59:25.2508218Z HEAD is now at 89720b3 Merge {HEAD} into {PARENT}",
-            f"2026-12-11T15:00:00.0000000Z HEAD is now at abcdef0 Merge {OTHER} into {OTHER}",
-        ]
-        self.assertEqual(reuse.parse_checkout_line(lines), ("89720b3", HEAD, PARENT))
-        self.assertEqual(reuse.parse_checkout_line(iter(lines)), ("89720b3", HEAD, PARENT))
+        lines = checkout_lines() + checkout_lines("abcdef0", OTHER, OTHER, OTHER)
+        self.assertEqual(reuse.parse_checkout_line(lines), (MERGE, HEAD, PARENT))
+        lines = checkout_lines(full=OTHER) + checkout_lines()
+        self.assertIsNone(reuse.parse_checkout_line(lines))
+
+    def test_full_sha_must_follow_and_match(self):
+        self.assertIsNone(reuse.parse_checkout_line(checkout_lines()[:-1]))
+        self.assertIsNone(reuse.parse_checkout_line(checkout_lines(full=OTHER)))
+        self.assertIsNone(reuse.parse_checkout_line(checkout_lines(full="89720b3")))
+        lines = checkout_lines()
+        lines[3:3] = ["2026-12-11T14:59:25Z a", "2026-12-11T14:59:25Z b", "2026-12-11T14:59:25Z c"]
+        self.assertIsNone(reuse.parse_checkout_line(lines))
 
     def test_non_merge_first_line_is_not_evidence(self):
-        lines = [
-            "2026-12-11T14:59:25Z HEAD is now at 89720b3 Some commit subject",
-            f"2026-12-11T14:59:26Z HEAD is now at 89720b3 Merge {HEAD} into {PARENT}",
-        ]
+        lines = ["2026-12-11T14:59:25Z HEAD is now at 89720b3 Some commit subject"] + checkout_lines()
         self.assertIsNone(reuse.parse_checkout_line(lines))
         self.assertIsNone(reuse.parse_checkout_line([]))
-        self.assertIsNone(reuse.parse_checkout_line(
-            [f"HEAD is now at 89720b3 Merge {HEAD} into {PARENT} trailing"]))
+        lines = checkout_lines()
+        lines[1] += " trailing"
+        self.assertIsNone(reuse.parse_checkout_line(lines))
 
 
 class RedirectTests(unittest.TestCase):
@@ -291,6 +349,11 @@ class RedirectTests(unittest.TestCase):
     def test_token_not_sent_to_log_storage(self):
         redirected = self.follow("https://api.github.com/repos/a/b/actions/jobs/1/logs",
                                  "https://results-receiver.example.net/log?sig=x")
+        self.assertIsNone(redirected.get_header("Authorization"))
+
+    def test_token_not_sent_over_plain_http(self):
+        redirected = self.follow("https://api.github.com/repos/a/b/commits/abc",
+                                 "http://api.github.com/repos/a/b/commits/abc")
         self.assertIsNone(redirected.get_header("Authorization"))
 
     def test_token_kept_on_same_host(self):
@@ -306,6 +369,71 @@ def fixture_env():
                GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@example.invalid",
                GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@example.invalid")
     return env
+
+
+class StubApi:
+    """Serves the recorded #1495 evidence in the API's own shapes."""
+
+    def __init__(self, log=None):
+        self.log = checkout_lines() if log is None else log
+        self.paths = []
+
+    def json(self, path, query=None):
+        self.paths.append(path)
+        if path == f"commits/{SQUASH}/pulls":
+            return [{"number": 1495, "merge_commit_sha": SQUASH, "merged_at": "2026-12-11T15:15:08Z",
+                     "base": {"ref": "develop"},
+                     "head": {"sha": HEAD, "repo": {"full_name": REPO}}}]
+        if path == "actions/runs":
+            self.assertQuery(query, {"head_sha": HEAD, "event": "pull_request"})
+            facts = base_facts()
+            return {"workflow_runs": [dict(run, head_repository={"full_name": run["head_repository"]})
+                                      for run in facts["runs"]]}
+        if path == f"actions/runs/{RUN}/attempts/1/jobs":
+            return {"jobs": base_facts()["jobs"]}
+        if path == f"git/commits/{MERGE}":
+            return {"sha": MERGE, "tree": {"sha": TREE},
+                    "parents": [{"sha": PARENT}, {"sha": HEAD}]}
+        raise AssertionError(f"unexpected API path {path}")
+
+    @staticmethod
+    def assertQuery(query, expected):
+        for key, value in expected.items():
+            if query.get(key) != value:
+                raise AssertionError(f"query {query} lacks {key}={value}")
+
+    def log_lines(self, job_id):
+        self.paths.append(f"actions/jobs/{job_id}/logs")
+        return iter(self.log)
+
+
+class CollectTests(unittest.TestCase):
+    ENV = {"GITHUB_EVENT_NAME": "push", "GITHUB_REF": "refs/heads/develop",
+           "GITHUB_REPOSITORY": REPO, "GITHUB_SHA": SQUASH, "BEFORE": PARENT}
+
+    def collect(self, api):
+        def git(*args):
+            if args[:1] == ("rev-list",):
+                return f"{SQUASH} {PARENT}"
+            return TREE
+        with mock.patch.object(reuse, "git", git):
+            facts = reuse.collect(dict(self.ENV), api)
+        facts["now"] = base_facts()["now"]
+        return facts
+
+    def test_collected_recorded_evidence_is_eligible(self):
+        api = StubApi()
+        decision = reuse.decide(self.collect(api), "enforce")
+        self.assertTrue(decision["eligible"], decision["reason"])
+        self.assertTrue(decision["skip"])
+        self.assertEqual(decision["evidence_run"], str(RUN))
+        self.assertIn(f"git/commits/{MERGE}", api.paths)
+
+    def test_collected_log_without_full_sha_is_ineligible(self):
+        api = StubApi(log=checkout_lines()[:2])
+        decision = reuse.decide(self.collect(api), "enforce")
+        self.assertFalse(decision["eligible"])
+        self.assertNotIn(f"git/commits/{MERGE}", api.paths)
 
 
 class EvaluateTests(unittest.TestCase):
