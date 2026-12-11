@@ -31,8 +31,10 @@ open scoped NNReal ENNReal
 
 namespace TDA.Sheaf
 
-/-- A family of translations of a space: continuous maps `T ε : X ⟶ X` for `ε : ℝ≥0` whose
-preimages shrink opens and compose additively. -/
+/-- A family of continuous maps `T ε : X ⟶ X` for `ε : ℝ≥0` whose preimages shrink opens and
+compose additively. At radius zero, `map_comp` makes the preimage idempotent. Fixing every open
+at zero is an additional normalization satisfied by the real, coordinate, ray and orthant shifts.
+Without that normalization, a radius-zero interleaving can relate nonisomorphic sheaves. -/
 structure SpaceTranslation (X : TopCat.{w}) where
   /-- The translation by `ε`. -/
   T : ℝ≥0 → (X ⟶ X)

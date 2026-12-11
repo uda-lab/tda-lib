@@ -963,8 +963,11 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
 - `IntervalEndpoints.finrank_intervalExtOne` and
   `IntervalEndpoints.finrank_gradedInterval_hom_adjacent` compute the adjacent
   morphism dimension by the decidable endpoint test `extOneAllowed`.
-  `bandComposite_eq_zero_of_ne_normalized_block` gives vanishing of individual
-  original terms through a different normalized block. `convolveRadiusMap_comp`
+  `bandComposite_eq_zero_of_ne_normalized_block` gives vanishing of a composite term
+  built from two maps of radius `r ≥ 0` when the outer labels agree in effective degree
+  and normalized endpoint type and the middle label differs in either. The common
+  normalization radius `s ≥ 0` has `2 * s` strictly above all three thresholds.
+  `convolveRadiusMap_comp`
   identifies common convolution of an individual composite with the composite
   of the convolved maps. `Witness.convolve_hom_eq_convolveRadiusMap` gives the
   comparison on the forward map of a witness.
@@ -1079,8 +1082,12 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   `isZero_closedFaceWindow_of_ne` gives vanishing in other degrees.
   `nonempty_closedFaceIntervalIso` identifies the face image with its closed-bar sheaf.
   `closedFace_cover_induction` extends the window calculation to finite covers,
-  yielding `isIso_realizationHeight_basicWindow_restrict` over a ring and
-  `finiteDimensional_realizationHeight_basicWindow` over a field.
+  yielding `isIso_realizationHeight_basicWindow_restrict` over a ring for nested opens
+  basic for the same finite set of breakpoints containing all vertex heights and meeting
+  exactly the same breakpoints. Over a field,
+  `finiteDimensional_realizationHeight_basicWindow` gives finite-dimensional cohomology
+  in each integer degree, and `finiteDimensional_realizationHeight_window` works on any
+  order-connected open.
   `nonempty_basicWindowCohomologyIso` compares the cohomology of `basicWindowSections`
   with the sections of the cohomology sheaf on the basis.
 
@@ -1120,7 +1127,9 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   with the dual of homology, and `evaluation_connecting_apply` pairs the dual connecting
   map with the chain connecting map with positive sign. In finite-dimensional homology,
   `homologyDualCohomologyEquiv` recovers homology by natural double-dual evaluation.
-- Compact convex coordinate projections onto their images have invertible derived units.
+- For a Hausdorff topological space `E` with `AddCommMonoid E` and `Module ℝ E`,
+  projections of compact convex subsets of `E × ℝ` or `E × (V → ℝ)` with `V` finite
+  onto their first-coordinate images have invertible derived units.
   Closed embeddings have exact direct image. The restriction sequence for two closed
   pieces is short exact for constant coefficients.
 - A closed face has degree-zero direct image given by the constant sheaf on its closed
@@ -1136,10 +1145,14 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   sums, objects presented as such sums, and bounded objects with constructible cohomology.
   `nonempty_witness_biproduct_at_distance`, `nonempty_witness_of_iso_biproduct_at_distance`
   and `nonempty_witnessB_at_distanceB` realize each finite distance by a witness.
-- `Witness.card_le_neighbors_of_stable` gives the Hall bound for required occurrences
-  in the coordinate graph. `Witness.exists_gradedMatching_cost_le` gives a matching
-  from a finite witness at its own radius. `matchingDistance_le_distance_biproduct`,
-  `distance_biproduct_eq_matchingDistance`, `distance_eq_matchingDistance_of_iso` and
+- `Witness.card_le_neighbors_of_stable` gives the Hall bound for subsets of occurrences
+  with deletion costs strictly above the witness radius, when every endpoint label on
+  both sides has `hasDegreeOneOutput = false`. Edges require equal degrees and endpoint
+  types and an absolute difference at most the radius in each signed coordinate.
+  `Witness.exists_gradedMatching_cost_le` uses common normalization to include bounded
+  open summands and gives a matching from a finite witness at its own radius.
+  `matchingDistance_le_distance_biproduct`, `distance_biproduct_eq_matchingDistance`,
+  `distance_eq_matchingDistance_of_iso` and
   `distanceB_eq_gradedBarcodeMatchingDistance` identify band distance with the least
   graded matching cost for interval sums and bounded constructible objects.
   `IntervalEndpoints.support_nonempty`, `openWindow`, `mem_openWindow`,
@@ -2529,9 +2542,13 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   and `derivedSectionsDualIso_restrict` and pairing `derivedSectionsDualIso_apply`.
   Finite realizations satisfy `Realization.metrizableSpace` and
   `paracompactSpace_subtype_of_pseudoMetrizable`. For a realization height,
-  `heightSectionsDualIso` and `heightIntervalDualIso` compute open and interval sections
-  of the derived direct image. The restriction maps are `heightSectionsDualIso_restrict`
-  and `heightIntervalDualIso_restrict`. The postcomposition laws are
+  `derivedSectionsPushforwardIso` identifies derived sections of a derived direct image on
+  an open with derived sections on its preimage. Over a field, `heightSectionsDualIso` and
+  `heightIntervalDualIso` identify the degree-`n` cohomology of derived sections of the
+  constant-coefficient derived direct image on an open or open interval with the dual of
+  degree-`n` singular homology of its preimage, for `n : ℕ`. The restriction formulas are
+  `heightSectionsDualIso_restrict` and `heightIntervalDualIso_restrict`.
+  The postcomposition laws are
   `flasqueSectionsIso_restrict_assoc`, `derivedSectionsCochainIso_restrict_assoc`,
   `derivedSectionsDualIso_restrict_assoc`, `heightSectionsDualIso_restrict_assoc`, and
   `heightIntervalDualIso_restrict_assoc`.
@@ -2660,7 +2677,8 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
 - `isLE_pushforwardPlus_toPt_of_isCompact_convex_finrank` bounds derived sections on a compact
   convex subset `K` of a finite-dimensional real normed space `E`: a complex in degrees `≤ n`
   has `RΓ(K; -)` in degrees `≤ n + finrank ℝ E`, for sheaves of modules over any ring.
-  `isGE_isLE_pushforwardPlus_toPt_of_isCompact_convex_finrank` adds the lower bound, and
+  `isGE_isLE_pushforwardPlus_toPt_of_isCompact_convex_finrank` also preserves `IsGE m`
+  when given that lower bound, and
   `isLE_pushforwardPlus_toPt_of_isCompact_convex` is the coordinate form with `Nat.card V`.
   `IntervalFibration.isLE_pushforwardPlus_obj` gives the bound `n + 1` along an interval
   fibration, `isLE_pushforwardPlus_obj_of_isClosedEmbedding` the bound `n` along a closed
@@ -2672,15 +2690,21 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   finite-dimensional real normed space, it sends degrees `≤ n` to degrees `≤ n + finrank ℝ E`
   for every radius and every ring `k`; `isGE_T_obj` and `isGE_isLE_T_obj` give the lower bound
   and the amplitude `[0, finrank ℝ E]`. `isProperMap_p` and `isProperMap_q` are properness of
-  the band projections in a proper space, and `isLE_pushforwardPlus_obj_of_compactFibres` is
-  the fibrewise degree bound for a closed map with compact Hausdorff fibres.
+  the band projections in a proper space. `isLE_pushforwardPlus_obj_of_compactFibres` gives
+  an upper degree bound for a closed map `f : X ⟶ Y` with a common map `r : X ⟶ A` to a
+  regular space. Each fibre must be the range of a map `i : K ⟶ X` from a compact Hausdorff
+  space with `i ≫ r` inducing. If derived sections on each such `K` send `IsLE n` to
+  `IsLE (n + d)`, then so does `Rf_*`.
 
 - `NormedBand.isIso_derivedUnit_pr₁₃` shows that, on a finite-dimensional real normed space and
   for `0 ≤ a`, `0 ≤ b`, the derived unit of the projection `pr₁₃ E a b` of band chains onto the
   band of radius `a + b` is an isomorphism, the boundary distance and `a = b = 0` included.
-  `isIso_derivedUnit_toPt_of_isCompact_convex` is the unit of a nonempty compact convex set,
-  and `isIso_derivedUnit_of_compactFibres` detects the unit of a closed map on compact
-  Hausdorff fibres. `NormedBand.Z`, `pr₁₂`, `pr₂₃`, `pr₁₃` and `lensEmb` are the chain space, its
+  `isIso_derivedUnit_toPt_of_isCompact_convex` gives the invertible unit of a nonempty compact
+  convex set in a finite-dimensional real normed space. For a closed map `f : X ⟶ Y`,
+  `isIso_derivedUnit_of_compactFibres` requires a common map `r : X ⟶ A` to a regular space and
+  for each fibre a map `i : K ⟶ X` from a compact Hausdorff space with that fibre as its range
+  and `i ≫ r` inducing. Invertible derived units of the maps `K ⟶ pt` give an invertible derived
+  unit of `f`. `NormedBand.Z`, `pr₁₂`, `pr₂₃`, `pr₁₃` and `lensEmb` are the chain space, its
   projections and the lens fibres.
 
 - `NormedBand.TComp k E ha hb : T k E a ⋙ T k E b ≅ T k E (a + b)` is the composition

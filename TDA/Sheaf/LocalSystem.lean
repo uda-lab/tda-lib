@@ -95,9 +95,11 @@ private theorem exists_ballOpen_le {U : Opens realLine} {x : ℝ} (hx : x ∈ U)
 variable {k : Type} [Ring k]
 
 /-- **Interval-local constancy.** A sheaf `F` of `k`-modules on the real line is locally
-constant on `U ⊆ ℝ` when every `x ∈ U` has an open neighbourhood `N ⊆ U` such that, for all
-nonempty convex (order-connected) opens `V ⊆ W ⊆ N`, the restriction `F(W) ⟶ F(V)` is an
-isomorphism.
+constant on an open set `U ⊆ ℝ` when every `x ∈ U` has an ambient open neighbourhood
+`N ⊆ U` such that, for all nonempty convex (order-connected) opens `V ⊆ W ⊆ N`, the
+restriction `F(W) ⟶ F(V)` is an isomorphism. These neighbourhoods cover `U`, so the predicate
+implies `IsOpen U`. Constructibility uses it on the open complement of the finite breakpoint
+set.
 
 By `isLocallyConstantOn_iff_locally_iso_constantSheaf`, this is equivalent to requiring every
 point of `U` to have an open neighbourhood in `U` on which `F` is isomorphic to a constant

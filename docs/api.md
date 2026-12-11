@@ -5502,7 +5502,11 @@ and orthant bases are the case `v = 0`.
 `TDA.Sheaf.SpaceTranslation` does the same for shifts. `τ : SpaceTranslation X` is a family of
 continuous maps `T ε : X ⟶ X`, `ε : ℝ≥0`, with `T ε⁻¹(V) ≤ V` and
 `T δ⁻¹(T ε⁻¹(V)) = T (ε + δ)⁻¹(V)`, for `X : TopCat.{w}` and `C : Type u` with
-`[Category.{v} C]`.
+`[Category.{v} C]`. At radius zero, `map_comp` gives an idempotent preimage operation.
+The normalization `(Opens.map (τ.T 0)).obj V = V` for every open `V` is additional. It holds
+for the real and coordinate Alexandrov shifts and for `rayTranslation` and `orthantTranslation`.
+Without it, a radius-zero witness can relate nonisomorphic sheaves.
+
 `τ.shift C ε` is pushforward along `T ε`, `τ.transition C ε` restricts along `T ε⁻¹(V) ≤ V`, and
 `τ.compIso C ε δ : τ.shift C δ ⋙ τ.shift C ε ≅ τ.shift C (ε + δ)` (`shift_obj_presheaf_obj`,
 `shift_map_hom_app`, `transition_app_hom_app`, `compIso_hom_app_hom_app`, `compIso_hom_naturality`,
@@ -5510,7 +5514,11 @@ continuous maps `T ε : X ⟶ X`, `ε : ℝ≥0`, with `T ε⁻¹(V) ≤ V` and
 `transition_naturality_assoc`). `τ.Interleaving ε F G` has the orientation of
 `CoordinateInterleaving` (`Interleaving.ext`, `Interleaving.ext_iff`, `Interleaving.symm`,
 `Interleaving.refl`, `Interleaving.congr`); `τ.interleavingDistance` is the extended infimum of
-radii (`interleavingDistance_le`, `interleavingDistance_congr`).
+radii. The bound `interleavingDistance_le` and isomorphism invariance
+`interleavingDistance_congr` apply to any `SpaceTranslation`. For the normalized real and
+coordinate Alexandrov shifts, `AlexandrovTranslation.SheafInterleaving.zeroEquivIso` and
+`AlexandrovCoordinateTranslation.SheafInterleaving.zeroEquivIso` identify radius-zero witnesses
+with sheaf isomorphisms via the corresponding `sheafZeroIso`.
 
 `TDA.Sheaf.OrthantSheaf` (namespace `TDA.Sheaf.OrthantSheaf`) applies both to `Fin n → ℝ`, for every
 `n : ℕ`. Diagrams on `Fin n → ℝ` use the coordinatewise preorder category
@@ -5642,7 +5650,7 @@ degree-zero Euclidean inverse image of an orthant quotient.
 
 ### Morphisms and shifts of Euclidean inverse images
 
-`StalkPullback.exists_pullback_section_representative` represents each section of an
+`TDA.Sheaf.exists_pullback_section_representative` represents each section of an
 inverse image locally by a section near the image point. For an ordinary orthant sheaf of
 modules over a ring, `EuclideanOrthantImage.fullyFaithfulPullback` recovers a sheaf map from
 its Euclidean inverse image. `fullyFaithfulInverseImage` gives the same result in the
@@ -5669,10 +5677,29 @@ The bounds in `isGE_isLE_of_mem_essImage` therefore hold for each object in its 
 The `closedSupport` is the closure of the locus where a cohomology sheaf has a nonzero stalk.
 An object has a proper image presentation when it is isomorphic to the image of a coordinate
 module and addition on its closed support times the positive orthant is proper.
-A `Presentation` specifies the module and the isomorphism. The equivalence
-`hasProperImagePresentation_iff_nonempty` forgets this choice. By
-`hasProperImagePresentation_iff`, the support condition is equivalent to compactness of every
+For a given module `M` and derived object `X`, `Presentation n k M X` has two fields.
+The field `iso` is an isomorphism `(ofModule n k).obj M ≅ X`. The field `proper` gives
+properness of addition on `closedSupport n k X ×ˢ Set.Ici 0`. The equivalence
+`hasProperImagePresentation_iff_nonempty` forgets the choice of presentation and module.
+By `hasProperImagePresentation_iff`, the support condition is equivalent to compactness of every
 coordinatewise lower clipping.
+
+For example, with `open CategoryTheory DerivedCategory` and `open TDA.Sheaf.EuclideanOrthantImage`,
+the following constructs a rational presentation in the plane from its two fields.
+
+```lean
+section
+attribute [local instance] HasDerivedCategory.standard
+open scoped TDA.Persistence
+
+example (M : TDA.Persistence.PModule.{0,0,0} ℚ (Fin 2 → ℝ))
+    (X : Plus ((TopCat.of (Fin 2 → ℝ)).Sheaf (ModuleCat.{0} ℚ)))
+    (e : (ofModule 2 ℚ).obj M ≅ X)
+    (h : IsProperMap (TDA.Sheaf.OrthantClipping.addOn (closedSupport 2 ℚ X) (Set.Ici 0))) :
+    Presentation 2 ℚ M X :=
+  ⟨e, h⟩
+end
+```
 
 For the plane line module and zero, `EuclideanOrthantImageExamples.closedSupports_lineModule_zero`
 gives two empty closed supports. The map `imageWitness_lineModule_zero` gives a Euclidean band
@@ -6251,8 +6278,8 @@ point `p_i`.
   (`isBasicOpen_star`), and an arrow `v → w` gives `star p w ≤ star p v`
   (`star_le_star_of_arrow`). Membership in the breakpoints: `mem_breakpoints`,
   `apply_mem_breakpoints`.
-- `tau p U` is the stratum of a basic open `U`, characterised by `tau_eq_iff`: `U ≤ star p v`
-  and `star p v ∩ breakpoints p = U ∩ breakpoints p`. Its laws are `le_star_tau`,
+- With `StrictMono p`, `tau p U = v` for a basic open `U` exactly when `U ≤ star p v`
+  and `star p v ∩ breakpoints p = U ∩ breakpoints p` (`tau_eq_iff`). Its laws are `le_star_tau`,
   `star_tau_inter`, `tau_star`, `tau_eq_of_le_of_inter_eq` and `tau_eq_or_arrow` (an inclusion
   keeps the stratum or follows one arrow from a point to a cell); `exists_star_tau` collects
   them. `tauFunctor hp : (BasicCat (breakpoints p))ᵒᵖ ⥤ Paths (Vertex (orient m))` has
@@ -6286,8 +6313,9 @@ every basic open (`constLineSheafSectionsIso`). The point diagram `pointDiagram`
 `TDA.Sheaf.LocalSystem` treats sheaves `F : TopCat.Sheaf (ModuleCat.{0} k) realLine` for a ring
 `k : Type`. A convex open is an open `V` with `(V : Set ℝ).OrdConnected`.
 
-- `IsLocallyConstantOn F U` for `U : Set ℝ`: every `x ∈ U` has an open `N ⊆ U` containing `x`
-  such that `F(W) ⟶ F(V)` is an isomorphism for all nonempty convex opens `V ⊆ W ⊆ N`.
+- `IsLocallyConstantOn F U` requires every `x ∈ U` to have an ambient open neighbourhood
+  `N ⊆ U` on which `F(W) ⟶ F(V)` is an isomorphism for all nonempty convex opens
+  `V ⊆ W ⊆ N`. The neighbourhoods cover `U`, so the predicate implies `IsOpen U`.
   `IsLocallyConstantOn.mono` passes it to open subsets.
 - `isLocallyConstantOn_iff_locally_iso_constantSheaf` gives the equivalent formulation in
   which each `x ∈ U` has an open neighbourhood `N ⊆ U` on which `F` is isomorphic to a
@@ -6897,6 +6925,8 @@ is restriction. The first two maps are `openMVPair`, the pair of restrictions, a
 `openMVDifference`, left restriction minus right restriction. The connecting map
 `openMVδ` is natural in the derived sheaf by `openMVδ_naturality`. For every integer
 degree, `openMV_exact` gives exactness at the four interior terms displayed above.
+For a rational derived sheaf `P`, use `have hex := openMV_exact ℚ U V P 0` to obtain the
+exactness statement for degrees zero and one.
 
 On a termwise flasque complex, `openMVSequence_shortExact` makes `openMVSequence`
 a short exact sequence of section complexes. On a bounded below flasque model,
@@ -8188,10 +8218,11 @@ t-structure on `D⁺`; `plus_isLE_iff` states that `X.IsLE n` holds exactly when
   `IsLE (n + 1)`.
 - `isLE_pushforwardPlus_toPt_of_isCompact_convex`: for a compact convex `C ⊆ V → ℝ` with `V`
   finite, `RΓ(C; G)` is `IsLE (n + Nat.card V)` when `G` is `IsLE n`.
-- `isLE_pushforwardPlus_toPt_of_isCompact_convex_finrank` and
-  `isGE_isLE_pushforwardPlus_toPt_of_isCompact_convex_finrank`: for a compact convex subset `K`
-  of a finite-dimensional real normed space `E`, a complex in degrees `[m, n]` has `RΓ(K; -)`
-  in degrees `[m, n + finrank ℝ E]`.
+- `isLE_pushforwardPlus_toPt_of_isCompact_convex_finrank`: for a compact convex subset `K`
+  of a finite-dimensional real normed space `E`, `RΓ(K; G)` is `IsLE (n + finrank ℝ E)`
+  when `G` is `IsLE n`.
+- `isGE_isLE_pushforwardPlus_toPt_of_isCompact_convex_finrank` gives the same upper bound and
+  preserves the lower bound `IsGE m` when `G` also satisfies it.
 
 The convex set may be empty or a point. The statements bound degrees only; invertibility of a
 derived unit is a separate statement (`CompactConvexProjection.isIso_derivedUnit_project_pi`).
@@ -8373,6 +8404,13 @@ theorems `hasExt_sheaf_realLine` and `hasExt_diagram`, each installed with
   functor) and `isZero_orthantQ_iff_two` (a `PModule`); without the scope,
   `isZero_orthantQ_iff_structureMap` writes the maps through `TDA.Persistence.structureMap`.
 - Two `example`s apply `StrictBasis.Q` and `SpaceTranslation.shift` on a space in `TopCat.{1}`.
+  For `S : StrictBasis P X` and `M : P ⥤ ModuleCat.{1,0} ℚ`, the `Q` example supplies the
+  large limit instance in the proof.
+
+  ```lean
+  letI : HasLimits (ModuleCat.{1,0} ℚ) := ModuleCat.hasLimitsOfSize.{1,1,1,0}
+  exact (S.Q (ModuleCat.{1,0} ℚ)).obj M
+  ```
 - The breakpoints `q2 = ![0, 1]` and the intervals `Jc` (`[0, 1]`, `intervalSet_q2_Jc`) and `Jco`
   (`[0, 1)`): `stratum_q2_three : stratum q2 3 = {1}` by `rw [stratum_odd_of_val …]`.
   Stalk dimensions in three styles: with no decidability instance, `rw` with
@@ -8644,12 +8682,13 @@ maps with identity components on the smaller interval and zero components elsewh
 
 ## Bounded direct images of real PL heights
 
-`TDA.Sheaf.CompactConvexProjection.project C` is projection onto the
-first-coordinate image. If `C ⊆ E × ℝ` is compact and convex, `intervalFibration`
-parametrizes each fibre by the closed interval between its second-coordinate extrema.
-`isIso_derivedUnit_project` identifies the derived unit as an isomorphism.
-`isIso_derivedUnit_project_pi` gives the same identification when the projection
-forgets a finite family of real coordinates.
+`TDA.Sheaf.CompactConvexProjection.project C` is projection onto the first-coordinate image.
+Let `E` be a Hausdorff topological space with `AddCommMonoid E` and `Module ℝ E`. For compact
+convex `C ⊆ E × ℝ`, `intervalFibration` parametrizes each fibre by the closed interval between
+its second-coordinate extrema and `isIso_derivedUnit_project` gives an invertible derived unit.
+For compact convex `C ⊆ E × (V → ℝ)` with `V` finite, `isIso_derivedUnit_project_pi` gives
+an invertible derived unit for projection onto the first-coordinate image, forgetting all
+`V`-indexed coordinates.
 
 `preservesFiniteColimits_pushforward_of_isClosedEmbedding` gives exact direct image
 along a closed embedding. `stalkPushforwardNatIso` identifies stalks on the image
@@ -8693,10 +8732,13 @@ and for nested basic opens with equal breakpoint intersections
 
 For a finite complex, `closedFace_cover_induction` extends a property from faces and the empty
 set to the entire realization using two-piece closed covers and their intersections.
-`isIso_realizationHeight_basicWindow_restrict` gives invertible derived restrictions over a ring.
+Over a ring, `isIso_realizationHeight_basicWindow_restrict` gives an invertible restriction
+of derived sections along `U ≤ W` when both opens are basic for the same finite set `S`
+containing all vertex heights and `U ∩ S = W ∩ S`.
 Over a field, `finiteDimensional_realizationHeight_basicWindow` gives finite-dimensional
-cohomology in every degree. In both results the basic opens may use any finite set of
-breakpoints containing the vertex heights.
+cohomology in each integer degree on a basic open for such a set.
+`finiteDimensional_realizationHeight_window` gives that conclusion on any order-connected open.
+See [Covariant interval homology](#covariant-interval-homology).
 
 `basicWindowSections` is the presheaf of derived sections on the basis.
 `nonempty_basicWindowCohomologyIso` identifies its degree-`n` cohomology with the sections of
@@ -8845,10 +8887,12 @@ projected equation nonzero when the deletion cost exceeds the radius.
 
 ## Finite graded matching isometry
 
-`Witness.card_le_neighbors_of_stable` gives the Hall inequality for subsets of
-occurrences whose deletion cost exceeds the radius. An edge requires equal degrees,
-equal endpoint types and signed coordinate differences bounded by the radius.
-The same inequality for the opposite graph follows by exchanging the witness maps.
+`Witness.card_le_neighbors_of_stable` requires `hasDegreeOneOutput = false` for every endpoint
+label on both sides. It gives the Hall inequality for subsets of source occurrences whose
+deletion costs strictly exceed the witness radius. An edge requires equal degrees and endpoint
+types and an absolute difference at most the radius in each signed coordinate. Exchanging the
+witness maps gives the inequality for the opposite graph. For bounded open summands, use the
+common normalization in `Witness.exists_gradedMatching_cost_le`.
 
 `Witness.exists_gradedMatching_cost_le` assigns a partial matching of cost at
 most the radius to a witness between finite graded interval sums. Common
@@ -8924,10 +8968,12 @@ at an omitted target boundary. `IntervalEndpoints.finrank_intervalExtOne` and
 `IntervalEndpoints.finrank_gradedInterval_hom_adjacent` give dimension one
 when the test holds and zero otherwise, on arbitrary breakpoint grids.
 
-`bandComposite_eq_zero_of_ne_normalized_block` applies to one term in a
-band composite. When the outer labels share an effective degree and
-normalized endpoint type, an intermediate label of a different effective degree
-or type contributes zero. `convolveRadiusMap_comp` identifies the common
+`bandComposite_eq_zero_of_ne_normalized_block` uses graded intervals on strictly increasing
+breakpoint families with endpoint labels for their supports. It gives vanishing for a composite
+term built from two band maps of the same radius `r ≥ 0`. Take a common normalization radius `s ≥ 0`
+with `2 * s` strictly above all three normalization thresholds. If the outer labels have
+equal effective degrees and normalized endpoint types, the term through a middle label
+that differs in either attribute is zero. `convolveRadiusMap_comp` identifies the common
 convolution of an individual composite with the composite of the convolved
 radius maps. `Witness.convolve_hom_eq_convolveRadiusMap` identifies this
 comparison with the forward map of a convolved witness.
@@ -9854,16 +9900,43 @@ on the resolution. Its map and its restriction square are `flasqueSectionsIso_ho
 and `derivedSectionsDualIso` give singular cohomology and the dual of singular homology.
 The maps on nested opens are cochain pullback and the transpose of inclusion on homology
 (`derivedSectionsCochainIso_restrict`, `derivedSectionsDualIso_restrict`).
-The pairing evaluates a cocycle on a cycle (`derivedSectionsDualIso_apply`).
+For `X = TopCat.of (Realization K)` with finite vertex labels, `Realization.metrizableSpace`
+supplies the pseudometrizability used to prove paracompactness on opens. In the following
+setup, open `CategoryTheory`, `TopologicalSpace` and `TDA.Topology` and install
+`attribute [local instance] HasDerivedCategory.standard` in the section.
 
-For finite vertex labels, `Realization.metrizableSpace` supplies metrizability and
-`paracompactSpace_subtype_of_pseudoMetrizable` supplies paracompactness on subspaces.
-For a realization height, `heightSectionsDualIso` computes the cohomology of its derived
-direct image on any real open. `heightIntervalDualIso` gives the value on the interval
-singular homology functor. Their restriction formulas are `heightSectionsDualIso_restrict`
-and `heightIntervalDualIso_restrict`. The fixtures give vanishing in positive degrees
-on a point and restrict from `(0, 1)` to `(1/4, 3/4)` on the segment with endpoint heights
-zero and one.
+```lean
+let hp := fun U : Opens X =>
+  paracompactSpace_subtype_of_pseudoMetrizable (Y := Realization K) (U : Set X)
+let hB := Realization.isBasis_contractibleOpens K
+```
+
+For the degree-zero pairing, let `C` be the rational singular chain complex of `U : Opens X`
+and let `D := dualCochain C`, using `TDA.Topology.DualCochains`. For a chain `z : C.X 0`
+and cochain `c : D.X 0`, assume the differential equations `hz : C.d 0 0 z = 0` and
+`hc : D.d 0 1 c = 0`.
+
+```lean
+let zCycle := C.cyclesMk z 0 (by simp) hz
+let cCycle := D.cyclesMk c 1 (by simp) hc
+have hzRep : C.iCycles 0 zCycle = z := C.i_cyclesMk _ _ _ _
+have hcRep : D.iCycles 0 cCycle = c := D.i_cyclesMk _ _ _ _
+```
+
+Apply `derivedSectionsDualIso_apply ℚ hp hB U 0 cCycle zCycle` and use these equations
+to evaluate the derived cohomology class represented by `cCycle` on the homology class
+of `zCycle` as `c z`.
+
+For a finite realization with height map `f`, `derivedSectionsPushforwardIso` identifies
+derived sections of the derived direct image on an open with derived sections on its
+preimage. Over a field, `heightSectionsDualIso` identifies degree-`n` cohomology of those
+sections for the constant-coefficient derived direct image with the dual of degree-`n`
+singular homology of the preimage with the same coefficients, for `n : ℕ`.
+`heightIntervalDualIso` gives the same identification on an open interval using the interval
+singular homology functor. Their
+restriction formulas are `heightSectionsDualIso_restrict` and `heightIntervalDualIso_restrict`.
+The fixtures give vanishing in positive degrees on a point and restrict from `(0, 1)` to
+`(1/4, 3/4)` on the segment with endpoint heights zero and one.
 
 Each restriction square can be postcomposed using `flasqueSectionsIso_restrict_assoc`,
 `derivedSectionsCochainIso_restrict_assoc`, `derivedSectionsDualIso_restrict_assoc`,
