@@ -1,14 +1,11 @@
-import TDA.Filtration.SparseRips.UnionDeletion
-import TDA.Filtration.SparseRips.Sparsity
+import TDA.Filtration
 
 /-!
 # Client statements of the sparse Rips face formulas
 
-Regression fixtures for #1286, family 12 of the downstream-use audit (#1207). Each statement is
-written as a downstream client writes it: the file opens no scope and declares no instance. The
-client holds a decidable equality on the finite metric space of vertices (a hypothesis of the
-statement) and writes finite images, erasures and pairs of vertices with it; every proof is a
-direct application of a library theorem.
+Direct applications through `TDA.Filtration` on a finite metric space. The positivity
+example uses the metric and finite-type instances. The other examples also take a decidable
+equality to form finite images, erasures and pairs of vertices.
 
 * The greedy net: the prefix after one more insertion.
 * The sparse carrier: later neighbours, oriented edges and the assignment of a face to its last
@@ -19,7 +16,13 @@ direct application of a library theorem.
 
 namespace TDA.Filtration.SparseRips.DecidableEqClientExamples
 
-variable {V : Type*} [MetricSpace V] [Fintype V] [DecidableEq V]
+variable {V : Type*} [MetricSpace V] [Fintype V]
+
+example (seed : V) {η : ℝ} (hη : 0 < η) (hη' : η ≤ 1 / 3) :
+    TDA.Persistence.PositiveOnEdges (sparseFilter seed η) :=
+  sparseFilter_positiveOnEdges seed hη hη'
+
+variable [DecidableEq V]
 
 /-- The greedy prefix after one more insertion. -/
 theorem prefix_succ (seed : V) (n : ℕ) :

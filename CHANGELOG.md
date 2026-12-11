@@ -8,6 +8,10 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `sparseFilter_positiveOnEdges` takes a finite metric vertex type. For explicit
+  `@sparseFilter_positiveOnEdges` calls migrating from v0.5.0, drop the `LinearOrder V`
+  instance argument immediately before the seed.
+
 - The Reeb documentation specifies the translation and transport hypotheses, the
   constructibility and quotient absorption of thickenings, and the witness-radius
   threshold for geometric interleaving distance. It also records the zero-radius
@@ -2790,8 +2794,9 @@ Published 2026-11-25. [Release notes](https://github.com/uda-lab/tda-lib/release
 - Add a checker for supplied collapse sequences on finite face tables
   (`TDA.Simplicial.CollapseCertificate`): a certificate is a list of pairs `(σ, τ)`,
   `checkSteps` accepts it exactly when each pair is free in the current table and the final table
-  is the supplied target, and acceptance is equivalent to `CollapsesTo` between complexes with
-  those face tables (`collapsesTo_iff_exists_checkSteps`). Accepted and rejected certificates are
+  is the supplied target. For complexes `K` and `L` with face tables `F` and `T`,
+  `CollapsesTo K L ↔ ∃ steps, checkSteps F steps T = true`
+  (`collapsesTo_iff_exists_checkSteps`). Accepted and rejected certificates are
   evaluated by `decide +kernel` (`TDA.Simplicial.CollapseCertificateExamples`), and the actual
   Čech stage of the obtuse triangle at grade 4 collapses to its α stage through the checker
   (`TDA.Filtration.AlphaCollapseCertificateExamples`). The checker requires a supplied

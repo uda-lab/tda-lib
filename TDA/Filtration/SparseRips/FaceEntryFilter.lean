@@ -164,8 +164,10 @@ noncomputable instance sparseCarrierFintype (seed : V) (η : ℝ) :
     Fintype (TotalFace (sparseCarrier seed η)) :=
   Fintype.ofFinite _
 
-/-- Every sparse edge enters at a strictly positive attained time. -/
-theorem sparseFilter_positiveOnEdges [LinearOrder V] (seed : V) {η : ℝ}
+/-- For `0 < η ≤ 1 / 3`, `sparseFilter seed η` assigns a strictly positive value to every
+face of `sparseCarrier seed η` with at least two vertices. At each scale, its sublevel is the
+sparse complex by `sparseFilter_sublevel_eq`. -/
+theorem sparseFilter_positiveOnEdges (seed : V) {η : ℝ}
     (hη : 0 < η) (hη' : η ≤ 1 / 3) :
     PositiveOnEdges (sparseFilter seed η) := by
   intro σ hσ

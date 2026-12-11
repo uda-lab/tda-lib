@@ -27,10 +27,12 @@ hypothesis, that every chain becomes small after enough subdivisions, is proved 
   `N' ≥ N` carries the generators of `σ` into small chains
   (`exists_iterate_singularSubdivision_ιChainComplex_mem_range_cover`). Singular subdivision
   is `σ_*` of the affine subdivision of the identity simplex.
-* **Finite support.** The simplicial `n`-chains with coefficients in `M` are spanned by the
-  images of the summand inclusions (`iSup_range_ιChainComplex`), so every chain is a finite sum
-  of generators and the maximum of their `N` works
-  (`exists_iterate_singularSubdivision_mem_range_smallChainsCoverι`).
+* **Finite support.** Every singular `n`-chain with coefficients in `M` is a finite sum of
+  generators by `iSup_range_ιChainComplex`. The proof takes the maximum of the summands' bounds.
+  At every depth at least that maximum, the subdivided chain lies in the range of
+  `(smallChainsCoverι U M).f n`. The theorem
+  `exists_iterate_singularSubdivision_mem_range_smallChainsCoverι` gives membership at the
+  selected depth `N`.
 
 For two subsets `s` and `t` whose interiors cover `X`, the quasi-isomorphism is
 `quasiIso_smallChainsι`. With `shortExact_smallChains` this gives the **Mayer–Vietoris long
