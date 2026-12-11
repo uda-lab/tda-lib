@@ -71,6 +71,11 @@ PR head before merge. Do not add CI-skip markers to suppress routine validation 
 local result as a replacement for hosted success. Observe actual checks and branch rules;
 never invent a status.
 
+A develop push may reuse the merged PR's final-head full gate when its tree is the tree that
+gate checked (ADR 0002, 2026-12-12 addendum; `scripts/lib/develop-push-reuse.py` decides,
+fail-closed). It still builds and saves the develop cache. Do not extend the reuse to other
+events or branches, and keep its fallback conditions.
+
 Run applicable local checks and the mandatory pre-push gate.
 
 The ordinary pre-push gate may use the opt-in remote executor defined in

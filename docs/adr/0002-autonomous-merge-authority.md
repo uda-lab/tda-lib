@@ -3,7 +3,8 @@
 The original decision and its dated addenda are retained below. The 2026-10-16 lifecycle
 addendum and [CONTRIBUTING.md](../../CONTRIBUTING.md) define branch roles and merge methods.
 The 2026-10-17 CI addendum restores normal hosted CI and supersedes the October local-CI
-exception. Existing merge authority and integrity gates remain.
+exception. The 2026-12-12 addendum lets a develop push reuse the merged PR's full gate for an
+identical tree. Existing merge authority and integrity gates remain.
 
 ## Context
 
@@ -136,3 +137,27 @@ previous process guaranteed.
 The ordinary pre-push gate may use the opt-in, trusted remote-executor contract in
 `docs/orchestration.md`; local execution remains the default. Stable/release validation stays
 local, and hosted `check` on the evaluated PR head remains the merge authority.
+
+## Addendum — 2026-12-12: develop-push evidence reuse
+
+The Owner authorized this change to the workflow's develop-push behaviour on 2026-12-12
+([#1498](https://github.com/uda-lab/tda-lib/issues/1498#issuecomment-7627950058)), as the
+individual workflow-trigger authorization the CI policy requires.
+
+A develop push still runs the existing workflow. When its tree equals the tree that the
+merged pull request's final-head hosted full gate checked, the push may skip the guard
+self-tests, the textual guards and the audit part of `scripts/check.sh`, because those are
+functions of that same tree. It still runs `lake build` and saves the develop build cache,
+so later pull requests restore a current cache. The evidence is bound to the tree actually
+checked: the test-merge commit named by that job's checkout, verified to have the pushed
+commit's parent and the pull request head as parents and the pushed tree as tree. Missing or
+expired evidence, a skipped gate, a failed, cancelled or superseded run, a changed base, a
+fork, a non-squash or non-PR push and ambiguous linkage fall back to the full gate.
+Configuration of the gate is part of the tree, so a changed gate never matches. No build
+output of a pull request run is used, and the workflow's token permissions are unchanged.
+The evaluator is `scripts/lib/develop-push-reuse.py`; its mode in the workflow is `shadow`
+(decision recorded, nothing skipped) until shadow decisions on develop pushes agree with the
+full-gate results there, then `enforce`.
+
+Pull request `check`, main pushes, release PRs into main and dispatched release checks are
+unchanged.

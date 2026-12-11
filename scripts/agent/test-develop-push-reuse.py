@@ -1,0 +1,478 @@
+#!/usr/bin/env python3
+"""Offline tests for the develop-push evidence reuse decision (#1498) and its workflow wiring.
+
+No network and no Lean: decisions run on recorded fact bundles shaped like the facts that
+`scripts/lib/develop-push-reuse.py evaluate` collects, and the Git fixtures build real
+commits in a temporary repository.
+"""
+
+import copy
+import datetime
+import importlib.util
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+import unittest
+import urllib.request
+
+
+SOURCE = Path(__file__).resolve().parents[2]
+HELPER = SOURCE / "scripts/lib/develop-push-reuse.py"
+WORKFLOW = SOURCE / ".github/workflows/ci.yml"
+
+spec = importlib.util.spec_from_file_location("develop_push_reuse", HELPER)
+reuse = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(reuse)
+
+REPO = "uda-lab/tda-lib"
+# Shapes follow the recorded #1495 merge: develop 849e9d8 -> squash 3c26f97, PR head e5f38b4,
+# full-gate run 48808344343 whose checkout line names test merge 89720b3 (tree ea20f2e).
+PARENT = "849e9d836ddc4cf0a7515bea42c3e30d210d7093"
+SQUASH = "3c26f97a8f759c171b85f38c5c6dadd09c8fd515"
+HEAD = "e5f38b4f004a4f6fa0697cc6d44ffcf61a45b7a4"
+MERGE = "89720b36c859f4bddf7c4b86ed4802ef1af2c011"
+TREE = "ea20f2ead81ac86a8c2c91af96dfa9eac087ca78"
+OTHER = "1" * 40
+RUN = 48808344343
+JOB = 150064773618
+
+
+def base_facts():
+    return {
+        "event": "push",
+        "ref": "refs/heads/develop",
+        "repository": REPO,
+        "sha": SQUASH,
+        "before": PARENT,
+        "now": "2026-12-11T15:15:13+00:00",
+        "commit": {"parents": [PARENT], "tree": TREE},
+        "pulls": [
+            {"number": 1495, "merge_commit_sha": SQUASH, "merged_at": "2026-12-11T15:15:08Z",
+             "base_ref": "develop", "head_sha": HEAD, "head_repo": REPO},
+            {"number": 1497, "merge_commit_sha": "2" * 40, "merged_at": None,
+             "base_ref": "develop", "head_sha": "3" * 40, "head_repo": REPO},
+        ],
+        "runs": [
+            {"id": RUN, "path": ".github/workflows/ci.yml", "event": "pull_request",
+             "head_sha": HEAD, "head_repository": REPO, "status": "completed",
+             "conclusion": "success", "created_at": "2026-12-11T14:59:16Z",
+             "updated_at": "2026-12-11T15:12:49Z", "run_attempt": 1},
+            {"id": RUN - 312354, "path": ".github/workflows/ci.yml", "event": "pull_request",
+             "head_sha": HEAD, "head_repository": REPO, "status": "completed",
+             "conclusion": "skipped", "created_at": "2026-12-11T14:57:32Z",
+             "updated_at": "2026-12-11T14:57:34Z", "run_attempt": 1},
+            {"id": RUN - 312379, "path": ".github/workflows/pages.yml", "event": "pull_request",
+             "head_sha": HEAD, "head_repository": REPO, "status": "completed",
+             "conclusion": "success", "created_at": "2026-12-11T15:01:00Z",
+             "updated_at": "2026-12-11T15:02:00Z", "run_attempt": 1},
+        ],
+        "evidence_run_id": RUN,
+        "jobs_attempt": 1,
+        "jobs": [{"id": JOB, "name": "check", "conclusion": "success", "steps": [
+            {"name": "Run actions/checkout@v4", "conclusion": "success"},
+            {"name": "Full gate (scripts/check.sh)", "conclusion": "success"},
+            {"name": "Save TDA build cache", "conclusion": "skipped"},
+        ]}],
+        "log_job_id": JOB,
+        "checkout": ["89720b3", HEAD, PARENT],
+        "merge_commit": {"sha": MERGE, "tree": TREE, "parents": [PARENT, HEAD]},
+    }
+
+
+def evidence_run(facts):
+    return next(run for run in facts["runs"] if run["id"] == RUN)
+
+
+class DecisionTests(unittest.TestCase):
+    def assertIneligible(self, facts, fragment):
+        for mode in ("shadow", "enforce"):
+            decision = reuse.decide(facts, mode)
+            self.assertFalse(decision["eligible"], decision)
+            self.assertFalse(decision["skip"], decision)
+            self.assertIn(fragment, decision["reason"])
+
+    def test_recorded_same_tree_merge_is_eligible(self):
+        facts = base_facts()
+        shadow = reuse.decide(facts, "shadow")
+        self.assertTrue(shadow["eligible"])
+        self.assertFalse(shadow["skip"])
+        self.assertEqual(shadow["evidence_run"], str(RUN))
+        enforce = reuse.decide(facts, "enforce")
+        self.assertTrue(enforce["eligible"])
+        self.assertTrue(enforce["skip"])
+
+    def test_unknown_mode_never_skips(self):
+        for mode in ("", "Enforce", "on", "true"):
+            decision = reuse.decide(base_facts(), mode)
+            self.assertTrue(decision["eligible"])
+            self.assertFalse(decision["skip"])
+            self.assertEqual(decision["mode"], "invalid")
+
+    def test_non_develop_push_and_other_events(self):
+        for key, value in (("event", "pull_request"), ("event", "workflow_dispatch"),
+                           ("ref", "refs/heads/main"), ("ref", "refs/heads/release/v0.6.0")):
+            facts = base_facts()
+            facts[key] = value
+            self.assertIneligible(facts, "not a develop push")
+
+    def test_push_shape(self):
+        facts = base_facts()
+        facts["before"] = "0" * 40
+        self.assertIneligible(facts, "without a previous develop revision")
+        facts = base_facts()
+        facts["commit"]["parents"] = [PARENT, HEAD]
+        self.assertIneligible(facts, "single-parent squash")
+        facts = base_facts()
+        facts["before"] = OTHER
+        self.assertIneligible(facts, "more than one commit")
+        facts = base_facts()
+        del facts["commit"]
+        self.assertIneligible(facts, "single-parent squash")
+
+    def test_pull_request_linkage(self):
+        facts = base_facts()
+        facts["pulls"] = facts["pulls"][1:]
+        self.assertIneligible(facts, "0 merged develop pull requests")
+        facts = base_facts()
+        facts["pulls"].append(dict(facts["pulls"][0], number=9999))
+        self.assertIneligible(facts, "2 merged develop pull requests")
+        facts = base_facts()
+        facts["pulls"][0]["base_ref"] = "main"
+        self.assertIneligible(facts, "0 merged develop pull requests")
+        facts = base_facts()
+        facts["pulls"][0]["head_repo"] = "someone/tda-lib"
+        self.assertIneligible(facts, "not in this repository")
+        facts = base_facts()
+        facts["pulls"][0]["head_repo"] = None
+        self.assertIneligible(facts, "not in this repository")
+
+    def test_run_selection(self):
+        facts = base_facts()
+        facts["runs"] = [run for run in facts["runs"] if run["id"] != RUN]
+        self.assertIneligible(facts, "skipped")
+        facts = base_facts()
+        evidence_run(facts)["path"] = ".github/workflows/other.yml"
+        self.assertIneligible(facts, "skipped")
+        for status, conclusion in (("completed", "failure"), ("completed", "cancelled"),
+                                   ("in_progress", None), ("completed", "skipped")):
+            facts = base_facts()
+            evidence_run(facts).update(status=status, conclusion=conclusion)
+            self.assertIneligible(facts, "newest ci run on the final head")
+        facts = base_facts()
+        evidence_run(facts)["head_repository"] = "someone/tda-lib"
+        self.assertIneligible(facts, "head repository differs")
+        facts = base_facts()
+        for run in facts["runs"]:
+            run["event"] = "push"
+        self.assertIneligible(facts, "no ci pull_request run")
+
+    def test_superseded_by_a_newer_run(self):
+        facts = base_facts()
+        newer = dict(evidence_run(facts), id=RUN + 5, created_at="2026-12-11T15:13:00Z",
+                     updated_at="2026-12-11T15:13:05Z", status="completed", conclusion="cancelled")
+        facts["runs"].append(newer)
+        self.assertIneligible(facts, "completed/cancelled")
+        facts = base_facts()
+        newer = dict(evidence_run(facts), id=RUN + 5, created_at="2026-12-11T15:13:00Z",
+                     updated_at="2026-12-11T15:14:00Z")
+        facts["runs"].append(newer)
+        self.assertIneligible(facts, "another run")
+
+    def test_evidence_age(self):
+        facts = base_facts()
+        facts["now"] = "2026-12-12T15:12:49+00:00"
+        self.assertTrue(reuse.decide(facts, "enforce")["eligible"])
+        facts["now"] = "2026-12-12T15:12:50+00:00"
+        self.assertIneligible(facts, "older than 24 hours")
+        facts = base_facts()
+        facts["now"] = "2026-12-11T15:00:00+00:00"
+        self.assertIneligible(facts, "after the evaluation time")
+        facts = base_facts()
+        evidence_run(facts)["updated_at"] = "not a time"
+        self.assertIneligible(facts, "invalid timestamp")
+
+    def test_gate_job_and_attempt(self):
+        facts = base_facts()
+        facts["jobs"][0]["steps"][1]["conclusion"] = "skipped"
+        self.assertIneligible(facts, "full gate step was not run successfully (skipped)")
+        facts = base_facts()
+        facts["jobs"][0]["steps"].pop(1)
+        self.assertIneligible(facts, "0 steps")
+        facts = base_facts()
+        facts["jobs"][0]["steps"].append({"name": "Full gate (scripts/check.sh)", "conclusion": "success"})
+        self.assertIneligible(facts, "2 steps")
+        facts = base_facts()
+        facts["jobs"][0]["conclusion"] = "failure"
+        self.assertIneligible(facts, "job conclusion is failure")
+        facts = base_facts()
+        facts["jobs"] = []
+        self.assertIneligible(facts, "0 'check' jobs")
+        facts = base_facts()
+        facts["jobs"].append(dict(facts["jobs"][0], id=JOB + 1))
+        self.assertIneligible(facts, "2 'check' jobs")
+        facts = base_facts()
+        evidence_run(facts)["run_attempt"] = 2
+        self.assertIneligible(facts, "latest attempt")
+        facts = base_facts()
+        facts["log_job_id"] = JOB + 1
+        self.assertIneligible(facts, "another job")
+
+    def test_checkout_and_merge_commit(self):
+        facts = base_facts()
+        facts["checkout"] = None
+        self.assertIneligible(facts, "checkout line")
+        facts = base_facts()
+        facts["checkout"][1] = OTHER
+        self.assertIneligible(facts, "different pull request head")
+        facts = base_facts()
+        facts["checkout"][2] = OTHER
+        self.assertIneligible(facts, "develop moved")
+        facts = base_facts()
+        facts["merge_commit"] = None
+        self.assertIneligible(facts, "could not be resolved")
+        facts = base_facts()
+        facts["merge_commit"]["sha"] = OTHER
+        self.assertIneligible(facts, "could not be resolved")
+        facts = base_facts()
+        facts["merge_commit"]["parents"] = [HEAD, PARENT]
+        self.assertIneligible(facts, "other parents")
+        facts = base_facts()
+        facts["merge_commit"]["tree"] = OTHER
+        self.assertIneligible(facts, "checked tree differs")
+
+    def test_recorded_changed_base_case(self):
+        # #1467: the PR's last full gate checked a merge into 3917b60, but develop had moved
+        # to 1dd45e9 (#1466) before the squash, so its tree differs.
+        facts = base_facts()
+        facts["checkout"][2] = "3917b60460" + "0" * 30
+        facts["commit"]["tree"] = OTHER
+        self.assertIneligible(facts, "develop moved")
+
+    def test_decide_cli_matches_module(self):
+        with tempfile.TemporaryDirectory(prefix="reuse-decide-") as tmp:
+            path = Path(tmp) / "facts.json"
+            path.write_text(json.dumps(base_facts()), encoding="utf-8")
+            result = subprocess.run(["python3", "-I", str(HELPER), "decide", str(path), "enforce"],
+                                    capture_output=True, text=True, check=False)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(json.loads(result.stdout), reuse.decide(base_facts(), "enforce"))
+
+
+class CheckoutLineTests(unittest.TestCase):
+    def test_first_checkout_line_only(self):
+        lines = [
+            "2026-12-11T14:59:25.2485615Z You are in 'detached HEAD' state.",
+            f"2026-12-11T14:59:25.2508218Z HEAD is now at 89720b3 Merge {HEAD} into {PARENT}",
+            f"2026-12-11T15:00:00.0000000Z HEAD is now at abcdef0 Merge {OTHER} into {OTHER}",
+        ]
+        self.assertEqual(reuse.parse_checkout_line(lines), ("89720b3", HEAD, PARENT))
+        self.assertEqual(reuse.parse_checkout_line(iter(lines)), ("89720b3", HEAD, PARENT))
+
+    def test_non_merge_first_line_is_not_evidence(self):
+        lines = [
+            "2026-12-11T14:59:25Z HEAD is now at 89720b3 Some commit subject",
+            f"2026-12-11T14:59:26Z HEAD is now at 89720b3 Merge {HEAD} into {PARENT}",
+        ]
+        self.assertIsNone(reuse.parse_checkout_line(lines))
+        self.assertIsNone(reuse.parse_checkout_line([]))
+        self.assertIsNone(reuse.parse_checkout_line(
+            [f"HEAD is now at 89720b3 Merge {HEAD} into {PARENT} trailing"]))
+
+
+class RedirectTests(unittest.TestCase):
+    def follow(self, old, new):
+        handler = reuse.StripAuthorizationOnHostChange()
+        request = urllib.request.Request(old, headers={"Authorization": "Bearer secret"})
+        return handler.redirect_request(request, None, 302, "Found", {}, new)
+
+    def test_token_not_sent_to_log_storage(self):
+        redirected = self.follow("https://api.github.com/repos/a/b/actions/jobs/1/logs",
+                                 "https://results-receiver.example.net/log?sig=x")
+        self.assertIsNone(redirected.get_header("Authorization"))
+
+    def test_token_kept_on_same_host(self):
+        redirected = self.follow("https://api.github.com/repos/a/b/commits/abc",
+                                 "https://api.github.com/repositories/1/commits/abc")
+        self.assertEqual(redirected.get_header("Authorization"), "Bearer secret")
+
+
+def fixture_env():
+    env = {key: value for key, value in os.environ.items()
+           if key not in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE")}
+    env.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1",
+               GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@example.invalid",
+               GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@example.invalid")
+    return env
+
+
+class EvaluateTests(unittest.TestCase):
+    def run_evaluate(self, root, extra):
+        env = fixture_env()
+        env.update({
+            "GITHUB_OUTPUT": str(root / "output"),
+            "GITHUB_STEP_SUMMARY": str(root / "summary"),
+            "GITHUB_REPOSITORY": REPO,
+            "GITHUB_TOKEN": "",
+            "TDA_REUSE_MODE": "enforce",
+        })
+        env.update(extra)
+        result = subprocess.run(["python3", "-I", str(HELPER), "evaluate"], cwd=root, env=env,
+                                capture_output=True, text=True, check=False, timeout=120)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return result, dict(line.split("=", 1) for line in
+                            (root / "output").read_text(encoding="utf-8").splitlines())
+
+    def test_unreachable_api_fails_closed(self):
+        with tempfile.TemporaryDirectory(prefix="reuse-eval-") as tmp:
+            root = Path(tmp)
+            subprocess.run(["git", "init", "-q", "-b", "develop", "r"], cwd=root, env=fixture_env(), check=True)
+            repo = root / "r"
+            (repo / "a").write_text("a\n")
+            subprocess.run(["git", "add", "a"], cwd=repo, env=fixture_env(), check=True)
+            subprocess.run(["git", "commit", "-qm", "a"], cwd=repo, env=fixture_env(), check=True)
+            first = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo, env=fixture_env(),
+                                   capture_output=True, text=True, check=True).stdout.strip()
+            (repo / "a").write_text("b\n")
+            subprocess.run(["git", "commit", "-qam", "b"], cwd=repo, env=fixture_env(), check=True)
+            second = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo, env=fixture_env(),
+                                    capture_output=True, text=True, check=True).stdout.strip()
+            result, outputs = self.run_evaluate(repo, {
+                "GITHUB_EVENT_NAME": "push", "GITHUB_REF": "refs/heads/develop",
+                "GITHUB_SHA": second, "BEFORE": first,
+                "GITHUB_API_URL": "http://127.0.0.1:9",
+            })
+            self.assertEqual(outputs["eligible"], "false")
+            self.assertEqual(outputs["skip"], "false")
+            self.assertIn("evaluator error", outputs["reason"])
+            self.assertIn("skip=false", result.stdout)
+            self.assertIn("Develop push evidence reuse", (repo / "summary").read_text())
+
+    def test_pull_request_event_needs_no_network(self):
+        with tempfile.TemporaryDirectory(prefix="reuse-eval-") as tmp:
+            root = Path(tmp)
+            _, outputs = self.run_evaluate(root, {
+                "GITHUB_EVENT_NAME": "pull_request", "GITHUB_REF": "refs/pull/1/merge",
+                "GITHUB_SHA": SQUASH, "GITHUB_API_URL": "http://127.0.0.1:9",
+            })
+            self.assertEqual(outputs, {"eligible": "false", "skip": "false",
+                                       "evidence-run": "", "reason": "not a develop push"})
+
+
+class GitTreeFixtureTests(unittest.TestCase):
+    """The tree equality the decision relies on, with real commits."""
+
+    def git(self, repo, *args):
+        return subprocess.run(["git", *args], cwd=repo, env=fixture_env(), capture_output=True,
+                              text=True, check=True).stdout.strip()
+
+    def test_same_base_squash_equals_test_merge_and_changed_base_differs(self):
+        with tempfile.TemporaryDirectory(prefix="reuse-git-") as tmp:
+            repo = Path(tmp)
+            self.git(repo, "init", "-q", "-b", "develop")
+            (repo / "a").write_text("a\n")
+            (repo / "b").write_text("b\n")
+            self.git(repo, "add", "a", "b")
+            self.git(repo, "commit", "-qm", "base")
+            base = self.git(repo, "rev-parse", "HEAD")
+            self.git(repo, "switch", "-qc", "topic")
+            (repo / "a").write_text("a2\n")
+            self.git(repo, "commit", "-qam", "topic")
+            head = self.git(repo, "rev-parse", "HEAD")
+
+            # The PR job's test merge: head merged into the base it saw.
+            self.git(repo, "checkout", "-q", "--detach", base)
+            self.git(repo, "merge", "-q", "--no-ff", "-m", f"Merge {head} into {base}", head)
+            merge_tree = self.git(repo, "rev-parse", "HEAD^{tree}")
+            self.assertEqual(self.git(repo, "rev-list", "--parents", "-n", "1", "HEAD").split()[1:],
+                             [base, head])
+
+            # Squash onto the same base.
+            self.git(repo, "switch", "-q", "develop")
+            self.git(repo, "merge", "-q", "--squash", head)
+            self.git(repo, "commit", "-qm", "squash")
+            self.assertEqual(self.git(repo, "rev-parse", "HEAD^{tree}"), merge_tree)
+
+            # Squash after develop moved: a different tree, even with disjoint files.
+            self.git(repo, "reset", "-q", "--hard", base)
+            (repo / "b").write_text("b2\n")
+            self.git(repo, "commit", "-qam", "other")
+            self.git(repo, "merge", "-q", "--squash", head)
+            self.git(repo, "commit", "-qm", "squash after move")
+            self.assertNotEqual(self.git(repo, "rev-parse", "HEAD^{tree}"), merge_tree)
+
+
+def step_block(workflow, name):
+    marker = f"      - name: {name}\n"
+    start = workflow.index(marker)
+    end = workflow.find("\n      - name:", start + len(marker))
+    return workflow[start:] if end < 0 else workflow[start:end]
+
+
+class WorkflowWiringTests(unittest.TestCase):
+    SKIPPABLE = (
+        "Transient-artefact guard",
+        "Merge-conflict marker guard",
+        "No unmarked sorry/admit",
+        "No custom axiom/opaque/unsafe",
+        "Root aggregator imports-only",
+        "Guard self-tests (lexer, Lean-build hook, codex-chain cleanup)",
+    )
+
+    def setUp(self):
+        self.workflow = WORKFLOW.read_text(encoding="utf-8")
+        self.reuse = step_block(self.workflow, "Develop push evidence reuse")
+
+    def test_evaluator_step(self):
+        self.assertEqual(self.workflow.count("scripts/lib/develop-push-reuse.py"), 1)
+        self.assertLess(self.workflow.index("      - name: Detect build-relevant changes\n"),
+                        self.workflow.index("      - name: Develop push evidence reuse\n"))
+        self.assertLess(self.workflow.index("      - name: Develop push evidence reuse\n"),
+                        self.workflow.index("      - name: Transient-artefact guard\n"))
+        self.assertIn("id: reuse", self.reuse)
+        self.assertIn("if: github.event_name == 'push' && github.ref == 'refs/heads/develop'", self.reuse)
+        self.assertIn("continue-on-error: true", self.reuse)
+        self.assertIn("run: python3 scripts/lib/develop-push-reuse.py evaluate", self.reuse)
+        self.assertIn("GITHUB_TOKEN: ${{ github.token }}", self.reuse)
+        self.assertIn("BEFORE: ${{ github.event.before }}", self.reuse)
+        mode = re.search(r"TDA_REUSE_MODE: (\w+)", self.reuse)
+        self.assertIsNotNone(mode)
+        self.assertIn(mode.group(1), reuse.MODES)
+
+    def test_no_permission_change(self):
+        self.assertNotRegex(self.workflow, r"(?m)^\s*permissions:")
+
+    def test_skip_wiring(self):
+        skip = "steps.reuse.outputs.skip != 'true'"
+        for name in self.SKIPPABLE:
+            self.assertIn(skip, step_block(self.workflow, name), name)
+        gate = step_block(self.workflow, "Full gate (scripts/check.sh)")
+        self.assertIn("if: steps.changes.outputs.build == 'true' && " + skip, gate)
+        self.assertIn("bash scripts/check.sh", gate)
+        build = step_block(self.workflow, "Build only (full gate reused from the merged PR)")
+        self.assertIn("if: steps.changes.outputs.build == 'true' && steps.reuse.outputs.skip == 'true'", build)
+        self.assertIn("bash scripts/lean.sh lake build", build)
+        self.assertLess(self.workflow.index("      - name: Full gate (scripts/check.sh)\n"),
+                        self.workflow.index("      - name: Build only (full gate reused from the merged PR)\n"))
+        self.assertLess(self.workflow.index("      - name: Build only (full gate reused from the merged PR)\n"),
+                        self.workflow.index("      - name: Save TDA build cache\n"))
+        save = step_block(self.workflow, "Save TDA build cache")
+        self.assertNotIn("steps.reuse", save)
+        for name in ("Bootstrap with resource guard", "Restore TDA build cache",
+                     "TDA build cache compatibility", "Build with mathlib cache"):
+            self.assertNotIn("steps.reuse", step_block(self.workflow, name), name)
+
+    def test_gate_step_name_is_the_evidence_name(self):
+        self.assertIn(f"      - name: {reuse.GATE_STEP}\n", self.workflow)
+        self.assertIn(f"  {reuse.JOB_NAME}:\n", self.workflow)
+        self.assertIn(f"    name: {reuse.JOB_NAME}\n", self.workflow)
+
+    def test_guard_suite_runs_these_tests(self):
+        guards = (SOURCE / "scripts/test-guards.sh").read_text(encoding="utf-8")
+        self.assertIn("fenv python3 scripts/agent/test-develop-push-reuse.py", guards)
+
+
+if __name__ == "__main__":
+    unittest.main()
