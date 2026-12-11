@@ -38,10 +38,11 @@ import TDA.Persistence
 -- Or import TDA.Library for the seven ordinary library areas.
 ```
 
-`TDA.Library` loads the seven library areas; `import TDA` also loads standalone
-examples. See the [import guide](docs/api.md#entry-points) for the current checkout
-and the [v0.5.0 import guide](https://github.com/uda-lab/tda-lib/blob/v0.5.0/docs/api.md#entry-points)
-for that release's module boundaries.
+In this checkout, `TDA.Library` loads all eight ordinary library areas, including
+`TDA.Sheaf`. `import TDA` also loads standalone examples. See the
+[import guide](docs/api.md#entry-points) for module boundaries in this checkout and the
+[v0.5.0 import guide](https://github.com/uda-lab/tda-lib/blob/v0.5.0/docs/api.md#entry-points)
+for the published release.
 
 ## Documentation
 
@@ -80,8 +81,6 @@ Mathematical sources are listed separately in the
 [source register](docs/math/references.md).
 
 <a id="results-in-v010"></a>
-<a id="results-added-in-v020"></a>
-<a id="results-added-in-v030"></a>
 
 ## Release results
 
@@ -90,8 +89,6 @@ See the changelog entries for
 [v0.3.0](CHANGELOG.md#v030), [v0.4.0](CHANGELOG.md#v040) and
 [v0.5.0](CHANGELOG.md#v050), which link to the full published release notes.
 For current features, use the [guide by subject](docs/README.md).
-
-<a id="future-directions"></a>
 
 ## Further directions
 
