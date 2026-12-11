@@ -362,6 +362,9 @@ endpoint outside the support is zero over any ring; the converse requires a
 nontrivial ring. The comparison and morphism lemmas remain over fields.
 `Rectangle.diagonal_maps_eq_zero_iff` gives the exact endpoint-sensitive
 vanishing criterion for bounded rectangles over a field.
+`RectangleStabilityGeometry.reverse_value_of_alphaLE` bounds the reverse displacement
+of a selected endpoint by `(2n − 1)δ` from the endpoint-sum inequality and the forward
+bounds with budget `δ` at every other endpoint.
 For a field, a lattice `P : Type` and a finite indexed family of generators,
 `GeneratedUpsetResolution.term`, `differential` and `augmentation` construct the
 join-indexed projective resolution of its generated-upset support module.
@@ -1998,7 +2001,8 @@ proves `dE ≤ dI` without an attainment assumption.
 into an obstruction at that radius.
 `radius_le_coordinateInterleavingDistance_of_rank_violation` gives a non-strict
 lower bound; `radius_lt_coordinateInterleavingDistance_of_rank_violation` makes
-it strict for original finitely presented modules, using interleaving attainment.
+it strict for original finitely presented modules, using the presentations for
+pointwise finite dimensionality and for interleaving attainment.
 `rankErosion_zero_iff` concerns erosion at radius zero, not the equation that its
 infimum is zero, and makes no module-isomorphism claim. The current rank uses
 `Module.finrank`; its intended scope is finite-dimensional fibers, not arbitrary
@@ -2649,6 +2653,8 @@ Hessian includes both chain-rule terms. These are local results on the declared
 neighborhoods, not a claim of global smoothness at arbitrary pairing changes. See
 [local regularity](math/diagram-calculus.md) and
 [loss Hessians](math/sublevel-loss-hessians.md).
+`faceLossHessianCoefficient_symmetric` uses C² regularity through every ordered
+representative of the basepoint diagram to prove symmetry of the scattered coefficients.
 
 For general regularity, use `LocalCrDiagramLift r`, `DiagramContDiffAt r`,
 `CrThroughAllRepresentatives r` and the face-template APIs `fixedFaceLift_contDiffOn_cr`
@@ -2999,7 +3005,8 @@ exclusion. `runDegreeAtGrade` selects one degree in that same order;
 actual sublevel homology. `sublevelCoordinates` gives each class its unique
 coefficient vector, and `sublevelCoordinates_naturality` represents every
 inclusion by the executable `basisTransition` matrix, matching original birth
-indices across queries. `runCycleCoordinates` accepts arbitrary original-face F₂
+indices across queries. `basisTransition_comp` composes these matrices at ordered
+cuts for every input list. `runCycleCoordinates` accepts arbitrary original-face F₂
 vectors, checks that they are cycles in the selected degree and sublevel, and
 returns their coefficients in that query order. Its correctness theorem identifies
 the actual homology coordinates; zero and equality tests detect boundaries and
@@ -3286,6 +3293,14 @@ the vector space of morphisms; the hook-generator persistence module
 `H(M) = (homFunctor.obj M)` below is a different object, whose ordinary
 projective dimension is treated separately.
 
+Over a field and a finite partial order, `TwoInjectivePresentation.firstInjective` is the
+coordinate injective of a persistence module. For a pointwise finite-dimensional module, the
+first coordinate embedding is monic. Its categorical cokernel forms a pointwise short exact row
+(`cokernelRow`) and embeds in the second coordinate injective. Composing the cokernel projection
+with this second embedding gives the differential. `firstInjective_injective` and
+`secondInjective_injective` give injectivity of the objects, and `shortComplex_exact` gives
+exactness at the first injective.
+
 For an arbitrary field and a finite bounded lattice `S`, let `P = PairPoset S` and let
 `D(P) = maxComplementCard (S := P)`. Write `H(M) = (homFunctor.obj M)` and let `K(M)` be the
 actual categorical cokernel of the map induced by `homFunctor` on the two-injective differential.
@@ -3418,6 +3433,7 @@ survivors `PairSurvivor a b` are the subtype of generators other than `a` and `b
 original IDs. `reducedDifferential D a b`, `projection D a b`, `inclusion D a b` and
 `homotopy a b` (`H a = b`, zero elsewhere) are computable entry formulas, for instance
 `reducedDifferential D a b r s = D r s - D r b * D a s`;
+`reducedDifferential_eq_projection_mul_inclusion` gives `d' = p D i` when `D a b = 1`.
 `reducedDifferential_eq`, `projection_eq` and `inclusion_eq` identify them with
 `Q (D - D H D) J`, `Q (1 - D H)` and `(1 - H D) J` for every `D`. Under `D * D = 0` and
 `IsUnitPair D a b`, the five contraction identities are `reducedDifferential_sq_zero`
@@ -3738,9 +3754,12 @@ identify grade sublevels with the reducer's prefixes. `prefixHomologyEquiv` iden
 count of `diagram` with the right side of `matrixReductionTrace_originalHomologyMap_rank_formula`
 at the stages. Under `D * D = 0`, `StrictBoundary D`, `LowersDegree degree D` and
 `Monotone grade`, `rankOfStructureMap_eq_countP` states that the rank of the structure map
-`a ≤ b` of `sublevelHomologyPModule degree grade D p` is that slice count,
-`diagram_isPositive` holds, and `eq_diagram_of_rankCounts` states that `diagram` is the only
-positive diagram with these slice counts.
+`a ≤ b` of `sublevelHomologyPModule degree grade D p` is that slice count.
+`eq_diagram_of_rankCounts` gives uniqueness among positive diagrams with these slice counts
+under the same hypotheses. `diagram_isPositive` uses `StrictBoundary D` and `Monotone grade`.
+Both `Reduction.originalHomologyMap_rank_formula` and
+`Reduction.matrixReductionTrace_originalHomologyMap_rank_formula` apply at any natural
+prefix cuts `s ≤ t`, including cuts beyond the final face.
 
 For a finite linearly ordered carrier `ι : Type`, `reducerOccurrences` and `reducerDiagram` are
 the output on `reducerMatrix` with the transported degree and grade. For a filtered
@@ -4334,7 +4353,7 @@ indices satisfying `u i = x`, divided by `m` in `ℝ≥0∞`. The filter uses th
 
 `RipsSamplingConfidence` bounds the probability that an iid sample's canonical
 q-tame diagram differs from the diagram of its compact support. For a finite
-open `r/2`-net with `N` centers and minimum ball probability `β > 0`, the bound
+open `r/2`-net with `N` centers and minimum ball probability `β`, the bound
 is `P[dB(D(sample), D(support)) > 2r] ≤ N * (1 - β)^n`, for `n ≥ 1`, every
 coefficient field and every degree. `qTameSampleDiagram` uses the existing
 `Rips.Sample` range, identifying repeated draws while retaining essential bars.
@@ -4346,11 +4365,12 @@ two-Lipschitz stability gives measurability of the distance statistic.
 The order-free bounds use `qTameSampleDiagramOrderFree` for the sample. Their targets are
 `qTameLocallyFiniteDiagramOrderFree` on the whole space or the conull carrier, and
 `qTameCompactCarrierDiagramOrderFree` on compact support. These diagrams agree with their
-ordered counterparts for any supplied linear order. The whole-space, conull-carrier and
-compact-support inequalities each require `[MetricSpace X] [MeasurableSpace X] [BorelSpace X]
-[SecondCountableTopology X]`. The whole-space bound also requires `[Nonempty X]`. The
-conull-carrier bound requires `[Nonempty K]` on the carrier subtype, with measurability
-and full measure supplied separately. In the compact-support bound, second countability
+ordered counterparts for any supplied linear order. The whole-space and conull-carrier
+inequalities use `[MetricSpace X] [MeasurableSpace X] [BorelSpace X]`. They require
+total boundedness and nonemptiness of the whole space and the carrier subtype, respectively.
+The conull-carrier bound takes measurability and full measure of the carrier. The
+compact-support bound and the event measurability API also require
+`[SecondCountableTopology X]`. In the compact-support bound, second countability
 gives conull support and the nonempty center family gives a point of the support.
 All versions use a field and a finite nonempty center index type. The ordered versions
 and the named measurability theorem use `[LinearOrder X]`. The order-free inequalities
@@ -4623,6 +4643,8 @@ in a general pseudometric ambient.
 `TDA.Persistence.TotalPersistence` and `TDA.Persistence.TotalPersistenceRipsCech` define total
 persistence, finite-bar face-count bounds, and size-dependent Rips and Čech consequences; their
 worked fixtures are in `TDA.Persistence.TotalPersistenceRipsCechExamples`.
+`totalPersistence_le_card_mul_pow` bounds the sum of the `p`-th powers by the finite
+occurrence count times `M ^ p` for a real cap `M` on every absolute finite bar length.
 `TDA.Persistence.TotalPersistenceRegularity` gives total persistence on an ordered
 presentation (`totalPersistence_orderedQ`, for a nonzero exponent) and proves that for an even
 positive exponent it is `Cʳ` through every ordered presentation
@@ -4640,8 +4662,10 @@ consumers; their fixtures are in `TDA.Simplicial.ConeExamples` and
 `TDA.Persistence.FiniteMatchingCost` defines `finiteFirstOrderMatchingCost` from the
 existing real `OccurrenceMatching.totalFiniteCost`: paired points use the birth–death
 L∞ norm, and every unmatched occurrence costs |death−birth|/2. Finite occurrence types
-retain repeated values; the PD interpretation requires birth < death and no essential
-part. The supporting real-cost algebra needs no positivity hypothesis.
+retain repeated values; the PD interpretation uses points with birth < death and
+works with the finite part. `OccurrenceMatching.norm_featureSum_sub_le` bounds the
+difference of two additive feature sums by `L` times the matching cost from the
+pair and diagonal estimates on positive finite points.
 
 The feasible matching family is finite and nonempty. The API proves attainment,
 nonnegativity, candidate upper bounds, universal lower bounds, exact empty-input
@@ -4704,19 +4728,22 @@ These remain the existing finite-part costs; no essential p-cost is introduced.
 Equal essential cardinalities alone do not suffice.
 `CechFinitePBottleneckUniformLimit` derives the corresponding bounds and uniform
 limits for `dgm k (Cech.filter a) n`, n≥1, on a fixed finite label type
-under a same-label displacement budget R≥0. The total finite count is bounded
-automatically by twice choose(card V,n+2), and both essential parts vanish. The ambient
+under a same-label displacement budget `R`. The two pointwise error bounds derive
+`0 ≤ R` from the displacement premise. The uniform-limit theorems take `0 ≤ R` as a
+premise for the budget class. The total finite count is bounded by twice choose(card V,n+2),
+and both essential parts vanish. The ambient
 pseudometric space may be arbitrary; these are infimal-radius sublevel diagrams,
 with the existing proper-space specialization identifying closed Čech nerves.
 Empty and repeated labels remain allowed.
 `CechEssentialBirth` identifies the entire essential multiset of a nonempty Čech H₀ diagram as `{0}`, through the nonzero rank of a vertex
 inclusion. `CechFinitePBottleneckAllDegrees` then supplies both error bounds
 and both literal input-uniform limits for every natural degree, including H₀.
-It derives equality of the essential multisets, the finite-count bound and the
-full bottleneck bound from displacement alone, with empty labels and R=0
-included. The birth-zero argument uses the library's empty negative tail;
-the proper-space closed-nerve comparison is for nonnegative radii. These
-real-parameter results leave the H₀ logarithmic left-tail obstruction intact.
+The error bounds derive equality of the essential multisets, the finite-count
+bound and the full bottleneck bound from the displacement premise alone.
+The uniform-limit theorems take a nonnegative budget for the whole class.
+The bounds and limits include empty labels and `R = 0`. The birth-zero argument uses the
+library's empty negative tail. The proper-space closed-nerve comparison is for nonnegative
+radii. These real-parameter results leave the H₀ logarithmic left-tail obstruction intact.
 `FinitePMatchingCostComparison` proves, for real 1≤r≤s,
 dₛ≤dᵣ≤N^(1/r−1/s)dₛ for both optimized matching and real-plan costs, and
 their antitonicity on [1,∞). N counts both occurrence families, including empty
@@ -4899,8 +4926,12 @@ arctan image bounds against the finite first-order matching cost and count-times
 `PersistenceImage.finiteDiagramImage` applies the Gaussian image to a diagram's finite
 occurrences, retaining multiplicity and omitting essential bars. For positive diagrams
 with finite full bottleneck β, its pixel ℓ¹ error is at most C (N_D+N_E) β, where N_D,N_E
-count finite occurrences and C is the existing PI coefficient. The finite bottleneck
-condition is explicit because `ENNReal.toReal ⊤ = 0`.
+count finite occurrences and C is the existing PI coefficient.
+`PersistenceImage.norm_finiteDiagramImage_sub_le_card_mul_bottleneck` uses positive
+bandwidth, a bundled weight, and measurable, pairwise disjoint pixels.
+`WeightedKernel.norm_diagramGaussianFeature_sub_le_finiteFirstOrderMatchingCost` uses
+a bundled weight and positive diagrams to bound the second-level feature distance by
+the finite first-order matching cost times `stabilityConstant σ A B / |τ|`.
 
 `Rips.norm_finiteDiagramImage_sub_le_pairwiseDiscrepancy` specializes this to Rips
 diagrams in every degree: error ≤ C (N_D+N_E) δ for maximum pairwise metric discrepancy δ.
@@ -4921,8 +4952,10 @@ constant. No bandwidth sign hypothesis is assumed. See
 same consumers for Čech diagrams of labelled configurations `p q : V → X` in one
 pseudometric space. `Cech.bottleneck_dgm_lt_top` and
 `Cech.toReal_bottleneck_dgm_le_displacement` bound the full bottleneck by the same-label
-displacement δ. The embedding, second-level Gaussian feature, kernel-value and finite-part
-image differences are bounded by the corresponding constant times `(N_p+N_q) δ`, with
+displacement δ. `Cech.norm_diagramGaussianFeature_sub_le_displacement` takes a bundled
+weight and bounds the second-level Gaussian feature difference by
+`stabilityConstant σ A B / |τ|` times `(N_p+N_q) δ`. The embedding, kernel-value and
+finite-part image differences use their corresponding constants times `(N_p+N_q) δ`, with
 arctan specializations for the embedding, kernel-value and image bounds. No label metric or
 distance compatibility is assumed; only the image items carry `0 < σ`. See
 [the Čech compositions](math/cech-weighted-kernel-images.md).

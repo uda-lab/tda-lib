@@ -139,7 +139,7 @@ Only positive finite birth–death pairs are required to satisfy the pointwise e
 No optimal matching, Gaussian estimate or transport-distance theorem is assumed. -/
 theorem norm_featureSum_sub_le {E : Type*} [NormedAddCommGroup E]
     (M : OccurrenceMatching I J PEmpty.{1} PEmpty.{1})
-    (F : ℝ × ℝ → E) (L : ℝ) (_hL : 0 ≤ L)
+    (F : ℝ × ℝ → E) (L : ℝ)
     (hpair : ∀ p q : ℝ × ℝ, p.1 < p.2 → q.1 < q.2 →
       ‖F p - F q‖ ≤ L * ‖p - q‖)
     (hdiag : ∀ p : ℝ × ℝ, p.1 < p.2 → ‖F p‖ ≤ L * (diagonalCost p).toReal)

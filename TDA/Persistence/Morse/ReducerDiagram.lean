@@ -341,14 +341,13 @@ theorem rankOfStructureMap_eq_countP (hD2 : D * D = 0) (hstrict : StrictBoundary
   change Module.finrank k (LinearMap.range (sublevelHomologyMap degree grade D p hab)) = _
   rw [finrank_range_sublevelHomologyMap_eq hD2 h.1 h.2.1 h.2.2.1 h.2.2.2.2.1 hgrade p hab]
   exact matrixReductionTrace_originalHomologyMap_rank_formula degree D hD2 hstrict hdegree p _ _
-    (stage_mono grade hab) (stage_le grade b)
+    (stage_mono grade hab)
 
-/-- Under the same hypotheses, every point of `diagram` has birth strictly below death. -/
-theorem diagram_isPositive (hD2 : D * D = 0) (hstrict : StrictBoundary D)
-    (hdegree : LowersDegree degree D) (hgrade : Monotone grade) (p : ℕ) :
+/-- A strictly upper triangular input and monotone grades give positive diagram points. -/
+theorem diagram_isPositive (hstrict : StrictBoundary D) (hgrade : Monotone grade) (p : ℕ) :
     (diagram degree grade D p).IsPositive := by
   have hR : StrictBoundary (reduced D) :=
-    (matrixReductionTrace_normalForm_input degree D hD2 hstrict hdegree).2.2.2.1
+    reduced_strict D _ _ hstrict (traceChange_isUpperTriangular _) (replay_eq_mul_traceChange _ _)
   intro q hq
   dsimp only [diagram] at hq
   obtain ⟨o, ho, rfl⟩ := Multiset.mem_map.mp hq
@@ -375,7 +374,7 @@ theorem eq_diagram_of_rankCounts (hD2 : D * D = 0) (hstrict : StrictBoundary D)
       E.points.countP (fun q => q.1 ≤ a ∧ (b : WithTop ℤ) < q.2) =
         rankOfStructureMap (sublevelHomologyPModule degree grade D p) hab) :
     E = diagram degree grade D p :=
-  Diagram.eq_of_sliceCounts_eq hE (diagram_isPositive hD2 hstrict hdegree hgrade p)
+  Diagram.eq_of_sliceCounts_eq hE (diagram_isPositive hstrict hgrade p)
     fun a b hab =>
       (h a b hab).trans (rankOfStructureMap_eq_countP hD2 hstrict hdegree hgrade p hab)
 
@@ -414,8 +413,7 @@ theorem rankOfStructureMap_eq_countP_reducerDiagram
 /-- For a filtered differential over a field, `reducerDiagram` is positive. -/
 theorem reducerDiagram_isPositive (hD : IsFilteredDifferential degree grade D) (p : ℕ) :
     (reducerDiagram degree grade D p).IsPositive :=
-  diagram_isPositive (reducerMatrix_sq_zero hD) (strictBoundary_reducerMatrix hD)
-    (lowersDegree_reducerMatrix hD) (monotone_grade degree grade) p
+  diagram_isPositive (strictBoundary_reducerMatrix hD) (monotone_grade degree grade) p
 
 /-- **The reducer diagram is the diagram of the ranks.** For a filtered differential over a
 field, a positive diagram whose slice counts are the ranks of the degree-`p` grade-sublevel

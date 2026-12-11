@@ -1,4 +1,4 @@
-import TDA.Persistence.CechPersistenceImage
+import TDA.Persistence
 import TDA.Persistence.CechStabilityExamples
 import TDA.Filtration.CechExamples
 import TDA.Filtration.CechDisplacementExamples
@@ -68,6 +68,15 @@ theorem kernel_arctan (n : ℕ) (D : Diagram ℝ) :
   rw [displacement_eq, mul_one] at h
   convert h using 2
   norm_num
+
+example {A B : ℝ} (w : Weight A B) :
+    ‖WeightedKernel.diagramGaussianFeature 2 3 w (dgm ℚ (Cech.filter p) 0) -
+        WeightedKernel.diagramGaussianFeature 2 3 w (dgm ℚ (Cech.filter q) 0)‖ ≤
+      WeightedKernel.stabilityConstant 2 A B / |3| *
+        ((Fintype.card (dgm ℚ (Cech.filter p) 0).finiteOccurrences +
+          Fintype.card (dgm ℚ (Cech.filter q) 0).finiteOccurrences : ℕ) : ℝ) := by
+  simpa only [displacement_eq, mul_one] using
+    Cech.norm_diagramGaussianFeature_sub_le_displacement ℚ p q 0 2 3 w
 
 end MovedPoint
 

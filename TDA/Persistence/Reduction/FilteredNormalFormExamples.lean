@@ -1,4 +1,4 @@
-import TDA.Persistence.Reduction.FilteredNormalForm
+import TDA.Persistence
 
 /-! Small boundary matrices exercising the filtered normal-form contract. -/
 
@@ -44,7 +44,7 @@ private theorem empty_homology_map_rank (degree : Fin 0 → ℕ) (p : ℕ) :
   have h := matrixReductionTrace_normalForm_input degree emptyBoundary empty_square
     empty_strict (empty_degree degree)
   have hr := originalHomologyMap_rank_formula degree emptyBoundary _ _ _
-    empty_square h.1 h.2.1 h.2.2.1 h.2.2.2.2.1 p 0 0 (le_refl 0) (le_refl 0)
+    empty_square h.1 h.2.1 h.2.2.1 h.2.2.2.2.1 p 0 0 (le_refl 0)
   simpa [deathSurvivorFinset, essentialSurvivorFinset] using hr
 
 private def zeroMixed : Matrix (Fin 3) (Fin 3) ℚ := 0
@@ -81,6 +81,32 @@ private theorem zeroMixed_mixed_essential_counts :
     ext i
     fin_cases i <;> simp [essentialSurvivorFinset, zeroMixed_all_essential, mixedDegree]
   simp [h0, h2]
+
+private example :
+    let h := matrixReductionTrace_normalForm_input mixedDegree zeroMixed zeroMixed_square
+      zeroMixed_strict zeroMixed_degree
+    let ops := matrixReductionTrace zeroMixed
+    Module.finrank ℚ (LinearMap.range
+      (originalHomologyMap mixedDegree zeroMixed (replay zeroMixed ops)
+        (traceChange ops) (traceChangeInv ops) zeroMixed_square h.1 h.2.1 h.2.2.1
+        h.2.2.2.2.1 0 3 4)) = 2 := by
+  have hr := matrixReductionTrace_originalHomologyMap_rank_formula mixedDegree zeroMixed
+    zeroMixed_square zeroMixed_strict zeroMixed_degree 0 3 4 (by decide)
+  have hR : replay zeroMixed (matrixReductionTrace zeroMixed) = zeroMixed := by
+    rw [replay_eq_mul_traceChange]
+    simp [zeroMixed]
+  have hd : (deathSurvivorFinset mixedDegree zeroMixed 0 3 4).card = 0 := by
+    classical
+    have he : deathSurvivorFinset mixedDegree zeroMixed 0 3 4 = ∅ := by
+      ext i
+      fin_cases i <;> simp [deathSurvivorFinset]
+    simp [he]
+  have hcount : (deathSurvivorFinset mixedDegree (replay zeroMixed
+      (matrixReductionTrace zeroMixed)) 0 3 4).card +
+      (essentialSurvivorFinset mixedDegree (replay zeroMixed
+        (matrixReductionTrace zeroMixed)) 0 3).card = 2 := by
+    rw [hR, hd, zeroMixed_mixed_essential_counts.1, zero_add]
+  exact hr.trans hcount
 
 private example :
     let ops := matrixReductionTrace zeroMixed

@@ -15,6 +15,58 @@ cross-version compatibility promise.
 - The source register maps Bjerkevik's rectangle Hom, Hall, matching and sharpness results
   to their finite bounded Lean counterparts.
 
+**Persistence migration from v0.5.0**
+
+- `RectangleStabilityGeometry.reverse_value_of_alphaLE` takes the selected endpoint `j`
+  immediately after `δ`. Pass `fun i _ => hf i` for an old forward bound `hf`, and convert
+  the old `ha : alphaLE R S` to the endpoint-sum inequality with
+  `ha.elim le_of_lt (fun h => h.1.le)`.
+- For `Cech.finitePMatchingCost_dgm_abs_sub_bottleneck_le_uniformBound` and
+  `Cech.finitePBoundaryTransportCost_dgm_abs_sub_bottleneck_le_uniformBound`, and for
+  `Cech.finitePMatchingCost_dgm_abs_sub_bottleneck_le_uniformBound_allDegrees` and
+  `Cech.finitePBoundaryTransportCost_dgm_abs_sub_bottleneck_le_uniformBound_allDegrees`,
+  drop `hR : 0 ≤ R` before the displacement bound.
+- For explicit `@Rips.measure_bottleneck_qTameSampleDiagram_gt_le` and
+  `@Rips.measure_bottleneck_qTameSampleDiagram_carrier_gt_le` calls, drop the
+  `SecondCountableTopology X` instance after `BorelSpace X`. The order-free variants
+  `Rips.measure_bottleneck_qTameSampleDiagramOrderFree_gt_le` and
+  `Rips.measure_bottleneck_qTameSampleDiagramOrderFree_carrier_gt_le` likewise use
+  the metric and Borel structure.
+- For `PersistenceImage.norm_finiteDiagramImage_sub_le_card_mul_bottleneck`,
+  `WeightedKernel.norm_diagramGaussianFeature_sub_le_finiteFirstOrderMatchingCost` and
+  `Cech.norm_diagramGaussianFeature_sub_le_displacement`, pass the bundled weight
+  directly in place of the old argument sequence `hA hB w`.
+- For `faceLossHessianCoefficient_symmetric`, drop `(U := …)` if supplied and remove
+  the two arguments for basepoint membership and ordering equivalence before the loss.
+  In explicit `@` calls, remove the set argument as well.
+- For `totalPersistence_le_card_mul_pow`, drop the final proof `0 ≤ M`.
+- For `Reduction.originalHomologyMap_rank_formula` and
+  `Reduction.matrixReductionTrace_originalHomologyMap_rank_formula`, drop the final
+  proof `t ≤ m`.
+- For `Reduction.FiniteInput.basisTransition_comp`, drop the validity proof after the
+  input list.
+- For `OccurrenceMatching.norm_featureSum_sub_le`, drop the proof `0 ≤ L` after `L`.
+- For `Morse.Cancellation.reducedDifferential_eq_projection_mul_inclusion`, pass
+  `hp.coeff` in place of the old `hp : IsUnitPair D a b`.
+- For `Morse.ReducerDiagram.diagram_isPositive`, pass `hstrict hgrade p` in place
+  of `hD2 hstrict hdegree hgrade p`.
+- `TwoInjectivePresentation` works over finite partial orders. For explicit `@` calls
+  below, replace the `Lattice S` instance with `PartialOrder S` and keep `Finite S`.
+  - In `firstInjective`, `firstEmbedding`, `quotient`, `quotientProjection` and
+    `secondInjective`, this is the only instance-slot change.
+  - In `quotientProjection_surjective`, `quotient_finiteDimensional`, `secondEmbedding`,
+    `differential`, `differential_eq`, `firstEmbedding_comp_differential`,
+    `firstEmbedding_comp_differential_assoc`, `firstInjective_injective`,
+    `secondInjective_injective`, `firstEmbedding_mono`, `secondEmbedding_mono`,
+    `firstEmbedding_π`, `firstEmbedding_π_assoc`, `firstEmbedding_π_app_val`,
+    `cokernelRow`, `range_firstEmbedding_eq_ker_differential`, `shortComplex`
+    and `shortComplex_exact`, also remove the `OrderBot S` and `OrderTop S` slots
+    immediately after `Finite S`.
+- For explicit `@radius_lt_coordinateInterleavingDistance_of_rank_violation` calls,
+  drop the two pointwise `FiniteDimensional` instances between the radius and the
+  finite presentations.
+
+
 - `kernelSuppliedGrades` enumerates the supplied rational α grade table for kernel
   evaluation. `kernelSuppliedGrades_eq_suppliedGrades` identifies it with `suppliedGrades`.
 - `VertexMap.ofFaceImage` and `contiguous_iff_faceImage_union` use the caller's decidable

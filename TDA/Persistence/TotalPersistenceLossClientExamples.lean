@@ -1,6 +1,4 @@
-import TDA.Persistence.TotalPersistenceRegularity
-import TDA.Persistence.SublevelLossDerivative
-import TDA.Filtration.CompatibleOrderExistence
+import TDA.Persistence
 
 /-!
 # Client statements for total persistence as a differentiable loss
@@ -39,5 +37,14 @@ theorem squaredTotalPersistence_orderedQ (m n : ℕ)
       ∑ i : Fin m, ((z.1 i).2 - (z.1 i).1) ^ 2 := by
   rw [TDA.Persistence.totalPersistence_orderedQ (by decide)]
   exact Finset.sum_congr rfl fun i _ => sq_abs _
+
+example (b : ℝ) :
+    let D : Diagram ℝ := orderedQ 0 1 (Fin.elim0, fun _ => b)
+    D.totalPersistence 3 ≤ Fintype.card D.finiteOccurrences * (-1 : ℝ) ^ 3 := by
+  intro D
+  apply totalPersistence_le_card_mul_pow D 3 (-1)
+  intro x hx
+  have h : finitePart D.points = 0 := by simp [D, finitePart_orderedQ]
+  simpa [h] using hx
 
 end TDA.Persistence.TotalPersistenceLossClientExamples

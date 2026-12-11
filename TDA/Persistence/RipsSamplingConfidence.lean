@@ -154,7 +154,7 @@ theorem finiteCoverMass_ball_pos [MeasurableSpace X]
 diagram. The finite minimum and subtraction are in `ℝ≥0∞`; hence subtraction
 is truncated and the minimum is explicitly bounded by one. -/
 theorem measure_bottleneck_qTameSampleDiagram_gt_le
-    [MeasurableSpace X] [BorelSpace X] [SecondCountableTopology X] [Nonempty X]
+    [MeasurableSpace X] [BorelSpace X] [Nonempty X]
     (μ : ProbabilityMeasure X) (k : Type v) [Field k]
     (hX : TotallyBounded (Set.univ : Set X)) (hn : 0 < n) (degree : ℕ)
     {C : Type*} [Fintype C] [Nonempty C] (c : C → X) {r : ℝ} (hr : 0 < r)
@@ -210,7 +210,7 @@ the measure of the strict diagram-distance exceedance set is bounded by the miss
 estimate. For a positive sample size and a second-countable Borel metric ambient space,
 `measurableSet_bottleneck_qTameSampleDiagram_gt` gives measurability on the full tuple space. -/
 theorem measure_bottleneck_qTameSampleDiagram_carrier_gt_le
-    [MeasurableSpace X] [BorelSpace X] [SecondCountableTopology X]
+    [MeasurableSpace X] [BorelSpace X]
     (μ : ProbabilityMeasure X) (k : Type v) [Field k]
     {K : Set X} [Nonempty K] (hK : TotallyBounded (Set.univ : Set K))
     (hKm : MeasurableSet K) (hfull : (μ : Measure X) K = 1)
@@ -319,7 +319,7 @@ theorem qTameCompactCarrierDiagramOrderFree_eq (k : Type v) [Field k] (K : Set X
 omit [LinearOrder X] in
 /-- The finite iid confidence bound on a totally bounded metric space with no order. -/
 theorem measure_bottleneck_qTameSampleDiagramOrderFree_gt_le
-    [MeasurableSpace X] [BorelSpace X] [SecondCountableTopology X] [Nonempty X]
+    [MeasurableSpace X] [BorelSpace X] [Nonempty X]
     (μ : ProbabilityMeasure X) (k : Type v) [Field k]
     (hX : TotallyBounded (Set.univ : Set X)) (hn : 0 < n) (degree : ℕ)
     {C : Type*} [Fintype C] [Nonempty C] (c : C → X) {r : ℝ} (hr : 0 < r)
@@ -337,7 +337,7 @@ omit [LinearOrder X] in
 /-- The finite iid confidence bound for ambient draws from a full-measure totally bounded
 carrier, on a metric space with no order. -/
 theorem measure_bottleneck_qTameSampleDiagramOrderFree_carrier_gt_le
-    [MeasurableSpace X] [BorelSpace X] [SecondCountableTopology X]
+    [MeasurableSpace X] [BorelSpace X]
     (μ : ProbabilityMeasure X) (k : Type v) [Field k]
     {K : Set X} [Nonempty K] (hK : TotallyBounded (Set.univ : Set K))
     (hKm : MeasurableSet K) (hfull : (μ : Measure X) K = 1)

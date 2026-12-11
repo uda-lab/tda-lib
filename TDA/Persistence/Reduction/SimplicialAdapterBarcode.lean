@@ -105,7 +105,7 @@ theorem facePrefixHomology_rank (e : CompatibleOrder f) (p : ℕ)
     (faceBoundaryMatrix k e) (reducedFaceBoundary k e)
     (faceReductionChange k e) (faceReductionChangeInv k e)
     hSquareZero hReducedEq hChange hLowersDegree
-    hDistinctPivots p s.val t.val hst (by omega)
+    hDistinctPivots p s.val t.val hst
 
 /-- The reducer's occurrence multiset is the canonical barcode of prefix simplicial homology. The comparison uses every structure-map rank. -/
 theorem facePivotBarcode_eq_facePrefixBarcode

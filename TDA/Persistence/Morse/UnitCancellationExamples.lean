@@ -1,4 +1,4 @@
-import TDA.Persistence.Morse.UnitCancellation
+import TDA.Persistence
 
 /-!
 # Fixtures for one equal-grade unit cancellation
@@ -311,5 +311,12 @@ theorem zD_negative_reduced_sq_ne_zero :
 theorem zD_negative_homotopy_identity_fails :
     1 - inclusion zD 0 3 * projection zD 0 3 ≠ zD * homotopy 0 3 + homotopy 0 3 * zD := by
   decide +kernel
+
+example :
+    let D : Matrix (Fin 2) (Fin 2) (ZMod 2) := 1
+    reducedDifferential D 0 0 = projection D 0 0 * D * inclusion D 0 0 := by
+  intro D
+  apply reducedDifferential_eq_projection_mul_inclusion
+  simp [D]
 
 end TDA.Persistence.Morse.UnitCancellationExamples

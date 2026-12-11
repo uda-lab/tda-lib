@@ -345,7 +345,7 @@ theorem originalHomologyMap_rank_formula (degree : Fin m → ℕ)
     (hD2 : D * D = 0) (hR : R = D * V)
     (hcert : TraceChangeCertificate degree V W)
     (hRdegree : LowersDegree degree R)
-    (hpiv : DistinctPivots R) (p s t : ℕ) (hst : s ≤ t) (_ht : t ≤ m) :
+    (hpiv : DistinctPivots R) (p s t : ℕ) (hst : s ≤ t) :
     Module.finrank k (LinearMap.range
       (originalHomologyMap degree D R V W hD2 hR hcert hRdegree hpiv p s t)) =
       (deathSurvivorFinset degree R p s t).card +
@@ -359,7 +359,7 @@ theorem matrixReductionTrace_originalHomologyMap_rank_formula
     (degree : Fin m → ℕ) (D : Matrix (Fin m) (Fin m) k)
     (hD2 : D * D = 0) (hstrict : StrictBoundary D)
     (hdegree : LowersDegree degree D)
-    (p s t : ℕ) (hst : s ≤ t) (ht : t ≤ m) :
+    (p s t : ℕ) (hst : s ≤ t) :
     let ops := matrixReductionTrace D
     let R := replay D ops
     let V := traceChange ops
@@ -376,7 +376,7 @@ theorem matrixReductionTrace_originalHomologyMap_rank_formula
   dsimp only
   have h := matrixReductionTrace_normalForm_input degree D hD2 hstrict hdegree
   exact originalHomologyMap_rank_formula degree D _ _ _ hD2 h.1 h.2.1
-    h.2.2.1 h.2.2.2.2.1 p s t hst ht
+    h.2.2.1 h.2.2.2.2.1 p s t hst
 
 theorem originalHomologyMap_id (degree : Fin m → ℕ)
     (D R V W : Matrix (Fin m) (Fin m) k)

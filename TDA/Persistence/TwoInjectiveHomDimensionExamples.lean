@@ -1,4 +1,4 @@
-import TDA.Persistence.TwoInjectiveHomDimension
+import TDA.Persistence
 
 /-!
 # Examples for the actual two-injective Hom sequence
@@ -23,6 +23,71 @@ open TwoInjectiveHomDimension
 open scoped ZeroObject
 
 noncomputable section
+
+/-- A finite fork has two incomparable arms with no common upper bound. -/
+private inductive ForkPoint
+  | bottom
+  | left
+  | right
+  deriving DecidableEq
+
+private instance : Fintype ForkPoint where
+  elems := {ForkPoint.bottom, ForkPoint.left, ForkPoint.right}
+  complete := by
+    intro x
+    cases x <;> simp
+
+private def forkLE (a b : ForkPoint) : Prop := a = .bottom ∨ a = b
+
+private instance : LE ForkPoint := ⟨forkLE⟩
+
+private instance : PartialOrder ForkPoint where
+  le_refl a := Or.inr rfl
+  le_trans a b c hab hbc := by
+    rcases hab with hab | hab
+    · subst a
+      exact Or.inl rfl
+    · rcases hbc with hbc | hbc
+      · exact Or.inl (hab.trans hbc)
+      · exact Or.inr (hab.trans hbc)
+  le_antisymm a b hab hba := by
+    rcases hab with hab | hab
+    · subst a
+      rcases hba with hba | hba
+      · exact hba.symm
+      · exact hba.symm
+    · exact hab
+
+example (x : ForkPoint) :
+    ¬ (ForkPoint.left ≤ x ∧ ForkPoint.right ≤ x) := by
+  cases x <;> simp [LE.le, forkLE]
+
+/-- A nonzero constant module on the finite fork, whose arms have no join. -/
+private abbrev forkScalarLine : PModule ℚ ForkPoint :=
+  (Functor.const ForkPoint).obj (ModuleCat.of ℚ ℚ)
+
+private instance forkScalarLine_finiteDimensional (p : ForkPoint) :
+    FiniteDimensional ℚ (forkScalarLine.obj p) := by
+  change FiniteDimensional ℚ ℚ
+  infer_instance
+
+example :
+    ∃ x : forkScalarLine.obj ForkPoint.bottom, x ≠ 0 := by
+  change ∃ x : ℚ, x ≠ 0
+  exact ⟨1, one_ne_zero⟩
+
+/-- All three presentation conclusions hold for a nonzero pointwise
+finite-dimensional module over a finite partial order without joins. -/
+example :
+    Injective (firstInjective forkScalarLine) ∧
+      Injective (secondInjective forkScalarLine) ∧
+      (shortComplex forkScalarLine).Exact :=
+  ⟨firstInjective_injective _, secondInjective_injective _, shortComplex_exact _⟩
+
+example :
+    (shortComplex
+      (TDA.Persistence.RankResolutionDegreeTwo.finiteModule (k := ℚ))).Exact :=
+  shortComplex_exact _
 
 private abbrev H (k : Type u) [Field k] (S : Type) [Lattice S] [Finite S] :=
   homFunctor (k := k) (S := S)

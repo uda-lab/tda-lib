@@ -350,7 +350,7 @@ theorem comparison_app_val {n : ℕ} {k : Type u} [Field k]
 
 private theorem sum_erase_bound {ι : Type*} [Fintype ι] [DecidableEq ι]
     (r s : ι → ℝ) (δ : ℝ)
-    (hf : ∀ i, s i ≤ r i + δ) (j : ι) :
+    (j : ι) (hf : ∀ i, i ≠ j → s i ≤ r i + δ) :
     (∑ i ∈ Finset.univ.erase j, (s i - r i)) ≤
       ((Fintype.card ι : ℝ) - 1) * δ := by
   let t : Finset ι := Finset.univ.erase j
@@ -360,7 +360,7 @@ private theorem sum_erase_bound {ι : Type*} [Fintype ι] [DecidableEq ι]
     (∑ i ∈ t, (s i - r i)) ≤ ∑ _i ∈ t, δ := by
       apply Finset.sum_le_sum
       intro i hi
-      linarith [hf i]
+      linarith [hf i (Finset.mem_erase.mp hi).1]
     _ = ((Fintype.card ι : ℝ) - 1) * δ := by
       simp only [Finset.sum_const, nsmul_eq_mul]
       rw [ht]
@@ -371,11 +371,11 @@ private theorem sum_erase_bound {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 private theorem sum_reverse_bound {ι : Type*} [Fintype ι] [DecidableEq ι]
     (r s : ι → ℝ) (δ : ℝ)
-    (hf : ∀ i, s i ≤ r i + δ)
-    (ha : ∑ i, r i ≤ ∑ i, s i) (j : ι) :
+    (j : ι) (hf : ∀ i, i ≠ j → s i ≤ r i + δ)
+    (ha : ∑ i, r i ≤ ∑ i, s i) :
     r j ≤ s j + ((Fintype.card ι : ℝ) - 1) * δ := by
   let t : Finset ι := Finset.univ.erase j
-  have hrest := sum_erase_bound r s δ hf j
+  have hrest := sum_erase_bound r s δ j hf
   have htotal : 0 ≤ ∑ i, (s i - r i) := by
     rw [Finset.sum_sub_distrib]
     exact sub_nonneg.mpr ha
@@ -396,13 +396,13 @@ private theorem sum_reverse_decorated {ι : Type*} [Fintype ι] [DecidableEq ι]
   have hfvalue (i : ι) : s i ≤ r i + δ := decoratedLE_value (hf i)
   have havalue : (∑ i, r i) ≤ (∑ i, s i) :=
     ha.elim le_of_lt (fun h => h.1.le)
-  have hv := sum_reverse_bound r s δ hfvalue havalue j
+  have hv := sum_reverse_bound r s δ j (fun i _ => hfvalue i) havalue
   rcases lt_or_eq_of_le hv with hlt | he
   · exact Or.inl hlt
   right
   refine ⟨he, ?_⟩
   let t : Finset ι := Finset.univ.erase j
-  have hrest := sum_erase_bound r s δ hfvalue j
+  have hrest := sum_erase_bound r s δ j (fun i _ => hfvalue i)
   have hsplit : (∑ i, (s i - r i)) =
       (∑ i ∈ t, (s i - r i)) + (s j - r j) := by
     exact (Finset.sum_erase_add Finset.univ (fun i => s i - r i)
@@ -450,17 +450,13 @@ private theorem sum_reverse_decorated {ι : Type*} [Fintype ι] [DecidableEq ι]
       (Finset.mem_univ j)).symm
   cases hpr : pr j <;> cases hps : ps j <;> simp_all; omega
 
-/-- The preorder `alphaLE R S` gives the endpoint-sum inequality
-`alphaValue R ≤ alphaValue S`. With the forward bounds `endpoint S i ≤ endpoint R i + δ`
-at every endpoint, the sum comparison and the bounds at the remaining endpoints give
-the reverse bound `endpoint R j ≤ endpoint S j + (2n−1)δ` at the selected endpoint `j`. -/
+/-- An endpoint-sum comparison and forward bounds at the other endpoints give the
+reverse bound at the selected endpoint. -/
 theorem reverse_value_of_alphaLE {n : ℕ} (R S : Rectangle n) (δ : ℝ)
-    (hf : ∀ j, endpoint S j ≤ endpoint R j + δ)
-    (ha : alphaLE R S) (j : Fin n × Bool) :
+    (j : Fin n × Bool) (hf : ∀ i, i ≠ j → endpoint S i ≤ endpoint R i + δ)
+    (ha : alphaValue R ≤ alphaValue S) :
     endpoint R j ≤ endpoint S j + ((2 * n : ℝ) - 1) * δ := by
-  have hh : alphaValue R ≤ alphaValue S :=
-    ha.elim le_of_lt (fun h => h.1.le)
-  have h := sum_reverse_bound (endpoint R) (endpoint S) δ hf hh j
+  have h := sum_reverse_bound (endpoint R) (endpoint S) δ j hf ha
   simpa [alphaValue, Fintype.card_prod, Fintype.card_fin, Fintype.card_bool,
     Nat.cast_mul, mul_comm] using h
 
@@ -801,8 +797,8 @@ private theorem cross_coordinate_bound {n : ℕ} (R T : Rectangle n)
       4 * ((n : ℝ) - 1) * δ + 2 * ((T j).upper - (R j).lower) := by
   have hb := sum_erase_bound
     (fun i => (R i).lower + (R i).upper)
-    (fun i => (T i).lower + (T i).upper) (4 * δ)
-    (fun i => by linarith [hl i, hu i]) j
+    (fun i => (T i).lower + (T i).upper) (4 * δ) j
+    (fun i _ => by linarith [hl i, hu i])
   have hs : (∑ i, (((T i).lower + (T i).upper) -
       ((R i).lower + (R i).upper))) = alphaValue T - alphaValue R := by
     rw [Finset.sum_sub_distrib, alphaValue_eq_sum, alphaValue_eq_sum]

@@ -59,7 +59,7 @@ the three maps of the reduction are defined entrywise:
 The product forms are theorems, valid for every matrix `D` and every `a`, `b`:
 `reducedDifferential_eq` is `d' = Q (D - D H D) J`, `projection_eq` is `p = Q (1 - D H)` and
 `inclusion_eq` is `i = (1 - H D) J`. `reducedDifferential_eq_projection_mul_inclusion` proves
-`d' = p D i` for a unit pair; its proof uses `D a b = 1`, through `H D H = H`.
+`d' = p D i` when `D a b = 1`, through `H D H = H`.
 
 ## Contraction identities
 
@@ -1259,12 +1259,14 @@ of `rank_sublevelHomologyMap` and of `RealBarcode.multiset_eq_of_rankCounts_eq`.
   at `a ≤ b`. The proof takes the normal-form data of
   `matrixReductionTrace_normalForm_input`, applies `finrank_range_sublevelHomologyMap_eq` and
   `countP_diagram`, and closes with the rank formula.
-- `diagram_isPositive`: under the same hypotheses, every point has birth strictly below death.
+- `diagram_isPositive`: under `StrictBoundary D` and `Monotone grade`, every point has birth
+  strictly below death.
   A pivot pair `(i, j)` has `i < j` because the reduced matrix is `StrictBoundary`, so
   `grade i ≤ grade j` by monotonicity, and the kept pairs have `grade i ≠ grade j`; essential
   points have death `⊤`.
-- `eq_diagram_of_rankCounts`: under the same hypotheses, a positive diagram whose slice counts
-  are the ranks of `sublevelHomologyPModule degree grade D p` is `diagram degree grade D p`.
+- `eq_diagram_of_rankCounts`: under the hypotheses of `rankOfStructureMap_eq_countP`, a positive
+  diagram whose slice counts are the ranks of `sublevelHomologyPModule degree grade D p` is
+  `diagram degree grade D p`.
 
 ### Uniqueness from slice counts
 

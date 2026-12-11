@@ -20,8 +20,7 @@ namespace TDA.Persistence.TwoInjectivePresentation
 open CategoryTheory CategoryTheory.Limits
 open scoped Classical
 
-variable {k : Type u} [Field k] {S : Type} [Lattice S] [Finite S]
-  [OrderBot S] [OrderTop S]
+variable {k : Type u} [Field k] {S : Type} [PartialOrder S] [Finite S]
 
 noncomputable section
 

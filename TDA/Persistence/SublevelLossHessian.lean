@@ -286,15 +286,18 @@ theorem sublevelDiagramScalarLoss_second_fderiv {U : Set E} (hU : IsOpen U)
   (sublevelDiagramScalarLoss_hasFDerivAt_fderiv k F e p hU hx hF horder W hW).fderiv
 
 /-- The scattered coordinate Hessian is symmetric under C² loss regularity. -/
-theorem faceLossHessianCoefficient_symmetric {U : Set E} (hx : x₀ ∈ U)
-    (horder : ∀ x ∈ U, OrderingEquivalent (F x₀) (F x))
+theorem faceLossHessianCoefficient_symmetric
     (W : Diagram ℝ → ℝ)
     (hW : C2ThroughAllRepresentatives W (dgm k (F x₀) p)) (s t : TotalFace K) :
     faceLossHessianCoefficient k F e p W s t =
       faceLossHessianCoefficient k F e p W t s := by
+  have horder : ∀ x ∈ ({x₀} : Set E), OrderingEquivalent (F x₀) (F x) := by
+    intro x hx
+    rcases Set.mem_singleton_iff.mp hx with rfl
+    exact OrderingEquivalent.refl _
   obtain ⟨N, hNo, hzN, hN⟩ := hW (faceLiftCounts k F e p).1
     (faceLiftCounts k F e p).2 (fixedFaceLift k F e p x₀)
-    (fixedFaceLift_factorization k F e p horder x₀ hx).symm
+    (fixedFaceLift_factorization k F e p horder x₀ (Set.mem_singleton x₀)).symm
   exact (hN.contDiffAt (hNo.mem_nhds hzN)).isSymmSndFDerivAt (by norm_num) _ _
 
 /-- Symmetry of the final bilinear form follows from scalar C² regularity. -/

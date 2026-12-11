@@ -146,7 +146,7 @@ theorem norm_finiteDiagramImage_logDgm_sub_le_log {n : ℕ} (hn : 1 ≤ n)
       PersistenceImage.stabilityConstant σ A B *
         ((Fintype.card (logDgm k f n).finiteOccurrences +
           Fintype.card (logDgm k g n).finiteOccurrences : ℕ) : ℝ) * Real.log c := by
-  exact (PersistenceImage.norm_finiteDiagramImage_sub_le_card_mul_bottleneck hσ hA hB w P hm hdisj
+  exact (PersistenceImage.norm_finiteDiagramImage_sub_le_card_mul_bottleneck hσ w P hm hdisj
     _ _ (logDgm_isPositive k f n) (logDgm_isPositive k g n)
     (bottleneck_logDgm_lt_top_of_le_mul k hn hc hgf hfc hg)).trans
       (mul_le_mul_of_nonneg_left
@@ -246,7 +246,7 @@ theorem norm_finiteDiagramImage_logDgm_rips_sub_cech_le_bottleneck [Fintype V]
           Fintype.card (logDgm k (Cech.filter p) n).finiteOccurrences : ℕ) : ℝ) *
             (bottleneck (logDgm k (Rips.filter d) n)
               (logDgm k (Cech.filter p) n)).toReal := by
-  exact PersistenceImage.norm_finiteDiagramImage_sub_le_card_mul_bottleneck hσ hA hB w P hm hdisj
+  exact PersistenceImage.norm_finiteDiagramImage_sub_le_card_mul_bottleneck hσ w P hm hdisj
     _ _ (logDgm_isPositive k (Rips.filter d) n) (logDgm_isPositive k (Cech.filter p) n)
     (bottleneck_logDgm_rips_cech_lt_top k d p hd hn)
 
