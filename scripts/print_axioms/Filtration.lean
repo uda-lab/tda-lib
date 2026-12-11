@@ -1237,3 +1237,5 @@ import TDA
 #print axioms TDA.Filtration.GraphH0Examples.twoVertexThresholdGraph
 #print axioms TDA.Filtration.GraphH0Examples.twoVertexFilter
 #print axioms TDA.Filtration.GraphH0Examples.twoVertexThreshold_example
+#print axioms TDA.Filtration.RationalAlpha.SuppliedGradeEnumeration.kernelSuppliedGrades_eq_suppliedGrades
+#print axioms TDA.Filtration.RationalAlpha.SuppliedGradeEnumeration.kernelSuppliedGrades

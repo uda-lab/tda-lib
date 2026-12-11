@@ -2882,23 +2882,24 @@ labels, and `GeometricNoFourCocircular p` that no point of the plane is equidist
 four distinct sites; either gives `lower < upper` (`InteriorDual.strict`,
 `InteriorDual.strict_geometric`).
 
+For rational sites `p : Fin n → Point` and labelled triples `tri : Fin m → Fin 3 → Fin n`,
+`SuppliedGradeEnumeration.suppliedGrades p tri` enumerates the rows `(s, q)` consisting of
+a face `s` of `labelComplex tri` with `grade? p tri s = some q` (`mem_suppliedGrades`).
+`kernelGrade?` reads the face labels through `sortedLabels` and agrees with `grade?`
+(`kernelGrade?_eq_grade?`). `kernelSuppliedGrades` enumerates the same rows
+(`kernelSuppliedGrades_eq_suppliedGrades`) and reduces under `decide +kernel`. The
+single-triangle fixture in `SuppliedStagesExamples` evaluates its rational stage at grade 9.
+
 `SuppliedCarrier.carrier_eq_of_signed_boundary` states
 `Alpha.carrier (realSites p) = labelComplex tri` for `p : Fin n ↪ ℚ × ℚ`. Its hypotheses
 are an injective hull cycle, its `PolygonCertificate`, every site in the hull, CCW
 triangles, equality of the triangle chain with the chain of the hull cycle, a passing
 `checkIncircle` test for every triangle, and
-`GeometricNoFourCocircular p ∨ NoFourIncircleZeros p`; `hgen` is not among them. The two
-inclusions are `labelComplex_le_alphaCarrier`, from the CCW triangles and passing tests
-alone, and `alphaCarrier_le_labelComplex_of_signed_boundary`, which uses the closed cover;
-`allSitesUsed_of_carrier_eq` derives that every label is used. Under the same hypotheses
-and for `tri : Fin m → Fin 3 → Fin n`, `SuppliedGradeEnumeration.suppliedGrades p tri` is an
-executable finite set of rows of a face and a rational grade (`grade?`, `edgeGrade?`,
-`triangleGrade?`; `mem_suppliedGrades` states that `(s, q)` is a row exactly when `s` is a
-face of `labelComplex tri` and `grade? p tri s = some q`). `grade?` reads the face labels
-through `Finset.sort` and does not reduce under `decide +kernel`; `kernelGrade?` reads them
-through `sortedLabels` (`sortedLabels_eq_sort`) and does, and `kernelGrade?_eq_grade?` states
-that the two lookups agree. `grade_on_supplied_face`
-identifies each computed grade with the value of `Alpha.filter`, and
+`GeometricNoFourCocircular p ∨ NoFourIncircleZeros p`. The two inclusions are
+`labelComplex_le_alphaCarrier`, from the CCW triangles and passing tests alone, and
+`alphaCarrier_le_labelComplex_of_signed_boundary`, which uses the closed cover.
+`allSitesUsed_of_carrier_eq` derives that every label is used. Under the same hypotheses,
+`grade_on_supplied_face` identifies each computed grade with the value of `Alpha.filter`, and
 `suppliedGrades_eq_reference` states
 `suppliedGrades p tri = gradedFaces p`. `SuppliedStages.realStageTable rows t` is the set of
 faces with a row of grade at most the real `t` (`mem_realStageTable_iff`), and it is
@@ -3934,10 +3935,14 @@ The face condition of a vertex map and the image-complex criterion take a decida
 the target vertex type. `TDA.Simplicial.map_le_iff` and `TDA.Simplicial.VertexMap.map_le_iff`
 (`PreAbstractSimplicialComplex.map K r ≤ L ↔ ∀ s ∈ K, s.image r ∈ L`) take `[DecidableEq J]` as an
 instance argument. The field `VertexMap.map_face` states its image with a classical decidable
-equality; `VertexMap.map_face_image` is its form for any `[DecidableEq J]`.
-`TDA.Simplicial.VertexMapClientExamples` (imported by `TDA.Simplicial.Examples`) is a downstream
-regression fixture (#1286): it states these results for complexes on `Fin 3` with the decidable
-equality of `Fin 3` and proves each by direct application.
+equality. `VertexMap.map_face_image` is its form for any `[DecidableEq J]`.
+`VertexMap.ofFaceImage f hf` constructs a vertex map from `f : I → J` and
+`hf : ∀ s ∈ K, s.image f ∈ L` using the caller's `[DecidableEq J]`.
+`VertexMap.ofFaceImage_apply` evaluates it at a vertex. With the same instance,
+`contiguous_iff_faceImage_union` characterizes `Contiguous a b` by
+`∀ s ∈ K, s.image a ∪ s.image b ∈ L`. In `TDA.Simplicial.VertexMapClientExamples`,
+kernel-checked face images give a contraction of a path on `Fin 3` to an edge.
+The union check in a filled triangle gives the induced homology square.
 
 `TDA.Filtration.CollapseCertificateFamily` (imported by `TDA.Filtration`) works in namespace
 `TDA.Filtration` with real-indexed filtrations `F G : SimplicialFiltration ℝ V` and rational
@@ -4284,10 +4289,12 @@ combines this with the atomic sampled-law bound to give
 `W_p ≤ D * choose(s,2)^(1/p) * (2δ)^(1/p)` for `p ≥ 1`, resample size
 `s ≥ 2`, and every degree, including full H₀
 (`Rips.wasserstein_sampleLaw_le_finiteTotalVariation`). Its empirical PMF counts repeated
-training observations among `m ≥ 1` indices; `m` is independent of `s`.
-This estimates a law of future sampled diagrams from the finite input law;
-it supplies no random-training confidence level or bound on one observed
-diagram. See [finite-population total variation](math/sampled-rips-laws.md#finite-population-total-variation).
+training observations among `m ≥ 1` indices. The training size `m` is independent of `s`.
+For a tuple `u : Fin m → X`, a proof `hm : 1 ≤ m`, and an atom `x : X`,
+`empiricalPMF_apply_of_decidableEq` expresses `empiricalPMF u hm x` as the number of
+indices satisfying `u i = x`, divided by `m` in `ℝ≥0∞`. The filter uses the caller's
+`[DecidableEq X]`. See
+[finite-population total variation](math/sampled-rips-laws.md#finite-population-total-variation).
 
 `RipsSamplingConfidence` bounds the probability that an iid sample's canonical
 q-tame diagram differs from the diagram of its compact support. For a finite
@@ -9472,14 +9479,18 @@ The eventual smallness of each chain follows in three steps.
   for each singular `n`-simplex `σ`. Every iterate `sd^{N'}` with `N' ≥ N` takes the
   generator `r · σ` into the range of `(smallChainsCoverι U M).f n`, with the same bound
   `N` for every coefficient `r`.
-- `exists_iterate_singularSubdivision_mem_range_smallChainsCoverι` gives, for each
-  singular `n`-chain, a depth `N` at which its `N`th subdivision lies in the range of
-  `(smallChainsCoverι U M).f n`. The proof uses `iSup_range_ιChainComplex` to write the
-  chain as a finite sum of generators.
+- `exists_eventually_iterate_singularSubdivision_mem_range_smallChainsCoverι` gives, for
+  each singular `n`-chain, a depth `N` such that its `N'`-fold subdivision lies in the
+  range of `(smallChainsCoverι U M).f n` at every `N' ≥ N`. The proof uses
+  `iSup_range_ιChainComplex` and takes maxima of the bounds when adding chains.
+  `exists_iterate_singularSubdivision_mem_range_smallChainsCoverι` gives membership
+  at a single depth.
 
 For two subsets with `interior s ∪ interior t = Set.univ`,
-`exists_iterate_singularSubdivision_mem_range_smallChainsι` gives, for each singular `n`-chain,
-a depth `N` at which its `N`th subdivision lies in the range of `(smallChainsι s t M).f n`.
+`exists_eventually_iterate_singularSubdivision_mem_range_smallChainsι` gives, for each
+singular `n`-chain, a cutoff `N` such that the `N'`-fold subdivision lies in the range of
+`(smallChainsι s t M).f n` for all `N' ≥ N`.
+`exists_iterate_singularSubdivision_mem_range_smallChainsι` gives membership at a single depth.
 `quasiIso_smallChainsι s t M h` gives the quasi-isomorphism for the pair.
 With `shortExact_smallChains` this gives the Mayer–Vietoris long exact sequence on
 `singularHomologyFunctor`: the connecting map `mayerVietorisδ s t M h n : H_{n+1}(X) ⟶ H_n(s ∩ t)`
@@ -9754,8 +9765,14 @@ bifiltrations and their actual simplicial homology, including restricted-index
 stability for a bounded perturbation of one labelled distance matrix. Finite
 sup-norm Čech/Rips flag homology diagrams agree naturally. Common-ambient
 finite-uniform GP has exact finite sup-norm witness reduction, the arbitrary
-outlier-mass bound, and a concrete multicover interleaving. The large-face cover
-has the exact multicover union and contractible intersections in normed
+outlier-mass bound, and a concrete multicover interleaving.
+For a witness `w : SupNormWitness X Y δ`,
+`SupNormWitness.interleaving_left_of_borelSpace` and
+`SupNormWitness.interleaving_right_of_borelSpace` identify the restrictions along
+`copy δ false` and `copy δ true` with the topological diagrams of the uniform measures
+along `w.left` and `w.right`, respectively. The targets use the caller's
+`[MeasurableSpace ((X ⊕ Y) → ℝ)]` and `[BorelSpace ((X ⊕ Y) → ℝ)]`.
+The large-face cover has the exact multicover union and contractible intersections in normed
 ambients. Its flag inclusion is a natural isomorphism on actual simplicial homology
 (`cechHomologyToLargeFaceNerveIso`, from `cechHomologyToLargeFaceNerve_isIso`), over every
 ring and in every degree; barycentric subdivision invariance supplies the inverse. A GP witness

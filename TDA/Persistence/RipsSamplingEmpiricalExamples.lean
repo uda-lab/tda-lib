@@ -100,4 +100,24 @@ theorem singleton_zeroDiameter_bound (k : Type*) [Field k] (q : ℕ) :
     (fun _ : Fin 1 => ()) (by omega) 0 (by intro x y; simp) (p := 1) le_rfl 2 q (by omega)
   simpa using h
 
+section FiniteCounts
+
+private def firstSample : Fin 4 → Fin 3 := ![0, 0, 0, 1]
+private def secondSample : Fin 4 → Fin 3 := ![0, 1, 1, 1]
+
+example : finiteTotalVariation (empiricalPMF firstSample (by decide))
+    (empiricalPMF secondSample (by decide)) = (1 : ℝ≥0∞) / 2 := by
+  simp only [finiteTotalVariation_eq_half_sum_abs, empiricalPMF_apply_of_decidableEq,
+    Fin.sum_univ_three]
+  have hFirstZero : (Finset.univ.filter fun i => firstSample i = 0).card = 3 := by decide
+  have hFirstOne : (Finset.univ.filter fun i => firstSample i = 1).card = 1 := by decide
+  have hFirstTwo : (Finset.univ.filter fun i => firstSample i = 2).card = 0 := by decide
+  have hSecondZero : (Finset.univ.filter fun i => secondSample i = 0).card = 1 := by decide
+  have hSecondOne : (Finset.univ.filter fun i => secondSample i = 1).card = 3 := by decide
+  have hSecondTwo : (Finset.univ.filter fun i => secondSample i = 2).card = 0 := by decide
+  simp only [hFirstZero, hFirstOne, hFirstTwo, hSecondZero, hSecondOne, hSecondTwo]
+  norm_num [ENNReal.toReal_div, ← ENNReal.ofReal_add]
+
+end FiniteCounts
+
 end TDA.Persistence.RipsSamplingEmpiricalExamples

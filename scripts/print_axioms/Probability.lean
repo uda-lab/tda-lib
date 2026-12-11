@@ -102,3 +102,4 @@ import TDA
 #print axioms TDA.Probability.empiricalPMF
 #print axioms TDA.Probability.empiricalPMF_apply
 #print axioms TDA.Probability.empiricalPMF_const
+#print axioms TDA.Probability.empiricalPMF_apply_of_decidableEq

@@ -153,4 +153,16 @@ theorem square_stage_obstruction :
     exact (SuppliedCarrierExamples.square_four_face_regression squareSplit).2
       ((mem_suppliedGrades Examples.square squareSplit).1 hq).1
 
+section KernelStage
+
+private def triangleSites : Fin 3 → Point := ![(0, 0), (6, 0), (3, 1)]
+private def singleTriangle : Fin 1 → Fin 3 → Fin 3 := fun _ => id
+
+example : stageTable (suppliedGrades triangleSites singleTriangle) 9 =
+    {{0}, {1}, {2}, {0, 2}, {1, 2}} := by
+  rw [← kernelSuppliedGrades_eq_suppliedGrades]
+  decide +kernel
+
+end KernelStage
+
 end TDA.Filtration.RationalAlpha.SuppliedStagesExamples

@@ -26,6 +26,13 @@ def Contiguous {K : PreAbstractSimplicialComplex I}
     {L : PreAbstractSimplicialComplex J} (a b : VertexMap K L) : Prop :=
   ∀ s, s ∈ K → s.image a ∪ s.image b ∈ L
 
+/-- Test contiguity using the caller's decidable equality on the target vertices. -/
+theorem contiguous_iff_faceImage_union {K : PreAbstractSimplicialComplex I}
+    {L : PreAbstractSimplicialComplex J} [DecidableEq J] (a b : VertexMap K L) :
+    Contiguous a b ↔ ∀ s ∈ K, s.image a ∪ s.image b ∈ L := by
+  obtain rfl : ‹DecidableEq J› = Classical.decEq J := Subsingleton.elim _ _
+  rfl
+
 /-- Every simplicial vertex map is contiguous to itself. -/
 theorem contiguous_refl {K : PreAbstractSimplicialComplex I}
     {L : PreAbstractSimplicialComplex J} (a : VertexMap K L) :
