@@ -2584,7 +2584,8 @@ See [sublevel diagrams](math/finite-sublevel-diagram.md) and
 
 `TDA.Persistence.Reduction.facePivotBarcode` and `facePrefixModule` take a linear order on the
 vertex type (the face boundary matrix has the signs of the ordered chain complex), a field in
-the same universe, and a `CompatibleOrder`. The vertex type may be infinite, and
+the same universe, and a `CompatibleOrder`. The barcode also requires `[DecidableEq k]`,
+which can be supplied by `classical`. The vertex type may be infinite, and
 `CompatibleOrder` requires `[Fintype (TotalFace K)]`. For a finite vertex type, install
 `letI : Fintype (TotalFace K) := Fintype.ofFinite _` before forming orders. For a `FiniteComplex`,
 use its face enumeration via `CompatibleOrder.ofLex`. For `m = faceCount K`, the last
@@ -4342,8 +4343,10 @@ For a positive sample size, `Rips.measurableSet_bottleneck_qTameSampleDiagram_gt
 measurability against any fixed diagram. Second countability and the Borel metric structure
 identify the finite product σ-algebra with the Borel σ-algebra of the tuple topology, so
 two-Lipschitz stability gives measurability of the distance statistic.
-`qTameSampleDiagramOrderFree` and `qTameCompactCarrierDiagramOrderFree` agree with the
-ordered diagrams for any supplied linear order. The whole-space, conull-carrier and
+The order-free bounds use `qTameSampleDiagramOrderFree` for the sample. Their targets are
+`qTameLocallyFiniteDiagramOrderFree` on the whole space or the conull carrier, and
+`qTameCompactCarrierDiagramOrderFree` on compact support. These diagrams agree with their
+ordered counterparts for any supplied linear order. The whole-space, conull-carrier and
 compact-support inequalities each require `[MetricSpace X] [MeasurableSpace X] [BorelSpace X]
 [SecondCountableTopology X]`. The whole-space bound also requires `[Nonempty X]`. The
 conull-carrier bound requires `[Nonempty K]` on the carrier subtype, with measurability
@@ -4455,12 +4458,13 @@ give a `RealInterleaving ε`, `inclusionInterleaving`, with both double-shift
 equations proved. For filters within ε face by face, `sublevelInterleaving` interleaves the
 sublevel modules, and `realInterleavingDistance_sublevel_le_faceSupDifference` bounds their
 distance by the largest face difference. `TDA.Persistence.CechRipsInterleaving` reindexes
-along exp: a sandwich g ≤ f ≤ c · g with 1 ≤ c gives a `logParam c`-interleaving of the
-log-scale modules, and `Cech.ripsCechLogInterleaving` is the log 2 case for Rips and Čech,
-over every ring and in every pseudometric ambient. At radius level, `Cech.ripsToCech` and
-`Cech.cechToRips` factor the doublings Rips_r ⊆ Rips_{2r} and Čech_r ⊆ Čech_{2r} for every
-real r, with structure maps for r ≥ 0. The module-level bound
-`realInterleavingDistance_log_le` applies in every degree, including degree zero. See
+along exp. A sandwich g ≤ f ≤ c · g with 1 ≤ c gives a `logParam c`-interleaving of the
+log-scale modules. The resulting bound `realInterleavingDistance_log_le` applies in every
+degree, including degree zero. For labels `p : V → X` in a pseudometric ambient space and a
+label metric `d` with `∀ v w, d.dist v w = dist (p v) (p w)`, `Cech.ripsCechLogInterleaving`
+gives the log 2 interleaving over any ring. At radius level, `Cech.ripsToCech` and
+`Cech.cechToRips` use the same metric compatibility to factor the doublings
+Rips_r ⊆ Rips_{2r} and Čech_r ⊆ Čech_{2r} for every real r, with structure maps for r ≥ 0. See
 [the proofs, fixtures and scope](math/cech-rips-interleaving.md).
 
 `TDA.Persistence.SublevelConstructible` proves that the sublevel module of a real filter on a

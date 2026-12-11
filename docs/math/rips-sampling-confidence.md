@@ -69,30 +69,33 @@ Import `TDA.Persistence.RipsSamplingConfidence`; the declarations below are in
 `TDA.Persistence.Rips`. All three bounds use `[MetricSpace X] [MeasurableSpace X]
 [BorelSpace X] [SecondCountableTopology X]`, a coefficient field and a finite nonempty
 center index type. The ordered theorems and the general measurability theorem also take
-an auxiliary `[LinearOrder X]` independent of the metric. For order-free diagram bounds, use
-`measure_bottleneck_qTameSampleDiagramOrderFree_gt_le`,
-`measure_bottleneck_qTameSampleDiagramOrderFree_carrier_gt_le` and
-`measure_bottleneck_qTameSampleDiagramOrderFree_support_gt_le`: they state the same
-bounds for `qTameSampleDiagramOrderFree` and `qTameCompactCarrierDiagramOrderFree`,
-which equal the ordered diagrams for every supplied order
-(`qTameSampleDiagramOrderFree_eq`, `qTameCompactCarrierDiagramOrderFree_eq`).
+an auxiliary `[LinearOrder X]` independent of the metric. The order-free theorems use
+`qTameSampleDiagramOrderFree` for the sample. The sample and target diagrams agree with
+their ordered counterparts for every supplied order, by `qTameSampleDiagramOrderFree_eq`,
+`qTameLocallyFiniteDiagramOrderFree_eq` and `qTameCompactCarrierDiagramOrderFree_eq`.
 
 - For samples whose type `X` is the whole carrier, use
   `measure_bottleneck_qTameSampleDiagram_gt_le`. Supply nonemptiness of `X` and
   `TotallyBounded (Set.univ : Set X)`. The centers have type `c : C → X`.
+  The order-free version `measure_bottleneck_qTameSampleDiagramOrderFree_gt_le` uses
+  `qTameLocallyFiniteDiagramOrderFree` on `X`.
 - For ambient samples compared with a specified carrier, use
   `measure_bottleneck_qTameSampleDiagram_carrier_gt_le`. Supply `[Nonempty K]` and
   `TotallyBounded (Set.univ : Set K)` on the subtype, and supply `MeasurableSet K`
   and `(μ : Measure X) K = 1`. The centers have type `c : C → K`.
+  The order-free version `measure_bottleneck_qTameSampleDiagramOrderFree_carrier_gt_le`
+  uses `qTameLocallyFiniteDiagramOrderFree` on `K`.
 - For ambient samples compared with their compact support, use
   `measure_bottleneck_qTameSampleDiagram_support_gt_le`. Supply compactness of
   `(μ : Measure X).support`; the centers have type
   `c : C → (μ : Measure X).support`. The theorem supplies the support's
-  full-measure fact internally.
+  full-measure fact internally. The order-free version
+  `measure_bottleneck_qTameSampleDiagramOrderFree_support_gt_le` uses
+  `qTameCompactCarrierDiagramOrderFree` on the support.
 
 In all three routes, the caller provides `0 < n`, the degree, `0 < r`, and the
-condition that every carrier point is
-at distance strictly less than `r/2` from some center. The minimum ball probability
+condition that every carrier point is at distance strictly less than `r/2` from some
+center. The minimum ball probability
 in the bound is `TDA.Probability.finiteCoverMass` for those balls.
 See the [theorem headers](../../TDA/Persistence/RipsSamplingConfidence.lean)
 for the complete inputs and the standalone

@@ -219,8 +219,9 @@ including the value `⊤`. The module statement has two cases: for `1 ≤ c`, th
 first statement is an artefact of the `ℝ≥0`-valued shift parameter: `logParam c = log c` only
 when `1 ≤ c`.
 
-Consequently, `bottleneck_logDgm_scale` and, over a field,
-`realInterleavingDistance_logModule_scale` give scale invariance. For a scaled configuration,
+For two edge-positive filters on one finite complex and a field of coefficients,
+`bottleneck_logDgm_scale` and `realInterleavingDistance_logModule_scale` give scale
+invariance in degree `n ≥ 1` under the same factor `c > 0`. For a scaled configuration,
 `Rips.filter_eq_scale_of_dist` handles the label-metric relation `d' = c · d`,
 `Cech.filter_smul` handles a real normed ambient space, and
 `Cech.bottleneck_logDgm_rips_cech_scale` gives the corresponding Rips--Čech invariance.
