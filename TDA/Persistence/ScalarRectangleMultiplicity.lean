@@ -166,10 +166,10 @@ private theorem moduleRectangleContent_eq_rectangleCutPairs_filter_card {a b c d
       moduleRectangleContent_apply M hQ a' b' c' d' hab' hbc' hcd']
     exact persistenceMeasureValue_eq_card_scalarRectangle M hab' hbc' hcd'
 
-/-- The canonical multiplicity of a decorated cut pair in a strict rectangle is the
-number of positive-width occurrences at that pair in the selected scalar decomposition. -/
+/-- For `b < c` and `p ∈ rectangleCell a b c d`, the canonical multiplicity of `p` is the
+number of positive-width occurrences at `p` in the selected scalar decomposition. -/
 theorem moduleDiagramMultiplicity_eq_card_positiveScalarOccurrence
-    {a b c d : ℝ} (hab : a < b) (hbc : b < c) (hcd : c < d)
+    {a b c d : ℝ} (hbc : b < c)
     {p : Cut ℝ × Cut ℝ} (hp : p ∈ rectangleCell a b c d) :
     moduleDiagramMultiplicity M (PModule.qTame_of_finiteDimensional M (fun _ => inferInstance)) p =
       Nat.card (PositiveScalarOccurrence M p) := by
@@ -178,8 +178,7 @@ theorem moduleDiagramMultiplicity_eq_card_positiveScalarOccurrence
   let points := rectangleCutPairs M (a := a) (d := d) hbc
   have hcount := contentMultiplicity_eq_count isSetSemiring_separatedRectangleCells
     (fun _ hpq => exists_rectangleCell_separating hpq hbc hp) (moduleRectangleContent M hQ)
-    (show rectangleCell a b c d ∈ separatedRectangleCells from
-      Or.inr ⟨a, b, c, d, hab, hbc, hcd, rfl⟩) points
+    (rectangleCell_mem_separatedRectangleCells a b c d hbc) points
     (fun _ hU hUK => moduleRectangleContent_eq_rectangleCutPairs_filter_card M hbc hQ hU hUK) hp
   let e : {j : ScalarIndex M // p = j.1.val} ≃ PositiveScalarOccurrence M p :=
     { toFun := fun j => ⟨j.val, j.property.symm, positiveScalarWidth_of_mem_rectangleCell M hbc

@@ -287,7 +287,7 @@ example :
     norm_num [minusCut] at he
   have hcount {ℓ : Cut ℝ} (hℓ : ℓ ∈ cutCell (-3) 0) :
       Nat.card (PositiveScalarOccurrence fixtureModule (ℓ, infinityCut)) = births.count ℓ :=
-    (moduleEssentialMultiplicity_eq_card_occurrences fixtureModule hM (by norm_num) hℓ).symm.trans
+    (moduleEssentialMultiplicity_eq_card_occurrences fixtureModule hM hℓ).symm.trans
       (fixture_multiplicity ℓ hℓ)
   constructor
   · rw [hcount (by norm_num [cutCell, minusCut] : minusCut 0 ∈ cutCell (-3 : ℝ) 0)]

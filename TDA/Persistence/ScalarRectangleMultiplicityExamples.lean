@@ -194,7 +194,7 @@ example : moduleDiagramMultiplicity fixtureModule fixtureQTame (minusCut 0, minu
   · exact (multiplicity_le_mass (by norm_num) (by norm_num) (by norm_num)
       minus_pair_in_window).trans_eq first_mass
   · rw [moduleDiagramMultiplicity_eq_card_positiveScalarOccurrence fixtureModule
-      (by norm_num) (by norm_num) (by norm_num) minus_pair_in_window]
+      (by norm_num) minus_pair_in_window]
     let f : Fin 2 ↪ (Fin 5 ⊕ ℕ) := (Fin.castLEEmb (by decide : 2 ≤ 5)).trans Function.Embedding.inl
     apply count_copies_le f
     · intro i
@@ -206,7 +206,7 @@ example : moduleDiagramMultiplicity fixtureModule fixtureQTame (plusCut 0, plusC
   · exact (multiplicity_le_mass (by norm_num) (by norm_num) (by norm_num)
       plus_pair_in_window).trans_eq second_mass
   · rw [moduleDiagramMultiplicity_eq_card_positiveScalarOccurrence fixtureModule
-      (by norm_num) (by norm_num) (by norm_num) plus_pair_in_window]
+      (by norm_num) plus_pair_in_window]
     apply count_copies_le (⟨fun _ : Fin 1 => Sum.inl 2, fun _ _ _ => Subsingleton.elim _ _⟩)
     · intro i
       rfl
