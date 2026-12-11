@@ -237,16 +237,18 @@ For `[DecidableEq E]`,
 the faces of `labelSubcomplex K u t` onto the faces of `complex K u t`; it preserves the number of
 vertices, and `finsum_faces_labelSubcomplex` gives
 `∑ᶠ s ∈ (labelSubcomplex K u t).faces, (-1) ^ (s.card - 1) = eulerCurve K u t`. Let `K` have
-finitely many vertices in a real normed inner product space, let `N` be such that every face of
-`complex K u t` has at most `N + 1` vertices, and write
+finitely many vertices in a real normed inner product space and write
 `((singularHomologyFunctor (ModuleCat k) n).obj M).obj` for singular homology in degree `n` with
 coefficients in a `k`-module `M`, where the ring `k` lies in the universe of `E`.
+For a division ring `k` with `M = ModuleCat.of k k`,
+`finiteDimensional_singularHomology_geometricSublevel` gives finite dimension in every degree.
+
+If every face of `complex K u t` has at most `N + 1` vertices,
 `isZero_singularHomology_geometricSublevel` gives vanishing of the singular homology of the
-geometric sublevel in every degree `n > N`. Over a division ring `k` with `M = ModuleCat.of k k`,
-`finiteDimensional_singularHomology_geometricSublevel` gives finite dimension in every degree, and
-`sum_finrank_singularHomology_geometricSublevel` identifies the alternating sum of the singular
-homology dimensions of the geometric sublevel over degrees `0, …, N` with the alternating face
-count `eulerCurve K u t`, for every such `N`.
+geometric sublevel in every degree `n > N`. For every such `N` and a division ring `k` with
+`M = ModuleCat.of k k`, `sum_finrank_singularHomology_geometricSublevel` identifies the alternating
+sum of the singular homology dimensions of the geometric sublevel over degrees `0, …, N`
+with the alternating face count `eulerCurve K u t`.
 For two complexes with finitely many vertices in the same real normed inner product space,
 `eulerCurve_eq_of_space_eq` gives `eulerCurve K u t = eulerCurve L u t` at every direction
 `u : E` and threshold `t : ℝ` when `K.space = L.space`.
