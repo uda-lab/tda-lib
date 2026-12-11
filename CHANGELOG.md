@@ -44,6 +44,14 @@ cross-version compatibility promise.
   the filled unit square and its boundary. `TDA.Topology.DirectionalSquareExamples` checks that
   the geometric sublevel of the square boundary at first-coordinate threshold `0` has singular
   Euler sum `1` over degrees `0, 1` for a division ring `k : Type`.
+- `eulerCurve_eq_of_space_eq` gives equal directional Euler curve values for all directions and
+  thresholds when two geometric simplicial complexes with finitely many vertices in the same
+  real normed inner product space have equal supports.
+  `space_eq_of_finrank_singularHomology_geometricSublevel_eq_of_le` recovers equality of supports
+  from equal singular Betti ranks of the geometric sublevels for every unit vector, real
+  threshold and degree `n ≤ N`, when every face of either input complex has at most `N + 1`
+  vertices. It uses the same ambient, vertex finiteness and coefficient hypotheses as the
+  all-degree theorem.
 - `TDA.Topology.RealizationEulerPoincare` states, for a complex `K` on a finite type whose faces
   have at most `N + 1` vertices, that the singular homology of `Realization K` vanishes in every
   degree above `N` (`isZero_singularHomology_realization`), is finite-dimensional over a division
@@ -128,7 +136,14 @@ cross-version compatibility promise.
   and the weighted sign-cell sum `cellSum`. In finite dimension, `cellSum_eq_of_isCellConstant`
   shows that the sum of a function constant on the cells of two finite families is the same for
   both, `cellSum_one` gives the total weight `1 - (-1) ^ finrank ℝ E`, and
-  `cellSum_openHemispheres` evaluates common open hemispheres of normals of the family.
+  `cellSum_openHemispheres` gives the weight of the intersection on the unit sphere of the
+  open hemispheres specified by the normals in a nonempty finset `A` from the family. The weight
+  is `(-1) ^ (finrank ℝ E - 1)` for a nonempty intersection and `0` for an empty intersection.
+  `openHemispheresIndicator A` is the integer-valued indicator on `E` of the vectors with
+  positive inner product against every normal in `A`.
+  `cellSum_openHemispheresIndicator` evaluates its sum under the same hypotheses as
+  `cellSum_openHemispheres`. `cellSum_congr_of_norm_eq_one` gives equality of sums for
+  functions agreeing on the unit sphere, for any index type and ambient dimension.
   `TDA.Topology.DirectionalEulerInversion` defines `eulerChar`, `eulerCurve` and
   `signCellEulerSum`; for a geometric simplicial complex `K` with finitely many vertices in a
   finite-dimensional real inner product space and any finite family of normals containing

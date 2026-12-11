@@ -20,9 +20,10 @@ cell sum `cellSum n f` of a function `f` evaluates `f` at one point of each real
 
 Adding one normal (zero, proportional or arbitrary) splits each cell into at most three cells
 with the same total weight. Consequently `cellSum n f = cellSum m f` whenever `f` is constant on
-the cells of both families, the total weight is `1 - (-1) ^ finrank ℝ E`, and a nonempty common
-open hemisphere `{u | ∀ a ∈ A, 0 < ⟪a, u⟫}` of normals from the family has weight
-`(-1) ^ (finrank ℝ E - 1)`.
+the cells of both families and the total weight is `1 - (-1) ^ finrank ℝ E`. On the unit sphere,
+the intersection of the open hemispheres specified by the normals in a nonempty finset `A` from
+the family has weight `(-1) ^ (finrank ℝ E - 1)` if the intersection is nonempty and `0` if it is
+empty. Two nonzero perpendicular normals in the plane give an open quadrant on the circle.
 -/
 
 set_option autoImplicit false
@@ -95,6 +96,12 @@ theorem norm_cellPoint {n : ι → E} {σ : ι → SignType} (h : IsRealizable n
     ‖cellPoint n σ‖ = 1 := by
   simp only [cellPoint, h, ↓reduceDIte]
   exact h.choose_spec.1
+
+/-- Functions that agree on the unit sphere have equal weighted sign-cell sums. -/
+theorem cellSum_congr_of_norm_eq_one (n : ι → E) {f g : E → ℤ}
+    (h : ∀ u : E, ‖u‖ = 1 → f u = g u) : cellSum n f = cellSum n g := by
+  unfold cellSum
+  exact finsum_congr fun σ => finsum_congr fun hσ => by rw [h _ (norm_cellPoint hσ)]
 
 /-- The chosen point of a realizable cell has the cell's sign pattern. -/
 theorem signPattern_cellPoint {n : ι → E} {σ : ι → SignType} (h : IsRealizable n σ) :
@@ -640,8 +647,9 @@ theorem cellSum_one [FiniteDimensional ℝ E] [Finite ι] (n : ι → E) :
   simp only [↓reduceIte]
   rw [htop, finrank_top]
 
-/-- The common open hemisphere of a nonempty finite set of normals from the family has weight
-`(-1) ^ (finrank ℝ E - 1)` when it is nonempty, and `0` otherwise. -/
+/-- The intersection on the unit sphere of the open hemispheres specified by the normals in the
+nonempty finset `A` from the family has weight `(-1) ^ (finrank ℝ E - 1)` if the intersection is
+nonempty and `0` if it is empty. -/
 theorem cellSum_openHemispheres [FiniteDimensional ℝ E] [Finite ι] (n : ι → E)
     (A : Finset E) (hA : A.Nonempty) (hAn : ∀ a ∈ A, ∃ i, n i = a) :
     cellSum n (fun u => if ∀ a ∈ A, 0 < ⟪a, u⟫ then 1 else 0) =
@@ -706,6 +714,22 @@ theorem cellSum_openHemispheres [FiniteDimensional ℝ E] [Finite ι] (n : ι �
     · rw [effWeight_of_not hr, zero_mul]
   · intro h
     exact absurd (Finset.mem_univ _) h
+
+/-- The integer-valued indicator of the directions having positive inner product with every
+normal in `A`. On the unit sphere this indicates the intersection of the corresponding open
+hemispheres. -/
+noncomputable def openHemispheresIndicator (A : Finset E) : E → ℤ :=
+  fun u => if ∀ a ∈ A, 0 < ⟪a, u⟫ then 1 else 0
+
+/-- The sign-cell sum of the indicator of the intersection of open hemispheres on the unit
+sphere, for a nonempty finset `A` of normals from the family. The sum is
+`(-1) ^ (finrank ℝ E - 1)` if the intersection is nonempty and `0` if it is empty. -/
+theorem cellSum_openHemispheresIndicator [FiniteDimensional ℝ E] [Finite ι] (n : ι → E)
+    (A : Finset E) (hA : A.Nonempty) (hAn : ∀ a ∈ A, ∃ i, n i = a) :
+    cellSum n (openHemispheresIndicator A) =
+      if ∃ u : E, ∀ a ∈ A, 0 < ⟪a, u⟫ then (-1) ^ (finrank ℝ E - 1) else 0 := by
+  unfold openHemispheresIndicator
+  exact cellSum_openHemispheres n A hA hAn
 
 /-- The weighted sign-cell sum is additive in the function. -/
 theorem cellSum_add [Finite ι] (n : ι → E) (f g : E → ℤ) :

@@ -335,4 +335,26 @@ theorem originPoint_signCellEulerSum_direct :
     eulerCurve_originPoint, cellWeight, hW]
   simp
 
+section
+open scoped Classical
+
+example : cellSum (fun _ : Unit => (1 : ℝ)) (openHemispheresIndicator {1}) = 1 := by
+  have hpos : ∃ u : ℝ, ∀ a ∈ ({1} : Finset ℝ), 0 < ⟪a, u⟫ := by
+    refine ⟨1, ?_⟩
+    norm_num [real_inner_comm]
+  rw [cellSum_openHemispheresIndicator _ {1} (by simp) (by simp), ite_eq_left hpos]
+  simp
+
+example (n : Unit → ℝ) :
+    cellSum n (fun _ => 1) = cellSum n (fun u => if u = 0 then 0 else 1) ∧
+      (fun _ : ℝ => (1 : ℤ)) 0 ≠ (fun u : ℝ => if u = 0 then (0 : ℤ) else 1) 0 := by
+  refine ⟨cellSum_congr_of_norm_eq_one n ?_, by simp⟩
+  intro u hu
+  have hne : u ≠ 0 := by
+    rintro rfl
+    simp at hu
+  simp [hne]
+
+end
+
 end TDA.Topology.DirectionalEulerInversionExamples

@@ -80,12 +80,6 @@ theorem space_indicator_eq [FiniteDimensional ℝ E] (K : Geometry.SimplicialCom
     simp
   linear_combination (-1 : ℤ) ^ finrank ℝ E * hJ - K.space.indicator 1 x * hs
 
-/-- The weighted sign-cell sum only evaluates its function at unit vectors. -/
-private theorem cellSum_congr_of_norm_eq_one {ι : Type*} (n : ι → E) {f g : E → ℤ}
-    (h : ∀ u : E, ‖u‖ = 1 → f u = g u) : cellSum n f = cellSum n g := by
-  unfold cellSum
-  exact finsum_congr fun σ => finsum_congr fun hσ => by rw [h _ (norm_cellPoint hσ)]
-
 /-- **Support recovery from Euler curves.** Let `K` and `L` be geometric simplicial complexes with
 finitely many vertices in a finite-dimensional real inner product space `E` with
 `0 < finrank ℝ E`. If their directional Euler curves agree for every unit vector `u` and every
@@ -117,7 +111,7 @@ theorem space_eq_of_eulerCurve_eq [FiniteDimensional ℝ E] (hE : 0 < finrank �
   have hIK := space_indicator_eq K x n fun v hv => ⟨Sum.inl ⟨v, hv⟩, rfl⟩
   have hIL := space_indicator_eq L x n fun v hv => ⟨Sum.inr ⟨v, hv⟩, rfl⟩
   have hJ : signCellEulerSum K n x = signCellEulerSum L n x :=
-    cellSum_congr_of_norm_eq_one n fun u hu => h u hu _
+    SignCell.cellSum_congr_of_norm_eq_one n fun u hu => h u hu _
   have hI : K.space.indicator (1 : E → ℤ) x = L.space.indicator 1 x := by
     rw [hIK, hIL, hχ, hJ]
   constructor

@@ -1,3 +1,4 @@
+import Mathlib.Algebra.Field.ULift
 import TDA.Topology.DirectionalBettiInversion
 import TDA.Topology.RealizationEulerPoincare
 
@@ -23,18 +24,19 @@ division ring `k`; the singular homology API requires `k` to lie in the universe
   (`isZero_singularHomology_geometricSublevel`), is finite-dimensional over `k`
   (`finiteDimensional_singularHomology_geometricSublevel`), and its dimensions have alternating sum
   `eulerCurve K u t` over the degrees `0, …, N` for every such `N`
-  (`sum_finrank_singularHomology_geometricSublevel`).
+  (`sum_finrank_singularHomology_geometricSublevel`). This last identity compares the alternating
+  sum of singular Betti numbers with the alternating face count of `complex K u t`.
+* `eulerCurve_eq_of_space_eq`: two complexes with finitely many vertices and equal supports have
+  equal Euler curves at every direction and threshold.
 * `space_eq_of_finrank_singularHomology_geometricSublevel_eq`: for `K` and `L` with finitely many
   vertices in a finite-dimensional real inner product space `E` with `0 < finrank ℝ E`, if the
   dimensions over `k` of `Hₙ(−; k)` of the geometric sublevels of `K` and of `L` agree for every
   unit vector `u`, every `t : ℝ` and every `n : ℕ`, then `K.space = L.space`.
-  `space_eq_of_singularHomology_geometricSublevelFiltration_iso` takes isomorphic singular homology
-  functors `ℝ ⥤ ModuleCat k` of the geometric sublevel filtrations instead.
-
-These results compare Euler characteristics only. They identify the alternating sum of the singular
-Betti numbers of the geometric sublevel with the alternating face count of `complex K u t`; they do
-not identify singular with simplicial Betti numbers degree by degree, construct no comparison map
-between singular and simplicial homology, and state nothing about barcodes.
+  `space_eq_of_finrank_singularHomology_geometricSublevel_eq_of_le` gives equality of supports from
+  rank equality through degree `N` when every face of either complex has at most `N + 1` vertices.
+  `space_eq_of_singularHomology_geometricSublevelFiltration_iso` gives equality of supports from
+  isomorphic singular homology functors `ℝ ⥤ ModuleCat k` of the geometric sublevel filtrations
+  in every degree and every unit direction.
 -/
 
 set_option autoImplicit false
@@ -162,6 +164,24 @@ theorem sum_finrank_singularHomology_geometricSublevel [Finite (Vertex K)] (k : 
   refine Finset.sum_congr rfl fun n _ => ?_
   rw [(geometricSublevelHomologyIso (ModuleCat.of k k) u t n).toLinearEquiv.finrank_eq]
 
+/-- Two geometric simplicial complexes with finitely many vertices in the same real inner product
+space and equal supports have equal directional Euler curve values at every direction and
+threshold. -/
+theorem eulerCurve_eq_of_space_eq (K L : Geometry.SimplicialComplex ℝ E)
+    [Finite (Vertex K)] [Finite (Vertex L)] (hspace : K.space = L.space) (u : E) (t : ℝ) :
+    eulerCurve K u t = eulerCurve L u t := by
+  obtain ⟨N, hK, hL⟩ := exists_common_face_card_bound K L
+  have hsub : (geometricSublevelFiltration (K := K) u).obj t =
+      (geometricSublevelFiltration (K := L) u).obj t := by
+    change TopCat.of {x : E // x ∈ K.space ∧ height u x ≤ t} =
+      TopCat.of {x : E // x ∈ L.space ∧ height u x ≤ t}
+    rw [hspace]
+  rw [← sum_finrank_singularHomology_geometricSublevel (K := K) (ULift.{u} ℚ) u t N
+      (fun s hs => hK s ((mem_complex_iff K u t s).mp hs).1),
+    ← sum_finrank_singularHomology_geometricSublevel (K := L) (ULift.{u} ℚ) u t N
+      (fun s hs => hL s ((mem_complex_iff L u t s).mp hs).1),
+    hsub]
+
 /-- **Support recovery from singular homology of the geometric sublevels.** Let `K` and `L` be
 geometric simplicial complexes with finitely many vertices in a finite-dimensional real inner
 product space `E` with `0 < finrank ℝ E`, and let `k` be a division ring (for instance a field) in
@@ -194,6 +214,35 @@ theorem space_eq_of_finrank_singularHomology_geometricSublevel_eq [FiniteDimensi
     ← sum_finrank_singularHomology_geometricSublevel k u t N
       (fun s hs => hNL s ((mem_complex_iff L u t s).1 hs).1)]
   exact Finset.sum_congr rfl fun n _ => by rw [h u hu t n]
+
+/-- Under the ambient space, vertex finiteness and coefficient hypotheses of
+`space_eq_of_finrank_singularHomology_geometricSublevel_eq`, let every face of either complex
+have at most `N + 1` vertices. Equality of the singular homology dimensions of their geometric
+sublevels for every unit vector, every real threshold and every degree `n ≤ N` implies
+`K.space = L.space`. -/
+theorem space_eq_of_finrank_singularHomology_geometricSublevel_eq_of_le [FiniteDimensional ℝ E]
+    (hE : 0 < finrank ℝ E) (K L : Geometry.SimplicialComplex ℝ E) [Finite (Vertex K)]
+    [Finite (Vertex L)] (k : Type u) [DivisionRing k] (N : ℕ)
+    (hK : ∀ s ∈ K.faces, s.card ≤ N + 1) (hL : ∀ s ∈ L.faces, s.card ≤ N + 1)
+    (h : ∀ u : E, ‖u‖ = 1 → ∀ (t : ℝ) (n : ℕ), n ≤ N →
+      finrank k (((singularHomologyFunctor (ModuleCat.{u} k) n).obj (ModuleCat.of k k)).obj
+          ((geometricSublevelFiltration (K := K) u).obj t)) =
+        finrank k (((singularHomologyFunctor (ModuleCat.{u} k) n).obj (ModuleCat.of k k)).obj
+          ((geometricSublevelFiltration (K := L) u).obj t))) :
+    K.space = L.space := by
+  refine space_eq_of_finrank_singularHomology_geometricSublevel_eq hE K L k ?_
+  intro u hu t n
+  by_cases hn : n ≤ N
+  · exact h u hu t n hn
+  · have zeroRank (J : Geometry.SimplicialComplex ℝ E) [Finite (Vertex J)]
+        (hJ : ∀ s ∈ J.faces, s.card ≤ N + 1) :
+        finrank k (((singularHomologyFunctor (ModuleCat.{u} k) n).obj
+          (ModuleCat.of k k)).obj ((geometricSublevelFiltration (K := J) u).obj t)) = 0 := by
+      have hzero := isZero_singularHomology_geometricSublevel (K := J) (ModuleCat.of k k) u t N
+        (fun s hs => hJ s ((mem_complex_iff J u t s).mp hs).1) n (lt_of_not_ge hn)
+      have := ModuleCat.isZero_iff_subsingleton.mp hzero
+      exact finrank_zero_of_subsingleton
+    rw [zeroRank K hK, zeroRank L hL]
 
 /-- **Support recovery from isomorphic singular homology of the geometric sublevel
 filtrations.** Under the hypotheses of

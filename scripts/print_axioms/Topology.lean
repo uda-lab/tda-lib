@@ -938,3 +938,8 @@ import TDA
 #print axioms TDA.Topology.DirectionalLowerStarExamples.unitSquare_faces
 #print axioms TDA.Topology.finrank_singularHomology_zero_of_pathConnectedSpace
 #print axioms TDA.Topology.stdSimplex_restrict_eq_self_of_support_subset
+
+#print axioms TDA.Topology.SignCell.cellSum_openHemispheresIndicator
+#print axioms TDA.Topology.SignCell.cellSum_congr_of_norm_eq_one
+#print axioms TDA.Topology.DirectionalLowerStar.eulerCurve_eq_of_space_eq
+#print axioms TDA.Topology.DirectionalLowerStar.space_eq_of_finrank_singularHomology_geometricSublevel_eq_of_le

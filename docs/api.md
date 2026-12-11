@@ -137,12 +137,19 @@ in `σ` is zero; `cellWeight n σ` is `1 - (-1) ^ finrank ℝ W` for the all-zer
 realizable patterns; `cellSum_eq_finset_sum` evaluates it from an explicit finset of the
 realizable patterns. `IsCellConstant n f` states that `f` takes equal values at unit vectors with
 equal sign patterns, and `IsCellConstant.apply_cellPoint` replaces the chosen point by any unit
-vector of the cell. For finite index types and finite-dimensional `E`,
-`cellSum_eq_of_isCellConstant` gives `cellSum n f = cellSum m f` whenever `f` is constant on the
-cells of both families, which may contain zero, repeated or proportional normals; `cellSum_one`
-gives the total weight `1 - (-1) ^ finrank ℝ E`; and `cellSum_openHemispheres` gives the weight
-`(-1) ^ (finrank ℝ E - 1)` of the common open hemisphere `{u | ∀ a ∈ A, 0 < ⟪a, u⟫}` of a
-nonempty finset `A` of normals of the family when it is nonempty, and `0` otherwise.
+vector of the cell. `cellSum_congr_of_norm_eq_one` gives equal sums for two functions that
+agree at every unit vector, for any index type and ambient dimension. For finite index types
+and finite-dimensional `E`, `cellSum_eq_of_isCellConstant` gives `cellSum n f = cellSum m f`
+whenever `f` is constant on the cells of both families, which may contain zero, repeated or
+proportional normals. `cellSum_one` gives the total weight `1 - (-1) ^ finrank ℝ E`.
+For a nonempty finset `A` of normals from the family, `cellSum_openHemispheres` evaluates the
+weight of the intersection on the unit sphere of the open hemispheres specified by those
+normals. The weight is `(-1) ^ (finrank ℝ E - 1)` if the intersection is nonempty and `0` if it
+is empty. Two nonzero perpendicular normals in the plane give an open quadrant on the circle.
+`openHemispheresIndicator A` is the integer-valued function on `E` that returns `1` when
+`∀ a ∈ A, 0 < ⟪a, u⟫` and `0` otherwise. Under the same hypotheses as
+`cellSum_openHemispheres`, `cellSum_openHemispheresIndicator` evaluates the sum of this
+named indicator.
 `cellSum_add`, `cellSum_const_mul` and `cellSum_sum` state linearity in `f`.
 
 `TDA.Topology.DirectionalEulerInversion` defines `eulerChar L`, the `finsum` of
@@ -220,27 +227,43 @@ boundary (`unitSquareBoundary_vertices_finite`).
 `TDA.Topology.DirectionalSingularBettiInversion` works with a geometric simplicial complex `K` in a
 real inner product space `E`, a direction `u : E` and a threshold `t : ℝ`. The geometric
 sublevel `(geometricSublevelFiltration (K := K) u).obj t` is the space
-`{x : E // x ∈ K.space ∧ height u x ≤ t}`. For `[DecidableEq E]`,
+`{x : E // x ∈ K.space ∧ height u x ≤ t}`. To construct an input using
+`Geometry.SimplicialComplex.ofAffineIndependent`, add
+`import Mathlib.Analysis.Convex.SimplicialComplex.AffineIndependentUnion`. This constructor
+requires the union of the face vertex sets to be affinely independent.
+
+For `[DecidableEq E]`,
 `bijOn_image_val_faces_labelSubcomplex` states that `Finset.image Subtype.val` is a bijection from
 the faces of `labelSubcomplex K u t` onto the faces of `complex K u t`; it preserves the number of
 vertices, and `finsum_faces_labelSubcomplex` gives
 `∑ᶠ s ∈ (labelSubcomplex K u t).faces, (-1) ^ (s.card - 1) = eulerCurve K u t`. Let `K` have
-finitely many vertices in a real normed inner product space, let `N` be such that every face of
-`complex K u t` has at most `N + 1` vertices, and write
+finitely many vertices in a real normed inner product space and write
 `((singularHomologyFunctor (ModuleCat k) n).obj M).obj` for singular homology in degree `n` with
 coefficients in a `k`-module `M`, where the ring `k` lies in the universe of `E`.
+For a division ring `k` with `M = ModuleCat.of k k`,
+`finiteDimensional_singularHomology_geometricSublevel` gives finite dimension in every degree.
+
+If every face of `complex K u t` has at most `N + 1` vertices,
 `isZero_singularHomology_geometricSublevel` gives vanishing of the singular homology of the
-geometric sublevel in every degree `n > N`. Over a division ring `k` with `M = ModuleCat.of k k`,
-`finiteDimensional_singularHomology_geometricSublevel` gives finite dimension in every degree, and
-`sum_finrank_singularHomology_geometricSublevel` states that the alternating sum of the dimensions
-over the degrees `0, …, N` is `eulerCurve K u t`, for every such `N`. These identify alternating
-sums only. Let `K` and `L` have finitely many vertices in a finite-dimensional real inner product
+geometric sublevel in every degree `n > N`. For every such `N` and a division ring `k` with
+`M = ModuleCat.of k k`, `sum_finrank_singularHomology_geometricSublevel` identifies the alternating
+sum of the singular homology dimensions of the geometric sublevel over degrees `0, …, N`
+with the alternating face count `eulerCurve K u t`.
+For two complexes with finitely many vertices in the same real normed inner product space,
+`eulerCurve_eq_of_space_eq` gives `eulerCurve K u t = eulerCurve L u t` at every direction
+`u : E` and threshold `t : ℝ` when `K.space = L.space`.
+
+Let `K` and `L` have finitely many vertices in a finite-dimensional real inner product
 space `E` with `0 < finrank ℝ E`, and let `k` be a division ring in the universe of `E`.
 `space_eq_of_finrank_singularHomology_geometricSublevel_eq` gives `K.space = L.space` when, for
 every unit vector `u`, every `t : ℝ` and every `n : ℕ`, the singular homology over `k` in degree
 `n` of `(geometricSublevelFiltration (K := K) u).obj t` has the same dimension as that of
-`(geometricSublevelFiltration (K := L) u).obj t`;
-`space_eq_of_singularHomology_geometricSublevelFiltration_iso` gives the same conclusion when,
+`(geometricSublevelFiltration (K := L) u).obj t`.
+`space_eq_of_finrank_singularHomology_geometricSublevel_eq_of_le` also gives `K.space = L.space`
+under the same ambient, vertex finiteness and coefficient hypotheses. Given `N : ℕ` such that
+every face of either input complex has at most `N + 1` vertices, it suffices that the same
+sublevel ranks agree for every unit vector, every real threshold and every degree `n ≤ N`.
+`space_eq_of_singularHomology_geometricSublevelFiltration_iso` gives equality of supports when,
 for every unit vector `u` and every `n : ℕ`, the functors
 `geometricSublevelFiltration (K := K) u ⋙ (singularHomologyFunctor (ModuleCat k) n).obj
 (ModuleCat.of k k)` (persistence modules `PModule k ℝ`) and the same for `L` are isomorphic.
