@@ -284,9 +284,10 @@ over degrees `0, 1` is `1`.
 ### Capped centred height-map pairs
 
 `cappedCentredHomologyPModule k f a s ℓ c n` is the real step persistence module of the
-degree-`n` Mapper homology of the capped centred stages of `f` on grid `c`. Here `k`
-is a field and `a`, `s`, and `ℓ` specify the cover. The module uses a linear order on the
-component index of each stage. For two height maps on the same space with the same cover
+degree-`n` Mapper homology of the capped centred stages of `f` on grid `c`. The field `k`,
+the domain type `X` of `f`, and the label type `W` of `ℓ` lie in the same universe.
+The cover is specified by `a`, `s`, and `ℓ`, with a linear order supplied on the component
+index of each stage. For two height maps on the same space with the same cover
 parameters and possibly different grids,
 `bottleneck_cappedCentredDiagram_eq_homologyPModule` equates the bottleneck distance between
 their capped centred diagrams with the real interleaving distance between these modules.
@@ -4896,8 +4897,9 @@ For a constructible real space with height map `f`, an open interval `I`, and a 
 `constructibleThickeningQuotientValueEquiv_apply_mk` has the same target and starts with
 the interval component represented by the Reeb class of `(x, t)`.
 
-`IsConstructibleCosheaf.finite_obj` gives `Finite (F.obj I)` for any interval `I` of a
-constructible cosheaf `F`. For two universe-zero constructible cosheaves,
+`IsConstructibleCosheaf.finite_obj` gives `Finite (F.obj I)` at any interval `I` for a
+constructible cosheaf `F : OpenInterval ⥤ Type u`. The cosheaf condition uses covers indexed
+in universe zero. For two universe-zero constructible cosheaves,
 `RGraph.geometricInterleavingDistance_ofCosheafFunctor` equates the geometric
 interleaving distance of their reconstructed graphs with the interleaving distance
 of the underlying precosheaves.
@@ -4929,7 +4931,7 @@ take a decidable equality on the index type as an instance argument:
 regression fixture (#1286): the client holds a decidable equality on the component indices and
 proves each of these statements by direct application.
 
-For endpoints `a b : ι → ℝ` indexed by a finite label type,
+For endpoints `a b : ι → ℝ` indexed by a finite label type `ι : Type`,
 `coverResolution_le_iff` equates `coverResolution a b ≤ r` for `r : ℝ≥0` with the
 width bounds `b i - a i ≤ (r : ℝ)` for every label `i`.
 
