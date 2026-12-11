@@ -282,6 +282,16 @@ theorem kernelGrade?_eq_grade? {m n : ℕ} (p : Fin n → Point) (tri : Fin m �
     (s : Finset (Fin n)) : kernelGrade? p tri s = grade? p tri s := by
   rw [kernelGrade?, grade?, sortedLabels_eq_sort]
 
+/-- The supplied rational grades, enumerated with the kernel-reducible lookup. -/
+def kernelSuppliedGrades {m n : ℕ} (p : Fin n → Point) (tri : Fin m → Fin 3 → Fin n) :
+    Finset (Finset (Fin n) × ℚ) :=
+  (faceFinset tri).biUnion fun s => ((kernelGrade? p tri s).map fun q => (s, q)).toFinset
+
+/-- The kernel-reducible table has the same rows as the supplied grade table. -/
+theorem kernelSuppliedGrades_eq_suppliedGrades {m n : ℕ} (p : Fin n → Point)
+    (tri : Fin m → Fin 3 → Fin n) : kernelSuppliedGrades p tri = suppliedGrades p tri := by
+  simp only [kernelSuppliedGrades, suppliedGrades, kernelGrade?_eq_grade?]
+
 /-- Correct edge rows on every supplied carrier edge give correct rows on every supplied
 carrier face. Body: `grade_on_supplied_face` with its edge branch replaced by `hedge`. -/
 theorem grade_on_face_of_edge_grades {m n : ℕ} (p : Fin n ↪ Point)

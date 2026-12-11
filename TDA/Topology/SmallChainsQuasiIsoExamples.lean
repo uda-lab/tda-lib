@@ -122,6 +122,49 @@ theorem exists_isIteratedSubdivisionSimplex_one_subset :
   · exact Or.inr hb
   · exact Or.inl hb
 
+section CommonCutoff
+
+private abbrev realLine : TopCat := TopCat.of ℝ
+private abbrev integers : ModuleCat ℤ := ModuleCat.of ℤ ℤ
+
+private def leftRay : Set realLine := Set.Iio 2
+private def rightRay : Set realLine := Set.Ioi 1
+
+private theorem raysCover : interior leftRay ∪ interior rightRay = Set.univ := by
+  rw [isOpen_Iio.interior_eq (s := leftRay), isOpen_Ioi.interior_eq (s := rightRay)]
+  exact Set.eq_univ_of_forall fun x => (lt_or_ge x (2 : ℝ)).elim Or.inl
+    (fun hx => Or.inr (lt_of_lt_of_le (by norm_num : (1 : ℝ) < 2) hx))
+
+private def rayCover (i : Bool) : Set realLine := cond i leftRay rightRay
+
+private def segmentChain (a b : ℝ) : ((TopCat.toSSet.obj realLine).chainComplex integers).X 1 :=
+  let σ : (TopCat.toSSet.obj realLine) _⦋1⦌ :=
+    (realLine.toSSetObjEquiv (Opposite.op ⦋1⦌)).symm
+      ⟨fun x => a * x.weights 0 + b * x.weights 1,
+        ((StdSimplex.continuous_weights_apply ℝ 0).const_mul a).add
+          ((StdSimplex.continuous_weights_apply ℝ 1).const_mul b)⟩
+  ((TopCat.toSSet.obj realLine).ιChainComplex (R := integers) σ).hom 1
+
+example : ∃ N : ℕ, ∀ j ≥ N,
+    (⇑((singularSubdivision integers realLine).f 1).hom)^[j] (segmentChain 0 3) ∈
+      LinearMap.range ((smallChainsι leftRay rightRay integers).f 1).hom ∧
+    (⇑((singularSubdivision integers realLine).f 1).hom)^[j] (segmentChain 4 (-1)) ∈
+      LinearMap.range ((smallChainsCoverι rayCover integers).f 1).hom := by
+  have hCover : ⋃ i, interior (rayCover i) = Set.univ := by
+    change (⨆ i : Bool, interior (cond i leftRay rightRay)) = Set.univ
+    rw [iSup_bool_eq]
+    exact raysCover
+  obtain ⟨N₁, h₁⟩ :=
+    exists_eventually_iterate_singularSubdivision_mem_range_smallChainsι
+      leftRay rightRay integers raysCover 1 (segmentChain 0 3)
+  obtain ⟨N₂, h₂⟩ :=
+    exists_eventually_iterate_singularSubdivision_mem_range_smallChainsCoverι
+      rayCover integers hCover 1 (segmentChain 4 (-1))
+  refine ⟨max N₁ N₂, fun j hj => ?_⟩
+  exact ⟨h₁ j (le_of_max_le_left hj), h₂ j (le_of_max_le_right hj)⟩
+
+end CommonCutoff
+
 end
 
 end TDA.Topology.SmallChainsQuasiIsoExamples

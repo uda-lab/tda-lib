@@ -8,6 +8,22 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `kernelSuppliedGrades` enumerates the supplied rational α grade table for kernel
+  evaluation. `kernelSuppliedGrades_eq_suppliedGrades` identifies it with `suppliedGrades`.
+- `VertexMap.ofFaceImage` and `contiguous_iff_faceImage_union` use the caller's decidable
+  equality for face-image checks. `VertexMap.ofFaceImage_apply` evaluates the constructor.
+- `empiricalPMF_apply_of_decidableEq` gives the atom mass of a nonempty training tuple
+  as its occurrence count divided by the training size, using the caller's decidable equality.
+- `SupNormWitness.interleaving_left_of_borelSpace` and
+  `SupNormWitness.interleaving_right_of_borelSpace` restrict the finite GP witness
+  interleaving to the uniform multicover diagrams with the caller's Borel measurable space
+  on the finite sup-norm product.
+- `exists_eventually_iterate_singularSubdivision_mem_range_smallChainsCoverι` and
+  `exists_eventually_iterate_singularSubdivision_mem_range_smallChainsι` give a cutoff per
+  singular chain for an indexed cover and a pair, respectively, when the interiors cover.
+  Every subdivision at or above the cutoff is small for the cover.
+
+
 - `sparseFilter_positiveOnEdges` takes a finite metric vertex type. For explicit
   `@sparseFilter_positiveOnEdges` calls migrating from v0.5.0, drop the `LinearOrder V`
   instance argument immediately before the seed.

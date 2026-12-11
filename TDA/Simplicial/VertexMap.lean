@@ -32,6 +32,19 @@ structure VertexMap (K : PreAbstractSimplicialComplex I)
 instance (K : PreAbstractSimplicialComplex I) (L : PreAbstractSimplicialComplex J) :
     CoeFun (VertexMap K L) (fun _ => I → J) := ⟨VertexMap.toFun⟩
 
+/-- Construct a vertex map from face checks using the caller's decidable equality. -/
+def VertexMap.ofFaceImage {K : PreAbstractSimplicialComplex I}
+    {L : PreAbstractSimplicialComplex J} [DecidableEq J] (f : I → J)
+    (hf : ∀ s ∈ K, s.image f ∈ L) : VertexMap K L where
+  toFun := f
+  map_face s hs := by
+    obtain rfl : ‹DecidableEq J› = Classical.decEq J := Subsingleton.elim _ _
+    exact hf s hs
+
+@[simp] theorem VertexMap.ofFaceImage_apply {K : PreAbstractSimplicialComplex I}
+    {L : PreAbstractSimplicialComplex J} [DecidableEq J] (f : I → J)
+    (hf : ∀ s ∈ K, s.image f ∈ L) (i : I) : VertexMap.ofFaceImage f hf i = f i := rfl
+
 /-- Two vertex maps are equal when their ambient functions are pointwise equal. -/
 @[ext] theorem VertexMap.ext {K : PreAbstractSimplicialComplex I}
     {L : PreAbstractSimplicialComplex J} {f g : VertexMap K L}

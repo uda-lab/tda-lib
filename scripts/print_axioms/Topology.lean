@@ -943,3 +943,7 @@ import TDA
 #print axioms TDA.Topology.SignCell.cellSum_congr_of_norm_eq_one
 #print axioms TDA.Topology.DirectionalLowerStar.eulerCurve_eq_of_space_eq
 #print axioms TDA.Topology.DirectionalLowerStar.space_eq_of_finrank_singularHomology_geometricSublevel_eq_of_le
+#print axioms TDA.Topology.FiniteGromovProkhorov.SupNormWitness.interleaving_left_of_borelSpace
+#print axioms TDA.Topology.FiniteGromovProkhorov.SupNormWitness.interleaving_right_of_borelSpace
+#print axioms TDA.Topology.exists_eventually_iterate_singularSubdivision_mem_range_smallChainsCoverι
+#print axioms TDA.Topology.exists_eventually_iterate_singularSubdivision_mem_range_smallChainsι

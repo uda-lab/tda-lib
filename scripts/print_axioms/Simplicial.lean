@@ -716,3 +716,6 @@ import TDA
 #print axioms TDA.Simplicial.Graph.finrank_homology_eq_natCard_connectedComponent
 #print axioms TDA.Simplicial.Graph.componentCountPolynomial_eval_of_fintype
 #print axioms TDA.Simplicial.Graph.intervalIntegrable_integral_thresholdComponentExcess
+#print axioms TDA.Simplicial.VertexMap.ofFaceImage_apply
+#print axioms TDA.Simplicial.contiguous_iff_faceImage_union
+#print axioms TDA.Simplicial.VertexMap.ofFaceImage

@@ -220,17 +220,13 @@ theorem exists_iterate_singularSubdivision_ιChainComplex_mem_range_cover
       ⟨i, hi.trans (Set.preimage_mono interior_subset)⟩ r
   exact hle hg
 
-/-- If the interiors of the members of `U` cover `X`, every singular chain becomes small for
-`U` after some number of singular subdivisions. -/
-theorem exists_iterate_singularSubdivision_mem_range_smallChainsCoverι
+/-- If the interiors of the members of `U` cover `X`, every singular chain is small for `U`
+at every subdivision depth from some cutoff onward. -/
+theorem exists_eventually_iterate_singularSubdivision_mem_range_smallChainsCoverι
     (h : ⋃ i, interior (U i) = Set.univ) (n : ℕ)
     (b : ((TopCat.toSSet.obj X).chainComplex M).X n) :
-    ∃ N : ℕ, (⇑((singularSubdivision M X).f n).hom)^[N] b ∈
+    ∃ N : ℕ, ∀ N' ≥ N, (⇑((singularSubdivision M X).f n).hom)^[N'] b ∈
       LinearMap.range ((smallChainsCoverι U M).f n).hom := by
-  suffices ∃ N : ℕ, ∀ N' ≥ N, (⇑((singularSubdivision M X).f n).hom)^[N'] b ∈
-      LinearMap.range ((smallChainsCoverι U M).f n).hom by
-    obtain ⟨N, hN⟩ := this
-    exact ⟨N, hN N le_rfl⟩
   have hb : b ∈ ⨆ x : (TopCat.toSSet.obj X) _⦋n⦌,
       LinearMap.range ((TopCat.toSSet.obj X).ιChainComplex (R := M) x).hom := by
     rw [iSup_range_ιChainComplex]
@@ -246,6 +242,17 @@ theorem exists_iterate_singularSubdivision_mem_range_smallChainsCoverι
     refine ⟨max N₁ N₂, fun N' hN' => ?_⟩
     rw [iterate_map_add]
     exact add_mem (h₁ N' (le_of_max_le_left hN')) (h₂ N' (le_of_max_le_right hN'))
+
+/-- If the interiors of the members of `U` cover `X`, every singular chain becomes small for
+`U` after some number of singular subdivisions. -/
+theorem exists_iterate_singularSubdivision_mem_range_smallChainsCoverι
+    (h : ⋃ i, interior (U i) = Set.univ) (n : ℕ)
+    (b : ((TopCat.toSSet.obj X).chainComplex M).X n) :
+    ∃ N : ℕ, (⇑((singularSubdivision M X).f n).hom)^[N] b ∈
+      LinearMap.range ((smallChainsCoverι U M).f n).hom := by
+  obtain ⟨N, hN⟩ :=
+    exists_eventually_iterate_singularSubdivision_mem_range_smallChainsCoverι U M h n b
+  exact ⟨N, hN N le_rfl⟩
 
 /-- If the interiors of the members of `U` cover `X`, the inclusion of small chains for `U`
 into singular chains with coefficients in `M` is a quasi-isomorphism. -/
@@ -282,6 +289,19 @@ theorem exists_iterate_singularSubdivision_ιChainComplex_mem_range
   exact exists_iterate_singularSubdivision_ιChainComplex_mem_range_cover _ M
     (iUnion_interior_cond s t h) σ
 
+/-- If the interiors of `s` and `t` cover `X`, every singular chain is small for the pair
+at every subdivision depth from some cutoff onward. -/
+theorem exists_eventually_iterate_singularSubdivision_mem_range_smallChainsι
+    (h : interior s ∪ interior t = Set.univ) (n : ℕ)
+    (b : ((TopCat.toSSet.obj X).chainComplex M).X n) :
+    ∃ N : ℕ, ∀ N' ≥ N, (⇑((singularSubdivision M X).f n).hom)^[N'] b ∈
+      LinearMap.range ((smallChainsι s t M).f n).hom := by
+  change ∃ N : ℕ, ∀ N' ≥ N, (⇑((singularSubdivision M X).f n).hom)^[N'] b ∈
+    LinearMap.range ((SSet.chainComplexMap (smallSimplices s t).ι M).f n).hom
+  rw [smallSimplices_eq_smallSimplicesCover]
+  exact exists_eventually_iterate_singularSubdivision_mem_range_smallChainsCoverι _ M
+    (iUnion_interior_cond s t h) n b
+
 /-- If the interiors of `s` and `t` cover `X`, every singular chain becomes small for the pair
 after some number of singular subdivisions. -/
 theorem exists_iterate_singularSubdivision_mem_range_smallChainsι
@@ -289,11 +309,9 @@ theorem exists_iterate_singularSubdivision_mem_range_smallChainsι
     (b : ((TopCat.toSSet.obj X).chainComplex M).X n) :
     ∃ N : ℕ, (⇑((singularSubdivision M X).f n).hom)^[N] b ∈
       LinearMap.range ((smallChainsι s t M).f n).hom := by
-  change ∃ N : ℕ, (⇑((singularSubdivision M X).f n).hom)^[N] b ∈
-    LinearMap.range ((SSet.chainComplexMap (smallSimplices s t).ι M).f n).hom
-  rw [smallSimplices_eq_smallSimplicesCover]
-  exact exists_iterate_singularSubdivision_mem_range_smallChainsCoverι _ M
-    (iUnion_interior_cond s t h) n b
+  obtain ⟨N, hN⟩ :=
+    exists_eventually_iterate_singularSubdivision_mem_range_smallChainsι s t M h n b
+  exact ⟨N, hN N le_rfl⟩
 
 /-- **Small chains compute singular homology.** If the interiors of `s` and `t` cover `X`, the
 inclusion of the small chains of `s` and `t` into all singular chains of `X` is a
