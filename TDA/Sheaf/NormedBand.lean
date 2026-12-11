@@ -24,7 +24,9 @@ for a ring `k`.
 The fibrewise bound `isLE_pushforwardPlus_obj_of_compactFibres` applies to a closed map
 `f : X ⟶ Y` with a common map `r : X ⟶ A` to a regular space. For every fibre there must be a map
 `i : K ⟶ X` from a compact Hausdorff space with that fibre as its range and `i ≫ r` inducing.
-If derived sections on each such `K` send `IsLE n` to `IsLE (n + d)`, then so does `Rf_*`.
+Suppose derived sections on each such `K` send `IsLE n` to `IsLE (n + d)` for every bounded-below
+complex and every integer `n`, with the same integer `d` for every fibre. Then `Rf_*` satisfies
+that bound.
 
 Derived categories are instance arguments: on `E`, on every band `D E a` and on the point.
 -/

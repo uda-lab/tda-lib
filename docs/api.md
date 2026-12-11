@@ -5515,10 +5515,11 @@ Without it, a radius-zero witness can relate nonisomorphic sheaves.
 `CoordinateInterleaving` (`Interleaving.ext`, `Interleaving.ext_iff`, `Interleaving.symm`,
 `Interleaving.refl`, `Interleaving.congr`); `τ.interleavingDistance` is the extended infimum of
 radii. The bound `interleavingDistance_le` and isomorphism invariance
-`interleavingDistance_congr` apply to any `SpaceTranslation`. For the normalized real and
-coordinate Alexandrov shifts, `AlexandrovTranslation.SheafInterleaving.zeroEquivIso` and
+`interleavingDistance_congr` apply to any `SpaceTranslation`. For sheaves of modules over a ring,
+`AlexandrovTranslation.SheafInterleaving.zeroEquivIso` and
 `AlexandrovCoordinateTranslation.SheafInterleaving.zeroEquivIso` identify radius-zero witnesses
-with sheaf isomorphisms via the corresponding `sheafZeroIso`.
+with sheaf isomorphisms for the normalized real and coordinate Alexandrov shifts, using the
+corresponding `sheafZeroIso`.
 
 `TDA.Sheaf.OrthantSheaf` (namespace `TDA.Sheaf.OrthantSheaf`) applies both to `Fin n → ℝ`, for every
 `n : ℕ`. Diagrams on `Fin n → ℝ` use the coordinatewise preorder category
@@ -8244,10 +8245,11 @@ states the amplitude `[0, finrank ℝ E]`; no condition on the radius `a` or on 
 
 `isLE_pushforwardPlus_obj_of_compactFibres` is the fibrewise bound used in the proof: for a
 closed map `f : X ⟶ Y` and a map `r : X ⟶ A` to a regular space, if every fibre of `f` is the
-range of a map `i` from a compact Hausdorff space `K` with `i ≫ r` inducing, and `RΓ(K; -)` sends
-`IsLE n` to `IsLE (n + d)`, then `Rf_*` sends `IsLE n` to `IsLE (n + d)`. Derived category
-structures on `E`, on every band and on the point are instance arguments; `isLE_T_obj` also
-takes them on every compact interval.
+range of a map `i` from a compact Hausdorff space `K` with `i ≫ r` inducing, assume that
+`RΓ(K; -)` sends `IsLE n` to `IsLE (n + d)` for every bounded-below complex and every
+integer `n`, with the same integer `d` for every fibre. Then `Rf_*` satisfies that bound.
+Derived category structures on `E`, on every band and on the point are instance arguments.
+`isLE_T_obj` also takes them on every compact interval.
 
 ### The derived unit of the forget-middle projection of band chains
 
@@ -8404,8 +8406,8 @@ theorems `hasExt_sheaf_realLine` and `hasExt_diagram`, each installed with
   functor) and `isZero_orthantQ_iff_two` (a `PModule`); without the scope,
   `isZero_orthantQ_iff_structureMap` writes the maps through `TDA.Persistence.structureMap`.
 - Two `example`s apply `StrictBasis.Q` and `SpaceTranslation.shift` on a space in `TopCat.{1}`.
-  For `S : StrictBasis P X` and `M : P ⥤ ModuleCat.{1,0} ℚ`, the `Q` example supplies the
-  large limit instance in the proof.
+  To specialize the `Q` example to `S : StrictBasis P X` and `M : P ⥤ ModuleCat.{1,0} ℚ`,
+  supply the large limit instance in the proof.
 
   ```lean
   letI : HasLimits (ModuleCat.{1,0} ℚ) := ModuleCat.hasLimitsOfSize.{1,1,1,0}
