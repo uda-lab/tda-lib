@@ -3966,7 +3966,8 @@ support contains both `s` and `t`, with membership lemma `mem_scalarCrossing`;
 
 For a pointwise finite-dimensional real module over a field and real times `a < b < c < d`,
 `persistenceMeasureValue_eq_card_scalarRectangle` counts the selected scalar occurrences
-whose decorated cut pairs lie in `rectangleCell a b c d`. At each pair `p` in this rectangle,
+whose decorated cut pairs lie in `rectangleCell a b c d`. For the same class of modules and a pair
+`p ∈ rectangleCell a b c d` with `b < c`,
 `moduleDiagramMultiplicity_eq_card_positiveScalarOccurrence` identifies the canonical
 multiplicity with `Nat.card (PositiveScalarOccurrence M p)`. Distinct basis indices with the
 same cut pair contribute separately. For `b ≤ c`, `scalarRectangle_finite` proves the set of
@@ -3982,7 +3983,8 @@ occurrence set equals the set of occurrences in the strip with infinite death.
 `essentialScalarBirthStrip_finite` proves finite the set of selected scalar occurrences with
 birth cut in `cutCell a b` and death cut `infinityCut`, and
 `essentialMeasureValue_eq_essentialScalarCount` identifies their number with the canonical
-essential strip content. For every decorated birth cut `ℓ ∈ cutCell a b`,
+essential strip content. For a q-tame, pointwise finite-dimensional real persistence module
+over a field and a decorated birth cut `ℓ ∈ cutCell a b`,
 `moduleEssentialMultiplicity_eq_card_occurrences` identifies the canonical
 essential multiplicity with `Nat.card (PositiveScalarOccurrence M (ℓ, infinityCut))`.
 
@@ -4008,11 +4010,12 @@ field, the canonical finite-birth multiplicity
 `moduleExtendedDiagramMultiplicity M (PModule.qTame_of_finiteDimensional M _) p` equals
 `Nat.card (PositiveScalarOccurrence M p)`, the number of positive-width occurrences of the
 selected scalar decomposition whose exact decorated cut pair is `p`. This occurrence type is
-finite by `PositiveScalarOccurrence.finite`. At a pair with death cut `infinityCut` and birth
-cut in a finite decorated cell the identification is
-`moduleEssentialMultiplicity_eq_card_occurrences`; at a pair in a strict rectangle cell it is
-`moduleDiagramMultiplicity_eq_card_positiveScalarOccurrence`; at every other pair both sides are
-zero. `leftBounded_pfd_multiplicity_pos_iff` characterises positive canonical finite-birth
+finite by `PositiveScalarOccurrence.finite`. At a pair `(ℓ, infinityCut)` with
+`ℓ ∈ cutCell a b`, the identification follows from
+`moduleEssentialMultiplicity_eq_card_occurrences` with the q-tameness proof above.
+For `p ∈ rectangleCell a b c d` with `b < c`, it follows from
+`moduleDiagramMultiplicity_eq_card_positiveScalarOccurrence`. At every other pair both sides
+are zero. `leftBounded_pfd_multiplicity_pos_iff` characterises positive canonical finite-birth
 multiplicity at `p` by the existence of a positive-width occurrence of the selected scalar
 decomposition with exact decorated cut pair `p`. If the fibres vanish below `T`,
 `le_cutEndpoint_birth_of_positiveScalarOccurrence` gives `T ≤ cutEndpoint p.1` for every

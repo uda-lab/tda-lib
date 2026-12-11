@@ -129,7 +129,7 @@ theorem leftBounded_pfd_multiplicity_eq_card
     rw [moduleExtendedDiagramMultiplicity_infinity]
     by_cases hvis : ∃ a b : ℝ, ℓ ∈ cutCell a b
     · obtain ⟨a, b, hℓ⟩ := hvis
-      exact moduleEssentialMultiplicity_eq_card_occurrences M hQ (lt_of_mem_cutCell hℓ) hℓ
+      exact moduleEssentialMultiplicity_eq_card_occurrences M hQ hℓ
     · have hempty : IsEmpty (PositiveScalarOccurrence M (ℓ, infinityCut)) := ⟨fun o => by
         obtain ⟨a, b, _, hb⟩ := exists_cutCell_birth_of_isLeftBounded M hL o.val
         rw [o.property.1] at hb
@@ -142,9 +142,9 @@ theorem leftBounded_pfd_multiplicity_eq_card
   · simp only [moduleExtendedDiagramMultiplicity, hInf, ↓reduceIte]
     by_cases hvis : ∃ U ∈ separatedRectangleCells, p ∈ U
     · obtain ⟨U, hU, hpU⟩ := hvis
-      rcases hU with rfl | ⟨a, b, c, d, hab, hbc, hcd, rfl⟩
+      rcases hU with rfl | ⟨a, b, c, d, _, hbc, _, rfl⟩
       · exact hpU.elim
-      · exact moduleDiagramMultiplicity_eq_card_positiveScalarOccurrence M hab hbc hcd hpU
+      · exact moduleDiagramMultiplicity_eq_card_positiveScalarOccurrence M hbc hpU
     · have hempty : IsEmpty (PositiveScalarOccurrence M p) := ⟨fun o => by
         obtain ⟨a, b, c, d, hab, hbc, hcd, hmem⟩ :=
           exists_rectangleCell_of_positiveScalarWidth M hL o.property.2

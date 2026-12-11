@@ -8,6 +8,11 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `moduleEssentialMultiplicity_eq_card_occurrences` now takes `ℓ ∈ cutCell a b` as its
+  birth-strip hypothesis.
+  `moduleDiagramMultiplicity_eq_card_positiveScalarOccurrence` now takes `b < c` and
+  `p ∈ rectangleCell a b c d` as its rectangle hypotheses.
+
 - `TDA.Topology.DirectionalSingularBettiInversion` recovers the support of a geometric simplicial
   complex with finitely many vertices in a finite-dimensional real inner product space `E` with
   `0 < finrank ℝ E` from the dimensions over a division ring `k` in the universe of `E`
@@ -198,7 +203,7 @@ cross-version compatibility promise.
 - For pointwise finite-dimensional real modules,
   `persistenceMeasureValue_eq_card_scalarRectangle` counts the occurrences of the selected
   scalar decomposition in a strict decorated rectangle, and `scalarRectangle_finite` proves
-  that set of occurrences finite. At each cut pair in that rectangle,
+  that set of occurrences finite for `b ≤ c`. Given `b < c` and `p ∈ rectangleCell a b c d`,
   `moduleDiagramMultiplicity_eq_card_positiveScalarOccurrence` identifies the canonical
   multiplicity with the cardinality of its positive-width occurrence fibre.
 
@@ -222,9 +227,10 @@ cross-version compatibility promise.
   `scalarTail_eventually_eq_infiniteDeaths` identifies the surviving occurrences in a fixed strip.
   `essentialScalarBirthStrip_finite` proves finite the set of selected scalar occurrences with
   birth cut in `cutCell a b` and death cut `infinityCut`.
-  `essentialMeasureValue_eq_essentialScalarCount` gives their number, and
-  `moduleEssentialMultiplicity_eq_card_occurrences` counts the positive-width occurrences at each
-  exact decorated birth with death cut `infinityCut`.
+  `essentialMeasureValue_eq_essentialScalarCount` gives their number. For a q-tame, pointwise
+  finite-dimensional real module over a field and `ℓ ∈ cutCell a b`,
+  `moduleEssentialMultiplicity_eq_card_occurrences` identifies the canonical essential
+  multiplicity at `ℓ` with `Nat.card (PositiveScalarOccurrence M (ℓ, infinityCut))`.
 
 - `Graph.cayleyTree_count` counts labelled simple trees on `Fin k` for `k ≥ 1`,
   using the word equivalence `cayleyPruferEquiv` for two or more vertices.
