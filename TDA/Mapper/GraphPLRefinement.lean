@@ -43,7 +43,10 @@ def uniformMapperCanonicalIso [Fintype V] [Nonempty V] {a r g : ℝ} (T : Critic
   uniformMapperRefineIso G h T hT hcov (coversVertexHeights_vertexHeightLevels h)
     (range_vertexHeightLevels_subset h hcov) hg hgr
 
-/-- Every bounded finite graph-PL height has a canonical-list Mapper/refinement isomorphism. -/
+/-- For finite nonempty vertices with heights in `[m₀, M]` and `0 < ρ`, there are uniform cover
+parameters with `0 < g` and `2g ≤ r < ρ`, and an adapted list containing the canonical vertex
+heights. The Mapper data over this list are isomorphic to the refinement of the graph-PL data
+from the canonical list. -/
 theorem exists_uniformMapperCanonicalIso [Fintype V] [Nonempty V] {m₀ M ρ : ℝ}
     (hh : ∀ v, h v ∈ Set.Icc m₀ M) (hρ : 0 < ρ) :
     ∃ (a r g : ℝ) (n : ℕ) (T : CriticalValues n)

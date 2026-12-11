@@ -1,4 +1,4 @@
-import TDA.Mapper.RefinementHomologyDiagramTightness
+import TDA.Mapper
 import TDA.Mapper.RefinementHomologyDiagramExamples
 
 /-!
@@ -6,7 +6,7 @@ import TDA.Mapper.RefinementHomologyDiagramExamples
 
 * **Merge, exact `1/2`.** The degree-zero step diagrams of the two-stage merge at the radii
   `0, 1` and `1/2, 3/2` are at bottleneck distance exactly `1/2`: the second grid translated by
-  `1/2` is the first, and the first nonempty stage has two vertices.
+  `1/2` is the first, and stage `1` has two vertices.
 * **One-member tower, exact `1`.** Over the one-point space, the step towers with stages the
   empty family and the full space on the grids `{1}` and `shiftGrid 1 {1} = {0}` have
   degree-zero diagrams at bottleneck distance exactly `1`. The members are right-continuous
@@ -41,6 +41,27 @@ set_option backward.defeqAttrib.useBackward true
 set_option backward.isDefEq.respectTransparency false
 
 noncomputable section
+
+/-! ## Rank obstruction -/
+
+example
+    {X Y : Type} [TopologicalSpace X] [TopologicalSpace Y] (F : C(X, Y))
+    {k : Type} [Field k] (n : ℕ) {m m' : ℕ} {c : Fin m ↪o ℝ} {d : Fin m' ↪o ℝ}
+    {J : Fin (m + 1) → Type} {J' : Fin (m' + 1) → Type}
+    {U : (i : Fin (m + 1)) → J i → Set Y} {V : (i : Fin (m' + 1)) → J' i → Set Y}
+    [∀ i, LinearOrder (ComponentIndex F (U i))]
+    [∀ i, LinearOrder (ComponentIndex F (V i))]
+    [∀ i, Finite (Face (mapper F (U i)) n)] [∀ i, Finite (Face (mapper F (V i)) n)]
+    [IsEmpty (J 0)] [IsEmpty (J' 0)]
+    (r : ∀ {i j : Fin (m + 1)}, i ≤ j → Refinement (U i) (U j))
+    (r' : ∀ {i j : Fin (m' + 1)}, i ≤ j → Refinement (V i) (V j))
+    {ρ : ℝ≥0∞}
+    (hρ : ∀ ε : ℝ≥0, (ε : ℝ≥0∞) < ρ → ∃ (t : ℝ) (h : t ≤ t + ((ε + ε : ℝ≥0) : ℝ)),
+      Module.finrank k (simplicialHomology (mapper F (V (cellIndex d (t + ε)))) k n) <
+        Module.finrank k (LinearMap.range
+          (mapperHomologyMap k F (r ((cellIndex c).monotone h)) n).hom)) :
+    ρ ≤ bottleneck (stepMapperDiagram k F c U r n) (stepMapperDiagram k F d V r' n) :=
+  le_bottleneck_stepMapperDiagram_of_finrank_lt k F n r r' hρ
 
 /-! ## Zero interleavings -/
 
