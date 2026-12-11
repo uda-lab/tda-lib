@@ -873,6 +873,7 @@ echo "public-theorem inventory columns OK"
 fenv bash scripts/agent/test-build-resources.sh
 fenv bash scripts/agent/test-build-docs-lock.sh
 fenv python3 scripts/agent/test-tda-cache.py
+fenv python3 scripts/agent/test-develop-push-reuse.py
 fenv python3 scripts/agent/test-docs-cache.py
 fenv bash scripts/test-pre-push.sh
 

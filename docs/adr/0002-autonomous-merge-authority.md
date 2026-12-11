@@ -3,7 +3,8 @@
 The original decision and its dated addenda are retained below. The 2026-10-16 lifecycle
 addendum and [CONTRIBUTING.md](../../CONTRIBUTING.md) define branch roles and merge methods.
 The 2026-10-17 CI addendum restores normal hosted CI and supersedes the October local-CI
-exception. Existing merge authority and integrity gates remain.
+exception. The 2026-12-12 addendum lets a develop push reuse the merged PR's full gate for an
+identical tree. Existing merge authority and integrity gates remain.
 
 ## Context
 
@@ -136,3 +137,25 @@ previous process guaranteed.
 The ordinary pre-push gate may use the opt-in, trusted remote-executor contract in
 `docs/orchestration.md`; local execution remains the default. Stable/release validation stays
 local, and hosted `check` on the evaluated PR head remains the merge authority.
+
+## Addendum — 2026-12-12: develop-push evidence reuse
+
+The Owner authorized this change to the workflow's develop-push behaviour on 2026-12-12
+([#1498](https://github.com/uda-lab/tda-lib/issues/1498#issuecomment-7627950058)), as the
+individual workflow-trigger authorization the CI policy requires.
+
+A develop push still runs the existing workflow. When its tree equals the tree that the
+merged pull request's final-head hosted full gate checked, the push may skip the guard
+self-tests, the textual guards and the audit part of `scripts/check.sh`: those are functions
+of that tree, which the gate already checked. The push still runs `lake build` and saves the
+develop build cache, so later pull requests restore a current cache. No build output of a
+pull request run is used, and the workflow's token permissions are unchanged. The gate's own
+configuration is part of the tree; what lies outside it (pinned action versions resolved at
+run time, the runner image) is bounded by the evidence's age limit.
+
+The rule, its fallback conditions and the shadow-then-enforce rollout are kept in
+`.agents/skills/tda-lib-orchestration/SKILL.md` (CI and validation) and implemented
+fail-closed by `scripts/lib/develop-push-reuse.py`.
+
+Pull request `check`, main pushes, release PRs into main and dispatched release checks are
+unchanged.

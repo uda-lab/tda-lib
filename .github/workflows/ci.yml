@@ -85,12 +85,29 @@ jobs:
           echo "build=$build" >> "$GITHUB_OUTPUT"
           echo "build-relevant changes: $build"; cat "$matches"
 
+      # Develop-push evidence reuse: rule and fallbacks in the tda-lib-orchestration skill
+      # (CI and validation), authorization in ADR 0002's 2026-12-12 addendum. Steps marked
+      # with `steps.reuse.outputs.skip` are skipped only when the evaluator succeeds in
+      # `enforce` mode; `shadow` records the decision and skips nothing.
+      - name: Develop push evidence reuse
+        id: reuse
+        if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+        continue-on-error: true
+        env:
+          TDA_REUSE_MODE: shadow
+          GITHUB_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+        run: python3 scripts/lib/develop-push-reuse.py evaluate
+
       # Textual guards first: they fail in seconds, before any toolchain download.
       - name: Transient-artefact guard
+        if: steps.reuse.outputs.skip != 'true'
         run: bash scripts/check-transient-artifacts.sh
       - name: Merge-conflict marker guard
+        if: steps.reuse.outputs.skip != 'true'
         run: bash scripts/check-conflict-markers.sh
       - name: No unmarked sorry/admit
+        if: steps.reuse.outputs.skip != 'true'
         env:
           BASE_REF: ${{ github.base_ref }}
           REF_NAME: ${{ github.ref_name }}
@@ -102,6 +119,7 @@ jobs:
             bash scripts/check-no-sorry.sh
           fi
       - name: No custom axiom/opaque/unsafe
+        if: steps.reuse.outputs.skip != 'true'
         env:
           BASE_REF: ${{ github.base_ref }}
           REF_NAME: ${{ github.ref_name }}
@@ -113,8 +131,10 @@ jobs:
             bash scripts/check-no-custom-axiom.sh
           fi
       - name: Root aggregator imports-only
+        if: steps.reuse.outputs.skip != 'true'
         run: bash scripts/check-root-aggregator.sh
       - name: Guard self-tests (lexer, Lean-build hook, codex-chain cleanup)
+        if: steps.reuse.outputs.skip != 'true'
         run: bash scripts/test-guards.sh && bash scripts/agent/test-lean-guard.sh && bash scripts/agent/test-codex-chains.sh && bash scripts/agent/test-wrappers.sh && bash scripts/agent/test-layout.sh
 
       # Exposition note (opt-in lane): inactive until docs/note/note.conf exists. When it does,
@@ -206,12 +226,18 @@ jobs:
 
       # Same gate as local: guards, no-op rebuild, live #print axioms audit.
       - name: Full gate (scripts/check.sh)
-        if: steps.changes.outputs.build == 'true'
+        if: steps.changes.outputs.build == 'true' && steps.reuse.outputs.skip != 'true'
         env:
           TDA_STABLE_RELEASE: ${{ github.base_ref == 'main' || github.ref_name == 'main' || (github.event_name == 'workflow_dispatch' && inputs.release_check) }}
         run: |
           if [ "$TDA_STABLE_RELEASE" = true ]; then export TDA_STABLE_RELEASE=1; fi
           bash scripts/check.sh
+
+      # Reused evidence: the same tree already passed the full gate in the merged PR's run,
+      # so only build here, to keep the develop build cache saved below current.
+      - name: Build only (full gate reused from the merged PR)
+        if: steps.changes.outputs.build == 'true' && steps.reuse.outputs.skip == 'true'
+        run: bash scripts/lean.sh lake build
 
       # Save only after a successful trusted develop push. PR merge-ref caches
       # cannot be reused by develop or other PRs and would consume quota.
