@@ -365,8 +365,9 @@ theorem diagram_isPositive (hstrict : StrictBoundary D) (hgrade : Monotone grade
   · obtain ⟨i, _, rfl⟩ := List.mem_map.mp he
     simp [Occurrence.point]
 
-/-- **The diagram determined by the ranks.** Under the same hypotheses, a positive diagram whose
-slice counts are the ranks of the degree-`p` grade-sublevel homology module is `diagram`. -/
+/-- **The diagram determined by the ranks.** Under the hypotheses of
+`rankOfStructureMap_eq_countP`, a positive diagram whose slice counts are the ranks of the
+degree-`p` grade-sublevel homology module is `diagram`. -/
 theorem eq_diagram_of_rankCounts (hD2 : D * D = 0) (hstrict : StrictBoundary D)
     (hdegree : LowersDegree degree D) (hgrade : Monotone grade) {p : ℕ} {E : Diagram ℤ}
     (hE : E.IsPositive)
