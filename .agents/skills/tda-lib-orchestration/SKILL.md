@@ -79,9 +79,10 @@ local, and hosted `check` on the evaluated PR head remains authoritative for mer
 
 Before pushing implementation changes run `scripts/check.sh --incremental`. The pre-push
 hook selects this gate for ordinary build-relevant changes. The incremental gate reruns
-the textual guards and the Lake build. It reuses audit, coverage and Comparator results
-when its content-hash checks establish a prior pass. It falls back to the full gate
-when it cannot determine which results are reusable.
+the textual guards and the Lake build. It reuses per-module audit data when the content
+hashes match and checks pin coverage across all modules. A recorded Comparator pass
+with matching inputs lets it skip the sandboxed run. The incremental gate falls back
+to the full gate when it cannot determine which results are reusable.
 
 Hosted CI's `check` job runs the full gate (`scripts/check.sh`) for build-relevant PRs.
 Require `check` success on the evaluated head for every PR. Record the hosted run URL
