@@ -8812,10 +8812,9 @@ maps on the ordered chain model; the resulting modules carry interleaving, finit
 step-diagram and capped centred bottleneck bounds, including bounds from height-map pairs
 between different domains, for supplied component orders. For fixed data,
 `stepMapperDiagram_eq_of_homeomorph` and `cappedCentredDiagram_eq_of_homeomorph` give
-diagram equality across supplied orders by taking the identity homeomorphism. The categorical Mapper–Reeb quotient identification and convergence
-results also cover constructible real-valued inputs under their explicit
-constructibility and cover hypotheses. They do not cover arbitrary spaces or
-multidimensional-valued Reeb spaces.
+diagram equality across supplied orders by taking the identity homeomorphism. The categorical
+Mapper–Reeb quotient identification and convergence results also cover constructible real-valued
+inputs under their explicit constructibility and cover hypotheses.
 
 Finite GH–Rips stability and sampling compare full diagrams of finite metric spaces;
 the possibly infinite sampling target has no diagram in these results; the q-tame Rips

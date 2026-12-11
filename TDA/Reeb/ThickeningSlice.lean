@@ -29,8 +29,9 @@ two branches of each slice end persist from `c` to `u`. It is the restriction of
 slice at `c` into the slice at `u` (`SliceTransfer.fragAff_mem`) and fixes the segment ends
 (`SliceTransfer.fragAff_eq_left`, `SliceTransfer.fragAff_eq_right`), so the normalized slice ends
 `0` and `1` are preserved; this is the boundary compatibility of the thickening. With transfer
-hypotheses in both directions, both slices are nondegenerate or both are degenerate
-(`SliceTransfer.lt_iff`), and the two transfers are mutually inverse on the slice
+hypotheses in both directions, the strict-width tests for the two slices agree
+(`SliceTransfer.lt_iff`); a slice without positive width is either empty or a singleton. The two
+transfers are mutually inverse on the slice
 (`SliceTransfer.fragAff_fragAff`, `SliceTransfer.fragAff_injOn`). These statements need neither
 `ε > 0` nor `a < d`: for a point slice the denominator of `fragAff` is `0`, Lean's division
 returns `0`, and `fragAff` is the constant lower end.
@@ -239,8 +240,8 @@ private theorem lt_of_lt (h : SliceTransfer a d ε c u) (h' : SliceTransfer a d 
   refine ⟨⟨h1, lt_of_le_of_ne (h.lo_le_right h3.le) fun he => h'.ne_hi_add (by linarith)⟩,
     lt_of_le_of_ne (h.le_hi_left h2.le) fun he => h'.ne_lo_sub (by linarith), by linarith⟩
 
-/-- **Degenerate-uniform width.** With transfer hypotheses in both directions, the slices at `c`
-and `u` are both nondegenerate or both degenerate. -/
+/-- **Strict-width equivalence.** With transfer hypotheses in both directions, the strict-width
+tests for the slices at `c` and `u` agree. -/
 theorem lt_iff (h' : SliceTransfer a d ε u c) :
     sliceLo a ε c < sliceHi d ε c ↔ sliceLo a ε u < sliceHi d ε u :=
   ⟨lt_of_lt h h', lt_of_lt h' h⟩

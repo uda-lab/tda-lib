@@ -34,9 +34,8 @@ is the projection by `rfl`. The homotopy inverse `x ↦ (x, clamp ε c (f x))` u
 `max (-ε) (min ε (c - s))` at a point `c ∈ I` (`add_clamp_mem`) and a straight-line homotopy in the
 band coordinate. The point `c` is a choice (`intervalCenter`), and the inverse is not part of the
 interface. The projection commutes on points with interval inclusions and with height-preserving
-maps (`preimageProjection_comp_inclusion`, `preimageProjection_comp_restrict`). For `ε > 0` it
-does not preserve height in general; only at `ε = 0` is the first projection height-preserving
-(`zeroHomeomorph`).
+maps (`preimageProjection_comp_inclusion`, `preimageProjection_comp_restrict`). It preserves
+height at `ε = 0` (`zeroHomeomorph`) and can change height at positive radii.
 
 ## The comparison
 
@@ -277,8 +276,8 @@ theorem fst_mem_thicken {f : C(X, ℝ)} {ε : ℝ≥0} {I : OpenInterval} {z : X
   mem_thicken.2 ⟨height f ε z, hz, abs_le.2 ⟨by rw [height_apply]; linarith [z.2.2.2],
     by rw [height_apply]; linarith [z.2.2.1]⟩⟩
 
-/-- The first projection `p_I : f_ε⁻¹ I → f⁻¹ I^ε`, literally `(x, t) ↦ x`. It is not a map over
-`ℝ`. -/
+/-- The first projection `p_I : f_ε⁻¹ I → f⁻¹ I^ε` maps `(x, t)` to `x`. It preserves height
+at `ε = 0` and can change height at positive radii. -/
 def preimageProjection (f : C(X, ℝ)) (ε : ℝ≥0) (I : OpenInterval) :
     C({z : X × Band ε // height f ε z ∈ I}, {x : X // f x ∈ thicken ε I}) where
   toFun z := ⟨z.1.1, fst_mem_thicken z.2⟩
