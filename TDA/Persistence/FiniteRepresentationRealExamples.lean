@@ -83,6 +83,16 @@ theorem real_endpoints : (observations.realDiagram coarse).points =
   rw [MatrixSequenceExamples.compositeZero_barcode, RealBarcode.ofIndexBars_points]
   rfl
 
+/-- Finite and essential endpoint counts are read from the positive-stage barcode. -/
+example :
+    (observations.realDiagram coarse).points.count (-1, (4 : WithTop ℝ)) =
+      barcodeMultiplicity observations.positiveStageBarcode 0 2 ∧
+    (observations.realDiagram coarse).points.count (1 / 10, ⊤) =
+      barcodeMultiplicity observations.positiveStageBarcode 1 3 := by
+  rw [observations.realDiagram_eq_ofIndexBars_positiveStageBarcode coarse]
+  exact ⟨ofIndexBars_count_finite coarse coarse.strictMono _ 0 2,
+    ofIndexBars_count_essential coarse coarse.strictMono _ 1⟩
+
 /-- Inserting an observation inside a cell retains both endpoint values and the essential tail. -/
 theorem refined_real_endpoints :
     (moduleDiagram fine (observations.realModule coarse) (fun _ => inferInstance)).points =

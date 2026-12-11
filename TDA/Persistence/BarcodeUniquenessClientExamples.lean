@@ -39,6 +39,65 @@ theorem barcode_eq_of_iso {N : ℕ} {k : Type} [Field k]
     (f : L ≅ TDA.Persistence.barcodeModule (k := k) C) : B = C :=
   TDA.Persistence.barcode_decomposition_unique M B C e (g ≪≫ f)
 
+/-- Supplied realizations determine the same multiset even when finiteness must be
+inferred from the realizations. -/
+example {N : ℕ} (M : PModule ℚ (Fin N)) (B C : Multiset (FiniteInterval N))
+    (e : M ≅ barcodeModule (k := ℚ) B) (f : M ≅ barcodeModule (k := ℚ) C) : B = C :=
+  barcode_decomposition_unique_of_iso M B C e f
+
+private theorem add_eq_of_structureMapRanks {k : Type} [Field k] {N : ℕ}
+    (B S R : Multiset (FiniteInterval N))
+    (h : ∀ (i j : Fin N) (hij : i ≤ j),
+      structureMapRank (barcodeModule (k := k) B) i j hij +
+        structureMapRank (barcodeModule (k := k) S) i j hij =
+      structureMapRank (barcodeModule (k := k) R) i j hij) :
+    B + S = R := by
+  apply barcodeRankInteger_injective (k := k)
+  intro i j
+  by_cases hv : 0 ≤ i ∧ i ≤ j ∧ j < (N : ℤ)
+  · have hij : i.toNat ≤ j.toNat := by omega
+    have hj : j.toNat < N := by omega
+    have hcount := h ⟨i.toNat, hij.trans_lt hj⟩ ⟨j.toNat, hj⟩ hij
+    rw [rank_barcodeMap, rank_barcodeMap, rank_barcodeMap] at hcount
+    rw [← Int.toNat_of_nonneg hv.1, ← Int.toNat_of_nonneg (hv.1.trans hv.2.1)]
+    rw [barcodeRankInteger_nat _ _ _ hij hj, barcodeRankInteger_nat _ _ _ hij hj,
+      Multiset.countP_add, hcount]
+  · rw [barcodeRankInteger_eq_zero_of_invalid _ hv, barcodeRankInteger_eq_zero_of_invalid _ hv]
+
+private def longBar : FiniteInterval 3 := ⟨0, 3, by decide, le_rfl⟩
+private def shortBar : FiniteInterval 3 := ⟨1, 2, by decide, by decide⟩
+private def sampleB : Multiset (FiniteInterval 3) := longBar ::ₘ longBar ::ₘ shortBar ::ₘ 0
+private def sampleS : Multiset (FiniteInterval 3) := {shortBar}
+private def sampleR : Multiset (FiniteInterval 3) := shortBar ::ₘ sampleB
+
+example : sampleB + sampleS = sampleR ∧ sampleB ≠ sampleR := by
+  refine ⟨add_eq_of_structureMapRanks (k := ℚ) _ _ _ ?_, ?_⟩
+  · intro i j hij
+    simp only [rank_barcodeMap, sampleR, sampleS]
+    rw [add_comm]
+    exact (Multiset.countP_add _ _ _).symm
+  · intro h
+    have hcard := congrArg Multiset.card h
+    norm_num [sampleR, sampleB] at hcard
+
+/-- The four rank entries recover the multiplicity of the full-length bar. -/
+example : barcodeMultiplicity sampleB 0 3 = 2 := by
+  have h := multiplicity_eq_rank_difference (k := ℚ) sampleB 0 3 (by decide) le_rfl
+  norm_num at h
+  have h02 := barcodeRankInteger_nat (k := ℚ) sampleB 0 2 (by decide) (by decide)
+  norm_num [sampleB, longBar, shortBar, Multiset.countP_cons_of_pos,
+    Multiset.countP_cons_of_neg] at h02
+  have h2 : barcodeRankInteger (k := ℚ) sampleB 0 2 = 2 := by exact h02
+  have h03 : barcodeRankInteger (k := ℚ) sampleB 0 3 = 0 :=
+    barcodeRankInteger_at_size (k := ℚ) sampleB 0
+  rw [h2, h03, sub_zero] at h
+  exact_mod_cast h
+
+example (M : PModule ℚ (Fin 3)) (e : M ≅ barcodeModule (k := ℚ) sampleB)
+    (f : M ≅ barcodeModule (k := ℚ) (shortBar ::ₘ longBar ::ₘ longBar ::ₘ 0)) :
+    sampleB = shortBar ::ₘ longBar ::ₘ longBar ::ₘ 0 :=
+  barcode_decomposition_unique_of_iso M _ _ e f
+
 /-- Equal ranks of all structure maps give a natural isomorphism. -/
 theorem nonempty_iso_of_ranks {N : ℕ} {k : Type} [Field k]
     (M L : TDA.Persistence.PModule.{0, 0, 0} k (Fin N))

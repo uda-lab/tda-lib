@@ -70,4 +70,55 @@ theorem realModule_realization {k : Type} [Field k] {n : ℕ}
   ⟨TDA.Persistence.FiniteConstructible.moduleDiagram_isPositive c (A.realModule c) _,
     ⟨A.realBarcodeIso c hA⟩⟩
 
+section
+
+open Matrix
+
+private def before : MatrixSequence ℚ 3 where
+  dim _ := 2
+  step i _ _ := if i = 0 then !![1, 0; 0, 0] else !![1, 1; 0, 0]
+
+private def forward (i : Fin 3) : Matrix (Fin 2) (Fin 2) ℚ :=
+  if i = 1 then !![1, 1; 0, 1] else 1
+
+private def backward (i : Fin 3) : Matrix (Fin 2) (Fin 2) ℚ :=
+  if i = 1 then !![1, -1; 0, 1] else 1
+
+private def after : MatrixSequence ℚ 3 := before.conjugate forward backward
+
+/-- The shear changes the last transition by eliminating its off-diagonal entry. -/
+example :
+    before.step 1 2 (by decide) ≠ after.step 1 2 (by decide) := by
+  intro h
+  have hp := congrFun (congrFun h (0 : Fin 2)) (1 : Fin 2)
+  have hbefore : before.step 1 2 (by decide) (0 : Fin 2) (1 : Fin 2) = 1 := by decide
+  have hafter : after.step 1 2 (by decide) (0 : Fin 2) (1 : Fin 2) = 0 := by
+    change ((forward 2 * (!![1, 1; 0, 0] : Matrix (Fin 2) (Fin 2) ℚ)) * backward 1) 0 1 = 0
+    have hf : forward 2 = 1 := rfl
+    rw [hf, Matrix.one_mul]
+    change (!![1, 1; 0, 0] * !![1, -1; 0, 1] : Matrix (Fin 2) (Fin 2) ℚ) 0 1 = 0
+    decide +kernel
+  rw [hbefore, hafter] at hp
+  exact one_ne_zero hp
+
+example : before.barcode = after.barcode :=
+  before.barcode_conjugate forward backward
+    (by intro i; fin_cases i <;> decide +kernel)
+    (by intro i; fin_cases i <;> decide +kernel)
+
+/-- Compare the supplied-basis barcode without an ambient fiber dimension instance. -/
+example (M : PModule ℚ (Fin 3)) (d : Fin 3 → ℕ)
+    (b : ∀ i, Module.Basis (Fin (d i)) ℚ (M.obj i)) :
+    letI : ∀ i, FiniteDimensional ℚ (M.obj i) := fun i => (b i).finiteDimensional_of_finite
+    (MatrixSequence.ofBases M d b).barcode = rankBarcode M :=
+  MatrixSequence.barcode_ofBases_eq_rankBarcode M d b
+
+example :
+    (MatrixSequence.ofBases before.toPModule before.dim
+      (fun i => Pi.basisFun ℚ (Fin (before.dim i)))).barcode = before.barcode :=
+  MatrixSequence.barcode_ofBases_eq_rankBarcode before.toPModule before.dim
+    (fun i => Pi.basisFun ℚ (Fin (before.dim i)))
+
+end
+
 end TDA.Persistence.MatrixSequenceClientExamples

@@ -87,4 +87,13 @@ theorem barcode_decomposition_unique (B C : Multiset (FiniteInterval N))
   (rankBarcode_eq_of_iso_barcodeModule B e).symm.trans
     (rankBarcode_eq_of_iso_barcodeModule C f)
 
+/-- Two barcode realizations of the same module have equal occurrence multisets.
+The first isomorphism supplies finite dimensionality of the module fibers. -/
+theorem barcode_decomposition_unique_of_iso (M : PModule.{u,0,u} k (Fin N))
+    (B C : Multiset (FiniteInterval N))
+    (e : M ≅ barcodeModule (k := k) B) (f : M ≅ barcodeModule (k := k) C) : B = C := by
+  letI : ∀ i, FiniteDimensional k (M.obj i) := fun i =>
+    Module.Finite.equiv (e.app i).toLinearEquiv.symm
+  exact barcode_decomposition_unique M B C e f
+
 end TDA.Persistence

@@ -9722,3 +9722,13 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.exists_scalarCrossing_eq_support_univ
 #print axioms TDA.Persistence.persistenceImage_finrank_eq_card_support_univ
 #print axioms TDA.Persistence.scalarIndex_card_eq_card_family
+#print axioms TDA.Persistence.isUpperSet_finiteUpsetSupport
+#print axioms TDA.Persistence.Cech.measurableSet_bottleneck_sampleDiagram_gt
+#print axioms TDA.Persistence.Diagram.finitePBoundaryTransportCost
+#print axioms TDA.Persistence.barcodeRankInteger_eq_zero_of_invalid
+#print axioms TDA.Persistence.barcode_decomposition_unique_of_iso
+#print axioms TDA.Persistence.MatrixSequence.conjugate
+#print axioms TDA.Persistence.MatrixSequence.barcode_conjugate
+#print axioms TDA.Persistence.MatrixSequence.barcode_ofBases_eq_rankBarcode
+#print axioms TDA.Persistence.MatrixSequence.positiveStageBarcode
+#print axioms TDA.Persistence.MatrixSequence.realDiagram_eq_ofIndexBars_positiveStageBarcode
