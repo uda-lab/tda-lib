@@ -17,11 +17,14 @@ with coefficients in `R`.
   degree (`isIso_singularHomologyFunctor_map_of_homotopyEquiv`,
   `singularHomologyIsoOfHomotopyEquiv`); over a ring `k`, the two homology modules have the same
   rank (`finrank_singularHomology_eq_of_homotopyEquiv`).
-* A contractible space has `Hₙ(Y; R) = 0` for `n ≠ 0`
-  (`isZero_singularHomology_of_contractibleSpace`), and its augmentation `H₀(Y; R) ⟶ R` is an
-  isomorphism (a `PathConnectedSpace` instance of mathlib); over a division ring `k`, `H₀(Y; k)`
-  has dimension `1` (`finrank_singularHomology_zero_of_contractibleSpace`) and every `Hₙ(Y; k)` is
-  finite-dimensional (`finiteDimensional_singularHomology_of_contractibleSpace`).
+* For path-connected `Y`, mathlib gives an isomorphism via the augmentation `H₀(Y; R) ⟶ R`.
+  For a division ring `k` in the universe of `Y`, `H₀(Y; k)` has dimension `1`
+  (`finrank_singularHomology_zero_of_pathConnectedSpace`).
+* For contractible `Y`, `Hₙ(Y; R) = 0` when `n ≠ 0`
+  (`isZero_singularHomology_of_contractibleSpace`). Over a division ring `k` in the universe of
+  `Y`, `H₀(Y; k)` has dimension `1` (`finrank_singularHomology_zero_of_contractibleSpace`), and
+  every `Hₙ(Y; k)` is finite-dimensional
+  (`finiteDimensional_singularHomology_of_contractibleSpace`).
 * The empty space has `Hₙ(Y; R) = 0` in every degree (`isZero_singularHomology_of_isEmpty`).
 -/
 
@@ -103,14 +106,22 @@ theorem finrank_singularHomology_eq_of_homotopyEquiv (n : ℕ) {X Y : Type u}
 
 end Module
 
+/-- Over a division ring `k`, the singular homology of a path-connected space with coefficients
+in `k` has dimension `1` in degree `0`. -/
+theorem finrank_singularHomology_zero_of_pathConnectedSpace (k : Type u) [DivisionRing k]
+    (Y : TopCat.{u}) [PathConnectedSpace Y] :
+    Module.finrank k
+      (((singularHomologyFunctor (ModuleCat.{u} k) 0).obj (ModuleCat.of k k)).obj Y) = 1 :=
+  (asIso (Y.singularHomology₀ε (ModuleCat.of k k))).toLinearEquiv.finrank_eq.trans
+    (Module.finrank_self k)
+
 /-- Over a division ring `k`, the singular homology of a contractible space with coefficients
 in `k` has dimension `1` in degree `0`. -/
 theorem finrank_singularHomology_zero_of_contractibleSpace (k : Type u) [DivisionRing k]
     (Y : TopCat.{u}) [ContractibleSpace Y] :
     Module.finrank k
       (((singularHomologyFunctor (ModuleCat.{u} k) 0).obj (ModuleCat.of k k)).obj Y) = 1 :=
-  (asIso (Y.singularHomology₀ε (ModuleCat.of k k))).toLinearEquiv.finrank_eq.trans
-    (Module.finrank_self k)
+  finrank_singularHomology_zero_of_pathConnectedSpace k Y
 
 /-- Over a division ring `k`, the singular homology of a contractible space with coefficients in
 `k` is finite-dimensional in every degree. -/

@@ -153,14 +153,12 @@ private theorem dropVertex_support_mem_deletion (v : V) (p : Realization K)
       (dropVertex v p.val h).support_weights_nonempty,
     fun hv => notMem_dropVertex_support v p.val h (Finset.singleton_subset_iff.mp hv)⟩
 
-private theorem dropVertex_eq_self [Finite V] (v : V) (p : StdSimplex ℝ V)
+private theorem dropVertex_eq_self (v : V) (p : StdSimplex ℝ V)
     (h : p.weights v < 1) (h0 : p.weights v = 0) : dropVertex v p h = p := by
-  apply StdSimplex.ext
-  ext u
-  by_cases hu : u = v
-  · subst hu
-    rw [dropVertex_weights_self, h0]
-  · rw [dropVertex_weights_of_ne v p h hu, h0, sub_zero, inv_one, one_mul]
+  refine stdSimplex_restrict_eq_self_of_support_subset p _ _ ?_
+  intro u hu
+  exact Set.mem_compl_singleton_iff.mpr fun huv =>
+    (Finsupp.mem_support_iff.mp hu) (huv ▸ h0)
 
 /-! ### Straight-line homotopies in a realization -/
 

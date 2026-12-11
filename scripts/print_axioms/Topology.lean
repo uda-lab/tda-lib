@@ -932,3 +932,9 @@ import TDA
 #print axioms TDA.Topology.DirectionalSingularBettiInversionExamples.norm_xDirection
 #print axioms TDA.Topology.DirectionalSingularBettiInversionExamples.unitSquare_sum_finrank_singularHomology_geometricSublevel
 #print axioms TDA.Topology.DirectionalSingularBettiInversionExamples.unitSquare_finrank_singularHomology_ne_boundary
+
+#print axioms TDA.Topology.DirectionalLowerStar.exists_common_face_card_bound
+#print axioms TDA.Topology.DirectionalLowerStarExamples.unitSquareVertex_injective
+#print axioms TDA.Topology.DirectionalLowerStarExamples.unitSquare_faces
+#print axioms TDA.Topology.finrank_singularHomology_zero_of_pathConnectedSpace
+#print axioms TDA.Topology.stdSimplex_restrict_eq_self_of_support_subset

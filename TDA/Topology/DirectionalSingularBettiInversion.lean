@@ -188,18 +188,11 @@ theorem space_eq_of_finrank_singularHomology_geometricSublevel_eq [FiniteDimensi
     K.space = L.space := by
   classical
   refine space_eq_of_eulerCurve_eq hE K L fun u hu t => ?_
-  have hKf := faces_finite K
-  have hLf := faces_finite L
-  -- One degree bound for the faces of both complexes, hence of all their lower-star subcomplexes.
-  let N := (hKf.toFinset ∪ hLf.toFinset).sup Finset.card
-  have hNK : ∀ s ∈ (complex K u t).faces, s.card ≤ N + 1 := fun s hs =>
-    (Finset.le_sup (f := Finset.card) (Finset.mem_union_left _
-      (hKf.mem_toFinset.2 ((mem_complex_iff K u t s).1 hs).1))).trans (Nat.le_succ _)
-  have hNL : ∀ s ∈ (complex L u t).faces, s.card ≤ N + 1 := fun s hs =>
-    (Finset.le_sup (f := Finset.card) (Finset.mem_union_right _
-      (hLf.mem_toFinset.2 ((mem_complex_iff L u t s).1 hs).1))).trans (Nat.le_succ _)
-  rw [← sum_finrank_singularHomology_geometricSublevel k u t N hNK,
-    ← sum_finrank_singularHomology_geometricSublevel k u t N hNL]
+  obtain ⟨N, hNK, hNL⟩ := exists_common_face_card_bound K L
+  rw [← sum_finrank_singularHomology_geometricSublevel k u t N
+      (fun s hs => hNK s ((mem_complex_iff K u t s).1 hs).1),
+    ← sum_finrank_singularHomology_geometricSublevel k u t N
+      (fun s hs => hNL s ((mem_complex_iff L u t s).1 hs).1)]
   exact Finset.sum_congr rfl fun n _ => by rw [h u hu t n]
 
 /-- **Support recovery from isomorphic singular homology of the geometric sublevel

@@ -13,6 +13,20 @@ cross-version compatibility promise.
   `moduleDiagramMultiplicity_eq_card_positiveScalarOccurrence` now takes `b < c` and
   `p ∈ rectangleCell a b c d` as its rectangle hypotheses.
 
+- `exists_common_face_card_bound` gives an `N : ℕ` such that every face of either of two
+  geometric simplicial complexes over ℝ in the same real module has at most `N + 1` vertices,
+  when both vertex sets are finite. The directional simplicial and singular Betti inversion
+  proofs use this bound on their lower-star subcomplexes.
+- `unitSquareVertex_injective` gives injectivity of the corner labelling of the unit square.
+  `unitSquare_faces` enumerates the two triangulations' faces via the images of the labelled
+  faces, using `unitSquareBDTriangles` for the BD triangulation.
+- `stdSimplex_restrict_eq_self_of_support_subset` identifies the restriction of real barycentric
+  weights to a set containing their support with the original weights, given a witness of
+  nonzero weight in the set. The lower-star and vertex-cover constructions use this identity.
+- `finrank_singularHomology_zero_of_pathConnectedSpace` gives dimension `1` for degree-zero
+  singular homology of a path-connected space with coefficients in a division ring in the
+  universe of the space.
+
 - `TDA.Topology.DirectionalSingularBettiInversion` recovers the support of a geometric simplicial
   complex with finitely many vertices in a finite-dimensional real inner product space `E` with
   `0 < finrank ℝ E` from the dimensions over a division ring `k` in the universe of `E`
@@ -27,7 +41,9 @@ cross-version compatibility promise.
   finite-dimensional (`finiteDimensional_singularHomology_geometricSublevel`), and has alternating
   sum of dimensions `eulerCurve K u t` (`sum_finrank_singularHomology_geometricSublevel`).
   `TDA.Topology.DirectionalSingularBettiInversionExamples` checks these on the two triangulations of
-  the filled unit square and its boundary.
+  the filled unit square and its boundary. `TDA.Topology.DirectionalSquareExamples` checks that
+  the geometric sublevel of the square boundary at first-coordinate threshold `0` has singular
+  Euler sum `1` over degrees `0, 1` for a division ring `k : Type`.
 - `TDA.Topology.RealizationEulerPoincare` states, for a complex `K` on a finite type whose faces
   have at most `N + 1` vertices, that the singular homology of `Realization K` vanishes in every
   degree above `N` (`isZero_singularHomology_realization`), is finite-dimensional over a division
@@ -38,7 +54,8 @@ cross-version compatibility promise.
   (`sum_finrank_singularHomology_realization_eq_sum_finrank_simplicialHomologyOrderFree`).
   `TDA.Simplicial.finsum_faces_eq_deletion_add_one_sub_link` gives the recursion of the
   alternating face count along a vertex. `TDA.Topology.RealizationEulerPoincareExamples` obtains
-  the values `0` for the boundary of a triangle and `1` for the filled triangle.
+  the values `0` over degrees `0, 1` for the boundary of a triangle, `1` over degrees `0, 1, 2`
+  for the filled triangle, and `1` over degrees `0, 1` for a filled edge.
 - `TDA.Topology.SingularHomologyBasic` states, for singular homology with coefficients in any
   object of a preadditive category with homology and coproducts, that homotopy equivalences
   induce isomorphisms (`isIso_singularHomologyFunctor_map_of_homotopyEquiv`,
@@ -95,8 +112,9 @@ cross-version compatibility promise.
   many vertices has finitely many faces.
   `TDA.Topology.DirectionalBettiInversionExamples` obtains `eulerChar unitSegment = 1` from the
   homology of its face complex (`unitSegment_finrank_simplicialHomologyOrderFree`,
-  `unitSegment_eulerChar_eq_one`) and tests the inversion step at the midpoint of the filled unit
-  square: in the unit direction `diagonalDirection` (`norm_diagonalDirection`) the lower-star
+  `unitSegment_eulerChar_eq_one`). `TDA.Topology.DirectionalSquareExamples` tests the inversion
+  step at the midpoint of the filled unit square. In the unit direction `diagonalDirection`
+  (`norm_diagonalDirection`), the lower-star
   subcomplexes of the two diagonal triangulations differ (`unitSquare_lowerStar_ne_at_midpoint`),
   their Euler curves at the midpoint height agree in every direction
   (`unitSquare_eulerCurve_midpoint_eq`), their recovered indicators are both `1`
