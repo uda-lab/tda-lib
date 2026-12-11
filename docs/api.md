@@ -4044,9 +4044,10 @@ In `RectangleMeasure`, `persistenceTailMeasureValue_eq_ncard_scalarBirthStrip` c
 selected scalar occurrences with cut pairs in `tailRectangleCell a b c` for `a ≤ b < c`, and
 `scalarBirthStrip_finite` proves this set of occurrences finite for every `b ≤ c`. For every
 real persistence module over a field and `a ≤ c`, `persistenceTailMeasureValue_self` gives
-zero for equal birth edges. For any birth edges `a, b` and starting target `c₀`,
-`scalarTail_eventually_eq_infiniteDeaths` gives `C ≥ c₀` such that at every `c ≥ C` the
-survivors in the strip are exactly the selected occurrences in `cutCell a b` with infinite death.
+zero for equal birth edges. For a pointwise finite-dimensional real module over a field,
+any birth edges `a, b` and any starting target `c₀`, `scalarTail_eventually_eq_infiniteDeaths`
+gives `C ≥ c₀` such that at every `c ≥ C` the survivors in the strip are exactly the selected
+occurrences in `cutCell a b` with infinite death.
 `essentialScalarBirthStrip_finite` proves finite the set of selected scalar occurrences with
 birth cut in `cutCell a b` and death cut `infinityCut`, and
 `essentialMeasureValue_eq_essentialScalarCount` identifies their number with the canonical

@@ -259,9 +259,10 @@ cross-version compatibility promise.
   in a finite-target tail rectangle, and `scalarBirthStrip_finite` proves that set of
   occurrences finite. For every real persistence module over a field,
   `persistenceTailMeasureValue_self` gives zero for equal birth edges.
-  For any birth edges `a, b` and starting target `c₀`, `scalarTail_eventually_eq_infiniteDeaths`
-  gives `C ≥ c₀` such that at every `c ≥ C` the survivors are exactly the selected
-  occurrences with birth cut in `cutCell a b` and death cut `infinityCut`. This set is finite by
+  For a pointwise finite-dimensional real module over a field, any birth edges `a, b` and any
+  starting target `c₀`, `scalarTail_eventually_eq_infiniteDeaths` gives `C ≥ c₀` such that at
+  every `c ≥ C` the survivors are exactly the selected occurrences with birth cut in `cutCell a b`
+  and death cut `infinityCut`. This set is finite by
   `essentialScalarBirthStrip_finite`. For `a ≤ b`, `essentialMeasureValue_eq_essentialScalarCount`
   identifies its size with the canonical essential strip content. For `ℓ ∈ cutCell a b`,
   `moduleEssentialMultiplicity_eq_card_occurrences` identifies the canonical essential
