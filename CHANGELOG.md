@@ -24,8 +24,8 @@ cross-version compatibility promise.
   diagrams degree by degree for finite labels in a finite-dimensional real inner product space.
 - `GradedFree.finitelyPresented_kernel_lan_finiteHookDeflation` gives finite presentation of the
   actual Kan-extended hook-deflation kernel of a pointwise finite-dimensional grid module.
-- `Reduction.facePrefixModuleOrderFree_finiteDimensional` infers finiteness of each prefix
-  homology fiber over the coefficient field for a finite face set.
+- `Reduction.facePrefixModuleOrderFree_finiteDimensional` infers finite dimensionality of
+  each prefix homology fiber over the coefficient field for a finite face set.
 - `Reduction.FiniteInput.cycleInput_sub` admits the difference of two supplied cycles on valid
   input at their common degree and grade. `Reduction.FiniteInput.runCycleFilling_sub_exists_iff`
   characterizes successful filling of the difference by equality of their raw coordinates.

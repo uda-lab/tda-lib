@@ -2824,8 +2824,9 @@ by `Fintype.equivFin`. The sites lie in a finite-dimensional real inner product 
 The finite label type and coefficient field have independent universes, and the
 construction chooses the vertex order internally. The theorem
 `alphaRadiusDiagramOrderFree_eq_cech_diagram` identifies it with `Cech.diagram` in each degree.
-The theorem `alphaRadiusDiagramOrderFree_eq_alphaRadiusDiagram` identifies it with
-`alphaRadiusDiagram` for every supplied order, and
+For labels and a coefficient field in the same universe,
+`alphaRadiusDiagramOrderFree_eq_alphaRadiusDiagram` identifies it with `alphaRadiusDiagram`
+for every supplied linear order on the labels.
 `bottleneck_alphaRadiusDiagramOrderFree_le_displacement` gives the displacement bound.
 The laws `Rips.diameter_induced_equiv` and `Cech.displacement_comp_equiv` identify the corresponding
 diameter and displacement on enumerated and original labels.
