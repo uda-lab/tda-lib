@@ -1,4 +1,4 @@
-import TDA.Persistence.DiagramSecondOrderCalculus
+import TDA.Persistence
 import TDA.Persistence.SublevelLossDerivativeExamples
 
 /-! Nonlinear losses, persistent diagonal cancellation, and presentation changes. -/
@@ -429,5 +429,13 @@ theorem nonlinear_tied_edge_signed_second_derivative (t : ℝ) :
     exact fderiv_const_apply (𝕜 := ℝ) 0
   rw [hdf]
   exact hasFDerivAt_const _ _
+
+example (e : CompatibleOrder (nonlinearTiedEdgeFilter (0 : ℝ))) (s t : TotalFace _) :
+    faceLossHessianCoefficient (ZMod 2) nonlinearTiedEdgeFilter e 0
+        squaredEssentialBirthSum s t =
+      faceLossHessianCoefficient (ZMod 2) nonlinearTiedEdgeFilter e 0
+        squaredEssentialBirthSum t s :=
+  faceLossHessianCoefficient_symmetric (ZMod 2) nonlinearTiedEdgeFilter e 0
+    squaredEssentialBirthSum (squaredEssentialBirthSum_c2_all _) s t
 
 end TDA.Persistence

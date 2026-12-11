@@ -1,4 +1,4 @@
-import TDA.Persistence.RipsSamplingConfidence
+import TDA.Persistence
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.Normed.Lp.MeasurableSpace
 
@@ -72,5 +72,54 @@ theorem sampleDiagram_orderFree_eq {X : Type} [MetricSpace X] [LinearOrder X] {n
     TDA.Persistence.Rips.qTameSampleDiagramOrderFree k t degree =
       TDA.Persistence.Rips.qTameSampleDiagram k t degree :=
   TDA.Persistence.Rips.qTameSampleDiagramOrderFree_eq k t degree
+
+section TotallyBoundedCarrier
+
+open MeasureTheory TDA.Probability TDA.Persistence.Rips
+open scoped ENNReal
+
+variable {X : Type} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]
+variable {n : ℕ} (μ : ProbabilityMeasure X) (hn : 0 < n)
+variable {C : Type} [Fintype C] [Nonempty C] {r : ℝ} (hr : 0 < r)
+
+example [Nonempty X] (hX : TotallyBounded (Set.univ : Set X)) (c : C → X)
+    (hnet : ∀ x, ∃ j, dist x (c j) < r / 2) :
+    (iidMeasure μ n : Measure (Fin n → X))
+      {t | ENNReal.ofReal (2 * r) < (qTameSampleDiagramOrderFree ℚ t 1).bottleneck
+        (qTameLocallyFiniteDiagramOrderFree X ℚ hX 1)} ≤
+      (Fintype.card C : ℝ≥0∞) *
+        (1 - finiteCoverMass μ (fun j => Metric.ball (c j) (r / 2))) ^ n :=
+  measure_bottleneck_qTameSampleDiagramOrderFree_gt_le μ ℚ hX hn 1 c hr hnet
+
+example [Nonempty X] [LinearOrder X] (hX : TotallyBounded (Set.univ : Set X)) (c : C → X)
+    (hnet : ∀ x, ∃ j, dist x (c j) < r / 2) :
+    (iidMeasure μ n : Measure (Fin n → X))
+      {t | ENNReal.ofReal (2 * r) < (qTameSampleDiagram ℚ t 1).bottleneck
+        (qTameLocallyFiniteDiagram (X := X) ℚ hX 1)} ≤
+      (Fintype.card C : ℝ≥0∞) *
+        (1 - finiteCoverMass μ (fun j => Metric.ball (c j) (r / 2))) ^ n :=
+  measure_bottleneck_qTameSampleDiagram_gt_le μ ℚ hX hn 1 c hr hnet
+
+variable {K : Set X} [Nonempty K] (hK : TotallyBounded (Set.univ : Set K))
+variable (hKm : MeasurableSet K) (hfull : (μ : Measure X) K = 1) (c : C → K)
+variable (hnet : ∀ x : K, ∃ j, dist x (c j) < r / 2)
+
+example :
+    (iidMeasure μ n : Measure (Fin n → X))
+      {t | ENNReal.ofReal (2 * r) < (qTameSampleDiagramOrderFree ℚ t 1).bottleneck
+        (qTameLocallyFiniteDiagramOrderFree K ℚ hK 1)} ≤
+      (Fintype.card C : ℝ≥0∞) *
+        (1 - finiteCoverMass μ (fun j => Metric.ball (c j : X) (r / 2))) ^ n :=
+  measure_bottleneck_qTameSampleDiagramOrderFree_carrier_gt_le μ ℚ hK hKm hfull hn 1 c hr hnet
+
+example [LinearOrder X] :
+    (iidMeasure μ n : Measure (Fin n → X))
+      {t | ENNReal.ofReal (2 * r) < (qTameSampleDiagram ℚ t 1).bottleneck
+        (qTameLocallyFiniteDiagram (X := K) ℚ hK 1)} ≤
+      (Fintype.card C : ℝ≥0∞) *
+        (1 - finiteCoverMass μ (fun j => Metric.ball (c j : X) (r / 2))) ^ n :=
+  measure_bottleneck_qTameSampleDiagram_carrier_gt_le μ ℚ hK hKm hfull hn 1 c hr hnet
+
+end TotallyBoundedCarrier
 
 end TDA.Persistence.RipsConfidenceClientExamples

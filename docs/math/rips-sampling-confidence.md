@@ -67,9 +67,10 @@ tuple space by `measurableSet_bottleneck_qTameSampleDiagram_gt`.
 
 Import `TDA.Persistence.RipsSamplingConfidence`; the declarations below are in
 `TDA.Persistence.Rips`. All three bounds use `[MetricSpace X] [MeasurableSpace X]
-[BorelSpace X] [SecondCountableTopology X]`, a coefficient field and a finite nonempty
-center index type. The ordered theorems and the general measurability theorem also take
-an auxiliary `[LinearOrder X]` independent of the metric. The order-free theorems use
+[BorelSpace X]`, a coefficient field and a finite nonempty center index type.
+The compact-support inequality and measurability results also use `[SecondCountableTopology X]`.
+The ordered theorems and the general measurability theorem also take an auxiliary
+`[LinearOrder X]` independent of the metric. The order-free theorems use
 `qTameSampleDiagramOrderFree` for the sample. The sample and target diagrams agree with
 their ordered counterparts for every supplied order, by `qTameSampleDiagramOrderFree_eq`,
 `qTameLocallyFiniteDiagramOrderFree_eq` and `qTameCompactCarrierDiagramOrderFree_eq`.

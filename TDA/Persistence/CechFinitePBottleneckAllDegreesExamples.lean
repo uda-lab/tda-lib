@@ -1,9 +1,7 @@
-import TDA.Persistence.CechFinitePBottleneckAllDegrees
+import TDA.Persistence
 import TDA.Persistence.CechFinitePBottleneckUniformLimitExamples
 import TDA.Persistence.CechSupNormDiagramExamples
 import TDA.Persistence.TriangleCechRipsExamples
-import TDA.Persistence.DiagramBottleneckTranslation
-import TDA.Persistence.LogScaleScaling
 import TDA.Persistence.LogScaleDiagramComparisonExamples
 import TDA.Persistence.FinitePBoundaryTransportExamples
 import TDA.Persistence.FinitePBottleneckLimitExamples
@@ -62,11 +60,11 @@ private abbrev errorBounds {V : Type u} [LinearOrder V] [Fintype V]
 
 private theorem error_bounds {V : Type u} [LinearOrder V] [Fintype V]
     {X : Type w} [PseudoMetricSpace X] {p : ℝ} (hp : 1 ≤ p) (k : Type u) [Field k]
-    (a b : V → X) (n : ℕ) {R : ℝ} (hR : 0 ≤ R)
+    (a b : V → X) (n : ℕ) {R : ℝ}
     (hδ : Cech.displacement a b ≤ R) : errorBounds p k a b n R :=
-  ⟨Cech.finitePMatchingCost_dgm_abs_sub_bottleneck_le_uniformBound_allDegrees hp k a b n hR hδ,
+  ⟨Cech.finitePMatchingCost_dgm_abs_sub_bottleneck_le_uniformBound_allDegrees hp k a b n hδ,
     Cech.finitePBoundaryTransportCost_dgm_abs_sub_bottleneck_le_uniformBound_allDegrees
-      hp k a b n hR hδ⟩
+      hp k a b n hδ⟩
 
 private theorem card_of_empty_finitePart (D : Diagram ℝ) (h : finitePart D.points = 0) :
     Fintype.card D.finiteOccurrences = 0 := by
@@ -163,7 +161,7 @@ private theorem singleton_zero_budget (k : Type) [Field k] (x : ℝ)
     errorBounds p k (oneCloud x) (oneCloud x) 0 0 ∧
     uniformLimits (V := Fin 1) (X := ℝ) k 0 0 := by
   exact ⟨by simp, by norm_num [Nat.choose],
-    error_bounds hp k _ _ 0 le_rfl (by simp), uniform_limits k 0 le_rfl⟩
+    error_bounds hp k _ _ 0 (by simp), uniform_limits k 0 le_rfl⟩
 
 /-- Moving a lone point gives a finite displacement budget, although its
 ordinary H₀ diagram remains the same essential singleton. -/
@@ -174,7 +172,7 @@ private theorem singleton_moving_budget (k : Type) [Field k] (x y : ℝ)
     errorBounds p k (oneCloud x) (oneCloud y) 0 |x-y| ∧
     uniformLimits (V := Fin 1) (X := ℝ) k 0 |x-y| := by
   exact ⟨(singleton_displacement x y).le,
-    error_bounds hp k _ _ 0 (abs_nonneg _) (singleton_displacement x y).le,
+    error_bounds hp k _ _ 0 (singleton_displacement x y).le,
     uniform_limits k 0 (abs_nonneg _)⟩
 
 /-! ### Empty labels, including an empty ambient space -/
@@ -211,7 +209,7 @@ private theorem empty_costs {X : Type w} [PseudoMetricSpace X]
     rw [empty_diagram k a n, empty_diagram k b n]
   refine ⟨hf a, he, ha, by simp, ?_, finitePMatchingCost_empty hp _ _,
     finitePBoundaryTransportCost_empty hp _ _,
-    error_bounds hp k a b n le_rfl (by simp), uniform_limits k n le_rfl⟩
+    error_bounds hp k a b n (by simp), uniform_limits k n le_rfl⟩
   rw [heq]
   exact bottleneck_self _
 
@@ -354,8 +352,8 @@ private theorem two_bounds_and_uniform {p : ℝ} (hp : 1 ≤ p) :
     errorBounds (3 / 2) (ZMod 2) twoA twoB 0 4 ∧
     uniformLimits (V := Fin 2) (X := ℝ) (ZMod 2) 0 4 := by
   exact ⟨two_displacement.le,
-    error_bounds hp _ _ _ 0 (by norm_num) two_displacement.le,
-    error_bounds (by norm_num) _ _ _ 0 (by norm_num) two_displacement.le,
+    error_bounds hp _ _ _ 0 two_displacement.le,
+    error_bounds (by norm_num) _ _ _ 0 two_displacement.le,
     uniform_limits _ 0 (by norm_num)⟩
 
 /-- This is a matching of the canonical occurrence types. -/
@@ -520,8 +518,8 @@ private theorem tri_bounds_and_uniform {p : ℝ} (hp : 1 ≤ p) :
     errorBounds (3 / 2) (ZMod 2) triA triB 0 3 ∧
     uniformLimits (V := Fin 3) (X := EuclideanSpace ℝ (Fin 2)) (ZMod 2) 0 3 := by
   exact ⟨tri_displacement,
-    error_bounds hp _ _ _ 0 (by norm_num) tri_displacement,
-    error_bounds (by norm_num) _ _ _ 0 (by norm_num) tri_displacement,
+    error_bounds hp _ _ _ 0 tri_displacement,
+    error_bounds (by norm_num) _ _ _ 0 tri_displacement,
     uniform_limits _ 0 (by norm_num)⟩
 
 /-! ### Repeated labels, with the zero-length merge removed -/
@@ -675,7 +673,7 @@ private theorem repeated_bounds_and_uniform {p : ℝ} (hp : 1 ≤ p) :
     errorBounds p (ZMod 2) repeatedA repeatedB 0 2 ∧
     uniformLimits (V := Fin 3) (X := ℝ) (ZMod 2) 0 2 := by
   exact ⟨repeated_displacement.le,
-    error_bounds hp _ _ _ 0 (by norm_num) repeated_displacement.le,
+    error_bounds hp _ _ _ 0 repeated_displacement.le,
     uniform_limits _ 0 (by norm_num)⟩
 
 /-! ### Translated filter values, the logarithmic obstruction and positive degree -/
@@ -744,10 +742,10 @@ private theorem positive_degree_old_and_new_bounds {p : ℝ} (hp : 1 ≤ p) :
     errorBounds p (ZMod 2) triA triA 1 0 := by
   constructor
   · exact ⟨Cech.finitePMatchingCost_dgm_abs_sub_bottleneck_le_uniformBound
-      hp (ZMod 2) triA triA (by norm_num : 1 ≤ 1) le_rfl (by simp),
+      hp (ZMod 2) triA triA (by norm_num : 1 ≤ 1) (by simp),
       Cech.finitePBoundaryTransportCost_dgm_abs_sub_bottleneck_le_uniformBound
-        hp (ZMod 2) triA triA (by norm_num : 1 ≤ 1) le_rfl (by simp)⟩
-  · exact error_bounds hp (ZMod 2) triA triA 1 le_rfl (by simp)
+        hp (ZMod 2) triA triA (by norm_num : 1 ≤ 1) (by simp)⟩
+  · exact error_bounds hp (ZMod 2) triA triA 1 (by simp)
 
 private theorem positive_degree_old_and_new_uniform :
     uniformLimits (V := Fin 3) (X := EuclideanSpace ℝ (Fin 2)) (ZMod 2) 1 0 ∧

@@ -233,12 +233,12 @@ theorem reducedDifferential_eq (D : Matrix ι ι k) (a b : ι) :
 
 /-- With `D a b = 1`, the reduced differential is `p D i`. -/
 theorem reducedDifferential_eq_projection_mul_inclusion {D : Matrix ι ι k} {a b : ι}
-    (hp : IsUnitPair D a b) :
+    (hcoeff : D a b = 1) :
     reducedDifferential D a b = projection D a b * D * inclusion D a b := by
   have hHDH : homotopy a b * D * homotopy a b = (homotopy a b : Matrix ι ι k) := by
     ext x y
     rw [mul_homotopy_apply, homotopy_mul_apply]
-    by_cases hx : x = b <;> by_cases hy : y = a <;> simp [homotopy, hx, hy, hp.coeff]
+    by_cases hx : x = b <;> by_cases hy : y = a <;> simp [homotopy, hx, hy, hcoeff]
   have key : (1 - D * homotopy a b) * D * (1 - homotopy a b * D) =
       D - D * homotopy a b * D := by
     have e : (1 - D * homotopy a b) * D * (1 - homotopy a b * D) =

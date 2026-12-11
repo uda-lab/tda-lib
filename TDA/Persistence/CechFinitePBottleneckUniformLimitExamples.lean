@@ -1,7 +1,6 @@
-import TDA.Persistence.CechFinitePBottleneckUniformLimit
+import TDA.Persistence
 import TDA.Persistence.TriangleCechRipsExamples
 import TDA.Persistence.TotalPersistenceRipsCechExamples
-import TDA.Persistence.FinitePBoundaryTransportLaws
 
 /-!
 # Čech diagrams in a displacement-budget class
@@ -64,10 +63,10 @@ private abbrev errorBounds {V : Type u} [LinearOrder V] [Fintype V]
 
 private theorem error_bounds {V : Type u} [LinearOrder V] [Fintype V]
     {X : Type w} [PseudoMetricSpace X] {p : ℝ} (hp : 1 ≤ p) (k : Type u) [Field k]
-    (a b : V → X) {n : ℕ} (hn : 1 ≤ n) {R : ℝ} (hR : 0 ≤ R)
+    (a b : V → X) {n : ℕ} (hn : 1 ≤ n) {R : ℝ}
     (hδ : Cech.displacement a b ≤ R) : errorBounds p k a b n R :=
-  ⟨Cech.finitePMatchingCost_dgm_abs_sub_bottleneck_le_uniformBound hp k a b hn hR hδ,
-    Cech.finitePBoundaryTransportCost_dgm_abs_sub_bottleneck_le_uniformBound hp k a b hn hR hδ⟩
+  ⟨Cech.finitePMatchingCost_dgm_abs_sub_bottleneck_le_uniformBound hp k a b hn hδ,
+    Cech.finitePBoundaryTransportCost_dgm_abs_sub_bottleneck_le_uniformBound hp k a b hn hδ⟩
 
 private abbrev Plane := EuclideanSpace ℝ (Fin 2)
 private abbrev acute : Fin 3 → Plane := Triangle.pts
@@ -202,8 +201,8 @@ private theorem acute_right_error_examples :
     errorBounds 2 (ZMod 2) acute right 1 1 ∧
     errorBounds (3 / 2) (ZMod 2) acute right 1 1 := by
   have hδ : Cech.displacement acute right ≤ 1 := acute_right_displacement.le
-  exact ⟨error_bounds (by norm_num) (ZMod 2) acute right (le_refl 1) (by norm_num) hδ,
-    error_bounds (by norm_num) (ZMod 2) acute right (le_refl 1) (by norm_num) hδ⟩
+  exact ⟨error_bounds (by norm_num) (ZMod 2) acute right (le_refl 1) hδ,
+    error_bounds (by norm_num) (ZMod 2) acute right (le_refl 1) hδ⟩
 
 /-- The nonzero example has exact error zero; no sharp rate is claimed from it. -/
 private theorem acute_right_errors_zero {p : ℝ} (hp : 1 ≤ p) :
@@ -222,7 +221,7 @@ private theorem nonempty_zero_radius {p : ℝ} (hp : 1 ≤ p) :
     uniformLimits (V := Fin 3) (X := Plane) (ZMod 2) 1 0 := by
   refine ⟨acute_card, by simp, bottleneck_self _, finitePMatchingCost_self hp _,
     finitePBoundaryTransportCost_self hp _, ?_, uniform_limits (ZMod 2) 1 (le_refl 1) le_rfl⟩
-  exact error_bounds hp (ZMod 2) acute acute (le_refl 1) le_rfl (by simp)
+  exact error_bounds hp (ZMod 2) acute acute (le_refl 1) (by simp)
 
 private theorem diagram_points_zero_of_parts (D : Diagram ℝ)
     (hf : finitePart D.points = 0) (he : essentialPart D.points = 0) : D.points = 0 := by
@@ -264,7 +263,7 @@ private theorem empty_label_controls {X : Type w} [PseudoMetricSpace X]
     uniform_limits (ZMod 2) 1 (le_refl 1) le_rfl⟩
   · rw [heq]
     exact bottleneck_self _
-  · exact error_bounds hp (ZMod 2) a b (le_refl 1) le_rfl (by simp)
+  · exact error_bounds hp (ZMod 2) a b (le_refl 1) (by simp)
 
 private abbrev repeatedDiagram : Diagram ℝ := dgm (ZMod 2) (Cech.filter Repeated.pts) 1
 
@@ -288,6 +287,6 @@ private theorem repeated_label_controls {p : ℝ} (hp : 1 ≤ p) :
   · intro h
     have he : (0 : Fin 2) = 1 := h (by rfl)
     exact (by decide : (0 : Fin 2) ≠ 1) he
-  · exact error_bounds hp (ZMod 2) Repeated.pts Repeated.pts (le_refl 1) le_rfl (by simp)
+  · exact error_bounds hp (ZMod 2) Repeated.pts Repeated.pts (le_refl 1) (by simp)
 
 end TDA.Persistence.CechFinitePBottleneckUniformLimitExamples

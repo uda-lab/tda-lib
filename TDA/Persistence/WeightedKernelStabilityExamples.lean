@@ -1,5 +1,5 @@
+import TDA.Persistence
 import TDA.Persistence.WeightedKernelExamples
-import TDA.Persistence.WeightedKernelStability
 
 /-! # Stability consumers of the weighted Gaussian kernel embedding
 
@@ -231,5 +231,29 @@ theorem second_level :
       diagramThree
     rwa [hself, hcross, abs_one] at h
   · simpa using norm_diagramGaussianFeature_sub_le 1 1 clippedWeight diagramTwo diagramThree
+
+example {A B : ℝ} (w : PersistenceImage.Weight A B) :
+    ‖diagramGaussianFeature 2 3 w diagramTwo - diagramGaussianFeature 2 3 w diagramThree‖ ≤
+      stabilityConstant 2 A B / |3| *
+        finiteFirstOrderMatchingCost (fun p : diagramTwo.finiteOccurrences => p.1)
+          (fun p : diagramThree.finiteOccurrences => p.1) :=
+  norm_diagramGaussianFeature_sub_le_finiteFirstOrderMatchingCost 2 3 w _ _
+    diagram_stability.1 diagram_stability.2.1
+
+example {A B : ℝ} (w : PersistenceImage.Weight A B) :
+    let P : Unit → Set (ℝ × ℝ) := fun _ => Set.Ioc 0 2 ×ˢ Set.Ioc 0 4
+    ‖PersistenceImage.finiteDiagramImage 1 w P diagramTwo -
+        PersistenceImage.finiteDiagramImage 1 w P diagramThree‖ ≤
+      PersistenceImage.stabilityConstant 1 A B * 2 *
+        (bottleneck diagramTwo diagramThree).toReal := by
+  intro P
+  have hm (i : Unit) : MeasurableSet (P i) := measurableSet_Ioc.prod measurableSet_Ioc
+  have hd : Pairwise (fun i j => Disjoint (P i) (P j)) := fun _ _ hij =>
+    (hij (Subsingleton.elim _ _)).elim
+  have h := PersistenceImage.norm_finiteDiagramImage_sub_le_card_mul_bottleneck
+    one_pos w P hm hd _ _ diagram_stability.1 diagram_stability.2.1 diagram_stability.2.2.1
+  rw [diagram_stability.2.2.2.1] at h
+  norm_num at h
+  exact h
 
 end TDA.Persistence.WeightedKernelStabilityExamples

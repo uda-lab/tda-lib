@@ -1,4 +1,4 @@
-import TDA.Persistence.AdditiveFeatures
+import TDA.Persistence
 import Mathlib.Algebra.BigOperators.Fin
 
 /-! A nonzero scalar feature tests matched, unmatched, repeated and empty inputs. -/
@@ -56,7 +56,7 @@ private theorem partialMatching_cost : partialMatching.totalFiniteCost duplicate
 private theorem partialMatching_bound :
     ‖finiteFeatureSum halfPersistence duplicate - finiteFeatureSum halfPersistence target‖ ≤
       partialMatching.totalFiniteCost duplicate target := by
-  simpa only [one_mul] using partialMatching.norm_featureSum_sub_le halfPersistence 1 (by norm_num)
+  simpa only [one_mul] using partialMatching.norm_featureSum_sub_le halfPersistence 1
     (fun p q _ _ => by simpa using halfPersistence_sub_le p q)
     (fun p _ => by simpa only [one_mul] using le_of_eq (halfPersistence_norm p)) duplicate target
     (fun _ => by norm_num [duplicate]) (by intro j; fin_cases j <;> norm_num [target])

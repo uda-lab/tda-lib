@@ -357,9 +357,8 @@ $$r_N(a,b)<r_M(a-\varepsilon\mathbf1,b+\varepsilon\mathbf1).$$
   $\varepsilon\le d_I(M,N)$ without attainment.
 - `radius_lt_coordinateInterleavingDistance_of_rank_violation` gives
   $\varepsilon<d_I(M,N)$ when both modules have original finite graded-free
-  presentations (`GradedFree.FinitelyPresented`), in addition to the
-  finite-dimensional instances in its signature. This uses the existing
-  **interleaving** attainment theorem, not an erosion attainment theorem.
+  presentations (`GradedFree.FinitelyPresented`). The presentations supply the
+  pointwise finite-dimensional fibers and the attainment of interleaving distance.
 
 Interchange $M,N$ for a violation in the other direction. A failed test alone
 does not justify a strict lower bound for arbitrary pointwise finite-dimensional
@@ -992,8 +991,8 @@ the failed test.
 ([above](#using-a-failed-rank-test)) also concludes $\varepsilon<d_I(M,N)$. It
 starts from one violated inequality at a named weak pair, asks for
 presentations whose generators and relations are indexed in the universe of
-the coefficients and for finite-dimensionality instances, and uses attainment
-of the interleaving distance. The certificate starts from the failure of
+the coefficients, and uses those presentations for finite dimensionality and
+attainment of the interleaving distance. The certificate starts from the failure of
 either inequality, asks for presentations indexed in `Type` and for no
 instance, and places the erosion distance between the radius and the
 interleaving distance. The two universe choices are exchanged by

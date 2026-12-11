@@ -255,19 +255,43 @@ theorem sublevelCoordinates_naturality (xs : Input) (h : Valid xs) (p : ℕ)
       intro i _
       exact mul_comm _ _
 
-/-- Consecutive coordinate matrices compose with the actual inclusions. -/
-theorem basisTransition_comp (xs : Input) (h : Valid xs) (p : ℕ)
-    (a b c : ℤ) (hab : a ≤ b) (hbc : b ≤ c) :
+/-- Birth-matching transition matrices compose over ordered grade cuts. -/
+theorem basisTransition_comp (xs : Input) (p : ℕ) (a b c : ℤ)
+    (hab : a ≤ b) (hbc : b ≤ c) :
     basisTransition xs p b c * basisTransition xs p a b = basisTransition xs p a c := by
-  apply Matrix.ext_iff_mulVec.mpr
-  intro v
-  obtain ⟨x, rfl⟩ := (sublevelCoordinates xs h p a).surjective v
-  rw [← Matrix.mulVec_mulVec, ← sublevelCoordinates_naturality xs h p a b hab,
-    ← sublevelCoordinates_naturality xs h p b c hbc,
-    ← sublevelCoordinates_naturality xs h p a c (hab.trans hbc)]
-  congr 1
-  exact congrArg (fun f => f.hom x)
-    (simplicialHomologyIncl_comp (ZMod 2) ((gradeFilter xs h).sublevel_mono hab)
-      ((gradeFilter xs h).sublevel_mono hbc) p).symm
+  ext k i
+  simp only [Matrix.mul_apply, basisTransition_apply]
+  by_cases he : (basisRecord xs p c k).birthIndex = (basisRecord xs p a i).birthIndex
+  · obtain ⟨hka, hkc, _⟩ := basisRecord_spec xs p c k
+    obtain ⟨hia, hai, hip⟩ := basisRecord_spec xs p a i
+    have hrs := representedOccurrences_birth_injective xs _ _ hka hia he
+    have haib : (basisRecord xs p a i).occurrence.AliveAt b := by
+      refine ⟨hai.1.trans hab, ?_⟩
+      rw [hrs] at hkc
+      cases hd : (basisRecord xs p a i).occurrence.death with
+      | essential => trivial
+      | finite d =>
+        have hcd : c < d := by simpa only [hd] using hkc.2
+        exact hbc.trans_lt hcd
+    obtain ⟨j, hj⟩ := List.mem_iff_get.mp
+      ((mem_activeRepresentatives xs p b _).mpr ⟨hia, haib, hip⟩)
+    change basisRecord xs p b j = basisRecord xs p a i at hj
+    rw [ite_eq_left he, Finset.sum_eq_single j]
+    · simp [hj, he]
+    · intro j' _ hne
+      have hneBirth : (basisRecord xs p b j').birthIndex ≠
+          (basisRecord xs p a i).birthIndex := fun he' =>
+        hne (basisRecord_birth_injective xs p b
+          (he'.trans (congrArg Representative.birthIndex hj).symm))
+      simp [hneBirth]
+    · simp
+  · rw [ite_eq_right he]
+    apply Finset.sum_eq_zero
+    intro j _
+    by_cases hs : (basisRecord xs p c k).birthIndex = (basisRecord xs p b j).birthIndex
+    · have ht : (basisRecord xs p b j).birthIndex ≠ (basisRecord xs p a i).birthIndex :=
+        fun ht => he (hs.trans ht)
+      simp [hs, ht]
+    · simp [hs]
 
 end TDA.Persistence.Reduction.FiniteInput

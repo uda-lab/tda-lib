@@ -161,7 +161,6 @@ theorem norm_embedding_sub_le_matching {I J : Type*} [Fintype I] [Fintype J] (σ
     (hx : ∀ i, (x i).1 < (x i).2) (hy : ∀ j, (y j).1 < (y j).2) :
     ‖embedding σ w x - embedding σ w y‖ ≤ stabilityConstant σ A B * M.totalFiniteCost x y :=
   M.norm_featureSum_sub_le (weightedFeature σ w) (stabilityConstant σ A B)
-    (stabilityConstant_nonneg σ hA hB)
     (fun p q _ _ => norm_weightedFeature_sub_le σ hB w p q)
     (fun p _ => norm_weightedFeature_le_diagonalCost σ hB w p) x y hx hy
 
@@ -267,7 +266,7 @@ theorem norm_diagramGaussianFeature_sub_le_matching (σ τ : ℝ) (hA : 0 ≤ A)
 
 /-- Second-level feature stability against the finite first-order matching cost. -/
 theorem norm_diagramGaussianFeature_sub_le_finiteFirstOrderMatchingCost (σ τ : ℝ)
-    (hA : 0 ≤ A) (hB : 0 ≤ B) (w : PersistenceImage.Weight A B) (D E : Diagram ℝ)
+    (w : PersistenceImage.Weight A B) (D E : Diagram ℝ)
     (hD : D.IsPositive) (hE : E.IsPositive) :
     ‖diagramGaussianFeature σ τ w D - diagramGaussianFeature σ τ w E‖ ≤
       stabilityConstant σ A B / |τ| *
@@ -275,7 +274,9 @@ theorem norm_diagramGaussianFeature_sub_le_finiteFirstOrderMatchingCost (σ τ :
           (fun p : E.finiteOccurrences => p.1) := by
   obtain ⟨M, hM⟩ := exists_minimizing_occurrenceMatching
     (fun p : D.finiteOccurrences => p.1) (fun p : E.finiteOccurrences => p.1)
-  simpa only [hM] using norm_diagramGaussianFeature_sub_le_matching σ τ hA hB w D E hD hE M
+  have hB : 0 ≤ B := (w.nonneg (0, 0)).trans (w.bounded (0, 0))
+  simpa only [hM] using
+    norm_diagramGaussianFeature_sub_le_matching σ τ (weight_lipschitz_nonneg w) hB w D E hD hE M
 
 /-- Matching-cost stability of `(k, w)`-Gaussian kernel values, for every finite partial
 matching of the finite occurrences of the varying argument. -/
