@@ -130,7 +130,9 @@ theorem laterNeighbors_card_le (seed : V) {η : ℝ} (hη : 0 < η) (hη' : η �
       exact separation seed (insertionIndex seed p - 1)
         (laterNeighbors_subset_prefix seed η p hx) (laterNeighbors_subset_prefix seed η p hy) hxy
 
-/-- A directed edge records its earlier-deleted endpoint first. -/
+/-- For every real `η`, `orientedEdges seed η` contains `(p, q)` exactly when `{p, q}`
+belongs to `sparseCarrier seed η` and `insertionIndex seed q < insertionIndex seed p`.
+This criterion also applies when the deletion times tie. -/
 def orientedEdges (seed : V) (η : ℝ) : Finset (V × V) :=
   Finset.univ.biUnion fun p => (laterNeighbors seed η p).image (fun q => (p, q))
 
@@ -141,7 +143,9 @@ def orientedEdges (seed : V) (η : ℝ) : Finset (V × V) :=
   classical
   simp [orientedEdges]
 
-/-- Every distinct sparse edge is counted once in one of its two orientations. -/
+/-- For every real `η` and `p ≠ q`, `{p, q}` belongs to `sparseCarrier seed η` exactly
+when `(p, q)` or `(q, p)` belongs to `orientedEdges seed η`. By `mem_orientedEdges`, the two
+orientations are mutually exclusive by asymmetry of the strict insertion-index order. -/
 theorem pair_mem_carrier_iff_oriented [DecidableEq V] (seed : V) (η : ℝ) {p q : V}
     (hpq : p ≠ q) :
     ({p, q} : Finset V) ∈ sparseCarrier seed η ↔

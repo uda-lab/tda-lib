@@ -9469,14 +9469,19 @@ The eventual smallness of each chain follows in three steps.
   `lebesgue_number_lemma_of_metric` on the compact simplex and the bound
   `IsIteratedSubdivisionSimplex.diam_range_realize_le`.
 - `exists_iterate_singularSubdivision_ιChainComplex_mem_range_cover` gives a bound `N`
-  for each singular simplex `σ`. Every iterate `sd^{N'}` with `N' ≥ N` carries all
-  generators `r · σ` into the image of `smallChainsCoverι U M`.
-- `exists_iterate_singularSubdivision_mem_range_smallChainsCoverι` extends this to every
-  chain using `iSup_range_ιChainComplex`. Each chain is a finite sum of generators.
+  for each singular `n`-simplex `σ`. Every iterate `sd^{N'}` with `N' ≥ N` takes the
+  generator `r · σ` into the range of `(smallChainsCoverι U M).f n`, with the same bound
+  `N` for every coefficient `r`.
+- `exists_iterate_singularSubdivision_mem_range_smallChainsCoverι` gives, for each
+  singular `n`-chain, a depth `N` at which its `N`th subdivision lies in the range of
+  `(smallChainsCoverι U M).f n`. The proof uses `iSup_range_ιChainComplex` to write the
+  chain as a finite sum of generators.
 
-For two subsets with `interior s ∪ interior t = Set.univ`, `quasiIso_smallChainsι s t M h`
-gives the quasi-isomorphism for the pair. With `shortExact_smallChains` this gives the
-Mayer–Vietoris long exact sequence on
+For two subsets with `interior s ∪ interior t = Set.univ`,
+`exists_iterate_singularSubdivision_mem_range_smallChainsι` gives, for each singular `n`-chain,
+a depth `N` at which its `N`th subdivision lies in the range of `(smallChainsι s t M).f n`.
+`quasiIso_smallChainsι s t M h` gives the quasi-isomorphism for the pair.
+With `shortExact_smallChains` this gives the Mayer–Vietoris long exact sequence on
 `singularHomologyFunctor`: the connecting map `mayerVietorisδ s t M h n : H_{n+1}(X) ⟶ H_n(s ∩ t)`
 (the inverse of the homology isomorphism of `smallChainsι`, then `bicartδ`, whose sign is
 `bicartδ_eq`), `mayerVietorisInterMap s t M n : H_n(s ∩ t) ⟶ H_n(s) ⊞ H_n(t)` (the inclusions,
@@ -9942,9 +9947,9 @@ sparse carrier and the deletion maps take a decidable equality on the vertex typ
 argument: `GreedyNet.prefix_succ`, `mem_laterNeighbors`, `mem_orientedEdges`,
 `pair_mem_carrier_iff_oriented`, `exists_assigned_vertex`, `deletionMap_image_later`,
 `image_mem_later_of_noDeletion` and `image_union_mem_relaxedComplex` take `[DecidableEq V]`.
-`TDA.Filtration.SparseRips.DecidableEqClientExamples` (imported by `TDA.Filtration.Examples`) is
-a downstream regression fixture (#1286): it states these results for a finite metric space with
-a decidable equality and proves each by direct application.
+`TDA.Filtration.SparseRips.DecidableEqClientExamples` (imported by `TDA.Filtration.Examples`)
+applies these results directly through `TDA.Filtration` and checks sparse-filter positivity
+using just the metric and finite-type instances.
 
 The homology equivalence `sparseRelaxedHomologyIso`, log-scale APIs
 `sparseRipsLogInterleaving` and `sparseRipsLogDistance_le`, and diagram bound
@@ -9954,8 +9959,11 @@ Use these seeded constructions when applying the results. The seed-free
 `finiteSparseFiltration` wrapper chooses its seed classically on nonempty input.
 
 `parameterOfTolerance` converts `0 < τ ≤ 1` to `η = τ/(2(1+τ))`, for which the
-multiplicative factor is `1+τ`; at `η=1/3` the factor is `3`. `sparseFilter_positiveOnEdges`
-supplies the positive filter. `TDA.Filtration.SparseRips.Examples` checks both weight
+multiplicative factor is `1+τ`; at `η=1/3` the factor is `3`. For a finite metric vertex type
+and `0 < η ≤ 1 / 3`, `sparseFilter_positiveOnEdges` gives strict positivity of the value of every
+face of `sparseCarrier seed η` with at least two vertices. In explicit
+`@sparseFilter_positiveOnEdges` calls from v0.5.0, drop the `LinearOrder V` instance argument
+immediately before the seed. `TDA.Filtration.SparseRips.Examples` checks both weight
 breakpoints, the deletion-time tie between closed and open activity, a weighted self-pair, an
 edge entering at its distance, and a deleted singleton retained by the sparse union.
 `ClosedBallDoubling.packing_bound`
