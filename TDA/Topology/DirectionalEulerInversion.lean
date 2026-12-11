@@ -48,6 +48,20 @@ theorem faces_finite (K : Geometry.SimplicialComplex ℝ E) [Finite (Vertex K)] 
     K.down_closed hs (Finset.singleton_subset_iff.2 hv) (Finset.singleton_nonempty _)
   exact ⟨s.subtype (· ∈ K.vertices), Finset.subtype_map_of_mem hv⟩
 
+/-- Two geometric simplicial complexes with finite vertex sets have a common bound
+`N + 1` on the cardinalities of their faces. -/
+theorem exists_common_face_card_bound (K L : Geometry.SimplicialComplex ℝ E)
+    [Finite (Vertex K)] [Finite (Vertex L)] :
+    ∃ N : ℕ, (∀ s ∈ K.faces, s.card ≤ N + 1) ∧ ∀ s ∈ L.faces, s.card ≤ N + 1 := by
+  have hK := faces_finite K
+  have hL := faces_finite L
+  let N := (hK.toFinset ∪ hL.toFinset).sup Finset.card
+  refine ⟨N, fun s hs => ?_, fun s hs => ?_⟩
+  · exact (Finset.le_sup (f := Finset.card)
+      (Finset.mem_union_left _ (hK.mem_toFinset.2 hs))).trans (Nat.le_succ _)
+  · exact (Finset.le_sup (f := Finset.card)
+      (Finset.mem_union_right _ (hL.mem_toFinset.2 hs))).trans (Nat.le_succ _)
+
 /-- An open face containing `x`: `x` lies in the convex hull of `s` but of no proper subset. -/
 private def IsOpenFace (s : Finset E) (x : E) : Prop :=
   x ∈ convexHull ℝ (s : Set E) ∧ ∀ t ⊂ s, x ∉ convexHull ℝ (t : Set E)

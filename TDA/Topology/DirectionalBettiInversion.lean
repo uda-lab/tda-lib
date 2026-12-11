@@ -153,14 +153,7 @@ theorem space_eq_of_finrank_simplicialHomologyOrderFree_eq [FiniteDimensional �
   refine space_eq_of_eulerCurve_eq hE K L fun u hu t => ?_
   have hKf := faces_finite K
   have hLf := faces_finite L
-  -- A degree bound for the faces of both complexes.
-  let N := (hKf.toFinset ∪ hLf.toFinset).sup Finset.card
-  have hNK : ∀ s ∈ K.faces, s.card ≤ N + 1 := fun s hs =>
-    (Finset.le_sup (f := Finset.card) (Finset.mem_union_left _ (hKf.mem_toFinset.2 hs))).trans
-      (Nat.le_succ _)
-  have hNL : ∀ s ∈ L.faces, s.card ≤ N + 1 := fun s hs =>
-    (Finset.le_sup (f := Finset.card) (Finset.mem_union_right _ (hLf.mem_toFinset.2 hs))).trans
-      (Nat.le_succ _)
+  obtain ⟨N, hNK, hNL⟩ := exists_common_face_card_bound K L
   have hsubK : (complex K u t).faces ⊆ K.faces := fun s hs => ((mem_complex_iff K u t s).1 hs).1
   have hsubL : (complex L u t).faces ⊆ L.faces := fun s hs => ((mem_complex_iff L u t s).1 hs).1
   rw [eulerCurve, eulerCurve,

@@ -34,6 +34,13 @@ theorem sum_finrank_singularHomology_triangleBoundary (k : Type) [DivisionRing k
     hfaces, finsum_mem_coe_finset]
   decide
 
+private theorem faces_top_fin (n : ℕ) :
+    (⊤ : PreAbstractSimplicialComplex (Fin n)).faces =
+      ↑(Finset.univ.filter fun σ : Finset (Fin n) => σ.Nonempty) := by
+  ext σ
+  simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq]
+  exact Iff.rfl
+
 /-- **The filled triangle has singular Euler characteristic `1`.** For a division ring `k`, the
 alternating sum of the dimensions of the singular homology of the realization of the filled
 triangle `⊤` on `Fin 3` with coefficients in `k` over the degrees `0, 1, 2` is `1`. -/
@@ -41,15 +48,22 @@ theorem sum_finrank_singularHomology_filledTriangle (k : Type) [DivisionRing k] 
     ∑ n ∈ Finset.range 3, (-1 : ℤ) ^ n * (Module.finrank k
       (((singularHomologyFunctor (ModuleCat.{0} k) n).obj (ModuleCat.of k k)).obj
         (TopCat.of (Realization (⊤ : PreAbstractSimplicialComplex (Fin 3))))) : ℤ) = 1 := by
-  have hfaces : (⊤ : PreAbstractSimplicialComplex (Fin 3)).faces =
-      ↑(Finset.univ.filter fun σ : Finset (Fin 3) => σ.Nonempty) := by
-    ext σ
-    simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq]
-    exact Iff.rfl
   rw [sum_finrank_singularHomology_realization k ⊤ 2 (by
-      rw [hfaces]
+      rw [faces_top_fin]
       decide),
-    hfaces, finsum_mem_coe_finset]
+    faces_top_fin, finsum_mem_coe_finset]
+  decide
+
+/-- The filled edge has singular Euler sum `1` over degrees `0, 1`. Its two vertices
+contribute `2`, and its edge contributes `-1`. -/
+example (k : Type) [DivisionRing k] :
+    ∑ n ∈ Finset.range 2, (-1 : ℤ) ^ n * (Module.finrank k
+      (((singularHomologyFunctor (ModuleCat.{0} k) n).obj (ModuleCat.of k k)).obj
+        (TopCat.of (Realization (⊤ : PreAbstractSimplicialComplex (Fin 2))))) : ℤ) = 1 := by
+  have hN : ∀ s ∈ (⊤ : PreAbstractSimplicialComplex (Fin 2)).faces, s.card ≤ 1 + 1 := by
+    intro s _
+    simpa using Finset.card_le_univ s
+  rw [sum_finrank_singularHomology_realization k ⊤ 1 hN, faces_top_fin, finsum_mem_coe_finset]
   decide
 
 end TDA.Topology.RealizationEulerPoincareExamples

@@ -21,11 +21,16 @@ def unitSquareSite : Fin 4 → Point := ![(0, 0), (1, 0), (1, 1), (0, 1)]
 /-- The four unit-square corners embedded in the Euclidean plane. -/
 abbrev unitSquareVertex (j : Fin 4) : Plane := castPoint (unitSquareSite j)
 
-private def bd : Fin 2 → Fin 3 → Fin 4 := ![![0, 1, 3], bcd]
+/-- The two triangles along the diagonal from `(1,0)` to `(0,1)`, in corner labels. -/
+def unitSquareBDTriangles : Fin 2 → Fin 3 → Fin 4 := ![![0, 1, 3], bcd]
 
 private theorem site_inj : Function.Injective unitSquareSite := by
   change ∀ a b : Fin 4, unitSquareSite a = unitSquareSite b → a = b
   decide +kernel
+
+/-- The four corner labels give distinct vertices in the plane. -/
+theorem unitSquareVertex_injective : Function.Injective unitSquareVertex :=
+  castPoint_injective.comp site_inj
 
 private theorem checked : cornerHullCheck unitSquareSite cycle = true := by
   decide +kernel
@@ -44,11 +49,11 @@ private abbrev CCW (T : Fin 2 → Fin 3 → Fin 4) :=
 
 private theorem ccwAC : CCW good := by decide +kernel
 
-private theorem ccwBD : CCW bd := by decide +kernel
+private theorem ccwBD : CCW unitSquareBDTriangles := by decide +kernel
 
-private theorem bd_boundary : suppliedBoundary bd = hullBoundary cycle := by
+private theorem bd_boundary : suppliedBoundary unitSquareBDTriangles = hullBoundary cycle := by
   have hc : ∀ e : Label × Label,
-      listCoeff (suppliedEdges bd) e = listCoeff (hullEdges cycle) e := by
+      listCoeff (suppliedEdges unitSquareBDTriangles) e = listCoeff (hullEdges cycle) e := by
     decide +kernel
   ext e
   rw [supplied_boundary_coeff, hull_boundary_coeff]
@@ -64,16 +69,31 @@ private noncomputable def assembled (T : Fin 2 → Fin 3 → Fin 4) (ccw : CCW T
 noncomputable abbrev unitSquareACComplex := assembled good ccwAC good_boundary
 
 /-- The unit square triangulated along the diagonal from `(1,0)` to `(0,1)`. -/
-noncomputable abbrev unitSquareBDComplex := assembled bd ccwBD bd_boundary
+noncomputable abbrev unitSquareBDComplex := assembled unitSquareBDTriangles ccwBD bd_boundary
+
+private theorem assembled_faces (T : Fin 2 → Fin 3 → Fin 4)
+    (ccw : CCW T) (hb : suppliedBoundary T = hullBoundary cycle) :
+    (assembled T ccw hb).faces =
+      ((faceFinset T).image (pointVertices unitSquareSite) : Set (Finset Plane)) := by
+  unfold assembled certifiedComplex
+  exact geometric_faces_finite unitSquareSite site_inj T ccw _
+
+/-- The AC and BD triangulations of the square have the images of their labelled faces
+as their geometric faces. -/
+theorem unitSquare_faces :
+    unitSquareACComplex.faces =
+        ((faceFinset good).image (pointVertices unitSquareSite) : Set (Finset Plane)) ∧
+      unitSquareBDComplex.faces =
+        ((faceFinset unitSquareBDTriangles).image
+          (pointVertices unitSquareSite) : Set (Finset Plane)) :=
+  ⟨assembled_faces good ccwAC good_boundary,
+    assembled_faces unitSquareBDTriangles ccwBD bd_boundary⟩
 
 private theorem assembled_vertices_finite (T : Fin 2 → Fin 3 → Fin 4)
     (ccw : CCW T) (hb : suppliedBoundary T = hullBoundary cycle) :
     Finite (Vertex (assembled T ccw hb)) := by
   have hfaces : Set.Finite (assembled T ccw hb).faces := by
-    rw [show (assembled T ccw hb).faces =
-      ((faceFinset T).image (pointVertices unitSquareSite) : Set (Finset Plane)) by
-        unfold assembled certifiedComplex
-        exact geometric_faces_finite unitSquareSite site_inj T ccw _]
+    rw [assembled_faces]
     exact Finset.finite_toSet _
   exact (hfaces.preimage Finset.singleton_injective.injOn).to_subtype
 
@@ -81,7 +101,7 @@ private theorem assembled_vertices_finite (T : Fin 2 → Fin 3 → Fin 4)
 theorem unitSquare_vertices_finite :
     Finite (Vertex unitSquareACComplex) ∧ Finite (Vertex unitSquareBDComplex) := by
   exact ⟨assembled_vertices_finite good ccwAC good_boundary,
-    assembled_vertices_finite bd ccwBD bd_boundary⟩
+    assembled_vertices_finite unitSquareBDTriangles ccwBD bd_boundary⟩
 
 /-- The common geometric sublevel at height `x + y ≤ 1`. -/
 abbrev unitSquareSublevelTriangle : Set Plane :=
@@ -180,7 +200,8 @@ private theorem low_faces (T : Fin 2 → Fin 3 → Fin 4) (ccw : CCW T)
 private theorem clipsAC : clipped good 0 = {0, 1} ∧ clipped good 1 = {0, 3} :=
   by decide +kernel
 
-private theorem clipsBD : clipped bd 0 = {0, 1, 3} ∧ clipped bd 1 = {1, 3} :=
+private theorem clipsBD :
+    clipped unitSquareBDTriangles 0 = {0, 1, 3} ∧ clipped unitSquareBDTriangles 1 = {1, 3} :=
   by decide +kernel
 
 private theorem ac_faces (s : Finset Plane) :
@@ -271,11 +292,11 @@ theorem unitSquare_xPlusY_thresholdOne :
     unitSquareMidpoint ∈ (complex unitSquareBDComplex (unitSquareVertex 2) 1).space ∧
       unitSquareMidpoint ∉ (complex unitSquareACComplex (unitSquareVertex 2) 1).space := by
   exact ⟨ac_low_space, bd_low_space, geo good ccwAC good_boundary,
-    geo bd ccwBD bd_boundary, midpoint_distinguishes⟩
+    geo unitSquareBDTriangles ccwBD bd_boundary, midpoint_distinguishes⟩
 
 /-- The two triangulations of the unit square have the same support. -/
 theorem unitSquare_space_eq : unitSquareACComplex.space = unitSquareBDComplex.space :=
-  (space_eq good ccwAC good_boundary).trans (space_eq bd ccwBD bd_boundary).symm
+  (space_eq good ccwAC good_boundary).trans (space_eq unitSquareBDTriangles ccwBD bd_boundary).symm
 
 /-- The degree-zero integer singular homology comparison for the AC triangulation. -/
 noncomputable def unitSquareAC_integerHomologyComparison :

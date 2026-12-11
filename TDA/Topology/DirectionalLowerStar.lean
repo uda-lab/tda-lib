@@ -753,21 +753,6 @@ private noncomputable def lowerStarProjection [Finite (Vertex K)] (u : E) (t : �
     (K := labelSubcomplex K u t)).continuous_iff.mpr
   exact continuous_restrictedSimplex_weights (K := K) u t
 
-private theorem stdSimplex_restrict_eq_self {V : Type*} (w : StdSimplex ℝ V)
-    (S : Set V) (hsub : (w.weights.support : Set V) ⊆ S) :
-    w.restrict S (by
-      rcases w.support_weights_nonempty with ⟨v, hv⟩
-      exact ⟨v, hsub hv, Finsupp.mem_support_iff.mp hv⟩) = w := by
-  classical
-  have hfilter : w.weights.filter (· ∈ S) = w.weights :=
-    (Finsupp.filter_eq_self_iff _ _).2 fun v hv => hsub (Finsupp.mem_support_iff.mpr hv)
-  have htotal : (w.weights.filter (· ∈ S)).sum (fun _ r => r) = 1 := by
-    rw [hfilter]
-    exact w.total
-  apply StdSimplex.ext
-  rw [StdSimplex.weights_restrict, htotal, hfilter]
-  simp
-
 private noncomputable def lowerStarIntoSublevel (u : E) (t : ℝ) :
     C(LowerStarRealization (K := K) u t, GeometricSublevel (K := K) u t) :=
   ⟨fun p => ⟨lowerStarBarycentricMap (K := K) u t p,
@@ -800,7 +785,7 @@ private theorem lowerStarProjection_left_inv [Finite (Vertex K)] (u : E) (t : �
       (lowerStarIntoSublevel (K := K) u t p) = p.val := by
     unfold restrictedSimplex
     simp only [sublevelRealization_lowerStarIntoSublevel]
-    exact stdSimplex_restrict_eq_self p.val (lowVertices (K := K) u t) hlow
+    exact TDA.Topology.stdSimplex_restrict_eq_self_of_support_subset p.val _ _ hlow
   exact hsimplex
 
 noncomputable def lowerStarRealizationHomotopyEquiv [Finite (Vertex K)] (u : E) (t : ℝ)

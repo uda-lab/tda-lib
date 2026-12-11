@@ -119,6 +119,10 @@ diagonals: the lower-star carriers differ, while their geometric sublevels agree
 coefficients and identifies the maps at threshold `1` with the induced inclusion maps;
 `unitSquare_vertices_finite` supplies the finite vertex instances for the two triangulations, and
 `unitSquare_space_eq` states that the two triangulations have the same support.
+`unitSquareVertex_injective` states that the four corner labels give distinct points.
+`unitSquare_faces` identifies the faces of each triangulation with the images of its labelled
+faces under `pointVertices unitSquareSite`, using `good` for the AC triangulation and
+`unitSquareBDTriangles` for the BD triangulation.
 
 ### Sign-cell Euler inversion
 
@@ -157,9 +161,10 @@ the real line (`2` at the endpoints `0` and `1` and at `1 / 2`, `1` at `2`), dir
 sign cells at the endpoint `0` (`unitSegment_signCellEulerSum_zero_direct`,
 `unitSegment_eulerCurve_endpoint`), for a family with zero, repeated and proportional normals
 (`unitSegment_signCellEulerSum_redundant`), for a single point where only the all-zero sphere
-contributes (`originPoint_signCellEulerSum_direct`), and in the Euclidean plane on the filled unit
-square `unitSquareACComplex` and its boundary `unitSquareBoundary` at an interior point, an edge
-point, a corner and an exterior point (`unitSquareAC_signCellEulerSum`,
+contributes (`originPoint_signCellEulerSum_direct`).
+`TDA.Topology.DirectionalSquareExamples` evaluates the sum in the Euclidean plane on the filled
+unit square `unitSquareACComplex` and its boundary `unitSquareBoundary` at an interior point, an
+edge point, a corner and an exterior point (`unitSquareAC_signCellEulerSum`,
 `unitSquareBoundary_signCellEulerSum`).
 
 ### Support recovery from directional Betti numbers
@@ -175,8 +180,11 @@ unaugmented face chain complex, and the empty complex is included.
 `TDA.Topology.DirectionalBettiInversion` specializes the formula to a geometric simplicial complex
 `L` with finitely many faces and its face complex `L.toPreAbstractSimplicialComplex`
 (`eulerChar_eq_sum_finrank_simplicialHomologyOrderFree`). `faces_finite` gives finitely many faces
-from finitely many vertices, and `complex_eq_self_of_forall_height_le` identifies the closed
-lower-star subcomplex with the whole complex at a threshold at or above every vertex height. For
+from finitely many vertices. For two geometric simplicial complexes over ℝ in the same real
+module, each with finitely many vertices, `exists_common_face_card_bound` gives an `N : ℕ` such
+that every face of either complex has at most `N + 1` vertices.
+`complex_eq_self_of_forall_height_le` identifies the closed lower-star subcomplex with the whole
+complex at a threshold at or above every vertex height. For
 `K` with finitely many vertices in a finite-dimensional real inner product space `E`, a probe point
 `x` and a finite family `n` containing `v - x` for every vertex `v` of `K`, `space_indicator_eq`
 recovers the indicator of the support:
@@ -190,10 +198,11 @@ when, for every unit vector `u`, every `t : ℝ` and every `n : ℕ`,
 equals the same dimension for `L`.
 `TDA.Topology.DirectionalBettiInversionExamples` obtains `eulerChar unitSegment = 1` from the
 homology dimensions `1` and `0` of the face complex of the unit segment
-(`unitSegment_finrank_simplicialHomologyOrderFree`, `unitSegment_eulerChar_eq_one`). As tests of
-the inversion step on the two triangulations `unitSquareACComplex` and `unitSquareBDComplex` of
-the filled unit square, at its midpoint: in the unit direction `diagonalDirection` (`norm_diagonalDirection`) the two closed
-lower-star subcomplexes at the height of the midpoint differ
+(`unitSegment_finrank_simplicialHomologyOrderFree`, `unitSegment_eulerChar_eq_one`).
+`TDA.Topology.DirectionalSquareExamples` tests the inversion step on the two triangulations
+`unitSquareACComplex` and `unitSquareBDComplex` of the filled unit square at its midpoint.
+In the unit direction `diagonalDirection` (`norm_diagonalDirection`), the two closed lower-star
+subcomplexes at the height of the midpoint differ
 (`unitSquare_lowerStar_ne_at_midpoint`), the Euler curves at the height of the midpoint agree in
 every direction (`unitSquare_eulerCurve_midpoint_eq`), the indicators recovered with the corner
 displacements agree and equal `1` (`unitSquare_recoveredIndicator_midpoint`,
@@ -244,6 +253,10 @@ Euler-curve identity, in the unit direction `xDirection` (`norm_xDirection`) at 
 alternating sums over the degrees `0, 1, 2` are `1` for `unitSquareACComplex` and `0` for
 `unitSquareBoundary` (`unitSquare_sum_finrank_singularHomology_geometricSublevel`), so their
 dimensions differ in some degree (`unitSquare_finrank_singularHomology_ne_boundary`).
+`TDA.Topology.DirectionalSquareExamples` applies the same identity to the square boundary at
+first-coordinate threshold `0`. The closed lower star is the left edge. Over any division ring
+`k : Type`, the alternating sum of the dimensions of singular homology of this geometric sublevel
+over degrees `0, 1` is `1`.
 
 ### Capped centred height-map pairs
 
@@ -9085,6 +9098,10 @@ map at `faceBarycenter` along straight lines, which gives
 stars back to stars, and `starNerveInclusion_naturality` that the induced map of star nerves
 is the inclusion `K ≤ L` under `nerve_coordinateStar`.
 
+For `w : StdSimplex ℝ V`, `stdSimplex_restrict_eq_self_of_support_subset` identifies
+`w.restrict S hne` with `w` when `S : Set V` contains the support of `w.weights` and `hne`
+witnesses a member of `S` with nonzero weight.
+
 `TDA.Topology.VertexCover` (imported by `TDA.Topology`, namespace `TDA.Topology.Realization`)
 attaches to a label `v` the set `vertexComplement K v` of points of `Realization K` with weight
 less than one at `v` (`mem_vertexComplement_iff`). For every label type it is open
@@ -9407,10 +9424,12 @@ category with homology and coproducts indexed in the universe of the spaces and 
   for a module `M : ModuleCat.{u} k` over a ring `k : Type u` and `X Y : Type u`, the homology
   modules have equal `Module.finrank` (`finrank_singularHomology_eq_of_homotopyEquiv`);
 - a contractible `Y : TopCat.{w}` has zero homology in every degree `n ≠ 0`
-  (`isZero_singularHomology_of_contractibleSpace`); for a division ring `k : Type u` and
-  `Y : TopCat.{u}`, `H_0(Y; k)` has `Module.finrank` `1`
-  (`finrank_singularHomology_zero_of_contractibleSpace`) and every `H_n(Y; k)` is
-  finite-dimensional (`finiteDimensional_singularHomology_of_contractibleSpace`);
+  (`isZero_singularHomology_of_contractibleSpace`). For a division ring `k : Type u` and a
+  path-connected `Y : TopCat.{u}`, `H_0(Y; k)` has `Module.finrank` `1`
+  (`finrank_singularHomology_zero_of_pathConnectedSpace`). Contractible spaces specialize this
+  degree-zero formula (`finrank_singularHomology_zero_of_contractibleSpace`) and have
+  finite-dimensional `H_n(Y; k)` in every degree
+  (`finiteDimensional_singularHomology_of_contractibleSpace`);
 - a space `Y : TopCat.{w}` with `IsEmpty Y` has zero homology in every degree
   (`isZero_singularHomology_of_isEmpty`).
 
@@ -9480,7 +9499,8 @@ from `sum_finrank_singularHomology_realization`, for every division ring `k : Ty
 alternating sum `0` over the degrees `0, 1` for the boundary of the triangle on `Fin 3`
 (`sum_finrank_singularHomology_triangleBoundary`) and `1` over the degrees `0, 1, 2` for the
 filled triangle `⊤ : PreAbstractSimplicialComplex (Fin 3)`
-(`sum_finrank_singularHomology_filledTriangle`).
+(`sum_finrank_singularHomology_filledTriangle`). The same identity gives the alternating sum
+`1` over degrees `0, 1` for the filled edge `⊤ : PreAbstractSimplicialComplex (Fin 2)`.
 
 ### Dual cochains and homology evaluation
 

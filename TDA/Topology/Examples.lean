@@ -20,6 +20,7 @@ import TDA.Topology.MayerVietorisSequenceExamples
 import TDA.Topology.MayerVietorisEulerExamples
 import TDA.Topology.DualCochainsExamples
 import TDA.Topology.DirectionalLowerStarExamples
+import TDA.Topology.DirectionalSquareExamples
 import TDA.Topology.DirectionalEulerInversionExamples
 import TDA.Topology.DirectionalBettiInversionExamples
 import TDA.Topology.VertexCoverExamples
