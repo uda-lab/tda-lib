@@ -28,6 +28,13 @@ structure MatrixSequence (R : Type u) (N : ℕ) where
 namespace MatrixSequence
 variable {R : Type u} [CommRing R] {N : ℕ}
 
+/-- Keep the stage dimensions and change each adjacent transition to
+`P j * A.step i j h * Q i`. -/
+def conjugate (A : MatrixSequence R N)
+    (P Q : ∀ i, Matrix (Fin (A.dim i)) (Fin (A.dim i)) R) : MatrixSequence R N where
+  dim := A.dim
+  step i j h := P j * A.step i j h * Q i
+
 /-- The coordinate module at a stage. -/
 def stage (A : MatrixSequence R N) (i : Fin N) : ModuleCat.{u} R :=
   ModuleCat.of R (Fin (A.dim i) → R)
@@ -362,12 +369,37 @@ theorem barcode_eq_of_inverse_homs (A B : MatrixSequence k N) (F : Hom A B) (G :
     (hFG : F.comp G = Hom.id A) (hGF : G.comp F = Hom.id B) : A.barcode = B.barcode :=
   rankBarcode_eq_of_iso (F.isoOfInverse G hFG hGF)
 
+/-- Conjugating the adjacent transitions by stagewise inverse matrices
+preserves the canonical barcode. -/
+theorem barcode_conjugate (A : MatrixSequence k N)
+    (P Q : ∀ i, Matrix (Fin (A.dim i)) (Fin (A.dim i)) k)
+    (hQP : ∀ i, Q i * P i = 1) (hPQ : ∀ i, P i * Q i = 1) :
+    A.barcode = (A.conjugate P Q).barcode := by
+  let F : Hom A (A.conjugate P Q) :=
+    ⟨P, fun i j h => by
+      change (P j * A.step i j h * Q i) * P i = P j * A.step i j h
+      rw [Matrix.mul_assoc, hQP, Matrix.mul_one]⟩
+  let G : Hom (A.conjugate P Q) A :=
+    ⟨Q, fun i j h => by
+      change A.step i j h * Q i = Q j * (P j * A.step i j h * Q i)
+      rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, hQP, Matrix.one_mul]⟩
+  exact barcode_eq_of_inverse_homs A (A.conjugate P Q) F G (Hom.ext hQP) (Hom.ext hPQ)
+
 /-- The supplied-basis representation has the original module’s canonical barcode. -/
 theorem barcode_ofBases (M : PModule.{u,0,u} k (Fin N))
     [∀ i, FiniteDimensional k (M.obj i)] (d : Fin N → ℕ)
     (b : ∀ i, Basis (Fin (d i)) k (M.obj i)) :
     (ofBases M d b).barcode = rankBarcode M :=
   (rankBarcode_eq_of_iso (coordinateIso M d b)).symm
+
+/-- Supplied finite bases determine the original module's rank barcode, using the
+fiber dimensions implied by the bases. -/
+theorem barcode_ofBases_eq_rankBarcode (M : PModule.{u,0,u} k (Fin N))
+    (d : Fin N → ℕ) (b : ∀ i, Basis (Fin (d i)) k (M.obj i)) :
+    letI : ∀ i, FiniteDimensional k (M.obj i) := fun i => (b i).finiteDimensional_of_finite
+    (ofBases M d b).barcode = rankBarcode M := by
+  letI : ∀ i, FiniteDimensional k (M.obj i) := fun i => (b i).finiteDimensional_of_finite
+  exact barcode_ofBases M d b
 
 /-- Barcode invariance under arbitrary supplied basis changes. -/
 theorem barcode_basisChange (M : PModule.{u,0,u} k (Fin N)) (d e : Fin N → ℕ)
