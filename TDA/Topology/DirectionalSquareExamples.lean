@@ -308,7 +308,8 @@ private theorem unitSquareBoundary_value_of_notMem {j : Fin 4}
     Set.indicator_of_notMem h]
   rfl
 
-/-- On the filled unit square `J = 0` on the square and `J = 1` outside it. -/
+/-- At the four `squareProbe` points, the filled square has sign-cell Euler sum `0` at the
+interior point, edge point and corner, and `1` at the exterior point. -/
 theorem unitSquareAC_signCellEulerSum :
     (fun j => signCellEulerSum unitSquareACComplex (squareNormals (squareProbe j))
       (squareProbe j)) = ![0, 0, 0, 1] := by
@@ -317,8 +318,8 @@ theorem unitSquareAC_signCellEulerSum :
   exacts [unitSquareAC_value_of_mem probe0_mem_AC, unitSquareAC_value_of_mem probe1_mem_AC,
     unitSquareAC_value_of_mem probe2_mem_AC, unitSquareAC_value_of_notMem probe3_notMem_AC]
 
-/-- On the boundary of the unit square `J = -1` on the boundary and `J = 0` elsewhere, in
-particular at the interior point. -/
+/-- At the four `squareProbe` points, the boundary has sign-cell Euler sum `-1` at the edge
+point and corner, and `0` at the interior and exterior points. -/
 theorem unitSquareBoundary_signCellEulerSum :
     (fun j => signCellEulerSum unitSquareBoundary (squareNormals (squareProbe j))
       (squareProbe j)) = ![0, -1, -1, 0] := by
