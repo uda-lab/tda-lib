@@ -1,4 +1,4 @@
-import TDA.Reeb.GeometricInterleavingEquivalence
+import TDA.Reeb
 import TDA.Reeb.GeometricInterleavingExamples
 
 /-!
@@ -131,6 +131,37 @@ theorem not_edge_mid_nonempty :
   have h0 := geometricInterleavingDistance_eq_zero_iff.2 h
   rw [geometricInterleavingDistance_edge_mid] at h0
   simp at h0
+
+private abbrev thickenedParallel : ConstructibleSpaceCat :=
+  (thickeningFunctor quarter).obj (rgraphToConstructible.obj parallelGraph)
+
+private abbrev smoothedCosheaf : ConstructibleCosheafCat.{0} :=
+  (constructibleSmoothing 1).obj (constructibleCosheafFunctor.obj thickenedParallel)
+
+example :
+    geometricInterleavingDistance
+        (ofCosheafFunctor.obj (cosheafFunctor.obj singleGraph))
+        (ofCosheafFunctor.obj (cosheafFunctor.obj midGraph)) = 1 / 2 := by
+  rw [geometricInterleavingDistance_ofCosheafFunctor]
+  exact interleavingDistance_edge_mid
+
+private theorem transferBound (X : ConstructibleSpaceCat) (M : ConstructibleCosheafCat.{0})
+    (r : ℝ≥0∞)
+    (h : interleavingDistance (constructibleCosheafFunctor.obj X).obj M.obj ≤ r) :
+    geometricInterleavingDistance (quotientRGraphFunctor.obj X) (ofCosheafFunctor.obj M) ≤ r := by
+  let e : ofCosheafFunctor.obj (constructibleCosheafFunctor.obj X) ≅
+      quotientRGraphFunctor.obj X :=
+    ofCosheafFunctor.mapIso (constructibleCosheafComparisonIso.app X) ≪≫
+      (cosheafEquivalence.unitIso.app (quotientRGraphFunctor.obj X)).symm
+  rw [← geometricInterleavingDistance_congr_left e (ofCosheafFunctor.obj M),
+    geometricInterleavingDistance_ofCosheafFunctor]
+  exact h
+
+example :
+    geometricInterleavingDistance (quotientRGraphFunctor.obj thickenedParallel)
+      (ofCosheafFunctor.obj smoothedCosheaf) ≤ 1 :=
+  transferBound thickenedParallel smoothedCosheaf 1
+    (interleavingDistance_smoothing_self_le 1 _)
 
 end Examples.GeometricInterleavingEquivalence
 

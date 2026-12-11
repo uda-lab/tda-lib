@@ -4027,3 +4027,12 @@ import TDA
 #print axioms TDA.Reeb.Examples.IntervalMayerVietorisDistance.intervalMVDistance_point_circle_const
 #print axioms TDA.Reeb.Examples.IntervalMayerVietorisDistance.intervalSingularHomology₀CircleIsoPoint
 #print axioms TDA.Reeb.Examples.IntervalMayerVietorisDistance.interleavingDistance₀_point_circle_const
+
+#print axioms TDA.Reeb.RGraph.bijective_cosheafFunctor_map_geometricSmoothingUnit_app_top
+#print axioms TDA.Reeb.Thickening.pairThickHomeomorph_realize_pairBotIncl
+#print axioms TDA.Reeb.Thickening.pairThickHomeomorph_realize_pairTopIncl
+#print axioms TDA.Reeb.constructibleThickeningValueEquiv_apply_mk
+#print axioms TDA.Reeb.constructibleThickeningQuotientValueEquiv_apply_mk
+#print axioms TDA.Reeb.IsConstructibleCosheaf.finite_obj
+#print axioms TDA.Reeb.RGraph.geometricInterleavingDistance_ofCosheafFunctor
+#print axioms TDA.Reeb.GraphPL.edgeActive_dartEdge_ioo_iff

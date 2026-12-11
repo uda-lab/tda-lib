@@ -71,6 +71,12 @@ def clippedCoverResolution (f : C(X, ℝ)) (a b : ι → ℝ) : ℝ≥0 :=
   Finset.univ.sup (fun i => Real.toNNReal
     (Metric.diam ((ioo (a i) (b i) : Set ℝ) ∩ Set.range f)))
 
+/-- The cover resolution is at most `r` exactly when each interval width is at most `r`. -/
+theorem coverResolution_le_iff (a b : ι → ℝ) (r : ℝ≥0) :
+    coverResolution a b ≤ r ↔ ∀ i, b i - a i ≤ (r : ℝ) := by
+  letI := Fintype.ofFinite ι
+  exact finitePositivePartMax_le_iff a b r
+
 /-- A cover member's full width is bounded by the resolution. -/
 theorem width_le_coverResolution (a b : ι → ℝ) (i : ι) :
     b i - a i ≤ (coverResolution a b : ℝ) := by

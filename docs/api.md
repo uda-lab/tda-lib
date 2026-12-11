@@ -283,6 +283,16 @@ over degrees `0, 1` is `1`.
 
 ### Capped centred height-map pairs
 
+`cappedCentredHomologyPModule k f a s ℓ c n` is the real step persistence module of the
+degree-`n` Mapper homology of the capped centred stages of `f` on grid `c`. The field `k`,
+the domain type `X` of `f`, and the label type `W` of `ℓ` lie in the same universe.
+The cover is specified by `a`, `s`, and `ℓ`, with a linear order supplied on the component
+index of each stage. For two height maps on the same space with the same cover
+parameters and possibly different grids,
+`bottleneck_cappedCentredDiagram_eq_homologyPModule` equates the bottleneck distance between
+their capped centred diagrams with the real interleaving distance between these modules.
+The equality uses finite faces in degree `n` and stagewise component orders on both grids.
+
 `TDA.Mapper.RefinementHomologyCappedMapPair` adds direct stage maps, their strict naturality and
 double-shift composite laws, the induced homology transformations, and
 `cappedCentredPairInterleaving` for `HeightMapPair`s between possibly different domains. With
@@ -4867,6 +4877,38 @@ pairwise disjoint pixels. The line has the bottleneck form
 `Cech.bottleneck_dgm_le_half_pairwiseDiscrepancy_real` only. See
 [Sup-norm consumers](math/cech-weighted-kernel-images.md#sup-norm-consumers).
 
+## Reeb component and graph formulas
+
+For every finite real graph `A` and every radius `ε ≥ 0`,
+`RGraph.bijective_cosheafFunctor_map_geometricSmoothingUnit_app_top` gives a bijection on the
+component values over the whole real line induced by the geometric smoothing unit of `A`.
+
+On the grid of distinct values among `a ± ε` and `d ± ε` for `a < d` and `ε ≥ 0`,
+`Thickening.pairThickHomeomorph_realize_pairBotIncl` and
+`Thickening.pairThickHomeomorph_realize_pairTopIncl` give the coordinate formulas for the
+realized bottom and top strip inclusions. If the corresponding vertex strip homeomorphism
+sends a point to `(y, t)`, then `pairThickHomeomorph` sends its image under the inclusion to
+`(y, a, t)` or `(y, d, t)`, respectively, in `E × [a, d] × [-ε, ε]`.
+
+For a constructible real space with height map `f`, an open interval `I`, and a point
+`(x, t)` of the thickening with `f(x) + t ∈ I`,
+`constructibleThickeningValueEquiv_apply_mk` sends the interval component represented by
+`(x, t)` to the component of `x` over the thickened interval `I^ε`.
+`constructibleThickeningQuotientValueEquiv_apply_mk` has the same target and starts with
+the interval component represented by the Reeb class of `(x, t)`.
+
+`IsConstructibleCosheaf.finite_obj` gives `Finite (F.obj I)` at any interval `I` for a
+constructible cosheaf `F : OpenInterval ⥤ Type u`. The cosheaf condition uses covers indexed
+in universe zero. For two universe-zero constructible cosheaves,
+`RGraph.geometricInterleavingDistance_ofCosheafFunctor` equates the geometric
+interleaving distance of their reconstructed graphs with the interleaving distance
+of the underlying precosheaves.
+
+For a simple graph with vertex heights `h` and a dart `d`,
+`GraphPL.edgeActive_dartEdge_ioo_iff` characterizes activity of its unoriented edge over
+`(a, b)` by `a < b`, `a < max (h d.fst) (h d.snd)`, and
+`min (h d.fst) (h d.snd) < b`.
+
 ## Categorical Mapper and Reeb approximation
 
 `categoricalMapperData` retains components of every nonempty cover intersection.
@@ -4888,6 +4930,10 @@ take a decidable equality on the index type as an instance argument:
 `TDA.Mapper.ComponentIndexClientExamples` (imported by `TDA.Mapper.Examples`) is a downstream
 regression fixture (#1286): the client holds a decidable equality on the component indices and
 proves each of these statements by direct application.
+
+For endpoints `a b : ι → ℝ` indexed by a finite label type `ι : Type`,
+`coverResolution_le_iff` equates `coverResolution a b ≤ r` for `r : ℝ≥0` with the
+width bounds `b i - a i ≤ (r : ℝ)` for every label `i`.
 
 For a finite graph-PL input covered on its attained height range,
 `geometricInterleavingDistance_mapperReeb_le_retained` bounds the geometric interleaving

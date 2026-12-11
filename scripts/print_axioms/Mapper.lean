@@ -1572,3 +1572,7 @@ import TDA
 #print axioms TDA.Mapper.GraphPLTransportClientExamples.ulift_fin_four_le
 #print axioms TDA.Mapper.GraphPLTransportClientExamples.ulift_fin_four_le_edist
 #print axioms TDA.Mapper.GraphPLTransportClientExamples.ulift_fin_four_mapperReconstruction
+
+#print axioms TDA.Mapper.coverResolution_le_iff
+#print axioms TDA.Mapper.cappedCentredHomologyPModule
+#print axioms TDA.Mapper.bottleneck_cappedCentredDiagram_eq_homologyPModule
