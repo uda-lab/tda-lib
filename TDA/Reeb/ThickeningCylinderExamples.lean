@@ -1,4 +1,4 @@
-import TDA.Reeb.ThickeningCylinder
+import TDA.Reeb
 import TDA.Reeb.ThickeningSliceExamples
 import TDA.Topology.QuotientProductExamples
 
@@ -193,6 +193,31 @@ theorem not_t2Space_C4_Prop : ¬ T2Space ((C4 Prop).Realization G4) := fun _ =>
     (((cylinderThickHomeomorph 0 1 halfNN Prop G4 hasEvents_G4).symm.isEmbedding.comp
       (isEmbedding_prodMkLeft ((⟨0, by norm_num⟩, ⟨0, by norm_num⟩) :
         Icc (0 : ℝ) 1 × Band halfNN))).t2Space)
+
+private theorem zero_lt_four : (0 : ℝ) < 4 := by norm_num
+private abbrev shiftedPair := (CriticalValues.pair 0 4 zero_lt_four).shifted 1
+
+example :
+    let e := vertexStripHomeomorph 0 1 Bool shiftedPair
+      (CriticalValues.pair_hasEvents_left zero_lt_four 1)
+    let offset : Band 1 := ⟨1, by change (1 : ℝ) ∈ Icc (-1) 1; norm_num⟩
+    pairThickHomeomorph 0 4 1 Bool zero_lt_four
+        ((pairBotIncl 0 4 1 Bool zero_lt_four).realize shiftedPair (e.symm (true, offset))) =
+      (true, ⟨0, left_mem_Icc.2 zero_lt_four.le⟩, offset) := by
+  dsimp only
+  rw [pairThickHomeomorph_realize_pairBotIncl]
+  simp only [Homeomorph.apply_symm_apply]
+
+example :
+    let e := vertexStripHomeomorph 4 1 Bool shiftedPair
+      (CriticalValues.pair_hasEvents_right zero_lt_four 1)
+    let offset : Band 1 := ⟨-1, by change (-1 : ℝ) ∈ Icc (-1) 1; norm_num⟩
+    pairThickHomeomorph 0 4 1 Bool zero_lt_four
+        ((pairTopIncl 0 4 1 Bool zero_lt_four).realize shiftedPair (e.symm (false, offset))) =
+      (false, ⟨4, right_mem_Icc.2 zero_lt_four.le⟩, offset) := by
+  dsimp only
+  rw [pairThickHomeomorph_realize_pairTopIncl]
+  simp only [Homeomorph.apply_symm_apply]
 
 end Examples.ThickeningCylinder
 

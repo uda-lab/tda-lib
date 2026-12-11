@@ -1,4 +1,4 @@
-import TDA.Mapper.MapperReebApproximation
+import TDA.Mapper
 import TDA.Mapper.MultiNerveExamples
 import Mathlib.Analysis.SpecificLimits.Basic
 
@@ -222,6 +222,38 @@ theorem cycle_categorical_pair_distinguishes_ordinary_edge :
       MultiNerveExamples.cycle_multiNerveMapper_ne_mapper.2.2.2.1⟩
     unfold MultiNerveExamples.cycleEdge
     exact Finset.card_pair (fun he => Bool.false_ne_true (congrArg Sigma.fst he))
+
+private def suppliedHeight (v : Fin 4) : ℝ := if v.val < 2 then 0 else 1
+private def suppliedLeft (i : Fin 2) : ℝ := -(1 / 4) + i.val * (3 / 4)
+private def suppliedRight (i : Fin 2) : ℝ := suppliedLeft i + 1
+
+private theorem suppliedCover (x : Realization C4) :
+    ∃ i, plHeight C4 suppliedHeight x ∈ ioo (suppliedLeft i) (suppliedRight i) := by
+  have hx := plHeight_mem_Icc_of_forall (G := C4) (h := suppliedHeight) (m := 0) (M := 1)
+    (fun v => by fin_cases v <;> norm_num [suppliedHeight]) x
+  by_cases h : plHeight C4 suppliedHeight x < 3 / 4
+  · refine ⟨0, ?_⟩
+    change suppliedLeft 0 < plHeight C4 suppliedHeight x ∧
+      plHeight C4 suppliedHeight x < suppliedRight 0
+    norm_num [suppliedLeft, suppliedRight]
+    exact ⟨by linarith [hx.1], h⟩
+  · refine ⟨1, ?_⟩
+    change suppliedLeft 1 < plHeight C4 suppliedHeight x ∧
+      plHeight C4 suppliedHeight x < suppliedRight 1
+    norm_num [suppliedLeft, suppliedRight]
+    exact ⟨by linarith, by linarith [hx.2]⟩
+
+example :
+    RGraph.geometricInterleavingDistance
+      (graphPLMapperReconstruction C4 suppliedHeight suppliedLeft suppliedRight)
+      (GraphPL.graphPLReebGraph C4 suppliedHeight) ≤ 1 := by
+  have hw : coverResolution suppliedLeft suppliedRight ≤ 1 :=
+    (coverResolution_le_iff _ _ 1).2 (by intro i; simp [suppliedRight])
+  exact (geometricInterleavingDistance_mapperReeb_le C4 suppliedHeight
+    suppliedLeft suppliedRight suppliedCover).trans (by exact_mod_cast hw)
+
+example (a b : Empty → ℝ) : coverResolution a b = 0 :=
+  le_antisymm ((coverResolution_le_iff a b 0).2 fun i => i.elim) bot_le
 
 /-- A finer three-member cover separates the middle pair of strands of the four-cycle. -/
 def cycleFineLeft : Fin 3 → ℝ := ![-1, 1 / 2, 5 / 4]

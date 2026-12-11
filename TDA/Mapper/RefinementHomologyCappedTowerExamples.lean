@@ -1,4 +1,4 @@
-import TDA.Mapper.RefinementHomologyCappedTower
+import TDA.Mapper
 import TDA.Mapper.RefinementHomologyLowerBound
 import TDA.Mapper.RefinementHomologyBarcodeExamples
 import TDA.Simplicial.H0Augmentation
@@ -221,6 +221,39 @@ theorem edge_bottleneck_le (k : Type) [Field k] (n : ℕ) :
         edgeGrid n) ≤ ((1 / 2 : ℝ≥0) : ℝ≥0∞) :=
   bottleneck_cappedCentredDiagram_plHeight_uniformGrid_le k edgeGraph 0 1 _ n
     (fun v => by cases v <;> norm_num [h01, h032, abs_of_neg]) 0 (1 / 4) _ 9 2 (by norm_num)
+
+private abbrev comparisonGraph : SimpleGraph (Fin 4) := ⊤
+private abbrev height₁ (v : Fin 4) : ℝ := v.val
+private abbrev height₂ (v : Fin 4) : ℝ := height₁ v + 1
+private abbrev comparisonLabels (v : Fin 3) : ℤ := v.val
+private abbrev laterGrid : Fin 3 ↪o ℝ := uniformGrid 1 1 (by norm_num) 3
+private abbrev earlierGrid : Fin 3 ↪o ℝ := uniformGrid 0 1 (by norm_num) 3
+private abbrev f := plHeight comparisonGraph height₁
+private abbrev g := plHeight comparisonGraph height₂
+
+private theorem comparisonMesh (start : ℝ) (i j : Fin 3) (hij : j.val = i.val + 1) :
+    uniformGrid start 1 (by norm_num) 3 j ≤ uniformGrid start 1 (by norm_num) 3 i + 1 :=
+  (uniformGrid_of_val_eq_succ start 1 (by norm_num) hij).le
+
+example : f ≠ g := by
+  intro heq
+  have hv := DFunLike.congr_fun heq (GraphRealization.vertex comparisonGraph (0 : Fin 4))
+  norm_num [plHeight_vertex, height₁, height₂] at hv
+
+example :
+    realInterleavingDistance
+      (cappedCentredHomologyPModule (ZMod 2) f 0 1 comparisonLabels laterGrid 0)
+      (cappedCentredHomologyPModule (ZMod 2) g 0 1 comparisonLabels earlierGrid 0) ≤ 3 := by
+  rw [← bottleneck_cappedCentredDiagram_eq_homologyPModule]
+  have vertexBudget (v : Fin 4) : |height₁ v - height₂ v| ≤ (1 : ℝ) := by
+    rw [show height₁ v - height₂ v = -1 by simp [height₂]]
+    norm_num
+  have h := bottleneck_cappedCentredDiagram_le_add (ZMod 2) 0 1 comparisonLabels 0
+    (c := laterGrid) (d := earlierGrid) (δ := 1) (μ := 1) (η := 1)
+    (abs_plHeight_sub_le comparisonGraph vertexBudget)
+    (comparisonMesh 1) (comparisonMesh 1) (comparisonMesh 0)
+    (by norm_num) (by norm_num [uniformGrid_apply])
+  exact h.trans (by norm_num)
 
 /-! ## Negative control: the full last stage -/
 

@@ -103,6 +103,11 @@ namespace IsConstructibleCosheaf
 
 variable {F G : OpenInterval ⥤ Type u}
 
+/-- Every interval value of a constructible cosheaf is finite. -/
+theorem finite_obj (h : IsConstructibleCosheaf F) (I : OpenInterval) : Finite (F.obj I) := by
+  obtain ⟨_, _, hS⟩ := h.exists_isConstructibleAt
+  exact hS.finite I
+
 /-- A witness and the cosheaf condition give an object. -/
 theorem of_isConstructibleAt {n : ℕ} {S : CriticalValues n} (hF : S.IsConstructibleAt F)
     (hFc : IsIntervalCosheaf.{0} F) : IsConstructibleCosheaf F :=
