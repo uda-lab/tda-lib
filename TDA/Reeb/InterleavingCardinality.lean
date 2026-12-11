@@ -21,7 +21,7 @@ obstructing interval for every `ε` below `r` gives `r ≤ interleavingDistance 
 `le_interleavingDistance_of_forall_exists_card_lt_symm` with the roles of `F` and `G` exchanged).
 
 At the full line `thicken ε ⊤ = ⊤`, and every interleaving gives an equivalence `F(⊤) ≃ G(⊤)`
-(`Interleaving.topEquiv`). Values at `⊤` of different cardinality therefore give distance `⊤`
+(`Interleaving.topEquiv`). Unequal `Nat.card` values at `⊤` therefore give distance `⊤`
 (`interleavingDistance_eq_top_of_card_ne`; `RGraph.geometricInterleavingDistance_eq_top_of_card_ne`
 for graph objects).
 
@@ -128,13 +128,13 @@ theorem le_interleavingDistance_of_forall_exists_card_lt_symm {r : ℝ≥0∞}
   rw [interleavingDistance_comm]
   exact le_interleavingDistance_of_forall_exists_card_lt h
 
-/-- Values at `⊤` of different cardinality give interleaving distance `⊤`. -/
+/-- Unequal `Nat.card` values at `⊤` give interleaving distance `⊤`. -/
 theorem interleavingDistance_eq_top_of_card_ne (h : Nat.card (F.obj ⊤) ≠ Nat.card (G.obj ⊤)) :
     interleavingDistance F G = ⊤ :=
   interleavingDistance_eq_top_iff.2 fun _ => ⟨fun i => h (Nat.card_congr i.topEquiv)⟩
 
-/-- Graph objects whose component types at `⊤` have different cardinality are at geometric
-interleaving distance `⊤`. -/
+/-- Graph objects with unequal `Nat.card` values for their component types at `⊤` are at
+geometric interleaving distance `⊤`. -/
 theorem RGraph.geometricInterleavingDistance_eq_top_of_card_ne {A B : RGraph.RGraphCat}
     (h : Nat.card ((RGraph.cosheafFunctor.obj A).obj.obj ⊤) ≠
       Nat.card ((RGraph.cosheafFunctor.obj B).obj.obj ⊤)) :

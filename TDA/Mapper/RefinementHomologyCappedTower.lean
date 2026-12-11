@@ -7,14 +7,13 @@ import TDA.Reeb.GraphPLVertexPerturbation
 
 Fix a label window `W`, integer labels `ℓ : W → ℤ`, a base `a` and a spacing `s`. The centred
 interval of radius `r` about the label `w` is `(a + ℓ w * s - r, a + ℓ w * s + r)`. For a strictly
-increasing grid of radii `c : Fin m ↪o ℝ`, the capped centred step data have no labels at stage
-`0`, the centred intervals of radius `c j` at stage `j + 1` for `j + 1 < m`, and the whole line
-`ℝ` for every label at the last stage. The stage radius `stageRadius c` in `EReal` is `⊥` at
-stage `0`, `c j` at stage `j + 1 < m` and `⊤` at the last stage; membership in a stage member is
-distance to the centre less than the stage radius, and the stage refinements select the same
-label. For `f : C(X, ℝ)` with supplied component orders and finitely many Mapper faces of degree
-`n` at every stage, the capped centred diagram is the step diagram of these data; the field, `X`
-and `W` lie in one universe.
+increasing grid of radii `c : Fin m ↪o ℝ`, stage `0` has no labels and has stage radius `⊥`
+in `EReal`. This is the sole stage on an empty grid. Stage `j + 1` with `j + 1 < m` assigns the
+centred intervals of radius `c j`. On a nonempty grid the last stage has radius `⊤` and assigns
+the whole line `ℝ` to every label. Membership in a stage member is distance to the centre less
+than the stage radius, and the stage refinements select the same label. For `f : C(X, ℝ)` with
+supplied component orders and finitely many Mapper faces of degree `n` at every stage, the capped
+centred diagram is the step diagram of these data. The field, `X` and `W` lie in one universe.
 
 Let `f g : C(X, ℝ)` satisfy `|f x - g x| ≤ δ` for every `x`. If the stage radius at `t` plus `δ`
 is at most the stage radius at `t + η` on a second grid, the pulled-back stages admit cover maps
@@ -32,12 +31,10 @@ capped centred diagrams by `η`. Three consequences follow.
   holds by instance and the bottleneck distance is at most `ε + μ`, or `ε` on a uniform grid with
   `ε = p * h`.
 
-The last stage is the cap: without it a member of the largest finite radius for `f` need not lie
-in any member of the same radius for `g`. No coverage of the attained range by a capped stage is
-claimed. Nothing is stated about diagrams of the `ℤ`-labelled centred tower itself, sharpness of
-`δ + μ`, the limit of vanishing mesh, the multiscale Mapper diagrams of `(c, s)`-good towers in
-DMW16-v2, step towers whose stages are not centred intervals, independence of the component
-orders, multinerve Mapper or executable extraction.
+The final stage of a nonempty grid supplies the cap. At the largest finite radius a member for
+`f` can fail to lie in a member of the same radius for `g`. The ordered constructor takes
+component orders. The identity homeomorphism in `cappedCentredDiagram_eq_of_homeomorph`
+gives equality of the diagrams across those orders.
 -/
 
 namespace TDA.Mapper
@@ -92,8 +89,8 @@ instance finite_cappedIndex [Finite W] {m : ℕ} (i : Fin (m + 1)) : Finite (cap
 
 variable {m : ℕ} (c : Fin m ↪o ℝ)
 
-/-- The capped centred stages on the grid `c`: no members at stage `0`, the centred intervals of
-radius `c j` at stage `j + 1` for `j + 1 < m`, and `ℝ` for every label at the last stage. -/
+/-- Stage `0` has no members. Stage `j + 1` with `j + 1 < m` has the centred intervals of
+radius `c j`. If the grid is nonempty, its last stage assigns `ℝ` to every label. -/
 def cappedCentredCover : (i : Fin (m + 1)) → cappedIndex W i → OpenInterval :=
   Fin.cases (motive := fun i => cappedIndex W i → OpenInterval) (fun e => isEmptyElim e)
     fun j w => if j.val + 1 = m then ⊤ else centredInterval a s ℓ (c j) w
@@ -103,13 +100,13 @@ theorem cappedCentredCover_succ_of_lt (j : Fin m) (hj : j.val + 1 < m) (w : W) :
     cappedCentredCover a s ℓ c j.succ w = centredInterval a s ℓ (c j) w :=
   if_neg hj.ne
 
-/-- The last stage is the full line for every label. -/
+/-- For the final grid value `j`, stage `j + 1` assigns the full line to every label. -/
 theorem cappedCentredCover_last (j : Fin m) (hj : j.val + 1 = m) (w : W) :
     cappedCentredCover a s ℓ c j.succ w = ⊤ :=
   if_pos hj
 
-/-- The stage radii of the grid `c`: `⊥` at stage `0`, `c j` at stage `j + 1` for `j + 1 < m`,
-and `⊤` at the last stage. -/
+/-- Stage `0` has radius `⊥` and is the sole stage on an empty grid. Stage `j + 1` has radius
+`c j` for `j + 1 < m` and radius `⊤` for `j + 1 = m`. -/
 def stageRadius : Fin (m + 1) → EReal :=
   Fin.cases ⊥ fun j => if j.val + 1 = m then ⊤ else (c j : EReal)
 
@@ -123,7 +120,7 @@ theorem stageRadius_succ_of_lt (j : Fin m) (hj : j.val + 1 < m) :
     stageRadius c j.succ = c j :=
   if_neg hj.ne
 
-/-- The last stage has radius `⊤`. -/
+/-- For the final grid value `j`, stage `j + 1` has radius `⊤`. -/
 theorem stageRadius_last (j : Fin m) (hj : j.val + 1 = m) : stageRadius c j.succ = ⊤ :=
   if_pos hj
 

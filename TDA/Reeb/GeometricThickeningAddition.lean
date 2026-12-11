@@ -3,9 +3,9 @@ import TDA.Reeb.GeometricThickening
 /-!
 # The thickening addition map and its lax coherence
 
-For ordinary product thickening, `T_ε T_δ ≅ T_(ε+δ)` is false: on a point at height `0` with
-`ε = δ = 1`, the height-`0` fibre of `T_1 T_1` is a segment, while that of `T_2` is a point. The
-correct statement is a natural height-preserving addition map
+There is no general isomorphism over `ℝ` between `T_ε T_δ` and `T_(ε+δ)`: on a point at height `0`
+with `ε = δ = 1`, the height-`0` fibre of `T_1 T_1` is a segment, while that of `T_2` is a point.
+The general construction is a natural height-preserving addition map
 
 ```
 addMap X ε δ : (X × Band δ) × Band ε → X × Band (ε + δ),   ((x, s), t) ↦ (x, s + t),
@@ -39,8 +39,11 @@ composition law over the additive monoid `ℝ≥0`.
 smoothing of the comparison at `δ`, then the merged `smoothingCompIso ε δ`
 (`addMap_comp_componentComparison`), objectwise and on the slice
 (`whiskerRight_addNatTrans_comp_componentComparisonNatIso`). Hence `π₀` of the addition map is an
-isomorphism (`isIso_intervalComponentNatTrans_addMap`), although the addition map itself is not
-a homeomorphism.
+isomorphism (`isIso_intervalComponentNatTrans_addMap`). The addition map is noninjective
+for nonempty `X` and `ε, δ > 0` (`addMap_not_injective`). If either radius is zero, the
+corresponding unit law identifies it with a homeomorphism after transport along the band equality
+(`addMap_zero_left`, `addMap_zero_right`). The induced map after the Reeb quotient is a
+homeomorphism for all radii (`quotientAddHomeomorph`).
 
 ## The one-point counterexample
 

@@ -5,17 +5,20 @@ import TDA.Reeb.ConstructibleComparison
 # Absorption of the Reeb quotient and the geometric smoothing semigroup
 
 Write `q_X : X ⟶ ℛ X` for the Reeb projection on the real slice and `U_ε = ℛ T_ε` for the merged
-geometric smoothing of graph objects. The **absorption morphism**
+geometric smoothing of graph objects. The **absorption morphism** is
 
 ```
 ℛ (T_ε q_X) : ℛ T_ε X ⟶ ℛ T_ε ℛ X,     [(x, t)] ↦ [([x], t)],
 ```
 
-is an isomorphism whenever `X` is a constructible ℝ-space and `ℛ T_ε X` is a graph object
-(`isIso_quotientFunctor_map_functor_map_projNatTrans_app`). The case used below is `X = T_δ A` for
-a graph object `A`, which is constructible but need not be a graph object: there `q_X` itself need
-not be an isomorphism (it is not on `T_(1/4)` of a single edge), so the merged `projNatIso` does not
-apply.
+The generic theorem `isIso_quotientFunctor_map_functor_map_projNatTrans_app` takes a graph-object
+witness for `ℛ T_ε X`. For constructible `X`,
+`isRGraph_quotient_thickening_of_isConstructibleSpace` supplies that witness. The absorption
+isomorphism is packaged by `absorptionOverIso`, whose forward map is recorded by
+`absorptionOverIso_hom`. The instance
+`isIso_quotientFunctor_map_functor_map_projNatTrans_app_constructible` applies to a bundled
+constructible space. The case used below is `X = T_δ A` for a graph object `A`, with
+constructibility supplied by `isConstructibleSpace_thickening_of_isConstructibleSpace`.
 
 ## The route
 
@@ -156,9 +159,12 @@ theorem isIso_map_quotientFunctor_map_functor_map_projNatTrans_app {X : Over (To
 
 /-! ### Absorption -/
 
-/-- **Absorption.** For a constructible `X` such that `ℛ T_ε X` is a graph object, the absorption
-morphism `ℛ (T_ε q_X) : ℛ T_ε X ⟶ ℛ T_ε ℛ X` is an isomorphism. Both ends are graph objects, and
-the isomorphism `Φ (ℛ T_ε q_X)` is reflected by the fully faithful `cosheafFunctor`. -/
+/-- **Absorption.** Given constructible `X` and a graph-object witness for `ℛ T_ε X`, the morphism
+`ℛ (T_ε q_X) : ℛ T_ε X ⟶ ℛ T_ε ℛ X` is an isomorphism. For constructible `X`,
+`isRGraph_quotient_thickening_of_isConstructibleSpace` supplies this witness. The isomorphism is
+packaged by `absorptionOverIso`, whose hom is given by `absorptionOverIso_hom`. The instance
+`isIso_quotientFunctor_map_functor_map_projNatTrans_app_constructible` applies to bundled
+constructible spaces. -/
 theorem isIso_quotientFunctor_map_functor_map_projNatTrans_app {X : Over (TopCat.of ℝ)}
     (hX : IsConstructibleSpace X) (ε : ℝ≥0)
     (hT : IsRGraph ((ℛ).obj ((GeometricThickening.functor ε).obj X))) :
@@ -177,7 +183,7 @@ theorem isIso_quotientFunctor_map_functor_map_projNatTrans_app {X : Over (TopCat
   have : IsIso G := cosheafFullyFaithful.isIso_of_isIso_map G
   exact (inferInstance : IsIso (IsRGraph.ι.map G))
 
-/-- **The inverse of absorption** sends `[([x], t)]` to `[(x, t)]`. -/
+/-- The inverse of the absorption isomorphism sends `[([x], t)]` to `[(x, t)]`. -/
 theorem absorption_inv_mk {X : Over (TopCat.of ℝ)} (hX : IsConstructibleSpace X) (ε : ℝ≥0)
     (hT : IsRGraph ((ℛ).obj ((GeometricThickening.functor ε).obj X))) (x : X.left)
     (t : GeometricThickening.Band ε) :

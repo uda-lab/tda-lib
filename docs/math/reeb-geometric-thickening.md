@@ -48,9 +48,10 @@ thickened height and `B(I) = {x | f x ∈ thicken ε I}`. The first projection
 preimageProjection f ε I : C(A(I), B(I)),   (x, t) ↦ x
 ```
 
-is well defined: `y = f x + t ∈ I` satisfies `|f x - y| = |t| ≤ ε` (`fst_mem_thicken`). For
-`ε > 0` the first projection does not preserve height in general: it sends a point of height
-`f x + t` to one of height `f x`. Only at `ε = 0`, where `t = 0`, is it height-preserving (`zeroHomeomorph` below).
+is well defined because `y = f x + t ∈ I` satisfies `|f x - y| = |t| ≤ ε` (`fst_mem_thicken`).
+The first projection sends a point of height `f x + t` to one of height `f x`. At `ε = 0`, every
+band coordinate is zero, so it preserves height (`zeroHomeomorph` below). At positive radii,
+the projection can change height.
 
 **The clamp.** For `c, s : ℝ`, `clamp ε c s = max (-ε) (min ε (c - s))` lies in the band; it is
 `Set.projIcc (-ε) ε _ (c - s)` and is continuous in `s`. If `c ∈ I` and `s ∈ thicken ε I`, pick

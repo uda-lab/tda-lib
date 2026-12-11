@@ -118,13 +118,12 @@ private theorem exists_pos_le_abs {ι : Type*} [Finite ι] (F : ι → ℝ) (hF 
   · obtain ⟨i₀, hi₀⟩ := Finite.exists_min fun i => |F i|
     exact ⟨|F i₀|, abs_pos.2 (hF i₀), hi₀⟩
 
-/-- **Existence.** For a finite vertex type, vertex heights in `[m, M]` and a resolution bound
-`ρ > 0`, some uniform cover with `0 < g`, `2g ≤ r < ρ` and `0 < n`, anchored by
-`m - (r - g) < a < m` and reaching beyond `M`, is height-separating. The height bounds are not
-needed for separation; they enter through the coverage of the attained range
-(`heightSeparating_covers_range`). -/
+/-- For finitely many vertex heights and a resolution bound `ρ > 0`, there is a height-separating
+uniform cover with `0 < g`, `2g ≤ r < ρ` and `0 < n`, anchored by `m - (r - g) < a < m`
+and reaching beyond `M`. When the heights lie in `[m, M]`, `heightSeparating_covers_range`
+also supplies coverage of the attained range. -/
 theorem exists_heightSeparating_uniformCover [Finite V] (h : V → ℝ) {m M ρ : ℝ}
-    (_hh : ∀ v, h v ∈ Set.Icc m M) (hρ : 0 < ρ) :
+    (hρ : 0 < ρ) :
     ∃ (a r g : ℝ) (n : ℕ), 0 < g ∧ 2 * g ≤ r ∧ r < ρ ∧ 0 < n ∧
       m - (r - g) < a ∧ a < m ∧ M < a + n * (r - g) + g ∧
       HeightSeparating h (uniformCover a r g n) := by
@@ -195,7 +194,7 @@ theorem heightSeparating_covers_range [Finite V] (h : V → ℝ) {m M ρ : ℝ}
       ∀ G : SimpleGraph V,
         Covers (fun k => (uniformCover a r g n k : Set ℝ)) (Set.range (plHeight G h)) := by
   obtain ⟨a, r, g, n, hg, hgr, hrρ, hn, ha₁, ha₂, hM, hsep⟩ :=
-    exists_heightSeparating_uniformCover h hh hρ
+    exists_heightSeparating_uniformCover h (m := m) (M := M) hρ
   exact ⟨a, r, g, n, hg, hgr, hrρ, hn, ha₁, ha₂, hM, hsep, fun _ =>
     uniformCover_covers_range hh ha₂ hM hg hn⟩
 
