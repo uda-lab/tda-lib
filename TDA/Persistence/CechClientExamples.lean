@@ -26,13 +26,14 @@ universe u w
 
 namespace TDA.Persistence.CechClientExamples
 
+set_option linter.unusedVariables false in
 /-- Moving every point of a cloud by at most `ε` moves its Čech diagrams by at most `ε`. -/
 theorem noise_bottleneck_le {Z : Type w} [PseudoMetricSpace Z] {m : ℕ} (k : Type) [Field k]
     (p q : Fin m → Z) {ε : ℝ} (hε : 0 ≤ ε) (h : ∀ i, dist (p i) (q i) ≤ ε) (n : ℕ) :
     TDA.Persistence.bottleneck
         (TDA.Persistence.dgm k (TDA.Filtration.Cech.filter p) n)
         (TDA.Persistence.dgm k (TDA.Filtration.Cech.filter q) n) ≤ ENNReal.ofReal ε :=
-  TDA.Persistence.Cech.bottleneck_dgm_le_of_dist_le k p q hε h n
+  TDA.Persistence.Cech.bottleneck_dgm_le_of_dist_le k p q h n
 
 /-- The threshold form, for every real `ε`. -/
 theorem exists_moved_of_lt_bottleneck {Z : Type w} [PseudoMetricSpace Z] {m : ℕ}
@@ -118,6 +119,7 @@ theorem dgm_comp_rev {Z : Type w} [MetricSpace Z] {m : ℕ} (k : Type) [Field k]
       TDA.Persistence.dgm k (TDA.Filtration.Cech.filter p) n :=
   TDA.Persistence.Cech.dgm_eq_of_range_eq k _ p (Fin.revPerm.surjective.range_comp p) n
 
+set_option linter.unusedVariables false in
 /-- Coefficients in any universe: the labels are lifted to the field's universe. -/
 theorem noise_bottleneck_le_ulift {Z : Type w} [PseudoMetricSpace Z] {m : ℕ}
     (k : Type u) [Field k] (p q : ULift.{u} (Fin m) → Z) {ε : ℝ} (hε : 0 ≤ ε)
@@ -125,11 +127,52 @@ theorem noise_bottleneck_le_ulift {Z : Type w} [PseudoMetricSpace Z] {m : ℕ}
     TDA.Persistence.bottleneck
         (TDA.Persistence.dgm k (TDA.Filtration.Cech.filter p) n)
         (TDA.Persistence.dgm k (TDA.Filtration.Cech.filter q) n) ≤ ENNReal.ofReal ε :=
-  TDA.Persistence.Cech.bottleneck_dgm_le_of_dist_le k p q hε h n
+  TDA.Persistence.Cech.bottleneck_dgm_le_of_dist_le k p q h n
 
 section SampleLaw
 
 open TDA.Filtration TDA.Simplicial MeasureTheory ProbabilityTheory
+
+example :
+    bottleneck (dgm ℚ (Cech.filter (![0, 2] : Fin 2 → ℝ)) 0)
+      (dgm ℚ (Cech.filter (![0, 3] : Fin 2 → ℝ)) 0) ≤ ENNReal.ofReal 1 := by
+  apply TDA.Persistence.Cech.bottleneck_dgm_le_of_dist_le
+  intro i
+  fin_cases i <;> norm_num [Real.dist_eq]
+
+example (p q : Fin 0 → ℝ) (n : ℕ) :
+    bottleneck (dgm ℚ (Cech.filter p) n) (dgm ℚ (Cech.filter q) n) = 0 := by
+  apply le_antisymm _ zero_le
+  simpa only [ENNReal.ofReal_of_nonpos (by norm_num : (-1 : ℝ) ≤ 0)] using
+    TDA.Persistence.Cech.bottleneck_dgm_le_of_dist_le ℚ p q (ε := -1) (fun i => Fin.elim0 i) n
+
+/-- A real Hausdorff tail bound gives bottleneck confidence for the Borel diagram of the sample. -/
+example {Ω : Type*} [MeasurableSpace Ω] {m l : ℕ} [NeZero m] [NeZero l]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] (P : Ω → Fin m → ℝ)
+    (hP : ∀ i, Measurable (fun ω => P ω i)) (q : Fin l → ℝ) (n : ℕ)
+    (r : ℝ) (δ : ENNReal)
+    (htail : μ {ω | r < Metric.hausdorffDist (Set.range (P ω)) (Set.range q)} ≤ δ) :
+    let E := {ω | ENNReal.ofReal r <
+      bottleneck (TDA.Persistence.Cech.diagram ℚ (P ω) n)
+        (TDA.Persistence.Cech.diagram ℚ q n)}
+    MeasurableSet E ∧ 1 - δ ≤ μ Eᶜ := by
+  let D := TDA.Persistence.Cech.diagram ℚ q n
+  intro E
+  have hsample : Measurable (fun ω => TDA.Persistence.Cech.diagram ℚ (P ω) n) :=
+    (TDA.Persistence.Cech.measurable_sampleDiagram ℚ n).comp (Measurable.of_eval hP)
+  have hE : MeasurableSet E := by
+    change MeasurableSet {ω | ENNReal.ofReal r <
+      edist (TDA.Persistence.Cech.diagram ℚ (P ω) n) D}
+    exact measurableSet_lt measurable_const (measurable_edist_left.comp hsample)
+  have hsub : E ⊆ {ω | r < Metric.hausdorffDist (Set.range (P ω)) (Set.range q)} := by
+    intro ω hω
+    change ENNReal.ofReal r < bottleneck (TDA.Persistence.Cech.diagram ℚ (P ω) n) D at hω
+    dsimp only [D] at hω
+    rw [TDA.Persistence.Cech.diagram_eq_dgm, TDA.Persistence.Cech.diagram_eq_dgm] at hω
+    exact lt_hausdorffDist_of_lt_bottleneck ℚ (P ω) q n hω
+  refine ⟨hE, ?_⟩
+  rw [measure_compl hE (measure_ne_top μ E), measure_univ]
+  exact tsub_le_tsub_left ((measure_mono hsub).trans htail) _
 
 private theorem rank_zero_sublevel_eq_diagram_count (p : Fin 2 → ℝ) :
     Module.finrank ℚ (simplicialHomology ((Cech.filter p).sublevel 0) ℚ 0) =

@@ -5,14 +5,15 @@ import Mathlib.Topology.MetricSpace.HausdorffDistance
 /-!
 # Finite ambient Čech Hausdorff stability and sampling
 
-Finite configurations may have different label counts and repeated points. Their full
-radius-filter diagrams differ by at most the Hausdorff distance of their ranges, in
-every degree. The fixed ambient space supplies the possible centers. Its properness
-is unnecessary: finite ranges supply nearest points for the label correspondence,
-while the face-value argument never chooses a minimizing center.
+Finite configurations may have different label counts and repeated points. In every
+degree, the bottleneck distance between their full radius-filter diagrams is bounded by
+the extended Hausdorff distance between their ranges. Nonempty label types also give a
+bound by the real Hausdorff distance. The fixed ambient space supplies the possible centers.
+Finite nonempty ranges supply nearest points for the label correspondence, while the face-value
+argument uses infima over centers. The bounds therefore hold in any metric ambient space.
 
-Sampling bounds use extended Hausdorff distance, so an unbounded or empty target does
-not acquire a spurious real-valued error of zero. The target itself needs no diagram.
+The sampling bound adds the two extended Hausdorff errors to a common target set,
+which may be infinite or empty.
 -/
 
 universe u v w
@@ -64,8 +65,8 @@ variable {Z : Type w} [MetricSpace Z] {V W : Type u}
 variable [LinearOrder V] [LinearOrder W] [Fintype V] [Fintype W]
 variable (k : Type u) [Field k] (p : V → Z) (q : W → Z)
 
-/-- Ambient Hausdorff stability for full finite Čech radius-filter diagrams, with
-constant one at radius scale and all essential bars retained. -/
+/-- For nonempty finite label types, the real Hausdorff distance between the ranges
+bounds the bottleneck distance between the full Čech radius-filter diagrams. -/
 theorem bottleneck_dgm_le_hausdorffDist [Nonempty V] [Nonempty W] (n : ℕ) :
     bottleneck (dgm k (Cech.filter p) n) (dgm k (Cech.filter q) n) ≤
       ENNReal.ofReal (hausdorffDist (range p) (range q)) := by
@@ -76,40 +77,14 @@ theorem bottleneck_dgm_le_hausdorffDist [Nonempty V] [Nonempty W] (n : ℕ) :
       p q hCT hIT h k n
     _ = _ := ENNReal.coe_nnreal_eq ε
 
-/-- Threshold form of `bottleneck_dgm_le_hausdorffDist`, for every real `ε`: a diagram error
-above `ε` forces a Hausdorff distance above `ε`. -/
+/-- For nonempty finite label types and any real `ε`, a bottleneck distance above
+`ENNReal.ofReal ε` forces the real Hausdorff distance between the ranges to exceed `ε`. -/
 theorem lt_hausdorffDist_of_ofReal_lt_bottleneck_dgm [Nonempty V] [Nonempty W] {ε : ℝ} (n : ℕ)
     (h : ENNReal.ofReal ε <
       bottleneck (dgm k (Cech.filter p) n) (dgm k (Cech.filter q) n)) :
     ε < hausdorffDist (range p) (range q) :=
   (ENNReal.ofReal_lt_ofReal_iff'.mp
     (h.trans_le (bottleneck_dgm_le_hausdorffDist k p q n))).1
-
-/-- Extended Hausdorff sampling bounds retain the distinction between infinity and zero. -/
-theorem bottleneck_dgm_le_hausdorffEDist [Nonempty V] [Nonempty W] (n : ℕ) :
-    bottleneck (dgm k (Cech.filter p) n) (dgm k (Cech.filter q) n) ≤
-      hausdorffEDist (range p) (range q) := by
-  have hfin : hausdorffEDist (range p) (range q) ≠ ⊤ :=
-    hausdorffEDist_ne_top_of_nonempty_of_bounded (range_nonempty _) (range_nonempty _)
-      (Set.finite_range p).isCompact.isBounded (Set.finite_range q).isCompact.isBounded
-  simpa only [hausdorffDist, ENNReal.ofReal_toReal hfin] using
-    bottleneck_dgm_le_hausdorffDist k p q n
-
-/-- A finite sample error controls its discrepancy from any other finite configuration. -/
-theorem bottleneck_dgm_le_of_hausdorffEDist_le [Nonempty V] [Nonempty W]
-    {ε : ℝ≥0∞} (h : hausdorffEDist (range p) (range q) ≤ ε) (n : ℕ) :
-    bottleneck (dgm k (Cech.filter p) n) (dgm k (Cech.filter q) n) ≤ ε :=
-  (bottleneck_dgm_le_hausdorffEDist k p q n).trans h
-
-/-- Two finite samples of one possibly infinite target have diagram discrepancy at
-most the sum of their extended Hausdorff errors. No target diagram is constructed. -/
-theorem bottleneck_dgm_le_sampling_errors [Nonempty V] [Nonempty W]
-    (target : Set Z) {α β : ℝ≥0∞}
-    (hp : hausdorffEDist (range p) target ≤ α)
-    (hq : hausdorffEDist (range q) target ≤ β) (n : ℕ) :
-    bottleneck (dgm k (Cech.filter p) n) (dgm k (Cech.filter q) n) ≤ α + β := by
-  apply (bottleneck_dgm_le_hausdorffEDist k p q n).trans
-  exact hausdorffEDist_triangle.trans (add_le_add hp (hausdorffEDist_comm.trans_le hq))
 
 /-- Different multiplicities of coincident labels do not change the full diagram.
 This also covers two empty configurations. -/
@@ -131,6 +106,44 @@ theorem dgm_eq_of_range_eq (h : range p = range q) (n : ℕ) :
   have hb := bottleneck_dgm_le_of_relation (C := C) (ε := 0) p q hCT hIT
     (by intro v w hvw; change p v = q w at hvw; simp [hvw]) k n
   simpa only [ENNReal.coe_zero] using hb
+
+/-- The extended Hausdorff distance between the ranges bounds the bottleneck distance
+between the full finite Čech diagrams. Either label type may be empty. -/
+theorem bottleneck_dgm_le_hausdorffEDist (n : ℕ) :
+    bottleneck (dgm k (Cech.filter p) n) (dgm k (Cech.filter q) n) ≤
+      hausdorffEDist (range p) (range q) := by
+  rcases isEmpty_or_nonempty V with hp | hp <;>
+    rcases isEmpty_or_nonempty W with hq | hq
+  · have hr : range p = range q := (range_eq_empty p).trans (range_eq_empty q).symm
+    rw [dgm_eq_of_range_eq k p q hr, bottleneck_self]
+    exact zero_le
+  · rw [range_eq_empty p, hausdorffEDist_comm, hausdorffEDist_empty (range_nonempty q)]
+    exact le_top
+  · rw [range_eq_empty q, hausdorffEDist_empty (range_nonempty p)]
+    exact le_top
+  · have hfin : hausdorffEDist (range p) (range q) ≠ ⊤ :=
+      hausdorffEDist_ne_top_of_nonempty_of_bounded (range_nonempty _) (range_nonempty _)
+        (Set.finite_range p).isCompact.isBounded (Set.finite_range q).isCompact.isBounded
+    simpa only [hausdorffDist, ENNReal.ofReal_toReal hfin] using
+      bottleneck_dgm_le_hausdorffDist k p q n
+
+/-- An upper bound on the extended Hausdorff distance between the two ranges also bounds
+the bottleneck distance between their Čech diagrams. Either label type may be empty. -/
+theorem bottleneck_dgm_le_of_hausdorffEDist_le
+    {ε : ℝ≥0∞} (h : hausdorffEDist (range p) (range q) ≤ ε) (n : ℕ) :
+    bottleneck (dgm k (Cech.filter p) n) (dgm k (Cech.filter q) n) ≤ ε :=
+  (bottleneck_dgm_le_hausdorffEDist k p q n).trans h
+
+/-- The sum of the two extended Hausdorff budgets from the sample ranges to a common
+target bounds the bottleneck distance between the two Čech diagrams. The two finite
+label types and the target set may be empty. -/
+theorem bottleneck_dgm_le_sampling_errors
+    (target : Set Z) {α β : ℝ≥0∞}
+    (hp : hausdorffEDist (range p) target ≤ α)
+    (hq : hausdorffEDist (range q) target ≤ β) (n : ℕ) :
+    bottleneck (dgm k (Cech.filter p) n) (dgm k (Cech.filter q) n) ≤ α + β := by
+  apply (bottleneck_dgm_le_hausdorffEDist k p q n).trans
+  exact hausdorffEDist_triangle.trans (add_le_add hp (hausdorffEDist_comm.trans_le hq))
 
 end Ordered
 
