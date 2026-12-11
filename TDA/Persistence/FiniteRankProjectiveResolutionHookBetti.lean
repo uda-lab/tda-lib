@@ -129,10 +129,7 @@ theorem finitelyPresented_exists_minimal_resolution_with_hook_sum_terms
     FiniteRankProjectiveResolution.exists_minimalFiniteRankProjectiveResolution_with_hook_sum_terms_of_pfd_finitePoset
       A hA
   let RLan := G.lanMinimalFiniteRankProjectiveResolutionObj RGrid
-  let R : MinimalFiniteRankProjectiveResolution (k := k) (M := M) := {
-    resolution := RLan.resolution.ofIso e
-    quotient_is_cover := RLan.quotient_is_cover
-  }
+  let R := RLan.ofIso e
   refine ⟨R, ?_⟩
   intro j
   by_cases hj : j < R.resolution.length

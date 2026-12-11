@@ -1,4 +1,4 @@
-import TDA.Persistence.DiagramBoundsOrderFree
+import TDA.Persistence
 
 set_option autoImplicit false
 
@@ -76,5 +76,19 @@ theorem plane_cech_diagram_eq_dgm (S : Finset (EuclideanSpace ℝ (Fin 2))) [Lin
     Cech.diagram (ZMod 2) (fun x : S => (x : EuclideanSpace ℝ (Fin 2))) n =
       dgm (ZMod 2) (TDA.Filtration.Cech.filter (fun x : S => (x : EuclideanSpace ℝ (Fin 2)))) n :=
   Cech.diagram_eq_dgm (ZMod 2) _ n
+
+universe v w
+
+example {V : Type v} [Fintype V] (k : Type w) [Field k]
+    (p : V → EuclideanSpace ℝ (Fin 2)) (n : ℕ) :
+    alphaRadiusDiagramOrderFree k p n = Cech.diagram k p n :=
+  alphaRadiusDiagramOrderFree_eq_cech_diagram k p n
+
+private def twoSites : Fin 2 → ℝ := ![0, 2]
+
+example :
+    bottleneck (alphaRadiusDiagramOrderFree (ZMod 2) twoSites 0)
+      (Cech.diagram (ZMod 2) twoSites 0) = 0 := by
+  rw [alphaRadiusDiagramOrderFree_eq_cech_diagram, bottleneck_self]
 
 end TDA.Persistence.DiagramBoundsOrderFreeClientExamples

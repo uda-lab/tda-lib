@@ -1,5 +1,4 @@
-import TDA.Persistence.FiniteInducedSpecialization
-import Mathlib.Data.Rat.Defs
+import TDA.Persistence
 
 /-! # image-induced matching consumers -/
 
@@ -250,5 +249,74 @@ theorem empty_chain : IsEmpty (BarcodeOccurrence 0 (rankBarcode empty)) ∧
   rw [rankBarcode_barcodeModule]
   simp only [Multiset.toList_zero, List.length_nil]
   exact inferInstance
+
+private abbrev Const (V : Type) [AddCommGroup V] [Module ℚ V] : PModule ℚ (Fin 4) :=
+  (Functor.const (Fin 4)).obj (ModuleCat.of ℚ V)
+
+private instance (V : Type) [AddCommGroup V] [Module ℚ V] [FiniteDimensional ℚ V]
+    (i : Fin 4) : FiniteDimensional ℚ ((Const V).obj i) := by
+  change FiniteDimensional ℚ V
+  infer_instance
+
+private def pre : Const ℚ ⟶ Const ((ℚ × ℚ) × ℚ) :=
+  (Functor.const (Fin 4)).map (ModuleCat.ofHom
+    ((LinearMap.inl ℚ (ℚ × ℚ) ℚ).comp (LinearMap.inl ℚ ℚ ℚ)))
+
+private def scale : Const ((ℚ × ℚ) × ℚ) ⟶ Const ((ℚ × ℚ) × ℚ) :=
+  (Functor.const (Fin 4)).map
+    (ModuleCat.ofHom (2 • (LinearMap.id : ((ℚ × ℚ) × ℚ) →ₗ[ℚ] _)))
+
+private def post : Const ((ℚ × ℚ) × ℚ) ⟶ Const (ℚ × ℚ) :=
+  (Functor.const (Fin 4)).map (ModuleCat.ofHom (LinearMap.fst ℚ (ℚ × ℚ) ℚ))
+
+private theorem hasAliveOccurrence {M : PModule ℚ (Fin 4)}
+    [∀ i, FiniteDimensional ℚ (M.obj i)] (i : Fin 4) (x : M.obj i) (hx : x ≠ 0) :
+    ∃ a : BarcodeOccurrence 4 (rankBarcode M), (occurrence (rankBarcode M) a).alive i := by
+  classical
+  by_contra hn
+  let e := (rankBarcodeIso M).app i
+  have hzero : e.hom.hom x = 0 := by
+    funext a
+    apply Subtype.ext
+    let y : (occurrence (rankBarcode M) a).fiber (k := ℚ) i := e.hom.hom x a
+    have ha : ¬ (occurrence (rankBarcode M) a).alive i := fun h => hn ⟨a, h⟩
+    have hf : (occurrence (rankBarcode M) a).fiber (k := ℚ) i = (⊥ : Submodule ℚ ℚ) :=
+      ite_eq_right ha
+    exact (Submodule.mem_bot ℚ).mp (hf ▸ y.property)
+  exact hx (e.toLinearEquiv.injective (hzero.trans (map_zero _).symm))
+
+example :
+    let small := rankBarcode (finiteImage (pre ≫ scale ≫ post))
+    let large := rankBarcode (finiteImage scale)
+    ∃ (e : BarcodeOccurrence 4 small ↪ BarcodeOccurrence 4 large)
+      (a : BarcodeOccurrence 4 small),
+      (occurrence large (e a)).birth ≤ (occurrence small a).birth ∧
+      (occurrence small a).death ≤ (occurrence large (e a)).death := by
+  let z := ((toFiniteImage (pre ≫ scale ≫ post)).app (3 : Fin 4)).hom (1 : ℚ)
+  have hz : z ≠ 0 := by
+    intro he
+    have h := congrArg (fun x : (finiteImage (pre ≫ scale ≫ post)).obj (3 : Fin 4) =>
+      x.val.1) he
+    change (2 : ℕ) • (1 : ℚ) = 0 at h
+    norm_num [two_smul] at h
+  obtain ⟨a, _⟩ := hasAliveOccurrence 3 z hz
+  let q := finiteImagePrecomp pre (scale ≫ post)
+  let p := finiteImagePostcomp scale post
+  have hq := finiteImagePrecomp_injective pre (scale ≫ post)
+  have hp := finiteImagePostcomp_surjective scale post
+  let m := monoEmbedding q hq
+  let e := epiEmbedding p hp
+  refine ⟨m.trans e, a, ?_, ?_⟩
+  · exact (epiEmbedding_birth p hp (m a)).le.trans
+      (monoEmbedding_birth_le q hq a)
+  · exact (monoEmbedding_death q hq a).symm.le.trans
+      (epiEmbedding_death_le p hp (m a))
+
+example :
+    finiteImagePrecomp pre (scale ≫ post) ≫ fromFiniteImage (scale ≫ post) =
+        fromFiniteImage (pre ≫ scale ≫ post) ∧
+      finiteImagePostcomp scale post ≫ fromFiniteImage (scale ≫ post) =
+        fromFiniteImage scale ≫ post :=
+  ⟨finiteImagePrecomp_comp_fromFiniteImage _ _, finiteImagePostcomp_comp_fromFiniteImage _ _⟩
 
 end TDA.Persistence.FiniteInducedMatchingExamples

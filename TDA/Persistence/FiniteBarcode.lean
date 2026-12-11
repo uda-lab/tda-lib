@@ -72,6 +72,24 @@ noncomputable def barcodeModule {N : ℕ} {k : Type u} [Field k]
     (B : Multiset (FiniteInterval N)) : PModule.{u,0,u} k (Fin N) :=
   barcodeModuleOfList (k := k) B.toList
 
+/-- The vector with coefficient one at the specified alive occurrence and zero elsewhere. -/
+noncomputable def barcodeOccurrenceGenerator {N : ℕ} {k : Type u} [Field k]
+    (B : Multiset (FiniteInterval N)) (t : BarcodeOccurrence N B) (i : Fin N)
+    (ht : (B.toList.get t).alive i) : (barcodeModule (k := k) B).obj i := by
+  change ∀ s : BarcodeOccurrence N B, (B.toList.get s).fiber (k := k) i
+  exact Pi.single t ⟨1, by
+    rw [FiniteInterval.fiber, if_pos ht]
+    exact Submodule.mem_top⟩
+
+theorem barcodeOccurrenceGenerator_ne_zero {N : ℕ} {k : Type u} [Field k]
+    (B : Multiset (FiniteInterval N)) (t : BarcodeOccurrence N B) (i : Fin N)
+    (ht : (B.toList.get t).alive i) : barcodeOccurrenceGenerator (k := k) B t i ht ≠ 0 := by
+  intro hz
+  change (Pi.single t _ : ∀ s : BarcodeOccurrence N B, (B.toList.get s).fiber (k := k) i) = 0 at hz
+  have h := congrFun hz t
+  rw [Pi.single_eq_same] at h
+  exact one_ne_zero (congrArg Subtype.val h)
+
 /-- Each finite barcode fiber is finite-dimensional, with one coordinate per occurrence. -/
 instance barcodeModule_finiteDimensional {N : ℕ} {k : Type u} [Field k]
     (B : Multiset (FiniteInterval N)) (i : Fin N) :

@@ -204,6 +204,13 @@ def alphaRadiusDiagramOrderFree (k : Type v) [Field k] {V : Type u} [Fintype V] 
   alphaRadiusDiagram k
     (fun i : ULift.{v} (Fin (Fintype.card V)) => p ((Fintype.equivFin V).symm i.down)) n
 
+/-- The order-free radius α and Čech diagrams agree in every degree. -/
+theorem alphaRadiusDiagramOrderFree_eq_cech_diagram (k : Type v) [Field k] {V : Type u}
+    [Fintype V] (p : V → E) (n : ℕ) :
+    alphaRadiusDiagramOrderFree k p n = Cech.diagram k p n :=
+  alphaRadiusDiagram_eq_cech k
+    (fun i : ULift.{v} (Fin (Fintype.card V)) => p ((Fintype.equivFin V).symm i.down)) n
+
 /-- The order-free radius α diagram equals `alphaRadiusDiagram` for every supplied linear order
 on the labels. -/
 theorem alphaRadiusDiagramOrderFree_eq_alphaRadiusDiagram (k : Type u) [Field k] {V : Type u}

@@ -94,6 +94,13 @@ theorem facePrefixModuleOrderFree_obj (e : CompatibleOrder f) (n : ℕ)
     (facePrefixModuleOrderFree k e n).obj i =
       simplicialHomologyOrderFree (e.prefixComplex i.val) k n := rfl
 
+/-- Each order-free prefix homology fiber is finite-dimensional. -/
+instance facePrefixModuleOrderFree_finiteDimensional (e : CompatibleOrder f) (n : ℕ)
+    (i : Fin (faceCount K + 1)) :
+    FiniteDimensional k ((facePrefixModuleOrderFree k e n).obj i) :=
+  letI : LinearOrder V := IsWellOrder.linearOrder WellOrderingRel
+  facePrefix_finiteDimensional k e n i
+
 /-- The pivot barcode with the vertex order chosen classically (the well-ordering
 `WellOrderingRel`), for an arbitrary vertex type. -/
 noncomputable def facePivotBarcodeOrderFree [DecidableEq k] (e : CompatibleOrder f) (p : ℕ) :

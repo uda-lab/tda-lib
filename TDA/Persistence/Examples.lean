@@ -267,6 +267,7 @@ import TDA.Persistence.AlphaRadiusStabilityExamples
 import TDA.Persistence.OccurrenceMatchingClientExamples
 import TDA.Persistence.DiagramBoundsOrderFreeClientExamples
 import TDA.Persistence.SimplicialAdapterOrderFreeClientExamples
+import TDA.Persistence.Reduction.FiniteInputCycleDifferenceExamples
 import TDA.Persistence.IntervalDecompositionUniquenessClientExamples
 import TDA.Persistence.FiniteUpsetInterleavingExamples
 import TDA.Persistence.EssentialBirthStripExamples

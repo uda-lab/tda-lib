@@ -1,6 +1,4 @@
-import TDA.Persistence.Reduction.SimplicialAdapterOrderFree
-import TDA.Filtration.Rips
-import Mathlib.Analysis.InnerProductSpace.PiL2
+import TDA.Persistence
 
 set_option autoImplicit false
 
@@ -53,5 +51,44 @@ theorem plane_pivot_congr (S : Finset (EuclideanSpace ℝ (Fin 2))) (o₁ o₂ :
     @facePivotBarcode S o₁ ℝ _ _ _ _ (ZMod 2) _ _ e p =
       @facePivotBarcode S o₂ ℝ _ _ _ _ (ZMod 2) _ _ e p :=
   facePivotBarcode_congr_linearOrder (ZMod 2) o₁ o₂ e p
+
+universe u v
+
+example {V : Type u} {α : Type v} [LinearOrder α] {K : PreAbstractSimplicialComplex V}
+    [Fintype (TotalFace K)] {k : Type u} [Field k] {f : FilterFunction K α}
+    (e : CompatibleOrder f) (n : ℕ) (i : Fin (faceCount K + 1)) :
+    FiniteDimensional k ((facePrefixModuleOrderFree k e n).obj i) :=
+  inferInstance
+
+section
+
+open TDA.Persistence.Reduction.FiniteInput
+
+private abbrev triangle : Input :=
+  [({0}, 0), ({1}, 1), ({2}, 2), ({0, 2}, 4), ({1, 2}, 6), ({0, 1}, 7)]
+
+private theorem triangleValid : Valid triangle := by decide +kernel
+
+local instance : Fintype (TotalFace (complex triangle triangleValid)) :=
+  faceFintype triangle triangleValid
+
+private abbrev triangleOrder := compatibleOrder triangle triangleValid
+
+private def vertices : Fin (faceCount (complex triangle triangleValid) + 1) :=
+  ⟨3, by decide +kernel⟩
+
+private def firstEdge : Fin (faceCount (complex triangle triangleValid) + 1) :=
+  ⟨4, by decide +kernel⟩
+
+example :
+    structureMapRank (facePrefixModuleOrderFree (ZMod 2) triangleOrder 0)
+        vertices firstEdge (by decide) =
+      (facePivotBarcode (ZMod 2) triangleOrder 0).countP
+        (fun I => I.birth ≤ vertices.val ∧ firstEdge.val < I.death) := by
+  obtain ⟨iso⟩ := nonempty_facePrefixModuleOrderFreeIsoPivotBarcode (ZMod 2) triangleOrder 0
+  exact (structureMapRank_eq_of_iso iso vertices firstEdge (by decide)).trans
+    (rank_barcodeMap _ vertices firstEdge (by decide))
+
+end
 
 end TDA.Persistence.SimplicialAdapterOrderFreeClientExamples

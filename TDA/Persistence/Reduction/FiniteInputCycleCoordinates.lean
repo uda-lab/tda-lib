@@ -59,6 +59,15 @@ theorem cycleInput_iff_originalCycle (xs : Input) (h : Valid xs) (p : ℕ) (a : 
       by_contra hn
       exact hi (hv.1 i (by omega))
 
+/-- The difference of two admitted cycles is admitted at the same degree and grade. -/
+theorem cycleInput_sub (xs : Input) (h : Valid xs) (p : ℕ) (a : ℤ)
+    (v w : Fin xs.length → ZMod 2) (hv : CycleInput xs p a v) (hw : CycleInput xs p a w) :
+    CycleInput xs p a (v - w) :=
+  (cycleInput_iff_originalCycle xs h p a _).mpr
+    ((originalCycleSpace (degree xs) (boundary xs) p (sublevelStage xs a)).sub_mem
+      ((cycleInput_iff_originalCycle xs h p a v).mp hv)
+      ((cycleInput_iff_originalCycle xs h p a w).mp hw))
+
 theorem basisRecord_cycleInput (xs : Input) (h : Valid xs) (p : ℕ) (a : ℤ)
     (i : BasisIndex xs p a) : CycleInput xs p a (chainVector (basisRecord xs p a i).cycle) := by
   obtain ⟨hr, ha, hp⟩ := basisRecord_spec xs p a i

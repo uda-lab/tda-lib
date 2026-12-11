@@ -1,4 +1,4 @@
-import TDA.Persistence.RankBarcodeIso
+import TDA.Persistence
 import Mathlib.LinearAlgebra.Prod
 import Mathlib.Data.Rat.Defs
 import Mathlib.Data.ZMod.Basic
@@ -327,5 +327,32 @@ private theorem identityZeroEqualStagesButNotIso :
         Module.finrank k ((zeroTransitionDiagram k).obj i)) ∧
       ¬ Nonempty (identityTransitionDiagram k ≅ zeroTransitionDiagram k) := by
   exact ⟨fun _ => rfl, identityZeroNotIso⟩
+
+private def lastLiveStage {n : ℕ} (I : FiniteInterval n) : Fin n :=
+  ⟨I.death - 1, by have := I.death_le_size; have := I.birth_lt_death; omega⟩
+
+private theorem lastLiveStage_alive {n : ℕ} (I : FiniteInterval n) :
+    I.alive (lastLiveStage I) := by
+  have := I.birth_lt_death
+  change I.birth ≤ I.death - 1 ∧ I.death - 1 < I.death
+  omega
+
+private noncomputable abbrev repeatedIntervalModule := barcodeModuleOfList (k := ℚ) chosenBars
+
+example :
+    rankBarcode repeatedIntervalModule = repeatedBars ∧
+      structureMapRank repeatedIntervalModule (1 : Fin 3) 2 (by decide) = 2 ∧
+      ∀ t : BarcodeOccurrence 3 (rankBarcode repeatedIntervalModule),
+        let I := (rankBarcode repeatedIntervalModule).toList.get t
+        ((rankBarcodeIso repeatedIntervalModule).inv.app (lastLiveStage I)).hom
+          (barcodeOccurrenceGenerator (rankBarcode repeatedIntervalModule) t (lastLiveStage I)
+            (lastLiveStage_alive I)) ≠ 0 := by
+  refine ⟨reorderedCanonicalBarcode, ?_, ?_⟩
+  · rw [reorderedModuleRanks, rank_barcodeMap]
+    decide
+  · intro t I h
+    apply barcodeOccurrenceGenerator_ne_zero (k := ℚ) _ t (lastLiveStage I) (lastLiveStage_alive I)
+    exact ((rankBarcodeIso repeatedIntervalModule).app _).toLinearEquiv.symm.injective
+      (h.trans (map_zero _).symm)
 
 end TDA.Persistence
