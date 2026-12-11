@@ -44,52 +44,52 @@ private theorem shiftedFiniteUpsetSupport_ordConnected {m : ℕ} (r : ℝ≥0)
   exact (finiteUpsetSupport_ordConnected f).preimage_mono
     (CoordinateShift.translation r).monotone'
 
-set_option linter.unusedVariables false in
-/-- The positive coordinatewise separation from one birth to another, for a positive dimension. -/
-def finiteUpsetPairCost (hn : 0 < n) (a b : Fin n → ℝ) : ℝ≥0 :=
+/-- The maximum of the positive parts of the coordinate differences `b i - a i`,
+with value zero in dimension zero. -/
+def finiteUpsetPairCost (a b : Fin n → ℝ) : ℝ≥0 :=
   finitePositivePartMax a b
 
-/-- The directed max-min coordinate cost from one finite generator family to another. -/
-def directedFiniteUpsetCost {m l : ℕ} (hn : 0 < n) (hm : 0 < m) (hl : 0 < l)
+/-- The directed max-min coordinate cost between two nonempty finite generator families. -/
+def directedFiniteUpsetCost {m l : ℕ} (hm : 0 < m) (hl : 0 < l)
     (f : Fin m → Fin n → ℝ) (g : Fin l → Fin n → ℝ) : ℝ≥0 :=
   Finset.univ.sup' (finUnivNonempty hm) (fun i =>
     Finset.univ.inf' (finUnivNonempty hl) (fun j =>
-      finiteUpsetPairCost hn (f i) (g j)))
+      finiteUpsetPairCost (f i) (g j)))
 
 /-- The symmetric coordinate-interleaving threshold for two finite upsets. -/
-def finiteUpsetInterleavingBound {m l : ℕ} (hn : 0 < n) (hm : 0 < m) (hl : 0 < l)
+def finiteUpsetInterleavingBound {m l : ℕ} (hm : 0 < m) (hl : 0 < l)
     (f : Fin m → Fin n → ℝ) (g : Fin l → Fin n → ℝ) : ℝ≥0 :=
-  max (directedFiniteUpsetCost hn hm hl f g)
-    (directedFiniteUpsetCost hn hl hm g f)
+  max (directedFiniteUpsetCost hm hl f g)
+    (directedFiniteUpsetCost hl hm g f)
 
-theorem finiteUpsetPairCost_le_iff (hn : 0 < n) (a b : Fin n → ℝ) (r : ℝ≥0) :
-    finiteUpsetPairCost hn a b ≤ r ↔ b ≤ CoordinateShift.translation r a := by
+theorem finiteUpsetPairCost_le_iff (a b : Fin n → ℝ) (r : ℝ≥0) :
+    finiteUpsetPairCost a b ≤ r ↔ b ≤ CoordinateShift.translation r a := by
   change finitePositivePartMax a b ≤ r ↔ ∀ i, b i ≤ a i + (r : ℝ)
   simp only [finitePositivePartMax_le_iff, sub_le_iff_le_add']
 
-theorem directedFiniteUpsetCost_le_iff {m l : ℕ} (hn : 0 < n) (hm : 0 < m)
+theorem directedFiniteUpsetCost_le_iff {m l : ℕ} (hm : 0 < m)
     (hl : 0 < l) (f : Fin m → Fin n → ℝ) (g : Fin l → Fin n → ℝ) (r : ℝ≥0) :
-    directedFiniteUpsetCost hn hm hl f g ≤ r ↔
+    directedFiniteUpsetCost hm hl f g ≤ r ↔
       ∀ i, ∃ j, g j ≤ CoordinateShift.translation r (f i) := by
   unfold directedFiniteUpsetCost
   constructor
   · intro h i
     have hi := ((Finset.sup'_le_iff (finUnivNonempty hm)
       (fun i => Finset.univ.inf' (finUnivNonempty hl)
-        (fun j => finiteUpsetPairCost hn (f i) (g j)))).mp h) i
+        (fun j => finiteUpsetPairCost (f i) (g j)))).mp h) i
       (Finset.mem_univ i)
     obtain ⟨j, _, hj⟩ :=
       (Finset.inf'_le_iff (finUnivNonempty hl)).mp hi
-    exact ⟨j, (finiteUpsetPairCost_le_iff hn (f i) (g j) r).mp hj⟩
+    exact ⟨j, (finiteUpsetPairCost_le_iff (f i) (g j) r).mp hj⟩
   · intro h
     apply (Finset.sup'_le_iff (finUnivNonempty hm)
       (fun i => Finset.univ.inf' (finUnivNonempty hl)
-        (fun j => finiteUpsetPairCost hn (f i) (g j)))).mpr
+        (fun j => finiteUpsetPairCost (f i) (g j)))).mpr
     intro i _
     obtain ⟨j, hj⟩ := h i
     exact Finset.inf'_le_of_le
-      (fun j => finiteUpsetPairCost hn (f i) (g j)) (Finset.mem_univ j)
-      ((finiteUpsetPairCost_le_iff hn (f i) (g j) r).mpr hj)
+      (fun j => finiteUpsetPairCost (f i) (g j)) (Finset.mem_univ j)
+      ((finiteUpsetPairCost_le_iff (f i) (g j) r).mpr hj)
 
 @[simp] theorem mem_finiteUpsetSupport_iff {m : ℕ} (f : Fin m → Fin n → ℝ)
     (p : Fin n → ℝ) : p ∈ finiteUpsetSupport f ↔ ∃ i, f i ≤ p := Iff.rfl
@@ -106,11 +106,11 @@ private theorem finiteUpsetSupport_upper {m : ℕ} (f : Fin m → Fin n → ℝ)
   exact ⟨i, hi.trans hpq⟩
 
 private theorem directedFiniteUpsetCost_le_iff_support_subset {m l : ℕ}
-    (hn : 0 < n) (hm : 0 < m) (hl : 0 < l) (r : ℝ≥0)
+    (hm : 0 < m) (hl : 0 < l) (r : ℝ≥0)
     (f : Fin m → Fin n → ℝ) (g : Fin l → Fin n → ℝ) :
-    directedFiniteUpsetCost hn hm hl f g ≤ r ↔
+    directedFiniteUpsetCost hm hl f g ≤ r ↔
       ∀ p, p ∈ finiteUpsetSupport f → p ∈ shiftedFiniteUpsetSupport r g := by
-  rw [directedFiniteUpsetCost_le_iff hn hm hl f g r]
+  rw [directedFiniteUpsetCost_le_iff hm hl f g r]
   constructor
   · intro h p hp
     obtain ⟨i, hip⟩ := hp
@@ -123,14 +123,14 @@ private theorem directedFiniteUpsetCost_le_iff_support_subset {m l : ℕ}
     exact ⟨j, hj⟩
 
 theorem finiteUpsetInterleavingBound_le_iff_supports {m l : ℕ}
-    (hn : 0 < n) (hm : 0 < m) (hl : 0 < l) (r : ℝ≥0)
+    (hm : 0 < m) (hl : 0 < l) (r : ℝ≥0)
     (f : Fin m → Fin n → ℝ) (g : Fin l → Fin n → ℝ) :
-    finiteUpsetInterleavingBound hn hm hl f g ≤ r ↔
+    finiteUpsetInterleavingBound hm hl f g ≤ r ↔
       (∀ p, p ∈ finiteUpsetSupport f → p ∈ shiftedFiniteUpsetSupport r g) ∧
       (∀ p, p ∈ finiteUpsetSupport g → p ∈ shiftedFiniteUpsetSupport r f) := by
   simp only [finiteUpsetInterleavingBound, max_le_iff,
-    directedFiniteUpsetCost_le_iff_support_subset hn hm hl r f g,
-    directedFiniteUpsetCost_le_iff_support_subset hn hl hm r g f]
+    directedFiniteUpsetCost_le_iff_support_subset hm hl r f g,
+    directedFiniteUpsetCost_le_iff_support_subset hl hm r g f]
 
 private theorem upperSupport_inclusion_compat {P : Type*} [Preorder P]
     (S T : Set P) (hSupper : ∀ p q, p ≤ q → p ∈ S → q ∈ S)
@@ -315,34 +315,34 @@ private theorem coordinateInterleaving_forward_support {m l : ℕ} (k : Type u)
     ((α.app p).hom (SupportInterval.one (k := k) (finiteUpsetSupport f) hp)))
 
 theorem finiteUpsetCoordinateInterleaving_iff {m l : ℕ} (k : Type u) [Field k]
-    (hn : 0 < n) (hm : 0 < m) (hl : 0 < l) (r : ℝ≥0)
+    (hm : 0 < m) (hl : 0 < l) (r : ℝ≥0)
     (f : Fin m → Fin n → ℝ) (g : Fin l → Fin n → ℝ) :
     Nonempty (CoordinateInterleaving r (finiteUpsetModule k f) (finiteUpsetModule k g)) ↔
-      finiteUpsetInterleavingBound hn hm hl f g ≤ r := by
+      finiteUpsetInterleavingBound hm hl f g ≤ r := by
   constructor
   · rintro ⟨i⟩
-    apply (finiteUpsetInterleavingBound_le_iff_supports hn hm hl r f g).2
+    apply (finiteUpsetInterleavingBound_le_iff_supports hm hl r f g).2
     exact ⟨coordinateInterleaving_forward_support k r f g i,
       coordinateInterleaving_forward_support k r g f i.symm⟩
   · intro hbound
     obtain ⟨hfg, hgf⟩ :=
-      (finiteUpsetInterleavingBound_le_iff_supports hn hm hl r f g).1 hbound
+      (finiteUpsetInterleavingBound_le_iff_supports hm hl r f g).1 hbound
     exact ⟨CoordinateInterleaving.ofStructureMapEquations
       (finiteUpsetForwardMap k r f g hfg) (finiteUpsetForwardMap k r g f hgf)
       (finiteUpsetForwardReverse_eq k r f g hfg hgf)
       (finiteUpsetForwardReverse_eq k r g f hgf hfg)⟩
 
 theorem coordinateInterleavingDistance_finiteUpsetModule_eq {m l : ℕ}
-    (k : Type u) [Field k] (hn : 0 < n) (hm : 0 < m) (hl : 0 < l)
+    (k : Type u) [Field k] (hm : 0 < m) (hl : 0 < l)
     (f : Fin m → Fin n → ℝ) (g : Fin l → Fin n → ℝ) :
     coordinateInterleavingDistance (finiteUpsetModule k f) (finiteUpsetModule k g) =
-      finiteUpsetInterleavingBound hn hm hl f g := by
+      finiteUpsetInterleavingBound hm hl f g := by
   apply le_antisymm
   · apply coordinateInterleavingDistance_le_of_nonempty
-    exact (finiteUpsetCoordinateInterleaving_iff k hn hm hl _ f g).2 le_rfl
+    exact (finiteUpsetCoordinateInterleaving_iff k hm hl _ f g).2 le_rfl
   · rw [le_coordinateInterleavingDistance_iff]
     intro r ⟨i⟩
     exact ENNReal.coe_le_coe.mpr
-      ((finiteUpsetCoordinateInterleaving_iff k hn hm hl r f g).1 ⟨i⟩)
+      ((finiteUpsetCoordinateInterleaving_iff k hm hl r f g).1 ⟨i⟩)
 
 end TDA.Persistence

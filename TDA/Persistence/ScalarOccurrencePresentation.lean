@@ -4,14 +4,16 @@ import TDA.Persistence.IntervalDecompositionUniqueness
 /-!
 # Occurrence counts in an arbitrary interval presentation
 
-A nonempty support determines its decorated cut pair. With uniqueness of interval
-decompositions, in any presentation of the module as a direct sum of nonempty interval
-modules, the occurrences of the selected scalar decomposition whose support has a given
-property are counted by the summands whose support has it. In particular, the positive-width
-occurrences at an exact decorated cut pair are counted by the summands with that support
-containing two parameters `s < t`. Naturally isomorphic pointwise finite-dimensional real
-modules therefore have equally many positive-width occurrences at every exact decorated cut
-pair.
+A nonempty support determines its decorated cut pair. For a pointwise finite-dimensional real
+module presented as a direct sum of nonempty interval modules indexed by `J : Type`, the selected
+occurrences and the supplied summands satisfying any given support predicate have equal
+`Nat.card`, which is zero on infinite types. For a support-preserving bijection, use
+`AlgebraicFamily.exists_equiv_support_of_iso_of_iso`.
+
+At each exact decorated cut pair, the selected positive-width occurrences form a finite type
+by `PositiveScalarOccurrence.finite`. Their number is the number of supplied summands with that
+support containing two parameters `s < t`. Naturally isomorphic pointwise finite-dimensional
+real modules have equal counts at each such pair.
 -/
 
 set_option autoImplicit false
@@ -56,10 +58,11 @@ theorem cutPair_eq_of_support_eq {p q : Cut ℝ × Cut ℝ}
 
 variable {k : Type u} [Field k] (M : PModule.{u,0,u} k ℝ) [∀ t, FiniteDimensional k (M.obj t)]
 
-/-- In any presentation of a pointwise finite-dimensional real module as a direct sum of
-nonempty interval modules, for every predicate `P` on subsets of `ℝ`, the occurrences of the
-selected scalar decomposition whose support satisfies `P` are as numerous as the summands whose
-support satisfies `P`. -/
+/-- For a pointwise finite-dimensional real module presented as a direct sum of nonempty
+interval modules indexed by `J : Type`, the subtypes of selected occurrences and supplied
+summands satisfying any support predicate `P` have equal `Nat.card`. This cardinality function
+returns zero on infinite types. For a support-preserving bijection, use
+`AlgebraicFamily.exists_equiv_support_of_iso_of_iso`. -/
 theorem scalarIndex_card_eq_card_family {J : Type} (I : J → Set ℝ)
     (hI : ∀ j, (I j).OrdConnected) (hne : ∀ j, (I j).Nonempty)
     (e : M ≅ AlgebraicFamily.familyModule
@@ -71,10 +74,11 @@ theorem scalarIndex_card_eq_card_family {J : Type} (I : J → Set ℝ)
     e (scalarIso M).symm
   exact (Nat.card_congr (σ.subtypeEquiv fun j => by rw [hσ j])).symm
 
-/-- In any presentation of a pointwise finite-dimensional real module as a direct sum of
-nonempty interval modules, the positive-width occurrences of the selected scalar
-decomposition at an exact decorated cut pair `p` are as numerous as the summands whose
-support is the support of `p` and contains two parameters `s < t`. -/
+/-- For a pointwise finite-dimensional real module presented as a direct sum of nonempty
+interval modules indexed by `J : Type`, the `Nat.card` of the selected positive-width
+occurrences at an exact decorated cut pair `p` equals the `Nat.card` of the supplied summands
+whose support equals the support of `p` and contains two parameters `s < t`.
+`PositiveScalarOccurrence.finite` gives finiteness of the selected fibre. -/
 theorem positiveScalarOccurrence_card_eq_card_family {J : Type} (I : J → Set ℝ)
     (hI : ∀ j, (I j).OrdConnected) (hne : ∀ j, (I j).Nonempty)
     (e : M ≅ AlgebraicFamily.familyModule

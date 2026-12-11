@@ -378,7 +378,9 @@ noncomputable def barcodeRankInteger {N : ℕ} {k : Type u} [Field k]
     (structureMapRank (barcodeModule (k := k) B) fi fj hFin : ℤ)
   else 0
 
-/-- At natural valid indices, the integer extension is the cast of the range rank. -/
+/-- At valid natural indices `i ≤ j < N`, the integer extension is the cast of the
+`Multiset.countP` of occurrences with `I.birth ≤ i` and `j < I.death`.
+`rank_barcodeMap` identifies this count with the structure-map rank. -/
 theorem barcodeRankInteger_nat {N : ℕ} {k : Type u} [Field k]
     (B : Multiset (FiniteInterval N)) (i j : ℕ) (hij : i ≤ j) (hj : j < N) :
     barcodeRankInteger (k := k) B (i : ℤ) (j : ℤ) =

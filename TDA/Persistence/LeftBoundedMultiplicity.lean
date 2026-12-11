@@ -129,7 +129,7 @@ theorem leftBounded_pfd_multiplicity_eq_card
     rw [moduleExtendedDiagramMultiplicity_infinity]
     by_cases hvis : ∃ a b : ℝ, ℓ ∈ cutCell a b
     · obtain ⟨a, b, hℓ⟩ := hvis
-      exact moduleEssentialMultiplicity_eq_card_occurrences M hQ hℓ
+      exact moduleEssentialMultiplicity_eq_card_occurrences M hℓ
     · have hempty : IsEmpty (PositiveScalarOccurrence M (ℓ, infinityCut)) := ⟨fun o => by
         obtain ⟨a, b, _, hb⟩ := exists_cutCell_birth_of_isLeftBounded M hL o.val
         rw [o.property.1] at hb

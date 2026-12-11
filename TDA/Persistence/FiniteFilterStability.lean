@@ -518,8 +518,8 @@ theorem bottleneck_dgm_le_of_abs_sub_le (k : Type u) [Field k]
   (bottleneck_dgm_le_faceSupDifference k f g n).trans
     (ENNReal.ofReal_le_ofReal ((faceSupDifference_le_iff f g ε).2 ⟨hε, h⟩))
 
-/-- Threshold form of `bottleneck_dgm_le_of_abs_sub_le`, for every real `ε`: a diagram error
-above `ε` exhibits a face whose value changed by more than `ε`. -/
+/-- If `ENNReal.ofReal ε < bottleneck (dgm k f n) (dgm k g n)`, some face value changes
+by more than the real threshold `ε`. The left side of the comparison is zero for `ε < 0`. -/
 theorem exists_lt_abs_sub_of_ofReal_lt_bottleneck_dgm (k : Type u) [Field k]
     (f g : FilterFunction K ℝ) {ε : ℝ} (n : ℕ)
     (h : ENNReal.ofReal ε < bottleneck (dgm k f n) (dgm k g n)) :

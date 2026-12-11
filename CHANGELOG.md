@@ -8,8 +8,8 @@ cross-version compatibility promise.
 
 ## Unreleased
 
-- `moduleEssentialMultiplicity_eq_card_occurrences` now takes `ℓ ∈ cutCell a b` as its
-  birth-strip hypothesis.
+- `moduleEssentialMultiplicity_eq_card_occurrences` takes `ℓ ∈ cutCell a b` as its
+  birth-strip hypothesis and derives q-tameness from the finite-dimensional fibres.
   `moduleDiagramMultiplicity_eq_card_positiveScalarOccurrence` now takes `b < c` and
   `p ∈ rectangleCell a b c d` as its rectangle hypotheses.
 
@@ -165,7 +165,8 @@ cross-version compatibility promise.
   `persistenceImage_finrank_eq_card_support_univ` gives `s₀ < t < u₀` such that for all
   `s ≤ s₀` and `u ≥ u₀` the rank of the structure map of `M` from `s` to `u` is the number
   `Nat.card {j : ScalarIndex M // scalarSupport M j = Set.univ}` of occurrences of the selected
-  scalar decomposition whose support is all of `ℝ`. `scalarSupport_eq_univ_finite` proves those
+  scalar decomposition whose support is all of `ℝ`. The tail inequalities supply the order
+  proof for the map. `scalarSupport_eq_univ_finite` proves those
   occurrences finite, and `exists_scalarCrossing_eq_support_univ` gives `s₀ < t < u₀` such that
   for all `s ≤ s₀` and `u ≥ u₀` the crossing set `scalarCrossing M s u` is that set of occurrences.
   `ScalarWholeLineRankExamples` evaluates the rank `2` at `s = -2`, `u = 2` on the direct sum of
@@ -207,15 +208,16 @@ cross-version compatibility promise.
 
 - `cutPair_eq_of_support_eq` shows that two decorated cut pairs with the same nonempty support
   are equal. For a pointwise finite-dimensional real module over a field,
-  `positiveScalarOccurrence_card_eq_card_family` counts the positive-width occurrences of the
-  selected scalar decomposition at an exact decorated cut pair `p` by the summands with support
-  `Cut.support p.1 p.2` containing two parameters `s < t`, in any presentation of the module as
-  a direct sum of nonempty interval modules. In any such presentation and for every predicate `P`
-  on subsets of `ℝ`, `scalarIndex_card_eq_card_family` counts the occurrences of the selected
-  scalar decomposition whose support satisfies `P` by the summands whose support satisfies `P`.
-  `positiveScalarOccurrence_card_eq_of_iso` gives naturally isomorphic pointwise
-  finite-dimensional real modules over a field equally many positive-width occurrences of their
-  selected scalar decompositions at every exact decorated cut pair.
+  the presentation results use direct sums of nonempty interval modules indexed by `J : Type`.
+  For any support predicate `P`, `scalarIndex_card_eq_card_family` equates the `Nat.card` of
+  selected occurrences and supplied summands satisfying `P`. This function returns zero on
+  infinite types. `AlgebraicFamily.exists_equiv_support_of_iso_of_iso` gives a support-preserving
+  bijection. `positiveScalarOccurrence_card_eq_card_family` equates the `Nat.card` of selected
+  positive-width occurrences at `p` and of supplied summands with support `Cut.support p.1 p.2`
+  containing two parameters `s < t`. The selected fibre is finite by
+  `PositiveScalarOccurrence.finite`. `positiveScalarOccurrence_card_eq_of_iso` equates the counts
+  at each exact decorated cut pair for naturally isomorphic pointwise finite-dimensional real
+  modules over a field.
 
 - Migration (#1440): `positiveScalarOccurrence_card_eq_of_iso` is in
   `TDA.Persistence.ScalarOccurrencePresentation` and takes no left-boundedness hypothesis;
@@ -257,13 +259,14 @@ cross-version compatibility promise.
   in a finite-target tail rectangle, and `scalarBirthStrip_finite` proves that set of
   occurrences finite. For every real persistence module over a field,
   `persistenceTailMeasureValue_self` gives zero for equal birth edges.
-  `scalarTail_eventually_eq_infiniteDeaths` identifies the surviving occurrences in a fixed strip.
-  `essentialScalarBirthStrip_finite` proves finite the set of selected scalar occurrences with
-  birth cut in `cutCell a b` and death cut `infinityCut`.
-  `essentialMeasureValue_eq_essentialScalarCount` gives their number. For a q-tame, pointwise
-  finite-dimensional real module over a field and `ℓ ∈ cutCell a b`,
+  For any birth edges `a, b` and starting target `c₀`, `scalarTail_eventually_eq_infiniteDeaths`
+  gives `C ≥ c₀` such that at every `c ≥ C` the survivors are exactly the selected
+  occurrences with birth cut in `cutCell a b` and death cut `infinityCut`. This set is finite by
+  `essentialScalarBirthStrip_finite`. For `a ≤ b`, `essentialMeasureValue_eq_essentialScalarCount`
+  identifies its size with the canonical essential strip content. For `ℓ ∈ cutCell a b`,
   `moduleEssentialMultiplicity_eq_card_occurrences` identifies the canonical essential
-  multiplicity at `ℓ` with `Nat.card (PositiveScalarOccurrence M (ℓ, infinityCut))`.
+  multiplicity at `ℓ` with `Nat.card (PositiveScalarOccurrence M (ℓ, infinityCut))`. The
+  q-tameness proof in that multiplicity is `PModule.qTame_of_finiteDimensional M …`.
 
 - `Graph.cayleyTree_count` counts labelled simple trees on `Fin k` for `k ≥ 1`,
   using the word equivalence `cayleyPruferEquiv` for two or more vertices.
@@ -276,19 +279,20 @@ cross-version compatibility promise.
   the first four counts, 1, 1, 3 and 16.
 
 - `finiteUpsetSupport` and `finiteUpsetModule` define the upper set and its indicator module for
-  finite indexed families over a ring. For nonempty finite coordinate-birth families in positive
-  dimension over a field,
-  `finiteUpsetCoordinateInterleaving_iff` characterizes interleavings of generated-upset indicator
-  modules by a finite max-min coordinate formula.
+  finite indexed families over a ring. The pair cost `finiteUpsetPairCost` is zero in dimension
+  zero. The directed max-min cost `directedFiniteUpsetCost` takes two nonempty generator
+  families, in any dimension. Over a field, `finiteUpsetCoordinateInterleaving_iff`
+  characterizes interleavings of their indicator modules by the maximum of the directed costs
+  in the two directions.
   `finiteUpsetPairCost_le_iff`, `directedFiniteUpsetCost_le_iff`,
   `finiteUpsetInterleavingBound_le_iff_supports`, `mem_finiteUpsetSupport_iff` and
   `mem_shiftedFiniteUpsetSupport_iff` characterize the finite support and cost inequalities.
   Applying `finiteUpsetCoordinateInterleaving_iff` at the bound gives an interleaving, and
   `coordinateInterleavingDistance_finiteUpsetModule_eq` proves the extended distance equals the
-  bound. The
-  two-birth fixture has directed costs `0` and `2`; `twoBirths_directed_costs`,
-  `twoBirths_interleave_at_two`, `twoBirths_do_not_interleave_at_zero` and
-  `twoBirths_distance_is_two` state the checks.
+  bound. The two-birth fixture has directed costs `0` and `2`. Its checks are
+  `twoBirths_directed_costs`, `twoBirths_interleave_at_two`, `twoBirths_do_not_interleave_at_zero`
+  and `twoBirths_distance_is_two`. Two nonempty presentations of different sizes in dimension zero
+  have zero directed costs and distance, and interleave at radius zero.
 
 - `TDA.Topology.DirectionalLowerStar` defines closed geometric lower-star subcomplexes for
   linear height functions, including tied vertices. `mem_labelSubcomplex_iff`,
@@ -1161,17 +1165,17 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   composite of the bounded augmentations with the augmentation of the sum through `TCompB`.
   Rational fixtures are `TComp_assoc_one_two_three`, `not_isZero_H0_stalk_TTT_one_two_three`,
   `TCompB_assoc_zero_one_two` and `hcomp_augB_TCompB_one_one`.
-- Uniqueness of interval decompositions of real persistence modules with arbitrary index types
-  (#1255). `SupportInterval` has `exists_smul_id` and
+- Uniqueness of interval decompositions of real persistence modules with index types
+  `J J' : Type` of unrestricted cardinality (#1255). `SupportInterval` has `exists_smul_id` and
   `endRingEquiv` (every endomorphism of an interval module over a linear order is a scalar, and
   `End ≃+* k` for a nonempty support) and `comp_eq_zero_of_ne` (a composite
   `module S ⟶ module T ⟶ module S'` vanishes for `S ≠ T`, `S' = S`).
   `AlgebraicFamily.projection` with `inclusion_comp_projection_self` and
   `inclusion_comp_projection_ne` is the coordinate projection of an algebraic sum.
   `AlgebraicFamily.blockMap` and `blockMap_injective` give the injection of the block of
-  summands with a given support, and `mk_support_fiber_eq_of_iso` states that the number of
-  summands with support `S` agrees in two isomorphic algebraic sums of nonempty interval modules
-  (`Cardinal.mk`, every `S : Set ℝ`). `exists_equiv_support_of_iso` and
+  summands with a given support. For every `S : Set ℝ`, `mk_support_fiber_eq_of_iso` equates
+  `Cardinal.mk` of the fibres of summands with support `S` in isomorphic algebraic sums of
+  nonempty interval modules. `exists_equiv_support_of_iso` and
   `exists_equiv_support_of_iso_of_iso` give a bijection of the index types preserving supports,
   for an isomorphism of two sums and for two decompositions of one module. The module
   `Persistence.IntervalDecompositionUniquenessClientExamples` states them for closed, open and
@@ -1328,9 +1332,11 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
 - Downstream-use audit, family 2 (#1249, #1207): for filter functions on a finite complex,
   `faceSupDifference_le_iff` (the maximal face-value difference is bounded exactly by a
   nonnegative pointwise bound), `faceSupDifference_comm`, the pointwise diagram bound
-  `bottleneck_dgm_le_of_abs_sub_le` and its threshold form
-  `exists_lt_abs_sub_of_ofReal_lt_bottleneck_dgm`; the downstream regression fixture
-  `FilterStabilityClientExamples`.
+  `bottleneck_dgm_le_of_abs_sub_le`, its threshold form
+  `exists_lt_abs_sub_of_ofReal_lt_bottleneck_dgm` and the downstream regression fixture
+  `FilterStabilityClientExamples`. The threshold premise is
+  `ENNReal.ofReal ε < bottleneck (dgm k f n) (dgm k g n)`, with zero on the left for
+  negative real `ε`.
 - Claude cloud setup snapshot: `scripts/claude-cloud-setup.sh` also copies the companion skills
   `github-driven-workflow`, `github-loop-engineering` and `lean-formalization-discipline` from
   `t-uda/skills` at a pinned commit into `~/.claude/skills`, so that `scripts/preflight.sh` finds
@@ -1693,8 +1699,16 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
 - Downstream-use audit, family 1 (#1245, #1207): for finite Čech diagrams,
   `Cech.dgm_eq_of_linearOrder` (independence of the label order) and the threshold forms
   `Cech.exists_lt_dist_of_ofReal_lt_bottleneck_dgm` and
-  `Cech.lt_hausdorffDist_of_ofReal_lt_bottleneck_dgm`; the downstream regression fixture
-  `CechClientExamples`.
+  `Cech.lt_hausdorffDist_of_ofReal_lt_bottleneck_dgm`. The real Hausdorff bound and its
+  threshold form require both label types to be nonempty. `CechClientExamples` includes
+  transfer of a real Hausdorff tail bound to a bottleneck confidence event.
+- Čech stability migration from v0.5.0 (#1476). Explicit `@` calls to
+  `Cech.bottleneck_dgm_le_hausdorffEDist`, `Cech.bottleneck_dgm_le_of_hausdorffEDist_le` and
+  `Cech.bottleneck_dgm_le_sampling_errors` drop both `Nonempty` instance arguments. The extended
+  bounds admit empty labels. The single budget bounds the distance between the ranges, and the
+  two sampling budgets bound the distances to a common target set. Calls to
+  `Cech.bottleneck_dgm_le_of_dist_le` drop the proof of `0 ≤ ε` and pass the pointwise bound.
+  The bottleneck bound is `ENNReal.ofReal ε`.
 - On finite labelled samples in a pseudometric ambient space,
   `Cech.lipschitzWith_sampleDiagram` and `Cech.continuous_sampleDiagram` give
   1-Lipschitz continuity from the product sup pseudometric to the extended bottleneck

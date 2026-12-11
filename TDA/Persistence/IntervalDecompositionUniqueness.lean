@@ -5,9 +5,10 @@ import Mathlib.LinearAlgebra.Dimension.Constructions
 /-!
 # Uniqueness of interval decompositions of real persistence modules
 
-For an isomorphism `e` between algebraic sums of nonempty interval modules over `ℝ`, with
-arbitrary index types, and every `S : Set ℝ`, the types `{j // I j = S}` and `{j' // I' j' = S}`
-of summands with support `S` have the same cardinality (`mk_support_fiber_eq_of_iso`). Hence the
+Consider isomorphic algebraic sums of nonempty real interval modules over a field, with index
+types `J J' : Type` of unrestricted cardinality. For every `S : Set ℝ`, the two types
+`{j // I j = S}` and `{j' // I' j' = S}` of summands with support `S` have the same cardinality
+(`mk_support_fiber_eq_of_iso`). Hence the
 index types are matched by a bijection that preserves supports (`exists_equiv_support_of_iso`),
 and two decompositions of one module are matched in the same way
 (`exists_equiv_support_of_iso_of_iso`). No pointwise finite-dimensionality is assumed.
@@ -25,7 +26,7 @@ type, and the cardinality of one fibre of supports is at most that of the other.
 The uniqueness part of Theorem 3.4 of M. B. Botnan and M. Lesnick, *An Introduction to
 Multiparameter Persistence*, arXiv:2203.14289 v2 (a pointwise finite-dimensional module over a
 totally ordered set has a unique multiset of intervals) corresponds to
-`exists_equiv_support_of_iso_of_iso`, here for `ℝ` and arbitrary index types.
+`exists_equiv_support_of_iso_of_iso`, here for `ℝ` and index types `J J' : Type`.
 
 `blockMap` and `blockMap_injective` give the injection for two families of real persistence
 modules and two predicates on their index types, under a vanishing condition on composites
@@ -269,8 +270,9 @@ theorem mk_support_fiber_le_of_iso (I : J → Set ℝ) (hI : ∀ j, (I j).OrdCon
   · have : IsEmpty {j // I j = S} := ⟨fun a => hS (a.2 ▸ hne a.1)⟩
     simp
 
-/-- The number of summands with a given support agrees in any two decompositions of
-isomorphic algebraic sums of nonempty interval modules; the index types are arbitrary. -/
+/-- For isomorphic algebraic sums of nonempty real interval modules indexed by
+`J J' : Type` of unrestricted cardinality, the fibres of summands with any given support
+have equal `Cardinal.mk`. -/
 theorem mk_support_fiber_eq_of_iso (I : J → Set ℝ) (hI : ∀ j, (I j).OrdConnected)
     (hne : ∀ j, (I j).Nonempty) (I' : J' → Set ℝ) (hI' : ∀ j, (I' j).OrdConnected)
     (hne' : ∀ j, (I' j).Nonempty)

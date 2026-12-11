@@ -36,6 +36,15 @@ theorem exists_face_of_lt_bottleneck {m : ℕ} {K : PreAbstractSimplicialComplex
     ∃ σ, ε < |f.value σ - g.value σ| :=
   TDA.Persistence.exists_lt_abs_sub_of_ofReal_lt_bottleneck_dgm k f g n h
 
+example {K : PreAbstractSimplicialComplex (Fin 0)}
+    [Fintype (TDA.Simplicial.TotalFace K)] [IsEmpty (TDA.Simplicial.TotalFace K)]
+    (f : TDA.Filtration.FilterFunction K ℝ) :
+    (-1 : ℝ) < (bottleneck (dgm ℚ f 0) (dgm ℚ f 0)).toReal ∧
+    ¬ ENNReal.ofReal (-1) < bottleneck (dgm ℚ f 0) (dgm ℚ f 0) ∧
+    ¬ ∃ σ, (-1 : ℝ) < |f.value σ - f.value σ| := by
+  rw [bottleneck_self]
+  simp
+
 /-- A pointwise bound is a bound on the maximal face-value difference, in either order. -/
 theorem faceSupDifference_le_of_abs_sub_le {m : ℕ} {K : PreAbstractSimplicialComplex (Fin m)}
     [Fintype (TDA.Simplicial.TotalFace K)] (f g : TDA.Filtration.FilterFunction K ℝ) {ε : ℝ}
