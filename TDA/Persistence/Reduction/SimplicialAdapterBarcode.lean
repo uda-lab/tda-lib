@@ -54,8 +54,9 @@ private noncomputable def rangeEquivOfSquare
   map_add' := by intro x y; apply Subtype.ext; simp
   map_smul' := by intro c x; apply Subtype.ext; simp
 
-/-- Each pivot row or unpaired zero column contributes one interval
-occurrence at face-entry stages; the terminal stage is `m + 1`. -/
+/-- Each pivot row or unpaired zero column in the chosen degree contributes one interval
+occurrence. For `m = faceCount K`, the last stage in `Fin (m + 1)` is `m`. An essential
+interval has exclusive death coordinate `m + 1`. -/
 noncomputable def facePivotBarcode (e : CompatibleOrder f) (p : ℕ) :
     Multiset (FiniteInterval (faceCount K + 1)) :=
   let h := faceReduction_normalForm k e

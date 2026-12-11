@@ -10,13 +10,10 @@ For a certified matching `c` of a finite input `xs`, `c.morseOccurrences` and
 `TDA.Persistence.Morse.MatchingSchedule`, with the degrees and list grades inherited by its
 critical positions. They are computable and take no validity hypothesis.
 
-They are meaningful only under `Valid xs`. On an invalid input they still return a list, where the
-ordinary run `FiniteInput.run xs` returns `none`, and the list has no meaning for a complex (for
-instance, on the list `[({0, 1}, 0)]`, which is not downward closed, `morseOccurrences` is the
-single essential occurrence of degree `1` and grade `0`, and on `[(∅, 0), ({0}, 0)]` it is empty).
-The guarded entry points are
-`morseOccurrences?` and `morseDiagram?`, which return `none` exactly when `¬ Valid xs`, that is
-exactly when `FiniteInput.run xs` does (`morseOccurrences?_eq_none_iff_run_eq_none`).
+For `Valid xs`, `morseDiagram_eq_dgm` identifies the diagram with that of the filtered
+simplicial complex presented by `xs`. The guarded entry points `morseOccurrences?` and
+`morseDiagram?` return `none` exactly when `¬ Valid xs`, the same condition as for
+`FiniteInput.run xs` (`morseOccurrences?_eq_none_iff_run_eq_none`).
 
 On a valid input the Morse differential is a filtered differential
 (`isFilteredDifferential_morseDifferential`), so the slice counts of `c.morseDiagram p` are the
@@ -117,16 +114,15 @@ open TDA.Persistence.Morse.SimplicialBridge
 variable {xs : Input}
 
 /-- The occurrences of the reducer run on the Morse complex of the certificate, in the reducer
-order of its critical positions. It takes no validity hypothesis and is computable. Total;
-meaningful only under `Valid xs`; on an invalid input it returns a list where `FiniteInput.run`
-returns `none`; use `morseOccurrences?`. -/
+order of its critical positions. It is computable for every input. The guarded
+`morseOccurrences?` returns this list on valid input and `none` on invalid input. -/
 def morseOccurrences (c : CertifiedMatching xs) : List Occurrence :=
   reducerOccurrences (degree xs ∘ Subtype.val) ((fun i => (xs.get i).2) ∘ Subtype.val)
     c.morseDifferential
 
-/-- The degree-`p` diagram of the reducer run on the Morse complex of the certificate. It takes
-no validity hypothesis and is computable. Total; meaningful only under `Valid xs`; on an invalid
-input it is not the diagram of any complex; use `morseDiagram?`. -/
+/-- The computable degree-`p` diagram of the reducer run on the certificate's Morse complex.
+For valid input, `morseDiagram_eq_dgm` identifies this output with the diagram of the
+presented complex. The guarded `morseDiagram?` returns `none` exactly on invalid input. -/
 def morseDiagram (c : CertifiedMatching xs) (p : ℕ) : Diagram ℤ :=
   reducerDiagram (degree xs ∘ Subtype.val) ((fun i => (xs.get i).2) ∘ Subtype.val)
     c.morseDifferential p

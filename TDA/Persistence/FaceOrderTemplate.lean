@@ -431,7 +431,8 @@ theorem evaluateFaceTemplate_constant_points {β : Type*} [LinearOrder β]
   intro a b x y _ hca hcb
   exact hca.symm.trans hcb
 
-/-- Any enumerations of the two multisets give the same ordered representative. -/
+/-- Evaluation equals the image under `orderedQ` in `Diagram β` of the finite and essential
+enumerations supplied by `Multiset.toList`. -/
 theorem evaluateFaceTemplate_eq_orderedQ {β : Type*} [LinearOrder β]
     (e : CompatibleOrder f) (g : FilterFunction K β)
     (hg : Monotone (g.value ∘ e.enum)) (n : ℕ) :
@@ -444,8 +445,8 @@ theorem evaluateFaceTemplate_eq_orderedQ {β : Type*} [LinearOrder β]
   simp only [evaluateFaceTemplate, orderedQ, List.ofFn_get, Multiset.coe_toList]
   rfl
 
-/-- The ordered representative may use any enumeration of the evaluated
-finite and essential multisets. -/
+/-- Applying `orderedQ` to any enumerations of the evaluated finite and essential multisets
+gives the same quotient diagram. -/
 theorem evaluateFaceTemplate_eq_orderedQ_of_enumerations
     {β : Type*} [LinearOrder β] (e : CompatibleOrder f)
     (g : FilterFunction K β) (hg : Monotone (g.value ∘ e.enum)) (n : ℕ)

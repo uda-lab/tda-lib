@@ -235,7 +235,8 @@ theorem pivot_death_essential (degree : Fin m → ℕ)
         | some j => exact (hd (by simp [IsDeath, h])).elim
       exact ⟨⟨hz, hp⟩, hp, hd⟩
 
-/-- Every nonzero reduced column is strictly earlier-supported and degree-lowering. -/
+/-- In a strict, degree-lowering matrix, a pivot at row `i` of column `j` satisfies
+`i < j` and `degree j = degree i + 1`. -/
 theorem pivot_order_degree (degree : Fin m → ℕ)
     (R : Matrix (Fin m) (Fin m) k)
     (hstrict : StrictBoundary R) (hdegree : LowersDegree degree R)

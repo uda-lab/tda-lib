@@ -330,7 +330,7 @@ theorem continuous_collapse : Continuous collapse := lipschitz_collapse.continuo
 
 theorem measurable_collapse : Measurable collapse := continuous_collapse.measurable
 
-/-- Distance to the boundary is exactly persistence, without a birth-coordinate moment. -/
+/-- In the maximum norm, the distance to the collapsed boundary is half the lifetime. -/
 theorem dist_collapse_boundary (x : ClosedHalfPlane) :
     dist (collapse x) Space.boundary = (x.1.2 - x.1.1) / 2 := by
   unfold collapse

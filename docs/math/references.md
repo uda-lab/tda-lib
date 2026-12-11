@@ -46,6 +46,18 @@ article text/figures, not citation of bibliographic facts or original mathematic
 
 ## Sources already used
 
+<a id="Bjerkevik21"></a>
+### Bjerkevik21 — rectangle matching stability
+
+- **Identity/version:** Håvard Bakke Bjerkevik. *On the Stability of Interval Decomposable
+  Persistence Modules*. *Discrete & Computational Geometry* **66** (2021), 92–121.
+  [Version of record](https://doi.org/10.1007/s00454-021-00298-0), published 11 May 2021.
+- **Use/classification:** Bounded rectangles with decorated real endpoints and finite occurrence
+  families specialize the source's rectangle matching setting. The declaration mapping is
+  [below](#bjerkevik21-declarations).
+- **Rights/evidence:** **CC4**. The version of record states
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
 <a id="Puuska17-v1"></a>
 ### Puuska17-v1 — erosion stability of rank invariants
 
@@ -485,6 +497,32 @@ These mappings retain theorem numbers, conventions and explicit library extensio
 the mathematical digests. Paper citation keys resolve to the manifestation cards above;
 software links resolve to immutable versions. A source reference is not a claim that its
 entire article or all its algorithms have been formalized.
+
+<a id="bjerkevik21-declarations"></a>
+
+- [Bjerkevik21](#Bjerkevik21), Lemmas 4.4–4.6. In the bounded case,
+  `Rectangle.hom_coefficient_eq` and `Rectangle.hom_ext` use constancy of the scalar on
+  the overlap (Lemma 4.4). `RectangleStabilityGeometry.shifted_hom_endpoint_bounds`
+  gives the directed endpoint inequalities from a nonzero map (Lemma 4.5), and
+  `exists_nonzero_shifted_component` gives the overlap in shifted coordinates.
+  `RectangleStabilityGeometry.comparison` constructs the comparison from the decorated
+  endpoint inequalities. Its components are identity on the shifted overlap and zero elsewhere.
+  Lemma 4.6 handles different types of unbounded endpoints in the source's setup.
+  All endpoints of `Rectangle` are finite, so this type mismatch is excluded by the input type.
+- Lemmas 4.7–4.9. `RectangleStabilityGeometry.reverse_endpoint_bounds_of_alphaLE`
+  implements the decorated endpoint-sum bound in Lemma 4.7, and
+  `nonzero_path_interleaving` gives its close-neighbor conclusion.
+  `RectangleHall.composite_ne_zero_of_significant` follows Lemma 4.8 for bounded
+  rectangles, using endpoint significance at `2(2n−1)ε` in the Hall application.
+  This is the Hall threshold, which is at least the source assumption `2nε` for `n ≥ 1`.
+  `RectangleHall.card_le_neighbors` implements the finite bounded Hall inequality of Lemma 4.9.
+- Theorem 4.3 and Example 5.2. `RectangleMatching.exists_matching` gives the finite
+  bounded matching at radius `(2n−1)ε` from an actual `ε`-interleaving.
+  `RectangleSharpExample` constructs the two families of open rectangles and
+  their integral coefficient matrices from Example 5.2 over any field.
+  `interleavingDistance_eq_one` and `bottleneckDistance_eq_three` give the two exact
+  distances. See the
+  [rectangle API guide](../api.md#interval-supports-presentations-and-rank-exact-lifting).
 
 - Heinz Prüfer, “Neuer Beweis eines Satzes über Permutationen”, *Archiv der Mathematik und
   Physik*, 3rd series **27** (1918), 142–144 (JFM 46.0106.04).

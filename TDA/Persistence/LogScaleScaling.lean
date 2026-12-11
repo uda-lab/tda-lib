@@ -302,7 +302,8 @@ theorem logModule_scale_shiftIso_of_le_one_hom_app
   rw [logModule_scale_shiftIso_hom_app]
   rfl
 
-/-- The log-scale bottleneck distance is invariant under common positive scaling. -/
+/-- In degree `n ≥ 1`, the log-diagram bottleneck distance for two edge-positive filters
+on one finite complex is invariant under scaling both filters by `c > 0`. -/
 theorem bottleneck_logDgm_scale (k : Type u) [Field k] {n : ℕ} (hn : 1 ≤ n)
     (f g : FilterFunction K ℝ) (hf : PositiveOnEdges f) (hg : PositiveOnEdges g)
     {c : ℝ} (hc : 0 < c) :
@@ -311,7 +312,8 @@ theorem bottleneck_logDgm_scale (k : Type u) [Field k] {n : ℕ} (hn : 1 ≤ n)
   rw [logDgm_scale k hn f hf hc, logDgm_scale k hn g hg hc]
   exact bottleneck_translateDiagram _ _ _
 
-/-- The real interleaving distance of log-scale modules is invariant under common scaling. -/
+/-- In degree `n ≥ 1`, the real interleaving distance of the log modules of two edge-positive
+filters on one finite complex is invariant under scaling both filters by `c > 0`. -/
 theorem realInterleavingDistance_logModule_scale
     (k : Type u) [Field k] {n : ℕ} (hn : 1 ≤ n)
     (f g : FilterFunction K ℝ) (hf : PositiveOnEdges f) (hg : PositiveOnEdges g)

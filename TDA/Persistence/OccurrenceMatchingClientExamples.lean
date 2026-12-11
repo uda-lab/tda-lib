@@ -4,11 +4,10 @@ import TDA.Persistence.RipsSampleQuotient
 /-!
 # Client statements of the matching cost bounds and the tuple filtration
 
-Regression fixtures for #1286, family 12 of the downstream-use audit (#1207). Each statement is
-written as a downstream client writes it: the file opens no scope and declares no instance, and
-the conditions `if ∃ i, M.finite i = some j` and the finite images `Finset.image` are elaborated
-with the decidability of the client's own types; every proof is a direct application of a library
-theorem.
+Regression fixtures for #1286, family 12 of the downstream-use audit (#1207). The condition
+`if ∃ i, M.finite i = some j` and the finite images `Finset.image` use the decidability of the
+client's own types. The proof of the cost upper bound constructs the source-cost premise by
+cases on `M.finite i` before applying `OccurrenceMatching.cost_le_of_decidable`.
 
 * A matching between index types `Fin 2`: an unmatched target costs at most the matching cost,
   and the matching cost is at most `r` once the matched, unmatched and essential costs are.

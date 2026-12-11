@@ -14,10 +14,12 @@ the KFH18 and AE17 ingredients enter through the merged consumers, and the BL15-
 enters through `bottleneck_logDgm_le_log`.
 
 The finite occurrence counts in the embedding and image consumers omit essential bars, while
-essential bars remain part of the bottleneck comparison. The hypothesis `1 ≤ n` is necessary for
-the positive-degree log-scale comparison. In degree `0`, `logDgm` does not represent the
-log-scale module: `not_isConstructible_logModule_zero` gives the obstruction, so no `log 2`
-consumer is available there.
+essential bars remain part of the bottleneck comparison. The finite-grid sample `logDgm` is
+defined and positive in every degree. For `1 ≤ n` and `PositiveOnEdges f`, it realizes the
+log-scale module, and `logDgm_map_exp` identifies its image under `expEmb` with the ordinary
+diagram. A singleton face of nonpositive grade obstructs finite-grid constructibility of the
+degree-zero log module (`not_isConstructible_logModule_zero`) and thus its realization by the
+sampled diagram.
 -/
 
 universe u u'

@@ -205,9 +205,10 @@ theorem bottleneck_qTameSampleDiagram_carrier_le_of_hits_net
   simpa only [Subtype.range_val] using
     mul_le_mul_of_nonneg_left hhaus (by norm_num : (0 : ℝ) ≤ 2)
 
-/-- Ambient iid draws from a full-measure totally bounded carrier satisfy the
-same confidence bound. The diagram event is measurable on the entire ambient
-tuple space by `measurableSet_bottleneck_qTameSampleDiagram_gt`. -/
+/-- For ambient iid draws from a measurable, full-measure, totally bounded carrier,
+the measure of the strict diagram-distance exceedance set is bounded by the missed-cover
+estimate. For a positive sample size and a second-countable Borel metric ambient space,
+`measurableSet_bottleneck_qTameSampleDiagram_gt` gives measurability on the full tuple space. -/
 theorem measure_bottleneck_qTameSampleDiagram_carrier_gt_le
     [MeasurableSpace X] [BorelSpace X] [SecondCountableTopology X]
     (μ : ProbabilityMeasure X) (k : Type v) [Field k]

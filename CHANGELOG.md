@@ -8,6 +8,13 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- The Persistence documentation states the Rips confidence and log-diagram hypotheses,
+  the face enumeration and resolution evaluation requirements, and the prefix barcode
+  coordinates and guarded query contracts. It also specifies the boundary costs, degree-two
+  total persistence loss, and kernel evaluation of Morse diagrams.
+- The source register maps Bjerkevik's rectangle Hom, Hall, matching and sharpness results
+  to their finite bounded Lean counterparts.
+
 - `kernelSuppliedGrades` enumerates the supplied rational α grade table for kernel
   evaluation. `kernelSuppliedGrades_eq_suppliedGrades` identifies it with `suppliedGrades`.
 - `VertexMap.ofFaceImage` and `contiguous_iff_faceImage_union` use the caller's decidable
@@ -2714,12 +2721,12 @@ Published 2026-11-25. [Release notes](https://github.com/uda-lab/tda-lib/release
   `decide +kernel`. See
   [filtered contractions](docs/math/discrete-morse-cancellation.md#filtered-contractions-and-their-composition).
 - Form grade-sublevel homology of filtered based complexes as persistence modules over `ℤ`
-  (`TDA.Persistence.Morse.FilteredHomology`): degree-`p` cycles in grades `≤ t` modulo the
-  boundaries of degree-`p + 1` chains in grades `≤ t`, with no hypothesis on the matrix, and
-  the natural isomorphism `sublevelHomologyIso` of these persistence modules induced by the
-  projection of a filtered contraction, with equal `Module.finrank`, without assuming
-  `D * D = 0`. Fixtures over `ZMod 2` transport the dimensions of the critical complex of the
-  regraded filled triangle to the triangle. See
+  (`TDA.Persistence.Morse.FilteredHomology`): degree-`p` sublevel cycles modulo their
+  intersection with the degree-`p` sublevel boundaries at grade `t`.
+  For a filtered differential all sublevel boundaries lie in the cycles. A filtered contraction
+  induces `sublevelHomologyIso` and equality of `Module.finrank`, even when the original matrix
+  does not square to zero. Fixtures over `ZMod 2` transport the dimensions from the critical
+  complex of a regraded filled triangle to the triangle. See
   [sublevel homology](docs/math/discrete-morse-cancellation.md#sublevel-homology-and-the-induced-isomorphism).
 - Iterate unit cancellation along a supplied pivot schedule
   (`TDA.Persistence.Morse.IteratedCancellation`): `IsPivotSchedule` asks for distinct

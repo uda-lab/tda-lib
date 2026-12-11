@@ -74,7 +74,8 @@ theorem disjoint_cutCell_sdiff_strips (a b : α) {c d : α} (hcd : c ≤ d) :
   have hd : d ∈ q.lower := Cut.lower_of_le (le_max_right _ _) hq'.1
   exact (not_lt_of_ge hcd) (q.lower_lt_upper hd hc)
 
-/-- A split assigns each decorated cut to exactly one child cell. -/
+/-- For `a ≤ e ≤ b`, the cell `cutCell a b` equals the union of `cutCell a e` and
+`cutCell e b`. See `RectangleMeasure.disjoint_cutCell_split` for disjointness. -/
 theorem cutCell_split {a e b : α} (hae : a ≤ e) (heb : e ≤ b) :
     cutCell a b = cutCell a e ∪ cutCell e b := by
   ext q
@@ -153,7 +154,9 @@ theorem rectangleCell_inter (a b c d e f g h : α) :
       rectangleCell (max a e) (min b f) (max c g) (min d h) := by
   simp only [rectangleCell, prod_inter_prod, cutCell_inter]
 
-/-- The disjoint strips in a rectangle difference retain all boundary decorations. -/
+/-- A rectangle difference is the union of four cells with the indicated boundary
+decorations. The cells are pairwise disjoint when the removed rectangle has ordered edge pairs
+`e ≤ f` and `g ≤ h`. Reversed edges can give overlapping cells. -/
 theorem rectangleCell_sdiff (a b c d e f g h : α) :
     rectangleCell a b c d \ rectangleCell e f g h =
       (rectangleCell a (min b e) c d ∪ rectangleCell (max a f) b c d) ∪
