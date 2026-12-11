@@ -42,4 +42,14 @@ theorem measurable_sampleDiagram [MeasurableSpace (Fin n → X)]
     Measurable (fun p : Fin n → X => diagram k p degree) :=
   (continuous_sampleDiagram k degree).measurable
 
+/-- The event that the sample diagram exceeds a fixed bottleneck radius about `D`
+is measurable. -/
+theorem measurableSet_bottleneck_sampleDiagram_gt [MeasurableSpace (Fin n → X)]
+    [OpensMeasurableSpace (Fin n → X)] (k : Type*) [Field k] (degree : ℕ)
+    (D : Diagram ℝ) (a : ℝ≥0∞) :
+    MeasurableSet {p : Fin n → X | a < bottleneck (diagram k p degree) D} := by
+  change MeasurableSet {p : Fin n → X | a < edist (diagram k p degree) D}
+  exact measurableSet_lt measurable_const
+    (measurable_edist_left.comp (measurable_sampleDiagram k degree))
+
 end TDA.Persistence.Cech

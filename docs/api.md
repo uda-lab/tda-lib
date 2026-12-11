@@ -1933,8 +1933,9 @@ source birth's minimum cost to a
 target birth, then the maximum over the source. `finiteUpsetInterleavingBound` is
 the maximum of the two directed costs.
 `finiteUpsetPairCost_le_iff` and `directedFiniteUpsetCost_le_iff` characterize the costs by
-coordinate inequalities. `mem_finiteUpsetSupport_iff` and
-`mem_shiftedFiniteUpsetSupport_iff` describe membership, while
+coordinate inequalities. `isUpperSet_finiteUpsetSupport` gives upward closure for every
+finite birth family. `mem_finiteUpsetSupport_iff` and `mem_shiftedFiniteUpsetSupport_iff`
+describe membership, while
 `finiteUpsetInterleavingBound_le_iff_supports` characterizes the symmetric bound by the two
 support inclusions. Over a field, `finiteUpsetCoordinateInterleaving_iff` identifies an
 interleaving at `r` with this bound being at most `r`; applying the iff at the bound gives an
@@ -2291,6 +2292,12 @@ For clients (#1252): `RealBarcode.realization_unique` is the real-line counterpa
 one module are equal, and `RealBarcode.diagram_eq_of_realize_iso` is the case of two
 realizations. Positivity excludes endpoint pairs with empty support.
 `barcode_decomposition_unique` asks for finite-dimensional fibers of the decomposed module.
+`barcode_decomposition_unique_of_iso` takes two isomorphisms from the same
+module to finite barcode realizations and obtains the fiber dimensions from the first
+isomorphism. The resulting equality is equality of occurrence multisets.
+`barcodeRankInteger_eq_zero_of_invalid` gives zero for every pair of integer indices
+outside `0 ≤ i ≤ j < N`. The left sentinel at `i = -1` and right sentinel at `j = N`
+are also available as simplification lemmas.
 `RealIntervalDecomposition.exists_interval_decomposition` gives existence for pointwise
 finite-dimensional real modules, and `scalar_crossing_card_eq_of_iso_of_le` proves that
 their crossing multiplicities are isomorphism invariants. `BarcodeUniquenessClientExamples`
@@ -2333,13 +2340,22 @@ adjacent commuting squares to all structure maps. Supplied bases give genuine
 natural coordinate isomorphisms, basis-independent barcodes, and the existing
 finite decomposition. Mutually inverse matrix morphisms give a natural isomorphism
 (`MatrixSequence.Hom.isoOfInverse`) and equal barcodes
-(`MatrixSequence.barcode_eq_of_inverse_homs`); `MatrixSequenceClientExamples` is a
-downstream regression fixture (#1263). A zero-initial padded sequence can also be extended
-across an explicit real critical grid, retaining its original endpoint values and a
-constant final cell. The finite-line path and explicit matrix composite data
-execute over concrete coefficient operations, including ℚ and F₂; see
-[chronological finite computation](math/finite-line-computation.md) for the
-composition order, empty cases and proof boundaries. Supplied-basis, real-grid
+(`MatrixSequence.barcode_eq_of_inverse_homs`). Over a commutative ring,
+`MatrixSequence.conjugate A P Q` keeps the stage dimensions and replaces each adjacent
+transition by `P j * A.step i j h * Q i`. Over a field, `MatrixSequence.barcode_conjugate`
+gives the same barcode when `Q i * P i = 1` and `P i * Q i = 1` at every stage.
+`MatrixSequence.barcode_ofBases_eq_rankBarcode` identifies the barcode in supplied finite
+bases with the module's rank barcode, using the bases for the required fiber instances.
+`MatrixSequenceClientExamples` exercises a rational shear and supplied finite bases.
+For a sequence on `Fin (n + 1)` over a field, `MatrixSequence.positiveStageBarcode` gives the
+rank barcode of the stages indexed by the successor embedding `Fin n ↪o Fin (n + 1)`.
+`MatrixSequence.realDiagram_eq_ofIndexBars_positiveStageBarcode` relabels that barcode
+along a real critical grid `c : Fin n ↪o ℝ` via `ofIndexBars c c.strictMono`.
+A zero-initial padded sequence can also be extended across an explicit real critical grid,
+retaining its original endpoint values and a constant final cell. The finite-line path and
+explicit matrix composite data execute over concrete coefficient operations, including ℚ and F₂.
+See [chronological finite computation](math/finite-line-computation.md) for the composition order,
+empty cases and proof boundaries. Supplied-basis, real-grid
 and decomposition contracts are described in
 [finite representations](math/finite-representations.md); no executable barcode
 extraction is asserted.
@@ -4492,6 +4508,9 @@ every degree, including for empty samples and coincident labelled points.
 sup topology (`OpensMeasurableSpace`), and the Borel σ-algebra of the same bottleneck metric
 used for Rips diagrams. This applies to the product σ-algebra, for example, when the
 ambient space is second countable and its measurable sets include its open sets.
+With the same sample σ-algebra, `Cech.measurableSet_bottleneck_sampleDiagram_gt`
+gives measurability of the event `a < bottleneck (Cech.diagram k p degree) D`
+for a fixed diagram `D : Diagram ℝ` and threshold `a : ℝ≥0∞`.
 `CechClientExamples.fairCoin_sampleDiagram_law` pushes a fair coin forward to the two
 distinct degree-zero diagrams of the samples `(0, 0)` and `(0, 2)` on the real line.
 
@@ -4588,7 +4607,10 @@ matching/transport optima agree and are attained; empty formulas, occurrence rei
 and p=1 compatibility are included. `FinitePMatchingCostLaws` proves sharp rooted
 composition, self cost, symmetry, triangle inequality and positive-lifetime separation
 by value-preserving occurrence equivalences. `FinitePBoundaryTransportLaws` transfers
-these laws to the real-plan optimum. `FinitePMatchingCostBottleneck` bounds finite-part
+these laws to the real-plan optimum. For `p ≥ 1` and `D E : Diagram ℝ`,
+`Diagram.finitePBoundaryTransportCost p D E` applies the rooted boundary transport cost to
+the coordinate projections of `D.finiteOccurrences` and `E.finiteOccurrences`, retaining
+repeated finite bars. `FinitePMatchingCostBottleneck` bounds finite-part
 real-p matching and boundary transport by N^(1/p) times a finite full bottleneck,
 where N counts both finite occurrence sets. Explicit radius and cardinality-budget forms
 are included. `FinitePFilterStability` applies these bounds to sublevel diagrams

@@ -158,12 +158,9 @@ example {Ω : Type*} [MeasurableSpace Ω] {m l : ℕ} [NeZero m] [NeZero l]
     MeasurableSet E ∧ 1 - δ ≤ μ Eᶜ := by
   let D := TDA.Persistence.Cech.diagram ℚ q n
   intro E
-  have hsample : Measurable (fun ω => TDA.Persistence.Cech.diagram ℚ (P ω) n) :=
-    (TDA.Persistence.Cech.measurable_sampleDiagram ℚ n).comp (Measurable.of_eval hP)
-  have hE : MeasurableSet E := by
-    change MeasurableSet {ω | ENNReal.ofReal r <
-      edist (TDA.Persistence.Cech.diagram ℚ (P ω) n) D}
-    exact measurableSet_lt measurable_const (measurable_edist_left.comp hsample)
+  have hE : MeasurableSet E :=
+    (TDA.Persistence.Cech.measurableSet_bottleneck_sampleDiagram_gt
+      ℚ n D (ENNReal.ofReal r)).preimage (Measurable.of_eval hP)
   have hsub : E ⊆ {ω | r < Metric.hausdorffDist (Set.range (P ω)) (Set.range q)} := by
     intro ω hω
     change ENNReal.ofReal r < bottleneck (TDA.Persistence.Cech.diagram ℚ (P ω) n) D at hω

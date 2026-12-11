@@ -73,10 +73,6 @@ example :
     IsUpperSet Q ∧
       (∀ p ∈ finiteUpsetSupport twoBirths, CoordinateShift.translation 1 p ∈ Q) ∧
       (∀ p ∈ finiteUpsetSupport middleBirth, CoordinateShift.translation 1 p ∈ Q) := by
-  have upper {m : ℕ} (f : Fin m → Fin 2 → ℝ) : IsUpperSet (finiteUpsetSupport f) := by
-    intro p q hpq hp
-    obtain ⟨i, hi⟩ := (mem_finiteUpsetSupport_iff f p).1 hp
-    exact (mem_finiteUpsetSupport_iff f q).2 ⟨i, hi.trans hpq⟩
   have shift_le (p : Fin 2 → ℝ) : p ≤ CoordinateShift.translation 1 p := by
     intro i
     simp [CoordinateShift.translation_apply]
@@ -94,9 +90,10 @@ example :
       fin_cases j <;> norm_num [twoBirths, middleBirth, CoordinateShift.translation_apply]
   obtain ⟨hfg, hgf⟩ := (finiteUpsetInterleavingBound_le_iff_supports
     (by decide) (by decide) 1 twoBirths middleBirth).1 hbound
-  exact ⟨(upper _).inter (upper _),
-    fun p hp => ⟨upper _ (shift_le p) hp, hfg p hp⟩,
-    fun p hp => ⟨hgf p hp, upper _ (shift_le p) hp⟩⟩
+  have hf := isUpperSet_finiteUpsetSupport twoBirths
+  have hg := isUpperSet_finiteUpsetSupport middleBirth
+  exact ⟨hf.inter hg, fun p hp => ⟨hf (shift_le p) hp, hfg p hp⟩,
+    fun p hp => ⟨hgf p hp, hg (shift_le p) hp⟩⟩
 
 /-- Two nonempty presentations of different sizes have cost and distance zero in dimension zero. -/
 example (f : Fin 2 → Fin 0 → ℝ) (g : Fin 1 → Fin 0 → ℝ) :

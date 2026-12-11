@@ -389,6 +389,13 @@ theorem barcodeRankInteger_nat {N : ℕ} {k : Type u} [Field k]
   have h : 0 ≤ (i : ℤ) ∧ (i : ℤ) ≤ (j : ℤ) ∧ (j : ℤ) < (N : ℤ) := by omega
   simp [barcodeRankInteger, h, rank_barcodeMap]
 
+/-- The integer rank table vanishes outside the valid ordered pairs. -/
+theorem barcodeRankInteger_eq_zero_of_invalid {N : ℕ} {k : Type u} [Field k]
+    (B : Multiset (FiniteInterval N)) {i j : ℤ}
+    (h : ¬ (0 ≤ i ∧ i ≤ j ∧ j < (N : ℤ))) :
+    barcodeRankInteger (k := k) B i j = 0 := by
+  simp [barcodeRankInteger, h]
+
 /-- Negative indices are the explicit left boundary sentinel. -/
 @[simp] theorem barcodeRankInteger_neg_one {N : ℕ} {k : Type u} [Field k]
     (B : Multiset (FiniteInterval N)) (j : ℤ) :
