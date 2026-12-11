@@ -17,11 +17,13 @@ oracle `componentCountOracle ⊤` for `n ≥ 1`. This oracle is the integral ove
 Both expectations tend to `∑_{k ≥ 1} 1 / k ^ 3 = ζ(3)` as `n → ∞`, written with a natural-number
 index as `∑' k : ℕ, 1 / ((k : ℝ) + 1) ^ 3`.
 
-Write `Iₙ,ₖ = integratedTreeComponentCount n k` for the integral over `p ∈ [0,1]` of the
-expected number of `k`-vertex tree components and `C(A, K) = nonTreeComponentConstant A K`.
-Splitting the threshold interval at `p = A / n` and using the compact-interval bound on
-`[0, A / n]` and the exponential tail on `[A / n, 1]`, for every real `A` with `40 ≤ A ≤ n` and
-every natural number `K`:
+For natural numbers `n` and `k`, write `Iₙ,ₖ = integratedTreeComponentCount n k` for the
+integral of `expectedTreeComponentCount n k` over `p ∈ [0,1]`. For `k ≥ 1`, this integrates
+the expected number of `k`-vertex tree components in the threshold graph of the complete graph
+on `n` vertices. Let `C(A, K) = nonTreeComponentConstant A K`. Splitting the threshold
+interval at `p = A / n` and using the compact-interval bound on `[0, A / n]` and the exponential
+tail on `[A / n, 1]` gives the following bounds for every real `A` with `40 ≤ A ≤ n` and every
+natural number `K`.
 
 * `|componentCountOracle ⊤ - ∑_{1 ≤ k ≤ n} Iₙ,ₖ| ≤ A (1 + C(A, K)) / n + A / (K + 1)
   + 6 e exp (-A / 3)`; the left side is the absolute value of the integral over `p ∈ [0,1]` of
