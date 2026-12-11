@@ -77,15 +77,17 @@ The ordinary pre-push gate may use the opt-in remote executor defined in
 `docs/orchestration.md`; the local gate remains the default, stable/release validation remains
 local, and hosted `check` on the evaluated PR head remains authoritative for merge.
 
-Before pushing implementation changes run `scripts/check.sh --incremental` (the pre-push
-hook runs it). It re-runs every textual guard and the Lake build, and re-audits axioms,
-coverage and Comparator for every result whose content-hashed inputs have no recorded local
-pass; whenever it cannot establish that, it runs the full gate. It is feedback, not merge
-evidence: its output never reads `CHECK OK`. The full gate (`scripts/check.sh`) runs in
-hosted CI as job `check` on the evaluated PR head, and `check` success on that head remains
-the merge requirement. Record the hosted run (URL, evaluated head, `CHECK OK`, audit and
-coverage summary lines) in the PR. Stable promotions and release audits run the full local
-gate `scripts/check.sh --stable` in addition.
+Before pushing implementation changes run `scripts/check.sh --incremental`. The pre-push
+hook selects this gate for ordinary build-relevant changes. The incremental gate reruns
+the textual guards and the Lake build. It reuses audit, coverage and Comparator results
+when its content-hash checks establish a prior pass. It falls back to the full gate
+when it cannot determine which results are reusable.
+
+Hosted CI's `check` job runs the full gate (`scripts/check.sh`) for build-relevant PRs.
+Require `check` success on the evaluated head for every PR. Record the hosted run URL
+and evaluated head in the PR, including `CHECK OK` and the audit and coverage summaries
+when the full gate runs. Stable promotions and release audits also run the full local
+gate (`scripts/check.sh --stable`).
 
 For prose-only changes, use focused patch, link, consistency and whitespace checks plus the
 existing textual guards; let workflow change detection select the hosted build steps. Do not
@@ -142,8 +144,8 @@ natural home when the import direction permits; a second use does not by itself 
 helper to public API, and no broad refactor is implied. A public theorem in an internal
 namespace is still pinned in its area's `scripts/print_axioms/<Area>.lean`.
 Theory APIs may be noncomputable; executable verified algorithms have their own contracts.
-The repository stays private until roadmap preparation is complete; publication is a
-maintainer decision under the owner's standing authorization. English is used for tracked artifacts.
+Repository publication is a maintainer decision under the owner's standing authorization.
+English is used for tracked artifacts.
 
 Canonical skills live in `.agents/skills/`; compatibility links for harnesses that read another
 directory point here. Use the shared guarded commands regardless of harness hook activation, as

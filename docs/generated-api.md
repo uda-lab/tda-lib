@@ -35,8 +35,3 @@ Verify the artifact and access before adding the link. If its commit differs fro
 this site's commit, label it **older/different-revision API snapshot**, never
 "current API". A missing, expired or unverified artifact remains unavailable.
 Do not construct a public API URL from an assumed hosting convention.
-The existing CI artifact, when present and accessible, is temporary: the
-workflow requests seven-day retention, and the actual artifact's expiry must
-be checked. It is not a permanent API address. No site size, compressed archive
-size or fresh validation result is claimed until the corresponding files have
-been inspected.
