@@ -19,7 +19,8 @@ The positive-log grid of f is the increasing enumeration of the finite set
 {log c | c a critical value of f with c > 0}. Nonpositive critical values, in particular the
 vertex value 0 of Rips and Čech filters, are excluded, since their logarithm is undefined.
 The log-scale diagram `logDgm k f n` is the module diagram of the log-scale module on this
-grid, over a field k. It is defined for every filter and degree. It represents the module
+grid, over a field k. It is defined and positive for every finite filter and degree
+(`logDgm_isPositive`). It represents the module
 only when the module is constructible on the grid, which is proved below for n ≥ 1 under
 positivity off vertices.
 
@@ -184,7 +185,7 @@ These are `triangle_cech_dgm_zero`, `triangle_cech_dgm_one`, `triangle_rips_dgm_
 and `triangle_rips_dgm_one`. The Rips degree-1 pivot pair is `(√5, √5)` and is removed
 by the diagonal filter, as recorded by `triangle_rips_pair_diagonal`. At log scale in
 degree 1, `triangle_cech_logDgm_one` gives `{(½ log (5/4), log (5/4))}`, while
-`triangle_rips_logDgm_one` gives the empty diagram. No degree-0 log-scale statement is made.
+`triangle_rips_logDgm_one` gives the empty diagram.
 
 With Rips first and Čech second, the exact bottleneck values are `√5/2` in degree 0 at
 radius scale (`triangle_bottleneck_zero`), `(5/4 − √5/2)/2` in degree 1 at radius scale
@@ -245,8 +246,9 @@ from the library's common-translation matching construction.
 
 ## Scope
 
-Degree 0 at log scale is not treated beyond the obstruction; it needs extended-real indexing
-or a lower truncation. No degree-0 log-scale identity, diagram or bottleneck value is stated.
+The degree-zero log diagram samples the log module on the positive-log grid. A nonpositive
+singleton grade prevents the module from being realized by that finite-grid diagram.
+The module-level sandwich bound `realInterleavingDistance_log_le` applies in every degree.
 For `1 ≤ n` and `PositiveOnEdges f`, the identity
 `(logDgm k f n).map expEmb = dgm k f n` gives the radius-level diagram by applying the
 order embedding `exp` to the log-scale diagram. The embedding is used in this direction

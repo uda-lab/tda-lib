@@ -6,8 +6,9 @@ import Mathlib.Topology.Instances.NNReal.Lemmas
 
 For right-continuous finite-constructible modules with finite-dimensional critical
 fibers, the finite barcode isometry and an optimal occurrence matching attain every
-finite interleaving-distance bound. Consequently the admissible parameters form a
-closed ray, and distance zero is equivalent to a natural isomorphism.
+finite interleaving-distance bound. The set of admissible finite parameters is
+`Set.Ici (realInterleavingDistance M N).toNNReal` at finite distance and empty at
+infinite distance. Both sets are closed. Distance zero is equivalent to a natural isomorphism.
 
 This is the one-dimensional finite-constructible case of Lesnick's closure theorem
 (arXiv:1106.5305v4, Theorem 6.1 and Remark 6.3). It does not assert closure for general

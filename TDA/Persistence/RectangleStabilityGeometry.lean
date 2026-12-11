@@ -450,8 +450,10 @@ private theorem sum_reverse_decorated {ι : Type*} [Fintype ι] [DecidableEq ι]
       (Finset.mem_univ j)).symm
   cases hpr : pr j <;> cases hps : ps j <;> simp_all; omega
 
-/-- Numeric part of the α argument: among `2n` endpoints, one can lag by at
-most `(2n−1)δ` if every other endpoint advances by at most `δ`. -/
+/-- The preorder `alphaLE R S` gives the endpoint-sum inequality
+`alphaValue R ≤ alphaValue S`. With the forward bounds `endpoint S i ≤ endpoint R i + δ`
+at every endpoint, the sum comparison and the bounds at the remaining endpoints give
+the reverse bound `endpoint R j ≤ endpoint S j + (2n−1)δ` at the selected endpoint `j`. -/
 theorem reverse_value_of_alphaLE {n : ℕ} (R S : Rectangle n) (δ : ℝ)
     (hf : ∀ j, endpoint S j ≤ endpoint R j + δ)
     (ha : alphaLE R S) (j : Fin n × Bool) :

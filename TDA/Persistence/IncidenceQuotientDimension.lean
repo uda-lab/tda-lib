@@ -184,8 +184,9 @@ theorem isFiniteLength_of_finiteDimensional
   exact (isFiniteLength_iff_isNoetherian_isArtinian (R := C) (M := M)).2
     ⟨inferInstance, inferInstance⟩
 
-/-- Each actual vertex module is one-dimensional over the field after restriction
-along the existing quotient scalar action. -/
+/-- Each actual strict-vertex module is finite-dimensional over the field after scalar
+restriction. The isomorphism `IncidenceQuotientSimple.rightVertexModule_restrictKIso`
+with the field gives dimension one. -/
 theorem rightVertexModule_finiteDimensional (v : StrictVertex S) :
     FiniteDimensional k
       (restrictRightQuotientModule (k := k) (S := S)

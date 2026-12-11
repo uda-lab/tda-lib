@@ -165,8 +165,7 @@ theorem zero_weight_logScale_consumers {V X : Type} [LinearOrder V] [Fintype V]
 /-! ## (F5) Degree-zero negative control -/
 
 /-- In degree zero, the two-point log-scale modules are not constructible on their positive-log
-grids. Thus `logDgm` does not represent the log-scale module there, and no `log 2` consumer is
-available in degree zero. -/
+grids. The degree-zero diagrams sample these modules at the grid points. -/
 theorem degree_zero_not_constructible :
     ¬ IsConstructible (logGrid (Rips.filter TwoPoints.metric))
         (logModule (ZMod 2) (Rips.filter TwoPoints.metric) 0) ∧

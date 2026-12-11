@@ -80,13 +80,10 @@ Birth zero compares the images directly, without forming a predecessor.
 The [canonical epi embedding](finite-epi-matching.md) goes from target
 occurrences back to source occurrences. It preserves birth and matches equal
 ordinals in each birth group, ordered by descending death and original index.
-For a target occurrence `J` and its source `I`,
-`epiEmbedding_death_bounds_of_kernelTrivial` proves
-
-```text
-birth(I) = birth(J),
-death(J) ≤ death(I) ≤ thetaPlus(death(J)).
-```
+For a target occurrence `J` and its source `I`, componentwise surjectivity gives
+`birth(I) = birth(J)` by `FiniteBarcode.epiEmbedding_birth`.
+`FiniteBarcode.epiEmbedding_death_bounds_of_kernelTrivial` gives
+`death(J) ≤ death(I) ≤ thetaPlus(death(J))`.
 
 At a finite target death `d`, if the source survived `theta(d)`, its ordinal
 would lie below the translated source survival count. The target ordinal lies

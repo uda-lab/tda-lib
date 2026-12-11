@@ -22,7 +22,12 @@ declarations that settle it; the sections that follow state the exact hypotheses
 | q-tame inputs | `PModule.QTame` (one parameter), `PModule.CoordQTame` (several) | strictness in every coordinate; erosion test domains unchanged |
 | Decide erosion for concrete data | `F2GridRep.runErosion`, `F2GridRep.runErosion_eq_pass_certificate`, `F2GridRep.runErosion_eq_fail_certificate` | valid F₂ grid representations and a rational radius; certifies their grid Kan extensions |
 | Decide erosion for two rationally graded complexes | `RatGradedInput.runErosion`, `RatGradedInput.runErosion_eq_pass_certificate`, `RatGradedInput.runErosion_eq_fail`, `RatGradedInput.runErosion_eq_fail_certificate` | valid inputs, one degree, F₂, a rational radius; certifies the actual homology modules |
-| Persistent homology of finite graded complexes | `finiteSimplicialHomology_rankErosion`, `rankErosionDistance_finiteSimplicialHomology_le_supGradeError`, `finiteSimplicialHomology_rankErosion_failure_certificate` | grade-error bounds; exact values for four tetrahedron-boundary comparisons |
+| Finite graded homology | [Bounds and exact comparisons][finite-graded-erosion] | Grade errors |
+
+[finite-graded-erosion]: #finite-graded-simplicial-homology
+
+For two uniform scalings of the tetrahedron-boundary module, use
+`RankResolutionDegreeTwoSimplicial.eRankErosionDistance_scaledHomology_const`.
 
 [What is not provided](#what-is-not-provided) lists what is not supplied.
 

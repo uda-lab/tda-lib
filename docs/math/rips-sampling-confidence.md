@@ -37,16 +37,12 @@ The confidence estimate is
  \le |C|(1-\beta)^n.
 \]
 
-The probability is taken under `iidMeasure μ n`. The formal inequality uses
-extended nonnegative reals, so all measures and finite products have their
-ordinary probability interpretation without converting infinite values to zero.
+The inequality bounds the `iidMeasure μ n` measure of the strict exceedance set by
+the missed-cover estimate. The bound is expressed in `ℝ≥0∞`.
 
-An ambient formulation starts with a Borel probability measure on a separable
-metric space and assumes its support is compact. The support has full measure,
-and restriction to its subtype gives a probability law with the same ambient
-pushforward. Almost every tuple lies in the support. The ambient separability
-condition supplies the conull-support fact; compactness of the support by itself
-is not used as a substitute for that fact in an arbitrary metric space.
+The compact-support formulation starts with a Borel probability measure on a
+second-countable metric space and assumes its support is compact. Second countability
+gives full measure of the support, so almost every tuple lies in it.
 
 ## Proof and measurability
 
@@ -60,20 +56,20 @@ go first to a cover center and then to a draw in its ball. Since the sample lies
 in `K`, its Hausdorff distance from `K` is at most `r`. The existing q-tame Rips
 Hausdorff theorem gives the factor-two diagram bound.
 
-The actual diagram-distance event is measurable independently of this inclusion.
-The locally finite bottleneck distance satisfies symmetry and the triangle
-inequality, obtained by reversing and composing occurrence matchings. It defines
-an extended pseudometric because endpoint decorations are ignored by the cost.
-The sample-diagram map is two-Lipschitz for the tuple maximum metric, hence
-continuous; distance to the fixed target diagram is consequently measurable.
+For a Borel metric ambient space with second-countable topology, the finite
+product σ-algebra is the Borel σ-algebra of the tuple topology.
+The sample-diagram map is two-Lipschitz for the tuple maximum metric and the
+locally finite diagram's extended bottleneck pseudometric. Distance to a fixed target
+diagram is continuous, so its strict exceedance set is measurable on the full
+tuple space by `measurableSet_bottleneck_qTameSampleDiagram_gt`.
 
 ## Applying the Lean API
 
 Import `TDA.Persistence.RipsSamplingConfidence`; the declarations below are in
-`TDA.Persistence.Rips`. Both probability theorems require a Borel measurable
-structure and second-countable topology on the metric input type. The statements
-named below take an auxiliary `LinearOrder` on that type, with any relation to the
-metric. On a type with no order, such as a Euclidean space, use
+`TDA.Persistence.Rips`. All three bounds use `[MetricSpace X] [MeasurableSpace X]
+[BorelSpace X] [SecondCountableTopology X]`, a coefficient field and a finite nonempty
+center index type. The ordered theorems and the general measurability theorem also take
+an auxiliary `[LinearOrder X]` independent of the metric. For order-free diagram bounds, use
 `measure_bottleneck_qTameSampleDiagramOrderFree_gt_le`,
 `measure_bottleneck_qTameSampleDiagramOrderFree_carrier_gt_le` and
 `measure_bottleneck_qTameSampleDiagramOrderFree_support_gt_le`: they state the same
@@ -83,15 +79,19 @@ which equal the ordered diagrams for every supplied order
 
 - For samples whose type `X` is the whole carrier, use
   `measure_bottleneck_qTameSampleDiagram_gt_le`. Supply nonemptiness of `X` and
-  `TotallyBounded (Set.univ : Set X)`; the centers have type `c : C → X`.
+  `TotallyBounded (Set.univ : Set X)`. The centers have type `c : C → X`.
+- For ambient samples compared with a specified carrier, use
+  `measure_bottleneck_qTameSampleDiagram_carrier_gt_le`. Supply `[Nonempty K]` and
+  `TotallyBounded (Set.univ : Set K)` on the subtype, and supply `MeasurableSet K`
+  and `(μ : Measure X) K = 1`. The centers have type `c : C → K`.
 - For ambient samples compared with their compact support, use
   `measure_bottleneck_qTameSampleDiagram_support_gt_le`. Supply compactness of
   `(μ : Measure X).support`; the centers have type
   `c : C → (μ : Measure X).support`. The theorem supplies the support's
   full-measure fact internally.
 
-In either route, `C` is a finite nonempty index type. The caller provides
-`0 < n`, the degree, `0 < r`, and the condition that every carrier point is
+In all three routes, the caller provides `0 < n`, the degree, `0 < r`, and the
+condition that every carrier point is
 at distance strictly less than `r/2` from some center. The minimum ball probability
 in the bound is `TDA.Probability.finiteCoverMass` for those balls.
 See the [theorem headers](../../TDA/Persistence/RipsSamplingConfidence.lean)

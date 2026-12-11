@@ -9,15 +9,14 @@ Regression fixtures for #1270, family 8 of the downstream-use audit (#1207). Eac
 written as a downstream client writes it: the file opens no scope and declares no instance.
 
 * A `C¹` family of real filters on a finite complex whose face order is constant on an open
-  set: the squared total persistence of its degree-`p` diagram is `C¹` near every parameter
+  set: degree-two total persistence of its degree-`p` diagram is `C¹` near every parameter
   of that set.
-* The squared total persistence of an ordered presentation is the sum of the squared
-  endpoint differences.
+* Degree-two total persistence sums the squared lengths of the finite bars.
 -/
 
 namespace TDA.Persistence.TotalPersistenceLossClientExamples
 
-/-- The squared total persistence of a `C¹` filter family with constant face order is `C¹`
+/-- The degree-two total persistence of a `C¹` filter family with constant face order is `C¹`
 near the base parameter. -/
 theorem squaredTotalPersistence_c1_near {m : ℕ} {K : PreAbstractSimplicialComplex (Fin m)}
     [Fintype (TDA.Simplicial.TotalFace K)] (k : Type) [Field k]
@@ -32,7 +31,8 @@ theorem squaredTotalPersistence_c1_near {m : ℕ} {K : PreAbstractSimplicialComp
   exact TDA.Persistence.sublevelDiagramScalarLoss_c1_neighborhood k F e p hU hx₀ hF hord _
     (TDA.Persistence.totalPersistence_c1ThroughAllRepresentatives (by decide) (by decide) _)
 
-/-- The squared total persistence of an ordered presentation. -/
+/-- The degree-two total persistence of an ordered presentation is the sum of the squared
+finite endpoint differences. -/
 theorem squaredTotalPersistence_orderedQ (m n : ℕ)
     (z : TDA.Persistence.DiagramCoordinates m n) :
     (TDA.Persistence.orderedQ m n z).totalPersistence 2 =
