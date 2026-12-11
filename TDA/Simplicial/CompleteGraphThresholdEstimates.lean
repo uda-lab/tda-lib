@@ -109,16 +109,20 @@ theorem integral_thresholdComponentExcess_top_le_exp [Fintype V]
   (integral_thresholdComponentExcess_top_le_sum hp).trans
     (sum_filter_choose_mul_treeCount_mul_pow_le_exp _ hp hx)
 
-/-- **Uniform threshold tail, normalized.** For a nonempty finite vertex type `V` with `n`
-vertices, `p ∈ [0,1]` and `40 ≤ n p`, the expected threshold component excess of the complete
-graph divided by `n` lies between `0` and `2 * exp 1 * exp (-(n p) / 3)`. -/
-theorem integral_thresholdComponentExcess_top_div_card_mem_Icc [Fintype V] [Nonempty V]
+/-- **Uniform threshold tail, normalized.** Give the edges of the complete graph on a finite
+vertex type `V` independent uniform `[0,1]` weights. For `p ∈ [0,1]` and `40 ≤ n p`, where `n`
+is the vertex count, the expected threshold component excess divided by `n` belongs to
+`[0, 2 * exp 1 * exp (-(n p) / 3)]`. The threshold bound forces `n > 0`. -/
+theorem integral_thresholdComponentExcess_top_div_card_mem_Icc [Fintype V]
     [Fintype (⊤ : SimpleGraph V).edgeSet] {p : ℝ} (hp : p ∈ Set.Icc (0 : ℝ) 1)
     (hx : 40 ≤ (Fintype.card V : ℝ) * p) :
     (∫ ω, thresholdComponentExcess (⊤ : SimpleGraph V) ω p
         ∂uniformWeightMeasure (⊤ : SimpleGraph V).edgeSet) / (Fintype.card V : ℝ) ∈
       Set.Icc (0 : ℝ) (2 * Real.exp 1 * Real.exp (-((Fintype.card V : ℝ) * p) / 3)) := by
-  have hn : (0 : ℝ) < Fintype.card V := Nat.cast_pos.2 Fintype.card_pos
+  have hn : (0 : ℝ) < Fintype.card V :=
+    lt_of_lt_of_le (by norm_num)
+      (hx.trans (mul_le_of_le_one_right (Nat.cast_nonneg _) hp.2))
+  have : Nonempty V := Fintype.card_pos_iff.1 (Nat.cast_pos.1 hn)
   refine ⟨div_nonneg (integral_thresholdComponentExcess_nonneg _ p) hn.le, ?_⟩
   rw [div_le_iff₀ hn]
   have h := integral_thresholdComponentExcess_top_le_exp hp hx

@@ -1,4 +1,4 @@
-import TDA.Simplicial.GraphKruskalMST
+import TDA.Simplicial
 
 set_option autoImplicit false
 
@@ -200,6 +200,21 @@ theorem triangle_1_1_2
     exact triangleKruskalBarcodePoints
   · rw [kruskalGraph_weight_eq_accepted_sum, triangleAcceptedWeightMultiset]
     norm_num
+
+example :
+    Module.finrank ℚ
+      (simplicialHomology
+        (Geometry.AbstractSimplicialComplex.ofSimpleGraph
+          triangleGraph).toPreAbstractSimplicialComplex ℚ 0) = 1 := by
+  rw [← complex_eq_mathlib_ofSimpleGraph, finrank_homology_eq_natCard_connectedComponent]
+  exact connectedComponentNatCardEqOne triangleGraph triangleGraph_connected
+
+example :
+    letI : Fintype (TotalFace (complex triangleGraph)) := Fintype.ofFinite _
+    Diagram.totalPersistence 1
+      (dgm ℝ (edgeSetWeightFilter triangleGraph triangleWeight triangleWeight_nonneg) 0) = 2 :=
+  letI : Fintype (TotalFace (complex triangleGraph)) := Fintype.ofFinite _
+  triangle_1_1_2.2.1.trans triangle_1_1_2.2.2
 
 end
 end TDA.Simplicial.Graph.Examples.Triangle

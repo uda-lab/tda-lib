@@ -1,4 +1,4 @@
-import TDA.Simplicial.CompleteGraphThresholdEstimates
+import TDA.Simplicial
 
 set_option autoImplicit false
 
@@ -69,5 +69,35 @@ example [Fintype (⊤ : SimpleGraph (Fin 2)).edgeSet] :
       Nat.choose]
     norm_num
   linarith
+
+example {V : Type*} [Fintype V] [Fintype (⊤ : SimpleGraph V).edgeSet]
+    {p : ℝ} (hp : p ∈ Set.Icc (0 : ℝ) 1) (hx : 40 ≤ (Fintype.card V : ℝ) * p) :
+    (∫ ω, thresholdComponentExcess (⊤ : SimpleGraph V) ω p
+        ∂uniformWeightMeasure (⊤ : SimpleGraph V).edgeSet) / (Fintype.card V : ℝ) ∈
+      Set.Icc (0 : ℝ) (2 * Real.exp 1 * Real.exp (-((Fintype.card V : ℝ) * p) / 3)) :=
+  integral_thresholdComponentExcess_top_div_card_mem_Icc hp hx
+
+example :
+    (∫ p : ℝ in (1 / 2)..1, ∫ ω, thresholdComponentExcess (⊤ : SimpleGraph (Fin 100)) ω p
+        ∂uniformWeightMeasure (⊤ : SimpleGraph (Fin 100)).edgeSet) ≤
+      6 * Real.exp 1 * Real.exp (-(50 : ℝ) / 3) := by
+  let G : SimpleGraph (Fin 100) := ⊤
+  calc
+    _ ≤ ∫ p : ℝ in (1 / 2)..1, 2 * Real.exp 1 * (100 : ℝ) * Real.exp (-(100 * p) / 3) := by
+      refine intervalIntegral.integral_mono_on (by norm_num)
+        (intervalIntegrable_integral_thresholdComponentExcess G (by norm_num) (by norm_num) le_rfl)
+        (Continuous.intervalIntegrable (by fun_prop) _ _) ?_
+      intro p hp
+      have hp01 : p ∈ Set.Icc (0 : ℝ) 1 := ⟨by linarith [hp.1], hp.2⟩
+      have hx : 40 ≤ (Fintype.card (Fin 100) : ℝ) * p := by
+        norm_num only [Fintype.card_fin, Nat.cast_ofNat]
+        linarith [hp.1]
+      have h := (integral_thresholdComponentExcess_top_div_card_mem_Icc hp01 hx).2
+      norm_num only [Fintype.card_fin, Nat.cast_ofNat] at h
+      simpa only [mul_assoc, mul_left_comm, mul_comm] using
+        (div_le_iff₀ (by norm_num : (0 : ℝ) < 100)).mp h
+    _ ≤ _ := by
+      convert intervalIntegral_exp_tail_le 100 (1 / 2) using 1
+      norm_num
 
 end TDA.Simplicial.Graph.Examples

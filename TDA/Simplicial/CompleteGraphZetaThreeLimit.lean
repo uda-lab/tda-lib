@@ -12,9 +12,9 @@ Let each edge of the complete graph on `n` vertices carry an independent uniform
 (`uniformWeightMeasure` on the edge subtype of `⊤ : SimpleGraph (Fin n)`). The expected weight
 of Kruskal's minimum spanning tree and the expected sum of the finite degree-zero lifetimes of
 the edge-weight filtration (on the weights clamped to `[0,1]`) both equal the component-count
-oracle `componentCountOracle ⊤`, the integral over the threshold `p ∈ [0,1]` of the expected
-number of connected components of the threshold graph minus one. This file proves that the
-common value tends to `∑_{k ≥ 1} 1 / k ^ 3 = ζ(3)` as `n → ∞`, written with a natural-number
+oracle `componentCountOracle ⊤` for `n ≥ 1`. This oracle is the integral over the threshold
+`p ∈ [0,1]` of the expected number of connected components of the threshold graph minus one.
+Both expectations tend to `∑_{k ≥ 1} 1 / k ^ 3 = ζ(3)` as `n → ∞`, written with a natural-number
 index as `∑' k : ℕ, 1 / ((k : ℝ) + 1) ^ 3`.
 
 Write `Iₙ,ₖ = integratedTreeComponentCount n k` for the integral over `p ∈ [0,1]` of the
@@ -28,9 +28,11 @@ every natural number `K`:
   the expected number of non-tree components minus one;
 * `∑_{K < k ≤ n} Iₙ,ₖ ≤ A / (K + 1) + 6 e exp (-A / 3)`.
 
-Choosing `A` large, then `K` large, then letting `n → ∞` with `A` and `K` fixed, both
-quantities tend to zero, and with `Iₙ,ₖ → 1 / k ^ 3` for each fixed `k` and the convergence of
-`∑ 1 / k ^ 3` the limit follows. No estimate is a hypothesis of a limit theorem.
+For every `ε > 0`, choosing `A` and then `K₀` sufficiently large gives a size tail at most
+`ε` for all `K ≥ K₀` and `n ≥ N`, where `N` is the ceiling of `A`. The full oracle remainder
+`componentCountOracle ⊤ - ∑_{1 ≤ k ≤ n} Iₙ,ₖ` tends to zero as `n → ∞`.
+Using `Iₙ,ₖ → 1 / k ^ 3` for each fixed `k ≥ 1` and the convergence of `∑ 1 / k ^ 3` gives the
+limit.
 -/
 
 namespace TDA.Simplicial.Graph

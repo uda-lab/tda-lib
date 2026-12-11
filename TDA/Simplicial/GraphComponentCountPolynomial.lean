@@ -67,6 +67,17 @@ theorem componentCountPolynomial_eval [Fintype V] [Nonempty V]
   simp [componentCountPolynomial, componentCountContribution,
     Polynomial.eval₂_finsetSum]
 
+/-- The real evaluation formula using the caller's finite enumeration of the edge set. -/
+theorem componentCountPolynomial_eval_of_fintype [Fintype V] [Nonempty V]
+    (G : SimpleGraph V) [Fintype G.edgeSet] (p : ℝ) :
+    Polynomial.eval₂ (algebraMap ℚ ℝ) p (componentCountPolynomial G) =
+      ∑ A ∈ (Finset.univ : Finset G.edgeSet).powerset,
+        (componentCountContribution G A : ℝ) *
+          (p ^ A.card * (1 - p) ^ (Nat.card G.edgeSet - A.card)) := by
+  have huniv : @Finset.univ G.edgeSet (edgeSetFintype G) =
+      (Finset.univ : Finset G.edgeSet) := Finset.ext fun e => by simp
+  rw [componentCountPolynomial_eval, huniv]
+
 /-- The interval integral of the component-count polynomial is its exact rational oracle. -/
 theorem componentCountPolynomial_integral_eq_oracle [Fintype V] [Nonempty V]
     (G : SimpleGraph V) :

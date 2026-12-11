@@ -713,3 +713,6 @@ import TDA
 
 -- Alternating face count along a vertex.
 #print axioms TDA.Simplicial.finsum_faces_eq_deletion_add_one_sub_link
+#print axioms TDA.Simplicial.Graph.finrank_homology_eq_natCard_connectedComponent
+#print axioms TDA.Simplicial.Graph.componentCountPolynomial_eval_of_fintype
+#print axioms TDA.Simplicial.Graph.intervalIntegrable_integral_thresholdComponentExcess
