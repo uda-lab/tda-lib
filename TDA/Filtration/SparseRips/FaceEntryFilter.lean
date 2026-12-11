@@ -165,8 +165,8 @@ noncomputable instance sparseCarrierFintype (seed : V) (η : ℝ) :
   Fintype.ofFinite _
 
 /-- For `0 < η ≤ 1 / 3`, `sparseFilter seed η` assigns a strictly positive value to every
-face of `sparseCarrier seed η` with at least two vertices. At each scale, its sublevel is the
-sparse complex by `sparseFilter_sublevel_eq`. -/
+face of `sparseCarrier seed η` with at least two vertices. Under the same bounds on `η`,
+`sparseFilter_sublevel_eq` identifies its sublevel with the sparse complex at each scale. -/
 theorem sparseFilter_positiveOnEdges (seed : V) {η : ℝ}
     (hη : 0 < η) (hη' : η ≤ 1 / 3) :
     PositiveOnEdges (sparseFilter seed η) := by
