@@ -275,4 +275,10 @@ theorem finrank_homology_eq_card_connectedComponent :
   exact (homologyComponentEquiv G k).finrank_eq.trans
     (Module.finrank_finsupp_self (ι := G.ConnectedComponent) k)
 
+/-- The dimension of graph-complex H₀ is the cardinality of the component type. -/
+theorem finrank_homology_eq_natCard_connectedComponent :
+    Module.finrank k (simplicialHomology (complex G) k 0) =
+      Nat.card G.ConnectedComponent :=
+  (finrank_homology_eq_card_connectedComponent G k).trans Nat.card_eq_fintype_card.symm
+
 end TDA.Simplicial.Graph

@@ -1,11 +1,11 @@
-import TDA.Simplicial.CompleteGraphZetaThreeLimit
+import TDA.Simplicial
 import TDA.Simplicial.GraphUniformExpectationExamples
 
 set_option autoImplicit false
 
 namespace TDA.Simplicial.Graph.Examples
 
-open MeasureTheory Filter Topology TDA.Filtration TDA.Persistence
+open MeasureTheory Filter _root_.Topology TDA.Filtration TDA.Persistence
 
 /-- The limit value `∑' k : ℕ, 1 / (k + 1) ^ 3` is at least its first two terms `1 + 1 / 8`.
 In particular it starts at `k = 1` of `∑ 1 / k ^ 3` (the term `1`), and it exceeds the exact
@@ -84,5 +84,17 @@ statement that the expected sum of the finite degree-zero lifetimes of the compl
 example :=
   @tendsto_integral_totalPersistence_one_completeGraph (ZMod 2) _
     (fun _ => Fintype.ofFinite _) (fun _ => Fintype.ofFinite _)
+
+noncomputable local instance completeFaces (n : ℕ) :
+    Fintype (TotalFace (complex (⊤ : SimpleGraph (Fin n)))) := Fintype.ofFinite _
+
+example :
+    Tendsto (fun n : ℕ =>
+      ∫ ω, Diagram.totalPersistence 1
+          (dgm ℝ (edgeSetWeightFilter (⊤ : SimpleGraph (Fin n)) (clampUnitWeight ω)
+            (clampUnitWeight_nonneg ω)) 0)
+        ∂uniformWeightMeasure (⊤ : SimpleGraph (Fin n)).edgeSet) atTop
+      (𝓝 (riemannZeta 3).re) :=
+  tendsto_integral_totalPersistence_one_completeGraph_riemannZeta ℝ
 
 end TDA.Simplicial.Graph.Examples

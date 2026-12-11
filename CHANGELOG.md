@@ -307,10 +307,11 @@ cross-version compatibility promise.
 
 - `Graph.homologyComponentEquiv` identifies degree-zero homology of a finite graph complex
   with the free module on connected components, and `homologyComponentEquiv_vertex` gives the
-  image of each vertex class. `complex_eq_mathlib_ofSimpleGraph` relates the graph complex to
-  Mathlib, and `edge_pair_mem` constructs a face from an adjacency. `cycleIncl_zero_bijective`
-  gives the degree-zero cycle inclusion bijection when the source contains every ambient
-  singleton face.
+  image of each vertex class. `finrank_homology_eq_natCard_connectedComponent` identifies the
+  H₀ dimension with `Nat.card G.ConnectedComponent`. `complex_eq_mathlib_ofSimpleGraph` relates
+  the graph complex to Mathlib, and `edge_pair_mem` constructs a face from an adjacency.
+  `cycleIncl_zero_bijective` gives the degree-zero cycle inclusion bijection when the source
+  contains every ambient singleton face.
   `edgeSetWeightFilter` puts vertices at zero and edges at their nonnegative weights;
   `thresholdGraph_complex_eq_sublevel` identifies its nonnegative sublevels with threshold
   graphs. The edge-face API includes endpoint pairs. `TDA.Simplicial.vertexChain`,
@@ -380,6 +381,7 @@ cross-version compatibility promise.
   the number of components minus one for each spanning edge subset. The polynomial
   `componentCountPolynomial` weights these contributions by $p^{|A|}(1-p)^{m-|A|}$,
   and `componentCountPolynomial_eval` gives the real evaluation formula.
+  `componentCountPolynomial_eval_of_fintype` uses the caller's edge enumeration in the sum.
   `componentCountPolynomial_integral_eq_oracle` gives its integral over $[0,1]$ as the real
   cast of `componentCountOracle`, using the coefficient integral `integral_pow_mul_one_sub_pow`.
   `componentCountLayerTotal` sums the contributions within each edge-count layer.
@@ -408,9 +410,12 @@ cross-version compatibility promise.
   `weightThresholdGraph_eq_acceptedGraph_thresholdEdgePattern` and
   `thresholdComponentExcess_eq_componentCountContribution` express the threshold graph and its
   excess through the threshold edge pattern; `measurable_thresholdComponentExcess` and
-  `integrable_thresholdComponentExcess` give joint measurability and integrability, and
+  `integrable_thresholdComponentExcess` give joint measurability and integrability.
+  `intervalIntegrable_integral_thresholdComponentExcess` gives interval integrability of the
+  expected excess under the uniform edge-weight law for every $0 ≤ a ≤ b ≤ 1$ on a finite,
+  nonempty vertex type with a finite edge enumeration.
   `integral_thresholdComponentExcess_eq_eval_componentCountPolynomial` gives the expectation at
-  a fixed threshold. For a connected finite graph with independent uniform $[0,1]$ edge
+  a fixed threshold in $[0,1]$. For a connected finite graph with independent uniform $[0,1]$ edge
   weights, `integral_mst_weight_eq_integral_thresholdComponentExcess` writes the expected
   minimum spanning tree weight as the integral over $p ∈ [0,1]$ of the expected threshold
   component excess, and `integral_mst_weight_eq_componentCountOracle` identifies it with the
@@ -419,11 +424,20 @@ cross-version compatibility promise.
   finite H₀ lifetimes on the weights clamped to $[0,1]$ by `clampUnitWeight` with the same cast
   (`clampUnitWeight_nonneg`, `clampUnitWeight_le_one`, `clampUnitWeight_eq_self`,
   `ae_clampUnitWeight_eq_self`); `integrable_mst_weight` and `integrable_totalPersistence_one`
-  give integrability. The complete-graph theorems `integral_mst_weight_completeGraph_fin_one`,
+  give integrability. The H₀ expectation theorems use caller-supplied
+  `Fintype G.edgeSet` and `Fintype (TotalFace (complex G))` instances. The two oracle
+  equalities derive vertex nonemptiness from connectivity.
+  The complete-graph theorems `integral_mst_weight_completeGraph_fin_one`,
   `integral_mst_weight_completeGraph_fin_two`, `integral_mst_weight_completeGraph_fin_three`,
   `integral_totalPersistence_one_completeGraph_fin_one`,
   `integral_totalPersistence_one_completeGraph_fin_two` and
   `integral_totalPersistence_one_completeGraph_fin_three` give $0$, $1/2$ and $3/4$.
+
+- In positional `@` applications of `integral_mst_weight_eq_componentCountOracle`,
+  `integral_totalPersistence_one_eq_componentCountOracle` and
+  `integral_thresholdComponentExcess_top_div_card_mem_Icc`, drop the `Nonempty V` argument.
+  The first two use the connectedness proof. The third derives positive cardinality from
+  $40 ≤ np$ and $p ∈ [0,1]$.
 
 - Under `uniformWeightMeasure E`, the law of independent uniform $[0,1]$ weights on a finite
   index type `E`, and for $p ∈ [0,1]$ (endpoints included),
@@ -461,7 +475,8 @@ cross-version compatibility promise.
   components with exactly $k$ vertices whose induced graph is a tree, with
   `expectedTreeComponentCount n k p`, that is
   $\binom{n}{k} k^{k-2} p^{k-1} (1-p)^{b}$ with $b$ = `treeComponentAbsentEdgeCount n k`
-  $= k(n-k) + (\binom{k}{2} - (k-1))$ in natural numbers. For a set `S` of $k ≥ 1$ vertices,
+  $= k(n-k) + (\binom{k}{2} - (k-1))$ in natural numbers. At $k = 0$ the polynomial is $1$
+  and the tree-component count is $0$. For a set `S` of $k ≥ 1$ vertices,
   `uniformWeightMeasure_real_isTree_induce_weightThresholdGraph_top` gives probability
   $k^{k-2} p^{k-1} (1-p)^{b}$ to the event that the threshold graph induces a tree on `S` and
   has no edge leaving `S`, and `uniformWeightMeasure_real_exists_treeComponent_supp_eq` gives
@@ -560,7 +575,7 @@ cross-version compatibility promise.
   threshold $x = np$ are `abs_integral_thresholdComponentExcess_top_sub_sum_div_card_le`
   ($1/n + 1/(K+1) + C(A,K)/n$, nonempty vertex type, $x ≤ A$),
   `integral_thresholdComponentExcess_top_div_card_mem_Icc` ($h(p)/n ∈ [0, 2e\,e^{-x/3}]$,
-  nonempty vertex type, $x ≥ 40$) and `sum_expectedTreeComponentCount_div_mem_Icc`
+  $x ≥ 40$, which forces $n > 0$) and `sum_expectedTreeComponentCount_div_mem_Icc`
   ($\sum_{k=1}^{n} T_{n,k}(p)/n$ in the same interval, every natural number $n$, $x ≥ 40$).
   `integral_thresholdComponentExcess_top_sub_sum_eq` is the exact decomposition:
   $h(p) - \sum_{k=1}^{K} T_{n,k}(p)$ equals the expected number of components with at most

@@ -25,7 +25,8 @@ theorem weightThresholdGraph_eq_thresholdGraph [LinearOrder V]
     refine ⟨hxy, ?_⟩
     exact (TDA.Filtration.thresholdGraph_adj_iff_edgeSetWeight G w t hxy).1 h
 
-/-- Nonnegative edge weights realize threshold graphs as simplicial sublevels. -/
+/-- For nonnegative edge weights and `0 ≤ t`, the complex of the threshold graph at `t`
+equals the sublevel of the edge-weight filtration at `t`. -/
 theorem weightThresholdGraph_complex_eq_sublevel [LinearOrder V]
     (G : SimpleGraph V) (w : G.edgeSet → ℝ) (hw : ∀ e, 0 ≤ w e)
     (t : ℝ) (ht : 0 ≤ t) :

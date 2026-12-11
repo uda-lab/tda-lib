@@ -74,6 +74,20 @@ theorem integrable_thresholdComponentExcess [Finite V] [Nonempty V] (G : SimpleG
   rw [Real.norm_of_nonneg (thresholdComponentExcess_nonneg G z.1 z.2)]
   exact thresholdComponentExcess_le G z.1 z.2
 
+/-- The expected threshold component excess under independent uniform edge weights is
+interval integrable on each subinterval of `[0,1]`. -/
+theorem intervalIntegrable_integral_thresholdComponentExcess [Finite V] [Nonempty V]
+    (G : SimpleGraph V) [Fintype G.edgeSet] {a b : ℝ}
+    (ha : 0 ≤ a) (hab : a ≤ b) (hb : b ≤ 1) :
+    IntervalIntegrable (fun p =>
+      ∫ ω, thresholdComponentExcess G ω p ∂uniformWeightMeasure G.edgeSet) volume a b := by
+  rw [intervalIntegrable_iff_integrableOn_Ioc_of_le hab]
+  have h : IntegrableOn (fun p => ∫ ω,
+      thresholdComponentExcess G ω p ∂uniformWeightMeasure G.edgeSet)
+      (Set.Ioc (0 : ℝ) 1) volume :=
+    (integrable_thresholdComponentExcess G).swap.integral_prod_left
+  exact h.mono_set (Set.Ioc_subset_Ioc ha hb)
+
 /-- At a fixed threshold `p ∈ [0,1]` (endpoints included), the expectation of the threshold
 component excess under independent uniform `[0,1]` edge weights is the value at `p` of the
 component-count polynomial, that is, the sum over edge subsets `A` of

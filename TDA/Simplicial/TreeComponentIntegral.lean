@@ -6,8 +6,8 @@ set_option autoImplicit false
 /-!
 # Expected tree-component counts and their integrals over the threshold interval
 
-Fix `1 ≤ k ≤ n` and let the edges of the complete graph on `n` vertices carry independent
-uniform `[0,1]` weights; the threshold graph at `p` keeps the edges of weight `≤ p`. A
+Let the edges of the complete graph on `n` vertices carry independent uniform `[0,1]` weights.
+The threshold graph at `p ∈ [0,1]` keeps the edges of weight `≤ p`. For `1 ≤ k ≤ n`, a
 `k`-element vertex set is the vertex set of a tree component of the threshold graph exactly when
 the edges present inside it form a spanning tree (`k ^ (k - 2)` choices, `k - 1` edges, each
 present with probability `p`) and the other `b = k (n - k) + (binom(k, 2) - (k - 1))` pairs
@@ -16,12 +16,14 @@ closed form of the expected number of `k`-vertex tree components is therefore
 `Tₙ,ₖ(p) = binom(n, k) · k ^ (k - 2) · p ^ (k - 1) · (1 - p) ^ b`
 (`expectedTreeComponentCount`). This file takes the closed form as a definition;
 `integral_treeComponentCountOfSize_weightThresholdGraph_top` in
-`TDA.Simplicial.CompleteGraphTreeComponents` identifies it with the expected count.
+`TDA.Simplicial.CompleteGraphTreeComponents` identifies it with the expected count for
+`k ≥ 1` and `p ∈ [0,1]`. At `k = 0` the polynomial is `1` and the count is `0`.
 
-The integral of `Tₙ,ₖ` over `[0, 1]` follows from the unit-interval integral of an unnormalized
-Bernstein term (`integral_pow_mul_one_sub_pow`, total degree `b + k - 1`, exponent `k - 1`):
+For all natural numbers `n` and `k`, the integral of `Tₙ,ₖ` over `[0, 1]` equals
 `Iₙ,ₖ = binom(n, k) · k ^ (k - 2) · (k - 1)! · b! / (b + k)!`
-(`integratedTreeComponentCount`, `intervalIntegral_expectedTreeComponentCount`).
+(`integratedTreeComponentCount`, `intervalIntegral_expectedTreeComponentCount`). This uses
+the unit-interval integral of the Bernstein term of degree `b + k - 1` and exponent `k - 1`
+(`integral_pow_mul_one_sub_pow`).
 
 For fixed `k ≥ 1`, `b = k n - c` for `n ≥ k`, with `c` independent of `n`. Writing
 `binom(n, k) = (∏_{i < k} (n - i)) / k!` and `(b + k)! / b! = ∏_{i < k} (b + 1 + i)`, the `k`
@@ -39,12 +41,12 @@ expected number of `k`-vertex tree components of the threshold graph of the comp
 (`n - k` is `0` for `n < k`); `pred_le_choose_two` shows the inner subtraction is exact. -/
 def treeComponentAbsentEdgeCount (n k : ℕ) : ℕ := k * (n - k) + (k.choose 2 - (k - 1))
 
-/-- The closed form `Tₙ,ₖ(p) = binom(n, k) · k ^ (k - 2) · p ^ (k - 1) · (1 - p) ^ b`, with
-`b = treeComponentAbsentEdgeCount n k`, of the expected number of `k`-vertex tree components of
+/-- The polynomial `Tₙ,ₖ(p) = binom(n, k) · k ^ (k - 2) · p ^ (k - 1) · (1 - p) ^ b`, with
+`b = treeComponentAbsentEdgeCount n k`, for natural numbers `n` and `k` and every real `p`.
+For `k ≥ 1` and `p ∈ [0,1]`, it gives the expected number of `k`-vertex tree components in
 the threshold graph (edges of weight `≤ p`) of the complete graph on `n` vertices with
-independent uniform `[0,1]` edge weights. The factor `k ^ (k - 2)` is a natural number power
-with truncated exponent, so it equals `1` for `k = 0` and `k = 1`. The definition has no
-restriction on `n`, `k` or `p : ℝ`; it is `0` when `n < k`. -/
+independent uniform `[0,1]` edge weights. At `k = 0` it equals `1` and the count is `0`.
+The polynomial is `0` for `n < k`. -/
 noncomputable def expectedTreeComponentCount (n k : ℕ) (p : ℝ) : ℝ :=
   (n.choose k : ℝ) * ((k ^ (k - 2) : ℕ) : ℝ) *
     (p ^ (k - 1) * (1 - p) ^ treeComponentAbsentEdgeCount n k)

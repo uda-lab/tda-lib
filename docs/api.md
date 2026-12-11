@@ -1096,7 +1096,9 @@ homology over a field with the free module on `G.ConnectedComponent`;
 `TDA.Simplicial.Graph.homologyComponentEquiv_vertex` sends the class of a vertex
 to the basis vector of its connected component.
 `TDA.Simplicial.Graph.finrank_homology_eq_card_connectedComponent` gives the
-component count as its dimension. For an inclusion `G ≤ H`,
+component count as its dimension.
+`TDA.Simplicial.Graph.finrank_homology_eq_natCard_connectedComponent` gives the same
+dimension as `Nat.card G.ConnectedComponent`. For an inclusion `G ≤ H`,
 `TDA.Simplicial.Graph.finrank_homologyIncl_range_eq_card_connectedComponent`
 gives the rank of the induced H₀ map.
 `TDA.Simplicial.Graph.edgeEnds_pair` gives an edge face as the unordered pair
@@ -1129,13 +1131,13 @@ edges of weight at most `t`, also without requiring a finite vertex type, and
 `weightThresholdGraph_mono` states that it is monotone in `t`. The
 accepted edges at or below `t` together with the threshold graph's connected
 components count to the number of vertices, including tied weights as one
-threshold batch. `weightThresholdGraph_eq_thresholdGraph` and
-`weightThresholdGraph_complex_eq_sublevel` connect these graph thresholds to
-the edge-weight filtration. For a finite ordered vertex type and field
-coefficients, `edgeSetWeightFilter G w hw` with nonnegative weights satisfies
-`edgeSetWeightFilter_sublevelH0Rank_eq_card`: when `0 ≤ t ≤ s`, the rank of the
-degree-zero sublevel homology map from `t` to `s` equals the component count at
-`s`. The finite forest identity
+threshold batch. `weightThresholdGraph_eq_thresholdGraph` identifies
+`weightThresholdGraph` with the graph threshold from the induced edge-face
+weights. For nonnegative weights and `0 ≤ t`, `weightThresholdGraph_complex_eq_sublevel`
+identifies the complex of `weightThresholdGraph G w t` with the sublevel at `t` of
+`edgeSetWeightFilter G w hw`. For a finite ordered vertex type, field coefficients and
+`0 ≤ t ≤ s`, `edgeSetWeightFilter_sublevelH0Rank_eq_card` gives the rank of the degree-zero
+sublevel homology map from `t` to `s` as the component count at `s`. The finite forest identity
 `SimpleGraph.IsAcyclic.card_edgeSet_add_card_connectedComponent` gives the
 edge and connected-component count for any acyclic graph on a finite vertex
 type. The API also includes `TDA.Simplicial.Graph.acceptedGraph_adj_iff`,
@@ -1176,9 +1178,14 @@ no finite bars, and the essential class represents `[0, ∞)` and is excluded
 from the finite persistence sum; `zeroWeight_edges_produce_no_finite_bar`
 verifies the zero-weight behavior. `kruskalH0Barcode_finitePart` identifies the
 finite-point multiset with the positive accepted-edge weights, retaining
-multiplicity. The diagram, total-persistence, triangle, and zero-weight theorems
-accept any `Fintype` instance for graph-complex faces, so a diagram built using
-a caller's face enumeration can be rewritten directly.
+multiplicity. For the barcode and lifetime theorems, install a face enumeration
+for the graph `G` in the calling scope.
+
+```lean
+letI : Fintype (TotalFace (complex G)) := Fintype.ofFinite _
+```
+
+Use the same instance to build the diagram and apply the theorem.
 `totalPersistence_one_eq_kruskalAccepted_weight` sums the finite bar lengths
 as the accepted edge-weight sum. `spanningTreeWeight` defines the weight of a
 spanning tree. For `T ≤ G`, `spanningTreeWeight_eq_edgeFinset_sum` expresses
@@ -1219,7 +1226,9 @@ For each edge subset `A`, let `κ(A)` count the connected components of `accepte
 including isolated vertices. In `TDA.Simplicial.Graph`, `componentCountContribution G A` is
 $κ(A)-1$ in $ℚ$. The polynomial `componentCountPolynomial G` sums
 $(κ(A)-1)X^{|A|}(1-X)^{m-|A|}$ over these subsets in $ℚ[X]$. Its real evaluation formula is
-`componentCountPolynomial_eval`. By `integral_pow_mul_one_sub_pow`, each subset of size $j$
+`componentCountPolynomial_eval`. With a caller-supplied `Fintype G.edgeSet`,
+`componentCountPolynomial_eval_of_fintype` uses that instance in the sum over
+`Finset.univ.powerset`. By `integral_pow_mul_one_sub_pow`, each subset of size $j$
 has integrated weight $1/((m+1)\binom{m}{j})$. The theorem
 `componentCountPolynomial_integral_eq_oracle` equates the real integral over $[0,1]$
 to the real cast of the rational weighted sum `componentCountOracle G`.
@@ -1265,23 +1274,31 @@ with `acceptedGraph G (thresholdEdgePattern w p)`, and
 cast of `componentCountContribution G (thresholdEdgePattern w p)`. The excess is jointly
 measurable in $(w,p)$ (`measurable_thresholdComponentExcess`) and integrable for the product of
 `uniformWeightMeasure G.edgeSet` with Lebesgue measure restricted to `Set.Ioc 0 1`
-(`integrable_thresholdComponentExcess`). For $p ∈ [0,1]$,
+(`integrable_thresholdComponentExcess`). For a finite, nonempty vertex type
+and a `Fintype G.edgeSet` instance, `intervalIntegrable_integral_thresholdComponentExcess`
+gives Lebesgue interval integrability of the expected excess from $a$ to $b$ whenever
+$0 ≤ a ≤ b ≤ 1$, under the same edge-weight law. For $p ∈ [0,1]$,
 `integral_thresholdComponentExcess_eq_eval_componentCountPolynomial` gives its expectation
 under `uniformWeightMeasure G.edgeSet` as the real evaluation of `componentCountPolynomial G`
 at $p$.
 
-Let `G` be connected and let its edge weights have the law `uniformWeightMeasure G.edgeSet`.
+Let `G` be a finite connected graph with a `Fintype G.edgeSet` instance and edge weights
+with law `uniformWeightMeasure G.edgeSet`.
 `integral_mst_weight_eq_integral_thresholdComponentExcess` writes the expectation of
 `spanningTreeWeight G ω (kruskalGraph G ω)` as the integral over $p ∈ [0,1]$ of the expected
 threshold component excess, and `integral_mst_weight_eq_componentCountOracle` equates it with
 `(componentCountOracle G : ℝ)`; `integrable_mst_weight` gives integrability.
 `clampUnitWeight ω` clamps each coordinate to $[0,1]$ (`clampUnitWeight_nonneg`,
 `clampUnitWeight_le_one`, `clampUnitWeight_eq_self`), and `ae_clampUnitWeight_eq_self` states
-that it equals `ω` almost surely. With all vertices born at zero and coefficients in a field,
+that it equals `ω` almost surely. With the vertex type linearly ordered, all vertices born
+at zero and coefficients in a field in the vertex type's universe,
 `integral_totalPersistence_one_eq_componentCountOracle` equates the expectation of the sum of
 finite H₀ lifetimes of `edgeSetWeightFilter G (clampUnitWeight ω)` with
 `(componentCountOracle G : ℝ)`, and `integrable_totalPersistence_one` gives integrability.
-These statements use the caller's `Fintype G.edgeSet` instance. In
+The two oracle equalities derive vertex nonemptiness from connectivity. The expected
+H₀ lifetime results use the caller's `Fintype G.edgeSet` instance and face enumeration.
+Set `letI : Fintype (TotalFace (complex G)) := Fintype.ofFinite _` in the calling scope and
+use the same face instance in the diagram and theorem application. In
 `TDA.Simplicial.Graph.Examples`, `integral_mst_weight_completeGraph_fin_one`,
 `integral_mst_weight_completeGraph_fin_two` and `integral_mst_weight_completeGraph_fin_three`
 give expected minimum spanning tree weights $0$, $1/2$ and $3/4$ on the complete graphs with
@@ -1323,7 +1340,9 @@ numbers; `pred_le_choose_two` shows that the inner subtraction is exact, and
 `treeComponentAbsentEdgeCount_one` and `treeComponentAbsentEdgeCount_self` give $n-1$ at
 $k = 1$ and $\binom{n}{2} - (n-1)$ at $k = n$. `expectedTreeComponentCount n k p` is
 $T_{n,k}(p) = \binom{n}{k} k^{k-2} p^{k-1} (1-p)^{b}$ with natural-number exponents, so its
-tree factor is $1$ at $k = 1$, and `integratedTreeComponentCount n k` is
+tree factor is $1$ at $k = 1$. The expectation interpretation applies for $k ≥ 1$ and
+$p ∈ [0,1]$. At $k = 0$ the polynomial is $1$ and the count is $0$.
+`integratedTreeComponentCount n k` is
 $I_{n,k} = \binom{n}{k} k^{k-2} (k-1)!\, b!/(b+k)!$. `expectedTreeComponentCount_one`,
 `expectedTreeComponentCount_self` and `expectedTreeComponentCount_one_one` evaluate $T_{n,k}$
 at $k = 1$, at $k = n$ and at $n = k = 1$, for every real $p$;
@@ -1466,7 +1485,7 @@ $np ≥ 40$. In the rescaled threshold $x = np$ and after division by $n$:
 `abs_integral_thresholdComponentExcess_top_sub_sum_div_card_le` is the bound
 $1/n + 1/(K+1) + C(A,K)/n$ for a nonempty vertex type and $x ≤ A$;
 `integral_thresholdComponentExcess_top_div_card_mem_Icc` places $h(p)/n$ in
-$[0, 2e\,e^{-x/3}]$ for a nonempty vertex type and $x ≥ 40$; and
+$[0, 2e\,e^{-x/3}]$ when $x ≥ 40$, which forces $n > 0$; and
 `sum_expectedTreeComponentCount_div_mem_Icc` places $\sum_{k=1}^{n} T_{n,k}(p)/n$ in the same
 interval for every natural number $n$ and $x ≥ 40$. In `TDA.Simplicial.Graph.Examples`,
 `nonTreeComponentConstant_two` and `nonTreeComponentConstant_three` evaluate $C(A,2) = 0$ and
@@ -1477,8 +1496,17 @@ $h(p) - (T_{2,1}(p) + T_{2,2}(p)) = -1$ for every $p ∈ [0,1]$.
 
 Let the edges of the complete graph on $n$ vertices have the law
 `uniformWeightMeasure (⊤ : SimpleGraph (Fin n)).edgeSet`, independent uniform $[0,1]$ weights
-on the actual edge subtype, with the caller's `Fintype` instances for every $n$. The limit
-value is the real number `∑' k : ℕ, 1 / ((k : ℝ) + 1) ^ 3`, the series
+on the actual edge subtype. The edge enumeration family synthesizes through
+`import TDA.Simplicial`, and callers may supply their own. For the H₀ limits, provide
+a family of finite face enumerations, for example the following local instance.
+
+```lean
+noncomputable local instance completeFaces (n : ℕ) :
+    Fintype (TotalFace (complex (⊤ : SimpleGraph (Fin n)))) := Fintype.ofFinite _
+```
+
+Use the same families in the sequence and theorem application. The limit value is the real
+number `∑' k : ℕ, 1 / ((k : ℝ) + 1) ^ 3`, the series
 $\sum_{k ≥ 1} 1/k^3$ with its index shifted to start at $0$:
 `summable_one_div_succ_pow_three` proves that the series is summable,
 `sum_Icc_one_div_pow_three_eq_sum_range` identifies $\sum_{k=1}^{K} 1/k^3$ with its $K$-th

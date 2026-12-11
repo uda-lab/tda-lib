@@ -1,5 +1,5 @@
 import TDA.Simplicial.GraphComponentCountExamples
-import TDA.Simplicial.GraphUniformExpectation
+import TDA.Simplicial
 
 set_option autoImplicit false
 
@@ -113,5 +113,51 @@ theorem integral_totalPersistence_one_completeGraph_fin_three (k : Type) [Field 
   rw [integral_totalPersistence_one_eq_componentCountOracle k _ SimpleGraph.connected_top,
     componentCountOracle_completeGraph_fin_three]
   norm_num
+
+section Connected
+
+universe u
+
+variable {V : Type u} [Fintype V]
+
+example (G : SimpleGraph V) [Fintype G.edgeSet] (hG : G.Connected) :
+    let _ : Nonempty V := hG.nonempty
+    (∫ ω, spanningTreeWeight G ω (kruskalGraph G ω) ∂uniformWeightMeasure G.edgeSet) =
+      (componentCountOracle G : ℝ) :=
+  integral_mst_weight_eq_componentCountOracle G hG
+
+example [LinearOrder V] (k : Type u) [Field k] (G : SimpleGraph V) [Fintype G.edgeSet]
+    [Fintype (TotalFace (complex G))] (hG : G.Connected) :
+    let _ : Nonempty V := hG.nonempty
+    (∫ ω, Diagram.totalPersistence 1
+        (dgm k (edgeSetWeightFilter G (clampUnitWeight ω) (clampUnitWeight_nonneg ω)) 0)
+      ∂uniformWeightMeasure G.edgeSet) = (componentCountOracle G : ℝ) :=
+  integral_totalPersistence_one_eq_componentCountOracle k G hG
+
+example (G : SimpleGraph V) [Fintype G.edgeSet] (hG : G.Connected) :
+    let _ : Nonempty V := hG.nonempty
+    (∫ ω, spanningTreeWeight G ω (kruskalGraph G ω) ∂uniformWeightMeasure G.edgeSet) =
+      ∫ p : ℝ in 0..1, ∑ A ∈ (Finset.univ : Finset G.edgeSet).powerset,
+        (componentCountContribution G A : ℝ) *
+          (p ^ A.card * (1 - p) ^ (Nat.card G.edgeSet - A.card)) := by
+  dsimp only
+  let _ : Nonempty V := hG.nonempty
+  rw [integral_mst_weight_eq_integral_thresholdComponentExcess G hG]
+  refine intervalIntegral.integral_congr fun p hp => ?_
+  rw [Set.uIcc_of_le zero_le_one] at hp
+  rw [integral_thresholdComponentExcess_eq_eval_componentCountPolynomial G hp,
+    componentCountPolynomial_eval_of_fintype]
+
+end Connected
+
+example :
+    let G : SimpleGraph (Fin 3) := ⊤
+    letI : Fintype (TotalFace (complex G)) := Fintype.ofFinite _
+    (∫ ω, Diagram.totalPersistence 1
+        (dgm ℚ (edgeSetWeightFilter G (clampUnitWeight ω) (clampUnitWeight_nonneg ω)) 0)
+      ∂uniformWeightMeasure G.edgeSet) = 3 / 4 :=
+  let G : SimpleGraph (Fin 3) := ⊤
+  letI : Fintype (TotalFace (complex G)) := Fintype.ofFinite _
+  integral_totalPersistence_one_completeGraph_fin_three ℚ
 
 end TDA.Simplicial.Graph.Examples

@@ -84,10 +84,13 @@ theorem integral_mst_weight_eq_integral_thresholdComponentExcess (G : SimpleGrap
 
 /-- For a connected finite graph with independent uniform `[0,1]` edge weights, the expected
 weight of Kruskal's minimum spanning tree is the rational component-count oracle. -/
-theorem integral_mst_weight_eq_componentCountOracle [Nonempty V] (G : SimpleGraph V)
+theorem integral_mst_weight_eq_componentCountOracle (G : SimpleGraph V)
     [Fintype G.edgeSet] (hG : G.Connected) :
+    let _ : Nonempty V := hG.nonempty
     (∫ ω, spanningTreeWeight G ω (kruskalGraph G ω) ∂uniformWeightMeasure G.edgeSet) =
       (componentCountOracle G : ℝ) := by
+  dsimp only
+  let _ : Nonempty V := hG.nonempty
   rw [integral_mst_weight_eq_integral_thresholdComponentExcess G hG,
     ← componentCountPolynomial_integral_eq_oracle G]
   refine intervalIntegral.integral_congr fun p hp => ?_
@@ -121,12 +124,15 @@ vertices born at zero, the expected sum of the finite degree-zero lifetimes over
 the rational component-count oracle. The edge-weight filtration is evaluated on the weights
 clamped to `[0,1]`, which equal the sampled weights almost surely
 (`ae_clampUnitWeight_eq_self`). -/
-theorem integral_totalPersistence_one_eq_componentCountOracle [Nonempty V]
+theorem integral_totalPersistence_one_eq_componentCountOracle
     (G : SimpleGraph V) [Fintype G.edgeSet]
     [Fintype (TDA.Simplicial.TotalFace (complex G))] (hG : G.Connected) :
+    let _ : Nonempty V := hG.nonempty
     (∫ ω, Diagram.totalPersistence 1
         (dgm k (edgeSetWeightFilter G (clampUnitWeight ω) (clampUnitWeight_nonneg ω)) 0)
       ∂uniformWeightMeasure G.edgeSet) = (componentCountOracle G : ℝ) := by
+  dsimp only
+  let _ : Nonempty V := hG.nonempty
   rw [← integral_mst_weight_eq_componentCountOracle G hG]
   exact integral_congr_ae (ae_totalPersistence_one_eq_mst_weight k G hG)
 

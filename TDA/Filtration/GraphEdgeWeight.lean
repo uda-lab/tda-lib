@@ -6,7 +6,8 @@ set_option autoImplicit false
 # Edge-set weights on graph filtrations
 
 Weights on the edge set of a finite simple graph induce the existing face-weight
-filtration. Vertices are born at zero, and an edge is present at exactly its weight.
+filtration. Vertices are born at zero. Each edge enters at its weight and remains at all
+larger thresholds.
 -/
 
 universe u
