@@ -301,6 +301,19 @@ theorem finitelyPresented_lan_of_finiteGrid
   refine ⟨D', hD', ?_⟩
   exact ⟨quotientIso ≪≫ G.lan.mapIso e⟩
 
+/-- The kernel of the Kan-extended finite hook deflation on a supplied grid is finitely
+presented when the grid module has finite-dimensional fibers. -/
+theorem finitelyPresented_kernel_lan_finiteHookDeflation
+    (G : CoordinateGrid n) (A : PModule.{u,0,u} k G.Point)
+    [∀ p, FiniteDimensional k (A.obj p)] :
+    FinitelyPresented.{u,0,0} (kernel (G.lan.map (FiniteHookDeflation.π A))) := by
+  have hGrid := pfd_finitelyPresented_of_finite_poset (kernel (FiniteHookDeflation.π A))
+    (FiniteHookDeflation.kernel_finiteDimensional A)
+  have hExact :=
+    G.lan_isPointwiseShortExact (FiniteHookDeflation.rankExact A).toIsPointwiseShortExact
+  exact finitelyPresented_of_iso (finitelyPresented_lan_of_finiteGrid G hGrid)
+    (IsPointwiseShortExact.kernelIso hExact)
+
 /-- Every finitely presented real-coordinate module has the actual finite-hook
 rank-exact cover from `finitelyPresented_exists_finiteHookRankExactCover`, and
 the kernel of that displayed cover map is finitely presented. The proof

@@ -138,6 +138,23 @@ theorem cost_le_of_decidable (M : OccurrenceMatching F₁ F₂ E₁ E₂)
     M.cost x y b c ≤ r :=
   cost_le_of M x y b c r hs (fun j => by convert ht j) he
 
+/-- Bound the matching cost by separate estimates for matched and unmatched sources,
+together with the target and essential cost estimates. -/
+theorem cost_le_of_cases (M : OccurrenceMatching F₁ F₂ E₁ E₂)
+    (x : F₁ → ℝ × ℝ) (y : F₂ → ℝ × ℝ)
+    (b : E₁ → ℝ) (c : E₂ → ℝ) (r : ℝ≥0∞)
+    [∀ j, Decidable (∃ i, M.finite i = some j)]
+    (hmatch : ∀ i j, M.finite i = some j → finitePairCost (x i) (y j) ≤ r)
+    (hdelete : ∀ i, M.finite i = none → diagonalCost (x i) ≤ r)
+    (ht : ∀ j, (if ∃ i, M.finite i = some j then 0 else diagonalCost (y j)) ≤ r)
+    (he : ∀ k, essentialPairCost (b k) (c (M.essential k)) ≤ r) :
+    M.cost x y b c ≤ r := by
+  apply M.cost_le_of_decidable x y b c r ?_ ht he
+  intro i
+  cases h : M.finite i with
+  | none => exact hdelete i h
+  | some j => exact hmatch i j h
+
 /-- Reverse a partial injection by taking the unique predecessor of each selected target. -/
 noncomputable def reverse (M : OccurrenceMatching F₁ F₂ E₁ E₂) :
     OccurrenceMatching F₂ F₁ E₂ E₁ where

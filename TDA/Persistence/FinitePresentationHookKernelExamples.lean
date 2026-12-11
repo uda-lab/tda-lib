@@ -1,5 +1,4 @@
-import TDA.Persistence.FinitePresentationHookKernel
-import TDA.Persistence.FinitePresentationFiniteDimensional
+import TDA.Persistence
 import TDA.Persistence.FinitePresentationKanExamples
 
 /-!
@@ -121,5 +120,45 @@ theorem finitelyPresented_actual_cover_kernel_finiteDimensional
   refine ⟨G, A, hA, e, hrank, hprojective, ?_⟩
   intro p
   exact GradedFree.finitelyPresented_finiteDimensional _ hkernel p
+
+private def axisGenerators : GradedGenerators.{0,0} (Fin 2 → ℝ) :=
+  ⟨Fin 2, fun g i => if i = g then 1 else 0⟩
+
+private def axisRelations : GradedGenerators.{0,0} (Fin 2 → ℝ) := ⟨Unit, fun _ _ => 1⟩
+
+private theorem axisGenerator_le_relation (g : Fin 2) :
+    axisGenerators.grade g ≤ axisRelations.grade () := by
+  intro i
+  by_cases h : i = g <;> simp [axisGenerators, axisRelations, h]
+
+private noncomputable def mergedAxes : Presentation.{0,0,0}
+    (R := ℚ) (P := Fin 2 → ℝ) :=
+  Presentation.ofRelations axisGenerators axisRelations (fun _ =>
+    generator axisGenerators (0 : Fin 2) (axisGenerator_le_relation 0) -
+      generator axisGenerators (1 : Fin 2) (axisGenerator_le_relation 1))
+
+private theorem mergedAxesFinite : mergedAxes.IsFinite := by
+  change Finite (Fin 2) ∧ Finite Unit
+  exact ⟨inferInstance, inferInstance⟩
+
+private local instance mergedAxesGridFiniteDimensional
+    (p : (mergedAxes.gridCoordinates mergedAxesFinite).Point) :
+    FiniteDimensional ℚ ((mergedAxes.gridModule mergedAxesFinite).obj p) :=
+  mergedAxes.finiteDimensional_of_finite_generators mergedAxesFinite.1
+    ((mergedAxes.gridCoordinates mergedAxesFinite).embedding p)
+
+example :
+    let G := mergedAxes.gridCoordinates mergedAxesFinite
+    let A := mergedAxes.gridModule mergedAxesFinite
+    let K := kernel (G.lan.map (FiniteHookDeflation.π A))
+    ∃ (Q : PModule ℚ (Fin 2 → ℝ)) (π : Q ⟶ K),
+      IsRankProjective Q ∧ IsRankExact (kernel.ι π) π ∧
+        FinitelyPresented.{0,0,0} (kernel π) := by
+  intro G A K
+  have hK : FinitelyPresented.{0,0,0} K :=
+    finitelyPresented_kernel_lan_finiteHookDeflation G A
+  obtain ⟨_, _, _, _, hExact, hProj, hKernel⟩ :=
+    finitelyPresented_exists_finiteHookRankExactCoverKernel hK
+  exact ⟨_, _, hProj, hExact.isRankDeflation.rankExact_kernel, hKernel⟩
 
 end TDA.Persistence.FinitePresentationHookKernel.Examples

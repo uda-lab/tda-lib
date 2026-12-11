@@ -15,6 +15,33 @@ cross-version compatibility promise.
 - The source register maps Bjerkevik's rectangle Hom, Hall, matching and sharpness results
   to their finite bounded Lean counterparts.
 
+- `OccurrenceMatching.cost_le_of_cases` bounds the cost from separate paired and deleted
+  source costs, together with the target and essential cost bounds.
+- `BoundaryTransport.atomicMeasure_isFinite` is an instance for native finite weighted diagrams.
+  `BoundaryTransport.atomicMeasure_firstDiagonalMoment_lt_top` gives their finite first diagonal
+  moment. Existing explicit calls to `atomicMeasure_isFinite D` continue to work.
+- `alphaRadiusDiagramOrderFree_eq_cech_diagram` identifies the order-free radius α and Čech
+  diagrams degree by degree for finite labels in a finite-dimensional real inner product space.
+- `GradedFree.finitelyPresented_kernel_lan_finiteHookDeflation` gives finite presentation of the
+  actual Kan-extended hook-deflation kernel of a pointwise finite-dimensional grid module.
+- `Reduction.facePrefixModuleOrderFree_finiteDimensional` infers finite dimensionality of
+  each prefix homology fiber over the coefficient field for a finite face set.
+- `Reduction.FiniteInput.cycleInput_sub` admits the difference of two supplied cycles on valid
+  input at their common degree and grade. `Reduction.FiniteInput.runCycleFilling_sub_exists_iff`
+  characterizes successful filling of the difference by equality of their raw coordinates.
+- `barcodeOccurrenceGenerator` selects the unit coordinate of an alive finite barcode occurrence.
+  `barcodeOccurrenceGenerator_ne_zero` proves the resulting vector is nonzero.
+- `finiteImagePrecomp` is componentwise injective (`finiteImagePrecomp_injective`) and
+  `finiteImagePostcomp` is componentwise surjective (`finiteImagePostcomp_surjective`).
+  Their composites with the image inclusions are given by
+  `finiteImagePrecomp_comp_fromFiniteImage` and `finiteImagePostcomp_comp_fromFiniteImage`.
+- `MinimalFiniteRankProjectiveResolution.ofIso` transports a minimal resolution along a module
+  isomorphism. `MinimalFiniteRankProjectiveResolution.ofIso_termAt` gives equality of its
+  zero-padded degree terms on real coordinate grades.
+- `FilterFunction.mapOrderHom` applies a monotone map to the face values as given by
+  `FilterFunction.mapOrderHom_value`. `dgm_points_map_orderHom` maps the resulting diagram's
+  endpoints from the original diagram and discards finite diagonal pairs.
+
 **Persistence migration from v0.5.0**
 
 - `RectangleStabilityGeometry.reverse_value_of_alphaLE` takes the selected endpoint `j`

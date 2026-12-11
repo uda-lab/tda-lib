@@ -504,8 +504,9 @@ matched condition `∃ i, M.finite i = some j`. `Rips.mem_tupleFilter_iff` takes
 `[DecidableEq (Sample t)]` for the image of a tuple-index face in the metric sample.
 `TDA.Persistence.OccurrenceMatchingClientExamples` (imported by `TDA.Persistence.Examples`) is a
 downstream regression fixture (#1286) for matchings between `Fin 2` indices and for a decidable
-equality on the sample. The upper-bound proof constructs the source-cost premise by cases on
-`M.finite i` before applying `OccurrenceMatching.cost_le_of_decidable`.
+equality on the sample. `OccurrenceMatching.cost_le_of_cases` accepts separate bounds for
+matched and deleted finite source occurrences, with the target and essential cost premises
+and the target decidability of `cost_le_of_decidable`.
 
 For a finite coordinate grid, `CoordinateGrid.lan` is Mathlib's actual left
 Kan extension along the grid inclusion. At each real grade with a lower grid
@@ -627,15 +628,17 @@ coordinate grid, `CoordinateGrid.lanFreeIso` transports each finite free
 occurrence sum through the actual Lan hook comparison, while
 `GradedFree.finitelyPresented_lan_of_finiteGrid` conjugates the actual
 relation map and uses preservation of its cokernel to prove that Lan preserves
-finite presentation. Finally,
+finite presentation. `GradedFree.finitelyPresented_kernel_lan_finiteHookDeflation` takes a
+coordinate grid `G` and a pointwise finite-dimensional module `A` over a field on that grid.
+It proves finite presentation of the actual categorical kernel of
+`G.lan.map (FiniteHookDeflation.π A)`.
 `GradedFree.finitelyPresented_exists_finiteHookRankExactCoverKernel` extends
 the finite-dimensional grid kernel presentation and identifies its actual
 Lan with the categorical kernel of the displayed `finiteHookDeflationLanIso`
 cover map. Starting only from finite presentation of the original module, the
 theorem returns this constructed finite-hook rank-exact cover, proves its
 cover term relatively rank projective, and proves its actual categorical
-kernel finitely presented. It does not assert generic finite-presentation
-closure under kernels, minimality, or a resolution-length bound. The focused
+kernel finitely presented. The focused
 `FinitePresentationHookKernelExamples` module applies the result to the
 nonzero relation presentation over `ℚ` and `ZMod 2`, and checks empty-family
 and zero-dimensional zero-module boundaries. Its fixture
@@ -932,6 +935,12 @@ comparison isomorphism. The simp lemma
 `FiniteRankProjectiveResolutionUniquenessExamples.principalHook_positive_terms_are_zero`
 uses a one-term resolution of a principal-upset projective to show that every
 positive-degree term in any minimal resolution of that module is zero.
+
+`MinimalFiniteRankProjectiveResolution.ofIso` transports a finite minimal rank-projective
+resolution along an isomorphism of modules on the same universe-zero partial order, over the
+same field. It uses the original quotient cover certificates. On real coordinate grades,
+`MinimalFiniteRankProjectiveResolution.ofIso_termAt` gives equality of the zero-padded terms
+at every natural-number degree.
 
 `IsRankDeflation` means that a natural map is the quotient of an actual
 rank-exact sequence. Its `rankExact_kernel` law supplies the categorical
@@ -2307,6 +2316,12 @@ the ranks of all structure maps, including composites. The canonical object is
 the interval multiset; the chosen summands and isomorphism are not canonical. See
 [finite interval decomposition](math/finite-interval-decomposition.md).
 
+For `t : BarcodeOccurrence N B` alive at stage `i : Fin N`,
+`barcodeOccurrenceGenerator` has scalar coefficient one at `t` and zero at every other
+occurrence, including other copies of the same interval. The generator belongs to the
+`i`-fiber of `barcodeModule B` over a field and is nonzero by
+`barcodeOccurrenceGenerator_ne_zero`.
+
 For clients (#1252): `RealBarcode.realization_unique` is the real-line counterpart of
 `barcode_decomposition_unique`: two positive diagrams whose realizations are isomorphic to
 one module are equal, and `RealBarcode.diagram_eq_of_realize_iso` is the case of two
@@ -2405,7 +2420,15 @@ each birth. Identities and epi composition give identity and contravariant compo
 laws. Its count comparison uses image-quotient surjections, with a separate
 initial-stage image case. See [finite-chain epi embeddings](math/finite-epi-matching.md).
 
-For an arbitrary transformation `f : M ⟶ N`, `finiteImage f` constructs its range-valued module and natural epi–mono factorization. `FiniteBarcode.inducedMatching`
+For a transformation `f : M ⟶ N` on a finite chain over a field, `finiteImage f` constructs
+its range-valued module and natural epi–mono factorization. The map `finiteImagePrecomp pre f`
+includes the image of `pre ≫ f` into the image of `f` and is componentwise injective
+(`finiteImagePrecomp_injective`). The map `finiteImagePostcomp f post` restricts `post` to
+the image of `f` and is componentwise surjective onto the image of `f ≫ post`
+(`finiteImagePostcomp_surjective`). Composing with the respective image inclusions gives
+`fromFiniteImage (pre ≫ f)` (`finiteImagePrecomp_comp_fromFiniteImage`) and
+`fromFiniteImage f ≫ post` (`finiteImagePostcomp_comp_fromFiniteImage`).
+`FiniteBarcode.inducedMatching`
 embeds precisely the source occurrence labels selected by the epi embedding into the
 target labels via their unique intermediate image occurrences. Its Option-valued
 `inducedMap` exposes the partial injection on all labels, with exact domain/range,
@@ -2607,6 +2630,9 @@ barcode with `facePivotBarcode` for every supplied order, and
 `nonempty_facePrefixModuleOrderFreeIsoPivotBarcode` restate
 `nonempty_facePrefixHomologyIsoPivotBarcode` for the order-free module with the order-free
 barcode and with the barcode of every supplied order.
+The instance `facePrefixModuleOrderFree_finiteDimensional` gives finite-dimensional fibers
+over the coefficient field at every stage for a compatible order on a complex with finitely
+many faces.
 `TDA.Persistence.SimplicialAdapterOrderFreeClientExamples` states them for finite subsets of the
 Euclidean plane over `ZMod 2`.
 
@@ -2634,14 +2660,20 @@ of `f.map φ` with `(dgm k f n).map φ` for every field, degree and finite compl
 `FilterFunction.scale` and `Diagram.scale` are the cases x ↦ c x with c > 0, and
 `bottleneck_scale` multiplies the bottleneck distance of any two real diagrams by c,
 including the value ⊤ for unequal essential counts. The merged translations are the maps
-along x ↦ x + c. Monotone non-injective and order-reversing maps are not covered. See
+along x ↦ x + c. See
 [the conventions, proofs and fixtures](math/filter-reparametrization.md).
+
+`TDA.Filtration.FilterFunction.mapOrderHom` changes the values of a filter along a monotone map
+`φ : α →o β` between linear orders. The law `FilterFunction.mapOrderHom_value` gives
+`(f.mapOrderHom φ).value s = φ (f.value s)` for each face.
 
 `TDA.Persistence.SublevelDiagramMonotone` adds the monotone, possibly non-injective
 reparametrisation law `dgm_points_map_of_monotoneOn`. It maps births and deaths through
 `φ : α → β` and filters out points that become diagonal, while essential deaths remain at
 `⊤`; its hypotheses are monotonicity on `Set.range f.value` and
-`g.value s = φ (f.value s)`. The same module proves
+`g.value s = φ (f.value s)`. For an ordered vertex type, a field in the universe of the
+vertices and a complex with finitely many faces, `dgm_points_map_orderHom` specializes
+this law to `g = f.mapOrderHom φ` in every homological degree. The same module proves
 `finrank_sublevelHomology_eq_countP`, `not_isZero_sublevelHomology_of_mem_dgm` and
 `dgm_points_eq_zero_of_isZero`. These are library extensions of the face-template and
 rank-diagram APIs.
@@ -2787,7 +2819,17 @@ For two site functions `p q : V → E` on one finite linearly ordered label type
 `TDA.Persistence.AlphaRadiusStability`) bounds the degree-`n`
 radius α diagram distance by the largest matched-site displacement `Cech.displacement p q`.
 The coefficient field lies in the universe of the label type (`V : Type u`, `k : Type u`).
-`alphaRadiusDiagramOrderFree` is the radius α diagram of the configuration enumerated by `Fintype.equivFin`, for labels in any universe, a field in any universe, with the vertex order chosen internally; `alphaRadiusDiagramOrderFree_eq_alphaRadiusDiagram` identifies it with `alphaRadiusDiagram` for every supplied order, and `TDA.Persistence.bottleneck_alphaRadiusDiagramOrderFree_le_displacement` (module `TDA.Persistence.DiagramBoundsOrderFree`) is the displacement bound for it. `Rips.diameter_induced_equiv` and `Cech.displacement_comp_equiv` show that the diameter and the displacement are the same for the enumerated labels, so each order-free bound is the bound of the ordered statement.
+`alphaRadiusDiagramOrderFree` is the radius α diagram of the configuration enumerated
+by `Fintype.equivFin`. The sites lie in a finite-dimensional real inner product space.
+The finite label type and coefficient field have independent universes, and the
+construction chooses the vertex order internally. The theorem
+`alphaRadiusDiagramOrderFree_eq_cech_diagram` identifies it with `Cech.diagram` in each degree.
+For labels and a coefficient field in the same universe,
+`alphaRadiusDiagramOrderFree_eq_alphaRadiusDiagram` identifies it with `alphaRadiusDiagram`
+for every supplied linear order on the labels.
+`bottleneck_alphaRadiusDiagramOrderFree_le_displacement` gives the displacement bound.
+The laws `Rips.diameter_induced_equiv` and `Cech.displacement_comp_equiv` identify the corresponding
+diameter and displacement on enumerated and original labels.
 `alphaRadiusGrade` sends a radius `r ≥ 0` to the squared grade `r²` and fixes `r < 0`;
 `alphaSquaredGradeToRadius` is the order isomorphism of `ℝ` with this inverse.
 `alphaRadiusModule` is α homology reindexed along `alphaRadiusGrade`, and
@@ -3014,7 +3056,10 @@ equal homology classes. `runCycleFilling` constructs an original-index filling
 for every admitted cycle whose coordinates vanish. Its correctness API preserves
 the returned coefficients in an actual sublevel chain and proves its signed
 boundary is the supplied cycle; on admitted cycles, success is equivalent to
-actual boundary membership. See
+actual boundary membership. On a valid input, `cycleInput_sub` admits the difference of two
+cycles at their common degree and grade. Under those hypotheses,
+`runCycleFilling_sub_exists_iff` says that execution on the difference returns a filling
+exactly when the two raw coordinate vectors agree. See
 [cycle representatives](math/finite-ph-representatives.md).
 
 `runHomologyMap` computes a vertex-induced homology map between two finite inputs
@@ -9079,7 +9124,10 @@ moment is infinite.
 `BoundaryTransport.atomicMeasure` assigns each native finite weighted
 diagram its positive atomic measure on the strict half-plane. Its singleton
 masses are exactly the diagram's coefficients, so coincident terms in a
-finitely supported sum contribute their combined mass. Every feasible native
+finitely supported sum contribute their combined mass.
+`BoundaryTransport.atomicMeasure_isFinite` supplies the finite-measure instance, and
+`BoundaryTransport.atomicMeasure_firstDiagonalMoment_lt_top` bounds the integral of
+`ENNReal.ofReal (depth x)` against that measure strictly below infinity. Every feasible native
 matrix gives an admissible measure plan with exactly its native powered cost.
 Conversely, every Borel plan between these atomic measures gives a feasible
 matrix by taking its interior singleton-pair masses. The remaining row and
