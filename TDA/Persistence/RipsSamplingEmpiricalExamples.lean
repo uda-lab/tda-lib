@@ -107,8 +107,8 @@ private def secondSample : Fin 4 → Fin 3 := ![0, 1, 1, 1]
 
 example : finiteTotalVariation (empiricalPMF firstSample (by decide))
     (empiricalPMF secondSample (by decide)) = (1 : ℝ≥0∞) / 2 := by
-  simp only [finiteTotalVariation_eq_half_sum_abs, empiricalPMF_apply_of_decidableEq,
-    Fin.sum_univ_three]
+  simp only [finiteTotalVariation_eq_half_sum_abs,
+    @empiricalPMF_apply_of_decidableEq (Fin 3) inferInstance 4, Fin.sum_univ_three]
   have hFirstZero : (Finset.univ.filter fun i => firstSample i = 0).card = 3 := by decide
   have hFirstOne : (Finset.univ.filter fun i => firstSample i = 1).card = 1 := by decide
   have hFirstTwo : (Finset.univ.filter fun i => firstSample i = 2).card = 0 := by decide
