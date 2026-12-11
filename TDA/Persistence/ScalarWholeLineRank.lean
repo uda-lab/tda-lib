@@ -89,16 +89,16 @@ module `M` over a field and `t : ℝ`, there are `s₀ < t < u₀` such that for
 `u ≥ u₀` the rank `Module.finrank k (persistenceImage M _)` of the structure map of `M` from `s`
 to `u` is `Nat.card {j : ScalarIndex M // scalarSupport M j = Set.univ}`, the number of
 occurrences of the selected scalar decomposition whose support is all of `ℝ`; that number is
-finite by `scalarSupport_eq_univ_finite`. The hypothesis `s ≤ u` only names the structure map;
-it follows from `s ≤ s₀ < u₀ ≤ u`. -/
+finite by `scalarSupport_eq_univ_finite`. The tail inequalities determine the proof of
+`s ≤ u` for the structure map. -/
 theorem persistenceImage_finrank_eq_card_support_univ (t : ℝ) :
-    ∃ s₀ u₀ : ℝ, s₀ < t ∧ t < u₀ ∧
-      ∀ s u : ℝ, s ≤ s₀ → u₀ ≤ u → ∀ hsu : s ≤ u,
-        Module.finrank k (persistenceImage M hsu) =
+    ∃ (s₀ u₀ : ℝ) (hs₀ : s₀ < t) (hu₀ : t < u₀),
+      ∀ (s u : ℝ) (hs : s ≤ s₀) (hu : u₀ ≤ u),
+        Module.finrank k (persistenceImage M (hs.trans ((hs₀.trans hu₀).le.trans hu))) =
           Nat.card {j : ScalarIndex M // scalarSupport M j = Set.univ} := by
   obtain ⟨s₀, u₀, hs₀, hu₀, h⟩ := exists_scalarCrossing_eq_support_univ M t
-  refine ⟨s₀, u₀, hs₀, hu₀, fun s u hs hu hsu => ?_⟩
-  rw [persistenceImage_finrank_eq_scalar_crossing_of_le M s u hsu]
+  refine ⟨s₀, u₀, hs₀, hu₀, fun s u hs hu => ?_⟩
+  rw [persistenceImage_finrank_eq_scalar_crossing_of_le]
   have hsu' := h s u hs hu
   exact Nat.card_congr (Equiv.subtypeEquivRight fun j => by
     change j ∈ scalarCrossing M s u ↔ j ∈ {j : ScalarIndex M | scalarSupport M j = Set.univ}

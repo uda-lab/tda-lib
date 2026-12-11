@@ -215,6 +215,40 @@ private theorem fixture_rank_late {s c : ℝ} (hs : s ≤ 0) (hc : 3 ≤ c) :
   simp [show 0 ≤ c by linarith, show -2 ≤ c by linarith, show ¬ c < 2 by linarith,
     show ¬ c ≤ 2 by linarith, show c ≠ 0 by linarith, Nat.add_comm]
 
+/-- The stabilization threshold can start from a target below the upper birth edge. -/
+example :
+    ∃ C ≥ (-4 : ℝ), ∀ c ≥ C,
+      {j : RealIntervalDecomposition.ScalarIndex fixtureModule |
+        j.1.val ∈ tailRectangleCell (-3) 0 c} =
+      {j : RealIntervalDecomposition.ScalarIndex fixtureModule |
+        j.1.val.1 ∈ cutCell (-3) 0 ∧ j.1.val.2 = infinityCut} :=
+  scalarTail_eventually_eq_infiniteDeaths fixtureModule
+
+example :
+    ∃ C ≥ (-4 : ℝ), ∀ c ≥ C,
+      {j : RealIntervalDecomposition.ScalarIndex fixtureModule |
+        j.1.val ∈ tailRectangleCell 1 0 c} =
+      {j : RealIntervalDecomposition.ScalarIndex fixtureModule |
+        j.1.val.1 ∈ cutCell 1 0 ∧ j.1.val.2 = infinityCut} :=
+  scalarTail_eventually_eq_infiniteDeaths fixtureModule
+
+/-- The strip containing both essential births has three selected occurrences. -/
+example :
+    {j : RealIntervalDecomposition.ScalarIndex fixtureModule |
+      j.1.val.1 ∈ cutCell (-3) 0 ∧ j.1.val.2 = infinityCut}.ncard = 3 := by
+  have hab : (-3 : ℝ) ≤ 0 := by norm_num
+  let hM := PModule.qTame_of_finiteDimensional fixtureModule (fun _ => inferInstance)
+  rw [← essentialMeasureValue_eq_essentialScalarCount fixtureModule hab]
+  obtain ⟨c₀, hc₀, htail⟩ :=
+    PModule.QTame.essentialMeasureValue_eventually fixtureModule hM hab
+  let c := max c₀ 3
+  have h₀ : c₀ ≤ c := le_max_left _ _
+  have h₃ : 3 ≤ c := le_max_right _ _
+  have h := persistenceTailMeasureValue_add_image fixtureModule hab (hc₀.le.trans h₀)
+  rw [htail c h₀, fixture_rank_late hab h₃, fixture_rank_late le_rfl h₃] at h
+  norm_num at h
+  omega
+
 /-- Finite tail intervals have deaths above every proposed finite final-death grade. -/
 example (T : ℝ) :
     ∃ n : ℕ, T < (n : ℝ) + 4 ∧
@@ -280,14 +314,13 @@ example :
     Nat.card (PositiveScalarOccurrence fixtureModule (minusCut 0, infinityCut)) = 1 ∧
       Nat.card (PositiveScalarOccurrence fixtureModule (minusCut (-2), infinityCut)) = 2 := by
   classical
-  let hM := PModule.qTame_of_finiteDimensional fixtureModule (fun _ => inferInstance)
   have hne : minusCut (-2 : ℝ) ≠ minusCut 0 := by
     intro h
     have he := congrArg (fun d : Cut ℝ => (-1 : ℝ) ∈ d.lower) h
     norm_num [minusCut] at he
   have hcount {ℓ : Cut ℝ} (hℓ : ℓ ∈ cutCell (-3) 0) :
       Nat.card (PositiveScalarOccurrence fixtureModule (ℓ, infinityCut)) = births.count ℓ :=
-    (moduleEssentialMultiplicity_eq_card_occurrences fixtureModule hM hℓ).symm.trans
+    (moduleEssentialMultiplicity_eq_card_occurrences fixtureModule hℓ).symm.trans
       (fixture_multiplicity ℓ hℓ)
   constructor
   · rw [hcount (by norm_num [cutCell, minusCut] : minusCut 0 ∈ cutCell (-3 : ℝ) 0)]
@@ -636,5 +669,37 @@ example : moduleExtendedDiagramMultiplicity fixtureModule fixtureQTame
         (by norm_num) (by norm_num) (by norm_num) := by
   rw [fixture_first_mass]
   exact fixture_multiplicity_minus_zero_two
+
+section InfiniteSingletons
+
+open RealIntervalDecomposition
+
+private def singletonBars (x : ℝ) : Set ℝ := {x}
+
+private theorem singletonBars_convex (x : ℝ) : (singletonBars x).OrdConnected := by
+  dsimp [singletonBars]
+  infer_instance
+
+private noncomputable abbrev singletonModule : PModule ℚ ℝ :=
+  AlgebraicFamily.familyModule (fun x =>
+    SupportInterval.module (singletonBars x) (singletonBars_convex x))
+
+private instance (t : ℝ) : FiniteDimensional ℚ (singletonModule.obj t) :=
+  FiniteObservation.locallyFinite_family_finiteDimensional singletonBars singletonBars_convex
+    (fun t => (Set.finite_singleton t).subset fun _x hx =>
+      Set.mem_singleton_iff.mpr (Set.mem_singleton_iff.mp hx).symm) t
+
+example :
+    Nat.card {j : ScalarIndex singletonModule // (fun _ : Set ℝ => True)
+      (scalarSupport singletonModule j)} = 0 := by
+  have nonemptyBar (x : ℝ) : (singletonBars x).Nonempty := ⟨x, rfl⟩
+  rw [scalarIndex_card_eq_card_family singletonModule singletonBars singletonBars_convex
+    nonemptyBar (Iso.refl _) (fun _ => True)]
+  calc
+    Nat.card {_x : ℝ // True} = Nat.card ℝ :=
+      Nat.card_congr (Equiv.subtypeUnivEquiv (fun _ : ℝ => trivial))
+    _ = 0 := Nat.card_eq_zero_of_infinite
+
+end InfiniteSingletons
 
 end TDA.Persistence.EssentialBirthStripExamples

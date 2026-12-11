@@ -1925,10 +1925,11 @@ identifies the descended distance on representatives. These statements include t
 presentations and `n = 0`.
 
 The support and module constructors `finiteUpsetSupport` and `finiteUpsetModule` accept finite
-indexed families `f : Fin m → Fin n → ℝ`, including empty families and `n = 0`; the module is
+indexed families `f : Fin m → Fin n → ℝ`, including empty families and `n = 0`. The module is
 defined over a ring `k`. For `n > 0`, `finiteUpsetPairCost` for births `a` and `b` is
-`max 0 (max_i (b i - a i))`. Given nonempty families `f : Fin m → Fin n → ℝ` and
-`g : Fin l → Fin n → ℝ`, `directedFiniteUpsetCost` takes each source birth's minimum cost to a
+`max 0 (max_i (b i - a i))`, with value zero at `n = 0`. Given nonempty families
+`f : Fin m → Fin n → ℝ` and `g : Fin l → Fin n → ℝ`, `directedFiniteUpsetCost` takes each
+source birth's minimum cost to a
 target birth, then the maximum over the source. `finiteUpsetInterleavingBound` is
 the maximum of the two directed costs.
 `finiteUpsetPairCost_le_iff` and `directedFiniteUpsetCost_le_iff` characterize the costs by
@@ -2306,7 +2307,8 @@ support. `SupportInterval.comp_eq_zero_of_ne` states that a composite
 `module S ⟶ module T ⟶ module S'` vanishes when `S ≠ T` and `S' = S`.
 `AlgebraicFamily.projection F j : familyModule F ⟶ F j` reads the coordinate at `j`, with
 `inclusion_comp_projection_self` and `inclusion_comp_projection_ne`. For an isomorphism between
-two algebraic sums of nonempty interval modules, with arbitrary index types,
+two algebraic sums of nonempty real interval modules indexed by `J J' : Type` of unrestricted
+cardinality,
 `AlgebraicFamily.mk_support_fiber_eq_of_iso` states that `Cardinal.mk {j // I j = S}` equals
 `Cardinal.mk {j' // I' j' = S}` for every `S : Set ℝ`, so supports with closed, open and
 half-open ends are counted separately. `AlgebraicFamily.exists_equiv_support_of_iso` gives a
@@ -2576,8 +2578,9 @@ For clients (#1249): `faceSupDifference_le_iff` states that `faceSupDifference f
 holds exactly when `0 ≤ ε` and every face value changes by at most `ε`;
 `faceSupDifference_comm` is its symmetry. `bottleneck_dgm_le_of_abs_sub_le` is the diagram
 bound from such a pointwise bound, and `exists_lt_abs_sub_of_ofReal_lt_bottleneck_dgm` is its
-threshold form for every real threshold. `realInterleavingDistance_sublevel_le` takes its
-bound in `NNReal` and needs no finiteness; a real bound `ε ≥ 0` enters as `ε.toNNReal`.
+threshold form. Its premise is `ENNReal.ofReal ε < bottleneck (dgm k f n) (dgm k g n)`, with
+zero on the left for negative real `ε`. `realInterleavingDistance_sublevel_le` takes its bound in
+`NNReal` and needs no finiteness. A real bound `ε ≥ 0` enters as `ε.toNNReal`.
 `FilterStabilityClientExamples` is a downstream regression fixture. It replays the pointwise diagram bound, its threshold form, the
 interleaving-distance and `p`-transport bounds, and the coordinate interleaving and signed
 hook bounds for multiparameter grades.
@@ -4041,16 +4044,18 @@ In `RectangleMeasure`, `persistenceTailMeasureValue_eq_ncard_scalarBirthStrip` c
 selected scalar occurrences with cut pairs in `tailRectangleCell a b c` for `a ≤ b < c`, and
 `scalarBirthStrip_finite` proves this set of occurrences finite for every `b ≤ c`. For every
 real persistence module over a field and `a ≤ c`, `persistenceTailMeasureValue_self` gives
-zero for equal birth edges. On a fixed strip,
-`scalarTail_eventually_eq_infiniteDeaths` gives a threshold beyond which the surviving
-occurrence set equals the set of occurrences in the strip with infinite death.
+zero for equal birth edges. For a pointwise finite-dimensional real module over a field,
+any birth edges `a, b` and any starting target `c₀`, `scalarTail_eventually_eq_infiniteDeaths`
+gives `C ≥ c₀` such that at every `c ≥ C` the survivors in the strip are exactly the selected
+occurrences in `cutCell a b` with infinite death.
 `essentialScalarBirthStrip_finite` proves finite the set of selected scalar occurrences with
 birth cut in `cutCell a b` and death cut `infinityCut`, and
 `essentialMeasureValue_eq_essentialScalarCount` identifies their number with the canonical
-essential strip content. For a q-tame, pointwise finite-dimensional real persistence module
+essential strip content for `a ≤ b`. For a pointwise finite-dimensional real persistence module
 over a field and a decorated birth cut `ℓ ∈ cutCell a b`,
-`moduleEssentialMultiplicity_eq_card_occurrences` identifies the canonical
-essential multiplicity with `Nat.card (PositiveScalarOccurrence M (ℓ, infinityCut))`.
+`moduleEssentialMultiplicity_eq_card_occurrences` identifies the canonical essential multiplicity
+with `Nat.card (PositiveScalarOccurrence M (ℓ, infinityCut))`. The q-tameness proof for
+`moduleEssentialMultiplicity` comes from `PModule.qTame_of_finiteDimensional`.
 
 `PModule.IsLeftBounded M` states that the fibres of a real persistence module `M` are zero below
 some real parameter. `PModule.isLeftBounded_of_forall_isZero` covers a module with zero fibres,
@@ -4076,7 +4081,7 @@ field, the canonical finite-birth multiplicity
 selected scalar decomposition whose exact decorated cut pair is `p`. This occurrence type is
 finite by `PositiveScalarOccurrence.finite`. At a pair `(ℓ, infinityCut)` with
 `ℓ ∈ cutCell a b`, the identification follows from
-`moduleEssentialMultiplicity_eq_card_occurrences` with the q-tameness proof above.
+`moduleEssentialMultiplicity_eq_card_occurrences`.
 For `p ∈ rectangleCell a b c d` with `b < c`, it follows from
 `moduleDiagramMultiplicity_eq_card_positiveScalarOccurrence`. At every other pair both sides
 are zero. `leftBounded_pfd_multiplicity_pos_iff` characterises positive canonical finite-birth
@@ -4086,17 +4091,19 @@ decomposition with exact decorated cut pair `p`. If the fibres vanish below `T`,
 decorated cut pair `p` that is the exact pair of a positive-width occurrence.
 
 In `TDA.Persistence.ScalarOccurrencePresentation`, `cutPair_eq_of_support_eq` shows that two
-decorated cut pairs with the same nonempty support are equal. For a pointwise finite-dimensional
-real module over a field, `positiveScalarOccurrence_card_eq_card_family` counts the
-positive-width occurrences of the selected scalar decomposition at an exact decorated cut pair
-`p` by the summands with support `Cut.support p.1 p.2` containing two parameters `s < t`, in
-any presentation of the module as a direct sum of nonempty interval modules. In any such
-presentation and for every predicate `P` on subsets of `ℝ`, `scalarIndex_card_eq_card_family`
-counts the occurrences of the selected scalar decomposition whose support satisfies `P` by the
-summands whose support satisfies `P`. `positiveScalarOccurrence_card_eq_of_iso` gives naturally
-isomorphic pointwise finite-dimensional real modules over a field equally many positive-width
-occurrences of their selected scalar decompositions at every exact decorated cut pair, by
-uniqueness of interval decompositions.
+decorated cut pairs with the same nonempty support are equal. Let a pointwise finite-dimensional
+real module over a field be presented as a direct sum of nonempty interval modules indexed by
+`J : Type`. For any support predicate `P`, `scalarIndex_card_eq_card_family` equates the
+`Nat.card` of selected occurrences satisfying `P` and the `Nat.card` of supplied summands
+satisfying `P`. This function returns zero on infinite types. Use
+`AlgebraicFamily.exists_equiv_support_of_iso_of_iso` to match the occurrences by a
+support-preserving bijection. For an exact decorated cut pair `p`,
+`positiveScalarOccurrence_card_eq_card_family` equates the `Nat.card` of selected positive-width
+occurrences at `p` and the `Nat.card` of supplied summands with support `Cut.support p.1 p.2`
+containing two parameters `s < t`. The selected fibre is finite by
+`PositiveScalarOccurrence.finite`. `positiveScalarOccurrence_card_eq_of_iso` equates the counts
+at each exact decorated cut pair for naturally isomorphic pointwise finite-dimensional real
+modules over a field.
 
 In `TDA.Persistence.ScalarSingletonRank`, for a pointwise finite-dimensional real module `M`
 over a field and `t : ℝ`, `persistenceImage_finrank_add_eq_add_card_singleton` gives
@@ -4117,7 +4124,8 @@ In `TDA.Persistence.ScalarWholeLineRank`, for a pointwise finite-dimensional rea
 over a field and `t : ℝ`, `persistenceImage_finrank_eq_card_support_univ` gives `s₀ < t < u₀`
 such that for all `s ≤ s₀` and `u ≥ u₀` the rank `Module.finrank k (persistenceImage M _)` of the
 structure map of `M` from `s` to `u` is
-`Nat.card {j : ScalarIndex M // scalarSupport M j = Set.univ}`, the number of occurrences of the
+`Nat.card {j : ScalarIndex M // scalarSupport M j = Set.univ}`. The tail inequalities supply
+the order proof for the map. This count is the number of occurrences of the
 selected scalar decomposition whose support is all of `ℝ`. `scalarSupport_eq_univ_finite` proves
 that set of occurrences finite, and `exists_scalarCrossing_eq_support_univ` gives `s₀ < t < u₀`
 such that for all `s ≤ s₀` and `u ≥ u₀` the crossing set `scalarCrossing M s u` is that set.
@@ -4441,29 +4449,34 @@ value by at most ε; the closed-ball radius estimate also needs ε ≥ 0 for the
 For a finite V, `displacement` is the largest label-wise distance with empty maximum
 zero, and the Rips pairwise discrepancy of distance-compatible label metrics is at most
 twice it. `TDA.Persistence.Cech.bottleneck_dgm_le_displacement` bounds the Čech
-diagrams in every degree by the displacement, and
-`bottleneck_rips_dgm_le_two_mul_displacement` bounds the Rips diagrams by twice
-it. Both keep the `LinearOrder V`, `Fintype V` and field assumptions of finite-face
-stability. These are same-label bounds, not Hausdorff bounds. See [the proofs, attained
-constants and source scope](math/cech-displacement-stability.md).
+diagrams in every degree by `ENNReal.ofReal (Cech.displacement p q)`. If every
+label-wise distance is at most a real budget `ε`, `Cech.bottleneck_dgm_le_of_dist_le`
+bounds the bottleneck distance by `ENNReal.ofReal ε`. For a negative budget that bound is
+zero. `bottleneck_rips_dgm_le_two_mul_displacement` gives the bound at twice the displacement
+for the distance-compatible Rips diagrams. See [the proofs, attained constants and source
+scope](math/cech-displacement-stability.md).
 
 `TDA.Filtration.CechRelation` compares different label types through a native relation
 whose related coordinates are within ε in one ambient space. It proves shifted-face
 geometry for both infimum-radius sublevels and exact closed-ball nerves, without
 assuming an optimal center. `TDA.Persistence.CechRelationInterleaving` supplies their
 canonical homology interleavings over arbitrary rings and the full finite-diagram
-relation bound over fields. `Cech.bottleneck_dgm_le_hausdorffDist` bounds the finite
-radius-filter diagrams by the Hausdorff distance of their ranges, with constant one,
-allowing unequal label counts and repeated coordinates. Its extended-distance form
-gives an α+β bound for two finite samples of any common target; the target needs no
-diagram. Same-range configurations have equal full diagrams. The real Hausdorff bound
-requires nonempty configurations. See [ambient Čech Hausdorff stability](math/cech-hausdorff-stability.md).
+relation bound over fields. For nonempty finite label types,
+`Cech.bottleneck_dgm_le_hausdorffDist` bounds the bottleneck distance by
+`ENNReal.ofReal (hausdorffDist (range p) (range q))`. Either label type may be empty in
+`Cech.bottleneck_dgm_le_hausdorffEDist`, whose bound is the extended Hausdorff distance between
+the ranges. `Cech.bottleneck_dgm_le_of_hausdorffEDist_le` uses one budget on that distance, while
+`Cech.bottleneck_dgm_le_sampling_errors` adds two budgets on distances from the ranges to a common
+target set. The target may be infinite or empty. Unequal label counts and repeated coordinates
+are allowed. Configurations with equal ranges have equal full diagrams.
+See [ambient Čech Hausdorff stability](math/cech-hausdorff-stability.md).
 
 For clients (#1245): `Cech.dgm_eq_of_linearOrder` states that the diagram does not depend on
 the auxiliary label order, as the two-orders case of `Cech.dgm_eq_of_range_eq`.
 `Cech.exists_lt_dist_of_ofReal_lt_bottleneck_dgm` and
 `Cech.lt_hausdorffDist_of_ofReal_lt_bottleneck_dgm` are the threshold forms of the same-label
-and Hausdorff bounds, for every real threshold. Labels and the coefficient field share one
+and Hausdorff bounds, with premise `ENNReal.ofReal ε < bottleneck …` for real `ε`. The real
+Hausdorff threshold form requires nonempty label types. Labels and the coefficient field share one
 universe; lift the labels with `ULift` for a field in a higher universe.
 `CechClientExamples` is a downstream regression fixture. It replays the noise bound, its threshold and event forms with the measure tail
 transfer, the resampling bound, finite subsets of an unordered space, relabelling and the

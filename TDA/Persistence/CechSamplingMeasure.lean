@@ -28,7 +28,7 @@ theorem lipschitzWith_sampleDiagram (k : Type v) [Field k] (degree : ℕ) :
   let label (i : ULift.{v} (Fin (Fintype.card (Fin n)))) : Fin n :=
     (Fintype.equivFin (Fin n)).symm i.down
   exact bottleneck_dgm_le_of_dist_le k (fun i => p (label i)) (fun i => q (label i))
-    (ε := dist p q) dist_nonneg (fun i => dist_le_pi_dist p q (label i)) degree
+    (ε := dist p q) (fun i => dist_le_pi_dist p q (label i)) degree
 
 /-- The Čech diagram map is continuous on the whole labelled sample space in every degree. -/
 theorem continuous_sampleDiagram (k : Type*) [Field k] (degree : ℕ) :

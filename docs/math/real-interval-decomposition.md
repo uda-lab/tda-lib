@@ -184,13 +184,13 @@ all real singleton occurrences with that module, whose strict maps are zero. It
 illustrates why the occurrence type need not be countable and why singleton
 summands remain in the isomorphism theorem.
 
-This theorem is about pointwise finite-dimensional real persistence modules.
-It does not prove a decomposition theorem for arbitrary linear orders, a
-canonical multiplicity-uniqueness result, or an infinite or q-tame isometry.
-Finite-dimensional images across strict inequalities do not imply
-finite-dimensional fibers, so the q-tame theory has a different scope. No
-decomposition algorithm or new homology or geometric-filtration construction
-is part of this API.
+`RealIntervalDecomposition.exists_interval_decomposition` gives existence for pointwise
+finite-dimensional real persistence modules over a field. For isomorphic algebraic sums of
+nonempty real interval modules indexed by `J J' : Type`,
+`AlgebraicFamily.mk_support_fiber_eq_of_iso` equates the cardinalities of the two fibres of
+summands with each support. `AlgebraicFamily.exists_equiv_support_of_iso_of_iso` matches two
+decompositions of one module by a support-preserving bijection. These comparisons allow
+arbitrary cardinalities of the index types. The realization isomorphisms can depend on choices.
 
 ## Source and review boundary
 

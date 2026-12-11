@@ -68,18 +68,16 @@ theorem upper_nonempty_of_ne_infinityCut {d : Cut ℝ} (hd : d ≠ infinityCut) 
   exact iff_of_true ((d.mem_lower_or_upper t).resolve_right fun ht => h ⟨t, ht⟩)
     (mem_lower_infinityCut t)
 
-/-- Beyond a threshold for this birth strip, its surviving selected scalar occurrences
-are exactly those with infinite death cut. -/
-theorem scalarTail_eventually_eq_infiniteDeaths {a b c₀ : ℝ}
-    (hab : a ≤ b) (hbc₀ : b < c₀) :
+/-- For any birth edges and any starting target `c₀`, there is a threshold `C ≥ c₀`
+such that at every `c ≥ C` the surviving selected occurrences in the birth strip are
+exactly those with infinite death cut. -/
+theorem scalarTail_eventually_eq_infiniteDeaths {a b c₀ : ℝ} :
     ∃ C ≥ c₀, ∀ c ≥ C, {j : ScalarIndex M | j.1.val ∈ tailRectangleCell a b c} =
       {j : ScalarIndex M | j.1.val.1 ∈ cutCell a b ∧ j.1.val.2 = infinityCut} := by
   classical
-  let S := {j : ScalarIndex M | j.1.val ∈ tailRectangleCell a b c₀}
-  have hS : S.Finite := by
-    have h : (scalarCrossing M b c₀ \ scalarCrossing M a c₀).Finite :=
-      (scalarCrossing_finite M b c₀).sdiff
-    rwa [scalarCrossing_diff_eq_birthStrip M hab hbc₀.le] at h
+  let c₁ := max b c₀
+  let S := {j : ScalarIndex M | j.1.val ∈ tailRectangleCell a b c₁}
+  have hS : S.Finite := scalarBirthStrip_finite M (le_max_left b c₀)
   have hlater : ∀ᶠ c in Filter.atTop, ∀ j ∈ S,
       c ∈ j.1.val.2.lower → j.1.val.2 = infinityCut := by
     apply hS.eventually_all.mpr
@@ -90,7 +88,7 @@ theorem scalarTail_eventually_eq_infiniteDeaths {a b c₀ : ℝ}
       exact (Filter.eventually_ge_atTop u).mono fun c huc hc =>
         (Cut.not_mem_upper hc (Cut.upper_of_le huc hu)).elim
   obtain ⟨K, hK⟩ := Filter.eventually_atTop.mp hlater
-  refine ⟨max c₀ K, le_max_left _ _, fun c hc => ?_⟩
+  refine ⟨max c₁ K, (le_max_right b c₀).trans (le_max_left c₁ K), fun c hc => ?_⟩
   ext j
   constructor
   · rintro ⟨hbirth, hdeath⟩
@@ -107,11 +105,13 @@ theorem essentialScalarBirthStrip_finite (a b : ℝ) :
 
 /-- The canonical essential content of a finite birth strip counts its selected scalar
 occurrences with death cut equal to `infinityCut`. -/
-theorem essentialMeasureValue_eq_essentialScalarCount (hM : M.QTame) {a b : ℝ} (hab : a ≤ b) :
+theorem essentialMeasureValue_eq_essentialScalarCount {a b : ℝ} (hab : a ≤ b) :
     essentialMeasureValue M hab =
       {j : ScalarIndex M | j.1.val.1 ∈ cutCell a b ∧ j.1.val.2 = infinityCut}.ncard := by
-  obtain ⟨c₀, hbc₀, hvalue⟩ := PModule.QTame.essentialMeasureValue_eventually M hM hab
-  obtain ⟨C, hC, hsurvive⟩ := scalarTail_eventually_eq_infiniteDeaths M hab hbc₀
+  obtain ⟨c₀, hbc₀, hvalue⟩ := PModule.QTame.essentialMeasureValue_eventually M
+    (PModule.qTame_of_finiteDimensional M (fun _ => inferInstance)) hab
+  obtain ⟨C, hC, hsurvive⟩ :=
+    scalarTail_eventually_eq_infiniteDeaths M (a := a) (b := b) (c₀ := c₀)
   rw [← hvalue C hC,
     persistenceTailMeasureValue_eq_ncard_scalarBirthStrip M hab (hbc₀.trans_le hC),
     hsurvive C le_rfl]
@@ -119,11 +119,13 @@ theorem essentialMeasureValue_eq_essentialScalarCount (hM : M.QTame) {a b : ℝ}
 /-- At each decorated birth cut in a finite strip, the canonical essential multiplicity counts
 the positive-width occurrences of the selected scalar decomposition with that birth cut and
 infinite death cut. -/
-theorem moduleEssentialMultiplicity_eq_card_occurrences (hM : M.QTame)
+theorem moduleEssentialMultiplicity_eq_card_occurrences
     {a b : ℝ} {ℓ : Cut ℝ} (hℓ : ℓ ∈ cutCell a b) :
-    moduleEssentialMultiplicity M hM ℓ =
+    moduleEssentialMultiplicity M
+        (PModule.qTame_of_finiteDimensional M (fun _ => inferInstance)) ℓ =
       Nat.card (PositiveScalarOccurrence M (ℓ, infinityCut)) := by
   classical
+  have hM : M.QTame := PModule.qTame_of_finiteDimensional M (fun _ => inferInstance)
   let E := {j : ScalarIndex M | j.1.val.1 ∈ cutCell a b ∧ j.1.val.2 = infinityCut}
   have hE : E.Finite := essentialScalarBirthStrip_finite M a b
   let birth := fun j : ScalarIndex M => j.1.val.1
@@ -133,7 +135,7 @@ theorem moduleEssentialMultiplicity_eq_card_occurrences (hM : M.QTame)
     rintro _ ⟨c, d, hcd, rfl⟩ hsub
     rcases hcd.lt_or_eq with hlt | rfl
     · rw [essentialCutContent_apply M hM hlt.le,
-        essentialMeasureValue_eq_essentialScalarCount M hM hlt.le]
+        essentialMeasureValue_eq_essentialScalarCount M hlt.le]
       rw [multiset_filter_map_card_eq_ncard hE birth (· ∈ cutCell c d)]
       congr 1
       ext j

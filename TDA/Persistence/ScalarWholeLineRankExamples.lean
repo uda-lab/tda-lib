@@ -128,7 +128,7 @@ example :
   obtain ⟨s₀, u₀, _, _, h⟩ := persistenceImage_finrank_eq_card_support_univ fixtureModule 0
   have hsu : min s₀ (-2) ≤ max u₀ 2 := (min_le_right _ _).trans
     ((show (-2 : ℝ) ≤ 2 by norm_num).trans (le_max_right _ _))
-  rw [← h (min s₀ (-2)) (max u₀ 2) (min_le_left _ _) (le_max_left _ _) hsu]
+  rw [← h (min s₀ (-2)) (max u₀ 2) (min_le_left _ _) (le_max_left _ _)]
   exact rank_tails (min_le_right _ _) (le_max_right _ _) hsu
 
 /-- Counting the occurrences active at `t = 0` instead of the whole-line ones gives `5`, not the

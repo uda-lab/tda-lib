@@ -12,7 +12,7 @@ types V and W and configurations p : V → Z, q : W → Z, the full homology dia
 
 ```
 bottleneck(dgm k (Cech.filter p) n, dgm k (Cech.filter q) n)
-  ≤ hausdorffDist(range p, range q).
+  ≤ ENNReal.ofReal (hausdorffDist (range p) (range q)).
 ```
 
 The diagrams include essential bars. The auxiliary label orders need not relate to the
@@ -48,28 +48,31 @@ exist and C is total in both directions. This uses compactness of the ranges, ra
 than compactness or properness of Z. Configurations with the same range therefore
 have equal diagrams, even when their label multiplicities differ.
 
-## Finite samples of an infinite target
+## Extended Hausdorff distance and sampling
 
-For any target A ⊆ Z, write h∞ for extended Hausdorff distance and let α, β be extended
-nonnegative error bounds. If finite nonempty
-samples p and q satisfy h∞(range p, A) ≤ α and h∞(range q, A) ≤ β, then
+The extended Hausdorff distance between the ranges also bounds the bottleneck distance,
+including when either label type is empty. It is infinite when exactly one range is empty.
+Two empty ranges give equal diagrams.
+
+For a common target A ⊆ Z, write h∞ for extended Hausdorff distance and let α, β be extended
+nonnegative error bounds. If the finite samples p and q satisfy h∞(range p, A) ≤ α and
+h∞(range q, A) ≤ β, then
 
 ```
 bottleneck(dgm k (Cech.filter p) n, dgm k (Cech.filter q) n) ≤ α + β.
 ```
 
-The target may be infinite and has no diagram in this statement. Extended distance
-preserves infinite errors, including the empty-versus-nonempty case; real Hausdorff
-distance assigns zero when the extended distance is infinite. The real-valued
-Hausdorff endpoint consequently requires both finite configurations to be nonempty.
+The target may be infinite or empty. A bound on the extended Hausdorff distance between
+the two ranges gives a bottleneck bound directly.
 
 ## Public interfaces and source scope
 
 `CechRelation` contains the radius, infimum and shifted-face estimates, along with
 `complexFiltration` and its proper-space comparison. `CechRelationInterleaving` contains
 the canonical interleavings and finite-diagram relation bound. `CechHausdorff` supplies
-`bottleneck_dgm_le_hausdorffDist`, its extended-distance form, the sampling-error sum
-and `dgm_eq_of_range_eq`. The fixtures in `CechRelationExamples` include unequal label
+`bottleneck_dgm_le_hausdorffDist`, `bottleneck_dgm_le_hausdorffEDist`,
+`bottleneck_dgm_le_of_hausdorffEDist_le`, `bottleneck_dgm_le_sampling_errors` and
+`dgm_eq_of_range_eq`. The fixtures in `CechRelationExamples` include unequal label
 counts, a many-to-one collapse, an insufficient displacement budget, an empty pair
 and a line configuration whose merging edge moves from radius 1 to 3/2 while its
 essential H₀ bar remains born at zero.

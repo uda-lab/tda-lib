@@ -170,6 +170,31 @@ theorem empty_diagrams_eq (p q : Fin 0 → ℝ) (n : ℕ) :
   apply dgm_eq_of_range_eq ℚ p q _ n
   simp
 
+example (p q : Fin 0 → ℝ) (n : ℕ) :
+    bottleneck (dgm ℚ (Cech.filter p) n) (dgm ℚ (Cech.filter q) n) ≤ 0 := by
+  have hb := bottleneck_dgm_le_hausdorffEDist ℚ p q n
+  simpa [Set.range_eq_empty] using hb
+
+example (p : Fin 0 → ℝ) (n : ℕ) :
+    Metric.hausdorffEDist (Set.range repeated) (Set.range p) = ⊤ ∧
+      bottleneck (dgm ℚ (Cech.filter repeated) n) (dgm ℚ (Cech.filter p) n) ≤
+        Metric.hausdorffEDist (Set.range repeated) (Set.range p) := by
+  refine ⟨?_, bottleneck_dgm_le_hausdorffEDist ℚ repeated p n⟩
+  rw [Set.range_eq_empty p, Metric.hausdorffEDist_empty (Set.range_nonempty repeated)]
+
+example (n : ℕ) :
+    bottleneck (dgm ℚ (Cech.filter repeated) n) (dgm ℚ (Cech.filter pair) n) ≤ 0 := by
+  apply bottleneck_dgm_le_of_hausdorffEDist_le ℚ repeated pair _ n
+  rw [ranges_equal, Metric.hausdorffEDist_self]
+
+example (p q : Fin 0 → ℝ) (n : ℕ) :
+    bottleneck (dgm ℚ (Cech.filter p) n) (dgm ℚ (Cech.filter q) n) ≤ 0 := by
+  have hp : Metric.hausdorffEDist (Set.range p) (∅ : Set ℝ) ≤ 0 := by
+    simp [Set.range_eq_empty]
+  have hq : Metric.hausdorffEDist (Set.range q) (∅ : Set ℝ) ≤ 0 := by
+    simp [Set.range_eq_empty]
+  simpa only [add_zero] using bottleneck_dgm_le_sampling_errors ℚ p q ∅ hp hq n
+
 /-- A common target may be infinite, and has no diagram in the sampling statement. -/
 theorem common_target_samples (target : Set ℝ) {α β : ℝ≥0∞}
     (hp : Metric.hausdorffEDist (Set.range repeated) target ≤ α)
