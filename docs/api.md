@@ -8981,7 +8981,7 @@ In `TDA.Sheaf.RationalPLStars`, `PL n` gives a rational planar position for each
 `mem_K` characterizes the complex `K` by its nonempty subfaces of generators, and
 `singleton_mem_K` applies to every label, including labels at coincident positions.
 
-The rational covector evaluates through `projectionDot` and `heights`. The list `cuts` is
+The vertex heights `heights` use the shared `RationalPointProjection.dot`. The list `cuts` is
 strictly increasing by `cuts_pairwise`, and `mem_cuts` identifies its entries with the
 vertex heights. At a positive real scale, `cuts_ok` says that `pReal` is strictly increasing
 and has breakpoint set equal to the vertex-height set of `hReal`.

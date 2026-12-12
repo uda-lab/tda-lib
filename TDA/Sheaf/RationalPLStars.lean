@@ -1,6 +1,6 @@
-import TDA.Filtration.RationalAlpha.Candidates
 import TDA.Sheaf.OpenDerivedSections
 import TDA.Sheaf.PLConstructible
+import TDA.Sheaf.RationalPointProjection
 import TDA.Sheaf.RealIntervalSets
 import Mathlib.Data.List.Sort
 import Mathlib.Data.Rat.Cast.Order
@@ -15,7 +15,7 @@ Windows store strict rational bounds, with missing bounds representing infinite 
 
 namespace TDA.Sheaf.RationalPLStars
 
-open TDA.Filtration.RationalAlpha (Point)
+open RationalPointProjection (Pt dot)
 open TDA.Simplicial TopologicalSpace CategoryTheory Opposite
 open RealStratification AlternatingDiagram
 open BandConvolution (vertexHeights realizationHeight)
@@ -23,19 +23,16 @@ open BandConvolution (vertexHeights realizationHeight)
 variable {n : ℕ}
 
 /-- Labelled planar positions and a list of generating simplices. -/
-abbrev PL (n : ℕ) := (Fin n → Point) × List (Finset (Fin n))
+abbrev PL (n : ℕ) := (Fin n → Pt) × List (Finset (Fin n))
 
 /-- Optional strict lower and upper rational bounds. -/
 abbrev Win := Option ℚ × Option ℚ
 
-/-- Evaluation of a rational planar covector. -/
-def projectionDot (v x : Point) : ℚ := v.1 * x.1 + v.2 * x.2
-
 /-- The projected rational height of each vertex label. -/
-def heights (X : PL n) (v : Point) (i : Fin n) : ℚ := projectionDot v (X.1 i)
+def heights (X : PL n) (v : Pt) (i : Fin n) : ℚ := dot v (X.1 i)
 
 /-- The distinct projected heights in increasing order. -/
-def cuts (X : PL n) (v : Point) : List ℚ :=
+def cuts (X : PL n) (v : Pt) : List ℚ :=
   ((List.ofFn (heights X v)).dedup).insertionSort (· ≤ ·)
 
 /-- The nearest breakpoint strictly below and above the index of the star. -/
@@ -66,7 +63,7 @@ theorem singleton_mem_K (X : PL n) (i : Fin n) : ({i} : Finset (Fin n)) ∈ K X 
   mem_K.2 ⟨Finset.singleton_nonempty _, {i}, by simp [generators], le_rfl⟩
 
 /-- Consecutive and nonconsecutive cuts are strictly ordered. -/
-theorem cuts_pairwise (X : PL n) (v : Point) : (cuts X v).Pairwise (· < ·) := by
+theorem cuts_pairwise (X : PL n) (v : Pt) : (cuts X v).Pairwise (· < ·) := by
   unfold cuts
   have hs := List.pairwise_insertionSort (· ≤ ·) ((List.ofFn (heights X v)).dedup)
   have hn := (List.perm_insertionSort (· ≤ ·) _).nodup_iff.2
@@ -74,16 +71,16 @@ theorem cuts_pairwise (X : PL n) (v : Point) : (cuts X v).Pairwise (· < ·) := 
   exact (hs.and hn).imp fun h => lt_of_le_of_ne h.1 h.2
 
 /-- A rational number is a cut exactly when it is the height of a vertex label. -/
-theorem mem_cuts {X : PL n} {v : Point} {q : ℚ} :
+theorem mem_cuts {X : PL n} {v : Pt} {q : ℚ} :
     q ∈ cuts X v ↔ ∃ i, heights X v i = q := by
   simp only [cuts, List.mem_insertionSort, List.mem_dedup, List.mem_ofFn]
 
 /-- Vertex heights after rational cast and multiplication by a real factor. -/
-noncomputable def hReal (X : PL n) (v : Point) (a : ℝ) (i : Fin n) : ℝ :=
+noncomputable def hReal (X : PL n) (v : Pt) (a : ℝ) (i : Fin n) : ℝ :=
   a * (heights X v i : ℝ)
 
 /-- The indexed cuts after rational cast and multiplication by a real factor. -/
-noncomputable def pReal (X : PL n) (v : Point) (a : ℝ) (i : Fin (cuts X v).length) : ℝ :=
+noncomputable def pReal (X : PL n) (v : Pt) (a : ℝ) (i : Fin (cuts X v).length) : ℝ :=
   a * ((cuts X v).get i : ℝ)
 
 /-- A rational window interpreted with its finite endpoints multiplied by a real factor. -/
@@ -111,7 +108,7 @@ theorem contains_iff {a : ℝ} (ha : 0 < a) (W : Win) (q : ℚ) :
     simp [contains, mul_lt_mul_iff_right₀ ha]
 
 /-- The scaled cuts strictly increase and enumerate exactly the scaled vertex heights. -/
-theorem cuts_ok (X : PL n) (v : Point) {a : ℝ} (ha : 0 < a) :
+theorem cuts_ok (X : PL n) (v : Pt) {a : ℝ} (ha : 0 < a) :
     StrictMono (pReal X v a) ∧ breakpoints (pReal X v a) = vertexHeights (hReal X v a) := by
   refine ⟨fun _ _ hij => mul_lt_mul_of_pos_left (Rat.cast_lt.2 ?_) ha, ?_⟩
   · exact List.pairwise_iff_get.1 (cuts_pairwise X v) _ _ hij
@@ -161,7 +158,7 @@ private theorem upper_bound_iff {p : List ℚ} {f : Fin p.length → ℝ} {a x :
     exact fun j hj => by have := j.isLt; omega
 
 /-- Every computed window represents the open star at its index on the scaled grid. -/
-theorem win_ok (X : PL n) (v : Point) {a : ℝ} (ha : 0 < a)
+theorem win_ok (X : PL n) (v : Pt) {a : ℝ} (ha : 0 < a)
     (i : Fin (2 * (cuts X v).length + 1)) :
     Ω a (win (cuts X v) i) = star (pReal X v a) i := by
   ext x
@@ -171,7 +168,7 @@ theorem win_ok (X : PL n) (v : Point) {a : ℝ} (ha : 0 < a)
     (upper_bound_iff (fun _ => rfl) hm i)
 
 /-- The inclusions between interpreted windows are identities and the reverse of path arrows. -/
-theorem star_le_star_iff (X : PL n) (v : Point) {a : ℝ} (ha : 0 < a)
+theorem star_le_star_iff (X : PL n) (v : Pt) {a : ℝ} (ha : 0 < a)
     {i j : Fin (2 * (cuts X v).length + 1)} :
     Ω a (win (cuts X v) j) ≤ Ω a (win (cuts X v) i) ↔
       i = j ∨ Arrow (orient (cuts X v).length) i j := by
@@ -190,7 +187,7 @@ theorem star_le_star_iff (X : PL n) (v : Point) {a : ℝ} (ha : 0 < a)
     · exact star_le_star_of_arrow p e
 
 /-- The target window of a path arrow is contained in its source window. -/
-theorem win_le_win (X : PL n) (v : Point) {a : ℝ} (ha : 0 < a)
+theorem win_le_win (X : PL n) (v : Pt) {a : ℝ} (ha : 0 < a)
     {i j : Fin (2 * (cuts X v).length + 1)}
     (e : Arrow (orient (cuts X v).length) i j) :
     Ω a (win (cuts X v) j) ≤ Ω a (win (cuts X v) i) := by
@@ -198,7 +195,7 @@ theorem win_le_win (X : PL n) (v : Point) {a : ℝ} (ha : 0 < a)
   exact star_le_star_of_arrow _ e
 
 /-- A path arrow restricts from the larger open to the smaller open. -/
-def starRestr (X : PL n) (v : Point) {a : ℝ} (ha : 0 < a)
+def starRestr (X : PL n) (v : Pt) {a : ℝ} (ha : 0 < a)
     {i j : Fin (2 * (cuts X v).length + 1)}
     (e : Arrow (orient (cuts X v).length) i j) :
     op (Ω a (win (cuts X v) i)) ⟶ op (Ω a (win (cuts X v) j)) :=
@@ -223,20 +220,20 @@ theorem scale_Ω_le_iff {a : ℝ} (ha : 0 < a) (U W : Win) :
     exact (scale_Ω ha U x).2 (h ((scale_Ω ha W x).1 hy))
 
 /-- Positive dilation transports every star of the projected grid. -/
-theorem scale_star (X : PL n) (v : Point) {a : ℝ} (ha : 0 < a)
+theorem scale_star (X : PL n) (v : Pt) {a : ℝ} (ha : 0 < a)
     (i : Fin (2 * (cuts X v).length + 1)) (x : ℝ) :
     a * x ∈ star (pReal X v a) i ↔ x ∈ star (pReal X v 1) i := by
   rw [← win_ok X v ha, ← win_ok X v one_pos]
   exact scale_Ω ha _ x
 
 /-- Positive dilation transports every cell and point stratum of the projected grid. -/
-theorem scale_stratum (X : PL n) (v : Point) {a : ℝ} (ha : 0 < a)
+theorem scale_stratum (X : PL n) (v : Pt) {a : ℝ} (ha : 0 < a)
     (i : Fin (2 * (cuts X v).length + 1)) (x : ℝ) :
     a * x ∈ stratum (pReal X v a) i ↔ x ∈ stratum (pReal X v 1) i := by
   simp only [mem_stratum, scale_star X v ha, pReal, one_mul, mul_right_inj' ha.ne']
 
 /-- Positive dilation preserves and reflects inclusion between every pair of stars. -/
-theorem scale_star_le_iff (X : PL n) (v : Point) {a : ℝ} (ha : 0 < a)
+theorem scale_star_le_iff (X : PL n) (v : Pt) {a : ℝ} (ha : 0 < a)
     (i j : Fin (2 * (cuts X v).length + 1)) :
     star (pReal X v a) j ≤ star (pReal X v a) i ↔
       star (pReal X v 1) j ≤ star (pReal X v 1) i := by
@@ -244,7 +241,7 @@ theorem scale_star_le_iff (X : PL n) (v : Point) {a : ℝ} (ha : 0 < a)
   exact scale_Ω_le_iff ha _ _
 
 /-- Scaling the affine height and the window together preserves its preimage in the realization. -/
-theorem realizationHeight_preimage_Ω (X : PL n) (v : Point) {a : ℝ} (ha : 0 < a)
+theorem realizationHeight_preimage_Ω (X : PL n) (v : Pt) {a : ℝ} (ha : 0 < a)
     (W : Win) :
     (realizationHeight (K X) (hReal X v a)) ⁻¹' (Ω a W : Set ℝ) =
       (realizationHeight (K X) (hReal X v 1)) ⁻¹' (Ω 1 W : Set ℝ) := by
@@ -260,7 +257,7 @@ theorem realizationHeight_preimage_Ω (X : PL n) (v : Point) {a : ℝ} (ha : 0 <
   exact scale_Ω ha W _
 
 /-- The affine height preimages of corresponding windows agree as bundled opens. -/
-theorem realizationHeight_opensMap_Ω (X : PL n) (v : Point) {a : ℝ} (ha : 0 < a)
+theorem realizationHeight_opensMap_Ω (X : PL n) (v : Pt) {a : ℝ} (ha : 0 < a)
     (W : Win) :
     (Opens.map (realizationHeight (K X) (hReal X v a))).obj (Ω a W) =
       (Opens.map (realizationHeight (K X) (hReal X v 1))).obj (Ω 1 W) :=
@@ -270,7 +267,7 @@ section DerivedSections
 
 open DerivedCategory TDA.Topology
 
-variable (k : Type) [Ring k] (X : PL n) (v : Point)
+variable (k : Type) [Ring k] (X : PL n) (v : Pt)
   [HasDerivedCategory ((TopCat.of (Realization (K X))).Sheaf (ModuleCat.{0} k))]
   [HasDerivedCategory (realLine.Sheaf (ModuleCat.{0} k))]
   [HasDerivedCategory (ModuleCat.{0} k)] {a : ℝ}
