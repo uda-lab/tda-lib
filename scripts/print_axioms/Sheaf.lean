@@ -3147,3 +3147,4 @@ import TDA
 #print axioms TDA.Sheaf.AlternatingDiagram.PathData.rank_correct
 #print axioms TDA.Sheaf.AlternatingDiagram.PathData.rankAt_ok
 #print axioms TDA.Sheaf.AlternatingDiagram.PathData.inclusion_step
+#print axioms TDA.Sheaf.AlternatingDiagram.PathData.finiteDimensional_model

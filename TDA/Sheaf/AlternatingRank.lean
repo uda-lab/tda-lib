@@ -35,7 +35,7 @@ noncomputable def model : Diagram F o :=
   ofArrows (fun x => ModuleCat.of F (Fin (A.dim x) → F))
     (fun h => ModuleCat.ofHom (A.mat h).mulVecLin)
 
-instance (X : Paths (Vertex o)) : FiniteDimensional F (A.model.obj X) :=
+instance finiteDimensional_model (X : Paths (Vertex o)) : FiniteDimensional F (A.model.obj X) :=
   inferInstanceAs (FiniteDimensional F (Fin (A.dim X) → F))
 
 /-- The diagram acts by the given matrix on each generating arrow. -/

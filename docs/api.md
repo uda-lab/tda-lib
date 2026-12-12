@@ -6000,6 +6000,8 @@ multiset) is the iterated biproduct.
   both axes to use `F2Matrix.rank` (`execRank_eq`, `execRank_matrixOf`, `matrix_rank_add`).
 - `TDA.Sheaf.AlternatingRank` presents any oriented path by `AlternatingDiagram.PathData o`
   with dimensions `dim` and F₂ matrices `mat` acting on columns (`model`, `model_map_gen`).
+  `finiteDimensional_model` supplies the instance for `barcode`. The inclusion of the
+  restricted path takes each generating arrow to its original generator (`inclusion_step`).
   For `A : PathData o` and `h : i ≤ j`, `A.rank i j h` computes the limit-to-colimit rank
   on the closed interval `[i,j]` (`rank_correct`). For a `FiniteInterval` J, `A.rankAt J t ht`
   uses any live vertex t in `[J.birth, J.death - 1]` (`rankAt_ok`).
