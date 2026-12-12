@@ -243,6 +243,32 @@ theorem intervalMVDistance_le_distance :
 end Heights
 
 open TDA.Topology TDA.Simplicial in
+/-- A band witness on the bounded-below constant-coefficient derived direct images of two
+finite PL heights gives a signed interval Mayer–Vietoris interleaving at the same radius. -/
+def Witness.intervalMVInterleaving_realizationHeight {V W : Type} [Fintype V] [Fintype W]
+    (K : PreAbstractSimplicialComplex V) (L : PreAbstractSimplicialComplex W)
+    [HasDerivedCategory ((TopCat.of (Realization K)).Sheaf (ModuleCat.{0} k))]
+    [HasDerivedCategory ((TopCat.of (Realization L)).Sheaf (ModuleCat.{0} k))]
+    (h : V → ℝ) (j : W → ℝ)
+    (w : Witness k ε.coe_nonneg
+      ((pushforwardPlus k (realizationHeight K h)).obj (constantCoefficients k _))
+      ((pushforwardPlus k (realizationHeight L j)).obj (constantCoefficients k _))) :
+    IntervalMVInterleaving k ε (realizationHeight K h).hom (realizationHeight L j).hom := by
+  have hK (n : ℕ) (I : OpenInterval) :
+      Module.IsReflexive k ((intervalSingularHomology k n (realizationHeight K h).hom).obj I) := by
+    let := finite_intervalSingularHomology_realizationHeight k K h I n
+    infer_instance
+  have hL (n : ℕ) (I : OpenInterval) :
+      Module.IsReflexive k ((intervalSingularHomology k n (realizationHeight L j).hom).obj I) := by
+    let := finite_intervalSingularHomology_realizationHeight k L j I n
+    infer_instance
+  exact Witness.intervalMVInterleaving k
+    (fun U => paracompactSpace_subtype_of_pseudoMetrizable (Y := Realization K) U)
+    (fun U => paracompactSpace_subtype_of_pseudoMetrizable (Y := Realization L) U)
+    (Realization.isBasis_contractibleOpens K) (Realization.isBasis_contractibleOpens L)
+    (realizationHeight K h) (realizationHeight L j) hK hL w
+
+open TDA.Topology TDA.Simplicial in
 /-- The interval Mayer–Vietoris distance between two finite PL heights is at most the
 band distance between their bounded constant-coefficient derived direct images. -/
 theorem intervalMVDistance_le_distanceB_realizationHeight {V W : Type} [Fintype V] [Fintype W]
@@ -253,20 +279,10 @@ theorem intervalMVDistance_le_distanceB_realizationHeight {V W : Type} [Fintype 
     intervalMVDistance k (realizationHeight K h).hom (realizationHeight L j).hom ≤
       distanceB (boundedDirectImageRealizationHeight k K h)
         (boundedDirectImageRealizationHeight k L j) := by
-  have hK (n : ℕ) (I : OpenInterval) :
-      Module.IsReflexive k ((intervalSingularHomology k n (realizationHeight K h).hom).obj I) := by
-    let := finite_intervalSingularHomology_realizationHeight k K h I n
-    infer_instance
-  have hL (n : ℕ) (I : OpenInterval) :
-      Module.IsReflexive k ((intervalSingularHomology k n (realizationHeight L j).hom).obj I) := by
-    let := finite_intervalSingularHomology_realizationHeight k L j I n
-    infer_instance
   rw [distanceB, distance_congr (boundedDirectImageRealizationHeightIso k K h)
     (boundedDirectImageRealizationHeightIso k L j)]
-  exact intervalMVDistance_le_distance k
-    (fun U => paracompactSpace_subtype_of_pseudoMetrizable (Y := Realization K) U)
-    (fun U => paracompactSpace_subtype_of_pseudoMetrizable (Y := Realization L) U)
-    (Realization.isBasis_contractibleOpens K) (Realization.isBasis_contractibleOpens L)
-    (realizationHeight K h) (realizationHeight L j) hK hL
+  apply le_distance_iff.mpr
+  rintro ε ⟨w⟩
+  exact (Witness.intervalMVInterleaving_realizationHeight k K L h j w).distance_le
 
 end TDA.Sheaf.BandConvolution

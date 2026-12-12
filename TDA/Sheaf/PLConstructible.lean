@@ -367,6 +367,23 @@ theorem distanceB_realizationHeight_eq_matchingDistance (h g : V → ℝ) (C : F
     (Plus.isLE_ι_obj_iff _ _).2 (amp j).2
   exact distanceB_eq_gradedBarcodeMatchingDistance _ _ _ _ _ _ _ _ _ _
 
+/-- For two heights on the same finite complex, the band distance is the matching distance
+of graded barcode occurrences in degrees `0` through the number of faces minus one. -/
+theorem distanceB_realizationHeight_eq_matchingDistance_allFaces (h g : V → ℝ) :
+    let P (j : V → ℝ) := boundedDirectImageRealizationHeight k K j
+    let hp (j : V → ℝ) := strictMono_sortedBreakpoints (vertexHeights j)
+    let B (j : V → ℝ) := gradedBarcode k (hp j) (P j).obj
+      (hasConstructibleCohomology_boundedDirectImageRealizationHeight k K j)
+    let C := K.faces.toFinite.toFinset
+    let degrees := Finset.Icc (0 : ℤ) ((C.card : ℤ) - 1)
+    distanceB (P h) (P g) = matchingDistance
+      (fun i => (gradedBarcodeOccurrence degrees (B h) i).obj k (hp h))
+      (fun i => (gradedBarcodeOccurrence degrees (B g) i).obj k (hp g)) :=
+  distanceB_realizationHeight_eq_matchingDistance k K h g K.faces.toFinite.toFinset
+    (fun _ hA => K.faces.toFinite.mem_toFinset.mp hA)
+    (fun x => ⟨x.val.weights.support, K.faces.toFinite.mem_toFinset.mpr x.property,
+      Finset.Subset.rfl⟩)
+
 end Field
 
 end TDA.Sheaf.BandConvolution

@@ -43,6 +43,28 @@ abbrev realizationHeight {V : Type} [Fintype V] (K : PreAbstractSimplicialComple
     (h : V → ℝ) : TopCat.of (Realization K) ⟶ realLine :=
   TopCat.ofHom (SubdivisionRealization.realize h K 0)
 
+/-- A uniform bound on the vertex displacements bounds the displacement at every point
+of the realization. -/
+theorem dist_realizationHeight_le_of_vertex_bound {V : Type} [Fintype V]
+    (K : PreAbstractSimplicialComplex V) (h j : V → ℝ) {a : ℝ}
+    (ha : ∀ v, dist (h v) (j v) ≤ a) (x : Realization K) :
+    dist (realizationHeight K h x) (realizationHeight K j x) ≤ a := by
+  simp only [Real.dist_eq] at ha ⊢
+  change |(∑ v, x.val.weights v • h v) - (∑ v, x.val.weights v • j v)| ≤ a
+  rw [← Finset.sum_sub_distrib]
+  simp only [smul_eq_mul, ← mul_sub]
+  have htotal : ∑ v, x.val.weights v = 1 := by
+    rw [← Finsupp.sum_fintype x.val.weights (fun _ r => r) (by simp)]
+    exact x.val.total
+  calc
+    |∑ v, x.val.weights v * (h v - j v)| ≤
+        ∑ v, |x.val.weights v * (h v - j v)| := Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ v, x.val.weights v * a := by
+      refine Finset.sum_le_sum fun v _ => ?_
+      rw [abs_mul, abs_of_nonneg (x.val.weights_nonneg v)]
+      exact mul_le_mul_of_nonneg_left (ha v) (x.val.weights_nonneg v)
+    _ = a := by rw [← Finset.sum_mul, htotal, one_mul]
+
 /-- Extended sup stability for real PL heights and constant coefficients on a finite simplicial
 realization. The displacements are evaluated at all points of the realization. -/
 theorem distance_directImage_realizationHeight_le {V : Type} [Fintype V]

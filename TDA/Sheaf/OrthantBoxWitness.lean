@@ -137,6 +137,30 @@ theorem boxGeneratorPair_witness_equations (r : ℝ≥0) {a b : Plane} (h : ‖a
     (thetaInv k a) (thetaInv k b) (thetaInv_eq_id k a) (thetaInv_eq_id k b)
     (generator_return k r hab hba) (generator_return k r hba hab)
 
+private theorem exists_boxGeneratorWitness (r : ℝ≥0) {a b : Plane}
+    (h : ‖a - b‖ ≤ (r : ℝ)) :
+    ∃ w : Witness k Plane r.coe_nonneg (derivedOpenBirth k a) (derivedOpenBirth k b),
+      w.hom = (boxGeneratorPair k r h).1 ∧ w.inv = (boxGeneratorPair k r h).2 := by
+  obtain ⟨hab, hba⟩ := birth_bounds r h
+  obtain ⟨w, hf, hg⟩ := exists_boxWitness_corrected k r hab hba
+  refine ⟨w, ?_, ?_⟩
+  · change w.hom = boxGenerator k r hab
+    exact hf
+  · change w.inv = boxGenerator k r hba
+    simpa only [thetaInv_eq_id, Category.comp_id] using hg
+
+/-- The two canonical box generators give a band witness between the derived strict plane
+births whenever the radius bounds their sup-norm distance. -/
+def boxGeneratorWitness (r : ℝ≥0) {a b : Plane} (h : ‖a - b‖ ≤ (r : ℝ)) :
+    Witness k Plane r.coe_nonneg (derivedOpenBirth k a) (derivedOpenBirth k b) :=
+  Classical.choose (exists_boxGeneratorWitness k r h)
+
+/-- The forward and return arrows of the witness are the two canonical box generators. -/
+theorem boxGeneratorWitness_maps (r : ℝ≥0) {a b : Plane} (h : ‖a - b‖ ≤ (r : ℝ)) :
+    (boxGeneratorWitness k r h).hom = (boxGeneratorPair k r h).1 ∧
+      (boxGeneratorWitness k r h).inv = (boxGeneratorPair k r h).2 :=
+  Classical.choose_spec (exists_boxGeneratorWitness k r h)
+
 /-- A band witness between two derived strict plane births exists exactly when their
 sup-norm distance is at most the radius. -/
 theorem nonempty_boxWitness_iff (r : ℝ≥0) (a b : Plane) :

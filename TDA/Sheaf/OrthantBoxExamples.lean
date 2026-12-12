@@ -1,4 +1,4 @@
-import TDA.Sheaf.OrthantBoxWitness
+import TDA.Sheaf
 
 /-! # The diagonal births at the threshold and on a boundary face -/
 
@@ -141,10 +141,27 @@ example : Nonempty (Witness k Plane (show (0 : ℝ) ≤ 1 by norm_num)
 
 /-- At the sup-norm threshold the two box generators give a witness from zero to one. -/
 example : Witness k Plane (show (0 : ℝ) ≤ 1 by norm_num)
-    (derivedOpenBirth k 0) (derivedOpenBirth k 1) := by
-  have h : ‖(0 : Plane) - 1‖ ≤ ((1 : ℝ≥0) : ℝ) := by simp
-  let pair := boxGeneratorPair k 1 h
-  have eqs := boxGeneratorPair_witness_equations k 1 h
-  exact ⟨pair.1, pair.2, eqs.1, eqs.2⟩
+    (derivedOpenBirth k 0) (derivedOpenBirth k 1) :=
+  boxGeneratorWitness k 1 (by simp)
+
+private abbrev a : Plane := ![0, 2]
+private abbrev b : Plane := ![1, 0]
+
+private theorem endpoint_bound : ‖a - b‖ ≤ ((2 : ℝ≥0) : ℝ) := by
+  apply (pi_norm_le_iff_of_nonneg (NNReal.coe_nonneg (2 : ℝ≥0))).mpr
+  intro i
+  fin_cases i <;> norm_num [a, b, Real.norm_eq_abs]
+
+private def endpointWitness : Witness ℚ Plane (NNReal.coe_nonneg (2 : ℝ≥0))
+    (derivedOpenBirth ℚ a) (derivedOpenBirth ℚ b) :=
+  boxGeneratorWitness ℚ 2 endpoint_bound
+
+/-- The witness for `(0,2)` and `(1,0)` uses both canonical arrows at radius two. -/
+example : endpointWitness.hom = (boxGeneratorPair ℚ 2 endpoint_bound).1 ∧
+    endpointWitness.inv = (boxGeneratorPair ℚ 2 endpoint_bound).2 :=
+  boxGeneratorWitness_maps ℚ 2 endpoint_bound
+
+example : ‖a - b‖ ≤ ((2 : ℝ≥0) : ℝ) :=
+  (nonempty_boxWitness_iff ℚ 2 a b).mp ⟨endpointWitness⟩
 
 end TDA.Sheaf.OrthantBoxExamples

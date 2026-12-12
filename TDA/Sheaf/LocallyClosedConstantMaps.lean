@@ -1,4 +1,6 @@
 import TDA.Sheaf.LocallyClosedConstant
+import TDA.Sheaf.RealLine
+import Mathlib.Topology.Order.IntermediateValue
 
 /-!
 # Maps of locally closed constant sheaves
@@ -94,6 +96,63 @@ theorem locallyClosedConstantRestrict_app_apply (hA : IsLocallyClosed A) (hB : I
       ((locallyClosedConstantRestrict k hA hB hAB hclosed).hom.app (op U) s) x =
       locallyClosedConstantToFunction k hB U s ⟨⟨x.val.val, hAB x.val.property⟩, x.property⟩ :=
   rfl
+
+/-- Restriction between nested closed order-connected subsets of the real line is invertible
+on any order-connected open that meets the smaller subset. -/
+theorem isIso_locallyClosedConstantRestrict_app_of_closed {A B : Set realLine}
+    (hA : IsClosed A) (hB : IsClosed B) (hAB : A ⊆ B)
+    (hcA : A.OrdConnected) (hcB : B.OrdConnected) (U : Opens realLine)
+    (hU : (U : Set ℝ).OrdConnected) (hne : (A ∩ (U : Set ℝ)).Nonempty) :
+    IsIso ((locallyClosedConstantRestrict k hA.isLocallyClosed hB.isLocallyClosed hAB
+      (hA.preimage continuous_subtype_val)).hom.app (op U)) := by
+  have hrel : IsClosed ((Subtype.val : B → realLine) ⁻¹' A) :=
+    hA.preimage continuous_subtype_val
+  let r := (locallyClosedConstantRestrict k hA.isLocallyClosed hB.isLocallyClosed hAB
+    hrel).hom.app (op U)
+  obtain ⟨x, hxA, hxU⟩ := hne
+  let xA : D[A, U] := ⟨⟨x, hxA⟩, hxU⟩
+  let xB : D[B, U] := ⟨⟨x, hAB hxA⟩, hxU⟩
+  have connected {I : Set realLine} (hc : I.OrdConnected) : PreconnectedSpace D[I, U] := by
+    have hr : (fun y : D[I, U] => y.val.val) '' Set.univ = I ∩ (U : Set ℝ) := by
+      ext y
+      constructor
+      · rintro ⟨z, -, rfl⟩
+        exact ⟨z.val.property, z.property⟩
+      · rintro ⟨hyI, hyU⟩
+        exact ⟨⟨⟨y, hyI⟩, hyU⟩, Set.mem_univ _, rfl⟩
+    apply preconnectedSpace_iff_univ.mpr
+    apply (isInducing_domainVal I U).isPreconnected_image.mp
+    rw [hr]
+    exact (hc.inter hU).isPreconnected
+  let := connected hcA
+  let := connected hcB
+  have atPoint (s : (locallyClosedConstant k B hB.isLocallyClosed).presheaf.obj (op U)) :
+      locallyClosedConstantToFunction k hA.isLocallyClosed U (r s) xA =
+        locallyClosedConstantToFunction k hB.isLocallyClosed U s xB :=
+    locallyClosedConstantRestrict_app_apply k _ _ hAB hrel U s xA
+  apply (ConcreteCategory.isIso_iff_bijective r).mpr
+  constructor
+  · intro s t hst
+    apply locallyClosedConstantToFunction_injective k hB.isLocallyClosed U
+    ext y
+    calc
+      _ = locallyClosedConstantToFunction k hB.isLocallyClosed U s xB :=
+        LocallyConstant.apply_eq_of_preconnectedSpace _ y xB
+      _ = locallyClosedConstantToFunction k hB.isLocallyClosed U t xB := by
+        rw [← atPoint s, ← atPoint t, hst]
+      _ = _ := LocallyConstant.apply_eq_of_preconnectedSpace _ xB y
+  · intro s
+    let c := LocallyConstant.const (D[B, U]) (locallyClosedConstantToFunction k
+      hA.isLocallyClosed U s xA)
+    have hs : closure (locallyClosedConstantSupport k c) ∩ (U : Set ℝ) ⊆ B :=
+      fun _ hz => hB.closure_eq ▸ closure_mono (fun _ hy => hy.1) hz.1
+    refine ⟨locallyClosedConstantSection k hB.isLocallyClosed U c hs, ?_⟩
+    apply locallyClosedConstantToFunction_injective k hA.isLocallyClosed U
+    apply LocallyConstant.ext
+    intro y
+    rw [LocallyConstant.apply_eq_of_preconnectedSpace _ y xA, atPoint,
+      locallyClosedConstantToFunction_section]
+    exact LocallyConstant.apply_eq_of_preconnectedSpace _ xA y
 
 private def extendValue {U : Opens X} (f : LocallyConstant D[A, U] k) (x : D[B, U]) : k := by
   classical

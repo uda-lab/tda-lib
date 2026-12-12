@@ -197,22 +197,24 @@ private def interleavingPostcompose {C D : Type*} [Category* C] [Category* D]
     (fun U => (D'.map_comp _ _).symm.trans (congrArg D'.map (w.φ_ψ_app U)))
     (fun U => (D'.map_comp _ _).symm.trans (congrArg D'.map (w.ψ_φ_app U)))
 
-private theorem hasWindowCohomologyInterleaving_of_height {ε : ℝ≥0}
-    (w : IntervalMVInterleaving k ε (realizationHeight K h).hom (realizationHeight L j).hom) :
-    HasWindowCohomologyInterleaving ε P₀[K,h] P₀[L,j] := by
-  intro n
+/-- Interleavings of the interval singular homology of two finite PL heights induce
+interleavings of the opposite window cohomology of their bounded-below constant-coefficient
+derived direct images, in every integer degree and at the same radius. -/
+def windowCohomologyInterleaving_of_realizationHeight {ε : ℝ≥0}
+    (w : ∀ m : ℕ, Interleaving ε (intervalSingularHomology k m (realizationHeight K h).hom)
+      (intervalSingularHomology k m (realizationHeight L j).hom)) (n : ℤ) :
+    Interleaving ε (((Coh n).obj P₀[K,h]).rightOp) (((Coh n).obj P₀[L,j]).rightOp) := by
   by_cases hneg : n < 0
-  · exact ⟨(Interleaving.ofIso ((heightWindow_isZero k K h hneg).iso
-        (heightWindow_isZero k L j hneg))).mono (by exact bot_le)⟩
+  · exact (Interleaving.ofIso ((heightWindow_isZero k K h hneg).iso
+      (heightWindow_isZero k L j hneg))).mono bot_le
   · let m := n.toNat
     have hm : (m : ℤ) = n := Int.toNat_of_nonneg (le_of_not_gt hneg)
     rw [← hm]
-    have z := interleavingPostcompose (w.degree m) (moduleDual k).rightOp
-    have a := heightWindowOpIso k K h m
-    have b := heightWindowOpIso k L j m
-    exact ⟨by
-      simpa only [zero_add, add_zero] using
-        (((Interleaving.ofIso a).trans z).trans (Interleaving.ofIso b.symm))⟩
+    let z := interleavingPostcompose (w m) (moduleDual k).rightOp
+    let a := heightWindowOpIso k K h m
+    let b := heightWindowOpIso k L j m
+    simpa only [zero_add, add_zero] using
+      (((Interleaving.ofIso a).trans z).trans (Interleaving.ofIso b.symm))
 
 variable [∀ a : ℝ, HasDerivedCategory.{1} ((D a).Sheaf (ModuleCat.{0} k))]
   [∀ a b : ℝ, HasDerivedCategory.{1} ((Z a b).Sheaf (ModuleCat.{0} k))]
@@ -250,7 +252,9 @@ theorem distanceB_realizationHeight_le_intervalMVDistance :
   let f' : F[L,j] ≅ ⨁ fun i =>
       (gradedBarcodeOccurrence (Finset.Icc 0 b) (gradedBarcode k q Q.obj hQ) i).obj k q :=
     (boundedToPlus Sh).mapIso f ≪≫ (boundedToPlus Sh).mapBiproduct _
-  have hw := (hasWindowCohomologyInterleaving_of_height k K L h j w).congr
+  have hw₀ : HasWindowCohomologyInterleaving ε P₀[K,h] P₀[L,j] :=
+    fun n => ⟨windowCohomologyInterleaving_of_realizationHeight k K L h j w.degree n⟩
+  have hw := hw₀.congr
     ((boundedDirectImageRealizationHeightIso k K h).symm ≪≫ e')
     ((boundedDirectImageRealizationHeightIso k L j).symm ≪≫ f')
   obtain ⟨M, hM⟩ := hw.exists_gradedMatching_cost_le (fun _ => p) (fun _ => q)

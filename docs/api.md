@@ -5828,6 +5828,10 @@ At zero, inverse corner evaluation followed by the band diagonal is the inclusio
 of the shifted orthant (`boxBirthIso_inv_zero`). Thus `thetaInv` is the identity
 (`thetaInv_eq_id`). Both composites of `boxGeneratorPair` are the augmentations
 at twice the radius (`boxGeneratorPair_witness_equations`).
+For a nonnegative radius bounding the sup-norm distance of two births,
+`boxGeneratorWitness` gives a witness between their derived strict plane births.
+`boxGeneratorWitness_maps` identifies its forward and return arrows with the canonical
+box generator pair.
 
 ### Strict-basis and orthant sheaves as a localization
 
@@ -6632,14 +6636,22 @@ sheaf and `F[-i] = (singleFunctor _ i).obj F`.
   the empty barcode for `i ∉ S`, and `gradedBarcode_biproduct` computes the graded barcode of such
   a sum.
 
-`TDA.Sheaf.RealConstructibleDerivedExamples` uses one breakpoint `p₁ = 0` over `ℚ`.
-`gradedBarcode_pointSheaf_one`: the field at `0` (`pointSheaf`, interval `[1, 1]`) placed in
-degree `1` has the barcode `{[1, 1]}` in degree `1` and the empty barcode elsewhere. `twoDegree`
+The one-breakpoint fixtures in `TDA.Sheaf.RealConstructibleDerivedExamples` use
+`p₁ = 0` over `ℚ`. By `gradedBarcode_pointSheaf_one`, the field at `0` (`pointSheaf`, interval
+`[1, 1]`) placed in degree `1` has barcode `{[1, 1]}` in degree `1` and the empty barcode
+elsewhere. `twoDegree`
 is `⨁_{x ∈ [0, 1]} (barcodeSheaf (twoDegreeBarcode x))[-x]`, the field on `(-∞, 0]` (`segLeft`)
 in degree `0` and the field at `0` in degree `1`, with `hasConstructibleCohomology_twoDegree`;
 its graded barcode is `{segLeft}` in degree `0` (`gradedBarcode_twoDegree_zero`),
 `{pointSegment}` in degree `1` (`gradedBarcode_twoDegree_one`) and empty elsewhere
 (`gradedBarcode_twoDegree_of_ne`).
+
+With rational coefficients and breakpoints `0, 1`, the two-term presentation has
+extended interval sheaves `[2,5)` and `[1,4)` in degrees `0` and `1`, using strata
+indices. Its differential is the identity on the overlapping strata `2, 3` and zero
+elsewhere. The graded barcode consists of `[4,5)` in degree `0` and `[1,2)` in
+degree `1`. The derived splitting identifies the complex with the sum of the two
+corresponding cohomology sheaves in those degrees.
 
 ## Interval sets and stalks on the real line
 
@@ -7826,17 +7838,29 @@ duals of the cohomological maps and commutes with the signed boundary in every d
 `intervalMVDistance_le_distance` gives the corresponding distance bound.
 `intervalMVDistance_le_distanceB_realizationHeight` gives the bound for bounded direct
 images of two finite PL heights, using interval homology finiteness.
+`Witness.intervalMVInterleaving_realizationHeight` uses the same finiteness result to
+turn a witness between the bounded-below constant-coefficient derived direct images
+of two finite PL heights into a signed interval interleaving at its radius.
 
 `TDA.Sheaf.TriangleBarcodeExamples.intervalMVDistance_translate` gives equality of
 the interval Mayer–Vietoris distance, the bounded band distance, and the graded
 barcode matching distance for the triangle boundary height with vertex values
 `0, 1, 2` and its translate by `t`. Their common value is `ENNReal.ofReal |t|`.
+`transportedBoundaryAndSwap` exhibits a degree-one class for the rational triangle
+whose connecting boundary and its radius-`1/8` forward image both change sign when the
+cover is swapped. The forward image and the backward boundary after the round trip are nonzero.
 
 In `TDA.Sheaf.BandIntervalMVReverse`,
 `Witness.exists_gradedMatching_cost_le_of_normalized` transfers a normalized band
 witness to an affordable matching of the original interval occurrences.
 `HasWindowCohomologyInterleaving.exists_gradedMatching_cost_le` takes ordinary
 cohomological window equations at a common radius and gives that matching directly.
+`windowCohomologyInterleaving_of_realizationHeight` takes interleavings at a common
+radius of the two finite PL heights' interval singular homology in every natural degree.
+For each integer degree it returns an interleaving at that radius of the opposite window
+cohomology functors of the bounded-below constant-coefficient derived direct images over a
+field. In nonnegative degrees it transports the dual maps through the height comparisons.
+In negative degrees both window cohomology systems vanish.
 
 `distanceB_realizationHeight_le_intervalMVDistance` gives the reverse bound for
 the bounded direct images of two finite PL heights under the forward theorem's
@@ -8146,6 +8170,9 @@ with proper support along `additionMap`.
   the comparisons gives the isomorphism
   `bandIsoConvolutionPlus : T k a ≅ convolutionPlus k a`, natural in the
   derived input.
+- `convolutionPlusStalkIso k a y` identifies the derived stalk at `y` after convolution at
+  radius `a` with derived sections over `[y - a, y + a]` of the inverse image of the input
+  along the interval inclusion. This comparison is natural in the bounded-below input.
 - For `a ≤ b`, `convolutionRestr` is induced by restriction of the kernel on
   `[-b,b]` to `[-a,a]`. The theorem `bandIsoConvolutionPlus_restr` identifies
   this map with `restr` through the comparison.
@@ -8588,6 +8615,8 @@ under `boundedToPlus` are isomorphic to the two direct images.
 
 For a finite labelled simplicial complex `K`, `realizationHeight K h` is the affine
 interpolation of the vertex heights `h` on `TDA.Topology.Realization K`.
+`dist_realizationHeight_le_of_vertex_bound` extends a uniform real distance bound on
+the two height functions at every vertex to the same bound at every realized point.
 `constantCoefficients k X` puts the constant sheaf of value `k` in degree zero.
 `distance_directImage_realizationHeight_le` gives the literal extended sup bound
 on the realization for two vertex height functions and these coefficients.
@@ -8661,6 +8690,8 @@ compatibility squares with ordinary direct image.
 If `i ≫ f` is proper,
 `isIso_pushforwardWithProperSupportPlusToPushforward_app_pushforwardPlus`
 gives invertibility at every object of the form `Ri_* F`.
+`isZero_stalk_homology_pushforwardPlus_of_notMem_range` gives vanishing of each integer-degree
+cohomology stalk of `Ri_* F` off the image of the closed embedding `i`.
 For a complex whose cohomology stalks vanish outside the image of `i`,
 `isIso_derivedUnit_of_closedSupport` identifies that complex with the direct
 image of its inverse image. The resulting invertibility of the canonical
@@ -8707,6 +8738,8 @@ same strata path, `intervalDiagramRestrict` and `intervalDiagramExtend` give the
 maps with identity components on the smaller interval and zero components elsewhere.
 `extensionIntervalIsoLocallyClosedConstant_restrict` and
 `extensionIntervalIsoLocallyClosedConstant_extend` give the commutative squares.
+`isIso_locallyClosedConstantRestrict_app_of_closed` gives invertibility of the restriction
+on an order-connected open meeting `A` when `A ⊆ B` are closed, order-connected real sets.
 
 ## Bounded direct images of real PL heights
 
@@ -8777,6 +8810,8 @@ breakpoints containing the vertex heights.
 values of `vertexHeights`. For two heights on the same complex,
 `distanceB_realizationHeight_eq_matchingDistance` identifies their band distance with the
 matching distance of their graded barcodes in degrees `[0, N - 1]` for any cover by `N` faces.
+`distanceB_realizationHeight_eq_matchingDistance_allFaces` uses the finite set of all faces
+of the common complex, with `N` its cardinality.
 
 In `TDA.Sheaf.TriangleBarcodeExamples`, `height t` assigns the vertex heights
 `t`, `t + 1`, and `t + 2` to `RealizationExamples.triangleBoundary`. Over a field,
