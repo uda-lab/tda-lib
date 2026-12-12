@@ -41,6 +41,11 @@ cross-version compatibility promise.
   comparison over a ring commutes with radius restrictions, the units at zero and
   augmentation. Over a field its component on the direct image of the constant sheaf
   on a point is nonzero at every nonnegative radius.
+- For any real radii `a` and `b`, `NormedBand.projectChain` applies a 1-Lipschitz map
+  from a normed additive commutative group to ℝ to all three coordinates of a closed-band
+  chain. The equations `projectChain_pr₁₂`, `projectChain_pr₂₃` and `projectChain_pr₁₃`
+  identify the three pair projections with the corresponding band maps at `a`, `b`
+  and `a + b`.
 
 - `AlternatingDiagram.PathData.rank` computes the limit-to-colimit rank on any nonempty
   closed subinterval of a small F₂ matrix diagram with arbitrary arrow orientations.
