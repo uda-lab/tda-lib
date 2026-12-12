@@ -94,3 +94,4 @@ import TDA.Sheaf.NormedBandConvolutionExamples
 import TDA.Sheaf.NormedBandConvolutionProductExamples
 import TDA.Sheaf.NormedBandConvolutionWitnessExamples
 import TDA.Sheaf.EuclideanOrthantImageDistanceExamples
+import TDA.Sheaf.FiniteClosedResolutionExamples

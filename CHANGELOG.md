@@ -14,6 +14,12 @@ cross-version compatibility promise.
   bounds the absolute output displacement of a continuous linear functional of operator
   norm at most one by the Euclidean input displacement, and `abs_inner_sub_le_of_norm_eq_one`
   gives the bound for inner products with a Euclidean unit vector.
+- `FiniteClosedResolution.C` resolves a sheaf of left modules over a ring on any space
+  covered by finitely many closed sets. The diagonal is a quasi-isomorphism in natural
+  degrees and after extension by zero (`quasi_a`, `quasi_aPlus`). On every stalk the
+  complex has the signed coboundary of the simplex on the labels through the point
+  (`stalkEquiv_delta`, `exact_st`, `exact_aug`). Rational interval examples test the
+  signs at a triple intersection and the loss of a label at an endpoint.
 
 ## v0.6.0
 

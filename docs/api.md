@@ -8849,6 +8849,32 @@ to two closed pieces and their intersection. For a constant sheaf,
 `closedCoverConstantSequence_shortExact` gives the sequence of pushed-forward
 constant sheaves. The last arrow is the difference of restrictions.
 
+For a finite set of labels in a linearly ordered type, `simplexOn` has all nonempty
+subsets as faces and `simplexOn_mono` includes one such simplex in another.
+In `TDA.Sheaf.FiniteClosedResolution`, `finiteSimplexFaces` supplies finiteness even
+when the label type is infinite. Given closed sets on those labels and a sheaf of
+left modules over a ring, `C` takes the biproduct of the restrictions pushed forward
+from all intersections of size `r + 1` in degree `r`. An empty intersection contributes
+a zero sheaf (`isZero_piece`). Terms vanish for `r ≥ J.card` (`isZero_term`).
+The differential `delta` sums restrictions with signs
+starting at +1 in increasing deletion order (`d_eq`, `d_proj`, `delta_sq`). On an edge
+this gives the second restriction minus the first. The vertex projections of `diagonal`
+are the restriction units (`diagonal_proj`, `diagonal_d`).
+
+`productIso_apply` reads the projections of a finite biproduct after applying an additive
+functor to modules. At points of a subspace, `isIso_stalk_subspaceRestrictionUnit`
+identifies its restriction stalk with the original stalk. Off a closed subspace,
+`isZero_stalk_subspaceRestriction` gives zero. Thus `stalkEquiv` reads coordinates on
+the simplex of surviving labels (`survivors_subset`, `stalkEquiv_proj`).
+`stalkEquiv_diagonal` gives constant cochains and `stalkEquiv_delta` gives the signed
+deletion formula. If the closed sets cover the space, `exact_st` gives exactness at
+each augmented degree on every stalk and `exact_aug` gives acyclicity of `aug`.
+`quasi_a` identifies the map from the degree-zero single complex as a quasi-isomorphism.
+`quasi_aPlus` gives the same conclusion for `aPlus` after extension by zero to integer
+degrees. The rational interval examples `two_diagonal`, `two_basis`, `three_edges`,
+`three_basis`, `three_square`, `endpoint` and `missing_zero` evaluate the two covers of
+`[0,2]` at 1 and 2. `exact_at` and `resolves` specialize the resolution results to both.
+
 For a ring `k`, `closedFace K A` consists of points supported on the face `A`.
 `range_closedFaceHeight` identifies its affine height range with the closed interval
 between the minimum and maximum height on that face.
