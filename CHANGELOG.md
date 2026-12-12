@@ -37,6 +37,11 @@ cross-version compatibility promise.
   direct image along ℓ to derived direct image after the band functor on E. It acts on
   bounded-below complexes of sheaves over any ring. Its transpose is computed along
   every map into the source band and characterizes the comparison on the whole band.
+- For any real radii `a` and `b`, `NormedBand.projectChain` applies a 1-Lipschitz map
+  from a normed additive commutative group to ℝ to all three coordinates of a closed-band
+  chain. The equations `projectChain_pr₁₂`, `projectChain_pr₂₃` and `projectChain_pr₁₃`
+  identify the three pair projections with the corresponding band maps at `a`, `b`
+  and `a + b`.
 - For a finite planar PL map and a Euclidean unit direction, `planeMap_comp` identifies
   the scalar projection with the affine height of the projected vertices. Over a ring,
   `projectedIso` compares the iterated derived direct image of constant coefficients

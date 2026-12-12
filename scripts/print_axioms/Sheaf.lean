@@ -3180,6 +3180,9 @@ import TDA
 #print axioms TDA.Sheaf.AlternatingDiagram.PathData.rankAt_ok
 #print axioms TDA.Sheaf.AlternatingDiagram.PathData.inclusion_step
 #print axioms TDA.Sheaf.AlternatingDiagram.PathData.finiteDimensional_model
+#print axioms TDA.Sheaf.NormedBand.projectChain_pr₁₂
+#print axioms TDA.Sheaf.NormedBand.projectChain_pr₂₃
+#print axioms TDA.Sheaf.NormedBand.projectChain_pr₁₃
 #print axioms TDA.Sheaf.BandConvolution.planeMap_comp
 #print axioms TDA.Sheaf.BandConvolution.projectedAmplitude
 #print axioms TDA.Sheaf.BandConvolution.mapIso_projectedIsoB
