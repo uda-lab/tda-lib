@@ -8486,6 +8486,12 @@ normed additive commutative group and `ℓ : space E ⟶ space ℝ` satisfy
 `h : ∀ x y : E, dist (ℓ x) (ℓ y) ≤ dist x y`. For every `r : ℝ`, `projectBand ℓ h r`
 applies ℓ to each coordinate of `D E r` (`projectBand_p`, `projectBand_q`).
 
+In `TDA.Sheaf.NormedBandProjectionChain`, under the same hypothesis on ℓ,
+`projectChain ℓ h a b : Z E a b ⟶ Z ℝ a b` applies ℓ to all three coordinates for any
+real radii `a` and `b`. The continuous map commutes with `projectBand` on the first,
+second and endpoint pairs by `projectChain_pr₁₂`, `projectChain_pr₂₃` and
+`projectChain_pr₁₃`, at radii `a`, `b` and `a + b`, respectively.
+
 For a ring `k : Type`, write `P = pushforwardPlus k ℓ` on bounded-below derived categories
 of sheaves of k-modules. Then `projectionComparison k ℓ h r : P ⋙ T k ℝ r ⟶ T k E r ⋙ P`
 restricts the real band along `projectBand ℓ h r`, applies the counit pulled back along

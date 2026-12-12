@@ -3141,3 +3141,6 @@ import TDA
 #print axioms TDA.Sheaf.NormedBand.bandMate_comparison
 #print axioms TDA.Sheaf.NormedBand.projectionComparison_adjoint
 #print axioms TDA.Sheaf.NormedBand.projectionComparison_unique
+#print axioms TDA.Sheaf.NormedBand.projectChain_pr₁₂
+#print axioms TDA.Sheaf.NormedBand.projectChain_pr₂₃
+#print axioms TDA.Sheaf.NormedBand.projectChain_pr₁₃
