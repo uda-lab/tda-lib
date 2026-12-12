@@ -8,6 +8,12 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `AlternatingDiagram.PathData.rank` computes the limit-to-colimit rank on any nonempty
+  closed subinterval of a small F₂ matrix diagram with arbitrary arrow orientations.
+  `rank_correct` applies to any limiting cone and colimiting cocone. `rankAt` accepts a
+  finite barcode interval and a live vertex. `KernelQuotient.rank_eq` gives the underlying
+  block rank formula over a field.
+
 ## v0.6.0
 
 Published 2026-12-12. [Release notes](https://github.com/uda-lab/tda-lib/releases/tag/v0.6.0)
