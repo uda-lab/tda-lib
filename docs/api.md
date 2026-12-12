@@ -5991,6 +5991,28 @@ multiset) is the iterated biproduct.
   compatible spanning vectors nonzero exactly on `J` is `interval o J`; dimension vectors
   `finrank_intervalSum_obj` and arrow ranks `finrank_range_intervalSum_map` count the intervals
   containing one vertex, respectively both ends of the arrow.
+- `TDA.Sheaf.KernelQuotientRank` gives the basis-free formula in
+  `AlternatingDiagram.KernelQuotient`. For linear maps δ from P to Q, e from P to S and β
+  from R to S over a field, with P and R finite-dimensional, `induced` sends x in ker δ to
+  the class of e(x) modulo range β. Its rank plus the ranks of δ and β equals the rank of
+  `block`, which sends (x,y) to (δ(x), e(x) + β(y)) (`rank_add`, `rank_le`, `rank_eq`).
+  Over F₂, `matrixOf` takes source and target coordinate equivalences. `execRank` reindexes
+  both axes to use `F2Matrix.rank` (`execRank_eq`, `execRank_matrixOf`, `matrix_rank_add`).
+- `TDA.Sheaf.AlternatingRank` presents any oriented path by `AlternatingDiagram.PathData o`
+  with dimensions `dim` and F₂ matrices `mat` acting on columns (`model`, `model_map_gen`).
+  `finiteDimensional_model` supplies the instance for `barcode`. The inclusion of the
+  restricted path takes each generating arrow to its original generator (`inclusion_step`).
+  For `A : PathData o` and `h : i ≤ j`, `A.rank i j h` computes the limit-to-colimit rank
+  on the closed interval `[i,j]` (`rank_correct`). For a `FiniteInterval` J, `A.rankAt J t ht`
+  uses any live vertex t in `[J.birth, J.death - 1]` (`rankAt_ok`).
+  In the restricted path diagram, `D` encodes target minus mapped source and the columns of
+  `B` identify each source with its image in the vertex sum. The kernel cone and quotient
+  cocone are universal (`isLimit`, `isColimit`). Projecting to a vertex and including back
+  by `E` induces their canonical comparison (`induced_eq`), independent of the vertex
+  (`comparison_eq`). `rankThrough` subtracts the ranks of `D` and `B` from the rank of
+  `[[D,0],[E,B]]` (`diagonal_le`, `rankThrough_correct`, `rankThrough_eq`). This exhaustive
+  procedure is for small inputs. The block calculation enumerates all vectors on the vertex
+  coordinates together with one copy of the source coordinates per internal arrow.
 - `TDA.Sheaf.AlternatingReflection`: for a sink `p` (`IsSink`) and an orientation `o'`
   reversing exactly the arrows at `p` (`IsFlipAt`), `reflectSink o' hs hf` replaces the space
   at `p` by the kernel of the signed sum of the incoming maps (`sinkSum`, sign `+1` from the left
