@@ -80,10 +80,10 @@ tree. Fall back to the full gate when the evidence is missing or older than 24 h
 gate step was skipped, the run failed, was cancelled or superseded by a newer run on that
 head, the base moved, the head is a fork, the push is not a single-parent squash of exactly
 one merged develop pull request, or anything is malformed or the evaluator errs.
-`scripts/lib/develop-push-reuse.py` implements this; its workflow mode stays `shadow`
-(nothing skipped) until five develop pushes' shadow decisions agree with their full-gate
-results, then `enforce`. Do not extend the reuse to other events or branches, widen token
-permissions, or use pull request build outputs.
+`scripts/lib/develop-push-reuse.py` implements this. Its workflow mode is `enforce`, set
+after five develop pushes' `shadow` decisions (nothing skipped) agreed with their full-gate
+results; return to `shadow` if a decision is ever found wrong. Do not extend the reuse to
+other events or branches, widen token permissions, or use pull request build outputs.
 
 Run applicable local checks and the mandatory pre-push gate.
 
