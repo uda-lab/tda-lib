@@ -826,6 +826,28 @@ def pairTopIncl :
       (CriticalValues.pair_hasEvents_right had ε)).Hom (pairThick a d ε E had) :=
   topIncl a d ε E _ _ had.le _
 
+/-- On the shifted pair grid, the bottom strip inclusion inserts the coordinate `a`. -/
+theorem pairThickHomeomorph_realize_pairBotIncl
+    (x : (cylinderThick a a ε E ((CriticalValues.pair a d had).shifted ε)
+      (CriticalValues.pair_hasEvents_left had ε)).Realization
+        ((CriticalValues.pair a d had).shifted ε)) :
+    let G := (CriticalValues.pair a d had).shifted ε
+    let yt := vertexStripHomeomorph a ε E G (CriticalValues.pair_hasEvents_left had ε) x
+    pairThickHomeomorph a d ε E had ((pairBotIncl a d ε E had).realize G x) =
+      (yt.1, ⟨a, left_mem_Icc.2 had.le⟩, yt.2) :=
+  cylinderThickHomeomorph_realize_botIncl a d ε E _ _ had.le _ x
+
+/-- On the shifted pair grid, the top strip inclusion inserts the coordinate `d`. -/
+theorem pairThickHomeomorph_realize_pairTopIncl
+    (x : (cylinderThick d d ε E ((CriticalValues.pair a d had).shifted ε)
+      (CriticalValues.pair_hasEvents_right had ε)).Realization
+        ((CriticalValues.pair a d had).shifted ε)) :
+    let G := (CriticalValues.pair a d had).shifted ε
+    let yt := vertexStripHomeomorph d ε E G (CriticalValues.pair_hasEvents_right had ε) x
+    pairThickHomeomorph a d ε E had ((pairTopIncl a d ε E had).realize G x) =
+      (yt.1, ⟨d, right_mem_Icc.2 had.le⟩, yt.2) :=
+  cylinderThickHomeomorph_realize_topIncl a d ε E _ _ had.le _ x
+
 end Pair
 
 end Thickening

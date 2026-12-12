@@ -51,7 +51,7 @@ theorem norm_finiteDiagramImage_sub_le_arctan {K : Type*} [Fintype K] {σ C : �
         ((Fintype.card D.finiteOccurrences + Fintype.card E.finiteOccurrences : ℕ) : ℝ) *
           (bottleneck D E).toReal := by
   simpa only [stabilityConstant_arctan] using
-    norm_finiteDiagramImage_sub_le_card_mul_bottleneck hσ hC Real.pi_div_two_pos.le
+    norm_finiteDiagramImage_sub_le_card_mul_bottleneck hσ
       (arctanWeight C hC) P hm hd D E hD hE hfinite
 
 /-- The finite-part image is the sum of the features over the multiset of finite points. -/

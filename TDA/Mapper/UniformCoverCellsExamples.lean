@@ -1,4 +1,4 @@
-import TDA.Mapper.UniformCoverCells
+import TDA.Mapper
 import TDA.Mapper.UniformCoverExamples
 
 /-!
@@ -828,6 +828,21 @@ theorem c4_exists_heightSeparating :
   obtain ⟨a, r, g, n, hg, hgr, hrρ, hn, -, -, -, hsep, hcov⟩ :=
     heightSeparating_covers_range h4 (m := 0) (M := 2) (ρ := 1 / 2) h4_mem_Icc (by norm_num)
   exact ⟨a, r, g, n, hg, hgr, hrρ, hn, hsep, hcov C4⟩
+
+example :
+    h4 0 ≠ h4 2 ∧
+      ∃ (a r g : ℝ) (n : ℕ), HeightSeparating h4 (uniformCover a r g n) ∧
+        h4 0 ∉ (⋃ j : Fin n, (uniformCover a r g n j : Set ℝ)) ∧
+        h4 2 ∈ (⋃ j : Fin n, (uniformCover a r g n j : Set ℝ)) := by
+  obtain ⟨a, r, g, n, hg, hgr, hr, hn, ha, ha', hM, hsep⟩ :=
+    exists_heightSeparating_uniformCover h4 (m := 1) (M := 2) (ρ := 1 / 2) (by norm_num)
+  have h0 : h4 0 = 0 := by norm_num [h4]
+  have h2 : h4 2 = 2 := by norm_num [h4]
+  refine ⟨by norm_num [h0, h2], a, r, g, n, hsep, ?_, ?_⟩
+  · rw [h0, iUnion_uniformCover hg (by linarith) hn, Set.mem_Ioo]
+    exact fun h => by linarith [h.1]
+  · rw [h2, iUnion_uniformCover hg (by linarith) hn, Set.mem_Ioo]
+    exact ⟨by linarith, hM⟩
 
 end
 

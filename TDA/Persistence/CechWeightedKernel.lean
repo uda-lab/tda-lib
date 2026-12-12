@@ -50,14 +50,21 @@ theorem norm_diagramEmbedding_sub_le_displacement (p q : V → X) (n : ℕ)
 
 /-- Same-label displacements bound the second-level Gaussian features of Čech diagrams. -/
 theorem norm_diagramGaussianFeature_sub_le_displacement (p q : V → X) (n : ℕ)
-    (σ τ : ℝ) (hA : 0 ≤ A) (hB : 0 ≤ B) (w : PersistenceImage.Weight A B) :
+    (σ τ : ℝ) (w : PersistenceImage.Weight A B) :
     ‖WeightedKernel.diagramGaussianFeature σ τ w (dgm k (Cech.filter p) n) -
         WeightedKernel.diagramGaussianFeature σ τ w (dgm k (Cech.filter q) n)‖ ≤
       WeightedKernel.stabilityConstant σ A B / |τ| *
         ((Fintype.card (dgm k (Cech.filter p) n).finiteOccurrences +
           Fintype.card (dgm k (Cech.filter q) n).finiteOccurrences : ℕ) : ℝ) *
-            Cech.displacement p q :=
-  (WeightedKernel.norm_diagramGaussianFeature_sub_le_card_mul_bottleneck σ τ hA hB w _ _
+            Cech.displacement p q := by
+  have hA : 0 ≤ A := by
+    have h := w.lipschitz (1, 0) (0, 0)
+    have hn : ‖((1 : ℝ), (0 : ℝ)) - (0, 0)‖ = 1 := by
+      norm_num [Prod.norm_def]
+    rw [hn, mul_one] at h
+    exact (abs_nonneg _).trans h
+  have hB : 0 ≤ B := (w.nonneg (0, 0)).trans (w.bounded (0, 0))
+  exact (WeightedKernel.norm_diagramGaussianFeature_sub_le_card_mul_bottleneck σ τ hA hB w _ _
     (dgm_isPositive k _ n) (dgm_isPositive k _ n) (bottleneck_dgm_lt_top k p q n)).trans
       (mul_le_mul_of_nonneg_left (toReal_bottleneck_dgm_le_displacement k p q n)
         (mul_nonneg (div_nonneg (WeightedKernel.stabilityConstant_nonneg σ hA hB)

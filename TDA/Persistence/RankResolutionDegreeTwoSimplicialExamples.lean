@@ -1,4 +1,4 @@
-import TDA.Persistence.RankResolutionDegreeTwoSimplicial
+import TDA.Persistence
 import Mathlib.Data.Rat.Defs
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic
@@ -812,5 +812,25 @@ example : GradedFree.FinitelyPresented.{0,0,0} (R := ℚ) (P := Fin 2 → ℝ)
     (finiteSimplicialHomology ℚ boundaryTetrahedronGrading 1) :=
   homology_finitelyPresented ℚ
 
+/-- The tetrahedron-boundary H₁ module inherits the degree-two minimal
+resolution witness through the public isomorphism-transport operation. -/
+example (k : Type u) [Field k] :
+    GradedFree.FinitelyPresented.{u,0,0} (R := k) (P := Fin 2 → ℝ)
+        (finiteSimplicialHomology k boundaryTetrahedronGrading 1) ∧
+      ∃ R : MinimalFiniteRankProjectiveResolution (k := k)
+          (M := finiteSimplicialHomology k boundaryTetrahedronGrading 1),
+        ¬ IsZero (R.termAt 2) ∧ ∀ j, 2 < j → IsZero (R.termAt j) := by
+  refine ⟨homology_finitelyPresented k, ?_⟩
+  obtain ⟨R, hnz, hzero⟩ :=
+    RankResolutionDegreeTwo.exists_realMinimalResolution_degree_two (k := k)
+  let e := RankResolutionDegreeTwoSimplicial.realIso k
+  refine ⟨R.ofIso e.symm, ?_, ?_⟩
+  · rw [MinimalFiniteRankProjectiveResolution.ofIso_termAt
+      (R := R) (e := e.symm) (j := 2)]
+    exact hnz
+  · intro j hj
+    rw [MinimalFiniteRankProjectiveResolution.ofIso_termAt
+      (R := R) (e := e.symm) (j := j)]
+    exact hzero j hj
 
 end TDA.Persistence.RankResolutionDegreeTwoSimplicialExamples

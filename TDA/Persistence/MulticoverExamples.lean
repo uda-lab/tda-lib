@@ -97,4 +97,40 @@ theorem incomparable_pair_not_mem_flag :
   · have := h (by simp : (1 : Fin 2) ∈ ({1} : Finset (Fin 2)))
     norm_num at this
 
+noncomputable section BorelRestrictions
+
+open CategoryTheory
+
+private def originalSites : Finset ℝ := {0, 1}
+private def outlierSites : Finset ℝ := insert 100 originalSites
+
+private local instance : Nonempty ↥originalSites := ⟨⟨0, by simp [originalSites]⟩⟩
+private local instance : Nonempty ↥outlierSites := ⟨⟨100, by simp [outlierSites]⟩⟩
+
+private def includeSites : ↥originalSites ↪ ↥outlierSites :=
+  ⟨fun x => ⟨x, Finset.mem_insert_of_mem x.2⟩,
+    fun _ _ h => Subtype.ext (congrArg (fun y : ↥outlierSites => (y : ℝ)) h)⟩
+
+private def half : ℝ≥0 := ⟨1 / 2, by norm_num⟩
+
+private theorem outlier_gp_lt_half :
+    gromovProkhorovEDist ↥originalSites ↥outlierSites < (half : ℝ≥0∞) := by
+  have hiso : Isometry includeSites := Isometry.of_dist_eq fun _ _ => rfl
+  apply (gromovProkhorovEDist_embedding_le includeSites hiso).trans_lt
+  rw [← ENNReal.ofReal_coe_nnreal (p := half)]
+  rw [ENNReal.ofReal_lt_ofReal_iff (show (0 : ℝ) < (half : ℝ) by
+    change 0 < 1 / 2
+    norm_num)]
+  norm_num [Fintype.card_coe, outlierSites, originalSites, Finset.card_insert_of_notMem,
+    show (half : ℝ) = 1 / 2 from rfl]
+
+example :
+    let w := supNormWitness half outlier_gp_lt_half
+    (copy half false).toFunctor ⋙ w.interleaving = topologicalDiagram (uniformMeasure w.left) ∧
+      (copy half true).toFunctor ⋙ w.interleaving = topologicalDiagram (uniformMeasure w.right) :=
+  ⟨SupNormWitness.interleaving_left_of_borelSpace _,
+    SupNormWitness.interleaving_right_of_borelSpace _⟩
+
+end BorelRestrictions
+
 end TDA.Persistence.MulticoverExamples

@@ -168,15 +168,9 @@ run_full_mode() {
 
   if [ -n "$keys_output" ] && [ -s "$SCRATCH/full-gate-module-audit.json" ]; then
     step "refreshing incremental-audit records from this full-gate run"
-    while IFS=$'\t' read -r module key; do
-      [ -n "$module" ] || continue
-      record="$(jq -c --arg m "$module" \
-        '.modules[$m] // {"public":[],"declared":[],"clean":[]}
-         | {schema: 1, kind: "audit", module: $m, public: .public, declared: .declared, clean: .clean}' \
-        "$SCRATCH/full-gate-module-audit.json")" \
-        && printf '%s' "$record" | python3 "$CACHE_PY" write-record "$key" audit \
-        || echo "WARNING: could not refresh the incremental-audit record for $module." >&2
-    done <<<"$keys_output"
+    printf '%s\n' "$keys_output" \
+      | python3 "$CACHE_PY" refresh-audit-records "$SCRATCH/full-gate-module-audit.json" \
+      || echo "WARNING: the incremental-audit record refresh was incomplete." >&2
     if solution_key="$(module_key "$solution_module")" \
        && refreshed_comparator_key="$(python3 "$CACHE_PY" comparator-key "$solution_key")"; then
       printf '{"schema":1,"kind":"comparator"}' | python3 "$CACHE_PY" write-record "$refreshed_comparator_key" comparator \

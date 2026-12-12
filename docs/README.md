@@ -4,7 +4,7 @@ Use this guide to choose a subject, then follow the API guide for declaration na
 and the mathematical notes for definitions, hypotheses and source comparisons.
 It describes the **current checkout**. The [changelog](../CHANGELOG.md) separates
 unreleased work from published results and links to versioned API guides.
-[Installation and imports](../README.md#use-in-a-lean-project) use v0.5.0.
+[Installation and imports](../README.md#use-in-a-lean-project) use v0.6.0.
 See the [software citation guide](citation.md) when referencing a release or
 development commit.
 
@@ -160,6 +160,8 @@ Start with [Reeb perturbations](math/reeb-perturbation.md),
 [geometric/cosheaf interleavings](math/reeb-geometric-interleaving-equivalence.md),
 [Mapper constructions](math/mapper.md) and
 [categorical Mapper–Reeb approximation](api.md#categorical-mapper-and-reeb-approximation).
+Degree-zero singular homology of the preimages of open intervals is naturally the free module on
+the path-component cosheaf: see [interval singular homology](math/reeb-interval-singular-homology.md).
 Current constructible-space results extend beyond graph input: see
 [thickening tools and assembly](math/reeb-thickening-constructible.md),
 [the thickening–cosheaf comparison](math/reeb-thickening-cosheaf-comparison.md) and
@@ -175,6 +177,10 @@ Signed chains, homology, vertex maps and prism homotopies support the persistenc
 and Mapper developments. Follow [signed vertex maps](math/simplicial-vertex-maps.md),
 [finite homology](math/simplicial-finite-homology.md) and
 [subdivision and prisms](api.md#barycentric-subdivision-and-prism-homotopies).
+Covariant diagrams on a preorder, such as persistence modules on `ℝ`, are equivalent to
+sheaves on its upper Alexandrov topology, with sections over principal opens; see
+[Alexandrov sheaves](math/alexandrov-sheaves.md) and the
+[API section](api.md#alexandrov-sheaves-of-persistence-modules).
 The [area and import guide](api.md#entry-points) helps select a narrower dependency
 footprint and locate separately imported examples.
 

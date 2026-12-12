@@ -66,4 +66,18 @@ theorem SupNormWitness.interleaving_right {δ : ℝ≥0} (s : SupNormWitness X Y
     letI : BorelSpace ((X ⊕ Y) → ℝ) := ⟨rfl⟩
     (copy δ true).toFunctor ⋙ s.interleaving = topologicalDiagram (uniformMeasure s.right) := rfl
 
+/-- The first restriction in the caller's Borel measurable space on the sup-norm product. -/
+theorem SupNormWitness.interleaving_left_of_borelSpace {δ : ℝ≥0} (w : SupNormWitness X Y δ)
+    [ambientMeas : MeasurableSpace ((X ⊕ Y) → ℝ)] [BorelSpace ((X ⊕ Y) → ℝ)] :
+    (copy δ false).toFunctor ⋙ w.interleaving = topologicalDiagram (uniformMeasure w.left) := by
+  obtain rfl : ambientMeas = borel ((X ⊕ Y) → ℝ) := BorelSpace.measurable_eq
+  exact w.interleaving_left
+
+/-- The second restriction in the caller's Borel measurable space on the sup-norm product. -/
+theorem SupNormWitness.interleaving_right_of_borelSpace {δ : ℝ≥0} (w : SupNormWitness X Y δ)
+    [ambientMeas : MeasurableSpace ((X ⊕ Y) → ℝ)] [BorelSpace ((X ⊕ Y) → ℝ)] :
+    (copy δ true).toFunctor ⋙ w.interleaving = topologicalDiagram (uniformMeasure w.right) := by
+  obtain rfl : ambientMeas = borel ((X ⊕ Y) → ℝ) := BorelSpace.measurable_eq
+  exact w.interleaving_right
+
 end TDA.Topology.FiniteGromovProkhorov

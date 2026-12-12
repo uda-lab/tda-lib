@@ -21,8 +21,10 @@ noncomputable section
 universe u
 variable {V : Type u} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-/-- Ambient labels at subdivision depth `n`, shared by every subcomplex on `V`. -/
-abbrev Vertex (V : Type u) : ℕ → Type u
+/-- Ambient labels at subdivision depth `n`, shared by every subcomplex on `V`. Not reducible:
+`Vertex V (n + 1)` is `Finset (Vertex V n)` by definition, but instances on finsets do not
+apply to it, so the label orders of `SubdivisionLastVertex` stay on these labels. -/
+def Vertex (V : Type u) : ℕ → Type u
   | 0 => V
   | n + 1 => Finset (Vertex V n)
 
@@ -137,8 +139,8 @@ private def projectedSimplex (x : Realization (barycentricSubdivision K)) : StdS
 
 private theorem exists_greatest_face {F : Finset (Finset I)} (hf : F ∈ barycentricSubdivision K) :
     ∃ T ∈ F, ∀ A ∈ F, A ⊆ T := by
-  obtain ⟨T, hT, hmax⟩ := Finset.exists_maximal hf.1
-  exact ⟨T, hT, fun A hA => (hf.2.2 A hA T hT).elim id (hmax hA)⟩
+  obtain ⟨_, _, T, hT, h⟩ := exists_flag_extrema hf
+  exact ⟨T, hT, fun A hA => (h A hA).2⟩
 
 private theorem support_eq_greatest (x : Realization (barycentricSubdivision K)) {T : Finset I}
     (ht : T ∈ x.val.weights.support) (hm : ∀ A ∈ x.val.weights.support, A ⊆ T) :
@@ -213,8 +215,6 @@ theorem originalFace_mem (K : PreAbstractSimplicialComplex V) :
   | zero => exact fun _ h => h
   | succ n ih => intro F hf; exact ih _ (hf.2.1 _ (flagUnion_mem hf)).1
 
-local instance (X : Type*) : DecidableEq X := Classical.decEq X
-
 /-- Continuous barycenter projection from depth `n` to the original realization. -/
 def barycentricProjection (K : PreAbstractSimplicialComplex V) :
     (n : ℕ) → C(Realization (complex K n), Realization K)
@@ -246,7 +246,8 @@ private theorem realize_succ (K : PreAbstractSimplicialComplex V) (p : V → E) 
   rw [Finset.sum_comm]
   apply Finset.sum_congr rfl
   intro A _
-  simp_rw [mul_smul, ← Finset.smul_sum, sum_centroidWeightsIndicator_smul]
+  simp_rw [mul_smul, ← Finset.smul_sum]
+  exact congrArg (x.val.weights A • ·) (sum_centroidWeightsIndicator_smul q A).symm
 
 /-- Affine interpolation at depth `n` factors through the original realization. -/
 theorem realize_eq_comp_projection (K : PreAbstractSimplicialComplex V) (p : V → E) :

@@ -1,3 +1,4 @@
+import TDA.Persistence.EssentialVanishing
 import TDA.Persistence.FinitePFilterStability
 import TDA.Persistence.Reduction.TriangleSublevelDiagrams
 import TDA.Persistence.DiagramMap
@@ -80,8 +81,7 @@ private theorem repeated_bound_is_equality (p : ℝ) :
   norm_num
 
 private theorem repeated_squared_cost :
-    finitePBoundaryTransportCost 2 (fun q : repeated.finiteOccurrences => q.1)
-      (fun q : emptyDiagram.finiteOccurrences => q.1) = Real.sqrt 2 := by
+    repeated.finitePBoundaryTransportCost 2 emptyDiagram = Real.sqrt 2 := by
   simpa [Real.sqrt_eq_rpow] using repeated_to_empty 2 emptyDiagram empty_card
 
 private theorem repeated_noninteger_cost :
@@ -196,6 +196,45 @@ private theorem triangle_noninteger :
       (fun q : (dgm (ZMod 2) triangleFilter 1).finiteOccurrences => q.1)
       (fun q : (dgm (ZMod 2) tiedTriangleFilter 1).finiteOccurrences => q.1) ≤ 1 :=
   triangle_bound (by norm_num)
+
+open Filter
+
+private abbrev EdgeComplex := Rips.fullComplex (Fin 2)
+
+private def edgeFilter (t : ℝ) : FilterFunction EdgeComplex ℝ where
+  value s := (s.val.card : ℝ) - 1 + t
+  mono := fun {s u} h => by
+    have hc : (s.val.card : ℝ) ≤ u.val.card := by exact_mod_cast Finset.card_le_card h
+    linarith
+
+private theorem edge_occurrences_le_one (t : ℝ) :
+    Fintype.card (dgm ℚ (edgeFilter t) 0).finiteOccurrences ≤ 1 := by
+  simpa using card_finiteOccurrences_dgm_fullComplex_le ℚ (edgeFilter t) 0
+
+/-- Translating both vertex grades and the edge grade by a vanishing amount gives
+convergence of the finite-part transport cost. -/
+example :
+    Tendsto (fun j : ℕ =>
+      (dgm ℚ (edgeFilter ((j : ℝ) + 1)⁻¹) 0).finitePBoundaryTransportCost 2
+        (dgm ℚ (edgeFilter 0) 0)) atTop (nhds 0) := by
+  have hbound (j : ℕ) :
+      (dgm ℚ (edgeFilter ((j : ℝ) + 1)⁻¹) 0).finitePBoundaryTransportCost 2
+          (dgm ℚ (edgeFilter 0) 0) ≤
+        (2 : ℝ) ^ (2 : ℝ)⁻¹ * ((j : ℝ) + 1)⁻¹ := by
+    refine (finitePBoundaryTransportCost_dgm_le_cardBound_rpow_mul_faceSupDifference
+      (m := 2) (by norm_num) ℚ _ _ 0
+      (Nat.add_le_add (edge_occurrences_le_one _) (edge_occurrences_le_one 0))).trans ?_
+    refine mul_le_mul_of_nonneg_left ((faceSupDifference_le_iff _ _ _).2
+      ⟨by positivity, fun s => ?_⟩) (Real.rpow_nonneg (by norm_num) _)
+    change |(s.val.card : ℝ) - 1 + ((j : ℝ) + 1)⁻¹ - ((s.val.card : ℝ) - 1 + 0)| ≤ _
+    rw [show (s.val.card : ℝ) - 1 + ((j : ℝ) + 1)⁻¹ - ((s.val.card : ℝ) - 1 + 0) =
+      ((j : ℝ) + 1)⁻¹ by ring, abs_of_nonneg (by positivity)]
+  have ht : Tendsto (fun j : ℕ => ((j : ℝ) + 1)⁻¹) atTop (nhds 0) :=
+    (tendsto_atTop_add_const_right atTop (1 : ℝ)
+      tendsto_natCast_atTop_atTop).inv_tendsto_atTop
+  refine squeeze_zero (fun j => ?_) hbound ?_
+  · exact finitePBoundaryTransportCost_nonneg 2 _ _
+  · simpa only [mul_zero] using tendsto_const_nhds.mul ht (a := (2 : ℝ) ^ (2 : ℝ)⁻¹)
 
 end
 

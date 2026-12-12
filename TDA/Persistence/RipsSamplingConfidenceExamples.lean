@@ -1,4 +1,4 @@
-import TDA.Persistence.RipsSamplingConfidence
+import TDA.Persistence
 import Mathlib.MeasureTheory.Constructions.UnitInterval
 import Mathlib.MeasureTheory.Measure.Support
 import Mathlib.Order.Interval.Set.Infinite

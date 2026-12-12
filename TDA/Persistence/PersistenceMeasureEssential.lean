@@ -43,6 +43,14 @@ theorem persistenceTailMeasureValue_add_image {a b c : ℝ} (hab : a ≤ b) (hbc
   rw [(Submodule.comapSubtypeEquivOfLe (persistenceImage_mono M hab hbc)).finrank_eq] at h
   exact h
 
+/-- A finite-target tail with equal birth edges has zero mass: the image is divided by
+itself. -/
+theorem RectangleMeasure.persistenceTailMeasureValue_self {a c : ℝ} (hac : a ≤ c) :
+    persistenceTailMeasureValue M (le_rfl : a ≤ a) hac = 0 := by
+  have : Subsingleton (PersistenceTailSpace M (le_rfl : a ≤ a) hac) :=
+    Submodule.Quotient.subsingleton_iff.mpr (Submodule.comap_subtype_self _)
+  exact Module.finrank_zero_of_subsingleton
+
 /-- The mass lost from a tail strip is precisely the intervening rectangle mass. -/
 theorem persistenceMeasureValue_add_tail {a b c d : ℝ}
     (hab : a ≤ b) (hbc : b ≤ c) (hcd : c ≤ d)

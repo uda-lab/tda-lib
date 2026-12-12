@@ -60,8 +60,12 @@ lemmas. Testing closed sets suffices, as in `levyProkhorovDist_uniform_le_of_isC
 hypothesis ranges over all closed sets (its proof reduces to finite label images), agreeing with
 the source closed-set convention. Every such ambient cost therefore gives an upper bound on the same GP
 infimum.
-`supNormWitness` constructs the resulting finite-dimensional witness and its
-actual restricted multicover interleaving.
+`supNormWitness` constructs the resulting finite-dimensional witness `w` at a scale `δ`
+strictly above the GP infimum. The restrictions of `w.interleaving` along `copy δ false`
+and `copy δ true` are the topological diagrams of the uniform measures along `w.left` and
+`w.right`, respectively. `SupNormWitness.interleaving_left_of_borelSpace` and
+`SupNormWitness.interleaving_right_of_borelSpace` state these equalities for the caller's
+`[MeasurableSpace ((X ⊕ Y) → ℝ)]` and `[BorelSpace ((X ⊕ Y) → ℝ)]`.
 
 If an isometric inclusion adds points to a finite uniform sample, then
 `gromovProkhorovEDist_embedding_le` proves

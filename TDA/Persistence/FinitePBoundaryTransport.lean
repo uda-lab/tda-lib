@@ -1,3 +1,4 @@
+import TDA.Persistence.DiagramBottleneck
 import TDA.Persistence.FinitePMatchingCost
 import TDA.Persistence.FiniteBoundaryTransport
 
@@ -69,6 +70,12 @@ def finitePowerBoundaryTransportCost (p : ℝ) (x : I → ℝ × ℝ) (y : J →
 /-- Reciprocal-power root after optimization. Its PD exponent domain is `1 ≤ p`. -/
 def finitePBoundaryTransportCost (p : ℝ) (x : I → ℝ × ℝ) (y : J → ℝ × ℝ) : ℝ :=
   finitePowerBoundaryTransportCost p x y ^ p⁻¹
+
+/-- Rooted boundary transport cost on the finite occurrences of two diagrams, with
+multiplicity. The transport exponent domain is `1 ≤ p`. -/
+abbrev Diagram.finitePBoundaryTransportCost (p : ℝ) (D E : Diagram ℝ) : ℝ :=
+  TDA.Persistence.finitePBoundaryTransportCost p
+    (fun q : D.finiteOccurrences => q.1) (fun q : E.finiteOccurrences => q.1)
 
 theorem finitePowerBoundaryTransportCost_le_plan (p : ℝ)
     (x : I → ℝ × ℝ) (y : J → ℝ × ℝ) (a : FiniteBoundaryPlan I J) :

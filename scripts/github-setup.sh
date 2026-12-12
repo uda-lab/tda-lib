@@ -32,7 +32,8 @@ EOF
 
 echo "==> merge settings"
 gh api -X PATCH "repos/$REPO" -F allow_squash_merge=true -F allow_merge_commit=true \
-  -F allow_rebase_merge=false -F delete_branch_on_merge=false >/dev/null && echo "    squash topics, merge-commit propagation/releases, retain long-lived branches"
+  -F allow_rebase_merge=false >/dev/null &&
+  echo "    squash topics, merge-commit propagation/releases"
 
 for branch in develop main; do
 methods='["squash","merge"]'

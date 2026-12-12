@@ -36,7 +36,7 @@ body:
     id: scope
     attributes:
       label: Scope
-      description: What is in and what is out for this Issue. One Issue ≈ one codex/subagent-sized block (≲ 400 Lean lines) or a clearly bounded lemma group.
+      description: What is in and what is out for this Issue. One Issue ≈ one block that a single contributor or delegated job can finish (≲ 400 Lean lines) or a clearly bounded lemma group.
     validations:
       required: true
   - type: textarea

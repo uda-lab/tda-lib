@@ -49,7 +49,7 @@ private instance : (H (k := k) (S := S)).PreservesZeroMorphisms where
     simp
 
 /-- The actual Hom map induced by the second differential. -/
-abbrev homDifferential (M : PModule.{u,0,u} k S)
+abbrev homDifferential [OrderBot S] [OrderTop S] (M : PModule.{u,0,u} k S)
     [∀ p, FiniteDimensional k (M.obj p)] := (H (k := k) (S := S)).map (differential M)
 
 /-- The actual categorical cokernel of Hom applied to the differential. -/

@@ -761,19 +761,18 @@ controls, the constant tower of the one full member over a point has nonzero
 field and component order. Along the centred tower of spacing `1`, the constant
 map `0` on the unit interval has zero Mapper homology at radius `0` and nonzero
 `H₀` at every positive radius; every grid has a positive radius in the cell of
-`0`, so this module is not finite-constructible on any grid. Radius-indexed
-towers of open members are left-open at their first nonempty radius and lie
-outside the zero-left, right-continuous convention; no diagram is defined for
-them.
+`0`, so this left-open example fails finite constructibility on every grid.
 
 Not included: diagrams or bottleneck bounds for towers that are not step towers,
 in particular the centred tower, or for q-tame modules (capped centred step
 towers are treated in [a later section](#capped-centred-step-towers)); exact
 bottleneck values for pairs of grids that are not translates and tightness of
 the bound `η` beyond translations; DMW16-v2 `(c, s)`-good towers, reindexing and
-truncation;
-independence of the component orders; multinerve diagrams; executable
-extraction.
+truncation; multinerve diagrams; executable extraction.
+
+The ordered constructor takes component orders.
+`stepMapperDiagram_eq_of_homeomorph` with the identity homeomorphism gives
+equality of the step diagrams across supplied orders.
 
 ### Tightness of the step bounds
 
@@ -781,10 +780,13 @@ Let both step data have an empty initial family and finitely many faces in
 degree `n`. The rank obstructions of the previous section apply to the two step
 modules and, through the identification of the bottleneck distance with the real
 interleaving distance, bound the bottleneck distance of the two diagrams below:
-if for every `ε < ρ` there is a radius `t` such that the homology map of the
+if for every finite `ε < ρ` there is a radius `t` such that the homology map of the
 selected refinement of the first tower from `t` to `t + 2ε` has rank larger than
-the dimension of the homology of the second tower's family at `t + ε`, or that
-family has no `n`-faces and the map is nonzero, then `ρ` is a lower bound. At
+the dimension of the homology of the second tower's family at `t + ε`, then `ρ`
+is a lower bound (`le_bottleneck_stepMapperDiagram_of_finrank_lt`). The finite
+faces at every stage supply finite-dimensionality at the selected middle stage.
+A separate lower bound uses the absence of `n`-faces in that middle stage and a
+nonzero map for every finite `ε < ρ`. At
 one parameter, a nonzero map across `2ε` with no `n`-faces in the second tower's
 family at `t + ε` excludes an `ε`-interleaving.
 
@@ -797,8 +799,8 @@ passes to a later stage, and back, where the stages coincide. Hence the
 bottleneck distance of the two diagrams is at most `ε` for all step data.
 
 Suppose moreover that the grid has at least one value and that the homology map
-in degree `n` of the selected refinement from the first nonempty stage `1` to the
-last stage is nonzero (`SurvivesToLast`). Then the bottleneck distance of the
+in degree `n` of the selected refinement from stage `1`, at the first grid
+value, to the last stage is nonzero (`SurvivesToLast`). Then the bottleneck distance of the
 diagrams on `c` and on `shiftGrid ε c`, and the real interleaving distance of
 their modules, equal `ε`. For `δ < ε` and `t = c 0 - ε`, the module on
 `shiftGrid ε c` has at `t` its stage `1` and at `t + 2δ` a stage `j ≥ 1`; its
@@ -808,16 +810,16 @@ nonzero map from stage `1` to the last stage. The module on `c` is zero at
 `t + δ < c 0`, where its stage is the empty initial one. The rank obstruction then
 gives the lower bound `ε`.
 
-In degree `0` the hypothesis holds whenever the first nonempty stage has a
-component index: the class of the corresponding vertex is nonzero over a field
-and is sent by the homology map of any refinement to the class of a vertex. The
+In degree `0` the hypothesis holds whenever stage `1` has a component index.
+The corresponding vertex class is nonzero over a field and the homology map
+of any refinement sends it to a vertex class. The
 diagrams of a degree-`0` step tower and of its translate by `ε` are then at
 bottleneck distance exactly `ε`. The bottleneck distance of two step diagrams
 is infinite exactly when their numbers of essential bars differ.
 
-Fixtures: the two-stage merge at the radii `0, 1` and `1/2, 3/2`, whose
-first nonempty stage has two vertices and whose grids differ by the translate
-`1/2`, has diagrams at bottleneck distance exactly `1/2`, not only at most `1/2`.
+The two-stage merge at the radii `0, 1` and `1/2, 3/2` has two vertices
+at stage `1`. Its grids differ by the translate `1/2` and its diagrams
+are at bottleneck distance exactly `1/2`.
 Over a point, the stages given by the empty family and the
 full space on the grid `{1}` and on its translate `{0}` by `1` have degree-zero
 diagrams at bottleneck distance exactly `1`; their members are right-continuous
@@ -846,18 +848,18 @@ member of label `ℓ w` of the centred family `centredCover s r` of
 
 For a grid `c : Fin m ↪o ℝ`, the capped centred stages
 `cappedCentredCover a s ℓ c` on `Fin (m + 1)` are indexed by `cappedIndex W`,
-which is empty at stage `0` and `W` at every later stage. Stage `j + 1` with
-`j + 1 < m` consists of the centred intervals of radius `c j`, and the last
-stage assigns `ℝ` to every label. The stage radius `stageRadius c` in `EReal` is
-`⊥` at stage `0`, `c j` at stage `j + 1 < m` and `⊤` at the last stage; a point
-lies in the member of label `w` at a positive stage exactly when its distance to
-`a + ℓ w * s` is less than the stage radius. The stage refinements
+which is empty at stage `0` and `W` at every later stage. Stage `0` has
+stage radius `⊥` in `EReal` and is the sole stage on an empty grid.
+Stage `j + 1` with `j + 1 < m` consists of the centred intervals of radius `c j`.
+On a nonempty grid the last stage has radius `⊤` and assigns `ℝ` to every label.
+A point lies in the member of label `w` at a positive stage exactly when its
+distance to `a + ℓ w * s` is less than the stage radius. The stage refinements
 `cappedCentredRefinement` select the same label. For `f : C(X, ℝ)` with supplied
 component orders and finitely many `n`-faces at every stage,
 `cappedCentredDiagram k f a s ℓ c n` is the step diagram of these data. It is
 definitionally the step diagram of the identity of `X` along the pulled-back
-stages. Stage `0` is the zero left tail of the step-diagram convention, and the
-last stage is the cap.
+stages. Stage `0` supplies the zero left tail, and the final stage on a
+nonempty grid supplies the cap.
 
 Let `f g : C(X, ℝ)` satisfy `|f x − g x| ≤ δ` for every `x`, and let `d` be a
 second grid. Suppose that the stage radius of `c` at `t` plus `δ` is at most the
@@ -953,9 +955,12 @@ statements, or the limit of vanishing mesh; sharpness of `δ + μ` in general an
 exact values beyond the first fixture; identification of capped step diagrams
 with the multiscale Mapper diagrams of `(c, s)`-good towers and DMW16-v2
 Propositions 4.4 and 4.5, Corollary 4.6 and Theorems 4.7 and 4.8; perturbation
-bounds for step towers whose stages are not centred intervals; independence of
-the component orders; mesh comparison across different grids for one map pair;
-multinerve diagrams; executable extraction.
+bounds for step towers whose stages are not centred intervals; multinerve
+diagrams; executable extraction.
+
+The ordered constructor takes component orders.
+`cappedCentredDiagram_eq_of_homeomorph` with the identity homeomorphism
+gives equality of the capped centred diagrams across supplied orders.
 
 ### Essential bars of the full cap
 
@@ -1002,8 +1007,9 @@ These are library specialisations of the finite step-diagram convention, not
 additional numbered results of [DMW16-v2](references.md#DMW16-v2) §3. Birth
 values of essential bars, degree-zero essential counts with several labels on
 disconnected domains, finite bars, and bottleneck values or matchings beyond
-finiteness are outside these results. No q-tame or non-step tower statement,
-multinerve diagram, order independence or executable extraction is claimed.
+finiteness are outside these results. The order-independence equality
+`cappedCentredDiagram_eq_of_homeomorph` also applies to diagrams with a full cap
+by taking the identity homeomorphism.
 
 ## Uniform interval covers and edge cells
 
@@ -1360,9 +1366,10 @@ The isomorphism `uniformMapperRefineIso` identifies member-adapted Mapper data
 with the refinement of graph-PL data over any coarser covering list. In
 particular, `uniformMapperCanonicalIso` identifies them with a refinement of
 the graph-PL data over the canonical list `vertexHeightLevels h`, and
-`exists_uniformMapperCanonicalIso` supplies such parameters and a covering
-list under the bounded-height and positive-radius hypotheses of the Mapper
-comparison.
+`exists_uniformMapperCanonicalIso` supplies uniform cover parameters with
+`0 < g` and `2g ≤ r < ρ`, and an adapted list containing the canonical
+vertex heights. It applies to a finite nonempty vertex type with heights in
+`[m₀, M]` and `0 < ρ`.
 
 At the realization level,
 `graphPLRefineToOverIso` and `uniformMapperCanonicalToOverIso` give the

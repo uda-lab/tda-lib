@@ -96,4 +96,47 @@ theorem fromFiniteImage_surjective (f : M ⟶ N)
   obtain ⟨x, hx⟩ := hf i y
   exact ⟨⟨(f.app i).hom x, x, rfl⟩, hx⟩
 
+variable {L P : PModule.{u,0,u} k (Fin s)}
+
+/-- Precomposition induces the inclusion of the composite image into the original image. -/
+def finiteImagePrecomp (pre : L ⟶ M) (f : M ⟶ N) :
+    finiteImage (pre ≫ f) ⟶ finiteImage f where
+  app i := ModuleCat.ofHom (Submodule.inclusion
+    (LinearMap.range_comp_le_range (pre.app i).hom (f.app i).hom))
+  naturality {_ _} _ := rfl
+
+theorem finiteImagePrecomp_injective (pre : L ⟶ M) (f : M ⟶ N) (i : Fin s) :
+    Function.Injective ((finiteImagePrecomp pre f).app i).hom :=
+  Submodule.inclusion_injective (LinearMap.range_comp_le_range (pre.app i).hom (f.app i).hom)
+
+theorem finiteImagePrecomp_comp_fromFiniteImage (pre : L ⟶ M) (f : M ⟶ N) :
+    finiteImagePrecomp pre f ≫ fromFiniteImage f = fromFiniteImage (pre ≫ f) := by
+  apply NatTrans.ext
+  funext i
+  rfl
+
+/-- Restricting a postcomposition map to the original image gives a map to the composite image. -/
+def finiteImagePostcomp (f : M ⟶ N) (post : N ⟶ P) :
+    finiteImage f ⟶ finiteImage (f ≫ post) where
+  app i := ModuleCat.ofHom
+    (((post.app i).hom.comp (LinearMap.range (f.app i).hom).subtype).codRestrict
+      (LinearMap.range ((f ≫ post).app i).hom)
+      (fun ⟨_, x, hx⟩ => ⟨x, congrArg ((post.app i).hom) hx⟩))
+  naturality {_i j} g := by
+    apply ModuleCat.hom_ext
+    ext x
+    apply Subtype.ext
+    exact congrArg (fun h : N.obj _ ⟶ P.obj j => h.hom x.val) (post.naturality g)
+
+theorem finiteImagePostcomp_surjective (f : M ⟶ N) (post : N ⟶ P) (i : Fin s) :
+    Function.Surjective ((finiteImagePostcomp f post).app i).hom := by
+  rintro ⟨_, x, rfl⟩
+  exact ⟨⟨(f.app i).hom x, ⟨x, rfl⟩⟩, rfl⟩
+
+theorem finiteImagePostcomp_comp_fromFiniteImage (f : M ⟶ N) (post : N ⟶ P) :
+    finiteImagePostcomp f post ≫ fromFiniteImage (f ≫ post) = fromFiniteImage f ≫ post := by
+  apply NatTrans.ext
+  funext i
+  rfl
+
 end TDA.Persistence

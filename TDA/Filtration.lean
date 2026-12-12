@@ -1,6 +1,8 @@
 -- Ordinary Filtration library modules; standalone fixtures are in TDA.Filtration.Examples.
 import TDA.Filtration.Basic
 import TDA.Filtration.FilterFunction
+import TDA.Filtration.GraphFilter
+import TDA.Filtration.GraphEdgeWeight
 import TDA.Filtration.Rips
 import TDA.Filtration.SparseRips.GreedyNet
 import TDA.Filtration.SparseRips.Weight
@@ -45,6 +47,7 @@ import TDA.Filtration.RationalAlpha.SuppliedEdgeGrade
 import TDA.Filtration.RationalAlpha.SuppliedCarrier
 import TDA.Filtration.RationalAlpha.SuppliedGradeEnumeration
 import TDA.Filtration.RationalAlpha.SuppliedStages
+import TDA.Filtration.RationalAlpha.SubdividedStages
 import TDA.Filtration.CechDisplacement
 import TDA.Filtration.CechWitness
 import TDA.Filtration.CechSupNorm

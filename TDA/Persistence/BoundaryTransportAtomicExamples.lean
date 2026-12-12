@@ -1,4 +1,4 @@
-import TDA.Persistence.BoundaryTransportAtomic
+import TDA.Persistence
 
 /-!
 # Atomic boundary transport consumers
@@ -12,7 +12,7 @@ set_option autoImplicit false
 
 namespace TDA.Persistence.BoundaryTransport.AtomicExamples
 
-open MeasureTheory
+open MeasureTheory WeightedKernel
 open scoped ENNReal NNReal Classical
 
 private def point : Interior := ⟨(0, 4), by norm_num⟩
@@ -71,5 +71,30 @@ private theorem fractional_minimizer :
       (∫⁻ z, planPowerCost 2 z ∂π) = 2 := by
   obtain ⟨π, hπ, hcost⟩ := exists_atomic_minimizing_boundaryPlan 2 (by norm_num) halfDiagram 0
   exact ⟨π, hπ, hcost.trans fractional_powered_cost⟩
+
+private def unitAtom (b : ℝ) : FiniteWeightedDiagram :=
+  Finsupp.single ⟨(b, b + 2), by linarith⟩ 1
+
+example :
+    boundaryTransportDistance 2 (atomicMeasure (unitAtom 0)) (atomicMeasure (unitAtom 2)) ≤
+      boundaryTransportDistance 2 (atomicMeasure (unitAtom 0)) (atomicMeasure (unitAtom 1)) +
+        boundaryTransportDistance 2 (atomicMeasure (unitAtom 1)) (atomicMeasure (unitAtom 2)) :=
+  boundaryTransportDistance_triangle 2 (by norm_num) _ _ _
+
+example {A B : ℝ} (σ : ℝ) (hA : 0 ≤ A) (hB : 0 ≤ B) (w : PersistenceImage.Weight A B) :
+    ‖weightedPersistenceEmbedding σ (upperWeight w) (atomicMeasure (unitAtom 0)) -
+      weightedPersistenceEmbedding σ (upperWeight w) (atomicMeasure (unitAtom 1))‖ ≤
+      stabilityConstant σ A B *
+        (boundaryTransportDistance 1
+          (atomicMeasure (unitAtom 0)) (atomicMeasure (unitAtom 1))).toReal :=
+  norm_weightedPersistenceEmbedding_sub_le_boundaryTransportDistance σ hA hB w _ _
+    (atomicMeasure_firstDiagonalMoment_lt_top _) (atomicMeasure_firstDiagonalMoment_lt_top _)
+
+open Filter in
+example :
+    Tendsto (fun n => boundaryTransportDistance 1 (atomicMeasure (unitAtom 1))
+      (atomicMeasure (quantizedDiagram (atomicMeasure (unitAtom 1)) n))) atTop (nhds 0) :=
+  boundaryTransportDistance_quantizedDiagram_tendsto 1 le_rfl _
+    (by simpa only [Real.rpow_one] using atomicMeasure_firstDiagonalMoment_lt_top (unitAtom 1))
 
 end TDA.Persistence.BoundaryTransport.AtomicExamples

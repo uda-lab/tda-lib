@@ -1,4 +1,4 @@
-import TDA.Persistence.DiagramBottleneckLaws
+import TDA.Persistence
 
 namespace TDA.Persistence
 
@@ -71,5 +71,31 @@ example (D : Diagram ℝ) :
         (orderedQ 0 1 (Fin.elim0, fun _ => (1 : ℝ))) +
       bottleneck (orderedQ 0 1 (Fin.elim0, fun _ => (1 : ℝ))) D :=
   bottleneck_triangle _ _ _
+
+private def matchFirst : OccurrenceMatching (Fin 2) (Fin 2) (Fin 0) (Fin 0) where
+  finite i := if i = 0 then some 0 else none
+  finite_injective := by
+    intro i i' j hi hi'
+    fin_cases i <;> fin_cases i' <;> fin_cases j <;> simp_all
+  essential := Equiv.refl _
+
+example :
+    matchFirst.cost ![((0 : ℝ), 4), (1, 3)] ![(1, 5), (5, 7)] Fin.elim0 Fin.elim0 ≤ 1 := by
+  apply matchFirst.cost_le_of_cases
+  · intro i j h
+    fin_cases i <;> fin_cases j <;> norm_num [matchFirst] at h
+    norm_num [finitePairCost, Real.dist_eq]
+  · intro i h
+    fin_cases i <;> norm_num [matchFirst] at h
+    norm_num [diagonalCost]
+  · intro j
+    fin_cases j
+    · rw [ite_eq_left ⟨0, rfl⟩]
+      exact bot_le
+    · change (if ∃ i, matchFirst.finite i = some 1 then 0 else diagonalCost (5, 7)) ≤ 1
+      rw [ite_eq_right (show ¬ ∃ i, matchFirst.finite i = some 1 from by decide)]
+      norm_num [diagonalCost]
+  · intro k
+    exact k.elim0
 
 end TDA.Persistence

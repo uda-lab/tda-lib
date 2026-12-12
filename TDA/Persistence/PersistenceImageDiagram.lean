@@ -51,7 +51,7 @@ theorem finiteDiagramImage_eq_zero_of_finitePart_eq_zero
 Both the finite bottleneck and positive-length hypotheses are explicit. -/
 theorem norm_finiteDiagramImage_sub_le_card_mul_bottleneck
     {K : Type*} [Fintype K] {σ A B : ℝ}
-    (hσ : 0 < σ) (hA : 0 ≤ A) (hB : 0 ≤ B) (w : Weight A B)
+    (hσ : 0 < σ) (w : Weight A B)
     (P : K → Set (ℝ × ℝ)) (hm : ∀ k, MeasurableSet (P k))
     (hd : Pairwise (fun i j => Disjoint (P i) (P j)))
     (D E : Diagram ℝ) (hD : D.IsPositive) (hE : E.IsPositive)
@@ -60,6 +60,13 @@ theorem norm_finiteDiagramImage_sub_le_card_mul_bottleneck
       stabilityConstant σ A B *
         ((Fintype.card D.finiteOccurrences + Fintype.card E.finiteOccurrences : ℕ) : ℝ) *
           (bottleneck D E).toReal := by
+  have hA : 0 ≤ A := by
+    have h := w.lipschitz (1, 0) (0, 0)
+    have hn : ‖((1 : ℝ), (0 : ℝ)) - (0, 0)‖ = 1 := by
+      norm_num [Prod.norm_def]
+    rw [hn, mul_one] at h
+    exact (abs_nonneg _).trans h
+  have hB : 0 ≤ B := (w.nonneg (0, 0)).trans (w.bounded (0, 0))
   calc
     _ ≤ stabilityConstant σ A B * finiteFirstOrderMatchingCost
         (fun p : D.finiteOccurrences => p.1) (fun p : E.finiteOccurrences => p.1) :=

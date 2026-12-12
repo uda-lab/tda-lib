@@ -1,3 +1,4 @@
+import TDA.Persistence
 import TDA.Persistence.RectangleSharpExample
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Algebra.Field.ZMod
@@ -80,5 +81,27 @@ theorem matching_all_occurrences :
       (∀ i : Fin 3, matching.finite i = some i) ∧
       (∀ j : Fin 3, ∃ i, matching.finite i = some j) :=
   ⟨isMatching_three, fun _ => rfl, fun j => ⟨j, rfl⟩⟩
+
+private def reverseInterval (a b : ℝ) (hab : a < b) : Rectangle 1 :=
+  fun _ => ⟨a, b, true, false, Or.inl hab⟩
+
+open RectangleStabilityGeometry in
+example :
+    let R := reverseInterval 0 4 (by norm_num)
+    let S := reverseInterval 2 3 (by norm_num)
+    endpoint R (0, false) ≤ endpoint S (0, false) + 1 := by
+  intro R S
+  have hf (i : Fin 1 × Bool) (hi : i ≠ (0, false)) :
+      endpoint S i ≤ endpoint R i + 1 := by
+    rcases i with ⟨i, b⟩
+    fin_cases i
+    cases b
+    · exact (hi rfl).elim
+    · norm_num [R, S, endpoint, reverseInterval]
+  have ha : alphaValue R ≤ alphaValue S := by
+    norm_num [R, S, alphaValue, endpoint, reverseInterval, Fintype.sum_prod_type, Fintype.sum_bool]
+  have h := reverse_value_of_alphaLE R S 1 (0, false) hf ha
+  norm_num at h
+  exact h
 
 end TDA.Persistence.RectangleSharpExample.Examples

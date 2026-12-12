@@ -18,16 +18,13 @@ The step tower on `shiftGrid ε c` is the step tower on `c` moved earlier by `ε
 shifting by `ε` in both directions, so the bottleneck distance of the two step diagrams is at
 most `ε`.
 
-If the homology map of the selected refinement from the first nonempty stage to the last stage
-is nonzero in degree `n`, the distance is exactly `ε`, both for the diagrams and for the
-modules. Over a vertex of the first nonempty stage the degree-`0` map is nonzero, so the
-hypothesis holds in degree `0` whenever the first nonempty stage has a vertex. The bottleneck
+If the homology map of the selected refinement from stage `1`, at the first grid value, to the
+last stage is nonzero in degree `n`, the distance is exactly `ε` for both the diagrams and the
+modules. A vertex at stage `1` supplies this nonzero map in degree `0`. The bottleneck
 distance of two step diagrams is infinite exactly when their numbers of essential bars differ.
 
-The hypothesis on the last stage cannot be dropped; the fixtures give a degree-`1` example in
-which the translated diagrams are at distance strictly less than the shift. Nothing is claimed
-about exact distances for pairs of grids that are not translates, about bar-length lower
-bounds, about the bound `≤ η` beyond translations, or about multinerve Mapper.
+In the degree-`1` fixture where the map from stage `1` to the last stage is zero, the
+translated diagrams are at distance strictly less than the shift.
 -/
 
 namespace TDA.Mapper
@@ -61,20 +58,21 @@ variable {m' : ℕ} {d : Fin m' ↪o ℝ} {Index' : Fin (m' + 1) → Type u}
   (r' : ∀ {i j : Fin (m' + 1)}, i ≤ j → Refinement (cover' i) (cover' j))
 
 /-- If for every finite `ε < ρ` some homology map of a selected refinement of the first tower
-from radius `t` to radius `t + 2ε` has rank larger than the dimension of the finite-dimensional
-homology of the second tower's stage at `t + ε`, then the bottleneck distance of the two step
-diagrams is at least `ρ`. -/
+from radius `t` to radius `t + 2ε` has rank larger than the homology dimension of the second
+tower's stage at `t + ε`, then the bottleneck distance of the two step diagrams is at least `ρ`.
+The finite-face hypothesis supplies finite-dimensionality at that middle stage. -/
 theorem le_bottleneck_stepMapperDiagram_of_finrank_lt {ρ : ℝ≥0∞}
     (hρ : ∀ ε : ℝ≥0, (ε : ℝ≥0∞) < ρ → ∃ (t : ℝ) (h : t ≤ t + ((ε + ε : ℝ≥0) : ℝ)),
-      FiniteDimensional k
-          (simplicialHomology (mapper f (cover' (cellIndex d (t + ε)))) k n) ∧
-        Module.finrank k (simplicialHomology (mapper f (cover' (cellIndex d (t + ε)))) k n) <
-          Module.finrank k (LinearMap.range
-            (mapperHomologyMap k f (r ((cellIndex c).monotone h)) n).hom)) :
+      Module.finrank k (simplicialHomology (mapper f (cover' (cellIndex d (t + ε)))) k n) <
+        Module.finrank k (LinearMap.range
+          (mapperHomologyMap k f (r ((cellIndex c).monotone h)) n).hom)) :
     ρ ≤ bottleneck (stepMapperDiagram k f c cover r n) (stepMapperDiagram k f d cover' r' n) := by
   rw [bottleneck_stepMapperDiagram_eq]
-  exact le_realInterleavingDistance_mapperHomologyPModule_of_finrank_lt k
-    (stepRefinement c cover r) (stepRefinement d cover' r') n hρ
+  refine le_realInterleavingDistance_mapperHomologyPModule_of_finrank_lt k
+    (stepRefinement c cover r) (stepRefinement d cover' r') n ?_
+  intro ε hε
+  obtain ⟨t, h, hlt⟩ := hρ ε hε
+  exact ⟨t, h, inferInstance, hlt⟩
 
 /-- If for every finite `ε < ρ` the stage of the second tower at `t + ε` has no `n`-faces while
 the homology map of a selected refinement of the first tower from radius `t` to radius
@@ -176,7 +174,7 @@ variable {m₀ : ℕ} (c : Fin (m₀ + 1) ↪o ℝ) {Index : Fin (m₀ + 1 + 1) 
   (r : ∀ {i j : Fin (m₀ + 1 + 1)}, i ≤ j → Refinement (cover i) (cover j))
 
 omit [∀ i, Finite (Face (mapper f (cover i)) n)] [IsEmpty (Index 0)] in
-/-- Survival: the homology map from the first nonempty stage to the last stage is nonzero. -/
+/-- The homology map from stage `1`, at the first grid value, to the last stage is nonzero. -/
 abbrev SurvivesToLast : Prop :=
   mapperHomologyMap k f (r (Fin.le_last (0 : Fin (m₀ + 1)).succ)) n ≠ 0
 
@@ -190,9 +188,9 @@ private theorem mapperHomologyMap_ne_zero_of_le {i j l : Fin (m₀ + 1 + 1)} (hi
     (by rw [h0, zero_comp]))
 
 omit [∀ i, Finite (Face (mapper f (cover i)) n)] in
-/-- If the homology map from the first nonempty stage to the last stage is nonzero, then the
-real interleaving distance of the step module on `c` and that on `shiftGrid ε c` is at least
-`ε`. -/
+/-- If the homology map from stage `1`, at the first grid value, to the last stage is nonzero,
+then the real interleaving distance of the step module on `c` and that on `shiftGrid ε c` is
+at least `ε`. -/
 theorem le_realInterleavingDistance_stepTower_shiftGrid (ε : ℝ≥0) (hsurv : SurvivesToLast k f n r) :
     (ε : ℝ≥0∞) ≤ realInterleavingDistance
       (mapperHomologyPModule k f (stepTower c cover) (stepRefinement c cover r) n)
@@ -219,8 +217,8 @@ theorem le_realInterleavingDistance_stepTower_shiftGrid (ε : ℝ≥0) (hsurv : 
         linarith))
       (Fin.le_last _) (Fin.le_last _) (key _ hi _) h0
 
-/-- If the homology map from the first nonempty stage to the last stage is nonzero, then the
-real interleaving distance of the step module on `c` and that on `shiftGrid ε c` is `ε`. -/
+/-- If the homology map from stage `1`, at the first grid value, to the last stage is nonzero,
+then the real interleaving distance of the step module on `c` and that on `shiftGrid ε c` is `ε`. -/
 theorem realInterleavingDistance_stepTower_shiftGrid_eq (ε : ℝ≥0)
     (hsurv : SurvivesToLast k f n r) :
     realInterleavingDistance
@@ -231,8 +229,8 @@ theorem realInterleavingDistance_stepTower_shiftGrid_eq (ε : ℝ≥0)
   rw [← bottleneck_stepMapperDiagram_eq]
   exact bottleneck_stepMapperDiagram_shiftGrid_le c cover r ε k f n
 
-/-- If the homology map from the first nonempty stage to the last stage is nonzero, then the
-step diagram on `c` and that on `shiftGrid ε c` are at bottleneck distance `ε`. -/
+/-- If the homology map from stage `1`, at the first grid value, to the last stage is nonzero,
+then the step diagram on `c` and that on `shiftGrid ε c` are at bottleneck distance `ε`. -/
 theorem bottleneck_stepMapperDiagram_shiftGrid_eq (ε : ℝ≥0) (hsurv : SurvivesToLast k f n r) :
     bottleneck (stepMapperDiagram k f c cover r n)
         (stepMapperDiagram k f (shiftGrid ε c) cover r n) = ε := by
@@ -254,13 +252,13 @@ variable {m₀ : ℕ} (c : Fin (m₀ + 1) ↪o ℝ) {Index : Fin (m₀ + 1 + 1) 
   (r : ∀ {i j : Fin (m₀ + 1 + 1)}, i ≤ j → Refinement (cover i) (cover j))
 
 omit [∀ i, Finite (Face (mapper f (cover i)) 0)] [IsEmpty (Index 0)] in
-/-- A vertex of the first nonempty stage survives to the last stage in degree `0`. -/
+/-- A vertex at stage `1`, at the first grid value, survives to the last stage in degree `0`. -/
 theorem survivesToLast_zero (a : ComponentIndex f (cover (0 : Fin (m₀ + 1)).succ)) :
     SurvivesToLast k f 0 r :=
   mapperHomologyMap_zero_ne_zero k _ a
 
-/-- If the first nonempty stage has a vertex, the degree-`0` step diagrams on `c` and on
-`shiftGrid ε c` are at bottleneck distance exactly `ε`. -/
+/-- If stage `1`, at the first grid value, has a vertex, the degree-`0` step diagrams on `c`
+and on `shiftGrid ε c` are at bottleneck distance exactly `ε`. -/
 theorem bottleneck_stepMapperDiagram_shiftGrid_eq_zero_degree (ε : ℝ≥0)
     (a : ComponentIndex f (cover (0 : Fin (m₀ + 1)).succ)) :
     bottleneck (stepMapperDiagram k f c cover r 0)

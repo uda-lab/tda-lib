@@ -1,5 +1,6 @@
 import TDA.Persistence.RankErosionInterleaving
 import TDA.Persistence.FinitePresentationClosure
+import TDA.Persistence.FinitePresentationFiniteDimensional
 import TDA.Persistence.HookInfinity
 
 /-!
@@ -47,13 +48,13 @@ theorem radius_le_coordinateInterleavingDistance_of_rank_violation {ε : ℝ≥0
 /-- Finite-presentation attainment makes the same obstruction strict, even if
 the interleaving distance is infinite. -/
 theorem radius_lt_coordinateInterleavingDistance_of_rank_violation {ε : ℝ≥0}
-    [∀ p, FiniteDimensional k (M.obj p)]
-    [∀ p, FiniteDimensional k (N.obj p)]
     (hM : GradedFree.FinitelyPresented (R := k) M)
     (hN : GradedFree.FinitelyPresented (R := k) N)
     {a b : Fin n → ℝ} (hab : a ≤ b)
     (h : rankOfStructureMap N hab < rankOfStructureMap M (erosionWide_le ε hab)) :
     (ε : ℝ≥0∞) < coordinateInterleavingDistance M N := by
+  have := GradedFree.finitelyPresented_finiteDimensional M hM
+  have := GradedFree.finitelyPresented_finiteDimensional N hN
   apply lt_of_not_ge
   intro hdist
   exact no_coordinateInterleaving_of_rank_violation hab h

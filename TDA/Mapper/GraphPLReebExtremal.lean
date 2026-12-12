@@ -130,8 +130,10 @@ private theorem edist_add_const (c : ℝ) : edist h (fun v => h v + c) = ENNReal
     ((hv (Classical.arbitrary V)).ge.trans
       (edist_le_pi_edist h (fun v => h v + c) (Classical.arbitrary V)))
 
-/-- The geometric interleaving distance of the graph-PL Reeb quotients of a vertex-height
-function and its vertical translate by `c` is `|c|`, on any graph. -/
+/-- On a finite nonempty vertex type, the geometric interleaving distance of the graph-PL Reeb
+quotients of a vertex-height function and its vertical translate by `c` is `|c|`. The graph may be
+disconnected or contain cycles. On an empty vertex type,
+`geometricInterleavingDistance_graphPLReebGraph_of_isEmpty` gives distance zero. -/
 theorem geometricInterleavingDistance_graphPLReebGraph_add_const (c : ℝ) :
     geometricInterleavingDistance (graphPLReebGraph G h) (graphPLReebGraph G fun v => h v + c) =
       ENNReal.ofReal |c| := by

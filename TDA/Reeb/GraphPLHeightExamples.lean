@@ -1,4 +1,4 @@
-import TDA.Reeb.GraphPLHeight
+import TDA.Reeb
 import TDA.Reeb.CriticalValues
 import TDA.Reeb.GraphRealizationExamples
 
@@ -158,6 +158,22 @@ theorem horizontal_not_injective : ¬ Function.Injective (dartHeight hconst d₀
   have h01 := congrArg (fun t : unitInterval => (t : ℝ))
     (hinj ((dartHeight_of_eq hconst rfl 0).trans (dartHeight_of_eq hconst rfl 1).symm))
   norm_num at h01
+
+private abbrev fork : SimpleGraph (Fin 3) := SimpleGraph.pathGraph 3
+private def forkHeights (v : Fin 3) : ℝ := if v = 1 then 2 else 0
+private def forkDart : fork.Dart := ⟨(0, 1), SimpleGraph.pathGraph_adj.mpr (by decide)⟩
+
+example (d : fork.Dart) (hd : d = forkDart ∨ d = forkDart.symm) :
+    EdgeActive fork forkHeights (ioo (1 / 4) (3 / 4)) (dartEdge d) ∧
+    EdgeActive fork forkHeights (ioo 1 3) (dartEdge d) ∧
+    EdgeActive fork (fun _ => 1) (ioo 0 2) (dartEdge d) ∧
+    ¬ EdgeActive fork (fun _ => 1) (ioo 1 2) (dartEdge d) ∧
+    ¬ EdgeActive fork forkHeights (ioo 2 3) (dartEdge d) ∧
+    ¬ EdgeActive fork forkHeights (ioo 1 1) (dartEdge d) ∧
+    ¬ EdgeActive fork forkHeights (ioo 3 0) (dartEdge d) := by
+  rcases hd with rfl | rfl <;>
+    simp only [edgeActive_dartEdge_ioo_iff] <;>
+    norm_num [forkHeights, forkDart, SimpleGraph.Dart.symm, max_def, min_def]
 
 end
 

@@ -96,6 +96,19 @@ theorem realDiagram_eq_ofIndexBars (A : MatrixSequence k (n + 1)) (c : Fin n ↪
   unfold realDiagram moduleDiagram
   rw [rankBarcode_eq_of_iso (A.criticalSampleIso c)]
 
+/-- The canonical rank barcode of the observations at stages `1` through `n`,
+indexed by `Fin n`. -/
+def positiveStageBarcode (A : MatrixSequence k (n + 1)) : Multiset (FiniteInterval n) :=
+  letI : ∀ i : Fin n, FiniteDimensional k
+      ((reindex (Fin.succOrderEmb n).toOrderHom A.toPModule).obj i) :=
+    fun i => A.toPModule_finiteDimensional i.succ
+  rankBarcode (reindex (Fin.succOrderEmb n).toOrderHom A.toPModule)
+
+/-- Relabel the positive-stage barcode by the real critical grid to obtain the diagram. -/
+theorem realDiagram_eq_ofIndexBars_positiveStageBarcode (A : MatrixSequence k (n + 1))
+    (c : Fin n ↪o ℝ) : A.realDiagram c = ofIndexBars c c.strictMono A.positiveStageBarcode :=
+  A.realDiagram_eq_ofIndexBars c
+
 /-- The matrix extension is naturally isomorphic to its real endpoint realization. -/
 def realBarcodeIso (A : MatrixSequence k (n + 1)) (c : Fin n ↪o ℝ)
     (hA : A.dim 0 = 0) :

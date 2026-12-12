@@ -32,7 +32,7 @@ theorem norm_finiteDiagramImage_sub_le_displacement (p q : V → X) (n : ℕ)
         ((Fintype.card (dgm k (Cech.filter p) n).finiteOccurrences +
           Fintype.card (dgm k (Cech.filter q) n).finiteOccurrences : ℕ) : ℝ) *
             Cech.displacement p q :=
-  (PersistenceImage.norm_finiteDiagramImage_sub_le_card_mul_bottleneck hσ hA hB w P hm hd _ _
+  (PersistenceImage.norm_finiteDiagramImage_sub_le_card_mul_bottleneck hσ w P hm hd _ _
     (dgm_isPositive k _ n) (dgm_isPositive k _ n) (bottleneck_dgm_lt_top k p q n)).trans
       (mul_le_mul_of_nonneg_left (toReal_bottleneck_dgm_le_displacement k p q n)
         (mul_nonneg (PersistenceImage.stabilityConstant_nonneg hσ hA hB) (Nat.cast_nonneg _)))

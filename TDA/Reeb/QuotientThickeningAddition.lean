@@ -4,9 +4,12 @@ import TDA.Reeb.RGraphSmoothing
 /-!
 # The Reeb quotient of the thickening addition map
 
-The addition map `μ_(ε,δ) : T_ε T_δ X → T_(ε+δ) X`, `((x, s), t) ↦ (x, s + t)`, is not a
-homeomorphism, and on the one-point space no slice isomorphism `T_1 T_1 P ≅ T_2 P` exists. After the
-Reeb quotient it becomes one, with no hypothesis on `X` or on the height function:
+The addition map `μ_(ε,δ) : T_ε T_δ X → T_(ε+δ) X`, `((x, s), t) ↦ (x, s + t)`, is
+noninjective for nonempty `X` and positive `ε, δ` (`addMap_not_injective`). If either radius is
+zero, its unit law gives a homeomorphism after transport along the band equality
+(`addMap_zero_left`, `addMap_zero_right`). The one-point space at radii `1` and `1` gives the
+obstruction to a slice isomorphism `T_1 T_1 P ≅ T_2 P`. After the Reeb quotient the addition map
+is a homeomorphism for all radii and every height function `f : C(X, ℝ)`.
 
 ```
 ℛ μ_(ε,δ) : ReebQuotient (height (height f δ) ε) ≃ₜ ReebQuotient (height f (ε + δ)).
@@ -43,11 +46,16 @@ band enlargement. As a consequence `ℛ (T_ε μ_(δ,γ))` is an isomorphism
 
 ## Graph objects
 
-The Reeb quotient of `T_ε T_δ A` is a graph object for every graph object `A`
-(`RGraph.isRGraph_quotient_thickening_thickening`), through the isomorphism with the Reeb quotient
-of `T_(ε+δ) A`; the double thickening itself is not claimed to be constructible. The functor
+Every graph object `A` is constructible, and two applications of
+`isConstructibleSpace_thickening_of_isConstructibleSpace` show that `T_ε T_δ A` is constructible.
+Its Reeb quotient is a graph object (`RGraph.isRGraph_quotient_thickening_thickening`), via
+`reebAddIso ε δ` from the quotient of `T_(ε+δ) A`, which is a graph object because
+`T_(ε+δ) A` is constructible. The functor
 `RGraph.doubleThickeningQuotient ε δ : A ↦ ℛ T_ε T_δ A` on graph objects is naturally isomorphic to
-the merged `geometricSmoothing (ε + δ)` (`RGraph.geometricSmoothingAddIso`).
+the merged `geometricSmoothing (ε + δ)` (`RGraph.geometricSmoothingAddIso`). The semigroup
+isomorphism `RGraph.geometricSmoothingCompIso` is formed from
+`RGraph.geometricSmoothingAddIso` and `RGraph.geometricSmoothingAbsorptionIso` to identify
+`geometricSmoothing δ ⋙ geometricSmoothing ε` with `geometricSmoothing (ε + δ)`.
 
 The slice and graph packaging is in universe `0`.
 

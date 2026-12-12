@@ -9,8 +9,8 @@ import TDA.Persistence.ERankErosion
 Coordinatewise grade errors of two gradings of one finite simplicial complex induce an actual
 interleaving of their simplicial homology modules (`finiteSimplicialHomology_interleaving`).
 Finite input makes every fiber finite-dimensional, so the interleaving gives weak-pair rank
-erosion at the grade error, and both the `ℕ`-valued and the extended erosion distances are at
-most the grade error, in particular at most `FiniteGraded.supGradeError`.
+erosion at the grade error. The distances based on ranks in `ℕ` and `ℕ∞` both take values in
+`ℝ≥0∞` and are at most the grade error, in particular at most `FiniteGraded.supGradeError`.
 
 The homology modules are finitely presented (`finiteSimplicialHomology_finitelyPresented`).
 A failed erosion test at a radius is therefore a strict lower bound of the erosion distance,
@@ -113,8 +113,8 @@ theorem eRankErosionDistance_finiteSimplicialHomology_le_supGradeError
   eRankErosionDistance_le_of_erosion
     (finiteSimplicialHomology_eRankErosion_supGradeError k g h q)
 
-/-- On finite graded simplicial homology the extended and `ℕ`-valued erosion distances
-agree. -/
+/-- On finite graded simplicial homology, the two erosion distances in `ℝ≥0∞` agree.
+Their underlying ranks take values in `ℕ∞` and `ℕ`, respectively. -/
 theorem eRankErosionDistance_finiteSimplicialHomology_eq_rankErosionDistance
     (g h : FiniteGraded C n) (q : ℕ) :
     eRankErosionDistance (finiteSimplicialHomology k g q) (finiteSimplicialHomology k h q) =

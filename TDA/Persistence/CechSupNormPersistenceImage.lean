@@ -40,7 +40,7 @@ theorem norm_finiteDiagramImage_sub_le_half_pairwiseDiscrepancy
         ((Fintype.card (dgm k (Cech.filter p) n).finiteOccurrences +
           Fintype.card (dgm k (Cech.filter q) n).finiteOccurrences : ℕ) : ℝ) *
             (Rips.pairwiseDiscrepancy d e / 2) :=
-  (PersistenceImage.norm_finiteDiagramImage_sub_le_card_mul_bottleneck hσ hA hB w P hm hdisj
+  (PersistenceImage.norm_finiteDiagramImage_sub_le_card_mul_bottleneck hσ w P hm hdisj
     _ _ (dgm_isPositive k _ n) (dgm_isPositive k _ n)
     (bottleneck_dgm_lt_top_supNorm k d e p q hd he n)).trans
       (mul_le_mul_of_nonneg_left

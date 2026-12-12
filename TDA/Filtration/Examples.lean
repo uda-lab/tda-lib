@@ -24,6 +24,7 @@ import TDA.Filtration.RationalAlpha.SuppliedEdgeGradeExamples
 import TDA.Filtration.RationalAlpha.SuppliedCarrierExamples
 import TDA.Filtration.RationalAlpha.SuppliedGradeEnumerationExamples
 import TDA.Filtration.RationalAlpha.SuppliedStagesExamples
+import TDA.Filtration.RationalAlpha.SubdividedStagesExamples
 import TDA.Filtration.AlphaCollapseExamples
 import TDA.Filtration.AlphaCollapseCertificateExamples
 import TDA.Filtration.AlphaCollapseFamilyExamples
@@ -31,6 +32,9 @@ import TDA.Filtration.CechDisplacementExamples
 import TDA.Filtration.CechWitnessExamples
 import TDA.Filtration.CechSupNormExamples
 import TDA.Filtration.FilterFunctionMapExamples
+import TDA.Filtration.GraphH0Examples
 
 import TDA.Filtration.SparseRips.Examples
 import TDA.Filtration.SparseRips.H1Examples
+import TDA.Filtration.SparseRips.DecidableEqClientExamples
+import TDA.Filtration.GlobalInstanceClientExamples

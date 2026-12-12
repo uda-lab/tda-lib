@@ -1,4 +1,5 @@
-import TDA.Reeb.InterleavingCardinality
+import TDA.Reeb
+import TDA.Reeb.RGraphCosheafEquivalenceExamples
 import TDA.Reeb.InterleavingDistanceExamples
 import TDA.Reeb.IntervalTranslation
 
@@ -84,5 +85,23 @@ theorem geometricInterleavingDistance_eq_top_of_isEmpty_of_nonempty_of_card
       (intervalComponents (overBaseMap B.obj)).obj ⊤)⟩
   rw [Nat.card_of_isEmpty]
   exact (Nat.card_pos).ne
+
+open TDA.Reeb.Examples.RGraphCosheafEquivalence (singleGraph)
+
+private abbrev translatedEdge := (RGraph.translateRGraph 1).obj singleGraph
+private abbrev components (A : RGraph.RGraphCat) := (RGraph.cosheafFunctor.obj A).obj
+
+private noncomputable def translatedEdgeInterleaving :
+    Interleaving 1 (components singleGraph) (components translatedEdge) := by
+  rw [show components translatedEdge = translatePre 1 (components singleGraph) from
+    RGraph.cosheafFunctor_translateRGraph_obj 1 singleGraph]
+  simpa using translationInterleaving 1 (components singleGraph)
+
+example :
+    Nat.card (range ((components singleGraph).map
+      (homOfLE (le_thicken (1 + 1) (⊤ : OpenInterval))))) ≤
+      Nat.card ((components translatedEdge).obj (thicken 1 ⊤)) := by
+  let _ := (RGraph.cosheafFunctor.obj translatedEdge).property.finite_obj (thicken 1 ⊤)
+  exact translatedEdgeInterleaving.card_range_map_add_le ⊤
 
 end TDA.Reeb.Examples.InterleavingCardinality

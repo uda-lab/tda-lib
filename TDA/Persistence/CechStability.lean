@@ -36,13 +36,28 @@ theorem bottleneck_dgm_le_displacement (k : Type u) [Field k] (p q : V → X) (n
   (bottleneck_dgm_le_faceSupDifference k (Cech.filter p) (Cech.filter q) n).trans
     (ENNReal.ofReal_le_ofReal (faceSupDifference_filter_le p q))
 
-/-- Moving every labelled point by at most `ε ≥ 0` moves the Čech diagrams by at most
-`ε`. -/
+/-- If every labelled point moves by distance at most the real budget `ε`, the bottleneck
+distance between the full Čech diagrams is at most `ENNReal.ofReal ε`. -/
 theorem bottleneck_dgm_le_of_dist_le (k : Type u) [Field k] (p q : V → X) {ε : ℝ}
-    (hε : 0 ≤ ε) (h : ∀ v, dist (p v) (q v) ≤ ε) (n : ℕ) :
-    bottleneck (dgm k (Cech.filter p) n) (dgm k (Cech.filter q) n) ≤ ENNReal.ofReal ε :=
-  (bottleneck_dgm_le_displacement k p q n).trans
-    (ENNReal.ofReal_le_ofReal ((Cech.displacement_le_iff p q ε).2 ⟨hε, h⟩))
+    (h : ∀ v, dist (p v) (q v) ≤ ε) (n : ℕ) :
+    bottleneck (dgm k (Cech.filter p) n) (dgm k (Cech.filter q) n) ≤ ENNReal.ofReal ε := by
+  apply (bottleneck_dgm_le_displacement k p q n).trans
+  rcases le_total 0 ε with hε | hε
+  · exact ENNReal.ofReal_le_ofReal ((Cech.displacement_le_iff p q ε).2 ⟨hε, h⟩)
+  · rw [ENNReal.ofReal_of_nonpos hε, ← ENNReal.ofReal_zero]
+    exact ENNReal.ofReal_le_ofReal ((Cech.displacement_le_iff p q 0).2
+      ⟨le_rfl, fun v => (h v).trans hε⟩)
+
+/-- If the bottleneck distance between the full Čech diagrams exceeds `ENNReal.ofReal ε`,
+some labelled point moved by more than the real budget `ε`. -/
+theorem exists_lt_dist_of_ofReal_lt_bottleneck_dgm (k : Type u) [Field k] (p q : V → X)
+    {ε : ℝ} (n : ℕ)
+    (h : ENNReal.ofReal ε <
+      bottleneck (dgm k (Cech.filter p) n) (dgm k (Cech.filter q) n)) :
+    ∃ v, ε < dist (p v) (q v) := by
+  by_contra hne
+  have hle : ∀ v, dist (p v) (q v) ≤ ε := fun v => not_lt.mp fun hv => hne ⟨v, hv⟩
+  exact (not_le.mpr h) (bottleneck_dgm_le_of_dist_le k p q hle n)
 
 /-- Under distance-compatible label metrics, the Rips diagrams move by at most twice
 the same-label displacement. -/

@@ -353,7 +353,9 @@ edge--midpoint pair (`constructibleInterleavingDistance_singleton_zero_one` and
 constant heights `0` and `1` (`constructibleInterleavingDistance_const_zero_one_le`).
 Only the statement shape of DMP15-v1 Definition 4.36 is attributed here; the reflection,
 constructible smoothing, interleaving equivalence and distance results are library statements.
-Constructibility of `T_ε X` itself is not claimed.
+For a constructible real space `X`, every `T_ε X` is constructible for `ε ≥ 0`, with a cylinder
+presentation on a shifted critical list
+(`isConstructibleSpace_thickening_of_isConstructibleSpace`).
 
 ## Level perturbations of a fixed presentation
 
@@ -466,9 +468,12 @@ faithfulness of `C`, invertibility of `β^ε` and the unit and composite laws of
 is attributed to a numbered source result.
 Essential surjectivity of `C` is not used, so no critical-value scope is inherited.
 
-Not claimed here: absorption beyond (H2); a comparison with Mapper; interleavings of precosheaves
-that do not come from graph objects; and interleavings internal to `ConstructibleCosheafCat` and a
-lift of `GeometricInterleaving.toCosheaf` to them.
+For constructible `X`, `thickeningQuotientAbsorptionIso ε` identifies `ℛ T_ε X` with
+`U_ε ℛ X` through the absorption map `ℛ(T_ε q_X)` (`absorptionOverIso_hom`).
+
+Not claimed here: a comparison with Mapper; interleavings of precosheaves that do not come from
+graph objects; and interleavings internal to `ConstructibleCosheafCat` and a lift of
+`GeometricInterleaving.toCosheaf` to them.
 
 Source: [de Silva, Munch and Patel, *Categorified Reeb Graphs*, §4.4, Definition
 4.36](https://arxiv.org/html/1501.04147v1).

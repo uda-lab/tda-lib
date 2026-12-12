@@ -1,4 +1,4 @@
-import TDA.Reeb.ThickeningCosheafComparison
+import TDA.Reeb
 import TDA.Reeb.ThickeningConstructibleExamples
 import TDA.Reeb.RGraphSmoothingExamples
 
@@ -251,6 +251,46 @@ theorem subdivision_companion_naturality (ε : ℝ≥0) :
         (constructibleSmoothing ε).map
           (constructibleCosheafFunctor.map (RGraph.rgraphToConstructible.map subdivisionIso.hom)) :=
   Examples.RGraphSmoothing.subdivision_naturality ε
+
+private def stripLevels : CriticalValues 1 := CriticalValues.pair 0 4 (by norm_num)
+private abbrev stripData := TDA.Reeb.Examples.Cylinder.parallelData
+private abbrev stripPresentation := ofFiniteData stripData
+private abbrev stripSpace :=
+  RGraph.rgraphToConstructible.obj ((RGraph.toRGraph stripLevels).obj stripData)
+private abbrev offsetWindow : OpenInterval := ioo (11 / 4) (13 / 4)
+
+private def stripPoint (label : Bool) : stripSpace.obj.left :=
+  stripPresentation.ofStrip stripLevels 0 (label, ⟨2, by
+    change (2 : ℝ) ∈ Ioo 0 4
+    norm_num⟩)
+
+private def offsetPoint (label : Bool) :
+    {z : stripSpace.obj.left × GeometricThickening.Band 1 //
+      GeometricThickening.height (overBaseMap stripSpace.obj) 1 z ∈ offsetWindow} :=
+  ⟨(stripPoint label, ⟨1, by change (1 : ℝ) ∈ Icc (-1) 1; norm_num⟩), by
+    have h : overBaseMap stripSpace.obj (stripPoint label) = 2 :=
+      stripPresentation.height_ofStrip stripLevels 0 _
+    rw [GeometricThickening.height_apply, h]
+    change (2 + 1 : ℝ) ∈ Ioo (11 / 4) (13 / 4)
+    norm_num⟩
+
+private def projectedPoint (label : Bool) :
+    {x : stripSpace.obj.left // overBaseMap stripSpace.obj x ∈ thicken 1 offsetWindow} :=
+  ⟨stripPoint label, GeometricThickening.fst_mem_thicken (offsetPoint label).2⟩
+
+example (label : Bool) :
+    constructibleThickeningValueEquiv 1 stripSpace offsetWindow
+        (ZerothHomotopy.mk (offsetPoint label)) =
+      ZerothHomotopy.mk (projectedPoint label) :=
+  constructibleThickeningValueEquiv_apply_mk 1 stripSpace offsetWindow (offsetPoint label)
+
+example (label : Bool) :
+    constructibleThickeningQuotientValueEquiv 1 stripSpace offsetWindow
+        (ZerothHomotopy.mk (⟨ReebQuotient.mk _ (offsetPoint label).1, (offsetPoint label).2⟩ :
+          {q : ReebQuotient (GeometricThickening.height (overBaseMap stripSpace.obj) 1) //
+            ReebQuotient.height _ q ∈ offsetWindow})) =
+      ZerothHomotopy.mk (projectedPoint label) :=
+  constructibleThickeningQuotientValueEquiv_apply_mk 1 stripSpace offsetWindow (offsetPoint label)
 
 end
 

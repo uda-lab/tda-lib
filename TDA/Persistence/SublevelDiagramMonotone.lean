@@ -1,5 +1,6 @@
 import TDA.Persistence.FaceOrderTemplate
 import TDA.Filtration.CompatibleOrderExistence
+import TDA.Filtration.FilterFunctionMap
 
 set_option autoImplicit false
 
@@ -132,5 +133,13 @@ theorem dgm_points_eq_zero_of_isZero (f : FilterFunction K α) {n : ℕ}
   apply Multiset.eq_zero_of_forall_notMem
   intro p hp
   exact not_isZero_sublevelHomology_of_mem_dgm k f hp (h p.1)
+
+/-- A monotone filter map sends each endpoint to its image and discards finite diagonal bars. -/
+theorem dgm_points_map_orderHom (f : FilterFunction K α) (φ : α →o β) (n : ℕ) :
+    (dgm k (f.mapOrderHom φ) n).points =
+      ((dgm k f n).points.map (fun p => (φ p.1, WithTop.map φ p.2))).filter
+        (fun p => (p.1 : WithTop β) ≠ p.2) :=
+  dgm_points_map_of_monotoneOn k f (f.mapOrderHom φ) φ (φ.monotone.monotoneOn _)
+    (FilterFunction.mapOrderHom_value f φ) n
 
 end TDA.Persistence

@@ -222,10 +222,11 @@ index `i` contributes on stages `i+1,…,m`. On `Fin (m+1)` these are the half-o
 `[i+1,j+1)` and `[i+1,m+1)`. The endpoint `m+1` is a finite observation sentinel, not
 infinity or a constant-tail extension.
 
-For `0 ≤ s ≤ t ≤ m`, the rank of the original-homology map from prefix `s` to prefix `t`
+For natural cuts `s ≤ t`, the rank of the original-homology map from prefix `s` to prefix `t`
 is the number of death columns `j` with `deg i(j) = p`, `i(j) < s`, and `t ≤ j`, plus the
-number of essential indices `i` with `deg i = p` and `i < s`. Indices count occurrences,
-including repeated interval endpoints. `matrixReductionTrace_normalForm_input` and
+number of essential indices `i` with `deg i = p` and `i < s`. A cut at or beyond `m` includes
+all the indices. Indices count occurrences, including repeated interval endpoints.
+`matrixReductionTrace_normalForm_input` and
 `matrixReductionTrace_originalHomologyMap_rank_formula` discharge the generic premises for
 the existing all-column reducer. `FilteredNormalFormExamples.lean` checks empty and
 mixed-degree zero boundaries, arbitrary nonzero pair coefficients, interleaved pairs and

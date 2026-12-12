@@ -189,6 +189,16 @@ theorem geometricInterleavingDistance_eq_interleavingDistance (A B : RGraphCat) 
     (le_iInf₂ fun _ ⟨j⟩ => (GeometricInterleaving.ofCosheaf j).geometricInterleavingDistance_le)
     (interleavingDistance_cosheafFunctor_le_geometricInterleavingDistance A B)
 
+/-- Graphs reconstructed from constructible cosheaves have the interleaving distance of the
+underlying cosheaves. -/
+theorem geometricInterleavingDistance_ofCosheafFunctor (F G : ConstructibleCosheafCat.{0}) :
+    geometricInterleavingDistance (ofCosheafFunctor.obj F) (ofCosheafFunctor.obj G) =
+      interleavingDistance F.obj G.obj := by
+  rw [geometricInterleavingDistance_eq_interleavingDistance]
+  exact interleavingDistance_congr
+    ((ObjectProperty.ι _).mapIso (ofCosheafCounitIso.app F))
+    ((ObjectProperty.ι _).mapIso (ofCosheafCounitIso.app G))
+
 /-- Approximation from above, without assuming the infimum is attained. -/
 theorem geometricInterleavingDistance_lt_iff {r : ℝ≥0∞} :
     geometricInterleavingDistance A B < r ↔

@@ -100,6 +100,16 @@ theorem runCycleFilling_exists_iff_boundary (xs : Input) (h : Valid xs) (p : ℕ
   simp only [h, hv, true_and]
   exact rawCycleCoordinates_eq_zero_iff_boundary xs h p a v hv
 
+/-- The difference of two admitted cycles has a filling exactly when their coordinates agree. -/
+theorem runCycleFilling_sub_exists_iff (xs : Input) (h : Valid xs) (p : ℕ) (a : ℤ)
+    (v w : Fin xs.length → ZMod 2) (hv : CycleInput xs p a v) (hw : CycleInput xs p a w) :
+    (∃ b, runCycleFilling xs p a (v - w) = some b) ↔
+      rawCycleCoordinates xs p a v = rawCycleCoordinates xs p a w := by
+  have hsub := cycleInput_sub xs h p a v w hv hw
+  rw [runCycleFilling_exists_iff_boundary xs h p a (v - w) hsub,
+    ← rawCycleCoordinates_eq_zero_iff_boundary xs h p a (v - w) hsub,
+    map_sub, sub_eq_zero]
+
 theorem fillingSupport_zero (xs : Input) (p : ℕ) (a : ℤ) :
     fillingSupport xs p a (0 : Fin xs.length → ZMod 2) = [] := by
   have he : expiredPreimage (degree xs) (reduced xs) p (sublevelStage xs a)

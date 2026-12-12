@@ -310,7 +310,7 @@ theorem norm_finiteDiagramImage_rips_sub_cech_le (d : MetricSpace V)
     simpa only [ENNReal.toReal_ofReal
       (div_nonneg (Rips.diameter_nonneg d Finset.univ) zero_le_two)] using
       ENNReal.toReal_mono ENNReal.ofReal_ne_top hbound
-  exact (PersistenceImage.norm_finiteDiagramImage_sub_le_card_mul_bottleneck hσ hA hB w P hm hdisj
+  exact (PersistenceImage.norm_finiteDiagramImage_sub_le_card_mul_bottleneck hσ w P hm hdisj
     _ _ (dgm_isPositive k _ n) (dgm_isPositive k _ n) hfinite).trans
       (mul_le_mul_of_nonneg_left hreal
         (mul_nonneg (PersistenceImage.stabilityConstant_nonneg hσ hA hB)

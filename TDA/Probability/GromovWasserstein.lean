@@ -62,8 +62,10 @@ theorem Coupling.distortionMoment_of_subsingleton [Subsingleton Y]
       exact hm (fun x' => ENNReal.ofReal (dist a.1 x') ^ p)
     _ = _ := hm (fun x => expectation μ (fun x' => ENNReal.ofReal (dist x x') ^ p))
 
-/-- The finite-p distortion distance to a singleton is one half the rooted
-pairwise distance moment. It tends to zero when a remote atom's mass vanishes. -/
+/-- For a subsingleton target, input PMFs `μ` and `ν`, and any real exponent `p`,
+`gromovWasserstein p μ ν` equals
+`(2 : ℝ≥0∞)⁻¹ * (expectation μ (fun x => expectation μ
+  (fun x' => ENNReal.ofReal (dist x x') ^ p))) ^ p⁻¹`. -/
 theorem gromovWasserstein_of_subsingleton [Subsingleton Y]
     (μ : PMF X) (ν : PMF Y) (p : ℝ) :
     gromovWasserstein p μ ν = (2 : ℝ≥0∞)⁻¹ *

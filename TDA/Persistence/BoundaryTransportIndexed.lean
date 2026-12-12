@@ -30,8 +30,8 @@ theorem atomicMeasure_ofIndexed (w : I → ℝ≥0) (x : I → Interior) :
     (FiniteWeightedDiagram.ofIndexed_weighted_sum_ennreal w x
       (fun q => if q ∈ s then 1 else 0))
 
-/-- Every all-Borel boundary competitor has the same optimized powered value as the
-indexed finite matrix problem. The all-Borel comparison uses `p ≥ 0`. -/
+/-- For `p ≥ 0`, the infimum of the powered costs of Borel boundary plans for the two
+indexed atomic measures equals the optimum of the indexed finite matrix problem. -/
 theorem boundaryTransportPowerValue_ofIndexed (p : ℝ) (hp : 0 ≤ p)
     (w : I → ℝ≥0) (v : J → ℝ≥0)
     (x : I → Interior) (y : J → Interior) :

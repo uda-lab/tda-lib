@@ -184,13 +184,13 @@ all real singleton occurrences with that module, whose strict maps are zero. It
 illustrates why the occurrence type need not be countable and why singleton
 summands remain in the isomorphism theorem.
 
-This theorem is about pointwise finite-dimensional real persistence modules.
-It does not prove a decomposition theorem for arbitrary linear orders, a
-canonical multiplicity-uniqueness result, or an infinite or q-tame isometry.
-Finite-dimensional images across strict inequalities do not imply
-finite-dimensional fibers, so the q-tame theory has a different scope. No
-decomposition algorithm or new homology or geometric-filtration construction
-is part of this API.
+`RealIntervalDecomposition.exists_interval_decomposition` gives existence for pointwise
+finite-dimensional real persistence modules over a field. For isomorphic algebraic sums of
+nonempty real interval modules indexed by `J J' : Type`,
+`AlgebraicFamily.mk_support_fiber_eq_of_iso` equates the cardinalities of the two fibres of
+summands with each support. `AlgebraicFamily.exists_equiv_support_of_iso_of_iso` matches two
+decompositions of one module by a support-preserving bijection. These comparisons allow
+arbitrary cardinalities of the index types. The realization isomorphisms can depend on choices.
 
 ## Source and review boundary
 
@@ -203,7 +203,7 @@ records the metadata and evidence. Fresh primary-text comparison remains
 pending in #506. This is a code/contract-based account, not a new source match
 or full-proof certification.
 
-## Crossing counts from strict ranks
+## Crossing counts from structure-map ranks
 
 `TDA.Persistence.RealIntervalObservation` (namespace
 `TDA.Persistence.RealIntervalDecomposition`) keeps the setting above: a field
@@ -214,20 +214,23 @@ or full-proof certification.
 
 For all reals `s` and `t`, `scalar_crossing_finite` states that the set of
 occurrences whose support contains both `s` and `t` is finite; it is a subset of the
-occurrences active at `s`. For `s < t`, `persistenceImage_finrank_eq_scalar_crossing`
-states
+occurrences active at `s`. For `s ≤ t`,
+`persistenceImage_finrank_eq_scalar_crossing_of_le` states
 
-`Module.finrank k (persistenceImage M hst.le) =
+`Module.finrank k (persistenceImage M hst) =
   Nat.card {j : ScalarIndex M // s ∈ scalarSupport M j ∧ t ∈ scalarSupport M j}`,
 
 so the rank of the structure map from `s` to `t` counts the occurrences alive at both
-parameters. The proof reindexes `M` along the two-point list `s < t`, transports the
-rank along `scalarIso` to the finitely many occurrences visible at `s` or `t`, and
-uses that a scalar module with order-convex support has rank one on that pair when
-its support contains both points and rank zero otherwise. For a second module `N`
+parameters; at `s = t` it counts the occurrences active at `s`. The proof reindexes
+`M` along the two-point list `s < t`, or the one-point list `s` when `s = t`,
+transports the rank along `scalarIso` to the finitely many occurrences visible at the
+sample, and uses that a scalar module with order-convex support has rank one on that
+pair when its support contains both points and rank zero otherwise. The strict form
+`persistenceImage_finrank_eq_scalar_crossing` (hypothesis `s < t`) is its corollary. For a second module `N`
 with the same field and finite-dimensional fibers, and a natural isomorphism
-`e : M ≅ N`, `scalar_crossing_card_eq_of_iso` gives equal counts for every `s < t`,
-although the two selected index types may differ. The case `s = t` is not stated.
+`e : M ≅ N`, `scalar_crossing_card_eq_of_iso_of_le` gives equal counts for every
+`s ≤ t`, although the two selected index types may differ; `scalar_crossing_card_eq_of_iso`
+is its strict case `s < t`.
 
 `RealIntervalObservationExamples` evaluates the count through this theorem.
 `interval_crossing_card` gives `1` or `0` for `SupportInterval.module S hS` with

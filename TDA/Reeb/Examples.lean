@@ -27,6 +27,11 @@ import TDA.Reeb.GraphRealizationExamples
 import TDA.Reeb.InterleavingDistanceExamples
 import TDA.Reeb.IntervalCosheafExamples
 import TDA.Reeb.IntervalExamples
+import TDA.Reeb.IntervalSingularHomologyExamples
+import TDA.Reeb.IntervalSingularHomologyStabilityExamples
+import TDA.Reeb.IntervalMayerVietorisExamples
+import TDA.Reeb.CircleMayerVietorisExamples
+import TDA.Reeb.IntervalMayerVietorisDistanceExamples
 import TDA.Reeb.PerturbationExamples
 import TDA.Reeb.QuotientComparisonExamples
 import TDA.Reeb.QuotientThickeningAbsorptionExamples
@@ -52,3 +57,4 @@ import TDA.Reeb.ThickeningWindowExamples
 import TDA.Reeb.ThickeningPresentationExamples
 import TDA.Reeb.ThickeningConstructibleExamples
 import TDA.Reeb.ThickeningCosheafComparisonExamples
+import TDA.Reeb.ConstructibleTransportClientExamples

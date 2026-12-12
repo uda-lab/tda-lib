@@ -185,8 +185,8 @@ theorem empty_cover_distance_top {V : Type} [Finite V] [Nonempty V] (G : SimpleG
       RGraph.geometricInterleavingDistance (graphPLMapperReconstruction G h a b)
         (graphPLReebGraph G h) = ⊤ := by
   refine ⟨?_, ?_⟩
-  · unfold coverResolution
-    simp
+  · let _ := Fintype.ofFinite Empty
+    exact finitePositivePartMax_eq_zero_of_isEmpty a b
   · refine RGraph.geometricInterleavingDistance_eq_top_of_isEmpty_of_nonempty
       (isEmpty_graphPLMapperReconstruction_of_isEmpty_cover G h a b) ?_
     rw [← RGraph.heightRange_nonempty_iff, heightRange_graphPLReebGraph]

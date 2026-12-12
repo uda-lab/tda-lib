@@ -22,7 +22,12 @@ declarations that settle it; the sections that follow state the exact hypotheses
 | q-tame inputs | `PModule.QTame` (one parameter), `PModule.CoordQTame` (several) | strictness in every coordinate; erosion test domains unchanged |
 | Decide erosion for concrete data | `F2GridRep.runErosion`, `F2GridRep.runErosion_eq_pass_certificate`, `F2GridRep.runErosion_eq_fail_certificate` | valid F₂ grid representations and a rational radius; certifies their grid Kan extensions |
 | Decide erosion for two rationally graded complexes | `RatGradedInput.runErosion`, `RatGradedInput.runErosion_eq_pass_certificate`, `RatGradedInput.runErosion_eq_fail`, `RatGradedInput.runErosion_eq_fail_certificate` | valid inputs, one degree, F₂, a rational radius; certifies the actual homology modules |
-| Persistent homology of finite graded complexes | `finiteSimplicialHomology_rankErosion`, `rankErosionDistance_finiteSimplicialHomology_le_supGradeError`, `finiteSimplicialHomology_rankErosion_failure_certificate` | grade-error bounds; exact values for four tetrahedron-boundary comparisons |
+| Finite graded homology | [Bounds and exact comparisons][finite-graded-erosion] | Grade errors |
+
+[finite-graded-erosion]: #finite-graded-simplicial-homology
+
+For two uniform scalings of the tetrahedron-boundary module, use
+`RankResolutionDegreeTwoSimplicial.eRankErosionDistance_scaledHomology_const`.
 
 [What is not provided](#what-is-not-provided) lists what is not supplied.
 
@@ -86,7 +91,9 @@ rank is the truncation sending $\top$ to $0$.
 image) and `eRankOfStructureMap_eq_rankOfStructureMap_of_finiteDimensional_source`
 (finite-dimensional source fiber) identify the two ranks, and
 `eRankOfStructureMap_le_eRankOfStructureMap_iff` identifies their comparisons
-when both source fibers are finite-dimensional. The examples
+when both source fibers are finite-dimensional, and
+`eRankOfStructureMap_le_eRankOfStructureMap_iff_of_finiteDimensional` when both
+images are. The examples
 (`TDA.Persistence.StructureMapERankExamples`) show that a
 countably-infinite-dimensional constant module has the `ℕ`-valued ranks of the
 zero module, so `RankErosion 0` holds between them
@@ -350,9 +357,8 @@ $$r_N(a,b)<r_M(a-\varepsilon\mathbf1,b+\varepsilon\mathbf1).$$
   $\varepsilon\le d_I(M,N)$ without attainment.
 - `radius_lt_coordinateInterleavingDistance_of_rank_violation` gives
   $\varepsilon<d_I(M,N)$ when both modules have original finite graded-free
-  presentations (`GradedFree.FinitelyPresented`), in addition to the
-  finite-dimensional instances in its signature. This uses the existing
-  **interleaving** attainment theorem, not an erosion attainment theorem.
+  presentations (`GradedFree.FinitelyPresented`). The presentations supply the
+  pointwise finite-dimensional fibers and the attainment of interleaving distance.
 
 Interchange $M,N$ for a violation in the other direction. A failed test alone
 does not justify a strict lower bound for arbitrary pointwise finite-dimensional
@@ -628,11 +634,11 @@ by at most a rational $d\ge0$ in every coordinate, the grade-error bound of
 erosion at $d$ in every degree (`rankErosion_homology_of_faces_eq`), so the run
 passes at $d$ (`runErosion_eq_pass_of_faces_eq`).
 
-**The worked outcomes below are established by proof, not by evaluation. No
-runtime bound is claimed.** A failing run can be quick, because the search stops
-at the first violating pair. A passing run must examine every comparable pair
-of breakpoint grades, and it was not practical to evaluate on the worked
-example.
+**The worked outcomes below are established by proof. No runtime bound is
+claimed.** A failing run can be quick, because the search stops at the first
+violating pair. A passing run must examine every comparable pair of breakpoint
+grades. For the worked example, a passing run of a compiled executable is
+recorded in [Measured native run](#measured-native-run).
 
 `F2GridHomologyErosionExamples` compares degree-one homology of `triangle`
 against `shiftedTriangle`. In `triangle`, the vertices and edges enter at the
@@ -666,6 +672,102 @@ translated by $(1/2,0)$.
 - Fixtures also report an invalid first input, an invalid second input and a
   negative radius (`nonMonotone_runErosion`,
   `triangle_nonMonotone_runErosion`, `triangle_runErosion_negative`).
+
+### Measured native run
+
+The Lake target `erosion-fixture` (`Bench/ErosionFixture.lean`, not a default
+target) compiles `RatGradedInput.runErosion` with the fixture above into a
+native executable. `scripts/run-erosion-fixture.sh` builds it and runs radii
+$0$, $49/100$ and $1/2$ with a time budget; the first must report the witness of
+`triangle_runErosion_zero`, the second a failure, the third a pass. No pair is
+pinned for the second. `.lake/build/bin/erosion-fixture phases 1 2` replays the
+uncached scan phase by phase, and `split` additionally splits each `rankAt`.
+`memo 1 2` replays the scan with a diagnostic memo table kept in an `IO.Ref`. This
+measurement is not a theorem and says nothing beyond this fixture and host.
+
+The times in the table below, and the breakdown after it, are those of the library
+before Issue #1218, whose scan evaluated every `rankAt` call. The `phases` and
+`split` replays still evaluate every call, so they still measure that uncached path.
+The scan compiled today is described in [After sharing the ranks](#after-sharing-the-ranks).
+
+Measured on 2026-11-25 (Lean v4.35.0, one process, four vCPUs of an Intel Xeon
+at 2.10 GHz, 16 GiB, load average about one from the measured process). The times
+are wall times of the `runErosion` call after module initialisation, which takes
+about 0.05 s:
+
+| radius | outcome | time |
+|---|---|---|
+| $0$ | fail, the pinned witness | 0.45 s |
+| $49/100$ | fail | 78 s |
+| $1/2$ | pass | 303 s, 324 s in a second run |
+
+At radius $1/2$ the scan visits 48 breakpoint grades, 2,304 ordered and 756
+comparable pairs and makes 3,024 `rankAt` calls. Of these 1,095 reach a
+matrix and refer to 18 distinct triples of module, floored source and floored
+target. These counts agree with an independent enumeration of the source scan.
+
+The time is in `rankAt`. In a replayed scan the pair scan itself, the
+validation and the breakpoint grid take together under 0.1 s. The generated grid
+representation is lazy, so its slices and bases are built inside its `dim` and
+`map` callbacks, that is inside `rankAt`; `toF2GridRep` itself takes no
+measurable time. Of the 299 s in `rankAt` in a split run, 252 s are the rank of
+the matrices and 48 s the fiber dimension queries. All fibers have dimension at
+most one, so the enumeration of images is tiny. Evaluating a single matrix
+entry costs about 0.16 s (mean over 564 sampled entries), and constructing the
+matrix costs nothing measurable. This is consistent with the homology-map
+computation being redone at every access to an entry and at every dimension
+query, without sharing, and with the same 18 maps being recomputed among 1,095
+calls. No library change tested this explanation.
+
+Building the executable compiles object code for the 3,369 modules of the
+import closure, 253 s on four threads from a state with all `.olean` files
+present; the executable is 149 MB.
+
+#### After sharing the ranks
+
+On the same host, `memo 1 2` replays the scan with a memo table keyed by module, floored source
+and floored target: the 3,024 `rankAt` calls and the 18 distinct keys are the same,
+and the replay takes 5.9 s instead of about 300 s, with the pair scan outside
+`rankAt` still taking about 1 ms. So the time was the repeated evaluation of the same
+18 homology maps, and not the rank algorithm.
+
+The library computes each of these ranks at most once (Issue #1218). `erosionFailureCached?`
+reads the ranks of each module through a two-level table of thunks: one entry for each source
+grade that the scan can read (the breakpoint grades and their shifts by $-e$, floored), each
+holding a thunk of a row with one entry for each target grade (the breakpoint grades and their
+shifts by $+e$, floored), each holding a thunk of the rank of the stored matrix. It then runs
+the enumeration of `erosionFailure?` in the same order with the same reported fields, reading
+each rank from that table. Only the outer list is built before the scan, so its size is linear
+in the number of breakpoint grades; a row is built and a rank computed when first read, and then
+kept, so a scan that stops at an early pair builds little. Equal grades share the first matching
+entry. A grade that is not in the table is evaluated as `rankAt` does. The table is a `let` of
+the scan, shared by all pairs. The theorem `erosionFailure?_eq_cached` states
+that the two functions are equal, and `rankAtWith_rankTable` that the lookup through such
+a table equals `rankAt` at every pair, whatever the listed grades. The theorem is
+registered with `@[csimp]`, so compiled code, `runErosion` among it, runs the cached
+scan; no definition and no other theorem changed. Kernel evaluations, such as
+`decide +kernel` on the fixtures, ignore `@[csimp]`.
+
+Measured on 2026-11-25 on the same host as above (Lean v4.35.0, one process, four
+vCPUs of an Intel Xeon at 2.10 GHz, 16 GiB), wall times of the `runErosion` call
+in the `lib` mode after module initialisation, runs of the cached scan (at $0$ and $1/2$ one
+direct and one from `scripts/run-erosion-fixture.sh`, at $49/100$ the latter), and, for the 333 s entry, one run of the library
+before the change:
+
+| radius | outcome | before, uncached scan | after, cached scan |
+|---|---|---|---|
+| $0$ | fail, the pinned witness | 0.45 s | 0.42 s, 0.45 s |
+| $49/100$ | fail | 78 s | 4.5 s |
+| $1/2$ | pass | 303 s, 324 s, 333 s | 5.4 s, 5.4 s |
+
+The "before" entries at $0$ and $49/100$ are from the first measurement above, and
+that at $1/2$ includes one more run (333 s) of the library before the change.
+
+The three outcomes of the fixture are unchanged: the pinned witness at radius $0$, a
+failure at $49/100$ and a pass at $1/2$. This is one measurement of this fixture on
+this host. It is no runtime bound and no claim for other inputs, radii or hosts. The
+cache needs a rank evaluation for every distinct floored pair that the scan reads, so a
+run whose scan reads many distinct pairs is not made cheap by it.
 
 ## Strict pairs
 
@@ -889,8 +991,8 @@ the failed test.
 ([above](#using-a-failed-rank-test)) also concludes $\varepsilon<d_I(M,N)$. It
 starts from one violated inequality at a named weak pair, asks for
 presentations whose generators and relations are indexed in the universe of
-the coefficients and for finite-dimensionality instances, and uses attainment
-of the interleaving distance. The certificate starts from the failure of
+the coefficients, and uses those presentations for finite dimensionality and
+attainment of the interleaving distance. The certificate starts from the failure of
 either inequality, asks for presentations indexed in `Type` and for no
 instance, and places the erosion distance between the radius and the
 interleaving distance. The two universe choices are exchanged by
@@ -1071,7 +1173,10 @@ erosion fails at every radius below $\min(|t-u|,T/2)$, for both ranks
 $\min(|t-u|,T/2)$, which is the interleaving distance
 (`rankErosionDistance_scaledTranslatedHomology`,
 `eRankErosionDistance_scaledTranslatedHomology`). Again the lower bound uses
-neither the interleaving distance nor attainment. Under the scale with
+neither the interleaving distance nor attainment. Erosion holds at the distance
+itself, since the explicit optimal interleaving exists there
+(`scaledTranslatedHomology_rankErosion_min`,
+`scaledTranslatedHomology_eRankErosion_min`). Under the scale with
 coordinates $1$ and $1/4$ the arm lifetimes are $1/4$ and $1/2$, so $T=1/2$;
 between the delays $0$ and $1/2$ the radius $1/8$ is a failing radius at which
 only the longer arm witnesses the failure, and the certificate reads
@@ -1090,7 +1195,9 @@ for both ranks (`scaledHomology_not_rankErosion_zero`,
 equal $T/2$, which is the interleaving distance
 (`rankErosionDistance_scaledHomology_zero`,
 `eRankErosionDistance_scaledHomology_zero`). The lower bound uses neither the
-interleaving distance nor attainment. Under the scale with coordinates $1$ and
+interleaving distance nor attainment. Erosion against zero holds at $T/2$
+itself, by the explicit optimal interleaving
+(`scaledHomology_rankErosion_zero`, `scaledHomology_eRankErosion_zero`). Under the scale with coordinates $1$ and
 $1/4$, $T=1/2$ and the radius $1/8$ is a failing radius at which only the longer
 arm witnesses the failure. The fixture uses the general finitely presented
 certificate, which needs no realization of the zero module as a finite
@@ -1098,6 +1205,51 @@ simplicial homology; the finite simplicial certificate would first require
 exhibiting zero as such (for instance by a constant grading), which is not
 attempted here. It gives $1/8<1/4=1/4$
 (`scaledHomology_rankErosion_failure_certificate_zero_eighth`).
+
+Two uniform scalings compare two nonzero modules
+(`TDA.Persistence.FiniteSimplicialErosionTwoScales`). For $c,c'>0$ over any
+field let $M_c$ be `scaledHomology k (fun _ => c) _`, with scaled lifetime
+$c$ (`scaledLifetime_const`). Both erosion distances between $M_c$ and $M_{c'}$
+equal
+$$\min\bigl(2|c-c'|,\ \max(c,c')/2\bigr)$$
+(`rankErosionDistance_scaledHomology_const`,
+`eRankErosionDistance_scaledHomology_const`). There are two independent upper
+bounds. Every literal face grade lies in $[0,2]$
+(`boundaryTetrahedronGrading_grade_mem_Icc`), so the grade error of the two
+scalings is at most $2|c-c'|$ and in fact equals it
+(`scaledGrading_const_grade_error`, `supGradeError_scaledGrading_const`); the
+grade-error bound on erosion then gives $2|c-c'|$. Once $2\varepsilon$ reaches
+both scaled lifetimes, every widened rank of either module vanishes by the
+four-point rank inequality, so erosion holds
+(`scaledHomology_rankErosion_of_scaledLifetime_le`,
+`scaledHomology_eRankErosion_of_scaledLifetime_le`); this cap lemma is stated
+for arbitrary positive scales, but only the uniform case has a closed formula.
+For the lower bound take $c<c'$ and $\varepsilon<2(c'-c)$ with
+$2\varepsilon<c'$, and test the diagonal pair $a=b$ with first coordinate
+$\max(2c,\,c'+\varepsilon)$ and second coordinate $\varepsilon$. The widened
+map of $M_{c'}$ at this pair is the nonzero map of its second arm, so its rank
+is at least one, while the fibre of $M_c$ at the pair is zero because the first
+coordinate is at least $2c$. Both terms of the maximum are needed: neither
+alone keeps the widened map of $M_{c'}$ alive and the fibre of $M_c$ zero.
+Erosion therefore fails below the minimum, for both ranks
+(`scaledHomology_const_not_rankErosion_of_lt`,
+`scaledHomology_const_not_rankErosion`,
+`scaledHomology_const_not_eRankErosion`), and the lower bound uses only the
+failed tests, neither the interleaving distance nor attainment. For $c<c'$ the
+formula has two regimes, separated by the critical ratio $c'/c=4/3$: up to it
+the distance is $2(c'-c)$ and equals the maximal grade error; beyond it the
+distance is $c'/2$, strictly below the maximal grade error; the two values agree
+at $c'/c=4/3$, and the distance is $0$ for $c=c'$. The failing tests compare a
+nonzero rank of the larger module with the zero fibre of the smaller one. No
+equality of the erosion distance with an interleaving distance is claimed for
+this family. The fixtures use the scales $1$ and $2$ (lifetime-cap regime): the
+radius $3/4$ is a failing radius
+(`scaledHomology_const_not_rankErosion_threeQuarters`), the certificate reads
+$3/4<d_E\le d_I\le 2$
+(`scaledHomology_const_rankErosion_failure_certificate_threeQuarters`), the
+erosion distance is $1$ over the rationals while the maximal grade error is
+$2$, and, over `ZMod 2`, the scales $1$ and $5/4$ (grade-error regime) have
+extended erosion distance $1/2$.
 
 ## Zero radius, zero distance and future extensions
 
@@ -1135,14 +1287,18 @@ listed in [what is not provided](#what-is-not-provided).
 ## What is not provided
 
 - **Further exact-distance families.** Exact erosion distances, with lower
-  witnesses from actual structure maps and their caps, are proved for four
+  witnesses from actual structure maps and their caps, are proved for five
   tetrahedron-boundary PH₁ comparisons:
   `RankResolutionDegreeTwoSimplicial.rankErosionDistance_translatedHomology`,
   `RankResolutionDegreeTwoSimplicial.rankErosionDistance_coordinateTranslatedHomology`,
-  `RankResolutionDegreeTwoSimplicial.rankErosionDistance_scaledTranslatedHomology` and
-  `RankResolutionDegreeTwoSimplicial.rankErosionDistance_scaledHomology_zero`.
-  Further families (two-scale comparisons, sharp tests between two nonzero ranks)
-  with their own cap or critical-radius behaviour are not supplied
+  `RankResolutionDegreeTwoSimplicial.rankErosionDistance_scaledTranslatedHomology`,
+  `RankResolutionDegreeTwoSimplicial.rankErosionDistance_scaledHomology_zero` and
+  `RankResolutionDegreeTwoSimplicial.rankErosionDistance_scaledHomology_const`
+  (two uniform scalings). Further families with their own cap or critical-radius
+  behaviour are not supplied: anisotropic or translated two-scale comparisons
+  (for anisotropic scales only the upper bounds are proved, and no closed
+  formula is claimed), and sharp tests between two nonzero ranks, since every
+  failing test of the two-scale family compares a nonzero rank with a zero fibre
   ([#1048](https://github.com/uda-lab/tda-lib/issues/1048)).
 - **Limits of the test on rationally graded complexes.**
   `RatGradedInput.runErosion` certifies pass and failure for the actual homology
@@ -1189,8 +1345,9 @@ Import `TDA.Persistence` for the public area API. Narrow imports are
 `TDA.Persistence.FiniteSimplicialErosion`,
 `TDA.Persistence.FiniteSimplicialErosionTranslation`,
 `TDA.Persistence.FiniteSimplicialErosionCoordinateTranslation`,
-`TDA.Persistence.FiniteSimplicialErosionScaledTranslation` and
-`TDA.Persistence.FiniteSimplicialErosionScaling`. Their declarations are in
+`TDA.Persistence.FiniteSimplicialErosionScaledTranslation`,
+`TDA.Persistence.FiniteSimplicialErosionScaling` and
+`TDA.Persistence.FiniteSimplicialErosionTwoScales`. Their declarations are in
 `TDA.Persistence`, except that the translated- and scaled-family results are in its
 `RankResolutionDegreeTwoSimplicial` namespace; the concrete hook witnesses are in its
 `RankErosionWitness` namespace, the grid criterion is in
@@ -1212,9 +1369,11 @@ the extended-rank erosion examples in
 the attainment and certificate theorems are in `TDA.Persistence.GradedFree`.
 Coordinate notation uses `open scoped TDA.Persistence`.
 
-[Puuska, §2.2](https://arxiv.org/html/1710.01577v1) defines the rank invariant
-on strict pairs and proves its erosion stability using the interleaving
-factorization (Theorem 22). The library's `RankErosion` uses weak pairs and a
+[Puuska](https://arxiv.org/html/1710.01577v1) takes the rank invariant to be the
+image of F(a < b) (Definition 17) on strict pairs a < b, and defines the erosion
+distance d_E (Definition 5); the
+[source record](references.md#Puuska17-v1) limits the comparison to this pair
+convention. The library's `RankErosion` uses weak pairs and a
 finite-dimensional specialization. `StrictRankErosion` uses the strict pairs of
 the product order with the same diagonal shift, and the
 [comparison above](#strict-pairs) relates the two library predicates.

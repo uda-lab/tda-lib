@@ -2,6 +2,7 @@
 import TDA.Persistence.WeightedBoundaryTransportExamples
 import TDA.Persistence.AffineSwitchExamples
 import TDA.Persistence.RectangleHallExamples
+import TDA.Persistence.FiniteOccurrenceMatchingExamples
 import TDA.Persistence.RectangleMatchingExamples
 import TDA.Persistence.RectangleMatchingDistanceExamples
 import TDA.Persistence.RectangleBarcodeBridgeExamples
@@ -48,6 +49,7 @@ import TDA.Persistence.Reduction.TraceCertificateExamples
 import TDA.Persistence.Reduction.TraceExamples
 import TDA.Persistence.Reduction.ColumnReductionExamples
 import TDA.Persistence.Reduction.FilteredNormalFormExamples
+import TDA.Persistence.Reduction.FiniteInputSublevelBasisClientExamples
 import TDA.Persistence.Reduction.MatrixReductionExamples
 import TDA.Persistence.Reduction.F2MatrixRankExamples
 import TDA.Persistence.RankErosionGridExamples
@@ -136,6 +138,15 @@ import TDA.Persistence.RipsRelationInterleavingExamples
 import TDA.Persistence.RipsQTameExamples
 import TDA.Persistence.RipsQTameDiagramExamples
 import TDA.Persistence.RipsQTameInfiniteMetricStabilityExamples
+import TDA.Persistence.RipsGHClientExamples
+import TDA.Persistence.CechClientExamples
+import TDA.Persistence.FilterStabilityClientExamples
+import TDA.Persistence.BarcodeUniquenessClientExamples
+import TDA.Persistence.InterleavingIsometryClientExamples
+import TDA.Persistence.MatrixSequenceClientExamples
+import TDA.Persistence.RipsConfidenceClientExamples
+import TDA.Persistence.TotalPersistenceLossClientExamples
+import TDA.Persistence.GlobalInstanceClientExamples
 import TDA.Persistence.RipsHausdorffInterleavingExamples
 import TDA.Persistence.FiniteWeightedBoundaryTransportExamples
 
@@ -153,6 +164,7 @@ import TDA.Persistence.PersistenceMeasureEssentialBoxExamples
 import TDA.Persistence.PersistenceMeasureMatchingExamples
 import TDA.Persistence.PersistenceMeasureAtomExamples
 import TDA.Persistence.PersistenceMeasureDiagramExamples
+import TDA.Persistence.ScalarRectangleMultiplicityExamples
 import TDA.Persistence.PersistenceMeasureEssentialDiagramExamples
 import TDA.Persistence.SubdivisionRipsExamples
 import TDA.Persistence.MulticoverExamples
@@ -207,6 +219,7 @@ import TDA.Persistence.PrincipalDownsetRankDimensionExamples
 import TDA.Persistence.FiniteInjectiveRankDimensionExamples
 import TDA.Persistence.TwoInjectiveHomDimensionExamples
 import TDA.Persistence.IncidenceQuotientSimpleExamples
+import TDA.Persistence.IncidenceQuotientSimpleClientExamples
 import TDA.Persistence.RankSignedStabilityExamples
 import TDA.Persistence.RankSignedBarcodeOneDimensionalExamples
 import TDA.Persistence.RipsSamplingEmpiricalExamples
@@ -223,6 +236,7 @@ import TDA.Persistence.BoundaryTransportReverseExamples
 import TDA.Persistence.BoundaryTransportReverse
 import TDA.Persistence.Reduction.RipsInputExamples
 import TDA.Persistence.Reduction.RipsInputDiagramExamples
+import TDA.Persistence.Reduction.RipsInputBottleneckExamples
 import TDA.Persistence.Reduction.AlphaInputExamples
 import TDA.Persistence.Enclosure.ExpExamples
 import TDA.Persistence.Enclosure.GramExamples
@@ -250,3 +264,13 @@ import TDA.Persistence.Morse.ReducerDiagramExamples
 import TDA.Persistence.Morse.MorseDiagramExamples
 import TDA.Persistence.AlphaCechExamples
 import TDA.Persistence.AlphaRadiusStabilityExamples
+import TDA.Persistence.OccurrenceMatchingClientExamples
+import TDA.Persistence.DiagramBoundsOrderFreeClientExamples
+import TDA.Persistence.SimplicialAdapterOrderFreeClientExamples
+import TDA.Persistence.Reduction.FiniteInputCycleDifferenceExamples
+import TDA.Persistence.IntervalDecompositionUniquenessClientExamples
+import TDA.Persistence.FiniteUpsetInterleavingExamples
+import TDA.Persistence.EssentialBirthStripExamples
+import TDA.Persistence.LeftBoundedMultiplicityExamples
+import TDA.Persistence.ScalarSingletonRankExamples
+import TDA.Persistence.ScalarWholeLineRankExamples

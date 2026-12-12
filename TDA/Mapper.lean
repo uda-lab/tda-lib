@@ -28,6 +28,7 @@ import TDA.Mapper.MapperReebApproximation
 
 import TDA.Mapper.RetainedCover
 import TDA.Mapper.GraphPLReebStability
+import TDA.Mapper.GraphPLTransport
 import TDA.Mapper.GraphPLReebExtremal
 import TDA.Mapper.RefinementHomology
 import TDA.Mapper.RefinementHomologyInterleaving
@@ -44,6 +45,7 @@ import TDA.Mapper.GraphPLReebMergeHeight
 import TDA.Mapper.RefinementHomologyEssential
 import TDA.Mapper.DomainMap
 import TDA.Mapper.RefinementHomologyDomainMap
+import TDA.Mapper.RefinementHomologyOrderFree
 import TDA.Mapper.GraphPLReebScaling
 import TDA.Mapper.GraphPLReebMapPair
 import TDA.Mapper.GraphPLReebMergeFold

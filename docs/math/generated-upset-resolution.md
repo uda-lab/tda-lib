@@ -1,6 +1,6 @@
 # Join-indexed resolutions of generated upsets
 
-Let `k` be a field, `P` a lattice, and `f : Fin m → P` a finite indexed family. Its generated
+Let `k` be a field, `P : Type` a lattice, and `f : Fin m → P` a finite indexed family. Its generated
 upset is
 
 `U = {p : P | ∃ i, f i ≤ p}`.
@@ -35,16 +35,16 @@ by `projectiveResolution_complex` and `projectiveResolution_augmentation`. Point
 and surjectivity make that augmentation a quasi-isomorphism to the complex concentrated in
 degree zero at the generated-upset module.
 
-For every lattice and finite indexed family, `generatedSupport_hasProjectiveDimensionLE`
-proves Mathlib's ordinary projective-dimension bound `m−1` for the actual support module;
+For a lattice `P : Type` and a finite indexed family of `m` generators,
+`generatedSupport_hasProjectiveDimensionLE` bounds the ordinary projective dimension
+of the support module by `m−1` with truncated natural subtraction, and
 `generatedSupport_projectiveDimension_le` states its numerical form. No finiteness or
 decidability condition on the lattice is needed. The proof uses `term_isZero_of_degree_ge`:
 the degree-`r` term is zero for `m ≤ r`, since there are no faces with `r+1` occurrences.
 Every Ext class in such a degree is represented by a morphism from that zero term of the
-canonical resolution, so the class vanishes. This computes ordinary dimension in the
-persistence-functor category.
+canonical resolution, so the class vanishes in the persistence-functor category.
 
-The bound uses truncated natural subtraction. For `m = 0`, the generated support is empty
+For `m = 0`, the generated support is empty
 and `generatedSupport_fin_zero_module_isZero` identifies the support module as zero; its
 numerical projective dimension is `⊥`. For `m = 1`, the bound gives projectivity. Two equal
 labels still contribute two occurrences to the resolution, but their support equals that
@@ -63,6 +63,40 @@ identity on the unit coefficient. The general bound supplies the upper bound of 
 The dimension theorem is an upper bound; it does not assert that the canonical resolution is
 shortest or minimal, or give a global-dimension bound. Proposition 5.1's separate strict-join condition belongs to
 its shortestness conclusion and is unnecessary for the upper bound formalized here.
+
+## Evaluating at product grades
+
+For direct `.app` evaluation, set the local small-category instance to the preorder category
+used by `PModule`. The ordinary resolution gives a surjective augmentation at `(2, 2)`.
+The quotient resolution identifies the range of the degree-zero differential with the kernel
+of the augmentation at `(1, 1)`.
+
+```lean
+import TDA.Persistence
+
+open CategoryTheory
+open TDA.Persistence TDA.Persistence.GeneratedUpsetResolution
+
+abbrev Grid := Fin 3 × Fin 3
+
+def births : Fin 2 → Grid := ![(2, 0), (0, 2)]
+
+section
+local instance : SmallCategory Grid := Preorder.smallCategory Grid
+
+example : Function.Surjective ((augmentation (k := ℚ) births).app (2, 2)).hom :=
+  (resolution_pointwise_exact_at births (2, 2)).1
+
+example :
+    LinearMap.range ((GeneratedUpsetQuotientResolution.differential
+      (k := ℚ) births 0).app (1, 1)).hom =
+    LinearMap.ker ((GeneratedUpsetQuotientResolution.augmentation
+      (k := ℚ) births).app (1, 1)).hom :=
+  (GeneratedUpsetQuotientResolution.resolution_pointwise_exact_at births (1, 1)).2.1
+end
+```
+
+## Source
 
 The construction formalizes Botnan, Oppermann, Oudot and Scoccola,
 [*On the bottleneck stability of rank decompositions of multi-parameter persistence modules*,

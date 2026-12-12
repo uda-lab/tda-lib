@@ -1214,6 +1214,23 @@ def ofIso {P : Type} [PartialOrder P] {M N : PModule.{u,0,u} k P}
     terminal_iso := R.terminal_iso
   }, R.term_rank_projective⟩
 
+end FiniteRankProjectiveResolution
+
+namespace MinimalFiniteRankProjectiveResolution
+
+/-- Transport a certified minimal finite rank-projective resolution across
+an actual module isomorphism, retaining every quotient-row certificate. -/
+def ofIso {P : Type} [PartialOrder P] {M N : PModule.{u,0,u} k P}
+    (R : MinimalFiniteRankProjectiveResolution (k := k) (M := M))
+    (e : M ≅ N) : MinimalFiniteRankProjectiveResolution (k := k) (M := N) := by
+  refine ⟨R.resolution.ofIso e, ?_⟩
+  intro i
+  exact R.quotient_is_cover i
+
+end MinimalFiniteRankProjectiveResolution
+
+namespace FiniteRankProjectiveResolution
+
 /-- A pointwise finite-dimensional rank-projective module has its actual
 one-row identity resolution. -/
 noncomputable def ofRankProjective {P : Type} [PartialOrder P]
@@ -1397,12 +1414,7 @@ theorem exists_minimalFiniteRankProjectiveResolution_of_finitelyPresented
     FiniteRankProjectiveResolution.exists_minimalFiniteRankProjectiveResolution_of_pfd_finitePoset
       A hA
   obtain ⟨R'⟩ := G.lanMinimalFiniteRankProjectiveResolution R
-  exact ⟨{
-    resolution := R'.resolution.ofIso e
-    quotient_is_cover := fun i => by
-      change IsRankProjectiveCover (R'.resolution.quotient i)
-      exact R'.quotient_is_cover i
-  }⟩
+  exact ⟨R'.ofIso e⟩
 
 /-- Every finitely presented module on a positive-dimensional real coordinate
 poset has an actual finite rank-projective resolution. -/

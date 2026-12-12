@@ -247,22 +247,6 @@ private def zeroBornEssentialInterval (n : ℕ) (hn : 0 < n) : FiniteInterval n 
   birth_lt_death := hn
   death_le_size := le_rfl
 
-private theorem finitePart_add_local {α : Type u} [LinearOrder α]
-    (s t : Multiset (α × WithTop α)) :
-    finitePart (s + t) = finitePart s + finitePart t := by
-  exact Multiset.filterMap_add _ _ _
-
-private theorem finitePart_top_singleton {α : Type u} [LinearOrder α] (b : α) :
-    finitePart ({(b, (⊤ : WithTop α))} : Multiset (α × WithTop α)) = 0 := by
-  rw [finitePart]
-  rw [← Multiset.cons_zero]
-  change Multiset.filterMap (fun p : α × WithTop α =>
-    match p.2 with
-    | none => none
-    | some q => some (p.1, q)) ((b, (⊤ : WithTop α)) ::ₘ 0) = 0
-  rw [Multiset.filterMap_cons_none _ _ (by rfl)]
-  rfl
-
 /-- RankBarcode of the actual reduced kernel on the critical grid. -/
 noncomputable def reducedCriticalH0Barcode [Fintype V] [Nonempty V] (d : MetricSpace V) :
     Multiset (FiniteInterval (TDA.Filtration.Rips.filter d).criticalValues.card) := by
@@ -437,7 +421,7 @@ theorem reducedSublevelH0Diagram_points_eq_finitePart [Fintype V] [Nonempty V]
   have hfinite :
       finitePart (dgm k (TDA.Filtration.Rips.filter d) 0).points =
         finitePart (reducedSublevelH0Diagram k d).points := by
-    rw [← hpoints, finitePart_add_local, finitePart_top_singleton, add_zero]
+    rw [← hpoints, Internal.finitePart_add, Internal.finitePart_top_singleton, add_zero]
   calc
     (reducedSublevelH0Diagram k d).points =
         (finitePart (reducedSublevelH0Diagram k d).points).map

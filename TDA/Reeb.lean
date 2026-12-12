@@ -34,6 +34,11 @@ import TDA.Reeb.InterleavingDistance
 import TDA.Reeb.Interval
 import TDA.Reeb.IntervalComponents
 import TDA.Reeb.IntervalCosheaf
+import TDA.Reeb.IntervalSingularHomology
+import TDA.Reeb.IntervalSingularHomologyStability
+import TDA.Reeb.IntervalMayerVietoris
+import TDA.Reeb.IntervalMayerVietorisDistance
+import TDA.Reeb.SingularHomologyZero
 import TDA.Reeb.Perturbation
 import TDA.Reeb.PerturbationDistance
 import TDA.Reeb.Quotient
@@ -49,6 +54,7 @@ import TDA.Reeb.RGraphWindow
 import TDA.Reeb.Smoothing
 import TDA.Reeb.Stability
 import TDA.Reeb.ConstructibleGeometricInterleaving
+import TDA.Reeb.ConstructibleTransport
 
 import TDA.Reeb.ConstructiblePerturbation
 import TDA.Reeb.GraphPLVertexPerturbation

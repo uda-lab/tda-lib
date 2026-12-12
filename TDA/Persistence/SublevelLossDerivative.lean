@@ -469,8 +469,9 @@ theorem sublevelDiagramScalarLoss_derivative_independent
   rw [← sublevelDiagramScalarLoss_fderiv k F e p hU hx hF horder W hW,
     ← sublevelDiagramScalarLoss_fderiv k F e' p hU hx hF horder W hW]
 
-/-- The preceding identity gives equal directional derivatives, including
-after a permutation of the fixed occurrence labels. -/
+/-- The directional formulas from two compatible face orders and their selected lifts give
+the same value. For independently supplied admissible ordered lifts, use
+`sublevelDiagramScalarLoss_any_lifts_independent`. -/
 theorem sublevelDiagramScalarLoss_direction_independent
     (e' : CompatibleOrder (F x₀)) {U : Set E} (hU : IsOpen U)
     (hx : x₀ ∈ U)

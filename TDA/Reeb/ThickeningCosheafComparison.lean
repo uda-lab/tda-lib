@@ -391,6 +391,17 @@ theorem constructibleThickeningValueEquiv_apply (ε : ℝ≥0) (A : Constructibl
       ((constructibleThickeningComparisonIso ε).hom.app A).hom.app I c :=
   rfl
 
+/-- The value comparison sends the component of `(x, t)` over `I` to that of `x` over `I^ε`. -/
+theorem constructibleThickeningValueEquiv_apply_mk (ε : ℝ≥0)
+    (A : ConstructibleSpaceCat) (I : OpenInterval)
+    (z : {z : A.obj.left × GeometricThickening.Band ε //
+      GeometricThickening.height (overBaseMap A.obj) ε z ∈ I}) :
+    constructibleThickeningValueEquiv ε A I (ZerothHomotopy.mk z) =
+      ZerothHomotopy.mk (⟨z.1.1, GeometricThickening.fst_mem_thicken z.2⟩ :
+        {x : A.obj.left // overBaseMap A.obj x ∈ thicken ε I}) :=
+  (constructibleThickeningValueEquiv_apply ε A I _).trans
+    (constructibleThickeningComparisonIso_hom_app_hom_app_mk ε A I z)
+
 /-- The companion at one interval, as an equivalence of values: `C''(ℛ T_ε X)(I) ≃ C'(X)(I^ε)`. -/
 def constructibleThickeningQuotientValueEquiv (ε : ℝ≥0) (A : ConstructibleSpaceCat)
     (I : OpenInterval) :
@@ -405,6 +416,21 @@ theorem constructibleThickeningQuotientValueEquiv_apply (ε : ℝ≥0) (A : Cons
     constructibleThickeningQuotientValueEquiv ε A I c =
       ((constructibleThickeningQuotientComparisonIso ε).hom.app A).hom.app I c :=
   rfl
+
+/-- The quotient value comparison sends the component of the Reeb class of `(x, t)` over
+`I` to the component of `x` over `I^ε`. -/
+theorem constructibleThickeningQuotientValueEquiv_apply_mk (ε : ℝ≥0)
+    (A : ConstructibleSpaceCat) (I : OpenInterval)
+    (z : {z : A.obj.left × GeometricThickening.Band ε //
+      GeometricThickening.height (overBaseMap A.obj) ε z ∈ I}) :
+    constructibleThickeningQuotientValueEquiv ε A I
+        (ZerothHomotopy.mk (⟨ReebQuotient.mk _ z.1, z.2⟩ :
+          {q : ReebQuotient (GeometricThickening.height (overBaseMap A.obj) ε) //
+            ReebQuotient.height _ q ∈ I})) =
+      ZerothHomotopy.mk (⟨z.1.1, GeometricThickening.fst_mem_thicken z.2⟩ :
+        {x : A.obj.left // overBaseMap A.obj x ∈ thicken ε I}) :=
+  (constructibleThickeningQuotientValueEquiv_apply ε A I _).trans
+    (constructibleThickeningQuotientComparisonIso_hom_app_hom_app_mk ε A I z)
 
 end
 

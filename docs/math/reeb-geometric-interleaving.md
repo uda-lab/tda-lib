@@ -138,7 +138,10 @@ triangle inequality for `d_geo` are in
 That document also records enlargement, monotonicity, self-smoothing and nonexpansiveness as
 library statements.
 
-Not claimed here: a comparison with Mapper and absorption beyond (H2).
+For constructible `X`, `thickeningQuotientAbsorptionIso ε` identifies `ℛ T_ε X` with
+`U_ε ℛ X` through the absorption map `ℛ(T_ε q_X)` (`absorptionOverIso_hom`).
+
+Not claimed here: a comparison with Mapper.
 
 Source: [de Silva, Munch and Patel, *Categorified Reeb Graphs*, §4.4, Definition
 4.36](https://arxiv.org/html/1501.04147v1).

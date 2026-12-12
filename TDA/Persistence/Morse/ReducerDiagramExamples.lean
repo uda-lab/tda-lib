@@ -1,4 +1,4 @@
-import TDA.Persistence.Morse.ReducerDiagram
+import TDA.Persistence
 
 /-!
 # Fixtures for the graded reducer output
@@ -164,5 +164,13 @@ theorem sq_rank_one :
   have hg : Monotone sqGrade := fun _ _ h => Int.ofNat_le.mpr h
   rw [rankOfStructureMap_eq_countP hD2 hs hd hg, rankOfStructureMap_eq_countP hD2 hs hd hg]
   decide +kernel
+
+private def successivePivots : Matrix (Fin 3) (Fin 3) (ZMod 2) :=
+  Matrix.of fun i j => if (i.val, j.val) ∈ [(0, 1), (1, 2)] then 1 else 0
+
+example : successivePivots * successivePivots ≠ 0 := by decide +kernel
+
+example : (diagram (fun _ => 0) (fun i => (i.val : ℤ)) successivePivots 0).IsPositive :=
+  diagram_isPositive (by decide +kernel) (fun _ _ h => Int.ofNat_le.mpr h) 0
 
 end TDA.Persistence.Morse.ReducerDiagramExamples

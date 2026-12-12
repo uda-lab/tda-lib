@@ -32,11 +32,11 @@ finitely many open-interval labels at every stage, every finiteness hypothesis i
 by instances.
 
 The empty initial stage is the zero left tail of the finite-constructible convention; a tower
-that starts nonempty is handled by prepending an empty stage. Towers of open members indexed by
-radius, such as the centred tower, are left-open and lie outside this convention. No diagram is
-defined for towers that are not step towers or for q-tame modules, and nothing is claimed about
-tightness of the bound, independence of the component orders, multinerve Mapper, or executable
-extraction.
+that starts nonempty is handled by prepending an empty stage. The centred tower can fail finite
+constructibility. With spacing `1` and constant height `0` on the unit interval, degree-zero
+homology vanishes at radius `0` and is nonzero at every positive radius. The ordered constructor
+takes component orders. The identity homeomorphism in `stepMapperDiagram_eq_of_homeomorph`
+gives equality of the diagrams across those orders.
 -/
 
 namespace TDA.Mapper

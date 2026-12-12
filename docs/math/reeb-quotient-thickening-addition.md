@@ -11,8 +11,11 @@ height `height f ε (x, t) = f x + t`, and `functor ε` is the thickening on the
 addMap X ε δ : C((X × Band δ) × Band ε, X × Band (ε + δ)),   ((x, s), t) ↦ (x, s + t)
 ```
 
-has the outer parameter first and is not a homeomorphism; on the one-point space no slice
-isomorphism `T_1 T_1 P ≅ T_(1+1) P` exists (`not_iso_one_one`). The Reeb quotient `ℛ` is that of
+has the outer parameter first. For nonempty `X` and positive `ε, δ`, raw addition is
+noninjective (`addMap_not_injective`). If either radius is zero, the corresponding unit law gives
+a homeomorphism after transport along the band equality (`addMap_zero_left`, `addMap_zero_right`).
+The one-point space at radii `1` and `1` gives the obstruction to a slice isomorphism
+`T_1 T_1 P ≅ T_(1+1) P` (`not_iso_one_one`). The Reeb quotient `ℛ` is that of
 `reeb-quotient.md`, with its functoriality `ReebQuotient.map` and the slice functor
 `ReebQuotient.quotientFunctor ℝ` of `reeb-quotient-comparison.md`. Geometric smoothing
 `geometricSmoothing ε = U_ε = ℛ T_ε` on graph objects is that of `reeb-rgraph-smoothing.md`.
@@ -85,10 +88,10 @@ laws of `addNatTrans` from `reeb-geometric-thickening-addition.md` pass through 
   (reebAddIso ε (δ + γ)).hom` (`reebAddIso_assoc`). Since every other factor is an isomorphism,
   `ℛ (T_ε μ_(δ,γ))` is one (`isIso_whiskerRight_whiskerRight_addNatTrans`), and the equation holds
   as an equation of isomorphisms with `reebAddInnerIso ε δ γ` (`reebAddIso_assoc_iso`).
-- **Units** against `zeroIso`, as equations of isomorphisms: `reebAddIso 0 δ` followed by
-  `bandEqIso (zero_add δ)` is `ℛ` of `zeroIso` on the inner factor, and `reebAddIso δ 0` followed by
-  `bandEqIso (add_zero δ)` is `ℛ T_δ` of `zeroIso` (`reebAddIso_zero_left`,
-  `reebAddIso_zero_right`).
+- **Units.** After transport by `bandEqIso (zero_add δ)`, `reebAddIso 0 δ` is `ℛ` applied to
+  `zeroIso` on the outer factor of `T_0 T_δ`. After transport by `bandEqIso (add_zero δ)`,
+  `reebAddIso δ 0` is `ℛ T_δ` applied to `zeroIso` on the inner factor of `T_δ T_0`
+  (`reebAddIso_zero_left`, `reebAddIso_zero_right`).
 - **Zero sections.** `ℛ` of the outer zero section followed by `ℛ μ` is `ℛ` of the enlargement
   `δ ≤ ε + δ`, and `ℛ T_ε` of the inner zero section followed by `ℛ μ` is `ℛ` of the enlargement
   `ε ≤ ε + δ` (`whiskerLeft_zeroSectionNatTrans_comp_reebAddIso`,
@@ -100,10 +103,11 @@ of the Reeb classes. The slice packaging is in universe `0`.
 
 ## Graph objects
 
-For a graph object `A`, the Reeb quotient of `T_ε T_δ A` is a graph object
-(`RGraph.isRGraph_quotient_thickening_thickening`). The witness is the Reeb quotient of
-`T_(ε+δ) A`, a graph object because `T_(ε+δ) A` is a constructible ℝ-space, transported along
-`reebAddIso ε δ`. The double thickening `T_ε T_δ A` itself is not claimed to be constructible.
+For a graph object `A`, two applications of
+`isConstructibleSpace_thickening_of_isConstructibleSpace` show that `T_ε T_δ A` is constructible.
+Its Reeb quotient is a graph object (`RGraph.isRGraph_quotient_thickening_thickening`). The
+witness is the Reeb quotient of `T_(ε+δ) A`, a graph object because `T_(ε+δ) A` is constructible,
+transported along `reebAddIso ε δ`.
 
 `RGraph.doubleThickeningQuotient ε δ : RGraphCat ⥤ RGraphCat` is `A ↦ ℛ T_ε T_δ A`, literally
 `IsRGraph.ι ⋙ functor δ ⋙ functor ε ⋙ ℛ` under the graph inclusion
@@ -114,8 +118,9 @@ RGraph.geometricSmoothingAddIso ε δ : doubleThickeningQuotient ε δ ≅ geome
 ```
 
 has target the merged geometric smoothing and components `ℛ μ`
-(`geometricSmoothingAddIso_hom_app_hom`, by `rfl`). It is the form in which a semigroup law for
-geometric smoothing would consume the addition map.
+(`geometricSmoothingAddIso_hom_app_hom`, by `rfl`). The semigroup isomorphism
+`RGraph.geometricSmoothingCompIso` is formed from `RGraph.geometricSmoothingAddIso` and
+`RGraph.geometricSmoothingAbsorptionIso` to identify `U_ε U_δ` with `U_(ε+δ)`.
 
 ## Fixtures
 

@@ -225,7 +225,8 @@ theorem nonempty_of_geometricInterleavingDistance_lt {ε : ℝ≥0}
   obtain ⟨ε₀, hε₀, hi⟩ := geometricInterleavingDistance_lt_iff.1 h
   exact nonempty_mono (ENNReal.coe_lt_coe.1 hε₀).le hi
 
-/-- The geometric interleaving distance is the upper envelope of parameters carrying witnesses. -/
+/-- The geometric interleaving distance is the infimum of witness radii. It is at most `r` iff
+every finite radius strictly above `r` admits a geometric interleaving. -/
 theorem geometricInterleavingDistance_le_iff {r : ℝ≥0∞} :
     geometricInterleavingDistance A B ≤ r ↔
       ∀ ε : ℝ≥0, r < ε → Nonempty (GeometricInterleaving ε A B) := by

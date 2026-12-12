@@ -38,10 +38,10 @@ Positive scaling is the case φ(x) = c x, an order isomorphism of ℝ with inver
 x ↦ c⁻¹ x. The scaled sublevel at r is the original sublevel at c⁻¹ r. Scaling by 1 does
 nothing, and scaling by a and then by b is scaling by b a.
 
-Monotone maps that are not injective, and order-reversing maps, are not covered. A
-non-injective monotone map can send a finite bar onto the diagonal, and negating the
-values of a filter breaks monotonicity: on the two-point Rips filter a vertex has value 0
-and the edge has value 2, so negated values would require 0 ≤ −2.
+For a monotone map `φ : α →o β`, `f.mapOrderHom φ` has the same value formula.
+If φ identifies grades, a finite bar may become diagonal. For a finite complex with ordered
+vertices and a field in the vertex universe, `dgm_points_map_orderHom` maps each birth and finite
+death, preserves essential deaths at ⊤ and discards the resulting finite diagonal entries.
 
 ## Reparametrized diagrams
 

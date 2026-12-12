@@ -188,8 +188,8 @@ changes. For example, the valid input
 `[({0},0), ({1},0), ({0,1},1), ({2},1)]` has H₀ birth-index lists `[1,0]`
 at grade zero and `[0,3]` at grade one. Its inclusion matrix is
 `[[0,1], [0,0]]`: the finite class dies, the first essential class survives,
-and the isolated vertex is born. `basisTransition_self` and
-`basisTransition_comp` give identity and composition laws.
+and the isolated vertex is born. `basisTransition_self` and `basisTransition_comp` give identity
+and composition laws for every input list. The homological interpretation uses input validity.
 
 ```lean
 import TDA.Persistence.Reduction.FiniteInputSublevelBasisExamples

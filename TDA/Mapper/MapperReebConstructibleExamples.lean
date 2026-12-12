@@ -156,7 +156,7 @@ theorem indiscrete_retainedCoverResolution_le :
       2 := by
   let _ := Fintype.ofFinite (RetainedCoverMember (overBaseMap indiscretePoint.obj)
     (fun i => ioo (indiscreteLeft i) (indiscreteRight i)))
-  unfold retainedCoverResolution coverResolution
+  unfold retainedCoverResolution coverResolution finitePositivePartMax
   refine Finset.sup_le fun i _ => ?_
   dsimp only
   rw [indiscrete_retained_eq_zero i, ← NNReal.coe_le_coe, Real.coe_toNNReal']
@@ -193,7 +193,7 @@ theorem indiscrete_shrinking_convergence :
     exact ⟨neg_lt_zero.mpr this, this⟩
   have hres (t : ℕ) : coverResolution (shrinkingLeft t) (shrinkingRight t) ≤
       Real.toNNReal (2 * (1 / ((t : ℝ) + 1))) := by
-    unfold coverResolution
+    unfold coverResolution finitePositivePartMax
     exact Finset.sup_le fun _ _ => Real.toNNReal_le_toNNReal (by
       simp only [shrinkingLeft, shrinkingRight]; linarith)
   have hinner : Tendsto (fun t : ℕ =>
@@ -224,7 +224,7 @@ theorem empty_input_empty_labels_error_zero (a b : Empty → ℝ) :
   apply le_antisymm _ bot_le
   have h := geometricInterleavingDistance_constructibleMapperReeb_le emptySpace a b
     (fun x => Empty.elim x)
-  norm_num [coverResolution] at h
+  norm_num [coverResolution, finitePositivePartMax] at h
   exact h.le
 
 /-- **Empty input with a wide member.** The member is removed, so the geometric error is zero
@@ -235,7 +235,7 @@ theorem empty_input_wide_member_error_zero :
       (constructibleMapperReconstruction emptySpace (fun _ : Unit => (-1 : ℝ)) (fun _ => 1))
       (quotientRGraphFunctor.obj emptySpace) = 0 := by
   constructor
-  · norm_num [coverResolution]
+  · norm_num [coverResolution, finitePositivePartMax]
   · apply le_antisymm _ bot_le
     refine (geometricInterleavingDistance_constructibleMapperReeb_le_retained emptySpace
       (fun _ : Unit => (-1 : ℝ)) (fun _ => 1) (fun x => Empty.elim x)).trans ?_
@@ -243,7 +243,7 @@ theorem empty_input_wide_member_error_zero :
       (fun _ : Unit => ioo (-1) 1))
     have : retainedCoverResolution (overBaseMap emptySpace.obj)
         (fun _ : Unit => (-1 : ℝ)) (fun _ => 1) = 0 := by
-      unfold retainedCoverResolution coverResolution
+      unfold retainedCoverResolution coverResolution finitePositivePartMax
       exact le_antisymm (Finset.sup_le fun i _ => Empty.elim i.property.some) bot_le
     rw [this]
     rfl
@@ -262,7 +262,7 @@ theorem empty_labels_error_top (a b : Empty → ℝ) :
     RGraph.geometricInterleavingDistance (constructibleMapperReconstruction indiscretePoint a b)
       (quotientRGraphFunctor.obj indiscretePoint) = ⊤ := by
   constructor
-  · norm_num [coverResolution]
+  · norm_num [coverResolution, finitePositivePartMax]
   · rw [geometricInterleavingDistance_constructibleMapperReeb_eq]
     apply interleavingDistance_eq_top_of_card_ne
     have hempty : IsEmpty ((coverComponents (overBaseMap indiscretePoint.obj)

@@ -75,11 +75,20 @@ theorem atomicMeasure_mass (D : FiniteWeightedDiagram) :
   rw [atomicMeasure_apply D Set.univ MeasurableSet.univ]
   simp
 
-theorem atomicMeasure_isFinite (D : FiniteWeightedDiagram) :
+@[instance] theorem atomicMeasure_isFinite (D : FiniteWeightedDiagram) :
     IsFiniteMeasure (atomicMeasure D) := by
   refine ⟨?_⟩
   rw [atomicMeasure_mass]
   exact ENNReal.sum_lt_top.mpr (fun i _ => ENNReal.coe_lt_top)
+
+/-- The first diagonal moment of a finite weighted atomic measure is finite. -/
+theorem atomicMeasure_firstDiagonalMoment_lt_top (D : FiniteWeightedDiagram) :
+    (∫⁻ x, ENNReal.ofReal (depth x) ∂atomicMeasure D) < ∞ := by
+  rw [atomicMeasure, lintegral_finsetSum_measure]
+  apply ENNReal.sum_lt_top.mpr
+  intro i _
+  rw [lintegral_smul_measure, lintegral_dirac]
+  exact ENNReal.mul_lt_top ENNReal.coe_lt_top ENNReal.ofReal_lt_top
 
 @[simp] theorem atomicMeasure_zero :
     atomicMeasure (0 : FiniteWeightedDiagram) = 0 := by
@@ -331,8 +340,6 @@ weighted matrix. Finiteness comes from the two finite atomic marginals. -/
 def extractedAtomicPlan {D E : FiniteWeightedDiagram} (π : Measure PlanSpace)
     (hπ : IsBoundaryPlan π (atomicMeasure D) (atomicMeasure E)) :
     FiniteWeightedBoundaryPlan D.weights E.weights := by
-  letI : IsFiniteMeasure (atomicMeasure D) := atomicMeasure_isFinite D
-  letI : IsFiniteMeasure (atomicMeasure E) := atomicMeasure_isFinite E
   letI : IsFiniteMeasure π := boundaryPlan_isFiniteMeasure hπ
   let m : D.supportLabels → E.supportLabels → ℝ :=
     fun i j => (π (atomicPairCell i j)).toReal
@@ -595,8 +602,6 @@ private theorem extractedAtomicPlan_deletionMass {D E : FiniteWeightedDiagram}
     (hπ : IsBoundaryPlan π (atomicMeasure D) (atomicMeasure E))
     (i : D.supportLabels) :
     (extractedAtomicPlan π hπ).deletionMass i = (π (atomicDeleteCell i)).toReal := by
-  have : IsFiniteMeasure (atomicMeasure D) := atomicMeasure_isFinite D
-  have : IsFiniteMeasure (atomicMeasure E) := atomicMeasure_isFinite E
   have : IsFiniteMeasure π := boundaryPlan_isFiniteMeasure hπ
   have hfinite (s : Set PlanSpace) : π s ≠ ∞ :=
     ((measure_mono (subset_univ s)).trans_lt (measure_lt_top π Set.univ)).ne
@@ -614,8 +619,6 @@ private theorem extractedAtomicPlan_insertionMass {D E : FiniteWeightedDiagram}
     (hπ : IsBoundaryPlan π (atomicMeasure D) (atomicMeasure E))
     (j : E.supportLabels) :
     (extractedAtomicPlan π hπ).insertionMass j = (π (atomicInsertCell j)).toReal := by
-  have : IsFiniteMeasure (atomicMeasure D) := atomicMeasure_isFinite D
-  have : IsFiniteMeasure (atomicMeasure E) := atomicMeasure_isFinite E
   have : IsFiniteMeasure π := boundaryPlan_isFiniteMeasure hπ
   have hfinite (s : Set PlanSpace) : π s ≠ ∞ :=
     ((measure_mono (subset_univ s)).trans_lt (measure_lt_top π Set.univ)).ne
@@ -768,8 +771,6 @@ private theorem extractedAtomicPlan_cost_eq_cell_sum (p : ℝ)
       D.coordinates E.coordinates) =
       ∑ a : AtomicCellIndex D E,
         atomicCellCharge p a * π (atomicCell a) := by
-  have : IsFiniteMeasure (atomicMeasure D) := atomicMeasure_isFinite D
-  have : IsFiniteMeasure (atomicMeasure E) := atomicMeasure_isFinite E
   have : IsFiniteMeasure π := boundaryPlan_isFiniteMeasure hπ
   have hfinite (s : Set PlanSpace) : π s ≠ ∞ :=
     ((measure_mono (subset_univ s)).trans_lt (measure_lt_top π Set.univ)).ne

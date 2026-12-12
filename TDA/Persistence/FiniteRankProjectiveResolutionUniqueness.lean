@@ -107,6 +107,14 @@ with the existing finite-resolution term convention. -/
   simp [MinimalFiniteRankProjectiveResolution.termAt,
     FiniteRankProjectiveResolution.termAt]
 
+/-- Isomorphism transport preserves every zero-padded degree term on real
+coordinate grades. -/
+theorem MinimalFiniteRankProjectiveResolution.ofIso_termAt {M N : PModule.{u,0,u} k (Fin n → ℝ)}
+    (R : MinimalFiniteRankProjectiveResolution (k := k) (M := M))
+    (e : M ≅ N) (j : ℕ) :
+    (R.ofIso e).termAt j = R.termAt j := by
+  rfl
+
 end CoordinateTermAtComparison
 
 private noncomputable def MinimalFiniteRankProjectiveResolution.kernelAt

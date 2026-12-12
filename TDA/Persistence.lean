@@ -16,6 +16,7 @@ import TDA.Persistence.PersistenceMeasureBox
 import TDA.Persistence.PersistenceMeasureEssentialBox
 import TDA.Persistence.PersistenceMeasureMatching
 import TDA.Persistence.FiniteOccurrenceMatching
+import TDA.Persistence.FiniteMatchingRank
 import TDA.Persistence.DecoratedRectangleBox
 import TDA.Persistence.PersistenceMeasureBoxContent
 import TDA.Persistence.PersistenceMeasureContent
@@ -67,6 +68,7 @@ import TDA.Persistence.ConstructibleClosure
 import TDA.Persistence.HookInfinity
 import TDA.Persistence.HookInfinityProjective
 import TDA.Persistence.GeneratedUpsetResolution
+import TDA.Persistence.FiniteUpsetInterleaving
 import TDA.Persistence.GeneratedUpsetProjectiveDimension
 import TDA.Persistence.HookEndomorphisms
 import TDA.Persistence.RankResolutionDegreeTwoSimplicialFinite
@@ -115,6 +117,7 @@ import TDA.Persistence.PersistenceImageDiagram
 import TDA.Persistence.DiagramBottleneckLaws
 import TDA.Persistence.DiagramBottleneckTopology
 import TDA.Persistence.RipsSamplingMeasure
+import TDA.Persistence.CechSamplingMeasure
 import TDA.Persistence.RipsSamplingMeasureStability
 import TDA.Persistence.RipsSamplingEmpirical
 import TDA.Persistence.RipsSamplingConfidence
@@ -151,6 +154,7 @@ import TDA.Persistence.Reduction.PivotBarcode
 import TDA.Persistence.Reduction.SimplicialAdapter
 import TDA.Persistence.Reduction.SimplicialAdapterNaturality
 import TDA.Persistence.Reduction.SimplicialAdapterBarcode
+import TDA.Persistence.Reduction.SimplicialAdapterOrderFree
 import TDA.Persistence.Reduction.SimplicialAdapterTemplate
 import TDA.Persistence.Simplicial
 import TDA.Persistence.SublevelDiagram
@@ -233,6 +237,7 @@ import TDA.Persistence.CechSupNormPersistenceImage
 import TDA.Persistence.CechRipsAdditive
 import TDA.Persistence.TotalPersistence
 import TDA.Persistence.TotalPersistenceRipsCech
+import TDA.Persistence.TotalPersistenceRegularity
 import TDA.Persistence.ModuleScaling
 import TDA.Persistence.ConstructibleScaleBarcode
 import TDA.Persistence.SublevelScaling
@@ -304,7 +309,12 @@ import TDA.Persistence.AlgebraicFamilyIso
 import TDA.Persistence.FiniteObservation
 import TDA.Persistence.IntervalCompatibility
 import TDA.Persistence.RealIntervalDecomposition
+import TDA.Persistence.AlgebraicFamilyProjection
+import TDA.Persistence.IntervalEndomorphisms
+import TDA.Persistence.IntervalDecompositionUniqueness
 import TDA.Persistence.RealIntervalObservation
+import TDA.Persistence.PositiveScalarOccurrences
+import TDA.Persistence.ScalarRectangleMultiplicity
 import TDA.Persistence.RealIntervalObservationExamples
 
 import TDA.Persistence.BoundaryTransportGeometryCore
@@ -445,6 +455,7 @@ import TDA.Persistence.Reduction.FiniteInputHomologyDimensionsExamples
 import TDA.Persistence.Reduction.RipsInput
 import TDA.Persistence.SublevelDiagramVertexMap
 import TDA.Persistence.Reduction.RipsInputDiagram
+import TDA.Persistence.Reduction.RipsInputBottleneck
 import TDA.Persistence.Reduction.AlphaInput
 import TDA.Persistence.Enclosure.Exp
 import TDA.Persistence.Enclosure.Gram
@@ -463,6 +474,7 @@ import TDA.Persistence.FiniteSimplicialErosionTranslation
 import TDA.Persistence.FiniteSimplicialErosionCoordinateTranslation
 import TDA.Persistence.FiniteSimplicialErosionScaledTranslation
 import TDA.Persistence.FiniteSimplicialErosionScaling
+import TDA.Persistence.FiniteSimplicialErosionTwoScales
 import TDA.Persistence.Morse.AcyclicMatching
 import TDA.Persistence.Morse.FiniteInputMatching
 import TDA.Persistence.Morse.FiniteInputMatchingGeneration
@@ -477,3 +489,9 @@ import TDA.Persistence.Morse.ReducerDiagram
 import TDA.Persistence.Morse.MorseDiagram
 import TDA.Persistence.AlphaCech
 import TDA.Persistence.AlphaRadiusStability
+import TDA.Persistence.DiagramBoundsOrderFree
+import TDA.Persistence.EssentialScalarOccurrences
+import TDA.Persistence.ScalarOccurrencePresentation
+import TDA.Persistence.LeftBoundedMultiplicity
+import TDA.Persistence.ScalarSingletonRank
+import TDA.Persistence.ScalarWholeLineRank

@@ -366,6 +366,25 @@ theorem geometricSmoothingValueEquiv_apply (ε : ℝ≥0) (A : RGraphCat) (I : O
       ((geometricSmoothingComparisonIso ε).hom.app A).hom.app I c :=
   rfl
 
+/-- The smoothing unit induces a bijection on the path components of the whole graph. -/
+theorem bijective_cosheafFunctor_map_geometricSmoothingUnit_app_top (ε : ℝ≥0) (A : RGraphCat) :
+    Function.Bijective ((cosheafFunctor.map ((geometricSmoothingUnit ε).app A)).hom.app ⊤) := by
+  let f := (cosheafFunctor.map ((geometricSmoothingUnit ε).app A)).hom.app ⊤
+  let e := geometricSmoothingValueEquiv ε A ⊤
+  have hcomp : e ∘ f = ((smoothingUnit ε).app (intervalComponentsOver.obj A.obj)).app ⊤ := by
+    funext x
+    exact (geometricSmoothingValueEquiv_apply ε A ⊤ (f x)).trans
+      (ConcreteCategory.congr_hom (NatTrans.congr_app
+        (intervalComponentsOver_map_geometricSmoothingUnit_comp ε A) ⊤) x)
+  apply (e.bijective.of_comp_iff' f).mp
+  have htop : (𝟭 OpenInterval).obj ⊤ = (thickenFunctor ε).obj ⊤ := (thicken_top ε).symm
+  have hmap : (thickenUnit ε).app ⊤ = eqToHom htop := Subsingleton.elim _ _
+  have hIso : IsIso ((intervalComponentsOver.obj A.obj).map (eqToHom htop)) := by
+    rw [eqToHom_map]
+    infer_instance
+  rw [hcomp, smoothingUnit_app_app, hmap]
+  exact (isIso_iff_bijective _).mp hIso
+
 /-- **Contraction corollary** for the merged cosheaf interleaving distance:
 `d(C(U_ε A), C(U_ε B)) ≤ d(C A, C B)`, from the comparison, `interleavingDistance_congr` and
 `interleavingDistance_smoothing_le`. No new distance is defined. -/

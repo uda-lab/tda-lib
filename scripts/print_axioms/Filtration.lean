@@ -1132,3 +1132,112 @@ import TDA
 #print axioms TDA.Filtration.RationalAlpha.HullCertificateExamples.sample_certificate
 #print axioms TDA.Filtration.RationalAlpha.HullCertificateExamples.subdivided_cycle_rejected
 #print axioms TDA.Filtration.RationalAlpha.HullCertificateExamples.outside_site_rejected
+
+-- Rational α follow-ups: coarse cover from triangle-site membership, kernel grade lookup,
+-- and fixtures that use the certified stage theorem (#1208).
+#print axioms TDA.Filtration.RationalAlpha.SignedBoundary.rational_cover_from_signed_boundary_of_triangle_sites
+#print axioms TDA.Filtration.RationalAlpha.SuppliedGradeEnumeration.sortedLabels
+#print axioms TDA.Filtration.RationalAlpha.SuppliedGradeEnumeration.sortedLabels_eq_sort
+#print axioms TDA.Filtration.RationalAlpha.SuppliedGradeEnumeration.kernelGrade?
+#print axioms TDA.Filtration.RationalAlpha.SuppliedGradeEnumeration.kernelGrade?_eq_grade?
+#print axioms TDA.Filtration.RationalAlpha.SuppliedGradeEnumerationExamples.interior_nonGabriel_grade
+#print axioms TDA.Filtration.RationalAlpha.SuppliedStagesExamples.trapezoid_checked_stages
+#print axioms TDA.Filtration.RationalAlpha.SuppliedStagesExamples.inner_checked_stages
+#print axioms TDA.Filtration.RationalAlpha.SuppliedStagesExamples.inner_nonGabriel_cutoff
+-- Coordinates of a cast rational point (#1148).
+#print axioms TDA.Filtration.RationalAlpha.castPoint_apply_zero
+#print axioms TDA.Filtration.RationalAlpha.castPoint_apply_one
+-- Canonical squared-grade Čech target for the α comparison (#1138).
+#print axioms TDA.Filtration.Alpha.reindex_radius_cech_eq_squaredCech_of_nonneg
+#print axioms TDA.Filtration.Alpha.reindex_radius_cech_apply_of_neg
+#print axioms TDA.Filtration.Alpha.squaredCechFiltration_le_reindex_radius
+#print axioms TDA.Filtration.Alpha.filtration_le_squaredCech
+#print axioms TDA.Filtration.Alpha.inclusion_natural_squaredCech
+#print axioms TDA.Filtration.RationalAlpha.SuppliedCarrierExamples.quadSites
+#print axioms TDA.Filtration.RationalAlpha.SuppliedCarrierExamples.squareSplit
+#print axioms TDA.Filtration.RationalAlpha.SuppliedGradeEnumerationExamples.oneTriangle
+#print axioms TDA.Filtration.RationalAlpha.SuppliedGradeEnumerationExamples.innerSites
+#print axioms TDA.Filtration.RationalAlpha.SuppliedGradeEnumerationExamples.innerSplit
+-- Supplied carrier for subdivided hull sides (#1213).
+#print axioms TDA.Filtration.RationalAlpha.SuppliedCarrier.admitted_triangle_contact
+#print axioms TDA.Filtration.RationalAlpha.SuppliedCarrier.alphaCarrier_le_labelComplex_of_closed_cover
+#print axioms TDA.Filtration.RationalAlpha.SuppliedCarrier.alphaCarrier_le_labelComplex_of_subdivided_boundary
+#print axioms TDA.Filtration.RationalAlpha.SuppliedCarrier.carrier_eq_of_subdivided_boundary
+#print axioms TDA.Filtration.RationalAlpha.SubdividedBoundaryExamples.coarse_certificate
+#print axioms TDA.Filtration.RationalAlpha.SubdividedBoundaryExamples.ordered_cuts
+#print axioms TDA.Filtration.RationalAlpha.SubdividedBoundaryExamples.sites_contained
+#print axioms TDA.Filtration.RationalAlpha.SuppliedCarrierExamples.splitEmb
+#print axioms TDA.Filtration.RationalAlpha.SuppliedCarrierExamples.split_carrier
+#print axioms TDA.Filtration.RationalAlpha.SuppliedCarrierExamples.split_side_faces
+-- Grades and stages for subdivided hull sides (#1214).
+#print axioms TDA.Filtration.RationalAlpha.SignedBoundary.subdivisionEdges_side
+#print axioms TDA.Filtration.RationalAlpha.DirectedEdgeIncidence.multiplicity_absent
+#print axioms TDA.Filtration.RationalAlpha.DirectedEdgeIncidence.multiplicity_at_most_one
+#print axioms TDA.Filtration.RationalAlpha.DirectedEdgeIncidence.multiplicity_listed
+#print axioms TDA.Filtration.RationalAlpha.SuppliedEdgeGrade.hull_dual_of_supporting_side
+#print axioms TDA.Filtration.RationalAlpha.SuppliedEdgeGrade.interior_dual_of_opposite_occurrences
+#print axioms TDA.Filtration.RationalAlpha.SuppliedGradeEnumeration.grade_on_face_of_edge_grades
+#print axioms TDA.Filtration.RationalAlpha.SuppliedGradeEnumeration.suppliedGrades_eq_reference_of_face_grades
+#print axioms TDA.Filtration.RationalAlpha.SubdividedStages.subdivided_side_form
+#print axioms TDA.Filtration.RationalAlpha.SubdividedStages.subdivided_supporting_side
+#print axioms TDA.Filtration.RationalAlpha.SubdividedStages.subdivided_strict_site
+#print axioms TDA.Filtration.RationalAlpha.SubdividedStages.subdivided_no_reverse
+#print axioms TDA.Filtration.RationalAlpha.SubdividedStages.subdivided_occurrence_injective
+#print axioms TDA.Filtration.RationalAlpha.SubdividedStages.subdivided_edge_counts
+#print axioms TDA.Filtration.RationalAlpha.SubdividedStages.subdivided_hull_dual
+#print axioms TDA.Filtration.RationalAlpha.SubdividedStages.edge_grade_on_subdivided
+#print axioms TDA.Filtration.RationalAlpha.SubdividedStages.grade_on_subdivided_face
+#print axioms TDA.Filtration.RationalAlpha.SubdividedStages.suppliedGrades_eq_reference_of_subdivided_boundary
+#print axioms TDA.Filtration.RationalAlpha.SubdividedStages.supplied_hasGradeTable_of_subdivided_boundary
+#print axioms TDA.Filtration.RationalAlpha.SubdividedStages.supplied_realStage_iff_of_subdivided_boundary
+#print axioms TDA.Filtration.RationalAlpha.SubdividedStages.supplied_realStage_faces_of_subdivided_boundary
+#print axioms TDA.Filtration.RationalAlpha.SubdividedStages.supplied_realStage_neg_of_subdivided_boundary
+#print axioms TDA.Filtration.RationalAlpha.SubdividedStagesExamples.split_checked_stages
+#print axioms TDA.Filtration.RationalAlpha.SubdividedStagesExamples.split_bc_row
+#print axioms TDA.Filtration.RationalAlpha.SubdividedStagesExamples.split_am_row
+#print axioms TDA.Filtration.RationalAlpha.SubdividedStagesExamples.split_bc_cutoff
+#print axioms TDA.Filtration.RationalAlpha.SubdividedStagesExamples.split_am_cutoff
+#print axioms TDA.Filtration.RationalAlpha.SignedBoundary.strictlyBetween
+#print axioms TDA.Filtration.RationalAlpha.SignedBoundary.checkOrderedEdgeCuts
+#print axioms TDA.Filtration.RationalAlpha.SignedBoundary.strictlyBetween_sound
+#print axioms TDA.Filtration.RationalAlpha.SignedBoundary.orderedEdgeCuts_of_check
+#print axioms TDA.Filtration.RationalAlpha.DirectedEdgeIncidence.chain_eq_of_directed_counts
+#print axioms TDA.Filtration.RationalAlpha.SubdividedBoundaryExamples.check_rejects_bad_cuts
+#print axioms TDA.Filtration.SparseRips.DecidableEqClientExamples.prefix_succ
+#print axioms TDA.Filtration.SparseRips.DecidableEqClientExamples.mem_laterNeighbors
+#print axioms TDA.Filtration.SparseRips.DecidableEqClientExamples.mem_orientedEdges
+#print axioms TDA.Filtration.SparseRips.DecidableEqClientExamples.pair_mem_carrier_iff_oriented
+#print axioms TDA.Filtration.SparseRips.DecidableEqClientExamples.exists_assigned_vertex
+#print axioms TDA.Filtration.SparseRips.DecidableEqClientExamples.deletionMap_image_later
+#print axioms TDA.Filtration.SparseRips.DecidableEqClientExamples.image_mem_later_of_noDeletion
+#print axioms TDA.Filtration.SparseRips.DecidableEqClientExamples.image_union_mem_relaxedComplex
+
+-- Edge-weight filtrations on finite graph complexes.
+#print axioms TDA.Filtration.edgeFace
+#print axioms TDA.Filtration.graphFilter
+#print axioms TDA.Filtration.graphFilter_edge
+#print axioms TDA.Filtration.graphFilter_vertex
+#print axioms TDA.Filtration.thresholdGraph
+#print axioms TDA.Filtration.thresholdGraph_adj_iff
+#print axioms TDA.Filtration.thresholdGraph_complex_eq_sublevel
+
+-- Edge-set weights on graph filtrations.
+#print axioms TDA.Filtration.edgeOfFace
+#print axioms TDA.Filtration.edgeOfFace_toFinset
+#print axioms TDA.Filtration.edgeOfFace_edgeFace
+#print axioms TDA.Filtration.edgeSetWeightOnFaces
+#print axioms TDA.Filtration.edgeSetWeightFilter
+#print axioms TDA.Filtration.edgeSetWeightFilter_edge
+#print axioms TDA.Filtration.edgeSetWeightFilter_vertex
+#print axioms TDA.Filtration.thresholdGraph_adj_iff_edgeSetWeight
+
+-- Two-vertex graph filtration fixture.
+#print axioms TDA.Filtration.GraphH0Examples.twoVertexGraph
+#print axioms TDA.Filtration.GraphH0Examples.twoVertexEdgeWeight
+#print axioms TDA.Filtration.GraphH0Examples.twoVertexThresholdGraph
+#print axioms TDA.Filtration.GraphH0Examples.twoVertexFilter
+#print axioms TDA.Filtration.GraphH0Examples.twoVertexThreshold_example
+#print axioms TDA.Filtration.RationalAlpha.SuppliedGradeEnumeration.kernelSuppliedGrades_eq_suppliedGrades
+#print axioms TDA.Filtration.RationalAlpha.SuppliedGradeEnumeration.kernelSuppliedGrades
+#print axioms TDA.Filtration.FilterFunction.mapOrderHom
+#print axioms TDA.Filtration.FilterFunction.mapOrderHom_value

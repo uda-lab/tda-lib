@@ -8,7 +8,2948 @@ cross-version compatibility promise.
 
 ## Unreleased
 
-Changes on `develop` after v0.5.0; the next release version is undecided.
+## v0.6.0
+
+Published 2026-12-12. [Release notes](https://github.com/uda-lab/tda-lib/releases/tag/v0.6.0)
+· [Versioned API guide](https://github.com/uda-lab/tda-lib/blob/v0.6.0/docs/api.md).
+
+- `intervalSingularHomologyInterleaving_self f` and
+  `intervalSingularHomologyInterleaving_trans hfg hgh` default to the pointwise self-bound
+  and triangle bound, respectively. Both laws also accept an explicit final proof.
+- `RaySheafInterleaving.distance_le` bounds the ray-sheaf distance by the witness radius.
+  For any `SpaceTranslation`, `interleavingDistance_self` gives zero distance from a sheaf
+  to itself. On a strictly increasing real breakpoint grid, `intervalSet_injective` recovers
+  the finite interval from its real support. On bounded complexes, `restrB_comp_augB_app`
+  identifies restriction from radius `b` to `a` followed by augmentation with augmentation
+  at `b` for `0 ≤ a ≤ b`.
+- `isIso_locallyClosedConstantRestrict_app_of_closed` gives invertible restriction between
+  nested closed order-connected real sets on any order-connected open meeting the smaller set.
+- `dist_realizationHeight_le_of_vertex_bound` extends a uniform real distance bound at the
+  vertices of a finite complex to its realization, and
+  `distanceB_realizationHeight_eq_matchingDistance_allFaces` identifies the band distance of
+  two heights on a common finite complex with graded barcode matching over degrees `0` through
+  the number of faces minus one.
+- `Witness.intervalMVInterleaving_realizationHeight` turns a band witness between the
+  bounded-below constant-coefficient derived direct images of two finite PL heights over a field
+  into a signed interval Mayer–Vietoris interleaving, and
+  `windowCohomologyInterleaving_of_realizationHeight` turns a family of interval singular homology
+  interleavings in every natural degree into opposite window cohomology interleavings of those
+  direct images in each integer degree, in both cases at the input radius.
+- `convolutionPlusStalkIso` identifies the derived stalk at `y` of convolution at real parameter
+  `a` naturally with derived sections of the input restricted to `[y - a, y + a]`.
+- `isZero_stalk_homology_pushforwardPlus_of_notMem_range` gives vanishing cohomology stalks
+  of a bounded-below direct image along a closed embedding outside its image.
+- `boxGeneratorWitness` gives a band witness between derived strict plane births at a radius
+  bounding their sup-norm distance, and `boxGeneratorWitness_maps` identifies its two arrows
+  with the canonical box generators.
+- `transportedBoundaryAndSwap` exhibits a degree-one class for the triangle boundary over `ℚ`
+  whose connecting boundary and radius-`1/8` forward image change sign on swapping the cover members,
+  with nonzero forward and backward boundary outputs.
+- Over `ℚ` and breakpoints `0, 1`, `nonSplitPresentation` is the two-term complex of extended
+  interval sheaves `[2,5) → [1,4)` on strata indices, with
+  `nonSplitPresentation_differential_nonzero`, `nonSplitPresentation_kernel_nonzero` and
+  `nonSplitPresentation_cokernel_nonzero` giving nonvanishing, `nonSplitPresentation_gradedBarcode`
+  giving singleton barcodes `{[4,5)}` and `{[1,2)}` in degrees `0` and `1` and empty barcodes
+  elsewhere, and `nonSplitPresentation_derivedSplitting` giving the isomorphism to the direct sum
+  of the corresponding interval sheaves in those degrees.
+- The fixture instances `instFintypeTotalFaceNatComplexTriangle` and
+  `TDA.Simplicial.Graph.Examples.completeFaces` enumerate the vertices and edges of the triangle
+  boundary on natural-number labels and the complete graph on `Fin n`, respectively, and
+  `instDecidableEqForkPoint` supplies decidable equality for the three-point fork used in the
+  rational two-injective presentation fixture.
+
+- The Persistence documentation states the Rips confidence and log-diagram hypotheses,
+  the face enumeration and resolution evaluation requirements, and the prefix barcode
+  coordinates and guarded query contracts. It also specifies the boundary costs, degree-two
+  total persistence loss, and kernel evaluation of Morse diagrams.
+- The source register maps Bjerkevik's rectangle Hom, Hall, matching and sharpness results
+  to their finite bounded Lean counterparts.
+
+- `OccurrenceMatching.cost_le_of_cases` bounds the cost from separate paired and deleted
+  source costs, together with the target and essential cost bounds.
+- `BoundaryTransport.atomicMeasure_isFinite` is an instance for native finite weighted diagrams.
+  `BoundaryTransport.atomicMeasure_firstDiagonalMoment_lt_top` gives their finite first diagonal
+  moment. Existing explicit calls to `atomicMeasure_isFinite D` continue to work.
+- `alphaRadiusDiagramOrderFree_eq_cech_diagram` identifies the order-free radius α and Čech
+  diagrams degree by degree for finite labels in a finite-dimensional real inner product space.
+- `GradedFree.finitelyPresented_kernel_lan_finiteHookDeflation` gives finite presentation of the
+  actual Kan-extended hook-deflation kernel of a pointwise finite-dimensional grid module.
+- `Reduction.facePrefixModuleOrderFree_finiteDimensional` infers finite dimensionality of
+  each prefix homology fiber over the coefficient field for a finite face set.
+- `Reduction.FiniteInput.cycleInput_sub` admits the difference of two supplied cycles on valid
+  input at their common degree and grade. `Reduction.FiniteInput.runCycleFilling_sub_exists_iff`
+  characterizes successful filling of the difference by equality of their raw coordinates.
+- `barcodeOccurrenceGenerator` selects the unit coordinate of an alive finite barcode occurrence.
+  `barcodeOccurrenceGenerator_ne_zero` proves the resulting vector is nonzero.
+- `finiteImagePrecomp` is componentwise injective (`finiteImagePrecomp_injective`) and
+  `finiteImagePostcomp` is componentwise surjective (`finiteImagePostcomp_surjective`).
+  Their composites with the image inclusions are given by
+  `finiteImagePrecomp_comp_fromFiniteImage` and `finiteImagePostcomp_comp_fromFiniteImage`.
+- `MinimalFiniteRankProjectiveResolution.ofIso` transports a minimal resolution along a module
+  isomorphism. `MinimalFiniteRankProjectiveResolution.ofIso_termAt` gives equality of its
+  zero-padded degree terms on real coordinate grades.
+- `FilterFunction.mapOrderHom` applies a monotone map to the face values as given by
+  `FilterFunction.mapOrderHom_value`. `dgm_points_map_orderHom` maps the resulting diagram's
+  endpoints from the original diagram and discards finite diagonal pairs.
+
+**Persistence migration from v0.5.0**
+
+- `RectangleStabilityGeometry.reverse_value_of_alphaLE` takes the selected endpoint `j`
+  immediately after `δ`. Pass `fun i _ => hf i` for an old forward bound `hf`, and convert
+  the old `ha : alphaLE R S` to the endpoint-sum inequality with
+  `ha.elim le_of_lt (fun h => h.1.le)`.
+- For `Cech.finitePMatchingCost_dgm_abs_sub_bottleneck_le_uniformBound` and
+  `Cech.finitePBoundaryTransportCost_dgm_abs_sub_bottleneck_le_uniformBound`, and for
+  `Cech.finitePMatchingCost_dgm_abs_sub_bottleneck_le_uniformBound_allDegrees` and
+  `Cech.finitePBoundaryTransportCost_dgm_abs_sub_bottleneck_le_uniformBound_allDegrees`,
+  drop `hR : 0 ≤ R` before the displacement bound.
+- For explicit `@Rips.measure_bottleneck_qTameSampleDiagram_gt_le` and
+  `@Rips.measure_bottleneck_qTameSampleDiagram_carrier_gt_le` calls, drop the
+  `SecondCountableTopology X` instance after `BorelSpace X`. The order-free variants
+  `Rips.measure_bottleneck_qTameSampleDiagramOrderFree_gt_le` and
+  `Rips.measure_bottleneck_qTameSampleDiagramOrderFree_carrier_gt_le` likewise use
+  the metric and Borel structure.
+- For `PersistenceImage.norm_finiteDiagramImage_sub_le_card_mul_bottleneck`,
+  `WeightedKernel.norm_diagramGaussianFeature_sub_le_finiteFirstOrderMatchingCost` and
+  `Cech.norm_diagramGaussianFeature_sub_le_displacement`, pass the bundled weight
+  directly in place of the old argument sequence `hA hB w`.
+- For `faceLossHessianCoefficient_symmetric`, drop `(U := …)` if supplied and remove
+  the two arguments for basepoint membership and ordering equivalence before the loss.
+  In explicit `@` calls, remove the set argument as well.
+- For `totalPersistence_le_card_mul_pow`, drop the final proof `0 ≤ M`.
+- For `Reduction.originalHomologyMap_rank_formula` and
+  `Reduction.matrixReductionTrace_originalHomologyMap_rank_formula`, drop the final
+  proof `t ≤ m`.
+- For `Reduction.FiniteInput.basisTransition_comp`, drop the validity proof after the
+  input list.
+- For `OccurrenceMatching.norm_featureSum_sub_le`, drop the proof `0 ≤ L` after `L`.
+- For `Morse.Cancellation.reducedDifferential_eq_projection_mul_inclusion`, pass
+  `hp.coeff` in place of the old `hp : IsUnitPair D a b`.
+- For `Morse.ReducerDiagram.diagram_isPositive`, pass `hstrict hgrade p` in place
+  of `hD2 hstrict hdegree hgrade p`.
+- `TwoInjectivePresentation` works over finite partial orders. For explicit `@` calls
+  below, replace the `Lattice S` instance with `PartialOrder S` and keep `Finite S`.
+  - In `firstInjective`, `firstEmbedding`, `quotient`, `quotientProjection` and
+    `secondInjective`, this is the only instance-slot change.
+  - In `quotientProjection_surjective`, `quotient_finiteDimensional`, `secondEmbedding`,
+    `differential`, `differential_eq`, `firstEmbedding_comp_differential`,
+    `firstEmbedding_comp_differential_assoc`, `firstInjective_injective`,
+    `secondInjective_injective`, `firstEmbedding_mono`, `secondEmbedding_mono`,
+    `firstEmbedding_π`, `firstEmbedding_π_assoc`, `firstEmbedding_π_app_val`,
+    `cokernelRow`, `range_firstEmbedding_eq_ker_differential`, `shortComplex`
+    and `shortComplex_exact`, also remove the `OrderBot S` and `OrderTop S` slots
+    immediately after `Finite S`.
+- For explicit `@radius_lt_coordinateInterleavingDistance_of_rank_violation` calls,
+  drop the two pointwise `FiniteDimensional` instances between the radius and the
+  finite presentations.
+
+
+**v0.5.0 migrations for unchanged source signatures**
+
+- `GraphPLConstructibleExamples.c4_quotientIsoOfIso_eq` uses
+  `TopologicalSpace.NoetherianSpace.compactSpace` via the finite Noetherian-space instance
+  for the presentation edge spaces, replacing `Finite.compactSpace`.
+- The pixel disjointness premises in `CechWeightedKernelExamples.ThreePoints.arctan_bounds`,
+  `Repeated.cech_bounds`, `empty_coincide` and `self_bounds` infer the partial order on sets
+  through `ChainCompletePartialOrder` from the complete lattice.
+- `FiniteInducedMatchingExamples.zero_matching` infers the quiver for the zero transformation
+  through `CategoryTheory.catToReflQuiver` and `ReflQuiver.toQuiver`.
+- The three actual-cover-kernel statements in `FinitePresentationHookKernel.Examples`
+  infer finite biproducts of persistence modules indexed by `Fin n → ℝ` from the private
+  instance in `AffineSliceRank`. This affects
+  `characteristic_two_presentation_actual_cover_kernel_finitelyPresented`,
+  `rational_presentation_actual_cover_kernel_finitelyPresented` and
+  `finitelyPresented_actual_cover_kernel_finiteDimensional`.
+- The broader finite-partial-order signatures in `TwoInjectivePresentation` feed into
+  `TwoInjectiveHomDimension.homCokernelProjection`, `homDifferential`, `homImageFactor`,
+  `homImageInclusion`, `homMaps_exact_at`, `hom_firstEmbedding_mono`,
+  `hom_firstInjective_hasProjectiveDimensionLE` and
+  `hom_secondInjective_hasProjectiveDimensionLE`. The Hom layer still takes its lattice and
+  bound instances. `TwoInjectiveHomDimensionExamples.scalarLine_presentation_laws` uses the
+  same presentation generalization at the fixed index type `Fin 2`.
+- Scalar multiplication in `squareLinear_fderiv`, `squareLinear_hasFDerivAt`,
+  `squareLinear_hasFDerivAt_fderiv`, `squaredSignedFiniteEndpointDifference_hasFDerivAt`,
+  `quadraticEssentialDiagram_scalar_hasFDerivAt_fderiv` and
+  `sublevelQuadraticSingletonDiagram_scalar_hasFDerivAt_fderiv` infers the scalar
+  `DistribSMul` through `NonUnitalNonAssocSemiring.toDistribSMul` in place of `instDistribSMul`.
+- `TDA.Topology.refinementFaceMap_mk` uses the inferred decidable equality on the target labels
+  for the new instance argument of `interMember_image_subset`. In `TDA.Topology.NerveContiguity`,
+  explicit references to `TDA.Topology.instDecidableEq_tDA_2` become
+  `TDA.Topology.instDecidableEq_tDA_1`.
+
+The tested v0.5.0 application forms still elaborate for all 25 declarations above,
+including Hom calls with explicit lattice and order-bound instances.
+
+- `kernelSuppliedGrades` enumerates the supplied rational α grade table for kernel
+  evaluation. `kernelSuppliedGrades_eq_suppliedGrades` identifies it with `suppliedGrades`.
+- `VertexMap.ofFaceImage` and `contiguous_iff_faceImage_union` use the caller's decidable
+  equality for face-image checks. `VertexMap.ofFaceImage_apply` evaluates the constructor.
+- `empiricalPMF_apply_of_decidableEq` gives the atom mass of a nonempty training tuple
+  as its occurrence count divided by the training size, using the caller's decidable equality.
+- `SupNormWitness.interleaving_left_of_borelSpace` and
+  `SupNormWitness.interleaving_right_of_borelSpace` restrict the finite GP witness
+  interleaving to the uniform multicover diagrams with the caller's Borel measurable space
+  on the finite sup-norm product.
+- `exists_eventually_iterate_singularSubdivision_mem_range_smallChainsCoverι` and
+  `exists_eventually_iterate_singularSubdivision_mem_range_smallChainsι` give a cutoff per
+  singular chain for an indexed cover and a pair, respectively, when the interiors cover.
+  Every subdivision at or above the cutoff is small for the cover.
+
+
+- `sparseFilter_positiveOnEdges` takes a finite metric vertex type. For explicit
+  `@sparseFilter_positiveOnEdges` calls migrating from v0.5.0, drop the `LinearOrder V`
+  instance argument immediately before the seed.
+
+- The Reeb documentation specifies the translation and transport hypotheses, the
+  constructibility and quotient absorption of thickenings, and the witness-radius
+  threshold for geometric interleaving distance. It also records the zero-radius
+  addition laws, the projection and slice contracts, and the nonemptiness and
+  `Nat.card` hypotheses of the distance results.
+- The Mapper documentation specifies the translation and canonical-list hypotheses,
+  survival from stage `1`, the centred tower example with left-open homology,
+  the capped stages on empty and nonempty grids, and diagram equality across supplied orders.
+- `exists_heightSeparating_uniformCover` takes a finite vertex type and a positive
+  resolution bound. Drop the former height-range argument and pass `(m := m) (M := M)`
+  when the goal does not infer the window. `heightSeparating_covers_range` uses the
+  height-range premise to give coverage.
+- `le_bottleneck_stepMapperDiagram_of_finrank_lt` infers finite-dimensionality at the
+  selected middle stage from finite faces. Change each premise witness
+  `⟨t, h, hfin, hlt⟩` to `⟨t, h, hlt⟩`.
+
+- `RGraph.bijective_cosheafFunctor_map_geometricSmoothingUnit_app_top` gives the bijection
+  induced by the smoothing unit on whole-graph components at every nonnegative radius.
+- `Thickening.pairThickHomeomorph_realize_pairBotIncl` and
+  `Thickening.pairThickHomeomorph_realize_pairTopIncl` identify the realized strip inclusions
+  with insertion of the corresponding endpoint coordinate on the shifted pair grid.
+- `constructibleThickeningValueEquiv_apply_mk` and
+  `constructibleThickeningQuotientValueEquiv_apply_mk` send the interval component of a
+  thickened point or its Reeb class to the component of its projection over the thickened
+  interval.
+- `IsConstructibleCosheaf.finite_obj` gives finiteness at every interval.
+  `RGraph.geometricInterleavingDistance_ofCosheafFunctor` identifies the geometric distance
+  of reconstructed graphs with the interleaving distance of the underlying precosheaves
+  of two universe-zero constructible cosheaves.
+- `GraphPL.edgeActive_dartEdge_ioo_iff` tests bounded open-window activity using the window
+  bounds and the minimum and maximum of the dart's endpoint heights.
+- `coverResolution_le_iff` characterizes a resolution bound by the width of each member of
+  a finite interval family.
+- `cappedCentredHomologyPModule` names the degree-wise real step module using stagewise
+  component orders. `bottleneck_cappedCentredDiagram_eq_homologyPModule` expresses the
+  capped centred diagram isometry using these modules, with finite faces in the chosen
+  degree on both grids.
+
+- `isUpperSet_finiteUpsetSupport` gives upward closure of a support generated by any finite
+  birth family. `Cech.measurableSet_bottleneck_sampleDiagram_gt` gives measurability of the
+  strict exceedance event for a fixed diagram and extended radius under the sample-space
+  hypotheses of `Cech.measurable_sampleDiagram`.
+- For `p ≥ 1`, `Diagram.finitePBoundaryTransportCost` is the rooted cost on the finite
+  occurrences of the two diagrams, retaining multiplicities.
+- `barcodeRankInteger_eq_zero_of_invalid` gives zero outside the ordered integer pairs
+  `0 ≤ i ≤ j < N`. `barcode_decomposition_unique_of_iso` equates the multisets of two finite
+  barcode realizations of one module, using the first isomorphism for fiber finiteness.
+- `MatrixSequence.conjugate` keeps the dimensions and applies `P j * A.step i j h * Q i` to
+  each adjacent transition over a commutative ring. Over a field,
+  `MatrixSequence.barcode_conjugate` preserves the barcode when the stage matrices are
+  mutually inverse. `MatrixSequence.barcode_ofBases_eq_rankBarcode` obtains the rank
+  barcode from supplied finite bases. `MatrixSequence.positiveStageBarcode` takes the rank
+  barcode of the stages selected by the successor embedding, and
+  `MatrixSequence.realDiagram_eq_ofIndexBars_positiveStageBarcode` maps its endpoints to the
+  supplied real grid via `ofIndexBars`.
+
+- `moduleEssentialMultiplicity_eq_card_occurrences` takes `ℓ ∈ cutCell a b` as its
+  birth-strip hypothesis and derives q-tameness from the finite-dimensional fibres.
+  `moduleDiagramMultiplicity_eq_card_positiveScalarOccurrence` now takes `b < c` and
+  `p ∈ rectangleCell a b c d` as its rectangle hypotheses.
+
+- `exists_common_face_card_bound` gives an `N : ℕ` such that every face of either of two
+  geometric simplicial complexes over ℝ in the same real module has at most `N + 1` vertices,
+  when both vertex sets are finite. The directional simplicial and singular Betti inversion
+  proofs use this bound on their lower-star subcomplexes.
+- `unitSquareVertex_injective` gives injectivity of the corner labelling of the unit square.
+  `unitSquare_faces` enumerates the two triangulations' faces via the images of the labelled
+  faces, using `unitSquareBDTriangles` for the BD triangulation.
+- `stdSimplex_restrict_eq_self_of_support_subset` identifies the restriction of real barycentric
+  weights to a set containing their support with the original weights, given a witness of
+  nonzero weight in the set. The lower-star and vertex-cover constructions use this identity.
+- `finrank_singularHomology_zero_of_pathConnectedSpace` gives dimension `1` for degree-zero
+  singular homology of a path-connected space with coefficients in a division ring in the
+  universe of the space.
+
+- `TDA.Topology.DirectionalSingularBettiInversion` recovers the support of a geometric simplicial
+  complex with finitely many vertices in a finite-dimensional real inner product space `E` with
+  `0 < finrank ℝ E` from the dimensions over a division ring `k` in the universe of `E`
+  of the singular homology of its geometric height sublevels
+  `(geometricSublevelFiltration u).obj t`, for every unit vector `u`, every `t : ℝ` and every
+  degree (`space_eq_of_finrank_singularHomology_geometricSublevel_eq`), and from isomorphic
+  singular homology functors of the geometric sublevel filtrations
+  (`space_eq_of_singularHomology_geometricSublevelFiltration_iso`). Along the way,
+  `bijOn_image_val_faces_labelSubcomplex` and `finsum_faces_labelSubcomplex` identify the faces of
+  `labelSubcomplex K u t` with those of `complex K u t`, and the singular homology of a geometric
+  sublevel vanishes above the face dimension (`isZero_singularHomology_geometricSublevel`), is
+  finite-dimensional (`finiteDimensional_singularHomology_geometricSublevel`), and has alternating
+  sum of dimensions `eulerCurve K u t` (`sum_finrank_singularHomology_geometricSublevel`).
+  `TDA.Topology.DirectionalSingularBettiInversionExamples` checks these on the two triangulations of
+  the filled unit square and its boundary. `TDA.Topology.DirectionalSquareExamples` checks that
+  the geometric sublevel of the square boundary at first-coordinate threshold `0` has singular
+  Euler sum `1` over degrees `0, 1` for a division ring `k : Type`.
+- `eulerCurve_eq_of_space_eq` gives equal directional Euler curve values for all directions and
+  thresholds when two geometric simplicial complexes with finitely many vertices in the same
+  real normed inner product space have equal supports.
+  `space_eq_of_finrank_singularHomology_geometricSublevel_eq_of_le` recovers equality of supports
+  from equal singular Betti ranks of the geometric sublevels for every unit vector, real
+  threshold and degree `n ≤ N`, when every face of either input complex has at most `N + 1`
+  vertices. It uses the same ambient, vertex finiteness and coefficient hypotheses as the
+  all-degree theorem.
+- `TDA.Topology.RealizationEulerPoincare` states, for a complex `K` on a finite type whose faces
+  have at most `N + 1` vertices, that the singular homology of `Realization K` vanishes in every
+  degree above `N` (`isZero_singularHomology_realization`), is finite-dimensional over a division
+  ring (`finiteDimensional_singularHomology_realization`), and has alternating sum of dimensions
+  over the degrees `0, …, N` equal to the alternating face count of `K`
+  (`sum_finrank_singularHomology_realization`); over a field this alternating sum equals that of
+  `simplicialHomologyOrderFree K k n`
+  (`sum_finrank_singularHomology_realization_eq_sum_finrank_simplicialHomologyOrderFree`).
+  `TDA.Simplicial.finsum_faces_eq_deletion_add_one_sub_link` gives the recursion of the
+  alternating face count along a vertex. `TDA.Topology.RealizationEulerPoincareExamples` obtains
+  the values `0` over degrees `0, 1` for the boundary of a triangle, `1` over degrees `0, 1, 2`
+  for the filled triangle, and `1` over degrees `0, 1` for a filled edge.
+- `TDA.Topology.SingularHomologyBasic` states, for singular homology with coefficients in any
+  object of a preadditive category with homology and coproducts, that homotopy equivalences
+  induce isomorphisms (`isIso_singularHomologyFunctor_map_of_homotopyEquiv`,
+  `singularHomologyIsoOfHomotopyEquiv`), that contractible spaces have zero homology in nonzero
+  degrees (`isZero_singularHomology_of_contractibleSpace`) and that empty spaces have zero
+  homology (`isZero_singularHomology_of_isEmpty`); over a division ring `k`, `H_0` of a
+  contractible space with coefficients in `k` has dimension `1`
+  (`finrank_singularHomology_zero_of_contractibleSpace`). The Mayer–Vietoris sequence of
+  `TDA.Topology.SmallChainsQuasiIso` ends with an epimorphism onto `H_0(X)`
+  (`epi_mayerVietorisSumMap_zero`). `TDA.Topology.MayerVietorisEuler` derives from it, for subsets
+  `s` and `t` whose interiors cover `X`, degreewise vanishing
+  (`isZero_singularHomology_succ_of_mayerVietoris`) and finiteness
+  (`finiteDimensional_singularHomology_succ_of_mayerVietoris`) of `H_n(X)` from those of
+  `H_n(s)`, `H_n(t)` and `H_{n-1}(s ∩ t)`, and the Euler identity
+  `sum_finrank_singularHomology_of_mayerVietoris`: over a division ring, if the homology of `s`,
+  `t` and `s ∩ t` is finite-dimensional and that of `s` and `t` vanishes above degree `N`, the
+  alternating sum of the dimensions of `H_n(X)` over `n ≤ N + 1` is that of `s` plus that of `t`
+  minus that of `s ∩ t`, each over `n ≤ N`. `TDA.Topology.MayerVietorisEulerExamples` computes
+  this sum for the real line covered by two open rays and for the discrete space `Bool` covered by
+  its two open singletons.
+- `TDA.Simplicial.Link` defines the link `link K v` of a label `v` in a preabstract simplicial
+  complex `K`, with faces the nonempty `σ` with `v ∉ σ` and `insert v σ ∈ K` (`mem_link`), and
+  `link_le_deletion`. `TDA.Topology.VertexCover` covers `Realization K` by the open sets
+  `vertexComplement K v` (weight at `v` less than one) and `coordinateStar K v`
+  (`vertexComplement_union_coordinateStar`,
+  `interior_vertexComplement_union_interior_coordinateStar`). For a finite label type,
+  `deletionHomotopyEquiv` is a homotopy equivalence from `vertexComplement K v` to
+  `Realization (deletion K {v})`, with decidable equality of labels `linkHomotopyEquiv` is one
+  from `vertexComplement K v ∩ coordinateStar K v` to `Realization (link K v)`, and
+  `contractibleSpace_coordinateStar` states that `coordinateStar K v` is contractible when
+  `{v} ∈ K`. `TDA.Topology.VertexCoverExamples` checks the link and the deletion of a vertex of
+  the boundary of a triangle on faces.
+- `TDA.Simplicial.EulerPoincare` proves the Euler–Poincaré formula for a preabstract simplicial
+  complex with finitely many faces: its alternating face count is the alternating sum of the
+  dimensions over a field of its unreduced simplicial homology in degrees `0, …, N`, for every
+  `N` bounding the face dimensions (`finsum_faces_eq_sum_finrank_simplicialHomology`, and
+  `finsum_faces_eq_sum_finrank_simplicialHomologyOrderFree` for an arbitrary vertex type).
+  `TDA.Topology.DirectionalBettiInversion` specializes it to `eulerChar` of a geometric
+  simplicial complex with finitely many faces
+  (`eulerChar_eq_sum_finrank_simplicialHomologyOrderFree`) and recovers supports;
+  `complex_eq_self_of_forall_height_le` identifies the closed lower-star subcomplex at a
+  threshold at or above every vertex height with the whole complex. For a geometric simplicial
+  complex `K` with finitely many vertices in a finite-dimensional real inner product space `E`
+  and a finite family of normals `n` containing `v - x` for every vertex `v` of `K`,
+  `space_indicator_eq` recovers `K.space.indicator 1 x` from `eulerChar K` and
+  `signCellEulerSum K n x`. For geometric simplicial complexes `K` and `L` with finitely many
+  vertices in such a space `E` with `0 < finrank ℝ E`,
+  `space_eq_of_finrank_simplicialHomologyOrderFree_eq` gives `K.space = L.space` when the closed
+  lower-star subcomplexes `complex K u t` and `complex L u t` have unreduced simplicial homology
+  of equal dimension over a field for every unit vector `u`, every `t : ℝ` and every degree
+  `n : ℕ`, and `space_eq_of_eulerCurve_eq` gives the same conclusion from equal directional Euler
+  curves.
+  `DirectionalLowerStar.faces_finite` states that a geometric simplicial complex with finitely
+  many vertices has finitely many faces.
+  `TDA.Topology.DirectionalBettiInversionExamples` obtains `eulerChar unitSegment = 1` from the
+  homology of its face complex (`unitSegment_finrank_simplicialHomologyOrderFree`,
+  `unitSegment_eulerChar_eq_one`). `TDA.Topology.DirectionalSquareExamples` tests the inversion
+  step at the midpoint of the filled unit square. In the unit direction `diagonalDirection`
+  (`norm_diagonalDirection`), the lower-star
+  subcomplexes of the two diagonal triangulations differ (`unitSquare_lowerStar_ne_at_midpoint`),
+  their Euler curves at the midpoint height agree in every direction
+  (`unitSquare_eulerCurve_midpoint_eq`), their recovered indicators are both `1`
+  (`unitSquare_recoveredIndicator_midpoint`, `unitSquare_midpoint_mem_space`), and the recovered
+  indicator of the boundary of the square is `0`
+  (`unitSquareBoundary_recoveredIndicator_midpoint`, `unitSquare_midpoint_notMem_boundary`).
+
+- `TDA.Topology.SignCell` defines the sign patterns of unit directions against a finite family
+  of normals in a real inner product space, their equality subspaces, the cell weights
+  `1 - (-1) ^ dim W` (all-zero pattern) and `(-1) ^ (dim W - 1)` (patterns with a strict sign),
+  and the weighted sign-cell sum `cellSum`. In finite dimension, `cellSum_eq_of_isCellConstant`
+  shows that the sum of a function constant on the cells of two finite families is the same for
+  both, `cellSum_one` gives the total weight `1 - (-1) ^ finrank ℝ E`, and
+  `cellSum_openHemispheres` gives the weight of the intersection on the unit sphere of the
+  open hemispheres specified by the normals in a nonempty finset `A` from the family. The weight
+  is `(-1) ^ (finrank ℝ E - 1)` for a nonempty intersection and `0` for an empty intersection.
+  `openHemispheresIndicator A` is the integer-valued indicator on `E` of the vectors with
+  positive inner product against every normal in `A`.
+  `cellSum_openHemispheresIndicator` evaluates its sum under the same hypotheses as
+  `cellSum_openHemispheres`. `cellSum_congr_of_norm_eq_one` gives equality of sums for
+  functions agreeing on the unit sphere, for any index type and ambient dimension.
+  `TDA.Topology.DirectionalEulerInversion` defines `eulerChar`, `eulerCurve` and
+  `signCellEulerSum`; for a geometric simplicial complex `K` with finitely many vertices in a
+  finite-dimensional real inner product space and any finite family of normals containing
+  `v - x` for every vertex `v`, `signCellEulerSum_eq` states
+  `signCellEulerSum K n x = eulerChar K - (-1) ^ finrank ℝ E * K.space.indicator 1 x`.
+
+- For a pointwise finite-dimensional real module `M` over a field and `t : ℝ`,
+  `persistenceImage_finrank_add_eq_add_card_singleton` gives `s₀ < t < u₀` such that for all
+  `s₀ ≤ s < t < u ≤ u₀` the structure-map ranks satisfy
+  `r(t,t) + r(s,u) = r(s,t) + r(t,u) + m({t})` in `ℕ`, where `m({t})` is the number of
+  occurrences of the selected scalar decomposition whose support is exactly `{t}`.
+  `scalarSupport_eq_singleton_finite` proves those occurrences finite, and
+  `scalarSupport_eq_singleton_iff` identifies support `{t}` with the decorated cut pair
+  `(minusCut t, plusCut t)`. `ScalarSingletonRankExamples` evaluates the formula at `t = 0`,
+  `s = -1/2`, `u = 1/2` on the direct sum of the interval modules on `{0}`, `[-1,0]`, `[0,1]` and
+  `[-1,1]`, and at `t = 2`, where no summand is active.
+
+- For a pointwise finite-dimensional real module `M` over a field and `t : ℝ`,
+  `persistenceImage_finrank_eq_card_support_univ` gives `s₀ < t < u₀` such that for all
+  `s ≤ s₀` and `u ≥ u₀` the rank of the structure map of `M` from `s` to `u` is the number
+  `Nat.card {j : ScalarIndex M // scalarSupport M j = Set.univ}` of occurrences of the selected
+  scalar decomposition whose support is all of `ℝ`. The tail inequalities supply the order
+  proof for the map. `scalarSupport_eq_univ_finite` proves those
+  occurrences finite, and `exists_scalarCrossing_eq_support_univ` gives `s₀ < t < u₀` such that
+  for all `s ≤ s₀` and `u ≥ u₀` the crossing set `scalarCrossing M s u` is that set of occurrences.
+  `ScalarWholeLineRankExamples` evaluates the rank `2` at `s = -2`, `u = 2` on the direct sum of
+  two copies of the constant interval module on `ℝ` and the interval modules on `(-∞,0]`,
+  `[0,∞)` and `[-1,1]`, all five of whose occurrences are active at `t = 0`.
+
+- `TDA.Basic` provides `finitePositivePartMax` for the directed coordinate differences used
+  by Mapper's `coverResolution` and Persistence's `finiteUpsetPairCost`, with a coordinatewise
+  upper-bound criterion and value zero for empty index types.
+
+- `PModule.IsLeftBounded` states that a real persistence module has zero fibres below some real
+  parameter. `PModule.isLeftBounded_of_forall_isZero` gives it for a module with zero fibres,
+  `PModule.IsLeftBounded.of_iso` transports it along a natural isomorphism, and
+  `FiniteConstructible.IsConstructible.isLeftBounded` derives it from finite constructibility
+  on any grid, the empty grid included.
+
+- For a left-bounded pointwise finite-dimensional real module `M` over a field,
+  `leftBounded_pfd_multiplicity_eq_card` identifies, at every decorated cut pair `p`, the
+  canonical finite-birth multiplicity `moduleExtendedDiagramMultiplicity M _ p` with the
+  cardinality of `PositiveScalarOccurrence M p`, the positive-width occurrences of the selected
+  scalar decomposition whose exact decorated cut pair is `p`. Both are zero at every pair with
+  death cut `infinityCut` whose birth cut lies in no finite decorated cell, and at every pair
+  with another death cut that lies in no strict rectangle cell.
+  `not_mem_scalarSupport_of_isZero` excludes every occurrence of the selected scalar
+  decomposition from a parameter with zero fibre. If the fibres vanish below `T`,
+  `birthCut_mem_cutCell_of_zero_left` places the birth cut of an occurrence of the selected
+  scalar decomposition supported at `s` in `cutCell a s` for every `a < T`. In a left-bounded
+  module, `exists_cutCell_birth_of_isLeftBounded` places the birth cut of every occurrence of
+  the selected scalar decomposition in a finite decorated cell, and
+  `exists_rectangleCell_of_positiveScalarWidth` places the exact decorated cut pair of a
+  positive-width occurrence whose death cut differs from `infinityCut` in a strict rectangle
+  cell. `RectangleMeasure.upper_nonempty_of_ne_infinityCut` gives a real parameter in the upper
+  part of a real cut other than `infinityCut`. `leftBounded_pfd_multiplicity_pos_iff`
+  characterises positive canonical finite-birth multiplicity at `p` by the existence of a
+  positive-width occurrence of the selected scalar decomposition with exact decorated cut pair
+  `p`. If the fibres vanish below `T`, `le_cutEndpoint_birth_of_positiveScalarOccurrence` gives
+  `T ≤ cutEndpoint p.1` for every decorated cut pair `p` that is the exact pair of a
+  positive-width occurrence.
+
+- `cutPair_eq_of_support_eq` shows that two decorated cut pairs with the same nonempty support
+  are equal. For a pointwise finite-dimensional real module over a field,
+  the presentation results use direct sums of nonempty interval modules indexed by `J : Type`.
+  For any support predicate `P`, `scalarIndex_card_eq_card_family` equates the `Nat.card` of
+  selected occurrences and supplied summands satisfying `P`. This function returns zero on
+  infinite types. `AlgebraicFamily.exists_equiv_support_of_iso_of_iso` gives a support-preserving
+  bijection. `positiveScalarOccurrence_card_eq_card_family` equates the `Nat.card` of selected
+  positive-width occurrences at `p` and of supplied summands with support `Cut.support p.1 p.2`
+  containing two parameters `s < t`. The selected fibre is finite by
+  `PositiveScalarOccurrence.finite`. `positiveScalarOccurrence_card_eq_of_iso` equates the counts
+  at each exact decorated cut pair for naturally isomorphic pointwise finite-dimensional real
+  modules over a field.
+
+- Migration (#1440): `positiveScalarOccurrence_card_eq_of_iso` is in
+  `TDA.Persistence.ScalarOccurrencePresentation` and takes no left-boundedness hypothesis;
+  callers drop the argument `hL`. `RectangleMeasure.persistenceTailMeasureValue_self` is in
+  `TDA.Persistence.PersistenceMeasureEssential`, takes `hac : a ≤ c` instead of `a < c`, and
+  needs no finite-dimensional fibres. `PositiveScalarOccurrence.finite` is in
+  `TDA.Persistence.PositiveScalarOccurrences`.
+
+- `LeftBoundedMultiplicityExamples.constant_not_isLeftBounded` shows that the constant scalar
+  module on the whole real line is not left bounded, and `constant_multiplicity_ne_card` gives a
+  decorated cut pair at which its canonical finite-birth multiplicity differs from the number of
+  positive-width occurrences of its selected scalar decomposition.
+  `FiniteConstructibleExamples.twisted_nonidentity_positiveOccurrence_card_eq` shows that
+  `stepModule` and `twistedStep`, which are related by a nonidentity natural isomorphism, have
+  equally many positive-width occurrences of their selected scalar decompositions at every exact
+  decorated cut pair, with a positive count at some pair.
+
+- For pointwise finite-dimensional real modules,
+  `persistenceMeasureValue_eq_card_scalarRectangle` counts the occurrences of the selected
+  scalar decomposition in a strict decorated rectangle, and `scalarRectangle_finite` proves
+  that set of occurrences finite for `b ≤ c`. Given `b < c` and `p ∈ rectangleCell a b c d`,
+  `moduleDiagramMultiplicity_eq_card_positiveScalarOccurrence` identifies the canonical
+  multiplicity with the cardinality of its positive-width occurrence fibre.
+
+- `PositiveScalarWidth` identifies selected scalar occurrences whose supports contain real
+  parameters `s < t`. `PositiveScalarOccurrence` selects these occurrences at an exact
+  decorated cut pair and retains their basis indices. For pointwise finite-dimensional real
+  modules, `positiveScalarOccurrence_finite` proves each exact fibre finite,
+  `PositiveScalarOccurrence.finite` is its `Finite` instance, and
+  `positiveScalarOccurrences_countable` proves countability of the whole positive-width family.
+  `not_positiveScalarWidth_of_subsingleton_support` excludes singleton supports.
+  `scalarCrossing M s t` is the set of selected scalar occurrences whose support contains both
+  `s` and `t`; `mem_scalarCrossing` is its membership lemma and `scalarCrossing_finite` proves
+  it finite. `multiset_filter_map_card_eq_ncard` counts a filtered multiset image of a finite
+  set by `Set.ncard`.
+
+- For pointwise finite-dimensional real modules,
+  `persistenceTailMeasureValue_eq_ncard_scalarBirthStrip` counts selected scalar occurrences
+  in a finite-target tail rectangle, and `scalarBirthStrip_finite` proves that set of
+  occurrences finite. For every real persistence module over a field,
+  `persistenceTailMeasureValue_self` gives zero for equal birth edges.
+  For a pointwise finite-dimensional real module over a field, any birth edges `a, b` and any
+  starting target `c₀`, `scalarTail_eventually_eq_infiniteDeaths` gives `C ≥ c₀` such that at
+  every `c ≥ C` the survivors are exactly the selected occurrences with birth cut in `cutCell a b`
+  and death cut `infinityCut`. This set is finite by
+  `essentialScalarBirthStrip_finite`. For `a ≤ b`, `essentialMeasureValue_eq_essentialScalarCount`
+  identifies its size with the canonical essential strip content. For `ℓ ∈ cutCell a b`,
+  `moduleEssentialMultiplicity_eq_card_occurrences` identifies the canonical essential
+  multiplicity at `ℓ` with `Nat.card (PositiveScalarOccurrence M (ℓ, infinityCut))`. The
+  q-tameness proof in that multiplicity is `PModule.qTame_of_finiteDimensional M …`.
+
+- `Graph.cayleyTree_count` counts labelled simple trees on `Fin k` for `k ≥ 1`,
+  using the word equivalence `cayleyPruferEquiv` for two or more vertices.
+  `cayleyTree_count_finset` transports the count to any chosen vertex finset.
+  `completeGraphEdgeSetEquiv` identifies all subsets of complete-graph edges with spanning graphs.
+  `cayleyTree_completeGraphEdgeSet_count` counts those that are trees.
+  `completeGraphEdgeSetEquiv_apply` and `mem_completeGraphEdgeSetEquiv_symm` describe both maps.
+  `cayleyTree_count_one`,
+  `cayleyTree_count_two`, `cayleyTree_count_three` and `cayleyTree_count_four` give
+  the first four counts, 1, 1, 3 and 16.
+
+- `finiteUpsetSupport` and `finiteUpsetModule` define the upper set and its indicator module for
+  finite indexed families over a ring. The pair cost `finiteUpsetPairCost` is zero in dimension
+  zero. The directed max-min cost `directedFiniteUpsetCost` takes two nonempty generator
+  families, in any dimension. Over a field, `finiteUpsetCoordinateInterleaving_iff`
+  characterizes interleavings of their indicator modules by the maximum of the directed costs
+  in the two directions.
+  `finiteUpsetPairCost_le_iff`, `directedFiniteUpsetCost_le_iff`,
+  `finiteUpsetInterleavingBound_le_iff_supports`, `mem_finiteUpsetSupport_iff` and
+  `mem_shiftedFiniteUpsetSupport_iff` characterize the finite support and cost inequalities.
+  Applying `finiteUpsetCoordinateInterleaving_iff` at the bound gives an interleaving, and
+  `coordinateInterleavingDistance_finiteUpsetModule_eq` proves the extended distance equals the
+  bound. The two-birth fixture has directed costs `0` and `2`. Its checks are
+  `twoBirths_directed_costs`, `twoBirths_interleave_at_two`, `twoBirths_do_not_interleave_at_zero`
+  and `twoBirths_distance_is_two`. Two nonempty presentations of different sizes in dimension zero
+  have zero directed costs and distance, and interleave at radius zero.
+
+- `TDA.Topology.DirectionalLowerStar` defines closed geometric lower-star subcomplexes for
+  linear height functions, including tied vertices. `mem_labelSubcomplex_iff`,
+  `faceHeight_le_iff` and `mem_complex_iff` characterize the closed faces; `range_barycentricMap`
+  states that the image of the barycentric map equals the geometric support.
+  For complexes with finitely many vertices and Hausdorff geometric support,
+  `lowerStarRealizationHomotopyEquiv` compares each lower-star realization with the geometric
+  sublevel, and
+  `lowerStarRealizationHomotopyEquiv_toFun_eq_inclusion` identifies its forward map with the
+  inclusion. `lowerStarHomologyComparison` and `lowerStarHomologyComparison_hom` give the natural
+  singular homology isomorphism for a coefficient object in any category meeting the singular
+  homology functor's hypotheses. The unit-square theorem `unitSquare_xPlusY_thresholdOne` checks
+  that the two diagonal lower-star carriers differ while their geometric sublevels agree;
+  `unitSquare_vertices_finite` records the finite vertex sets, and
+  `unitSquare_integerDegreeZeroComparison_maps` checks the degree-zero comparison maps over `ℤ`.
+
+- `Graph.homologyComponentEquiv` identifies degree-zero homology of a finite graph complex
+  with the free module on connected components, and `homologyComponentEquiv_vertex` gives the
+  image of each vertex class. `finrank_homology_eq_natCard_connectedComponent` identifies the
+  H₀ dimension with `Nat.card G.ConnectedComponent`. `complex_eq_mathlib_ofSimpleGraph` relates
+  the graph complex to Mathlib, and `edge_pair_mem` constructs a face from an adjacency.
+  `cycleIncl_zero_bijective` gives the degree-zero cycle inclusion bijection when the source
+  contains every ambient singleton face.
+  `edgeSetWeightFilter` puts vertices at zero and edges at their nonnegative weights;
+  `thresholdGraph_complex_eq_sublevel` identifies its nonnegative sublevels with threshold
+  graphs. The edge-face API includes endpoint pairs. `TDA.Simplicial.vertexChain`,
+  `TDA.Simplicial.edgeEnds`, `TDA.Simplicial.signed_boundary_edge` and
+  `TDA.Simplicial.signed_path_boundary` give vertex chains, ordered endpoints, edge boundaries
+  and path differences. `GraphH0Examples.twoVertexThreshold_example` checks a unit-weight edge
+  insertion and the resulting H₀ image rank.
+
+- `SimpleGraph.IsAcyclic.card_edgeSet_add_card_connectedComponent` counts the edges and
+  components of a forest on a finite vertex type. `TDA.Simplicial.Graph.acceptedGraph` represents
+  a finite edge set without requiring a finite vertex type, with adjacency, subgraph-inclusion,
+  edge-set and edge-count results in `TDA.Simplicial.Graph.acceptedGraph_adj_iff`,
+  `TDA.Simplicial.Graph.acceptedGraph_mono`, `TDA.Simplicial.Graph.acceptedGraph_le`,
+  `TDA.Simplicial.Graph.acceptedGraph_edgeSet`, and
+  `TDA.Simplicial.Graph.acceptedGraph_card_edgeSet`. The `kruskalAccepted` and `kruskalGraph`
+  constructions accept edges in nondecreasing weight order, with equal weights ordered by edge
+  position in the chosen finite enumeration. The resulting graph is acyclic and preserves
+  reachability, so it is connected exactly when the input is connected. For every
+  threshold, the accepted low-weight edge count plus the threshold graph's component count
+  equals the vertex count, including tied weights. For a finite ordered vertex type and field
+  coefficients, `edgeSetWeightFilter G w hw` with nonnegative weights gives an H₀ sublevel map
+  from `t` to `s` whose rank equals the component count at `s` when `0 ≤ t ≤ s`.
+  `TDA.Simplicial.Graph.weightThresholdGraph_adj_iff`,
+  `TDA.Simplicial.Graph.weightThresholdGraph_mono`,
+  `TDA.Simplicial.Graph.weightThresholdGraph_eq_acceptedGraph_filter`,
+  `TDA.Simplicial.Graph.kruskalGraph_isAcyclic`,
+  `TDA.Simplicial.Graph.kruskalGraph_reachable_iff`,
+  `TDA.Simplicial.Graph.kruskalGraph_connected`,
+  `TDA.Simplicial.Graph.kruskalAccepted_filter_card_add_threshold_component_card`,
+  `TDA.Simplicial.Graph.weightThresholdGraph_eq_thresholdGraph`,
+  `TDA.Simplicial.Graph.weightThresholdGraph_complex_eq_sublevel`,
+  `TDA.Simplicial.Graph.thresholdSublevelH0Rank_eq_card`, and
+  `TDA.Simplicial.Graph.edgeSetWeightFilter_sublevelH0Rank_eq_card` state these graph and
+  homology correspondences.
+
+- For finite connected graphs with nonnegative edge weights and field coefficients,
+  `kruskalAccepted_card` counts the accepted spanning-tree edges, and
+  `connectedComponentNatCardEqOne` gives the component count of a connected graph.
+  `kruskalThreshold_component_count` gives the threshold component count from
+  accepted edges above the threshold, and `kruskalThreshold_component_count_drop_at_weight`
+  equates the component-count drop across a gap-free threshold pair with the number
+  of accepted edges at that weight. `kruskalH0Barcode` defines the predicted ordinary H₀
+  diagram, and `kruskalH0Barcode_finitePart` gives its finite-point multiset.
+  `dgm_edgeSetWeightFilter_eq_kruskalH0Barcode` identifies ordinary H₀ as one essential class
+  and finite bars at positive accepted Kruskal edge weights, retaining multiplicity; the
+  diagram, total-persistence, triangle, and zero-weight theorems accept a caller's
+  graph-complex face enumeration.
+  Zero-weight edges add no finite bars. `totalPersistence_one_eq_kruskalAccepted_weight` sums the
+  finite bar lengths as the accepted edge-weight sum. `spanningTreeWeight` defines a tree's
+  weight, and `spanningTreeWeight_eq_edgeFinset_sum` gives its edge-sum formula
+  for a subgraph using the caller's `Fintype T.edgeSet` instance.
+  `kruskalGraph_le` states subgraph inclusion, and
+  `kruskalGraph_weight_eq_accepted_sum` computes Kruskal's tree weight from its accepted
+  edges. `kruskalGraph_weight_le` proves minimality among spanning trees;
+  `kruskalGraph_isMinimumSpanningTree` packages the result.
+  `totalPersistence_one_eq_mst_weight` identifies the finite H₀ lifetime sum with the
+  minimum spanning tree weight, and `totalPersistence_one_le_spanningTreeWeight` bounds it
+  by every spanning-tree weight. `triangle_edge_weights`, `triangleWeight_nonneg` and
+  `triangle_1_1_2` state the triangle data and tied-weight result;
+  `zeroWeight_edges_produce_no_finite_bar` states the zero-weight fixture.
+  `TDA.Persistence.Internal.bottomMapRank_zero` and
+  `TDA.Persistence.Internal.incl_rank_congr` share zero-source and equal-endpoint
+  homology-map rank calculations within the library. `Internal.finitePart_add` and
+  `Internal.finitePart_top_singleton` share finite-part multiset calculations.
+
+- For finite simple graphs on a nonempty vertex type, `componentCountContribution` gives
+  the number of components minus one for each spanning edge subset. The polynomial
+  `componentCountPolynomial` weights these contributions by $p^{|A|}(1-p)^{m-|A|}$,
+  and `componentCountPolynomial_eval` gives the real evaluation formula.
+  `componentCountPolynomial_eval_of_fintype` uses the caller's edge enumeration in the sum.
+  `componentCountPolynomial_integral_eq_oracle` gives its integral over $[0,1]$ as the real
+  cast of `componentCountOracle`, using the coefficient integral `integral_pow_mul_one_sub_pow`.
+  `componentCountLayerTotal` sums the contributions within each edge-count layer.
+  `componentCountLayerMean` divides by the layer size, and
+  `componentCountOracle_eq_sum_layerMeans` averages those means.
+  `componentCountOracle_of_card_edgeSet_eq_zero` gives $|V|-1$
+  when the graph has no edges. The complete-graph theorems
+  `componentCountOracle_completeGraph_fin_one`, `componentCountOracle_completeGraph_fin_two`
+  and `componentCountOracle_completeGraph_fin_three` give $0$, $1/2$ and $3/4$.
+
+- `uniformWeightMeasure` is the law of independent uniform $[0,1]$ weights on a finite index
+  type: the product of Lebesgue measure restricted to $[0,1]$, a probability measure
+  (`uniformWeightMeasure_isProbabilityMeasure`) with box masses `uniformWeightMeasure_pi`,
+  cube mass `uniformWeightMeasure_cube` and almost sure cube membership
+  `ae_uniformWeightMeasure_mem_Icc`. `thresholdEdgePattern` collects the indices of weight at
+  most a threshold (`mem_thresholdEdgePattern`); its level events are measurable
+  (`measurableSet_thresholdEdgePattern_prod`, `measurableSet_thresholdEdgePattern`), meet the
+  cube in a rectangle (`thresholdEdgePattern_eq_inter_cube`) and have probability
+  $p^{|A|}(1-p)^{|E|-|A|}$ for $p ∈ [0,1]$ (`uniformWeightMeasure_thresholdEdgePattern`,
+  `uniformWeightMeasure_real_thresholdEdgePattern`).
+  `thresholdComponentExcess` is the number of connected components of a weight-threshold graph
+  minus one, with bounds `thresholdComponentExcess_nonneg` and `thresholdComponentExcess_le`.
+  `intervalIntegral_zero_one_ite_lt` integrates a strict indicator over $[0,1]$, and
+  `intervalIntegral_thresholdComponentExcess_eq_mst_weight` integrates the excess of a connected
+  graph with weights in $[0,1]$ to Kruskal's minimum spanning tree weight.
+  `weightThresholdGraph_eq_acceptedGraph_thresholdEdgePattern` and
+  `thresholdComponentExcess_eq_componentCountContribution` express the threshold graph and its
+  excess through the threshold edge pattern; `measurable_thresholdComponentExcess` and
+  `integrable_thresholdComponentExcess` give joint measurability and integrability.
+  `intervalIntegrable_integral_thresholdComponentExcess` gives interval integrability of the
+  expected excess under the uniform edge-weight law for every $0 ≤ a ≤ b ≤ 1$ on a finite,
+  nonempty vertex type with a finite edge enumeration.
+  `integral_thresholdComponentExcess_eq_eval_componentCountPolynomial` gives the expectation at
+  a fixed threshold in $[0,1]$. For a connected finite graph with independent uniform $[0,1]$ edge
+  weights, `integral_mst_weight_eq_integral_thresholdComponentExcess` writes the expected
+  minimum spanning tree weight as the integral over $p ∈ [0,1]$ of the expected threshold
+  component excess, and `integral_mst_weight_eq_componentCountOracle` identifies it with the
+  real cast of `componentCountOracle`.
+  `integral_totalPersistence_one_eq_componentCountOracle` identifies the expected sum of
+  finite H₀ lifetimes on the weights clamped to $[0,1]$ by `clampUnitWeight` with the same cast
+  (`clampUnitWeight_nonneg`, `clampUnitWeight_le_one`, `clampUnitWeight_eq_self`,
+  `ae_clampUnitWeight_eq_self`); `integrable_mst_weight` and `integrable_totalPersistence_one`
+  give integrability. The H₀ expectation theorems use caller-supplied
+  `Fintype G.edgeSet` and `Fintype (TotalFace (complex G))` instances. The two oracle
+  equalities derive vertex nonemptiness from connectivity.
+  The complete-graph theorems `integral_mst_weight_completeGraph_fin_one`,
+  `integral_mst_weight_completeGraph_fin_two`, `integral_mst_weight_completeGraph_fin_three`,
+  `integral_totalPersistence_one_completeGraph_fin_one`,
+  `integral_totalPersistence_one_completeGraph_fin_two` and
+  `integral_totalPersistence_one_completeGraph_fin_three` give $0$, $1/2$ and $3/4$.
+
+- In positional `@` applications of `integral_mst_weight_eq_componentCountOracle`,
+  `integral_totalPersistence_one_eq_componentCountOracle` and
+  `integral_thresholdComponentExcess_top_div_card_mem_Icc`, drop the `Nonempty V` argument.
+  The first two use the connectedness proof. The third derives positive cardinality from
+  $40 ≤ np$ and $p ∈ [0,1]$.
+
+- Under `uniformWeightMeasure E`, the law of independent uniform $[0,1]$ weights on a finite
+  index type `E`, and for $p ∈ [0,1]$ (endpoints included),
+  `uniformWeightMeasure_real_thresholdEdgePattern_cylinder` gives probability
+  $p^{|F_1|}(1-p)^{|F_0|}$ to the event that every coordinate of a finset $F_1$ is $≤ p$ and
+  every coordinate of a disjoint finset $F_0$ is $> p$, the other coordinates being
+  unrestricted. For the `≤`-threshold pattern `thresholdEdgePattern ω p` and every real $p$,
+  `measurableSet_thresholdEdgePattern_mem` makes every set of patterns a measurable event,
+  `integrable_comp_thresholdEdgePattern` makes every real function of the pattern integrable,
+  and `integral_card_filter_thresholdEdgePattern` writes the expected number of indices of a
+  finite family whose pattern predicate holds as the sum of the probabilities; for
+  $p ∈ [0,1]$, `integral_comp_thresholdEdgePattern` writes the expectation of a function of
+  the pattern as the sum over patterns $A$ of its value times $p^{|A|}(1-p)^{|E|-|A|}$.
+  For a simple graph `H`, `componentCountOfSize H k` is the number of connected components
+  with exactly $k$ vertices and `treeComponentCountOfSize H k` the number of those whose
+  induced graph is a tree. On a finite vertex type with $n$ vertices,
+  `treeComponentCountOfSize_le_componentCountOfSize` compares the two,
+  `componentCountOfSize_zero` and `componentCountOfSize_eq_zero_of_lt` give zero for $k = 0$
+  and $k > n$, `card_connectedComponent_eq_sum_componentCountOfSize` writes the number of
+  connected components as the sum of `componentCountOfSize H k` over $1 ≤ k ≤ n$, and
+  `sum_mul_componentCountOfSize` gives $n$ as the sum of $k$ times that count.
+  `exists_connectedComponent_supp_eq_iff` characterizes the vertex sets of connected
+  components as the sets whose induced graph is connected and which no edge leaves, and
+  `exists_connectedComponent_supp_eq_and_isTree_iff` does the same for components whose
+  induced graph is a tree; on a finite vertex type,
+  `ncard_connectedComponent_supp_eq_card_filter`, `componentCountOfSize_eq_card_filter` and
+  `treeComponentCountOfSize_eq_card_filter` count such components through $k$-element vertex
+  finsets.
+  Let the edges of the complete graph `⊤ : SimpleGraph V` on a finite vertex type with $n$
+  vertices have the law `uniformWeightMeasure (⊤ : SimpleGraph V).edgeSet` on the actual edge
+  subtype, with the caller's `Fintype` instance, and let `weightThresholdGraph ⊤ ω p` keep all
+  vertices and the edges of weight $≤ p$. For $k ≥ 1$ and $p ∈ [0,1]$ (endpoints included),
+  `integral_treeComponentCountOfSize_weightThresholdGraph_top` identifies the expectation of
+  `treeComponentCountOfSize (weightThresholdGraph ⊤ ω p) k`, the number of connected
+  components with exactly $k$ vertices whose induced graph is a tree, with
+  `expectedTreeComponentCount n k p`, that is
+  $\binom{n}{k} k^{k-2} p^{k-1} (1-p)^{b}$ with $b$ = `treeComponentAbsentEdgeCount n k`
+  $= k(n-k) + (\binom{k}{2} - (k-1))$ in natural numbers. At $k = 0$ the polynomial is $1$
+  and the tree-component count is $0$. For a set `S` of $k ≥ 1$ vertices,
+  `uniformWeightMeasure_real_isTree_induce_weightThresholdGraph_top` gives probability
+  $k^{k-2} p^{k-1} (1-p)^{b}$ to the event that the threshold graph induces a tree on `S` and
+  has no edge leaving `S`, and `uniformWeightMeasure_real_exists_treeComponent_supp_eq` gives
+  the same probability to the event that `S` is the vertex set of a connected component whose
+  induced graph is a tree; for an edge set `B` of the complete graph on the vertices of `S`,
+  `uniformWeightMeasure_real_restrictEdgePattern_eq` gives probability
+  $p^{|B|}(1-p)^{\binom{|S|}{2}-|B|+|S|(n-|S|)}$ to the event that the edges of weight $≤ p$
+  with both endpoints in `S` are exactly those of `B` and no edge of weight $≤ p$ has exactly
+  one endpoint in `S`. The edge bookkeeping for a finset `S` of vertices is
+  `completeGraphEdgeEmbedding`, `completeGraphEdgeEmbedding_val`, `restrictEdgePattern`,
+  `mem_restrictEdgePattern`, `restrictEdgePattern_eq_iff`, `induce_acceptedGraph_top`,
+  `completeGraphCrossEdges`, `mem_completeGraphCrossEdges`, `card_completeGraphCrossEdges`,
+  `disjoint_completeGraphCrossEdges_iff`, `disjoint_map_completeGraphEdgeEmbedding_crossEdges`,
+  `natCard_edgeSet_top_coe` and `card_of_isTree_acceptedGraph_top`.
+  For all natural numbers $n$ and $k$, `intervalIntegral_expectedTreeComponentCount`
+  integrates $p ↦$ `expectedTreeComponentCount n k p` over $[0,1]$ to
+  `integratedTreeComponentCount n k` $= \binom{n}{k} k^{k-2} (k-1)!\, b!/(b+k)!$, and for each
+  fixed $k ≥ 1$, `tendsto_integratedTreeComponentCount` proves that
+  `integratedTreeComponentCount n k` tends to $1/k^3$ as $n → ∞$. `pred_le_choose_two` gives
+  $k - 1 ≤ \binom{k}{2}$; `treeComponentAbsentEdgeCount_one`,
+  `expectedTreeComponentCount_one` and `integratedTreeComponentCount_one` (the last for
+  $n ≥ 1$) evaluate the three quantities at $k = 1$, `treeComponentAbsentEdgeCount_self`,
+  `expectedTreeComponentCount_self` and `integratedTreeComponentCount_self` at $k = n$, and
+  `expectedTreeComponentCount_one_one` gives the value $1$ at $n = k = 1$;
+  `expectedTreeComponentCount_eq_zero_of_lt` and `integratedTreeComponentCount_eq_zero_of_lt`
+  give zero for $n < k$; `expectedTreeComponentCount_nonneg` (for $p ∈ [0,1]$),
+  `integratedTreeComponentCount_nonneg` and `continuous_expectedTreeComponentCount` give
+  nonnegativity and continuity in $p$. `integratedTreeComponentCount_one_one`,
+  `integratedTreeComponentCount_two_one`, `integratedTreeComponentCount_two_two`,
+  `integratedTreeComponentCount_three_one`, `integratedTreeComponentCount_three_two` and
+  `integratedTreeComponentCount_three_three` give the values $1$; $1$, $1/2$; $1$, $1/4$,
+  $1/4$ of `integratedTreeComponentCount n k` at $(n,k) = (1,1)$; $(2,1)$, $(2,2)$; $(3,1)$,
+  $(3,2)$, $(3,3)$. On the complete graphs on one, two, two and three vertices and for
+  $k = 1, 2, 1, 3$, `integral_treeComponentCountOfSize_one_completeGraph_fin_one`,
+  `integral_treeComponentCountOfSize_two_completeGraph_fin_two`,
+  `integral_treeComponentCountOfSize_one_completeGraph_fin_two` and
+  `integral_treeComponentCountOfSize_three_completeGraph_fin_three` evaluate the expected
+  number of $k$-vertex tree components of the threshold graph at $p ∈ [0,1]$ to $1$, $p$,
+  $2(1-p)$ and $3p^2(1-p)$.
+
+- For a simple graph `H`, `nonTreeComponentCountOfSize H k` is the number of connected
+  components with exactly $k$ vertices whose induced graph is not a tree
+  (`componentCountOfSize_eq_treeComponentCountOfSize_add`,
+  `nonTreeComponentCountOfSize_eq_card_filter`, on a finite vertex type). On a finite vertex
+  type with $n$ vertices and for every natural number $K$,
+  `card_connectedComponent_eq_sum_Icc_add_sum_Ioc` splits the number of connected components
+  at size $K$, `succ_mul_sum_Ioc_componentCountOfSize_le` and
+  `sum_Ioc_componentCountOfSize_le_div` bound the number of components with more than $K$
+  vertices by $n/(K+1)$, `sum_componentCountOfSize_of_card_lt_two_mul_le_one` states that at
+  most one component has more than $n/2$ vertices, and
+  `card_connectedComponent_le_one_add_sum` bounds the number of components by one plus the
+  number of components with at most $n/2$ vertices.
+  Let the edges of the complete graph `⊤ : SimpleGraph V` on a finite vertex type with $n$
+  vertices have the law `uniformWeightMeasure (⊤ : SimpleGraph V).edgeSet` on the actual edge
+  subtype, with the caller's `Fintype` instance, let `weightThresholdGraph ⊤ ω p` keep all
+  vertices and the edges of weight $≤ p$, and let $p ∈ [0,1]$, endpoints included. For a set
+  `S` of $k ≥ 1$ vertices,
+  `uniformWeightMeasure_real_connected_induce_weightThresholdGraph_top_le` bounds by
+  $k^{k-2} p^{k-1} (1-p)^{k(n-k)}$ the probability that the threshold graph induces a
+  connected graph on `S` and has no edge leaving `S`; for a set `S` of $k$ vertices,
+  `uniformWeightMeasure_real_connected_not_isTree_induce_weightThresholdGraph_top_le` bounds
+  by $\binom{\binom{k}{2}}{k} p^k$ the probability that it induces on `S` a connected graph
+  that is not a tree (`val_mem_edgeSet_acceptedGraph_top_iff`).
+  `integral_componentCountOfSize_weightThresholdGraph_top_le` bounds the expected number of
+  connected components with exactly $k ≥ 1$ vertices by
+  $\binom{n}{k} k^{k-2} p^{k-1} (1-p)^{k(n-k)}$, and
+  `integral_nonTreeComponentCountOfSize_weightThresholdGraph_top_le` bounds the expected
+  number of components with exactly $k$ vertices whose induced graph is not a tree by
+  $\binom{n}{k}\binom{\binom{k}{2}}{k} p^k$, for every $k$. For the expected threshold
+  component excess $h(p)$ (expected number of connected components minus one) and
+  $T_{n,k}(p)$ = `expectedTreeComponentCount n k p`:
+  `abs_integral_thresholdComponentExcess_top_sub_sum_le` gives
+  $|h(p) - \sum_{k=1}^{K} T_{n,k}(p)| ≤ 1 + n/(K+1) + \sum_{k=1}^{K}
+  \binom{n}{k}\binom{\binom{k}{2}}{k} p^k$ for every natural number $K$
+  (`neg_one_le_integral_thresholdComponentExcess_top_sub_sum` and
+  `integral_thresholdComponentExcess_top_sub_sum_le` are the lower bound $-1$ and the upper
+  bound with $-1$ kept), `abs_integral_thresholdComponentExcess_top_sub_sum_card_le` gives the
+  same bound for $|h(p) - \sum_{k=1}^{n} T_{n,k}(p)|$,
+  `sum_Ioc_expectedTreeComponentCount_le` gives $\sum_{K<k≤n} T_{n,k}(p) ≤ n/(K+1)$ for all
+  natural numbers $n$ and $K$, and `integral_thresholdComponentExcess_top_le_sum` gives
+  $h(p) ≤ \sum_{1≤k,\,2k≤n} \binom{n}{k} k^{k-2} p^{k-1} (1-p)^{k(n-k)}$.
+  `integrable_comp_weightThresholdGraph` (every real function of the threshold graph of a
+  graph with a finite edge type is integrable, for every real $p$) and
+  `integral_thresholdComponentExcess_nonneg` (nonempty finite vertex type, every real $p$)
+  hold for every simple graph.
+  With $C(A,K)$ = `nonTreeComponentConstant A K`
+  $= \sum_{k=1}^{K} \binom{\binom{k}{2}}{k} A^k/k!$ (`nonTreeComponentConstant_nonneg` for
+  $A ≥ 0$): `abs_integral_thresholdComponentExcess_top_sub_sum_le_of_mul_le` gives
+  $|h(p) - \sum_{k=1}^{K} T_{n,k}(p)| ≤ 1 + n/(K+1) + C(A,K)$ for $p ∈ [0,1]$ and $np ≤ A$,
+  `abs_integral_thresholdComponentExcess_top_sub_sum_card_le_of_mul_le` gives the same bound
+  for $|h(p) - \sum_{k=1}^{n} T_{n,k}(p)|$,
+  and `integral_thresholdComponentExcess_top_le_exp` gives $h(p) ≤ 2e\,n\,e^{-np/3}$ for
+  $p ∈ [0,1]$ and $np ≥ 40$; `sum_expectedTreeComponentCount_le_exp` gives the same bound
+  for $\sum_{k=1}^{n} T_{n,k}(p)$, for every natural number $n$, $p ∈ [0,1]$ and $np ≥ 40$.
+  Their forms divided by $n$ in the rescaled
+  threshold $x = np$ are `abs_integral_thresholdComponentExcess_top_sub_sum_div_card_le`
+  ($1/n + 1/(K+1) + C(A,K)/n$, nonempty vertex type, $x ≤ A$),
+  `integral_thresholdComponentExcess_top_div_card_mem_Icc` ($h(p)/n ∈ [0, 2e\,e^{-x/3}]$,
+  $x ≥ 40$, which forces $n > 0$) and `sum_expectedTreeComponentCount_div_mem_Icc`
+  ($\sum_{k=1}^{n} T_{n,k}(p)/n$ in the same interval, every natural number $n$, $x ≥ 40$).
+  `integral_thresholdComponentExcess_top_sub_sum_eq` is the exact decomposition:
+  $h(p) - \sum_{k=1}^{K} T_{n,k}(p)$ equals the expected number of components with at most
+  $K$ vertices whose induced graph is not a tree, plus the expected number of components with
+  more than $K$ vertices, minus one, for $p ∈ [0,1]$ and every natural number $K$. The supporting
+  elementary estimates are `choose_mul_pow_le_pow_div_factorial`
+  ($\binom{n}{k} p^k ≤ (np)^k/k!$, $p ≥ 0$),
+  `sum_choose_mul_choose_mul_pow_le_nonTreeComponentConstant` ($p ≥ 0$, $np ≤ A$),
+  `mul_le_three_mul_treeComponentAbsentEdgeCount` ($kn ≤ 3b$ for $n ≥ 9$, $1 ≤ k ≤ n$, $b$ =
+  `treeComponentAbsentEdgeCount n k`), `mul_le_three_mul_mul_sub` ($kn ≤ 3k(n-k)$ for
+  $2k ≤ n$), `treeCount_div_factorial_le_exp` ($k^{k-2}/k! ≤ e^k$ for every natural $k$),
+  `exp_one_mul_mul_exp_neg_div_three_le_half` ($e\,x\,e^{-x/3} ≤ 1/2$ for
+  $x ≥ 40$), `choose_mul_treeCount_mul_pow_mul_one_sub_pow_le`
+  ($\binom{n}{k} k^{k-2} p^{k-1}(1-p)^m ≤ n\,e\,e^{-np/3}(e\,np\,e^{-np/3})^{k-1}$ for
+  $k ≥ 1$, $kn ≤ 3m$, $p ∈ [0,1]$), `sum_Icc_geometric_exp_le` ($np ≥ 40$),
+  `sum_filter_choose_mul_treeCount_mul_pow_le_exp` ($p ∈ [0,1]$, $np ≥ 40$, every $n$) and
+  `intervalIntegral_exp_tail_le`
+  ($\int_a^1 2e\,n\,e^{-np/3}\,dp ≤ 6e\,e^{-na/3}$ for every natural $n$ and real $a$).
+  `natCard_edgeSet_top` counts the $\binom{|W|}{2}$ edges of the complete graph on any finite
+  type `W`. `nonTreeComponentConstant_two` and `nonTreeComponentConstant_three` give
+  $C(A,2) = 0$ and $C(A,3) = A^3/6$ for every real $A$, and
+  `integral_thresholdComponentExcess_completeGraph_fin_two_sub_sum` shows that the lower bound
+  $-1$ is attained on the complete graph on two vertices:
+  $h(p) - (T_{2,1}(p) + T_{2,2}(p)) = -1$ for every $p ∈ [0,1]$.
+
+- **The ζ(3) limit for the complete graph.** Let each edge of the complete graph on $n$
+  vertices carry an independent uniform $[0,1]$ weight: the weights have the law
+  `uniformWeightMeasure (⊤ : SimpleGraph (Fin n)).edgeSet` on the actual edge subtype, with the
+  caller's `Fintype` instances for every $n$. `tendsto_integral_mst_weight_completeGraph`
+  proves that the expectation of `spanningTreeWeight ⊤ ω (kruskalGraph ⊤ ω)`, the weight of
+  Kruskal's minimum spanning tree, tends as $n → ∞$ to the real number
+  `∑' k : ℕ, 1 / ((k : ℝ) + 1) ^ 3`, that is $\sum_{k ≥ 1} 1/k^3 = ζ(3)$ with the index
+  shifted to start at $0$; `tendsto_integral_totalPersistence_one_completeGraph` proves the
+  same limit for the expectation of
+  `Diagram.totalPersistence 1 (dgm k (edgeSetWeightFilter ⊤ (clampUnitWeight ω) _) 0)`, the
+  sum of the finite H₀ lifetimes of the edge-weight filtration of the complete graph, with
+  all vertices born at zero, on the weights clamped to $[0,1]$, over a field `k : Type` (a
+  field in the universe of the vertex types `Fin n`), with the caller's `Fintype` instances
+  on the faces of the graph complexes. Both sequences are indexed
+  by the number $n$ of vertices; the term at $n = 0$ does not affect the limit, and the terms
+  for $n ≥ 1$ are `(componentCountOracle ⊤ : ℝ)`;
+  `tendsto_componentCountOracle_completeGraph` proves that
+  `(componentCountOracle (⊤ : SimpleGraph (Fin (n + 1))) : ℝ)` tends to the same series value.
+  `summable_one_div_succ_pow_three` proves that the series is summable,
+  `sum_Icc_one_div_pow_three_eq_sum_range` identifies $\sum_{k=1}^{K} 1/k^3$ with its $K$-th
+  partial sum, `tsum_one_div_succ_pow_three_eq_riemannZeta` identifies the coercion of its
+  sum to `ℂ` with `riemannZeta 3`, and `tsum_one_div_succ_pow_three_eq_re_riemannZeta`
+  identifies the sum with `(riemannZeta 3).re`;
+  `tendsto_integral_mst_weight_completeGraph_riemannZeta` states the first limit and
+  `tendsto_integral_totalPersistence_one_completeGraph_riemannZeta`, which again takes a
+  field `k : Type`, the second, for the same law, observables and indexing, with that value.
+  With $I_{n,k}$ = `integratedTreeComponentCount n k` and $C(A,K)$ =
+  `nonTreeComponentConstant A K`, for a natural number $n$, a real $A$ with $40 ≤ A ≤ n$ and
+  every natural number $K$: `sum_Ioc_integratedTreeComponentCount_le` gives
+  $\sum_{K<k≤n} I_{n,k} ≤ A/(K+1) + 6e\,e^{-A/3}$;
+  on a nonempty finite vertex type with $n$ vertices,
+  `abs_componentCountOracle_top_sub_sum_integratedTreeComponentCount_le` gives
+  $|$`componentCountOracle ⊤`$ - \sum_{k=1}^{n} I_{n,k}| ≤ A(1 + C(A,K))/n + A/(K+1) +
+  6e\,e^{-A/3}$, and
+  `abs_componentCountOracle_top_sub_sum_Icc_integratedTreeComponentCount_le` gives
+  $|$`componentCountOracle ⊤`$ - \sum_{k=1}^{K} I_{n,k}| ≤ A(1 + C(A,K))/n + 2A/(K+1) +
+  12e\,e^{-A/3}$. On a nonempty finite vertex type with $n$ vertices and with the caller's
+  `Fintype` instance on the edge subtype,
+  `componentCountOracle_top_sub_sum_eq_intervalIntegral_nonTree` identifies
+  `componentCountOracle ⊤` minus $\sum_{k=1}^{n} I_{n,k}$ with the integral over $p ∈ [0,1]$
+  of the expected number, under independent uniform $[0,1]$ edge weights, of connected
+  components of the threshold graph (edges of weight $≤ p$) whose induced graph is not a
+  tree, minus one;
+  `tendsto_componentCountOracle_completeGraph_sub_sum_integratedTreeComponentCount` proves
+  that this quantity tends to $0$ along `Fin (n + 1)`,
+  `tendsto_intervalIntegral_nonTreeComponentCount_sub_one_completeGraph` states the same limit
+  for the complete graph on $n$ vertices, with the law
+  `uniformWeightMeasure (⊤ : SimpleGraph (Fin n)).edgeSet` and indexed by the number $n$ of
+  vertices, as the limit of that integral, with the subtraction of one inside the integral
+  over the whole threshold interval, and
+  `exists_forall_sum_Ioc_integratedTreeComponentCount_le` gives, for every $ε > 0$, natural
+  numbers $K_0$ and $N$ with $\sum_{K<k≤n} I_{n,k} ≤ ε$ for all $K ≥ K_0$ and $n ≥ N$.
+  `nine_eighths_le_tsum_one_div_succ_pow_three` and
+  `tsum_one_div_succ_pow_three_le_five_fourths` give the bounds $9/8$ and $5/4$ for the limit
+  value `∑' k : ℕ, 1 / ((k : ℝ) + 1) ^ 3`.
+
+- For field coefficients, `NormedBand.convolutionWitnessEquiv` identifies each band witness
+  with a closed-ball convolution witness, with both equations at twice the radius.
+  For nonnegative radius on the real line over a field, `realConvolutionWitnessEquiv_maps`
+  identifies both maps of the resulting real witness by precomposition with the inverse
+  comparison of convolution functors. `convolutionDirectImageWitness` and
+  `convolutionProperSupportDirectImageWitness` give the
+  ordinary and proper-support direct-image applications.
+
+- For each Euclidean inverse image of an orthant sheaf, restriction of the closed-box
+  correspondence to its lower corner is invertible (`isIso_cornerEvaluation_inverseImage`).
+  The proof contracts the box along its ordered segments. The correspondence lemmas
+  `isIso_restrict_section` and `restrict_section_factors` compute restrictions along a
+  deformation and along any second section. The API includes `pushforwardSpecializes`,
+  `pushforwardSpecializes_refl`, `pushforwardSpecializes_trans`, `pullbackSpecializes`,
+  `pullbackSpecializes_refl`, `pullbackSpecializes_trans`, `conjugate_leftAdjointUniq`,
+  `pullbackSpecializes_comp`, `pullbackSpecializesPlus`, `pullbackSpecializesPlus_refl`,
+  `pullbackSpecializesPlus_trans` and `pullbackSpecializesPlus_comp`.
+  `specializeInput`, `isIso_restrictAlong`, `corrPullbackInputIso`,
+  `corrRestr_pullbackInput_app`, `corrRestrAlong_pullbackInput_app`,
+  `corrRestrAlong_comp` and `corrRestrAlong_congr` support restrictions of correspondences;
+  `specializes_toOrthant`, `upperInput`, `specializes_lower` and
+  `isIso_lower_restriction` establish the lower-corner comparison. The image-class
+  conclusion is `isIso_cornerEvaluation_of_mem_essImage`.
+
+- The inverse-image functor on ordinary positive-orthant sheaves is fully faithful
+  (`fullyFaithfulPullback`); its degree-zero derived image is fully faithful as well
+  (`fullyFaithfulInverseImage`). The local-section theorem
+  `exists_pullback_section_representative` supports the stalk argument. The germ maps
+  `germAtGeneralization` and `isLocallyConstant_germAtGeneralization` track sections along
+  continuous families; `germ_eq_zero_of_le` propagates vanishing and `exists_lower_mem`
+  supplies strictly lower points in Euclidean open sets. Over a field, `bandSourceShiftIso`
+  identifies the finite-radius band with the inverse image of the orthant source shift.
+
+- In finite real dimension, `NormedBand.convolutionCompPlus` composes two closed-ball
+  convolutions at nonnegative radii. The map uses proper base change and restriction along
+  addition of the two increments. `bandIsoConvolutionPlus_comp` identifies it with the band
+  composition isomorphism.
+
+- For sup-norm boxes on finite coordinate space, `cornerEvaluation` restricts the band
+  to the graph of its lower corner. Two successive evaluations factor through the band
+  compositor and the lower corner at the sum radius (`iteratedCornerEvaluation_eq`).
+  The intermediate point at that endpoint is unique (`middle_eq_lower`).
+
+- A `EuclideanOrthantImage.Presentation` identifies a Euclidean object with the degree-zero
+  inverse image of an orthant quotient and requires proper addition on its closed support
+  times the positive orthant. The criterion `hasProperImagePresentation_iff` tests compactness
+  of lower clippings. The images of the plane line module and zero have empty support and
+  admit `imageWitness_lineModule_zero` at every radius. The raw modules admit no witness at zero.
+
+- Over a field, `NormedBand.bandIsoConvolutionPlus` identifies the band functor of a proper
+  normed additive commutative group with convolution by the constant sheaf on a closed ball.
+  The comparison respects scalar restriction and augmentation. For finite-dimensional real
+  normed `E`, `NormedBand.isGE_isLE_convolutionPlus_obj` sends cohomological bounds `[m, n]`
+  to `[m, n + finrank ℝ E]` at every real radius. On the real line,
+  `BandConvolution.isGE_isLE_convolutionPlus_obj` gives the bounds `[m, n + 1]`.
+
+- For a constant sheaf on the real line with value `N` on the point, `ordinaryH0RealLineIso`
+  identifies ordinary degree-zero cohomology with `N`. With proper support, degree zero vanishes
+  (`isZero_compactSupportH0RealLine`) and degree one is `N` (`compactSupportH1RealLineIso`).
+  The boundary for the two closed rays gives the latter isomorphism.
+  `mem_properSupportSections_toPt_iff` characterizes properly supported global sections
+  by vanishing of their germs outside a compact subset.
+
+- The sup-norm band comparison takes radius restriction to restriction of the scalar box
+  kernel (`bandIsoConvolution_restr`). The diagonal unit and augmentation correspond to
+  `convolutionZeroIso` and `convolutionAug` (`bandIsoConvolution_aug` at each nonnegative radius).
+  For nonnegative radii on `Fin n → ℝ` over a field, `bandIsoConvolution_comp` carries
+  the band composition isomorphism to `convolutionComp` for the sum of the two radii.
+
+- On `Fin n → ℝ`, `ClosedBoxConvolution.bandIsoConvolution` identifies the sup-norm band
+  with convolution by the scalar sheaf of the closed coordinate box. The gauge inequality
+  and the displacement test describe the kernel (`mem_box_iff_gauge_le`,
+  `mem_band_iff_sub_mem_box`). The `shear` identifies input, output, and nested boxes via
+  `shear_input`, `shear_output`, and `incl_shear`. Addition on the support cylinder is proper
+  (`isProperMap_output`), giving the proper-support comparison `convolutionIsoCylinder`.
+
+- `NormedBand.properSupportDirectImageWitness` gives a radius-`r` band witness for maps
+  to a finite-dimensional real normed space with displacement at most `r ≥ 0` on a common
+  closed support of the input cohomology sheaves. Properness of one restriction implies
+  properness of the other by `isProperMap_of_dist_le`. The comparison
+  `properSupportImageIsoRestricted` identifies each proper-support image with the ordinary
+  image of the restriction. Both witness composites are the augmentations at `r + r`.
+
+- For two principal births in the plane, the coordinate witness threshold is the sup norm
+  of their difference, including equality. Their Euclidean inverse images are constant sheaves
+  on the strict birth orthants extended by zero. The lower corners of two successive box bands
+  compose under `NormedBand.TComp`. At the coordinate bound, `boxGeneratorPair` constructs
+  both derived sheaf arrows. The nonempty closed complement in each box fibre has the derived
+  cohomology of a point for constant coefficients. On such a box the derived sections of the
+  open extension vanish, including at a boundary face. On a box inside the birth open, corner
+  evaluation preserves the constant generator. The map `cornerEvaluation` is an isomorphism
+  at every nonnegative radius. Under the resulting birth isomorphism, the radius map is
+  the inclusion of the corresponding translated birth opens. Every two-birth band witness
+  bounds the sup-norm distance of the births by its radius. Two successive lower corners
+  shift the birth by the sum of the radii through the band compositor. Box generators from
+  one convolved birth agree after inclusion of their targets into the scalar sheaf.
+  At fixed radius, `boxBirthIso_hom_inclusion` identifies the band transform of a birth
+  inclusion with the inclusion between the translated strict orthants. The two successive
+  birth isomorphisms compose to the iterated corner isomorphism after reassociating the
+  coordinate shifts (`boxBirthIso_comp`). Every box generator intertwines the inverse
+  birth corrections at its source and target (`boxGenerator_correction`).
+  The corrected pair gives a band witness (`exists_boxWitness_corrected`). Such a witness
+  exists exactly at radii bounding the sup-norm distance (`nonempty_boxWitness_iff`),
+  including radius one for the diagonal births at zero and one.
+
+- On orthant sheaves, `inverseTranslationAdjunction` identifies arrows out of pushforward
+  by the positive diagonal translation with arrows into the orthant shift.
+  `inverseTranslationAdjunction_homEquiv_app` evaluates the adjoint on any open.
+  `homEquiv_sourceTransition`, `sourceTransition_zero_app`, and `homEquiv_radiusMap` describe
+  restrictions. `homEquiv_sourceComposite` and `sourceComposite_eq_iff` give the two
+  witness equations in `sourceInterleavingEquiv`, with the coordinate distance recovered by
+  `iInf_sourceInterleaving_orthantQ`. The preimage of a basic open is computed by
+  `map_inverseTranslation_orthant`. The diagonal gauge body and its sup norm are given by
+  `diagonal_gaugeBody_eq_Icc` and `gauge_diagonal_cube`.
+
+- `OrthantClipping.isProperMap_addOn_iff` characterizes properness of addition on
+  `A ×ˢ Ici 0` for closed coordinate sets `A` by compactness of their lower clippings.
+  For a translated positive orthant the clipping is a compact box. With the negative
+  orthant the fibre over the birth contains an unbounded diagonal ray in positive dimension.
+
+- `BandConvolution.bandIsoConvolutionPlus` identifies the real-line band
+  correspondence with convolution by the closed interval kernel on the
+  bounded-below derived category. The isomorphism respects scalar restriction
+  by `bandIsoConvolutionPlus_restr` and the zero-radius unit by
+  `bandIsoConvolutionPlus_unit`.
+
+- `TDA.Sheaf.ClosedExternalTensor` identifies the external tensor with a closed
+  scalar kernel with the direct image of the second projection pullback on the
+  closed cylinder. `closedKernelExternalTensorIso_stalk_tmul` computes the
+  comparison as scalar multiplication on the cylinder, and
+  `closedKernelExternalTensorPlusIso_restrict` identifies derived scalar
+  restriction with the inclusion unit.
+
+- `TDA.Sheaf.SheafTensor` constructs tensor and external products of module
+  sheaves. The natural stalk comparisons `stalkSheafTensorIso` and
+  `stalkExternalTensorIso` identify the germ of a tensor of sections with the
+  tensor of their germs. Over a field, `externalTensorLeft_exact` gives exactness
+  with a fixed first factor and `externalTensorLeftPlus` acts on bounded-below
+  derived objects.
+
+- `IntervalEndpoints.finrank_intervalExtOne` and
+  `IntervalEndpoints.finrank_gradedInterval_hom_adjacent` compute the adjacent
+  morphism dimension by the decidable endpoint test `extOneAllowed`.
+  `bandComposite_eq_zero_of_ne_normalized_block` gives vanishing of a composite term
+  built from two maps of radius `r ≥ 0` when the outer labels agree in effective degree
+  and normalized endpoint type and the middle label differs in either. The common
+  normalization radius `s ≥ 0` has `2 * s` strictly above all three thresholds.
+  `convolveRadiusMap_comp`
+  identifies common convolution of an individual composite with the composite
+  of the convolved maps. `Witness.convolve_hom_eq_convolveRadiusMap` gives the
+  comparison on the forward map of a witness.
+
+- `TDA.Sheaf.BandIntervalRawExt` computes first extension groups of real interval
+  sheaves on a common stratification by the point-to-cell coboundary. For graded
+  interval sheaves the endpoint cuts give the dimension in equal degrees, and
+  morphisms vanish outside degree differences zero and one.
+
+- `TDA.Sheaf.BandIntervalMVReverse` proves the reverse finite PL bound
+  `distanceB_realizationHeight_le_intervalMVDistance` and the equality
+  `intervalMVDistance_eq_distanceB_realizationHeight` over a field.
+  `Witness.exists_gradedMatching_cost_le_of_normalized` transfers matching costs
+  from a normalized band witness to the original occurrences, and
+  `HasWindowCohomologyInterleaving.exists_gradedMatching_cost_le` applies the
+  transfer to an ordinary cohomological window interleaving.
+  `intervalMVDistance_realizationHeight_eq_zero_iff_nonempty_iso` and
+  `intervalMVDistance_realizationHeight_eq_zero_iff_gradedBarcodeSets` classify
+  distance zero by the bounded direct image up to isomorphism and the graded
+  multisets of interval supports. The triangle boundary fixture uses the
+  equality to compute the interval Mayer–Vietoris distance under translation.
+
+- `TDA.Sheaf.BandWindowWitness` constructs a band witness on normalized interval
+  sums from `HasWindowCohomologyInterleaving`, the common-radius cohomological
+  window equations in all integer degrees. `HasWindowCohomologyInterleaving.congr`
+  transports the equations along isomorphisms, and
+  `HasWindowCohomologyInterleaving.exists_normalized_biproduct` lifts them after
+  common convolution above the bounded-open thresholds. The window pull
+  respects inclusions by `windowPull_restrict`, composition by
+  `windowPull_comp_map`, and augmentation by `windowPull_aug`.
+
+- `TDA.Sheaf.IntervalWindowCohomology` gives `windowSectionsHomEquiv` for
+  reconstructing real-line sheaf morphisms from natural maps of interval sections.
+  `windowSectionsHomEquiv_apply` and `windowSectionsHomEquiv_symm_apply` compute
+  the two directions on each window. `windowCohomologySingleIso` identifies the
+  cohomology in the degree of a single with ordinary sections and intertwines
+  pure maps by `windowCohomologySingleIso_naturality`.
+  `windowCohomology_additive` gives additivity on derived morphisms.
+  `isZero_windowCohomology_gradedInterval` gives vanishing outside the sheaf
+  degree for each interval with at most one omitted endpoint.
+
+- `TDA.Sheaf.ProperBaseChange` proves that the derived base-change mate of
+  a proper map from a regular Hausdorff space to a Hausdorff space is
+  invertible in every pullback square (`isIso_baseChange_of_isProperMap`).
+  `isIso_baseChange_of_compactFibre` gives the derived point comparison
+  with sections on the compact Hausdorff fibre. The fixtures
+  `isIso_baseChange_compactProjection` and `isIso_baseChange_intervalFibre`
+  apply the comparisons to compact projections and interval fibrations.
+
+- `TDA.Sheaf.SoftAcyclic` defines softness on compact subsets (`IsSoft`).
+  `isSoft_pullback_of_isFlasque` and `isSoft_of_isFlasque` give softness from
+  flasqueness. On a compact Hausdorff space, `exists_lift_near_compact_of_isSoft`,
+  `surjective_globalSections_of_isSoft`, and `isSoft_of_shortExact` give lifting
+  and quotient results. `acyclicClass_isSoft` gives the acyclic class for global
+  sections, `isIso_rightDerivedFunctorPlusUnit_app_toPt_of_isSoft` computes
+  derived sections of bounded-below soft complexes, and `isZero_H_of_isSoft`
+  gives positive-degree vanishing. Unit-interval fixtures are
+  `isSoft_pullback_unitInterval` and `isZero_H1_pullback_unitInterval`.
+
+- `TDA.Sheaf.CompactSections` identifies sections of an inverse-image sheaf on a compact
+  subset of a regular space with the filtered colimit over its open neighbourhoods.
+  `OpenNhdsOfImage` is nonempty (`instNonemptyOpenNhdsOfImage`).
+  `openNhdsSections` and `compactSectionsCocone` give the diagram and comparison maps.
+  `exists_pullbackUnitRes_eq_of_compactSpace` gives neighbourhood
+  representatives, and `isColimit_compactSectionsCocone` and
+  `isColimit_compactSubsetSectionsCocone` give the colimit property.
+  `isIso_baseChangeSheaf_app_of_compactFibre` gives the underived point base-change
+  isomorphism for a closed map when the compact fibre has its topology induced from a
+  regular space. The fixtures are `isColimit_unitInterval`, `isColimit_empty`, and
+  `isIso_baseChangeSheaf_app_projection`.
+
+- `bandOpen_toOpens`, `bandOpen_sup`, and `bandOpen_inf` identify the thickened
+  windows of an interval cover. The inverse comparisons `bandWindowCohomologyIso`
+  commute with the signed connecting maps by `bandWindowCohomologyIso_inv_openMVδ`.
+  `Witness.intervalMVInterleaving` turns a band witness on constant-coefficient
+  direct images into a graded interval Mayer–Vietoris witness at the same radius.
+  The resulting bound is `intervalMVDistance_le_distance` and, for finite PL heights,
+  `intervalMVDistance_le_distanceB_realizationHeight`.
+  `TriangleBarcodeExamples.intervalMVDistance_translate` identifies the
+  Mayer–Vietoris, band, and graded barcode matching distances with `|t|`
+  for translation of the triangle boundary height.
+
+- `TDA.Sheaf.TriangleBarcodeExamples.gradedBarcode_eq` computes the two degree-zero
+  bars `[t, t + 2]` and `(t, t + 2)` for the triangle boundary with vertex heights
+  `t`, `t + 1`, and `t + 2`. `distanceB_translate` gives the exact band distance `|t|`
+  from the height with vertices `0`, `1`, and `2`.
+
+- For an order-connected open `I` and a nonnegative radius `r`, `bandWindowSectionsIso`
+  identifies derived sections of the band convolution on `I` with derived sections of the
+  input on `bandOpen r I`. Through `bandWindowH0Edge`, `bandWindowSectionsIso_homologyZero`
+  recovers `H0TSectionsIso`. The cochain formula is `bandWindowSectionsIso_inv_fac`.
+  Window and radius restrictions commute by `bandWindowSectionsIso_restrict` and
+  `bandWindowSectionsIso_radius`. Augmentation restricts to the original window by
+  `bandWindowSectionsIso_aug`. For successive convolutions, `bandWindowSectionsIso_comp`
+  uses the equality of opens `bandOpen_bandOpen`.
+  The correspondence maps `corrSheaf` and `corrComparison` have the formulas
+  `corrComparison_restr` on complexes and `corrSheaf_unitRes` on sections.
+  `singleComparison_comp_fac` factors successive derived comparisons on single objects.
+
+- `hasConstructibleCohomology_boundedDirectImageRealizationHeight` gives constructibility
+  at the sorted values of `vertexHeights`, and `hasConstructibleCohomology_realizationHeight`
+  allows any stratification containing those heights. For two heights on the same complex,
+  `distanceB_realizationHeight_eq_matchingDistance` computes the band distance from their
+  graded barcodes in the amplitude of a closed-face cover.
+  `height_mem_range_closedFaceHeight` and `range_closedFaceHeight_eq_Icc_vertexHeights`
+  identify the vertex values and the endpoints of a face range. The intersection test on windows
+  is invariant under `inter_heightRange_nonempty_iff_of_tau_eq` and its nested-window form
+  `inter_heightRange_nonempty_iff_of_le`. The value in degree zero is given by
+  `closedFaceWindowH0Iso` and `isZero_closedFaceWindowH0`, with invertible restrictions
+  `isIso_closedFaceWindowH0_restrict` and unit formula `closedFaceWindowH0Iso_inv_restrict`.
+  `closedFaceWindowH0Iso_inv_restrict_assoc` composes the formula with a further map.
+  `isZero_closedFaceWindow_of_ne` gives vanishing in other degrees.
+  `nonempty_closedFaceIntervalIso` identifies the face image with its closed-bar sheaf.
+  `closedFace_cover_induction` extends the window calculation to finite covers,
+  yielding `isIso_realizationHeight_basicWindow_restrict` over a ring for nested opens
+  basic for the same finite set of breakpoints containing all vertex heights and meeting
+  exactly the same breakpoints. Over a field,
+  `finiteDimensional_realizationHeight_basicWindow` gives finite-dimensional cohomology
+  in each integer degree, and `finiteDimensional_realizationHeight_window` works on any
+  order-connected open.
+  `nonempty_basicWindowCohomologyIso` compares the cohomology of `basicWindowSections`
+  with the sections of the cohomology sheaf on the basis.
+
+- `openSections` and `openSectionsRestr` give evaluation and restriction on opens.
+  Evaluation is additive by `openSections_additive` and left exact by
+  `openSections_preservesFiniteLimits`.
+  `openSections_point_preservesFiniteColimits` gives exactness on the point.
+  `derivedSections` has derived restrictions
+  `derivedSectionsRestr` with `derivedSectionsRestr_id`, `derivedSectionsRestr_comp`,
+  and the termwise formula `derivedSectionsRestr_fac_app`.
+  `derivedSectionsH0Iso` and `derivedSectionsH0Iso_restrict` identify degree zero
+  and its restrictions on single sheaves. `acyclicClass_openSections` and
+  `isIso_derivedSections_comparison_of_isFlasque` compute derived sections on
+  flasque complexes. `derivedGlobalSectionsIso` and `derivedSectionsOpenIso` give
+  the comparisons to global sections on the point and on open subspaces.
+  `derivedSectionsPushforwardIso` identifies sections of a derived direct image with
+  sections on the preimage, with the model formula
+  `derivedSectionsPushforwardIso_inv_fac_app`, restriction law
+  `derivedSectionsPushforwardIso_restrict`, and composition law
+  `derivedSectionsPushforwardIso_comp`. The single-complex comparison laws are
+  `singlePlusFunctorCompIso_inv_app_ι_map`, `singlePlusFunctorCompIso_inv_app_comp`,
+  `singleRightDerivedComparison_naturality`,
+  and `homologyZero_single_comparison_naturality`.
+  The restriction and model equations can be postcomposed via
+  `derivedSectionsRestr_comp_assoc`, `derivedSectionsRestr_fac_app_assoc`,
+  `derivedSectionsH0Iso_restrict_assoc`, `derivedSectionsPushforwardIso_inv_fac_app_assoc`,
+  and `derivedSectionsPushforwardIso_restrict_assoc`.
+- Degreewise sheafification of ordinary singular cochains gives a resolution of the
+  constant sheaf over a field on spaces with a basis of contractible opens. Finite
+  simplicial realizations and their open subspaces have such a basis.
+- `smallSimplicesCover` and `smallChainsCover` give the small simplices and chains of an
+  indexed family. If each member is contained in a member of another family,
+  `smallSimplicesCover_mono` gives the corresponding inclusion of singular subcomplexes.
+  If the interiors cover the space, `quasiIso_smallChainsCoverι` identifies
+  their homology with singular homology. `smallChainsCoverMap_comp_ι` gives the
+  commutative square for maps carrying each member into a target member.
+- `TDA.Topology.DualCochains` gives the unsigned transpose cochain complex and its
+  natural pairing with homology. Over a field, `evaluationNatIso` identifies cohomology
+  with the dual of homology, and `evaluation_connecting_apply` pairs the dual connecting
+  map with the chain connecting map with positive sign. In finite-dimensional homology,
+  `homologyDualCohomologyEquiv` recovers homology by double-dual evaluation, and
+  `homologyDualCohomologyEquiv_naturality` commutes with any chain map over the field
+  when source and target homology in the selected degree are reflexive.
+- For a Hausdorff topological space `E` with `AddCommMonoid E` and `Module ℝ E`,
+  projections of compact convex subsets of `E × ℝ` or `E × (V → ℝ)` with `V` finite
+  onto their first-coordinate images have invertible derived units.
+  Closed embeddings have exact direct image. The restriction sequence for two closed
+  pieces is short exact for constant coefficients.
+- A closed face has degree-zero direct image given by the constant sheaf on its closed
+  height interval, with a skyscraper for a singleton range. A cover by `N` closed faces
+  gives amplitude `[0, N - 1]`, and the empty realization gives the zero object.
+  `boundedDirectImageRealizationHeight` and `distanceB_boundedDirectImageRealizationHeight_le`
+  give bounded representatives and their extended sup stability bound.
+- `IntervalEndpoints.nonempty_witness_iff_totalPairCost_le` and
+  `IntervalEndpoints.nonempty_witness_zero_iff_deletionCost_le` characterize witness radii
+  by the endpoint costs. `nonempty_witness_biproduct_iff_distance_le`,
+  `nonempty_witness_of_iso_biproduct_iff_distance_le` and
+  `nonempty_witnessB_iff_distanceB_le` give the radius criterion for finite graded interval
+  sums, objects presented as such sums, and bounded objects with constructible cohomology.
+  `nonempty_witness_biproduct_at_distance`, `nonempty_witness_of_iso_biproduct_at_distance`
+  and `nonempty_witnessB_at_distanceB` realize each finite distance by a witness.
+- `Witness.card_le_neighbors_of_stable` gives the Hall bound for subsets of occurrences
+  with deletion costs strictly above the witness radius, when every endpoint label on
+  both sides has `hasDegreeOneOutput = false`. Edges require equal degrees and endpoint
+  types and an absolute difference at most the radius in each signed coordinate.
+  `Witness.exists_gradedMatching_cost_le` uses common normalization to include bounded
+  open summands and gives a matching from a finite witness at its own radius.
+  `matchingDistance_le_distance_biproduct`, `distance_biproduct_eq_matchingDistance`,
+  `distance_eq_matchingDistance_of_iso` and
+  `distanceB_eq_gradedBarcodeMatchingDistance` identify band distance with the least
+  graded matching cost for interval sums and bounded constructible objects.
+  `IntervalEndpoints.support_nonempty`, `openWindow`, `mem_openWindow`,
+  `ordConnected_openWindow`, `closure_inter_openWindow_subset` and `bandOpen_openWindow_le`
+  describe the interval windows. `bandCohomologySectionsIso_hom_map` commutes with
+  restriction. `IntervalEndpoints.convolved_add`, `convolved_openWindow_le_of_homAllowed`
+  and `outer_overlap_of_score_le` give the endpoint bounds for a two-step product.
+- For two families of bounded derived sheaves of modules on the real line over a ring,
+  `distanceB_biproduct_le` bounds the band distance of their finite biproducts by the supremum
+  of corresponding summand distances over the common finite index type.
+- Over a field, `distanceB_le_gradedBarcodeMatchingDistance` bounds the band distance of
+  bounded real sheaf complexes with constructible cohomology for their respective strictly
+  increasing breakpoint sequences by the matching distance of their graded interval
+  occurrences, taken over the respective inclusive degree bounds.
+- `Witness.biproductHom` gives the component of a finite biproduct witness.
+  `Witness.sum_homology_biproductHom_in_block` projects its two-step equation to
+  intermediate labels of the outer labels' cohomological degree and endpoint type.
+  `homology_band_augmentation_ne_zero_of_lt_deletionCost` gives a nonzero diagonal
+  for an occurrence whose deletion cost exceeds the radius. The supporting interfaces
+  are `homology_map_bijective_of_iso_single`, `IntervalEndpoints.convolved`,
+  `exists_iso_convolved_endpoints`, `IntervalEndpoints.sameType_convolved_left`,
+  `IntervalEndpoints.sameType_convolved_right` and `IntervalEndpoints.normalized_deletionCost`.
+- `exists_normalizing_radius` gives a common radius beyond the bounded-open thresholds.
+  `IntervalEndpoints.normalizationThreshold`, `normalized` and `effectiveDegree` describe
+  the resulting support and degree. The type preserves degree under further convolution by
+  `normalized_hasDegreeOneOutput`. `exists_iso_normalized` and
+  `Witness.exists_normalized_biproduct` realize these supports and degrees on the convolved
+  breakpoint families, with the witness radius preserved. `IntervalEndpoints.normalizedEdge`
+  compares the effective degrees, endpoint types and signed coordinates.
+  `totalPairCost_le_iff_normalizedEdge_or_deletable` characterizes affordable pairs by these
+  edges and joint deletion.
+- `FiniteOccurrenceMatching.neighbors` and `mem_neighbors` describe neighbours of finite
+  selections. `exists_two_sided_of_hall` covers both selections in one partial matching under
+  their Hall inequalities. `FiniteMatchingRank.card_le_of_restricted_triangular_product`
+  bounds the number of labels by the number of retained intermediate indices.
+  `lt_of_abs_sub_gt` and `sum_lt_of_sup_abs_sub_gt` give the strict score increase in one
+  and two coordinates.
+- `IntervalEndpoints.homAllowed` tests overlap and endpoint compatibility.
+  `hom_eq_zero_of_not_homAllowed` gives vanishing, and `bijective_stalkMap_of_homAllowed`
+  evaluates allowed morphisms on any common stalk via `bijective_stalkMap_interval_of_arrows`.
+  `finrank_hom_of_homAllowed` gives dimension one. `hom_comp_eq_zero_of_different_type` gives
+  vanishing through a different endpoint type. The signed `IntervalEndpoints.coordinates`
+  satisfy the componentwise radius bounds in `coordinates_le_add_of_nonzero_band_hom`.
+  `bandCohomologySectionsIso`, `bandCohomologySectionsIso_app_zero` and
+  `bandCohomologyGlobalSectionsIso` identify section maps in a common degree.
+  `bandCohomologyStalkIso` and `bandCohomologyStalkIso_hom_naturality` give the stalk
+  comparison when the section-to-stalk germs are isomorphisms.
+  `bandCohomologyStalkIso_hom_eq_of_le` compares these identifications under restriction.
+  `IntervalEndpoints.coefficientPoint` and `coefficientPoint_mem_inter` specify the original
+  stalk for translating supports. `exists_band_coefficient_window` supplies a comparison
+  open for both sheaves.
+- `isLocallyConstantOn_iff_locally_iso_constantSheaf` characterizes interval-local constancy
+  on the real line by local isomorphisms to Mathlib's `constantSheaf`. On a convex open `N`,
+  `isoConstantSheafOfIsLocallyConstantOn` identifies a locally constant sheaf restricted to
+  `N` with the constant sheaf on `F(N)`. `pullbackConstantSheafIso` preserves the value under
+  pullback, and `constShIsoConstantSheaf` compares the two models of constant sheaves.
+  `isIso_constSh_unitRes` computes sections over nonempty preconnected opens, and
+  `isIso_restrict_constSh` and `isIso_restrict_constantSheaf` identify their restriction maps
+  as isomorphisms. `isIso_constantSheaf_counit_of_isIso_Γgerm` detects constancy from global
+  germs. Fixtures cover the constant sheaf and the closed left ray sheaf on the punctured line,
+  where its local constant values differ across the two components.
+- `IntervalEndpoints.totalPairCost` and `IntervalEndpoints.distance_eq_totalPairCost` compute
+  the band distance for graded interval sheaves from endpoint and degree data.
+  `IntervalEndpoints.ofInterval` supplies endpoint data for finite strata intervals, and
+  `IntervalEndpoints.support_ofInterval` gives their support.
+  `IntervalEndpoints.pairCost` wraps the numeric cost in `some` for use with
+  `GradedMatching.cost_le_iff_of_pairCost`. In a common degree, `distance_interval_Icc_Icc`
+  and `distance_interval_Ioo_Ioo` give the maximum absolute endpoint difference.
+  `distance_interval_Ico_Ico` and `distance_interval_Ioc_Ioc` give the minimum of this
+  endpoint cost and the cost of deleting both intervals. `distance_interval_Ici_Ici`,
+  `distance_interval_Iic_Iic`, `distance_interval_Ioi_Ioi` and `distance_interval_Iio_Iio`
+  give the absolute endpoint difference for rays of the same type.
+  `distance_interval_univ_univ` gives cost zero for the whole-line pair.
+  `IntervalEndpoints.sameType` compares endpoint types, and
+  `distance_interval_of_different_endpoint_types` gives the larger deletion cost for
+  different types in a common degree. A bounded half-open interval can be deleted at
+  half its length. The distinct-degree costs include bounded open to closed matches
+  in adjacent degrees.
+- Real direct images of a fixed bounded-below coefficient complex satisfy extended
+  sup stability. `directImageGraph`, `directImageComparison`, and
+  `directImageComparison_adjoint` give the graph restriction and its adjoint.
+  `corrRestr_map_adjoint` and `transportCounit_TCompOfEq` compute the adjoints of
+  correspondence restriction and band composition. `directImageComparison_comp`
+  composes comparisons at the summed radius, and `directImageWitness` gives the
+  two witness maps. `distance_directImage_le_of_dist_le` and
+  `distance_directImage_le` give the radius and extended sup bounds.
+  `distanceB_directImage_le` gives the bound for bounded representatives.
+  For `realizationHeight` on a finite simplicial realization with
+  `constantCoefficients`, `distance_directImage_realizationHeight_le` and
+  `distanceB_directImage_realizationHeight_le` specialize these bounds.
+  `directImageConstantPointIso` identifies the point image with the skyscraper,
+  and `distance_directImage_constantPoint` shows that the point maps attain the bound.
+
+- Finite graded matching bounds the real-band convolution distance. A common-radius
+  witness assembles from pair and deletion witnesses on the finite biproduct.
+  The matching cost is the supremum of the paired band distances and the distances
+  to zero for unmatched copies. Its minimum bounds the distance between the bounded
+  constructible complexes reconstructed from their graded barcode occurrences.
+  The open interval in degree zero and its midpoint skyscraper in degree one have
+  distance equal to half the interval length. Skyscrapers in every cohomological degree have
+  infinite deletion cost.
+
+- Extended band convolution distance on the real line. `Witness.symm`, `Witness.mono`,
+  and `Witness.trans` exchange, enlarge, and compose band witnesses.
+  `Witness.iso`, `Witness.ofIso`, and `Witness.nonempty_zero_iff` give the zero-radius
+  isomorphism criterion. `distance` takes the extended infimum of witness radii.
+  `Witness.distance_le`, `le_distance_iff`, and `distance_lt_iff` relate bounds to
+  witnesses. `distance_eq_top_iff`, `Witness.distance_eq_zero`, and
+  `distance_eq_zero_iff` describe infinite and zero distances.
+  `distance_self`, `distance_comm`, `distance_triangle`, and `distance_congr` give
+  the diagonal, symmetry, triangle, and isomorphism laws. `WitnessB.toPlus`,
+  `WitnessB.ofPlus`, and `nonempty_witnessB_iff` compare bounded witnesses with witnesses
+  in the bounded-below category. `distanceB`, `distanceB_eq_iInf`, and
+  `WitnessB.distance_le` give the bounded distance and its witness bound.
+  `WitnessB.symm`, `WitnessB.mono`, `WitnessB.trans`, and `WitnessB.nonempty_zero_iff`
+  give the bounded witness laws. `distanceB_self`, `distanceB_comm`,
+  `distanceB_triangle`, and `distanceB_congr` give the bounded distance laws.
+  For `skyscraperSheaf` in degree zero (`skyscraper`), `exists_iso_T_skyscraper`
+  identifies the closed-band interval. `skyscraperStalkIso` and `skyscraperBandStalkIso`
+  identify the supported stalks, and `stalk_map_H0Aug_skyscraper` gives the augmentation
+  at the support point. `stalk_map_H0Restr_skyscraper` identifies the radius restriction
+  on the common band. `aug_skyscraper_ne_zero` and `hom_T_skyscraper_eq_zero`
+  give nonvanishing of the augmentation and Hom vanishing beyond the band.
+  `nonempty_witness_skyscraper_iff` detects witnesses by absolute separation.
+  `distance_skyscraper` gives this separation as the distance, and
+  `distance_skyscraper_zero` gives infinite distance to zero.
+- Threshold augmentation for the open interval `(a, b)` at `2 * ε = b - a`.
+  `aug_interval_Ioo_threshold_ne_zero` proves nonvanishing in `D⁺`, and
+  `homologyFunctor_map_aug_interval_Ioo_threshold` gives zero on cohomology sheaves.
+  `exists_ext_one_aug_interval_Ioo_threshold` identifies the map with a nonzero
+  `Ext¹` class from the midpoint sheaf to the open interval sheaf.
+  `hom_extension_interval_eq_zero_of_not_subset` gives Hom vanishing for closed
+  interval sheaves when the target interval is not contained in the source.
+  `derivedUnit_commShift`, `corrRestr_commShift`, `restr_commShift`, and
+  `aug_commShift` give commutation with integer shifts.
+- Derived convolution of real interval sheaves. `gradedBarcodeSets_T_interval` gives
+  one bar in the degree of the nonempty output set, with exclusivity given by
+  `outSet0_eq_empty_of_outSet1_nonempty`. `gradedBarcodeSets_T_decomposition` adds
+  the outputs for a finite interval decomposition with multiplicities.
+  `nonempty_iso_T_interval_zero` and `nonempty_iso_T_interval_one` identify the shifted
+  interval sheaf in the bounded-below derived category. At nonnegative radius,
+  `interval_output_nonempty` guarantees an output in degree zero or one.
+  `exists_intervalSheaf_T` selects its realization on the sorted shifted breakpoints.
+  The endpoint formulas are `exists_intervalSheaf_T_Icc`, `exists_intervalSheaf_T_Ico`,
+  `exists_intervalSheaf_T_Ioc`, `exists_intervalSheaf_T_Ioo_below`,
+  `exists_intervalSheaf_T_Ioo_threshold`,
+  `exists_intervalSheaf_T_Ioo_above`, `exists_intervalSheaf_T_Ici`, `exists_intervalSheaf_T_Ioi`,
+  `exists_intervalSheaf_T_Iic`, `exists_intervalSheaf_T_Iio`, `exists_intervalSheaf_T_univ`,
+  and `exists_intervalSheaf_T_singleton`. `H0Aug_interval_ne_zero_iff` tests whether
+  `H0Aug` is nonzero by intersecting the degree-zero output with the input interval.
+  `H0TSectionsIso_hom_aug` and `H0TSectionsIso_hom_aug_assoc` express `H0Aug`
+  on order-connected opens by restriction from the thickened open to the open.
+  `outSet0_zero` identifies the radius-zero output with the input set.
+- Degree-zero radius maps for real band convolution. Under `H0TSectionsIso`,
+  `H0Restr` acts over an order-connected open by restriction from the larger thickening
+  to the smaller one for real radii `δ ≤ ε`
+  (`H0TSectionsIso_hom_restr`, `H0TSectionsIso_hom_restr_assoc`).
+  For an interval sheaf over a field and `0 ≤ δ ≤ ε`, `H0Restr_interval_ne_zero_iff` tests
+  nonvanishing by intersection of the two degree-zero output intervals.
+  `homologyZeroRightDerivedSingleIso_inv_naturality` and
+  `homologyZeroRightDerivedSingleIso_inv_naturality_assoc` identify degree zero of a
+  derived natural transformation on single complexes with the underived transformation
+  for additive left exact functors.
+- Degree-one band convolution of real interval sheaves over a field and at nonnegative
+  radius. `nonempty_iso_H1T_interval` identifies the sheaf with the interval sheaf of any
+  realization of `outSet1`. `exists_intervalSheaf_H1T` gives the isomorphism on the shifted
+  breakpoints for a nonempty output. `isConstructible_H1T_interval` gives degree-one
+  constructibility and `hasConstructibleCohomology_T_interval` gives constructibility in every
+  degree. `hasConstructibleCohomology_T` applies to any constructible sheaf placed in degree
+  zero. `exists_mem_inter_subset` gives a point of a basic open equal to every breakpoint
+  in that open.
+- At any real radius, the degree-one endpoint formulas give `[b - ε, a + ε]` for
+  bounded open support with `a < b`, including the midpoint singleton at the threshold.
+  Over a field, `isZero_fibreCohomology_one_interval` gives fibre vanishing outside
+  `outSet1` using derived category instances for the window and the point. The
+  stalk and fibre comparisons and `isZero_stalk_H1T_interval` also use instances
+  for the line and each band space. `isZero_homology_T_single` uses the line, band
+  spaces, point and all closed windows to give vanishing outside degrees zero and
+  one for convolution of a sheaf in degree zero. At nonnegative radius the
+  degree-zero and degree-one fibre stalk formulas give the coefficient module
+  at centres in `outSet0` and `outSet1`, respectively
+  (`nonempty_iso_fibreCohomology_zero_interval`, `nonempty_iso_fibreCohomology_one_interval`),
+  and `isZero_fibreCohomology_zero_interval` gives zero degree-zero fibre stalk off `outSet0`
+  at nonnegative radius.
+- Recognition and degree-zero band convolution of real interval sheaves.
+  `nonempty_iso_interval_of_finrank` recognizes interval diagrams by their vertex dimensions and
+  internal arrow isomorphisms. `exists_intervalSet_of_strata` represents a nonempty order-connected
+  union of strata as an interval set. `nonempty_iso_extension_interval_of_sections` recognizes
+  interval sheaves by sections and restrictions on basic opens tested by `MeetsClosed`.
+  `outSet0` records the centres where the closed band window meets the interval in a nonempty
+  closed set, with endpoint formulas `outSet0_Icc`, `outSet0_Ico`, `outSet0_Ioc`, `outSet0_Ioo`,
+  `outSet0_Ici`, `outSet0_Ioi`, `outSet0_Iic`, `outSet0_Iio`, `outSet0_singleton` and
+  `outSet0_univ`. For a locally closed order-connected input and an order-connected open,
+  `meetsClosed_outSet0_iff` connects the output test on the open to the input test on
+  its thickening at any real radius. Over a ring, `H0TSectionsIso_hom_map` and
+  `H0TSectionsIso_hom_map_assoc` identify restriction between nested order-connected opens
+  in degree-zero convolution with restriction between their thickenings at any real radius.
+  `nonempty_iso_H0T_interval` identifies the degree-zero sheaf for an interval set equal to
+  the output. `exists_intervalSet_outSet0` and `exists_intervalSheaf_H0T`
+  give the interval set and sheaf for a nonempty output on the shifted `bandBreakpoints`;
+  `isZero_H0T_interval` handles the empty output. `isConstructible_H0T_interval` gives
+  constructibility on those breakpoints, using `isConstructible_of_isZero` for the zero case.
+- Restriction of interval sheaf sections along nested order-connected opens via
+  `isIso_map_extension_interval` uses relative closedness in the larger open and a point
+  of the support in the smaller open. The half-open deletion and bounded pair cost
+  formulas recover endpoint order from support equalities via `intervalSet_nonempty`.
+  The open-interval to midpoint skyscraper formulas use `intervalSet p J = Set.Ioo a b`
+  and `2 * ε = b - a`. The witness criterion also takes `0 ≤ δ` for the witness radius.
+- Associativity of band composition (#1175). `TComp_assoc_hom` and `TCompB_assoc_hom` compare
+  the two compositions of three nonnegative radii on `D⁺` and `Dᵇ`, using the functor associator
+  and `TCompOfEq` for the equality of sums. `hcomp_augB_TCompB_hom` identifies the horizontal
+  composite of the bounded augmentations with the augmentation of the sum through `TCompB`.
+  Rational fixtures are `TComp_assoc_one_two_three`, `not_isZero_H0_stalk_TTT_one_two_three`,
+  `TCompB_assoc_zero_one_two` and `hcomp_augB_TCompB_one_one`.
+- Uniqueness of interval decompositions of real persistence modules with index types
+  `J J' : Type` of unrestricted cardinality (#1255). `SupportInterval` has `exists_smul_id` and
+  `endRingEquiv` (every endomorphism of an interval module over a linear order is a scalar, and
+  `End ≃+* k` for a nonempty support) and `comp_eq_zero_of_ne` (a composite
+  `module S ⟶ module T ⟶ module S'` vanishes for `S ≠ T`, `S' = S`).
+  `AlgebraicFamily.projection` with `inclusion_comp_projection_self` and
+  `inclusion_comp_projection_ne` is the coordinate projection of an algebraic sum.
+  `AlgebraicFamily.blockMap` and `blockMap_injective` give the injection of the block of
+  summands with a given support. For every `S : Set ℝ`, `mk_support_fiber_eq_of_iso` equates
+  `Cardinal.mk` of the fibres of summands with support `S` in isomorphic algebraic sums of
+  nonempty interval modules. `exists_equiv_support_of_iso` and
+  `exists_equiv_support_of_iso_of_iso` give a bijection of the index types preserving supports,
+  for an isomorphism of two sums and for two decompositions of one module. The module
+  `Persistence.IntervalDecompositionUniquenessClientExamples` states them for closed, open and
+  half-open unit intervals and for a client decomposition of a pointwise finite-dimensional
+  module, matched with `RealIntervalDecomposition.exists_interval_decomposition` and shown to have
+  finite activity.
+- Downstream-use audit, family 17 (#1308, #1207): the pivot barcode of the simplicial adapter with
+  the vertex order chosen internally. `Persistence.Reduction.SimplicialAdapterOrderFree` has
+  `facePrefixBarcode_congr_linearOrder` and `facePivotBarcode_congr_linearOrder` (the barcodes
+  agree for two linear orders on the vertex type, given as explicit arguments),
+  `facePrefixModuleOrderFree` with `facePrefixModuleOrderFree_obj`, `facePivotBarcodeOrderFree` with
+  `facePivotBarcodeOrderFree_eq_facePivotBarcode`, and
+  `nonempty_facePrefixModuleOrderFreeIsoPivotBarcodeOrderFree` and
+  `nonempty_facePrefixModuleOrderFreeIsoPivotBarcode` (the isomorphism of
+  `nonempty_facePrefixHomologyIsoPivotBarcode` for the order-free module). The module
+  `Persistence.SimplicialAdapterOrderFreeClientExamples` states them for finite subsets of the
+  plane over `ZMod 2`.
+- Downstream-use audit, family 16 (#1300, #1207): simplicial homology and diagram bounds with the
+  vertex order chosen internally. `Simplicial.HomologyOrderFree` has `simplicialHomologyOrderFree` (the
+  order chosen classically), `simplicialHomologyOrderFreeIso` (the isomorphism to
+  `simplicialHomology` for every supplied order), `simplicialHomologyIso_of_linearOrder` (homology
+  for two orders on the vertices), `simplicialHomologyMapOrderFree` with its naturality against the
+  comparison isomorphisms (`simplicialHomologyMapOrderFree_iso_naturality` for a vertex map
+  between complexes with supplied vertex orders in the same universe, in each degree over a
+  ring), and `finrank_simplicialHomologyOrderFree_eq` and
+  `finrank_simplicialHomologyOrderFree_top_zero`. `Persistence.DiagramBoundsOrderFree` has
+  `Rips.totalPersistence_diagram_le`, `Cech.diagram` (labels and field in independent universes,
+  pseudometric ambient space) with `Cech.diagram_eq_dgm`,
+  `Cech.totalPersistence_diagram_le_diameter`,
+  `Cech.bottleneck_rips_cech_diagram_le_half_diameter_real`, `alphaRadiusDiagramOrderFree` with
+  `alphaRadiusDiagramOrderFree_eq_alphaRadiusDiagram` and
+  `bottleneck_alphaRadiusDiagramOrderFree_le_displacement`. The modules
+  `Simplicial.HomologyOrderFreeClientExamples` and
+  `Persistence.DiagramBoundsOrderFreeClientExamples` state the companions for finite subsets of the
+  plane and for labels and field in different universes.
+- Downstream-use audit, family 15 (#1301, #1207): transport companions for carriers outside
+  universe `0`. `IsRGraph`, `IsConstructibleSpace`, `geometricInterleavingDistance`,
+  `constructibleInterleavingDistance` and the graph-PL Reeb statements live over
+  `Over (TopCat.of ℝ)` with carriers and vertex types in universe `0`. Between two such carriers,
+  a homeomorphism compatible with the heights gives the slice isomorphism
+  `RGraph.overIsoOfHomeomorph`, constructibility invariance
+  `RGraph.isConstructibleSpace_iff_of_homeomorph` and distance invariance
+  `RGraph.constructibleInterleavingDistance_eq_of_homeomorph`.
+  For `e : X ≃ₜ Z` with `X : Type u` and `Z : Type`,
+  `RGraph.constructibleInterleavingDistance_le_edist_of_homeomorph` bounds the distance
+  between the constructible heights transported along `e` by
+  `edist (UniformFun.ofFun f) (UniformFun.ofFun g)` on the original heights `f g : C(X, ℝ)`.
+  For a vertex type `V : Type u` and an equivalence `e : V ≃ W` with finite `W : Type`,
+  `GraphPL.graphPLReebGraph_le_of_equiv`,
+  `GraphPL.graphPLReebGraph_le_edist_of_equiv` and
+  `exists_graphPLMapperReconstruction_error_le_of_equiv` state the vertex-budget bound, the
+  uniform-distance bound and the Mapper reconstruction estimate for `G.comap e.symm` and
+  `h ∘ e.symm`. The modules are `Reeb.ConstructibleTransport` and `Mapper.GraphPLTransport`;
+  `Reeb.ConstructibleTransportClientExamples` (carrier `ULift.{1} Unit`) and
+  `Mapper.GraphPLTransportClientExamples` (vertices `ULift.{1} (Fin 4)`) hold the client checks.
+- Downstream-use audit, family 14 (#1291, #1207): public `Fintype` instances on abbreviations of
+  mathlib types. `CoordinateGrid.pointFintype` is mathlib's `Pi.instFintype` on
+  `∀ i : Fin n, {x : ℝ // x ∈ G i}`, an instance that computes. `Rips.sampleFintype`
+  (`Fintype (Set.range t)`) and `FiniteInjectivePresentation.indexFintype`
+  (`Fintype (Σ p : P, Fin (finrank k (M.obj p)))` for `[Finite P]`) are ordinary definitions; a
+  client obtains them by `letI := sampleFintype t` or `letI := indexFintype M`. After
+  `import TDA`, `Fintype (Set.range t)` under `[DecidableEq X]` is `Set.fintypeRange` and
+  `Fintype (Σ p : P, Fin (finrank k (M.obj p)))` under `[Fintype P]` is `Sigma.instFintype`.
+  `Rips.sampleDiagram_eq_diagram` identifies `sampleDiagram k t d` with the Rips diagram of
+  `Set.range t` for every `Fintype` structure on it. The module
+  `Persistence.GlobalInstanceClientExamples` holds the client checks.
+- Downstream-use audit, family 13 (#1288, #1207): data-carrying instances declared on types
+  without a library constant. The `MetricSpace`, `LinearOrder`, `PseudoMetricSpace`,
+  `SmallCategory`, `Decidable`, `Fintype`, `OrderBot` and `OrderTop` instances of
+  `FiniteLatticeComplementCardinality`, `H1Examples`, `CriticalValuesExamples`,
+  `SublevelDiagramExamples`, `SublevelDiagramTransportExamples`,
+  `RipsQTameInfiniteMetricStabilityExamples`, `CechFinitePBottleneckAllDegreesExamples`,
+  `FiniteInjectiveRankDimensionExamples` and `GeneratedUpsetResolutionExamples`, together with
+  `Decidable (s ∈ ⊤)` on `Fin 2`, are local to their files. After `import TDA`,
+  `Fintype (Fin 3 → Bool)` is mathlib's `Pi.instFintype`, `Category (Bool × Bool)` is mathlib's
+  product category, and `Fin 4`, `Option (Fin 3)` and membership in the top complex of `Fin 2`
+  carry no metric, order or decidability instance from the library. The modules
+  `Filtration.GlobalInstanceClientExamples` and `Persistence.GlobalInstanceClientExamples` hold
+  the client checks.
+- Downstream-use audit, family 12 (#1286, #1207): statements with arbitrary decidable equality in
+  Simplicial, Mapper, Filtration and Persistence. `map_le_iff`, `VertexMap.map_le_iff`,
+  `mapperOneSkeleton_adj_iff`, `mem_mapper_iff_supported_singleton_or_adjacent_pair`, the two
+  graph-PL relabelling statements `GraphPL.mem_mapper_iff_incidenceMapper_image` and
+  `GraphPL.mem_incidenceMapper_iff_mapper_image_symm`, `componentCover_interMember_subset_preimage`,
+  `support_multiNerveMapperMap`, `multiNerveMapper_projection_multiNerveMapperMap`, the eight
+  sparse Rips statements `image_union_mem_relaxedComplex`, `GreedyNet.prefix_succ`,
+  `exists_assigned_vertex`, `mem_laterNeighbors`, `mem_orientedEdges`,
+  `pair_mem_carrier_iff_oriented`, `deletionMap_image_later` and `image_mem_later_of_noDeletion`,
+  and `Rips.mem_tupleFilter_iff` take a decidable equality on their vertex or index type as an
+  instance argument. `VertexMap.map_face_image` is the form of the field `VertexMap.map_face`, and
+  `OccurrenceMatching.target_le_cost_decidable` and `OccurrenceMatching.cost_le_of_decidable` are
+  the forms of `target_le_cost` and `cost_le_of`, for any decidability of the matched-target
+  condition. The modules
+  `VertexMapClientExamples`, `ComponentIndexClientExamples`, `DecidableEqClientExamples` and
+  `OccurrenceMatchingClientExamples` are the downstream regression fixtures that hold the client
+  statements.
+- Downstream-use audit, family 11 (#1281, #1207): nerve relabelling lemmas with arbitrary
+  decidable equality. `mem_nerve_relabel_iff`, `interMember_image_subset` and
+  `MeasureBifiltration.mem_largeFaceNerve_iff` take the decidable equality of the index type as
+  an instance argument (`[DecidableEq J]`, `[DecidableEq V]`), so their finite images and unions
+  are stated with the instance of the client's index type. `TDA.Topology.MultiNerveMap` proves
+  `support_multiNerveMap_eq_image`, `multiNerveMap_face_image` and
+  `projection_multiNerveMap_eq_image`, the forms of `support_multiNerveMap`,
+  `multiNerveMap_face` and `projection_multiNerveMap` for any `[DecidableEq J]`; the downstream
+  regression fixture `NerveRelabelClientExamples`.
+- Downstream-use audit, family 10 (#1277, #1207): deleted faces of an attached simplex on
+  explicit vertices. `TDA.Simplicial.DeletedFaceValues` proves `deletedFace_val` and
+  `SimplexAttachment.oldDeletedFace_val` (the underlying finsets), the edge case `{a, b}` with
+  `a < b` (`orderEmbOfFin_pair_zero`, `orderEmbOfFin_pair_one`, `deletedFace_val_pair_zero`,
+  `deletedFace_val_pair_one`, `SimplexAttachment.oldDeletedFace_val_pair_zero`,
+  `SimplexAttachment.oldDeletedFace_val_pair_one`) and forms of the two separated-vertices
+  theorems for a vertex predicate constant along edges
+  (`SimplexAttachment.attachingHomologyClass_ne_zero_of_separated_edge`,
+  `quotientIncl_injective_of_separated_vertices`); the downstream regression fixture
+  `SimplexAttachmentClientExamples`.
+- Downstream-use audit, family 9 (#1272, #1207): capped centred Mapper diagrams without
+  supplied component orders. `TDA.Mapper.RefinementHomologyOrderFree` proves
+  `stepMapperDiagram_eq_of_homeomorph` and `cappedCentredDiagram_eq_of_homeomorph` (equal
+  diagrams for homeomorphic domains with independent component orders, hence for any two
+  families of orders on one domain), defines `cappedCentredDiagramOrderFree` with
+  `cappedCentredDiagramOrderFree_eq`, and gives the perturbation bound
+  `bottleneck_cappedCentredDiagramOrderFree_le`. For two PL heights on a common finite graph with
+  pointwise vertex displacement at most `ε`, a shared finite label window and grid, and a field
+  in the same universe as the vertices and labels, the bottleneck bounds are `ε + μ` for
+  adjacent grid gaps at most `μ` (`bottleneck_cappedCentredDiagramOrderFree_plHeight_le`) and `ε`
+  for positive uniform spacing `h` with `ε` a natural multiple of `h`
+  (`bottleneck_cappedCentredDiagramOrderFree_plHeight_uniformGrid_le`).
+  `CappedMapperClientExamples` exercises the bounds.
+- Downstream-use audit, family 8 (#1270, #1207): total persistence as a differentiable
+  diagram loss. `TDA.Persistence.TotalPersistenceRegularity` proves `totalPersistence_orderedQ`
+  (the value on an ordered presentation, for a nonzero exponent) and
+  `totalPersistence_crThroughAllRepresentatives` for even positive exponents, with the `C¹`
+  and `C²` forms that the sublevel-diagram loss calculus takes as hypotheses; the downstream
+  regression fixture `TotalPersistenceLossClientExamples`.
+- Downstream-use audit, family 7 (#1268, #1207): the certified Rips reduction and the integer
+  bottleneck search now compose. `IntegerBottleneck.Presentation.ofPoints`,
+  `IntegerBottleneck.diagram_ofPoints_points` and
+  `IntegerBottleneck.bottleneck_eq_of_points_of_twiceDistance` read the search on two lists
+  of integer points as the bottleneck distance of real diagrams with those points.
+  If both tables return records in the same degree,
+  `Reduction.DistanceTable.bottleneck_rips_dgm_eq_of_twiceDistance` and
+  `Reduction.DistanceTable.bottleneck_rips_dgm_eq_top_of_twiceDistance` supply validity proofs
+  and give that degree's F₂ Rips diagram distance as half the finite search value or `⊤`
+  for an infinite search value, respectively. `Reduction.RipsInputBottleneckExamples` computes
+  instances of this comparison.
+- Downstream-use audit, family 6 (#1266, #1207): Rips sampling confidence bounds on a metric
+  space with no `LinearOrder` instance: `Rips.qTameSampleDiagramOrderFree`,
+  `Rips.qTameCompactCarrierDiagramOrderFree`, their agreement with every supplied order, and
+  `Rips.measure_bottleneck_qTameSampleDiagramOrderFree_gt_le` and its `_carrier_gt_le` form.
+  For a compactly supported Borel probability on a second-countable metric space,
+  `Rips.measure_bottleneck_qTameSampleDiagramOrderFree_support_gt_le` bounds the probability
+  that the sample-to-support bottleneck over a field exceeds `2 * r` in a given degree, for
+  `n > 0` iid draws and a finite nonempty strict `r / 2`-net in the support (`r > 0`).
+  The bound is the number of net indices times the `n`th power of one minus the least mass
+  of a net ball of radius `r / 2`. The support event is measurable.
+  `RipsConfidenceClientExamples` exercises the confidence API.
+- Downstream-use audit, family 5 (#1263, #1207): `MatrixSequence.Hom.isoOfInverse` (mutually
+  inverse matrix morphisms give a natural isomorphism of the modules) and
+  `MatrixSequence.barcode_eq_of_inverse_homs`; the downstream regression fixture
+  `MatrixSequenceClientExamples`.
+- Downstream-use audit, family 4 (#1259, #1207): `bottleneck_dgm_eq_realInterleavingDistance`
+  and `nonempty_sublevelInterleaving_iff` now take filters on two finite complexes (statement
+  generalised; calls with one complex are unaffected), and
+  `bottleneck_dgm_le_of_sublevelInterleaving` bounds the bottleneck distance of the diagrams
+  by the parameter of a sublevel interleaving; the downstream regression fixture
+  `InterleavingIsometryClientExamples`.
+- Downstream-use audit, family 3 (#1252, #1207): `RealBarcode.realization_unique` and
+  `RealBarcode.diagram_eq_of_realize_iso` (two positive real barcode realizations of one
+  module are the same diagram), the real-line counterpart of `barcode_decomposition_unique`;
+  the downstream regression fixture `BarcodeUniquenessClientExamples`.
+- Downstream-use audit, family 2 (#1249, #1207): for filter functions on a finite complex,
+  `faceSupDifference_le_iff` (the maximal face-value difference is bounded exactly by a
+  nonnegative pointwise bound), `faceSupDifference_comm`, the pointwise diagram bound
+  `bottleneck_dgm_le_of_abs_sub_le`, its threshold form
+  `exists_lt_abs_sub_of_ofReal_lt_bottleneck_dgm` and the downstream regression fixture
+  `FilterStabilityClientExamples`. The threshold premise is
+  `ENNReal.ofReal ε < bottleneck (dgm k f n) (dgm k g n)`, with zero on the left for
+  negative real `ε`.
+- Claude cloud setup snapshot: `scripts/claude-cloud-setup.sh` also copies the companion skills
+  `github-driven-workflow`, `github-loop-engineering` and `lean-formalization-discipline` from
+  `t-uda/skills` at a pinned commit into `~/.claude/skills`, so that `scripts/preflight.sh` finds
+  them in a hosted session. `STATUS.txt` records the commit and a per-skill result separately from
+  the cache `state` (#683); `docs/claude-cloud-setup.md` adds `GIT_OPTIONAL_LOCKS=0` guidance for
+  readers of the shared packages.
+- Repository guidance is harness-neutral (#1423, ADR 0004): `CONTRIBUTING.md` states the
+  ordinary workflow and its merge gates for every contributor; `AGENTS.md`,
+  `docs/orchestration.md` and the skills under `.agents/skills/` assign authority to the
+  maintainer role and state review as a requirement on evidence (an independent review of the
+  final head, recorded on the PR). `docs/orchestration.md` § Harness adapters lists the
+  launcher, command hooks, discovery links and hosted-session setup that the repository ships
+  for particular harnesses. `scripts/preflight.sh` reports the stop file as `stop_file`.
+- Canonical squared-grade α–Čech comparison (#1138): `Alpha.filtration_le_squaredCech`,
+  `Alpha.inclusion_natural_squaredCech` and `isIso_alpha_filtration_le_squaredCech` (every
+  grade) target `Alpha.squaredCechFiltration`, which is empty below zero. The legacy
+  `Alpha.filtration_le_cech` and `Alpha.inclusion_natural` keep their statements and their
+  radius-zero Čech target below zero (not deprecated yet). Migration: replace them by the
+  canonical counterparts; the targets agree at `t ≥ 0`
+  (`Alpha.reindex_radius_cech_eq_squaredCech_of_nonneg`), and the module docstrings now state the
+  negative-grade and nerve-form conventions.
+- `RealIntervalObservation`: the scalar crossing count holds for `s ≤ t`
+  (`persistenceImage_finrank_eq_scalar_crossing_of_le`,
+  `scalar_crossing_card_eq_of_iso_of_le`); at `s = t` it counts the occurrences active at
+  `s`. The strict theorems keep their statements and are now corollaries.
+- Weaker-hypothesis and attainment variants beside existing statements (#1147):
+  `eRankOfStructureMap_le_eRankOfStructureMap_iff_of_finiteDimensional` (finite-dimensional
+  images instead of source fibers); `AlphaInput.injective_of_run_eq_some` and
+  `AlphaInput.run_correct_of_fintype` (no separate injectivity hypothesis, any `Fintype`
+  instance); `simplicialHomologyIncl_zero_isIso_of_edge_reachable_of_ring` (any ring);
+  erosion at the exact distance for the scaled families
+  (`scaledTranslatedHomology_rankErosion_min`, `scaledTranslatedHomology_eRankErosion_min`,
+  `scaledHomology_rankErosion_zero`, `scaledHomology_eRankErosion_zero`).
+- Rational α follow-ups (#1208): `rational_cover_from_signed_boundary_of_triangle_sites`
+  gives the conclusions of `rational_cover_from_signed_boundary` without injectivity of the
+  sites and the hull cycle and with hull membership only for triangle labels; `kernelGrade?`
+  (`kernelGrade?_eq_grade?`) is a kernel-reducible form of `grade?`. New fixtures obtain the
+  certificate of `supplied_realStage_iff` from `cornerHullCheck` (`trapezoid_checked_stages`,
+  `inner_checked_stages`), give the exact α entry `25/4` of an interior edge that is not
+  Gabriel (`inner_nonGabriel_cutoff`, `interior_nonGabriel_grade`), and show that the radius
+  stability bound is attained (`square_stability_attained`).
+- Documentation of behaviour on invalid input (#1149): the unguarded executable entry points of
+  the Morse lane, the finite-input outputs, `imageBarcode`, `GraphPLIncidence.label`,
+  `incircle` and the collapse-certificate checkers now say in their docstrings that they are
+  total and meaningful only under their validity hypothesis, and name the guarded entry point.
+  The matchings note records the four invalid Morse inputs and their results. New guarded
+  `Option`-valued entry points in the Morse lane return `none` exactly when the input is not
+  valid: `check?`, `criticalReport?`, `generate?`, `morseOccurrences?`, `morseDiagram?`, each
+  with theorems characterising `none` and `some`. No existing statement changed.
+- Signed fixtures for unit cancellation (#1151): an instance over `ℤ` (the filled triangle with
+  the usual boundary) with negative entries of the reduced differential, projection and
+  inclusion written by hand, a direct evaluation of the homotopy identity, and a negative
+  control for incidence `-1`. No statement changed.
+- Discrete Morse fixtures with negative controls (#1151): a disc on which the greedy matching is
+  not of maximum cardinality; two tie orders with different occurrence lists and equal diagrams;
+  the hollow triangle as a complex with no free pair that does not collapse to a point. Two
+  `rfl` comparisons of the obtuse-triangle persistence examples are documented as definitional.
+  No statement changed.
+- Topology (#1148, first stage): `isIso_iteratedLastVertex`, `isIso_flagLastVertex`,
+  `chainHomotopy_labeling_lastVertex`, `exists_common_chain_comparisons` and
+  `exists_contiguous_apexMap` can be stated and applied from a client file with no scope and
+  no local instance, at a literal depth such as `1`; `LastVertexClientExamples` checks this.
+  The file-local orders on `Finset I` and the file-local classical `DecidableEq` that their
+  statements mentioned are removed. `RationalAlpha.castPoint_apply_zero` and
+  `castPoint_apply_one` give the coordinates of `castPoint`.
+- Migration (#1148): `SubdivisionRealization.Vertex` is a plain `def`, no longer reducible,
+  so instances on `Finset` no longer apply to `Vertex V (n + 1)`; ascribe `Finset (Vertex V n)`
+  or `change` where a proof needs them. `vertexLinearOrder` and `vertexNonempty` are global
+  instances instead of scoped ones (`open scoped TDA.Topology.SubdivisionRealization` is no
+  longer needed). The new instance `flagVertexLinearOrder` orders `Vertex (Finset X) n`.
+  Elaborated types: in `isIso_flagLastVertex`, `chainHomotopy_labeling_lastVertex` and
+  `exists_common_chain_comparisons` the order on `Vertex (Finset I) n` is
+  `flagVertexLinearOrder I n` instead of `vertexLinearOrder` over the removed file-local
+  instance `instLinearOrderFinset_tDA` (the same order, `faceLinearOrder I` at depth `0`);
+  `exists_contiguous_apexMap` takes `[DecidableEq I]` after `{N}` instead of using the
+  removed `ConvexNerve.instDecidableEq_tDA`. Explicit arguments are unchanged.
+- Interface follow-ups (#1148, second stage): the classification statements of
+  `IncidenceQuotientSimple` can be stated from a client file with no scope, since
+  `diagonalIdealTwoSided` is now a global instance (`IncidenceQuotientSimpleClientExamples`
+  checks this). The example data of the integer bottleneck, finite constructible, incidence
+  quotient, supplied rational α and finite-input matching fixtures are public, so a client can
+  state those fixtures; copies duplicated across the rational α and matching fixture files are
+  merged into one public definition each. One common lemma replaces repeated proofs:
+  `TDA.Simplicial.exists_flag_extrema` (least and greatest member of a flag) and
+  `Cancellation.sublevelSupported_iff_prefixSupported_of_iff`, from which both
+  `sublevelSupported_iff_prefixSupported` now follow. `FiniteInterval.fiber_eq_classical`,
+  `intervalMap_eq_classical` and `intervalModule_obj_eq_classical` relate the executable
+  interval definitions to their v0.4.0 classical bodies. The file-local classical
+  `DecidableEq` of `SubdivisionRealization` is removed; no statement mentioned it.
+- Migration (#1148, second stage): `Alpha.singleton_mem_labelledComplex` no longer takes the
+  unused `[DecidableEq V]`; only a call through `@` with that argument changes. Elaborated
+  types of fixtures: the supplied rational α fixtures name `SuppliedCarrierExamples.quadSites`,
+  `SuppliedCarrierExamples.squareSplit`, `SuppliedGradeEnumerationExamples.innerSites` and
+  `SuppliedGradeEnumerationExamples.innerSplit` instead of file-private copies with the same
+  bodies, and the generation fixtures name `FiniteInputMatchingExamples.pr`; in the other
+  fixture files the private definitions became public under the same names.
+- Native erosion fixture (#1063): the non-default Lake target `erosion-fixture` and
+  `scripts/run-erosion-fixture.sh` run `RatGradedInput.runErosion` on `triangle` against
+  `shiftedTriangle` in degree one as a compiled executable. Radius 0 reports the witness of
+  `triangle_runErosion_zero`, radius 49/100 fails and radius 1/2 passes, in about 303 to 324 s on
+  the measured host, with the time in `rankAt`; `docs/math/rank-erosion.md` records the host,
+  the counts and the phase breakdown. No runtime bound is claimed.
+- Exact erosion distance of two uniformly scaled tetrahedron-boundary PH₁ modules (#1048,
+  `TDA.Persistence.FiniteSimplicialErosionTwoScales`): for `0 < c` and `0 < c'` over any field,
+  erosion between `scaledHomology k (fun _ => c) _` and `scaledHomology k (fun _ => c') _` fails
+  below `min (2 * |c - c'|) (max c c' / 2)` by an actual surviving map against a zero fibre, and
+  both erosion distances equal `ENNReal.ofReal` of that value
+  (`rankErosionDistance_scaledHomology_const`, `eRankErosionDistance_scaledHomology_const`);
+  the maximal grade error is `2 * |c - c'|` exactly, and a lifetime-cap lemma holds for
+  anisotropic scales. No equality with the interleaving distance is claimed. Fixtures:
+  failing radius `3/4` between the scales `1` and `2` with its failure certificate, and both
+  regimes (`1` and `2` over `ℚ`, `1` and `5/4` over `ZMod 2`).
+- Rips Gromov–Hausdorff stability, client-facing forms (#1206):
+  `half_lt_ghDist_of_ofReal_lt_qTameLocallyFiniteDiagram_bottleneck` (threshold form, no sign
+  condition) and `qTameLocallyFiniteDiagram_bottleneck_le_ofReal_of_ghDist_le_half`;
+  `qTameLocallyFiniteDiagram_congr_linearOrder` (the diagram does not depend on the vertex
+  order); the order-free diagram `qTameLocallyFiniteDiagramOrderFree` with
+  `qTameLocallyFiniteDiagramOrderFree_eq`, `qTameLocallyFiniteDiagramOrderFree_eq_of_isometryEquiv`,
+  `qTameLocallyFiniteDiagramOrderFree_bottleneck_le_two_mul_ghDist` and
+  `half_lt_ghDist_of_ofReal_lt_qTameLocallyFiniteDiagramOrderFree_bottleneck` (no `LinearOrder`
+  instance); event inclusions `setOf_ofReal_lt_bottleneck_subset_setOf_half_lt_ghDist` and
+  `setOf_ofReal_lt_bottleneck_subset_setOf_half_lt_ghDist_of_finite` for random sample metrics;
+  and the downstream regression fixture `RipsGHClientExamples`. Existing statements are
+  unchanged. The same-universe restriction on the two carriers remains, with its reason
+  documented.
+- Supplied α carrier for subdivided hull sides (#1213):
+  `SuppliedCarrier.alphaCarrier_le_labelComplex_of_subdivided_boundary` and
+  `carrier_eq_of_subdivided_boundary` state the carrier equality for a coarse strict hull whose
+  sides carry ordered cut labels and for triangles whose chain equals the subdivided hull
+  chain, without injectivity of the hull labels. The closed-cover inclusion
+  `alphaCarrier_le_labelComplex_of_closed_cover` and `admitted_triangle_contact` are now public
+  with their statements unchanged, as are `SubdividedBoundaryExamples.coarse_certificate`,
+  `ordered_cuts` and `sites_contained`. `SuppliedCarrierExamples.split_carrier`,
+  `split_side_faces` and `splitEmb` give a split-side fixture.
+- Consumer fixtures for the executable finite-input fixtures (#1195 D-9, residual of #1150): the
+  tetrahedral `sphere` and `ball` inputs now state their degree-two bar about the actual diagram
+  and homology (`Examples.sphere_H2_dgm`, `Examples.ball_H2_dgm` through `outputDiagram_eq_dgm`;
+  `Examples.sphere_H2_homology_finrank`, `Examples.ball_H2_homology_finrank` through
+  `card_essentialPart_dgm_eq_finrank`), and `ImageBarcodeExamples.ComponentMerger` applies
+  `runImageBarcode_correct` to its three runs (`image_actual`, `source_actual`, `target_actual`,
+  `actual_barcodes_separated`). Fixtures only: no library statement changes.
+- Grades and stages for supplied triangulations with subdivided hull sides (#1214): the new
+  module `SubdividedStages` gives `subdivided_hull_dual` (a `HullDual` for every refined side),
+  `subdivided_edge_counts`, `edge_grade_on_subdivided`,
+  `suppliedGrades_eq_reference_of_subdivided_boundary`,
+  `supplied_hasGradeTable_of_subdivided_boundary`,
+  `supplied_realStage_iff_of_subdivided_boundary` and its `_faces` and `_neg` forms, under the
+  hypotheses of `carrier_eq_of_subdivided_boundary` and without injectivity of the hull labels.
+  The coarse `supplied_hull_dual`, `supplied_interior_dual`, `grade_on_supplied_face` and
+  `suppliedGrades_eq_reference` keep their statements; their proofs now call the new public
+  hull-free cores `hull_dual_of_supporting_side`, `interior_dual_of_opposite_occurrences`,
+  `grade_on_face_of_edge_grades` and `suppliedGrades_eq_reference_of_face_grades`. The lemmas
+  `subdivisionEdges_side`, `multiplicity_absent`, `multiplicity_at_most_one` and
+  `multiplicity_listed` are now public with their statements unchanged.
+  `SubdividedStagesExamples` gives all real stages of the split triangle, with `BC` entering at
+  `5/2` and the refined piece `AM` at `1/4`.
+  The executable rational test `SignedBoundary.checkOrderedEdgeCuts` with
+  `orderedEdgeCuts_of_check` produces `OrderedEdgeCuts` from rational data, and
+  `DirectedEdgeIncidence.chain_eq_of_directed_counts` reduces a chain equality to a finite check
+  of net directed counts; the split fixture's `ordered_cuts` and `signed_boundary` use them in
+  place of hand proofs (statements unchanged).
+- Shared rank lookups in the erosion scan (#1218): `F2GridRep.erosionFailureCached?` reads each
+  matrix rank through a lazily built two-level table of thunks (an outer list linear in the
+  breakpoint grades, rows and ranks built when first read), so each distinct floored pair is
+  evaluated at most once and only if reached; the enumeration of `erosionFailure?` is
+  unchanged. `F2GridRep.erosionFailure?_eq_cached`, registered with `@[csimp]`, makes the
+  compiled `runErosion` use it; `F2GridRep.rankAtWith_rankTable` and `lookup_getD_of_forall`
+  show that the lookup is `rankAt`. No definition and no statement changed.
+  On the recorded host the native fixture at radius `1/2` took about 5 s instead of 333 s
+  (`docs/math/rank-erosion.md` § Measured native run); the `phases` and `split` replays of the
+  fixture stay uncached and a `memo` replay was added. No runtime bound is claimed.
+- New area `TDA.Sheaf` (#1167): for a preorder `X` with its upper Alexandrov topology and a
+  complete category `C`, `TDA.Sheaf.Alexandrov.equivalence : X.Sheaf C ≌ (X ⥤ C)` has functor
+  `principalSections` (sections over the principal opens `↑p`, with restriction along
+  `↑q ⊆ ↑p` for `p ≤ q`) and inverse `kanSheaf` (the pointwise right Kan extension along
+  `Alexandrov.principals X`). Via `counitIso`, the limit projection at `(p, 𝟙)`,
+  `principalSections_kanSheaf_map` identifies each map of the recovered diagram with the
+  original map conjugated by the counit components. The isomorphism `unitIso`
+  compares sections over any open with the limit over the principal opens it contains, and
+  `restrictionConeIsLimit` and `isPointwiseRightKanExtension` state this for every sheaf.
+  `upperSetEquivalence` specializes to `P ⥤ C` for an unbundled preorder `P` through
+  `Topology.WithUpperSet P`, with `upperSetSectionsIso` and its restriction and morphism
+  naturality. Fixtures in `TDA.Sheaf.AlexandrovExamples` cover the chain `0 ⟶ ℚ` on `Fin 2`,
+  the empty open, the non-principal whole antichain `Unit ⊕ Unit` (a binary product) and
+  real-indexed `PModule`s over `ℚ` and `ZMod 2`.
+- Finite alternating diagrams in `TDA.Sheaf` (#1182): diagrams of vector spaces on a path with
+  arbitrary orientation `o : Fin n → Bool`, as functors `Paths (Vertex o) ⥤ ModuleCat k`.
+  `TDA.Sheaf.AlternatingDiagram.exists_decomposition` makes every finite-dimensional diagram a
+  biproduct of interval diagrams, `multiset_eq_of_iso` makes the multiset of intervals an
+  isomorphism invariant, and `barcode`, `barcodeIso`, `nonempty_iso_iff_barcode_eq` and
+  `intervalMultiplicity` package the classification. Over a field,
+  `barcode_barcodeDiagram` recovers the input multiset of intervals from its biproduct,
+  and `finrank_obj_eq_countP_barcode` counts the barcode intervals alive at each vertex of a
+  pointwise finite-dimensional diagram. The proof uses the sink reflection
+  `reflectSink` (an additive functor, computed on intervals by `reflectInterval`), the source
+  reflection `reflectSource` with `reflectSourceUnitIso`, singleton splitting at a source, and
+  the existing chain decomposition and uniqueness through `chainToDiagram`. Fixtures on the fork
+  `0 → 1 ← 2` show equal dimensions and arrow ranks with different barcodes, a repeated summand
+  and the zero diagram.
+- Degree-zero singular homology of interval preimages (#1171): for `f : C(X, ℝ)` and a ring `k`,
+  `TDA.Reeb.intervalPreimageTopCat f : OpenInterval ⥤ TopCat` sends `I` to `f ⁻¹ I` and an
+  inclusion to the actual `preimageInclusion`; `intervalSingularHomology k n f` composes it with
+  singular homology with coefficients `ModuleCat.of k k`, and `linearizedIntervalComponents k f`
+  is `intervalComponents f ⋙ sigmaConst.obj (ModuleCat.of k k)`. `intervalSingularHomologyIso₀` is a
+  natural isomorphism between them with components `TopCat.singularHomology₀Iso`, proved from
+  `singularHomology₀Iso_hom_naturality` (any continuous map, on point representatives) with no
+  compactness or tameness assumption. For continuous maps and a coefficient object in a
+  preadditive category with homology and coproducts in the spaces' universe,
+  `singularHomology₀ε_naturality` commutes the augmentation with the induced map on degree-zero
+  singular homology. The map rule
+  `intervalClass_comp_map_comp_intervalSingularHomologyIso₀_hom_app` and its linearized form
+  send the class of `x` to the injection indexed by `ZerothHomotopy.mk` of the included point.
+  Fixtures in `TDA.Reeb.IntervalSingularHomologyExamples`:
+  the empty interval, an empty source, the identity of `ℝ`, and `f t = t²`, where the band
+  `(1, 4)` into `(-1, 4)` induces the fold `k ⊕ k ⟶ k`. Degree zero only; not a derived equivalence.
+- Real Alexandrov translations (#1168): on `upperSpace ℝ`, `TDA.Sheaf.AlexandrovTranslation.sheafShift C ε`
+  is `TopCat.Sheaf.pushforward` along `translate ε : x ↦ x - ε` (`WithUpperSet.map`), with
+  `(S ε F)(U) = F(U + ε)` (`coe_map_translate`) and `↑t ↦ ↑(t + ε)`. The order maps
+  `sheafShiftLE`, the transition `sheafTransition`, and the natural isomorphisms `sheafZeroIso`,
+  `sheafCompIso` and `sheafCongrIso` are restrictions along preimage opens, with the `RealShift`
+  coherence laws. `shiftComparison R ε : sheafShift ε ⋙ realSections ≅ realSections ⋙ RealShift.shift ε`
+  identifies them with `shiftLE`, `transition`, `zeroIso` and `compIso`. `SheafInterleaving`
+  has the orientation of `RealInterleaving`; `SheafInterleaving.equivRealInterleaving` is an
+  equivalence with real witnesses of the principal sections, `zeroEquivIso` identifies zero
+  witnesses with sheaf isomorphisms, and `sheafInterleavingDistance_eq` equates the
+  extended-infimum sheaf distance with `realInterleavingDistance`. The instances
+  `realSections_full` and `realSections_faithful` give full faithfulness for a target
+  category with homs in universe zero and all limits;
+  `AlexandrovTranslation.sheafInterleavingDistance_upperSet` identifies the distance of
+  the sheaves attached to real-indexed modules with their module distance, and
+  `sheafInterleavingDistance_triangle` gives the triangle inequality on these upper-real
+  sheaves with `ModuleCat.{0} R` coefficients over a ring. Fixtures in
+  `TDA.Sheaf.AlexandrovTranslationExamples`: the shift on `∅`, the whole line and `(t, ∞)`, and the
+  upper rays `[0, ∞)`, `[r, ∞)` with `0 ≤ r`, interleaved by modules or sheaves exactly when `r ≤ ε`,
+  at sheaf distance `r`.
+
+- Closed-band functors on `D⁺(Sh(ℝ; k))` (#1174): `TDA.Sheaf.DerivedPlus` gives the derived
+  inverse and direct images `pullbackPlus` and `pushforwardPlus` of sheaves of modules on
+  `DerivedCategory.Plus`, with derived categories as instance arguments, their invertible
+  composition comparisons and associativity, and the derived unit `derivedUnit`, invertible
+  along homeomorphisms and coherent with composition; `corrRestr` restricts a correspondence
+  transform along a map. `TDA.Sheaf.BandConvolution` defines the closed bands `D a`, their proper
+  projections `p a` and `q a`, `T a := pullbackPlus (p a) ⋙ pushforwardPlus (q a)`, the radius
+  maps `restr : T b ⟶ T a` with `restr_refl` and `restr_trans`, `T0Iso : T 0 ≅ 𝟭` and the
+  augmentation `aug`. Fixtures in `TDA.Sheaf.BandConvolutionExamples`.
+- Heredity of finite alternating diagrams in `TDA.Sheaf.AlternatingHeredity` (#1182):
+  `pathTensor k o i` (Mathlib's `evaluationLeftAdjoint`) gives `P_i ⊗ V`, identified with
+  `(vtx o i ⟶ t) →₀ V` at `t` by `pathTensorObjEquiv`; `representable k o i` is
+  `P_i = k[paths i → −]` with `representableHomEquiv`. `pathTensorAdjunction` is the evaluation
+  Hom adjunction and `projective_pathTensor` makes every `P_i ⊗ V` projective. `resolution M`
+  is the standard resolution `⊕_(a : i → j) P_j ⊗ M_i ⟶ ⊕_i P_i ⊗ M_i ⟶ M` with the signs
+  `u ↦ u - M(a) u`; it splits at every vertex (`resolutionSplitting`) and is short exact
+  (`resolution_shortExact`). Hence `enoughProjectives_diagram`, `hasProjectiveDimensionLT_two`
+  and `ext_eq_zero` for `Ext^m` with `2 ≤ m`. Fixtures in
+  `TDA.Sheaf.AlternatingHeredityExamples` resolve `[0, 2]` on the fork and use `Ext² = 0`.
+- Perturbation stability of interval singular homology (#1173):
+  `TDA.Reeb.intervalSingularHomologyInterleaving` gives, for `f g : C(X, ℝ)` with
+  `∀ x, |f x - g x| ≤ ε`, an `ε`-interleaving of `intervalSingularHomology k n f` and
+  `intervalSingularHomology k n g` in every degree and over every ring, built with `Interleaving.ofApp`
+  from singular homology applied to `perturbationInclusion` and its swapped-bound reverse, with
+  `_self`, `_symm`, `_mono` and `_trans` laws. At `ε : ℝ≥0` with the same pointwise bound,
+  `nonempty_interleaving_intervalSingularHomology` gives witness existence and
+  `interleavingDistance_intervalSingularHomology_le` bounds the distance by `ε`.
+  `interleavingDistance_intervalSingularHomology_le_edist` gives the uniform extended
+  distance bound for the two heights on the same space. In degree zero the witness is the existing
+  path-component witness, linearized (`linearizedPerturbationInterleaving`) and conjugated by
+  `intervalSingularHomologyIso₀` (`intervalSingularHomologyPerturbation_zero`). Fixtures in
+  `TDA.Reeb.IntervalSingularHomologyStabilityExamples`: an empty source, parameter `0`, empty
+  preimages, and constant maps from a point at heights `a` and `b`, at distance exactly `|a - b|`
+  (`interleavingDistance_const`), over a nontrivial ring.
+- Coordinate Alexandrov translations (#1169): on `upperSpace (Fin n → ℝ)` with the product order,
+  for every `n`, `TDA.Sheaf.AlexandrovCoordinateTranslation.sheafShift C ε` is
+  `TopCat.Sheaf.pushforward` along `translate ε : x ↦ x - ε · 1`, whose preimage of `U` is the
+  image of `U` under `CoordinateShift.translation ε` and sends `↑a` to `↑(a + ε · 1)`, proved
+  coordinatewise. `sheafShiftLE`, `sheafTransition`, `sheafZeroIso`, `sheafCompIso` and
+  `sheafCongrIso` are restrictions along preimage opens; `shiftComparison R ε` identifies them
+  under `coordinateSections` with `CoordinateShift.shiftLE`, `transition`, `zeroIso` and
+  `compIso`. `SheafInterleaving.equivCoordinateInterleaving` is an equivalence with
+  `CoordinateInterleaving` witnesses of the principal sections, `SheafInterleaving.equivUpperSet`
+  with witnesses of `M` and `N` for the attached sheaves, and `sheafInterleavingDistance_eq`
+  equates the sheaf distance with `coordinateInterleavingDistance`.
+  `AlexandrovCoordinateTranslation.sheafInterleavingDistance_upperSet` gives that equality
+  for the sheaves attached to coordinate persistence modules valued in `ModuleCat.{0} R`
+  over a ring. The restriction identities
+  `presheaf_map_eq`, `presheaf_map_comp_map`, `presheaf_map_comp_map_eq`,
+  `presheaf_map_comp_map_eq_comp` and `restrictIso` are shared in `TDA.Sheaf.PresheafRestriction`
+  by both translation modules, and `TDA.Sheaf.AlexandrovTranslation.SheafInterleaving.equivUpperSet`
+  identifies line witnesses of attached sheaves with `RealInterleaving ε M N`. Fixtures in
+  `TDA.Sheaf.AlexandrovCoordinateTranslationExamples`: for `n = 0` the shift is the identity and
+  the distance is `0` for isomorphic sheaves or modules and `∞` otherwise; for `n = 1` pushforward
+  along the homeomorphism `upperSpace (Fin 1 → ℝ) ≃ₜ upperSpace ℝ` carries witnesses bijectively,
+  and the square with `CoordinateRealBridge.interleavingEquiv` commutes (`line_square`), with
+  equal distances; for `n = 2` the upper set `{x | s < x₀ ∧ s ≤ x₁}` moves to `s + ε`, and
+  `(ε, c)` with `0 < ε ≤ c` leaves it while the second coordinate stays at `c`.
+- Release-snapshot API docs (#1203, #852): the hosted `docs` job is removed from
+  `.github/workflows/ci.yml`; it never succeeded on the hosted runner. API pages are built with
+  `scripts/build-docs.sh` at release snapshots in a proven local or self-hosted container, with
+  recorded provenance (tag and source SHA, pins, checksum and size, storage and retention,
+  navigation, search and source-link checks); this is not a mandatory release gate, and no
+  hosting endpoint is chosen. The `check` job, the Pages site and the `release_check` input are
+  unchanged. `CONTRIBUTING.md` and the orchestration skill add the merge-time Issue closure
+  procedure (#1195 D-10), and `docs/math/references.md` registers four sheaf-roadmap arXiv
+  versions as background with the source policy of #1170.
+- Real Alexandrov and upper ray sheaves (#1177): `TDA.Sheaf.RaySheaf` puts the ray topology on
+  `raySpace := TopCat.of (WithUpper ℝ)`, with `isBasis_ray` giving the basis `ray t = (t, ∞)`
+  and `isOpen_ofUpper_preimage_iff` identifying opens with ordinary open upper sets.
+  `rayQ` is the Alexandrov sheaf pushed forward along the continuous identity `rayId`,
+  and `rayB` reads `F(ray t)`. `rayLimitIso` identifies `BQ(M)(t)` with `lim_{s > t} M(s)`
+  with projections `rayProj`, and `rayUnit` is the unit.
+  The counit `rayCounitIso : rayB ⋙ rayQ ≅ 𝟭` uses the ray cover of each open.
+  `rayShift`, `rayTransition` and `rayCompIso` match `sheafShift` and `RealShift.shift` at the
+  same radius (`rayShiftComparison`); `RaySheafInterleaving` witnesses transport along `B` and `Q`.
+  For `ε > 0`, `unitInterleaving` is an `ε`-interleaving of `M` and `BQ(M)`, and
+  `raySheafInterleavingDistance_rayQ` and `realInterleavingDistance_rayB` equate extended
+  distances; `isZero_rayQ_iff` characterises `Q M = 0` by vanishing strict maps. Fixtures in
+  `TDA.Sheaf.RaySheafExamples`: the empty open, a singleton module at distance zero from
+  `BQ` without a radius-zero witness, and the constant module.
+- Stratifications of the real line in `TDA.Sheaf.RealStratification` (#1181, foundation): for
+  strictly increasing `p : Fin m → ℝ`, `orient m` points every arrow of the path on `2m + 1`
+  strata from a point to an adjacent cell, and its free category is thin
+  (`paths_hom_subsingleton`). `IsBasicOpen S U` (nonempty, order-connected, open, meeting `S` in
+  at most one point) gives a basis (`isBasis_basicOpen`, `isBasis_range_basicOpen`) closed under
+  nonempty intersections (`IsBasicOpen.inf`), with `BasicCat`, `basicIncl` and
+  `basicTopology`. Stars `star p v` and strata `tau p U` (`tau_eq_iff`) satisfy the laws of
+  `exists_star_tau` and give the functor
+  `tauFunctor hp : (BasicCat (breakpoints p))ᵒᵖ ⥤ Paths (Vertex (orient m))`
+  (`isIso_tauFunctor_map`). `isSheaf_basic_of_isIso_sameStratum`: a presheaf on basic opens, in
+  any category, that inverts every inclusion with the same breakpoints is a sheaf for
+  `basicTopology S`; so is `tauFunctor hp ⋙ M` (`isSheaf_tauFunctor_comp`). `basisEquiv S k` is
+  Mathlib's comparison equivalence for this basis with `ModuleCat.{0} k`. Fixtures in
+  `TDA.Sheaf.RealStratificationExamples`: zero breakpoints, the stars and strata of
+  `0 ← 1 → 2`, the constant presheaf, and the point diagram extended to the real line with
+  sections of dimension one over `(-1, 1)` and zero over `(1, 2)`.
+- Algebraic core of singular Mayer–Vietoris (#1190, part S1), in `TDA.Topology`: small singular
+  chains of two arbitrary subsets (`TDA.Topology.SmallChains`: `simplicesIn`,
+  `mem_simplicesIn_iff`, `simplicesIn_inter`, `smallSimplices`, `mem_smallSimplices_iff`,
+  `smallChains`, `smallChainsι`, `singularChainsSubsetIso` and, for embeddings,
+  `range_toSSet_map_eq_simplicesIn`); in `TDA.Topology.SingularMayerVietoris`, the pushout of
+  chain complexes of a bicartesian square of subcomplexes (`isPushout_chainComplex`), the reducible
+  short complex `mvShortComplex` with maps `(t, -l)` and the sum, `shortExact_mvShortComplex` and
+  `shortExact_smallChains` in any abelian category with coproducts, the connecting map `bicartδ`
+  with its sign `bicartδ_eq` (the class of `a + b` goes to the class of the chain with image `∂a`
+  in the first piece), `bicartδ_flip` (swapping the pieces negates it) and `bicartδ_naturality`;
+  and in `TDA.Topology.QuasiIsoOfIterate`, `quasiIso_of_iterate_mem`, which proves that a
+  monomorphism of complexes of modules over a ring is a quasi-isomorphism when a homotopic
+  endomorphism `S ≃ 𝟙` and its homotopy preserve the subcomplex and every chain is carried into
+  it by some iterate of `S`. Fixtures in `TDA.Topology.SingularMayerVietorisExamples` cover two
+  rays covering `ℝ`, a segment that is not small, the flip sign over `ℚ` and contractible
+  complexes.
+- Lean thread default (#1240): an unset or empty `LEAN_NUM_THREADS` is no longer replaced by `1`;
+  `scripts/lean.sh` and the other guarded entry points leave it unset, so Lean uses its own
+  default (all hardware threads), as `uda-lab/reeb-ordering` already does. An explicit positive
+  value is still kept exactly and an invalid one rejected. Start-up lines and session briefs report
+  `all (lean-default; N detected)` or `N (explicit; N detected)`. Hosted CI's `check` job now sets `2`
+  explicitly (it had been running at the fallback `1`); the cloud setup script keeps `1`.
+- Flasque sheaves and section lifting on compact intervals (#1226, parts U1 and U2):
+  `TDA.Sheaf.SheafFlasque` proves that injective sheaves of `k`-modules are flasque
+  (`isFlasque_of_injective`), introduces `GermSurjective` with `germSurjective_of_isFlasque`,
+  `germSurjective_of_injective` and `germSurjective_of_epi`, and gives local preimages along
+  exact complexes (`exists_local_preimage_of_exact`). `TDA.Sheaf.IntervalSections` proves the
+  extension step for order-connected `S ⊆ ℝ` (`exists_section_lift_extend`, on the opens
+  `openIoo S p q`), the lifting of locally liftable global sections on `[u, v]` along an exact
+  complex with germ-surjective first term (`exists_section_lift_Icc`) and exactness of global
+  sections on `[u, v]` (`sections_exact_Icc`). Fixtures in `TDA.Sheaf.IntervalSectionsExamples`.
+- Affine chains and the subdivision diameter bound (#1190, part S2): `TDA.Topology.AffineChains`
+  makes the vertex tuples `Fin (n + 1) → X` a simplicial set `affineSSet X`, so its chain
+  complex has Mathlib's alternating face differential. The cone `coneMap R b n` puts the apex
+  `b` at vertex `0`; `coneMap_d` proves `∂(b · c) = c - b · ∂c` in positive degree and
+  `coneMap_zero_d` proves `∂(b · c) = c - ε(c) · b` in degree zero, for coefficients `R` in any
+  preadditive category with coproducts. For a convex `K` in `StdSimplex ℝ (Fin (m + 1))`,
+  `realize hK σ` is the affine realization (its cone is `AffineMap.cone`, `coe_realize_cons`),
+  and `toSingular hK Y e` and `toSingularChains hK Y e R` send affine simplices and chains to
+  singular ones through `e : C(K, Y)`. For injective `e`, `mono_toSingular` gives a
+  monomorphism of simplicial sets. In
+  `TDA.Topology.SubdivisionDiameter`, `IsSubdivisionSimplex hK σ τ` describes the simplices of
+  `sd(σ) = b_σ · sd(∂σ)` and `IsIteratedSubdivisionSimplex` their `N`-fold iterates; measured
+  through any linear map of the weights into a real normed space, a subdivision simplex lies in
+  `σ` and has diameter at most `n / (n + 1)` times that of `σ`, and `(n / (n + 1)) ^ N` after
+  `N` steps. Fixtures in `TDA.Topology.AffineChainsExamples`: the cone boundary on a segment
+  over any ring and the factor `2 / 3` on the standard `2`-simplex.
+- Downstream-use audit, family 1 (#1245, #1207): for finite Čech diagrams,
+  `Cech.dgm_eq_of_linearOrder` (independence of the label order) and the threshold forms
+  `Cech.exists_lt_dist_of_ofReal_lt_bottleneck_dgm` and
+  `Cech.lt_hausdorffDist_of_ofReal_lt_bottleneck_dgm`. The real Hausdorff bound and its
+  threshold form require both label types to be nonempty. `CechClientExamples` includes
+  transfer of a real Hausdorff tail bound to a bottleneck confidence event.
+- Čech stability migration from v0.5.0 (#1476). Explicit `@` calls to
+  `Cech.bottleneck_dgm_le_hausdorffEDist`, `Cech.bottleneck_dgm_le_of_hausdorffEDist_le` and
+  `Cech.bottleneck_dgm_le_sampling_errors` drop both `Nonempty` instance arguments. The extended
+  bounds admit empty labels. The single budget bounds the distance between the ranges, and the
+  two sampling budgets bound the distances to a common target set. Calls to
+  `Cech.bottleneck_dgm_le_of_dist_le` drop the proof of `0 ≤ ε` and pass the pointwise bound.
+  The bottleneck bound is `ENNReal.ofReal ε`.
+- On finite labelled samples in a pseudometric ambient space,
+  `Cech.lipschitzWith_sampleDiagram` and `Cech.continuous_sampleDiagram` give
+  1-Lipschitz continuity from the product sup pseudometric to the extended bottleneck
+  metric in every degree. `Cech.measurable_sampleDiagram` gives measurability into
+  the bottleneck Borel σ-algebra from a sample σ-algebra containing the open sets.
+  `CechClientExamples.fairCoin_sampleDiagram_law` forms the fair two-atom law of the
+  distinct degree-zero diagrams of `(0, 0)` and `(0, 2)` on the real line.
+- Singular barycentric subdivision (#1190, part S3): `TDA.Topology.AffineSubdivision` defines the
+  subdivision chain map `affineSubdivision hK R` on affine chains of a convex subset of a standard
+  simplex (`sd(σ) = b_σ · sd(∂σ)`, identity in degree `0`) and its homotopy to the identity
+  `affineSubdivisionHomotopy hK R` (`T(σ) = b_σ · (sd(σ) - σ - T(∂σ))`), both natural in affine
+  maps, with `d_comp_augmentation` and the generic `chainHomotopyOfSucc`; the subdivision of `σ`
+  is an integer combination of `IsSubdivisionSimplex` simplices
+  (`ιChainComplex_affineSubdivision_mem_closure`, `comp_affineSubdivision_mem_closure`).
+  `TDA.Topology.SingularSubdivision` defines `singularSubdivision R X`, sending a singular simplex
+  `σ` to `σ_*` of the subdivision of the model simplex `idSimplex n`, natural in `X`
+  (`singularSubdivision_naturality`, `singularSubdivisionNatTrans`) and compatible with `e_*` for
+  every continuous `e` from a convex set (`toSingularChains_comp_singularSubdivision`), and the
+  natural homotopy `singularSubdivisionHomotopy R X` to the identity. Both preserve the small
+  chains of two subsets (`exists_singularSubdivision_f_lift`,
+  `singularSubdivision_f_apply_mem_range_smallChainsι`,
+  `singularSubdivisionHomotopy_hom_apply_mem_range_smallChainsι`). `toSingularChains` now targets
+  `(TopCat.toSSet.obj Y).chainComplex R`. Fixtures in
+  `TDA.Topology.SingularSubdivisionExamples`: the two signed half-segments of a singular segment,
+  its boundary and a naturality instance.
+- Cohomology of compact intervals (#1226, parts U3 and U4): `TDA.Sheaf.StalkPullback` gives the
+  stalk of a sheaf inverse image (`stalkPullbackSheafIso`) and its compatibility with the
+  adjunction unit (`stalkPullbackSheafIso_unit`); `TDA.Sheaf.PointSheaf` introduces `pt`, `toPt`,
+  the constant sheaf `constSh` and `germSurjective_constSh`, with sheaves on the point read on
+  global sections; `TDA.Sheaf.RightDerivedHomology` reads right derived homology off injective
+  complexes (`homologyRightDerivedIsoOfInjective`, `homologyRightDerivedIsoOfQuasiIso`).
+  `TDA.Sheaf.IntervalCohomology` proves `Hⁱ([u, v]; G) = 0` for `2 ≤ i` and every sheaf `G`
+  (`isZero_H_Icc`), `Hⁱ([u, v]; constSh N) = 0` for `1 ≤ i` (`isZero_H_constSh_Icc`) and, for
+  `u ≤ v`, that the underived and derived units at `N` are isomorphisms
+  (`isIso_unit_constSh_Icc`, `isIso_derivedUnit_toPt_Icc`). Fixtures in
+  `TDA.Sheaf.IntervalCohomologyExamples`.
+- Small chains compute singular homology (#1190, part S4): in `TDA.Topology.SmallChainsQuasiIso`,
+  `quasiIso_smallChainsι s t M h` proves that small chains include quasi-isomorphically into all
+  singular chains when `interior s ∪ interior t = Set.univ`, for coefficients in any module over a
+  ring. The steps are a Lebesgue number for an open cover of the model simplex
+  (`exists_isIteratedSubdivisionSimplex_subset`), the transfer to singular simplices
+  (`exists_iterate_singularSubdivision_ιChainComplex_mem_range`) and finite support of chains
+  (`iSup_range_ιChainComplex`, `exists_iterate_singularSubdivision_mem_range_smallChainsι`). The
+  Mayer–Vietoris long exact sequence on `singularHomologyFunctor`: the connecting map
+  `mayerVietorisδ`, the maps `mayerVietorisInterMap` (`(inc, -inc)`) and `mayerVietorisSumMap`, the
+  vanishing composites and exactness at the three spots (`mayerVietoris_exact_inter`,
+  `mayerVietoris_exact_sum`, `mayerVietoris_exact_space`). Fixtures in
+  `TDA.Topology.SmallChainsQuasiIsoExamples`: the two open rays of `ℝ`, the eventually small
+  subdivisions of a non-small segment and a Lebesgue step on the `1`-simplex.
+- Interval-local constancy on the real line (#1181, part L1): `TDA.Sheaf.LocalSystem` defines
+  `IsLocallyConstantOn F U` for sheaves of `k`-modules on `realLine` (restriction between nested
+  nonempty convex opens near each point is an isomorphism), with `IsLocallyConstantOn.mono`.
+  `restrict_isIso_of_isLocallyConstantOn`: on a convex open `W` where `F` is
+  locally constant, `F(W) ⟶ F(V)` is an isomorphism for every nonempty convex open `V ⊆ W`.
+  Corollaries: the transport isomorphism `transportIso` (`map_comp_transportIso_hom`,
+  `transportIso_hom_eq_map`, `transportIso_trans`), germ isomorphisms `isIso_germ_of_isIso_map`
+  and `isIso_germ_of_isLocallyConstantOn`. In `TDA.Sheaf.RealStratification`:
+  `isIso_map_basisEquiv` and `isBasicOpen_empty`. Fixtures in `TDA.Sheaf.LocalSystemExamples`: the constant sheaf is locally constant on `ℝ`
+  (`isLocallyConstantOn_constLineSheaf`, `isIso_constLineSheaf_map_ioo`,
+  `finrank_stalk_constLineSheaf`); the point sheaf is locally constant on `(0, ∞)`
+  (`isLocallyConstantOn_pointLineSheaf_Ioi`, `finrank_stalk_pointLineSheaf_right`) but not on `ℝ`
+  (`finrank_pointLineSheaf_wide`, `not_isLocallyConstantOn_pointLineSheaf_univ`).
+- Flasque acyclicity for sheaves of modules (#1225, part A): `TDA.Sheaf.FlasqueAcyclic` proves,
+  for sheaves of `k`-modules, that a short exact sequence with flasque kernel is surjective on
+  sections over every open (`epi_of_shortExact`, Mathlib's Zorn argument; with
+  `sections_exact_of_left_exact`), that the quotient of a flasque sheaf by a flasque
+  subsheaf is flasque (`isFlasque_of_shortExact`), that `f_*` keeps such sequences short exact
+  (`pushforward_shortExact_of_isFlasque`), bounded below acyclic flasque complexes acyclic
+  (`acyclic_pushforward_of_isFlasque`) and quasi-isomorphisms of bounded below flasque complexes
+  quasi-isomorphisms (`quasiIso_pushforward_of_isFlasque`), and that the comparison
+  `f_* K ⟶ Rf_* K` on `D⁺` is an isomorphism for every bounded below complex of flasque sheaves
+  (`isIso_rightDerivedFunctorPlusUnit_app_of_isFlasque`, and
+  `isIso_rightDerivedFunctorPlusUnit_app_toPt_of_isFlasque` for global sections); flasqueness is closed under isomorphisms, zero objects and biproducts. The
+  section-gluing helpers of `TDA.Sheaf.IntervalSections` are now public in
+  `TDA.Sheaf.SheafFlasque` (`presheaf_map_map_apply`, `sheafHom_naturality_apply`,
+  `shortComplex_g_f_apply`, `exists_glue₂`), and `isIso_Q_map_comp_rightDerivedFunctorPlusUnit`
+  is public in `TDA.Sheaf.RightDerivedHomology`. Fixtures in
+  `TDA.Sheaf.FlasqueAcyclicExamples`.
+- Constructible sheaves on the real line and finite alternating diagrams (#1181, D1):
+  `TDA.Sheaf.RealConstructible` defines `IsConstructible S F` (local constancy on `(↑S)ᶜ` in the
+  interval-local sense `IsLocallyConstantOn`, and finite-dimensional stalks)
+  and proves `isIso_res_sameStratum` (same-stratum inclusions of basic opens are inverted) and
+  `isConstructible_iff`. The section functor `sections` (via `starFunctor`) satisfies
+  `sections_obj_obj` and `sections_map_gen`; the extension functor `extension` (via
+  `basisSheaf`) has `extensionBasicIso`, `extensionStarIso` and `isConstructible_extension`,
+  and `finiteDimensional_sections` holds. The counit `extensionSectionsIso`
+  (`extensionSectionsIso_app_app`) and the unit `sectionsExtensionIso` give
+  `equivalence : Constructible k p ≌ FinDiagram k m` through `sectionsFin` and `extensionFin`
+  (`equivalence_functor_obj_obj`, `equivalence_functor_obj_map_gen`, `equivalence_inverse_obj_obj`). The binary gluing step
+  `TDA.Sheaf.LocalSystem.isIso_map_of_le_sup` is now public. Fixtures in
+  `TDA.Sheaf.RealConstructibleExamples`: no breakpoints (`p₀`, `p₀_strictMono`,
+  `breakpoints_p₀`, `star_p₀`, `isConstructible_p₀_iff`, `sections_p₀`,
+  `nonempty_iso_of_iso_top`, `constSheaf₀`, `isConstructible_constSheaf₀`,
+  `finrank_constSheaf₀_top`); one breakpoint (`arrow_one_zero`, `arrow_one_two`,
+  `intervalSheaf`, `isConstructible_intervalSheaf`, `sectionsIntervalSheafIso`,
+  `finrank_intervalSheaf_star`, `not_isIso_intervalSheaf_map`, `segLeft`, `segRight`,
+  `leftClosed`, `rightClosed`, `pointSheaf`, `finrank_leftClosed`, `finrank_rightClosed`,
+  `not_isIso_leftClosed_right`, `not_isIso_rightClosed_left`, `not_isIso_pointSheaf`); Mathlib's
+  skyscraper (`sky`, `skyObjIso`, `isZero_sky_obj`, `isConstructible_sky`, `sectionsSkyIso`,
+  `skyIsoPointSheaf`). The derived comparison is out of scope (#1183).
+- Interval fibres and transport of interval cohomology (#1226, part U5): `TDA.Sheaf.IntervalFibre`
+  gives `H_iso_of_homeo`, `Hⁱ(X; G) ≅ Hⁱ(Y; h_* G)` along a homeomorphism `h`, from
+  `pushforwardPlusCompIso`, `comp_toPt` and `rightDerivedFunctorPlusSingleIso` (an exact functor's
+  right derived functor on single complexes), with `isIso_derivedUnit_toPt_app_of_homeo` for the
+  derived unit. Singleton intervals are homeomorphic to the point (`isIso_toPt_Icc_self`,
+  `isIso_derivedUnit_toPt_Icc_self`). The fibre `BandConvolution.fibre a y` of the band projection
+  `q a` over `y` is `[y - a, y + a]` (`fibreHomeo`, `coe_fibreHomeo_apply`, `fibreIso`,
+  `fibreIso_toPt`); hence `Hⁱ((q a)⁻¹ {y}; G) = 0` for `2 ≤ i` (`isZero_H_fibre`) and, for
+  `0 ≤ a`, the derived unit of a constant sheaf on a fibre is an isomorphism
+  (`isIso_derivedUnit_toPt_fibre`). Fixtures in `TDA.Sheaf.IntervalFibreExamples`: `half`,
+  `fibreHomeo_half`, `isEmpty_fibre_neg`, constant coefficients on a positive-length and a
+  one-point fibre (`isIso_derivedUnit_kpt_fibre`, `H0_constSh_kpt_fibre`,
+  `isIso_derivedUnit_kpt_fibre_zero`, `isIso_derivedUnit_Icc_two`), and the skyscraper `skyHalf`
+  (`isZero_H2_skyHalf`, `H1_skyHalf_iso`).
+- Derived stalks (#1224): in `TDA.Sheaf.StalkPullback`, `stalkPullbackSheafIso` is natural in the
+  sheaf (`stalkPullbackSheafIso_hom_naturality`, `stalkPullbackSheafIso_hom_naturality_assoc`),
+  packaged as the natural isomorphism `stalkPullbackSheafNatIso` (`stalkPullbackSheafNatIso_app`).
+  `TDA.Sheaf.DerivedStalks` proves `isIso_iff_isIso_stalk_homology`: a morphism of
+  `DerivedCategory.Plus (X.Sheaf (ModuleCat k))` is an isomorphism if and only if every stalk of
+  every homology sheaf map is. Both are stated for `TopCat.{0}`, `ModuleCat.{0} k`, `k : Type`.
+  Fixtures in
+  `TDA.Sheaf.DerivedStalksExamples`: the skyscraper `skyR` on `ℝ` and its inverse image `skyShift`
+  along the translation `shift` (`isIso_shift`), with stalks `stalk_skyShift_zero` and
+  `isZero_stalk_skyShift_five`, `stalk_skyShift_naturality` and
+  `isIso_stalk_homology_derivedUnit_shift`.
+- Mayer–Vietoris connecting map: sign and naturality (#1190, part E3a): in
+  `TDA.Topology.MayerVietorisSequence`, `mayerVietorisδ_eq_bicartδ` and
+  `homologyMap_smallChainsι_comp_mayerVietorisδ` characterise `mayerVietorisδ` through `bicartδ`
+  (`isIso_homologyMap_smallChainsι`; `homologySubsetIso`, `smallChainsHomologyIso`,
+  `singularChainsSubsetIso_inv_comp_map_inclusion` and
+  `singularChainsSubsetIso_hom_comp_homOfLE_comp_smallChainsι` of
+  `TDA.Topology.SmallChainsQuasiIso` are now public). The sign lemma `mayerVietorisδ_liftCycles`
+  (`δ[a + b] = [x]` when `x` maps to `∂a`) and `mayerVietorisδ_flip`. Naturality for a continuous
+  map of covers: `mayerVietorisδ_naturality`, `mayerVietorisInterMap_naturality` and
+  `mayerVietorisSumMap_naturality`, with the restriction `subsetRestrict` (`subsetRestrict_apply_val`,
+  `subsetRestrict_comp_subsetIncl`, `inclusion_comp_subsetRestrict`) and the instances
+  `mono_ofHom_inclusion` and `mono_singularChainComplexFunctor_map`. `singularHomologyIso` and
+  `singularHomologyFunctor_obj_map` identify singular homology with the homology of singular
+  chains by `rfl`. Fixtures in `TDA.Topology.MayerVietorisSequenceExamples`: `pathChain`,
+  `pointChain`, `pathChain_d`, `pathChain_map`, `pathChain_map_d`, `pointChain_map`; the loop
+  `lowerPath` + `upperPath` (`upperPath_half`, `lowerChain`, `upperChain`, `quarterPoint`,
+  `threeQuarterPoint`, `interChain`, `loop_isCycle`, `loop_boundary`) with the sign lemma
+  `mayerVietorisδ_loop`; and naturality for `halfMap` (`halfMap_ne_id`, `halfMap_mapsTo_lowerRay`,
+  `halfMap_mapsTo_upperRay`, `mayerVietoris_naturality_halfMap`).
+- Mayer–Vietoris sequences of interval squares (#1190, part E3b): `TDA.Reeb.IntervalMayerVietoris`
+  defines `intervalAB` (`coe_intervalAB`, `intervalAB_mono`, `coe_intervalAB_inter`,
+  `coe_intervalAB_union`, `thicken_intervalAB`) and `IntervalMVSquare` (`sw`, `left`, `right`, `ne`,
+  `inter_eq`, `union_eq`; `sw_le_left`, `sw_le_right`, `left_le_ne`, `right_le_ne`, `ofEndpoints`,
+  `thickenEndpoints`, `thickenEndpoints_eq`, `Hom`, `hom_ofEndpoints`, `mapsTo_sw`, `mapsTo_ne`,
+  `coverSet`, `isOpen_coverSet`, `interior_coverSet_union`, `coverSetIso`,
+  `coverSetIso_hom_apply_val`, `leftIso`, `rightIso`, `swIso`). The sequence `intervalMVδ`,
+  `intervalMVInterMap`, `intervalMVSumMap` with vanishing composites
+  (`intervalMVδ_comp_intervalMVInterMap`, `intervalMVInterMap_comp_intervalMVSumMap`,
+  `intervalMVSumMap_comp_intervalMVδ`) and exactness (`intervalMV_exact_inter`,
+  `intervalMV_exact_sum`, `intervalMV_exact_ne`). Naturality along `intervalPreimageMap`
+  (`intervalPreimageMap_apply_val`, `intervalPreimageTopCat_map_eq`, `perturbationTopHom_eq`;
+  `intervalMVδ_comp_map`, `intervalMVInterMap_comp_map`, `intervalMVSumMap_comp_map`), in the square
+  (`intervalMVδ_naturality`, `intervalMVInterMap_naturality`, `intervalMVSumMap_naturality`) and
+  with E2's thickening witness (`intervalMVδ_comp_perturbation_app`,
+  `intervalMVInterMap_comp_perturbation_app`, `intervalMVSumMap_comp_perturbation_app`,
+  `intervalMVδ_comp_interleaving_φ`, `intervalMVδ_comp_interleaving_ψ`). Fixtures in
+  `TDA.Reeb.Examples.IntervalMayerVietoris`: `exampleSquare`, `exampleSquare'`,
+  `exampleSquare_corners`, `exampleSquare_exact`, `exampleSquare_hom`,
+  `exampleSquare_intervalMVδ_naturality`, `shiftHalf`, `abs_sub_shiftHalf_le`,
+  `exampleSquare_thickenEndpoints`, `exampleSquare_intervalMVδ_comp_interleaving_φ`.
+- Circle test for the interval Mayer–Vietoris connecting map (#1190, part E3c):
+  `TDA.Reeb.SingularHomologyZero` adds, next to E1's point classes `singularHomology₀Class`,
+  `singularHomology₀Class_eq_of_path` (endpoints of a path have the same class in `H₀`) and the
+  functional of a locally constant function (`singularHomology₀Desc`,
+  `singularHomology₀Class_comp_singularHomology₀Desc`,
+  `singularHomology₀Class_comp_singularHomology₀Desc_assoc`).
+  `TDA.Reeb.IntervalMayerVietoris` adds `IntervalMVSquare.swap` (`IntervalMVSquare.swap_corners`)
+  and `intervalMVδ_swap`. Fixtures in `TDA.Reeb.Examples.CircleMayerVietoris`: `circleHeight`,
+  `circleHeight_apply`, `circleSquare`, `circleSquare_corners`, `circleHeight_mem_ne`, `Overlap`,
+  `re_ne_zero_of_mem_overlap`, `overlapPos`, `overlapNeg`, `pointPos`, `pointNeg`,
+  `circle_overlap_two_components`, `overlapClassDiff`, `overlapClassDiff_comp_intervalMVInterMap`,
+  `overlapClassDiff_ne_zero`, `circle_intervalMVδ_ne_zero`, `circle_intervalMVδ_swap_ne`.
+- Derived base-change morphism (#1225, part B): `TDA.Sheaf.BaseChange` shows that derived
+  functors on `D⁺` stay derived after post-composition
+  (`isRightDerivedFunctor_rightDerivedFunctorPlus_comp`), applies the sheaf adjunction termwise
+  (`pullbackPushforwardAdjunctionPlus`), adds the instance `isLeftDerivedFunctor_pullbackPlus`,
+  the derived counit `derivedCounit` (`derivedCounit_fac_app`, invertible along homeomorphisms:
+  `isIso_derivedCounit`) and the derived adjunction `derivedAdjunction : f⁻¹ ⊣ Rf_*` with unit
+  `derivedUnit`. For a commutative square `w : g' ≫ f = f' ≫ g`, `pullbackPlusSquare` is the
+  isomorphism of inverse images and `baseChange k w : Rf_* ⋙ g⁻¹ ⟶ g'⁻¹ ⋙ Rf'_*` its mate
+  (`baseChange_app`, `derivedUnit_baseChange`, `baseChange_naturality`); it is invertible when `f`
+  and `f'` are homeomorphisms (`isIso_baseChange_of_isIso`). Fixtures in
+  `TDA.Sheaf.BaseChangeExamples` (`isIso_baseChange_id`, `ι_square`, `isIso_baseChange_ι`, with
+  `I01` and `ι`). Supporting lemmas: `pullbackPushforwardAdjunctionPlus_unit`,
+  `pullbackPushforwardAdjunctionPlus_counit_app_hom_f`, `derivedAdjunction_unit`,
+  `derivedAdjunction_counit`, `isIso_pullbackPlusSquare`, `baseChange_eq`, and the reassociated
+  forms `derivedCounit_fac_app_assoc`, `derivedUnit_baseChange_assoc`,
+  `baseChange_naturality_assoc`.
+- Ray sheaves as the localization of persistence modules at ephemeral modules (#1178):
+  `TDA.Sheaf.RayLocalization` proves `rayAdjunction : rayQ C ⊣ rayB C` with unit `rayUnit` and
+  counit `rayCounitIso.hom` (`rayAdjunction_unit`, `rayAdjunction_counit`,
+  `rayAdjunction_homEquiv_apply`, `rayAdjunction_homEquiv_symm_apply`), `rayBFullyFaithful`
+  and `rayB_full`, `rayQ_isLocalization` by `Adjunction.isLocalization`, and exactness of `Q`
+  (`rayQ_preservesLimits`, `rayQ_preservesColimits`), for `[Category.{0} C] [HasLimits C]`.
+  `rayEphemeral C` (vanishing strict maps) is the kernel of `Q` (`rayEphemeral_iff`,
+  `rayEphemeral_eq_kernel`, `isZero_rayB_iff`). For `[Abelian C]`, `raySheafAbelian` is the
+  abelian structure on ray sheaves from `abelianOfAdjunction`, `rayEphemeral_isSerreClass`
+  makes the ephemeral diagrams a Serre class, `rayEphemeral_isoModSerre` and
+  `isIso_rayQ_map_iff` identify the morphisms inverted by `Q` as those with ephemeral kernel and
+  cokernel, and `rayQ_isLocalization_isoModSerre`, `rayLocalizationEquivalence` and
+  `rayLocalizationEquivalenceCompIso` compare Mathlib's localization at
+  `(rayEphemeral C).isoModSerre` with `raySpace.Sheaf C`. Fixtures in
+  `TDA.Sheaf.RayLocalizationExamples` (`setFiber`, `setMap`, `setModule`,
+  `setModule_map_eq_zero`, `setModule_map_apply`, `setFiber_mono`, `setInclusion`,
+  `mono_setInclusion`, `epi_setInclusion_app`): the endpoint alteration `alteration` is not an
+  isomorphism (`not_isIso_alteration`) and becomes one under `Q`
+  (`rayEphemeral_cokernel_alteration`, `isIso_rayQ_map_alteration`), `Q` of the positive
+  interval `[0, 1)` is nonzero (`not_isZero_rayQ_setModule_Ico`), and the singleton module is
+  ephemeral (`rayEphemeral_pointModule`).
+- Acyclic classes, tautness on band fibres and the stalk formula for band projections (#1225,
+  part C). `TDA.Sheaf.AcyclicClass`: the structure `AcyclicClass F P` for an additive left exact
+  functor and the general statements `acyclic_map_of_acyclicClass`,
+  `quasiIso_map_of_acyclicClass` and `isIso_rightDerivedFunctorPlusUnit_app_of_acyclicClass`;
+  `TDA.Sheaf.FlasqueAcyclic` derives its flasque statements from the instance
+  `acyclicClass_isFlasque`, and `preservesFiniteLimits_pushforward` is public.
+  `isZero_H_Icc_of_germSurjective` in `TDA.Sheaf.IntervalCohomology`. `TDA.Sheaf.IntervalAcyclic`:
+  `germSurjective_pullback`, `germSurjective_pullback_of_isFlasque`,
+  `germSurjective_of_id_eq_add`, `pushforward_toPt_shortExact_Icc`,
+  `acyclicClass_germSurjective_Icc`,
+  `isIso_rightDerivedFunctorPlusUnit_app_toPt_Icc_of_germSurjective`,
+  `isZero_H_Icc_pullback_of_isFlasque`. `TDA.Sheaf.BandStalks`:
+  `exists_le_eq_zero_of_pullback_eq_zero`, `exists_unit_eq_of_pt`, and in `BandConvolution`
+  `ptAt`, `fibreEmb`, `coe_fibreEmb_apply`, `fibreEmb_eq`, `mem_range_fibreEmb`,
+  `fibreEmb_comp_q`, `exists_preimage_q_le`, `exists_preimage_q_le_of_fibreEmb`,
+  `exists_unit_eq_fibreEmb`, `stalkComparison`, `stalkComparison_app_top`,
+  `stalkComparison_naturality`, `isIso_stalkComparison`, `stalkIso`, `stalkIso_hom_app`,
+  `stalkSectionsIso`, `nonempty_stalkFormula`, `nonempty_stalkFormula_homology`,
+  `isZero_H_stalk_pushforwardPlus_q`. Fixtures in `TDA.Sheaf.BandStalksExamples`: `constPlus`,
+  `germSurjective_constPlus`, `isIso_unit_constPlus`, `kD`, `nonempty_H0_stalk_kD`, `not_isZero_kpt`,
+  `not_isZero_H0_stalk_kD`, `isZero_H2_stalk_constSh`.
+- Orthant sheaves on coordinate space at the distance level (#1179, part 1):
+  `TDA.Sheaf.StrictBasis` states the module–sheaf comparison once for a basis of opens indexed
+  by the points of a join-semilattice (`StrictBasis`, `Strict`, `le_of_strict`, `mem_of_le`,
+  `strict_of_strict_of_le`, `strict_of_le_of_strict`, `exists_strict_strict`, `iSup_U`,
+  `isBasis_U`, `principalOpen_le_map_U`, `basisFunctor`, `B`, `B_obj_obj`, `B_obj_map`,
+  `B_map_app`, `Q`, `Q_obj_presheaf_obj`, `Q_map_hom_app`, `proj`, `proj_comp_map`,
+  `map_proj`, `proj_ext`, `map_app_proj`, `diagram`, `diagram_obj`, `cone`, `cone_pt`,
+  `cone_π_app`, `coneIsLimit`, `limitIso`, `limitIso_hom_π`, `limitIso_inv_proj`, `lift`,
+  `lift_proj`, `unit`, `unit_app_app_proj`, `counitIso`, `counitIso_inv_app_hom_app_proj`,
+  `counitIso_hom_app_hom_app_map`, `B_faithful`, and `proj_comp_map_assoc`, `map_proj_assoc`,
+  `map_app_proj_assoc`, `limitIso_hom_π_assoc`, `limitIso_inv_proj_assoc`, `lift_proj_assoc`,
+  `unit_app_app_proj_assoc`, `counitIso_inv_app_hom_app_proj_assoc`,
+  `counitIso_hom_app_hom_app_map_assoc`), for `P : Type v`, `X : TopCat.{v}` and
+  `[Category.{v} C] [HasLimits C]`. `TDA.Sheaf.SpaceTranslation` does the same for sheaf shifts
+  along a family of translations (`SpaceTranslation`, `shift`, `transition`, `compIso`,
+  `shift_obj_presheaf_obj`, `shift_map_hom_app`, `transition_app_hom_app`,
+  `compIso_hom_app_hom_app`, `compIso_hom_naturality`, `compIso_hom_naturality_assoc`,
+  `transition_naturality`, `transition_naturality_assoc`,
+  `transition_add`, `Interleaving`, `Interleaving.ext`, `Interleaving.ext_iff`,
+  `Interleaving.symm`, `Interleaving.refl`, `Interleaving.congr`, `interleavingDistance`,
+  `interleavingDistance_le`, `interleavingDistance_congr`). `TDA.Sheaf.OrthantSheaf` gives
+  `Fin n → ℝ` the orthant topology (`WithOrthant`, `toOrthant`, `ofOrthant`,
+  `toOrthant_ofOrthant`, `ofOrthant_toOrthant`, `IsOrthantOpen`, `orthantTopology`,
+  `orthantSpace`, `isOpen_iff`, `isUpperSet_opens`, `isOpen_ofOrthant_preimage_iff`) with open
+  orthants `orthant` (`mem_orthant`, `orthant_antitone`, `orthant_le`), the common finite
+  diagonal step `exists_diagonal_step`, the cover `exists_orthant_mem`, meets at the
+  coordinatewise maximum `orthant_inf`, `isBasis_orthant` and `eq_generateFrom`; the basis
+  `orthantBasis` (`orthantId`, `orthantId_apply`, `orthantBasis_ι`, `orthantBasis_U`,
+  `strict_orthantBasis_iff`, `strict_translation`) gives `Q`, `B`, projections, unit and
+  `QB ≅ 𝟭` on all-strict coordinates. Shifts by `ε · 1`: `orthantTranslate`,
+  `orthantTranslate_apply`, `map_orthantTranslate_orthant`, `orthantTranslation`,
+  `orthantTranslation_T`, `translate_comp_orthantId`, `pushforward_map_sheafShift_map`,
+  `pushforward_map_sheafTransition`, `pushforward_map_sheafCompIso`,
+  `orthantOfSheafInterleaving`, `orthantShiftComparison`, `orthantShiftComparison_hom_app_app`,
+  `orthantShiftComparison_hom_naturality`, `orthantShiftComparison_transition`,
+  `orthantShiftComparison_compIso`, `orthantShiftComparison_hom_naturality_assoc`,
+  `orthantShiftComparison_transition_assoc`, `orthantShiftComparison_compIso_assoc`,
+  `orthantB_map_doubleShift`. Radius witnesses
+  `orthantToCoordinateInterleaving`, `orthantOfCoordinateInterleaving`, and for `ε > 0` the
+  actual interleaving `orthantUnitInterleaving` of `M` and `BQ(M)` (`orthantUnitInterleavingψ`,
+  `orthantUnitInterleavingψ_app`, `orthantUnitInterleaving_φ`, `orthantUnitInterleaving_ψ`);
+  distances `coordinateInterleavingDistance_orthantB_orthantQ`,
+  `coordinateInterleavingDistance_orthantB_le`, `interleavingDistance_orthantQ_le`,
+  `interleavingDistance_orthantQ`, `coordinateInterleavingDistance_orthantB`.
+- Orthant sheaves as a localization; comparison with ray sheaves (#1179, part 2):
+  `TDA.Sheaf.StrictBasisLocalization` proves the localization once for a strict basis:
+  `adjunction` (`adjunction_unit`, `adjunction_counit`, `adjunction_homEquiv_apply`,
+  `adjunction_homEquiv_symm_apply`), `BFullyFaithful`, `B_full`, `Q_isLocalization`,
+  `Q_preservesLimits`, `Q_preservesColimits` for `P : Type v`, `X : TopCat.{v}` and
+  `[Category.{v} C] [HasLimits C]`. The predicate `ephemeral` uses `[HasZeroMorphisms C]`
+  and means that all strict maps vanish. The kernel and zero-object comparisons
+  (`ephemeral_iff`, `ephemeral_eq_kernel`, `isZero_B_iff`) also use `[HasLimits C]`.
+  The Serre results use `[Abelian C] [HasLimits C]` and give `sheafAbelian`,
+  `ephemeral_isSerreClass`, `ephemeral_isoModSerre`, `isIso_Q_map_iff`,
+  `Q_isLocalization_isoModSerre`, `localizationEquivalence` and `localizationEquivalenceCompIso`;
+  the identity case of a reflexive strict order (`isIso_unit_app_app_of_strict_refl`,
+  `Q_isEquivalence_of_strict_refl`, `ephemeral_iff_isZero_of_strict_refl`); and comparison
+  along `Iso` (`Iso.strict_iff`, `Iso.BIso`, `Iso.BIso_hom_app_app`, `Iso.QIso`,
+  `Iso.ephemeral_iff`) through `sheafPushforwardEquivalence`
+  (`sheafPushforwardEquivalence_functor`, `sheafPushforwardEquivalence_inverse`).
+  `TDA.Sheaf.OrthantLocalization` applies it to the orthants: the kernel of `Q` is the
+  diagrams whose all-strict maps vanish (`ephemeral_orthantBasis_iff`, `isZero_orthantQ_iff`).
+  The ray basis `rayStrictBasis` (`rayStrictBasis_strict_iff`) has `rayStrictBasis_B`,
+  `rayStrictBasis_Q`, `rayStrictBasis_proj`, `rayStrictBasis_unit` and
+  `rayStrictBasis_ephemeral` by definition; for `n = 1`, `orthantOneRayHomeo`,
+  `orthantOneRayIso` (`orthantOneRayIso_hom_apply`) and `orthantOneRayBasisIso` give
+  `orthantOneRayBIso` (`orthantOneRayBIso_hom_app_app`), `orthantOneRayQIso` and
+  `orthantOne_ephemeral_iff` against `rayB`, `rayQ` and `rayEphemeral`. For `n = 0` every pair
+  is all-strict (`strict_orthantBasis_zero`), `Q` is an equivalence
+  (`orthantQ_zero_isEquivalence`) and the ephemeral diagrams are zero
+  (`ephemeral_orthantBasis_zero_iff`); for `0 < n`, `not_strict_orthantBasis_self`. Fixtures in
+  `TDA.Sheaf.OrthantLocalizationExamples` on `Fin 2 → ℝ` (`secondCoord`,
+  `pointModule_map_ne_zero`): `lineModule` on a horizontal line has nonzero maps along the line
+  (`lineModule_map_ne_zero`, `not_isZero_lineModule`) and zero all-strict maps
+  (`lineModule_map_strict`), is ephemeral (`ephemeral_lineModule`) and is killed by `Q`
+  (`isZero_orthantQ_lineModule`); `halfPlaneModule` is not
+  (`not_isZero_orthantQ_halfPlaneModule`).
+- The band functors have amplitude `[0, 1]` and restrict to the bounded derived category
+  (#1227). `TDA.Sheaf.BandAmplitude`: `isGE_rightDerivedFunctorPlus_obj`,
+  `nonempty_homology_rightDerivedFunctorPlus_of_exact`, `isLE_rightDerivedFunctorPlus_obj_of_exact`,
+  `isLE_pushforwardPlus_toPt_Icc`, `isGE_isLE_pushforwardPlus_toPt_Icc`, `boundedToPlus`,
+  `PreservesBounded`, `PreservesBounded.id`, `PreservesBounded.comp`, `restrictBounded`,
+  `restrictBounded_comp_boundedToPlus`, `restrictBoundedMap`, `restrictBoundedMap_app`,
+  `whiskerRight_restrictBoundedMap`, `restrictBoundedMap_id`, `restrictBoundedMap_comp`,
+  `restrictBoundedIso`, `restrictBoundedIso_hom`, `restrictBoundedIso_inv`, `restrictBoundedId`,
+  `restrictBoundedComp`, `restrictBoundedCompMap`, `whiskerRight_restrictBoundedCompMap`,
+  `restrictBoundedCompMapIso`, and in `BandConvolution` `isGE_T_obj`, `isLE_T_obj`,
+  `isGE_isLE_T_obj`, `preservesBounded_T`, `TB`, `TB_comp_boundedToPlus`, `restrB`,
+  `whiskerRight_restrB`, `restrB_refl`, `restrB_trans`, `T0IsoB`, `whiskerRight_T0IsoB_hom`, `augB`,
+  `whiskerRight_augB`, `augB_eq`, `augB_zero`, `restrB_comp_augB`, `compIsoB`,
+  `whiskerRight_compIsoB_hom`. Fixtures in `TDA.Sheaf.BandAmplitudeExamples`: `kR`,
+  `nonempty_pullbackPlus_p_kR_iso`, `not_isZero_H0_T_kR`, `isGE_isLE_T_kR`, `kRb`, `TB_kRb`,
+  `not_isZero_H0_TB_kRb`, `restrB_comp_augB_kRb`.
+- Base change on band fibres and pasting of base-change squares (#1225, part D).
+  `TDA.Sheaf.BaseChangePasting`: the underived base change `baseChangeSheaf` of a commutative
+  square (the mate of `pullbackSquareSheaf`; `isIso_pullbackSquareSheaf`, `baseChangeSheaf_app`,
+  `unit_baseChangeSheaf`), its termwise version `baseChangeCochain` with
+  `pullbackSquareCochain` (`pullbackSquareCochain_app_hom_f`, `baseChangeCochain_app`,
+  `baseChangeCochain_app_hom_f`), `pullbackPlusSquare_fac_app` with `pullbackPlusSquare_fac_app_assoc`, the identification
+  `baseChange_app_Q` of `baseChange` on `Q K` with the termwise underived base change, and the
+  pasting formula `baseChange_comp_app` for squares stacked along the inverse images.
+  `TDA.Sheaf.BandBaseChange`, in `BandConvolution`: `baseChangeSheaf_fibreEmb_app`,
+  `baseChangeCochain_fibreEmb_app_hom_f`, `isIso_baseChangeCochain_fibreEmb_app`, proper base
+  change on the fibres of `q a` (`isIso_baseChange_fibreEmb`) and the canonical stalk formula
+  `stalkFormula` with `stalkFormula_hom` and `stalkFormula_hom_app_Q`. Fixtures in
+  `TDA.Sheaf.BandBaseChangeExamples`: `H0StalkIso`, `nonempty_H0_stalk_kD_of_stalkFormula`,
+  `not_isZero_H0_stalk_kD_of_stalkFormula`, `inclSquare`, `fibreSquare`, `pastedSquare`,
+  `baseChange_pastedSquare_app`, `isIso_baseChange_fibreSquare_app`.
+- The extension–sections adjunction on all sheaves of the real line and `Ext` out of star
+  sheaves (#1183, part U1). `TDA.Sheaf.RealConstructibleAdjunction`: `starBasic`,
+  `starTauAdjunction`, `extensionAdjunction` (`Φ ⊣ Γ` for every sheaf of `k`-modules on `ℝ`),
+  `extensionAdjunction_unit`, `toBasis`, `toBasis_app_hom_app`,
+  `extensionAdjunction_counit_app_eq`, `extensionAdjunction_counit_app`,
+  `equivalence_counitIso_inv_app_hom`, `equivalence_unitIso_inv_app_hom` (D1's `equivalence` is
+  the restriction of the adjunction), `extensionFullyFaithful`, `extension_full`,
+  `extension_faithful`, `preservesFiniteColimits_extension`, `preservesFiniteLimits_extension`,
+  `sections_additive`, `extension_additive`; the universal property of `Φ P_v` on the open star,
+  `starGenerator`, `homExtensionRepresentableEquiv` (`_apply`, `_comp`, `_add`, `_zero`) and
+  `homExtensionPathTensorEquiv` (`_apply`, `_comp`); `hasExt_sheaf_realLine`, `hasExt_diagram`;
+  `ext_extension_eq_zero_of_lift`, `ext_extension_representable_eq_zero`,
+  `ext_extension_sumTensor_eq_zero` (D2's sums `⊕_j P_(σ j) ⊗ V_j`); and
+  `Ext^{q+1}(Φ P_v, Y)` as the cohomology of the sections of an injective resolution over the
+  star, `starCocycles`, `starCoboundaries`, `starCohomology`,
+  `homExtensionRepresentableEquiv_symm_comp_d`, `extOfStarCocycle` (`_apply`, `_surjective`,
+  `_eq_zero_iff`), `extStarEquiv`, `extStarEquiv_mk`. `TDA.Sheaf.RealConstructible.toBasis` is
+  public. Fixtures in `TDA.Sheaf.RealConstructibleAdjunctionExamples`: `skyOne`, `skyOneObjIso`,
+  `isZero_skyOne_obj`, `not_isConstructible_skyOne`, `nontrivial_hom_extension_skyOne`,
+  `subsingleton_hom_extension_skyOne`.
+- Section lifting on order-connected subsets of the real line (#1183, part U2).
+  `TDA.Sheaf.IntervalSections`: `exists_glue_monotone`; `exists_section_lift_extend_right` (the
+  extension step with germ-surjectivity on the opens above `a'`; `exists_section_lift_extend`
+  is its case of a germ-surjective first term) and `exists_section_lift_extend_left` (the
+  leftward step, one proof with the rightward one); `exists_section_lift_ordConnected` (every
+  locally liftable global section lifts on an order-connected `S`, with the first term
+  germ-surjective on the opens avoiding a point `c`: open, half-open, closed and unbounded
+  intervals and `ℝ`) and `sections_exact_ordConnected`, of which `exists_section_lift_Icc` and
+  `sections_exact_Icc` are the cases `S = [u, v]`. `TDA.Sheaf.IntervalCohomology`:
+  `isZero_H_of_germSurjective`, `isZero_H_ordConnected`, `isZero_H_constSh_ordConnected` on every
+  order-connected `S`, of which the `[u, v]` statements are cases. Fixtures in
+  `TDA.Sheaf.IntervalSectionsExamples`: `skyAt`, `KS`, `germSurjective_skyAt`,
+  `section_lift_of_local`, `section_lift_of_exact`, `midIoo`, `zeroIci`, `section_lift_Ioo`,
+  `section_lift_Ici`, `section_lift_exact_Ioo`, `section_lift_exact_Ici`.
+- Base change on the fibres of interval fibrations and the fibrewise criterion (#1225, part E).
+  `TDA.Sheaf.PointSheaf`: `ptOf`, `ptOf_apply`. `TDA.Sheaf.BaseChangePasting`:
+  `baseChangeSheaf_app_hom_app_top`, `isIso_baseChangeCochain_app`. `TDA.Sheaf.PointDetection`:
+  `rightDerivedFunctorPlusCompHomologyIso`, detection of isomorphisms of `D⁺(Sh X)` at points
+  `isIso_iff_forall_isIso_pullbackPlus_pt`, `isIso_baseChange_congr` and the fibrewise criterion
+  `isIso_baseChange_of_fibres`. `TDA.Sheaf.IntervalFibration`: `exists_preimage_le_of_isClosedMap`,
+  `FibreCoordinate`, `FibreCoordinate.IsFibreParam` with `apply_eq`, `mem_range_iff`,
+  `exists_preimage_le`, `exists_unit_eq`, `isIso_baseChangeSheaf_app`,
+  `isIso_baseChangeCochain_app`, proper base change on a fibre `isIso_baseChange` and
+  `isZero_H_stalk_pushforwardPlus`; `IntervalFibration` with `e_comp`, `t_e`, `mem_range`,
+  `apply_e`, `isIso_baseChangeSheaf_app`, `isIso_baseChange`, `stalkFormula`, `stalkFormula_hom`,
+  `isZero_H_stalk_pushforwardPlus`; `isIso_baseChange_of_isFibreParam`. The module also holds
+  `exists_le_eq_zero_of_pullback_eq_zero` and `exists_unit_eq_of_pt`, with unchanged names and
+  statements. `TDA.Sheaf.BandStalks`, in `BandConvolution`: `ptAt_eq`, `fibreCoordinate_q`,
+  `fibreCoordinate_q_t`, `isFibreParam_fibreEmb`, `intervalFibration_q`, `intervalFibration_q_e`;
+  it also holds `baseChangeSheaf_fibreEmb_app`, with unchanged name and statement, and the band
+  statements of parts C and D are proved from the interval-fibration results. Fixtures in
+  `TDA.Sheaf.IntervalFibrationExamples`: `constOn`, `H0_stalk_const`, `not_isZero_H0_stalk_const`,
+  `isIso_baseChange_q`, `not_isZero_H0_stalk_q`, `wedge`, `isClosed_wedge`, `W`, `wπ`,
+  `isProperMap_wπ`, `wedgeEmb`, `intervalFibration_wπ`, `not_isZero_H0_stalk_wedge_zero`,
+  `isZero_H2_stalk_wedge`, `shift`, `shiftD`, `shift_square`, `swapShift`, `shiftCoordinate`,
+  `isFibreParam_shift`, `isIso_baseChange_shift`.
+- The extension functor induces bijections on `Ext`; `Ext` vanishes in degrees at least two for
+  constructible sheaves on the real line (#1183, part U3). `TDA.Sheaf.StalkPullback`:
+  `pullbackSectionsIso` (sections of the inverse image along an open embedding over `V` are the
+  sections over the image of `V`, naturally) and `pullbackOpenSectionsIso` (`Γ(ι⁻¹ F) ≅ F(U)` for
+  the inclusion of an open `U`). `TDA.Sheaf.IntervalAcyclic`: `germ_pullback_surjective`, of
+  which `germSurjective_pullback` is the case `W = X`. New module
+  `TDA.Sheaf.RealConstructibleExt`: `germ_extension_surjective` (`Φ N` is germ-surjective on the
+  opens without breakpoints), `exists_forall_mem_star_breakpoints_eq`,
+  `germ_pullback_extension_star_surjective`, `sections_exact_star` (sections over a star of an
+  injective resolution of `Φ N` are exact in positive degrees),
+  `ext_representable_extension_eq_zero`, `ext_sumTensor_extension_eq_zero`,
+  `mapExt_bijective_extension` (`Ext^n(M, N) → Ext^n(Φ M, Φ N)` is bijective for all diagrams
+  and all `n`), `extensionExtEquiv`, `extensionExtEquiv_apply`,
+  `ext_extension_eq_zero_of_two_le`, `ext_constructible_eq_zero_of_two_le`. Fixtures in
+  `TDA.Sheaf.RealConstructibleExtExamples` over `ℚ`: `rightCell`, `rightOpen`,
+  `nontrivial_ext_one_point_rightCell`, `nontrivial_ext_one_pointSheaf_rightOpen` (a nonzero
+  `Ext¹` from the field at `0` to the field on `(0, ∞)`), `ext_two_sky_rightClosed_eq_zero`.
+- The derived unit of an interval fibration with nonempty fibres is an isomorphism (#1175,
+  part 1a). `TDA.Sheaf.IntervalAcyclic`: `isIso_derivedUnit_Icc`, the derived unit
+  `𝟭 ⟶ (toPt [u, v])⁻¹ ⋙ RΓ([u, v]; -)` of `D⁺(Sh pt)` is an isomorphism for `u ≤ v`.
+  `TDA.Sheaf.IntervalFibration`: `IntervalFibration.isIso_derivedUnit`, the derived unit
+  `𝟭 ⟶ π⁻¹ ⋙ Rπ_*` of an interval fibration with `lo y ≤ hi y` at every `y` is an isomorphism.
+  Fixtures in `TDA.Sheaf.IntervalFibrationExamples`: `isIso_derivedUnit_Icc_single_three`,
+  `isIso_derivedUnit_q_one`, `isIso_derivedUnit_q_zero`.
+- The composition isomorphism of the band functors (#1175, part 1b). `TDA.Sheaf.DerivedPlus`:
+  `isIso_corrRestr_of_isIso_derivedUnit`. New module `TDA.Sheaf.BandComposition`, in
+  `BandConvolution`: the space `Z a b` (`bandChain`, `mem_bandChain`, `isClosed_bandChain`,
+  `dist_le_add_of_mem_bandChain`) with projections `pr₁₂`, `pr₂₃`, `pr₁₃` (`coe_pr₁₂_apply`,
+  `coe_pr₂₃_apply`, `coe_pr₁₃_apply`, `pr₁₂_q`, `pr₁₃_p`, `pr₁₃_q`, `isProperMap_pr₂₃`,
+  `isProperMap_pr₁₃`); the interval fibrations `intervalFibration_pr₂₃` and
+  `intervalFibration_pr₁₃` (`fibreCoordinate_pr₂₃`, `fibreCoordinate_pr₂₃_t`, `fibreEmb₂₃`,
+  `coe_fibreEmb₂₃_apply`, `isFibreParam_fibreEmb₂₃`, `intervalFibration_pr₂₃_e`, `lo_le_hi_pr₂₃`,
+  `fibreCoordinate_pr₁₃`, `fibreCoordinate_pr₁₃_t`, `fibreEmb₁₃`, `coe_fibreEmb₁₃_apply`,
+  `isFibreParam_fibreEmb₁₃`, `intervalFibration_pr₁₃_e`, `lo_le_hi_pr₁₃`); base change on the
+  central square `isIso_baseChange_pr₁₂_q`; `isIso_derivedUnit_pr₁₃`; the restriction along `pr₁₃`
+  `TCompRestr` with `TCompRestr_eq`, `TCompRestr_app`, `isIso_TCompRestr`; the composition
+  isomorphism `TComp : T k a ⋙ T k b ≅ T k (a + b)` for `0 ≤ a`, `0 ≤ b` with
+  `TComp_hom_app_TCompRestr` and `TComp_inv_app`. Fixtures in `TDA.Sheaf.BandCompositionExamples`:
+  `vEnd`, `vMid`, `lo_pr₁₃_vEnd`, `hi_pr₁₃_vEnd`, `lo_pr₁₃_vMid`, `hi_pr₁₃_vMid`,
+  `lo_eq_hi_pr₁₃_zero`, `not_isZero_H0_stalk_pr₁₃_vEnd`, `not_isZero_H0_stalk_pr₁₃_vMid`,
+  `isIso_baseChange_one_one`, `isIso_derivedUnit_pr₁₃_one_one`, `isIso_derivedUnit_pr₁₃_zero_zero`,
+  `H0_stalk_TT`, `not_isZero_H0_stalk_TT`, `not_isZero_H0_stalk_TT_zero`, `H0_stalk_TT_one_one`.
+- Hereditary splitting in the bounded derived category (#1183, part U4a). New module
+  `TDA.Sheaf.HereditarySplitting`, for an abelian category `C` with `HasDerivedCategory C`:
+  `exists_iso_biproduct_homology` (a `K` with cohomology in `[a, b]` and
+  `Ext^{j - i + 1}(Hʲ K, Hⁱ K) = 0` for `a ≤ i < j ≤ b` is `⨁_{i ∈ [a, b]} (Hⁱ K)[-i]`),
+  `exists_iso_biproduct_homology_of_two_le` (blanket hypothesis `Ext^{≥ 2} = 0`),
+  `singleFunctor_hom_eq_zero_of_ext`, `isIso_homologyMap_truncLTι`, `isIso_homologyMap_truncGEπ`,
+  `nonempty_iso_singleFunctor_homology`, `isZero_homology_singleFunctor_obj`,
+  `homologyBiproductSingleIso`, `isZero_homology_biproduct_single`,
+  `nonempty_iso_homology_of_iso_biproduct_single`, `nonempty_iso_of_iso_biproduct_single`,
+  `biproductInsertIso`, `inl_biproductInsertIso_hom`, `inr_biproductInsertIso_hom`,
+  `biproductIsoOfIsZero` (`biproductIsoOfIsZero_hom`, `biproductIsoOfIsZero_inv`),
+  `isZero_biproduct_of_isZero`. Fixtures in `TDA.Sheaf.HereditarySplittingExamples` over `ℚ`:
+  `ext_rat_eq_zero`, `exists_iso_biproduct_homology_rat`, `rel_zero_one`, the two-term complex
+  `twoTerm` (`twoTerm_d`, `twoTerm_isStrictlyGE`, `twoTerm_isStrictlyLE`, `twoTermXIso`) with
+  cohomology `ℚ` in degrees `0` and `1` (`nonempty_homology_twoTerm_iso`,
+  `not_isZero_homology_twoTerm`) and its splitting `nonempty_iso_twoTerm`.
+- Splitting and graded barcodes of bounded complexes with constructible cohomology on the real
+  line (#1183, part U4b). `TDA.Sheaf.RealConstructible`: `isConstructible_of_iso`.
+  `TDA.Sheaf.AlternatingDecomposition`: `barcode_interval`. New module
+  `TDA.Sheaf.RealConstructibleDerived`: `HasConstructibleCohomology`,
+  `HasConstructibleCohomology.of_iso`, `hasConstructibleCohomology_singleFunctor`,
+  `hasConstructibleCohomology_biproduct`, `exists_iso_biproduct_homology_of_constructible`
+  (`K ≅ ⨁_{i ∈ [a, b]} (Hⁱ K)[-i]`); `intervalSheafSum` (`intervalSheafSum_nil`,
+  `intervalSheafSum_cons`), `extensionIntervalSumIso`, `barcodeSheaf`,
+  `extensionBarcodeDiagramIso`, `isConstructible_barcodeSheaf`, `barcode_sections_barcodeSheaf`,
+  `barcode_sections_extension_interval`; `gradedBarcode`, `gradedBarcode_eq_of_iso_barcodeDiagram`,
+  `gradedBarcode_eq_of_iso`, `gradedBarcode_eq_zero_of_isZero`, `gradedBarcode_eq_zero_of_lt`,
+  `gradedBarcode_eq_zero_of_gt`, `gradedBarcode_singleFunctor`,
+  `nonempty_homology_iso_barcodeSheaf`, `exists_iso_biproduct_barcodeSheaf` (the decomposition
+  `K ≅ ⨁_i ⨁_{J ∈ gradedBarcode K i} (Φ (interval J))[-i]`), `gradedBarcode_eq_of_iso_biproduct`
+  and `gradedBarcode_eq_zero_of_iso_biproduct` (uniqueness), `gradedBarcode_biproduct`. Fixtures in
+  `TDA.Sheaf.RealConstructibleDerivedExamples` over `ℚ` with one breakpoint:
+  `gradedBarcode_pointSheaf_one`, `twoDegreeBarcode`, `twoDegree`,
+  `hasConstructibleCohomology_twoDegree`, `gradedBarcode_twoDegree_zero`,
+  `gradedBarcode_twoDegree_one`, `gradedBarcode_twoDegree_of_ne`.
+- Interval sets of the strata path and stalks of interval sheaves on the real line (#1183, part
+  U5a). `TDA.Sheaf.RealConstructible`: `isIso_germ_of_isConstructible`. New module
+  `TDA.Sheaf.RealIntervalSets`: strata `stratum` (`mem_stratum`, `stratum_subset_star`,
+  `stratum_of_even`, `stratum_odd`, `stratum_nonempty`, `lt_of_mem_stratum`,
+  `eq_of_mem_stratum`, `exists_mem_stratum`, `eq_of_mem_star_inter_breakpoints`); interval sets
+  `intervalSet` (`mem_intervalSet`, `stratum_subset_intervalSet`, `mem_intervalSet_iff_alive`),
+  order-connected (`ordConnected_intervalSet`) and locally closed
+  (`isLocallyClosed_intervalSet`), with the explicit forms `intervalSet_eq_univ`,
+  `intervalSet_eq_stratum`, `intervalSet_eq_singleton`, `intervalSet_eq_Icc`,
+  `intervalSet_eq_Ico`, `intervalSet_eq_Ioc`, `intervalSet_eq_Ioo`, `intervalSet_eq_Iio`,
+  `intervalSet_eq_Iic`, `intervalSet_eq_Ioi`, `intervalSet_eq_Ici`; `isIso_interval_map_gen`;
+  stalks `isIso_germ_star_of_mem_stratum`, `nonempty_stalk_extension_iso`, and for the interval
+  sheaf `Φ (interval J)`, with stalk `k` exactly on `intervalSet p J`,
+  `nonempty_stalk_extension_interval_iso`, `isZero_stalk_extension_interval`,
+  `finrank_stalk_extension_interval`, `isIso_extension_interval_map`. Fixtures in
+  `TDA.Sheaf.RealIntervalSetsExamples` over `ℚ`: `leftCell`, `wholeLine`,
+  `intervalSet_pointSegment` (the singleton `{0}`), `intervalSet_leftCell`,
+  `intervalSet_rightCell`, `intervalSet_segLeft`, `intervalSet_segRight`, `intervalSet_wholeLine`,
+  `intervalSet_p₀` (the unbounded cases), `leftOpen`, `wholeLineSheaf`, `finrank_stalk_pointSheaf`,
+  `finrank_stalk_leftOpen`, `finrank_stalk_rightClosed`, `finrank_stalk_wholeLineSheaf`,
+  `finrank_stalk_constSheaf₀`, `isIso_rightClosed_right`.
+- Graded barcodes on the real line are invariant under refinement of the breakpoints (#1183,
+  part U5b). `TDA.Sheaf.RealStratification`: `IsBasicOpen.anti`. `TDA.Sheaf.RealConstructible`:
+  `IsConstructible.mono`. `TDA.Sheaf.RealConstructibleDerived`:
+  `HasConstructibleCohomology.mono`, `hasConstructibleCohomology_of_isConstructible`. New module
+  `TDA.Sheaf.RealConstructibleRefinement`: `refinementVertex`
+  (`stratum_subset_stratum_refinementVertex`, `refinementVertex_eq_of_mem`,
+  `refinementVertex_mono`, `refinementVertex_surjective`), `refineInterval`
+  (`alive_refineInterval`, `intervalSet_refineInterval`), `sortedBreakpoints`
+  (`strictMono_sortedBreakpoints`, `breakpoints_sortedBreakpoints`);
+  `sectionsExtensionIntervalIso` (`Γ_q (Φ_p (interval J)) ≅ interval (refineInterval J)`),
+  `sectionsIntervalSheafSumIso`; refinement invariance `barcode_sections_eq_map_refineInterval`,
+  `barcode_sections_map_intervalSet_refine`, `gradedBarcode_eq_map_refineInterval`,
+  `gradedBarcode_map_intervalSet_refine`; `gradedBarcodeSets` (`gradedBarcodeSets_refine`,
+  `gradedBarcodeSets_eq_of_iso`, `gradedBarcodeSets_eq`); per-degree breakpoints
+  `hasConstructibleCohomology_sortedBreakpoints`. Fixtures in
+  `TDA.Sheaf.RealConstructibleRefinementExamples` over `ℚ`, a refinement bisecting a constant cell:
+  `breakpoints_p₀_subset_p₁`, `barcode_sections_p₀_constSheaf₀`,
+  `map_intervalSet_barcode_sections_p₀_constSheaf₀`, `refineInterval_p₀_p₁`,
+  `barcode_sections_p₁_constSheaf₀`, `map_intervalSet_barcode_sections_p₁_constSheaf₀`,
+  `hasConstructibleCohomology_constSheaf₀`, `gradedBarcode_p₁_constSheaf₀`,
+  `gradedBarcodeSets_p₁_constSheaf₀`.
+- The composition isomorphism of the band functors is compatible with the radius maps (#1175,
+  part 2a). New module `TDA.Sheaf.BaseChangeRestriction`: `derivedCounit_comp_app`,
+  `derivedUnit_comp_app_counit`, `derivedUnit_comp_app_pullbackPlusCompIso_inv`,
+  `corrRestr_counit`, `corrRestr_app_comp_map`, `pullbackPlusCompIso_transport`,
+  `eqToHom_comp_transport`, `pullbackPlusCompIso_hom_app_eqToHom`,
+  `pullbackPlusCompIso_inv_app_eqToHom`, `corrRestr_eq_of_eq`, the unit isomorphism `corrUnitIso`
+  of a correspondence with equal legs, `pullbackPlus_map_corrUnitIso_inv_app_counit`,
+  `pullbackPlus_map_corrUnitIso_inv_app_transport`. New module `TDA.Sheaf.BandCompositionLaws`, in
+  `BandConvolution`: `inclZ`, the transported counit `TCompCounit` (`TCompCounit_eq`),
+  `TComp_hom_app_TCompRestr_eq`, `TComp_hom_app_TCompRestr_eq_assoc`, `restr_TCompRestr`, the
+  radius laws
+  `whiskerRight_restr_TComp_hom`, `whiskerLeft_restr_TComp_hom`, `hcomp_restr_TComp_hom`;
+  `pr₁₃Of`, `pr₁₃Of_zero_add`, `pr₁₃Of_add_zero`, `eqToHom_TCompRestr`, `TCompOfEq`,
+  `TCompOfEq_rfl`, `TCompOfEq_hom`; at `a = 0`, `T0Iso_eq_corrUnitIso`, `T0Iso_inv_TCompCounit`,
+  `eqToHom_TCompRestr_zero_add`.
+- The composition isomorphism of the band functors on the bounded derived category (#1175, #1227,
+  part 2b). `TDA.Sheaf.BandCompositionLaws`: `TCompB : TB k a ⋙ TB k b ≅ TB k (a + b)` with
+  `whiskerRight_TCompB_hom`, and the radius laws on `Dᵇ` `whiskerRight_restrB_TCompB_hom`,
+  `whiskerLeft_restrB_TCompB_hom`, `hcomp_restrB_TCompB_hom`. Fixtures in the new module
+  `TDA.Sheaf.BandCompositionLawsExamples`: `one_le_two_real`, `whiskerRight_restr_TComp_constOn`,
+  `not_isZero_H0_stalk_TT_two_one`, `not_isZero_H0_stalk_TT_one_one`,
+  `whiskerLeft_restr_TComp_constOn`, `hcomp_restr_TComp_constOn`, `TCompB_one_one`,
+  `whiskerRight_restrB_TCompB_one`.
+- Statement forms, instances and documentation from the client-test audit (#1306, #1207).
+  Restated: `OrthantSheaf.eq_generateFrom : orthantTopology n = generateFrom …`, so
+  `rw [eq_generateFrom]` rewrites the topology of `WithOrthant n`;
+  `RealConstructible.finrank_stalk_extension_interval` takes an instance argument
+  `[Decidable (x ∈ intervalSet p J)]`. New:
+  `RealConstructible.finrank_stalk_extension_interval_of_mem` and
+  `finrank_stalk_extension_interval_of_notMem`, the stalk dimensions `1` and `0` of an interval
+  sheaf from a membership hypothesis; `RealStratification.stratum_odd_of_val`, the stratum of
+  a vertex `v` with `v.val = 2 * i.val + 1`; the instances
+  `RealConstructible.finiteDimensional_sections_extension` and
+  `finiteDimensional_sections_barcodeSheaf`, with which `barcode_sections_extension_interval` and
+  `barcode_sections_barcodeSheaf` are stated without a local instance; `isIso_baseChange_of_isIso`
+  is an instance. The band modules state their results on `TDA.Sheaf.realLine`, the one
+  declaration named `realLine` with `TDA.Sheaf` and `TDA.Sheaf.BandConvolution` open.
+  `docs/api.md` and the module docstrings state the `open scoped TDA.Persistence` convention for
+  diagrams on `Fin n → ℝ`, the universes of the space-translation, derived, band,
+  interval-fibration and interval-section statements, and that `hasExt_sheaf_realLine` and
+  `hasExt_diagram` are theorems installed with `attribute [local instance]`. Fixtures in the new
+  module `TDA.Sheaf.ClientExamples`: `isOpen_of_isOpen_generateFrom_orthant`,
+  `isOpen_generateFrom_orthant`, `inferInstance_eq_generateFrom`, `ephemeral_orthantBasis_iff_two`,
+  `isZero_orthantQ_iff_two`, `isZero_orthantQ_iff_structureMap`, `q2`, `q2_strictMono`, `Jc`,
+  `Jco`, `stratum_q2_three`, `intervalSet_q2_Jc`, `half_mem_intervalSet_q2_Jc`,
+  `two_notMem_intervalSet_q2_Jc`, `finrank_stalk_Jc_half_of_mem`, `finrank_stalk_Jc_two_of_notMem`,
+  `decidableMemJc`, `finrank_stalk_Jc_half`, `finrank_stalk_Jc_two`,
+  `finrank_stalk_extension_interval_isTrue`,
+  `finrank_stalk_extension_interval_classical`, `barcode_sections_extension_Jc`,
+  `barcode_sections_barcodeSheaf_Jc_Jco`, `isConstructible_Jc`, `gradedBarcode_singleFunctor_Jc`,
+  `ext_representable_extension_Jc`, `isIso_baseChange_id_realLine`, `realLine_eq`,
+  `isGE_isLE_T_one`, `TCompOneOne`.
+- Universe-polymorphic strict bases and space translations (#1306, #1207). `StrictBasis P X` takes
+  `P : Type v` and `X : TopCat.{v}`, with values in `C : Type u` and `[Category.{v} C]`, in
+  `TDA.Sheaf.StrictBasis` and `TDA.Sheaf.StrictBasisLocalization`; `SpaceTranslation X` takes
+  `X : TopCat.{w}`. The ray and orthant statements are the case of universe `0`.
+- The thickening formula for the degree-zero part of the band functors (#1184, part U1). In
+  `TDA.Sheaf.StalkPullback`: `pullbackUnitRes`, the adjunction unit of `f⁻¹ ⊣ f_*` on sections
+  over `B` followed by restriction to an open `W ≤ f⁻¹ B`, with `germ_pullbackUnitRes`,
+  `pullbackUnitRes_naturality`, `pullbackUnitRes_naturality_assoc`, `pullbackUnitRes_map`,
+  `pullbackUnitRes_map_assoc`; `injective_pullbackUnitRes` when `f` maps `W` onto `B`;
+  `surjective_pullbackUnitRes`, `bijective_pullbackUnitRes` and `isIso_pullbackUnitRes` when
+  moreover `f` sends opens inside `W` to opens and has preconnected fibres `W ∩ f⁻¹ {y}`. In
+  `TDA.Sheaf.RightDerivedHomology`: `singlePlusFunctor`, `singleFunctorIsoCompQPlus`,
+  `singlePlusFunctorCompIso`, `singleRightDerivedFunctorPlusComparison`,
+  `singleRightDerivedFunctorPlusComparison_app`, the instance
+  `isIso_singleRightDerivedFunctorPlusComparison` for an exact functor,
+  `singleRightDerivedFunctorPlusIso`; `quasiIsoAt_zero_map_of_preservesFiniteLimits`,
+  `isIso_homologyFunctor_map_rightDerivedFunctorPlusUnit_app`,
+  `singleFunctorCompHomologyFunctorIsoPlus`, `toHomologyZeroRightDerivedSingle`,
+  `toHomologyZeroRightDerivedSingle_app`, the instance `isIso_toHomologyZeroRightDerivedSingle`,
+  and `homologyZeroRightDerivedSingleIso : H⁰(RF(X[0])) ≅ F X` for a left exact `F`, with
+  `homologyZeroRightDerivedSingleIso_inv`. In the new module `TDA.Sheaf.BandThickening`:
+  `BandConvolution.bandOpen`, `mem_bandOpen`, `bandOpen_zero`, `le_bandOpen`, `bandOpen_mono`,
+  `bandOpen_mono_right`, `ordConnected_bandOpen`, `coe_bandOpen_Ioo`, `tube_le_bandOpen`,
+  `exists_mem_tube`, `isOpenMap_p`, `isPreconnected_tube_fibre`, `thickening`,
+  `thickeningSectionsIso : (thickening k ε F)(U) ≅ F(bandOpen ε U)` for order-connected `U`,
+  `thickeningSectionsIso_inv`, `thickeningSectionsIso_inv_naturality`,
+  `thickeningSectionsIso_inv_naturality_assoc`, `thickeningSectionsIso_hom_naturality`,
+  `thickeningSectionsIso_hom_naturality_assoc`, `thickeningSectionsNatIso`,
+  `thickeningSectionsNatIso_app`, `thickeningSectionsIso_inv_map`,
+  `thickeningSectionsIso_inv_map_assoc`, `thickeningSectionsIso_hom_map`,
+  `thickeningSectionsIso_hom_map_assoc`, `H0TIso : H⁰ ∘ T k ε ∘ (-)[0] ≅ thickening k ε`
+  and `H0TIso_inv_app`, and `H0TSectionsIso : H⁰(T k ε (F[0]))(U) ≅ F(bandOpen ε U)`. Fixtures
+  in the new module `TDA.Sheaf.BandThickeningExamples`:
+  `ordConnected_ioo`, `bandOpen_one_ioo`, `bandOpen_zero_ioo`, `bandOpen_one_ioo_quarter`,
+  `thickeningSectionsIoo`, `H0TSectionsIoo`, `ioo_quarter_le`, `thickeningSectionsIoo_map`,
+  `thickeningSectionsIoo_naturality`.
+- Sections of interval sheaves over convex opens of the real line (#1184, part U2). In the new
+  module `TDA.Sheaf.RealIntervalSections`:
+  `RealStratification.eq_or_arrow_of_mem_star_of_mem_stratum`;
+  `RealConstructible.isIso_germ_star_extension_interval`, `injective_germ_extension_interval`,
+  `surjective_germ_extension_interval`, `isIso_germ_extension_interval` (case (a): the germ
+  `Φ(J)(U) ⟶ Φ(J)_x` is an isomorphism for order-connected `U` with `closure I ∩ U ⊆ I` and
+  `x ∈ U ∩ I`), `isZero_sections_extension_interval_of_inter_eq_empty`,
+  `isZero_sections_extension_interval_of_mem_closure`, `isZero_sections_extension_interval`
+  (case (b)), `finrank_sections_extension_interval_eq_one`,
+  `finrank_sections_extension_interval_eq_zero` and `isIso_map_extension_interval`. Fixtures in
+  the new module `TDA.Sheaf.RealIntervalSectionsExamples`: `Joo`, `intervalSet_q2_Jco`,
+  `intervalSet_q2_Joo`, `mem_ioo`, `finrank_pointSheaf_ioo_neg_one_one`,
+  `finrank_pointSheaf_ioo_one_two`, `sheafJco`, `closure_Jco_inter_subset`,
+  `finrank_Jco_ioo_neg_one_one`, `finrank_Jco_ioo_neg_one_two`, `isIso_Jco_restrict`, `sheafJoo`,
+  `closure_Joo_inter_subset`, `finrank_Joo_ioo_quarter`, `zero_mem_closure_Joo`,
+  `finrank_Joo_ioo_neg_one_half`, `not_isIso_Joo_restrict`, `finrank_thickening_pointSheaf_ioo`,
+  `bandOpen_one_ioo_two_three`, `finrank_thickening_pointSheaf_ioo_two_three`,
+  `finrank_thickening_Joo_ioo_quarter`, `bandOpen_eighth_ioo_quarter`,
+  `finrank_thickening_eighth_Joo_ioo_quarter`, `finrank_thickening_wholeLineSheaf_ioo`.
+- Unit laws of the composition isomorphism of the band functors (#1175, part 3a).
+  `TDA.Sheaf.BaseChangeRestriction`: `transportCounit`, `transportCounit_app`,
+  `whiskerRight_corrUnitIso_inv_transportCounit`, `corrUnitIso_inv_corrRestr`,
+  `whiskerLeft_derivedUnit_transportCounit`, `corrUnitIso_corrRestr_transportCounit`.
+  `TDA.Sheaf.BandAmplitude`: `whiskerRight_whiskerRight_restrictBounded`,
+  `whiskerLeft_restrictBounded_whiskerLeft`. `TDA.Sheaf.BandCompositionLaws`:
+  `eq_of_whiskerRight_boundedToPlus` is public. New module `TDA.Sheaf.BandCompositionUnit`:
+  `pr₁₂_q_add_zero`, `TCompCounitNT`, `TCompCounitNT_app`, `TCompCounitNT_eq`,
+  `whiskerRight_T0Iso_inv_TCompCounitNT`, `TComp_hom_TCompRestr`,
+  `whiskerRight_T0Iso_inv_TComp_hom`, `TCompOfEq_zero_left_hom`, `whiskerLeft_T0Iso_inv_TComp_hom`,
+  `TCompOfEq_zero_right_hom`, `restr_eqToHom`, `hcomp_aug_TComp_hom`,
+  `compIsoB_TCompOfEq_zero_left_hom`, `compIsoB_TCompOfEq_zero_right_hom`. Fixtures in the new
+  module `TDA.Sheaf.BandCompositionUnitExamples`: `TCompOfEq_zero_left_one`,
+  `TCompOfEq_zero_right_one`, `not_isZero_H0_stalk_TT_zero_one`, `not_isZero_H0_stalk_TT_one_zero`,
+  `hcomp_aug_TComp_constOn`, `compIsoB_TCompOfEq_zero_left_one`.
+
+- On an R₁ space with paracompact opens, `surjective_toSheafComplex_app`
+  and `surjective_restrict` give `isFlasque_sheafComplex`. The section comparison
+  `sectionsMap` is sheafification in each degree (`sectionsMap_f`, `stalkIso_hom_germ`).
+  Its kernel consists of locally zero cochains (`toSheafComplex_app_eq_zero_iff`),
+  equivalently cochains annihilating the small chains of a cover (`smallCochainRestriction`,
+  `smallCochainRestriction_eq_zero_iff`, `sectionsMap_eq_zero_iff_exists_cover`).
+  Over a field, `acyclic_kernel_sectionsMap` and `quasiIso_sectionsMap` identify cohomology
+  through `sectionsCohomologyIso` and `sectionsCohomologyIso_hom`.
+  On a basis of contractible opens, `resolutionPlus` and `resolutionIso` identify the
+  constant sheaf with the localized cochain resolution. Its termwise sections give
+  `flasqueSectionsIso`, with map `flasqueSectionsIso_hom` and law `flasqueSectionsIso_restrict`.
+  The isomorphisms `derivedSectionsCochainIso` and `derivedSectionsDualIso` give singular
+  cohomology and the dual of homology, with restrictions `derivedSectionsCochainIso_restrict`
+  and `derivedSectionsDualIso_restrict` and pairing `derivedSectionsDualIso_apply`.
+  Finite realizations satisfy `Realization.metrizableSpace` and
+  `paracompactSpace_subtype_of_pseudoMetrizable`. For a realization height,
+  `derivedSectionsPushforwardIso` identifies derived sections of a derived direct image on
+  an open with derived sections on its preimage. Over a field, `heightSectionsDualIso` and
+  `heightIntervalDualIso` identify the degree-`n` cohomology of derived sections of the
+  constant-coefficient derived direct image on an open or open interval with the dual of
+  degree-`n` singular homology of its preimage, for `n : ℕ`. The restriction formulas are
+  `heightSectionsDualIso_restrict` and `heightIntervalDualIso_restrict`.
+  The postcomposition laws are
+  `flasqueSectionsIso_restrict_assoc`, `derivedSectionsCochainIso_restrict_assoc`,
+  `derivedSectionsDualIso_restrict_assoc`, `heightSectionsDualIso_restrict_assoc`, and
+  `heightIntervalDualIso_restrict_assoc`.
+
+- For two opens, `openMV_exact` gives the Mayer–Vietoris sequence of bounded below derived
+  sections with the restriction pair `openMVPair`, the left-minus-right difference
+  `openMVDifference`, and connecting map `openMVδ`. The boundary is natural in the sheaf
+  and agrees with the connecting map of the short exact section sequence on a flasque model.
+
+- For the derived direct image of the constant sheaf, `intervalSectionsDualIso_boundary`
+  identifies the connecting map for two ordered windows with the unsigned transpose of
+  the singular interval boundary. The restriction pair and difference transpose the sum
+  and signed overlap maps. Swapping the windows negates the boundary, and restriction
+  along square inclusions commutes with it. On the analytic circle with imaginary-part
+  height, `circle_boundary_pairing_one` evaluates both sides of the equation to one over ℚ.
+
+- For finite PL heights over a field, `finiteDimensional_realizationHeight_window` and
+  `finite_intervalSingularHomology_realizationHeight` give finite-dimensional cohomology
+  and homology on every open interval, including rays, the full line, and the empty set.
+  `intervalDerivedSections` gives the restriction functor, and `intervalSectionDual` its
+  covariant dual in each degree. The evaluation map `intervalHomologyEvaluation` is given by
+  `intervalHomologyEvaluation_apply`. On reflexive homology it is the forward map of
+  `intervalHomologySectionDualIso` by `intervalHomologySectionDualIso_hom`.
+  The finite PL specialization is `heightIntervalHomologyIso`, with forward transformation
+  `heightIntervalHomologyIso_hom` and scalar formula `heightIntervalHomologyIso_apply`.
+  On a pair of windows `intervalHomologyPiecesEvaluation`
+  is invertible for finite homology by `isIso_intervalHomologyPiecesEvaluation`.
+  The squares `intervalHomologyEvaluation_boundary`, `intervalHomologyEvaluation_sum` and
+  `intervalHomologyEvaluation_inter` transpose the three Mayer–Vietoris arrows, with positive
+  boundary sign. For the derived direct image of the constant field sheaf along a finite
+  simplicial realization height, `heightIntervalDualIso_boundary_apply` evaluates the
+  sheaf boundary by pairing with the singular interval boundary with positive sign.
+  In the interval sections sequence for a bounded-below real sheaf complex over a field,
+  `intervalSectionsMVδ_swap` negates the connecting map in each integer degree when the
+  left and right intervals of the ordered square are swapped.
+  Each E2 witness transposes the restriction `intervalSectionsPerturbation` by
+  `intervalHomologyEvaluation_perturbation`. The postcomposition forms are
+  `intervalHomologyEvaluation_boundary_assoc`, `intervalHomologyEvaluation_sum_assoc`,
+  `intervalHomologyEvaluation_inter_assoc` and `intervalHomologyEvaluation_perturbation_assoc`.
+
+- **Graded Mayer–Vietoris distance.** `IntervalMVInterleaving` uses one radius across all
+  homological degrees and commutes with the signed connecting maps for every ordered
+  interval cover. `intervalMVDistance` is symmetric, satisfies the triangle inequality,
+  bounds each degree's interval homology distance (`interleavingDistance_le_intervalMVDistance`),
+  equals `⊤` exactly when every nonnegative real radius has an empty witness type
+  (`intervalMVDistance_eq_top_iff`), and is bounded for heights on the same space by the supremum
+  of pointwise extended distances (`intervalMVDistance_le_edist`). Over a nontrivial ring,
+  translation on a nonempty compact space has distance equal to the absolute displacement,
+  and a point and a circle at the same constant height have infinite
+  graded distance. Their degree-zero systems are naturally isomorphic over any ring.
+
+- `rayStrictBasis` identifies the ray functors, projections, limit description and unit with the
+  `StrictBasis` constructions. `rayTranslation : SpaceTranslation raySpace` supplies the ray
+  shift, transition and addition isomorphism; the ray interleaving operations use its general
+  construction. The ray adjunction and localization statements are instances of
+  `StrictBasisLocalization`, with the existing ray names and types preserved.
+
+- **Open extension by zero.** `extensionByZero` takes sections of the direct image that
+  vanish near each point outside an open embedding. Its stalks agree with the original
+  stalks on the image and vanish outside it.
+
+- **Constant sheaves on intervals.** `locallyClosedConstant` extends the constant sheaf
+  to the closure of a locally closed subset by zero and pushes it forward.
+  `extensionIntervalIsoLocallyClosedConstant` identifies this sheaf on an interval set
+  with the corresponding strata interval diagram sheaf.
+
+- For nested interval sets of a common strictly monotone breakpoint sequence over a field,
+  `extensionIntervalIsoLocallyClosedConstant_restrict` intertwines restriction to the smaller
+  interval when relatively closed, and `extensionIntervalIsoLocallyClosedConstant_extend`
+  intertwines extension by zero from the smaller interval when relatively open, with the
+  corresponding maps of strata interval diagrams.
+
+- `TDA.Sheaf.ProperSupport` constructs `pushforwardWithProperSupport` for
+  continuous maps and sheaves of modules over a ring. The closed relative locus
+  `sectionGermSupport` (`isClosed_sectionGermSupport`) restricts by preimage
+  (`sectionGermSupport_res`). The submodule `properSupportSections` has
+  membership and restriction lemmas `mem_properSupportSections_iff` and
+  `res_mem_properSupportSections`, and the functor has section comparison
+  `pushforwardWithProperSupportSectionsIso`, additivity
+  `pushforwardWithProperSupport_additive` and left exactness
+  `pushforwardWithProperSupport_preservesFiniteLimits`.
+  `pushforwardWithProperSupportInclusion` is the ordinary direct-image
+  comparison. Proper maps give `mem_properSupportSections_of_isProperMap`
+  and `pushforwardWithProperSupportIsoPushforward`, with its map given by
+  `pushforwardWithProperSupportIsoPushforward_hom`. Open embeddings give
+  `mem_properSupportSections_iff_mem_extensionByZeroSections` and
+  `pushforwardWithProperSupportIsoExtensionByZero`, compatible with the
+  inclusion by `pushforwardWithProperSupportIsoExtensionByZero_inclusion`.
+
+- `TDA.Sheaf.DerivedProperSupport` defines `pushforwardWithProperSupportPlus`
+  on `D⁺` and its natural map `pushforwardWithProperSupportPlusToPushforward`
+  to derived ordinary direct image. For a proper map,
+  `pushforwardWithProperSupportPlusIsoPushforward` identifies the two.
+  `pushforwardWithProperSupportCompClosedEmbeddingIso` gives composition
+  with closed direct image, and
+  `pushforwardWithProperSupportPlusCompClosedEmbeddingIso` gives the derived
+  composition. Their compatibility with the ordinary direct-image inclusion
+  is given by `pushforwardWithProperSupportCompClosedEmbeddingIso_inclusion`
+  and `pushforwardWithProperSupportPlusCompClosedEmbeddingIso_inclusion`.
+  If the composite map is proper,
+  `isIso_pushforwardWithProperSupportPlusToPushforward_app_pushforwardPlus`
+  gives invertibility on derived direct images along the embedding.
+  The unit criterion `isIso_derivedUnit_of_closedSupport` and
+  `isIso_pushforwardWithProperSupportPlusToPushforward_of_closedSupport`
+  give the comparison for cohomology supported in that common closed image.
+  `mem_sectionGermSupport_pushforward_iff` gives the relative germ support
+  formula at image points of an embedding.
+
+- `BandConvolution.convolutionBounded` restricts real-line closed-interval
+  convolution to bounded complexes over a field. Inputs in degrees
+  `[m,n]` give outputs in degrees `[m,n+1]`. The comparison with the
+  bounded band correspondence respects the kernel radius maps and the
+  zero-radius unit.
+
+- `BandConvolution.convolutionCompPlus` gives the real-line convolution
+  product for nonnegative radii by proper base change on the closed
+  addition-coordinate chain and the derived unit of its interval-fibre
+  sum map. `bandIsoConvolutionPlus_comp` identifies this product
+  with `TComp` through the band-to-convolution comparison.
+
+- `BandConvolution.convolutionCompBounded` restricts the real-line convolution product
+  to the bounded derived category. `bandIsoConvolutionBounded_comp` identifies it with
+  the bounded band product.
+
+- `BandConvolution.convolutionWitnessEquiv` and `convolutionWitnessBoundedEquiv` identify
+  the witnesses for closed-interval convolution with the corresponding band witnesses
+  at each nonnegative radius. `convolutionDistance_eq` and `convolutionDistanceBounded_eq`
+  identify the extended distances for bounded-below and bounded complexes.
+
+- `NormedBand.band`, `bandChain` and `lens` are the closed band, the chains of two bands and
+  the lens `closedBall x a ∩ closedBall z b` in a normed group. `lens_nonempty_iff` shows that,
+  in a real normed space with `0 ≤ a` and `0 ≤ b`, the lens is nonempty exactly when
+  `dist x z ≤ a + b`, with `lensPoint_mem_lens` giving the point `x + (a / (a + b)) • (z - x)`.
+  In a proper space lenses are compact and `isProperMap_forgetFirst` and
+  `isProperMap_forgetMiddle` show that the two projections of the chains are proper.
+
+- `isLE_pushforwardPlus_toPt_of_isCompact_convex_finrank` bounds derived sections on a compact
+  convex subset `K` of a finite-dimensional real normed space `E`: a complex in degrees `≤ n`
+  has `RΓ(K; -)` in degrees `≤ n + finrank ℝ E`, for sheaves of modules over any ring.
+  `isGE_isLE_pushforwardPlus_toPt_of_isCompact_convex_finrank` also preserves `IsGE m`
+  when given that lower bound, and
+  `isLE_pushforwardPlus_toPt_of_isCompact_convex` is the coordinate form with `Nat.card V`.
+  `IntervalFibration.isLE_pushforwardPlus_obj` gives the bound `n + 1` along an interval
+  fibration, `isLE_pushforwardPlus_obj_of_isClosedEmbedding` the bound `n` along a closed
+  embedding, and `isLE_pushforwardPlus_comp_obj` passes a bound to a composite. `plus_isLE_iff`
+  characterises `IsLE n` on `D⁺` by vanishing homology above `n`.
+
+- `NormedBand.T k E a = R(q E a)_* (p E a)⁻¹` is the band functor of a normed group `E` on
+  bounded-below complexes of sheaves of `k`-modules. `NormedBand.isLE_T_obj` shows that, on a
+  finite-dimensional real normed space, it sends degrees `≤ n` to degrees `≤ n + finrank ℝ E`
+  for every radius and every ring `k`; `isGE_T_obj` and `isGE_isLE_T_obj` give the lower bound
+  and the amplitude `[0, finrank ℝ E]`. `isProperMap_p` and `isProperMap_q` are properness of
+  the band projections in a proper space. `isLE_pushforwardPlus_obj_of_compactFibres` gives
+  an upper degree bound for a closed map `f : X ⟶ Y` with a common map `r : X ⟶ A` to a
+  regular space. Each fibre must be the range of a map `i : K ⟶ X` from a compact Hausdorff
+  space with `i ≫ r` inducing. Suppose derived sections on each such `K` send `IsLE n` to
+  `IsLE (n + d)` for every bounded-below complex and every integer `n`, with the same
+  integer `d` for every fibre. Then `Rf_*` satisfies that bound.
+
+- `NormedBand.isIso_derivedUnit_pr₁₃` shows that, on a finite-dimensional real normed space and
+  for `0 ≤ a`, `0 ≤ b`, the derived unit of the projection `pr₁₃ E a b` of band chains onto the
+  band of radius `a + b` is an isomorphism, the boundary distance and `a = b = 0` included.
+  `isIso_derivedUnit_toPt_of_isCompact_convex` gives the invertible unit of a nonempty compact
+  convex set in a finite-dimensional real normed space. For a closed map `f : X ⟶ Y`,
+  `isIso_derivedUnit_of_compactFibres` requires a common map `r : X ⟶ A` to a regular space and
+  for each fibre a map `i : K ⟶ X` from a compact Hausdorff space with that fibre as its range
+  and `i ≫ r` inducing. Invertible derived units of the maps `K ⟶ pt` give an invertible derived
+  unit of `f`. `NormedBand.Z`, `pr₁₂`, `pr₂₃`, `pr₁₃` and `lensEmb` are the chain space, its
+  projections and the lens fibres.
+
+- `NormedBand.TComp k E ha hb : T k E a ⋙ T k E b ≅ T k E (a + b)` is the composition
+  isomorphism of the band functors on a finite-dimensional real normed space, for `0 ≤ a` and
+  `0 ≤ b`. `isIso_baseChange_pr₁₂_q` is base change on the central square of the chains, valid
+  in a proper space for all radii, `TCompRestr` the restriction along `pr₁₃` with
+  `isIso_TCompRestr`, and `TComp_hom_app_TCompRestr` describes the components.
+
+- For normed-space bands, `NormedBand.restr` restricts along a radius inequality and
+  `T0Iso` identifies the zero-radius functor with the identity. The augmentation is `aug`.
+  A `Witness` consists of two arrows whose composites through `TComp` are the augmentations
+  at twice the radius. `transportCounit_TComp` computes the adjoint of composition after
+  pullback along any map into the chain space.
+
+- `NormedBand.directImageWitness` gives ordinary derived direct-image stability for maps
+  to a finite-dimensional real normed space with pointwise displacement bounded by
+  a nonnegative radius `a`.
+  For any source space, ring, and bounded-below derived sheaf, both composites of the graph
+  comparisons are the augmentations at radius `a + a`. The composition and self-comparison
+  identities are `directImageComparison_comp` and `directImageComparison_self`.
+
+- Composition of inverse images carries the associativity equation of the underlying maps
+  as an explicit identification of the target. This identification gives the composition
+  laws for correspondence restrictions and transported counits.
+
+- On a plane birth, inverse corner evaluation at radius zero followed by the band diagonal
+  is the inclusion of the shifted orthant. The correction is the identity, so both arrows
+  of the box generator pair satisfy the witness equations at the sup-norm bound
+  (`boxGeneratorPair_witness_equations`), with both composites equal to their augmentations
+  at twice the nonnegative radius.
+
+- For a plane birth over a field, `closedSupport_openBirth` identifies the closure of the
+  nonzero stalk locus with the closed upper orthant of its birth point, and
+  `exists_nonzero_boxHom_iff` characterizes existence of a nonzero derived map from the
+  box-band image of the birth at `a` to the birth at `b` by `bᵢ ≤ aᵢ + r` in each coordinate
+  at radius `r ≥ 0`.
+
+- On `Fin n → ℝ`, `isProperMap_addOn_Ici` gives properness of addition on the translated upper
+  orthant `Ici a` times `Ici 0`, and `not_isProperMap_addOn_Iic` gives failure of properness on
+  `Ici a` times `Iic 0` when `0 < n`.
+
+- `NormedBand.surjective_forgetMiddle` shows that in a real normed space any pair at distance
+  at most `a + b` admits a middle point giving successive distances at most `a` and `b`
+  for `a, b ≥ 0`.
+
+- For a finite-dimensional real normed space and a coefficient ring,
+  `NormedBand.TComp_inv_app_aug` states that the augmentations at radii `a` and `b` compose
+  through the inverse of `TComp` to the augmentation at radius `a + b`.
+
+- Over a field, `bandSourceShiftIso_aug` carries the orthant source transition to the band
+  augmentation under the Euclidean inverse-image identification; `bandSourceShiftIso_zero`
+  specializes it at radius zero to the diagonal unit isomorphism.
+
+- On Euclidean inverse images with proper positive-orthant closed support,
+  `witness_iff_localized` compares the band witnesses with coordinate interleavings of
+  the localized modules at each finite radius; `coordinate_iff_witness_of_unitIso` compares
+  the raw representatives when both localization units are invertible. The extended infimum
+  equals the raw coordinate distance (`iInf_witness_eq_coordinateInterleavingDistance`).
+
+- For outer graded interval maps, `map_T_injective_of_normalized_match` states
+  that for `ε, s ≥ 0`, `(T k s).map` is injective on maps
+  `(T k (ε + ε)).obj X ⟶ Z` when normalized endpoint types and effective degrees
+  match and `2 * s` exceeds both normalization thresholds. The endpoint tests
+  `IntervalEndpoints.extOneAllowed_icc_ioo_iff` and
+  `IntervalEndpoints.extOneAllowed_icc_icc_iff` characterize the adjacent-degree
+  cases. For two graded intervals on a common strictly increasing breakpoint sequence over
+  a field with source degree one above target,
+  `finrank_gradedInterval_hom_adjacent_add_card` equates the derived Hom dimension plus
+  the common-vertex count with the Ext-arrow count plus the ordinary interval-sheaf Hom
+  dimension. The degree-zero test is `homology_T_map_single_eq_zero_iff_thickening`, and
+  nonvanishing results are
+  `map_T_ne_zero_of_stable_hom` and `map_forward_ne_zero`.
+
+Lean: `leanprover/lean4:v4.35.0`, as in v0.5.0. All v0.5.0 modules and theorem pins
+retain their names. See the release notes for migration and review details.
 
 ## v0.5.0
 
@@ -76,12 +3017,12 @@ Published 2026-11-25. [Release notes](https://github.com/uda-lab/tda-lib/release
   `decide +kernel`. See
   [filtered contractions](docs/math/discrete-morse-cancellation.md#filtered-contractions-and-their-composition).
 - Form grade-sublevel homology of filtered based complexes as persistence modules over `ℤ`
-  (`TDA.Persistence.Morse.FilteredHomology`): degree-`p` cycles in grades `≤ t` modulo the
-  boundaries of degree-`p + 1` chains in grades `≤ t`, with no hypothesis on the matrix, and
-  the natural isomorphism `sublevelHomologyIso` of these persistence modules induced by the
-  projection of a filtered contraction, with equal `Module.finrank`, without assuming
-  `D * D = 0`. Fixtures over `ZMod 2` transport the dimensions of the critical complex of the
-  regraded filled triangle to the triangle. See
+  (`TDA.Persistence.Morse.FilteredHomology`): degree-`p` sublevel cycles modulo their
+  intersection with the degree-`p` sublevel boundaries at grade `t`.
+  For a filtered differential all sublevel boundaries lie in the cycles. A filtered contraction
+  induces `sublevelHomologyIso` and equality of `Module.finrank`, even when the original matrix
+  does not square to zero. Fixtures over `ZMod 2` transport the dimensions from the critical
+  complex of a regraded filled triangle to the triangle. See
   [sublevel homology](docs/math/discrete-morse-cancellation.md#sublevel-homology-and-the-induced-isomorphism).
 - Iterate unit cancellation along a supplied pivot schedule
   (`TDA.Persistence.Morse.IteratedCancellation`): `IsPivotSchedule` asks for distinct
@@ -172,8 +3113,9 @@ Published 2026-11-25. [Release notes](https://github.com/uda-lab/tda-lib/release
 - Add a checker for supplied collapse sequences on finite face tables
   (`TDA.Simplicial.CollapseCertificate`): a certificate is a list of pairs `(σ, τ)`,
   `checkSteps` accepts it exactly when each pair is free in the current table and the final table
-  is the supplied target, and acceptance is equivalent to `CollapsesTo` between complexes with
-  those face tables (`collapsesTo_iff_exists_checkSteps`). Accepted and rejected certificates are
+  is the supplied target. For complexes `K` and `L` with face tables `F` and `T`,
+  `CollapsesTo K L ↔ ∃ steps, checkSteps F steps T = true`
+  (`collapsesTo_iff_exists_checkSteps`). Accepted and rejected certificates are
   evaluated by `decide +kernel` (`TDA.Simplicial.CollapseCertificateExamples`), and the actual
   Čech stage of the obtuse triangle at grade 4 collapses to its α stage through the checker
   (`TDA.Filtration.AlphaCollapseCertificateExamples`). The checker requires a supplied

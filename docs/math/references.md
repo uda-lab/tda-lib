@@ -21,9 +21,9 @@ reviewed from digests. They are not complete reviews of every paper or future mi
 ## Rights profiles and intended acts
 
 The register contains metadata, links and original mathematical summaries. It does not
-redistribute articles, figures, supplements or third-party code, except for the previously
-identified software adaptation under its own license. Reading, limited quotation,
-AI-assisted research input/processing, local copies and repository reproduction are
+redistribute articles, figures, supplements or third-party code, except for the software
+adaptations identified below under their respective licenses. Reading, limited
+quotation, AI-assisted research input/processing, local copies and repository reproduction are
 separate acts. Training and bulk collection are outside the requested use; no permission
 for them is inferred. No jurisdictional copyright exception is relied on for clearance.
 
@@ -46,11 +46,23 @@ article text/figures, not citation of bibliographic facts or original mathematic
 
 ## Sources already used
 
+<a id="Bjerkevik21"></a>
+### Bjerkevik21 — rectangle matching stability
+
+- **Identity/version:** Håvard Bakke Bjerkevik. *On the Stability of Interval Decomposable
+  Persistence Modules*. *Discrete & Computational Geometry* **66** (2021), 92–121.
+  [Version of record](https://doi.org/10.1007/s00454-021-00298-0), published 11 May 2021.
+- **Use/classification:** Bounded rectangles with decorated real endpoints and finite occurrence
+  families specialize the source's rectangle matching setting. The declaration mapping is
+  [below](#bjerkevik21-declarations).
+- **Rights/evidence:** **CC4**. The version of record states
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
 <a id="Puuska17-v1"></a>
 ### Puuska17-v1 — erosion stability of rank invariants
 
 - **Identity/version:** Ville Puuska. *Erosion distance for generalized persistence modules*. [arXiv:1710.01577v1](https://arxiv.org/html/1710.01577v1), posted 2017-10-04; §2.2, Lemma 16, Corollary 19 and Theorem 22.
-- **Use/classification:** `RankErosionInterleaving` proves rank domination by factoring actual widened structure maps through the other module, then proves the extended-distance bound. The library's `RankErosion` compares all weak coordinate pairs, including the diagonal, for pointwise finite-dimensional field-valued modules. The source uses strict pairs. `StrictRankErosion` is the library predicate on the strict pairs of the product order; `RankErosion.strict`, `StrictRankErosion.rankErosion_add` and `strictRankErosionDistance_eq_rankErosionDistance` compare it with the weak predicate: the distances agree for at least one coordinate and finite-dimensional fibers, while the predicates differ at a fixed radius. This comparison and its boundary cases are library derivations (**extension**); no theorem about strict pairs is attributed to a numbered result of the source. `RankErosionAttainment` proves erosion attainment for original finitely presented modules: the distance is at most a radius exactly when the predicate holds at that radius, a failed predicate gives a strict lower bound, and distance zero is equality of the weak-pair ranks. This is also a library derivation (**extension**), not attributed to a numbered result of the source. `RankErosionCertificate` adds, for finitely presented modules, the agreement of the strict and weak predicates at every fixed radius when there is a coordinate and the chain from a radius at which erosion fails, strictly below the erosion distance, to the interleaving distance; its examples include two finitely presented two-parameter modules over the two-element field with equal rank invariants and nonzero interleaving distance. These are library derivations as well (**extension**): none is attributed to a numbered result, and the example is attributed to no source. `StructureMapERank`, the `ℕ∞`-valued image rank of structure maps, is a library extension (**extension**) attributed to no numbered result of the source; the source's image ranks in a preordered abelian category are not compared with it. `ERankErosion`, weak-pair erosion and its distance on that rank, is a library extension (**extension**) attributed to no numbered result; its interleaving bound reuses the image factorization of `RankErosionInterleaving`. `ERankQTame`, the one-parameter q-tame characterization, local finite-image bound and real-interleaving erosion on that rank, is a library extension (**extension**) attributed to no numbered result. `CoordinateQTame`, coordinatewise q-tameness on `Fin n → ℝ` with its diagonal-shift form, one-coordinate agreement and coordinate-interleaving finite-image bounds, is a library extension (**extension**) attributed to no numbered result; its pair set (strict in every coordinate) has the shape of the source's Dgm′ recorded in the next line, but it is used for a finiteness condition, not for d_T, and no comparison with the source is claimed. `FiniteSimplicialErosion`, the erosion bounds and failed-test certificates for finite graded simplicial homology, is a library consumer (**extension**) attributed to no numbered result. `FiniteSimplicialErosionTranslation`, the exact erosion distance of the uniformly translated tetrahedron-boundary family with lower witnesses from actual structure maps, is a library derivation (**extension**) attributed to no numbered result. `FiniteSimplicialErosionCoordinateTranslation`, the exact erosion distance of the coordinate-translated family, is a library derivation (**extension**) attributed to no numbered result. `FiniteSimplicialErosionScaledTranslation`, the exact erosion distance of the scaled-translated family, is a library derivation (**extension**) attributed to no numbered result. `FiniteSimplicialErosionScaling`, the exact erosion distance of the scaled module against zero, is a library derivation (**extension**) attributed to no numbered result. `F2GridHomologyInput`, rationally graded simplicial input with a generated F₂ grid representation proved valid, is library infrastructure (**extension**) attributed to no numbered result. `F2GridHomologyIso`, the canonical isomorphism from the Kan extension of that representation to the actual homology and its rank and erosion consequences, is a library derivation (**extension**) attributed to no numbered result. `F2GridHomologyErosion`, the end-to-end erosion test of two rationally graded complexes with its pass and failure theorems for the actual homology modules, is a library derivation (**extension**) attributed to no numbered result. See [weak-pair rank erosion](rank-erosion.md), its [strict pairs](rank-erosion.md#strict-pairs) and [attainment](rank-erosion.md#attainment-for-finitely-presented-modules).
+- **Use/classification:** `RankErosionInterleaving` proves rank domination by factoring actual widened structure maps through the other module, then proves the extended-distance bound. The library's `RankErosion` compares all weak coordinate pairs, including the diagonal, for pointwise finite-dimensional field-valued modules. The source uses strict pairs. `StrictRankErosion` is the library predicate on the strict pairs of the product order; `RankErosion.strict`, `StrictRankErosion.rankErosion_add` and `strictRankErosionDistance_eq_rankErosionDistance` compare it with the weak predicate: the distances agree for at least one coordinate and finite-dimensional fibers, while the predicates differ at a fixed radius. This comparison and its boundary cases are library derivations (**extension**); no theorem about strict pairs is attributed to a numbered result of the source. `RankErosionAttainment` proves erosion attainment for original finitely presented modules: the distance is at most a radius exactly when the predicate holds at that radius, a failed predicate gives a strict lower bound, and distance zero is equality of the weak-pair ranks. This is also a library derivation (**extension**), not attributed to a numbered result of the source. `RankErosionCertificate` adds, for finitely presented modules, the agreement of the strict and weak predicates at every fixed radius when there is a coordinate and the chain from a radius at which erosion fails, strictly below the erosion distance, to the interleaving distance; its examples include two finitely presented two-parameter modules over the two-element field with equal rank invariants and nonzero interleaving distance. These are library derivations as well (**extension**): none is attributed to a numbered result, and the example is attributed to no source. `StructureMapERank`, the `ℕ∞`-valued image rank of structure maps, is a library extension (**extension**) attributed to no numbered result of the source; the source's image ranks in a preordered abelian category are not compared with it. `ERankErosion`, weak-pair erosion and its distance on that rank, is a library extension (**extension**) attributed to no numbered result; its interleaving bound reuses the image factorization of `RankErosionInterleaving`. `ERankQTame`, the one-parameter q-tame characterization, local finite-image bound and real-interleaving erosion on that rank, is a library extension (**extension**) attributed to no numbered result. `CoordinateQTame`, coordinatewise q-tameness on `Fin n → ℝ` with its diagonal-shift form, one-coordinate agreement and coordinate-interleaving finite-image bounds, is a library extension (**extension**) attributed to no numbered result; its pair set (strict in every coordinate) has the shape of the source's Dgm′ recorded in the next line, but it is used for a finiteness condition, not for d_T, and no comparison with the source is claimed. `FiniteSimplicialErosion`, the erosion bounds and failed-test certificates for finite graded simplicial homology, is a library consumer (**extension**) attributed to no numbered result. `FiniteSimplicialErosionTranslation`, the exact erosion distance of the uniformly translated tetrahedron-boundary family with lower witnesses from actual structure maps, is a library derivation (**extension**) attributed to no numbered result. `FiniteSimplicialErosionCoordinateTranslation`, the exact erosion distance of the coordinate-translated family, is a library derivation (**extension**) attributed to no numbered result. `FiniteSimplicialErosionScaledTranslation`, the exact erosion distance of the scaled-translated family, is a library derivation (**extension**) attributed to no numbered result. `FiniteSimplicialErosionScaling`, the exact erosion distance of the scaled module against zero, is a library derivation (**extension**) attributed to no numbered result. `FiniteSimplicialErosionTwoScales`, the exact erosion distance of two uniformly scaled tetrahedron-boundary modules, is a library derivation (**extension**) attributed to no numbered result. `F2GridHomologyInput`, rationally graded simplicial input with a generated F₂ grid representation proved valid, is library infrastructure (**extension**) attributed to no numbered result. `F2GridHomologyIso`, the canonical isomorphism from the Kan extension of that representation to the actual homology and its rank and erosion consequences, is a library derivation (**extension**) attributed to no numbered result. `F2GridHomologyErosion`, the end-to-end erosion test of two rationally graded complexes with its pass and failure theorems for the actual homology modules, is a library derivation (**extension**) attributed to no numbered result. See [weak-pair rank erosion](rank-erosion.md), its [strict pairs](rank-erosion.md#strict-pairs) and [attainment](rank-erosion.md#attainment-for-finitely-presented-modules).
 - **Strict-pair convention:** §1 of the source defines the pair set Dgm_P as the pairs (a, b) of P × P with a < b, and its footnote 2 fixes a < b to mean a ≤ b and a ≠ b. The introduction defines Dgm_{Rⁿ} in the same way and states the erosion conditions as f(a − ε, b + ε) ≤ g(a, b) and g(a − ε, b + ε) ≤ f(a, b) for all (a, b) in Dgm_{Rⁿ}. Definition 5 defines d_E as the infimum of the ε with ∇Ω_ε f ≤ g and ∇Ω_ε g ≤ f, or ∞; Definition 17 takes the rank invariant to be the image of F(a < b); Definition 23 uses Ω_ε(a) = a + ε·1. The set Dgm′_{Rⁿ} of the pairs with aᵢ < bᵢ for each i is separate and is used only for d_T (Definition 29). The strict-pair relation `a ≤ b ∧ a ≠ b` and the diagonal shift of `StrictRankErosion` therefore match the source's convention. Not verified: the source does not state explicitly that ≤ on Rⁿ is the product order (it is implied by the sublevel sets and by a coordinatewise step after Theorem 30); and the source works with images in a preordered abelian category, not with `finrank`, so agreement of the predicates beyond the pair convention is not established.
 - **Rights/evidence:** **AR**, exact-version page license link inspected 2026-11-11. The strict-pair convention was compared on 2026-11-20 from the extracted text of the exact version, by an independent reviewer during the admission of the strict-pair contract (#1017); that comparison is limited to the items of the preceding line. The repository supplies original proofs and mathematical summaries; no source prose or figures are reproduced.
 
@@ -82,6 +94,35 @@ article text/figures, not citation of bibliographic facts or original mathematic
 - **Identity/version:** Magnus Bakke Botnan; Steffen Oppermann; Steve Oudot; Luis Scoccola. *On the bottleneck stability of rank decompositions of multi-parameter persistence modules*. Consulted [arXiv:2208.00300v3](https://arxiv.org/html/2208.00300v3), posted 2024-08-30; Proposition 5.1 and Lemmas 5.6–5.7, with §2.4, Definitions 5.4 and Notation 5.9. The page links the arXiv perpetual non-exclusive distribution license; no separate journal-version comparison is needed for these results.
 - **Use:** Proposition 5.1 gives the join-indexed projective resolution of the module on a finitely generated upset. The library constructs its actual signed deletion maps, proves pointwise exactness through the active-occurrence simplex, and packages them as the canonical Mathlib `GeneratedUpsetResolution.projectiveResolution`. The theorem `generatedSupport_hasProjectiveDimensionLE` gives the actual ordinary `m−1` bound for arbitrary lattices, with truncated subtraction for the zero-family case; `generatedSupport_projectiveDimension_le` states its numerical form. Repeated labels retain distinct occurrence indices. The source's strict-join hypothesis concerns shortestness and is unnecessary for this upper bound. See [join-indexed upset resolutions](generated-upset-resolution.md). Lemma 5.6 supplies the projective-resolution mechanism specialized in [the derived incidence-algebra vertex tensor](incidence-vertex-tor.md): the library proves the actual ideal row and projectivity, applies the actual character coinvariants, and identifies all positive left-derived values on the diagonal quotient as zero. The classification step in Lemma 5.7 is specialized in [simple right modules over the diagonal quotient](incidence-quotient-simple-modules.md): actual right quotient simples are identified with their unique surviving strict-vertex characters. The quotient base-change prerequisite is realized by the actual right-module functor and adjunction in [right-module base change along the diagonal quotient](incidence-quotient-base-change.md), including projective preservation and the canonical degree-zero vertex comparison. The finite-length reduction step is recorded in [finite-length quotient dimensions](incidence-quotient-finite-length-dimension.md). The right-module and vertex convention of §2.4, Lemma 2.1 and Remark 2.2 is formalized for the actual interval-pair incidence ring by the explicit all-vertex fiber construction in [actual vertex representations of right incidence modules](incidence-vertex-representation.md), including full faithfulness, the short-exactness criterion and the finite-dimensionality criterion. The vertex-representation construction itself does not establish essential surjectivity or projective-dimension transport. A separate finite-free comparison in `TDA.Persistence.IncidenceVertexProjectiveDimension` proves the actual finite-dimensional right-incidence and right-quotient module bounds by combining that representation with `TDA.Persistence.OrdinaryFiniteLatticeDimension`; it also gives the actual `2n` grid bounds. This route does not claim the whole source equivalence. A further result proves the ordinary projective-dimension bound `D(P)` for the actual two-injective Hom cokernel of every pointwise-finite module on a finite bounded lattice, and on finite coordinate grids it proves the actual Hom-cokernel bound `2n`, the actual Hom-module bound `2n−2`, and the corresponding minimal-resolution `termAt` vanishing; see [finite-grid Hom-module and Hom-cokernel dimensions](finite-rank-projective-hom-quotient-dimension.md). The real-coordinate degree result reuses Theorem 2.7(2)'s presentation-grid Kan reconstruction and transfers the upper-bound part of Proposition 5.17 and Theorem 5.18: every certified minimal resolution of an originally finitely presented module in `n ≥ 1` real coordinates vanishes above degree `2n−2`. It makes no lower-witness or equality claim and does not itself include the signed matching argument; the finite signed result is in [the signed hook bottleneck overview](../api.md#signed-hook-bottleneck-stability). These results are bounded conclusions, not the global-dimension conclusion of Lemma 5.7 or a global-dimension bound for arbitrary incidence modules. See also [ordinary projective dimensions of actual incidence modules](incidence-projective-dimension.md).
 - **Rights/evidence:** **AR**, Proposition 5.1 inspected 2026-10-24; Lemma 5.6, Definition 5.4 and Notation 5.9 inspected 2026-10-26; §2.4 and the simple-module step of Lemma 5.7 inspected 2026-10-27; Theorem 2.7(2), Proposition 5.17 and the upper-bound part of Theorem 5.18 inspected 2026-10-27. The arXiv page links its nonexclusive distribution grant. The library documentation gives bibliographic attribution and an original mathematical summary; no article text, figures or code are reproduced.
+
+<a id="Kruskal56"></a>
+### Kruskal56 — minimum spanning-tree algorithm
+
+- **Identity/version:** Joseph B. Kruskal. *On the shortest spanning subtree of a graph and
+  the traveling salesman problem*. *Proceedings of the American Mathematical Society*
+  **7**(1), 48–50 (February 1956).
+  [Version of record](https://doi.org/10.1090/S0002-9939-1956-0078686-7).
+- **Use/classification:** Construction A, p. 49, is the historical attribution for the
+  [greedy spanning-tree construction](#kruskal56-declarations). The pinpoint follows
+  Helena Durnová's bibliographic discussion in §5.4.1 of
+  [*A history of discrete optimalization*](https://dml.cz/handle/10338.dmlcz/401175).
+- **Rights/evidence:** **U**. Publication metadata comes from
+  [Crossref](https://api.crossref.org/works/10.1090/S0002-9939-1956-0078686-7).
+  The comparison is bibliographic only, with source-to-Lean correspondence unverified.
+
+<a id="HS17-v1"></a>
+### HS17-v1 — finite persistence lifetime and spanning-tree weight
+
+- **Identity/version:** Yasuaki Hiraoka; Tomoyuki Shirai. *Minimum spanning acycle and lifetime of
+  persistent homology in the Linial-Meshulam process*.
+  [arXiv:1503.05669v1](https://arxiv.org/abs/1503.05669v1), submitted 2015-03-19.
+- **Use/classification:** Issue #1415 cites Theorem 1.1 as background for finite H₀ lifetime
+  and minimum-spanning-tree weight. This entry records that attribution; the article text is
+  not compared here. The library statements and their scope are in [finite H₀ lifetimes and
+  spanning-tree weight](finite-h0-mst.md).
+- **Rights/evidence:** **AR**, the exact-version record and its arXiv license link were inspected
+  2026-12-05. Bibliographic identity, author order, title and submission date were checked
+  against the arXiv record; no article text or figures are reproduced.
 
 The following manifestations each have at least one Lean consumer named in their own use line.
 
@@ -313,6 +354,24 @@ new Lean theorem or a complete mathematical review of these papers.
 - **Use/classification:** **background**, as prior work. The section “Source ↔ Lean correspondence” of the body of #1118 cites its Theorem 3.9 before describing the route implemented there. #1043 names it as the primary reference for the comparison mechanism, and #1064 cites its §3 for the larger comparison and calls the thickening statement an independent proof route. Which arXiv version was read for these citations, and whether and in what mode any comparison was made, is not recorded (unknown). No theorem, definition, hypothesis or proof of the library is attributed to it. The implemented proof is a library derivation, recorded in the [mapping bullet](#existing-declaration-and-proof-mappings) for `TDA.Persistence.alphaCechIso`.
 - **Rights/evidence:** unresolved; the license of no version was inspected. The entry records bibliographic identification only; no source prose or figures are reproduced or summarized.
 
+<a id="sheaf-roadmap-1170"></a>
+### Sheaf-distance roadmap sources (#1166, #1170) — four exact manifestations; background only
+
+Registered under #1170, parent #1166. The catalogue records below come from #1170 (verified 2026-11-25 JST there); this entry fetched, opened and read no article, abstract page or PDF, and no article text was passed to any service. Titles and full author names are not recorded here (unresolved). The "Topic" is the roadmap topic stated in #1170, not a statement attributed to the source.
+
+| Key | Exact manifestation | Topic for the roadmap | Rights profile | Actual use |
+|---|---|---|---|---|
+| <a id="KS-1705.00955v6"></a>KS-1705.00955v6 | Kashiwara–Schapira, [arXiv:1705.00955v6](https://arxiv.org/abs/1705.00955v6) | Convolution distance and direct-image stability | **AR** | Roadmap background for #1166 |
+| <a id="BP-1902.09933v3"></a>BP-1902.09933v3 | Berkouk–Petit, [arXiv:1902.09933v3](https://arxiv.org/abs/1902.09933v3) | Ephemeral modules and distance comparison | **AR** | Roadmap background for #1166 |
+| <a id="BG-1805.09694v4"></a>BG-1805.09694v4 | Berkouk–Ginot, [arXiv:1805.09694v4](https://arxiv.org/abs/1805.09694v4) | Derived barcode isometry | **AR** | Roadmap background for #1166 |
+| <a id="BGO-1907.09759v1"></a>BGO-1907.09759v1 | Berkouk–Ginot–Oudot, [arXiv:1907.09759v1](https://arxiv.org/abs/1907.09759v1) | Level-set persistence and Mayer–Vietoris systems | **AR** | Roadmap background for #1166 |
+
+- **Rights/evidence:** each of the four versions displays the [nonexclusive distribution grant to arXiv](https://arxiv.org/licenses/nonexclusive-distrib/1.0/license.html), profile **AR**, as recorded in #1170. A separate holder notice and a separately licensed aligned manifestation are not established. The AR conditions apply: the grant alone does not authorize third-party text copying, quotation, article uploads or AI processing, or redistribution.
+- **Actual use:** roadmap background for #1166 only. No mathematical comparison with any of the four has been verified, no theorem, definition, hypothesis or proof of the library is attributed to them, and no source text was processed for this entry. The register contains metadata, links and this summary; no source prose or figures are reproduced.
+- **Version-unidentified excerpts:** the initial roadmap pass met indexed article-body excerpts in search results before this registration. They are not assigned to any of the four versions, because no evidence identifies their version, and they are not used: nothing in the library, the roadmap or #1170 depends on them.
+- **Policy for further use (owner decision of 2026-11-26 on #1170, applied by #1183–#1187 and #1192):** before passing article text to an AI service or basing a proof on a particular version, record support for the intended act and verify that the source actually contains the needed statement or argument, with its exact version and hypotheses. Access, an arXiv distribution grant or a differently scoped CC BY paper is not sufficient evidence. Where no basis is established, the dependent comparison waits for one, and independent mathematical or Mathlib work continues. Any paper-based proof records the exact source and the supported use here first.
+- **Candidate, not verified:** #1170 names Berkouk's CC BY 4.0 Cambridge paper on the sheaf-function correspondence ([doi:10.1017/fms.2023.115](https://doi.org/10.1017/fms.2023.115)) as a candidate for foundational background. It is not a verified replacement for any of the four papers, and its license and alignment with any of them have not been checked for this register.
+
 ## Pinned software sources
 
 Software projects have contributor/file notices rather than inferred academic affiliations;
@@ -435,12 +494,133 @@ No academic affiliation/current institution or first-public/release date inferre
 declarations and changes, with attribution retained. The license grants code reuse under its notice,
 license and change requirements, not rights in other papers.
 
+<a id="ProofAtlas-Cayley"></a>
+### ProofAtlas — Cayley’s formula for labelled trees
+
+The [ProofAtlas formalization](https://www.proofatlas.ai/sources/cayley-tree-formula) at commit
+`f31d011b2b8860bfc9990007697b773f9bc96831`, file
+`AtlasKnownTheorems/CayleyTreeFormula/Basic.lean`, constructs the Prüfer equivalence by
+deleting the least leaf. `TDA.Simplicial.CayleyPrufer` adapts the encoding and decoding
+and their inverse laws to the pinned Mathlib. The source header credits Advameg, Inc.
+(© 2026). The pinned LICENSE grants Apache-2.0 (**AP2**). The port retains the header and
+identifies the modifications. The root [NOTICE](../../NOTICE) reproduces the upstream notice,
+and [LICENSE](../../LICENSE) supplies the license text.
+
 ## Existing declaration and proof mappings
 
 These mappings retain theorem numbers, conventions and explicit library extensions from
 the mathematical digests. Paper citation keys resolve to the manifestation cards above;
 software links resolve to immutable versions. A source reference is not a claim that its
 entire article or all its algorithms have been formalized.
+
+<a id="bjerkevik21-declarations"></a>
+
+- [Bjerkevik21](#Bjerkevik21), Lemmas 4.4–4.6. In the bounded case,
+  `Rectangle.hom_coefficient_eq` and `Rectangle.hom_ext` use constancy of the scalar on
+  the overlap (Lemma 4.4). `RectangleStabilityGeometry.shifted_hom_endpoint_bounds`
+  gives the directed endpoint inequalities from a nonzero map (Lemma 4.5), and
+  `exists_nonzero_shifted_component` gives the overlap in shifted coordinates.
+  `RectangleStabilityGeometry.comparison` constructs the comparison from the decorated
+  endpoint inequalities. Its components are identity on the shifted overlap and zero elsewhere.
+  Lemma 4.6 handles different types of unbounded endpoints in the source's setup.
+  All endpoints of `Rectangle` are finite, so this type mismatch is excluded by the input type.
+- Lemmas 4.7–4.9. `RectangleStabilityGeometry.reverse_endpoint_bounds_of_alphaLE`
+  implements the decorated endpoint-sum bound in Lemma 4.7, and
+  `nonzero_path_interleaving` gives its close-neighbor conclusion.
+  `RectangleHall.composite_ne_zero_of_significant` follows Lemma 4.8 for bounded
+  rectangles, using endpoint significance at `2(2n−1)ε` in the Hall application.
+  This is the Hall threshold, which is at least the source assumption `2nε` for `n ≥ 1`.
+  `RectangleHall.card_le_neighbors` implements the finite bounded Hall inequality of Lemma 4.9.
+- Theorem 4.3 and Example 5.2. `RectangleMatching.exists_matching` gives the finite
+  bounded matching at radius `(2n−1)ε` from an actual `ε`-interleaving.
+  `RectangleSharpExample` constructs the two families of open rectangles and
+  their integral coefficient matrices from Example 5.2 over any field.
+  `interleavingDistance_eq_one` and `bottleneckDistance_eq_three` give the two exact
+  distances. See the
+  [rectangle API guide](../api.md#interval-supports-presentations-and-rank-exact-lifting).
+
+- Heinz Prüfer, “Neuer Beweis eines Satzes über Permutationen”, *Archiv der Mathematik und
+  Physik*, 3rd series **27** (1918), 142–144 (JFM 46.0106.04).
+  [St Andrews bibliography](https://mathshistory.st-andrews.ac.uk/Extras/Prufer_publications/).
+  The **digest-based** comparison uses the reproduction of p. 142 on MathOverflow. Its connected
+  networks on `m + 2` specified vertices with `m + 1` edges correspond to words of length `m`
+  in those labels. `TDA.Simplicial.CayleyPrufer` adapts [ProofAtlas](#ProofAtlas-Cayley).
+
+<a id="kruskal56-declarations"></a>
+
+- [Kruskal56](#Kruskal56) is the attribution for `kruskalAccepted` in
+  `TDA.Simplicial.GraphKruskal`, which scans the edges of a finite simple graph in
+  nondecreasing weight order and accepts edges that join different components. In
+  `TDA.Simplicial.GraphKruskalMST`, `kruskalGraph_isMinimumSpanningTree` proves optimality
+  on a connected graph with real edge weights, allowing ties. The construction is used
+  by `GraphKruskalBarcode`, `GraphKruskalIntegral`, `GraphUniformExpectation` and
+  `CompleteGraphZetaThreeLimit`, with fixtures in `GraphKruskalExamples` and
+  `GraphUniformExpectationExamples`.
+
+- Cooper, Frieze, Ince, Janson and Spencer, “On the length of a random minimum spanning tree”,
+  [arXiv:1208.5170v2](https://arxiv.org/pdf/1208.5170v2). The **source-based** comparison uses
+  §2. (2.1) is `E(L_n) = ∫₀¹ E(κ(G_{n,p})) dp − 1` for the complete graph with independent
+  uniform `[0,1]` edge weights; `TDA.Simplicial.GraphUniformExpectation` proves it for every
+  connected finite simple graph, and the complete graph is a specialisation. (2.2) is
+  `E κ(k,j,p) = binom(n,k) C(k,k+j) p^(k+j) (1−p)^(k(n−k)+binom(k,2)−k−j)` for the number of
+  components of `G_{n,p}` with `k` vertices and `k+j` edges, where `C(k,ℓ)` is the number of
+  connected graphs on `[k]` with `ℓ` edges. For the count `C(k,k−1) = k^(k−2)` stated
+  immediately after (2.2) on p. 4, the connected graphs on `[k]` with `k − 1` edges are exactly
+  the labelled trees in `TDA.Simplicial.CayleyTree` for `k ≥ 1`; the singleton has one tree,
+  with exponent zero in Lean. `TDA.Simplicial.CompleteGraphTreeComponents` proves (2.2) at
+  `j = −1` for the threshold graph (edges of weight `≤ p`) of the complete graph on any finite
+  vertex type with independent uniform `[0,1]` edge weights, for every `k ≥ 1` and
+  `p ∈ [0,1]`; a connected component with `k` vertices has `k − 1` edges exactly when its
+  induced graph is a tree, which is the Lean formulation. (2.6) is the integral of (2.2) over
+  `p ∈ [0,1]`, `binom(n,k) C(k,k+j) (k+j)! (k(n−k)+binom(k,2)−k−j)! / (k(n−k)+binom(k,2)+1)!`;
+  `TDA.Simplicial.TreeComponentIntegral` proves it at `j = −1` for `k ≥ 1`, with
+  `b = k(n−k)+binom(k,2)−(k−1)` and `b + k = k(n−k)+binom(k,2)+1`, and proves directly that
+  this integral tends to `1/k³` as `n → ∞` for fixed `k`: the limit `1/k³` is
+  `k^(k−2) (k−1)!/k!` times the leading factor `1/k^k` of the product form (2.7) at `j = −1`.
+  Lemma 2.1 of the source is a stronger expansion and is not used.
+  `TDA.Simplicial.GraphComponentSize` and `TDA.Simplicial.UniformThresholdCylinder` supply the
+  component counts by size and the cylinder probabilities used in the proof. (1.1) of the
+  source records the limit `lim E(L_n) = ζ(3) = ∑_{k≥1} 1/k³` for independent uniform `[0,1]`
+  edge weights, attributed there to Frieze; `TDA.Simplicial.CompleteGraphZetaThreeLimit` proves
+  it starting from (2.1), with the elementary union bounds and estimates of
+  `TDA.Simplicial.CompleteGraphComponentBounds`, `TDA.Simplicial.TreeComponentEstimates` and
+  `TDA.Simplicial.CompleteGraphThresholdEstimates` in place of the expansions of Lemma 2.1.
+
+- A. M. Frieze, “On the value of a random minimum spanning tree problem”, *Discrete Applied
+  Mathematics* **10** (1985), 47–56,
+  [DOI 10.1016/0166-218X(85)90058-7](https://doi.org/10.1016/0166-218X(85)90058-7)
+  (bibliographic record checked against Crossref);
+  [author copy](https://www.math.cmu.edu/~af1p/Texfiles/MST.pdf), a scan with an OCR text
+  layer. The **source-based** comparison, read through that OCR layer, uses the Theorem on
+  p. 47. Its setting is a complete graph on `n` vertices whose edge lengths are independent
+  identically distributed non-negative random variables with a distribution function `F`
+  differentiable at zero and `D = F′(0) > 0`, `X` a random variable with this distribution and
+  `L_n` the length of the minimum spanning tree. (1a): if `X` has finite mean, then
+  `lim E(L_n) = ζ(3)/D` with `ζ(3) = ∑_{k≥1} 1/k³`. (1b): if `X` has finite variance, then
+  `Pr(|L_n − ζ(3)/D| > ε) → 0` for every `ε > 0`.
+  `TDA.Simplicial.CompleteGraphZetaThreeLimit` proves (1a) for the uniform distribution on
+  `[0,1]`, where `F(x) = x` on `[0,1]` and `D = F′(0) = 1` is the one-sided derivative at
+  zero: in `tendsto_integral_mst_weight_completeGraph`, `L_n` is the weight of Kruskal's minimum
+  spanning tree under `uniformWeightMeasure` on the edge subtype of the complete graph
+  `⊤ : SimpleGraph (Fin n)`, the sequence is indexed by the number `n` of vertices, and the
+  limit is the real number `∑' k : ℕ, 1 / (k + 1) ^ 3`, the series `∑_{k≥1} 1/k³` with its
+  index shifted to start at `0`, identified with `riemannZeta 3`. The same limit for the
+  expected sum of the finite H₀ lifetimes of the edge-weight filtration, with all vertices
+  born at zero, on the weights clamped to `[0,1]`, over a field `k : Type`
+  (`tendsto_integral_totalPersistence_one_completeGraph`) is a library extension through the
+  identity of `TDA.Simplicial.GraphUniformExpectation`. Statement (1b) and distributions other
+  than the uniform one are not formalised, and the proof is not the one of the source.
+
+- James Allen Fill and J. Michael Steele, “Exact expectations of minimal spanning trees for
+  graphs with random edge weights” (manuscript dated April 13, 2004,
+  [author copy](https://www.ams.jhu.edu/~fill/papers/mst.pdf)). The **source-based** comparison
+  uses §2 (2), §4 (6) with the first paragraph of §5, and the table on p. 6.
+  `TDA.Simplicial.GraphKruskalIntegral` proves the sample identity (2) for every connected
+  finite simple graph with weights in `[0,1]`, ties allowed.
+  `TDA.Simplicial.UniformThresholdPattern` proves the threshold-pattern probability
+  `p^|A| (1−p)^(m−|A|)` described after (6). The expected weights `1/2` and `3/4` for the
+  complete graphs on two and three vertices agree with the table. The Tutte-polynomial
+  formula (1) is not formalised.
 
 - [CB14-v3](#CB14-v3) — The [real interval decomposition note](real-interval-decomposition.md) explains the implemented `PModule.{u,0,u} k ℝ` scalar-sum and finite-observation results from their Lean declarations and proofs, with the attribution retained in #506 stated separately from that code/contract evidence. Primary-text comparison remains pending in [#506](https://github.com/uda-lab/tda-lib/issues/506); this is a digest-based account, not a new source match or full-proof certification.
 
@@ -507,7 +687,9 @@ entire article or all its algorithms have been formalized.
   - `IsTopologicalRank` / `isAcyclic_iff_exists_rank` are a library derivation (**extension**) attributed to no numbered result.
   - `TDA.Persistence.Morse.FiniteInputMatching` (the executable checker `MatchingInput.check` on finite inputs, `CertifiedMatching` and its critical report) is a library derivation (**extension**) attributed to no numbered result.
   - `TDA.Persistence.Morse.FiniteInputMatchingGeneration` (the greedy generator `MatchingInput.generate` of certified same-grade matchings on finite inputs) is a library derivation (**extension**) attributed to no numbered result; MN13 §5.1 `MorseReduce` (a different, coreduction-based algorithm) and its verification Thm. 5.1 are **background**.
-  - For the unit cancellation of `TDA.Persistence.Morse.Cancellation`, the reduction step of the proof of Thm. 2.4, eqs. (8)–(10), and Lemma 2.5 with its homotopy Θ ↦ `reducedDifferential`, `projection`, `inclusion`, `homotopy` and the contraction identities (`reducedDifferential_sq_zero`, `projection_mul`, `mul_inclusion`, `projection_mul_inclusion`, `one_sub_inclusion_mul_projection`, which states Lemma 2.5's homotopy identity with the original boundary in the term `∂ ∘ Θ`, where MN print the boundary generated by κ_Q); comparison mode **specialization**. MN's κ(η, ξ) is the coefficient of ξ in ∂η, so κ(η, ξ) = `D ξ η`, with Q = `a` and w(Q) = `b`. The unit κ(w(Q), Q) is specialised to `D a b = 1`; no rescaling by a general unit is provided. MN state the step inside an acyclic matching over a PID, and leave the chain-map property to the reader. The Lean statements need neither acyclicity nor a PID: any commutative ring works, which is an **extension** of the coefficient setting.
+  - Def. 2.1 (p. 332) ↦ no declaration; comparison mode **background**: it is the source of the incidence κ(η, ξ), the coefficient of ξ in ∂η, which the mapping below reads as `D ξ η`; see the [comparison with MN13](discrete-morse-cancellation.md#comparison-with-mn13).
+  - The remark of §5.1 that constructing an optimal acyclic matching is NP-hard in general ↦ no declaration; comparison mode **background**: [the matchings note](discrete-morse-matchings.md) cites it only to scope its list of what is not provided, and claims no optimality, maximality or minimality of the generated matching.
+  - For the unit cancellation in namespace `TDA.Persistence.Morse.Cancellation` (module `TDA.Persistence.Morse.UnitCancellation`), the reduction step of the proof of Thm. 2.4, eqs. (8)–(10), and Lemma 2.5 with its homotopy Θ ↦ `reducedDifferential`, `projection`, `inclusion`, `homotopy` and the contraction identities (`reducedDifferential_sq_zero`, `projection_mul`, `mul_inclusion`, `projection_mul_inclusion`, `one_sub_inclusion_mul_projection`, which states Lemma 2.5's homotopy identity with the original boundary in the term `∂ ∘ Θ`, where MN print the boundary generated by κ_Q); comparison mode **specialization**. MN's κ(η, ξ) is the coefficient of ξ in ∂η, so κ(η, ξ) = `D ξ η`, with Q = `a` and w(Q) = `b`. The unit κ(w(Q), Q) is specialised to `D a b = 1`; no rescaling by a general unit is provided. MN state the step inside an acyclic matching over a PID, and leave the chain-map property to the reader. The Lean statements need neither acyclicity nor a PID: any commutative ring works, which is an **extension** of the coefficient setting.
   - For the same module, the filtration argument of the proof of Prop. 4.4 for one pair, which treats only ψ_Q and φ_Q ↦ `projection_gradeNonincreasing` and `inclusion_gradeNonincreasing`; comparison mode **specialization** (one pair, an integer grade in place of MN's frame index b).
   - Also for the same module, the grade theorems for κ_Q and Θ (`reducedDifferential_gradeNonincreasing`, `homotopy_gradeNonincreasing`), `isFilteredDifferential_reduced`, the unequal-grade fixture in `TDA.Persistence.Morse.UnitCancellationExamples`, `isFilteredDifferential_boundary`, `GradeNonincreasing.mul` and the annihilation identities (`homotopy_mul_homotopy`, `projection_mul_homotopy`, `homotopy_mul_inclusion`) are a library derivation (**extension**) attributed to no numbered result; MN Def. 4.1, which keeps each pair within one frame, is **background**. These are source mappings for the single reduction step only; Thm. 4.3 stays **background** for #1041.
   - For the filtered contraction structure `TDA.Persistence.Morse.Cancellation.FilteredContraction` (module `TDA.Persistence.Morse.FilteredContraction`): the structure, `refl`, `copy`, `trans`, `reindex`, `differential_eq`, the three `*_target` theorems (`sq_zero_target`, `isBasedDifferential_target`, `isFilteredDifferential_target`), the vector identities (`proj_mulVec_incl_mulVec`, `sub_incl_mulVec_proj_mulVec`), `GradeNonincreasing.add` and the G1/G2 fixtures in `TDA.Persistence.Morse.FilteredContractionExamples` are a library derivation (**extension**) attributed to no numbered result. `ofUnitPair` repackages the already-mapped reduction step and adds no source claim. Thm. 4.3 remains **background** for #1041; no mapping to the statement of Thm. 2.4 is added.
@@ -524,6 +706,7 @@ entire article or all its algorithms have been formalized.
 - [EO-2018-J-06](#EO-2018-J-06) — background only: the review of #1077 reported inspecting its §5; no declaration is attributed to it.
 - [BKRR-2203.03571](#BKRR-2203.03571) — background only, as prior work cited by #1118 with version and comparison mode unknown. `TDA.Persistence.AlphaCech` (`isIso_alphaIncl_cech`, `isIso_alpha_filtration_le_cech`, `isIso_alphaCechComparison_app`, `alphaCechIso` and its lemmas) and `ConvexNerve.isIso_simplicialHomologyIncl_of_compact` are a library derivation (**extension**) attributed to no numbered result. At each nonnegative squared grade the restricted balls of α and the closed balls of Čech are compact convex families on the same labels with equal unions; `exists_pos_common_convex_thickening` gives one small open thickening that preserves both labelled nerves, and the library's nerve-inclusion theorem for open convex families with equal unions, `ConvexNerve.isIso_simplicialHomologyIncl`, applies to the thickenings. Below zero both stages are empty. `TDA.Persistence.AlphaRadiusStability` (`alphaRadiusCechIso`, `alphaRadiusDiagram_eq_cech`, `bottleneck_alphaRadiusDiagram_le_displacement` and the related declarations) is a library derivation (**extension**) attributed to no numbered result: it reindexes `alphaCechIso` by the squared radius and transports the existing Čech displacement bound `Cech.bottleneck_dgm_le_displacement` along it.
 - Topology modules of #1098, #1099, #1105, #1111 and #1143 — `TDA.Topology.NerveThickening`, `Realization`, `SubdivisionRealization`, `SubdivisionMesh`, `SubdivisionLastVertex`, `NerveStarLabeling`, `ConeCarrierComparison`, `ConvexNerveInclusion` and their fixtures are library derivations (**extension**) attributed to no source. The bodies of these pull requests cite no third-party source; #1064, the contract of #1098, cites [BKRR-2203.03571](#BKRR-2203.03571) §3 only for the larger comparison and calls the thickening statement an independent proof route. See [realizations, subdivision mesh and nerves of nested convex families](../api.md#realizations-subdivision-mesh-and-nerves-of-nested-convex-families) and the [note on nerves of nested convex families](convex-nerve-inclusion.md).
+- [Puuska17-v1](#Puuska17-v1) — [Puuska, *Erosion distance for generalized persistence modules*](https://arxiv.org/html/1710.01577v1), Definitions 5, 17, 23 and 29 and Theorems 22 and 30, cited by [weak-pair rank erosion](rank-erosion.md): comparison mode **background** for each. Definition 5 (the erosion distance d_E), Definition 17 (the rank invariant as the image of F(a < b)) and Definition 23 (the shift Ω_ε(a) = a + ε·1) ↦ no declaration; the comparison of 2026-11-20 recorded in the entry covers the pair convention and the diagonal shift of `StrictRankErosion` and `strictRankErosionDistance`, and no agreement of the library predicates with the source beyond it. Definition 29 (the pair set Dgm′ and d_T) ↦ no declaration; the pair set of `CoordinateQTame` has the same shape, and no comparison with the source is claimed. Theorem 22 and Theorem 30 ↦ no declaration; they are not covered by the comparison of 2026-11-20, and no statement of either is recorded here.
 
 
 <a id="SFL11"></a>
@@ -628,3 +811,31 @@ stability. See [local matching from finite box counts](persistence-measure-match
 - **Sources:** Bapat et al., *Computing the Matching Distance of 2-Parameter Persistence Modules from Critical Values*, [arXiv:2210.12868v3](https://arxiv.org/html/2210.12868v3), Lemma 4.2 and Theorems 3.1/4.4; Kerber–Lesnick–Oudot, *Exact Computation of the Matching Distance on 2-Parameter Persistence Modules*, [arXiv:1812.09085v2](https://arxiv.org/html/1812.09085v2), §4.
 - **Use/classification:** Context for the independently derived [finite affine endpoint-cost arrangement](affine-switch-arrangement.md). The library proves both signed factors, finite cuts and sign-cell cost-order invariance. The regression addresses only the fixed-push single-pencil claim; neither source's main matching-distance theorem is claimed formalized or refuted.
 - **Rights/evidence:** **U**; versioned primary HTML used for mathematical reading. No source prose, figures or code are reproduced.
+
+<a id="GUK25-v1"></a>
+### GUK25-v1 — uniqueness of interval decompositions over a poset
+
+- **Identity/version:** W. L. Gan; N. Upegui Keagy. *On interval decomposition of persistence
+  modules*. [arXiv:2507.01303v1](https://arxiv.org/abs/2507.01303v1).
+- **Use/classification:** Lemma 2.1 (an endomorphism of an interval module is a scalar), Lemma 3.1
+  (a composite `M(I) → M(J) → M(I)` with `I ≠ J` vanishes), Lemma 3.3 and Theorem 3.4 (the number of
+  summands isomorphic to `M(I)` agrees in two interval decompositions, for arbitrary index sets).
+  `IntervalEndomorphisms` and `IntervalDecompositionUniqueness` formalize these for modules over `ℝ`
+  as `SupportInterval.exists_smul_id`, `SupportInterval.comp_eq_zero_of_ne` and
+  `AlgebraicFamily.mk_support_fiber_eq_of_iso`, with external algebraic sums in place of internal
+  decompositions. **Specialization** to the index set `ℝ`.
+- **Rights/evidence:** profile **CC4**, CC BY 4.0 on the arXiv abstract page of v1. No figures or
+  code are reproduced.
+
+<a id="BL23-v2"></a>
+### BL23-v2 — structure theorem over a totally ordered set
+
+- **Identity/version:** Magnus Bakke Botnan; Michael Lesnick. *An introduction to multiparameter
+  persistence*. [arXiv:2203.14289v2](https://arxiv.org/abs/2203.14289v2), 2023-03-13.
+- **Use/classification:** Theorem 3.4 (a pointwise finite-dimensional module over a totally
+  ordered set has a unique multiset of intervals with `M ≅ ⨁ k_I`).
+  `AlgebraicFamily.exists_equiv_support_of_iso_of_iso` states the uniqueness for two interval
+  decompositions of a module over `ℝ`, with arbitrary index types and without pointwise
+  finite-dimensionality; existence for pointwise finite-dimensional modules is
+  `RealIntervalDecomposition.exists_interval_decomposition`. **Specialization** to `ℝ`.
+- **Rights/evidence:** profile **CC4**, CC BY 4.0 on the arXiv abstract page of v2.

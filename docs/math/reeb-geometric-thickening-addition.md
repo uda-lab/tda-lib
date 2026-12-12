@@ -9,10 +9,10 @@ thickening on the real slice `Over (TopCat.of ℝ)`. The cosheaf side is the smo
 `reeb-smoothing.md`, with its composition isomorphism
 `smoothingCompIso ε δ : smoothing δ ⋙ smoothing ε ≅ smoothing (ε + δ)`.
 
-For product thickening, `T_ε T_δ ≅ T_(ε+δ)` is false. Over a point at height `0` with
-`ε = δ = 1`, the height-`0` fibre of `T_1 T_1` is the segment `{((*, s), -s)}`, while that of
-`T_2` is the single point `(*, 0)`. The correct statement is a height-preserving addition map with
-lax coherence.
+There is no general isomorphism over `ℝ` between `T_ε T_δ` and `T_(ε+δ)`: over a point at height
+`0` with `ε = δ = 1`, the height-`0` fibre of `T_1 T_1` is the segment `{((*, s), -s)}`, while that
+of `T_2` is the single point `(*, 0)`. The general construction is a height-preserving addition
+map with lax coherence.
 
 ## The addition map
 
@@ -89,8 +89,11 @@ intervalComponentNatTrans (addMap X ε δ) _ ≫ componentComparison f (ε + δ)
 
 Since every other factor is an isomorphism, `π₀` of the addition map is an isomorphism
 (`isIso_intervalComponentNatTrans_addMap`, `isIso_map_addNatTrans_app`), bijective at every
-interval (`intervalComponentNatTrans_addMap_app_bijective`), although the addition map is not a
-homeomorphism.
+interval (`intervalComponentNatTrans_addMap_app_bijective`). For nonempty `X` and positive
+`ε, δ`, raw addition is noninjective (`addMap_not_injective`). If either radius is zero, the
+corresponding unit law identifies it with a homeomorphism after transport along the band equality
+(`addMap_zero_left`, `addMap_zero_right`). The induced map on Reeb quotients is a homeomorphism
+for all radii (`quotientAddHomeomorph`).
 
 ## The one-point counterexample
 

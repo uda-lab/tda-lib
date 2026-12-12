@@ -72,6 +72,24 @@ noncomputable def barcodeModule {N : ℕ} {k : Type u} [Field k]
     (B : Multiset (FiniteInterval N)) : PModule.{u,0,u} k (Fin N) :=
   barcodeModuleOfList (k := k) B.toList
 
+/-- The vector with coefficient one at the specified alive occurrence and zero elsewhere. -/
+noncomputable def barcodeOccurrenceGenerator {N : ℕ} {k : Type u} [Field k]
+    (B : Multiset (FiniteInterval N)) (t : BarcodeOccurrence N B) (i : Fin N)
+    (ht : (B.toList.get t).alive i) : (barcodeModule (k := k) B).obj i := by
+  change ∀ s : BarcodeOccurrence N B, (B.toList.get s).fiber (k := k) i
+  exact Pi.single t ⟨1, by
+    rw [FiniteInterval.fiber, if_pos ht]
+    exact Submodule.mem_top⟩
+
+theorem barcodeOccurrenceGenerator_ne_zero {N : ℕ} {k : Type u} [Field k]
+    (B : Multiset (FiniteInterval N)) (t : BarcodeOccurrence N B) (i : Fin N)
+    (ht : (B.toList.get t).alive i) : barcodeOccurrenceGenerator (k := k) B t i ht ≠ 0 := by
+  intro hz
+  change (Pi.single t _ : ∀ s : BarcodeOccurrence N B, (B.toList.get s).fiber (k := k) i) = 0 at hz
+  have h := congrFun hz t
+  rw [Pi.single_eq_same] at h
+  exact one_ne_zero (congrArg Subtype.val h)
+
 /-- Each finite barcode fiber is finite-dimensional, with one coordinate per occurrence. -/
 instance barcodeModule_finiteDimensional {N : ℕ} {k : Type u} [Field k]
     (B : Multiset (FiniteInterval N)) (i : Fin N) :
@@ -378,7 +396,9 @@ noncomputable def barcodeRankInteger {N : ℕ} {k : Type u} [Field k]
     (structureMapRank (barcodeModule (k := k) B) fi fj hFin : ℤ)
   else 0
 
-/-- At natural valid indices, the integer extension is the cast of the range rank. -/
+/-- At valid natural indices `i ≤ j < N`, the integer extension is the cast of the
+`Multiset.countP` of occurrences with `I.birth ≤ i` and `j < I.death`.
+`rank_barcodeMap` identifies this count with the structure-map rank. -/
 theorem barcodeRankInteger_nat {N : ℕ} {k : Type u} [Field k]
     (B : Multiset (FiniteInterval N)) (i j : ℕ) (hij : i ≤ j) (hj : j < N) :
     barcodeRankInteger (k := k) B (i : ℤ) (j : ℤ) =
@@ -386,6 +406,13 @@ theorem barcodeRankInteger_nat {N : ℕ} {k : Type u} [Field k]
   classical
   have h : 0 ≤ (i : ℤ) ∧ (i : ℤ) ≤ (j : ℤ) ∧ (j : ℤ) < (N : ℤ) := by omega
   simp [barcodeRankInteger, h, rank_barcodeMap]
+
+/-- The integer rank table vanishes outside the valid ordered pairs. -/
+theorem barcodeRankInteger_eq_zero_of_invalid {N : ℕ} {k : Type u} [Field k]
+    (B : Multiset (FiniteInterval N)) {i j : ℤ}
+    (h : ¬ (0 ≤ i ∧ i ≤ j ∧ j < (N : ℤ))) :
+    barcodeRankInteger (k := k) B i j = 0 := by
+  simp [barcodeRankInteger, h]
 
 /-- Negative indices are the explicit left boundary sentinel. -/
 @[simp] theorem barcodeRankInteger_neg_one {N : ℕ} {k : Type u} [Field k]

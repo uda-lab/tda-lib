@@ -54,8 +54,9 @@ private noncomputable def rangeEquivOfSquare
   map_add' := by intro x y; apply Subtype.ext; simp
   map_smul' := by intro c x; apply Subtype.ext; simp
 
-/-- Each pivot row or unpaired zero column contributes one interval
-occurrence at face-entry stages; the terminal stage is `m + 1`. -/
+/-- Each pivot row or unpaired zero column in the chosen degree contributes one interval
+occurrence. For `m = faceCount K`, the last stage in `Fin (m + 1)` is `m`. An essential
+interval has exclusive death coordinate `m + 1`. -/
 noncomputable def facePivotBarcode (e : CompatibleOrder f) (p : ℕ) :
     Multiset (FiniteInterval (faceCount K + 1)) :=
   let h := faceReduction_normalForm k e
@@ -104,7 +105,7 @@ theorem facePrefixHomology_rank (e : CompatibleOrder f) (p : ℕ)
     (faceBoundaryMatrix k e) (reducedFaceBoundary k e)
     (faceReductionChange k e) (faceReductionChangeInv k e)
     hSquareZero hReducedEq hChange hLowersDegree
-    hDistinctPivots p s.val t.val hst (by omega)
+    hDistinctPivots p s.val t.val hst
 
 /-- The reducer's occurrence multiset is the canonical barcode of prefix simplicial homology. The comparison uses every structure-map rank. -/
 theorem facePivotBarcode_eq_facePrefixBarcode

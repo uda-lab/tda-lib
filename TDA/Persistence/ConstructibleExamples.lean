@@ -1,5 +1,7 @@
 import TDA.Persistence.ConstructibleQTameCompatibility
+import TDA.Persistence.ScalarOccurrencePresentation
 import TDA.Persistence.RealIntervalObservation
+import Mathlib.CategoryTheory.ConcreteCategory.EpiMono
 import Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
 
 /-!
@@ -17,15 +19,18 @@ namespace TDA.Persistence.FiniteConstructibleExamples
 open CategoryTheory CategoryTheory.Limits FiniteConstructible
 open scoped ZeroObject
 
-private def emptyGrid : Fin 0 ↪o ℝ :=
+/-- The grid with no critical values. -/
+def emptyGrid : Fin 0 ↪o ℝ :=
   ⟨⟨Fin.elim0, fun i => Fin.elim0 i⟩, fun {i} => Fin.elim0 i⟩
 
-private def oneGrid : Fin 1 ↪o ℝ where
+/-- The grid with the single critical value `0`. -/
+def oneGrid : Fin 1 ↪o ℝ where
   toFun _ := 0
   inj' _ _ _ := Subsingleton.elim _ _
   map_rel_iff' := by intro i j; simp [Subsingleton.elim i j]
 
-private noncomputable def zeroModule : PModule.{0,0,0} ℤ ℝ :=
+/-- The zero integer persistence module on `ℝ`. -/
+noncomputable def zeroModule : PModule.{0,0,0} ℤ ℝ :=
   (Functor.const ℝ).obj (0 : ModuleCat.{0} ℤ)
 
 /-- No critical values give a natural isomorphism to the zero module. -/
@@ -35,10 +40,12 @@ noncomputable def emptyReconstruction :
     ((isConstructible_empty_iff emptyGrid zeroModule).mpr
       (fun _ => isZero_zero (ModuleCat ℤ)))
 
-private noncomputable def constantRationals : PModule.{0,0,0} ℚ ℝ :=
+/-- The constant rational persistence module on `ℝ`. -/
+noncomputable def constantRationals : PModule.{0,0,0} ℚ ℝ :=
   (Functor.const ℝ).obj (ModuleCat.of ℚ ℚ)
 
-private noncomputable def stepModule : PModule ℚ ℝ :=
+/-- The reconstruction of `constantRationals` on `oneGrid`: zero before `0`, `ℚ` from `0`. -/
+noncomputable def stepModule : PModule ℚ ℝ :=
   reindex (cellIndex oneGrid) (sample oneGrid constantRationals)
 
 private theorem step_constructible : IsConstructible oneGrid stepModule :=
@@ -74,8 +81,9 @@ private noncomputable def coordinateChange (t : ℝ) : stepModule.obj t ≅ step
   (LinearEquiv.smulOfNeZero ℚ (stepModule.obj t) (if t < 1 then 1 else 2)
     (by split_ifs <;> norm_num)).toModuleIso
 
--- Conjugation changes maps while keeping the fibers and zero left tail.
-private noncomputable def twistedStep : PModule ℚ ℝ where
+/-- `stepModule` with its structure maps conjugated by the scalar coordinate change that is `1`
+below `1` and `2` from `1`; the fibers and the zero left tail are unchanged. -/
+noncomputable def twistedStep : PModule ℚ ℝ where
   obj := stepModule.obj
   map {s t} f := (coordinateChange s).inv ≫ stepModule.map f ≫ (coordinateChange t).hom
   map_id s := by simp
@@ -195,5 +203,47 @@ theorem zero_transition_not_isIso :
     (zeroTransitionDiagram ℚ).obj 0 => f.hom (1 : ℚ)) he
   change (0 : ℚ) = 1 at hv
   norm_num at hv
+
+/-- The two modules are related by an actual nonidentity natural isomorphism: the transitions
+from `0` to `1` differ. Their positive-width occurrence counts agree at every exact decorated
+cut pair, by uniqueness of interval decompositions, although the selected index types are
+not compared, and some pair has a positive count. -/
+theorem twisted_nonidentity_positiveOccurrence_card_eq :
+    structureMap twistedStep (show (0 : ℝ) ≤ 1 by norm_num) ≠
+        structureMap stepModule (show (0 : ℝ) ≤ 1 by norm_num) ∧
+      (∀ p : Cut ℝ × Cut ℝ,
+        Nat.card (PositiveScalarOccurrence stepModule p) =
+          Nat.card (PositiveScalarOccurrence twistedStep p)) ∧
+      ∃ p : Cut ℝ × Cut ℝ, 0 < Nat.card (PositiveScalarOccurrence twistedStep p) := by
+  let : ∀ t, FiniteDimensional ℚ (stepModule.obj t) :=
+    step_pointwiseFiniteDimensional
+  let : ∀ t, FiniteDimensional ℚ (twistedStep.obj t) :=
+    twisted_pointwiseFiniteDimensional
+  have hcard (p : Cut ℝ × Cut ℝ) : Nat.card (PositiveScalarOccurrence stepModule p) =
+      Nat.card (PositiveScalarOccurrence twistedStep p) :=
+    positiveScalarOccurrence_card_eq_of_iso stepModule stepTwistedIso p
+  refine ⟨twisted_transition_nonidentity, hcard, ?_⟩
+  have hcells : cellIndex oneGrid 0 = cellIndex oneGrid 1 := by
+    rw [unbounded_final_cell 0 le_rfl, unbounded_final_cell 1 (by norm_num)]
+  have hiso := step_constructible.isIso_map 0 1 (by norm_num) hcells
+  have hsurj : Function.Surjective
+      (structureMapLinear stepModule (show (0 : ℝ) ≤ 1 by norm_num)) :=
+    ((ConcreteCategory.isIso_iff_bijective _).mp hiso).2
+  have hnontrivial : Nontrivial (stepModule.obj 1) := by
+    refine not_subsingleton_iff_nontrivial.mp fun hs => step_nonzero_tail 1 (by norm_num) ?_
+    exact ModuleCat.isZero_iff_subsingleton.mpr hs
+  have hrank : 0 < Module.finrank ℚ
+      (persistenceImage stepModule (show (0 : ℝ) ≤ 1 by norm_num)) := by
+    rw [persistenceImage, LinearMap.range_eq_top.mpr hsurj, finrank_top]
+    exact Module.finrank_pos
+  have hpos := lt_of_lt_of_eq hrank
+    (RealIntervalDecomposition.persistenceImage_finrank_eq_scalar_crossing stepModule 0 1
+      zero_lt_one)
+  obtain ⟨⟨⟨j, hj0, hj1⟩⟩, _⟩ := Nat.card_pos_iff.mp hpos
+  refine ⟨j.1.val, ?_⟩
+  rw [← hcard]
+  have : Nonempty (PositiveScalarOccurrence stepModule j.1.val) :=
+    ⟨⟨j, rfl, 0, 1, zero_lt_one, hj0, hj1⟩⟩
+  exact Nat.card_pos
 
 end TDA.Persistence.FiniteConstructibleExamples

@@ -43,6 +43,11 @@ zero below grade zero and contains every singleton label there. On an empty
 label type both targets are empty. `Alpha.filtration_le_cech` and
 `Alpha.inclusion_natural` use the square-root reindexing. The Euclidean
 `isIso_alpha_filtration_le_cech` uses that inclusion at nonnegative grades.
+The canonical target is `Alpha.squaredCechFiltration`; the counterparts
+`Alpha.filtration_le_squaredCech`, `Alpha.inclusion_natural_squaredCech` and
+`isIso_alpha_filtration_le_squaredCech` (valid at every grade) are the upgrade path, and
+`Alpha.reindex_radius_cech_eq_squaredCech_of_nonneg` states that both targets agree for
+$t \ge 0$. The legacy statements stay unchanged and are not yet deprecated.
 The all-real comparisons `alphaH0Iso` and `alphaCechIso` use
 `Alpha.squaredCechFiltration`.
 [Alpha.lean](../../TDA/Filtration/Alpha.lean) ·
@@ -59,7 +64,8 @@ same labels. Below zero both complexes are empty. At a nonnegative grade,
 grade, using finiteness and decidable equality of labels. The abstract
 `simplicialHomologyIncl_zero_isIso_of_edge_reachable` uses linearly ordered
 labels, a field, an inclusion with every source singleton, and a source path
-between the endpoints of each target edge. Signed boundaries telescope along
+between the endpoints of each target edge;
+`simplicialHomologyIncl_zero_isIso_of_edge_reachable_of_ring` states it over any ring. Signed boundaries telescope along
 such paths. These are library arguments. For a finite linearly ordered label
 type and sites in a finite-dimensional real inner-product space, the separate
 `alphaCechIso` gives the comparison over a ring in every degree and specializes
@@ -96,7 +102,10 @@ by at most $\varepsilon$ increases the Čech witness radius by at most $\varepsi
 by the triangle inequality. The radius-indexed α diagram bound uses this
 Čech estimate after identifying the persistence modules. For the squares with
 corners at $(\pm 7,\pm 7)$ and $(\pm 8,\pm 8)$, the degree-one bottleneck over
-$\mathbb F_2$ is $\sqrt{2}$ on radii and $30$ on squared grades. The rational
+$\mathbb F_2$ is $\sqrt{2}$ on radii and $30$ on squared grades. The matched
+displacement is also $\sqrt{2}$, so the radius bound is attained there
+(`square_stability_attained`, which also applies the bound in every degree over
+every field in `Type`). The rational
 F₂ barcode wrapper uses the squared grade table through the existing finite
 reducer.
 [Čech displacement](cech-displacement-stability.md) ·
@@ -166,6 +175,12 @@ for the triangles; its coverage conclusion makes no assertion of a weak-corner
 `PolygonCertificate` for the subdivided cycle.
 [`coverage_and_multiplicity`](../../TDA/Filtration/RationalAlpha/SubdividedBoundaryExamples.lean)
 exhibits the side split through an ordered cut and the refined-chain equality.
+With an empty cut list on every side, the refined chain is the coarse chain, and
+[`rational_cover_from_signed_boundary_of_triangle_sites`](../../TDA/Filtration/RationalAlpha/SubdividedBoundaryCoverage.lean)
+gives both conclusions of `rational_cover_from_signed_boundary` below without
+its injectivity hypotheses on the sites and the hull cycle, and with hull
+membership required only for the triangle labels. Injectivity is not needed
+because the polygon certificate already makes each hull side nondegenerate.
 
 `rational_cover_from_signed_boundary` takes the following data and hypotheses.
 
@@ -223,7 +238,22 @@ rational row sets. `supplied_realStage_iff` identifies
 the faces of the closed cutoff on those rows with actual α at every real
 squared grade. For a rational cutoff, `realStageTable_cast` gives the
 executable rational `stageTable`. This interface consumes supplied triangles
-and their stated certificate. The exact reference table applies to finite
+and their stated certificate.
+[`trapezoid_checked_stages`](../../TDA/Filtration/RationalAlpha/SuppliedStagesExamples.lean)
+and
+[`inner_checked_stages`](../../TDA/Filtration/RationalAlpha/SuppliedStagesExamples.lean)
+obtain the certificate from `cornerHullCheck` and apply `supplied_realStage_iff`.
+The second input has sites $A=(-2,0)$, $B=(2,0)$, $C=(0,1)$, $D=(0,-5)$ and
+triangles $ABC$ and $BAD$. The interior edge $AB$ has squared length 16, so its
+Gabriel value is 4. The circumcenters of the two triangles are $(0,-3/2)$ and
+$(0,-21/10)$; the feasible bisector point nearest the midpoint is $(0,-3/2)$, so
+$AB$ enters at $4 + 9/4 = 25/4$
+([`inner_nonGabriel_cutoff`](../../TDA/Filtration/RationalAlpha/SuppliedStagesExamples.lean)).
+`grade?` reads face labels through `Finset.sort`, which `decide +kernel` does
+not reduce. The certified fixtures therefore evaluate `kernelGrade?`,
+which scans the labels in order and equals `grade?` on every face
+(`kernelGrade?_eq_grade?`), or the reference table `gradedFaces`. The exact
+reference table applies to finite
 distinct rational sites, including degenerate configurations.
 [SuppliedGradeEnumeration.lean](../../TDA/Filtration/RationalAlpha/SuppliedGradeEnumeration.lean) ·
 [SuppliedStages.lean](../../TDA/Filtration/RationalAlpha/SuppliedStages.lean)
@@ -232,14 +262,71 @@ distinct rational sites, including degenerate configurations.
 `supplied_realStage_iff` compare the triangle chain with the chain of the hull
 cycle itself, so every hull side is an edge of a supplied triangle
 (`certified_hull_pair_face`). A site in the relative interior of a hull side
-is treated by `rational_cover_from_subdivided_signed_boundary`, for coverage
-and off-edge multiplicity, and is outside these three theorems: it lies in the
-open circumdisk of the supplied triangle on that side, so the incircle test of
-that triangle fails. The three theorems do not assume noncollinearity of site
+lies in the open circumdisk of the coarse triangle on that side, so that
+triangle fails the incircle test and cannot be supplied. Supplying the pieces
+that split the side avoids this: each piece passes `checkIncircle`, and
+`rational_cover_from_subdivided_signed_boundary` gives coverage and off-edge
+multiplicity for the chain of the ordered subdivided hull sides. The carrier
+statement for such inputs is `carrier_eq_of_subdivided_boundary`, with the same
+CCW, `checkIncircle` and no-four hypotheses as `carrier_eq_of_signed_boundary`,
+the strict certificate of the coarse hull, the ordered cuts of each side, and
+no injectivity of the hull labels. Its inclusions use the same two inputs: the
+common-cell inclusion `labelComplex_le_alphaCarrier`, and the closed-cover
+inclusion, now public as `alphaCarrier_le_labelComplex_of_closed_cover` for a
+convex region `H` containing all sites, with
+`admitted_triangle_contact` supplying the contact hypothesis. The grade rows
+(`suppliedGrades_eq_reference`) and stages (`supplied_realStage_iff`) have
+analogues for the same inputs in
+[SubdividedStages.lean](../../TDA/Filtration/RationalAlpha/SubdividedStages.lean),
+described next. The carrier, grade and stage theorems do not assume noncollinearity of site
 triples; that hypothesis belongs to the pairwise-intersection, frontier and
 non-hull-edge statements and to the assembly `certifiedComplex`.
 [TriangulationAssembly.lean](../../TDA/Filtration/RationalAlpha/TriangulationAssembly.lean) ·
 [SubdividedBoundaryCoverage.lean](../../TDA/Filtration/RationalAlpha/SubdividedBoundaryCoverage.lean)
+
+`HullDual p tri a b` describes one directed edge: a unique incident occurrence, the closed ray
+`edgeParameters = Iic upper`, the common cells as that ray, and the stage threshold
+`D/4 + D·(min 0 upper)²`. None of its fields mentions the hull cycle. Only its coarse
+constructor `supplied_hull_dual` reads the coarse cycle, through `rational_edge_counts`, and the
+supporting half-plane of the edge. The refined boundary dual keeps the structure and adds a
+constructor for each refined side `subdividedEdge (cycleEdges hull) cuts j`
+(`subdivided_hull_dual`), beside the coarse one, which is unchanged. A subdivided hull side is
+treated as the chain of its pieces, each piece a triangle edge. Every piece lies on the line of
+its coarse side, so its side form is a positive multiple of the coarse one
+(`subdivisionEdges_side`) and every site lies on its closed left side. Signed coverage of the
+subdivided chain gives disjoint triangle interiors, so each directed triangle edge occurs at most
+once. The chain coefficient shows that an edge occurring in one direction only is a refined
+side, and the strict coarse certificate excludes a refined side together with its reverse, so
+each refined side occurs exactly once, forward (`subdivided_edge_counts`). A supplied edge is
+then classified by its occurrences: an edge with both directions gets an `InteriorDual`, an edge
+with one direction gets a `HullDual`, and there is no third case (`edge_grade_on_subdivided`).
+The coarse cycle is never consulted. With `carrier_eq_of_subdivided_boundary`, the supplied
+rows equal the reference rows (`suppliedGrades_eq_reference_of_subdivided_boundary`), which
+gives the grade table and every real stage
+(`supplied_hasGradeTable_of_subdivided_boundary`,
+`supplied_realStage_iff_of_subdivided_boundary`, and the face-set and negative-grade forms
+`supplied_realStage_faces_of_subdivided_boundary` and
+`supplied_realStage_neg_of_subdivided_boundary`). The hypotheses are those of
+`carrier_eq_of_subdivided_boundary`, with the no-four-cocircular hypothesis only on the rows and
+stages; the hull labels need not be injective. The domain proved is a coarse strict hull
+polygon with ordered cuts, not every triangulation with collinear sites. The four coarse
+theorems keep their statements; their proofs call hull-free cores
+(`hull_dual_of_supporting_side`, `interior_dual_of_opposite_occurrences`,
+`grade_on_face_of_edge_grades`, `suppliedGrades_eq_reference_of_face_grades`) that the refined
+results share.
+
+On the split triangle `A = (0,0)`, `M = (1,0)`, `B = (2,0)`, `C = (0,2)` with supplied triangles
+`AMC` and `MBC`, `SubdividedStagesExamples.split_checked_stages` gives all real stages from the
+supplied rows. The edge `BC` has Gabriel value 2, but `M` lies in its diametral disk, and `BC`
+enters the actual filtration at the circumradius `5/2` of `MBC`
+(`split_bc_row`, `split_bc_cutoff`: membership at `t` iff `5/2 ≤ t`). The refined piece `AM` has
+`bisectorPoint A M t = (1/2, t)` and upper parameter `1`, so it enters at its Gabriel value
+`1/4` (`split_am_row`, `split_am_cutoff`).
+The inputs of this fixture are checked rather than proved by hand: `checkOrderedEdgeCuts`
+tests rationally that each cut lies strictly inside its side and `orderedEdgeCuts_of_check`
+turns a pass into `OrderedEdgeCuts`, and `chain_eq_of_directed_counts` reduces the chain
+equality to equal net directed counts, a finite check.
+[SubdividedStagesExamples.lean](../../TDA/Filtration/RationalAlpha/SubdividedStagesExamples.lean)
 
 ## Source correspondence
 

@@ -74,7 +74,7 @@ theorem totalPersistence_translateDiagram (D : Diagram ℝ) (a : ℝ) (p : ℕ) 
 
 /-- The card-times-maximum total-persistence estimate for finite coordinates. -/
 theorem totalPersistence_le_card_mul_pow (D : Diagram ℝ) (p : ℕ) (M : ℝ)
-    (hM : ∀ x ∈ finitePart D.points, |x.2 - x.1| ≤ M) (_hM0 : 0 ≤ M) :
+    (hM : ∀ x ∈ finitePart D.points, |x.2 - x.1| ≤ M) :
     D.totalPersistence p ≤ Fintype.card D.finiteOccurrences * M ^ p := by
   have hsum : ∀ s : Multiset (ℝ × ℝ),
         (∀ x ∈ s, |x.2 - x.1| ≤ M) →
@@ -104,16 +104,9 @@ theorem totalPersistence_le_of_coordinates_mem_Icc (D : Diagram ℝ) (p : ℕ) (
     (h : ∀ x ∈ finitePart D.points,
       x.1 ∈ Set.Icc 0 M ∧ x.2 ∈ Set.Icc 0 M) :
     D.totalPersistence p ≤ Fintype.card D.finiteOccurrences * M ^ p := by
-  by_cases hs : finitePart D.points = 0
-  · have hcard : Fintype.card D.finiteOccurrences = 0 := by
-      rw [Multiset.card_coe, hs]
-      simp
-    simp [Diagram.totalPersistence, hs, hcard]
-  · obtain ⟨x, hx⟩ := Multiset.exists_mem_of_ne_zero hs
-    have hM0 : 0 ≤ M := le_trans (h x hx).1.1 (h x hx).1.2
-    apply totalPersistence_le_card_mul_pow D p M _ hM0
-    intro y hy
-    rw [abs_sub_le_iff]
-    constructor <;> linarith [(h y hy).1.1, (h y hy).1.2, (h y hy).2.1, (h y hy).2.2]
+  apply totalPersistence_le_card_mul_pow D p M
+  intro x hx
+  rw [abs_sub_le_iff]
+  constructor <;> linarith [(h x hx).1.1, (h x hx).1.2, (h x hx).2.1, (h x hx).2.2]
 
 end TDA.Persistence

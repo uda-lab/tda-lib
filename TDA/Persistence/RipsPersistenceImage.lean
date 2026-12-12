@@ -40,7 +40,7 @@ theorem norm_finiteDiagramImage_sub_le_pairwiseDiscrepancy
       (dgm k (Rips.filter e) n)).toReal ≤ Rips.pairwiseDiscrepancy d e := by
     simpa only [ENNReal.toReal_ofReal (Rips.pairwiseDiscrepancy_nonneg d e)] using
       ENNReal.toReal_mono ENNReal.ofReal_ne_top hbound
-  exact (norm_finiteDiagramImage_sub_le_card_mul_bottleneck hσ hA hB w P hm hd _ _
+  exact (norm_finiteDiagramImage_sub_le_card_mul_bottleneck hσ w P hm hd _ _
     (dgm_isPositive k _ n) (dgm_isPositive k _ n) hfinite).trans
       (mul_le_mul_of_nonneg_left hreal (by
         exact mul_nonneg (stabilityConstant_nonneg hσ hA hB) (Nat.cast_nonneg _)))

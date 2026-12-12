@@ -6,9 +6,10 @@ import Mathlib.Topology.MetricSpace.HausdorffDistance
 # Height-range and obstruction bounds for geometric interleavings
 
 This module records the height-range and component obstructions for geometric interleavings of
-graph objects, together with the exact distance from a graph object to its geometric smoothing.
-These are library statements proved from the existing geometric interleaving API.  The
-corresponding mathematical conventions are documented in
+graph objects, the unconditional upper bound on the distance from a graph object to its geometric
+smoothing, and the exact distance when its total space is nonempty. These are library statements
+proved from the existing geometric interleaving API; the corresponding mathematical conventions
+are documented in
 `docs/math/reeb-geometric-interleaving-equivalence.md`.
 -/
 
@@ -217,7 +218,7 @@ theorem ofReal_abs_sInf_sub_le_hausdorffEDist {s t : Set ℝ} (hs : s.Nonempty) 
     ring
   rwa [habs, ← hH]
 
-/-- The geometric interleaving distance from a graph object to its smoothing is exactly the
+/-- For a graph object with nonempty total space, the distance to its smoothing is exactly the
 smoothing parameter. -/
 theorem geometricInterleavingDistance_geometricSmoothing_self (ε : ℝ≥0) (A : RGraphCat)
     [Nonempty A.obj.left] :

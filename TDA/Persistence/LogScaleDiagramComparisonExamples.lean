@@ -1,5 +1,4 @@
-import TDA.Persistence.SublevelDiagramMonotone
-import TDA.Persistence.LogScaleDiagramComparison
+import TDA.Persistence
 import TDA.Persistence.SublevelDiagramExamples
 import TDA.Persistence.CechSupNormDiagramExamples
 import TDA.Persistence.LogScaleDiagramExamples
@@ -96,6 +95,21 @@ theorem twoPoints_rips_dgm_zero :
   rw [dgm_points_map_of_monotoneOn (ZMod 2) edgeFilter ripsEdge φ hφ hvalue 0]
   rw [edge_points]
   norm_num [φ, Multiset.filter_singleton]
+
+private def clampAtThree : ℝ →o ℝ :=
+  ⟨fun r => min r 3, fun _ _ h => min_le_min h le_rfl⟩
+
+private theorem clampAtThree_apply (r : ℝ) : clampAtThree r = min r 3 := rfl
+
+example : (edgeFilter.mapOrderHom clampAtThree).value edge_e01 = 3 := by
+  rw [FilterFunction.mapOrderHom_value]
+  norm_num [edgeFilter, edge_e01, clampAtThree_apply, min_def, Finset.ext_iff]
+
+example :
+    (dgm (ZMod 2) (edgeFilter.mapOrderHom clampAtThree) 0).points =
+      {((2 : ℝ), (⊤ : WithTop ℝ))} := by
+  rw [dgm_points_map_orderHom, edge_points]
+  norm_num [clampAtThree_apply, min_def, Multiset.filter_cons, Multiset.filter_singleton]
 
 /-! ### The diagonal-control fixture -/
 

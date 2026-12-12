@@ -36,6 +36,13 @@ theorem empiricalPMF_apply (u : Fin m → X) (hm : 1 ≤ m) (x : X) :
   rw [← Finset.sum_filter]
   simp [div_eq_mul_inv]
 
+/-- The empirical mass at an atom, counted with the caller's decidable equality. -/
+theorem empiricalPMF_apply_of_decidableEq {X : Type u} [DecidableEq X] {m : ℕ}
+    (u : Fin m → X) (hm : 1 ≤ m) (x : X) :
+    empiricalPMF u hm x = ((Finset.univ.filter fun i => u i = x).card : ℝ≥0∞) / m := by
+  rw [empiricalPMF_apply]
+  congr!
+
 /-- A constant training tuple gives a point mass, regardless of repetition count. -/
 @[simp] theorem empiricalPMF_const (x : X) (hm : 1 ≤ m) :
     empiricalPMF (fun _ : Fin m => x) hm = PMF.pure x := by

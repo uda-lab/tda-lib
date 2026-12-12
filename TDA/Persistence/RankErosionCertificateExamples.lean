@@ -1,7 +1,5 @@
-import TDA.Persistence.RankErosionCertificate
+import TDA.Persistence
 import TDA.Persistence.RankErosionAttainmentExamples
-import TDA.Persistence.RankErosionWitness
-import TDA.Persistence.FinitePresentationIndexLift
 
 /-!
 # Erosion certificates: executed tests, the fixed-radius comparison and nonseparation
@@ -211,9 +209,8 @@ section PairViolation
 
 variable {k : Type u} [Field k] {n : ℕ} {M N : PModule.{u,0,u} k (Fin n → ℝ)}
 
-/-- The hypotheses of `radius_lt_coordinateInterleavingDistance_of_rank_violation`, without its
-finite-dimensionality instances, give the certificate: a violated inequality at one weak pair,
-for presentations indexed in the universe of the coefficients. -/
+/-- A violated inequality at one weak pair gives the certificate for presentations indexed in
+the universe of the coefficients. -/
 theorem certificate_of_rank_violation {ε : ℝ≥0}
     (hM : GradedFree.FinitelyPresented.{u,0,u} (R := k) M)
     (hN : GradedFree.FinitelyPresented.{u,0,u} (R := k) N)
@@ -225,6 +222,14 @@ theorem certificate_of_rank_violation {ε : ℝ≥0}
     (GradedFree.finitelyPresented_lowerIndexUniverse M hM)
     (GradedFree.finitelyPresented_lowerIndexUniverse N hN)
     fun H => absurd (H.1 a b hab) (not_le.mpr h)
+
+example {ε : ℝ≥0}
+    (hM : GradedFree.FinitelyPresented.{u,0,u} (R := k) M)
+    (hN : GradedFree.FinitelyPresented.{u,0,u} (R := k) N)
+    {a b : Fin n → ℝ} (hab : a ≤ b)
+    (h : rankOfStructureMap N hab < rankOfStructureMap M (erosionWide_le ε hab)) :
+    (ε : ℝ≥0∞) < coordinateInterleavingDistance M N :=
+  radius_lt_coordinateInterleavingDistance_of_rank_violation hM hN hab h
 
 end PairViolation
 

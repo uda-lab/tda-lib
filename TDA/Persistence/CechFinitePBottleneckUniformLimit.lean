@@ -53,7 +53,7 @@ private theorem diagramPair_mem_uniformBudget (k : Type u) [Field k]
 /-- A displacement budget supplies the count/radius error bound for positive-degree Čech sublevel diagrams and the rooted matching optimum. -/
 theorem finitePMatchingCost_dgm_abs_sub_bottleneck_le_uniformBound
     {p : ℝ} (hp : 1 ≤ p) (k : Type u) [Field k] (a b : V → X)
-    {n : ℕ} (hn : 1 ≤ n) {R : ℝ} (hR : 0 ≤ R)
+    {n : ℕ} (hn : 1 ≤ n) {R : ℝ}
     (hδ : Cech.displacement a b ≤ R) :
     |finitePMatchingCost p (fun q : (dgm k (Cech.filter a) n).finiteOccurrences => q.1)
         (fun q : (dgm k (Cech.filter b) n).finiteOccurrences => q.1) -
@@ -61,13 +61,13 @@ theorem finitePMatchingCost_dgm_abs_sub_bottleneck_le_uniformBound
       ((((max 1 (2 * Nat.choose (Fintype.card V) (n + 2)) : ℕ) : ℝ) ^ p⁻¹) - 1) * R := by
   have h := diagramPair_mem_uniformBudget k a b hn hδ
   exact finitePMatchingCost_abs_sub_bottleneck_le_uniformBound hp _ _
-    h.1 h.2.1 h.2.2.1 hR h.2.2.2
+    h.1 h.2.1 h.2.2.1 ((Cech.displacement_nonneg a b).trans hδ) h.2.2.2
 
 /-- The optimized real reservoir cost satisfies the same input-level
 bound, through its equality with the optimized matching cost. -/
 theorem finitePBoundaryTransportCost_dgm_abs_sub_bottleneck_le_uniformBound
     {p : ℝ} (hp : 1 ≤ p) (k : Type u) [Field k] (a b : V → X)
-    {n : ℕ} (hn : 1 ≤ n) {R : ℝ} (hR : 0 ≤ R)
+    {n : ℕ} (hn : 1 ≤ n) {R : ℝ}
     (hδ : Cech.displacement a b ≤ R) :
     |finitePBoundaryTransportCost p
         (fun q : (dgm k (Cech.filter a) n).finiteOccurrences => q.1)
@@ -75,7 +75,7 @@ theorem finitePBoundaryTransportCost_dgm_abs_sub_bottleneck_le_uniformBound
         (bottleneck (dgm k (Cech.filter a) n) (dgm k (Cech.filter b) n)).toReal| ≤
       ((((max 1 (2 * Nat.choose (Fintype.card V) (n + 2)) : ℕ) : ℝ) ^ p⁻¹) - 1) * R := by
   rw [finitePBoundaryTransportCost_eq_matchingCost]
-  exact finitePMatchingCost_dgm_abs_sub_bottleneck_le_uniformBound hp k a b hn hR hδ
+  exact finitePMatchingCost_dgm_abs_sub_bottleneck_le_uniformBound hp k a b hn hδ
 
 /-- One real exponent tail works for all cloud pairs in the literal same-label
 displacement class. The cloud-to-diagram map needs no topology or continuity. -/

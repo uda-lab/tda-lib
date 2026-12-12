@@ -45,6 +45,8 @@ theorem mem_runAtGrade (xs : Input) (a : ℤ) (out : List (Representative xs.len
   rw [(runAtGrade_eq_some_iff xs a out).mp hout |>.2]
   simp
 
+/-- Filtering `representedOccurrences xs` by `AliveAt a` produces a sublist for every input.
+By `runAtGrade_eq_some_iff`, a successful guarded query returns this filtered list. -/
 theorem runAtGrade_sublist (xs : Input) (a : ℤ) :
     ((representedOccurrences xs).filter (fun r => decide (r.occurrence.AliveAt a))).Sublist
       (representedOccurrences xs) := List.filter_sublist

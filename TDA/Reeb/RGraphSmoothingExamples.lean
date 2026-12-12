@@ -1,4 +1,4 @@
-import TDA.Reeb.RGraphSmoothing
+import TDA.Reeb
 import TDA.Reeb.ConstructibleSmoothingExamples
 import TDA.Reeb.RGraphThickeningExamples
 
@@ -918,6 +918,21 @@ theorem parallel_single_contraction (ε : ℝ≥0) :
       interleavingDistance (cosheafFunctor.obj parallelGraph).obj
         (cosheafFunctor.obj singleGraph).obj :=
   interleavingDistance_geometricSmoothing_le ε parallelGraph singleGraph
+
+example :
+    Function.Bijective
+      ((cosheafFunctor.map ((geometricSmoothingUnit 1).app twoSegGraph)).hom.app ⊤) :=
+  bijective_cosheafFunctor_map_geometricSmoothingUnit_app_top 1 twoSegGraph
+
+example :
+    Function.Bijective
+      ((cosheafFunctor.map ((geometricSmoothingUnit 0).app twoSegGraph)).hom.app ⊤) :=
+  bijective_cosheafFunctor_map_geometricSmoothingUnit_app_top 0 twoSegGraph
+
+example :
+    Function.Bijective
+      ((cosheafFunctor.map ((geometricSmoothingUnit 1).app emptyGraph)).hom.app ⊤) :=
+  bijective_cosheafFunctor_map_geometricSmoothingUnit_app_top 1 emptyGraph
 
 end Examples.RGraphSmoothing
 

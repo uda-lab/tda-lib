@@ -14,7 +14,7 @@ isomorphism, and the original and reparametrized filters are ordering-equivalent
 scaling of real filters is the special case `φ = OrderIso.mulLeft₀ c hc`.
 
 These are library extensions proved from the merged definitions; no external theorem is
-translated. Monotone non-injective and order-reversing maps are outside this API.
+translated. The constructor `mapOrderHom` composes the values with any monotone map.
 -/
 
 universe u v w z
@@ -35,10 +35,17 @@ variable [LinearOrder α] [LinearOrder β] [LinearOrder γ]
   funext s
   exact h s
 
-/-- Reparametrize the values of a filter along an order embedding. -/
-def map (f : FilterFunction K α) (φ : α ↪o β) : FilterFunction K β where
+/-- Apply a monotone map to the values of a filter. -/
+def mapOrderHom (f : FilterFunction K α) (φ : α →o β) : FilterFunction K β where
   value s := φ (f.value s)
   mono h := φ.monotone (f.mono h)
+
+@[simp] theorem mapOrderHom_value (f : FilterFunction K α) (φ : α →o β)
+    (s : TotalFace K) : (f.mapOrderHom φ).value s = φ (f.value s) := rfl
+
+/-- Reparametrize the values of a filter along an order embedding. -/
+def map (f : FilterFunction K α) (φ : α ↪o β) : FilterFunction K β :=
+  f.mapOrderHom φ.toOrderHom
 
 @[simp] theorem map_value (f : FilterFunction K α) (φ : α ↪o β) (s : TotalFace K) :
     (f.map φ).value s = φ (f.value s) := rfl

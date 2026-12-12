@@ -9,14 +9,6 @@ namespace TDA.Persistence.Reduction.FiniteInput
 
 open TDA.Simplicial TDA.Filtration
 
-private theorem cycleInput_sub (xs : Input) (h : Valid xs) (p : ℕ) (a : ℤ)
-    (v w : Fin xs.length → ZMod 2) (hv : CycleInput xs p a v) (hw : CycleInput xs p a w) :
-    CycleInput xs p a (v - w) :=
-  (cycleInput_iff_originalCycle xs h p a _).mpr
-    ((originalCycleSpace (degree xs) (boundary xs) p (sublevelStage xs a)).sub_mem
-      ((cycleInput_iff_originalCycle xs h p a v).mp hv)
-      ((cycleInput_iff_originalCycle xs h p a w).mp hw))
-
 /-- Successful output decodes to a source cycle with exactly the returned homology coordinates. -/
 theorem runHomologyLift_source (xs ys : Input) (p : ℕ) (a b : ℤ) (f : ℕ → ℕ)
     (w : Fin ys.length → ZMod 2)

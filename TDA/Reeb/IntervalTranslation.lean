@@ -27,8 +27,10 @@ every `ε`-interleaving (`Interleaving.isEmpty_of_nonempty_of_isEmpty`). With th
 of `f` bounded below on a nonempty space, this obstruction at a short interval around the
 infimum of the range gives the exact distance
 `interleavingDistance (intervalComponents f) (intervalComponents (f + c)) = ‖c‖₊`
-(`interleavingDistance_intervalComponents_add_const`). Without the lower bound the distance can
-be `0`: translation by `1` is an automorphism of the identity height of `ℝ`.
+(`interleavingDistance_intervalComponents_add_const`). The identity height on `ℝ` has
+unbounded range below. The homeomorphism `x ↦ x + 1`, with inverse `x ↦ x - 1`, preserves
+height from `ℝ` with the translated height `x ↦ x + 1` to `ℝ` with the identity height.
+Applying interval components gives a natural isomorphism, so the distance is zero.
 
 These are library statements. De Silva–Munch–Patel's expansion `I^ε` (§4.1–4.2) is the
 thickening used here; no numbered result of theirs states translation equivariance.

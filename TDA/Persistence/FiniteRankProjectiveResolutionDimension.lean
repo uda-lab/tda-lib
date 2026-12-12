@@ -78,10 +78,7 @@ theorem finitelyPresented_exists_minimalFiniteRankProjectiveResolution_with_boun
     FiniteRankProjectiveResolution.exists_minimalFiniteRankProjectiveResolution_of_pfd_finitePoset
       A hA
   let R' := G.lanMinimalFiniteRankProjectiveResolutionObj R
-  let Rreal : MinimalFiniteRankProjectiveResolution (k := k) (M := M) := {
-    resolution := R'.resolution.ofIso e
-    quotient_is_cover := fun i => R'.quotient_is_cover i
-  }
+  let Rreal := R'.ofIso e
   have hGrid :=
     FiniteRankProjectiveHomQuotientDimension.coordinateGrid_minimalResolution_termAt_isZero
       G hn hG A hA R

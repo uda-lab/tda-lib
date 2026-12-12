@@ -285,6 +285,41 @@ theorem edgeActive_dartEdge_iff_nonempty (d : G.Dart) :
   · rintro ⟨t, ht⟩
     exact exists_interior_of_mem ht
 
+/-- A dart's edge is active over a bounded open interval exactly when the interval meets
+the closed span of its endpoint heights. -/
+theorem edgeActive_dartEdge_ioo_iff (G : SimpleGraph V) (h : V → ℝ) (d : G.Dart) (a b : ℝ) :
+    EdgeActive G h (OpenInterval.ioo a b) (dartEdge d) ↔
+      a < b ∧ a < max (h d.fst) (h d.snd) ∧ min (h d.fst) (h d.snd) < b := by
+  rw [edgeActive_dartEdge_iff_nonempty]
+  have height_eq (t : unitInterval) :
+      dartHeight h d t = AffineMap.lineMap (h d.fst) (h d.snd) (t : ℝ) := by
+    simp [dartHeight, AffineMap.lineMap_apply_module]
+  have image_eq :
+      AffineMap.lineMap (h d.fst) (h d.snd) '' Icc (0 : ℝ) 1 =
+        Icc (min (h d.fst) (h d.snd)) (max (h d.fst) (h d.snd)) :=
+    (segment_eq_image_lineMap ℝ _ _).symm.trans (segment_eq_Icc' _ _)
+  constructor
+  · rintro ⟨t, ht⟩
+    change dartHeight h d t ∈ Ioo a b at ht
+    rw [height_eq] at ht
+    have hspan := mem_image_of_mem (AffineMap.lineMap (h d.fst) (h d.snd)) t.2
+    rw [image_eq] at hspan
+    exact ⟨ht.1.trans ht.2, ht.1.trans_le hspan.2, hspan.1.trans_lt ht.2⟩
+  · rintro ⟨hab, hamax, hminb⟩
+    have hex : ∃ y ∈ Icc (min (h d.fst) (h d.snd)) (max (h d.fst) (h d.snd)),
+        y ∈ Ioo a b := by
+      by_cases hmin : a < min (h d.fst) (h d.snd)
+      · exact ⟨_, ⟨le_rfl, le_trans (min_le_left _ _) (le_max_left _ _)⟩, hmin, hminb⟩
+      · obtain ⟨y, hay, hy⟩ := exists_between (lt_min hab hamax)
+        exact ⟨y, ⟨(le_of_not_gt hmin).trans hay.le, ((lt_min_iff.mp hy).2).le⟩,
+          hay, (lt_min_iff.mp hy).1⟩
+    obtain ⟨y, hy, hyI⟩ := hex
+    rw [← image_eq] at hy
+    obtain ⟨t, ht, rfl⟩ := hy
+    refine ⟨⟨⟨t, ht⟩, ?_⟩⟩
+    change dartHeight h d ⟨t, ht⟩ ∈ Ioo a b
+    rwa [height_eq]
+
 theorem edgeActive_dartEdge_of_mem {d : G.Dart} {t : unitInterval} (ht : dartHeight h d t ∈ I) :
     EdgeActive G h I (dartEdge d) :=
   (edgeActive_dartEdge_iff_nonempty d).2 ⟨⟨t, ht⟩⟩

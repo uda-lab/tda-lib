@@ -20,6 +20,20 @@ noncomputable section
 
 variable {V : Type*}
 
+/-- Restricting real barycentric weights to a set containing their support fixes the weights. -/
+theorem stdSimplex_restrict_eq_self_of_support_subset (w : StdSimplex ℝ V) (S : Set V)
+    (hne : ∃ v ∈ S, w.weights v ≠ 0) (hsub : (w.weights.support : Set V) ⊆ S) :
+    w.restrict S hne = w := by
+  classical
+  have hfilter : w.weights.filter (· ∈ S) = w.weights :=
+    (Finsupp.filter_eq_self_iff _ _).2 fun v hv => hsub (Finsupp.mem_support_iff.mpr hv)
+  have htotal : (w.weights.filter (· ∈ S)).sum (fun _ r => r) = 1 := by
+    rw [hfilter]
+    exact w.total
+  apply StdSimplex.ext
+  rw [StdSimplex.weights_restrict, htotal, hfilter]
+  simp
+
 /-- Barycentric probability weights supported on a face of the labelled complex. -/
 abbrev Realization (K : PreAbstractSimplicialComplex V) :=
   {p : StdSimplex ℝ V // p.weights.support ∈ K}

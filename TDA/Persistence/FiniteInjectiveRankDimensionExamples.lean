@@ -22,11 +22,13 @@ open TDA.Persistence.PrincipalDownsetInjective
 open TDA.Persistence.PrincipalDownsetRankResolution
 open TDA.Persistence.PrincipalDownsetRankDimension.Examples
 open TDA.Persistence.FiniteRankProjectiveEndAlgebra
+
+attribute [local instance] TDA.Persistence.FiniteInjectivePresentation.indexFintype
 open scoped ZeroObject
 
 variable {k : Type u} [Field k]
 
-private instance squareBoolSmallCategory : SmallCategory (Bool × Bool) :=
+private local instance squareBoolSmallCategory : SmallCategory (Bool × Bool) :=
   Preorder.smallCategory (Bool × Bool)
 
 private instance zeroFiberSubsingleton {P : Type} [PartialOrder P] (p : P) :

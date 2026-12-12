@@ -172,8 +172,8 @@ over different graphs or edge sets are not compared. The two-input bounds are co
 one-input approximation with the triangle inequality and are attributed to neither source paper;
 the perturbation step is de Silva–Munch–Patel, Theorem 4.6(i).
 
-For vertical translation the distance is exact at every finite cover. Translating the height to
-`f + c` and every member to `U i + c` gives an assembled precosheaf naturally isomorphic to
+For vertical translation, translate the height to `f + c` and every member to `U i + c`. The
+resulting assembled precosheaf is naturally isomorphic to
 `translatePre c (coverComponents f U)` (`coverComponentsTranslateIso`), so the two assemblies are
 at distance at most `|c|`. For a finite bounded-interval cover `(a, b)` with an active member,
 that is a member with nonempty inverse image, the distance is exactly `|c|`
@@ -185,14 +185,13 @@ left endpoint strictly below `a i₀` and is therefore inactive. Hence, for grap
 d_{\mathrm{geo}}\bigl(M_h(a, b),\ M_{h + c}(a + c, b + c)\bigr) = |c|
 \]
 (`geometricInterleavingDistance_graphPLMapperReconstruction_add_const`, and `_of_covers` when the
-cover covers the attained range of `h` on a nonempty vertex type). No coverage, resolution bound
-or boundedness is assumed. The active member cannot be dropped: two graph objects with empty
-total spaces are at distance `0` (`RGraph.geometricInterleavingDistance_eq_zero_of_isEmpty`), so
-over empty covers of a nonempty graph the reconstructions of `h` and `h + 1` are at distance `0`
-while the Reeb quotients are at distance `1` and both resolutions are `0`, so the comparison
-`d_geo(𝓡(h), 𝓡(g)) ≤ d_geo(M_h, M_g) + res + res'` also needs coverage. Translation of graph
-objects, `RGraph.translateRGraph c`, preserves the geometric interleaving distance and moves every
-graph object with nonempty total space by exactly `|c|` (see
+cover covers the attained range of `h` on a nonempty vertex type). On empty covers,
+`geometricInterleavingDistance_graphPLMapperReconstruction_of_isEmpty` gives distance `0`.
+For an empty cover of a nonempty graph, the reconstructions of `h` and `h + 1` are at distance
+`0` and both resolutions are `0`, while the Reeb quotients are at distance `1`. This illustrates
+the need for coverage in `d_geo(𝓡(h), 𝓡(g)) ≤ d_geo(M_h, M_g) + res + res'`.
+Translation of graph objects, `RGraph.translateRGraph c`, preserves the geometric interleaving
+distance and moves every graph object with nonempty total space by exactly `|c|` (see
 [reeb-rgraph-translation.md](reeb-rgraph-translation.md)); the reconstruction of `h + c` over the
 translated cover is not identified with the translate of the reconstruction of `h`. Translating
 the cover by `c` preserves its resolution (`coverResolution_add_const`). Translating the height

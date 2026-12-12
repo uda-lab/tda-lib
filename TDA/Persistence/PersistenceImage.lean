@@ -231,7 +231,6 @@ theorem norm_image_sub_le_matching {I J : Type*} [Fintype I] [Fintype J]
     ‖image σ w P x - image σ w P y‖ ≤
       stabilityConstant σ A B * M.totalFiniteCost x y :=
   M.norm_featureSum_sub_le (feature σ w P) (stabilityConstant σ A B)
-    (stabilityConstant_nonneg hσ hA hB)
     (fun p q _ _ => norm_feature_sub_le hσ hA hB w P hm hd p q)
     (fun p hp => norm_feature_diagonal_le hσ hB w P hm hd p hp) x y hx hy
 

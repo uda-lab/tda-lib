@@ -59,6 +59,15 @@ theorem cycleInput_iff_originalCycle (xs : Input) (h : Valid xs) (p : ℕ) (a : 
       by_contra hn
       exact hi (hv.1 i (by omega))
 
+/-- The difference of two admitted cycles is admitted at the same degree and grade. -/
+theorem cycleInput_sub (xs : Input) (h : Valid xs) (p : ℕ) (a : ℤ)
+    (v w : Fin xs.length → ZMod 2) (hv : CycleInput xs p a v) (hw : CycleInput xs p a w) :
+    CycleInput xs p a (v - w) :=
+  (cycleInput_iff_originalCycle xs h p a _).mpr
+    ((originalCycleSpace (degree xs) (boundary xs) p (sublevelStage xs a)).sub_mem
+      ((cycleInput_iff_originalCycle xs h p a v).mp hv)
+      ((cycleInput_iff_originalCycle xs h p a w).mp hw))
+
 theorem basisRecord_cycleInput (xs : Input) (h : Valid xs) (p : ℕ) (a : ℤ)
     (i : BasisIndex xs p a) : CycleInput xs p a (chainVector (basisRecord xs p a i).cycle) := by
   obtain ⟨hr, ha, hp⟩ := basisRecord_spec xs p a i
@@ -70,7 +79,8 @@ theorem basisRecord_cycleInput (xs : Input) (h : Valid xs) (p : ℕ) (a : ℤ)
     ⟨fun j hj => hc.1 j (by omega), hc.2⟩
   simpa only [hp] using hz
 
-/-- A linear coordinate map, executable even before checking cycle conditions. -/
+/-- A linear coordinate map, executable even before checking cycle conditions. Total; meaningful
+only under `Valid xs` and for a cycle of the sublevel stage; use `runCycleCoordinates`. -/
 def rawCycleCoordinates (xs : Input) (p : ℕ) (a : ℤ) :
     (Fin xs.length → ZMod 2) →ₗ[ZMod 2] (BasisIndex xs p a → ZMod 2) where
   toFun v i := (normalCoordinateVector xs v)[(basisRecord xs p a i).birthIndex]
