@@ -31,7 +31,8 @@ private instance : HasFiniteBiproducts (PModule.{u,0,u} k S) :=
 
 open FiniteInjectivePresentation
 
-/-- The first actual coordinate injective containing `M`. -/
+/-- The first coordinate injective associated to `M`. For pointwise finite-dimensional `M`,
+`firstEmbedding` embeds `M` into it. -/
 abbrev firstInjective (M : PModule.{u,0,u} k S) := module M
 
 /-- The coordinate embedding of `M` into its first injective. -/
@@ -152,9 +153,8 @@ def cokernelRow (M : PModule.{u,0,u} k S)
       ((evaluation S (ModuleCat.{u} k)).obj p) inferInstance inferInstance
     exact h.moduleCat_range_eq_ker
 
-/-- The actual two-injective sequence is exact at the first injective: the
-first embedding is monic and its image is exactly the kernel of the composed
-map to the second injective. -/
+/-- At each fiber, the range of the first embedding equals the kernel of the differential.
+The monicity of the first embedding is given by `firstEmbedding_mono`. -/
 theorem range_firstEmbedding_eq_ker_differential
     (M : PModule.{u,0,u} k S) [∀ p, FiniteDimensional k (M.obj p)] (p : S) :
     LinearMap.range ((firstEmbedding M).app p).hom =
@@ -185,8 +185,8 @@ theorem range_firstEmbedding_eq_ker_differential
     rw [hrow.range_eq_ker p]
     exact LinearMap.mem_ker.mpr hπzero
 
-/-- The actual two-injective sequence is exact at `I₀` as a short complex in
-the abelian category of persistence modules. -/
+/-- The first embedding and the differential form a short complex of persistence modules
+with zero composite. Its exactness at the first injective is given by `shortComplex_exact`. -/
 def shortComplex (M : PModule.{u,0,u} k S)
     [∀ p, FiniteDimensional k (M.obj p)] :
     ShortComplex (PModule.{u,0,u} k S) :=
