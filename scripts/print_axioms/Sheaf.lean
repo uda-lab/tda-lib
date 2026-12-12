@@ -3132,6 +3132,15 @@ import TDA
 #print axioms TDA.Sheaf.SpaceTranslation.interleavingDistance_self
 #print axioms TDA.Sheaf.RealStratification.intervalSet_injective
 #print axioms TDA.Sheaf.BandConvolution.restrB_comp_augB_app
+#print axioms TDA.Sheaf.NormedBand.projectBand_p
+#print axioms TDA.Sheaf.NormedBand.projectBand_q
+#print axioms TDA.Sheaf.NormedBand.projectionCounit_app
+#print axioms TDA.Sheaf.NormedBand.projectionComparison_app
+#print axioms TDA.Sheaf.NormedBand.projectionComparison_naturality
+#print axioms TDA.Sheaf.NormedBand.bandMate_eq
+#print axioms TDA.Sheaf.NormedBand.bandMate_comparison
+#print axioms TDA.Sheaf.NormedBand.projectionComparison_adjoint
+#print axioms TDA.Sheaf.NormedBand.projectionComparison_unique
 #print axioms TDA.Sheaf.BandConvolution.planeMap_comp
 #print axioms TDA.Sheaf.BandConvolution.projectedAmplitude
 #print axioms TDA.Sheaf.BandConvolution.mapIso_projectedIsoB
