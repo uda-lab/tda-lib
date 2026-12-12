@@ -9,6 +9,7 @@ import TDA.Topology.MultiNerveMapExamples
 import TDA.Topology.QuotientProductExamples
 import TDA.Topology.RealizationExamples
 import TDA.Topology.SubdivisionMeshExamples
+import TDA.Topology.PLProjectionExamples
 import TDA.Topology.ConvexNerveInclusionExamples
 import TDA.Topology.LastVertexClientExamples
 import TDA.Topology.NerveRelabelClientExamples

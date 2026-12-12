@@ -8,6 +8,13 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `SubdivisionRealization.comp_realize` identifies linear postcomposition of a finite
+  affine realization with the realization of the projected vertex placement at any
+  subdivision depth. On `EuclideanSpace ℝ (Fin 2)`, `abs_sub_le_of_opNorm_le_one`
+  bounds the absolute output displacement of a continuous linear functional of operator
+  norm at most one by the Euclidean input displacement, and `abs_inner_sub_le_of_norm_eq_one`
+  gives the bound for inner products with a Euclidean unit vector.
+
 - `AlternatingDiagram.PathData.rank` computes the limit-to-colimit rank on any nonempty
   closed subinterval of a small F₂ matrix diagram with arbitrary arrow orientations.
   `rank_correct` applies to any limiting cone and colimiting cocone. `rankAt` accepts a
