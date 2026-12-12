@@ -8,6 +8,11 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+## v0.6.0
+
+Published 2026-12-12. [Release notes](https://github.com/uda-lab/tda-lib/releases/tag/v0.6.0)
+· [Versioned API guide](https://github.com/uda-lab/tda-lib/blob/v0.6.0/docs/api.md).
+
 - `intervalSingularHomologyInterleaving_self f` and
   `intervalSingularHomologyInterleaving_trans hfg hgh` default to the pointwise self-bound
   and triangle bound, respectively. Both laws also accept an explicit final proof.
@@ -1025,8 +1030,6 @@ including Hom calls with explicit lattice and order-bound instances.
   For a translated positive orthant the clipping is a compact box. With the negative
   orthant the fibre over the birth contains an unbounded diagonal ray in positive dimension.
 
-Changes on `develop` after v0.5.0; the next release version is undecided.
-
 - `BandConvolution.bandIsoConvolutionPlus` identifies the real-line band
   correspondence with convolution by the closed interval kernel on the
   bounded-below derived category. The isomorphism respects scalar restriction
@@ -1808,8 +1811,6 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   `DirectedEdgeIncidence.chain_eq_of_directed_counts` reduces a chain equality to a finite check
   of net directed counts; the split fixture's `ordered_cuts` and `signed_boundary` use them in
   place of hand proofs (statements unchanged).
-  `split_side_faces` and `splitEmb` give a split-side fixture. Grade rows and stages for a subdivided hull
-  are not part of this change.
 - Shared rank lookups in the erosion scan (#1218): `F2GridRep.erosionFailureCached?` reads each
   matrix rank through a lazily built two-level table of thunks (an outer list linear in the
   breakpoint grades, rows and ranks built when first read), so each distinct floored pair is
@@ -2946,6 +2947,9 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   dimension. The degree-zero test is `homology_T_map_single_eq_zero_iff_thickening`, and
   nonvanishing results are
   `map_T_ne_zero_of_stable_hom` and `map_forward_ne_zero`.
+
+Lean: `leanprover/lean4:v4.35.0`, as in v0.5.0. All v0.5.0 modules and theorem pins
+retain their names. See the release notes for migration and review details.
 
 ## v0.5.0
 
