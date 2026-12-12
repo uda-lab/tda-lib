@@ -94,7 +94,7 @@ jobs:
         if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
         continue-on-error: true
         env:
-          TDA_REUSE_MODE: shadow
+          TDA_REUSE_MODE: enforce
           GITHUB_TOKEN: ${{ github.token }}
           BEFORE: ${{ github.event.before }}
         run: python3 scripts/lib/develop-push-reuse.py evaluate
