@@ -1,4 +1,5 @@
 import TDA.Sheaf.RaySheaf
+import TDA.Persistence.RealIntervalInterleaving
 
 /-!
 # Ray sheaves: fixtures
@@ -73,7 +74,7 @@ noncomputable def pointModule : PModule.{0,0,0} k ℝ where
     by_cases h : t = 0
     · simp [pointMap, h]
     · have hx : (x : k) = 0 := by
-        simpa [pointFiber, h] using x.property
+        simpa only [pointFiber, h, if_false, Submodule.mem_bot] using x.property
       simp [pointMap, h, hx]
   map_comp {s t r} f g := by
     classical
@@ -180,5 +181,22 @@ noncomputable def constModule_zeroInterleaving :
       ((rayB _).obj ((rayQ (ModuleCat.{0} k)).obj (constModule (k := k)))) :=
   haveI := isIso_rayUnit_constModule (k := k)
   RealInterleaving.ofIso (asIso ((rayUnit (ModuleCat.{0} k)).app (constModule (k := k))))
+
+section UpperRayWitness
+
+open TDA.Persistence.RealBarcode TDA.Sheaf.Alexandrov TDA.Sheaf.AlexandrovTranslation
+
+private noncomputable abbrev upperRayModule (birth : ℝ) : PModule.{0,0,0} ℚ ℝ :=
+  intervalModule (k := ℚ) (birth, ⊤)
+
+example :
+    raySheafInterleavingDistance ((rayQ (ModuleCat.{0} ℚ)).obj (upperRayModule 0))
+      ((rayQ (ModuleCat.{0} ℚ)).obj (upperRayModule 1)) ≤ 1 := by
+  let i : RealInterleaving 1 (upperRayModule 0) (upperRayModule 1) :=
+    interleavingOfBounds 1 (0, ⊤) (1, ⊤) (by norm_num) (by norm_num) le_top le_top
+  exact (RaySheafInterleaving.ofSheafInterleaving
+    ((SheafInterleaving.equivUpperSet _ _).symm i)).distance_le
+
+end UpperRayWitness
 
 end TDA.Sheaf.RaySheafExamples

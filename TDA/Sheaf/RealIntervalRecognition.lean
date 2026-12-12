@@ -126,6 +126,16 @@ end TDA.Sheaf.AlternatingDiagram
 
 namespace TDA.Sheaf.RealStratification
 
+/-- On a strictly increasing breakpoint grid, the real support determines the finite interval. -/
+theorem intervalSet_injective {m : ℕ} {p : Fin m → ℝ} (hp : StrictMono p) :
+    Function.Injective (intervalSet p) := by
+  intro A B e
+  apply AlternatingDiagram.eq_of_alive_iff
+  intro i
+  obtain ⟨x, hx⟩ := stratum_nonempty hp i
+  exact (mem_intervalSet_iff_alive hx).symm.trans
+    ((Set.ext_iff.mp e x).trans (mem_intervalSet_iff_alive hx))
+
 /-- A nonempty order-connected set that is a union of strata is an interval set. -/
 theorem exists_intervalSet_of_strata {m : ℕ} {p : Fin m → ℝ} (hp : StrictMono p)
     {I : Set ℝ} (hI : I.OrdConnected) (hne : I.Nonempty)

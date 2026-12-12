@@ -8,6 +8,15 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `intervalSingularHomologyInterleaving_self f` and
+  `intervalSingularHomologyInterleaving_trans hfg hgh` default to the pointwise self-bound
+  and triangle bound, respectively. Both laws also accept an explicit final proof.
+- `RaySheafInterleaving.distance_le` bounds the ray-sheaf distance by the witness radius.
+  For any `SpaceTranslation`, `interleavingDistance_self` gives zero distance from a sheaf
+  to itself. On a strictly increasing real breakpoint grid, `intervalSet_injective` recovers
+  the finite interval from its real support. On bounded complexes, `restrB_comp_augB_app`
+  identifies restriction from radius `b` to `a` followed by augmentation with augmentation
+  at `b` for `0 ≤ a ≤ b`.
 - For nested closed order-connected real sets, the restriction is invertible on sections over
   an order-connected open meeting the smaller set. Further Sheaf client companions give the
   vertex displacement bound for finite PL heights and graded matching over all faces of their
@@ -2164,8 +2173,8 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   `counitIso_hom_app_hom_app_map`, `B_faithful`, and `proj_comp_map_assoc`, `map_proj_assoc`,
   `map_app_proj_assoc`, `limitIso_hom_π_assoc`, `limitIso_inv_proj_assoc`, `lift_proj_assoc`,
   `unit_app_app_proj_assoc`, `counitIso_inv_app_hom_app_proj_assoc`,
-  `counitIso_hom_app_hom_app_map_assoc`), for
-  `[Category.{0} C] [HasLimits C]`. `TDA.Sheaf.SpaceTranslation` does the same for sheaf shifts
+  `counitIso_hom_app_hom_app_map_assoc`), for `P : Type v`, `X : TopCat.{v}` and
+  `[Category.{v} C] [HasLimits C]`. `TDA.Sheaf.SpaceTranslation` does the same for sheaf shifts
   along a family of translations (`SpaceTranslation`, `shift`, `transition`, `compIso`,
   `shift_obj_presheaf_obj`, `shift_map_hom_app`, `transition_app_hom_app`,
   `compIso_hom_app_hom_app`, `compIso_hom_naturality`, `compIso_hom_naturality_assoc`,
@@ -2200,8 +2209,9 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   `TDA.Sheaf.StrictBasisLocalization` proves the localization once for a strict basis:
   `adjunction` (`adjunction_unit`, `adjunction_counit`, `adjunction_homEquiv_apply`,
   `adjunction_homEquiv_symm_apply`), `BFullyFaithful`, `B_full`, `Q_isLocalization`,
-  `Q_preservesLimits`, `Q_preservesColimits` for `[Category.{0} C] [HasLimits C]`; the kernel of
-  `Q` as the diagrams with vanishing strict maps (`ephemeral`, `ephemeral_iff`,
+  `Q_preservesLimits`, `Q_preservesColimits` for `P : Type v`, `X : TopCat.{v}` and
+  `[Category.{v} C] [HasLimits C]`; the kernel of `Q` as the diagrams with vanishing strict maps
+  (`ephemeral`, `ephemeral_iff`,
   `ephemeral_eq_kernel`, `isZero_B_iff`) for `[HasZeroMorphisms C]`; for `[Abelian C]`,
   `sheafAbelian`, `ephemeral_isSerreClass`, `ephemeral_isoModSerre`, `isIso_Q_map_iff`,
   `Q_isLocalization_isoModSerre`, `localizationEquivalence`, `localizationEquivalenceCompIso`;

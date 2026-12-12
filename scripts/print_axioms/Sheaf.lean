@@ -3128,3 +3128,7 @@ import TDA
 #print axioms TDA.Sheaf.RealConstructibleDerivedExamples.nonSplitPresentation_kernel_nonzero
 #print axioms TDA.Sheaf.RealConstructibleDerivedExamples.nonSplitPresentation_cokernel_nonzero
 #print axioms TDA.Sheaf.RealConstructibleDerivedExamples.nonSplitPresentation_derivedSplitting
+#print axioms TDA.Sheaf.RaySheaf.RaySheafInterleaving.distance_le
+#print axioms TDA.Sheaf.SpaceTranslation.interleavingDistance_self
+#print axioms TDA.Sheaf.RealStratification.intervalSet_injective
+#print axioms TDA.Sheaf.BandConvolution.restrB_comp_augB_app

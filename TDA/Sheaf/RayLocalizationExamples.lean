@@ -58,7 +58,7 @@ noncomputable def setModule (S : Set ℝ) [S.OrdConnected] : PModule.{0,0,0} k �
     by_cases h : t ∈ S
     · simp [setMap, h]
     · have hx : (x : k) = 0 := by
-        simpa [setFiber, h] using x.property
+        simpa only [setFiber, if_neg h, Submodule.mem_bot] using x.property
       simp [setMap, h, hx]
   map_comp {s t r} f g := by
     classical
@@ -98,7 +98,7 @@ theorem setFiber_mono {I J : Set ℝ} (hIJ : I ⊆ J) (t : ℝ) :
   classical
   by_cases h : t ∈ I
   · simp [setFiber, h, hIJ h]
-  · simp [setFiber, h]
+  · simp only [setFiber, if_neg h, bot_le]
 
 /-- The inclusion `setModule I ⟶ setModule J` for `I ⊆ J`, when every point of `J` above a
 point of `I` lies in `I`. -/
@@ -122,7 +122,7 @@ noncomputable def setInclusion {I J : Set ℝ} [I.OrdConnected] [J.OrdConnected]
       · have htJ : t ∉ J := fun h => ht (hup s t (leOfHom f) hs h)
         simp [setMap, ht, htJ]
     · have hx : (x : k) = 0 := by
-        simpa [setFiber, hs] using x.property
+        simpa only [setFiber, if_neg hs, Submodule.mem_bot] using x.property
       by_cases hJ : s ∈ J ∧ t ∈ J
       · simp [setMap, hs, hJ, hx]
       · simp [setMap, hs, hJ]
@@ -157,7 +157,9 @@ theorem not_isIso_alteration : ¬ IsIso (alteration (k := k)) := by
   intro h
   have h1 : (1 : k) ∈ setFiber (k := k) (Set.Ico 0 1) 0 := by simp [setFiber]
   let y : setFiber (k := k) (Set.Ioo 0 1) 0 := ((inv (alteration (k := k))).app 0).hom ⟨1, h1⟩
-  have hy : (y : k) = 0 := by simpa [setFiber] using y.property
+  have hnot : (0 : ℝ) ∉ Set.Ioo 0 1 := fun h => lt_irrefl 0 h.1
+  have hy : (y : k) = 0 := by
+    simpa only [setFiber, if_neg hnot, Submodule.mem_bot] using y.property
   have hxy : (show setFiber (k := k) (Set.Ico 0 1) 0 from
       ((alteration (k := k)).app 0).hom y) = ⟨1, h1⟩ :=
     congrArg (fun φ => (φ.app 0).hom ⟨1, h1⟩) (IsIso.inv_hom_id (alteration (k := k)))

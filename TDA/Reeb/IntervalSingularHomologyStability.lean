@@ -163,7 +163,9 @@ theorem nonempty_interleaving_intervalSingularHomology {f g : C(X, ℝ)} {ε : �
 
 /-- `f = g`: the witnesses are the identity (unit) witnesses at every `ε`. -/
 theorem intervalSingularHomologyInterleaving_self (f : C(X, ℝ)) {ε : ℝ≥0}
-    (h : ∀ x, |f x - f x| ≤ ε) :
+    (h : ∀ x, |f x - f x| ≤ ε := fun x => by
+      rw [sub_self, abs_zero]
+      exact ε.coe_nonneg) :
     intervalSingularHomologyInterleaving (k := k) (n := n) h =
       Interleaving.refl ε (intervalSingularHomology k n f) := by
   have e : ∀ I : OpenInterval, perturbationTopHom h I =
@@ -198,7 +200,8 @@ theorem intervalSingularHomologyInterleaving_mono {f g : C(X, ℝ)} {ε ε' : �
 /-- Composition is the triangle-inequality bound. -/
 theorem intervalSingularHomologyInterleaving_trans {f g h : C(X, ℝ)} {ε δ : ℝ≥0}
     (hfg : ∀ x, |f x - g x| ≤ ε) (hgh : ∀ x, |g x - h x| ≤ δ)
-    (hfh : ∀ x, |f x - h x| ≤ (ε + δ : ℝ≥0)) :
+    (hfh : ∀ x, |f x - h x| ≤ (ε + δ : ℝ≥0) := fun x => by
+      exact_mod_cast (abs_sub_le (f x) (g x) (h x)).trans (add_le_add (hfg x) (hgh x))) :
     (intervalSingularHomologyInterleaving (k := k) (n := n) hfg).trans
         (intervalSingularHomologyInterleaving hgh) =
       intervalSingularHomologyInterleaving hfh := by

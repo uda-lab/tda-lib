@@ -1,5 +1,7 @@
 import TDA.Sheaf.BandAmplitude
 import TDA.Sheaf.BandStalksExamples
+import TDA.Sheaf.BandCompositionLaws
+import TDA.Sheaf.BandSkyscraperDistance
 
 /-!
 # Amplitude of the band functors and their bounded restriction: fixtures
@@ -78,5 +80,20 @@ theorem restrB_comp_augB_kRb :
     (restrB ℚ (by norm_num : (1 : ℝ) ≤ 2)).app kRb ≫ (augB ℚ zero_le_one).app kRb =
       (augB ℚ (zero_le_one.trans (by norm_num : (1 : ℝ) ≤ 2))).app kRb := by
   rw [← NatTrans.comp_app, restrB_comp_augB]
+
+private abbrev boundedPoint : DerivedCategory.Bounded (realLine.Sheaf (ModuleCat.{0} ℚ)) :=
+  let point := skyscraper ℚ 0
+  ⟨point.obj, point.property, 0, (DerivedCategory.Plus.isLE_ι_obj_iff point 0).2 inferInstance⟩
+
+private def twiceIso : TB ℚ 1 ⋙ TB ℚ 1 ≅ TB ℚ 2 :=
+  compIsoB ℚ (TCompOfEq ℚ zero_le_one zero_le_one (by norm_num))
+
+example :
+    twiceIso.hom.app boundedPoint ≫
+        ((restrB ℚ (by norm_num : (1 : ℝ) ≤ 2)).app boundedPoint ≫
+          (augB ℚ zero_le_one).app boundedPoint) =
+      twiceIso.hom.app boundedPoint ≫ (augB ℚ (by norm_num : (0 : ℝ) ≤ 2)).app boundedPoint :=
+  congrArg (fun f => twiceIso.hom.app boundedPoint ≫ f)
+    (restrB_comp_augB_app ℚ (by norm_num : (1 : ℝ) ≤ 2) zero_le_one boundedPoint)
 
 end TDA.Sheaf.BandAmplitudeExamples

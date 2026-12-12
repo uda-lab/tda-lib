@@ -453,6 +453,12 @@ theorem restrB_comp_augB {a b : ℝ} (hab : a ≤ b) (ha : 0 ≤ a) :
     restrB k hab ≫ augB k ha = augB k (ha.trans hab) := by
   rw [augB_eq, augB_eq, ← Category.assoc, restrB_trans]
 
+/-- At a bounded complex, the radius restriction followed by augmentation is augmentation. -/
+theorem restrB_comp_augB_app {a b : ℝ} (hab : a ≤ b) (ha : 0 ≤ a)
+    (M : DerivedCategory.Bounded (realLine.Sheaf (ModuleCat.{0} k))) :
+    (restrB k hab).app M ≫ (augB k ha).app M = (augB k (ha.trans hab)).app M :=
+  NatTrans.congr_app (restrB_comp_augB k hab ha) M
+
 /-- **Restriction of a composition isomorphism.** An isomorphism `μ : T k a ⋙ T k b ≅ T k c`
 restricts to `TB k a ⋙ TB k b ≅ TB k c` (`restrictBoundedCompMapIso`). -/
 abbrev compIsoB {a b c : ℝ} (μ : T k a ⋙ T k b ≅ T k c) : TB k a ⋙ TB k b ≅ TB k c :=

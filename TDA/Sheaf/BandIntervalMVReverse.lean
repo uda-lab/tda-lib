@@ -330,15 +330,9 @@ theorem intervalMVDistance_realizationHeight_eq_zero_iff_gradedBarcodeSets :
     exact (hpr n).trans ((gradedBarcodeSets_eq_of_iso k r
       ((DerivedCategory.Bounded.ι (C := Sh)).mapIso e) hPr hQr n).trans (hqr n).symm)
   · intro hn
-    have hr : Function.Injective (intervalSet (sortedBreakpoints S)) := by
-      intro A B e
-      apply AlternatingDiagram.eq_of_alive_iff
-      intro i
-      obtain ⟨x, hx⟩ := stratum_nonempty r i
-      exact (mem_intervalSet_iff_alive hx).symm.trans
-        ((Set.ext_iff.mp e x).trans (mem_intervalSet_iff_alive hx))
     have hB (n : ℤ) : gradedBarcode k r P.obj hPr n = gradedBarcode k r Q.obj hQr n :=
-      Multiset.map_injective hr ((hpr n).symm.trans ((hn n).trans (hqr n)))
+      Multiset.map_injective (intervalSet_injective r)
+        ((hpr n).symm.trans ((hn n).trans (hqr n)))
     have : P.obj.IsGE 0 := boundedHeightDirectImage_isGE k K h
     have : Q.obj.IsGE 0 := boundedHeightDirectImage_isGE k L j
     obtain ⟨a, ha⟩ := P.property.2
