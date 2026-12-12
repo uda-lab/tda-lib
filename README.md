@@ -4,7 +4,7 @@
 certified finite F₂ persistence computation, diagram distances and representations,
 metric-space filtrations, multiparameter persistence, and Reeb and Mapper theory.
 The current published release is
-[v0.5.0](https://github.com/uda-lab/tda-lib/releases/tag/v0.5.0).
+[v0.6.0](https://github.com/uda-lab/tda-lib/releases/tag/v0.6.0).
 Documentation on `develop` also describes unreleased work; use the versioned guides
 in the [changelog](CHANGELOG.md) when working with a release.
 
@@ -20,14 +20,14 @@ consult the [API guide](docs/api.md) for exact assumptions and declaration names
 
 ## Use in a Lean project
 
-For the published **v0.5.0** release, use `leanprover/lean4:v4.35.0` and add
+For the published **v0.6.0** release, use `leanprover/lean4:v4.35.0` and add
 the dependency to your `lakefile.toml`:
 
 ```toml
 [[require]]
 name = "TDA"
 git = "https://github.com/uda-lab/tda-lib.git"
-rev = "v0.5.0"
+rev = "v0.6.0"
 ```
 
 Run `lake update TDA`, fetch the prebuilt mathlib dependencies with `lake exe cache get`,
@@ -41,7 +41,7 @@ import TDA.Persistence
 In this checkout, `TDA.Library` loads all eight ordinary library areas, including
 `TDA.Sheaf`. `import TDA` also loads standalone examples. See the
 [import guide](docs/api.md#entry-points) for module boundaries in this checkout and the
-[v0.5.0 import guide](https://github.com/uda-lab/tda-lib/blob/v0.5.0/docs/api.md#entry-points)
+[v0.6.0 import guide](https://github.com/uda-lab/tda-lib/blob/v0.6.0/docs/api.md#entry-points)
 for the published release.
 
 ## Documentation
@@ -86,8 +86,8 @@ Mathematical sources are listed separately in the
 
 See the changelog entries for
 [v0.1.0](CHANGELOG.md#v010), [v0.2.0](CHANGELOG.md#v020),
-[v0.3.0](CHANGELOG.md#v030), [v0.4.0](CHANGELOG.md#v040) and
-[v0.5.0](CHANGELOG.md#v050), which link to the full published release notes.
+[v0.3.0](CHANGELOG.md#v030), [v0.4.0](CHANGELOG.md#v040),
+[v0.5.0](CHANGELOG.md#v050) and [v0.6.0](CHANGELOG.md#v060), which link to the full published release notes.
 For current features, use the [guide by subject](docs/README.md).
 
 ## Further directions
