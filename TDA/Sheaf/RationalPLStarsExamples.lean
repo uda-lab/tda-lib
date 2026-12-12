@@ -73,11 +73,11 @@ example : contains (win (cuts tied negativeCovector) 2) 0 = true ∧
     contains (win (cuts tied negativeCovector) 2) (-3) = false ∧
     contains (win (cuts tied negativeCovector) 2) (1 / 2) = false := by decide +kernel
 
-example : (0 : ℝ) ∈ star (pReal tied negativeCovector 2) 2 := by
+example : (3 / 4 : ℝ) ∈ star (pReal tied negativeCovector 2) 2 := by
   have ha : (0 : ℝ) < 2 := by norm_num
-  rw [← win_ok tied negativeCovector ha]
-  simpa only [Rat.cast_zero, mul_zero] using
-    (contains_iff ha (win (cuts tied negativeCovector) 2) 0).1 (by decide +kernel)
+  have hx : (2 : ℝ) * ((3 / 8 : ℚ) : ℝ) = 3 / 4 := by norm_num
+  rw [← win_ok tied negativeCovector ha, ← hx]
+  exact (contains_iff ha (win (cuts tied negativeCovector) 2) (3 / 8)).1 (by decide +kernel)
 
 example :
     let o := orient (cuts tied negativeCovector).length

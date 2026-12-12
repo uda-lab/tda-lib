@@ -68,7 +68,7 @@ theorem cuts_pairwise (X : PL n) (v : Pt) : (cuts X v).Pairwise (· < ·) := by
   have hs := List.pairwise_insertionSort (· ≤ ·) ((List.ofFn (heights X v)).dedup)
   have hn := (List.perm_insertionSort (· ≤ ·) _).nodup_iff.2
     (List.nodup_dedup (List.ofFn (heights X v)))
-  exact (hs.and hn).imp fun h => lt_of_le_of_ne h.1 h.2
+  exact (hs.sortedLE.sortedLT_of_nodup hn).pairwise
 
 /-- A rational number is a cut exactly when it is the height of a vertex label. -/
 theorem mem_cuts {X : PL n} {v : Pt} {q : ℚ} :
