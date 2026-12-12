@@ -3,6 +3,7 @@ import TDA.Sheaf.AlexandrovExamples
 import TDA.Sheaf.AlexandrovTranslationExamples
 import TDA.Sheaf.AlexandrovCoordinateTranslationExamples
 import TDA.Sheaf.AlternatingDiagramExamples
+import TDA.Sheaf.AlternatingRankExamples
 import TDA.Sheaf.BandConvolutionExamples
 import TDA.Sheaf.AlternatingHeredityExamples
 import TDA.Sheaf.RaySheafExamples
