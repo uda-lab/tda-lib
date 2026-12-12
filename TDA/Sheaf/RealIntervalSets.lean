@@ -274,6 +274,13 @@ private theorem upperSet_induction (hp : StrictMono p) {d : ℕ} (hd₀ : 1 ≤ 
     · rw [hj, show j = (⟨j, hjm⟩ : Fin m).val from rfl, upperSet_odd hp]
       exact h₁ _
 
+/-- The birth stratum supplies a point of the interval set. -/
+theorem intervalSet_nonempty {n : ℕ} {q : Fin n → ℝ}
+    (hq : StrictMono q) (K : FiniteInterval (2 * n + 1)) : (intervalSet q K).Nonempty := by
+  let v : Fin (2 * n + 1) := ⟨K.birth, K.birth_lt_death.trans_le K.death_le_size⟩
+  obtain ⟨x, hx⟩ := stratum_nonempty hq v
+  exact ⟨x, (mem_intervalSet_iff_alive hx).2 ⟨le_rfl, K.birth_lt_death⟩⟩
+
 /-- **Interval sets are intervals**: `intervalSet p J` is order-connected. -/
 theorem ordConnected_intervalSet (hp : StrictMono p) (J : FiniteInterval (2 * m + 1)) :
     (intervalSet p J).OrdConnected := by

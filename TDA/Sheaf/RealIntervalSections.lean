@@ -358,15 +358,18 @@ theorem finrank_sections_extension_interval_eq_zero (hp : StrictMono p)
   have := ModuleCat.isZero_iff_subsingleton.1 (isZero_sections_extension_interval k hp J hU h)
   exact Module.finrank_zero_of_subsingleton
 
-/-- **Restrictions in case (a).** For order-connected opens `V ≤ U` in both of which
-`intervalSet p J` is relatively closed, and a point `x ∈ V ∩ intervalSet p J`, restriction
-`Φ(J)(U) ⟶ Φ(J)(V)` is an isomorphism: both germs at `x` are. -/
+/-- **Restrictions in case (a).** Let `V ≤ U` be order-connected opens and let
+`x ∈ V ∩ intervalSet p J`. Relative closedness of `intervalSet p J` in `U` makes
+restriction `Φ(J)(U) ⟶ Φ(J)(V)` an isomorphism because both germs at `x` are
+isomorphisms. -/
 theorem isIso_map_extension_interval (hp : StrictMono p) (J : FiniteInterval (2 * m + 1))
     {V U : Opens realLine} (hVU : V ≤ U) (hV : (V : Set ℝ).OrdConnected)
-    (hU : (U : Set ℝ).OrdConnected) (hclV : closure (intervalSet p J) ∩ V ⊆ intervalSet p J)
+    (hU : (U : Set ℝ).OrdConnected)
     (hclU : closure (intervalSet p J) ∩ U ⊆ intervalSet p J) {x : ℝ} (hx : x ∈ V)
     (hxI : x ∈ intervalSet p J) :
     IsIso (((extension k hp).obj (interval (orient m) J)).presheaf.map (homOfLE hVU).op) := by
+  have hclV : closure (intervalSet p J) ∩ V ⊆ intervalSet p J :=
+    fun _ hz => hclU ⟨hz.1, hVU hz.2⟩
   have hgV := isIso_germ_extension_interval k hp J hV hclV hx hxI
   have hgU := isIso_germ_extension_interval k hp J hU hclU (hVU hx) hxI
   have h := TopCat.Presheaf.germ_res ((extension k hp).obj (interval (orient m) J)).presheaf

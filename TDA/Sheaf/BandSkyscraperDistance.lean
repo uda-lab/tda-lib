@@ -296,7 +296,7 @@ theorem stalk_map_H0Restr_skyscraper {a b δ ε : ℝ} (hδ : 0 ≤ δ) (h : δ 
     germ_top_bandStalkIso_hom k hδ hb]
   change (H0Restr k h (skyscraperSheaf k a)).hom.app (op ⊤) ≫
     ((H0TSectionsIso k δ (skyscraperSheaf k a) ⊤ Set.ordConnected_univ).hom ≫ _) = _
-  rw [← Category.assoc, H0TSectionsIso_hom_restr k hδ h _ ⊤ Set.ordConnected_univ,
+  rw [← Category.assoc, H0TSectionsIso_hom_restr k h _ ⊤ Set.ordConnected_univ,
     Category.assoc]
   exact congrArg (fun f => (H0TSectionsIso k ε (skyscraperSheaf k a) ⊤
     Set.ordConnected_univ).hom ≫ f)

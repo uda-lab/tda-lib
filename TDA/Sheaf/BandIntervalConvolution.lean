@@ -19,6 +19,54 @@ namespace TDA.Sheaf.BandConvolution
 
 open RealStratification RealConstructible AlternatingDiagram
 
+/-- At nonnegative radius a real strata interval has an output in degree zero or one. -/
+theorem interval_output_nonempty {m : ℕ} {p : Fin m → ℝ} (hp : StrictMono p)
+    (J : FiniteInterval (2 * m + 1)) {ε : ℝ} (hε : 0 ≤ ε) :
+    (outSet0 ε (intervalSet p J)).Nonempty ∨ (outSet1 ε (intervalSet p J)).Nonempty := by
+  have hbd := J.birth_lt_death
+  have hdmax := J.death_le_size
+  have hl : J.birth = 0 ∨ (∃ i : Fin m, J.birth = 2 * i.val + 1) ∨
+      (∃ i : Fin m, J.birth = 2 * i.val + 2) := by
+    rcases Nat.even_or_odd' J.birth with ⟨i, hi | hi⟩
+    · by_cases h : i = 0
+      · exact Or.inl (by omega)
+      · exact Or.inr (Or.inr ⟨⟨i - 1, by omega⟩, by simp; omega⟩)
+    · exact Or.inr (Or.inl ⟨⟨i, by omega⟩, hi⟩)
+  have hr : J.death = 2 * m + 1 ∨ (∃ j : Fin m, J.death = 2 * j.val + 1) ∨
+      (∃ j : Fin m, J.death = 2 * j.val + 2) := by
+    rcases Nat.even_or_odd' J.death with ⟨j, hj | hj⟩
+    · exact Or.inr (Or.inr ⟨⟨j - 1, by omega⟩, by simp; omega⟩)
+    · by_cases h : j = m
+      · exact Or.inl (by omega)
+      · exact Or.inr (Or.inl ⟨⟨j, by omega⟩, hj⟩)
+  rcases hl with hb | ⟨i, hb⟩ | ⟨i, hb⟩ <;> rcases hr with hd | ⟨j, hd⟩ | ⟨j, hd⟩
+  · rw [intervalSet_eq_univ hp hb hd, outSet0_univ hε]
+    exact Or.inl Set.univ_nonempty
+  · rw [intervalSet_eq_Iio hp hb hd, outSet0_Iio hε]
+    exact Or.inl Set.nonempty_Iio
+  · rw [intervalSet_eq_Iic hp hb hd, outSet0_Iic hε]
+    exact Or.inl Set.nonempty_Iic
+  · rw [intervalSet_eq_Ici hp hb hd, outSet0_Ici hε]
+    exact Or.inl Set.nonempty_Ici
+  · have hij : p i < p j := hp (Fin.lt_def.mpr (by omega))
+    rw [intervalSet_eq_Ico hp hb hd, outSet0_Ico hε hij]
+    exact Or.inl (Set.nonempty_Ico.mpr (by linarith))
+  · have hij : p i ≤ p j := hp.monotone (Fin.le_def.mpr (by omega))
+    rw [intervalSet_eq_Icc hp hb hd, outSet0_Icc hε hij]
+    exact Or.inl (Set.nonempty_Icc.mpr (by linarith))
+  · rw [intervalSet_eq_Ioi hp hb hd, outSet0_Ioi hε]
+    exact Or.inl Set.nonempty_Ioi
+  · have hij : p i < p j := hp (Fin.lt_def.mpr (by omega))
+    rw [intervalSet_eq_Ioo hp hb hd]
+    by_cases h : 2 * ε < p j - p i
+    · rw [outSet0_Ioo hε hij]
+      exact Or.inl (Set.nonempty_Ioo.mpr (by linarith))
+    · rw [outSet1_Ioo hij]
+      exact Or.inr (Set.nonempty_Icc.mpr (by linarith))
+  · have hij : p i < p j := hp (Fin.lt_def.mpr (by omega))
+    rw [intervalSet_eq_Ioc hp hb hd, outSet0_Ioc hε hij]
+    exact Or.inl (Set.nonempty_Ioc.mpr (by linarith))
+
 variable {k : Type} [Field k] {m : ℕ} {p : Fin m → ℝ}
 
 private def intervalSumAppendIso {r : ℕ} (o : Fin r → Bool)
@@ -57,12 +105,6 @@ private theorem nonempty_iso_single_of_homology
   obtain ⟨e⟩ := nonempty_iso_singleFunctor_homology (Plus.ι.obj X) i
   exact ⟨Plus.ι.preimageIso (e ≪≫ ((Plus.singleFunctorιIso _ i).app _).symm)⟩
 
-private theorem intervalSet_nonempty {n : ℕ} {q : Fin n → ℝ}
-    (hq : StrictMono q) (K : FiniteInterval (2 * n + 1)) : (intervalSet q K).Nonempty := by
-  let v : Fin (2 * n + 1) := ⟨K.birth, K.birth_lt_death.trans_le K.death_le_size⟩
-  obtain ⟨x, hx⟩ := stratum_nonempty hq v
-  exact ⟨x, (mem_intervalSet_iff_alive hx).2 ⟨le_rfl, K.birth_lt_death⟩⟩
-
 private theorem gradedBarcodeSets_eq_singleton_of_homology {n : ℕ} {q : Fin n → ℝ}
     (hq : StrictMono q) (K : FiniteInterval (2 * n + 1))
     {L : DerivedCategory (realLine.Sheaf (ModuleCat k))}
@@ -90,9 +132,11 @@ private theorem isZero_homology_T_interval (h₀ : outSet0 ε (intervalSet p J) 
   · exact isZero_H0T_interval hp J hε h₀
   rcases eq_or_ne i 1 with rfl | h1
   · exact isZero_H1T_interval hp J hε h₁
-  exact isZero_homology_T_single ε hε _ i (by omega)
+  exact isZero_homology_T_single ε _ i (by omega)
 
-/-- An interval with two empty output sets has zero convolution in the derived category. -/
+/-- At nonnegative radius the two emptiness premises contradict
+`interval_output_nonempty`. -/
+@[deprecated interval_output_nonempty +typeChanged (since := "2026-12-12")]
 theorem isZero_T_interval (h₀ : outSet0 ε (intervalSet p J) = ∅)
     (h₁ : outSet1 ε (intervalSet p J) = ∅) :
     IsZero Conv[ε,ISh[k,hp,J]] := by
@@ -119,7 +163,7 @@ theorem nonempty_iso_T_interval_zero (hK : intervalSet q K = outSet0 ε (interva
       (X := Conv[ε,ISh[k,hp,J]]) (i := 0) (fun i h0 => by
     rcases eq_or_ne i 1 with rfl | h1
     · exact isZero_H1T_interval hp J hε he
-    · exact isZero_homology_T_single ε hε _ i (by omega))
+    · exact isZero_homology_T_single ε _ i (by omega))
   obtain ⟨f⟩ := nonempty_iso_H0T_interval (k := k) hp J hε hq K hK
   exact ⟨e ≪≫ (Plus.singleFunctor _ 0).mapIso f⟩
 
@@ -133,7 +177,7 @@ theorem nonempty_iso_T_interval_one (hK : intervalSet q K = outSet1 ε (interval
       (X := Conv[ε,ISh[k,hp,J]]) (i := 1) (fun i h1 => by
     rcases eq_or_ne i 0 with rfl | h0
     · exact isZero_H0T_interval hp J hε he
-    · exact isZero_homology_T_single ε hε _ i (by omega))
+    · exact isZero_homology_T_single ε _ i (by omega))
   obtain ⟨f⟩ := nonempty_iso_H1T_interval (k := k) hp J hε hq K hK
   exact ⟨e ≪≫ (Plus.singleFunctor _ 1).mapIso f⟩
 
@@ -142,15 +186,14 @@ local notation "hpε" => strictMono_sortedBreakpoints (bandBreakpoints p ε)
 local notation "Bar[" ε "," F "," h "," i "]" =>
   gradedBarcodeSets k hpε (Plus.ι.obj Conv[ε,F]) h i
 
-/-- A nonempty output is the interval sheaf of its output set on the shifted breakpoints,
-placed in degree zero or one. -/
-theorem exists_intervalSheaf_T
-    (h : (outSet0 ε (intervalSet p J)).Nonempty ∨ (outSet1 ε (intervalSet p J)).Nonempty) :
+/-- At nonnegative radius convolution is the interval sheaf realized on the sorted shifted
+breakpoints, placed in the degree of its nonempty output. -/
+theorem exists_intervalSheaf_T :
     ∃ (i : ℤ) (K : FiniteInterval (2 * (bandBreakpoints p ε).card + 1)),
       ((i = 0 ∧ intervalSet pε K = outSet0 ε (intervalSet p J)) ∨
         (i = 1 ∧ intervalSet pε K = outSet1 ε (intervalSet p J))) ∧
       Nonempty (Conv[ε,ISh[k,hp,J]] ≅ (Plus.singleFunctor _ i).obj ISh[k,hpε,K]) := by
-  rcases h with h | h
+  rcases interval_output_nonempty hp J hε with h | h
   · obtain ⟨K, hK⟩ := exists_intervalSet_outSet0 hp J hε h
     exact ⟨0, K, Or.inl ⟨rfl, hK⟩, nonempty_iso_T_interval_zero hp J hε hpε K hK⟩
   · obtain ⟨K, hK⟩ := exists_intervalSet_outSet1 hp J hε h
@@ -185,7 +228,7 @@ theorem gradedBarcodeSets_T_interval (i : ℤ) :
         (isZero_H1T_interval hp J hε (Set.not_nonempty_iff_eq_empty.mp hn)), Multiset.map_zero]
   simp only [h0, h1, false_and, ite_false, gradedBarcodeSets]
   rw [gradedBarcode_eq_zero_of_isZero k hpε _
-    (isZero_homology_T_single ε hε _ i (by omega)), Multiset.map_zero]
+    (isZero_homology_T_single ε _ i (by omega)), Multiset.map_zero]
 
 
 section Decomposition
@@ -291,7 +334,7 @@ theorem exists_intervalSheaf_T_Ioo_threshold {a b : ℝ} (hab : a < b) (h : 2 * 
     ∃ K : FiniteInterval (2 * (bandBreakpoints p ε).card + 1),
       intervalSet pε K = {(a + b) / 2} ∧
         Nonempty (Conv[ε,ISh[k,hp,J]] ≅ (Plus.singleFunctor _ 1).obj ISh[k,hpε,K]) :=
-  exists_intervalSheaf_T_one hp J hε (hJ ▸ outSet1_Ioo_threshold hε hab h)
+  exists_intervalSheaf_T_one hp J hε (hJ ▸ outSet1_Ioo_threshold hab h)
     (Set.singleton_nonempty _)
 
 /-- At the open-interval threshold the shifted augmentation represents a nonzero
@@ -336,7 +379,7 @@ theorem exists_intervalSheaf_T_Ioo_above {a b : ℝ} (hab : a < b) (h : b - a < 
     ∃ K : FiniteInterval (2 * (bandBreakpoints p ε).card + 1),
       intervalSet pε K = Set.Icc (b - ε) (a + ε) ∧
         Nonempty (Conv[ε,ISh[k,hp,J]] ≅ (Plus.singleFunctor _ 1).obj ISh[k,hpε,K]) :=
-  exists_intervalSheaf_T_one hp J hε (hJ ▸ outSet1_Ioo hε hab)
+  exists_intervalSheaf_T_one hp J hε (hJ ▸ outSet1_Ioo hab)
     (Set.nonempty_Icc.mpr (by linarith))
 
 /-- A closed right ray expands to the left in degree zero. -/

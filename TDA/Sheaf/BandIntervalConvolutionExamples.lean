@@ -1,5 +1,4 @@
-import TDA.Sheaf.BandIntervalConvolution
-import TDA.Sheaf.BandIntervalMaps
+import TDA.Sheaf
 import TDA.Sheaf.RealIntervalSectionsExamples
 
 /-!
@@ -58,6 +57,23 @@ example : ∃ K, intervalSet Breaks[1] K = Set.Ico (-1) 0 ∧
   simpa only [zero_sub, sub_self] using
     exists_intervalSheaf_T_Ico (k := ℚ) q2_strictMono Jco zero_le_one zero_lt_one
       intervalSet_q2_Jco
+
+example : ∃ K, intervalSet Breaks[1] K = Set.Ico (-1) 0 ∧
+    Nonempty (Conv[1,Jco] ≅ Output[1,0,K]) := by
+  obtain ⟨i, K, hK, e⟩ := exists_intervalSheaf_T (k := ℚ) q2_strictMono Jco zero_le_one
+  rcases hK with ⟨rfl, hK⟩ | ⟨rfl, hK⟩
+  · exact ⟨K, by simpa only [intervalSet_q2_Jco, outSet0_Ico zero_le_one zero_lt_one,
+      zero_sub, sub_self] using hK, e⟩
+  · have hn := intervalSet_nonempty (strictMono_sortedBreakpoints (bandBreakpoints q2 1)) K
+    rw [hK, intervalSet_q2_Jco, outSet1_Ico zero_lt_one] at hn
+    exact (Set.not_nonempty_empty hn).elim
+
+example : (outSet1 (1 / 2) (intervalSet q2 Joo)).Nonempty := by
+  rcases interval_output_nonempty q2_strictMono Joo (ε := 1 / 2) (by norm_num) with h | h
+  · rw [intervalSet_q2_Joo, outSet0_Ioo (by norm_num) zero_lt_one] at h
+    have hlt := Set.nonempty_Ioo.mp h
+    linarith
+  · exact h
 
 example : H0Aug ℚ zero_le_one (pointSheaf ℚ) ≠ 0 := by
   apply (H0Aug_interval_ne_zero_iff (k := ℚ) zero_le_one p₁_strictMono pointSegment).2

@@ -26,7 +26,7 @@ def outSet1 (ε : ℝ) (I : Set ℝ) : Set ℝ :=
 
 /-- A nonempty bounded open interval gives the closed degree-one output
 `[b - ε, a + ε]`, which can be empty. -/
-theorem outSet1_Ioo {ε a b : ℝ} (_hε : 0 ≤ ε) (hab : a < b) :
+theorem outSet1_Ioo {ε a b : ℝ} (hab : a < b) :
     outSet1 ε (Set.Ioo a b) = Set.Icc (b - ε) (a + ε) := by
   ext y
   change (_ ∧ _ ∧ closure (Set.Ioo a b) ⊆ _) ↔ _
@@ -36,10 +36,10 @@ theorem outSet1_Ioo {ε a b : ℝ} (_hε : 0 ≤ ε) (hab : a < b) :
   constructor <;> rintro ⟨hl, hr⟩ <;> exact ⟨by linarith, by linarith⟩
 
 /-- At the open-interval threshold, the degree-one output is the midpoint. -/
-theorem outSet1_Ioo_threshold {ε a b : ℝ} (hε : 0 ≤ ε) (hab : a < b)
+theorem outSet1_Ioo_threshold {ε a b : ℝ} (hab : a < b)
     (h : 2 * ε = b - a) :
     outSet1 ε (Set.Ioo a b) = {(a + b) / 2} := by
-  rw [outSet1_Ioo hε hab, show b - ε = (a + b) / 2 by linarith,
+  rw [outSet1_Ioo hab, show b - ε = (a + b) / 2 by linarith,
     show a + ε = (a + b) / 2 by linarith, Set.Icc_self]
 
 private theorem outSet1_eq_empty_of_not_isOpen {ε : ℝ} {I : Set ℝ} (h : ¬ IsOpen I) :
@@ -47,31 +47,31 @@ private theorem outSet1_eq_empty_of_not_isOpen {ε : ℝ} {I : Set ℝ} (h : ¬ 
   Set.eq_empty_iff_forall_notMem.mpr fun _ hy => h hy.2.1
 
 /-- A nonempty closed bounded interval has empty degree-one output. -/
-theorem outSet1_Icc {ε a b : ℝ} (_hε : 0 ≤ ε) (hab : a ≤ b) :
+theorem outSet1_Icc {ε a b : ℝ} (hab : a ≤ b) :
     outSet1 ε (Set.Icc a b) = ∅ :=
   outSet1_eq_empty_of_not_isOpen fun h => by
     have ha : a ∈ interior (Set.Icc a b) := h.interior_eq.symm ▸ Set.left_mem_Icc.mpr hab
     simp [interior_Icc] at ha
 
 /-- A bounded interval closed only on the left has empty degree-one output. -/
-theorem outSet1_Ico {ε a b : ℝ} (_hε : 0 ≤ ε) (hab : a < b) :
+theorem outSet1_Ico {ε a b : ℝ} (hab : a < b) :
     outSet1 ε (Set.Ico a b) = ∅ :=
   outSet1_eq_empty_of_not_isOpen fun h => by
     have ha : a ∈ interior (Set.Ico a b) := h.interior_eq.symm ▸ ⟨le_rfl, hab⟩
     simp [interior_Ico] at ha
 
 /-- A bounded interval closed only on the right has empty degree-one output. -/
-theorem outSet1_Ioc {ε a b : ℝ} (_hε : 0 ≤ ε) (hab : a < b) :
+theorem outSet1_Ioc {ε a b : ℝ} (hab : a < b) :
     outSet1 ε (Set.Ioc a b) = ∅ :=
   outSet1_eq_empty_of_not_isOpen fun h => by
     have hb : b ∈ interior (Set.Ioc a b) := h.interior_eq.symm ▸ ⟨hab, le_rfl⟩
     simp [interior_Ioc] at hb
 
 /-- A singleton has empty degree-one output. -/
-theorem outSet1_singleton {ε : ℝ} (hε : 0 ≤ ε) (a : ℝ) :
+theorem outSet1_singleton {ε : ℝ} (a : ℝ) :
     outSet1 ε {a} = ∅ := by
   rw [← Set.Icc_self]
-  exact outSet1_Icc hε le_rfl
+  exact outSet1_Icc le_rfl
 
 private theorem outSet1_eq_empty_of_not_bddAbove {ε : ℝ} {I : Set ℝ} (h : ¬ BddAbove I) :
     outSet1 ε I = ∅ :=
@@ -84,23 +84,23 @@ private theorem outSet1_eq_empty_of_not_bddBelow {ε : ℝ} {I : Set ℝ} (h : �
     h ⟨y - ε, fun _ hx => (hy.2.2 (subset_closure hx)).1⟩
 
 /-- An open right ray has empty degree-one output. -/
-theorem outSet1_Ioi {ε : ℝ} (_hε : 0 ≤ ε) (a : ℝ) : outSet1 ε (Set.Ioi a) = ∅ :=
+theorem outSet1_Ioi {ε : ℝ} (a : ℝ) : outSet1 ε (Set.Ioi a) = ∅ :=
   outSet1_eq_empty_of_not_bddAbove (not_bddAbove_Ioi a)
 
 /-- A closed right ray has empty degree-one output. -/
-theorem outSet1_Ici {ε : ℝ} (_hε : 0 ≤ ε) (a : ℝ) : outSet1 ε (Set.Ici a) = ∅ :=
+theorem outSet1_Ici {ε : ℝ} (a : ℝ) : outSet1 ε (Set.Ici a) = ∅ :=
   outSet1_eq_empty_of_not_bddAbove (not_bddAbove_Ici a)
 
 /-- An open left ray has empty degree-one output. -/
-theorem outSet1_Iio {ε : ℝ} (_hε : 0 ≤ ε) (b : ℝ) : outSet1 ε (Set.Iio b) = ∅ :=
+theorem outSet1_Iio {ε : ℝ} (b : ℝ) : outSet1 ε (Set.Iio b) = ∅ :=
   outSet1_eq_empty_of_not_bddBelow (not_bddBelow_Iio b)
 
 /-- A closed left ray has empty degree-one output. -/
-theorem outSet1_Iic {ε : ℝ} (_hε : 0 ≤ ε) (b : ℝ) : outSet1 ε (Set.Iic b) = ∅ :=
+theorem outSet1_Iic {ε : ℝ} (b : ℝ) : outSet1 ε (Set.Iic b) = ∅ :=
   outSet1_eq_empty_of_not_bddBelow (not_bddBelow_Iic b)
 
 /-- The whole line has empty degree-one output. -/
-theorem outSet1_univ {ε : ℝ} (_hε : 0 ≤ ε) : outSet1 ε (Set.univ : Set ℝ) = ∅ :=
+theorem outSet1_univ {ε : ℝ} : outSet1 ε (Set.univ : Set ℝ) = ∅ :=
   outSet1_eq_empty_of_not_bddAbove not_bddAbove_univ
 
 private theorem eq_Ioo_of_excluded_endpoints {I : Set ℝ} (hI : I.OrdConnected)
@@ -156,7 +156,7 @@ variable [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
 
 /-- Degree-one cohomology of the fibre vanishes away from the degree-one output set. The proof
 lifts germs on opens avoiding the excluded endpoint in the window, if there is one. -/
-theorem isZero_fibreCohomology_one_interval (_hε : 0 ≤ ε)
+theorem isZero_fibreCohomology_one_interval
     (hy : y ∉ outSet1 ε (intervalSet p J)) :
     IsZero (fibreCohomology k ε y (ISh[k,hp,J]) 1) := by
   let I := intervalSet p J
@@ -190,7 +190,7 @@ variable [HasDerivedCategory (realLine.Sheaf (ModuleCat k))]
 
 /-- The stalk at `y` of degree-`i` convolution is the degree-`i` cohomology of the fibre,
 viewed as a sheaf on the point. -/
-theorem nonempty_iso_pullback_homology_T_fibre (_hε : 0 ≤ ε)
+theorem nonempty_iso_pullback_homology_T_fibre
     (F : realLine.Sheaf (ModuleCat k)) (i : ℤ) :
     Nonempty ((TopCat.Sheaf.pullback (ModuleCat k) (ptOf (X := realLine) y)).obj
       ((H[k,ε,i]).obj F) ≅ fibreCohomology k ε y F i) := by
@@ -213,22 +213,22 @@ theorem nonempty_iso_pullback_homology_T_fibre (_hε : 0 ≤ ε)
 
 /-- The stalk of the convolution cohomology sheaf is the coefficient module of the fibre
 cohomology sheaf on the point. -/
-theorem nonempty_iso_stalk_T_fibre (hε : 0 ≤ ε) (F : realLine.Sheaf (ModuleCat k)) (i : ℤ) :
+theorem nonempty_iso_stalk_T_fibre (F : realLine.Sheaf (ModuleCat k)) (i : ℤ) :
     Nonempty (((H[k,ε,i]).obj F).presheaf.stalk y ≅
       (fibreCohomology k ε y F i).presheaf.stalk (PUnit.unit : pt)) := by
-  obtain ⟨e⟩ := nonempty_iso_pullback_homology_T_fibre (y := y) hε F i
+  obtain ⟨e⟩ := nonempty_iso_pullback_homology_T_fibre (ε := ε) (y := y) F i
   let es := stalkPullbackSheafIso k (ptOf (X := realLine) y) ((H[k,ε,i]).obj F) (PUnit.unit : pt)
   let stalk := TopCat.Presheaf.stalkFunctor (X := pt) (ModuleCat k) PUnit.unit
   exact ⟨es ≪≫ stalk.mapIso ((TopCat.Sheaf.forget (ModuleCat k) pt).mapIso e)⟩
 
 /-- The degree-one convolution sheaf has zero stalk at every centre outside the output set. -/
-theorem isZero_stalk_H1T_interval (hε : 0 ≤ ε)
+theorem isZero_stalk_H1T_interval
     (hy : y ∉ outSet1 ε (intervalSet p J)) :
     IsZero (((H[k,ε,1]).obj (ISh[k,hp,J])).presheaf.stalk y) := by
-  obtain ⟨e⟩ := nonempty_iso_stalk_T_fibre (y := y) hε (ISh[k,hp,J]) 1
+  obtain ⟨e⟩ := nonempty_iso_stalk_T_fibre (ε := ε) (y := y) (ISh[k,hp,J]) 1
   let st := TopCat.Sheaf.forget (ModuleCat k) pt ⋙
     TopCat.Presheaf.stalkFunctor (X := pt) (ModuleCat k) PUnit.unit
-  exact (st.map_isZero (isZero_fibreCohomology_one_interval hp J hε hy)).of_iso e
+  exact (st.map_isZero (isZero_fibreCohomology_one_interval hp J hy)).of_iso e
 
 /-- Degree-zero fibre cohomology has coefficient module `k` at every centre in the
 degree-zero output set. -/
@@ -237,7 +237,7 @@ theorem nonempty_iso_fibreCohomology_zero_interval (hε : 0 ≤ ε)
     Nonempty ((fibreCohomology k ε y (ISh[k,hp,J]) 0).presheaf.stalk (PUnit.unit : pt) ≅
       ModuleCat.of k k) := by
   obtain ⟨K, hK, ⟨e⟩⟩ := exists_intervalSheaf_H0T (k := k) hp J hε ⟨y, hy⟩
-  obtain ⟨ey⟩ := nonempty_iso_stalk_T_fibre (y := y) hε (ISh[k,hp,J]) 0
+  obtain ⟨ey⟩ := nonempty_iso_stalk_T_fibre (ε := ε) (y := y) (ISh[k,hp,J]) 0
   obtain ⟨ek⟩ := nonempty_stalk_extension_interval_iso k (strictMono_sortedBreakpoints _)
     (J := K) (hK.symm ▸ hy)
   let st := TopCat.Sheaf.forget (ModuleCat k) realLine ⋙
@@ -248,7 +248,7 @@ theorem nonempty_iso_fibreCohomology_zero_interval (hε : 0 ≤ ε)
 theorem isZero_fibreCohomology_zero_interval (hε : 0 ≤ ε)
     (hy : y ∉ outSet0 ε (intervalSet p J)) :
     IsZero (fibreCohomology k ε y (ISh[k,hp,J]) 0) := by
-  obtain ⟨ey⟩ := nonempty_iso_stalk_T_fibre (y := y) hε (ISh[k,hp,J]) 0
+  obtain ⟨ey⟩ := nonempty_iso_stalk_T_fibre (ε := ε) (y := y) (ISh[k,hp,J]) 0
   rw [TopCat.Sheaf.isZero_iff_stalkFunctor_obj_isZero]
   intro x
   have hx : x = (PUnit.unit : pt) := Subsingleton.elim _ _
@@ -272,7 +272,7 @@ variable [HasDerivedCategory (realLine.Sheaf (ModuleCat k))]
   [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat k))]
 
 /-- The convolution of a sheaf in degree zero has no cohomology outside degrees zero and one. -/
-theorem isZero_homology_T_single (ε : ℝ) (_hε : 0 ≤ ε)
+theorem isZero_homology_T_single (ε : ℝ)
     (F : realLine.Sheaf (ModuleCat k)) (i : ℤ) (hi : i < 0 ∨ 2 ≤ i) :
     IsZero ((H[k,ε,i]).obj F) := by
   let A := (Plus.singleFunctor _ 0).obj F
@@ -288,7 +288,7 @@ theorem isZero_H1T_interval (hε : 0 ≤ ε)
     IsZero ((H[k,ε,1]).obj (ISh[k,hp,J])) := by
   rw [TopCat.Sheaf.isZero_iff_stalkFunctor_obj_isZero]
   intro y
-  exact isZero_stalk_H1T_interval hp J hε (y := y) (by simp [he])
+  exact isZero_stalk_H1T_interval hp J (y := y) (by simp [he])
 
 end Amplitude
 

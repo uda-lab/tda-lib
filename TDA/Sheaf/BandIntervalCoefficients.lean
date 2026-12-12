@@ -141,7 +141,7 @@ theorem bandCohomologySectionsIso_hom_map {r : ℝ} (hr : 0 ≤ r) (d : ℤ) (F 
     (e.app (op U) ≫ (H0TSectionsIso k r F U hU).hom) ≫
         F.presheaf.map (homOfLE (bandOpen_mono_right r h)).op
   erw [← Category.assoc, e.naturality (homOfLE h).op,
-    Category.assoc, H0TSectionsIso_hom_map hr F h hV hU]
+    Category.assoc, H0TSectionsIso_hom_map F h hV hU]
   simp only [H0TSectionsIso, Category.assoc]
 
 /-- Shrinking the comparison open preserves the stalk identification whenever

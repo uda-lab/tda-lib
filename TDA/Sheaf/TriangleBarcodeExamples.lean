@@ -894,7 +894,7 @@ theorem distanceB_translate (k : Type) [Field k] (t : ℝ) :
   rcases (by simpa using hjmem : (J t j).interval = closedBar ∨ (J t j).interval = openBar)
     with hb | hb
   · rw [hJ closedBar hb] at hpair
-    rw [distance_interval_Icc_Icc k _ _ _ _ 0 (by norm_num) (by linarith)
+    rw [distance_interval_Icc_Icc k _ _ _ _ 0
       (intervalSet_closedBar 0) (intervalSet_closedBar t),
       show (0 : ℝ) - t = -t by ring, show (0 : ℝ) + 2 - (t + 2) = -t by ring,
       abs_neg, max_self, hm] at hpair

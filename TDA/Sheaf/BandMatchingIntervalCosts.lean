@@ -64,9 +64,11 @@ omit [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat k))] in
 in degree one. -/
 theorem nonempty_iso_T_interval_Ioo_shifted_skyscraper
     (hp : StrictMono p) (J : FiniteInterval (2 * m + 1)) {a b ε : ℝ}
-    (hε : 0 ≤ ε) (hab : a < b) (h : 2 * ε = b - a) (hJ : intervalSet p J = Set.Ioo a b) :
+    (h : 2 * ε = b - a) (hJ : intervalSet p J = Set.Ioo a b) :
     Nonempty ((T k ε).obj ((GradedInterval.mk J 0).obj k hp) ≅
       Single[1, skyscraperSheaf k ((a + b) / 2)]) := by
+  have hab := Set.nonempty_Ioo.mp (hJ ▸ intervalSet_nonempty hp J)
+  have hε : 0 ≤ ε := by linarith
   obtain ⟨K, hK, ⟨e⟩⟩ := exists_intervalSheaf_T_Ioo_threshold (k := k) hp J hε hab h hJ
   obtain ⟨f⟩ := nonempty_iso_skyscraperSheaf_interval k _ K hK
   exact ⟨e ≪≫ (Plus.singleFunctor (Sh[k]) 1).mapIso f.symm⟩
@@ -75,10 +77,12 @@ theorem nonempty_iso_T_interval_Ioo_shifted_skyscraper
 exactly at the radii at least half the interval length. -/
 theorem nonempty_witness_interval_Ioo_shifted_skyscraper_iff
     (hp : StrictMono p) (J : FiniteInterval (2 * m + 1)) {a b ε δ : ℝ}
-    (hε : 0 ≤ ε) (hδ : 0 ≤ δ) (hab : a < b) (h : 2 * ε = b - a)
+    (hδ : 0 ≤ δ) (h : 2 * ε = b - a)
     (hJ : intervalSet p J = Set.Ioo a b) :
     Nonempty (Witness k hδ ((GradedInterval.mk J 0).obj k hp)
       (Single[1, skyscraperSheaf k ((a + b) / 2)])) ↔ ε ≤ δ := by
+  have hab := Set.nonempty_Ioo.mp (hJ ▸ intervalSet_nonempty hp J)
+  have hε : 0 ≤ ε := by linarith
   let F := (GradedInterval.mk J 0).obj k hp
   constructor
   · rintro ⟨w⟩
@@ -91,21 +95,22 @@ theorem nonempty_witness_interval_Ioo_shifted_skyscraper_iff
     exact aug_singleFunctor_skyscraper_ne_zero k ((a + b) / 2) 1 _ (by
       simpa only [hw, comp_zero] using w.inv_hom.symm)
   · intro hd
-    obtain ⟨e⟩ := nonempty_iso_T_interval_Ioo_shifted_skyscraper k hp J hε hab h hJ
+    obtain ⟨e⟩ := nonempty_iso_T_interval_Ioo_shifted_skyscraper k hp J h hJ
     exact ⟨((Witness.toConvolution F hε).congr (Iso.refl _) e).mono hd⟩
 
 /-- The pair cost of the degree-zero open interval and its midpoint in degree one
 is half the interval length. -/
 theorem distance_interval_Ioo_shifted_skyscraper (hp : StrictMono p)
     (J : FiniteInterval (2 * m + 1)) {a b ε : ℝ}
-    (hε : 0 ≤ ε) (hab : a < b) (h : 2 * ε = b - a) (hJ : intervalSet p J = Set.Ioo a b) :
+    (h : 2 * ε = b - a) (hJ : intervalSet p J = Set.Ioo a b) :
     distance ((GradedInterval.mk J 0).obj k hp) (Single[1, skyscraperSheaf k ((a + b) / 2)]) =
       ENNReal.ofReal ε := by
+  have hab := Set.nonempty_Ioo.mp (hJ ▸ intervalSet_nonempty hp J)
+  have hε : 0 ≤ ε := by linarith
   obtain ⟨w⟩ :=
-    (nonempty_witness_interval_Ioo_shifted_skyscraper_iff k hp J hε hε hab h hJ).mpr le_rfl
+    (nonempty_witness_interval_Ioo_shifted_skyscraper_iff k hp J hε h hJ).mpr le_rfl
   refine le_antisymm w.distance_le (le_distance_iff.mpr fun δ wδ => ?_)
   rw [ENNReal.ofReal_eq_coe_nnreal hε, ENNReal.coe_le_coe]
-  exact (nonempty_witness_interval_Ioo_shifted_skyscraper_iff k hp J hε
-    δ.coe_nonneg hab h hJ).mp wδ
+  exact (nonempty_witness_interval_Ioo_shifted_skyscraper_iff k hp J δ.coe_nonneg h hJ).mp wδ
 
 end TDA.Sheaf.BandConvolution

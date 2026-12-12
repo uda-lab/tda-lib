@@ -3110,3 +3110,5 @@ import TDA
 #print axioms TDA.Sheaf.EuclideanOrthantImage.witness_iff_localized
 #print axioms TDA.Sheaf.EuclideanOrthantImage.coordinate_iff_witness_of_unitIso
 #print axioms TDA.Sheaf.EuclideanOrthantImage.iInf_witness_eq_coordinateInterleavingDistance
+#print axioms TDA.Sheaf.RealStratification.intervalSet_nonempty
+#print axioms TDA.Sheaf.BandConvolution.interval_output_nonempty

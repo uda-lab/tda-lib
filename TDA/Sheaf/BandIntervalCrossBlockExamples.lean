@@ -31,7 +31,7 @@ local notation "A0" => GradedInterval.obj ℚ q2_strictMono closedDegreeZero
 private theorem zeroRadius_nonneg : 0 ≤ (0 : ℝ) := le_rfl
 
 private theorem closedDegreeZero_distance_eq_top : distance A0 0 = ⊤ := by
-  exact distance_interval_Icc_zero ℚ q2_strictMono closedDegreeZero zero_le_one
+  exact distance_interval_Icc_zero ℚ q2_strictMono closedDegreeZero
     (by simpa [closedDegreeZero] using intervalSet_q2_Jc)
 
 private theorem closedDegreeZeroAug_ne_zero :

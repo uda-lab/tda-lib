@@ -131,9 +131,10 @@ private theorem witness_interval_zero_iff_of_overlap_iff (hp : StrictMono p) (J 
 
 /-- Deletion of a left-closed bounded interval is possible from the half-length radius onward. -/
 theorem nonempty_witness_interval_Ico_zero_iff (hp : StrictMono p) (J : GradedInterval m)
-    {a b : ℝ} (hab : a < b) (hJ : intervalSet p J.interval = Set.Ico a b)
+    {a b : ℝ} (hJ : intervalSet p J.interval = Set.Ico a b)
     {r : ℝ} (hr : 0 ≤ r) :
     Nonempty (Witness k hr (J.obj k hp) 0) ↔ (b - a) / 2 ≤ r := by
+  have hab : a < b := Set.nonempty_Ico.mp (hJ ▸ intervalSet_nonempty hp J.interval)
   refine witness_interval_zero_iff_of_overlap_iff k hp J hr ?_ ?_
   · rw [hJ, outSet0_Ico (add_nonneg hr hr) hab]
     exact Set.nonempty_Ico.mpr (by linarith)
@@ -146,9 +147,10 @@ theorem nonempty_witness_interval_Ico_zero_iff (hp : StrictMono p) (J : GradedIn
 
 /-- Deletion of a right-closed bounded interval is possible from the half-length radius onward. -/
 theorem nonempty_witness_interval_Ioc_zero_iff (hp : StrictMono p) (J : GradedInterval m)
-    {a b : ℝ} (hab : a < b) (hJ : intervalSet p J.interval = Set.Ioc a b)
+    {a b : ℝ} (hJ : intervalSet p J.interval = Set.Ioc a b)
     {r : ℝ} (hr : 0 ≤ r) :
     Nonempty (Witness k hr (J.obj k hp) 0) ↔ (b - a) / 2 ≤ r := by
+  have hab : a < b := Set.nonempty_Ioc.mp (hJ ▸ intervalSet_nonempty hp J.interval)
   refine witness_interval_zero_iff_of_overlap_iff k hp J hr ?_ ?_
   · rw [hJ, outSet0_Ioc (add_nonneg hr hr) hab]
     exact Set.nonempty_Ioc.mpr (by linarith)
@@ -161,28 +163,31 @@ theorem nonempty_witness_interval_Ioc_zero_iff (hp : StrictMono p) (J : GradedIn
 
 /-- A bounded interval closed on the left has deletion cost equal to half its length. -/
 theorem distance_interval_Ico_zero (hp : StrictMono p) (J : GradedInterval m)
-    {a b : ℝ} (hab : a < b) (hJ : intervalSet p J.interval = Set.Ico a b) :
+    {a b : ℝ} (hJ : intervalSet p J.interval = Set.Ico a b) :
     distance (J.obj k hp) 0 = ENNReal.ofReal ((b - a) / 2) := by
+  have hab : a < b := Set.nonempty_Ico.mp (hJ ▸ intervalSet_nonempty hp J.interval)
   let t : ℝ≥0 := ⟨(b - a) / 2, by linarith⟩
   change _ = ENNReal.ofReal (t : ℝ)
   rw [ENNReal.ofReal_coe_nnreal]
   exact distance_zero_eq_of_witness_iff k (t := t) fun r =>
-    nonempty_witness_interval_Ico_zero_iff k hp J hab hJ r.coe_nonneg
+    nonempty_witness_interval_Ico_zero_iff k hp J hJ r.coe_nonneg
 
 /-- A bounded interval closed on the right has deletion cost equal to half its length. -/
 theorem distance_interval_Ioc_zero (hp : StrictMono p) (J : GradedInterval m)
-    {a b : ℝ} (hab : a < b) (hJ : intervalSet p J.interval = Set.Ioc a b) :
+    {a b : ℝ} (hJ : intervalSet p J.interval = Set.Ioc a b) :
     distance (J.obj k hp) 0 = ENNReal.ofReal ((b - a) / 2) := by
+  have hab : a < b := Set.nonempty_Ioc.mp (hJ ▸ intervalSet_nonempty hp J.interval)
   let t : ℝ≥0 := ⟨(b - a) / 2, by linarith⟩
   change _ = ENNReal.ofReal (t : ℝ)
   rw [ENNReal.ofReal_coe_nnreal]
   exact distance_zero_eq_of_witness_iff k (t := t) fun r =>
-    nonempty_witness_interval_Ioc_zero_iff k hp J hab hJ r.coe_nonneg
+    nonempty_witness_interval_Ioc_zero_iff k hp J hJ r.coe_nonneg
 
 /-- A nonempty bounded closed interval has infinite deletion cost. -/
 theorem distance_interval_Icc_zero (hp : StrictMono p) (J : GradedInterval m)
-    {a b : ℝ} (hab : a ≤ b) (hJ : intervalSet p J.interval = Set.Icc a b) :
+    {a b : ℝ} (hJ : intervalSet p J.interval = Set.Icc a b) :
     distance (J.obj k hp) 0 = ⊤ := by
+  have hab : a ≤ b := Set.nonempty_Icc.mp (hJ ▸ intervalSet_nonempty hp J.interval)
   apply distance_interval_zero_of_overlap k hp J
   intro r
   rw [hJ, outSet0_Icc (add_nonneg r.coe_nonneg r.coe_nonneg) hab]
@@ -193,7 +198,7 @@ theorem distance_interval_Icc_zero (hp : StrictMono p) (J : GradedInterval m)
 theorem distance_interval_singleton_zero (hp : StrictMono p) (J : GradedInterval m)
     {a : ℝ} (hJ : intervalSet p J.interval = {a}) :
     distance (J.obj k hp) 0 = ⊤ :=
-  distance_interval_Icc_zero k hp J le_rfl (hJ.trans (Set.Icc_self a).symm)
+  distance_interval_Icc_zero k hp J (hJ.trans (Set.Icc_self a).symm)
 
 /-- A right ray with its endpoint has infinite deletion cost. -/
 theorem distance_interval_Ici_zero (hp : StrictMono p) (J : GradedInterval m)
@@ -246,8 +251,9 @@ theorem distance_interval_univ_zero (hp : StrictMono p) (J : GradedInterval m)
 
 /-- A nonempty bounded open interval has infinite deletion cost. -/
 theorem distance_interval_Ioo_zero (hp : StrictMono p) (J : GradedInterval m)
-    {a b : ℝ} (hab : a < b) (hJ : intervalSet p J.interval = Set.Ioo a b) :
+    {a b : ℝ} (hJ : intervalSet p J.interval = Set.Ioo a b) :
     distance (J.obj k hp) 0 = ⊤ := by
+  have hab : a < b := Set.nonempty_Ioo.mp (hJ ▸ intervalSet_nonempty hp J.interval)
   rw [distance_eq_top_iff]
   intro r
   refine ⟨fun w => ?_⟩
@@ -258,7 +264,7 @@ theorem distance_interval_Ioo_zero (hp : StrictMono p) (J : GradedInterval m)
   have hw : Nonempty (Witness k r.coe_nonneg F 0) := nonempty_witness_zero_iff.mpr hz
   have ht := distance_singleFunctor_skyscraper_zero k ((a + b) / 2) 1
   have hr : 0 ≤ (b - a) / 2 := by linarith
-  obtain ⟨e⟩ := nonempty_iso_T_interval_Ioo_shifted_skyscraper k hp J.interval hr hab
+  obtain ⟨e⟩ := nonempty_iso_T_interval_Ioo_shifted_skyscraper k hp J.interval (ε := (b - a) / 2)
     (by linarith) hJ
   obtain ⟨v⟩ := hw
   let u := (Witness.toConvolution F hr).congr (Iso.refl _) e
@@ -629,7 +635,7 @@ private theorem closed_witness_subset (hp : StrictMono p) (hq : StrictMono q)
     (hom_extension_interval_eq_zero_of_not_subset hl hq
       (hL.symm ▸ isClosed_Icc) (hK.symm ▸ isClosed_Icc)
       (by rw [hL, hK]; exact hn)) w.hom
-  exact no_witness_zero_of_distance_top k (distance_interval_Icc_zero k hp ⟨J, d⟩ hab hJ) hr
+  exact no_witness_zero_of_distance_top k (distance_interval_Icc_zero k hp ⟨J, d⟩ hJ) hr
     (nonempty_witness_zero_iff.mpr (w.aug_eq_zero_of_hom_eq_zero k f0))
 
 private theorem nonempty_witness_Icc_Icc (hp : StrictMono p) (hq : StrictMono q)
@@ -688,10 +694,12 @@ private theorem nonempty_witness_Icc_Icc (hp : StrictMono p) (hq : StrictMono q)
 of the two absolute endpoint differences. Degenerate closed intervals are singletons. -/
 theorem distance_interval_Icc_Icc (hp : StrictMono p) (hq : StrictMono q)
     (J : FiniteInterval (2 * m + 1)) (K : FiniteInterval (2 * n + 1)) (d : ℤ)
-    {a b c e : ℝ} (hab : a ≤ b) (hce : c ≤ e)
+    {a b c e : ℝ}
     (hJ : intervalSet p J = Set.Icc a b) (hK : intervalSet q K = Set.Icc c e) :
     distance ((GradedInterval.mk J d).obj k hp) ((GradedInterval.mk K d).obj k hq) =
       ENNReal.ofReal (max |a - c| |b - e|) := by
+  have hab : a ≤ b := Set.nonempty_Icc.mp (hJ ▸ intervalSet_nonempty hp J)
+  have hce : c ≤ e := Set.nonempty_Icc.mp (hK ▸ intervalSet_nonempty hq K)
   refine le_antisymm ?_ (le_distance_iff.mpr fun r ⟨w⟩ => ?_)
   · obtain ⟨w⟩ := nonempty_witness_Icc_Icc k hp hq J K d hab hce hJ hK
       ((abs_nonneg _).trans (le_max_left _ _)) le_rfl
@@ -723,12 +731,12 @@ private theorem closed_subset_of_nonzero_hom_T_Ioo_succ (hp : StrictMono p) (hq 
         (by omega) inferInstance ht
     exact hf ((cancel_epi e'.inv).mp (hz.trans (comp_zero (f := e'.inv)).symm))
   obtain ⟨L, hL⟩ := exists_intervalSet_outSet1 hp J hr (by
-    rw [hJ, outSet1_Ioo hr hab]
+    rw [hJ, outSet1_Ioo hab]
     exact Set.nonempty_Icc.mpr (by linarith))
   let hl := strictMono_sortedBreakpoints (bandBreakpoints p r)
   obtain ⟨iso⟩ := nonempty_iso_T_interval_one (k := k) hp J hr hl L hL
   have htL : intervalSet (sortedBreakpoints (bandBreakpoints p r)) L =
-      Set.Icc (b - r) (a + r) := by rw [hL, hJ, outSet1_Ioo hr hab]
+      Set.Icc (b - r) (a + r) := by rw [hL, hJ, outSet1_Ioo hab]
   have hclosed : IsClosed (intervalSet _ L) := htL.symm ▸ isClosed_Icc
   have hnonzero (h : ∀ u : ISh[hl,L] ⟶ ISh[hq,K], u = 0) : False :=
     hf (hom_eq_zero_of_interval_hom_eq_zero k hl hq
@@ -752,7 +760,7 @@ private theorem nonempty_witness_Ioo_Icc_succ (hp : StrictMono p) (hq : StrictMo
   let t := (b - a) / 2
   let x := (a + b) / 2
   have ht : 0 ≤ t := by dsimp [t]; linarith
-  obtain ⟨e₀⟩ := nonempty_iso_T_interval_Ioo_shifted_skyscraper k hp J ht hab
+  obtain ⟨e₀⟩ := nonempty_iso_T_interval_Ioo_shifted_skyscraper k hp J (ε := t)
     (by dsimp [t]; ring) hJ
   let v := (Witness.toConvolution X ht).congr (Iso.refl _)
     (convGradedIso k hp ⟨J, d⟩ e₀ ≪≫
@@ -776,10 +784,12 @@ private theorem nonempty_witness_Ioo_Icc_succ (hp : StrictMono p) (hq : StrictMo
 is the least radius whose degree-one output contains the closed interval. -/
 theorem distance_interval_Ioo_Icc_succ (hp : StrictMono p) (hq : StrictMono q)
     (J : FiniteInterval (2 * m + 1)) (K : FiniteInterval (2 * n + 1)) (d : ℤ)
-    {a b c e : ℝ} (hab : a < b) (hce : c ≤ e)
+    {a b c e : ℝ}
     (hJ : intervalSet p J = Set.Ioo a b) (hK : intervalSet q K = Set.Icc c e) :
     distance ((GradedInterval.mk J d).obj k hp) ((GradedInterval.mk K (d + 1)).obj k hq) =
       ENNReal.ofReal (max (b - c) (e - a)) := by
+  have hab : a < b := Set.nonempty_Ioo.mp (hJ ▸ intervalSet_nonempty hp J)
+  have hce : c ≤ e := Set.nonempty_Icc.mp (hK ▸ intervalSet_nonempty hq K)
   refine le_antisymm ?_ (le_distance_iff.mpr fun r ⟨w⟩ => ?_)
   · have hr : 0 ≤ max (b - c) (e - a) := by
       by_contra! h
@@ -788,7 +798,7 @@ theorem distance_interval_Ioo_Icc_succ (hp : StrictMono p) (hq : StrictMono q)
       linarith
     obtain ⟨w⟩ := nonempty_witness_Ioo_Icc_succ k hp hq J K d hab hce hJ hK hr le_rfl
     exact w.distance_le
-  · have htop := distance_interval_Icc_zero k hq ⟨K, d + 1⟩ hce hK
+  · have htop := distance_interval_Icc_zero k hq ⟨K, d + 1⟩ hK
     have hnonzero : w.hom ≠ 0 := fun hz =>
       no_witness_zero_of_distance_top k htop r.coe_nonneg
         (nonempty_witness_zero_iff.mpr (w.aug_target_eq_zero_of_hom_eq_zero k hz))
@@ -803,11 +813,12 @@ theorem distance_interval_Ioo_Icc_succ (hp : StrictMono p) (hq : StrictMono q)
 whose support is nonclosed or unbounded. -/
 theorem distance_interval_Ioo_succ_eq_top (hp : StrictMono p) (hq : StrictMono q)
     (J : FiniteInterval (2 * m + 1)) (K : FiniteInterval (2 * n + 1)) (d : ℤ)
-    {a b : ℝ} (hab : a < b) (hJ : intervalSet p J = Set.Ioo a b)
+    {a b : ℝ} (hJ : intervalSet p J = Set.Ioo a b)
     (hK : ¬ (IsClosed (intervalSet q K) ∧
       BddBelow (intervalSet q K) ∧ BddAbove (intervalSet q K))) :
     distance ((GradedInterval.mk J d).obj k hp) ((GradedInterval.mk K (d + 1)).obj k hq) =
       ⊤ := by
+  have hab : a < b := Set.nonempty_Ioo.mp (hJ ▸ intervalSet_nonempty hp J)
   rw [distance_eq_top_iff]
   intro r
   refine ⟨fun w => ?_⟩
@@ -816,7 +827,7 @@ theorem distance_interval_Ioo_succ_eq_top (hp : StrictMono p) (hq : StrictMono q
     obtain ⟨hc, hs⟩ := closed_subset_of_nonzero_hom_T_Ioo_succ k hp hq J K d
       r.coe_nonneg hab hJ hf
     exact hK ⟨hc, bddBelow_Icc.mono hs, bddAbove_Icc.mono hs⟩
-  exact no_witness_zero_of_distance_top k (distance_interval_Ioo_zero k hp ⟨J, d⟩ hab hJ)
+  exact no_witness_zero_of_distance_top k (distance_interval_Ioo_zero k hp ⟨J, d⟩ hJ)
     r.coe_nonneg (nonempty_witness_zero_iff.mpr (w.aug_eq_zero_of_hom_eq_zero k hz))
 
 /-- Endpoint data for a nonempty real interval. A singleton is a closed interval
@@ -857,28 +868,28 @@ def hasDegreeOneOutput : IntervalEndpoints → Bool
   | .ioo .. => true
   | _ => false
 
-private theorem outSet1_eq_empty {r : ℝ} (hr : 0 ≤ r) (E : IntervalEndpoints)
+private theorem outSet1_eq_empty {r : ℝ} (E : IntervalEndpoints)
     (h : E.hasDegreeOneOutput = false) : outSet1 r E.support = ∅ := by
   cases E with
-  | icc a b hab => exact outSet1_Icc hr hab
-  | ico a b hab => exact outSet1_Ico hr hab
-  | ioc a b hab => exact outSet1_Ioc hr hab
+  | icc a b hab => exact outSet1_Icc hab
+  | ico a b hab => exact outSet1_Ico hab
+  | ioc a b hab => exact outSet1_Ioc hab
   | ioo => cases h
-  | ici a => exact outSet1_Ici hr a
-  | iic b => exact outSet1_Iic hr b
-  | ioi a => exact outSet1_Ioi hr a
-  | iio b => exact outSet1_Iio hr b
-  | univ => exact outSet1_univ hr
+  | ici a => exact outSet1_Ici a
+  | iic b => exact outSet1_Iic b
+  | ioi a => exact outSet1_Ioi a
+  | iio b => exact outSet1_Iio b
+  | univ => exact outSet1_univ
 
 /-- The endpoint deletion cost computes the band distance to zero in every degree. -/
 theorem distance_zero_eq (hp : StrictMono p) (J : GradedInterval m)
     (E : IntervalEndpoints) (hJ : intervalSet p J.interval = E.support) :
     distance (J.obj k hp) 0 = E.deletionCost := by
   cases E with
-  | icc a b h => exact distance_interval_Icc_zero k hp J h hJ
-  | ico a b h => exact distance_interval_Ico_zero k hp J h hJ
-  | ioc a b h => exact distance_interval_Ioc_zero k hp J h hJ
-  | ioo a b h => exact distance_interval_Ioo_zero k hp J h hJ
+  | icc _ _ _ => exact distance_interval_Icc_zero k hp J hJ
+  | ico _ _ _ => exact distance_interval_Ico_zero k hp J hJ
+  | ioc _ _ _ => exact distance_interval_Ioc_zero k hp J hJ
+  | ioo _ _ _ => exact distance_interval_Ioo_zero k hp J hJ
   | ici a => exact distance_interval_Ici_zero k hp J hJ
   | iic b => exact distance_interval_Iic_zero k hp J hJ
   | ioi a => exact distance_interval_Ioi_zero k hp J hJ
@@ -892,9 +903,9 @@ theorem nonempty_witness_zero_iff_deletionCost_le (hp : StrictMono p) (J : Grade
   refine ⟨fun ⟨w⟩ => (E.distance_zero_eq k hp J hJ).symm ▸ w.distance_le, ?_⟩
   intro h
   cases E <;> try exact (ENNReal.ofReal_lt_top.not_ge h).elim
-  · exact (nonempty_witness_interval_Ico_zero_iff k hp J (by assumption) hJ hr).mpr
+  · exact (nonempty_witness_interval_Ico_zero_iff k hp J hJ hr).mpr
       ((ENNReal.ofReal_le_ofReal_iff hr).mp h)
-  · exact (nonempty_witness_interval_Ioc_zero_iff k hp J (by assumption) hJ hr).mpr
+  · exact (nonempty_witness_interval_Ioc_zero_iff k hp J hJ hr).mpr
       ((ENNReal.ofReal_le_ofReal_iff hr).mp h)
 
 end IntervalEndpoints
@@ -1496,12 +1507,14 @@ private theorem hom_extension_eq_zero_Ico_Ioc (hp : StrictMono p) (hq : StrictMo
 /-- Opposite half-open types in a common degree have the larger of their deletion costs. -/
 theorem distance_interval_Ico_Ioc (hp : StrictMono p) (hq : StrictMono q)
     (J : FiniteInterval (2 * m + 1)) (K : FiniteInterval (2 * n + 1)) (d : ℤ)
-    {a b c e : ℝ} (hab : a < b) (hce : c < e)
+    {a b c e : ℝ}
     (hJ : intervalSet p J = Set.Ico a b) (hK : intervalSet q K = Set.Ioc c e) :
     distance ((GradedInterval.mk J d).obj k hp) ((GradedInterval.mk K d).obj k hq) =
       ENNReal.ofReal ((b - a) / 2) ⊔ ENNReal.ofReal ((e - c) / 2) := by
-  rw [← distance_interval_Ico_zero k hp ⟨J, d⟩ hab hJ,
-    ← distance_interval_Ioc_zero k hq ⟨K, d⟩ hce hK]
+  have hab : a < b := Set.nonempty_Ico.mp (hJ ▸ intervalSet_nonempty hp J)
+  have hce : c < e := Set.nonempty_Ioc.mp (hK ▸ intervalSet_nonempty hq K)
+  rw [← distance_interval_Ico_zero k hp ⟨J, d⟩ hJ,
+    ← distance_interval_Ioc_zero k hq ⟨K, d⟩ hK]
   apply distance_eq_sup_deletions_of_hom_eq_zero k
   intro r f
   obtain ⟨L, hL, ⟨iso⟩⟩ := exists_intervalSheaf_T_Ico (k := k) hp J r.coe_nonneg hab hJ
@@ -1514,20 +1527,13 @@ omit [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat k))] in
 private theorem isLE_T_interval_of_outSet1_eq_empty (hp : StrictMono p) (J : GradedInterval m)
     {r : ℝ} (hr : 0 ≤ r) (h : outSet1 r (intervalSet p J.interval) = ∅) :
     ((T k r).obj (J.obj k hp)).IsLE J.degree := by
-  let C := (T k r).obj (J.obj k hp)
-  rcases (outSet0 r (intervalSet p J.interval)).eq_empty_or_nonempty with hz | hne
-  · have hzero := isZero_T_interval (k := k) hp J.interval hr hz h
-    let S := shiftFunctor D⁺ (-J.degree)
-    let e := (T k r).mapIso (by simpa only [zero_add] using
-      (shiftSingleIso k ISh[hp,J.interval] 0 J.degree).symm) ≪≫
-        ((T k r).commShiftIso (-J.degree)).app ((Single 0).obj ISh[hp,J.interval])
-    have hC : IsZero C := (S.map_isZero hzero).of_iso e
-    exact Plus.TStructure.t.isLE_of_iso (hC.isoZero).symm J.degree
+  rcases interval_output_nonempty hp J.interval hr with hne | hne
   · obtain ⟨L, hL⟩ := exists_intervalSet_outSet0 hp J.interval hr hne
     obtain ⟨e⟩ := nonempty_iso_T_interval_zero (k := k) hp J.interval hr
       (strictMono_sortedBreakpoints (bandBreakpoints p r)) L hL
     simpa only [zero_add] using Plus.TStructure.t.isLE_of_iso (convGradedIso k hp J e).symm
       (0 + J.degree)
+  · exact (Set.not_nonempty_empty (h ▸ hne)).elim
 
 /-- If the lower degree is far enough below the upper one, or its interval has no
 degree-one output, the pair cost is the larger of the two deletion costs. -/
@@ -1551,7 +1557,7 @@ theorem distance_interval_of_degree_lt (hp : StrictMono p) (hq : StrictMono q)
       (isLE_T_obj k r (J.obj k hp) J.degree) hKge
   · exact Plus.TStructure.t.zero_of_isLE_of_isGE f J.degree K.degree hd
       (isLE_T_interval_of_outSet1_eq_empty k hp J r.coe_nonneg
-        (hJ.symm ▸ E.outSet1_eq_empty r.coe_nonneg hout)) hKge
+        (hJ.symm ▸ E.outSet1_eq_empty hout)) hKge
 
 private theorem intervalMoveIso_left {a b c e : ℝ} (hab : a < b) (hce : c < e) :
     intervalMoveIso hab hce a = c := by
@@ -1588,18 +1594,20 @@ private theorem witness_both_cut_allows (hp : StrictMono p) (hq : StrictMono q)
 and joint deletion costs in a common degree. -/
 theorem distance_interval_Ico_Ico (hp : StrictMono p) (hq : StrictMono q)
     (J : FiniteInterval (2 * m + 1)) (K : FiniteInterval (2 * n + 1)) (d : ℤ)
-    {a b c e : ℝ} (hab : a < b) (hce : c < e)
+    {a b c e : ℝ}
     (hJ : intervalSet p J = Set.Ico a b) (hK : intervalSet q K = Set.Ico c e) :
     distance ((GradedInterval.mk J d).obj k hp) ((GradedInterval.mk K d).obj k hq) =
       ENNReal.ofReal (max |a - c| |b - e|) ⊓
         ENNReal.ofReal (max ((b - a) / 2) ((e - c) / 2)) := by
+  have hab : a < b := Set.nonempty_Ico.mp (hJ ▸ intervalSet_nonempty hp J)
+  have hce : c < e := Set.nonempty_Ico.mp (hK ▸ intervalSet_nonempty hq K)
   obtain ⟨w⟩ := nonempty_witness_of_intervalMove k hp hq J K d hab hce
     ((abs_nonneg (a - c)).trans (le_max_left _ _)) le_rfl
     (by rw [hJ, hK, OrderIso.image_Ico, intervalMoveIso_left, intervalMoveIso_right])
   have hupper := w.distance_le
   rw [ENNReal.ofReal_max ((b - a) / 2) ((e - c) / 2),
-    ← distance_interval_Ico_zero k hp ⟨J, d⟩ hab hJ,
-    ← distance_interval_Ico_zero k hq ⟨K, d⟩ hce hK]
+    ← distance_interval_Ico_zero k hp ⟨J, d⟩ hJ,
+    ← distance_interval_Ico_zero k hq ⟨K, d⟩ hK]
   apply distance_eq_inf_deletions k hupper
   rintro r ⟨w⟩ hr
   obtain ⟨⟨h₁, h₂⟩, ⟨h₃, h₄⟩⟩ :=
@@ -1615,18 +1623,20 @@ theorem distance_interval_Ico_Ico (hp : StrictMono p) (hq : StrictMono q)
 and joint deletion costs in a common degree. -/
 theorem distance_interval_Ioc_Ioc (hp : StrictMono p) (hq : StrictMono q)
     (J : FiniteInterval (2 * m + 1)) (K : FiniteInterval (2 * n + 1)) (d : ℤ)
-    {a b c e : ℝ} (hab : a < b) (hce : c < e)
+    {a b c e : ℝ}
     (hJ : intervalSet p J = Set.Ioc a b) (hK : intervalSet q K = Set.Ioc c e) :
     distance ((GradedInterval.mk J d).obj k hp) ((GradedInterval.mk K d).obj k hq) =
       ENNReal.ofReal (max |a - c| |b - e|) ⊓
         ENNReal.ofReal (max ((b - a) / 2) ((e - c) / 2)) := by
+  have hab : a < b := Set.nonempty_Ioc.mp (hJ ▸ intervalSet_nonempty hp J)
+  have hce : c < e := Set.nonempty_Ioc.mp (hK ▸ intervalSet_nonempty hq K)
   obtain ⟨w⟩ := nonempty_witness_of_intervalMove k hp hq J K d hab hce
     ((abs_nonneg (a - c)).trans (le_max_left _ _)) le_rfl
     (by rw [hJ, hK, OrderIso.image_Ioc, intervalMoveIso_left, intervalMoveIso_right])
   have hupper := w.distance_le
   rw [ENNReal.ofReal_max ((b - a) / 2) ((e - c) / 2),
-    ← distance_interval_Ioc_zero k hp ⟨J, d⟩ hab hJ,
-    ← distance_interval_Ioc_zero k hq ⟨K, d⟩ hce hK]
+    ← distance_interval_Ioc_zero k hp ⟨J, d⟩ hJ,
+    ← distance_interval_Ioc_zero k hq ⟨K, d⟩ hK]
   apply distance_eq_inf_deletions k hupper
   rintro r ⟨w⟩ hr
   obtain ⟨⟨h₁, h₂⟩, ⟨h₃, h₄⟩⟩ :=
@@ -1642,10 +1652,12 @@ theorem distance_interval_Ioc_Ioc (hp : StrictMono p) (hq : StrictMono q)
 of the absolute endpoint differences. -/
 theorem distance_interval_Ioo_Ioo (hp : StrictMono p) (hq : StrictMono q)
     (J : FiniteInterval (2 * m + 1)) (K : FiniteInterval (2 * n + 1)) (d : ℤ)
-    {a b c e : ℝ} (hab : a < b) (hce : c < e)
+    {a b c e : ℝ}
     (hJ : intervalSet p J = Set.Ioo a b) (hK : intervalSet q K = Set.Ioo c e) :
     distance ((GradedInterval.mk J d).obj k hp) ((GradedInterval.mk K d).obj k hq) =
       ENNReal.ofReal (max |a - c| |b - e|) := by
+  have hab : a < b := Set.nonempty_Ioo.mp (hJ ▸ intervalSet_nonempty hp J)
+  have hce : c < e := Set.nonempty_Ioo.mp (hK ▸ intervalSet_nonempty hq K)
   obtain ⟨w⟩ := nonempty_witness_of_intervalMove k hp hq J K d hab hce
     ((abs_nonneg (a - c)).trans (le_max_left _ _)) le_rfl
     (by rw [hJ, hK, OrderIso.image_Ioo, intervalMoveIso_left, intervalMoveIso_right])
@@ -1660,8 +1672,7 @@ theorem distance_interval_Ioo_Ioo (hp : StrictMono p) (hq : StrictMono q)
   let hm := strictMono_sortedBreakpoints (bandBreakpoints q s)
   have hdist := distance_convolved_le k hs
     (convGradedIso k hp ⟨J, d⟩ i) (convGradedIso k hq ⟨K, d⟩ j)
-  have hcost := distance_interval_Icc_Icc k hl hm L M (1 + d)
-    (by linarith) (by linarith) hL hM
+  have hcost := distance_interval_Icc_Icc k hl hm L M (1 + d) hL hM
   change distance ((GradedInterval.mk L (1 + d)).obj k hl)
     ((GradedInterval.mk M (1 + d)).obj k hm) ≤ _ at hdist
   rw [hcost, show b - s - (e - s) = b - e by ring,
@@ -2251,10 +2262,10 @@ private theorem distance_eq_pairCostOfLt (hp : StrictMono p) (hq : StrictMono q)
     cases E <;> try exact (hout rfl).elim
     rename_i a b hab
     cases F with
-    | icc x y hxy => exact distance_interval_Ioo_Icc_succ k hp hq J K i hab hxy hJ hK
+    | icc _ _ _ => exact distance_interval_Ioo_Icc_succ k hp hq J K i hJ hK
     | _ =>
       all_goals
-        apply distance_interval_Ioo_succ_eq_top k hp hq J K i hab hJ
+        apply distance_interval_Ioo_succ_eq_top k hp hq J K i hJ
         rw [hK]
         exact not_boundedClosed_of_isBoundedClosed_eq_false _ rfl
 
@@ -2283,10 +2294,10 @@ private theorem distance_eq_pairCostOfEq (hp : StrictMono p) (hq : StrictMono q)
       simp only [IntervalEndpoints.sameType, IntervalEndpoints.lower, IntervalEndpoints.upper,
         LowerCut.sameType, Bool.false_and, Bool.and_false, Bool.true_and,
         Bool.false_eq_true] at ht <;> first
-      | exact distance_interval_Icc_Icc k hp hq J K i (by assumption) (by assumption) hJ hK
-      | exact distance_interval_Ico_Ico k hp hq J K i (by assumption) (by assumption) hJ hK
-      | exact distance_interval_Ioc_Ioc k hp hq J K i (by assumption) (by assumption) hJ hK
-      | exact distance_interval_Ioo_Ioo k hp hq J K i (by assumption) (by assumption) hJ hK
+      | exact distance_interval_Icc_Icc k hp hq J K i hJ hK
+      | exact distance_interval_Ico_Ico k hp hq J K i hJ hK
+      | exact distance_interval_Ioc_Ioc k hp hq J K i hJ hK
+      | exact distance_interval_Ioo_Ioo k hp hq J K i hJ hK
       | exact distance_interval_Ici_Ici k hp hq J K i hJ hK
       | exact distance_interval_Iic_Iic k hp hq J K i hJ hK
       | exact distance_interval_Ioi_Ioi k hp hq J K i hJ hK

@@ -474,7 +474,7 @@ private theorem H0TSectionsIso_inv_restr {δ ε : ℝ} (h : δ ≤ ε) (F : Sh k
 /-- Under the section isomorphisms, the radius map restricts from the larger thickened open
 to the smaller one. -/
 @[reassoc]
-theorem H0TSectionsIso_hom_restr {δ ε : ℝ} (_hδ : 0 ≤ δ) (h : δ ≤ ε)
+theorem H0TSectionsIso_hom_restr {δ ε : ℝ} (h : δ ≤ ε)
     (F : realLine.Sheaf (ModuleCat k)) (U : Opens realLine) (hU : (U : Set ℝ).OrdConnected) :
     (H0Restr k h F).hom.app (op U) ≫ (H0TSectionsIso k δ F U hU).hom =
       (H0TSectionsIso k ε F U hU).hom ≫ F.presheaf.map (homOfLE (bandOpen_mono h U)).op := by
@@ -663,12 +663,12 @@ private theorem ne_zero_iff_of_interval_sections
     exact zero_ne_one ((ModuleCat.isZero_iff_subsingleton.1 (hz'.of_iso ey.symm)).elim
       (0 : k) (1 : k))
 
-private theorem meetsClosed_thickening {ε : ℝ} (hε : 0 ≤ ε)
+private theorem meetsClosed_thickening {ε : ℝ}
     (hp : StrictMono p) (J : FiniteInterval (2 * m + 1))
     {U : Opens realLine} (hU : (U : Set ℝ).OrdConnected) :
     MeetsClosed (outSet0 ε (intervalSet p J)) U ↔
       MeetsClosed (intervalSet p J) (bandOpen ε U) :=
-  meetsClosed_outSet0_iff hε (ordConnected_intervalSet hp J)
+  meetsClosed_outSet0_iff (ordConnected_intervalSet hp J)
     (isLocallyClosed_intervalSet hp J) hU
 
 variable [HasDerivedCategory (realLine.Sheaf (ModuleCat k))]
@@ -695,14 +695,14 @@ theorem H0Restr_interval_ne_zero_iff {δ ε : ℝ} (hδ : 0 ≤ δ) (h : δ ≤ 
   intro U hU ha hb
   rw [hA] at ha
   rw [hB] at hb
-  have ha' := (meetsClosed_thickening hε hp J hU).1 ha
-  have hb' := (meetsClosed_thickening hδ hp J hU).1 hb
+  have ha' := (meetsClosed_thickening (ε := ε) hp J hU).1 ha
+  have hb' := (meetsClosed_thickening (ε := δ) hp J hU).1 hb
   obtain ⟨x, hx, hxI⟩ := hb'.2
   have hr := isIso_map_extension_interval k hp J (bandOpen_mono h U)
-    (ordConnected_bandOpen δ hU) (ordConnected_bandOpen ε hU) hb'.1 ha'.1 hx hxI
+    (ordConnected_bandOpen δ hU) (ordConnected_bandOpen ε hU) ha'.1 hx hxI
   have hcomp : IsIso ((H0Restr k h (ISh[k,hp,J])).hom.app (op U) ≫
       (H0TSectionsIso k δ (ISh[k,hp,J]) U hU).hom) := by
-    rw [H0TSectionsIso_hom_restr k hδ h]
+    rw [H0TSectionsIso_hom_restr k h]
     exact IsIso.comp_isIso' (Iso.isIso_hom _) hr
   exact IsIso.of_isIso_comp_right _ (H0TSectionsIso k δ (ISh[k,hp,J]) U hU).hom
 
