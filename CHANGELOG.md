@@ -14,6 +14,11 @@ cross-version compatibility promise.
   bounds the absolute output displacement of a continuous linear functional of operator
   norm at most one by the Euclidean input displacement, and `abs_inner_sub_le_of_norm_eq_one`
   gives the bound for inner products with a Euclidean unit vector.
+- For a 1-Lipschitz map ℓ from a normed additive commutative group E to ℝ and any real
+  radius r, `NormedBand.projectionComparison` maps the real band functor after derived
+  direct image along ℓ to derived direct image after the band functor on E. It acts on
+  bounded-below complexes of sheaves over any ring. Its transpose is computed along
+  every map into the source band and characterizes the comparison on the whole band.
 - `FiniteClosedResolution.C` resolves a sheaf of left modules over a ring on any space
   covered by finitely many closed sets. The diagonal is a quasi-isomorphism in natural
   degrees and after extension by zero (`quasi_a`, `quasi_aPlus`). On every stalk the
