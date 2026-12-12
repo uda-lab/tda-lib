@@ -6,7 +6,6 @@ import TDA.Sheaf.AlexandrovCoordinateTranslation
 import TDA.Sheaf.AlternatingDiagram
 import TDA.Sheaf.KernelQuotientRank
 import TDA.Sheaf.AlternatingRank
-import TDA.Sheaf.AlternatingRankExamples
 import TDA.Sheaf.AlternatingReflection
 import TDA.Sheaf.AlternatingSourceReflection
 import TDA.Sheaf.AlternatingDecomposition
