@@ -208,6 +208,11 @@ theorem interleavingDistance_le {ε : ℝ≥0} {F G : X.Sheaf C} (i : τ.Interle
     τ.interleavingDistance F G ≤ ε :=
   iInf₂_le ε ⟨i⟩
 
+/-- The interleaving distance of a sheaf to itself is zero. -/
+@[simp]
+theorem interleavingDistance_self (F : X.Sheaf C) : τ.interleavingDistance F F = 0 :=
+  le_antisymm (τ.interleavingDistance_le (Interleaving.refl τ 0 F)) bot_le
+
 /-- Isomorphisms preserve the distance in both arguments. -/
 theorem interleavingDistance_congr {F G F' G' : X.Sheaf C} (e : F ≅ F') (d : G ≅ G') :
     τ.interleavingDistance F G = τ.interleavingDistance F' G' :=

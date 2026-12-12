@@ -800,6 +800,11 @@ end RaySheafInterleaving
 def raySheafInterleavingDistance (F G : raySpace.Sheaf C) : ℝ≥0∞ :=
   ⨅ (ε : ℝ≥0) (_ : Nonempty (RaySheafInterleaving ε F G)), (ε : ℝ≥0∞)
 
+/-- A ray-sheaf witness bounds the distance by its radius. -/
+theorem RaySheafInterleaving.distance_le {ε : ℝ≥0} {F G : raySpace.Sheaf C}
+    (i : RaySheafInterleaving ε F G) : raySheafInterleavingDistance F G ≤ ε :=
+  iInf₂_le ε ⟨i⟩
+
 private theorem raySheafInterleavingDistance_eq_space (F G : raySpace.Sheaf C) :
     raySheafInterleavingDistance F G = rayTranslation.interleavingDistance F G := by
   apply le_antisymm

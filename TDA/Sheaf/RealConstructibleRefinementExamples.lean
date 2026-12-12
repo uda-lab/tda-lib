@@ -1,5 +1,6 @@
 import TDA.Sheaf.RealConstructibleRefinement
 import TDA.Sheaf.RealIntervalSetsExamples
+import TDA.Sheaf.RealIntervalRecognition
 
 /-!
 # Fixtures for refinement of the breakpoints on the real line
@@ -72,6 +73,31 @@ theorem map_intervalSet_barcode_sections_p₁_constSheaf₀ :
     breakpoints_p₀_subset_p₁ (isConstructible_constSheaf₀ ℚ)]
   exact map_intervalSet_barcode_sections_p₀_constSheaf₀
 
+private def p₂ : Fin 2 → ℝ := fun i => i.val
+
+private theorem p₂_strictMono : StrictMono p₂ := by
+  intro i j hij
+  change (i.val : ℝ) < (j.val : ℝ)
+  exact_mod_cast (show i.val < j.val from hij)
+
+private theorem breakpoints_p₁_subset_p₂ : breakpoints p₁ ⊆ breakpoints p₂ := by
+  intro x hx
+  obtain ⟨i, rfl⟩ := mem_breakpoints.mp hx
+  exact mem_breakpoints.mpr ⟨0, by norm_num [p₁, p₂]⟩
+
+private def coarseRay : FiniteInterval 3 := ⟨1, 3, by decide, by decide⟩
+private def fineRay : FiniteInterval 5 := ⟨1, 5, by decide, by decide⟩
+
+private theorem refineInterval_p₁_p₂_ray :
+    refineInterval p₁_strictMono p₂_strictMono breakpoints_p₁_subset_p₂ coarseRay = fineRay := by
+  apply intervalSet_injective p₂_strictMono
+  rw [intervalSet_refineInterval p₁_strictMono p₂_strictMono breakpoints_p₁_subset_p₂]
+  calc
+    intervalSet p₁ coarseRay = Set.Ici (0 : ℝ) :=
+      intervalSet_eq_Ici p₁_strictMono (i := 0) rfl rfl
+    _ = intervalSet p₂ fineRay := by
+      simpa [p₂] using (intervalSet_eq_Ici p₂_strictMono (J := fineRay) (i := 0) rfl rfl).symm
+
 variable [HasDerivedCategory (TopCat.Sheaf (ModuleCat.{0} ℚ) realLine)]
 
 /-- The constant sheaf placed in degree `n` has constructible cohomology without breakpoints. -/
@@ -102,5 +128,23 @@ theorem gradedBarcodeSets_p₁_constSheaf₀ (n i : ℤ) :
   split_ifs
   · rw [Multiset.map_singleton, intervalSet_wholeLine]
   · rfl
+
+private def rayBarcode (i : ℤ) : Multiset (FiniteInterval 3) :=
+  if i = 0 then {coarseRay, coarseRay} else {⟨1, 2, by decide, by decide⟩}
+
+private noncomputable abbrev rayComplex :
+    DerivedCategory (realLine.Sheaf (ModuleCat.{0} ℚ)) :=
+  ⨁ fun i : ({0, 1} : Finset ℤ) =>
+    (singleFunctor _ i).obj (barcodeSheaf ℚ p₁_strictMono (rayBarcode i))
+
+private theorem rayComplex_constructible : HasConstructibleCohomology ℚ p₁ rayComplex :=
+  hasConstructibleCohomology_biproduct ℚ p₁_strictMono {0, 1} rayBarcode
+
+example :
+    gradedBarcode ℚ p₂_strictMono rayComplex
+      (rayComplex_constructible.mono breakpoints_p₁_subset_p₂) 0 = {fineRay, fineRay} := by
+  rw [gradedBarcode_eq_map_refineInterval ℚ p₁_strictMono p₂_strictMono breakpoints_p₁_subset_p₂
+    rayComplex rayComplex_constructible, gradedBarcode_biproduct]
+  simp [rayBarcode, refineInterval_p₁_p₂_ray]
 
 end TDA.Sheaf.RealConstructibleRefinementExamples

@@ -1,5 +1,6 @@
 import TDA.Reeb.IntervalSingularHomologyStability
 import TDA.Reeb.IntervalSingularHomologyExamples
+import TDA.Reeb.CircleMayerVietorisExamples
 
 /-!
 # Perturbation stability of interval singular homology: fixtures
@@ -62,6 +63,50 @@ example (n : ℕ) {X : Type} [TopologicalSpace X] (f : C(X, ℝ)) :
         (f := f) (g := f) (ε := 0) (fun x => by simp) =
       Interleaving.refl 0 (intervalSingularHomology k n f) :=
   intervalSingularHomologyInterleaving_self f _
+
+section Circle
+
+open TDA.Reeb.Examples.CircleMayerVietoris (circleHeight)
+
+private def shiftedCircleHeight (a : ℝ) : C(Circle, ℝ) :=
+  ⟨fun z => circleHeight z + a, by fun_prop⟩
+
+private theorem circleSelfBound (z : Circle) :
+    |circleHeight z - circleHeight z| ≤ ((1 / 4 : ℝ≥0) : ℝ) := by
+  norm_num
+
+example :
+    intervalSingularHomologyInterleaving (k := ℚ) (n := 1) circleSelfBound =
+      Interleaving.refl (1 / 4) (intervalSingularHomology ℚ 1 circleHeight) := by
+  have _ := intervalSingularHomologyInterleaving_self (k := ℚ) (n := 1) circleHeight circleSelfBound
+  exact intervalSingularHomologyInterleaving_self circleHeight
+
+private theorem circleFirstBound (z : Circle) :
+    |circleHeight z - shiftedCircleHeight (1 / 4) z| ≤ ((1 / 4 : ℝ≥0) : ℝ) := by
+  change |circleHeight z - (circleHeight z + 1 / 4)| ≤ _
+  rw [show circleHeight z - (circleHeight z + 1 / 4) = -(1 / 4 : ℝ) by ring]
+  norm_num
+
+private theorem circleSecondBound (z : Circle) :
+    |shiftedCircleHeight (1 / 4) z - shiftedCircleHeight (3 / 4) z| ≤ ((1 / 2 : ℝ≥0) : ℝ) := by
+  change |(circleHeight z + 1 / 4) - (circleHeight z + 3 / 4)| ≤ _
+  rw [show (circleHeight z + 1 / 4) - (circleHeight z + 3 / 4) = -(1 / 2 : ℝ) by ring]
+  norm_num
+
+private theorem circleCompositeBound (z : Circle) :
+    |circleHeight z - shiftedCircleHeight (3 / 4) z| ≤
+      (((1 / 4 + 1 / 2) : ℝ≥0) : ℝ) := by
+  exact_mod_cast (abs_sub_le _ _ _).trans (add_le_add (circleFirstBound z) (circleSecondBound z))
+
+example :
+    (intervalSingularHomologyInterleaving (k := ℚ) (n := 1) circleFirstBound).trans
+        (intervalSingularHomologyInterleaving circleSecondBound) =
+      intervalSingularHomologyInterleaving circleCompositeBound := by
+  have _ := intervalSingularHomologyInterleaving_trans (k := ℚ) (n := 1)
+    circleFirstBound circleSecondBound circleCompositeBound
+  exact intervalSingularHomologyInterleaving_trans circleFirstBound circleSecondBound
+
+end Circle
 
 /-! ### Empty preimages -/
 

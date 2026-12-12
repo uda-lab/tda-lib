@@ -1,5 +1,6 @@
 import TDA.Sheaf.OrthantLocalization
 import TDA.Sheaf.RayLocalizationExamples
+import TDA.Persistence.HookInfinity
 
 /-!
 # Orthant localization: fixtures
@@ -126,5 +127,18 @@ example : (orthantBasis 1).ephemeral _
 /-- For `n = 0`, `Q` is an equivalence. -/
 example : ((orthantBasis 0).Q (ModuleCat.{0} k)).IsEquivalence :=
   orthantQ_zero_isEquivalence _
+
+private noncomputable abbrev planeBirth : PModule.{0,0,0} ℚ (Fin 2 → ℝ) :=
+  HookInfinity.module (0 : Fin 2 → ℝ)
+
+example :
+    coordinateInterleavingDistance planeBirth
+      (((orthantBasis 2).B (ModuleCat.{0} ℚ)).obj
+        (((orthantBasis 2).Q (ModuleCat.{0} ℚ)).obj planeBirth)) = 0 := by
+  rw [← interleavingDistance_orthantQ]
+  let F := ((orthantBasis 2).Q (ModuleCat.{0} ℚ)).obj planeBirth
+  exact ((orthantTranslation 2).interleavingDistance_congr (Iso.refl F)
+    (((orthantBasis 2).counitIso (ModuleCat.{0} ℚ)).app F)).trans
+    ((orthantTranslation 2).interleavingDistance_self F)
 
 end TDA.Sheaf.OrthantLocalizationExamples
