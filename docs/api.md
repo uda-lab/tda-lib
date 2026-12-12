@@ -8501,6 +8501,33 @@ For a finite-dimensional real normed space `E` and a ring `k`,
 compose through the inverse of `TComp` to the augmentation at radius `a + b`, for every
 bounded-below input on `space E`.
 
+### Projection of a closed band to the real line
+
+In `TDA.Sheaf.NormedBandProjection` (namespace `TDA.Sheaf.NormedBand`), let `E : Type` be a
+normed additive commutative group and `ℓ : space E ⟶ space ℝ` satisfy
+`h : ∀ x y : E, dist (ℓ x) (ℓ y) ≤ dist x y`. For every `r : ℝ`, `projectBand ℓ h r`
+applies ℓ to each coordinate of `D E r` (`projectBand_p`, `projectBand_q`).
+
+For a ring `k : Type`, write `P = pushforwardPlus k ℓ` on bounded-below derived categories
+of sheaves of k-modules. Then `projectionComparison k ℓ h r : P ⋙ T k ℝ r ⟶ T k E r ⋙ P`
+restricts the real band along `projectBand ℓ h r`, applies the counit pulled back along
+`p E r` (`projectionCounit`, `projectionCounit_app`) and splits the composite direct image
+along `q E r ≫ ℓ`. See `projectionComparison_app` and `projectionComparison_naturality`.
+
+For any `j : W ⟶ D E r` and `d : A ⟶ P.obj ((T k E r).obj F)`, `bandMate k ℓ j F d`
+restricts the source band along j and transposes along `(j ≫ q E r) ≫ ℓ`.
+`bandMate_eq` factors this through the projection counit and the transported source band
+counit. For the comparison, `bandMate_comparison` gives the real band counit transported
+along `j ≫ projectBand ℓ h r` followed by the projection counit along `j ≫ p E r`.
+On the whole band this equation determines the component
+(`projectionComparison_adjoint`, `projectionComparison_unique`).
+
+`projectionComparisonLinear` takes a continuous linear functional of operator norm at most
+one on a real normed space. `projectionComparisonUnit` takes the inner product with a unit
+vector in a real inner product space. Over a field, `projectionPointIso` identifies the
+successive derived direct images of the degree-zero constant sheaf on a point along
+`ptOf x` and ℓ with the skyscraper at ℓ x.
+
 ### Direct images with proper support on a common closed subspace
 
 Let `i : S ⟶ X` be a closed embedding and let every cohomology sheaf of `F : D⁺(X; k)`
