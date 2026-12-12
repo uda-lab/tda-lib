@@ -8,6 +8,15 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `RationalPLStars` projects labelled rational PL data to exact rational heights and
+  distinct cuts (`cuts_pairwise`, `mem_cuts`, `cuts_ok`). `mem_K` and `singleton_mem_K`
+  describe the generated complex. `mem_Ω`, `contains_iff` and `win_ok` identify the
+  strict endpoint tests and windows with real open stars at positive scale.
+  `star_le_star_iff` and `win_le_win` give inclusions with restrictions from the larger
+  window to the smaller one. Positive dilation transports membership and inclusions
+  (`scale_Ω`, `scale_star`, `scale_stratum`, `scale_star_le_iff`), and
+  `realizationHeight_preimage_Ω` identifies the preimages of the scaled windows.
+
 ## v0.6.0
 
 Published 2026-12-12. [Release notes](https://github.com/uda-lab/tda-lib/releases/tag/v0.6.0)
