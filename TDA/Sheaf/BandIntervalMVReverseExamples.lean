@@ -70,15 +70,18 @@ private abbrev windowInterleaving (n : ℤ) :=
   windowCohomologyInterleaving_of_realizationHeight ℚ edge edge
     (vertexHeight 0) (vertexHeight 1) signedWitness.degree n
 
+private def comparisonWindow : OpenInterval := OpenInterval.ioo (1 / 2) (3 / 2)
+
 example (n : ℤ) :
     let F := ((windowCohomology ℚ n).obj (directImage 0)).rightOp
     let G := ((windowCohomology ℚ n).obj (directImage 1)).rightOp
-    (F.obj cover.sw ⟶ G.obj (OpenInterval.thicken 1 cover.sw)) ×
-      (G.obj cover.sw ⟶ F.obj (OpenInterval.thicken 1 cover.sw)) :=
-  ⟨(windowInterleaving n).φ.app cover.sw, (windowInterleaving n).ψ.app cover.sw⟩
+    (F.obj comparisonWindow ⟶ G.obj (OpenInterval.thicken 1 comparisonWindow)) ×
+      (G.obj comparisonWindow ⟶ F.obj (OpenInterval.thicken 1 comparisonWindow)) :=
+  ⟨(windowInterleaving n).φ.app comparisonWindow,
+    (windowInterleaving n).ψ.app comparisonWindow⟩
 
-example (n : ℤ) := (windowInterleaving n).φ_ψ_app cover.sw
-example (n : ℤ) := (windowInterleaving n).ψ_φ_app cover.sw
+example (n : ℤ) := (windowInterleaving n).φ_ψ_app comparisonWindow
+example (n : ℤ) := (windowInterleaving n).ψ_φ_app comparisonWindow
 
 example : HasWindowCohomologyInterleaving 1 (directImage 0) (directImage 1) :=
   fun n => ⟨windowInterleaving n⟩

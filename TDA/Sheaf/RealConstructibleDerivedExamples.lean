@@ -154,7 +154,7 @@ private def projection : bar targetBar ⟶ bar cokernelBar := intervalHom _ _ (b
 
 /-- The interval-map differential preserves scalars exactly on strata `2` and `3` and is zero
 on the other strata. -/
-theorem nonSplitPresentation_differential_values (j : Fin 5)
+private theorem differential_values (j : Fin 5)
     (x : sourceBar.fiber (k := ℚ) j) :
     (show targetBar.fiber (k := ℚ) j from
       (differential.app (vtx₂ j)) x).val =
@@ -169,7 +169,7 @@ private theorem differential_nonzero : differential ≠ 0 := by
   intro h
   let x : sourceBar.fiber (k := ℚ) (2 : Fin 5) := ⟨1, by
     simp [FiniteInterval.fiber, show sourceBar.alive (2 : Fin 5) from by decide]⟩
-  have hx := nonSplitPresentation_differential_values 2 x
+  have hx := differential_values 2 x
   rw [h] at hx
   change (0 : ℚ) = 1 at hx
   exact zero_ne_one hx

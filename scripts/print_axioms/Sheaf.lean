@@ -3123,7 +3123,6 @@ import TDA
 #print axioms TDA.Sheaf.OrthantBirthFixture.boxGeneratorWitness_maps
 #print axioms TDA.Sheaf.TriangleBarcodeExamples.transportedBoundaryAndSwap
 #print axioms TDA.Sheaf.RealConstructibleDerivedExamples.nonSplitPresentation
-#print axioms TDA.Sheaf.RealConstructibleDerivedExamples.nonSplitPresentation_differential_values
 #print axioms TDA.Sheaf.RealConstructibleDerivedExamples.nonSplitPresentation_differential_nonzero
 #print axioms TDA.Sheaf.RealConstructibleDerivedExamples.nonSplitPresentation_gradedBarcode
 #print axioms TDA.Sheaf.RealConstructibleDerivedExamples.nonSplitPresentation_kernel_nonzero

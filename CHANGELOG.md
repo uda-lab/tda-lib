@@ -8,9 +8,10 @@ cross-version compatibility promise.
 
 ## Unreleased
 
-- Sheaf client companions give the restriction isomorphism for nested closed order-connected
-  real sets, the vertex displacement bound for finite PL heights, and graded matching over
-  all faces of their common complex. A band witness gives a signed interval Mayer–Vietoris
+- For nested closed order-connected real sets, the restriction is invertible on sections over
+  an order-connected open meeting the smaller set. Further Sheaf client companions give the
+  vertex displacement bound for finite PL heights and graded matching over all faces of their
+  common complex. A band witness gives a signed interval Mayer–Vietoris
   interleaving for finite PL heights, and a family of interval homology interleavings gives
   the opposite window cohomology interleavings in each integer degree.
 - The derived convolution stalk at a real point identifies with derived sections of the
