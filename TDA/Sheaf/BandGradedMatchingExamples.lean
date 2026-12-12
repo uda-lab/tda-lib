@@ -1,4 +1,4 @@
-import TDA.Sheaf.BandDistanceAttainment
+import TDA.Sheaf
 import TDA.Sheaf.RealIntervalSectionsExamples
 
 /-!
@@ -57,7 +57,7 @@ private def pointObjIso : (Plus.singleFunctor _ 1).obj (skyscraperSheaf ℚ 1) �
 private theorem pair_distance : distance openObj pointObj = 1 := by
   rw [← distance_congr (Iso.refl openObj) pointObjIso]
   have h := distance_interval_Ioo_shifted_skyscraper ℚ strictMono_breaks Joo
-    zero_le_one (by norm_num : (0 : ℝ) < 2) (by norm_num) open_interval
+    (ε := 1) (by norm_num) open_interval
   rw [show (0 + 2 : ℝ) / 2 = 1 by norm_num, ENNReal.ofReal_one] at h
   exact h
 
@@ -88,7 +88,7 @@ private theorem nonempty_midpoint_biproduct_witness :
   apply pair.nonempty_witness_biproduct
   · intro _ _ _
     obtain ⟨w⟩ := (nonempty_witness_interval_Ioo_shifted_skyscraper_iff ℚ strictMono_breaks Joo
-      zero_le_one zero_le_one (by norm_num : (0 : ℝ) < 2) (by norm_num) open_interval).mpr le_rfl
+      (ε := 1) zero_le_one (by norm_num) open_interval).mpr le_rfl
     refine ⟨w.congr (Iso.refl openObj) ?_⟩
     rw [show (0 + 2 : ℝ) / 2 = 1 by norm_num]
     exact pointObjIso
@@ -313,7 +313,7 @@ private theorem repeated_cost_eq_top (M : GradedMatching (Fin 2) Unit) :
   obtain ⟨i, hi⟩ := repeated_has_unmatched M
   have hdel : distance closedObj 0 = ⊤ :=
     distance_interval_Icc_zero ℚ strictMono_breaks ⟨closedInterval, 0⟩
-      (show (0 : ℝ) ≤ 2 by norm_num) support_closedInterval
+      support_closedInterval
   have hc : distance closedObj 0 ≤ M.cost repeatedClosed singleClosed :=
     ((M.cost_le_iff (X := repeatedClosed) (Y := singleClosed)).mp le_rfl).2.1 i hi
   rw [hdel] at hc
@@ -360,17 +360,17 @@ private theorem joint_deletion_cost :
     simp [rightBreaks]
   have hpair : distance halfOpenObj rightHalfOpenObj = 1 := by
     have h := distance_interval_Ico_Ico ℚ strictMono_breaks strictMono_rightBreaks
-      halfOpenInterval halfOpenInterval 0 (by norm_num) (by norm_num) h₀ h₁
+      halfOpenInterval halfOpenInterval 0 h₀ h₁
     norm_num [min_def] at h
     exact h
   have hdel₀ : distance halfOpenObj 0 = 1 := by
     have h := distance_interval_Ico_zero ℚ strictMono_breaks
-      ⟨halfOpenInterval, 0⟩ (by norm_num) h₀
+      ⟨halfOpenInterval, 0⟩ h₀
     norm_num at h
     exact h
   have hdel₁ : distance rightHalfOpenObj 0 = 1 := by
     have h := distance_interval_Ico_zero ℚ strictMono_rightBreaks
-      ⟨halfOpenInterval, 0⟩ (by norm_num) h₁
+      ⟨halfOpenInterval, 0⟩ h₁
     norm_num at h
     exact h
   have h := distance_biproduct_eq_matchingDistance

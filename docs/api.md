@@ -6717,7 +6717,7 @@ the real line, for strictly increasing breakpoints `p : Fin m → ℝ`, a field 
   `x ∈ U ∩ I` is an isomorphism), `finrank_sections_extension_interval_eq_one`
   (`finrank k (Φ(J)(U)) = 1` when moreover `(U ∩ I).Nonempty`), and
   `isIso_map_extension_interval` (restriction `Φ(J)(U) ⟶ Φ(J)(V)` is an isomorphism for
-  order-connected `V ≤ U` in case (a) with a common point `x ∈ V ∩ I`).
+  order-connected `V ≤ U` with `closure I ∩ U ⊆ I` and a point `x ∈ V ∩ I`).
 - **Case (b)**, `¬ (closure I ∩ U ⊆ I ∧ (U ∩ I).Nonempty)`: `isZero_sections_extension_interval`
   and `finrank_sections_extension_interval_eq_zero` (`Φ(J)(U) = 0`). Its two halves are
   `isZero_sections_extension_interval_of_inter_eq_empty` (`U ∩ I = ∅`, any open `U`) and
@@ -7886,23 +7886,27 @@ each occurrence are part of the result.
 
 ## Degree-zero band convolution of interval sheaves
 
-`TDA.Sheaf.BandIntervalDegreeZero` works over a field `k` with the derived category
-instances for the line and the band spaces. For radius `0 ≤ ε`, `outSet0 ε I` consists of
-the centres `y` where `I ∩ [y - ε, y + ε]` is nonempty and closed. For a locally closed
-order-connected `I` and an order-connected open `U`, `meetsClosed_outSet0_iff` gives
+For every real `ε`, `outSet0 ε I` consists of the centres `y` where
+`I ∩ [y - ε, y + ε]` is nonempty and closed. For a locally closed order-connected `I`
+and an order-connected open `U`, `meetsClosed_outSet0_iff` gives
 `MeetsClosed (outSet0 ε I) U ↔ MeetsClosed I (bandOpen ε U)`.
-`H0TSectionsIso_hom_map` and `H0TSectionsIso_hom_map_assoc` identify restrictions in
-degree zero with restrictions between the thickened opens.
+Over a ring `k` with derived category instances for the line and each band space `D a`,
+`H0TSectionsIso_hom_map` and `H0TSectionsIso_hom_map_assoc` identify restriction between
+nested order-connected opens in degree-zero convolution with restriction between their
+thickenings at any real radius.
 
-For the interval sheaf of `I = intervalSet p J`, `nonempty_iso_H0T_interval` identifies
-`H⁰(T_ε (Φ(interval J)[0]))` with the interval sheaf of any interval set equal to
-`outSet0 ε I`. `bandBreakpoints p ε` consists of the input breakpoints shifted by `-ε`
-and `+ε`. For nonempty output, `exists_intervalSet_outSet0` gives an interval of that
-sorted stratification, and `exists_intervalSheaf_H0T` gives the corresponding sheaf
-isomorphism. `isZero_H0T_interval` gives the zero sheaf for empty output and
+For a field `k`, an interval sheaf with support `I = intervalSet p J`, and `0 ≤ ε`,
+`nonempty_iso_H0T_interval` identifies `H⁰(T_ε (Φ(interval J)[0]))` with the interval
+sheaf of any interval set equal to `outSet0 ε I`. `bandBreakpoints p ε` consists of the input
+breakpoints shifted by `-ε` and `+ε`. For nonempty output, `exists_intervalSet_outSet0` gives
+an interval of that sorted stratification, and `exists_intervalSheaf_H0T` gives the
+corresponding sheaf isomorphism. `isZero_H0T_interval` gives the zero sheaf for empty output and
 `isConstructible_H0T_interval` gives constructibility for the shifted breakpoints in
 both cases. The zero-sheaf criterion `isConstructible_of_isZero` applies to every finite
 stratification given by strictly increasing breakpoints.
+
+The following endpoint formulas take `0 ≤ ε`. For bounded inputs, the closed interval
+formula takes `a ≤ b` and the open and half-open formulas take `a < b`.
 
 | Input | Degree-zero output | Lemma |
 | --- | --- | --- |
@@ -7925,19 +7929,19 @@ vanishing of the open unit interval output at radius `1/2`.
 ### Degree-zero radius maps
 
 `TDA.Sheaf.BandIntervalMaps` provides `H0Restr k h F`, the degree-zero map induced by
-`restr k h` at `F[0]`. For a sheaf of `k`-modules and an order-connected open `U`,
-`H0TSectionsIso_hom_restr` identifies the radius map with restriction from
-`F(bandOpen ε U)` to `F(bandOpen δ U)` for `0 ≤ δ ≤ ε`.
+`restr k h` at `F[0]`. For a ring `k`, a sheaf of `k`-modules and an order-connected
+open `U`, `H0TSectionsIso_hom_restr` identifies the radius map with restriction from
+`F(bandOpen ε U)` to `F(bandOpen δ U)` for real radii `δ ≤ ε`.
 The form `H0TSectionsIso_hom_restr_assoc` composes the equation with a map out of its target.
 
 For the interval sheaf `(extension k hp).obj (interval (orient m) J)` over a field,
-write `I = intervalSet p J`. The theorem `H0Restr_interval_ne_zero_iff` says that the
-radius map is nonzero exactly when `outSet0 ε I ∩ outSet0 δ I` is nonempty.
+write `I = intervalSet p J`. For `0 ≤ δ ≤ ε`, `H0Restr_interval_ne_zero_iff` says that
+the radius map is nonzero exactly when `outSet0 ε I ∩ outSet0 δ I` is nonempty.
 `TDA.Sheaf.BandIntervalMapsExamples` checks a radius map for a singleton and a radius map
 between disjoint nonempty half-open outputs.
 
-`H0Aug k h F` is the degree-zero augmentation from convolution of `F[0]` to `F`.
-On an order-connected open `U`, `H0TSectionsIso_hom_aug` identifies it with
+For `h : 0 ≤ ε`, `H0Aug k h F` is the degree-zero augmentation from convolution of
+`F[0]` to `F`. On an order-connected open `U`, `H0TSectionsIso_hom_aug` identifies it with
 restriction from `F(bandOpen ε U)` to `F(U)`. The form
 `H0TSectionsIso_hom_aug_assoc` composes this equation with a map out of `F(U)`.
 For an interval sheaf, `H0Aug_interval_ne_zero_iff` tests nonvanishing by the
@@ -7952,46 +7956,66 @@ with a map out of `H⁰(RG(X[0]))`.
 
 ## Cohomology of band fibres with interval coefficients
 
-Let `k` be a field, `ε ≥ 0`, and `I = intervalSet p J` for a strictly increasing
-breakpoint list `p`. The input is the interval sheaf `(extension k hp).obj (interval (orient m) J)`
-in degree zero. `windowInclusion ε y` includes the compact interval `[y - ε, y + ε]`
-into the line. `fibreCohomology k ε y F i` is the degree-`i` cohomology of the
-inverse image of `F` along that inclusion, as a sheaf on the point.
-`nonempty_iso_pullback_homology_T_fibre` and `nonempty_iso_stalk_T_fibre` identify
-it with the corresponding convolution stalk using the interval-fibration stalk formula.
+For real `ε` and `y`, `windowInclusion ε y` includes the compact interval
+`[y - ε, y + ε]` into the line. For a ring `k`, take the inverse image of the
+sheaf `F` along this inclusion, place it in degree zero, and take the derived
+pushforward along the map from the window to the point.
+`fibreCohomology k ε y F i` is the degree-`i` cohomology sheaf of this pushforward.
+The construction uses derived category instances for the window and the point.
 
-- `nonempty_iso_fibreCohomology_zero_interval` gives the coefficient module `k`
-  for `y ∈ outSet0 ε I`. `isZero_fibreCohomology_zero_interval` gives vanishing
-  for the other centres.
-- `isZero_H_one_of_germSurjective_away` proves degree-one vanishing on an
-  order-connected subset of the real line when germs lift over every open
-  avoiding a fixed point. `isZero_fibreCohomology_one_interval` applies the
-  criterion to the excluded endpoint of the interval in the window.
-- `outSet1 ε I` consists of the centres whose window contains `closure I` when
-  `I` is nonempty and open. For `a < b`, `outSet1_Ioo` gives
-  `[b - ε, a + ε]`, and `outSet1_Ioo_threshold` is the singleton
-  `{(a + b) / 2}` when `2 * ε = b - a`. The endpoint formulas for closed and
-  half-open intervals, rays, singletons and the whole line give the empty set.
-- `exists_intervalSet_outSet1` represents a nonempty output on the sorted
-  shifted breakpoint stratification. `nonempty_iso_stalk_H1T_interval` gives
-  the coefficient module `k` on this set via the degree-zero endpoint restriction.
-  `nonempty_iso_fibreCohomology_one_interval` transfers this value to the fibre.
-- `isZero_stalk_H1T_interval` gives zero stalks outside the output set.
-  `isZero_H1T_interval` gives a zero degree-one sheaf for an empty output.
-  `isZero_homology_T_single` gives vanishing outside degrees zero and one for
-  convolution of any sheaf placed in degree zero.
+For real `ε`, `outSet1 ε I` consists of the centres whose window contains `closure I`
+when `I` is nonempty and open. For `a < b`, `outSet1_Ioo` gives `[b - ε, a + ε]`,
+and `outSet1_Ioo_threshold` gives the singleton `{(a + b) / 2}` when `2 * ε = b - a`.
+The endpoint formulas for nonempty bounded closed and half-open intervals, rays,
+singletons and the whole line give the empty set. For strictly increasing breakpoints
+`p` and `I = intervalSet p J`, `exists_intervalSet_outSet1` realizes a nonempty output
+on the sorted shifted breakpoint stratification at `0 ≤ ε`.
 
-- `nonempty_iso_H1T_interval` identifies the degree-one sheaf with the interval sheaf of
-  any supplied realization of `outSet1 ε I`. `exists_intervalSheaf_H1T` gives the
-  realization and isomorphism on the sorted shifted breakpoints for a nonempty output.
-  On the one-breakpoint basis, the endpoint cokernel restricts by isomorphisms between opens
-  that meet the closed output interval. The representative-point lemma
-  `exists_mem_inter_subset` chooses a point of a basic open that equals every breakpoint
-  in the open.
-- `isConstructible_H1T_interval` gives degree-one constructibility on `bandBreakpoints p ε`.
-  `hasConstructibleCohomology_T_interval` gives constructibility in every degree on the
-  sorted shifted breakpoints. `hasConstructibleCohomology_T` applies to every sheaf
-  constructible for `breakpoints p` placed in degree zero, by finite interval decomposition.
+Over a ring, `isZero_H_one_of_germSurjective_away` gives degree-one vanishing for the
+derived pushforward of a sheaf placed in degree zero from an order-connected subset
+of the line to a point. It uses derived category instances for the subset and the
+point and surjective germs on opens avoiding a fixed point.
+Over a field `k`, for the interval sheaf `(extension k hp).obj (interval (orient m) J)`,
+`isZero_fibreCohomology_one_interval` gives vanishing at centres outside `outSet1 ε I`
+at any real radius. It uses derived category instances for the window and the point.
+
+Over a field, the following results also use derived category instances for the line
+and each band space `D a`, in addition to the window and point instances.
+
+- For an arbitrary sheaf `F` and real `ε`, `nonempty_iso_pullback_homology_T_fibre`
+  identifies the pullback of degree-`i` convolution cohomology of `F[0]` to `y`
+  with `fibreCohomology k ε y F i`. `nonempty_iso_stalk_T_fibre` identifies the
+  convolution stalk at `y` with the stalk of that fibre cohomology sheaf at the point.
+- At `0 ≤ ε`, `nonempty_iso_fibreCohomology_zero_interval` gives the stalk module `k`
+  at the point for `y ∈ outSet0 ε I`. `isZero_fibreCohomology_zero_interval` gives
+  vanishing of the fibre cohomology sheaf for the other centres.
+- At any real `ε`, `isZero_stalk_H1T_interval` gives zero degree-one convolution
+  stalks outside `outSet1 ε I`.
+
+The following results over a field use instances for the line, every band space `D a`,
+the point and every closed window `[u,v]`.
+
+- For any sheaf placed in degree zero and any real radius, `isZero_homology_T_single`
+  gives vanishing outside cohomological degrees zero and one.
+- At `0 ≤ ε`, `isZero_H1T_interval` gives a zero degree-one sheaf for an empty output.
+  At centres in `outSet1 ε I`, `nonempty_iso_stalk_H1T_interval` identifies the stalk
+  with `k` via the degree-zero endpoint restriction.
+  `nonempty_iso_fibreCohomology_one_interval` identifies the fibre stalk module with
+  `k` at the same centres.
+- At `0 ≤ ε`, `nonempty_iso_H1T_interval` identifies the degree-one sheaf with the
+  interval sheaf of any supplied realization of `outSet1 ε I`.
+  `exists_intervalSheaf_H1T` gives the realization and isomorphism on the sorted
+  shifted breakpoints for a nonempty output.
+- At `0 ≤ ε`, `isConstructible_H1T_interval` gives degree-one constructibility on
+  `bandBreakpoints p ε`. `hasConstructibleCohomology_T_interval` gives constructibility
+  in every degree on the sorted shifted breakpoints. `hasConstructibleCohomology_T`
+  gives the same constructibility for any sheaf that is constructible for
+  `breakpoints p` and is placed in degree zero.
+
+On the one-breakpoint basis, the endpoint cokernel restricts by isomorphisms between
+opens that meet the closed output interval. The representative-point lemma
+`exists_mem_inter_subset` chooses a point of a basic open equal to every breakpoint
+in the open.
 
 ## Derived convolution of real interval sheaves
 
@@ -8006,9 +8030,11 @@ finite interval decomposition of a constructible sheaf, retaining multiplicities
 
 `nonempty_iso_T_interval_zero` and `nonempty_iso_T_interval_one` identify the derived
 object with the sheaf of any supplied realization of the respective output set,
-placed in its output degree. `exists_intervalSheaf_T` supplies a realization on the
-sorted shifted breakpoints when an output set is nonempty, and `isZero_T_interval`
-gives the zero object if both output sets are empty.
+placed in its output degree. For a finite strata interval on strictly increasing breakpoints
+and a nonnegative radius, `interval_output_nonempty` gives a nonempty output in degree zero
+or one.
+`exists_intervalSheaf_T` uses this guarantee to select an output interval on the
+sorted shifted breakpoints and identify its placed sheaf with the convolution.
 
 The endpoint corollaries give an interval on the sorted shifted breakpoints, its
 support, and an isomorphism in `D⁺` with the interval sheaf placed in the given degree.
@@ -8799,11 +8825,18 @@ applies the bound to the graded barcodes of two bounded constructible complexes 
 chosen finite stratifications.
 
 The costs use the actual cohomological degrees and interval supports through the band distance.
-For an open interval `(a, b)` in degree zero, `nonempty_iso_T_interval_Ioo_shifted_skyscraper`
-identifies its convolution at radius `(b - a) / 2` with the midpoint skyscraper in degree one.
-`nonempty_witness_interval_Ioo_shifted_skyscraper_iff` gives a witness to that object exactly
-from radius `(b - a) / 2` onward.
-`distance_interval_Ioo_shifted_skyscraper` gives that pair cost.
+`intervalSet_nonempty` supplies a point of any finite strata interval for strictly increasing
+breakpoints. A support equality with a bounded open or half-open interval supplies strict
+endpoint order. A support equality with a closed interval supplies weak endpoint order.
+
+Given `intervalSet p J = Set.Ioo a b` and `2 * ε = b - a`,
+`nonempty_iso_T_interval_Ioo_shifted_skyscraper` identifies the radius-`ε`
+convolution of the degree-zero interval sheaf with the midpoint skyscraper in degree one.
+For an independent witness radius `δ` with `0 ≤ δ`,
+`nonempty_witness_interval_Ioo_shifted_skyscraper_iff` gives a witness between the
+interval sheaf in degree zero and the midpoint skyscraper in degree one exactly
+when `ε ≤ δ`. `distance_interval_Ioo_shifted_skyscraper` gives that pair cost as
+`ENNReal.ofReal ε`.
 `nonempty_iso_skyscraperSheaf_interval` identifies a singleton interval sheaf with its
 skyscraper sheaf. `distance_singleFunctor_skyscraper_zero` gives infinite deletion cost
 for a skyscraper in any degree. An occurrence with infinite deletion cost must have a

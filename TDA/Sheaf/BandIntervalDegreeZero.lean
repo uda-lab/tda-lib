@@ -97,7 +97,7 @@ private theorem mem_bandOpen_window {ε : ℝ} {U : Opens realLine} {x : ℝ} :
 
 /-- Sections on an order-connected open are governed by the same nonempty relative closedness
 test for the output set as sections on the thickened open are for the input interval. -/
-theorem meetsClosed_outSet0_iff {ε : ℝ} (_hε : 0 ≤ ε) {I : Set ℝ}
+theorem meetsClosed_outSet0_iff {ε : ℝ} {I : Set ℝ}
     (hI : I.OrdConnected) (hclosed : IsLocallyClosed I)
     {U : Opens realLine} (hU : (U : Set ℝ).OrdConnected) :
     MeetsClosed (outSet0 ε I) U ↔ MeetsClosed I (bandOpen ε U) := by
@@ -400,15 +400,17 @@ section Sheaf
 
 open DerivedCategory ZeroObject
 
-variable {k : Type} [Field k] [HasDerivedCategory (realLine.Sheaf (ModuleCat k))]
-  [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat k))]
-
 local notation "H₀[" k "," ε "]" =>
   (Plus.singleFunctor _ 0 ⋙ T k ε ⋙ Plus.homologyFunctor _ 0)
 
+section SectionMaps
+
+variable {k : Type} [Ring k] [HasDerivedCategory (realLine.Sheaf (ModuleCat k))]
+  [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat k))]
+
 /-- The degree-zero section isomorphisms commute with restriction of order-connected opens. -/
 @[reassoc]
-theorem H0TSectionsIso_hom_map {ε : ℝ} (_hε : 0 ≤ ε) (F : realLine.Sheaf (ModuleCat k))
+theorem H0TSectionsIso_hom_map {ε : ℝ} (F : realLine.Sheaf (ModuleCat k))
     {V U : Opens realLine} (h : V ≤ U) (hV : (V : Set ℝ).OrdConnected)
     (hU : (U : Set ℝ).OrdConnected) :
     ((H₀[k, ε]).obj F).presheaf.map (homOfLE h).op ≫ (H0TSectionsIso k ε F V hV).hom =
@@ -422,6 +424,11 @@ theorem H0TSectionsIso_hom_map {ε : ℝ} (_hε : 0 ≤ ε) (F : realLine.Sheaf 
       simpa only [Category.assoc] using congrArg
         (fun f => f ≫ (thickeningSectionsIso k ε F V hV).hom) (e.naturality (homOfLE h).op)
     _ = _ := by rw [thickeningSectionsIso_hom_map, Category.assoc]
+
+end SectionMaps
+
+variable {k : Type} [Field k] [HasDerivedCategory (realLine.Sheaf (ModuleCat k))]
+  [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat k))]
 
 variable {m : ℕ} {p : Fin m → ℝ} (hp : StrictMono p) (J : FiniteInterval (2 * m + 1))
   {ε : ℝ} (hε : 0 ≤ ε)
@@ -438,7 +445,7 @@ theorem nonempty_iso_H0T_interval {n : ℕ} {q : Fin n → ℝ} (hq : StrictMono
       (extension k hq).obj (interval (orient n) K)) := by
   have good {U : Opens realLine} (hU : (U : Set ℝ).OrdConnected) :
       MeetsClosed (intervalSet q K) U ↔ MeetsClosed (intervalSet p J) (bandOpen ε U) :=
-    hK.symm ▸ meetsClosed_outSet0_iff hε (ordConnected_intervalSet hp J)
+    hK.symm ▸ meetsClosed_outSet0_iff (ordConnected_intervalSet hp J)
       (isLocallyClosed_intervalSet hp J) hU
   refine nonempty_iso_extension_interval_of_sections hq _ K ?_ ?_ ?_
   · intro U hU h
@@ -456,10 +463,10 @@ theorem nonempty_iso_H0T_interval {n : ℕ} {q : Fin n → ℝ} (hq : StrictMono
     have hu' := (good hU.2.1).1 hu
     obtain ⟨x, hx, hxI⟩ := hv'.2
     have := isIso_map_extension_interval k hp J (bandOpen_mono_right ε h)
-      (ordConnected_bandOpen ε hV.2.1) (ordConnected_bandOpen ε hU.2.1) hv'.1 hu'.1 hx hxI
+      (ordConnected_bandOpen ε hV.2.1) (ordConnected_bandOpen ε hU.2.1) hu'.1 hx hxI
     have hcomp : IsIso (((H₀[k, ε]).obj (ISh[k, hp, J])).presheaf.map (homOfLE h).op ≫
         (H0TSectionsIso k ε (ISh[k, hp, J]) V hV.2.1).hom) := by
-      rw [H0TSectionsIso_hom_map hε (ISh[k, hp, J]) h hV.2.1 hU.2.1]
+      rw [H0TSectionsIso_hom_map (ISh[k, hp, J]) h hV.2.1 hU.2.1]
       infer_instance
     exact IsIso.of_isIso_comp_right _ (H0TSectionsIso k ε (ISh[k, hp, J]) V hV.2.1).hom
 
@@ -481,7 +488,7 @@ theorem isZero_H0T_interval (he : outSet0 ε (intervalSet p J) = ∅) :
     TopCat.Sheaf.isIso_iff_isIso_basis (isBasis_range_basicOpen (breakpoints p)) (fun U => by
       have hn : ¬ MeetsClosed (outSet0 ε (intervalSet p J)) U.1 := by simp [he, MeetsClosed]
       have hz := isZero_sections_extension_interval k hp J (ordConnected_bandOpen ε U.2.2.1)
-        (mt (meetsClosed_outSet0_iff hε (ordConnected_intervalSet hp J)
+        (mt (meetsClosed_outSet0_iff (ordConnected_intervalSet hp J)
           (isLocallyClosed_intervalSet hp J) U.2.2.1).2 hn)
       exact (hz.of_iso (H0TSectionsIso k ε (ISh[k, hp, J]) U.1 U.2.2.1)).isIso
         ((sheafToPresheaf _ _ ⋙ (evaluation _ _).obj (op U.1)).map_isZero (isZero_zero _)) _)

@@ -44,7 +44,7 @@ theorem outSet0_eq_empty_of_outSet1_nonempty {ε : ℝ} (hε : 0 ≤ ε) {I : Se
     (hI : I.OrdConnected) (h₁ : (outSet1 ε I).Nonempty) : outSet0 ε I = ∅ := by
   obtain ⟨y, hy⟩ := h₁
   obtain ⟨a, b, hab, rfl⟩ := exists_eq_Ioo_of_mem_outSet1 hI hy
-  rw [outSet1_Ioo hε hab] at hy
+  rw [outSet1_Ioo hab] at hy
   rw [outSet0_Ioo hε hab, Set.Ioo_eq_empty_of_le (show b - ε ≤ a + ε from hy.1.trans hy.2)]
 
 private theorem mem_breakpoints_of_excluded_endpoint (hp : StrictMono p)
@@ -93,7 +93,7 @@ theorem exists_intervalSet_outSet1 (hp : StrictMono p) (J : FiniteInterval (2 * 
   obtain ⟨r, hr⟩ : ∃ r, q r = p i + ε := mem_breakpoints.mp (by
     rw [breakpoints_sortedBreakpoints]
     exact Finset.mem_union_right _ (Finset.mem_image_of_mem (· + ε) ha))
-  rw [hJ, outSet1_Ioo hε hab] at hy ⊢
+  rw [hJ, outSet1_Ioo hab] at hy ⊢
   have hlr : l ≤ r := hq.le_iff_le.mp (by rw [hl, hr]; exact hy.1.trans hy.2)
   let K : FiniteInterval (2 * (bandBreakpoints p ε).card + 1) :=
     ⟨2 * l.val + 1, 2 * r.val + 2, by have := Fin.le_def.mp hlr; omega,
@@ -453,7 +453,7 @@ theorem nonempty_iso_stalk_H1T_interval (hp : StrictMono p) (J : FiniteInterval 
       intervalSet_eq_Ioo hp (J := openSegment hij) rfl rfl]
   subst J
   have hwin : y ∈ Set.Icc (p j - ε) (p i + ε) := by
-    simpa only [hJ, outSet1_Ioo hε (hp hij)] using hy
+    simpa only [hJ, outSet1_Ioo (hp hij)] using hy
   let A := closedSegment hij
   let L := endpoint i
   let R := endpoint j
@@ -468,7 +468,7 @@ theorem nonempty_iso_stalk_H1T_interval (hp : StrictMono p) (J : FiniteInterval 
   have hSES : (S.map E).ShortExact := (endpointSequence_shortExact (k := k) hij).map_of_exact E
   obtain ⟨δ, hδ, ⟨hC⟩⟩ := exists_H1T_isCokernel ε hSES (by
     apply isZero_H1T_interval hp A hε
-    rw [ha, outSet1_Icc hε (hp hij).le])
+    rw [ha, outSet1_Icc (hp hij).le])
   have houtA : outSet0 ε (intervalSet p A) = Set.Icc (p i - ε) (p j + ε) := by
     rw [ha, outSet0_Icc hε (hp hij).le]
   have houtL : outSet0 ε (intervalSet p L) = Set.Icc (p i - ε) (p i + ε) := by
@@ -635,7 +635,7 @@ private theorem isIso_section_restriction_biprod {A B : realLine.Sheaf (ModuleCa
 omit [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
   [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat k))] in
 private theorem isIso_H0T_restriction_of_mem (hp : StrictMono p)
-    (J : FiniteInterval (2 * m + 1)) {ε : ℝ} (hε : 0 ≤ ε)
+    (J : FiniteInterval (2 * m + 1)) {ε : ℝ}
     (hc : IsClosed (intervalSet p J)) {V U : Opens realLine}
     (h : V ≤ U) (hV : (V : Set ℝ).OrdConnected) (hU : (U : Set ℝ).OrdConnected)
     {x : ℝ} (hx : x ∈ (V : Set ℝ) ∩ outSet0 ε (intervalSet p J)) :
@@ -650,10 +650,10 @@ private theorem isIso_H0T_restriction_of_mem (hp : StrictMono p)
   have hclosed {W : Opens realLine} : closure (intervalSet p J) ∩ W ⊆ intervalSet p J :=
     fun _ hz => hc.closure_eq ▸ hz.1
   have := isIso_map_extension_interval k hp J (bandOpen_mono_right ε h)
-    (ordConnected_bandOpen ε hV) (ordConnected_bandOpen ε hU) hclosed hclosed hzV hzI
+    (ordConnected_bandOpen ε hV) (ordConnected_bandOpen ε hU) hclosed hzV hzI
   have hi : IsIso (((H[k,ε,0]).obj F).presheaf.map (homOfLE h).op ≫
       (H0TSectionsIso k ε F V hV).hom) := by
-    rw [H0TSectionsIso_hom_map hε F h hV hU]
+    rw [H0TSectionsIso_hom_map F h hV hU]
     infer_instance
   exact IsIso.of_isIso_comp_right _ (H0TSectionsIso k ε F V hV).hom
 
@@ -688,12 +688,12 @@ private theorem nonempty_iso_H1T_interval_shifted (hp : StrictMono p)
   have hl : intervalSet p (endpoint i) = {p i} := intervalSet_eq_singleton hp rfl rfl
   have hr : intervalSet p (endpoint j) = {p j} := intervalSet_eq_singleton hp rfl rfl
   have hclosed : IsClosed (intervalSet q K) := by
-    rw [hK, hJ, outSet1_Ioo hε (hp hij)]
+    rw [hK, hJ, outSet1_Ioo (hp hij)]
     exact isClosed_Icc
   have hSES : (S.map E).ShortExact := (endpointSequence_shortExact (k := k) hij).map_of_exact E
   obtain ⟨δ, hδ, ⟨hc⟩⟩ := exists_H1T_isCokernel ε hSES (by
     apply isZero_H1T_interval hp (closedSegment hij) hε
-    rw [ha, outSet1_Icc hε (hp hij).le])
+    rw [ha, outSet1_Icc (hp hij).le])
   have := preservesBinaryBiproducts_of_preservesBiproducts E
   have := preservesBinaryBiproducts_of_preservesBiproducts H₀
   let e : B ≅ L ⊞ R := H₀.mapIso (E.mapBiprod _ _) ≪≫ H₀.mapBiprod _ _
@@ -744,12 +744,12 @@ private theorem nonempty_iso_H1T_interval_shifted (hp : StrictMono p)
   · intro U hU h
     obtain ⟨x, hx, hg, hmem, _⟩ := sectionsAt hU
     have hz : IsZero (F.presheaf.stalk x) :=
-      isZero_stalk_H1T_interval hp _ hε (fun hx => h (hmem.mpr (hK.symm ▸ hx)))
+      isZero_stalk_H1T_interval hp _ (fun hx => h (hmem.mpr (hK.symm ▸ hx)))
     exact hz.of_iso (asIso (F.presheaf.germ U x hx))
   · intro V U h hV hU hv hu
     obtain ⟨x, hx, hxK⟩ := hv.2
     have hwin : x ∈ Set.Icc (p j - ε) (p i + ε) := by
-      rw [show intervalSet q K = _ from hK, hJ, outSet1_Ioo hε (hp hij)] at hxK
+      rw [show intervalSet q K = _ from hK, hJ, outSet1_Ioo (hp hij)] at hxK
       exact hxK
     have hL : x ∈ outSet0 ε (intervalSet p (endpoint i)) := by
       rw [hl, outSet0_singleton hε]
@@ -757,9 +757,9 @@ private theorem nonempty_iso_H1T_interval_shifted (hp : StrictMono p)
     have hR : x ∈ outSet0 ε (intervalSet p (endpoint j)) := by
       rw [hr, outSet0_singleton hε]
       exact ⟨hwin.1, by linarith [hwin.2, hp hij]⟩
-    have := isIso_H0T_restriction_of_mem (k := k) hp (endpoint i) hε (hl.symm ▸ isClosed_singleton)
+    have := isIso_H0T_restriction_of_mem (k := k) hp (endpoint i) (hl.symm ▸ isClosed_singleton)
       h hV.2.1 hU.2.1 ⟨hx, hL⟩
-    have := isIso_H0T_restriction_of_mem (k := k) hp (endpoint j) hε (hr.symm ▸ isClosed_singleton)
+    have := isIso_H0T_restriction_of_mem (k := k) hp (endpoint j) (hr.symm ▸ isClosed_singleton)
       h hV.2.1 hU.2.1 ⟨hx, hR⟩
     -- Restriction on the endpoint pair induces a surjection on its one-dimensional quotient.
     have hi := isIso_section_restriction_biprod (A := L) (B := R) h
@@ -830,7 +830,7 @@ theorem nonempty_iso_H1T_interval (hp : StrictMono p) (J : FiniteInterval (2 * m
     (fun {_ _} _ hV hU hv hu => by
       obtain ⟨x, hx, hxI⟩ := (good.mp hv).2
       exact isIso_map_extension_interval k h L _ hV.2.1 hU.2.1
-        (good.mp hv).1 (good.mp hu).1 hx hxI)
+        (good.mp hu).1 hx hxI)
   exact ⟨e ≪≫ e'⟩
 
 /-- Degree-one convolution of an interval sheaf is constructible for the shifted breakpoints. -/
@@ -860,7 +860,7 @@ theorem hasConstructibleCohomology_T_interval (hp : StrictMono p)
   · rw [breakpoints_sortedBreakpoints]
     exact isConstructible_H1T_interval hp J hε
   exact isConstructible_of_isZero k (strictMono_sortedBreakpoints _)
-    (isZero_homology_T_single ε hε _ d (by omega))
+    (isZero_homology_T_single ε _ d (by omega))
 
 /-- Convolution of a constructible sheaf placed in degree zero has constructible cohomology
 for the shifted breakpoints. -/
@@ -896,7 +896,7 @@ theorem nonempty_iso_fibreCohomology_one_interval (hp : StrictMono p)
     Nonempty ((fibreCohomology k ε y ((extension k hp).obj (interval _ J)) 1).presheaf.stalk
       (PUnit.unit : pt) ≅ ModuleCat.of k k) := by
   obtain ⟨e⟩ := nonempty_iso_stalk_H1T_interval (k := k) hp J hε hy
-  obtain ⟨ey⟩ := nonempty_iso_stalk_T_fibre (y := y) hε
+  obtain ⟨ey⟩ := nonempty_iso_stalk_T_fibre (y := y)
     ((extension k hp).obj (interval _ J)) 1
   exact ⟨ey.symm ≪≫ e⟩
 
@@ -998,7 +998,7 @@ theorem aug_interval_Ioo_threshold_ne_zero (hp : StrictMono p)
     (hab : a < b) (h : 2 * ε = b - a) (hJ : intervalSet p J = Set.Ioo a b) :
     (aug k hε).app ((Plus.singleFunctor _ 0).obj ((extension k hp).obj (interval _ J))) ≠ 0 := by
   have hout : (outSet1 ε (intervalSet p J)).Nonempty := by
-    rw [hJ, outSet1_Ioo_threshold hε hab h]
+    rw [hJ, outSet1_Ioo_threshold hab h]
     exact Set.singleton_nonempty _
   obtain ⟨i, j, hij, hends⟩ := exists_open_endpoints hp J hout
   have he := hends.symm.trans hJ

@@ -307,7 +307,7 @@ private theorem exists_iso_rawOutput (hp : StrictMono p) (J : GradedInterval m)
       simpa only [degreeJump, ite_eq_left h] using transport e
     · have ht : outSet1 r (intervalSet p J) = Set.Icc (b - r) (a + r) := by
         rw [hJ]
-        exact outSet1_Ioo hr hab
+        exact outSet1_Ioo hab
       obtain ⟨L, hL⟩ := exists_intervalSet_outSet1 hp J hr
         (ht.symm ▸ Set.nonempty_Icc.mpr (by linarith))
       obtain ⟨e⟩ := nonempty_iso_T_interval_one (k := k) hp J hr hq L hL
@@ -571,7 +571,7 @@ private theorem map_icc_ioo_ne_zero {m n : ℕ} {p : Fin m → ℝ} {q : Fin n �
   let Y := (GradedInterval.mk K d).obj k hq
   let V := (GradedInterval.mk U d).obj k hv
   have hout : intervalSet p J = outSet1 r (intervalSet v U) := by
-    rw [hJ, hU, outSet1_Ioo hr hlen, add_sub_cancel_right, sub_add_cancel]
+    rw [hJ, hU, outSet1_Ioo hlen, add_sub_cancel_right, sub_add_cancel]
   obtain ⟨i⟩ := nonempty_iso_T_interval_one (k := k) hv U hr hp J hout
   let j : (T k r).obj V ≅ (GradedInterval.mk J (d+1)).obj k hp :=
     (T k r).mapIso (((Plus.singleFunctors Sh).shiftIso (-d) d 0 (by omega)).app _).symm ≪≫
@@ -584,13 +584,13 @@ private theorem map_icc_ioo_ne_zero {m n : ℕ} {p : Fin m → ℝ} {q : Fin n �
     apply (E.nonempty_witness_iff_totalPairCost_le k hv hq
       ⟨U,d⟩ ⟨K,d⟩ G hU hK hr).mpr
     rw [← E.distance_eq_totalPairCost k hv hq ⟨U,d⟩ ⟨K,d⟩ G hU hK,
-      distance_interval_Ioo_Ioo k hv hq U K d hlen hce hU hK]
+      distance_interval_Ioo_Ioo k hv hq U K d hU hK]
     exact ENNReal.ofReal_le_ofReal hcost
   obtain ⟨w⟩ := hw
   obtain ⟨L, hL, ⟨iY⟩⟩ := G.exists_iso_normalized k hq ⟨K,d⟩ hK hs hjump
   have hY : distance ((T k s).obj Y) 0 = ⊤ :=
     (distance_congr iY (Iso.refl _)).trans (distance_interval_Icc_zero k _
-      ⟨L, G.effectiveDegree d⟩ (show e-s ≤ c+s by linarith) hL)
+      ⟨L, G.effectiveDegree d⟩ hL)
   have hwne := map_forward_ne_zero hs w hY
   let g := j.inv ≫ w.hom
   have hg : (T k s).map g ≠ 0 := by
@@ -643,13 +643,13 @@ private theorem map_ioo_ioo_ne_zero {m n : ℕ} {p : Fin m → ℝ} {q : Fin n �
     apply (E.nonempty_witness_iff_totalPairCost_le k hv hq
       ⟨U,d⟩ ⟨K,d⟩ G hU hK ht).mpr
     rw [← E.distance_eq_totalPairCost k hv hq ⟨U,d⟩ ⟨K,d⟩ G hU hK,
-      distance_interval_Ioo_Ioo k hv hq U K d hlen hce hU hK]
+      distance_interval_Ioo_Ioo k hv hq U K d hU hK]
     exact ENNReal.ofReal_le_ofReal hcost
   obtain ⟨w⟩ := hw
   obtain ⟨L, hL, ⟨iY⟩⟩ := G.exists_iso_normalized k hq ⟨K,d⟩ hK hs hjump
   have hY : distance ((T k s).obj Y) 0 = ⊤ :=
     (distance_congr iY (Iso.refl _)).trans (distance_interval_Icc_zero k _
-      ⟨L, G.effectiveDegree d⟩ (show e-s ≤ c+s by linarith) hL)
+      ⟨L, G.effectiveDegree d⟩ hL)
   have hwne := map_forward_ne_zero hs w hY
   let g := j.inv ≫ w.hom
   have hg : (T k s).map g ≠ 0 := by

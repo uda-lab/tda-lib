@@ -1,4 +1,4 @@
-import TDA.Sheaf.RealIntervalSections
+import TDA.Sheaf
 import TDA.Sheaf.BandThickeningExamples
 import TDA.Sheaf.ClientExamples
 
@@ -116,7 +116,7 @@ theorem isIso_Jco_restrict :
     IsIso (sheafJco.presheaf.map (homOfLE (show ioo (-1) (1 / 2) ≤ ioo (-1) 1 from
       fun _ hx => ⟨hx.1, hx.2.trans (by norm_num)⟩)).op) :=
   isIso_map_extension_interval ℚ q2_strictMono Jco _ (ordConnected_ioo _ _) (ordConnected_ioo _ _)
-    (closure_Jco_inter_subset (by norm_num)) (closure_Jco_inter_subset le_rfl)
+    (closure_Jco_inter_subset le_rfl)
     (x := 0) (mem_ioo.2 ⟨by norm_num, by norm_num⟩) (by simp [intervalSet_q2_Jco])
 
 /-! ### The open interval sheaf of `(0, 1)` -/

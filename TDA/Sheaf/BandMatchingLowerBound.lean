@@ -203,12 +203,12 @@ private theorem IntervalModel.generator_ne_zero (A : IntervalModel) {U : Opens r
     (hU : (U : Set ℝ).OrdConnected) (hwin : U ≤ A.endpoints.openWindow)
     {x : ℝ} (hx : x ∈ U) (hA : x ∈ A.endpoints.support) :
     A.generator (k := k) hwin ≠ 0 := by
-  have hg (V : Opens realLine) (hV : V ≤ A.endpoints.openWindow) :
-      closure (intervalSet A.p A.interval) ∩ V ⊆ intervalSet A.p A.interval := by
+  have hg : closure (intervalSet A.p A.interval) ∩ A.endpoints.openWindow ⊆
+      intervalSet A.p A.interval := by
     rw [A.support_eq]
-    exact A.endpoints.closure_inter_openWindow_subset hV
+    exact A.endpoints.closure_inter_openWindow_subset le_rfl
   have hi := isIso_map_extension_interval k A.hp A.interval hwin hU
-    A.endpoints.ordConnected_openWindow (hg U hwin) (hg _ le_rfl) hx (A.support_eq ▸ hA)
+    A.endpoints.ordConnected_openWindow hg hx (A.support_eq ▸ hA)
   exact fun hz => A.windowGenerator.property
     ((asIso (ISh[A].presheaf.map (homOfLE hwin).op)).toLinearEquiv.map_eq_zero_iff.mp hz)
 

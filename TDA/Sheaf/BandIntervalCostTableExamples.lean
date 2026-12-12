@@ -1,4 +1,4 @@
-import TDA.Sheaf.BandIntervalCostTable
+import TDA.Sheaf
 
 /-!
 # Numeric interval costs over the rationals
@@ -41,21 +41,21 @@ private theorem support_Ioo : intervalSet breaks Ioo = Set.Ioo 0 2 := by
   simp [breaks]
 
 example : distance ((GradedInterval.mk Ico (-2)).obj ℚ mono_breaks) 0 = 1 := by
-  rw [distance_interval_Ico_zero ℚ mono_breaks _ ends_lt support_Ico]
+  rw [distance_interval_Ico_zero ℚ mono_breaks _ support_Ico]
   norm_num
 
 example : Nonempty (Witness ℚ (zero_le_one : (0 : ℝ) ≤ 1)
     ((GradedInterval.mk Ico (-2)).obj ℚ mono_breaks) 0) := by
   exact nonempty_witness_interval_Ico_zero_iff ℚ mono_breaks ⟨Ico, -2⟩
-    ends_lt support_Ico zero_le_one |>.mpr (by norm_num)
+    support_Ico zero_le_one |>.mpr (by norm_num)
 
 example : distance ((GradedInterval.mk Ioo (-2)).obj ℚ mono_breaks) 0 = ⊤ :=
-  distance_interval_Ioo_zero ℚ mono_breaks _ ends_lt support_Ioo
+  distance_interval_Ioo_zero ℚ mono_breaks _ support_Ioo
 
 example : distance ((GradedInterval.mk Ioo 2).obj ℚ mono_breaks)
     ((GradedInterval.mk Icc 3).obj ℚ mono_breaks) = 2 := by
   have h := distance_interval_Ioo_Icc_succ ℚ mono_breaks mono_breaks Ioo Icc 2
-    ends_lt ends_lt.le support_Ioo support_Icc
+    support_Ioo support_Icc
   norm_num at h ⊢
   exact h
 
@@ -72,10 +72,13 @@ private theorem support_point : intervalSet breaks point = Set.Icc 0 0 := by
   rw [intervalSet_eq_singleton mono_breaks (i := 0) rfl rfl, Set.Icc_self]
   simp [breaks]
 
+example : distance ((GradedInterval.mk point 0).obj ℚ mono_breaks) 0 = ⊤ :=
+  distance_interval_Icc_zero ℚ mono_breaks ⟨point, 0⟩ support_point
+
 example : distance ((GradedInterval.mk Icc (-3)).obj ℚ mono_breaks)
     ((GradedInterval.mk point (-3)).obj ℚ mono_breaks) = 2 := by
   have h := distance_interval_Icc_Icc ℚ mono_breaks mono_breaks Icc point (-3)
-    ends_lt.le le_rfl support_Icc support_point
+    support_Icc support_point
   norm_num at h ⊢
   exact h
 
@@ -106,7 +109,7 @@ private theorem support_Ioc : intervalSet breaks Ioc = Set.Ioc 0 2 := by
 example : distance ((GradedInterval.mk Ico 0).obj ℚ mono_breaks)
     ((GradedInterval.mk Ioc 0).obj ℚ mono_breaks) = 1 := by
   have h := distance_interval_Ico_Ioc ℚ mono_breaks mono_breaks Ico Ioc 0
-    ends_lt ends_lt support_Ico support_Ioc
+    support_Ico support_Ioc
   norm_num at h
   simpa only [sup_idem] using h
 
@@ -137,7 +140,7 @@ example : distance ((GradedInterval.mk Ico 0).obj ℚ mono_breaks)
       1 := by
   have h : (0 : ℝ) < 3 := by norm_num
   rw [distance_interval_Ico_Ico ℚ mono_breaks (mono_movedBreaks h) Ico Ico 0
-    ends_lt h support_Ico (moved_Ico h)]
+    support_Ico (moved_Ico h)]
   norm_num [min_def]
 
 example : distance ((GradedInterval.mk Ioc 0).obj ℚ mono_breaks)
@@ -145,7 +148,7 @@ example : distance ((GradedInterval.mk Ioc 0).obj ℚ mono_breaks)
       1 := by
   have h : (4 : ℝ) < 6 := by norm_num
   rw [distance_interval_Ioc_Ioc ℚ mono_breaks (mono_movedBreaks h) Ioc Ioc 0
-    ends_lt h support_Ioc (moved_Ioc h)]
+    support_Ioc (moved_Ioc h)]
   norm_num [min_def]
 
 example : distance ((GradedInterval.mk Ico 0).obj ℚ mono_breaks)
@@ -153,7 +156,7 @@ example : distance ((GradedInterval.mk Ico 0).obj ℚ mono_breaks)
       1 := by
   have h : (1 : ℝ) < 3 := by norm_num
   rw [distance_interval_Ico_Ico ℚ mono_breaks (mono_movedBreaks h) Ico Ico 0
-    ends_lt h support_Ico (moved_Ico h)]
+    support_Ico (moved_Ico h)]
   norm_num
 
 example : distance ((GradedInterval.mk Ioo 1).obj ℚ mono_breaks)
@@ -161,7 +164,7 @@ example : distance ((GradedInterval.mk Ioo 1).obj ℚ mono_breaks)
       4 := by
   have h : (4 : ℝ) < 6 := by norm_num
   rw [distance_interval_Ioo_Ioo ℚ mono_breaks (mono_movedBreaks h) Ioo Ioo 1
-    ends_lt h support_Ioo (moved_Ioo h)]
+    support_Ioo (moved_Ioo h)]
   norm_num
 
 example : distance ((GradedInterval.mk Ioo 2).obj ℚ mono_breaks)
