@@ -82,8 +82,9 @@ head, the base moved, the head is a fork, the push is not a single-parent squash
 one merged develop pull request, or anything is malformed or the evaluator errs.
 `scripts/lib/develop-push-reuse.py` implements this. Its workflow mode is `enforce`, set
 after five develop pushes' `shadow` decisions (nothing skipped) agreed with their full-gate
-results; return to `shadow` if a decision is ever found wrong. Do not extend the reuse to
-other events or branches, widen token permissions, or use pull request build outputs.
+results. A reused push has no full-gate result of its own, so return to `shadow` if a later
+pull request gate or an audit shows that a reused push would have failed. Do not extend the
+reuse to other events or branches, widen token permissions, or use pull request build outputs.
 
 Run applicable local checks and the mandatory pre-push gate.
 
