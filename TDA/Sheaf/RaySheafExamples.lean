@@ -74,7 +74,7 @@ noncomputable def pointModule : PModule.{0,0,0} k ℝ where
     by_cases h : t = 0
     · simp [pointMap, h]
     · have hx : (x : k) = 0 := by
-        simpa only [pointFiber, h, if_false, Submodule.mem_bot] using x.property
+        simpa only [pointFiber, ite_eq_right h, Submodule.mem_bot] using x.property
       simp [pointMap, h, hx]
   map_comp {s t r} f g := by
     classical

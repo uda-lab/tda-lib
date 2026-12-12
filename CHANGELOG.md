@@ -2210,11 +2210,12 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   `adjunction` (`adjunction_unit`, `adjunction_counit`, `adjunction_homEquiv_apply`,
   `adjunction_homEquiv_symm_apply`), `BFullyFaithful`, `B_full`, `Q_isLocalization`,
   `Q_preservesLimits`, `Q_preservesColimits` for `P : Type v`, `X : TopCat.{v}` and
-  `[Category.{v} C] [HasLimits C]`; the kernel of `Q` as the diagrams with vanishing strict maps
-  (`ephemeral`, `ephemeral_iff`,
-  `ephemeral_eq_kernel`, `isZero_B_iff`) for `[HasZeroMorphisms C]`; for `[Abelian C]`,
-  `sheafAbelian`, `ephemeral_isSerreClass`, `ephemeral_isoModSerre`, `isIso_Q_map_iff`,
-  `Q_isLocalization_isoModSerre`, `localizationEquivalence`, `localizationEquivalenceCompIso`;
+  `[Category.{v} C] [HasLimits C]`. The predicate `ephemeral` uses `[HasZeroMorphisms C]`
+  and means that all strict maps vanish. The kernel and zero-object comparisons
+  (`ephemeral_iff`, `ephemeral_eq_kernel`, `isZero_B_iff`) also use `[HasLimits C]`.
+  The Serre results use `[Abelian C] [HasLimits C]` and give `sheafAbelian`,
+  `ephemeral_isSerreClass`, `ephemeral_isoModSerre`, `isIso_Q_map_iff`,
+  `Q_isLocalization_isoModSerre`, `localizationEquivalence` and `localizationEquivalenceCompIso`;
   the identity case of a reflexive strict order (`isIso_unit_app_app_of_strict_refl`,
   `Q_isEquivalence_of_strict_refl`, `ephemeral_iff_isZero_of_strict_refl`); and comparison
   along `Iso` (`Iso.strict_iff`, `Iso.BIso`, `Iso.BIso_hom_app_app`, `Iso.QIso`,
