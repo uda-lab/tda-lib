@@ -3180,6 +3180,9 @@ import TDA
 #print axioms TDA.Sheaf.AlternatingDiagram.PathData.rankAt_ok
 #print axioms TDA.Sheaf.AlternatingDiagram.PathData.inclusion_step
 #print axioms TDA.Sheaf.AlternatingDiagram.PathData.finiteDimensional_model
+#print axioms TDA.Sheaf.NormedBand.projectChain_pr₁₂
+#print axioms TDA.Sheaf.NormedBand.projectChain_pr₂₃
+#print axioms TDA.Sheaf.NormedBand.projectChain_pr₁₃
 #print axioms TDA.Sheaf.RationalPLStars.mem_K
 #print axioms TDA.Sheaf.RationalPLStars.singleton_mem_K
 #print axioms TDA.Sheaf.RationalPLStars.cuts_pairwise
