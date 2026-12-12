@@ -3183,3 +3183,4 @@ import TDA
 #print axioms TDA.Sheaf.NormedBand.projectChain_pr₁₂
 #print axioms TDA.Sheaf.NormedBand.projectChain_pr₂₃
 #print axioms TDA.Sheaf.NormedBand.projectChain_pr₁₃
+#print axioms TDA.Sheaf.NormedBand.comparison_transposes

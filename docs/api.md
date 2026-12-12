@@ -8534,6 +8534,22 @@ vector in a real inner product space. Over a field, `projectionPointIso` identif
 successive derived direct images of the degree-zero constant sheaf on a point along
 `ptOf x` and ℓ with the skyscraper at ℓ x.
 
+### Transposes on a two-step band chain
+
+In `TDA.Sheaf.NormedBandProjectionTransposes`, let `E` be a finite-dimensional real normed
+space, `ℓ : space E ⟶ space ℝ` a 1-Lipschitz map and `k : Type` a ring. Write
+`P = pushforwardPlus k ℓ`, `U r = T k ℝ r` and `V r = T k E r` on bounded-below derived
+categories of sheaves of k-modules. For `ha : 0 ≤ a` and `hb : 0 ≤ b`, both
+`NormedBand.successive k ℓ h ha hb` and `NormedBand.total k ℓ h ha hb` have type
+`P ⋙ (U a ⋙ U b) ⟶ V (a + b) ⋙ P`, where h witnesses the distance bound.
+The first applies `projectionComparison` at a under the outer functor `U b`, then at b,
+and uses `TComp` on E. The second uses `TComp` on ℝ before comparing at a + b.
+
+For every input F on E, `NormedBand.comparison_transposes` equates their `bandMate`
+components at `i = pr₁₃ E a b` on `Z E a b`. Both arrows go from the pullback of
+`(U b).obj ((U a).obj (P.obj F))` along `(i ≫ q E (a + b)) ≫ ℓ` to the pullback of F
+along `i ≫ p E (a + b)`.
+
 ### Direct images with proper support on a common closed subspace
 
 Let `i : S ⟶ X` be a closed embedding and let every cohomology sheaf of `F : D⁺(X; k)`

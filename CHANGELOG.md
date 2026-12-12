@@ -42,6 +42,10 @@ cross-version compatibility promise.
   chain. The equations `projectChain_pr₁₂`, `projectChain_pr₂₃` and `projectChain_pr₁₃`
   identify the three pair projections with the corresponding band maps at `a`, `b`
   and `a + b`.
+- For a 1-Lipschitz map from a finite-dimensional real normed space to ℝ and nonnegative
+  radii a and b, `NormedBand.comparison_transposes` equates the transposes of
+  `successive` and `total` on the two-step band chain. These compare bounded-below
+  derived direct images over any ring at a then b, or at a + b after composing real bands.
 
 - `AlternatingDiagram.PathData.rank` computes the limit-to-colimit rank on any nonempty
   closed subinterval of a small F₂ matrix diagram with arbitrary arrow orientations.
