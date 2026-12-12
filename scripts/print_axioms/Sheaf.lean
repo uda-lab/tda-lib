@@ -3141,3 +3141,11 @@ import TDA
 #print axioms TDA.Sheaf.NormedBand.bandMate_comparison
 #print axioms TDA.Sheaf.NormedBand.projectionComparison_adjoint
 #print axioms TDA.Sheaf.NormedBand.projectionComparison_unique
+#print axioms TDA.Sheaf.NormedBand.projectBand_incl
+#print axioms TDA.Sheaf.NormedBand.projectionComparison_transport
+#print axioms TDA.Sheaf.NormedBand.bandMate_injective
+#print axioms TDA.Sheaf.NormedBand.comparison_restr
+#print axioms TDA.Sheaf.NormedBand.comparison_zero
+#print axioms TDA.Sheaf.NormedBand.comparison_aug
+#print axioms TDA.Sheaf.NormedBand.projectionComparison_point_ne_zero
+#print axioms TDA.Sheaf.NormedBand.projectionComparison_ne_zero

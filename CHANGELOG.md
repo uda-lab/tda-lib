@@ -19,6 +19,10 @@ cross-version compatibility promise.
   direct image along ℓ to derived direct image after the band functor on E. It acts on
   bounded-below complexes of sheaves over any ring. Its transpose is computed along
   every map into the source band and characterizes the comparison on the whole band.
+- For every 1-Lipschitz map from a normed additive commutative group to ℝ, the band
+  comparison over a ring commutes with radius restrictions, the units at zero and
+  augmentation. Over a field its component on the direct image of the constant sheaf
+  on a point is nonzero at every nonnegative radius.
 
 ## v0.6.0
 
