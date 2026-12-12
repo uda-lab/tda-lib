@@ -3141,3 +3141,16 @@ import TDA
 #print axioms TDA.Sheaf.NormedBand.bandMate_comparison
 #print axioms TDA.Sheaf.NormedBand.projectionComparison_adjoint
 #print axioms TDA.Sheaf.NormedBand.projectionComparison_unique
+#print axioms TDA.Sheaf.RationalPLNerve.facets_nodup
+#print axioms TDA.Sheaf.RationalPLNerve.mem_facets
+#print axioms TDA.Sheaf.RationalPLNerve.facet_mem
+#print axioms TDA.Sheaf.RationalPLNerve.facet_cover
+#print axioms TDA.Sheaf.RationalPLNerve.mem_N
+#print axioms TDA.Sheaf.RationalPLNerve.incl
+#print axioms TDA.Sheaf.RationalPLNerve.locus_eq
+#print axioms TDA.Sheaf.RationalPLNerve.simplex_iff
+#print axioms TDA.Sheaf.RationalPLNerve.meets_iff
+#print axioms TDA.Sheaf.RationalPLNerve.ord_Ω
+#print axioms TDA.Sheaf.RationalPLNerve.encode_ok
+#print axioms TDA.Sheaf.RationalPLNerve.nested_vertexMapInput
+#print axioms TDA.Sheaf.RationalPLNerve.τ_mem_facets
