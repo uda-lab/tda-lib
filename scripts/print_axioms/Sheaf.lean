@@ -3147,3 +3147,6 @@ import TDA
 #print axioms TDA.Sheaf.RationalPLStars.scale_stratum
 #print axioms TDA.Sheaf.RationalPLStars.scale_star_le_iff
 #print axioms TDA.Sheaf.RationalPLStars.realizationHeight_preimage_Ω
+#print axioms TDA.Sheaf.RationalPLStars.scale_Ω_le_iff
+#print axioms TDA.Sheaf.RationalPLStars.realizationHeight_opensMap_Ω
+#print axioms TDA.Sheaf.RationalPLStars.scaleDerivedSectionsIso_restrict

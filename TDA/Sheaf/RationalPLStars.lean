@@ -1,4 +1,5 @@
 import TDA.Filtration.RationalAlpha.Candidates
+import TDA.Sheaf.OpenDerivedSections
 import TDA.Sheaf.PLConstructible
 import TDA.Sheaf.RealIntervalSets
 import Mathlib.Data.List.Sort
@@ -210,6 +211,17 @@ theorem scale_Ω {a : ℝ} (ha : 0 < a) (W : Win) (x : ℝ) :
     (mem_Ω (a := 1) (W := W) (x := x)).symm)
   simp only [one_mul, mul_lt_mul_iff_right₀ ha]
 
+/-- Positive dilation preserves and reflects inclusion between interpreted windows. -/
+theorem scale_Ω_le_iff {a : ℝ} (ha : 0 < a) (U W : Win) :
+    Ω a W ≤ Ω a U ↔ Ω 1 W ≤ Ω 1 U := by
+  constructor
+  · intro h x hx
+    exact (scale_Ω ha U x).1 (h ((scale_Ω ha W x).2 hx))
+  · intro h y hy
+    obtain ⟨x, rfl⟩ : ∃ x : ℝ, a * x = y :=
+      ⟨y / a, by rw [mul_comm, div_mul_cancel₀ _ ha.ne']⟩
+    exact (scale_Ω ha U x).2 (h ((scale_Ω ha W x).1 hy))
+
 /-- Positive dilation transports every star of the projected grid. -/
 theorem scale_star (X : PL n) (v : Point) {a : ℝ} (ha : 0 < a)
     (i : Fin (2 * (cuts X v).length + 1)) (x : ℝ) :
@@ -228,8 +240,8 @@ theorem scale_star_le_iff (X : PL n) (v : Point) {a : ℝ} (ha : 0 < a)
     (i j : Fin (2 * (cuts X v).length + 1)) :
     star (pReal X v a) j ≤ star (pReal X v a) i ↔
       star (pReal X v 1) j ≤ star (pReal X v 1) i := by
-  rw [← win_ok X v ha, ← win_ok X v ha, ← win_ok X v one_pos, ← win_ok X v one_pos,
-    star_le_star_iff X v ha, star_le_star_iff X v one_pos]
+  rw [← win_ok X v ha, ← win_ok X v ha, ← win_ok X v one_pos, ← win_ok X v one_pos]
+  exact scale_Ω_le_iff ha _ _
 
 /-- Scaling the affine height and the window together preserves its preimage in the realization. -/
 theorem realizationHeight_preimage_Ω (X : PL n) (v : Point) {a : ℝ} (ha : 0 < a)
@@ -246,5 +258,65 @@ theorem realizationHeight_preimage_Ω (X : PL n) (v : Point) {a : ℝ} (ha : 0 <
     realizationHeight (K X) (hReal X v 1) x ∈ Ω 1 W
   rw [hx]
   exact scale_Ω ha W _
+
+/-- The affine height preimages of corresponding windows agree as bundled opens. -/
+theorem realizationHeight_opensMap_Ω (X : PL n) (v : Point) {a : ℝ} (ha : 0 < a)
+    (W : Win) :
+    (Opens.map (realizationHeight (K X) (hReal X v a))).obj (Ω a W) =
+      (Opens.map (realizationHeight (K X) (hReal X v 1))).obj (Ω 1 W) :=
+  Opens.ext (realizationHeight_preimage_Ω X v ha W)
+
+section DerivedSections
+
+open DerivedCategory TDA.Topology
+
+variable (k : Type) [Ring k] (X : PL n) (v : Point)
+  [HasDerivedCategory ((TopCat.of (Realization (K X))).Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (realLine.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (ModuleCat.{0} k)] {a : ℝ}
+
+local notation "fₐ" => realizationHeight (K X) (hReal X v a)
+local notation "f₁" => realizationHeight (K X) (hReal X v 1)
+local notation "RΓ" => derivedSections (X := TopCat.of (Realization (K X))) k
+
+omit [HasDerivedCategory (realLine.Sheaf (ModuleCat.{0} k))] in
+private theorem derivedSectionsRestr_transport
+    {U W U' W' : Opens (TopCat.of (Realization (K X)))}
+    (eU : U = U') (eW : W = W') (h : W ≤ U) (h' : W' ≤ U') :
+    derivedSectionsRestr k h ≫ eqToHom (congrArg RΓ eW) =
+      eqToHom (congrArg RΓ eU) ≫ derivedSectionsRestr k h' := by
+  subst U' W'
+  simp
+
+/-- Derived sections of the two affine height images agree on corresponding scaled windows. -/
+noncomputable def scaleDerivedSectionsIso (ha : 0 < a) (W : Win) :
+    pushforwardPlus k fₐ ⋙ derivedSections k (Ω a W) ≅
+      pushforwardPlus k f₁ ⋙ derivedSections k (Ω 1 W) :=
+  derivedSectionsPushforwardIso k fₐ (Ω a W) ≪≫
+    eqToIso (congrArg RΓ (realizationHeight_opensMap_Ω X v ha W)) ≪≫
+    (derivedSectionsPushforwardIso k f₁ (Ω 1 W)).symm
+
+/-- The positive-scale comparison commutes with derived restriction between nested windows. -/
+theorem scaleDerivedSectionsIso_restrict (ha : 0 < a) {U W : Win} (h : Ω a W ≤ Ω a U) :
+    Functor.whiskerLeft (pushforwardPlus k fₐ) (derivedSectionsRestr k h) ≫
+        (scaleDerivedSectionsIso k X v ha W).hom =
+      (scaleDerivedSectionsIso k X v ha U).hom ≫
+        Functor.whiskerLeft (pushforwardPlus k f₁)
+          (derivedSectionsRestr k ((scale_Ω_le_iff ha U W).1 h)) := by
+  apply (cancel_mono (derivedSectionsPushforwardIso k f₁ (Ω 1 W)).hom).1
+  simp only [scaleDerivedSectionsIso, Iso.trans_hom, Iso.symm_hom, eqToIso.hom,
+    Category.assoc, Iso.inv_hom_id, Category.comp_id]
+  rw [derivedSectionsPushforwardIso_restrict_assoc k fₐ h]
+  have h₁ := (scale_Ω_le_iff ha U W).1 h
+  have eU := realizationHeight_opensMap_Ω X v ha U
+  have eW := realizationHeight_opensMap_Ω X v ha W
+  have hTransport := derivedSectionsRestr_transport k X eU eW
+    ((Opens.map fₐ).monotone h) ((Opens.map f₁).monotone h₁)
+  have hNatural := derivedSectionsPushforwardIso_restrict k f₁ h₁
+  have hCancel := (derivedSectionsPushforwardIso k f₁ (Ω 1 U)).inv_comp_eq.mpr hNatural
+  exact congrArg ((derivedSectionsPushforwardIso k fₐ (Ω a U)).hom ≫ ·)
+    (hTransport.trans (congrArg (eqToHom (congrArg RΓ eU) ≫ ·) hCancel.symm))
+
+end DerivedSections
 
 end TDA.Sheaf.RationalPLStars

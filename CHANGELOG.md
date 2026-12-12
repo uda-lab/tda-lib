@@ -15,7 +15,11 @@ cross-version compatibility promise.
   `star_le_star_iff` and `win_le_win` give inclusions with restrictions from the larger
   window to the smaller one. Positive dilation transports membership and inclusions
   (`scale_Ω`, `scale_star`, `scale_stratum`, `scale_star_le_iff`), and
-  `realizationHeight_preimage_Ω` identifies the preimages of the scaled windows.
+  `scale_Ω_le_iff` treats inclusions between arbitrary rational windows.
+  `realizationHeight_preimage_Ω` and `realizationHeight_opensMap_Ω` identify the preimage
+  sets and opens. `scaleDerivedSectionsIso` compares derived sections of the two height
+  images on corresponding windows, compatibly with restriction
+  (`scaleDerivedSectionsIso_restrict`).
 
 - `SubdivisionRealization.comp_realize` identifies linear postcomposition of a finite
   affine realization with the realization of the projected vertex placement at any

@@ -8936,8 +8936,13 @@ and `starRestr` gives its restriction morphism in opposite opens.
 
 Positive dilation transports window, star and stratum membership by `scale_Ω`,
 `scale_star` and `scale_stratum` and preserves and reflects star inclusions by
-`scale_star_le_iff`. `realizationHeight_preimage_Ω` gives equal preimages in the realization
-when the same positive factor scales the interpolated height and the window.
+`scale_star_le_iff`. The inclusion equivalence for arbitrary rational windows is
+`scale_Ω_le_iff`. When the same positive factor scales the interpolated height and the
+window, `realizationHeight_preimage_Ω` and `realizationHeight_opensMap_Ω` identify their
+preimage sets and opens in the realization. Over a ring, `scaleDerivedSectionsIso`
+compares derived sections of the respective bounded-below direct images on corresponding
+windows. For nested windows, `scaleDerivedSectionsIso_restrict` gives the commuting square
+with their derived restrictions.
 
 ## Finite graded matching for band convolution
 
