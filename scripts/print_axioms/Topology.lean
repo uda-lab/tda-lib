@@ -947,3 +947,7 @@ import TDA
 #print axioms TDA.Topology.FiniteGromovProkhorov.SupNormWitness.interleaving_right_of_borelSpace
 #print axioms TDA.Topology.exists_eventually_iterate_singularSubdivision_mem_range_smallChainsCoverι
 #print axioms TDA.Topology.exists_eventually_iterate_singularSubdivision_mem_range_smallChainsι
+
+#print axioms TDA.Topology.SubdivisionRealization.comp_realize
+#print axioms TDA.Topology.PLProjection.abs_sub_le_of_opNorm_le_one
+#print axioms TDA.Topology.PLProjection.abs_inner_sub_le_of_norm_eq_one

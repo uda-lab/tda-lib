@@ -9656,6 +9656,20 @@ and `realize_incl` state compatibility with `Realization.incl`. `originalFace n 
 face of `K` that supports a face `F` of `complex K n` (`originalFace_mem`), and
 `projection_support` states that the support of a projected point is the original face of
 the support of the point.
+
+`TDA.Topology.PLProjection` adds `SubdivisionRealization.comp_realize`. For any depth
+`n` and continuous linear map `L` between real normed spaces, it identifies the
+continuous map `(L : C(E, F)).comp (realize p K n)` with `realize (L ∘ p) K n`.
+At depth zero, a real-valued functional gives the affine map underlying
+`realizationHeight K (L ∘ p)`.
+On `EuclideanSpace ℝ (Fin 2)`, `PLProjection.abs_sub_le_of_opNorm_le_one` bounds
+the absolute difference of the values of a continuous linear functional of operator
+norm at most one by the Euclidean distance between the input points.
+`PLProjection.abs_inner_sub_le_of_norm_eq_one` gives the bound for the inner
+products with a Euclidean unit vector. The examples exercise axis, diagonal and
+mixed-sign directions, an explicit expanding pair of points for a non-unit direction,
+and two realized vertices with equal axis heights and distinct diagonal heights.
+
 `TDA.Topology.SubdivisionMesh`, in the same namespace, defines `faceImage K p n F`, the
 image under `realize` of the points supported in `F`, and `closedStarImage K p n v`, the
 union of the images of the faces containing `v`. `diam_le` assumes that every face of `K`
