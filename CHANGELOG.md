@@ -38,6 +38,17 @@ cross-version compatibility promise.
   bounded-below complexes of sheaves over any ring. Its transpose is computed along
   every map into the source band and characterizes the comparison on the whole band.
 
+- `AlternatingDiagram.PathData.rank` computes the limit-to-colimit rank on any nonempty
+  closed subinterval of a small F₂ matrix diagram with arbitrary arrow orientations.
+  `rank_correct` applies to any limiting cone and colimiting cocone. `rankAt` accepts a
+  finite barcode interval and a live vertex (`rankAt_ok`). The model and its restriction
+  preserve generators (`model_map_gen`, `inclusion_step`), and `finiteDimensional_model`
+  supplies the barcode instance. The comparison is canonical and vertex-independent
+  (`induced_eq`, `comparison_eq`, `rankThrough_correct`, `rankThrough_eq`).
+  `KernelQuotient.rank_eq` gives the block formula over a field (`rank_add`, `rank_le`).
+  The F₂ computation transports rank to coordinates and bounds the subtracted terms
+  (`execRank_eq`, `execRank_matrixOf`, `matrix_rank_add`, `diagonal_le`).
+
 ## v0.6.0
 
 Published 2026-12-12. [Release notes](https://github.com/uda-lab/tda-lib/releases/tag/v0.6.0)
