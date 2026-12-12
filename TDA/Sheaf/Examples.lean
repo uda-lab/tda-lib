@@ -67,6 +67,7 @@ import TDA.Sheaf.PLDirectImageBoundedExamples
 import TDA.Sheaf.SingularCochainsExamples
 import TDA.Sheaf.OpenDerivedSectionsExamples
 import TDA.Sheaf.PLConstructibleExamples
+import TDA.Sheaf.PLProjectedImageExamples
 import TDA.Sheaf.SingularCochainMayerVietorisExamples
 import TDA.Sheaf.BandWindowSectionsExamples
 import TDA.Sheaf.IntervalHomologyDualExamples

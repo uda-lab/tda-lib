@@ -8903,6 +8903,23 @@ matching distance of their graded barcodes in degrees `[0, N - 1]` for any cover
 `distanceB_realizationHeight_eq_matchingDistance_allFaces` uses the finite set of all faces
 of the common complex, with `N` its cardinality.
 
+In `TDA.Sheaf.BandConvolution`, a `UnitDir` is a unit vector in
+`EuclideanSpace ℝ (Fin 2)`. For a finite complex `K`, a planar vertex placement
+`p` and a direction `u`, `planeMap_comp` identifies `planeMap K p ≫ axisMap u`
+with `realizationHeight K (heights p u)`, where each height is the inner product
+of `u` with a vertex position.
+
+Over a ring `k`, `planeImage k K p` is the derived direct image of the constant sheaf
+in degree zero under `planeMap K p`. Its derived direct image under `axisMap u` is
+`projectedPlus k K p u`. The composition isomorphism gives `projectedIso` from this
+iterated image to the direct image under the affine height. By `projectedAmplitude`,
+cohomology vanishes outside degrees zero through `lastDegree K`, the face count minus
+one. The bounded object `projectedB` has this same iterated image as its underlying
+object. The isomorphism `projectedIsoB` to the bounded height image `heightB` maps
+to `projectedIso` under `boundedToPlus` (`mapIso_projectedIsoB`). Over a field,
+`projectedConstructible` gives constructible cohomology for the sorted distinct values
+of all projected vertex labels.
+
 In `TDA.Sheaf.TriangleBarcodeExamples`, `height t` assigns the vertex heights
 `t`, `t + 1`, and `t + 2` to `RealizationExamples.triangleBoundary`. Over a field,
 `gradedBarcode_eq` computes the barcode of `directImage k t`. Both intervals lie in

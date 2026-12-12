@@ -3132,3 +3132,7 @@ import TDA
 #print axioms TDA.Sheaf.SpaceTranslation.interleavingDistance_self
 #print axioms TDA.Sheaf.RealStratification.intervalSet_injective
 #print axioms TDA.Sheaf.BandConvolution.restrB_comp_augB_app
+#print axioms TDA.Sheaf.BandConvolution.planeMap_comp
+#print axioms TDA.Sheaf.BandConvolution.projectedAmplitude
+#print axioms TDA.Sheaf.BandConvolution.mapIso_projectedIsoB
+#print axioms TDA.Sheaf.BandConvolution.projectedConstructible

@@ -14,6 +14,13 @@ cross-version compatibility promise.
   bounds the absolute output displacement of a continuous linear functional of operator
   norm at most one by the Euclidean input displacement, and `abs_inner_sub_le_of_norm_eq_one`
   gives the bound for inner products with a Euclidean unit vector.
+- For a finite planar PL map and a Euclidean unit direction, `planeMap_comp` identifies
+  the scalar projection with the affine height of the projected vertices. Over a ring,
+  `projectedIso` compares the iterated derived direct image of constant coefficients
+  with the height image. `projectedAmplitude` bounds its degrees by zero and the face
+  count minus one. The bounded comparison `projectedIsoB` recovers `projectedIso` under
+  inclusion (`mapIso_projectedIsoB`). Over a field, `projectedConstructible` gives
+  constructible cohomology on the sorted distinct projected vertex heights.
 
 ## v0.6.0
 
