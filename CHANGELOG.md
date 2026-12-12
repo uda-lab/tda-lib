@@ -8,6 +8,20 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- For nested closed order-connected real sets, the restriction is invertible on sections over
+  an order-connected open meeting the smaller set. Further Sheaf client companions give the
+  vertex displacement bound for finite PL heights and graded matching over all faces of their
+  common complex. A band witness gives a signed interval Mayer–Vietoris
+  interleaving for finite PL heights, and a family of interval homology interleavings gives
+  the opposite window cohomology interleavings in each integer degree.
+- The derived convolution stalk at a real point identifies with derived sections of the
+  input restricted to the closed interval of the convolution radius about that point.
+  Cohomology stalks of a closed-embedding direct image vanish off the image. The plane box
+  witness uses both canonical generators at a radius bounding the sup-norm distance of the
+  births.
+- Rational fixtures exercise signed transport of a nonzero Mayer–Vietoris boundary and
+  derived splitting of a two-term presentation with nonzero differential, kernel and cokernel.
+
 - The Persistence documentation states the Rips confidence and log-diagram hypotheses,
   the face enumeration and resolution evaluation requirements, and the prefix barcode
   coordinates and guarded query contracts. It also specifies the boundary costs, degree-two

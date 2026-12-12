@@ -1,8 +1,9 @@
-import TDA.Sheaf.PLConstructible
-import TDA.Sheaf.BandIntervalMVDistance
+import TDA.Sheaf
+import TDA.Reeb
 import TDA.Reeb.IntervalMayerVietorisDistanceExamples
 import TDA.Topology.RealizationExamples
 import Mathlib.CategoryTheory.Limits.Preserves.FunctorCategory
+import Mathlib.Analysis.Convex.PathConnected
 
 /-!
 # The barcode of the triangle boundary
@@ -936,5 +937,314 @@ theorem intervalMVDistance_translate (k : Type) [Field k] (t : ℝ) :
   have hb := intervalMVDistance_le_distanceB_realizationHeight k K K (height 0) (height t)
   exact ⟨le_antisymm hb (hMV.trans (distanceB_translate k t).symm).ge,
     hM, hM.symm.trans (distanceB_translate k t)⟩
+
+/-- The rational triangle and its translate by `1/8` have graded matching distance
+`1/8` when all faces are used. -/
+example :
+    let P (t : ℝ) := boundedDirectImageRealizationHeight ℚ K (height t)
+    let hp (t : ℝ) := strictMono_sortedBreakpoints (vertexHeights (height t))
+    let B (t : ℝ) := gradedBarcode ℚ (hp t) (P t).obj
+      (hasConstructibleCohomology_boundedDirectImageRealizationHeight ℚ K (height t))
+    let degrees := Finset.Icc (0 : ℤ) (((K).faces.toFinite.toFinset.card : ℤ) - 1)
+    matchingDistance
+      (fun i => (gradedBarcodeOccurrence degrees (B 0) i).obj ℚ (hp 0))
+      (fun i => (gradedBarcodeOccurrence degrees (B (1 / 8)) i).obj ℚ (hp (1 / 8))) =
+        ENNReal.ofReal (1 / 8) := by
+  dsimp only
+  rw [← distanceB_realizationHeight_eq_matchingDistance_allFaces ℚ K
+    (height 0) (height (1 / 8))]
+  simpa only [abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 8)] using
+    distanceB_translate ℚ (1 / 8)
+
+section SignedBoundary
+
+open TDA.Reeb TDA.Sheaf.SingularCochains
+open scoped NNReal
+
+private abbrev f := f[0]
+private abbrev g := f[1 / 8]
+private abbrev H (n : ℕ) := intervalSingularHomology ℚ n f.hom
+
+private def inner : IntervalMVSquare :=
+  .ofEndpoints (- (1 / 2)) (3 / 2) 1 3 (by norm_num) (by norm_num) (by norm_num)
+
+private def outer : IntervalMVSquare :=
+  .ofEndpoints (- (1 / 4)) (7 / 4) 1 3 (by norm_num) (by norm_num) (by norm_num)
+
+private theorem inclusion : inner.Hom outer :=
+  IntervalMVSquare.hom_ofEndpoints _ _ _ _ _ _ (by norm_num) (by norm_num) (by rfl) (by rfl)
+
+private def middleVertex : Realization K :=
+  SubdivisionRealization.vertexPoint K 1 ((mem_nerve_singleton_iff _ _).2
+    ⟨1, by simp [NerveExamples.pairwiseFamily]⟩)
+
+private def midpoint : Realization K :=
+  (Realization.faceBarycenter NerveExamples.pairwiseFamily_has_all_edges.2.1).val
+
+private theorem midpoint_mem_longArc : midpoint ∈ longArc := by
+  change (Realization.faceBarycenter
+    NerveExamples.pairwiseFamily_has_all_edges.2.1).val.val.weights.support ⊆ {0, 2}
+  rw [Realization.faceBarycenter_support]
+
+private theorem mid_weight (i : Fin 3) :
+    midpoint.val.weights i = if i ∈ ({0, 2} : Finset (Fin 3)) then 1 / 2 else 0 := by
+  classical
+  by_cases hi : i ∈ ({0, 2} : Finset (Fin 3))
+  · rw [ite_eq_left hi]
+    exact (Realization.faceBarycenter_weights_of_mem
+      NerveExamples.pairwiseFamily_has_all_edges.2.1 hi).trans (by norm_num)
+  · rw [ite_eq_right hi]
+    apply Finsupp.notMem_support_iff.mp
+    change i ∉ (Realization.faceBarycenter
+      NerveExamples.pairwiseFamily_has_all_edges.2.1).val.val.weights.support
+    rwa [Realization.faceBarycenter_support]
+
+private theorem midpoint_height : f midpoint = 1 := by
+  rw [height_apply]
+  change midpoint.val.weights 1 + 2 * midpoint.val.weights 2 + 0 = 1
+  rw [mid_weight, mid_weight]
+  norm_num
+
+private abbrev preimage (I : OpenInterval) := (intervalPreimageTopCat f.hom).obj I
+
+private def pointOnVertex (I : OpenInterval) (h : (1 : ℝ) ∈ I) : preimage I :=
+  ⟨middleVertex, by
+    have hv : f middleVertex = height 0 1 :=
+      SubdivisionRealization.realize_vertexPoint K (height 0) 0 (1 : Fin 3) _
+    change f middleVertex ∈ I
+    rw [hv]
+    simpa [height] using h⟩
+
+private def pointOnEdge (I : OpenInterval) (h : (1 : ℝ) ∈ I) : preimage I :=
+  ⟨midpoint, by change f midpoint ∈ I; rwa [midpoint_height]⟩
+
+private theorem leftOverlap : (1 : ℝ) ∈ inner.sw := by
+  change (1 : ℝ) ∈ (inner.sw : Set ℝ)
+  norm_num [inner, IntervalMVSquare.ofEndpoints, coe_intervalAB]
+
+private theorem outerOverlap : (1 : ℝ) ∈ outer.sw := by
+  change (1 : ℝ) ∈ (outer.sw : Set ℝ)
+  norm_num [outer, IntervalMVSquare.ofEndpoints, coe_intervalAB]
+
+private theorem joinedOnArc (A : Set X) (he : IsEmbedding (f[0; A]))
+    (hr : range (f[0; A]) = Icc 0 2) {a b : ℝ} (x y : A)
+    (hx : f x.val ∈ Ioo a b) (hy : f y.val ∈ Ioo a b) :
+    JoinedIn (f ⁻¹' Ioo a b) x.val y.val := by
+  let U : Opens realLine := ⟨Ioo a b, isOpen_Ioo⟩
+  have hc : IsPathConnected ((f[0; A]) ⁻¹' (U : Set ℝ)) := by
+    apply he.isInducing.isPathConnected_iff.mpr
+    rw [image_inverseWindow, hr]
+    exact ((convex_Ioo a b).inter (convex_Icc 0 2)).isPathConnected
+      ⟨f x.val, hx, hr ▸ mem_range_self x⟩
+  exact ((hc.joinedIn x hx y hy).map continuous_subtype_val.continuousOn).mono
+    (by rintro _ ⟨z, hz, rfl⟩; exact hz)
+
+private theorem joinedThroughEndpoint {a b t : ℝ} (h : t ∈ Ioo a b)
+    (ht : t ∈ ({0, 2} : Set ℝ)) (h₁ : (1 : ℝ) ∈ Ioo a b) :
+    JoinedIn (f ⁻¹' Ioo a b) middleVertex midpoint := by
+  have hr : t ∈ range (f[0; longArc ∩ shortArc]) := by
+    rw [arcEnds_range]
+    simpa using ht
+  obtain ⟨z, hz⟩ := hr
+  have hzI : f z.val ∈ Ioo a b := hz.symm ▸ h
+  have hx : middleVertex ∈ shortArc := (shortArc_iff _).2 (Or.inl (by
+    simp [middleVertex, SubdivisionRealization.vertexPoint, StdSimplex.weights_single]))
+  have hmid : f middleVertex ∈ Ioo a b := (pointOnVertex (OpenInterval.ioo a b) h₁).property
+  have left := joinedOnArc shortArc (isClosedEmbedding_arc 0).2.isEmbedding
+    (by simpa using shortArc_range 0) ⟨middleVertex, hx⟩ ⟨z.val, z.property.2⟩ hmid hzI
+  exact left.trans (joinedOnArc longArc (isClosedEmbedding_arc 0).1.isEmbedding
+      (by simpa using longArc_range 0) ⟨z.val, z.property.1⟩ ⟨midpoint, midpoint_mem_longArc⟩
+      hzI (midpoint_height.symm ▸ h₁))
+
+private theorem leftPath :
+    Joined ((intervalPreimageTopCat f.hom).map (homOfLE inner.sw_le_left)
+        (pointOnVertex inner.sw leftOverlap))
+      ((intervalPreimageTopCat f.hom).map (homOfLE inner.sw_le_left)
+        (pointOnEdge inner.sw leftOverlap)) :=
+  (joinedThroughEndpoint (a := -1) (b := 3 / 2) (t := 0)
+    (by norm_num) (by simp) (by norm_num)).joined_subtype
+
+private theorem rightPath :
+    Joined ((intervalPreimageTopCat f.hom).map (homOfLE inner.sw_le_right)
+        (pointOnVertex inner.sw leftOverlap))
+      ((intervalPreimageTopCat f.hom).map (homOfLE inner.sw_le_right)
+        (pointOnEdge inner.sw leftOverlap)) :=
+  (joinedThroughEndpoint (a := -(-(1 / 2))) (b := 3) (t := 2)
+    (by norm_num) (by simp) (by norm_num)).joined_subtype
+
+private abbrev R := ModuleCat.of ℚ ℚ
+
+private def overlapDifference : R ⟶ (H 0).obj inner.sw :=
+  intervalClass ℚ f.hom inner.sw (pointOnVertex inner.sw leftOverlap) -
+    intervalClass ℚ f.hom inner.sw (pointOnEdge inner.sw leftOverlap)
+
+private theorem overlapDifference_map {I : OpenInterval} (h : inner.sw ≤ I)
+    (path : Joined
+      ((intervalPreimageTopCat f.hom).map (homOfLE h) (pointOnVertex inner.sw leftOverlap))
+      ((intervalPreimageTopCat f.hom).map (homOfLE h) (pointOnEdge inner.sw leftOverlap))) :
+    overlapDifference ≫ (H 0).map (homOfLE h) = 0 := by
+  rw [overlapDifference, Preadditive.sub_comp, intervalClass_comp_map, intervalClass_comp_map]
+  exact sub_eq_zero.mpr (singularHomology₀Class_eq_of_path _ R path.somePath)
+
+private theorem liftDifference :
+    ∃ z : (H 1).obj inner.ne, intervalMVδ f.hom inner ℚ 0 z = overlapDifference 1 := by
+  apply (ShortComplex.moduleCat_exact_iff _).mp (intervalMV_exact_inter f.hom inner ℚ 0)
+  have killed : overlapDifference ≫ intervalMVInterMap f.hom inner ℚ 0 = 0 := by
+    let l := (H 0).map (homOfLE inner.sw_le_left)
+    let r := (H 0).map (homOfLE inner.sw_le_right)
+    change overlapDifference ≫ biprod.lift l (-r) = 0
+    apply biprod.hom_ext
+    · rw [Category.assoc, biprod.lift_fst, zero_comp]
+      exact overlapDifference_map inner.sw_le_left leftPath
+    · rw [Category.assoc, biprod.lift_snd, zero_comp, Preadditive.comp_neg]
+      rw [show overlapDifference ≫ r = 0 from overlapDifference_map inner.sw_le_right rightPath,
+        neg_zero]
+  exact ConcreteCategory.congr_hom killed 1
+
+private def edgeCoordinate (p : preimage outer.sw) : ℝ := p.val.val.weights 1
+
+private theorem edgeCoordinate_separated (p : preimage outer.sw) :
+    edgeCoordinate p = 0 ∨ (1 / 4 : ℝ) < edgeCoordinate p := by
+  have hw := weight_sum p.val
+  have hmem := p.property
+  change f p.val ∈ (outer.sw : Set ℝ) at hmem
+  simp only [outer, IntervalMVSquare.ofEndpoints, coe_intervalAB, neg_neg, Set.mem_Ioo] at hmem
+  rw [height_apply] at hmem
+  change p.val.val.weights 1 = 0 ∨ (1 / 4 : ℝ) < p.val.val.weights 1
+  rcases zero_coordinate.mp p.val.property with h₀ | h₁ | h₂
+  · exact Or.inr (by linarith [hmem.2])
+  · exact Or.inl h₁
+  · exact Or.inr (by linarith [hmem.1])
+
+private def indicator (p : preimage outer.sw) : R ⟶ R :=
+  if (1 / 8 : ℝ) < edgeCoordinate p then 𝟙 R else 0
+
+private theorem indicator_locallyConstant : IsLocallyConstant indicator := by
+  have hcont : Continuous edgeCoordinate :=
+    (Convexity.StdSimplex.continuous_weights_apply ℝ (1 : Fin 3)).comp
+      (continuous_subtype_val.comp continuous_subtype_val)
+  rw [IsLocallyConstant.iff_eventually_eq]
+  intro p
+  rcases edgeCoordinate_separated p with hz | hp
+  · have hh : edgeCoordinate p < (1 / 8 : ℝ) := by rw [hz]; norm_num
+    filter_upwards [(isOpen_lt hcont continuous_const).mem_nhds hh] with q hq
+    exact (ite_eq_right (not_lt_of_ge hq.le)).trans (ite_eq_right (not_lt_of_ge hh.le)).symm
+  · have hh : (1 / 8 : ℝ) < edgeCoordinate p := by linarith
+    filter_upwards [(isOpen_lt continuous_const hcont).mem_nhds hh] with q hq
+    exact (ite_eq_left hq).trans (ite_eq_left hh).symm
+
+private def outerFunctional : (H 0).obj outer.sw ⟶ R :=
+  singularHomology₀Desc (preimage outer.sw) R indicator indicator_locallyConstant
+
+private theorem functionalOnDifference :
+    outerFunctional ((H 0).map (homOfLE inclusion.sw) (overlapDifference 1)) = 1 := by
+  have hm :
+      overlapDifference ≫ (H 0).map (homOfLE inclusion.sw) ≫ outerFunctional = 𝟙 R := by
+    rw [overlapDifference, Preadditive.sub_comp, intervalClass_comp_map_assoc,
+      intervalClass_comp_map_assoc]
+    change singularHomology₀Class (preimage outer.sw) R (pointOnVertex outer.sw outerOverlap) ≫
+      outerFunctional -
+      singularHomology₀Class (preimage outer.sw) R (pointOnEdge outer.sw outerOverlap) ≫
+      outerFunctional = _
+    unfold outerFunctional
+    rw [singularHomology₀Class_comp_singularHomology₀Desc,
+      singularHomology₀Class_comp_singularHomology₀Desc]
+    have hv : edgeCoordinate (pointOnVertex outer.sw outerOverlap) = 1 := by
+      simp [edgeCoordinate, pointOnVertex, middleVertex, SubdivisionRealization.vertexPoint,
+        StdSimplex.weights_single]
+    have hm : edgeCoordinate (pointOnEdge outer.sw outerOverlap) = 0 := by
+      change midpoint.val.weights 1 = 0
+      exact (longArc_iff midpoint).mp midpoint_mem_longArc
+    norm_num [indicator, hv, hm]
+  exact ConcreteCategory.congr_hom hm 1
+
+
+private def radius : ℝ≥0 := 1 / 8
+
+private def graphWitness : Witness ℚ radius.coe_nonneg
+    ((pushforwardPlus ℚ f).obj (constantCoefficients ℚ X))
+    ((pushforwardPlus ℚ g).obj (constantCoefficients ℚ X)) :=
+  directImageWitness ℚ radius.coe_nonneg f g
+    (dist_realizationHeight_le_of_vertex_bound K (height 0) (height (1 / 8)) (fun v => by
+      simp only [height, add_zero, Real.dist_eq, sub_add_cancel_left, abs_neg]
+      norm_num [radius])) (constantCoefficients ℚ X)
+
+private def signedWitness : IntervalMVInterleaving ℚ radius f.hom g.hom :=
+  Witness.intervalMVInterleaving_realizationHeight ℚ K K (height 0) (height (1 / 8)) graphWitness
+
+private theorem thickenedOverlap :
+    OpenInterval.thicken radius (OpenInterval.thicken radius inner.sw) = outer.sw := by
+  change OpenInterval.thicken radius (OpenInterval.thicken radius
+    (intervalAB (- (1 / 2)) (3 / 2))) =
+      intervalAB (- (1 / 4)) (7 / 4)
+  rw [thicken_intervalAB (by norm_num),
+    thicken_intervalAB (by norm_num [radius])]
+  congr 1 <;> norm_num [radius]
+
+private abbrev forwardCycle (z : (H 1).obj inner.ne) :=
+  (signedWitness.degree 1).φ.app inner.ne z
+
+private abbrev forwardBoundary (z : (H 1).obj inner.ne) :=
+  (signedWitness.degree 0).φ.app inner.sw ((intervalMVδ f.hom inner ℚ 0).hom z)
+
+private abbrev backwardCycle (z : (H 1).obj inner.ne) :=
+  (signedWitness.degree 1).ψ.app (inner.thicken radius).ne (forwardCycle z)
+
+/-- On the rational triangle, the radius-`1/8` graph witness transports the nonzero connecting
+boundary of a degree-one class. Swapping the cover members negates the boundary on that class
+and on its image. The backward boundary square also has nonzero output. -/
+theorem transportedBoundaryAndSwap :
+    ∃ z : (H 1).obj inner.ne, forwardBoundary z ≠ 0 ∧
+      intervalMVδ f.hom inner.swap ℚ 0 z = -intervalMVδ f.hom inner ℚ 0 z ∧
+      (signedWitness.degree 0).φ.app inner.sw ((intervalMVδ f.hom inner.swap ℚ 0).hom z) =
+        -forwardBoundary z ∧
+      intervalMVδ g.hom (inner.thicken radius) ℚ 0 (forwardCycle z) = forwardBoundary z ∧
+      intervalMVδ g.hom (inner.thicken radius).swap ℚ 0 (forwardCycle z) = -forwardBoundary z ∧
+      intervalMVδ f.hom ((inner.thicken radius).thicken radius) ℚ 0 (backwardCycle z) ≠ 0 := by
+  obtain ⟨z, hz⟩ := liftDifference
+  let j : OpenInterval.thicken radius (OpenInterval.thicken radius inner.sw) ⟶ outer.sw :=
+    homOfLE thickenedOverlap.le
+  have tri := (signedWitness.degree 0).φ_ψ_app_assoc inner.sw ((H 0).map j)
+  have hj : (H 0).map (homOfLE ((OpenInterval.le_thicken radius inner.sw).trans
+      (OpenInterval.le_thicken radius _))) ≫ (H 0).map j =
+      (H 0).map (homOfLE inclusion.sw) := by
+    rw [← Functor.map_comp]
+    rfl
+  rw [hj] at tri
+  have hv := ConcreteCategory.congr_hom tri ((intervalMVδ f.hom inner ℚ 0).hom z)
+  change (H 0).map j ((signedWitness.degree 0).ψ.app
+    (OpenInterval.thicken radius inner.sw) (forwardBoundary z)) =
+    (H 0).map (homOfLE inclusion.sw) ((intervalMVδ f.hom inner ℚ 0).hom z) at hv
+  have hreturn : (signedWitness.degree 0).ψ.app
+      (OpenInterval.thicken radius inner.sw) (forwardBoundary z) ≠ 0 := by
+    intro hzero
+    rw [hzero, map_zero, hz] at hv
+    have hone := functionalOnDifference
+    rw [← hv, map_zero] at hone
+    exact zero_ne_one hone
+  have hforward : intervalMVδ g.hom (inner.thicken radius) ℚ 0 (forwardCycle z) =
+      forwardBoundary z :=
+    (ConcreteCategory.congr_hom (signedWitness.comm_φ inner 0) z).symm
+  have hswap := ConcreteCategory.congr_hom (intervalMVδ_swap f.hom inner ℚ 0) z
+  refine ⟨z, ?_, hswap, ?_, hforward, ?_, ?_⟩
+  · intro hzero
+    apply hreturn
+    rw [hzero, map_zero]
+  · rw [intervalMVδ_swap]
+    change (signedWitness.degree 0).φ.app inner.sw
+      (-((intervalMVδ f.hom inner ℚ 0).hom z)) = _
+    exact map_neg _ _
+  · rw [intervalMVδ_swap]
+    change -(intervalMVδ g.hom (inner.thicken radius) ℚ 0 (forwardCycle z)) = _
+    exact congrArg Neg.neg hforward
+  · have hback := ConcreteCategory.congr_hom
+      (signedWitness.comm_ψ (inner.thicken radius) 0) (forwardCycle z)
+    change (signedWitness.degree 0).ψ.app (OpenInterval.thicken radius inner.sw)
+      (intervalMVδ g.hom (inner.thicken radius) ℚ 0 (forwardCycle z)) =
+      intervalMVδ f.hom ((inner.thicken radius).thicken radius) ℚ 0 (backwardCycle z) at hback
+    rw [← hback, hforward]
+    exact hreturn
+
+end SignedBoundary
 
 end TDA.Sheaf.TriangleBarcodeExamples

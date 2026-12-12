@@ -1,4 +1,5 @@
 import TDA.Sheaf.ClosedKernelImage
+import TDA.Sheaf.BandBaseChange
 
 /-!
 # Real-line convolution by a closed interval kernel
@@ -226,6 +227,27 @@ theorem additionCylinderIsoBand_hom_eq_corrRestr (a : ℝ) :
 /-- The band correspondence agrees with the convolution by the closed-interval kernel. -/
 def bandIsoConvolutionPlus (a : ℝ) : T k a ≅ convolutionPlus k a :=
   (additionCylinderIsoBand k a).symm ≪≫ (convolutionPlusIsoAdditionCylinder k a).symm
+
+/-- The derived stalk at `y` of radius-`a` convolution is derived sections of the input
+restricted to the closed interval `[y - a, y + a]`, naturally in the input. -/
+def convolutionPlusStalkIso [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
+    (a y : ℝ)
+    [HasDerivedCategory ((TopCat.of (Set.Icc (y - a) (y + a))).Sheaf (ModuleCat.{0} k))] :
+    convolutionPlus k a ⋙ pullbackPlus k (ptAt y) ≅
+      pullbackPlus k (subspaceInclusion (X := realLine) (Set.Icc (y - a) (y + a))) ⋙
+        pushforwardPlus k (toPt (TopCat.of (Set.Icc (y - a) (y + a)))) := by
+  let F := pullbackPlus k (p a)
+  let G := pushforwardPlus k (q a)
+  let H := pullbackPlus k (ptAt y)
+  let J := pullbackPlus k (fibreEmb a y)
+  let R := pushforwardPlus k (toPt (TopCat.of (Set.Icc (y - a) (y + a))))
+  have hp : fibreEmb a y ≫ p a =
+      subspaceInclusion (X := realLine) (Set.Icc (y - a) (y + a)) := rfl
+  exact Functor.isoWhiskerRight (bandIsoConvolutionPlus k a).symm H ≪≫
+    Functor.associator F G H ≪≫ Functor.isoWhiskerLeft F (stalkFormula k a y) ≪≫
+    (Functor.associator F J R).symm ≪≫
+    Functor.isoWhiskerRight
+      (pullbackPlusCompIso k (fibreEmb a y) (p a) ≪≫ eqToIso (congrArg (pullbackPlus k) hp)) R
 
 private def zeroCylinderIso : additionCylinderCorrespondence k 0 ≅ 𝟭 DLine := by
   let e : additionCylinder 0 ≅ realLine := TopCat.isoOfHomeo zeroCylinderInputHomeo

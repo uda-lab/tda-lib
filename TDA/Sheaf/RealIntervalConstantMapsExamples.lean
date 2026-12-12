@@ -1,4 +1,4 @@
-import TDA.Sheaf.RealIntervalConstantMaps
+import TDA.Sheaf
 import TDA.Sheaf.RealIntervalSetsExamples
 
 /-!
@@ -12,7 +12,8 @@ set_option autoImplicit false
 
 noncomputable section
 
-open CategoryTheory TDA.Sheaf.RealConstructible TDA.Sheaf.RealStratification
+open CategoryTheory Opposite TopologicalSpace
+open TDA.Sheaf.RealConstructible TDA.Sheaf.RealStratification
   TDA.Sheaf.RealIntervalSetsExamples TDA.Sheaf.RealStratificationExamples
   TDA.Sheaf.RealConstructibleExamples
 
@@ -53,5 +54,20 @@ example :
       locallyClosedConstantExtend ℚ (isLocallyClosed_intervalSet p₁_strictMono leftCell)
         (isLocallyClosed_intervalSet p₁_strictMono segLeft) left_subset left_open :=
   extensionIntervalIsoLocallyClosedConstant_extend ℚ p₁_strictMono left_subset left_open
+
+private abbrev small : Set realLine := Set.Icc 0 1
+private abbrev large : Set realLine := Set.Icc 0 2
+private abbrev window : Opens realLine := ⟨Set.Ioo (-1) 3, isOpen_Ioo⟩
+
+private theorem small_le_large : small ⊆ large :=
+  Set.Icc_subset_Icc le_rfl (by norm_num)
+
+/-- Restricting from `[0,2]` to `[0,1]` is invertible on `(-1,3)`. -/
+example : IsIso ((locallyClosedConstantRestrict ℚ
+    (A := small) (B := large) isClosed_Icc.isLocallyClosed isClosed_Icc.isLocallyClosed
+    small_le_large (isClosed_Icc.preimage continuous_subtype_val)).hom.app (op window)) :=
+  isIso_locallyClosedConstantRestrict_app_of_closed ℚ isClosed_Icc isClosed_Icc small_le_large
+    Set.ordConnected_Icc Set.ordConnected_Icc window Set.ordConnected_Ioo
+    ⟨1, by norm_num [small, window, Set.mem_Icc, Set.mem_Ioo]⟩
 
 end TDA.Sheaf.RealIntervalConstantMapsExamples

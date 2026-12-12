@@ -1,5 +1,6 @@
 import TDA.Sheaf.ProperSupport
 import TDA.Sheaf.DerivedStalks
+import TDA.Sheaf.BandAmplitude
 
 /-!
 # Derived direct image with proper support
@@ -299,6 +300,19 @@ private theorem isIso_sheafUnit_of_closedSupport (F : Sh[X])
     exact @IsIso.of_isIso_comp_right _ _ _ _ _ (G.map a.hom) c.hom c.isIso_hom inferInstance
   · exact isIso_of_source_target_iso_zero _
       (hF x hx).isoZero (isZero_stalk_pushforward_of_notMem_range k hi.isClosed_range hx _).isoZero
+
+/-- Every cohomology stalk of a bounded-below direct image along a closed embedding
+vanishes outside the image. -/
+theorem isZero_stalk_homology_pushforwardPlus_of_notMem_range (G : DerivedCategory.Plus Sh[S])
+    (n : ℤ) {x : X} (hx : x ∉ Set.range i) :
+    IsZero (((DerivedCategory.Plus.homologyFunctor _ n).obj
+      ((pushforwardPlus k i).obj G)).presheaf.stalk x) := by
+  let R := f₁[i]
+  let stalk := TopCat.Sheaf.forget (ModuleCat.{0} k) X ⋙ stalkFunctor (ModuleCat.{0} k) x
+  let := preservesFiniteColimits_pushforward_of_isClosedEmbedding k hi
+  obtain ⟨e⟩ := nonempty_homology_rightDerivedFunctorPlus_of_exact R G n
+  exact (isZero_stalk_pushforward_of_notMem_range k hi.isClosed_range hx _).of_iso
+    (stalk.mapIso e)
 
 /-- Cohomology supported in the closed image makes the derived restriction unit invertible. -/
 theorem isIso_derivedUnit_of_closedSupport (G : DerivedCategory.Plus Sh[X])

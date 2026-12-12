@@ -1,4 +1,4 @@
-import TDA.Sheaf.PLDirectImageBounded
+import TDA.Sheaf
 
 /-!
 # Fixtures for real PL direct images
@@ -103,5 +103,20 @@ example :
     refine ⟨vertex (0 : Fin 1), ?_⟩
     rw [closedFaceHeight_apply]
     simp
+
+private def stretched (v : Fin 2) : ℝ := 2 * (v.val : ℝ)
+
+/-- Heights `(0,1)` and `(0,2)` on the full edge have band convolution distance at most one. -/
+example : convolutionDistanceBounded ℚ
+    (boundedDirectImageRealizationHeight ℚ (full (Fin 2)) heights)
+    (boundedDirectImageRealizationHeight ℚ (full (Fin 2)) stretched) ≤ ENNReal.ofReal 1 := by
+  rw [convolutionDistanceBounded_eq]
+  refine (distanceB_boundedDirectImageRealizationHeight_le ℚ (full (Fin 2)) heights
+    stretched).trans ?_
+  refine iSup_le fun x => ?_
+  rw [edist_dist]
+  exact ENNReal.ofReal_le_ofReal
+    (dist_realizationHeight_le_of_vertex_bound (full (Fin 2)) heights stretched (fun v => by
+      fin_cases v <;> norm_num [heights, stretched, Real.dist_eq]) x)
 
 end TDA.Sheaf.PLDirectImageBoundedExamples

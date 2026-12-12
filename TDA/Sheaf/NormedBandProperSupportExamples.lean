@@ -1,4 +1,4 @@
-import TDA.Sheaf.NormedBandProperSupport
+import TDA.Sheaf
 
 /-! The proper-support round trips and a radius-one example supported at the origin. -/
 
@@ -51,10 +51,28 @@ example (M : Plus (pt.Sheaf (ModuleCat.{0} ℚ))) :
     ((origin ≫ zeroMap).hom.continuous.isProperMap)
     (fun _ => by change ‖(0 : ℝ) - (0 + 1)‖ ≤ 1; norm_num)
   intro n x hx
-  have := preservesFiniteColimits_pushforward_of_isClosedEmbedding ℚ hi
-  obtain ⟨e⟩ := nonempty_homology_rightDerivedFunctorPlus_of_exact
-    (TopCat.Sheaf.pushforward (ModuleCat.{0} ℚ) origin) M n
-  exact (isZero_stalk_pushforward_of_notMem_range ℚ hi.isClosed_range hx _).of_iso
-    ((TopCat.Sheaf.forget (ModuleCat.{0} ℚ) _ ⋙ TopCat.Presheaf.stalkFunctor _ x).mapIso e)
+  exact isZero_stalk_homology_pushforwardPlus_of_notMem_range ℚ origin hi M n hx
+
+private abbrev interval := Set.Icc (0 : ℝ) 1
+private abbrev incl : TopCat.of interval ⟶ realLine :=
+  subspaceInclusion (X := realLine) interval
+
+private def dilate : realLine ⟶ realLine := TopCat.ofHom ⟨fun x => 2 * x, by fun_prop⟩
+
+/-- The identity and doubling have a radius-one proper-support witness for the direct image
+of the rational constant sheaf on `[0,1]`. -/
+example :
+    let F := (pushforwardPlus ℚ incl).obj (BandConvolution.constantCoefficients ℚ _)
+    Witness ℚ ℝ zero_le_one ((pushforwardWithProperSupportPlus ℚ (𝟙 realLine)).obj F)
+      ((pushforwardWithProperSupportPlus ℚ dilate).obj F) := by
+  have hi : IsClosedEmbedding incl := isClosed_Icc.isClosedEmbedding_subtypeVal
+  have hdist (x : interval) : ‖incl x - dilate (incl x)‖ ≤ 1 := by
+    change ‖(x : ℝ) - 2 * x‖ ≤ 1
+    rw [Real.norm_eq_abs, abs_le]
+    exact ⟨by linarith [x.property.2], by linarith [x.property.1]⟩
+  refine properSupportDirectImageWitness ℚ ℝ zero_le_one incl hi (𝟙 realLine) dilate
+    (by simpa only [Category.comp_id] using hi.isProperMap) hdist _ ?_
+  intro n x hx
+  exact isZero_stalk_homology_pushforwardPlus_of_notMem_range ℚ incl hi _ n hx
 
 end TDA.Sheaf.NormedBandProperSupportExamples
