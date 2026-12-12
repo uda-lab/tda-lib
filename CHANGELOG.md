@@ -1309,24 +1309,24 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   `homologyZeroRightDerivedSingleIso_inv_naturality_assoc` identify degree zero of a
   derived natural transformation on single complexes with the underived transformation
   for additive left exact functors.
-- Degree-one band convolution of real interval sheaves. `nonempty_iso_H1T_interval`
-  identifies the sheaf with the interval sheaf of any realization of `outSet1`.
-  `exists_intervalSheaf_H1T` gives the isomorphism on the shifted breakpoints for a
-  nonempty output. `isConstructible_H1T_interval` gives degree-one constructibility
-  and `hasConstructibleCohomology_T_interval` gives constructibility in every degree.
-  `hasConstructibleCohomology_T` applies to any constructible sheaf placed in degree zero.
-  `exists_mem_inter_subset` gives a point of a basic open equal to every breakpoint
+- Degree-one band convolution of real interval sheaves over a field and at nonnegative
+  radius. `nonempty_iso_H1T_interval` identifies the sheaf with the interval sheaf of any
+  realization of `outSet1`. `exists_intervalSheaf_H1T` gives the isomorphism on the shifted
+  breakpoints for a nonempty output. `isConstructible_H1T_interval` gives degree-one
+  constructibility and `hasConstructibleCohomology_T_interval` gives constructibility in every
+  degree. `hasConstructibleCohomology_T` applies to any constructible sheaf placed in degree
+  zero. `exists_mem_inter_subset` gives a point of a basic open equal to every breakpoint
   in that open.
-- Cohomology of band fibres with interval coefficients. The convolution stalk formula
-  gives the degree-zero fibre values through `outSet0`. Degree one vanishes away from
-  `outSet1` by germ lifting on opens avoiding an excluded endpoint. On `outSet1`,
-  the cokernel of the endpoint restriction gives a one-dimensional stalk and fibre
-  cohomology. The degree-one endpoint formulas, the stalk and fibre comparisons,
-  and vanishing off `outSet1` in degree-one fibres and stalks hold for every real radius.
-  A bounded open interval has degree-one output set `[b - ε, a + ε]`,
-  the singleton midpoint at equality, and the empty set below the threshold.
-  At any real radius, convolution of a sheaf placed in degree zero vanishes outside
-  cohomological degrees zero and one.
+- At any real radius, the degree-one endpoint formulas give `[b - ε, a + ε]` for
+  bounded open support with `a < b`, including the midpoint singleton at the threshold.
+  Over a field, `isZero_fibreCohomology_one_interval` gives fibre vanishing outside
+  `outSet1` using derived category instances for the window and the point. The
+  stalk and fibre comparisons and `isZero_stalk_H1T_interval` also use instances
+  for the line and each band space. `isZero_homology_T_single` uses the line, band
+  spaces, point and all closed windows to give vanishing outside degrees zero and
+  one for convolution of a sheaf in degree zero. At nonnegative radius the
+  degree-zero and degree-one fibre stalk formulas give the coefficient module
+  at centres in `outSet0` and `outSet1`, respectively.
 - Recognition and degree-zero band convolution of real interval sheaves.
   `nonempty_iso_interval_of_finrank` recognizes interval diagrams by their vertex dimensions and
   internal arrow isomorphisms. `exists_intervalSet_of_strata` represents a nonempty order-connected
@@ -1335,8 +1335,9 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   `outSet0` records the centres where the closed band window meets the interval in a nonempty
   closed set, with endpoint formulas `outSet0_Icc`, `outSet0_Ico`, `outSet0_Ioc`, `outSet0_Ioo`,
   `outSet0_Ici`, `outSet0_Ioi`, `outSet0_Iic`, `outSet0_Iio`, `outSet0_singleton` and
-  `outSet0_univ`. `meetsClosed_outSet0_iff` connects the output test on an open to the input
-  test on its thickening at any real radius. Over a ring, `H0TSectionsIso_hom_map` and
+  `outSet0_univ`. For a locally closed order-connected input and an order-connected open,
+  `meetsClosed_outSet0_iff` connects the output test on the open to the input test on
+  its thickening at any real radius. Over a ring, `H0TSectionsIso_hom_map` and
   `H0TSectionsIso_hom_map_assoc` identify restriction between nested order-connected opens
   in degree-zero convolution with restriction between their thickenings at any real radius.
   `nonempty_iso_H0T_interval` identifies the degree-zero sheaf for an interval set equal to
