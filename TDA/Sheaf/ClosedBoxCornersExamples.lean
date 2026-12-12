@@ -27,4 +27,15 @@ example (r s : ℝ≥0) (a : Fin 2 → ℝ) :
     (iteratedCornerEvaluation 2 k r s).app (OrthantBirthFixture.derivedOpenBirth k a) =
       OrthantBirthFixture.iteratedCornerEvaluation k r s a := rfl
 
+attribute [local instance] HasDerivedCategory.standard in
+example :
+    let r : ℝ≥0 := 1
+    let s : ℝ≥0 := 2
+    let F := OrthantBirthFixture.derivedOpenBirth k 0
+    (iteratedCornerEvaluation 2 k r s).app F =
+      (TComp k (Fin 2 → ℝ) r.coe_nonneg s.coe_nonneg).hom.app F ≫
+        (corrRestr k (cornerChain 2 r s ≫ pr₁₃ (Fin 2 → ℝ) r s)
+          (p (Fin 2 → ℝ) ((r : ℝ) + s)) (q (Fin 2 → ℝ) ((r : ℝ) + s))).app F :=
+  iteratedCornerEvaluation_eq 2 k 1 2 (OrthantBirthFixture.derivedOpenBirth k 0)
+
 end TDA.Sheaf.ClosedBoxConvolution

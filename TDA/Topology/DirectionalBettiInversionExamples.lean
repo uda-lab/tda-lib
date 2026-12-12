@@ -61,4 +61,26 @@ theorem unitSegment_eulerChar_eq_one : eulerChar unitSegment = 1 := by
     Finset.sum_range_succ, Finset.sum_range_one, h0, h1 0]
   norm_num
 
+private noncomputable abbrev betti (K : Geometry.SimplicialComplex ℝ ℝ)
+    (u t : ℝ) (n : ℕ) : ℕ :=
+  finrank ℚ (simplicialHomologyOrderFree
+    (complex K u t).toPreAbstractSimplicialComplex ℚ n)
+
+example : ∃ u : ℝ, ‖u‖ = 1 ∧ ∃ (t : ℝ) (n : ℕ),
+    betti unitSegment u t n ≠ betti originPoint u t n := by
+  by_contra h
+  push Not at h
+  have hvertices : originPoint.vertices ⊆ {(0 : ℝ)} := by
+    intro x hx
+    rw [Geometry.SimplicialComplex.mem_vertices, originPoint_faces] at hx
+    simpa using hx
+  let _ : Finite (Vertex originPoint) := ((Set.finite_singleton 0).subset hvertices).to_subtype
+  have hspace := space_eq_of_finrank_simplicialHomologyOrderFree_eq
+    (by simp) unitSegment originPoint ℚ h
+  have hmem : (1 : ℝ) ∈ unitSegment.space := by norm_num [unitSegment_space]
+  rw [hspace, Geometry.SimplicialComplex.mem_space_iff, originPoint_faces] at hmem
+  obtain ⟨face, hface, hx⟩ := hmem
+  rw [Set.mem_singleton_iff.mp hface, Finset.coe_singleton, convexHull_singleton] at hx
+  norm_num at hx
+
 end TDA.Topology.DirectionalBettiInversionExamples
