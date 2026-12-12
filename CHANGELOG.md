@@ -1303,7 +1303,8 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   `H0Restr` acts over an order-connected open by restriction from the larger thickening
   to the smaller one for real radii `δ ≤ ε`
   (`H0TSectionsIso_hom_restr`, `H0TSectionsIso_hom_restr_assoc`).
-  `H0Restr_interval_ne_zero_iff` tests nonvanishing by intersection of the two output intervals.
+  For an interval sheaf over a field and `0 ≤ δ ≤ ε`, `H0Restr_interval_ne_zero_iff` tests
+  nonvanishing by intersection of the two degree-zero output intervals.
   `homologyZeroRightDerivedSingleIso_inv_naturality` and
   `homologyZeroRightDerivedSingleIso_inv_naturality_assoc` identify degree zero of a
   derived natural transformation on single complexes with the underived transformation
@@ -1347,8 +1348,8 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   `isIso_map_extension_interval` uses relative closedness in the larger open and a point
   of the support in the smaller open. The half-open deletion and bounded pair cost
   formulas recover endpoint order from support equalities via `intervalSet_nonempty`.
-  The open-interval to midpoint skyscraper formulas use the support equality and the
-  half-length equation for the threshold radius.
+  The open-interval to midpoint skyscraper formulas use `intervalSet p J = Set.Ioo a b`
+  and `2 * ε = b - a`. The witness criterion also takes `0 ≤ δ` for the witness radius.
 - Associativity of band composition (#1175). `TComp_assoc_hom` and `TCompB_assoc_hom` compare
   the two compositions of three nonnegative radii on `D⁺` and `Dᵇ`, using the functor associator
   and `TCompOfEq` for the equality of sums. `hcomp_augB_TCompB_hom` identifies the horizontal

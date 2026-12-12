@@ -7905,7 +7905,8 @@ corresponding sheaf isomorphism. `isZero_H0T_interval` gives the zero sheaf for 
 both cases. The zero-sheaf criterion `isConstructible_of_isZero` applies to every finite
 stratification given by strictly increasing breakpoints.
 
-The following endpoint formulas take `0 ≤ ε`.
+The following endpoint formulas take `0 ≤ ε`. For bounded inputs, the closed interval
+formula takes `a ≤ b` and the open and half-open formulas take `a < b`.
 
 | Input | Degree-zero output | Lemma |
 | --- | --- | --- |
@@ -7955,16 +7956,22 @@ with a map out of `H⁰(RG(X[0]))`.
 
 ## Cohomology of band fibres with interval coefficients
 
-Let `k` be a field and `I = intervalSet p J` for a strictly increasing breakpoint list `p`.
-The interval sheaf is `(extension k hp).obj (interval (orient m) J)`.
-For real `ε`, `windowInclusion ε y` includes the compact interval `[y - ε, y + ε]`
-into the line. `fibreCohomology k ε y F i` is the degree-`i` cohomology of the
-inverse image of `F` along that inclusion, as a sheaf on the point.
+For real `ε` and `y`, `windowInclusion ε y` includes the compact interval
+`[y - ε, y + ε]` into the line. For a ring `k`, take the inverse image of the
+sheaf `F` along this inclusion, place it in degree zero, and take the derived
+pushforward along the map from the window to the point.
+`fibreCohomology k ε y F i` is the degree-`i` cohomology sheaf of this pushforward.
+The construction uses derived category instances for the window and the point.
+
+For a field `k` and arbitrary sheaf `F` of `k)-modules,
 `nonempty_iso_pullback_homology_T_fibre` identifies this sheaf with the pullback of
 degree-`i` convolution cohomology of `F[0]` to `y`.
-`nonempty_iso_stalk_T_fibre` identifies their coefficient modules at the point.
-Both comparisons hold for arbitrary sheaves `F` and real `ε`, with derived category
-instances for the line, each band space `D a`, the point and the selected window.
+`nonempty_iso_stalk_T_fibre` identifies the convolution stalk at `y` with the stalk
+of the fibre cohomology sheaf at the point. Both comparisons hold for real `ε`
+and also use derived category instances for the line and each band space `D a`.
+
+For the interval formulas below, let `I = intervalSet p J` for strictly increasing
+breakpoints `p`, with interval sheaf `(extension k hp).obj (interval (orient m) J)`.
 
 - At `0 ≤ ε`, `nonempty_iso_fibreCohomology_zero_interval` gives the coefficient module `k`
   for `y ∈ outSet0 ε I`. `isZero_fibreCohomology_zero_interval` gives vanishing
@@ -8812,11 +8819,14 @@ The costs use the actual cohomological degrees and interval supports through the
 breakpoints. A support equality with a bounded open or half-open interval supplies strict
 endpoint order. A support equality with a closed interval supplies weak endpoint order.
 
-For an open interval `(a, b)` in degree zero, `nonempty_iso_T_interval_Ioo_shifted_skyscraper`
-identifies its convolution at radius `(b - a) / 2` with the midpoint skyscraper in degree one.
-`nonempty_witness_interval_Ioo_shifted_skyscraper_iff` gives a witness to that object exactly
-from radius `(b - a) / 2` onward.
-`distance_interval_Ioo_shifted_skyscraper` gives that pair cost.
+Given `intervalSet p J = Set.Ioo a b` and `2 * ε = b - a`,
+`nonempty_iso_T_interval_Ioo_shifted_skyscraper` identifies the radius-`ε`
+convolution of the degree-zero interval sheaf with the midpoint skyscraper in degree one.
+For an independent witness radius `δ` with `0 ≤ δ`,
+`nonempty_witness_interval_Ioo_shifted_skyscraper_iff` gives a witness between the
+interval sheaf in degree zero and the midpoint skyscraper in degree one exactly
+when `ε ≤ δ`. `distance_interval_Ioo_shifted_skyscraper` gives that pair cost as
+`ENNReal.ofReal ε`.
 `nonempty_iso_skyscraperSheaf_interval` identifies a singleton interval sheaf with its
 skyscraper sheaf. `distance_singleFunctor_skyscraper_zero` gives infinite deletion cost
 for a skyscraper in any degree. An occurrence with infinite deletion cost must have a

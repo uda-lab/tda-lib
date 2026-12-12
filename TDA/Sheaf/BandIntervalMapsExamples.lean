@@ -33,6 +33,14 @@ example : H0Restr ℚ (show (1 : ℝ) ≤ 2 by norm_num)
   rw [intervalSet_q2_Jco, outSet0_Ico zero_le_one zero_lt_one, Set.mem_Ico] at h₁
   linarith [h₂.2, h₁.1]
 
+open Classical in
+example :=
+  H0TSectionsIso_hom_map (ε := 1)
+    (_root_.skyscraperSheaf (X := realLine) (0 : ℝ) (ModuleCat.of ℤ ℤ))
+    (show ioo (1 / 4) (1 / 2) ≤ ioo 0 1 from
+      Set.Ioo_subset_Ioo (by norm_num) (by norm_num))
+    Set.ordConnected_Ioo Set.ordConnected_Ioo
+
 example (F : realLine.Sheaf (ModuleCat ℤ)) {V U : TopologicalSpace.Opens realLine}
     (h : V ≤ U) (hV : (V : Set ℝ).OrdConnected) (hU : (U : Set ℝ).OrdConnected) :=
   H0TSectionsIso_hom_map (ε := -1) F h hV hU
