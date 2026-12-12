@@ -4376,10 +4376,11 @@ for costs, witness extraction and the exhaustive search bound.
 bottleneck distance of any two real diagrams with those points
 (`bottleneck_eq_top_of_points_of_twiceDistance` in the infinite case). For two distance
 tables, `Reduction.DistanceTable.bottleneck_rips_dgm_eq_of_twiceDistance` composes this
-with `ripsRunInDegree_correct`. If both runs return lists in the same degree and the search
-returns the finite doubled value `q`, the theorem supplies validity proofs for the two
-tables and identifies the bottleneck distance between the corresponding F₂ Rips diagrams
-as `q / 2`. If the search on those records returns `⊤`,
+with `ripsRunInDegree_correct`. When both runs return lists in the same degree, apply
+`IntegerBottleneck.twiceDistance` to their `recordPresentation`s. If the result is a finite
+doubled value `q`, the theorem supplies validity proofs for the two tables and identifies
+the bottleneck distance between the corresponding F₂ Rips diagrams as `q / 2`.
+If the search returns `⊤`,
 `bottleneck_rips_dgm_eq_top_of_twiceDistance` supplies validity proofs and identifies the
 distance as `⊤` in the same degree.
 `Reduction.RipsInputBottleneckExamples` is a downstream regression fixture that computes
@@ -5339,8 +5340,8 @@ and `↑t` pulls back to `↑(t + ε)` (`map_translate_principalOpen`).
   `sheafInterleavingDistance_upperSet` with `realInterleavingDistance M N` on the sheaves
   attached to `M` and `N` (`nonempty_sheafInterleaving_upperSet_iff` for witnesses).
   `sheafInterleavingDistance_self`, `sheafInterleavingDistance_comm` and
-  `sheafInterleavingDistance_triangle` transport the zero self-distance, symmetry and triangle
-  inequality to these sheaves.
+  `sheafInterleavingDistance_triangle` give zero self-distance, symmetry and the triangle
+  inequality on all `ModuleCat.{0} R`-valued sheaves on `upperSpace ℝ`.
   `SheafInterleaving.equivUpperSet M N` identifies witnesses of the attached sheaves with
   `RealInterleaving ε M N`, by `equivRealInterleaving` and the unit of `upperSetEquivalence ℝ`.
 

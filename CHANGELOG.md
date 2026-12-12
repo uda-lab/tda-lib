@@ -1531,7 +1531,8 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   `stepMapperDiagram_eq_of_homeomorph` and `cappedCentredDiagram_eq_of_homeomorph` (equal
   diagrams for homeomorphic domains with independent component orders, hence for any two
   families of orders on one domain), defines `cappedCentredDiagramOrderFree` with
-  `cappedCentredDiagramOrderFree_eq`. For two PL heights on a common finite graph with
+  `cappedCentredDiagramOrderFree_eq`, and gives the perturbation bound
+  `bottleneck_cappedCentredDiagramOrderFree_le`. For two PL heights on a common finite graph with
   pointwise vertex displacement at most `ε`, a shared finite label window and grid, and a field
   in the same universe as the vertices and labels, the bottleneck bounds are `ε + μ` for
   adjacent grid gaps at most `μ` (`bottleneck_cappedCentredDiagramOrderFree_plHeight_le`) and `ε`
@@ -1850,10 +1851,11 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   `∀ x, |f x - g x| ≤ ε`, an `ε`-interleaving of `intervalSingularHomology k n f` and
   `intervalSingularHomology k n g` in every degree and over every ring, built with `Interleaving.ofApp`
   from singular homology applied to `perturbationInclusion` and its swapped-bound reverse, with
-  `_self`, `_symm`, `_mono` and `_trans` laws. `nonempty_interleaving_intervalSingularHomology`
-  gives witness existence under the same pointwise bound at `ε : ℝ≥0`, and
-  `interleavingDistance_intervalSingularHomology_le_edist` bounds the distance by the uniform
-  extended distance of the two heights on the same space. In degree zero the witness is the existing
+  `_self`, `_symm`, `_mono` and `_trans` laws. At `ε : ℝ≥0` with the same pointwise bound,
+  `nonempty_interleaving_intervalSingularHomology` gives witness existence and
+  `interleavingDistance_intervalSingularHomology_le` bounds the distance by `ε`.
+  `interleavingDistance_intervalSingularHomology_le_edist` gives the uniform extended
+  distance bound for the two heights on the same space. In degree zero the witness is the existing
   path-component witness, linearized (`linearizedPerturbationInterleaving`) and conjugated by
   `intervalSingularHomologyIso₀` (`intervalSingularHomologyPerturbation_zero`). Fixtures in
   `TDA.Reeb.IntervalSingularHomologyStabilityExamples`: an empty source, parameter `0`, empty
