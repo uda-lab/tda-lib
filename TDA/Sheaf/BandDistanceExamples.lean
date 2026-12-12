@@ -16,6 +16,12 @@ example : distance (skyscraper ℚ 0) (skyscraper ℚ 1) = 1 := by
   rw [distance_skyscraper]
   norm_num
 
+example :
+    distance (skyscraper ℚ 0) (skyscraper ℚ 2) ≤
+      distance (skyscraper ℚ 0) (skyscraper ℚ 1) +
+        distance (skyscraper ℚ 1) (skyscraper ℚ 2) :=
+  distance_triangle _ _ _
+
 example : Nonempty (Witness ℚ (zero_le_one : (0 : ℝ) ≤ 1)
     (skyscraper ℚ 0) (skyscraper ℚ 1)) := by
   apply (nonempty_witness_skyscraper_iff ℚ 0 1 _).2

@@ -312,6 +312,15 @@ Fixtures cover the recovery, an edge-to-point bracket, and failure when only hei
 maps are supplied. Component orders are caller-supplied, and these results need no coverage or
 nonempty-domain assumption.
 
+For a finite simple graph and a finite label window, with the graph vertex type, label type
+and coefficient field in the same universe, the order-free capped centred diagrams use the
+same cover parameters, degree and grid for both piecewise-linear heights. If the heights
+differ by at most `ε` at every vertex,
+`bottleneck_cappedCentredDiagramOrderFree_plHeight_le` bounds their distance by `ε + μ`
+when each adjacent grid gap is at most `μ`, and
+`bottleneck_cappedCentredDiagramOrderFree_plHeight_uniformGrid_le` bounds it by `ε` on a
+uniform grid of positive spacing `h` when `ε = p * h` for a natural number `p`.
+
 Graph realizations expose `GraphRealization.edgeSegment` for the path along a dart between any two
 parameters, with endpoint and evaluation laws `edgeSegment_zero`, `edgeSegment_one` and
 `edgeSegment_apply`. `GraphPL.plHeight_edgeSegment_bounds` bounds the piecewise-linear height along
@@ -2031,7 +2040,11 @@ and four-point laws (`eRankOfStructureMap_trans_le_left`, `_trans_le_right`,
 relates the two ranks for every module, and
 `eRankOfStructureMap_eq_rankOfStructureMap_of_finiteDimensional` and
 `eRankOfStructureMap_eq_rankOfStructureMap_of_finiteDimensional_source` identify
-them on finite-dimensional images and source fibers. `ERankErosion` and
+them on finite-dimensional images and source fibers.
+`eRankOfStructureMap_le_eRankOfStructureMap_iff_of_finiteDimensional` equates the extended
+and ordinary rank inequalities for two structure maps with finite-dimensional images,
+possibly from different modules over the same field and grade preorder, with fibers in
+the field's universe. `ERankErosion` and
 `eRankErosionDistance` (`TDA.Persistence.ERankErosion`) are erosion and its
 distance on the extended rank; their laws and
 `eRankErosionDistance_le_coordinateInterleavingDistance` need no finiteness, and
@@ -2751,18 +2764,23 @@ no metric, isomorphism or certificate. `mem_sublevel_gradeFilter_ripsInput` and
 threshold by the integer diameter. `ripsLabelMap` is the inclusion of the labels
 as a vertex map from the Rips complex at an integer threshold to the sublevel
 complex of the list; it induces an isomorphism in homology in every degree and
-over every ring (`simplicialHomologyMap_ripsLabelMap_isIso`), compatible with
-raising the threshold (`simplicialHomologyMap_ripsLabelMap_naturality`).
-`ripsRunInDegree p` returns the occurrence records of degree `p`; it is `none`
-exactly for an invalid table, whatever the degree
-(`ripsRunInDegree_eq_none_iff`), and `ripsRunInDegree_correct` reads a returned
-list as the point multiset of the Rips diagram. A permutation of the labels of a
-valid table gives a valid table with the same diagram of the executed list
-(`valid_of_relabel`, `outputDiagram_ripsInput_of_relabel`). The homology
-comparison is stated at integer thresholds, and the relabelling statement is an
-equality of diagrams, not of lists. No bound on the cost of the existing
-reduction, no representatives for the Rips complex and no statement for invalid
-tables beyond rejection are provided.
+over every ring by
+[`simplicialHomologyMap_ripsLabelMap_isIso`][rips-label-map-isomorphism],
+compatible with raising the threshold (`simplicialHomologyMap_ripsLabelMap_naturality`).
+
+For a valid table `D`, `TDA.Persistence.Reduction.FiniteInput.runWithRepresentatives D.ripsInput`
+returns cycle supports in the original simplex list's face coordinates over F₂, with a bounding
+chain for each finite occurrence. Use the inverse of the label-map isomorphism above to pass
+from the list's homology classes to the Rips complex's homology at integer thresholds.
+
+Separately, `D.ripsRunInDegree p : Option (List FiniteInput.Occurrence)` returns the occurrence
+records of degree `p`. It is `none` exactly for an invalid table (`ripsRunInDegree_eq_none_iff`),
+and `ripsRunInDegree_correct` identifies the returned records' points with the point multiset
+of the degree-`p` Rips diagram. A permutation of the labels of a valid table gives a valid
+table with the same diagram of the executed list
+(`valid_of_relabel`, `outputDiagram_ripsInput_of_relabel`).
+
+[rips-label-map-isomorphism]: ../TDA/Persistence/Reduction/RipsInputDiagram.lean#L206
 
 `TDA.Filtration.Alpha` gives the closed squared-grade Voronoi nerve for a
 site embedding into a normed additive commutative group. `Alpha.carrier`
@@ -4358,8 +4376,13 @@ for costs, witness extraction and the exhaustive search bound.
 bottleneck distance of any two real diagrams with those points
 (`bottleneck_eq_top_of_points_of_twiceDistance` in the infinite case). For two distance
 tables, `Reduction.DistanceTable.bottleneck_rips_dgm_eq_of_twiceDistance` composes this
-with `ripsRunInDegree_correct`: the search on the two record lists gives the bottleneck
-distance between the F₂ Rips diagrams of the two table metrics.
+with `ripsRunInDegree_correct`. When both runs return lists in the same degree, apply
+`IntegerBottleneck.twiceDistance` to their `recordPresentation`s. If the result is a finite
+doubled value `q`, the theorem supplies validity proofs for the two tables and identifies
+the bottleneck distance between the corresponding F₂ Rips diagrams as `q / 2`.
+If the search returns `⊤`,
+`bottleneck_rips_dgm_eq_top_of_twiceDistance` supplies validity proofs and identifies the
+distance as `⊤` in the same degree.
 `Reduction.RipsInputBottleneckExamples` is a downstream regression fixture that computes
 three such distances by kernel evaluation (#1268).
 
@@ -5296,7 +5319,7 @@ and `↑t` pulls back to `↑(t + ε)` (`map_translate_principalOpen`).
 - For `[Category.{0} C]`, `realSections C : X.Sheaf C ⥤ (ℝ ⥤ C)` reads
   `principalSections` along `WithUpperSet.toUpperSetOrderIso`. With `[HasLimits C]`, it is
   `(upperSetEquivalence ℝ C).inverse` (`realSections_eq`) and is fully faithful
-  (`realSectionsFullyFaithful`).
+  (`realSectionsFullyFaithful`), with instances `realSections_full` and `realSections_faithful`.
 - `shiftComparison R ε : sheafShift ε ⋙ realSections ≅ realSections ⋙ RealShift.shift ε` for
   `C = ModuleCat.{0} R`, `R : Type u` a ring, has components the restrictions along
   `↑t + ε = ↑(t + ε)`. `shiftComparison_shiftLE`, `shiftComparison_transition`,
@@ -5316,7 +5339,9 @@ and `↑t` pulls back to `↑(t + ε)` (`map_translate_principalOpen`).
   `realInterleavingDistance (Γ F) (Γ G)`, and
   `sheafInterleavingDistance_upperSet` with `realInterleavingDistance M N` on the sheaves
   attached to `M` and `N` (`nonempty_sheafInterleaving_upperSet_iff` for witnesses).
-  `sheafInterleavingDistance_self`, `_comm` and `_triangle` are transported.
+  `sheafInterleavingDistance_self`, `sheafInterleavingDistance_comm` and
+  `sheafInterleavingDistance_triangle` give zero self-distance, symmetry and the triangle
+  inequality on all `ModuleCat.{0} R`-valued sheaves on `upperSpace ℝ`.
   `SheafInterleaving.equivUpperSet M N` identifies witnesses of the attached sheaves with
   `RealInterleaving ε M N`, by `equivRealInterleaving` and the unit of `upperSetEquivalence ℝ`.
 
@@ -5987,8 +6012,9 @@ multiset) is the iterated biproduct.
   `weightU`) and the dimension at the sink. `barcode M` is that multiset, `barcodeIso M` a
   chosen isomorphism, `barcode_eq_of_iso` its characterization,
   `nonempty_iso_iff_barcode_eq` the classification, `barcode_interval` (the barcode of
-  `interval o J` is `{J}`), `intervalMultiplicity M J` the
-  invariant multiplicities and `finrank_obj_eq_countP_barcode` the dimension vector.
+  `interval o J` is `{J}`), and `barcode_barcodeDiagram` recovers any multiset `B` of intervals
+  from its sum `barcodeDiagram o B`. The count `intervalMultiplicity M J` gives the invariant
+  multiplicity, and `finrank_obj_eq_countP_barcode` gives each vertex dimension.
 - `TDA.Sheaf.AlternatingHeredity`: `pathTensor k o i`, the left adjoint
   `evaluationLeftAdjoint` of evaluation at `i`, sends `V` to `P_i ⊗ V`; `pathSlot i V p` is the
   copy of `V` at a path `p : i ⟶ t`, `pathSlot_map` composes paths, and
@@ -9793,6 +9819,10 @@ The eventual smallness of each chain follows in three steps.
   at a single depth.
 
 For two subsets with `interior s ∪ interior t = Set.univ`,
+`exists_iterate_singularSubdivision_ιChainComplex_mem_range` gives each singular simplex
+a cutoff `N` independent of its coefficient: for every `N' ≥ N` and every `r : M`, the
+`N'`-fold subdivision of the generator `r · σ` lies in the degreewise range of the
+two-set inclusion `smallChainsι s t M`.
 `exists_eventually_iterate_singularSubdivision_mem_range_smallChainsι` gives, for each
 singular `n`-chain, a cutoff `N` such that the `N'`-fold subdivision lies in the range of
 `(smallChainsι s t M).f n` for all `N' ≥ N`.

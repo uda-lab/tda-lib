@@ -95,6 +95,21 @@ article text/figures, not citation of bibliographic facts or original mathematic
 - **Use:** Proposition 5.1 gives the join-indexed projective resolution of the module on a finitely generated upset. The library constructs its actual signed deletion maps, proves pointwise exactness through the active-occurrence simplex, and packages them as the canonical Mathlib `GeneratedUpsetResolution.projectiveResolution`. The theorem `generatedSupport_hasProjectiveDimensionLE` gives the actual ordinary `m−1` bound for arbitrary lattices, with truncated subtraction for the zero-family case; `generatedSupport_projectiveDimension_le` states its numerical form. Repeated labels retain distinct occurrence indices. The source's strict-join hypothesis concerns shortestness and is unnecessary for this upper bound. See [join-indexed upset resolutions](generated-upset-resolution.md). Lemma 5.6 supplies the projective-resolution mechanism specialized in [the derived incidence-algebra vertex tensor](incidence-vertex-tor.md): the library proves the actual ideal row and projectivity, applies the actual character coinvariants, and identifies all positive left-derived values on the diagonal quotient as zero. The classification step in Lemma 5.7 is specialized in [simple right modules over the diagonal quotient](incidence-quotient-simple-modules.md): actual right quotient simples are identified with their unique surviving strict-vertex characters. The quotient base-change prerequisite is realized by the actual right-module functor and adjunction in [right-module base change along the diagonal quotient](incidence-quotient-base-change.md), including projective preservation and the canonical degree-zero vertex comparison. The finite-length reduction step is recorded in [finite-length quotient dimensions](incidence-quotient-finite-length-dimension.md). The right-module and vertex convention of §2.4, Lemma 2.1 and Remark 2.2 is formalized for the actual interval-pair incidence ring by the explicit all-vertex fiber construction in [actual vertex representations of right incidence modules](incidence-vertex-representation.md), including full faithfulness, the short-exactness criterion and the finite-dimensionality criterion. The vertex-representation construction itself does not establish essential surjectivity or projective-dimension transport. A separate finite-free comparison in `TDA.Persistence.IncidenceVertexProjectiveDimension` proves the actual finite-dimensional right-incidence and right-quotient module bounds by combining that representation with `TDA.Persistence.OrdinaryFiniteLatticeDimension`; it also gives the actual `2n` grid bounds. This route does not claim the whole source equivalence. A further result proves the ordinary projective-dimension bound `D(P)` for the actual two-injective Hom cokernel of every pointwise-finite module on a finite bounded lattice, and on finite coordinate grids it proves the actual Hom-cokernel bound `2n`, the actual Hom-module bound `2n−2`, and the corresponding minimal-resolution `termAt` vanishing; see [finite-grid Hom-module and Hom-cokernel dimensions](finite-rank-projective-hom-quotient-dimension.md). The real-coordinate degree result reuses Theorem 2.7(2)'s presentation-grid Kan reconstruction and transfers the upper-bound part of Proposition 5.17 and Theorem 5.18: every certified minimal resolution of an originally finitely presented module in `n ≥ 1` real coordinates vanishes above degree `2n−2`. It makes no lower-witness or equality claim and does not itself include the signed matching argument; the finite signed result is in [the signed hook bottleneck overview](../api.md#signed-hook-bottleneck-stability). These results are bounded conclusions, not the global-dimension conclusion of Lemma 5.7 or a global-dimension bound for arbitrary incidence modules. See also [ordinary projective dimensions of actual incidence modules](incidence-projective-dimension.md).
 - **Rights/evidence:** **AR**, Proposition 5.1 inspected 2026-10-24; Lemma 5.6, Definition 5.4 and Notation 5.9 inspected 2026-10-26; §2.4 and the simple-module step of Lemma 5.7 inspected 2026-10-27; Theorem 2.7(2), Proposition 5.17 and the upper-bound part of Theorem 5.18 inspected 2026-10-27. The arXiv page links its nonexclusive distribution grant. The library documentation gives bibliographic attribution and an original mathematical summary; no article text, figures or code are reproduced.
 
+<a id="Kruskal56"></a>
+### Kruskal56 — minimum spanning-tree algorithm
+
+- **Identity/version:** Joseph B. Kruskal. *On the shortest spanning subtree of a graph and
+  the traveling salesman problem*. *Proceedings of the American Mathematical Society*
+  **7**(1), 48–50 (February 1956).
+  [Version of record](https://doi.org/10.1090/S0002-9939-1956-0078686-7).
+- **Use/classification:** Construction A, p. 49, is the historical attribution for the
+  [greedy spanning-tree construction](#kruskal56-declarations). The pinpoint follows
+  Helena Durnová's bibliographic discussion in §5.4.1 of
+  [*A history of discrete optimalization*](https://dml.cz/handle/10338.dmlcz/401175).
+- **Rights/evidence:** **U**. Publication metadata comes from
+  [Crossref](https://api.crossref.org/works/10.1090/S0002-9939-1956-0078686-7).
+  The comparison is bibliographic only, with source-to-Lean correspondence unverified.
+
 <a id="HS17-v1"></a>
 ### HS17-v1 — finite persistence lifetime and spanning-tree weight
 
@@ -530,6 +545,17 @@ entire article or all its algorithms have been formalized.
   The **digest-based** comparison uses the reproduction of p. 142 on MathOverflow. Its connected
   networks on `m + 2` specified vertices with `m + 1` edges correspond to words of length `m`
   in those labels. `TDA.Simplicial.CayleyPrufer` adapts [ProofAtlas](#ProofAtlas-Cayley).
+
+<a id="kruskal56-declarations"></a>
+
+- [Kruskal56](#Kruskal56) is the attribution for `kruskalAccepted` in
+  `TDA.Simplicial.GraphKruskal`, which scans the edges of a finite simple graph in
+  nondecreasing weight order and accepts edges that join different components. In
+  `TDA.Simplicial.GraphKruskalMST`, `kruskalGraph_isMinimumSpanningTree` proves optimality
+  on a connected graph with real edge weights, allowing ties. The construction is used
+  by `GraphKruskalBarcode`, `GraphKruskalIntegral`, `GraphUniformExpectation` and
+  `CompleteGraphZetaThreeLimit`, with fixtures in `GraphKruskalExamples` and
+  `GraphUniformExpectationExamples`.
 
 - Cooper, Frieze, Ince, Janson and Spencer, “On the length of a random minimum spanning tree”,
   [arXiv:1208.5170v2](https://arxiv.org/pdf/1208.5170v2). The **source-based** comparison uses

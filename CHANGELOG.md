@@ -849,7 +849,10 @@ cross-version compatibility promise.
 
 - For field coefficients, `NormedBand.convolutionWitnessEquiv` identifies each band witness
   with a closed-ball convolution witness, with both equations at twice the radius.
-  `convolutionDirectImageWitness` and `convolutionProperSupportDirectImageWitness` give the
+  For nonnegative radius on the real line over a field, `realConvolutionWitnessEquiv_maps`
+  identifies both maps of the resulting real witness by precomposition with the inverse
+  comparison of convolution functors. `convolutionDirectImageWitness` and
+  `convolutionProperSupportDirectImageWitness` give the
   ordinary and proper-support direct-image applications.
 
 - For each Euclidean inverse image of an orthant sheaf, restriction of the closed-box
@@ -895,8 +898,10 @@ cross-version compatibility promise.
 
 - Over a field, `NormedBand.bandIsoConvolutionPlus` identifies the band functor of a proper
   normed additive commutative group with convolution by the constant sheaf on a closed ball.
-  The comparison respects scalar restriction and augmentation. In finite real dimension its
-  cohomological amplitude is bounded by `[0, finrank ℝ E]`.
+  The comparison respects scalar restriction and augmentation. For finite-dimensional real
+  normed `E`, `NormedBand.isGE_isLE_convolutionPlus_obj` sends cohomological bounds `[m, n]`
+  to `[m, n + finrank ℝ E]` at every real radius. On the real line,
+  `BandConvolution.isGE_isLE_convolutionPlus_obj` gives the bounds `[m, n + 1]`.
 
 - For a constant sheaf on the real line with value `N` on the point, `ordinaryH0RealLineIso`
   identifies ordinary degree-zero cohomology with `N`. With proper support, degree zero vanishes
@@ -907,8 +912,9 @@ cross-version compatibility promise.
 
 - The sup-norm band comparison takes radius restriction to restriction of the scalar box
   kernel (`bandIsoConvolution_restr`). The diagonal unit and augmentation correspond to
-  `convolutionZeroIso` and `convolutionAug`. The isomorphism `convolutionComp` composes two
-  closed-box convolutions at the sum of their radii.
+  `convolutionZeroIso` and `convolutionAug` (`bandIsoConvolution_aug` at each nonnegative radius).
+  For nonnegative radii on `Fin n → ℝ` over a field, `bandIsoConvolution_comp` carries
+  the band composition isomorphism to `convolutionComp` for the sum of the two radii.
 
 - On `Fin n → ℝ`, `ClosedBoxConvolution.bandIsoConvolution` identifies the sup-norm band
   with convolution by the scalar sheaf of the closed coordinate box. The gauge inequality
@@ -1142,14 +1148,18 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   constant sheaf over a field on spaces with a basis of contractible opens. Finite
   simplicial realizations and their open subspaces have such a basis.
 - `smallSimplicesCover` and `smallChainsCover` give the small simplices and chains of an
-  indexed family. If the interiors cover the space, `quasiIso_smallChainsCoverι` identifies
+  indexed family. If each member is contained in a member of another family,
+  `smallSimplicesCover_mono` gives the corresponding inclusion of singular subcomplexes.
+  If the interiors cover the space, `quasiIso_smallChainsCoverι` identifies
   their homology with singular homology. `smallChainsCoverMap_comp_ι` gives the
   commutative square for maps carrying each member into a target member.
 - `TDA.Topology.DualCochains` gives the unsigned transpose cochain complex and its
   natural pairing with homology. Over a field, `evaluationNatIso` identifies cohomology
   with the dual of homology, and `evaluation_connecting_apply` pairs the dual connecting
   map with the chain connecting map with positive sign. In finite-dimensional homology,
-  `homologyDualCohomologyEquiv` recovers homology by natural double-dual evaluation.
+  `homologyDualCohomologyEquiv` recovers homology by double-dual evaluation, and
+  `homologyDualCohomologyEquiv_naturality` commutes with any chain map over the field
+  when source and target homology in the selected degree are reflexive.
 - For a Hausdorff topological space `E` with `AddCommMonoid E` and `Module ℝ E`,
   projections of compact convex subsets of `E × ℝ` or `E × (V → ℝ)` with `V` finite
   onto their first-coordinate images have invertible derived units.
@@ -1183,6 +1193,13 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   describe the interval windows. `bandCohomologySectionsIso_hom_map` commutes with
   restriction. `IntervalEndpoints.convolved_add`, `convolved_openWindow_le_of_homAllowed`
   and `outer_overlap_of_score_le` give the endpoint bounds for a two-step product.
+- For two families of bounded derived sheaves of modules on the real line over a ring,
+  `distanceB_biproduct_le` bounds the band distance of their finite biproducts by the supremum
+  of corresponding summand distances over the common finite index type.
+- Over a field, `distanceB_le_gradedBarcodeMatchingDistance` bounds the band distance of
+  bounded real sheaf complexes with constructible cohomology for their respective strictly
+  increasing breakpoint sequences by the matching distance of their graded interval
+  occurrences, taken over the respective inclusive degree bounds.
 - `Witness.biproductHom` gives the component of a finite biproduct witness.
   `Witness.sum_homology_biproductHom_in_block` projects its two-step equation to
   intermediate labels of the outer labels' cohomological degree and endpoint type.
@@ -1349,7 +1366,10 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   spaces, point and all closed windows to give vanishing outside degrees zero and
   one for convolution of a sheaf in degree zero. At nonnegative radius the
   degree-zero and degree-one fibre stalk formulas give the coefficient module
-  at centres in `outSet0` and `outSet1`, respectively.
+  at centres in `outSet0` and `outSet1`, respectively
+  (`nonempty_iso_fibreCohomology_zero_interval`, `nonempty_iso_fibreCohomology_one_interval`),
+  and `isZero_fibreCohomology_zero_interval` gives zero degree-zero fibre stalk off `outSet0`
+  at nonnegative radius.
 - Recognition and degree-zero band convolution of real interval sheaves.
   `nonempty_iso_interval_of_finrank` recognizes interval diagrams by their vertex dimensions and
   internal arrow isomorphisms. `exists_intervalSet_of_strata` represents a nonempty order-connected
@@ -1413,7 +1433,9 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   order chosen classically), `simplicialHomologyOrderFreeIso` (the isomorphism to
   `simplicialHomology` for every supplied order), `simplicialHomologyIso_of_linearOrder` (homology
   for two orders on the vertices), `simplicialHomologyMapOrderFree` with its naturality against the
-  comparison isomorphisms, and `finrank_simplicialHomologyOrderFree_eq` and
+  comparison isomorphisms (`simplicialHomologyMapOrderFree_iso_naturality` for a vertex map
+  between complexes with supplied vertex orders in the same universe, in each degree over a
+  ring), and `finrank_simplicialHomologyOrderFree_eq` and
   `finrank_simplicialHomologyOrderFree_top_zero`. `Persistence.DiagramBoundsOrderFree` has
   `Rips.totalPersistence_diagram_le`, `Cech.diagram` (labels and field in independent universes,
   pseudometric ambient space) with `Cech.diagram_eq_dgm`,
@@ -1509,8 +1531,14 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   `stepMapperDiagram_eq_of_homeomorph` and `cappedCentredDiagram_eq_of_homeomorph` (equal
   diagrams for homeomorphic domains with independent component orders, hence for any two
   families of orders on one domain), defines `cappedCentredDiagramOrderFree` with
-  `cappedCentredDiagramOrderFree_eq`, and states the perturbation bound and its two graph-PL
-  forms for it; the downstream regression fixture `CappedMapperClientExamples`.
+  `cappedCentredDiagramOrderFree_eq`, and gives the perturbation bound
+  `bottleneck_cappedCentredDiagramOrderFree_le`. For two PL heights on a common finite graph with
+  pointwise vertex displacement at most `ε`, a shared finite label window and grid, and a field
+  in the same universe as the vertices and labels, the bottleneck bounds are `ε + μ` for
+  adjacent grid gaps at most `μ` (`bottleneck_cappedCentredDiagramOrderFree_plHeight_le`) and `ε`
+  for positive uniform spacing `h` with `ε` a natural multiple of `h`
+  (`bottleneck_cappedCentredDiagramOrderFree_plHeight_uniformGrid_le`).
+  `CappedMapperClientExamples` exercises the bounds.
 - Downstream-use audit, family 8 (#1270, #1207): total persistence as a differentiable
   diagram loss. `TDA.Persistence.TotalPersistenceRegularity` proves `totalPersistence_orderedQ`
   (the value on an ordered presentation, for a nonzero exponent) and
@@ -1521,17 +1549,24 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   bottleneck search now compose. `IntegerBottleneck.Presentation.ofPoints`,
   `IntegerBottleneck.diagram_ofPoints_points` and
   `IntegerBottleneck.bottleneck_eq_of_points_of_twiceDistance` read the search on two lists
-  of integer points as the bottleneck distance of real diagrams with those points;
-  `Reduction.DistanceTable.bottleneck_rips_dgm_eq_of_twiceDistance` and its `⊤` form give the
-  exact bottleneck distance between the F₂ Rips diagrams of two distance tables
-  (`TDA.Persistence.Reduction.RipsInputBottleneck`); computed instances in
-  `Reduction.RipsInputBottleneckExamples`.
+  of integer points as the bottleneck distance of real diagrams with those points.
+  If both tables return records in the same degree,
+  `Reduction.DistanceTable.bottleneck_rips_dgm_eq_of_twiceDistance` and
+  `Reduction.DistanceTable.bottleneck_rips_dgm_eq_top_of_twiceDistance` supply validity proofs
+  and give that degree's F₂ Rips diagram distance as half the finite search value or `⊤`
+  for an infinite search value, respectively. `Reduction.RipsInputBottleneckExamples` computes
+  instances of this comparison.
 - Downstream-use audit, family 6 (#1266, #1207): Rips sampling confidence bounds on a metric
   space with no `LinearOrder` instance: `Rips.qTameSampleDiagramOrderFree`,
   `Rips.qTameCompactCarrierDiagramOrderFree`, their agreement with every supplied order, and
-  `Rips.measure_bottleneck_qTameSampleDiagramOrderFree_gt_le`, its `_carrier_gt_le` and
-  `_support_gt_le` forms with measurability of
-  the support event; the downstream regression fixture `RipsConfidenceClientExamples`.
+  `Rips.measure_bottleneck_qTameSampleDiagramOrderFree_gt_le` and its `_carrier_gt_le` form.
+  For a compactly supported Borel probability on a second-countable metric space,
+  `Rips.measure_bottleneck_qTameSampleDiagramOrderFree_support_gt_le` bounds the probability
+  that the sample-to-support bottleneck over a field exceeds `2 * r` in a given degree, for
+  `n > 0` iid draws and a finite nonempty strict `r / 2`-net in the support (`r > 0`).
+  The bound is the number of net indices times the `n`th power of one minus the least mass
+  of a net ball of radius `r / 2`. The support event is measurable.
+  `RipsConfidenceClientExamples` exercises the confidence API.
 - Downstream-use audit, family 5 (#1263, #1207): `MatrixSequence.Hom.isoOfInverse` (mutually
   inverse matrix morphisms give a natural isomorphism of the modules) and
   `MatrixSequence.barcode_eq_of_inverse_homs`; the downstream regression fixture
@@ -1731,7 +1766,9 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   complete category `C`, `TDA.Sheaf.Alexandrov.equivalence : X.Sheaf C ≌ (X ⥤ C)` has functor
   `principalSections` (sections over the principal opens `↑p`, with restriction along
   `↑q ⊆ ↑p` for `p ≤ q`) and inverse `kanSheaf` (the pointwise right Kan extension along
-  `Alexandrov.principals X`). `counitIso` is the limit projection at `(p, 𝟙)`; `unitIso`
+  `Alexandrov.principals X`). Via `counitIso`, the limit projection at `(p, 𝟙)`,
+  `principalSections_kanSheaf_map` identifies each map of the recovered diagram with the
+  original map conjugated by the counit components. The isomorphism `unitIso`
   compares sections over any open with the limit over the principal opens it contains, and
   `restrictionConeIsLimit` and `isPointwiseRightKanExtension` state this for every sheaf.
   `upperSetEquivalence` specializes to `P ⥤ C` for an unbundled preorder `P` through
@@ -1744,7 +1781,10 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   `TDA.Sheaf.AlternatingDiagram.exists_decomposition` makes every finite-dimensional diagram a
   biproduct of interval diagrams, `multiset_eq_of_iso` makes the multiset of intervals an
   isomorphism invariant, and `barcode`, `barcodeIso`, `nonempty_iso_iff_barcode_eq` and
-  `intervalMultiplicity` package the classification. The proof uses the sink reflection
+  `intervalMultiplicity` package the classification. Over a field,
+  `barcode_barcodeDiagram` recovers the input multiset of intervals from its biproduct,
+  and `finrank_obj_eq_countP_barcode` counts the barcode intervals alive at each vertex of a
+  pointwise finite-dimensional diagram. The proof uses the sink reflection
   `reflectSink` (an additive functor, computed on intervals by `reflectInterval`), the source
   reflection `reflectSource` with `reflectSourceUnitIso`, singleton splitting at a source, and
   the existing chain decomposition and uniqueness through `chainToDiagram`. Fixtures on the fork
@@ -1757,9 +1797,13 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   is `intervalComponents f ⋙ sigmaConst.obj (ModuleCat.of k k)`. `intervalSingularHomologyIso₀` is a
   natural isomorphism between them with components `TopCat.singularHomology₀Iso`, proved from
   `singularHomology₀Iso_hom_naturality` (any continuous map, on point representatives) with no
-  compactness or tameness assumption. The map rule `intervalClass_comp_map_comp_intervalSingularHomologyIso₀_hom_app`
-  and its linearized form send the class of `x` to the injection indexed by
-  `ZerothHomotopy.mk` of the included point. Fixtures in `TDA.Reeb.IntervalSingularHomologyExamples`:
+  compactness or tameness assumption. For continuous maps and a coefficient object in a
+  preadditive category with homology and coproducts in the spaces' universe,
+  `singularHomology₀ε_naturality` commutes the augmentation with the induced map on degree-zero
+  singular homology. The map rule
+  `intervalClass_comp_map_comp_intervalSingularHomologyIso₀_hom_app` and its linearized form
+  send the class of `x` to the injection indexed by `ZerothHomotopy.mk` of the included point.
+  Fixtures in `TDA.Reeb.IntervalSingularHomologyExamples`:
   the empty interval, an empty source, the identity of `ℝ`, and `f t = t²`, where the band
   `(1, 4)` into `(-1, 4)` induces the fold `k ⊕ k ⟶ k`. Degree zero only; not a derived equivalence.
 - Real Alexandrov translations (#1168): on `upperSpace ℝ`, `TDA.Sheaf.AlexandrovTranslation.sheafShift C ε`
@@ -1772,7 +1816,13 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   has the orientation of `RealInterleaving`; `SheafInterleaving.equivRealInterleaving` is an
   equivalence with real witnesses of the principal sections, `zeroEquivIso` identifies zero
   witnesses with sheaf isomorphisms, and `sheafInterleavingDistance_eq` equates the
-  extended-infimum sheaf distance with `realInterleavingDistance`. Fixtures in
+  extended-infimum sheaf distance with `realInterleavingDistance`. The instances
+  `realSections_full` and `realSections_faithful` give full faithfulness for a target
+  category with homs in universe zero and all limits;
+  `AlexandrovTranslation.sheafInterleavingDistance_upperSet` identifies the distance of
+  the sheaves attached to real-indexed modules with their module distance, and
+  `sheafInterleavingDistance_triangle` gives the triangle inequality on these upper-real
+  sheaves with `ModuleCat.{0} R` coefficients over a ring. Fixtures in
   `TDA.Sheaf.AlexandrovTranslationExamples`: the shift on `∅`, the whole line and `(t, ∞)`, and the
   upper rays `[0, ∞)`, `[r, ∞)` with `0 ≤ r`, interleaved by modules or sheaves exactly when `r ≤ ε`,
   at sheaf distance `r`.
@@ -1801,8 +1851,11 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   `∀ x, |f x - g x| ≤ ε`, an `ε`-interleaving of `intervalSingularHomology k n f` and
   `intervalSingularHomology k n g` in every degree and over every ring, built with `Interleaving.ofApp`
   from singular homology applied to `perturbationInclusion` and its swapped-bound reverse, with
-  `_self`, `_symm`, `_mono` and `_trans` laws. `interleavingDistance_intervalSingularHomology_le` and
-  `_le_edist` give the radius and extended supremum bounds. In degree zero the witness is the existing
+  `_self`, `_symm`, `_mono` and `_trans` laws. At `ε : ℝ≥0` with the same pointwise bound,
+  `nonempty_interleaving_intervalSingularHomology` gives witness existence and
+  `interleavingDistance_intervalSingularHomology_le` bounds the distance by `ε`.
+  `interleavingDistance_intervalSingularHomology_le_edist` gives the uniform extended
+  distance bound for the two heights on the same space. In degree zero the witness is the existing
   path-component witness, linearized (`linearizedPerturbationInterleaving`) and conjugated by
   `intervalSingularHomologyIso₀` (`intervalSingularHomologyPerturbation_zero`). Fixtures in
   `TDA.Reeb.IntervalSingularHomologyStabilityExamples`: an empty source, parameter `0`, empty
@@ -1818,7 +1871,10 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   `compIso`. `SheafInterleaving.equivCoordinateInterleaving` is an equivalence with
   `CoordinateInterleaving` witnesses of the principal sections, `SheafInterleaving.equivUpperSet`
   with witnesses of `M` and `N` for the attached sheaves, and `sheafInterleavingDistance_eq`
-  equates the sheaf distance with `coordinateInterleavingDistance`. The restriction identities
+  equates the sheaf distance with `coordinateInterleavingDistance`.
+  `AlexandrovCoordinateTranslation.sheafInterleavingDistance_upperSet` gives that equality
+  for the sheaves attached to coordinate persistence modules valued in `ModuleCat.{0} R`
+  over a ring. The restriction identities
   `presheaf_map_eq`, `presheaf_map_comp_map`, `presheaf_map_comp_map_eq`,
   `presheaf_map_comp_map_eq_comp` and `restrictIso` are shared in `TDA.Sheaf.PresheafRestriction`
   by both translation modules, and `TDA.Sheaf.AlexandrovTranslation.SheafInterleaving.equivUpperSet`
@@ -1839,13 +1895,14 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   procedure (#1195 D-10), and `docs/math/references.md` registers four sheaf-roadmap arXiv
   versions as background with the source policy of #1170.
 - Real Alexandrov and upper ray sheaves (#1177): `TDA.Sheaf.RaySheaf` puts the ray topology on
-  `raySpace := TopCat.of (WithUpper ℝ)` (basis `ray t = (t, ∞)`, open sets the ordinary open
-  upper sets by `isOpen_ofUpper_preimage_iff`). `rayQ` is the Alexandrov sheaf pushed forward
-  along the continuous identity `rayId`, and `rayB` reads `F(ray t)`. `rayLimitIso` identifies
-  `BQ(M)(t)` with `lim_{s > t} M(s)` with projections `rayProj`; `rayUnit` is the unit and
-  `rayCounitIso : rayB ⋙ rayQ ≅ 𝟭` uses the ray cover of each open. `rayShift`, `rayTransition`
-  and `rayCompIso` match `sheafShift` and `RealShift.shift` at the same radius
-  (`rayShiftComparison`); `RaySheafInterleaving` witnesses transport along `B` and `Q`.
+  `raySpace := TopCat.of (WithUpper ℝ)`, with `isBasis_ray` giving the basis `ray t = (t, ∞)`
+  and `isOpen_ofUpper_preimage_iff` identifying opens with ordinary open upper sets.
+  `rayQ` is the Alexandrov sheaf pushed forward along the continuous identity `rayId`,
+  and `rayB` reads `F(ray t)`. `rayLimitIso` identifies `BQ(M)(t)` with `lim_{s > t} M(s)`
+  with projections `rayProj`, and `rayUnit` is the unit.
+  The counit `rayCounitIso : rayB ⋙ rayQ ≅ 𝟭` uses the ray cover of each open.
+  `rayShift`, `rayTransition` and `rayCompIso` match `sheafShift` and `RealShift.shift` at the
+  same radius (`rayShiftComparison`); `RaySheafInterleaving` witnesses transport along `B` and `Q`.
   For `ε > 0`, `unitInterleaving` is an `ε`-interleaving of `M` and `BQ(M)`, and
   `raySheafInterleavingDistance_rayQ` and `realInterleavingDistance_rayB` equate extended
   distances; `isZero_rayQ_iff` characterises `Q M = 0` by vanishing strict maps. Fixtures in
@@ -1906,7 +1963,8 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   preadditive category with coproducts. For a convex `K` in `StdSimplex ℝ (Fin (m + 1))`,
   `realize hK σ` is the affine realization (its cone is `AffineMap.cone`, `coe_realize_cons`),
   and `toSingular hK Y e` and `toSingularChains hK Y e R` send affine simplices and chains to
-  singular ones through `e : C(K, Y)` (a monomorphism for injective `e`). In
+  singular ones through `e : C(K, Y)`. For injective `e`, `mono_toSingular` gives a
+  monomorphism of simplicial sets. In
   `TDA.Topology.SubdivisionDiameter`, `IsSubdivisionSimplex hK σ τ` describes the simplices of
   `sd(σ) = b_σ · sd(∂σ)` and `IsIteratedSubdivisionSimplex` their `N`-fold iterates; measured
   through any linear map of the weights into a real normed space, a subdivision simplex lies in
@@ -2619,7 +2677,13 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   is invertible for finite homology by `isIso_intervalHomologyPiecesEvaluation`.
   The squares `intervalHomologyEvaluation_boundary`, `intervalHomologyEvaluation_sum` and
   `intervalHomologyEvaluation_inter` transpose the three Mayer–Vietoris arrows, with positive
-  boundary sign. Each E2 witness transposes the restriction `intervalSectionsPerturbation` by
+  boundary sign. For the derived direct image of the constant field sheaf along a finite
+  simplicial realization height, `heightIntervalDualIso_boundary_apply` evaluates the
+  sheaf boundary by pairing with the singular interval boundary with positive sign.
+  In the interval sections sequence for a bounded-below real sheaf complex over a field,
+  `intervalSectionsMVδ_swap` negates the connecting map in each integer degree when the
+  left and right intervals of the ordered square are swapped.
+  Each E2 witness transposes the restriction `intervalSectionsPerturbation` by
   `intervalHomologyEvaluation_perturbation`. The postcomposition forms are
   `intervalHomologyEvaluation_boundary_assoc`, `intervalHomologyEvaluation_sum_assoc`,
   `intervalHomologyEvaluation_inter_assoc` and `intervalHomologyEvaluation_perturbation_assoc`.
@@ -2627,9 +2691,12 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
 - **Graded Mayer–Vietoris distance.** `IntervalMVInterleaving` uses one radius across all
   homological degrees and commutes with the signed connecting maps for every ordered
   interval cover. `intervalMVDistance` is symmetric, satisfies the triangle inequality,
-  bounds the distance in each degree, and is stable under pointwise perturbations.
-  Over a nontrivial ring, translation on a nonempty compact space has distance equal to the
-  absolute displacement, and a point and a circle at the same constant height have infinite
+  bounds each degree's interval homology distance (`interleavingDistance_le_intervalMVDistance`),
+  equals `⊤` exactly when every nonnegative real radius has an empty witness type
+  (`intervalMVDistance_eq_top_iff`), and is bounded for heights on the same space by the supremum
+  of pointwise extended distances (`intervalMVDistance_le_edist`). Over a nontrivial ring,
+  translation on a nonempty compact space has distance equal to the absolute displacement,
+  and a point and a circle at the same constant height have infinite
   graded distance. Their degree-zero systems are naturally isomorphic over any ring.
 
 - `rayStrictBasis` identifies the ray functors, projections, limit description and unit with the
@@ -2647,9 +2714,11 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   `extensionIntervalIsoLocallyClosedConstant` identifies this sheaf on an interval set
   with the corresponding strata interval diagram sheaf.
 
-- **Naturality of the interval comparison.** The comparison intertwines restriction to
-  a relatively closed interval and extension by zero from a relatively open interval
-  with the corresponding maps of strata interval diagrams.
+- For nested interval sets of a common strictly monotone breakpoint sequence over a field,
+  `extensionIntervalIsoLocallyClosedConstant_restrict` intertwines restriction to the smaller
+  interval when relatively closed, and `extensionIntervalIsoLocallyClosedConstant_extend`
+  intertwines extension by zero from the smaller interval when relatively open, with the
+  corresponding maps of strata interval diagrams.
 
 - `TDA.Sheaf.ProperSupport` constructs `pushforwardWithProperSupport` for
   continuous maps and sheaves of modules over a ring. The closed relative locus
@@ -2774,7 +2843,23 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
 
 - On a plane birth, inverse corner evaluation at radius zero followed by the band diagonal
   is the inclusion of the shifted orthant. The correction is the identity, so both arrows
-  of the box generator pair satisfy the witness equations at the sup-norm bound.
+  of the box generator pair satisfy the witness equations at the sup-norm bound
+  (`boxGeneratorPair_witness_equations`), with both composites equal to their augmentations
+  at twice the nonnegative radius.
+
+- For a plane birth over a field, `closedSupport_openBirth` identifies the closure of the
+  nonzero stalk locus with the closed upper orthant of its birth point, and
+  `exists_nonzero_boxHom_iff` characterizes existence of a nonzero derived map from the
+  box-band image of the birth at `a` to the birth at `b` by `bᵢ ≤ aᵢ + r` in each coordinate
+  at radius `r ≥ 0`.
+
+- On `Fin n → ℝ`, `isProperMap_addOn_Ici` gives properness of addition on the translated upper
+  orthant `Ici a` times `Ici 0`, and `not_isProperMap_addOn_Iic` gives failure of properness on
+  `Ici a` times `Iic 0` when `0 < n`.
+
+- `NormedBand.surjective_forgetMiddle` shows that in a real normed space any pair at distance
+  at most `a + b` admits a middle point giving successive distances at most `a` and `b`
+  for `a, b ≥ 0`.
 
 - For a finite-dimensional real normed space and a coefficient ring,
   `NormedBand.TComp_inv_app_aug` states that the augmentations at radii `a` and `b` compose
@@ -2796,8 +2881,12 @@ Changes on `develop` after v0.5.0; the next release version is undecided.
   match and `2 * s` exceeds both normalization thresholds. The endpoint tests
   `IntervalEndpoints.extOneAllowed_icc_ioo_iff` and
   `IntervalEndpoints.extOneAllowed_icc_icc_iff` characterize the adjacent-degree
-  cases. The degree-zero test is
-  `homology_T_map_single_eq_zero_iff_thickening`; nonvanishing results are
+  cases. For two graded intervals on a common strictly increasing breakpoint sequence over
+  a field with source degree one above target,
+  `finrank_gradedInterval_hom_adjacent_add_card` equates the derived Hom dimension plus
+  the common-vertex count with the Ext-arrow count plus the ordinary interval-sheaf Hom
+  dimension. The degree-zero test is `homology_T_map_single_eq_zero_iff_thickening`, and
+  nonvanishing results are
   `map_T_ne_zero_of_stable_hom` and `map_forward_ne_zero`.
 
 ## v0.5.0

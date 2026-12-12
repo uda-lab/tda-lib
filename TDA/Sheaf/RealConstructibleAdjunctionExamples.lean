@@ -34,6 +34,16 @@ noncomputable def skyOneObjIso {U : Opens realLine} (h : (1 : ℝ) ∈ U) :
     (skyOne k).presheaf.obj (op U) ≅ ModuleCat.of k k :=
   eqToIso (ite_eq_left h)
 
+noncomputable example :
+    ((extension k p₁_strictMono).obj (representable k (orient 1) 2) ⟶ skyOne k) ≃
+      (representable k (orient 1) 2 ⟶ (sections k p₁).obj (skyOne k)) :=
+  (extensionAdjunction k p₁_strictMono).homEquiv (representable k (orient 1) 2) (skyOne k)
+
+example :
+    (extensionAdjunction k p₁_strictMono).unit.app (representable k (orient 1) 2) =
+      (extensionSectionsIso k p₁_strictMono).inv.app (representable k (orient 1) 2) := by
+  rw [extensionAdjunction_unit]
+
 open Classical in
 /-- Sections of `skyOne` over an open missing `1` vanish. -/
 theorem isZero_skyOne_obj {U : Opens realLine} (h : (1 : ℝ) ∉ U) :
