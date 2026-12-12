@@ -400,9 +400,11 @@ private theorem stratum_unique {p : Fin m → ℝ} (hp : StrictMono p) {U : Open
     · exact (star_sep (hw hx) (hv hx) ⟨w.val / 2, by omega⟩ (by simp; omega)
         (by simp; omega)).elim
 
-/-- The stratum of a basic open: the vertex `v` whose star contains `U` and meets the
-breakpoints exactly as `U` does. This is the breakpoint in `U` if there is one, and otherwise
-the cell containing `U`; see `tau_eq_iff`. -/
+/-- For `StrictMono p`, selects the vertex whose star contains `U` and meets the breakpoints
+exactly as `U` does (`tau_eq_iff`). This represents the breakpoint in `U` if there is one, and
+otherwise the cell containing `U`. The choice is total, but the characterization can fail
+without `StrictMono p`. For example, with repeated breakpoints `(0, 0)` the whole line is basic
+and lies in no star. -/
 noncomputable def tau (p : Fin m → ℝ) (U : Basic (breakpoints p)) : Fin (2 * m + 1) :=
   Classical.epsilon fun v => U.1 ≤ star p v ∧
     (star p v : Set ℝ) ∩ breakpoints p = (U.1 : Set ℝ) ∩ breakpoints p

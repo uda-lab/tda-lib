@@ -16,9 +16,10 @@ They satisfy `pr₁₂ ≫ q a = pr₂₃ ≫ p b` (`pr₁₂_q`), `pr₁₃ ≫
 fibre of `pr₁₃` over `(x, z)` is the lens of `x` and `z`, embedded by `lensEmb`
 (`range_lensEmb`).
 
-* `isIso_derivedUnit_of_compactFibres`: the derived unit `𝟭 ⟶ f⁻¹ ⋙ Rf_*` of a closed map `f` is
-  an isomorphism when every fibre is a compact Hausdorff space whose map to the point has an
-  invertible derived unit.
+* `isIso_derivedUnit_of_compactFibres` applies to a closed map `f : X ⟶ Y` with a common map
+  `r : X ⟶ A` to a regular space. For every fibre there must be a map `i : K ⟶ X` from a compact
+  Hausdorff space with that fibre as its range and `i ≫ r` inducing. If each `K ⟶ pt` has an
+  invertible derived unit, then the derived unit `𝟭 ⟶ f⁻¹ ⋙ Rf_*` is an isomorphism.
 * `isIso_derivedUnit_toPt_of_isCompact_convex`: for a nonempty compact convex subset `K` of a
   finite-dimensional real normed space, the derived unit of `K ⟶ pt` is an isomorphism.
 * `isIso_derivedUnit_pr₁₃`: on a finite-dimensional real normed space, for `0 ≤ a` and `0 ≤ b`,

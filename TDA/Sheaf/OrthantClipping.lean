@@ -65,7 +65,7 @@ theorem isProperMap_addOn_iff {A : Set V} (hA : IsClosed A) :
     rw [heq]
     exact (hA.prod isClosed_Ici).isClosedEmbedding_subtypeVal.isCompact_preimage hcompact
 
-/-- The clipping of the translated positive orthant at `a` is the compact box `Icc a b`. -/
+/-- At each fibre value `b`, the clipping `Ici a ∩ Iic b = Icc a b` is compact. -/
 theorem isProperMap_addOn_Ici (a : V) : IsProperMap (addOn (Ici a) (Ici 0)) :=
   (isProperMap_addOn_iff isClosed_Ici).mpr fun _ => isCompact_Icc
 

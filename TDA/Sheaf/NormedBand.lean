@@ -21,9 +21,12 @@ for a ring `k`.
   (`isLE_pushforwardPlus_toPt_of_isCompact_convex_finrank`).
 * `isGE_isLE_T_obj`: amplitude `[0, finrank ℝ E]`.
 
-The fibrewise statement behind `isLE_T_obj` is
-`isLE_pushforwardPlus_obj_of_compactFibres`: a closed map whose fibres are compact Hausdorff
-spaces with a common degree bound `d` for derived sections raises degrees by at most `d`.
+The fibrewise bound `isLE_pushforwardPlus_obj_of_compactFibres` applies to a closed map
+`f : X ⟶ Y` with a common map `r : X ⟶ A` to a regular space. For every fibre there must be a map
+`i : K ⟶ X` from a compact Hausdorff space with that fibre as its range and `i ≫ r` inducing.
+Suppose derived sections on each such `K` send `IsLE n` to `IsLE (n + d)` for every bounded-below
+complex and every integer `n`, with the same integer `d` for every fibre. Then `Rf_*` satisfies
+that bound.
 
 Derived categories are instance arguments: on `E`, on every band `D E a` and on the point.
 -/

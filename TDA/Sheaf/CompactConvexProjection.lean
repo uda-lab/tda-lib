@@ -6,9 +6,10 @@ import TDA.Sheaf.IntervalFibration
 /-!
 # Derived units of compact convex coordinate projections
 
+Let `E` be a Hausdorff topological space with `AddCommMonoid E` and `Module ℝ E`.
 The first projection from a compact convex subset of `E × ℝ` onto its image
 is an interval fibration with nonempty fibres. Successive coordinate projections
-give an invertible derived unit for the projection onto the real height range.
+give an invertible derived unit for the projection that forgets finitely many real coordinates.
 -/
 
 noncomputable section
@@ -59,8 +60,9 @@ private theorem fibre_interval [T2Space E] [AddCommMonoid E] [Module ℝ E]
     exact h
   exact eq_Icc_of_connected_compact ⟨hne, hconvex.isPreconnected⟩ hcompact
 
-/-- The projection of a compact convex subset of `E × ℝ` onto its first-coordinate
-image is an interval fibration, with the second coordinate as fibre coordinate. -/
+/-- Let `E` be Hausdorff with `AddCommMonoid E` and `Module ℝ E`. The projection of a compact
+convex subset of `E × ℝ` onto its first-coordinate image is an interval fibration. The second
+coordinate identifies each fibre with the closed interval between its extrema. -/
 def intervalFibration [T2Space E] [AddCommMonoid E] [Module ℝ E]
     {C : Set (E × ℝ)} (hc : IsCompact C) (hv : Convex ℝ C) :
     IntervalFibration (project C) where
@@ -125,8 +127,8 @@ private theorem isIso_unit_comp {X Y Z : TopCat.{0}}
   rw [derivedUnit_comp_app']
   infer_instance
 
-/-- The derived unit for the first-coordinate projection onto its image is
-invertible for a compact convex set with one real coordinate forgotten. -/
+/-- For Hausdorff `E` with `AddCommMonoid E` and `Module ℝ E`, the projection of a compact
+convex subset of `E × ℝ` onto its first-coordinate image has invertible derived unit. -/
 theorem isIso_derivedUnit_project [T2Space E] [AddCommMonoid E] [Module ℝ E]
     {C : Set (E × ℝ)} (hc : IsCompact C) (hv : Convex ℝ C)
     [HasDerivedCategory ((TopCat.of C).Sheaf (ModuleCat k))]
@@ -174,8 +176,9 @@ variable [T2Space E] [AddCommMonoid E] [Module ℝ E]
   [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
   [∀ a b : ℝ, HasDerivedCategory ((TopCat.of (Icc a b)).Sheaf (ModuleCat k))]
 
-/-- Forgetting finitely many real coordinates of a compact convex set gives an
-invertible derived unit over the first-coordinate image. -/
+/-- For Hausdorff `E` with `AddCommMonoid E` and `Module ℝ E` and a finite index type `V`,
+the projection of a compact convex subset of `E × (V → ℝ)` onto its first-coordinate image
+has invertible derived unit. -/
 theorem isIso_derivedUnit_project_pi {V : Type} [Finite V] {C : Set (E × (V → ℝ))}
     (hc : IsCompact C) (hv : Convex ℝ C)
     [HasDerivedCategory.{1} ((TopCat.of C).Sheaf (ModuleCat k))]

@@ -257,8 +257,9 @@ private theorem windows_of_faces (K : PreAbstractSimplicialComplex V) (h : V →
         (restrict (B ∩ C) (inter_subset_left.trans subset_union_left) pBC)
   simpa only [Category.id_comp] using hall (𝟙 Z) IsEmbedding.id (eq_univ_of_forall mem_range_self)
 
-/-- Restriction of the derived sections of the PL direct image is invertible between nested
-basic windows meeting the same vertex heights, and hence invertible in every degree. -/
+/-- Restriction of the derived sections of the constant-coefficient PL direct image
+along `U ≤ W` is invertible when both opens are basic for the same finite set `S`
+containing all vertex heights and `U ∩ S = W ∩ S`. -/
 theorem isIso_realizationHeight_basicWindow_restrict (K : PreAbstractSimplicialComplex V)
     (h : V → ℝ) {S : Finset ℝ} (hs : ∀ v, h v ∈ S) (hU : IsBasicOpen S U) (hW : IsBasicOpen S W)
     (he : (U : Set ℝ) ∩ S = (W : Set ℝ) ∩ S)
@@ -288,8 +289,9 @@ theorem finiteDimensional_realizationHeight_window (K : PreAbstractSimplicialCom
   rw [derivedSectionsRestr_id]
   infer_instance
 
-/-- On each basic window for the vertex heights, the PL direct image has
-finite-dimensional derived sections in every degree. -/
+/-- The derived sections of the constant-coefficient PL direct image on a basic open for
+a finite set containing the vertex heights have finite-dimensional cohomology in each integer
+degree. See `finiteDimensional_realizationHeight_window` for arbitrary order-connected opens. -/
 theorem finiteDimensional_realizationHeight_basicWindow (K : PreAbstractSimplicialComplex V)
     (h : V → ℝ) {S : Finset ℝ} (hs : ∀ v, h v ∈ S) {U : Opens realLine} (hU : IsBasicOpen S U)
     [HasDerivedCategory.{1} ((TopCat.of (Realization K)).Sheaf Mod)] (n : ℤ) :

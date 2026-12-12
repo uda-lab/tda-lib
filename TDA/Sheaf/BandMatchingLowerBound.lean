@@ -667,8 +667,11 @@ variable {I J : Type} [Fintype I] [Fintype J]
 local notation "XX" => (fun i => GradedInterval.obj k (hpi i) (X i))
 local notation "YY" => (fun j => GradedInterval.obj k (hqj j) (Y j))
 
-/-- Every subset of the required stable occurrences has at least as many neighbours
-in the same-degree, same-type graph with the radius bound on the signed coordinates. -/
+/-- Suppose every endpoint label on both sides has `hasDegreeOneOutput = false`.
+A subset of source occurrences with deletion costs strictly above the witness radius has
+at least as many neighbours as members. Edges require equal degrees and endpoint types
+and an absolute difference at most the radius in each signed coordinate. For bounded open
+summands, `Witness.exists_gradedMatching_cost_le` uses a common normalization. -/
 theorem Witness.card_le_neighbors_of_stable (E : I → IntervalEndpoints)
     (F : J → IntervalEndpoints)
     (hX : ∀ i, intervalSet (pi i) (X i).interval = (E i).support)

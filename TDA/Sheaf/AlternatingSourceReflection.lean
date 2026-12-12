@@ -23,8 +23,9 @@ open ZeroObject
 
 variable {n : ℕ} {k : Type u} [Field k] {o o' : Fin n → Bool} {p : Fin (n + 1)}
 
-/-- The coordinates killed in the quotient at `j`: the out-neighbours of `p` at `p`, and `j`
-itself elsewhere. -/
+/-- Selects the outgoing-neighbour coordinates at the reflected vertex `p` and the coordinate
+`j` itself at every other vertex `j`. The quotient kills the complementary coordinates and,
+at `p`, imposes the signed image relation on the selected coordinates. -/
 def srcSupp (o : Fin n → Bool) (p j l : Fin (n + 1)) : Prop :=
   if j = p then Arrow o p l else l = j
 
