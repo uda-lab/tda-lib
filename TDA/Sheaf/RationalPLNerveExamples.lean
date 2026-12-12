@@ -47,6 +47,9 @@ example : ∃ h : Valid [({0}, 0), ({1}, 0)],
       N arms axis 2 (Ω 2 (some 0, some 1)) := by
   have hrows : encode arms axis (some 0, some 1) = [({0}, 0), ({1}, 0)] := by
     decide +kernel
-  simpa only [hrows] using encode_ok arms axis 2 (by norm_num) (some 0, some 1)
+  let reflects (xs : Input) : Prop :=
+    ∃ h : Valid xs, (gradeFilter xs h).sublevel 0 =
+      N arms axis 2 (Ω 2 (some 0, some 1))
+  exact Eq.mp (congrArg reflects hrows) (encode_ok arms axis 2 (by norm_num) (some 0, some 1))
 
 end TDA.Sheaf.RationalPLNerve
