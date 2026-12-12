@@ -20,6 +20,7 @@ import TDA.Topology.FiniteGromovProkhorovWitness
 import TDA.Topology.QuotientProduct
 import TDA.Topology.Realization
 import TDA.Topology.SubdivisionMesh
+import TDA.Topology.PLProjection
 import TDA.Topology.ConvexNerveInclusion
 import TDA.Topology.SmallChains
 import TDA.Topology.SingularMayerVietoris
