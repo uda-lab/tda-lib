@@ -1811,8 +1811,6 @@ including Hom calls with explicit lattice and order-bound instances.
   `DirectedEdgeIncidence.chain_eq_of_directed_counts` reduces a chain equality to a finite check
   of net directed counts; the split fixture's `ordered_cuts` and `signed_boundary` use them in
   place of hand proofs (statements unchanged).
-  `split_side_faces` and `splitEmb` give a split-side fixture. Grade rows and stages for a subdivided hull
-  are not part of this change.
 - Shared rank lookups in the erosion scan (#1218): `F2GridRep.erosionFailureCached?` reads each
   matrix rank through a lazily built two-level table of thunks (an outer list linear in the
   breakpoint grades, rows and ranks built when first read), so each distinct floored pair is
