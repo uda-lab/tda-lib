@@ -8,6 +8,13 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `SubdivisionRealization.comp_realize` identifies linear postcomposition of a finite
+  affine realization with the realization of the projected vertex placement at any
+  subdivision depth. On `EuclideanSpace ℝ (Fin 2)`, `abs_sub_le_of_opNorm_le_one`
+  bounds the absolute output displacement of a continuous linear functional of operator
+  norm at most one by the Euclidean input displacement, and `abs_inner_sub_le_of_norm_eq_one`
+  gives the bound for inner products with a Euclidean unit vector.
+
 ## v0.6.0
 
 Published 2026-12-12. [Release notes](https://github.com/uda-lab/tda-lib/releases/tag/v0.6.0)
