@@ -129,7 +129,8 @@ private theorem witness_interval_zero_iff_of_overlap_iff (hp : StrictMono p) (J 
   · exact fun hn => aug_zero_single_of_outSet0_disjoint k hp J.interval
       (add_nonneg hr hr) hne (mt h.1 hn)
 
-/-- Deletion of a left-closed bounded interval is possible from the half-length radius onward. -/
+/-- At a nonnegative radius, a deletion witness for a bounded interval closed only on the
+left, `[a,b)`, exists exactly when the radius is at least half its length. -/
 theorem nonempty_witness_interval_Ico_zero_iff (hp : StrictMono p) (J : GradedInterval m)
     {a b : ℝ} (hJ : intervalSet p J.interval = Set.Ico a b)
     {r : ℝ} (hr : 0 ≤ r) :
@@ -145,7 +146,8 @@ theorem nonempty_witness_interval_Ico_zero_iff (hp : StrictMono p) (J : GradedIn
   · intro ht
     exact ⟨a, ⟨by linarith, by linarith⟩, ⟨le_rfl, hab⟩⟩
 
-/-- Deletion of a right-closed bounded interval is possible from the half-length radius onward. -/
+/-- At a nonnegative radius, a deletion witness for a bounded interval closed only on the
+right, `(a,b]`, exists exactly when the radius is at least half its length. -/
 theorem nonempty_witness_interval_Ioc_zero_iff (hp : StrictMono p) (J : GradedInterval m)
     {a b : ℝ} (hJ : intervalSet p J.interval = Set.Ioc a b)
     {r : ℝ} (hr : 0 ≤ r) :
@@ -161,7 +163,8 @@ theorem nonempty_witness_interval_Ioc_zero_iff (hp : StrictMono p) (J : GradedIn
   · intro ht
     exact ⟨b, ⟨by linarith, by linarith⟩, ⟨hab, le_rfl⟩⟩
 
-/-- A bounded interval closed on the left has deletion cost equal to half its length. -/
+/-- A bounded interval closed only on the left, `[a,b)`, has deletion cost equal to half
+its length. -/
 theorem distance_interval_Ico_zero (hp : StrictMono p) (J : GradedInterval m)
     {a b : ℝ} (hJ : intervalSet p J.interval = Set.Ico a b) :
     distance (J.obj k hp) 0 = ENNReal.ofReal ((b - a) / 2) := by
@@ -172,7 +175,8 @@ theorem distance_interval_Ico_zero (hp : StrictMono p) (J : GradedInterval m)
   exact distance_zero_eq_of_witness_iff k (t := t) fun r =>
     nonempty_witness_interval_Ico_zero_iff k hp J hJ r.coe_nonneg
 
-/-- A bounded interval closed on the right has deletion cost equal to half its length. -/
+/-- A bounded interval closed only on the right, `(a,b]`, has deletion cost equal to half
+its length. -/
 theorem distance_interval_Ioc_zero (hp : StrictMono p) (J : GradedInterval m)
     {a b : ℝ} (hJ : intervalSet p J.interval = Set.Ioc a b) :
     distance (J.obj k hp) 0 = ENNReal.ofReal ((b - a) / 2) := by
@@ -1590,8 +1594,8 @@ private theorem witness_both_cut_allows (hp : StrictMono p) (hq : StrictMono q)
         w.symm.sup_deletions_le_of_hom_zero k hz))
 
 
-/-- Two bounded intervals closed on the left have the smaller of the endpoint
-and joint deletion costs in a common degree. -/
+/-- In a common degree, the distance between bounded intervals closed only on the left,
+`[a,b)` and `[c,e)`, is the smaller of the endpoint and joint deletion costs. -/
 theorem distance_interval_Ico_Ico (hp : StrictMono p) (hq : StrictMono q)
     (J : FiniteInterval (2 * m + 1)) (K : FiniteInterval (2 * n + 1)) (d : ℤ)
     {a b c e : ℝ}
@@ -1619,8 +1623,8 @@ theorem distance_interval_Ico_Ico (hp : StrictMono p) (hq : StrictMono q)
     (abs_le.mpr ⟨by linarith, by linarith⟩))
 
 
-/-- Two bounded intervals closed on the right have the smaller of the endpoint
-and joint deletion costs in a common degree. -/
+/-- In a common degree, the distance between bounded intervals closed only on the right,
+`(a,b]` and `(c,e]`, is the smaller of the endpoint and joint deletion costs. -/
 theorem distance_interval_Ioc_Ioc (hp : StrictMono p) (hq : StrictMono q)
     (J : FiniteInterval (2 * m + 1)) (K : FiniteInterval (2 * n + 1)) (d : ℤ)
     {a b c e : ℝ}

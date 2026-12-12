@@ -422,16 +422,17 @@ private theorem gradedBarcode_of_cohomology {i : ℤ} {J : FiniteInterval 5}
 `{[1, 2)}` in degree `1`, and empty in every other degree. The first two are its nonzero
 kernel and cokernel. -/
 theorem nonSplitPresentation_gradedBarcode :
-    (gradedBarcode ℚ gridMono K boundedConstructible 0 = {kernelBar}) ∧
-    (gradedBarcode ℚ gridMono K boundedConstructible 1 = {cokernelBar}) ∧
-    ∀ i : ℤ, i ≠ 0 → i ≠ 1 → gradedBarcode ℚ gridMono K boundedConstructible i = 0 :=
+    let B := gradedBarcode ℚ ClientExamples.q2_strictMono (Q.obj nonSplitPresentation)
+      boundedConstructible
+    B 0 = {⟨4, 5, by decide, by decide⟩} ∧ B 1 = {⟨1, 2, by decide, by decide⟩} ∧
+    ∀ i : ℤ, i ≠ 0 → i ≠ 1 → B i = 0 :=
   ⟨gradedBarcode_of_cohomology cohomologyZero, gradedBarcode_of_cohomology cohomologyOne,
     fun i h0 h1 => gradedBarcode_eq_zero_of_isZero ℚ gridMono boundedConstructible
       (cohomologyOther i h0 h1)⟩
 
 /-- The differential has a nonzero kernel, represented by `[4, 5)`. -/
 theorem nonSplitPresentation_kernel_nonzero :
-    ¬ IsZero (kernel (extend.map differential)) := by
+    ¬ IsZero (kernel (nonSplitPresentation.d 0 1)) := by
   intro hz
   have hbar : IsZero (intervalSheaf kernelBar) :=
     IsZero.of_iso hz (differentialKernelFork_isLimit.conePointUniqueUpToIso
@@ -440,7 +441,7 @@ theorem nonSplitPresentation_kernel_nonzero :
 
 /-- The differential has a nonzero cokernel, represented by `[1, 2)`. -/
 theorem nonSplitPresentation_cokernel_nonzero :
-    ¬ IsZero (cokernel (extend.map differential)) := by
+    ¬ IsZero (cokernel (nonSplitPresentation.d 0 1)) := by
   intro hz
   have hbar : IsZero (intervalSheaf cokernelBar) :=
     IsZero.of_iso hz (differentialCokernelCofork_isColimit.coconePointUniqueUpToIso
@@ -467,8 +468,11 @@ private def twoCohomologySummands :
 /-- In the derived category, the presentation is isomorphic to `[4, 5)` in degree `0` plus
 `[1, 2)` in degree `1`. -/
 theorem nonSplitPresentation_derivedSplitting :
-    Nonempty (K ≅ ((singleFunctor Sh 0).obj (intervalSheaf kernelBar) ⊞
-      (singleFunctor Sh 1).obj (intervalSheaf cokernelBar))) := by
+    let Φ := extension ℚ ClientExamples.q2_strictMono
+    Nonempty (Q.obj nonSplitPresentation ≅
+      ((singleFunctor _ 0).obj (Φ.obj (interval (orient 2) ⟨4, 5, by decide, by decide⟩)) ⊞
+       (singleFunctor _ 1).obj
+         (Φ.obj (interval (orient 2) ⟨1, 2, by decide, by decide⟩)))) := by
   let : K.IsGE 0 := (DerivedCategory.isGE_iff K 0).mpr fun i hi =>
     cohomologyOther i (by omega) (by omega)
   let : K.IsLE 1 := (DerivedCategory.isLE_iff K 1).mpr fun i hi =>

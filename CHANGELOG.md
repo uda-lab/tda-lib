@@ -17,19 +17,41 @@ cross-version compatibility promise.
   the finite interval from its real support. On bounded complexes, `restrB_comp_augB_app`
   identifies restriction from radius `b` to `a` followed by augmentation with augmentation
   at `b` for `0 ≤ a ≤ b`.
-- For nested closed order-connected real sets, the restriction is invertible on sections over
-  an order-connected open meeting the smaller set. Further Sheaf client companions give the
-  vertex displacement bound for finite PL heights and graded matching over all faces of their
-  common complex. A band witness gives a signed interval Mayer–Vietoris
-  interleaving for finite PL heights, and a family of interval homology interleavings gives
-  the opposite window cohomology interleavings in each integer degree.
-- The derived convolution stalk at a real point identifies with derived sections of the
-  input restricted to the closed interval of the convolution radius about that point.
-  Cohomology stalks of a closed-embedding direct image vanish off the image. The plane box
-  witness uses both canonical generators at a radius bounding the sup-norm distance of the
-  births.
-- Rational fixtures exercise signed transport of a nonzero Mayer–Vietoris boundary and
-  derived splitting of a two-term presentation with nonzero differential, kernel and cokernel.
+- `isIso_locallyClosedConstantRestrict_app_of_closed` gives invertible restriction between
+  nested closed order-connected real sets on any order-connected open meeting the smaller set.
+- `dist_realizationHeight_le_of_vertex_bound` extends a uniform real distance bound at the
+  vertices of a finite complex to its realization, and
+  `distanceB_realizationHeight_eq_matchingDistance_allFaces` identifies the band distance of
+  two heights on a common finite complex with graded barcode matching over degrees `0` through
+  the number of faces minus one.
+- `Witness.intervalMVInterleaving_realizationHeight` turns a band witness between the
+  bounded-below constant-coefficient derived direct images of two finite PL heights over a field
+  into a signed interval Mayer–Vietoris interleaving, and
+  `windowCohomologyInterleaving_of_realizationHeight` turns a family of interval singular homology
+  interleavings in every natural degree into opposite window cohomology interleavings of those
+  direct images in each integer degree, in both cases at the input radius.
+- `convolutionPlusStalkIso` identifies the derived stalk at `y` of convolution at real parameter
+  `a` naturally with derived sections of the input restricted to `[y - a, y + a]`.
+- `isZero_stalk_homology_pushforwardPlus_of_notMem_range` gives vanishing cohomology stalks
+  of a bounded-below direct image along a closed embedding outside its image.
+- `boxGeneratorWitness` gives a band witness between derived strict plane births at a radius
+  bounding their sup-norm distance, and `boxGeneratorWitness_maps` identifies its two arrows
+  with the canonical box generators.
+- `transportedBoundaryAndSwap` exhibits a degree-one class for the triangle boundary over `ℚ`
+  whose connecting boundary and radius-`1/8` forward image change sign on swapping the cover members,
+  with nonzero forward and backward boundary outputs.
+- Over `ℚ` and breakpoints `0, 1`, `nonSplitPresentation` is the two-term complex of extended
+  interval sheaves `[2,5) → [1,4)` on strata indices, with
+  `nonSplitPresentation_differential_nonzero`, `nonSplitPresentation_kernel_nonzero` and
+  `nonSplitPresentation_cokernel_nonzero` giving nonvanishing, `nonSplitPresentation_gradedBarcode`
+  giving singleton barcodes `{[4,5)}` and `{[1,2)}` in degrees `0` and `1` and empty barcodes
+  elsewhere, and `nonSplitPresentation_derivedSplitting` giving the isomorphism to the direct sum
+  of the corresponding interval sheaves in those degrees.
+- The fixture instances `instFintypeTotalFaceNatComplexTriangle` and
+  `TDA.Simplicial.Graph.Examples.completeFaces` enumerate the vertices and edges of the triangle
+  boundary on natural-number labels and the complete graph on `Fin n`, respectively, and
+  `instDecidableEqForkPoint` supplies decidable equality for the three-point fork used in the
+  rational two-injective presentation fixture.
 
 - The Persistence documentation states the Rips confidence and log-diagram hypotheses,
   the face enumeration and resolution evaluation requirements, and the prefix barcode
@@ -116,6 +138,42 @@ cross-version compatibility promise.
   drop the two pointwise `FiniteDimensional` instances between the radius and the
   finite presentations.
 
+
+**v0.5.0 migrations for unchanged source signatures**
+
+- `GraphPLConstructibleExamples.c4_quotientIsoOfIso_eq` uses
+  `TopologicalSpace.NoetherianSpace.compactSpace` via the finite Noetherian-space instance
+  for the presentation edge spaces, replacing `Finite.compactSpace`.
+- The pixel disjointness premises in `CechWeightedKernelExamples.ThreePoints.arctan_bounds`,
+  `Repeated.cech_bounds`, `empty_coincide` and `self_bounds` infer the partial order on sets
+  through `ChainCompletePartialOrder` from the complete lattice.
+- `FiniteInducedMatchingExamples.zero_matching` infers the quiver for the zero transformation
+  through `CategoryTheory.catToReflQuiver` and `ReflQuiver.toQuiver`.
+- The three actual-cover-kernel statements in `FinitePresentationHookKernel.Examples`
+  infer finite biproducts of persistence modules indexed by `Fin n → ℝ` from the private
+  instance in `AffineSliceRank`. This affects
+  `characteristic_two_presentation_actual_cover_kernel_finitelyPresented`,
+  `rational_presentation_actual_cover_kernel_finitelyPresented` and
+  `finitelyPresented_actual_cover_kernel_finiteDimensional`.
+- The broader finite-partial-order signatures in `TwoInjectivePresentation` feed into
+  `TwoInjectiveHomDimension.homCokernelProjection`, `homDifferential`, `homImageFactor`,
+  `homImageInclusion`, `homMaps_exact_at`, `hom_firstEmbedding_mono`,
+  `hom_firstInjective_hasProjectiveDimensionLE` and
+  `hom_secondInjective_hasProjectiveDimensionLE`. The Hom layer still takes its lattice and
+  bound instances. `TwoInjectiveHomDimensionExamples.scalarLine_presentation_laws` uses the
+  same presentation generalization at the fixed index type `Fin 2`.
+- Scalar multiplication in `squareLinear_fderiv`, `squareLinear_hasFDerivAt`,
+  `squareLinear_hasFDerivAt_fderiv`, `squaredSignedFiniteEndpointDifference_hasFDerivAt`,
+  `quadraticEssentialDiagram_scalar_hasFDerivAt_fderiv` and
+  `sublevelQuadraticSingletonDiagram_scalar_hasFDerivAt_fderiv` infers the scalar
+  `DistribSMul` through `NonUnitalNonAssocSemiring.toDistribSMul` in place of `instDistribSMul`.
+- `TDA.Topology.refinementFaceMap_mk` uses the inferred decidable equality on the target labels
+  for the new instance argument of `interMember_image_subset`. In `TDA.Topology.NerveContiguity`,
+  explicit references to `TDA.Topology.instDecidableEq_tDA_2` become
+  `TDA.Topology.instDecidableEq_tDA_1`.
+
+The tested v0.5.0 application forms still elaborate for all 25 declarations above,
+including Hom calls with explicit lattice and order-bound instances.
 
 - `kernelSuppliedGrades` enumerates the supplied rational α grade table for kernel
   evaluation. `kernelSuppliedGrades_eq_suppliedGrades` identifies it with `suppliedGrades`.
