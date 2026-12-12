@@ -8,6 +8,24 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `RationalPointProjection.squaredDistance` computes the exact squared distance between
+  rational planar point multisets in the Euclidean unit direction. `squaredDistance_zero`
+  rejects zero covectors, `squaredDistance_of_card_ne` gives infinity for unequal
+  cardinalities, and `squaredDistance_of_card_eq` gives the finite value.
+  `directionSq_pos` gives positivity of the denominator for nonzero covectors.
+  The projected enumeration satisfies `multiset_ofFn_sortedHeight` and
+  `monotone_sortedHeight`. The cost laws are `maxGap_le_iff`, `maxGap_nonneg` and
+  `maxGap_eq_zero_or_exists`. The sorted pairing is optimal by `maxGap_sorted_le` and
+  `sortedHeight_maxGap_isLeast`.
+- `unitDirection_norm` and `multiset_ofFn_unitHeight` certify the real unit projections.
+  `matchingDistance_unitHeight`, `matchingDistance_unitHeight_card_ne` and
+  `squaredDistance_finite_iff` give the correspondence with graded matching of degree-zero
+  skyscrapers. `distance_skyscraper_biproduct` gives the band distance of their finite sums.
+- For the complementary diagonals of the unit square, `fixture_pair_costs` gives the
+  two unnormalized costs. `fixture_all_directions` and `fixture_half_iff` give the squared
+  distance formula and the equality case at one half. `fixture_horizontal`, `fixture_vertical`
+  and `fixture_diagonal` give the exact squared distances `0`, `0` and `1/2`.
+
 - `SubdivisionRealization.comp_realize` identifies linear postcomposition of a finite
   affine realization with the realization of the projected vertex placement at any
   subdivision depth. On `EuclideanSpace ℝ (Fin 2)`, `abs_sub_le_of_opNorm_le_one`
@@ -23,6 +41,17 @@ cross-version compatibility promise.
   comparison over a ring commutes with radius restrictions, the units at zero and
   augmentation. Over a field its component on the direct image of the constant sheaf
   on a point is nonzero at every nonnegative radius.
+
+- `AlternatingDiagram.PathData.rank` computes the limit-to-colimit rank on any nonempty
+  closed subinterval of a small F₂ matrix diagram with arbitrary arrow orientations.
+  `rank_correct` applies to any limiting cone and colimiting cocone. `rankAt` accepts a
+  finite barcode interval and a live vertex (`rankAt_ok`). The model and its restriction
+  preserve generators (`model_map_gen`, `inclusion_step`), and `finiteDimensional_model`
+  supplies the barcode instance. The comparison is canonical and vertex-independent
+  (`induced_eq`, `comparison_eq`, `rankThrough_correct`, `rankThrough_eq`).
+  `KernelQuotient.rank_eq` gives the block formula over a field (`rank_add`, `rank_le`).
+  The F₂ computation transports rank to coordinates and bounds the subtracted terms
+  (`execRank_eq`, `execRank_matrixOf`, `matrix_rank_add`, `diagonal_le`).
 
 ## v0.6.0
 

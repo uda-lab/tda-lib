@@ -5991,6 +5991,28 @@ multiset) is the iterated biproduct.
   compatible spanning vectors nonzero exactly on `J` is `interval o J`; dimension vectors
   `finrank_intervalSum_obj` and arrow ranks `finrank_range_intervalSum_map` count the intervals
   containing one vertex, respectively both ends of the arrow.
+- `TDA.Sheaf.KernelQuotientRank` gives the basis-free formula in
+  `AlternatingDiagram.KernelQuotient`. For linear maps δ from P to Q, e from P to S and β
+  from R to S over a field, with P and R finite-dimensional, `induced` sends x in ker δ to
+  the class of e(x) modulo range β. Its rank plus the ranks of δ and β equals the rank of
+  `block`, which sends (x,y) to (δ(x), e(x) + β(y)) (`rank_add`, `rank_le`, `rank_eq`).
+  Over F₂, `matrixOf` takes source and target coordinate equivalences. `execRank` reindexes
+  both axes to use `F2Matrix.rank` (`execRank_eq`, `execRank_matrixOf`, `matrix_rank_add`).
+- `TDA.Sheaf.AlternatingRank` presents any oriented path by `AlternatingDiagram.PathData o`
+  with dimensions `dim` and F₂ matrices `mat` acting on columns (`model`, `model_map_gen`).
+  `finiteDimensional_model` supplies the instance for `barcode`. The inclusion of the
+  restricted path takes each generating arrow to its original generator (`inclusion_step`).
+  For `A : PathData o` and `h : i ≤ j`, `A.rank i j h` computes the limit-to-colimit rank
+  on the closed interval `[i,j]` (`rank_correct`). For a `FiniteInterval` J, `A.rankAt J t ht`
+  uses any live vertex t in `[J.birth, J.death - 1]` (`rankAt_ok`).
+  In the restricted path diagram, `D` encodes target minus mapped source and the columns of
+  `B` identify each source with its image in the vertex sum. The kernel cone and quotient
+  cocone are universal (`isLimit`, `isColimit`). Projecting to a vertex and including back
+  by `E` induces their canonical comparison (`induced_eq`), independent of the vertex
+  (`comparison_eq`). `rankThrough` subtracts the ranks of `D` and `B` from the rank of
+  `[[D,0],[E,B]]` (`diagonal_le`, `rankThrough_correct`, `rankThrough_eq`). This exhaustive
+  procedure is for small inputs. The block calculation enumerates all vectors on the vertex
+  coordinates together with one copy of the source coordinates per internal arrow.
 - `TDA.Sheaf.AlternatingReflection`: for a sink `p` (`IsSink`) and an orientation `o'`
   reversing exactly the arrows at `p` (`IsFlipAt`), `reflectSink o' hs hf` replaces the space
   at `p` by the kernel of the signed sum of the incoming maps (`sinkSum`, sign `+1` from the left
@@ -8581,6 +8603,41 @@ all cohomology sheaves and properness of the first map there. Its endpoints are 
 derived images with proper support. `realConvolutionWitnessEquiv_apply` identifies the
 transported witness on the real line with the closed-interval construction.
 `realConvolutionWitnessEquiv_maps` computes both arrows by the equality of kernel functors.
+
+### Rational point-cloud projection distance
+
+`TDA.Sheaf.RationalPointProjection.squaredDistance v A B` projects two finite multisets
+of rational planar points by the rational covector `v`. It returns `.invalidDirection`
+for zero, `.infinite` for unequal cardinalities with a nonzero covector, or `.finite q`
+for the exact rational square of the distance in the Euclidean unit direction.
+`squaredDistance_zero`, `squaredDistance_of_card_ne` and `squaredDistance_of_card_eq`
+give these cases. The finite calculation divides the square of the sorted maximum gap
+by `directionSq v`, which is positive for nonzero `v` by `directionSq_pos`.
+
+`monotone_sortedHeight` and `multiset_ofFn_sortedHeight` certify the sorted occurrence
+heights, including duplicates. For an occurrence bijection, `maxGap_le_iff` characterizes
+a bound by its nonnegativity and the bound at each pair. `maxGap_nonneg` gives nonnegativity,
+and `maxGap_eq_zero_or_exists` gives attainment at a pair when the cost is positive.
+`maxGap_sorted_le` compares each bijection of two nondecreasing height families with the
+sorted pairing. `sortedHeight_maxGap_isLeast` gives the resulting minimum for projected
+clouds.
+
+`unitDirection_norm` gives the unit norm for a nonzero covector, and
+`multiset_ofFn_unitHeight` identifies the real unit heights with inner-product projections.
+Over a field, `matchingDistance_unitHeight` identifies the graded matching distance
+of the corresponding real-line degree-zero skyscraper occurrences, for equal cardinalities,
+with the sorted maximum gap divided by the Euclidean norm of the covector.
+`matchingDistance_unitHeight_card_ne` gives infinite cost for unequal cardinalities.
+`squaredDistance_finite_iff` identifies the exact finite rational output with the square of
+the real matching distance. `distance_skyscraper_biproduct` gives the corresponding
+band distance between finite sums of degree-zero skyscrapers.
+
+The clouds `diagonalCloud` and `offDiagonalCloud` contain the complementary diagonals of
+the unit square. `fixture_pair_costs` gives the two occurrence-bijection costs before
+normalization. `fixture_all_directions` gives the smaller squared coordinate divided by the
+sum of both squared coordinates. `fixture_half_iff` characterizes equality with one half
+by equality of the absolute coordinates. `fixture_horizontal`, `fixture_vertical` and
+`fixture_diagonal` compute the squared distances `0`, `0` and `1/2`.
 
 ## Sheaf statements as a client writes them
 

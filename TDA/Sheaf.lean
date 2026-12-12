@@ -4,6 +4,8 @@ import TDA.Sheaf.PresheafRestriction
 import TDA.Sheaf.AlexandrovTranslation
 import TDA.Sheaf.AlexandrovCoordinateTranslation
 import TDA.Sheaf.AlternatingDiagram
+import TDA.Sheaf.KernelQuotientRank
+import TDA.Sheaf.AlternatingRank
 import TDA.Sheaf.AlternatingReflection
 import TDA.Sheaf.AlternatingSourceReflection
 import TDA.Sheaf.AlternatingDecomposition
@@ -166,3 +168,6 @@ import TDA.Sheaf.NormedBandConvolutionSpecialization
 import TDA.Sheaf.NormedBandConvolutionProduct
 import TDA.Sheaf.NormedBandConvolutionWitness
 import TDA.Sheaf.EuclideanOrthantImageDistance
+import TDA.Sheaf.RationalPointProjection
+import TDA.Sheaf.RationalPointProjectionSheaf
+import TDA.Sheaf.RationalPointProjectionExamples
