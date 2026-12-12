@@ -8534,6 +8534,41 @@ derived images with proper support. `realConvolutionWitnessEquiv_apply` identifi
 transported witness on the real line with the closed-interval construction.
 `realConvolutionWitnessEquiv_maps` computes both arrows by the equality of kernel functors.
 
+### Rational point-cloud projection distance
+
+`TDA.Sheaf.RationalPointProjection.squaredDistance v A B` projects two finite multisets
+of rational planar points by the rational covector `v`. It returns `.invalidDirection`
+for zero, `.infinite` for unequal cardinalities with a nonzero covector, or `.finite q`
+for the exact rational square of the distance in the Euclidean unit direction.
+`squaredDistance_zero`, `squaredDistance_of_card_ne` and `squaredDistance_of_card_eq`
+give these cases. The finite calculation divides the square of the sorted maximum gap
+by `directionSq v`, which is positive for nonzero `v` by `directionSq_pos`.
+
+`monotone_sortedHeight` and `multiset_ofFn_sortedHeight` certify the sorted occurrence
+heights, including duplicates. For an occurrence bijection, `maxGap_le_iff` characterizes
+a bound by its nonnegativity and the bound at each pair. `maxGap_nonneg` gives nonnegativity,
+and `maxGap_eq_zero_or_exists` gives attainment at a pair when the cost is positive.
+`maxGap_sorted_le` compares each bijection of two nondecreasing height families with the
+sorted pairing. `sortedHeight_maxGap_isLeast` gives the resulting minimum for projected
+clouds.
+
+`unitDirection_norm` gives the unit norm for a nonzero covector, and
+`multiset_ofFn_unitHeight` identifies the real unit heights with inner-product projections.
+Over a field, `matchingDistance_unitHeight` identifies the graded matching distance
+of the corresponding real-line degree-zero skyscraper occurrences, for equal cardinalities,
+with the sorted maximum gap divided by the Euclidean norm of the covector.
+`matchingDistance_unitHeight_card_ne` gives infinite cost for unequal cardinalities.
+`squaredDistance_finite_iff` identifies the exact finite rational output with the square of
+the real matching distance. `distance_skyscraper_biproduct` gives the corresponding
+band distance between finite sums of degree-zero skyscrapers.
+
+The clouds `diagonalCloud` and `offDiagonalCloud` contain the complementary diagonals of
+the unit square. `fixture_pair_costs` gives the two occurrence-bijection costs before
+normalization. `fixture_all_directions` gives the smaller squared coordinate divided by the
+sum of both squared coordinates. `fixture_half_iff` characterizes equality with one half
+by equality of the absolute coordinates. `fixture_horizontal`, `fixture_vertical` and
+`fixture_diagonal` compute the squared distances `0`, `0` and `1/2`.
+
 ## Sheaf statements as a client writes them
 
 `TDA.Sheaf.ClientExamples` (namespace `TDA.Sheaf.ClientExamples`) states results of `TDA.Sheaf` as a
