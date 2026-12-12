@@ -3191,3 +3191,4 @@ import TDA
 #print axioms TDA.Sheaf.FiniteClosedResolutionExamples.exact_at
 #print axioms TDA.Sheaf.FiniteClosedResolutionExamples.resolves
 #print axioms TDA.Sheaf.FiniteClosedResolution.isZero_term
+#print axioms TDA.Sheaf.FiniteClosedResolution.finiteSimplexFaces

@@ -121,8 +121,10 @@ instance finiteSimplexFaces : Finite (TotalFace (simplexOn J)) :=
   Finite.of_injective (fun s => (⟨s.1, Finset.mem_powerset.mpr s.2.2⟩ : ↥J.powerset))
     (fun _ _ h => Subtype.ext (congrArg (fun t : ↥J.powerset => t.val) h))
 
-local instance : HasFiniteBiproducts (X.Sheaf (ModuleCat.{0} k)) :=
+private theorem sheafBiproducts : HasFiniteBiproducts (X.Sheaf (ModuleCat.{0} k)) :=
   Abelian.hasFiniteBiproducts
+
+attribute [local instance] sheafBiproducts
 
 section Product
 
