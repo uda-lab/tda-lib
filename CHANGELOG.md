@@ -37,8 +37,8 @@ cross-version compatibility promise.
 - `boxGeneratorWitness` gives a band witness between derived strict plane births at a radius
   bounding their sup-norm distance, and `boxGeneratorWitness_maps` identifies its two arrows
   with the canonical box generators.
-- `transportedBoundaryAndSwap` exhibits a degree-one class for the rational triangle whose
-  connecting boundary and radius-`1/8` forward image change sign on swapping the cover members,
+- `transportedBoundaryAndSwap` exhibits a degree-one class for the triangle boundary over `ℚ`
+  whose connecting boundary and radius-`1/8` forward image change sign on swapping the cover members,
   with nonzero forward and backward boundary outputs.
 - Over `ℚ` and breakpoints `0, 1`, `nonSplitPresentation` is the two-term complex of extended
   interval sheaves `[2,5) → [1,4)` on strata indices, with
@@ -48,9 +48,9 @@ cross-version compatibility promise.
   elsewhere, and `nonSplitPresentation_derivedSplitting` giving the isomorphism to the direct sum
   of the corresponding interval sheaves in those degrees.
 - The fixture instances `instFintypeTotalFaceNatComplexTriangle` and
-  `TDA.Simplicial.Graph.Examples.completeFaces` enumerate nonempty faces for the filled triangle
-  on natural-number labels and the clique complex of the complete graph on `Fin n`, respectively,
-  and `instDecidableEqForkPoint` supplies decidable equality for the three-point fork used in the
+  `TDA.Simplicial.Graph.Examples.completeFaces` enumerate the vertices and edges of the triangle
+  boundary on natural-number labels and the complete graph on `Fin n`, respectively, and
+  `instDecidableEqForkPoint` supplies decidable equality for the three-point fork used in the
   rational two-injective presentation fixture.
 
 - The Persistence documentation states the Rips confidence and log-diagram hypotheses,
@@ -172,8 +172,8 @@ cross-version compatibility promise.
   explicit references to `TDA.Topology.instDecidableEq_tDA_2` become
   `TDA.Topology.instDecidableEq_tDA_1`.
 
-The v0.5.0 call forms still elaborate for the 25 declarations above. The Hom calls
-also accept the same explicit lattice and order-bound instance arguments.
+The tested v0.5.0 application forms still elaborate for all 25 declarations above,
+including Hom calls with explicit lattice and order-bound instances.
 
 - `kernelSuppliedGrades` enumerates the supplied rational α grade table for kernel
   evaluation. `kernelSuppliedGrades_eq_suppliedGrades` identifies it with `suppliedGrades`.

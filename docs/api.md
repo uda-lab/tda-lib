@@ -2657,8 +2657,8 @@ over the coefficient field at every stage for a compatible order on a complex wi
 many faces.
 `TDA.Persistence.SimplicialAdapterOrderFreeClientExamples` states them for finite subsets of the
 Euclidean plane over `ZMod 2` and uses the local instance
-`instFintypeTotalFaceNatComplexTriangle` to enumerate the nonempty faces of a filled triangle
-with natural-number labels.
+`instFintypeTotalFaceNatComplexTriangle` to enumerate the six nonempty faces of the triangle
+boundary on natural-number labels.
 
 `bottleneck_dgm_le_faceSupDifference` proves finite-complex real-filter stability over a
 field, including pairing changes and closed interpolation endpoints. This is the
@@ -3374,8 +3374,9 @@ first coordinate embedding is monic. Its categorical cokernel forms a pointwise 
 with this second embedding gives the differential. `firstInjective_injective` and
 `secondInjective_injective` give injectivity of the objects, and `shortComplex_exact` gives
 exactness at the first injective. `TDA.Persistence.TwoInjectiveHomDimensionExamples` tests
-these conclusions on a nonzero rational constant module over a three-point fork, with
-`instDecidableEqForkPoint` providing decidable equality for its index type.
+injectivity of both coordinate objects and exactness at the first injective on a nonzero rational
+constant module over a three-point fork, with `instDecidableEqForkPoint` providing decidable
+equality for its index type.
 
 For an arbitrary field and a finite bounded lattice `S`, let `P = PairPoset S` and let
 `D(P) = maxComplementCard (S := P)`. Write `H(M) = (homFunctor.obj M)` and let `K(M)` be the
