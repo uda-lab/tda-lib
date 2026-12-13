@@ -63,6 +63,10 @@ cross-version compatibility promise.
   chain. The equations `projectChain_pr₁₂`, `projectChain_pr₂₃` and `projectChain_pr₁₃`
   identify the three pair projections with the corresponding band maps at `a`, `b`
   and `a + b`.
+- For a 1-Lipschitz map from a finite-dimensional real normed space to ℝ and nonnegative
+  radii a and b, `NormedBand.comparison_transposes` equates the transposes of
+  `successive` and `total` on the two-step band chain. These compare bounded-below
+  derived direct images over any ring at a then b, or at a + b after composing real bands.
 - For a finite planar PL map and a Euclidean unit direction, `planeMap_comp` identifies
   the scalar projection with the affine height of the projected vertices. Over a ring,
   `projectedIso` compares the iterated derived direct image of constant coefficients
