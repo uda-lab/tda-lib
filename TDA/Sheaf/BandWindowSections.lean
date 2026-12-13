@@ -219,7 +219,8 @@ section Acyclic
 variable {C D' : Type*} [Category C] [Category D'] [Abelian C] [Abelian D']
   [HasDerivedCategory C] [HasDerivedCategory D'] [EnoughInjectives C]
 
-private abbrev positiveAcyclic (F : C ⥤ D') [F.Additive] (A : C) :=
+/-- All positive cohomology objects of the right derived functor on a single object vanish. -/
+abbrev positiveAcyclic (F : C ⥤ D') [F.Additive] (A : C) :=
   ∀ n : ℤ, 0 < n → IsZero ((Plus.homologyFunctor D' n).obj
     (F.rightDerivedFunctorPlus.obj ((Plus.singleFunctor C 0).obj A)))
 
@@ -239,7 +240,9 @@ private theorem positiveAcyclic_injective (F : C ⥤ D') [F.Additive] (A : C) [I
     ((Plus.homologyFunctor D' n).mapIso
       (asIso ((singleRightDerivedFunctorPlusComparison F 0).app A)).symm)
 
-private theorem acyclicClass_positive (F : C ⥤ D') [F.Additive] [PreservesFiniteLimits F] :
+/-- For a left exact additive functor, objects with vanishing positive derived functors
+form an acyclic class. -/
+theorem acyclicClass_positive (F : C ⥤ D') [F.Additive] [PreservesFiniteLimits F] :
     AcyclicClass F (positiveAcyclic F) where
   zero X h := by have := h.injective; exact positiveAcyclic_injective F X
   quot S hS h₁ h₂ n hn := by

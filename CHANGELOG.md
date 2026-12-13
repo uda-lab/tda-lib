@@ -94,6 +94,32 @@ cross-version compatibility promise.
   and `point_constantTriangleBoundary` compute examples with different grids,
   coincident isolated vertices and adjacent cohomological degrees.
 
+- `positiveAcyclic` and `acyclicClass_positive` give the acyclic class for a left exact
+  additive functor with enough injectives in the source. For complexes in natural
+  degrees, `mapNat`, `extendPlus`, `modelHomologyIso` and `modelHomologyIso_naturality`
+  relate termwise application to cohomology after extension by zero and localization.
+  `directImageRestrictionIso` compares constant coefficients on a closed subspace
+  under a composite direct image. Over a field, `coeffIso` and `pieceUnit` give scalar
+  sections compatible with restrictions of real windows and of subspaces
+  (`pieceUnit_comp_res`, `pieceUnit_comp_piece`).
+
+- For a finite closed cover, `FiniteClosedResolution.compare` identifies the cohomology
+  of derived sections of the derived direct image on an adapted real window with the
+  cohomology of the section complex `B` in natural degrees. The comparison respects
+  restriction (`compare_res`). Closed faces under an affine height satisfy this
+  hypothesis on order-connected opens over a field (`locus_faces`, `adapted_faces`).
+  On nonempty label sets the scalar map identifies coefficients on hits
+  (`hit_faces_iff`, `isIso_u_faces`), respects both restrictions (`u_face`, `u_res`)
+  and lands in zero on misses (`isZero_sections_of_miss`).
+
+- The three arms form an adapted closed cover (`arms_closed`, `cover`, `adapted_window`).
+  The theorems `nested`, `triple_hit`, `triple_miss`, `arm_hit`
+  and `endpoint_miss` test the windows `(-1,2) ⊇ (0,2) ⊇ (1,2)`. The rational scalar
+  maps (`triple_scalar`, `arm_scalar`) witness loss of the center and tips
+  (`triple_restrict`, `arm_restrict`). The first restriction on degree-two cochains has a
+  nonzero kernel (`triple_cochain_loss`). The examples check both scalar restrictions
+  (`surviving_scalar_compatibility`) and the derived comparison (`window_square`).
+
 - `AlternatingDiagram.PathData.rank` computes the limit-to-colimit rank on any nonempty
   closed subinterval of a small F₂ matrix diagram with arbitrary arrow orientations.
   `rank_correct` applies to any limiting cone and colimiting cocone. `rankAt` accepts a
