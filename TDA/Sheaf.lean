@@ -177,6 +177,7 @@ import TDA.Sheaf.NormedBandConvolutionSpecialization
 import TDA.Sheaf.NormedBandConvolutionProduct
 import TDA.Sheaf.NormedBandConvolutionWitness
 import TDA.Sheaf.NormedBandConvolutionDistance
+import TDA.Sheaf.NormedBandProjectionConvolution
 import TDA.Sheaf.NormedBandConvolutionDistanceExamples
 import TDA.Sheaf.EuclideanOrthantImageDistance
 import TDA.Sheaf.RationalPointProjection
