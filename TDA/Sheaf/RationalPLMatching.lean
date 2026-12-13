@@ -57,6 +57,7 @@ theorem bars_present (ha : 0 < a) :
       _ = _ := by
         rw [hfilter, Finset.filter_val, supports, ← hget, Multiset.filter_map,
           Multiset.map_map]
+        rfl
   have hs (d : S) :
       (Finset.univ : Finset { i // degree i = d }).val.map (fun i => f i.val) =
         (Finset.univ : Finset (Fin (B d).toList.length)).val.map (g d) := by
