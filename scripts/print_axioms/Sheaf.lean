@@ -3283,3 +3283,13 @@ import TDA
 #print axioms TDA.Sheaf.AlternatingDiagram.Recovery.span_multiplicities
 #print axioms TDA.Sheaf.AlternatingDiagram.Recovery.span_recovery
 #print axioms TDA.Sheaf.AlternatingDiagram.Recovery.span_no_path
+#print axioms TDA.Sheaf.RationalGraded.dropCost_nonneg
+#print axioms TDA.Sheaf.RationalGraded.pair_nonneg
+#print axioms TDA.Sheaf.RationalGraded.score_le_iff
+#print axioms TDA.Sheaf.RationalGraded.best_optimal
+#print axioms TDA.Sheaf.RationalGraded.best_nonneg
+#print axioms TDA.Sheaf.RationalGraded.scale_eq_top_iff
+#print axioms TDA.Sheaf.RationalGraded.scale_zero
+#print axioms TDA.Sheaf.RationalGraded.scale_mono
+#print axioms TDA.Sheaf.RationalGraded.drop_ok
+#print axioms TDA.Sheaf.RationalGraded.pair_ok
