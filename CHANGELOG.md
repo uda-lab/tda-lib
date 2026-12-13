@@ -8,6 +8,13 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `RationalPLPipeline.run` computes the two lists of decorated F₂ bars per nonzero
+  rational direction and the maximum normalized squared matching cost. `invalid`
+  characterizes rejection of direction lists. `ranks_of_restrictions` certifies span
+  minima for paths of dimension at most two with the specified diagonal, projection,
+  identity and zero matrices. The exact examples include `run_axes`, `run_clouds`,
+  `run_repeat`, `run_T_C`, `run_T_D`, `run_D_C`, `run_P_Q`, `run_P_D`, `run_R_Q` and `run_P_R`.
+
 - `RationalPLBarcode.bars` computes decorated graded bars of a rational PL projection
   over F₂. The theorems `stars_dim` and `stars_mat` give the dimensions and successful
   restrictions in the diagram. At every positive scale, `decorate_ok` identifies

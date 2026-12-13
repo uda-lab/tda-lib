@@ -9438,6 +9438,52 @@ minus one. The same bounds hold for the direct image by `facetAmplitude`, includ
 the empty cover. For every integer degree `z` and `ha : 0 < a`, `bars_ok` identifies
 `supports a ha (bars X v) z` with `gradedBarcodeSets` of this direct image.
 
+## Rational PL reference computation
+
+In `TDA.Sheaf.RationalPLPipeline`, `run X Y vs` takes two finite rational PL presentations
+and a list of rational planar covectors. The presentations may have different labelled
+vertex sets and generating simplices. The result is `none` exactly for an empty list or
+a list containing zero (`invalid`). Otherwise it is `some (rs, c)`, with one `Row` in
+input order for each occurrence of a direction and the maximum squared cost `c`.
+
+For nonzero `v`, `row X Y v` retains `v` and both lists of decorated F₂ bars in raw
+coordinates. Its last field applies `normalizedSq v` to the optimum `RationalGraded.best`.
+A finite cost `t` gives `t ^ 2 / directionSq v`, and infinity gives `⊤`. The reference
+search enumerates facet subsets, binary vectors in block rank computations, and partial
+matchings of bar occurrences.
+
+The fixture certificates give the ordered nerve inputs (`nerves`), dimensions and
+target-by-source matrices (`restrictions`), and inclusive rank tables (`ranks`).
+For paths with dimensions at most two, `ranks_of_restrictions` certifies a table of span
+minima when every matrix agrees with `standard` and `checks` verifies the table.
+Here the maps between dimensions one and two are the diagonal and first projection.
+
+The two clouds `A` and `B` use opposite diagonals of the unit square. Theorems
+`bars_Ax`, `bars_Ay`, `bars_Bx`, `bars_By`, `bars_Ag` and `bars_Bg` give the bar lists for
+the two axes and the diagonal `g = (1, 1)`. The squared maximum goes from zero in
+`run_axes` to one half in `run_clouds`. In `run_repeat` both copies of the diagonal row
+survive with the same maximum.
+
+For the horizontal direction `x`, the triangle boundary (`bars_T`) has closed and open
+bars between 0 and 2 in degree zero. Filling the triangle (`bars_D`) leaves the closed
+bar. A constant boundary at height one (`bars_C`) gives one singleton in each of degrees
+zero and one. Matching the open bar to the degree-one singleton costs one (`degree_shift`).
+The squared cost in `run_T_C` is one, while `run_T_D`, `run_D_C` and `run_C_point` return
+infinite costs.
+
+The path with heights 0, 2, 1 has an extra degree-zero bar [1, 2) (`bars_P`).
+The plateau in `bars_Q` removes it. Both `run_P_Q` and `run_P_D` give squared cost 1/4.
+Reflection gives (−2, −1] in `bars_R`, and `run_R_Q` and `run_P_R` give squared cost 4.
+For each bar list the corresponding `nerves_`, `restrictions_` and `ranks_` theorems
+give the intermediate data, with degree suffixes on matrices and ranks. For example,
+`nerves_P` lists the seven window inputs and `ranks_P_0` gives the degree-zero ranks.
+The matrices in `restrictions_P_0` distinguish the projection row [1, 0] from the
+diagonal column with both entries one.
+
+The inputs in `bars_emptyPL`, `bars_point` and `bars_doublePoint` give zero, one and
+two bars respectively. Theorems `run_emptyPL_emptyPL` and `run_point_doublePoint`
+give squared costs zero and infinity. Theorems `run_no_directions` and
+`run_zero_direction` check rejection on empty presentations.
 `bars_present` identifies output positions with the graded barcode occurrences of the
 bounded direct image of the scaled projected height. The bijection covers the full
 facet-bounded degree range, including the case of an empty range. For two rational PL

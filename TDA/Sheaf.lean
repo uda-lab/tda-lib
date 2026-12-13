@@ -202,5 +202,8 @@ import TDA.Sheaf.RationalPLCoordinates
 import TDA.Sheaf.RationalPLStarComparison
 import TDA.Sheaf.RationalPLDecoration
 import TDA.Sheaf.RationalPLBarcode
+import TDA.Sheaf.RationalPLPipeline
+import TDA.Sheaf.RationalPLPipelineCertificates
+import TDA.Sheaf.RationalPLPipelineExamples
 import TDA.Sheaf.PLProjectedDirectionMax
 import TDA.Sheaf.RationalPLMatching
