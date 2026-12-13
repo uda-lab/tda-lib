@@ -3323,3 +3323,5 @@ import TDA
 #print axioms TDA.Sheaf.FiniteClosedComparisonExamples.arms_closed
 #print axioms TDA.Sheaf.FiniteClosedComparisonExamples.cover
 #print axioms TDA.Sheaf.FiniteClosedComparisonExamples.adapted_window
+#print axioms TDA.Sheaf.NormedBand.projectWitness
+#print axioms TDA.Sheaf.NormedBand.projectWitness_maps

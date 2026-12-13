@@ -39,6 +39,12 @@ cross-version compatibility promise.
   images on corresponding windows, compatibly with restriction
   (`scaleDerivedSectionsIso_restrict`).
 
+- For a 1-Lipschitz map from a finite-dimensional real normed space to ℝ,
+  `NormedBand.projectWitness` transports any closed-band witness between bounded-below
+  complexes of sheaves over a ring to their derived direct images at the same radius.
+  `projectWitness_maps` gives each arrow as the band comparison followed by the
+  derived direct image of the corresponding source arrow.
+
 - `SubdivisionRealization.comp_realize` identifies linear postcomposition of a finite
   affine realization with the realization of the projected vertex placement at any
   subdivision depth. On `EuclideanSpace ℝ (Fin 2)`, `abs_sub_le_of_opNorm_le_one`
