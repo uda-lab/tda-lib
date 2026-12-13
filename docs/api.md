@@ -8965,6 +8965,24 @@ degrees. The rational interval examples `two_diagonal`, `two_basis`, `three_edge
 `three_basis`, `three_square`, `endpoint` and `missing_zero` evaluate the two covers of
 `[0,2]` at 1 and 2. `exact_at` and `resolves` specialize the resolution results to both.
 
+For a left exact additive functor between abelian categories with enough injectives
+in the source, `BandConvolution.positiveAcyclic` means vanishing of the positive
+right derived functors. These objects form an acyclic class (`acyclicClass_positive`).
+For a cochain complex in natural degrees, `SingularCochains.mapNat` applies an additive
+functor termwise and `extendPlus` extends by zero to integer degrees.
+`modelHomologyIso` identifies cohomology after extension, termwise application and
+localization with the cohomology of the termwise image in natural degrees.
+`modelHomologyIso_naturality` intertwines natural transformations of additive functors.
+
+For a continuous map and a closed subspace of its source, `directImageRestrictionIso`
+identifies the derived direct image of the constant ring sheaf restricted and pushed
+back from the subspace with the derived direct image along the composite.
+Over a field, `FiniteClosedResolution.coeffIso` identifies the scalar module with
+global sections on the point. For a real-valued continuous map, `pieceUnit` sends
+a scalar to its constant section on the part of a subspace over an open window.
+This map respects both window and subspace restriction (`pieceUnit_comp_res`,
+`pieceUnit_comp_piece`).
+
 For a ring `k`, `closedFace K A` consists of points supported on the face `A`.
 `range_closedFaceHeight` identifies its affine height range with the closed interval
 between the minimum and maximum height on that face.

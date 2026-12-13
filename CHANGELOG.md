@@ -69,6 +69,15 @@ cross-version compatibility promise.
   (`stalkEquiv_delta`, `exact_st`, `exact_aug`). Rational interval examples test the
   signs at a triple intersection and the loss of a label at an endpoint.
 
+- `positiveAcyclic` and `acyclicClass_positive` give the acyclic class for a left exact
+  additive functor with enough injectives in the source. For complexes in natural
+  degrees, `mapNat`, `extendPlus`, `modelHomologyIso` and `modelHomologyIso_naturality`
+  relate termwise application to cohomology after extension by zero and localization.
+  `directImageRestrictionIso` compares constant coefficients on a closed subspace
+  under a composite direct image. Over a field, `coeffIso` and `pieceUnit` give scalar
+  sections compatible with restrictions of real windows and of subspaces
+  (`pieceUnit_comp_res`, `pieceUnit_comp_piece`).
+
 - `AlternatingDiagram.PathData.rank` computes the limit-to-colimit rank on any nonempty
   closed subinterval of a small F₂ matrix diagram with arbitrary arrow orientations.
   `rank_correct` applies to any limiting cone and colimiting cocone. `rankAt` accepts a

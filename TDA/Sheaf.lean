@@ -175,3 +175,4 @@ import TDA.Sheaf.RationalPointProjection
 import TDA.Sheaf.RationalPointProjectionSheaf
 import TDA.Sheaf.RationalPointProjectionExamples
 import TDA.Sheaf.FiniteClosedResolution
+import TDA.Sheaf.ClosedPieceSections

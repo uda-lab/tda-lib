@@ -3233,3 +3233,14 @@ import TDA
 #print axioms TDA.Sheaf.FiniteClosedResolutionExamples.resolves
 #print axioms TDA.Sheaf.FiniteClosedResolution.isZero_term
 #print axioms TDA.Sheaf.FiniteClosedResolution.finiteSimplexFaces
+#print axioms TDA.Sheaf.BandConvolution.positiveAcyclic
+#print axioms TDA.Sheaf.BandConvolution.acyclicClass_positive
+#print axioms TDA.Sheaf.SingularCochains.mapNat
+#print axioms TDA.Sheaf.SingularCochains.extendPlus
+#print axioms TDA.Sheaf.SingularCochains.modelHomologyIso
+#print axioms TDA.Sheaf.SingularCochains.modelHomologyIso_naturality
+#print axioms TDA.Sheaf.BandConvolution.directImageRestrictionIso
+#print axioms TDA.Sheaf.FiniteClosedResolution.coeffIso
+#print axioms TDA.Sheaf.FiniteClosedResolution.pieceUnit
+#print axioms TDA.Sheaf.FiniteClosedResolution.pieceUnit_comp_res
+#print axioms TDA.Sheaf.FiniteClosedResolution.pieceUnit_comp_piece

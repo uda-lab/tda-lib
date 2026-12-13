@@ -71,7 +71,9 @@ section Cover
 variable {X Y : TopCat.{0}} [HasDerivedCategory.{1} (X.Sheaf (ModuleCat.{0} k))]
   [HasDerivedCategory.{1} (Y.Sheaf (ModuleCat.{0} k))]
 
-private def directImageRestrictionIso (f : X ⟶ Y) {A : Set X} (hA : IsClosed A)
+/-- The derived direct image of the constant sheaf restricted to a closed subspace and
+pushed back to the ambient space agrees with the image along the composite inclusion and map. -/
+def directImageRestrictionIso (f : X ⟶ Y) {A : Set X} (hA : IsClosed A)
     [HasDerivedCategory.{1} ((TopCat.of A).Sheaf (ModuleCat.{0} k))] :
     (pushforwardPlus k f).obj ((Plus.singleFunctor _ 0).obj
       ((subspaceRestriction k A).obj (constSh k X (pointCoefficients k)))) ≅
