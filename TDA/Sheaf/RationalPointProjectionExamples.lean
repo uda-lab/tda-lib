@@ -8,8 +8,8 @@ import Mathlib.Tactic.FinCases
 /-!
 # Diagonal and off-diagonal rational point clouds
 
-The projections agree along both axes. The squared distance reaches
-one half exactly when the covector coordinates have the same absolute value.
+The projections agree along both axes. For nonzero rational covectors, the squared
+distance reaches one half exactly when the coordinates have the same absolute value.
 -/
 
 namespace TDA.Sheaf.RationalPointProjection
@@ -135,7 +135,8 @@ theorem fixture_all_directions (v : Pt) (hv : v ≠ 0) :
   · rw [min_eq_right h, min_eq_right (sq_le_sq.mpr h), sq_abs]
     rfl
 
-/-- The fixture has squared distance one half exactly when the absolute coordinates agree. -/
+/-- For nonzero rational covectors, the fixture has squared distance one half exactly
+when the absolute coordinates agree. -/
 theorem fixture_half_iff (v : Pt) (hv : v ≠ 0) :
     squaredDistance v diagonalCloud offDiagonalCloud = .finite (1 / 2) ↔ |v.1| = |v.2| := by
   have hn : v.1 ^ 2 + v.2 ^ 2 ≠ 0 := ne_of_gt (directionSq_pos hv)
