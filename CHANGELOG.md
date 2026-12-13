@@ -122,6 +122,14 @@ cross-version compatibility promise.
   comparison. `convolutionDistance_real_skyscraper_zero` gives infinite distance
   from the skyscraper with coefficients in ℚ at the origin to zero.
 
+- Over a field, a 1-Lipschitz map from a finite-dimensional real normed space to ℝ
+  transports a closed-ball convolution witness between bounded-below objects to an
+  interval convolution witness of the same radius between their derived direct images
+  (`NormedBand.projectConvolutionWitness`). `projectIntervalBand` gives its interval band
+  presentation. `projectConvolutionWitness_maps` gives both arrows, and
+  `projectConvolutionWitness_composites` identifies the two composites with the interval
+  convolution augmentations at twice the radius.
+
 ## v0.6.0
 
 Published 2026-12-12. [Release notes](https://github.com/uda-lab/tda-lib/releases/tag/v0.6.0)

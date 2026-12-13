@@ -95,6 +95,7 @@ import TDA.Sheaf.NormedBandProperSupportExamples
 import TDA.Sheaf.NormedBandConvolutionExamples
 import TDA.Sheaf.NormedBandConvolutionProductExamples
 import TDA.Sheaf.NormedBandConvolutionWitnessExamples
+import TDA.Sheaf.NormedBandProjectionConvolutionExamples
 import TDA.Sheaf.EuclideanOrthantImageDistanceExamples
 import TDA.Sheaf.FiniteClosedResolutionExamples
 import TDA.Sheaf.RationalPLNerveExamples

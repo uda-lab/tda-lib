@@ -3267,3 +3267,7 @@ import TDA
 #print axioms TDA.Sheaf.NormedBand.comparison_comp
 #print axioms TDA.Sheaf.NormedBand.comparison_comp_app
 #print axioms TDA.Sheaf.NormedBand.comparison_comp_inv_app
+#print axioms TDA.Sheaf.NormedBand.projectIntervalBand
+#print axioms TDA.Sheaf.NormedBand.projectConvolutionWitness
+#print axioms TDA.Sheaf.NormedBand.projectConvolutionWitness_maps
+#print axioms TDA.Sheaf.NormedBand.projectConvolutionWitness_composites
