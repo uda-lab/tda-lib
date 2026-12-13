@@ -39,6 +39,12 @@ cross-version compatibility promise.
   images on corresponding windows, compatibly with restriction
   (`scaleDerivedSectionsIso_restrict`).
 
+- For a 1-Lipschitz map from a finite-dimensional real normed space to ℝ,
+  `NormedBand.projectWitness` transports any closed-band witness between bounded-below
+  complexes of sheaves over a ring to their derived direct images at the same radius.
+  `projectWitness_maps` gives each arrow as the band comparison followed by the
+  derived direct image of the corresponding source arrow.
+
 - `SubdivisionRealization.comp_realize` identifies linear postcomposition of a finite
   affine realization with the realization of the projected vertex placement at any
   subdivision depth. On `EuclideanSpace ℝ (Fin 2)`, `abs_sub_le_of_opNorm_le_one`
@@ -67,6 +73,11 @@ cross-version compatibility promise.
   radii a and b, `NormedBand.comparison_transposes` equates the transposes of
   `successive` and `total` on the two-step band chain. These compare bounded-below
   derived direct images over any ring at a then b, or at a + b after composing real bands.
+- For a 1-Lipschitz map from a finite-dimensional real normed space to ℝ and nonnegative
+  radii a and b, `NormedBand.comparison_comp` identifies the successive and total band
+  comparisons as natural transformations on bounded-below derived categories over a ring.
+  `comparison_comp_app` and `comparison_comp_inv_app` give the component equations with
+  the forward and inverse band composition isomorphisms, respectively.
 - For a finite planar PL map and a Euclidean unit direction, `planeMap_comp` identifies
   the scalar projection with the affine height of the projected vertices. Over a ring,
   `projectedIso` compares the iterated derived direct image of constant coefficients
@@ -80,6 +91,14 @@ cross-version compatibility promise.
   complex has the signed coboundary of the simplex on the labels through the point
   (`stalkEquiv_delta`, `exact_st`, `exact_aug`). Rational interval examples test the
   signs at a triple intersection and the loss of a label at an endpoint.
+
+- `projectedMatching` compares the graded barcodes of two finite planar PL maps
+  projected onto a Euclidean unit direction over a field. It uses each complex's own
+  breakpoints and degree range. `projectedIsometryB` and `projectedIsometry` give the
+  band distance of the bounded and bounded-below projected images. The theorems
+  `point_verticalEdge`, `isolatedPoints_point`, `triangleBoundary_varying_constant`
+  and `point_constantTriangleBoundary` compute examples with different grids,
+  coincident isolated vertices and adjacent cohomological degrees.
 
 - `positiveAcyclic` and `acyclicClass_positive` give the acyclic class for a left exact
   additive functor with enough injectives in the source. For complexes in natural
@@ -126,6 +145,16 @@ cross-version compatibility promise.
   `KernelQuotient.rank_eq` gives the block formula over a field (`rank_add`, `rank_le`).
   The F₂ computation transports rank to coordinates and bounds the subtracted terms
   (`execRank_eq`, `execRank_matrixOf`, `matrix_rank_add`, `diagonal_le`).
+- `AlternatingDiagram.Recovery.recover` lists the bars of small F₂ matrix diagrams for
+  any path orientation, with multiset equality to the library barcode (`recover_ok`).
+  The limit-to-colimit rank counts covering occurrences (`rho_ok`). Four neighbouring
+  ranks give each multiplicity as a nonnegative integer (`delta_ok`, `delta_nonneg`).
+  The proof uses additivity over direct sums (`crossRank_biproduct`, `crossRank_biprod`)
+  and the single-bar calculation (`crossRank_of_split`, `crossRank_interval`).
+  `crossRank_eq_countP` and `rho_eq_crossRank` connect the comparison to the executable
+  rank table (`rankTable_apply`). `twice_recovery` checks two copies on one vertex.
+  On `0 ← 1 → 2` with two full bars and one singleton at each end, the full rank is two
+  (`span_ranks`, `span_no_path`, `span_multiplicities`, `span_recovery`).
 
 - `RationalPLNerve` indexes the maximal faces of a rational PL input once across all windows.
   `facets_nodup` and `mem_facets` characterize the list. For valid identifiers,
@@ -137,6 +166,26 @@ cross-version compatibility promise.
   sublevel with the nerve. `ord_Ω` gives order-connectedness of scaled windows. For nested opens,
   `incl` gives nerve inclusion and `nested_vertexMapInput` validates the identity on labels
   for the encodings.
+
+- `NormedBand.convolutionDistance` takes the extended infimum of closed-ball witness
+  radii on bounded-below objects over a field on a finite-dimensional real normed space.
+  `convolutionDistance_eq_band` gives the band presentation, and
+  `distance_le_convolutionDistance_of_transport` bounds the real-line band distance by
+  the source convolution distance when a real-line band witness exists at every
+  admissible source radius.
+  `convolutionDistance_eq_top_iff` characterizes infinity by the empty witness family.
+  `convolutionDistance_congr` and `convolutionDistance_self` give isomorphism invariance
+  and the diagonal law.
+  `convolutionDistance_le_of_directImage` gives the uniform displacement bound for
+  derived images of the same input. `convolutionDistance_real` gives the real-line
+  comparison. `convolutionDistance_real_skyscraper_zero` gives infinite distance
+  from the skyscraper with coefficients in ℚ at the origin to zero.
+
+- `RationalPLNerve.res` computes F₂ restrictions by transposing the finite homology
+  rows in the active grade-zero bases. `res_ok` gives the transpose, `res_entry` gives
+  its swapped row lookup, and `res_correct` identifies its action on the dual bases.
+  `nested_run` and `nested_res` certify success for nested rational PL windows at
+  positive scale. `res_comp` and `res_id` give composition and identity.
 
 ## v0.6.0
 
