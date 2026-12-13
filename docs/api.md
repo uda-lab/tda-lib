@@ -9341,6 +9341,16 @@ homology matrix transpose. For admitted inputs, `res_comp` multiplies the matrix
 from the middle window to the smallest by the matrix from the largest to the
 middle. The theorem `res_id` gives the identity matrix on a valid input.
 
+For a rational PL input and positive scale `a`, `coord X v a ha W d` identifies the
+degree-`d` cohomology of derived sections of the scaled height image of the constant F₂
+sheaf over `Ω a W` with `B (encode X v W) d → ZMod 2`. It uses `cech`, the dual of the
+equality transport from the grade-zero sublevel to the nerve, and the dual of the active
+homology basis. The theorem `transport_incl` gives naturality of homology inclusion under
+the complex equalities. For a smaller window `W` inside `U`, `coords_res` identifies
+derived restriction in these coordinates with multiplication by the matrix returned by
+`res`. The theorem `coords_res_comp` gives the product for successive restrictions, with
+the matrix into the smallest window on the left.
+
 ## Finite graded matching for band convolution
 
 In `TDA.Sheaf.BandConvolution`, `Witness.biproduct` assembles a finite family of witnesses at one

@@ -3350,3 +3350,6 @@ import TDA
 #print axioms TDA.Sheaf.RationalGraded.scale_mono
 #print axioms TDA.Sheaf.RationalGraded.drop_ok
 #print axioms TDA.Sheaf.RationalGraded.pair_ok
+#print axioms TDA.Sheaf.RationalPLNerve.transport_incl
+#print axioms TDA.Sheaf.RationalPLNerve.coords_res
+#print axioms TDA.Sheaf.RationalPLNerve.coords_res_comp
