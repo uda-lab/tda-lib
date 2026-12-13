@@ -15,6 +15,10 @@ example : best [(openBar, 0)] [(pointBar, 1)] = 1 := by decide +kernel
 
 example : pair (pointBar, 1) (openBar, 0) = 1 := by decide +kernel
 
+example : pair (openBar, 0) (.icc (-3) (-3) le_rfl, 1) = 5 := by decide +kernel
+
+example : pair (openBar, 0) (.icc 5 5 le_rfl, 1) = 5 := by decide +kernel
+
 example : pair (openBar, 1) (pointBar, 0) = ⊤ := by decide +kernel
 
 example : best [(openBar, 1)] [(pointBar, 0)] = ⊤ := by decide +kernel

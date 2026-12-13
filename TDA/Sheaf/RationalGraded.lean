@@ -69,9 +69,6 @@ def pair (x y : Bar) : Cost :=
   else if y.2 < x.2 then lower y.1 x.1 y.2 x.2
   else same x.1 y.1
 
-private theorem coe_nonneg {q : ℚ} (h : 0 ≤ q) : (0 : Cost) ≤ ↑q :=
-  WithTop.coe_le_coe.mpr h
-
 private theorem halfLength_nonneg {l r : ℚ} (h : l < r) : 0 ≤ (r - l) / 2 :=
   div_nonneg (sub_nonneg.mpr h.le) (by decide)
 
@@ -79,7 +76,7 @@ private theorem halfLength_nonneg {l r : ℚ} (h : l < r) : 0 ≤ (r - l) / 2 :=
 theorem dropCost_nonneg (E : QE) : 0 ≤ dropCost E := by
   cases E <;> first
   | exact le_top
-  | exact coe_nonneg (halfLength_nonneg ‹_›)
+  | exact WithTop.coe_nonneg.mpr (halfLength_nonneg ‹_›)
 
 private theorem jointDeletion_nonneg (E G : QE) : 0 ≤ max (dropCost E) (dropCost G) :=
   (dropCost_nonneg E).trans (le_max_left _ _)
@@ -88,15 +85,15 @@ private theorem same_nonneg (E G : QE) : 0 ≤ same E G := by
   unfold same
   split
   case h_1 | h_2 =>
-    exact coe_nonneg (le_max_of_le_left (abs_nonneg _))
+    exact WithTop.coe_nonneg.mpr (le_max_of_le_left (abs_nonneg _))
   case h_3 | h_4 =>
     rename_i l r h u v g
     have hgaps : 0 ≤ max |l - u| |r - v| := le_max_of_le_left (abs_nonneg _)
     have hcap : 0 ≤ max ((r - l) / 2) ((v - u) / 2) :=
       le_max_of_le_left (halfLength_nonneg h)
-    exact coe_nonneg (le_min hgaps hcap)
+    exact WithTop.coe_nonneg.mpr (le_min hgaps hcap)
   case h_5 | h_6 | h_7 | h_8 =>
-    exact coe_nonneg (abs_nonneg _)
+    exact WithTop.coe_nonneg.mpr (abs_nonneg _)
   case h_9 =>
     exact le_rfl
   case h_10 =>
@@ -107,7 +104,7 @@ private theorem lower_nonneg (E G : QE) (i j : ℤ) : 0 ≤ lower E G i j := by
   split
   · exact jointDeletion_nonneg E G
   · cases E <;> cases G <;> try exact jointDeletion_nonneg _ _
-    apply coe_nonneg
+    apply WithTop.coe_nonneg.mpr
     apply le_max_iff.mpr
     by_contra! h
     obtain ⟨_, _⟩ := h
