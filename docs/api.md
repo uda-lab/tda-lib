@@ -9019,6 +9019,38 @@ vertices into the adjacent gaps are diagonal in the two arc coordinates.
 `distanceB_translate` identifies the band distance between `directImage k 0` and
 `directImage k t` with `ENNReal.ofReal |t|`.
 
+## Rational open stars for finite PL projections
+
+In `TDA.Sheaf.RationalPLStars`, `PL n` gives a rational planar position for each label in
+`Fin n` and a list of generating simplices. `generators` appends every labelled singleton.
+`mem_K` characterizes the complex `K` by its nonempty subfaces of generators, and
+`singleton_mem_K` applies to every label, including labels at coincident positions.
+
+The vertex heights `heights` use the shared `RationalPointProjection.dot`. The list `cuts` is
+strictly increasing by `cuts_pairwise`, and `mem_cuts` identifies its entries with the
+vertex heights. At a positive real scale, `cuts_ok` says that `pReal` is strictly increasing
+and has breakpoint set equal to the vertex-height set of `hReal`.
+
+The window `win p i` uses optional strict bounds. The even index `2j` uses cuts
+`j - 1` and `j`, and the odd index `2j + 1` uses cuts `j - 1` and `j + 1`, with absent
+indices giving infinite ends. With no vertices there are no cuts and one whole-line window.
+`mem_Ω` gives the real membership predicate for a scaled window, and `contains_iff` relates
+the rational test `contains` to this predicate at a positively scaled rational height.
+For a positive scale, `win_ok` identifies each interpreted window with its library open
+star. An inclusion of these opens corresponds to equality or a path arrow from the larger
+open to the smaller one (`star_le_star_iff`). `win_le_win` gives the inclusion from an arrow,
+and `starRestr` gives its restriction morphism in opposite opens.
+
+Positive dilation transports window, star and stratum membership by `scale_Ω`,
+`scale_star` and `scale_stratum` and preserves and reflects star inclusions by
+`scale_star_le_iff`. The inclusion equivalence for arbitrary rational windows is
+`scale_Ω_le_iff`. When the same positive factor scales the interpolated height and the
+window, `realizationHeight_preimage_Ω` and `realizationHeight_opensMap_Ω` identify their
+preimage sets and opens in the realization. Over a ring, `scaleDerivedSectionsIso`
+compares derived sections of the respective bounded-below direct images on corresponding
+windows. For nested windows, `scaleDerivedSectionsIso_restrict` gives the commuting square
+with their derived restrictions.
+
 ## Finite graded matching for band convolution
 
 In `TDA.Sheaf.BandConvolution`, `Witness.biproduct` assembles a finite family of witnesses at one
