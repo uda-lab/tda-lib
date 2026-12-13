@@ -110,3 +110,5 @@ import TDA.Sheaf.RationalGradedExamples
 import TDA.Sheaf.RationalGradedMatchingExamples
 import TDA.Sheaf.RationalPLCoordinatesExamples
 import TDA.Sheaf.RationalPLBarcodeExamples
+import TDA.Sheaf.PLProjectedDirectionMaxExamples
+import TDA.Sheaf.PLProjectedDirectionMaxCloudExamples

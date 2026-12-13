@@ -3367,6 +3367,10 @@ import TDA
 #print axioms TDA.Sheaf.RationalPLBarcode.stars_mat
 #print axioms TDA.Sheaf.NormedBand.project_admissible
 #print axioms TDA.Sheaf.NormedBand.distance_project_le
+#print axioms TDA.Sheaf.BandConvolution.axisMap_nonexpanding
+#print axioms TDA.Sheaf.BandConvolution.directionMax_mono
+#print axioms TDA.Sheaf.BandConvolution.directionMax_le_convolutionDistance
+#print axioms TDA.Sheaf.BandConvolution.directionMax_le_displacement
 #print axioms TDA.Sheaf.RationalPointProjection.directionNorm_pos
 #print axioms TDA.Sheaf.RationalPointProjection.cast_dot_eq_inner
 #print axioms TDA.Sheaf.RealPointProjectionFixture.pair_costs

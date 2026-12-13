@@ -9302,6 +9302,17 @@ constant height `1`. `point_constantTriangleBoundary` gives infinite distance
 between a point and a triangle boundary at constant height `1`, with isomorphic
 degree-zero cohomology sheaves.
 
+In `TDA.Sheaf.PLProjectedDirectionMax`, `directionMax k K p L q U hU` takes the
+maximum of `projectedMatching k K p L q u` over the nonempty finite set `U` of
+Euclidean unit directions. The two complexes retain independent grids and degree
+ranges in every direction. `directionMax_mono` gives monotonicity under inclusion.
+By `axisMap_nonexpanding`, each scalar projection is 1-Lipschitz.
+`directionMax_le_convolutionDistance` bounds the maximum by the extended planar
+`NormedBand.convolutionDistance` between `planeImage k K p` and `planeImage k L q`.
+For placements `p` and `p'` of the same complex, `directionMax_le_displacement`
+bounds the maximum by the supremum of the Euclidean extended distances between
+the realized maps at each point.
+
 In `TDA.Sheaf.TriangleBarcodeExamples`, `height t` assigns the vertex heights
 `t`, `t + 1`, and `t + 2` to `RealizationExamples.triangleBoundary`. Over a field,
 `gradedBarcode_eq` computes the barcode of `directImage k t`. Both intervals lie in

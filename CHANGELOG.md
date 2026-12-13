@@ -144,6 +144,14 @@ cross-version compatibility promise.
   and `point_constantTriangleBoundary` compute examples with different grids,
   coincident isolated vertices and adjacent cohomological degrees.
 
+- `directionMax` takes the maximum graded-barcode matching distance of two finite
+  planar PL derived images projected onto a nonempty finite set of Euclidean unit
+  directions. `directionMax_mono` gives monotonicity under inclusion and
+  `axisMap_nonexpanding` certifies the scalar projections as 1-Lipschitz.
+  `directionMax_le_convolutionDistance` gives the planar convolution lower bound.
+  `directionMax_le_displacement` bounds the maximum by uniform displacement for
+  two placements of the same complex.
+
 - `positiveAcyclic` and `acyclicClass_positive` give the acyclic class for a left exact
   additive functor with enough injectives in the source. For complexes in natural
   degrees, `mapNat`, `extendPlus`, `modelHomologyIso` and `modelHomologyIso_naturality`
