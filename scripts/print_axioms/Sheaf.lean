@@ -3332,3 +3332,7 @@ import TDA
 #print axioms TDA.Sheaf.RationalPLNerve.nested_res
 #print axioms TDA.Sheaf.RationalPLNerve.res_comp
 #print axioms TDA.Sheaf.RationalPLNerve.res_id
+#print axioms TDA.Sheaf.BandConvolution.axisMap_nonexpanding
+#print axioms TDA.Sheaf.BandConvolution.directionMax_mono
+#print axioms TDA.Sheaf.BandConvolution.directionMax_le_convolutionDistance
+#print axioms TDA.Sheaf.BandConvolution.directionMax_le_displacement

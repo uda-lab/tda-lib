@@ -188,3 +188,4 @@ import TDA.Sheaf.ClosedPieceSections
 import TDA.Sheaf.FiniteClosedComparison
 import TDA.Sheaf.PLClosedFaceSections
 import TDA.Sheaf.RationalPLRestriction
+import TDA.Sheaf.PLProjectedDirectionMax
