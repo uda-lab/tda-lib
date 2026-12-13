@@ -144,6 +144,12 @@ cross-version compatibility promise.
   `nested_run` and `nested_res` certify success for nested rational PL windows at
   positive scale. `res_comp` and `res_id` give composition and identity.
 
+- `RationalPLNerve.coord` identifies the natural-degree cohomology of derived
+  sections of the scaled height image of the constant F₂ sheaf on each rational
+  window at positive scale with the dual coordinates of its computed homology
+  basis. The squares `coords_res` and `coords_res_comp` identify derived
+  restriction and composition with the returned matrices and their product.
+
 ## v0.6.0
 
 Published 2026-12-12. [Release notes](https://github.com/uda-lab/tda-lib/releases/tag/v0.6.0)

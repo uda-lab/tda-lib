@@ -3304,3 +3304,6 @@ import TDA
 #print axioms TDA.Sheaf.RationalPLNerve.nested_res
 #print axioms TDA.Sheaf.RationalPLNerve.res_comp
 #print axioms TDA.Sheaf.RationalPLNerve.res_id
+#print axioms TDA.Sheaf.RationalPLNerve.transport_incl
+#print axioms TDA.Sheaf.RationalPLNerve.coords_res
+#print axioms TDA.Sheaf.RationalPLNerve.coords_res_comp
