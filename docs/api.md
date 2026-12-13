@@ -9216,6 +9216,25 @@ The theorem `ord_Ω` gives order-connectedness of the scaled open. For nested sc
 opens, `nested_vertexMapInput` verifies the identity vertex function between the two
 encodings in grade zero.
 
+### Executable restrictions for rational PL windows
+
+In `RationalPLNerve`, `res xs ys d` runs the finite homology engine on the
+identity vertex function at grade zero. For the encodings `xs` of the smaller
+window and `ys` of the larger, a successful result is a matrix over `F = ZMod 2`
+with row indices `B xs d` and column indices `B ys d`. Here `B` indexes the
+active cycle basis in degree `d` at grade zero, retaining both dimensions even
+for empty homology row lists. The theorem `res_ok` gives the exact transpose
+under the vertex-map input condition. Given the successful run and restriction,
+`res_entry` certifies lookup at the swapped indices. The theorem `res_correct`
+identifies matrix-vector multiplication on the dual coordinates with
+precomposition by the induced grade-zero homology map.
+
+For every pair of nested windows at positive scale, `nested_run` certifies the
+successful homology run and `nested_res` identifies the restriction with its
+homology matrix transpose. For admitted inputs, `res_comp` multiplies the matrix
+from the middle window to the smallest by the matrix from the largest to the
+middle. The theorem `res_id` gives the identity matrix on a valid input.
+
 ## Finite graded matching for band convolution
 
 In `TDA.Sheaf.BandConvolution`, `Witness.biproduct` assembles a finite family of witnesses at one

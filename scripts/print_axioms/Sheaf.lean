@@ -3297,3 +3297,10 @@ import TDA
 #print axioms TDA.Sheaf.RationalPLNerve.cech_res
 #print axioms TDA.Sheaf.FiniteClosedComparisonExamples.shapes
 #print axioms TDA.Sheaf.FiniteClosedComparisonExamples.threeArms
+#print axioms TDA.Sheaf.RationalPLNerve.res_ok
+#print axioms TDA.Sheaf.RationalPLNerve.res_entry
+#print axioms TDA.Sheaf.RationalPLNerve.res_correct
+#print axioms TDA.Sheaf.RationalPLNerve.nested_run
+#print axioms TDA.Sheaf.RationalPLNerve.nested_res
+#print axioms TDA.Sheaf.RationalPLNerve.res_comp
+#print axioms TDA.Sheaf.RationalPLNerve.res_id

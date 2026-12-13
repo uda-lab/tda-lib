@@ -100,3 +100,4 @@ import TDA.Sheaf.FiniteClosedResolutionExamples
 import TDA.Sheaf.RationalPLNerveExamples
 import TDA.Sheaf.FiniteClosedComparisonExamples
 import TDA.Sheaf.FiniteClosedCechExamples
+import TDA.Sheaf.RationalPLRestrictionExamples
