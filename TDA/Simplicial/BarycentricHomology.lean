@@ -88,8 +88,8 @@ def lastVertexMap [Nonempty V] (K : PreAbstractSimplicialComplex V) :
       exact htop s hs (Finset.max'_mem s hsne)
     exact (K.isRelLowerSet_faces htK).2 himage_subset himage_nonempty
 
-/-- The simplex on a specified finite nonempty vertex set. -/
-private def simplexOn (s : Finset V) : PreAbstractSimplicialComplex V where
+/-- The simplex whose faces are the nonempty subsets of a finite vertex set. -/
+def simplexOn (s : Finset V) : PreAbstractSimplicialComplex V where
   faces := {t | t.Nonempty ∧ t ⊆ s}
   isRelLowerSet_faces := by
     intro t ht
@@ -97,7 +97,9 @@ private def simplexOn (s : Finset V) : PreAbstractSimplicialComplex V where
     intro u hut hu
     exact ⟨hu, hut.trans ht.2⟩
 
-private theorem simplexOn_mono {s t : Finset V} (hst : s ⊆ t) :
+omit [LinearOrder V] [Fintype V] in
+/-- Inclusion of vertex sets induces inclusion of their simplices. -/
+theorem simplexOn_mono {s t : Finset V} (hst : s ⊆ t) :
     simplexOn s ≤ simplexOn t := by
   intro u hu
   exact ⟨hu.1, hu.2.trans hst⟩

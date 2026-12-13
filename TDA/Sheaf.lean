@@ -132,6 +132,8 @@ import TDA.Sheaf.SingularCochainHeight
 import TDA.Sheaf.BasicWindowCohomology
 import TDA.Sheaf.PLFaceWindows
 import TDA.Sheaf.PLConstructible
+import TDA.Sheaf.RationalPLStars
+import TDA.Sheaf.RationalPLStarsExamples
 import TDA.Sheaf.OpenMayerVietoris
 import TDA.Sheaf.SingularCochainMayerVietoris
 import TDA.Sheaf.BandWindowSections
@@ -155,6 +157,7 @@ import TDA.Sheaf.BandAdditionComparison
 import TDA.Sheaf.NormedBandGeometry
 import TDA.Sheaf.CompactConvexAmplitude
 import TDA.Sheaf.NormedBand
+import TDA.Sheaf.PLProjectedImage
 import TDA.Sheaf.NormedBandUnit
 import TDA.Sheaf.NormedBandComposition
 import TDA.Sheaf.NormedBandWitness
@@ -172,3 +175,4 @@ import TDA.Sheaf.EuclideanOrthantImageDistance
 import TDA.Sheaf.RationalPointProjection
 import TDA.Sheaf.RationalPointProjectionSheaf
 import TDA.Sheaf.RationalPointProjectionExamples
+import TDA.Sheaf.FiniteClosedResolution
