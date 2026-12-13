@@ -181,3 +181,6 @@ import TDA.Sheaf.RationalPLNerve
 import TDA.Sheaf.ClosedPieceSections
 import TDA.Sheaf.FiniteClosedComparison
 import TDA.Sheaf.PLClosedFaceSections
+import TDA.Sheaf.FiniteClosedCochains
+import TDA.Sheaf.PLClosedFaceCech
+import TDA.Sheaf.RationalPLCech

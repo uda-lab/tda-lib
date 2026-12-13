@@ -3289,3 +3289,11 @@ import TDA
 #print axioms TDA.Sheaf.FiniteClosedComparisonExamples.arms_closed
 #print axioms TDA.Sheaf.FiniteClosedComparisonExamples.cover
 #print axioms TDA.Sheaf.FiniteClosedComparisonExamples.adapted_window
+#print axioms TDA.Sheaf.FiniteClosedResolution.E
+#print axioms TDA.Sheaf.FiniteClosedResolution.E_res
+#print axioms TDA.Sheaf.FiniteClosedResolution.cech
+#print axioms TDA.Sheaf.FiniteClosedResolution.cech_res
+#print axioms TDA.Sheaf.RationalPLNerve.cech
+#print axioms TDA.Sheaf.RationalPLNerve.cech_res
+#print axioms TDA.Sheaf.FiniteClosedComparisonExamples.shapes
+#print axioms TDA.Sheaf.FiniteClosedComparisonExamples.threeArms
