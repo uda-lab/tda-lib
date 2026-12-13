@@ -178,3 +178,4 @@ import TDA.Sheaf.RationalPointProjectionSheaf
 import TDA.Sheaf.RationalPointProjectionExamples
 import TDA.Sheaf.FiniteClosedResolution
 import TDA.Sheaf.RationalPLNerve
+import TDA.Sheaf.RationalPLRestriction

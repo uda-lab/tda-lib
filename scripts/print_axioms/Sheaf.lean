@@ -3255,3 +3255,10 @@ import TDA
 #print axioms TDA.Sheaf.RationalPLNerve.encode_ok
 #print axioms TDA.Sheaf.RationalPLNerve.nested_vertexMapInput
 #print axioms TDA.Sheaf.RationalPLNerve.τ_mem_facets
+#print axioms TDA.Sheaf.RationalPLNerve.res_ok
+#print axioms TDA.Sheaf.RationalPLNerve.res_entry
+#print axioms TDA.Sheaf.RationalPLNerve.res_correct
+#print axioms TDA.Sheaf.RationalPLNerve.nested_run
+#print axioms TDA.Sheaf.RationalPLNerve.nested_res
+#print axioms TDA.Sheaf.RationalPLNerve.res_comp
+#print axioms TDA.Sheaf.RationalPLNerve.res_id
