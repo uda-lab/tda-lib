@@ -9096,6 +9096,21 @@ The scalar map `u` respects inclusion of label sets and restriction of windows
 (`u_face`, `u_res`). For a nonempty subset of valid labels on such a window,
 `isIso_u_faces` makes this map an isomorphism on hits.
 
+Over a field, `FiniteClosedResolution.coordinates` requires a subcomplex of the full
+label simplex. On its faces the scalar section map is invertible, and on the other
+faces the sections vanish. Under these hypotheses `E` identifies `B` for the constant
+sheaf with the dual simplicial cochain complex. The differential evaluates a cochain
+on the ordered boundary. For nested windows and subcomplexes, `E_res` identifies
+termwise restriction with the transpose of chain inclusion.
+
+For an affine height on a finite simplicial complex with a finite closed-face cover,
+`FiniteClosedResolution.cech` identifies the degree-`d` cohomology of derived sections
+of the constant-coefficient derived direct image on an order-connected open with the
+dual of degree-`d` simplicial homology of the clipped nerve. The comparison uses
+`compare`, cohomology of `E` and evaluation on cycles. For nested order-connected opens
+and every natural `d`, `cech_res` carries derived restriction to the dual of the homology
+map induced by inclusion.
+
 In `FiniteClosedComparisonExamples`, `tripod` has three edges (`armVertices`) with
 a common center at height 0 and tips at 1. On its realization `X`, `f` extends
 `height` affinely and `F` is the constant rational sheaf. The arms `A` indexed by `J`
@@ -9108,6 +9123,10 @@ give nonzero generators killed by these restrictions (`triple_restrict`,
 (`triple_cochain_loss`). The two restriction laws hold on surviving pieces
 (`surviving_scalar_compatibility`). The comparison square `window_square` holds
 for every nested pair of windows `(l,2)` in every natural degree.
+The nerves of the three windows are a filled triangle, three vertices and the empty
+complex (`shapes`). In degree zero, `threeArms` takes the class corresponding to the
+sum of vertex coefficients through both restrictions. It evaluates to one at each
+middle vertex and restricts to zero on the last window, also by direct restriction.
 
 For a ring `k`, `closedFace K A` consists of points supported on the face `A`.
 `range_closedFaceHeight` identifies its affine height range with the closed interval
@@ -9255,6 +9274,12 @@ valid identifiers. The theorem `locus_eq` identifies the uncut common locus with
 closed face on the common vertex set. The theorem `simplex_iff` tests that this vertex
 set is nonempty and that its closed interval of scaled vertex heights meets `U`.
 The theorem `incl` gives the inclusion on the same labels for nested real opens.
+
+For a field `k`, `RationalPLNerve.imagePlus k X v a` is the derived direct image of the
+constant coefficients along `f X v a`. For every order-connected open `U` and natural
+degree `d`, `RationalPLNerve.cech` specializes the closed-face comparison to the facets
+and `N X v a U`. For nested order-connected opens, `RationalPLNerve.cech_res` uses
+the dual of the homology map induced by `incl`.
 
 For a rational window `W`, `encode X v W` enumerates all nonempty subsets of the facet
 identifiers by size and retains exactly the clipped nerve faces, each in grade zero.

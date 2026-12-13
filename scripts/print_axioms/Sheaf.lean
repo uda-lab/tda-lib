@@ -3332,3 +3332,11 @@ import TDA
 #print axioms TDA.Sheaf.RationalPLNerve.nested_res
 #print axioms TDA.Sheaf.RationalPLNerve.res_comp
 #print axioms TDA.Sheaf.RationalPLNerve.res_id
+#print axioms TDA.Sheaf.FiniteClosedResolution.E
+#print axioms TDA.Sheaf.FiniteClosedResolution.E_res
+#print axioms TDA.Sheaf.FiniteClosedResolution.cech
+#print axioms TDA.Sheaf.FiniteClosedResolution.cech_res
+#print axioms TDA.Sheaf.RationalPLNerve.cech
+#print axioms TDA.Sheaf.RationalPLNerve.cech_res
+#print axioms TDA.Sheaf.FiniteClosedComparisonExamples.shapes
+#print axioms TDA.Sheaf.FiniteClosedComparisonExamples.threeArms

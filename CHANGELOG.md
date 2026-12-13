@@ -118,6 +118,15 @@ cross-version compatibility promise.
   (`hit_faces_iff`, `isIso_u_faces`), respects both restrictions (`u_face`, `u_res`)
   and lands in zero on misses (`isZero_sections_of_miss`).
 
+- Over a field, `FiniteClosedResolution.E` identifies the section complex with dual
+  simplicial cochains under `coordinates`, compatibly with restriction (`E_res`).
+  For a finite closed-face cover and affine height, `cech` computes window cohomology
+  of the constant-coefficient derived direct image by dual nerve homology on every
+  order-connected real open. The square `cech_res` identifies restriction with the
+  dual of inclusion on homology. `RationalPLNerve.cech` and `RationalPLNerve.cech_res`
+  specialize to the facet nerve. On the three arms, `shapes` and `threeArms` test
+  the successive nerves and the degree-zero restrictions, including their composite.
+
 - The three arms form an adapted closed cover (`arms_closed`, `cover`, `adapted_window`).
   The theorems `nested`, `triple_hit`, `triple_miss`, `arm_hit`
   and `endpoint_miss` test the windows `(-1,2) ⊇ (0,2) ⊇ (1,2)`. The rational scalar
