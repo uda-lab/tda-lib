@@ -50,6 +50,12 @@ cross-version compatibility promise.
   images on corresponding windows, compatibly with restriction
   (`scaleDerivedSectionsIso_restrict`).
 
+- For a 1-Lipschitz map from a finite-dimensional real normed space to ℝ,
+  `NormedBand.projectWitness` transports any closed-band witness between bounded-below
+  complexes of sheaves over a ring to their derived direct images at the same radius.
+  `projectWitness_maps` gives each arrow as the band comparison followed by the
+  derived direct image of the corresponding source arrow.
+
 - `SubdivisionRealization.comp_realize` identifies linear postcomposition of a finite
   affine realization with the realization of the projected vertex placement at any
   subdivision depth. On `EuclideanSpace ℝ (Fin 2)`, `abs_sub_le_of_opNorm_le_one`
@@ -97,6 +103,49 @@ cross-version compatibility promise.
   (`stalkEquiv_delta`, `exact_st`, `exact_aug`). Rational interval examples test the
   signs at a triple intersection and the loss of a label at an endpoint.
 
+- `projectedMatching` compares the graded barcodes of two finite planar PL maps
+  projected onto a Euclidean unit direction over a field. It uses each complex's own
+  breakpoints and degree range. `projectedIsometryB` and `projectedIsometry` give the
+  band distance of the bounded and bounded-below projected images. The theorems
+  `point_verticalEdge`, `isolatedPoints_point`, `triangleBoundary_varying_constant`
+  and `point_constantTriangleBoundary` compute examples with different grids,
+  coincident isolated vertices and adjacent cohomological degrees.
+
+- `positiveAcyclic` and `acyclicClass_positive` give the acyclic class for a left exact
+  additive functor with enough injectives in the source. For complexes in natural
+  degrees, `mapNat`, `extendPlus`, `modelHomologyIso` and `modelHomologyIso_naturality`
+  relate termwise application to cohomology after extension by zero and localization.
+  `directImageRestrictionIso` compares constant coefficients on a closed subspace
+  under a composite direct image. Over a field, `coeffIso` and `pieceUnit` give scalar
+  sections compatible with restrictions of real windows and of subspaces
+  (`pieceUnit_comp_res`, `pieceUnit_comp_piece`).
+
+- For a finite closed cover, `FiniteClosedResolution.compare` identifies the cohomology
+  of derived sections of the derived direct image on an adapted real window with the
+  cohomology of the section complex `B` in natural degrees. The comparison respects
+  restriction (`compare_res`). Closed faces under an affine height satisfy this
+  hypothesis on order-connected opens over a field (`locus_faces`, `adapted_faces`).
+  On nonempty label sets the scalar map identifies coefficients on hits
+  (`hit_faces_iff`, `isIso_u_faces`), respects both restrictions (`u_face`, `u_res`)
+  and lands in zero on misses (`isZero_sections_of_miss`).
+
+- Over a field, `FiniteClosedResolution.E` identifies the section complex with dual
+  simplicial cochains under `coordinates`, compatibly with restriction (`E_res`).
+  For a finite closed-face cover and affine height, `cech` computes window cohomology
+  of the constant-coefficient derived direct image by dual nerve homology on every
+  order-connected real open. The square `cech_res` identifies restriction with the
+  dual of inclusion on homology. `RationalPLNerve.cech` and `RationalPLNerve.cech_res`
+  specialize to the facet nerve. On the three arms, `shapes` and `threeArms` test
+  the successive nerves and the degree-zero restrictions, including their composite.
+
+- The three arms form an adapted closed cover (`arms_closed`, `cover`, `adapted_window`).
+  The theorems `nested`, `triple_hit`, `triple_miss`, `arm_hit`
+  and `endpoint_miss` test the windows `(-1,2) ⊇ (0,2) ⊇ (1,2)`. The rational scalar
+  maps (`triple_scalar`, `arm_scalar`) witness loss of the center and tips
+  (`triple_restrict`, `arm_restrict`). The first restriction on degree-two cochains has a
+  nonzero kernel (`triple_cochain_loss`). The examples check both scalar restrictions
+  (`surviving_scalar_compatibility`) and the derived comparison (`window_square`).
+
 - `AlternatingDiagram.PathData.rank` computes the limit-to-colimit rank on any nonempty
   closed subinterval of a small F₂ matrix diagram with arbitrary arrow orientations.
   `rank_correct` applies to any limiting cone and colimiting cocone. `rankAt` accepts a
@@ -142,6 +191,12 @@ cross-version compatibility promise.
   derived images of the same input. `convolutionDistance_real` gives the real-line
   comparison. `convolutionDistance_real_skyscraper_zero` gives infinite distance
   from the skyscraper with coefficients in ℚ at the origin to zero.
+
+- `RationalPLNerve.res` computes F₂ restrictions by transposing the finite homology
+  rows in the active grade-zero bases. `res_ok` gives the transpose, `res_entry` gives
+  its swapped row lookup, and `res_correct` identifies its action on the dual bases.
+  `nested_run` and `nested_res` certify success for nested rational PL windows at
+  positive scale. `res_comp` and `res_id` give composition and identity.
 
 ## v0.6.0
 

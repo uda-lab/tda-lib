@@ -70,6 +70,7 @@ import TDA.Sheaf.SingularCochainsExamples
 import TDA.Sheaf.OpenDerivedSectionsExamples
 import TDA.Sheaf.PLConstructibleExamples
 import TDA.Sheaf.PLProjectedImageExamples
+import TDA.Sheaf.PLProjectedIsometryExamples
 import TDA.Sheaf.SingularCochainMayerVietorisExamples
 import TDA.Sheaf.BandWindowSectionsExamples
 import TDA.Sheaf.IntervalHomologyDualExamples
@@ -91,6 +92,7 @@ import TDA.Sheaf.NormedBandExamples
 import TDA.Sheaf.NormedBandUnitExamples
 import TDA.Sheaf.NormedBandCompositionExamples
 import TDA.Sheaf.NormedBandWitnessExamples
+import TDA.Sheaf.NormedBandProjectionWitnessExamples
 import TDA.Sheaf.NormedBandDirectImageExamples
 import TDA.Sheaf.NormedBandProperSupportExamples
 import TDA.Sheaf.NormedBandConvolutionExamples
@@ -99,4 +101,7 @@ import TDA.Sheaf.NormedBandConvolutionWitnessExamples
 import TDA.Sheaf.EuclideanOrthantImageDistanceExamples
 import TDA.Sheaf.FiniteClosedResolutionExamples
 import TDA.Sheaf.RationalPLNerveExamples
+import TDA.Sheaf.FiniteClosedComparisonExamples
+import TDA.Sheaf.RationalPLRestrictionExamples
+import TDA.Sheaf.FiniteClosedCechExamples
 import TDA.Sheaf.RationalGradedExamples

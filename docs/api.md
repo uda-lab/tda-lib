@@ -8519,6 +8519,18 @@ For a finite-dimensional real normed space `E` and a ring `k`,
 compose through the inverse of `TComp` to the augmentation at radius `a + b`, for every
 bounded-below input on `space E`.
 
+### Projection of closed-band witnesses
+
+In `TDA.Sheaf.NormedBandProjectionWitness`, let `E` be a finite-dimensional real normed
+space and let `ℓ : space E ⟶ space ℝ` satisfy `h : ∀ x y : E, dist (ℓ x) (ℓ y) ≤ dist x y`.
+For a ring `k : Type`, write `P = pushforwardPlus k ℓ` and
+`c r = projectionComparison k ℓ h r`. For any bounded-below derived objects `F` and `G`
+of sheaves of k-modules on E and any `hr : 0 ≤ r`, the function
+`NormedBand.projectWitness k ℓ h` takes `w : Witness k E hr F G` to a witness of type
+`Witness k ℝ hr (P.obj F) (P.obj G)`. The lemma `projectWitness_maps` identifies its arrows
+with `(c r).app F ≫ P.map w.hom` and `(c r).app G ≫ P.map w.inv`, respectively. Both
+round trips through the inverse real band composition give the augmentations at `r + r`.
+
 ### Projection of a closed band to the real line
 
 In `TDA.Sheaf.NormedBandProjection` (namespace `TDA.Sheaf.NormedBand`), let `E : Type` be a
@@ -9078,6 +9090,76 @@ degrees. The rational interval examples `two_diagonal`, `two_basis`, `three_edge
 `three_basis`, `three_square`, `endpoint` and `missing_zero` evaluate the two covers of
 `[0,2]` at 1 and 2. `exact_at` and `resolves` specialize the resolution results to both.
 
+For a left exact additive functor between abelian categories with enough injectives
+in the source, `BandConvolution.positiveAcyclic` means vanishing of the positive
+right derived functors. These objects form an acyclic class (`acyclicClass_positive`).
+For a cochain complex in natural degrees, `SingularCochains.mapNat` applies an additive
+functor termwise and `extendPlus` extends by zero to integer degrees.
+`modelHomologyIso` identifies cohomology after extension, termwise application and
+localization with the cohomology of the termwise image in natural degrees.
+`modelHomologyIso_naturality` intertwines natural transformations of additive functors.
+
+For a continuous map and a closed subspace of its source, `directImageRestrictionIso`
+identifies the derived direct image of the constant ring sheaf restricted and pushed
+back from the subspace with the derived direct image along the composite.
+Over a field, `FiniteClosedResolution.coeffIso` identifies the scalar module with
+global sections on the point. For a real-valued continuous map, `pieceUnit` sends
+a scalar to its constant section on the part of a subspace over an open window.
+This map respects both window and subspace restriction (`pieceUnit_comp_res`,
+`pieceUnit_comp_piece`).
+
+For a continuous map to the real line, `FiniteClosedResolution.B` takes ordinary
+sections of the resolution over the preimage of a window, with termwise restriction
+`res`. A window is `adapted` if all pieces indexed by nonempty subsets of the labels
+have vanishing positive derived sections on that preimage. For an adapted window
+and a finite closed cover, `compare` identifies degree-`d` cohomology of derived
+sections of the derived direct image of the sheaf in degree zero with degree-`d`
+cohomology of `B`, for every natural `d`. It uses the localized augmentation and the
+inverse derived-functor unit on the resolution. For nested adapted windows,
+`compare_res` carries derived restriction to cohomology of `res`.
+
+A `hit` means a point of the intersection maps into the window. Otherwise ordinary
+sections of the piece vanish (`isZero_sections_of_miss`), including on the empty
+window. For a family of closed faces in a finite simplicial complex, `locus_faces`
+identifies each intersection with the closed face on `commonVertices`.
+For affine vertex heights, `hit_faces_iff` tests whether the window meets its range.
+Over a field, `adapted_faces` proves adaptedness for every order-connected real open.
+The scalar map `u` respects inclusion of label sets and restriction of windows
+(`u_face`, `u_res`). For a nonempty subset of valid labels on such a window,
+`isIso_u_faces` makes this map an isomorphism on hits.
+
+Over a field, `FiniteClosedResolution.coordinates` requires a subcomplex of the full
+label simplex. On its faces the scalar section map is invertible, and on the other
+faces the sections vanish. Under these hypotheses `E` identifies `B` for the constant
+sheaf with the dual simplicial cochain complex. The differential evaluates a cochain
+on the ordered boundary. For nested windows and subcomplexes, `E_res` identifies
+termwise restriction with the transpose of chain inclusion.
+
+For an affine height on a finite simplicial complex with a finite closed-face cover,
+`FiniteClosedResolution.cech` identifies the degree-`d` cohomology of derived sections
+of the constant-coefficient derived direct image on an order-connected open with the
+dual of degree-`d` simplicial homology of the clipped nerve. The comparison uses
+`compare`, cohomology of `E` and evaluation on cycles. For nested order-connected opens
+and every natural `d`, `cech_res` carries derived restriction to the dual of the homology
+map induced by inclusion.
+
+In `FiniteClosedComparisonExamples`, `tripod` has three edges (`armVertices`) with
+a common center at height 0 and tips at 1. On its realization `X`, `f` extends
+`height` affinely and `F` is the constant rational sheaf. The arms `A` indexed by `J`
+form a closed cover (`arms_closed`, `cover`) adapted to every open window `O l = (l,2)`
+(`adapted_window`). On `(-1,2) ⊇ (0,2) ⊇ (1,2)` (`nested`),
+the center drops out first (`triple_hit`, `triple_miss`), then the tips
+(`arm_hit`, `endpoint_miss`). The scalar isomorphisms `triple_scalar` and `arm_scalar`
+give nonzero generators killed by these restrictions (`triple_restrict`,
+`arm_restrict`). The degree-two cochain map has a nonzero kernel when the center drops out
+(`triple_cochain_loss`). The two restriction laws hold on surviving pieces
+(`surviving_scalar_compatibility`). The comparison square `window_square` holds
+for every nested pair of windows `(l,2)` in every natural degree.
+The nerves of the three windows are a filled triangle, three vertices and the empty
+complex (`shapes`). In degree zero, `threeArms` takes the class corresponding to the
+sum of vertex coefficients through both restrictions. It evaluates to one at each
+middle vertex and restricts to zero on the last window, also by direct restriction.
+
 For a ring `k`, `closedFace K A` consists of points supported on the face `A`.
 `range_closedFaceHeight` identifies its affine height range with the closed interval
 between the minimum and maximum height on that face.
@@ -9149,6 +9231,24 @@ to `projectedIso` under `boundedToPlus` (`mapIso_projectedIsoB`). Over a field,
 `projectedConstructible` gives constructible cohomology for the sorted distinct values
 of all projected vertex labels.
 
+Over a field of coefficients `k`, `projectedMatching k K p L q u` is the graded matching
+distance in the Euclidean unit direction `u` for planar placements `p` and `q` on the
+finite complexes `K` and `L`. The complexes may have different vertex types. The
+matching uses each object's own sorted distinct projected heights and degrees from
+zero through its own face count minus one. Each interval occurrence contributes
+separately, and the distance takes values in `ℝ≥0∞`.
+`projectedIsometryB` and `projectedIsometry` identify it with the band distance of the
+iterated derived direct images in the bounded and bounded-below categories, respectively.
+
+In `TDA.Sheaf.PLProjectedIsometryExamples`, `point_verticalEdge` computes vertical
+distance one between the origin and the edge from `(0, 0)` to `(0, 1)`.
+`isolatedPoints_point` gives infinite distance between two coincident isolated
+vertices and one vertex at the origin. `triangleBoundary_varying_constant` computes
+distance one between triangle boundaries with vertical heights `0, 1, 2` and
+constant height `1`. `point_constantTriangleBoundary` gives infinite distance
+between a point and a triangle boundary at constant height `1`, with isomorphic
+degree-zero cohomology sheaves.
+
 In `TDA.Sheaf.TriangleBarcodeExamples`, `height t` assigns the vertex heights
 `t`, `t + 1`, and `t + 2` to `RealizationExamples.triangleBoundary`. Over a field,
 `gradedBarcode_eq` computes the barcode of `directImage k t`. Both intervals lie in
@@ -9207,6 +9307,12 @@ closed face on the common vertex set. The theorem `simplex_iff` tests that this 
 set is nonempty and that its closed interval of scaled vertex heights meets `U`.
 The theorem `incl` gives the inclusion on the same labels for nested real opens.
 
+For a field `k`, `RationalPLNerve.imagePlus k X v a` is the derived direct image of the
+constant coefficients along `f X v a`. For every order-connected open `U` and natural
+degree `d`, `RationalPLNerve.cech` specializes the closed-face comparison to the facets
+and `N X v a U`. For nested order-connected opens, `RationalPLNerve.cech_res` uses
+the dual of the homology map induced by `incl`.
+
 For a rational window `W`, `encode X v W` enumerates all nonempty subsets of the facet
 identifiers by size and retains exactly the clipped nerve faces, each in grade zero.
 The test `meets` uses strict rational bounds. At every positive scale `a`, `meets_iff`
@@ -9215,6 +9321,25 @@ validity and equality of the grade-zero sublevel with `N X v a (Ω a W)`.
 The theorem `ord_Ω` gives order-connectedness of the scaled open. For nested scaled
 opens, `nested_vertexMapInput` verifies the identity vertex function between the two
 encodings in grade zero.
+
+### Executable restrictions for rational PL windows
+
+In `RationalPLNerve`, `res xs ys d` runs the finite homology engine on the
+identity vertex function at grade zero. For the encodings `xs` of the smaller
+window and `ys` of the larger, a successful result is a matrix over `F = ZMod 2`
+with row indices `B xs d` and column indices `B ys d`. Here `B` indexes the
+active cycle basis in degree `d` at grade zero, retaining both dimensions even
+for empty homology row lists. The theorem `res_ok` gives the exact transpose
+under the vertex-map input condition. Given the successful run and restriction,
+`res_entry` certifies lookup at the swapped indices. The theorem `res_correct`
+identifies matrix-vector multiplication on the dual coordinates with
+precomposition by the induced grade-zero homology map.
+
+For every pair of nested windows at positive scale, `nested_run` certifies the
+successful homology run and `nested_res` identifies the restriction with its
+homology matrix transpose. For admitted inputs, `res_comp` multiplies the matrix
+from the middle window to the smallest by the matrix from the largest to the
+middle. The theorem `res_id` gives the identity matrix on a valid input.
 
 ## Finite graded matching for band convolution
 
