@@ -8583,6 +8583,17 @@ components at `i = pr₁₃ E a b` on `Z E a b`. Both arrows go from the pullbac
 `(U b).obj ((U a).obj (P.obj F))` along `(i ≫ q E (a + b)) ≫ ℓ` to the pullback of F
 along `i ≫ p E (a + b)`.
 
+In `TDA.Sheaf.NormedBandProjectionComposition`, under the same hypotheses,
+`NormedBand.comparison_comp` gives the equality of natural transformations
+`successive k ℓ h ha hb = total k ℓ h ha hb`. At each F, `comparison_comp_app` expands
+the square using both forward maps of `TComp`. With `c r = projectionComparison k ℓ h r`,
+`comparison_comp_inv_app` gives the corresponding formula for splitting the bands.
+
+```lean
+(TComp k ℝ ha hb).inv.app (P.obj F) ≫ (U b).map ((c a).app F) ≫ (c b).app ((V a).obj F) =
+  (c (a + b)).app F ≫ P.map ((TComp k E ha hb).inv.app F)
+```
+
 ### Direct images with proper support on a common closed subspace
 
 Let `i : S ⟶ X` be a closed embedding and let every cohomology sheaf of `F : D⁺(X; k)`
@@ -8637,6 +8648,21 @@ all cohomology sheaves and properness of the first map there. Its endpoints are 
 derived images with proper support. `realConvolutionWitnessEquiv_apply` identifies the
 transported witness on the real line with the closed-interval construction.
 `realConvolutionWitnessEquiv_maps` computes both arrows by the equality of kernel functors.
+
+For bounded-below objects over a field on a finite-dimensional real normed space,
+`NormedBand.convolutionDistance` is the extended nonnegative infimum of finite radii
+admitting a closed-ball convolution witness. `convolutionDistance_eq_band` gives the
+same infimum using band witnesses. `distance_le_convolutionDistance_of_transport`
+bounds the real-line band distance by the source convolution distance when every source
+witness radius admits a real-line band witness at the same radius. `convolutionDistance_eq_top_iff` characterizes
+infinite distance by the absence of finite witnesses.
+`convolutionDistance_congr` and `convolutionDistance_self` give isomorphism invariance
+and zero distance to the same object.
+`convolutionDistance_le_of_directImage` bounds the distance between the derived direct
+images of a common input by a uniform pointwise displacement bound on the two maps.
+`convolutionDistance_real` identifies the normed-space distance on ℝ with the
+real-line band distance. `convolutionDistance_real_skyscraper_zero` gives infinite
+distance from the skyscraper with coefficients in ℚ at the origin to zero.
 
 ### Rational point-cloud projection distance
 
@@ -9125,6 +9151,32 @@ preimage sets and opens in the realization. Over a ring, `scaleDerivedSectionsIs
 compares derived sections of the respective bounded-below direct images on corresponding
 windows. For nested windows, `scaleDerivedSectionsIso_restrict` gives the commuting square
 with their derived restrictions.
+
+### Exact nerves of rational PL windows
+
+For a labelled rational planar input `X`, `RationalPLNerve.facets X` lists the distinct
+maximal faces of `RationalPLStars.K X`. The theorems `facets_nodup` and `mem_facets`
+characterize this list. The identifier set `J X` and face lookup `τ X` are shared across
+all windows. The lookup is empty off `J X`. For identifiers in `J X`, `τ_mem_facets` gives
+list membership and `facet_mem` gives complex membership. The theorem `facet_cover`
+gives the closed-face cover of the realization.
+
+For a rational covector `v`, real scale `a` and real open `U`, `N X v a U` is the
+nerve of the closed faces `A X i` clipped by the affine height preimage of `U`. The theorem
+`mem_N` uses `hit`, the nonemptiness of the clipped common locus, for a nonempty set of
+valid identifiers. The theorem `locus_eq` identifies the uncut common locus with the
+closed face on the common vertex set. The theorem `simplex_iff` tests that this vertex
+set is nonempty and that its closed interval of scaled vertex heights meets `U`.
+The theorem `incl` gives the inclusion on the same labels for nested real opens.
+
+For a rational window `W`, `encode X v W` enumerates all nonempty subsets of the facet
+identifiers by size and retains exactly the clipped nerve faces, each in grade zero.
+The test `meets` uses strict rational bounds. At every positive scale `a`, `meets_iff`
+identifies the test on a common face with `hit` on `Ω a W`, and `encode_ok` gives reducer
+validity and equality of the grade-zero sublevel with `N X v a (Ω a W)`.
+The theorem `ord_Ω` gives order-connectedness of the scaled open. For nested scaled
+opens, `nested_vertexMapInput` verifies the identity vertex function between the two
+encodings in grade zero.
 
 ## Finite graded matching for band convolution
 
