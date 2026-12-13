@@ -3365,3 +3365,5 @@ import TDA
 #print axioms TDA.Sheaf.RationalPLBarcode.bars_ok
 #print axioms TDA.Sheaf.RationalPLBarcode.stars_dim
 #print axioms TDA.Sheaf.RationalPLBarcode.stars_mat
+#print axioms TDA.Sheaf.NormedBand.project_admissible
+#print axioms TDA.Sheaf.NormedBand.distance_project_le

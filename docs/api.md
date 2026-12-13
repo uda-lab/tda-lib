@@ -8531,6 +8531,19 @@ of sheaves of k-modules on E and any `hr : 0 ≤ r`, the function
 with `(c r).app F ≫ P.map w.hom` and `(c r).app G ≫ P.map w.inv`, respectively. Both
 round trips through the inverse real band composition give the augmentations at `r + r`.
 
+### Non-expansion of convolution distance under projection
+
+In `TDA.Sheaf.NormedBandProjectionDistance`, let `E` be a finite-dimensional real normed
+space, `k` a field, and `ℓ : space E ⟶ realLine` a 1-Lipschitz map with distance bound
+`h`. Write `P = pushforwardPlus k ℓ` for derived direct image along ℓ. For arbitrary
+bounded-below derived objects `F` and `G` of sheaves of k-modules on `E`,
+`NormedBand.project_admissible k ℓ h F G` includes the source closed-ball convolution
+witness radii in the real-line band witness radii of `P.obj F` and `P.obj G`.
+`NormedBand.distance_project_le k ℓ h F G` gives
+`BandConvolution.distance (P.obj F) (P.obj G) ≤ NormedBand.convolutionDistance k E F G`.
+The source distance is the extended infimum of the admissible radii, so the bound also
+holds for an empty radius set or an unattained infimum.
+
 ### Projection of a closed band to the real line
 
 In `TDA.Sheaf.NormedBandProjection` (namespace `TDA.Sheaf.NormedBand`), let `E : Type` be a

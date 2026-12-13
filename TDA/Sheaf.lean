@@ -171,6 +171,7 @@ import TDA.Sheaf.NormedBandProjectionChain
 import TDA.Sheaf.NormedBandProjectionTransposes
 import TDA.Sheaf.NormedBandProjectionComposition
 import TDA.Sheaf.NormedBandProjectionWitness
+import TDA.Sheaf.NormedBandProjectionDistance
 import TDA.Sheaf.NormedBandProperSupport
 import TDA.Sheaf.NormedBandConvolution
 import TDA.Sheaf.NormedBandConvolutionSpecialization

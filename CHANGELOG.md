@@ -63,6 +63,12 @@ cross-version compatibility promise.
   `projectWitness_maps` gives each arrow as the band comparison followed by the
   derived direct image of the corresponding source arrow.
 
+- For a 1-Lipschitz map from a finite-dimensional real normed space to ℝ,
+  `NormedBand.project_admissible` includes the closed-ball convolution witness radii
+  of arbitrary bounded-below derived objects of sheaves over a field in the real-line
+  band witness radii of their derived direct images. `NormedBand.distance_project_le`
+  bounds the projected band distance by the source closed-ball convolution distance.
+
 - `SubdivisionRealization.comp_realize` identifies linear postcomposition of a finite
   affine realization with the realization of the projected vertex placement at any
   subdivision depth. On `EuclideanSpace ℝ (Fin 2)`, `abs_sub_le_of_opNorm_le_one`
