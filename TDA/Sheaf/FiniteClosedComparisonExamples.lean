@@ -138,7 +138,7 @@ theorem arm_hit (i : Fin 3) : hit A f {i} (O 0) := by
   rw [← height_tip i]
   exact height_mem_range_closedFaceHeight (arm_mem i) height (by simp [armVertices])
 
-/-- An arm meeting the window only at its excluded lower endpoint is a miss. -/
+/-- The open window `(1,2)` misses each arm because its height is at most one. -/
 theorem endpoint_miss (i : Fin 3) : ¬ hit A f {i} (O 1) := by
   erw [hit_faces_iff tripod armVertices height {i} (O 1), common_single]
   rintro ⟨y, hyU, hyR⟩
