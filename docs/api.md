@@ -8724,6 +8724,10 @@ and `maxGap_eq_zero_or_exists` gives attainment at a pair when the cost is posit
 sorted pairing. `sortedHeight_maxGap_isLeast` gives the resulting minimum for projected
 clouds.
 
+`directionNorm_pos` gives positivity of `Real.sqrt (directionSq v : ℝ)` for a nonzero
+rational covector. `cast_dot_eq_inner` identifies the cast rational dot product with
+the Euclidean inner product of the cast covector and point.
+
 `unitDirection_norm` gives the unit norm for a nonzero covector, and
 `multiset_ofFn_unitHeight` identifies the real unit heights with inner-product projections.
 Over a field, `matchingDistance_unitHeight` identifies the graded matching distance
@@ -8736,10 +8740,23 @@ band distance between finite sums of degree-zero skyscrapers.
 
 The clouds `diagonalCloud` and `offDiagonalCloud` contain the complementary diagonals of
 the unit square. `fixture_pair_costs` gives the two occurrence-bijection costs before
-normalization. `fixture_all_directions` gives the smaller squared coordinate divided by the
-sum of both squared coordinates. `fixture_half_iff` characterizes equality with one half
-by equality of the absolute coordinates. `fixture_horizontal`, `fixture_vertical` and
-`fixture_diagonal` compute the squared distances `0`, `0` and `1/2`.
+normalization. For nonzero rational covectors, `fixture_all_directions` gives the smaller
+squared coordinate divided by the sum of both squared coordinates, and `fixture_half_iff`
+characterizes equality with one half by equality of the absolute coordinates.
+`fixture_le_half` gives a finite result of at most one half for every nonzero rational
+covector. `fixture_horizontal`, `fixture_vertical` and `fixture_diagonal` compute the
+squared distances `0`, `0` and `1/2`.
+
+### Real directions for the complementary diagonals
+
+In `TDA.Sheaf.RealPointProjectionFixture`, `pairCost` takes the maximum absolute gap
+for a pairing between the two projected occurrence families `[0, u + v]` and `[v, u]`.
+`pair_costs` gives `|v|` for the identity pairing and `|u|` for the swap.
+`squaredDistance_isLeast` identifies `squaredDistance u v` as the attained minimum over
+all occurrence pairings of the squared pairing cost divided by `u² + v²`.
+For a nonzero real pair, `squaredDistance_eq` gives
+`min (u²) (v²) / (u² + v²)`. `squaredDistance_le_half` bounds it by one half and
+`squaredDistance_half_iff` characterizes equality by `|u| = |v|`.
 
 ### Exact rational graded interval matching
 
@@ -8772,6 +8789,18 @@ Under `scale a`, `drop_ok` and `pair_ok` identify the rational charges with
 intervals in the original degrees. The interpretation preserves zero and preserves and
 reflects infinity by `scale_zero` and `scale_eq_top_iff`. For a positive scale it
 preserves cost bounds by `scale_mono`.
+
+`Presents a ha xs hp X` gives a bijection from list positions to graded interval
+occurrences on the strictly increasing real grid of `hp`. It preserves the integer
+degree and the support after scaling, including separate positions for tied copies.
+For two such presentations on independent grids and one common positive scale,
+`best_ok` identifies `scale a (best xs ys)` with the graded matching distance of
+the represented families over `ZMod 2`, including infinite distance.
+
+For positive rational `q`, `squareDiv q` divides the square of a finite cost by `q`
+and preserves infinity. On nonnegative costs, `scale_squareDiv` identifies its
+real interpretation with the square of the cost at scale `(Real.sqrt (q : ℝ))⁻¹`.
+For a nonzero rational direction `v`, use `RationalPointProjection.directionSq v` as `q`.
 
 ## Sheaf statements as a client writes them
 
@@ -9408,6 +9437,13 @@ The theorem `bars_degree` bounds every entry's degree between zero and the facet
 minus one. The same bounds hold for the direct image by `facetAmplitude`, including
 the empty cover. For every integer degree `z` and `ha : 0 < a`, `bars_ok` identifies
 `supports a ha (bars X v) z` with `gradedBarcodeSets` of this direct image.
+
+`bars_present` identifies output positions with the graded barcode occurrences of the
+bounded direct image of the scaled projected height. The bijection covers the full
+facet-bounded degree range, including the case of an empty range. For two rational PL
+inputs, `bars_best_ok` gives the graded matching distance of their actual image barcodes
+as `scale a (best (bars X v) (bars Y v))` at one common positive scale `a`.
+Each input uses its own grid and degree range, with the original degrees and endpoint types.
 
 ## Finite graded matching for band convolution
 

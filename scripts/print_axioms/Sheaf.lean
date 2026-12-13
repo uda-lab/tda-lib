@@ -3371,3 +3371,15 @@ import TDA
 #print axioms TDA.Sheaf.BandConvolution.directionMax_mono
 #print axioms TDA.Sheaf.BandConvolution.directionMax_le_convolutionDistance
 #print axioms TDA.Sheaf.BandConvolution.directionMax_le_displacement
+#print axioms TDA.Sheaf.RationalPointProjection.directionNorm_pos
+#print axioms TDA.Sheaf.RationalPointProjection.cast_dot_eq_inner
+#print axioms TDA.Sheaf.RealPointProjectionFixture.pair_costs
+#print axioms TDA.Sheaf.RealPointProjectionFixture.squaredDistance_isLeast
+#print axioms TDA.Sheaf.RealPointProjectionFixture.squaredDistance_eq
+#print axioms TDA.Sheaf.RealPointProjectionFixture.squaredDistance_le_half
+#print axioms TDA.Sheaf.RealPointProjectionFixture.squaredDistance_half_iff
+#print axioms TDA.Sheaf.RationalPointProjection.fixture_le_half
+#print axioms TDA.Sheaf.RationalGraded.scale_squareDiv
+#print axioms TDA.Sheaf.RationalGraded.best_ok
+#print axioms TDA.Sheaf.RationalPLBarcode.bars_present
+#print axioms TDA.Sheaf.RationalPLBarcode.bars_best_ok

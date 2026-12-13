@@ -184,6 +184,8 @@ import TDA.Sheaf.EuclideanOrthantImageDistance
 import TDA.Sheaf.RationalPointProjection
 import TDA.Sheaf.RationalPointProjectionSheaf
 import TDA.Sheaf.RationalPointProjectionExamples
+import TDA.Sheaf.RealPointProjectionFixture
+import TDA.Sheaf.RationalPointProjectionBounds
 import TDA.Sheaf.FiniteClosedResolution
 import TDA.Sheaf.RationalPLNerve
 import TDA.Sheaf.ClosedPieceSections
@@ -195,8 +197,10 @@ import TDA.Sheaf.PLClosedFaceCech
 import TDA.Sheaf.RationalPLCech
 import TDA.Sheaf.RationalGraded
 import TDA.Sheaf.RationalGradedCorrectness
+import TDA.Sheaf.RationalGradedMatching
 import TDA.Sheaf.RationalPLCoordinates
 import TDA.Sheaf.RationalPLStarComparison
 import TDA.Sheaf.RationalPLDecoration
 import TDA.Sheaf.RationalPLBarcode
 import TDA.Sheaf.PLProjectedDirectionMax
+import TDA.Sheaf.RationalPLMatching
