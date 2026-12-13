@@ -207,3 +207,4 @@ import TDA.Sheaf.RationalPLPipelineCertificates
 import TDA.Sheaf.RationalPLPipelineExamples
 import TDA.Sheaf.PLProjectedDirectionMax
 import TDA.Sheaf.RationalPLMatching
+import TDA.Sheaf.RationalPLPipelineCorrectness

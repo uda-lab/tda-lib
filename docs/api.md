@@ -9491,6 +9491,31 @@ inputs, `bars_best_ok` gives the graded matching distance of their actual image 
 as `scale a (best (bars X v) (bars Y v))` at one common positive scale `a`.
 Each input uses its own grid and degree range, with the original degrees and endpoint types.
 
+`RationalPLPipeline.val` interprets rational costs in the extended nonnegative reals,
+preserving infinity. For a nonzero covector `v`, `s v` is the reciprocal square root of
+`directionSq v`, `unit v hv` is its Euclidean unit direction, and `proj X v` is the bounded
+direct image of the scaled height. `planeDistance X Y` is the convolution distance between
+the actual planar direct images of the two presentations.
+
+For nonzero `v`, `unit_bridge` identifies the projected vertex heights with the scaled
+rational dot products. For `v ≠ 0` and `0 ≤ t`, `normalizedSq_ok` identifies the normalized
+rational cost with the square of its scaled cost. For nonzero `v`, `row_ok` identifies the
+last field of `row X Y v` with the squared band
+distance of the two bounded projected images, including infinite distance and independent
+breakpoint grids. For nonzero `v`, `projected_bridge` identifies this distance with the graded
+matching distance of the actual iterated projections. For nonzero `v` and every integer
+degree, `projected_bars_ok` identifies the scaled output supports, with multiplicity, with the
+projected graded barcode.
+On a successful return, `run_ok` preserves every row in order, including repeated directions,
+identifies the result cost with the squared supremum of projected distances, and bounds it by
+the squared planar convolution distance.
+
+`RationalPLPipelineCorrectnessExamples` records the exact projected supports for `T`, `D`,
+`C`, `P`, `Q`, `R` and the diagonal cloud fixture `B`. It gives projected distances and planar
+lower bounds for the boundary/filled/constant triangle comparisons, the path endpoint
+regressions, empty and unequal bar counts, and the axis and diagonal cloud comparisons. These
+are finite reference fixtures; they make no performance claim.
+
 ## Finite graded matching for band convolution
 
 In `TDA.Sheaf.BandConvolution`, `Witness.biproduct` assembles a finite family of witnesses at one
