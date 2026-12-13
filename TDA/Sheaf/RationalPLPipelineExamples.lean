@@ -929,4 +929,81 @@ theorem degree_shift :
     pair (.ioo 0 2 (by decide), 1) (.icc 1 1 le_rfl, 0) = ⊤ := by
   decide +kernel
 
+/-! ## Pair charges and optimal partial assignments -/
+
+private def charges (xs ys : List Bar) := xs.map fun u => ys.map (pair u)
+
+private def optimal (xs ys : List Bar) (f : ChoiceMap xs ys) (c : Cost) : Prop :=
+  Legal xs ys f ∧ score xs ys f = c ∧ best xs ys = c
+
+private instance (xs ys : List Bar) (f : ChoiceMap xs ys) (c : Cost) :
+    Decidable (optimal xs ys f c) := by
+  unfold optimal
+  infer_instance
+
+example :
+    let xs : List Bar := [(.icc 0 0 le_rfl, 0), (.icc 1 1 le_rfl, 0)]
+    let ys : List Bar := [(.icc 0 0 le_rfl, 0), (.icc 1 1 le_rfl, 0)]
+    charges xs ys = [[0, 1], [1, 0]] ∧
+    optimal xs ys ![some 0, some 1] 0 := by
+  decide +kernel
+
+example :
+    let xs : List Bar := [(.icc 0 0 le_rfl, 0), (.icc 2 2 le_rfl, 0)]
+    let ys : List Bar := [(.icc 1 1 le_rfl, 0), (.icc 1 1 le_rfl, 0)]
+    charges xs ys = [[1, 1], [1, 1]] ∧
+    optimal xs ys ![some 0, some 1] 1 ∧
+    optimal xs ys ![some 1, some 0] 1 := by
+  decide +kernel
+
+example :
+    let xs : List Bar := [(.icc 0 2 (by decide), 0), (.ico 1 2 (by decide), 0)]
+    let ys : List Bar := [(.icc 0 2 (by decide), 0)]
+    charges xs ys = [[0], [⊤]] ∧
+    optimal xs ys ![some 0, none] ↑(1 / 2 : ℚ) := by
+  decide +kernel
+
+example :
+    let xs : List Bar := [(.icc (-2) 0 (by decide), 0), (.ioc (-2) (-1) (by decide), 0)]
+    let ys : List Bar := [(.icc 0 2 (by decide), 0)]
+    charges xs ys = [[2], [⊤]] ∧
+    optimal xs ys ![some 0, none] 2 := by
+  decide +kernel
+
+example :
+    let xs : List Bar := [(.icc 0 2 (by decide), 0), (.ico 1 2 (by decide), 0)]
+    let ys : List Bar := [(.icc (-2) 0 (by decide), 0), (.ioc (-2) (-1) (by decide), 0)]
+    charges xs ys = [[2, ⊤], [⊤, ↑(1 / 2 : ℚ)]] ∧
+    optimal xs ys ![some 0, some 1] 2 ∧
+    optimal xs ys ![some 0, none] 2 := by
+  decide +kernel
+
+example :
+    let xs : List Bar := [(.icc (-2) 0 (by decide), 0), (.ioc (-2) (-1) (by decide), 0)]
+    let ys : List Bar := [(.icc (-2) 0 (by decide), 0), (.ioc (-2) (-1) (by decide), 0)]
+    charges xs ys = [[0, ⊤], [⊤, 0]] ∧
+    optimal xs ys ![some 0, some 1] 0 := by
+  decide +kernel
+
+example :
+    let xs : List Bar := [(.icc 0 2 (by decide), 0), (.ioo 0 2 (by decide), 0)]
+    let ys : List Bar := [(.icc 1 1 le_rfl, 0), (.icc 1 1 le_rfl, 1)]
+    charges xs ys = [[1, ⊤], [⊤, 1]] ∧
+    optimal xs ys ![some 0, some 1] 1 := by
+  decide +kernel
+
+example :
+    let xs : List Bar := [(.icc 0 2 (by decide), 0), (.ioo 0 2 (by decide), 0)]
+    let ys : List Bar := [(.icc 0 2 (by decide), 0)]
+    charges xs ys = [[0], [⊤]] ∧
+    optimal xs ys ![some 0, none] ⊤ := by
+  decide +kernel
+
+example :
+    let xs : List Bar := [(.icc 0 2 (by decide), 0)]
+    let ys : List Bar := [(.icc 1 1 le_rfl, 0), (.icc 1 1 le_rfl, 1)]
+    charges xs ys = [[1, ⊤]] ∧
+    optimal xs ys ![some 0] ⊤ := by
+  decide +kernel
+
 end TDA.Sheaf.RationalPLPipeline
