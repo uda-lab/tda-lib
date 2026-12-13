@@ -62,6 +62,12 @@ cross-version compatibility promise.
   count minus one. The bounded comparison `projectedIsoB` recovers `projectedIso` under
   inclusion (`mapIso_projectedIsoB`). Over a field, `projectedConstructible` gives
   constructible cohomology on the sorted distinct projected vertex heights.
+- `FiniteClosedResolution.C` resolves a sheaf of left modules over a ring on any space
+  covered by finitely many closed sets. The diagonal is a quasi-isomorphism in natural
+  degrees and after extension by zero (`quasi_a`, `quasi_aPlus`). On every stalk the
+  complex has the signed coboundary of the simplex on the labels through the point
+  (`stalkEquiv_delta`, `exact_st`, `exact_aug`). Rational interval examples test the
+  signs at a triple intersection and the loss of a label at an endpoint.
 
 - `AlternatingDiagram.PathData.rank` computes the limit-to-colimit rank on any nonempty
   closed subinterval of a small F₂ matrix diagram with arbitrary arrow orientations.
