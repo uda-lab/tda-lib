@@ -3357,5 +3357,13 @@ import TDA
 #print axioms TDA.Sheaf.NormedBand.projectConvolutionWitness
 #print axioms TDA.Sheaf.NormedBand.projectConvolutionWitness_maps
 #print axioms TDA.Sheaf.NormedBand.projectConvolutionWitness_composites
+#print axioms TDA.Sheaf.RationalPLBarcode.decorate_ok
+#print axioms TDA.Sheaf.RationalPLBarcode.gridConstructible
+#print axioms TDA.Sheaf.RationalPLBarcode.facetAmplitude
+#print axioms TDA.Sheaf.RationalPLBarcode.stars_ok
+#print axioms TDA.Sheaf.RationalPLBarcode.bars_degree
+#print axioms TDA.Sheaf.RationalPLBarcode.bars_ok
+#print axioms TDA.Sheaf.RationalPLBarcode.stars_dim
+#print axioms TDA.Sheaf.RationalPLBarcode.stars_mat
 #print axioms TDA.Sheaf.RationalGraded.scale_squareDiv
 #print axioms TDA.Sheaf.RationalGraded.best_ok

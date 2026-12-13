@@ -8,6 +8,13 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `RationalPLBarcode.bars` computes decorated graded bars of a rational PL projection
+  over F₂. The theorems `stars_dim` and `stars_mat` give the dimensions and successful
+  restrictions in the diagram. At every positive scale, `decorate_ok` identifies
+  supports with unions of strata, `stars_ok` identifies the direct image barcode,
+  and `bars_ok` gives its support multiset in every integer degree. The theorems
+  `gridConstructible`, `facetAmplitude` and `bars_degree` give the grid and degree bounds.
+
 - `RationalGraded.dropCost` and `pair` compute exact rational charges with infinity for
   nonempty interval endpoint data and integer degrees. `dropCost_nonneg` and `pair_nonneg`
   give nonnegativity. At a common positive real scale, `drop_ok` and `pair_ok` identify
