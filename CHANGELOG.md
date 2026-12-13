@@ -48,6 +48,12 @@ cross-version compatibility promise.
   `KernelQuotient.rank_eq` gives the block formula over a field (`rank_add`, `rank_le`).
   The F₂ computation transports rank to coordinates and bounds the subtracted terms
   (`execRank_eq`, `execRank_matrixOf`, `matrix_rank_add`, `diagonal_le`).
+- `AlternatingDiagram.Recovery.recover` lists the bars of small F₂ matrix diagrams for
+  any path orientation, with multiset equality to the library barcode (`recover_ok`).
+  The limit-to-colimit rank counts covering occurrences (`rho_ok`). Four neighbouring
+  ranks give each multiplicity as a nonnegative integer (`delta_ok`, `delta_nonneg`).
+  On `0 ← 1 → 2` with two full bars and one singleton at each end, the full rank is two
+  (`span_ranks`, `span_no_path`, `span_multiplicities`, `span_recovery`).
 
 ## v0.6.0
 

@@ -6013,6 +6013,20 @@ multiset) is the iterated biproduct.
   `[[D,0],[E,B]]` (`diagonal_le`, `rankThrough_correct`, `rankThrough_eq`). This exhaustive
   procedure is for small inputs. The block calculation enumerates all vectors on the vertex
   coordinates together with one copy of the source coordinates per internal arrow.
+- `TDA.Sheaf.AlternatingRecovery` gives the rank of the canonical comparison from limit
+  to colimit on a closed subpath of any pointwise finite-dimensional F₂ diagram.
+  In `AlternatingDiagram.Recovery`, `crossRank_biproduct` and `crossRank_biprod` give
+  additivity. A cone surjecting and a cocone injecting at the chosen vertex give full
+  rank there (`crossRank_of_split`). An interval contributes one exactly when it contains
+  the subpath (`crossRank_interval`), so `crossRank_eq_countP` counts covering occurrences.
+  For small matrix diagrams `A`, `rho A J` computes this rank on the live span of `J`
+  through its first vertex (`rho_eq_crossRank`, `rho_ok`). The upper triangle of
+  `rankTable A` stores all these ranks, with zeros below the diagonal (`rankTable_apply`).
+  For endpoints `b < d`, `delta` computes
+  `r(b,d-1) - r(b-1,d-1) - r(b,d) + r(b-1,d)` in ℤ, where `r(i,j)` uses closed indices
+  and vanishes outside the triangle. The result equals the interval multiplicity
+  (`delta_ok`, `delta_nonneg`). The list `recover A`, ordered by birth then death, gives
+  exactly `barcode A.model` as a multiset (`recover_ok`).
 - `TDA.Sheaf.AlternatingReflection`: for a sink `p` (`IsSink`) and an orientation `o'`
   reversing exactly the arrows at `p` (`IsFlipAt`), `reflectSink o' hs hf` replaces the space
   at `p` by the kernel of the signed sum of the incoming maps (`sinkSum`, sign `+1` from the left

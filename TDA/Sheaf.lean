@@ -18,6 +18,7 @@ import TDA.Sheaf.ClosedKernelImage
 import TDA.Sheaf.BandConvolution
 import TDA.Sheaf.BandConvolutionComparison
 import TDA.Sheaf.AlternatingHeredity
+import TDA.Sheaf.AlternatingRecovery
 import TDA.Sheaf.RaySheaf
 import TDA.Sheaf.RayLocalization
 import TDA.Sheaf.StrictBasis
