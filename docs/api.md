@@ -8593,8 +8593,8 @@ For bounded-below objects over a field on a finite-dimensional real normed space
 `NormedBand.convolutionDistance` is the extended nonnegative infimum of finite radii
 admitting a closed-ball convolution witness. `convolutionDistance_eq_band` gives the
 same infimum using band witnesses. `distance_le_convolutionDistance_of_transport`
-bounds the real-line band distance when every source witness radius admits a target
-band witness at the same radius. `convolutionDistance_eq_top_iff` characterizes
+bounds the real-line band distance by the source convolution distance when every source
+witness radius admits a real-line band witness at the same radius. `convolutionDistance_eq_top_iff` characterizes
 infinite distance by the absence of finite witnesses.
 `convolutionDistance_congr` and `convolutionDistance_self` give isomorphism invariance
 and zero distance to the same object.

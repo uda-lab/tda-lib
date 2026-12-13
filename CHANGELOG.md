@@ -57,8 +57,9 @@ cross-version compatibility promise.
 - `NormedBand.convolutionDistance` takes the extended infimum of closed-ball witness
   radii on bounded-below objects over a field on a finite-dimensional real normed space.
   `convolutionDistance_eq_band` gives the band presentation, and
-  `distance_le_convolutionDistance_of_transport` bounds the real-line band distance
-  when a real-line band witness exists at every admissible source radius.
+  `distance_le_convolutionDistance_of_transport` bounds the real-line band distance by
+  the source convolution distance when a real-line band witness exists at every
+  admissible source radius.
   `convolutionDistance_eq_top_iff` characterizes infinity by the empty witness family.
   `convolutionDistance_congr` and `convolutionDistance_self` give isomorphism invariance
   and the diagonal law.
