@@ -9361,7 +9361,9 @@ for a closed singleton. At every positive real scale, `decorate_ok` identifies t
 with the union of the live strata on the scaled grid.
 
 For a labelled rational PL input `X` and rational covector `v`, `stars X v d` uses the F₂
-restriction matrices of the open stars in natural degree `d`. At any positive scale `a`,
+restriction matrices of the open stars in natural degree `d`. The dimension at each star
+is the length of the active basis (`stars_dim`). On every arrow, `stars_mat` certifies that
+`res` returns the diagram matrix. At any positive scale `a`,
 `gridConstructible` gives constructibility of the bounded direct image of the constant F₂
 sheaf under `hReal X v a` on the grid `pReal X v a`. The theorem `stars_ok` identifies the
 recovered multiset with its degree-`d` index barcode.

@@ -1,5 +1,4 @@
 import TDA.Sheaf.RationalPLBarcode
-import Mathlib.Data.Fin.VecNotation
 
 /-! # Endpoint flags, coincident projected vertices and the empty presentation -/
 
@@ -41,7 +40,9 @@ example {a : ℝ} (ha : 0 < a) :
 
 private def tied : PL 2 := (![(1, 0), (1, 2)], [])
 
-example : cuts tied (1, 0) = [1] := by decide +kernel
+private theorem tied_cuts : cuts tied (1, 0) = [1] := by decide +kernel
+
+private theorem tied_length : (cuts tied (1, 0)).length = 1 := by rw [tied_cuts]; rfl
 
 private def middle : FiniteInterval 3 := ⟨1, 2, by decide, by decide⟩
 
@@ -64,22 +65,32 @@ private theorem two_copies (A : PathData (orient 1))
     subst b t
     rfl
   refine Multiset.eq_replicate.mpr ⟨?_, only⟩
-  rw [← h₁, ← count]
-  exact (Multiset.countP_eq_card.mpr (fun J hJ => by rw [only J hJ]; decide)).symm
+  have alive : ∀ J ∈ barcode A.model, J.alive (1 : Fin 3) := by
+    intro J hJ
+    rw [only J hJ]
+    decide
+  exact (Multiset.countP_eq_card.mpr alive).symm.trans ((count 1).trans h₁)
+
+private theorem tied_supports {m : ℕ} (hm : m = 1) (p : Fin m → ℝ) (hp : StrictMono p)
+    (A : PathData (orient m)) (h₀ : A.dim ⟨0, by omega⟩ = 0)
+    (h₁ : A.dim ⟨1, by omega⟩ = 2) (h₂ : A.dim ⟨2, by omega⟩ = 0) :
+    (Recovery.recover A : Multiset _).map (intervalSet p) =
+      Multiset.replicate 2 {p ⟨0, by omega⟩} := by
+  subst m
+  rw [two_copies A h₀ h₁ h₂, Multiset.map_replicate,
+    intervalSet_eq_singleton hp (i := 0) (by decide) (by decide)]
+  rfl
 
 attribute [local instance] HasDerivedCategory.standard
-
-private theorem tied_recovery :
-    (Recovery.recover (stars tied (1, 0) 0) : Multiset _) = Multiset.replicate 2 middle := by
-  apply two_copies
-  all_goals decide +kernel
 
 example {a : ℝ} (ha : 0 < a) :
     supports a ha (bars tied (1, 0)) 0 = Multiset.replicate 2 {a} := by
   rw [bars_ok, RealConstructible.gradedBarcodeSets, ← Int.natCast_zero,
-    ← stars_ok tied (1, 0) ha 0, tied_recovery, Multiset.map_replicate]
-  have he : (cuts tied (1, 0)).get 0 = 1 := by decide +kernel
-  rw [intervalSet_eq_singleton (cuts_ok tied (1, 0) ha).1 (i := 0) (by decide) (by decide)]
+    ← stars_ok tied (1, 0) ha 0]
+  have he : (cuts tied (1, 0)).get ⟨0, by rw [tied_length]; decide⟩ = 1 := by decide +kernel
+  rw [tied_supports tied_length _ (cuts_ok tied (1, 0) ha).1 (stars tied (1, 0) 0)
+    (by rw [stars_dim]; decide +kernel) (by rw [stars_dim]; decide +kernel)
+    (by rw [stars_dim]; decide +kernel)]
   simp only [pReal, he, Rat.cast_one, mul_one]
 
 private def emptyPL : PL 0 := (Fin.elim0, [])
@@ -88,7 +99,7 @@ example (z : ℤ) :
     RealConstructible.gradedBarcodeSets (ZMod 2) (cuts_ok emptyPL (1, 0) one_pos).1
       (BandConvolution.boundedDirectImageRealizationHeight (ZMod 2) (K emptyPL)
         (hReal emptyPL (1, 0) 1)).obj (gridConstructible emptyPL (1, 0) one_pos) z = 0 := by
-  rw [← bars_ok]
+  rw [← bars_ok emptyPL (1, 0) one_pos z]
   have h : bars emptyPL (1, 0) = [] := by decide +kernel
   rw [h]
   simp only [supports, Multiset.coe_nil, Multiset.filter_zero, Multiset.map_zero]

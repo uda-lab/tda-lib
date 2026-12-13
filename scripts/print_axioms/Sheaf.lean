@@ -3359,3 +3359,5 @@ import TDA
 #print axioms TDA.Sheaf.RationalPLBarcode.stars_ok
 #print axioms TDA.Sheaf.RationalPLBarcode.bars_degree
 #print axioms TDA.Sheaf.RationalPLBarcode.bars_ok
+#print axioms TDA.Sheaf.RationalPLBarcode.stars_dim
+#print axioms TDA.Sheaf.RationalPLBarcode.stars_mat

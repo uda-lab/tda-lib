@@ -30,6 +30,23 @@ def stars (d : ℕ) : PathData (orient (cuts X v).length) :=
   { dim := fun i => (activeRepresentatives (U i) d 0).length
     mat := fun {i j} _ => (res (U j) (U i) d).getD 0 }
 
+/-- The dimension at a star is the length of its active homology basis at grade zero. -/
+theorem stars_dim (d : ℕ) (i : Fin (2 * (cuts X v).length + 1)) :
+    (stars X v d).dim i =
+      (activeRepresentatives (encode X v (win (cuts X v) i)) d 0).length := rfl
+
+/-- The restriction algorithm succeeds on every arrow and returns its diagram matrix. -/
+theorem stars_mat (d : ℕ) {i j : Fin (2 * (cuts X v).length + 1)}
+    (e : Arrow (orient (cuts X v).length) i j) :
+    res (encode X v (win (cuts X v) j)) (encode X v (win (cuts X v) i)) d =
+      some ((stars X v d).mat e) := by
+  dsimp only [stars]
+  rw [nested_res X v 1 one_pos (win_le_win X v one_pos e) d]
+  rfl
+
+attribute [local irreducible] RationalPLNerve.encode RationalPLNerve.res activeRepresentatives
+  RationalPLStars.win RationalPLStars.cuts RationalPLNerve.facets RationalPLStars.generators
+
 private theorem heights_mem (ha : 0 < a) (i : Fin n) :
     hReal X v a i ∈ breakpoints (pReal X v a) := by
   rw [(cuts_ok X v ha).2]

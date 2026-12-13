@@ -45,7 +45,7 @@ theorem bars_degree (i : Idx (bars X v)) :
   omega
 
 private theorem select_degree (ds : List ℕ) (hd : ds.Nodup) (d : ℕ) :
-    ((ds.flatMap (degreeBars X v) : Multiset Bar).filter (fun x => x.2 = d)) =
+    ((ds.flatMap (degreeBars X v) : Multiset Bar).filter (fun x => x.2 = (d : ℤ))) =
       if d ∈ ds then (degreeBars X v d : Multiset Bar) else 0 := by
   induction ds with
   | nil => simp
@@ -56,7 +56,7 @@ private theorem select_degree (ds : List ℕ) (hd : ds.Nodup) (d : ℕ) :
     · subst d
       rw [Multiset.filter_eq_self.2 (fun x hx => degree_of_mem X v hx)]
       simp [hk]
-    · have he : (degreeBars X v k : Multiset Bar).filter (fun x => x.2 = d) = 0 := by
+    · have he : (degreeBars X v k : Multiset Bar).filter (fun x => x.2 = (d : ℤ)) = 0 := by
         apply Multiset.filter_eq_nil.2
         intro x hx
         rw [degree_of_mem X v hx]
@@ -69,7 +69,7 @@ variable {a : ℝ}
 private theorem supports_degree (ha : 0 < a) (d : ℕ) (hd : d < (facets X).length) :
     supports a ha (bars X v) d =
       (Recovery.recover (stars X v d) : Multiset _).map (intervalSet (pReal X v a)) := by
-  rw [supports, bars, select_degree X v _ List.nodup_range, if_pos (List.mem_range.2 hd),
+  rw [supports, bars, select_degree X v _ List.nodup_range, ite_eq_left (List.mem_range.2 hd),
     degreeBars, ← Multiset.map_coe, Multiset.map_map]
   exact Multiset.map_congr rfl fun J _ => decorate_ok _ (strictCuts X v) J ha
 
