@@ -8790,6 +8790,18 @@ intervals in the original degrees. The interpretation preserves zero and preserv
 reflects infinity by `scale_zero` and `scale_eq_top_iff`. For a positive scale it
 preserves cost bounds by `scale_mono`.
 
+`Presents a ha xs hp X` gives a bijection from list positions to graded interval
+occurrences on the strictly increasing real grid of `hp`. It preserves the integer
+degree and the support after scaling, including separate positions for tied copies.
+For two such presentations on independent grids and one common positive scale,
+`best_ok` identifies `scale a (best xs ys)` with the graded matching distance of
+the represented families over `ZMod 2`, including infinite distance.
+
+For positive rational `q`, `squareDiv q` divides the square of a finite cost by `q`
+and preserves infinity. On nonnegative costs, `scale_squareDiv` identifies its
+real interpretation with the square of the cost at scale `(Real.sqrt (q : ℝ))⁻¹`.
+For a nonzero rational direction `v`, use `RationalPointProjection.directionSq v` as `q`.
+
 ## Sheaf statements as a client writes them
 
 `TDA.Sheaf.ClientExamples` (namespace `TDA.Sheaf.ClientExamples`) states results of `TDA.Sheaf` as a
@@ -9414,6 +9426,13 @@ The theorem `bars_degree` bounds every entry's degree between zero and the facet
 minus one. The same bounds hold for the direct image by `facetAmplitude`, including
 the empty cover. For every integer degree `z` and `ha : 0 < a`, `bars_ok` identifies
 `supports a ha (bars X v) z` with `gradedBarcodeSets` of this direct image.
+
+`bars_present` identifies output positions with the graded barcode occurrences of the
+bounded direct image of the scaled projected height. The bijection covers the full
+facet-bounded degree range, including the case of an empty range. For two rational PL
+inputs, `bars_best_ok` gives the graded matching distance of their actual image barcodes
+as `scale a (best (bars X v) (bars Y v))` at one common positive scale `a`.
+Each input uses its own grid and degree range, with the original degrees and endpoint types.
 
 ## Finite graded matching for band convolution
 

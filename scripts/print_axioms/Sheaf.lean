@@ -3375,3 +3375,7 @@ import TDA
 #print axioms TDA.Sheaf.RealPointProjectionFixture.squaredDistance_le_half
 #print axioms TDA.Sheaf.RealPointProjectionFixture.squaredDistance_half_iff
 #print axioms TDA.Sheaf.RationalPointProjection.fixture_le_half
+#print axioms TDA.Sheaf.RationalGraded.scale_squareDiv
+#print axioms TDA.Sheaf.RationalGraded.best_ok
+#print axioms TDA.Sheaf.RationalPLBarcode.bars_present
+#print axioms TDA.Sheaf.RationalPLBarcode.bars_best_ok
