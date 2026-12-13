@@ -818,4 +818,115 @@ theorem run_P_R :
   simp only [Option.some.injEq, Prod.mk.injEq, List.cons.injEq, eq_self, true_and, and_true]
   decide +kernel
 
+/-- The boundary of the triangle with distinct heights zero, one and two. -/
+def T : PL 3 := (![(0, 0), (1, 0), (2, 0)], [{0, 1}, {1, 2}, {2, 0}])
+
+private theorem cuts_T : cuts T x = [0, 1, 2] := by decide +kernel
+
+theorem nerves_T :
+    nerves T x =
+      [[],
+       [({0}, 0), ({2}, 0), ({0, 2}, 0)],
+       [({0}, 0), ({2}, 0)],
+       [({0}, 0), ({1}, 0), ({2}, 0), ({0, 1}, 0)],
+       [({1}, 0), ({2}, 0)],
+       [({1}, 0), ({2}, 0), ({1, 2}, 0)],
+       []] := by
+  decide +kernel
+
+theorem restrictions_T_0 :
+    restrictions (stars T x 0) =
+      ([0, 1, 2, 2, 2, 1, 0],
+        [[], [[1], [1]], [[1, 0], [0, 1]], [[1, 0], [0, 1]], [[1], [1]], []]) := by
+  rw [read_stars, cuts_T, nerves_T]
+  simp only [readNerves, rows_eq, size, runHomologyMap, homologyMapRows_eq_map,
+    normalCoordinateVector, activeRepresentatives, representedOccurrences,
+    pairedRepresentative, pairedVector, change,
+    essentialIndices, pivotPairs, reduced, trace, boundary_eq_coverIncidence]
+  decide +kernel
+
+theorem ranks_T_0 :
+    ranks (stars T x 0) =
+      [[0, 0, 0, 0, 0, 0, 0], [0, 1, 1, 1, 1, 1, 0], [0, 0, 2, 2, 2, 1, 0],
+       [0, 0, 0, 2, 2, 1, 0], [0, 0, 0, 0, 2, 1, 0], [0, 0, 0, 0, 0, 1, 0],
+       [0, 0, 0, 0, 0, 0, 0]] := by
+  refine ranks_of_restrictions _ [0, 1, 2, 2, 2, 1, 0] _ ?_ ?_
+  · rw [restrictions_T_0, cuts_T]
+    decide +kernel
+  · rw [cuts_T]
+    decide +kernel
+
+theorem restrictions_T_1 :
+    restrictions (stars T x 1) = ([0, 0, 0, 0, 0, 0, 0], [[], [], [], [], [], []]) := by
+  rw [read_stars, cuts_T, nerves_T]
+  simp only [readNerves, rows_eq, size, runHomologyMap, homologyMapRows_eq_map,
+    normalCoordinateVector, activeRepresentatives, representedOccurrences,
+    pairedRepresentative, pairedVector, change,
+    essentialIndices, pivotPairs, reduced, trace, boundary_eq_coverIncidence]
+  decide +kernel
+
+theorem ranks_T_1 :
+    ranks (stars T x 1) =
+      [[0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0],
+       [0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0],
+       [0, 0, 0, 0, 0, 0, 0]] := by
+  refine ranks_of_restrictions _ [0, 0, 0, 0, 0, 0, 0] _ ?_ ?_
+  · rw [restrictions_T_1, cuts_T]
+    decide +kernel
+  · rw [cuts_T]
+    decide +kernel
+
+theorem restrictions_T_2 :
+    restrictions (stars T x 2) = ([0, 0, 0, 0, 0, 0, 0], [[], [], [], [], [], []]) := by
+  rw [read_stars, cuts_T, nerves_T]
+  simp only [readNerves, rows_eq, size, runHomologyMap, homologyMapRows_eq_map,
+    normalCoordinateVector, activeRepresentatives, representedOccurrences,
+    pairedRepresentative, pairedVector, change,
+    essentialIndices, pivotPairs, reduced, trace, boundary_eq_coverIncidence]
+  decide +kernel
+
+theorem ranks_T_2 :
+    ranks (stars T x 2) =
+      [[0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0],
+       [0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0],
+       [0, 0, 0, 0, 0, 0, 0]] := by
+  refine ranks_of_restrictions _ [0, 0, 0, 0, 0, 0, 0] _ ?_ ?_
+  · rw [restrictions_T_2, cuts_T]
+    decide +kernel
+  · rw [cuts_T]
+    decide +kernel
+
+theorem bars_T : bars T x = [(.icc 0 2 (by decide), 0), (.ioo 0 2 (by decide), 0)] := by
+  have hf : List.range (facets T).length = [0, 1, 2] := by decide +kernel
+  rw [assemble, hf]
+  simp only [List.flatMap_cons, List.flatMap_nil, ranks_T_0, ranks_T_1, ranks_T_2, cuts_T]
+  decide +kernel
+
+theorem run_T_C :
+    run T C [x] = some
+      ([(x, [(.icc 0 2 (by decide), 0), (.ioo 0 2 (by decide), 0)],
+          [(.icc 1 1 le_rfl, 0), (.icc 1 1 le_rfl, 1)], 1)], 1) := by
+  have h : best [(.icc 0 2 (by decide), 0), (.ioo 0 2 (by decide), 0)]
+      [(.icc 1 1 le_rfl, 0), (.icc 1 1 le_rfl, 1)] = 1 := by decide +kernel
+  rw [run, ite_eq_right (by decide)]
+  simp only [List.map_cons, List.map_nil, row, bars_T, bars_C, h]
+  simp only [Option.some.injEq, Prod.mk.injEq, List.cons.injEq, eq_self, true_and, and_true]
+  decide +kernel
+
+theorem run_T_D :
+    run T D [x] = some
+      ([(x, [(.icc 0 2 (by decide), 0), (.ioo 0 2 (by decide), 0)],
+          [(.icc 0 2 (by decide), 0)], ⊤)], ⊤) := by
+  have h : best [(.icc 0 2 (by decide), 0), (.ioo 0 2 (by decide), 0)]
+      [(.icc 0 2 (by decide), 0)] = ⊤ := by decide +kernel
+  rw [run, ite_eq_right (by decide)]
+  simp only [List.map_cons, List.map_nil, row, bars_T, bars_D, h]
+  simp only [Option.some.injEq, Prod.mk.injEq, List.cons.injEq, eq_self, true_and, and_true]
+  decide +kernel
+
+theorem degree_shift :
+    pair (.ioo 0 2 (by decide), 0) (.icc 1 1 le_rfl, 1) = 1 ∧
+    pair (.ioo 0 2 (by decide), 1) (.icc 1 1 le_rfl, 0) = ⊤ := by
+  decide +kernel
+
 end TDA.Sheaf.RationalPLPipeline
