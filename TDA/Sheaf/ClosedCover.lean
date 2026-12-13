@@ -54,7 +54,8 @@ theorem subspaceRestrictionUnit_comp_map {A B : Set X} (h : B ⊆ A) (F : Sh) :
   unit_pullbackCompIso_hom_app k (TopCat.ofHom (ContinuousMap.inclusion h))
     (subspaceInclusion A) F
 
-private theorem isIso_stalk_subspaceRestrictionUnit (A : Set X) (F : Sh)
+/-- At a point of a subspace, the restriction unit induces an isomorphism on stalks. -/
+theorem isIso_stalk_subspaceRestrictionUnit (A : Set X) (F : Sh)
     {x : X} (hx : x ∈ A) : IsIso ((St[x]).map ((subspaceRestrictionUnit k A).app F)) := by
   let i := subspaceInclusion A
   let z : TopCat.of A := ⟨x, hx⟩
@@ -79,7 +80,8 @@ private theorem isIso_stalk_subspaceRestrictionUnit (A : Set X) (F : Sh)
     h.symm ▸ (stalkPullbackSheafIso k i F z).isIso_hom
   exact @IsIso.of_isIso_comp_right _ _ _ _ _ _ e.hom e.isIso_hom he
 
-private theorem isZero_stalk_subspaceRestriction {A : Set X} (hA : IsClosed A) (F : Sh)
+/-- The direct image of the restriction to a closed subspace has zero stalks outside it. -/
+theorem isZero_stalk_subspaceRestriction {A : Set X} (hA : IsClosed A) (F : Sh)
     {x : X} (hx : x ∉ A) : IsZero ((St[x]).obj ((subspaceRestriction k A).obj F)) := by
   have hi : Set.range (subspaceInclusion A) = A := Subtype.range_coe
   apply isZero_stalk_pushforward_of_notMem_range k (hi.symm ▸ hA)
