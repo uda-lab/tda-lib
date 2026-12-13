@@ -159,6 +159,7 @@ import TDA.Sheaf.NormedBandGeometry
 import TDA.Sheaf.CompactConvexAmplitude
 import TDA.Sheaf.NormedBand
 import TDA.Sheaf.PLProjectedImage
+import TDA.Sheaf.PLProjectedIsometry
 import TDA.Sheaf.NormedBandUnit
 import TDA.Sheaf.NormedBandComposition
 import TDA.Sheaf.NormedBandWitness

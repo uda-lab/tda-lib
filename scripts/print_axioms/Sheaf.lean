@@ -3283,3 +3283,9 @@ import TDA
 #print axioms TDA.Sheaf.AlternatingDiagram.Recovery.span_multiplicities
 #print axioms TDA.Sheaf.AlternatingDiagram.Recovery.span_recovery
 #print axioms TDA.Sheaf.AlternatingDiagram.Recovery.span_no_path
+#print axioms TDA.Sheaf.BandConvolution.projectedIsometryB
+#print axioms TDA.Sheaf.BandConvolution.projectedIsometry
+#print axioms TDA.Sheaf.PLProjectedIsometryExamples.point_verticalEdge
+#print axioms TDA.Sheaf.PLProjectedIsometryExamples.isolatedPoints_point
+#print axioms TDA.Sheaf.PLProjectedIsometryExamples.triangleBoundary_varying_constant
+#print axioms TDA.Sheaf.PLProjectedIsometryExamples.point_constantTriangleBoundary
