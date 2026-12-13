@@ -172,6 +172,12 @@ cross-version compatibility promise.
   comparison. `convolutionDistance_real_skyscraper_zero` gives infinite distance
   from the skyscraper with coefficients in ℚ at the origin to zero.
 
+- `RationalPLNerve.res` computes F₂ restrictions by transposing the finite homology
+  rows in the active grade-zero bases. `res_ok` gives the transpose, `res_entry` gives
+  its swapped row lookup, and `res_correct` identifies its action on the dual bases.
+  `nested_run` and `nested_res` certify success for nested rational PL windows at
+  positive scale. `res_comp` and `res_id` give composition and identity.
+
 ## v0.6.0
 
 Published 2026-12-12. [Release notes](https://github.com/uda-lab/tda-lib/releases/tag/v0.6.0)
