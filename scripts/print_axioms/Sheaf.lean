@@ -3365,6 +3365,16 @@ import TDA
 #print axioms TDA.Sheaf.RationalPLBarcode.bars_ok
 #print axioms TDA.Sheaf.RationalPLBarcode.stars_dim
 #print axioms TDA.Sheaf.RationalPLBarcode.stars_mat
+#print axioms TDA.Sheaf.NormedBand.project_admissible
+#print axioms TDA.Sheaf.NormedBand.distance_project_le
+#print axioms TDA.Sheaf.RationalPointProjection.directionNorm_pos
+#print axioms TDA.Sheaf.RationalPointProjection.cast_dot_eq_inner
+#print axioms TDA.Sheaf.RealPointProjectionFixture.pair_costs
+#print axioms TDA.Sheaf.RealPointProjectionFixture.squaredDistance_isLeast
+#print axioms TDA.Sheaf.RealPointProjectionFixture.squaredDistance_eq
+#print axioms TDA.Sheaf.RealPointProjectionFixture.squaredDistance_le_half
+#print axioms TDA.Sheaf.RealPointProjectionFixture.squaredDistance_half_iff
+#print axioms TDA.Sheaf.RationalPointProjection.fixture_le_half
 #print axioms TDA.Sheaf.RationalGraded.scale_squareDiv
 #print axioms TDA.Sheaf.RationalGraded.best_ok
 #print axioms TDA.Sheaf.RationalPLBarcode.bars_present

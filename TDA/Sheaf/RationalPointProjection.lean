@@ -125,7 +125,8 @@ theorem sortedHeight_maxGap_isLeast (v : Pt) (A B : PointCloud) (h : A.card = B.
     maxGap_sorted_le (monotone_sortedHeight v A) (monotone_sortedHeight v B) h e⟩
 
 /-- The exact squared distance in the unit direction of a rational covector.
-The zero covector is invalid, and unequal cardinalities give infinite distance. -/
+The zero covector is invalid. For nonzero covectors, unequal cardinalities give infinite
+distance and equal cardinalities give a finite value. -/
 def squaredDistance (v : Pt) (A B : PointCloud) : SquaredDistance :=
   if v = 0 then .invalidDirection
   else if h : A.card = B.card then
