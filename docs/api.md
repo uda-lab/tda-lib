@@ -6013,6 +6013,24 @@ multiset) is the iterated biproduct.
   `[[D,0],[E,B]]` (`diagonal_le`, `rankThrough_correct`, `rankThrough_eq`). This exhaustive
   procedure is for small inputs. The block calculation enumerates all vectors on the vertex
   coordinates together with one copy of the source coordinates per internal arrow.
+- `TDA.Sheaf.AlternatingRecovery` gives the rank of the canonical comparison from limit
+  to colimit on a closed subpath of any pointwise finite-dimensional F₂ diagram.
+  In `AlternatingDiagram.Recovery`, `crossRank_biproduct` and `crossRank_biprod` give
+  additivity. A cone surjecting and a cocone injecting at the chosen vertex give full
+  rank there (`crossRank_of_split`). An interval contributes one exactly when it contains
+  the subpath (`crossRank_interval`), so `crossRank_eq_countP` counts covering occurrences.
+  For small matrix diagrams `A`, `rho A J` computes this rank on the live span of `J`
+  through its first vertex (`rho_eq_crossRank`, `rho_ok`). The upper triangle of
+  `rankTable A` stores all these ranks, with zeros below the diagonal (`rankTable_apply`).
+  For endpoints `b < d`, `delta` computes
+  `r(b,d-1) - r(b-1,d-1) - r(b,d) + r(b-1,d)` in ℤ, where `r(i,j)` uses closed indices
+  and vanishes outside the triangle. The result equals the interval multiplicity
+  (`delta_ok`, `delta_nonneg`). The list `recover A`, ordered by birth then death, gives
+  exactly `barcode A.model` as a multiset (`recover_ok`).
+  `AlternatingRecoveryExamples` checks two identical bars on one vertex (`twice_recovery`).
+  On the span `0 ← 1 → 2`, `span_no_path` proves that neither endpoint reaches the other,
+  although the comparison has rank two. `span_ranks`, `span_multiplicities` and `span_recovery`
+  verify the six ranks, selected signed counts and the full list of four occurrences.
 - `TDA.Sheaf.AlternatingReflection`: for a sink `p` (`IsSink`) and an orientation `o'`
   reversing exactly the arrows at `p` (`IsFlipAt`), `reflectSink o' hs hf` replaces the space
   at `p` by the kernel of the signed sum of the incoming maps (`sinkSum`, sign `+1` from the left
@@ -8534,6 +8552,54 @@ vector in a real inner product space. Over a field, `projectionPointIso` identif
 successive derived direct images of the degree-zero constant sheaf on a point along
 `ptOf x` and ℓ with the skyscraper at ℓ x.
 
+In `TDA.Sheaf.NormedBandProjectionRestriction`, `projectionComparison_transport` gives the
+two-counit equation above with the mate expanded using `bandMate_eq`. For any j,
+`bandMate_injective` recovers d from its mate when
+`P.map ((corrRestr k j (p E r) (q E r)).app F)` is a monomorphism.
+
+Write `c r = projectionComparison k ℓ h r`. For `hrs : r ≤ s`, `projectBand_incl` commutes
+projection with inclusion and `comparison_restr` gives the corresponding component equation
+
+```lean
+(c s).app F ≫ P.map ((restr k E hrs).app F) =
+  (restr k ℝ hrs).app (P.obj F) ≫ (c r).app F
+```
+
+At zero, `comparison_zero` identifies `(c 0).app F ≫ P.map ((T0Iso k E).hom.app F)`
+with `(T0Iso k ℝ).hom.app (P.obj F)`. For `hr : 0 ≤ r`, `comparison_aug` identifies
+`(c r).app F ≫ P.map ((aug k E hr).app F)` with `(aug k ℝ hr).app (P.obj F)`.
+Over a field, use one family of derived categories on all subspaces of ℝ × ℝ for both
+presentations of the real band. The component at the direct image of the degree-zero
+constant sheaf along `ptOf x` is nonzero for every such r
+(`projectionComparison_point_ne_zero`), so `c r ≠ 0` (`projectionComparison_ne_zero`).
+
+### Transposes on a two-step band chain
+
+In `TDA.Sheaf.NormedBandProjectionTransposes`, let `E` be a finite-dimensional real normed
+space, `ℓ : space E ⟶ space ℝ` a 1-Lipschitz map and `k : Type` a ring. Write
+`P = pushforwardPlus k ℓ`, `U r = T k ℝ r` and `V r = T k E r` on bounded-below derived
+categories of sheaves of k-modules. For `ha : 0 ≤ a` and `hb : 0 ≤ b`, both
+`NormedBand.successive k ℓ h ha hb` and `NormedBand.total k ℓ h ha hb` have type
+`P ⋙ (U a ⋙ U b) ⟶ V (a + b) ⋙ P`, where h witnesses the distance bound.
+The first applies `projectionComparison` at a under the outer functor `U b`, then at b,
+and uses `TComp` on E. The second uses `TComp` on ℝ before comparing at a + b.
+
+For every input F on E, `NormedBand.comparison_transposes` equates their `bandMate`
+components at `i = pr₁₃ E a b` on `Z E a b`. Both arrows go from the pullback of
+`(U b).obj ((U a).obj (P.obj F))` along `(i ≫ q E (a + b)) ≫ ℓ` to the pullback of F
+along `i ≫ p E (a + b)`.
+
+In `TDA.Sheaf.NormedBandProjectionComposition`, under the same hypotheses,
+`NormedBand.comparison_comp` gives the equality of natural transformations
+`successive k ℓ h ha hb = total k ℓ h ha hb`. At each F, `comparison_comp_app` expands
+the square using both forward maps of `TComp`. With `c r = projectionComparison k ℓ h r`,
+`comparison_comp_inv_app` gives the corresponding formula for splitting the bands.
+
+```lean
+(TComp k ℝ ha hb).inv.app (P.obj F) ≫ (U b).map ((c a).app F) ≫ (c b).app ((V a).obj F) =
+  (c (a + b)).app F ≫ P.map ((TComp k E ha hb).inv.app F)
+```
+
 ### Direct images with proper support on a common closed subspace
 
 Let `i : S ⟶ X` be a closed embedding and let every cohomology sheaf of `F : D⁺(X; k)`
@@ -8588,6 +8654,21 @@ all cohomology sheaves and properness of the first map there. Its endpoints are 
 derived images with proper support. `realConvolutionWitnessEquiv_apply` identifies the
 transported witness on the real line with the closed-interval construction.
 `realConvolutionWitnessEquiv_maps` computes both arrows by the equality of kernel functors.
+
+For bounded-below objects over a field on a finite-dimensional real normed space,
+`NormedBand.convolutionDistance` is the extended nonnegative infimum of finite radii
+admitting a closed-ball convolution witness. `convolutionDistance_eq_band` gives the
+same infimum using band witnesses. `distance_le_convolutionDistance_of_transport`
+bounds the real-line band distance by the source convolution distance when every source
+witness radius admits a real-line band witness at the same radius. `convolutionDistance_eq_top_iff` characterizes
+infinite distance by the absence of finite witnesses.
+`convolutionDistance_congr` and `convolutionDistance_self` give isomorphism invariance
+and zero distance to the same object.
+`convolutionDistance_le_of_directImage` bounds the distance between the derived direct
+images of a common input by a uniform pointwise displacement bound on the two maps.
+`convolutionDistance_real` identifies the normed-space distance on ℝ with the
+real-line band distance. `convolutionDistance_real_skyscraper_zero` gives infinite
+distance from the skyscraper with coefficients in ℚ at the origin to zero.
 
 ### Rational point-cloud projection distance
 
@@ -9087,6 +9168,24 @@ to `projectedIso` under `boundedToPlus` (`mapIso_projectedIsoB`). Over a field,
 `projectedConstructible` gives constructible cohomology for the sorted distinct values
 of all projected vertex labels.
 
+Over a field of coefficients `k`, `projectedMatching k K p L q u` is the graded matching
+distance in the Euclidean unit direction `u` for planar placements `p` and `q` on the
+finite complexes `K` and `L`. The complexes may have different vertex types. The
+matching uses each object's own sorted distinct projected heights and degrees from
+zero through its own face count minus one. Each interval occurrence contributes
+separately, and the distance takes values in `ℝ≥0∞`.
+`projectedIsometryB` and `projectedIsometry` identify it with the band distance of the
+iterated derived direct images in the bounded and bounded-below categories, respectively.
+
+In `TDA.Sheaf.PLProjectedIsometryExamples`, `point_verticalEdge` computes vertical
+distance one between the origin and the edge from `(0, 0)` to `(0, 1)`.
+`isolatedPoints_point` gives infinite distance between two coincident isolated
+vertices and one vertex at the origin. `triangleBoundary_varying_constant` computes
+distance one between triangle boundaries with vertical heights `0, 1, 2` and
+constant height `1`. `point_constantTriangleBoundary` gives infinite distance
+between a point and a triangle boundary at constant height `1`, with isomorphic
+degree-zero cohomology sheaves.
+
 In `TDA.Sheaf.TriangleBarcodeExamples`, `height t` assigns the vertex heights
 `t`, `t + 1`, and `t + 2` to `RealizationExamples.triangleBoundary`. Over a field,
 `gradedBarcode_eq` computes the barcode of `directImage k t`. Both intervals lie in
@@ -9127,6 +9226,32 @@ preimage sets and opens in the realization. Over a ring, `scaleDerivedSectionsIs
 compares derived sections of the respective bounded-below direct images on corresponding
 windows. For nested windows, `scaleDerivedSectionsIso_restrict` gives the commuting square
 with their derived restrictions.
+
+### Exact nerves of rational PL windows
+
+For a labelled rational planar input `X`, `RationalPLNerve.facets X` lists the distinct
+maximal faces of `RationalPLStars.K X`. The theorems `facets_nodup` and `mem_facets`
+characterize this list. The identifier set `J X` and face lookup `τ X` are shared across
+all windows. The lookup is empty off `J X`. For identifiers in `J X`, `τ_mem_facets` gives
+list membership and `facet_mem` gives complex membership. The theorem `facet_cover`
+gives the closed-face cover of the realization.
+
+For a rational covector `v`, real scale `a` and real open `U`, `N X v a U` is the
+nerve of the closed faces `A X i` clipped by the affine height preimage of `U`. The theorem
+`mem_N` uses `hit`, the nonemptiness of the clipped common locus, for a nonempty set of
+valid identifiers. The theorem `locus_eq` identifies the uncut common locus with the
+closed face on the common vertex set. The theorem `simplex_iff` tests that this vertex
+set is nonempty and that its closed interval of scaled vertex heights meets `U`.
+The theorem `incl` gives the inclusion on the same labels for nested real opens.
+
+For a rational window `W`, `encode X v W` enumerates all nonempty subsets of the facet
+identifiers by size and retains exactly the clipped nerve faces, each in grade zero.
+The test `meets` uses strict rational bounds. At every positive scale `a`, `meets_iff`
+identifies the test on a common face with `hit` on `Ω a W`, and `encode_ok` gives reducer
+validity and equality of the grade-zero sublevel with `N X v a (Ω a W)`.
+The theorem `ord_Ω` gives order-connectedness of the scaled open. For nested scaled
+opens, `nested_vertexMapInput` verifies the identity vertex function between the two
+encodings in grade zero.
 
 ## Finite graded matching for band convolution
 

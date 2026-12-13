@@ -4,6 +4,7 @@ import TDA.Sheaf.AlexandrovTranslationExamples
 import TDA.Sheaf.AlexandrovCoordinateTranslationExamples
 import TDA.Sheaf.AlternatingDiagramExamples
 import TDA.Sheaf.AlternatingRankExamples
+import TDA.Sheaf.AlternatingRecoveryExamples
 import TDA.Sheaf.BandConvolutionExamples
 import TDA.Sheaf.AlternatingHeredityExamples
 import TDA.Sheaf.RaySheafExamples
@@ -69,6 +70,7 @@ import TDA.Sheaf.SingularCochainsExamples
 import TDA.Sheaf.OpenDerivedSectionsExamples
 import TDA.Sheaf.PLConstructibleExamples
 import TDA.Sheaf.PLProjectedImageExamples
+import TDA.Sheaf.PLProjectedIsometryExamples
 import TDA.Sheaf.SingularCochainMayerVietorisExamples
 import TDA.Sheaf.BandWindowSectionsExamples
 import TDA.Sheaf.IntervalHomologyDualExamples
@@ -97,4 +99,5 @@ import TDA.Sheaf.NormedBandConvolutionProductExamples
 import TDA.Sheaf.NormedBandConvolutionWitnessExamples
 import TDA.Sheaf.EuclideanOrthantImageDistanceExamples
 import TDA.Sheaf.FiniteClosedResolutionExamples
+import TDA.Sheaf.RationalPLNerveExamples
 import TDA.Sheaf.FiniteClosedComparisonExamples
