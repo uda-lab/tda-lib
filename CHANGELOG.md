@@ -26,6 +26,19 @@ cross-version compatibility promise.
   distance formula and the equality case at one half. `fixture_horizontal`, `fixture_vertical`
   and `fixture_diagonal` give the exact squared distances `0`, `0` and `1/2`.
 
+- `RationalPLStars` projects labelled rational PL data to exact rational heights and
+  distinct cuts (`cuts_pairwise`, `mem_cuts`, `cuts_ok`). `mem_K` and `singleton_mem_K`
+  describe the generated complex. `mem_Ω`, `contains_iff` and `win_ok` identify the
+  strict endpoint tests and windows with real open stars at positive scale.
+  `star_le_star_iff` and `win_le_win` give inclusions with restrictions from the larger
+  window to the smaller one. Positive dilation transports membership and inclusions
+  (`scale_Ω`, `scale_star`, `scale_stratum`, `scale_star_le_iff`), and
+  `scale_Ω_le_iff` treats inclusions between arbitrary rational windows.
+  `realizationHeight_preimage_Ω` and `realizationHeight_opensMap_Ω` identify the preimage
+  sets and opens. `scaleDerivedSectionsIso` compares derived sections of the two height
+  images on corresponding windows, compatibly with restriction
+  (`scaleDerivedSectionsIso_restrict`).
+
 - `SubdivisionRealization.comp_realize` identifies linear postcomposition of a finite
   affine realization with the realization of the projected vertex placement at any
   subdivision depth. On `EuclideanSpace ℝ (Fin 2)`, `abs_sub_le_of_opNorm_le_one`
@@ -37,6 +50,35 @@ cross-version compatibility promise.
   direct image along ℓ to derived direct image after the band functor on E. It acts on
   bounded-below complexes of sheaves over any ring. Its transpose is computed along
   every map into the source band and characterizes the comparison on the whole band.
+- For any real radii `a` and `b`, `NormedBand.projectChain` applies a 1-Lipschitz map
+  from a normed additive commutative group to ℝ to all three coordinates of a closed-band
+  chain. The equations `projectChain_pr₁₂`, `projectChain_pr₂₃` and `projectChain_pr₁₃`
+  identify the three pair projections with the corresponding band maps at `a`, `b`
+  and `a + b`.
+- For a finite planar PL map and a Euclidean unit direction, `planeMap_comp` identifies
+  the scalar projection with the affine height of the projected vertices. Over a ring,
+  `projectedIso` compares the iterated derived direct image of constant coefficients
+  with the height image. `projectedAmplitude` bounds its degrees by zero and the face
+  count minus one. The bounded comparison `projectedIsoB` recovers `projectedIso` under
+  inclusion (`mapIso_projectedIsoB`). Over a field, `projectedConstructible` gives
+  constructible cohomology on the sorted distinct projected vertex heights.
+- `FiniteClosedResolution.C` resolves a sheaf of left modules over a ring on any space
+  covered by finitely many closed sets. The diagonal is a quasi-isomorphism in natural
+  degrees and after extension by zero (`quasi_a`, `quasi_aPlus`). On every stalk the
+  complex has the signed coboundary of the simplex on the labels through the point
+  (`stalkEquiv_delta`, `exact_st`, `exact_aug`). Rational interval examples test the
+  signs at a triple intersection and the loss of a label at an endpoint.
+
+- `AlternatingDiagram.PathData.rank` computes the limit-to-colimit rank on any nonempty
+  closed subinterval of a small F₂ matrix diagram with arbitrary arrow orientations.
+  `rank_correct` applies to any limiting cone and colimiting cocone. `rankAt` accepts a
+  finite barcode interval and a live vertex (`rankAt_ok`). The model and its restriction
+  preserve generators (`model_map_gen`, `inclusion_step`), and `finiteDimensional_model`
+  supplies the barcode instance. The comparison is canonical and vertex-independent
+  (`induced_eq`, `comparison_eq`, `rankThrough_correct`, `rankThrough_eq`).
+  `KernelQuotient.rank_eq` gives the block formula over a field (`rank_add`, `rank_le`).
+  The F₂ computation transports rank to coordinates and bounds the subtracted terms
+  (`execRank_eq`, `execRank_matrixOf`, `matrix_rank_add`, `diagonal_le`).
 
 - `RationalPLNerve` indexes the maximal faces of a rational PL input once across all windows.
   `facets_nodup` and `mem_facets` characterize the list. For valid identifiers,
