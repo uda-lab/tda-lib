@@ -98,10 +98,14 @@ import TDA.Sheaf.NormedBandProperSupportExamples
 import TDA.Sheaf.NormedBandConvolutionExamples
 import TDA.Sheaf.NormedBandConvolutionProductExamples
 import TDA.Sheaf.NormedBandConvolutionWitnessExamples
+import TDA.Sheaf.NormedBandProjectionConvolutionExamples
 import TDA.Sheaf.EuclideanOrthantImageDistanceExamples
 import TDA.Sheaf.FiniteClosedResolutionExamples
 import TDA.Sheaf.RationalPLNerveExamples
 import TDA.Sheaf.FiniteClosedComparisonExamples
 import TDA.Sheaf.RationalPLRestrictionExamples
+import TDA.Sheaf.FiniteClosedCechExamples
+import TDA.Sheaf.RationalGradedExamples
+import TDA.Sheaf.RationalPLCoordinatesExamples
 import TDA.Sheaf.PLProjectedDirectionMaxExamples
 import TDA.Sheaf.PLProjectedDirectionMaxCloudExamples

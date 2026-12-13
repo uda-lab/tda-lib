@@ -8667,6 +8667,17 @@ derived images with proper support. `realConvolutionWitnessEquiv_apply` identifi
 transported witness on the real line with the closed-interval construction.
 `realConvolutionWitnessEquiv_maps` computes both arrows by the equality of kernel functors.
 
+In `TDA.Sheaf.NormedBandProjectionConvolution`, let `E` be a finite-dimensional real normed
+space, `k` a field, and `ℓ : space E ⟶ realLine` a 1-Lipschitz map with distance bound `h`.
+For a closed-ball convolution witness `w` of radius `r ≥ 0` between bounded-below objects
+`F` and `G`, `NormedBand.projectIntervalBand k ℓ h w` gives the real-line band witness
+between the derived direct images along `ℓ`. `NormedBand.projectConvolutionWitness k ℓ h w`
+presents it as an interval convolution witness at the same radius.
+`projectConvolutionWitness_maps` expresses both arrows using the source band comparison,
+the projection comparison, and the real-line band and convolution identifications.
+`projectConvolutionWitness_composites` gives both interval convolution augmentations at
+`r + r`.
+
 For bounded-below objects over a field on a finite-dimensional real normed space,
 `NormedBand.convolutionDistance` is the extended nonnegative infimum of finite radii
 admitting a closed-ball convolution witness. `convolutionDistance_eq_band` gives the
@@ -8716,6 +8727,38 @@ normalization. `fixture_all_directions` gives the smaller squared coordinate div
 sum of both squared coordinates. `fixture_half_iff` characterizes equality with one half
 by equality of the absolute coordinates. `fixture_horizontal`, `fixture_vertical` and
 `fixture_diagonal` compute the squared distances `0`, `0` and `1/2`.
+
+### Exact rational graded interval matching
+
+`TDA.Sheaf.RationalGraded.QE` covers the four bounded nonempty interval shapes, four
+rays and the whole line. A `Bar` pairs these endpoint data with an integer cohomological
+degree. `Cost` is `WithTop ℚ`. The bounded constructors require endpoint validity, and
+infinity is a cost for valid bars. `dropCost` gives half the length for bounded half-open
+intervals and infinity for the other shapes. The theorems `dropCost_nonneg` and
+`pair_nonneg` give nonnegativity.
+
+In a common degree, `pair` uses the maximum absolute endpoint gap for equal shapes,
+with a cap by the larger deletion charge for bounded half-open intervals. Two whole-line
+bars in a common degree cost zero. Across degrees it uses the larger deletion charge,
+with one override for a bounded open interval `(l, r)` in degree `i` and a bounded closed
+interval `[u, v]` in degree `i + 1`. The override is `max (r - u) (v - l)` in either
+argument order. Different shapes in the same degree also cost the larger deletion charge.
+
+A `ChoiceMap xs ys` assigns each source list position either deletion or a target position.
+`Legal` requires distinct sources to select distinct targets. `score` takes the
+maximum of the pair charges, the source deletion charges and the missed target deletion
+charges, with empty maximum zero. The theorem `score_le_iff` tests a bound by checking
+nonnegativity of the bound and each of the three charge families. `best xs ys`
+enumerates all legal assignments, retaining distinct positions for repeated values.
+Theorems `best_optimal` and `best_nonneg` give an attaining legal assignment, the lower
+bound for every legal score, and nonnegativity.
+
+At any positive real scale `a`, `realizeE a ha` multiplies each endpoint by `a`.
+Under `scale a`, `drop_ok` and `pair_ok` identify the rational charges with
+`IntervalEndpoints.deletionCost` and `IntervalEndpoints.totalPairCost` of the realized
+intervals in the original degrees. The interpretation preserves zero and preserves and
+reflects infinity by `scale_zero` and `scale_eq_top_iff`. For a positive scale it
+preserves cost bounds by `scale_mono`.
 
 ## Sheaf statements as a client writes them
 
@@ -9096,6 +9139,21 @@ The scalar map `u` respects inclusion of label sets and restriction of windows
 (`u_face`, `u_res`). For a nonempty subset of valid labels on such a window,
 `isIso_u_faces` makes this map an isomorphism on hits.
 
+Over a field, `FiniteClosedResolution.coordinates` requires a subcomplex of the full
+label simplex. On its faces the scalar section map is invertible, and on the other
+faces the sections vanish. Under these hypotheses `E` identifies `B` for the constant
+sheaf with the dual simplicial cochain complex. The differential evaluates a cochain
+on the ordered boundary. For nested windows and subcomplexes, `E_res` identifies
+termwise restriction with the transpose of chain inclusion.
+
+For an affine height on a finite simplicial complex with a finite closed-face cover,
+`FiniteClosedResolution.cech` identifies the degree-`d` cohomology of derived sections
+of the constant-coefficient derived direct image on an order-connected open with the
+dual of degree-`d` simplicial homology of the clipped nerve. The comparison uses
+`compare`, cohomology of `E` and evaluation on cycles. For nested order-connected opens
+and every natural `d`, `cech_res` carries derived restriction to the dual of the homology
+map induced by inclusion.
+
 In `FiniteClosedComparisonExamples`, `tripod` has three edges (`armVertices`) with
 a common center at height 0 and tips at 1. On its realization `X`, `f` extends
 `height` affinely and `F` is the constant rational sheaf. The arms `A` indexed by `J`
@@ -9108,6 +9166,10 @@ give nonzero generators killed by these restrictions (`triple_restrict`,
 (`triple_cochain_loss`). The two restriction laws hold on surviving pieces
 (`surviving_scalar_compatibility`). The comparison square `window_square` holds
 for every nested pair of windows `(l,2)` in every natural degree.
+The nerves of the three windows are a filled triangle, three vertices and the empty
+complex (`shapes`). In degree zero, `threeArms` takes the class corresponding to the
+sum of vertex coefficients through both restrictions. It evaluates to one at each
+middle vertex and restricts to zero on the last window, also by direct restriction.
 
 For a ring `k`, `closedFace K A` consists of points supported on the face `A`.
 `range_closedFaceHeight` identifies its affine height range with the closed interval
@@ -9267,6 +9329,12 @@ closed face on the common vertex set. The theorem `simplex_iff` tests that this 
 set is nonempty and that its closed interval of scaled vertex heights meets `U`.
 The theorem `incl` gives the inclusion on the same labels for nested real opens.
 
+For a field `k`, `RationalPLNerve.imagePlus k X v a` is the derived direct image of the
+constant coefficients along `f X v a`. For every order-connected open `U` and natural
+degree `d`, `RationalPLNerve.cech` specializes the closed-face comparison to the facets
+and `N X v a U`. For nested order-connected opens, `RationalPLNerve.cech_res` uses
+the dual of the homology map induced by `incl`.
+
 For a rational window `W`, `encode X v W` enumerates all nonempty subsets of the facet
 identifiers by size and retains exactly the clipped nerve faces, each in grade zero.
 The test `meets` uses strict rational bounds. At every positive scale `a`, `meets_iff`
@@ -9294,6 +9362,16 @@ successful homology run and `nested_res` identifies the restriction with its
 homology matrix transpose. For admitted inputs, `res_comp` multiplies the matrix
 from the middle window to the smallest by the matrix from the largest to the
 middle. The theorem `res_id` gives the identity matrix on a valid input.
+
+For a rational PL input and positive scale `a`, `coord X v a ha W d` identifies the
+degree-`d` cohomology of derived sections of the scaled height image of the constant F₂
+sheaf over `Ω a W` with `B (encode X v W) d → ZMod 2`. It uses `cech`, the dual of the
+equality transport from the grade-zero sublevel to the nerve, and the dual of the active
+homology basis. The theorem `transport_incl` gives naturality of homology inclusion under
+the complex equalities. For a smaller window `W` inside `U`, `coords_res` identifies
+derived restriction in these coordinates with multiplication by the matrix returned by
+`res`. The theorem `coords_res_comp` gives the product for successive restrictions, with
+the matrix into the smallest window on the left.
 
 ## Finite graded matching for band convolution
 
