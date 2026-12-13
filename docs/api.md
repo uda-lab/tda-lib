@@ -8534,6 +8534,27 @@ vector in a real inner product space. Over a field, `projectionPointIso` identif
 successive derived direct images of the degree-zero constant sheaf on a point along
 `ptOf x` and ℓ with the skyscraper at ℓ x.
 
+In `TDA.Sheaf.NormedBandProjectionRestriction`, `projectionComparison_transport` gives the
+two-counit equation above with the mate expanded using `bandMate_eq`. For any j,
+`bandMate_injective` recovers d from its mate when
+`P.map ((corrRestr k j (p E r) (q E r)).app F)` is a monomorphism.
+
+Write `c r = projectionComparison k ℓ h r`. For `hrs : r ≤ s`, `projectBand_incl` commutes
+projection with inclusion and `comparison_restr` gives the corresponding component equation
+
+```lean
+(c s).app F ≫ P.map ((restr k E hrs).app F) =
+  (restr k ℝ hrs).app (P.obj F) ≫ (c r).app F
+```
+
+At zero, `comparison_zero` identifies `(c 0).app F ≫ P.map ((T0Iso k E).hom.app F)`
+with `(T0Iso k ℝ).hom.app (P.obj F)`. For `hr : 0 ≤ r`, `comparison_aug` identifies
+`(c r).app F ≫ P.map ((aug k E hr).app F)` with `(aug k ℝ hr).app (P.obj F)`.
+Over a field, use one family of derived categories on all subspaces of ℝ × ℝ for both
+presentations of the real band. The component at the direct image of the degree-zero
+constant sheaf along `ptOf x` is nonzero for every such r
+(`projectionComparison_point_ne_zero`), so `c r ≠ 0` (`projectionComparison_ne_zero`).
+
 ### Transposes on a two-step band chain
 
 In `TDA.Sheaf.NormedBandProjectionTransposes`, let `E` be a finite-dimensional real normed
@@ -8955,6 +8976,32 @@ to two closed pieces and their intersection. For a constant sheaf,
 `closedCoverConstantSequence_shortExact` gives the sequence of pushed-forward
 constant sheaves. The last arrow is the difference of restrictions.
 
+For a finite set of labels in a linearly ordered type, `simplexOn` has all nonempty
+subsets as faces and `simplexOn_mono` includes one such simplex in another.
+In `TDA.Sheaf.FiniteClosedResolution`, `finiteSimplexFaces` supplies finiteness even
+when the label type is infinite. Given closed sets on those labels and a sheaf of
+left modules over a ring, `C` takes the biproduct of the restrictions pushed forward
+from all intersections of size `r + 1` in degree `r`. An empty intersection contributes
+a zero sheaf (`isZero_piece`). Terms vanish for `r ≥ J.card` (`isZero_term`).
+The differential `delta` sums restrictions with signs
+starting at +1 in increasing deletion order (`d_eq`, `d_proj`, `delta_sq`). On an edge
+this gives the second restriction minus the first. The vertex projections of `diagonal`
+are the restriction units (`diagonal_proj`, `diagonal_d`).
+
+`productIso_apply` reads the projections of a finite biproduct after applying an additive
+functor to modules. At points of a subspace, `isIso_stalk_subspaceRestrictionUnit`
+identifies its restriction stalk with the original stalk. Off a closed subspace,
+`isZero_stalk_subspaceRestriction` gives zero. Thus `stalkEquiv` reads coordinates on
+the simplex of surviving labels (`survivors_subset`, `stalkEquiv_proj`).
+`stalkEquiv_diagonal` gives constant cochains and `stalkEquiv_delta` gives the signed
+deletion formula. If the closed sets cover the space, `exact_st` gives exactness at
+each augmented degree on every stalk and `exact_aug` gives acyclicity of `aug`.
+`quasi_a` identifies the map from the degree-zero single complex as a quasi-isomorphism.
+`quasi_aPlus` gives the same conclusion for `aPlus` after extension by zero to integer
+degrees. The rational interval examples `two_diagonal`, `two_basis`, `three_edges`,
+`three_basis`, `three_square`, `endpoint` and `missing_zero` evaluate the two covers of
+`[0,2]` at 1 and 2. `exact_at` and `resolves` specialize the resolution results to both.
+
 For a ring `k`, `closedFace K A` consists of points supported on the face `A`.
 `range_closedFaceHeight` identifies its affine height range with the closed interval
 between the minimum and maximum height on that face.
@@ -9009,6 +9056,23 @@ matching distance of their graded barcodes in degrees `[0, N - 1]` for any cover
 `distanceB_realizationHeight_eq_matchingDistance_allFaces` uses the finite set of all faces
 of the common complex, with `N` its cardinality.
 
+In `TDA.Sheaf.BandConvolution`, a `UnitDir` is a unit vector in
+`EuclideanSpace ℝ (Fin 2)`. For a finite complex `K`, a planar vertex placement
+`p` and a direction `u`, `planeMap_comp` identifies `planeMap K p ≫ axisMap u`
+with `realizationHeight K (heights p u)`, where each height is the inner product
+of `u` with a vertex position.
+
+Over a ring `k`, `planeImage k K p` is the derived direct image of the constant sheaf
+in degree zero under `planeMap K p`. Its derived direct image under `axisMap u` is
+`projectedPlus k K p u`. The composition isomorphism gives `projectedIso` from this
+iterated image to the direct image under the affine height. By `projectedAmplitude`,
+cohomology vanishes outside degrees zero through `lastDegree K`, the face count minus
+one. The bounded object `projectedB` has this same iterated image as its underlying
+object. The isomorphism `projectedIsoB` to the bounded height image `heightB` maps
+to `projectedIso` under `boundedToPlus` (`mapIso_projectedIsoB`). Over a field,
+`projectedConstructible` gives constructible cohomology for the sorted distinct values
+of all projected vertex labels.
+
 In `TDA.Sheaf.TriangleBarcodeExamples`, `height t` assigns the vertex heights
 `t`, `t + 1`, and `t + 2` to `RealizationExamples.triangleBoundary`. Over a field,
 `gradedBarcode_eq` computes the barcode of `directImage k t`. Both intervals lie in
@@ -9017,6 +9081,38 @@ their supports as `[t, t + 2]` and `(t, t + 2)`. The restrictions from the extre
 vertices into the adjacent gaps are diagonal in the two arc coordinates.
 `distanceB_translate` identifies the band distance between `directImage k 0` and
 `directImage k t` with `ENNReal.ofReal |t|`.
+
+## Rational open stars for finite PL projections
+
+In `TDA.Sheaf.RationalPLStars`, `PL n` gives a rational planar position for each label in
+`Fin n` and a list of generating simplices. `generators` appends every labelled singleton.
+`mem_K` characterizes the complex `K` by its nonempty subfaces of generators, and
+`singleton_mem_K` applies to every label, including labels at coincident positions.
+
+The vertex heights `heights` use the shared `RationalPointProjection.dot`. The list `cuts` is
+strictly increasing by `cuts_pairwise`, and `mem_cuts` identifies its entries with the
+vertex heights. At a positive real scale, `cuts_ok` says that `pReal` is strictly increasing
+and has breakpoint set equal to the vertex-height set of `hReal`.
+
+The window `win p i` uses optional strict bounds. The even index `2j` uses cuts
+`j - 1` and `j`, and the odd index `2j + 1` uses cuts `j - 1` and `j + 1`, with absent
+indices giving infinite ends. With no vertices there are no cuts and one whole-line window.
+`mem_Ω` gives the real membership predicate for a scaled window, and `contains_iff` relates
+the rational test `contains` to this predicate at a positively scaled rational height.
+For a positive scale, `win_ok` identifies each interpreted window with its library open
+star. An inclusion of these opens corresponds to equality or a path arrow from the larger
+open to the smaller one (`star_le_star_iff`). `win_le_win` gives the inclusion from an arrow,
+and `starRestr` gives its restriction morphism in opposite opens.
+
+Positive dilation transports window, star and stratum membership by `scale_Ω`,
+`scale_star` and `scale_stratum` and preserves and reflects star inclusions by
+`scale_star_le_iff`. The inclusion equivalence for arbitrary rational windows is
+`scale_Ω_le_iff`. When the same positive factor scales the interpolated height and the
+window, `realizationHeight_preimage_Ω` and `realizationHeight_opensMap_Ω` identify their
+preimage sets and opens in the realization. Over a ring, `scaleDerivedSectionsIso`
+compares derived sections of the respective bounded-below direct images on corresponding
+windows. For nested windows, `scaleDerivedSectionsIso_restrict` gives the commuting square
+with their derived restrictions.
 
 ## Finite graded matching for band convolution
 

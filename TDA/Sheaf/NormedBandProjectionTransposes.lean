@@ -1,4 +1,5 @@
 import TDA.Sheaf.NormedBandProjectionChain
+import TDA.Sheaf.NormedBandProjectionRestriction
 
 /-!
 # Transposes of two-step band comparisons
@@ -26,20 +27,6 @@ local notation "V" => T k E
 local notation "U" => T k ℝ
 local notation "c" => projectionComparison k ℓ h
 local notation "δ" => projectionCounit k ℓ
-
-section
-variable {W : TopCat.{0}} [HasDerivedCategory (W.Sheaf (ModuleCat.{0} k))] {r : ℝ}
-
-private lemma temporaryTransport (j : W ⟶ D E r)
-    (F : Plus ((space E).Sheaf (ModuleCat k))) :
-    (L ((j ≫ q E r) ≫ ℓ)).map ((c r).app F) ≫
-      (δ (j ≫ q E r)).app ((V r).obj F) ≫
-      (transportCounit k j (p E r) (q E r)).app F =
-    (transportCounit k (j ≫ projectBand ℓ h r) (p ℝ r) (q ℝ r)).app ((P).obj F) ≫
-      (δ (j ≫ p E r)).app F :=
-  (bandMate_eq k ℓ j F ((c r).app F)).symm.trans (bandMate_comparison k ℓ h j F)
-
-end
 
 variable [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [∀ a b : ℝ, HasDerivedCategory ((Z E a b).Sheaf (ModuleCat.{0} k))]
@@ -82,7 +69,7 @@ theorem comparison_transposes (F : Plus ((space E).Sheaf (ModuleCat k))) :
   have outer : (L (z ≫ ℓ)).map ((c b).app N) ≫ (δ z).app ((V b).obj N) ≫
       (transportCounit k (pr₂₃ E a b) (p E b) (q E b)).app N =
       t₂₃.app ((P).obj N) ≫ (δ y).app N :=
-    temporaryTransport k ℓ h (pr₂₃ E a b) N
+    projectionComparison_transport k ℓ h (pr₂₃ E a b) N
   have slide : (L (z ≫ ℓ)).map ((U b).map A) ≫ t₂₃.app ((P).obj N) =
       t₂₃.app ((U a).obj M) ≫ (L (y ≫ ℓ)).map A :=
     t₂₃.naturality A
@@ -107,12 +94,12 @@ theorem comparison_transposes (F : Plus ((space E).Sheaf (ModuleCat k))) :
     ((CommSq.mk outer).w_assoc s₁₂)
   have inner := ((CommSq.mk slide).w_assoc ((δ y).app N ≫ s₁₂)).trans
     (whisker_eq (t₂₃.app ((U a).obj M))
-      (temporaryTransport k ℓ h (pr₁₂ E a b) F))
+      (projectionComparison_transport k ℓ h (pr₁₂ E a b) F))
 
   have viaSuccessive := (whisker_eq f ((whisker_eq g src).trans mid)).trans inner
   have viaTotal := (whisker_eq
       ((L (z ≫ ℓ)).map ((TComp k ℝ ha hb).hom.app M))
-      (temporaryTransport k ℓ h i F)).trans
+      (projectionComparison_transport k ℓ h i F)).trans
     ((CommSq.mk paste).w_assoc ((δ (i ≫ p E (a + b))).app F))
   exact viaSuccessive.trans viaTotal.symm
 
