@@ -97,6 +97,31 @@ cross-version compatibility promise.
   The F₂ computation transports rank to coordinates and bounds the subtracted terms
   (`execRank_eq`, `execRank_matrixOf`, `matrix_rank_add`, `diagonal_le`).
 
+- `RationalPLNerve` indexes the maximal faces of a rational PL input once across all windows.
+  `facets_nodup` and `mem_facets` characterize the list. For valid identifiers,
+  `τ_mem_facets` and `facet_mem` give list and complex membership. The theorem `facet_cover`
+  gives coverage of the realization. `locus_eq`, `mem_N` and `simplex_iff`
+  describe the common closed-face locus, nerve membership and the vertex-height interval test.
+  The exact rational oracle `encode` enumerates nerve faces in grade zero. At positive real scale,
+  `meets_iff` verifies the clipping test and `encode_ok` identifies the valid input's grade-zero
+  sublevel with the nerve. `ord_Ω` gives order-connectedness of scaled windows. For nested opens,
+  `incl` gives nerve inclusion and `nested_vertexMapInput` validates the identity on labels
+  for the encodings.
+
+- `NormedBand.convolutionDistance` takes the extended infimum of closed-ball witness
+  radii on bounded-below objects over a field on a finite-dimensional real normed space.
+  `convolutionDistance_eq_band` gives the band presentation, and
+  `distance_le_convolutionDistance_of_transport` bounds the real-line band distance by
+  the source convolution distance when a real-line band witness exists at every
+  admissible source radius.
+  `convolutionDistance_eq_top_iff` characterizes infinity by the empty witness family.
+  `convolutionDistance_congr` and `convolutionDistance_self` give isomorphism invariance
+  and the diagonal law.
+  `convolutionDistance_le_of_directImage` gives the uniform displacement bound for
+  derived images of the same input. `convolutionDistance_real` gives the real-line
+  comparison. `convolutionDistance_real_skyscraper_zero` gives infinite distance
+  from the skyscraper with coefficients in ℚ at the origin to zero.
+
 ## v0.6.0
 
 Published 2026-12-12. [Release notes](https://github.com/uda-lab/tda-lib/releases/tag/v0.6.0)
