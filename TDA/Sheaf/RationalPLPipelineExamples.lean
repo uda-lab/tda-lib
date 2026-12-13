@@ -648,4 +648,89 @@ theorem run_C_point :
   simp only [Option.some.injEq, Prod.mk.injEq, List.cons.injEq, eq_self, true_and, and_true]
   decide +kernel
 
+/-- The two-edge path with a strict maximum at its middle vertex. -/
+def P : PL 3 := (![(0, 0), (2, 0), (1, 0)], [{0, 1}, {1, 2}])
+
+private theorem cuts_P : cuts P x = [0, 1, 2] := by decide +kernel
+
+theorem nerves_P :
+    nerves P x =
+      [[],
+       [({0}, 0)],
+       [({0}, 0)],
+       [({0}, 0), ({1}, 0)],
+       [({0}, 0), ({1}, 0)],
+       [({0}, 0), ({1}, 0), ({0, 1}, 0)],
+       []] := by
+  decide +kernel
+
+theorem restrictions_P_0 :
+    restrictions (stars P x 0) =
+      ([0, 1, 1, 2, 2, 1, 0], [[], [[1]], [[1, 0]], [[1, 0], [0, 1]], [[1], [1]], []]) := by
+  rw [read_stars, cuts_P, nerves_P]
+  simp only [readNerves, rows_eq, size, runHomologyMap, homologyMapRows_eq_map,
+    normalCoordinateVector, activeRepresentatives, representedOccurrences,
+    pairedRepresentative, pairedVector, change,
+    essentialIndices, pivotPairs, reduced, trace, boundary_eq_coverIncidence]
+  decide +kernel
+
+theorem ranks_P_0 :
+    ranks (stars P x 0) =
+      [[0, 0, 0, 0, 0, 0, 0], [0, 1, 1, 1, 1, 1, 0], [0, 0, 1, 1, 1, 1, 0],
+       [0, 0, 0, 2, 2, 1, 0], [0, 0, 0, 0, 2, 1, 0], [0, 0, 0, 0, 0, 1, 0],
+       [0, 0, 0, 0, 0, 0, 0]] := by
+  refine ranks_of_restrictions _ [0, 1, 1, 2, 2, 1, 0] _ ?_ ?_
+  · rw [restrictions_P_0, cuts_P]
+    decide +kernel
+  · rw [cuts_P]
+    decide +kernel
+
+theorem restrictions_P_1 :
+    restrictions (stars P x 1) = ([0, 0, 0, 0, 0, 0, 0], [[], [], [], [], [], []]) := by
+  rw [read_stars, cuts_P, nerves_P]
+  simp only [readNerves, rows_eq, size, runHomologyMap, homologyMapRows_eq_map,
+    normalCoordinateVector, activeRepresentatives, representedOccurrences,
+    pairedRepresentative, pairedVector, change,
+    essentialIndices, pivotPairs, reduced, trace, boundary_eq_coverIncidence]
+  decide +kernel
+
+theorem ranks_P_1 :
+    ranks (stars P x 1) =
+      [[0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0],
+       [0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0],
+       [0, 0, 0, 0, 0, 0, 0]] := by
+  refine ranks_of_restrictions _ [0, 0, 0, 0, 0, 0, 0] _ ?_ ?_
+  · rw [restrictions_P_1, cuts_P]
+    decide +kernel
+  · rw [cuts_P]
+    decide +kernel
+
+theorem bars_P : bars P x = [(.icc 0 2 (by decide), 0), (.ico 1 2 (by decide), 0)] := by
+  have hf : List.range (facets P).length = [0, 1] := by decide +kernel
+  rw [assemble, hf]
+  simp only [List.flatMap_cons, List.flatMap_nil, ranks_P_0, ranks_P_1, cuts_P]
+  decide +kernel
+
+theorem run_P_Q :
+    run P Q [x] = some
+      ([(x, [(.icc 0 2 (by decide), 0), (.ico 1 2 (by decide), 0)],
+          [(.icc 0 2 (by decide), 0)], ↑(1 / 4 : ℚ))], ↑(1 / 4 : ℚ)) := by
+  have h : best [(.icc 0 2 (by decide), 0), (.ico 1 2 (by decide), 0)]
+      [(.icc 0 2 (by decide), 0)] = ↑(1 / 2 : ℚ) := by decide +kernel
+  rw [run, ite_eq_right (by decide)]
+  simp only [List.map_cons, List.map_nil, row, bars_P, bars_Q, h]
+  simp only [Option.some.injEq, Prod.mk.injEq, List.cons.injEq, eq_self, true_and, and_true]
+  decide +kernel
+
+theorem run_P_D :
+    run P D [x] = some
+      ([(x, [(.icc 0 2 (by decide), 0), (.ico 1 2 (by decide), 0)],
+          [(.icc 0 2 (by decide), 0)], ↑(1 / 4 : ℚ))], ↑(1 / 4 : ℚ)) := by
+  have h : best [(.icc 0 2 (by decide), 0), (.ico 1 2 (by decide), 0)]
+      [(.icc 0 2 (by decide), 0)] = ↑(1 / 2 : ℚ) := by decide +kernel
+  rw [run, ite_eq_right (by decide)]
+  simp only [List.map_cons, List.map_nil, row, bars_P, bars_D, h]
+  simp only [Option.some.injEq, Prod.mk.injEq, List.cons.injEq, eq_self, true_and, and_true]
+  decide +kernel
+
 end TDA.Sheaf.RationalPLPipeline
