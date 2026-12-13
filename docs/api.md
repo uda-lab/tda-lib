@@ -8716,10 +8716,23 @@ band distance between finite sums of degree-zero skyscrapers.
 
 The clouds `diagonalCloud` and `offDiagonalCloud` contain the complementary diagonals of
 the unit square. `fixture_pair_costs` gives the two occurrence-bijection costs before
-normalization. `fixture_all_directions` gives the smaller squared coordinate divided by the
-sum of both squared coordinates. `fixture_half_iff` characterizes equality with one half
-by equality of the absolute coordinates. `fixture_horizontal`, `fixture_vertical` and
-`fixture_diagonal` compute the squared distances `0`, `0` and `1/2`.
+normalization. For nonzero rational covectors, `fixture_all_directions` gives the smaller
+squared coordinate divided by the sum of both squared coordinates, and `fixture_half_iff`
+characterizes equality with one half by equality of the absolute coordinates.
+`fixture_le_half` gives a finite result of at most one half for every nonzero rational
+covector. `fixture_horizontal`, `fixture_vertical` and `fixture_diagonal` compute the
+squared distances `0`, `0` and `1/2`.
+
+### Real directions for the complementary diagonals
+
+In `TDA.Sheaf.RealPointProjectionFixture`, `pairCost` takes the maximum absolute gap
+for a pairing between the two projected occurrence families `[0, u + v]` and `[v, u]`.
+`pair_costs` gives `|v|` for the identity pairing and `|u|` for the swap.
+`squaredDistance_isLeast` identifies `squaredDistance u v` as the attained minimum over
+all occurrence pairings of the squared pairing cost divided by `u² + v²`.
+For a nonzero real pair, `squaredDistance_eq` gives
+`min (u²) (v²) / (u² + v²)`. `squaredDistance_le_half` bounds it by one half and
+`squaredDistance_half_iff` characterizes equality by `|u| = |v|`.
 
 ### Exact rational graded interval matching
 

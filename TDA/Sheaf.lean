@@ -182,6 +182,8 @@ import TDA.Sheaf.EuclideanOrthantImageDistance
 import TDA.Sheaf.RationalPointProjection
 import TDA.Sheaf.RationalPointProjectionSheaf
 import TDA.Sheaf.RationalPointProjectionExamples
+import TDA.Sheaf.RealPointProjectionFixture
+import TDA.Sheaf.RationalPointProjectionBounds
 import TDA.Sheaf.FiniteClosedResolution
 import TDA.Sheaf.RationalPLNerve
 import TDA.Sheaf.ClosedPieceSections

@@ -21,8 +21,9 @@ cross-version compatibility promise.
 
 - `RationalPointProjection.squaredDistance` computes the exact squared distance between
   rational planar point multisets in the Euclidean unit direction. `squaredDistance_zero`
-  rejects zero covectors, `squaredDistance_of_card_ne` gives infinity for unequal
-  cardinalities, and `squaredDistance_of_card_eq` gives the finite value.
+  rejects zero covectors. For nonzero covectors, `squaredDistance_of_card_ne` gives
+  infinity for unequal cardinalities and `squaredDistance_of_card_eq` gives the finite
+  value for equal cardinalities.
   `directionSq_pos` gives positivity of the denominator for nonzero covectors.
   The projected enumeration satisfies `multiset_ofFn_sortedHeight` and
   `monotone_sortedHeight`. The cost laws are `maxGap_le_iff`, `maxGap_nonneg` and
@@ -36,9 +37,15 @@ cross-version compatibility promise.
   `squaredDistance_finite_iff` give the correspondence with graded matching of degree-zero
   skyscrapers. `distance_skyscraper_biproduct` gives the band distance of their finite sums.
 - For the complementary diagonals of the unit square, `fixture_pair_costs` gives the
-  two unnormalized costs. `fixture_all_directions` and `fixture_half_iff` give the squared
-  distance formula and the equality case at one half. `fixture_horizontal`, `fixture_vertical`
-  and `fixture_diagonal` give the exact squared distances `0`, `0` and `1/2`.
+  two unnormalized costs. For nonzero rational covectors, `fixture_all_directions` and
+  `fixture_half_iff` give the squared distance formula and the equality case at one half,
+  and `fixture_le_half` bounds the finite result by one half. `fixture_horizontal`,
+  `fixture_vertical` and `fixture_diagonal` give the exact squared distances `0`, `0` and `1/2`.
+- `RealPointProjectionFixture.pair_costs` gives both unnormalized pairing costs for the
+  complementary diagonals. `squaredDistance_isLeast` identifies the attained minimum
+  squared normalized cost. For nonzero real directions, `squaredDistance_eq` gives its
+  formula, `squaredDistance_le_half` gives the upper bound, and `squaredDistance_half_iff`
+  characterizes equality by equal absolute coordinates.
 
 - `RationalPLStars` projects labelled rational PL data to exact rational heights and
   distinct cuts (`cuts_pairwise`, `mem_cuts`, `cuts_ok`). `mem_K` and `singleton_mem_K`

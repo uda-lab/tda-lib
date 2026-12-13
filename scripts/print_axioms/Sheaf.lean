@@ -3355,3 +3355,9 @@ import TDA
 #print axioms TDA.Sheaf.RationalPLNerve.coords_res_comp
 #print axioms TDA.Sheaf.RationalPointProjection.directionNorm_pos
 #print axioms TDA.Sheaf.RationalPointProjection.cast_dot_eq_inner
+#print axioms TDA.Sheaf.RealPointProjectionFixture.pair_costs
+#print axioms TDA.Sheaf.RealPointProjectionFixture.squaredDistance_isLeast
+#print axioms TDA.Sheaf.RealPointProjectionFixture.squaredDistance_eq
+#print axioms TDA.Sheaf.RealPointProjectionFixture.squaredDistance_le_half
+#print axioms TDA.Sheaf.RealPointProjectionFixture.squaredDistance_half_iff
+#print axioms TDA.Sheaf.RationalPointProjection.fixture_le_half
