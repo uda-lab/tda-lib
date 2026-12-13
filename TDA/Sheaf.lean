@@ -18,6 +18,7 @@ import TDA.Sheaf.ClosedKernelImage
 import TDA.Sheaf.BandConvolution
 import TDA.Sheaf.BandConvolutionComparison
 import TDA.Sheaf.AlternatingHeredity
+import TDA.Sheaf.AlternatingRecovery
 import TDA.Sheaf.RaySheaf
 import TDA.Sheaf.RayLocalization
 import TDA.Sheaf.StrictBasis
@@ -158,6 +159,7 @@ import TDA.Sheaf.NormedBandGeometry
 import TDA.Sheaf.CompactConvexAmplitude
 import TDA.Sheaf.NormedBand
 import TDA.Sheaf.PLProjectedImage
+import TDA.Sheaf.PLProjectedIsometry
 import TDA.Sheaf.NormedBandUnit
 import TDA.Sheaf.NormedBandComposition
 import TDA.Sheaf.NormedBandWitness
@@ -182,3 +184,6 @@ import TDA.Sheaf.RationalPointProjectionSheaf
 import TDA.Sheaf.RationalPointProjectionExamples
 import TDA.Sheaf.FiniteClosedResolution
 import TDA.Sheaf.RationalPLNerve
+import TDA.Sheaf.ClosedPieceSections
+import TDA.Sheaf.FiniteClosedComparison
+import TDA.Sheaf.PLClosedFaceSections

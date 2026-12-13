@@ -6013,6 +6013,24 @@ multiset) is the iterated biproduct.
   `[[D,0],[E,B]]` (`diagonal_le`, `rankThrough_correct`, `rankThrough_eq`). This exhaustive
   procedure is for small inputs. The block calculation enumerates all vectors on the vertex
   coordinates together with one copy of the source coordinates per internal arrow.
+- `TDA.Sheaf.AlternatingRecovery` gives the rank of the canonical comparison from limit
+  to colimit on a closed subpath of any pointwise finite-dimensional F₂ diagram.
+  In `AlternatingDiagram.Recovery`, `crossRank_biproduct` and `crossRank_biprod` give
+  additivity. A cone surjecting and a cocone injecting at the chosen vertex give full
+  rank there (`crossRank_of_split`). An interval contributes one exactly when it contains
+  the subpath (`crossRank_interval`), so `crossRank_eq_countP` counts covering occurrences.
+  For small matrix diagrams `A`, `rho A J` computes this rank on the live span of `J`
+  through its first vertex (`rho_eq_crossRank`, `rho_ok`). The upper triangle of
+  `rankTable A` stores all these ranks, with zeros below the diagonal (`rankTable_apply`).
+  For endpoints `b < d`, `delta` computes
+  `r(b,d-1) - r(b-1,d-1) - r(b,d) + r(b-1,d)` in ℤ, where `r(i,j)` uses closed indices
+  and vanishes outside the triangle. The result equals the interval multiplicity
+  (`delta_ok`, `delta_nonneg`). The list `recover A`, ordered by birth then death, gives
+  exactly `barcode A.model` as a multiset (`recover_ok`).
+  `AlternatingRecoveryExamples` checks two identical bars on one vertex (`twice_recovery`).
+  On the span `0 ← 1 → 2`, `span_no_path` proves that neither endpoint reaches the other,
+  although the comparison has rank two. `span_ranks`, `span_multiplicities` and `span_recovery`
+  verify the six ranks, selected signed counts and the full list of four occurrences.
 - `TDA.Sheaf.AlternatingReflection`: for a sink `p` (`IsSink`) and an orientation `o'`
   reversing exactly the arrows at `p` (`IsFlipAt`), `reflectSink o' hs hf` replaces the space
   at `p` by the kernel of the signed sum of the incoming maps (`sinkSum`, sign `+1` from the left
@@ -9040,6 +9058,57 @@ degrees. The rational interval examples `two_diagonal`, `two_basis`, `three_edge
 `three_basis`, `three_square`, `endpoint` and `missing_zero` evaluate the two covers of
 `[0,2]` at 1 and 2. `exact_at` and `resolves` specialize the resolution results to both.
 
+For a left exact additive functor between abelian categories with enough injectives
+in the source, `BandConvolution.positiveAcyclic` means vanishing of the positive
+right derived functors. These objects form an acyclic class (`acyclicClass_positive`).
+For a cochain complex in natural degrees, `SingularCochains.mapNat` applies an additive
+functor termwise and `extendPlus` extends by zero to integer degrees.
+`modelHomologyIso` identifies cohomology after extension, termwise application and
+localization with the cohomology of the termwise image in natural degrees.
+`modelHomologyIso_naturality` intertwines natural transformations of additive functors.
+
+For a continuous map and a closed subspace of its source, `directImageRestrictionIso`
+identifies the derived direct image of the constant ring sheaf restricted and pushed
+back from the subspace with the derived direct image along the composite.
+Over a field, `FiniteClosedResolution.coeffIso` identifies the scalar module with
+global sections on the point. For a real-valued continuous map, `pieceUnit` sends
+a scalar to its constant section on the part of a subspace over an open window.
+This map respects both window and subspace restriction (`pieceUnit_comp_res`,
+`pieceUnit_comp_piece`).
+
+For a continuous map to the real line, `FiniteClosedResolution.B` takes ordinary
+sections of the resolution over the preimage of a window, with termwise restriction
+`res`. A window is `adapted` if all pieces indexed by nonempty subsets of the labels
+have vanishing positive derived sections on that preimage. For an adapted window
+and a finite closed cover, `compare` identifies degree-`d` cohomology of derived
+sections of the derived direct image of the sheaf in degree zero with degree-`d`
+cohomology of `B`, for every natural `d`. It uses the localized augmentation and the
+inverse derived-functor unit on the resolution. For nested adapted windows,
+`compare_res` carries derived restriction to cohomology of `res`.
+
+A `hit` means a point of the intersection maps into the window. Otherwise ordinary
+sections of the piece vanish (`isZero_sections_of_miss`), including on the empty
+window. For a family of closed faces in a finite simplicial complex, `locus_faces`
+identifies each intersection with the closed face on `commonVertices`.
+For affine vertex heights, `hit_faces_iff` tests whether the window meets its range.
+Over a field, `adapted_faces` proves adaptedness for every order-connected real open.
+The scalar map `u` respects inclusion of label sets and restriction of windows
+(`u_face`, `u_res`). For a nonempty subset of valid labels on such a window,
+`isIso_u_faces` makes this map an isomorphism on hits.
+
+In `FiniteClosedComparisonExamples`, `tripod` has three edges (`armVertices`) with
+a common center at height 0 and tips at 1. On its realization `X`, `f` extends
+`height` affinely and `F` is the constant rational sheaf. The arms `A` indexed by `J`
+form a closed cover (`arms_closed`, `cover`) adapted to every open window `O l = (l,2)`
+(`adapted_window`). On `(-1,2) ⊇ (0,2) ⊇ (1,2)` (`nested`),
+the center drops out first (`triple_hit`, `triple_miss`), then the tips
+(`arm_hit`, `endpoint_miss`). The scalar isomorphisms `triple_scalar` and `arm_scalar`
+give nonzero generators killed by these restrictions (`triple_restrict`,
+`arm_restrict`). The degree-two cochain map has a nonzero kernel when the center drops out
+(`triple_cochain_loss`). The two restriction laws hold on surviving pieces
+(`surviving_scalar_compatibility`). The comparison square `window_square` holds
+for every nested pair of windows `(l,2)` in every natural degree.
+
 For a ring `k`, `closedFace K A` consists of points supported on the face `A`.
 `range_closedFaceHeight` identifies its affine height range with the closed interval
 between the minimum and maximum height on that face.
@@ -9110,6 +9179,24 @@ object. The isomorphism `projectedIsoB` to the bounded height image `heightB` ma
 to `projectedIso` under `boundedToPlus` (`mapIso_projectedIsoB`). Over a field,
 `projectedConstructible` gives constructible cohomology for the sorted distinct values
 of all projected vertex labels.
+
+Over a field of coefficients `k`, `projectedMatching k K p L q u` is the graded matching
+distance in the Euclidean unit direction `u` for planar placements `p` and `q` on the
+finite complexes `K` and `L`. The complexes may have different vertex types. The
+matching uses each object's own sorted distinct projected heights and degrees from
+zero through its own face count minus one. Each interval occurrence contributes
+separately, and the distance takes values in `ℝ≥0∞`.
+`projectedIsometryB` and `projectedIsometry` identify it with the band distance of the
+iterated derived direct images in the bounded and bounded-below categories, respectively.
+
+In `TDA.Sheaf.PLProjectedIsometryExamples`, `point_verticalEdge` computes vertical
+distance one between the origin and the edge from `(0, 0)` to `(0, 1)`.
+`isolatedPoints_point` gives infinite distance between two coincident isolated
+vertices and one vertex at the origin. `triangleBoundary_varying_constant` computes
+distance one between triangle boundaries with vertical heights `0, 1, 2` and
+constant height `1`. `point_constantTriangleBoundary` gives infinite distance
+between a point and a triangle boundary at constant height `1`, with isomorphic
+degree-zero cohomology sheaves.
 
 In `TDA.Sheaf.TriangleBarcodeExamples`, `height t` assigns the vertex heights
 `t`, `t + 1`, and `t + 2` to `RealizationExamples.triangleBoundary`. Over a field,

@@ -92,6 +92,40 @@ cross-version compatibility promise.
   (`stalkEquiv_delta`, `exact_st`, `exact_aug`). Rational interval examples test the
   signs at a triple intersection and the loss of a label at an endpoint.
 
+- `projectedMatching` compares the graded barcodes of two finite planar PL maps
+  projected onto a Euclidean unit direction over a field. It uses each complex's own
+  breakpoints and degree range. `projectedIsometryB` and `projectedIsometry` give the
+  band distance of the bounded and bounded-below projected images. The theorems
+  `point_verticalEdge`, `isolatedPoints_point`, `triangleBoundary_varying_constant`
+  and `point_constantTriangleBoundary` compute examples with different grids,
+  coincident isolated vertices and adjacent cohomological degrees.
+
+- `positiveAcyclic` and `acyclicClass_positive` give the acyclic class for a left exact
+  additive functor with enough injectives in the source. For complexes in natural
+  degrees, `mapNat`, `extendPlus`, `modelHomologyIso` and `modelHomologyIso_naturality`
+  relate termwise application to cohomology after extension by zero and localization.
+  `directImageRestrictionIso` compares constant coefficients on a closed subspace
+  under a composite direct image. Over a field, `coeffIso` and `pieceUnit` give scalar
+  sections compatible with restrictions of real windows and of subspaces
+  (`pieceUnit_comp_res`, `pieceUnit_comp_piece`).
+
+- For a finite closed cover, `FiniteClosedResolution.compare` identifies the cohomology
+  of derived sections of the derived direct image on an adapted real window with the
+  cohomology of the section complex `B` in natural degrees. The comparison respects
+  restriction (`compare_res`). Closed faces under an affine height satisfy this
+  hypothesis on order-connected opens over a field (`locus_faces`, `adapted_faces`).
+  On nonempty label sets the scalar map identifies coefficients on hits
+  (`hit_faces_iff`, `isIso_u_faces`), respects both restrictions (`u_face`, `u_res`)
+  and lands in zero on misses (`isZero_sections_of_miss`).
+
+- The three arms form an adapted closed cover (`arms_closed`, `cover`, `adapted_window`).
+  The theorems `nested`, `triple_hit`, `triple_miss`, `arm_hit`
+  and `endpoint_miss` test the windows `(-1,2) ⊇ (0,2) ⊇ (1,2)`. The rational scalar
+  maps (`triple_scalar`, `arm_scalar`) witness loss of the center and tips
+  (`triple_restrict`, `arm_restrict`). The first restriction on degree-two cochains has a
+  nonzero kernel (`triple_cochain_loss`). The examples check both scalar restrictions
+  (`surviving_scalar_compatibility`) and the derived comparison (`window_square`).
+
 - `AlternatingDiagram.PathData.rank` computes the limit-to-colimit rank on any nonempty
   closed subinterval of a small F₂ matrix diagram with arbitrary arrow orientations.
   `rank_correct` applies to any limiting cone and colimiting cocone. `rankAt` accepts a
@@ -102,6 +136,16 @@ cross-version compatibility promise.
   `KernelQuotient.rank_eq` gives the block formula over a field (`rank_add`, `rank_le`).
   The F₂ computation transports rank to coordinates and bounds the subtracted terms
   (`execRank_eq`, `execRank_matrixOf`, `matrix_rank_add`, `diagonal_le`).
+- `AlternatingDiagram.Recovery.recover` lists the bars of small F₂ matrix diagrams for
+  any path orientation, with multiset equality to the library barcode (`recover_ok`).
+  The limit-to-colimit rank counts covering occurrences (`rho_ok`). Four neighbouring
+  ranks give each multiplicity as a nonnegative integer (`delta_ok`, `delta_nonneg`).
+  The proof uses additivity over direct sums (`crossRank_biproduct`, `crossRank_biprod`)
+  and the single-bar calculation (`crossRank_of_split`, `crossRank_interval`).
+  `crossRank_eq_countP` and `rho_eq_crossRank` connect the comparison to the executable
+  rank table (`rankTable_apply`). `twice_recovery` checks two copies on one vertex.
+  On `0 ← 1 → 2` with two full bars and one singleton at each end, the full rank is two
+  (`span_ranks`, `span_no_path`, `span_multiplicities`, `span_recovery`).
 
 - `RationalPLNerve` indexes the maximal faces of a rational PL input once across all windows.
   `facets_nodup` and `mem_facets` characterize the list. For valid identifiers,
