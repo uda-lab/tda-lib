@@ -3233,3 +3233,11 @@ import TDA
 #print axioms TDA.Sheaf.FiniteClosedResolutionExamples.resolves
 #print axioms TDA.Sheaf.FiniteClosedResolution.isZero_term
 #print axioms TDA.Sheaf.FiniteClosedResolution.finiteSimplexFaces
+#print axioms TDA.Sheaf.NormedBand.projectBand_incl
+#print axioms TDA.Sheaf.NormedBand.projectionComparison_transport
+#print axioms TDA.Sheaf.NormedBand.bandMate_injective
+#print axioms TDA.Sheaf.NormedBand.comparison_restr
+#print axioms TDA.Sheaf.NormedBand.comparison_zero
+#print axioms TDA.Sheaf.NormedBand.comparison_aug
+#print axioms TDA.Sheaf.NormedBand.projectionComparison_point_ne_zero
+#print axioms TDA.Sheaf.NormedBand.projectionComparison_ne_zero

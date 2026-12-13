@@ -8534,6 +8534,27 @@ vector in a real inner product space. Over a field, `projectionPointIso` identif
 successive derived direct images of the degree-zero constant sheaf on a point along
 `ptOf x` and ℓ with the skyscraper at ℓ x.
 
+In `TDA.Sheaf.NormedBandProjectionRestriction`, `projectionComparison_transport` gives the
+two-counit equation above with the mate expanded using `bandMate_eq`. For any j,
+`bandMate_injective` recovers d from its mate when
+`P.map ((corrRestr k j (p E r) (q E r)).app F)` is a monomorphism.
+
+Write `c r = projectionComparison k ℓ h r`. For `hrs : r ≤ s`, `projectBand_incl` commutes
+projection with inclusion and `comparison_restr` gives the corresponding component equation
+
+```lean
+(c s).app F ≫ P.map ((restr k E hrs).app F) =
+  (restr k ℝ hrs).app (P.obj F) ≫ (c r).app F
+```
+
+At zero, `comparison_zero` identifies `(c 0).app F ≫ P.map ((T0Iso k E).hom.app F)`
+with `(T0Iso k ℝ).hom.app (P.obj F)`. For `hr : 0 ≤ r`, `comparison_aug` identifies
+`(c r).app F ≫ P.map ((aug k E hr).app F)` with `(aug k ℝ hr).app (P.obj F)`.
+Over a field, use one family of derived categories on all subspaces of ℝ × ℝ for both
+presentations of the real band. The component at the direct image of the degree-zero
+constant sheaf along `ptOf x` is nonzero for every such r
+(`projectionComparison_point_ne_zero`), so `c r ≠ 0` (`projectionComparison_ne_zero`).
+
 ### Direct images with proper support on a common closed subspace
 
 Let `i : S ⟶ X` be a closed embedding and let every cohomology sheaf of `F : D⁺(X; k)`

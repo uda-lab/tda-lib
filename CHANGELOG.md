@@ -50,6 +50,14 @@ cross-version compatibility promise.
   direct image along ℓ to derived direct image after the band functor on E. It acts on
   bounded-below complexes of sheaves over any ring. Its transpose is computed along
   every map into the source band and characterizes the comparison on the whole band.
+- For a 1-Lipschitz map from a normed additive commutative group to ℝ, `projectBand_incl`
+  commutes projection with inclusion. Over a ring, `projectionComparison_transport` computes
+  the comparison against the transported counits, and `bandMate_injective` detects equality
+  when the direct image of the restriction component is mono. The comparison commutes with
+  radius restrictions (`comparison_restr`), the units at zero (`comparison_zero`) and
+  augmentation (`comparison_aug`). Over a field, `projectionComparison_point_ne_zero` detects
+  a nonzero component on the direct image of the constant sheaf on a point at every
+  nonnegative radius (`projectionComparison_ne_zero`).
 - For any real radii `a` and `b`, `NormedBand.projectChain` applies a 1-Lipschitz map
   from a normed additive commutative group to ℝ to all three coordinates of a closed-band
   chain. The equations `projectChain_pr₁₂`, `projectChain_pr₂₃` and `projectChain_pr₁₃`
