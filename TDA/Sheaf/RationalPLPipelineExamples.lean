@@ -1,3 +1,4 @@
+import TDA.Persistence.Morse.MatchingSchedule
 import TDA.Sheaf.RationalPLPipeline
 import TDA.Sheaf.RationalPLPipelineCertificates
 import TDA.Sheaf.RationalPointProjectionExamples
@@ -14,6 +15,7 @@ set_option autoImplicit false
 
 namespace TDA.Sheaf.RationalPLPipeline
 
+open TDA.Persistence.Morse.MatchingInput (boundary_eq_coverIncidence)
 open TDA.Persistence.Reduction.FiniteInput AlternatingDiagram RealStratification
 open RationalPLStars RationalPointProjection RationalGraded RationalPLBarcode
 open RationalPLNerve (facets encode res F)
@@ -29,6 +31,15 @@ private def size (xs : Input) (d : ℕ) := (activeRepresentatives xs d 0).length
 
 private def rows (small large : Input) (d : ℕ) : List (List F) :=
   List.ofFn fun i => List.ofFn fun j => (res small large d).getD 0 i j
+
+private theorem rows_eq (xs ys : Input) (d : ℕ) :
+    rows xs ys d =
+      List.ofFn fun i : Fin (size xs d) => List.ofFn fun j : Fin (size ys d) =>
+        match runHomologyMap xs ys d 0 0 id with
+        | none => (0 : F)
+        | some rs => ((rs[j.val]?).bind fun r => r[i.val]?).getD 0 := by
+  unfold rows res
+  cases runHomologyMap xs ys d 0 0 id <;> rfl
 
 private def readNerves (m : ℕ) (ns : List Input) (d : ℕ) :=
   let U := fun i : Fin (2 * m + 1) => ns[i.val]?.getD []
@@ -358,6 +369,160 @@ example : (run A B [x, y, g]).map (fun r => r.1.map fun t => pilotValue t.2.2.2)
       squaredDistance y diagonalCloud offDiagonalCloud,
       squaredDistance g diagonalCloud offDiagonalCloud] := by
   rw [run_clouds, x, y, g, fixture_horizontal, fixture_vertical, fixture_diagonal]
+  decide +kernel
+
+/-- The presentation with no vertex labels. -/
+def emptyPL : PL 0 := (Fin.elim0, [])
+
+theorem nerves_emptyPL : nerves emptyPL x = [[]] := by
+  decide +kernel
+
+theorem bars_emptyPL : bars emptyPL x = [] := by
+  have hf : List.range (facets emptyPL).length = [] := by decide +kernel
+  rw [assemble, hf]
+  rfl
+
+theorem run_emptyPL_emptyPL : run emptyPL emptyPL [x] = some ([(x, [], [], 0)], 0) := by
+  rw [run, ite_eq_right (by decide)]
+  simp only [List.map_cons, List.map_nil, row, bars_emptyPL]
+  simp only [Option.some.injEq, Prod.mk.injEq, List.cons.injEq, eq_self, true_and, and_true]
+  decide +kernel
+
+theorem run_no_directions : run emptyPL emptyPL [] = none := by
+  exact (invalid _ _ _).2 (by decide)
+
+theorem run_zero_direction : run emptyPL emptyPL [x, 0] = none := by
+  exact (invalid _ _ _).2 (by decide)
+
+/-- One isolated point at height one. -/
+def point : PL 1 := (fun _ => (1, 0), [])
+
+private theorem cuts_point : cuts point x = [1] := by decide +kernel
+
+theorem nerves_point : nerves point x = [[], [({0}, 0)], []] := by
+  decide +kernel
+
+theorem restrictions_point_0 : restrictions (stars point x 0) = ([0, 1, 0], [[], []]) := by
+  rw [read_stars, cuts_point, nerves_point]
+  decide +kernel
+
+theorem ranks_point_0 : ranks (stars point x 0) = [[0, 0, 0], [0, 1, 0], [0, 0, 0]] := by
+  refine ranks_of_restrictions _ [0, 1, 0] _ ?_ ?_
+  · rw [restrictions_point_0, cuts_point]
+    decide +kernel
+  · rw [cuts_point]
+    decide +kernel
+
+theorem bars_point : bars point x = [(.icc 1 1 le_rfl, 0)] := by
+  have hf : List.range (facets point).length = [0] := by decide +kernel
+  rw [assemble, hf]
+  simp only [List.flatMap_cons, List.flatMap_nil, ranks_point_0, cuts_point]
+  decide +kernel
+
+/-- Two coincident vertices with distinct labels and no edges. -/
+def doublePoint : PL 2 := (fun _ => (1, 0), [])
+
+private theorem cuts_doublePoint : cuts doublePoint x = [1] := by decide +kernel
+
+theorem nerves_doublePoint : nerves doublePoint x = [[], [({0}, 0), ({1}, 0)], []] := by
+  decide +kernel
+
+theorem restrictions_doublePoint_0 :
+    restrictions (stars doublePoint x 0) = ([0, 2, 0], [[], []]) := by
+  rw [read_stars, cuts_doublePoint, nerves_doublePoint]
+  decide +kernel
+
+theorem ranks_doublePoint_0 :
+    ranks (stars doublePoint x 0) = [[0, 0, 0], [0, 2, 0], [0, 0, 0]] := by
+  refine ranks_of_restrictions _ [0, 2, 0] _ ?_ ?_
+  · rw [restrictions_doublePoint_0, cuts_doublePoint]
+    decide +kernel
+  · rw [cuts_doublePoint]
+    decide +kernel
+
+theorem restrictions_doublePoint_1 :
+    restrictions (stars doublePoint x 1) = ([0, 0, 0], [[], []]) := by
+  rw [read_stars, cuts_doublePoint, nerves_doublePoint]
+  decide +kernel
+
+theorem ranks_doublePoint_1 :
+    ranks (stars doublePoint x 1) = [[0, 0, 0], [0, 0, 0], [0, 0, 0]] := by
+  refine ranks_of_restrictions _ [0, 0, 0] _ ?_ ?_
+  · rw [restrictions_doublePoint_1, cuts_doublePoint]
+    decide +kernel
+  · rw [cuts_doublePoint]
+    decide +kernel
+
+theorem bars_doublePoint : bars doublePoint x = [(.icc 1 1 le_rfl, 0), (.icc 1 1 le_rfl, 0)] := by
+  have hf : List.range (facets doublePoint).length = [0, 1] := by decide +kernel
+  rw [assemble, hf]
+  simp only [List.flatMap_cons, List.flatMap_nil, ranks_doublePoint_0,
+    ranks_doublePoint_1, cuts_doublePoint]
+  decide +kernel
+
+theorem run_point_doublePoint :
+    run point doublePoint [x] = some
+      ([(x, [(.icc 1 1 le_rfl, 0)], [(.icc 1 1 le_rfl, 0), (.icc 1 1 le_rfl, 0)], ⊤)], ⊤) := by
+  have h : best [(.icc 1 1 le_rfl, 0)]
+      [(.icc 1 1 le_rfl, 0), (.icc 1 1 le_rfl, 0)] = ⊤ := by decide +kernel
+  rw [run, ite_eq_right (by decide)]
+  simp only [List.map_cons, List.map_nil, row, bars_point, bars_doublePoint, h]
+  simp only [Option.some.injEq, Prod.mk.injEq, List.cons.injEq, eq_self, true_and, and_true]
+  decide +kernel
+
+/-- The two-edge path with a plateau at height two. -/
+def Q : PL 3 := (![(0, 0), (2, 0), (2, 0)], [{0, 1}, {1, 2}])
+
+private theorem cuts_Q : cuts Q x = [0, 2] := by decide +kernel
+
+theorem nerves_Q :
+    nerves Q x =
+      [[],
+       [({0}, 0)],
+       [({0}, 0)],
+       [({0}, 0), ({1}, 0), ({0, 1}, 0)],
+       []] := by
+  decide +kernel
+
+theorem restrictions_Q_0 :
+    restrictions (stars Q x 0) = ([0, 1, 1, 1, 0], [[], [[1]], [[1]], []]) := by
+  rw [read_stars, cuts_Q, nerves_Q]
+  simp only [readNerves, rows_eq, size, runHomologyMap, homologyMapRows_eq_map,
+    normalCoordinateVector, activeRepresentatives, representedOccurrences,
+    pairedRepresentative, pairedVector, change,
+    essentialIndices, pivotPairs, reduced, trace, boundary_eq_coverIncidence]
+  decide +kernel
+
+theorem ranks_Q_0 :
+    ranks (stars Q x 0) =
+      [[0, 0, 0, 0, 0], [0, 1, 1, 1, 0], [0, 0, 1, 1, 0], [0, 0, 0, 1, 0], [0, 0, 0, 0, 0]] := by
+  refine ranks_of_restrictions _ [0, 1, 1, 1, 0] _ ?_ ?_
+  · rw [restrictions_Q_0, cuts_Q]
+    decide +kernel
+  · rw [cuts_Q]
+    decide +kernel
+
+theorem restrictions_Q_1 : restrictions (stars Q x 1) = ([0, 0, 0, 0, 0], [[], [], [], []]) := by
+  rw [read_stars, cuts_Q, nerves_Q]
+  simp only [readNerves, rows_eq, size, runHomologyMap, homologyMapRows_eq_map,
+    normalCoordinateVector, activeRepresentatives, representedOccurrences,
+    pairedRepresentative, pairedVector, change,
+    essentialIndices, pivotPairs, reduced, trace, boundary_eq_coverIncidence]
+  decide +kernel
+
+theorem ranks_Q_1 :
+    ranks (stars Q x 1) =
+      [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]] := by
+  refine ranks_of_restrictions _ [0, 0, 0, 0, 0] _ ?_ ?_
+  · rw [restrictions_Q_1, cuts_Q]
+    decide +kernel
+  · rw [cuts_Q]
+    decide +kernel
+
+theorem bars_Q : bars Q x = [(.icc 0 2 (by decide), 0)] := by
+  have hf : List.range (facets Q).length = [0, 1] := by decide +kernel
+  rw [assemble, hf]
+  simp only [List.flatMap_cons, List.flatMap_nil, ranks_Q_0, ranks_Q_1, cuts_Q]
   decide +kernel
 
 end TDA.Sheaf.RationalPLPipeline
