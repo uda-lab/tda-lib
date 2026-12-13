@@ -28,6 +28,9 @@ cross-version compatibility promise.
   `monotone_sortedHeight`. The cost laws are `maxGap_le_iff`, `maxGap_nonneg` and
   `maxGap_eq_zero_or_exists`. The sorted pairing is optimal by `maxGap_sorted_le` and
   `sortedHeight_maxGap_isLeast`.
+- `directionNorm_pos` gives positivity of the Euclidean norm of a nonzero rational
+  covector. `cast_dot_eq_inner` identifies the cast rational dot product with the
+  Euclidean inner product of the cast covector and point.
 - `unitDirection_norm` and `multiset_ofFn_unitHeight` certify the real unit projections.
   `matchingDistance_unitHeight`, `matchingDistance_unitHeight_card_ne` and
   `squaredDistance_finite_iff` give the correspondence with graded matching of degree-zero

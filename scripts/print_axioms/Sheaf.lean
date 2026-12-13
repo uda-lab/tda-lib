@@ -3353,3 +3353,5 @@ import TDA
 #print axioms TDA.Sheaf.RationalPLNerve.transport_incl
 #print axioms TDA.Sheaf.RationalPLNerve.coords_res
 #print axioms TDA.Sheaf.RationalPLNerve.coords_res_comp
+#print axioms TDA.Sheaf.RationalPointProjection.directionNorm_pos
+#print axioms TDA.Sheaf.RationalPointProjection.cast_dot_eq_inner

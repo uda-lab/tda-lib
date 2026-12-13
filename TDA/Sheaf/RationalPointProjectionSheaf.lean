@@ -22,7 +22,8 @@ namespace TDA.Sheaf.RationalPointProjection
 open TDA.Filtration.RationalAlpha
   (Plane castPoint castPoint_apply_zero castPoint_apply_one sqDist distSq_cast)
 
-private theorem directionNorm_pos {v : Pt} (hv : v ≠ 0) :
+/-- The Euclidean norm of a nonzero rational covector is positive. -/
+theorem directionNorm_pos {v : Pt} (hv : v ≠ 0) :
     0 < Real.sqrt (directionSq v : ℝ) :=
   Real.sqrt_pos.2 (by exact_mod_cast directionSq_pos hv)
 
@@ -47,7 +48,9 @@ theorem unitDirection_norm {v : Pt} (hv : v ≠ 0) : ‖unitDirection v‖ = 1 :
 def unitHeight (v : Pt) (A : PointCloud) (i : Fin A.card) : ℝ :=
   (sortedHeight v A i : ℝ) / Real.sqrt (directionSq v : ℝ)
 
-private theorem cast_dot_eq_inner (v p : Pt) :
+/-- The cast of the rational dot product equals the Euclidean inner product of the cast
+covector and point. -/
+theorem cast_dot_eq_inner (v p : Pt) :
     (dot v p : ℝ) = ⟪castPoint v, castPoint p⟫_ℝ := by
   simp [dot, PiLp.inner_apply, Fin.sum_univ_two, castPoint_apply_zero,
     castPoint_apply_one, mul_comm]

@@ -8700,6 +8700,10 @@ and `maxGap_eq_zero_or_exists` gives attainment at a pair when the cost is posit
 sorted pairing. `sortedHeight_maxGap_isLeast` gives the resulting minimum for projected
 clouds.
 
+`directionNorm_pos` gives positivity of `Real.sqrt (directionSq v : ℝ)` for a nonzero
+rational covector. `cast_dot_eq_inner` identifies the cast rational dot product with
+the Euclidean inner product of the cast covector and point.
+
 `unitDirection_norm` gives the unit norm for a nonzero covector, and
 `multiset_ofFn_unitHeight` identifies the real unit heights with inner-product projections.
 Over a field, `matchingDistance_unitHeight` identifies the graded matching distance
