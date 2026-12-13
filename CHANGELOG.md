@@ -8,6 +8,17 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `RationalGraded.dropCost` and `pair` compute exact rational charges with infinity for
+  nonempty interval endpoint data and integer degrees. `dropCost_nonneg` and `pair_nonneg`
+  give nonnegativity. At a common positive real scale, `drop_ok` and `pair_ok` identify
+  the charges with the real band interval costs. The interpretation preserves infinity in
+  both directions (`scale_eq_top_iff`), preserves zero (`scale_zero`), and is monotone
+  at positive scales (`scale_mono`).
+- `RationalGraded.best` computes the exact minimum of the maximum charge over partial
+  matchings of two lists of bar occurrences. `score_le_iff` characterizes a score bound
+  using paired and unmatched positions on both sides. `best_optimal` gives attainment
+  and a lower bound for every legal matching, and `best_nonneg` gives nonnegativity.
+
 - `RationalPointProjection.squaredDistance` computes the exact squared distance between
   rational planar point multisets in the Euclidean unit direction. `squaredDistance_zero`
   rejects zero covectors, `squaredDistance_of_card_ne` gives infinity for unequal
@@ -186,6 +197,12 @@ cross-version compatibility promise.
   its swapped row lookup, and `res_correct` identifies its action on the dual bases.
   `nested_run` and `nested_res` certify success for nested rational PL windows at
   positive scale. `res_comp` and `res_id` give composition and identity.
+
+- `RationalPLNerve.coord` identifies the natural-degree cohomology of derived
+  sections of the scaled height image of the constant F₂ sheaf on each rational
+  window at positive scale with the dual coordinates of its computed homology
+  basis. The squares `coords_res` and `coords_res_comp` identify derived
+  restriction and composition with the returned matrices and their product.
 
 - Over a field, a 1-Lipschitz map from a finite-dimensional real normed space to ℝ
   transports a closed-ball convolution witness between bounded-below objects to an
