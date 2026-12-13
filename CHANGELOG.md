@@ -55,6 +55,13 @@ cross-version compatibility promise.
   chain. The equations `projectChain_pr₁₂`, `projectChain_pr₂₃` and `projectChain_pr₁₃`
   identify the three pair projections with the corresponding band maps at `a`, `b`
   and `a + b`.
+- For a finite planar PL map and a Euclidean unit direction, `planeMap_comp` identifies
+  the scalar projection with the affine height of the projected vertices. Over a ring,
+  `projectedIso` compares the iterated derived direct image of constant coefficients
+  with the height image. `projectedAmplitude` bounds its degrees by zero and the face
+  count minus one. The bounded comparison `projectedIsoB` recovers `projectedIso` under
+  inclusion (`mapIso_projectedIsoB`). Over a field, `projectedConstructible` gives
+  constructible cohomology on the sorted distinct projected vertex heights.
 
 - `AlternatingDiagram.PathData.rank` computes the limit-to-colimit rank on any nonempty
   closed subinterval of a small F₂ matrix diagram with arbitrary arrow orientations.

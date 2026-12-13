@@ -3201,3 +3201,7 @@ import TDA
 #print axioms TDA.Sheaf.RationalPLStars.scale_Ω_le_iff
 #print axioms TDA.Sheaf.RationalPLStars.realizationHeight_opensMap_Ω
 #print axioms TDA.Sheaf.RationalPLStars.scaleDerivedSectionsIso_restrict
+#print axioms TDA.Sheaf.BandConvolution.planeMap_comp
+#print axioms TDA.Sheaf.BandConvolution.projectedAmplitude
+#print axioms TDA.Sheaf.BandConvolution.mapIso_projectedIsoB
+#print axioms TDA.Sheaf.BandConvolution.projectedConstructible
