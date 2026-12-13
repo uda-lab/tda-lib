@@ -50,11 +50,23 @@ cross-version compatibility promise.
   direct image along ℓ to derived direct image after the band functor on E. It acts on
   bounded-below complexes of sheaves over any ring. Its transpose is computed along
   every map into the source band and characterizes the comparison on the whole band.
+- For a 1-Lipschitz map from a normed additive commutative group to ℝ, `projectBand_incl`
+  commutes projection with inclusion. Over a ring, `projectionComparison_transport` computes
+  the comparison against the transported counits, and `bandMate_injective` detects equality
+  when the direct image of the restriction component is mono. The comparison commutes with
+  radius restrictions (`comparison_restr`), the units at zero (`comparison_zero`) and
+  augmentation (`comparison_aug`). Over a field, `projectionComparison_point_ne_zero` detects
+  a nonzero component on the direct image of the constant sheaf on a point at every
+  nonnegative radius (`projectionComparison_ne_zero`).
 - For any real radii `a` and `b`, `NormedBand.projectChain` applies a 1-Lipschitz map
   from a normed additive commutative group to ℝ to all three coordinates of a closed-band
   chain. The equations `projectChain_pr₁₂`, `projectChain_pr₂₃` and `projectChain_pr₁₃`
   identify the three pair projections with the corresponding band maps at `a`, `b`
   and `a + b`.
+- For a 1-Lipschitz map from a finite-dimensional real normed space to ℝ and nonnegative
+  radii a and b, `NormedBand.comparison_transposes` equates the transposes of
+  `successive` and `total` on the two-step band chain. These compare bounded-below
+  derived direct images over any ring at a then b, or at a + b after composing real bands.
 - For a finite planar PL map and a Euclidean unit direction, `planeMap_comp` identifies
   the scalar projection with the affine height of the projected vertices. Over a ring,
   `projectedIso` compares the iterated derived direct image of constant coefficients
@@ -105,6 +117,17 @@ cross-version compatibility promise.
   `KernelQuotient.rank_eq` gives the block formula over a field (`rank_add`, `rank_le`).
   The F₂ computation transports rank to coordinates and bounds the subtracted terms
   (`execRank_eq`, `execRank_matrixOf`, `matrix_rank_add`, `diagonal_le`).
+
+- `RationalPLNerve` indexes the maximal faces of a rational PL input once across all windows.
+  `facets_nodup` and `mem_facets` characterize the list. For valid identifiers,
+  `τ_mem_facets` and `facet_mem` give list and complex membership. The theorem `facet_cover`
+  gives coverage of the realization. `locus_eq`, `mem_N` and `simplex_iff`
+  describe the common closed-face locus, nerve membership and the vertex-height interval test.
+  The exact rational oracle `encode` enumerates nerve faces in grade zero. At positive real scale,
+  `meets_iff` verifies the clipping test and `encode_ok` identifies the valid input's grade-zero
+  sublevel with the nerve. `ord_Ω` gives order-connectedness of scaled windows. For nested opens,
+  `incl` gives nerve inclusion and `nested_vertexMapInput` validates the identity on labels
+  for the encodings.
 
 ## v0.6.0
 

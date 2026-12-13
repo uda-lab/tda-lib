@@ -8534,6 +8534,43 @@ vector in a real inner product space. Over a field, `projectionPointIso` identif
 successive derived direct images of the degree-zero constant sheaf on a point along
 `ptOf x` and ℓ with the skyscraper at ℓ x.
 
+In `TDA.Sheaf.NormedBandProjectionRestriction`, `projectionComparison_transport` gives the
+two-counit equation above with the mate expanded using `bandMate_eq`. For any j,
+`bandMate_injective` recovers d from its mate when
+`P.map ((corrRestr k j (p E r) (q E r)).app F)` is a monomorphism.
+
+Write `c r = projectionComparison k ℓ h r`. For `hrs : r ≤ s`, `projectBand_incl` commutes
+projection with inclusion and `comparison_restr` gives the corresponding component equation
+
+```lean
+(c s).app F ≫ P.map ((restr k E hrs).app F) =
+  (restr k ℝ hrs).app (P.obj F) ≫ (c r).app F
+```
+
+At zero, `comparison_zero` identifies `(c 0).app F ≫ P.map ((T0Iso k E).hom.app F)`
+with `(T0Iso k ℝ).hom.app (P.obj F)`. For `hr : 0 ≤ r`, `comparison_aug` identifies
+`(c r).app F ≫ P.map ((aug k E hr).app F)` with `(aug k ℝ hr).app (P.obj F)`.
+Over a field, use one family of derived categories on all subspaces of ℝ × ℝ for both
+presentations of the real band. The component at the direct image of the degree-zero
+constant sheaf along `ptOf x` is nonzero for every such r
+(`projectionComparison_point_ne_zero`), so `c r ≠ 0` (`projectionComparison_ne_zero`).
+
+### Transposes on a two-step band chain
+
+In `TDA.Sheaf.NormedBandProjectionTransposes`, let `E` be a finite-dimensional real normed
+space, `ℓ : space E ⟶ space ℝ` a 1-Lipschitz map and `k : Type` a ring. Write
+`P = pushforwardPlus k ℓ`, `U r = T k ℝ r` and `V r = T k E r` on bounded-below derived
+categories of sheaves of k-modules. For `ha : 0 ≤ a` and `hb : 0 ≤ b`, both
+`NormedBand.successive k ℓ h ha hb` and `NormedBand.total k ℓ h ha hb` have type
+`P ⋙ (U a ⋙ U b) ⟶ V (a + b) ⋙ P`, where h witnesses the distance bound.
+The first applies `projectionComparison` at a under the outer functor `U b`, then at b,
+and uses `TComp` on E. The second uses `TComp` on ℝ before comparing at a + b.
+
+For every input F on E, `NormedBand.comparison_transposes` equates their `bandMate`
+components at `i = pr₁₃ E a b` on `Z E a b`. Both arrows go from the pullback of
+`(U b).obj ((U a).obj (P.obj F))` along `(i ≫ q E (a + b)) ≫ ℓ` to the pullback of F
+along `i ≫ p E (a + b)`.
+
 ### Direct images with proper support on a common closed subspace
 
 Let `i : S ⟶ X` be a closed embedding and let every cohomology sheaf of `F : D⁺(X; k)`
@@ -9127,6 +9164,32 @@ preimage sets and opens in the realization. Over a ring, `scaleDerivedSectionsIs
 compares derived sections of the respective bounded-below direct images on corresponding
 windows. For nested windows, `scaleDerivedSectionsIso_restrict` gives the commuting square
 with their derived restrictions.
+
+### Exact nerves of rational PL windows
+
+For a labelled rational planar input `X`, `RationalPLNerve.facets X` lists the distinct
+maximal faces of `RationalPLStars.K X`. The theorems `facets_nodup` and `mem_facets`
+characterize this list. The identifier set `J X` and face lookup `τ X` are shared across
+all windows. The lookup is empty off `J X`. For identifiers in `J X`, `τ_mem_facets` gives
+list membership and `facet_mem` gives complex membership. The theorem `facet_cover`
+gives the closed-face cover of the realization.
+
+For a rational covector `v`, real scale `a` and real open `U`, `N X v a U` is the
+nerve of the closed faces `A X i` clipped by the affine height preimage of `U`. The theorem
+`mem_N` uses `hit`, the nonemptiness of the clipped common locus, for a nonempty set of
+valid identifiers. The theorem `locus_eq` identifies the uncut common locus with the
+closed face on the common vertex set. The theorem `simplex_iff` tests that this vertex
+set is nonempty and that its closed interval of scaled vertex heights meets `U`.
+The theorem `incl` gives the inclusion on the same labels for nested real opens.
+
+For a rational window `W`, `encode X v W` enumerates all nonempty subsets of the facet
+identifiers by size and retains exactly the clipped nerve faces, each in grade zero.
+The test `meets` uses strict rational bounds. At every positive scale `a`, `meets_iff`
+identifies the test on a common face with `hit` on `Ω a W`, and `encode_ok` gives reducer
+validity and equality of the grade-zero sublevel with `N X v a (Ω a W)`.
+The theorem `ord_Ω` gives order-connectedness of the scaled open. For nested scaled
+opens, `nested_vertexMapInput` verifies the identity vertex function between the two
+encodings in grade zero.
 
 ## Finite graded matching for band convolution
 
