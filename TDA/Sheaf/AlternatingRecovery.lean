@@ -333,11 +333,8 @@ def recover (A : PathData o) : List (FiniteInterval (n + 1)) :=
 private theorem count_blocks {α : Type} [DecidableEq α] (x : α) {m : ℕ}
     (f : Fin m → List α) :
     ((List.ofFn f).flatten : Multiset α).count x = ∑ k, (f k : Multiset α).count x := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    simp only [List.ofFn_succ, List.flatten_cons, ← Multiset.coe_add, Multiset.count_add,
-      ih, Fin.sum_univ_succ]
+  simp only [Multiset.coe_count, List.count_flatten, List.map_ofFn,
+    List.sum_ofFn, Function.comp_apply]
 
 private theorem count_table (R : ImageRankTable (n + 1)) (J : FiniteInterval (n + 1)) :
     (imageBarcodeOfTable R : Multiset _).count J =

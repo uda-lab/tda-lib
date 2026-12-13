@@ -52,6 +52,10 @@ cross-version compatibility promise.
   any path orientation, with multiset equality to the library barcode (`recover_ok`).
   The limit-to-colimit rank counts covering occurrences (`rho_ok`). Four neighbouring
   ranks give each multiplicity as a nonnegative integer (`delta_ok`, `delta_nonneg`).
+  The proof uses additivity over direct sums (`crossRank_biproduct`, `crossRank_biprod`)
+  and the single-bar calculation (`crossRank_of_split`, `crossRank_interval`).
+  `crossRank_eq_countP` and `rho_eq_crossRank` connect the comparison to the executable
+  rank table (`rankTable_apply`). `twice_recovery` checks two copies on one vertex.
   On `0 ← 1 → 2` with two full bars and one singleton at each end, the full rank is two
   (`span_ranks`, `span_no_path`, `span_multiplicities`, `span_recovery`).
 

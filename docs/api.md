@@ -6027,6 +6027,10 @@ multiset) is the iterated biproduct.
   and vanishes outside the triangle. The result equals the interval multiplicity
   (`delta_ok`, `delta_nonneg`). The list `recover A`, ordered by birth then death, gives
   exactly `barcode A.model` as a multiset (`recover_ok`).
+  `AlternatingRecoveryExamples` checks two identical bars on one vertex (`twice_recovery`).
+  On the span `0 ← 1 → 2`, `span_no_path` proves that neither endpoint reaches the other,
+  although the comparison has rank two. `span_ranks`, `span_multiplicities` and `span_recovery`
+  verify the six ranks, selected signed counts and the full list of four occurrences.
 - `TDA.Sheaf.AlternatingReflection`: for a sink `p` (`IsSink`) and an orientation `o'`
   reversing exactly the arrows at `p` (`IsFlipAt`), `reflectSink o' hs hf` replaces the space
   at `p` by the kernel of the signed sum of the incoming maps (`sinkSum`, sign `+1` from the left
