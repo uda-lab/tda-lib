@@ -8531,6 +8531,19 @@ of sheaves of k-modules on E and any `hr : 0 ≤ r`, the function
 with `(c r).app F ≫ P.map w.hom` and `(c r).app G ≫ P.map w.inv`, respectively. Both
 round trips through the inverse real band composition give the augmentations at `r + r`.
 
+### Non-expansion of convolution distance under projection
+
+In `TDA.Sheaf.NormedBandProjectionDistance`, let `E` be a finite-dimensional real normed
+space, `k` a field, and `ℓ : space E ⟶ realLine` a 1-Lipschitz map with distance bound
+`h`. Write `P = pushforwardPlus k ℓ` for derived direct image along ℓ. For arbitrary
+bounded-below derived objects `F` and `G` of sheaves of k-modules on `E`,
+`NormedBand.project_admissible k ℓ h F G` includes the source closed-ball convolution
+witness radii in the real-line band witness radii of `P.obj F` and `P.obj G`.
+`NormedBand.distance_project_le k ℓ h F G` gives
+`BandConvolution.distance (P.obj F) (P.obj G) ≤ NormedBand.convolutionDistance k E F G`.
+The source distance is the extended infimum of the admissible radii, so the bound also
+holds for an empty radius set or an unattained infimum.
+
 ### Projection of a closed band to the real line
 
 In `TDA.Sheaf.NormedBandProjection` (namespace `TDA.Sheaf.NormedBand`), let `E : Type` be a
@@ -9372,6 +9385,29 @@ the complex equalities. For a smaller window `W` inside `U`, `coords_res` identi
 derived restriction in these coordinates with multiplication by the matrix returned by
 `res`. The theorem `coords_res_comp` gives the product for successive restrictions, with
 the matrix into the smallest window on the left.
+
+### Decorated graded barcodes of rational PL projections
+
+In `TDA.Sheaf.RationalPLBarcode`, `decorate p hp J` converts a nonempty index interval
+on the alternating path of a strictly increasing rational grid to `RationalGraded.QE`.
+Birth zero and death past the last stratum give infinite ends. Otherwise an odd birth
+includes the left cut and an even death includes the right cut. The two cuts can coincide
+for a closed singleton. At every positive real scale, `decorate_ok` identifies the support
+with the union of the live strata on the scaled grid.
+
+For a labelled rational PL input `X` and rational covector `v`, `stars X v d` uses the F₂
+restriction matrices of the open stars in natural degree `d`. The dimension at each star
+is the length of the active basis (`stars_dim`). On every arrow, `stars_mat` certifies that
+`res` returns the diagram matrix. At any positive scale `a`,
+`gridConstructible` gives constructibility of the bounded direct image of the constant F₂
+sheaf under `hReal X v a` on the grid `pReal X v a`. The theorem `stars_ok` identifies the
+recovered multiset with its degree-`d` index barcode.
+
+The list `bars X v` retains unscaled rational endpoints and repeated occurrences.
+The theorem `bars_degree` bounds every entry's degree between zero and the facet count
+minus one. The same bounds hold for the direct image by `facetAmplitude`, including
+the empty cover. For every integer degree `z` and `ha : 0 < a`, `bars_ok` identifies
+`supports a ha (bars X v) z` with `gradedBarcodeSets` of this direct image.
 
 ## Finite graded matching for band convolution
 

@@ -171,6 +171,7 @@ import TDA.Sheaf.NormedBandProjectionChain
 import TDA.Sheaf.NormedBandProjectionTransposes
 import TDA.Sheaf.NormedBandProjectionComposition
 import TDA.Sheaf.NormedBandProjectionWitness
+import TDA.Sheaf.NormedBandProjectionDistance
 import TDA.Sheaf.NormedBandProperSupport
 import TDA.Sheaf.NormedBandConvolution
 import TDA.Sheaf.NormedBandConvolutionSpecialization
@@ -195,4 +196,7 @@ import TDA.Sheaf.RationalPLCech
 import TDA.Sheaf.RationalGraded
 import TDA.Sheaf.RationalGradedCorrectness
 import TDA.Sheaf.RationalPLCoordinates
+import TDA.Sheaf.RationalPLStarComparison
+import TDA.Sheaf.RationalPLDecoration
+import TDA.Sheaf.RationalPLBarcode
 import TDA.Sheaf.PLProjectedDirectionMax
