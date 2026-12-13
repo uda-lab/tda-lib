@@ -3432,3 +3432,13 @@ import TDA
 #print axioms TDA.Sheaf.RationalPLPipeline.restrictions_D_0
 #print axioms TDA.Sheaf.RationalPLPipeline.ranks_D_0
 #print axioms TDA.Sheaf.RationalPLPipeline.bars_D
+#print axioms TDA.Sheaf.RationalPLPipeline.nerves_C
+#print axioms TDA.Sheaf.RationalPLPipeline.restrictions_C_0
+#print axioms TDA.Sheaf.RationalPLPipeline.ranks_C_0
+#print axioms TDA.Sheaf.RationalPLPipeline.restrictions_C_1
+#print axioms TDA.Sheaf.RationalPLPipeline.ranks_C_1
+#print axioms TDA.Sheaf.RationalPLPipeline.restrictions_C_2
+#print axioms TDA.Sheaf.RationalPLPipeline.ranks_C_2
+#print axioms TDA.Sheaf.RationalPLPipeline.bars_C
+#print axioms TDA.Sheaf.RationalPLPipeline.run_D_C
+#print axioms TDA.Sheaf.RationalPLPipeline.run_C_point

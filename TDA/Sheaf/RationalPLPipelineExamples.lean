@@ -564,4 +564,88 @@ theorem bars_D : bars D x = [(.icc 0 2 (by decide), 0)] := by
   simp only [List.flatMap_cons, List.flatMap_nil, ranks_D_0, cuts_D]
   decide +kernel
 
+/-- The triangle boundary at constant height one. -/
+def C : PL 3 := (fun _ => (1, 0), [{0, 1}, {1, 2}, {2, 0}])
+
+private theorem cuts_C : cuts C x = [1] := by decide +kernel
+
+theorem nerves_C :
+    nerves C x =
+      [[],
+       [({0}, 0), ({1}, 0), ({2}, 0), ({0, 1}, 0), ({0, 2}, 0), ({1, 2}, 0)],
+       []] := by
+  decide +kernel
+
+theorem restrictions_C_0 : restrictions (stars C x 0) = ([0, 1, 0], [[], []]) := by
+  rw [read_stars, cuts_C, nerves_C]
+  simp only [readNerves, rows_eq, size, runHomologyMap, homologyMapRows_eq_map,
+    normalCoordinateVector, activeRepresentatives, representedOccurrences,
+    pairedRepresentative, pairedVector, change,
+    essentialIndices, pivotPairs, reduced, trace, boundary_eq_coverIncidence]
+  decide +kernel
+
+theorem ranks_C_0 : ranks (stars C x 0) = [[0, 0, 0], [0, 1, 0], [0, 0, 0]] := by
+  refine ranks_of_restrictions _ [0, 1, 0] _ ?_ ?_
+  · rw [restrictions_C_0, cuts_C]
+    decide +kernel
+  · rw [cuts_C]
+    decide +kernel
+
+theorem restrictions_C_1 : restrictions (stars C x 1) = ([0, 1, 0], [[], []]) := by
+  rw [read_stars, cuts_C, nerves_C]
+  simp only [readNerves, rows_eq, size, runHomologyMap, homologyMapRows_eq_map,
+    normalCoordinateVector, activeRepresentatives, representedOccurrences,
+    pairedRepresentative, pairedVector, change,
+    essentialIndices, pivotPairs, reduced, trace, boundary_eq_coverIncidence]
+  decide +kernel
+
+theorem ranks_C_1 : ranks (stars C x 1) = [[0, 0, 0], [0, 1, 0], [0, 0, 0]] := by
+  refine ranks_of_restrictions _ [0, 1, 0] _ ?_ ?_
+  · rw [restrictions_C_1, cuts_C]
+    decide +kernel
+  · rw [cuts_C]
+    decide +kernel
+
+theorem restrictions_C_2 : restrictions (stars C x 2) = ([0, 0, 0], [[], []]) := by
+  rw [read_stars, cuts_C, nerves_C]
+  simp only [readNerves, rows_eq, size, runHomologyMap, homologyMapRows_eq_map,
+    normalCoordinateVector, activeRepresentatives, representedOccurrences,
+    pairedRepresentative, pairedVector, change,
+    essentialIndices, pivotPairs, reduced, trace, boundary_eq_coverIncidence]
+  decide +kernel
+
+theorem ranks_C_2 : ranks (stars C x 2) = [[0, 0, 0], [0, 0, 0], [0, 0, 0]] := by
+  refine ranks_of_restrictions _ [0, 0, 0] _ ?_ ?_
+  · rw [restrictions_C_2, cuts_C]
+    decide +kernel
+  · rw [cuts_C]
+    decide +kernel
+
+theorem bars_C : bars C x = [(.icc 1 1 le_rfl, 0), (.icc 1 1 le_rfl, 1)] := by
+  have hf : List.range (facets C).length = [0, 1, 2] := by decide +kernel
+  rw [assemble, hf]
+  simp only [List.flatMap_cons, List.flatMap_nil, ranks_C_0, ranks_C_1, ranks_C_2, cuts_C]
+  decide +kernel
+
+theorem run_D_C :
+    run D C [x] = some
+      ([(x, [(.icc 0 2 (by decide), 0)],
+          [(.icc 1 1 le_rfl, 0), (.icc 1 1 le_rfl, 1)], ⊤)], ⊤) := by
+  have h : best [(.icc 0 2 (by decide), 0)]
+      [(.icc 1 1 le_rfl, 0), (.icc 1 1 le_rfl, 1)] = ⊤ := by decide +kernel
+  rw [run, ite_eq_right (by decide)]
+  simp only [List.map_cons, List.map_nil, row, bars_D, bars_C, h]
+  simp only [Option.some.injEq, Prod.mk.injEq, List.cons.injEq, eq_self, true_and, and_true]
+  decide +kernel
+
+theorem run_C_point :
+    run C point [x] = some
+      ([(x, [(.icc 1 1 le_rfl, 0), (.icc 1 1 le_rfl, 1)], [(.icc 1 1 le_rfl, 0)], ⊤)], ⊤) := by
+  have h : best [(.icc 1 1 le_rfl, 0), (.icc 1 1 le_rfl, 1)]
+      [(.icc 1 1 le_rfl, 0)] = ⊤ := by decide +kernel
+  rw [run, ite_eq_right (by decide)]
+  simp only [List.map_cons, List.map_nil, row, bars_C, bars_point, h]
+  simp only [Option.some.injEq, Prod.mk.injEq, List.cons.injEq, eq_self, true_and, and_true]
+  decide +kernel
+
 end TDA.Sheaf.RationalPLPipeline
