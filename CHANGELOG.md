@@ -8,6 +8,13 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `RationalPLBarcode.bars` computes decorated graded bars of a rational PL projection
+  over F₂. The theorems `stars_dim` and `stars_mat` give the dimensions and successful
+  restrictions in the diagram. At every positive scale, `decorate_ok` identifies
+  supports with unions of strata, `stars_ok` identifies the direct image barcode,
+  and `bars_ok` gives its support multiset in every integer degree. The theorems
+  `gridConstructible`, `facetAmplitude` and `bars_degree` give the grid and degree bounds.
+
 - `RationalGraded.dropCost` and `pair` compute exact rational charges with infinity for
   nonempty interval endpoint data and integer degrees. `dropCost_nonneg` and `pair_nonneg`
   give nonnegativity. At a common positive real scale, `drop_ok` and `pair_ok` identify
@@ -65,6 +72,12 @@ cross-version compatibility promise.
   complexes of sheaves over a ring to their derived direct images at the same radius.
   `projectWitness_maps` gives each arrow as the band comparison followed by the
   derived direct image of the corresponding source arrow.
+
+- For a 1-Lipschitz map from a finite-dimensional real normed space to ℝ,
+  `NormedBand.project_admissible` includes the closed-ball convolution witness radii
+  of arbitrary bounded-below derived objects of sheaves over a field in the real-line
+  band witness radii of their derived direct images. `NormedBand.distance_project_le`
+  bounds the projected band distance by the source closed-ball convolution distance.
 
 - `SubdivisionRealization.comp_realize` identifies linear postcomposition of a finite
   affine realization with the realization of the projected vertex placement at any
@@ -213,6 +226,14 @@ cross-version compatibility promise.
   window at positive scale with the dual coordinates of its computed homology
   basis. The squares `coords_res` and `coords_res_comp` identify derived
   restriction and composition with the returned matrices and their product.
+
+- Over a field, a 1-Lipschitz map from a finite-dimensional real normed space to ℝ
+  transports a closed-ball convolution witness between bounded-below objects to an
+  interval convolution witness of the same radius between their derived direct images
+  (`NormedBand.projectConvolutionWitness`). `projectIntervalBand` gives its interval band
+  presentation. `projectConvolutionWitness_maps` gives both arrows, and
+  `projectConvolutionWitness_composites` identifies the two composites with the interval
+  convolution augmentations at twice the radius.
 
 ## v0.6.0
 
