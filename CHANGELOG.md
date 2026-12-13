@@ -96,6 +96,16 @@ cross-version compatibility promise.
   `KernelQuotient.rank_eq` gives the block formula over a field (`rank_add`, `rank_le`).
   The F₂ computation transports rank to coordinates and bounds the subtracted terms
   (`execRank_eq`, `execRank_matrixOf`, `matrix_rank_add`, `diagonal_le`).
+- `AlternatingDiagram.Recovery.recover` lists the bars of small F₂ matrix diagrams for
+  any path orientation, with multiset equality to the library barcode (`recover_ok`).
+  The limit-to-colimit rank counts covering occurrences (`rho_ok`). Four neighbouring
+  ranks give each multiplicity as a nonnegative integer (`delta_ok`, `delta_nonneg`).
+  The proof uses additivity over direct sums (`crossRank_biproduct`, `crossRank_biprod`)
+  and the single-bar calculation (`crossRank_of_split`, `crossRank_interval`).
+  `crossRank_eq_countP` and `rho_eq_crossRank` connect the comparison to the executable
+  rank table (`rankTable_apply`). `twice_recovery` checks two copies on one vertex.
+  On `0 ← 1 → 2` with two full bars and one singleton at each end, the full rank is two
+  (`span_ranks`, `span_no_path`, `span_multiplicities`, `span_recovery`).
 
 - `RationalPLNerve` indexes the maximal faces of a rational PL input once across all windows.
   `facets_nodup` and `mem_facets` characterize the list. For valid identifiers,
