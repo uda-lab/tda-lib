@@ -154,7 +154,13 @@ example :
   change (C inner).hom (R (inner_middle.trans middle_outer) oneClass) =
     ((0 : Matrix (B (input inner) 0) (B (input middle) 0) F) * ones).mulVec
       ((C outer).hom oneClass) at hComp
-  exact ⟨hMid, hInner, by simpa only [Matrix.zero_mul, Matrix.zero_mulVec] using hComp⟩
+  have hPasted := ConcreteCategory.congr_hom
+    (coords_res_comp arms axis 1 zero_lt_one inner_middle middle_outer 0
+      inner_middle_res middle_outer_res) oneClass
+  change (C inner).hom (R inner_middle (R middle_outer oneClass)) =
+    ((0 : Matrix (B (input inner) 0) (B (input middle) 0) F) * ones).mulVec
+      ((C outer).hom oneClass) at hPasted
+  exact ⟨hMid, hInner, hComp.trans (hPasted.symm.trans hInner)⟩
 
 end
 
