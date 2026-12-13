@@ -3450,3 +3450,11 @@ import TDA
 #print axioms TDA.Sheaf.RationalPLPipeline.bars_P
 #print axioms TDA.Sheaf.RationalPLPipeline.run_P_Q
 #print axioms TDA.Sheaf.RationalPLPipeline.run_P_D
+#print axioms TDA.Sheaf.RationalPLPipeline.nerves_R
+#print axioms TDA.Sheaf.RationalPLPipeline.restrictions_R_0
+#print axioms TDA.Sheaf.RationalPLPipeline.ranks_R_0
+#print axioms TDA.Sheaf.RationalPLPipeline.restrictions_R_1
+#print axioms TDA.Sheaf.RationalPLPipeline.ranks_R_1
+#print axioms TDA.Sheaf.RationalPLPipeline.bars_R
+#print axioms TDA.Sheaf.RationalPLPipeline.run_R_Q
+#print axioms TDA.Sheaf.RationalPLPipeline.run_P_R
