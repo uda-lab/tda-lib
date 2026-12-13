@@ -9362,6 +9362,29 @@ derived restriction in these coordinates with multiplication by the matrix retur
 `res`. The theorem `coords_res_comp` gives the product for successive restrictions, with
 the matrix into the smallest window on the left.
 
+### Decorated graded barcodes of rational PL projections
+
+In `TDA.Sheaf.RationalPLBarcode`, `decorate p hp J` converts a nonempty index interval
+on the alternating path of a strictly increasing rational grid to `RationalGraded.QE`.
+Birth zero and death past the last stratum give infinite ends. Otherwise an odd birth
+includes the left cut and an even death includes the right cut. The two cuts can coincide
+for a closed singleton. At every positive real scale, `decorate_ok` identifies the support
+with the union of the live strata on the scaled grid.
+
+For a labelled rational PL input `X` and rational covector `v`, `stars X v d` uses the F₂
+restriction matrices of the open stars in natural degree `d`. The dimension at each star
+is the length of the active basis (`stars_dim`). On every arrow, `stars_mat` certifies that
+`res` returns the diagram matrix. At any positive scale `a`,
+`gridConstructible` gives constructibility of the bounded direct image of the constant F₂
+sheaf under `hReal X v a` on the grid `pReal X v a`. The theorem `stars_ok` identifies the
+recovered multiset with its degree-`d` index barcode.
+
+The list `bars X v` retains unscaled rational endpoints and repeated occurrences.
+The theorem `bars_degree` bounds every entry's degree between zero and the facet count
+minus one. The same bounds hold for the direct image by `facetAmplitude`, including
+the empty cover. For every integer degree `z` and `ha : 0 < a`, `bars_ok` identifies
+`supports a ha (bars X v) z` with `gradedBarcodeSets` of this direct image.
+
 ## Finite graded matching for band convolution
 
 In `TDA.Sheaf.BandConvolution`, `Witness.biproduct` assembles a finite family of witnesses at one

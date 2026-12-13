@@ -195,3 +195,6 @@ import TDA.Sheaf.RationalPLCech
 import TDA.Sheaf.RationalGraded
 import TDA.Sheaf.RationalGradedCorrectness
 import TDA.Sheaf.RationalPLCoordinates
+import TDA.Sheaf.RationalPLStarComparison
+import TDA.Sheaf.RationalPLDecoration
+import TDA.Sheaf.RationalPLBarcode

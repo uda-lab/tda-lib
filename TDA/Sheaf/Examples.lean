@@ -107,3 +107,4 @@ import TDA.Sheaf.RationalPLRestrictionExamples
 import TDA.Sheaf.FiniteClosedCechExamples
 import TDA.Sheaf.RationalGradedExamples
 import TDA.Sheaf.RationalPLCoordinatesExamples
+import TDA.Sheaf.RationalPLBarcodeExamples
