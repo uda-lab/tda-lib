@@ -3428,3 +3428,7 @@ import TDA
 #print axioms TDA.Sheaf.RationalPLPipeline.restrictions_Q_1
 #print axioms TDA.Sheaf.RationalPLPipeline.ranks_Q_1
 #print axioms TDA.Sheaf.RationalPLPipeline.bars_Q
+#print axioms TDA.Sheaf.RationalPLPipeline.nerves_D
+#print axioms TDA.Sheaf.RationalPLPipeline.restrictions_D_0
+#print axioms TDA.Sheaf.RationalPLPipeline.ranks_D_0
+#print axioms TDA.Sheaf.RationalPLPipeline.bars_D

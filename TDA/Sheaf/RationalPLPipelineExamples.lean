@@ -525,4 +525,43 @@ theorem bars_Q : bars Q x = [(.icc 0 2 (by decide), 0)] := by
   simp only [List.flatMap_cons, List.flatMap_nil, ranks_Q_0, ranks_Q_1, cuts_Q]
   decide +kernel
 
+/-- The filled triangle with distinct heights zero, one and two. -/
+def D : PL 3 := (![(0, 0), (1, 0), (2, 0)], [{0, 1, 2}])
+
+private theorem cuts_D : cuts D x = [0, 1, 2] := by decide +kernel
+
+theorem nerves_D :
+    nerves D x =
+      [[],
+       [({0}, 0)],
+       [({0}, 0)],
+       [({0}, 0)],
+       [({0}, 0)],
+       [({0}, 0)],
+       []] := by
+  decide +kernel
+
+theorem restrictions_D_0 :
+    restrictions (stars D x 0) =
+      ([0, 1, 1, 1, 1, 1, 0], [[], [[1]], [[1]], [[1]], [[1]], []]) := by
+  rw [read_stars, cuts_D, nerves_D]
+  decide +kernel
+
+theorem ranks_D_0 :
+    ranks (stars D x 0) =
+      [[0, 0, 0, 0, 0, 0, 0], [0, 1, 1, 1, 1, 1, 0], [0, 0, 1, 1, 1, 1, 0],
+       [0, 0, 0, 1, 1, 1, 0], [0, 0, 0, 0, 1, 1, 0], [0, 0, 0, 0, 0, 1, 0],
+       [0, 0, 0, 0, 0, 0, 0]] := by
+  refine ranks_of_restrictions _ [0, 1, 1, 1, 1, 1, 0] _ ?_ ?_
+  · rw [restrictions_D_0, cuts_D]
+    decide +kernel
+  · rw [cuts_D]
+    decide +kernel
+
+theorem bars_D : bars D x = [(.icc 0 2 (by decide), 0)] := by
+  have hf : List.range (facets D).length = [0] := by decide +kernel
+  rw [assemble, hf]
+  simp only [List.flatMap_cons, List.flatMap_nil, ranks_D_0, cuts_D]
+  decide +kernel
+
 end TDA.Sheaf.RationalPLPipeline
