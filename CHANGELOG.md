@@ -26,6 +26,19 @@ cross-version compatibility promise.
   distance formula and the equality case at one half. `fixture_horizontal`, `fixture_vertical`
   and `fixture_diagonal` give the exact squared distances `0`, `0` and `1/2`.
 
+- `RationalPLStars` projects labelled rational PL data to exact rational heights and
+  distinct cuts (`cuts_pairwise`, `mem_cuts`, `cuts_ok`). `mem_K` and `singleton_mem_K`
+  describe the generated complex. `mem_Ω`, `contains_iff` and `win_ok` identify the
+  strict endpoint tests and windows with real open stars at positive scale.
+  `star_le_star_iff` and `win_le_win` give inclusions with restrictions from the larger
+  window to the smaller one. Positive dilation transports membership and inclusions
+  (`scale_Ω`, `scale_star`, `scale_stratum`, `scale_star_le_iff`), and
+  `scale_Ω_le_iff` treats inclusions between arbitrary rational windows.
+  `realizationHeight_preimage_Ω` and `realizationHeight_opensMap_Ω` identify the preimage
+  sets and opens. `scaleDerivedSectionsIso` compares derived sections of the two height
+  images on corresponding windows, compatibly with restriction
+  (`scaleDerivedSectionsIso_restrict`).
+
 - `SubdivisionRealization.comp_realize` identifies linear postcomposition of a finite
   affine realization with the realization of the projected vertex placement at any
   subdivision depth. On `EuclideanSpace ℝ (Fin 2)`, `abs_sub_le_of_opNorm_le_one`
@@ -37,6 +50,41 @@ cross-version compatibility promise.
   direct image along ℓ to derived direct image after the band functor on E. It acts on
   bounded-below complexes of sheaves over any ring. Its transpose is computed along
   every map into the source band and characterizes the comparison on the whole band.
+- For a 1-Lipschitz map from a normed additive commutative group to ℝ, `projectBand_incl`
+  commutes projection with inclusion. Over a ring, `projectionComparison_transport` computes
+  the comparison against the transported counits, and `bandMate_injective` detects equality
+  when the direct image of the restriction component is mono. The comparison commutes with
+  radius restrictions (`comparison_restr`), the units at zero (`comparison_zero`) and
+  augmentation (`comparison_aug`). Over a field, `projectionComparison_point_ne_zero` detects
+  a nonzero component on the direct image of the constant sheaf on a point at every
+  nonnegative radius (`projectionComparison_ne_zero`).
+- For any real radii `a` and `b`, `NormedBand.projectChain` applies a 1-Lipschitz map
+  from a normed additive commutative group to ℝ to all three coordinates of a closed-band
+  chain. The equations `projectChain_pr₁₂`, `projectChain_pr₂₃` and `projectChain_pr₁₃`
+  identify the three pair projections with the corresponding band maps at `a`, `b`
+  and `a + b`.
+- For a 1-Lipschitz map from a finite-dimensional real normed space to ℝ and nonnegative
+  radii a and b, `NormedBand.comparison_transposes` equates the transposes of
+  `successive` and `total` on the two-step band chain. These compare bounded-below
+  derived direct images over any ring at a then b, or at a + b after composing real bands.
+- For a 1-Lipschitz map from a finite-dimensional real normed space to ℝ and nonnegative
+  radii a and b, `NormedBand.comparison_comp` identifies the successive and total band
+  comparisons as natural transformations on bounded-below derived categories over a ring.
+  `comparison_comp_app` and `comparison_comp_inv_app` give the component equations with
+  the forward and inverse band composition isomorphisms, respectively.
+- For a finite planar PL map and a Euclidean unit direction, `planeMap_comp` identifies
+  the scalar projection with the affine height of the projected vertices. Over a ring,
+  `projectedIso` compares the iterated derived direct image of constant coefficients
+  with the height image. `projectedAmplitude` bounds its degrees by zero and the face
+  count minus one. The bounded comparison `projectedIsoB` recovers `projectedIso` under
+  inclusion (`mapIso_projectedIsoB`). Over a field, `projectedConstructible` gives
+  constructible cohomology on the sorted distinct projected vertex heights.
+- `FiniteClosedResolution.C` resolves a sheaf of left modules over a ring on any space
+  covered by finitely many closed sets. The diagonal is a quasi-isomorphism in natural
+  degrees and after extension by zero (`quasi_a`, `quasi_aPlus`). On every stalk the
+  complex has the signed coboundary of the simplex on the labels through the point
+  (`stalkEquiv_delta`, `exact_st`, `exact_aug`). Rational interval examples test the
+  signs at a triple intersection and the loss of a label at an endpoint.
 
 - `AlternatingDiagram.PathData.rank` computes the limit-to-colimit rank on any nonempty
   closed subinterval of a small F₂ matrix diagram with arbitrary arrow orientations.
@@ -58,6 +106,31 @@ cross-version compatibility promise.
   rank table (`rankTable_apply`). `twice_recovery` checks two copies on one vertex.
   On `0 ← 1 → 2` with two full bars and one singleton at each end, the full rank is two
   (`span_ranks`, `span_no_path`, `span_multiplicities`, `span_recovery`).
+
+- `RationalPLNerve` indexes the maximal faces of a rational PL input once across all windows.
+  `facets_nodup` and `mem_facets` characterize the list. For valid identifiers,
+  `τ_mem_facets` and `facet_mem` give list and complex membership. The theorem `facet_cover`
+  gives coverage of the realization. `locus_eq`, `mem_N` and `simplex_iff`
+  describe the common closed-face locus, nerve membership and the vertex-height interval test.
+  The exact rational oracle `encode` enumerates nerve faces in grade zero. At positive real scale,
+  `meets_iff` verifies the clipping test and `encode_ok` identifies the valid input's grade-zero
+  sublevel with the nerve. `ord_Ω` gives order-connectedness of scaled windows. For nested opens,
+  `incl` gives nerve inclusion and `nested_vertexMapInput` validates the identity on labels
+  for the encodings.
+
+- `NormedBand.convolutionDistance` takes the extended infimum of closed-ball witness
+  radii on bounded-below objects over a field on a finite-dimensional real normed space.
+  `convolutionDistance_eq_band` gives the band presentation, and
+  `distance_le_convolutionDistance_of_transport` bounds the real-line band distance by
+  the source convolution distance when a real-line band witness exists at every
+  admissible source radius.
+  `convolutionDistance_eq_top_iff` characterizes infinity by the empty witness family.
+  `convolutionDistance_congr` and `convolutionDistance_self` give isomorphism invariance
+  and the diagonal law.
+  `convolutionDistance_le_of_directImage` gives the uniform displacement bound for
+  derived images of the same input. `convolutionDistance_real` gives the real-line
+  comparison. `convolutionDistance_real_skyscraper_zero` gives infinite distance
+  from the skyscraper with coefficients in ℚ at the origin to zero.
 
 ## v0.6.0
 
