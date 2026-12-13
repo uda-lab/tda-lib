@@ -9397,6 +9397,13 @@ minus one. The same bounds hold for the direct image by `facetAmplitude`, includ
 the empty cover. For every integer degree `z` and `ha : 0 < a`, `bars_ok` identifies
 `supports a ha (bars X v) z` with `gradedBarcodeSets` of this direct image.
 
+`bars_present` identifies output positions with the graded barcode occurrences of the
+bounded direct image of the scaled projected height. The bijection covers the full
+facet-bounded degree range, including the case of an empty range. For two rational PL
+inputs, `bars_best_ok` gives the graded matching distance of their actual image barcodes
+as `scale a (best (bars X v) (bars Y v))` at one common positive scale `a`.
+Each input uses its own grid and degree range, with the original degrees and endpoint types.
+
 ## Finite graded matching for band convolution
 
 In `TDA.Sheaf.BandConvolution`, `Witness.biproduct` assembles a finite family of witnesses at one

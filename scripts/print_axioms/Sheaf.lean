@@ -3367,3 +3367,5 @@ import TDA
 #print axioms TDA.Sheaf.RationalPLBarcode.stars_mat
 #print axioms TDA.Sheaf.RationalGraded.scale_squareDiv
 #print axioms TDA.Sheaf.RationalGraded.best_ok
+#print axioms TDA.Sheaf.RationalPLBarcode.bars_present
+#print axioms TDA.Sheaf.RationalPLBarcode.bars_best_ok

@@ -31,6 +31,10 @@ cross-version compatibility promise.
   grids, `best_ok` identifies the scaled rational optimum with the graded matching
   distance over `ZMod 2`, including infinity. `scale_squareDiv` certifies the exact
   rational squared cost at the reciprocal square root scale.
+- `RationalPLBarcode.bars_present` identifies the computed bars with the barcode
+  occurrences of the bounded direct image of the scaled projected height.
+  `bars_best_ok` realizes the graded matching distance of two such image barcodes
+  from their rational optimum at a common positive scale.
 
 - `RationalPointProjection.squaredDistance` computes the exact squared distance between
   rational planar point multisets in the Euclidean unit direction. `squaredDistance_zero`
