@@ -8667,6 +8667,17 @@ derived images with proper support. `realConvolutionWitnessEquiv_apply` identifi
 transported witness on the real line with the closed-interval construction.
 `realConvolutionWitnessEquiv_maps` computes both arrows by the equality of kernel functors.
 
+In `TDA.Sheaf.NormedBandProjectionConvolution`, let `E` be a finite-dimensional real normed
+space, `k` a field, and `ℓ : space E ⟶ realLine` a 1-Lipschitz map with distance bound `h`.
+For a closed-ball convolution witness `w` of radius `r ≥ 0` between bounded-below objects
+`F` and `G`, `NormedBand.projectIntervalBand k ℓ h w` gives the real-line band witness
+between the derived direct images along `ℓ`. `NormedBand.projectConvolutionWitness k ℓ h w`
+presents it as an interval convolution witness at the same radius.
+`projectConvolutionWitness_maps` expresses both arrows using the source band comparison,
+the projection comparison, and the real-line band and convolution identifications.
+`projectConvolutionWitness_composites` gives both interval convolution augmentations at
+`r + r`.
+
 For bounded-below objects over a field on a finite-dimensional real normed space,
 `NormedBand.convolutionDistance` is the extended nonnegative infimum of finite radii
 admitting a closed-ball convolution witness. `convolutionDistance_eq_band` gives the

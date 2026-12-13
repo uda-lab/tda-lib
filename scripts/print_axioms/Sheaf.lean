@@ -3353,6 +3353,10 @@ import TDA
 #print axioms TDA.Sheaf.RationalPLNerve.transport_incl
 #print axioms TDA.Sheaf.RationalPLNerve.coords_res
 #print axioms TDA.Sheaf.RationalPLNerve.coords_res_comp
+#print axioms TDA.Sheaf.NormedBand.projectIntervalBand
+#print axioms TDA.Sheaf.NormedBand.projectConvolutionWitness
+#print axioms TDA.Sheaf.NormedBand.projectConvolutionWitness_maps
+#print axioms TDA.Sheaf.NormedBand.projectConvolutionWitness_composites
 #print axioms TDA.Sheaf.RationalPLBarcode.decorate_ok
 #print axioms TDA.Sheaf.RationalPLBarcode.gridConstructible
 #print axioms TDA.Sheaf.RationalPLBarcode.facetAmplitude
