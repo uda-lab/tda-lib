@@ -3255,3 +3255,12 @@ import TDA
 #print axioms TDA.Sheaf.RationalPLNerve.encode_ok
 #print axioms TDA.Sheaf.RationalPLNerve.nested_vertexMapInput
 #print axioms TDA.Sheaf.RationalPLNerve.τ_mem_facets
+#print axioms TDA.Sheaf.NormedBand.convolutionDistance
+#print axioms TDA.Sheaf.NormedBand.convolutionDistance_eq_band
+#print axioms TDA.Sheaf.NormedBand.convolutionDistance_eq_top_iff
+#print axioms TDA.Sheaf.NormedBand.convolutionDistance_congr
+#print axioms TDA.Sheaf.NormedBand.convolutionDistance_self
+#print axioms TDA.Sheaf.NormedBand.convolutionDistance_le_of_directImage
+#print axioms TDA.Sheaf.NormedBand.distance_le_convolutionDistance_of_transport
+#print axioms TDA.Sheaf.NormedBand.convolutionDistance_real
+#print axioms TDA.Sheaf.NormedBand.convolutionDistance_real_skyscraper_zero

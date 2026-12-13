@@ -8626,6 +8626,21 @@ derived images with proper support. `realConvolutionWitnessEquiv_apply` identifi
 transported witness on the real line with the closed-interval construction.
 `realConvolutionWitnessEquiv_maps` computes both arrows by the equality of kernel functors.
 
+For bounded-below objects over a field on a finite-dimensional real normed space,
+`NormedBand.convolutionDistance` is the extended nonnegative infimum of finite radii
+admitting a closed-ball convolution witness. `convolutionDistance_eq_band` gives the
+same infimum using band witnesses. `distance_le_convolutionDistance_of_transport`
+bounds the real-line band distance by the source convolution distance when every source
+witness radius admits a real-line band witness at the same radius. `convolutionDistance_eq_top_iff` characterizes
+infinite distance by the absence of finite witnesses.
+`convolutionDistance_congr` and `convolutionDistance_self` give isomorphism invariance
+and zero distance to the same object.
+`convolutionDistance_le_of_directImage` bounds the distance between the derived direct
+images of a common input by a uniform pointwise displacement bound on the two maps.
+`convolutionDistance_real` identifies the normed-space distance on ℝ with the
+real-line band distance. `convolutionDistance_real_skyscraper_zero` gives infinite
+distance from the skyscraper with coefficients in ℚ at the origin to zero.
+
 ### Rational point-cloud projection distance
 
 `TDA.Sheaf.RationalPointProjection.squaredDistance v A B` projects two finite multisets
