@@ -63,6 +63,14 @@ cross-version compatibility promise.
   inclusion (`mapIso_projectedIsoB`). Over a field, `projectedConstructible` gives
   constructible cohomology on the sorted distinct projected vertex heights.
 
+- `projectedMatching` compares the graded barcodes of two finite planar PL maps
+  projected onto a Euclidean unit direction over a field. It uses each complex's own
+  breakpoints and degree range. `projectedIsometryB` and `projectedIsometry` give the
+  band distance of the bounded and bounded-below projected images. The theorems
+  `point_verticalEdge`, `isolatedPoints_point`, `triangleBoundary_varying_constant`
+  and `point_constantTriangleBoundary` compute examples with different grids,
+  coincident isolated vertices and adjacent cohomological degrees.
+
 - `AlternatingDiagram.PathData.rank` computes the limit-to-colimit rank on any nonempty
   closed subinterval of a small F₂ matrix diagram with arbitrary arrow orientations.
   `rank_correct` applies to any limiting cone and colimiting cocone. `rankAt` accepts a

@@ -3205,3 +3205,9 @@ import TDA
 #print axioms TDA.Sheaf.BandConvolution.projectedAmplitude
 #print axioms TDA.Sheaf.BandConvolution.mapIso_projectedIsoB
 #print axioms TDA.Sheaf.BandConvolution.projectedConstructible
+#print axioms TDA.Sheaf.BandConvolution.projectedIsometryB
+#print axioms TDA.Sheaf.BandConvolution.projectedIsometry
+#print axioms TDA.Sheaf.PLProjectedIsometryExamples.point_verticalEdge
+#print axioms TDA.Sheaf.PLProjectedIsometryExamples.isolatedPoints_point
+#print axioms TDA.Sheaf.PLProjectedIsometryExamples.triangleBoundary_varying_constant
+#print axioms TDA.Sheaf.PLProjectedIsometryExamples.point_constantTriangleBoundary
