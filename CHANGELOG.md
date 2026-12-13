@@ -190,9 +190,8 @@ cross-version compatibility promise.
 - `RationalPLNerve.coord` identifies the natural-degree cohomology of derived
   sections of the scaled height image of the constant F₂ sheaf on each rational
   window at positive scale with the dual coordinates of its computed homology
-  basis. The theorem `transport_incl` transports nerve inclusions on homology
-  across equal complexes. The squares `coords_res` and `coords_res_comp` identify
-  derived restriction and composition with the returned matrices and their product.
+  basis. The squares `coords_res` and `coords_res_comp` identify derived
+  restriction and composition with the returned matrices and their product.
 
 ## v0.6.0
 
