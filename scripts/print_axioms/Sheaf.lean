@@ -3242,3 +3242,5 @@ import TDA
 #print axioms TDA.Sheaf.NormedBand.projectionComparison_point_ne_zero
 #print axioms TDA.Sheaf.NormedBand.projectionComparison_ne_zero
 #print axioms TDA.Sheaf.NormedBand.comparison_transposes
+#print axioms TDA.Sheaf.NormedBand.projectWitness
+#print axioms TDA.Sheaf.NormedBand.projectWitness_maps

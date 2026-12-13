@@ -8501,6 +8501,18 @@ For a finite-dimensional real normed space `E` and a ring `k`,
 compose through the inverse of `TComp` to the augmentation at radius `a + b`, for every
 bounded-below input on `space E`.
 
+### Projection of closed-band witnesses
+
+In `TDA.Sheaf.NormedBandProjectionWitness`, let `E` be a finite-dimensional real normed
+space and let `ℓ : space E ⟶ space ℝ` satisfy `h : ∀ x y : E, dist (ℓ x) (ℓ y) ≤ dist x y`.
+For a ring `k : Type`, write `P = pushforwardPlus k ℓ` and
+`c r = projectionComparison k ℓ h r`. For any bounded-below derived objects `F` and `G`
+of sheaves of k-modules on E and any `hr : 0 ≤ r`, the function
+`NormedBand.projectWitness k ℓ h` takes `w : Witness k E hr F G` to a witness of type
+`Witness k ℝ hr (P.obj F) (P.obj G)`. The lemma `projectWitness_maps` identifies its arrows
+with `(c r).app F ≫ P.map w.hom` and `(c r).app G ≫ P.map w.inv`, respectively. Both
+round trips through the inverse real band composition give the augmentations at `r + r`.
+
 ### Projection of a closed band to the real line
 
 In `TDA.Sheaf.NormedBandProjection` (namespace `TDA.Sheaf.NormedBand`), let `E : Type` be a
