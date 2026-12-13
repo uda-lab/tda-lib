@@ -17,9 +17,11 @@ namespace TDA.Sheaf.FiniteClosedComparisonExamples
 
 attribute [local instance] HasDerivedCategory.standard
 
-private def armVertices (i : Fin 3) : Finset (Fin 4) := {0, i.succ}
+/-- The endpoints of the arm with label `i`. -/
+def armVertices (i : Fin 3) : Finset (Fin 4) := {0, i.succ}
 
-private def tripod : PreAbstractSimplicialComplex (Fin 4) where
+/-- Three edges with their common center and three tips. -/
+def tripod : PreAbstractSimplicialComplex (Fin 4) where
   faces := {s | s.Nonempty ∧ ∃ i : Fin 3, s ⊆ armVertices i}
   isRelLowerSet_faces := by
     rintro s ⟨hs, i, hsi⟩
@@ -27,13 +29,23 @@ private def tripod : PreAbstractSimplicialComplex (Fin 4) where
     intro t hts ht
     exact ⟨ht, i, hts.trans hsi⟩
 
-private def height (v : Fin 4) : ℝ := if v = 0 then 0 else 1
+/-- The center has height zero and the tips have height one. -/
+def height (v : Fin 4) : ℝ := if v = 0 then 0 else 1
 
-private abbrev X := TopCat.of (Realization tripod)
-private abbrev J : Finset (Fin 3) := Finset.univ
-private abbrev A : Fin 3 → Set X := faces tripod armVertices
-private abbrev f : X ⟶ realLine := realizationHeight tripod height
-private abbrev F : X.Sheaf (ModuleCat.{0} ℚ) :=
+/-- The realization of the three arms. -/
+abbrev X := TopCat.of (Realization tripod)
+
+/-- All three arm labels. -/
+abbrev J : Finset (Fin 3) := Finset.univ
+
+/-- The closed edges in the realization. -/
+abbrev A : Fin 3 → Set X := faces tripod armVertices
+
+/-- The affine extension of the heights on the arms. -/
+abbrev f : X ⟶ realLine := realizationHeight tripod height
+
+/-- The constant rational sheaf on the three arms. -/
+abbrev F : X.Sheaf (ModuleCat.{0} ℚ) :=
   constSh ℚ X (pointCoefficients ℚ)
 
 /-- The open window `(l, 2)` used by the three-arm regressions. -/
@@ -55,11 +67,13 @@ private theorem armValid : ∀ i ∈ J, armVertices i ∈ tripod := by
   intro i _
   exact arm_mem i
 
-private theorem hc : ∀ i ∈ J, IsClosed (A i) := by
+/-- Each of the arms is closed. -/
+theorem arms_closed : ∀ i ∈ J, IsClosed (A i) := by
   intro i _
   exact isClosed_closedFace tripod (armVertices i)
 
-private theorem cover : ∀ x : X, ∃ i ∈ J, x ∈ A i := by
+/-- The three arms cover the realization. -/
+theorem cover : ∀ x : X, ∃ i ∈ J, x ∈ A i := by
   intro x
   obtain ⟨i, hxi⟩ := (show ∃ i : Fin 3, x.val.weights.support ⊆ armVertices i from
     x.property.2)
@@ -168,7 +182,7 @@ theorem triple_restrict :
   · exact scalar_ne_zero _ triple_scalar
 
 /-- The degree-two restriction has a nonzero kernel when the center drops out. -/
-theorem triple_cochain_loss : ¬ Mono ((res J A F hc f nested.1).f 2) := by
+theorem triple_cochain_loss : ¬ Mono ((res J A F arms_closed f nested.1).f 2) := by
   let : HasFiniteBiproducts (X.Sheaf (ModuleCat.{0} ℚ)) := Abelian.hasFiniteBiproducts
   let s : Face (simplexOn J) 2 := ⟨J, ⟨by simp [J], Finset.Subset.rfl⟩, by decide⟩
   let G := openSections ℚ ((Opens.map f).obj (O (-1)))
@@ -200,7 +214,8 @@ theorem surviving_scalar_compatibility (i : Fin 3) :
   · exact u_face ℚ A f (show {i} ⊆ J from Finset.subset_univ _) (O (-1))
   · exact u_res ℚ A f {i} nested.1
 
-private theorem ad (l : ℝ) : adapted J A F f (O l) :=
+/-- The three arms are adapted to each open window ending at two. -/
+theorem adapted_window (l : ℝ) : adapted J A F f (O l) :=
   adapted_faces ℚ tripod armVertices height armValid (O l) (windowOrdConnected l)
 
 /-- The derived-section comparison commutes with restriction for every nested pair
@@ -209,9 +224,11 @@ theorem window_square {l m : ℝ} (i : O m ≤ O l) (d : ℕ) :
     (Plus.homologyFunctor (ModuleCat.{0} ℚ) (d : ℤ)).map
         ((derivedSectionsRestr ℚ i).app
           ((pushforwardPlus ℚ f).obj ((Plus.singleFunctor _ 0).obj F))) ≫
-        (FiniteClosedResolution.compare J A F hc f cover (O m) (ad m) d).hom =
-      (FiniteClosedResolution.compare J A F hc f cover (O l) (ad l) d).hom ≫
-        homologyMap (res J A F hc f i) d :=
-  compare_res J A F hc f cover i (ad l) (ad m) d
+        (FiniteClosedResolution.compare J A F arms_closed f cover (O m)
+          (adapted_window m) d).hom =
+      (FiniteClosedResolution.compare J A F arms_closed f cover (O l)
+        (adapted_window l) d).hom ≫
+        homologyMap (res J A F arms_closed f i) d :=
+  compare_res J A F arms_closed f cover i (adapted_window l) (adapted_window m) d
 
 end TDA.Sheaf.FiniteClosedComparisonExamples

@@ -3264,3 +3264,6 @@ import TDA
 #print axioms TDA.Sheaf.FiniteClosedComparisonExamples.surviving_scalar_compatibility
 #print axioms TDA.Sheaf.FiniteClosedComparisonExamples.window_square
 #print axioms TDA.Sheaf.FiniteClosedComparisonExamples.triple_cochain_loss
+#print axioms TDA.Sheaf.FiniteClosedComparisonExamples.arms_closed
+#print axioms TDA.Sheaf.FiniteClosedComparisonExamples.cover
+#print axioms TDA.Sheaf.FiniteClosedComparisonExamples.adapted_window

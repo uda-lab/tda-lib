@@ -87,7 +87,8 @@ cross-version compatibility promise.
   (`hit_faces_iff`, `isIso_u_faces`), respects both restrictions (`u_face`, `u_res`)
   and lands in zero on misses (`isZero_sections_of_miss`).
 
-- On three arms with a common center, `nested`, `triple_hit`, `triple_miss`, `arm_hit`
+- The three arms form an adapted closed cover (`arms_closed`, `cover`, `adapted_window`).
+  The theorems `nested`, `triple_hit`, `triple_miss`, `arm_hit`
   and `endpoint_miss` test the windows `(-1,2) ⊇ (0,2) ⊇ (1,2)`. The rational scalar
   maps (`triple_scalar`, `arm_scalar`) witness loss of the center and tips
   (`triple_restrict`, `arm_restrict`). The first restriction on degree-two cochains has a

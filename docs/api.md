@@ -9003,8 +9003,11 @@ The scalar map `u` respects inclusion of label sets and restriction of windows
 (`u_face`, `u_res`). For a nonempty subset of valid labels on such a window,
 `isIso_u_faces` makes this map an isomorphism on hits.
 
-The rational examples in `FiniteClosedComparisonExamples` use three arms with a
-common center at height 0 and tips at 1. On `(-1,2) ⊇ (0,2) ⊇ (1,2)` (`nested`),
+In `FiniteClosedComparisonExamples`, `tripod` has three edges (`armVertices`) with
+a common center at height 0 and tips at 1. On its realization `X`, `f` extends
+`height` affinely and `F` is the constant rational sheaf. The arms `A` indexed by `J`
+form a closed cover (`arms_closed`, `cover`) adapted to every open window `O l = (l,2)`
+(`adapted_window`). On `(-1,2) ⊇ (0,2) ⊇ (1,2)` (`nested`),
 the center drops out first (`triple_hit`, `triple_miss`), then the tips
 (`arm_hit`, `endpoint_miss`). The scalar isomorphisms `triple_scalar` and `arm_scalar`
 give nonzero generators killed by these restrictions (`triple_restrict`,
