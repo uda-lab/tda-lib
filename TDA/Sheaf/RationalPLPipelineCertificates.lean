@@ -44,8 +44,9 @@ private def block (b a : ℕ) : Matrix (Fin b) (Fin a) F :=
 
 private def dims (m : ℕ) (ds : List ℕ) (i : Fin (m + 1)) := ds[i.val]?.getD 0
 
-/-- The path with the specified dimensions, padded by zero. A one-dimensional source maps
-diagonally. Other arrows retain the common initial coordinates and zero-fill the rest. -/
+/-- Read one dimension per vertex in path order, padding short lists with zeros and
+ignoring entries beyond the last vertex. A one-dimensional source maps diagonally.
+Other arrows retain the common initial coordinates and zero-fill the rest. -/
 def standard (o : Fin m → Bool) (ds : List ℕ) : PathData o where
   dim := dims m ds
   mat _ := block _ _
@@ -103,8 +104,8 @@ private theorem minimum_rank (ds : List ℕ) (J : FiniteInterval (m + 1))
 private def entries (m : ℕ) (ts : List (List ℕ)) (i j : Fin (m + 1)) :=
   ((ts[i.val]?.getD [])[j.val]?).getD 0
 
-/-- Verify the dimensions are at most two and the proposed table has precisely the
-span minima above and on the diagonal, and zeros below it. -/
+/-- Read dimensions as in `standard` and check that each is at most two. Verify that the
+proposed table has the span minima on and above the diagonal and zeros below it. -/
 def checks (m : ℕ) (ds : List ℕ) (ts : List (List ℕ)) : Prop :=
   (∀ i, dims m ds i ≤ 2) ∧
   (List.ofFn fun i => List.ofFn (entries m ts i)) = ts ∧
