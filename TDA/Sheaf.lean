@@ -191,4 +191,6 @@ import TDA.Sheaf.RationalPLRestriction
 import TDA.Sheaf.FiniteClosedCochains
 import TDA.Sheaf.PLClosedFaceCech
 import TDA.Sheaf.RationalPLCech
+import TDA.Sheaf.RationalGraded
+import TDA.Sheaf.RationalGradedCorrectness
 import TDA.Sheaf.RationalPLCoordinates

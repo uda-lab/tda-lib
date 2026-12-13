@@ -8717,6 +8717,38 @@ sum of both squared coordinates. `fixture_half_iff` characterizes equality with 
 by equality of the absolute coordinates. `fixture_horizontal`, `fixture_vertical` and
 `fixture_diagonal` compute the squared distances `0`, `0` and `1/2`.
 
+### Exact rational graded interval matching
+
+`TDA.Sheaf.RationalGraded.QE` covers the four bounded nonempty interval shapes, four
+rays and the whole line. A `Bar` pairs these endpoint data with an integer cohomological
+degree. `Cost` is `WithTop ℚ`. The bounded constructors require endpoint validity, and
+infinity is a cost for valid bars. `dropCost` gives half the length for bounded half-open
+intervals and infinity for the other shapes. The theorems `dropCost_nonneg` and
+`pair_nonneg` give nonnegativity.
+
+In a common degree, `pair` uses the maximum absolute endpoint gap for equal shapes,
+with a cap by the larger deletion charge for bounded half-open intervals. Two whole-line
+bars in a common degree cost zero. Across degrees it uses the larger deletion charge,
+with one override for a bounded open interval `(l, r)` in degree `i` and a bounded closed
+interval `[u, v]` in degree `i + 1`. The override is `max (r - u) (v - l)` in either
+argument order. Different shapes in the same degree also cost the larger deletion charge.
+
+A `ChoiceMap xs ys` assigns each source list position either deletion or a target position.
+`Legal` requires distinct sources to select distinct targets. `score` takes the
+maximum of the pair charges, the source deletion charges and the missed target deletion
+charges, with empty maximum zero. The theorem `score_le_iff` tests a bound by checking
+nonnegativity of the bound and each of the three charge families. `best xs ys`
+enumerates all legal assignments, retaining distinct positions for repeated values.
+Theorems `best_optimal` and `best_nonneg` give an attaining legal assignment, the lower
+bound for every legal score, and nonnegativity.
+
+At any positive real scale `a`, `realizeE a ha` multiplies each endpoint by `a`.
+Under `scale a`, `drop_ok` and `pair_ok` identify the rational charges with
+`IntervalEndpoints.deletionCost` and `IntervalEndpoints.totalPairCost` of the realized
+intervals in the original degrees. The interpretation preserves zero and preserves and
+reflects infinity by `scale_zero` and `scale_eq_top_iff`. For a positive scale it
+preserves cost bounds by `scale_mono`.
+
 ## Sheaf statements as a client writes them
 
 `TDA.Sheaf.ClientExamples` (namespace `TDA.Sheaf.ClientExamples`) states results of `TDA.Sheaf` as a
