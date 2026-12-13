@@ -112,3 +112,4 @@ import TDA.Sheaf.RationalPLCoordinatesExamples
 import TDA.Sheaf.RationalPLBarcodeExamples
 import TDA.Sheaf.PLProjectedDirectionMaxExamples
 import TDA.Sheaf.PLProjectedDirectionMaxCloudExamples
+import TDA.Sheaf.RationalPLPipelineCorrectnessExamples

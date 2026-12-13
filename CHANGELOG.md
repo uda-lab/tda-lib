@@ -8,6 +8,13 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `RationalPLPipelineCorrectness` identifies each nonzero-direction row cost with the squared
+  graded-barcode matching distance of the actual bounded projected images. Its successful-run
+  theorem preserves row order and repetitions and bounds the squared supremum by the squared
+  planar convolution distance. `RationalPLPipelineCorrectnessExamples` records the exact
+  projected barcode supports and distance bounds for the triangle, path and cloud fixtures.
+  This is a finite reference computation; no performance claim is made.
+
 - `RationalPLPipeline.run` computes the two lists of decorated F₂ bars per nonzero
   rational direction and the maximum normalized squared matching cost. `invalid`
   characterizes rejection of direction lists. `ranks_of_restrictions` certifies span
