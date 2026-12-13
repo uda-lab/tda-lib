@@ -3340,3 +3340,13 @@ import TDA
 #print axioms TDA.Sheaf.RationalPLNerve.cech_res
 #print axioms TDA.Sheaf.FiniteClosedComparisonExamples.shapes
 #print axioms TDA.Sheaf.FiniteClosedComparisonExamples.threeArms
+#print axioms TDA.Sheaf.RationalGraded.dropCost_nonneg
+#print axioms TDA.Sheaf.RationalGraded.pair_nonneg
+#print axioms TDA.Sheaf.RationalGraded.score_le_iff
+#print axioms TDA.Sheaf.RationalGraded.best_optimal
+#print axioms TDA.Sheaf.RationalGraded.best_nonneg
+#print axioms TDA.Sheaf.RationalGraded.scale_eq_top_iff
+#print axioms TDA.Sheaf.RationalGraded.scale_zero
+#print axioms TDA.Sheaf.RationalGraded.scale_mono
+#print axioms TDA.Sheaf.RationalGraded.drop_ok
+#print axioms TDA.Sheaf.RationalGraded.pair_ok
