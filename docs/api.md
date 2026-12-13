@@ -8760,6 +8760,18 @@ intervals in the original degrees. The interpretation preserves zero and preserv
 reflects infinity by `scale_zero` and `scale_eq_top_iff`. For a positive scale it
 preserves cost bounds by `scale_mono`.
 
+`Presents a ha xs hp X` gives a bijection from list positions to graded interval
+occurrences on the strictly increasing real grid of `hp`. It preserves the integer
+degree and the support after scaling, including separate positions for tied copies.
+For two such presentations on independent grids and one common positive scale,
+`best_ok` identifies `scale a (best xs ys)` with the graded matching distance of
+the represented families over `ZMod 2`, including infinite distance.
+
+For positive rational `q`, `squareDiv q` divides the square of a finite cost by `q`
+and preserves infinity. On nonnegative costs, `scale_squareDiv` identifies its
+real interpretation with the square of the cost at scale `(Real.sqrt (q : ℝ))⁻¹`.
+For a nonzero rational direction `v`, use `RationalPointProjection.directionSq v` as `q`.
+
 ## Sheaf statements as a client writes them
 
 `TDA.Sheaf.ClientExamples` (namespace `TDA.Sheaf.ClientExamples`) states results of `TDA.Sheaf` as a

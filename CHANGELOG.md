@@ -19,6 +19,12 @@ cross-version compatibility promise.
   using paired and unmatched positions on both sides. `best_optimal` gives attainment
   and a lower bound for every legal matching, and `best_nonneg` gives nonnegativity.
 
+- `RationalGraded.Presents` identifies list positions with individual graded interval
+  occurrences by degree and scaled support. For two presentations on independent real
+  grids, `best_ok` identifies the scaled rational optimum with the graded matching
+  distance over `ZMod 2`, including infinity. `scale_squareDiv` certifies the exact
+  rational squared cost at the reciprocal square root scale.
+
 - `RationalPointProjection.squaredDistance` computes the exact squared distance between
   rational planar point multisets in the Euclidean unit direction. `squaredDistance_zero`
   rejects zero covectors, `squaredDistance_of_card_ne` gives infinity for unequal
