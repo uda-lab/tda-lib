@@ -24,7 +24,8 @@ section Extension
 variable {C D : Type*} [Category* C] [Category* D] [Abelian C] [Abelian D]
     (F : C ⥤ D) [F.Additive] (K : CochainComplex C ℕ)
 
-private abbrev mapNat := (F.mapHomologicalComplex (ComplexShape.up ℕ)).obj K
+/-- Apply an additive functor termwise to a complex in natural degrees. -/
+abbrev mapNat := (F.mapHomologicalComplex (ComplexShape.up ℕ)).obj K
 
 private theorem zero_neg {C : Type*} [Category* C] [Abelian C] (K : CochainComplex C ℕ)
     (n : ℕ) : IsZero ((K.extend e).X (.negSucc n)) :=
@@ -81,16 +82,20 @@ theorem mapExtendIso_naturality (τ : F ⟶ G) :
 
 variable (F)
 
-private abbrev extendPlus {C : Type*} [Category* C] [Abelian C] (K : CochainComplex C ℕ) :
+/-- Extend a complex in natural degrees by zero as a bounded below complex. -/
+abbrev extendPlus {C : Type*} [Category* C] [Abelian C] (K : CochainComplex C ℕ) :
     CochainComplex.Plus C := ⟨K.extend e, 0, inferInstance⟩
 
-private def modelHomologyIso [HasDerivedCategory D] (n : ℕ) :
+/-- Cohomology after extension, termwise application and localization agrees in natural
+degrees with the cohomology of the termwise image of the original complex. -/
+def modelHomologyIso [HasDerivedCategory D] (n : ℕ) :
     (Plus.homologyFunctor D n).obj (Plus.Q.obj (F.mapCochainComplexPlus.obj (extendPlus K))) ≅
       (mapNat F K).homology n :=
   (DerivedCategory.homologyFunctorFactors D n).app _ ≪≫
     homologyMapIso (mapExtendIso F K) _ ≪≫ (mapNat F K).extendHomologyIso e (j := n) rfl
 
-private theorem modelHomologyIso_naturality [HasDerivedCategory D] {F : C ⥤ D} [F.Additive]
+/-- The cohomology comparison commutes with a natural transformation of additive functors. -/
+theorem modelHomologyIso_naturality [HasDerivedCategory D] {F : C ⥤ D} [F.Additive]
     (τ : F ⟶ G) (n : ℕ) :
     (Plus.homologyFunctor D n).map (Plus.Q.map (τ.mapCochainComplexPlus.app (extendPlus K))) ≫
         (modelHomologyIso G K n).hom =

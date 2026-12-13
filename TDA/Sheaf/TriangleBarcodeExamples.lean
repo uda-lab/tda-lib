@@ -297,42 +297,21 @@ local notation "G[" t ";" A "]" => (push[t]).obj ((subspaceRestriction k A).obj 
 set_option quotPrecheck false in
 local notation "V[" t ";" U "]" => (Opens.map (f[t])).obj U
 
-private def coeffIso : ModuleCat.of k k ≅ (N).presheaf.obj (op ⊤) :=
-  (eqToIso (ite_eq_left (Opens.mem_top PUnit.unit))).symm
+open FiniteClosedResolution (coeffIso)
 
 private abbrev pieceSections (t : ℝ) (A : Set X) (U : Opens realLine) :=
   (G[t; A]).presheaf.obj (op U)
 
-private def pieceUnit (t : ℝ) (A : Set X) (U : Opens realLine) :
-    ModuleCat.of k k ⟶ pieceSections k t A U :=
-  (coeffIso k).hom ≫ pullbackUnitRes k (toPt X) N (B := ⊤) (W := V[t; U]) le_top ≫
-    ((subspaceRestrictionUnit k A).app F).hom.app (op (V[t; U]))
+private abbrev pieceUnit (t : ℝ) := FiniteClosedResolution.pieceUnit k (f[t])
 
-set_option backward.isDefEq.respectTransparency false in
 private lemma pieceUnit_comp_res (t : ℝ) (A : Set X) {U W : Opens realLine} (h : U ≤ W) :
-    pieceUnit k t A W ≫ (G[t; A]).presheaf.map (homOfLE h).op = pieceUnit k t A U := by
-  unfold pieceUnit
-  simp only [Category.assoc]
-  change _ ≫ _ ≫ (((subspaceRestrictionUnit k A).app F).hom.app (op (V[t; W])) ≫
-    ((subspaceRestriction k A).obj F).presheaf.map ((Opens.map (f[t])).map (homOfLE h)).op) = _
-  let u := ((subspaceRestrictionUnit k A).app F).hom
-  let l := ((Opens.map (f[t])).map (homOfLE h)).op
-  erw [← u.naturality l]
-  rw [← Category.assoc (pullbackUnitRes k (toPt X) N le_top)]
-  erw [pullbackUnitRes_map k (toPt X) N le_top le_top ((Opens.map (f[t])).monotone h) le_rfl]
-  have hid : (homOfLE (le_rfl : (⊤ : Opens pt) ≤ ⊤)).op = 𝟙 _ := Subsingleton.elim _ _
-  simp only [hid, (N).presheaf.map_id, Category.id_comp]
-  rfl
+    pieceUnit k t A W ≫ (G[t; A]).presheaf.map (homOfLE h).op = pieceUnit k t A U :=
+  FiniteClosedResolution.pieceUnit_comp_res k (f[t]) A h
 
-set_option backward.isDefEq.respectTransparency false in
 private lemma pieceUnit_comp_piece (t : ℝ) {A B : Set X} (h : B ⊆ A) (U : Opens realLine) :
     pieceUnit k t A U ≫ ((push[t]).map ((subspaceRestrictionMap k h).app F)).hom.app (op U) =
-      pieceUnit k t B U := by
-  unfold pieceUnit
-  simp only [Category.assoc]
-  exact congrArg (fun φ => (coeffIso k).hom ≫
-      pullbackUnitRes k (toPt X) N (B := ⊤) (W := V[t; U]) le_top ≫ φ.hom.app (op (V[t; U])))
-    (subspaceRestrictionUnit_comp_map k h F)
+      pieceUnit k t B U :=
+  FiniteClosedResolution.pieceUnit_comp_piece k (f[t]) h U
 
 set_option backward.isDefEq.respectTransparency false in
 private lemma isIso_pieceUnit (t : ℝ) (A : Set X) (U : Opens realLine)
@@ -343,7 +322,7 @@ private lemma isIso_pieceUnit (t : ℝ) (A : Set X) (U : Opens realLine)
   let e := (pullbackCompIso k i (toPt X)).app N
   have h : pieceUnit k t A U ≫ e.hom.hom.app (op W) =
       (coeffIso k).hom ≫ pullbackUnitRes k (toPt (TopCat.of A)) N (B := ⊤) (W := W) le_top := by
-    unfold pieceUnit pullbackUnitRes
+    unfold pieceUnit FiniteClosedResolution.pieceUnit pullbackUnitRes
     simp only [Category.assoc]
     let u := (TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat k) i).unit.app F
     let v := (TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat k) (toPt X)).unit.app N
