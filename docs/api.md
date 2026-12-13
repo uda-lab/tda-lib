@@ -8571,6 +8571,17 @@ components at `i = pr₁₃ E a b` on `Z E a b`. Both arrows go from the pullbac
 `(U b).obj ((U a).obj (P.obj F))` along `(i ≫ q E (a + b)) ≫ ℓ` to the pullback of F
 along `i ≫ p E (a + b)`.
 
+In `TDA.Sheaf.NormedBandProjectionComposition`, under the same hypotheses,
+`NormedBand.comparison_comp` gives the equality of natural transformations
+`successive k ℓ h ha hb = total k ℓ h ha hb`. At each F, `comparison_comp_app` expands
+the square using both forward maps of `TComp`. With `c r = projectionComparison k ℓ h r`,
+`comparison_comp_inv_app` gives the corresponding formula for splitting the bands.
+
+```lean
+(TComp k ℝ ha hb).inv.app (P.obj F) ≫ (U b).map ((c a).app F) ≫ (c b).app ((V a).obj F) =
+  (c (a + b)).app F ≫ P.map ((TComp k E ha hb).inv.app F)
+```
+
 ### Direct images with proper support on a common closed subspace
 
 Let `i : S ⟶ X` be a closed embedding and let every cohomology sheaf of `F : D⁺(X; k)`

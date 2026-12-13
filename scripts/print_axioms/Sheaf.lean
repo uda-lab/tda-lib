@@ -3264,3 +3264,6 @@ import TDA
 #print axioms TDA.Sheaf.NormedBand.distance_le_convolutionDistance_of_transport
 #print axioms TDA.Sheaf.NormedBand.convolutionDistance_real
 #print axioms TDA.Sheaf.NormedBand.convolutionDistance_real_skyscraper_zero
+#print axioms TDA.Sheaf.NormedBand.comparison_comp
+#print axioms TDA.Sheaf.NormedBand.comparison_comp_app
+#print axioms TDA.Sheaf.NormedBand.comparison_comp_inv_app
