@@ -1,0 +1,363 @@
+import TDA.Sheaf.RationalPLPipeline
+import TDA.Sheaf.RationalPLPipelineCertificates
+import TDA.Sheaf.RationalPointProjectionExamples
+
+/-!
+# Exact outputs for rational PL projections
+
+The window encodings determine the basis sizes and the target-by-source matrices.
+Each rank table certifies the recovered bars before matching. For the three-cut inputs,
+the arrows occur in order 1 → 0, 1 → 2, 3 → 2, 3 → 4, 5 → 4, 5 → 6.
+-/
+
+set_option autoImplicit false
+
+namespace TDA.Sheaf.RationalPLPipeline
+
+open TDA.Persistence.Reduction.FiniteInput AlternatingDiagram RealStratification
+open RationalPLStars RationalPointProjection RationalGraded RationalPLBarcode
+open RationalPLNerve (facets encode res F)
+
+variable {n : ℕ}
+
+/-- Grade-zero nerve inputs in order of stars, including the two exterior windows
+when there is at least one cut. -/
+def nerves (X : PL n) (v : Pt) : List Input :=
+  List.ofFn fun i => encode X v (win (cuts X v) i)
+
+private def size (xs : Input) (d : ℕ) := (activeRepresentatives xs d 0).length
+
+private def rows (small large : Input) (d : ℕ) : List (List F) :=
+  List.ofFn fun i => List.ofFn fun j => (res small large d).getD 0 i j
+
+private def readNerves (m : ℕ) (ns : List Input) (d : ℕ) :=
+  let U := fun i : Fin (2 * m + 1) => ns[i.val]?.getD []
+  (List.ofFn fun i => size (U i) d,
+    List.ofFn fun a => rows (U (tgt (orient m) a)) (U (src (orient m) a)) d)
+
+private theorem read_stars (X : PL n) (v : Pt) (d : ℕ) :
+    restrictions (stars X v d) = readNerves (cuts X v).length (nerves X v) d := by
+  simp only [readNerves, nerves, List.getElem?_ofFn, Fin.isLt, dite_true, Option.getD_some]
+  rfl
+
+private def fromRows (N : ℕ) (ts : List (List ℕ)) : ImageRankTable N :=
+  Vector.ofFn fun i => Vector.ofFn fun j => ((ts[i.val]?.getD [])[j.val]?).getD 0
+
+private theorem fromRows_ranks {m : ℕ} {o : Fin m → Bool} (A : PathData o) :
+    fromRows (m + 1) (ranks A) = Recovery.rankTable A := by
+  apply Vector.ext
+  intro i hi
+  apply Vector.ext
+  intro j hj
+  simp only [fromRows, Vector.getElem_ofFn, ranks, List.getElem?_ofFn, hi, hj,
+    dite_true, Option.getD_some, imageRank]
+
+private def fromRanks (p : List ℚ) (d : ℕ) (ts : List (List ℕ)) : List Bar :=
+  if h : p.Pairwise (· < ·) then
+    let hp : StrictMono p.get := fun _ _ hij => List.pairwise_iff_get.1 h _ _ hij
+    (imageBarcodeOfTable (fromRows (2 * p.length + 1) ts)).map fun J =>
+      (decorate p.get hp J, (d : ℤ))
+  else []
+
+private theorem assemble (X : PL n) (v : Pt) :
+    bars X v = (List.range (facets X).length).flatMap fun d =>
+      fromRanks (cuts X v) d (ranks (stars X v d)) := by
+  simp only [fromRanks, dite_eq_left (cuts_pairwise X v), fromRows_ranks]
+  rfl
+
+/-- Horizontal direction. -/
+def x : Pt := (1, 0)
+
+/-- Vertical direction. -/
+def y : Pt := (0, 1)
+
+/-- Diagonal direction of squared length two. -/
+def g : Pt := (1, 1)
+
+/-- Isolated vertices on the diagonal of the unit square. -/
+def A : PL 2 := (![(0, 0), (1, 1)], [])
+
+/-- Isolated vertices on the other diagonal. -/
+def B : PL 2 := (![(0, 1), (1, 0)], [])
+
+private theorem cuts_Ax : cuts A x = [0, 1] := by decide +kernel
+
+theorem nerves_Ax : nerves A x = [[], [({0}, 0)], [], [({1}, 0)], []] := by
+  decide +kernel
+
+theorem restrictions_Ax_0 : restrictions (stars A x 0) = ([0, 1, 0, 1, 0], [[], [], [], []]) := by
+  rw [read_stars, cuts_Ax, nerves_Ax]
+  decide +kernel
+
+theorem ranks_Ax_0 :
+    ranks (stars A x 0) =
+      [[0, 0, 0, 0, 0], [0, 1, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 1, 0], [0, 0, 0, 0, 0]] := by
+  refine ranks_of_restrictions _ [0, 1, 0, 1, 0] _ ?_ ?_
+  · rw [restrictions_Ax_0, cuts_Ax]
+    decide +kernel
+  · rw [cuts_Ax]
+    decide +kernel
+
+theorem restrictions_Ax_1 : restrictions (stars A x 1) = ([0, 0, 0, 0, 0], [[], [], [], []]) := by
+  rw [read_stars, cuts_Ax, nerves_Ax]
+  decide +kernel
+
+theorem ranks_Ax_1 :
+    ranks (stars A x 1) =
+      [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]] := by
+  refine ranks_of_restrictions _ [0, 0, 0, 0, 0] _ ?_ ?_
+  · rw [restrictions_Ax_1, cuts_Ax]
+    decide +kernel
+  · rw [cuts_Ax]
+    decide +kernel
+
+theorem bars_Ax : bars A x = [(.icc 0 0 le_rfl, 0), (.icc 1 1 le_rfl, 0)] := by
+  have hf : List.range (facets A).length = [0, 1] := by decide +kernel
+  rw [assemble, hf]
+  simp only [List.flatMap_cons, List.flatMap_nil, ranks_Ax_0, ranks_Ax_1, cuts_Ax]
+  decide +kernel
+
+private theorem cuts_Ay : cuts A y = [0, 1] := by decide +kernel
+
+theorem nerves_Ay : nerves A y = [[], [({0}, 0)], [], [({1}, 0)], []] := by
+  decide +kernel
+
+theorem restrictions_Ay_0 : restrictions (stars A y 0) = ([0, 1, 0, 1, 0], [[], [], [], []]) := by
+  rw [read_stars, cuts_Ay, nerves_Ay]
+  decide +kernel
+
+theorem ranks_Ay_0 :
+    ranks (stars A y 0) =
+      [[0, 0, 0, 0, 0], [0, 1, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 1, 0], [0, 0, 0, 0, 0]] := by
+  refine ranks_of_restrictions _ [0, 1, 0, 1, 0] _ ?_ ?_
+  · rw [restrictions_Ay_0, cuts_Ay]
+    decide +kernel
+  · rw [cuts_Ay]
+    decide +kernel
+
+theorem restrictions_Ay_1 : restrictions (stars A y 1) = ([0, 0, 0, 0, 0], [[], [], [], []]) := by
+  rw [read_stars, cuts_Ay, nerves_Ay]
+  decide +kernel
+
+theorem ranks_Ay_1 :
+    ranks (stars A y 1) =
+      [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]] := by
+  refine ranks_of_restrictions _ [0, 0, 0, 0, 0] _ ?_ ?_
+  · rw [restrictions_Ay_1, cuts_Ay]
+    decide +kernel
+  · rw [cuts_Ay]
+    decide +kernel
+
+theorem bars_Ay : bars A y = [(.icc 0 0 le_rfl, 0), (.icc 1 1 le_rfl, 0)] := by
+  have hf : List.range (facets A).length = [0, 1] := by decide +kernel
+  rw [assemble, hf]
+  simp only [List.flatMap_cons, List.flatMap_nil, ranks_Ay_0, ranks_Ay_1, cuts_Ay]
+  decide +kernel
+
+private theorem cuts_Bx : cuts B x = [0, 1] := by decide +kernel
+
+theorem nerves_Bx : nerves B x = [[], [({0}, 0)], [], [({1}, 0)], []] := by
+  decide +kernel
+
+theorem restrictions_Bx_0 : restrictions (stars B x 0) = ([0, 1, 0, 1, 0], [[], [], [], []]) := by
+  rw [read_stars, cuts_Bx, nerves_Bx]
+  decide +kernel
+
+theorem ranks_Bx_0 :
+    ranks (stars B x 0) =
+      [[0, 0, 0, 0, 0], [0, 1, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 1, 0], [0, 0, 0, 0, 0]] := by
+  refine ranks_of_restrictions _ [0, 1, 0, 1, 0] _ ?_ ?_
+  · rw [restrictions_Bx_0, cuts_Bx]
+    decide +kernel
+  · rw [cuts_Bx]
+    decide +kernel
+
+theorem restrictions_Bx_1 : restrictions (stars B x 1) = ([0, 0, 0, 0, 0], [[], [], [], []]) := by
+  rw [read_stars, cuts_Bx, nerves_Bx]
+  decide +kernel
+
+theorem ranks_Bx_1 :
+    ranks (stars B x 1) =
+      [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]] := by
+  refine ranks_of_restrictions _ [0, 0, 0, 0, 0] _ ?_ ?_
+  · rw [restrictions_Bx_1, cuts_Bx]
+    decide +kernel
+  · rw [cuts_Bx]
+    decide +kernel
+
+theorem bars_Bx : bars B x = [(.icc 0 0 le_rfl, 0), (.icc 1 1 le_rfl, 0)] := by
+  have hf : List.range (facets B).length = [0, 1] := by decide +kernel
+  rw [assemble, hf]
+  simp only [List.flatMap_cons, List.flatMap_nil, ranks_Bx_0, ranks_Bx_1, cuts_Bx]
+  decide +kernel
+
+private theorem cuts_By : cuts B y = [0, 1] := by decide +kernel
+
+theorem nerves_By : nerves B y = [[], [({1}, 0)], [], [({0}, 0)], []] := by
+  decide +kernel
+
+theorem restrictions_By_0 : restrictions (stars B y 0) = ([0, 1, 0, 1, 0], [[], [], [], []]) := by
+  rw [read_stars, cuts_By, nerves_By]
+  decide +kernel
+
+theorem ranks_By_0 :
+    ranks (stars B y 0) =
+      [[0, 0, 0, 0, 0], [0, 1, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 1, 0], [0, 0, 0, 0, 0]] := by
+  refine ranks_of_restrictions _ [0, 1, 0, 1, 0] _ ?_ ?_
+  · rw [restrictions_By_0, cuts_By]
+    decide +kernel
+  · rw [cuts_By]
+    decide +kernel
+
+theorem restrictions_By_1 : restrictions (stars B y 1) = ([0, 0, 0, 0, 0], [[], [], [], []]) := by
+  rw [read_stars, cuts_By, nerves_By]
+  decide +kernel
+
+theorem ranks_By_1 :
+    ranks (stars B y 1) =
+      [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]] := by
+  refine ranks_of_restrictions _ [0, 0, 0, 0, 0] _ ?_ ?_
+  · rw [restrictions_By_1, cuts_By]
+    decide +kernel
+  · rw [cuts_By]
+    decide +kernel
+
+theorem bars_By : bars B y = [(.icc 0 0 le_rfl, 0), (.icc 1 1 le_rfl, 0)] := by
+  have hf : List.range (facets B).length = [0, 1] := by decide +kernel
+  rw [assemble, hf]
+  simp only [List.flatMap_cons, List.flatMap_nil, ranks_By_0, ranks_By_1, cuts_By]
+  decide +kernel
+
+private theorem cuts_Ag : cuts A g = [0, 2] := by decide +kernel
+
+theorem nerves_Ag : nerves A g = [[], [({0}, 0)], [], [({1}, 0)], []] := by
+  decide +kernel
+
+theorem restrictions_Ag_0 : restrictions (stars A g 0) = ([0, 1, 0, 1, 0], [[], [], [], []]) := by
+  rw [read_stars, cuts_Ag, nerves_Ag]
+  decide +kernel
+
+theorem ranks_Ag_0 :
+    ranks (stars A g 0) =
+      [[0, 0, 0, 0, 0], [0, 1, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 1, 0], [0, 0, 0, 0, 0]] := by
+  refine ranks_of_restrictions _ [0, 1, 0, 1, 0] _ ?_ ?_
+  · rw [restrictions_Ag_0, cuts_Ag]
+    decide +kernel
+  · rw [cuts_Ag]
+    decide +kernel
+
+theorem restrictions_Ag_1 : restrictions (stars A g 1) = ([0, 0, 0, 0, 0], [[], [], [], []]) := by
+  rw [read_stars, cuts_Ag, nerves_Ag]
+  decide +kernel
+
+theorem ranks_Ag_1 :
+    ranks (stars A g 1) =
+      [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]] := by
+  refine ranks_of_restrictions _ [0, 0, 0, 0, 0] _ ?_ ?_
+  · rw [restrictions_Ag_1, cuts_Ag]
+    decide +kernel
+  · rw [cuts_Ag]
+    decide +kernel
+
+theorem bars_Ag : bars A g = [(.icc 0 0 le_rfl, 0), (.icc 2 2 le_rfl, 0)] := by
+  have hf : List.range (facets A).length = [0, 1] := by decide +kernel
+  rw [assemble, hf]
+  simp only [List.flatMap_cons, List.flatMap_nil, ranks_Ag_0, ranks_Ag_1, cuts_Ag]
+  decide +kernel
+
+private theorem cuts_Bg : cuts B g = [1] := by decide +kernel
+
+theorem nerves_Bg : nerves B g = [[], [({0}, 0), ({1}, 0)], []] := by
+  decide +kernel
+
+theorem restrictions_Bg_0 : restrictions (stars B g 0) = ([0, 2, 0], [[], []]) := by
+  rw [read_stars, cuts_Bg, nerves_Bg]
+  decide +kernel
+
+theorem ranks_Bg_0 : ranks (stars B g 0) = [[0, 0, 0], [0, 2, 0], [0, 0, 0]] := by
+  refine ranks_of_restrictions _ [0, 2, 0] _ ?_ ?_
+  · rw [restrictions_Bg_0, cuts_Bg]
+    decide +kernel
+  · rw [cuts_Bg]
+    decide +kernel
+
+theorem restrictions_Bg_1 : restrictions (stars B g 1) = ([0, 0, 0], [[], []]) := by
+  rw [read_stars, cuts_Bg, nerves_Bg]
+  decide +kernel
+
+theorem ranks_Bg_1 : ranks (stars B g 1) = [[0, 0, 0], [0, 0, 0], [0, 0, 0]] := by
+  refine ranks_of_restrictions _ [0, 0, 0] _ ?_ ?_
+  · rw [restrictions_Bg_1, cuts_Bg]
+    decide +kernel
+  · rw [cuts_Bg]
+    decide +kernel
+
+theorem bars_Bg : bars B g = [(.icc 1 1 le_rfl, 0), (.icc 1 1 le_rfl, 0)] := by
+  have hf : List.range (facets B).length = [0, 1] := by decide +kernel
+  rw [assemble, hf]
+  simp only [List.flatMap_cons, List.flatMap_nil, ranks_Bg_0, ranks_Bg_1, cuts_Bg]
+  decide +kernel
+
+private theorem axes_best :
+    best [(.icc 0 0 le_rfl, 0), (.icc 1 1 le_rfl, 0)]
+      [(.icc 0 0 le_rfl, 0), (.icc 1 1 le_rfl, 0)] = 0 := by
+  decide +kernel
+
+private theorem diagonal_best :
+    best [(.icc 0 0 le_rfl, 0), (.icc 2 2 le_rfl, 0)]
+      [(.icc 1 1 le_rfl, 0), (.icc 1 1 le_rfl, 0)] = 1 := by
+  decide +kernel
+
+theorem run_axes :
+    run A B [x, y] = some
+      ([(x, [(.icc 0 0 le_rfl, 0), (.icc 1 1 le_rfl, 0)],
+          [(.icc 0 0 le_rfl, 0), (.icc 1 1 le_rfl, 0)], 0),
+        (y, [(.icc 0 0 le_rfl, 0), (.icc 1 1 le_rfl, 0)],
+          [(.icc 0 0 le_rfl, 0), (.icc 1 1 le_rfl, 0)], 0)], 0) := by
+  rw [run, ite_eq_right (by decide)]
+  simp only [List.map_cons, List.map_nil, row,
+    bars_Ax, bars_Bx, bars_Ay, bars_By, axes_best]
+  simp only [Option.some.injEq, Prod.mk.injEq, List.cons.injEq, eq_self, true_and, and_true]
+  decide +kernel
+
+theorem run_clouds :
+    run A B [x, y, g] = some
+      ([(x, [(.icc 0 0 le_rfl, 0), (.icc 1 1 le_rfl, 0)],
+          [(.icc 0 0 le_rfl, 0), (.icc 1 1 le_rfl, 0)], 0),
+        (y, [(.icc 0 0 le_rfl, 0), (.icc 1 1 le_rfl, 0)],
+          [(.icc 0 0 le_rfl, 0), (.icc 1 1 le_rfl, 0)], 0),
+        (g, [(.icc 0 0 le_rfl, 0), (.icc 2 2 le_rfl, 0)],
+          [(.icc 1 1 le_rfl, 0), (.icc 1 1 le_rfl, 0)], ↑(1 / 2 : ℚ))], ↑(1 / 2 : ℚ)) := by
+  rw [run, ite_eq_right (by decide)]
+  simp only [List.map_cons, List.map_nil, row,
+    bars_Ax, bars_Bx, bars_Ay, bars_By, bars_Ag, bars_Bg, axes_best, diagonal_best]
+  simp only [Option.some.injEq, Prod.mk.injEq, List.cons.injEq, eq_self, true_and, and_true]
+  decide +kernel
+
+theorem run_repeat :
+    run A B [x, y, g, g] = some
+      ([(x, [(.icc 0 0 le_rfl, 0), (.icc 1 1 le_rfl, 0)],
+          [(.icc 0 0 le_rfl, 0), (.icc 1 1 le_rfl, 0)], 0),
+        (y, [(.icc 0 0 le_rfl, 0), (.icc 1 1 le_rfl, 0)],
+          [(.icc 0 0 le_rfl, 0), (.icc 1 1 le_rfl, 0)], 0),
+        (g, [(.icc 0 0 le_rfl, 0), (.icc 2 2 le_rfl, 0)],
+          [(.icc 1 1 le_rfl, 0), (.icc 1 1 le_rfl, 0)], ↑(1 / 2 : ℚ)),
+        (g, [(.icc 0 0 le_rfl, 0), (.icc 2 2 le_rfl, 0)],
+          [(.icc 1 1 le_rfl, 0), (.icc 1 1 le_rfl, 0)], ↑(1 / 2 : ℚ))], ↑(1 / 2 : ℚ)) := by
+  rw [run, ite_eq_right (by decide)]
+  simp only [List.map_cons, List.map_nil, row,
+    bars_Ax, bars_Bx, bars_Ay, bars_By, bars_Ag, bars_Bg, axes_best, diagonal_best]
+  simp only [Option.some.injEq, Prod.mk.injEq, List.cons.injEq, eq_self, true_and, and_true]
+  decide +kernel
+
+private def pilotValue (c : Cost) : SquaredDistance :=
+  c.recTopCoe .infinite SquaredDistance.finite
+
+example : (run A B [x, y, g]).map (fun r => r.1.map fun t => pilotValue t.2.2.2) =
+    some [squaredDistance x diagonalCloud offDiagonalCloud,
+      squaredDistance y diagonalCloud offDiagonalCloud,
+      squaredDistance g diagonalCloud offDiagonalCloud] := by
+  rw [run_clouds, x, y, g, fixture_horizontal, fixture_vertical, fixture_diagonal]
+  decide +kernel
+
+end TDA.Sheaf.RationalPLPipeline

@@ -9385,6 +9385,26 @@ minus one. The same bounds hold for the direct image by `facetAmplitude`, includ
 the empty cover. For every integer degree `z` and `ha : 0 < a`, `bars_ok` identifies
 `supports a ha (bars X v) z` with `gradedBarcodeSets` of this direct image.
 
+## Rational PL reference computation
+
+In `TDA.Sheaf.RationalPLPipeline`, `run X Y vs` takes two finite rational PL presentations
+and a list of rational planar covectors. The presentations may have different labelled
+vertex sets and generating simplices. The result is `none` exactly for an empty list or
+a list containing zero (`invalid`). Otherwise it is `some (rs, c)`, with one `Row` in
+input order for each occurrence of a direction and the maximum squared cost `c`.
+
+For nonzero `v`, `row X Y v` retains `v` and both lists of decorated F₂ bars in raw
+coordinates. Its last field applies `normalizedSq v` to the optimum `RationalGraded.best`.
+A finite cost `t` gives `t ^ 2 / directionSq v`, and infinity gives `⊤`. The reference
+search enumerates facet subsets, binary vectors in block rank computations, and partial
+matchings of bar occurrences.
+
+The fixture certificates give the ordered nerve inputs (`nerves`), dimensions and
+target-by-source matrices (`restrictions`), and inclusive rank tables (`ranks`).
+For paths with dimensions at most two, `ranks_of_restrictions` certifies a table of span
+minima when every matrix agrees with `standard` and `checks` verifies the table.
+Here the maps between dimensions one and two are the diagonal and first projection.
+
 ## Finite graded matching for band convolution
 
 In `TDA.Sheaf.BandConvolution`, `Witness.biproduct` assembles a finite family of witnesses at one
