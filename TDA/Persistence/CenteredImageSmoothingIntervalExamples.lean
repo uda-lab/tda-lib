@@ -12,14 +12,17 @@ open scoped NNReal
 
 variable {k : Type u} [Field k]
 
-private noncomputable abbrev closedIntervalModule (a b : ℝ) :
+/-- The field-valued support-interval module on the closed interval `[a, b]`. -/
+noncomputable abbrev closedIntervalModule (a b : ℝ) :
     PModule.{u,0,u} k ℝ :=
   SupportInterval.module (Set.Icc a b) Set.ordConnected_Icc
 
-private noncomputable abbrev rightRayModule (a : ℝ) : PModule.{u,0,u} k ℝ :=
+/-- The field-valued support-interval module on the closed ray `[a, ∞)`. -/
+noncomputable abbrev rightRayModule (a : ℝ) : PModule.{u,0,u} k ℝ :=
   SupportInterval.module (Set.Ici a) Set.ordConnected_Ici
 
-private noncomputable abbrev equalityIntervalModule (a : ℝ) (η : ℝ≥0) :
+/-- The interval module on `[a, a + 2η]`, whose smoothing has a singleton fiber. -/
+noncomputable abbrev equalityIntervalModule (a : ℝ) (η : ℝ≥0) :
     PModule.{u,0,u} k ℝ :=
   closedIntervalModule a (a + 2 * (η : ℝ))
 

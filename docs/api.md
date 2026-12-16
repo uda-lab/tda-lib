@@ -2525,9 +2525,12 @@ for the finite nonnegative parameters and witness equations.
 
 For `η : ℝ≥0` and a field-valued real persistence module `M`,
 `CenteredImageSmoothing.module η M` has fiber at `t` equal to the image of
-`M_(t−η → t+η)`. `projection`, `inclusion`, `projection_surjective`,
-`inclusion_injective`, `inclusion_comp_structureMap` and
-`structureMap_comp_projection` provide its canonical maps and commuting squares.
+`M_(t−η → t+η)`. `fiber η M t` and `structureMap η M hst` define its fibers and maps,
+and `structureMapLinear_module` identifies those with the functor's object and map.
+`projection`, `inclusion`, `projection_surjective`, `inclusion_injective`,
+`inclusion_comp_projection`, `inclusion_comp_structureMap` and
+`structureMap_comp_projection` give the canonical maps, factorization and squares;
+`isZero_obj_iff_structureMap_eq_zero` characterizes zero fibers.
 `interleaving η M` is an actual radius-`η` witness for every such `M`, and `distance_le`
 proves `realInterleavingDistance M (CenteredImageSmoothing.module η M) ≤ η`.
 For positive `η` and q-tame `M`, `finiteDimensional_of_qTame` gives
@@ -2536,8 +2539,25 @@ finite-dimensional fibers, `qTame_of_qTame` gives q-tameness of the smoothing, a
 `isZero_obj_of_zero_left` transfers a zero tail below `a` to vanishing below `a+η`,
 and `isLeftBounded_of_isLeftBounded` preserves left boundedness. With no finiteness,
 q-tameness or left-bound hypothesis, `eRank_eq` identifies the `ℕ∞` image ranks of
-every weak-pair structure map, including the diagonal. `TDA.Persistence.Examples`
-checks interval, ray and infinite singleton-sum boundary cases on this construction.
+every weak-pair structure map, including the diagonal.
+`TDA.Persistence.CenteredImageSmoothing.Examples.closedIntervalModule a b`,
+`rightRayModule a` and `equalityIntervalModule a η` are the fixtures on `[a,b]`,
+`[a,∞)` and `[a,a+2η]`. The theorems `closedInterval_smoothed_nonzero_iff`,
+`closedInterval_wide_midpoint_nonzero` and `closedInterval_narrow_smoothed_zero` give
+the eroded support, the midpoint when `b-a > 2η`, and zero fibers when `b-a < 2η`.
+`closedInterval_smoothed_rank_one` gives rank one within the eroded interval at
+positive radius. `equalityInterval_smoothed_nonzero_iff` gives its singleton support;
+at positive radius, `equalityInterval_diagonal_rank_one` and
+`equalityInterval_strict_rank_zero` give diagonal rank one and strict rank zero.
+`rightRay_smoothed_nonzero_iff` gives the ray support, and
+`rightRay_smoothed_rank_one` gives rank one from its first smoothed grade at positive
+radius.
+`Examples.E` is the infinite singleton sum: `E_strict_structureMap_zero`, `E_qTame`,
+and `E_not_finiteDimensional_at_zero` show that its strict maps vanish, it is q-tame,
+and its grade-zero fiber is not finite-dimensional. At positive radius,
+`E_smoothed_fiber_isZero` proves that all smoothed fibers vanish. `E_interleaving`
+gives its actual interleaving without a pointwise finite-dimensionality hypothesis. Import
+`TDA.Persistence.Examples` for these fixtures.
 
 `TDA.Persistence.RealInterleavingRankObstruction` exposes the generic rank and zero-fibre
 obstructions in `TDA.Persistence.RealInterleaving`. Over a field, an `ε`-interleaving bounds

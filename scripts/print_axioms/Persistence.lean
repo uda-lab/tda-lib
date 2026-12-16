@@ -9786,3 +9786,7 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.CenteredImageSmoothing.Examples.E_not_finiteDimensional_at_zero
 #print axioms TDA.Persistence.CenteredImageSmoothing.Examples.E_smoothed_fiber_isZero
 #print axioms TDA.Persistence.CenteredImageSmoothing.Examples.E_interleaving
+#print axioms TDA.Persistence.CenteredImageSmoothing.Examples.closedIntervalModule
+#print axioms TDA.Persistence.CenteredImageSmoothing.Examples.rightRayModule
+#print axioms TDA.Persistence.CenteredImageSmoothing.Examples.equalityIntervalModule
+#print axioms TDA.Persistence.CenteredImageSmoothing.Examples.E

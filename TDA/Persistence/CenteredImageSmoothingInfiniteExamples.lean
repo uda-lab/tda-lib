@@ -17,7 +17,8 @@ variable {k : Type u} [Field k]
 private noncomputable abbrev singletonSummands (_n : ℕ) : PModule.{u,0,u} k ℝ :=
   SupportInterval.module ({(0 : ℝ)} : Set ℝ) inferInstance
 
-private noncomputable abbrev E : PModule.{u,0,u} k ℝ :=
+/-- The algebraic sum of countably many singleton-supported modules at grade zero. -/
+noncomputable abbrev E : PModule.{u,0,u} k ℝ :=
   AlgebraicFamily.familyModule (singletonSummands (k := k))
 
 private theorem singleton_strict_structureMap_zero {s t : ℝ} (hst : s < t) (n : ℕ) :
