@@ -2538,8 +2538,9 @@ finite-dimensional fibers, `qTame_of_qTame` gives q-tameness of the smoothing, a
 `finrank_eq_of_qTame` identifies the finite ranks of its structure-map images.
 `isZero_obj_of_zero_left` transfers a zero tail below `a` to vanishing below `a+η`,
 and `isLeftBounded_of_isLeftBounded` preserves left boundedness. With no finiteness,
-q-tameness or left-bound hypothesis, `eRank_eq` identifies the `ℕ∞` image ranks of
-every weak-pair structure map, including the diagonal.
+q-tameness or left-bound hypothesis, `eRank_eq` states, for every `s ≤ t`, that the
+`ℕ∞` rank of the structure map of `CenteredImageSmoothing.module η M` from `s` to
+`t` equals the rank of `M_(s−η → t+η)`, including the diagonal.
 `TDA.Persistence.CenteredImageSmoothing.Examples.closedIntervalModule a b`,
 `rightRayModule a` and `equalityIntervalModule a η` are the fixtures on `[a,b]`,
 `[a,∞)` and `[a,a+2η]`. The theorems `closedInterval_smoothed_nonzero_iff`,

@@ -740,11 +740,17 @@ with no finite-dimensionality, q-tameness or left-bound assumption.
 finite-dimensional fibers and q-tameness from q-tameness at positive radius;
 `CenteredImageSmoothingLeftBounded` shifts a zero left tail from `a` to `a+η`.
 `CenteredImageSmoothingInterleaving` constructs the actual radius-`η` interleaving
-and bounds the real interleaving distance. `CenteredImageSmoothingRank` identifies
-the `ℕ∞` ranks of every weak-pair structure-map image, including the diagonal, and
-derives the `Module.finrank` equality for q-tame input at positive radius. The interval, ray and
-infinite singleton-sum fixtures check the construction at narrow, wide and equality
-widths, at the ray endpoint, and on a q-tame module with an infinite-dimensional fiber.
+and bounds the real interleaving distance. `CenteredImageSmoothingRank` states that,
+for every `s ≤ t`, the `ℕ∞` rank of the structure map of
+`CenteredImageSmoothing.module η M` from `s` to `t` equals the rank of
+`M_(s−η → t+η)`, including the diagonal. It derives the `Module.finrank` equality
+for q-tame input at positive radius. The interval, ray and infinite singleton-sum
+fixtures check the construction at narrow, wide and equality widths, at the ray
+endpoint, and on a q-tame module with an infinite-dimensional fiber.
+Issue #1568 identifies §4.5, Definition 4.12 and Proposition 4.14 as source context
+for the construction and approximation. This entry records the Issue's library
+contract and makes no primary-source comparison. The shifted left bound and the exact
+rank identity are explicit library requirements of that Issue.
 
 `PersistenceMeasureEssentialBox` proves the positive-death boundary case of
 CDGO13-v3, Proposition 4.23 (§4.6), for q-tame source and target, directly from

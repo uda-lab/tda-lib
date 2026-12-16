@@ -12,8 +12,10 @@ cross-version compatibility promise.
   `[t−η, t+η]`, with natural projection and inclusion maps, both commuting squares,
   and an actual `η`-interleaving for every real persistence module. Its fibers are
   finite-dimensional, and the smoothing is q-tame, for positive `η` and q-tame input;
-  left bounds shift by `η`. `eRank_eq` preserves every structure-map image rank in
-  `ℕ∞`, including diagonal ranks, without finiteness assumptions, while
+  left bounds shift by `η`. For every `s ≤ t`, `eRank_eq` identifies the `ℕ∞` rank
+  of the structure map of `CenteredImageSmoothing.module η M` from `s` to `t` with
+  the rank of `M_(s−η → t+η)`, including diagonal ranks and without finiteness
+  assumptions, while
   `finrank_eq_of_qTame` gives the natural-valued identity for q-tame input at positive
   radius. Interval, ray and infinite singleton-sum examples check the boundary cases.
 

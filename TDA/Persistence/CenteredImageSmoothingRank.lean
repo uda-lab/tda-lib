@@ -53,36 +53,17 @@ private noncomputable def structureMapRangeEquiv (η : ℝ≥0) (M : PModule.{u,
   let f := structureMapLinear M
     (show s - (η : ℝ) ≤ t + (η : ℝ) by linarith [hst, η.coe_nonneg])
   have hfactor : f = i.comp (g.comp p) := structureMap_factorization η M hst
-  let e : persistenceImage (module η M) hst →ₗ[k]
-      persistenceImage M (show s - (η : ℝ) ≤ t + (η : ℝ) by
-        linarith [hst, η.coe_nonneg]) :=
-    (i.comp (persistenceImage (module η M) hst).subtype).codRestrict
-      (persistenceImage M
-        (show s - (η : ℝ) ≤ t + (η : ℝ) by linarith [hst, η.coe_nonneg])) (by
-        intro y
-        rcases y.property with ⟨z, hz⟩
-        rcases (projection_surjective η M s) z with ⟨x, hx⟩
-        change i y.val ∈ LinearMap.range f
-        refine ⟨x, ?_⟩
-        rw [hfactor]
-        change i (g (p x)) = i y.val
-        rw [hx, hz])
-  have hinj : Function.Injective e := by
-    intro x y hxy
-    have hval : i x.val = i y.val :=
-      congrArg (fun q : persistenceImage M
-        (show s - (η : ℝ) ≤ t + (η : ℝ) by linarith [hst, η.coe_nonneg]) =>
-          (q : M.obj (t + (η : ℝ)))) hxy
-    exact Subtype.ext (inclusion_injective η M t hval)
-  have hsurj : Function.Surjective e := by
-    intro y
-    rcases y.property with ⟨x, hx⟩
-    refine ⟨⟨g (p x), ⟨p x, rfl⟩⟩, ?_⟩
-    apply Subtype.ext
-    change i (g (p x)) = y.val
-    have hf := congrArg (fun q => q x) hfactor
-    exact hf.symm.trans hx
-  exact LinearEquiv.ofBijective e ⟨hinj, hsurj⟩
+  have hp : LinearMap.range p = ⊤ :=
+    LinearMap.range_eq_top.2 (projection_surjective η M s)
+  have hmap : (LinearMap.range g).map i = LinearMap.range f := by
+    calc
+      (LinearMap.range g).map i = LinearMap.range (i.comp g) :=
+        (LinearMap.range_comp g i).symm
+      _ = LinearMap.range ((i.comp g).comp p) :=
+        (LinearMap.range_comp_of_range_eq_top (i.comp g) hp).symm
+      _ = LinearMap.range f := by rw [hfactor, ← LinearMap.comp_assoc]
+  exact (Submodule.equivMapOfInjective i (inclusion_injective η M t)
+      (LinearMap.range g)).trans (LinearEquiv.ofEq _ _ hmap)
 
 /-- The centered image and original structure maps have equal extended rank in `ℕ∞`. -/
 theorem eRank_eq (η : ℝ≥0) (M : PModule.{u,0,w} k ℝ)
