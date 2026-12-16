@@ -2523,6 +2523,22 @@ with zero is equivalent to a zero double-shift structure map. Its interval examp
 use nontrivial field coefficients. See [real interleaving witnesses](math/real-interleavings.md)
 for the finite nonnegative parameters and witness equations.
 
+For `η : ℝ≥0` and a field-valued real persistence module `M`,
+`CenteredImageSmoothing.module η M` has fiber at `t` equal to the image of
+`M_(t−η → t+η)`. `projection`, `inclusion`, `projection_surjective`,
+`inclusion_injective`, `inclusion_comp_structureMap` and
+`structureMap_comp_projection` provide its canonical maps and commuting squares.
+`interleaving η M` is an actual radius-`η` witness for every such `M`, and `distance_le`
+proves `realInterleavingDistance M (CenteredImageSmoothing.module η M) ≤ η`.
+For positive `η` and q-tame `M`, `finiteDimensional_of_qTame` gives
+finite-dimensional fibers, `qTame_of_qTame` gives q-tameness of the smoothing, and
+`finrank_eq_of_qTame` identifies the finite ranks of its structure-map images.
+`isZero_obj_of_zero_left` transfers a zero tail below `a` to vanishing below `a+η`,
+and `isLeftBounded_of_isLeftBounded` preserves left boundedness. With no finiteness,
+q-tameness or left-bound hypothesis, `eRank_eq` identifies the `ℕ∞` image ranks of
+every weak-pair structure map, including the diagonal. `TDA.Persistence.Examples`
+checks interval, ray and infinite singleton-sum boundary cases on this construction.
+
 `TDA.Persistence.RealInterleavingRankObstruction` exposes the generic rank and zero-fibre
 obstructions in `TDA.Persistence.RealInterleaving`. Over a field, an `ε`-interleaving bounds
 the rank of `M(t → t + 2ε)` by `dim N(t + ε)` when this single middle fibre is finite-dimensional,

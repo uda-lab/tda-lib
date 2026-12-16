@@ -8,6 +8,15 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `CenteredImageSmoothing.module` forms the image of each structure map across
+  `[t−η, t+η]`, with natural projection and inclusion maps, both commuting squares,
+  and an actual `η`-interleaving for every real persistence module. Its fibers are
+  finite-dimensional, and the smoothing is q-tame, for positive `η` and q-tame input;
+  left bounds shift by `η`. `eRank_eq` preserves every structure-map image rank in
+  `ℕ∞`, including diagonal ranks, without finiteness assumptions, while
+  `finrank_eq_of_qTame` gives the natural-valued identity for q-tame input at positive
+  radius. Interval, ray and infinite singleton-sum examples check the boundary cases.
+
 - `RationalPLPipelineCorrectness` identifies each nonzero-direction row cost with the squared
   graded-barcode matching distance of the actual bounded projected images. Its successful-run
   theorem preserves row order and repetitions and bounds the squared supremum by the squared
