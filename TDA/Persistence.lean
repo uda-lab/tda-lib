@@ -87,6 +87,11 @@ import TDA.Persistence.FiniteRankProjectiveHomExact
 import TDA.Persistence.FiniteRankProjectiveHomFullyFaithful
 import TDA.Persistence.FiniteRankProjectiveHomCover
 import TDA.Persistence.RealInterleavingDistance
+import TDA.Persistence.CenteredImageSmoothing
+import TDA.Persistence.CenteredImageSmoothingDimensions
+import TDA.Persistence.CenteredImageSmoothingLeftBounded
+import TDA.Persistence.CenteredImageSmoothingInterleaving
+import TDA.Persistence.CenteredImageSmoothingRank
 import TDA.Persistence.RealInterleavingRankObstruction
 import TDA.Persistence.RealIntervalInterleaving
 import TDA.Persistence.MatchingInterleaving

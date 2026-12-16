@@ -732,6 +732,26 @@ time (now `56a005855ea17e0b0958f73ec801ae140b0a1679`). The adapted source is not
 - **Identity/version:** Frédéric Chazal; Vin de Silva; Marc Glisse; Steve Oudot. *The structure and stability of persistence modules*. [arXiv:1207.3674v3](https://arxiv.org/abs/1207.3674v3), 20 March 2013; [PDF](https://arxiv.org/pdf/1207.3674v3).
 - **Use/classification:** `PersistenceMeasure` constructs the image-and-kernel quotient of Proposition 2.5 (§2.2), proves finite-dimensionality from q-tameness, the Proposition 2.3 four-rank identity, and coordinate-splitting additivity. `PersistenceMeasureEssential` constructs the essential birth-strip measure by eventual finite-target image quotient dimensions, following the boundary considered in §2.6. `PersistenceMeasureBox` proves the finite-rectangle inequality of Lemma 4.22 (§4.6) from actual interleaving maps, requiring only a finite expanded crossing image in its local form. This is an ingredient of Theorems 4.20–4.21; the finite-birth matching conclusion is formalized below through finite saturation and global compactness. See [persistence rectangle measures](persistence-rectangle-measure.md) and [interleavings and rectangle measures](persistence-measure-box.md).
 
+The library's `TDA.Persistence.CenteredImageSmoothing` API defines the module whose
+fiber at `t` is the image of `M_(t−η → t+η)`. It proves the projection and inclusion
+maps, both naturality squares, and vanishing exactly when that structure map is zero,
+with no finite-dimensionality, q-tameness or left-bound assumption.
+`CenteredImageSmoothingDimensions` derives
+finite-dimensional fibers and q-tameness from q-tameness at positive radius;
+`CenteredImageSmoothingLeftBounded` shifts a zero left tail from `a` to `a+η`.
+`CenteredImageSmoothingInterleaving` constructs the actual radius-`η` interleaving
+and bounds the real interleaving distance. `CenteredImageSmoothingRank` states that,
+for every `s ≤ t`, the `ℕ∞` rank of the structure map of
+`CenteredImageSmoothing.module η M` from `s` to `t` equals the rank of
+`M_(s−η → t+η)`, including the diagonal. It derives the `Module.finrank` equality
+for q-tame input at positive radius. The interval, ray and infinite singleton-sum
+fixtures check the construction at narrow, wide and equality widths, at the ray
+endpoint, and on a q-tame module with an infinite-dimensional fiber.
+Issue #1568 identifies §4.5, Definition 4.12 and Proposition 4.14 as source context
+for the construction and approximation. This entry records the Issue's library
+contract and makes no primary-source comparison. The shifted left bound and the exact
+rank identity are explicit library requirements of that Issue.
+
 `PersistenceMeasureEssentialBox` proves the positive-death boundary case of
 CDGO13-v3, Proposition 4.23 (§4.6), for q-tame source and target, directly from
 interleaving maps on image quotients. The essential value is then the attained
