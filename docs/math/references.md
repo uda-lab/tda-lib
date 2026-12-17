@@ -31,6 +31,7 @@ for them is inferred. No jurisdictional copyright exception is relied on for cle
 |---|---|---|
 | **AR** | Exact arXiv version's license link/banner identifies the [nonexclusive distribution grant to arXiv](https://arxiv.org/licenses/nonexclusive-distrib/1.0/license.html). Public reading is available; [arXiv license guidance](https://info.arxiv.org/help/license/index.html) distinguishes third-party reuse and version-dependent grants. | This grant alone does not authorize third-party text copying, quotation, article uploads/AI processing or redistribution. For those acts establish holder permission, a separately licensed aligned manifestation, or a concrete applicable legal basis. This is not an assertion that all inference is prohibited. |
 | **CC4** | Explicit article-specific [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode.en): copy/share/adapt the licensed material, with attribution, license link, preserved notices and indication of changes; no additional restrictions. Ordinary reading, licensed quotation and local copies are within those grants. | Copyright permission to copy/adapt is evidence for research processing of licensed text; it is not blanket clearance for every AI service, platform contract, personal data or separately credited material. Verify those concrete conditions before an article upload. Third-party figures/code need their own grants. |
+| **CC3** | Explicit article-specific [CC-BY 3.0 Unported](https://creativecommons.org/licenses/by/3.0/legalcode): copy, share and adapt the licensed material with attribution and a license link, under the license's conditions. | The copyright grant is evidence for research processing of licensed text; it is not blanket clearance for every AI service, platform contract, personal data or separately credited material. Verify those concrete conditions before an article upload. |
 | **U** | No adequate version-specific third-party reuse grant established. Availability and any notices are recorded per manifestation. | Reading access is not blanket permission for quotation, local copying, article input to AI or repository reproduction. Clarify the exact holder/platform terms or use an aligned licensed alternative before claiming those permissions. |
 | **AP2** | Pinned software [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0): use/reproduce/modify/distribute under its conditions, including license, notices, attribution and change notices where applicable. | Applies to that code, not cited papers or unrelated datasets. The register establishes copyright-license evidence, not every possible service/security/legal condition for AI input. |
 
@@ -57,6 +58,26 @@ article text/figures, not citation of bibliographic facts or original mathematic
   [below](#bjerkevik21-declarations).
 - **Rights/evidence:** **CC4**. The version of record states
   [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+<a id="BauerMW15-SoCG"></a>
+### BauerMW15-SoCG — interleaving and functional-distortion metrics
+
+- **Identity/version:** Ulrich Bauer; Elizabeth Munch; Yusu Wang. *Strong Equivalence of the
+  Interleaving and Functional Distortion Metrics for Reeb Graphs*. In Lars Arge and János Pach,
+  editors, *31st International Symposium on Computational Geometry (SoCG 2015)*, Leibniz
+  International Proceedings in Informatics **34**, 461–475 (2015), DOI
+  [10.4230/LIPIcs.SOCG.2015.461](https://doi.org/10.4230/LIPIcs.SOCG.2015.461). Published
+  2015-06-12. This entry is for the proceedings version.
+- **Use/classification:** Definitions 1 and 4, Lemma 8 and Theorem 16 are the registered
+  pinpoints. `RGraph.dFD` defines the finite-radius witness infimum on graph-object carriers, and
+  `RGraph.geometricInterleavingDistance_le_dFD` proves the one-sided bound for all objects of
+  `RGraphCat`. The constant-3 bound in Theorem 16 is the later capstone target. No source-text
+  comparison or theorem-proof audit is recorded here.
+- **Rights/evidence:** **CC3**. The [DROPS proceedings record][BauerMW15-DROPS] identifies the
+  item-specific CC-BY 3.0 license. Bibliographic and license metadata were checked; the article
+  text was not opened or compared.
+
+[BauerMW15-DROPS]: https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.SOCG.2015.461
 
 <a id="Puuska17-v1"></a>
 ### Puuska17-v1 — erosion stability of rank invariants
