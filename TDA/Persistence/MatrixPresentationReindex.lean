@@ -1,7 +1,6 @@
 import TDA.Persistence.MatrixPresentationBarcode
 import TDA.Persistence.FinitePresentationReindex
 import TDA.Persistence.AffineSliceMatching
-import Mathlib.CategoryTheory.Limits.Preserves.FunctorCategory
 
 set_option autoImplicit false
 set_option backward.defeqAttrib.useBackward true
@@ -114,36 +113,35 @@ theorem toPresentation_regrade_relationMap_square
   simpa [D, D', X', MatrixPresentation.toPresentation] using
     hleft.trans hright.symm
 
-private def matrixPresentationReindexFunctor (f : Q →o P) :
-    PModule.{u,v,u} k P ⥤ PModule.{u,x,u} k Q :=
-  (Functor.whiskeringLeft Q P (ModuleCat.{u} k)).obj f.toFunctor
-
-private instance matrixPresentationReindexPreservesZeroMorphisms (f : Q →o P) :
-    (matrixPresentationReindexFunctor (k := k) f).PreservesZeroMorphisms where
-  map_zero _ _ := by
-    apply NatTrans.ext
-    funext q
-    rfl
-
-private instance matrixPresentationReindexPreservesCokernel
-    (f : Q →o P) {A B : PModule.{u,v,u} k P} (φ : A ⟶ B) :
-    PreservesColimit (parallelPair φ 0) (matrixPresentationReindexFunctor (k := k) f) := by
-  dsimp [matrixPresentationReindexFunctor]
-  infer_instance
-
 /-- The presented module of a matrix regraded along a Galois left adjoint is
 isomorphic to the restriction of the original presented module. -/
 noncomputable def presented_regrade_iso (X : MatrixPresentation k P g r)
     (l : P → Q) (f : Q →o P) (h : GaloisConnection l f) :
     (X.regrade l h.monotone_l).toPresentation.presented ≅
       reindex f X.toPresentation.presented := by
-  let F := matrixPresentationReindexFunctor (k := k) f
-  exact cokernel.mapIso (f := (X.regrade l h.monotone_l).toPresentation.relationMap)
-      (F.map X.toPresentation.relationMap)
-      (GradedFree.reindexIso (R := k) f l h X.relations)
-      (GradedFree.reindexIso (R := k) f l h X.generators)
-      (toPresentation_regrade_relationMap_square X l f h) ≪≫
-    (PreservesCokernel.iso F X.toPresentation.relationMap).symm
+  let X' := X.regrade l h.monotone_l
+  let D := X.toPresentation
+  let D' := X'.toPresentation
+  let eG := GradedFree.reindexIso (R := k) f l h X.generators
+  have hmatrix := toPresentation_regrade_relationMap_square X l f h
+  have hpresentation := X.toPresentation.reindex_relationMap_square f l h
+  simp only [MatrixPresentation.toPresentation_generators,
+    MatrixPresentation.toPresentation_relations] at hpresentation
+  have hmaps : D'.relationMap ≫ eG.hom =
+      (D.reindex f l h).relationMap ≫ eG.hom := by
+    calc
+      _ = (GradedFree.reindexIso (R := k) f l h X.relations).hom ≫
+          reindexNatTrans f D.relationMap := by
+            simpa [D, D', X', eG, MatrixPresentation.toPresentation,
+              MatrixPresentation.toPresentation_generators,
+              MatrixPresentation.toPresentation_relations] using hmatrix
+      _ = _ := by
+        simpa [D, eG, MatrixPresentation.toPresentation] using hpresentation.symm
+  have hrelationMap : D'.relationMap = (D.reindex f l h).relationMap :=
+    (cancel_mono eG.hom).mp hmaps
+  change cokernel D'.relationMap ≅ reindex f D.presented
+  rw [hrelationMap]
+  exact D.presentedReindexIso f l h
 
 end MatrixPresentation
 

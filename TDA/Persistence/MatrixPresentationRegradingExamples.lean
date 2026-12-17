@@ -16,6 +16,10 @@ private def zeroHeight : ℝ →o ℝ where
   toFun := fun _ => 0
   monotone' := by intro a b hab; rfl
 
+private def identityHeight : ℝ →o ℝ where
+  toFun := id
+  monotone' := monotone_id
+
 /-- `oneBarMatrix` regraded by the constant-zero monotone height function. -/
 abbrev tiedMatrix : MatrixPresentation ℚ ℝ 1 1 :=
   MatrixPresentationIntervalExamples.oneBarMatrix.regrade zeroHeight zeroHeight.monotone
@@ -111,15 +115,11 @@ theorem tied_actual_barcode_eq_empty : tiedMatrix.ordinaryBarcode = Diagram.empt
       tiedMatrix.toPresentation.presented tiedMatrix.finitelyPresented_fromReal)
     hemptyPositive tiedMatrix.ordinaryBarcode_realizationIso e
 
-private def identityHeight : ℝ →o ℝ where
-  toFun := id
-  monotone' := monotone_id
-
 /-- The identity and constant-zero regradings of `oneBarMatrix` have distance at most one. -/
 theorem tied_regrading_bottleneck_le_one :
     bottleneck MatrixPresentationIntervalExamples.oneBarMatrix.ordinaryBarcode
       tiedMatrix.ordinaryBarcode ≤ (1 : ℝ≥0∞) := by
-  have h := MatrixPresentationIntervalExamples.oneBarMatrix.regrade_continuity
+  have h := MatrixPresentationIntervalExamples.oneBarMatrix.monotone_regrade_continuity
     identityHeight zeroHeight 1
     (by
       intro j

@@ -9916,6 +9916,9 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.MatrixPresentation.toPresentation_finite
 #print axioms TDA.Persistence.MatrixPresentation.finitelyPresented
 #print axioms TDA.Persistence.MatrixPresentation.regrade_coefficients
+#print axioms TDA.Persistence.MatrixPresentation.pairedLabelRegrade_first
+#print axioms TDA.Persistence.MatrixPresentation.pairedLabelRegrade_second
+#print axioms TDA.Persistence.MatrixPresentation.regradeLabels_eq_regrade
 #print axioms TDA.Persistence.MatrixPresentation.finitelyPresented_fromReal
 #print axioms TDA.Persistence.MatrixPresentation.toPresentation_regrade_relationMap_square
 #print axioms TDA.Persistence.MatrixPresentation.presented_regrade_iso
@@ -9925,6 +9928,7 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.matrixGeneratorShiftInterleaving
 #print axioms TDA.Persistence.MatrixPresentation.regrade_interleaving
 #print axioms TDA.Persistence.MatrixPresentation.regrade_continuity
+#print axioms TDA.Persistence.MatrixPresentation.monotone_regrade_continuity
 #print axioms TDA.Persistence.PositiveAffineLine.regrading_continuity
 #print axioms TDA.Persistence.PositiveAffineLine.slopeIntercept_normalized
 #print axioms TDA.Persistence.PositiveAffineLine.slopeIntercept_offset_zero
@@ -9944,3 +9948,4 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.MatrixPresentationRegradingExamples.tied_actual_barcode_eq_empty
 #print axioms TDA.Persistence.MatrixPresentationRegradingExamples.tied_regrading_bottleneck_le_one
 #print axioms TDA.Persistence.MatrixPresentationRegradingExamples.tied_regrading_actual_barcode_fixture
+#print axioms TDA.Persistence.MatrixPresentationTieSplitExamples.tiedSourceSplit_bottleneck_le_one

@@ -52,6 +52,7 @@ import TDA.Persistence.CoordinateInterleavingLowering
 import TDA.Persistence.CoordinateRealBridge
 import TDA.Persistence.FinitePresentation
 import TDA.Persistence.MatrixPresentation
+import TDA.Persistence.MatrixPresentationLabelRegrade
 import TDA.Persistence.MatrixPresentationBarcode
 import TDA.Persistence.MatrixPresentationReindex
 import TDA.Persistence.MatrixPresentationRegradeShiftMaps
@@ -63,6 +64,7 @@ import TDA.Persistence.AffineLineSlopeInterceptCost
 import TDA.Persistence.MatrixPresentationIntervalExamples
 import TDA.Persistence.MatrixPresentationSliceExamples
 import TDA.Persistence.MatrixPresentationRegradingExamples
+import TDA.Persistence.MatrixPresentationTieSplitExamples
 import TDA.Persistence.FinitePresentationLifting
 import TDA.Persistence.FinitePresentationIndexLift
 import TDA.Persistence.RealCoordinates
