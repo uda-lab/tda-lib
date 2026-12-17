@@ -8,6 +8,24 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `IntervalMatching.MatchingDatum` records a partial bijection between arbitrary families
+  of order-connected real supports. Its `forward`, `backward` and `matches_iff` fields give
+  the partial bijection; `close_of_forward`, `thin_of_forward_none` and
+  `thin_of_backward_none` require symmetric `epsilonClose` conditions on matched supports
+  and `twoThin` conditions on unmatched supports. `directedClose` and `epsilonClose`
+  express the support conditions, and `transition_eq_zero_of_twoThin` gives the zero
+  transition used for unmatched intervals. `matchedSupportInterleaving` handles a matched
+  pair, while `realInterleaving_of_matchingDatum` constructs an actual `RealInterleaving`
+  between arbitrary algebraic sums of `SupportInterval.module`s at the same radius.
+  The fixtures `closed_open_endpoint_fixture`,
+  `two_sided_unmatched_fixture` and `infinite_family_fixture` cover different endpoint
+  decorations, unmatched short intervals on both sides, and an infinite matched family.
+  The support lemmas `boolLeftSupport_ordConnected`,
+  `boolRightSupport_ordConnected`, `infiniteLeftSupport_ordConnected` and
+  `infiniteRightSupport_ordConnected` establish the support hypotheses in those fixtures;
+  `boolLeftSupport`, `boolRightSupport`, `infiniteLeftSupport` and `infiniteRightSupport`
+  give their interval families.
+
 - `CenteredImageSmoothing.module` forms the image of each structure map across
   `[t−η, t+η]`, with natural projection and inclusion maps, both commuting squares,
   and an actual `η`-interleaving for every real persistence module. Its fibers are
