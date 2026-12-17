@@ -8,6 +8,27 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- Finite coefficient-matrix presentations use finite generator and relation occurrences,
+  regrade along arbitrary monotone maps, and identify positive affine slice barcodes
+  with the actual one-dimensional barcodes of entrance-regraded presentations. The
+  normalized slope-intercept API records its exact entrance and `AffineSwitch.cost`
+  identities. Labelwise radius bounds give actual real interleavings and bottleneck
+  bounds for the corresponding ordinary diagrams, including empty label families. The
+  exported contracts include `relationVector_apply`, `toPresentation_generators`,
+  `toPresentation_relations`, `toPresentation_relation_at_birth`, `toPresentation_finite`,
+  `finitelyPresented`, `regrade_coefficients`, `finitelyPresented_fromReal`,
+  `toPresentation_regrade_relationMap_square`, `presented_regrade_iso`,
+  `ordinarySliceBarcode_eq_matrixRegradeBarcode`, `height₂_le_height₁_add`,
+  `matrixRelationShiftSquare`, `matrixGeneratorShiftInterleaving`, `regrade_interleaving`,
+  `regrade_continuity`, `regrading_continuity`, `slopeIntercept_normalized`,
+  `slopeIntercept_offset_zero`, `slopeIntercept_offset_one`, `slopeIntercept_slope_zero`,
+  `slopeIntercept_slope_one`, `slopeIntercept_minSlope`, `slopeIntercept_entrance`,
+  `slopeIntercept_weightedHeightDifference`, `slopeIntercept_endpointCost`,
+  `slopeIntercept_diagonalCost`, `actual_interval_matrix_barcode`,
+  `concreteLine_generator_height`, `concreteLine_relation_height`,
+  `concrete_slice_barcode_eq_regraded`, `tied_actual_barcode_eq_empty`,
+  `tied_regrading_bottleneck_le_one` and `tied_regrading_actual_barcode_fixture`.
+
 - Caller-instance companions `interMemberPreimageMapWithDecidableEq`,
   `refinementFaceMapWithDecidableEq` and `multiNerveMapWithDecidableEq` use the supplied
   decidable equality for image labels. The preimage map retains injectivity, and the
