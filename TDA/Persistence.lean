@@ -506,7 +506,6 @@ import TDA.Persistence.LeftBoundedFamilyMultiplicity
 import TDA.Persistence.DecoratedOccurrenceScalarEquiv
 import TDA.Persistence.ScalarCutSupport
 import TDA.Persistence.LocallyFiniteMatchingCostBounds
-import TDA.Persistence.LocallyFiniteMatchingCostUpperBound
 import TDA.Persistence.DecoratedOccurrenceMatchingDatum
 import TDA.Persistence.LeftBoundedPfdInterleaving
 import TDA.Persistence.LeftBoundedPfdInterleavingOccurrenceExamples

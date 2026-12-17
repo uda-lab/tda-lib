@@ -48,7 +48,9 @@ private theorem essential_le_matchingCost
     (E.essentialBirth (M.essential b))) b).trans
       ((le_max_right _ _).trans (le_max_right _ _))
 
-private theorem matchingCost_le_of
+/-- Uniform upper bounds on the source, target and essential terms bound the cost of the
+same occurrence matching. -/
+theorem matchingCost_le_of_pointwise_bounds
     (M : OccurrenceMatching D.finiteOccurrences E.finiteOccurrences
       D.essentialOccurrences E.essentialOccurrences) (r : ℝ≥0∞)
     (hs : ∀ i, (match M.finite i with
@@ -132,7 +134,7 @@ private theorem matchingCost_reverse_le
       D.essentialOccurrences E.essentialOccurrences) :
     matchingCost (reverseMatching M) ≤ matchingCost M := by
   classical
-  apply matchingCost_le_of
+  apply matchingCost_le_of_pointwise_bounds
   · intro j
     cases hr : (reverseMatching M).finite j with
     | none =>
@@ -174,7 +176,7 @@ theorem matchingCost_compose_le
       E.essentialOccurrences F.essentialOccurrences) :
     matchingCost (M.compose N) ≤ matchingCost M + matchingCost N := by
   classical
-  apply matchingCost_le_of
+  apply matchingCost_le_of_pointwise_bounds
   · intro i
     cases hm : M.finite i with
     | none =>

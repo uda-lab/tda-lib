@@ -2,7 +2,7 @@ import TDA.Persistence.LeftBoundedPfdInterleaving
 import TDA.Persistence.LeftBoundedFamilyMultiplicity
 import TDA.Persistence.LeftBoundedPfdInterleavingOccurrenceExamples
 import TDA.Persistence.FiniteObservation
-import TDA.Persistence.LocallyFiniteMatchingCostUpperBound
+import TDA.Persistence.LocallyFiniteDiagramBottleneckLaws
 
 /-!
 # Finite canonical-diagram fixtures for left-bounded interleavings
@@ -13,6 +13,7 @@ set_option autoImplicit false
 namespace TDA.Persistence.LeftBoundedPfdInterleavingAcceptanceExamples
 
 open CategoryTheory RectangleMeasure
+open RealIntervalDecomposition
 open TDA.Persistence.LeftBoundedPfdInterleavingOccurrenceExamples
 open scoped NNReal ENNReal
 
@@ -393,6 +394,223 @@ private theorem cutSupport_minus_plus (a : ℝ) :
     Cut.support (minusCut a) (plusCut a) = {a} := by
   ext x
   simp [Cut.support, minusCut, plusCut, Set.Ici_inter_Iic, Set.Icc_self]
+
+private noncomputable def singletonLeftScalarFamilyData :
+    {σ : Fin 3 ≃ ScalarIndex singletonLeft //
+      ∀ i, scalarSupport singletonLeft (σ i) = singletonLeftSupport i} := by
+  let h := AlgebraicFamily.exists_equiv_support_of_iso_of_iso singletonLeftSupport
+    singletonLeftSupport_ordConnected singletonLeftSupport_nonempty
+    (scalarSupport singletonLeft) (scalarSupport_ordConnected singletonLeft)
+    (scalarSupport_nonempty singletonLeft) (Iso.refl _)
+    (scalarIso singletonLeft).symm
+  exact ⟨Classical.choose h, Classical.choose_spec h⟩
+
+private theorem singletonLeft_width_iff (i : Fin 3) :
+    i.val < 2 ↔ PositiveScalarWidth singletonLeft (singletonLeftScalarFamilyData.1 i) := by
+  change i.val < 2 ↔ ∃ s t : ℝ, s < t ∧
+    s ∈ scalarSupport singletonLeft (singletonLeftScalarFamilyData.1 i) ∧
+    t ∈ scalarSupport singletonLeft (singletonLeftScalarFamilyData.1 i)
+  rw [singletonLeftScalarFamilyData.2 i]
+  by_cases hi : i.val < 2
+  · constructor
+    · intro _
+      exact ⟨0, 1 / 2, by norm_num, by simp [singletonLeftSupport, hi],
+        by norm_num [singletonLeftSupport, hi]⟩
+    · intro _
+      exact hi
+  · constructor
+    · exact fun h => (hi h).elim
+    · rintro ⟨s, t, hst, hs, ht⟩
+      have hs' : s = 4 := by simpa [singletonLeftSupport, hi] using hs
+      have ht' : t = 4 := by simpa [singletonLeftSupport, hi] using ht
+      rw [hs', ht'] at hst
+      exact False.elim ((lt_irrefl (4 : ℝ)) hst)
+
+private theorem singletonLeft_scalar_cut_pair (i : Fin 3) (hi : i.val < 2) :
+    (singletonLeftScalarFamilyData.1 i).1.val = (minusCut 0, minusCut 1) := by
+  have hsupp : scalarSupport singletonLeft (singletonLeftScalarFamilyData.1 i) =
+      Cut.support (minusCut 0) (minusCut 1) := by
+    calc
+      scalarSupport singletonLeft (singletonLeftScalarFamilyData.1 i) =
+          singletonLeftSupport i := singletonLeftScalarFamilyData.2 i
+      _ = Cut.support (minusCut 0) (minusCut 1) := by
+        simpa [singletonLeftSupport, hi] using
+          (show Set.Ico (0 : ℝ) 1 = Cut.support (minusCut 0) (minusCut 1) by rfl)
+  obtain ⟨s, t, hst, hs, _⟩ := (singletonLeft_width_iff i).mp hi
+  exact cutPair_eq_of_support_eq hsupp hs
+
+private theorem singletonLeft_scalar_death_finite (i : Fin 3) (hi : i.val < 2) :
+    (singletonLeftScalarFamilyData.1 i).1.val.2 ≠ infinityCut := by
+  have hcut := singletonLeft_scalar_cut_pair i hi
+  have hdeath : (singletonLeftScalarFamilyData.1 i).1.val.2 = minusCut 1 :=
+    congrArg Prod.snd hcut
+  intro hinf
+  exact unmatchedLeft_death_finite (hdeath.symm.trans hinf)
+
+private noncomputable def singletonLeft_finiteFamilyEquiv :
+    singletonLeftDiagram.finiteOccurrences ≃ {i : Fin 3 // i.val < 2} := by
+  classical
+  let σ := singletonLeftScalarFamilyData.1
+  let eScalar : FiniteScalarOccurrences singletonLeft ≃ {i : Fin 3 // i.val < 2} :=
+    { toFun := fun o => ⟨σ.symm o.1,
+        (singletonLeft_width_iff (σ.symm o.1)).mpr (by
+          have hindex : σ (σ.symm o.1) = o.1 := σ.apply_symm_apply _
+          change PositiveScalarWidth singletonLeft
+            (singletonLeftScalarFamilyData.1 (σ.symm o.1))
+          change PositiveScalarWidth singletonLeft (σ (σ.symm o.1))
+          rw [hindex]
+          exact o.2.1)⟩
+      invFun := fun i => ⟨σ i.1, (singletonLeft_width_iff i.1).mp i.2,
+        singletonLeft_scalar_death_finite i.1 i.2⟩
+      left_inv := by
+        intro o
+        apply Subtype.ext
+        exact σ.apply_symm_apply o.1
+      right_inv := by
+        intro i
+        apply Subtype.ext
+        exact σ.symm_apply_apply i.1 }
+  exact (finiteOccurrenceScalarEquiv singletonLeft singletonLeft_isLeftBounded).trans eScalar
+
+private noncomputable def singletonLeft_finiteEquiv :
+    singletonLeftDiagram.finiteOccurrences ≃ Fin 2 := by
+  let e : {i : Fin 3 // i.val < 2} ≃ Fin 2 :=
+    { toFun := fun i => ⟨i.1.val, i.2⟩
+      invFun := fun j => ⟨⟨j.val, by omega⟩, j.isLt⟩
+      left_inv := by
+        intro i
+        apply Subtype.ext
+        apply Fin.ext
+        rfl
+      right_inv := by
+        intro j
+        apply Fin.ext
+        rfl }
+  exact singletonLeft_finiteFamilyEquiv.trans e
+
+private theorem singletonLeft_finite_preserves_cut
+    (o : singletonLeftDiagram.finiteOccurrences) :
+    o.1.1 = (minusCut 0, minusCut 1) := by
+  let σ := singletonLeftScalarFamilyData.1
+  let token := finiteOccurrenceScalarEquiv singletonLeft singletonLeft_isLeftBounded o
+  let i : {i : Fin 3 // i.val < 2} :=
+    ⟨σ.symm token.1, (singletonLeft_width_iff (σ.symm token.1)).mpr (by
+      have hindex : σ (σ.symm token.1) = token.1 := σ.apply_symm_apply _
+      change PositiveScalarWidth singletonLeft
+        (singletonLeftScalarFamilyData.1 (σ.symm token.1))
+      change PositiveScalarWidth singletonLeft (σ (σ.symm token.1))
+      rw [hindex]
+      exact token.2.1)⟩
+  have hindex : σ i.1 = token.1 := σ.apply_symm_apply token.1
+  calc
+    o.1.1 = token.1.1.val :=
+      (finiteOccurrenceScalarEquiv_preserves_cuts singletonLeft singletonLeft_isLeftBounded o).symm
+    _ = (σ i.1).1.val := by rw [hindex]
+    _ = (minusCut 0, minusCut 1) := singletonLeft_scalar_cut_pair i.1 i.2
+
+private noncomputable def singletonLeft_essentialEmpty :
+    singletonLeftDiagram.essentialOccurrences ≃ Empty := by
+  classical
+  let σ := singletonLeftScalarFamilyData.1
+  have hEmpty : IsEmpty (EssentialScalarOccurrences singletonLeft) := ⟨fun o => by
+    let i := σ.symm o.1
+    have hindex : σ i = o.1 := σ.apply_symm_apply o.1
+    have hwidth : PositiveScalarWidth singletonLeft
+        (singletonLeftScalarFamilyData.1 i) := by
+      change PositiveScalarWidth singletonLeft (σ i)
+      rw [hindex]
+      exact o.2.1
+    have hi : i.val < 2 := (singletonLeft_width_iff i).mpr hwidth
+    have hdeath : (σ i).1.val.2 = infinityCut := by
+      rw [hindex]
+      exact o.2.2
+    exact singletonLeft_scalar_death_finite i hi hdeath⟩
+  let eScalar : EssentialScalarOccurrences singletonLeft ≃ Empty :=
+    { toFun := fun o => False.elim (hEmpty.false o)
+      invFun := Empty.elim
+      left_inv := fun o => False.elim (hEmpty.false o)
+      right_inv := by intro x; cases x }
+  exact (essentialOccurrenceScalarEquiv singletonLeft singletonLeft_isLeftBounded).trans eScalar
+
+private noncomputable def repeatedRight_finiteEquiv :
+    repeatedRightDiagram.finiteOccurrences ≃ Fin 2 :=
+  finiteOccurrenceEquivOfUniformSupport repeatedRight repeatedLeft_isLeftBounded
+    repeatedSupport repeatedSupport_ordConnected repeatedSupport_nonempty (Iso.refl _)
+    (minusCut 0, minusCut 1) repeated_cut_support repeated_cut_width unmatchedLeft_death_finite
+
+private noncomputable def repeatedRight_essentialEmpty :
+    repeatedRightDiagram.essentialOccurrences ≃ Empty :=
+  essentialOccurrenceEquivOfUniformFiniteSupport repeatedRight repeatedLeft_isLeftBounded
+    repeatedSupport repeatedSupport_ordConnected repeatedSupport_nonempty (Iso.refl _)
+    (minusCut 0, minusCut 1) repeated_cut_support repeated_cut_width unmatchedLeft_death_finite
+
+/-- The supplied matching pairs both repeated canonical tokens and leaves only the
+one-point summand outside the occurrence diagram. -/
+noncomputable def repeatedSingletonOccurrenceMatching :
+    OccurrenceMatching singletonLeftDiagram.finiteOccurrences repeatedRightDiagram.finiteOccurrences
+      singletonLeftDiagram.essentialOccurrences repeatedRightDiagram.essentialOccurrences where
+  finite := fun i => some (repeatedRight_finiteEquiv.symm (singletonLeft_finiteEquiv i))
+  finite_injective := by
+    intro i i' j h h'
+    have hR : repeatedRight_finiteEquiv.symm (singletonLeft_finiteEquiv i) =
+        repeatedRight_finiteEquiv.symm (singletonLeft_finiteEquiv i') :=
+      (Option.some.inj h).trans (Option.some.inj h').symm
+    exact singletonLeft_finiteEquiv.injective (repeatedRight_finiteEquiv.symm.injective hR)
+  essential := singletonLeft_essentialEmpty.trans repeatedRight_essentialEmpty.symm
+
+/-- Every finite token on either side is paired by the named occurrence matching. -/
+theorem repeatedSingleton_tokens_matched :
+    (∀ i, ∃ j, repeatedSingletonOccurrenceMatching.finite i = some j) ∧
+    (∀ j, ∃ i, repeatedSingletonOccurrenceMatching.finite i = some j) := by
+  constructor
+  · intro i
+    exact ⟨repeatedRight_finiteEquiv.symm (singletonLeft_finiteEquiv i), rfl⟩
+  · intro j
+    refine ⟨singletonLeft_finiteEquiv.symm (repeatedRight_finiteEquiv j), ?_⟩
+    simp [repeatedSingletonOccurrenceMatching]
+
+private theorem repeatedSingleton_matchingCost_le_zero :
+    LocallyFiniteDecoratedDiagram.matchingCost repeatedSingletonOccurrenceMatching ≤ 0 := by
+  apply LocallyFiniteDecoratedDiagram.matchingCost_le_of_pointwise_bounds
+    repeatedSingletonOccurrenceMatching 0
+  · intro i
+    let j := repeatedRight_finiteEquiv.symm (singletonLeft_finiteEquiv i)
+    have hs := singletonLeft_finite_preserves_cut i
+    have ht := finiteOccurrenceEquivOfUniformSupport_preserves_cut repeatedRight
+      repeatedLeft_isLeftBounded repeatedSupport repeatedSupport_ordConnected
+      repeatedSupport_nonempty (Iso.refl _) (minusCut 0, minusCut 1)
+      repeated_cut_support repeated_cut_width j
+    have hsb : cutEndpoint i.1.1.1 = 0 := by
+      simpa [cutEndpoint_minusCut] using congrArg
+        (fun p : Cut ℝ × Cut ℝ => cutEndpoint p.1) hs
+    have hsd : cutEndpoint i.1.1.2 = 1 := by
+      simpa [cutEndpoint_minusCut] using congrArg
+        (fun p : Cut ℝ × Cut ℝ => cutEndpoint p.2) hs
+    have htb : cutEndpoint j.1.1.1 = 0 := by
+      simpa [cutEndpoint_minusCut] using congrArg
+        (fun p : Cut ℝ × Cut ℝ => cutEndpoint p.1) ht
+    have htd : cutEndpoint j.1.1.2 = 1 := by
+      simpa [cutEndpoint_minusCut] using congrArg
+        (fun p : Cut ℝ × Cut ℝ => cutEndpoint p.2) ht
+    change finitePairCost (singletonLeftDiagram.finitePoint i)
+      (repeatedRightDiagram.finitePoint j) ≤ 0
+    simp [finitePairCost, LocallyFiniteDecoratedDiagram.finitePoint, hsb, hsd, htb, htd]
+  · intro j
+    obtain ⟨i, hmatched⟩ := repeatedSingleton_tokens_matched.2 j
+    have hpred : ∃ x, repeatedSingletonOccurrenceMatching.finite x = some j := ⟨i, hmatched⟩
+    simp only [if_pos hpred]
+    exact le_rfl
+  · intro b
+    exact (singletonLeft_essentialEmpty b).elim
+
+/-- The public occurrence theorem gives a same-radius interleaving for the actual module
+with its one-point summand and the module with the same two repeated bars. -/
+noncomputable def repeatedSingleton_interleaving :
+    RealInterleaving 1 singletonLeft repeatedRight := by
+  apply realInterleaving_of_occurrenceMatching singletonLeft repeatedRight
+    singletonLeft_isLeftBounded repeatedLeft_isLeftBounded 1
+    repeatedSingletonOccurrenceMatching
+  exact repeatedSingleton_matchingCost_le_zero.trans_lt (by norm_num)
 
 /-- The one-point summand at four is counted with multiplicity zero in the canonical diagram. -/
 theorem singletonSummand_multiplicity_zero :

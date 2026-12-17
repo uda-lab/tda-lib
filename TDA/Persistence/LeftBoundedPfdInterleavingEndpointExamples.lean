@@ -2,7 +2,7 @@ import TDA.Persistence.LeftBoundedFamilyMultiplicity
 import TDA.Persistence.LeftBoundedPfdInterleaving
 import TDA.Persistence.LeftBoundedPfdInterleavingOccurrenceExamples
 import TDA.Persistence.FiniteObservation
-import TDA.Persistence.LocallyFiniteMatchingCostUpperBound
+import TDA.Persistence.LocallyFiniteDiagramBottleneckLaws
 
 /-!
 # Endpoint-decoration canonical-diagram fixture

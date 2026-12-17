@@ -1,6 +1,7 @@
 import TDA.Persistence.LeftBoundedFamilyMultiplicity
 import TDA.Persistence.LeftBoundedPfdInterleaving
 import TDA.Persistence.FiniteObservation
+import TDA.Persistence.LocallyFiniteDiagramBottleneckLaws
 
 /-!
 # Infinite canonical interval-family fixture
@@ -11,6 +12,7 @@ set_option autoImplicit false
 namespace TDA.Persistence.LeftBoundedPfdInterleavingInfiniteExamples
 
 open CategoryTheory RectangleMeasure
+open scoped NNReal ENNReal
 
 def infiniteSupport (i : ℕ × Fin 2) : Set ℝ :=
   Set.Icc ((2 * i.1 : ℕ) : ℝ) ((2 * i.1 + 1 : ℕ) : ℝ)
@@ -135,5 +137,41 @@ theorem infiniteFamily_capstone :
         (canonicalLeftBoundedPfdDiagram infiniteModule) := by
   exact realInterleavingDistance_le_bottleneck_of_leftBounded_pfd infiniteModule
     infiniteModule infiniteModule_isLeftBounded infiniteModule_isLeftBounded
+
+/-- The identity token matching on the infinite canonical diagram. -/
+noncomputable def infiniteIdentityOccurrenceMatching :
+    OccurrenceMatching
+      (canonicalLeftBoundedPfdDiagram infiniteModule).finiteOccurrences
+      (canonicalLeftBoundedPfdDiagram infiniteModule).finiteOccurrences
+      (canonicalLeftBoundedPfdDiagram infiniteModule).essentialOccurrences
+      (canonicalLeftBoundedPfdDiagram infiniteModule).essentialOccurrences where
+  finite := fun i => some i
+  finite_injective := by
+    intro i i' j h h'
+    exact (Option.some.inj h).trans (Option.some.inj h').symm
+  essential := Equiv.refl _
+
+private theorem infiniteIdentityOccurrenceMatching_cost_le_zero :
+    LocallyFiniteDecoratedDiagram.matchingCost infiniteIdentityOccurrenceMatching ≤ 0 := by
+  apply LocallyFiniteDecoratedDiagram.matchingCost_le_of_pointwise_bounds
+    infiniteIdentityOccurrenceMatching 0
+  · intro i
+    simp [infiniteIdentityOccurrenceMatching, finitePairCost,
+      LocallyFiniteDecoratedDiagram.finitePoint]
+  · intro j
+    have hmatched : ∃ i, infiniteIdentityOccurrenceMatching.finite i = some j :=
+      ⟨j, rfl⟩
+    simp [hmatched]
+  · intro b
+    simp [infiniteIdentityOccurrenceMatching, essentialPairCost,
+      LocallyFiniteDecoratedDiagram.essentialBirth]
+
+/-- The public matching theorem constructs a same-radius witness on the infinite family. -/
+noncomputable def infiniteFamily_interleaving :
+    RealInterleaving 1 infiniteModule infiniteModule := by
+  apply realInterleaving_of_occurrenceMatching infiniteModule infiniteModule
+    infiniteModule_isLeftBounded infiniteModule_isLeftBounded 1
+    infiniteIdentityOccurrenceMatching
+  exact infiniteIdentityOccurrenceMatching_cost_le_zero.trans_lt (by norm_num)
 
 end TDA.Persistence.LeftBoundedPfdInterleavingInfiniteExamples
