@@ -19,6 +19,7 @@ import TDA.Reeb.GeometricInterleavingEquivalenceExamples
 import TDA.Reeb.GeometricInterleavingExamples
 import TDA.Reeb.FunctionalDistortionPathExamples
 import TDA.Reeb.FunctionalDistortionExamples
+import TDA.Reeb.FunctionalDistortionComparisonExamples
 import TDA.Reeb.GeometricSmoothInterleavingExamples
 import TDA.Reeb.GeometricThickeningAdditionExamples
 import TDA.Reeb.GeometricThickeningExamples

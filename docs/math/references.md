@@ -68,16 +68,17 @@ article text/figures, not citation of bibliographic facts or original mathematic
   International Proceedings in Informatics **34**, 461–475 (2015), DOI
   [10.4230/LIPIcs.SOCG.2015.461](https://doi.org/10.4230/LIPIcs.SOCG.2015.461). Published
   2015-06-12. This entry is for the proceedings version.
-- **Use/classification:** Definitions 1 and 4, Lemma 8, Theorem 16, §3.2, Figure 4 and
-  Lemmas 9–14 are the registered pinpoints. `RGraph.dFD` defines the finite-radius witness
-  infimum on graph-object carriers, and `RGraph.geometricInterleavingDistance_le_dFD` proves
-  the one-sided bound for all objects of `RGraphCat`. The constant-3 bound in Theorem 16 is the
-  later capstone target. The §3.2 pinpoints are background for continuous-map approximation;
-  no source-result match is claimed for the corresponding library declarations. No source-text
-  comparison or theorem-proof audit is recorded here.
-- **Rights/evidence:** **CC3**. The [DROPS proceedings record][BauerMW15-DROPS] identifies the
-  item-specific CC-BY 3.0 license. Bibliographic and license metadata were checked; the article
-  text was not opened or compared.
+- **Use/classification:** Definitions 1 and 4, Lemma 8, §3.2 Lemmas 9–15, Figure 4 and
+  Theorem 16 are the registered pinpoints. `RGraph.dFD` defines the `ℝ≥0∞` infimum of
+  finite-radius witnesses. Lemma 15's upper bound `d_FD ≤ 3 d_I` is implemented by
+  `RGraph.dFD_le_three_mul_geometricInterleavingDistance`; together with the existing
+  `RGraph.geometricInterleavingDistance_le_dFD`, it gives Theorem 16's two-sided comparison.
+  `FunctionalDistortionWitness.ofHeightMapPair` abstracts the closed-band path estimate used in
+  the upper-bound proof for arbitrary topological spaces and the same maps from the height-map
+  pair. The graph-object statement extends the source setting to extended-real infima and all
+  `RGraphCat` objects, including empty objects and cases without an attaining interleaving.
+- **Rights:** **CC3**. The [DROPS proceedings record][BauerMW15-DROPS] identifies the
+  item-specific CC-BY 3.0 license.
 
 [BauerMW15-DROPS]: https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.SOCG.2015.461
 
@@ -564,6 +565,14 @@ entire article or all its algorithms have been formalized.
   assembles one `HeightMapPair`; the second transports a follower along a height-preserving
   homeomorphism with its interval witnesses and slack unchanged. These are library derivations;
   no result from the cited pinpoints is claimed as a source match.
+
+- [BauerMW15-SoCG](#BauerMW15-SoCG), §3.2 Lemma 15 and Theorem 16. Lemma 15's upper bound
+  is `TDA.Reeb.RGraph.dFD_le_three_mul_geometricInterleavingDistance`; with the existing lower
+  bound `TDA.Reeb.RGraph.geometricInterleavingDistance_le_dFD`, it gives Theorem 16's two-sided
+  comparison. `TDA.Reeb.FunctionalDistortionWitness.ofHeightMapPair` formalizes the closed-band
+  path estimate used by the upper-bound proof, abstracted to arbitrary continuous heights and
+  the same maps from a `HeightMapPair`. The `ℝ≥0∞` statement includes empty objects and
+  nonattainment.
 
 <a id="bjerkevik21-declarations"></a>
 

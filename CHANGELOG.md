@@ -32,6 +32,13 @@ cross-version compatibility promise.
   `followsWithin_comp_homeomorph_symm` preserves the interval witnesses and slack
   when transporting a follower across a height-preserving homeomorphism.
 
+- `FunctionalDistortionWitness.ofHeightMapPair` turns a height-map pair on arbitrary
+  topological spaces into a functional-distortion witness at three times its radius,
+  with the same maps and a closed-band path comparison. For all `X Y : RGraphCat`,
+  `RGraph.dFD_le_three_mul_geometricInterleavingDistance` completes the comparison
+  with `RGraph.geometricInterleavingDistance_le_dFD` in `ℝ≥0∞`, including empty
+  objects and pairs with no finite interleaving.
+
 - For q-tame left-bounded real persistence modules over a field,
   `realInterleavingDistance_eq_bottleneck_of_leftBounded_qTame` identifies the extended
   interleaving distance with the bottleneck distance of the existing finite-birth decorated

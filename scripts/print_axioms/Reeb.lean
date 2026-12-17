@@ -4121,3 +4121,5 @@ import TDA
 -- Continuous height-map pairs from geometric interleavings.
 #print axioms TDA.Reeb.followsWithin_comp_homeomorph_symm
 #print axioms TDA.Reeb.RGraph.exists_heightMapPair_of_geometricInterleaving
+#print axioms TDA.Reeb.FunctionalDistortionWitness.ofHeightMapPair
+#print axioms TDA.Reeb.RGraph.dFD_le_three_mul_geometricInterleavingDistance

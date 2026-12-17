@@ -5226,13 +5226,18 @@ and 4).
 
 `RGraph.dFD` is the `ℝ≥0∞` infimum of finite radii with a `FunctionalDistortionWitness` on
 the two graph-object carriers and heights. `RGraph.geometricInterleavingDistance_le_dFD`
-bounds the existing geometric interleaving distance by `dFD` for every pair of `RGraphCat`
-objects. The diagonal and isomorphism laws give distance zero, including for two empty carriers;
-an empty and a nonempty carrier have distance `⊤`. The translated single-edge fixture has
-distance exactly `|c|`, with separate upper and lower bounds. The path fixtures include a peak
-path of oscillation `1` between equal-height endpoints and its path-distance infimum. A
-disconnected pair has path distance `⊤`, while the comparison point has distance `0`; the
-infinite-distance rule then excludes every finite-radius witness.
+bounds the geometric interleaving distance by `dFD`, and
+`RGraph.dFD_le_three_mul_geometricInterleavingDistance` bounds `dFD` by three times that
+distance for every pair of `RGraphCat` objects. Together these hold in `ℝ≥0∞`, including
+empty objects and pairs with no finite interleaving. The general theorem
+`FunctionalDistortionWitness.ofHeightMapPair` turns a `HeightMapPair f g ρ` on arbitrary
+topological spaces into a witness at `3ρ`, using the same maps. The path comparison uses closed
+height bands and adds a band width of `6ρ`. The diagonal and isomorphism laws give distance
+zero, including for two empty carriers; an empty and a nonempty carrier have distance `⊤`.
+The translated single-edge fixture has distance exactly `|c|`, with separate upper and lower
+bounds. The path fixtures include a peak path of oscillation `1` between equal-height endpoints
+and its path-distance infimum. A disconnected pair has path distance `⊤`, while the comparison
+point has distance `0`; the infinite-distance rule then excludes every finite-radius witness.
 
 For any `X Y : RGraphCat`, an actual `i : GeometricInterleaving ε X Y` and `0 < σ` give
 `RGraph.exists_heightMapPair_of_geometricInterleaving i σ hσ` with radius exactly `ε + σ`.
@@ -5241,7 +5246,7 @@ connectedness or nonemptiness assumption is needed. The proof uses the open-inte
 interleaving, finite-realization followers and height-preserving transport. The arbitrary-space
 transport theorem is `followsWithin_comp_homeomorph_symm`. See the
 [geometric-interleaving digest](math/reeb-geometric-interleaving.md) for the construction and
-its documented deviation from a separate closed-band comparison.
+the factor-three comparison.
 
 ## Categorical Mapper and Reeb approximation
 

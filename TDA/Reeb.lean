@@ -75,6 +75,8 @@ import TDA.Reeb.FunctionalDistortionBand
 import TDA.Reeb.FunctionalDistortion
 import TDA.Reeb.FunctionalDistortionDistance
 import TDA.Reeb.FunctionalDistortionInterleaving
+import TDA.Reeb.FunctionalDistortionHeightMapPair
+import TDA.Reeb.FunctionalDistortionComparison
 import TDA.Reeb.ConstructibleHom
 import TDA.Reeb.ThickeningSlice
 import TDA.Reeb.ThickeningCylinder
