@@ -24,6 +24,14 @@ cross-version compatibility promise.
   `isolatedVertex_component_follower_fixture` and
   `parallelEdges_component_follower_fixture` apply the follower theorem.
 
+- `RGraph.exists_heightMapPair_of_geometricInterleaving` turns every actual
+  geometric interleaving of graph objects into a `HeightMapPair` at radius
+  `ε + σ` for every positive `σ`. Its one pair has both height bounds and both
+  centred return paths. The proof uses the open-interval component comparison,
+  finite-realization followers and height-preserving transport.
+  `followsWithin_comp_homeomorph_symm` preserves the interval witnesses and slack
+  when transporting a follower across a height-preserving homeomorphism.
+
 - For q-tame left-bounded real persistence modules over a field,
   `realInterleavingDistance_eq_bottleneck_of_leftBounded_qTame` identifies the extended
   interleaving distance with the bottleneck distance of the existing finite-birth decorated

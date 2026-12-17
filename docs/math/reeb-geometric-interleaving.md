@@ -93,6 +93,31 @@ The left side is the merged distance on the underlying precosheaves. Neither the
 faithfulness `cosheafFullyFaithful` nor the equivalence `cosheafEquivalence` is used, so no
 critical-value or witness scope is inherited.
 
+## Continuous maps from a graph interleaving
+
+Let `i : GeometricInterleaving ε X Y` and let `0 < σ`. The cosheaf interleaving `i.toCosheaf`
+and `cosheafFunctor_obj_obj` give an interleaving of the open-interval component functors of
+the two graph-object heights. For each direction, `exists_continuous_follower_of_rgraph`
+uses `RGraph.IsRGraph` to choose a presentation realization isomorphic to the graph object,
+then applies `exists_continuous_follower_of_finiteReebData` to the realization and the target
+graph carrier. `followsWithin_comp_homeomorph_symm` transports that follower back along the
+height-preserving homeomorphism. It precomposes the natural transformation with the induced
+map of interval components and preserves each interval witness with the same `σ`.
+
+`RGraph.exists_heightMapPair_of_geometricInterleaving` applies this construction to both maps
+of `i` and combines the followers with `HeightMapPair.ofInterleavingFollowers`. The resulting
+single pair has both height errors at most `ε + σ` and both centred return paths with deviation
+at most `2(ε + σ)`. The theorem applies to all `X Y : RGraphCat`; it assumes only the supplied
+geometric interleaving and positive slack, and does not require connected or nonempty carriers.
+
+### Deviations from the Issue
+
+The Issue's step 1 asks for a closed-band fibre comparison. The construction uses the existing
+comparison of component functors on open intervals instead: `i.toCosheaf` supplies the actual
+component interleaving, and the positive slack in the finite-realization follower theorem gives
+the continuous maps. No separate closed-band comparison theorem is asserted. The output radius
+and all four bounds in the Issue's graph-object contract are unchanged.
+
 ## Thin targets
 
 Two graph maps into a target whose height fibres are subsingletons are equal, since both send `x`
@@ -137,6 +162,11 @@ triangle inequality for `d_geo` are in
 [reeb-geometric-interleaving-equivalence.md](reeb-geometric-interleaving-equivalence.md).
 That document also records enlargement, monotonicity, self-smoothing and nonexpansiveness as
 library statements.
+
+The background pinpoints for continuous maps from interleavings are recorded in the
+[source register](references.md#BauerMW15-SoCG): Bauer–Munch–Wang, §3.2, Figure 4 and
+Lemmas 9–14, and Bauer–Bjerkevik–Fluhr, Theorem 3.9 and Lemma 3.7. These are background
+references; the declarations above are the library's formalized route.
 
 For constructible `X`, `thickeningQuotientAbsorptionIso ε` identifies `ℛ T_ε X` with
 `U_ε ℛ X` through the absorption map `ℛ(T_ε q_X)` (`absorptionOverIso_hom`).

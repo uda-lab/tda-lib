@@ -4117,3 +4117,7 @@ import TDA
 #print axioms TDA.Reeb.singleEdge_component_follower_fixture
 #print axioms TDA.Reeb.isolatedVertex_component_follower_fixture
 #print axioms TDA.Reeb.parallelEdges_component_follower_fixture
+
+-- Continuous height-map pairs from geometric interleavings.
+#print axioms TDA.Reeb.followsWithin_comp_homeomorph_symm
+#print axioms TDA.Reeb.RGraph.exists_heightMapPair_of_geometricInterleaving
