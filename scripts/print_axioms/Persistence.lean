@@ -8313,6 +8313,10 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.IntervalMatching.closed_open_endpoint_fixture
 #print axioms TDA.Persistence.IntervalMatching.two_sided_unmatched_fixture
 #print axioms TDA.Persistence.IntervalMatching.infinite_family_fixture
+#print axioms TDA.Persistence.IntervalMatching.boolLeftSupport
+#print axioms TDA.Persistence.IntervalMatching.boolRightSupport
+#print axioms TDA.Persistence.IntervalMatching.infiniteLeftSupport
+#print axioms TDA.Persistence.IntervalMatching.infiniteRightSupport
 #print axioms TDA.Persistence.IntervalMatching.boolLeftSupport_ordConnected
 #print axioms TDA.Persistence.IntervalMatching.boolRightSupport_ordConnected
 #print axioms TDA.Persistence.IntervalMatching.infiniteLeftSupport_ordConnected
