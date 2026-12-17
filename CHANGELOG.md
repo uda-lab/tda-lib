@@ -8,6 +8,13 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- Caller-instance companions `interMemberPreimageMapWithDecidableEq`,
+  `refinementFaceMapWithDecidableEq` and `multiNerveMapWithDecidableEq` use the supplied
+  decidable equality for image labels. The preimage map retains injectivity, and the
+  refinement maps retain their representative, face-commutation and cell formulas.
+  Classical compatibility is stated through the component map induced by identity inclusion
+  between the two image intersections.
+
 - For q-tame left-bounded real persistence modules over a field,
   `realInterleavingDistance_eq_bottleneck_of_leftBounded_qTame` identifies the extended
   interleaving distance with the bottleneck distance of the existing finite-birth decorated

@@ -951,3 +951,22 @@ import TDA
 #print axioms TDA.Topology.SubdivisionRealization.comp_realize
 #print axioms TDA.Topology.PLProjection.abs_sub_le_of_opNorm_le_one
 #print axioms TDA.Topology.PLProjection.abs_inner_sub_le_of_norm_eq_one
+
+-- Multinerve refinement maps with caller-supplied decidable equality.
+#print axioms TDA.Topology.refinementFaceMapWithDecidableEq
+#print axioms TDA.Topology.refinementFaceMapWithDecidableEq_mk
+#print axioms TDA.Topology.refinementFaceMapWithDecidableEq_faceMap
+#print axioms TDA.Topology.multiNerveMapWithDecidableEq
+#print axioms TDA.Topology.support_multiNerveMapWithDecidableEq
+#print axioms TDA.Topology.multiNerveMapWithDecidableEq_mk
+#print axioms TDA.Topology.refinementFaceMapClassicalTransport
+#print axioms TDA.Topology.refinementFaceMapWithDecidableEq_classical
+#print axioms TDA.Topology.refinementFaceMapWithDecidableEq_classical_mk
+#print axioms TDA.Topology.multiNerveMapWithDecidableEq_mk_classical
+#print axioms TDA.Topology.MultiNerveMapDecidableEqExamples.singletonTargetFamily
+#print axioms TDA.Topology.MultiNerveMapDecidableEqExamples.mergeDuplicateLabels
+#print axioms TDA.Topology.MultiNerveMapDecidableEqExamples.duplicatePairCell
+#print axioms TDA.Topology.MultiNerveMapDecidableEqExamples.sourceFace_is_proper
+#print axioms TDA.Topology.MultiNerveMapDecidableEqExamples.faceMap_commutes_with_sourceFace
+#print axioms TDA.Topology.MultiNerveMapDecidableEqExamples.faceMap_classical_representative
+#print axioms TDA.Topology.MultiNerveMapDecidableEqExamples.mergedCell_has_nonempty_support

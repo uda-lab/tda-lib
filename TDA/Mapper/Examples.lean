@@ -5,6 +5,7 @@ import TDA.Mapper.GraphPLExamples
 import TDA.Mapper.MultiNerveExamples
 import TDA.Mapper.TowerExamples
 import TDA.Mapper.MultiNerveRefinementExamples
+import TDA.Mapper.MultiNerveRefinementDecidableEqExamples
 import TDA.Mapper.UniformCoverExamples
 import TDA.Mapper.UniformCoverCellsExamples
 import TDA.Mapper.GraphPLReebDataExamples
