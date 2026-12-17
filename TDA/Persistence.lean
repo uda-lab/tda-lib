@@ -502,5 +502,10 @@ import TDA.Persistence.DiagramBoundsOrderFree
 import TDA.Persistence.EssentialScalarOccurrences
 import TDA.Persistence.ScalarOccurrencePresentation
 import TDA.Persistence.LeftBoundedMultiplicity
+import TDA.Persistence.DecoratedOccurrenceScalarEquiv
+import TDA.Persistence.ScalarCutSupport
+import TDA.Persistence.DecoratedOccurrenceMatchingDatum
+import TDA.Persistence.LeftBoundedPfdInterleaving
+import TDA.Persistence.LeftBoundedPfdInterleavingExamples
 import TDA.Persistence.ScalarSingletonRank
 import TDA.Persistence.ScalarWholeLineRank

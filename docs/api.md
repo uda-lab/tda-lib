@@ -4307,6 +4307,26 @@ decomposition with exact decorated cut pair `p`. If the fibres vanish below `T`,
 `le_cutEndpoint_birth_of_positiveScalarOccurrence` gives `T ≤ cutEndpoint p.1` for every
 decorated cut pair `p` that is the exact pair of a positive-width occurrence.
 
+For a left-bounded pointwise finite-dimensional real module `M` over a field `k`, let `D` be
+`LocallyFiniteDecoratedDiagram.ofQModule
+(PModule.qTame_of_finiteDimensional M (fun _ => inferInstance))`.
+`finiteOccurrenceScalarEquiv` and `essentialOccurrenceScalarEquiv` identify the finite and
+essential occurrence tokens of `D` with positive-width scalar indices.
+`finiteOccurrenceScalarEquiv_preserves_cuts` and
+`essentialOccurrenceScalarEquiv_preserves_cuts` retain the exact decorated cut pair.
+`support_subset_Icc_cutEndpoint_of_mem_cutCell` and
+`Ioo_cutEndpoint_subset_support_of_mem_cutCell` bound finite-death supports by their numeric
+cut endpoints; `support_subset_Ici_cutEndpoint_of_mem_cutCell` and
+`Ioi_cutEndpoint_subset_support_of_mem_cutCell` give the corresponding bounds for infinite
+death. For two such modules `M` and `N`, `matchingDatum_of_occurrenceMatching` turns any
+occurrence matching of their canonical `ofQModule` diagrams with global cost strictly below
+`(ε : ℝ≥0∞)`, for `ε : ℝ≥0`, into matching data for the full scalar support families.
+`realInterleaving_of_occurrenceMatching` gives an actual `ε`-interleaving of the modules from
+that matching, and
+`realInterleavingDistance_le_bottleneck_of_leftBounded_pfd` bounds their extended-real
+interleaving distance by the bottleneck of the same canonical diagrams. The zero-module example
+`LeftBoundedPfdInterleavingExamples.zero_bottleneck_bound` applies this capstone.
+
 In `TDA.Persistence.ScalarOccurrencePresentation`, `cutPair_eq_of_support_eq` shows that two
 decorated cut pairs with the same nonempty support are equal. Let a pointwise finite-dimensional
 real module over a field be presented as a direct sum of nonempty interval modules indexed by

@@ -26,6 +26,19 @@ cross-version compatibility promise.
   `boolLeftSupport`, `boolRightSupport`, `infiniteLeftSupport` and `infiniteRightSupport`
   give their interval families.
 
+- For left-bounded pointwise finite-dimensional real modules over a field, the canonical
+  diagram of `M` is
+  `LocallyFiniteDecoratedDiagram.ofQModule (PModule.qTame_of_finiteDimensional M _)`.
+  `finiteOccurrenceScalarEquiv` and `essentialOccurrenceScalarEquiv` identify the canonical
+  diagrams' finite and essential occurrence tokens with positive-width scalar indices while
+  preserving exact decorated cut pairs. The cut support bounds cover every finite decoration
+  and the infinite death cut. `matchingDatum_of_occurrenceMatching` converts a strict global
+  matching-cost bound into matching data on all scalar indices;
+  `realInterleaving_of_occurrenceMatching` constructs an interleaving at that same radius, and
+  `realInterleavingDistance_le_bottleneck_of_leftBounded_pfd` bounds the module distance by the
+  bottleneck of the canonical diagrams. `LeftBoundedPfdInterleavingExamples.zero_bottleneck_bound`
+  applies the capstone to zero modules.
+
 - `CenteredImageSmoothing.module` forms the image of each structure map across
   `[t−η, t+η]`, with natural projection and inclusion maps, both commuting squares,
   and an actual `η`-interleaving for every real persistence module. Its fibers are
