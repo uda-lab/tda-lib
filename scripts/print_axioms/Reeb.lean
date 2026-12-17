@@ -4100,3 +4100,5 @@ import TDA
 #print axioms TDA.Reeb.FunctionalDistortionExamples.dFD_emptyGraph_self
 #print axioms TDA.Reeb.FunctionalDistortionExamples.dFD_emptyGraph_singleGraph
 #print axioms TDA.Reeb.FunctionalDistortionExamples.dFD_singleGraph_emptyGraph
+#print axioms TDA.Reeb.FunctionalDistortionExamples.instTopologicalSpaceTwoPoint
+#print axioms TDA.Reeb.FunctionalDistortionExamples.instDecidableEqTwoPoint

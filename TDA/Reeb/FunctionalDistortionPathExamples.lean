@@ -16,8 +16,8 @@ open scoped NNReal ENNReal
 namespace TDA.Reeb
 namespace FunctionalDistortionExamples
 
-/-- Absolute value has equal endpoint heights and a unit peak along a path from `-1` to `1`. -/
-def peakHeight : C(ℝ, ℝ) := ⟨fun x => |x|, continuous_abs⟩
+/-- The tent height has equal low endpoints and a unit peak along a path from `-1` to `1`. -/
+def peakHeight : C(ℝ, ℝ) := ⟨fun x => 1 - |x|, continuous_const.sub continuous_abs⟩
 
 /-- The line path from `-1` to `1`. -/
 def peakPath : Path (-1 : ℝ) 1 :=
@@ -29,11 +29,15 @@ theorem peak_endpoint_height_difference :
 
 private theorem peakPath_height_mem_Icc (t : unitInterval) :
     peakHeight (peakPath t) ∈ Set.Icc (0 : ℝ) 1 := by
-  change 0 ≤ |2 * (t : ℝ) - 1| ∧ |2 * (t : ℝ) - 1| ≤ 1
+  change 0 ≤ 1 - |2 * (t : ℝ) - 1| ∧ 1 - |2 * (t : ℝ) - 1| ≤ 1
+  have habs : |2 * (t : ℝ) - 1| ≤ 1 := by
+    rw [abs_le]
+    have ht := t.property
+    constructor <;> nlinarith [ht.1, ht.2]
   constructor
-  · exact abs_nonneg _
-  · rw [abs_le]
-    constructor <;> have ht := t.property <;> nlinarith [ht.1, ht.2]
+  · linarith
+  · have hnonneg : 0 ≤ |2 * (t : ℝ) - 1| := abs_nonneg _
+    linarith
 
 theorem peakPath_heightPathOscillation :
     heightPathOscillation peakHeight peakPath = 1 := by
