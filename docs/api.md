@@ -4327,6 +4327,23 @@ that matching, and
 interleaving distance by the bottleneck of the same canonical diagrams. The zero-module example
 `LeftBoundedPfdInterleavingExamples.zero_bottleneck_bound` applies this capstone.
 
+For a pointwise finite-dimensional left-bounded module presented as an algebraic family of
+nonempty `SupportInterval.module`s, `leftBounded_pfd_multiplicity_eq_card_family` identifies
+the canonical multiplicity at `(l, r)` with the `Nat.card` of family indices whose support is
+`Cut.support l r` and contains two strictly ordered points. The index type may be infinite;
+pointwise finite-dimensionality makes each selected cut-pair family finite, and the positive-width
+condition excludes singleton supports. `LocallyFiniteDecoratedDiagram.matchingCost_le_of_pointwise_bounds`
+combines upper bounds on every source, target and essential term of one occurrence matching into
+an upper bound on that matching's cost.
+
+The checked examples in `LeftBoundedPfdInterleavingAcceptanceExamples`,
+`LeftBoundedPfdInterleavingInfiniteExamples`,
+`LeftBoundedPfdInterleavingEndpointExamples` and
+`LeftBoundedPfdInterleavingEssentialMultiplicityExamples` apply these results to canonical
+diagrams of actual interval-family modules. They include repeated bars, unmatched finite tokens,
+a singleton summand, finite-birth essential intervals, an infinite pfd family, the endpoint pair
+`[0,1]` and `(0,1]`, and unequal essential multiplicities.
+
 In `TDA.Persistence.ScalarOccurrencePresentation`, `cutPair_eq_of_support_eq` shows that two
 decorated cut pairs with the same nonempty support are equal. Let a pointwise finite-dimensional
 real module over a field be presented as a direct sum of nonempty interval modules indexed by

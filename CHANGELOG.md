@@ -51,6 +51,15 @@ cross-version compatibility promise.
   `LeftBoundedPfdInterleavingExamples.zero_bottleneck_bound` applies the capstone to zero
   modules.
 
+- For a left-bounded pointwise finite-dimensional algebraic family of nonempty support interval
+  modules, `leftBounded_pfd_multiplicity_eq_card_family` identifies each canonical decorated
+  multiplicity with the cardinality of the indices having that exact support and positive width,
+  including infinite index types with finite active fibres. The examples apply it to actual
+  canonical diagrams with repeated bars, unmatched finite occurrences, a singleton summand,
+  finite-birth essential intervals, an infinite family, endpoint decorations `[0,1]` and `(0,1]`,
+  and unequal essential multiplicities. `matchingCost_le_of_pointwise_bounds` bounds one
+  occurrence matching from uniform bounds on all of its source, target and essential terms.
+
 - `CenteredImageSmoothing.module` forms the image of each structure map across
   `[t−η, t+η]`, with natural projection and inclusion maps, both commuting squares,
   and an actual `η`-interleaving for every real persistence module. Its fibers are
