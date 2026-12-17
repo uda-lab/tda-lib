@@ -160,19 +160,9 @@ private theorem nonPfdEssentialModule_structureMap_finrank_range (birth : ℝ)
     have hrange :
         LinearMap.range (structureMapLinear (nonPfdEssentialModule birth) hab.le) =
           LinearMap.range (nonPfdRayFactor birth a b hab.le) := by
-      apply Submodule.ext
-      intro y
-      rw [LinearMap.mem_range, LinearMap.mem_range]
-      constructor
-      · rintro ⟨x, rfl⟩
-        exact ⟨nonPfdRayProjection birth a x, by rw [hfactor]; rfl⟩
-      · rintro ⟨z, rfl⟩
-        obtain ⟨x, hx⟩ := nonPfdRayProjection_surjective birth a z
-        refine ⟨x, ?_⟩
-        rw [hfactor]
-        change nonPfdRayFactor birth a b hab.le
-            (nonPfdRayProjection birth a x) = nonPfdRayFactor birth a b hab.le z
-        rw [hx]
+      rw [hfactor, LinearMap.range_comp_of_range_eq_top
+        (nonPfdRayFactor birth a b hab.le)
+        (LinearMap.range_eq_top.mpr (nonPfdRayProjection_surjective birth a))]
     calc
       Module.finrank ℚ (LinearMap.range
           (structureMapLinear (nonPfdEssentialModule birth) hab.le)) =
