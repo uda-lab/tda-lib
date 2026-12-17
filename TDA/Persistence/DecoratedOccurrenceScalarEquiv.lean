@@ -19,16 +19,8 @@ open RealIntervalDecomposition RectangleMeasure
 
 private def sigmaFiberEquivOnSubtype {α β : Type*} (q : β → Prop) (f : α → β)
     (hq : ∀ x, q (f x)) :
-    (Σ y : {y : β // q y}, {x : α // f x = y.1}) ≃ α where
-  toFun x := x.2.1
-  invFun x := ⟨⟨f x, hq x⟩, ⟨x, rfl⟩⟩
-  left_inv := by
-    rintro ⟨⟨y, hy⟩, ⟨x, hxy⟩⟩
-    cases hxy
-    rfl
-  right_inv := by
-    intro x
-    rfl
+    (Σ y : {y : β // q y}, {x : α // f x = y.1}) ≃ α :=
+  Equiv.sigmaSubtypeFiberEquiv f q hq
 
 /-- Positive-width scalar indices whose death cut is finite. -/
 abbrev FiniteScalarOccurrences {k : Type u} [Field k]
