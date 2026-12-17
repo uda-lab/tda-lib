@@ -57,11 +57,28 @@ theorem faceMap_classical_representative
       refinementFaceMap mergeDuplicateLabels {false, true} (ZerothHomotopy.mk x) :=
   refinementFaceMapWithDecidableEq_classical_mk mergeDuplicateLabels {false, true} x
 
+/-- The two-label cell maps to the singleton support and its transported component. -/
+theorem mergedCell_formula :
+    multiNerveMapWithDecidableEq mergeDuplicateLabels duplicatePairCell =
+      MultiNerveCell.mk
+        (duplicatePairCell.support.image mergeDuplicateLabels.selector)
+        (duplicatePairCell.support_nonempty.image mergeDuplicateLabels.selector)
+        (refinementFaceMapWithDecidableEq mergeDuplicateLabels duplicatePairCell.support
+          duplicatePairCell.component) := by
+  rcases duplicatePairCell with ⟨⟨σ, hσ⟩, c⟩
+  exact multiNerveMapWithDecidableEq_mk mergeDuplicateLabels σ hσ c
+
+/-- The merged cell has the singleton target support. -/
+theorem mergedCell_support_is_singleton :
+    (multiNerveMapWithDecidableEq mergeDuplicateLabels duplicatePairCell).support = {()} := by
+  rw [support_multiNerveMapWithDecidableEq]
+  simp [duplicatePairCell, duplicateCell, mergeDuplicateLabels]
+
 /-- The cell map keeps a nonempty support after the two labels merge. -/
 theorem mergedCell_has_nonempty_support :
     (multiNerveMapWithDecidableEq mergeDuplicateLabels duplicatePairCell).support.Nonempty := by
-  rw [support_multiNerveMapWithDecidableEq]
-  exact (support_nonempty duplicatePairCell).image mergeDuplicateLabels.selector
+  rw [mergedCell_support_is_singleton]
+  simp
 
 end
 

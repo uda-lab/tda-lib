@@ -969,4 +969,6 @@ import TDA
 #print axioms TDA.Topology.MultiNerveMapDecidableEqExamples.sourceFace_is_proper
 #print axioms TDA.Topology.MultiNerveMapDecidableEqExamples.faceMap_commutes_with_sourceFace
 #print axioms TDA.Topology.MultiNerveMapDecidableEqExamples.faceMap_classical_representative
+#print axioms TDA.Topology.MultiNerveMapDecidableEqExamples.mergedCell_formula
+#print axioms TDA.Topology.MultiNerveMapDecidableEqExamples.mergedCell_support_is_singleton
 #print axioms TDA.Topology.MultiNerveMapDecidableEqExamples.mergedCell_has_nonempty_support
