@@ -8307,7 +8307,6 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.IntervalMatching.MatchingDatum.close_of_forward
 #print axioms TDA.Persistence.IntervalMatching.MatchingDatum.thin_of_forward_none
 #print axioms TDA.Persistence.IntervalMatching.MatchingDatum.thin_of_backward_none
-#print axioms TDA.Persistence.RealInterleaving.mapIso
 #print axioms TDA.Persistence.IntervalMatching.transition_eq_zero_of_twoThin
 #print axioms TDA.Persistence.IntervalMatching.matchedSupportInterleaving
 #print axioms TDA.Persistence.IntervalMatching.realInterleaving_of_matchingDatum

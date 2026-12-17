@@ -28,7 +28,6 @@ import TDA.Persistence.RealInterleaving
 import TDA.Persistence.RealInterleavingLaws
 import TDA.Persistence.RealInterleavingShortness
 import TDA.Persistence.IntervalMatching
-import TDA.Persistence.IntervalMatchingInterleaving
 import TDA.Persistence.IntervalMatchingSupport
 import TDA.Persistence.IntervalMatchingSums
 import TDA.Persistence.IntervalMatchingExamples

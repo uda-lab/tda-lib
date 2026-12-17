@@ -387,9 +387,8 @@ the support conditions, and `transition_eq_zero_of_twoThin` proves the structure
 vanishing used for unmatched intervals. `matchedSupportInterleaving` gives an actual
 interleaving for a matched pair. Over a field, `realInterleaving_of_matchingDatum`
 constructs an interleaving of the corresponding algebraic sums of support modules at the
-datum's radius, with no finiteness condition on the index types. `RealInterleaving.mapIso`
-transports an interleaving along isomorphisms of both modules without changing its radius.
-The fixtures `closed_open_endpoint_fixture`, `two_sided_unmatched_fixture` and
+datum's radius, with no finiteness condition on the index types. The fixtures
+`closed_open_endpoint_fixture`, `two_sided_unmatched_fixture` and
 `infinite_family_fixture` apply the public theorem to a matched closed/open endpoint pair,
 unmatched short intervals on both sides, and an infinite matched family. The lemmas
 `boolLeftSupport_ordConnected`, `boolRightSupport_ordConnected`,

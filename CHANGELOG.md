@@ -17,8 +17,7 @@ cross-version compatibility promise.
   transition used for unmatched intervals. `matchedSupportInterleaving` handles a matched
   pair, while `realInterleaving_of_matchingDatum` constructs an actual `RealInterleaving`
   between arbitrary algebraic sums of `SupportInterval.module`s at the same radius.
-  `RealInterleaving.mapIso` transports an interleaving along isomorphisms of both modules
-  while preserving its radius. The fixtures `closed_open_endpoint_fixture`,
+  The fixtures `closed_open_endpoint_fixture`,
   `two_sided_unmatched_fixture` and `infinite_family_fixture` cover different endpoint
   decorations, unmatched short intervals on both sides, and an infinite matched family.
   The support lemmas `boolLeftSupport_ordConnected`,

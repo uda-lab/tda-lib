@@ -1,4 +1,5 @@
-import TDA.Persistence.IntervalMatchingInterleaving
+import TDA.Persistence.IntervalMatching
+import TDA.Persistence.RealInterleaving
 
 /-!
 # Interleavings of two matched support modules
