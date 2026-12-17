@@ -773,6 +773,15 @@ for the construction and approximation. This entry records the Issue's library
 contract and makes no primary-source comparison. The shifted left bound and the exact
 rank identity are explicit library requirements of that Issue.
 
+The Issue associates
+`realInterleavingDistance_eq_bottleneck_of_leftBounded_qTame` with the
+left-bounded finite-birth specialization of CDGO13-v3, Theorem 4.11, and its
+approximation step in §4.5. This records the Issue's source mapping and Lean
+contract; it makes no primary-source comparison. The reverse inequality applies
+the existing pfd result to centered-image smoothings and uses forward stability
+for the same extracted diagrams. See
+[the q-tame isometry API](../api.md#q-tame-persistence-rectangle-measures).
+
 `PersistenceMeasureEssentialBox` proves the positive-death boundary case of
 CDGO13-v3, Proposition 4.23 (§4.6), for q-tame source and target, directly from
 interleaving maps on image quotients. The essential value is then the attained

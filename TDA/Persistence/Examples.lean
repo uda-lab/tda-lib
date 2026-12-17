@@ -281,3 +281,7 @@ import TDA.Persistence.LeftBoundedPfdInterleavingEssentialMultiplicityExamples
 import TDA.Persistence.LeftBoundedPfdInterleavingPublicImportExamples
 import TDA.Persistence.ScalarSingletonRankExamples
 import TDA.Persistence.ScalarWholeLineRankExamples
+import TDA.Persistence.QTameInfExamples
+import TDA.Persistence.QTameZeroExamples
+import TDA.Persistence.QTameExamples
+import TDA.Persistence.LeftBoundedQTameIsometryPublicImportExamples

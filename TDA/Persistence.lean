@@ -512,3 +512,4 @@ import TDA.Persistence.LeftBoundedPfdInterleavingOccurrenceExamples
 import TDA.Persistence.LeftBoundedPfdInterleavingExamples
 import TDA.Persistence.ScalarSingletonRank
 import TDA.Persistence.ScalarWholeLineRank
+import TDA.Persistence.LeftBoundedQTameIsometry

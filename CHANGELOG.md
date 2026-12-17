@@ -17,6 +17,13 @@ cross-version compatibility promise.
   `isolatedVertex_component_follower_fixture` and
   `parallelEdges_component_follower_fixture` apply the follower theorem.
 
+- For q-tame left-bounded real persistence modules over a field,
+  `realInterleavingDistance_eq_bottleneck_of_leftBounded_qTame` identifies the extended
+  interleaving distance with the bottleneck distance of the existing finite-birth decorated
+  diagrams, with no finiteness or attainment assumption. Examples cover a non-pfd module with
+  an essential interval, modules with different essential counts, and an endpoint-decoration
+  difference.
+
 - `followsWithin` records that a map follows a natural transformation on path components
   through an open interval containing the source height inside its closed `σ`-neighbourhood;
   the target value represents the transformed component. `followsWithin_mono` enlarges its
