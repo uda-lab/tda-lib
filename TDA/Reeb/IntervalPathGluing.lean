@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Topology.Path
 public import Mathlib.Topology.Defs.Basic
+public import Mathlib.Topology.ContinuousMap.Interval
 
 open Set
 open unitInterval
@@ -44,99 +45,33 @@ private theorem pathSegmentMap_mem_range {Y : Type u} [TopologicalSpace Y]
         simpa using sub_le_sub_right t.2.2 a)
     ⟩, rfl⟩
 
-private def clampLeft {a c b : ℝ} (hac : a ≤ c) :
-    C(Set.Icc a b, Set.Icc a c) where
-  toFun t := ⟨min (t : ℝ) c, le_min t.2.1 hac, min_le_right _ _⟩
-  continuous_toFun := by
-    apply Continuous.subtype_mk
-    · exact continuous_subtype_val.min continuous_const
-
-private def clampRight {a c b : ℝ} (hcb : c ≤ b) :
-    C(Set.Icc a b, Set.Icc c b) where
-  toFun t := ⟨max (t : ℝ) c, le_max_right _ _, max_le t.2.2 hcb⟩
-  continuous_toFun := by
-    apply Continuous.subtype_mk
-    · exact continuous_subtype_val.max continuous_const
-
 /-- Glue two continuous maps on adjacent closed intervals that agree at the shared endpoint. -/
 private noncomputable def glueIcc {Y : Type u} [TopologicalSpace Y]
     {a c b : ℝ} (hac : a ≤ c) (hcb : c ≤ b)
-    (f : C(Set.Icc a c, Y)) (g : C(Set.Icc c b, Y))
-    (hjoin : f ⟨c, hac, le_rfl⟩ = g ⟨c, le_rfl, hcb⟩) : C(Set.Icc a b, Y) := by
-  classical
-  let L : C(Set.Icc a b, Set.Icc a c) :=
-    clampLeft (a := a) (c := c) (b := b) hac
-  let R : C(Set.Icc a b, Set.Icc c b) :=
-    clampRight (a := a) (c := c) (b := b) hcb
-  let s : Set (Set.Icc a b) := {t | (t : ℝ) ≤ c}
-  let r : Set (Set.Icc a b) := {t | c ≤ (t : ℝ)}
-  let φ : Set.Icc a b → Y := fun t =>
-    if (t : ℝ) ≤ c then f (L t) else g (R t)
-  have hs : IsClosed s := by
-    dsimp [s]
-    exact isClosed_Iic.preimage continuous_subtype_val
-  have hr : IsClosed r := by
-    dsimp [r]
-    exact isClosed_Ici.preimage continuous_subtype_val
-  have hcover : s ∪ r = Set.univ := by
-    ext t
-    change ((t : ℝ) ≤ c ∨ c ≤ (t : ℝ)) ↔ True
-    exact ⟨fun _ => trivial, fun _ => le_total _ _⟩
-  have hleft : ContinuousOn φ s := by
-    apply (f.comp L).continuous.continuousOn.congr
-    intro t ht
-    have ht' : (t : ℝ) ≤ c := by simpa [s] using ht
-    simp [φ, ht']
-  have hright : ContinuousOn φ r := by
-    apply (g.comp R).continuous.continuousOn.congr
-    intro t ht
-    have ht' : c ≤ (t : ℝ) := by simpa [r] using ht
-    by_cases htc : (t : ℝ) ≤ c
-    · have hval : (t : ℝ) = c := le_antisymm htc ht'
-      have hL : L t = ⟨c, hac, le_rfl⟩ := by
-        apply Subtype.ext
-        simp [L, clampLeft, hval]
-      have hR : R t = ⟨c, le_rfl, hcb⟩ := by
-        apply Subtype.ext
-        simp [R, clampRight, hval]
-      simp [φ, htc, hL, hR, hjoin]
-    · simp [φ, htc, R, clampRight, max_eq_left ht']
-  have hcont : Continuous φ := by
-    apply continuousOn_univ.mp
-    rw [← hcover]
-    exact hleft.union_of_isClosed hright hs hr
-  exact ⟨φ, hcont⟩
+    (f : C(Set.Icc a c, Y)) (g : C(Set.Icc c b, Y)) : C(Set.Icc a b, Y) := by
+  letI : Fact (a ≤ c) := ⟨hac⟩
+  letI : Fact (c ≤ b) := ⟨hcb⟩
+  exact ContinuousMap.concat f g
 
 private theorem glueIcc_apply_left {Y : Type u} [TopologicalSpace Y]
     {a c b : ℝ} (hac : a ≤ c) (hcb : c ≤ b)
     (f : C(Set.Icc a c, Y)) (g : C(Set.Icc c b, Y))
     (hjoin : f ⟨c, hac, le_rfl⟩ = g ⟨c, le_rfl, hcb⟩)
     (t : Set.Icc a b) (ht : (t : ℝ) ≤ c) :
-    glueIcc hac hcb f g hjoin t = f ⟨t, t.2.1, ht⟩ := by
-  classical
-  simp [glueIcc, ht, clampLeft]
+    glueIcc hac hcb f g t = f ⟨t, t.2.1, ht⟩ := by
+  letI : Fact (a ≤ c) := ⟨hac⟩
+  letI : Fact (c ≤ b) := ⟨hcb⟩
+  exact ContinuousMap.concat_left hjoin ht
 
 private theorem glueIcc_apply_right {Y : Type u} [TopologicalSpace Y]
     {a c b : ℝ} (hac : a ≤ c) (hcb : c ≤ b)
     (f : C(Set.Icc a c, Y)) (g : C(Set.Icc c b, Y))
     (hjoin : f ⟨c, hac, le_rfl⟩ = g ⟨c, le_rfl, hcb⟩)
     (t : Set.Icc a b) (ht : c ≤ (t : ℝ)) :
-    glueIcc hac hcb f g hjoin t = g ⟨t, ht, t.2.2⟩ := by
-  classical
-  by_cases htc : (t : ℝ) ≤ c
-  · have hval : (t : ℝ) = c := le_antisymm htc ht
-    have hL : clampLeft hac t = ⟨c, hac, le_rfl⟩ := by
-      apply Subtype.ext
-      simp [clampLeft, hval]
-    calc
-      glueIcc hac hcb f g hjoin t = f ⟨c, hac, le_rfl⟩ := by
-        simp [glueIcc, htc, hL]
-      _ = g ⟨c, le_rfl, hcb⟩ := hjoin
-      _ = g ⟨t, ht, t.2.2⟩ := by
-        congr 1
-        apply Subtype.ext
-        exact hval.symm
-  · simp [glueIcc, htc, clampRight, max_eq_left ht]
+    glueIcc hac hcb f g t = g ⟨t, ht, t.2.2⟩ := by
+  letI : Fact (a ≤ c) := ⟨hac⟩
+  letI : Fact (c ≤ b) := ⟨hcb⟩
+  exact ContinuousMap.concat_right hjoin ht
 
 /-- Glue a finite sequence of paths into one continuous map on a closed interval.
 
@@ -276,7 +211,7 @@ public theorem exists_continuousMap_of_paths
                   _ = Φ₁ ⟨c, le_rfl, hcb⟩ := by
                     symm
                     exact pathSegmentMap_left hcb' (γ (Fin.last q))
-              let Φ := glueIcc hac hcb Φ₀ Φ₁ hjoin
+              let Φ := glueIcc hac hcb Φ₀ Φ₁
               refine ⟨Φ, ?_, ?_⟩
               · intro i
                 induction i using Fin.lastCases with
