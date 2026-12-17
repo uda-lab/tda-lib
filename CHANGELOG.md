@@ -26,6 +26,31 @@ cross-version compatibility promise.
   `boolLeftSupport`, `boolRightSupport`, `infiniteLeftSupport` and `infiniteRightSupport`
   give their interval families.
 
+- For left-bounded pointwise finite-dimensional real modules over a field,
+  `canonicalLeftBoundedPfdDiagram` abbreviates
+  `LocallyFiniteDecoratedDiagram.ofQModule (PModule.qTame_of_finiteDimensional M _)`.
+  `FiniteScalarOccurrences` and `EssentialScalarOccurrences` are the positive-width scalar
+  indices with finite and infinite death cuts. `finiteOccurrenceScalarEquiv` and
+  `essentialOccurrenceScalarEquiv` identify the canonical occurrence tokens while preserving
+  exact decorated cut pairs; `finiteOccurrenceScalarEquiv_preserves_cuts` and
+  `essentialOccurrenceScalarEquiv_preserves_cuts` retain both cuts.
+  `support_subset_Icc_cutEndpoint_of_mem_cutCell`,
+  `Ioo_cutEndpoint_subset_support_of_mem_cutCell`,
+  `support_subset_Ici_cutEndpoint_of_mem_cutCell` and
+  `Ioi_cutEndpoint_subset_support_of_mem_cutCell` bound supports for all finite decorations
+  and the infinite death cut. `LocallyFiniteDecoratedDiagram.finitePairCost_le_matchingCost`,
+  `LocallyFiniteDecoratedDiagram.unmatchedSourceDiagonal_le_matchingCost` and
+  `LocallyFiniteDecoratedDiagram.unmatchedTargetDiagonal_le_matchingCost` and
+  `LocallyFiniteDecoratedDiagram.essentialPairCost_le_matchingCost` project occurrence costs
+  from the global matching cost.
+  `matchingDatum_of_occurrenceMatching` converts a strict global matching-cost bound into
+  matching data on all scalar indices; `realInterleaving_of_occurrenceMatching` constructs an
+  interleaving at that same radius, and
+  `realInterleavingDistance_le_bottleneck_of_leftBounded_pfd` bounds the module distance by
+  the bottleneck of the canonical diagrams.
+  `LeftBoundedPfdInterleavingExamples.zero_bottleneck_bound` applies the capstone to zero
+  modules.
+
 - `CenteredImageSmoothing.module` forms the image of each structure map across
   `[t−η, t+η]`, with natural projection and inclusion maps, both commuting squares,
   and an actual `η`-interleaving for every real persistence module. Its fibers are

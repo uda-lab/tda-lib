@@ -4307,6 +4307,26 @@ decomposition with exact decorated cut pair `p`. If the fibres vanish below `T`,
 `le_cutEndpoint_birth_of_positiveScalarOccurrence` gives `T ≤ cutEndpoint p.1` for every
 decorated cut pair `p` that is the exact pair of a positive-width occurrence.
 
+For a left-bounded pointwise finite-dimensional real module `M` over a field `k`, let `D` be
+`LocallyFiniteDecoratedDiagram.ofQModule
+(PModule.qTame_of_finiteDimensional M (fun _ => inferInstance))`.
+`finiteOccurrenceScalarEquiv` and `essentialOccurrenceScalarEquiv` identify the finite and
+essential occurrence tokens of `D` with positive-width scalar indices.
+`finiteOccurrenceScalarEquiv_preserves_cuts` and
+`essentialOccurrenceScalarEquiv_preserves_cuts` retain the exact decorated cut pair.
+`support_subset_Icc_cutEndpoint_of_mem_cutCell` and
+`Ioo_cutEndpoint_subset_support_of_mem_cutCell` bound finite-death supports by their numeric
+cut endpoints; `support_subset_Ici_cutEndpoint_of_mem_cutCell` and
+`Ioi_cutEndpoint_subset_support_of_mem_cutCell` give the corresponding bounds for infinite
+death. For two such modules `M` and `N`, `matchingDatum_of_occurrenceMatching` turns any
+occurrence matching of their canonical `ofQModule` diagrams with global cost strictly below
+`(ε : ℝ≥0∞)`, for `ε : ℝ≥0`, into matching data for the full scalar support families.
+`realInterleaving_of_occurrenceMatching` gives an actual `ε`-interleaving of the modules from
+that matching, and
+`realInterleavingDistance_le_bottleneck_of_leftBounded_pfd` bounds their extended-real
+interleaving distance by the bottleneck of the same canonical diagrams. The zero-module example
+`LeftBoundedPfdInterleavingExamples.zero_bottleneck_bound` applies this capstone.
+
 In `TDA.Persistence.ScalarOccurrencePresentation`, `cutPair_eq_of_support_eq` shows that two
 decorated cut pairs with the same nonempty support are equal. Let a pointwise finite-dimensional
 real module over a field be presented as a direct sum of nonempty interval modules indexed by
@@ -10861,6 +10881,35 @@ hence bottleneck distance `0`, while their real interleaving distance is `⊤`; 
 [a whole-line module](math/real-interval-decomposition.md#a-whole-line-module-and-the-finite-birth-diagram).
 The finite diagram base point `Diagram.empty` is defined alongside the general diagram API in
 `TDA.Persistence.Diagram`.
+
+For `M N : PModule.{u,0,u} k ℝ` over a field `k`, with pointwise finite-dimensional fibres
+and `IsLeftBounded`, let `D := canonicalLeftBoundedPfdDiagram M` and
+`E := canonicalLeftBoundedPfdDiagram N`. Every
+`μ : OccurrenceMatching D.finiteOccurrences E.finiteOccurrences D.essentialOccurrences
+E.essentialOccurrences` with the strict bound
+`LocallyFiniteDecoratedDiagram.matchingCost μ < (ε : ℝ≥0∞)`
+for finite `ε : ℝ≥0` gives an
+actual `RealInterleaving ε M N` through `realInterleaving_of_occurrenceMatching`.
+`FiniteScalarOccurrences` and `EssentialScalarOccurrences` describe
+the positive-width scalar indices with finite and infinite death cuts.
+`finiteOccurrenceScalarEquiv` and `essentialOccurrenceScalarEquiv`, together with
+`finiteOccurrenceScalarEquiv_preserves_cuts` and
+`essentialOccurrenceScalarEquiv_preserves_cuts`, retain the exact decorated cut pairs.
+`support_subset_Icc_cutEndpoint_of_mem_cutCell`,
+`Ioo_cutEndpoint_subset_support_of_mem_cutCell`,
+`support_subset_Ici_cutEndpoint_of_mem_cutCell` and
+`Ioi_cutEndpoint_subset_support_of_mem_cutCell` bound supports for each finite decoration and
+the infinite death cut. `matchingDatum_of_occurrenceMatching` transfers the strict cost bound
+to all scalar indices, including zero-width singleton summands.
+`realInterleavingDistance_le_bottleneck_of_leftBounded_pfd` bounds the interleaving distance
+by the bottleneck distance of the canonical diagrams, including when the infimum is not
+attained or the matching type is empty. The pointwise cost projections are
+`LocallyFiniteDecoratedDiagram.finitePairCost_le_matchingCost`,
+`LocallyFiniteDecoratedDiagram.unmatchedSourceDiagonal_le_matchingCost` and
+`LocallyFiniteDecoratedDiagram.unmatchedTargetDiagonal_le_matchingCost` and
+`LocallyFiniteDecoratedDiagram.essentialPairCost_le_matchingCost`.
+`LeftBoundedPfdInterleavingExamples.zero_bottleneck_bound` applies the capstone to zero
+modules.
 
 `TDA.Persistence.PersistenceMeasureBox` derives a rectangle box inequality
 from a real interleaving. Its local theorem needs only a finite-dimensional
