@@ -10957,6 +10957,31 @@ attained or the matching type is empty. The pointwise cost projections are
 `LeftBoundedPfdInterleavingExamples.zero_bottleneck_bound` applies the capstone to zero
 modules.
 
+For q-tame left-bounded modules `M N : PModule.{u,0,u} k ℝ` over a field `k`,
+`realInterleavingDistance_eq_bottleneck_of_leftBounded_qTame` identifies the extended real
+interleaving distance with the bottleneck distance of their existing finite-birth decorated
+diagrams `LocallyFiniteDecoratedDiagram.ofQModule hM` and
+`LocallyFiniteDecoratedDiagram.ofQModule hN`. The reverse inequality uses smoothing by
+positive centered images, the left-bounded pfd theorem, forward stability and both triangle
+inequalities, then lets the smoothing radius tend to zero in `ℝ≥0∞`. Its hypotheses require
+no finite distance, pfd input, finite summand count, attainment, constructibility or common
+cutoff. `TDA.Persistence.QTameExamples.nonPfdEssentialModule` is the algebraic sum over `ℚ`
+of infinitely many singleton summands and a finite-birth essential interval. Its q-tame
+certificate is `nonPfdEssentialModule_qTame`; `nonPfdEssentialModule_isLeftBounded` proves
+left boundedness for nonnegative births. For positive births,
+`nonPfdEssentialModule_not_finiteDimensional_at_zero` proves it is not pfd at zero, and
+`nonPfdEssentialModule_multiplicity` extracts one essential token at the actual birth and zero
+at other cut pairs from its persistence measure. `shiftedEssentialBirth_distance` proves both
+distances are one for births two and three.
+`TDA.Persistence.QTameInfExamples.unequalEssentialCounts_realInterleavingDistance_top`
+proves infinite interleaving distance for the one-versus-two essential-count fixture.
+`TDA.Persistence.QTameZeroExamples.endpointDecoration_qTame_isometry` gives zero distance for
+`[0,1]` and `(0,1]`, while `endpointDecoration_no_zero_interleaving` proves there is no
+zero-interleaving. `TDA.Persistence.LeftBoundedQTameIsometryPublicImportExamples` applies the
+theorem from a client that imports only `TDA.Persistence`. The whole-line regression
+`WholeLineObstructionExamples.canonical_zero_but_module_distance_top` is why the theorem
+requires left-boundedness.
+
 `TDA.Persistence.PersistenceMeasureBox` derives a rectangle box inequality
 from a real interleaving. Its local theorem needs only a finite-dimensional
 crossing image in the expanded rectangle; q-tameness supplies this when that
