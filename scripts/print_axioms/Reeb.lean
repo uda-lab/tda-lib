@@ -4110,3 +4110,10 @@ import TDA
 #print axioms TDA.Reeb.HeightMapPair.ofInterleavingFollowers
 #print axioms TDA.Reeb.HeightMapPair.ofInterleavingFollowers_φ
 #print axioms TDA.Reeb.HeightMapPair.ofInterleavingFollowers_ψ
+
+-- Continuous followers for finite Reeb realizations (Issue #1572, second PR).
+#print axioms TDA.Reeb.exists_continuousMap_of_paths
+#print axioms TDA.Reeb.exists_continuous_follower_of_finiteReebData
+#print axioms TDA.Reeb.singleEdge_component_follower_fixture
+#print axioms TDA.Reeb.isolatedVertex_component_follower_fixture
+#print axioms TDA.Reeb.parallelEdges_component_follower_fixture

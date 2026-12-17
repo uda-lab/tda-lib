@@ -8,6 +8,13 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `exists_continuous_follower_of_finiteReebData` produces a continuous map from
+  the realization of finite Reeb data to any same-universe topological space,
+  following any natural transformation of interval-component functors into a
+  smoothing, for every positive radius. `exists_continuousMap_of_paths` glues
+  the finite path data on each closed edge interval. Single-edge, isolated-
+  vertex and parallel-edge fixtures apply the follower theorem.
+
 - `followsWithin` records that a map follows a natural transformation on path components
   through an open interval containing the source height inside its closed `σ`-neighbourhood;
   the target value represents the transformed component. `followsWithin_mono` enlarges its

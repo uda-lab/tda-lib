@@ -99,6 +99,25 @@ Mapper's `coverResolution` and Persistence's `finiteUpsetPairCost` use this maxi
 [sheaf-ray]: #real-alexandrov-and-upper-ray-sheaves
 [sheaf-basis]: #sheaves-on-a-strict-basis-and-orthant-sheaves
 
+### Continuous followers on finite Reeb realizations
+
+`TDA.Reeb.exists_continuous_follower_of_finiteReebData` takes
+`S : CriticalValues n`, `D : FiniteReebData.{u} n`, the height
+`f := (ofFiniteData D).height S`, any topological `Y : Type u` with
+`g : C(Y, ℝ)`, any `ε : ℝ≥0`, a natural transformation
+`α : intervalComponents f ⟶ (smoothing ε).obj (intervalComponents g)`, and
+any positive `σ : ℝ≥0`. It returns
+`Φ : C((ofFiniteData D).Realization S, Y)` with `followsWithin α Φ σ`.
+The theorem has no further assumptions on `Y`, `ε`, the edge incidences or
+connectedness of the realization.
+
+`TDA.Reeb.exists_continuousMap_of_paths` glues finitely many paths on a
+closed real interval into one continuous map, preserving the cut-point values
+and placing every value in a path range for a closed piece containing its
+argument. The client fixtures `singleEdge_component_follower_fixture`,
+`isolatedVertex_component_follower_fixture` and
+`parallelEdges_component_follower_fixture` apply the public follower theorem.
+
 ### Directional lower-star homology
 
 `TDA.Topology.DirectionalLowerStar` defines the linear height, its maximum on each finite face,

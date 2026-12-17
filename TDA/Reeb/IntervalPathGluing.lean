@@ -1,6 +1,7 @@
 module
 
-import Mathlib.Topology.Path
+public import Mathlib.Topology.Path
+public import Mathlib.Topology.Defs.Basic
 
 open Set
 open unitInterval
@@ -141,7 +142,7 @@ private theorem glueIcc_apply_right {Y : Type u} [TopologicalSpace Y]
 
 The map takes the prescribed value at every cut point, and each input point is sent into the
 range of a supplied path on a piece containing that point. -/
-theorem exists_continuousMap_of_paths
+public theorem exists_continuousMap_of_paths
     {Y : Type u} [TopologicalSpace Y]
     {a b : ℝ} (hab : a ≤ b) {m : ℕ} (hm : 0 < m)
     (cut : Fin (m + 1) → Set.Icc a b)

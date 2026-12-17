@@ -149,9 +149,35 @@ private noncomputable def pathSubtype {X : Type u} [TopologicalSpace X] (f : C(X
     Path (⟨x, by simpa [γ.source] using hγ 0⟩ : {x : X // f x ∈ toOpens window})
       (⟨y, by simpa [γ.target] using hγ 1⟩ : {x : X // f x ∈ toOpens window}) where
   toFun t := ⟨γ t, hγ t⟩
-  continuous_toFun := (continuous_subtype_val.comp γ.continuous).subtype_mk _
+  continuous_toFun := γ.continuous.subtype_mk _
   source' := by apply Subtype.ext; exact γ.source
   target' := by apply Subtype.ext; exact γ.target
+
+private theorem mk_eq_mk_of_path {X : Type u} [TopologicalSpace X]
+    (f : C(X, ℝ)) (J : OpenInterval) {x y : X}
+    (hx : f x ∈ toOpens J) (hy : f y ∈ toOpens J)
+    (γ : Path x y) (hγ : ∀ t, f (γ t) ∈ toOpens J) :
+    (ZerothHomotopy.mk (⟨x, hx⟩ : {x : X // f x ∈ toOpens J}) :
+      ZerothHomotopy {x : X // f x ∈ toOpens J}) =
+      ZerothHomotopy.mk (⟨y, hy⟩ : {x : X // f x ∈ toOpens J}) := by
+  let p := pathSubtype f (window := J) γ hγ
+  have p' : Path (⟨x, hx⟩ : {x : X // f x ∈ toOpens J})
+      (⟨y, hy⟩ : {x : X // f x ∈ toOpens J}) :=
+    p.cast (by apply Subtype.ext; rfl) (by apply Subtype.ext; rfl)
+  exact ZerothHomotopy.sound p'
+
+private theorem exists_path_of_mk_eq_mk {X : Type u} [TopologicalSpace X]
+    (f : C(X, ℝ)) (J : OpenInterval) {x y : X}
+    (hx : f x ∈ toOpens J) (hy : f y ∈ toOpens J)
+    (h : (ZerothHomotopy.mk (⟨x, hx⟩ : {x : X // f x ∈ toOpens J}) :
+      ZerothHomotopy {x : X // f x ∈ toOpens J}) =
+      ZerothHomotopy.mk (⟨y, hy⟩ : {x : X // f x ∈ toOpens J})) :
+    ∃ γ : Path x y, ∀ t, f (γ t) ∈ toOpens J := by
+  let p : Path (⟨x, hx⟩ : {x : X // f x ∈ toOpens J})
+      (⟨y, hy⟩ : {x : X // f x ∈ toOpens J}) := (Quotient.exact h).somePath
+  refine ⟨p.map continuous_subtype_val, ?_⟩
+  intro t
+  exact (p t).property
 
 private theorem alpha_naturality_at
     {X Y : Type u} [TopologicalSpace X] [TopologicalSpace Y]
@@ -176,10 +202,6 @@ private theorem exists_alpha_representative
   obtain ⟨z, hz⟩ := ZerothHomotopy.mk_surjective
     (α.app window (ZerothHomotopy.mk ⟨x, hx⟩))
   exact ⟨z.1, z.2, hz⟩
-
-private noncomputable def path_of_component_eq {Z : Type u} [TopologicalSpace Z] {x y : Z}
-    (h : (ZerothHomotopy.mk x : ZerothHomotopy Z) = ZerothHomotopy.mk y) : Path x y :=
-  (Quotient.exact h).somePath
 
 private theorem component_mk_congr {Z : Type u} [TopologicalSpace Z]
     {x y : Z} (hxy : x = y) : ZerothHomotopy.mk x = ZerothHomotopy.mk y :=
@@ -287,15 +309,53 @@ private theorem exists_edgeFollowerChoice
   have hspan' : S.value e.succ - S.value e.castSucc ≤
       S.value (Fin.last n) - S.value 0 := by linarith
   have hmR : 0 < (m : ℝ) := Nat.cast_pos.mpr hm
+  have hm0 : m ≠ 0 := Nat.ne_of_gt hm
   have hwidthSpan : S.value e.succ - S.value e.castSucc ≤ (m : ℝ) * δ :=
     hspan'.trans hspan
-  let cut := uniformCuts hab hm
-  have hcut : StrictMono (fun i : Fin (m + 1) => (cut i : ℝ)) :=
-    uniformCuts_strictMono hab hm
-  have hfirst : cut 0 = ⟨S.value e.castSucc, le_rfl, hab.le⟩ := uniformCuts_first hab hm
-  have hlast : cut (Fin.last m) = ⟨S.value e.succ, hab.le, le_rfl⟩ := uniformCuts_last hab hm
-  have hwidth : ∀ i : Fin m, (cut i.succ : ℝ) - (cut i.castSucc : ℝ) ≤ δ :=
-    fun i => uniformCuts_width hab hm hwidthSpan i
+  let linearCut := uniformCuts hab hm
+  have hlastNe : (Fin.last m : Fin (m + 1)) ≠ 0 := by
+    intro h
+    have := congrArg Fin.val h
+    simp at this
+    omega
+  let cut : Fin (m + 1) → Icc (S.value e.castSucc) (S.value e.succ) := fun i =>
+    if h0 : i.val = 0 then ⟨S.value e.castSucc, le_rfl, hab.le⟩
+    else if hlast : i.val = m then ⟨S.value e.succ, hab.le, le_rfl⟩
+    else linearCut i
+  have hcutEq : ∀ i, cut i = linearCut i := by
+    intro i
+    by_cases h0 : i.val = 0
+    · have hi : i = 0 := Fin.ext h0
+      subst i
+      simp [cut, linearCut, uniformCuts_first]
+    · by_cases hlast : i.val = m
+      · have hi : i = Fin.last m := Fin.ext hlast
+        subst i
+        simp [cut, linearCut, uniformCuts_last, hm0]
+      · simp only [cut, dif_neg h0, dif_neg hlast]
+  have hcut : StrictMono (fun i : Fin (m + 1) => (cut i : ℝ)) := by
+    intro i j hij
+    have h := uniformCuts_strictMono hab hm hij
+    have hi := congrArg (fun q : Icc (S.value e.castSucc) (S.value e.succ) => (q : ℝ))
+      (hcutEq i)
+    have hj := congrArg (fun q : Icc (S.value e.castSucc) (S.value e.succ) => (q : ℝ))
+      (hcutEq j)
+    change (cut i : ℝ) < (cut j : ℝ)
+    rw [hi, hj]
+    exact h
+  have hfirst : cut 0 = ⟨S.value e.castSucc, le_rfl, hab.le⟩ := by
+    simp [cut]
+  have hlast : cut (Fin.last m) = ⟨S.value e.succ, hab.le, le_rfl⟩ := by
+    simp [cut, hm0]
+  have hwidth : ∀ i : Fin m, (cut i.succ : ℝ) - (cut i.castSucc : ℝ) ≤ δ := by
+    intro i
+    have h := uniformCuts_width hab hm hwidthSpan i
+    have hleft := congrArg (fun q : Icc (S.value e.castSucc) (S.value e.succ) => (q : ℝ))
+      (hcutEq i.castSucc)
+    have hright := congrArg (fun q : Icc (S.value e.castSucc) (S.value e.succ) => (q : ℝ))
+      (hcutEq i.succ)
+    rw [hleft, hright]
+    exact h
   let src : Fin (m + 1) → FiniteRealization S D := fun i =>
     P.ofCylinder S e (y, cut i)
   have hsrcmem : ∀ i, (S.value e.castSucc ≤ (cut i : ℝ)) ∧
@@ -314,11 +374,6 @@ private theorem exists_edgeFollowerChoice
     if h0 : i = 0 then vertex e.castSucc (D.left e y)
     else if hlast : i = Fin.last m then vertex e.succ (D.right e y)
     else arbitraryPoint i
-  have hlastNe : (Fin.last m : Fin (m + 1)) ≠ 0 := by
-    intro h
-    have := congrArg Fin.val h
-    simp at this
-    omega
   have hpoint_first : point 0 = vertex e.castSucc (D.left e y) := by simp [point]
   have hpoint_last : point (Fin.last m) = vertex e.succ (D.right e y) := by
     simp [point, hlastNe]
@@ -327,11 +382,12 @@ private theorem exists_edgeFollowerChoice
     intro i
     by_cases h0 : i = 0
     · subst i
-      simpa [point, hfirst] using hvertex_mem e.castSucc (D.left e y)
+      simpa [point, cut, hfirst, Ne.symm hlastNe, hm0] using
+        hvertex_mem e.castSucc (D.left e y)
     · by_cases hlasti : i = Fin.last m
       · subst i
-        simpa [point, hlastNe] using hvertex_mem e.succ (D.right e y)
-      · simpa [point, h0, hlasti] using arbitraryPoint_mem i
+        simpa [point, cut, hlast, hm0] using hvertex_mem e.succ (D.right e y)
+      · simpa [point, cut, h0, hlasti, hm0] using arbitraryPoint_mem i
   have hpoint_class : ∀ i,
       ZerothHomotopy.mk (⟨point i, hpoint_mem i⟩ :
         {z : Y // g z ∈ toOpens (thicken ε (pointWindow (cut i : ℝ) δ))}) =
@@ -343,68 +399,124 @@ private theorem exists_edgeFollowerChoice
       have hcut : cut 0 = segBot S e := by
         apply Subtype.ext
         simpa [segBot] using congrArg Subtype.val hfirst
-      have hsrc : src 0 = P.ofVertex S e.castSucc (D.left e y) := by
-        rw [src, hcut]
-        simpa [P, ofFiniteData] using P.ofCylinder_segBot S e y
-      have hcenter : pointWindow (cut 0 : ℝ) δ = pointWindow (S.value e.castSucc) δ := by
-        congr 1
-        exact congrArg Subtype.val hfirst
+      have hsrc : src 0 = (ofFiniteData D).ofVertex S e.castSucc (D.left e y) := by
+        change (ofFiniteData D).ofCylinder S e (y, cut 0) =
+          (ofFiniteData D).ofVertex S e.castSucc (D.left e y)
+        rw [hcut]
+        calc
+          _ = (ofFiniteData D).ofVertex S e.castSucc
+              ((ofFiniteData D).left e y) := (ofFiniteData D).ofCylinder_segBot S e y
+          _ = _ := by rw [ofFiniteData_left_apply]
+      have hsrcMem : P.height S (src 0) ∈
+          toOpens (pointWindow (S.value e.castSucc) δ) := by
+        simpa only [src, hfirst] using
+          height_cylinder_point_mem_window S D e y (cut 0) hδ
       have hsrcClass :
-          ZerothHomotopy.mk (⟨P.ofVertex S e.castSucc (D.left e y),
+          ZerothHomotopy.mk (⟨(ofFiniteData D).ofVertex S e.castSucc (D.left e y),
             height_vertex_point_mem_window S D e.castSucc (D.left e y) hδ⟩ :
             {x : FiniteRealization S D // P.height S x ∈
               toOpens (pointWindow (S.value e.castSucc) δ)}) =
-          ZerothHomotopy.mk (⟨src 0,
-            height_cylinder_point_mem_window S D e y (cut 0) hδ⟩ :
+          ZerothHomotopy.mk (⟨src 0, hsrcMem⟩ :
             {x : FiniteRealization S D // P.height S x ∈
-              toOpens (pointWindow (cut 0 : ℝ) δ)}) := by
-        have hEq :
-            (⟨P.ofVertex S e.castSucc (D.left e y),
-              height_vertex_point_mem_window S D e.castSucc (D.left e y) hδ⟩ :
-              {x : FiniteRealization S D // P.height S x ∈
-                toOpens (pointWindow (S.value e.castSucc) δ)}) =
-            ⟨src 0, height_cylinder_point_mem_window S D e y (cut 0) hδ⟩ := by
-          apply Subtype.ext
-          exact hsrc.symm
-        simpa [hcenter] using component_mk_congr hEq
-      rw [point, dif_pos rfl, hcenter]
-      exact (hvertex_class e.castSucc (D.left e y)).trans
-        (congrArg (α.app (pointWindow (S.value e.castSucc) δ)) hsrcClass)
+              toOpens (pointWindow (S.value e.castSucc) δ)}) := by
+        apply component_mk_congr
+        apply Subtype.ext
+        exact hsrc.symm
+      have hclass := (hvertex_class e.castSucc (D.left e y)).trans
+        (congrArg (α.app (pointWindow (S.value e.castSucc) δ))
+          hsrcClass)
+      have hwindow : pointWindow (cut 0 : ℝ) δ =
+          pointWindow (S.value e.castSucc) δ :=
+        congrArg (fun r : ℝ => pointWindow r δ) (congrArg Subtype.val hfirst)
+      cases hwindow
+      exact hclass
     · by_cases hlasti : i = Fin.last m
       · subst i
         have hcut : cut (Fin.last m) = segTop S e := by
           apply Subtype.ext
           simpa [segTop] using congrArg Subtype.val hlast
-        have hsrc : src (Fin.last m) = P.ofVertex S e.succ (D.right e y) := by
-          rw [src, hcut]
-          simpa [P, ofFiniteData] using P.ofCylinder_segTop S e y
-        have hcenter : pointWindow (cut (Fin.last m) : ℝ) δ =
-            pointWindow (S.value e.succ) δ := by
-          congr 1
-          exact congrArg Subtype.val hlast
+        have hsrc : src (Fin.last m) =
+            (ofFiniteData D).ofVertex S e.succ (D.right e y) := by
+          change (ofFiniteData D).ofCylinder S e (y, cut (Fin.last m)) =
+            (ofFiniteData D).ofVertex S e.succ (D.right e y)
+          rw [hcut]
+          calc
+            _ = (ofFiniteData D).ofVertex S e.succ
+                ((ofFiniteData D).right e y) := (ofFiniteData D).ofCylinder_segTop S e y
+            _ = _ := by rw [ofFiniteData_right_apply]
+        have hsrcMem : P.height S (src (Fin.last m)) ∈
+            toOpens (pointWindow (S.value e.succ) δ) := by
+          simpa only [src, hlast] using
+            height_cylinder_point_mem_window S D e y (cut (Fin.last m)) hδ
         have hsrcClass :
-            ZerothHomotopy.mk (⟨P.ofVertex S e.succ (D.right e y),
+          ZerothHomotopy.mk (⟨(ofFiniteData D).ofVertex S e.succ (D.right e y),
               height_vertex_point_mem_window S D e.succ (D.right e y) hδ⟩ :
               {x : FiniteRealization S D // P.height S x ∈
                 toOpens (pointWindow (S.value e.succ) δ)}) =
-            ZerothHomotopy.mk (⟨src (Fin.last m),
-              height_cylinder_point_mem_window S D e y (cut (Fin.last m)) hδ⟩ :
+            ZerothHomotopy.mk (⟨src (Fin.last m), hsrcMem⟩ :
               {x : FiniteRealization S D // P.height S x ∈
-                toOpens (pointWindow (cut (Fin.last m) : ℝ) δ)}) := by
-          have hEq :
-              (⟨P.ofVertex S e.succ (D.right e y),
-                height_vertex_point_mem_window S D e.succ (D.right e y) hδ⟩ :
-                {x : FiniteRealization S D // P.height S x ∈
-                  toOpens (pointWindow (S.value e.succ) δ)}) =
-              ⟨src (Fin.last m),
-                height_cylinder_point_mem_window S D e y (cut (Fin.last m)) hδ⟩ := by
-            apply Subtype.ext
-            exact hsrc.symm
-          simpa [hcenter] using component_mk_congr hEq
-        rw [point, dif_neg h0, dif_pos rfl, hcenter]
-        exact (hvertex_class e.succ (D.right e y)).trans
-          (congrArg (α.app (pointWindow (S.value e.succ) δ)) hsrcClass)
-      · simpa [point, h0, hlasti] using arbitraryPoint_class i
+                toOpens (pointWindow (S.value e.succ) δ)}) := by
+          apply component_mk_congr
+          apply Subtype.ext
+          exact hsrc.symm
+        have hclass := (hvertex_class e.succ (D.right e y)).trans
+          (congrArg (α.app (pointWindow (S.value e.succ) δ))
+            hsrcClass)
+        let cutWindow := pointWindow (cut (Fin.last m) : ℝ) δ
+        let vertexWindow := pointWindow (S.value e.succ) δ
+        have hcenter : (cut (Fin.last m) : ℝ) = S.value e.succ :=
+          congrArg Subtype.val hlast
+        have hJI : vertexWindow ≤ cutWindow := by
+          apply OpenInterval.le_iff_subset.2
+          intro z hz
+          change S.value e.succ - δ < z ∧ z < S.value e.succ + δ at hz
+          change (cut (Fin.last m) : ℝ) - δ < z ∧
+            z < (cut (Fin.last m) : ℝ) + δ
+          rw [hcenter]
+          exact hz
+        have hvertexMemI : g (vertex e.succ (D.right e y)) ∈
+            toOpens (thicken ε cutWindow) :=
+          mem_toOpens_thicken_mono g ε hJI (hvertex_mem e.succ (D.right e y))
+        have hmapVertex :
+            (intervalComponents g).map (homOfLE (thicken_mono hJI))
+              (ZerothHomotopy.mk ⟨vertex e.succ (D.right e y),
+                hvertex_mem e.succ (D.right e y)⟩) =
+            ZerothHomotopy.mk (⟨point (Fin.last m), hpoint_mem (Fin.last m)⟩ :
+              {z : Y // g z ∈ toOpens (thicken ε cutWindow)}) := by
+          calc
+            _ = ZerothHomotopy.mk ⟨vertex e.succ (D.right e y), hvertexMemI⟩ :=
+              intervalComponents_map_mk g (homOfLE (thicken_mono hJI))
+                ⟨vertex e.succ (D.right e y), hvertex_mem e.succ (D.right e y)⟩
+            _ = _ := component_mk_congr (Subtype.ext hpoint_last.symm)
+        have hsrcMappedMem : P.height S (src (Fin.last m)) ∈ toOpens cutWindow :=
+          (toOpens_monotone hJI) hsrcMem
+        have hsrcCutMem : P.height S (src (Fin.last m)) ∈ toOpens cutWindow := by
+          exact height_cylinder_point_mem_window S D e y (cut (Fin.last m)) hδ
+        have hsrcEq :
+            ZerothHomotopy.mk (⟨src (Fin.last m), hsrcMappedMem⟩ :
+              {x : FiniteRealization S D // P.height S x ∈ toOpens cutWindow}) =
+            ZerothHomotopy.mk (⟨src (Fin.last m), hsrcCutMem⟩ :
+              {x : FiniteRealization S D // P.height S x ∈ toOpens cutWindow}) := by
+          exact component_mk_congr (Subtype.ext rfl)
+        have hnat := alpha_naturality_at α hJI (src (Fin.last m)) hsrcMem
+        have hclassMap :
+            (intervalComponents g).map (homOfLE (thicken_mono hJI))
+              (ZerothHomotopy.mk ⟨vertex e.succ (D.right e y),
+                hvertex_mem e.succ (D.right e y)⟩) =
+            (intervalComponents g).map (homOfLE (thicken_mono hJI))
+              (α.app vertexWindow
+                (ZerothHomotopy.mk ⟨src (Fin.last m), hsrcMem⟩)) := by
+          change ((smoothing ε).obj (intervalComponents g)).map (homOfLE hJI)
+            (ZerothHomotopy.mk ⟨vertex e.succ (D.right e y),
+              hvertex_mem e.succ (D.right e y)⟩) =
+            ((smoothing ε).obj (intervalComponents g)).map (homOfLE hJI)
+              (α.app vertexWindow (ZerothHomotopy.mk ⟨src (Fin.last m), hsrcMem⟩))
+          exact congrArg
+            (fun q => ((smoothing ε).obj (intervalComponents g)).map (homOfLE hJI) q)
+            hclass
+        exact ((hmapVertex.symm.trans hclassMap).trans hnat).trans
+          (congrArg (α.app cutWindow) hsrcEq)
+      · simpa [point, cut, h0, hlasti, hm0] using arbitraryPoint_class i
   have hpath : ∀ i : Fin m,
       ∃ γ : Path
         (⟨point i.castSucc,
@@ -425,47 +537,50 @@ private theorem exists_edgeFollowerChoice
       pointWindow_le_pieceWindow (hcut.monotone (Fin.castSucc_le_succ i))
     have hN1 : pointWindow (cut i.succ : ℝ) δ ≤ J :=
       pointWindow_right_le_pieceWindow (hcut.monotone (Fin.castSucc_le_succ i))
-    have hsrcpath := intervalSegmentPath (cylinderLineMap S D e y)
-      (cut i.castSucc) (cut i.succ) (le_of_lt (hcut Fin.castSucc_lt_succ))
+    have hstep : i.castSucc < i.succ := Fin.castSucc_lt_succ
+    let hsrcpath := intervalSegmentPath (cylinderLineMap S D e y)
+      (cut i.castSucc) (cut i.succ) (le_of_lt (hcut hstep))
     have hsrcpath_mem : ∀ t, P.height S (hsrcpath t) ∈ toOpens J := by
       intro t
-      have hlow := Icc.le_convexComb (le_of_lt (hcut Fin.castSucc_lt_succ)) t
-      have hhigh := Icc.convexComb_le (le_of_lt (hcut Fin.castSucc_lt_succ)) t
+      have hlow := Icc.le_convexComb (le_of_lt (hcut hstep)) t
+      have hhigh := Icc.convexComb_le (le_of_lt (hcut hstep)) t
       change (cut i.castSucc : ℝ) - δ <
           P.height S (hsrcpath t) ∧ P.height S (hsrcpath t) <
             (cut i.succ : ℝ) + δ
-      simpa [hsrcpath, intervalSegmentPath, cylinderLineMap, J, P,
-        pieceWindow, height_ofCylinder] using
-        (show (cut i.castSucc : ℝ) ≤ Icc.convexComb (cut i.castSucc) (cut i.succ) t ∧
-          (Icc.convexComb (cut i.castSucc) (cut i.succ) t : ℝ) ≤ (cut i.succ : ℝ)
-          from ⟨hlow, hhigh⟩)
-    have hsrcStart : hsrcpath 0 = src i.castSucc := by
-      simpa [hsrcpath, intervalSegmentPath, src, cylinderLineMap, P] using hsrcpath.source
-    have hsrcFinish : hsrcpath 1 = src i.succ := by
-      simpa [hsrcpath, intervalSegmentPath, src, cylinderLineMap, P] using hsrcpath.target
+      have hheight : P.height S (hsrcpath t) =
+          (Icc.convexComb (cut i.castSucc) (cut i.succ) t : ℝ) := by
+        change P.height S (P.ofCylinder S e
+          (y, Icc.convexComb (cut i.castSucc) (cut i.succ) t)) = _
+        rw [P.height_ofCylinder]
+      have hlowReal : (cut i.castSucc : ℝ) ≤
+          (Icc.convexComb (cut i.castSucc) (cut i.succ) t : ℝ) := by
+        exact_mod_cast hlow
+      have hhighReal : (Icc.convexComb (cut i.castSucc) (cut i.succ) t : ℝ) ≤
+          (cut i.succ : ℝ) := by
+        exact_mod_cast hhigh
+      rw [hheight]
+      constructor <;> linarith [hlowReal, hhighReal, hδ]
+    have hsrcStartCast : src i.castSucc = cylinderLineMap S D e y (cut i.castSucc) := by
+      rfl
+    have hsrcFinishCast : src i.succ = cylinderLineMap S D e y (cut i.succ) := by
+      rfl
+    let hsrcpath' : Path (src i.castSucc) (src i.succ) :=
+      hsrcpath.cast hsrcStartCast hsrcFinishCast
+    have hsrcpath_mem' : ∀ t, P.height S (hsrcpath' t) ∈ toOpens J := by
+      intro t
+      change P.height S (hsrcpath t) ∈ toOpens J
+      exact hsrcpath_mem t
     have hsrcStartMem : P.height S (src i.castSucc) ∈ toOpens J := by
-      rw [← hsrcStart]
-      exact hsrcpath_mem 0
+      simpa using hsrcpath_mem' 0
     have hsrcFinishMem : P.height S (src i.succ) ∈ toOpens J := by
-      rw [← hsrcFinish]
-      exact hsrcpath_mem 1
+      simpa using hsrcpath_mem' 1
     have hsrcEq :
         ZerothHomotopy.mk (⟨src i.castSucc, hsrcStartMem⟩ :
           {x : FiniteRealization S D // P.height S x ∈ toOpens J}) =
         ZerothHomotopy.mk (⟨src i.succ, hsrcFinishMem⟩ :
           {x : FiniteRealization S D // P.height S x ∈ toOpens J}) := by
-      have hsub := pathSubtype (P.height S) J hsrcpath hsrcpath_mem
-      have hstart : (⟨hsrcpath 0, hsrcpath_mem 0⟩ :
-          {x : FiniteRealization S D // P.height S x ∈ toOpens J}) =
-          ⟨src i.castSucc, hsrcStartMem⟩ := by
-        apply Subtype.ext
-        exact hsrcStart
-      have hfinish : (⟨hsrcpath 1, hsrcpath_mem 1⟩ :
-          {x : FiniteRealization S D // P.height S x ∈ toOpens J}) =
-          ⟨src i.succ, hsrcFinishMem⟩ := by
-        apply Subtype.ext
-        exact hsrcFinish
-      simpa [hstart, hfinish] using ZerothHomotopy.sound hsub
+      exact mk_eq_mk_of_path (P.height S) J hsrcStartMem hsrcFinishMem
+        hsrcpath' hsrcpath_mem'
     have hnat0 := alpha_naturality_at α hN0 (src i.castSucc)
       (height_cylinder_point_mem_window S D e y (cut i.castSucc) hδ)
     have hnat1 := alpha_naturality_at α hN1 (src i.succ)
@@ -494,7 +609,11 @@ private theorem exists_edgeFollowerChoice
           _ = (intervalComponents g).map (homOfLE (thicken_mono hN0))
               (ZerothHomotopy.mk ⟨point i.castSucc, hpoint_mem i.castSucc⟩) :=
                 congrArg _ hrep0.symm
-          _ = _ := by simp [intervalComponents_map_mk]
+          _ = _ := by
+            change (intervalComponents g).map (homOfLE (thicken_mono hN0))
+              (ZerothHomotopy.mk ⟨point i.castSucc, hpoint_mem i.castSucc⟩) = _
+            exact intervalComponents_map_mk g (homOfLE (thicken_mono hN0))
+              ⟨point i.castSucc, hpoint_mem i.castSucc⟩
       have hright : α.app J
           (ZerothHomotopy.mk ⟨src i.succ,
             (toOpens_monotone hN1)
@@ -510,20 +629,26 @@ private theorem exists_edgeFollowerChoice
           _ = (intervalComponents g).map (homOfLE (thicken_mono hN1))
               (ZerothHomotopy.mk ⟨point i.succ, hpoint_mem i.succ⟩) :=
                 congrArg _ hrep1.symm
-          _ = _ := by simp [intervalComponents_map_mk]
-      calc
-        _ = α.app J
-            (ZerothHomotopy.mk ⟨src i.castSucc,
-              (toOpens_monotone hN0)
-                (height_cylinder_point_mem_window S D e y (cut i.castSucc) hδ)⟩) := hleft.symm
-        _ = α.app J
-            (ZerothHomotopy.mk ⟨src i.succ,
-              (toOpens_monotone hN1)
-                (height_cylinder_point_mem_window S D e y (cut i.succ) hδ)⟩) :=
-              congrArg (α.app J) hsrcEq
-        _ = _ := hright
-    let pathI := path_of_component_eq hclass
-    refine ⟨pathI, True.intro⟩
+          _ = _ := by
+            change (intervalComponents g).map (homOfLE (thicken_mono hN1))
+              (ZerothHomotopy.mk ⟨point i.succ, hpoint_mem i.succ⟩) = _
+            exact intervalComponents_map_mk g (homOfLE (thicken_mono hN1))
+              ⟨point i.succ, hpoint_mem i.succ⟩
+      exact hleft.symm.trans
+        ((congrArg (α.app J) hsrcEq).trans hright)
+    obtain ⟨pathY, hpathY⟩ := exists_path_of_mk_eq_mk g (thicken ε J)
+      (mem_toOpens_thicken_mono g ε hN0 (hpoint_mem i.castSucc))
+      (mem_toOpens_thicken_mono g ε hN1 (hpoint_mem i.succ)) hclass
+    let pathI := pathSubtype g (window := thicken ε J) pathY hpathY
+    have pathI' : Path
+        (⟨point i.castSucc,
+          mem_toOpens_thicken_mono g ε hN0 (hpoint_mem i.castSucc)⟩ :
+          {z : Y // g z ∈ toOpens (thicken ε J)})
+        (⟨point i.succ,
+          mem_toOpens_thicken_mono g ε hN1 (hpoint_mem i.succ)⟩ :
+          {z : Y // g z ∈ toOpens (thicken ε J)}) :=
+      pathI.cast (by apply Subtype.ext; rfl) (by apply Subtype.ext; rfl)
+    exact ⟨pathI', True.intro⟩
   choose path hpath_spec using hpath
   let pathsY : ∀ i : Fin m, Path (point i.castSucc) (point i.succ) := fun i =>
     { toFun := fun t => (path i t).1
@@ -531,7 +656,8 @@ private theorem exists_edgeFollowerChoice
       source' := by simpa using congrArg Subtype.val (path i).source
       target' := by simpa using congrArg Subtype.val (path i).target }
   obtain ⟨edgeMap, hmapCut, hmapPiece⟩ :=
-    exists_continuousMap_of_paths (le_of_lt hab) hm cut hcut hfirst hlast point pathsY
+    _root_.TDA.Reeb.exists_continuousMap_of_paths
+      (le_of_lt hab) hm cut hcut hfirst hlast point pathsY
   refine ⟨⟨cut, hcut, hfirst, hlast, hwidth, point, hpoint_first, hpoint_last,
       hpoint_mem, hpoint_class,
       path, edgeMap, hmapCut, hmapPiece⟩, trivial⟩
@@ -571,69 +697,103 @@ private theorem exists_finiteFollowerChoices
 private theorem continuous_intervalFollower
     {n : ℕ} {Y : Type u} [TopologicalSpace Y]
     (S : CriticalValues n) (D : FiniteReebData.{u} n)
-    (g : C(Y, ℝ)) (ε radius : ℝ≥0) (hradius : 0 < radius)
+    (g : C(Y, ℝ)) (ε sigma : ℝ≥0) (hσ : 0 < sigma)
     (α : intervalComponents ((ofFiniteData D).height S) ⟶
       (smoothing ε).obj (intervalComponents g)) :
-    ∃ Φ : C(FiniteRealization S D, Y), followsWithin α radius := by
-  let δ : ℝ := (radius : ℝ) / 2
-  have hδ : 0 < δ := by dsimp [δ]; exact half_pos (by exact_mod_cast hradius)
-  have hdiam : 2 * δ ≤ (radius : ℝ) := by dsimp [δ]; ring_nf
+    ∃ Φ : C(FiniteRealization S D, Y), followsWithin α Φ sigma := by
+  obtain ⟨δ, hδeq⟩ : ∃ δ : ℝ, δ = (sigma : ℝ) / 2 := ⟨_, rfl⟩
+  have hσreal : 0 < (sigma : ℝ) := by exact_mod_cast hσ
+  have hδ : 0 < δ := by rw [hδeq]; exact half_pos hσreal
+  have h2δ : 2 * δ = (sigma : ℝ) := by rw [hδeq]; ring
+  have hdiam : 2 * δ ≤ (sigma : ℝ) := h2δ.le
   let span := S.value (Fin.last n) - S.value 0
-  have hspanNonneg : 0 ≤ span := by
-    dsimp [span]
-    exact sub_nonneg.mpr (S.strictMono.monotone (Fin.zero_le (Fin.last n)))
-  obtain ⟨m, hmRatio⟩ := exists_nat_gt (span / δ)
-  have hm : 0 < m := by
-    by_contra h
-    have : m = 0 := Nat.eq_zero_of_not_pos h
-    subst m
-    norm_num at hmRatio
-    linarith
+  let m : ℕ := ⌊span / δ⌋₊ + 1
+  have hm : 0 < m := Nat.succ_pos _
+  have hm0 : m ≠ 0 := Nat.ne_of_gt hm
+  have hmRatio : span / δ < (m : ℝ) := by
+    dsimp [m]
+    exact_mod_cast Nat.lt_floor_add_one (span / δ)
   have hspan : span ≤ (m : ℝ) * δ := by
-    have hm' : span / δ < (m : ℝ) := by exact_mod_cast hmRatio
-    exact (div_le_iff₀ hδ).1 hm'.le
+    exact ((div_lt_iff₀ hδ).mp hmRatio).le
   obtain ⟨choices, -⟩ := exists_finiteFollowerChoices S D g ε δ hδ m hm hspan α
   let P := ofFiniteData D
+  let toFiniteEdge : ∀ e, P.E e → D.E e := fun e y => by
+    change D.E e
+    exact y
   let maps : P.CompatibleMaps S Y :=
     { vertex := fun i => ⟨choices.vertex i, continuous_bot⟩
       cylinder := fun e =>
-        ⟨fun z => (choices.edge e z.1).edgeMap z.2,
+        ⟨fun z => (choices.edge e (toFiniteEdge e z.1)).edgeMap z.2,
           continuous_prod_of_discrete_left.2 fun y =>
-            (choices.edge e y).edgeMap.continuous⟩
+            (choices.edge e (toFiniteEdge e y)).edgeMap.continuous⟩
       segBot_eq := fun e y => by
-        let c := choices.edge e y
+        let c := choices.edge e (toFiniteEdge e y)
         have hcut : c.cut 0 = segBot S e := by
           apply Subtype.ext
           simpa [segBot] using congrArg Subtype.val c.cut_first
         calc
           c.edgeMap (segBot S e) = c.edgeMap (c.cut 0) := by rw [hcut]
           _ = c.point 0 := c.edgeMap_cut 0
-          _ = choices.vertex e.castSucc (D.left e y) := c.point_first
+          _ = choices.vertex e.castSucc (P.left e y) := by
+            change c.point 0 = choices.vertex e.castSucc (D.left e (toFiniteEdge e y))
+            exact c.point_first
       segTop_eq := fun e y => by
-        let c := choices.edge e y
+        let c := choices.edge e (toFiniteEdge e y)
         have hcut : c.cut (Fin.last m) = segTop S e := by
           apply Subtype.ext
           simpa [segTop] using congrArg Subtype.val c.cut_last
         calc
           c.edgeMap (segTop S e) = c.edgeMap (c.cut (Fin.last m)) := by rw [hcut]
           _ = c.point (Fin.last m) := c.edgeMap_cut (Fin.last m)
-          _ = choices.vertex e.succ (D.right e y) := c.point_last }
+          _ = choices.vertex e.succ (P.right e y) := by
+            change c.point (Fin.last m) = choices.vertex e.succ (D.right e (toFiniteEdge e y))
+            exact c.point_last }
   let Φ := P.lift maps
   refine ⟨Φ, ?_⟩
   intro x
   obtain ⟨raw, rfl⟩ := P.quotMk_surjective S x
   rcases raw with ⟨i, v⟩ | ⟨e, y, t⟩
   · let window := pointWindow (S.value i) δ
-    refine ⟨window, ?_, ?_, ?_, ?_⟩
-    · exact height_vertex_point_mem_window S D i v hδ
-    · intro s hs
+    have hΦ : Φ (P.quotMk S (.inl ⟨i, v⟩)) = choices.vertex i v := by
+      change (P.lift maps) (P.ofVertex S i v) = choices.vertex i v
+      exact P.lift_ofVertex maps i v
+    have hbound : ∀ s, s ∈ window →
+        |s - P.height S (P.ofVertex S i v)| ≤ (sigma : ℝ) := by
+      intro s hs
       have hs' : S.value i - δ < s ∧ s < S.value i + δ := by
-        simpa [window, pointWindow] using hs
-      rw [abs_le]
-      constructor <;> constructor <;> linarith
-    · simpa [window, Φ, P, maps] using choices.vertex_mem i v
-    · simpa [window, Φ, P, maps] using choices.vertex_class i v
-  · let c := choices.edge e y
+        change S.value i - δ < s ∧ s < S.value i + δ at hs
+        exact hs
+      change |s - P.height S (P.ofVertex S i v)| ≤ (sigma : ℝ)
+      rw [P.height_ofVertex, abs_le]
+      constructor <;> linarith [hs'.1, hs'.2, h2δ]
+    have htargetLift : g (Φ (P.quotMk S (.inl ⟨i, v⟩))) ∈
+        toOpens (thicken ε window) := by
+      rw [hΦ]
+      exact choices.vertex_mem i v
+    have htargetEq :
+        (⟨Φ (P.quotMk S (.inl ⟨i, v⟩)), htargetLift⟩ :
+          {z : Y // g z ∈ toOpens (thicken ε window)}) =
+        ⟨choices.vertex i v, choices.vertex_mem i v⟩ := by
+      apply Subtype.ext
+      exact hΦ
+    have htargetClass :
+        ZerothHomotopy.mk (⟨Φ (P.quotMk S (.inl ⟨i, v⟩)), htargetLift⟩ :
+          {z : Y // g z ∈ toOpens (thicken ε window)}) =
+        ZerothHomotopy.mk (⟨choices.vertex i v, choices.vertex_mem i v⟩ :
+          {z : Y // g z ∈ toOpens (thicken ε window)}) :=
+      congrArg (fun z : {z : Y // g z ∈ toOpens (thicken ε window)} =>
+        (ZerothHomotopy.mk z :
+          ZerothHomotopy {z : Y // g z ∈ toOpens (thicken ε window)})) htargetEq
+    have hvertexClass :
+        ZerothHomotopy.mk (⟨choices.vertex i v, choices.vertex_mem i v⟩ :
+          {z : Y // g z ∈ toOpens (thicken ε window)}) =
+        α.app window (ZerothHomotopy.mk ⟨P.quotMk S (.inl ⟨i, v⟩),
+          height_vertex_point_mem_window S D i v hδ⟩) := by
+      simpa [window, P, CylinderPresentation.ofVertex] using choices.vertex_class i v
+    refine ⟨window, height_vertex_point_mem_window S D i v hδ, hbound, htargetLift, ?_⟩
+    exact htargetClass.trans hvertexClass
+  · let yD : D.E e := toFiniteEdge e y
+    let c := choices.edge e yD
     obtain ⟨i, hi0, hi1, hpathRange⟩ := c.edgeMap_piece t
     let window := pieceWindow (c.cut i.castSucc : ℝ) (c.cut i.succ : ℝ) δ
     obtain ⟨u, hu⟩ := hpathRange
@@ -644,13 +804,13 @@ private theorem continuous_intervalFollower
       change (t : ℝ) ∈ pieceWindow (c.cut i.castSucc : ℝ) (c.cut i.succ : ℝ) δ
       exact mem_pieceWindow_of_mem_Icc hδ ⟨hi0, hi1⟩
     have hbound : ∀ s, s ∈ window →
-        |s - P.height S (P.ofCylinder S e (y, t))| ≤ (radius : ℝ) := by
+        |s - P.height S (P.ofCylinder S e (y, t))| ≤ (sigma : ℝ) := by
       intro s hs
       apply pieceWindow_radius (c.width i)
       · exact ⟨hi0, hi1⟩
       · simpa [window] using hs
       · exact hdiam
-    have hsourcePath := intervalSegmentPath (cylinderLineMap S D e y)
+    let hsourcePath := intervalSegmentPath (cylinderLineMap S D e yD)
       (c.cut i.castSucc) t hi0
     have hsourcePathMem : ∀ r, P.height S (hsourcePath r) ∈ toOpens window := by
       intro r
@@ -661,43 +821,48 @@ private theorem continuous_intervalFollower
             (c.cut i.succ : ℝ) + δ
       have hrt : Icc.convexComb (c.cut i.castSucc) t r ≤ c.cut i.succ :=
         hhigh.trans hi1
-      simpa [window, pieceWindow, hsourcePath, intervalSegmentPath, cylinderLineMap, P,
-        height_ofCylinder] using (show (c.cut i.castSucc : ℝ) ≤
-          Icc.convexComb (c.cut i.castSucc) t r ∧
-            (Icc.convexComb (c.cut i.castSucc) t r : ℝ) ≤ (c.cut i.succ : ℝ)
-          from ⟨hlow, hrt⟩)
-    have hs : hsourcePath 0 = P.ofCylinder S e (y, c.cut i.castSucc) := by
-      simpa [hsourcePath, intervalSegmentPath, cylinderLineMap, P] using hsourcePath.source
-    have ht : hsourcePath 1 = P.ofCylinder S e (y, t) := by
-      simpa [hsourcePath, intervalSegmentPath, cylinderLineMap, P] using hsourcePath.target
+      change (c.cut i.castSucc : ℝ) ≤
+        (Icc.convexComb (c.cut i.castSucc) t r : ℝ) at hlow
+      change (Icc.convexComb (c.cut i.castSucc) t r : ℝ) ≤ (c.cut i.succ : ℝ) at hrt
+      have hheight : P.height S (hsourcePath r) =
+          (Icc.convexComb (c.cut i.castSucc) t r : ℝ) := by
+        change P.height S (P.ofCylinder S e
+          (yD, Icc.convexComb (c.cut i.castSucc) t r)) = _
+        rw [P.height_ofCylinder]
+      rw [hheight]
+      constructor <;> linarith [hlow, hrt, hδ]
+    have hsourceStartCast : P.ofCylinder S e (y, c.cut i.castSucc) =
+        cylinderLineMap S D e yD (c.cut i.castSucc) := by
+      rfl
+    have hsourceFinishCast : P.ofCylinder S e (y, t) =
+        cylinderLineMap S D e yD t := by
+      rfl
+    let hsourcePath' : Path (P.ofCylinder S e (y, c.cut i.castSucc))
+        (P.ofCylinder S e (y, t)) :=
+      hsourcePath.cast hsourceStartCast hsourceFinishCast
+    have hsourcePathMem' : ∀ r, P.height S (hsourcePath' r) ∈ toOpens window := by
+      intro r
+      change P.height S (hsourcePath r) ∈ toOpens window
+      exact hsourcePathMem r
     have hsourceCutMem :
         P.height S (P.ofCylinder S e (y, c.cut i.castSucc)) ∈ toOpens window := by
-      rw [← hs]
-      exact hsourcePathMem 0
+      simpa using hsourcePathMem' 0
     have hsourceClass :
         α.app window (ZerothHomotopy.mk ⟨P.ofCylinder S e (y, c.cut i.castSucc),
           hsourceCutMem⟩) =
         α.app window (ZerothHomotopy.mk ⟨P.ofCylinder S e (y, t), hsourceMem⟩) := by
-      have hsub := pathSubtype (P.height S) window hsourcePath hsourcePathMem
-      have h0 : (⟨hsourcePath 0, hsourcePathMem 0⟩ :
-          {z : FiniteRealization S D // P.height S z ∈ toOpens window}) =
-          ⟨P.ofCylinder S e (y, c.cut i.castSucc), hsourceCutMem⟩ := by
-        apply Subtype.ext; exact hs
-      have h1 : (⟨hsourcePath 1, hsourcePathMem 1⟩ :
-          {z : FiniteRealization S D // P.height S z ∈ toOpens window}) =
-          ⟨P.ofCylinder S e (y, t), hsourceMem⟩ := by
-        apply Subtype.ext; exact ht
-      have hclasses := ZerothHomotopy.sound hsub
-      exact congrArg (α.app window) (by simpa [h0, h1] using hclasses)
+      exact congrArg (α.app window)
+        (mk_eq_mk_of_path (P.height S) window hsourceCutMem hsourceMem
+          hsourcePath' hsourcePathMem')
     have hN : pointWindow (c.cut i.castSucc : ℝ) δ ≤ window :=
       pointWindow_le_pieceWindow (le_of_lt (c.cut_strict Fin.castSucc_lt_succ))
     have hnat := alpha_naturality_at α hN
-      (P.ofCylinder S e (y, c.cut i.castSucc)) (by
-        exact height_cylinder_point_mem_window S D e y (c.cut i.castSucc) hδ)
+          (P.ofCylinder S e (y, c.cut i.castSucc)) (by
+        exact height_cylinder_point_mem_window S D e yD (c.cut i.castSucc) hδ)
     have hclassAtCut :
         α.app window (ZerothHomotopy.mk ⟨P.ofCylinder S e (y, c.cut i.castSucc),
           (toOpens_monotone hN) (by
-            exact height_cylinder_point_mem_window S D e y (c.cut i.castSucc) hδ)⟩) =
+            exact height_cylinder_point_mem_window S D e yD (c.cut i.castSucc) hδ)⟩) =
         ZerothHomotopy.mk (⟨c.point i.castSucc,
           mem_toOpens_thicken_mono g ε hN (c.point_mem i.castSucc)⟩ :
           {z : Y // g z ∈ toOpens (thicken ε window)}) := by
@@ -705,11 +870,15 @@ private theorem continuous_intervalFollower
         _ = (intervalComponents g).map (homOfLE (thicken_mono hN))
             (α.app (pointWindow (c.cut i.castSucc : ℝ) δ)
               (ZerothHomotopy.mk ⟨P.ofCylinder S e (y, c.cut i.castSucc),
-                height_cylinder_point_mem_window S D e y (c.cut i.castSucc) hδ⟩)) := hnat.symm
+                height_cylinder_point_mem_window S D e yD (c.cut i.castSucc) hδ⟩)) := hnat.symm
         _ = (intervalComponents g).map (homOfLE (thicken_mono hN))
             (ZerothHomotopy.mk ⟨c.point i.castSucc, c.point_mem i.castSucc⟩) :=
               congrArg _ (c.point_class i.castSucc).symm
-        _ = _ := by simp [intervalComponents_map_mk]
+        _ = _ := by
+          change (intervalComponents g).map (homOfLE (thicken_mono hN))
+            (ZerothHomotopy.mk ⟨c.point i.castSucc, c.point_mem i.castSucc⟩) = _
+          exact intervalComponents_map_mk g (homOfLE (thicken_mono hN))
+            ⟨c.point i.castSucc, c.point_mem i.castSucc⟩
     have htargetPath :
         ZerothHomotopy.mk (⟨c.point i.castSucc,
           mem_toOpens_thicken_mono g ε hN (c.point_mem i.castSucc)⟩ :
@@ -728,19 +897,43 @@ private theorem continuous_intervalFollower
         ZerothHomotopy.mk (⟨c.edgeMap t, htarget⟩ :
           {z : Y // g z ∈ toOpens (thicken ε window)}) :=
       hsourceClass.symm.trans (hclassAtCut.trans htargetPath)
-    refine ⟨window, hsourceMem, hbound, htarget, ?_⟩
-    simpa [Φ, P, maps, c] using hfinal
+    have hΦ : Φ (P.quotMk S (.inr ⟨e, (y, t)⟩)) = c.edgeMap t := by
+      change (P.lift maps) (P.ofCylinder S e (y, t)) = c.edgeMap t
+      rw [P.lift_ofCylinder]
+      change (choices.edge e (toFiniteEdge e y)).edgeMap t = c.edgeMap t
+      simp [c, yD, toFiniteEdge]
+    have htargetLift : g (Φ (P.quotMk S (.inr ⟨e, (y, t)⟩))) ∈
+        toOpens (thicken ε window) := by
+      rw [hΦ]
+      exact htarget
+    have htargetEq :
+        (⟨Φ (P.quotMk S (.inr ⟨e, (y, t)⟩)), htargetLift⟩ :
+          {z : Y // g z ∈ toOpens (thicken ε window)}) =
+        ⟨c.edgeMap t, htarget⟩ := by
+      apply Subtype.ext
+      exact hΦ
+    have htargetClass :
+        ZerothHomotopy.mk
+            (⟨Φ (P.quotMk S (.inr ⟨e, (y, t)⟩)), htargetLift⟩ :
+              {z : Y // g z ∈ toOpens (thicken ε window)}) =
+          ZerothHomotopy.mk (⟨c.edgeMap t, htarget⟩ :
+            {z : Y // g z ∈ toOpens (thicken ε window)}) :=
+      congrArg (fun z : {z : Y // g z ∈ toOpens (thicken ε window)} =>
+        (ZerothHomotopy.mk z :
+          ZerothHomotopy {z : Y // g z ∈ toOpens (thicken ε window)})) htargetEq
+    refine ⟨window, hsourceMem, hbound, htargetLift, ?_⟩
+    exact htargetClass.trans hfinal.symm
 
 /-- Every natural transformation from a finite Reeb realization's interval components to a
 smoothed target component functor is followed by a continuous map within any positive radius. -/
 theorem exists_continuous_follower_of_finiteReebData
     {n : ℕ} {Y : Type u} [TopologicalSpace Y]
     (S : CriticalValues n) (D : FiniteReebData.{u} n)
-    (g : C(Y, ℝ)) (ε radius : ℝ≥0) (hradius : 0 < radius)
+    (g : C(Y, ℝ)) (ε sigma : ℝ≥0) (hσ : 0 < sigma)
     (α : intervalComponents ((ofFiniteData D).height S) ⟶
       (smoothing ε).obj (intervalComponents g)) :
-    ∃ Φ : C((ofFiniteData D).Realization S, Y), followsWithin α Φ radius :=
-  continuous_intervalFollower S D g ε radius hradius α
+    ∃ Φ : C((ofFiniteData D).Realization S, Y), followsWithin α Φ sigma :=
+  continuous_intervalFollower S D g ε sigma hσ α
 
 end
 
