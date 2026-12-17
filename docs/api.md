@@ -5226,6 +5226,15 @@ path of oscillation `1` between equal-height endpoints and its path-distance inf
 disconnected pair has path distance `⊤`, while the comparison point has distance `0`; the
 infinite-distance rule then excludes every finite-radius witness.
 
+For any `X Y : RGraphCat`, an actual `i : GeometricInterleaving ε X Y` and `0 < σ` give
+`RGraph.exists_heightMapPair_of_geometricInterleaving i σ hσ` with radius exactly `ε + σ`.
+The single `HeightMapPair` contains both height bounds and both centred return paths; no
+connectedness or nonemptiness assumption is needed. The proof uses the open-interval component
+interleaving, finite-realization followers and height-preserving transport. The arbitrary-space
+transport theorem is `followsWithin_comp_homeomorph_symm`. See the
+[geometric-interleaving digest](math/reeb-geometric-interleaving.md) for the construction and
+its documented deviation from a separate closed-band comparison.
+
 ## Categorical Mapper and Reeb approximation
 
 `categoricalMapperData` retains components of every nonempty cover intersection.

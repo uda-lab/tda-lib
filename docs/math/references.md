@@ -68,16 +68,33 @@ article text/figures, not citation of bibliographic facts or original mathematic
   International Proceedings in Informatics **34**, 461–475 (2015), DOI
   [10.4230/LIPIcs.SOCG.2015.461](https://doi.org/10.4230/LIPIcs.SOCG.2015.461). Published
   2015-06-12. This entry is for the proceedings version.
-- **Use/classification:** Definitions 1 and 4, Lemma 8 and Theorem 16 are the registered
-  pinpoints. `RGraph.dFD` defines the finite-radius witness infimum on graph-object carriers, and
-  `RGraph.geometricInterleavingDistance_le_dFD` proves the one-sided bound for all objects of
-  `RGraphCat`. The constant-3 bound in Theorem 16 is the later capstone target. No source-text
+- **Use/classification:** Definitions 1 and 4, Lemma 8, Theorem 16, §3.2, Figure 4 and
+  Lemmas 9–14 are the registered pinpoints. `RGraph.dFD` defines the finite-radius witness
+  infimum on graph-object carriers, and `RGraph.geometricInterleavingDistance_le_dFD` proves
+  the one-sided bound for all objects of `RGraphCat`. The constant-3 bound in Theorem 16 is the
+  later capstone target. The §3.2 pinpoints are background for continuous-map approximation;
+  no source-result match is claimed for the corresponding library declarations. No source-text
   comparison or theorem-proof audit is recorded here.
 - **Rights/evidence:** **CC3**. The [DROPS proceedings record][BauerMW15-DROPS] identifies the
   item-specific CC-BY 3.0 license. Bibliographic and license metadata were checked; the article
   text was not opened or compared.
 
 [BauerMW15-DROPS]: https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.SOCG.2015.461
+
+<a id="BauerBF25-JACT"></a>
+### BauerBF25-JACT — quasi-universality of Reeb graph distances
+
+- **Identity/version:** Ulrich Bauer; Håvard Bakke Bjerkevik; Benedikt Fluhr. *Tight
+  quasi-universality of Reeb graph distances*. *Journal of Applied and Computational Topology*
+  **9**, article 7 (2025), DOI
+  [10.1007/s41468-025-00203-1](https://doi.org/10.1007/s41468-025-00203-1). Published
+  2025-02-12. This entry is for the journal version of record.
+- **Use/classification:** Theorem 3.9 and Lemma 3.7 are registered as background pinpoints for
+  continuous-map approximation from interleavings. No library declaration is attributed to
+  either numbered result, and no source-text comparison or theorem-proof audit is recorded.
+- **Rights/evidence:** **U**. Bibliographic metadata were checked against the publisher record;
+  no adequate version-specific third-party reuse grant was established. The article text was
+  not opened or compared.
 
 <a id="Puuska17-v1"></a>
 ### Puuska17-v1 — erosion stability of rank invariants
@@ -533,6 +550,15 @@ These mappings retain theorem numbers, conventions and explicit library extensio
 the mathematical digests. Paper citation keys resolve to the manifestation cards above;
 software links resolve to immutable versions. A source reference is not a claim that its
 entire article or all its algorithms have been formalized.
+
+- [BauerMW15-SoCG](#BauerMW15-SoCG), §3.2, Figure 4 and Lemmas 9–14, and
+  [BauerBF25-JACT](#BauerBF25-JACT), Theorem 3.9 and Lemma 3.7, are background references for
+  `TDA.Reeb.RGraph.exists_heightMapPair_of_geometricInterleaving` and
+  `TDA.Reeb.followsWithin_comp_homeomorph_symm`. The first applies the existing open-interval
+  component interleaving and finite-realization follower theorem in both directions, then
+  assembles one `HeightMapPair`; the second transports a follower along a height-preserving
+  homeomorphism with its interval witnesses and slack unchanged. These are library derivations;
+  no result from the cited pinpoints is claimed as a source match.
 
 <a id="bjerkevik21-declarations"></a>
 
