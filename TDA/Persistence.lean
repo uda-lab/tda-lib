@@ -504,6 +504,7 @@ import TDA.Persistence.ScalarOccurrencePresentation
 import TDA.Persistence.LeftBoundedMultiplicity
 import TDA.Persistence.DecoratedOccurrenceScalarEquiv
 import TDA.Persistence.ScalarCutSupport
+import TDA.Persistence.LocallyFiniteMatchingCostBounds
 import TDA.Persistence.DecoratedOccurrenceMatchingDatum
 import TDA.Persistence.LeftBoundedPfdInterleaving
 import TDA.Persistence.LeftBoundedPfdInterleavingExamples

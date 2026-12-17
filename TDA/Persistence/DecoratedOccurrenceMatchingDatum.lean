@@ -1,5 +1,6 @@
 import TDA.Persistence.DecoratedOccurrenceScalarEquiv
 import TDA.Persistence.ScalarCutSupport
+import TDA.Persistence.LocallyFiniteMatchingCostBounds
 import TDA.Persistence.IntervalMatching
 
 set_option autoImplicit false
@@ -370,37 +371,37 @@ noncomputable def matchingDatum_of_occurrenceMatching
   have hεnn : (0 : ℝ≥0) < ε :=
     ENNReal.coe_lt_coe.mp (lt_of_le_of_lt bot_le hcost)
   have hε : (0 : ℝ) < (ε : ℝ) := by exact_mod_cast hεnn
-  have hcostComponents := hcost
-  simp only [LocallyFiniteDecoratedDiagram.matchingCost, max_lt_iff] at hcostComponents
   have hsourceTerm (i : (canonicalLeftBoundedPfdDiagram M).finiteOccurrences) :
       (match μ.finite i with
         | some j => finitePairCost
             ((canonicalLeftBoundedPfdDiagram M).finitePoint i)
             ((canonicalLeftBoundedPfdDiagram N).finitePoint j)
         | none => diagonalCost ((canonicalLeftBoundedPfdDiagram M).finitePoint i)) <
-        (ε : ℝ≥0∞) :=
-    (le_iSup (fun i : (canonicalLeftBoundedPfdDiagram M).finiteOccurrences => match μ.finite i with
-      | some j => finitePairCost
-          ((canonicalLeftBoundedPfdDiagram M).finitePoint i)
-          ((canonicalLeftBoundedPfdDiagram N).finitePoint j)
-      | none => diagonalCost ((canonicalLeftBoundedPfdDiagram M).finitePoint i)) i).trans_lt
-        hcostComponents.1
+        (ε : ℝ≥0∞) := by
+    cases hmap : μ.finite i with
+    | none =>
+      exact (LocallyFiniteDecoratedDiagram.unmatchedSourceDiagonal_le_matchingCost
+        μ hmap).trans_lt hcost
+    | some j =>
+      exact (LocallyFiniteDecoratedDiagram.finitePairCost_le_matchingCost μ hmap).trans_lt
+        hcost
   have htargetTerm (j : (canonicalLeftBoundedPfdDiagram N).finiteOccurrences) :
       (if ∃ i, μ.finite i = some j then 0 else
         diagonalCost ((canonicalLeftBoundedPfdDiagram N).finitePoint j)) <
-        (ε : ℝ≥0∞) :=
-    (le_iSup (fun j : (canonicalLeftBoundedPfdDiagram N).finiteOccurrences =>
-      if ∃ i, μ.finite i = some j then 0 else
-        diagonalCost ((canonicalLeftBoundedPfdDiagram N).finitePoint j)) j).trans_lt
-        hcostComponents.2.1
+        (ε : ℝ≥0∞) := by
+    by_cases hpred : ∃ i, μ.finite i = some j
+    · simpa [hpred] using (ENNReal.coe_lt_coe.mpr hεnn)
+    · have hnoPred : ∀ i, μ.finite i ≠ some j := by
+        intro i hij
+        exact hpred ⟨i, hij⟩
+      simpa [hpred] using
+        (LocallyFiniteDecoratedDiagram.unmatchedTargetDiagonal_le_matchingCost
+          μ hnoPred).trans_lt hcost
   have hessentialTerm (b : (canonicalLeftBoundedPfdDiagram M).essentialOccurrences) :
       essentialPairCost ((canonicalLeftBoundedPfdDiagram M).essentialBirth b)
         ((canonicalLeftBoundedPfdDiagram N).essentialBirth (μ.essential b)) <
         (ε : ℝ≥0∞) :=
-    (le_iSup (fun b : (canonicalLeftBoundedPfdDiagram M).essentialOccurrences =>
-      essentialPairCost ((canonicalLeftBoundedPfdDiagram M).essentialBirth b)
-        ((canonicalLeftBoundedPfdDiagram N).essentialBirth (μ.essential b))) b).trans_lt
-        hcostComponents.2.2
+    (LocallyFiniteDecoratedDiagram.essentialPairCost_le_matchingCost μ b).trans_lt hcost
   have hforwardSourceWidth {i j} (hij : forward i = some j) : PositiveScalarWidth M i := by
     unfold forward at hij
     by_cases hi : PositiveScalarWidth M i

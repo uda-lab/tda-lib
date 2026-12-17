@@ -10882,6 +10882,35 @@ hence bottleneck distance `0`, while their real interleaving distance is `⊤`; 
 The finite diagram base point `Diagram.empty` is defined alongside the general diagram API in
 `TDA.Persistence.Diagram`.
 
+For `M N : PModule.{u,0,u} k ℝ` over a field `k`, with pointwise finite-dimensional fibres
+and `IsLeftBounded`, let `D := canonicalLeftBoundedPfdDiagram M` and
+`E := canonicalLeftBoundedPfdDiagram N`. Every
+`μ : OccurrenceMatching D.finiteOccurrences E.finiteOccurrences D.essentialOccurrences
+E.essentialOccurrences` with the strict bound
+`LocallyFiniteDecoratedDiagram.matchingCost μ < (ε : ℝ≥0∞)`
+for finite `ε : ℝ≥0` gives an
+actual `RealInterleaving ε M N` through `realInterleaving_of_occurrenceMatching`.
+`FiniteScalarOccurrences` and `EssentialScalarOccurrences` describe
+the positive-width scalar indices with finite and infinite death cuts.
+`finiteOccurrenceScalarEquiv` and `essentialOccurrenceScalarEquiv`, together with
+`finiteOccurrenceScalarEquiv_preserves_cuts` and
+`essentialOccurrenceScalarEquiv_preserves_cuts`, retain the exact decorated cut pairs.
+`support_subset_Icc_cutEndpoint_of_mem_cutCell`,
+`Ioo_cutEndpoint_subset_support_of_mem_cutCell`,
+`support_subset_Ici_cutEndpoint_of_mem_cutCell` and
+`Ioi_cutEndpoint_subset_support_of_mem_cutCell` bound supports for each finite decoration and
+the infinite death cut. `matchingDatum_of_occurrenceMatching` transfers the strict cost bound
+to all scalar indices, including zero-width singleton summands.
+`realInterleavingDistance_le_bottleneck_of_leftBounded_pfd` bounds the interleaving distance
+by the bottleneck distance of the canonical diagrams, including when the infimum is not
+attained or the matching type is empty. The pointwise cost projections are
+`LocallyFiniteDecoratedDiagram.finitePairCost_le_matchingCost`,
+`LocallyFiniteDecoratedDiagram.unmatchedSourceDiagonal_le_matchingCost` and
+`LocallyFiniteDecoratedDiagram.unmatchedTargetDiagonal_le_matchingCost` and
+`LocallyFiniteDecoratedDiagram.essentialPairCost_le_matchingCost`.
+`LeftBoundedPfdInterleavingExamples.zero_bottleneck_bound` applies the capstone to zero
+modules.
+
 `TDA.Persistence.PersistenceMeasureBox` derives a rectangle box inequality
 from a real interleaving. Its local theorem needs only a finite-dimensional
 crossing image in the expanded rectangle; q-tameness supplies this when that

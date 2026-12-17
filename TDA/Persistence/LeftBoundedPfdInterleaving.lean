@@ -1,5 +1,6 @@
 import TDA.Persistence.DecoratedOccurrenceMatchingDatum
 import TDA.Persistence.RealInterleavingDistance
+import TDA.Persistence.IntervalMatchingSums
 
 /-!
 # Interleavings and distance bounds from left-bounded decorated diagrams
@@ -37,7 +38,7 @@ noncomputable def realInterleaving_of_occurrenceMatching
     (hcost : LocallyFiniteDecoratedDiagram.matchingCost μ < (ε : ℝ≥0∞)) :
     RealInterleaving ε M N := by
   let hdata := matchingDatum_of_occurrenceMatching M N hLM hLN ε μ hcost
-  let i := IntervalMatching.realInterleaving_of_matchingDatum ε
+  let i := IntervalMatching.realInterleaving_of_matchingDatum (k := k) ε
     (fun j => scalarSupport_ordConnected M j)
     (fun j => scalarSupport_ordConnected N j) hdata
   simpa only [scalarFamily, cutIntervalModule, scalarSupport] using
@@ -81,6 +82,8 @@ theorem realInterleavingDistance_le_bottleneck_of_leftBounded_pfd
       (realInterleaving_of_occurrenceMatching M N hLM hLN (c.toNNReal + δ) μ hcost).distance_le
     calc
       realInterleavingDistance M N ≤ (c.toNNReal + δ : ℝ≥0∞) := hdist
-      _ = c + δ := by rw [ENNReal.coe_add, ENNReal.coe_toNNReal hcNe]
+      _ = c + δ := by
+        have hc : (c.toNNReal : ℝ≥0∞) = c := ENNReal.coe_toNNReal hcNe
+        rw [hc]
 
 end TDA.Persistence
