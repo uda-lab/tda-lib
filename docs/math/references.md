@@ -92,9 +92,14 @@ article text/figures, not citation of bibliographic facts or original mathematic
 - **Use/classification:** Theorem 3.9 and Lemma 3.7 are registered as background pinpoints for
   continuous-map approximation from interleavings. No library declaration is attributed to
   either numbered result, and no source-text comparison or theorem-proof audit is recorded.
-- **Rights/evidence:** **U**. Bibliographic metadata were checked against the publisher record;
-  no adequate version-specific third-party reuse grant was established. The article text was
-  not opened or compared.
+- **Rights/evidence:** **CC4**. The publisher's
+  [rights and permissions notice][BauerBF25-rights]
+  identifies [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode.en) for this
+  article; third-party material may be excluded by its credit line. The notice was checked
+  2026-12-17. No source-result match or mathematical comparison is claimed for the registered
+  pinpoints.
+
+[BauerBF25-rights]: https://link.springer.com/article/10.1007/s41468-025-00203-1#rightslink
 
 <a id="Puuska17-v1"></a>
 ### Puuska17-v1 — erosion stability of rank invariants
