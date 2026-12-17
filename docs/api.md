@@ -5138,6 +5138,35 @@ For a simple graph with vertex heights `h` and a dart `d`,
 `(a, b)` by `a < b`, `a < max (h d.fst) (h d.snd)`, and
 `min (h d.fst) (h d.snd) < b`.
 
+For a continuous height `f : C(X, ℝ)`, `heightPathOscillation f γ` is the maximum height minus
+the minimum height along a path. `heightPathDistance f x x'` is the `ℝ≥0∞` infimum of these
+oscillations. An absent path has distance `⊤` by the empty infimum. `HeightBandPath` and
+`heightPathBandDistance` give the equivalent infimum over closed height bands containing a path;
+the strict-bound lemmas extract a path or band below any strict radius. These definitions and
+lemmas require no global path-connectedness assumption.
+
+For continuous maps `φ : C(X, Y)` and `ψ : C(Y, X)`,
+`functionalDistortionCorrespondence φ ψ` is the union of the graph of `φ` and the swapped graph
+of `ψ`. `functionalDistortionConditions` imposes both `2r` path-distance inequalities on every
+pair of points in this union, and `FunctionalDistortionWitness` also requires both pointwise
+height errors to be at most `r`. The ENNReal inequalities imply the infinite-distance rule:
+both distances may be infinite, while exactly one infinite distance violates the inequalities.
+For a fixed pair of maps whose corresponding path distances are finite,
+`functionalDistortionConditions_iff_abs_difference_of_finite` identifies these inequalities
+with the bound `|d_f - d_g| ≤ 2r`. This is the fixed-map form corresponding to the source's
+`½ sup |d_f − d_g|` formula ([BauerMW15-SoCG](math/references.md#BauerMW15-SoCG), Definitions 1
+and 4).
+
+`RGraph.dFD` is the `ℝ≥0∞` infimum of finite radii with a `FunctionalDistortionWitness` on
+the two graph-object carriers and heights. `RGraph.geometricInterleavingDistance_le_dFD`
+bounds the existing geometric interleaving distance by `dFD` for every pair of `RGraphCat`
+objects. The diagonal and isomorphism laws give distance zero, including for two empty carriers;
+an empty and a nonempty carrier have distance `⊤`. The translated single-edge fixture has
+distance exactly `|c|`, with separate upper and lower bounds. The path fixtures include a peak
+path of oscillation `1` between equal-height endpoints and its path-distance infimum. A
+disconnected pair has path distance `⊤`, while the comparison point has distance `0`; the
+infinite-distance rule then excludes every finite-radius witness.
+
 ## Categorical Mapper and Reeb approximation
 
 `categoricalMapperData` retains components of every nonempty cover intersection.

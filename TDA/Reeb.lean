@@ -64,6 +64,11 @@ import TDA.Reeb.RGraphTranslation
 import TDA.Reeb.InterleavingCardinality
 import TDA.Reeb.IntervalScaling
 import TDA.Reeb.HeightMapPair
+import TDA.Reeb.FunctionalDistortionPath
+import TDA.Reeb.FunctionalDistortionBand
+import TDA.Reeb.FunctionalDistortion
+import TDA.Reeb.FunctionalDistortionDistance
+import TDA.Reeb.FunctionalDistortionInterleaving
 import TDA.Reeb.ConstructibleHom
 import TDA.Reeb.ThickeningSlice
 import TDA.Reeb.ThickeningCylinder

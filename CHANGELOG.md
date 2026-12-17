@@ -296,6 +296,14 @@ cross-version compatibility promise.
   `projectConvolutionWitness_composites` identifies the two composites with the interval
   convolution augmentations at twice the radius.
 
+- `heightPathDistance` is the `ℝ≥0∞` infimum of height oscillations over paths, with an
+  equivalent closed-band form. `FunctionalDistortionWitness` records continuous maps, pointwise
+  height bounds and two-sided path-distance bounds on the full union correspondence. On finite
+  real graph objects, `RGraph.dFD` is the infimum of finite witness radii, and
+  `RGraph.geometricInterleavingDistance_le_dFD` proves the one-sided bound without connectivity
+  or nonemptiness assumptions. The translated-edge, peak-path, disconnected and empty fixtures
+  give exact values or bounds for the corresponding cases.
+
 ## v0.6.0
 
 Published 2026-12-12. [Release notes](https://github.com/uda-lab/tda-lib/releases/tag/v0.6.0)
