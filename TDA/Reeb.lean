@@ -65,6 +65,7 @@ import TDA.Reeb.InterleavingCardinality
 import TDA.Reeb.IntervalScaling
 import TDA.Reeb.HeightMapPair
 import TDA.Reeb.ComponentFollowing
+import TDA.Reeb.IntervalPathGluing
 import TDA.Reeb.HeightMapPairFromInterleaving
 import TDA.Reeb.FunctionalDistortionPath
 import TDA.Reeb.FunctionalDistortionBand
