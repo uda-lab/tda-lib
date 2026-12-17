@@ -2,6 +2,7 @@
 import TDA.Persistence.Basic
 import TDA.Persistence.EndpointCostSign
 import TDA.Persistence.AffineSwitchArrangement
+import TDA.Persistence.AffineSwitchPushOrder
 import TDA.Persistence.DecoratedMeasureCuts
 import TDA.Persistence.DecoratedCutEndpoints
 import TDA.Persistence.DecoratedRectangleCells
@@ -55,6 +56,13 @@ import TDA.Persistence.MatrixPresentation
 import TDA.Persistence.MatrixPresentationLabelRegrade
 import TDA.Persistence.MatrixPresentationBarcode
 import TDA.Persistence.MatrixPresentationReindex
+import TDA.Persistence.MatrixPresentationEndpointSupport
+import TDA.Persistence.MatrixPresentationSliceTemplate
+import TDA.Persistence.MatrixPresentationSliceOrderIso
+import TDA.Persistence.MatrixPresentationSliceCellOrder
+import TDA.Persistence.MatrixPresentationSliceTemplateBase
+import TDA.Persistence.MatrixPresentationSliceTransport
+import TDA.Persistence.MatrixPresentationEssentialCount
 import TDA.Persistence.MatrixPresentationRegradeShiftMaps
 import TDA.Persistence.MatrixPresentationContinuityQuotient
 import TDA.Persistence.MatrixPresentationContinuity
