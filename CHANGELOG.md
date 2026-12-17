@@ -8,6 +8,15 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `exists_continuous_follower_of_finiteReebData` produces a continuous map from
+  the realization of finite Reeb data to any same-universe topological space,
+  following any natural transformation of interval-component functors into a
+  smoothing, for every positive radius. `exists_continuousMap_of_paths` glues
+  the finite path data on each closed edge interval. The client fixtures
+  `singleEdge_component_follower_fixture`,
+  `isolatedVertex_component_follower_fixture` and
+  `parallelEdges_component_follower_fixture` apply the follower theorem.
+
 - For q-tame left-bounded real persistence modules over a field,
   `realInterleavingDistance_eq_bottleneck_of_leftBounded_qTame` identifies the extended
   interleaving distance with the bottleneck distance of the existing finite-birth decorated
