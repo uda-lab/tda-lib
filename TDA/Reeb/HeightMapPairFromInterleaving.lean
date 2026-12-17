@@ -25,21 +25,12 @@ private theorem height_bound_of_mem_thickened_interval {I : OpenInterval} {a z :
     (hI : ∀ s, s ∈ I → |s - a| ≤ σ)
     (hz : z ∈ thicken ε (thicken (ε + σ) I)) :
     |z - a| ≤ (ε + σ) + (ε + σ) := by
-  obtain ⟨u, hu, hzu⟩ := mem_thicken.mp hz
-  obtain ⟨v, hv, huv⟩ := mem_thicken.mp hu
-  have htriangle : |z - a| ≤ |z - u| + |u - v| + |v - a| := by
-    have hsum : |(z - u) + (u - v)| ≤ |z - u| + |u - v| :=
-      abs_add_le (z - u) (u - v)
-    calc
-      |z - a| = |((z - u) + (u - v)) + (v - a)| := by ring_nf
-      _ ≤ |(z - u) + (u - v)| + |v - a| :=
-        abs_add_le ((z - u) + (u - v)) (v - a)
-      _ ≤ |z - u| + |u - v| + |v - a| := by
-        have h := add_le_add_right hsum (|v - a|)
-        simpa [add_comm, add_left_comm, add_assoc] using h
+  rw [thicken_thicken ε (ε + σ) I] at hz
+  obtain ⟨v, hv, hzv⟩ := mem_thicken.mp hz
   calc
-    |z - a| ≤ |z - u| + |u - v| + |v - a| := htriangle
-    _ ≤ ε + (ε + σ) + σ := add_le_add (add_le_add hzu huv) (hI v hv)
+    |z - a| = |(z - v) + (v - a)| := by ring_nf
+    _ ≤ |z - v| + |v - a| := abs_add_le _ _
+    _ ≤ ε + (ε + σ) + σ := add_le_add hzv (hI v hv)
     _ = (ε + σ) + (ε + σ) := by ring_nf
 
 private theorem follower_return_path
