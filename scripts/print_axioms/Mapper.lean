@@ -1576,3 +1576,17 @@ import TDA
 #print axioms TDA.Mapper.coverResolution_le_iff
 #print axioms TDA.Mapper.cappedCentredHomologyPModule
 #print axioms TDA.Mapper.bottleneck_cappedCentredDiagram_eq_homologyPModule
+
+-- Caller-instance maps of component-cover intersections.
+#print axioms TDA.Mapper.interMemberPreimageMapWithDecidableEq
+#print axioms TDA.Mapper.interMemberPreimageMapWithDecidableEq_mk
+#print axioms TDA.Mapper.interMemberPreimageMapClassicalTransport
+#print axioms TDA.Mapper.interMemberPreimageMapWithDecidableEq_classical
+#print axioms TDA.Mapper.interMemberPreimageMapWithDecidableEq_classical_mk
+#print axioms TDA.Mapper.interMemberPreimageMapWithDecidableEq_injective
+#print axioms TDA.Mapper.MultiNerveRefinementDecidableEqExamples.emptyComponentLabels
+#print axioms TDA.Mapper.MultiNerveRefinementDecidableEqExamples.emptyComponentIntersectionPoint
+#print axioms TDA.Mapper.MultiNerveRefinementDecidableEqExamples.emptyImage_preimage_eq_univ
+#print axioms TDA.Mapper.MultiNerveRefinementDecidableEqExamples.emptyImage_map_representative
+#print axioms TDA.Mapper.MultiNerveRefinementDecidableEqExamples.emptyImage_classical_compatibility
+#print axioms TDA.Mapper.MultiNerveRefinementDecidableEqExamples.emptyImage_map_injective

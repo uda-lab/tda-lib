@@ -5248,6 +5248,20 @@ take a decidable equality on the index type as an instance argument:
 regression fixture (#1286): the client holds a decidable equality on the component indices and
 proves each of these statements by direct application.
 
+For a selected refinement `R : Refinement U V`,
+`refinementFaceMapWithDecidableEq` and `multiNerveMapWithDecidableEq` use the caller's
+`[DecidableEq J]` for the image in the target index type. They apply the existing inclusion
+`interMember_image_subset` directly; their representative, face-commutation, support and
+represented-cell formulas are available with that instance. Their classical comparison uses
+the component map of the identity inclusion between the two image intersections, at
+representatives and as an equality of maps after transport.
+
+For a component cover, `interMemberPreimageMapWithDecidableEq` uses the caller's
+`[DecidableEq I]` on target-family labels and has the same representative formula as the
+classical map. Its injectivity also holds for the empty component-label finset. Clients can
+call these caller-instance operations without installing a local `Classical.decEq` instance
+or casting a path-component type through the classical image-intersection type.
+
 For endpoints `a b : ι → ℝ` indexed by a finite label type `ι : Type`,
 `coverResolution_le_iff` equates `coverResolution a b ≤ r` for `r : ℝ≥0` with the
 width bounds `b i - a i ≤ (r : ℝ)` for every label `i`.

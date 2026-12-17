@@ -6,6 +6,7 @@ import TDA.Topology.MultiNerveExamples
 import TDA.Topology.PathCoverExamples
 import TDA.Topology.NerveMapExamples
 import TDA.Topology.MultiNerveMapExamples
+import TDA.Topology.MultiNerveMapDecidableEqExamples
 import TDA.Topology.QuotientProductExamples
 import TDA.Topology.RealizationExamples
 import TDA.Topology.SubdivisionMeshExamples

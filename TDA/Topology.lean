@@ -9,6 +9,7 @@ import TDA.Topology.PathComponents
 import TDA.Topology.NerveMap
 import TDA.Topology.NerveContiguity
 import TDA.Topology.MultiNerveMap
+import TDA.Topology.MultiNerveMapDecidableEq
 import TDA.Topology.C0MeasureRepresentation
 
 import TDA.Topology.MeasureBifiltration

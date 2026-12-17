@@ -8,6 +8,13 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- Caller-instance companions `interMemberPreimageMapWithDecidableEq`,
+  `refinementFaceMapWithDecidableEq` and `multiNerveMapWithDecidableEq` use the supplied
+  decidable equality for image labels. The preimage map retains injectivity, and the
+  refinement maps retain their representative, face-commutation and cell formulas.
+  Classical compatibility is stated through the component map induced by identity inclusion
+  between the two image intersections.
+
 - `exists_continuous_follower_of_finiteReebData` produces a continuous map from
   the realization of finite Reeb data to any same-universe topological space,
   following any natural transformation of interval-component functors into a
