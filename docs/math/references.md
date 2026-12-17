@@ -70,12 +70,12 @@ article text/figures, not citation of bibliographic facts or original mathematic
   2015-06-12. This entry is for the proceedings version.
 - **Use/classification:** Definitions 1 and 4, Lemma 8, §3.2 Lemmas 9–15, Figure 4 and
   Theorem 16 are the registered pinpoints. `RGraph.dFD` defines the `ℝ≥0∞` infimum of
-  finite-radius witnesses. Theorem 16's comparison `d_I ≤ d_FD ≤ 3 d_I` is implemented by
-  `RGraph.geometricInterleavingDistance_le_dFD` and
-  `RGraph.dFD_le_three_mul_geometricInterleavingDistance`. Lemma 15's path comparison is
-  implemented by `FunctionalDistortionWitness.ofHeightMapPair`, using a closed-band path
-  argument for arbitrary topological spaces and the same maps from the height-map pair. The
-  graph-object statement extends the source setting to extended-real infima and all
+  finite-radius witnesses. Lemma 15's upper bound `d_FD ≤ 3 d_I` is implemented by
+  `RGraph.dFD_le_three_mul_geometricInterleavingDistance`; together with the existing
+  `RGraph.geometricInterleavingDistance_le_dFD`, it gives Theorem 16's two-sided comparison.
+  `FunctionalDistortionWitness.ofHeightMapPair` abstracts the closed-band path estimate used in
+  the upper-bound proof for arbitrary topological spaces and the same maps from the height-map
+  pair. The graph-object statement extends the source setting to extended-real infima and all
   `RGraphCat` objects, including empty objects and cases without an attaining interleaving.
 - **Rights:** **CC3**. The [DROPS proceedings record][BauerMW15-DROPS] identifies the
   item-specific CC-BY 3.0 license.
@@ -566,12 +566,13 @@ entire article or all its algorithms have been formalized.
   homeomorphism with its interval witnesses and slack unchanged. These are library derivations;
   no result from the cited pinpoints is claimed as a source match.
 
-- [BauerMW15-SoCG](#BauerMW15-SoCG), §3.2 Lemma 15 and Theorem 16. The closed-band path
-  comparison for arbitrary continuous heights is formalized by
-  `TDA.Reeb.FunctionalDistortionWitness.ofHeightMapPair`. The factor-three upper bound is
-  `TDA.Reeb.RGraph.dFD_le_three_mul_geometricInterleavingDistance`; with the existing lower
-  bound `TDA.Reeb.RGraph.geometricInterleavingDistance_le_dFD`, it gives the two-sided
-  comparison on `RGraphCat`. The `ℝ≥0∞` statement includes empty objects and nonattainment.
+- [BauerMW15-SoCG](#BauerMW15-SoCG), §3.2 Lemma 15 and Theorem 16. Lemma 15's upper bound
+  is `TDA.Reeb.RGraph.dFD_le_three_mul_geometricInterleavingDistance`; with the existing lower
+  bound `TDA.Reeb.RGraph.geometricInterleavingDistance_le_dFD`, it gives Theorem 16's two-sided
+  comparison. `TDA.Reeb.FunctionalDistortionWitness.ofHeightMapPair` formalizes the closed-band
+  path estimate used by the upper-bound proof, abstracted to arbitrary continuous heights and
+  the same maps from a `HeightMapPair`. The `ℝ≥0∞` statement includes empty objects and
+  nonattainment.
 
 <a id="bjerkevik21-declarations"></a>
 

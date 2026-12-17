@@ -184,9 +184,12 @@ The background pinpoints for continuous maps from interleavings are recorded in 
 Lemmas 9–14, and Bauer–Bjerkevik–Fluhr, Theorem 3.9 and Lemma 3.7. These are background
 references; the declarations above are the library's formalized route.
 
-Bauer–Munch–Wang, §3.2 Lemma 15 and Theorem 16 state the path comparison and the factor-three
-distance comparison. The general `HeightMapPair` theorem and the `RGraphCat` capstone above
-formalize this comparison with `ℝ≥0∞` infima, including empty objects and unattained distances.
+Bauer–Munch–Wang, §3.2 Lemma 15 states the upper bound `d_FD ≤ 3 d_I`; Theorem 16 combines
+it with Lemma 8's lower bound. The capstone above formalizes Lemma 15's upper bound for
+`RGraphCat` objects. `FunctionalDistortionWitness.ofHeightMapPair` abstracts the closed-band
+path estimate used in that upper-bound proof to arbitrary topological spaces and the same maps
+from a `HeightMapPair`. The library comparison uses `ℝ≥0∞` infima, including empty objects and
+unattained distances.
 
 For constructible `X`, `thickeningQuotientAbsorptionIso ε` identifies `ℛ T_ε X` with
 `U_ε ℛ X` through the absorption map `ℛ(T_ε q_X)` (`absorptionOverIso_hom`).

@@ -149,7 +149,20 @@ private def mixedBranchP : Realization branchStar × Realization branchStar :=
   (vertex branchStar 1, vertex branchStar 2)
 
 private def mixedBranchQ : Realization branchStar × Realization branchStar :=
-  (vertex branchStar 3, vertex branchStar 3)
+  (vertex branchStar 2, vertex branchStar 2)
+
+private theorem mixedBranchP_not_swapped :
+    mixedBranchP.1 ≠ branchWitness.ψ mixedBranchP.2 := by
+  change vertex branchStar 1 ≠ vertex branchStar 2
+  intro h
+  exact (by decide : (1 : Fin 4) ≠ 2) ((vertex_injective branchStar) h)
+
+private theorem mixedBranchQ_not_forward :
+    mixedBranchQ.2 ≠ branchWitness.φ mixedBranchQ.1 := by
+  change vertex branchStar 2 ≠ realizationMap branchSwap (vertex branchStar 2)
+  rw [realizationMap_vertex]
+  intro h
+  exact (by decide : (2 : Fin 4) ≠ 1) ((vertex_injective branchStar) h)
 
 private theorem mixedBranchP_mem :
     mixedBranchP ∈ functionalDistortionCorrespondence branchWitness.φ branchWitness.ψ := by
@@ -166,13 +179,15 @@ private theorem mixedBranchQ_mem :
   change mixedBranchQ ∈ Set.range (fun x => (x, branchWitness.φ x)) ∪
     Set.range (fun y => (branchWitness.ψ y, y))
   right
-  refine ⟨vertex branchStar 3, ?_⟩
+  refine ⟨vertex branchStar 2, ?_⟩
   simp [mixedBranchQ, branchWitness, branchHeightMapPair,
     FunctionalDistortionWitness.ofHeightMapPair]
 
 /-- A mixed graph/swapped-graph pair on a branching realization uses the public map-pair theorem. -/
 example :
-    heightPathDistance (GraphPL.plHeight branchStar branchHeights)
+    mixedBranchP.1 ≠ branchWitness.ψ mixedBranchP.2 ∧
+      mixedBranchQ.2 ≠ branchWitness.φ mixedBranchQ.1 ∧
+      heightPathDistance (GraphPL.plHeight branchStar branchHeights)
         mixedBranchP.1 mixedBranchQ.1 ≤
       heightPathDistance (GraphPL.plHeight branchStar branchHeights)
           mixedBranchP.2 mixedBranchQ.2 + 6 ∧
@@ -180,6 +195,10 @@ example :
         mixedBranchP.2 mixedBranchQ.2 ≤
       heightPathDistance (GraphPL.plHeight branchStar branchHeights)
           mixedBranchP.1 mixedBranchQ.1 + 6 := by
+  constructor
+  · exact mixedBranchP_not_swapped
+  constructor
+  · exact mixedBranchQ_not_forward
   have h := branchWitness.distortion
   rw [functionalDistortionConditions] at h
   constructor
