@@ -60,3 +60,5 @@ import TDA.Reeb.ThickeningPresentationExamples
 import TDA.Reeb.ThickeningConstructibleExamples
 import TDA.Reeb.ThickeningCosheafComparisonExamples
 import TDA.Reeb.ConstructibleTransportClientExamples
+import TDA.Reeb.HeightMapPairFromInterleavingExamples
+import TDA.Reeb.HeightMapPairFromInterleavingGraphExamples

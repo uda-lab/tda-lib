@@ -4102,3 +4102,11 @@ import TDA
 #print axioms TDA.Reeb.FunctionalDistortionExamples.dFD_singleGraph_emptyGraph
 #print axioms TDA.Reeb.FunctionalDistortionExamples.instTopologicalSpaceTwoPoint
 #print axioms TDA.Reeb.FunctionalDistortionExamples.instDecidableEqTwoPoint
+
+-- Component-following maps and height-map pairs.
+#print axioms TDA.Reeb.followsWithin
+#print axioms TDA.Reeb.followsWithin_mono
+#print axioms TDA.Reeb.followsWithin_height_bound
+#print axioms TDA.Reeb.HeightMapPair.ofInterleavingFollowers
+#print axioms TDA.Reeb.HeightMapPair.ofInterleavingFollowers_φ
+#print axioms TDA.Reeb.HeightMapPair.ofInterleavingFollowers_ψ
