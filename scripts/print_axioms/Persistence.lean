@@ -9909,3 +9909,8 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.QTameInfExamples.unequalEssentialCounts_realInterleavingDistance_top
 #print axioms TDA.Persistence.QTameZeroExamples.endpointDecoration_qTame_isometry
 #print axioms TDA.Persistence.QTameZeroExamples.endpointDecoration_no_zero_interleaving
+#print axioms TDA.Persistence.Reduction.facePrefixModuleOrderFreeCrossUniverse
+#print axioms TDA.Persistence.Reduction.facePrefixModuleOrderFreeCrossUniverse_obj
+#print axioms TDA.Persistence.Reduction.facePivotBarcodeOrderFreeCrossUniverse
+#print axioms TDA.Persistence.Reduction.nonempty_facePrefixModuleOrderFreeCrossUniverseIsoPivotBarcodeOrderFree
+#print axioms TDA.Persistence.Reduction.facePivotBarcodeOrderFreeCrossUniverse_eq_facePivotBarcodeOrderFree

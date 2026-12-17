@@ -8,6 +8,12 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `facePrefixModuleOrderFreeCrossUniverse` and `facePivotBarcodeOrderFreeCrossUniverse` expose
+  order-free prefix homology and its pivot barcode for independently sized vertex and field
+  universes. `nonempty_facePrefixModuleOrderFreeCrossUniverseIsoPivotBarcodeOrderFree` identifies
+  the original indexed prefix module with the interval module after the explicit carrier lift;
+  equal-universe barcode agreement is stated for the same compatible order.
+
 - Caller-instance companions `interMemberPreimageMapWithDecidableEq`,
   `refinementFaceMapWithDecidableEq` and `multiNerveMapWithDecidableEq` use the supplied
   decidable equality for image labels. The preimage map retains injectivity, and the
