@@ -110,13 +110,29 @@ single pair has both height errors at most `ε + σ` and both centred return pat
 at most `2(ε + σ)`. The theorem applies to all `X Y : RGraphCat`; it assumes only the supplied
 geometric interleaving and positive slack, and does not require connected or nonempty carriers.
 
-### Deviations from the Issue
+## Factor-three comparison with functional distortion
 
-The Issue's step 1 asks for a closed-band fibre comparison. The construction uses the existing
-comparison of component functors on open intervals instead: `i.toCosheaf` supplies the actual
-component interleaving, and the positive slack in the finite-realization follower theorem gives
-the continuous maps. No separate closed-band comparison theorem is asserted. The output radius
-and all four bounds in the Issue's graph-object contract are unchanged.
+For arbitrary topological spaces `X` and `Y`, continuous heights `f` and `g`, and a
+`HeightMapPair f g ρ`, `FunctionalDistortionWitness.ofHeightMapPair` gives a witness at
+`3ρ` using the pair's same maps. For each direction, the proof takes a closed-band path in
+the source, maps its interior path by `φ`, and attaches the centered return paths at endpoints
+whose correspondence members come from the swapped graph of `ψ`. The centered return paths
+stay within `2ρ` of the starting height, and the pointwise height error contributes another
+`ρ`. Thus the target path lies in `[a - 3ρ, b + 3ρ]`, with width
+`(b - a) + 6ρ = (b - a) + 2(3ρ)`. The reverse direction follows by swapping the pair.
+The path-distance inequalities use the infima over these bands; if the source distance is `⊤`,
+the inequality is immediate from the extended-real order.
+
+For graph objects, `RGraph.exists_heightMapPair_of_geometricInterleaving` supplies a pair at
+`ε + σ` from every actual `ε`-interleaving and positive `σ`. Applying the general theorem and
+letting `σ` tend to zero bounds `dFD` by three times the infimum over interleavings. Combined
+with `RGraph.geometricInterleavingDistance_le_dFD`, this gives the comparison in `ℝ≥0∞` for all
+`X Y : RGraphCat`, without connectedness, nonemptiness, or attainment assumptions:
+
+`geometricInterleavingDistance X Y ≤ dFD X Y ≤ 3 * geometricInterleavingDistance X Y`.
+
+When no finite interleaving exists, both distances are `⊤`; the statement also covers empty
+objects.
 
 ## Thin targets
 
@@ -167,6 +183,10 @@ The background pinpoints for continuous maps from interleavings are recorded in 
 [source register](references.md#BauerMW15-SoCG): Bauer–Munch–Wang, §3.2, Figure 4 and
 Lemmas 9–14, and Bauer–Bjerkevik–Fluhr, Theorem 3.9 and Lemma 3.7. These are background
 references; the declarations above are the library's formalized route.
+
+Bauer–Munch–Wang, §3.2 Lemma 15 and Theorem 16 state the path comparison and the factor-three
+distance comparison. The general `HeightMapPair` theorem and the `RGraphCat` capstone above
+formalize this comparison with `ℝ≥0∞` infima, including empty objects and unattained distances.
 
 For constructible `X`, `thickeningQuotientAbsorptionIso ε` identifies `ℛ T_ε X` with
 `U_ε ℛ X` through the absorption map `ℛ(T_ε q_X)` (`absorptionOverIso_hom`).
