@@ -8,11 +8,18 @@ cross-version compatibility promise.
 
 ## Unreleased
 
-- `facePrefixModuleOrderFreeCrossUniverse` and `facePivotBarcodeOrderFreeCrossUniverse` expose
-  order-free prefix homology and its pivot barcode for independently sized vertex and field
-  universes. `nonempty_facePrefixModuleOrderFreeCrossUniverseIsoPivotBarcodeOrderFree` identifies
-  the original indexed prefix module with the interval module after the explicit carrier lift;
-  equal-universe barcode agreement is stated for the same compatible order.
+- `facePrefixModuleOrderFreeCrossUniverse`, its
+  `facePrefixModuleOrderFreeCrossUniverse_obj` and
+  `facePrefixModuleOrderFreeCrossUniverse_map` theorems, and
+  `facePivotBarcodeOrderFreeCrossUniverse` expose order-free prefix homology and its pivot
+  barcode for independently sized vertex and field universes.
+  `nonempty_facePrefixModuleOrderFreeCrossUniverseIsoPivotBarcodeOrderFree` identifies the
+  original indexed prefix module with the interval module after the explicit carrier lift, and
+  `facePivotBarcodeOrderFreeCrossUniverse_eq_facePivotBarcodeOrderFree` states same-order
+  barcode agreement when the universes agree. `simplicialComplexULift`,
+  `simplicialComplexULift_mono`, `simplicialHomologyOrderFreeULiftIso`, and
+  `simplicialHomologyOrderFreeULiftIso_naturality` provide the public homology comparison used
+  by the companion.
 
 - Finite coefficient-matrix presentations use finite generator and relation occurrences,
   regrade along arbitrary monotone maps, and identify positive affine slice barcodes

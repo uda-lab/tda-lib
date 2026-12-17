@@ -510,6 +510,26 @@ theorem facePrefixModuleOrderFreeCrossUniverse_obj
     (facePrefixModuleOrderFreeCrossUniverse (K := K) k e n).obj i =
       simplicialHomologyOrderFree (e.prefixComplex i.val) k n := rfl
 
+/-- The structure map of the cross-universe prefix module is the original order-free inclusion
+map between the corresponding face prefixes. -/
+theorem facePrefixModuleOrderFreeCrossUniverse_map
+    (k : Type v) [Field k] (e : CompatibleOrder f) (n : ℕ)
+    {i j : Fin (faceCount K + 1)} (hij : i ≤ j) :
+    (facePrefixModuleOrderFreeCrossUniverse (K := K) k e n).map (homOfLE hij) =
+      simplicialHomologyMapOrderFree k n
+        (inclusionVertexMap (e.prefixComplex_mono (Fin.le_iff_val_le_val.mp hij))) := by
+  letI : LinearOrder V := IsWellOrder.linearOrder WellOrderingRel
+  unfold facePrefixModuleOrderFreeCrossUniverse
+  change structureMap
+    (simplicialHomologyPModule k
+      (TDA.Filtration.reindex
+        (⟨Fin.val, fun _ _ h => h⟩ : Fin (faceCount K + 1) →o ℕ)
+        e.prefixFiltration) n) hij = _
+  rw [simplicialHomologyPModule_structureMap]
+  simp only [simplicialHomologyMapOrderFree, simplicialHomologyMap_inclusion]
+  apply congrArg (fun h => simplicialHomologyIncl k h n)
+  exact Subsingleton.elim _ _
+
 private noncomputable def relabelledPrefixModuleOrderFreeOnOriginalIndex
     (k : Type v) [Field k] (e : CompatibleOrder f) (n : ℕ) :
     PModule.{v, 0, v} k (Fin (faceCount K + 1)) :=
@@ -560,23 +580,6 @@ private theorem isoSquare_symm {C : Type*} [Category C]
     _ = a₀.inv ≫ (f ≫ a₁.hom) := by rw [h]
     _ = (a₀.inv ≫ f) ≫ a₁.hom := by simp
 
-private theorem pasteIsoSquares {C : Type*} [Category C]
-    {X₀ X₁ X₂ X₃ X₄ Y₀ Y₁ Y₂ Y₃ Y₄ : C}
-    (a : X₀ ≅ X₁) (a' : Y₀ ≅ Y₁)
-    (b : X₁ ≅ X₂) (b' : Y₁ ≅ Y₂)
-    (c : X₂ ≅ X₃) (c' : Y₂ ≅ Y₃)
-    (d : X₃ ≅ X₄) (d' : Y₃ ≅ Y₄)
-    {f₀ : X₀ ⟶ Y₀} {f₁ : X₁ ⟶ Y₁} {f₂ : X₂ ⟶ Y₂}
-    {f₃ : X₃ ⟶ Y₃} {f₄ : X₄ ⟶ Y₄}
-    (ha : f₀ ≫ a'.hom = a.hom ≫ f₁)
-    (hb : f₁ ≫ b'.hom = b.hom ≫ f₂)
-    (hc : f₂ ≫ c'.hom = c.hom ≫ f₃)
-    (hd : f₃ ≫ d'.hom = d.hom ≫ f₄) :
-    f₀ ≫ (a' ≪≫ b' ≪≫ c' ≪≫ d').hom =
-      (a ≪≫ b ≪≫ c ≪≫ d).hom ≫ f₄ := by
-  simp only [Iso.trans_hom, Category.assoc,
-    reassoc_of% ha, reassoc_of% hb, reassoc_of% hc, hd]
-
 private theorem facePrefixHomologyStageIso_naturality (e : CompatibleOrder f)
     {i j : ℕ} (hij : i ≤ j) [Nonempty V] (k : Type v) [Field k] (p : ℕ) :
     simplicialHomologyMapOrderFree k p
@@ -618,7 +621,17 @@ private theorem facePrefixHomologyStageIso_naturality (e : CompatibleOrder f)
   have hd : f₃ ≫ cⱼ.symm.hom = cᵢ.symm.hom ≫ f₄ :=
     isoSquare_symm cᵢ cⱼ f₄ f₃ h₃
   rw [facePrefixHomologyStageIso_hom, facePrefixHomologyStageIso_hom]
-  exact pasteIsoSquares dᵢ.symm dⱼ.symm aᵢ aⱼ bᵢ bⱼ cᵢ.symm cⱼ.symm ha hb hc hd
+  simp only [Category.assoc]
+  calc
+    f₀ ≫ dⱼ.symm.hom ≫ aⱼ.hom ≫ bⱼ.hom ≫ cⱼ.symm.hom =
+        dᵢ.symm.hom ≫ f₁ ≫ aⱼ.hom ≫ bⱼ.hom ≫ cⱼ.symm.hom := by
+      rw [reassoc_of% ha]
+    _ = dᵢ.symm.hom ≫ aᵢ.hom ≫ f₂ ≫ bⱼ.hom ≫ cⱼ.symm.hom := by
+      rw [reassoc_of% hb]
+    _ = dᵢ.symm.hom ≫ aᵢ.hom ≫ bᵢ.hom ≫ f₃ ≫ cⱼ.symm.hom := by
+      rw [reassoc_of% hc]
+    _ = dᵢ.symm.hom ≫ aᵢ.hom ≫ bᵢ.hom ≫ cᵢ.symm.hom ≫ f₄ := by
+      exact congrArg (fun g => dᵢ.symm.hom ≫ aᵢ.hom ≫ bᵢ.hom ≫ g) hd
 
 private noncomputable def facePrefixModuleOrderFreeCrossUniverseRelabelIsoNonempty
     (k : Type v) [Field k] (e : CompatibleOrder f) (p : ℕ) [Nonempty V] :
@@ -781,21 +794,13 @@ private noncomputable def facePrefixModuleOrderFreeCrossUniverseRelabelIso
 private noncomputable def reindexPModuleIso {L N : ℕ} (k : Type v) [Ring k]
     {M₁ M₂ : PModule.{v, 0, v} k (Fin L)} (s : Fin N →o Fin L)
     (e : M₁ ≅ M₂) : reindex s M₁ ≅ reindex s M₂ := by
-  refine NatIso.ofComponents (fun i => e.app (s i)) ?_
-  intro i j h
-  change M₁.map (s.toFunctor.map h) ≫ e.hom.app (s j) =
-    e.hom.app (s i) ≫ M₂.map (s.toFunctor.map h)
-  exact e.hom.naturality (s.toFunctor.map h)
+  exact Functor.isoWhiskerLeft s.toFunctor e
 
 private noncomputable def postcomposePModuleIso (k : Type v) [Ring k]
     {P : Type} [Preorder P] {M₁ M₂ : PModule.{v, 0, v} k P}
     (F : ModuleCat.{v} k ⥤ ModuleCat.{max u v} k) (e : M₁ ≅ M₂) :
-    M₁ ⋙ F ≅ M₂ ⋙ F := by
-  refine NatIso.ofComponents (fun i => F.mapIso (e.app i)) ?_
-  intro i j h
-  change F.map (M₁.map h) ≫ F.map (e.hom.app j) =
-    F.map (e.hom.app i) ≫ F.map (M₂.map h)
-  simpa only [Functor.map_comp] using congrArg F.map (e.hom.naturality h)
+    M₁ ⋙ F ≅ M₂ ⋙ F :=
+  Functor.isoWhiskerRight e F
 
 private theorem reindexedBarcodeModuleIso (k : Type v) [Field k] [DecidableEq k]
     (e : CompatibleOrder f) (p : ℕ) :
@@ -846,6 +851,25 @@ theorem nonempty_facePrefixModuleOrderFreeCrossUniverseIsoPivotBarcodeOrderFree
   let h₅ := postcomposePModuleIso (k := k) (ModuleCat.uliftFunctor.{u, v} k) h₄
   exact ⟨h₁ ≪≫ h₃ ≪≫ h₅⟩
 
+private theorem facePivotBarcodeOrderFreeCrossUniverse_unique
+    (k : Type v) [Field k] [DecidableEq k] (e : CompatibleOrder f) (p : ℕ)
+    (B : Multiset (FiniteInterval (faceCount K + 1)))
+    (hB : Nonempty
+      (facePrefixModuleOrderFreeCrossUniverse (K := K) k e p ≅
+        barcodeModule (k := k) B ⋙ ModuleCat.uliftFunctor.{u, v} k)) :
+    facePivotBarcodeOrderFreeCrossUniverse (K := K) k e p = B := by
+  let B₀ := facePivotBarcodeOrderFreeCrossUniverse (K := K) k e p
+  obtain ⟨h₀⟩ := nonempty_facePrefixModuleOrderFreeCrossUniverseIsoPivotBarcodeOrderFree
+    (K := K) (f := f) k e p
+  obtain ⟨hB⟩ := hB
+  let F := ModuleCat.uliftFunctor.{u, v} k
+  let hLift :
+      (barcodeModule (k := k) B₀ ⋙ F) ≅ (barcodeModule (k := k) B ⋙ F) :=
+    h₀.symm ≪≫ hB
+  let hBase := Functor.fullyFaithfulCancelRight F hLift
+  exact barcode_decomposition_unique_of_iso (barcodeModule (k := k) B₀) B₀ B
+    (Iso.refl _) hBase
+
 private noncomputable def pmoduleUliftDownIso (k : Type u) [Ring k]
     {P : Type} [Preorder P] (M : PModule.{u, 0, u} k P) :
     M ⋙ ModuleCat.uliftFunctor.{u, u} k ≅ M := by
@@ -853,20 +877,47 @@ private noncomputable def pmoduleUliftDownIso (k : Type u) [Ring k]
   intro i j h
   exact moduleULiftDownIso_naturality.{u, u} k (M.map h)
 
+private theorem facePrefixModuleOrderFree_sameUniverse_map
+    (k : Type u) [Field k] (e : CompatibleOrder f) (n : ℕ)
+    {i j : Fin (faceCount K + 1)} (hij : i ≤ j) :
+    (facePrefixModuleOrderFree k e n).map (homOfLE hij) =
+      simplicialHomologyMapOrderFree k n
+        (inclusionVertexMap (e.prefixComplex_mono (Fin.le_iff_val_le_val.mp hij))) := by
+  letI : LinearOrder V := IsWellOrder.linearOrder WellOrderingRel
+  change structureMap (facePrefixModule k e n) hij = _
+  unfold facePrefixModule
+  rw [simplicialHomologyPModule_structureMap]
+  simp only [simplicialHomologyMapOrderFree, simplicialHomologyMap_inclusion]
+  apply congrArg (fun h => simplicialHomologyIncl k h n)
+  exact Subsingleton.elim _ _
+
+private noncomputable def facePrefixModuleOrderFreeCrossUniverseSameUniverseIso
+    (k : Type u) [Field k] (e : CompatibleOrder f) (n : ℕ) :
+    facePrefixModuleOrderFreeCrossUniverse (K := K) k e n ≅
+      facePrefixModuleOrderFree k e n := by
+  letI : LinearOrder V := IsWellOrder.linearOrder WellOrderingRel
+  refine NatIso.ofComponents (fun _ => Iso.refl _) ?_
+  intro i j g
+  have hg : g = homOfLE (leOfHom g) := Subsingleton.elim _ _
+  rw [hg]
+  exact (facePrefixModuleOrderFreeCrossUniverse_map (K := K) k e n (leOfHom g)).trans
+    (facePrefixModuleOrderFree_sameUniverse_map (K := K) k e n (leOfHom g)).symm
+
 /-- When the coefficient and vertex universes agree, the cross-universe companion returns the
 same pivot barcode as the existing order-free API, for the same compatible order. -/
 theorem facePivotBarcodeOrderFreeCrossUniverse_eq_facePivotBarcodeOrderFree
     (k : Type u) [Field k] [DecidableEq k] (e : CompatibleOrder f) (p : ℕ) :
     facePivotBarcodeOrderFreeCrossUniverse (K := K) k e p =
       facePivotBarcodeOrderFree k e p := by
-  let B := facePivotBarcodeOrderFreeCrossUniverse (K := K) k e p
-  obtain ⟨h⟩ := nonempty_facePrefixModuleOrderFreeCrossUniverseIsoPivotBarcodeOrderFree
-    (K := K) (f := f) k e p
-  have hcross : Nonempty
-      (facePrefixModuleOrderFree k e p ≅ barcodeModule (k := k) B) := by
-    exact ⟨h ≪≫ pmoduleUliftDownIso (k := k) (barcodeModule (k := k) B)⟩
-  exact barcode_decomposition_unique (facePrefixModuleOrderFree k e p) B
-    (facePivotBarcodeOrderFree k e p)
-    (Classical.choice hcross)
-    (Classical.choice (nonempty_facePrefixModuleOrderFreeIsoPivotBarcodeOrderFree k e p))
+  have hOld : Nonempty
+      (facePrefixModuleOrderFreeCrossUniverse (K := K) k e p ≅
+        barcodeModule (k := k) (facePivotBarcodeOrderFree k e p) ⋙
+          ModuleCat.uliftFunctor.{u, u} k) := by
+    obtain ⟨hOld⟩ := nonempty_facePrefixModuleOrderFreeIsoPivotBarcodeOrderFree k e p
+    exact ⟨facePrefixModuleOrderFreeCrossUniverseSameUniverseIso (K := K) k e p ≪≫
+      hOld ≪≫
+        (pmoduleUliftDownIso (k := k) (barcodeModule (k := k)
+          (facePivotBarcodeOrderFree k e p))).symm⟩
+  exact facePivotBarcodeOrderFreeCrossUniverse_unique (K := K) (f := f) k e p
+    (facePivotBarcodeOrderFree k e p) hOld
 

@@ -53,17 +53,20 @@ Mapper's `coverResolution` and Persistence's `finiteUpsetPairCost` use this maxi
 
 ### Cross-universe order-free simplicial barcodes
 
-For `V : Type u` and a field `k : Type v`, `facePrefixModuleOrderFreeCrossUniverse` has the
-actual order-free homology of the original indexed prefixes `e.prefixComplex i.val`, and
-`facePivotBarcodeOrderFreeCrossUniverse` returns the corresponding pivot intervals on those same
-indices. `nonempty_facePrefixModuleOrderFreeCrossUniverseIsoPivotBarcodeOrderFree` gives a
-natural isomorphism to the interval module after the explicit carrier lift
-`ModuleCat.uliftFunctor.{u, v} k`; callers provide the original filter and compatible order and
-write no vertex relabelling or transported filter; `facePrefixModuleOrderFreeCrossUniverse_obj`
-states the value at each prefix. When `u = v`,
-`facePivotBarcodeOrderFreeCrossUniverse_eq_facePivotBarcodeOrderFree` proves equality with the
-existing order-free barcode for that same compatible order. `simplicialComplexULift` and
-`simplicialComplexULift_mono` lift complexes and inclusions, while
+For `V : Type u`, a field `k : Type v`, a finite total-face type, and a compatible order `e`,
+`facePrefixModuleOrderFreeCrossUniverse` has the actual order-free `k`-homology of the original
+indexed prefixes `e.prefixComplex i.val`, in `ModuleCat.{max u v} k`. Its object theorem
+`facePrefixModuleOrderFreeCrossUniverse_obj` gives each value, and
+`facePrefixModuleOrderFreeCrossUniverse_map` gives the original inclusion map.
+`facePivotBarcodeOrderFreeCrossUniverse` returns the pivot intervals on those same indices.
+`nonempty_facePrefixModuleOrderFreeCrossUniverseIsoPivotBarcodeOrderFree` gives a natural
+isomorphism to the interval module after the explicit carrier lift
+`ModuleCat.uliftFunctor.{u, v} k`. The barcode and isomorphism statements require a field and
+decidable equality on `k`; the prefix module and map require only the field. Callers pass the
+original filter and compatible order without writing a vertex relabelling or transported filter.
+When `u = v`, `facePivotBarcodeOrderFreeCrossUniverse_eq_facePivotBarcodeOrderFree` proves
+equality with the existing order-free barcode for that same compatible order.
+`simplicialComplexULift` and `simplicialComplexULift_mono` lift complexes and inclusions, while
 `simplicialHomologyOrderFreeULiftIso` and
 `simplicialHomologyOrderFreeULiftIso_naturality` compare order-free homology and its inclusion
 maps, with an independent lift amount `r`.

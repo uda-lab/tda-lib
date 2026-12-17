@@ -94,21 +94,6 @@ private def faceULiftEquiv {V : Type u} [LinearOrder V]
   Equiv.ofBijective (faceULiftMap K n)
     ⟨faceULiftMap_injective K n, faceULiftMap_surjective K n⟩
 
-private theorem image_erase_ulift {V : Type u} [LinearOrder V]
-    (s : Finset V) (a : V) :
-    (s.erase a).image (ULift.up : V → ULift.{r} V) =
-      (s.image ULift.up).erase (ULift.up a) := by
-  ext x
-  simp only [Finset.mem_image, Finset.mem_erase]
-  constructor
-  · rintro ⟨b, ⟨hba, hb⟩, rfl⟩
-    exact ⟨fun h => hba (uliftUp_injective h), b, hb, rfl⟩
-  · rintro ⟨hxa, b, hb, hbx⟩
-    refine ⟨b, ⟨?_, hb⟩, hbx⟩
-    intro hba
-    apply hxa
-    exact hbx.symm.trans (congrArg ULift.up hba)
-
 private def uliftUpOrderEmbedding {V : Type u} [LinearOrder V] :
     V ↪o ULift.{r} V where
   toFun := ULift.up
@@ -143,7 +128,7 @@ private theorem faceULiftMap_deletedFace {V : Type u} [LinearOrder V]
         (faceULiftMap.{u, r} K (n + 1) s) i := by
   apply Subtype.ext
   simp only [faceULiftMap_val, deletedFace_val]
-  rw [image_erase_ulift]
+  rw [Finset.image_erase uliftUp_injective]
   have hpoint :
       (s.1.image (ULift.up : V → ULift.{r} V)).orderEmbOfFin
           (by rw [Finset.card_image_of_injective _ uliftUp_injective, s.2.2]) i =
