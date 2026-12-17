@@ -1807,6 +1807,68 @@ counts. The capstone derives the needed resolution and ordinary barcode
 realization from the original presentation. See
 [affine slice cancellation](math/affine-slice-cancellation.md).
 
+### Finite matrix presentations, regrading and slice stability
+
+`MatrixPresentation k P g r` records finite generator and relation occurrences
+with grades in a preorder and a coefficient matrix over the field `k`. Its
+support condition requires each nonzero matrix entry to involve a generator
+available at that relation grade. `toPresentation` is the corresponding actual
+`GradedFree.Presentation.ofRelations` construction, and `finitelyPresented`
+retains that finite cokernel presentation. `regrade` accepts every monotone map
+of grades and preserves the coefficient matrix. `regradeLabels` assigns heights
+directly to the finite generator and relation labels, subject to the same support
+condition; it does not require the assignments to factor through the original
+preorder. `pairedLabelRegrade` stores two such assignments together. For a
+Galois connection, the presented module of the left-adjoint regrading is
+isomorphic to the reindexing of the original presented module. In particular,
+`PositiveAffineLine` identifies the actual ordinary slice barcode with the
+ordinary barcode of the matrix regraded by its entrance-time map.
+
+`PositiveAffineLine.slopeIntercept m c hm` represents the normalized line
+`y = m x + c` for `0 < m`. Its minimum coordinate slope is
+`min 1 m / max 1 m`, and its entrance time is
+`(max 1 m / m) * max (m * z 0) (z 1 - c) - slopeInterceptConstant m c`.
+`AffineSwitch.gradePair` is the single conversion from `Fin 2 → ℝ` grades to
+the pair form used by `AffineSwitch.cost`; the endpoint and diagonal identities
+recover its denominators `1` and `2` from the weighted entrance difference.
+
+`MatrixPresentation.regrade_interleaving` constructs an actual `RealInterleaving`
+for two monotone regradings when their heights differ by at most the radius on
+every generator and relation occurrence. `MatrixPresentation.regrade_continuity`
+accepts two independently assigned, support-compatible height lists on the same
+coefficient matrix. It constructs an actual interleaving and bounds the
+bottleneck distance of the actual ordinary diagrams. This includes assignments
+that split tied source grades, empty occurrence families and radius zero.
+`MatrixPresentation.monotone_regrade_continuity` is its specialization to two
+monotone maps from a common grade preorder.
+`PositiveAffineLine.regrading_continuity` states the same bound for two positive
+lines when their entrance heights differ by at most the radius on every matrix
+label.
+
+The exported model lemmas are `relationVector_apply`, `toPresentation_generators`,
+`toPresentation_relations`, `toPresentation_relation_at_birth`, `toPresentation_finite`,
+`finitelyPresented`, `regrade_coefficients`, `regradeLabels`, `pairedLabelRegrade`,
+`pairedLabelRegrade_first`, `pairedLabelRegrade_second`, `regradeLabels_eq_regrade`
+and `finitelyPresented_fromReal`. The
+presentation comparison lemmas are `toPresentation_regrade_relationMap_square`,
+`presented_regrade_iso` and `ordinarySliceBarcode_eq_matrixRegradeBarcode`. The shift-map
+and stability declarations are `gradedFamily`, `gradedFamilyShiftMap`,
+`height₂_le_height₁_add`, `matrixGeneratorShiftMap`, `matrixRelationShiftMap`,
+`matrixRelationShiftSquare`, `matrixGeneratorShiftInterleaving`, `regrade_interleaving`,
+`regrade_continuity`, `monotone_regrade_continuity` and `regrading_continuity`.
+
+The normalized-line identities are `slopeIntercept_normalized`, `slopeIntercept_offset_zero`,
+`slopeIntercept_offset_one`, `slopeIntercept_slope_zero`, `slopeIntercept_slope_one`,
+`slopeIntercept_minSlope`, `slopeIntercept_entrance`,
+`slopeIntercept_weightedHeightDifference`, `slopeIntercept_endpointCost` and
+`slopeIntercept_diagonalCost`. The fixture theorems are
+`actual_interval_matrix_barcode`, `concreteLine_generator_height`,
+`concreteLine_relation_height`, `concrete_slice_barcode_eq_regraded`,
+`tied_actual_barcode_eq_empty`, `tied_regrading_bottleneck_le_one`,
+`tied_regrading_actual_barcode_fixture` and `tiedSourceSplit_bottleneck_le_one`,
+whose actual diagrams come from distinct height assignments on generators tied
+at their source grade.
+
 ### Positive affine slices
 
 For `n ≥ 1`, `PositiveAffineLine` parameterizes a line `L(t) = b + t*a`
