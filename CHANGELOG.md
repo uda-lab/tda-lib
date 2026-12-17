@@ -8,6 +8,15 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `followsWithin` records that a map follows a natural transformation on path components
+  through an open interval containing the source height inside its closed `σ`-neighbourhood;
+  the target value represents the transformed component. `followsWithin_mono` enlarges its
+  slack, and `followsWithin_height_bound` gives the height bound `ε + σ`. For arbitrary
+  topological spaces in one universe,
+  `HeightMapPair.ofInterleavingFollowers` turns continuous maps following the two maps of an
+  `ε`-interleaving within `σ` into a pair at radius `ε + σ`, using exactly those maps and
+  providing both return paths with deviation at most `2(ε + σ)`.
+
 - `IntervalMatching.MatchingDatum` records a partial bijection between arbitrary families
   of order-connected real supports. Its `forward`, `backward` and `matches_iff` fields give
   the partial bijection; `close_of_forward`, `thin_of_forward_none` and
