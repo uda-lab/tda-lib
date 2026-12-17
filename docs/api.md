@@ -378,6 +378,24 @@ single shared universe on the whole library.
 preorder over a ring, including the empty support. A structure map with an
 endpoint outside the support is zero over any ring; the converse requires a
 nontrivial ring. The comparison and morphism lemmas remain over fields.
+`IntervalMatching.MatchingDatum` describes a partial bijection between arbitrary
+families of order-connected real supports. Its `forward`, `backward` and `matches_iff`
+fields give the partial bijection; `close_of_forward`, `thin_of_forward_none` and
+`thin_of_backward_none` require symmetric `epsilonClose` conditions on matched supports
+and `twoThin` conditions on unmatched supports. `directedClose` and `epsilonClose` encode
+the support conditions, and `transition_eq_zero_of_twoThin` proves the structure-map
+vanishing used for unmatched intervals. `matchedSupportInterleaving` gives an actual
+interleaving for a matched pair. Over a field, `realInterleaving_of_matchingDatum`
+constructs an interleaving of the corresponding algebraic sums of support modules at the
+datum's radius, with no finiteness condition on the index types. `RealInterleaving.mapIso`
+transports an interleaving along isomorphisms of both modules without changing its radius.
+The fixtures `closed_open_endpoint_fixture`, `two_sided_unmatched_fixture` and
+`infinite_family_fixture` apply the public theorem to a matched closed/open endpoint pair,
+unmatched short intervals on both sides, and an infinite matched family. The lemmas
+`boolLeftSupport_ordConnected`, `boolRightSupport_ordConnected`,
+`infiniteLeftSupport_ordConnected` and `infiniteRightSupport_ordConnected` give the support
+hypotheses used by the latter fixtures; `boolLeftSupport`, `boolRightSupport`,
+`infiniteLeftSupport` and `infiniteRightSupport` define those families.
 `Rectangle.diagonal_maps_eq_zero_iff` gives the exact endpoint-sensitive
 vanishing criterion for bounded rectangles over a field.
 `RectangleStabilityGeometry.reverse_value_of_alphaLE` bounds the reverse displacement

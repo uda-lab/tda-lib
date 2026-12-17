@@ -27,6 +27,11 @@ import TDA.Persistence.PersistenceMeasureExtendedDiagram
 import TDA.Persistence.RealInterleaving
 import TDA.Persistence.RealInterleavingLaws
 import TDA.Persistence.RealInterleavingShortness
+import TDA.Persistence.IntervalMatching
+import TDA.Persistence.IntervalMatchingInterleaving
+import TDA.Persistence.IntervalMatchingSupport
+import TDA.Persistence.IntervalMatchingSums
+import TDA.Persistence.IntervalMatchingExamples
 import TDA.Persistence.GradedFree
 import TDA.Persistence.GradedFreeSum
 import TDA.Persistence.GradedFreeShift

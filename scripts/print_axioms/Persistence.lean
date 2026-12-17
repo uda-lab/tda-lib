@@ -8295,6 +8295,29 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.RealInterleaving.eRankOfStructureMap_le_toENat_rank
 #print axioms TDA.Persistence.RealInterleaving.eRankOfStructureMap_ne_top
 #print axioms TDA.Persistence.RealInterleaving.eRankErosion
+
+-- Set-level matching of support intervals and algebraic-family interleavings.
+#print axioms TDA.Persistence.IntervalMatching.directedClose
+#print axioms TDA.Persistence.IntervalMatching.epsilonClose
+#print axioms TDA.Persistence.IntervalMatching.twoThin
+#print axioms TDA.Persistence.IntervalMatching.MatchingDatum
+#print axioms TDA.Persistence.IntervalMatching.MatchingDatum.forward
+#print axioms TDA.Persistence.IntervalMatching.MatchingDatum.backward
+#print axioms TDA.Persistence.IntervalMatching.MatchingDatum.matches_iff
+#print axioms TDA.Persistence.IntervalMatching.MatchingDatum.close_of_forward
+#print axioms TDA.Persistence.IntervalMatching.MatchingDatum.thin_of_forward_none
+#print axioms TDA.Persistence.IntervalMatching.MatchingDatum.thin_of_backward_none
+#print axioms TDA.Persistence.RealInterleaving.mapIso
+#print axioms TDA.Persistence.IntervalMatching.transition_eq_zero_of_twoThin
+#print axioms TDA.Persistence.IntervalMatching.matchedSupportInterleaving
+#print axioms TDA.Persistence.IntervalMatching.realInterleaving_of_matchingDatum
+#print axioms TDA.Persistence.IntervalMatching.closed_open_endpoint_fixture
+#print axioms TDA.Persistence.IntervalMatching.two_sided_unmatched_fixture
+#print axioms TDA.Persistence.IntervalMatching.infinite_family_fixture
+#print axioms TDA.Persistence.IntervalMatching.boolLeftSupport_ordConnected
+#print axioms TDA.Persistence.IntervalMatching.boolRightSupport_ordConnected
+#print axioms TDA.Persistence.IntervalMatching.infiniteLeftSupport_ordConnected
+#print axioms TDA.Persistence.IntervalMatching.infiniteRightSupport_ordConnected
 #print axioms TDA.Persistence.eRankErosionDistance_fromReal_le_realInterleavingDistance
 #print axioms TDA.Persistence.ERankQTameExamples.realEphemeral
 #print axioms TDA.Persistence.ERankQTameExamples.eRank_realEphemeral_of_lt
