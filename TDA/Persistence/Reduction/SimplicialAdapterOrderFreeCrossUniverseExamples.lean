@@ -132,14 +132,94 @@ example :
   · simp [oddEdgeVertex]
   · decide
 
+private noncomputable def oddEdgeVertexCycle (i : Fin 2) :
+    simplicialCycles CrossComplex (ZMod 3) 0 :=
+  ⟨Finsupp.single (oddEdgeVertex i) 1, by
+    rw [simplicialCycles_zero]
+    exact Submodule.mem_top
+  ⟩
+
+private theorem oddEdge_endpoint_quotient_classes_equal :
+    (simplicialBoundaries CrossComplex (ZMod 3) 0).mkQ (oddEdgeVertexCycle 1) =
+      (simplicialBoundaries CrossComplex (ZMod 3) 0).mkQ (oddEdgeVertexCycle 0) := by
+  apply (Submodule.Quotient.eq _).mpr
+  apply (mem_simplicialBoundaries_iff (ZMod 3) CrossComplex 0 _).mpr
+  refine ⟨Finsupp.single oddEdge 1, ?_⟩
+  change boundary CrossComplex (ZMod 3) 0 (Finsupp.single oddEdge 1) =
+    Finsupp.single (oddEdgeVertex 1) 1 - Finsupp.single (oddEdgeVertex 0) 1
+  exact oddEdge_boundary_zmod3
+
+private noncomputable def oddEdgeVertexHomologyClass (i : Fin 2) :
+    simplicialHomology CrossComplex (ZMod 3) 0 :=
+  simplicialHomologyClass (ZMod 3) CrossComplex 0 (oddEdgeVertexCycle i)
+
+private theorem oddEdge_vertexHomologyClasses_equal :
+    oddEdgeVertexHomologyClass 1 = oddEdgeVertexHomologyClass 0 := by
+  let iso := homologyKernelQuotient.{0, 1, 0} (ZMod 3)
+    (simplicialChainComplex CrossComplex (ZMod 3)) 0
+  have hq : iso.hom.hom (oddEdgeVertexHomologyClass 1) =
+      iso.hom.hom (oddEdgeVertexHomologyClass 0) := by
+    have h1 : iso.hom.hom (oddEdgeVertexHomologyClass 1) =
+        (simplicialBoundaries CrossComplex (ZMod 3) 0).mkQ
+          (oddEdgeVertexCycle 1) := by
+      simpa only [iso, oddEdgeVertexHomologyClass] using
+        simplicialHomologyClass_quotient (ZMod 3) CrossComplex 0
+          (oddEdgeVertexCycle 1)
+    have h0 : iso.hom.hom (oddEdgeVertexHomologyClass 0) =
+        (simplicialBoundaries CrossComplex (ZMod 3) 0).mkQ
+          (oddEdgeVertexCycle 0) := by
+      simpa only [iso, oddEdgeVertexHomologyClass] using
+        simplicialHomologyClass_quotient (ZMod 3) CrossComplex 0
+          (oddEdgeVertexCycle 0)
+    exact h1.trans (oddEdge_endpoint_quotient_classes_equal.trans h0.symm)
+  exact iso.toLinearEquiv.injective hq
+
+private noncomputable def oddEdgeOrderFreeVertexHomologyClass (i : Fin 2) :
+    simplicialHomologyOrderFree CrossComplex (ZMod 3) 0 :=
+  (simplicialHomologyOrderFreeIso CrossComplex (ZMod 3) 0).inv.hom
+    (oddEdgeVertexHomologyClass i)
+
+private theorem oddEdge_orderFreeVertexHomologyClasses_equal :
+    oddEdgeOrderFreeVertexHomologyClass 1 = oddEdgeOrderFreeVertexHomologyClass 0 := by
+  exact congrArg
+    ((simplicialHomologyOrderFreeIso CrossComplex (ZMod 3) 0).inv.hom)
+    oddEdge_vertexHomologyClasses_equal
+
+private noncomputable def crossLastPrefix : Fin (faceCount CrossComplex + 1) :=
+  Fin.last (faceCount CrossComplex)
+
+private theorem crossLastPrefix_eq_full :
+    crossOrder.prefixComplex crossLastPrefix.val = CrossComplex := by
+  simp only [crossLastPrefix, Fin.val_last]
+  exact crossOrder.prefixComplex_eq_self_of_card_le (faceCount CrossComplex) (by
+    simp [faceCount])
+
+private noncomputable def oddEdgePrefixVertexHomologyClass (i : Fin 2) :
+    (facePrefixModuleOrderFreeCrossUniverse (K := CrossComplex) (ZMod 3)
+      crossOrder 0).obj crossLastPrefix :=
+  cast (congrArg (fun L =>
+      (simplicialHomologyOrderFree L (ZMod 3) 0 : Type 1))
+    crossLastPrefix_eq_full).symm (oddEdgeOrderFreeVertexHomologyClass i)
+
+private theorem oddEdge_prefixVertexHomologyClasses_equal :
+    oddEdgePrefixVertexHomologyClass 1 = oddEdgePrefixVertexHomologyClass 0 := by
+  exact congrArg
+    (cast (congrArg (fun L =>
+      (simplicialHomologyOrderFree L (ZMod 3) 0 : Type 1))
+      crossLastPrefix_eq_full).symm)
+    oddEdge_orderFreeVertexHomologyClasses_equal
+
 example :
-    Nonempty
-      (facePrefixModuleOrderFreeCrossUniverse (K := CrossComplex) (ZMod 3)
+    ∃ iso : facePrefixModuleOrderFreeCrossUniverse (K := CrossComplex) (ZMod 3)
           crossOrder 0 ≅
         barcodeModule (k := ZMod 3)
           (facePivotBarcodeOrderFreeCrossUniverse (K := CrossComplex) (ZMod 3)
-            crossOrder 0) ⋙ ModuleCat.uliftFunctor.{1, 0} (ZMod 3)) :=
-  nonempty_facePrefixModuleOrderFreeCrossUniverseIsoPivotBarcodeOrderFree
+            crossOrder 0) ⋙ ModuleCat.uliftFunctor.{1, 0} (ZMod 3),
+      (iso.hom.app crossLastPrefix) (oddEdgePrefixVertexHomologyClass 1) =
+        (iso.hom.app crossLastPrefix) (oddEdgePrefixVertexHomologyClass 0) := by
+  obtain ⟨iso⟩ := nonempty_facePrefixModuleOrderFreeCrossUniverseIsoPivotBarcodeOrderFree
     (K := CrossComplex) (f := crossFilter) (ZMod 3) crossOrder 0
+  exact ⟨iso, congrArg (iso.hom.app crossLastPrefix)
+    oddEdge_prefixVertexHomologyClasses_equal⟩
 
 end TDA.Persistence.Reduction.SimplicialAdapterOrderFreeCrossUniverseExamples

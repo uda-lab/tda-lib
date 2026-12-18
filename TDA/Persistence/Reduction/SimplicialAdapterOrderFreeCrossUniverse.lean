@@ -920,4 +920,3 @@ theorem facePivotBarcodeOrderFreeCrossUniverse_eq_facePivotBarcodeOrderFree
           (facePivotBarcodeOrderFree k e p))).symm⟩
   exact facePivotBarcodeOrderFreeCrossUniverse_unique (K := K) (f := f) k e p
     (facePivotBarcodeOrderFree k e p) hOld
-
