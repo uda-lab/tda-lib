@@ -10091,3 +10091,40 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.compactSliceUnequalTailValue
 #print axioms TDA.Persistence.compactSliceF2UpperTailShear
 #print axioms TDA.Persistence.compactSliceF2LowerTailShear
+
+-- Compact-chart affine candidate arrangement and evaluator.
+#print axioms TDA.Persistence.compactSliceSwitchChartForm_eval
+#print axioms TDA.Persistence.compactSliceCandidateForms_hasSideForms
+#print axioms TDA.Persistence.compactSliceCandidatePoints_nonempty
+#print axioms TDA.Persistence.compactSliceCandidateSignVector_eq_sameCell
+#print axioms TDA.Persistence.compactSliceRegrade_generatorGrade
+#print axioms TDA.Persistence.compactSliceRegrade_relationGrade
+#print axioms TDA.Persistence.compactSliceCandidateValue_eq_chartValue_of_mem_Icc
+#print axioms TDA.Persistence.compactSliceCandidateValue_eq_weightedSliceBottleneck
+#print axioms TDA.Persistence.compactSliceCandidateValue_eq_regradedBarcodes
+#print axioms TDA.Persistence.compactSliceCandidateValue_eq_chartValue_of_mem_box
+#print axioms TDA.Persistence.compactSliceCandidateValue_continuous
+#print axioms TDA.Persistence.compactSliceCandidateRealValue_continuousOn_box
+#print axioms TDA.Persistence.compactSliceCandidateRealValue_has_open_cell_formula
+
+-- Full finite candidate maximum, unequal tails and positive-line boundary limits.
+#print axioms TDA.Persistence.sliceMatchingDistance_eq_compactSliceCandidateSup
+#print axioms TDA.Persistence.sliceMatchingDistance_eq_top_of_coefficientCokernel_finrank_ne
+#print axioms TDA.Persistence.compactSliceCandidateValue_leftAxis_is_limit
+#print axioms TDA.Persistence.compactSliceCandidateValue_rightAxis_is_limit
+#print axioms TDA.Persistence.compactSliceCandidateValue_leftAxis_is_limit_of_weightedSliceBottleneck
+#print axioms TDA.Persistence.compactSliceCandidateValue_rightAxis_is_limit_of_weightedSliceBottleneck
+
+-- Full-supremum fixtures for the finite candidate theorem.
+#print axioms TDA.Persistence.f2SharedRelation_chartValue_le_half
+#print axioms TDA.Persistence.boundaryDeletion_chartValue_le_one
+#print axioms TDA.Persistence.boundaryDeletionSwapped_chartValue_le_one
+#print axioms TDA.Persistence.f2SharedRelation_sliceMatchingDistance_eq_half
+#print axioms TDA.Persistence.f2SharedRelation_candidateMaximum_eq_half
+#print axioms TDA.Persistence.boundaryDeletion_sliceMatchingDistance_eq_one
+#print axioms TDA.Persistence.boundaryDeletion_candidateMaximum_eq_one
+#print axioms TDA.Persistence.boundaryDeletionSwapped_sliceMatchingDistance_eq_one
+#print axioms TDA.Persistence.boundaryDeletionSwapped_candidateMaximum_eq_one
+#print axioms TDA.Persistence.compactSliceNoGrade_sliceMatchingDistance_eq_zero
+#print axioms TDA.Persistence.compactSliceNoGrade_candidateMaximum_eq_zero
+#print axioms TDA.Persistence.compactSliceUnequalTail_sliceMatchingDistance_eq_top

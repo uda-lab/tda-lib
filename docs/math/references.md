@@ -898,9 +898,31 @@ stability. See [local matching from finite box counts](persistence-measure-match
 <a id="Matching-affine-arrangements"></a>
 ### Matching-distance affine arrangements
 
-- **Sources:** Bapat et al., *Computing the Matching Distance of 2-Parameter Persistence Modules from Critical Values*, [arXiv:2210.12868v3](https://arxiv.org/html/2210.12868v3), Lemma 4.2 and Theorems 3.1/4.4; Kerber–Lesnick–Oudot, *Exact Computation of the Matching Distance on 2-Parameter Persistence Modules*, [arXiv:1812.09085v2](https://arxiv.org/html/1812.09085v2), §§2–4, Theorem 9 and Appendix A Lemmas 12–13.
-- **Use/classification:** Context for the independently derived [finite affine endpoint-cost arrangement](affine-switch-arrangement.md). The finite matrix-presentation model and line parametrization are mapped to KLO §§2–3, and the arrangement context to §4. The sign-cell templates and essential count from the full coefficient-matrix cokernel support the finite active-cost result for actual ordinary slice diagrams; the public order-isomorphism theorem transports their actual ordinary barcodes. The finite cell-cost API is classified against the registered KLO §§2–4, Theorem 9 and Appendix A Lemmas 12–13 pointers as source context, without source-text comparison or theorem attribution. Under this record's **U** rights class, these section and result pointers are contract-based. The repository proves matrix regrading continuity from actual real interleavings and the one-dimensional barcode isometry. It also proves both signed factors, finite cuts and sign-cell cost-order invariance. The regression addresses only the fixed-push single-pencil claim; neither source's main matching-distance theorem is claimed formalized or refuted.
-- **Rights/evidence:** **U**. The Issue text supplies the contract used for this mapping. No source prose, figures or code are reproduced.
+- **Sources:** Bapat et al., *Computing the Matching Distance of 2-Parameter Persistence
+  Modules from Critical Values*, [arXiv:2210.12868v3](https://arxiv.org/html/2210.12868v3),
+  Lemma 4.2 and Theorems 3.1/4.4; Kerber–Lesnick–Oudot, *Exact Computation of the
+  Matching Distance on 2-Parameter Persistence Modules*,
+  [arXiv:1812.09085v2](https://arxiv.org/html/1812.09085v2), §§2–4, Theorem 9 and Appendix A
+  Lemmas 12–13.
+- **Use/classification:** Context for the independently derived
+  [finite affine endpoint-cost arrangement](affine-switch-arrangement.md). The finite
+  matrix-presentation model and line parametrization are mapped to KLO §§2–3, and the
+  arrangement context to §4. The sign-cell templates and essential count from the full
+  coefficient-matrix cokernel support the finite active-cost result for actual ordinary
+  slice diagrams; the public order-isomorphism theorem transports their actual ordinary
+  barcodes. The finite cell-cost API is classified against the registered KLO §§2–4,
+  Theorem 9 and Appendix A Lemmas 12–13 pointers as source context, without source-text
+  comparison or theorem attribution.
+
+  The finite candidate theorem follows the Issue's KLO §5 (Lemma 10, Theorem 11) pointer as
+  a compactified reformulation; its proof walks arrangement lines through sign cells. Under
+  this record's **U** rights class, these section and result pointers are contract-based.
+  The repository proves matrix regrading continuity from actual real interleavings and the
+  one-dimensional barcode isometry. It also proves both signed factors, finite cuts and
+  sign-cell cost-order invariance. The regression addresses only the fixed-push single-pencil
+  claim; neither source's main matching-distance theorem is claimed formalized or refuted.
+- **Rights/evidence:** **U**. The Issue text supplies the contract used for this mapping. No
+  source prose, figures or code are reproduced.
 
 <a id="GUK25-v1"></a>
 ### GUK25-v1 — uniqueness of interval decompositions over a poset

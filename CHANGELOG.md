@@ -557,6 +557,20 @@ cross-version compatibility promise.
   `compactSliceNoGradeShearBound`, `compactSliceUnequalTailValue`,
   `compactSliceF2UpperTailShear`, and `compactSliceF2LowerTailShear`.
 
+- `compactSliceCandidateForms` pulls the finite `AffineSwitch.cuts` arrangement into the
+  closed compact chart, adds the normalization cut and box sides, and
+  `compactSliceCandidatePoints` enumerates the box-contained intersections of independent
+  affine forms. `compactSliceCandidateRealValue_has_open_cell_formula` gives the open-cell
+  affine quotient form with a positive denominator on its weakly compatible closed cell;
+  `sliceMatchingDistance_eq_compactSliceCandidateSup` identifies the full matching-distance
+  supremum with the maximum over this explicit nonempty finite set when the coefficient
+  cokernel finranks agree. Unequal finranks give `⊤` separately. The candidate evaluator
+  exposes the compact label heights and ordinary barcodes for rational instantiations, and
+  its two axis values are limits of actual positive-line values. The F₂, left and right
+  boundary-deletion, no-grade and unequal-tail fixtures compare the finite maximum with the
+  full supremum. Zero, repeated, parallel and concurrent cuts need no general-position
+  condition.
+
 ## v0.6.0
 
 Published 2026-12-12. [Release notes](https://github.com/uda-lab/tda-lib/releases/tag/v0.6.0)
