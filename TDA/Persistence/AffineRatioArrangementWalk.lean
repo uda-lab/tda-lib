@@ -152,7 +152,6 @@ private theorem no_positive_opposite_sign {ι : Type*} [Fintype ι]
     have hspos : 0 < s := lt_of_le_of_ne hs.1 (Ne.symm hsne0)
     have hslt : s < t₂ := lt_of_le_of_ne hs.2 hsne₂
     have hEq : (forms i).eval x + s * (forms i).linearEval d = 0 := by
-      have h := AffineForm.eval_linePoint (forms i) x d s
       simpa [g] using hgs
     have hlin : (forms i).linearEval d ≠ 0 := by
       intro hz
@@ -195,7 +194,6 @@ private theorem no_positive_opposite_sign {ι : Type*} [Fintype ι]
     have hspos : 0 < s := lt_of_le_of_ne hs.1 (Ne.symm hsne0)
     have hslt : s < t₂ := lt_of_le_of_ne hs.2 hsne₂
     have hEq : (forms i).eval x + s * (forms i).linearEval d = 0 := by
-      have h := AffineForm.eval_linePoint (forms i) x d s
       simpa [g] using hgs
     have hlin : (forms i).linearEval d ≠ 0 := by
       intro hz

@@ -11412,6 +11412,8 @@ the deletion claim concerns the closed active complex at scale one.
 nondegenerate closed box containing all four side forms. `HasOpenCellFormula` assumes
 continuity on the closed box, a positive denominator on each weakly compatible closed
 cell, and the absolute-affine over affine formula only on the corresponding open cell.
+`Box.hasSideForms` requires each inward-oriented `Box.sideForm` value to occur in the
+indexed family.
 `openCell_formula_extends_to_closed_compatible` extends that formula to the whole
 compatible closed cell, including box faces. `affineQuotient_monotoneOn`,
 `affineQuotient_antitoneOn` and `abs_affineQuotient_le_max_endpoints` give the

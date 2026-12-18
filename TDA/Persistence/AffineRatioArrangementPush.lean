@@ -61,9 +61,6 @@ private theorem eventually_sign_interpolate_center {ι : Type*} (B : Box)
       filter_upwards [hnear.filter_mono inf_le_left] with t ht
       change SignType.sign (f t) = pushSign B forms (signVector forms x) i
       rw [sign_neg ht]
-      have hs : SignType.sign ((forms i).eval x) ≠ 0 := by
-        intro hs
-        exact hzero (sign_eq_zero_iff.mp hs)
       simp [pushSign, signVector, sign_neg hneg]
     · have hpos' : 0 < f 0 := by simpa [hf0] using hpos
       have hnear : ∀ᶠ t in 𝓝 (0 : ℝ), 0 < f t :=
@@ -71,9 +68,6 @@ private theorem eventually_sign_interpolate_center {ι : Type*} (B : Box)
       filter_upwards [hnear.filter_mono inf_le_left] with t ht
       change SignType.sign (f t) = pushSign B forms (signVector forms x) i
       rw [sign_pos ht]
-      have hs : SignType.sign ((forms i).eval x) ≠ 0 := by
-        intro hs
-        exact hzero (sign_eq_zero_iff.mp hs)
       simp [pushSign, signVector, sign_pos hpos]
 
 /-- Move a closed-box point inward to an open-box point with its zero signs replaced

@@ -56,7 +56,7 @@ def Box.sideForm (B : Box) (i : Fin 4) : AffineForm :=
   | 2 => ⟨0, 1, -B.qLo⟩
   | _ => ⟨0, -1, B.qHi⟩
 
-/-- A finite indexed family contains all four side forms of a box. -/
+/-- A finite indexed family contains each inward-oriented side form exactly. -/
 def Box.hasSideForms {ι : Type*} (B : Box) (forms : ι → AffineForm) : Prop :=
   ∀ j : Fin 4, ∃ i, forms i = B.sideForm j
 
