@@ -102,9 +102,9 @@ private theorem weighted_strict_slice_empty :
   rw [← ENNReal.ofReal_mul (by norm_num : 0 ≤ (1 / 2 : ℝ))]
   norm_num
 
-/-- The public active-cost theorem selects the diagonal term with denominator `2`
-for a single finite interval against the empty presentation. The exact weighted
-value is `1/4`; omitting the half-length factor would produce `1/2`. -/
+/-- The actual slice fixture compares a single finite interval with the empty
+presentation and exhibits a cost with denominator `2`. Its weighted bottleneck
+is `1/4`; omitting the half-length factor would produce `1/2`. -/
 theorem activeDeletion_keeps_half_length :
     ∃ u v : {z : ℝ × ℝ //
       z ∈ (MatrixPresentationSliceTemplateExamples.boundaryMatrix.affineGradeSet ∪
