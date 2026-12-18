@@ -162,6 +162,127 @@ private theorem unequal_essential_token_counts_give_top :
     (by simp [TokenDiagramData.strictAt, noTokens])).2
   simp [oneEssentialToken, noTokens]
 
+private def activeCostLeft : TokenDiagramData Bool (Fin 1) (Fin 0) where
+  finiteTokens := {0}
+  essentialTokens := 0
+  birth := fun _ _ => 1
+  death := fun _ _ => 5
+  essentialBirth := fun _ i => Fin.elim0 i
+
+private def activeCostRight : TokenDiagramData Bool (Fin 0) (Fin 0) where
+  finiteTokens := 0
+  essentialTokens := 0
+  birth := fun _ i => Fin.elim0 i
+  death := fun _ i => Fin.elim0 i
+  essentialBirth := fun _ i => Fin.elim0 i
+
+private theorem activeCostLeft_strict (p : Bool) : activeCostLeft.strictAt p := by
+  intro x hx
+  simp [activeCostLeft] at hx
+  subst x
+  norm_num [activeCostLeft]
+
+private theorem activeCostRight_strict (p : Bool) : activeCostRight.strictAt p := by
+  simp [TokenDiagramData.strictAt, activeCostRight]
+
+private theorem activeCost_matching_cost_eq_two (p : Bool)
+    (M : OccurrenceMatching activeCostLeft.finiteTokens activeCostRight.finiteTokens
+      activeCostLeft.essentialTokens activeCostRight.essentialTokens) :
+    M.cost (activeCostLeft.finiteCoordinates p) (activeCostRight.finiteCoordinates p)
+      (activeCostLeft.essentialCoordinates p) (activeCostRight.essentialCoordinates p) = 2 := by
+  classical
+  have hdiag (i : activeCostLeft.finiteTokens) :
+      diagonalCost (activeCostLeft.finiteCoordinates p i) = 2 := by
+    norm_num [diagonalCost, TokenDiagramData.finiteCoordinates, activeCostLeft]
+  have hupper :
+      M.cost (activeCostLeft.finiteCoordinates p) (activeCostRight.finiteCoordinates p)
+        (activeCostLeft.essentialCoordinates p) (activeCostRight.essentialCoordinates p) ≤ 2 := by
+    apply M.cost_le_of_cases
+    · intro i j hj
+      exact Fin.elim0 j.1
+    · intro i _hdelete
+      rw [hdiag i]
+    · intro j
+      exact Fin.elim0 j.1
+    · intro k
+      exact Fin.elim0 k.1
+  let i : activeCostLeft.finiteTokens := ⟨0, ⟨0, by simp [activeCostLeft]⟩⟩
+  have hfi : M.finite i = none := by
+    cases h : M.finite i with
+    | none => rfl
+    | some j => exact Fin.elim0 j.1
+  have hlow : 2 ≤
+      M.cost (activeCostLeft.finiteCoordinates p) (activeCostRight.finiteCoordinates p)
+        (activeCostLeft.essentialCoordinates p) (activeCostRight.essentialCoordinates p) := by
+    have hsource := M.source_le_cost (activeCostLeft.finiteCoordinates p)
+      (activeCostRight.finiteCoordinates p) (activeCostLeft.essentialCoordinates p)
+      (activeCostRight.essentialCoordinates p) i
+    simpa [hfi, hdiag i] using hsource
+  exact le_antisymm hupper hlow
+
+private theorem activeCost_bottleneck_eq_two (p : Bool) :
+    bottleneck (activeCostLeft.toDiagram p (activeCostLeft_strict p))
+      (activeCostRight.toDiagram p (activeCostRight_strict p)) = 2 := by
+  obtain ⟨M, hM⟩ := (TokenDiagramData.exists_attaining_token_matching_iff
+    activeCostLeft activeCostRight p (activeCostLeft_strict p)
+    (activeCostRight_strict p)).2 (by simp [activeCostLeft, activeCostRight])
+  rw [← hM]
+  exact activeCost_matching_cost_eq_two p M
+
+private theorem activeCost_weightedValue_eq_of_bool (t :
+    Option (TokenCostTerm activeCostLeft activeCostRight)) (p q : Bool) :
+    TokenCostTerm.weightedValue activeCostLeft activeCostRight (fun _ => 1) t p =
+      TokenCostTerm.weightedValue activeCostLeft activeCostRight (fun _ => 1) t q := by
+  cases p <;> cases q <;>
+    simp [TokenCostTerm.weightedValue, TokenCostTerm.baseValue,
+      TokenDiagramData.finiteCoordinates, TokenDiagramData.essentialCoordinates,
+      diagonalCost, essentialPairCost, activeCostLeft, activeCostRight]
+
+/-- The active theorem selects a nonzero deletion cost for a nonempty token diagram, uniformly
+over two distinct parameter values. -/
+private theorem active_cost_selects_a_nonzero_term_on_two_points :
+    ∃ M : OccurrenceMatching activeCostLeft.finiteTokens activeCostRight.finiteTokens
+      activeCostLeft.essentialTokens activeCostRight.essentialTokens,
+      ∃ t : TokenCostTerm activeCostLeft activeCostRight,
+        TokenCostTerm.selected M t ∧
+        (∀ p : Bool,
+          M.cost (activeCostLeft.finiteCoordinates p) (activeCostRight.finiteCoordinates p)
+            (activeCostLeft.essentialCoordinates p) (activeCostRight.essentialCoordinates p) =
+              bottleneck (activeCostLeft.toDiagram p (activeCostLeft_strict p))
+                (activeCostRight.toDiagram p (activeCostRight_strict p))) ∧
+        ∀ p : Bool,
+          bottleneck (activeCostLeft.toDiagram p (activeCostLeft_strict p))
+              (activeCostRight.toDiagram p (activeCostRight_strict p)) =
+              TokenCostTerm.baseValue activeCostLeft activeCostRight (some t) p ∧
+            TokenCostTerm.baseValue activeCostLeft activeCostRight (some t) p = 2 ∧
+            (1 : ℝ≥0∞) *
+                bottleneck (activeCostLeft.toDiagram p (activeCostLeft_strict p))
+                  (activeCostRight.toDiagram p (activeCostRight_strict p)) =
+              TokenCostTerm.weightedValue activeCostLeft activeCostRight (fun _ => 1)
+                (some t) p := by
+  have hresult := TokenDiagramData.exists_fixed_cost_and_matching_on
+    (A := activeCostLeft) (B := activeCostRight) (C := Set.univ) (w := fun _ => 1)
+    (by intro p hp; exact activeCostLeft_strict p)
+    (by intro p hp; exact activeCostRight_strict p)
+    (by intro p hp; norm_num)
+    (by simp [activeCostLeft, activeCostRight])
+    (by
+      intro t u p q hp hq
+      rw [activeCost_weightedValue_eq_of_bool t p q,
+        activeCost_weightedValue_eq_of_bool u p q])
+  rcases hresult with ⟨M, hM, hzero | ⟨t, hselected, hfixed, hweighted⟩⟩
+  · have hz := hzero false (by simp)
+    rw [activeCost_bottleneck_eq_two] at hz
+    norm_num at hz
+  · refine ⟨M, t, hselected, ?_, ?_⟩
+    · intro p
+      exact hM p (by simp)
+    · intro p
+      have hcost := hfixed p (by simp)
+      have hvalue : TokenCostTerm.baseValue activeCostLeft activeCostRight (some t) p = 2 := by
+        rw [← hcost, activeCost_bottleneck_eq_two]
+      exact ⟨hcost, hvalue, hweighted p (by simp)⟩
+
 /-- The active-cost theorem applies to empty token diagrams and returns the zero branch. -/
 private theorem empty_token_diagrams_have_zero_active_cost :
     ∃ M : OccurrenceMatching noTokens.finiteTokens noTokens.finiteTokens
