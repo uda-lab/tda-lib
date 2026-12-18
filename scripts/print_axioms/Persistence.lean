@@ -9949,3 +9949,64 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.MatrixPresentationRegradingExamples.tied_regrading_bottleneck_le_one
 #print axioms TDA.Persistence.MatrixPresentationRegradingExamples.tied_regrading_actual_barcode_fixture
 #print axioms TDA.Persistence.MatrixPresentationTieSplitExamples.tiedSourceSplit_bottleneck_le_one
+
+-- Presentation endpoint labels, affine sign cells and fixed slice templates.
+#print axioms TDA.Persistence.AffineSwitch.SameCell.sign_push_sub_eq
+namespace TDA.Persistence.MatrixPresentation.Internal
+#print axioms exists_orderIso_fin
+#print axioms exists_orderIso_affine_grade_heights
+#print axioms rank_realize_map_orderIso
+#print axioms diagram_eq_map_of_realize_reindex_orderIso
+#print axioms sliceTemplateOfOrdinaryBarcode_finite_positive
+#print axioms sliceTemplateOfOrdinaryBarcode_points
+end TDA.Persistence.MatrixPresentation.Internal
+
+namespace TDA.Persistence.MatrixPresentation
+#print axioms ordinaryBarcode_endpoint_labels
+#print axioms exists_sliceBarcodeTemplate_on_cell
+end TDA.Persistence.MatrixPresentation
+
+-- Essential occurrences and coefficient-cokernel dimensions.
+namespace TDA.Persistence.MatrixPresentation.Internal
+#print axioms relationFiberEquiv_symm_single
+#print axioms relationMapAt_generator
+#print axioms relationMap_conjugate_at_gradeSup
+#print axioms presentedFiber_finrank_eq_coefficientCokernel
+end TDA.Persistence.MatrixPresentation.Internal
+
+namespace TDA.Persistence.MatrixPresentation
+#print axioms ordinaryBarcode_essential_count
+end TDA.Persistence.MatrixPresentation
+
+namespace TDA.Persistence.PositiveAffineLine
+#print axioms ordinarySliceBarcode_essential_count
+#print axioms weightedSliceBottleneck_eq_top_of_coefficientCokernel_finrank_ne
+end TDA.Persistence.PositiveAffineLine
+
+-- Actual-diagram fixtures for the sign cells and essential-count cases.
+namespace TDA.Persistence.MatrixPresentationSliceTemplateExamples
+#print axioms strict_and_right_samples_in_distinct_cells
+#print axioms strictCell_actual_ordinaryDiagram
+#print axioms tieWall_actual_ordinaryDiagram
+#print axioms rightCell_actual_ordinaryDiagram
+#print axioms strictCell_has_fixed_template
+#print axioms tieWallCell_has_fixed_template
+#print axioms rightCell_has_fixed_template
+end TDA.Persistence.MatrixPresentationSliceTemplateExamples
+
+namespace TDA.Persistence.MatrixPresentationSliceTemplateTokenExamples
+#print axioms strictCell_template_token_data
+#print axioms rightCell_template_is_empty
+end TDA.Persistence.MatrixPresentationSliceTemplateTokenExamples
+
+namespace TDA.Persistence.MatrixPresentationSliceEssentialExamples
+#print axioms zeroMatrix_coefficientCokernel_finrank
+#print axioms emptyMatrix_coefficientCokernel_finrank
+#print axioms repeatedGenerator_coefficientCokernel_finrank
+#print axioms singleGenerator_coefficientCokernel_finrank
+#print axioms zeroMatrix_sliceBarcode_repeatedEssentialPoint
+#print axioms emptyMatrix_sliceBarcode_points_empty
+#print axioms repeatedGenerator_sliceBarcode_repeatedEssentialPoints
+#print axioms equalEssentialCounts_are_one
+#print axioms unequalEssentialCounts_force_top
+end TDA.Persistence.MatrixPresentationSliceEssentialExamples

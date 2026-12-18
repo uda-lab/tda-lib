@@ -1,11 +1,16 @@
 import TDA.Persistence.MatrixPresentationEssentialCount
-import Mathlib.Data.Real.Basic
+import Mathlib.Basic.Real.Basic
 
 set_option autoImplicit false
+set_option allowUnsafeReducibility true
 
 universe u
 
 namespace TDA.Persistence.MatrixPresentation.Internal
+
+open CategoryTheory
+
+attribute [local reducible] MatrixPresentation.generators MatrixPresentation.relations
 
 variable {k : Type u} [Field k] {g r : ℕ}
 
@@ -30,75 +35,80 @@ noncomputable def allFiberEquiv (W : GradedFree.GradedGenerators.{0,0} ℝ)
     change Finsupp.linearEquivFunOnFinite k k W.Carrier (a • x.val) = _
     exact (Finsupp.linearEquivFunOnFinite k k W.Carrier).map_smul _ _
 
-noncomputable def presentationGeneratorFiberEquiv
-    (X : MatrixPresentation k ℝ g r) (t : ℝ)
+noncomputable def generatorFiberEquiv (X : MatrixPresentation k ℝ g r) (t : ℝ)
     (hg : ∀ j, X.generatorGrade j ≤ t) :
-    (GradedFree.module (R := k) X.toPresentation.generators).obj t ≃ₗ[k]
-      (X.toPresentation.generators.Carrier → k) := by
-  letI : Finite X.toPresentation.generators.Carrier := by
-    change Finite (Fin g)
-    infer_instance
-  exact allFiberEquiv X.toPresentation.generators t (by
-    intro j
-    simpa [MatrixPresentation.toPresentation_generators,
-      MatrixPresentation.generators] using hg j)
+    (GradedFree.module (R := k) X.generators).obj t ≃ₗ[k] (Fin g → k) :=
+  allFiberEquiv (k := k) X.generators t hg
 
-noncomputable def presentationRelationFiberEquiv
-    (X : MatrixPresentation k ℝ g r) (t : ℝ)
+noncomputable def relationFiberEquiv (X : MatrixPresentation k ℝ g r) (t : ℝ)
     (hr : ∀ i, X.relationGrade i ≤ t) :
-    (GradedFree.module (R := k) X.toPresentation.relations).obj t ≃ₗ[k]
-      (X.toPresentation.relations.Carrier → k) := by
-  letI : Finite X.toPresentation.relations.Carrier := by
-    change Finite (Fin r)
-    infer_instance
-  exact allFiberEquiv X.toPresentation.relations t (by
-    intro i
-    simpa [MatrixPresentation.toPresentation_relations,
-      MatrixPresentation.relations] using hr i)
+    (GradedFree.module (R := k) X.relations).obj t ≃ₗ[k] (Fin r → k) :=
+  allFiberEquiv (k := k) X.relations t hr
+
+theorem relationFiberEquiv_symm_single (X : MatrixPresentation k ℝ g r)
+    (t : ℝ) (hr : ∀ i, X.relationGrade i ≤ t) (i : Fin r) :
+    (relationFiberEquiv (k := k) X t hr).symm (Pi.single i (1 : k)) =
+      GradedFree.generator (R := k) X.relations i (hr i) := by
+  apply Subtype.ext
+  change (Finsupp.linearEquivFunOnFinite k k (Fin r)).symm
+    (Pi.single i (1 : k)) = Finsupp.single i (1 : k)
+  exact Finsupp.linearEquivFunOnFinite_symm_single k k (Fin r) i (1 : k)
+
+noncomputable def relationMapAt (X : MatrixPresentation k ℝ g r) (t : ℝ) :
+    (GradedFree.module (R := k) X.relations).obj t →ₗ[k]
+      (GradedFree.module (R := k) X.generators).obj t :=
+  (X.toPresentation.relationMap.app t).hom
+
+theorem relationMapAt_generator (X : MatrixPresentation k ℝ g r) (t : ℝ)
+    (i : Fin r) (h : X.relationGrade i ≤ t) :
+    relationMapAt (k := k) X t (GradedFree.generator (R := k) X.relations i h) =
+      structureMapLinear (GradedFree.module (R := k) X.generators) h
+        (X.relationVector i) := by
+  rw [GradedFree.generator_eq_structureMap]
+  have hnat := X.toPresentation.relationMap.naturality (homOfLE h)
+  have hnatBirth := congrArg
+    (fun f => f.hom (GradedFree.birth (R := k) X.relations i)) hnat
+  change relationMapAt (k := k) X t
+      (structureMapLinear (GradedFree.module (R := k) X.relations) h
+        (GradedFree.birth (R := k) X.relations i)) =
+    structureMapLinear (GradedFree.module (R := k) X.generators) h
+      ((X.toPresentation.relationMap.app (X.relationGrade i)).hom
+        (GradedFree.birth (R := k) X.relations i)) at hnatBirth
+  have hbirth :
+      (X.toPresentation.relationMap.app (X.relationGrade i)).hom
+        (GradedFree.birth (R := k) X.relations i) = X.relationVector i := by
+    change (X.toPresentation.relationMap.app (X.relationGrade i))
+      (GradedFree.birth (R := k) X.relations i) = X.relationVector i
+    exact X.toPresentation_relation_at_birth i
+  rw [hbirth] at hnatBirth
+  exact hnatBirth
 
 theorem relationMap_conjugate_at_gradeSup
     (X : MatrixPresentation k ℝ g r)
     (t : ℝ)
     (hg : ∀ j, X.generatorGrade j ≤ t)
     (hr : ∀ i, X.relationGrade i ≤ t) :
-    let eG := presentationGeneratorFiberEquiv (k := k) X t hg
-    let eR := presentationRelationFiberEquiv (k := k) X t hr
-    eG.toLinearMap.comp
-        ((X.toPresentation.relationMap.app t).hom.comp eR.symm.toLinearMap) =
+    (generatorFiberEquiv (k := k) X t hg).toLinearMap.comp
+        ((relationMapAt (k := k) X t).comp
+          (relationFiberEquiv (k := k) X t hr).symm.toLinearMap) =
       X.coefficientMap := by
   classical
-  letI : Finite X.toPresentation.generators.Carrier := by
-    change Finite (Fin g)
-    infer_instance
-  letI : Finite X.toPresentation.relations.Carrier := by
-    change Finite (Fin r)
-    infer_instance
-  let eG := presentationGeneratorFiberEquiv (k := k) X t hg
-  let eR := presentationRelationFiberEquiv (k := k) X t hr
   let e : (Fin r →₀ k) ≃ₗ[k] (Fin r → k) :=
     Finsupp.linearEquivFunOnFinite k k (Fin r)
   have hcomp :
-      (eG.toLinearMap.comp
-          ((X.toPresentation.relationMap.app t).hom.comp eR.symm.toLinearMap)).comp
+      ((generatorFiberEquiv (k := k) X t hg).toLinearMap.comp
+        ((relationMapAt (k := k) X t).comp
+          (relationFiberEquiv (k := k) X t hr).symm.toLinearMap)).comp
           e.toLinearMap = X.coefficientMap.comp e.toLinearMap := by
     apply Finsupp.basisSingleOne.ext
     intro i
-    have hinput : eR.symm (e (Finsupp.single i (1 : k))) =
-        GradedFree.generator (R := k) X.toPresentation.relations i (hr i) := by
-      apply Subtype.ext
-      change (Finsupp.linearEquivFunOnFinite k k
-        X.toPresentation.relations.Carrier).symm
-          (e (Finsupp.single i (1 : k))) = Finsupp.single i (1 : k)
+    have hinput :
+        (relationFiberEquiv (k := k) X t hr).symm
+            (e (Finsupp.single i (1 : k))) =
+          GradedFree.generator (R := k) X.relations i (hr i) := by
       rw [show e (Finsupp.single i (1 : k)) = Pi.single i (1 : k) by simp [e]]
-      simpa using
-        (Finsupp.linearEquivFunOnFinite_symm_single k k (Fin r) i (1 : k))
-    have hrow : (X.toPresentation.relationMap.app t).hom
-        (GradedFree.generator (R := k) X.toPresentation.relations i (hr i)) =
-          structureMapLinear (GradedFree.module (R := k) X.toPresentation.generators) (hr i)
-            (X.relationVector i) := by
-      exact GradedFree.fiberLift_generator (R := k) X.toPresentation.relations t
-        (fun j => structureMapLinear (GradedFree.module (R := k) X.toPresentation.generators)
-          j.property (X.relationVector j.val)) i (hr i)
+      exact relationFiberEquiv_symm_single X t hr i
+    have hrow := relationMapAt_generator X t i (hr i)
     have hcoeff : X.coefficientMap (e (Finsupp.single i (1 : k))) =
         X.coefficients i := by
       ext j
@@ -106,33 +116,28 @@ theorem relationMap_conjugate_at_gradeSup
       change (Matrix.toLin' X.coefficients.transpose (Pi.single i (1 : k))) j =
         X.coefficients i j
       rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
-      simp only [Matrix.mulVec_eq_sum, Matrix.transpose_apply, Pi.single]
+      simp only [Matrix.mulVec_eq_sum, Pi.single]
       rw [Finset.sum_eq_single i]
       · simp
       · intro x hx hxi
         simp [Function.update, hxi]
       · simp
-    have hGrow : eG
-        (structureMapLinear (GradedFree.module (R := k) X.toPresentation.generators) (hr i)
+    have hGrow : generatorFiberEquiv (k := k) X t hg
+        (structureMapLinear (GradedFree.module (R := k) X.generators) (hr i)
           (X.relationVector i)) = X.coefficients i := by
       ext j
+      unfold generatorFiberEquiv allFiberEquiv
       change (X.relationVector i).val j = X.coefficients i j
       exact X.relationVector_apply i j
-    change eG ((X.toPresentation.relationMap.app t).hom
-      (eR.symm (e (Finsupp.single i (1 : k))))) =
-        X.coefficientMap (e (Finsupp.single i (1 : k)))
+    change generatorFiberEquiv (k := k) X t hg
+        (relationMapAt (k := k) X t
+          ((relationFiberEquiv (k := k) X t hr).symm
+            (e (Finsupp.single i (1 : k)))) ) =
+      X.coefficientMap (e (Finsupp.single i (1 : k)))
     rw [hinput, hrow, hGrow, hcoeff]
   apply LinearMap.ext
   intro x
-  let x' : Fin r → k := by
-    simpa only [MatrixPresentation.toPresentation_relations,
-      MatrixPresentation.relations] using x
-  have h := congrArg (fun f => f (e.symm x')) hcomp
-  change eG ((X.toPresentation.relationMap.app t).hom
-      (eR.symm (e (e.symm x')))) = X.coefficientMap (e (e.symm x')) at h
-  rw [e.apply_symm_apply] at h
-  dsimp [x'] at h
-  simpa only [MatrixPresentation.toPresentation_relations,
-    MatrixPresentation.relations, MatrixPresentation.toPresentation_generators] using h
+  have h := congrArg (fun f => f (e.symm x)) hcomp
+  simpa [LinearMap.comp_apply] using h
 
 end TDA.Persistence.MatrixPresentation.Internal

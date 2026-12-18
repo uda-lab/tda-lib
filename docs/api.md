@@ -1852,6 +1852,40 @@ The normalized-line identities are `slopeIntercept_normalized`, `slopeIntercept_
 whose actual diagrams come from distinct height assignments on generators tied
 at their source grade.
 
+For a matrix presentation on `Fin 2 → ℝ`, `MatrixPresentation.affineGradeSet`
+collects its generator and relation grades for the `AffineSwitch` arrangement.
+`AffineSwitch.SameCell.sign_push_sub_eq` fixes the sign of every pairwise push-height
+difference on a cell, including ties. `MatrixPresentation.ordinaryBarcode_endpoint_labels`
+proves that each birth of the actual one-dimensional barcode is a generator grade and
+each finite death is a relation grade. `MatrixPresentation.SliceBarcodeTemplate` records
+finite generator-relation label pairs with multiplicity and essential generator labels;
+its `toDiagram` evaluates those tokens on a positive line. For every positive sample line,
+`MatrixPresentation.exists_sliceBarcodeTemplate_on_cell` supplies one fixed token template
+whose `toDiagram` is the actual ordinary slice barcode throughout that sign cell. Every
+finite token remains strictly ordered inside the cell, so no zero-length finite point is
+included.
+
+For a real-graded matrix presentation, `MatrixPresentation.ordinaryBarcode_essential_count`
+identifies the number of essential occurrences with the finrank of the cokernel of its full
+coefficient map. `MatrixPresentation.coefficientMap` sends relation-label coordinates to
+generator-label coordinates using the full coefficient matrix, and
+`MatrixPresentation.coefficientCokernel` is its quotient cokernel.
+`PositiveAffineLine.ordinarySliceBarcode_essential_count` gives the same
+count for every positive affine line, independent of sign cells. If two full coefficient
+cokernels have different finranks, then
+`PositiveAffineLine.weightedSliceBottleneck_eq_top_of_coefficientCokernel_finrank_ne`
+sets their weighted slice bottleneck to `⊤` on every positive line. The actual-diagram
+fixtures `strictCell_has_fixed_template`, `rightCell_has_fixed_template`,
+`tieWallCell_has_fixed_template`, `strictCell_actual_ordinaryDiagram`,
+`rightCell_actual_ordinaryDiagram`, `tieWall_actual_ordinaryDiagram`,
+`strictCell_template_token_data`, `rightCell_template_is_empty`,
+`zeroMatrix_sliceBarcode_repeatedEssentialPoint`,
+`emptyMatrix_sliceBarcode_points_empty`,
+`repeatedGenerator_sliceBarcode_repeatedEssentialPoints`,
+`equalEssentialCounts_are_one` and `unequalEssentialCounts_force_top` exercise the finite,
+empty, repeated-endpoint and essential-count cases. The sample points for the strict and
+right cells are distinct by `strict_and_right_samples_in_distinct_cells`.
+
 ### Positive affine slices
 
 For `n ≥ 1`, `PositiveAffineLine` parameterizes a line `L(t) = b + t*a`
