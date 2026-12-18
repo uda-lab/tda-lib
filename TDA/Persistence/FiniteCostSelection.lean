@@ -1,0 +1,104 @@
+import Mathlib.Basic.ENNReal.Basic
+import Mathlib.Data.Finset.Lattice.Fold
+
+set_option autoImplicit false
+
+open scoped ENNReal
+
+namespace TDA.Persistence
+
+namespace FiniteCostSelection
+
+variable {P ι κ : Type*} {C : Set P}
+
+/-- A finite nonempty maximum is one fixed entry when all entry comparisons are constant
+on the parameter set. The witnessing entry need not be unique when there are ties. -/
+theorem exists_sup_eq_of_constant_le (s : Finset ι) (c : ι → P → ℝ≥0∞)
+    (hcmp : ∀ i j p q, p ∈ C → q ∈ C →
+      (c i p ≤ c j p ↔ c i q ≤ c j q)) (hs : s.Nonempty) :
+    ∃ i ∈ s, ∀ p ∈ C, s.sup (fun j => c j p) = c i p := by
+  classical
+  by_cases hC : C.Nonempty
+  · obtain ⟨p₀, hp₀⟩ := hC
+    obtain ⟨i, hi, hmax⟩ := Finset.exists_mem_eq_sup s hs (fun j => c j p₀)
+    refine ⟨i, hi, ?_⟩
+    intro p hp
+    apply le_antisymm
+    · apply Finset.sup_le
+      intro j hj
+      have hji : c j p₀ ≤ c i p₀ := by
+        rw [← hmax]
+        exact Finset.le_sup (s := s) (f := fun j => c j p₀) hj
+      exact (hcmp j i p₀ p hp₀ hp).mp hji
+    · exact Finset.le_sup (s := s) (f := fun j => c j p) hi
+  · obtain ⟨i, hi⟩ := hs
+    refine ⟨i, hi, ?_⟩
+    intro p hp
+    exact (hC ⟨p, hp⟩).elim
+
+/-- A finite nonempty minimum is one fixed entry when all entry comparisons are constant
+on the parameter set. The witnessing entry need not be unique when there are ties. -/
+theorem exists_inf_eq_of_constant_le (s : Finset ι) (c : ι → P → ℝ≥0∞)
+    (hcmp : ∀ i j p q, p ∈ C → q ∈ C →
+      (c i p ≤ c j p ↔ c i q ≤ c j q)) (hs : s.Nonempty) :
+    ∃ i ∈ s, ∀ p ∈ C, s.inf (fun j => c j p) = c i p := by
+  classical
+  by_cases hC : C.Nonempty
+  · obtain ⟨p₀, hp₀⟩ := hC
+    obtain ⟨i, hi, hmin⟩ := Finset.exists_mem_eq_inf s hs (fun j => c j p₀)
+    refine ⟨i, hi, ?_⟩
+    intro p hp
+    apply le_antisymm
+    · exact Finset.inf_le (s := s) (f := fun j => c j p) hi
+    · apply Finset.le_inf (s := s) (f := fun j => c j p)
+      intro j hj
+      have hij : c i p₀ ≤ c j p₀ := by
+        rw [← hmin]
+        exact Finset.inf_le (s := s) (f := fun j => c j p₀) hj
+      exact (hcmp i j p₀ p hp₀ hp).mp hij
+  · obtain ⟨i, hi⟩ := hs
+    refine ⟨i, hi, ?_⟩
+    intro p hp
+    exact (hC ⟨p, hp⟩).elim
+
+/-- A finite min--max is one fixed entry when all comparisons between entries are constant
+on the parameter set. This includes tied maxima and tied minima. -/
+theorem exists_inf_sup_eq_of_constant_le (s : Finset ι) (t : Finset κ)
+    (c : ι → κ → P → ℝ≥0∞)
+    (hcmp : ∀ i i' j j' p q, p ∈ C → q ∈ C →
+      (c i j p ≤ c i' j' p ↔ c i j q ≤ c i' j' q))
+    (hs : s.Nonempty) (ht : t.Nonempty) :
+    ∃ i ∈ s, ∃ j ∈ t, ∀ p ∈ C,
+      s.inf (fun i => t.sup (fun j => c i j p)) = c i j p := by
+  classical
+  let rowSup : ι → P → ℝ≥0∞ := fun i p => t.sup (fun j => c i j p)
+  let rowChoice : ι → κ := fun i => Classical.choose
+    (exists_sup_eq_of_constant_le (C := C) t (fun j p => c i j p)
+      (fun j j' p q hp hq => hcmp i i j j' p q hp hq) ht)
+  have rowChoice_mem (i : ι) : rowChoice i ∈ t :=
+    (Classical.choose_spec
+      (exists_sup_eq_of_constant_le (C := C) t (fun j p => c i j p)
+        (fun j j' p q hp hq => hcmp i i j j' p q hp hq) ht)).1
+  have rowSup_eq (i : ι) (p : P) (hp : p ∈ C) :
+      rowSup i p = c i (rowChoice i) p :=
+    (Classical.choose_spec
+      (exists_sup_eq_of_constant_le (C := C) t (fun j p => c i j p)
+        (fun j j' p q hp hq => hcmp i i j j' p q hp hq) ht)).2 p hp
+  have hrows : ∀ i i' p q, p ∈ C → q ∈ C →
+      (rowSup i p ≤ rowSup i' p ↔ rowSup i q ≤ rowSup i' q) := by
+    intro i i' p q hp hq
+    rw [rowSup_eq i p hp, rowSup_eq i' p hp, rowSup_eq i q hq, rowSup_eq i' q hq]
+    exact hcmp i i' (rowChoice i) (rowChoice i') p q hp hq
+  obtain ⟨i, hi, hmin⟩ :=
+    exists_inf_eq_of_constant_le (C := C) s rowSup hrows hs
+  refine ⟨i, hi, rowChoice i, rowChoice_mem i, ?_⟩
+  intro p hp
+  calc
+    s.inf (fun i' => t.sup (fun j => c i' j p)) = s.inf (fun i' => rowSup i' p) := by
+      rfl
+    _ = rowSup i p := hmin p hp
+    _ = c i (rowChoice i) p := rowSup_eq i p hp
+
+end FiniteCostSelection
+
+end TDA.Persistence
