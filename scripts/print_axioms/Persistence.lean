@@ -9994,3 +9994,17 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.Reduction.facePivotBarcodeOrderFreeCrossUniverse
 #print axioms TDA.Persistence.Reduction.nonempty_facePrefixModuleOrderFreeCrossUniverseIsoPivotBarcodeOrderFree
 #print axioms TDA.Persistence.Reduction.facePivotBarcodeOrderFreeCrossUniverse_eq_facePivotBarcodeOrderFree
+
+-- Finite selection and active costs on multiset token diagrams.
+#print axioms TDA.Persistence.FiniteCostSelection.sup_empty_eq_zero
+#print axioms TDA.Persistence.FiniteCostSelection.inf_empty_eq_top
+#print axioms TDA.Persistence.FiniteCostSelection.exists_sup_eq_of_constant_le
+#print axioms TDA.Persistence.FiniteCostSelection.exists_inf_eq_of_constant_le
+#print axioms TDA.Persistence.FiniteCostSelection.exists_inf_sup_eq_of_constant_le
+#print axioms TDA.Persistence.TokenDiagramData.finitePart_toDiagram
+#print axioms TDA.Persistence.TokenDiagramData.essentialPart_toDiagram
+#print axioms TDA.Persistence.OccurrenceMatching.cost_eq_finset_sup_tokenCostTerms
+#print axioms TDA.Persistence.TokenDiagramData.bottleneck_eq_iInf_finset_sup_tokenCostTerms
+#print axioms TDA.Persistence.TokenDiagramData.bottleneck_eq_top_iff_essential_card_ne
+#print axioms TDA.Persistence.TokenDiagramData.exists_attaining_token_matching_iff
+#print axioms TDA.Persistence.TokenDiagramData.exists_fixed_cost_and_matching_on

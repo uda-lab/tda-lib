@@ -60,6 +60,31 @@ cross-version compatibility promise.
   presentations, and equal and unequal essential counts. The strict-cell fixture exposes
   its `(0,0)` token, while the right-cell template is empty.
 
+- `FiniteCostSelection` selects one fixed entry for finite maxima, minima and min--max
+  expressions of `ℝ≥0∞`-valued functions when all pairwise comparisons are constant on a set.
+  Ties are allowed, and the empty maximum and minimum are `0` and `⊤` respectively.
+  `TokenDiagramData` builds diagrams from finite and essential token multisets, retaining
+  repeated occurrences; finite tokens must have strictly ordered birth and death heights.
+  `bottleneck_eq_iInf_finset_sup_tokenCostTerms` identifies the library bottleneck of two such
+  diagrams with the minimum over occurrence matchings of their maximum selected endpoint and
+  deletion costs. Unequal essential counts give `⊤`, and an unmatched finite token pays half
+  its lifetime; two diagrams with no tokens have bottleneck zero.
+  `exists_fixed_cost_and_matching_on` assumes equal essential counts, strict finite-token
+  heights and a positive weight. When positively weighted term comparisons are constant, it
+  returns one matching that attains the bottleneck throughout the parameter set and shows that
+  the value is zero or one fixed token cost term.
+  The exported declarations include `FiniteCostSelection.sup_empty_eq_zero`,
+  `FiniteCostSelection.inf_empty_eq_top`,
+  `FiniteCostSelection.exists_sup_eq_of_constant_le`,
+  `FiniteCostSelection.exists_inf_eq_of_constant_le`,
+  `FiniteCostSelection.exists_inf_sup_eq_of_constant_le`,
+  `TokenDiagramData.finitePart_toDiagram`, `TokenDiagramData.essentialPart_toDiagram`,
+  `OccurrenceMatching.cost_eq_finset_sup_tokenCostTerms`,
+  `TokenDiagramData.bottleneck_eq_iInf_finset_sup_tokenCostTerms`,
+  `TokenDiagramData.bottleneck_eq_top_iff_essential_card_ne`,
+  `TokenDiagramData.exists_attaining_token_matching_iff` and
+  `TokenDiagramData.exists_fixed_cost_and_matching_on`.
+
 - Caller-instance companions `interMemberPreimageMapWithDecidableEq`,
   `refinementFaceMapWithDecidableEq` and `multiNerveMapWithDecidableEq` use the supplied
   decidable equality for image labels. The preimage map retains injectivity, and the

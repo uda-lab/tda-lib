@@ -1,4 +1,5 @@
 import TDA.Persistence.TokenDiagram
+import TDA.Persistence.DiagramBottleneckLaws
 
 set_option autoImplicit false
 
@@ -67,7 +68,9 @@ noncomputable def weightedValue (w : P → NNReal) (t : Option (TokenCostTerm A 
     (p : P) : ℝ≥0∞ :=
   (w p : ℝ≥0∞) * baseValue A B t p
 
-private def selected {A : TokenDiagramData P F₁ E₁} {B : TokenDiagramData P F₂ E₂}
+/-- A candidate token cost is selected when its finite occurrence is matched or deleted,
+or when its essential occurrences correspond under the essential bijection. -/
+def selected {A : TokenDiagramData P F₁ E₁} {B : TokenDiagramData P F₂ E₂}
     (M : OccurrenceMatching
     A.finiteTokens B.finiteTokens A.essentialTokens B.essentialTokens)
     (t : TokenCostTerm A B) : Prop := by
@@ -113,147 +116,52 @@ theorem cost_eq_finset_sup_tokenCostTerms
       (A.essentialCoordinates p) (B.essentialCoordinates p) =
       TokenCostTerm.matchingSup A B M p := by
   classical
-  unfold OccurrenceMatching.cost TokenCostTerm.matchingSup
-  simp only [Finset.sup_univ_eq_ciSup]
-  let leftCost : ℝ≥0∞ := ⨆ i : A.finiteTokens,
-    match M.finite i with
-    | some j => finitePairCost (A.finiteCoordinates p i) (B.finiteCoordinates p j)
-    | none => diagonalCost (A.finiteCoordinates p i)
-  let rightCost : ℝ≥0∞ := ⨆ j : B.finiteTokens,
-    if ∃ i, M.finite i = some j then 0 else diagonalCost (B.finiteCoordinates p j)
-  let essentialCost : ℝ≥0∞ := ⨆ i : A.essentialTokens,
-    essentialPairCost (A.essentialCoordinates p i) (B.essentialCoordinates p (M.essential i))
-  have hleft_eq : leftCost = ⨆ i : A.finiteTokens,
-      match M.finite i with
-      | some j => finitePairCost (A.finiteCoordinates p i) (B.finiteCoordinates p j)
-      | none => diagonalCost (A.finiteCoordinates p i) := rfl
-  have hright_eq : rightCost = ⨆ j : B.finiteTokens,
-      if ∃ i, M.finite i = some j then 0 else diagonalCost (B.finiteCoordinates p j) := rfl
-  have hessential_eq : essentialCost =
-      ⨆ i : A.essentialTokens,
-        essentialPairCost (A.essentialCoordinates p i) (B.essentialCoordinates p (M.essential i)) := rfl
-  have hleft_total : leftCost ≤
-      max (⨆ i : A.finiteTokens, match M.finite i with
-        | some j => finitePairCost (A.finiteCoordinates p i) (B.finiteCoordinates p j)
-        | none => diagonalCost (A.finiteCoordinates p i))
-        (max (⨆ j : B.finiteTokens,
-          if ∃ i, M.finite i = some j then 0 else diagonalCost (B.finiteCoordinates p j))
-          (⨆ k : A.essentialTokens,
-            essentialPairCost (A.essentialCoordinates p k)
-              (B.essentialCoordinates p (M.essential k)))) := by
-    rw [← hleft_eq, ← hright_eq, ← hessential_eq]
-    exact le_max_left _ _
-  have hright_total : rightCost ≤
-      max (⨆ i : A.finiteTokens, match M.finite i with
-        | some j => finitePairCost (A.finiteCoordinates p i) (B.finiteCoordinates p j)
-        | none => diagonalCost (A.finiteCoordinates p i))
-        (max (⨆ j : B.finiteTokens,
-          if ∃ i, M.finite i = some j then 0 else diagonalCost (B.finiteCoordinates p j))
-          (⨆ k : A.essentialTokens,
-            essentialPairCost (A.essentialCoordinates p k)
-              (B.essentialCoordinates p (M.essential k)))) := by
-    rw [← hleft_eq, ← hright_eq, ← hessential_eq]
-    exact (le_max_left _ _).trans (le_max_right _ _)
-  have hessential_total : essentialCost ≤
-      max (⨆ i : A.finiteTokens, match M.finite i with
-        | some j => finitePairCost (A.finiteCoordinates p i) (B.finiteCoordinates p j)
-        | none => diagonalCost (A.finiteCoordinates p i))
-        (max (⨆ j : B.finiteTokens,
-          if ∃ i, M.finite i = some j then 0 else diagonalCost (B.finiteCoordinates p j))
-          (⨆ k : A.essentialTokens,
-            essentialPairCost (A.essentialCoordinates p k)
-              (B.essentialCoordinates p (M.essential k)))) := by
-    rw [← hleft_eq, ← hright_eq, ← hessential_eq]
-    exact (le_max_right _ _).trans (le_max_right _ _)
-  have hterm (t : Option (TokenCostTerm A B)) :
-      TokenCostTerm.matchingValue A B M p t ≤ ⨆ t, TokenCostTerm.matchingValue A B M p t :=
-    le_iSup (TokenCostTerm.matchingValue A B M p) t
-  have hleft (i : A.finiteTokens) :
-      (match M.finite i with
-        | some j => finitePairCost (A.finiteCoordinates p i) (B.finiteCoordinates p j)
-        | none => diagonalCost (A.finiteCoordinates p i)) ≤ leftCost :=
-    le_iSup (fun i => match M.finite i with
-      | some j => finitePairCost (A.finiteCoordinates p i) (B.finiteCoordinates p j)
-      | none => diagonalCost (A.finiteCoordinates p i)) i
-  have hright (j : B.finiteTokens) :
-      (if ∃ i, M.finite i = some j then 0 else diagonalCost (B.finiteCoordinates p j)) ≤
-        rightCost := le_iSup (fun j => if ∃ i, M.finite i = some j then 0 else
-          diagonalCost (B.finiteCoordinates p j)) j
-  have hessential (i : A.essentialTokens) :
-      essentialPairCost (A.essentialCoordinates p i) (B.essentialCoordinates p (M.essential i)) ≤
-        essentialCost := le_iSup (fun i => essentialPairCost (A.essentialCoordinates p i)
-          (B.essentialCoordinates p (M.essential i))) i
   apply le_antisymm
-  · apply max_le
-    · apply iSup_le
-      intro i
-      cases hm : M.finite i with
-      | none =>
-          have hval : TokenCostTerm.matchingValue A B M p
-              (some (TokenCostTerm.deleteLeft i)) =
-                diagonalCost (A.finiteCoordinates p i) := by
-            simp [TokenCostTerm.matchingValue, TokenCostTerm.selected, hm,
-              TokenCostTerm.baseValue]
-          rw [← hval]
-          exact hterm (some (TokenCostTerm.deleteLeft i))
-      | some j =>
-          simp only [hm]
-          rw [TokenCostTerm.finitePairCost_eq_max]
-          apply max_le
-          · have hval : TokenCostTerm.matchingValue A B M p
-                (some (TokenCostTerm.finiteBirth i j)) =
-                  ENNReal.ofReal |(A.finiteCoordinates p i).1 -
-                    (B.finiteCoordinates p j).1| := by
-              simp [TokenCostTerm.matchingValue, TokenCostTerm.selected, hm,
-                TokenCostTerm.baseValue]
-            rw [← hval]
-            exact hterm (some (TokenCostTerm.finiteBirth i j))
-          · have hval : TokenCostTerm.matchingValue A B M p
-                (some (TokenCostTerm.finiteDeath i j)) =
-                  ENNReal.ofReal |(A.finiteCoordinates p i).2 -
-                    (B.finiteCoordinates p j).2| := by
-              simp [TokenCostTerm.matchingValue, TokenCostTerm.selected, hm,
-                TokenCostTerm.baseValue]
-            rw [← hval]
-            exact hterm (some (TokenCostTerm.finiteDeath i j))
-    · apply max_le
-      · apply iSup_le
-        intro j
-        by_cases hm : ∃ i, M.finite i = some j
-        · simp [hm]
-        · have hval : TokenCostTerm.matchingValue A B M p
-              (some (TokenCostTerm.deleteRight j)) =
-                diagonalCost (B.finiteCoordinates p j) := by
-            simp [TokenCostTerm.matchingValue, TokenCostTerm.selected, hm,
-              TokenCostTerm.baseValue]
-          rw [← hval]
-          simpa [hm] using hterm (some (TokenCostTerm.deleteRight j))
-      · apply iSup_le
-        intro i
-        have hval : TokenCostTerm.matchingValue A B M p
-            (some (TokenCostTerm.essentialBirth i (M.essential i))) =
-              essentialPairCost (A.essentialCoordinates p i)
-                (B.essentialCoordinates p (M.essential i)) := by
-          simp [TokenCostTerm.matchingValue, TokenCostTerm.selected,
-            TokenCostTerm.baseValue]
-        rw [← hval]
-        exact hterm (some (TokenCostTerm.essentialBirth i (M.essential i)))
+  · apply M.cost_le_of_cases
+    · intro i j hij
+      rw [TokenCostTerm.finitePairCost_eq_max]
+      apply max_le
+      · exact le_iSup_of_le (some (TokenCostTerm.finiteBirth i j)) (by
+          simp [TokenCostTerm.matchingValue, TokenCostTerm.selected, hij,
+            TokenCostTerm.baseValue])
+      · exact le_iSup_of_le (some (TokenCostTerm.finiteDeath i j)) (by
+          simp [TokenCostTerm.matchingValue, TokenCostTerm.selected, hij,
+            TokenCostTerm.baseValue])
+    · intro i hnone
+      exact le_iSup_of_le (some (TokenCostTerm.deleteLeft i)) (by
+        simp [TokenCostTerm.matchingValue, TokenCostTerm.selected, hnone,
+          TokenCostTerm.baseValue])
+    · intro j
+      by_cases hmatched : ∃ i, M.finite i = some j
+      · simp [hmatched]
+      · exact le_iSup_of_le (some (TokenCostTerm.deleteRight j)) (by
+          simp [TokenCostTerm.matchingValue, TokenCostTerm.selected, hmatched,
+            TokenCostTerm.baseValue])
+    · intro k
+      exact le_iSup_of_le (some (TokenCostTerm.essentialBirth k (M.essential k))) (by
+        simp [TokenCostTerm.matchingValue, TokenCostTerm.selected,
+          TokenCostTerm.baseValue])
   · apply iSup_le
     intro t
     cases t with
-    | none => simp [TokenCostTerm.matchingValue]
+    | none => simp only [TokenCostTerm.matchingValue]; exact zero_le
     | some t =>
         cases t with
         | finiteBirth i j =>
-            by_cases hm : M.finite i = some j
-            · have hpair : finitePairCost (A.finiteCoordinates p i)
-                  (B.finiteCoordinates p j) ≤ leftCost := by
-                simpa [leftCost, hm] using hleft i
+            by_cases hmatch : M.finite i = some j
+            · have hcost := M.source_le_cost (A.finiteCoordinates p)
+                (B.finiteCoordinates p) (A.essentialCoordinates p)
+                (B.essentialCoordinates p) i
+              have hpair : finitePairCost (A.finiteCoordinates p i)
+                  (B.finiteCoordinates p j) ≤
+                    M.cost (A.finiteCoordinates p) (B.finiteCoordinates p)
+                      (A.essentialCoordinates p) (B.essentialCoordinates p) := by
+                simpa only [hmatch] using hcost
               have hval : TokenCostTerm.matchingValue A B M p
                   (some (TokenCostTerm.finiteBirth i j)) =
                     ENNReal.ofReal |(A.finiteCoordinates p i).1 -
                       (B.finiteCoordinates p j).1| := by
-                simp [TokenCostTerm.matchingValue, TokenCostTerm.selected, hm,
+                simp [TokenCostTerm.matchingValue, TokenCostTerm.selected, hmatch,
                   TokenCostTerm.baseValue]
               rw [hval]
               have hbirth : ENNReal.ofReal |(A.finiteCoordinates p i).1 -
@@ -261,18 +169,23 @@ theorem cost_eq_finset_sup_tokenCostTerms
                     finitePairCost (A.finiteCoordinates p i) (B.finiteCoordinates p j) := by
                 rw [TokenCostTerm.finitePairCost_eq_max]
                 exact le_max_left _ _
-              exact hbirth.trans (hpair.trans hleft_total)
-            · simp [TokenCostTerm.matchingValue, TokenCostTerm.selected, hm]
+              exact hbirth.trans hpair
+            · simp [TokenCostTerm.matchingValue, TokenCostTerm.selected, hmatch]
         | finiteDeath i j =>
-            by_cases hm : M.finite i = some j
-            · have hpair : finitePairCost (A.finiteCoordinates p i)
-                  (B.finiteCoordinates p j) ≤ leftCost := by
-                simpa [leftCost, hm] using hleft i
+            by_cases hmatch : M.finite i = some j
+            · have hcost := M.source_le_cost (A.finiteCoordinates p)
+                (B.finiteCoordinates p) (A.essentialCoordinates p)
+                (B.essentialCoordinates p) i
+              have hpair : finitePairCost (A.finiteCoordinates p i)
+                  (B.finiteCoordinates p j) ≤
+                    M.cost (A.finiteCoordinates p) (B.finiteCoordinates p)
+                      (A.essentialCoordinates p) (B.essentialCoordinates p) := by
+                simpa only [hmatch] using hcost
               have hval : TokenCostTerm.matchingValue A B M p
                   (some (TokenCostTerm.finiteDeath i j)) =
                     ENNReal.ofReal |(A.finiteCoordinates p i).2 -
                       (B.finiteCoordinates p j).2| := by
-                simp [TokenCostTerm.matchingValue, TokenCostTerm.selected, hm,
+                simp [TokenCostTerm.matchingValue, TokenCostTerm.selected, hmatch,
                   TokenCostTerm.baseValue]
               rw [hval]
               have hdeath : ENNReal.ofReal |(A.finiteCoordinates p i).2 -
@@ -280,35 +193,48 @@ theorem cost_eq_finset_sup_tokenCostTerms
                     finitePairCost (A.finiteCoordinates p i) (B.finiteCoordinates p j) := by
                 rw [TokenCostTerm.finitePairCost_eq_max]
                 exact le_max_right _ _
-              exact hdeath.trans (hpair.trans hleft_total)
-            · simp [TokenCostTerm.matchingValue, TokenCostTerm.selected, hm]
+              exact hdeath.trans hpair
+            · simp [TokenCostTerm.matchingValue, TokenCostTerm.selected, hmatch]
         | deleteLeft i =>
-            by_cases hm : M.finite i = none
-            · have hdiag : diagonalCost (A.finiteCoordinates p i) ≤ leftCost := by
-                simpa [leftCost, hm] using hleft i
+            by_cases hdelete : M.finite i = none
+            · have hcost := M.source_le_cost (A.finiteCoordinates p)
+                (B.finiteCoordinates p) (A.essentialCoordinates p)
+                (B.essentialCoordinates p) i
+              have hdiag : diagonalCost (A.finiteCoordinates p i) ≤
+                  M.cost (A.finiteCoordinates p) (B.finiteCoordinates p)
+                    (A.essentialCoordinates p) (B.essentialCoordinates p) := by
+                simpa only [hdelete] using hcost
               have hval : TokenCostTerm.matchingValue A B M p
                   (some (TokenCostTerm.deleteLeft i)) =
                     diagonalCost (A.finiteCoordinates p i) := by
-                simp [TokenCostTerm.matchingValue, TokenCostTerm.selected, hm,
+                simp [TokenCostTerm.matchingValue, TokenCostTerm.selected, hdelete,
                   TokenCostTerm.baseValue]
               rw [hval]
-              exact hdiag.trans hleft_total
-            · simp [TokenCostTerm.matchingValue, TokenCostTerm.selected, hm]
+              exact hdiag
+            · simp [TokenCostTerm.matchingValue, TokenCostTerm.selected, hdelete]
         | deleteRight j =>
-            by_cases hm : ∃ i, M.finite i = some j
-            · simp [TokenCostTerm.matchingValue, TokenCostTerm.selected, hm]
-            · have hdiag : diagonalCost (B.finiteCoordinates p j) ≤ rightCost := by
-                simpa [rightCost, hm] using hright j
+            by_cases hmatched : ∃ i, M.finite i = some j
+            · simp [TokenCostTerm.matchingValue, TokenCostTerm.selected, hmatched]
+            · have hcost := M.target_le_cost_decidable (A.finiteCoordinates p)
+                (B.finiteCoordinates p) (A.essentialCoordinates p)
+                (B.essentialCoordinates p) j
+              have hdiag : diagonalCost (B.finiteCoordinates p j) ≤
+                  M.cost (A.finiteCoordinates p) (B.finiteCoordinates p)
+                    (A.essentialCoordinates p) (B.essentialCoordinates p) := by
+                simpa [hmatched] using hcost
               have hval : TokenCostTerm.matchingValue A B M p
                   (some (TokenCostTerm.deleteRight j)) =
                     diagonalCost (B.finiteCoordinates p j) := by
-                simp [TokenCostTerm.matchingValue, TokenCostTerm.selected, hm,
+                simp [TokenCostTerm.matchingValue, TokenCostTerm.selected, hmatched,
                   TokenCostTerm.baseValue]
               rw [hval]
-              exact hdiag.trans hright_total
+              exact hdiag
         | essentialBirth i j =>
-            by_cases hm : M.essential i = j
+            by_cases he : M.essential i = j
             · subst j
+              have hcost := M.essential_le_cost (A.finiteCoordinates p)
+                (B.finiteCoordinates p) (A.essentialCoordinates p)
+                (B.essentialCoordinates p) i
               have hval : TokenCostTerm.matchingValue A B M p
                   (some (TokenCostTerm.essentialBirth i (M.essential i))) =
                     essentialPairCost (A.essentialCoordinates p i)
@@ -316,9 +242,129 @@ theorem cost_eq_finset_sup_tokenCostTerms
                 simp [TokenCostTerm.matchingValue, TokenCostTerm.selected,
                   TokenCostTerm.baseValue]
               rw [hval]
-              exact (hessential i).trans hessential_total
-            · simp [TokenCostTerm.matchingValue, TokenCostTerm.selected, hm]
+              exact hcost
+            · simp [TokenCostTerm.matchingValue, TokenCostTerm.selected, he]
 
 end OccurrenceMatching
+
+namespace TokenDiagramData
+
+private theorem bottleneck_eq_presentation_of_tokens
+    (A : TokenDiagramData P F₁ E₁) (B : TokenDiagramData P F₂ E₂) (p : P)
+    (hA : A.strictAt p) (hB : B.strictAt p) :
+    bottleneck (A.toDiagram p hA) (B.toDiagram p hB) =
+      presentationBottleneck (A.finiteCoordinates p) (B.finiteCoordinates p)
+        (A.essentialCoordinates p) (B.essentialCoordinates p) := by
+  classical
+  have hx :
+      (Finset.univ : Finset A.finiteTokens).val.map (A.finiteCoordinates p) =
+        finitePart (A.toDiagram p hA).points := by
+    calc
+      (Finset.univ : Finset A.finiteTokens).val.map (A.finiteCoordinates p) =
+          A.finiteTokens.map (fun x => (A.birth p x, A.death p x)) := by
+        have hcoords : A.finiteCoordinates p =
+            (fun x : F₁ => (A.birth p x, A.death p x)) ∘
+              (fun i : A.finiteTokens => (i : F₁)) := by
+          funext i
+          rfl
+        rw [hcoords]
+        exact Multiset.map_univ_comp_coe A.finiteTokens
+          (fun x => (A.birth p x, A.death p x))
+      _ = finitePart (A.toDiagram p hA).points :=
+        (finitePart_toDiagram A p hA).symm
+  have hy :
+      (Finset.univ : Finset B.finiteTokens).val.map (B.finiteCoordinates p) =
+        finitePart (B.toDiagram p hB).points := by
+    calc
+      (Finset.univ : Finset B.finiteTokens).val.map (B.finiteCoordinates p) =
+          B.finiteTokens.map (fun x => (B.birth p x, B.death p x)) := by
+        have hcoords : B.finiteCoordinates p =
+            (fun x : F₂ => (B.birth p x, B.death p x)) ∘
+              (fun i : B.finiteTokens => (i : F₂)) := by
+          funext i
+          rfl
+        rw [hcoords]
+        exact Multiset.map_univ_comp_coe B.finiteTokens
+          (fun x => (B.birth p x, B.death p x))
+      _ = finitePart (B.toDiagram p hB).points :=
+        (finitePart_toDiagram B p hB).symm
+  have hb :
+      (Finset.univ : Finset A.essentialTokens).val.map (A.essentialCoordinates p) =
+        essentialPart (A.toDiagram p hA).points := by
+    calc
+      (Finset.univ : Finset A.essentialTokens).val.map (A.essentialCoordinates p) =
+          A.essentialTokens.map (A.essentialBirth p) := by
+        have hcoords : A.essentialCoordinates p =
+            (A.essentialBirth p) ∘ (fun i : A.essentialTokens => (i : E₁)) := by
+          funext i
+          rfl
+        rw [hcoords]
+        exact Multiset.map_univ_comp_coe A.essentialTokens (A.essentialBirth p)
+      _ = essentialPart (A.toDiagram p hA).points :=
+        (essentialPart_toDiagram A p hA).symm
+  have hc :
+      (Finset.univ : Finset B.essentialTokens).val.map (B.essentialCoordinates p) =
+        essentialPart (B.toDiagram p hB).points := by
+    calc
+      (Finset.univ : Finset B.essentialTokens).val.map (B.essentialCoordinates p) =
+          B.essentialTokens.map (B.essentialBirth p) := by
+        have hcoords : B.essentialCoordinates p =
+            (B.essentialBirth p) ∘ (fun i : B.essentialTokens => (i : E₂)) := by
+          funext i
+          rfl
+        rw [hcoords]
+        exact Multiset.map_univ_comp_coe B.essentialTokens (B.essentialBirth p)
+      _ = essentialPart (B.toDiagram p hB).points :=
+        (essentialPart_toDiagram B p hB).symm
+  exact TDA.Persistence.bottleneck_eq_presentation
+    (A.toDiagram p hA) (B.toDiagram p hB)
+    (A.finiteCoordinates p) (B.finiteCoordinates p)
+    (A.essentialCoordinates p) (B.essentialCoordinates p) hx hy hb hc
+
+/-- The bottleneck distance between two token diagrams is the finite min--max over
+occurrence matchings of their selected endpoint and deletion costs. -/
+theorem bottleneck_eq_iInf_finset_sup_tokenCostTerms
+    (A : TokenDiagramData P F₁ E₁) (B : TokenDiagramData P F₂ E₂) (p : P)
+    (hA : A.strictAt p) (hB : B.strictAt p) :
+    bottleneck (A.toDiagram p hA) (B.toDiagram p hB) =
+      ⨅ M : OccurrenceMatching A.finiteTokens B.finiteTokens
+        A.essentialTokens B.essentialTokens,
+        TokenCostTerm.matchingSup A B M p := by
+  classical
+  rw [bottleneck_eq_presentation_of_tokens A B p hA hB]
+  unfold presentationBottleneck
+  apply iInf_congr
+  intro M
+  exact OccurrenceMatching.cost_eq_finset_sup_tokenCostTerms A B p M
+
+/-- Token diagrams have infinite bottleneck distance exactly when their essential
+occurrence counts differ. -/
+theorem bottleneck_eq_top_iff_essential_card_ne
+    (A : TokenDiagramData P F₁ E₁) (B : TokenDiagramData P F₂ E₂) (p : P)
+    (hA : A.strictAt p) (hB : B.strictAt p) :
+    bottleneck (A.toDiagram p hA) (B.toDiagram p hB) = ⊤ ↔
+      A.essentialTokens.card ≠ B.essentialTokens.card := by
+  simpa only [TokenDiagramData.essentialPart_toDiagram, Multiset.card_map] using
+    (TDA.Persistence.bottleneck_eq_top_iff
+      (A.toDiagram p hA) (B.toDiagram p hB))
+
+/-- A token matching attains the token-diagram bottleneck exactly when the essential
+occurrence counts agree. -/
+theorem exists_attaining_token_matching_iff
+    (A : TokenDiagramData P F₁ E₁) (B : TokenDiagramData P F₂ E₂) (p : P)
+    (hA : A.strictAt p) (hB : B.strictAt p) :
+    (∃ M : OccurrenceMatching A.finiteTokens B.finiteTokens
+      A.essentialTokens B.essentialTokens,
+      M.cost (A.finiteCoordinates p) (B.finiteCoordinates p)
+        (A.essentialCoordinates p) (B.essentialCoordinates p) =
+        bottleneck (A.toDiagram p hA) (B.toDiagram p hB)) ↔
+      A.essentialTokens.card = B.essentialTokens.card := by
+  rw [bottleneck_eq_presentation_of_tokens A B p hA hB]
+  simpa only [Multiset.card_coe] using
+    (presentationBottleneck_optimal_iff
+      (A.finiteCoordinates p) (B.finiteCoordinates p)
+      (A.essentialCoordinates p) (B.essentialCoordinates p))
+
+end TokenDiagramData
 
 end TDA.Persistence

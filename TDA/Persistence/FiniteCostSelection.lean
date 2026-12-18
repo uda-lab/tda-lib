@@ -11,6 +11,16 @@ namespace FiniteCostSelection
 
 variable {P ι κ : Type*} {C : Set P}
 
+/-- The maximum of an empty finite family is zero in `ℝ≥0∞`. -/
+@[simp] theorem sup_empty_eq_zero (c : ι → P → ℝ≥0∞) (p : P) :
+    (∅ : Finset ι).sup (fun i => c i p) = 0 := by
+  simp
+
+/-- The minimum of an empty finite family is `⊤` in `ℝ≥0∞`. -/
+@[simp] theorem inf_empty_eq_top (c : ι → P → ℝ≥0∞) (p : P) :
+    (∅ : Finset ι).inf (fun i => c i p) = ⊤ := by
+  simp
+
 /-- A finite nonempty maximum is one fixed entry when all entry comparisons are constant
 on the parameter set. The witnessing entry need not be unique when there are ties. -/
 theorem exists_sup_eq_of_constant_le (s : Finset ι) (c : ι → P → ℝ≥0∞)
@@ -68,8 +78,9 @@ theorem exists_inf_sup_eq_of_constant_le (s : Finset ι) (t : Finset κ)
     (hcmp : ∀ i i' j j' p q, p ∈ C → q ∈ C →
       (c i j p ≤ c i' j' p ↔ c i j q ≤ c i' j' q))
     (hs : s.Nonempty) (ht : t.Nonempty) :
-    ∃ i ∈ s, ∃ j ∈ t, ∀ p ∈ C,
-      s.inf (fun i => t.sup (fun j => c i j p)) = c i j p := by
+    ∃ i ∈ s, ∃ j ∈ t,
+      (∀ p ∈ C, t.sup (fun j => c i j p) = c i j p) ∧
+      ∀ p ∈ C, s.inf (fun i => t.sup (fun j => c i j p)) = c i j p := by
   classical
   let rowSup : ι → P → ℝ≥0∞ := fun i p => t.sup (fun j => c i j p)
   let rowChoice : ι → κ := fun i => Classical.choose
@@ -91,13 +102,15 @@ theorem exists_inf_sup_eq_of_constant_le (s : Finset ι) (t : Finset κ)
     exact hcmp i i' (rowChoice i) (rowChoice i') p q hp hq
   obtain ⟨i, hi, hmin⟩ :=
     exists_inf_eq_of_constant_le (C := C) s rowSup hrows hs
-  refine ⟨i, hi, rowChoice i, rowChoice_mem i, ?_⟩
-  intro p hp
-  calc
-    s.inf (fun i' => t.sup (fun j => c i' j p)) = s.inf (fun i' => rowSup i' p) := by
-      rfl
-    _ = rowSup i p := hmin p hp
-    _ = c i (rowChoice i) p := rowSup_eq i p hp
+  refine ⟨i, hi, rowChoice i, rowChoice_mem i, ?_, ?_⟩
+  · intro p hp
+    exact rowSup_eq i p hp
+  · intro p hp
+    calc
+      s.inf (fun i' => t.sup (fun j => c i' j p)) = s.inf (fun i' => rowSup i' p) := by
+        rfl
+      _ = rowSup i p := hmin p hp
+      _ = c i (rowChoice i) p := rowSup_eq i p hp
 
 end FiniteCostSelection
 
