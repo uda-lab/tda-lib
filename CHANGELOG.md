@@ -46,6 +46,19 @@ cross-version compatibility promise.
   `concrete_slice_barcode_eq_regraded`, `tied_actual_barcode_eq_empty`,
   `tied_regrading_bottleneck_le_one`, `tied_regrading_actual_barcode_fixture` and
   `tiedSourceSplit_bottleneck_le_one`.
+  The affine-switch arrangement preserves the order, including ties, of presentation
+  heights on each cell, where a fixed label-pair `SliceBarcodeTemplate` evaluates to the
+  actual ordinary slice barcode. Endpoint labels are supported on generator births and
+  relation deaths. Essential multiplicity on every positive line is the finrank of the
+  full coefficient cokernel, and unequal essential counts give infinite weighted slice
+  bottleneck. The exported declarations include `SameCell.sign_push_sub_eq`,
+  `ordinaryBarcode_endpoint_labels`, `exists_sliceBarcodeTemplate_on_cell`,
+  `coefficientMap`, `coefficientCokernel`, `ordinaryBarcode_essential_count`,
+  `ordinarySliceBarcode_essential_count` and
+  `weightedSliceBottleneck_eq_top_of_coefficientCokernel_finrank_ne`; actual-diagram
+  fixtures cover a finite bar disappearing at a tie, repeated endpoints, empty and zero
+  presentations, and equal and unequal essential counts. The strict-cell fixture exposes
+  its `(0,0)` token, while the right-cell template is empty.
 
 - Caller-instance companions `interMemberPreimageMapWithDecidableEq`,
   `refinementFaceMapWithDecidableEq` and `multiNerveMapWithDecidableEq` use the supplied
