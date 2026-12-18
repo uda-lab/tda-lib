@@ -1848,6 +1848,16 @@ monotone maps from a common grade preorder.
 lines when their entrance heights differ by at most the radius on every matrix
 label.
 
+`TDA.Persistence.Reduction.PresentationBarcode` orders generator and relation
+occurrences by rational height, placing generators first when a generator and a
+relation have the same height. `barcodeOutput` returns finite `(birth, death)`
+pairs and essential birth heights in `List (ℚ × ℚ)` and `List ℚ`; repeated
+occurrences are retained and zero-length finite pairs are omitted. Its diagram
+casts those heights to `ℝ`. For every `MatrixPresentation k P g r` and rational
+height assignments satisfying the coefficient-support condition,
+`barcodeOutputDiagram_eq_ordinaryBarcode` identifies that diagram with the actual
+ordinary barcode after `regradeLabels`.
+
 The exported model lemmas are `relationVector_apply`, `toPresentation_generators`,
 `toPresentation_relations`, `toPresentation_relation_at_birth`, `toPresentation_finite`,
 `finitelyPresented`, `regrade_coefficients`, `regradeLabels`, `pairedLabelRegrade`,

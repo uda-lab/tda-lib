@@ -62,7 +62,13 @@ cross-version compatibility promise.
   `concreteLine_generator_height`, `concreteLine_relation_height`,
   `concrete_slice_barcode_eq_regraded`, `tied_actual_barcode_eq_empty`,
   `tied_regrading_bottleneck_le_one`, `tied_regrading_actual_barcode_fixture` and
-  `tiedSourceSplit_bottleneck_le_one`.
+  `tiedSourceSplit_bottleneck_le_one`. `PresentationBarcode.eventOrder` sorts rational-height
+  generator and relation occurrences with generators first at ties.
+  `PresentationBarcode.barcodeOutput` returns finite birth-death pairs and essential birth
+  heights from one replayed generic square-matrix reduction, retaining repeated occurrences
+  and omitting zero-length pairs. `barcodeOutputDiagram_eq_ordinaryBarcode` identifies its
+  cast diagram with the ordinary barcode of every support-compatible regraded
+  `MatrixPresentation`.
   The affine-switch arrangement preserves the order, including ties, of presentation
   heights on each cell, where a fixed label-pair `SliceBarcodeTemplate` evaluates to the
   actual ordinary slice barcode. Endpoint labels are supported on generator births and

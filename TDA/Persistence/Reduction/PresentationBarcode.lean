@@ -1,0 +1,126 @@
+import TDA.Persistence.Morse.ReducerDiagram
+import TDA.Persistence.MatrixPresentationBarcode
+import TDA.Persistence.MatrixPresentationLabelRegrade
+import TDA.Persistence.Reduction.PresentationBarcodeEvents
+import Mathlib.Data.Rat.Cast.Order
+
+set_option autoImplicit false
+
+namespace TDA.Persistence.Reduction.PresentationBarcode
+
+open TDA.Persistence.Morse.ReducerDiagram
+
+variable {g r : ℕ} {k : Type*} [Field k] [DecidableEq k]
+
+/- A single general square-matrix pivot extraction is shared by the two output lists. -/
+private def squareMatrixPivotPairs {m : ℕ} (R : Matrix (Fin m) (Fin m) k) :
+    List (Fin m × Fin m) :=
+  (List.finRange m).filterMap fun j =>
+    (columnPivot (R.col j)).map fun i => (i, j)
+
+private def squareMatrixEssentialIndices {m : ℕ} (R : Matrix (Fin m) (Fin m) k) : List (Fin m) :=
+  (List.finRange m).filter fun i =>
+    (columnPivot (R.col i)).isNone &&
+      !(squareMatrixPivotPairs R).any (fun q => q.1 == i)
+
+private def finiteBarsFromReduced (R : Matrix (Fin (g + r)) (Fin (g + r)) k)
+    (hg : Fin g → ℚ) (hr : Fin r → ℚ) : List (ℚ × ℚ) :=
+  (squareMatrixPivotPairs R).filterMap fun q =>
+    match (eventPositionEquiv hg hr).symm q.1,
+        (eventPositionEquiv hg hr).symm q.2 with
+    | .inl j, .inr i =>
+        if hg j < hr i then some (hg j, hr i) else none
+    | _, _ => none
+
+private def essentialBirthsFromReduced (R : Matrix (Fin (g + r)) (Fin (g + r)) k)
+    (hg : Fin g → ℚ) (hr : Fin r → ℚ) : List ℚ :=
+  (squareMatrixEssentialIndices R).filterMap fun p =>
+    match (eventPositionEquiv hg hr).symm p with
+    | .inl j => some (hg j)
+    | .inr _ => none
+
+/-- The finite bars read from the generic square-matrix reducer. -/
+def finiteBars (A : Matrix (Fin r) (Fin g) k)
+    (hg : Fin g → ℚ) (hr : Fin r → ℚ) : List (ℚ × ℚ) :=
+  finiteBarsFromReduced (reduced (blockDifferential A hg hr)) hg hr
+
+/-- Essential generator births read from the generic square-matrix reducer. -/
+def essentialBirths (A : Matrix (Fin r) (Fin g) k)
+    (hg : Fin g → ℚ) (hr : Fin r → ℚ) : List ℚ :=
+  essentialBirthsFromReduced (reduced (blockDifferential A hg hr)) hg hr
+
+theorem finiteBars_eq_pivotPairs (A : Matrix (Fin r) (Fin g) k)
+    (hg : Fin g → ℚ) (hr : Fin r → ℚ) :
+    finiteBars A hg hr =
+      (pivotPairs (blockDifferential A hg hr)).filterMap fun q =>
+        match (eventPositionEquiv hg hr).symm q.1,
+            (eventPositionEquiv hg hr).symm q.2 with
+        | .inl j, .inr i =>
+            if hg j < hr i then some (hg j, hr i) else none
+        | _, _ => none := rfl
+
+theorem essentialBirths_eq_essentialIndices (A : Matrix (Fin r) (Fin g) k)
+    (hg : Fin g → ℚ) (hr : Fin r → ℚ) :
+    essentialBirths A hg hr =
+      (essentialIndices (blockDifferential A hg hr)).filterMap fun p =>
+        match (eventPositionEquiv hg hr).symm p with
+        | .inl j => some (hg j)
+        | .inr _ => none := rfl
+
+/-- The kernel-computable finite and essential barcode output. -/
+def barcodeOutput (A : Matrix (Fin r) (Fin g) k)
+    (hg : Fin g → ℚ) (hr : Fin r → ℚ) : List (ℚ × ℚ) × List ℚ :=
+  let D := blockDifferential A hg hr
+  let R := replay D (matrixReductionTrace D)
+  (finiteBarsFromReduced R hg hr, essentialBirthsFromReduced R hg hr)
+
+theorem barcodeOutput_fst (A : Matrix (Fin r) (Fin g) k)
+    (hg : Fin g → ℚ) (hr : Fin r → ℚ) :
+    (barcodeOutput A hg hr).1 = finiteBars A hg hr := rfl
+
+theorem barcodeOutput_snd (A : Matrix (Fin r) (Fin g) k)
+    (hg : Fin g → ℚ) (hr : Fin r → ℚ) :
+    (barcodeOutput A hg hr).2 = essentialBirths A hg hr := rfl
+
+theorem finiteBars_birth_lt_death (A : Matrix (Fin r) (Fin g) k)
+    (hg : Fin g → ℚ) (hr : Fin r → ℚ)
+    (q : ℚ × ℚ) (hq : q ∈ finiteBars A hg hr) : q.1 < q.2 := by
+  obtain ⟨p, hp, hq⟩ := List.mem_filterMap.mp hq
+  cases he₁ : (eventPositionEquiv hg hr).symm p.1 with
+  | inl j =>
+    cases he₂ : (eventPositionEquiv hg hr).symm p.2 with
+    | inl j' => simp [he₁, he₂] at hq
+    | inr i =>
+      simp only [he₁, he₂] at hq
+      split_ifs at hq with hlt
+      · cases hq
+        exact hlt
+  | inr i => simp [he₁] at hq
+
+theorem barcodeOutput_birth_lt_death (A : Matrix (Fin r) (Fin g) k)
+    (hg : Fin g → ℚ) (hr : Fin r → ℚ)
+    (q : ℚ × ℚ) (hq : q ∈ (barcodeOutput A hg hr).1) : q.1 < q.2 := by
+  rw [barcodeOutput_fst] at hq
+  exact finiteBars_birth_lt_death A hg hr q hq
+
+/-- The real diagram represented by the two executable output lists. -/
+def barcodeOutputDiagram (A : Matrix (Fin r) (Fin g) k)
+    (hg : Fin g → ℚ) (hr : Fin r → ℚ) : Diagram ℝ := by
+  let output := barcodeOutput A hg hr
+  refine
+    { points :=
+        ((Multiset.ofList output.1).map
+            (fun q => ((q.1 : ℝ), ((q.2 : ℝ) : WithTop ℝ)))) +
+          ((Multiset.ofList output.2).map
+            (fun b : ℚ => ((b : ℝ), (⊤ : WithTop ℝ))))
+      offDiagonal := ?_ }
+  · intro p hp
+    rcases Multiset.mem_add.mp hp with hp | hp
+    · obtain ⟨q, hq, rfl⟩ := Multiset.mem_map.mp hp
+      have hlt := barcodeOutput_birth_lt_death A hg hr q (Multiset.mem_coe.mp hq)
+      have hcast : (q.1 : ℝ) < (q.2 : ℝ) := by exact_mod_cast hlt
+      exact ne_of_lt (WithTop.coe_lt_coe.mpr hcast)
+    · obtain ⟨b, _, rfl⟩ := Multiset.mem_map.mp hp
+      simp
+
+end TDA.Persistence.Reduction.PresentationBarcode
