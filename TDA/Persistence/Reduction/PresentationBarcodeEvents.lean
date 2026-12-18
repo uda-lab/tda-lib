@@ -170,17 +170,21 @@ theorem eventPositionEquiv_le_iff (hg : Fin g → ℚ) (hr : Fin r → ℚ)
 
 /-- The event order, listed from the first reducer position to the last. -/
 def eventOrder (hg : Fin g → ℚ) (hr : Fin r → ℚ) : List (Event g r) :=
-  (((List.finRange g).map Sum.inl) ++ ((List.finRange r).map Sum.inr)).insertionSort
-    (fun e f => eventKey hg hr e ≤ eventKey hg hr f)
+  List.ofFn fun p : Fin (g + r) => (eventPositionEquiv hg hr).symm p
+
+/-- The event at each listed position is the inverse image of that reducer position. -/
+theorem eventOrder_get (hg : Fin g → ℚ) (hr : Fin r → ℚ) (p : Fin (g + r)) :
+    (eventOrder hg hr).get ⟨p.val, by simp [eventOrder]⟩ =
+      (eventPositionEquiv hg hr).symm p := by
+  simp [eventOrder]
 
 /-- The event order is nondecreasing by rational height and the stable tie refinement. -/
 theorem eventOrder_sorted (hg : Fin g → ℚ) (hr : Fin r → ℚ) :
     (eventOrder hg hr).Pairwise (fun e f => eventKey hg hr e ≤ eventKey hg hr f) := by
-  have htotal : Std.Total fun e f : Event g r => eventKey hg hr e ≤ eventKey hg hr f :=
-    ⟨fun _ _ => le_total _ _⟩
-  have htrans : IsTrans (Event g r) fun e f => eventKey hg hr e ≤ eventKey hg hr f :=
-    ⟨fun _ _ _ => le_trans⟩
-  exact List.pairwise_insertionSort _ _
+  rw [eventOrder, List.pairwise_ofFn]
+  intro i j hij
+  apply (eventPositionEquiv_le_iff hg hr _ _).mp
+  simpa using (le_of_lt hij)
 
 /-- A generator is placed before a relation at the same rational height. -/
 theorem eventPosition_generator_lt_relation (hg : Fin g → ℚ) (hr : Fin r → ℚ)

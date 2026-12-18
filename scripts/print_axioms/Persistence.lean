@@ -10133,6 +10133,7 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.Reduction.PresentationBarcode.eventPositionEquiv_lt_iff
 #print axioms TDA.Persistence.Reduction.PresentationBarcode.eventPositionEquiv_le_iff
 #print axioms TDA.Persistence.Reduction.PresentationBarcode.eventOrder_sorted
+#print axioms TDA.Persistence.Reduction.PresentationBarcode.eventOrder_get
 #print axioms TDA.Persistence.Reduction.PresentationBarcode.eventPosition_generator_lt_relation
 #print axioms TDA.Persistence.Reduction.PresentationBarcode.blockDifferential_sq_zero
 #print axioms TDA.Persistence.Reduction.PresentationBarcode.blockDifferential_lowersDegree
@@ -10165,6 +10166,7 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.Reduction.PresentationBarcode.duplicated_rows_output
 #print axioms TDA.Persistence.Reduction.PresentationBarcode.duplicated_rows_second_column_zero
 #print axioms TDA.Persistence.Reduction.PresentationBarcode.duplicated_columns_output
+#print axioms TDA.Persistence.Reduction.PresentationBarcode.noninteger_finite_bar_output
 #print axioms TDA.Persistence.Reduction.PresentationBarcode.zero_rectangular_output
 #print axioms TDA.Persistence.Reduction.PresentationBarcode.no_generator_output
 #print axioms TDA.Persistence.Reduction.PresentationBarcode.no_relation_output

@@ -22,4 +22,10 @@ theorem duplicated_columns_output :
     barcodeOutput duplicatedColumns twoBirths oneDeath = ([(0, 1)], [0]) := by
   decide +kernel
 
+/-- A finite bar keeps its exact noninteger rational endpoints. -/
+theorem noninteger_finite_bar_output :
+    barcodeOutput oneRelation oneThirdBirth fiveQuarterDeath =
+      ([(1 / 3, 5 / 4)], []) := by
+  decide +kernel
+
 end TDA.Persistence.Reduction.PresentationBarcode

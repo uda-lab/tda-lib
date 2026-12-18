@@ -1850,7 +1850,8 @@ label.
 
 `TDA.Persistence.Reduction.PresentationBarcode` orders generator and relation
 occurrences by rational height, placing generators first when a generator and a
-relation have the same height. `barcodeOutput` returns finite `(birth, death)`
+relation have the same height. `eventOrder_get` identifies each list entry with
+the inverse of its reducer position. `barcodeOutput` returns finite `(birth, death)`
 pairs and essential birth heights in `List (ℚ × ℚ)` and `List ℚ`; repeated
 occurrences are retained and zero-length finite pairs are omitted. Its diagram
 casts those heights to `ℝ`. For every `MatrixPresentation k P g r` and rational
