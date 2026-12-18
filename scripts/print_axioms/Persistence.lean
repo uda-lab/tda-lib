@@ -10003,8 +10003,8 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.FiniteCostSelection.exists_inf_sup_eq_of_constant_le
 #print axioms TDA.Persistence.TokenDiagramData.finitePart_toDiagram
 #print axioms TDA.Persistence.TokenDiagramData.essentialPart_toDiagram
-#print axioms TDA.Persistence.OccurrenceMatching.cost_eq_finset_sup_tokenCostTerms
-#print axioms TDA.Persistence.TokenDiagramData.bottleneck_eq_iInf_finset_sup_tokenCostTerms
+#print axioms TDA.Persistence.OccurrenceMatching.cost_eq_iSup_tokenCostTerms
+#print axioms TDA.Persistence.TokenDiagramData.bottleneck_eq_iInf_iSup_tokenCostTerms
 #print axioms TDA.Persistence.TokenDiagramData.bottleneck_eq_top_iff_essential_card_ne
 #print axioms TDA.Persistence.TokenDiagramData.exists_attaining_token_matching_iff
 #print axioms TDA.Persistence.TokenDiagramData.exists_fixed_cost_and_matching_on

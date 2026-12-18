@@ -108,7 +108,7 @@ namespace OccurrenceMatching
 
 /-- The matching API's maximum cost is the finite supremum of its endpoint and deletion
 terms. Repeated token values are indexed by their multiset occurrences. -/
-theorem cost_eq_finset_sup_tokenCostTerms
+theorem cost_eq_iSup_tokenCostTerms
     (A : TokenDiagramData P F₁ E₁) (B : TokenDiagramData P F₂ E₂) (p : P)
     (M : OccurrenceMatching A.finiteTokens B.finiteTokens
       A.essentialTokens B.essentialTokens) :
@@ -323,7 +323,7 @@ private theorem bottleneck_eq_presentation_of_tokens
 
 /-- The bottleneck distance between two token diagrams is the finite min--max over
 occurrence matchings of their selected endpoint and deletion costs. -/
-theorem bottleneck_eq_iInf_finset_sup_tokenCostTerms
+theorem bottleneck_eq_iInf_iSup_tokenCostTerms
     (A : TokenDiagramData P F₁ E₁) (B : TokenDiagramData P F₂ E₂) (p : P)
     (hA : A.strictAt p) (hB : B.strictAt p) :
     bottleneck (A.toDiagram p hA) (B.toDiagram p hB) =
@@ -335,7 +335,7 @@ theorem bottleneck_eq_iInf_finset_sup_tokenCostTerms
   unfold presentationBottleneck
   apply iInf_congr
   intro M
-  exact OccurrenceMatching.cost_eq_finset_sup_tokenCostTerms A B p M
+  exact OccurrenceMatching.cost_eq_iSup_tokenCostTerms A B p M
 
 /-- Token diagrams have infinite bottleneck distance exactly when their essential
 occurrence counts differ. -/

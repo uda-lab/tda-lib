@@ -1918,36 +1918,38 @@ corresponding mapped multisets.
 
 `FiniteCostSelection.exists_sup_eq_of_constant_le` and
 `FiniteCostSelection.exists_inf_eq_of_constant_le` select one fixed term for a nonempty finite
-maximum or minimum when all pairwise comparisons are constant on a parameter set. The min--max
-theorem
+maximum or minimum when all pairwise comparisons among members of that finite family are
+constant on a parameter set. The min--max theorem
 `FiniteCostSelection.exists_inf_sup_eq_of_constant_le` also selects one fixed outer and inner
-index for nonempty finite index sets; the selected inner index attains its row maximum throughout
-the set. Ties are allowed. `FiniteCostSelection.sup_empty_eq_zero` and
+index for nonempty finite index sets when comparisons among entries from those sets are constant;
+the selected inner index attains its row maximum throughout the set. Ties are allowed.
+`FiniteCostSelection.sup_empty_eq_zero` and
 `FiniteCostSelection.inf_empty_eq_top` state that the empty finite maximum and minimum are `0`
 and `⊤`, respectively, in `ℝ≥0∞`.
 
 For token diagrams with strictly ordered finite-token heights,
 `TokenCostTerm.baseValue` evaluates endpoint and deletion terms, while
 `TokenCostTerm.weightedValue` applies a nonnegative weight and `TokenCostTerm.selected` records
-whether a matching uses a term. `OccurrenceMatching.cost_eq_finset_sup_tokenCostTerms` expands
-the matching cost as the finite supremum of its selected terms.
-`TokenDiagramData.bottleneck_eq_iInf_finset_sup_tokenCostTerms` identifies the actual library
+whether a matching uses a term. `OccurrenceMatching.cost_eq_iSup_tokenCostTerms` expands the
+matching cost as the finite supremum of its selected terms.
+`TokenDiagramData.bottleneck_eq_iInf_iSup_tokenCostTerms` identifies the actual library
 bottleneck with the minimum over occurrence matchings of the maximum selected cost. The terms
 are matched birth and death differences, half-lifetimes for unmatched finite tokens, and
 differences of matched essential births.
 `TokenDiagramData.exists_attaining_token_matching_iff` characterizes
 when an optimal occurrence matching exists, and
 `TokenDiagramData.bottleneck_eq_top_iff_essential_card_ne` gives `⊤` exactly when the essential
-counts differ.
-Two diagrams with no tokens have bottleneck zero.
+counts differ. The min--max formula evaluates to `0` when all finite and essential token
+multisets are empty.
 
 `TokenDiagramData.exists_fixed_cost_and_matching_on` assumes equal essential occurrence counts,
 strict finite-token heights on the parameter set and a positive weight there. When pairwise
 comparisons of weighted token costs are constant on the set, it returns one occurrence matching
 that attains the bottleneck at every parameter and proves that the value is identically zero or
-equals one fixed unweighted token cost throughout the set. A client can establish its comparison
-premise for affine costs using `AffineSwitch.SameCell.cost_le_iff` after identifying weighted
-token terms with `AffineSwitch.cost` values.
+equals one fixed unweighted token cost selected by that matching. In the fixed-term case, the
+weighted bottleneck equals that term's `TokenCostTerm.weightedValue` at every parameter. A client
+can establish its comparison premise for affine costs using `AffineSwitch.SameCell.cost_le_iff`
+after identifying weighted token terms with `AffineSwitch.cost` values.
 
 ### Positive affine slices
 

@@ -26,9 +26,11 @@ private theorem crossing_costs_select_one_term_on_cell :
     (∃ i : Fin 2, ∀ p ∈ Set.Icc (0 : ℝ) 1,
       Finset.univ.inf (fun j : Fin 2 => crossingCost j p) = crossingCost i p) ∧
       crossingCost 0 2 > crossingCost 1 2 := by
-  have hcmp : ∀ i j p q, p ∈ Set.Icc (0 : ℝ) 1 → q ∈ Set.Icc (0 : ℝ) 1 →
+  have hcmp : ∀ i ∈ (Finset.univ : Finset (Fin 2)),
+      ∀ j ∈ (Finset.univ : Finset (Fin 2)), ∀ p q,
+      p ∈ Set.Icc (0 : ℝ) 1 → q ∈ Set.Icc (0 : ℝ) 1 →
       (crossingCost i p ≤ crossingCost j p ↔ crossingCost i q ≤ crossingCost j q) := by
-    intro i j p q hp hq
+    intro i _hi j _hj p q hp hq
     obtain ⟨hp0, hp1⟩ := crossing_costs_on_unit_interval p hp
     obtain ⟨hq0, hq1⟩ := crossing_costs_on_unit_interval q hq
     have hltp : ENNReal.ofReal p < ENNReal.ofReal (3 - p) := by
@@ -73,6 +75,26 @@ private def noTokens : TokenDiagramData Unit (Fin 0) (Fin 0) where
   birth := fun _ i => Fin.elim0 i
   death := fun _ i => Fin.elim0 i
   essentialBirth := fun _ i => Fin.elim0 i
+
+private def repeatedFiniteTokens : TokenDiagramData Unit (Fin 1) (Fin 0) where
+  finiteTokens := {0, 0}
+  essentialTokens := 0
+  birth := fun _ _ => 1
+  death := fun _ _ => 3
+  essentialBirth := fun _ i => Fin.elim0 i
+
+private theorem repeatedFiniteTokens_strict : repeatedFiniteTokens.strictAt () := by
+  intro x hx
+  simp [repeatedFiniteTokens] at hx
+  subst x
+  simp [repeatedFiniteTokens]
+
+private theorem repeated_finite_token_occurrences_are_retained :
+    finitePart (repeatedFiniteTokens.toDiagram () repeatedFiniteTokens_strict).points =
+      ({(1, 3), (1, 3)} : Multiset (ℝ × ℝ)) := by
+  rw [TokenDiagramData.finitePart_toDiagram repeatedFiniteTokens ()
+    repeatedFiniteTokens_strict]
+  simp [repeatedFiniteTokens]
 
 private theorem one_finite_matching_cost
     (M : OccurrenceMatching oneFiniteToken.finiteTokens noTokens.finiteTokens
@@ -162,7 +184,7 @@ private theorem empty_token_diagrams_have_zero_active_cost :
       TokenCostTerm.baseValue, noTokens])
   obtain ⟨M, hM, hz | hcost⟩ := hresult
   · exact ⟨M, hM, hz⟩
-  · obtain ⟨t, ht⟩ := hcost
+  · obtain ⟨t, _, _, _⟩ := hcost
     cases t with
     | finiteBirth i j =>
       exact Fin.elim0 i.1

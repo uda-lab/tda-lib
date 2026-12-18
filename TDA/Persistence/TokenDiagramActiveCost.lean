@@ -16,7 +16,8 @@ namespace TokenDiagramData
 /-- Suppose both token diagrams have strict finite-token heights on the parameter set, their
 essential occurrence counts agree, the weight is positive there, and weighted token-cost
 comparisons are constant. Then one occurrence matching attains the bottleneck throughout the
-set, and the value is zero or one fixed unweighted token cost. -/
+set, and the value is zero or one fixed unweighted token cost selected by that matching. In the
+fixed-term case the weighted bottleneck is the selected term's weighted value. -/
 theorem exists_fixed_cost_and_matching_on
     (A : TokenDiagramData P F₁ E₁) (B : TokenDiagramData P F₂ E₂) (C : Set P)
     (w : P → NNReal)
@@ -33,9 +34,13 @@ theorem exists_fixed_cost_and_matching_on
         bottleneck (A.toDiagram p (hA p hp)) (B.toDiagram p (hB p hp))) ∧
       ((∀ p (hp : p ∈ C), bottleneck (A.toDiagram p (hA p hp))
         (B.toDiagram p (hB p hp)) = 0) ∨
-       ∃ t : TokenCostTerm A B, ∀ p (hp : p ∈ C),
-         bottleneck (A.toDiagram p (hA p hp)) (B.toDiagram p (hB p hp)) =
-         TokenCostTerm.baseValue A B (some t) p) := by
+       ∃ t : TokenCostTerm A B, TokenCostTerm.selected M t ∧
+         (∀ p (hp : p ∈ C),
+           bottleneck (A.toDiagram p (hA p hp)) (B.toDiagram p (hB p hp)) =
+             TokenCostTerm.baseValue A B (some t) p) ∧
+         ∀ p (hp : p ∈ C),
+           (w p : ℝ≥0∞) * bottleneck (A.toDiagram p (hA p hp))
+             (B.toDiagram p (hB p hp)) = TokenCostTerm.weightedValue A B w (some t) p) := by
   classical
   have hcard' : Fintype.card A.essentialTokens = Fintype.card B.essentialTokens := by
     simpa only [Multiset.card_coe] using hcard
@@ -99,7 +104,7 @@ theorem exists_fixed_cost_and_matching_on
           A.essentialTokens B.essentialTokens)))
       (t := (Finset.univ : Finset (Option (TokenCostTerm A B))))
       (c := fun M t p => TokenCostTerm.matchingValue A B M p t)
-      (fun M N t u p q hp hq => hvalueCmp M N t u p q hp hq)
+      (fun M _ N _ t _ u _ p q hp hq => hvalueCmp M N t u p q hp hq)
       hs ht
   have hrowSup (p : P) (hp : p ∈ C) :
       TokenCostTerm.matchingSup A B M p = TokenCostTerm.matchingValue A B M p t := by
@@ -154,7 +159,7 @@ theorem exists_fixed_cost_and_matching_on
       bottleneck (A.toDiagram p (hA p hp)) (B.toDiagram p (hB p hp)) =
           ⨅ N : OccurrenceMatching A.finiteTokens B.finiteTokens
             A.essentialTokens B.essentialTokens, TokenCostTerm.matchingSup A B N p :=
-        TokenDiagramData.bottleneck_eq_iInf_finset_sup_tokenCostTerms
+        TokenDiagramData.bottleneck_eq_iInf_iSup_tokenCostTerms
           A B p (hA p hp) (hB p hp)
       _ = TokenCostTerm.matchingValue A B M p t := hminsup p hp
   have hmatching (p : P) (hp : p ∈ C) :
@@ -165,7 +170,7 @@ theorem exists_fixed_cost_and_matching_on
       M.cost (A.finiteCoordinates p) (B.finiteCoordinates p)
           (A.essentialCoordinates p) (B.essentialCoordinates p) =
           TokenCostTerm.matchingSup A B M p :=
-        (OccurrenceMatching.cost_eq_finset_sup_tokenCostTerms A B p M)
+        (OccurrenceMatching.cost_eq_iSup_tokenCostTerms A B p M)
       _ = TokenCostTerm.matchingValue A B M p t := hrowSup p hp
       _ = bottleneck (A.toDiagram p (hA p hp)) (B.toDiagram p (hB p hp)) :=
         (hbottleneck p hp).symm
@@ -180,9 +185,19 @@ theorem exists_fixed_cost_and_matching_on
     | some t =>
       by_cases hselected : TokenCostTerm.selected M t
       · right
-        refine ⟨t, ?_⟩
-        intro p hp
-        simpa [TokenCostTerm.matchingValue, hselected] using hbottleneck p hp
+        refine ⟨t, hselected, ?_, ?_⟩
+        · intro p hp
+          simpa [TokenCostTerm.matchingValue, hselected] using hbottleneck p hp
+        · intro p hp
+          have hfixed : bottleneck (A.toDiagram p (hA p hp))
+              (B.toDiagram p (hB p hp)) = TokenCostTerm.baseValue A B (some t) p := by
+            simpa [TokenCostTerm.matchingValue, hselected] using hbottleneck p hp
+          calc
+            (w p : ℝ≥0∞) * bottleneck (A.toDiagram p (hA p hp))
+                (B.toDiagram p (hB p hp)) =
+                (w p : ℝ≥0∞) * TokenCostTerm.baseValue A B (some t) p := by
+              rw [hfixed]
+            _ = TokenCostTerm.weightedValue A B w (some t) p := rfl
       · left
         intro p hp
         simpa [TokenCostTerm.matchingValue, hselected] using hbottleneck p hp
