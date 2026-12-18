@@ -100,7 +100,10 @@ This tests the fixed-push, single-pencil formulation in Bapat et al.,
 [Lemma 4.2](https://arxiv.org/html/2210.12868v3#S4). It does not refute that
 paper's finite-switch-set or finite-maximum results: collecting all ordered
 quadruples and mirrored formulas may retain the needed cuts. The present
-proof explicitly collects both factors and is independently derived.
+proof explicitly collects both factors and is independently derived. The
+regression addresses only the fixed-push, single-pencil claim; the compactified
+finite-candidate slice-matching theorem is checked against the full supremum by
+its fixture theorems.
 
 ## Scope and sources
 

@@ -919,8 +919,9 @@ stability. See [local matching from finite box counts](persistence-measure-match
   this record's **U** rights class, these section and result pointers are contract-based.
   The repository proves matrix regrading continuity from actual real interleavings and the
   one-dimensional barcode isometry. It also proves both signed factors, finite cuts and
-  sign-cell cost-order invariance. The regression addresses only the fixed-push single-pencil
-  claim; neither source's main matching-distance theorem is claimed formalized or refuted.
+  sign-cell cost-order invariance. The compactified finite-candidate slice-matching theorem
+  is checked against the full supremum by its fixture theorems; neither source's main
+  matching-distance theorem is claimed formalized or refuted.
 - **Rights/evidence:** **U**. The Issue text supplies the contract used for this mapping. No
   source prose, figures or code are reproduced.
 

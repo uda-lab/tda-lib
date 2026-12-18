@@ -2139,8 +2139,8 @@ equation `compactSliceCandidateValue_eq_weightedSliceBottleneck` connects the ev
 the actual positive line family. The theorems
 `compactSliceCandidateValue_leftAxis_is_limit_of_weightedSliceBottleneck` and
 `compactSliceCandidateValue_rightAxis_is_limit_of_weightedSliceBottleneck` identify the
-`p = 0` and `p = 1` candidate values as limits of values on positive lines; the axis points
-are not slices.
+`p = 0` and `p = 1` candidate values as limits of values on positive lines when the two
+coefficient-cokernel finranks agree; the axis points are not slices.
 
 `f2SharedRelation_sliceMatchingDistance_eq_half` and
 `f2SharedRelation_candidateMaximum_eq_half` verify the full supremum and finite maximum for
