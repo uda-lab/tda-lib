@@ -502,9 +502,10 @@ cross-version compatibility promise.
   with the supremum over the closed cutoff box; unequal counts give `⊤` on the open strip.
   `bottleneck_affine_map` proves the common positive affine transformation law, including common
   translation. The grade-radius cutoff and `compactSliceChartValue_shear_clamp` preserve values
-  on both shear tails; the no-grade cutoff is one. The checked F₂ fixture has value `1/2` at its
-  centre, zero on both axes and zero positive boundary limits. The single-deletion boundary
-  fixture has value one on both closed axes and positive limits one. The no-grade, unequal-tail,
+  on both shear tails; the no-grade cutoff is one. The checked F₂ fixture has value `1/2` at
+  `(1/2, 0)`, zero at `(0, 0)` and `(1, 0)`, and zero positive-slope limits along `q = 0`.
+  The single-deletion fixture has value one at `(0, 0)`; the coordinate-swapped fixture has
+  value one at `(1, 0)`, with positive-slope limits one along `q = 0`. The no-grade, unequal-tail,
   and upper and lower tail-shear fixtures exercise the degenerate cases.
   The chart definitions include `CompactSliceParameter`, `compactSliceParameterOfOpen`,
   `compactSliceHeightOrderHom`, `compactSliceRegrade`, and `compactChartAffineOrderIso`,

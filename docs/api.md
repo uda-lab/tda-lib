@@ -2069,8 +2069,9 @@ fiber finranks are zero
 `f2SharedRelation_rightAxisFiber_finrank_zero`), the ordinary barcodes are empty
 (`f2SharedRelation_leftAxisBarcode_empty` and
 `f2SharedRelation_rightAxisBarcode_empty`), and the chart values are zero
-(`f2SharedRelation_leftAxisValue` and `f2SharedRelation_rightAxisValue`). The
-positive-slope limits are zero at both axes by
+(`f2SharedRelation_leftAxisValue` at `(p,q) = (0,0)` and
+`f2SharedRelation_rightAxisValue` at `(p,q) = (1,0)`). The positive-slope limits
+along `q = 0` are zero at both axes by
 `f2SharedRelation_leftBoundaryApproach` and
 `f2SharedRelation_rightBoundaryApproach`.
 
@@ -2086,9 +2087,11 @@ axis regradings. The left and right axis fiber finranks are one
 (`boundaryDeletion_leftAxisFiber_finrank_one` and
 `boundaryDeletion_rightAxisFiber_finrank_one`), and their interval barcodes are
 `boundaryDeletion_leftAxisBarcode` and `boundaryDeletion_rightAxisBarcode`.
-`boundaryDeletion_leftAxisValue` and `boundaryDeletion_rightAxisValue` give value
-one on the respective axes; `boundaryDeletion_leftBoundaryApproach` and
-`boundaryDeletion_rightBoundaryApproach` prove the positive-slope limits are one.
+`boundaryDeletion_leftAxisValue` gives value one at `(p,q) = (0,0)`, and
+`boundaryDeletion_rightAxisValue` gives value one at `(p,q) = (1,0)` for the swapped
+presentation. `boundaryDeletion_leftBoundaryApproach` and
+`boundaryDeletion_rightBoundaryApproach` prove the positive-slope limits along `q = 0`
+are one.
 
 `compactSliceNoGradePresentation` has zero chart value against itself at every
 parameter (`compactSliceNoGradeValue`) and cutoff one
