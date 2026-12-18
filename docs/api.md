@@ -1924,6 +1924,19 @@ obtained when that factor is omitted.
 `MatrixPresentationSliceActiveCostExamples.ordinaryBarcode_transport_addRight_one` applies the
 transport theorem to translation by one.
 
+### Rational-height executable barcodes
+
+`TDA.Persistence.Reduction.PresentationBarcode` orders generator and relation
+occurrences by rational height, placing generators first when a generator and a
+relation have the same height. `eventOrder_get` identifies each list entry with
+the inverse of its reducer position. `barcodeOutput` returns finite `(birth, death)`
+pairs and essential birth heights in `List (ℚ × ℚ)` and `List ℚ`; repeated
+occurrences are retained and zero-length finite pairs are omitted. Its diagram
+casts those heights to `ℝ`. For every `MatrixPresentation k P g r` and rational
+height assignments satisfying the coefficient-support condition,
+`barcodeOutputDiagram_eq_ordinaryBarcode` identifies that diagram with the actual
+ordinary barcode after `regradeLabels`.
+
 ### Finite token diagrams and active bottleneck costs
 
 `TokenDiagramData` represents finite and essential tokens by multisets with parameter-dependent
