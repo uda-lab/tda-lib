@@ -493,6 +493,70 @@ cross-version compatibility promise.
   or nonemptiness assumptions. The translated-edge, peak-path, disconnected and empty fixtures
   give exact values or bounds for the corresponding cases.
 
+- The compact chart regrades each fixed finite matrix presentation by
+  `compactSliceHeight` on the closed slope interval and all real shears. `compactSliceChartValue`
+  is the inverse-normalized bottleneck of the two actual ordinary barcodes. On the open slope
+  interval it equals the actual weighted slice bottleneck, and
+  `sliceMatchingDistance_eq_compactChart_open_sup` accounts for every normalized positive line.
+  Equal essential counts give finite continuous chart values and identify the matching distance
+  with the supremum over the closed cutoff box; unequal counts give `⊤` on the open strip.
+  `bottleneck_affine_map` proves the common positive affine transformation law, including common
+  translation. The grade-radius cutoff and `compactSliceChartValue_shear_clamp` preserve values
+  on both shear tails; the no-grade cutoff is one. The checked F₂ fixture has value `1/2` at
+  `(1/2, 0)`, zero at `(0, 0)` and `(1, 0)`, and zero positive-slope limits along `q = 0`.
+  The single-deletion fixture has value one at `(0, 0)`; the coordinate-swapped fixture has
+  value one at `(1, 0)`, with positive-slope limits one along `q = 0`. The no-grade, unequal-tail,
+  and upper and lower tail-shear fixtures exercise the degenerate cases.
+  The chart definitions include `CompactSliceParameter`, `compactSliceParameterOfOpen`,
+  `compactSliceHeightOrderHom`, `compactSliceRegrade`, and `compactChartAffineOrderIso`,
+  together with `compactSlicePresentationGradeRadius`, `compactSliceGradeRadius`,
+  `compactSliceShearBound` and `compactSliceClamp`. The F₂ data are
+  `f2ZeroPresentation`, `f2SharedRelationPresentation`, `f2CenterParameter`,
+  `f2CenterPresentation`, `f2CenterIntervalDiagram`,
+  `f2SharedRelation_leftAxisPresentation` and
+  `f2SharedRelation_rightAxisPresentation`. The boundary and degenerate data are
+  `boundaryZeroPresentation`, `boundaryDeletionPresentation`,
+  `boundaryDeletionSwappedPresentation`, `boundaryDeletionIntervalDiagram`,
+  `boundaryDeletionLeftPresentation`, `boundaryDeletionRightPresentation`,
+  `compactSliceNoGradePresentation` and `compactSliceUnequalTailPresentation`.
+  The exported theorem declarations are `compactChartFromPlane_toPlane`,
+  `compactChartToPlane_fromPlane`, `compactSliceNormalization_ge_half`,
+  `compactSliceHeight_monotone`, `bottleneck_affine_map`,
+  `NormalizedAffineLine.exists_slopeIntercept`,
+  `compactSliceChartValue_eq_weightedSliceBottleneck`,
+  `sliceMatchingDistance_eq_slopeIntercept_sup`,
+  `sliceMatchingDistance_eq_compactChart_open_sup`,
+  `compactSliceChartValue_ne_top_of_cokernel_finrank_eq`,
+  `compactSliceChartValue_continuous_of_cokernel_finrank_eq`,
+  `compactSliceChartValue_eq_top_of_cokernel_finrank_ne`,
+  `compactSliceChartValue_eq_of_upper_shear`,
+  `compactSliceChartValue_eq_of_lower_shear`, `compactSliceChartValue_shear_clamp`,
+  `compactSliceShearBound_eq_one_of_no_grades`, and
+  `sliceMatchingDistance_eq_compactBox_sup`.
+  The F₂ fixture declarations are `f2SharedRelation_coefficientMap_surjective`,
+  `f2SharedRelation_coefficientCokernel_finrank`, `f2SharedRelation_tiedAtCenter`,
+  `f2SharedRelation_centerFiberFinrank`, `f2SharedRelation_centerBarcode`,
+  `f2SharedRelation_centerValue`, `f2SharedRelation_leftAxisFiber_finrank_zero`,
+  `f2SharedRelation_rightAxisFiber_finrank_zero`,
+  `f2SharedRelation_leftAxisBarcode_empty`, `f2SharedRelation_rightAxisBarcode_empty`,
+  `f2SharedRelation_leftAxisValue`, `f2SharedRelation_rightAxisValue`,
+  `f2SharedRelation_leftBoundaryApproach`, and
+  `f2SharedRelation_rightBoundaryApproach`.
+  The boundary and degenerate fixture declarations are
+  `boundaryZero_coefficientCokernel_finrank`,
+  `boundaryDeletion_coefficientMap_surjective`,
+  `boundaryDeletion_coefficientCokernel_finrank`,
+  `boundaryDeletionSwapped_coefficientCokernel_finrank`,
+  `boundaryDeletion_leftAxisFiber_finrank_one`,
+  `boundaryDeletion_rightAxisFiber_finrank_one`, `boundaryDeletion_leftAxisBarcode`,
+  `boundaryDeletion_rightAxisBarcode`, `boundaryDeletion_leftAxisValue`,
+  `boundaryDeletion_rightAxisValue`, `boundaryDeletion_leftBoundaryApproach`,
+  `boundaryDeletion_rightBoundaryApproach`,
+  `compactSliceNoGrade_coefficientCokernel_finrank`,
+  `compactSliceUnequalTail_coefficientCokernel_finrank`, `compactSliceNoGradeValue`,
+  `compactSliceNoGradeShearBound`, `compactSliceUnequalTailValue`,
+  `compactSliceF2UpperTailShear`, and `compactSliceF2LowerTailShear`.
+
 ## v0.6.0
 
 Published 2026-12-12. [Release notes](https://github.com/uda-lab/tda-lib/releases/tag/v0.6.0)

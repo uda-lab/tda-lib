@@ -2005,6 +2005,103 @@ The resulting extended pseudometric is invariant under natural isomorphism
 and is bounded by coordinate interleaving distance. See
 [affine slice matching distance](math/affine-slice-matching.md).
 
+### Compact chart for slice matching
+
+For finite matrix presentations over an arbitrary field with grades in `Fin 2 → ℝ`,
+`compactChartToPlane (m, c) = (m / (1 + m), c / (1 + m))` and
+`compactChartFromPlane (p, q) = (p / (1 - p), q / (1 - p))`. The inverse laws are
+`compactChartFromPlane_toPlane` for `0 < m` and `compactChartToPlane_fromPlane` for
+`0 < p < 1`. `CompactSliceParameter` is the closed interval `[0,1]`, and
+`compactSliceParameterOfOpen` embeds its open interval.
+
+`compactSliceHeight z p q = max (p * z 0) ((1 - p) * z 1 - q)` is monotone in `z`
+for every `p : CompactSliceParameter` and `q : ℝ`, by `compactSliceHeight_monotone`.
+`compactSliceNormalization p = max p (1 - p)` is at least one half on the closed
+interval (`compactSliceNormalization_ge_half`). `compactSliceHeightOrderHom` and
+`compactSliceRegrade` regrade the fixed matrix presentation for every closed-strip
+parameter and every shear. `compactSliceChartValue` is the inverse normalization
+times the bottleneck of the two regraded ordinary barcodes; its axis values are
+closed-strip candidates and are not defined as slices.
+
+`compactChartAffineOrderIso` is a positive affine order isomorphism, and
+`bottleneck_affine_map` proves that mapping both diagrams by the same positive
+affine map scales their bottleneck by its positive factor. This includes common
+translation invariance. `NormalizedAffineLine.exists_slopeIntercept` represents
+every normalized affine line in two coordinates by a positive slope and intercept.
+For each `p ∈ Set.Ioo 0 1`, `compactSliceChartValue_eq_weightedSliceBottleneck`
+identifies the closed-chart value with the actual weighted slice bottleneck at
+`m = p / (1 - p)` and `c = q / (1 - p)`. The supremum identities
+`sliceMatchingDistance_eq_slopeIntercept_sup` and
+`sliceMatchingDistance_eq_compactChart_open_sup` account for every normalized line.
+
+When the two coefficient cokernels have equal finrank,
+`compactSliceChartValue_ne_top_of_cokernel_finrank_eq` gives a finite value at
+every closed-strip point, and `compactSliceChartValue_continuous_of_cokernel_finrank_eq`
+proves continuity on the full closed strip. If the finranks differ,
+`compactSliceChartValue_eq_top_of_cokernel_finrank_ne` gives value `⊤` for every
+open-strip slope and every shear.
+
+`compactSlicePresentationGradeRadius` is the largest absolute grade coordinate of
+one presentation, and `compactSliceGradeRadius` takes the maximum for a pair.
+`compactSliceShearBound` is one plus that radius, and `compactSliceClamp` clips a
+shear to the resulting closed interval. `compactSliceChartValue_eq_of_upper_shear`
+and `compactSliceChartValue_eq_of_lower_shear` prove invariance when both shears
+are at or beyond the positive or negative grade radius. Consequently,
+`compactSliceChartValue_shear_clamp` preserves the value for every shear, and
+`compactSliceShearBound_eq_one_of_no_grades` gives cutoff one when both presentations
+have no generators or relations. For equal coefficient-cokernel finranks,
+`sliceMatchingDistance_eq_compactBox_sup` identifies `sliceMatchingDistance` with
+the supremum of `compactSliceChartValue` over `[0,1] × [-B,B]`.
+
+The exact F₂ fixture is `f2ZeroPresentation` against
+`f2SharedRelationPresentation`. Its coefficient map is surjective
+(`f2SharedRelation_coefficientMap_surjective`), its coefficient cokernel has finrank
+zero (`f2SharedRelation_coefficientCokernel_finrank`), and its relation heights tie
+at the chart centre (`f2SharedRelation_tiedAtCenter`). The centre fiber and barcode
+are recorded by `f2SharedRelation_centerFiberFinrank` and
+`f2SharedRelation_centerBarcode`; `f2SharedRelation_centerValue` gives chart value
+one half there. `f2CenterParameter`, `f2CenterPresentation` and
+`f2CenterIntervalDiagram` name the corresponding centre data. On the two axes,
+`f2SharedRelation_leftAxisPresentation` and
+`f2SharedRelation_rightAxisPresentation` are the fixed-matrix regradings. Their
+fiber finranks are zero
+(`f2SharedRelation_leftAxisFiber_finrank_zero` and
+`f2SharedRelation_rightAxisFiber_finrank_zero`), the ordinary barcodes are empty
+(`f2SharedRelation_leftAxisBarcode_empty` and
+`f2SharedRelation_rightAxisBarcode_empty`), and the chart values are zero
+(`f2SharedRelation_leftAxisValue` at `(p,q) = (0,0)` and
+`f2SharedRelation_rightAxisValue` at `(p,q) = (1,0)`). The positive-slope limits
+along `q = 0` are zero at both axes by
+`f2SharedRelation_leftBoundaryApproach` and
+`f2SharedRelation_rightBoundaryApproach`.
+
+`boundaryZeroPresentation` and `boundaryDeletionPresentation` encode the generator
+at `(0,0)` and relation at `(0,2)`; `boundaryDeletionSwappedPresentation` swaps the
+coordinates. `boundaryDeletion_coefficientMap_surjective`,
+`boundaryDeletion_coefficientCokernel_finrank`,
+`boundaryDeletionSwapped_coefficientCokernel_finrank`, and
+`boundaryZero_coefficientCokernel_finrank` record their essential counts. The
+`boundaryDeletionIntervalDiagram` is the finite interval diagram, and
+`boundaryDeletionLeftPresentation` and `boundaryDeletionRightPresentation` are the
+axis regradings. The left and right axis fiber finranks are one
+(`boundaryDeletion_leftAxisFiber_finrank_one` and
+`boundaryDeletion_rightAxisFiber_finrank_one`), and their interval barcodes are
+`boundaryDeletion_leftAxisBarcode` and `boundaryDeletion_rightAxisBarcode`.
+`boundaryDeletion_leftAxisValue` gives value one at `(p,q) = (0,0)`, and
+`boundaryDeletion_rightAxisValue` gives value one at `(p,q) = (1,0)` for the swapped
+presentation. `boundaryDeletion_leftBoundaryApproach` and
+`boundaryDeletion_rightBoundaryApproach` prove the positive-slope limits along `q = 0`
+are one.
+
+`compactSliceNoGradePresentation` has zero chart value against itself at every
+parameter (`compactSliceNoGradeValue`) and cutoff one
+(`compactSliceNoGradeShearBound`). `compactSliceUnequalTailPresentation` has one
+essential generator, certified by `compactSliceUnequalTail_coefficientCokernel_finrank`,
+while `compactSliceNoGrade_coefficientCokernel_finrank` records the zero count;
+`compactSliceUnequalTailValue` gives `⊤` on the open strip. The two F₂ tail fixtures
+`compactSliceF2UpperTailShear` and `compactSliceF2LowerTailShear` apply the cutoff
+to shears `3` and `-3` at the centre.
+
 ### Finite presentations of categorical colimits
 
 `GradedFree.FinitelyPresented` remains the existence of a finite graded-free

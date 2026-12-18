@@ -10037,3 +10037,57 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.AffineRatioArrangement.lineWalk_bound
 #print axioms TDA.Persistence.AffineRatioArrangement.exists_candidate_dominating
 #print axioms TDA.Persistence.AffineRatioArrangement.sSup_on_box_eq_candidate_sup
+
+-- Compact chart, closed-strip continuity, and shear cutoff for slice matching.
+#print axioms TDA.Persistence.compactChartFromPlane_toPlane
+#print axioms TDA.Persistence.compactChartToPlane_fromPlane
+#print axioms TDA.Persistence.compactSliceNormalization_ge_half
+#print axioms TDA.Persistence.compactSliceHeight_monotone
+#print axioms TDA.Persistence.bottleneck_affine_map
+#print axioms TDA.Persistence.NormalizedAffineLine.exists_slopeIntercept
+#print axioms TDA.Persistence.compactSliceChartValue_eq_weightedSliceBottleneck
+#print axioms TDA.Persistence.sliceMatchingDistance_eq_slopeIntercept_sup
+#print axioms TDA.Persistence.sliceMatchingDistance_eq_compactChart_open_sup
+#print axioms TDA.Persistence.compactSliceChartValue_ne_top_of_cokernel_finrank_eq
+#print axioms TDA.Persistence.compactSliceChartValue_continuous_of_cokernel_finrank_eq
+#print axioms TDA.Persistence.compactSliceChartValue_eq_top_of_cokernel_finrank_ne
+#print axioms TDA.Persistence.compactSliceChartValue_eq_of_upper_shear
+#print axioms TDA.Persistence.compactSliceChartValue_eq_of_lower_shear
+#print axioms TDA.Persistence.compactSliceChartValue_shear_clamp
+#print axioms TDA.Persistence.compactSliceShearBound_eq_one_of_no_grades
+#print axioms TDA.Persistence.sliceMatchingDistance_eq_compactBox_sup
+
+-- Actual F₂ and boundary deletion values on the compact chart.
+#print axioms TDA.Persistence.f2SharedRelation_coefficientMap_surjective
+#print axioms TDA.Persistence.f2SharedRelation_coefficientCokernel_finrank
+#print axioms TDA.Persistence.f2SharedRelation_tiedAtCenter
+#print axioms TDA.Persistence.f2SharedRelation_centerFiberFinrank
+#print axioms TDA.Persistence.f2SharedRelation_centerBarcode
+#print axioms TDA.Persistence.f2SharedRelation_centerValue
+#print axioms TDA.Persistence.f2SharedRelation_leftAxisFiber_finrank_zero
+#print axioms TDA.Persistence.f2SharedRelation_rightAxisFiber_finrank_zero
+#print axioms TDA.Persistence.f2SharedRelation_leftAxisBarcode_empty
+#print axioms TDA.Persistence.f2SharedRelation_rightAxisBarcode_empty
+#print axioms TDA.Persistence.f2SharedRelation_leftAxisValue
+#print axioms TDA.Persistence.f2SharedRelation_rightAxisValue
+#print axioms TDA.Persistence.f2SharedRelation_leftBoundaryApproach
+#print axioms TDA.Persistence.f2SharedRelation_rightBoundaryApproach
+#print axioms TDA.Persistence.boundaryZero_coefficientCokernel_finrank
+#print axioms TDA.Persistence.boundaryDeletion_coefficientMap_surjective
+#print axioms TDA.Persistence.boundaryDeletion_coefficientCokernel_finrank
+#print axioms TDA.Persistence.boundaryDeletionSwapped_coefficientCokernel_finrank
+#print axioms TDA.Persistence.boundaryDeletion_leftAxisFiber_finrank_one
+#print axioms TDA.Persistence.boundaryDeletion_rightAxisFiber_finrank_one
+#print axioms TDA.Persistence.boundaryDeletion_leftAxisBarcode
+#print axioms TDA.Persistence.boundaryDeletion_rightAxisBarcode
+#print axioms TDA.Persistence.boundaryDeletion_leftAxisValue
+#print axioms TDA.Persistence.boundaryDeletion_rightAxisValue
+#print axioms TDA.Persistence.boundaryDeletion_leftBoundaryApproach
+#print axioms TDA.Persistence.boundaryDeletion_rightBoundaryApproach
+#print axioms TDA.Persistence.compactSliceNoGrade_coefficientCokernel_finrank
+#print axioms TDA.Persistence.compactSliceUnequalTail_coefficientCokernel_finrank
+#print axioms TDA.Persistence.compactSliceNoGradeValue
+#print axioms TDA.Persistence.compactSliceNoGradeShearBound
+#print axioms TDA.Persistence.compactSliceUnequalTailValue
+#print axioms TDA.Persistence.compactSliceF2UpperTailShear
+#print axioms TDA.Persistence.compactSliceF2LowerTailShear
