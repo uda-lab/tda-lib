@@ -9909,7 +9909,6 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.QTameInfExamples.unequalEssentialCounts_realInterleavingDistance_top
 #print axioms TDA.Persistence.QTameZeroExamples.endpointDecoration_qTame_isometry
 #print axioms TDA.Persistence.QTameZeroExamples.endpointDecoration_no_zero_interleaving
-
 #print axioms TDA.Persistence.MatrixPresentation.relationVector_apply
 #print axioms TDA.Persistence.MatrixPresentation.toPresentation_generators
 #print axioms TDA.Persistence.MatrixPresentation.toPresentation_relations
@@ -9949,7 +9948,6 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.MatrixPresentationRegradingExamples.tied_regrading_bottleneck_le_one
 #print axioms TDA.Persistence.MatrixPresentationRegradingExamples.tied_regrading_actual_barcode_fixture
 #print axioms TDA.Persistence.MatrixPresentationTieSplitExamples.tiedSourceSplit_bottleneck_le_one
-
 -- Presentation endpoint labels, affine sign cells and fixed slice templates.
 #print axioms TDA.Persistence.AffineSwitch.SameCell.sign_push_sub_eq
 namespace TDA.Persistence.MatrixPresentation.Internal
@@ -10010,3 +10008,10 @@ namespace TDA.Persistence.MatrixPresentationSliceEssentialExamples
 #print axioms equalEssentialCounts_are_one
 #print axioms unequalEssentialCounts_force_top
 end TDA.Persistence.MatrixPresentationSliceEssentialExamples
+
+#print axioms TDA.Persistence.Reduction.facePrefixModuleOrderFreeCrossUniverse
+#print axioms TDA.Persistence.Reduction.facePrefixModuleOrderFreeCrossUniverse_obj
+#print axioms TDA.Persistence.Reduction.facePrefixModuleOrderFreeCrossUniverse_map
+#print axioms TDA.Persistence.Reduction.facePivotBarcodeOrderFreeCrossUniverse
+#print axioms TDA.Persistence.Reduction.nonempty_facePrefixModuleOrderFreeCrossUniverseIsoPivotBarcodeOrderFree
+#print axioms TDA.Persistence.Reduction.facePivotBarcodeOrderFreeCrossUniverse_eq_facePivotBarcodeOrderFree
