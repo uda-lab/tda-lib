@@ -10015,3 +10015,25 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.MatrixPresentation.weightedSliceBottleneck_active_cost_on_cell
 #print axioms TDA.Persistence.MatrixPresentationSliceActiveCostExamples.activeDeletion_keeps_half_length
 #print axioms TDA.Persistence.MatrixPresentationSliceActiveCostExamples.ordinaryBarcode_transport_addRight_one
+
+-- Finite affine ratio arrangements on a closed box.
+#print axioms TDA.Persistence.AffineRatioArrangement.AffineForm.eval_interpolate
+#print axioms TDA.Persistence.AffineRatioArrangement.Box.contains_interpolate
+#print axioms TDA.Persistence.AffineRatioArrangement.Box.center_mem_openContains
+#print axioms TDA.Persistence.AffineRatioArrangement.affineQuotient_monotoneOn
+#print axioms TDA.Persistence.AffineRatioArrangement.affineQuotient_antitoneOn
+#print axioms TDA.Persistence.AffineRatioArrangement.abs_affineQuotient_le_max_endpoints
+#print axioms TDA.Persistence.AffineRatioArrangement.sign_interpolate
+#print axioms TDA.Persistence.AffineRatioArrangement.interpolate_openBox
+#print axioms TDA.Persistence.AffineRatioArrangement.interpolate_openBox_and_sign
+#print axioms TDA.Persistence.AffineRatioArrangement.closure_formula
+#print axioms TDA.Persistence.AffineRatioArrangement.openCell_formula_extends_to_closed_compatible
+#print axioms TDA.Persistence.AffineRatioArrangement.inwardPush
+#print axioms TDA.Persistence.AffineRatioArrangement.weaklyCompatible_pushSign
+#print axioms TDA.Persistence.AffineRatioArrangement.intersectionPoint_on_both_forms
+#print axioms TDA.Persistence.AffineRatioArrangement.mem_candidatePoints_iff
+#print axioms TDA.Persistence.AffineRatioArrangement.candidatePoints_nonempty
+#print axioms TDA.Persistence.AffineRatioArrangement.AffineForm.eval_linePoint
+#print axioms TDA.Persistence.AffineRatioArrangement.lineWalk_bound
+#print axioms TDA.Persistence.AffineRatioArrangement.exists_candidate_dominating
+#print axioms TDA.Persistence.AffineRatioArrangement.sSup_on_box_eq_candidate_sup

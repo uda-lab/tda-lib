@@ -8,6 +8,23 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `TDA.Persistence.AffineRatioArrangement` models finite families of affine cuts on a
+  nondegenerate closed box. For a continuous function with an absolute-affine over
+  positive-affine formula on each open sign class, `openCell_formula_extends_to_closed_compatible`
+  extends that formula to the compatible closed cell, including the box faces.
+  `lineWalk_bound` bounds each value by values at transverse cut intersections;
+  `Box.candidatePoints` is the finite set of box-contained Cramer intersections of
+  pairs with independent linear parts. `exists_candidate_dominating` and
+  `sSup_on_box_eq_candidate_sup` give the pointwise bound and maximum formula. The
+  exported helper theorems include `AffineForm.eval_interpolate`,
+  `AffineForm.eval_linePoint`, `Box.contains_interpolate`, `Box.center_mem_openContains`,
+  `affineQuotient_monotoneOn`, `affineQuotient_antitoneOn`,
+  `abs_affineQuotient_le_max_endpoints`, `sign_interpolate`, `interpolate_openBox`,
+  `interpolate_openBox_and_sign`, `closure_formula`, `inwardPush`,
+  `weaklyCompatible_pushSign`, `intersectionPoint_on_both_forms`, `mem_candidatePoints_iff` and
+  `candidatePoints_nonempty`. Zero, repeated, parallel, concurrent and repeated-side
+  cuts are allowed.
+
 - `facePrefixModuleOrderFreeCrossUniverse`, its
   `facePrefixModuleOrderFreeCrossUniverse_obj` and
   `facePrefixModuleOrderFreeCrossUniverse_map` theorems, and

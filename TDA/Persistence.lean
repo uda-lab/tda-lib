@@ -3,6 +3,7 @@ import TDA.Persistence.Basic
 import TDA.Persistence.EndpointCostSign
 import TDA.Persistence.AffineSwitchArrangement
 import TDA.Persistence.AffineSwitchPushOrder
+import TDA.Persistence.AffineRatioArrangementDomination
 import TDA.Persistence.DecoratedMeasureCuts
 import TDA.Persistence.DecoratedCutEndpoints
 import TDA.Persistence.DecoratedRectangleCells

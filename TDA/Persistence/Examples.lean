@@ -285,3 +285,4 @@ import TDA.Persistence.QTameInfExamples
 import TDA.Persistence.QTameZeroExamples
 import TDA.Persistence.QTameExamples
 import TDA.Persistence.LeftBoundedQTameIsometryPublicImportExamples
+import TDA.Persistence.AffineRatioArrangementExamples
