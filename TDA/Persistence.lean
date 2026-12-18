@@ -549,3 +549,7 @@ import TDA.Persistence.TokenDiagram
 import TDA.Persistence.TokenDiagramBottleneck
 import TDA.Persistence.TokenDiagramActiveCost
 import TDA.Persistence.TokenDiagramActiveCostExamples
+import TDA.Persistence.AffineSwitchSameCellMonotone
+import TDA.Persistence.MatrixPresentationOrdinaryBarcodeTransport
+import TDA.Persistence.MatrixPresentationSliceActiveCost
+import TDA.Persistence.MatrixPresentationSliceActiveCostExamples
