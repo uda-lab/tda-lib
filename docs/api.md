@@ -11406,6 +11406,30 @@ nonzero `H₁` class survives in the sparse complex and maps nontrivially to the
 relaxed complex. The sparse complex retains faces from earlier scales through its union;
 the deletion claim concerns the closed active complex at scale one.
 
+## Finite affine ratio arrangements
+
+`TDA.Persistence.AffineRatioArrangement` represents affine forms on the plane and a
+nondegenerate closed box containing all four side forms. `HasOpenCellFormula` assumes
+continuity on the closed box, a positive denominator on each weakly compatible closed
+cell, and the absolute-affine over affine formula only on the corresponding open cell.
+`openCell_formula_extends_to_closed_compatible` extends that formula to the whole
+compatible closed cell, including box faces. `affineQuotient_monotoneOn`,
+`affineQuotient_antitoneOn` and `abs_affineQuotient_le_max_endpoints` give the
+one-dimensional quotient bound used by `lineWalk_bound`. `Box.candidatePoints` is the
+explicit finite set of box-contained Cramer intersections of pairs whose linear parts
+are independent; it is nonempty because the box sides meet at corners.
+`exists_candidate_dominating` bounds every value on the closed box by a candidate value,
+and `sSup_on_box_eq_candidate_sup` identifies the supremum with the maximum over that
+finite set. The construction allows zero, repeated, parallel, concurrent and side forms.
+The helper theorems include `AffineForm.eval_interpolate`,
+`AffineForm.eval_linePoint`, `Box.contains_interpolate`, `Box.center_mem_openContains`,
+`sign_interpolate`, `interpolate_openBox`, `interpolate_openBox_and_sign`,
+`closure_formula`, `inwardPush`, `weaklyCompatible_pushSign`, `intersectionPoint_on_both_forms`,
+`mem_candidatePoints_iff` and `candidatePoints_nonempty`.
+`TDA.Persistence.AffineRatioArrangementExamples` applies these results to a side-only
+corner maximum, a diagonal with different formulas on its two sides, concurrent and
+degenerate cuts, and a maximum attained on a box side.
+
 ## Finite affine endpoint-cost arrangement
 
 `TDA.Persistence.EndpointCostSign` proves the two-factor sign identity for
