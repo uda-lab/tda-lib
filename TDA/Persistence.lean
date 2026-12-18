@@ -544,3 +544,8 @@ import TDA.Persistence.LeftBoundedPfdInterleavingExamples
 import TDA.Persistence.ScalarSingletonRank
 import TDA.Persistence.ScalarWholeLineRank
 import TDA.Persistence.LeftBoundedQTameIsometry
+import TDA.Persistence.FiniteCostSelection
+import TDA.Persistence.TokenDiagram
+import TDA.Persistence.TokenDiagramBottleneck
+import TDA.Persistence.TokenDiagramActiveCost
+import TDA.Persistence.TokenDiagramActiveCostExamples
