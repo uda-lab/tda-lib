@@ -720,3 +720,7 @@ import TDA
 #print axioms TDA.Simplicial.contiguous_iff_faceImage_union
 #print axioms TDA.Simplicial.VertexMap.ofFaceImage
 #print axioms TDA.Simplicial.simplexOn_mono
+#print axioms TDA.Simplicial.simplicialComplexULift
+#print axioms TDA.Simplicial.simplicialComplexULift_mono
+#print axioms TDA.Simplicial.simplicialHomologyOrderFreeULiftIso
+#print axioms TDA.Simplicial.simplicialHomologyOrderFreeULiftIso_naturality
