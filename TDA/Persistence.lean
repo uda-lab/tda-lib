@@ -577,3 +577,9 @@ import TDA.Persistence.CompactSliceChartBoundaryExamples
 import TDA.Persistence.CompactSliceChartDegenerateData
 import TDA.Persistence.CompactSliceChartDegenerateValue
 import TDA.Persistence.CompactSliceChartDegenerateExamples
+import TDA.Persistence.CompactSliceCandidateArrangement
+import TDA.Persistence.CompactSliceCandidateValue
+import TDA.Persistence.CompactSliceCandidateCellFormula
+import TDA.Persistence.CompactSliceCandidateSemantics
+import TDA.Persistence.CompactSliceCandidateFixtureBounds
+import TDA.Persistence.CompactSliceCandidateExamples

@@ -2102,6 +2102,55 @@ while `compactSliceNoGrade_coefficientCokernel_finrank` records the zero count;
 `compactSliceF2UpperTailShear` and `compactSliceF2LowerTailShear` apply the cutoff
 to shears `3` and `-3` at the centre.
 
+### Finite candidates for the matching distance
+
+`compactSliceCandidateBox` is the closed chart rectangle `[0,1] × [-B,B]`.
+`compactSliceCandidateForms` pulls each affine switch cut to chart coordinates, adds
+`p - 1/2` and the four box sides, and retains zero forms. The pullback
+`compactSliceSwitchChartForm` satisfies `compactSliceSwitchChartForm_eval`: for `p < 1`
+its value is the original cut multiplied by `1 - p`, so it has the same sign for positive
+slopes. `compactSliceCandidateSignVector_eq_sameCell` sends equal chart sign vectors in the
+open box to parameters in the same `AffineSwitch.SameCell`.
+
+`compactSliceCandidatePoints` is the finite set of box-contained intersections of pairs of
+forms with independent linear parts. `compactSliceCandidatePoints_nonempty` supplies its
+corners. The arrangement allows zero and repeated forms, parallel and concurrent cuts, and
+does not impose a general-position hypothesis.
+
+For equal coefficient-cokernel finranks,
+`compactSliceCandidateRealValue_has_open_cell_formula` proves the open-box hypothesis used
+by the affine arrangement theorem. On a sign class, the real evaluator is zero or an
+absolute affine numerator divided by `δ` times one of `p` and `1 - p`; the selected
+denominator is positive on the weakly compatible points of the closed box.
+`sliceMatchingDistance_eq_compactSliceCandidateSup` identifies the supremum of the actual
+slice matching distance with the maximum of `compactSliceCandidateValue` over the explicit
+candidate set. It does not assume that a positive line attains the supremum.
+`sliceMatchingDistance_eq_top_of_coefficientCokernel_finrank_ne` handles unequal essential
+counts separately.
+
+`compactSliceCandidateValue_eq_regradedBarcodes` expresses the candidate evaluator as the
+inverse normalization times the bottleneck of the actual ordinary barcodes of the two
+regraded presentations. `compactSliceRegrade_generatorGrade` and
+`compactSliceRegrade_relationGrade` state the label heights
+`compactSliceHeight z p q = max (p * z 0) ((1 - p) * z 1 - q)`. These formulas use only
+field operations, maxima and absolute values of input grades; candidate intersections use
+the affine coefficients and determinant division, with no square roots. The open-parameter
+equation `compactSliceCandidateValue_eq_weightedSliceBottleneck` connects the evaluator to
+the actual positive line family. The theorems
+`compactSliceCandidateValue_leftAxis_is_limit_of_weightedSliceBottleneck` and
+`compactSliceCandidateValue_rightAxis_is_limit_of_weightedSliceBottleneck` identify the
+`p = 0` and `p = 1` candidate values as limits of values on positive lines when the two
+coefficient-cokernel finranks agree; the axis points are not slices.
+
+`f2SharedRelation_sliceMatchingDistance_eq_half` and
+`f2SharedRelation_candidateMaximum_eq_half` verify the full supremum and finite maximum for
+the F₂ shared-relation fixture. The two axis values remain zero. The boundary deletion and
+its coordinate swap have full distance and candidate maximum one, with positive-line limits
+from both axes. `compactSliceNoGrade_sliceMatchingDistance_eq_zero` and
+`compactSliceNoGrade_candidateMaximum_eq_zero` cover the empty grade set, while
+`compactSliceUnequalTail_sliceMatchingDistance_eq_top` keeps unequal essential counts out of
+the finite statement.
+
 ### Finite presentations of categorical colimits
 
 `GradedFree.FinitelyPresented` remains the existence of a finite graded-free
