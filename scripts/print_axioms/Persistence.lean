@@ -10008,3 +10008,10 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.TokenDiagramData.bottleneck_eq_top_iff_essential_card_ne
 #print axioms TDA.Persistence.TokenDiagramData.exists_attaining_token_matching_iff
 #print axioms TDA.Persistence.TokenDiagramData.exists_fixed_cost_and_matching_on
+
+-- Active affine-slice cost and ordinary-barcode transport.
+#print axioms TDA.Persistence.AffineSwitch.SameCell.mono_of_subset
+#print axioms TDA.Persistence.MatrixPresentation.ordinaryBarcode_regrade_orderIso
+#print axioms TDA.Persistence.MatrixPresentation.weightedSliceBottleneck_active_cost_on_cell
+#print axioms TDA.Persistence.MatrixPresentationSliceActiveCostExamples.activeDeletion_keeps_half_length
+#print axioms TDA.Persistence.MatrixPresentationSliceActiveCostExamples.ordinaryBarcode_transport_addRight_one

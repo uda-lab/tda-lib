@@ -55,7 +55,16 @@ cross-version compatibility promise.
   `ordinaryBarcode_endpoint_labels`, `exists_sliceBarcodeTemplate_on_cell`,
   `coefficientMap`, `coefficientCokernel`, `ordinaryBarcode_essential_count`,
   `ordinarySliceBarcode_essential_count` and
-  `weightedSliceBottleneck_eq_top_of_coefficientCokernel_finrank_ne`; actual-diagram
+  `weightedSliceBottleneck_eq_top_of_coefficientCokernel_finrank_ne`; `SameCell.mono_of_subset`
+  restricts arrangement cells to subsets of their grade sets, so one union cell carries the
+  templates for both presentations. `weightedSliceBottleneck_active_cost_on_cell` identifies
+  the actual weighted bottleneck on each positive union cell as zero or one fixed endpoint or
+  deletion cost, with one occurrence matching attaining it throughout the cell; its branch
+  numerator is the difference of the active affine forms and its denominator is
+  `δ * max 1 m` for `δ ∈ {1, 2}`. `ordinaryBarcode_regrade_orderIso` transports the actual
+  ordinary barcode through any real order isomorphism; the actual transport fixture
+  `MatrixPresentationSliceActiveCostExamples.ordinaryBarcode_transport_addRight_one` applies
+  it to translation by one. Actual-diagram
   fixtures cover a finite bar disappearing at a tie, repeated endpoints, empty and zero
   presentations, and equal and unequal essential counts. The strict-cell fixture exposes
   its `(0,0)` token, while the right-cell template is empty.
@@ -74,7 +83,10 @@ cross-version compatibility promise.
   heights and a positive weight. When positively weighted term comparisons are constant, it
   returns one matching that attains the bottleneck throughout the parameter set and shows that
   the value is zero or one fixed cost term selected by that matching; it also identifies the
-  weighted bottleneck with that term's weighted value.
+  weighted bottleneck with that term's weighted value. The matrix-presentation application
+  includes comparisons with zero and ties, and its deletion fixture demonstrates that removing
+  the half-length factor changes the weighted bottleneck in
+  `MatrixPresentationSliceActiveCostExamples.activeDeletion_keeps_half_length`.
   The exported declarations include `FiniteCostSelection.sup_empty_eq_zero`,
   `FiniteCostSelection.inf_empty_eq_top`,
   `FiniteCostSelection.exists_sup_eq_of_constant_le`,

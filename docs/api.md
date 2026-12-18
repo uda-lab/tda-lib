@@ -1906,6 +1906,24 @@ fixtures `strictCell_has_fixed_template`, `rightCell_has_fixed_template`,
 empty, repeated-endpoint and essential-count cases. The sample points for the strict and
 right cells are distinct by `strict_and_right_samples_in_distinct_cells`.
 
+`AffineSwitch.SameCell.mono_of_subset` restricts a sign cell from a larger grade set to any
+subset, allowing the union arrangement of two presentations to carry both fixed slice templates.
+`MatrixPresentation.weightedSliceBottleneck_active_cost_on_cell` applies the token matching
+theorem to the actual ordinary slice diagrams. When their essential counts agree, one occurrence
+matching attains the ordinary bottleneck throughout every positive part of the cell, and the
+weighted bottleneck is identically zero or one selected endpoint or deletion cost. The selected
+grades lie in the union grade set; the cost is the difference of their active affine forms divided
+by `δ * max 1 m`, where `δ` is `1` for endpoints or `2` for a finite-token deletion. The
+comparisons include zero costs and ties. Unequal essential counts give `⊤` by
+`PositiveAffineLine.weightedSliceBottleneck_eq_top_of_coefficientCokernel_finrank_ne`.
+`MatrixPresentation.ordinaryBarcode_regrade_orderIso` transports the actual ordinary barcode
+through every order isomorphism of `ℝ`. The actual-diagram fixture
+`MatrixPresentationSliceActiveCostExamples.activeDeletion_keeps_half_length` checks a finite
+interval against the empty presentation and distinguishes the half-length cost from the value
+obtained when that factor is omitted.
+`MatrixPresentationSliceActiveCostExamples.ordinaryBarcode_transport_addRight_one` applies the
+transport theorem to translation by one.
+
 ### Finite token diagrams and active bottleneck costs
 
 `TokenDiagramData` represents finite and essential tokens by multisets with parameter-dependent
