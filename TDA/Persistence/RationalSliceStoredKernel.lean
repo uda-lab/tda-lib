@@ -117,7 +117,7 @@ theorem withDiagram_eq {α : Type} (D : Bars) (f : Bars → α) :
     withDiagram D f = f D := by
   rw [withDiagram, withBars_eq, withBirths_eq]
 
-/-- Evaluate both stored diagrams, sharing equal rational coordinates across scores. -/
+/-- Materialize both rational diagrams before scoring one chart point. -/
 def evaluate (I : Input) (z : Point) : Entry :=
   withDiagram (diagram I.1 z) fun D => withDiagram (diagram I.2 z) fun E => score z D E
 
