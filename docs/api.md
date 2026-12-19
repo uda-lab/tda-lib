@@ -2204,7 +2204,9 @@ value, chart classification, chart point and optional finite and essential index
 `observe_computeStored` identifies this computation on `encode I` with the observation of
 the winning evaluation in `computeStored I`, with a validation error mapped to `none`.
 `observe_evaluateCandidateStored` and `observe_runStored` preserve the same data at any
-rational point and at the stored maximum respectively.
+rational point and at the stored maximum respectively. The theorem
+`computeStored_report_of_eval` transports any successful standalone report to the four
+public projections in `Result.report` without evaluating the search again.
 
 `candidateFormsStored_perm` and `candidatePointsStored_perm` preserve the two lists up to
 permutation. The enumeration combines distinct scaled branch differences and intersects

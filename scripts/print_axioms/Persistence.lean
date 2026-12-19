@@ -10277,3 +10277,4 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.RationalSliceMatching.Stored.swapped_eval
 #print axioms TDA.Persistence.RationalSliceMatching.Stored.twoGenerator_eval
 #print axioms TDA.Persistence.RationalSliceMatching.rationalShearBound_eq_foldr
+#print axioms TDA.Persistence.RationalSliceMatching.computeStored_report_of_eval

@@ -11,14 +11,15 @@ theorem observe_computeStored (I : RawInput) :
   have hs (X : RawPresentation) : Stored.support (encodePresentation X) = supportCheck X := rfl
   simp only [computeStored, validateInput, validate, Stored.compute, encode, hs]
   by_cases hl : supportCheck I.left = true
-  · by_cases hr : supportCheck I.right = true
-    · rw [dif_pos hl, dif_pos hr, hl, hr]
+  · rw [dite_eq_left hl, hl]
+    by_cases hr : supportCheck I.right = true
+    · rw [dite_eq_left hr, hr]
       exact congrArg some (observe_runStored
         ⟨⟨I.left, (supportCheck_eq_true_iff _).mp hl⟩,
           ⟨I.right, (supportCheck_eq_true_iff _).mp hr⟩⟩)
-    · rw [dif_pos hl, dif_neg hr, hl, Bool.eq_false_iff.mpr hr]
+    · rw [dite_eq_right hr, Bool.eq_false_iff.mpr hr]
       rfl
-  · rw [dif_neg hl, Bool.eq_false_iff.mpr hl]
+  · rw [dite_eq_right hl, Bool.eq_false_iff.mpr hl]
     rfl
 
 end TDA.Persistence.RationalSliceMatching
