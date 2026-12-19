@@ -2196,6 +2196,16 @@ select a different maximizing point. For validated inputs, `runStored_value_eq` 
 maximum and `runStored_correct` identifies its embedding with the slice matching distance of
 the presented modules.
 
+For computation without the module semantics, import
+`TDA.Persistence.RationalSliceStoredKernel`. In `RationalSliceMatching.Stored`, `compute`
+returns `none` on invalid graded support. On success it returns an `Entry` with the exact
+value, chart classification, chart point and optional finite and essential index pairs.
+`Entry.report` retains the first three fields and the presence of a matching.
+`observe_computeStored` identifies this computation on `encode I` with the observation of
+the winning evaluation in `computeStored I`, with a validation error mapped to `none`.
+`observe_evaluateCandidateStored` and `observe_runStored` preserve the same data at any
+rational point and at the stored maximum respectively.
+
 `candidateFormsStored_perm` and `candidatePointsStored_perm` preserve the two lists up to
 permutation. The enumeration combines distinct scaled branch differences and intersects
 representatives of proportional cuts. `chartDiagramStored_eq`, `evaluateCandidateStored_eq`

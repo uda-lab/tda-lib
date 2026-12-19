@@ -28,7 +28,7 @@ private theorem argmax_getD (l : List CandidateEvaluation) (hne : l ≠ [])
   | none => exact (hne (List.argmax_eq_none.mp h)).elim
   | some e => rfl
 
-private theorem stored_argmax (X : ValidatedInput) :
+theorem runStored_argmax (X : ValidatedInput) :
     let I : RawInput := ⟨X.left.raw, X.right.raw⟩
     let entries := (candidatePointsStored I).map (evaluateCandidateStored I)
     entries.argmax CandidateEvaluation.value = some (runStored X).winner := by
@@ -46,7 +46,7 @@ private theorem stored_argmax (X : ValidatedInput) :
 theorem runStored_winner_spec (X : ValidatedInput) :
     ∃ z ∈ candidatePoints ⟨X.left.raw, X.right.raw⟩,
       (runStored X).winner = evaluateCandidate ⟨X.left.raw, X.right.raw⟩ z := by
-  obtain ⟨z, hz, h⟩ := List.mem_map.mp (List.argmax_mem (stored_argmax X))
+  obtain ⟨z, hz, h⟩ := List.mem_map.mp (List.argmax_mem (runStored_argmax X))
   exact ⟨z, (candidatePointsStored_perm _).mem_iff.mp hz,
     h.symm.trans (evaluateCandidateStored_eq _ _)⟩
 
@@ -70,7 +70,7 @@ theorem runStored_maximal (X : ValidatedInput) (z : ℚ × ℚ)
   have he := List.mem_map_of_mem (f := evaluateCandidateStored I)
     ((candidatePointsStored_perm I).mem_iff.mpr hz)
   rw [← candidateValueStored_eq, candidateValueStored, Result.value]
-  exact List.le_of_mem_argmax (f := CandidateEvaluation.value) he (stored_argmax X)
+  exact List.le_of_mem_argmax (f := CandidateEvaluation.value) he (runStored_argmax X)
 
 /-- Different tie choices in the two traversals always have the same maximum value. -/
 theorem runStored_value_eq (X : ValidatedInput) : (runStored X).value = (run X).value := by

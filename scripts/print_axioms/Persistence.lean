@@ -10234,7 +10234,7 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.StoredRational.withRat_eq
 #print axioms TDA.Persistence.StoredRational.key_injective
 #print axioms TDA.Persistence.StoredRational.distinct_spec
-#print axioms TDA.Persistence.RationalSliceMatching.distinctForms_spec
+#print axioms TDA.Persistence.RationalSliceMatching.Stored.distinctForms_spec
 #print axioms TDA.Persistence.RationalSliceMatching.candidateFormsStored_perm
 #print axioms TDA.Persistence.RationalSliceMatching.candidatePointsStored_perm
 #print axioms TDA.Persistence.Reduction.replay_columnReductionTrace_eq_iterate
@@ -10263,3 +10263,17 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.RationalSliceMatching.runStored_embedded_permuteRowsColumns
 #print axioms TDA.Persistence.IntegerBottleneck.twiceCostStored_eq
 #print axioms TDA.Persistence.IntegerBottleneck.runStored_eq
+#print axioms TDA.Persistence.Reduction.PresentationBarcode.withOrder_eq
+#print axioms TDA.Persistence.RationalSliceMatching.Stored.withDiagram_eq
+#print axioms TDA.Persistence.RationalSliceMatching.Stored.scale_eq
+#print axioms TDA.Persistence.RationalSliceMatching.Stored.denom_eq
+#print axioms TDA.Persistence.RationalSliceMatching.Stored.score_eq
+#print axioms TDA.Persistence.RationalSliceMatching.observe_evaluateCandidateStored
+#print axioms TDA.Persistence.RationalSliceMatching.runStored_argmax
+#print axioms TDA.Persistence.RationalSliceMatching.observe_runStored
+#print axioms TDA.Persistence.RationalSliceMatching.observe_computeStored
+#print axioms TDA.Persistence.RationalSliceMatching.Stored.shared_eval
+#print axioms TDA.Persistence.RationalSliceMatching.Stored.boundary_eval
+#print axioms TDA.Persistence.RationalSliceMatching.Stored.swapped_eval
+#print axioms TDA.Persistence.RationalSliceMatching.Stored.twoGenerator_eval
+#print axioms TDA.Persistence.RationalSliceMatching.rationalShearBound_eq_foldr

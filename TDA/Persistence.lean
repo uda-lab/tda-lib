@@ -628,3 +628,17 @@ import TDA.Persistence.RationalSliceStoredEvaluation
 import TDA.Persistence.RationalSliceStoredResult
 import TDA.Persistence.RationalSliceStoredCorrectness
 import TDA.Persistence.IntegerBottleneckStored
+import TDA.Persistence.Reduction.StoredRows
+import TDA.Persistence.Reduction.StoredEvents
+import TDA.Persistence.RationalSliceStoredCuts
+import TDA.Persistence.RationalSliceStoredKernel
+import TDA.Persistence.RationalSliceStoredScaling
+import TDA.Persistence.RationalSliceStoredObservation
+import TDA.Persistence.RationalSliceStoredBridge
+import TDA.Persistence.RationalSliceStoredFixtures
+import TDA.Persistence.RationalSliceStoredSharedExample
+import TDA.Persistence.RationalSliceStoredBoundaryExample
+import TDA.Persistence.RationalSliceStoredSwappedExample
+import TDA.Persistence.RationalSliceStoredTwoGeneratorExample
+import TDA.Persistence.RationalSliceStoredExamples
+import TDA.Persistence.RationalSliceStoredValidation

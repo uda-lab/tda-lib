@@ -264,6 +264,22 @@ private theorem presentationGradeRadiusQ_cast
 def rationalShearBound (I : RawInput) : ℚ :=
   1 + max (presentationGradeRadiusQ I.left) (presentationGradeRadiusQ I.right)
 
+private theorem maxQList_eq_foldr (xs : List ℚ) : maxQList xs = xs.foldr max 0 := by
+  induction xs with
+  | nil => rfl
+  | cons a xs ih => rw [maxQList, List.foldr_cons, ih]
+
+/-- The shear bound computed by folding the four lists of grade radii. -/
+theorem rationalShearBound_eq_foldr (I : RationalPresentationInput.RawInput) :
+    rationalShearBound I =
+      let radius := fun (X : RationalPresentationInput.RawPresentation) =>
+        max (((List.finRange X.generatorCount).map fun j =>
+            max |X.generatorGrade j 0| |X.generatorGrade j 1|).foldr max 0)
+          (((List.finRange X.relationCount).map fun i =>
+            max |X.relationGrade i 0| |X.relationGrade i 1|).foldr max 0)
+      1 + max (radius I.left) (radius I.right) := by
+  simp only [rationalShearBound, presentationGradeRadiusQ, maxQList_eq_foldr]
+
 private theorem rationalShearBound_nonneg (I : RawInput) : 0 ≤ rationalShearBound I := by
   have h := presentationGradeRadiusQ_nonneg I.left
   unfold rationalShearBound
