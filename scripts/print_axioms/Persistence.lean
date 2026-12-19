@@ -10180,9 +10180,11 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.RationalPresentationInput.sliceMatchingDistance_permuteRowsColumns
 #print axioms TDA.Persistence.RationalPresentationInput.Examples.support_check_valid
 #print axioms TDA.Persistence.RationalPresentationInput.Examples.invalid_support_rejected
+#print axioms TDA.Persistence.RationalPresentationInput.Examples.invalid_pair_rejected
 #print axioms TDA.Persistence.RationalPresentationInput.Examples.valid_support_accepted
 #print axioms TDA.Persistence.RationalPresentationInput.Examples.row_column_permutation_kernel
 #print axioms TDA.Persistence.RationalPresentationInput.Examples.different_row_column_permutations_kernel
+#print axioms TDA.Persistence.RationalPresentationInput.Examples.different_row_column_permutations_reindex_coefficients
 #print axioms TDA.Persistence.RationalPresentationInput.Examples.row_column_permutation_slice_barcode
 #print axioms TDA.Persistence.RationalPresentationInput.Examples.different_row_column_permutations_matching_distance
 

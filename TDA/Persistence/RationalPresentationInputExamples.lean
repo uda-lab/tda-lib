@@ -20,6 +20,8 @@ def invalidSupport : RawPresentation where
   relationGrade := fun _ c => if c = 0 then -1 else 1
   coefficients := fun _ _ => 1
 
+def invalidPair : RawInput := ⟨supported, invalidSupport⟩
+
 /-- The executable support checker accepts a valid raw matrix. -/
 theorem support_check_valid : supportCheck supported = true := by
   decide +kernel
@@ -27,6 +29,13 @@ theorem support_check_valid : supportCheck supported = true := by
 /-- Invalid raw support is returned as an error value. -/
 theorem invalid_support_rejected :
     (match validate invalidSupport with
+      | .error .gradedSupportViolation => true
+      | .ok _ => false) = true := by
+  decide +kernel
+
+/-- The two-matrix validator rejects an invalid member of the raw input pair. -/
+theorem invalid_pair_rejected :
+    (match validateInput invalidPair with
       | .error .gradedSupportViolation => true
       | .ok _ => false) = true := by
   decide +kernel
@@ -46,6 +55,16 @@ def twoByTwo : ValidatedPresentation where
     relationGrade := fun i _ => (i.val + 2 : ℚ)
     coefficients := fun _ _ => 1
   }
+  support := by
+    intro i j _ c
+    change (j.val : ℚ) ≤ (i.val : ℚ) + 2
+    have hj : j.val < 2 := j.isLt
+    have hi : 0 ≤ i.val := Nat.zero_le _
+    exact_mod_cast (show j.val ≤ i.val + 2 by omega)
+
+def reindexProbe : ValidatedPresentation where
+  raw := { twoByTwo.raw with
+    coefficients := fun i j => if i.val = 0 ∧ j.val = 0 then 1 else 0 }
   support := by
     intro i j _ c
     change (j.val : ℚ) ≤ (i.val : ℚ) + 2
@@ -76,6 +95,14 @@ theorem different_row_column_permutations_kernel :
         ⟨0, by decide⟩ ⟨0, by decide⟩ = 3 ∧
     (twoByTwo.permuteRowsColumns (Equiv.refl _) swapTwo).raw.generatorGrade
         ⟨0, by decide⟩ ⟨0, by decide⟩ = 1 := by
+  decide +kernel
+
+/-- Unequal matrix entries visibly move under the two independent permutations. -/
+theorem different_row_column_permutations_reindex_coefficients :
+    (reindexProbe.permuteRowsColumns swapTwo (Equiv.refl _)).raw.coefficients
+        ⟨1, by decide⟩ ⟨0, by decide⟩ = 1 ∧
+    (reindexProbe.permuteRowsColumns (Equiv.refl _) swapTwo).raw.coefficients
+        ⟨0, by decide⟩ ⟨1, by decide⟩ = 1 := by
   decide +kernel
 
 noncomputable def row_column_permutation_presented_iso :
