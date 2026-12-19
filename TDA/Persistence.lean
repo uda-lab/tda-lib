@@ -630,6 +630,11 @@ import TDA.Persistence.Reduction.CountedReductionCorrectness
 import TDA.Persistence.Reduction.CountedReductionBounds
 import TDA.Persistence.Reduction.CountedPresentationBarcode
 import TDA.Persistence.Reduction.CountedPresentationBarcodeCorrectness
+import TDA.Persistence.Reduction.CountedReductionExamples
+import TDA.Persistence.Reduction.CountedReductionEdgeExamples
+import TDA.Persistence.Reduction.CountedReductionFixtureReferences
+import TDA.Persistence.Reduction.CountedPresentationBarcodeExamples
+import TDA.Persistence.Reduction.CountedPresentationBarcodeFixtureReference
 import TDA.Persistence.RationalSliceStoredCuts
 import TDA.Persistence.RationalSliceStoredGeometry
 import TDA.Persistence.RationalSliceStoredPoints

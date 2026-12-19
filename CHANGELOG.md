@@ -18,6 +18,23 @@ cross-version compatibility promise.
   are each bounded by `32 * (g + r + 1)^2`; the combined output counter is bounded by
   `256 * (g + r + 1)^3`. The cost model charges loop iterations, field operations and stored
   table reads and writes, with each vector access counted as one operation.
+  The exported matrix proofs are
+  `TDA.Persistence.Reduction.Counted.reduceColumns_eq_counted_projection`,
+  `TDA.Persistence.Reduction.Counted.scanColumnPivot_eq_stored`,
+  `TDA.Persistence.Reduction.Counted.scanColumnPivot_eq`,
+  `TDA.Persistence.Reduction.Counted.addScaledColumn_apply`,
+  `TDA.Persistence.Reduction.Counted.countedReduceColumns_read_eq_reduced`,
+  `TDA.Persistence.Reduction.Counted.countedPivotData_eq_reference`,
+  `TDA.Persistence.Reduction.Counted.countedReduceColumns_count_le` and
+  `TDA.Persistence.Reduction.Counted.countedPivotData_count_le`. The presentation proofs are
+  `TDA.Persistence.Reduction.Counted.PresentationBarcode.countedEventOrder_eq`,
+  `TDA.Persistence.Reduction.Counted.PresentationBarcode.countedEventOrder_count_le`,
+  `TDA.Persistence.Reduction.Counted.PresentationBarcode.countedBlockTable_count_le`,
+  `TDA.Persistence.Reduction.Counted.PresentationBarcode.countedBarcodeOutput_count_le`,
+  `TDA.Persistence.Reduction.Counted.PresentationBarcode.countedBlockTable_read_eq`,
+  `TDA.Persistence.Reduction.Counted.PresentationBarcode.countedBlockPivotData_eq_stored`,
+  `TDA.Persistence.Reduction.Counted.PresentationBarcode.countedBarcodeOutput_eq_stored` and
+  `TDA.Persistence.Reduction.Counted.PresentationBarcode.countedBarcodeOutput_eq`.
 
 - `TDA.Persistence.rationalHeight` is the maximum of the natural absolute value of a
   normalized rational numerator and its denominator. Natural casts have height `max n 1`,
