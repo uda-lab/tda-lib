@@ -78,7 +78,8 @@ private theorem switchFlags_complete (f : SwitchFlags) : f ∈ switchFlags := by
 private def gradeQuadruples (grades : List (ℚ × ℚ)) :=
   grades.product (grades.product (grades.product grades))
 
-private def rationalSwitchForms (grades : List (ℚ × ℚ)) : List RationalAffineForm :=
+/-- The chart switches for all ordered grade quadruples and branch choices. -/
+def rationalSwitchForms (grades : List (ℚ × ℚ)) : List RationalAffineForm :=
   (gradeQuadruples grades).flatMap fun uvwx =>
     switchFlags.map fun b =>
       rationalChartForm (rationalSwitchForm uvwx.1 uvwx.2.1 uvwx.2.2.1 uvwx.2.2.2
@@ -120,7 +121,8 @@ private def rawPresentationGradePoints (X : RawPresentation) : List (ℚ × ℚ)
     (List.finRange X.relationCount).map
       (fun i => (X.relationGrade i 0, X.relationGrade i 1))
 
-private def rawGradePoints (I : RawInput) : List (ℚ × ℚ) :=
+/-- The grade coordinates of all generator and relation occurrences in both inputs. -/
+def rawGradePoints (I : RawInput) : List (ℚ × ℚ) :=
   rawPresentationGradePoints I.left ++ rawPresentationGradePoints I.right
 
 private def castPoint (z : ℚ × ℚ) : ℝ × ℝ := ((z.1 : ℝ), (z.2 : ℝ))
@@ -258,8 +260,25 @@ private theorem presentationGradeRadiusQ_cast
     maxQList_finRange_cast,
     RationalPresentationInput.ValidatedPresentation.toMatrixPresentation]
 
-private def rationalShearBound (I : RawInput) : ℚ :=
+/-- The compact chart shear bound of a raw input. -/
+def rationalShearBound (I : RawInput) : ℚ :=
   1 + max (presentationGradeRadiusQ I.left) (presentationGradeRadiusQ I.right)
+
+private theorem maxQList_eq_foldr (xs : List ℚ) : maxQList xs = xs.foldr max 0 := by
+  induction xs with
+  | nil => rfl
+  | cons a xs ih => rw [maxQList, List.foldr_cons, ih]
+
+/-- The shear bound computed by folding the four lists of grade radii. -/
+theorem rationalShearBound_eq_foldr (I : RationalPresentationInput.RawInput) :
+    rationalShearBound I =
+      let radius := fun (X : RationalPresentationInput.RawPresentation) =>
+        max (((List.finRange X.generatorCount).map fun j =>
+            max |X.generatorGrade j 0| |X.generatorGrade j 1|).foldr max 0)
+          (((List.finRange X.relationCount).map fun i =>
+            max |X.relationGrade i 0| |X.relationGrade i 1|).foldr max 0)
+      1 + max (radius I.left) (radius I.right) := by
+  simp only [rationalShearBound, presentationGradeRadiusQ, maxQList_eq_foldr]
 
 private theorem rationalShearBound_nonneg (I : RawInput) : 0 ≤ rationalShearBound I := by
   have h := presentationGradeRadiusQ_nonneg I.left
@@ -389,6 +408,73 @@ private theorem candidatePoints_mem_iff (I : RawInput) (z : ℚ × ℚ) :
   rw [huniq]
   simp [candidatePointsRaw, List.mem_filter, List.mem_flatMap, List.mem_filterMap,
     candidateIntersection, rationalBoxContainsBool_eq_true_iff, and_comm]
+
+private theorem rationalSwitchForm_flip (u v w x : ℚ × ℚ)
+    (bu bv bw bx d e : Bool) :
+    rationalSwitchForm u v w x bu bv bw bx d e false =
+      rationalSwitchForm u v x w bu bv bx bw d e true := by
+  simp only [rationalSwitchForm, Bool.false_eq_true, ↓reduceIte,
+    RationalAffineForm.sub, RationalAffineForm.scale, RationalAffineForm.add]
+  congr 1 <;> ring
+
+/-- A switch is a sum of two independently scaled branch differences. -/
+theorem mem_rationalSwitchForms_iff (s : List (ℚ × ℚ)) (f : RationalAffineForm) :
+    f ∈ rationalSwitchForms s ↔
+      let branch := fun (p : ℚ × ℚ) (b : Bool) =>
+        if b then (⟨p.1, 0, 0⟩ : RationalAffineForm) else ⟨0, -1, p.2⟩
+      let part := fun (a b : RationalAffineForm) (flag : Bool) =>
+        let d : ℚ := if flag then 2 else 1
+        (⟨d * (a.pCoeff - b.pCoeff), d * (a.qCoeff - b.qCoeff),
+          d * (a.const - b.const)⟩ : RationalAffineForm)
+      let allowed := fun t => ∃ u ∈ s, ∃ v ∈ s, ∃ bu bv d,
+        part (branch u bu) (branch v bv) d = t
+      ∃ a b : RationalAffineForm, allowed a ∧ allowed b ∧
+        (⟨a.pCoeff + b.pCoeff - (a.const + b.const), a.qCoeff + b.qCoeff,
+          a.const + b.const⟩ : RationalAffineForm) = f := by
+  constructor
+  · intro h
+    obtain ⟨u, v, w, x, hu, hv, hw, hx, b, -, rfl⟩ := rationalSwitchForms_exists h
+    rcases b with ⟨bu, bv, bw, bx, d, e, plus⟩
+    cases plus
+    · simp only [rationalSwitchForm_flip]
+      exact ⟨_, _, ⟨u, hu, v, hv, bu, bv, e, rfl⟩, ⟨x, hx, w, hw, bx, bw, d, rfl⟩, rfl⟩
+    · exact ⟨_, _, ⟨u, hu, v, hv, bu, bv, e, rfl⟩, ⟨w, hw, x, hx, bw, bx, d, rfl⟩, rfl⟩
+  · rintro ⟨a, b, ⟨u, hu, v, hv, bu, bv, e, rfl⟩, ⟨w, hw, x, hx, bw, bx, d, rfl⟩, rfl⟩
+    exact rationalSwitchForms_mem s u v w x hu hv hw hx ⟨bu, bv, bw, bx, d, e, true⟩
+
+/-- Membership separates the fixed cuts and box sides from grade-dependent cuts. -/
+theorem mem_candidateForms_iff (I : RationalPresentationInput.RawInput)
+    (f : RationalAffineForm) :
+    f ∈ candidateForms I ↔
+      f ∈ [⟨1, 0, -(1 / 2)⟩, ⟨2, 0, -1⟩, ⟨1, 0, 0⟩, ⟨-1, 0, 1⟩,
+        ⟨0, 1, rationalShearBound I⟩, ⟨0, -1, rationalShearBound I⟩] ∨
+      (∃ p ∈ rawGradePoints I, (⟨p.1 - -p.2, 1, -p.2⟩ : RationalAffineForm) = f) ∨
+      f ∈ rationalSwitchForms (rawGradePoints I) := by
+  rw [candidateForms_mem_iff]
+  have h : rationalChartForm ⟨1, 0, -1⟩ = ⟨2, 0, -1⟩ := by
+    norm_num [rationalChartForm]
+  simp only [candidateFormsRaw, rationalCutForms, rationalBoxSides, h,
+    List.mem_append, List.mem_cons, List.not_mem_nil, or_false, List.mem_map]
+  simp only [rationalChartForm, rationalPushCut, or_assoc, or_left_comm, or_comm]
+
+theorem candidateForms_nodup (I : RationalPresentationInput.RawInput) :
+    (candidateForms I).Nodup := by
+  apply List.Nodup.map _ (nodup_uniqueStable _)
+  intro x y h
+  exact congrArg RationalAffineForm.toTuple h
+
+theorem candidatePoints_nodup (I : RationalPresentationInput.RawInput) :
+    (candidatePoints I).Nodup :=
+  nodup_uniqueStable _
+
+/-- The rational box bounds and a transversal pair of cuts characterize candidate points. -/
+theorem mem_candidatePoints_iff (I : RationalPresentationInput.RawInput) (z : ℚ × ℚ) :
+    z ∈ candidatePoints I ↔
+      (0 ≤ z.1 ∧ z.1 ≤ 1 ∧
+        -rationalShearBound I ≤ z.2 ∧ z.2 ≤ rationalShearBound I) ∧
+      ∃ f ∈ candidateForms I, ∃ g ∈ candidateForms I,
+        rationalDeterminant f g ≠ 0 ∧ candidateIntersection f g = z :=
+  candidatePoints_mem_iff I z
 
 private theorem rationalSwitchForm_toSwitch (u v w x : ℚ × ℚ)
     (bu bv bw bx d e plus : Bool) :

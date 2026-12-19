@@ -63,4 +63,26 @@ theorem mem_uniqueStable {α : Type} [Ord α]
   have hempty : ∀ y, y ∈ (∅ : Std.TreeSet α) → y ∈ ([] : List α) := by simp
   simpa [uniqueStable] using mem_uniqueStableAux x xs (∅ : Std.TreeSet α) [] hempty
 
+private theorem nodup_uniqueStableAux {α : Type} [Ord α] [Std.TransOrd α]
+    (xs : List α) (seen : Std.TreeSet α) (out : List α)
+    (hn : out.Nodup) (hs : ∀ y ∈ out, y ∈ seen) :
+    (uniqueStableAux xs seen out).Nodup := by
+  induction xs generalizing seen out with
+  | nil => exact (List.reverse_perm out).nodup_iff.mpr hn
+  | cons x xs ih =>
+    rw [uniqueStableAux]
+    split
+    · exact ih seen out hn hs
+    · rename_i hx
+      refine ih _ _ (List.nodup_cons.mpr ⟨fun h => hx (hs x h), hn⟩) ?_
+      intro y hy
+      rcases List.mem_cons.mp hy with rfl | hy
+      · exact Std.TreeSet.mem_insert_self
+      · exact Std.TreeSet.mem_insert.mpr (.inr (hs y hy))
+
+/-- The first-occurrence traversal emits each element at most once. -/
+theorem nodup_uniqueStable {α : Type} [Ord α] [Std.TransOrd α] (xs : List α) :
+    (uniqueStable xs).Nodup :=
+  nodup_uniqueStableAux xs ∅ [] List.nodup_nil (by simp)
+
 end TDA.Persistence

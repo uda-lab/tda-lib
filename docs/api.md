@@ -2187,6 +2187,49 @@ that no matching is returned exactly for an infinite result. `run_embedded_permu
 gives row and column permutation invariance, and `run_correct` identifies the embedded result
 with the slice matching distance of the actual validated modules.
 
+### Stored evaluation of the rational F₂ slice matching distance
+
+`RationalSliceMatching.computeStored` checks both raw presentations. Its validation error or
+exact value agrees with `compute` (`computeStored_value_eq`). The stored order gives priority to
+the zero-shear lower and upper axis points when present, in that order. A tie can therefore
+select a different maximizing point. For validated inputs, `runStored_value_eq` preserves the
+maximum and `runStored_correct` identifies its embedding with the slice matching distance of
+the presented modules.
+
+For computation without the module semantics, import
+`TDA.Persistence.RationalSliceStoredKernel`. In `RationalSliceMatching.Stored`, `compute`
+returns `none` on invalid graded support. On success it returns an `Entry` with the exact
+value, chart classification, chart point and optional finite and essential index pairs.
+`Entry.report` retains the first three fields and the presence of a matching.
+`observe_computeStored` identifies this computation on `encode I` with the observation of
+the winning evaluation in `computeStored I`, with a validation error mapped to `none`.
+`observe_evaluateCandidateStored` and `observe_runStored` preserve the same data at any
+rational point and at the stored maximum respectively. The theorem
+`computeStored_report_of_eval` transports any successful standalone report to the four
+public projections in `Result.report` without evaluating the search again.
+
+`candidateFormsStored_perm` and `candidatePointsStored_perm` preserve the two lists up to
+permutation. The enumeration combines distinct scaled branch differences and intersects
+representatives of proportional cuts. `chartDiagramStored_eq`, `evaluateCandidateStored_eq`
+and `candidateValueStored_eq` hold at every rational point. The integer search stores each
+assignment with its cost. `IntegerBottleneck.twiceCostStored_eq` and
+`IntegerBottleneck.runStored_eq` preserve the cost and the entire search result.
+
+`runStored_winner_spec`, `runStored_winner_mem`, `runStored_winner_value` and `runStored_maximal`
+identify an attaining evaluation in the original list. `runStored_chartPoint_classification`
+distinguishes positive lines from the two axis limits. `runStored_witness_cost` gives the
+normalized cost of the returned matching. By `runStored_matching_eq_none_iff_value_top` and
+`runStored_value_top_iff`, a matching is absent exactly when the coefficient cokernels have
+different dimensions. `runStored_embedded_permuteRowsColumns` preserves the embedded value
+under independent permutations of each presentation's rows and columns.
+
+For rational event heights over a field with decidable equality,
+`Reduction.PresentationBarcode.eventOrderStored_get` and `blockRows_eq` identify the event
+vector and block matrix entries. `Reduction.columnPivotStored_eq`, `reduceRows_eq`,
+`pivotPairsStored_eq` and `essentialIndicesStored_eq` compare the row operations and extracted
+indices with the chronological reducer on every square input. `barcodeOutputStored_eq`
+preserves both output lists of the rectangular presentation, including multiplicities.
+
 ### Finite presentations of categorical colimits
 
 `GradedFree.FinitelyPresented` remains the existence of a finite graded-free

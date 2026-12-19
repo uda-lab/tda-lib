@@ -8,6 +8,13 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `RationalSliceMatching.computeStored` validates rationally graded F₂ presentations and
+  selects a maximum from stored candidate evaluations. `runStored_correct` identifies the
+  embedded value with the slice matching distance. The stored reducer preserves both barcode
+  lists, and the integer search preserves the matching at each candidate. The candidate order
+  can select a different witness among tied maxima. The standalone `Stored.compute` returns
+  the same value, chart data and matched occurrence indices on encoded valid inputs.
+
 - `RationalSliceMatching.compute` validates two rationally graded F₂ presentations and returns
   the exact slice matching distance together with a maximizing chart point, rational barcodes,
   and a minimum-cost occurrence matching witness at that point when finite. Rational Cramer
