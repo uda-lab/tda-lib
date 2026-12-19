@@ -293,4 +293,3 @@ theorem run_maximal (X : ValidatedInput) (z : ℚ × ℚ)
       simpa [maximizeCandidate, hpoints] using hmax
 
 end TDA.Persistence.RationalSliceMatching
-

@@ -190,4 +190,3 @@ theorem run_value_top_iff (X : ValidatedInput) :
   rw [hleft', hright']
 
 end TDA.Persistence.RationalSliceMatching
-

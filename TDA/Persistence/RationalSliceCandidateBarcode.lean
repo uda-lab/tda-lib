@@ -256,4 +256,3 @@ theorem candidateValue_correct (X : ValidatedInput) (z : ℚ × ℚ)
     max_eq_right hbox'.1, min_eq_right hbox'.2]
 
 end TDA.Persistence.RationalSliceMatching
-
