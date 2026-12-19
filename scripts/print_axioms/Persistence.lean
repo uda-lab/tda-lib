@@ -10342,3 +10342,5 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.ThresholdMatching.repeated_identity_candidate_passes_checker
 #print axioms TDA.Persistence.ThresholdMatching.repeated_duplicate_candidate_fails_checker
 #print axioms TDA.Persistence.ThresholdMatching.greedy_cheapest_pair_cannot_extend_to_threshold_two
+#print axioms TDA.Persistence.ThresholdMatching.treeGrowthMatchingCheck_eq_true_iff
+#print axioms TDA.Persistence.ThresholdMatching.hallCertificateCheck_sound

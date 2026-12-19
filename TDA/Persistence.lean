@@ -650,3 +650,4 @@ import TDA.Persistence.ThresholdMatching.RationalSpecification
 import TDA.Persistence.ThresholdMatching.RationalExactBridge
 import TDA.Persistence.ThresholdMatching.Examples
 import TDA.Persistence.ThresholdMatching.RationalExamples
+import TDA.Persistence.ThresholdMatching.TreeGrowth
