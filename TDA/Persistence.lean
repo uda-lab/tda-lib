@@ -54,6 +54,9 @@ import TDA.Persistence.CoordinateInterleavingLowering
 import TDA.Persistence.CoordinateRealBridge
 import TDA.Persistence.FinitePresentation
 import TDA.Persistence.MatrixPresentation
+import TDA.Persistence.RationalPresentationInput
+import TDA.Persistence.RationalPresentationPermutation
+import TDA.Persistence.RationalPresentationInputExamples
 import TDA.Persistence.MatrixPresentationLabelRegrade
 import TDA.Persistence.MatrixPresentationBarcode
 import TDA.Persistence.MatrixPresentationReindex
@@ -233,6 +236,8 @@ import TDA.Persistence.SublevelDiagramTransport
 import TDA.Persistence.DiagramBottleneckTranslation
 import TDA.Persistence.DiagramMap
 import TDA.Persistence.DiagramBottleneckScaling
+import TDA.Persistence.RationalBottleneck
+import TDA.Persistence.RationalBottleneckExamples
 import TDA.Persistence.CechSupNormDiagram
 import TDA.Persistence.DiagramSecondOrderCalculus
 import TDA.Persistence.DiagramRegularity
