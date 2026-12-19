@@ -1,0 +1,96 @@
+import TDA.Persistence.RationalSliceStoredPoints
+import TDA.Persistence.RationalSliceStoredEvaluation
+
+set_option autoImplicit false
+
+namespace TDA.Persistence.RationalSliceMatching
+
+open RationalPresentationInput
+
+private def selectStored (l : List CandidateEvaluation) (d : CandidateEvaluation) : Result :=
+  ⟨(l.argmax CandidateEvaluation.value).getD d⟩
+
+/-- Select the first maximum in the stored order, retaining the complete candidate witness. -/
+def runStored (X : ValidatedInput) : Result :=
+  let I : RawInput := ⟨X.left.raw, X.right.raw⟩
+  let entries := (candidatePointsStored I).map (evaluateCandidateStored I)
+  selectStored entries (evaluateCandidateStored I (0, 0))
+
+/-- Validate both input presentations before evaluating the stored candidate list. -/
+def computeStored (I : RawInput) : Except ValidationError Result :=
+  (validateInput I).map runStored
+
+private theorem argmax_getD (l : List CandidateEvaluation) (hne : l ≠ [])
+    (d : CandidateEvaluation) :
+    l.argmax CandidateEvaluation.value = some (selectStored l d).winner := by
+  unfold selectStored
+  cases h : l.argmax CandidateEvaluation.value with
+  | none => exact (hne (List.argmax_eq_none.mp h)).elim
+  | some e => rfl
+
+private theorem stored_argmax (X : ValidatedInput) :
+    let I : RawInput := ⟨X.left.raw, X.right.raw⟩
+    let entries := (candidatePointsStored I).map (evaluateCandidateStored I)
+    entries.argmax CandidateEvaluation.value = some (runStored X).winner := by
+  intro I entries
+  have hn : entries ≠ [] := by
+    intro h
+    have hp := List.map_eq_nil_iff.mp h
+    have hperm := (candidatePointsStored_perm I).symm
+    rw [hp] at hperm
+    exact candidatePoints_nonempty I hperm.eq_nil
+  rw [runStored]
+  exact argmax_getD entries hn (evaluateCandidateStored I (0, 0))
+
+/-- The entire stored winner is a reference evaluation at one of the original points. -/
+theorem runStored_winner_spec (X : ValidatedInput) :
+    ∃ z ∈ candidatePoints ⟨X.left.raw, X.right.raw⟩,
+      (runStored X).winner = evaluateCandidate ⟨X.left.raw, X.right.raw⟩ z := by
+  obtain ⟨z, hz, h⟩ := List.mem_map.mp (List.argmax_mem (stored_argmax X))
+  exact ⟨z, (candidatePointsStored_perm _).mem_iff.mp hz,
+    h.symm.trans (evaluateCandidateStored_eq _ _)⟩
+
+theorem runStored_winner_mem (X : ValidatedInput) :
+    (runStored X).chartPoint ∈ candidatePoints ⟨X.left.raw, X.right.raw⟩ := by
+  obtain ⟨z, hz, he⟩ := runStored_winner_spec X
+  rw [Result.chartPoint, he]
+  exact hz
+
+theorem runStored_winner_value (X : ValidatedInput) :
+    (runStored X).value =
+      candidateValue ⟨X.left.raw, X.right.raw⟩ (runStored X).chartPoint := by
+  obtain ⟨z, _, he⟩ := runStored_winner_spec X
+  rw [Result.value, Result.chartPoint, he]
+  rfl
+
+theorem runStored_maximal (X : ValidatedInput) (z : ℚ × ℚ)
+    (hz : z ∈ candidatePoints ⟨X.left.raw, X.right.raw⟩) :
+    candidateValue ⟨X.left.raw, X.right.raw⟩ z ≤ (runStored X).value := by
+  let I : RawInput := ⟨X.left.raw, X.right.raw⟩
+  have he := List.mem_map_of_mem (f := evaluateCandidateStored I)
+    ((candidatePointsStored_perm I).mem_iff.mpr hz)
+  rw [← candidateValueStored_eq, candidateValueStored, Result.value]
+  exact List.le_of_mem_argmax (f := CandidateEvaluation.value) he (stored_argmax X)
+
+/-- Different tie choices in the two traversals always have the same maximum value. -/
+theorem runStored_value_eq (X : ValidatedInput) : (runStored X).value = (run X).value := by
+  apply le_antisymm
+  · rw [runStored_winner_value]
+    exact run_maximal X _ (runStored_winner_mem X)
+  · rw [run_winner_value]
+    exact runStored_maximal X _ (run_winner_mem X)
+
+private theorem map_value_congr (v : Except ValidationError ValidatedInput)
+    (a b : ValidatedInput → Result) (h : ∀ X, (a X).value = (b X).value) :
+    (v.map a).map Result.value = (v.map b).map Result.value := by
+  cases v with
+  | error e => rfl
+  | ok X => exact congrArg Except.ok (h X)
+
+/-- Raw evaluation preserves both validation errors and exact successful values. -/
+theorem computeStored_value_eq (I : RawInput) :
+    (computeStored I).map Result.value = (compute I).map Result.value := by
+  rw [computeStored, compute]
+  exact map_value_congr _ _ _ runStored_value_eq
+
+end TDA.Persistence.RationalSliceMatching

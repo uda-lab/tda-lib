@@ -401,6 +401,17 @@ theorem matrixReductionTrace_step_spec
   exact matrixReductionTraceAux_step_spec M (List.finRange m) pre post op htrace
 
 
+/-- The replayed matrix trace is the chronological fold of the replayed column traces. -/
+theorem replay_matrixReductionTrace_eq_foldl (M : Matrix (Fin m) (Fin m) k) :
+    replay M (matrixReductionTrace M) =
+      (List.finRange m).foldl (fun A j => replay A (columnReductionTrace A j)) M := by
+  unfold matrixReductionTrace
+  generalize List.finRange m = js
+  induction js generalizing M with
+  | nil => rfl
+  | cons j js ih =>
+    rw [matrixReductionTraceAux, replay_append, List.foldl_cons, ih]
+
 #print axioms matrixReductionTrace
 #print axioms matrixReductionTrace_step_spec
 #print axioms matrixReductionTrace_pivots_distinct
