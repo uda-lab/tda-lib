@@ -643,3 +643,10 @@ import TDA.Persistence.RationalSliceStoredBoundaryExample
 import TDA.Persistence.RationalSliceStoredSwappedExample
 import TDA.Persistence.RationalSliceStoredTwoGeneratorExample
 import TDA.Persistence.RationalSliceStoredExamples
+import TDA.Persistence.ThresholdMatching.Graph
+import TDA.Persistence.ThresholdMatching.Counting
+import TDA.Persistence.ThresholdMatching.EssentialSorted
+import TDA.Persistence.ThresholdMatching.RationalSpecification
+import TDA.Persistence.ThresholdMatching.RationalExactBridge
+import TDA.Persistence.ThresholdMatching.Examples
+import TDA.Persistence.ThresholdMatching.RationalExamples

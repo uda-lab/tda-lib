@@ -895,6 +895,14 @@ stability. See [local matching from finite box counts](persistence-measure-match
 - **Use/classification:** Lemma 4 and its proof motivate the finite-cover iid union bound in `SamplingCoverage` and its actual q-tame Rips consumer in `RipsSamplingConfidence`. The library retains the cover cardinality and minimum ball mass explicitly; it does not formalize the source's manifold covering-number or density estimates. Diameter-scale Rips stability gives factor two, whereas the source's distance-function/offset diagrams use factor one. See [finite-sample Rips confidence](rips-sampling-confidence.md).
 - **Rights/evidence:** **U** for third-party reuse. The primary statement and proof were read for an original formal proof and summary; no article text, figures or source code are redistributed.
 
+<a id="HopcroftKarp73"></a>
+### Hopcroft–Karp — bipartite decision subroutine
+
+- **Identity/version:** Hopcroft–Karp, SIAM J. Comput. 2(4), 1973.
+- **Use/classification:** cited by the Issue for a bipartite decision subroutine; the
+  repository's matching search is a different algorithm, no result of the source is claimed.
+- **Rights/evidence:** **U**. The Issue text supplies the registered contract.
+
 <a id="Matching-affine-arrangements"></a>
 ### Matching-distance affine arrangements
 
@@ -903,7 +911,7 @@ stability. See [local matching from finite box counts](persistence-measure-match
   Lemma 4.2 and Theorems 3.1/4.4; Kerber–Lesnick–Oudot, *Exact Computation of the
   Matching Distance on 2-Parameter Persistence Modules*,
   [arXiv:1812.09085v2](https://arxiv.org/html/1812.09085v2), §§2–4, Theorem 9 and Appendix A
-  Lemmas 12–13.
+  Lemmas 12–13; Issue #1577's Lemma 8, §5 Theorem 11 and Appendix B pointers.
 - **Use/classification:** Context for the independently derived
   [finite affine endpoint-cost arrangement](affine-switch-arrangement.md). The finite
   matrix-presentation model and line parametrization are mapped to KLO §§2–3, and the
@@ -917,6 +925,8 @@ stability. See [local matching from finite box counts](persistence-measure-match
   The finite candidate theorem follows the Issue's KLO §5 (Lemma 10, Theorem 11) pointer as
   a compactified reformulation; its proof walks arrangement lines through sign cells. Under
   this record's **U** rights class, these section and result pointers are contract-based.
+  The Issue's threshold-matching pointers to Lemma 8, §5 Theorem 11 and Appendix B are also
+  contract-based under **U**; no result of those sources is claimed for that contract.
   The repository proves matrix regrading continuity from actual real interleavings and the
   one-dimensional barcode isometry. It also proves both signed factors, finite cuts and
   sign-cell cost-order invariance. The compactified finite-candidate slice-matching theorem

@@ -4933,6 +4933,31 @@ provides the finite and essential assignments; `run_witness_cost` proves their c
 reported value. `exactBottleneck_correct` identifies that exact rational value with the
 bottleneck distance of the corresponding real diagrams.
 
+`TDA.Persistence.ThresholdMatching` defines a finite `CostTable` on occurrence positions.
+`CostTable.edgeAt` connects pairs at their pair cost, connects each occurrence only to its
+own deletion dummy at its deletion cost, and connects every dummy pair. The perfect-matching
+and partial-injection conversions preserve the occurrence witness and its threshold bound;
+`PartialMatching.toPerfect.toPartial` recovers the original finite occurrence pair map.
+The reverse conversion extracts the occurrence pair map induced by a perfect matching;
+dummy-to-dummy partners are not part of that map. `perfectMatchingCheck` is a Boolean
+checker for a supplied optional assignment of every left vertex: it checks the edges,
+injectivity and coverage of every right vertex. Its correctness theorem identifies accepted
+assignments with the partner map of a perfect matching. `noPerfectMatching_of_small_neighborSet`
+excludes a perfect matching for an arbitrary bipartite relation when finite vertex sets
+`S` and `Rset` satisfy `Rset.card < S.card` and every neighbor of `S` lies in `Rset`.
+`sorted_bijection_threshold_iff` characterizes essential-birth matching by the two sorted
+lists, including repeated values.
+
+For `RationalBottleneck.RationalDiagram`, `rationalFiniteCostTable` drops diagonal bars,
+keeps repeated occurrences distinct, uses the maximum of absolute birth and death
+differences for pair costs, and uses half the absolute bar length for deletion costs.
+Reversed bars remain in the occurrence lists and use the same absolute-value costs.
+`rationalThresholdList` includes zero, all finite pair and deletion costs, and all essential
+birth-pair costs in sorted order. `feasibleAt_iff_exactBottleneck_le` characterizes
+feasibility at every rational threshold, and `leastFeasibleThreshold_eq_exactBottleneck`
+identifies the least feasible listed threshold with the exact rational bottleneck, including
+top exactly when essential counts differ.
+
 `TDA.Persistence.DiagramBottleneckTopology` gives `Diagram ℝ` its extended
 bottleneck metric and Borel topology. `TDA.Persistence.RipsSamplingMeasure`
 defines `Rips.sampleLawMeasure` as the actual Borel probability law of an iid
