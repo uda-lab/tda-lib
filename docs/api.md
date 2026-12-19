@@ -4850,6 +4850,23 @@ distance as `⊤` in the same degree.
 `Reduction.RipsInputBottleneckExamples` is a downstream regression fixture that computes
 three such distances by kernel evaluation (#1268).
 
+`RationalPresentationInput.RawInput` stores two finite rectangular F₂ matrices with rational
+generator and relation grades in two coordinates; their `Fin` indices preserve repeated
+occurrences. `validateInput` checks every raw nonzero entry against both grade coordinates
+and returns a validation error before any module semantics are constructed when support
+fails. Each `ValidatedPresentation` converts to
+`MatrixPresentation (ZMod 2) (Fin 2 → ℝ) g r` and its presented module. Reindexing its rows
+and columns gives an isomorphic module and preserves each positive-slice barcode and the
+matching distance.
+
+`RationalBottleneck.RationalDiagram` stores finite bars and essential births as rational
+lists, retaining duplicates. `exactBottleneck` uses one positive denominator for both
+diagrams, invokes the integer occurrence search, and returns the doubled search cost divided
+by twice the denominator, or `⊤` when essential counts differ. Its returned `Candidate`
+provides the finite and essential assignments; `run_witness_cost` proves their cost is the
+reported value. `exactBottleneck_correct` identifies that exact rational value with the
+bottleneck distance of the corresponding real diagrams.
+
 `TDA.Persistence.DiagramBottleneckTopology` gives `Diagram ℝ` its extended
 bottleneck metric and Borel topology. `TDA.Persistence.RipsSamplingMeasure`
 defines `Rips.sampleLawMeasure` as the actual Borel probability law of an iid

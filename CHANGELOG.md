@@ -8,6 +8,15 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `RationalPresentationInput.RawPresentation` stores rectangular F₂ matrices with rational
+  generator and relation grades in two coordinates. `validate` checks graded support on the
+  raw entries, and `ValidatedPresentation.toMatrixPresentation` interprets the grades in
+  `Fin 2 → ℝ`; row and column permutations preserve the presented module, slice barcodes and
+  matching distance. `RationalBottleneck.exactBottleneck` scales finite rational diagrams to
+  integer presentations with one positive denominator and runs the exact integer search.
+  Its `Candidate` witness has the reported cost, and `exactBottleneck_correct` identifies the
+  rational value with the real diagram bottleneck.
+
 - `TDA.Persistence.AffineRatioArrangement` models finite families of affine cuts on a
   nondegenerate closed box. For a continuous function with an absolute-affine over
   positive-affine formula on each open sign class, `openCell_formula_extends_to_closed_compatible`
