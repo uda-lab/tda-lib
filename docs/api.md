@@ -2187,6 +2187,32 @@ that no matching is returned exactly for an infinite result. `run_embedded_permu
 gives row and column permutation invariance, and `run_correct` identifies the embedded result
 with the slice matching distance of the actual validated modules.
 
+### Rational heights of coefficients and intersections
+
+`TDA.Persistence.rationalHeight q` is the maximum of the natural absolute value of the
+normalized numerator of `q` and its denominator. Natural casts have height `max n 1`, and
+integer casts have height `max z.natAbs 1`. The generic API gives lower bounds and exact
+heights for zero and one; negation and absolute value preserve height. Addition and
+subtraction are bounded by twice the product of the input
+heights, while multiplication and division are bounded by that product, including division
+by zero. Inversion preserves height, including `rationalHeight (0 : ℚ)⁻¹ = 1`, and the
+height of a maximum or minimum is at most the maximum of the input heights. For `2 ≤ B`,
+if the input heights are at most `B^a` and `B^b`, the power bounds have exponent `a + b + 1`
+for addition and subtraction and `a + b` for multiplication and division.
+The generic declarations are `one_le_rationalHeight`, `rationalHeight_zero`,
+`rationalHeight_one`, `rationalHeight_natCast`, `rationalHeight_intCast`,
+`rationalHeight_neg`, `rationalHeight_abs`, `rationalHeight_add_le`,
+`rationalHeight_sub_le`, `rationalHeight_mul_le`, `rationalHeight_inv`,
+`rationalHeight_div_le`, `rationalHeight_max_le`, `rationalHeight_min_le`,
+`rationalHeight_add_pow_le`, `rationalHeight_sub_pow_le`,
+`rationalHeight_mul_pow_le` and `rationalHeight_div_pow_le`.
+
+If all six coefficients of two `RationalAffineForm`s have height at most `B`,
+`RationalSliceMatching.candidateIntersection_height_le` bounds both coordinates of the
+public Cramer intersection by `4 * B^8`, with no determinant hypothesis.
+`RationalSliceMatching.candidateIntersection_height_pow_le` gives the bound `B^10` when
+`2 ≤ B`, including the zero-determinant case.
+
 ### Stored evaluation of the rational F₂ slice matching distance
 
 `RationalSliceMatching.computeStored` checks both raw presentations. Its validation error or

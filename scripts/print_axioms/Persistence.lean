@@ -10342,3 +10342,25 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.ThresholdMatching.repeated_identity_candidate_passes_checker
 #print axioms TDA.Persistence.ThresholdMatching.repeated_duplicate_candidate_fails_checker
 #print axioms TDA.Persistence.ThresholdMatching.greedy_cheapest_pair_cannot_extend_to_threshold_two
+
+-- Rational height bounds and rational Cramer intersection bounds.
+#print axioms TDA.Persistence.one_le_rationalHeight
+#print axioms TDA.Persistence.rationalHeight_zero
+#print axioms TDA.Persistence.rationalHeight_one
+#print axioms TDA.Persistence.rationalHeight_natCast
+#print axioms TDA.Persistence.rationalHeight_intCast
+#print axioms TDA.Persistence.rationalHeight_neg
+#print axioms TDA.Persistence.rationalHeight_abs
+#print axioms TDA.Persistence.rationalHeight_add_le
+#print axioms TDA.Persistence.rationalHeight_sub_le
+#print axioms TDA.Persistence.rationalHeight_mul_le
+#print axioms TDA.Persistence.rationalHeight_inv
+#print axioms TDA.Persistence.rationalHeight_div_le
+#print axioms TDA.Persistence.rationalHeight_max_le
+#print axioms TDA.Persistence.rationalHeight_min_le
+#print axioms TDA.Persistence.rationalHeight_add_pow_le
+#print axioms TDA.Persistence.rationalHeight_sub_pow_le
+#print axioms TDA.Persistence.rationalHeight_mul_pow_le
+#print axioms TDA.Persistence.rationalHeight_div_pow_le
+#print axioms TDA.Persistence.RationalSliceMatching.candidateIntersection_height_le
+#print axioms TDA.Persistence.RationalSliceMatching.candidateIntersection_height_pow_le

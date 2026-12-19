@@ -650,3 +650,7 @@ import TDA.Persistence.ThresholdMatching.RationalSpecification
 import TDA.Persistence.ThresholdMatching.RationalExactBridge
 import TDA.Persistence.ThresholdMatching.Examples
 import TDA.Persistence.ThresholdMatching.RationalExamples
+import TDA.Persistence.RationalHeight
+import TDA.Persistence.RationalHeightExamples
+import TDA.Persistence.RationalHeightIntersection
+import TDA.Persistence.RationalHeightIntersectionExamples
