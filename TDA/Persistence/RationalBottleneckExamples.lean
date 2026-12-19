@@ -18,6 +18,10 @@ def repeatedRight : RationalDiagram := ⟨[(0, 4)], []⟩
 
 def essentialOne : RationalDiagram := ⟨[], [0]⟩
 
+def repeatedEssentialLeft : RationalDiagram := ⟨[], [0, 0]⟩
+
+def repeatedEssentialRight : RationalDiagram := ⟨[], [0, 0]⟩
+
 example : denominatorProduct [2, 3, 4] = 24 := by decide +kernel
 
 example : commonDenominator fractional empty = 3 := by decide +kernel
@@ -44,6 +48,15 @@ example : (integerPoints (commonDenominator repeatedLeft repeatedRight) repeated
   by decide +kernel
 
 example : exactBottleneck repeatedLeft repeatedRight = (2 : WithTop ℚ) := by decide +kernel
+
+theorem repeated_essential_occurrences_preserved :
+    integerPoints 1 repeatedEssentialLeft = [(0, ⊤), (0, ⊤)] ∧
+    integerPoints 1 repeatedEssentialRight = [(0, ⊤), (0, ⊤)] := by
+  decide +kernel
+
+theorem repeated_essential_bottleneck_zero :
+    exactBottleneck repeatedEssentialLeft repeatedEssentialRight = (0 : WithTop ℚ) := by
+  decide +kernel
 
 example : exactBottleneck empty essentialOne = ⊤ := by decide +kernel
 

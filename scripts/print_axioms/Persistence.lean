@@ -10182,8 +10182,9 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.RationalPresentationInput.Examples.invalid_support_rejected
 #print axioms TDA.Persistence.RationalPresentationInput.Examples.valid_support_accepted
 #print axioms TDA.Persistence.RationalPresentationInput.Examples.row_column_permutation_kernel
+#print axioms TDA.Persistence.RationalPresentationInput.Examples.different_row_column_permutations_kernel
 #print axioms TDA.Persistence.RationalPresentationInput.Examples.row_column_permutation_slice_barcode
-#print axioms TDA.Persistence.RationalPresentationInput.Examples.row_column_permutation_matching_distance
+#print axioms TDA.Persistence.RationalPresentationInput.Examples.different_row_column_permutations_matching_distance
 
 -- Exact rational bottleneck search through the integer occurrence solver.
 #print axioms TDA.Persistence.RationalBottleneck.commonDenominator_pos
@@ -10194,3 +10195,5 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.RationalBottleneck.run_witness_cost
 #print axioms TDA.Persistence.RationalBottleneck.Examples.fractionalWitness_cost
 #print axioms TDA.Persistence.RationalBottleneck.Examples.fractional_real_correct
+#print axioms TDA.Persistence.RationalBottleneck.Examples.repeated_essential_occurrences_preserved
+#print axioms TDA.Persistence.RationalBottleneck.Examples.repeated_essential_bottleneck_zero

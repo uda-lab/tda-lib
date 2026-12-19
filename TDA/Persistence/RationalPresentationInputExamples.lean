@@ -70,6 +70,14 @@ theorem row_column_permutation_kernel :
         ⟨0, by decide⟩ ⟨0, by decide⟩ = 3 := by
   decide +kernel
 
+/-- Different row and column permutations act on their own indexed occurrences. -/
+theorem different_row_column_permutations_kernel :
+    (twoByTwo.permuteRowsColumns swapTwo (Equiv.refl _)).raw.relationGrade
+        ⟨0, by decide⟩ ⟨0, by decide⟩ = 3 ∧
+    (twoByTwo.permuteRowsColumns (Equiv.refl _) swapTwo).raw.generatorGrade
+        ⟨0, by decide⟩ ⟨0, by decide⟩ = 1 := by
+  decide +kernel
+
 noncomputable def row_column_permutation_presented_iso :
     (twoByTwo.permuteRowsColumns swapTwo swapTwo).presentedModule ≅
       twoByTwo.presentedModule :=
@@ -83,15 +91,15 @@ theorem row_column_permutation_slice_barcode :
         twoByTwo.presentedModule_finitelyPresented :=
   twoByTwo.permuteRowsColumns_ordinarySliceBarcode swapTwo swapTwo positiveLine
 
-theorem row_column_permutation_matching_distance :
+theorem different_row_column_permutations_matching_distance :
     sliceMatchingDistance twoByTwo.presentedModule twoByTwo.presentedModule
         twoByTwo.presentedModule_finitelyPresented twoByTwo.presentedModule_finitelyPresented =
       sliceMatchingDistance
-        (twoByTwo.permuteRowsColumns swapTwo swapTwo).presentedModule
-        (twoByTwo.permuteRowsColumns swapTwo swapTwo).presentedModule
-        (twoByTwo.permuteRowsColumns swapTwo swapTwo).presentedModule_finitelyPresented
-        (twoByTwo.permuteRowsColumns swapTwo swapTwo).presentedModule_finitelyPresented :=
+        (twoByTwo.permuteRowsColumns swapTwo (Equiv.refl _)).presentedModule
+        (twoByTwo.permuteRowsColumns (Equiv.refl _) swapTwo).presentedModule
+        (twoByTwo.permuteRowsColumns swapTwo (Equiv.refl _)).presentedModule_finitelyPresented
+        (twoByTwo.permuteRowsColumns (Equiv.refl _) swapTwo).presentedModule_finitelyPresented :=
   RationalPresentationInput.sliceMatchingDistance_permuteRowsColumns
-    twoByTwo twoByTwo swapTwo swapTwo swapTwo swapTwo
+    twoByTwo twoByTwo swapTwo (Equiv.refl _) (Equiv.refl _) swapTwo
 
 end TDA.Persistence.RationalPresentationInput.Examples
