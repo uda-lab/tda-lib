@@ -9,7 +9,7 @@ namespace TDA.Persistence.ThresholdMatching
 
 universe u
 
-/-- The value at a position in the insertion-sorted list, with a harmless empty default. -/
+/-- The value at a position in the insertion-sorted list. -/
 def sortedValue {κ : Type u} [AddCommGroup κ] [LinearOrder κ] [IsOrderedAddMonoid κ]
     (xs : List κ) (i : Fin xs.length) : κ :=
   (xs.insertionSort (· ≤ ·)).get (Fin.cast (by simp) i)

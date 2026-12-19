@@ -10335,3 +10335,10 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.ThresholdMatching.rational_tied_essential_births_are_feasible
 #print axioms TDA.Persistence.ThresholdMatching.rational_repeated_bars_match_at_zero
 #print axioms TDA.Persistence.ThresholdMatching.rational_empty_diagrams_have_value_zero
+#print axioms TDA.Persistence.ThresholdMatching.edgeAtBool
+#print axioms TDA.Persistence.ThresholdMatching.edgeAtBool_eq_true_iff
+#print axioms TDA.Persistence.ThresholdMatching.perfectMatchingCheck
+#print axioms TDA.Persistence.ThresholdMatching.perfectMatchingCheck_eq_true_iff
+#print axioms TDA.Persistence.ThresholdMatching.repeated_identity_candidate_passes_checker
+#print axioms TDA.Persistence.ThresholdMatching.repeated_duplicate_candidate_fails_checker
+#print axioms TDA.Persistence.ThresholdMatching.greedy_cheapest_pair_cannot_extend_to_threshold_two

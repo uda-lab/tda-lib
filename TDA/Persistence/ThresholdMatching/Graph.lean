@@ -1,5 +1,6 @@
 import Mathlib.Data.List.MinMax
 import Mathlib.Data.List.Sort
+import Mathlib.Data.Fintype.Sum
 
 set_option autoImplicit false
 
@@ -104,6 +105,75 @@ structure PerfectMatching {p q : ℕ} {κ : Type u} [LinearOrder κ]
     (C : CostTable p q κ) (t : κ) where
   partner : (Fin p ⊕ Fin q) ≃ (Fin q ⊕ Fin p)
   edge : ∀ x, C.edgeAt t x (partner x)
+
+/-- The Boolean edge test for a linearly ordered cost type with decidable comparison. -/
+def edgeAtBool {p q : ℕ} {κ : Type u} [LinearOrder κ] [DecidableLE κ]
+    (C : CostTable p q κ) (t : κ)
+    (x : Fin p ⊕ Fin q) (y : Fin q ⊕ Fin p) : Bool :=
+  match x, y with
+  | .inl i, .inl j => decide (C.pairCost i j ≤ t)
+  | .inl i, .inr i' => decide (i = i' ∧ C.leftDeletionCost i ≤ t)
+  | .inr j, .inl j' => decide (j = j' ∧ C.rightDeletionCost j ≤ t)
+  | .inr _, .inr _ => true
+
+theorem edgeAtBool_eq_true_iff {p q : ℕ} {κ : Type u} [LinearOrder κ] [DecidableLE κ]
+    (C : CostTable p q κ) (t : κ) (x : Fin p ⊕ Fin q) (y : Fin q ⊕ Fin p) :
+    edgeAtBool C t x y = true ↔ C.edgeAt t x y := by
+  cases x <;> cases y <;> simp [edgeAtBool, CostTable.edgeAt]
+
+/-- Check a supplied optional assignment for a perfect matching of the threshold graph. -/
+def perfectMatchingCheck {p q : ℕ} {κ : Type u} [LinearOrder κ]
+    [DecidableLE κ]
+    (C : CostTable p q κ) (t : κ)
+    (candidate : (Fin p ⊕ Fin q) → Option (Fin q ⊕ Fin p)) : Bool :=
+  decide ((∀ x, ∃ y, candidate x = some y ∧ edgeAtBool C t x y = true) ∧
+    (∀ x x' y, candidate x = some y → candidate x' = some y → x = x') ∧
+    ∀ y, ∃ x, candidate x = some y)
+
+/-- The checker accepts exactly the optional assignments induced by perfect matchings. -/
+theorem perfectMatchingCheck_eq_true_iff {p q : ℕ} {κ : Type u}
+    [LinearOrder κ] [DecidableLE κ] (C : CostTable p q κ) (t : κ)
+    (candidate : (Fin p ⊕ Fin q) → Option (Fin q ⊕ Fin p)) :
+    perfectMatchingCheck C t candidate = true ↔
+      ∃ P : PerfectMatching C t, ∀ x, candidate x = some (P.partner x) := by
+  classical
+  unfold perfectMatchingCheck
+  rw [decide_eq_true_eq]
+  constructor
+  · rintro ⟨hassigned, hinjective, hsurjective⟩
+    let partner : (Fin p ⊕ Fin q) → (Fin q ⊕ Fin p) := fun x =>
+      Classical.choose (hassigned x)
+    have hpartner (x) : candidate x = some (partner x) ∧
+        C.edgeAt t x (partner x) := by
+      obtain ⟨hvalue, hbool⟩ := Classical.choose_spec (hassigned x)
+      exact ⟨hvalue, (edgeAtBool_eq_true_iff C t x (partner x)).mp hbool⟩
+    have hpartner_injective : Function.Injective partner := by
+      intro x x' hxx'
+      exact hinjective x x' (partner x) (hpartner x).1
+        (by rw [hxx']; exact (hpartner x').1)
+    have hpartner_surjective : Function.Surjective partner := by
+      intro y
+      obtain ⟨x, hxy⟩ := hsurjective y
+      exact ⟨x, Option.some.inj ((hpartner x).1.symm.trans hxy)⟩
+    let e : (Fin p ⊕ Fin q) ≃ (Fin q ⊕ Fin p) :=
+      Equiv.ofBijective partner ⟨hpartner_injective, hpartner_surjective⟩
+    refine ⟨⟨e, ?_⟩, ?_⟩
+    · intro x
+      exact (hpartner x).2
+    · intro x
+      exact (hpartner x).1
+  · rintro ⟨P, hcandidate⟩
+    refine ⟨?_, ?_, ?_⟩
+    · intro x
+      exact ⟨P.partner x, hcandidate x,
+        (edgeAtBool_eq_true_iff C t x (P.partner x)).2 (P.edge x)⟩
+    · intro x x' y hx hx'
+      have hxy : P.partner x = y := Option.some.inj ((hcandidate x).symm.trans hx)
+      have hx'y : P.partner x' = y := Option.some.inj ((hcandidate x').symm.trans hx')
+      exact P.partner.injective (hxy.trans hx'y.symm)
+    · intro y
+      obtain ⟨x, hx⟩ := P.partner.surjective y
+      exact ⟨x, by simpa [hx] using hcandidate x⟩
 
 namespace PerfectMatching
 

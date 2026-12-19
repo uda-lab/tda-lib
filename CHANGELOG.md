@@ -11,10 +11,12 @@ cross-version compatibility promise.
 - `TDA.Persistence.ThresholdMatching` specifies finite occurrence bottleneck matching. Its
   cost table uses pair costs, occurrence-specific deletion costs and private deletion dummies;
   perfect matchings correspond to partial injections with the same threshold bound. The
-  general neighbor-count lemma excludes perfect matchings, and sorted births characterize
-  essential matching. For `RationalDiagram`, the sorted candidate list includes zero, finite
-  pair and deletion costs, and essential-birth costs; `feasibleAt` at any rational threshold
-  is equivalent to `exactBottleneck ≤ t`, and the least feasible threshold equals
+  Boolean `perfectMatchingCheck` validates a supplied optional assignment against the graph
+  and its correctness theorem recovers the matching partner. The general neighbor-count
+  lemma excludes perfect matchings, and sorted births characterize essential matching. For
+  `RationalDiagram`, the sorted candidate list includes zero, finite pair and deletion costs,
+  and essential-birth costs; `feasibleAt` at any rational threshold is equivalent to
+  `exactBottleneck ≤ t`, and the least feasible threshold equals
   `RationalBottleneck.exactBottleneck`.
 
 - `RationalSliceMatching.computeStored` validates rationally graded F₂ presentations and

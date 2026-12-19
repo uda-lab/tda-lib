@@ -26,6 +26,22 @@ theorem repeated_bars_match_at_zero :
     Nonempty (PerfectMatching repeatedBarCosts 0) :=
   ⟨repeatedBarMatching.toPerfect⟩
 
+theorem repeated_identity_candidate_passes_checker :
+    perfectMatchingCheck repeatedBarCosts 0
+      (fun x : Fin 2 ⊕ Fin 2 =>
+        some (match x with
+          | .inl i => Sum.inl i
+          | .inr j => Sum.inr j)) = true := by
+  decide
+
+theorem repeated_duplicate_candidate_fails_checker :
+    perfectMatchingCheck repeatedBarCosts 0
+      (fun x : Fin 2 ⊕ Fin 2 =>
+        some (match x with
+          | .inl _ => Sum.inl (0 : Fin 2)
+          | .inr j => Sum.inr j)) = false := by
+  decide
+
 /-- A table where the first pair is matched and the second occurrence is deleted on each side. -/
 def deletionCosts : CostTable 2 2 ℕ where
   pairCost i j := if i = 0 ∧ j = 0 then 0 else 10

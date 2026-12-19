@@ -121,6 +121,41 @@ theorem greedy_cheapest_pair_cost_is_one :
   norm_num [rationalFiniteCostTable, greedyLeft, greedyRight,
     RationalDiagram.offDiagonalBars]
 
+theorem greedy_cheapest_pair_cannot_extend_to_threshold_two :
+    ¬ ∃ M : PartialMatching (rationalFiniteCostTable greedyLeft greedyRight) 2,
+      M.pair
+        ⟨1, by norm_num [greedyLeft, RationalDiagram.offDiagonalBars]⟩ =
+        some ⟨0, by norm_num [greedyRight, RationalDiagram.offDiagonalBars]⟩ := by
+  let l0 : Fin greedyLeft.offDiagonalBars.length :=
+    ⟨0, by norm_num [greedyLeft, RationalDiagram.offDiagonalBars]⟩
+  let l1 : Fin greedyLeft.offDiagonalBars.length :=
+    ⟨1, by norm_num [greedyLeft, RationalDiagram.offDiagonalBars]⟩
+  let r0 : Fin greedyRight.offDiagonalBars.length :=
+    ⟨0, by norm_num [greedyRight, RationalDiagram.offDiagonalBars]⟩
+  let r1 : Fin greedyRight.offDiagonalBars.length :=
+    ⟨1, by norm_num [greedyRight, RationalDiagram.offDiagonalBars]⟩
+  rintro ⟨M, hcheap⟩
+  by_cases hdeleted : M.pair l0 = none
+  · have hcost := M.leftDeletion_le l0 hdeleted
+    norm_num [rationalFiniteCostTable, rationalDeletionCost, greedyLeft,
+      RationalDiagram.offDiagonalBars, l0] at hcost
+  · cases hother : M.pair l0 with
+    | none => exact (hdeleted hother).elim
+    | some r =>
+        have hr0 : r ≠ r0 := by
+          intro h
+          have hsame := M.injective l1 l0 r0 hcheap (by rw [hother, h])
+          have hne : l1 ≠ l0 := by
+            norm_num [l1, l0, greedyLeft, RationalDiagram.offDiagonalBars]
+          exact hne hsame
+        have hr1 : r = r1 := by
+          fin_cases r
+          · exact (hr0 rfl).elim
+          · rfl
+        have hcost := M.pair_le l0 r1 (by rw [hother, hr1])
+        norm_num [rationalFiniteCostTable, greedyLeft, greedyRight,
+          RationalDiagram.offDiagonalBars, l0, r1] at hcost
+
 private def diagonalAndReversed : RationalDiagram :=
   ⟨[(0, 0), (4, 1)], []⟩
 
@@ -235,17 +270,25 @@ def tiedEssentialRight : RationalDiagram := ⟨[], [0, 1]⟩
 
 theorem rational_tied_essential_births_are_feasible :
     feasibleAt tiedEssentialLeft tiedEssentialRight 1 := by
-  refine ⟨by norm_num, ?_, Equiv.refl _, ?_⟩
+  have hsorted : ∀ i : Fin 2,
+      |sortedValue ([0, 0] : List ℚ) i - sortedValue ([0, 1] : List ℚ) i| ≤ 1 := by
+    intro i
+    fin_cases i <;> norm_num [sortedValue]
+  obtain ⟨e, _he⟩ :=
+    (sorted_bijection_threshold_iff ([0, 0] : List ℚ) [0, 1] 1 rfl).2 hsorted
+  refine ⟨by norm_num, ?_, e, ?_⟩
   · refine ⟨{ partner := Equiv.refl _, edge := ?_ }⟩
     intro x
     cases x with
     | inl i => exact Fin.elim0 i
     | inr j => exact Fin.elim0 j
-  · intro i
-    change rationalEssentialCost tiedEssentialLeft tiedEssentialRight i i ≤ 1
-    fin_cases i
-    · simp [rationalEssentialCost, tiedEssentialLeft, tiedEssentialRight]
-    · simp [rationalEssentialCost, tiedEssentialLeft, tiedEssentialRight]
+  · have hcost : ∀ i j : Fin 2,
+        rationalEssentialCost tiedEssentialLeft tiedEssentialRight i j ≤ 1 := by
+      intro i j
+      fin_cases i <;> fin_cases j <;>
+        simp [rationalEssentialCost, tiedEssentialLeft, tiedEssentialRight]
+    intro i
+    exact hcost i (e i)
 
 def repeatedLeft : RationalDiagram := ⟨[(0, 2), (0, 2)], []⟩
 

@@ -4936,9 +4936,15 @@ bottleneck distance of the corresponding real diagrams.
 `TDA.Persistence.ThresholdMatching` defines a finite `CostTable` on occurrence positions.
 `CostTable.edgeAt` connects pairs at their pair cost, connects each occurrence only to its
 own deletion dummy at its deletion cost, and connects every dummy pair. The perfect-matching
-and partial-injection conversions preserve the occurrence witness and its threshold bound.
-`noPerfectMatching_of_small_neighborSet` excludes a perfect matching for any finite
-bipartite relation when a vertex set has fewer neighbors than its cardinality.
+and partial-injection conversions preserve the occurrence witness and its threshold bound;
+`PartialMatching.toPerfect.toPartial` recovers the original finite occurrence pair map.
+The reverse conversion extracts the occurrence pair map induced by a perfect matching;
+dummy-to-dummy partners are not part of that map. `perfectMatchingCheck` is a Boolean
+checker for a supplied optional assignment of every left vertex: it checks the edges,
+injectivity and coverage of every right vertex. Its correctness theorem identifies accepted
+assignments with the partner map of a perfect matching. `noPerfectMatching_of_small_neighborSet`
+excludes a perfect matching for an arbitrary bipartite relation when finite vertex sets
+`S` and `Rset` satisfy `Rset.card < S.card` and every neighbor of `S` lies in `Rset`.
 `sorted_bijection_threshold_iff` characterizes essential-birth matching by the two sorted
 lists, including repeated values.
 
