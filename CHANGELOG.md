@@ -8,6 +8,13 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `RationalSliceMatching.compute` validates two rationally graded F₂ presentations and returns
+  the exact slice matching distance together with a maximizing chart point, rational barcodes,
+  and an occurrence matching witness. Rational Cramer intersections cast exactly to the
+  compact-slice candidate set; the normalized bottleneck agrees with the actual slice matching
+  distance for every validated input. Unequal essential counts produce `⊤`, while invalid
+  graded support is returned as a validation error.
+
 - `RationalPresentationInput.RawPresentation` stores rectangular F₂ matrices with rational
   generator and relation grades in two coordinates. `validate` checks graded support on the
   raw entries, and `ValidatedPresentation.toMatrixPresentation` interprets the grades in

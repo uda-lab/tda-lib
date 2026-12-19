@@ -2164,6 +2164,20 @@ from both axes. `compactSliceNoGrade_sliceMatchingDistance_eq_zero` and
 `compactSliceUnequalTail_sliceMatchingDistance_eq_top` keeps unequal essential counts out of
 the finite statement.
 
+`RationalPresentationInput.RawPresentation` stores a rectangular F₂ matrix with rational
+grades, and `validateInput` checks graded support before constructing either presented module.
+`RationalSliceMatching.candidateForms` and `candidatePoints` compute rational chart cuts and
+their box-contained Cramer intersections; `candidateForms_cast_iff` and
+`candidatePoints_cast_iff` identify their real casts with the compact-slice arrangement,
+including its axis sides. `chartDiagram` reduces each validated presentation at a rational
+chart point, preserving repeated finite and essential occurrences. `evaluateCandidate` records
+the two diagrams, the exact normalized rational bottleneck, the occurrence matching, and
+whether the point is an interior positive line or an axis limit. `run` selects a maximal
+candidate, and `compute` validates raw inputs before running it. `run_witness_cost` states the
+matching cost in normalized coordinates, `run_value_top_iff` characterizes the infinite result
+by unequal coefficient-cokernel dimensions, and `run_correct` identifies the embedded result
+with the slice matching distance of the actual validated modules.
+
 ### Finite presentations of categorical colimits
 
 `GradedFree.FinitelyPresented` remains the existence of a finite graded-free
