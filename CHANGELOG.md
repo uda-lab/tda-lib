@@ -8,6 +8,26 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `TDA.Persistence.rationalHeight` is the maximum of the natural absolute value of a
+  normalized rational numerator and its denominator. Natural casts have height `max n 1`,
+  and integer casts have height `max z.natAbs 1`. Addition and subtraction have height
+  at most twice the product of the input heights; multiplication and division have height
+  at most that product, including division by zero. Negation, absolute value and inversion
+  preserve height, including `rationalHeight (0 : ℚ)⁻¹ = 1`; maximum and minimum are
+  bounded by the maximum input height. If the input heights are at most `B^a` and `B^b`
+  with `2 ≤ B`, the power bounds use exponent `a + b + 1` for addition and subtraction,
+  and `a + b` for multiplication and division. For two `RationalAffineForm`s whose six
+  coefficients have height at most `B`, `candidateIntersection_height_le` bounds both
+  coordinates of the public Cramer intersection by `4 * B^8` without a determinant
+  condition; `candidateIntersection_height_pow_le` gives `B^10` when `2 ≤ B`.
+  The generic declarations are `one_le_rationalHeight`, `rationalHeight_zero`,
+  `rationalHeight_one`, `rationalHeight_natCast`, `rationalHeight_intCast`,
+  `rationalHeight_neg`, `rationalHeight_abs`, `rationalHeight_add_le`,
+  `rationalHeight_sub_le`, `rationalHeight_mul_le`, `rationalHeight_inv`,
+  `rationalHeight_div_le`, `rationalHeight_max_le`, `rationalHeight_min_le`,
+  `rationalHeight_add_pow_le`, `rationalHeight_sub_pow_le`,
+  `rationalHeight_mul_pow_le` and `rationalHeight_div_pow_le`.
+
 - `TDA.Persistence.ThresholdMatching` specifies finite occurrence bottleneck matching. Its
   cost table uses pair costs, occurrence-specific deletion costs and private deletion dummies;
   perfect matchings correspond to partial injections with the same threshold bound. The
