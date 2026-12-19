@@ -29,16 +29,17 @@ def oneEssentialRawPresentation : RawPresentation where
 def sharedRelationRawPresentation : RawPresentation where
   generatorCount := 1
   relationCount := 2
-  generatorGrade _ := grade 0 0
-  relationGrade i := if i = 0 then grade 1 0 else grade 0 1
+  generatorGrade _ _ := 0
+  relationGrade i c :=
+    if i = 0 then (if c = 0 then 1 else 0) else (if c = 0 then 0 else 1)
   coefficients _ _ := 1
 
 /-- A one-generator deletion at the lower chart boundary. -/
 def boundaryDeletionRawPresentation (swap : Bool) : RawPresentation where
   generatorCount := 1
   relationCount := 1
-  generatorGrade _ := grade 0 0
-  relationGrade _ := if swap then grade 2 0 else grade 0 2
+  generatorGrade _ _ := 0
+  relationGrade _ c := if swap then (if c = 0 then 2 else 0) else (if c = 0 then 0 else 2)
   coefficients _ _ := 1
 
 /-- Two identical finite occurrences from a diagonal two by two relation matrix. -/

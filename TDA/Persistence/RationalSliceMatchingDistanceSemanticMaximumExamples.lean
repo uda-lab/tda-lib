@@ -12,7 +12,7 @@ open TDA.Persistence.RationalBottleneck
 open TDA.Persistence
 
 private theorem embedValue_eq_of_real_eq {q : WithTop ℚ} {r : ℚ}
-    (hr : 0 ≤ r) (h : embedValue q = ENNReal.ofReal (r : ℝ)) :
+    (hr : 0 < r) (h : embedValue q = ENNReal.ofReal (r : ℝ)) :
     q = (r : WithTop ℚ) := by
   cases q using WithTop.recTopCoe with
   | top => simp [embedValue] at h
@@ -22,37 +22,87 @@ private theorem embedValue_eq_of_real_eq {q : WithTop ℚ} {r : ℚ}
       have hx : 0 ≤ x := by
         by_contra hn
         have hx' : x < 0 := lt_of_not_ge hn
-        rw [ENNReal.ofReal_of_nonpos (by exact_mod_cast le_of_lt hx')] at hreal
-        norm_num at hreal
+        have hxZero : ENNReal.ofReal (x : ℝ) = 0 :=
+          ENNReal.ofReal_eq_zero.mpr (by exact_mod_cast le_of_lt hx')
+        have hrPos : 0 < ENNReal.ofReal (r : ℝ) := by
+          rw [ENNReal.ofReal_pos]
+          exact_mod_cast hr
+        rw [hxZero] at hreal
+        rw [← hreal] at hrPos
+        exact (lt_irrefl 0) hrPos
       have hcast : (x : ℝ) = (r : ℝ) :=
         (ENNReal.ofReal_eq_ofReal_iff (by exact_mod_cast hx)
-          (by exact_mod_cast hr)).mp hreal
+          (by exact_mod_cast (le_of_lt hr))).mp hreal
       exact congrArg (fun a : ℚ => (a : WithTop ℚ)) (Rat.cast_injective hcast)
+
+private theorem matrixPresentation_ext
+    {g r : ℕ}
+    {X Y : MatrixPresentation (ZMod 2) (Fin 2 → ℝ) g r}
+    (hgen : ∀ j, X.generatorGrade j = Y.generatorGrade j)
+    (hrel : ∀ i, X.relationGrade i = Y.relationGrade i)
+    (hcoeff : ∀ i j, X.coefficients i j = Y.coefficients i j) : X = Y := by
+  cases X with
+  | mk xgen xrel xcoeff xsupport =>
+    cases Y with
+    | mk ygen yrel ycoeff ysupport =>
+      have hgen' : xgen = ygen := funext hgen
+      have hrel' : xrel = yrel := funext hrel
+      have hcoeff' : xcoeff = ycoeff := funext fun i => funext (hcoeff i)
+      cases hgen'
+      cases hrel'
+      cases hcoeff'
+      rfl
 
 private theorem sharedMatrices :
     sharedAgainstEmptyValidated.left.toMatrixPresentation = f2SharedRelationPresentation ∧
     sharedAgainstEmptyValidated.right.toMatrixPresentation = f2ZeroPresentation := by
   constructor
-  · ext i j c <;>
-      simp [ValidatedPresentation.toMatrixPresentation, sharedAgainstEmptyValidated,
-        sharedRelationValidatedPresentation, sharedRelationRawPresentation, grade,
-        f2SharedRelationPresentation]
-  · ext i j c <;>
-      simp [ValidatedPresentation.toMatrixPresentation, sharedAgainstEmptyValidated,
-        emptyValidatedPresentation, emptyRawPresentation, f2ZeroPresentation]
+  · apply matrixPresentation_ext
+    · intro j
+      funext c
+      show ((0 : ℚ) : ℝ) = 0
+      exact Rat.cast_zero
+    · show ∀ i : Fin 2,
+          (fun c => ((sharedRelationRawPresentation.relationGrade i c : ℚ) : ℝ)) =
+            f2SharedRelationPresentation.relationGrade i
+      intro i
+      funext c
+      fin_cases i <;> fin_cases c <;>
+        simp [sharedRelationRawPresentation, f2SharedRelationPresentation]
+    · intro i j
+      rfl
+  · apply matrixPresentation_ext
+    · intro j
+      exact Fin.elim0 j
+    · intro i
+      exact Fin.elim0 i
+    · intro i
+      exact Fin.elim0 i
 
 private theorem boundaryMatrices :
     boundaryAgainstEmptyValidated.left.toMatrixPresentation = boundaryDeletionPresentation ∧
     boundaryAgainstEmptyValidated.right.toMatrixPresentation = boundaryZeroPresentation := by
   constructor
-  · ext i j c <;>
-      simp [ValidatedPresentation.toMatrixPresentation, boundaryAgainstEmptyValidated,
-        boundaryDeletionValidatedPresentation, boundaryDeletionRawPresentation, grade,
-        boundaryDeletionPresentation]
-  · ext i j c <;>
-      simp [ValidatedPresentation.toMatrixPresentation, boundaryAgainstEmptyValidated,
-        emptyValidatedPresentation, emptyRawPresentation, boundaryZeroPresentation,
-        f2ZeroPresentation]
+  · apply matrixPresentation_ext
+    · intro j
+      funext c
+      show ((0 : ℚ) : ℝ) = 0
+      exact Rat.cast_zero
+    · intro i
+      funext c
+      show (((boundaryDeletionRawPresentation false).relationGrade i c : ℚ) : ℝ) =
+        boundaryDeletionPresentation.relationGrade i c
+      fin_cases c <;>
+        simp [boundaryDeletionRawPresentation, boundaryDeletionPresentation]
+    · intro i j
+      rfl
+  · apply matrixPresentation_ext
+    · intro j
+      exact Fin.elim0 j
+    · intro i
+      exact Fin.elim0 i
+    · intro i
+      exact Fin.elim0 i
 
 private theorem swappedBoundaryMatrices :
     swappedBoundaryAgainstEmptyValidated.left.toMatrixPresentation =
@@ -60,41 +110,67 @@ private theorem swappedBoundaryMatrices :
     swappedBoundaryAgainstEmptyValidated.right.toMatrixPresentation =
       boundaryZeroPresentation := by
   constructor
-  · ext i j c <;>
-      simp [ValidatedPresentation.toMatrixPresentation, swappedBoundaryAgainstEmptyValidated,
-        boundaryDeletionValidatedPresentation, boundaryDeletionRawPresentation, grade,
-        boundaryDeletionSwappedPresentation]
-  · ext i j c <;>
-      simp [ValidatedPresentation.toMatrixPresentation, swappedBoundaryAgainstEmptyValidated,
-        emptyValidatedPresentation, emptyRawPresentation, boundaryZeroPresentation,
-        f2ZeroPresentation]
+  · apply matrixPresentation_ext
+    · intro j
+      funext c
+      show ((0 : ℚ) : ℝ) = 0
+      exact Rat.cast_zero
+    · intro i
+      funext c
+      show (((boundaryDeletionRawPresentation true).relationGrade i c : ℚ) : ℝ) =
+        boundaryDeletionSwappedPresentation.relationGrade i c
+      fin_cases c <;>
+        simp [boundaryDeletionRawPresentation, boundaryDeletionSwappedPresentation]
+    · intro i j
+      rfl
+  · apply matrixPresentation_ext
+    · intro j
+      exact Fin.elim0 j
+    · intro i
+      exact Fin.elim0 i
+    · intro i
+      exact Fin.elim0 i
 
 /-- The full run on the shared-relation matrix returns the exact half value. -/
 theorem shared_run_full_maximum :
     (run sharedAgainstEmptyValidated).value = (↑(1 / 2 : ℚ) : WithTop ℚ) := by
   apply embedValue_eq_of_real_eq (by norm_num)
   rw [run_correct]
+  rw [sliceMatchingDistance_comm]
   have hmat := sharedMatrices
-  simpa [ValidatedPresentation.presentedModule, hmat.1, hmat.2] using
-    (f2SharedRelation_sliceMatchingDistance_eq_half)
+  have hcast : (1 / 2 : ENNReal) = ENNReal.ofReal ((1 / 2 : ℚ) : ℝ) := by
+    rw [show ((1 / 2 : ℚ) : ℝ) = (1 : ℝ) / 2 by norm_num]
+    rw [ENNReal.ofReal_div_of_pos (by norm_num : (0 : ℝ) < 2)]
+    simp
+  convert f2SharedRelation_sliceMatchingDistance_eq_half.trans hcast using 1
+  simp [ValidatedPresentation.presentedModule, hmat.1, hmat.2]
+  congr 1
 
 /-- The full run on the lower-axis deletion matrix returns the exact value one. -/
 theorem boundary_run_full_maximum :
     (run boundaryAgainstEmptyValidated).value = (1 : WithTop ℚ) := by
   apply embedValue_eq_of_real_eq (by norm_num)
   rw [run_correct]
+  rw [sliceMatchingDistance_comm]
   have hmat := boundaryMatrices
-  simpa [ValidatedPresentation.presentedModule, hmat.1, hmat.2] using
-    (boundaryDeletion_sliceMatchingDistance_eq_one)
+  have hcast : (1 : ENNReal) = ENNReal.ofReal (1 : ℝ) := by simp
+  convert boundaryDeletion_sliceMatchingDistance_eq_one.trans hcast using 1
+  simp [ValidatedPresentation.presentedModule, hmat.1, hmat.2]
+  congr 1
+  all_goals norm_num
 
 /-- The full run on the coordinate-swapped deletion matrix returns the exact value one. -/
 theorem swappedBoundary_run_full_maximum :
     (run swappedBoundaryAgainstEmptyValidated).value = (1 : WithTop ℚ) := by
   apply embedValue_eq_of_real_eq (by norm_num)
   rw [run_correct]
+  rw [sliceMatchingDistance_comm]
   have hmat := swappedBoundaryMatrices
-  simpa [ValidatedPresentation.presentedModule, hmat.1, hmat.2] using
-    (boundaryDeletionSwapped_sliceMatchingDistance_eq_one)
+  have hcast : (1 : ENNReal) = ENNReal.ofReal (1 : ℝ) := by simp
+  convert boundaryDeletionSwapped_sliceMatchingDistance_eq_one.trans hcast using 1
+  simp [ValidatedPresentation.presentedModule, hmat.1, hmat.2]
+  congr 1
+  all_goals norm_num
 
 example : (run sharedAgainstEmptyValidated).value = (↑(1 / 2 : ℚ) : WithTop ℚ) :=
   shared_run_full_maximum

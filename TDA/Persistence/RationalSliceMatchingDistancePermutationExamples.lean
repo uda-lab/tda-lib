@@ -8,12 +8,18 @@ namespace TDA.Persistence.RationalSliceMatching
 open TDA.Persistence.RationalPresentationInput
 open TDA.Persistence.RationalBottleneck
 
-example : (chartDiagram permutationRowsSwapped.raw (1 / 2, 0)).finiteBars.length =
-    (chartDiagram permutationRawPresentation (1 / 2, 0)).finiteBars.length := by
+example :
+    (chartDiagram permutationRowsSwapped.raw (1 / 2, 0)).finiteBars =
+        (chartDiagram permutationRawPresentation (1 / 2, 0)).finiteBars ∧
+      (chartDiagram permutationRowsSwapped.raw (1 / 2, 0)).essentialBirths =
+        (chartDiagram permutationRawPresentation (1 / 2, 0)).essentialBirths := by
   decide +kernel
 
-example : (chartDiagram permutationColumnsSwapped.raw (1 / 2, 0)).finiteBars.length =
-    (chartDiagram permutationRawPresentation (1 / 2, 0)).finiteBars.length := by
+example :
+    (chartDiagram permutationColumnsSwapped.raw (1 / 2, 0)).finiteBars =
+        (chartDiagram permutationRawPresentation (1 / 2, 0)).finiteBars ∧
+      (chartDiagram permutationColumnsSwapped.raw (1 / 2, 0)).essentialBirths =
+        (chartDiagram permutationRawPresentation (1 / 2, 0)).essentialBirths := by
   decide +kernel
 
 example :
