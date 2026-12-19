@@ -627,3 +627,4 @@ import TDA.Persistence.Reduction.StoredPresentationBarcode
 import TDA.Persistence.RationalSliceStoredEvaluation
 import TDA.Persistence.RationalSliceStoredResult
 import TDA.Persistence.RationalSliceStoredCorrectness
+import TDA.Persistence.IntegerBottleneckStored

@@ -1,3 +1,4 @@
+import TDA.Persistence.IntegerBottleneckStored
 import TDA.Persistence.RationalSliceMatchingDistance
 import TDA.Persistence.Reduction.StoredPresentationBarcode
 
@@ -20,7 +21,7 @@ theorem chartDiagramStored_eq (X : RawPresentation) (z : ℚ × ℚ) :
 
 private def evaluateDiagrams (z : ℚ × ℚ) (D E : RationalDiagram) : CandidateEvaluation :=
   let N := commonDenominator D E
-  let result := IntegerBottleneck.run (integerPresentation N D) (integerPresentation N E)
+  let result := IntegerBottleneck.runStored (integerPresentation N D) (integerPresentation N E)
   let cost := result.twiceDistance.map (fun (q : ℕ) => (q : ℚ) / (2 * (N : ℚ)))
   { chartPoint := z
     leftDiagram := D
@@ -28,7 +29,11 @@ private def evaluateDiagrams (z : ℚ × ℚ) (D E : RationalDiagram) : Candidat
     value := cost.map (fun q => q / max z.1 (1 - z.1))
     matching := result.matching
     chartKind := classifyChartPoint z.1
-    matching_cost := RationalBottleneck.run_witness_cost D E }
+    matching_cost := by
+      intro a ha
+      unfold result at ha
+      rw [IntegerBottleneck.runStored_eq] at ha
+      exact RationalBottleneck.run_witness_cost D E a ha }
 
 /-- Store both barcodes and compute the normalized value and witness from one search. -/
 def evaluateCandidateStored (I : RawInput) (z : ℚ × ℚ) : CandidateEvaluation :=
@@ -37,6 +42,7 @@ def evaluateCandidateStored (I : RawInput) (z : ℚ × ℚ) : CandidateEvaluatio
 theorem evaluateCandidateStored_eq (I : RawInput) (z : ℚ × ℚ) :
     evaluateCandidateStored I z = evaluateCandidate I z := by
   rw [evaluateCandidateStored, chartDiagramStored_eq, chartDiagramStored_eq]
+  simp only [evaluateDiagrams, IntegerBottleneck.runStored_eq]
   rfl
 
 /-- Exact normalized rational cost of the stored evaluation at a chart point. -/

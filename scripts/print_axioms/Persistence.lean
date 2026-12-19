@@ -10261,3 +10261,5 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.RationalSliceMatching.runStored_matching_eq_none_iff_value_top
 #print axioms TDA.Persistence.RationalSliceMatching.runStored_correct
 #print axioms TDA.Persistence.RationalSliceMatching.runStored_embedded_permuteRowsColumns
+#print axioms TDA.Persistence.IntegerBottleneck.twiceCostStored_eq
+#print axioms TDA.Persistence.IntegerBottleneck.runStored_eq

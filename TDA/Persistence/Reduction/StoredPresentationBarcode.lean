@@ -7,18 +7,40 @@ namespace TDA.Persistence.Reduction.PresentationBarcode
 
 variable {g r : ℕ} {k : Type*}
 
+private abbrev Key (g r : ℕ) := ℚ ×ₗ Fin (g + r)
+
+private def sortedKeys (hg : Fin g → ℚ) (hr : Fin r → ℚ) : List (Key g r) :=
+  ((List.finRange (g + r)).map fun p =>
+    toLex (eventHeight hg hr (finSumFinEquiv.symm p), p)).insertionSort (· ≤ ·)
+
+private def eventVector (l : List (Event g r)) : Vector (Event g r) (g + r) :=
+  Vector.ofFn fun p => l[p.val]?.getD (finSumFinEquiv.symm p)
+
+private def withOrder {α : Type*} : List (Key g r) → (List (Event g r) → α) → α
+  | [], f => f []
+  | x :: xs, f =>
+    match ofLex x with
+    | (_, p) => withOrder xs fun es => f (finSumFinEquiv.symm p :: es)
+
+private theorem withOrder_eq {α : Type*} (xs : List (Key g r)) (f : List (Event g r) → α) :
+    withOrder xs f = f (xs.map fun q => finSumFinEquiv.symm (ofLex q).2) := by
+  induction xs generalizing f with
+  | nil => rfl
+  | cons x xs ih =>
+    rw [withOrder, List.map_cons]
+    cases ofLex x
+    exact ih _
+
 /-- Events in insertion-sorted height and occurrence order, indexed by reducer position. -/
 def eventOrderStored (hg : Fin g → ℚ) (hr : Fin r → ℚ) : Vector (Event g r) (g + r) :=
-  let keys : List (ℚ ×ₗ Fin (g + r)) := (List.finRange (g + r)).map fun p =>
-    toLex (eventHeight hg hr (finSumFinEquiv.symm p), p)
-  let sorted := keys.insertionSort (· ≤ ·)
-  ⟨(sorted.map fun q => finSumFinEquiv.symm (ofLex q).2).toArray,
-    by simp [sorted, keys, List.length_insertionSort]⟩
+  withOrder (sortedKeys hg hr) eventVector
 
 theorem eventOrderStored_get (hg : Fin g → ℚ) (hr : Fin r → ℚ) (p : Fin (g + r)) :
     (eventOrderStored hg hr)[p] = (eventPositionEquiv hg hr).symm p := by
-  simp only [eventOrderStored, Fin.getElem_fin, Vector.getElem_mk, List.getElem_toArray,
-    List.getElem_map]
+  have h : p.val < (sortedKeys hg hr).length := by
+    simp [sortedKeys, List.length_insertionSort]
+  simp only [eventOrderStored, withOrder_eq, eventVector, Fin.getElem_fin, Vector.getElem_ofFn,
+    List.getElem?_map, List.getElem?_eq_getElem h, Option.map_some, Option.getD_some]
   rfl
 
 variable [Field k]
@@ -47,7 +69,8 @@ variable [DecidableEq k]
 
 /-- Finite bars and essential generator births from one event vector and one stored reduction. -/
 def barcodeOutputStored : List (ℚ × ℚ) × List ℚ :=
-  let es := eventOrderStored hg hr
+  withOrder (sortedKeys hg hr) fun labels =>
+  let es := eventVector labels
   let data := pivotDataStored (blockRows A es)
   (data.1.filterMap (fun q =>
     match es[q.1], es[q.2] with
@@ -59,11 +82,15 @@ def barcodeOutputStored : List (ℚ × ℚ) × List ℚ :=
     | .inr _ => none))
 
 theorem barcodeOutputStored_eq : barcodeOutputStored A hg hr = barcodeOutput A hg hr := by
+  rw [barcodeOutputStored, withOrder_eq]
+  have he : eventVector ((sortedKeys hg hr).map fun q => finSumFinEquiv.symm (ofLex q).2) =
+      eventOrderStored hg hr := (withOrder_eq _ _).symm
+  simp only [he]
   apply Prod.ext
-  · simp only [barcodeOutputStored, pivotPairsStored_eq, blockRows_eq, eventOrderStored_get,
+  · simp only [pivotPairsStored_eq, blockRows_eq, eventOrderStored_get,
       barcodeOutput_fst, finiteBars_eq_pivotPairs]
     rfl
-  · simp only [barcodeOutputStored, essentialIndicesStored_eq, blockRows_eq,
+  · simp only [essentialIndicesStored_eq, blockRows_eq,
       eventOrderStored_get, barcodeOutput_snd, essentialBirths_eq_essentialIndices]
     rfl
 
