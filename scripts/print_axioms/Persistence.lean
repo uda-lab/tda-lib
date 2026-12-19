@@ -10217,11 +10217,9 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.RationalSliceMatching.run_winner_mem
 #print axioms TDA.Persistence.RationalSliceMatching.run_winner_value
 #print axioms TDA.Persistence.RationalSliceMatching.run_maximal
+#print axioms TDA.Persistence.RationalSliceMatching.ChartPointKind.ofNat_ctorIdx
 #print axioms TDA.Persistence.RationalSliceMatching.run_chartPoint_classification
 #print axioms TDA.Persistence.RationalSliceMatching.run_witness_cost
 #print axioms TDA.Persistence.RationalSliceMatching.run_value_top_iff
 #print axioms TDA.Persistence.RationalSliceMatching.run_correct
 #print axioms TDA.Persistence.RationalSliceMatching.run_embedded_permuteRowsColumns
-#print axioms TDA.Persistence.RationalSliceMatching.shared_run_full_maximum
-#print axioms TDA.Persistence.RationalSliceMatching.boundary_run_full_maximum
-#print axioms TDA.Persistence.RationalSliceMatching.swappedBoundary_run_full_maximum

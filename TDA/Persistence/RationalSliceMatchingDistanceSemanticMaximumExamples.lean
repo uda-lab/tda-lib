@@ -132,7 +132,7 @@ private theorem swappedBoundaryMatrices :
       exact Fin.elim0 i
 
 /-- The full run on the shared-relation matrix returns the exact half value. -/
-theorem shared_run_full_maximum :
+private theorem shared_run_full_maximum :
     (run sharedAgainstEmptyValidated).value = (↑(1 / 2 : ℚ) : WithTop ℚ) := by
   apply embedValue_eq_of_real_eq (by norm_num)
   rw [run_correct]
@@ -147,7 +147,7 @@ theorem shared_run_full_maximum :
   congr 1
 
 /-- The full run on the lower-axis deletion matrix returns the exact value one. -/
-theorem boundary_run_full_maximum :
+private theorem boundary_run_full_maximum :
     (run boundaryAgainstEmptyValidated).value = (1 : WithTop ℚ) := by
   apply embedValue_eq_of_real_eq (by norm_num)
   rw [run_correct]
@@ -160,7 +160,7 @@ theorem boundary_run_full_maximum :
   all_goals norm_num
 
 /-- The full run on the coordinate-swapped deletion matrix returns the exact value one. -/
-theorem swappedBoundary_run_full_maximum :
+private theorem swappedBoundary_run_full_maximum :
     (run swappedBoundaryAgainstEmptyValidated).value = (1 : WithTop ℚ) := by
   apply embedValue_eq_of_real_eq (by norm_num)
   rw [run_correct]
