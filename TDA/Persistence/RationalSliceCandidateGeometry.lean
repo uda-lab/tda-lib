@@ -1,6 +1,6 @@
 import TDA.Persistence.CompactSliceCandidateArrangement
 import TDA.Persistence.ExecutableList
-import TDA.Persistence.RationalSliceCandidateLineForms
+import TDA.Persistence.RationalSliceCandidateIntersection
 import TDA.Persistence.RationalPresentationInput
 import Mathlib.Data.List.ProdSigma
 import Mathlib.Tactic.FieldSimp
@@ -369,39 +369,9 @@ private theorem candidateForms_mem_iff (I : RawInput) (f : RationalAffineForm) :
     exact List.mem_map.mpr ⟨f.toTuple, hunique, by simp [tupleToRationalAffineForm,
       RationalAffineForm.toTuple]⟩
 
-private def candidatePointForms (I : RawInput) : List RationalAffineForm :=
-  (TDA.Persistence.uniqueStable
-    ((candidateForms I).map fun f => f.lineNormalForm.toTuple)).map
-      tupleToRationalAffineForm
-
-private theorem candidatePointForms_mem_iff (I : RawInput) (g : RationalAffineForm) :
-    g ∈ candidatePointForms I ↔
-      ∃ f ∈ candidateForms I, f.lineNormalForm = g := by
-  constructor
-  · intro hg
-    rcases List.mem_map.mp hg with ⟨t, ht, htg⟩
-    have htEq : t = g.toTuple := by
-      have h := congrArg RationalAffineForm.toTuple htg
-      simpa [tupleToRationalAffineForm, RationalAffineForm.toTuple] using h
-    rw [htEq] at ht
-    have ht' := (TDA.Persistence.mem_uniqueStable g.toTuple
-      ((candidateForms I).map fun f => f.lineNormalForm.toTuple)).mp ht
-    rcases List.mem_map.mp ht' with ⟨f, hf, hfg⟩
-    have hnormal : f.lineNormalForm = g := RationalAffineForm.toTuple_injective hfg
-    exact ⟨f, hf, hnormal⟩
-  · rintro ⟨f, hf, rfl⟩
-    have hmap : f.lineNormalForm.toTuple ∈
-        (candidateForms I).map fun g => g.lineNormalForm.toTuple :=
-      List.mem_map.mpr ⟨f, hf, rfl⟩
-    have huniq := (TDA.Persistence.mem_uniqueStable f.lineNormalForm.toTuple
-      ((candidateForms I).map fun g => g.lineNormalForm.toTuple)).2 hmap
-    exact List.mem_map.mpr ⟨f.lineNormalForm.toTuple, huniq, by
-      simp [tupleToRationalAffineForm, RationalAffineForm.toTuple]⟩
-
 private def candidatePointsRaw (I : RawInput) : List (ℚ × ℚ) :=
-  let forms := candidatePointForms I
-  (forms.flatMap fun f =>
-    forms.filterMap fun g =>
+  ((candidateForms I).flatMap fun f =>
+    (candidateForms I).filterMap fun g =>
       if h : rationalDeterminant f g = 0 then none else some (candidateIntersection f g))
     |>.filter (rationalBoxContainsBool I)
 
@@ -415,34 +385,10 @@ private theorem candidatePoints_mem_iff (I : RawInput) (z : ℚ × ℚ) :
         ∃ f ∈ candidateForms I, ∃ g ∈ candidateForms I,
           rationalDeterminant f g ≠ 0 ∧ candidateIntersection f g = z := by
   have huniq := TDA.Persistence.mem_uniqueStable z (candidatePointsRaw I)
-  have hnormalized : z ∈ candidatePoints I ↔
-      rationalBoxContains I z ∧
-        ∃ f ∈ candidatePointForms I, ∃ g ∈ candidatePointForms I,
-          rationalDeterminant f g ≠ 0 ∧ candidateIntersection f g = z := by
-    change z ∈ TDA.Persistence.uniqueStable (candidatePointsRaw I) ↔ _
-    rw [huniq]
-    simp [candidatePointsRaw, List.mem_filter, List.mem_flatMap, List.mem_filterMap,
-      candidateIntersection, rationalBoxContainsBool_eq_true_iff, and_comm]
-  constructor
-  · intro hz
-    obtain ⟨hzbox, f, hf, g, hg, hdet, hinter⟩ := hnormalized.mp hz
-    obtain ⟨f₀, hf₀, rfl⟩ := (candidatePointForms_mem_iff I f).mp hf
-    obtain ⟨g₀, hg₀, rfl⟩ := (candidatePointForms_mem_iff I g).mp hg
-    have hdetRaw := (rationalDeterminant_lineNormalForm_ne_iff f₀ g₀).mpr hdet
-    have hinterRaw : candidateIntersection f₀ g₀ =
-        candidateIntersection f₀.lineNormalForm g₀.lineNormalForm := by
-      exact candidateIntersection_lineNormalForm_eq f₀ g₀ hdetRaw
-    exact ⟨hzbox, f₀, hf₀, g₀, hg₀, hdetRaw, hinterRaw.trans hinter⟩
-  · rintro ⟨hzbox, f, hf, g, hg, hdet, hinter⟩
-    have hdetNormal := (rationalDeterminant_lineNormalForm_ne_iff f g).mp hdet
-    have hinterNormal : candidateIntersection f.lineNormalForm g.lineNormalForm =
-        candidateIntersection f g :=
-      (candidateIntersection_lineNormalForm_eq f g hdet).symm
-    apply hnormalized.mpr
-    refine ⟨hzbox, f.lineNormalForm, (candidatePointForms_mem_iff I _).mpr ⟨f, hf, rfl⟩,
-      g.lineNormalForm, (candidatePointForms_mem_iff I _).mpr ⟨g, hg, rfl⟩,
-      hdetNormal, ?_⟩
-    exact hinterNormal.trans hinter
+  change z ∈ TDA.Persistence.uniqueStable (candidatePointsRaw I) ↔ _
+  rw [huniq]
+  simp [candidatePointsRaw, List.mem_filter, List.mem_flatMap, List.mem_filterMap,
+    candidateIntersection, rationalBoxContainsBool_eq_true_iff, and_comm]
 
 private theorem rationalSwitchForm_toSwitch (u v w x : ℚ × ℚ)
     (bu bv bw bx d e plus : Bool) :
@@ -484,10 +430,10 @@ private theorem rationalDeterminant_toReal (f g : RationalAffineForm) :
     RationalAffineForm.toReal]
 
 private theorem rationalIntersection_toReal (f g : RationalAffineForm)
-    (hdet : rationalDeterminant f g ≠ 0) :
+    (_hdet : rationalDeterminant f g ≠ 0) :
     AffineRatioArrangement.intersectionPoint f.toReal g.toReal =
       castPoint (candidateIntersection f g) := by
-  simpa [castPoint] using candidateIntersection_toReal f g hdet
+  simpa [castPoint] using candidateIntersection_toReal f g
 
 private theorem rationalDeterminant_ne_iff (f g : RationalAffineForm) :
     AffineRatioArrangement.determinant f.toReal g.toReal ≠ 0 ↔

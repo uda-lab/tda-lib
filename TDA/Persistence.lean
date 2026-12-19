@@ -608,7 +608,7 @@ import TDA.Persistence.CompactSliceCandidateCellFormula
 import TDA.Persistence.CompactSliceCandidateSemantics
 import TDA.Persistence.CompactSliceCandidateFixtureBounds
 import TDA.Persistence.CompactSliceCandidateExamples
-import TDA.Persistence.RationalSliceCandidateLineForms
+import TDA.Persistence.RationalSliceCandidateIntersection
 import TDA.Persistence.RationalSliceCandidateGeometry
 import TDA.Persistence.RationalSliceCandidateBarcode
 import TDA.Persistence.RationalSliceMatchingDistance
