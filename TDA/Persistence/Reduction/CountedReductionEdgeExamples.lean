@@ -6,7 +6,7 @@ set_option autoImplicit false
 
 namespace TDA.Persistence.Reduction.Counted.Examples
 
-local instance : Fact (Nat.Prime 2) := ⟨by decide⟩
+private instance : Fact (Nat.Prime 2) := ⟨by decide⟩
 
 open TDA.Persistence.Reduction.Counted
 

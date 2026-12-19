@@ -2268,6 +2268,17 @@ every input; the event-order and block-table counters are each bounded by `32 * 
 and the combined output counter by `256 * (g + r + 1)^3`. The cost model charges one tick per
 loop iteration, field operation, and stored-table read or write; each vector access is one
 operation by assumption.
+The matrix proof names also include `reduceColumns_eq_counted_projection`,
+`scanColumnPivot_eq_stored`, `scanColumnPivot_eq`, `addScaledColumn_apply`,
+`countedReduceColumns_count_le` and `countedPivotData_count_le`. The presentation proof names
+also include `countedEventOrder_eq`, `countedEventOrder_count_le`,
+`countedBlockTable_count_le`, `countedBarcodeOutput_count_le`, `countedBlockTable_read_eq`,
+`countedBlockPivotData_eq_stored` and `countedBarcodeOutput_eq_stored`.
+`TDA.Persistence.Reduction.Counted.Examples.twoCancellationFixture_evaluates` and
+`TDA.Persistence.Reduction.Counted.Examples.edgeFixtures_evaluate` check the
+two-cancellation, zero-column and zero-dimensional outputs and counters `132`, `27` and `0`.
+`TDA.Persistence.Reduction.Counted.PresentationBarcode.Examples.sharedRelationFixture_evaluates`
+checks the shared-relation barcode `[(0, 1/2)]`, no essential births, and counter `463`.
 
 ### Finite presentations of categorical colimits
 

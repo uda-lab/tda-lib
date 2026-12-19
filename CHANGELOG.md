@@ -35,6 +35,10 @@ cross-version compatibility promise.
   `TDA.Persistence.Reduction.Counted.PresentationBarcode.countedBlockPivotData_eq_stored`,
   `TDA.Persistence.Reduction.Counted.PresentationBarcode.countedBarcodeOutput_eq_stored` and
   `TDA.Persistence.Reduction.Counted.PresentationBarcode.countedBarcodeOutput_eq`.
+  The fixture proofs are
+  `TDA.Persistence.Reduction.Counted.Examples.twoCancellationFixture_evaluates`,
+  `TDA.Persistence.Reduction.Counted.Examples.edgeFixtures_evaluate` and
+  `TDA.Persistence.Reduction.Counted.PresentationBarcode.Examples.sharedRelationFixture_evaluates`.
 
 - `TDA.Persistence.rationalHeight` is the maximum of the natural absolute value of a
   normalized rational numerator and its denominator. Natural casts have height `max n 1`,
