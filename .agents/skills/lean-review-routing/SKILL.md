@@ -310,16 +310,21 @@ it (docstring, correspondence section).
 
 ## Source beats digest
 
-Compare against the directly available authoritative source (fetch the arXiv/DOI text) rather
-than defaulting to the digest; a reviewer's "the paper says X" is checked against the paper
-before ruling. Digests have been wrong in exactly this shape before. A citation or a digest
+Compare against the directly available authoritative source (fetch the arXiv/DOI text, under
+the rights condition below) rather than defaulting to the digest; a reviewer's "the paper says
+X" is checked against the paper before ruling. Digests have been wrong in exactly this shape
+before. A citation or a digest
 does not establish that the primary source was read: record the comparison mode actually used
 (§ Judge records).
 
-An agent reviewer opens, fetches or searches for a source's text only when the source's entry in
-`docs/math/references.md` records a rights profile whose evidence covers processing of that
-text by the reviewer (**CC4** or **CC3**, under the conditions stated there). For a source of
-profile **AR** or **U**, for one whose licence was not inspected and for one without an entry,
-the reviewer does not open the text: it compares against the Issue contract and the register
-entry, and records that comparison mode. A statement that rests on a text opened against this
-rule is not review evidence.
+Rights condition for an agent reviewer: it opens, fetches or searches for the text of an article
+or book only when `docs/math/references.md` records, for the exact manifestation to be opened
+(version or edition), a rights profile whose evidence covers processing of that text by the
+reviewer (**CC4** or **CC3**, under the conditions stated there). A profile recorded for another
+manifestation of the same work does not carry over. In every other case — profile **AR** or
+**U**, no profile recorded for that manifestation, no register entry — the reviewer does not
+open the text, also not to find out its licence. The review is then `digest-based` (§ Judge
+records): it compares against the Issue contract and the register entry where one exists, names
+what it compared against, and states an absent entry; a required primary-source comparison
+stays outstanding. A statement that rests on a text opened against this condition is not review
+evidence.
