@@ -315,3 +315,11 @@ than defaulting to the digest; a reviewer's "the paper says X" is checked agains
 before ruling. Digests have been wrong in exactly this shape before. A citation or a digest
 does not establish that the primary source was read: record the comparison mode actually used
 (§ Judge records).
+
+An agent reviewer opens, fetches or searches for a source's text only when the source's entry in
+`docs/math/references.md` records a rights profile whose evidence covers processing of that
+text by the reviewer (**CC4** or **CC3**, under the conditions stated there). For a source of
+profile **AR** or **U**, for one whose licence was not inspected and for one without an entry,
+the reviewer does not open the text: it compares against the Issue contract and the register
+entry, and records that comparison mode. A statement that rests on a text opened against this
+rule is not review evidence.
