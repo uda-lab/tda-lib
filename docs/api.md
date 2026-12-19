@@ -2256,6 +2256,30 @@ vector and block matrix entries. `Reduction.columnPivotStored_eq`, `reduceRows_e
 indices with the chronological reducer on every square input. `barcodeOutputStored_eq`
 preserves both output lists of the rectangular presentation, including multiplicities.
 
+`Reduction.Counted.countedReduceColumns` reduces columns in order with a pivot-owner table;
+`Reduction.Counted.reduceColumns` is its result projection by `rfl`. For every square matrix
+over a field with decidable equality, `countedReduceColumns_read_eq_reduced` and
+`countedPivotData_eq_reference` identify the reduced matrix, pivot pairs and essential indices
+with the chronological reducer. The reduction counter is bounded by `64 * (m + 1)^3`, and
+the pivot-data counter by `96 * (m + 1)^3`. `Counted.PresentationBarcode.countedEventOrder`
+counts insertion-sort comparisons, and `countedBlockTable` fills the ordered block matrix once.
+`countedBarcodeOutput_eq` identifies its output with `PresentationBarcode.barcodeOutput` for
+every input; the event-order and block-table counters are each bounded by `32 * (g + r + 1)^2`,
+and the combined output counter by `256 * (g + r + 1)^3`. The cost model charges one tick per
+loop iteration, field operation, and stored-table read or write; each vector access is one
+operation by assumption.
+The matrix proof names also include `reduceColumns_eq_counted_projection`,
+`scanColumnPivot_eq_stored`, `scanColumnPivot_eq`, `addScaledColumn_apply`,
+`countedReduceColumns_count_le` and `countedPivotData_count_le`. The presentation proof names
+also include `countedEventOrder_eq`, `countedEventOrder_count_le`,
+`countedBlockTable_count_le`, `countedBarcodeOutput_count_le`, `countedBlockTable_read_eq`,
+`countedBlockPivotData_eq_stored` and `countedBarcodeOutput_eq_stored`.
+`TDA.Persistence.Reduction.Counted.Examples.twoCancellationFixture_evaluates` and
+`TDA.Persistence.Reduction.Counted.Examples.edgeFixtures_evaluate` check the
+two-cancellation, zero-column and zero-dimensional outputs and counters `132`, `27` and `0`.
+`TDA.Persistence.Reduction.Counted.PresentationBarcode.Examples.sharedRelationFixture_evaluates`
+checks the shared-relation barcode `[(0, 1/2)]`, no essential births, and counter `463`.
+
 ### Finite presentations of categorical colimits
 
 `GradedFree.FinitelyPresented` remains the existence of a finite graded-free

@@ -8,6 +8,38 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `TDA.Persistence.Reduction.Counted` provides a column-local matrix reducer with a pivot-owner
+  table. `reduceColumns` is the result projection of `countedReduceColumns`, whose result and
+  pivot data agree with the chronological reference for every square matrix over a field with
+  decidable equality. Its reduction counter is bounded by `64 * (m + 1)^3`, and the pivot-data
+  counter by `96 * (m + 1)^3`. `Counted.PresentationBarcode` counts insertion-sort comparisons,
+  builds the ordered block table once, and returns the same barcode lists as
+  `PresentationBarcode.barcodeOutput` for every input. Its event-order and block-table counters
+  are each bounded by `32 * (g + r + 1)^2`; the combined output counter is bounded by
+  `256 * (g + r + 1)^3`. The cost model charges loop iterations, field operations and stored
+  table reads and writes, with each vector access counted as one operation.
+  The exported matrix proofs are
+  `TDA.Persistence.Reduction.Counted.reduceColumns_eq_counted_projection`,
+  `TDA.Persistence.Reduction.Counted.scanColumnPivot_eq_stored`,
+  `TDA.Persistence.Reduction.Counted.scanColumnPivot_eq`,
+  `TDA.Persistence.Reduction.Counted.addScaledColumn_apply`,
+  `TDA.Persistence.Reduction.Counted.countedReduceColumns_read_eq_reduced`,
+  `TDA.Persistence.Reduction.Counted.countedPivotData_eq_reference`,
+  `TDA.Persistence.Reduction.Counted.countedReduceColumns_count_le` and
+  `TDA.Persistence.Reduction.Counted.countedPivotData_count_le`. The presentation proofs are
+  `TDA.Persistence.Reduction.Counted.PresentationBarcode.countedEventOrder_eq`,
+  `TDA.Persistence.Reduction.Counted.PresentationBarcode.countedEventOrder_count_le`,
+  `TDA.Persistence.Reduction.Counted.PresentationBarcode.countedBlockTable_count_le`,
+  `TDA.Persistence.Reduction.Counted.PresentationBarcode.countedBarcodeOutput_count_le`,
+  `TDA.Persistence.Reduction.Counted.PresentationBarcode.countedBlockTable_read_eq`,
+  `TDA.Persistence.Reduction.Counted.PresentationBarcode.countedBlockPivotData_eq_stored`,
+  `TDA.Persistence.Reduction.Counted.PresentationBarcode.countedBarcodeOutput_eq_stored` and
+  `TDA.Persistence.Reduction.Counted.PresentationBarcode.countedBarcodeOutput_eq`.
+  The fixture proofs are
+  `TDA.Persistence.Reduction.Counted.Examples.twoCancellationFixture_evaluates`,
+  `TDA.Persistence.Reduction.Counted.Examples.edgeFixtures_evaluate` and
+  `TDA.Persistence.Reduction.Counted.PresentationBarcode.Examples.sharedRelationFixture_evaluates`.
+
 - `TDA.Persistence.rationalHeight` is the maximum of the natural absolute value of a
   normalized rational numerator and its denominator. Natural casts have height `max n 1`,
   and integer casts have height `max z.natAbs 1`. Addition and subtraction have height
