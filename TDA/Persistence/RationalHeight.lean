@@ -188,13 +188,7 @@ theorem rationalHeight_inv (x : ℚ) : rationalHeight x⁻¹ = rationalHeight x 
   by_cases hx : x = 0
   · simp [hx, rationalHeight]
   · have hnum : x.num ≠ 0 := Rat.num_ne_zero.mpr hx
-    have hsign : x.num.sign.natAbs = 1 := by
-      cases hnum' : x.num with
-      | ofNat n =>
-        cases n with
-        | zero => exact False.elim (hnum hnum')
-        | succ n => simp
-      | negSucc n => simp
+    have hsign : x.num.sign.natAbs = 1 := Int.natAbs_sign_of_ne_zero hnum
     simp [rationalHeight, hnum, hsign, Int.natAbs_mul, max_comm]
 
 /-- The height of a quotient is at most the product of the input heights,
@@ -231,7 +225,8 @@ theorem rationalHeight_min_le (x y : ℚ) :
     rw [hmin]
     exact Nat.le_max_right _ _
 
-/-- A sum's height obeys the power bound with condition 2 ≤ B. -/
+/-- If `2 ≤ B` and the input heights are at most `B ^ a` and `B ^ b`, the sum's
+height is at most `B ^ (a + b + 1)`. -/
 theorem rationalHeight_add_pow_le (B a b : ℕ) (hB : 2 ≤ B) (x y : ℚ)
     (hx : rationalHeight x ≤ B ^ a) (hy : rationalHeight y ≤ B ^ b) :
     rationalHeight (x + y) ≤ B ^ (a + b + 1) := by
@@ -247,7 +242,8 @@ theorem rationalHeight_add_pow_le (B a b : ℕ) (hB : 2 ≤ B) (x y : ℚ)
     _ = B ^ (a + b) * B := by rw [Nat.mul_comm]
     _ = B ^ (a + b + 1) := by rw [Nat.pow_succ]
 
-/-- A difference's height obeys the power bound with condition 2 ≤ B. -/
+/-- If `2 ≤ B` and the input heights are at most `B ^ a` and `B ^ b`, the difference's
+height is at most `B ^ (a + b + 1)`. -/
 theorem rationalHeight_sub_pow_le (B a b : ℕ) (hB : 2 ≤ B) (x y : ℚ)
     (hx : rationalHeight x ≤ B ^ a) (hy : rationalHeight y ≤ B ^ b) :
     rationalHeight (x - y) ≤ B ^ (a + b + 1) := by
@@ -263,7 +259,8 @@ theorem rationalHeight_sub_pow_le (B a b : ℕ) (hB : 2 ≤ B) (x y : ℚ)
     _ = B ^ (a + b) * B := by rw [Nat.mul_comm]
     _ = B ^ (a + b + 1) := by rw [Nat.pow_succ]
 
-/-- A product's height obeys the power bound. -/
+/-- If the input heights are at most `B ^ a` and `B ^ b`, the product's height is at most
+`B ^ (a + b)`. -/
 theorem rationalHeight_mul_pow_le (B a b : ℕ) (x y : ℚ)
     (hx : rationalHeight x ≤ B ^ a) (hy : rationalHeight y ≤ B ^ b) :
     rationalHeight (x * y) ≤ B ^ (a + b) := by
@@ -273,7 +270,8 @@ theorem rationalHeight_mul_pow_le (B a b : ℕ) (x y : ℚ)
     _ ≤ B ^ a * B ^ b := Nat.mul_le_mul hx hy
     _ = B ^ (a + b) := by rw [Nat.pow_add]
 
-/-- A quotient's height obeys the power bound, including zero denominators. -/
+/-- If the input heights are at most `B ^ a` and `B ^ b`, the quotient's height is at
+most `B ^ (a + b)`, including when the denominator is zero. -/
 theorem rationalHeight_div_pow_le (B a b : ℕ) (x y : ℚ)
     (hx : rationalHeight x ≤ B ^ a) (hy : rationalHeight y ≤ B ^ b) :
     rationalHeight (x / y) ≤ B ^ (a + b) := by
