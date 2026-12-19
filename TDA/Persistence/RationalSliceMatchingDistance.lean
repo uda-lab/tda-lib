@@ -79,8 +79,7 @@ def Result.value (R : Result) : WithTop ℚ :=
 def Result.chartPoint (R : Result) : ℚ × ℚ :=
   R.winner.chartPoint
 
-/-- Optional occurrence matching for the winning candidate. It is absent exactly when
-the essential occurrence counts differ. -/
+/-- Optional occurrence matching returned for the winning candidate. -/
 def Result.matching (R : Result) : Option
     (RationalBottleneck.Candidate R.winner.leftDiagram R.winner.rightDiagram) :=
   R.winner.matching

@@ -10221,5 +10221,6 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.RationalSliceMatching.run_chartPoint_classification
 #print axioms TDA.Persistence.RationalSliceMatching.run_witness_cost
 #print axioms TDA.Persistence.RationalSliceMatching.run_value_top_iff
+#print axioms TDA.Persistence.RationalSliceMatching.run_matching_eq_none_iff_value_top
 #print axioms TDA.Persistence.RationalSliceMatching.run_correct
 #print axioms TDA.Persistence.RationalSliceMatching.run_embedded_permuteRowsColumns

@@ -189,4 +189,36 @@ theorem run_value_top_iff (X : ValidatedInput) :
   simp only [WithTop.map_eq_top_iff, RationalBottleneck.exactBottleneck_top_iff]
   rw [hleft', hright']
 
+/-- A run returns no occurrence matching exactly when its result is infinite. -/
+theorem run_matching_eq_none_iff_value_top (X : ValidatedInput) :
+    (run X).matching = none ↔ (run X).value = ⊤ := by
+  obtain ⟨z, hz, hspec⟩ := run_winner_spec X
+  let I : RawInput := ⟨X.left.raw, X.right.raw⟩
+  let D : RationalDiagram := chartDiagram I.left z
+  let E : RationalDiagram := chartDiagram I.right z
+  have hbox := candidatePoint_box_bounds X z hz
+  have hbox' : 0 ≤ (z.1 : ℝ) ∧ (z.1 : ℝ) ≤ 1 := by
+    simpa [compactSliceCandidateBox] using And.intro hbox.1 hbox.2.1
+  have hp : 0 ≤ z.1 := by exact_mod_cast hbox'.1
+  have hp1 : z.1 ≤ 1 := by exact_mod_cast hbox'.2
+  have hleft := chartDiagram_essentialBirths_length X.left z hp hp1
+  have hright := chartDiagram_essentialBirths_length X.right z hp hp1
+  have hleft' : D.essentialBirths.length =
+      Module.finrank (ZMod 2) X.left.toMatrixPresentation.coefficientCokernel := by
+    simpa [D, I] using hleft
+  have hright' : E.essentialBirths.length =
+      Module.finrank (ZMod 2) X.right.toMatrixPresentation.coefficientCokernel := by
+    simpa [E, I] using hright
+  have hmatch : (run X).matching = none ↔
+      Module.finrank (ZMod 2) X.left.toMatrixPresentation.coefficientCokernel ≠
+        Module.finrank (ZMod 2) X.right.toMatrixPresentation.coefficientCokernel := by
+    change (run X).winner.matching = none ↔ _
+    rw [hspec]
+    change (RationalBottleneck.run D E).matching = none ↔ _
+    rw [RationalBottleneck.run, IntegerBottleneck.run_matching,
+      IntegerBottleneck.solve_eq_none_iff,
+      RationalBottleneck.integerPresentation_essential_length,
+      RationalBottleneck.integerPresentation_essential_length, hleft', hright']
+  exact hmatch.trans (run_value_top_iff X).symm
+
 end TDA.Persistence.RationalSliceMatching

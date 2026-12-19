@@ -2169,19 +2169,23 @@ grades, and `validateInput` checks graded support before constructing either pre
 `RationalSliceMatching.candidateForms` and `candidatePoints` compute rational chart cuts and
 their box-contained Cramer intersections; `candidateForms_cast_iff` and
 `candidatePoints_cast_iff` identify their real casts with the compact-slice arrangement,
-including its axis sides. `candidateIntersection_toReal` connects each rational Cramer point to
-the real line intersection. `chartDiagram` reduces each validated presentation at a rational
-chart point, preserving repeated finite and essential occurrences; `chartDiagram_to_ordinaryBarcode`
-identifies it with the ordinary barcode of the regraded presentation. `candidateValue_correct`
-states the exact normalized bottleneck at each enumerated candidate. `evaluateCandidate` records
-the two diagrams, the rational value, the occurrence matching, and whether the point is an
-interior positive line or an axis limit. `run` selects a maximal candidate; `run_winner_spec`,
-`run_maximal`, and `run_chartPoint_classification` describe that choice. `compute` validates
-raw inputs before running it. `run_witness_cost` states the matching cost in normalized
-coordinates, `run_value_top_iff` characterizes the infinite result by unequal
-coefficient-cokernel dimensions, `run_embedded_permuteRowsColumns` gives row and column
-permutation invariance, and `run_correct` identifies the embedded result with the slice matching
-distance of the actual validated modules.
+including its axis sides. `candidateIntersection` is the total rational Cramer formula; it is
+the geometric intersection when `rationalDeterminant` is nonzero and returns the default point
+for parallel forms, which candidate enumeration filters out. `candidateIntersection_toReal`
+connects each nonsingular rational Cramer point to the real intersection. `chartDiagram`
+reduces each validated presentation at a rational chart point, preserving repeated finite and
+essential occurrences; `chartDiagram_to_ordinaryBarcode` identifies it with the ordinary barcode
+of the regraded presentation. `candidateValue_correct` states the exact normalized bottleneck
+at each enumerated candidate. `evaluateCandidate` records the two diagrams, rational value,
+occurrence matching, and whether the point is an interior positive line or an axis limit.
+`run` selects a maximal candidate; `run_winner_spec` identifies its candidate, `run_maximal`
+proves maximality, and `run_chartPoint_classification` classifies its chart point. `compute`
+validates raw inputs before running it. `run_witness_cost` states the
+matching cost in normalized coordinates, `run_value_top_iff` characterizes the infinite result
+by unequal coefficient-cokernel dimensions, and `run_matching_eq_none_iff_value_top` states
+that no matching is returned exactly for an infinite result. `run_embedded_permuteRowsColumns`
+gives row and column permutation invariance, and `run_correct` identifies the embedded result
+with the slice matching distance of the actual validated modules.
 
 ### Finite presentations of categorical colimits
 
