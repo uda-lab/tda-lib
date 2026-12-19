@@ -10172,6 +10172,7 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.Reduction.PresentationBarcode.no_relation_output
 
 -- Validated rational matrix presentations and permutation invariance.
+#print axioms TDA.Persistence.RationalPresentationInput.ValidationError.ofNat_ctorIdx
 #print axioms TDA.Persistence.RationalPresentationInput.supportCheck_eq_true_iff
 #print axioms TDA.Persistence.RationalPresentationInput.ValidatedPresentation.presentedModule_finitelyPresented
 #print axioms TDA.Persistence.GradedFree.renameModuleIso_birth
