@@ -625,6 +625,11 @@ import TDA.Persistence.Reduction.StoredRows
 import TDA.Persistence.Reduction.StoredEvents
 import TDA.Persistence.Reduction.StoredReduction
 import TDA.Persistence.Reduction.StoredPresentationBarcode
+import TDA.Persistence.Reduction.CountedReduction
+import TDA.Persistence.Reduction.CountedReductionCorrectness
+import TDA.Persistence.Reduction.CountedReductionBounds
+import TDA.Persistence.Reduction.CountedPresentationBarcode
+import TDA.Persistence.Reduction.CountedPresentationBarcodeCorrectness
 import TDA.Persistence.RationalSliceStoredCuts
 import TDA.Persistence.RationalSliceStoredGeometry
 import TDA.Persistence.RationalSliceStoredPoints

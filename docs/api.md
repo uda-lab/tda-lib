@@ -2256,6 +2256,19 @@ vector and block matrix entries. `Reduction.columnPivotStored_eq`, `reduceRows_e
 indices with the chronological reducer on every square input. `barcodeOutputStored_eq`
 preserves both output lists of the rectangular presentation, including multiplicities.
 
+`Reduction.Counted.countedReduceColumns` reduces columns in order with a pivot-owner table;
+`Reduction.Counted.reduceColumns` is its result projection by `rfl`. For every square matrix
+over a field with decidable equality, `countedReduceColumns_read_eq_reduced` and
+`countedPivotData_eq_reference` identify the reduced matrix, pivot pairs and essential indices
+with the chronological reducer. The reduction counter is bounded by `64 * (m + 1)^3`, and
+the pivot-data counter by `96 * (m + 1)^3`. `Counted.PresentationBarcode.countedEventOrder`
+counts insertion-sort comparisons, and `countedBlockTable` fills the ordered block matrix once.
+`countedBarcodeOutput_eq` identifies its output with `PresentationBarcode.barcodeOutput` for
+every input; the event-order and block-table counters are each bounded by `32 * (g + r + 1)^2`,
+and the combined output counter by `256 * (g + r + 1)^3`. The cost model charges one tick per
+loop iteration, field operation, and stored-table read or write; each vector access is one
+operation by assumption.
+
 ### Finite presentations of categorical colimits
 
 `GradedFree.FinitelyPresented` remains the existence of a finite graded-free

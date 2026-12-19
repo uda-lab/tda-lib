@@ -8,6 +8,17 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `TDA.Persistence.Reduction.Counted` provides a column-local matrix reducer with a pivot-owner
+  table. `reduceColumns` is the result projection of `countedReduceColumns`, whose result and
+  pivot data agree with the chronological reference for every square matrix over a field with
+  decidable equality. Its reduction counter is bounded by `64 * (m + 1)^3`, and the pivot-data
+  counter by `96 * (m + 1)^3`. `Counted.PresentationBarcode` counts insertion-sort comparisons,
+  builds the ordered block table once, and returns the same barcode lists as
+  `PresentationBarcode.barcodeOutput` for every input. Its event-order and block-table counters
+  are each bounded by `32 * (g + r + 1)^2`; the combined output counter is bounded by
+  `256 * (g + r + 1)^3`. The cost model charges loop iterations, field operations and stored
+  table reads and writes, with each vector access counted as one operation.
+
 - `TDA.Persistence.rationalHeight` is the maximum of the natural absolute value of a
   normalized rational numerator and its denominator. Natural casts have height `max n 1`,
   and integer casts have height `max z.natAbs 1`. Addition and subtraction have height
