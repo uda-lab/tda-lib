@@ -10382,5 +10382,4 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.Reduction.Counted.PresentationBarcode.countedBarcodeOutput_eq
 #print axioms TDA.Persistence.Reduction.Counted.Examples.twoCancellationFixture_evaluates
 #print axioms TDA.Persistence.Reduction.Counted.Examples.edgeFixtures_evaluate
-open TDA.Persistence.Reduction.Counted.PresentationBarcode.Examples
-#print axioms sharedRelationFixture_evaluates
+#print axioms TDA.Persistence.Reduction.Counted.PresentationBarcode.Examples.sharedRelationFixture_evaluates
