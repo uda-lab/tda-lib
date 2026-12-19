@@ -1,4 +1,5 @@
 import Mathlib.Algebra.Order.Group.Abs
+import Mathlib.Data.Fin.SuccPred
 import Mathlib.Data.Fintype.Card
 import Mathlib.Data.List.Pairwise
 import Mathlib.Data.List.Sort
@@ -13,12 +14,6 @@ universe u
 def sortedValue {κ : Type u} [AddCommGroup κ] [LinearOrder κ] [IsOrderedAddMonoid κ]
     (xs : List κ) (i : Fin xs.length) : κ :=
   (xs.insertionSort (· ≤ ·)).get (Fin.cast (by simp) i)
-
-private def finCastEquiv {n m : ℕ} (h : n = m) : Fin n ≃ Fin m where
-  toFun := Fin.cast h
-  invFun := Fin.cast h.symm
-  left_inv := by intro i; apply Fin.ext; rfl
-  right_inv := by intro i; apply Fin.ext; rfl
 
 private theorem exists_fin_interval_not_lt {n : ℕ} (e : Fin n ≃ Fin n) (i : Fin n) :
     ∃ k : Fin n, k ≤ i ∧ ¬ e k < i := by
@@ -57,7 +52,7 @@ private theorem sorted_right_le_left_add {κ : Type u}
     (i : Fin xs.length) :
     ys.get (Fin.cast hlen i) ≤ xs.get i + t := by
   let e' : Fin xs.length ≃ Fin xs.length :=
-    e.trans (finCastEquiv hlen).symm
+    e.trans (finCongr hlen).symm
   obtain ⟨k, hki, hnot⟩ := exists_fin_interval_not_lt e' i
   have hik : i ≤ e' k := le_of_not_gt hnot
   have hx : xs.get k ≤ xs.get i := hxs.rel_get_of_le hki
@@ -68,7 +63,7 @@ private theorem sorted_right_le_left_add {κ : Type u}
     hys.rel_get_of_le hyidx
   have heq : e k = Fin.cast hlen (e' k) := by
     apply Fin.ext
-    simp [e', finCastEquiv]
+    simp [e']
   have hedge' := (abs_sub_le_iff.mp (hedge k)).2
   rw [heq] at hedge'
   have hybound : ys.get (Fin.cast hlen (e' k)) ≤ xs.get k + t := by
@@ -99,7 +94,7 @@ private theorem sorted_pairing_iff_of_sorted {κ : Type u}
       simpa [add_comm] using hxy
     exact abs_sub_le_iff.mpr ⟨hxy', hyx'⟩
   · intro hsorted
-    let e : Fin xs.length ≃ Fin ys.length := finCastEquiv hlen
+    let e : Fin xs.length ≃ Fin ys.length := finCongr hlen
     refine ⟨e, ?_⟩
     intro i
     have he : e i = Fin.cast hlen i := by rfl
@@ -170,8 +165,8 @@ theorem sorted_bijection_threshold_iff {κ : Type u}
   have hsorted := sorted_pairing_iff_of_sorted sx sy t hxs hys hlenSort
   have hxlen : sx.length = xs.length := by simp [sx]
   have hylen : sy.length = ys.length := by simp [sy]
-  let cx : Fin xs.length ≃ Fin sx.length := finCastEquiv hxlen.symm
-  let cy : Fin ys.length ≃ Fin sy.length := finCastEquiv hylen.symm
+  let cx : Fin xs.length ≃ Fin sx.length := finCongr hxlen.symm
+  let cy : Fin ys.length ≃ Fin sy.length := finCongr hylen.symm
   constructor
   · intro h
     have hs := (htransport.mp h)
@@ -179,7 +174,7 @@ theorem sorted_bijection_threshold_iff {κ : Type u}
     intro i
     have hcast : cy (Fin.cast hlen i) = Fin.cast hlenSort (cx i) := by
       apply Fin.ext
-      simp [cx, cy, finCastEquiv, Fin.cast, hlenSort]
+      simp [cx, cy, Fin.cast, hlenSort]
     have hleft : Fin.cast (by simp [sx]) i = cx i := by
       apply Fin.ext
       rfl
@@ -195,7 +190,7 @@ theorem sorted_bijection_threshold_iff {κ : Type u}
       have hcast : cy (Fin.cast hlen (cx.symm i)) =
           Fin.cast hlenSort i := by
         apply Fin.ext
-        simp [cx, cy, finCastEquiv, Fin.cast, hlenSort]
+        simp [cx, cy, Fin.cast, hlenSort]
       have hleft : Fin.cast (by simp [sx]) (cx.symm i) = i := by
         apply Fin.ext
         rfl
