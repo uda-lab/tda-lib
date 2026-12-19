@@ -10199,3 +10199,28 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.RationalBottleneck.Examples.fractional_real_correct
 #print axioms TDA.Persistence.RationalBottleneck.Examples.repeated_essential_occurrences_preserved
 #print axioms TDA.Persistence.RationalBottleneck.Examples.repeated_essential_bottleneck_zero
+
+-- Exact rational compact-chart candidates and slice matching distance.
+#print axioms TDA.Persistence.mem_uniqueStable
+#print axioms TDA.Persistence.RationalSliceMatching.candidateIntersection_toReal
+#print axioms TDA.Persistence.RationalSliceMatching.candidateIntersection_lowerBoxCorner
+#print axioms TDA.Persistence.RationalSliceMatching.candidateForms_cast_iff
+#print axioms TDA.Persistence.RationalSliceMatching.candidatePoints_cast_iff
+#print axioms TDA.Persistence.RationalSliceMatching.candidatePoints_nonempty
+#print axioms TDA.Persistence.RationalSliceMatching.barcodeOutput_toRealDiagram
+#print axioms TDA.Persistence.RationalSliceMatching.chartDiagram_to_ordinaryBarcode
+#print axioms TDA.Persistence.RationalSliceMatching.chartDiagram_essentialBirths_length
+#print axioms TDA.Persistence.RationalSliceMatching.embedValue_div
+#print axioms TDA.Persistence.RationalSliceMatching.candidateValue_correct
+#print axioms TDA.Persistence.RationalSliceMatching.compute_validated
+#print axioms TDA.Persistence.RationalSliceMatching.run_winner_spec
+#print axioms TDA.Persistence.RationalSliceMatching.run_winner_mem
+#print axioms TDA.Persistence.RationalSliceMatching.run_winner_value
+#print axioms TDA.Persistence.RationalSliceMatching.run_maximal
+#print axioms TDA.Persistence.RationalSliceMatching.ChartPointKind.ofNat_ctorIdx
+#print axioms TDA.Persistence.RationalSliceMatching.run_chartPoint_classification
+#print axioms TDA.Persistence.RationalSliceMatching.run_witness_cost
+#print axioms TDA.Persistence.RationalSliceMatching.run_value_top_iff
+#print axioms TDA.Persistence.RationalSliceMatching.run_matching_eq_none_iff_value_top
+#print axioms TDA.Persistence.RationalSliceMatching.run_correct
+#print axioms TDA.Persistence.RationalSliceMatching.run_embedded_permuteRowsColumns
