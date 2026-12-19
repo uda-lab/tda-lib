@@ -23,14 +23,7 @@ example :
       emptyValidatedPresentation, emptyRawPresentation] using hz
   · exact hpoint
 
-example :
-    ((run noGradeValidated).chartKind = .positiveLine ∧
-      0 < (run noGradeValidated).chartPoint.1 ∧
-      (run noGradeValidated).chartPoint.1 < 1) ∨
-    ((run noGradeValidated).chartKind = .lowerSlopeLimit ∧
-      (run noGradeValidated).chartPoint.1 = 0) ∨
-    ((run noGradeValidated).chartKind = .upperSlopeLimit ∧
-      (run noGradeValidated).chartPoint.1 = 1) :=
-  run_chartPoint_classification noGradeValidated
+example : (run noGradeValidated).chartKind = .positiveLine := by
+  decide +kernel
 
 end TDA.Persistence.RationalSliceMatching
