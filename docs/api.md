@@ -2276,6 +2276,47 @@ normalized cost of the returned matching. By `runStored_matching_eq_none_iff_val
 different dimensions. `runStored_embedded_permuteRowsColumns` preserves the embedded value
 under independent permutations of each presentation's rows and columns.
 
+`RationalSliceMatching.polynomialRunCounted` evaluates the stored polynomial slice-matching
+search and returns its result with a counter; `polynomialRun` is its first projection by `rfl`.
+For `n` equal to the total number of generators and relations in both stored presentations,
+the raw form list has exactly `64 * n^4 + n + 6` entries. It keeps duplicate branches,
+differences and cuts, normalizes each entry, computes the box bound once, and scans unordered
+line pairs with nested folds over that one list. It does not build a list of pairs or points.
+Each visited intersection computes both counted barcode outputs, the counted rational
+threshold bottleneck, the chart normalization and the running maximum with its point.
+
+The counter of `polynomialFormsCounted` is at most `1024 * (n + 1)^4`. The pair-attempt
+counter is at most `33554432 * (n + 1)^8`. For one candidate, its score and running-maximum
+comparison together cost at most `262144 * (n + 1)^3`; the candidate-stage counter is at most
+`274877906944 * (n + 1)^11`. The total counter is at most
+`274911462400 * (n + 1)^11`. These bounds apply to the counters returned by the counted
+definitions.
+
+For every validated input, `polynomialRun_value_eq_run` identifies the polynomial evaluator's
+value with `run`. `polynomialRun_winner_spec` proves that the returned chart point comes from a
+visited line pair, belongs to `candidatePoints`, and has the returned value. Equal maxima can
+give the two traversals different chart points. `polynomialRun_correct` gives the semantic
+slice-matching distance from this value. `polynomialCandidateScore_value_eq_candidateValue`
+identifies each counted score with its public candidate value.
+
+`polynomialFormsStorage_length` bounds the one normalized forms list by
+`1024 * (n + 1)^4` entries. The two stored matrices together have at most `n^2` entries.
+Each counted barcode output has at most twice its presentation's generator-plus-relation
+count in finite and essential entries, and `polynomialCandidateMatchingTables_length` bounds
+the matching tables by `4 * n` entries. The finite tree-growth partner array has exactly
+`p + q` entries; insertion sorting preserves the length of each essential-birth list.
+
+`polynomialPath_height_le` bounds every rational on the evaluator path by `H^1542` when input
+grade coordinates have height at most `H` and `2 ≤ H`. Its numerator and denominator
+logarithms are bounded by `1542 * (Nat.log2 H + 1)` through
+`polynomialPath_num_den_log2_le`. The path uses direct rational operations and does not form
+the product of all input denominators.
+
+`polynomialFamilyInput k` has `k` generators with distinct grades and one relation on one
+side, with the other side empty. `polynomialFamily_lineCount` gives its exact raw line count
+`64 * (k + 1)^4 + (k + 1) + 6`, and `polynomialFamily_pairCount` gives the exact unordered
+pair count.
+
 For rational event heights over a field with decidable equality,
 `Reduction.PresentationBarcode.eventOrderStored_get` and `blockRows_eq` identify the event
 vector and block matrix entries. `Reduction.columnPivotStored_eq`, `reduceRows_eq`,

@@ -8,6 +8,13 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `RationalSliceMatching.polynomialRunCounted` runs the stored polynomial slice-matching
+  evaluator and returns its result with an operation counter. Its value agrees with `run` for
+  every validated input, its winning chart point is a candidate point, and the total counter is
+  bounded by `274911462400 * (n + 1)^11` for `n` generators and relations across both inputs.
+  The evaluator retains duplicate forms and scans line pairs without materializing the pair
+  stream.
+
 - `TDA.Persistence.Reduction.Counted` provides a column-local matrix reducer with a pivot-owner
   table. `reduceColumns` is the result projection of `countedReduceColumns`, whose result and
   pivot data agree with the chronological reference for every square matrix over a field with
