@@ -8,7 +8,7 @@ def input : Stored.Input :=
   (⟨2, 1, fun _ _ => 0, fun _ _ => 1, fun _ j => if j = 0 then 1 else 0⟩,
     ⟨1, 0, fun _ _ => 0, Fin.elim0, Fin.elim0⟩)
 
-theorem two_generator_forms_counter : (polynomialFormsCounted input).2 = 214519 := by
+theorem two_generator_forms_counter : (polynomialFormsCounted input).2 = 231193 := by
   rw [polynomialFormsCounted_count_decomposition]
   have hbound : (polynomialBoundCounted input).2 = 40 := by decide +kernel
   have hsize : polynomialInputSize input = 4 := by

@@ -454,9 +454,11 @@ theorem polynomialCountedBarcodeStorageEntries_le {g r : ℕ} {k : Type*}
   have hredInner : ∑ j : Fin m, (reductionResult.1.get j).size = m * m := by
     simp [m]
   have hblockOuter : blockResult.1.size = m := by
-    simpa [m] using hblock.1
+    change (countedBlockTable A eventResult.1).1.size = g + r
+    exact hblock.1
   have hredOuter : reductionResult.1.size = m := by
-    simpa [m] using hred.1
+    change (TDA.Persistence.Reduction.Counted.countedReduceColumns blockResult.1).1.size = g + r
+    exact hred.1
   have hpairs' : dataResult.1.1.length ≤ m := by
     simpa [dataResult, m] using hpairs
   have hessential' : dataResult.1.2.length ≤ m := by

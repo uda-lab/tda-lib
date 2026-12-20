@@ -692,6 +692,7 @@ import TDA.Persistence.RationalSliceHeightBits
 import TDA.Persistence.RationalSliceHeightExamples
 import TDA.Persistence.RationalSliceHeightCostExamples
 import TDA.Persistence.RationalSlicePolynomial
+import TDA.Persistence.RationalSlicePolynomialThreshold
 import TDA.Persistence.RationalSlicePolynomialStream
 import TDA.Persistence.RationalSlicePolynomialBounds
 import TDA.Persistence.RationalSlicePolynomialCorrectness
@@ -708,4 +709,7 @@ import TDA.Persistence.RationalSlicePolynomialEssentialMismatchFixture
 import TDA.Persistence.RationalSlicePolynomialTiedCostsFixture
 import TDA.Persistence.RationalSlicePolynomialTiedCostsCandidateFixture
 import TDA.Persistence.RationalSlicePolynomialFamilyFormsFixture
+import TDA.Persistence.RationalSlicePolynomialFamilyCandidateFixture
+import TDA.Persistence.RationalSlicePolynomialFamilyZeroFormsFixture
+import TDA.Persistence.RationalSlicePolynomialFamilyZeroRunFixture
 import TDA.Persistence.RationalSlicePolynomialExamples

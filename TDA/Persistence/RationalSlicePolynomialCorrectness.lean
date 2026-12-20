@@ -35,11 +35,10 @@ theorem polynomialCandidateScore_value_eq_candidateValue (I : RawInput)
     rw [countedBarcodeOutput_eq]
     rfl
   change
-    (thresholdBottleneckCounted leftStored rightStored).1.value.map
+    (polynomialThresholdBottleneckCounted leftStored rightStored).1.value.map
         (fun q => q / max z.1 (1 - z.1)) = candidateValue I z
   rw [hleft, hright]
-  change (thresholdBottleneck (chartDiagram I.left z) (chartDiagram I.right z)).value.map
-      (fun q => q / max z.1 (1 - z.1)) = candidateValue I z
+  rw [polynomialThresholdBottleneck_value_eq]
   rw [thresholdBottleneck_value_eq_exactBottleneck]
   rfl
 
@@ -148,6 +147,109 @@ theorem polynomialRun_winner_spec (X : ValidatedInput) :
     exact hz
   · rw [hpointRun]
     exact hvalueRun
+
+/-- The exact diagram pair at the chart point returned by the polynomial evaluator. -/
+def polynomialRunDiagrams (X : ValidatedInput) :
+    RationalBottleneck.RationalDiagram × RationalBottleneck.RationalDiagram :=
+  let I : RawInput := ⟨X.left.raw, X.right.raw⟩
+  let z := (polynomialRun (encode I)).chartPoint
+  (chartDiagram I.left z, chartDiagram I.right z)
+
+/-- The positive normalization factor at the polynomial evaluator's returned chart point. -/
+def polynomialRunNormalization (X : ValidatedInput) : ℚ :=
+  let z := (polynomialRun (encode ⟨X.left.raw, X.right.raw⟩)).chartPoint
+  max z.1 (1 - z.1)
+
+/-- The exact oracle supplies an occurrence matching at the polynomial winner's chart point,
+and its normalized cost is the polynomial evaluator's reported value. -/
+theorem polynomialRun_witness_cost (X : ValidatedInput)
+    (hfinite : (polynomialRun
+      (encode ⟨X.left.raw, X.right.raw⟩)).value ≠ ⊤) :
+    ∃ a : RationalBottleneck.Candidate (polynomialRunDiagrams X).1
+        (polynomialRunDiagrams X).2,
+      (RationalBottleneck.run (polynomialRunDiagrams X).1
+        (polynomialRunDiagrams X).2).matching = some a ∧
+      (ENNReal.ofReal (polynomialRunNormalization X : ℝ))⁻¹ *
+        a.toMatching.cost
+          (fun i => RationalBottleneck.rationalFiniteAt
+            (RationalBottleneck.commonDenominator (polynomialRunDiagrams X).1
+              (polynomialRunDiagrams X).2) (polynomialRunDiagrams X).1 i)
+          (fun j => RationalBottleneck.rationalFiniteAt
+            (RationalBottleneck.commonDenominator (polynomialRunDiagrams X).1
+              (polynomialRunDiagrams X).2) (polynomialRunDiagrams X).2 j)
+          (RationalBottleneck.rationalEssentialAt
+            (RationalBottleneck.commonDenominator (polynomialRunDiagrams X).1
+              (polynomialRunDiagrams X).2) (polynomialRunDiagrams X).1)
+          (RationalBottleneck.rationalEssentialAt
+            (RationalBottleneck.commonDenominator (polynomialRunDiagrams X).1
+              (polynomialRunDiagrams X).2) (polynomialRunDiagrams X).2) =
+        RationalBottleneck.embedValue
+          (polynomialRun (encode ⟨X.left.raw, X.right.raw⟩)).value := by
+  let I : RawInput := ⟨X.left.raw, X.right.raw⟩
+  let z := (polynomialRun (encode I)).chartPoint
+  let D := chartDiagram I.left z
+  let E := chartDiagram I.right z
+  let d : ℚ := max z.1 (1 - z.1)
+  have hwinner := polynomialRun_winner_spec X
+  change z ∈ candidatePoints I ∧
+    (polynomialRun (encode I)).value = candidateValue I z at hwinner
+  have hvalue : candidateValue I z ≠ ⊤ := by
+    rw [← hwinner.2]
+    exact hfinite
+  have hexact : RationalBottleneck.exactBottleneck D E ≠ ⊤ := by
+    intro htop
+    apply hvalue
+    simp [candidateValue, D, E, htop]
+  have hessential : D.essentialBirths.length = E.essentialBirths.length := by
+    by_contra hne
+    exact hexact ((RationalBottleneck.exactBottleneck_top_iff D E).2 hne)
+  let N := RationalBottleneck.commonDenominator D E
+  let P := RationalBottleneck.integerPresentation N D
+  let Q := RationalBottleneck.integerPresentation N E
+  have hsolve : ∃ a : IntegerBottleneck.Candidate P Q,
+      IntegerBottleneck.solve P Q = some a := by
+    apply (IntegerBottleneck.solve_exists_iff P Q).2
+    simp [P, Q, N, RationalBottleneck.integerPresentation_essential_length,
+      hessential]
+  rcases hsolve with ⟨a, hsolve⟩
+  have hmatch : (RationalBottleneck.run D E).matching = some a := by
+    change (IntegerBottleneck.run P Q).matching = some a
+    rw [IntegerBottleneck.run_matching]
+    exact hsolve
+  have hnorm : 0 < d := by
+    have hhalf : (1 / 2 : ℚ) ≤ max z.1 (1 - z.1) := by
+      rcases le_total z.1 (1 - z.1) with h | h
+      · rw [max_eq_right h]
+        linarith
+      · rw [max_eq_left h]
+        linarith
+    exact lt_of_lt_of_le (by norm_num) hhalf
+  have hcost := RationalBottleneck.run_witness_cost D E a hmatch
+  have hnormal :
+      RationalBottleneck.embedValue
+        ((RationalBottleneck.exactBottleneck D E).map fun q => q / d) =
+        (ENNReal.ofReal (d : ℝ))⁻¹ * RationalBottleneck.embedValue
+          (RationalBottleneck.exactBottleneck D E) :=
+    embedValue_div hnorm
+  refine ⟨a, ?_, ?_⟩
+  · simpa [polynomialRunDiagrams, I, z, D, E] using hmatch
+  · change (ENNReal.ofReal (d : ℝ))⁻¹ *
+      a.toMatching.cost
+        (fun i => RationalBottleneck.rationalFiniteAt N D i)
+        (fun j => RationalBottleneck.rationalFiniteAt N E j)
+        (RationalBottleneck.rationalEssentialAt N D)
+        (RationalBottleneck.rationalEssentialAt N E) =
+      RationalBottleneck.embedValue (polynomialRun (encode I)).value
+    calc
+      _ = (ENNReal.ofReal (d : ℝ))⁻¹ *
+          RationalBottleneck.embedValue (RationalBottleneck.exactBottleneck D E) := by
+            rw [hcost]
+      _ = RationalBottleneck.embedValue
+          ((RationalBottleneck.exactBottleneck D E).map fun q => q / d) :=
+            hnormal.symm
+      _ = RationalBottleneck.embedValue (polynomialRun (encode I)).value := by
+            rw [hwinner.2]
+            rfl
 
 theorem polynomialRun_correct (X : ValidatedInput) :
     RationalBottleneck.embedValue

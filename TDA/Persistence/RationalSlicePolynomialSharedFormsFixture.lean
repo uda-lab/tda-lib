@@ -11,7 +11,7 @@ def input : Stored.Input :=
     if i = 0 then (if c = 0 then 1 else 0) else (if c = 0 then 0 else 1),
     fun _ _ => 1⟩, empty)
 
-theorem shared_forms_counter : (polynomialFormsCounted input).2 = 68299 := by
+theorem shared_forms_counter : (polynomialFormsCounted input).2 = 73655 := by
   rw [polynomialFormsCounted_count_decomposition]
   have hbound : (polynomialBoundCounted input).2 = 31 := by decide +kernel
   have hsize : polynomialInputSize input = 3 := by

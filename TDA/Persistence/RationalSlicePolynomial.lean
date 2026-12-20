@@ -1,6 +1,17 @@
 import TDA.Persistence.RationalSliceStoredKernel
 import TDA.Persistence.Reduction.CountedPresentationBarcode
-import TDA.Persistence.ThresholdBottleneck.Algorithm
+import TDA.Persistence.RationalSlicePolynomialThreshold
+
+/-!
+# Counted polynomial slice matching
+
+The counters charge the executable stages with one abstract tick per counted fold step,
+rational arithmetic or comparison, and stored matrix/table access. `countedFlatMap` charges
+both its output append traversal and the separate length traversal; `countedAppend` charges
+its append and length traversals. Grade and coefficient access, and `Array`/`Vector` access,
+are unit cost in this arithmetic-operation model. It does not count integer bit operations
+or claim a wall-clock bound.
+-/
 
 set_option autoImplicit false
 
@@ -23,10 +34,10 @@ private def countedFlatMap {α β : Type*}
   | x :: xs =>
       let y := f x
       let ys := countedFlatMap f xs
-      (y.1 ++ ys.1, y.2 + ys.2 + y.1.length + 1)
+      (y.1 ++ ys.1, y.2 + ys.2 + 2 * y.1.length + 1)
 
 private def countedAppend {α : Type*} (xs ys : List α) : List α × ℕ :=
-  (xs ++ ys, xs.length + 1)
+  (xs ++ ys, 2 * xs.length + 1)
 
 private theorem countedMap_count_le {α β : Type*} (f : α → β × ℕ) (xs : List α)
     (C : ℕ) (hf : ∀ x, (f x).2 ≤ C) :
@@ -46,7 +57,7 @@ private theorem countedMap_count_le {α β : Type*} (f : α → β × ℕ) (xs :
 private theorem countedFlatMap_count_le {α β : Type*}
     (f : α → List β × ℕ) (xs : List α) (C K : ℕ)
     (hc : ∀ x, (f x).2 ≤ C) (hl : ∀ x, (f x).1.length ≤ K) :
-    (countedFlatMap f xs).2 ≤ (C + K + 1) * xs.length := by
+    (countedFlatMap f xs).2 ≤ (C + 2 * K + 1) * xs.length := by
   induction xs with
   | nil => simp [countedFlatMap]
   | cons x xs ih =>
@@ -54,8 +65,8 @@ private theorem countedFlatMap_count_le {α β : Type*}
       have hx := hc x
       have hxlen := hl x
       have htail := ih
-      have hfactor : (C + K + 1) * (xs.length + 1) =
-          (C + K + 1) * xs.length + (C + K + 1) := by
+      have hfactor : (C + 2 * K + 1) * (xs.length + 1) =
+          (C + 2 * K + 1) * xs.length + (C + 2 * K + 1) := by
         rw [Nat.mul_add]
         simp
       rw [hfactor]
@@ -76,7 +87,7 @@ private theorem countedMap_count_eq {α β : Type*} (f : α → β × ℕ) (xs :
 private theorem countedFlatMap_count_eq {α β : Type*}
     (f : α → List β × ℕ) (xs : List α) (C K : ℕ)
     (hc : ∀ x, (f x).2 = C) (hl : ∀ x, (f x).1.length = K) :
-    (countedFlatMap f xs).2 = (C + K + 1) * xs.length := by
+    (countedFlatMap f xs).2 = (C + 2 * K + 1) * xs.length := by
   induction xs with
   | nil => simp [countedFlatMap]
   | cons x xs ih =>
@@ -146,7 +157,7 @@ private def rawPolynomialFormsCounted (I : Stored.Input) (bound : ℚ) : List St
   let differences := rawDifferencesCounted branches.1
   let cuts := rawCutsCounted differences.1
   let gradeForms := countedMap
-    (fun p => ((⟨p.1 - -p.2, 1, -p.2⟩ : Stored.Cut), 2)) s
+    (fun p => ((⟨p.1 - -p.2, 1, -p.2⟩ : Stored.Cut), 3)) s
   let extra : List Stored.Cut :=
     [⟨1, 0, -(1 / 2)⟩, ⟨2, 0, -1⟩, ⟨1, 0, 0⟩, ⟨-1, 0, 1⟩,
       ⟨0, 1, bound⟩, ⟨0, -1, bound⟩]
@@ -161,7 +172,7 @@ private theorem presentationGradesCounted_fst (X : Stored.Presentation) :
   simp [presentationGradesCounted, countedAppend, countedMap_fst, Stored.grades]
 
 private theorem presentationGradesCounted_count_le (X : Stored.Presentation) :
-    (presentationGradesCounted X).2 ≤ 5 * (X.g + X.r) + 1 := by
+    (presentationGradesCounted X).2 ≤ 6 * (X.g + X.r) + 1 := by
   let gens := countedMap (fun j : Fin X.g => ((X.gen j 0, X.gen j 1), 2))
     (List.finRange X.g)
   let rels := countedMap (fun i : Fin X.r => ((X.rel i 0, X.rel i 1), 2))
@@ -181,13 +192,13 @@ private theorem presentationGradesCounted_count_le (X : Stored.Presentation) :
   have hlen : gens.1.length = X.g := by
     dsimp [gens]
     simp [countedMap_fst]
-  change gens.2 + rels.2 + X.g + X.r + (gens.1.length + 1) ≤
-    5 * (X.g + X.r) + 1
+  change gens.2 + rels.2 + X.g + X.r + (2 * gens.1.length + 1) ≤
+    6 * (X.g + X.r) + 1
   rw [hlen]
   omega
 
 private theorem presentationGradesCounted_count_eq (X : Stored.Presentation) :
-    (presentationGradesCounted X).2 = 5 * X.g + 4 * X.r + 1 := by
+    (presentationGradesCounted X).2 = 6 * X.g + 4 * X.r + 1 := by
   let gens := countedMap
     (fun j : Fin X.g => ((X.gen j 0, X.gen j 1), 2)) (List.finRange X.g)
   let rels := countedMap
@@ -296,7 +307,7 @@ private theorem rawCuts_length (l : List Stored.Cut) :
     _ = l.length ^ 2 := by ring
 
 private theorem rawBranchesCounted_count_le (s : List Stored.Point) :
-    (rawBranchesCounted s).2 ≤ 5 * s.length := by
+    (rawBranchesCounted s).2 ≤ 7 * s.length := by
   have h := countedFlatMap_count_le
     (fun p => countedMap (fun b => (Stored.branch p b, 0)) Stored.flags)
     s 2 2 (by intro p; simp [countedMap, Stored.flags])
@@ -304,7 +315,7 @@ private theorem rawBranchesCounted_count_le (s : List Stored.Point) :
   simpa [rawBranchesCounted] using h
 
 private theorem rawBranchesCounted_count_eq (s : List Stored.Point) :
-    (rawBranchesCounted s).2 = 5 * s.length := by
+    (rawBranchesCounted s).2 = 7 * s.length := by
   have h := countedFlatMap_count_eq
     (fun p => countedMap (fun b => (Stored.branch p b, 0)) Stored.flags) s 2 2
     (by intro p; simp [countedMap, Stored.flags])
@@ -312,7 +323,7 @@ private theorem rawBranchesCounted_count_eq (s : List Stored.Point) :
   simpa [rawBranchesCounted] using h
 
 private theorem rawDifferencesAtCounted_count_le (l : List Stored.Cut) (a : Stored.Cut) :
-    (rawDifferencesAtCounted l a).2 ≤ 17 * l.length := by
+    (rawDifferencesAtCounted l a).2 ≤ 19 * l.length := by
   have h := countedFlatMap_count_le
     (fun b => countedMap (fun flag => (Stored.part a b flag, 6)) Stored.flags)
     l 14 2 (by intro b; simp [countedMap, Stored.flags])
@@ -320,7 +331,7 @@ private theorem rawDifferencesAtCounted_count_le (l : List Stored.Cut) (a : Stor
   simpa [rawDifferencesAtCounted] using h
 
 private theorem rawDifferencesAtCounted_count_eq (l : List Stored.Cut) (a : Stored.Cut) :
-    (rawDifferencesAtCounted l a).2 = 17 * l.length := by
+    (rawDifferencesAtCounted l a).2 = 19 * l.length := by
   have h := countedFlatMap_count_eq
     (fun b => countedMap (fun flag => (Stored.part a b flag, 6)) Stored.flags)
     l 14 2 (by intro b; simp [countedMap, Stored.flags])
@@ -338,50 +349,54 @@ private theorem rawDifferencesAtCounted_length_le (l : List Stored.Cut) (a : Sto
     _ = 2 * l.length := by omega
 
 private theorem rawDifferencesCounted_count_le (l : List Stored.Cut) :
-    (rawDifferencesCounted l).2 ≤ 19 * l.length ^ 2 + l.length := by
+    (rawDifferencesCounted l).2 ≤ 23 * l.length ^ 2 + l.length := by
   have h := countedFlatMap_count_le (rawDifferencesAtCounted l) l
-    (17 * l.length) (2 * l.length)
+    (19 * l.length) (2 * l.length)
     (fun a => rawDifferencesAtCounted_count_le l a)
     (fun a => (rawDifferencesAtCounted_length_le l a).le)
+  have hcoeff : 19 * l.length + 2 * (2 * l.length) + 1 =
+      19 * l.length + 4 * l.length + 1 := by omega
   calc
-    (rawDifferencesCounted l).2 ≤ (17 * l.length + 2 * l.length + 1) * l.length := by
-      simpa [rawDifferencesCounted] using h
-    _ = 19 * l.length ^ 2 + l.length := by ring
+    (rawDifferencesCounted l).2 ≤ (19 * l.length + 4 * l.length + 1) * l.length := by
+      simpa [rawDifferencesCounted, hcoeff] using h
+    _ = 23 * l.length ^ 2 + l.length := by ring
 
 private theorem rawDifferencesCounted_count_eq (l : List Stored.Cut) :
-    (rawDifferencesCounted l).2 = 19 * l.length ^ 2 + l.length := by
+    (rawDifferencesCounted l).2 = 23 * l.length ^ 2 + l.length := by
   have h := countedFlatMap_count_eq (rawDifferencesAtCounted l) l
-    (17 * l.length) (2 * l.length)
+    (19 * l.length) (2 * l.length)
     (fun a => rawDifferencesAtCounted_count_eq l a)
     (fun a => rawDifferencesAtCounted_length_le l a)
+  have hcoeff : 19 * l.length + 2 * (2 * l.length) + 1 =
+      19 * l.length + 4 * l.length + 1 := by omega
   calc
-    (rawDifferencesCounted l).2 = (17 * l.length + 2 * l.length + 1) * l.length := by
-      simpa [rawDifferencesCounted] using h
-    _ = 19 * l.length ^ 2 + l.length := by ring
+    (rawDifferencesCounted l).2 = (19 * l.length + 4 * l.length + 1) * l.length := by
+      simpa [rawDifferencesCounted, hcoeff] using h
+    _ = 23 * l.length ^ 2 + l.length := by ring
 
 private theorem rawCutsCounted_count_le (l : List Stored.Cut) :
-    (rawCutsCounted l).2 ≤ 7 * l.length ^ 2 + l.length := by
+    (rawCutsCounted l).2 ≤ 8 * l.length ^ 2 + l.length := by
   have h := countedFlatMap_count_le
     (fun a => countedMap (fun b => (Stored.sumCut a b, 5)) l)
     l (6 * l.length) l.length
     (by intro a; exact countedMap_count_le _ _ 5 (by intro b; omega))
     (by intro a; simp [countedMap_fst])
   calc
-    (rawCutsCounted l).2 ≤ (6 * l.length + l.length + 1) * l.length := by
+    (rawCutsCounted l).2 ≤ (6 * l.length + 2 * l.length + 1) * l.length := by
       simpa [rawCutsCounted] using h
-    _ = 7 * l.length ^ 2 + l.length := by ring
+    _ = 8 * l.length ^ 2 + l.length := by ring
 
 private theorem rawCutsCounted_count_eq (l : List Stored.Cut) :
-    (rawCutsCounted l).2 = 7 * l.length ^ 2 + l.length := by
+    (rawCutsCounted l).2 = 8 * l.length ^ 2 + l.length := by
   have h := countedFlatMap_count_eq
     (fun a => countedMap (fun b => (Stored.sumCut a b, 5)) l)
     l (6 * l.length) l.length
     (by intro a; exact countedMap_count_eq _ _ 5 (by intro b; rfl))
     (by intro a; simp [countedMap_fst])
   calc
-    (rawCutsCounted l).2 = (6 * l.length + l.length + 1) * l.length := by
+    (rawCutsCounted l).2 = (6 * l.length + 2 * l.length + 1) * l.length := by
       simpa [rawCutsCounted] using h
-    _ = 7 * l.length ^ 2 + l.length := by ring
+    _ = 8 * l.length ^ 2 + l.length := by ring
 
 private theorem presentationGrades_length (X : Stored.Presentation) :
     (Stored.grades X).length = X.g + X.r := by
@@ -403,8 +418,8 @@ theorem polynomialRawForms_length (I : Stored.Input) :
 
 private theorem rawPolynomialFormsCounted_count_le (I : Stored.Input) (bound : ℚ) :
     (rawPolynomialFormsCounted I bound).2 ≤
-      448 * polynomialInputSize I ^ 4 + 84 * polynomialInputSize I ^ 2 +
-        17 * polynomialInputSize I + 17 := by
+      512 * polynomialInputSize I ^ 4 + 100 * polynomialInputSize I ^ 2 +
+        23 * polynomialInputSize I + 29 := by
   let n := polynomialInputSize I
   let left := presentationGradesCounted I.1
   let right := presentationGradesCounted I.2
@@ -414,7 +429,7 @@ private theorem rawPolynomialFormsCounted_count_le (I : Stored.Input) (bound : �
   let differences := rawDifferencesCounted branches.1
   let cuts := rawCutsCounted differences.1
   let gradeForms := countedMap
-    (fun p => ((⟨p.1 - -p.2, 1, -p.2⟩ : Stored.Cut), 2)) s
+    (fun p => ((⟨p.1 - -p.2, 1, -p.2⟩ : Stored.Cut), 3)) s
   let extra : List Stored.Cut :=
     [⟨1, 0, -(1 / 2)⟩, ⟨2, 0, -1⟩, ⟨1, 0, 0⟩, ⟨-1, 0, 1⟩,
       ⟨0, 1, bound⟩, ⟨0, -1, bound⟩]
@@ -441,29 +456,29 @@ private theorem rawPolynomialFormsCounted_count_le (I : Stored.Input) (bound : �
     ring
   have hleftCount := presentationGradesCounted_count_le I.1
   have hrightCount := presentationGradesCounted_count_le I.2
-  have hbranchesCount : branches.2 ≤ 5 * n := by
+  have hbranchesCount : branches.2 ≤ 7 * n := by
     dsimp [branches]
     have h := rawBranchesCounted_count_le s
     rw [hs] at h
     exact h
-  have hdifferencesCount : differences.2 ≤ 76 * n ^ 2 + 2 * n := by
+  have hdifferencesCount : differences.2 ≤ 92 * n ^ 2 + 2 * n := by
     dsimp [differences]
     have h := rawDifferencesCounted_count_le branches.1
     rw [hbranchLen] at h
     nlinarith [h]
-  have hcutsCount : cuts.2 ≤ 448 * n ^ 4 + 8 * n ^ 2 := by
+  have hcutsCount : cuts.2 ≤ 512 * n ^ 4 + 8 * n ^ 2 := by
     dsimp [cuts]
     have h := rawCutsCounted_count_le differences.1
     rw [hdifferenceLen] at h
     nlinarith [h]
-  have hgradeCount : gradeForms.2 ≤ 3 * n := by
+  have hgradeCount : gradeForms.2 ≤ 4 * n := by
     dsimp [gradeForms]
     have h := countedMap_count_le
-      (fun p => ((⟨p.1 - -p.2, 1, -p.2⟩ : Stored.Cut), 2)) s 2
+      (fun p => ((⟨p.1 - -p.2, 1, -p.2⟩ : Stored.Cut), 3)) s 3
       (by intro p; rfl)
     rw [hs] at h
     exact h
-  have hextraCount : extraGrades.2 = 7 := by rfl
+  have hextraCount : extraGrades.2 = 13 := by rfl
   have hgradeLen : gradeForms.1.length = n := by
     dsimp [gradeForms]
     simp [countedMap_fst, hs]
@@ -471,30 +486,30 @@ private theorem rawPolynomialFormsCounted_count_le (I : Stored.Input) (bound : �
     dsimp [extraGrades, countedAppend, extra]
     rw [hgradeLen]
     omega
-  have hallCount : allForms.2 = n + 7 := by
+  have hallCount : allForms.2 = 2 * n + 13 := by
     dsimp [allForms, countedAppend]
     rw [hextraGradesLen]
     omega
-  have hjoinedCount : joinedGrades.2 = I.1.g + I.1.r + 1 := by
+  have hjoinedCount : joinedGrades.2 = 2 * (I.1.g + I.1.r) + 1 := by
     dsimp [joinedGrades, countedAppend]
-    exact congrArg (fun k => k + 1) hleftLen
+    omega
   have hn : I.1.g + I.1.r + (I.2.g + I.2.r) = n := by
     dsimp [n, polynomialInputSize]
     omega
   change left.2 + right.2 + joinedGrades.2 + branches.2 + differences.2 + cuts.2 +
       gradeForms.2 + extraGrades.2 + allForms.2 ≤
-    448 * n ^ 4 + 84 * n ^ 2 + 17 * n + 17
+    512 * n ^ 4 + 100 * n ^ 2 + 23 * n + 29
   rw [hjoinedCount, hextraCount, hallCount]
   nlinarith [hleftCount, hrightCount, hbranchesCount, hdifferencesCount, hcutsCount,
     hgradeCount, hleftLen, hrightLen, hn]
 
 private theorem rawPolynomialFormsCounted_count_eq (I : Stored.Input) (bound : ℚ) :
     (rawPolynomialFormsCounted I bound).2 =
-      (5 * I.1.g + 4 * I.1.r + 1) + (5 * I.2.g + 4 * I.2.r + 1) +
-        (I.1.g + I.1.r + 1) + 5 * polynomialInputSize I +
-        76 * polynomialInputSize I ^ 2 + 2 * polynomialInputSize I +
-        448 * polynomialInputSize I ^ 4 + 8 * polynomialInputSize I ^ 2 +
-        3 * polynomialInputSize I + 7 + polynomialInputSize I + 7 := by
+        (6 * I.1.g + 4 * I.1.r + 1) + (6 * I.2.g + 4 * I.2.r + 1) +
+        (2 * (I.1.g + I.1.r) + 1) + 7 * polynomialInputSize I +
+        92 * polynomialInputSize I ^ 2 + 2 * polynomialInputSize I +
+        512 * polynomialInputSize I ^ 4 + 8 * polynomialInputSize I ^ 2 +
+        4 * polynomialInputSize I + 13 + 2 * polynomialInputSize I + 13 := by
   let n := polynomialInputSize I
   let left := presentationGradesCounted I.1
   let right := presentationGradesCounted I.2
@@ -504,7 +519,7 @@ private theorem rawPolynomialFormsCounted_count_eq (I : Stored.Input) (bound : �
   let differences := rawDifferencesCounted branches.1
   let cuts := rawCutsCounted differences.1
   let gradeForms := countedMap
-    (fun p => ((⟨p.1 - -p.2, 1, -p.2⟩ : Stored.Cut), 2)) s
+    (fun p => ((⟨p.1 - -p.2, 1, -p.2⟩ : Stored.Cut), 3)) s
   let extra : List Stored.Cut :=
     [⟨1, 0, -(1 / 2)⟩, ⟨2, 0, -1⟩, ⟨1, 0, 0⟩, ⟨-1, 0, 1⟩,
       ⟨0, 1, bound⟩, ⟨0, -1, bound⟩]
@@ -531,35 +546,35 @@ private theorem rawPolynomialFormsCounted_count_eq (I : Stored.Input) (bound : �
     ring
   have hleftCount := presentationGradesCounted_count_eq I.1
   have hrightCount := presentationGradesCounted_count_eq I.2
-  have hbranchesCount : branches.2 = 5 * n := by
+  have hbranchesCount : branches.2 = 7 * n := by
     dsimp [branches]
     rw [rawBranchesCounted_count_eq, hs]
-  have hdifferencesCount : differences.2 = 76 * n ^ 2 + 2 * n := by
+  have hdifferencesCount : differences.2 = 92 * n ^ 2 + 2 * n := by
     dsimp [differences]
     rw [rawDifferencesCounted_count_eq, hbranchLen]
     ring
-  have hcutsCount : cuts.2 = 448 * n ^ 4 + 8 * n ^ 2 := by
+  have hcutsCount : cuts.2 = 512 * n ^ 4 + 8 * n ^ 2 := by
     dsimp [cuts]
     rw [rawCutsCounted_count_eq, hdifferenceLen]
     ring
-  have hgradeCount : gradeForms.2 = 3 * n := by
+  have hgradeCount : gradeForms.2 = 4 * n := by
     dsimp [gradeForms]
-    rw [countedMap_count_eq _ _ 2 (by intro p; rfl), hs]
+    rw [countedMap_count_eq _ _ 3 (by intro p; rfl), hs]
   have hgradeLen : gradeForms.1.length = n := by
     dsimp [gradeForms]
     simp [countedMap_fst, hs]
-  have hextraCount : extraGrades.2 = 7 := by rfl
+  have hextraCount : extraGrades.2 = 13 := by rfl
   have hextraGradesLen : extraGrades.1.length = 6 + n := by
     dsimp [extraGrades, countedAppend, extra]
     rw [hgradeLen]
     omega
-  have hallCount : allForms.2 = n + 7 := by
+  have hallCount : allForms.2 = 2 * n + 13 := by
     dsimp [allForms, countedAppend]
     rw [hextraGradesLen]
     omega
-  have hjoinedCount : joinedGrades.2 = I.1.g + I.1.r + 1 := by
+  have hjoinedCount : joinedGrades.2 = 2 * (I.1.g + I.1.r) + 1 := by
     dsimp [joinedGrades, countedAppend]
-    exact congrArg (fun k => k + 1) hleftLen
+    omega
   have hn : I.1.g + I.1.r + (I.2.g + I.2.r) = n := by
     dsimp [n, polynomialInputSize]
     omega
@@ -773,7 +788,7 @@ theorem polynomialFormsCounted_count_le (I : Stored.Input) :
   rw [hrawLen] at hforms
   have hbound' : bound.2 ≤ 11 * n + 4 := by
     simpa [n, polynomialInputSize] using hbound
-  have hraw' : raw.2 ≤ 448 * n ^ 4 + 84 * n ^ 2 + 17 * n + 17 := by
+  have hraw' : raw.2 ≤ 512 * n ^ 4 + 100 * n ^ 2 + 23 * n + 29 := by
     simpa [n] using hraw
   nlinarith [hbound', hraw', hforms, Nat.zero_le n, Nat.zero_le (n ^ 2),
     Nat.zero_le (n ^ 3), Nat.zero_le (n ^ 4)]
@@ -791,11 +806,11 @@ theorem polynomialFormsCounted_forms_eq (I : Stored.Input) :
 
 theorem polynomialRawFormsStage_count_eq (I : Stored.Input) (bound : ℚ) :
     (polynomialRawFormsStageCounted I bound).2 =
-      (5 * I.1.g + 4 * I.1.r + 1) + (5 * I.2.g + 4 * I.2.r + 1) +
-        (I.1.g + I.1.r + 1) + 5 * polynomialInputSize I +
-        76 * polynomialInputSize I ^ 2 + 2 * polynomialInputSize I +
-        448 * polynomialInputSize I ^ 4 + 8 * polynomialInputSize I ^ 2 +
-        3 * polynomialInputSize I + 7 + polynomialInputSize I + 7 := by
+      (6 * I.1.g + 4 * I.1.r + 1) + (6 * I.2.g + 4 * I.2.r + 1) +
+        (2 * (I.1.g + I.1.r) + 1) + 7 * polynomialInputSize I +
+        92 * polynomialInputSize I ^ 2 + 2 * polynomialInputSize I +
+        512 * polynomialInputSize I ^ 4 + 8 * polynomialInputSize I ^ 2 +
+        4 * polynomialInputSize I + 13 + 2 * polynomialInputSize I + 13 := by
   exact rawPolynomialFormsCounted_count_eq I bound
 
 theorem polynomialFormsCounted_count_decomposition (I : Stored.Input) :
@@ -858,12 +873,12 @@ def polynomialCandidateScoreCounted (I : Stored.Input) (z : Stored.Point) :
     (fun i => max (z.1 * I.2.rel i 0) ((1 - z.1) * I.2.rel i 1 - z.2))
   let D : RationalDiagram := ⟨leftBars.1.1, leftBars.1.2⟩
   let E : RationalDiagram := ⟨rightBars.1.1, rightBars.1.2⟩
-  let bottleneck := thresholdBottleneckCounted D E
+  let bottleneck := polynomialThresholdBottleneckCounted D E
   let denominator := max z.1 (1 - z.1)
   let value := bottleneck.1.value.map fun q => q / denominator
   let leftMatrixEntries := I.1.g * I.1.r
   let rightMatrixEntries := I.2.g * I.2.r
-  let heightCount := 7 * polynomialInputSize I
+  let heightCount := 35 * polynomialInputSize I
   let storeCount := 2 * (leftMatrixEntries + rightMatrixEntries)
   let normalizeCount := 2 + if bottleneck.1.value = ⊤ then 0 else 1
   (value, heightCount + storeCount + leftBars.2 + rightBars.2 + bottleneck.2 +
@@ -897,8 +912,8 @@ theorem polynomialCandidateCounted_none (I : Stored.Input) (z : Stored.Point) :
   rfl
 
 private def foldPairsFirst (I : Stored.Input) (bound : ℚ) (f : Stored.Cut) :
-    List Stored.Cut → Option PolynomialResult → Option PolynomialResult × (ℕ × ℕ)
-  | [], best => (best, (0, 0))
+    List Stored.Cut → Option PolynomialResult → Option PolynomialResult × (ℕ × ℕ × ℕ)
+  | [], best => (best, (0, 0, 0))
   | g :: gs, best =>
       let candidate := meetCounted bound f g
       let updated :=
@@ -906,15 +921,17 @@ private def foldPairsFirst (I : Stored.Input) (bound : ℚ) (f : Stored.Cut) :
         | none => (best, 0)
         | some z => polynomialCandidateCounted I z best
       let tail := foldPairsFirst I bound f gs updated.1
-      (tail.1, (candidate.2 + 1 + tail.2.1, updated.2 + tail.2.2))
+      (tail.1, (candidate.2 + 1 + tail.2.1,
+        updated.2 + tail.2.2.1, tail.2.2.2 + 1))
 
 private def foldPairs (I : Stored.Input) (bound : ℚ) :
-    List Stored.Cut → Option PolynomialResult → Option PolynomialResult × (ℕ × ℕ)
-  | [], best => (best, (0, 0))
+    List Stored.Cut → Option PolynomialResult → Option PolynomialResult × (ℕ × ℕ × ℕ)
+  | [], best => (best, (0, 0, 0))
   | f :: fs, best =>
       let inner := foldPairsFirst I bound f fs best
       let tail := foldPairs I bound fs inner.1
-      (tail.1, (inner.2.1 + tail.2.1 + 1, inner.2.2 + tail.2.2))
+      (tail.1, (inner.2.1 + tail.2.1 + 1,
+        inner.2.2.1 + tail.2.2.1, inner.2.2.2 + tail.2.2.2))
 
 private theorem polynomialCandidateCounted_result_origin (I : Stored.Input)
     (z : Stored.Point) (best : Option PolynomialResult) (result : PolynomialResult)
@@ -1246,10 +1263,20 @@ private theorem foldPairs_upper (I : Stored.Input) (bound : ℚ) (M : WithTop �
 
 private def fallbackResult : PolynomialResult := ⟨0, (0, 0)⟩
 
-def polynomialPairsCounted (I : Stored.Input) (bound : ℚ)
-    (forms : List Stored.Cut) : PolynomialResult × (ℕ × ℕ) :=
+/-- The third counter component is an exact visit tally, not an operation counter. -/
+def polynomialPairsCountedWithAttempts (I : Stored.Input) (bound : ℚ)
+    (forms : List Stored.Cut) : PolynomialResult × (ℕ × ℕ × ℕ) :=
   let result := foldPairs I bound forms none
   (result.1.getD fallbackResult, result.2)
+
+/-- Fold every unordered position pair of `forms` with one precomputed box bound.
+If no pair has a meeting, the result is the zero-valued fallback at `(0, 0)`; on
+nonempty streams, `polynomialPairsCounted_winner_spec` and the upper-bound theorem
+identify the returned result with a maximum over the visited candidates. -/
+def polynomialPairsCounted (I : Stored.Input) (bound : ℚ)
+    (forms : List Stored.Cut) : PolynomialResult × (ℕ × ℕ) :=
+  let result := polynomialPairsCountedWithAttempts I bound forms
+  (result.1, (result.2.1, result.2.2.1))
 
 private theorem meetCounted_count_le (bound : ℚ) (f g : Stored.Cut) :
     (meetCounted bound f g).2 ≤ 16 := by
@@ -1296,17 +1323,48 @@ private theorem foldPairs_pair_count_le (I : Stored.Input) (bound : ℚ) :
         17 * (fs.length + 1) ^ 2 + (fs.length + 1)
       nlinarith [hi, ht]
 
+private theorem foldPairsFirst_attempt_count (I : Stored.Input) (bound : ℚ)
+    (f : Stored.Cut) :
+    ∀ (gs : List Stored.Cut) (best : Option PolynomialResult),
+      (foldPairsFirst I bound f gs best).2.2.2 = gs.length := by
+  intro gs
+  induction gs with
+  | nil => intro best; rfl
+  | cons g gs ih =>
+      intro best
+      simp [foldPairsFirst, ih]
+
+private theorem foldPairs_attempt_count (I : Stored.Input) (bound : ℚ) :
+    ∀ (forms : List Stored.Cut) (best : Option PolynomialResult),
+      (foldPairs I bound forms best).2.2.2 = forms.length.choose 2 := by
+  intro forms
+  induction forms with
+  | nil => intro best; simp [foldPairs]
+  | cons f fs ih =>
+      intro best
+      have hinner := foldPairsFirst_attempt_count I bound f fs best
+      simp only [foldPairs, hinner, ih]
+      simpa [Nat.choose_one_right, Nat.add_comm] using
+        (Nat.choose_succ_succ' fs.length 1).symm
+
+theorem polynomialPairsCounted_attempt_count_eq (I : Stored.Input) (bound : ℚ)
+    (forms : List Stored.Cut) :
+    (polynomialPairsCountedWithAttempts I bound forms).2.2.2 =
+      forms.length * (forms.length - 1) / 2 := by
+  have h := foldPairs_attempt_count I bound forms none
+  simpa [polynomialPairsCountedWithAttempts, Nat.choose_two_right] using h
+
 theorem polynomialPairsCounted_pair_count_le_length (I : Stored.Input) (bound : ℚ)
     (forms : List Stored.Cut) :
     (polynomialPairsCounted I bound forms).2.1 ≤ 17 * forms.length ^ 2 + forms.length := by
   have h := foldPairs_pair_count_le I bound forms none
-  simpa [polynomialPairsCounted] using h
+  simpa [polynomialPairsCounted, polynomialPairsCountedWithAttempts] using h
 
 private theorem foldPairsFirst_candidate_count_le (I : Stored.Input) (bound : ℚ)
     (f : Stored.Cut) (K : ℕ)
     (hcount : ∀ z best, (polynomialCandidateCounted I z best).2 ≤ K) :
     ∀ (gs : List Stored.Cut) (best : Option PolynomialResult),
-      (foldPairsFirst I bound f gs best).2.2 ≤ K * gs.length := by
+      (foldPairsFirst I bound f gs best).2.2.1 ≤ K * gs.length := by
   intro gs
   induction gs with
   | nil => intro best; simp [foldPairsFirst]
@@ -1323,7 +1381,7 @@ private theorem foldPairsFirst_candidate_count_le (I : Stored.Input) (bound : �
         | none => simp
         | some z => exact hcount z best
       have ht := ih updated.1
-      change updated.2 + (foldPairsFirst I bound f gs updated.1).2.2 ≤
+      change updated.2 + (foldPairsFirst I bound f gs updated.1).2.2.1 ≤
         K * (gs.length + 1)
       have hfactor : K * (gs.length + 1) = K * gs.length + K := by
         rw [Nat.mul_add]
@@ -1334,7 +1392,7 @@ private theorem foldPairsFirst_candidate_count_le (I : Stored.Input) (bound : �
 private theorem foldPairs_candidate_count_le (I : Stored.Input) (bound : ℚ)
     (K : ℕ) (hcount : ∀ z best, (polynomialCandidateCounted I z best).2 ≤ K) :
     ∀ (forms : List Stored.Cut) (best : Option PolynomialResult),
-      (foldPairs I bound forms best).2.2 ≤ K * forms.length ^ 2 := by
+      (foldPairs I bound forms best).2.2.1 ≤ K * forms.length ^ 2 := by
   intro forms
   induction forms with
   | nil => intro best; simp [foldPairs]
@@ -1343,7 +1401,7 @@ private theorem foldPairs_candidate_count_le (I : Stored.Input) (bound : ℚ)
       let inner := foldPairsFirst I bound f fs best
       have hi := foldPairsFirst_candidate_count_le I bound f K hcount fs best
       have ht := ih inner.1
-      change inner.2.2 + (foldPairs I bound fs inner.1).2.2 ≤
+      change inner.2.2.1 + (foldPairs I bound fs inner.1).2.2.1 ≤
         K * (fs.length + 1) ^ 2
       nlinarith [hi, ht]
 
@@ -1352,7 +1410,7 @@ theorem polynomialPairsCounted_candidate_count_le_of
     (hcount : ∀ z best, (polynomialCandidateCounted I z best).2 ≤ K) :
     (polynomialPairsCounted I bound forms).2.2 ≤ K * forms.length ^ 2 := by
   have h := foldPairs_candidate_count_le I bound K hcount forms none
-  simpa [polynomialPairsCounted] using h
+  simpa [polynomialPairsCounted, polynomialPairsCountedWithAttempts] using h
 
 theorem polynomialPairsCounted_candidate_le (I : Stored.Input) (bound : ℚ)
     (forms : List Stored.Cut) (f g : Stored.Cut) (z : Stored.Point)
@@ -1363,7 +1421,12 @@ theorem polynomialPairsCounted_candidate_le (I : Stored.Input) (bound : ℚ)
       (polynomialPairsCounted I bound forms).1.value := by
   obtain ⟨result, hresult, hscore⟩ :=
     foldPairs_dominates I bound forms f g z none hswap hf hg hmeet
-  simpa [polynomialPairsCounted, hresult] using hscore
+  have houtput : (polynomialPairsCountedWithAttempts I bound forms).1 = result := by
+    simp [polynomialPairsCountedWithAttempts, hresult]
+  change (polynomialCandidateScoreCounted I z).1 ≤
+    (polynomialPairsCountedWithAttempts I bound forms).1.value
+  rw [houtput]
+  exact hscore
 
 theorem polynomialPairsCounted_le_of_candidate_scores (I : Stored.Input) (bound : ℚ)
     (forms : List Stored.Cut) (M : WithTop ℚ)
@@ -1376,7 +1439,11 @@ theorem polynomialPairsCounted_le_of_candidate_scores (I : Stored.Input) (bound 
   obtain ⟨result, hresult, _⟩ :=
     foldPairs_dominates I bound forms f g z none hswap hf hg hmeet
   have hbound := foldPairs_upper I bound M forms none (by simp) hscores result hresult
-  simpa [polynomialPairsCounted, hresult] using hbound
+  have houtput : (polynomialPairsCountedWithAttempts I bound forms).1 = result := by
+    simp [polynomialPairsCountedWithAttempts, hresult]
+  change (polynomialPairsCountedWithAttempts I bound forms).1.value ≤ M
+  rw [houtput]
+  exact hbound
 
 theorem polynomialPairsCounted_winner_spec (I : Stored.Input) (bound : ℚ)
     (forms : List Stored.Cut)
@@ -1390,7 +1457,7 @@ theorem polynomialPairsCounted_winner_spec (I : Stored.Input) (bound : ℚ)
   obtain ⟨result, hresult, _⟩ :=
     foldPairs_dominates I bound forms f g z none hswap hf hg hmeet
   have houtput : (polynomialPairsCounted I bound forms).1 = result := by
-    simp [polynomialPairsCounted, hresult]
+    simp [polynomialPairsCounted, polynomialPairsCountedWithAttempts, hresult]
   rcases foldPairs_result_origin I bound forms none result hresult with hnone | hsource
   · rcases hnone with ⟨old, hnone, _⟩
     simp at hnone

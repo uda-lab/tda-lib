@@ -11,7 +11,7 @@ cross-version compatibility promise.
 - `RationalSliceMatching.polynomialRunCounted` runs the stored polynomial slice-matching
   evaluator and returns its result with an operation counter. Its value agrees with `run` for
   every validated input, its winning chart point is a candidate point, and the total counter is
-  bounded by `274911462400 * (n + 1)^11` for `n` generators and relations across both inputs.
+  bounded by `562949953421312 * (n + 1)^11` for `n` generators and relations across both inputs.
   The evaluator retains duplicate forms and scans line pairs without materializing the pair
   stream.
 

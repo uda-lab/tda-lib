@@ -10,8 +10,8 @@ def input : Stored.Input :=
   (empty, ⟨1, 0, fun _ _ => 0, Fin.elim0, Fin.elim0⟩)
 
 theorem essential_mismatch_stages :
-    (polynomialFormsCounted input).2 = 1004 ∧
-      polynomialCandidateScoreCounted input (1 / 2, 0) = (⊤, 99) := by
+    (polynomialFormsCounted input).2 = 1101 ∧
+      polynomialCandidateScoreCounted input (1 / 2, 0) = (⊤, 127) := by
   decide +kernel
 
 end TDA.Persistence.RationalSliceMatching.PolynomialEssentialMismatchFixture

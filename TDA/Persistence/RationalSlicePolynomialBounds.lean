@@ -134,7 +134,7 @@ private theorem thresholdBottleneckCounted_count_le_light
 
 theorem polynomialCandidateScoreCounted_count_le (I : Stored.Input) (z : Stored.Point) :
     (polynomialCandidateScoreCounted I z).2 ≤
-      131072 * (polynomialInputSize I + 1) ^ 3 := by
+      268435455 * (polynomialInputSize I + 1) ^ 3 := by
   let n := polynomialInputSize I
   let leftBars := countedBarcodeOutput (storeRectColumns I.1.coeff)
     (fun j => max (z.1 * I.1.gen j 0) ((1 - z.1) * I.1.gen j 1 - z.2))
@@ -144,7 +144,7 @@ theorem polynomialCandidateScoreCounted_count_le (I : Stored.Input) (z : Stored.
     (fun i => max (z.1 * I.2.rel i 0) ((1 - z.1) * I.2.rel i 1 - z.2))
   let D : RationalDiagram := ⟨leftBars.1.1, leftBars.1.2⟩
   let E : RationalDiagram := ⟨rightBars.1.1, rightBars.1.2⟩
-  let bottleneck := thresholdBottleneckCounted D E
+  let bottleneck := polynomialThresholdBottleneckCounted D E
   have hleftSize : leftBars.1.1.length + leftBars.1.2.length ≤
       2 * (I.1.g + I.1.r) := by
     exact countedBarcodeOutput_size _ _ _
@@ -160,18 +160,20 @@ theorem polynomialCandidateScoreCounted_count_le (I : Stored.Input) (z : Stored.
   have hbarBase : D.finiteBars.length + D.essentialBirths.length +
       E.finiteBars.length + E.essentialBirths.length + 1 ≤ 2 * (n + 1) := by
     dsimp [D, E]
-    dsimp [n, polynomialInputSize]
+    have hboth := Nat.add_le_add hleftSize hrightSize
+    dsimp [n, polynomialInputSize] at hboth ⊢
     omega
   have hbottleneckPow := nat_cube_le_of_le hbarBase
-  have hbottleneck : bottleneck.2 ≤ 65536 * (n + 1) ^ 3 := by
-    have h := thresholdBottleneckCounted_count_le_light D E
-    change (thresholdBottleneckCounted D E).2 ≤ 65536 * (n + 1) ^ 3
+  have hbottleneck : bottleneck.2 ≤ 134217728 * (n + 1) ^ 3 := by
+    have h := polynomialThresholdBottleneck_count_le D E
+    change (polynomialThresholdBottleneckCounted D E).2 ≤
+      134217728 * (n + 1) ^ 3
     calc
-      _ ≤ 8192 * (D.finiteBars.length + D.essentialBirths.length +
+      _ ≤ 16777216 * (D.finiteBars.length + D.essentialBirths.length +
           E.finiteBars.length + E.essentialBirths.length + 1) ^ 3 := h
-      _ ≤ 8192 * (2 * (n + 1)) ^ 3 :=
-        Nat.mul_le_mul_left 8192 hbottleneckPow
-      _ = 65536 * (n + 1) ^ 3 := by ring_nf
+      _ ≤ 16777216 * (2 * (n + 1)) ^ 3 :=
+        Nat.mul_le_mul_left 16777216 hbottleneckPow
+      _ = 134217728 * (n + 1) ^ 3 := by ring_nf
   have hleftCount : leftBars.2 ≤ 256 * (n + 1) ^ 3 := by
     have h := countedBarcodeOutput_count_le (storeRectColumns I.1.coeff)
       (fun j => max (z.1 * I.1.gen j 0) ((1 - z.1) * I.1.gen j 1 - z.2))
@@ -207,25 +209,25 @@ theorem polynomialCandidateScoreCounted_count_le (I : Stored.Input) (z : Stored.
   have hmat' : 2 * (I.1.g * I.1.r + I.2.g * I.2.r) ≤ 4 * (n + 1) ^ 3 := by
     have hn : n ^ 2 ≤ (n + 1) ^ 3 := by nlinarith [Nat.zero_le n]
     exact hmat.trans (Nat.mul_le_mul_left 4 hn)
-  have hheight : 7 * n ≤ 7 * (n + 1) ^ 3 := by
+  have hheight : 35 * n ≤ 35 * (n + 1) ^ 3 := by
     have hn : n ≤ (n + 1) ^ 3 := by nlinarith [Nat.zero_le n]
-    exact Nat.mul_le_mul_left 7 hn
+    exact Nat.mul_le_mul_left 35 hn
   have hnorm : 2 + (if bottleneck.1.value = ⊤ then 0 else 1) ≤ 3 := by
     split_ifs <;> omega
-  change 7 * n + 2 * (I.1.g * I.1.r + I.2.g * I.2.r) + leftBars.2 + rightBars.2 +
+  change 35 * n + 2 * (I.1.g * I.1.r + I.2.g * I.2.r) + leftBars.2 + rightBars.2 +
       bottleneck.2 + (2 + (if bottleneck.1.value = ⊤ then 0 else 1)) ≤
-    131072 * (n + 1) ^ 3
+    268435455 * (n + 1) ^ 3
   nlinarith [hheight, hmat', hleftCount, hrightCount, hbottleneck, hnorm,
     Nat.zero_le ((n + 1) ^ 3)]
 
 theorem polynomialCandidateCounted_count_le (I : Stored.Input) (z : Stored.Point)
     (best : Option PolynomialResult) :
     (polynomialCandidateCounted I z best).2 ≤
-      262144 * (polynomialInputSize I + 1) ^ 3 := by
+      268435456 * (polynomialInputSize I + 1) ^ 3 := by
   have hscore := polynomialCandidateScoreCounted_count_le I z
   change (polynomialCandidateScoreCounted I z).2 +
       (match best with | none => 0 | some _ => 1) ≤
-    262144 * (polynomialInputSize I + 1) ^ 3
+    268435456 * (polynomialInputSize I + 1) ^ 3
   have hcompare : (match best with | none => 0 | some _ => 1) ≤ 1 := by
     cases best <;> simp
   have hpow : 1 ≤ (polynomialInputSize I + 1) ^ 3 :=
@@ -272,10 +274,10 @@ theorem polynomialPairsCounted_pair_count_le (I : Stored.Input) :
 theorem polynomialPairsCounted_candidate_count_le (I : Stored.Input) :
     (polynomialPairsCounted I (polynomialFormsCounted I).1.1
       (polynomialFormsCounted I).1.2).2.2 ≤
-      274877906944 * (polynomialInputSize I + 1) ^ 11 := by
+      281474976710656 * (polynomialInputSize I + 1) ^ 11 := by
   let n := polynomialInputSize I
   let forms := (polynomialFormsCounted I).1.2
-  let K := 262144 * (n + 1) ^ 3
+  let K := 268435456 * (n + 1) ^ 3
   have hforms : forms.length ≤ 1024 * (n + 1) ^ 4 := by
     have hlen : forms.length = 64 * n ^ 4 + n + 6 := by
       change (polynomialFormsCounted I).1.2.length = _
@@ -293,13 +295,13 @@ theorem polynomialPairsCounted_candidate_count_le (I : Stored.Input) :
     (polynomialFormsCounted I).1.1 forms K hcount
   change (polynomialPairsCounted I (polynomialFormsCounted I).1.1 forms).2.2 ≤
     K * forms.length ^ 2 at hcore
-  have hbound : K * forms.length ^ 2 ≤ 274877906944 * (n + 1) ^ 11 := by
+  have hbound : K * forms.length ^ 2 ≤ 281474976710656 * (n + 1) ^ 11 := by
     dsimp [K]
     calc
-      262144 * (n + 1) ^ 3 * forms.length ^ 2 ≤
-          262144 * (n + 1) ^ 3 * (1024 * (n + 1) ^ 4) ^ 2 := by
+      268435456 * (n + 1) ^ 3 * forms.length ^ 2 ≤
+          268435456 * (n + 1) ^ 3 * (1024 * (n + 1) ^ 4) ^ 2 := by
             exact Nat.mul_le_mul_left _ hformsSq
-      _ = 274877906944 * (n + 1) ^ 11 := by ring
+      _ = 281474976710656 * (n + 1) ^ 11 := by ring
   simpa [forms] using hcore.trans hbound
 
 private theorem polynomialNatPowLe {N a b : ℕ} (hN : 1 ≤ N) (hab : a ≤ b) :
@@ -323,7 +325,7 @@ theorem polynomialRun_count_composition (I : Stored.Input) :
 
 theorem polynomialRun_count_le (I : Stored.Input) :
     (polynomialRunCounted I).2 ≤
-      274911462400 * (polynomialInputSize I + 1) ^ 11 := by
+      562949953421312 * (polynomialInputSize I + 1) ^ 11 := by
   let n := polynomialInputSize I
   let N := n + 1
   have hN : 1 ≤ N := by dsimp [N]; omega
@@ -342,7 +344,7 @@ theorem polynomialRun_count_le (I : Stored.Input) :
     exact hpair.trans (Nat.mul_le_mul_left 33554432 h8)
   have hcandidates' :
       (polynomialPairsCounted I (polynomialFormsCounted I).1.1
-        (polynomialFormsCounted I).1.2).2.2 ≤ 274877906944 * N ^ 11 := by
+        (polynomialFormsCounted I).1.2).2.2 ≤ 281474976710656 * N ^ 11 := by
     simpa [N, n] using hcandidates
   have hforms'' : (polynomialFormsCounted I).2 ≤
       1024 * (polynomialInputSize I + 1) ^ 11 := by
@@ -355,7 +357,7 @@ theorem polynomialRun_count_le (I : Stored.Input) :
   have hcandidates'' :
       (polynomialPairsCounted I (polynomialFormsCounted I).1.1
         (polynomialFormsCounted I).1.2).2.2 ≤
-      274877906944 * (polynomialInputSize I + 1) ^ 11 := by
+      281474976710656 * (polynomialInputSize I + 1) ^ 11 := by
     simpa [N] using hcandidates'
   rw [polynomialRun_count_composition]
   nlinarith [hforms'', hpair'', hcandidates'']

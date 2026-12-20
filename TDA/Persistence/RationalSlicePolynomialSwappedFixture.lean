@@ -11,8 +11,8 @@ def input : Stored.Input :=
     fun _ _ => 1⟩, empty)
 
 theorem swapped_stages :
-    (polynomialFormsCounted input).2 = 13768 ∧
-      polynomialCandidateScoreCounted input (1, 0) = (↑(1 : ℚ), 287) := by
+    (polynomialFormsCounted input).2 = 14879 ∧
+      polynomialCandidateScoreCounted input (1, 0) = (↑(1 : ℚ), 538) := by
   decide +kernel
 
 end TDA.Persistence.RationalSliceMatching.PolynomialSwappedFixture
