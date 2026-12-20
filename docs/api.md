@@ -2276,6 +2276,101 @@ normalized cost of the returned matching. By `runStored_matching_eq_none_iff_val
 different dimensions. `runStored_embedded_permuteRowsColumns` preserves the embedded value
 under independent permutations of each presentation's rows and columns.
 
+`RationalSliceMatching.polynomialRunCounted` evaluates the stored polynomial slice-matching
+search and returns its result with a counter; `polynomialRun` is its first projection by `rfl`.
+For `n` equal to the total number of generators and relations in both stored presentations,
+the raw form list has exactly `64 * n^4 + n + 6` entries. It keeps duplicate branches,
+differences and cuts, normalizes each entry, computes the box bound once, and scans unordered
+line pairs with nested folds over that one list. It does not build a list of pairs or points.
+Each visited intersection computes both counted barcode outputs, the counted rational
+threshold bottleneck, the chart normalization and the running maximum with its point.
+
+The counter of `polynomialFormsCounted` is at most `1024 * (n + 1)^4`. The pair-operation
+counter is at most `33554432 * (n + 1)^8`; its exact unordered position-attempt tally is
+`forms.length * (forms.length - 1) / 2`. For one candidate, its score and running-maximum
+comparison together cost at most `268435456 * (n + 1)^3`; the candidate-stage counter is at
+most `281474976710656 * (n + 1)^11`. The total counter is at most
+`562949953421312 * (n + 1)^11`. These inequalities bound the counters returned by the counted
+definitions. Charges cover rational operations, stored accesses, and list traversals that
+include append, filter, and array construction. A charge can exceed the number of operations
+at its site.
+
+For every validated input, `polynomialRun_value_eq_run` identifies the polynomial evaluator's
+value with `run`. `polynomialRun_winner_spec` proves that the returned chart point comes from a
+visited line pair, belongs to `candidatePoints`, and has the returned value. Equal maxima can
+give the two traversals different chart points. `polynomialRun_correct` gives the semantic
+slice-matching distance from this value. `polynomialCandidateScore_value_eq_candidateValue`
+identifies each counted score with its public candidate value. `polynomialRun_witness_cost`
+gives an exact-oracle matching at the polynomial evaluator's returned chart point and
+identifies its normalized cost with the returned value whenever that value is finite.
+`polynomialTwoGeneratorInput : RawInput`,
+`polynomialTwoGeneratorValidated : ValidatedInput`, and `polynomialTiedInput : RawInput` are
+the named inputs for the two-generator and tied-cost fixture statements.
+
+Both the raw and normalized forms lists have length `64 * n^4 + n + 6`.
+`polynomialRawFormsStage_forms_eq` identifies the counted raw output with
+`polynomialRawForms`; `polynomialFormsCounted_forms_eq` identifies the normalized
+output with its map. `storeRectColumns_storage_lengths` gives `g` outer slots and
+`r` entries in each stored column. `polynomialRectColumnsStorageEntries_eq` gives
+`g + g * r` slots for one input matrix. `polynomialCountedBarcodeStorageEntries_le`
+bounds each barcode stage's listed storage by `2 * (g + r)^2 + 9 * (g + r)` entries.
+The list includes the block and reduced matrices, event, owner and pivot vectors,
+pivot data lists, and the finite and essential barcode outputs.
+`polynomialCountedBarcodeOutput_size` bounds the two output list lengths together by
+`2 * (g + r)` for each side.
+
+`polynomialFiniteCostTableArray_storage_lengths` gives the sizes of the bar arrays
+backing the cost table as the off-diagonal list lengths `p` and `q`.
+`polynomialTreeGrowthPartner_length` gives `p + q` slots for the returned partner table.
+`polynomialCandidateGrowthMemoryTrace_state` gives six arrays of `p + q` slots and
+a bound of `p + q` edges on each stored path at each recorded growth-call input.
+`polynomialRunWorkingSetEntries_le` bounds the sum of the forms, matrix, barcode and
+partner-table lengths, the bar arrays backing the cost table, and the arrays and paths of
+reached growth-call inputs by `4096 * (n + 1)^4`. Buffers internal to list primitives,
+intermediate versions inside one step, and recursion frames are outside this sum.
+The evaluator streams form pairs.
+
+`polynomialPath_height_le` bounds every rational on the evaluator path by `H^1542` when input
+grade coordinates have height at most `H` and `2 ≤ H`. Its numerator and denominator
+logarithms are bounded by `1542 * (Nat.log2 H + 1)` through
+`polynomialPath_num_den_log2_le`. `polynomialFormConstructionOnPath` lists the grade,
+branch, difference and cut-coefficient intermediates, and `polynomialRadiusRationalOnPath`
+lists the radius-fold intermediates. `polynomialRationalOnPath_covers_formConstruction` and
+`polynomialPath_covers_radiusConstruction` place those values on the path;
+`polynomialRationalOnPath_covers_rawForm`, `polynomialRationalOnPath_covers_normalizedCut`,
+`polynomialRationalOnPath_covers_pairComputations`, and `polynomialRationalOnPath_covers_meet`
+cover raw and normalized forms and every line-pair computation. The candidate chart, diagram
+cost, score and running comparison values are covered by
+`polynomialRationalOnPath_covers_candidateChart`,
+`polynomialRationalOnPath_covers_candidateCosts`,
+`polynomialRationalOnPath_covers_candidateScore`, and
+`polynomialPath_covers_runningComparisonScore`. Rational costs in best slots, update
+and scan prefixes, and the final matching scan come from table edges. The matching
+value is zero when the final scan returns no rational cost. The essential paired suffix
+maximum is zero or a cost of two original birth occurrences. For equal essential birth
+list lengths, the full paired maximum is the evaluated essential maximum.
+`polynomialStoredLength_log2_le` bounds one plus each length in
+`polynomialRunStoredLengths` after applying `Nat.log2`. The same bound
+`64 + 11 * Nat.log2 (n + 2)` holds for the named arrays and paths of a reached
+growth-call input (`polynomialReachedGrowthLength_log2_le`), the returned attempt tally
+(`polynomialPairAttempts_log2_le`), the forms, pair-operation and accumulated
+candidate-operation counters (`polynomialStageCounters_log2_le`), and the total
+counter (`polynomialRunCounter_log2_le`).
+`polynomialCandidateBarcodeLengths_log2_le` bounds the logarithm of one plus the sum
+of the finite and essential output lengths across both diagrams.
+The rational path uses direct operations on individual rationals and never forms a
+common denominator for the input.
+
+`polynomialFamilyInput n` has `n / 2` generators and `(n + 1) / 2` relations on one side,
+with the other side empty. The block is an identity matrix with a zero extra relation row when
+`n` is odd, so members with `n ≥ 2` have finite bars at the named chart `(0, 0)`.
+`polynomialFamily_lineCount` gives its exact raw line count `64 * n^4 + n + 6`, and
+`polynomialFamily_pairCount` and `polynomialFamily_pairAttempts` give the exact unordered
+position-pair count and the attempt tally of the actual nested fold. The size-zero member's
+forms counter is 83, and `PolynomialFamilyFixture.family_zero_run_evaluates` kernel-checks its
+full result `(0, (1, 1))` and total counter 347. At size two, the family fixtures check forms
+counter 15990 and candidate score `(1/2, 545)` at `(0, 0)`.
+
 For rational event heights over a field with decidable equality,
 `Reduction.PresentationBarcode.eventOrderStored_get` and `blockRows_eq` identify the event
 vector and block matrix entries. `Reduction.columnPivotStored_eq`, `reduceRows_eq`,

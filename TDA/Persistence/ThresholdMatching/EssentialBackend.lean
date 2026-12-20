@@ -43,14 +43,16 @@ private theorem insertRationalCounted_count_le (x : ℚ) (xs : List ℚ) :
       · simp [insertRationalCounted, h, ih]
         omega
 
-private def insertionSortRationalCounted : List ℚ → List ℚ × ℕ
+/-- Insertion sort of rational birth occurrences with its operation count. -/
+def insertionSortRationalCounted : List ℚ → List ℚ × ℕ
   | [] => ([], 0)
   | x :: xs =>
       let sorted := insertionSortRationalCounted xs
       let inserted := insertRationalCounted x sorted.1
       (inserted.1, sorted.2 + inserted.2 + 1)
 
-private theorem insertionSortRationalCounted_value (xs : List ℚ) :
+/-- The counted insertion sort has the standard sorted list as its value. -/
+theorem insertionSortRationalCounted_value (xs : List ℚ) :
     (insertionSortRationalCounted xs).1 = xs.insertionSort (· ≤ ·) := by
   induction xs with
   | nil => rfl
@@ -148,7 +150,8 @@ private theorem sortedPairMaximum_spec (xs ys : List ℚ) (hlen : xs.length = ys
               simpa [hcast] using hsucc
             exact max_le hhead (hminimum t ht htailCost)
 
-private def sortedPairMaximumCounted : List ℚ → List ℚ → ℚ × ℕ
+/-- The counted maximum of the absolute differences of paired sorted births. -/
+def sortedPairMaximumCounted : List ℚ → List ℚ → ℚ × ℕ
   | [], _ => (0, 1)
   | _, [] => (0, 1)
   | x :: xs, y :: ys =>
