@@ -697,7 +697,9 @@ import TDA.Persistence.RationalSlicePolynomialStream
 import TDA.Persistence.RationalSlicePolynomialBounds
 import TDA.Persistence.RationalSlicePolynomialCorrectness
 import TDA.Persistence.RationalSlicePolynomialMemory
+import TDA.Persistence.RationalSlicePolynomialMemoryRun
 import TDA.Persistence.RationalSlicePolynomialBits
+import TDA.Persistence.RationalSlicePolynomialMatchingBits
 import TDA.Persistence.RationalSlicePolynomialFamily
 import TDA.Persistence.RationalSlicePolynomialBoundaryFormsFixture
 import TDA.Persistence.RationalSlicePolynomialSharedFormsFixture

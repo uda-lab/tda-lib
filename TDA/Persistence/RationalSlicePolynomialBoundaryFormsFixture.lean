@@ -11,8 +11,8 @@ def input : Stored.Input :=
     fun _ _ => 1⟩, empty)
 
 theorem boundary_stages :
-    (polynomialFormsCounted input).2 = 14879 ∧
-      polynomialCandidateScoreCounted input (0, 0) = (↑(1 : ℚ), 538) := by
+    (polynomialFormsCounted input).2 = 15990 ∧
+      polynomialCandidateScoreCounted input (0, 0) = (↑(1 : ℚ), 545) := by
   decide +kernel
 
 end TDA.Persistence.RationalSliceMatching.PolynomialBoundaryFixture

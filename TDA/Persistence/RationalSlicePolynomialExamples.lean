@@ -32,27 +32,27 @@ private theorem run_value_of_stored_report {I : RawInput} {X : ValidatedInput}
 
 theorem polynomialBoundary_candidateValue :
     candidateValue boundaryAgainstEmpty (0, 0) = ↑(1 : ℚ) := by
-  have hscore := PolynomialBoundaryFixture.boundary_stages.2
-  change polynomialCandidateScoreCounted (encode boundaryAgainstEmpty) (0, 0) =
-    (↑(1 : ℚ), 538) at hscore
+  have hscore := congrArg Prod.fst PolynomialBoundaryFixture.boundary_stages.2
+  change (polynomialCandidateScoreCounted (encode boundaryAgainstEmpty) (0, 0)).1 =
+    ↑(1 : ℚ) at hscore
   rw [← polynomialCandidateScore_value_eq_candidateValue boundaryAgainstEmpty (0, 0)]
-  exact congrArg Prod.fst hscore
+  exact hscore
 
 theorem polynomialShared_candidateValue :
     candidateValue sharedAgainstEmpty (1 / 2, 0) = ↑(1 / 2 : ℚ) := by
-  have hscore := PolynomialSharedFixture.shared_candidate_score
-  change polynomialCandidateScoreCounted (encode sharedAgainstEmpty) (1 / 2, 0) =
-    (↑(1 / 2 : ℚ), 809) at hscore
+  have hscore := congrArg Prod.fst PolynomialSharedFixture.shared_candidate_score
+  change (polynomialCandidateScoreCounted (encode sharedAgainstEmpty) (1 / 2, 0)).1 =
+    ↑(1 / 2 : ℚ) at hscore
   rw [← polynomialCandidateScore_value_eq_candidateValue sharedAgainstEmpty (1 / 2, 0)]
-  exact congrArg Prod.fst hscore
+  exact hscore
 
 theorem polynomialSwapped_candidateValue :
     candidateValue swappedBoundaryAgainstEmpty (1, 0) = ↑(1 : ℚ) := by
-  have hscore := PolynomialSwappedFixture.swapped_stages.2
-  change polynomialCandidateScoreCounted (encode swappedBoundaryAgainstEmpty) (1, 0) =
-    (↑(1 : ℚ), 538) at hscore
+  have hscore := congrArg Prod.fst PolynomialSwappedFixture.swapped_stages.2
+  change (polynomialCandidateScoreCounted (encode swappedBoundaryAgainstEmpty) (1, 0)).1 =
+    ↑(1 : ℚ) at hscore
   rw [← polynomialCandidateScore_value_eq_candidateValue swappedBoundaryAgainstEmpty (1, 0)]
-  exact congrArg Prod.fst hscore
+  exact hscore
 
 private def polynomialTwoGeneratorLeft : RawPresentation :=
   { generatorCount := 2
@@ -75,30 +75,30 @@ def polynomialTwoGeneratorValidated : ValidatedInput :=
 
 theorem polynomialTwoGenerator_candidateValue :
     candidateValue polynomialTwoGeneratorInput (0, 0) = ↑(1 / 2 : ℚ) := by
-  have hscore := PolynomialTwoGeneratorFixture.two_generator_candidate_score
-  change polynomialCandidateScoreCounted (encode polynomialTwoGeneratorInput) (0, 0) =
-    (↑(1 / 2 : ℚ), 907) at hscore
+  have hscore := congrArg Prod.fst PolynomialTwoGeneratorFixture.two_generator_candidate_score
+  change (polynomialCandidateScoreCounted (encode polynomialTwoGeneratorInput) (0, 0)).1 =
+    ↑(1 / 2 : ℚ) at hscore
   rw [← polynomialCandidateScore_value_eq_candidateValue polynomialTwoGeneratorInput (0, 0)]
-  exact congrArg Prod.fst hscore
+  exact hscore
 
 theorem polynomialEssentialMismatch_candidateValue :
     candidateValue unequalEssentialInput (1 / 2, 0) = ⊤ := by
-  have hscore := PolynomialEssentialMismatchFixture.essential_mismatch_stages.2
-  change polynomialCandidateScoreCounted (encode unequalEssentialInput) (1 / 2, 0) =
-    (⊤, 127) at hscore
+  have hscore := congrArg Prod.fst PolynomialEssentialMismatchFixture.essential_mismatch_stages.2
+  change (polynomialCandidateScoreCounted (encode unequalEssentialInput) (1 / 2, 0)).1 =
+    ⊤ at hscore
   rw [← polynomialCandidateScore_value_eq_candidateValue unequalEssentialInput (1 / 2, 0)]
-  exact congrArg Prod.fst hscore
+  exact hscore
 
 def polynomialTiedInput : RawInput :=
   ⟨repeatedEssentialRawPresentation, repeatedEssentialRawPresentation⟩
 
 theorem polynomialTied_candidateValue :
     candidateValue polynomialTiedInput (1 / 2, 0) = ↑(0 : ℚ) := by
-  have hscore := PolynomialTiedCostsFixture.tied_costs_candidate_score
-  change polynomialCandidateScoreCounted (encode polynomialTiedInput) (1 / 2, 0) =
-    (↑(0 : ℚ), 642) at hscore
+  have hscore := congrArg Prod.fst PolynomialTiedCostsFixture.tied_costs_candidate_score
+  change (polynomialCandidateScoreCounted (encode polynomialTiedInput) (1 / 2, 0)).1 =
+    ↑(0 : ℚ) at hscore
   rw [← polynomialCandidateScore_value_eq_candidateValue polynomialTiedInput (1 / 2, 0)]
-  exact congrArg Prod.fst hscore
+  exact hscore
 
 theorem polynomialBoundary_run_value :
     (run boundaryAgainstEmptyValidated).value = ↑(1 : ℚ) := by

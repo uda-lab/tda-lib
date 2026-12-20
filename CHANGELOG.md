@@ -12,8 +12,9 @@ cross-version compatibility promise.
   evaluator and returns its result with an operation counter. Its value agrees with `run` for
   every validated input, its winning chart point is a candidate point, and the total counter is
   bounded by `562949953421312 * (n + 1)^11` for `n` generators and relations across both inputs.
-  The evaluator retains duplicate forms and scans line pairs without materializing the pair
-  stream.
+  The evaluator retains duplicate forms and streams line pairs. Length theorems bound its
+  stored forms, matrices and reached matching states. Rational height bounds apply to
+  form, intersection, chart, and matching operands.
 
 - `TDA.Persistence.Reduction.Counted` provides a column-local matrix reducer with a pivot-owner
   table. `reduceColumns` is the result projection of `countedReduceColumns`, whose result and

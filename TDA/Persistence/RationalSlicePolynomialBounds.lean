@@ -206,18 +206,18 @@ theorem polynomialCandidateScoreCounted_count_le (I : Stored.Input) (z : Stored.
     have h₁' : I.1.g * I.1.r ≤ n ^ 2 := by simpa [pow_two] using h₁
     have h₂' : I.2.g * I.2.r ≤ n ^ 2 := by simpa [pow_two] using h₂
     nlinarith [h₁', h₂']
-  have hmat' : 2 * (I.1.g * I.1.r + I.2.g * I.2.r) ≤ 4 * (n + 1) ^ 3 := by
-    have hn : n ^ 2 ≤ (n + 1) ^ 3 := by nlinarith [Nat.zero_le n]
-    exact hmat.trans (Nat.mul_le_mul_left 4 hn)
+  have hmat' : 2 * I.1.g + 3 * (I.1.g * I.1.r) +
+      (2 * I.2.g + 3 * (I.2.g * I.2.r)) ≤ 8 * (n + 1) ^ 3 := by
+    have hg : I.1.g + I.2.g ≤ n := by dsimp [n, polynomialInputSize]; omega
+    nlinarith [Nat.zero_le n, Nat.zero_le (n ^ 2), Nat.zero_le (n ^ 3)]
   have hheight : 35 * n ≤ 35 * (n + 1) ^ 3 := by
     have hn : n ≤ (n + 1) ^ 3 := by nlinarith [Nat.zero_le n]
     exact Nat.mul_le_mul_left 35 hn
-  have hnorm : 2 + (if bottleneck.1.value = ⊤ then 0 else 1) ≤ 3 := by
-    split_ifs <;> omega
-  change 35 * n + 2 * (I.1.g * I.1.r + I.2.g * I.2.r) + leftBars.2 + rightBars.2 +
-      bottleneck.2 + (2 + (if bottleneck.1.value = ⊤ then 0 else 1)) ≤
+  change 35 * n + (2 * I.1.g + 3 * (I.1.g * I.1.r)) +
+      (2 * I.2.g + 3 * (I.2.g * I.2.r)) + leftBars.2 + rightBars.2 +
+      bottleneck.2 + 3 ≤
     268435455 * (n + 1) ^ 3
-  nlinarith [hheight, hmat', hleftCount, hrightCount, hbottleneck, hnorm,
+  nlinarith [hheight, hmat', hleftCount, hrightCount, hbottleneck,
     Nat.zero_le ((n + 1) ^ 3)]
 
 theorem polynomialCandidateCounted_count_le (I : Stored.Input) (z : Stored.Point)
@@ -257,8 +257,17 @@ theorem polynomialPairsCounted_pair_count_le (I : Stored.Input) :
   have hPle : P ≤ P ^ 2 := by
     have h := Nat.mul_le_mul_left P hPpos
     simpa [pow_two] using h
-  have hpoly : 17 * forms.length ^ 2 + forms.length ≤ 33554432 * P ^ 2 := by
-    nlinarith [hforms, hformsSq, hPle]
+  have hcoeff : 18 * 1024 ^ 2 + 1024 ≤ 33554432 := by norm_num
+  have hpoly : 18 * forms.length ^ 2 + forms.length ≤ 33554432 * P ^ 2 := by
+    calc
+      18 * forms.length ^ 2 + forms.length ≤
+          18 * (1024 * P) ^ 2 + 1024 * P := by
+        exact Nat.add_le_add (Nat.mul_le_mul_left 18 hformsSq) hforms
+      _ = 18 * 1024 ^ 2 * P ^ 2 + 1024 * P := by ring_nf
+      _ ≤ 18 * 1024 ^ 2 * P ^ 2 + 1024 * P ^ 2 := by
+        exact Nat.add_le_add_left (Nat.mul_le_mul_left 1024 hPle) _
+      _ = (18 * 1024 ^ 2 + 1024) * P ^ 2 := by ring_nf
+      _ ≤ 33554432 * P ^ 2 := Nat.mul_le_mul_right _ hcoeff
   have hcore := polynomialPairsCounted_pair_count_le_length I
     (polynomialFormsCounted I).1.1 forms
   have hclosed : P ^ 2 = (n + 1) ^ 8 := by
@@ -266,7 +275,7 @@ theorem polynomialPairsCounted_pair_count_le (I : Stored.Input) :
     rw [← pow_mul]
   calc
     (polynomialPairsCounted I (polynomialFormsCounted I).1.1
-      (polynomialFormsCounted I).1.2).2.1 ≤ 17 * forms.length ^ 2 + forms.length := by
+      (polynomialFormsCounted I).1.2).2.1 ≤ 18 * forms.length ^ 2 + forms.length := by
         simpa [forms] using hcore
     _ ≤ 33554432 * P ^ 2 := hpoly
     _ = 33554432 * (n + 1) ^ 8 := by rw [hclosed]

@@ -2291,7 +2291,9 @@ counter is at most `33554432 * (n + 1)^8`; its exact unordered position-attempt 
 comparison together cost at most `268435456 * (n + 1)^3`; the candidate-stage counter is at
 most `281474976710656 * (n + 1)^11`. The total counter is at most
 `562949953421312 * (n + 1)^11`. These inequalities bound the counters returned by the counted
-definitions.
+definitions. Charges cover rational operations, stored accesses, and list traversals that
+include append, filter, and array construction. A charge can exceed the number of operations
+at its site.
 
 For every validated input, `polynomialRun_value_eq_run` identifies the polynomial evaluator's
 value with `run`. `polynomialRun_winner_spec` proves that the returned chart point comes from a
@@ -2314,14 +2316,15 @@ and inner lengths of the square tables and the pivot-owner vector. Event order a
 vector each have `g + r` slots, while pivot data lists and each counted barcode output have at
 most `g + r` and `2 * (g + r)` entries respectively.
 
-The finite-cost arrays preserve the two off-diagonal list lengths. Tree-growth invariant
-states have six arrays of `p + q` slots, each stored path has at most `p + q` edges, and all
-path lists together have at most `(p + q)^2` edges. `polynomialPairFold_pending_frames_le`
-bounds pending nested-fold frames by `forms.length + 1`. For a tree state satisfying
-`GrowthInvariant` and with empty paths at unreached slots,
-`polynomialWorkingSetEntries_le` bounds the counted source-level working set by
-`4096 * (n + 1)^4` entries. `growSteps_spec` uses `GrowthInvariant` throughout tree growth;
-the path-slot condition is initialized and preserved by the paired mask/path update.
+The finite-cost arrays preserve the off-diagonal list lengths. At each state reached by
+a candidate’s growth recursion, `polynomialCandidateGrowthMemoryTrace_state` gives six
+arrays of `p + q` slots, with each stored path having at most `p + q` edges, where `p`
+and `q` are the off-diagonal lengths. `polynomialPairFold_pending_frames_le` bounds
+the pending fold frames by `forms.length + 1`. The length envelope
+`polynomialRunWorkingSetEntries_le` bounds the combined raw and normalized forms, pair
+frames, matrix and barcode storage, cost arrays, reached growth states and candidate
+temporaries by `8192 * (n + 1)^4` entries. The trace in this theorem records recursive
+calls for the proof. The evaluator visits one pair at a time.
 
 `polynomialPath_height_le` bounds every rational on the evaluator path by `H^1542` when input
 grade coordinates have height at most `H` and `2 ≤ H`. Its numerator and denominator
@@ -2337,10 +2340,13 @@ cost, score and running comparison values are covered by
 `polynomialRationalOnPath_covers_candidateChart`,
 `polynomialRationalOnPath_covers_candidateCosts`,
 `polynomialRationalOnPath_covers_candidateScore`, and
-`polynomialPath_covers_runningComparisonScore`. `polynomialIndexCounter_log2_le`
-bounds the base-two logarithm of the total counter plus one by
-`64 + 11 * Nat.log2 (polynomialInputSize I + 2)`. The path uses direct rational operations
-and does not form the product of all input denominators.
+`polynomialPath_covers_runningComparisonScore`. The best slots, scan minima and
+finite matching maximum retain costs of actual table edges. The essential paired suffix
+maximum retains zero or a cost of two original birth occurrences.
+`polynomialLiveNatural_log2_le` bounds the log of one plus any natural bounded by
+the raw form length, pair attempt count, total counter or `2 * n + 1` by
+`64 + 11 * Nat.log2 (n + 2)`. The rational path uses direct operations on individual
+rationals and never forms a common denominator for the input.
 
 `polynomialFamilyInput n` has `n / 2` generators and `(n + 1) / 2` relations on one side,
 with the other side empty. The block is an identity matrix with a zero extra relation row when
@@ -2348,9 +2354,9 @@ with the other side empty. The block is an identity matrix with a zero extra rel
 `polynomialFamily_lineCount` gives its exact raw line count `64 * n^4 + n + 6`, and
 `polynomialFamily_pairCount` and `polynomialFamily_pairAttempts` give the exact unordered
 position-pair count and the attempt tally of the actual nested fold. The size-zero member's
-forms counter is 69, and `PolynomialFamilyFixture.family_zero_run_evaluates` kernel-checks its
-full result `(0, (1, 1))` and total counter 333. At size two, the family fixtures check forms
-counter 14879 and candidate score `(1/2, 538)` at `(0, 0)`.
+forms counter is 83, and `PolynomialFamilyFixture.family_zero_run_evaluates` kernel-checks its
+full result `(0, (1, 1))` and total counter 347. At size two, the family fixtures check forms
+counter 15990 and candidate score `(1/2, 545)` at `(0, 0)`.
 
 For rational event heights over a field with decidable equality,
 `Reduction.PresentationBarcode.eventOrderStored_get` and `blockRows_eq` identify the event

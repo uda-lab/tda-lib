@@ -4,9 +4,12 @@ import TDA.Persistence.ThresholdMatching.TreeGrowth.Count
 /-!
 # Array-backed rational finite-cost threshold stage
 
-Rational arithmetic and comparisons, and each `Array` read or write, cost one abstract
-operation. The finite callbacks are charged by scaling all tree-growth ticks by seven.
-This is an arithmetic-operation model, not a bit-operation or wall-time model.
+Each tick covers a list visit, loop step, rational operation or comparison, or array access.
+A tree-growth tick is charged seven times. The real-pair callback takes at most nine
+operations, covered by its scaled edge tick and the slack in its caller’s scaled loop
+and read ticks, both in the best-edge update and in the final maximum scan. The two
+private deletion branches fit in their scaled edge ticks. The scaled setup and root
+initialization ticks cover vertex list assembly and array fills.
 -/
 
 set_option autoImplicit false
@@ -47,11 +50,8 @@ private theorem costTable_ext {p q : ℕ}
       cases hright
       rfl
 
-/-- Finite costs read occurrence-preserving array copies of the off-diagonal bar lists. -/
-def polynomialFiniteCostTableArray (D E : RationalBottleneck.RationalDiagram) :
-    ThresholdMatching.CostTable D.offDiagonalBars.length E.offDiagonalBars.length ℚ := by
-  let leftBars := D.offDiagonalBars
-  let rightBars := E.offDiagonalBars
+private def finiteCostTableOfBars (leftBars rightBars : List (ℚ × ℚ)) :
+    CostTable leftBars.length rightBars.length ℚ := by
   let leftArray := leftBars.toArray
   let rightArray := rightBars.toArray
   exact
@@ -66,37 +66,53 @@ def polynomialFiniteCostTableArray (D E : RationalBottleneck.RationalDiagram) :
         let p := arrayBarRead rightBars rightArray j
         |p.2 - p.1| / 2 }
 
+/-- Finite costs read occurrence-preserving array copies of the off-diagonal bar lists. -/
+def polynomialFiniteCostTableArray (D E : RationalBottleneck.RationalDiagram) :
+    CostTable D.offDiagonalBars.length E.offDiagonalBars.length ℚ :=
+  finiteCostTableOfBars D.offDiagonalBars E.offDiagonalBars
+
 /-- The array-backed table preserves every finite cost occurrence and indexed read. -/
 theorem polynomialFiniteCostTableArray_eq (D E : RationalBottleneck.RationalDiagram) :
     polynomialFiniteCostTableArray D E = ThresholdMatching.rationalFiniteCostTable D E := by
   apply costTable_ext
   · funext i j
-    simp [polynomialFiniteCostTableArray, ThresholdMatching.rationalFiniteCostTable,
+    simp [polynomialFiniteCostTableArray, finiteCostTableOfBars,
+      ThresholdMatching.rationalFiniteCostTable,
       arrayBarRead_toArray]
   · funext i
-    simp [polynomialFiniteCostTableArray, ThresholdMatching.rationalFiniteCostTable,
+    simp [polynomialFiniteCostTableArray, finiteCostTableOfBars,
+      ThresholdMatching.rationalFiniteCostTable,
       ThresholdMatching.rationalDeletionCost, arrayBarRead_toArray]
   · funext j
-    simp [polynomialFiniteCostTableArray, ThresholdMatching.rationalFiniteCostTable,
+    simp [polynomialFiniteCostTableArray, finiteCostTableOfBars,
+      ThresholdMatching.rationalFiniteCostTable,
       ThresholdMatching.rationalDeletionCost, arrayBarRead_toArray]
 
 /-- Run the array-backed finite stage with the existing counted essential stage. -/
 def polynomialThresholdBottleneckCounted
     (D E : RationalBottleneck.RationalDiagram) :
     ThresholdMatching.ThresholdBottleneckResult D E × ℕ :=
-  let finiteRun := treeGrowthCounted (polynomialFiniteCostTableArray D E) none
+  let leftBars := D.offDiagonalBars
+  let rightBars := E.offDiagonalBars
+  let finiteTable := finiteCostTableOfBars leftBars rightBars
+  -- Per original bar: filter visit, equality test and reverse-buffer visit.
+  -- Per surviving bar: dimension length, toArray length, loop step and write.
+  -- The remaining visit counts the original length used to compute the charge.
+  let finiteTableTicks := 8 * D.finiteBars.length + 8 * E.finiteBars.length
+  let finiteRun := treeGrowthCounted finiteTable none
+  let leftEssentialCount := D.essentialBirths.length
+  let rightEssentialCount := E.essentialBirths.length
   let essentialRun := rationalEssentialBottleneckCounted D E
+  -- The backend uses the lengths for its decision and again in its counter.
+  let essentialTicks := essentialRun.2 + leftEssentialCount + rightEssentialCount
   let result : ThresholdBottleneckResult D E :=
     { finite := finiteRun.1
       essentialValue := essentialRun.1
-      value := if _hlen : D.essentialBirths.length = E.essentialBirths.length then
+      value := if leftEssentialCount = rightEssentialCount then
         ((max finiteRun.1.value essentialRun.1 : ℚ) : WithTop ℚ)
       else ⊤ }
-  (result, finiteRun.2 * 7 +
-    D.finiteBars.length + E.finiteBars.length +
-    D.offDiagonalBars.length + E.offDiagonalBars.length +
-    D.offDiagonalBars.length + E.offDiagonalBars.length +
-    essentialRun.2 + D.essentialBirths.length + E.essentialBirths.length + 3)
+  (result, finiteTableTicks + finiteRun.2 * 7 + essentialTicks +
+    leftEssentialCount + rightEssentialCount + 2)
 
 /-- The array-backed counted procedure returns the existing threshold bottleneck value. -/
 theorem polynomialThresholdBottleneck_value_eq (D E : RationalBottleneck.RationalDiagram) :
@@ -104,7 +120,11 @@ theorem polynomialThresholdBottleneck_value_eq (D E : RationalBottleneck.Rationa
       (ThresholdMatching.thresholdBottleneck D E).value := by
   simp only [polynomialThresholdBottleneckCounted, ThresholdMatching.thresholdBottleneck,
     ThresholdMatching.thresholdBottleneckCounted]
+  change (if D.essentialBirths.length = E.essentialBirths.length then
+      (↑(max (treeGrowthCounted (polynomialFiniteCostTableArray D E) none).1.value
+        (rationalEssentialBottleneckCounted D E).1) : WithTop ℚ) else ⊤) = _
   rw [polynomialFiniteCostTableArray_eq]
+  split_ifs <;> rfl
 
 private theorem natSquare_le {a b : ℕ} (h : a ≤ b) : a ^ 2 ≤ b ^ 2 := by
   rw [pow_two, pow_two]
@@ -164,27 +184,20 @@ theorem polynomialThresholdBottleneck_count_le (D E : RationalBottleneck.Rationa
       _ ≤ 20 * (e + 1) ^ 2 := by simpa [e] using hessential
       _ ≤ 20 * n ^ 2 := Nat.mul_le_mul_left 20 (natSquare_le hess)
       _ ≤ 20 * n ^ 3 := Nat.mul_le_mul_left 20 hnSquareCube
-  have hfiltered : p + q ≤ f := by
-    dsimp [p, q, f]
+  have hpreprocessing : 8 * f + 2 * e + 2 ≤ 8 * n := by
+    dsimp [f, e, n]
     omega
-  have hpreprocessing : f + 2 * (p + q) + e + 3 ≤ 3 * n := by
-    dsimp [p, q, f, e, n] at hfiltered ⊢
-    omega
-  have hpreprocessingScaled : f + 2 * (p + q) + e + 3 ≤ 3 * n ^ 3 :=
-    hpreprocessing.trans (Nat.mul_le_mul_left 3 (nat_le_cube (by dsimp [n]; omega)))
-  change
-    (treeGrowthCounted (polynomialFiniteCostTableArray D E) none).2 * 7 +
-      D.finiteBars.length + E.finiteBars.length +
-      D.offDiagonalBars.length + E.offDiagonalBars.length +
-      D.offDiagonalBars.length + E.offDiagonalBars.length +
-      (rationalEssentialBottleneckCounted D E).2 +
-      D.essentialBirths.length + E.essentialBirths.length + 3 ≤
+  have hpreprocessingScaled : 8 * f + 2 * e + 2 ≤ 8 * n ^ 3 :=
+    hpreprocessing.trans (Nat.mul_le_mul_left 8 (nat_le_cube (by dsimp [n]; omega)))
+  change 8 * D.finiteBars.length + 8 * E.finiteBars.length +
+      (treeGrowthCounted (polynomialFiniteCostTableArray D E) none).2 * 7 +
+      ((rationalEssentialBottleneckCounted D E).2 +
+        D.essentialBirths.length + E.essentialBirths.length) +
+      D.essentialBirths.length + E.essentialBirths.length + 2 ≤
         16777216 * n ^ 3
+  dsimp [f, e] at hpreprocessingScaled
   calc
-    _ ≤ 448 * n ^ 3 + 20 * n ^ 3 + 3 * n ^ 3 := by
-      dsimp [f, e, p, q] at hpreprocessingScaled
-      omega
-    _ = 471 * n ^ 3 := by omega
+    _ ≤ 476 * n ^ 3 := by omega
     _ ≤ 16777216 * n ^ 3 := Nat.mul_le_mul_right (n ^ 3) (by omega)
 
 end TDA.Persistence.RationalSliceMatching

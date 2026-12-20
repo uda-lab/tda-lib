@@ -1,5 +1,6 @@
 import TDA.Persistence.RationalSlicePolynomialStream
 import TDA.Persistence.RationalSlicePolynomialBounds
+import TDA.Persistence.RationalSlicePolynomialMemory
 import TDA.Persistence.RationalSliceHeightCosts
 import TDA.Persistence.RationalSliceHeightBits
 import TDA.Persistence.ThresholdBottleneck
@@ -23,7 +24,7 @@ def polynomialCandidatePointOnPath (I : Stored.Input) (z : Stored.Point) : Prop 
 
 def polynomialFormConstructionOnPath (I : Stored.Input) (q : ℚ) : Prop :=
   (∃ a ∈ Stored.grades I.1 ++ Stored.grades I.2,
-    q = a.1 ∨ q = a.2 ∨ q = -a.2 ∨ q = a.1 - -a.2) ∨
+    q = a.1 ∨ q = -a.1 ∨ q = a.2 ∨ q = -a.2 ∨ q = a.1 - -a.2) ∨
   (∃ p ∈ Stored.grades I.1 ++ Stored.grades I.2, ∃ flag : Bool,
     let f := Stored.branch p flag
     q = f.pCoeff ∨ q = f.qCoeff ∨ q = f.const) ∨
@@ -55,7 +56,7 @@ def polynomialRadiusRationalOnPath (I : Stored.Input) (q : ℚ) : Prop :=
         ∃ pre suffix, xs = pre ++ suffix ∧ q = suffix.foldr max 0))) ∨
   q = max (Stored.radius I.1) (Stored.radius I.2) ∨
   q = 1 + max (Stored.radius I.1) (Stored.radius I.2) ∨
-  q = (polynomialBoundCounted I).1
+  q = (polynomialBoundCounted I).1 ∨ q = -(polynomialBoundCounted I).1
 
 def polynomialCutPairRationalOnPath (f g : Stored.Cut) (q : ℚ) : Prop :=
   q = f.pCoeff * g.qCoeff ∨ q = f.qCoeff * g.pCoeff ∨
@@ -80,24 +81,29 @@ def polynomialDiagramCostOnPath (D E : RationalDiagram) (q : ℚ) : Prop :=
   (∃ x ∈ D.essentialBirths, q = x) ∨ (∃ x ∈ E.essentialBirths, q = x) ∨
   (∃ i : Fin D.offDiagonalBars.length, ∃ j : Fin E.offDiagonalBars.length,
     q = (D.offDiagonalBars.get i).1 - (E.offDiagonalBars.get j).1 ∨
+    q = -((D.offDiagonalBars.get i).1 - (E.offDiagonalBars.get j).1) ∨
     q = |(D.offDiagonalBars.get i).1 - (E.offDiagonalBars.get j).1| ∨
     q = (D.offDiagonalBars.get i).2 - (E.offDiagonalBars.get j).2 ∨
+    q = -((D.offDiagonalBars.get i).2 - (E.offDiagonalBars.get j).2) ∨
     q = |(D.offDiagonalBars.get i).2 - (E.offDiagonalBars.get j).2| ∨
     q = max |(D.offDiagonalBars.get i).1 - (E.offDiagonalBars.get j).1|
       |(D.offDiagonalBars.get i).2 - (E.offDiagonalBars.get j).2| ∨
     q = (rationalFiniteCostTable D E).pairCost i j) ∨
   (∃ i : Fin D.offDiagonalBars.length,
     q = (D.offDiagonalBars.get i).2 - (D.offDiagonalBars.get i).1 ∨
+    q = -((D.offDiagonalBars.get i).2 - (D.offDiagonalBars.get i).1) ∨
     q = |(D.offDiagonalBars.get i).2 - (D.offDiagonalBars.get i).1| ∨
     q = |(D.offDiagonalBars.get i).2 - (D.offDiagonalBars.get i).1| / 2 ∨
     q = (rationalFiniteCostTable D E).leftDeletionCost i) ∨
   (∃ j : Fin E.offDiagonalBars.length,
     q = (E.offDiagonalBars.get j).2 - (E.offDiagonalBars.get j).1 ∨
+    q = -((E.offDiagonalBars.get j).2 - (E.offDiagonalBars.get j).1) ∨
     q = |(E.offDiagonalBars.get j).2 - (E.offDiagonalBars.get j).1| ∨
     q = |(E.offDiagonalBars.get j).2 - (E.offDiagonalBars.get j).1| / 2 ∨
     q = (rationalFiniteCostTable D E).rightDeletionCost j) ∨
   (∃ i : Fin D.essentialBirths.length, ∃ j : Fin E.essentialBirths.length,
     q = D.essentialBirths.get i - E.essentialBirths.get j ∨
+    q = -(D.essentialBirths.get i - E.essentialBirths.get j) ∨
     q = |D.essentialBirths.get i - E.essentialBirths.get j| ∨
     q = rationalEssentialCost D E i j)
 
@@ -107,6 +113,7 @@ private def polynomialScoreRationalOnPath (D E : RationalDiagram) (z : Stored.Po
     q = t / max z.1 (1 - z.1)) ∨
   polynomialDiagramCostOnPath D E q ∨
   q = max z.1 (1 - z.1) ∨
+  q = 1 - z.1 ∨
   (∃ t ∈ rationalThresholdList D E, q = t) ∨
   (∃ i : Fin D.offDiagonalBars.length, ∃ j : Fin E.offDiagonalBars.length,
     q = (rationalFiniteCostTable D E).pairCost i j / max z.1 (1 - z.1)) ∨
@@ -127,6 +134,15 @@ private def polynomialRunningComparisonRationalOnPath (I : Stored.Input) (q : �
   q = 0 ∨
   ∃ z, polynomialCandidatePointOnPath I z ∧ ∃ t : ℚ,
     (polynomialCandidateScoreCounted I z).1 = (t : WithTop ℚ) ∧ q = t
+
+def polynomialRationalInverseOnPath (I : Stored.Input) (q : ℚ) : Prop :=
+  q = (1 / 2 : ℚ) ∨ q = (2 : ℚ)⁻¹ ∨
+  (∃ f ∈ polynomialRawForms I,
+    q = (Stored.factor f.pCoeff f.qCoeff)⁻¹) ∨
+  (∃ f ∈ polynomialRawForms I, ∃ g ∈ polynomialRawForms I,
+    q = ((Stored.normalizeCut f).pCoeff * (Stored.normalizeCut g).qCoeff -
+      (Stored.normalizeCut f).qCoeff * (Stored.normalizeCut g).pCoeff)⁻¹) ∨
+  (∃ z, polynomialCandidatePointOnPath I z ∧ q = (max z.1 (1 - z.1))⁻¹)
 
 def polynomialRationalOnPath (I : Stored.Input) (q : ℚ) : Prop :=
   polynomialFormConstructionOnPath I q ∨
@@ -157,7 +173,8 @@ def polynomialRationalOnPath (I : Stored.Input) (q : ℚ) : Prop :=
   (∃ z ∈ Stored.points I, ∃ t : ℚ,
     (thresholdBottleneck (polynomialStoredDiagram I.1 z)
       (polynomialStoredDiagram I.2 z)).value = (t : WithTop ℚ) ∧
-    q = t / max z.1 (1 - z.1))
+    q = t / max z.1 (1 - z.1)) ∨
+  polynomialRationalInverseOnPath I q
 
 def polynomialPathHeightBound (I : Stored.Input) (H : ℕ) : Prop :=
   ∀ q, polynomialRationalOnPath I q → rationalHeight q ≤ H ^ 1542
@@ -296,8 +313,10 @@ private theorem polynomialFormConstruction_height_le (I : Stored.Input) (H : ℕ
       rw [rationalHeight_one]
       simp only [Nat.pow_one]
       omega
-    rcases hq with rfl | rfl | rfl | rfl
+    rcases hq with rfl | rfl | rfl | rfl | rfl
     · exact polynomial_height_le_H_power H hH hcoord.1
+    · rw [rationalHeight_neg]
+      exact polynomial_height_le_H_power H hH hcoord.1
     · exact polynomial_height_le_H_power H hH hcoord.2
     · rw [rationalHeight_neg]
       exact polynomial_height_le_H_power H hH hcoord.2
@@ -497,7 +516,7 @@ private theorem polynomialPresentationRadiusPath_height_le (I : Stored.Input) (H
 private theorem polynomialRadius_height_le (I : Stored.Input) (H : ℕ)
     (hH : 2 ≤ H) (hI : storedGradeHeightBound I H) (q : ℚ)
     (hq : polynomialRadiusRationalOnPath I q) : rationalHeight q ≤ H ^ 1542 := by
-  rcases hq with hpresentation | hq | hq | hq
+  rcases hq with hpresentation | hq | hq | hq | hq
   · rcases hpresentation with ⟨X, hX, hinner⟩
     rcases hX with rfl | rfl
     · exact polynomialPresentationRadiusPath_height_le I H hH hI I.1 (Or.inl rfl) q hinner
@@ -518,6 +537,15 @@ private theorem polynomialRadius_height_le (I : Stored.Input) (H : ℕ)
         _ = 1 + max (Stored.radius I.1) (Stored.radius I.2) :=
           polynomialFormsCounted_bound_eq I
     rw [hq, hbound]
+    exact (storedBoxBound_height_le I H hH hI).trans
+      (polynomial_height_mono H hH (show 3 ≤ 1542 by omega))
+  · have hbound : (polynomialBoundCounted I).1 =
+        1 + max (Stored.radius I.1) (Stored.radius I.2) := by
+      calc
+        (polynomialBoundCounted I).1 = (polynomialFormsCounted I).1.1 := rfl
+        _ = 1 + max (Stored.radius I.1) (Stored.radius I.2) :=
+          polynomialFormsCounted_bound_eq I
+    rw [hq, hbound, rationalHeight_neg]
     exact (storedBoxBound_height_le I H hH hI).trans
       (polynomial_height_mono H hH (show 3 ≤ 1542 by omega))
 
@@ -634,10 +662,14 @@ private theorem polynomialDiagramCost_height_le (D E : RationalDiagram) (H : ℕ
       (List.mem_filter.mp (List.get_mem _ i)).1
     have hEmem : E.offDiagonalBars.get j ∈ E.finiteBars :=
       (List.mem_filter.mp (List.get_mem _ j)).1
-    rcases hq with hq | hq | hq | hq | hq | hq
+    rcases hq with hq | hq | hq | hq | hq | hq | hq | hq
     · have h := rationalHeight_sub_pow_le H 616 616 hH _ _
         (hD.1 _ hDmem).1 (hE.1 _ hEmem).1
       rw [hq]
+      exact h.trans (polynomial_height_mono H hH (by omega))
+    · have h := rationalHeight_sub_pow_le H 616 616 hH _ _
+        (hD.1 _ hDmem).1 (hE.1 _ hEmem).1
+      rw [hq, rationalHeight_neg]
       exact h.trans (polynomial_height_mono H hH (by omega))
     · rw [hq, rationalHeight_abs]
       exact (rationalHeight_sub_pow_le H 616 616 hH _ _
@@ -646,6 +678,10 @@ private theorem polynomialDiagramCost_height_le (D E : RationalDiagram) (H : ℕ
     · have h := rationalHeight_sub_pow_le H 616 616 hH _ _
         (hD.1 _ hDmem).2 (hE.1 _ hEmem).2
       rw [hq]
+      exact h.trans (polynomial_height_mono H hH (by omega))
+    · have h := rationalHeight_sub_pow_le H 616 616 hH _ _
+        (hD.1 _ hDmem).2 (hE.1 _ hEmem).2
+      rw [hq, rationalHeight_neg]
       exact h.trans (polynomial_height_mono H hH (by omega))
     · rw [hq, rationalHeight_abs]
       exact (rationalHeight_sub_pow_le H 616 616 hH _ _
@@ -663,10 +699,14 @@ private theorem polynomialDiagramCost_height_le (D E : RationalDiagram) (H : ℕ
       exact hcosts.1 i j |>.trans (polynomial_height_mono H hH (by omega))
   · have hDmem : D.offDiagonalBars.get i ∈ D.finiteBars :=
       (List.mem_filter.mp (List.get_mem _ i)).1
-    rcases hq with hq | hq | hq | hq
+    rcases hq with hq | hq | hq | hq | hq
     · have h := rationalHeight_sub_pow_le H 616 616 hH _ _
         (hD.1 _ hDmem).2 (hD.1 _ hDmem).1
       rw [hq]
+      exact h.trans (polynomial_height_mono H hH (by omega))
+    · have h := rationalHeight_sub_pow_le H 616 616 hH _ _
+        (hD.1 _ hDmem).2 (hD.1 _ hDmem).1
+      rw [hq, rationalHeight_neg]
       exact h.trans (polynomial_height_mono H hH (by omega))
     · rw [hq, rationalHeight_abs]
       exact (rationalHeight_sub_pow_le H 616 616 hH _ _
@@ -678,10 +718,14 @@ private theorem polynomialDiagramCost_height_le (D E : RationalDiagram) (H : ℕ
       exact hcosts.2.1 i |>.trans (polynomial_height_mono H hH (by omega))
   · have hEmem : E.offDiagonalBars.get j ∈ E.finiteBars :=
       (List.mem_filter.mp (List.get_mem _ j)).1
-    rcases hq with hq | hq | hq | hq
+    rcases hq with hq | hq | hq | hq | hq
     · have h := rationalHeight_sub_pow_le H 616 616 hH _ _
         (hE.1 _ hEmem).2 (hE.1 _ hEmem).1
       rw [hq]
+      exact h.trans (polynomial_height_mono H hH (by omega))
+    · have h := rationalHeight_sub_pow_le H 616 616 hH _ _
+        (hE.1 _ hEmem).2 (hE.1 _ hEmem).1
+      rw [hq, rationalHeight_neg]
       exact h.trans (polynomial_height_mono H hH (by omega))
     · rw [hq, rationalHeight_abs]
       exact (rationalHeight_sub_pow_le H 616 616 hH _ _
@@ -691,11 +735,16 @@ private theorem polynomialDiagramCost_height_le (D E : RationalDiagram) (H : ℕ
       exact hcosts.2.2.1 j |>.trans (polynomial_height_mono H hH (by omega))
     · rw [hq]
       exact hcosts.2.2.1 j |>.trans (polynomial_height_mono H hH (by omega))
-  · rcases hq with hq | hq | hq
+  · rcases hq with hq | hq | hq | hq
     · have h := rationalHeight_sub_pow_le H 616 616 hH
         (D.essentialBirths.get i) (E.essentialBirths.get j)
         (hD.2 _ (List.get_mem _ i)) (hE.2 _ (List.get_mem _ j))
       rw [hq]
+      exact h.trans (polynomial_height_mono H hH (by omega))
+    · have h := rationalHeight_sub_pow_le H 616 616 hH
+        (D.essentialBirths.get i) (E.essentialBirths.get j)
+        (hD.2 _ (List.get_mem _ i)) (hE.2 _ (List.get_mem _ j))
+      rw [hq, rationalHeight_neg]
       exact h.trans (polynomial_height_mono H hH (by omega))
     · rw [hq, rationalHeight_abs]
       exact (rationalHeight_sub_pow_le H 616 616 hH
@@ -865,7 +914,7 @@ private theorem polynomialScoreRational_height_le (D E : RationalDiagram) (z : S
   have hnormalized := rationalThresholdNormalizedCosts_height_le D E H hH hD hE z hz.1
   have hfinite := polynomialFiniteMaximum_height_le D E H hH hD hE
   have hessential := polynomialEssentialMaximum_height_le D E H hH hD hE
-  rcases hq with hselectedNorm | hcost | rfl | hthreshold | hpairNorm | hleftNorm |
+  rcases hq with hselectedNorm | hcost | rfl | hbase | hthreshold | hpairNorm | hleftNorm |
       hrightNorm | hessentialNorm | rfl | rfl | rfl | hselected | rfl
   · rcases hselectedNorm with ⟨t, hvalue, hq⟩
     have hleast : leastFeasibleThreshold D E = (t : WithTop ℚ) := by
@@ -879,6 +928,13 @@ private theorem polynomialScoreRational_height_le (D E : RationalDiagram) (z : S
     exact rationalThresholdNormalizedValue_height_le D E H hH hD hE z hz.1 hleast
   · exact polynomialDiagramCost_height_le D E H hH hD hE q hcost
   · exact polynomialNormalizationDenominator_height_le H hH z hz |>.trans
+      (polynomial_height_mono H hH (by omega))
+  · rw [hbase]
+    have hone : rationalHeight (1 : ℚ) ≤ H ^ 1 := by
+      rw [rationalHeight_one]
+      simp only [Nat.pow_one]
+      omega
+    exact (rationalHeight_sub_pow_le H 1 306 hH 1 z.1 hone hz.1).trans
       (polynomial_height_mono H hH (by omega))
   · rcases hthreshold with ⟨t, ht, hq⟩
     rw [hq]
@@ -955,12 +1011,56 @@ private theorem polynomialFactor_height_le (H : ℕ) (hH : 2 ≤ H) (f : Stored.
     · simpa [Stored.factor, hq, hp] using hf.1
   · simpa [Stored.factor, hq] using hf.2.1
 
+private theorem polynomialRationalInverse_height_le (I : Stored.Input) (H : ℕ)
+    (hH : 2 ≤ H) (hI : storedGradeHeightBound I H) (q : ℚ)
+    (hq : polynomialRationalInverseOnPath I q) : rationalHeight q ≤ H ^ 1542 := by
+  rcases hq with hhalf | hinvTwo | hfactor | hdet | hdenominator
+  · rw [hhalf]
+    have hhalfBound : rationalHeight (1 / 2 : ℚ) ≤ H := by
+      norm_num [rationalHeight]
+      omega
+    have hpow : H ≤ H ^ 1542 := by
+      simpa [Nat.pow_one] using polynomial_height_mono H hH (by omega : 1 ≤ 1542)
+    exact hhalfBound.trans hpow
+  · rw [hinvTwo, rationalHeight_inv]
+    change rationalHeight (2 : ℚ) ≤ H ^ 1542
+    have htwo : rationalHeight (2 : ℚ) ≤ H := by
+      norm_num [rationalHeight]
+      omega
+    have hpow : H ≤ H ^ 1542 := by
+      simpa [Nat.pow_one] using polynomial_height_mono H hH (by omega : 1 ≤ 1542)
+    exact htwo.trans hpow
+  · rcases hfactor with ⟨f, hf, rfl⟩
+    have hf' := (polynomialRawForms_mem_formsAt I f).mp hf
+    have hraw := storedFormsAt_height_le I H hH hI f hf'
+    rw [rationalHeight_inv]
+    exact (polynomialFactor_height_le H hH f hraw).trans
+      (polynomial_height_mono H hH (by omega))
+  · rcases hdet with ⟨f, hf, g, hg, rfl⟩
+    have hf' := (polynomialRawForms_mem_formsAt I f).mp hf
+    have hg' := (polynomialRawForms_mem_formsAt I g).mp hg
+    have hfCut := storedNormalizeCut_height_le I H hH hI f hf'
+    have hgCut := storedNormalizeCut_height_le I H hH hI g hg'
+    have hdetBound : rationalHeight
+        ((Stored.normalizeCut f).pCoeff * (Stored.normalizeCut g).qCoeff -
+          (Stored.normalizeCut f).qCoeff * (Stored.normalizeCut g).pCoeff) ≤ H ^ 153 := by
+      apply rationalHeight_sub_pow_le H 76 76 hH
+      · exact rationalHeight_mul_pow_le H 38 38 _ _ hfCut.1 hgCut.2.1
+      · exact rationalHeight_mul_pow_le H 38 38 _ _ hfCut.2.1 hgCut.1
+    rw [rationalHeight_inv]
+    exact hdetBound.trans (polynomial_height_mono H hH (by omega))
+  · rcases hdenominator with ⟨z, hz, rfl⟩
+    have hzBound := polynomialCandidatePoint_height_le I H hH hI z hz
+    rw [rationalHeight_inv]
+    exact (polynomialNormalizationDenominator_height_le H hH z hzBound).trans
+      (polynomial_height_mono H hH (by omega))
+
 theorem polynomialPath_height_le (I : Stored.Input) (H : ℕ)
     (hH : 2 ≤ H) (hI : storedGradeHeightBound I H) :
     polynomialPathHeightBound I H := by
   intro q hq
   rcases hq with hconstruction | hradius | hraw | hnormalized | hpoint | hstream |
-      hpair | hchart | hden | hcost | hscore | hscoreChart | hrunning | hvalue
+      hpair | hchart | hden | hcost | hscore | hscoreChart | hrunning | hvalue | hinverse
   · exact polynomialFormConstruction_height_le I H hH hI q hconstruction
   · exact polynomialRadius_height_le I H hH hI q hradius
   · rcases hraw with ⟨f, hf, hq⟩
@@ -1065,6 +1165,7 @@ theorem polynomialPath_height_le (I : Stored.Input) (H : ℕ)
         _ = (t : WithTop ℚ) := hvalue
     exact rationalThresholdNormalizedValue_height_le D E H hH hD hE z
       (storedPoints_height_le I H hH hI z hz).1 hselected
+  · exact polynomialRationalInverse_height_le I H hH hI q hinverse
 
 theorem polynomialRationalOnPath_covers_rawForm (I : Stored.Input) (f : Stored.Cut)
     (hf : f ∈ polynomialRawForms I) :
@@ -1195,63 +1296,298 @@ theorem polynomialPath_covers_runningComparisonScore (I : Stored.Input)
   left
   exact Or.inr ⟨z, hz, t, hscore, rfl⟩
 
-theorem polynomialIndexCounter_log2_le (I : Stored.Input) :
-    Nat.log2 ((polynomialRunCounted I).2 + 1) ≤
-      64 + 11 * Nat.log2 (polynomialInputSize I + 2) := by
+theorem polynomialRuntimeNatural_log2_le (I : Stored.Input) {k : ℕ}
+    (hk : k ≤ 562949953421312 * (polynomialInputSize I + 1) ^ 11) :
+    Nat.log2 (k + 1) ≤ 64 + 11 * Nat.log2 (polynomialInputSize I + 2) := by
   let x := polynomialInputSize I + 2
-  let k := Nat.log2 x
+  let logX := Nat.log2 x
   have hcoef : 562949953421312 = 2 ^ 49 := by norm_num
-  have hrun := polynomialRun_count_le I
-  rw [hcoef] at hrun
   have hx : polynomialInputSize I + 1 ≤ x := by
     dsimp [x]
     omega
   have hpow : (polynomialInputSize I + 1) ^ 11 ≤ x ^ 11 :=
     Nat.pow_le_pow_left hx 11
-  have hcount : (polynomialRunCounted I).2 ≤ 2 ^ 49 * x ^ 11 :=
-    hrun.trans (Nat.mul_le_mul_left (2 ^ 49) hpow)
+  have hcount : k ≤ 2 ^ 49 * x ^ 11 := by
+    rw [hcoef] at hk
+    exact hk.trans (Nat.mul_le_mul_left (2 ^ 49) hpow)
   have hxpos : 1 ≤ x ^ 11 := by
     apply Nat.one_le_pow
     dsimp [x]
     omega
   have hfactor : 1 ≤ 2 ^ 49 * x ^ 11 := by
     nlinarith [hxpos]
-  have hcountPlus : (polynomialRunCounted I).2 + 1 ≤ 2 ^ 50 * x ^ 11 := by
+  have hcountPlus : k + 1 ≤ 2 ^ 50 * x ^ 11 := by
     calc
-      (polynomialRunCounted I).2 + 1 ≤ 2 ^ 49 * x ^ 11 + 2 ^ 49 * x ^ 11 := by
+      k + 1 ≤ 2 ^ 49 * x ^ 11 + 2 ^ 49 * x ^ 11 := by
         omega
       _ = 2 ^ 50 * x ^ 11 := by
         have htwo : 2 ^ 50 = 2 * 2 ^ 49 := by norm_num
         rw [htwo]
         ring
-  have hbase : x ≤ 2 ^ (k + 1) := Nat.le_of_lt Nat.lt_log2_self
-  have hpower : x ^ 11 ≤ (2 ^ (k + 1)) ^ 11 := Nat.pow_le_pow_left hbase 11
-  let L := 50 + (k + 1) * 11
-  have hlogBound : (polynomialRunCounted I).2 + 1 ≤ 2 ^ L := by
+  have hbase : x ≤ 2 ^ (logX + 1) := Nat.le_of_lt Nat.lt_log2_self
+  have hpower : x ^ 11 ≤ (2 ^ (logX + 1)) ^ 11 := Nat.pow_le_pow_left hbase 11
+  let L := 50 + (logX + 1) * 11
+  have hlogBound : k + 1 ≤ 2 ^ L := by
     calc
-      (polynomialRunCounted I).2 + 1 ≤ 2 ^ 50 * x ^ 11 := hcountPlus
-      _ ≤ 2 ^ 50 * (2 ^ (k + 1)) ^ 11 := Nat.mul_le_mul_left _ hpower
+      k + 1 ≤ 2 ^ 50 * x ^ 11 := hcountPlus
+      _ ≤ 2 ^ 50 * (2 ^ (logX + 1)) ^ 11 := Nat.mul_le_mul_left _ hpower
       _ = 2 ^ L := by
         calc
-          2 ^ 50 * (2 ^ (k + 1)) ^ 11 = 2 ^ 50 * 2 ^ ((k + 1) * 11) := by
+          2 ^ 50 * (2 ^ (logX + 1)) ^ 11 = 2 ^ 50 * 2 ^ ((logX + 1) * 11) := by
             rw [← Nat.pow_mul]
-          _ = 2 ^ (50 + (k + 1) * 11) := by rw [← Nat.pow_add]
+          _ = 2 ^ (50 + (logX + 1) * 11) := by rw [← Nat.pow_add]
           _ = 2 ^ L := by rfl
-  have hstrict : (polynomialRunCounted I).2 + 1 < 2 ^ (L + 1) := by
+  have hstrict : k + 1 < 2 ^ (L + 1) := by
     calc
-      (polynomialRunCounted I).2 + 1 ≤ 2 ^ L := hlogBound
+      k + 1 ≤ 2 ^ L := hlogBound
       _ < 2 ^ (L + 1) := by
         have hpositive : 0 < 2 ^ L := by positivity
         calc
           2 ^ L < 2 ^ L * 2 := by omega
           _ = 2 ^ (L + 1) := by rw [Nat.pow_succ]
-  have hlog := (Nat.log2_lt (by omega : (polynomialRunCounted I).2 + 1 ≠ 0)).2 hstrict
-  have hresult : Nat.log2 ((polynomialRunCounted I).2 + 1) ≤ L :=
+  have hlog := (Nat.log2_lt (by omega : k + 1 ≠ 0)).2 hstrict
+  have hresult : Nat.log2 (k + 1) ≤ L :=
     Nat.le_of_lt_succ hlog
-  change Nat.log2 ((polynomialRunCounted I).2 + 1) ≤
+  change Nat.log2 (k + 1) ≤
     64 + 11 * Nat.log2 (polynomialInputSize I + 2)
-  dsimp [L, k, x] at hresult ⊢
+  dsimp [L, logX, x] at hresult ⊢
   omega
+
+/-- Every construction-list length and tail cursor on the forms path has a logarithm
+bounded by the common run envelope. -/
+theorem polynomialRawFormsLength_log2_le (I : Stored.Input) :
+    Nat.log2 ((polynomialRawForms I).length + 1) ≤
+      64 + 11 * Nat.log2 (polynomialInputSize I + 2) := by
+  apply polynomialRuntimeNatural_log2_le I
+  let n := polynomialInputSize I
+  have hn : 1 ≤ n + 1 := by omega
+  have hpow4 : n ^ 4 ≤ (n + 1) ^ 4 := Nat.pow_le_pow_left (by omega) 4
+  have hpow : (n + 1) ^ 4 ≤ (n + 1) ^ 11 := by
+    calc
+      (n + 1) ^ 4 = (n + 1) ^ 4 * 1 := by simp
+      _ ≤ (n + 1) ^ 4 * (n + 1) ^ 7 := Nat.mul_le_mul_left _
+        (Nat.one_le_pow 7 (n + 1) hn)
+      _ = (n + 1) ^ 11 := by rw [← pow_add]
+  have hnsmall : n ≤ (n + 1) ^ 11 := by
+    have hnle : n ≤ n + 1 := by omega
+    have hpow2 : (n + 1) ^ 2 ≤ (n + 1) ^ 11 := by
+      calc
+        (n + 1) ^ 2 = (n + 1) ^ 2 * 1 := by simp
+        _ ≤ (n + 1) ^ 2 * (n + 1) ^ 9 :=
+          Nat.mul_le_mul_left _ (Nat.one_le_pow 9 (n + 1) hn)
+        _ = (n + 1) ^ 11 := by rw [← pow_add]
+    have hbase : n + 1 ≤ (n + 1) ^ 2 := by nlinarith
+    exact hnle.trans (hbase.trans hpow2)
+  dsimp [n] at hpow4 hpow hnsmall
+  have hpow11 : 1 ≤ (polynomialInputSize I + 1) ^ 11 :=
+    Nat.one_le_pow 11 _ (by omega)
+  have hsmallPlus : polynomialInputSize I + 6 ≤
+      7 * (polynomialInputSize I + 1) ^ 11 := by omega
+  rw [polynomialRawForms_length]
+  calc
+    64 * (polynomialInputSize I) ^ 4 + polynomialInputSize I + 6 ≤
+        64 * (polynomialInputSize I + 1) ^ 4 +
+          8 * (polynomialInputSize I + 1) ^ 11 := by
+      nlinarith [hpow4, hsmallPlus]
+    _ ≤ 72 * (polynomialInputSize I + 1) ^ 11 := by nlinarith [hpow]
+    _ ≤ 562949953421312 * (polynomialInputSize I + 1) ^ 11 := by
+      exact Nat.mul_le_mul_right _ (by norm_num)
+
+/-- The complete unordered-pair tally and every pair-fold suffix position fit the common
+logarithmic runtime envelope. -/
+theorem polynomialPairCount_log2_le (I : Stored.Input) :
+    Nat.log2 (polynomialPairCount I + 1) ≤
+      64 + 11 * Nat.log2 (polynomialInputSize I + 2) := by
+  apply polynomialRuntimeNatural_log2_le I
+  let n := polynomialInputSize I
+  let m := (polynomialRawForms I).length
+  have hm : m ≤ 1024 * (n + 1) ^ 4 := by
+    change (polynomialRawForms I).length ≤ 1024 * (n + 1) ^ 4
+    rw [polynomialRawForms_length]
+    have hpow4 : n ^ 4 ≤ (n + 1) ^ 4 := Nat.pow_le_pow_left (by omega) 4
+    nlinarith [hpow4, Nat.zero_le n]
+  have hpair : polynomialPairCount I ≤ m ^ 2 := by
+    unfold polynomialPairCount
+    have hmone : (polynomialRawForms I).length - 1 ≤ (polynomialRawForms I).length := by omega
+    have hprod : (polynomialRawForms I).length *
+        ((polynomialRawForms I).length - 1) ≤ (polynomialRawForms I).length ^ 2 := by
+      rw [pow_two]
+      exact Nat.mul_le_mul_left _ hmone
+    change (polynomialRawForms I).length *
+      ((polynomialRawForms I).length - 1) / 2 ≤ _
+    exact (Nat.div_le_self _ _).trans hprod
+  have hbound : m ^ 2 ≤ 562949953421312 * (n + 1) ^ 11 := by
+    have hn : 1 ≤ n + 1 := by omega
+    have hpow : (n + 1) ^ 8 ≤ (n + 1) ^ 11 := by
+      calc
+        (n + 1) ^ 8 = (n + 1) ^ 8 * 1 := by simp
+        _ ≤ (n + 1) ^ 8 * (n + 1) ^ 3 :=
+          Nat.mul_le_mul_left _ (Nat.one_le_pow 3 (n + 1) hn)
+        _ = (n + 1) ^ 11 := by rw [← pow_add]
+    calc
+      m ^ 2 ≤ (1024 * (n + 1) ^ 4) ^ 2 := Nat.pow_le_pow_left hm 2
+      _ = 1024 ^ 2 * (n + 1) ^ 8 := by ring
+      _ ≤ 562949953421312 * (n + 1) ^ 8 :=
+        Nat.mul_le_mul_right _ (by norm_num)
+      _ ≤ 562949953421312 * (n + 1) ^ 11 := Nat.mul_le_mul_left _ hpow
+  exact hpair.trans hbound
+
+/-- Candidate matching dimensions, event indices, and growth fuel are linear in the
+stored input size, so their logarithms use the same run-wide envelope. -/
+theorem polynomialCandidateDimension_log2_le (I : Stored.Input) (z : Stored.Point) :
+    Nat.log2 ((polynomialCountedStoredDiagram I.1 z).offDiagonalBars.length +
+      (polynomialCountedStoredDiagram I.2 z).offDiagonalBars.length + 1) ≤
+      64 + 11 * Nat.log2 (polynomialInputSize I + 2) := by
+  apply polynomialRuntimeNatural_log2_le I
+  have hleft := polynomialCountedBarcodeOutput_size (storeRectColumns I.1.coeff)
+    (fun j => max (z.1 * I.1.gen j 0) ((1 - z.1) * I.1.gen j 1 - z.2))
+    (fun i => max (z.1 * I.1.rel i 0) ((1 - z.1) * I.1.rel i 1 - z.2))
+  have hright := polynomialCountedBarcodeOutput_size (storeRectColumns I.2.coeff)
+    (fun j => max (z.1 * I.2.gen j 0) ((1 - z.1) * I.2.gen j 1 - z.2))
+    (fun i => max (z.1 * I.2.rel i 0) ((1 - z.1) * I.2.rel i 1 - z.2))
+  have hsum : (polynomialCountedStoredDiagram I.1 z).offDiagonalBars.length +
+      (polynomialCountedStoredDiagram I.2 z).offDiagonalBars.length ≤
+      2 * polynomialInputSize I := by
+    have hleftFinite : (polynomialCountedStoredDiagram I.1 z).finiteBars.length ≤
+        2 * (I.1.g + I.1.r) := by
+      have h' : (polynomialCountedStoredDiagram I.1 z).finiteBars.length +
+          (polynomialCountedStoredDiagram I.1 z).essentialBirths.length ≤
+          2 * (I.1.g + I.1.r) := by
+        simpa [polynomialCountedStoredDiagram] using hleft
+      omega
+    have hrightFinite : (polynomialCountedStoredDiagram I.2 z).finiteBars.length ≤
+        2 * (I.2.g + I.2.r) := by
+      have h' : (polynomialCountedStoredDiagram I.2 z).finiteBars.length +
+          (polynomialCountedStoredDiagram I.2 z).essentialBirths.length ≤
+          2 * (I.2.g + I.2.r) := by
+        simpa [polynomialCountedStoredDiagram] using hright
+      omega
+    have hleftFilter : (polynomialCountedStoredDiagram I.1 z).offDiagonalBars.length ≤
+        (polynomialCountedStoredDiagram I.1 z).finiteBars.length := by
+      unfold RationalBottleneck.RationalDiagram.offDiagonalBars
+      exact List.length_filter_le _ _
+    have hrightFilter : (polynomialCountedStoredDiagram I.2 z).offDiagonalBars.length ≤
+        (polynomialCountedStoredDiagram I.2 z).finiteBars.length := by
+      unfold RationalBottleneck.RationalDiagram.offDiagonalBars
+      exact List.length_filter_le _ _
+    dsimp [polynomialInputSize]
+    omega
+  have hN : 1 ≤ (polynomialInputSize I + 1) ^ 11 :=
+    Nat.one_le_pow 11 _ (by omega)
+  have hsize : polynomialInputSize I ≤
+      (polynomialInputSize I + 1) ^ 11 := by
+    have hx : 1 ≤ polynomialInputSize I + 1 := by omega
+    have hbase : polynomialInputSize I + 1 ≤
+        (polynomialInputSize I + 1) ^ 11 := by
+      calc
+        polynomialInputSize I + 1 = (polynomialInputSize I + 1) * 1 := by simp
+        _ ≤ (polynomialInputSize I + 1) * (polynomialInputSize I + 1) ^ 10 :=
+          Nat.mul_le_mul_left _ (Nat.one_le_pow 10 _ hx)
+        _ = (polynomialInputSize I + 1) ^ 10 * (polynomialInputSize I + 1) := by ring
+        _ = (polynomialInputSize I + 1) ^ 11 := by rw [← pow_succ]
+    omega
+  calc
+    (polynomialCountedStoredDiagram I.1 z).offDiagonalBars.length +
+        (polynomialCountedStoredDiagram I.2 z).offDiagonalBars.length ≤
+        2 * polynomialInputSize I := hsum
+    _ ≤ 562949953421312 * (polynomialInputSize I + 1) ^ 11 := by
+      nlinarith [hN, hsize]
+
+/-- The finite and essential barcode output lengths on both sides fit the same
+logarithmic envelope as the run counter. -/
+theorem polynomialCandidateBarcodeLengths_log2_le (I : Stored.Input) (z : Stored.Point) :
+    Nat.log2 (
+      (polynomialCountedStoredDiagram I.1 z).finiteBars.length +
+      (polynomialCountedStoredDiagram I.1 z).essentialBirths.length +
+      (polynomialCountedStoredDiagram I.2 z).finiteBars.length +
+      (polynomialCountedStoredDiagram I.2 z).essentialBirths.length + 1) ≤
+      64 + 11 * Nat.log2 (polynomialInputSize I + 2) := by
+  apply polynomialRuntimeNatural_log2_le I
+  have hleft := polynomialCountedBarcodeOutput_size (storeRectColumns I.1.coeff)
+    (fun j => max (z.1 * I.1.gen j 0) ((1 - z.1) * I.1.gen j 1 - z.2))
+    (fun i => max (z.1 * I.1.rel i 0) ((1 - z.1) * I.1.rel i 1 - z.2))
+  have hright := polynomialCountedBarcodeOutput_size (storeRectColumns I.2.coeff)
+    (fun j => max (z.1 * I.2.gen j 0) ((1 - z.1) * I.2.gen j 1 - z.2))
+    (fun i => max (z.1 * I.2.rel i 0) ((1 - z.1) * I.2.rel i 1 - z.2))
+  have hlen :
+      (polynomialCountedStoredDiagram I.1 z).finiteBars.length +
+      (polynomialCountedStoredDiagram I.1 z).essentialBirths.length +
+      (polynomialCountedStoredDiagram I.2 z).finiteBars.length +
+      (polynomialCountedStoredDiagram I.2 z).essentialBirths.length ≤
+      2 * polynomialInputSize I := by
+    simp only [polynomialCountedStoredDiagram, polynomialInputSize] at ⊢
+    omega
+  have hn : 1 ≤ polynomialInputSize I + 1 := by omega
+  have hpow : (polynomialInputSize I + 1) ^ 1 ≤ (polynomialInputSize I + 1) ^ 11 :=
+    pow_le_pow_right' hn (by omega)
+  rw [pow_one] at hpow
+  omega
+
+theorem polynomialIndexCounter_log2_le (I : Stored.Input) :
+    Nat.log2 ((polynomialRunCounted I).2 + 1) ≤
+      64 + 11 * Nat.log2 (polynomialInputSize I + 2) := by
+  apply polynomialRuntimeNatural_log2_le I
+  exact polynomialRun_count_le I
+
+/-- Every returned forms, pair-fold, and candidate-stage counter is a summand of the
+composed run counter, so every partial counter bounded by one of these stage totals has
+the same logarithmic envelope. -/
+theorem polynomialStageCounters_log2_le (I : Stored.Input) :
+    Nat.log2 ((polynomialFormsCounted I).2 + 1) ≤
+        64 + 11 * Nat.log2 (polynomialInputSize I + 2) ∧
+    Nat.log2 ((polynomialPairsCounted I (polynomialFormsCounted I).1.1
+      (polynomialFormsCounted I).1.2).2.1 + 1) ≤
+        64 + 11 * Nat.log2 (polynomialInputSize I + 2) ∧
+    Nat.log2 ((polynomialPairsCounted I (polynomialFormsCounted I).1.1
+      (polynomialFormsCounted I).1.2).2.2 + 1) ≤
+        64 + 11 * Nat.log2 (polynomialInputSize I + 2) := by
+  have hcompose := polynomialRun_count_composition I
+  have hrun := polynomialRun_count_le I
+  have hforms : (polynomialFormsCounted I).2 ≤ (polynomialRunCounted I).2 := by
+    rw [hcompose]
+    omega
+  have hpairs : (polynomialPairsCounted I (polynomialFormsCounted I).1.1
+      (polynomialFormsCounted I).1.2).2.1 ≤ (polynomialRunCounted I).2 := by
+    rw [hcompose]
+    omega
+  have hcandidates : (polynomialPairsCounted I (polynomialFormsCounted I).1.1
+      (polynomialFormsCounted I).1.2).2.2 ≤ (polynomialRunCounted I).2 := by
+    rw [hcompose]
+    omega
+  exact ⟨polynomialRuntimeNatural_log2_le I (hforms.trans hrun),
+    polynomialRuntimeNatural_log2_le I (hpairs.trans hrun),
+    polynomialRuntimeNatural_log2_le I (hcandidates.trans hrun)⟩
+
+private theorem log2_succ_mono {a b : ℕ} (h : a ≤ b) :
+    Nat.log2 (a + 1) ≤ Nat.log2 (b + 1) :=
+  Nat.le_of_lt_succ ((Nat.log2_lt (by omega)).mpr
+    (Nat.lt_of_le_of_lt (Nat.add_le_add_right h 1) Nat.lt_log2_self))
+
+/-- A counter prefix, form-list cursor, pair tally, or linear stage index uses the common
+natural-size bound. The linear case includes event dimensions and reduction fuel bounded
+by the dimensions, and all matching indices and fuel bounded by the two diagram sizes. -/
+theorem polynomialLiveNatural_log2_le (I : Stored.Input) (k : ℕ)
+    (hk : k ≤ (polynomialRunCounted I).2 ∨
+      k ≤ (polynomialRawForms I).length ∨ k ≤ polynomialPairCount I ∨
+      k ≤ 2 * polynomialInputSize I + 1) :
+    Nat.log2 (k + 1) ≤ 64 + 11 * Nat.log2 (polynomialInputSize I + 2) := by
+  rcases hk with hk | hk | hk | hk
+  · exact (log2_succ_mono hk).trans (polynomialIndexCounter_log2_le I)
+  · exact (log2_succ_mono hk).trans (polynomialRawFormsLength_log2_le I)
+  · exact (log2_succ_mono hk).trans (polynomialPairCount_log2_le I)
+  · apply polynomialRuntimeNatural_log2_le I
+    have hn : 1 ≤ polynomialInputSize I + 1 := by omega
+    have hpow : (polynomialInputSize I + 1) ^ 1 ≤ (polynomialInputSize I + 1) ^ 11 :=
+      pow_le_pow_right' hn (by omega)
+    rw [pow_one] at hpow
+    omega
+
+/-- The denominator subtraction is covered at a candidate even if both grade lists are empty. -/
+theorem polynomialPath_covers_normalizationOperand (I : Stored.Input)
+    (z : Stored.Point) (hz : polynomialCandidatePointOnPath I z) :
+    polynomialRationalOnPath I (1 - z.1) := by
+  right; right; right; right; right; right; right; right; right; right; left
+  exact ⟨z, hz, Or.inr (Or.inr (Or.inr (Or.inl rfl)))⟩
 
 theorem polynomialPath_num_den_log2_le (I : Stored.Input) (H : ℕ)
     (hH : 2 ≤ H) (hI : storedGradeHeightBound I H) (q : ℚ)

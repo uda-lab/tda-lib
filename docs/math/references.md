@@ -926,7 +926,9 @@ stability. See [local matching from finite box counts](persistence-measure-match
   a compactified reformulation; its proof walks arrangement lines through sign cells. Under
   this record's **U** rights class, these section and result pointers are contract-based.
   The Issue's threshold-matching pointers to Lemma 8, §5 Theorem 11 and Appendix B are also
-  contract-based under **U**; no result of those sources is claimed for that contract.
+  contract-based under **U**. The counted slice evaluator proves its operation bounds on
+  the streamed form pairs, stored barcode reduction, and rational tree-growth matcher.
+  Its exact value agreement is with the library's reference evaluator.
   The repository proves matrix regrading continuity from actual real interleavings and the
   one-dimensional barcode isometry. It also proves both signed factors, finite cuts and
   sign-cell cost-order invariance. The compactified finite-candidate slice-matching theorem

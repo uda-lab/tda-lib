@@ -9,7 +9,7 @@ private def repeatedEssentials : Stored.Presentation :=
 
 def input : Stored.Input := (repeatedEssentials, repeatedEssentials)
 
-theorem tied_costs_forms_counter : (polynomialFormsCounted input).2 = 231193 := by
+theorem tied_costs_forms_counter : (polynomialFormsCounted input).2 = 247865 := by
   rw [polynomialFormsCounted_count_decomposition]
   have hbound : (polynomialBoundCounted input).2 = 40 := by decide +kernel
   have hsize : polynomialInputSize input = 4 := by
