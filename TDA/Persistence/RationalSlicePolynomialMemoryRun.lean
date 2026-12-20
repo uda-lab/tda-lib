@@ -890,8 +890,8 @@ def polynomialCandidateGrowthMemoryTrace (I : Stored.Input) (z : Stored.Point) :
       (leftVertices D.offDiagonalBars.length E.offDiagonalBars.length)
       (emptyMatching (p := D.offDiagonalBars.length) (q := E.offDiagonalBars.length))).2
 
-/-- Every best slot and path in an actual candidate’s recursive growth trace retains
-the table’s edge costs and the matcher’s size bounds. -/
+/-- At each reached growth-call input, the arrays and paths obey the size bounds,
+and rational costs in occupied best slots come from table edges. -/
 theorem polynomialCandidateGrowthMemoryTrace_state (I : Stored.Input) (z : Stored.Point)
     (state : GrowthState (polynomialCountedStoredDiagram I.1 z).offDiagonalBars.length
       (polynomialCountedStoredDiagram I.2 z).offDiagonalBars.length ℚ)
@@ -988,8 +988,8 @@ theorem polynomialRootTraceEntriesBound_le (p q n : ℕ)
       Nat.mul_le_mul hfirst hsecond
     _ = 16 * (n + 1) ^ 3 := by ring
 
-/-- The named lengths of the forms, input matrices, barcode structures, cost arrays,
-and returned partner table at one candidate. -/
+/-- The lengths of the forms, input matrices, barcode structures, bar arrays backing the
+cost table, and returned partner table at one candidate. -/
 def polynomialRunStoredLengths (I : Stored.Input) (z : Stored.Point) : List ℕ :=
   let D := polynomialCountedStoredDiagram I.1 z
   let E := polynomialCountedStoredDiagram I.2 z
@@ -1008,9 +1008,10 @@ def polynomialRunStoredLengths (I : Stored.Input) (z : Stored.Point) : List ℕ 
 def polynomialRunWorkingSetEntries (I : Stored.Input) (z : Stored.Point) : ℕ :=
   (polynomialRunStoredLengths I z).sum + polynomialCandidateGrowthMemoryTraceEntries I z
 
-/-- The quartic bound sums the named forms, matrix, barcode, cost-array and partner-table
-lengths and the arrays and paths of reached growth-call inputs, excluding buffers internal
-to list primitives, intermediate versions inside one step, and recursion frames. -/
+/-- The quartic bound sums the forms, matrix, barcode and partner-table lengths, the bar
+arrays backing the cost table, and the arrays and paths of reached growth-call inputs,
+excluding buffers internal to list primitives, intermediate versions inside one step, and
+recursion frames. -/
 theorem polynomialRunWorkingSetEntries_le (I : Stored.Input) (z : Stored.Point) :
     polynomialRunWorkingSetEntries I z ≤ 4096 * (polynomialInputSize I + 1) ^ 4 := by
   let n := polynomialInputSize I

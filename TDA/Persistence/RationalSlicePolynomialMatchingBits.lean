@@ -67,7 +67,7 @@ theorem polynomialPath_covers_edgeRead (I : Stored.Input) (z : Stored.Point)
   rw [← countedStoredDiagram_eq, ← countedStoredDiagram_eq]
   exact edgeCost_onPath _ _ l r c h
 
-/-- A best slot in any growth call visited by the candidate supplies a rational path value. -/
+/-- A rational cost in a best slot at a reached growth call is on the evaluator path. -/
 theorem polynomialPath_covers_reachedBest (I : Stored.Input) (z : Stored.Point)
     (hz : polynomialCandidatePointOnPath I z)
     {state : GrowthState (polynomialCountedStoredDiagram I.1 z).offDiagonalBars.length
@@ -78,7 +78,7 @@ theorem polynomialPath_covers_reachedBest (I : Stored.Input) (z : Stored.Point)
   polynomialPath_covers_edgeRead I z hz l r c
     ((polynomialCandidateGrowthMemoryTrace_state I z state hstate).2 r c l h)
 
-/-- Each prefix of the scan from a reached growth call supplies a rational path value. -/
+/-- If a scan prefix from a reached growth call returns a rational cost, it is on the path. -/
 theorem polynomialPath_covers_reachedScan (I : Stored.Input) (z : Stored.Point)
     (hz : polynomialCandidatePointOnPath I z)
     {state : GrowthState (polynomialCountedStoredDiagram I.1 z).offDiagonalBars.length
@@ -93,7 +93,7 @@ theorem polynomialPath_covers_reachedScan (I : Stored.Input) (z : Stored.Point)
     (polynomialScanBest_edgeCost _ _ _
       (polynomialCandidateGrowthMemoryTrace_state I z state hstate).2 rights r c l h)
 
-/-- A best slot after any prefix of a reached update supplies a covered cost. -/
+/-- A rational cost in a best slot after a reached update prefix is on the path. -/
 theorem polynomialPath_covers_reachedUpdate (I : Stored.Input) (z : Stored.Point)
     (hz : polynomialCandidatePointOnPath I z)
     {state : GrowthState (polynomialCountedStoredDiagram I.1 z).offDiagonalBars.length
@@ -176,7 +176,8 @@ private theorem essentialPairRun_origin (xs ys : List ℚ) :
         · exact Or.inr ⟨a, List.mem_cons_of_mem _ ha, b, List.mem_cons_of_mem _ hb, heq⟩
 
 /-- The essential comparison after removing any paired prefix selects zero or the cost of
-two original birth occurrences. The case `k = 0` gives the essential stage’s value. -/
+two original birth occurrences. For equal birth-list lengths, the case `k = 0` gives the
+evaluated essential maximum. -/
 theorem polynomialEssentialSuffix_origin (D E : RationalDiagram) (k : ℕ) :
     let xs := (insertionSortRationalCounted D.essentialBirths).1
     let ys := (insertionSortRationalCounted E.essentialBirths).1

@@ -2319,16 +2319,16 @@ pivot data lists, and the finite and essential barcode outputs.
 `polynomialCountedBarcodeOutput_size` bounds the two output list lengths together by
 `2 * (g + r)` for each side.
 
-`polynomialFiniteCostTableArray_storage_lengths` gives the sizes of the two cost arrays
-as the off-diagonal list lengths `p` and `q`. `polynomialTreeGrowthPartner_length`
-gives `p + q` slots for the returned partner table.
+`polynomialFiniteCostTableArray_storage_lengths` gives the sizes of the bar arrays
+backing the cost table as the off-diagonal list lengths `p` and `q`.
+`polynomialTreeGrowthPartner_length` gives `p + q` slots for the returned partner table.
 `polynomialCandidateGrowthMemoryTrace_state` gives six arrays of `p + q` slots and
 a bound of `p + q` edges on each stored path at each recorded growth-call input.
-`polynomialRunWorkingSetEntries_le` bounds the sum of the named forms, matrix, barcode,
-cost-array and partner-table lengths and the arrays and paths of reached growth-call
-inputs by `4096 * (n + 1)^4`. Buffers internal to list primitives, intermediate
-versions inside one step, and recursion frames are outside this sum. The evaluator
-streams form pairs.
+`polynomialRunWorkingSetEntries_le` bounds the sum of the forms, matrix, barcode and
+partner-table lengths, the bar arrays backing the cost table, and the arrays and paths of
+reached growth-call inputs by `4096 * (n + 1)^4`. Buffers internal to list primitives,
+intermediate versions inside one step, and recursion frames are outside this sum.
+The evaluator streams form pairs.
 
 `polynomialPath_height_le` bounds every rational on the evaluator path by `H^1542` when input
 grade coordinates have height at most `H` and `2 ≤ H`. Its numerator and denominator
@@ -2344,15 +2344,18 @@ cost, score and running comparison values are covered by
 `polynomialRationalOnPath_covers_candidateChart`,
 `polynomialRationalOnPath_covers_candidateCosts`,
 `polynomialRationalOnPath_covers_candidateScore`, and
-`polynomialPath_covers_runningComparisonScore`. The best slots, scan minima and
-finite matching maximum retain costs of actual table edges. The essential paired suffix
-maximum retains zero or a cost of two original birth occurrences.
+`polynomialPath_covers_runningComparisonScore`. Rational costs in best slots, update
+and scan prefixes, and the final matching scan come from table edges. The matching
+value is zero when the final scan returns no rational cost. The essential paired suffix
+maximum is zero or a cost of two original birth occurrences. For equal essential birth
+list lengths, the full paired maximum is the evaluated essential maximum.
 `polynomialStoredLength_log2_le` bounds one plus each length in
 `polynomialRunStoredLengths` after applying `Nat.log2`. The same bound
 `64 + 11 * Nat.log2 (n + 2)` holds for the named arrays and paths of a reached
 growth-call input (`polynomialReachedGrowthLength_log2_le`), the returned attempt tally
-(`polynomialPairAttempts_log2_le`), and the returned stage and total counters
-(`polynomialStageCounters_log2_le` and `polynomialRunCounter_log2_le`).
+(`polynomialPairAttempts_log2_le`), the forms, pair-operation and accumulated
+candidate-operation counters (`polynomialStageCounters_log2_le`), and the total
+counter (`polynomialRunCounter_log2_le`).
 `polynomialCandidateBarcodeLengths_log2_le` bounds the logarithm of one plus the sum
 of the finite and essential output lengths across both diagrams.
 The rational path uses direct operations on individual rationals and never forms a
