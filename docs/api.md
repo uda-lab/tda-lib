@@ -2213,6 +2213,33 @@ public Cramer intersection by `4 * B^8`, with no determinant hypothesis.
 `RationalSliceMatching.candidateIntersection_height_pow_le` gives the bound `B^10` when
 `2 ≤ B`, including the zero-determinant case.
 
+For stored slice matching inputs whose grade coordinates have `rationalHeight ≤ H₀`, with
+`2 ≤ H₀`, the box bound has height at most `H₀^3` (`storedBoxBound_height_le`), every raw
+`formsAt` cut coefficient from the concatenated grade lists has height at most `H₀^19`
+(`storedFormsAt_height_le`), and every cut coefficient from the deduplicated list used by
+`Stored.points` has the same bound (`storedFormsAtDedup_height_le`). Their normalized
+coefficients have height at most `H₀^38`
+(`storedNormalizeCut_height_le`, `storedNormalizeCutDedup_height_le`). A
+successful `Stored.meet` of any two cuts whose coefficients meet those bounds has both
+coordinates bounded by
+`H₀^306` (`storedMeet_height_le`); every member of `Stored.points` has the same bound
+(`storedPoints_height_le`). Every chart height at such a point is bounded by `H₀^616`
+(`storedChartHeight_height_le`). The stored barcode output uses generator labels for finite
+births and essential births and relation labels for finite deaths
+(`barcodeOutputStored_finiteEndpoints_mem`, `barcodeOutputStored_essentialBirth_mem`), so
+`storedDiagram_height_le` bounds all stored finite endpoints and essential births by `H₀^616`.
+For diagrams with endpoints bounded by `H₀^616`, the direct rational threshold specification
+bounds pair, deletion and essential costs and every listed threshold by `H₀^1234`
+(`rationalThresholdCosts_height_le`, `rationalThresholdList_height_le`). Their chart-normalized
+cost entries have height at most `H₀^1542` when the first chart coordinate has height at most
+`H₀^306` (`rationalThresholdNormalizedCosts_height_le`). If the selected threshold is finite
+under the same first-coordinate bound, its chart-normalized value has height at most `H₀^1542`
+(`rationalThresholdNormalizedValue_height_le`). The numerator and denominator `Nat.log2` of a
+rational with height at most `H₀^c` are each at most `c * (Nat.log2 H₀ + 1)`
+(`rationalHeight_num_den_log2_le`, `rationalSliceHeight_num_den_log2_le`); the slice bounds
+therefore use the single uniform exponent `1542`. These exponents are independent of the
+numbers of generators and relations.
+
 ### Stored evaluation of the rational F₂ slice matching distance
 
 `RationalSliceMatching.computeStored` checks both raw presentations. Its validation error or

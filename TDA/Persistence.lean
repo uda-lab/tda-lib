@@ -682,3 +682,12 @@ import TDA.Persistence.RationalHeight
 import TDA.Persistence.RationalHeightExamples
 import TDA.Persistence.RationalHeightIntersection
 import TDA.Persistence.RationalHeightIntersectionExamples
+import TDA.Persistence.RationalSliceHeightBound
+import TDA.Persistence.RationalSliceHeightCuts
+import TDA.Persistence.RationalSliceHeightIntersection
+import TDA.Persistence.RationalSliceHeightPoints
+import TDA.Persistence.RationalSliceHeightDiagrams
+import TDA.Persistence.RationalSliceHeightCosts
+import TDA.Persistence.RationalSliceHeightBits
+import TDA.Persistence.RationalSliceHeightExamples
+import TDA.Persistence.RationalSliceHeightCostExamples
