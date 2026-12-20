@@ -19,6 +19,14 @@ cross-version compatibility promise.
   `exactBottleneck ≤ t`, and the least feasible threshold equals
   `RationalBottleneck.exactBottleneck`.
 
+- `treeGrowthCounted` returns a finite occurrence matching and its counter for every ordered
+  cost table, including negative costs; its value is the least feasible threshold, and its
+  threshold decision returns a checked perfect matching or Hall obstruction. The rational
+  `thresholdBottleneckCounted` combines finite matching with the sorted essential-birth value,
+  agrees with `RationalBottleneck.exactBottleneck` for all diagram pairs, and supplies matching
+  witnesses at the combined value when essential occurrence counts agree. Its counter has the
+  explicit cubic bound `thresholdBottleneck_count_le`.
+
 - `RationalSliceMatching.computeStored` validates rationally graded F₂ presentations and
   selects a maximum from stored candidate evaluations. `runStored_correct` identifies the
   embedded value with the slice matching distance. The stored reducer preserves both barcode

@@ -114,7 +114,7 @@ theorem treeGrowthDecision_correct {p q : ℕ} {κ : Type u}
         · exact Or.inl (by simpa [result] using
             hfinished.1.matchingValue_le hall hempty)
       have hdecision : treeGrowthDecision C t = .perfect result := by
-        simp [treeGrowthDecision, treeGrowthCounted, runTreeGrowthM,
+        simp [treeGrowthDecision, treeGrowthCounted,
           packageOutput, emptyMatching, hcompletionRun', result,
           tickM_fst_bind, tickM_fst_pure] <;> rfl
       rw [hdecision]
@@ -139,7 +139,7 @@ theorem treeGrowthDecision_correct {p q : ℕ} {κ : Type u}
       have hcheck := hallCertificateCheck_of_valid C t certificate hvalid
       have hno := hallCertificateCheck_sound C t certificate hcheck
       have hdecision : treeGrowthDecision C t = .hall certificate := by
-        simp [treeGrowthDecision, treeGrowthCounted, runTreeGrowthM,
+        simp [treeGrowthDecision, treeGrowthCounted,
           packageOutput, emptyMatching, hcompletionRun',
           tickM_fst_bind, tickM_fst_pure] <;> rfl
       rw [hdecision]

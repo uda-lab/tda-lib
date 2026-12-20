@@ -9,10 +9,11 @@ universe u v
 /-!
 # Counted threshold-free tree growth for dummy matching graphs
 
-Each executable run returns its result and operation counter from one implementation. One tick
-is charged for each loop iteration and cost comparison. Every `Array` read or write counts as one
-operation, a model assumption about compiled code and not about kernel reduction. Stored tables
-are arrays; the search does not use function-valued tables.
+`treeGrowthCounted` is the single executable implementation and returns both its result
+and counter. One tick is charged for each loop iteration and cost comparison. Each table
+read or write costs one operation; an array access counts as one in this compiled-code
+model, which makes no claim about kernel reduction. The matching, reached-vertex, path,
+and best-edge tables are stored as arrays, not functions.
 -/
 
 /-- Grow one unmatched left root until it reaches a free right vertex or a threshold obstruction. -/
@@ -118,7 +119,7 @@ def packageOutput {p q : ℕ} {κ : Type u} [LinearOrder κ]
   | some t => exact decision t
 
 /-- Run tree growth and return its output and operation counter. -/
-def runTreeGrowthM {p q : ℕ} {κ : Type u} [LinearOrder κ] [Zero κ]
+def treeGrowthCounted {p q : ℕ} {κ : Type u} [LinearOrder κ] [Zero κ]
     (C : CostTable p q κ) (threshold : Option κ) :
     TickM κ (TreeGrowthOutput C threshold) := do
   let size := p + q
@@ -145,13 +146,8 @@ def runTreeGrowthM {p q : ℕ} {κ : Type u} [LinearOrder κ] [Zero κ]
     | .stalled _ => .perfect result
   return packageOutput C threshold result decision
 
-/-- Run one counted tree-growth implementation, optionally stopping at a threshold. -/
-def treeGrowthCounted {p q : ℕ} {κ : Type u} [LinearOrder κ] [Zero κ]
-    (C : CostTable p q κ) (threshold : Option κ) :
-    TreeGrowthOutput C threshold × ℕ :=
-  runTreeGrowthM C threshold
-
-/-- Uncounted view of the full tree-growth result, definitionally the counted result's first projection. -/
+/-- Uncounted view of the full tree-growth result, definitionally the counted result's
+first projection. -/
 def treeGrowth {p q : ℕ} {κ : Type u} [LinearOrder κ] [Zero κ]
     (C : CostTable p q κ) : TreeGrowthResult p q κ :=
   (treeGrowthCounted C none).1
@@ -161,6 +157,7 @@ def treeGrowthDecision {p q : ℕ} {κ : Type u} [LinearOrder κ] [Zero κ]
     (C : CostTable p q κ) (t : κ) : TreeGrowthDecision C t :=
   (treeGrowthCounted C (some t)).1
 
+/-- Read the optional right partner stored for a left vertex. -/
 def TreeGrowthResult.candidate {p q : ℕ} {κ : Type u}
     (M : TreeGrowthResult p q κ) :
     (Fin p ⊕ Fin q) → Option (Fin q ⊕ Fin p) := fun x =>
@@ -172,6 +169,7 @@ def treeGrowthMatchingCheck {p q : ℕ} {κ : Type u} [LinearOrder κ]
     (M : TreeGrowthResult p q κ) : Bool :=
   perfectMatchingCheck C t M.candidate
 
+/-- The checker accepts exactly the partner maps of perfect matchings at the threshold. -/
 theorem treeGrowthMatchingCheck_eq_true_iff {p q : ℕ} {κ : Type u}
     [LinearOrder κ] [DecidableLE κ] (C : CostTable p q κ) (t : κ)
     (M : TreeGrowthResult p q κ) :
@@ -180,7 +178,7 @@ theorem treeGrowthMatchingCheck_eq_true_iff {p q : ℕ} {κ : Type u}
         ∀ x, M.candidate x = some (P.partner x) := by
   exact perfectMatchingCheck_eq_true_iff C t M.candidate
 
-/-- The unrestricted run returns a perfect matching at its reported value. -/
+/-- Check that stored reached sets witness a Hall obstruction at the supplied threshold. -/
 def hallCertificateCheck {p q : ℕ} {κ : Type u} [LinearOrder κ]
     [DecidableLE κ] (C : CostTable p q κ) (t : κ)
     (H : HallCertificate p q) : Bool :=

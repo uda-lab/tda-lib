@@ -61,6 +61,7 @@ theorem rightIndex_lt {p q : ℕ} (r : Fin q ⊕ Fin p) :
     rightIndex r < p + q := by
   cases r <;> simp only [rightIndex] <;> omega
 
+/-- Distinct left vertices have distinct positions in the stored left-partner array. -/
 theorem leftIndex_injective {p q : ℕ} :
     Function.Injective (@leftIndex p q) := by
   intro x y h
@@ -87,6 +88,7 @@ theorem leftIndex_injective {p q : ℕ} :
           have hij : i.val = j.val := Nat.add_left_cancel h
           exact congrArg Sum.inr (Fin.ext hij)
 
+/-- Distinct right vertices have distinct positions in the stored right-mate array. -/
 theorem rightIndex_injective {p q : ℕ} :
     Function.Injective (@rightIndex p q) := by
   intro x y h
@@ -156,6 +158,7 @@ theorem rightVertices_length (p q : ℕ) :
     (rightVertices p q).length = p + q := by
   simp [rightVertices, Nat.add_comm]
 
+/-- The ordered list of all left vertices contains no duplicate. -/
 theorem leftVertices_nodup (p q : ℕ) : (leftVertices p q).Nodup := by
   rw [leftVertices]
   apply List.nodup_append.mpr
@@ -169,10 +172,12 @@ theorem leftVertices_nodup (p q : ℕ) : (leftVertices p q).Nodup := by
       | inr b => cases hxy
   | inr a => simp at hx
 
+/-- Every left vertex occurs in the ordered left-vertex list. -/
 theorem leftVertices_complete {p q : ℕ} (l : Fin p ⊕ Fin q) :
     l ∈ leftVertices p q := by
   cases l <;> simp [leftVertices]
 
+/-- The ordered list of all right vertices contains no duplicate. -/
 theorem rightVertices_nodup (p q : ℕ) : (rightVertices p q).Nodup := by
   rw [rightVertices]
   apply List.nodup_append.mpr
@@ -186,6 +191,7 @@ theorem rightVertices_nodup (p q : ℕ) : (rightVertices p q).Nodup := by
       | inr b => cases hxy
   | inr a => simp at hx
 
+/-- Every right vertex occurs in the ordered right-vertex list. -/
 theorem rightVertices_complete {p q : ℕ} (r : Fin q ⊕ Fin p) :
     r ∈ rightVertices p q := by
   cases r with
@@ -253,42 +259,50 @@ def writeLeftPath {p q : ℕ} {κ : Type u}
   tick
   return ULift.up (a.set! (leftIndex i) path)
 
+/-- A Boolean-array write contributes exactly one tick. -/
 theorem writeBool_count {κ : Type u} (a : Array Bool) (i : ℕ) (v : Bool) :
     (writeBool (κ := κ) a i v).2 = 1 := by
   simp [writeBool, tickM_snd_bind, tickM_snd_pure, tick]
 
+/-- A right-mate table read contributes exactly one tick. -/
 theorem readRightMate_count {p q : ℕ} {κ : Type u}
     (a : Array (Option (Fin p ⊕ Fin q))) (i : Fin q ⊕ Fin p) :
     (readRightMate (κ := κ) a i).2 = 1 := by
   simp [readRightMate, tickM_snd_bind, tickM_snd_pure, tick]
 
+/-- A stored-path table read contributes exactly one tick. -/
 theorem readLeftPath_count {p q : ℕ} {κ : Type u}
     (a : Array (List ((Fin p ⊕ Fin q) × (Fin q ⊕ Fin p))))
     (i : Fin p ⊕ Fin q) :
     (readLeftPath (κ := κ) a i).2 = 1 := by
   simp [readLeftPath, tickM_snd_bind, tickM_snd_pure, tick]
 
+/-- A stored-path table write contributes exactly one tick. -/
 theorem writeLeftPath_count {p q : ℕ} {κ : Type u}
     (a : Array (List ((Fin p ⊕ Fin q) × (Fin q ⊕ Fin p))))
     (i : Fin p ⊕ Fin q) (path : List ((Fin p ⊕ Fin q) × (Fin q ⊕ Fin p))) :
     (writeLeftPath (κ := κ) a i path).2 = 1 := by
   simp [writeLeftPath, tickM_snd_bind, tickM_snd_pure, tick]
 
+/-- A counted Boolean-array write returns the `Array.set!` result at the requested index. -/
 theorem writeBool_value {κ : Type u} (a : Array Bool) (i : ℕ) (v : Bool) :
     (writeBool (κ := κ) a i v).1.down = a.set! i v := by
   simp [writeBool, tickM_fst_bind, tickM_fst_pure, tick]
 
+/-- A counted right-mate read returns the stored option, defaulting out-of-bounds to `none`. -/
 theorem readRightMate_value {p q : ℕ} {κ : Type u}
     (a : Array (Option (Fin p ⊕ Fin q))) (i : Fin q ⊕ Fin p) :
     (readRightMate (κ := κ) a i).1.down = (a[rightIndex i]?).getD none := by
   simp [readRightMate, tickM_fst_bind, tickM_fst_pure, tick]
 
+/-- A counted path read returns the stored path, defaulting out-of-bounds to `[]`. -/
 theorem readLeftPath_value {p q : ℕ} {κ : Type u}
     (a : Array (List ((Fin p ⊕ Fin q) × (Fin q ⊕ Fin p))))
     (i : Fin p ⊕ Fin q) :
     (readLeftPath (κ := κ) a i).1.down = (a[leftIndex i]?).getD [] := by
   simp [readLeftPath, tickM_fst_bind, tickM_fst_pure, tick]
 
+/-- A counted path write returns the `Array.set!` result at the left vertex's index. -/
 theorem writeLeftPath_value {p q : ℕ} {κ : Type u}
     (a : Array (List ((Fin p ⊕ Fin q) × (Fin q ⊕ Fin p))))
     (i : Fin p ⊕ Fin q) (path : List ((Fin p ⊕ Fin q) × (Fin q ⊕ Fin p))) :
@@ -322,11 +336,13 @@ def readEdgeCost {p q : ℕ} {κ : Type u}
       if j = j' then (some (C.rightDeletionCost j : WithBot κ), 2) else (none, 1)
   | .inr _, .inr _ => (some ⊥, 0)
 
+/-- The edge-cost read returns the specification cost, including free dummy pairs. -/
 theorem readEdgeCost_fst {p q : ℕ} {κ : Type u} [LinearOrder κ]
     (C : CostTable p q κ) (l : Fin p ⊕ Fin q) (r : Fin q ⊕ Fin p) :
     (readEdgeCost C l r).1 = edgeCostSpec C l r := by
   cases l <;> cases r <;> simp [readEdgeCost, edgeCostSpec] <;> split <;> rfl
 
+/-- Reading any dummy-graph edge cost takes at most two ticks. -/
 theorem readEdgeCost_count_le {p q : ℕ} {κ : Type u}
     [LinearOrder κ] (C : CostTable p q κ)
     (l : Fin p ⊕ Fin q) (r : Fin q ⊕ Fin p) :
@@ -337,6 +353,7 @@ structure MatchingState (p q : ℕ) where
   left : Array (Option (Fin q ⊕ Fin p))
   right : Array (Option (Fin p ⊕ Fin q))
 
+/-- An edge is present at `t` exactly when its specified cost is at most `t`. -/
 theorem edgeAt_iff_edgeCostSpec {p q : ℕ} {κ : Type u}
     [LinearOrder κ] (C : CostTable p q κ) (t : κ)
     (l : Fin p ⊕ Fin q) (r : Fin q ⊕ Fin p) :
@@ -366,6 +383,7 @@ inductive TreePath {p q : ℕ} {κ : Type u} [LinearOrder κ]
       (hcurrentFresh : current ∉ parent :: path.map Prod.fst) :
       TreePath C bound M root current ((parent, r) :: path)
 
+/-- The current left vertex of an alternating tree path is absent from its stored prefix. -/
 theorem TreePath.current_notin {p q : ℕ} {κ : Type u}
     [LinearOrder κ] {C : CostTable p q κ} {bound : WithBot κ}
     {M : MatchingState p q} {root current : Fin p ⊕ Fin q}
@@ -376,6 +394,7 @@ theorem TreePath.current_notin {p q : ℕ} {κ : Type u}
   | start => simp
   | step _ _ _ _ hfresh _ => exact hfresh
 
+/-- Right vertices along an alternating tree path are distinct. -/
 theorem TreePath.rights_nodup {p q : ℕ} {κ : Type u}
     [LinearOrder κ] {C : CostTable p q κ} {bound : WithBot κ}
     {M : MatchingState p q} {root current : Fin p ⊕ Fin q}
@@ -388,6 +407,7 @@ theorem TreePath.rights_nodup {p q : ℕ} {κ : Type u}
       simp only [List.map_cons]
       exact List.nodup_cons.mpr ⟨hfresh, ih⟩
 
+/-- Left vertices in the stored prefix of an alternating tree path are distinct. -/
 theorem TreePath.lefts_nodup {p q : ℕ} {κ : Type u}
     [LinearOrder κ] {C : CostTable p q κ} {bound : WithBot κ}
     {M : MatchingState p q} {root current : Fin p ⊕ Fin q}
@@ -416,6 +436,7 @@ def transferPair {p q : ℕ} (M : MatchingState p q)
   ⟨(M.left.set! (leftIndex l) (some r)).set! (leftIndex nextLeft) none,
     M.right.set! (rightIndex r) (some l)⟩
 
+/-- Adding a pair changes only the selected left vertex's stored mate. -/
 theorem leftMate_setPair {p q : ℕ} (M : MatchingState p q)
     (hsize : M.left.size = p + q) (l : Fin p ⊕ Fin q)
     (r : Fin q ⊕ Fin p) (l' : Fin p ⊕ Fin q) :
@@ -428,6 +449,7 @@ theorem leftMate_setPair {p q : ℕ} (M : MatchingState p q)
       fun heq => h (leftIndex_injective heq.symm)
     simp [leftMate, matchingSetPair, h, hidx, leftIndex_lt, hsize]
 
+/-- Adding a pair changes only the selected right vertex's stored mate. -/
 theorem rightMate_setPair {p q : ℕ} (M : MatchingState p q)
     (hsize : M.right.size = p + q) (l : Fin p ⊕ Fin q)
     (r : Fin q ⊕ Fin p) (r' : Fin q ⊕ Fin p) :
@@ -440,6 +462,7 @@ theorem rightMate_setPair {p q : ℕ} (M : MatchingState p q)
       fun heq => h (rightIndex_injective heq.symm)
     simp [rightMate, matchingSetPair, h, hidx, rightIndex_lt, hsize]
 
+/-- Transferring one right mate clears the previous left vertex and updates the new one. -/
 theorem leftMate_transferPair {p q : ℕ} (M : MatchingState p q)
     (hsize : M.left.size = p + q) (l nextLeft : Fin p ⊕ Fin q)
     (hne : l ≠ nextLeft) (r : Fin q ⊕ Fin p) (x : Fin p ⊕ Fin q) :
@@ -471,6 +494,7 @@ theorem leftMate_transferPair {p q : ℕ} (M : MatchingState p q)
       rw [Array.getElem?_setIfInBounds_ne hidx]
       simp [hx, hx']
 
+/-- Transferring a pair changes only the selected right vertex's stored mate. -/
 theorem rightMate_transferPair {p q : ℕ} (M : MatchingState p q)
     (hsize : M.right.size = p + q) (l nextLeft : Fin p ⊕ Fin q)
     (r : Fin q ⊕ Fin p) (y : Fin q ⊕ Fin p) :
@@ -484,6 +508,7 @@ theorem rightMate_transferPair {p q : ℕ} (M : MatchingState p q)
       exact hy (rightIndex_injective he).symm
     simp [rightMate, transferPair, rightIndex_lt, hsize, hy, hidx]
 
+/-- A valid alternating transfer preserves the threshold matching invariant. -/
 theorem transferPair_preserves_matching {p q : ℕ} {κ : Type u}
     [LinearOrder κ] {C : CostTable p q κ} {bound : WithBot κ}
     {M : MatchingState p q} (hM : MatchingInvariant C bound M)
@@ -577,6 +602,7 @@ inductive FlipPrefixSpec {p q : ℕ} {κ : Type u}
       FlipPrefixSpec C bound initial root current
         ((parent, r) :: path) (transferPair prefixMatching parent current r)
 
+/-- Every prefix produced by the flip relation preserves the matching invariant. -/
 theorem FlipPrefixSpec.matching {p q : ℕ} {κ : Type u}
     [LinearOrder κ] {C : CostTable p q κ} {bound : WithBot κ}
     {initial : MatchingState p q} {root current : Fin p ⊕ Fin q}
@@ -588,6 +614,7 @@ theorem FlipPrefixSpec.matching {p q : ℕ} {κ : Type u}
   | start hmatching _ => exact hmatching
   | step _ _ _ _ _ hmatching => exact hmatching
 
+/-- A right vertex outside a flipped prefix keeps its initial mate. -/
 theorem FlipPrefixSpec.rightMate_eq_of_fresh {p q : ℕ}
     {κ : Type u} [LinearOrder κ]
     {C : CostTable p q κ} {bound : WithBot κ}
@@ -612,6 +639,7 @@ theorem FlipPrefixSpec.rightMate_eq_of_fresh {p q : ℕ}
         (FlipPrefixSpec.matching hprefix).2.1 parent current r' r]
       simp [hrNe, ih hfreshTail]
 
+/-- Adding a free edge within the threshold to an invariant matching preserves the invariant. -/
 theorem MatchingInvariant.pair_update {p q : ℕ} {κ : Type u}
     [LinearOrder κ] {C : CostTable p q κ} {bound : WithBot κ}
     {M : MatchingState p q} (hM : MatchingInvariant C bound M)
@@ -664,6 +692,7 @@ theorem MatchingInvariant.pair_update {p q : ℕ} {κ : Type u}
 def emptyMatching {p q : ℕ} : MatchingState p q :=
   ⟨Array.replicate (p + q) none, Array.replicate (p + q) none⟩
 
+/-- The all-`none` matching state satisfies the threshold matching invariant. -/
 theorem emptyMatching_invariant {p q : ℕ} {κ : Type u}
     [LinearOrder κ] (C : CostTable p q κ) (bound : WithBot κ) :
     MatchingInvariant C bound (emptyMatching (p := p) (q := q)) := by
@@ -682,6 +711,7 @@ def reversePath {p q : ℕ} {κ : Type u} :
       let (result, count) := @reversePath p q κ path (edge :: reversed)
       (result, count + 1)
 
+/-- The counted reversal returns `path.reverse ++ reversed`. -/
 theorem reversePath_value {p q : ℕ} {κ : Type u}
     (path reversed : List ((Fin p ⊕ Fin q) × (Fin q ⊕ Fin p))) :
     (@reversePath p q κ path reversed).1.down = path.reverse ++ reversed := by
@@ -707,6 +737,7 @@ def flipPath {p q : ℕ} {κ : Type u} :
 def leftMatched {p q : ℕ} (M : MatchingState p q)
     (l : Fin p ⊕ Fin q) : Prop := leftMate M l ≠ none
 
+/-- A transfer matches the new left vertex and leaves the previous left vertices except the displaced one. -/
 theorem transferPair_leftMatched {p q : ℕ} {κ : Type u}
     [LinearOrder κ] {C : CostTable p q κ} {bound : WithBot κ}
     {M : MatchingState p q} (hM : MatchingInvariant C bound M)
@@ -745,6 +776,7 @@ inductive FlipPathSpec {p q : ℕ} {κ : Type u}
         (transferPair M l nextLeft r) ((nextLeft, nextRight) :: rest)) :
       FlipPathSpec C bound l M ((l, r) :: (nextLeft, nextRight) :: rest)
 
+/-- Appending a valid suffix to a flip prefix gives a valid path from the original root. -/
 theorem FlipPrefixSpec.appendFlipPath {p q : ℕ} {κ : Type u}
     [LinearOrder κ] {C : CostTable p q κ} {bound : WithBot κ}
     {initial : MatchingState p q} {root current : Fin p ⊕ Fin q}
@@ -769,6 +801,7 @@ theorem FlipPrefixSpec.appendFlipPath {p q : ℕ} {κ : Type u}
       simpa [List.reverse_cons, List.append_assoc] using
         ih r ((current, lastRight) :: rest) hnext
 
+/-- Flipping an alternating path preserves the invariant and matches exactly its root in addition. -/
 theorem flipPath_spec {p q : ℕ} {κ : Type u} [LinearOrder κ]
     {C : CostTable p q κ} {bound : WithBot κ}
     {root : Fin p ⊕ Fin q} {M : MatchingState p q}
@@ -824,6 +857,7 @@ noncomputable def matchingSize {p q : ℕ} (M : MatchingState p q) : ℕ := by
   classical
   exact (Finset.univ.filter (leftMatched M)).card
 
+/-- Flipping an augmenting path increases the matching size by one. -/
 theorem flipPath_adds_one {p q : ℕ} {κ : Type u} [LinearOrder κ]
     {C : CostTable p q κ} {bound : WithBot κ}
     {root : Fin p ⊕ Fin q} {M : MatchingState p q}

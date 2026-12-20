@@ -4958,6 +4958,29 @@ feasibility at every rational threshold, and `leastFeasibleThreshold_eq_exactBot
 identifies the least feasible listed threshold with the exact rational bottleneck, including
 top exactly when essential counts differ.
 
+`treeGrowthCounted` runs threshold-free tree growth on a finite dummy matching graph and
+returns the partner map together with its operation counter. `treeGrowth` is its first
+projection, and `treeGrowth_value_eq_leastFeasibleThreshold` identifies its value with the
+least feasible threshold for every ordered cost table, including negative costs. Dummy–dummy
+edges are free below every costed edge. `treeGrowthDecision` returns either a checked perfect
+matching or a checked Hall obstruction; `treeGrowthCounted_count_le` bounds its counter by
+`64 * (p + q + 1)^3`. The counter charges one operation per loop iteration and cost comparison,
+and one operation per table access; array access is counted as one operation in the stated
+compiled-code model, not as a claim about kernel reduction.
+
+`thresholdBottleneckCounted` runs this matcher on the finite rational cost table and
+insertion-sorts essential births before taking their bottleneck value; `thresholdBottleneck`
+is its first projection. It returns `⊤` exactly
+when essential occurrence counts differ, and otherwise returns the maximum of the finite and
+essential values. `thresholdBottleneck_value_eq_exactBottleneck` identifies the result with
+`RationalBottleneck.exactBottleneck` for every diagram pair;
+`thresholdBottleneck_witness_cost` gives a finite matching from the returned partner map and
+an essential bijection at the combined value when the essential occurrence counts agree. The
+combined counter, including the essential sort, is bounded by
+`8192 * (D.finiteBars.length + D.essentialBirths.length +
+E.finiteBars.length + E.essentialBirths.length + 1)^3` as stated by
+`thresholdBottleneck_count_le`.
+
 `TDA.Persistence.DiagramBottleneckTopology` gives `Diagram ℝ` its extended
 bottleneck metric and Borel topology. `TDA.Persistence.RipsSamplingMeasure`
 defines `Rips.sampleLawMeasure` as the actual Borel probability law of an iid

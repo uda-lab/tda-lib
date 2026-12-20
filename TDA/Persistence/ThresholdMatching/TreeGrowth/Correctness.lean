@@ -98,7 +98,8 @@ private theorem GrowthCompletionSpec.dropProcessed {p q : ℕ} {κ : Type u}
       exact hmatched l (List.mem_append.mpr (Or.inl hl))
   | stalled M => exact h.elim
 
-/-- Root augmentation preserves the matching invariant and returns a Hall certificate when the threshold is infeasible. -/
+/-- Root augmentation preserves the matching invariant and returns a Hall certificate
+when the threshold is infeasible. -/
 theorem augmentAll_spec {p q : ℕ} {κ : Type u}
     [LinearOrder κ] [DecidableLE κ] {C : CostTable p q κ}
     (threshold : Option κ) (limit : κ)
@@ -176,6 +177,7 @@ noncomputable def matchingPartner {p q : ℕ}
     | none => exact (hall x h).elim
     | some y => exact ⟨y, rfl⟩)
 
+/-- The selected perfect partner is the right vertex stored for each left vertex. -/
 theorem matchingPartner_spec {p q : ℕ}
     {matching : MatchingState p q}
     (hall : ∀ l, leftMate matching l ≠ none)
@@ -552,7 +554,8 @@ private theorem MatchingInvariant.exists_costedEdgeValue {p q : ℕ} {κ : Type 
             refine ⟨l, C.leftDeletionCost i, hl, ?_⟩
             simp [costedEdgeValue, hmate, readEdgeCost_fst, edgeCostSpec, l]
 
-/-- Every costed edge of an invariant matching is bounded by its reported value. -/
+/-- The maximum cost of a matching that covers every left vertex is bounded by its
+invariant's threshold. -/
 theorem MatchingInvariant.matchingValue_le {p q : ℕ} {κ : Type u}
     [LinearOrder κ] [Zero κ] {C : CostTable p q κ} {bound : κ}
     {matching : MatchingState p q}
@@ -627,10 +630,10 @@ private theorem treeGrowth_full_state {p q : ℕ} {κ : Type u}
   have hrun' := hrun
   simp only [emptyMatching] at hrun'
   refine ⟨limit, matching, hlimit, ?_, hinvariant, hall⟩
-  simp [treeGrowth, treeGrowthCounted, runTreeGrowthM, packageOutput,
+  simp [treeGrowth, treeGrowthCounted, packageOutput,
     emptyMatching, hrun', tickM_fst_bind, tickM_fst_pure] <;> rfl
 
-/-- Interpret the stored partner array as the optional assignment checked by `Graph`. -/
+/-- The returned partner array passes the perfect-matching checker at its reported value. -/
 theorem treeGrowth_correct {p q : ℕ} {κ : Type u}
     [LinearOrder κ] [Zero κ] [DecidableLE κ] (C : CostTable p q κ) :
     treeGrowthMatchingCheck C (treeGrowth C).value (treeGrowth C) = true := by

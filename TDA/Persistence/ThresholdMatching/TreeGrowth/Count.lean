@@ -364,7 +364,8 @@ private theorem growSteps_count_le {p q : ℕ} {κ : Type u}
                           tickM_fst_bind, tickM_fst_pure, pathAt,
                           readRightMate_count, readLeftPath_count, writeBool_count,
                           writeLeftPath_count, writeBool_value, readRightMate_value,
-                          readLeftPath_value, writeLeftPath_value, ULift.down_up, tree', tick] <;> omega
+                          readLeftPath_value, writeLeftPath_value, ULift.down_up, tree', tick]
+                        <;> omega
                       rw [hrights] at hscanBound hbestCount
                       rw [hcount]
                       rw [Nat.succ_mul]
@@ -509,7 +510,7 @@ private theorem augmentAll_count_le {p q : ℕ} {κ : Type u}
 private theorem runTreeGrowthM_count_le {p q : ℕ} {κ : Type u}
     [LinearOrder κ] [Zero κ] (C : CostTable p q κ)
     (threshold : Option κ) :
-    (runTreeGrowthM C threshold).2 ≤ 64 * (p + q + 1) ^ 3 := by
+    (treeGrowthCounted C threshold).2 ≤ 64 * (p + q + 1) ^ 3 := by
   let size := p + q
   let lefts := leftVertices p q
   let rights := rightVertices p q
@@ -525,10 +526,10 @@ private theorem runTreeGrowthM_count_le {p q : ℕ} {κ : Type u}
     simp [lefts, size, leftVertices]
   have hrightLength : rights.length = size := by
     simpa [rights, size] using rightVertices_length p q
-  have hrunCount : (runTreeGrowthM C threshold).2 =
+  have hrunCount : (treeGrowthCounted C threshold).2 =
       4 * size + (augmentAll C threshold lefts rights lefts initial).2 +
         (matchingValue C lefts matching).2 := by
-    simp only [runTreeGrowthM, tickN_count, tickM_snd_bind, tickM_snd_pure]
+    simp only [treeGrowthCounted, tickN_count, tickM_snd_bind, tickM_snd_pure]
     dsimp only [size, lefts, rights, initial, completion, matching]
     have hfour : 4 * (p + q) = p + p + p + p + q + q + q + q := by omega
     rw [hfour]

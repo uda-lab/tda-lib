@@ -758,6 +758,7 @@ def initializeGrowthTree {p q : ℕ} {κ : Type u}
     ⟨matching, root, reachedLeft'.down, reachedRight, pathLeft, best'⟩
   (tree, 4 * size + rootTicks + bestTicks)
 
+/-- Initialization allocates a full path table and leaves each stored path empty. -/
 theorem initializeGrowthTree_pathBound {p q : ℕ} {κ : Type u}
     [LinearOrder κ] (C : CostTable p q κ)
     (root : Fin p ⊕ Fin q) (matching : MatchingState p q) :
@@ -768,6 +769,7 @@ theorem initializeGrowthTree_pathBound {p q : ℕ} {κ : Type u}
   · intro l
     simp [initializeGrowthTree, pathAt, leftIndex_lt]
 
+/-- A free root and invariant matching initialize a valid alternating-tree state. -/
 theorem initializeGrowthTree_invariant {p q : ℕ} {κ : Type u}
     [LinearOrder κ] {C : CostTable p q κ} {bound : WithBot κ}
     (root : Fin p ⊕ Fin q) (matching : MatchingState p q)
@@ -1199,6 +1201,8 @@ private theorem bestSelected_is_min {p q : ℕ} {κ : Type u}
       exact le_trans hscanMin (hminimum' l' hl' cost' hedge')
 
 
+/-- A growth tree with one more reached left than right vertex has a threshold-feasible
+edge from the tree to an unreached right vertex whenever a perfect matching exists. -/
 theorem growth_crossing_edge {p q : ℕ} {κ : Type u}
     [LinearOrder κ] {C : CostTable p q κ} {threshold : κ}
     {tree : GrowthState p q κ}
@@ -1493,7 +1497,8 @@ private theorem growSteps_succ_value {p q : ℕ} {κ : Type u}
                   pathLeft := tree.pathLeft.set! (leftIndex l')
                     ((l, r) :: pathAt tree l)
                   best := (updateBestForLeft C
-                    (tree.reachedRight.set! (rightIndex r) true) tree.best l' rights).1 }).1.down := by
+                    (tree.reachedRight.set! (rightIndex r) true) tree.best l' rights).1
+                  }).1.down := by
   cases hscan : (scanBest tree.reachedRight tree.best rights none).1 with
   | none =>
       simp [growSteps, hscan, tickM_fst_bind, tickM_fst_pure,
@@ -1544,6 +1549,8 @@ def GrowthOutcomeSpec {p q : ℕ} {κ : Type u}
   | .hall H => ∃ t, threshold = some t ∧ HallCertificateValid C t H
   | .stalled _ => False
 
+/-- With a perfect matching at `limit`, each structurally bounded growth run satisfies its
+completion specification using the remaining unreached-right count as fuel. -/
 theorem growSteps_spec {p q : ℕ} {κ : Type u}
     [LinearOrder κ] [DecidableLE κ] {C : CostTable p q κ}
     (threshold : Option κ) (limit : κ)

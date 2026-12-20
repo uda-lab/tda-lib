@@ -15,8 +15,8 @@ private def fuelRegressionCost : CostTable 2 2 ℕ where
 example :
     (let out := treeGrowthCounted fuelRegressionCost none
      out.1.value = 2 ∧
-       out.2 ≤ 4096 * (2 + 2 + 1)^3 ∧
+       out.2 ≤ 64 * (2 + 2 + 1)^3 ∧
        treeGrowthMatchingCheck fuelRegressionCost 2 out.1 = true) := by
-  decide
+  decide +kernel
 
 end TDA.Persistence.ThresholdMatching.Examples
