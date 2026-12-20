@@ -2307,24 +2307,28 @@ identifies its normalized cost with the returned value whenever that value is fi
 `polynomialTwoGeneratorValidated : ValidatedInput`, and `polynomialTiedInput : RawInput` are
 the named inputs for the two-generator and tied-cost fixture statements.
 
-`polynomialFormsStorage_length` bounds the one normalized forms list by
-`1024 * (n + 1)^4` entries. `storeRectColumns_storage_lengths` gives `g` outer vector slots
-and `r` entries in each stored column; `polynomialRectColumnsStorageEntries_eq` counts the
-actual slots as `g + g * r`, so the two input matrices together use at most `n^2 + n` slots.
-`countedBlockTable_storage_lengths` and `countedReduceColumns_storage_lengths` give the outer
-and inner lengths of the square tables and the pivot-owner vector. Event order and the pivot
-vector each have `g + r` slots, while pivot data lists and each counted barcode output have at
-most `g + r` and `2 * (g + r)` entries respectively.
+Both the raw and normalized forms lists have length `64 * n^4 + n + 6`.
+`polynomialRawFormsStage_forms_eq` identifies the counted raw output with
+`polynomialRawForms`; `polynomialFormsCounted_forms_eq` identifies the normalized
+output with its map. `storeRectColumns_storage_lengths` gives `g` outer slots and
+`r` entries in each stored column. `polynomialRectColumnsStorageEntries_eq` gives
+`g + g * r` slots for one input matrix. `polynomialCountedBarcodeStorageEntries_le`
+bounds each barcode stage's listed storage by `2 * (g + r)^2 + 9 * (g + r)` entries.
+The list includes the block and reduced matrices, event, owner and pivot vectors,
+pivot data lists, and the finite and essential barcode outputs.
+`polynomialCountedBarcodeOutput_size` bounds the two output list lengths together by
+`2 * (g + r)` for each side.
 
-The finite-cost arrays preserve the off-diagonal list lengths. At each state reached by
-a candidate’s growth recursion, `polynomialCandidateGrowthMemoryTrace_state` gives six
-arrays of `p + q` slots, with each stored path having at most `p + q` edges, where `p`
-and `q` are the off-diagonal lengths. `polynomialPairFold_pending_frames_le` bounds
-the pending fold frames by `forms.length + 1`. The length envelope
-`polynomialRunWorkingSetEntries_le` bounds the combined raw and normalized forms, pair
-frames, matrix and barcode storage, cost arrays, reached growth states and candidate
-temporaries by `8192 * (n + 1)^4` entries. The trace in this theorem records recursive
-calls for the proof. The evaluator visits one pair at a time.
+`polynomialFiniteCostTableArray_storage_lengths` gives the sizes of the two cost arrays
+as the off-diagonal list lengths `p` and `q`. `polynomialTreeGrowthPartner_length`
+gives `p + q` slots for the returned partner table.
+`polynomialCandidateGrowthMemoryTrace_state` gives six arrays of `p + q` slots and
+a bound of `p + q` edges on each stored path at each recorded growth-call input.
+`polynomialRunWorkingSetEntries_le` bounds the sum of the named forms, matrix, barcode,
+cost-array and partner-table lengths and the arrays and paths of reached growth-call
+inputs by `4096 * (n + 1)^4`. Buffers internal to list primitives, intermediate
+versions inside one step, and recursion frames are outside this sum. The evaluator
+streams form pairs.
 
 `polynomialPath_height_le` bounds every rational on the evaluator path by `H^1542` when input
 grade coordinates have height at most `H` and `2 ≤ H`. Its numerator and denominator
@@ -2343,10 +2347,16 @@ cost, score and running comparison values are covered by
 `polynomialPath_covers_runningComparisonScore`. The best slots, scan minima and
 finite matching maximum retain costs of actual table edges. The essential paired suffix
 maximum retains zero or a cost of two original birth occurrences.
-`polynomialLiveNatural_log2_le` bounds the log of one plus any natural bounded by
-the raw form length, pair attempt count, total counter or `2 * n + 1` by
-`64 + 11 * Nat.log2 (n + 2)`. The rational path uses direct operations on individual
-rationals and never forms a common denominator for the input.
+`polynomialStoredLength_log2_le` bounds one plus each length in
+`polynomialRunStoredLengths` after applying `Nat.log2`. The same bound
+`64 + 11 * Nat.log2 (n + 2)` holds for the named arrays and paths of a reached
+growth-call input (`polynomialReachedGrowthLength_log2_le`), the returned attempt tally
+(`polynomialPairAttempts_log2_le`), and the returned stage and total counters
+(`polynomialStageCounters_log2_le` and `polynomialRunCounter_log2_le`).
+`polynomialCandidateBarcodeLengths_log2_le` bounds the logarithm of one plus the sum
+of the finite and essential output lengths across both diagrams.
+The rational path uses direct operations on individual rationals and never forms a
+common denominator for the input.
 
 `polynomialFamilyInput n` has `n / 2` generators and `(n + 1) / 2` relations on one side,
 with the other side empty. The block is an identity matrix with a zero extra relation row when

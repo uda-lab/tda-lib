@@ -805,6 +805,12 @@ theorem polynomialFormsCounted_forms_eq (I : Stored.Input) :
   rw [rawPolynomialFormsCounted_fst I _ (boxBoundCounted_fst I)]
   simp [polynomialRawForms, countedMap_fst, normalizeCutCounted_fst]
 
+/-- The raw forms stage at the evaluator's box bound produces the raw form list. -/
+theorem polynomialRawFormsStage_forms_eq (I : Stored.Input) :
+    (polynomialRawFormsStageCounted I (polynomialBoundCounted I).1).1 =
+      polynomialRawForms I :=
+  rawPolynomialFormsCounted_fst I _ (boxBoundCounted_fst I)
+
 theorem polynomialRawFormsStage_count_eq (I : Stored.Input) (bound : ℚ) :
     (polynomialRawFormsStageCounted I bound).2 =
       (7 * I.1.g + 4 * I.1.r + 1) + (7 * I.2.g + 4 * I.2.r + 1) +

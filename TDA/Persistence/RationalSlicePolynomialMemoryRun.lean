@@ -614,7 +614,7 @@ theorem growStepsMemoryCallTrace_entries_le {p q : ℕ}
     simpa only [List.length_map] using hlen
   exact hsum.trans (Nat.mul_le_mul_right _ hmappedLength)
 
-def polynomialTreeGrowthStackStorageBound (p q : ℕ) : ℕ :=
+def polynomialRootTraceEntriesBound (p q : ℕ) : ℕ :=
   (p + q + 1) * ((p + q) ^ 2 + 6 * (p + q))
 
 theorem growRootMemoryCallTrace_entries_le {p q : ℕ}
@@ -624,7 +624,7 @@ theorem growRootMemoryCallTrace_entries_le {p q : ℕ}
     (hroot : leftMate matching root = none) :
     ((growStepsMemoryCallTrace C threshold (rightVertices p q) (p + q)
       (initializeGrowthTree C root matching).1).map growthStateStorageEntries).sum ≤
-        polynomialTreeGrowthStackStorageBound p q := by
+        polynomialRootTraceEntriesBound p q := by
   have hinvariant := initializeGrowthTree_invariant root matching hmatching hroot
   rcases growthState_array_lengths_of_invariant hinvariant with
     ⟨hleft, hright, hreachLeft, hreachRight, hpath, hbest⟩
@@ -633,7 +633,7 @@ theorem growRootMemoryCallTrace_entries_le {p q : ℕ}
     (rightVertices p q) (p + q) (initializeGrowthTree C root matching).1 rfl
     ⟨hleft, hright, hreachLeft, hreachRight, hpath, hbest⟩ hpathSize hpaths
     (initializeGrowthTree_bestCosts C root matching)
-  simpa [polynomialTreeGrowthStackStorageBound] using htrace
+  simpa [polynomialRootTraceEntriesBound] using htrace
 
 /-- The result and the recursive `growSteps` input states visited by `augmentAll`.
 The first projection follows the same root skip, growth result, and recursive matching
@@ -878,42 +878,7 @@ theorem polynomialTreeGrowthMemoryTrace_entries_le {p q : ℕ}
     simp [leftVertices]
   simpa [hleft] using htrace
 
-/-- Sizes for temporary forms storage. Four copies of each source length cover the
-input, partially constructed result, pending frames, and compiled reverse buffer.
-The source lengths are those of grades, branches, differences, and raw forms. -/
-def polynomialFormsConstructionStorageEntries (I : Stored.Input) : ℕ :=
-  let n := polynomialInputSize I
-  4 * (polynomialRawForms I).length + 4 * n + 4 * (2 * n) + 4 * (8 * n ^ 2)
-
-/-- An envelope for transient barcode storage on one side. In the cancellation loop
-each pending step can retain matrix and column versions, with the depth bounded by
-the pivot-height fuel. Prefix reduction retains the column index and owner data while
-returning the reduced prefix. The linear and square terms cover the ranges, event
-and output lists, and insertion frames. -/
-private def barcodeConstructionStorageEntries (m : ℕ) : ℕ :=
-  (m + 1) * (4 * m ^ 2 + 12 * m + 8)
-
-/-- Temporary candidate storage from the two barcode dimensions and the two
-diagram sizes. The square term counts temporary filter and array copies, essential
-sorting and pairing frames, and the finite matching's vertex lists and root frames. -/
-def polynomialCandidateConstructionStorageEntries (I : Stored.Input) (z : Stored.Point) : ℕ :=
-  let D := polynomialCountedStoredDiagram I.1 z
-  let E := polynomialCountedStoredDiagram I.2 z
-  let d := D.finiteBars.length + D.essentialBirths.length +
-    E.finiteBars.length + E.essentialBirths.length
-  barcodeConstructionStorageEntries (I.1.g + I.1.r) +
-    barcodeConstructionStorageEntries (I.2.g + I.2.r) + 8 * (d + 1) ^ 2
-
-/-- A reached tree state plus a conservative allowance for the arrays and path lists held
-while its best-edge update and path flip run. The allowance has room for the old and new
-matching arrays, the best-array fold, and the path-reversal/transfer frames. -/
-def polynomialGrowthCallStorageEntries {p q : ℕ} {κ : Type*}
-    (tree : GrowthState p q κ) : ℕ :=
-  growthStateStorageEntries tree + (16 * (p + q) ^ 2 + 32 * (p + q))
-
-/-- The weighted state-entry sum for all recursive growth calls reached by one actual
-candidate's `augmentAll` recursion. The list is ghost accounting data; `augmentAll` itself
-keeps streaming its root fold. -/
+/-- The `growSteps` call inputs reached by the candidate matcher, recorded for proofs. -/
 def polynomialCandidateGrowthMemoryTrace (I : Stored.Input) (z : Stored.Point) :
     List (GrowthState (polynomialCountedStoredDiagram I.1 z).offDiagonalBars.length
       (polynomialCountedStoredDiagram I.2 z).offDiagonalBars.length ℚ) :=
@@ -947,48 +912,14 @@ theorem polynomialCandidateGrowthMemoryTrace_state (I : Stored.Input) (z : Store
     (leftVertices p q) emptyMatching (by simp [polynomialMatchingArrayLengths, emptyMatching])
     state h
 
+/-- Sum the array and path lengths of the recorded growth-call inputs. -/
 def polynomialCandidateGrowthMemoryTraceEntries (I : Stored.Input) (z : Stored.Point) : ℕ :=
-  (polynomialCandidateGrowthMemoryTrace I z).map
-    (polynomialGrowthCallStorageEntries
-      (p := (polynomialCountedStoredDiagram I.1 z).offDiagonalBars.length)
-      (q := (polynomialCountedStoredDiagram I.2 z).offDiagonalBars.length)) |>.sum
+  ((polynomialCandidateGrowthMemoryTrace I z).map growthStateStorageEntries).sum
 
-private theorem list_sum_map_add {α : Type*} (xs : List α) (f g : α → ℕ) :
-    (xs.map (fun x => f x + g x)).sum = (xs.map f).sum + (xs.map g).sum := by
-  induction xs with
-  | nil => simp
-  | cons x xs ih =>
-      simp only [List.map_cons, List.sum_cons]
-      rw [ih]
-      omega
-
-private theorem list_sum_map_const {α : Type*} (xs : List α) (c : ℕ) :
-    (xs.map fun _ => c).sum = xs.length * c := by
-  induction xs with
-  | nil => simp
-  | cons x xs ih =>
-      simp only [List.map_cons, List.sum_cons, List.length_cons]
-      rw [ih]
-      rw [Nat.add_mul]
-      simp only [one_mul]
-      omega
-
-private theorem growthCallStorageEntries_map_sum {p q : ℕ}
-    (xs : List (GrowthState p q ℚ)) :
-    (xs.map (polynomialGrowthCallStorageEntries (p := p) (q := q))).sum =
-      (xs.map growthStateStorageEntries).sum +
-        xs.length * (16 * (p + q) ^ 2 + 32 * (p + q)) := by
-  change (xs.map (fun tree => growthStateStorageEntries tree +
-    (16 * (p + q) ^ 2 + 32 * (p + q)))).sum = _
-  rw [list_sum_map_add xs growthStateStorageEntries
-    (fun _ => 16 * (p + q) ^ 2 + 32 * (p + q))]
-  rw [list_sum_map_const]
-
-/-- The actual threshold-free matching trace for one polynomial candidate has a quartic
-entry envelope, including intermediate storage within each reached growth step. -/
+/-- The sum of named storage lengths over the candidate's recorded growth-call inputs. -/
 theorem polynomialCandidateGrowthMemoryTrace_entries_le (I : Stored.Input) (z : Stored.Point) :
     polynomialCandidateGrowthMemoryTraceEntries I z ≤
-      512 * (polynomialInputSize I + 1) ^ 4 := by
+      64 * (polynomialInputSize I + 1) ^ 4 := by
   let D := polynomialCountedStoredDiagram I.1 z
   let E := polynomialCountedStoredDiagram I.2 z
   let p := D.offDiagonalBars.length
@@ -1022,13 +953,6 @@ theorem polynomialCandidateGrowthMemoryTrace_entries_le (I : Stored.Input) (z : 
   have htree := polynomialTreeGrowthMemoryTrace_entries_le
     (polynomialFiniteCostTableArray D E)
   let trace := polynomialCandidateGrowthMemoryTrace I z
-  have htraceLen : trace.length ≤ (p + q) * (p + q + 1) := by
-    have h := polynomialAugmentAllMemoryRun_trace_length_le
-      (polynomialFiniteCostTableArray D E) none (leftVertices p q) (rightVertices p q)
-      (leftVertices p q) (emptyMatching (p := p) (q := q))
-    have hleftLen : (leftVertices p q).length = p + q := by
-      simp [leftVertices]
-    simpa [trace, polynomialCandidateGrowthMemoryTrace, D, E, p, q, hleftLen] using h
   have hscale₁ : p + q + 1 ≤ 2 * (n + 1) := by omega
   have hscale₂ : (p + q) ^ 2 + 6 * (p + q) ≤ 8 * (n + 1) ^ 2 := by
     nlinarith [Nat.zero_le (p + q), Nat.zero_le ((p + q) ^ 2), Nat.zero_le n]
@@ -1049,78 +973,46 @@ theorem polynomialCandidateGrowthMemoryTrace_entries_le (I : Stored.Input) (z : 
       ((trace.map growthStateStorageEntries).sum) ≤
         (p + q) * (p + q + 1) * ((p + q) ^ 2 + 6 * (p + q)) := by
     simpa [trace, polynomialCandidateGrowthMemoryTrace, D, E, p, q] using htree
-  have htraceDecomp : polynomialCandidateGrowthMemoryTraceEntries I z =
-      (trace.map growthStateStorageEntries).sum +
-        trace.length * (16 * (p + q) ^ 2 + 32 * (p + q)) := by
-    simpa [polynomialCandidateGrowthMemoryTraceEntries, trace, D, E, p, q] using
-      growthCallStorageEntries_map_sum
-        (p := D.offDiagonalBars.length) (q := E.offDiagonalBars.length)
-        (polynomialCandidateGrowthMemoryTrace I z)
-  have hstates := hsum.trans (hproduct.trans hbound)
-  have htraceLen' : trace.length ≤ 4 * (n + 1) ^ 2 := by
-    have hfirst : p + q ≤ 2 * (n + 1) := by omega
-    have hsecond : p + q + 1 ≤ 2 * (n + 1) := by omega
-    calc
-      trace.length ≤ (p + q) * (p + q + 1) := htraceLen
-      _ ≤ 4 * (n + 1) ^ 2 := by
-        calc
-          (p + q) * (p + q + 1) ≤ (2 * (n + 1)) * (2 * (n + 1)) :=
-            Nat.mul_le_mul hfirst hsecond
-          _ = 4 * (n + 1) ^ 2 := by ring
-  have hperTrace : 16 * (p + q) ^ 2 + 32 * (p + q) ≤
-      64 * (n + 1) ^ 2 := by
-    have hsquare' : (p + q) ^ 2 ≤ (2 * n) ^ 2 := Nat.pow_le_pow_left hs 2
-    have hsquare : (p + q) ^ 2 ≤ 4 * n ^ 2 := by
-      calc
-        (p + q) ^ 2 ≤ (2 * n) ^ 2 := hsquare'
-        _ = 4 * n ^ 2 := by ring
-    nlinarith [hsquare, hs, Nat.zero_le n]
-  have hoverhead : trace.length * (16 * (p + q) ^ 2 + 32 * (p + q)) ≤
-      256 * (n + 1) ^ 4 := by
-    calc
-      _ ≤ (4 * (n + 1) ^ 2) * (64 * (n + 1) ^ 2) :=
-        Nat.mul_le_mul htraceLen' hperTrace
-      _ = 256 * (n + 1) ^ 4 := by ring
-  rw [htraceDecomp]
-  nlinarith [hstates, hoverhead]
+  exact hsum.trans (hproduct.trans hbound)
 
-theorem polynomialTreeGrowthStackStorageBound_le (p q n : ℕ)
+theorem polynomialRootTraceEntriesBound_le (p q n : ℕ)
     (hpq : p + q ≤ 2 * n) :
-    polynomialTreeGrowthStackStorageBound p q ≤ 16 * (n + 1) ^ 3 := by
+    polynomialRootTraceEntriesBound p q ≤ 16 * (n + 1) ^ 3 := by
   have hfirst : p + q + 1 ≤ 2 * (n + 1) := by omega
   have hsecond : (p + q) ^ 2 + 6 * (p + q) ≤ 8 * (n + 1) ^ 2 := by
     nlinarith [Nat.zero_le (p + q), Nat.zero_le ((p + q) ^ 2), Nat.zero_le n]
-  unfold polynomialTreeGrowthStackStorageBound
+  unfold polynomialRootTraceEntriesBound
   calc
     (p + q + 1) * ((p + q) ^ 2 + 6 * (p + q)) ≤
         (2 * (n + 1)) * (8 * (n + 1) ^ 2) :=
       Nat.mul_le_mul hfirst hsecond
     _ = 16 * (n + 1) ^ 3 := by ring
 
-/-- Count both the raw form list and its normalized copy, the nested pair-fold frames,
-the counted barcode storage, the two matrix inputs, the off-diagonal cost arrays, the
-growth-call stack envelope, and the matching tables. -/
-def polynomialRunWorkingSetEntries (I : Stored.Input) (z : Stored.Point) : ℕ :=
-  let leftDiagram := polynomialCountedStoredDiagram I.1 z
-  let rightDiagram := polynomialCountedStoredDiagram I.2 z
-  let forms := (polynomialFormsCounted I).1.2
-  (polynomialRawForms I).length + forms.length + polynomialPairFoldFrameBound forms +
-    polynomialRectColumnsStorageEntries I.1.coeff +
-    polynomialRectColumnsStorageEntries I.2.coeff +
-    polynomialCountedBarcodeStorageEntries (storeRectColumns I.1.coeff)
-      (fun j => max (z.1 * I.1.gen j 0) ((1 - z.1) * I.1.gen j 1 - z.2))
-      (fun i => max (z.1 * I.1.rel i 0) ((1 - z.1) * I.1.rel i 1 - z.2)) +
-    polynomialCountedBarcodeStorageEntries (storeRectColumns I.2.coeff)
-      (fun j => max (z.1 * I.2.gen j 0) ((1 - z.1) * I.2.gen j 1 - z.2))
-      (fun i => max (z.1 * I.2.rel i 0) ((1 - z.1) * I.2.rel i 1 - z.2)) +
-    leftDiagram.offDiagonalBars.toArray.size + rightDiagram.offDiagonalBars.toArray.size +
-    polynomialFormsConstructionStorageEntries I +
-    polynomialCandidateConstructionStorageEntries I z +
-    polynomialCandidateGrowthMemoryTraceEntries I z +
-    polynomialMatchingStorageEntries leftDiagram rightDiagram
+/-- The named lengths of the forms, input matrices, barcode structures, cost arrays,
+and returned partner table at one candidate. -/
+def polynomialRunStoredLengths (I : Stored.Input) (z : Stored.Point) : List ℕ :=
+  let D := polynomialCountedStoredDiagram I.1 z
+  let E := polynomialCountedStoredDiagram I.2 z
+  [(polynomialRawForms I).length, (polynomialFormsCounted I).1.2.length,
+    polynomialRectColumnsStorageEntries I.1.coeff,
+    polynomialRectColumnsStorageEntries I.2.coeff,
+    D.offDiagonalBars.toArray.size, E.offDiagonalBars.toArray.size,
+    (treeGrowthCounted (polynomialFiniteCostTableArray D E) none).1.partner.size] ++
+  polynomialCountedBarcodeStorageLengths (storeRectColumns I.1.coeff)
+    (fun j => max (z.1 * I.1.gen j 0) ((1 - z.1) * I.1.gen j 1 - z.2))
+    (fun i => max (z.1 * I.1.rel i 0) ((1 - z.1) * I.1.rel i 1 - z.2)) ++
+  polynomialCountedBarcodeStorageLengths (storeRectColumns I.2.coeff)
+    (fun j => max (z.1 * I.2.gen j 0) ((1 - z.1) * I.2.gen j 1 - z.2))
+    (fun i => max (z.1 * I.2.rel i 0) ((1 - z.1) * I.2.rel i 1 - z.2))
 
+def polynomialRunWorkingSetEntries (I : Stored.Input) (z : Stored.Point) : ℕ :=
+  (polynomialRunStoredLengths I z).sum + polynomialCandidateGrowthMemoryTraceEntries I z
+
+/-- The quartic bound sums the named forms, matrix, barcode, cost-array and partner-table
+lengths and the arrays and paths of reached growth-call inputs, excluding buffers internal
+to list primitives, intermediate versions inside one step, and recursion frames. -/
 theorem polynomialRunWorkingSetEntries_le (I : Stored.Input) (z : Stored.Point) :
-    polynomialRunWorkingSetEntries I z ≤ 8192 * (polynomialInputSize I + 1) ^ 4 := by
+    polynomialRunWorkingSetEntries I z ≤ 4096 * (polynomialInputSize I + 1) ^ 4 := by
   let n := polynomialInputSize I
   let D := polynomialCountedStoredDiagram I.1 z
   let E := polynomialCountedStoredDiagram I.2 z
@@ -1130,12 +1022,6 @@ theorem polynomialRunWorkingSetEntries_le (I : Stored.Input) (z : Stored.Point) 
       Nat.zero_le (n ^ 4)]
   have hforms : (polynomialFormsCounted I).1.2.length ≤ 1024 * (n + 1) ^ 4 := by
     simpa [n] using polynomialFormsStorage_length I
-  have hframes := polynomialPairFold_pending_frames_le
-    (polynomialFormsCounted I).1.2
-  have hframes' : polynomialPairFoldFrameBound (polynomialFormsCounted I).1.2 ≤
-      1024 * (n + 1) ^ 4 + 1 := by
-    have h := hframes
-    omega
   have hmatrix : polynomialRectColumnsStorageEntries I.1.coeff +
       polynomialRectColumnsStorageEntries I.2.coeff ≤ n ^ 2 + n := by
     rw [polynomialRectColumnsStorageEntries_eq, polynomialRectColumnsStorageEntries_eq]
@@ -1200,52 +1086,18 @@ theorem polynomialRunWorkingSetEntries_le (I : Stored.Input) (z : Stored.Point) 
       dsimp [n, polynomialInputSize] at hfinite ⊢
       omega
     exact (Nat.add_le_add hp hq).trans hfinite'
-  have htree : polynomialCandidateGrowthMemoryTraceEntries I z ≤
-      512 * (n + 1) ^ 4 := polynomialCandidateGrowthMemoryTrace_entries_le I z
-  have hformScratch : polynomialFormsConstructionStorageEntries I ≤
-      512 * (n + 1) ^ 4 := by
-    unfold polynomialFormsConstructionStorageEntries
-    rw [polynomialRawForms_length]
-    change 4 * (64 * n ^ 4 + n + 6) + 4 * n + 4 * (2 * n) + 4 * (8 * n ^ 2) ≤ _
-    nlinarith [Nat.zero_le n, Nat.zero_le (n ^ 2), Nat.zero_le (n ^ 3),
-      Nat.zero_le (n ^ 4)]
-  have hcandidateScratch : polynomialCandidateConstructionStorageEntries I z ≤
-      128 * (n + 1) ^ 4 := by
-    let a := I.1.g + I.1.r
-    let b := I.2.g + I.2.r
-    let d := D.finiteBars.length + D.essentialBirths.length +
-      E.finiteBars.length + E.essentialBirths.length
-    have ha : a ≤ n := by dsimp [a, n, polynomialInputSize]; omega
-    have hb : b ≤ n := by dsimp [b, n, polynomialInputSize]; omega
-    have hleft := polynomialCountedBarcodeOutput_size (storeRectColumns I.1.coeff)
-      (fun j => max (z.1 * I.1.gen j 0) ((1 - z.1) * I.1.gen j 1 - z.2))
-      (fun i => max (z.1 * I.1.rel i 0) ((1 - z.1) * I.1.rel i 1 - z.2))
-    have hright := polynomialCountedBarcodeOutput_size (storeRectColumns I.2.coeff)
-      (fun j => max (z.1 * I.2.gen j 0) ((1 - z.1) * I.2.gen j 1 - z.2))
-      (fun i => max (z.1 * I.2.rel i 0) ((1 - z.1) * I.2.rel i 1 - z.2))
-    have hd : d ≤ 2 * n := by
-      dsimp [d, D, E, polynomialCountedStoredDiagram, n, polynomialInputSize]
-      omega
-    have mono {m : ℕ} (hm : m ≤ n) :
-        barcodeConstructionStorageEntries m ≤ barcodeConstructionStorageEntries n := by
-      unfold barcodeConstructionStorageEntries
-      have hsq := Nat.pow_le_pow_left hm 2
-      exact Nat.mul_le_mul (by omega) (by omega)
-    have hsq := Nat.pow_le_pow_left (show d + 1 ≤ 2 * n + 1 by omega) 2
-    change barcodeConstructionStorageEntries a + barcodeConstructionStorageEntries b +
-      8 * (d + 1) ^ 2 ≤ _
-    have hma := mono ha
-    have hmb := mono hb
-    unfold barcodeConstructionStorageEntries at hma hmb
-    unfold barcodeConstructionStorageEntries
-    nlinarith [Nat.zero_le n, Nat.zero_le (n ^ 2), Nat.zero_le (n ^ 3),
-      Nat.zero_le (n ^ 4)]
-  have hmatch : polynomialMatchingStorageEntries D E ≤ 4 * n := by
-    simpa [D, E, n] using polynomialCandidateMatchingTables_length I z
+  have hpartner :
+      (treeGrowthCounted (polynomialFiniteCostTableArray D E) none).1.partner.size ≤
+        2 * n :=
+    (polynomialTreeGrowthPartner_length (polynomialFiniteCostTableArray D E)).le.trans hpq
+  have htree : polynomialCandidateGrowthMemoryTraceEntries I z ≤ 64 * (n + 1) ^ 4 :=
+    polynomialCandidateGrowthMemoryTrace_entries_le I z
   have htotal : polynomialRunWorkingSetEntries I z ≤
-      4224 * (n + 1) ^ 4 + 1 + 7 * n ^ 2 + 28 * n := by
-    dsimp only [polynomialRunWorkingSetEntries]
-    dsimp only [D, E] at harrays hmatch
+      2112 * (n + 1) ^ 4 + 3 * n ^ 2 + 14 * n := by
+    simp only [polynomialRunWorkingSetEntries, polynomialRunStoredLengths, List.sum_append,
+      List.sum_cons, List.sum_nil, Nat.add_zero]
+    unfold polynomialCountedBarcodeStorageEntries at hbarcode
+    dsimp only [D, E] at harrays hpartner
     omega
   have hN : 1 ≤ n + 1 := by omega
   have hN3 : (n + 1) ^ 3 ≤ (n + 1) ^ 4 := by
@@ -1256,34 +1108,41 @@ theorem polynomialRunWorkingSetEntries_le (I : Stored.Input) (z : Stored.Point) 
   nlinarith only [htotal, hN3, Nat.zero_le n, Nat.zero_le (n ^ 2),
     Nat.zero_le ((n + 1) ^ 4)]
 
+private theorem length_le_sum_of_mem {x : ℕ} {xs : List ℕ} (hx : x ∈ xs) : x ≤ xs.sum := by
+  induction xs with
+  | nil => simp at hx
+  | cons a xs ih =>
+    rcases List.mem_cons.mp hx with rfl | hx
+    · simp
+    · exact (ih hx).trans (by simp)
+
+/-- Every listed length is a summand of the working-set expression. -/
+theorem polynomialRunStoredLength_le (I : Stored.Input) (z : Stored.Point) {k : ℕ}
+    (h : k ∈ polynomialRunStoredLengths I z) :
+    k ≤ polynomialRunWorkingSetEntries I z :=
+  (length_le_sum_of_mem h).trans (Nat.le_add_right _ _)
+
 /-- Each reached growth call's arrays and paths occur in the candidate working-set sum. -/
 theorem polynomialReachedGrowthStorage_le (I : Stored.Input) (z : Stored.Point)
     {state : GrowthState (polynomialCountedStoredDiagram I.1 z).offDiagonalBars.length
       (polynomialCountedStoredDiagram I.2 z).offDiagonalBars.length ℚ}
     (hstate : state ∈ polynomialCandidateGrowthMemoryTrace I z) :
-    polynomialGrowthCallStorageEntries state ≤ polynomialRunWorkingSetEntries I z := by
-  have hmem : polynomialGrowthCallStorageEntries state ∈
-      (polynomialCandidateGrowthMemoryTrace I z).map polynomialGrowthCallStorageEntries :=
+    growthStateStorageEntries state ≤ polynomialRunWorkingSetEntries I z := by
+  have hmem : growthStateStorageEntries state ∈
+      (polynomialCandidateGrowthMemoryTrace I z).map growthStateStorageEntries :=
     List.mem_map.mpr ⟨state, hstate, rfl⟩
-  have aux (x : ℕ) (xs : List ℕ) (hx : x ∈ xs) : x ≤ xs.sum := by
-    induction xs with
-    | nil => simp at hx
-    | cons a xs ih =>
-      rcases List.mem_cons.mp hx with rfl | hx
-      · simp
-      · exact (ih hx).trans (by simp)
-  have hentries : polynomialGrowthCallStorageEntries state ≤
-      polynomialCandidateGrowthMemoryTraceEntries I z := aux _ _ hmem
+  have hentries : growthStateStorageEntries state ≤
+      polynomialCandidateGrowthMemoryTraceEntries I z := length_le_sum_of_mem hmem
   refine hentries.trans ?_
   dsimp only [polynomialRunWorkingSetEntries]
   omega
 
-/-- The working-set bound applies at every accepted pair and every growth call it reaches. -/
+/-- The named arrays and paths at each recorded growth-call input fit the quartic bound. -/
 theorem polynomialReachedGrowthStorage_bound (I : Stored.Input) (z : Stored.Point)
     {state : GrowthState (polynomialCountedStoredDiagram I.1 z).offDiagonalBars.length
       (polynomialCountedStoredDiagram I.2 z).offDiagonalBars.length ℚ}
     (hstate : state ∈ polynomialCandidateGrowthMemoryTrace I z) :
-    polynomialGrowthCallStorageEntries state ≤ 8192 * (polynomialInputSize I + 1) ^ 4 :=
+    growthStateStorageEntries state ≤ 4096 * (polynomialInputSize I + 1) ^ 4 :=
   (polynomialReachedGrowthStorage_le I z hstate).trans (polynomialRunWorkingSetEntries_le I z)
 
 end TDA.Persistence.RationalSliceMatching

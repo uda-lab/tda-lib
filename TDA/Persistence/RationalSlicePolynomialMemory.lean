@@ -403,11 +403,12 @@ theorem initializeGrowthTree_storageEntries_le {p q : ℕ} {κ : Type*}
     (initializeGrowthTree_invariant root matching hmatching hroot)
     (initializeGrowthTree_pathSlotsEmptyWhenUnreached C root matching)
 
-/-- Count the actual vector and list slots materialized by one counted barcode stage.
-The input rectangular columns are counted separately. -/
-def polynomialCountedBarcodeStorageEntries {g r : ℕ} {k : Type*}
+/-- Lengths of the event, block, reduced matrix, owner and pivot vectors, followed by
+the pivot data and barcode output lists of a counted barcode stage. The input rectangular
+columns are counted separately. -/
+def polynomialCountedBarcodeStorageLengths {g r : ℕ} {k : Type*}
     [Field k] [DecidableEq k] (A : RectColumns g r k)
-    (hg : Fin g → ℚ) (hr : Fin r → ℚ) : ℕ :=
+    (hg : Fin g → ℚ) (hr : Fin r → ℚ) : List ℕ :=
   let m := g + r
   let eventResult := countedEventOrder hg hr
   let blockResult := countedBlockTable A eventResult.1
@@ -417,11 +418,17 @@ def polynomialCountedBarcodeStorageEntries {g r : ℕ} {k : Type*}
     (TDA.Persistence.Reduction.Counted.scanColumnPivot reductionResult.1[j]).1
   let dataResult := TDA.Persistence.Reduction.Counted.countedPivotData blockResult.1
   let output := countedBarcodeOutput A hg hr
-  eventResult.1.size + blockResult.1.size +
-    (∑ j : Fin m, (blockResult.1.get j).size) +
-    reductionResult.1.size + (∑ j : Fin m, (reductionResult.1.get j).size) +
-    initialOwner.size + pivots.size + dataResult.1.1.length + dataResult.1.2.length +
-    output.1.1.length + output.1.2.length
+  [eventResult.1.size, blockResult.1.size,
+    ∑ j : Fin m, (blockResult.1.get j).size,
+    reductionResult.1.size, ∑ j : Fin m, (reductionResult.1.get j).size,
+    initialOwner.size, pivots.size, dataResult.1.1.length, dataResult.1.2.length,
+    output.1.1.length, output.1.2.length]
+
+/-- The sum of the named barcode storage lengths. -/
+def polynomialCountedBarcodeStorageEntries {g r : ℕ} {k : Type*}
+    [Field k] [DecidableEq k] (A : RectColumns g r k)
+    (hg : Fin g → ℚ) (hr : Fin r → ℚ) : ℕ :=
+  (polynomialCountedBarcodeStorageLengths A hg hr).sum
 
 /-- One counted barcode stage's concrete stored vectors and lists fit the closed square
 envelope obtained from their exact lengths. -/
@@ -474,191 +481,12 @@ theorem polynomialCountedBarcodeStorageEntries_le {g r : ℕ} {k : Type*}
     omega
   have hdata : dataResult.1.1.length + dataResult.1.2.length ≤ 2 * m := by
     omega
-  unfold polynomialCountedBarcodeStorageEntries
-  change eventResult.1.size + blockResult.1.size +
-      (∑ j : Fin m, (blockResult.1.get j).size) +
-      reductionResult.1.size + (∑ j : Fin m, (reductionResult.1.get j).size) +
-      initialOwner.size + pivots.size + dataResult.1.1.length + dataResult.1.2.length +
-      output.1.1.length + output.1.2.length ≤ 2 * m ^ 2 + 9 * m
+  change [eventResult.1.size, blockResult.1.size,
+    ∑ j : Fin m, (blockResult.1.get j).size,
+    reductionResult.1.size, ∑ j : Fin m, (reductionResult.1.get j).size,
+    initialOwner.size, pivots.size, dataResult.1.1.length, dataResult.1.2.length,
+    output.1.1.length, output.1.2.length].sum ≤ 2 * m ^ 2 + 9 * m
+  simp only [List.sum_cons, List.sum_nil]
   omega
-
-/-- A source-level recurrence for pending inner `foldPairsFirst` frames. -/
-def polynomialPairFoldFirstFrameBound {α : Type*} : List α → ℕ
-  | [] => 1
-  | _ :: rest => 1 + polynomialPairFoldFirstFrameBound rest
-
-/-- A source-level recurrence for pending `foldPairs` frames. At each outer form, the
-definition first calls `foldPairsFirst` on the tail, then calls `foldPairs` on that tail. -/
-def polynomialPairFoldFrameBound {α : Type*} : List α → ℕ
-  | [] => 1
-  | _ :: rest =>
-      max (1 + polynomialPairFoldFirstFrameBound rest)
-        (1 + polynomialPairFoldFrameBound rest)
-
-private theorem polynomialPairFoldFirstFrameBound_eq {α : Type*} (forms : List α) :
-    polynomialPairFoldFirstFrameBound forms = forms.length + 1 := by
-  induction forms with
-  | nil => rfl
-  | cons _ rest ih =>
-      simp only [polynomialPairFoldFirstFrameBound, List.length_cons]
-      omega
-
-/-- In the `foldPairs`/`foldPairsFirst` call shape, outer pending frames plus the
-current inner tail are bounded by one plus the number of input forms. -/
-theorem polynomialPairFold_pending_frames_le {α : Type*} (forms : List α) :
-    polynomialPairFoldFrameBound forms ≤ forms.length + 1 := by
-  induction forms with
-  | nil => rfl
-  | cons _ rest ih =>
-      simp only [polynomialPairFoldFrameBound, List.length_cons]
-      apply Nat.max_le.mpr
-      constructor
-      · rw [polynomialPairFoldFirstFrameBound_eq]
-        omega
-      · omega
-
-/-- Count the concrete form list, rectangular vectors, counted barcode values, bar arrays,
-growth-state arrays and paths, matching tables, and pending pair-fold frames. The tree-growth
-result reuses `matching.left`, already included in the growth-state count. -/
-def polynomialWorkingSetEntries (I : Stored.Input) (z : Stored.Point)
-    (tree : GrowthState
-      (polynomialCountedStoredDiagram I.1 z).offDiagonalBars.length
-      (polynomialCountedStoredDiagram I.2 z).offDiagonalBars.length ℚ) : ℕ :=
-  let leftDiagram := polynomialCountedStoredDiagram I.1 z
-  let rightDiagram := polynomialCountedStoredDiagram I.2 z
-  let forms := (polynomialFormsCounted I).1.2
-  forms.length + polynomialPairFoldFrameBound forms +
-    polynomialRectColumnsStorageEntries I.1.coeff +
-    polynomialRectColumnsStorageEntries I.2.coeff +
-    polynomialCountedBarcodeStorageEntries (storeRectColumns I.1.coeff)
-      (fun j => max (z.1 * I.1.gen j 0) ((1 - z.1) * I.1.gen j 1 - z.2))
-      (fun i => max (z.1 * I.1.rel i 0) ((1 - z.1) * I.1.rel i 1 - z.2)) +
-    polynomialCountedBarcodeStorageEntries (storeRectColumns I.2.coeff)
-      (fun j => max (z.1 * I.2.gen j 0) ((1 - z.1) * I.2.gen j 1 - z.2))
-      (fun i => max (z.1 * I.2.rel i 0) ((1 - z.1) * I.2.rel i 1 - z.2)) +
-    leftDiagram.offDiagonalBars.toArray.size + rightDiagram.offDiagonalBars.toArray.size +
-    growthStateStorageEntries tree + polynomialMatchingStorageEntries leftDiagram rightDiagram
-
-/-- The concrete source-level working-set count is bounded by an explicit quartic in
-the stored input size, for invariant tree states with empty unreached path slots. -/
-theorem polynomialWorkingSetEntries_le (I : Stored.Input) (z : Stored.Point)
-    (tree : GrowthState
-      (polynomialCountedStoredDiagram I.1 z).offDiagonalBars.length
-      (polynomialCountedStoredDiagram I.2 z).offDiagonalBars.length ℚ)
-    {bound : WithBot ℚ}
-    (hInv : GrowthInvariant
-      (polynomialFiniteCostTableArray (polynomialCountedStoredDiagram I.1 z)
-        (polynomialCountedStoredDiagram I.2 z)) bound tree)
-    (hEmpty : growthStatePathSlotsEmptyWhenUnreached tree) :
-    polynomialWorkingSetEntries I z tree ≤
-      4096 * (polynomialInputSize I + 1) ^ 4 := by
-  let n := polynomialInputSize I
-  let D := polynomialCountedStoredDiagram I.1 z
-  let E := polynomialCountedStoredDiagram I.2 z
-  let p := D.offDiagonalBars.length
-  let q := E.offDiagonalBars.length
-  have hforms := polynomialFormsStorage_length I
-  have hmatrix :
-      polynomialRectColumnsStorageEntries I.1.coeff +
-          polynomialRectColumnsStorageEntries I.2.coeff ≤ n ^ 2 + n := by
-    rw [polynomialRectColumnsStorageEntries_eq, polynomialRectColumnsStorageEntries_eq]
-    have hMatrix := polynomialMatrixEntries_le I
-    have hGenerators : I.1.g + I.2.g ≤ n := by
-      dsimp [n, polynomialInputSize]
-      omega
-    dsimp [polynomialMatrixEntries] at hMatrix
-    dsimp [n]
-    omega
-  have hbarcode :
-      polynomialCountedBarcodeStorageEntries (storeRectColumns I.1.coeff)
-          (fun j => max (z.1 * I.1.gen j 0) ((1 - z.1) * I.1.gen j 1 - z.2))
-          (fun i => max (z.1 * I.1.rel i 0) ((1 - z.1) * I.1.rel i 1 - z.2)) +
-        polynomialCountedBarcodeStorageEntries (storeRectColumns I.2.coeff)
-          (fun j => max (z.1 * I.2.gen j 0) ((1 - z.1) * I.2.gen j 1 - z.2))
-          (fun i => max (z.1 * I.2.rel i 0) ((1 - z.1) * I.2.rel i 1 - z.2)) ≤
-      2 * n ^ 2 + 9 * n := by
-    have hleft := polynomialCountedBarcodeStorageEntries_le
-      (storeRectColumns I.1.coeff)
-      (fun j => max (z.1 * I.1.gen j 0) ((1 - z.1) * I.1.gen j 1 - z.2))
-      (fun i => max (z.1 * I.1.rel i 0) ((1 - z.1) * I.1.rel i 1 - z.2))
-    have hright := polynomialCountedBarcodeStorageEntries_le
-      (storeRectColumns I.2.coeff)
-      (fun j => max (z.1 * I.2.gen j 0) ((1 - z.1) * I.2.gen j 1 - z.2))
-      (fun i => max (z.1 * I.2.rel i 0) ((1 - z.1) * I.2.rel i 1 - z.2))
-    dsimp [n, polynomialInputSize] at *
-    nlinarith [Nat.zero_le ((I.1.g + I.1.r) * (I.2.g + I.2.r))]
-  have hp : p ≤ D.finiteBars.length := by
-    dsimp [p, D, RationalBottleneck.RationalDiagram.offDiagonalBars]
-    exact List.length_filter_le _ _
-  have hq : q ≤ E.finiteBars.length := by
-    dsimp [q, E, RationalBottleneck.RationalDiagram.offDiagonalBars]
-    exact List.length_filter_le _ _
-  have hleftOutput : D.finiteBars.length ≤ 2 * (I.1.g + I.1.r) := by
-    have h := polynomialCountedBarcodeOutput_size (storeRectColumns I.1.coeff)
-      (fun j => max (z.1 * I.1.gen j 0) ((1 - z.1) * I.1.gen j 1 - z.2))
-      (fun i => max (z.1 * I.1.rel i 0) ((1 - z.1) * I.1.rel i 1 - z.2))
-    have h' : D.finiteBars.length + D.essentialBirths.length ≤
-        2 * (I.1.g + I.1.r) := by
-      simpa [D, polynomialCountedStoredDiagram] using h
-    omega
-  have hrightOutput : E.finiteBars.length ≤ 2 * (I.2.g + I.2.r) := by
-    have h := polynomialCountedBarcodeOutput_size (storeRectColumns I.2.coeff)
-      (fun j => max (z.1 * I.2.gen j 0) ((1 - z.1) * I.2.gen j 1 - z.2))
-      (fun i => max (z.1 * I.2.rel i 0) ((1 - z.1) * I.2.rel i 1 - z.2))
-    have h' : E.finiteBars.length + E.essentialBirths.length ≤
-        2 * (I.2.g + I.2.r) := by
-      simpa [E, polynomialCountedStoredDiagram] using h
-    omega
-  have hpq : p + q ≤ 2 * n := by
-    dsimp [n, polynomialInputSize]
-    omega
-  have harrays : D.offDiagonalBars.toArray.size + E.offDiagonalBars.toArray.size ≤
-      2 * n := by
-    rcases polynomialFiniteCostTableArray_storage_lengths D E with ⟨hsizeL, hsizeR⟩
-    have hleftOff : D.offDiagonalBars.length ≤ D.finiteBars.length := by
-      unfold RationalBottleneck.RationalDiagram.offDiagonalBars
-      exact List.length_filter_le _ _
-    have hrightOff : E.offDiagonalBars.length ≤ E.finiteBars.length := by
-      unfold RationalBottleneck.RationalDiagram.offDiagonalBars
-      exact List.length_filter_le _ _
-    rw [hsizeL, hsizeR]
-    dsimp [n, polynomialInputSize]
-    omega
-  have htree := growthStateStorageEntries_le_of_invariant hInv hEmpty
-  have htree' : growthStateStorageEntries tree ≤ 4 * n ^ 2 + 12 * n := by
-    nlinarith [Nat.mul_le_mul hpq hpq]
-  have hmatch : polynomialMatchingStorageEntries D E ≤ 4 * n := by
-    simpa [D, E, n] using polynomialCandidateMatchingTables_length I z
-  have hsmall : 1 + 7 * n ^ 2 + 28 * n ≤ 2048 * (n + 1) ^ 4 := by
-    nlinarith [Nat.zero_le n, Nat.zero_le (n ^ 2), Nat.zero_le (n ^ 3),
-      Nat.zero_le (n ^ 4)]
-  have htotal :
-      (polynomialFormsCounted I).1.2.length +
-          polynomialPairFoldFrameBound (polynomialFormsCounted I).1.2 +
-          polynomialRectColumnsStorageEntries I.1.coeff +
-          polynomialRectColumnsStorageEntries I.2.coeff +
-          polynomialCountedBarcodeStorageEntries (storeRectColumns I.1.coeff)
-            (fun j => max (z.1 * I.1.gen j 0) ((1 - z.1) * I.1.gen j 1 - z.2))
-            (fun i => max (z.1 * I.1.rel i 0) ((1 - z.1) * I.1.rel i 1 - z.2)) +
-          polynomialCountedBarcodeStorageEntries (storeRectColumns I.2.coeff)
-            (fun j => max (z.1 * I.2.gen j 0) ((1 - z.1) * I.2.gen j 1 - z.2))
-            (fun i => max (z.1 * I.2.rel i 0) ((1 - z.1) * I.2.rel i 1 - z.2)) +
-          D.offDiagonalBars.toArray.size + E.offDiagonalBars.toArray.size +
-          growthStateStorageEntries tree + polynomialMatchingStorageEntries D E ≤
-        2048 * (n + 1) ^ 4 + 1 + 7 * n ^ 2 + 28 * n := by
-    have hformsFrames :
-        (polynomialFormsCounted I).1.2.length +
-            polynomialPairFoldFrameBound (polynomialFormsCounted I).1.2 ≤
-          2048 * (n + 1) ^ 4 + 1 := by
-      have hformSize : (polynomialFormsCounted I).1.2.length ≤
-          1024 * (n + 1) ^ 4 := by simpa [n] using hforms
-      have hpending := polynomialPairFold_pending_frames_le
-        (polynomialFormsCounted I).1.2
-      omega
-    nlinarith [hformsFrames, hmatrix, hbarcode, harrays, htree', hmatch, hpq]
-  have htotal' : polynomialWorkingSetEntries I z tree ≤
-      2048 * (n + 1) ^ 4 + 1 + 7 * n ^ 2 + 28 * n := by
-    simpa [polynomialWorkingSetEntries, D, E, n] using htotal
-  nlinarith [htotal', hsmall]
 
 end TDA.Persistence.RationalSliceMatching

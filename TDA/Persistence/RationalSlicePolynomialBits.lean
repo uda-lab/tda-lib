@@ -1,6 +1,6 @@
 import TDA.Persistence.RationalSlicePolynomialStream
 import TDA.Persistence.RationalSlicePolynomialBounds
-import TDA.Persistence.RationalSlicePolynomialMemory
+import TDA.Persistence.RationalSlicePolynomialMemoryRun
 import TDA.Persistence.RationalSliceHeightCosts
 import TDA.Persistence.RationalSliceHeightBits
 import TDA.Persistence.ThresholdBottleneck
@@ -1296,7 +1296,8 @@ theorem polynomialPath_covers_runningComparisonScore (I : Stored.Input)
   left
   exact Or.inr ⟨z, hz, t, hscore, rfl⟩
 
-theorem polynomialRuntimeNatural_log2_le (I : Stored.Input) {k : ℕ}
+/-- Arithmetic transfer from the run's numeric upper bound to a logarithmic bound. -/
+theorem polynomialBoundedNat_log2_le (I : Stored.Input) {k : ℕ}
     (hk : k ≤ 562949953421312 * (polynomialInputSize I + 1) ^ 11) :
     Nat.log2 (k + 1) ≤ 64 + 11 * Nat.log2 (polynomialInputSize I + 2) := by
   let x := polynomialInputSize I + 2
@@ -1353,12 +1354,11 @@ theorem polynomialRuntimeNatural_log2_le (I : Stored.Input) {k : ℕ}
   dsimp [L, logX, x] at hresult ⊢
   omega
 
-/-- Every construction-list length and tail cursor on the forms path has a logarithm
-bounded by the common run envelope. -/
+/-- Logarithmic bound for the raw form list length. -/
 theorem polynomialRawFormsLength_log2_le (I : Stored.Input) :
     Nat.log2 ((polynomialRawForms I).length + 1) ≤
       64 + 11 * Nat.log2 (polynomialInputSize I + 2) := by
-  apply polynomialRuntimeNatural_log2_le I
+  apply polynomialBoundedNat_log2_le I
   let n := polynomialInputSize I
   have hn : 1 ≤ n + 1 := by omega
   have hpow4 : n ^ 4 ≤ (n + 1) ^ 4 := Nat.pow_le_pow_left (by omega) 4
@@ -1393,12 +1393,11 @@ theorem polynomialRawFormsLength_log2_le (I : Stored.Input) :
     _ ≤ 562949953421312 * (polynomialInputSize I + 1) ^ 11 := by
       exact Nat.mul_le_mul_right _ (by norm_num)
 
-/-- The complete unordered-pair tally and every pair-fold suffix position fit the common
-logarithmic runtime envelope. -/
+/-- Logarithmic bound for the complete unordered-pair tally. -/
 theorem polynomialPairCount_log2_le (I : Stored.Input) :
     Nat.log2 (polynomialPairCount I + 1) ≤
       64 + 11 * Nat.log2 (polynomialInputSize I + 2) := by
-  apply polynomialRuntimeNatural_log2_le I
+  apply polynomialBoundedNat_log2_le I
   let n := polynomialInputSize I
   let m := (polynomialRawForms I).length
   have hm : m ≤ 1024 * (n + 1) ^ 4 := by
@@ -1432,13 +1431,12 @@ theorem polynomialPairCount_log2_le (I : Stored.Input) :
       _ ≤ 562949953421312 * (n + 1) ^ 11 := Nat.mul_le_mul_left _ hpow
   exact hpair.trans hbound
 
-/-- Candidate matching dimensions, event indices, and growth fuel are linear in the
-stored input size, so their logarithms use the same run-wide envelope. -/
+/-- Logarithmic bound for the sum of the two off-diagonal list lengths. -/
 theorem polynomialCandidateDimension_log2_le (I : Stored.Input) (z : Stored.Point) :
     Nat.log2 ((polynomialCountedStoredDiagram I.1 z).offDiagonalBars.length +
       (polynomialCountedStoredDiagram I.2 z).offDiagonalBars.length + 1) ≤
       64 + 11 * Nat.log2 (polynomialInputSize I + 2) := by
-  apply polynomialRuntimeNatural_log2_le I
+  apply polynomialBoundedNat_log2_le I
   have hleft := polynomialCountedBarcodeOutput_size (storeRectColumns I.1.coeff)
     (fun j => max (z.1 * I.1.gen j 0) ((1 - z.1) * I.1.gen j 1 - z.2))
     (fun i => max (z.1 * I.1.rel i 0) ((1 - z.1) * I.1.rel i 1 - z.2))
@@ -1502,7 +1500,7 @@ theorem polynomialCandidateBarcodeLengths_log2_le (I : Stored.Input) (z : Stored
       (polynomialCountedStoredDiagram I.2 z).finiteBars.length +
       (polynomialCountedStoredDiagram I.2 z).essentialBirths.length + 1) ≤
       64 + 11 * Nat.log2 (polynomialInputSize I + 2) := by
-  apply polynomialRuntimeNatural_log2_le I
+  apply polynomialBoundedNat_log2_le I
   have hleft := polynomialCountedBarcodeOutput_size (storeRectColumns I.1.coeff)
     (fun j => max (z.1 * I.1.gen j 0) ((1 - z.1) * I.1.gen j 1 - z.2))
     (fun i => max (z.1 * I.1.rel i 0) ((1 - z.1) * I.1.rel i 1 - z.2))
@@ -1523,15 +1521,13 @@ theorem polynomialCandidateBarcodeLengths_log2_le (I : Stored.Input) (z : Stored
   rw [pow_one] at hpow
   omega
 
-theorem polynomialIndexCounter_log2_le (I : Stored.Input) :
+theorem polynomialRunCounter_log2_le (I : Stored.Input) :
     Nat.log2 ((polynomialRunCounted I).2 + 1) ≤
       64 + 11 * Nat.log2 (polynomialInputSize I + 2) := by
-  apply polynomialRuntimeNatural_log2_le I
+  apply polynomialBoundedNat_log2_le I
   exact polynomialRun_count_le I
 
-/-- Every returned forms, pair-fold, and candidate-stage counter is a summand of the
-composed run counter, so every partial counter bounded by one of these stage totals has
-the same logarithmic envelope. -/
+/-- Logarithmic bounds for the three counters summed by the evaluator. -/
 theorem polynomialStageCounters_log2_le (I : Stored.Input) :
     Nat.log2 ((polynomialFormsCounted I).2 + 1) ≤
         64 + 11 * Nat.log2 (polynomialInputSize I + 2) ∧
@@ -1554,33 +1550,66 @@ theorem polynomialStageCounters_log2_le (I : Stored.Input) :
       (polynomialFormsCounted I).1.2).2.2 ≤ (polynomialRunCounted I).2 := by
     rw [hcompose]
     omega
-  exact ⟨polynomialRuntimeNatural_log2_le I (hforms.trans hrun),
-    polynomialRuntimeNatural_log2_le I (hpairs.trans hrun),
-    polynomialRuntimeNatural_log2_le I (hcandidates.trans hrun)⟩
+  exact ⟨polynomialBoundedNat_log2_le I (hforms.trans hrun),
+    polynomialBoundedNat_log2_le I (hpairs.trans hrun),
+    polynomialBoundedNat_log2_le I (hcandidates.trans hrun)⟩
 
 private theorem log2_succ_mono {a b : ℕ} (h : a ≤ b) :
     Nat.log2 (a + 1) ≤ Nat.log2 (b + 1) :=
   Nat.le_of_lt_succ ((Nat.log2_lt (by omega)).mpr
     (Nat.lt_of_le_of_lt (Nat.add_le_add_right h 1) Nat.lt_log2_self))
 
-/-- A counter prefix, form-list cursor, pair tally, or linear stage index uses the common
-natural-size bound. The linear case includes event dimensions and reduction fuel bounded
-by the dimensions, and all matching indices and fuel bounded by the two diagram sizes. -/
-theorem polynomialLiveNatural_log2_le (I : Stored.Input) (k : ℕ)
-    (hk : k ≤ (polynomialRunCounted I).2 ∨
-      k ≤ (polynomialRawForms I).length ∨ k ≤ polynomialPairCount I ∨
-      k ≤ 2 * polynomialInputSize I + 1) :
+/-- Logarithmic bound for the attempt tally returned by the actual pair fold. -/
+theorem polynomialPairAttempts_log2_le (I : Stored.Input) :
+    Nat.log2 ((polynomialPairsCountedWithAttempts I (polynomialFormsCounted I).1.1
+      (polynomialFormsCounted I).1.2).2.2.2 + 1) ≤
+        64 + 11 * Nat.log2 (polynomialInputSize I + 2) := by
+  rw [polynomialPairsCounted_attempt_count_eq, polynomialFormsCounted_forms_eq, List.length_map]
+  exact polynomialPairCount_log2_le I
+
+private theorem workingSet_le_counterEnvelope (I : Stored.Input) (z : Stored.Point) :
+    polynomialRunWorkingSetEntries I z ≤ 562949953421312 * (polynomialInputSize I + 1) ^ 11 := by
+  have hpow : (polynomialInputSize I + 1) ^ 4 ≤ (polynomialInputSize I + 1) ^ 11 :=
+    pow_le_pow_right' (by omega) (by omega)
+  have hb := polynomialRunWorkingSetEntries_le I z
+  omega
+
+/-- Logarithmic bound for each of the named lengths in the candidate's stored structures. -/
+theorem polynomialStoredLength_log2_le (I : Stored.Input) (z : Stored.Point) {k : ℕ}
+    (h : k ∈ polynomialRunStoredLengths I z) :
+    Nat.log2 (k + 1) ≤ 64 + 11 * Nat.log2 (polynomialInputSize I + 2) :=
+  polynomialBoundedNat_log2_le I
+    ((polynomialRunStoredLength_le I z h).trans (workingSet_le_counterEnvelope I z))
+
+/-- Logarithmic bound for the sum of array and path lengths at a reached growth-call input. -/
+theorem polynomialReachedGrowthStorage_log2_le (I : Stored.Input) (z : Stored.Point)
+    {state : GrowthState (polynomialCountedStoredDiagram I.1 z).offDiagonalBars.length
+      (polynomialCountedStoredDiagram I.2 z).offDiagonalBars.length ℚ}
+    (h : state ∈ polynomialCandidateGrowthMemoryTrace I z) :
+    Nat.log2 (growthStateStorageEntries state + 1) ≤
+      64 + 11 * Nat.log2 (polynomialInputSize I + 2) :=
+  polynomialBoundedNat_log2_le I
+    ((polynomialReachedGrowthStorage_le I z h).trans (workingSet_le_counterEnvelope I z))
+
+/-- Logarithmic bound for the six named arrays and each stored path in a recorded state. -/
+theorem polynomialReachedGrowthLength_log2_le (I : Stored.Input) (z : Stored.Point)
+    {state : GrowthState (polynomialCountedStoredDiagram I.1 z).offDiagonalBars.length
+      (polynomialCountedStoredDiagram I.2 z).offDiagonalBars.length ℚ}
+    (hstate : state ∈ polynomialCandidateGrowthMemoryTrace I z) {k : ℕ}
+    (h : k ∈ [state.matching.left.size, state.matching.right.size, state.reachedLeft.size,
+      state.reachedRight.size, state.pathLeft.size, state.best.size] ∨
+      ∃ l, k = (pathAt state l).length) :
     Nat.log2 (k + 1) ≤ 64 + 11 * Nat.log2 (polynomialInputSize I + 2) := by
-  rcases hk with hk | hk | hk | hk
-  · exact (log2_succ_mono hk).trans (polynomialIndexCounter_log2_le I)
-  · exact (log2_succ_mono hk).trans (polynomialRawFormsLength_log2_le I)
-  · exact (log2_succ_mono hk).trans (polynomialPairCount_log2_le I)
-  · apply polynomialRuntimeNatural_log2_le I
-    have hn : 1 ≤ polynomialInputSize I + 1 := by omega
-    have hpow : (polynomialInputSize I + 1) ^ 1 ≤ (polynomialInputSize I + 1) ^ 11 :=
-      pow_le_pow_right' hn (by omega)
-    rw [pow_one] at hpow
-    omega
+  obtain ⟨⟨hlen, hpath⟩, _⟩ := polynomialCandidateGrowthMemoryTrace_state I z state hstate
+  rcases hlen with ⟨h1, h2, h3, h4, h5, h6⟩
+  have hk : k ≤ (polynomialCountedStoredDiagram I.1 z).offDiagonalBars.length +
+      (polynomialCountedStoredDiagram I.2 z).offDiagonalBars.length := by
+    rcases h with h | ⟨l, rfl⟩
+    · simp only [h1, h2, h3, h4, h5, h6, List.mem_cons, List.not_mem_nil, or_false,
+        or_self] at h
+      omega
+    · exact hpath l
+  exact (log2_succ_mono hk).trans (polynomialCandidateDimension_log2_le I z)
 
 /-- The denominator subtraction is covered at a candidate even if both grade lists are empty. -/
 theorem polynomialPath_covers_normalizationOperand (I : Stored.Input)
