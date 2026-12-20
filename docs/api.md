@@ -2231,9 +2231,9 @@ births and essential births and relation labels for finite deaths
 For diagrams with endpoints bounded by `H₀^616`, the direct rational threshold specification
 bounds pair, deletion and essential costs and every listed threshold by `H₀^1234`
 (`rationalThresholdCosts_height_le`, `rationalThresholdList_height_le`). Their chart-normalized
-values have height at most `H₀^1542` (`rationalThresholdNormalizedCosts_height_le`). If the
-selected threshold is finite and the first chart coordinate has height at most `H₀^306`, its
-chart-normalized value has height at most `H₀^1542`
+cost entries have height at most `H₀^1542` when the first chart coordinate has height at most
+`H₀^306` (`rationalThresholdNormalizedCosts_height_le`). If the selected threshold is finite
+under the same first-coordinate bound, its chart-normalized value has height at most `H₀^1542`
 (`rationalThresholdNormalizedValue_height_le`). The numerator and denominator `Nat.log2` of a
 rational with height at most `H₀^c` are each at most `c * (Nat.log2 H₀ + 1)`
 (`rationalHeight_num_den_log2_le`, `rationalSliceHeight_num_den_log2_le`); the slice bounds
