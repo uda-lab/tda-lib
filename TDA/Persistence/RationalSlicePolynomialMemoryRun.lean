@@ -242,7 +242,8 @@ def polynomialGrowthStateArrayLengths {p q : ℕ} (tree : GrowthState p q ℚ) :
   tree.pathLeft.size = p + q ∧
   tree.best.size = p + q
 
-private def polynomialMatchingArrayLengths {p q : ℕ} (matching : MatchingState p q) : Prop :=
+/-- Both mate arrays have a slot for every vertex on their side of the dummy graph. -/
+def polynomialMatchingArrayLengths {p q : ℕ} (matching : MatchingState p q) : Prop :=
   matching.left.size = p + q ∧ matching.right.size = p + q
 
 private theorem matchingSetPair_arrayLengths {p q : ℕ} (matching : MatchingState p q)
