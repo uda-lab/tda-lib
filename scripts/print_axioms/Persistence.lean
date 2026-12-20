@@ -10450,3 +10450,16 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.Reduction.Counted.Examples.twoCancellationFixture_evaluates
 #print axioms TDA.Persistence.Reduction.Counted.Examples.edgeFixtures_evaluate
 #print axioms TDA.Persistence.Reduction.Counted.PresentationBarcode.Examples.sharedRelationFixture_evaluates
+#print axioms TDA.Persistence.RationalSliceMatching.storedBoxBound_height_le
+#print axioms TDA.Persistence.RationalSliceMatching.storedFormsAt_height_le
+#print axioms TDA.Persistence.RationalSliceMatching.storedNormalizeCut_height_le
+#print axioms TDA.Persistence.RationalSliceMatching.storedMeet_height_le
+#print axioms TDA.Persistence.RationalSliceMatching.storedPoints_height_le
+#print axioms TDA.Persistence.RationalSliceMatching.storedChartHeight_height_le
+#print axioms TDA.Persistence.RationalSliceMatching.barcodeOutputStored_finiteEndpoints_mem
+#print axioms TDA.Persistence.RationalSliceMatching.barcodeOutputStored_essentialBirth_mem
+#print axioms TDA.Persistence.RationalSliceMatching.storedDiagram_height_le
+#print axioms TDA.Persistence.RationalSliceMatching.rationalThresholdCosts_height_le
+#print axioms TDA.Persistence.RationalSliceMatching.rationalThresholdNormalizedCosts_height_le
+#print axioms TDA.Persistence.RationalSliceMatching.rationalHeight_num_den_log2_le
+#print axioms TDA.Persistence.RationalSliceMatching.rationalSliceHeight_num_den_log2_le

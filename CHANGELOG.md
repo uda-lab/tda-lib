@@ -60,6 +60,19 @@ cross-version compatibility promise.
   `rationalHeight_add_pow_le`, `rationalHeight_sub_pow_le`,
   `rationalHeight_mul_pow_le` and `rationalHeight_div_pow_le`.
 
+- For rational slice matching, `storedBoxBound_height_le` bounds the stored box bound by
+  `H₀^3` when every grade coordinate has height at most `H₀` and `2 ≤ H₀`.
+  `storedFormsAt_height_le` and `storedNormalizeCut_height_le` bound public cut coefficients
+  by `H₀^19` and `H₀^38`. `storedMeet_height_le` and `storedPoints_height_le` bound candidate
+  point coordinates by `H₀^306`. `storedChartHeight_height_le` bounds chart heights by
+  `H₀^616`, and `barcodeOutputStored_finiteEndpoints_mem`,
+  `barcodeOutputStored_essentialBirth_mem` and `storedDiagram_height_le` cover stored barcode
+  endpoints and essential births. `rationalThresholdCosts_height_le` bounds direct rational
+  threshold costs by `H₀^1234`, and `rationalThresholdNormalizedCosts_height_le` bounds their
+  chart-normalized values by `H₀^1542`. `rationalHeight_num_den_log2_le` and
+  `rationalSliceHeight_num_den_log2_le` give numerator and denominator logarithms at most
+  `c * (Nat.log2 H₀ + 1)` from a height bound `H₀^c`.
+
 - `TDA.Persistence.ThresholdMatching` specifies finite occurrence bottleneck matching. Its
   cost table uses pair costs, occurrence-specific deletion costs and private deletion dummies;
   perfect matchings correspond to partial injections with the same threshold bound. The
