@@ -250,22 +250,19 @@ private theorem extraCut_height_le (H : ℕ) (hH : 2 ≤ H) (B : ℚ)
   · exact ⟨hzero, hone, hB'⟩
   · exact ⟨hzero, hnegOne, hB'⟩
 
-/-- Every coefficient of every stored cut from `formsAt` has height at most `H ^ 19`. -/
-theorem storedFormsAt_height_le
+private theorem formsAt_height_le_of
     (I : Stored.Input) (H : ℕ) (hH : 2 ≤ H)
-    (hI : storedGradeHeightBound I H) :
-    ∀ f ∈ Stored.formsAt (1 + max (Stored.radius I.1) (Stored.radius I.2))
-        (Stored.grades I.1 ++ Stored.grades I.2),
+    (hI : storedGradeHeightBound I H) (s : List (ℚ × ℚ))
+    (hs : ∀ p ∈ s, rationalHeight p.1 ≤ H ∧ rationalHeight p.2 ≤ H) :
+    ∀ f ∈ Stored.formsAt (1 + max (Stored.radius I.1) (Stored.radius I.2)) s,
       rationalCutHeightBound f H 19 := by
   intro f hf
   let B := 1 + max (Stored.radius I.1) (Stored.radius I.2)
-  let s := Stored.grades I.1 ++ Stored.grades I.2
   have hB : rationalHeight B ≤ H ^ 3 := by
     dsimp [B]
     exact storedBoxBound_height_le I H hH hI
-  have hs : ∀ p ∈ s, rationalHeight p.1 ≤ H ∧ rationalHeight p.2 ≤ H := hI
   have hfStored : f ∈ Stored.formsAt B s := by
-    dsimp [B, s]
+    dsimp [B]
     exact hf
   change f ∈ Stored.distinctForms _ at hfStored
   have hraw : f ∈
@@ -282,6 +279,32 @@ theorem storedFormsAt_height_le
         (gradeCut_height_le H hH p (hs p hp).1 (hs p hp).2)
   · exact cuts_height_le H hH s hs f hcuts
 
+/-- Every coefficient of every raw `formsAt` cut from the two grade lists has height at most
+`H ^ 19`. -/
+theorem storedFormsAt_height_le
+    (I : Stored.Input) (H : ℕ) (hH : 2 ≤ H)
+    (hI : storedGradeHeightBound I H) :
+    ∀ f ∈ Stored.formsAt (1 + max (Stored.radius I.1) (Stored.radius I.2))
+        (Stored.grades I.1 ++ Stored.grades I.2),
+      rationalCutHeightBound f H 19 := by
+  exact formsAt_height_le_of I H hH hI (Stored.grades I.1 ++ Stored.grades I.2) hI
+
+/-- Every coefficient of every deduplicated `formsAt` cut used by `Stored.points` has height
+at most `H ^ 19`. -/
+theorem storedFormsAtDedup_height_le
+    (I : Stored.Input) (H : ℕ) (hH : 2 ≤ H)
+    (hI : storedGradeHeightBound I H) :
+    ∀ f ∈ Stored.formsAt (1 + max (Stored.radius I.1) (Stored.radius I.2))
+        (Stored.grades I.1 ++ Stored.grades I.2).dedup,
+      rationalCutHeightBound f H 19 := by
+  let s := Stored.grades I.1 ++ Stored.grades I.2
+  have hs : ∀ p ∈ s.dedup, rationalHeight p.1 ≤ H ∧ rationalHeight p.2 ≤ H := by
+    intro p hp
+    have hpRaw : p ∈ Stored.grades I.1 ++ Stored.grades I.2 := by
+      simpa only [List.mem_dedup] using hp
+    exact hI p hpRaw
+  exact formsAt_height_le_of I H hH hI s.dedup hs
+
 private theorem factor_height_le (H : ℕ) (hH : 2 ≤ H) (a b : ℚ)
     (ha : rationalHeight a ≤ H ^ 19) (hb : rationalHeight b ≤ H ^ 19) :
     rationalHeight (Stored.factor a b) ≤ H ^ 19 := by
@@ -291,8 +314,8 @@ private theorem factor_height_le (H : ℕ) (hH : 2 ≤ H) (a b : ℚ)
     · simpa [Stored.factor, hb0, ha0] using ha
   · simpa [Stored.factor, hb0] using hb
 
-/-- Every coefficient of the normalized form of a stored `formsAt` cut has height at most
-`H ^ 38`. -/
+/-- Every coefficient of the normalized form of every raw `formsAt` cut from the two grade
+lists has height at most `H ^ 38`. -/
 theorem storedNormalizeCut_height_le
     (I : Stored.Input) (H : ℕ) (hH : 2 ≤ H)
     (hI : storedGradeHeightBound I H) :
@@ -301,6 +324,22 @@ theorem storedNormalizeCut_height_le
       rationalCutHeightBound (Stored.normalizeCut f) H 38 := by
   intro f hf
   have hfheight := storedFormsAt_height_le I H hH hI f hf
+  rcases f with ⟨a, b, c⟩
+  have hk := factor_height_le H hH a b hfheight.1 hfheight.2.1
+  exact ⟨rationalHeight_div_pow_le H 19 19 a (Stored.factor a b) hfheight.1 hk,
+    rationalHeight_div_pow_le H 19 19 b (Stored.factor a b) hfheight.2.1 hk,
+    rationalHeight_div_pow_le H 19 19 c (Stored.factor a b) hfheight.2.2 hk⟩
+
+/-- Every coefficient of the normalized form of every deduplicated `formsAt` cut used by
+`Stored.points` has height at most `H ^ 38`. -/
+theorem storedNormalizeCutDedup_height_le
+    (I : Stored.Input) (H : ℕ) (hH : 2 ≤ H)
+    (hI : storedGradeHeightBound I H) :
+    ∀ f ∈ Stored.formsAt (1 + max (Stored.radius I.1) (Stored.radius I.2))
+        (Stored.grades I.1 ++ Stored.grades I.2).dedup,
+      rationalCutHeightBound (Stored.normalizeCut f) H 38 := by
+  intro f hf
+  have hfheight := storedFormsAtDedup_height_le I H hH hI f hf
   rcases f with ⟨a, b, c⟩
   have hk := factor_height_le H hH a b hfheight.1 hfheight.2.1
   exact ⟨rationalHeight_div_pow_le H 19 19 a (Stored.factor a b) hfheight.1 hk,

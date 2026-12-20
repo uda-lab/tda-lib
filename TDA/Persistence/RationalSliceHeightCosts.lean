@@ -1,5 +1,6 @@
 import TDA.Persistence.RationalSliceHeightDiagrams
 import TDA.Persistence.ThresholdMatching.RationalSpecification
+import TDA.Persistence.ThresholdMatching.RationalExactBridge
 
 set_option autoImplicit false
 
@@ -103,16 +104,15 @@ theorem rationalThresholdCosts_height_le
 
 private theorem normalizationDenominator_height_le
     (z : Stored.Point) (H : ℕ) (hH : 2 ≤ H)
-    (hz : rationalPointHeightBound z H 306) :
+    (hz : rationalHeight z.1 ≤ H ^ 306) :
     rationalHeight (max z.1 (1 - z.1)) ≤ H ^ 308 := by
-  rcases hz with ⟨hzp, hzq⟩
   have hone : rationalHeight (1 : ℚ) ≤ H ^ 1 := by
     rw [rationalHeight_one]
     simp only [Nat.pow_one]
     omega
   have hsub : rationalHeight (1 - z.1) ≤ H ^ 308 :=
-    rationalHeight_sub_pow_le H 1 306 hH 1 z.1 hone hzp
-  have hfirst : rationalHeight z.1 ≤ H ^ 308 := hzp.trans (height_pow_mono H hH (by omega))
+    rationalHeight_sub_pow_le H 1 306 hH 1 z.1 hone hz
+  have hfirst : rationalHeight z.1 ≤ H ^ 308 := hz.trans (height_pow_mono H hH (by omega))
   exact (rationalHeight_max_le _ _).trans (Nat.max_le.mpr ⟨hfirst, hsub⟩)
 
 /-- Dividing each direct threshold cost by the chart normalization adds at most 308 to
@@ -121,7 +121,7 @@ theorem rationalThresholdNormalizedCosts_height_le
     (D E : RationalDiagram) (H : ℕ) (hH : 2 ≤ H)
     (hD : rationalDiagramHeightBound D H 616)
     (hE : rationalDiagramHeightBound E H 616) (z : Stored.Point)
-    (hz : rationalPointHeightBound z H 306) :
+    (hz : rationalHeight z.1 ≤ H ^ 306) :
     (∀ i : Fin D.offDiagonalBars.length, ∀ j : Fin E.offDiagonalBars.length,
       rationalHeight
         (((ThresholdMatching.rationalFiniteCostTable D E).pairCost i j) /
@@ -141,5 +141,76 @@ theorem rationalThresholdNormalizedCosts_height_le
     ⟨fun i => rationalHeight_div_pow_le H 1234 308 _ _ (hcost.2.1 i) hden,
       ⟨fun j => rationalHeight_div_pow_le H 1234 308 _ _ (hcost.2.2.1 j) hden,
         fun i j => rationalHeight_div_pow_le H 1234 308 _ _ (hcost.2.2.2 i j) hden⟩⟩⟩
+
+/-- Every member of the direct rational threshold list, including zero, has bounded height. -/
+theorem rationalThresholdList_height_le
+    (D E : RationalDiagram) (H : ℕ) (hH : 2 ≤ H)
+    (hD : rationalDiagramHeightBound D H 616)
+    (hE : rationalDiagramHeightBound E H 616) :
+    ∀ t ∈ ThresholdMatching.rationalThresholdList D E,
+      rationalHeight t ≤ H ^ 1234 := by
+  have hcost := rationalThresholdCosts_height_le D E H hH hD hE
+  intro t ht
+  have ht' : t ∈
+      (ThresholdMatching.rationalFiniteCostTable D E).thresholdList ++
+        (List.finRange D.essentialBirths.length).flatMap fun i =>
+          (List.finRange E.essentialBirths.length).map
+            (ThresholdMatching.rationalEssentialCost D E i) := by
+    unfold ThresholdMatching.rationalThresholdList at ht
+    rw [List.mem_insertionSort] at ht
+    exact ht
+  rcases List.mem_append.mp ht' with hfinite | hessential
+  · have hfinite' : t ∈
+        ([0] ++
+          ((List.finRange D.offDiagonalBars.length).flatMap fun i =>
+            (List.finRange E.offDiagonalBars.length).map
+              fun j => (ThresholdMatching.rationalFiniteCostTable D E).pairCost i j) ++
+          (List.finRange D.offDiagonalBars.length).map
+            (ThresholdMatching.rationalFiniteCostTable D E).leftDeletionCost ++
+          (List.finRange E.offDiagonalBars.length).map
+            (ThresholdMatching.rationalFiniteCostTable D E).rightDeletionCost) := by
+      change t ∈
+        ((([0] ++
+          ((List.finRange D.offDiagonalBars.length).flatMap fun i =>
+            (List.finRange E.offDiagonalBars.length).map
+              fun j => (ThresholdMatching.rationalFiniteCostTable D E).pairCost i j) ++
+          (List.finRange D.offDiagonalBars.length).map
+            (ThresholdMatching.rationalFiniteCostTable D E).leftDeletionCost ++
+          (List.finRange E.offDiagonalBars.length).map
+            (ThresholdMatching.rationalFiniteCostTable D E).rightDeletionCost).insertionSort
+          (· ≤ ·))) at hfinite
+      rw [List.mem_insertionSort] at hfinite
+      exact hfinite
+    rcases List.mem_append.mp hfinite' with hprefix | hright
+    · rcases List.mem_append.mp hprefix with hprefix' | hleft
+      · rcases List.mem_append.mp hprefix' with hzero | hpair
+        · rcases List.mem_cons.mp hzero with hzero | hnil
+          · subst t
+            rw [rationalHeight_zero]
+            exact Nat.one_le_pow 1234 H (by omega)
+          · simp at hnil
+        · rcases List.mem_flatMap.mp hpair with ⟨i, _, hmap⟩
+          rcases List.mem_map.mp hmap with ⟨j, _, rfl⟩
+          exact hcost.1 i j
+      · rcases List.mem_map.mp hleft with ⟨i, _, rfl⟩
+        exact hcost.2.1 i
+    · rcases List.mem_map.mp hright with ⟨j, _, rfl⟩
+      exact hcost.2.2.1 j
+  · rcases List.mem_flatMap.mp hessential with ⟨i, _, hmap⟩
+    rcases List.mem_map.mp hmap with ⟨j, _, rfl⟩
+    exact hcost.2.2.2 i j
+
+/-- A finite selected threshold, normalized by the chart scale, has bounded height. -/
+theorem rationalThresholdNormalizedValue_height_le
+    (D E : RationalDiagram) (H : ℕ) (hH : 2 ≤ H)
+    (hD : rationalDiagramHeightBound D H 616)
+    (hE : rationalDiagramHeightBound E H 616) (z : Stored.Point)
+    (hz : rationalHeight z.1 ≤ H ^ 306) {t : ℚ}
+    (hSelected : ThresholdMatching.leastFeasibleThreshold D E = (t : WithTop ℚ)) :
+    rationalHeight (t / max z.1 (1 - z.1)) ≤ H ^ 1542 := by
+  have hSpec := ThresholdMatching.leastFeasibleThreshold_spec D E hSelected
+  have ht := rationalThresholdList_height_le D E H hH hD hE t hSpec.1
+  have hden := normalizationDenominator_height_le z H hH hz
+  exact rationalHeight_div_pow_le H 1234 308 _ _ ht hden
 
 end TDA.Persistence.RationalSliceMatching

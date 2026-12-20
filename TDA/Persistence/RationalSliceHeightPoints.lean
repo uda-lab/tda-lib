@@ -7,71 +7,6 @@ namespace TDA.Persistence.RationalSliceMatching
 
 open TDA.Persistence
 
-private theorem branches_subset {s t : List Stored.Point}
-    (hst : ∀ p ∈ s, p ∈ t) {f : Stored.Cut} (hf : f ∈ Stored.branches s) :
-    f ∈ Stored.branches t := by
-  have hraw : f ∈ s.flatMap fun p => Stored.flags.map (Stored.branch p) := by
-    simpa [Stored.branches] using hf
-  rcases List.mem_flatMap.mp hraw with ⟨p, hp, hmap⟩
-  have hraw' : f ∈ t.flatMap fun p => Stored.flags.map (Stored.branch p) :=
-    List.mem_flatMap.mpr ⟨p, hst p hp, hmap⟩
-  simpa [Stored.branches] using hraw'
-
-private theorem differences_subset {s t : List Stored.Point}
-    (hst : ∀ p ∈ s, p ∈ t) {f : Stored.Cut}
-    (hf : f ∈ Stored.differences (Stored.branches s)) :
-    f ∈ Stored.differences (Stored.branches t) := by
-  have hraw : f ∈
-      (Stored.branches s).flatMap fun a =>
-        (Stored.branches s).flatMap fun b => Stored.flags.map (Stored.part a b) := by
-    change f ∈ Stored.distinctForms _ at hf
-    exact ((Stored.distinctForms_spec _).2 f).mp hf
-  rcases List.mem_flatMap.mp hraw with ⟨a, ha, hrest⟩
-  rcases List.mem_flatMap.mp hrest with ⟨b, hb, hmap⟩
-  have hraw' : f ∈
-      (Stored.branches t).flatMap fun a =>
-        (Stored.branches t).flatMap fun b => Stored.flags.map (Stored.part a b) := by
-    apply List.mem_flatMap.mpr
-    refine ⟨a, branches_subset hst ha, ?_⟩
-    apply List.mem_flatMap.mpr
-    exact ⟨b, branches_subset hst hb, hmap⟩
-  change f ∈ Stored.distinctForms _
-  exact ((Stored.distinctForms_spec _).2 f).mpr hraw'
-
-private theorem cuts_subset {s t : List Stored.Cut}
-    (hst : ∀ f ∈ s, f ∈ t) {f : Stored.Cut}
-    (hf : f ∈ Stored.cuts s) :
-    f ∈ Stored.cuts t := by
-  rcases List.mem_flatMap.mp hf with ⟨a, ha, hmap⟩
-  rcases List.mem_map.mp hmap with ⟨b, hb, rfl⟩
-  apply List.mem_flatMap.mpr
-  refine ⟨a, hst a ha, ?_⟩
-  exact List.mem_map.mpr ⟨b, hst b hb, rfl⟩
-
-private theorem formsAt_subset (B : ℚ) {s t : List Stored.Point}
-    (hst : ∀ p ∈ s, p ∈ t) {f : Stored.Cut} (hf : f ∈ Stored.formsAt B s) :
-    f ∈ Stored.formsAt B t := by
-  change f ∈ Stored.distinctForms _ at hf
-  have hraw := ((Stored.distinctForms_spec _).2 f).mp hf
-  rcases List.mem_append.mp hraw with hbase | hcuts
-  · rcases List.mem_append.mp hbase with hextra | hgrades
-    · apply ((Stored.distinctForms_spec _).2 f).mpr
-      exact List.mem_append.mpr (Or.inl (List.mem_append.mpr (Or.inl hextra)))
-    · rcases List.mem_map.mp hgrades with ⟨p, hp, rfl⟩
-      apply ((Stored.distinctForms_spec _).2 _).mpr
-      apply List.mem_append.mpr
-      left
-      apply List.mem_append.mpr
-      right
-      exact List.mem_map.mpr ⟨p, hst p hp, rfl⟩
-  · apply ((Stored.distinctForms_spec _).2 f).mpr
-    apply List.mem_append.mpr
-    right
-    apply cuts_subset
-    · intro g hg
-      exact differences_subset hst hg
-    · exact hcuts
-
 private theorem pointKey_injective : Function.Injective Stored.pointKey := by
   rintro ⟨p, q⟩ ⟨p', q'⟩ h
   have hpair : StoredRational.key p = StoredRational.key p' ∧
@@ -131,12 +66,8 @@ theorem storedPoints_height_le
   have hforms : ∀ f ∈ Stored.formsAt B (s.dedup),
       rationalCutHeightBound (Stored.normalizeCut f) H 38 := by
     intro f hf
-    have hsub : ∀ p ∈ s.dedup, p ∈ s := by
-      intro p hp
-      simpa using hp
-    have hf' : f ∈ Stored.formsAt B s := formsAt_subset B hsub hf
-    dsimp [B, s] at hf'
-    exact storedNormalizeCut_height_le I H hH hI f hf'
+    dsimp [B, s] at hf
+    exact storedNormalizeCutDedup_height_le I H hH hI f hf
   have hlines : ∀ f ∈ lines, rationalCutHeightBound f H 38 := by
     intro f hf
     have hraw : f ∈ (Stored.formsAt B (s.dedup)).map Stored.normalizeCut := by

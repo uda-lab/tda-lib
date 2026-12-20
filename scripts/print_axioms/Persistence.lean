@@ -10463,3 +10463,7 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.RationalSliceMatching.rationalThresholdNormalizedCosts_height_le
 #print axioms TDA.Persistence.RationalSliceMatching.rationalHeight_num_den_log2_le
 #print axioms TDA.Persistence.RationalSliceMatching.rationalSliceHeight_num_den_log2_le
+#print axioms TDA.Persistence.RationalSliceMatching.rationalThresholdList_height_le
+#print axioms TDA.Persistence.RationalSliceMatching.rationalThresholdNormalizedValue_height_le
+#print axioms TDA.Persistence.RationalSliceMatching.storedFormsAtDedup_height_le
+#print axioms TDA.Persistence.RationalSliceMatching.storedNormalizeCutDedup_height_le
