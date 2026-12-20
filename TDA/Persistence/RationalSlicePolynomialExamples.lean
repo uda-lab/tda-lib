@@ -61,10 +61,10 @@ private def polynomialTwoGeneratorLeft : RawPresentation :=
     relationGrade _ _ := 1
     coefficients _ j := if j = 0 then 1 else 0 }
 
-private def polynomialTwoGeneratorInput : RawInput :=
+def polynomialTwoGeneratorInput : RawInput :=
   ⟨polynomialTwoGeneratorLeft, oneEssentialRawPresentation⟩
 
-private def polynomialTwoGeneratorValidated : ValidatedInput :=
+def polynomialTwoGeneratorValidated : ValidatedInput :=
   ⟨⟨polynomialTwoGeneratorLeft, by
       intro i j _ c
       have h : (0 : ℚ) ≤ 1 := by norm_num
@@ -89,7 +89,7 @@ theorem polynomialEssentialMismatch_candidateValue :
   rw [← polynomialCandidateScore_value_eq_candidateValue unequalEssentialInput (1 / 2, 0)]
   exact congrArg Prod.fst hscore
 
-private def polynomialTiedInput : RawInput :=
+def polynomialTiedInput : RawInput :=
   ⟨repeatedEssentialRawPresentation, repeatedEssentialRawPresentation⟩
 
 theorem polynomialTied_candidateValue :

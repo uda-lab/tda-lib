@@ -837,7 +837,7 @@ private def meetCounted (bound : ℚ) (a b : Stored.Cut) : Option Stored.Point �
     else
       (none, 9)
 
-theorem polynomialMeetCounted_fst (bound : ℚ) (a b : Stored.Cut) :
+private theorem polynomialMeetCounted_fst (bound : ℚ) (a b : Stored.Cut) :
     (meetCounted bound a b).1 = Stored.meet bound a b := by
   unfold meetCounted Stored.meet
   simp only [StoredRational.withRat_eq]

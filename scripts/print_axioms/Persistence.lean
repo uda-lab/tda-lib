@@ -10477,7 +10477,6 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.RationalSliceMatching.polynomialFormsCounted_forms_eq
 #print axioms TDA.Persistence.RationalSliceMatching.polynomialRawFormsStage_count_eq
 #print axioms TDA.Persistence.RationalSliceMatching.polynomialFormsCounted_count_decomposition
-#print axioms TDA.Persistence.RationalSliceMatching.polynomialMeetCounted_fst
 #print axioms TDA.Persistence.RationalSliceMatching.polynomialCandidateCounted_preserves_best
 #print axioms TDA.Persistence.RationalSliceMatching.polynomialCandidateCounted_none
 #print axioms TDA.Persistence.RationalSliceMatching.polynomialPairsCounted_pair_count_le_length

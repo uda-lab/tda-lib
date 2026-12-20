@@ -2298,6 +2298,9 @@ visited line pair, belongs to `candidatePoints`, and has the returned value. Equ
 give the two traversals different chart points. `polynomialRun_correct` gives the semantic
 slice-matching distance from this value. `polynomialCandidateScore_value_eq_candidateValue`
 identifies each counted score with its public candidate value.
+`polynomialTwoGeneratorInput : RawInput`,
+`polynomialTwoGeneratorValidated : ValidatedInput`, and `polynomialTiedInput : RawInput` are
+the named inputs for the two-generator and tied-cost fixture statements.
 
 `polynomialFormsStorage_length` bounds the one normalized forms list by
 `1024 * (n + 1)^4` entries. The two stored matrices together have at most `n^2` entries.
