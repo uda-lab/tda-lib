@@ -11,9 +11,9 @@ cross-version compatibility promise.
 - Source-comparison records (#1616): the `DL20-v4`, `CB14-v3` and `KS-1705.00955v6` records
   of `docs/math/references.md` state which comparison with the article text has not been
   made, why, and what it needs; the API guide and the boundary-transport and interval
-  decomposition notes link to these records for that state. A retained API documentation
-  snapshot is recorded on the release Issue of its version (`CONTRIBUTING.md` § API
-  documentation snapshot).
+  decomposition notes link to the `DL20-v4` and `CB14-v3` records for that state. A retained
+  API documentation snapshot is recorded on the release Issue of its version
+  (`CONTRIBUTING.md` § API documentation snapshot).
 
 - Review rights condition (#1606): an agent reviewer opens, fetches or searches for the text
   of an article or book only when `docs/math/references.md` records, for that exact
