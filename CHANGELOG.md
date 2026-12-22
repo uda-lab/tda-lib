@@ -8,6 +8,11 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+## v0.7.0
+
+Published 2026-12-22. [Release notes](https://github.com/uda-lab/tda-lib/releases/tag/v0.7.0)
+· [Versioned API guide](https://github.com/uda-lab/tda-lib/blob/v0.7.0/docs/api.md).
+
 - Source-comparison records (#1616): the `DL20-v4`, `CB14-v3` and `KS-1705.00955v6` records
   of `docs/math/references.md` state which comparison with the article text has not been
   made, why, and what it needs; the API guide and the boundary-transport and interval
@@ -723,6 +728,9 @@ cross-version compatibility promise.
   obtain the equal finite maximum from `sliceMatchingDistance_eq_compactSliceCandidateSup`;
   the unequal-tail fixture gives `⊤`. Zero, repeated, parallel and concurrent cuts need no
   general-position condition.
+
+Lean: `leanprover/lean4:v4.35.0`, as in v0.6.0. All v0.6.0 modules and theorem pins
+retain their names. See the release notes for migration and review details.
 
 ## v0.6.0
 
