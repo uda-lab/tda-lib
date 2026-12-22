@@ -74,8 +74,8 @@ outside this theorem even when its diagonal persistence moment is finite.
 ## Sources and remaining scope
 
 The construction consumes pinned mathlib's
-[`SimpleFuncDense`](https://github.com/leanprover-community/mathlib4/blob/0df444a360eaa60ab8c11dca51a86af692955474/Mathlib/MeasureTheory/Function/SimpleFuncDense.lean)
-and [dominated convergence](https://github.com/leanprover-community/mathlib4/blob/0df444a360eaa60ab8c11dca51a86af692955474/Mathlib/MeasureTheory/Integral/Lebesgue/DominatedConvergence.lean),
+[`SimpleFuncDense`](https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/MeasureTheory/Function/SimpleFuncDense.lean)
+and [dominated convergence](https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/MeasureTheory/Integral/Lebesgue/DominatedConvergence.lean),
 together with the proved native coalescing, atomic-measure and reservoir
 comparison APIs. It requires no additional OT package or toolchain change.
 Mathematical correspondence is to the repository contract in
