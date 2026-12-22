@@ -84,7 +84,7 @@ is claimed; the [DL20-v4 register entry](references.md#DL20-v4) records the corr
 article's separate AI-input/reuse condition and why no comparison has been made.
 
 This is same-original-mass approximation by the canonical native atomic
-constructor. Ordinary Wasserstein API identification remains the other open endpoint in the
-[dependency map](boundary-transport-ot-dependency.md); the sharp native triangle inequality and
+constructor. The [DL20-v4 register entry](references.md#DL20-v4) records why no
+identification with an ordinary Wasserstein API is claimed; the sharp native triangle inequality and
 separation are proved in [the metric laws](boundary-transport-metric.md)
 (`boundaryTransportDistance_triangle`, `boundaryTransportDistance_eq_zero_iff`).

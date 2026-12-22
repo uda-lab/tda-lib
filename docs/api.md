@@ -10822,9 +10822,8 @@ powered infimum four instead of the native value two, and two same-mass
 approximants control the error in the original distance. See
 [finite-measure metric laws](math/boundary-transport-metric.md).
 
-No bridge to an independently maintained ordinary Wasserstein API is claimed,
-and no comparison with the corrected article text has been made; the
-[DL20-v4 register entry](math/references.md#DL20-v4) records both, with their reasons.
+The [DL20-v4 register entry](math/references.md#DL20-v4) records the source-use state of
+these results and their relation to ordinary Wasserstein APIs.
 The [ordinary-OT dependency map](math/boundary-transport-ot-dependency.md)
 identifies incompatible package pins and the current native bridges.
 
