@@ -8,6 +8,11 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+## v0.7.0
+
+Published 2026-12-22. [Release notes](https://github.com/uda-lab/tda-lib/releases/tag/v0.7.0)
+· [Versioned API guide](https://github.com/uda-lab/tda-lib/blob/v0.7.0/docs/api.md).
+
 - Source-comparison records (#1616): the `DL20-v4`, `CB14-v3` and `KS-1705.00955v6` records
   of `docs/math/references.md` state which comparison with the article text has not been
   made, why, and what it needs; the API guide and the boundary-transport and interval
@@ -114,8 +119,9 @@ cross-version compatibility promise.
   lemma excludes perfect matchings, and sorted births characterize essential matching. For
   `RationalDiagram`, the sorted candidate list includes zero, finite pair and deletion costs,
   and essential-birth costs; `feasibleAt` at any rational threshold is equivalent to
-  `exactBottleneck ≤ t`, and the least feasible threshold equals
-  `RationalBottleneck.exactBottleneck`.
+  `exactBottleneck ≤ t`, and the least feasible listed threshold, `⊤` when none is feasible,
+  equals `RationalBottleneck.exactBottleneck`. Both are `⊤` exactly when the essential counts
+  differ.
 
 - `treeGrowthCounted` returns a finite occurrence matching and its counter for every ordered
   cost table, including negative costs; its value is the least feasible threshold, and its
@@ -145,8 +151,9 @@ cross-version compatibility promise.
   `Fin 2 → ℝ`; row and column permutations preserve the presented module, slice barcodes and
   matching distance. `RationalBottleneck.exactBottleneck` scales finite rational diagrams to
   integer presentations with one positive denominator and runs the exact integer search.
-  Its `Candidate` witness has the reported cost, and `exactBottleneck_correct` identifies the
-  rational value with the real diagram bottleneck.
+  A returned `Candidate` witness has the reported cost (`run_witness_cost`), the value is `⊤`
+  exactly when the essential counts differ (`exactBottleneck_top_iff`), and
+  `exactBottleneck_correct` identifies the rational value with the real diagram bottleneck.
 
 - `TDA.Persistence.AffineRatioArrangement` models finite families of affine cuts on a
   nondegenerate closed box. For a continuous function with an absolute-affine over
@@ -385,9 +392,11 @@ cross-version compatibility promise.
   operation-count bounds of `RationalSliceMatching.polynomialRunCounted` concern the separate
   rational two-parameter slice-matching evaluator.
 
-- `RationalPLPipeline.run` computes the two lists of decorated F₂ bars per nonzero
-  rational direction and the maximum normalized squared matching cost. `invalid`
-  characterizes rejection of direction lists. `ranks_of_restrictions` certifies span
+- For a nonempty list of nonzero rational directions, `RationalPLPipeline.run` returns, in
+  input order, one row per direction with the two lists of unscaled decorated F₂ bars and their
+  matching cost squared and normalized to the Euclidean unit direction, together with the
+  maximum of these costs. `invalid` shows that it returns `none` exactly for an empty list or
+  a list containing the zero direction. `ranks_of_restrictions` certifies span
   minima for paths of dimension at most two with the specified diagonal, projection,
   identity and zero matrices. The exact examples include `run_axes`, `run_clouds`,
   `run_repeat`, `run_T_C`, `run_T_D`, `run_D_C`, `run_P_Q`, `run_P_D`, `run_R_Q` and `run_P_R`.
@@ -723,6 +732,20 @@ cross-version compatibility promise.
   obtain the equal finite maximum from `sliceMatchingDistance_eq_compactSliceCandidateSup`;
   the unequal-tail fixture gives `⊤`. Zero, repeated, parallel and concurrent cuts need no
   general-position condition.
+
+- Declarations that were private in v0.6.0 are public in the same namespaces:
+  `TDA.Simplicial.simplexOn`, `TDA.Simplicial.simplexOn_mono`,
+  `TDA.Sheaf.isIso_stalk_subspaceRestrictionUnit`, `TDA.Sheaf.isZero_stalk_subspaceRestriction`,
+  `TDA.Sheaf.BandConvolution.positiveAcyclic`, `TDA.Sheaf.BandConvolution.acyclicClass_positive`,
+  `TDA.Sheaf.BandConvolution.directImageRestrictionIso`, `TDA.Sheaf.SingularCochains.mapNat`,
+  `TDA.Sheaf.SingularCochains.extendPlus`, `TDA.Sheaf.SingularCochains.modelHomologyIso` and
+  `TDA.Sheaf.SingularCochains.modelHomologyIso_naturality`. The private `matchingCost_le_of`
+  is public as `TDA.Persistence.LocallyFiniteDecoratedDiagram.matchingCost_le_of_pointwise_bounds`.
+  A downstream declaration of the same full name now clashes, and unqualified references in
+  code that opens these namespaces can resolve to them or become ambiguous.
+
+Lean: `leanprover/lean4:v4.35.0`, as in v0.6.0. All v0.6.0 modules and theorem pins
+retain their names. See the release notes for migration and review details.
 
 ## v0.6.0
 
