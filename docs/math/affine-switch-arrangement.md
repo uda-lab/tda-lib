@@ -101,9 +101,9 @@ This tests the fixed-push, single-pencil formulation in Bapat et al.,
 paper's finite-switch-set or finite-maximum results: collecting all ordered
 quadruples and mirrored formulas may retain the needed cuts. The present
 proof explicitly collects both factors and is independently derived. The
-regression addresses only the fixed-push, single-pencil claim; the fixtures of the
-compactified finite-candidate slice-matching theorem compute the full supremum
-over the compact box and obtain the finite maximum from that theorem.
+regression addresses only the fixed-push, single-pencil claim; the equal-count
+fixtures of the compactified finite-candidate slice-matching theorem compute the
+full supremum over the compact box and obtain the finite maximum from that theorem.
 
 ## Scope and sources
 
@@ -117,7 +117,8 @@ Barcode templates on a cell, essential counts, the axis values as limits of
 positive-line values and the finite candidate maximum are stated in the
 [finite matrix presentations](../api.md#finite-matrix-presentations-regrading-and-slice-stability)
 and [finite candidates](../api.md#finite-candidates-for-the-matching-distance) sections of
-the API guide; attainment of the supremum by a positive line is not claimed.
+the API guide; the general theorem attains the maximum on the closed chart, whose
+axis points are not slices, and does not claim attainment by a positive line.
 The real-coordinate construction is noncomputable Lean theory. The executable
 exact evaluator on validated rational F₂ presentations is
 `RationalSliceMatching.run`, and operation-count bounds for a whole evaluation are
