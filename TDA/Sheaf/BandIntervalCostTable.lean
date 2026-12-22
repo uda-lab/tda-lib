@@ -43,38 +43,72 @@ private def shiftSingleIso (F : Sh) (i d : ℤ) :
     (shiftFunctor D⁺ (-d)).obj ((Single i).obj F) ≅ (Single (i + d)).obj F :=
   ((Plus.singleFunctors Sh).shiftIso (-d) (i + d) i (by omega)).app F
 
+private theorem app_eq_zero_iff_of_shiftIso {C : Type*} [Category C] [HasZeroMorphisms C]
+    [HasShift C ℤ] [∀ a : ℤ, (shiftFunctor C a).PreservesZeroMorphisms]
+    {G : C ⥤ C} [G.CommShift ℤ] (τ : G ⟶ 𝟭 C) [NatTrans.CommShift τ ℤ] (a : ℤ) {X Y : C}
+    (e : (shiftFunctor C a).obj X ≅ Y) :
+    τ.app Y = 0 ↔ τ.app X = 0 := by
+  have hshift : τ.app ((shiftFunctor C a).obj X) =
+      (G.commShiftIso a).hom.app X ≫ (shiftFunctor C a).map (τ.app X) := by
+    have hs := NatTrans.shift_app_comm τ a X
+    rw [Functor.commShiftIso_id_hom_app] at hs
+    exact (hs.trans (Category.comp_id _)).symm
+  let u := G.mapIso e.symm ≪≫ (G.commShiftIso a).app X
+  have hn : τ.app Y = u.hom ≫ (shiftFunctor C a).map (τ.app X) ≫ e.hom := by
+    have hnat := τ.naturality e.hom
+    rw [Functor.id_map] at hnat
+    simp only [u, Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom, Iso.app_hom, Category.assoc]
+    rw [← reassoc_of% hshift, ← hnat, ← G.map_comp_assoc, e.inv_hom_id, G.map_id,
+      Category.id_comp]
+  rw [hn]
+  constructor
+  · intro h
+    have h2 : (shiftFunctor C a).map (τ.app X) = 0 := by
+      apply (cancel_epi u.hom).mp
+      apply (cancel_mono e.hom).mp
+      rw [Category.assoc, h, comp_zero, zero_comp]
+    exact (shiftFunctor C a).map_injective (h2.trans ((shiftFunctor C a).map_zero _ _).symm)
+  · intro h
+    rw [h, Functor.map_zero, zero_comp, comp_zero]
+
+private theorem map_comp_eq_zero_of_eq_zero {C E : Type*} [Category C] [Category E]
+    [HasZeroMorphisms C] [HasZeroMorphisms E] (H : C ⥤ E) [H.PreservesZeroMorphisms]
+    {X Y : C} {Z : E} (f : X ⟶ Y) (g : H.obj Y ⟶ Z) (hf : f = 0) : H.map f ≫ g = 0 := by
+  rw [hf, H.map_zero, zero_comp]
+
+private theorem eq_zero_of_map_comp_eq_zero {C E : Type*} [Category C] [Category E]
+    [HasZeroMorphisms C] [HasZeroMorphisms E] {H H₁ : C ⥤ E} [H.PreservesZeroMorphisms]
+    {X Y X₁ Y₁ : C} {Z : E} {f : X ⟶ Y} {g : H.obj Y ⟶ Z} [Mono g] (h : H.map f ≫ g = 0)
+    (hinj : Function.Injective (H₁.map : (X₁ ⟶ Y₁) → _))
+    (hH : H₁ = H) (hX : X₁ = X) (hY : Y₁ = Y) : f = 0 := by
+  subst hH hX hY
+  apply hinj
+  rw [H₁.map_zero]
+  exact (cancel_mono g).mp (h.trans zero_comp.symm)
+
 omit [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat k))]
   [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
   [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat k))] in
 private theorem aug_single_eq_zero_iff {r : ℝ} (hr : 0 ≤ r) (F : Sh) (d : ℤ) :
-    (aug k hr).app ((Single d).obj F) = 0 ↔ (aug k hr).app ((Single 0).obj F) = 0 := by
-  let S := shiftFunctor D⁺ (-d)
-  let X := (Single 0).obj F
-  let Y := (Single d).obj F
-  let e : S.obj X ≅ Y := by simpa only [zero_add] using shiftSingleIso k F 0 d
-  let C := ((T k r).commShiftIso (-d)).app X
-  have hn : (T k r).map e.hom ≫ (aug k hr).app Y =
-      C.hom ≫ S.map ((aug k hr).app X) ≫ e.hom := by
-    have hs := (aug k hr).shift_app_comm (-d) X
-    rw [Functor.commShiftIso_id_hom_app] at hs
-    have hshift : (aug k hr).app (S.obj X) = C.hom ≫ S.map ((aug k hr).app X) :=
-      (hs.trans (Category.comp_id _)).symm
-    have h := (aug k hr).naturality e.hom
-    change (T k r).map e.hom ≫ (aug k hr).app Y =
-      (aug k hr).app (S.obj X) ≫ e.hom at h
-    exact h.trans ((congrArg (· ≫ e.hom) hshift).trans (Category.assoc _ _ _))
-  constructor
-  · intro h
-    rw [h, comp_zero] at hn
-    have h' : C.hom ≫ S.map ((aug k hr).app X) ≫ e.hom =
-        C.hom ≫ (0 : S.obj ((T k r).obj X) ⟶ S.obj X) ≫ e.hom := by
-      simpa only [zero_comp, comp_zero] using hn.symm
-    have h'' := (cancel_mono e.hom).mp ((cancel_epi C.hom).mp h')
-    exact S.map_injective (h''.trans (S.map_zero _ _).symm)
-  · intro h
-    rw [h, S.map_zero, zero_comp, comp_zero] at hn
-    let te := (T k r).mapIso e
-    exact (cancel_epi te.hom).mp (hn.trans (comp_zero (f := te.hom)).symm)
+    (aug k hr).app ((Single d).obj F) = 0 ↔ (aug k hr).app ((Single 0).obj F) = 0 :=
+  app_eq_zero_iff_of_shiftIso (aug k hr) (-d)
+    (((Plus.singleFunctors Sh).shiftIso (-d) d 0 (by omega)).app F)
+
+omit [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat k))]
+  [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
+  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat k))] in
+private theorem aug_app_eq_zero_of_eq {r : ℝ} {hr : 0 ≤ r} {X Y : D⁺}
+    (h : (aug k hr).app X = 0) (hXY : X = Y) : (aug k hr).app Y = 0 := by
+  subst hXY
+  exact h
+
+omit [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat k))]
+  [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
+  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat k))] in
+private theorem H0Aug_eq_zero_of_aug_eq_zero {r : ℝ} {hr : 0 ≤ r} {F : Sh}
+    (h : (aug k hr).app ((Single 0).obj F) = 0) : H0Aug k hr F = 0 := by
+  rw [H0Aug]
+  exact map_comp_eq_zero_of_eq_zero _ _ _ (aug_app_eq_zero_of_eq k h rfl)
 
 private theorem distance_zero_eq_top_of_aug_ne_zero {F : D⁺}
     (h : ∀ (r : ℝ≥0), (aug k (add_nonneg r.coe_nonneg r.coe_nonneg)).app F ≠ 0) :
@@ -97,11 +131,10 @@ private theorem aug_zero_single_of_outSet0_disjoint (hp : StrictMono p)
   obtain ⟨K, hK⟩ := exists_intervalSet_outSet0 hp J hr hne
   obtain ⟨e⟩ := nonempty_iso_T_interval_zero (k := k) hp J hr
     (strictMono_sortedBreakpoints (bandBreakpoints p r)) K hK
-  apply (H0_map_bijective_of_iso_single k e (Iso.refl _)).injective
-  rw [Functor.map_zero]
-  apply (cancel_mono ((singleFunctorCompHomologyFunctorIsoPlus Sh 0).hom.app ISh[hp,J])).mp
-  rw [zero_comp]
-  exact not_ne_iff.mp (mt (H0Aug_interval_ne_zero_iff (k := k) hr hp J).mp hdis)
+  have hH := not_ne_iff.mp (mt (H0Aug_interval_ne_zero_iff (k := k) hr hp J).mp hdis)
+  rw [H0Aug] at hH
+  exact aug_app_eq_zero_of_eq k (eq_zero_of_map_comp_eq_zero hH
+    (H0_map_bijective_of_iso_single k e (Iso.refl _)).injective rfl rfl rfl) rfl
 
 private theorem distance_interval_zero_of_overlap (hp : StrictMono p) (J : GradedInterval m)
     (h : ∀ r : ℝ≥0, (outSet0 ((r : ℝ) + r) (intervalSet p J.interval) ∩
@@ -109,10 +142,12 @@ private theorem distance_interval_zero_of_overlap (hp : StrictMono p) (J : Grade
     distance (J.obj k hp) 0 = ⊤ := by
   apply distance_zero_eq_top_of_aug_ne_zero k
   intro r hz
-  have h₀ := (aug_single_eq_zero_iff k _ ISh[hp,J.interval] J.degree).mp hz
-  have hn := (H0Aug_interval_ne_zero_iff (k := k)
+  have h₀ := (aug_single_eq_zero_iff k _ ISh[hp,J.interval] J.degree).mp
+    (aug_app_eq_zero_of_eq k hz
+      (rfl : J.obj k hp = (Single J.degree).obj ISh[hp,J.interval]))
+  exact (H0Aug_interval_ne_zero_iff (k := k)
     (add_nonneg r.coe_nonneg r.coe_nonneg) hp J.interval).2 (h r)
-  exact hn (by simp only [H0Aug, h₀, Functor.map_zero, zero_comp])
+    (H0Aug_eq_zero_of_aug_eq_zero k h₀)
 
 private theorem witness_interval_zero_iff_of_overlap_iff (hp : StrictMono p) (J : GradedInterval m)
     {r : ℝ} (hr : 0 ≤ r) {t : ℝ}
@@ -120,12 +155,15 @@ private theorem witness_interval_zero_iff_of_overlap_iff (hp : StrictMono p) (J 
     (h : (outSet0 (r + r) (intervalSet p J.interval) ∩ intervalSet p J.interval).Nonempty ↔
       r < t) :
     Nonempty (Witness k hr (J.obj k hp) 0) ↔ t ≤ r := by
-  change Nonempty (Witness k hr ((Single J.degree).obj ISh[hp,J.interval]) 0) ↔ _
-  rw [nonempty_witness_zero_iff, aug_single_eq_zero_iff k _ ISh[hp,J.interval] J.degree, ← not_lt]
+  have hobj : J.obj k hp = (Single J.degree).obj ISh[hp,J.interval] := rfl
+  rw [nonempty_witness_zero_iff, ← not_lt]
+  refine Iff.trans ⟨fun hz => aug_app_eq_zero_of_eq k hz hobj,
+    fun hz => aug_app_eq_zero_of_eq k hz hobj.symm⟩ ?_
+  rw [aug_single_eq_zero_iff k _ ISh[hp,J.interval] J.degree]
   constructor
   · intro hz hlt
     exact (H0Aug_interval_ne_zero_iff (k := k) (add_nonneg hr hr) hp J.interval).2
-      (h.2 hlt) (by simp only [H0Aug, hz, Functor.map_zero, zero_comp])
+      (h.2 hlt) (H0Aug_eq_zero_of_aug_eq_zero k hz)
   · exact fun hn => aug_zero_single_of_outSet0_disjoint k hp J.interval
       (add_nonneg hr hr) hne (mt h.1 hn)
 
@@ -262,10 +300,12 @@ theorem distance_interval_Ioo_zero (hp : StrictMono p) (J : GradedInterval m)
   intro r
   refine ⟨fun w => ?_⟩
   have hz := (aug_single_eq_zero_iff k _ ISh[hp,J.interval] J.degree).mp
-    (nonempty_witness_zero_iff.mp ⟨w⟩)
+    (aug_app_eq_zero_of_eq k (nonempty_witness_zero_iff.mp ⟨w⟩)
+      (rfl : J.obj k hp = (Single J.degree).obj ISh[hp,J.interval]))
   let F := (GradedInterval.mk J.interval 0).obj k hp
   let Y := (Single 1).obj (skyscraperSheaf k ((a + b) / 2))
-  have hw : Nonempty (Witness k r.coe_nonneg F 0) := nonempty_witness_zero_iff.mpr hz
+  have hw : Nonempty (Witness k r.coe_nonneg F 0) :=
+    nonempty_witness_zero_iff.mpr (aug_app_eq_zero_of_eq k hz (rfl : _ = F))
   have ht := distance_singleFunctor_skyscraper_zero k ((a + b) / 2) 1
   have hr : 0 ≤ (b - a) / 2 := by linarith
   obtain ⟨e⟩ := nonempty_iso_T_interval_Ioo_shifted_skyscraper k hp J.interval (ε := (b - a) / 2)
