@@ -6,8 +6,6 @@ set_option autoImplicit false
 
 namespace TDA.Persistence.Reduction.Counted.PresentationBarcode.Examples
 
-private instance : Fact (Nat.Prime 2) := ⟨by decide⟩
-
 open TDA.Persistence.Reduction.Counted.PresentationBarcode
 
 private abbrev F2 := ZMod 2
