@@ -35,10 +35,11 @@ and run `lake build TDA`. Then import the area you need:
 
 ```lean
 import TDA.Persistence
--- Or import TDA.Library for the seven ordinary library areas.
+-- Or import TDA.Library for the eight ordinary library areas.
 ```
 
-In this checkout, `TDA.Library` loads all eight ordinary library areas, including
+`TDA.Library` loads the eight ordinary library areas `TDA.Filtration`, `TDA.Simplicial`,
+`TDA.Persistence`, `TDA.Topology`, `TDA.Reeb`, `TDA.Mapper`, `TDA.Probability` and
 `TDA.Sheaf`. `import TDA` also loads standalone examples. See the
 [import guide](docs/api.md#entry-points) for module boundaries in this checkout and the
 [v0.6.0 import guide](https://github.com/uda-lab/tda-lib/blob/v0.6.0/docs/api.md#entry-points)

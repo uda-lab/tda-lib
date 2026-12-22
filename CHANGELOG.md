@@ -8,6 +8,20 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- Source-comparison records (#1616): the `DL20-v4`, `CB14-v3` and `KS-1705.00955v6` entries
+  of `docs/math/references.md` state which comparison with the article text has not been
+  made, why, and what it needs; documentation that pointed to an Issue for that pending work
+  points to these entries. A retained API documentation snapshot is recorded on the release
+  Issue of its version (`CONTRIBUTING.md` § API documentation snapshot).
+
+- Review rights condition (#1606): an agent reviewer opens, fetches or searches for the text
+  of an article or book only when `docs/math/references.md` records, for that exact
+  manifestation, a rights profile whose evidence covers processing by the reviewer (**CC4**
+  or **CC3**); otherwise the review is `digest-based` against the Issue contract and the
+  register entry, and a required primary-source comparison stays outstanding
+  (`lean-review-routing` § Source beats digest). The formalization Issue template points to
+  this condition for the source audit.
+
 - `RationalSliceMatching.polynomialRunCounted` runs the stored polynomial slice-matching
   evaluator and returns its result with an operation counter. Its value agrees with `run` for
   every validated input, its winning chart point is a candidate point, and the total counter is
@@ -214,9 +228,10 @@ cross-version compatibility promise.
 - `TDA.Persistence.Reduction.PresentationBarcode` orders rational-height generator and
   relation occurrences with generators first at equal heights; `eventOrder_get` identifies
   each list entry with the inverse of its reducer position. `blockDifferential` embeds a
-  rectangular coefficient matrix as a strict two-term boundary. `barcodeOutput` returns finite
-  birth-death pairs and essential birth heights from one generic square-matrix replay,
-  retaining repeated occurrences and omitting zero-length pairs.
+  rectangular coefficient matrix as a two-term boundary that squares to zero; it is strictly
+  upper triangular for support-compatible heights (`blockDifferential_strictBoundary`).
+  `barcodeOutput` returns finite birth-death pairs and essential birth heights from one
+  generic square-matrix replay, retaining repeated occurrences and omitting zero-length pairs.
   `barcodeOutputDiagram_eq_ordinaryBarcode` identifies its cast diagram with the ordinary
   barcode of every support-compatible regraded `MatrixPresentation`.
 
@@ -365,7 +380,9 @@ cross-version compatibility promise.
   theorem preserves row order and repetitions and bounds the squared supremum by the squared
   planar convolution distance. `RationalPLPipelineCorrectnessExamples` records the exact
   projected barcode supports and distance bounds for the triangle, path and cloud fixtures.
-  This is a finite reference computation; no performance claim is made.
+  This is a finite reference computation with no operation-count or running-time bound; the
+  operation-count bounds of `RationalSliceMatching.polynomialRunCounted` concern the separate
+  rational two-parameter slice-matching evaluator.
 
 - `RationalPLPipeline.run` computes the two lists of decorated F₂ bars per nonzero
   rational direction and the maximum normalized squared matching cost. `invalid`
@@ -701,9 +718,10 @@ cross-version compatibility promise.
   cokernel finranks agree. Unequal finranks give `⊤` separately. The candidate evaluator
   exposes the compact label heights and ordinary barcodes for rational instantiations, and
   its two axis values are limits of actual positive-line values. The F₂, left and right
-  boundary-deletion, no-grade and unequal-tail fixtures compare the finite maximum with the
-  full supremum. Zero, repeated, parallel and concurrent cuts need no general-position
-  condition.
+  boundary-deletion and no-grade fixtures compute the full supremum over the compact box and
+  obtain the equal finite maximum from `sliceMatchingDistance_eq_compactSliceCandidateSup`;
+  the unequal-tail fixture gives `⊤`. Zero, repeated, parallel and concurrent cuts need no
+  general-position condition.
 
 ## v0.6.0
 
