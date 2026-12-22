@@ -10822,11 +10822,11 @@ powered infimum four instead of the native value two, and two same-mass
 approximants control the error in the original distance. See
 [finite-measure metric laws](math/boundary-transport-metric.md).
 
-The bridge to an independently maintained ordinary Wasserstein API remains
-open in [the transport contract](https://github.com/uda-lab/tda-lib/issues/505).
+No bridge to an independently maintained ordinary Wasserstein API is claimed,
+and no comparison with the corrected article text has been made; the
+[DL20-v4 register entry](math/references.md#DL20-v4) records both, with their reasons.
 The [ordinary-OT dependency map](math/boundary-transport-ot-dependency.md)
-identifies incompatible package pins, the current native bridges and the
-unresolved article-source comparison.
+identifies incompatible package pins and the current native bridges.
 
 ### Gaussian signed measures and C₀ universality
 
