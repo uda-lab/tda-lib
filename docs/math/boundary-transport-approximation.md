@@ -79,12 +79,12 @@ and [dominated convergence](https://github.com/leanprover-community/mathlib4/blo
 together with the proved native coalescing, atomic-measure and reservoir
 comparison APIs. It requires no additional OT package or toolchain change.
 Mathematical correspondence is to the repository contract in
-[#505](https://github.com/uda-lab/tda-lib/issues/505); the corrected article's
-separate AI-input/reuse condition remains unresolved, and no article-body
-comparison is claimed.
+[#505](https://github.com/uda-lab/tda-lib/issues/505). No article-body comparison
+is claimed; the [DL20-v4 register entry](references.md#DL20-v4) records the corrected
+article's separate AI-input/reuse condition and why no comparison has been made.
 
 This is same-original-mass approximation by the canonical native atomic
-constructor. Ordinary Wasserstein API identification remains the other open endpoint in the
-[dependency map](boundary-transport-ot-dependency.md); the sharp native triangle inequality and
+constructor. The [DL20-v4 register entry](references.md#DL20-v4) records why no
+identification with an ordinary Wasserstein API is claimed; the sharp native triangle inequality and
 separation are proved in [the metric laws](boundary-transport-metric.md)
 (`boundaryTransportDistance_triangle`, `boundaryTransportDistance_eq_zero_iff`).

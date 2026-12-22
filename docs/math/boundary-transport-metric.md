@@ -98,6 +98,6 @@ This argument follows the mathematical contract in
 [#505](https://github.com/uda-lab/tda-lib/issues/505), existing native
 comparison and attainment, and the current pinned mathlib sources. It is a
 fixed-space bridge, with no new general optimal-transport definitions.
-Identification with a separately maintained ordinary Wasserstein API and the
-authorized corrected-article comparison remain unresolved in the
-[dependency and source-use map](boundary-transport-ot-dependency.md).
+No identification with a separately maintained ordinary Wasserstein API is
+claimed, and no comparison with the corrected article text has been made; the
+[DL20-v4 register entry](references.md#DL20-v4) records both, with their reasons.

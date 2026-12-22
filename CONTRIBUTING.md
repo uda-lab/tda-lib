@@ -157,7 +157,7 @@ There is no hosted API-docs job in CI (#1203). At a release snapshot, optionally
 declaration pages with `scripts/build-docs.sh` (revision invalidation and source-link
 binding unchanged) from a clean checkout of the tagged source, in a proven local or
 self-hosted container. This is low-frequency and is not a mandatory release gate; the
-release does not wait for it. A retained snapshot records, on the release Issue (#852):
+release does not wait for it. A retained snapshot records, on the release Issue of its version:
 
 - tag and source SHA;
 - toolchain and dependency pins (`lean-toolchain`, `lake-manifest.json`, `docbuild`);
