@@ -9,6 +9,7 @@ import TDA.Topology.PathComponents
 import TDA.Topology.NerveMap
 import TDA.Topology.NerveContiguity
 import TDA.Topology.MultiNerveMap
+import TDA.Topology.MultiNerveMapDecidableEq
 import TDA.Topology.C0MeasureRepresentation
 
 import TDA.Topology.MeasureBifiltration
@@ -20,6 +21,7 @@ import TDA.Topology.FiniteGromovProkhorovWitness
 import TDA.Topology.QuotientProduct
 import TDA.Topology.Realization
 import TDA.Topology.SubdivisionMesh
+import TDA.Topology.PLProjection
 import TDA.Topology.ConvexNerveInclusion
 import TDA.Topology.SmallChains
 import TDA.Topology.SingularMayerVietoris

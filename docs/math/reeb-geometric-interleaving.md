@@ -93,6 +93,47 @@ The left side is the merged distance on the underlying precosheaves. Neither the
 faithfulness `cosheafFullyFaithful` nor the equivalence `cosheafEquivalence` is used, so no
 critical-value or witness scope is inherited.
 
+## Continuous maps from a graph interleaving
+
+Let `i : GeometricInterleaving ε X Y` and let `0 < σ`. The cosheaf interleaving `i.toCosheaf`
+and `cosheafFunctor_obj_obj` give an interleaving of the open-interval component functors of
+the two graph-object heights. For each direction, `exists_continuous_follower_of_rgraph`
+uses `RGraph.IsRGraph` to choose a presentation realization isomorphic to the graph object,
+then applies `exists_continuous_follower_of_finiteReebData` to the realization and the target
+graph carrier. `followsWithin_comp_homeomorph_symm` transports that follower back along the
+height-preserving homeomorphism. It precomposes the natural transformation with the induced
+map of interval components and preserves each interval witness with the same `σ`.
+
+`RGraph.exists_heightMapPair_of_geometricInterleaving` applies this construction to both maps
+of `i` and combines the followers with `HeightMapPair.ofInterleavingFollowers`. The resulting
+single pair has both height errors at most `ε + σ` and both centred return paths with deviation
+at most `2(ε + σ)`. The theorem applies to all `X Y : RGraphCat`; it assumes only the supplied
+geometric interleaving and positive slack, and does not require connected or nonempty carriers.
+
+## Factor-three comparison with functional distortion
+
+For arbitrary topological spaces `X` and `Y`, continuous heights `f` and `g`, and a
+`HeightMapPair f g ρ`, `FunctionalDistortionWitness.ofHeightMapPair` gives a witness at
+`3ρ` using the pair's same maps. For each direction, the proof takes a closed-band path in
+the source, maps its interior path by `φ`, and attaches the centered return paths at endpoints
+whose correspondence members come from the swapped graph of `ψ`. The centered return paths
+stay within `2ρ` of the starting height, and the pointwise height error contributes another
+`ρ`. Thus the target path lies in `[a - 3ρ, b + 3ρ]`, with width
+`(b - a) + 6ρ = (b - a) + 2(3ρ)`. The reverse direction follows by swapping the pair.
+The path-distance inequalities use the infima over these bands; if the source distance is `⊤`,
+the inequality is immediate from the extended-real order.
+
+For graph objects, `RGraph.exists_heightMapPair_of_geometricInterleaving` supplies a pair at
+`ε + σ` from every actual `ε`-interleaving and positive `σ`. Applying the general theorem and
+letting `σ` tend to zero bounds `dFD` by three times the infimum over interleavings. Combined
+with `RGraph.geometricInterleavingDistance_le_dFD`, this gives the comparison in `ℝ≥0∞` for all
+`X Y : RGraphCat`, without connectedness, nonemptiness, or attainment assumptions:
+
+`geometricInterleavingDistance X Y ≤ dFD X Y ≤ 3 * geometricInterleavingDistance X Y`.
+
+When no finite interleaving exists, both distances are `⊤`; the statement also covers empty
+objects.
+
 ## Thin targets
 
 Two graph maps into a target whose height fibres are subsingletons are equal, since both send `x`
@@ -137,6 +178,18 @@ triangle inequality for `d_geo` are in
 [reeb-geometric-interleaving-equivalence.md](reeb-geometric-interleaving-equivalence.md).
 That document also records enlargement, monotonicity, self-smoothing and nonexpansiveness as
 library statements.
+
+The background pinpoints for continuous maps from interleavings are recorded in the
+[source register](references.md#BauerMW15-SoCG): Bauer–Munch–Wang, §3.2, Figure 4 and
+Lemmas 9–14, and Bauer–Bjerkevik–Fluhr, Theorem 3.9 and Lemma 3.7. These are background
+references; the declarations above are the library's formalized route.
+
+Bauer–Munch–Wang, §3.2 Lemma 15 states the upper bound `d_FD ≤ 3 d_I`; Theorem 16 combines
+it with Lemma 8's lower bound. The capstone above formalizes Lemma 15's upper bound for
+`RGraphCat` objects. `FunctionalDistortionWitness.ofHeightMapPair` abstracts the closed-band
+path estimate used in that upper-bound proof to arbitrary topological spaces and the same maps
+from a `HeightMapPair`. The library comparison uses `ℝ≥0∞` infima, including empty objects and
+unattained distances.
 
 For constructible `X`, `thickeningQuotientAbsorptionIso ε` identifies `ℛ T_ε X` with
 `U_ε ℛ X` through the absorption map `ℛ(T_ε q_X)` (`absorptionOverIso_hom`).

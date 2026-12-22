@@ -74,10 +74,10 @@ declarations. It does provide the following relevant ingredients:
 | `FiniteMeasure.continuous_lintegral_boundedContinuousFunction` | The integral of each bounded continuous cost truncation is continuous under weak convergence. |
 | `lintegral_iSup`, `lowerSemicontinuous_iSup` and `LowerSemicontinuousOn.exists_isMinOn` | Increasing truncations give a lower semicontinuous full cost and an attained minimum on a nonempty compact feasible set. |
 
-Pinned sources: [probability maps](https://github.com/leanprover-community/mathlib4/blob/0df444a360eaa60ab8c11dca51a86af692955474/Mathlib/MeasureTheory/Measure/ProbabilityMeasure.lean),
-[tightness](https://github.com/leanprover-community/mathlib4/blob/0df444a360eaa60ab8c11dca51a86af692955474/Mathlib/MeasureTheory/Measure/Tight.lean),
-[Prokhorov](https://github.com/leanprover-community/mathlib4/blob/0df444a360eaa60ab8c11dca51a86af692955474/Mathlib/MeasureTheory/Measure/Prokhorov.lean)
-and [weak integral continuity](https://github.com/leanprover-community/mathlib4/blob/0df444a360eaa60ab8c11dca51a86af692955474/Mathlib/MeasureTheory/Measure/FiniteMeasure.lean).
+Pinned sources: [probability maps](https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/MeasureTheory/Measure/ProbabilityMeasure.lean),
+[tightness](https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/MeasureTheory/Measure/Tight.lean),
+[Prokhorov](https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/MeasureTheory/Measure/Prokhorov.lean)
+and [weak integral continuity](https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/MeasureTheory/Measure/FiniteMeasure.lean).
 These ingredients are not a packaged coupling minimizer or a Wasserstein
 triangle/separation theorem.
 
@@ -193,8 +193,9 @@ A source adaptation must retain its applicable notices and identify the
 source revision and modifications. Code availability does not certify a
 compiled backport or authorize a dependency change.
 
-The corrected Divol–Lacombe article has a separate, unresolved article-text
-AI-input/reuse condition in [#505](https://github.com/uda-lab/tda-lib/issues/505).
-Open-access metadata does not establish that permission. The native contract
+The corrected Divol–Lacombe article has a separate article-text
+AI-input/reuse condition; the [DL20-v4 register entry](references.md#DL20-v4) records
+that no basis for that use is established and that no comparison with the article text
+has been made. Open-access metadata does not establish that permission. The native contract
 and the route above use the repository's mathematical digest and licensed
 Lean sources; they do not claim a new comparison with the article body.

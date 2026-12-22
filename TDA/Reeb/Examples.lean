@@ -17,6 +17,9 @@ import TDA.Reeb.GeometricDistanceBoundsExamples
 import TDA.Reeb.GeometricEnlargementExamples
 import TDA.Reeb.GeometricInterleavingEquivalenceExamples
 import TDA.Reeb.GeometricInterleavingExamples
+import TDA.Reeb.FunctionalDistortionPathExamples
+import TDA.Reeb.FunctionalDistortionExamples
+import TDA.Reeb.FunctionalDistortionComparisonExamples
 import TDA.Reeb.GeometricSmoothInterleavingExamples
 import TDA.Reeb.GeometricThickeningAdditionExamples
 import TDA.Reeb.GeometricThickeningExamples
@@ -58,3 +61,9 @@ import TDA.Reeb.ThickeningPresentationExamples
 import TDA.Reeb.ThickeningConstructibleExamples
 import TDA.Reeb.ThickeningCosheafComparisonExamples
 import TDA.Reeb.ConstructibleTransportClientExamples
+import TDA.Reeb.HeightMapPairFromInterleavingExamples
+import TDA.Reeb.HeightMapPairFromInterleavingGraphExamples
+import TDA.Reeb.HeightMapPairFromGeometricInterleavingEndpointExamples
+import TDA.Reeb.HeightMapPairFromGeometricInterleavingParallelExamples
+import TDA.Reeb.HeightMapPairFromGeometricInterleavingComponentExamples
+import TDA.Reeb.FiniteReebComponentFollowerExamples

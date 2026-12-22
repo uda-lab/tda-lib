@@ -199,8 +199,8 @@ mathematical contract recorded in [#506](https://github.com/uda-lab/tda-lib/issu
 That contract attributes the endpoint to Crawley-Boevey's Theorem 1.1 and the
 selected compatible-lift route, including Lemma 4.1; this attribution has not
 been checked anew against the article text. The [CB14-v3 register entry](references.md#CB14-v3)
-records the metadata and evidence. Fresh primary-text comparison remains
-pending in #506. This is a code/contract-based account, not a new source match
+records the metadata and evidence, and why no primary-text comparison has been
+made. This is a code/contract-based account, not a new source match
 or full-proof certification.
 
 ## Crossing counts from structure-map ranks

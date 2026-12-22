@@ -31,6 +31,7 @@ for them is inferred. No jurisdictional copyright exception is relied on for cle
 |---|---|---|
 | **AR** | Exact arXiv version's license link/banner identifies the [nonexclusive distribution grant to arXiv](https://arxiv.org/licenses/nonexclusive-distrib/1.0/license.html). Public reading is available; [arXiv license guidance](https://info.arxiv.org/help/license/index.html) distinguishes third-party reuse and version-dependent grants. | This grant alone does not authorize third-party text copying, quotation, article uploads/AI processing or redistribution. For those acts establish holder permission, a separately licensed aligned manifestation, or a concrete applicable legal basis. This is not an assertion that all inference is prohibited. |
 | **CC4** | Explicit article-specific [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode.en): copy/share/adapt the licensed material, with attribution, license link, preserved notices and indication of changes; no additional restrictions. Ordinary reading, licensed quotation and local copies are within those grants. | Copyright permission to copy/adapt is evidence for research processing of licensed text; it is not blanket clearance for every AI service, platform contract, personal data or separately credited material. Verify those concrete conditions before an article upload. Third-party figures/code need their own grants. |
+| **CC3** | Explicit article-specific [CC-BY 3.0 Unported](https://creativecommons.org/licenses/by/3.0/legalcode): copy, share and adapt the licensed material with attribution and a license link, under the license's conditions. | The copyright grant is evidence for research processing of licensed text; it is not blanket clearance for every AI service, platform contract, personal data or separately credited material. Verify those concrete conditions before an article upload. |
 | **U** | No adequate version-specific third-party reuse grant established. Availability and any notices are recorded per manifestation. | Reading access is not blanket permission for quotation, local copying, article input to AI or repository reproduction. Clarify the exact holder/platform terms or use an aligned licensed alternative before claiming those permissions. |
 | **AP2** | Pinned software [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0): use/reproduce/modify/distribute under its conditions, including license, notices, attribution and change notices where applicable. | Applies to that code, not cited papers or unrelated datasets. The register establishes copyright-license evidence, not every possible service/security/legal condition for AI input. |
 
@@ -57,6 +58,49 @@ article text/figures, not citation of bibliographic facts or original mathematic
   [below](#bjerkevik21-declarations).
 - **Rights/evidence:** **CC4**. The version of record states
   [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+<a id="BauerMW15-SoCG"></a>
+### BauerMW15-SoCG — interleaving and functional-distortion metrics
+
+- **Identity/version:** Ulrich Bauer; Elizabeth Munch; Yusu Wang. *Strong Equivalence of the
+  Interleaving and Functional Distortion Metrics for Reeb Graphs*. In Lars Arge and János Pach,
+  editors, *31st International Symposium on Computational Geometry (SoCG 2015)*, Leibniz
+  International Proceedings in Informatics **34**, 461–475 (2015), DOI
+  [10.4230/LIPIcs.SOCG.2015.461](https://doi.org/10.4230/LIPIcs.SOCG.2015.461). Published
+  2015-06-12. This entry is for the proceedings version.
+- **Use/classification:** Definitions 1 and 4, Lemma 8, §3.2 Lemmas 9–15, Figure 4 and
+  Theorem 16 are the registered pinpoints. `RGraph.dFD` defines the `ℝ≥0∞` infimum of
+  finite-radius witnesses. Lemma 15's upper bound `d_FD ≤ 3 d_I` is implemented by
+  `RGraph.dFD_le_three_mul_geometricInterleavingDistance`; together with the existing
+  `RGraph.geometricInterleavingDistance_le_dFD`, it gives Theorem 16's two-sided comparison.
+  `FunctionalDistortionWitness.ofHeightMapPair` abstracts the closed-band path estimate used in
+  the upper-bound proof for arbitrary topological spaces and the same maps from the height-map
+  pair. The graph-object statement extends the source setting to extended-real infima and all
+  `RGraphCat` objects, including empty objects and cases without an attaining interleaving.
+- **Rights:** **CC3**. The [DROPS proceedings record][BauerMW15-DROPS] identifies the
+  item-specific CC-BY 3.0 license.
+
+[BauerMW15-DROPS]: https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.SOCG.2015.461
+
+<a id="BauerBF25-JACT"></a>
+### BauerBF25-JACT — quasi-universality of Reeb graph distances
+
+- **Identity/version:** Ulrich Bauer; Håvard Bakke Bjerkevik; Benedikt Fluhr. *Tight
+  quasi-universality of Reeb graph distances*. *Journal of Applied and Computational Topology*
+  **9**, article 7 (2025), DOI
+  [10.1007/s41468-025-00203-1](https://doi.org/10.1007/s41468-025-00203-1). Published
+  2025-02-12. This entry is for the journal version of record.
+- **Use/classification:** Theorem 3.9 and Lemma 3.7 are registered as background pinpoints for
+  continuous-map approximation from interleavings. No library declaration is attributed to
+  either numbered result, and no source-text comparison or theorem-proof audit is recorded.
+- **Rights/evidence:** **CC4**. The publisher's
+  [rights and permissions notice][BauerBF25-rights]
+  identifies [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode.en) for this
+  article; third-party material may be excluded by its credit line. The notice was checked
+  2026-12-17. No source-result match or mathematical comparison is claimed for the registered
+  pinpoints.
+
+[BauerBF25-rights]: https://link.springer.com/article/10.1007/s41468-025-00203-1#rightslink
 
 <a id="Puuska17-v1"></a>
 ### Puuska17-v1 — erosion stability of rank invariants
@@ -204,7 +248,8 @@ The following manifestations each have at least one Lean consumer named in their
 - **Manifestation/dates:** corrected v4, 2024-05-28; initial arXiv submission 2019-01-10. [Full text](https://arxiv.org/html/1901.03048v4) opening correction replaces the vague topology on transport-plan space by the stronger VM topology, affecting Propositions 3.1 and 3.8. Do not silently substitute the 2020 VoR for v4.
 - **Printed affiliations:** both Datashape, Inria Saclay (v4 opening author block).
 - **Use/classification:** The [finite first-order matching cost](finite-first-order-matching.md) uses formula (1)'s p=1, q=∞ partial-matching convention in a finite occurrence model. Attainment, label invariance, self cost, symmetry, triangle inequality, positive-lifetime separation by value-preserving occurrence bijections, and a PI corollary are proved independently. Appendix B's measure-gluing metric argument is distinct from the finite charge-allocation proof. The [finite boundary-reservoir optimization](finite-boundary-transport.md) is proved equal to the matching minimum through cost-preserving augmentation and mathlib Birkhoff decomposition. The [real-exponent finite extension](finite-p-boundary-transport.md) uses powered coefficients for real p≥1 at fixed q=∞ and roots after minimization; its rooted distance laws are proved by finite charge allocation and pinned mathlib Minkowski, corresponding to Proposition 3.1 / Appendix B’s metric-law mechanism. The native atomic/indexed bridge identifies these finite matching values with the infimum over all Borel boundary plans for their canonical atomic measures, including repeated unit occurrences; see [the atomic comparison](finite-weighted-boundary-transport.md#atomic-measures-and-all-boundary-plans). The source's finite-case proof of Proposition 3.2 invokes LCO18-v2 Proposition 1. §5.1 is background for representations, not a formalized measure-level stability theorem. No Radon-measure completeness, barycenter or infinite-diagram result is claimed. Cardinality-controlled finite-part bounds and their sublevel consequences are checked library reasoning from formulas (1)/(2), full bottleneck attainment and the existing filtration stability theorem; explicit finite radii and occurrence-count budgets are retained, with essential parts excluded from the transport quantity. See [finite-part perturbation bounds](finite-p-boundary-transport.md#finite-part-perturbation-bounds). The real-exponent limit to full bottleneck on fixed essential-free finite diagrams is a checked specialization of §1.1 formulas (1)/(2), proved by a finite charge-vector squeeze with the empty case separate; see [the exponent limit](finite-p-boundary-transport.md#limit-as-the-matching-exponent-tends-to-infinity).
-- **Finite real weights:** [Finite real-weight boundary transport](finite-weighted-boundary-transport.md) adapts Definition 2.1 and §3.2 Lemma 3.2 to arbitrary finite nonnegative real marginals, with both boundary residuals. Compact feasible matrices give attained powered/rooted optima; positive finite weighted diagrams and exact unit-mass recovery are included. The native atomic/indexed bridge proves equality with the all-Borel boundary-plan infimum for these finite weighted inputs. A weighted exponent limit remains unproved. Identification with an independently maintained ordinary Wasserstein API and comparison with the corrected article remain unresolved in [#505](https://github.com/uda-lab/tda-lib/issues/505).
+- **Finite real weights:** [Finite real-weight boundary transport](finite-weighted-boundary-transport.md) adapts Definition 2.1 and §3.2 Lemma 3.2 to arbitrary finite nonnegative real marginals, with both boundary residuals. Compact feasible matrices give attained powered/rooted optima; positive finite weighted diagrams and exact unit-mass recovery are included. The native atomic/indexed bridge proves equality with the all-Borel boundary-plan infimum for these finite weighted inputs. A weighted exponent limit remains unproved.
+- **Finite Borel measures:** The [ordinary-OT dependency map](boundary-transport-ot-dependency.md), the [finite-measure metric laws](boundary-transport-metric.md) and the [same-mass atomic approximation](boundary-transport-approximation.md) describe the following library results for finite Borel measures on the strict half-plane and real p≥1. At every finite full sum-capacity the boundary-plan and reservoir infima agree and have literal mathlib `eLpNorm` coupling-infimum forms; the probability-normalized form uses positive capacity and retains the factor R^(1/p). Boundary optima, possibly infinite, are attained, and the distance satisfies the sharp triangle inequality and separation. Same-original-mass finite atomic approximation requires a finite p-persistence moment. The repository contract names Definition 2.1 and §3.2's finite-measure collapsed-boundary comparison (Proposition 3.7) as the targets for comparison with corrected v4. The account here follows the repository contract and Lean proofs; no comparison of the exact conventions and statements with the v4 article text has been made. The reason is the rights state below: the profile is **AR**, and no holder permission, separately licensed aligned corrected manifestation or concrete applicable legal basis for article-text input is recorded; the 2020 VoR does not substitute for the corrected v4. A comparison needs such a basis recorded in this entry, followed by a check of exact v4 conventions and statement alignment; this entry records it when made. No identification of the boundary-transport distance with an independently maintained ordinary Wasserstein API is claimed: the pinned mathlib has no such API, the inspected candidates in the dependency map pin a different Lean and mathlib, and the separate `TDA.Probability.measureWasserstein` on probability measures is not identified with the boundary-transport value. Identification requires a compatible independently maintained ordinary Wasserstein API and a proof that its value agrees with the boundary-transport value under the stated hypotheses. For the inspected TauCeti APIs, the dependency map describes a reviewed backport to the current pin or a separate toolchain and mathlib decision.
 - **Rights/evidence:** profile **AR**, exact v4 abstract “view license” and full-text license banner: [arXiv distribution license](https://arxiv.org/licenses/nonexclusive-distrib/1.0/license.html). Authors are identified; a separate copyright-holder notice was not established. Further text copying/AI processing/reproduction needs the clarification described in AR. The related VoR’s Crossref entries link Springer `tdm`/`vor` terms, and its publisher page identifies no CC grant; no licensed corrected alternative is verified.
 
 <a id="LCO18-v2"></a>
@@ -257,11 +302,12 @@ The following manifestations each have at least one Lean consumer named in their
 - **Rights/evidence:** profile **AR**, v3 abstract license link/full-text banner; separate holder notice not established. Exact next step for text copying/AI input/reproduction: establish a licensed aligned manifestation or holder permission. This record supplies no universal reuse clearance.
 
 <a id="CB14-v3"></a>
-### CB14-v3 — real pfd interval decomposition (metadata inspected; primary comparison pending)
+### CB14-v3 — real pfd interval decomposition (metadata inspected; primary comparison not made)
 
 - **Identity/version:** William Crawley-Boevey. *Decomposition of pointwise finite-dimensional persistence modules*. [arXiv:1210.0819v3 metadata](https://arxiv.org/abs/1210.0819v3), revised 2014-07-29 (initial submission 2012-10-02; v2 2014-04-30). Related publication: *Journal of Algebra and Its Applications* 14(05), article 1550066 (2015), DOI [10.1142/S0219498815500668](https://doi.org/10.1142/S0219498815500668); [Crossref metadata](https://api.crossref.org/works/10.1142/S0219498815500668) records online publication 2015-03-17 and print publication 2015-06. The key identifies the 2014 arXiv version, not the journal publication year; exact version-to-publication alignment is not established here.
 - **Use/classification:** The [real interval decomposition note](real-interval-decomposition.md) gives an original explanation from the Lean declarations and proofs of the real pfd interval-sum and finite-observation APIs. The attribution to Theorem 1.1 and the selected proof route, including compatible-lift Lemma 4.1, is retained from [#506](https://github.com/uda-lab/tda-lib/issues/506), not newly checked against the article text. The mathematical account is code/contract-based (digest-based); it does not claim a direct source match or full-proof comparison.
-- **Evidence and rights:** Bibliographic and rights metadata were inspected 2026-10-30; the article body was not consulted. The exact arXiv v3 page links the [nonexclusive-distribution license](https://arxiv.org/licenses/nonexclusive-distrib/1.0/license.html) (**AR**), which records a nonexclusive grant to arXiv and establishes no affirmative third-party article-text AI-input or reuse grant. The inspected Crossref response contains no license field; that absence supplies neither permission nor prohibition. Under #506, fresh article-text input or primary-proof review remains pending an aligned licensed manifestation or specific permission, plus exact version and hypothesis alignment. No article text or figures are reproduced here.
+- **Evidence and rights:** Bibliographic and rights metadata were inspected 2026-10-30; the article body was not consulted. The exact arXiv v3 page links the [nonexclusive-distribution license](https://arxiv.org/licenses/nonexclusive-distrib/1.0/license.html) (**AR**), which records a nonexclusive grant to arXiv and establishes no affirmative third-party article-text AI-input or reuse grant. The inspected Crossref response contains no license field; that absence supplies neither permission nor prohibition. No article text or figures are reproduced here.
+- **Comparison state:** No comparison of `RealIntervalDecomposition.exists_interval_decomposition` (for `PModule.{u,0,u} k ℝ`), its finite-observation consumers or the selected proof route with the article text has been made, and none is claimed. The reason is the rights state above: no aligned licensed manifestation or specific permission is recorded for article-text input or primary full-proof review. The primary full-proof comparison requires one of those two bases to be recorded in this entry, together with exact version and hypothesis alignment; this entry records the comparison when made.
 
 <a id="MN13"></a>
 ### MN13 — acyclic matchings and filtered Morse complexes
@@ -368,6 +414,7 @@ Registered under #1170, parent #1166. The catalogue records below come from #117
 
 - **Rights/evidence:** each of the four versions displays the [nonexclusive distribution grant to arXiv](https://arxiv.org/licenses/nonexclusive-distrib/1.0/license.html), profile **AR**, as recorded in #1170. A separate holder notice and a separately licensed aligned manifestation are not established. The AR conditions apply: the grant alone does not authorize third-party text copying, quotation, article uploads or AI processing, or redistribution.
 - **Actual use:** roadmap background for #1166 only. No mathematical comparison with any of the four has been verified, no theorem, definition, hypothesis or proof of the library is attributed to them, and no source text was processed for this entry. The register contains metadata, links and this summary; no source prose or figures are reproduced.
+- **Normed-band convolution and KS-1705.00955v6:** `TDA.Sheaf.NormedBandConvolution` and its `Product`, `Witness` and `Specialization` modules identify the band functor `NormedBand.T` with convolution by the constant sheaf on a closed ball in the library's own convention (`NormedBand.bandIsoConvolutionPlus`, `NormedBand.convolutionCompPlus`, `NormedBand.convolutionWitnessEquiv`) and give convolution witnesses between direct images (`NormedBand.convolutionDirectImageWitness`, `NormedBand.convolutionProperSupportDirectImageWitness`). These are library results. No alignment of this convention or of these direct-image stability statements with the convention and statements of KS-1705.00955v6 has been made, and none is claimed. The reason is the AR profile and the policy below: no basis for the intended use of the article text is recorded. An alignment requires, as that policy states, support for the intended act recorded in this entry, verification that the source actually contains the needed statement or argument with its exact version and hypotheses, and the repository owner's authorization of the step; this entry records the alignment when made.
 - **Version-unidentified excerpts:** the initial roadmap pass met indexed article-body excerpts in search results before this registration. They are not assigned to any of the four versions, because no evidence identifies their version, and they are not used: nothing in the library, the roadmap or #1170 depends on them.
 - **Policy for further use (owner decision of 2026-11-26 on #1170, applied by #1183–#1187 and #1192):** before passing article text to an AI service or basing a proof on a particular version, record support for the intended act and verify that the source actually contains the needed statement or argument, with its exact version and hypotheses. Access, an arXiv distribution grant or a differently scoped CC BY paper is not sufficient evidence. Where no basis is established, the dependent comparison waits for one, and independent mathematical or Mathlib work continues. Any paper-based proof records the exact source and the supported use here first.
 - **Candidate, not verified:** #1170 names Berkouk's CC BY 4.0 Cambridge paper on the sheaf-function correspondence ([doi:10.1017/fms.2023.115](https://doi.org/10.1017/fms.2023.115)) as a candidate for foundational background. It is not a verified replacement for any of the four papers, and its license and alignment with any of them have not been checked for this register.
@@ -513,6 +560,23 @@ the mathematical digests. Paper citation keys resolve to the manifestation cards
 software links resolve to immutable versions. A source reference is not a claim that its
 entire article or all its algorithms have been formalized.
 
+- [BauerMW15-SoCG](#BauerMW15-SoCG), §3.2, Figure 4 and Lemmas 9–14, and
+  [BauerBF25-JACT](#BauerBF25-JACT), Theorem 3.9 and Lemma 3.7, are background references for
+  `TDA.Reeb.RGraph.exists_heightMapPair_of_geometricInterleaving` and
+  `TDA.Reeb.followsWithin_comp_homeomorph_symm`. The first applies the existing open-interval
+  component interleaving and finite-realization follower theorem in both directions, then
+  assembles one `HeightMapPair`; the second transports a follower along a height-preserving
+  homeomorphism with its interval witnesses and slack unchanged. These are library derivations;
+  no result from the cited pinpoints is claimed as a source match.
+
+- [BauerMW15-SoCG](#BauerMW15-SoCG), §3.2 Lemma 15 and Theorem 16. Lemma 15's upper bound
+  is `TDA.Reeb.RGraph.dFD_le_three_mul_geometricInterleavingDistance`; with the existing lower
+  bound `TDA.Reeb.RGraph.geometricInterleavingDistance_le_dFD`, it gives Theorem 16's two-sided
+  comparison. `TDA.Reeb.FunctionalDistortionWitness.ofHeightMapPair` formalizes the closed-band
+  path estimate used by the upper-bound proof, abstracted to arbitrary continuous heights and
+  the same maps from a `HeightMapPair`. The `ℝ≥0∞` statement includes empty objects and
+  nonattainment.
+
 <a id="bjerkevik21-declarations"></a>
 
 - [Bjerkevik21](#Bjerkevik21), Lemmas 4.4–4.6. In the bounded case,
@@ -622,7 +686,7 @@ entire article or all its algorithms have been formalized.
   complete graphs on two and three vertices agree with the table. The Tutte-polynomial
   formula (1) is not formalised.
 
-- [CB14-v3](#CB14-v3) — The [real interval decomposition note](real-interval-decomposition.md) explains the implemented `PModule.{u,0,u} k ℝ` scalar-sum and finite-observation results from their Lean declarations and proofs, with the attribution retained in #506 stated separately from that code/contract evidence. Primary-text comparison remains pending in [#506](https://github.com/uda-lab/tda-lib/issues/506); this is a digest-based account, not a new source match or full-proof certification.
+- [CB14-v3](#CB14-v3) — The [real interval decomposition note](real-interval-decomposition.md) explains the implemented `PModule.{u,0,u} k ℝ` scalar-sum and finite-observation results from their Lean declarations and proofs, with the attribution retained in #506 stated separately from that code/contract evidence. No primary-text comparison has been made; the [entry](#CB14-v3) records why and what it needs. This is a digest-based account, not a new source match or full-proof certification.
 
 - [BOOS24-v3](#BOOS24-v3) — [Botnan–Oppermann–Oudot–Scoccola, *On the bottleneck stability of rank decompositions of multi-parameter persistence modules*, Proposition 5.1](https://arxiv.org/html/2208.00300v3#S5.SS1): `TDA.Persistence.GeneratedUpsetResolution` constructs the actual join-indexed resolution and proves ordinary projectivity, chain laws, and exactness at every lattice index via the simplex on active generator occurrences. `GeneratedUpsetProjectiveDimension` packages its canonical categorical projective resolution and proves the actual ordinary projective-dimension upper bound `m−1`. Repeated values retain their occurrence indices. Minimality and global-dimension results are not claimed; see [the proof exposition](generated-upset-resolution.md).
 
@@ -732,6 +796,35 @@ time (now `56a005855ea17e0b0958f73ec801ae140b0a1679`). The adapted source is not
 - **Identity/version:** Frédéric Chazal; Vin de Silva; Marc Glisse; Steve Oudot. *The structure and stability of persistence modules*. [arXiv:1207.3674v3](https://arxiv.org/abs/1207.3674v3), 20 March 2013; [PDF](https://arxiv.org/pdf/1207.3674v3).
 - **Use/classification:** `PersistenceMeasure` constructs the image-and-kernel quotient of Proposition 2.5 (§2.2), proves finite-dimensionality from q-tameness, the Proposition 2.3 four-rank identity, and coordinate-splitting additivity. `PersistenceMeasureEssential` constructs the essential birth-strip measure by eventual finite-target image quotient dimensions, following the boundary considered in §2.6. `PersistenceMeasureBox` proves the finite-rectangle inequality of Lemma 4.22 (§4.6) from actual interleaving maps, requiring only a finite expanded crossing image in its local form. This is an ingredient of Theorems 4.20–4.21; the finite-birth matching conclusion is formalized below through finite saturation and global compactness. See [persistence rectangle measures](persistence-rectangle-measure.md) and [interleavings and rectangle measures](persistence-measure-box.md).
 
+The library's `TDA.Persistence.CenteredImageSmoothing` API defines the module whose
+fiber at `t` is the image of `M_(t−η → t+η)`. It proves the projection and inclusion
+maps, both naturality squares, and vanishing exactly when that structure map is zero,
+with no finite-dimensionality, q-tameness or left-bound assumption.
+`CenteredImageSmoothingDimensions` derives
+finite-dimensional fibers and q-tameness from q-tameness at positive radius;
+`CenteredImageSmoothingLeftBounded` shifts a zero left tail from `a` to `a+η`.
+`CenteredImageSmoothingInterleaving` constructs the actual radius-`η` interleaving
+and bounds the real interleaving distance. `CenteredImageSmoothingRank` states that,
+for every `s ≤ t`, the `ℕ∞` rank of the structure map of
+`CenteredImageSmoothing.module η M` from `s` to `t` equals the rank of
+`M_(s−η → t+η)`, including the diagonal. It derives the `Module.finrank` equality
+for q-tame input at positive radius. The interval, ray and infinite singleton-sum
+fixtures check the construction at narrow, wide and equality widths, at the ray
+endpoint, and on a q-tame module with an infinite-dimensional fiber.
+Issue #1568 identifies §4.5, Definition 4.12 and Proposition 4.14 as source context
+for the construction and approximation. This entry records the Issue's library
+contract and makes no primary-source comparison. The shifted left bound and the exact
+rank identity are explicit library requirements of that Issue.
+
+The Issue associates
+`realInterleavingDistance_eq_bottleneck_of_leftBounded_qTame` with the
+left-bounded finite-birth specialization of CDGO13-v3, Theorem 4.11, and its
+approximation step in §4.5. This records the Issue's source mapping and Lean
+contract; it makes no primary-source comparison. The reverse inequality applies
+the existing pfd result to centered-image smoothings and uses forward stability
+for the same extracted diagrams. See
+[the q-tame isometry API](../api.md#q-tame-persistence-rectangle-measures).
+
 `PersistenceMeasureEssentialBox` proves the positive-death boundary case of
 CDGO13-v3, Proposition 4.23 (§4.6), for q-tame source and target, directly from
 interleaving maps on image quotients. The essential value is then the attained
@@ -805,12 +898,47 @@ stability. See [local matching from finite box counts](persistence-measure-match
 - **Use/classification:** Lemma 4 and its proof motivate the finite-cover iid union bound in `SamplingCoverage` and its actual q-tame Rips consumer in `RipsSamplingConfidence`. The library retains the cover cardinality and minimum ball mass explicitly; it does not formalize the source's manifold covering-number or density estimates. Diameter-scale Rips stability gives factor two, whereas the source's distance-function/offset diagrams use factor one. See [finite-sample Rips confidence](rips-sampling-confidence.md).
 - **Rights/evidence:** **U** for third-party reuse. The primary statement and proof were read for an original formal proof and summary; no article text, figures or source code are redistributed.
 
+<a id="HopcroftKarp73"></a>
+### Hopcroft–Karp — bipartite decision subroutine
+
+- **Identity/version:** Hopcroft–Karp, SIAM J. Comput. 2(4), 1973.
+- **Use/classification:** cited by the Issue for a bipartite decision subroutine; the
+  repository's matching search is a different algorithm, no result of the source is claimed.
+- **Rights/evidence:** **U**. The Issue text supplies the registered contract.
+
 <a id="Matching-affine-arrangements"></a>
 ### Matching-distance affine arrangements
 
-- **Sources:** Bapat et al., *Computing the Matching Distance of 2-Parameter Persistence Modules from Critical Values*, [arXiv:2210.12868v3](https://arxiv.org/html/2210.12868v3), Lemma 4.2 and Theorems 3.1/4.4; Kerber–Lesnick–Oudot, *Exact Computation of the Matching Distance on 2-Parameter Persistence Modules*, [arXiv:1812.09085v2](https://arxiv.org/html/1812.09085v2), §4.
-- **Use/classification:** Context for the independently derived [finite affine endpoint-cost arrangement](affine-switch-arrangement.md). The library proves both signed factors, finite cuts and sign-cell cost-order invariance. The regression addresses only the fixed-push single-pencil claim; neither source's main matching-distance theorem is claimed formalized or refuted.
-- **Rights/evidence:** **U**; versioned primary HTML used for mathematical reading. No source prose, figures or code are reproduced.
+- **Sources:** Bapat et al., *Computing the Matching Distance of 2-Parameter Persistence
+  Modules from Critical Values*, [arXiv:2210.12868v3](https://arxiv.org/html/2210.12868v3),
+  Lemma 4.2 and Theorems 3.1/4.4; Kerber–Lesnick–Oudot, *Exact Computation of the
+  Matching Distance on 2-Parameter Persistence Modules*,
+  [arXiv:1812.09085v2](https://arxiv.org/html/1812.09085v2), §§2–4, Theorem 9 and Appendix A
+  Lemmas 12–13; Issue #1577's Lemma 8, §5 Theorem 11 and Appendix B pointers.
+- **Use/classification:** Context for the independently derived
+  [finite affine endpoint-cost arrangement](affine-switch-arrangement.md). The finite
+  matrix-presentation model and line parametrization are mapped to KLO §§2–3, and the
+  arrangement context to §4. The sign-cell templates and essential count from the full
+  coefficient-matrix cokernel support the finite active-cost result for actual ordinary
+  slice diagrams; the public order-isomorphism theorem transports their actual ordinary
+  barcodes. The finite cell-cost API is classified against the registered KLO §§2–4,
+  Theorem 9 and Appendix A Lemmas 12–13 pointers as source context, without source-text
+  comparison or theorem attribution.
+
+  The finite candidate theorem follows the Issue's KLO §5 (Lemma 10, Theorem 11) pointer as
+  a compactified reformulation; its proof walks arrangement lines through sign cells. Under
+  this record's **U** rights class, these section and result pointers are contract-based.
+  The Issue's threshold-matching pointers to Lemma 8, §5 Theorem 11 and Appendix B are also
+  contract-based under **U**. The counted slice evaluator proves its operation bounds on
+  the streamed form pairs, stored barcode reduction, and rational tree-growth matcher.
+  Its exact value agreement is with the library's reference evaluator.
+  The repository proves matrix regrading continuity from actual real interleavings and the
+  one-dimensional barcode isometry. It also proves both signed factors, finite cuts and
+  sign-cell cost-order invariance. The compactified finite-candidate slice-matching theorem
+  is checked against the full supremum by its fixture theorems; neither source's main
+  matching-distance theorem is claimed formalized or refuted.
+- **Rights/evidence:** **U**. The Issue text supplies the contract used for this mapping. No
+  source prose, figures or code are reproduced.
 
 <a id="GUK25-v1"></a>
 ### GUK25-v1 — uniqueness of interval decompositions over a poset

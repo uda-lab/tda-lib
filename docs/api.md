@@ -49,7 +49,57 @@ Mapper's `coverResolution` and Persistence's `finiteUpsetPairCost` use this maxi
 | `TDA.Persistence` / `TDA.Persistence` | `PModule`, structure maps and reindexing; finite intervals, rank barcodes and decomposition; `Diagram`, `dgm`, reduction, stability and calculus | The functor core needs a ring and a preorder, with independent coefficient/index/carrier universes. Finite decomposition has its narrower field, finite-chain, pointwise finite-dimensional and same carrier/coefficient universe assumptions. Sublevel diagrams and calculus retain their stated vertex-order, finite-face and local-lift hypotheses. `dgm` takes its coefficient field in the universe of the vertex type (`V : Type u`, `k : Type u`). The order-free `Rips.diagram`, `Cech.diagram` and `alphaRadiusDiagramOrderFree` take finite labels and a field in independent universes, with the vertex order chosen internally. |
 | `TDA.Topology` / `TDA.Topology` | `CoverFamily`, `Covers`, `Refinement`, `nerve`, `nerveMap`, `nerveMap_contiguous`, `MultiNerveCell`, its `projection` and `multiNerveMap`, path-cover and cosheaf interfaces; measure bifiltrations on the restricted two-copy index (`MeasureBifiltration`), finite-uniform Gromov–Prokhorov witnesses (`FiniteGromovProkhorov`, `FiniteGromovProkhorovWitness`) and the large-face multicover cover (`MulticoverCover`); [quotient maps after products](math/reeb-thickening-constructible.md#point-set-tools) with a locally compact or proper factor (`isQuotientMap_prodMap_id_left`, `isQuotientMap_prodMap_id_right`, `isQuotientMap_prodMap_id_Icc`, `isQuotientMap_prodMap_id_of_isProperMap`, `isQuotientMap_prodMap_id_of_compactSpace`); [realizations, subdivision mesh and nerves of nested convex families](#realizations-subdivision-mesh-and-nerves-of-nested-convex-families): `Realization`, `Realization.coordinateStar` and `Realization.nerve_coordinateStar`, iterated barycentric subdivision (`SubdivisionRealization.complex`, `realize`, `barycentricProjection`) with the mesh bound `SubdivisionRealization.diam_le`, nerve-preserving thickenings (`exists_pos_nerve_thickening_eq`, `exists_pos_common_convex_thickening`) and the nerve inclusion theorems `ConvexNerve.isIso_simplicialHomologyIncl` and `ConvexNerve.isIso_simplicialHomologyIncl_of_compact`; [the algebraic core of singular Mayer–Vietoris](#the-algebraic-core-of-singular-mayervietoris): small singular chains (`simplicesIn`, `smallSimplices`, `smallChains`), `shortExact_smallChains`, the connecting map `bicartδ` with `bicartδ_eq`, `bicartδ_flip` and `bicartδ_naturality`, and the criterion `quasiIso_of_iterate_mem`; [affine chains and the subdivision diameter bound](#affine-chains-and-the-subdivision-diameter-bound): `AffineChains.affineSSet`, the cone `coneMap` with `coneMap_d` and `coneMap_zero_d`, `toSingularChains`, and the bounds `IsSubdivisionSimplex.diam_range_realize_le` and `IsIteratedSubdivisionSimplex.diam_range_realize_le`; [small chains of a cover and the Mayer–Vietoris sequence](#small-chains-of-a-cover-and-the-mayervietoris-sequence): `quasiIso_smallChainsι` for a cover by interiors, `mayerVietorisδ` and the exactness lemmas `mayerVietoris_exact_inter`, `mayerVietoris_exact_sum` and `mayerVietoris_exact_space`; [the Mayer–Vietoris connecting map: sign and naturality](#the-mayervietoris-connecting-map-sign-and-naturality): `mayerVietorisδ_eq_bicartδ`, the sign lemma `mayerVietorisδ_liftCycles`, `mayerVietorisδ_flip`, and naturality `mayerVietorisδ_naturality`, `mayerVietorisInterMap_naturality` and `mayerVietorisSumMap_naturality` along `subsetRestrict`; [singular homology of contractible spaces and Mayer–Vietoris dimension counts](#singular-homology-of-contractible-spaces-and-mayervietoris-dimension-counts): `isIso_singularHomologyFunctor_map_of_homotopyEquiv`, `isZero_singularHomology_of_contractibleSpace`, `isZero_singularHomology_of_isEmpty`, `finrank_singularHomology_zero_of_contractibleSpace`, the Mayer–Vietoris vanishing and finiteness lemmas, `epi_mayerVietorisSumMap_zero` and the Euler identity `sum_finrank_singularHomology_of_mayerVietoris`, and the singular Euler–Poincaré formula for realizations of complexes on a finite type (`isZero_singularHomology_realization`, `finiteDimensional_singularHomology_realization`, `sum_finrank_singularHomology_realization`) | An indexed set family need not cover anything; `Covers` states coverage separately. Labels may repeat and members may be empty. A nerve face is nonempty and has a common witness. Refinement selectors need not be injective. A multinerve cell is a path component of a nonempty finite intersection; the projection to the nerve is an order isomorphism only under `IntersectionsPathSubsingleton`. The quotient-map product lemmas place no separation hypothesis on the quotient map; product stability is stated only for a locally compact factor or a proper surjection, not for arbitrary quotient maps. The convex nerve inclusion theorems take a finite linearly ordered index type and families of subsets of a real normed space; the subdivision, mesh and star-intersection contractibility statements take a finite vertex type. |
 | `TDA.Probability` / `TDA.Probability` | Atomic `Coupling`, `iid`, `transportCost`, `wasserstein` and `wassersteinInfinity`; the `pairEnergy` and `pairMaximum` moment bounds; `gromovWasserstein` and `gromovWassersteinInfinity`; the measure forms `MeasureCoupling`, `iidMeasure`, `measureWasserstein`, `measureGromovWasserstein` and their infinity versions | Couplings have exact probability marginals and costs are extended nonnegative infima; no optimizer is assumed. Atomic inputs are `PMF`s, measure inputs `ProbabilityMeasure`s. Gromov–Wasserstein uses the one-half distortion convention. The area contains no diagrams; `TDA.Persistence.RipsSampling` and `RipsSamplingMeasureStability` consume it. |
-| `TDA.Reeb` / `TDA.Reeb` | Inverse-image path components, Reeb quotients and comparison maps; interval cosheaves, smoothing, interleavings and extended distance; finite data, graph realizations with the finite tree criteria `isTree_iff_simplyConnectedSpace_realization` and `isTree_iff_contractibleSpace_realization`, the incidence quiver and `incidenceGraph` of finite data with `card_incidenceGraph_edgeSet_le` and `RGraph.cosheafEquivalence`; `thickeningQuotient`, `thickeningQuotientAbsorptionIso`, `thickeningQuotientCompIso`, and `isRGraph_quotient_thickening_of_isConstructibleSpace`; `rgraphToConstructible`, `quotientRGraphAdjunction`, `RGraph.constructibleSmoothing`, `ConstructibleInterleaving`, `ConstructibleInterleaving.equivGeometric`, `constructibleInterleavingDistance`, `constructibleInterleavingDistance_eq_geometricInterleavingDistance` and `constructibleInterleavingDistance_eq_interleavingDistance`; `RGraph.IsRGraph`, `IsConstructibleSpace`, `RGraph.geometricInterleavingDistance`, `constructibleInterleavingDistance` and `RGraph.constructibleInterleavingDistance_le_edist` have carriers in universe `0`, and `RGraph.overIsoOfHomeomorph`, `RGraph.isConstructibleSpace_iff_of_homeomorph` and `RGraph.constructibleInterleavingDistance_eq_of_homeomorph` use height-compatible homeomorphisms between two universe-`0` carriers. With `X : Type u` and `Z : Type`, `RGraph.constructibleInterleavingDistance_le_edist_of_homeomorph` bounds the distance between the constructible heights transported along `X ≃ₜ Z` by the uniform extended distance on the original heights. Further entries include `CylinderPresentation.levelHomeomorph`, `realizationSpace`, `levelPerturbation`, `CriticalValues.translate`, the [vertex-height perturbation API](math/reeb-graph-pl.md#vertex-height-perturbations-of-a-fixed-graph) of graph-PL heights (`abs_plHeight_sub_le`, `edist_ofFun_plHeight`, `edist_ofFun_plHeight_eq_edist`, `vertexHeightInterleaving`, `interleavingDistance_intervalComponents_plHeight_le`, `interleavingDistance_intervalComponents_plHeight_le_edist_ofFun`), and the [level-change stability, range and exact-distance API](math/reeb-geometric-interleaving-equivalence.md#level-perturbations-of-a-fixed-presentation), and translation of interval precosheaves (`OpenInterval.translate`, `translateFunctor`, `translatePre`, `translationInterleaving`, `Interleaving.isEmpty_of_nonempty_of_isEmpty`, `le_interleavingDistance_of_forall_exists_isEmpty`, `intervalComponents_add_const`, `interleavingDistance_intervalComponents_add_const`) with `GraphPL.plHeight_add_const` and `RGraph.geometricInterleavingDistance_eq_zero_of_isEmpty`, and [vertical translation of graph objects](math/reeb-rgraph-translation.md) (`RGraph.translateOver`, `toOverTranslateIso`, `translateRGraph`, `translateRGraphZeroIso`, `translateRGraphCompIso`, `cosheafFunctor_translateRGraph_obj`, `Interleaving.translatePre`, `interleavingDistance_translatePre`, `geometricInterleavingDistance_translateRGraph`, `geometricInterleavingDistance_translateRGraph_self`, `reebRel_add_const_iff`, `quotientTranslateIso`, `thickeningTranslateIso`, `geometricSmoothingTranslateIso`); reindexing of interleavings along interval functors (`Interleaving.reindex`, `reindexIso`), interval scaling (`OpenInterval.scale`, `scalePre`, `Interleaving.scalePre`, `interleavingDistance_scalePre`, `intervalComponents_smul`, `interleavingDistance_intervalComponents_smul`), and height-controlled map pairs (`HeightMapPair`, `HeightMapPair.natTrans`, `HeightMapPair.natTransSymm`, `HeightMapPair.natTrans_app_mk`, `HeightMapPair.natTransSymm_app_mk`, `HeightMapPair.interleaving`, `HeightMapPair.symm`, `HeightMapPair.ofUniformBound`, `HeightMapPair.interleavingDistance_le`, `HeightMapPair.interleaving_eq_perturbationInterleaving`), and [presentation morphisms on a common grid](math/reeb-thickening-constructible.md#presentation-morphisms) (`CylinderPresentation.Hom`, `Hom.realize`, `Hom.height_realize`, `Hom.realize_id`, `Hom.realize_comp`, `Hom.toOverHom`, `FiniteReebData.Hom.toPresentationHom`, `realize_toPresentationHom`, `isQuotientMap_prodMap_quotMk`, `prodMap_quotMk_eq_iff`, `isQuotientMap_rawBandMap`), and the [thickening of one cylinder](math/reeb-thickening-constructible.md#one-cylinder) (`Thickening.cylinderThick`, `Thickening.cylinderThickHomeomorph`, `Thickening.cylinderHeight_cylinderThickHomeomorph`, `Thickening.vertexStripHomeomorph`, `Thickening.botIncl`, `Thickening.topIncl`, `Thickening.mapSpace`, `Thickening.pairThickHomeomorph`), [windows and transfers of a presentation](math/reeb-thickening-constructible.md#windows-and-transfers) (`CylinderPresentation.Window`, `windowMk_eq_iff`, `windowToSpace`, `transfer`, `transferFamily`, `transferHomeomorph`), and [the thickening presentation of a presentation](math/reeb-thickening-constructible.md#the-general-presentation) (`CylinderPresentation.thick`, `edgeIncl`, `vertexIncl`, `toProd`, `ofProd`, `thickHomeomorph`, `height_thickHomeomorph`, `shiftedThickHomeomorph`), and [constructibility of thickenings](math/reeb-thickening-constructible.md#theorem-427) (`CylinderPresentation.thickOverIso`, `isConstructibleSpace_thickening_of_isConstructibleSpace`, `thickeningFunctor`, `isConstructibleSpace_thickening_of_isRGraph`, `CylinderPresentation.windowFiberHomeomorph`), and the [thickening–cosheaf comparison on constructible ℝ-spaces](math/reeb-thickening-cosheaf-comparison.md) (`constructibleThickeningComparisonIso`, `constructibleThickeningQuotientComparisonIso`, `thickeningFunctorZeroSection`, `thickeningFunctorZeroIso`, `constructibleThickeningValueEquiv`, `constructibleThickeningQuotientValueEquiv`) | Components are path components of the inverse-image subspace. The tree criteria assume a finite vertex type; realizations of infinite trees are not claimed. General quotient comparison is a natural transformation. The graph/constructible-cosheaf equivalence is scoped to the declared finite real-graph category and value universe `0`. Geometric thickening composes laxly by a height-preserving addition map. It is noninjective on a nonempty carrier when both radii are positive, as for a point at radii `1` and `1`. When either radius is zero, the corresponding unit law makes addition a homeomorphism after transport along the band equality. The induced map after the Reeb quotient is a homeomorphism for all radii, and geometric smoothing of graph objects composes additively, `U_ε U_δ ≅ U_(ε+δ)`. Geometric interleavings of graph objects correspond bijectively to interleavings of their component cosheaves, so the geometric and cosheaf interleaving distances coincide and the geometric one satisfies the triangle inequality. Geometric smoothing enlarges along `ε ≤ δ`, geometric interleavings are monotone in the parameter, and every graph object is within geometric distance `ε` of its `ε`-smoothing. Constructible interleavings correspond bijectively to geometric interleavings of the Reeb graphs; the constructible distance equals the cosheaf distance of the interval components of the spaces themselves; zero distance does not give an isomorphism of spaces. The incidence graph forgets parallel edges; edge counts use `Nat.card`. An interval-local component obstruction excludes geometric interleavings whose double-thickening restriction is injective from a nontrivial to a subsingleton value; the parallel loop and the single edge have geometric distance exactly `1/4`. Absorption `ℛ T_ε ≅ U_ε ℛ` holds on all constructible ℝ-spaces; constructibility of `T_ε X` itself is the separate `isConstructibleSpace_thickening_of_isConstructibleSpace`. Level-change stability fixes the presentation and number of levels; compact locally path-connected pieces supply constructibility. Exact translation distance requires a nonempty realization. Arbitrary continuous perturbations are outside that API. The vertex-height bound controls the piecewise-linear extension of the vertex heights on a fixed graph, not arbitrary continuous functions with the same vertex values. The exact translation distance of interval components assumes a nonempty space and a range bounded below; the identity height of `ℝ` shows the bound is needed. Translation of graph objects is an isometry of the geometric distance; the exact self-translation distance `|c|` assumes a nonempty total space and is `0` otherwise. Scaling on graph objects, translation of the display locale and of Mapper reconstructions as graph objects are not provided. Nonzero scaling multiplies interval-precosheaf distances by the absolute scalar; reflection is an isometry. A `HeightMapPair` supplies continuous maps with height error at most `ε` and composite paths with height deviation at most `2ε`; it is a sufficient interleaving criterion, with no converse, functional-distortion identity or optimality claim for the `2ε` path-deviation allowance. Presentation morphisms fix the grid and the cylinder parameter and need no Hausdorff, compact or locally path-connected pieces; `isQuotientMap_rawBandMap` presents the thickened realization by its thickened raw pieces, and no colimit theorem for arbitrary constructible spaces is claimed. The realization of `cylinderThick` is homeomorphic to `E × [a, d] × [-ε, ε]`, preserving height, for every topological `E`, `ε ≥ 0` and `a ≤ d` on every grid listing the four events; for a whole presentation, `thickHomeomorph` is the corresponding homeomorphism on every grid listing the shifted levels. Windows carry the quotient topology of their raw pieces and are not claimed to be height-window subspaces; transfers need not be injective at slab ends. The thickening of every constructible ℝ-space is constructible for every `ε ≥ 0`, with no Hausdorff hypothesis, presented on the shifted witness `S.shifted ε`; this is an admissible critical set, and its minimality is not claimed. The identification of the vertex pieces with height fibers (`windowFiberHomeomorph`) follows from the theorem and is not used in its proof. On constructible ℝ-spaces, in universe `0`, `C' T_ε ≅ S_ε C'` (Theorem 4.24 restricted) and the companion `C'' ℛ T_ε ≅ S_ε C'` are natural in all height-preserving maps, with `S_ε` the smoothing of constructible cosheaves; the companion identifies components, not points of the Reeb quotient with points of the space, and on graph objects both are the existing graph comparisons. Degree-zero singular homology of interval preimages is naturally the linearized component cosheaf (`intervalSingularHomologyIso₀`; see the [API section](#degree-zero-singular-homology-of-interval-preimages)). |
+| `TDA.Reeb` / `TDA.Reeb` | Inverse-image path components, Reeb quotients and comparison maps; interval cosheaves, smoothing, interleavings and extended distance; finite data, graph realizations with the finite tree criteria `isTree_iff_simplyConnectedSpace_realization` and `isTree_iff_contractibleSpace_realization`, the incidence quiver and `incidenceGraph` of finite data with `card_incidenceGraph_edgeSet_le` and `RGraph.cosheafEquivalence`; `thickeningQuotient`, `thickeningQuotientAbsorptionIso`, `thickeningQuotientCompIso`, and `isRGraph_quotient_thickening_of_isConstructibleSpace`; `rgraphToConstructible`, `quotientRGraphAdjunction`, `RGraph.constructibleSmoothing`, `ConstructibleInterleaving`, `ConstructibleInterleaving.equivGeometric`, `constructibleInterleavingDistance`, `constructibleInterleavingDistance_eq_geometricInterleavingDistance` and `constructibleInterleavingDistance_eq_interleavingDistance`; `RGraph.IsRGraph`, `IsConstructibleSpace`, `RGraph.geometricInterleavingDistance`, `constructibleInterleavingDistance` and `RGraph.constructibleInterleavingDistance_le_edist` have carriers in universe `0`, and `RGraph.overIsoOfHomeomorph`, `RGraph.isConstructibleSpace_iff_of_homeomorph` and `RGraph.constructibleInterleavingDistance_eq_of_homeomorph` use height-compatible homeomorphisms between two universe-`0` carriers. With `X : Type u` and `Z : Type`, `RGraph.constructibleInterleavingDistance_le_edist_of_homeomorph` bounds the distance between the constructible heights transported along `X ≃ₜ Z` by the uniform extended distance on the original heights. Further entries include `CylinderPresentation.levelHomeomorph`, `realizationSpace`, `levelPerturbation`, `CriticalValues.translate`, the [vertex-height perturbation API](math/reeb-graph-pl.md#vertex-height-perturbations-of-a-fixed-graph) of graph-PL heights (`abs_plHeight_sub_le`, `edist_ofFun_plHeight`, `edist_ofFun_plHeight_eq_edist`, `vertexHeightInterleaving`, `interleavingDistance_intervalComponents_plHeight_le`, `interleavingDistance_intervalComponents_plHeight_le_edist_ofFun`), and the [level-change stability, range and exact-distance API](math/reeb-geometric-interleaving-equivalence.md#level-perturbations-of-a-fixed-presentation), and translation of interval precosheaves (`OpenInterval.translate`, `translateFunctor`, `translatePre`, `translationInterleaving`, `Interleaving.isEmpty_of_nonempty_of_isEmpty`, `le_interleavingDistance_of_forall_exists_isEmpty`, `intervalComponents_add_const`, `interleavingDistance_intervalComponents_add_const`) with `GraphPL.plHeight_add_const` and `RGraph.geometricInterleavingDistance_eq_zero_of_isEmpty`, and [vertical translation of graph objects](math/reeb-rgraph-translation.md) (`RGraph.translateOver`, `toOverTranslateIso`, `translateRGraph`, `translateRGraphZeroIso`, `translateRGraphCompIso`, `cosheafFunctor_translateRGraph_obj`, `Interleaving.translatePre`, `interleavingDistance_translatePre`, `geometricInterleavingDistance_translateRGraph`, `geometricInterleavingDistance_translateRGraph_self`, `reebRel_add_const_iff`, `quotientTranslateIso`, `thickeningTranslateIso`, `geometricSmoothingTranslateIso`); reindexing of interleavings along interval functors (`Interleaving.reindex`, `reindexIso`), interval scaling (`OpenInterval.scale`, `scalePre`, `Interleaving.scalePre`, `interleavingDistance_scalePre`, `intervalComponents_smul`, `interleavingDistance_intervalComponents_smul`), and height-controlled map pairs (`HeightMapPair`, `HeightMapPair.natTrans`, `HeightMapPair.natTransSymm`, `HeightMapPair.natTrans_app_mk`, `HeightMapPair.natTransSymm_app_mk`, `HeightMapPair.interleaving`, `HeightMapPair.symm`, `HeightMapPair.ofUniformBound`, `HeightMapPair.interleavingDistance_le`, `HeightMapPair.interleaving_eq_perturbationInterleaving`, `followsWithin`, `followsWithin_mono`, `followsWithin_height_bound`, `HeightMapPair.ofInterleavingFollowers` and its two map equalities), and [presentation morphisms on a common grid](math/reeb-thickening-constructible.md#presentation-morphisms) (`CylinderPresentation.Hom`, `Hom.realize`, `Hom.height_realize`, `Hom.realize_id`, `Hom.realize_comp`, `Hom.toOverHom`, `FiniteReebData.Hom.toPresentationHom`, `realize_toPresentationHom`, `isQuotientMap_prodMap_quotMk`, `prodMap_quotMk_eq_iff`, `isQuotientMap_rawBandMap`), and the [thickening of one cylinder](math/reeb-thickening-constructible.md#one-cylinder) (`Thickening.cylinderThick`, `Thickening.cylinderThickHomeomorph`, `Thickening.cylinderHeight_cylinderThickHomeomorph`, `Thickening.vertexStripHomeomorph`, `Thickening.botIncl`, `Thickening.topIncl`, `Thickening.mapSpace`, `Thickening.pairThickHomeomorph`), [windows and transfers of a presentation](math/reeb-thickening-constructible.md#windows-and-transfers) (`CylinderPresentation.Window`, `windowMk_eq_iff`, `windowToSpace`, `transfer`, `transferFamily`, `transferHomeomorph`), and [the thickening presentation of a presentation](math/reeb-thickening-constructible.md#the-general-presentation) (`CylinderPresentation.thick`, `edgeIncl`, `vertexIncl`, `toProd`, `ofProd`, `thickHomeomorph`, `height_thickHomeomorph`, `shiftedThickHomeomorph`), and [constructibility of thickenings](math/reeb-thickening-constructible.md#theorem-427) (`CylinderPresentation.thickOverIso`, `isConstructibleSpace_thickening_of_isConstructibleSpace`, `thickeningFunctor`, `isConstructibleSpace_thickening_of_isRGraph`, `CylinderPresentation.windowFiberHomeomorph`), and the [thickening–cosheaf comparison on constructible ℝ-spaces](math/reeb-thickening-cosheaf-comparison.md) (`constructibleThickeningComparisonIso`, `constructibleThickeningQuotientComparisonIso`, `thickeningFunctorZeroSection`, `thickeningFunctorZeroIso`, `constructibleThickeningValueEquiv`, `constructibleThickeningQuotientValueEquiv`) | Components are path components of the inverse-image subspace. The tree criteria assume a finite vertex type; realizations of infinite trees are not claimed. General quotient comparison is a natural transformation. The graph/constructible-cosheaf equivalence is scoped to the declared finite real-graph category and value universe `0`. Geometric thickening composes laxly by a height-preserving addition map. It is noninjective on a nonempty carrier when both radii are positive, as for a point at radii `1` and `1`. When either radius is zero, the corresponding unit law makes addition a homeomorphism after transport along the band equality. The induced map after the Reeb quotient is a homeomorphism for all radii, and geometric smoothing of graph objects composes additively, `U_ε U_δ ≅ U_(ε+δ)`. Geometric interleavings of graph objects correspond bijectively to interleavings of their component cosheaves, so the geometric and cosheaf interleaving distances coincide and the geometric one satisfies the triangle inequality. Geometric smoothing enlarges along `ε ≤ δ`, geometric interleavings are monotone in the parameter, and every graph object is within geometric distance `ε` of its `ε`-smoothing. Constructible interleavings correspond bijectively to geometric interleavings of the Reeb graphs; the constructible distance equals the cosheaf distance of the interval components of the spaces themselves; zero distance does not give an isomorphism of spaces. The incidence graph forgets parallel edges; edge counts use `Nat.card`. An interval-local component obstruction excludes geometric interleavings whose double-thickening restriction is injective from a nontrivial to a subsingleton value; the parallel loop and the single edge have geometric distance exactly `1/4`. Absorption `ℛ T_ε ≅ U_ε ℛ` holds on all constructible ℝ-spaces; constructibility of `T_ε X` itself is the separate `isConstructibleSpace_thickening_of_isConstructibleSpace`. Level-change stability fixes the presentation and number of levels; compact locally path-connected pieces supply constructibility. Exact translation distance requires a nonempty realization. Arbitrary continuous perturbations are outside that API. The vertex-height bound controls the piecewise-linear extension of the vertex heights on a fixed graph, not arbitrary continuous functions with the same vertex values. The exact translation distance of interval components assumes a nonempty space and a range bounded below; the identity height of `ℝ` shows the bound is needed. Translation of graph objects is an isometry of the geometric distance; the exact self-translation distance `\|c\|` assumes a nonempty total space and is `0` otherwise. Scaling on graph objects, translation of the display locale and of Mapper reconstructions as graph objects are not provided. Nonzero scaling multiplies interval-precosheaf distances by the absolute scalar; reflection is an isometry. A `HeightMapPair` supplies continuous maps with height error at most `ε` and composite paths with height deviation at most `2ε`; for arbitrary topological spaces it is a sufficient interleaving criterion with no general converse asserted, while for graph objects (`RGraphCat`) an actual `ε`-interleaving gives a `HeightMapPair` at radius `ε + σ` for every `0 < σ` (`RGraph.exists_heightMapPair_of_geometricInterleaving`). No functional-distortion identity or optimality claim is made for the `2ε` path-deviation allowance. `followsWithin` records an open interval containing the source height inside its closed `σ`-neighbourhood and requires the target point to represent the image of the source component under the given transformation. If continuous maps follow the two transformations of an `ε`-interleaving within `σ`, `HeightMapPair.ofInterleavingFollowers` gives a pair at `ε + σ` using those exact maps, with return-path deviations at most `2(ε + σ)`. Presentation morphisms fix the grid and the cylinder parameter and need no Hausdorff, compact or locally path-connected pieces; `isQuotientMap_rawBandMap` presents the thickened realization by its thickened raw pieces, and no colimit theorem for arbitrary constructible spaces is claimed. The realization of `cylinderThick` is homeomorphic to `E × [a, d] × [-ε, ε]`, preserving height, for every topological `E`, `ε ≥ 0` and `a ≤ d` on every grid listing the four events; for a whole presentation, `thickHomeomorph` is the corresponding homeomorphism on every grid listing the shifted levels. Windows carry the quotient topology of their raw pieces and are not claimed to be height-window subspaces; transfers need not be injective at slab ends. The thickening of every constructible ℝ-space is constructible for every `ε ≥ 0`, with no Hausdorff hypothesis, presented on the shifted witness `S.shifted ε`; this is an admissible critical set, and its minimality is not claimed. The identification of the vertex pieces with height fibers (`windowFiberHomeomorph`) follows from the theorem and is not used in its proof. On constructible ℝ-spaces, in universe `0`, `C' T_ε ≅ S_ε C'` (Theorem 4.24 restricted) and the companion `C'' ℛ T_ε ≅ S_ε C'` are natural in all height-preserving maps, with `S_ε` the smoothing of constructible cosheaves; the companion identifies components, not points of the Reeb quotient with points of the space, and on graph objects both are the existing graph comparisons. Degree-zero singular homology of interval preimages is naturally the linearized component cosheaf (`intervalSingularHomologyIso₀`; see the [API section](#degree-zero-singular-homology-of-interval-preimages)). |
+
+### Cross-universe order-free simplicial barcodes
+
+For `V : Type u`, a field `k : Type v`, a finite total-face type, and a compatible order `e`,
+`facePrefixModuleOrderFreeCrossUniverse` has the actual order-free `k`-homology of the original
+indexed prefixes `e.prefixComplex i.val`, in `ModuleCat.{max u v} k`. Its object theorem
+`facePrefixModuleOrderFreeCrossUniverse_obj` gives each value, and
+`facePrefixModuleOrderFreeCrossUniverse_map` gives the original inclusion map.
+`facePivotBarcodeOrderFreeCrossUniverse` returns the pivot intervals on those same indices.
+`nonempty_facePrefixModuleOrderFreeCrossUniverseIsoPivotBarcodeOrderFree` gives a natural
+isomorphism to the interval module after the explicit carrier lift
+`ModuleCat.uliftFunctor.{u, v} k`. The barcode and isomorphism statements require a field and
+decidable equality on `k`; the prefix module and map require only the field. Callers pass the
+original filter and compatible order without writing a vertex relabelling or transported filter.
+When `u = v`, `facePivotBarcodeOrderFreeCrossUniverse_eq_facePivotBarcodeOrderFree` proves
+equality with the existing order-free barcode for that same compatible order.
+`simplicialComplexULift` and `simplicialComplexULift_mono` lift complexes and inclusions, while
+`simplicialHomologyOrderFreeULiftIso` and
+`simplicialHomologyOrderFreeULiftIso_naturality` compare order-free homology and its inclusion
+maps, with an independent lift amount `r`.
+
+### Height-map pairs from graph interleavings
+
+For arbitrary topological spaces, a `HeightMapPair` is a sufficient interleaving criterion; no
+general converse is asserted. For graph objects, an actual `ε`-interleaving and any positive
+`σ` also give a `HeightMapPair` at radius `ε + σ`, via
+`RGraph.exists_heightMapPair_of_geometricInterleaving`. This is the positive-slack direction.
+See the [geometric-interleaving digest](math/reeb-geometric-interleaving.md).
+
+### Continuous followers on finite Reeb realizations
+
+`TDA.Reeb.exists_continuous_follower_of_finiteReebData` takes
+`S : CriticalValues n`, `D : FiniteReebData.{u} n`, the height
+`f := (ofFiniteData D).height S`, any topological `Y : Type u` with
+`g : C(Y, ℝ)`, any `ε : ℝ≥0`, a natural transformation
+`α : intervalComponents f ⟶ (smoothing ε).obj (intervalComponents g)`, and
+any positive `σ : ℝ≥0`. It returns
+`Φ : C((ofFiniteData D).Realization S, Y)` with `followsWithin α Φ σ`.
+The theorem has no further assumptions on `Y`, `ε`, the edge incidences or
+connectedness of the realization.
+
+`TDA.Reeb.exists_continuousMap_of_paths` glues finitely many paths on a
+closed real interval into one continuous map, preserving the cut-point values
+and placing every value in a path range for a closed piece containing its
+argument. The client fixtures `singleEdge_component_follower_fixture`,
+`isolatedVertex_component_follower_fixture` and
+`parallelEdges_component_follower_fixture` apply the public follower theorem.
+
+| Import and namespace | Main definitions and theorem families | Requirements and scope |
+|---|---|---|
 | `TDA.Mapper` / `TDA.Mapper` | `ComponentIndex`, pullback component covers, `mapper`, its one-skeleton, `multiNerveMapper` and its projection onto `mapper`, refinement maps including `multiNerveMapperMap`, graph-PL comparison, uniform interval covers (`uniformCover`) with attained-range coverage, the label-set cell equivalence `cellsOverLabelsEquiv` with graph-PL edge cells, height-separating uniform covers (`HeightSeparating`, `exists_heightSeparating_uniformCover`, `heightSeparating_covers_range`, `range_plHeight_eq_Icc`) with the splitting `cellComponentsEquivSum`, vertex cells (`vertexCellsEquiv`) and the cell classification `uniformVertexCellsEquivLevel`, `uniformVertexCellsEquivSpans`, `uniformEdgeCellsEquivSpans` through `EdgeCrosses` and `EdgeSpans`, finite Reeb data of graph-PL input (`CoversVertexHeights`, `vertexHeightLevels`, `LevelVertex`, `SpanEdge`, `levelEnd`, `graphPLReebData`, `uncoveredEdgeEquivCrossesOfLevel`, `induceComponentsEquivOfEq`) with the star and gap bijections `graphPLStarEquiv`, `graphPLGapEquiv`, their incidence laws `graphPLStarEquiv_map_left`, `graphPLStarEquiv_map_right` and the finite-data isomorphism `graphPLExtractHom`, `graphPLExtractIso`, closed level sets of graph-PL height (`ClosedLevel`, `IsLevelWindow`, `closedLevelComponentsEquiv`, `componentMap_levelInclusion_bijective`, `graphPLReebDataVEquivClosedLevel`), constructibility and the cosheaf identification of graph-PL height (`isConstructibleAt_intervalComponents_plHeight`, `cellGraphIsoOfSameLevels`, `graphPLCosheafIsoOfIso`, `graphPLCosheafIso`, `isConstructibleCosheaf_intervalComponents_plHeight`, `cosheafFunctorGraphPLIso`, `geometricInterleavingDistance_graphPL`), the Reeb quotient of graph-PL height (`compactSpace_realization`, `exists_coversVertexHeights`, `graphPLReebMap`, `graphPLReebQuotientHomeomorph`, `graphPLReebQuotientIso`, `graphPLReebQuotientIsoOfIso`, `intervalComponentNatTrans_graphPLReebMap`, `isRGraph_graphPLReebQuotient`, `graphPLReebGraph`, `graphPLReebGraphIso`, `isIso_intervalComponentComparison_plHeight`, `geometricInterleavingDistance_graphPLReebGraph`), [executable incidence extraction](math/mapper.md#executable-incidence-extraction) from a Boolean adjacency function and rational heights (`HeightGraph`, `HeightGraph.Valid`, `HeightGraph.levels`, `HeightGraph.criticalValues`, `HeightGraph.coversVertexHeights`, `HeightGraph.label`, `HeightGraph.label_eq_label_iff_reachable`, `HeightGraph.componentEquiv`, `HeightGraph.cellList`, `HeightGraph.edgeList`, `HeightGraph.incidence`, `HeightGraph.incidence?`) and its identification with the finite Reeb data and the Reeb quotient (`HeightGraph.reebData`, `HeightGraph.reebDataIso`, `HeightGraph.reebDataIso_hom_v_inl`, `HeightGraph.reebDataIso_hom_v_inr`, `HeightGraph.reebDataIso_hom_e`, `HeightGraph.extractReebDataIso`, `HeightGraph.reebQuotientIso`, `HeightGraph.isEmpty_realization`), vertex-height stability of the graph-PL Reeb quotient (`heightRange_graphPLReebGraph`, `geometricInterleavingDistance_graphPLReebGraph_le`, `geometricInterleavingDistance_graphPLReebGraph_le_edist_ofFun`, `geometricInterleavingDistance_graphPLReebGraph_le_edist`, and `geometricInterleavingDistance_graphPLReebGraph_le_of_heightMapPair`) with extremal vertex-height lower bounds and exact vertical translation (`sSup_range_plHeight`, `sInf_range_plHeight`, `ofReal_abs_sup'_sub_le_geometricInterleavingDistance_graphPLReebGraph`, `ofReal_abs_inf'_sub_le_geometricInterleavingDistance_graphPLReebGraph`, `geometricInterleavingDistance_graphPLReebGraph_add_const`), the graph-PL realization as a constructible ℝ-space (`barycentric`, `t2Space_realization`, `edgePoint_eq_vertex_iff`, `edgePoint_eq_edgePoint_iff`, `locallyPathConnectedSpace_realization`, `realizationMap_injective`, `LevelPiece`, `levelPieceHomeomorph`, `compactSpace_closedLevel`, `locallyPathConnectedSpace_closedLevel`, `graphPLPresentation`, `graphPLPresentationMap`, `graphPLPresentationHomeomorph`, `graphPLComponentDataIso`, `graphPLReebMap_graphPLPresentationMap`, `graphPLPresentationIso`, `isConstructibleSpace_graphPLOver`, `graphPLReebQuotientIsoOfIso_graphPLComponentDataIso`, `graphPLSpace`, `quotientRGraphFunctor_obj_graphPLSpace`, `overBaseMap_graphPLSpace`, `isRGraph_quotient_thickening_graphPLOver`), and `CoherentCoverTower`, member-adapted MultiNerve Mapper comparison (`LevelsAdapted`, `exists_levelsAdapted`, `labelFace`, `uniformMapperData`, `uniformMapperCellsEquiv`, `uniformMapperIso`), refinement of graph-PL finite Reeb data (`graphPLRefineIso`, `graphPLRefineHom_trans_v`, `uniformMapperCanonicalIso`, `exists_uniformMapperCanonicalIso`, `graphPLRefineToOverIso`), the ordinary one-skeleton comparison `incidenceGraphUniformMapperIso`, `mapperOneSkeletonGraphPLIso` and `mapperOneSkeleton_connected_iff`, refinement-induced homology maps `mapperHomologyMap` with `mapperHomologyMap_eq`, `mapperChainHomotopy`, and the persistence module `mapperHomologyPModule` of refinements along a preorder with `mapperHomologyPModule_eq` and `CoherentCoverTower.structureMap_mapperHomologyPModule`, interleavings from cover maps between real towers (`mapperHomologyShiftMap`, `mapperHomologyInterleaving`, `mapperHomologyInterleaving_app_eq`, `realInterleavingDistance_mapperHomologyPModule_le`, `realInterleavingDistance_mapperHomologyPModule_le_add`), the pullback identification `mapperHomologyPModule_pullback`, and perturbation stability along the centred tower (`centredCover`, `centredCoverRefinement`, `centredMapperHomologyInterleaving`, `realInterleavingDistance_centredMapperHomology_le`), height-map-pair bounds for centred Mapper modules (`centredMapperPairVertexMap`, `_natural`, `_comp`, `centredMapperPairHomologyMap`, `centredMapperPairHomologyMapSymm`, `centredMapperPairInterleaving`, `realInterleavingDistance_centredMapperPair_le`, `_ofUniformBound`, `_graphPL_le`); these require supplied component orders but no finiteness, coverage or nonemptiness, and provide no diagram or bottleneck bound for the centred tower itself (the capped centred map-pair bounds are below), no converse, multinerve Mapper, order independence or executable Mapper extraction; and finite Mapper barcodes `mapperBarcode` with `mapperHomologyPModule_finiteDimensional`, `mapperBarcode_eq`, `nonempty_mapperBarcodeIso`, `finrank_range_mapperHomologyMap`, `mapperBarcode_eq_iff`, `nonempty_iso_iff_mapperBarcode_eq`, `CoherentCoverTower.finrank_range_simplicialHomologyMap` and the graph-PL face-finiteness instance `GraphPL.finite_mapperFace`, and two-input stability of categorical Mapper reconstructions (`interleavingDistance_coverComponents_le_add`, `geometricInterleavingDistance_graphPLMapperReconstruction_eq`, `geometricInterleavingDistance_mapperReeb_le_add_edist`, `geometricInterleavingDistance_graphPLReebGraph_le_mapperReeb_add`, `geometricInterleavingDistance_mapperReeb_le_graphPLReebGraph_add`, `ofReal_abs_sup'_sub_le_geometricInterleavingDistance_mapperReeb_add`, `tendsto_geometricInterleavingDistance_mapperReeb_pair`, `exists_graphPLMapperReconstruction_pair_le`), and categorical Mapper reconstruction of constructible ℝ-spaces (`finite_intervalComponents_constructibleSpace`, `constructibleMapperReconstruction`, `geometricInterleavingDistance_constructibleMapperReeb_eq`, `_le`, `_le_retained`, `tendsto_geometricInterleavingDistance_constructibleMapperReeb`, `retainedCoverResolution_le_coverResolution`), and rank obstructions to real interleavings (`finrank_range_structureMapLinear_le_of_realInterleaving`, `structureMap_eq_zero_of_realInterleaving`, `isEmpty_realInterleaving_of_finrank_lt`, `le_realInterleavingDistance_of_finrank_lt`, `le_realInterleavingDistance_of_structureMap_ne_zero`) and the zero-map interleaving `nonempty_realInterleaving_of_structureMap_eq_zero`, with their Mapper and centred-tower forms (`isEmpty_face_mapper`, `isEmpty_realInterleaving_mapperHomologyPModule_of_finrank_lt`, `le_realInterleavingDistance_mapperHomologyPModule_of_finrank_lt`, `isEmpty_realInterleaving_mapperHomologyPModule_of_isEmpty_face`, `le_realInterleavingDistance_mapperHomologyPModule_of_isEmpty_face`, `le_realInterleavingDistance_centredMapperHomology_of_finrank_lt`), and diagrams of step towers (`mapper_eq_bot_of_isEmpty`, `mapper_eq_bot_of_isEmpty_componentIndex`, `isZero_simplicialHomology_mapper_of_isEmpty`, `stepTower`, `stepRefinement`, `mapperHomologyPModule_stepTower`, `isConstructible_stepTower`, `stepMapperDiagram`, `stepMapperDiagram_eq`, `stepMapperDiagram_isPositive`, `stepMapperDiagram_eq_ofIndexBars_succ`, `stepMapperDiagram_eq_ofIndexBars`, `bottleneck_stepMapperDiagram_le`, `bottleneck_stepMapperDiagram_le_add`, `bottleneck_stepMapperDiagram_eq`, `stepMapperDiagram_interleaving_iff_matching`, `realInterleavingDistance_stepTower_eq_top_iff`), and the tightness of the step bounds (`le_bottleneck_stepMapperDiagram_of_finrank_lt`, `le_bottleneck_stepMapperDiagram_of_isEmpty_face`, `le_bottleneck_stepMapperDiagram_of_structureMap_ne_zero`, `isEmpty_realInterleaving_stepTower_of_isEmpty_face`, `heq_stepTower_shiftGrid`, `stepTowerToShiftGrid`, `stepTowerOfShiftGrid`, `bottleneck_stepMapperDiagram_shiftGrid_le`, `SurvivesToLast`, `le_realInterleavingDistance_stepTower_shiftGrid`, `realInterleavingDistance_stepTower_shiftGrid_eq`, `bottleneck_stepMapperDiagram_shiftGrid_eq`, `mapperHomologyMap_zero_ne_zero`, `survivesToLast_zero`, `bottleneck_stepMapperDiagram_shiftGrid_eq_zero_degree`, `bottleneck_stepMapperDiagram_eq_top_iff`), and exact translation of categorical Mapper reconstructions (`coverResolution_add_const`, `coverComponentsTranslateIso`, `interleavingDistance_coverComponents_add_const`, `geometricInterleavingDistance_graphPLMapperReconstruction_add_const`, `_of_covers`, `isEmpty_graphPLMapperReconstruction_of_isEmpty_cover`, `geometricInterleavingDistance_graphPLMapperReconstruction_of_isEmpty`), and capped centred step towers (`centredInterval`, `cappedIndex`, `cappedCentredCover`, `stageRadius`, `mem_cappedCentredCover_succ_iff`, `cappedCentredRefinement`, `cappedCentredPullbackRefinement`, `cappedCentredDiagram`, `cappedCentredDiagram_eq_pullback`, `bottleneck_cappedCentredDiagram_le_of_stageRadius_le`, `bottleneck_cappedCentredDiagram_eq`, `bottleneck_cappedCentredDiagram_le`, `uniformGrid`, `bottleneck_cappedCentredDiagram_uniformGrid_le`, `bottleneck_cappedCentredDiagram_grid_le`, `bottleneck_cappedCentredDiagram_le_add`, `bottleneck_cappedCentredDiagram_plHeight_le`, `bottleneck_cappedCentredDiagram_plHeight_uniformGrid_le`), and direct different-domain capped centred map-pair results (`cappedCentredPairVertexMap`, `cappedCentredPairVertexMap_mk`, `cappedCentredPairVertexMapSymm`, `cappedCentredPairVertexMapSymm_mk`, `cappedCentredPairVertexMap_natural`, `cappedCentredPairVertexMap_comp`, `cappedCentredPairVertexMapSymm_comp`, `cappedCentredPairHomologyMap`, `cappedCentredPairHomologyMapSymm`, `cappedCentredPairInterleaving`, `bottleneck_cappedCentredDiagram_le_of_heightMapPair`, `bottleneck_cappedCentredDiagram_pair_le`, `bottleneck_cappedCentredDiagram_pair_uniformGrid_le`, `bottleneck_cappedCentredDiagram_pair_le_ofUniformBound`, `bottleneck_cappedCentredDiagram_pair_plHeight_le`, `bottleneck_cappedCentredDiagram_pair_plHeight_uniformGrid_le`), and essential counts (`card_essentialPart_stepMapperDiagram`, `bottleneck_stepMapperDiagram_lt_top_iff`, `fullComponentIndexEquiv`, `componentIndexFullEquiv`, `mapper_full_eq_top`, `fullMapperHomologyIso`, `finrank_simplicialHomology_mapper_full_zero`, `isZero_simplicialHomology_mapper_full_succ`, `isEmpty_mapper_face_one_of_unique`, `finrank_simplicialHomology_mapper_full_zero_of_unique`, `card_essentialPart_cappedCentredDiagram_zero`, `card_essentialPart_cappedCentredDiagram_succ`, `card_essentialPart_cappedCentredDiagram_zero_of_unique`, `bottleneck_cappedCentredDiagram_lt_top`, `card_essentialPart_cappedCentredDiagram_plHeight`, `card_essentialPart_cappedCentredDiagram_plHeight_zero_of_unique`); graph-PL height scaling (`plHeight_smul`, `geometricInterleavingDistance_graphPLReebGraph_smul`, `_neg`, `_affine`), split trees (`splitHeights`, `geometricInterleavingDistance_splitY`) and merge/split bounds (`ofReal_min_le_geometricInterleavingDistance_mergeY`, `_splitY`, `geometricInterleavingDistance_mergeY_bounds`, `_splitY_bounds`) | Input is a continuous map and an indexed target family. Coverage and multiplicity are explicit hypotheses where used. The MultiNerve Mapper is the multinerve of the component cover; its projection onto `mapper` is surjective and is an order isomorphism under `IntersectionsPathSubsingleton (componentCover f U)`. Every real number lies in at most two members of the uniform family exactly when `2g ≤ r` (for at least three members and `g < r`); its union is the window `(a, a + n(r − g) + g)` for `0 < g ≤ r` and `0 < n`. The graph-PL finite Reeb data need no covering hypothesis; closed-level components are classified by `LevelVertex` for finite vertex sets, and inclusion into any level window is bijective on components. The star and gap comparison assumes every vertex height is a level of the critical list, while the Mapper comparison is at member-adapted levels. The refinement comparison assumes the coarser list covers the vertex heights. Constructibility at the specified critical list and the corresponding cosheaf identification assume a list covering the vertex heights and `V : Type`; constructibility at a noncovering list can fail (fixture D5). The Reeb quotient identification assumes a covering list, which cannot be dropped (fixture R6); the slice statements use `V : Type`, while the list-free corollaries need no list. The presentation map is injective for every list, while the homeomorphism assumes a covering list (fixture K5). Closed levels are compact and locally path-connected for finite vertex sets. The slice statements use `V : Type`. Finiteness is conditional; tower identity/composition are supplied coherence data. Refinement-induced homology maps use supplied linear orders on component-index types in one universe and any ring; two refinements between the same families induce the same map, and `mapperHomologyPModule` needs no selector identity or composition equations, agrees with the strict tower's maps and is independent of the selected refinements. A finite Mapper barcode is the canonical rank barcode of `mapperHomologyPModule` on `Fin N`; it needs finitely many faces of the given degree at every stage, a field, and the field, domain and index types in one universe. It is independent of the selected refinements and classifies these modules up to natural isomorphism; finite graphs with finitely many interval labels satisfy the finiteness hypothesis without coverage. These diagram constructions use finite-constructible step modules. For a finite vertex type and `0 < ρ`, `exists_heightSeparating_uniformCover` supplies a separating cover with `0 < g`, `2g ≤ r < ρ`, `0 < n`, `m - (r - g) < a < m` and `M < a + n * (r - g) + g`. When the heights lie in `[m, M]`, `heightSeparating_covers_range` supplies coverage of the attained range. For a finite nonempty vertex type with heights in `[m₀, M]` and `0 < ρ`, `exists_uniformMapperCanonicalIso` supplies an adapted list containing the canonical heights and uniform cover parameters with `0 < g` and `2g ≤ r < ρ`. The isomorphism identifies the Mapper data with the refinement from the canonical list. The one-skeleton isomorphism assumes `2g ≤ r` and fails without it (fixture M5). Vertex-height stability fixes the graph and bounds the Reeb distance by `edist h g` without any order, level-count or constructibility hypothesis; it is not an equality in general, and extremal vertex heights bound it below and make it exact for vertical translations. Selected cover maps shifting by `η` in both directions between two real towers give an `η`-interleaving of their Mapper homology modules with no commutation assumed; maps at pointwise distance `δ` give a `δ`-interleaving along the centred tower. A step tower places finitely many cover families on the cells of a finite grid of radii, with an empty family before the first radius; its Mapper homology module is finite-constructible, and with finitely many faces in the given degree its real diagram `stepMapperDiagram` is the `ofIndexBars` image of the finite Mapper barcode. Cover maps shifting by `η` between two step towers bound the bottleneck distance of their diagrams by `η`, and that distance equals the real interleaving distance of the modules. The centred tower can fail finite constructibility. For spacing `1` and constant height `0` on the unit interval, degree-zero homology vanishes at radius `0` and is nonzero at every positive radius. For a nonempty grid, the capped centred tower starts with an empty stage, uses centred intervals at intermediate stages and ends with the full family at radius `⊤`. An empty grid has only stage `0`, with no labels and radius `⊥`. For maps at pointwise distance `δ`, their diagrams are at bottleneck distance at most `δ + μ` on a grid of mesh `μ`, and at most `δ` on a uniform grid of spacing `h` when `δ = p h`; for one map, two grids whose meshes, first radii and last radii are within `η` give diagrams within `η`. The perturbation fixtures exhibit the role of the full cap and the mesh term. Over a field, an `ε`-interleaving bounds the rank of each structure map `M(t → t + 2ε)` by the dimension of `N (t + ε)` when that one value is finite-dimensional; this gives lower bounds on the real interleaving distance, including the exact distance `1` of two shifted one-member towers and the bound `1/8` for the flat and steep maps. Bar-length lower bounds, tightness of the rank obstruction and the exact flat/steep distance are not claimed. Constructible-input reconstruction needs no Hausdorff, graph-PL or nonempty-input hypothesis and no supplied finiteness; its distance identity needs no coverage, while its error bounds and convergence need coverage of the attained heights. Two-input Mapper bounds require each cover to cover its own height's attained range, are inequalities rather than equalities, and compare reconstructions over one fixed graph only. The rank obstructions bound the bottleneck distance of two step diagrams below through the stage of the second tower at `t + ε`. For `le_bottleneck_stepMapperDiagram_of_finrank_lt`, the finite faces at each stage supply finite-dimensionality at that middle stage. The step tower on `shiftGrid ε c` has at `t` the family of the step tower on `c` at `t + ε`, and the selected stage refinements are cover maps shifting by `ε` in both directions, so the two diagrams are at bottleneck distance at most `ε`. If the homology map of the selected refinement from stage `1`, at the first grid value, to the last stage is nonzero in degree `n` (`SurvivesToLast`), the bottleneck distance and the real interleaving distance are exactly `ε`. In degree `0` a vertex at stage `1` supplies this condition. The bottleneck distance of two step diagrams is infinite exactly when their numbers of essential bars differ. Essential multiplicity equals last-stage homology dimension; finite bottleneck distance is equivalent to equality of these dimensions even for maps on different spaces. A finite nonempty full family on path-connected input is a simplex, so capped centred diagrams on nonempty grids have one essential degree-zero bar and none in positive degree, and any two such diagrams have finite bottleneck distance. With one label, the degree-zero count is the number of path components, or graph components for graph-PL input. Births, several-label disconnected degree-zero counts and finite bars are not computed. The survival hypothesis cannot be dropped (degree-one loop fixture). Exact distances for pairs of grids that are not translates, bar-length lower bounds and tightness of the bound `η` beyond translations are not claimed. Translating the height and a finite bounded cover by `c` moves the reconstruction by exactly `|c|` when some member has nonempty inverse image; over empty covers the distance is `0`. A continuous map `φ` with `f' ∘ φ = f` induces the vertex map `mapperDomainMap φ hφ U : mapper f U → mapper f' U` (`pullbackRestrict`, `domainIndexMap`, `componentDomainRefinement`, `mapperDomainMap_id`, `mapperDomainMap_comp`, `mapperMap_comp_mapperDomainMap`) and, for domains in one universe, homology maps `mapperHomologyDomainMap` and the module morphism `mapperHomologyPModuleMap` with identity and composition laws, commuting with the refinement-induced maps; the component orders of the two domains are independent supplied data and `φ` is arbitrary. A homeomorphism over the codomain gives the isomorphism `mapperHomologyPModuleIso`, real interleaving distance `0` (`realInterleavingDistance_mapperHomologyPModule_homeomorph`) and bottleneck distance `0` of step diagrams with an empty initial family (`bottleneck_stepMapperDiagram_homeomorph`) and of capped centred diagrams (`bottleneck_cappedCentredDiagram_homeomorph`); for a graph isomorphism with corresponding vertex heights, `realizationHomeomorph` and `bottleneck_cappedCentredDiagram_plHeight_iso` give distance `0` of the capped centred diagrams of the piecewise-linear heights. `stepMapperDiagram_eq_of_homeomorph` and `cappedCentredDiagram_eq_of_homeomorph` give diagram equality for independently ordered domains related by a height-compatible homeomorphism. The ordered constructors take component orders, and the identity homeomorphism gives equality across these orders on the same domain. `cappedCentredDiagram_congr` takes the orders as explicit arguments. The constructor `cappedCentredDiagramOrderFree` takes no order instance, equals `cappedCentredDiagram` for every supplied family of orders (`cappedCentredDiagramOrderFree_eq`) and carries the bounds `bottleneck_cappedCentredDiagramOrderFree_le`, `_plHeight_le` and `_plHeight_uniformGrid_le`. Common nonzero affine changes scale distances across finite graphs by the absolute slope. A `HeightMapPair` between finite graph-PL spaces bounds the geometric distance of their Reeb quotients; it supplies no map between graph objects and no Mapper cover or reconstruction consequence; its Mapper homology consequences are the centred and capped centred map-pair bounds above. For the three-edge merge tree, `mergeSection` and `exists_mergeSection_path` give height-preserving sections and bounded realization paths, including the horizontal top edge when `c = M`; `mergeFoldHeightMapPair` gives a `b/2` height-map pair. For `0 < a < b ≤ M`, `geometricInterleavingDistance_mergeY_eq_min` proves distance `min (b-a) (b/2)`, recovering `b-a` when `b ≤ 2a` and giving `b/2 < b-a` when `2a < b`. Reflection gives the same exact split-tree value (`geometricInterleavingDistance_splitY_eq_min`). These formulas are specific to this tree and do not give a converse to the height-map-pair bound. |
 | `TDA.Sheaf` / `Alexandrov` | `equivalence` | [Upper Alexandrov spaces][sheaf-alexandrov] |
 | `TDA.Sheaf` / `AlexandrovTranslation` | [Real shifts][real-shifts] | `upperSpace ℝ` |
@@ -378,6 +428,23 @@ single shared universe on the whole library.
 preorder over a ring, including the empty support. A structure map with an
 endpoint outside the support is zero over any ring; the converse requires a
 nontrivial ring. The comparison and morphism lemmas remain over fields.
+`IntervalMatching.MatchingDatum` describes a partial bijection between arbitrary
+families of order-connected real supports. Its `forward`, `backward` and `matches_iff`
+fields give the partial bijection; `close_of_forward`, `thin_of_forward_none` and
+`thin_of_backward_none` require symmetric `epsilonClose` conditions on matched supports
+and `twoThin` conditions on unmatched supports. `directedClose` and `epsilonClose` encode
+the support conditions, and `transition_eq_zero_of_twoThin` proves the structure-map
+vanishing used for unmatched intervals. `matchedSupportInterleaving` gives an actual
+interleaving for a matched pair. Over a field, `realInterleaving_of_matchingDatum`
+constructs an interleaving of the corresponding algebraic sums of support modules at the
+datum's radius, with no finiteness condition on the index types. The fixtures
+`closed_open_endpoint_fixture`, `two_sided_unmatched_fixture` and
+`infinite_family_fixture` apply the public theorem to a matched closed/open endpoint pair,
+unmatched short intervals on both sides, and an infinite matched family. The lemmas
+`boolLeftSupport_ordConnected`, `boolRightSupport_ordConnected`,
+`infiniteLeftSupport_ordConnected` and `infiniteRightSupport_ordConnected` give the support
+hypotheses used by the latter fixtures; `boolLeftSupport`, `boolRightSupport`,
+`infiniteLeftSupport` and `infiniteRightSupport` define those families.
 `Rectangle.diagonal_maps_eq_zero_iff` gives the exact endpoint-sensitive
 vanishing criterion for bounded rectangles over a field.
 `RectangleStabilityGeometry.reverse_value_of_alphaLE` bounds the reverse displacement
@@ -1743,6 +1810,178 @@ counts. The capstone derives the needed resolution and ordinary barcode
 realization from the original presentation. See
 [affine slice cancellation](math/affine-slice-cancellation.md).
 
+### Finite matrix presentations, regrading and slice stability
+
+`MatrixPresentation k P g r` records finite generator and relation occurrences
+with grades in a preorder and a coefficient matrix over the field `k`. Its
+support condition requires each nonzero matrix entry to involve a generator
+available at that relation grade. `toPresentation` is the corresponding actual
+`GradedFree.Presentation.ofRelations` construction, and `finitelyPresented`
+retains that finite cokernel presentation. `regrade` accepts every monotone map
+of grades and preserves the coefficient matrix. `regradeLabels` assigns heights
+directly to the finite generator and relation labels, subject to the same support
+condition; it does not require the assignments to factor through the original
+preorder. `pairedLabelRegrade` stores two such assignments together. For a
+Galois connection, the presented module of the left-adjoint regrading is
+isomorphic to the reindexing of the original presented module. In particular,
+`PositiveAffineLine` identifies the actual ordinary slice barcode with the
+ordinary barcode of the matrix regraded by its entrance-time map.
+
+`PositiveAffineLine.slopeIntercept m c hm` represents the normalized line
+`y = m x + c` for `0 < m`. Its minimum coordinate slope is
+`min 1 m / max 1 m`, and its entrance time is
+`(max 1 m / m) * max (m * z 0) (z 1 - c) - slopeInterceptConstant m c`.
+`AffineSwitch.gradePair` is the single conversion from `Fin 2 → ℝ` grades to
+the pair form used by `AffineSwitch.cost`; the endpoint and diagonal identities
+recover its denominators `1` and `2` from the weighted entrance difference.
+
+`MatrixPresentation.regrade_interleaving` constructs an actual `RealInterleaving`
+for two monotone regradings when their heights differ by at most the radius on
+every generator and relation occurrence. `MatrixPresentation.regrade_continuity`
+accepts two independently assigned, support-compatible height lists on the same
+coefficient matrix. It constructs an actual interleaving and bounds the
+bottleneck distance of the actual ordinary diagrams. This includes assignments
+that split tied source grades, empty occurrence families and radius zero.
+`MatrixPresentation.monotone_regrade_continuity` is its specialization to two
+monotone maps from a common grade preorder.
+`PositiveAffineLine.regrading_continuity` states the same bound for two positive
+lines when their entrance heights differ by at most the radius on every matrix
+label.
+
+The exported model lemmas are `relationVector_apply`, `toPresentation_generators`,
+`toPresentation_relations`, `toPresentation_relation_at_birth`, `toPresentation_finite`,
+`finitelyPresented`, `regrade_coefficients`, `regradeLabels`, `pairedLabelRegrade`,
+`pairedLabelRegrade_first`, `pairedLabelRegrade_second`, `regradeLabels_eq_regrade`
+and `finitelyPresented_fromReal`. The
+presentation comparison lemmas are `toPresentation_regrade_relationMap_square`,
+`presented_regrade_iso` and `ordinarySliceBarcode_eq_matrixRegradeBarcode`. The shift-map
+and stability declarations are `gradedFamily`, `gradedFamilyShiftMap`,
+`height₂_le_height₁_add`, `matrixGeneratorShiftMap`, `matrixRelationShiftMap`,
+`matrixRelationShiftSquare`, `matrixGeneratorShiftInterleaving`, `regrade_interleaving`,
+`regrade_continuity`, `monotone_regrade_continuity` and `regrading_continuity`.
+
+The normalized-line identities are `slopeIntercept_normalized`, `slopeIntercept_offset_zero`,
+`slopeIntercept_offset_one`, `slopeIntercept_slope_zero`, `slopeIntercept_slope_one`,
+`slopeIntercept_minSlope`, `slopeIntercept_entrance`,
+`slopeIntercept_weightedHeightDifference`, `slopeIntercept_endpointCost` and
+`slopeIntercept_diagonalCost`. The fixture theorems are
+`actual_interval_matrix_barcode`, `concreteLine_generator_height`,
+`concreteLine_relation_height`, `concrete_slice_barcode_eq_regraded`,
+`tied_actual_barcode_eq_empty`, `tied_regrading_bottleneck_le_one`,
+`tied_regrading_actual_barcode_fixture` and `tiedSourceSplit_bottleneck_le_one`,
+whose actual diagrams come from distinct height assignments on generators tied
+at their source grade.
+
+For a matrix presentation on `Fin 2 → ℝ`, `MatrixPresentation.affineGradeSet`
+collects its generator and relation grades for the `AffineSwitch` arrangement.
+`AffineSwitch.SameCell.sign_push_sub_eq` fixes the sign of every pairwise push-height
+difference on a cell, including ties. `MatrixPresentation.ordinaryBarcode_endpoint_labels`
+proves that each birth of the actual one-dimensional barcode is a generator grade and
+each finite death is a relation grade. `MatrixPresentation.SliceBarcodeTemplate` records
+finite generator-relation label pairs with multiplicity and essential generator labels;
+its `toDiagram` evaluates those tokens on a positive line. For every positive sample line,
+`MatrixPresentation.exists_sliceBarcodeTemplate_on_cell` supplies one fixed token template
+whose `toDiagram` is the actual ordinary slice barcode throughout that sign cell. Every
+finite token remains strictly ordered inside the cell, so no zero-length finite point is
+included.
+
+For a real-graded matrix presentation, `MatrixPresentation.ordinaryBarcode_essential_count`
+identifies the number of essential occurrences with the finrank of the cokernel of its full
+coefficient map. `MatrixPresentation.coefficientMap` sends relation-label coordinates to
+generator-label coordinates using the full coefficient matrix, and
+`MatrixPresentation.coefficientCokernel` is its quotient cokernel.
+`PositiveAffineLine.ordinarySliceBarcode_essential_count` gives the same
+count for every positive affine line, independent of sign cells. If two full coefficient
+cokernels have different finranks, then
+`PositiveAffineLine.weightedSliceBottleneck_eq_top_of_coefficientCokernel_finrank_ne`
+sets their weighted slice bottleneck to `⊤` on every positive line. The actual-diagram
+fixtures `strictCell_has_fixed_template`, `rightCell_has_fixed_template`,
+`tieWallCell_has_fixed_template`, `strictCell_actual_ordinaryDiagram`,
+`rightCell_actual_ordinaryDiagram`, `tieWall_actual_ordinaryDiagram`,
+`strictCell_template_token_data`, `rightCell_template_is_empty`,
+`zeroMatrix_sliceBarcode_repeatedEssentialPoint`,
+`emptyMatrix_sliceBarcode_points_empty`,
+`repeatedGenerator_sliceBarcode_repeatedEssentialPoints`,
+`equalEssentialCounts_are_one` and `unequalEssentialCounts_force_top` exercise the finite,
+empty, repeated-endpoint and essential-count cases. The sample points for the strict and
+right cells are distinct by `strict_and_right_samples_in_distinct_cells`.
+
+`AffineSwitch.SameCell.mono_of_subset` restricts a sign cell from a larger grade set to any
+subset, allowing the union arrangement of two presentations to carry both fixed slice templates.
+`MatrixPresentation.weightedSliceBottleneck_active_cost_on_cell` applies the token matching
+theorem to the actual ordinary slice diagrams. When their essential counts agree, one occurrence
+matching attains the ordinary bottleneck throughout every positive part of the cell, and the
+weighted bottleneck is identically zero or one selected endpoint or deletion cost. The selected
+grades lie in the union grade set; the cost is the difference of their active affine forms divided
+by `δ * max 1 m`, where `δ` is `1` for endpoints or `2` for a finite-token deletion. The
+comparisons include zero costs and ties. Unequal essential counts give `⊤` by
+`PositiveAffineLine.weightedSliceBottleneck_eq_top_of_coefficientCokernel_finrank_ne`.
+`MatrixPresentation.ordinaryBarcode_regrade_orderIso` transports the actual ordinary barcode
+through every order isomorphism of `ℝ`. The actual-diagram fixture
+`MatrixPresentationSliceActiveCostExamples.activeDeletion_keeps_half_length` checks a finite
+interval against the empty presentation and distinguishes the half-length cost from the value
+obtained when that factor is omitted.
+`MatrixPresentationSliceActiveCostExamples.ordinaryBarcode_transport_addRight_one` applies the
+transport theorem to translation by one.
+
+### Rational-height executable barcodes
+
+`TDA.Persistence.Reduction.PresentationBarcode` orders generator and relation
+occurrences by rational height, placing generators first when a generator and a
+relation have the same height. `eventOrder_get` identifies each list entry with
+the inverse of its reducer position. `barcodeOutput` returns finite `(birth, death)`
+pairs and essential birth heights in `List (ℚ × ℚ)` and `List ℚ`; repeated
+occurrences are retained and zero-length finite pairs are omitted. Its diagram
+casts those heights to `ℝ`. For every `MatrixPresentation k P g r` and rational
+height assignments satisfying the coefficient-support condition,
+`barcodeOutputDiagram_eq_ordinaryBarcode` identifies that diagram with the actual
+ordinary barcode after `regradeLabels`.
+
+### Finite token diagrams and active bottleneck costs
+
+`TokenDiagramData` represents finite and essential tokens by multisets with parameter-dependent
+height functions, so repeated token entries remain distinct occurrences. `toDiagram` requires
+every finite birth to be strictly below its death at the chosen parameter; finite tokens map to
+finite diagram points and essential tokens to points with death `⊤`. The lemmas
+`TokenDiagramData.finitePart_toDiagram` and
+`TokenDiagramData.essentialPart_toDiagram` identify the two parts of the diagram with the
+corresponding mapped multisets.
+
+`FiniteCostSelection.exists_sup_eq_of_constant_le` and
+`FiniteCostSelection.exists_inf_eq_of_constant_le` select one fixed term for a nonempty finite
+maximum or minimum when all pairwise comparisons among members of that finite family are
+constant on a parameter set. The min--max theorem
+`FiniteCostSelection.exists_inf_sup_eq_of_constant_le` also selects one fixed outer and inner
+index for nonempty finite index sets when comparisons among entries from those sets are constant;
+the selected inner index attains its row maximum throughout the set. Ties are allowed.
+`FiniteCostSelection.sup_empty_eq_zero` and
+`FiniteCostSelection.inf_empty_eq_top` state that the empty finite maximum and minimum are `0`
+and `⊤`, respectively, in `ℝ≥0∞`.
+
+For token diagrams with strictly ordered finite-token heights,
+`TokenCostTerm.baseValue` evaluates endpoint and deletion terms, while
+`TokenCostTerm.weightedValue` applies a nonnegative weight and `TokenCostTerm.selected` records
+whether a matching uses a term. `OccurrenceMatching.cost_eq_iSup_tokenCostTerms` expands the
+matching cost as the finite supremum of its selected terms.
+`TokenDiagramData.bottleneck_eq_iInf_iSup_tokenCostTerms` identifies the actual library
+bottleneck with the minimum over occurrence matchings of the maximum selected cost. The terms
+are matched birth and death differences, half-lifetimes for unmatched finite tokens, and
+differences of matched essential births.
+`TokenDiagramData.exists_attaining_token_matching_iff` characterizes
+when an optimal occurrence matching exists, and
+`TokenDiagramData.bottleneck_eq_top_iff_essential_card_ne` gives `⊤` exactly when the essential
+counts differ. The min--max formula evaluates to `0` when all finite and essential token
+multisets are empty.
+
+`TokenDiagramData.exists_fixed_cost_and_matching_on` assumes equal essential occurrence counts,
+strict finite-token heights on the parameter set and a positive weight there. When pairwise
+comparisons of weighted token costs are constant on the set, it returns one occurrence matching
+that attains the bottleneck at every parameter and proves that the value is identically zero or
+equals one fixed unweighted token cost selected by that matching. In the fixed-term case, the
+weighted bottleneck equals that term's `TokenCostTerm.weightedValue` at every parameter. A client
+can establish its comparison premise for affine costs using `AffineSwitch.SameCell.cost_le_iff`
+after identifying weighted token terms with `AffineSwitch.cost` values.
+
 ### Positive affine slices
 
 For `n ≥ 1`, `PositiveAffineLine` parameterizes a line `L(t) = b + t*a`
@@ -1778,6 +2017,395 @@ and offset sum zero. The normalized family contains the diagonal line.
 The resulting extended pseudometric is invariant under natural isomorphism
 and is bounded by coordinate interleaving distance. See
 [affine slice matching distance](math/affine-slice-matching.md).
+
+### Compact chart for slice matching
+
+For finite matrix presentations over an arbitrary field with grades in `Fin 2 → ℝ`,
+`compactChartToPlane (m, c) = (m / (1 + m), c / (1 + m))` and
+`compactChartFromPlane (p, q) = (p / (1 - p), q / (1 - p))`. The inverse laws are
+`compactChartFromPlane_toPlane` for `0 < m` and `compactChartToPlane_fromPlane` for
+`0 < p < 1`. `CompactSliceParameter` is the closed interval `[0,1]`, and
+`compactSliceParameterOfOpen` embeds its open interval.
+
+`compactSliceHeight z p q = max (p * z 0) ((1 - p) * z 1 - q)` is monotone in `z`
+for every `p : CompactSliceParameter` and `q : ℝ`, by `compactSliceHeight_monotone`.
+`compactSliceNormalization p = max p (1 - p)` is at least one half on the closed
+interval (`compactSliceNormalization_ge_half`). `compactSliceHeightOrderHom` and
+`compactSliceRegrade` regrade the fixed matrix presentation for every closed-strip
+parameter and every shear. `compactSliceChartValue` is the inverse normalization
+times the bottleneck of the two regraded ordinary barcodes; its axis values are
+closed-strip candidates and are not defined as slices.
+
+`compactChartAffineOrderIso` is a positive affine order isomorphism, and
+`bottleneck_affine_map` proves that mapping both diagrams by the same positive
+affine map scales their bottleneck by its positive factor. This includes common
+translation invariance. `NormalizedAffineLine.exists_slopeIntercept` represents
+every normalized affine line in two coordinates by a positive slope and intercept.
+For each `p ∈ Set.Ioo 0 1`, `compactSliceChartValue_eq_weightedSliceBottleneck`
+identifies the closed-chart value with the actual weighted slice bottleneck at
+`m = p / (1 - p)` and `c = q / (1 - p)`. The supremum identities
+`sliceMatchingDistance_eq_slopeIntercept_sup` and
+`sliceMatchingDistance_eq_compactChart_open_sup` account for every normalized line.
+
+When the two coefficient cokernels have equal finrank,
+`compactSliceChartValue_ne_top_of_cokernel_finrank_eq` gives a finite value at
+every closed-strip point, and `compactSliceChartValue_continuous_of_cokernel_finrank_eq`
+proves continuity on the full closed strip. If the finranks differ,
+`compactSliceChartValue_eq_top_of_cokernel_finrank_ne` gives value `⊤` for every
+open-strip slope and every shear.
+
+`compactSlicePresentationGradeRadius` is the largest absolute grade coordinate of
+one presentation, and `compactSliceGradeRadius` takes the maximum for a pair.
+`compactSliceShearBound` is one plus that radius, and `compactSliceClamp` clips a
+shear to the resulting closed interval. `compactSliceChartValue_eq_of_upper_shear`
+and `compactSliceChartValue_eq_of_lower_shear` prove invariance when both shears
+are at or beyond the positive or negative grade radius. Consequently,
+`compactSliceChartValue_shear_clamp` preserves the value for every shear, and
+`compactSliceShearBound_eq_one_of_no_grades` gives cutoff one when both presentations
+have no generators or relations. For equal coefficient-cokernel finranks,
+`sliceMatchingDistance_eq_compactBox_sup` identifies `sliceMatchingDistance` with
+the supremum of `compactSliceChartValue` over `[0,1] × [-B,B]`.
+
+The exact F₂ fixture is `f2ZeroPresentation` against
+`f2SharedRelationPresentation`. Its coefficient map is surjective
+(`f2SharedRelation_coefficientMap_surjective`), its coefficient cokernel has finrank
+zero (`f2SharedRelation_coefficientCokernel_finrank`), and its relation heights tie
+at the chart centre (`f2SharedRelation_tiedAtCenter`). The centre fiber and barcode
+are recorded by `f2SharedRelation_centerFiberFinrank` and
+`f2SharedRelation_centerBarcode`; `f2SharedRelation_centerValue` gives chart value
+one half there. `f2CenterParameter`, `f2CenterPresentation` and
+`f2CenterIntervalDiagram` name the corresponding centre data. On the two axes,
+`f2SharedRelation_leftAxisPresentation` and
+`f2SharedRelation_rightAxisPresentation` are the fixed-matrix regradings. Their
+fiber finranks are zero
+(`f2SharedRelation_leftAxisFiber_finrank_zero` and
+`f2SharedRelation_rightAxisFiber_finrank_zero`), the ordinary barcodes are empty
+(`f2SharedRelation_leftAxisBarcode_empty` and
+`f2SharedRelation_rightAxisBarcode_empty`), and the chart values are zero
+(`f2SharedRelation_leftAxisValue` at `(p,q) = (0,0)` and
+`f2SharedRelation_rightAxisValue` at `(p,q) = (1,0)`). The positive-slope limits
+along `q = 0` are zero at both axes by
+`f2SharedRelation_leftBoundaryApproach` and
+`f2SharedRelation_rightBoundaryApproach`.
+
+`boundaryZeroPresentation` and `boundaryDeletionPresentation` encode the generator
+at `(0,0)` and relation at `(0,2)`; `boundaryDeletionSwappedPresentation` swaps the
+coordinates. `boundaryDeletion_coefficientMap_surjective`,
+`boundaryDeletion_coefficientCokernel_finrank`,
+`boundaryDeletionSwapped_coefficientCokernel_finrank`, and
+`boundaryZero_coefficientCokernel_finrank` record their essential counts. The
+`boundaryDeletionIntervalDiagram` is the finite interval diagram, and
+`boundaryDeletionLeftPresentation` and `boundaryDeletionRightPresentation` are the
+axis regradings. The left and right axis fiber finranks are one
+(`boundaryDeletion_leftAxisFiber_finrank_one` and
+`boundaryDeletion_rightAxisFiber_finrank_one`), and their interval barcodes are
+`boundaryDeletion_leftAxisBarcode` and `boundaryDeletion_rightAxisBarcode`.
+`boundaryDeletion_leftAxisValue` gives value one at `(p,q) = (0,0)`, and
+`boundaryDeletion_rightAxisValue` gives value one at `(p,q) = (1,0)` for the swapped
+presentation. `boundaryDeletion_leftBoundaryApproach` and
+`boundaryDeletion_rightBoundaryApproach` prove the positive-slope limits along `q = 0`
+are one.
+
+`compactSliceNoGradePresentation` has zero chart value against itself at every
+parameter (`compactSliceNoGradeValue`) and cutoff one
+(`compactSliceNoGradeShearBound`). `compactSliceUnequalTailPresentation` has one
+essential generator, certified by `compactSliceUnequalTail_coefficientCokernel_finrank`,
+while `compactSliceNoGrade_coefficientCokernel_finrank` records the zero count;
+`compactSliceUnequalTailValue` gives `⊤` on the open strip. The two F₂ tail fixtures
+`compactSliceF2UpperTailShear` and `compactSliceF2LowerTailShear` apply the cutoff
+to shears `3` and `-3` at the centre.
+
+### Finite candidates for the matching distance
+
+`compactSliceCandidateBox` is the closed chart rectangle `[0,1] × [-B,B]`.
+`compactSliceCandidateForms` pulls each affine switch cut to chart coordinates, adds
+`p - 1/2` and the four box sides, and retains zero forms. The pullback
+`compactSliceSwitchChartForm` satisfies `compactSliceSwitchChartForm_eval`: for `p < 1`
+its value is the original cut multiplied by `1 - p`, so it has the same sign for positive
+slopes. `compactSliceCandidateSignVector_eq_sameCell` sends equal chart sign vectors in the
+open box to parameters in the same `AffineSwitch.SameCell`.
+
+`compactSliceCandidatePoints` is the finite set of box-contained intersections of pairs of
+forms with independent linear parts. `compactSliceCandidatePoints_nonempty` supplies its
+corners. The arrangement allows zero and repeated forms, parallel and concurrent cuts, and
+does not impose a general-position hypothesis.
+
+For equal coefficient-cokernel finranks,
+`compactSliceCandidateRealValue_has_open_cell_formula` proves the open-box hypothesis used
+by the affine arrangement theorem. On a sign class, the real evaluator is zero or an
+absolute affine numerator divided by `δ` times one of `p` and `1 - p`; the selected
+denominator is positive on the weakly compatible points of the closed box.
+`sliceMatchingDistance_eq_compactSliceCandidateSup` identifies the supremum of the actual
+slice matching distance with the maximum of `compactSliceCandidateValue` over the explicit
+candidate set. It does not assume that a positive line attains the supremum.
+`sliceMatchingDistance_eq_top_of_coefficientCokernel_finrank_ne` handles unequal essential
+counts separately.
+
+`compactSliceCandidateValue_eq_regradedBarcodes` expresses the candidate evaluator as the
+inverse normalization times the bottleneck of the actual ordinary barcodes of the two
+regraded presentations. `compactSliceRegrade_generatorGrade` and
+`compactSliceRegrade_relationGrade` state the label heights
+`compactSliceHeight z p q = max (p * z 0) ((1 - p) * z 1 - q)`. These formulas use only
+field operations, maxima and absolute values of input grades; candidate intersections use
+the affine coefficients and determinant division, with no square roots. The open-parameter
+equation `compactSliceCandidateValue_eq_weightedSliceBottleneck` connects the evaluator to
+the actual positive line family. The theorems
+`compactSliceCandidateValue_leftAxis_is_limit_of_weightedSliceBottleneck` and
+`compactSliceCandidateValue_rightAxis_is_limit_of_weightedSliceBottleneck` identify the
+`p = 0` and `p = 1` candidate values as limits of values on positive lines when the two
+coefficient-cokernel finranks agree; the axis points are not slices.
+
+`f2SharedRelation_sliceMatchingDistance_eq_half` and
+`f2SharedRelation_candidateMaximum_eq_half` verify the full supremum and finite maximum for
+the F₂ shared-relation fixture. The two axis values remain zero. The boundary deletion and
+its coordinate swap have full distance and candidate maximum one, with positive-line limits
+from both axes. `compactSliceNoGrade_sliceMatchingDistance_eq_zero` and
+`compactSliceNoGrade_candidateMaximum_eq_zero` cover the empty grade set, while
+`compactSliceUnequalTail_sliceMatchingDistance_eq_top` keeps unequal essential counts out of
+the finite statement.
+
+`RationalPresentationInput.RawPresentation` stores a rectangular F₂ matrix with rational
+grades, and `validateInput` checks graded support before constructing either presented module.
+`RationalSliceMatching.candidateForms` and `candidatePoints` compute rational chart cuts and
+their box-contained Cramer intersections; `candidateForms_cast_iff` and
+`candidatePoints_cast_iff` identify their real casts with the compact-slice arrangement,
+including its axis sides. `candidateIntersection` is the total rational Cramer formula; it is
+the geometric intersection when `rationalDeterminant` is nonzero and returns the default point
+for parallel forms, which candidate enumeration filters out. `candidateIntersection_toReal`
+connects each nonsingular rational Cramer point to the real intersection. `chartDiagram`
+reduces each validated presentation at a rational chart point, preserving repeated finite and
+essential occurrences; `chartDiagram_to_ordinaryBarcode` identifies it with the ordinary barcode
+of the regraded presentation. `candidateValue_correct` states the exact normalized bottleneck
+at each enumerated candidate. `evaluateCandidate` records the two diagrams, rational value,
+occurrence matching, and whether the point is an interior positive line or an axis limit.
+`run` selects a maximal candidate; `run_winner_spec` identifies its candidate, `run_maximal`
+proves maximality, and `run_chartPoint_classification` classifies its chart point. `compute`
+validates raw inputs before running it. `run_witness_cost` states the
+matching cost in normalized coordinates, `run_value_top_iff` characterizes the infinite result
+by unequal coefficient-cokernel dimensions, and `run_matching_eq_none_iff_value_top` states
+that no matching is returned exactly for an infinite result. `run_embedded_permuteRowsColumns`
+gives row and column permutation invariance, and `run_correct` identifies the embedded result
+with the slice matching distance of the actual validated modules.
+
+### Rational heights of coefficients and intersections
+
+`TDA.Persistence.rationalHeight q` is the maximum of the natural absolute value of the
+normalized numerator of `q` and its denominator. Natural casts have height `max n 1`, and
+integer casts have height `max z.natAbs 1`. The generic API gives lower bounds and exact
+heights for zero and one; negation and absolute value preserve height. Addition and
+subtraction are bounded by twice the product of the input
+heights, while multiplication and division are bounded by that product, including division
+by zero. Inversion preserves height, including `rationalHeight (0 : ℚ)⁻¹ = 1`, and the
+height of a maximum or minimum is at most the maximum of the input heights. For `2 ≤ B`,
+if the input heights are at most `B^a` and `B^b`, the power bounds have exponent `a + b + 1`
+for addition and subtraction and `a + b` for multiplication and division.
+The generic declarations are `one_le_rationalHeight`, `rationalHeight_zero`,
+`rationalHeight_one`, `rationalHeight_natCast`, `rationalHeight_intCast`,
+`rationalHeight_neg`, `rationalHeight_abs`, `rationalHeight_add_le`,
+`rationalHeight_sub_le`, `rationalHeight_mul_le`, `rationalHeight_inv`,
+`rationalHeight_div_le`, `rationalHeight_max_le`, `rationalHeight_min_le`,
+`rationalHeight_add_pow_le`, `rationalHeight_sub_pow_le`,
+`rationalHeight_mul_pow_le` and `rationalHeight_div_pow_le`.
+
+If all six coefficients of two `RationalAffineForm`s have height at most `B`,
+`RationalSliceMatching.candidateIntersection_height_le` bounds both coordinates of the
+public Cramer intersection by `4 * B^8`, with no determinant hypothesis.
+`RationalSliceMatching.candidateIntersection_height_pow_le` gives the bound `B^10` when
+`2 ≤ B`, including the zero-determinant case.
+
+For stored slice matching inputs whose grade coordinates have `rationalHeight ≤ H₀`, with
+`2 ≤ H₀`, the box bound has height at most `H₀^3` (`storedBoxBound_height_le`), every raw
+`formsAt` cut coefficient from the concatenated grade lists has height at most `H₀^19`
+(`storedFormsAt_height_le`), and every cut coefficient from the deduplicated list used by
+`Stored.points` has the same bound (`storedFormsAtDedup_height_le`). Their normalized
+coefficients have height at most `H₀^38`
+(`storedNormalizeCut_height_le`, `storedNormalizeCutDedup_height_le`). A
+successful `Stored.meet` of any two cuts whose coefficients meet those bounds has both
+coordinates bounded by
+`H₀^306` (`storedMeet_height_le`); every member of `Stored.points` has the same bound
+(`storedPoints_height_le`). Every chart height at such a point is bounded by `H₀^616`
+(`storedChartHeight_height_le`). The stored barcode output uses generator labels for finite
+births and essential births and relation labels for finite deaths
+(`barcodeOutputStored_finiteEndpoints_mem`, `barcodeOutputStored_essentialBirth_mem`), so
+`storedDiagram_height_le` bounds all stored finite endpoints and essential births by `H₀^616`.
+For diagrams with endpoints bounded by `H₀^616`, the direct rational threshold specification
+bounds pair, deletion and essential costs and every listed threshold by `H₀^1234`
+(`rationalThresholdCosts_height_le`, `rationalThresholdList_height_le`). Their chart-normalized
+cost entries have height at most `H₀^1542` when the first chart coordinate has height at most
+`H₀^306` (`rationalThresholdNormalizedCosts_height_le`). If the selected threshold is finite
+under the same first-coordinate bound, its chart-normalized value has height at most `H₀^1542`
+(`rationalThresholdNormalizedValue_height_le`). The numerator and denominator `Nat.log2` of a
+rational with height at most `H₀^c` are each at most `c * (Nat.log2 H₀ + 1)`
+(`rationalHeight_num_den_log2_le`, `rationalSliceHeight_num_den_log2_le`); the slice bounds
+therefore use the single uniform exponent `1542`. These exponents are independent of the
+numbers of generators and relations.
+
+### Stored evaluation of the rational F₂ slice matching distance
+
+`RationalSliceMatching.computeStored` checks both raw presentations. Its validation error or
+exact value agrees with `compute` (`computeStored_value_eq`). The stored order gives priority to
+the zero-shear lower and upper axis points when present, in that order. A tie can therefore
+select a different maximizing point. For validated inputs, `runStored_value_eq` preserves the
+maximum and `runStored_correct` identifies its embedding with the slice matching distance of
+the presented modules.
+
+For computation without the module semantics, import
+`TDA.Persistence.RationalSliceStoredKernel`. In `RationalSliceMatching.Stored`, `compute`
+returns `none` on invalid graded support. On success it returns an `Entry` with the exact
+value, chart classification, chart point and optional finite and essential index pairs.
+`Entry.report` retains the first three fields and the presence of a matching.
+`observe_computeStored` identifies this computation on `encode I` with the observation of
+the winning evaluation in `computeStored I`, with a validation error mapped to `none`.
+`observe_evaluateCandidateStored` and `observe_runStored` preserve the same data at any
+rational point and at the stored maximum respectively. The theorem
+`computeStored_report_of_eval` transports any successful standalone report to the four
+public projections in `Result.report` without evaluating the search again.
+
+`candidateFormsStored_perm` and `candidatePointsStored_perm` preserve the two lists up to
+permutation. The enumeration combines distinct scaled branch differences and intersects
+representatives of proportional cuts. `chartDiagramStored_eq`, `evaluateCandidateStored_eq`
+and `candidateValueStored_eq` hold at every rational point. The integer search stores each
+assignment with its cost. `IntegerBottleneck.twiceCostStored_eq` and
+`IntegerBottleneck.runStored_eq` preserve the cost and the entire search result.
+
+`runStored_winner_spec`, `runStored_winner_mem`, `runStored_winner_value` and `runStored_maximal`
+identify an attaining evaluation in the original list. `runStored_chartPoint_classification`
+distinguishes positive lines from the two axis limits. `runStored_witness_cost` gives the
+normalized cost of the returned matching. By `runStored_matching_eq_none_iff_value_top` and
+`runStored_value_top_iff`, a matching is absent exactly when the coefficient cokernels have
+different dimensions. `runStored_embedded_permuteRowsColumns` preserves the embedded value
+under independent permutations of each presentation's rows and columns.
+
+`RationalSliceMatching.polynomialRunCounted` evaluates the stored polynomial slice-matching
+search and returns its result with a counter; `polynomialRun` is its first projection by `rfl`.
+For `n` equal to the total number of generators and relations in both stored presentations,
+the raw form list has exactly `64 * n^4 + n + 6` entries. It keeps duplicate branches,
+differences and cuts, normalizes each entry, computes the box bound once, and scans unordered
+line pairs with nested folds over that one list. It does not build a list of pairs or points.
+Each visited intersection computes both counted barcode outputs, the counted rational
+threshold bottleneck, the chart normalization and the running maximum with its point.
+
+The counter of `polynomialFormsCounted` is at most `1024 * (n + 1)^4`
+(`polynomialFormsCounted_count_le`). The pair-operation counter is at most
+`33554432 * (n + 1)^8` (`polynomialPairsCounted_pair_count_le`); its exact unordered
+position-attempt tally is `forms.length * (forms.length - 1) / 2`. For one candidate, its
+score and running-maximum comparison together cost at most `268435456 * (n + 1)^3`
+(`polynomialCandidateCounted_count_le`); the candidate-stage counter is at most
+`281474976710656 * (n + 1)^11` (`polynomialPairsCounted_candidate_count_le`). The total
+counter is at most `562949953421312 * (n + 1)^11` (`polynomialRun_count_le`). These
+inequalities bound the counters returned by the counted definitions. Charges cover rational
+operations, stored accesses, and list traversals that include append, filter, and array
+construction; grade and coefficient access are unit cost. A charge can exceed the number of
+operations at its site.
+
+For every validated input, `polynomialRun_value_eq_run` identifies the polynomial evaluator's
+value with `run`. `polynomialRun_winner_spec` proves that the returned chart point comes from a
+visited line pair, belongs to `candidatePoints`, and has the returned value. Equal maxima can
+give the two traversals different chart points. `polynomialRun_correct` gives the semantic
+slice-matching distance from this value. `polynomialCandidateScore_value_eq_candidateValue`
+identifies each counted score with its public candidate value. `polynomialRun_witness_cost`
+gives an exact-oracle matching at the polynomial evaluator's returned chart point and
+identifies its normalized cost with the returned value whenever that value is finite.
+`polynomialTwoGeneratorInput : RawInput`,
+`polynomialTwoGeneratorValidated : ValidatedInput`, and `polynomialTiedInput : RawInput` are
+the named inputs for the two-generator and tied-cost fixture statements.
+
+Both the raw and normalized forms lists have length `64 * n^4 + n + 6`.
+`polynomialRawFormsStage_forms_eq` identifies the counted raw output with
+`polynomialRawForms`; `polynomialFormsCounted_forms_eq` identifies the normalized
+output with its map. `storeRectColumns_storage_lengths` gives `g` outer slots and
+`r` entries in each stored column. `polynomialRectColumnsStorageEntries_eq` gives
+`g + g * r` slots for one input matrix. `polynomialCountedBarcodeStorageEntries_le`
+bounds each barcode stage's listed storage by `2 * (g + r)^2 + 9 * (g + r)` entries.
+The list includes the block and reduced matrices, event, owner and pivot vectors,
+pivot data lists, and the finite and essential barcode outputs.
+`polynomialCountedBarcodeOutput_size` bounds the two output list lengths together by
+`2 * (g + r)` for each side.
+
+`polynomialFiniteCostTableArray_storage_lengths` gives the sizes of the bar arrays
+backing the cost table as the off-diagonal list lengths `p` and `q`.
+`polynomialTreeGrowthPartner_length` gives `p + q` slots for the returned partner table.
+`polynomialCandidateGrowthMemoryTrace_state` gives six arrays of `p + q` slots and
+a bound of `p + q` edges on each stored path at each recorded growth-call input.
+`polynomialRunWorkingSetEntries_le` bounds the sum of the forms, matrix, barcode and
+partner-table lengths, the bar arrays backing the cost table, and the arrays and paths of
+reached growth-call inputs by `4096 * (n + 1)^4`. Buffers internal to list primitives,
+intermediate versions inside one step, and recursion frames are outside this sum.
+The evaluator streams form pairs; `polynomialStream_member_iff_candidatePoints` identifies
+the points that `Stored.meet` returns, with the computed box bound, for pairs of its normalized
+forms with `candidatePoints`.
+
+`polynomialPath_height_le` bounds every rational on the evaluator path by `H^1542` when input
+grade coordinates have height at most `H` and `2 ≤ H`. Its numerator and denominator
+logarithms are bounded by `1542 * (Nat.log2 H + 1)` through
+`polynomialPath_num_den_log2_le`. `polynomialFormConstructionOnPath` lists the grade,
+branch, difference and cut-coefficient intermediates, and `polynomialRadiusRationalOnPath`
+lists the radius-fold intermediates. `polynomialRationalOnPath_covers_formConstruction` and
+`polynomialPath_covers_radiusConstruction` place those values on the path;
+`polynomialRationalOnPath_covers_rawForm`, `polynomialRationalOnPath_covers_normalizedCut`,
+`polynomialRationalOnPath_covers_pairComputations`, and `polynomialRationalOnPath_covers_meet`
+cover raw and normalized forms and every line-pair computation. The candidate chart, diagram
+cost, score and running comparison values are covered by
+`polynomialRationalOnPath_covers_candidateChart`,
+`polynomialRationalOnPath_covers_candidateCosts`,
+`polynomialRationalOnPath_covers_candidateScore`, and
+`polynomialPath_covers_runningComparisonScore`. Rational costs in best slots, update
+and scan prefixes, and the final matching scan come from table edges. The matching
+value is zero when the final scan returns no rational cost. The essential paired suffix
+maximum is zero or a cost of two original birth occurrences. For equal essential birth
+list lengths, the full paired maximum is the evaluated essential maximum.
+`polynomialStoredLength_log2_le` bounds one plus each length in
+`polynomialRunStoredLengths` after applying `Nat.log2`. The same bound
+`64 + 11 * Nat.log2 (n + 2)` holds for the named arrays and paths of a reached
+growth-call input (`polynomialReachedGrowthLength_log2_le`), the returned attempt tally
+(`polynomialPairAttempts_log2_le`), the forms, pair-operation and accumulated
+candidate-operation counters (`polynomialStageCounters_log2_le`), and the total
+counter (`polynomialRunCounter_log2_le`).
+`polynomialCandidateBarcodeLengths_log2_le` bounds the logarithm of one plus the sum
+of the finite and essential output lengths across both diagrams.
+The rational path uses direct operations on individual rationals and never forms a
+common denominator for the input.
+
+`polynomialFamilyInput n` has `n / 2` generators and `(n + 1) / 2` relations on one side,
+with the other side empty. The block is an identity matrix with a zero extra relation row when
+`n` is odd, so members with `n ≥ 2` have finite bars at the named chart `(0, 0)`.
+`polynomialFamily_lineCount` gives its exact raw line count `64 * n^4 + n + 6`, and
+`polynomialFamily_pairCount` and `polynomialFamily_pairAttempts` give the exact unordered
+position-pair count and the attempt tally of the actual nested fold. The size-zero member's
+forms counter is 83, and `PolynomialFamilyFixture.family_zero_run_evaluates` kernel-checks its
+full result `(0, (1, 1))` and total counter 347. At size two, the family fixtures check forms
+counter 15990 and candidate score `(1/2, 545)` at `(0, 0)`.
+
+For rational event heights over a field with decidable equality,
+`Reduction.PresentationBarcode.eventOrderStored_get` and `blockRows_eq` identify the event
+vector and block matrix entries. `Reduction.columnPivotStored_eq`, `reduceRows_eq`,
+`pivotPairsStored_eq` and `essentialIndicesStored_eq` compare the row operations and extracted
+indices with the chronological reducer on every square input. `barcodeOutputStored_eq`
+preserves both output lists of the rectangular presentation, including multiplicities.
+
+`Reduction.Counted.countedReduceColumns` reduces columns in order with a pivot-owner table;
+`Reduction.Counted.reduceColumns` is its result projection by `rfl`. For every square matrix
+over a field with decidable equality, `countedReduceColumns_read_eq_reduced` and
+`countedPivotData_eq_reference` identify the reduced matrix, pivot pairs and essential indices
+with the chronological reducer. The reduction counter is bounded by `64 * (m + 1)^3`, and
+the pivot-data counter by `96 * (m + 1)^3`. `Counted.PresentationBarcode.countedEventOrder`
+counts insertion-sort comparisons, and `countedBlockTable` fills the ordered block matrix once.
+`countedBarcodeOutput_eq` identifies its output with `PresentationBarcode.barcodeOutput` for
+every input; the event-order and block-table counters are each bounded by `32 * (g + r + 1)^2`,
+and the combined output counter by `256 * (g + r + 1)^3`. The cost model charges one tick per
+loop iteration, field operation, and stored-table read or write; each vector access is one
+operation by assumption.
+The matrix proof names also include `reduceColumns_eq_counted_projection`,
+`scanColumnPivot_eq_stored`, `scanColumnPivot_eq`, `addScaledColumn_apply`,
+`countedReduceColumns_count_le` and `countedPivotData_count_le`. The presentation proof names
+also include `countedEventOrder_eq`, `countedEventOrder_count_le`,
+`countedBlockTable_count_le`, `countedBarcodeOutput_count_le`, `countedBlockTable_read_eq`,
+`countedBlockPivotData_eq_stored` and `countedBarcodeOutput_eq_stored`.
+`TDA.Persistence.Reduction.Counted.Examples.twoCancellationFixture_evaluates` and
+`TDA.Persistence.Reduction.Counted.Examples.edgeFixtures_evaluate` check the
+two-cancellation, zero-column and zero-dimensional outputs and counters `132`, `27` and `0`.
+`TDA.Persistence.Reduction.Counted.PresentationBarcode.Examples.sharedRelationFixture_evaluates`
+checks the shared-relation barcode `[(0, 1/2)]`, no essential births, and counter `463`.
 
 ### Finite presentations of categorical colimits
 
@@ -2522,6 +3150,43 @@ zero-interleaving witnesses correspond to natural isomorphisms, and interleaving
 with zero is equivalent to a zero double-shift structure map. Its interval examples
 use nontrivial field coefficients. See [real interleaving witnesses](math/real-interleavings.md)
 for the finite nonnegative parameters and witness equations.
+
+For `η : ℝ≥0` and a field-valued real persistence module `M`,
+`CenteredImageSmoothing.module η M` has fiber at `t` equal to the image of
+`M_(t−η → t+η)`. `fiber η M t` and `structureMap η M hst` define its fibers and maps,
+and `structureMapLinear_module` identifies those with the functor's object and map.
+`projection`, `inclusion`, `projection_surjective`, `inclusion_injective`,
+`inclusion_comp_projection`, `inclusion_comp_structureMap` and
+`structureMap_comp_projection` give the canonical maps, factorization and squares;
+`isZero_obj_iff_structureMap_eq_zero` characterizes zero fibers.
+`interleaving η M` is an actual radius-`η` witness for every such `M`, and `distance_le`
+proves `realInterleavingDistance M (CenteredImageSmoothing.module η M) ≤ η`.
+For positive `η` and q-tame `M`, `finiteDimensional_of_qTame` gives
+finite-dimensional fibers, `qTame_of_qTame` gives q-tameness of the smoothing, and
+`finrank_eq_of_qTame` identifies the finite ranks of its structure-map images.
+`isZero_obj_of_zero_left` transfers a zero tail below `a` to vanishing below `a+η`,
+and `isLeftBounded_of_isLeftBounded` preserves left boundedness. With no finiteness,
+q-tameness or left-bound hypothesis, `eRank_eq` states, for every `s ≤ t`, that the
+`ℕ∞` rank of the structure map of `CenteredImageSmoothing.module η M` from `s` to
+`t` equals the rank of `M_(s−η → t+η)`, including the diagonal.
+`TDA.Persistence.CenteredImageSmoothing.Examples.closedIntervalModule a b`,
+`rightRayModule a` and `equalityIntervalModule a η` are the fixtures on `[a,b]`,
+`[a,∞)` and `[a,a+2η]`. The theorems `closedInterval_smoothed_nonzero_iff`,
+`closedInterval_wide_midpoint_nonzero` and `closedInterval_narrow_smoothed_zero` give
+the eroded support, the midpoint when `b-a > 2η`, and zero fibers when `b-a < 2η`.
+`closedInterval_smoothed_rank_one` gives rank one within the eroded interval at
+positive radius. `equalityInterval_smoothed_nonzero_iff` gives its singleton support;
+at positive radius, `equalityInterval_diagonal_rank_one` and
+`equalityInterval_strict_rank_zero` give diagonal rank one and strict rank zero.
+`rightRay_smoothed_nonzero_iff` gives the ray support, and
+`rightRay_smoothed_rank_one` gives rank one from its first smoothed grade at positive
+radius.
+`Examples.E` is the infinite singleton sum: `E_strict_structureMap_zero`, `E_qTame`,
+and `E_not_finiteDimensional_at_zero` show that its strict maps vanish, it is q-tame,
+and its grade-zero fiber is not finite-dimensional. At positive radius,
+`E_smoothed_fiber_isZero` proves that all smoothed fibers vanish. `E_interleaving`
+gives its actual interleaving without a pointwise finite-dimensionality hypothesis. Import
+`TDA.Persistence.Examples` for these fixtures.
 
 `TDA.Persistence.RealInterleavingRankObstruction` exposes the generic rank and zero-fibre
 obstructions in `TDA.Persistence.RealInterleaving`. Over a field, an `ε`-interleaving bounds
@@ -4253,6 +4918,43 @@ decomposition with exact decorated cut pair `p`. If the fibres vanish below `T`,
 `le_cutEndpoint_birth_of_positiveScalarOccurrence` gives `T ≤ cutEndpoint p.1` for every
 decorated cut pair `p` that is the exact pair of a positive-width occurrence.
 
+For a left-bounded pointwise finite-dimensional real module `M` over a field `k`, let `D` be
+`LocallyFiniteDecoratedDiagram.ofQModule
+(PModule.qTame_of_finiteDimensional M (fun _ => inferInstance))`.
+`finiteOccurrenceScalarEquiv` and `essentialOccurrenceScalarEquiv` identify the finite and
+essential occurrence tokens of `D` with positive-width scalar indices.
+`finiteOccurrenceScalarEquiv_preserves_cuts` and
+`essentialOccurrenceScalarEquiv_preserves_cuts` retain the exact decorated cut pair.
+`support_subset_Icc_cutEndpoint_of_mem_cutCell` and
+`Ioo_cutEndpoint_subset_support_of_mem_cutCell` bound finite-death supports by their numeric
+cut endpoints; `support_subset_Ici_cutEndpoint_of_mem_cutCell` and
+`Ioi_cutEndpoint_subset_support_of_mem_cutCell` give the corresponding bounds for infinite
+death. For two such modules `M` and `N`, `matchingDatum_of_occurrenceMatching` turns any
+occurrence matching of their canonical `ofQModule` diagrams with global cost strictly below
+`(ε : ℝ≥0∞)`, for `ε : ℝ≥0`, into matching data for the full scalar support families.
+`realInterleaving_of_occurrenceMatching` gives an actual `ε`-interleaving of the modules from
+that matching, and
+`realInterleavingDistance_le_bottleneck_of_leftBounded_pfd` bounds their extended-real
+interleaving distance by the bottleneck of the same canonical diagrams. The zero-module example
+`LeftBoundedPfdInterleavingExamples.zero_bottleneck_bound` applies this capstone.
+
+For a pointwise finite-dimensional left-bounded module presented as an algebraic family of
+nonempty `SupportInterval.module`s, `leftBounded_pfd_multiplicity_eq_card_family` identifies
+the canonical multiplicity at `(l, r)` with the `Nat.card` of family indices whose support is
+`Cut.support l r` and contains two strictly ordered points. The index type may be infinite;
+pointwise finite-dimensionality makes each selected cut-pair family finite, and the positive-width
+condition excludes singleton supports. `LocallyFiniteDecoratedDiagram.matchingCost_le_of_pointwise_bounds`
+combines upper bounds on every source, target and essential term of one occurrence matching into
+an upper bound on that matching's cost.
+
+The checked examples in `LeftBoundedPfdInterleavingAcceptanceExamples`,
+`LeftBoundedPfdInterleavingInfiniteExamples`,
+`LeftBoundedPfdInterleavingEndpointExamples` and
+`LeftBoundedPfdInterleavingEssentialMultiplicityExamples` apply these results to canonical
+diagrams of actual interval-family modules. They include repeated bars, unmatched finite tokens,
+a singleton summand, finite-birth essential intervals, an infinite pfd family, the endpoint pair
+`[0,1]` and `(0,1]`, and unequal essential multiplicities.
+
 In `TDA.Persistence.ScalarOccurrencePresentation`, `cutPair_eq_of_support_eq` shows that two
 decorated cut pairs with the same nonempty support are equal. Let a pointwise finite-dimensional
 real module over a field be presented as a direct sum of nonempty interval modules indexed by
@@ -4390,6 +5092,85 @@ If the search returns `⊤`,
 distance as `⊤` in the same degree.
 `Reduction.RipsInputBottleneckExamples` is a downstream regression fixture that computes
 three such distances by kernel evaluation (#1268).
+
+`RationalPresentationInput.RawInput` stores two finite rectangular F₂ matrices with rational
+generator and relation grades in two coordinates; their `Fin` indices preserve repeated
+occurrences. `validateInput` checks every raw nonzero entry against both grade coordinates
+and returns a validation error before any module semantics are constructed when support
+fails. Each `ValidatedPresentation` converts to
+`MatrixPresentation (ZMod 2) (Fin 2 → ℝ) g r` and its presented module. Reindexing its rows
+and columns gives an isomorphic module and preserves each positive-slice barcode and the
+matching distance.
+
+`RationalBottleneck.RationalDiagram` stores finite bars and essential births as rational
+lists, retaining duplicates. `exactBottleneck` uses one positive denominator for both
+diagrams, invokes the integer occurrence search, and returns the doubled search cost divided
+by twice the denominator, or `⊤` exactly when essential counts differ
+(`exactBottleneck_top_iff`). The `Candidate` returned by `RationalBottleneck.run`
+provides the finite and essential assignments; `run_witness_cost` proves their cost is the
+reported value. `exactBottleneck_correct` identifies that exact rational value with the
+bottleneck distance of the corresponding real diagrams.
+
+`TDA.Persistence.ThresholdMatching` defines a finite `CostTable` on occurrence positions.
+`CostTable.edgeAt` connects pairs at their pair cost, connects each occurrence only to its
+own deletion dummy at its deletion cost, and connects every dummy pair. The perfect-matching
+and partial-injection conversions preserve the occurrence witness and its threshold bound;
+`PartialMatching.toPerfect.toPartial` recovers the original finite occurrence pair map.
+The reverse conversion extracts the occurrence pair map induced by a perfect matching;
+dummy-to-dummy partners are not part of that map. `perfectMatchingCheck` is a Boolean
+checker for a supplied optional assignment of every left vertex: it checks the edges,
+injectivity and coverage of every right vertex. Its correctness theorem identifies accepted
+assignments with the partner map of a perfect matching. `noPerfectMatching_of_small_neighborSet`
+excludes a perfect matching for an arbitrary bipartite relation when finite vertex sets
+`S` and `Rset` satisfy `Rset.card < S.card` and every neighbor of `S` lies in `Rset`.
+`sorted_bijection_threshold_iff` characterizes essential-birth matching by the two sorted
+lists, including repeated values.
+
+For `RationalBottleneck.RationalDiagram`, `rationalFiniteCostTable` drops diagonal bars,
+keeps repeated occurrences distinct, uses the maximum of absolute birth and death
+differences for pair costs, and uses half the absolute bar length for deletion costs.
+Reversed bars remain in the occurrence lists and use the same absolute-value costs.
+`rationalThresholdList` includes zero, all finite pair and deletion costs, and all essential
+birth-pair costs in sorted order. `feasibleAt_iff_exactBottleneck_le` characterizes
+feasibility at every rational threshold, and `leastFeasibleThreshold_eq_exactBottleneck`
+identifies the least feasible listed threshold with the exact rational bottleneck, including
+top exactly when essential counts differ.
+
+`treeGrowthCounted` runs threshold-free tree growth on a finite dummy matching graph and
+returns the partner map together with its operation counter. `treeGrowth` is its first
+projection, and `treeGrowth_value_eq_leastFeasibleThreshold` identifies its value with the
+least feasible threshold for every ordered cost table, including negative costs. Dummy–dummy
+edges are free below every costed edge. By `treeGrowth_correct`, the returned partner map
+passes the perfect-matching checker at its reported value. `treeGrowthDecision` returns
+either a checked perfect matching or a checked Hall obstruction (`treeGrowthDecision_correct`,
+with `hallCertificateCheck_sound`); `treeGrowthCounted_count_le` bounds its counter by
+`64 * (p + q + 1)^3`. The counter charges one operation per loop iteration and cost comparison,
+and one operation per table access; array access is counted as one operation in the stated
+compiled-code model, not as a claim about kernel reduction.
+
+`thresholdBottleneckCounted` runs this matcher on the finite rational cost table and
+insertion-sorts essential births before taking their bottleneck value; `thresholdBottleneck`
+is its first projection. It returns `⊤` exactly when essential occurrence counts differ
+(`thresholdBottleneck_top_iff`), and otherwise returns the maximum of the finite and essential
+values. For equal essential counts, `thresholdBottleneck_essential_spec` shows that an
+essential bijection attains the sorted essential value and that this value is the least
+nonnegative threshold admitting one. `thresholdBottleneck_value_eq_exactBottleneck`
+identifies the result with
+`RationalBottleneck.exactBottleneck` for every diagram pair;
+`thresholdBottleneck_witness_cost` gives a finite matching from the returned partner map and
+an essential bijection at the combined value when the essential occurrence counts agree. The
+combined counter, including the essential sort, is bounded by
+`8192 * (D.finiteBars.length + D.essentialBirths.length +
+E.finiteBars.length + E.essentialBirths.length + 1)^3` as stated by
+`thresholdBottleneck_count_le`. This counter follows the table-access model of
+`treeGrowthCounted`: each read of `rationalFiniteCostTable D E`, which indexes the filtered
+off-diagonal bar lists and performs rational operations, counts as one table access. The
+polynomial slice-matching evaluator instead uses
+`RationalSliceMatching.polynomialThresholdBottleneckCounted`, which charges building array
+copies of the off-diagonal bar lists and multiplies each tree-growth tick by seven, so that
+the array reads and rational operations of every cost read are charged; it returns the same
+value (`polynomialThresholdBottleneck_value_eq`) and its counter is bounded by `16777216`
+times the same cube (`polynomialThresholdBottleneck_count_le`).
 
 `TDA.Persistence.DiagramBottleneckTopology` gives `Diagram ℝ` its extended
 bottleneck metric and Borel topology. `TDA.Persistence.RipsSamplingMeasure`
@@ -5084,6 +5865,52 @@ For a simple graph with vertex heights `h` and a dart `d`,
 `(a, b)` by `a < b`, `a < max (h d.fst) (h d.snd)`, and
 `min (h d.fst) (h d.snd) < b`.
 
+For a continuous height `f : C(X, ℝ)`, `heightPathOscillation f γ` is the maximum height minus
+the minimum height along a path. `heightPathDistance f x x'` is the `ℝ≥0∞` infimum of these
+oscillations. An absent path has distance `⊤` by the empty infimum. `HeightBandPath` and
+`heightPathBandDistance` give the equivalent infimum over closed height bands containing a path
+(`heightPathDistance_eq_heightPathBandDistance`); the strict-bound lemmas extract a path or
+band below any strict radius. These definitions and lemmas require no global
+path-connectedness assumption.
+
+For continuous maps `φ : C(X, Y)` and `ψ : C(Y, X)`,
+`functionalDistortionCorrespondence φ ψ` is the union of the graph of `φ` and the swapped graph
+of `ψ`. `functionalDistortionConditions` imposes both `2r` path-distance inequalities on every
+pair of points in this union, and `FunctionalDistortionWitness` also requires both pointwise
+height errors to be at most `r`. The ENNReal inequalities imply the infinite-distance rule:
+both distances may be infinite, while exactly one infinite distance violates the inequalities.
+For a fixed pair of maps whose corresponding path distances are finite,
+`functionalDistortionConditions_iff_abs_difference_of_finite` identifies these inequalities
+with the bound `|d_f - d_g| ≤ 2r`. This is the fixed-map form corresponding to the source's
+`½ sup |d_f − d_g|` formula ([BauerMW15-SoCG](math/references.md#BauerMW15-SoCG), Definitions 1
+and 4).
+
+`RGraph.dFD` is the `ℝ≥0∞` infimum of finite radii with a `FunctionalDistortionWitness` on
+the two graph-object carriers and heights. For arbitrary topological spaces,
+`FunctionalDistortionWitness.toHeightMapPair` turns a witness at `r` into a `HeightMapPair`
+with the same maps at every radius `r'` with `r < r'`.
+`RGraph.geometricInterleavingDistance_le_dFD` bounds the geometric interleaving distance by
+`dFD`, and `RGraph.dFD_le_three_mul_geometricInterleavingDistance` bounds `dFD` by three
+times that distance for every pair of `RGraphCat` objects. Together these hold in `ℝ≥0∞`,
+including empty objects and pairs with no finite interleaving. The general theorem
+`FunctionalDistortionWitness.ofHeightMapPair` turns a `HeightMapPair f g ρ` on arbitrary
+topological spaces into a witness at `3ρ`, using the same maps. The path comparison uses closed
+height bands and adds a band width of `6ρ`. The diagonal and isomorphism laws give distance
+zero, including for two empty carriers; an empty and a nonempty carrier have distance `⊤`.
+The translated single-edge fixture has distance exactly `|c|`, with separate upper and lower
+bounds. The path fixtures include a peak path of oscillation `1` between equal-height endpoints
+and its path-distance infimum. A disconnected pair has path distance `⊤`, while the comparison
+point has distance `0`; the infinite-distance rule then excludes every finite-radius witness.
+
+For any `X Y : RGraphCat`, an actual `i : GeometricInterleaving ε X Y` and `0 < σ` give
+`RGraph.exists_heightMapPair_of_geometricInterleaving i σ hσ` with radius exactly `ε + σ`.
+The single `HeightMapPair` contains both height bounds and both centred return paths; no
+connectedness or nonemptiness assumption is needed. The proof uses the open-interval component
+interleaving, finite-realization followers and height-preserving transport. The arbitrary-space
+transport theorem is `followsWithin_comp_homeomorph_symm`. See the
+[geometric-interleaving digest](math/reeb-geometric-interleaving.md) for the construction and
+the factor-three comparison.
+
 ## Categorical Mapper and Reeb approximation
 
 `categoricalMapperData` retains components of every nonempty cover intersection.
@@ -5105,6 +5932,22 @@ take a decidable equality on the index type as an instance argument:
 `TDA.Mapper.ComponentIndexClientExamples` (imported by `TDA.Mapper.Examples`) is a downstream
 regression fixture (#1286): the client holds a decidable equality on the component indices and
 proves each of these statements by direct application.
+
+For a selected refinement `R : Refinement U V`,
+`refinementFaceMapWithDecidableEq` and `multiNerveMapWithDecidableEq` use the caller's
+`[DecidableEq J]` for the image in the target index type. They apply the existing inclusion
+`interMember_image_subset` directly; their representative, face-commutation
+(`refinementFaceMapWithDecidableEq_faceMap`), support and represented-cell
+(`multiNerveMapWithDecidableEq_mk`) formulas are available with that instance. Their
+classical comparison uses the component map of the identity inclusion between the two image
+intersections, at representatives and as an equality of maps after transport.
+
+For a component cover, `interMemberPreimageMapWithDecidableEq` uses the caller's
+`[DecidableEq I]` on target-family labels and has the same representative formula as the
+classical map. Its injectivity (`interMemberPreimageMapWithDecidableEq_injective`) also holds
+for the empty component-label finset. Clients can
+call these caller-instance operations without installing a local `Classical.decEq` instance
+or casting a path-component type through the classical image-intersection type.
 
 For endpoints `a b : ι → ℝ` indexed by a finite label type `ι : Type`,
 `coverResolution_le_iff` equates `coverResolution a b ≤ r` for `r : ℝ≥0` with the
@@ -5991,6 +6834,46 @@ multiset) is the iterated biproduct.
   compatible spanning vectors nonzero exactly on `J` is `interval o J`; dimension vectors
   `finrank_intervalSum_obj` and arrow ranks `finrank_range_intervalSum_map` count the intervals
   containing one vertex, respectively both ends of the arrow.
+- `TDA.Sheaf.KernelQuotientRank` gives the basis-free formula in
+  `AlternatingDiagram.KernelQuotient`. For linear maps δ from P to Q, e from P to S and β
+  from R to S over a field, with P and R finite-dimensional, `induced` sends x in ker δ to
+  the class of e(x) modulo range β. Its rank plus the ranks of δ and β equals the rank of
+  `block`, which sends (x,y) to (δ(x), e(x) + β(y)) (`rank_add`, `rank_le`, `rank_eq`).
+  Over F₂, `matrixOf` takes source and target coordinate equivalences. `execRank` reindexes
+  both axes to use `F2Matrix.rank` (`execRank_eq`, `execRank_matrixOf`, `matrix_rank_add`).
+- `TDA.Sheaf.AlternatingRank` presents any oriented path by `AlternatingDiagram.PathData o`
+  with dimensions `dim` and F₂ matrices `mat` acting on columns (`model`, `model_map_gen`).
+  `finiteDimensional_model` supplies the instance for `barcode`. The inclusion of the
+  restricted path takes each generating arrow to its original generator (`inclusion_step`).
+  For `A : PathData o` and `h : i ≤ j`, `A.rank i j h` computes the limit-to-colimit rank
+  on the closed interval `[i,j]` (`rank_correct`). For a `FiniteInterval` J, `A.rankAt J t ht`
+  uses any live vertex t in `[J.birth, J.death - 1]` (`rankAt_ok`).
+  In the restricted path diagram, `D` encodes target minus mapped source and the columns of
+  `B` identify each source with its image in the vertex sum. The kernel cone and quotient
+  cocone are universal (`isLimit`, `isColimit`). Projecting to a vertex and including back
+  by `E` induces their canonical comparison (`induced_eq`), independent of the vertex
+  (`comparison_eq`). `rankThrough` subtracts the ranks of `D` and `B` from the rank of
+  `[[D,0],[E,B]]` (`diagonal_le`, `rankThrough_correct`, `rankThrough_eq`). This exhaustive
+  procedure is for small inputs. The block calculation enumerates all vectors on the vertex
+  coordinates together with one copy of the source coordinates per internal arrow.
+- `TDA.Sheaf.AlternatingRecovery` gives the rank of the canonical comparison from limit
+  to colimit on a closed subpath of any pointwise finite-dimensional F₂ diagram.
+  In `AlternatingDiagram.Recovery`, `crossRank_biproduct` and `crossRank_biprod` give
+  additivity. A cone surjecting and a cocone injecting at the chosen vertex give full
+  rank there (`crossRank_of_split`). An interval contributes one exactly when it contains
+  the subpath (`crossRank_interval`), so `crossRank_eq_countP` counts covering occurrences.
+  For small matrix diagrams `A`, `rho A J` computes this rank on the live span of `J`
+  through its first vertex (`rho_eq_crossRank`, `rho_ok`). The upper triangle of
+  `rankTable A` stores all these ranks, with zeros below the diagonal (`rankTable_apply`).
+  For endpoints `b < d`, `delta` computes
+  `r(b,d-1) - r(b-1,d-1) - r(b,d) + r(b-1,d)` in ℤ, where `r(i,j)` uses closed indices
+  and vanishes outside the triangle. The result equals the interval multiplicity
+  (`delta_ok`, `delta_nonneg`). The list `recover A`, ordered by birth then death, gives
+  exactly `barcode A.model` as a multiset (`recover_ok`).
+  `AlternatingRecoveryExamples` checks two identical bars on one vertex (`twice_recovery`).
+  On the span `0 ← 1 → 2`, `span_no_path` proves that neither endpoint reaches the other,
+  although the comparison has rank two. `span_ranks`, `span_multiplicities` and `span_recovery`
+  verify the six ranks, selected signed counts and the full list of four occurrences.
 - `TDA.Sheaf.AlternatingReflection`: for a sink `p` (`IsSink`) and an orientation `o'`
   reversing exactly the arrows at `p` (`IsFlipAt`), `reflectSink o' hs hf` replaces the space
   at `p` by the kernel of the signed sum of the incoming maps (`sinkSum`, sign `+1` from the left
@@ -8479,6 +9362,112 @@ For a finite-dimensional real normed space `E` and a ring `k`,
 compose through the inverse of `TComp` to the augmentation at radius `a + b`, for every
 bounded-below input on `space E`.
 
+### Projection of closed-band witnesses
+
+In `TDA.Sheaf.NormedBandProjectionWitness`, let `E` be a finite-dimensional real normed
+space and let `ℓ : space E ⟶ space ℝ` satisfy `h : ∀ x y : E, dist (ℓ x) (ℓ y) ≤ dist x y`.
+For a ring `k : Type`, write `P = pushforwardPlus k ℓ` and
+`c r = projectionComparison k ℓ h r`. For any bounded-below derived objects `F` and `G`
+of sheaves of k-modules on E and any `hr : 0 ≤ r`, the function
+`NormedBand.projectWitness k ℓ h` takes `w : Witness k E hr F G` to a witness of type
+`Witness k ℝ hr (P.obj F) (P.obj G)`. The lemma `projectWitness_maps` identifies its arrows
+with `(c r).app F ≫ P.map w.hom` and `(c r).app G ≫ P.map w.inv`, respectively. Both
+round trips through the inverse real band composition give the augmentations at `r + r`.
+
+### Non-expansion of convolution distance under projection
+
+In `TDA.Sheaf.NormedBandProjectionDistance`, let `E` be a finite-dimensional real normed
+space, `k` a field, and `ℓ : space E ⟶ realLine` a 1-Lipschitz map with distance bound
+`h`. Write `P = pushforwardPlus k ℓ` for derived direct image along ℓ. For arbitrary
+bounded-below derived objects `F` and `G` of sheaves of k-modules on `E`,
+`NormedBand.project_admissible k ℓ h F G` includes the source closed-ball convolution
+witness radii in the real-line band witness radii of `P.obj F` and `P.obj G`.
+`NormedBand.distance_project_le k ℓ h F G` gives
+`BandConvolution.distance (P.obj F) (P.obj G) ≤ NormedBand.convolutionDistance k E F G`.
+The source distance is the extended infimum of the admissible radii, so the bound also
+holds for an empty radius set or an unattained infimum.
+
+### Projection of a closed band to the real line
+
+In `TDA.Sheaf.NormedBandProjection` (namespace `TDA.Sheaf.NormedBand`), let `E : Type` be a
+normed additive commutative group and `ℓ : space E ⟶ space ℝ` satisfy
+`h : ∀ x y : E, dist (ℓ x) (ℓ y) ≤ dist x y`. For every `r : ℝ`, `projectBand ℓ h r`
+applies ℓ to each coordinate of `D E r` (`projectBand_p`, `projectBand_q`).
+
+In `TDA.Sheaf.NormedBandProjectionChain`, under the same hypothesis on ℓ,
+`projectChain ℓ h a b : Z E a b ⟶ Z ℝ a b` applies ℓ to all three coordinates for any
+real radii `a` and `b`. The continuous map commutes with `projectBand` on the first,
+second and endpoint pairs by `projectChain_pr₁₂`, `projectChain_pr₂₃` and
+`projectChain_pr₁₃`, at radii `a`, `b` and `a + b`, respectively.
+
+For a ring `k : Type`, write `P = pushforwardPlus k ℓ` on bounded-below derived categories
+of sheaves of k-modules. Then `projectionComparison k ℓ h r : P ⋙ T k ℝ r ⟶ T k E r ⋙ P`
+restricts the real band along `projectBand ℓ h r`, applies the counit pulled back along
+`p E r` (`projectionCounit`, `projectionCounit_app`) and splits the composite direct image
+along `q E r ≫ ℓ`. See `projectionComparison_app` and `projectionComparison_naturality`.
+
+For any `j : W ⟶ D E r` and `d : A ⟶ P.obj ((T k E r).obj F)`, `bandMate k ℓ j F d`
+restricts the source band along j and transposes along `(j ≫ q E r) ≫ ℓ`.
+`bandMate_eq` factors this through the projection counit and the transported source band
+counit. For the comparison, `bandMate_comparison` gives the real band counit transported
+along `j ≫ projectBand ℓ h r` followed by the projection counit along `j ≫ p E r`.
+On the whole band this equation determines the component
+(`projectionComparison_adjoint`, `projectionComparison_unique`).
+
+`projectionComparisonLinear` takes a continuous linear functional of operator norm at most
+one on a real normed space. `projectionComparisonUnit` takes the inner product with a unit
+vector in a real inner product space. Over a field, `projectionPointIso` identifies the
+successive derived direct images of the degree-zero constant sheaf on a point along
+`ptOf x` and ℓ with the skyscraper at ℓ x.
+
+In `TDA.Sheaf.NormedBandProjectionRestriction`, `projectionComparison_transport` gives the
+two-counit equation above with the mate expanded using `bandMate_eq`. For any j,
+`bandMate_injective` recovers d from its mate when
+`P.map ((corrRestr k j (p E r) (q E r)).app F)` is a monomorphism.
+
+Write `c r = projectionComparison k ℓ h r`. For `hrs : r ≤ s`, `projectBand_incl` commutes
+projection with inclusion and `comparison_restr` gives the corresponding component equation
+
+```lean
+(c s).app F ≫ P.map ((restr k E hrs).app F) =
+  (restr k ℝ hrs).app (P.obj F) ≫ (c r).app F
+```
+
+At zero, `comparison_zero` identifies `(c 0).app F ≫ P.map ((T0Iso k E).hom.app F)`
+with `(T0Iso k ℝ).hom.app (P.obj F)`. For `hr : 0 ≤ r`, `comparison_aug` identifies
+`(c r).app F ≫ P.map ((aug k E hr).app F)` with `(aug k ℝ hr).app (P.obj F)`.
+Over a field, use one family of derived categories on all subspaces of ℝ × ℝ for both
+presentations of the real band. The component at the direct image of the degree-zero
+constant sheaf along `ptOf x` is nonzero for every such r
+(`projectionComparison_point_ne_zero`), so `c r ≠ 0` (`projectionComparison_ne_zero`).
+
+### Transposes on a two-step band chain
+
+In `TDA.Sheaf.NormedBandProjectionTransposes`, let `E` be a finite-dimensional real normed
+space, `ℓ : space E ⟶ space ℝ` a 1-Lipschitz map and `k : Type` a ring. Write
+`P = pushforwardPlus k ℓ`, `U r = T k ℝ r` and `V r = T k E r` on bounded-below derived
+categories of sheaves of k-modules. For `ha : 0 ≤ a` and `hb : 0 ≤ b`, both
+`NormedBand.successive k ℓ h ha hb` and `NormedBand.total k ℓ h ha hb` have type
+`P ⋙ (U a ⋙ U b) ⟶ V (a + b) ⋙ P`, where h witnesses the distance bound.
+The first applies `projectionComparison` at a under the outer functor `U b`, then at b,
+and uses `TComp` on E. The second uses `TComp` on ℝ before comparing at a + b.
+
+For every input F on E, `NormedBand.comparison_transposes` equates their `bandMate`
+components at `i = pr₁₃ E a b` on `Z E a b`. Both arrows go from the pullback of
+`(U b).obj ((U a).obj (P.obj F))` along `(i ≫ q E (a + b)) ≫ ℓ` to the pullback of F
+along `i ≫ p E (a + b)`.
+
+In `TDA.Sheaf.NormedBandProjectionComposition`, under the same hypotheses,
+`NormedBand.comparison_comp` gives the equality of natural transformations
+`successive k ℓ h ha hb = total k ℓ h ha hb`. At each F, `comparison_comp_app` expands
+the square using both forward maps of `TComp`. With `c r = projectionComparison k ℓ h r`,
+`comparison_comp_inv_app` gives the corresponding formula for splitting the bands.
+
+```lean
+(TComp k ℝ ha hb).inv.app (P.obj F) ≫ (U b).map ((c a).app F) ≫ (c b).app ((V a).obj F) =
+  (c (a + b)).app F ≫ P.map ((TComp k E ha hb).inv.app F)
+```
+
 ### Direct images with proper support on a common closed subspace
 
 Let `i : S ⟶ X` be a closed embedding and let every cohomology sheaf of `F : D⁺(X; k)`
@@ -8533,6 +9522,128 @@ all cohomology sheaves and properness of the first map there. Its endpoints are 
 derived images with proper support. `realConvolutionWitnessEquiv_apply` identifies the
 transported witness on the real line with the closed-interval construction.
 `realConvolutionWitnessEquiv_maps` computes both arrows by the equality of kernel functors.
+
+In `TDA.Sheaf.NormedBandProjectionConvolution`, let `E` be a finite-dimensional real normed
+space, `k` a field, and `ℓ : space E ⟶ realLine` a 1-Lipschitz map with distance bound `h`.
+For a closed-ball convolution witness `w` of radius `r ≥ 0` between bounded-below objects
+`F` and `G`, `NormedBand.projectIntervalBand k ℓ h w` gives the real-line band witness
+between the derived direct images along `ℓ`. `NormedBand.projectConvolutionWitness k ℓ h w`
+presents it as an interval convolution witness at the same radius.
+`projectConvolutionWitness_maps` expresses both arrows using the source band comparison,
+the projection comparison, and the real-line band and convolution identifications.
+`projectConvolutionWitness_composites` gives both interval convolution augmentations at
+`r + r`.
+
+For bounded-below objects over a field on a finite-dimensional real normed space,
+`NormedBand.convolutionDistance` is the extended nonnegative infimum of finite radii
+admitting a closed-ball convolution witness. `convolutionDistance_eq_band` gives the
+same infimum using band witnesses. `distance_le_convolutionDistance_of_transport`
+bounds the real-line band distance by the source convolution distance when every source
+witness radius admits a real-line band witness at the same radius. `convolutionDistance_eq_top_iff` characterizes
+infinite distance by the absence of finite witnesses.
+`convolutionDistance_congr` and `convolutionDistance_self` give isomorphism invariance
+and zero distance to the same object.
+`convolutionDistance_le_of_directImage` bounds the distance between the derived direct
+images of a common input by a uniform pointwise displacement bound on the two maps.
+`convolutionDistance_real` identifies the normed-space distance on ℝ with the
+real-line band distance. `convolutionDistance_real_skyscraper_zero` gives infinite
+distance from the skyscraper with coefficients in ℚ at the origin to zero.
+
+### Rational point-cloud projection distance
+
+`TDA.Sheaf.RationalPointProjection.squaredDistance v A B` projects two finite multisets
+of rational planar points by the rational covector `v`. It returns `.invalidDirection`
+for zero, `.infinite` for unequal cardinalities with a nonzero covector, or `.finite q`
+for the exact rational square of the distance in the Euclidean unit direction.
+`squaredDistance_zero`, `squaredDistance_of_card_ne` and `squaredDistance_of_card_eq`
+give these cases. The finite calculation divides the square of the sorted maximum gap
+by `directionSq v`, which is positive for nonzero `v` by `directionSq_pos`.
+
+`monotone_sortedHeight` and `multiset_ofFn_sortedHeight` certify the sorted occurrence
+heights, including duplicates. For an occurrence bijection, `maxGap_le_iff` characterizes
+a bound by its nonnegativity and the bound at each pair. `maxGap_nonneg` gives nonnegativity,
+and `maxGap_eq_zero_or_exists` gives attainment at a pair when the cost is positive.
+`maxGap_sorted_le` compares each bijection of two nondecreasing height families with the
+sorted pairing. `sortedHeight_maxGap_isLeast` gives the resulting minimum for projected
+clouds.
+
+`directionNorm_pos` gives positivity of `Real.sqrt (directionSq v : ℝ)` for a nonzero
+rational covector. `cast_dot_eq_inner` identifies the cast rational dot product with
+the Euclidean inner product of the cast covector and point.
+
+`unitDirection_norm` gives the unit norm for a nonzero covector, and
+`multiset_ofFn_unitHeight` identifies the real unit heights with inner-product projections.
+Over a field, `matchingDistance_unitHeight` identifies the graded matching distance
+of the corresponding real-line degree-zero skyscraper occurrences, for equal cardinalities,
+with the sorted maximum gap divided by the Euclidean norm of the covector.
+`matchingDistance_unitHeight_card_ne` gives infinite cost for unequal cardinalities.
+`squaredDistance_finite_iff` identifies the exact finite rational output with the square of
+the real matching distance. `distance_skyscraper_biproduct` gives the corresponding
+band distance between finite sums of degree-zero skyscrapers.
+
+The clouds `diagonalCloud` and `offDiagonalCloud` contain the complementary diagonals of
+the unit square. `fixture_pair_costs` gives the two occurrence-bijection costs before
+normalization. For nonzero rational covectors, `fixture_all_directions` gives the smaller
+squared coordinate divided by the sum of both squared coordinates, and `fixture_half_iff`
+characterizes equality with one half by equality of the absolute coordinates.
+`fixture_le_half` gives a finite result of at most one half for every nonzero rational
+covector. `fixture_horizontal`, `fixture_vertical` and `fixture_diagonal` compute the
+squared distances `0`, `0` and `1/2`.
+
+### Real directions for the complementary diagonals
+
+In `TDA.Sheaf.RealPointProjectionFixture`, `pairCost` takes the maximum absolute gap
+for a pairing between the two projected occurrence families `[0, u + v]` and `[v, u]`.
+`pair_costs` gives `|v|` for the identity pairing and `|u|` for the swap.
+`squaredDistance_isLeast` identifies `squaredDistance u v` as the attained minimum over
+all occurrence pairings of the squared pairing cost divided by `u² + v²`.
+For a nonzero real pair, `squaredDistance_eq` gives
+`min (u²) (v²) / (u² + v²)`. `squaredDistance_le_half` bounds it by one half and
+`squaredDistance_half_iff` characterizes equality by `|u| = |v|`.
+
+### Exact rational graded interval matching
+
+`TDA.Sheaf.RationalGraded.QE` covers the four bounded nonempty interval shapes, four
+rays and the whole line. A `Bar` pairs these endpoint data with an integer cohomological
+degree. `Cost` is `WithTop ℚ`. The bounded constructors require endpoint validity, and
+infinity is a cost for valid bars. `dropCost` gives half the length for bounded half-open
+intervals and infinity for the other shapes. The theorems `dropCost_nonneg` and
+`pair_nonneg` give nonnegativity.
+
+In a common degree, `pair` uses the maximum absolute endpoint gap for equal shapes,
+with a cap by the larger deletion charge for bounded half-open intervals. Two whole-line
+bars in a common degree cost zero. Across degrees it uses the larger deletion charge,
+with one override for a bounded open interval `(l, r)` in degree `i` and a bounded closed
+interval `[u, v]` in degree `i + 1`. The override is `max (r - u) (v - l)` in either
+argument order. Different shapes in the same degree also cost the larger deletion charge.
+
+A `ChoiceMap xs ys` assigns each source list position either deletion or a target position.
+`Legal` requires distinct sources to select distinct targets. `score` takes the
+maximum of the pair charges, the source deletion charges and the missed target deletion
+charges, with empty maximum zero. The theorem `score_le_iff` tests a bound by checking
+nonnegativity of the bound and each of the three charge families. `best xs ys`
+enumerates all legal assignments, retaining distinct positions for repeated values.
+Theorems `best_optimal` and `best_nonneg` give an attaining legal assignment, the lower
+bound for every legal score, and nonnegativity.
+
+At any positive real scale `a`, `realizeE a ha` multiplies each endpoint by `a`.
+Under `scale a`, `drop_ok` and `pair_ok` identify the rational charges with
+`IntervalEndpoints.deletionCost` and `IntervalEndpoints.totalPairCost` of the realized
+intervals in the original degrees. The interpretation preserves zero and preserves and
+reflects infinity by `scale_zero` and `scale_eq_top_iff`. For a positive scale it
+preserves cost bounds by `scale_mono`.
+
+`Presents a ha xs hp X` gives a bijection from list positions to graded interval
+occurrences on the strictly increasing real grid of `hp`. It preserves the integer
+degree and the support after scaling, including separate positions for tied copies.
+For two such presentations on independent grids and one common positive scale,
+`best_ok` identifies `scale a (best xs ys)` with the graded matching distance of
+the represented families over `ZMod 2`, including infinite distance.
+
+For positive rational `q`, `squareDiv q` divides the square of a finite cost by `q`
+and preserves infinity. On nonnegative costs, `scale_squareDiv` identifies its
+real interpretation with the square of the cost at scale `(Real.sqrt (q : ℝ))⁻¹`.
+For a nonzero rational direction `v`, use `RationalPointProjection.directionSq v` as `q`.
 
 ## Sheaf statements as a client writes them
 
@@ -8849,6 +9960,102 @@ to two closed pieces and their intersection. For a constant sheaf,
 `closedCoverConstantSequence_shortExact` gives the sequence of pushed-forward
 constant sheaves. The last arrow is the difference of restrictions.
 
+For a finite set of labels in a linearly ordered type, `simplexOn` has all nonempty
+subsets as faces and `simplexOn_mono` includes one such simplex in another.
+In `TDA.Sheaf.FiniteClosedResolution`, `finiteSimplexFaces` supplies finiteness even
+when the label type is infinite. Given closed sets on those labels and a sheaf of
+left modules over a ring, `C` takes the biproduct of the restrictions pushed forward
+from all intersections of size `r + 1` in degree `r`. An empty intersection contributes
+a zero sheaf (`isZero_piece`). Terms vanish for `r ≥ J.card` (`isZero_term`).
+The differential `delta` sums restrictions with signs
+starting at +1 in increasing deletion order (`d_eq`, `d_proj`, `delta_sq`). On an edge
+this gives the second restriction minus the first. The vertex projections of `diagonal`
+are the restriction units (`diagonal_proj`, `diagonal_d`).
+
+`productIso_apply` reads the projections of a finite biproduct after applying an additive
+functor to modules. At points of a subspace, `isIso_stalk_subspaceRestrictionUnit`
+identifies its restriction stalk with the original stalk. Off a closed subspace,
+`isZero_stalk_subspaceRestriction` gives zero. Thus `stalkEquiv` reads coordinates on
+the simplex of surviving labels (`survivors_subset`, `stalkEquiv_proj`).
+`stalkEquiv_diagonal` gives constant cochains and `stalkEquiv_delta` gives the signed
+deletion formula. If the closed sets cover the space, `exact_st` gives exactness at
+each augmented degree on every stalk and `exact_aug` gives acyclicity of `aug`.
+`quasi_a` identifies the map from the degree-zero single complex as a quasi-isomorphism.
+`quasi_aPlus` gives the same conclusion for `aPlus` after extension by zero to integer
+degrees. The rational interval examples `two_diagonal`, `two_basis`, `three_edges`,
+`three_basis`, `three_square`, `endpoint` and `missing_zero` evaluate the two covers of
+`[0,2]` at 1 and 2. `exact_at` and `resolves` specialize the resolution results to both.
+
+For a left exact additive functor between abelian categories with enough injectives
+in the source, `BandConvolution.positiveAcyclic` means vanishing of the positive
+right derived functors. These objects form an acyclic class (`acyclicClass_positive`).
+For a cochain complex in natural degrees, `SingularCochains.mapNat` applies an additive
+functor termwise and `extendPlus` extends by zero to integer degrees.
+`modelHomologyIso` identifies cohomology after extension, termwise application and
+localization with the cohomology of the termwise image in natural degrees.
+`modelHomologyIso_naturality` intertwines natural transformations of additive functors.
+
+For a continuous map and a closed subspace of its source, `directImageRestrictionIso`
+identifies the derived direct image of the constant ring sheaf restricted and pushed
+back from the subspace with the derived direct image along the composite.
+Over a field, `FiniteClosedResolution.coeffIso` identifies the scalar module with
+global sections on the point. For a real-valued continuous map, `pieceUnit` sends
+a scalar to its constant section on the part of a subspace over an open window.
+This map respects both window and subspace restriction (`pieceUnit_comp_res`,
+`pieceUnit_comp_piece`).
+
+For a continuous map to the real line, `FiniteClosedResolution.B` takes ordinary
+sections of the resolution over the preimage of a window, with termwise restriction
+`res`. A window is `adapted` if all pieces indexed by nonempty subsets of the labels
+have vanishing positive derived sections on that preimage. For an adapted window
+and a finite closed cover, `compare` identifies degree-`d` cohomology of derived
+sections of the derived direct image of the sheaf in degree zero with degree-`d`
+cohomology of `B`, for every natural `d`. It uses the localized augmentation and the
+inverse derived-functor unit on the resolution. For nested adapted windows,
+`compare_res` carries derived restriction to cohomology of `res`.
+
+A `hit` means a point of the intersection maps into the window. Otherwise ordinary
+sections of the piece vanish (`isZero_sections_of_miss`), including on the empty
+window. For a family of closed faces in a finite simplicial complex, `locus_faces`
+identifies each intersection with the closed face on `commonVertices`.
+For affine vertex heights, `hit_faces_iff` tests whether the window meets its range.
+Over a field, `adapted_faces` proves adaptedness for every order-connected real open.
+The scalar map `u` respects inclusion of label sets and restriction of windows
+(`u_face`, `u_res`). For a nonempty subset of valid labels on such a window,
+`isIso_u_faces` makes this map an isomorphism on hits.
+
+Over a field, `FiniteClosedResolution.coordinates` requires a subcomplex of the full
+label simplex. On its faces the scalar section map is invertible, and on the other
+faces the sections vanish. Under these hypotheses `E` identifies `B` for the constant
+sheaf with the dual simplicial cochain complex. The differential evaluates a cochain
+on the ordered boundary. For nested windows and subcomplexes, `E_res` identifies
+termwise restriction with the transpose of chain inclusion.
+
+For an affine height on a finite simplicial complex with a finite closed-face cover,
+`FiniteClosedResolution.cech` identifies the degree-`d` cohomology of derived sections
+of the constant-coefficient derived direct image on an order-connected open with the
+dual of degree-`d` simplicial homology of the clipped nerve. The comparison uses
+`compare`, cohomology of `E` and evaluation on cycles. For nested order-connected opens
+and every natural `d`, `cech_res` carries derived restriction to the dual of the homology
+map induced by inclusion.
+
+In `FiniteClosedComparisonExamples`, `tripod` has three edges (`armVertices`) with
+a common center at height 0 and tips at 1. On its realization `X`, `f` extends
+`height` affinely and `F` is the constant rational sheaf. The arms `A` indexed by `J`
+form a closed cover (`arms_closed`, `cover`) adapted to every open window `O l = (l,2)`
+(`adapted_window`). On `(-1,2) ⊇ (0,2) ⊇ (1,2)` (`nested`),
+the center drops out first (`triple_hit`, `triple_miss`), then the tips
+(`arm_hit`, `endpoint_miss`). The scalar isomorphisms `triple_scalar` and `arm_scalar`
+give nonzero generators killed by these restrictions (`triple_restrict`,
+`arm_restrict`). The degree-two cochain map has a nonzero kernel when the center drops out
+(`triple_cochain_loss`). The two restriction laws hold on surviving pieces
+(`surviving_scalar_compatibility`). The comparison square `window_square` holds
+for every nested pair of windows `(l,2)` in every natural degree.
+The nerves of the three windows are a filled triangle, three vertices and the empty
+complex (`shapes`). In degree zero, `threeArms` takes the class corresponding to the
+sum of vertex coefficients through both restrictions. It evaluates to one at each
+middle vertex and restricts to zero on the last window, also by direct restriction.
+
 For a ring `k`, `closedFace K A` consists of points supported on the face `A`.
 `range_closedFaceHeight` identifies its affine height range with the closed interval
 between the minimum and maximum height on that face.
@@ -8903,6 +10110,52 @@ matching distance of their graded barcodes in degrees `[0, N - 1]` for any cover
 `distanceB_realizationHeight_eq_matchingDistance_allFaces` uses the finite set of all faces
 of the common complex, with `N` its cardinality.
 
+In `TDA.Sheaf.BandConvolution`, a `UnitDir` is a unit vector in
+`EuclideanSpace ℝ (Fin 2)`. For a finite complex `K`, a planar vertex placement
+`p` and a direction `u`, `planeMap_comp` identifies `planeMap K p ≫ axisMap u`
+with `realizationHeight K (heights p u)`, where each height is the inner product
+of `u` with a vertex position.
+
+Over a ring `k`, `planeImage k K p` is the derived direct image of the constant sheaf
+in degree zero under `planeMap K p`. Its derived direct image under `axisMap u` is
+`projectedPlus k K p u`. The composition isomorphism gives `projectedIso` from this
+iterated image to the direct image under the affine height. By `projectedAmplitude`,
+cohomology vanishes outside degrees zero through `lastDegree K`, the face count minus
+one. The bounded object `projectedB` has this same iterated image as its underlying
+object. The isomorphism `projectedIsoB` to the bounded height image `heightB` maps
+to `projectedIso` under `boundedToPlus` (`mapIso_projectedIsoB`). Over a field,
+`projectedConstructible` gives constructible cohomology for the sorted distinct values
+of all projected vertex labels.
+
+Over a field of coefficients `k`, `projectedMatching k K p L q u` is the graded matching
+distance in the Euclidean unit direction `u` for planar placements `p` and `q` on the
+finite complexes `K` and `L`. The complexes may have different vertex types. The
+matching uses each object's own sorted distinct projected heights and degrees from
+zero through its own face count minus one. Each interval occurrence contributes
+separately, and the distance takes values in `ℝ≥0∞`.
+`projectedIsometryB` and `projectedIsometry` identify it with the band distance of the
+iterated derived direct images in the bounded and bounded-below categories, respectively.
+
+In `TDA.Sheaf.PLProjectedIsometryExamples`, `point_verticalEdge` computes vertical
+distance one between the origin and the edge from `(0, 0)` to `(0, 1)`.
+`isolatedPoints_point` gives infinite distance between two coincident isolated
+vertices and one vertex at the origin. `triangleBoundary_varying_constant` computes
+distance one between triangle boundaries with vertical heights `0, 1, 2` and
+constant height `1`. `point_constantTriangleBoundary` gives infinite distance
+between a point and a triangle boundary at constant height `1`, with isomorphic
+degree-zero cohomology sheaves.
+
+In `TDA.Sheaf.PLProjectedDirectionMax`, `directionMax k K p L q U hU` takes the
+maximum of `projectedMatching k K p L q u` over the nonempty finite set `U` of
+Euclidean unit directions. The two complexes retain independent grids and degree
+ranges in every direction. `directionMax_mono` gives monotonicity under inclusion.
+By `axisMap_nonexpanding`, each scalar projection is 1-Lipschitz.
+`directionMax_le_convolutionDistance` bounds the maximum by the extended planar
+`NormedBand.convolutionDistance` between `planeImage k K p` and `planeImage k L q`.
+For placements `p` and `p'` of the same complex, `directionMax_le_displacement`
+bounds the maximum by the supremum of the Euclidean extended distances between
+the realized maps at each point.
+
 In `TDA.Sheaf.TriangleBarcodeExamples`, `height t` assigns the vertex heights
 `t`, `t + 1`, and `t + 2` to `RealizationExamples.triangleBoundary`. Over a field,
 `gradedBarcode_eq` computes the barcode of `directImage k t`. Both intervals lie in
@@ -8911,6 +10164,202 @@ their supports as `[t, t + 2]` and `(t, t + 2)`. The restrictions from the extre
 vertices into the adjacent gaps are diagonal in the two arc coordinates.
 `distanceB_translate` identifies the band distance between `directImage k 0` and
 `directImage k t` with `ENNReal.ofReal |t|`.
+
+## Rational open stars for finite PL projections
+
+In `TDA.Sheaf.RationalPLStars`, `PL n` gives a rational planar position for each label in
+`Fin n` and a list of generating simplices. `generators` appends every labelled singleton.
+`mem_K` characterizes the complex `K` by its nonempty subfaces of generators, and
+`singleton_mem_K` applies to every label, including labels at coincident positions.
+
+The vertex heights `heights` use the shared `RationalPointProjection.dot`. The list `cuts` is
+strictly increasing by `cuts_pairwise`, and `mem_cuts` identifies its entries with the
+vertex heights. At a positive real scale, `cuts_ok` says that `pReal` is strictly increasing
+and has breakpoint set equal to the vertex-height set of `hReal`.
+
+The window `win p i` uses optional strict bounds. The even index `2j` uses cuts
+`j - 1` and `j`, and the odd index `2j + 1` uses cuts `j - 1` and `j + 1`, with absent
+indices giving infinite ends. With no vertices there are no cuts and one whole-line window.
+`mem_Ω` gives the real membership predicate for a scaled window, and `contains_iff` relates
+the rational test `contains` to this predicate at a positively scaled rational height.
+For a positive scale, `win_ok` identifies each interpreted window with its library open
+star. An inclusion of these opens corresponds to equality or a path arrow from the larger
+open to the smaller one (`star_le_star_iff`). `win_le_win` gives the inclusion from an arrow,
+and `starRestr` gives its restriction morphism in opposite opens.
+
+Positive dilation transports window, star and stratum membership by `scale_Ω`,
+`scale_star` and `scale_stratum` and preserves and reflects star inclusions by
+`scale_star_le_iff`. The inclusion equivalence for arbitrary rational windows is
+`scale_Ω_le_iff`. When the same positive factor scales the interpolated height and the
+window, `realizationHeight_preimage_Ω` and `realizationHeight_opensMap_Ω` identify their
+preimage sets and opens in the realization. Over a ring, `scaleDerivedSectionsIso`
+compares derived sections of the respective bounded-below direct images on corresponding
+windows. For nested windows, `scaleDerivedSectionsIso_restrict` gives the commuting square
+with their derived restrictions.
+
+### Exact nerves of rational PL windows
+
+For a labelled rational planar input `X`, `RationalPLNerve.facets X` lists the distinct
+maximal faces of `RationalPLStars.K X`. The theorems `facets_nodup` and `mem_facets`
+characterize this list. The identifier set `J X` and face lookup `τ X` are shared across
+all windows. The lookup is empty off `J X`. For identifiers in `J X`, `τ_mem_facets` gives
+list membership and `facet_mem` gives complex membership. The theorem `facet_cover`
+gives the closed-face cover of the realization.
+
+For a rational covector `v`, real scale `a` and real open `U`, `N X v a U` is the
+nerve of the closed faces `A X i` clipped by the affine height preimage of `U`. The theorem
+`mem_N` uses `hit`, the nonemptiness of the clipped common locus, for a nonempty set of
+valid identifiers. The theorem `locus_eq` identifies the uncut common locus with the
+closed face on the common vertex set. The theorem `simplex_iff` tests that this vertex
+set is nonempty and that its closed interval of scaled vertex heights meets `U`.
+The theorem `incl` gives the inclusion on the same labels for nested real opens.
+
+For a field `k`, `RationalPLNerve.imagePlus k X v a` is the derived direct image of the
+constant coefficients along `f X v a`. For every order-connected open `U` and natural
+degree `d`, `RationalPLNerve.cech` specializes the closed-face comparison to the facets
+and `N X v a U`. For nested order-connected opens, `RationalPLNerve.cech_res` uses
+the dual of the homology map induced by `incl`.
+
+For a rational window `W`, `encode X v W` enumerates all nonempty subsets of the facet
+identifiers by size and retains exactly the clipped nerve faces, each in grade zero.
+The test `meets` uses strict rational bounds. At every positive scale `a`, `meets_iff`
+identifies the test on a common face with `hit` on `Ω a W`, and `encode_ok` gives reducer
+validity and equality of the grade-zero sublevel with `N X v a (Ω a W)`.
+The theorem `ord_Ω` gives order-connectedness of the scaled open. For nested scaled
+opens, `nested_vertexMapInput` verifies the identity vertex function between the two
+encodings in grade zero.
+
+### Executable restrictions for rational PL windows
+
+In `RationalPLNerve`, `res xs ys d` runs the finite homology engine on the
+identity vertex function at grade zero. For the encodings `xs` of the smaller
+window and `ys` of the larger, a successful result is a matrix over `F = ZMod 2`
+with row indices `B xs d` and column indices `B ys d`. Here `B` indexes the
+active cycle basis in degree `d` at grade zero, retaining both dimensions even
+for empty homology row lists. The theorem `res_ok` gives the exact transpose
+under the vertex-map input condition. Given the successful run and restriction,
+`res_entry` certifies lookup at the swapped indices. The theorem `res_correct`
+identifies matrix-vector multiplication on the dual coordinates with
+precomposition by the induced grade-zero homology map.
+
+For every pair of nested windows at positive scale, `nested_run` certifies the
+successful homology run and `nested_res` identifies the restriction with its
+homology matrix transpose. For admitted inputs, `res_comp` multiplies the matrix
+from the middle window to the smallest by the matrix from the largest to the
+middle. The theorem `res_id` gives the identity matrix on a valid input.
+
+For a rational PL input and positive scale `a`, `coord X v a ha W d` identifies the
+degree-`d` cohomology of derived sections of the scaled height image of the constant F₂
+sheaf over `Ω a W` with `B (encode X v W) d → ZMod 2`. It uses `cech`, the dual of the
+equality transport from the grade-zero sublevel to the nerve, and the dual of the active
+homology basis. The theorem `transport_incl` gives naturality of homology inclusion under
+the complex equalities. For a smaller window `W` inside `U`, `coords_res` identifies
+derived restriction in these coordinates with multiplication by the matrix returned by
+`res`. The theorem `coords_res_comp` gives the product for successive restrictions, with
+the matrix into the smallest window on the left.
+
+### Decorated graded barcodes of rational PL projections
+
+In `TDA.Sheaf.RationalPLBarcode`, `decorate p hp J` converts a nonempty index interval
+on the alternating path of a strictly increasing rational grid to `RationalGraded.QE`.
+Birth zero and death past the last stratum give infinite ends. Otherwise an odd birth
+includes the left cut and an even death includes the right cut. The two cuts can coincide
+for a closed singleton. At every positive real scale, `decorate_ok` identifies the support
+with the union of the live strata on the scaled grid.
+
+For a labelled rational PL input `X` and rational covector `v`, `stars X v d` uses the F₂
+restriction matrices of the open stars in natural degree `d`. The dimension at each star
+is the length of the active basis (`stars_dim`). On every arrow, `stars_mat` certifies that
+`res` returns the diagram matrix. At any positive scale `a`,
+`gridConstructible` gives constructibility of the bounded direct image of the constant F₂
+sheaf under `hReal X v a` on the grid `pReal X v a`. The theorem `stars_ok` identifies the
+recovered multiset with its degree-`d` index barcode.
+
+The list `bars X v` retains unscaled rational endpoints and repeated occurrences.
+The theorem `bars_degree` bounds every entry's degree between zero and the facet count
+minus one. The same bounds hold for the direct image by `facetAmplitude`, including
+the empty cover. For every integer degree `z` and `ha : 0 < a`, `bars_ok` identifies
+`supports a ha (bars X v) z` with `gradedBarcodeSets` of this direct image.
+
+## Rational PL reference computation
+
+In `TDA.Sheaf.RationalPLPipeline`, `run X Y vs` takes two finite rational PL presentations
+and a list of rational planar covectors. The presentations may have different labelled
+vertex sets and generating simplices. The result is `none` exactly for an empty list or
+a list containing zero (`invalid`). Otherwise it is `some (rs, c)`, with one `Row` in
+input order for each occurrence of a direction and the maximum squared cost `c`.
+
+For nonzero `v`, `row X Y v` retains `v` and both lists of decorated F₂ bars in raw
+coordinates. Its last field applies `normalizedSq v` to the optimum `RationalGraded.best`.
+A finite cost `t` gives `t ^ 2 / directionSq v`, and infinity gives `⊤`. The reference
+search enumerates facet subsets, binary vectors in block rank computations, and partial
+matchings of bar occurrences.
+
+The fixture certificates give the ordered nerve inputs (`nerves`), dimensions and
+target-by-source matrices (`restrictions`), and inclusive rank tables (`ranks`).
+For paths with dimensions at most two, `ranks_of_restrictions` certifies a table of span
+minima when every matrix agrees with `standard` and `checks` verifies the table.
+Here the maps between dimensions one and two are the diagonal and first projection.
+
+The two clouds `A` and `B` use opposite diagonals of the unit square. Theorems
+`bars_Ax`, `bars_Ay`, `bars_Bx`, `bars_By`, `bars_Ag` and `bars_Bg` give the bar lists for
+the two axes and the diagonal `g = (1, 1)`. The squared maximum goes from zero in
+`run_axes` to one half in `run_clouds`. In `run_repeat` both copies of the diagonal row
+survive with the same maximum.
+
+For the horizontal direction `x`, the triangle boundary (`bars_T`) has closed and open
+bars between 0 and 2 in degree zero. Filling the triangle (`bars_D`) leaves the closed
+bar. A constant boundary at height one (`bars_C`) gives one singleton in each of degrees
+zero and one. Matching the open bar to the degree-one singleton costs one (`degree_shift`).
+The squared cost in `run_T_C` is one, while `run_T_D`, `run_D_C` and `run_C_point` return
+infinite costs.
+
+The path with heights 0, 2, 1 has an extra degree-zero bar [1, 2) (`bars_P`).
+The plateau in `bars_Q` removes it. Both `run_P_Q` and `run_P_D` give squared cost 1/4.
+Reflection gives (−2, −1] in `bars_R`, and `run_R_Q` and `run_P_R` give squared cost 4.
+For each bar list the corresponding `nerves_`, `restrictions_` and `ranks_` theorems
+give the intermediate data, with degree suffixes on matrices and ranks. For example,
+`nerves_P` lists the seven window inputs and `ranks_P_0` gives the degree-zero ranks.
+The matrices in `restrictions_P_0` distinguish the projection row [1, 0] from the
+diagonal column with both entries one.
+
+The inputs in `bars_emptyPL`, `bars_point` and `bars_doublePoint` give zero, one and
+two bars respectively. Theorems `run_emptyPL_emptyPL` and `run_point_doublePoint`
+give squared costs zero and infinity. Theorems `run_no_directions` and
+`run_zero_direction` check rejection on empty presentations.
+`bars_present` identifies output positions with the graded barcode occurrences of the
+bounded direct image of the scaled projected height. The bijection covers the full
+facet-bounded degree range, including the case of an empty range. For two rational PL
+inputs, `bars_best_ok` gives the graded matching distance of their actual image barcodes
+as `scale a (best (bars X v) (bars Y v))` at one common positive scale `a`.
+Each input uses its own grid and degree range, with the original degrees and endpoint types.
+
+`RationalPLPipeline.val` interprets rational costs in the extended nonnegative reals,
+preserving infinity. For a nonzero covector `v`, `s v` is the reciprocal square root of
+`directionSq v`, `unit v hv` is its Euclidean unit direction, and `proj X v` is the bounded
+direct image of the scaled height. `planeDistance X Y` is the convolution distance between
+the actual planar direct images of the two presentations.
+
+For nonzero `v`, `unit_bridge` identifies the projected vertex heights with the scaled
+rational dot products. For `v ≠ 0` and `0 ≤ t`, `normalizedSq_ok` identifies the normalized
+rational cost with the square of its scaled cost. For nonzero `v`, `row_ok` identifies the
+last field of `row X Y v` with the squared band
+distance of the two bounded projected images, including infinite distance and independent
+breakpoint grids. For nonzero `v`, `projected_bridge` identifies this distance with the graded
+matching distance of the actual iterated projections. For nonzero `v` and every integer
+degree, `projected_bars_ok` identifies the scaled output supports, with multiplicity, with the
+projected graded barcode.
+On a successful return, `run_ok` preserves every row in order, including repeated directions,
+identifies the result cost with the squared supremum of projected distances, and bounds it by
+the squared planar convolution distance.
+
+`RationalPLPipelineCorrectnessExamples` records the exact projected supports for `T`, `D`,
+`C`, `P`, `Q`, `R` and the diagonal cloud fixture `B`. It gives projected distances and planar
+lower bounds for the boundary/filled/constant triangle comparisons, the path endpoint
+regressions, empty and unequal bar counts, and the axis and diagonal cloud comparisons. These
+are finite reference fixtures. The pipeline has no operation-count or running-time bound; the
+operation-count bounds of `RationalSliceMatching.polynomialRunCounted` concern the separate
+rational two-parameter slice-matching evaluator.
 
 ## Finite graded matching for band convolution
 
@@ -9399,11 +10848,10 @@ powered infimum four instead of the native value two, and two same-mass
 approximants control the error in the original distance. See
 [finite-measure metric laws](math/boundary-transport-metric.md).
 
-The bridge to an independently maintained ordinary Wasserstein API remains
-open in [the transport contract](https://github.com/uda-lab/tda-lib/issues/505).
+The [DL20-v4 register entry](math/references.md#DL20-v4) records the source-use state of
+these results and their relation to ordinary Wasserstein APIs.
 The [ordinary-OT dependency map](math/boundary-transport-ot-dependency.md)
-identifies incompatible package pins, the current native bridges and the
-unresolved article-source comparison.
+identifies incompatible package pins and the current native bridges.
 
 ### Gaussian signed measures and C₀ universality
 
@@ -9621,6 +11069,20 @@ and `realize_incl` state compatibility with `Realization.incl`. `originalFace n 
 face of `K` that supports a face `F` of `complex K n` (`originalFace_mem`), and
 `projection_support` states that the support of a projected point is the original face of
 the support of the point.
+
+`TDA.Topology.PLProjection` adds `SubdivisionRealization.comp_realize`. For any depth
+`n` and continuous linear map `L` between real normed spaces, it identifies the
+continuous map `(L : C(E, F)).comp (realize p K n)` with `realize (L ∘ p) K n`.
+At depth zero, a real-valued functional gives the affine map underlying
+`realizationHeight K (L ∘ p)`.
+On `EuclideanSpace ℝ (Fin 2)`, `PLProjection.abs_sub_le_of_opNorm_le_one` bounds
+the absolute difference of the values of a continuous linear functional of operator
+norm at most one by the Euclidean distance between the input points.
+`PLProjection.abs_inner_sub_le_of_norm_eq_one` gives the bound for the inner
+products with a Euclidean unit vector. The examples exercise axis, diagonal and
+mixed-sign directions, an explicit expanding pair of points for a non-unit direction,
+and two realized vertices with equal axis heights and distinct diagonal heights.
+
 `TDA.Topology.SubdivisionMesh`, in the same namespace, defines `faceImage K p n F`, the
 image under `realize` of the points supported in `F`, and `closedStarImage K p n v`, the
 union of the images of the faces containing `v`. `diam_le` assumes that every face of `K`
@@ -10190,6 +11652,60 @@ hence bottleneck distance `0`, while their real interleaving distance is `⊤`; 
 The finite diagram base point `Diagram.empty` is defined alongside the general diagram API in
 `TDA.Persistence.Diagram`.
 
+For `M N : PModule.{u,0,u} k ℝ` over a field `k`, with pointwise finite-dimensional fibres
+and `IsLeftBounded`, let `D := canonicalLeftBoundedPfdDiagram M` and
+`E := canonicalLeftBoundedPfdDiagram N`. Every
+`μ : OccurrenceMatching D.finiteOccurrences E.finiteOccurrences D.essentialOccurrences
+E.essentialOccurrences` with the strict bound
+`LocallyFiniteDecoratedDiagram.matchingCost μ < (ε : ℝ≥0∞)`
+for finite `ε : ℝ≥0` gives an
+actual `RealInterleaving ε M N` through `realInterleaving_of_occurrenceMatching`.
+`FiniteScalarOccurrences` and `EssentialScalarOccurrences` describe
+the positive-width scalar indices with finite and infinite death cuts.
+`finiteOccurrenceScalarEquiv` and `essentialOccurrenceScalarEquiv`, together with
+`finiteOccurrenceScalarEquiv_preserves_cuts` and
+`essentialOccurrenceScalarEquiv_preserves_cuts`, retain the exact decorated cut pairs.
+`support_subset_Icc_cutEndpoint_of_mem_cutCell`,
+`Ioo_cutEndpoint_subset_support_of_mem_cutCell`,
+`support_subset_Ici_cutEndpoint_of_mem_cutCell` and
+`Ioi_cutEndpoint_subset_support_of_mem_cutCell` bound supports for each finite decoration and
+the infinite death cut. `matchingDatum_of_occurrenceMatching` transfers the strict cost bound
+to all scalar indices, including zero-width singleton summands.
+`realInterleavingDistance_le_bottleneck_of_leftBounded_pfd` bounds the interleaving distance
+by the bottleneck distance of the canonical diagrams, including when the infimum is not
+attained or the matching type is empty. The pointwise cost projections are
+`LocallyFiniteDecoratedDiagram.finitePairCost_le_matchingCost`,
+`LocallyFiniteDecoratedDiagram.unmatchedSourceDiagonal_le_matchingCost` and
+`LocallyFiniteDecoratedDiagram.unmatchedTargetDiagonal_le_matchingCost` and
+`LocallyFiniteDecoratedDiagram.essentialPairCost_le_matchingCost`.
+`LeftBoundedPfdInterleavingExamples.zero_bottleneck_bound` applies the capstone to zero
+modules.
+
+For q-tame left-bounded modules `M N : PModule.{u,0,u} k ℝ` over a field `k`,
+`realInterleavingDistance_eq_bottleneck_of_leftBounded_qTame` identifies the extended real
+interleaving distance with the bottleneck distance of their existing finite-birth decorated
+diagrams `LocallyFiniteDecoratedDiagram.ofQModule hM` and
+`LocallyFiniteDecoratedDiagram.ofQModule hN`. The reverse inequality uses smoothing by
+positive centered images, the left-bounded pfd theorem, forward stability and both triangle
+inequalities, then lets the smoothing radius tend to zero in `ℝ≥0∞`. Its hypotheses require
+no finite distance, pfd input, finite summand count, attainment, constructibility or common
+cutoff. `TDA.Persistence.QTameExamples.nonPfdEssentialModule` is the algebraic sum over `ℚ`
+of infinitely many singleton summands and a finite-birth essential interval. Its q-tame
+certificate is `nonPfdEssentialModule_qTame`; `nonPfdEssentialModule_isLeftBounded` proves
+left boundedness for nonnegative births. For positive births,
+`nonPfdEssentialModule_not_finiteDimensional_at_zero` proves it is not pfd at zero, and
+`nonPfdEssentialModule_multiplicity` extracts one essential token at the actual birth and zero
+at other cut pairs from its persistence measure. `shiftedEssentialBirth_distance` proves both
+distances are one for births two and three.
+`TDA.Persistence.QTameInfExamples.unequalEssentialCounts_realInterleavingDistance_top`
+proves infinite interleaving distance for the one-versus-two essential-count fixture.
+`TDA.Persistence.QTameZeroExamples.endpointDecoration_qTame_isometry` gives zero distance for
+`[0,1]` and `(0,1]`, while `endpointDecoration_no_zero_interleaving` proves there is no
+zero-interleaving. `TDA.Persistence.LeftBoundedQTameIsometryPublicImportExamples` applies the
+theorem from a client that imports only `TDA.Persistence`. The whole-line regression
+`WholeLineObstructionExamples.canonical_zero_but_module_distance_top` is why the theorem
+requires left-boundedness.
+
 `TDA.Persistence.PersistenceMeasureBox` derives a rectangle box inequality
 from a real interleaving. Its local theorem needs only a finite-dimensional
 crossing image in the expanded rectangle; q-tameness supplies this when that
@@ -10377,6 +11893,35 @@ nonzero `H₁` class survives in the sparse complex and maps nontrivially to the
 relaxed complex. The sparse complex retains faces from earlier scales through its union;
 the deletion claim concerns the closed active complex at scale one.
 
+## Finite affine ratio arrangements
+
+`TDA.Persistence.AffineRatioArrangement` represents affine forms on the plane and a
+nondegenerate closed box. `HasOpenCellFormula` assumes a
+positive denominator on each weakly compatible closed cell and the absolute-affine over
+affine formula only on the corresponding open cell.
+`openCell_formula_extends_to_closed_compatible`, `lineWalk_bound`,
+`exists_candidate_dominating` and `sSup_on_box_eq_candidate_sup` additionally assume
+continuity on the closed box.
+`Box.hasSideForms` requires each inward-oriented `Box.sideForm` value to occur in the
+indexed family.
+`openCell_formula_extends_to_closed_compatible` extends that formula to the whole
+compatible closed cell, including box faces. `affineQuotient_monotoneOn`,
+`affineQuotient_antitoneOn` and `abs_affineQuotient_le_max_endpoints` give the
+one-dimensional quotient bound used by `lineWalk_bound`. `Box.candidatePoints` is the
+explicit finite set of box-contained Cramer intersections of pairs whose linear parts
+are independent; it is nonempty because the box sides meet at corners.
+`exists_candidate_dominating` bounds every value on the closed box by a candidate value,
+and `sSup_on_box_eq_candidate_sup` identifies the supremum with the maximum over that
+finite set. The construction allows zero, repeated, parallel, concurrent and side forms.
+The helper theorems include `AffineForm.eval_interpolate`,
+`AffineForm.eval_linePoint`, `Box.contains_interpolate`, `Box.center_mem_openContains`,
+`sign_interpolate`, `interpolate_openBox`, `interpolate_openBox_and_sign`,
+`closure_formula`, `inwardPush`, `weaklyCompatible_pushSign`, `intersectionPoint_on_both_forms`,
+`mem_candidatePoints_iff` and `candidatePoints_nonempty`.
+`TDA.Persistence.AffineRatioArrangementExamples` applies these results to a side-only
+corner maximum, a diagonal with different formulas on its two sides, concurrent and
+degenerate cuts, and a maximum attained on a box side.
+
 ## Finite affine endpoint-cost arrangement
 
 `TDA.Persistence.EndpointCostSign` proves the two-factor sign identity for
@@ -10384,7 +11929,11 @@ weighted absolute differences. `TDA.Persistence.AffineSwitchArrangement`
 constructs finite affine cuts from a finite set of coordinate pairs and derives
 `AffineSwitch.SameCell.sign_cost_sub_eq`, `cost_le_iff`, and `cost_eq_iff`.
 Push branches, the slope-one normalization boundary, repeated endpoints, and
-zero forms are retained. This is an endpoint comparison result; barcode
-transport and matching-distance maximum attainment remain separate. See
+zero forms are retained. This is the endpoint comparison result. Barcode templates,
+essential counts, axis limits and the finite candidate maximum are in
+[finite matrix presentations](#finite-matrix-presentations-regrading-and-slice-stability) and
+[finite candidates](#finite-candidates-for-the-matching-distance); the general theorem attains
+the maximum on the closed chart, whose axis points are not slices, and does not claim
+attainment by a positive line. See
 [finite affine cuts](math/affine-switch-arrangement.md) for definitions, proof,
 and the two-cut regression.

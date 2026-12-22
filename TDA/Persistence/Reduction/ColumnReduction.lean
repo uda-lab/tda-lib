@@ -391,6 +391,75 @@ theorem columnReductionTrace_respectsDegree
     TraceRespectsDegree degree (columnReductionTrace M j) := by
   exact columnReductionTraceAux_respectsDegree degree j _ M hM
 
+private theorem earlierPivotSources_argmin (M : Matrix (Fin m) (Fin m) k) (j p : Fin m) :
+    (((List.finRange m).filter fun i => decide
+      (i < j ∧ columnPivot (M.col i) = some p)).argmin id) =
+    if h : (earlierPivotSources M j p).Nonempty then
+      some ((earlierPivotSources M j p).min' h) else none := by
+  let s := earlierPivotSources M j p
+  let l := (List.finRange m).filter fun i => decide
+      (i < j ∧ columnPivot (M.col i) = some p)
+  have hl : ∀ i, i ∈ l ↔ i ∈ s := by
+    intro i
+    simp [l, s, mem_earlierPivotSources]
+  change l.argmin id = if h : s.Nonempty then some (s.min' h) else none
+  split
+  · rename_i h
+    have hi := (hl _).mpr (s.min'_mem h)
+    cases ha : l.argmin id with
+    | none => exact (List.ne_nil_of_mem hi (List.argmin_eq_none.mp ha)).elim
+    | some i =>
+      exact congrArg some (le_antisymm (List.le_of_mem_argmin hi ha)
+        (s.min'_le i ((hl _).mp (List.argmin_mem ha))))
+  · rename_i h
+    rw [List.argmin_eq_none, List.eq_nil_iff_forall_not_mem]
+    exact fun i hi => h ⟨i, (hl i).mp hi⟩
+
+/-- Replaying the single-column trace iterates the least earlier pivot cancellation,
+leaving the matrix fixed once the target has no earlier collision. -/
+theorem replay_columnReductionTrace_eq_iterate
+    (M : Matrix (Fin m) (Fin m) k) (j : Fin m) :
+    replay M (columnReductionTrace M j) =
+      (fun A : Matrix (Fin m) (Fin m) k =>
+        match columnPivot (A.col j) with
+        | none => A
+        | some p =>
+          match ((List.finRange m).filter fun i =>
+            decide (i < j ∧ columnPivot (A.col i) = some p)).argmin id with
+          | none => A
+          | some i => A * Matrix.transvection i j (-(A p j / A p i)))^[
+        pivotHeight (columnPivot (M.col j))] M := by
+  let step := fun A : Matrix (Fin m) (Fin m) k =>
+    match nextColumnOp A j with
+    | none => A
+    | some op => A * op.1.toMatrix
+  have h : ∀ n A, replay A (columnReductionTraceAux j n A) = step^[n] A := by
+    intro n
+    induction n with
+    | zero => intro A; rfl
+    | succ n ih =>
+      intro A
+      rw [columnReductionTraceAux, Function.iterate_succ_apply]
+      cases ho : nextColumnOp A j with
+      | none =>
+        have hs : step A = A := by simp only [step, ho]
+        rw [hs, Function.iterate_fixed hs]
+        rfl
+      | some op =>
+        have hs : step A = A * op.1.toMatrix := by simp only [step, ho]
+        rw [hs]
+        exact ih _
+  rw [columnReductionTrace, h]
+  congr 2
+  funext A
+  simp only [step, nextColumnOp, earlierPivotSources_argmin]
+  cases columnPivot (A.col j) with
+  | none => rfl
+  | some p =>
+    by_cases hn : (earlierPivotSources A j p).Nonempty
+    · simp only [dite_eq_left hn]; rfl
+    · simp only [dite_eq_right hn]
+
 #check @columnReductionTrace_target
 #check @columnReductionTrace_col_of_ne
 #check @columnReductionTrace_step_spec
