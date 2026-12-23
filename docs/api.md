@@ -4943,8 +4943,9 @@ nonempty `SupportInterval.module`s, `leftBounded_pfd_multiplicity_eq_card_family
 the canonical multiplicity at `(l, r)` with the `Nat.card` of family indices whose support is
 `Cut.support l r` and contains two strictly ordered points. The index type may be infinite;
 pointwise finite-dimensionality makes each selected cut-pair family finite, and the positive-width
-condition excludes singleton supports. `familyModule_isLeftBounded` shows that such a family
-over a field, with every support contained in `[a, ∞)`, is left bounded.
+condition excludes singleton supports. For any index type, `familyModule_isLeftBounded` shows
+that the algebraic family of `SupportInterval.module`s over a field whose supports all lie in
+`[a, ∞)` is left bounded.
 `LocallyFiniteDecoratedDiagram.matchingCost_le_of_pointwise_bounds`
 combines upper bounds on every source, target and essential term of one occurrence matching into
 an upper bound on that matching's cost.

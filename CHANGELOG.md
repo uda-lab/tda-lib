@@ -309,8 +309,9 @@ Published 2026-12-22. [Release notes](https://github.com/uda-lab/tda-lib/release
 - `FunctionalDistortionWitness.ofHeightMapPair` turns a height-map pair on arbitrary
   topological spaces into a functional-distortion witness at three times its radius,
   with the same maps and a closed-band path comparison.
-  `heightPathDistance_eq_heightPathBandDistance` identifies the path distance with the
-  infimum over closed height bands containing a path. Conversely,
+  `heightPathDistance_eq_heightPathBandDistance` identifies the path distance between two
+  points with the infimum of the widths of closed height bands that contain the heights of a
+  path between them. Conversely,
   `FunctionalDistortionWitness.toHeightMapPair` turns a witness at `r` into a
   `HeightMapPair` at every radius strictly larger than `r`. For all `X Y : RGraphCat`,
   `RGraph.dFD_le_three_mul_geometricInterleavingDistance` completes the comparison
