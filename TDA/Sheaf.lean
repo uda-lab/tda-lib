@@ -1,4 +1,5 @@
--- Ordinary Sheaf library modules; standalone fixtures are in TDA.Sheaf.Examples.
+-- Ordinary Sheaf library modules; OrthantBirthFixture is a reusable library interface,
+-- and the remaining standalone fixtures are in TDA.Sheaf.Examples.
 import TDA.Sheaf.Alexandrov
 import TDA.Sheaf.PresheafRestriction
 import TDA.Sheaf.AlexandrovTranslation
