@@ -88,4 +88,3 @@ noncomputable def E_interleaving (η : ℝ≥0) :
   interleaving η (E (k := k))
 
 end TDA.Persistence.CenteredImageSmoothing.Examples
-

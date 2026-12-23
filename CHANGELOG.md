@@ -8,6 +8,13 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `LocallyFiniteDecoratedDiagram.finiteSourceCost_le_matchingCost` and
+  `LocallyFiniteDecoratedDiagram.finiteTargetCost_le_matchingCost` bound the source and target
+  cost terms of an occurrence matching by its cost; the pseudometric laws and the finite
+  pointwise cost projections use them. `familyModule_isLeftBounded` shows that an algebraic
+  family of support interval modules over a field with every support in `[a, ∞)` is left
+  bounded.
+
 ## v0.7.0
 
 Published 2026-12-22. [Release notes](https://github.com/uda-lab/tda-lib/releases/tag/v0.7.0)
@@ -275,8 +282,10 @@ Published 2026-12-22. [Release notes](https://github.com/uda-lab/tda-lib/release
 
 - Caller-instance companions `interMemberPreimageMapWithDecidableEq`,
   `refinementFaceMapWithDecidableEq` and `multiNerveMapWithDecidableEq` use the supplied
-  decidable equality for image labels. The preimage map retains injectivity, and the
-  refinement maps retain their representative, face-commutation and cell formulas.
+  decidable equality for image labels. The preimage map retains injectivity
+  (`interMemberPreimageMapWithDecidableEq_injective`), and the refinement maps retain their
+  representative, face-commutation (`refinementFaceMapWithDecidableEq_faceMap`) and cell
+  (`multiNerveMapWithDecidableEq_mk`) formulas.
   Classical compatibility is stated through the component map induced by identity inclusion
   between the two image intersections.
 
@@ -299,7 +308,12 @@ Published 2026-12-22. [Release notes](https://github.com/uda-lab/tda-lib/release
 
 - `FunctionalDistortionWitness.ofHeightMapPair` turns a height-map pair on arbitrary
   topological spaces into a functional-distortion witness at three times its radius,
-  with the same maps and a closed-band path comparison. For all `X Y : RGraphCat`,
+  with the same maps and a closed-band path comparison.
+  `heightPathDistance_eq_heightPathBandDistance` identifies the path distance between two
+  points with the infimum of the widths of closed height bands that contain the heights of a
+  path between them. Conversely,
+  `FunctionalDistortionWitness.toHeightMapPair` turns a witness at `r` into a
+  `HeightMapPair` at every radius strictly larger than `r`. For all `X Y : RGraphCat`,
   `RGraph.dFD_le_three_mul_geometricInterleavingDistance` completes the comparison
   with `RGraph.geometricInterleavingDistance_le_dFD` in `ℝ≥0∞`, including empty
   objects and pairs with no finite interleaving.
