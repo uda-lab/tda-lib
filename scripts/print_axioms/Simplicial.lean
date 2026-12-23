@@ -725,6 +725,15 @@ import TDA
 #print axioms TDA.Simplicial.simplicialHomologyOrderFreeULiftIso
 #print axioms TDA.Simplicial.simplicialHomologyOrderFreeULiftIso_naturality
 
+-- Sparse patch coordinates and occurrence-count matrix interfaces (Issue #1651).
+#print axioms TDA.Simplicial.Patch.code_injective
+#print axioms TDA.Simplicial.Patch.code_row
+#print axioms TDA.Simplicial.Patch.code_pole
+#print axioms TDA.Simplicial.Patch.code_rim
+#print axioms TDA.Simplicial.Patch.code_collar
+#print axioms TDA.Simplicial.Patch.code_pad
+#print axioms TDA.Simplicial.Patch.mat_apply_eq_ite_of_nodup
+#print axioms TDA.Simplicial.Patch.mat_mulVec_eq_sum_occurrences
 -- Minimum support in a fixed binary homology class.
 #print axioms TDA.Simplicial.Localization.attainable_iff_quotient
 #print axioms TDA.Simplicial.Localization.attainable_iff_filling

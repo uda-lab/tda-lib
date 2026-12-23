@@ -288,6 +288,7 @@ import TDA.Persistence.LeftBoundedQTameIsometryPublicImportExamples
 import TDA.Persistence.AffineRatioArrangementExamples
 import TDA.Persistence.IntervalMatchingExamples
 import TDA.Persistence.RationalPresentationInputExamples
+import TDA.Persistence.InterleavingComplexity.CertificateExamples
 import TDA.Persistence.MatrixPresentationSliceTemplateExamples
 import TDA.Persistence.MatrixPresentationSliceTemplateTokenExamples
 import TDA.Persistence.MatrixPresentationSliceEssentialExamples

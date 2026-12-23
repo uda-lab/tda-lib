@@ -8,6 +8,22 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- Sparse patch coordinates: `TDA.Simplicial.Patch.Ports` stores each column as a list of row
+  indices, retaining repeated positions. `columnStart`, `code` and its `code_injective`,
+  `code_row`, `code_pole`, `code_rim`, `code_collar` and `code_pad` results give labels in
+  `Fin (size P)`. `mat` stores occurrence counts modulo two;
+  `mat_apply_eq_ite_of_nodup` and `mat_mulVec_eq_sum_occurrences` expose its entry and product
+  formulas.
+- Finite interleaving certificates: in `TDA.Persistence.InterleavingComplexity`, `Cert X Y`
+  holds six F₂ matrices between validated presentations, with relation matrix `D X` the
+  transpose of the stored coefficients. `ValidAt ε X Y w` combines the support masks `fits` at
+  shifts `ε` and `ε + ε` with the four lift and doubled-shift equations. `ValidAt.intro`, the
+  ten projections `ValidAt.fits_A`, `ValidAt.fits_B`, `ValidAt.fits_U`, `ValidAt.fits_V`,
+  `ValidAt.fits_H`, `ValidAt.fits_K`, `ValidAt.A_mul_D`, `ValidAt.B_mul_D`,
+  `ValidAt.B_mul_A_add_one` and `ValidAt.A_mul_B_add_one`, `Cert.swap`, `Cert.swap_swap` and
+  `ValidAt.swap` complete the interface. Public examples are
+  `asymCert_equations`, `asym_two_validAt`, `asym_three_not_validAt`,
+  `asymRaw_negative_rejected`, `asymRaw_two_accepted`, `empty_validAt` and `single_validAt`.
 - Minimum support in a fixed binary homology class: `TDA.Simplicial.Localization` defines
   `EdgeOf`, `Chain1`, `Cycle1`, the weighted support `cost` and the closed-threshold predicate
   `attainable` over `ZMod 2` on a `FiniteComplex`, with `attainable_iff_quotient`,
