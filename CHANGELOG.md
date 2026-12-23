@@ -8,6 +8,26 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- Cross-universe order-free sublevel diagrams: `dgmOrderFree` supports finite-face filters with
+  arbitrary linearly ordered grade types, no order on the original vertices, and internal finite
+  support labels in the coefficient field's universe. `dgmOrderFree_eq_dgm` compares the
+  real-grade diagram with the existing ordered `dgm`; `dgmOrderFree_eq_toSupport` and
+  `dgmOrderFree_eq_of_vertexMaps` provide real-grade transport. `dgmOrderFree_isPositive`,
+  `dgmOrderFree_empty_faces`, `bottleneck_dgmOrderFree_le_faceSupDifference`,
+  `bottleneck_dgmOrderFree_le_of_abs_sub_le`, `Cech.diagram_eq_dgmOrderFree`, and
+  `Cech.bottleneck_diagramOrderFree_le_displacement` provide positivity, empty-face, stability,
+  and Cech companions. Support relabelling declarations are `usedVertices`, `usedVertexType`,
+  `instFintypeUsedVertexType`, `supportLabel`, `supportComplex`, `totalFaceRelabelEquiv`,
+  `instFintypeTotalFaceSupportComplex`, `totalFaceRelabelEquiv_val`, `totalFaceRelabel_card`,
+  `totalFaceRelabel_subset_iff`, `FilterFunction.toSupport`,
+  `FilterFunction.toSupport_value`, and `FilterFunction.toSupport_mem_sublevel_iff`.
+  Public examples are `typeOne_zmod2_stability`, `typeOne_zmod3_stability`,
+  `hollowReal_dgm_zmod2_one`, `hollowReal_dgm_zmod3_one`,
+  `typeOne_hollow_dgm_zmod2_one`, `typeOne_hollow_dgm_zmod3_one`,
+  `typeOne_repeated_face_values`, `nat_singleton_ordered_diagram_agrees`, `nat_one_is_unused`,
+  `nat_ambient_is_infinite`, `no_face_diagram_has_no_points`,
+  `hollow_triangle_repeated_face_grades`, and
+  `cech_stability_client`.
 - `import TDA.Persistence` and `import TDA.Sheaf` no longer load the standalone fixtures. They
   are in `TDA.Persistence.Examples` and `TDA.Sheaf.Examples` and remain available through
   `import TDA`. `TDA.Sheaf.OrthantBirthFixture` remains imported by `TDA.Sheaf` as a reusable

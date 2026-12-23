@@ -203,6 +203,11 @@ import TDA.Persistence.Reduction.SimplicialAdapterOrderFreeCrossUniverse
 import TDA.Persistence.Reduction.SimplicialAdapterTemplate
 import TDA.Persistence.Simplicial
 import TDA.Persistence.SublevelDiagram
+import TDA.Persistence.SublevelDiagramOrderFree
+import TDA.Persistence.SublevelDiagramOrderFreeTransport
+import TDA.Persistence.FiniteFilterStabilityOrderFree
+import TDA.Persistence.CechDiagramOrderFree
+import TDA.Persistence.CechStabilityOrderFree
 import TDA.Persistence.FaceOrderTemplate
 import TDA.Persistence.FiniteFilterStability
 import TDA.Persistence.RipsStability
