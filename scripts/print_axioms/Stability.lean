@@ -1,0 +1,45 @@
+-- Live axiom audit pins for Stability. Append new pins here.
+import TDA
+
+#print axioms TDA.Stability.Flow.le_self
+#print axioms TDA.Stability.Flow.le_app_comp_le_app
+#print axioms TDA.Stability.Flow.le_app_comp_le_app_assoc
+#print axioms TDA.Stability.Flow.le_app_self
+#print axioms TDA.Stability.Flow.eqIso_refl
+#print axioms TDA.Stability.Flow.unit_app
+#print axioms TDA.Stability.Flow.unit_zero
+#print axioms TDA.Stability.Flow.unit_comp_le
+#print axioms TDA.Stability.Flow.unit_comp_le_assoc
+#print axioms TDA.Stability.Flow.unit_app_comp_le_app
+#print axioms TDA.Stability.Flow.unit_app_comp_le_app_assoc
+#print axioms TDA.Stability.Flow.compIso_hom_app_naturality
+#print axioms TDA.Stability.Flow.compIso_hom_app_naturality_assoc
+#print axioms TDA.Stability.Flow.compIso_inv_app_naturality
+#print axioms TDA.Stability.Flow.compIso_inv_app_naturality_assoc
+#print axioms TDA.Stability.Flow.le_app_comp_map_le_app_comp_compIso_hom_app
+#print axioms TDA.Stability.Flow.le_app_comp_map_le_app_comp_compIso_hom_app_assoc
+#print axioms TDA.Stability.Flow.compIso_hom_app_zero_right
+#print axioms TDA.Stability.Flow.compIso_hom_app_zero_left
+#print axioms TDA.Stability.Flow.unit_app_obj_comp_compIso_hom_app
+#print axioms TDA.Stability.Flow.unit_app_obj_comp_compIso_hom_app_assoc
+#print axioms TDA.Stability.Flow.map_unit_app_comp_compIso_hom_app
+#print axioms TDA.Stability.Flow.map_unit_app_comp_compIso_hom_app_assoc
+#print axioms TDA.Stability.Flow.unit_app_comp_unit_app_obj_comp_compIso_hom_app
+#print axioms TDA.Stability.Flow.unit_app_comp_unit_app_obj_comp_compIso_hom_app_assoc
+#print axioms TDA.Stability.Flow.unit_app_comp_map_unit_app_comp_compIso_hom_app
+#print axioms TDA.Stability.Flow.unit_app_comp_map_unit_app_comp_compIso_hom_app_assoc
+#print axioms TDA.Stability.Translation.le_apply
+#print axioms TDA.Stability.Flow.ofTranslation_obj
+#print axioms TDA.Stability.Flow.ofTranslation_obj_obj_obj
+#print axioms TDA.Stability.Flow.ofTranslation_obj_obj_map
+#print axioms TDA.Stability.Flow.ofTranslation_obj_map_app
+#print axioms TDA.Stability.Flow.ofTranslation_le_app_app
+#print axioms TDA.Stability.Flow.ofTranslation_zeroIso_hom_app_app
+#print axioms TDA.Stability.Flow.ofTranslation_zeroIso_inv_app_app
+#print axioms TDA.Stability.Flow.ofTranslation_compIso_hom_app_app
+#print axioms TDA.Stability.Flow.ofTranslation_compIso_inv_app_app
+#print axioms TDA.Stability.Flow.ofTranslation_unit_app_app
+#print axioms TDA.Stability.Flow.eqIso_hom
+#print axioms TDA.Stability.Flow.eqIso_inv
+#print axioms TDA.Stability.Flow.toFunctor_obj
+#print axioms TDA.Stability.Flow.toFunctor_map
