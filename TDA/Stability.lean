@@ -6,3 +6,4 @@ import TDA.Stability.FlowInterleaving
 import TDA.Stability.FlowInterleavingDistance
 import TDA.Stability.FlowIntervalPrecosheaf
 import TDA.Stability.FlowRealModule
+import TDA.Stability.FlowCoordinateModule
