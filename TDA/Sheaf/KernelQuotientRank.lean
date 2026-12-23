@@ -143,7 +143,8 @@ private theorem rank_of_coords (M : Matrix b a F)
     execRank M = finrank F (range δ) := by
   have hm : M.mulVecLin = v.symm.toLinearMap.comp (δ.comp u.toLinearMap) :=
     LinearMap.ext h
-  rw [execRank_eq, Matrix.rank, hm, range_comp, range_comp,
+  rw [execRank_eq, Matrix.rank_eq_finrank_span_cols, ← Matrix.range_mulVecLin, hm,
+    range_comp, range_comp,
     LinearEquiv.range, Submodule.map_top, LinearEquiv.finrank_map_eq]
 
 /-- The computed coordinate rank is the range dimension. -/

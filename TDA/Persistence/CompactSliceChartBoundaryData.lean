@@ -59,7 +59,7 @@ theorem boundaryDeletion_coefficientMap_surjective :
   refine ⟨fun _ => y 0, ?_⟩
   ext j
   fin_cases j
-  simp [MatrixPresentation.coefficientMap, Matrix.toLin'_apply,
+  simp [MatrixPresentation.coefficientMap, Matrix.mulVecLin_apply,
     Matrix.mulVecLin_apply, Matrix.mulVec_eq_sum, Matrix.transpose_apply,
     Matrix.transpose, boundaryDeletionPresentation]
 

@@ -239,7 +239,7 @@ theorem quotientIncl_surjective_of_coeff_zero
     (hz : ∀ z : simplicialCycles L k q, (z : Chain L k q) A.newFace = 0) :
     Function.Surjective (simplicialQuotientIncl k A.inclusion q) := by
   intro x
-  induction x using Quotient.inductionOn' with
+  induction x using Quotient.inductionOn with
   | _ z =>
     obtain ⟨a, ha⟩ := A.cycleIncl_surjective_of_coeff_zero k hz z
     refine ⟨Submodule.mkQ (R := k) (M := simplicialCycles K k q)
@@ -256,7 +256,7 @@ theorem new_cycle_class_not_range (w : simplicialCycles L k q)
     (simplicialBoundaries L k q).mkQ w ∉
       LinearMap.range (simplicialQuotientIncl k A.inclusion q) := by
   rintro ⟨x, hx⟩
-  induction x using Quotient.inductionOn' with
+  induction x using Quotient.inductionOn with
   | _ a =>
     change simplicialQuotientIncl k A.inclusion q
       (Submodule.mkQ (R := k) (M := simplicialCycles K k q)
@@ -280,7 +280,7 @@ theorem quotient_range_sup_birth_span_eq_top (w : simplicialCycles L k q)
       k ∙ (simplicialBoundaries L k q).mkQ w = ⊤ := by
   apply (Submodule.eq_top_iff').2
   intro x
-  induction x using Quotient.inductionOn' with
+  induction x using Quotient.inductionOn with
   | _ z =>
     let c := (z : Chain L k q) A.newFace
     have hc : ((z - c • w : simplicialCycles L k q) : Chain L k q)
@@ -364,7 +364,7 @@ theorem quotientIncl_injective_of_ne {n : ℕ} (hn : n + 1 ≠ q) :
   apply LinearMap.ker_eq_bot.mp
   rw [Submodule.eq_bot_iff]
   intro x hx
-  induction x using Quotient.inductionOn' with
+  induction x using Quotient.inductionOn with
   | _ z =>
     change (simplicialBoundaries K k n).mkQ z = 0
     have hx' := (LinearMap.mem_ker).mp hx
@@ -381,7 +381,7 @@ set_option backward.isDefEq.respectTransparency false in
 theorem quotientIncl_surjective_of_ne {n : ℕ} (hn : n ≠ q) :
     Function.Surjective (simplicialQuotientIncl k A.inclusion n) := by
   intro x
-  induction x using Quotient.inductionOn' with
+  induction x using Quotient.inductionOn with
   | _ z =>
     obtain ⟨a, ha⟩ := A.cycleIncl_surjective_of_ne k hn z
     refine ⟨Submodule.mkQ (R := k) (M := simplicialCycles K k n)
@@ -682,7 +682,7 @@ theorem quotientIncl_ker_eq_span_attachingClass :
       k ∙ A.attachingQuotientClass k := by
   apply le_antisymm
   · intro x hx
-    induction x using Quotient.inductionOn' with
+    induction x using Quotient.inductionOn with
     | _ z =>
       have hx' := (LinearMap.mem_ker).mp hx
       change simplicialQuotientIncl k A.inclusion p

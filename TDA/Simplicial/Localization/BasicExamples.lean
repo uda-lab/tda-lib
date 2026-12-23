@@ -139,7 +139,7 @@ private theorem e12_del (i : Fin 2) :
 
 private theorem ones_mem : ones C ∈ Cycle1 C := by
   refine (SetLike.ext_iff.mp (coordinateCycles_succ C.toPre F 0) _).mpr ?_
-  rw [LinearMap.mem_ker, Matrix.toLin'_apply]
+  rw [LinearMap.mem_ker, Matrix.mulVecLin_apply]
   funext v
   obtain ⟨j, rfl⟩ := vtx_cases C hC v
   simp only [Matrix.mulVec, dotProduct, ones, mul_one, Pi.zero_apply]

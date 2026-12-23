@@ -385,7 +385,7 @@ set_option maxHeartbeats 1000000 in
 theorem diagonalIdealVertexCoinvariants_eq_zero
     (v : FiniteRankProjectiveEndAlgebra.StrictVertex S)
     (x : DiagonalIdealVertexCoinvariants (k := k) (S := S) v) : x = 0 := by
-  refine Quotient.inductionOn' x ?_
+  refine Quotient.inductionOn x ?_
   intro f
   exact diagonalIdealVertexCoinvariants_mkQ_eq_zero (k := k) (S := S) v f
 
