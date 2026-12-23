@@ -38,3 +38,4 @@ import TDA.Filtration.SparseRips.Examples
 import TDA.Filtration.SparseRips.H1Examples
 import TDA.Filtration.SparseRips.DecidableEqClientExamples
 import TDA.Filtration.GlobalInstanceClientExamples
+import TDA.Filtration.SparseRips.OrderFreeExamples

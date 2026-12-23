@@ -10618,8 +10618,29 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.familyModule_isLeftBounded
 #print axioms TDA.Persistence.LocallyFiniteDecoratedDiagram.finiteSourceCost_le_matchingCost
 #print axioms TDA.Persistence.LocallyFiniteDecoratedDiagram.finiteTargetCost_le_matchingCost
+
+-- Order-free simplicial persistence modules; vertex-order independence of dgm and logDgm (Issue #1631).
+#print axioms TDA.Persistence.simplicialHomologyPModuleIso_of_linearOrder
+#print axioms TDA.Persistence.simplicialHomologyPModuleIso_of_linearOrder_hom_app
+#print axioms TDA.Persistence.simplicialHomologyPModuleOrderFree
+#print axioms TDA.Persistence.simplicialHomologyPModuleOrderFree_obj
+#print axioms TDA.Persistence.structureMap_simplicialHomologyPModuleOrderFree
+#print axioms TDA.Persistence.simplicialHomologyPModuleOrderFreeIso
+#print axioms TDA.Persistence.simplicialHomologyPModuleOrderFreeIso_hom_app
+#print axioms TDA.Persistence.dgm_congr_linearOrder
+#print axioms TDA.Persistence.moduleDiagram_eq_of_iso
+#print axioms TDA.Persistence.logDgm_congr_linearOrder
+#print axioms TDA.Persistence.logDgmOrderFree
+#print axioms TDA.Persistence.logDgmOrderFree_eq
+#print axioms TDA.Persistence.SublevelDiagramLinearOrderExamples.fin3Reversed
+#print axioms TDA.Persistence.SublevelDiagramLinearOrderExamples.hollowReal_dgm_congr_reversed_zmod2
+#print axioms TDA.Persistence.SublevelDiagramLinearOrderExamples.hollowReal_dgm_congr_reversed_zmod3
+#print axioms TDA.Persistence.SublevelDiagramLinearOrderExamples.hollowReal_dgm_reversed_one
+#print axioms TDA.Persistence.SublevelDiagramLinearOrderExamples.hollowReal_logDgmOrderFree_one
+#print axioms TDA.Persistence.SublevelDiagramLinearOrderExamples.logDgmOrderFree_points_eq_zero_of_isEmpty
 #print axioms TDA.Persistence.RationalSliceMatching.polynomialInputSize_encode
 #print axioms TDA.Persistence.RationalSliceMatching.storedGradeHeightBound_encode_iff
 #print axioms TDA.Persistence.RationalSliceMatching.polynomialRun_threshold_witness
 #print axioms TDA.Persistence.RationalSliceMatching.polynomialTwoGenerator_polynomialRun_value
 #print axioms TDA.Persistence.RationalSliceMatching.polynomialBoundary_polynomialRun_value
+#print axioms TDA.Persistence.SublevelDiagramLinearOrderExamples.hollowReal_dgm_reversed_one_zmod3

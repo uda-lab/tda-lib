@@ -42,6 +42,28 @@ cross-version compatibility promise.
   heights `h01` and `h31` on `quarterGrid9` (`edge_bottleneck_cappedCentredDiagramOrderFree_lt_top`,
   `edge_essential_zero_orderFree`) and the empty domain (`emptyDomain_mapperBarcodeOrderFree`, with
   the instances `emptyMap_componentIndex_isEmpty` and `emptyMap_face_isEmpty`).
+
+- Order-free simplicial persistence modules and diagrams (#1631):
+  `simplicialHomologyPModuleOrderFree` is the simplicial homology persistence module of a filtration
+  on vertices with no order, with `simplicialHomologyPModuleOrderFree_obj`,
+  `structureMap_simplicialHomologyPModuleOrderFree` and the isomorphisms
+  `simplicialHomologyPModuleIso_of_linearOrder` (two orders) and
+  `simplicialHomologyPModuleOrderFreeIso` (to every supplied order), with
+  `simplicialHomologyPModuleIso_of_linearOrder_hom_app` and
+  `simplicialHomologyPModuleOrderFreeIso_hom_app`. `dgm_congr_linearOrder` and
+  `logDgm_congr_linearOrder` show that `dgm` and `logDgm` do not depend on the vertex order;
+  `moduleDiagram_eq_of_iso` equates module diagrams of isomorphic modules; `logDgmOrderFree` with
+  `logDgmOrderFree_eq` is the log-scale diagram without an order. The sparse Rips bounds have
+  order-free forms `sparseRipsLogDistanceOrderFree_le` and
+  `sparseLogDiagramOrderFree_bottleneck_le`.
+  Fixtures: `fin3Reversed`, `hollowReal_dgm_congr_reversed_zmod2`,
+  `hollowReal_dgm_congr_reversed_zmod3`, `hollowReal_dgm_reversed_one`,
+  `hollowReal_dgm_reversed_one_zmod3` (the singleton `{(1, ⊤)}` over `ZMod 3`),
+  `hollowReal_logDgmOrderFree_one`,
+  `logDgmOrderFree_points_eq_zero_of_isEmpty` (empty in every degree on a complex without faces),
+  and on the three points `triPts` of `ℝ × ℝ` (`TriPt`, `triSeed`)
+  `triPt_sparseRipsLogDistanceOrderFree_le` and
+  `triPt_sparseLogDiagramOrderFree_bottleneck_le`.
 - Interleavings over a strong flow (#1638): `TDA.Stability.Flow.Interleaving` with symmetry,
   the unit witness, enlargement, composition with added parameters, transport along
   isomorphisms and the equivalence of `0`-interleavings with isomorphisms; the extended
