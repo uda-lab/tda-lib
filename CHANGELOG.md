@@ -75,6 +75,16 @@ cross-version compatibility promise.
   `ValidAt.swap` complete the interface. Public examples are
   `asymCert_equations`, `asym_two_validAt`, `asym_three_not_validAt`,
   `asymRaw_negative_rejected`, `asymRaw_two_accepted`, `empty_validAt` and `single_validAt`.
+- Fibers as supported columns: `TDA.Persistence.InterleavingComplexity.Fiber` adds `P`,
+  `live`, `pack`, `packRel` and `cls` for validated presentations, with `live.mono`,
+  `live.add`, `pack_apply`, `packRel_apply`, `pack_injective`, `live_val`, `live_val_rel`,
+  `eq_pack`, `eq_packRel`, `structureMap_pack`, `structureMap_packRel`, `live_mulVec`,
+  `relationMap_generator`, `relationMap_packRel`, `cls_zero_iff`, `cls_eq_iff` and
+  `cls_surjective`. Public examples are `e_live`, `pt_nonneg`, `rel_fiberFixture`,
+  `rel_fiberFixture_eq`, `rel_fiberFixture_le`, `fiberFixture_mulVec`, `singleton_classes_ne`,
+  `singleton_classes_ne_origin`, `singleton_classes_ne_incomparable`, `row0_live`,
+  `singleton_classes_eq_at_birth`, `dup_live`, `duplicate_rows_cancel`, `zeroRow_live`,
+  `zero_row_image`, `empty_free_fibers`, `empty_fiber` and `emptyInput_fiber`.
 - Minimum support in a fixed binary homology class: `TDA.Simplicial.Localization` defines
   `EdgeOf`, `Chain1`, `Cycle1`, the weighted support `cost` and the closed-threshold predicate
   `attainable` over `ZMod 2` on a `FiniteComplex`, with `attainable_iff_quotient`,
