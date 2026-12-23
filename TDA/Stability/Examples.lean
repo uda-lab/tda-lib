@@ -4,3 +4,4 @@ import TDA.Stability.FlowInterleavingExamples
 import TDA.Stability.FlowIntervalPrecosheafExamples
 import TDA.Stability.FlowRealModuleExamples
 import TDA.Stability.FlowCoordinateModuleExamples
+import TDA.Stability.FlowContractionExamples

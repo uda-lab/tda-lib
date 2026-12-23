@@ -4,6 +4,9 @@ import TDA.Stability.FlowTranslation
 import TDA.Stability.FlowRealTranslation
 import TDA.Stability.FlowInterleaving
 import TDA.Stability.FlowInterleavingDistance
+import TDA.Stability.FlowContraction
 import TDA.Stability.FlowIntervalPrecosheaf
+import TDA.Stability.FlowContractionIntervalPrecosheaf
 import TDA.Stability.FlowRealModule
+import TDA.Stability.FlowContractionRealModule
 import TDA.Stability.FlowCoordinateModule

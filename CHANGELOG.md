@@ -78,6 +78,11 @@ cross-version compatibility promise.
 - Coordinate-indexed module shifts identify as the strong flow `TDA.Stability.coordinateShift`.
   The flow data agree with `TDA.Persistence.CoordinateShift`, concrete interleavings are
   equivalent to flow interleavings, and the extended distances are equal, including at `n = 0`.
+- Compatible functors between strong flows transport interleavings at the same parameter and do
+  not increase extended interleaving distance (`Flow.Compatible.mapInterleaving` and
+  `Flow.Compatible.interleavingDist_le`); identity, composition and postcomposition by a functor
+  on translation diagrams preserve compatibility. Postcomposition distance bounds are exposed for
+  interval precosheaves and real-indexed modules.
 - Interleavings over a strong flow (#1638): `TDA.Stability.Flow.Interleaving` with symmetry,
   the unit witness, enlargement, composition with added parameters, transport along
   isomorphisms and the equivalence of `0`-interleavings with isomorphisms; the extended
