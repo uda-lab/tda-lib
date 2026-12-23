@@ -148,7 +148,7 @@ private theorem ones_mem : ones C ∈ Cycle1 C := by
   exact ones_cycle_arith j
 
 /-- The three-edge reference cycle. -/
-private def onesCycle : Cycle1 C := ⟨ones C, ones_mem C hC⟩
+def onesCycle : Cycle1 C := ⟨ones C, ones_mem C hC⟩
 
 private theorem cost_ones : cost C (fun _ => 1) (ones C) = 3 := by
   rw [cost_one]
@@ -163,20 +163,24 @@ end Skeleton
 
 /-! ### The filled and the unfilled triangle -/
 
-private def filled : FiniteComplex 3 where
+/-- The filled triangle on `Fin 3`. -/
+def filled : FiniteComplex 3 where
   faces := {{0}, {1}, {2}, {0, 1}, {0, 2}, {1, 2}, {0, 1, 2}}
   nonempty := by decide
   downClosed := by decide
 
-private def unfilled : FiniteComplex 3 where
+/-- The boundary of the triangle on `Fin 3`, without the triangle. -/
+def unfilled : FiniteComplex 3 where
   faces := {{0}, {1}, {2}, {0, 1}, {0, 2}, {1, 2}}
   nonempty := by decide
   downClosed := by decide
 
-private theorem filled_skel :
+/-- Every nonempty subset of `Fin 3` with at most two elements is a face of `filled`. -/
+theorem filled_skel :
     ∀ s : Finset (Fin 3), s.Nonempty → s.card ≤ 2 → s ∈ filled.faces := by decide
 
-private theorem unfilled_skel :
+/-- Every nonempty subset of `Fin 3` with at most two elements is a face of `unfilled`. -/
+theorem unfilled_skel :
     ∀ s : Finset (Fin 3), s.Nonempty → s.card ≤ 2 → s ∈ unfilled.faces := by decide
 
 private def tri : Face filled.toPre 2 := ⟨{0, 1, 2}, by decide, by decide⟩
@@ -263,7 +267,8 @@ theorem unfilled_three :
 
 /-! ### The empty complex -/
 
-private def empty0 : FiniteComplex 0 where
+/-- The empty complex on `Fin 0`. -/
+def empty0 : FiniteComplex 0 where
   faces := ∅
   nonempty := by simp
   downClosed := by simp

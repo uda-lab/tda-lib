@@ -742,3 +742,5 @@ import TDA
 #print axioms TDA.Simplicial.InternalLocalizationFixtures.unfilled_not_mem_boundaries
 #print axioms TDA.Simplicial.InternalLocalizationFixtures.unfilled_three
 #print axioms TDA.Simplicial.InternalLocalizationFixtures.empty_zero
+#print axioms TDA.Simplicial.InternalLocalizationFixtures.filled_skel
+#print axioms TDA.Simplicial.InternalLocalizationFixtures.unfilled_skel
