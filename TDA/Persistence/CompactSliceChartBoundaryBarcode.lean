@@ -73,6 +73,7 @@ private theorem boundaryDeletion_axisBarcode
   apply Diagram.ext
   simpa [boundaryDeletionIntervalDiagram, B, orderedQ] using hpoints
 
+/-- The left-axis regrading of the deletion fixture has interval barcode `[0,2)`. -/
 theorem boundaryDeletion_leftAxisBarcode :
     boundaryDeletionLeftPresentation.ordinaryBarcode = boundaryDeletionIntervalDiagram := by
   apply boundaryDeletion_axisBarcode
@@ -87,6 +88,7 @@ theorem boundaryDeletion_leftAxisBarcode :
       boundaryDeletionPresentation.coefficientCokernel = 0
     exact boundaryDeletion_coefficientCokernel_finrank
 
+/-- The right-axis regrading of the swapped deletion fixture has barcode `[0,2)`. -/
 theorem boundaryDeletion_rightAxisBarcode :
     boundaryDeletionRightPresentation.ordinaryBarcode = boundaryDeletionIntervalDiagram := by
   apply boundaryDeletion_axisBarcode

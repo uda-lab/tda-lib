@@ -29,15 +29,19 @@ def f2SharedRelationPresentation : MatrixPresentation (ZMod 2) (Fin 2 → ℝ) 1
     fin_cases i <;> fin_cases j <;> intro k <;> fin_cases k <;>
       norm_num
 
+/-- The midpoint slope parameter for the F₂ shared-relation fixture. -/
 noncomputable def f2CenterParameter : CompactSliceParameter := ⟨1 / 2, by norm_num⟩
 
+/-- The shared-relation presentation regraded at the chart center. -/
 noncomputable def f2CenterPresentation :=
   compactSliceRegrade f2SharedRelationPresentation f2CenterParameter 0
 
+/-- The single finite interval diagram at the F₂ chart center. -/
 noncomputable def f2CenterIntervalDiagram : Diagram ℝ where
   points := {(0, ((1 / 2 : ℝ) : WithTop ℝ))}
   offDiagonal := by norm_num
 
+/-- The coefficient map of the F₂ shared-relation fixture is surjective. -/
 theorem f2SharedRelation_coefficientMap_surjective :
     Function.Surjective f2SharedRelationPresentation.coefficientMap := by
   intro y
@@ -53,6 +57,7 @@ theorem f2SharedRelation_coefficientMap_surjective :
     simp [Pi.single, hne]
   · simp
 
+/-- The F₂ shared-relation coefficient cokernel has dimension zero. -/
 theorem f2SharedRelation_coefficientCokernel_finrank :
     Module.finrank (ZMod 2) f2SharedRelationPresentation.coefficientCokernel = 0 := by
   change Module.finrank (ZMod 2)
