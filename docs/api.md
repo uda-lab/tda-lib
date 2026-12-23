@@ -4370,6 +4370,26 @@ or runtime bound is claimed.
 `TDA.Persistence.Examples`) evaluates the pass on the checker inputs; see
 [generating a matching greedily](math/discrete-morse-matchings.md#generating-a-matching-greedily).
 
+`TDA.Persistence.Morse.Optimal.Count` (imported by `TDA.Persistence`, namespace
+`TDA.Persistence.Morse.Optimal`) counts the pairs of a relation `R : Rel C` on the faces
+`FaceOf C` of a `C : FiniteComplex n`. `pairs C R` is the number of related pairs,
+`lowerCount C R d` the number whose lower face has `d + 1` vertices, and `missed C R` the number
+of triangles of `C` that are not the upper face of a pair; all three are `Nat.card` of finite
+subtypes. `reaches C b` states that some acyclic matching on `C` has at least `b` pairs. For a
+matching, `pairs_eq_lowerCount` splits the pairs into vertex–edge and edge–triangle pairs when
+every face has at most three vertices, `lowerCount_one_add_missed` shows that the edge–triangle
+pairs and the missed triangles together number the triangles, and
+`critical_add_two_mul_pairs` adds the faces in no pair to twice the pair count to get the face
+count. For an acyclic matching and a complex with a supported vertex,
+`lowerCount_zero_add_one_le` leaves at least one supported vertex out of every vertex–edge pair.
+No optimal matching is computed. `TDA.Persistence.Morse.Optimal.CountExamples` (imported by
+`TDA.Persistence.Examples`) treats the empty complexes `emptyZero` and `emptyTwo`
+(`emptyZero_reaches_iff`, `emptyTwo_reaches_iff`, `emptyTwo_card_vertices`), the isolated
+vertex `point` (`point_reaches_zero`, `point_not_reaches_one`), the `segment`
+(`segment_reaches_one`, `segment_not_reaches_two`), the filled `triangle`
+(`triangle_reaches_three`, `triangle_not_reaches_four`, `triangle_empty_missed`) and the
+three-edge `loop` (`loop_reaches_two`, `loop_not_reaches_three`).
+
 ## Unit cancellation of filtered based complexes
 
 `TDA.Persistence.Morse.UnitCancellation` (imported by `TDA.Persistence`, namespace

@@ -638,3 +638,4 @@ import TDA.Persistence.RationalSlicePolynomialFamily
 import TDA.Persistence.SimplicialOrderFree
 import TDA.Persistence.SublevelDiagramLinearOrder
 import TDA.Persistence.LogScaleDiagramOrderFree
+import TDA.Persistence.Morse.Optimal.Count
