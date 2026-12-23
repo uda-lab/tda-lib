@@ -277,6 +277,92 @@ theorem integerPresentation_essential_length (N : ℕ) (D : RationalDiagram) :
   rw [hfinite, hessential]
   simp
 
+private theorem ofPoints_finiteEssential (xs : List (ℤ × ℤ)) (ys : List ℤ) :
+    IntegerBottleneck.Presentation.ofPoints
+        ((xs.map fun p => (p.1, (p.2 : WithTop ℤ))) ++
+          ys.map fun b => (b, (⊤ : WithTop ℤ))) =
+      ⟨xs, ys⟩ := by
+  induction xs with
+  | nil =>
+    induction ys with
+    | nil => rfl
+    | cons b bs ih =>
+      simp only [List.map_nil, List.map_cons, List.nil_append]
+      rw [IntegerBottleneck.Presentation.ofPoints_cons_top]
+      have ih' := ih
+      simp only [List.map_nil, List.nil_append] at ih'
+      rw [ih']
+  | cons p ps ih =>
+    obtain ⟨b, d⟩ := p
+    simp only [List.map_cons, List.cons_append]
+    rw [IntegerBottleneck.Presentation.ofPoints_cons_coe, ih]
+
+private theorem integerPresentation_finite_eq_scaled (N : ℕ) (D : RationalDiagram) :
+    (integerPresentation N D).finite = D.offDiagonalBars.map fun p =>
+      (scaledInteger N p.1, scaledInteger N p.2) := by
+  have h := ofPoints_finiteEssential
+    (D.offDiagonalBars.map fun p => (scaledInteger N p.1, scaledInteger N p.2))
+    (D.essentialBirths.map (scaledInteger N))
+  have hfin := congrArg IntegerBottleneck.Presentation.finite h
+  simpa [integerPresentation, integerPoints, List.map_map, Function.comp_def] using hfin
+
+/-- Integer conversion preserves the number of finite bar occurrences. -/
+theorem integerPresentation_finite_length (N : ℕ) (D : RationalDiagram) :
+    (integerPresentation N D).finite.length = D.offDiagonalBars.length := by
+  rw [integerPresentation_finite_eq_scaled]
+  simp
+
+private theorem get_eq_of_list_eq {α : Type} {l₁ l₂ : List α}
+    (h : l₁ = l₂) (hlen : l₁.length = l₂.length) (i : Fin l₂.length) :
+    l₁.get (Fin.cast hlen.symm i) = l₂.get i := by
+  cases h
+  rfl
+
+private theorem integerPresentation_essential_eq_scaled (N : ℕ) (D : RationalDiagram) :
+    (integerPresentation N D).essential = D.essentialBirths.map (scaledInteger N) := by
+  have h := ofPoints_finiteEssential
+    (D.offDiagonalBars.map fun p => (scaledInteger N p.1, scaledInteger N p.2))
+    (D.essentialBirths.map (scaledInteger N))
+  have hess := congrArg IntegerBottleneck.Presentation.essential h
+  simpa [integerPresentation, integerPoints, List.map_map, Function.comp_def] using hess
+
+private theorem integerPresentation_finite_get (N : ℕ) (D : RationalDiagram)
+    (i : Fin D.offDiagonalBars.length) :
+    (integerPresentation N D).finite.get
+        (Fin.cast (integerPresentation_finite_length N D).symm i) =
+      (scaledInteger N (D.offDiagonalBars.get i).1,
+        scaledInteger N (D.offDiagonalBars.get i).2) := by
+  let bars := D.offDiagonalBars.map fun p => (scaledInteger N p.1, scaledInteger N p.2)
+  have hbars : (integerPresentation N D).finite = bars := integerPresentation_finite_eq_scaled N D
+  have hlen : (integerPresentation N D).finite.length = bars.length := by
+    rw [hbars]
+  let j : Fin bars.length := Fin.cast (by simp [bars]) i
+  have hget := get_eq_of_list_eq hbars hlen j
+  have hidx : Fin.cast hlen.symm j = Fin.cast (integerPresentation_finite_length N D).symm i := by
+    apply Fin.ext
+    rfl
+  rw [hidx] at hget
+  simpa [bars, j, List.get_eq_getElem, List.getElem_map] using hget
+
+private theorem integerPresentation_essential_get (N : ℕ) (D : RationalDiagram)
+    (i : Fin D.essentialBirths.length) :
+    (integerPresentation N D).essential.get
+        (Fin.cast (integerPresentation_essential_length N D).symm i) =
+      scaledInteger N (D.essentialBirths.get i) := by
+  let births := D.essentialBirths.map (scaledInteger N)
+  have hbirths : (integerPresentation N D).essential = births :=
+    integerPresentation_essential_eq_scaled N D
+  have hlen : (integerPresentation N D).essential.length = births.length := by
+    rw [hbirths]
+  let j : Fin births.length := Fin.cast (by simp [births]) i
+  have hget := get_eq_of_list_eq hbirths hlen j
+  have hidx : Fin.cast hlen.symm j =
+      Fin.cast (integerPresentation_essential_length N D).symm i := by
+    apply Fin.ext
+    rfl
+  rw [hidx] at hget
+  simpa [births, j, List.get_eq_getElem, List.getElem_map] using hget
+
 /-- The integer occurrence assigned to a finite input bar, read back in rational scale. -/
 noncomputable def rationalFiniteAt (N : ℕ) (D : RationalDiagram)
     (i : IntegerBottleneck.FiniteIndex (integerPresentation N D)) : ℝ × ℝ :=
@@ -288,6 +374,60 @@ noncomputable def rationalFiniteAt (N : ℕ) (D : RationalDiagram)
 noncomputable def rationalEssentialAt (N : ℕ) (D : RationalDiagram)
     (i : IntegerBottleneck.EssentialIndex (integerPresentation N D)) : ℝ :=
   ((((integerPresentation N D).essential.get i : ℤ) : ℝ) / (N : ℝ))
+
+private theorem scaledInteger_div (N : ℕ) (q : ℚ) (hN : 0 < N)
+    (hden : q.den ∣ N) :
+    ((scaledInteger N q : ℤ) : ℝ) / (N : ℝ) = (q : ℝ) := by
+  have hNne : (N : ℝ) ≠ 0 := by exact_mod_cast Nat.ne_of_gt hN
+  rw [scaledInteger_cast N q hden]
+  field_simp [hNne]
+
+/-- The rational coordinates of an integer finite occurrence identify its original bar. -/
+theorem rationalFiniteAt_eq_offDiagonalBars_get (N : ℕ) (D : RationalDiagram)
+    (hN : 0 < N) (hden : ∀ d ∈ D.denominators, d ∣ N)
+    (i : IntegerBottleneck.FiniteIndex (integerPresentation N D)) :
+    rationalFiniteAt N D i =
+      (((D.offDiagonalBars.get
+          (Fin.cast (integerPresentation_finite_length N D) i.1)).1 : ℝ),
+        ((D.offDiagonalBars.get
+          (Fin.cast (integerPresentation_finite_length N D) i.1)).2 : ℝ)) := by
+  rcases i with ⟨i, hi⟩
+  let j := Fin.cast (integerPresentation_finite_length N D) i
+  have hj : D.offDiagonalBars.get j ∈ D.offDiagonalBars := List.get_mem _ _
+  have hbar := (List.mem_filter.mp hj).1
+  have hleft := hden (D.offDiagonalBars.get j).1.den
+    (finiteLeftDenominator_mem D _ hbar)
+  have hright := hden (D.offDiagonalBars.get j).2.den
+    (finiteRightDenominator_mem D _ hbar)
+  have hindex : Fin.cast (integerPresentation_finite_length N D).symm j = i := by
+    apply Fin.ext
+    simp [j]
+  have hget := integerPresentation_finite_get N D j
+  dsimp only [rationalFiniteAt]
+  rw [← hindex, hget]
+  apply Prod.ext
+  · exact scaledInteger_div N _ hN hleft
+  · exact scaledInteger_div N _ hN hright
+
+/-- The rational birth of an integer essential occurrence identifies its original occurrence. -/
+theorem rationalEssentialAt_eq_essentialBirths_get (N : ℕ) (D : RationalDiagram)
+    (hN : 0 < N) (hden : ∀ d ∈ D.denominators, d ∣ N)
+    (i : IntegerBottleneck.EssentialIndex (integerPresentation N D)) :
+    rationalEssentialAt N D i =
+      (D.essentialBirths.get
+        (Fin.cast (integerPresentation_essential_length N D) i) : ℝ) := by
+  let j : Fin D.essentialBirths.length :=
+    Fin.cast (integerPresentation_essential_length N D) i
+  have hj : D.essentialBirths.get j ∈ D.essentialBirths := List.get_mem _ _
+  have hden' := hden (D.essentialBirths.get j).den
+    (essentialDenominator_mem D _ hj)
+  have hindex : Fin.cast (integerPresentation_essential_length N D).symm j = i := by
+    apply Fin.ext
+    simp [j]
+  have hget := integerPresentation_essential_get N D j
+  unfold rationalEssentialAt
+  rw [← hindex, hget]
+  exact scaledInteger_div N _ hN hden'
 
 /-- A witness returned by the integer search on the shared-denominator presentations. -/
 abbrev Candidate (D E : RationalDiagram) :=

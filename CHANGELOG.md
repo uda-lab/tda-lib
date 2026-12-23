@@ -8,6 +8,21 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- Rational occurrence conversion now preserves list order and multiplicity through
+  `RationalBottleneck.integerPresentation_finite_length`,
+  `rationalFiniteAt_eq_offDiagonalBars_get` and
+  `rationalEssentialAt_eq_essentialBirths_get`. Removed the unused, unpinned
+  `rationalFinite` and `rationalEssential` definitions. `GradedFree.GradedGenerators.rename`
+  reindexes generator occurrences, and `renameModuleIso`, `renameModuleIso_birth` and
+  `renameModuleIso_apply_val` describe the induced free-module isomorphism. Added
+  `MatrixPresentation.regradeLabels_congr`, `rationalHeight_cast_eq_mulHeight₁` and
+  `Reduction.Counted.vector_get_ofFn`.
+
+- `PresentationBarcode.Event` is the `Label` occurrence type. The counted rational fixture
+  `Counted.PresentationBarcode.Examples.nonunitCancellationFixture_evaluates` checks the exact
+  barcode `[(0, 1), (0, 1)]` with no essential births, the `-4/3` cancellation arithmetic and
+  the public counted-reducer and barcode correctness equalities.
+
 ## v0.7.0
 
 Published 2026-12-22. [Release notes](https://github.com/uda-lab/tda-lib/releases/tag/v0.7.0)

@@ -85,11 +85,12 @@ private theorem relationMap_square (X : ValidatedPresentation)
     apply Finsupp.ext
     intro j
     change Fin X.raw.generatorCount at j
-    change (GradedFree.renameFiberEquiv (R := ZMod 2)
-        X.toMatrixPresentation.generators γG (X'.toMatrixPresentation.relationGrade i)
+    change ((GradedFree.renameModuleIso (R := ZMod 2)
+        X.toMatrixPresentation.generators γG).hom.app
+        (X'.toMatrixPresentation.relationGrade i)
         (X'.toMatrixPresentation.relationVector i)).val j =
       (X.toMatrixPresentation.relationVector (ρ i)).val j
-    rw [GradedFree.renameFiberEquiv_val]
+    rw [GradedFree.renameModuleIso_apply_val]
     change X'.toMatrixPresentation.coefficients i (γG.symm j) =
       X.toMatrixPresentation.coefficients (ρ i) j
     simp only [X', ValidatedPresentation.permuteRowsColumns,

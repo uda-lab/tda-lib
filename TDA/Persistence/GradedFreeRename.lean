@@ -125,6 +125,14 @@ noncomputable def renameModuleIso (W : GradedGenerators.{v,w} P) {β : Type w}
     intro x
     exact (renameFiberEquiv (R := R) W e a).apply_symm_apply x
 
+/-- The renaming isomorphism reindexes fiber coefficients along the inverse equivalence. -/
+@[simp] theorem renameModuleIso_apply_val (W : GradedGenerators.{v,w} P) {β : Type w}
+    (e : β ≃ W.Carrier) (a : P)
+    (x : fiber (R := R) (W.rename e) a) (j : W.Carrier) :
+    ((renameModuleIso (R := R) W e).hom.app a x).val j = x.val (e.symm j) := by
+  change (renameFiberEquiv (R := R) W e a x).val j = _
+  exact renameFiberEquiv_val (R := R) W e a x j
+
 /-- Renaming sends a birth generator to the same original occurrence. -/
 theorem renameModuleIso_birth (W : GradedGenerators.{v,w} P) {β : Type w}
     (e : β ≃ W.Carrier) (g : (W.rename e).Carrier) :
