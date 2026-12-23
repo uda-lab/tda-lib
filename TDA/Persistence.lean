@@ -627,3 +627,6 @@ import TDA.Persistence.RationalSlicePolynomialMemoryRun
 import TDA.Persistence.RationalSlicePolynomialBits
 import TDA.Persistence.RationalSlicePolynomialMatchingBits
 import TDA.Persistence.RationalSlicePolynomialFamily
+import TDA.Persistence.SimplicialOrderFree
+import TDA.Persistence.SublevelDiagramLinearOrder
+import TDA.Persistence.LogScaleDiagramOrderFree
