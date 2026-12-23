@@ -20,9 +20,12 @@ cross-version compatibility promise.
   (`realInterleavingDistance_centredMapperHomologyOrderFree_le`), its rank lower bound
   (`le_realInterleavingDistance_centredMapperHomologyOrderFree_of_finrank_lt`), the finite bottleneck
   distance of capped centred diagrams (`bottleneck_cappedCentredDiagramOrderFree_lt_top`) and their
-  essential counts (`card_essentialPart_cappedCentredDiagramOrderFree_zero`, `_succ`,
-  `_zero_of_unique`, `_plHeight`, `_plHeight_zero_of_unique`) are stated for these order-free
-  objects. `TDA.Mapper.RefinementHomologyOrderFreeCompanionsExamples` checks the perturbation bound
+  essential counts (`card_essentialPart_cappedCentredDiagramOrderFree_zero`,
+  `card_essentialPart_cappedCentredDiagramOrderFree_succ`,
+  `card_essentialPart_cappedCentredDiagramOrderFree_zero_of_unique`,
+  `card_essentialPart_cappedCentredDiagramOrderFree_plHeight`,
+  `card_essentialPart_cappedCentredDiagramOrderFree_plHeight_zero_of_unique`) are stated for these
+  order-free objects. `TDA.Mapper.RefinementHomologyOrderFreeCompanionsExamples` checks the perturbation bound
   for `id` and `shiftByOne` on `ℝ` over `ZMod 3` (`id_shiftByOne_interleavingDistance_le`), the merge
   barcode `{[0, 2), [0, 1)}` and its agreement with the ordered barcode for the reversed well order
   `mergeReversedOrder` (`merge_mapperBarcodeOrderFree`, `merge_mapperBarcodeOrderFree_eq_reversed`,
