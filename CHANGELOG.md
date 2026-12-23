@@ -8,6 +8,18 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- Fixed-zero space translations on sheaves induce strong flows
+  (`TDA.Sheaf.SpaceTranslation.toFlow`);
+  `TDA.Sheaf.SpaceTranslation.interleavingEquiv` identifies the witnesses, and
+  `TDA.Sheaf.SpaceTranslation.interleavingDistance_eq_interleavingDist` equates the extended
+  distances. The generic `TDA.Sheaf.SpaceTranslation.interleavingDistance_triangle` and the
+  ray and orthant results
+  (`TDA.Stability.rayTranslation_zero_fixed`,
+  `TDA.Stability.raySheafInterleavingDistance_triangle`,
+  `TDA.Stability.orthantTranslation_zero_fixed`,
+  `TDA.Stability.orthantTranslation_interleavingDistance_triangle`) state the normalization
+  and triangle laws. A Sierpiński fixture checks a translation that does not satisfy it.
+
 - Sparse patch coordinates: `TDA.Simplicial.Patch.Ports` stores each column as a list of row
   indices, retaining repeated positions. `columnStart`, `code` and its `code_injective`,
   `code_row`, `code_pole`, `code_rim`, `code_collar` and `code_pad` results give labels in
@@ -44,6 +56,7 @@ cross-version compatibility promise.
   `nat_ambient_is_infinite`, `no_face_diagram_has_no_points`,
   `hollow_triangle_repeated_face_grades`, and
   `cech_stability_client`.
+
 - `import TDA.Persistence` and `import TDA.Sheaf` no longer load the standalone fixtures. They
   are in `TDA.Persistence.Examples` and `TDA.Sheaf.Examples` and remain available through
   `import TDA`. `TDA.Sheaf.OrthantBirthFixture` remains imported by `TDA.Sheaf` as a reusable
