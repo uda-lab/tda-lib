@@ -68,7 +68,10 @@ cross-version compatibility promise.
 
 - Cyclic strip triangulation: `TDA.Simplicial.Patch.stripTri` labels the two triangles at each
   position between disjoint injective rings. `stripEdge` labels the four boundary, diagonal and
-  radial edge rows; the API gives exact incidence, edge exhaustiveness and connectedness through
+  radial edge rows. `stripTri_card`, `stripTri_injective` and `cycPair_injective` classify the
+  triangles and cyclic boundary pairs; `stripEdge_injective` and `stripEdge_exhaustive` classify
+  the edges. `outerEdge_incident_iff`, `innerEdge_incident_iff`, `diagonal_incident_iff` and
+  `radial_incident_iff` give exact incidence, and `strip_connected` proves connectedness through
   shared mixed edges.
 
 - Finite interleaving certificates: in `TDA.Persistence.InterleavingComplexity`, `Cert X Y`

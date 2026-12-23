@@ -1,15 +1,17 @@
 module
 
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Data.Set.Disjoint
-import Mathlib.Logic.Equiv.Fin.Rotate
-import Mathlib.Logic.Relation
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Data.Set.Disjoint
+public import Mathlib.Logic.Equiv.Fin.Rotate
+public import Mathlib.Logic.Relation
 import Mathlib.Tactic.FinCases
 
 set_option autoImplicit false
 
 namespace TDA.Simplicial.Patch
+
+@[expose] public section
 
 universe u
 
@@ -696,7 +698,7 @@ theorem strip_connected {m : ℕ} {V : Type u} [DecidableEq V]
         simp [cycNext]
       have hprev : (finRotate (n + 1)).symm i.succ = i.castSucc := by
         apply (finRotate (n + 1)).injective
-        simp [cycNext]
+        simp
       have hrad : R (false, i.castSucc) (true, i.succ) := by
         simpa [R, hprev] using
           (outerPrev_adjacent_inner a b hm ha hb hab (i.succ))
@@ -714,4 +716,5 @@ theorem strip_connected {m : ℕ} {V : Type u} [DecidableEq V]
         (diagonal_adjacent a b hm ha hb hab i))
   exact (stripPath_symm a b (hbase x)).trans (hbase y)
 
+end
 end TDA.Simplicial.Patch

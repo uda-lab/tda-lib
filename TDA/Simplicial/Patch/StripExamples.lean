@@ -1,6 +1,8 @@
 module
 
 import Mathlib.Data.Fintype.Card
+import Mathlib.Data.Fintype.Powerset
+import Mathlib.Data.Fintype.Prod
 import Mathlib.Tactic.NormNum
 import TDA.Simplicial.Patch.Strip
 
@@ -35,31 +37,47 @@ private theorem stripFixture_disjoint {m : ℕ} :
 
 example : Fintype.card (Set.range
     (stripTri (stripFixtureOuter : Fin 3 → Bool × Fin 3) stripFixtureInner)) = 6 := by
-  rw [Fintype.card_range_of_injective
-    (stripTri_injective stripFixtureOuter stripFixtureInner (by norm_num)
-      stripFixtureOuter_injective stripFixtureInner_injective stripFixture_disjoint)]
-  norm_num
+  let f : Bool × Fin 3 → Finset (Bool × Fin 3) :=
+    stripTri stripFixtureOuter stripFixtureInner
+  have hf : Function.Injective f := stripTri_injective stripFixtureOuter stripFixtureInner
+    (by norm_num) stripFixtureOuter_injective stripFixtureInner_injective stripFixture_disjoint
+  calc
+    Fintype.card (Set.range f) = Fintype.card (Bool × Fin 3) :=
+      Fintype.card_congr (Equiv.ofInjective f hf).symm
+    _ = 6 := by norm_num
 
 example : Fintype.card (Set.range
     (stripEdge (stripFixtureOuter : Fin 3 → Bool × Fin 3) stripFixtureInner)) = 12 := by
-  rw [Fintype.card_range_of_injective
-    (stripEdge_injective stripFixtureOuter stripFixtureInner (by norm_num)
-      stripFixtureOuter_injective stripFixtureInner_injective stripFixture_disjoint)]
-  norm_num
+  let f : Fin 4 × Fin 3 → Finset (Bool × Fin 3) :=
+    stripEdge stripFixtureOuter stripFixtureInner
+  have hf : Function.Injective f := stripEdge_injective stripFixtureOuter stripFixtureInner
+    (by norm_num) stripFixtureOuter_injective stripFixtureInner_injective stripFixture_disjoint
+  calc
+    Fintype.card (Set.range f) = Fintype.card (Fin 4 × Fin 3) :=
+      Fintype.card_congr (Equiv.ofInjective f hf).symm
+    _ = 12 := by norm_num
 
 example : Fintype.card (Set.range
     (stripTri (stripFixtureOuter : Fin 4 → Bool × Fin 4) stripFixtureInner)) = 8 := by
-  rw [Fintype.card_range_of_injective
-    (stripTri_injective stripFixtureOuter stripFixtureInner (by norm_num)
-      stripFixtureOuter_injective stripFixtureInner_injective stripFixture_disjoint)]
-  norm_num
+  let f : Bool × Fin 4 → Finset (Bool × Fin 4) :=
+    stripTri stripFixtureOuter stripFixtureInner
+  have hf : Function.Injective f := stripTri_injective stripFixtureOuter stripFixtureInner
+    (by norm_num) stripFixtureOuter_injective stripFixtureInner_injective stripFixture_disjoint
+  calc
+    Fintype.card (Set.range f) = Fintype.card (Bool × Fin 4) :=
+      Fintype.card_congr (Equiv.ofInjective f hf).symm
+    _ = 8 := by norm_num
 
 example : Fintype.card (Set.range
     (stripEdge (stripFixtureOuter : Fin 4 → Bool × Fin 4) stripFixtureInner)) = 16 := by
-  rw [Fintype.card_range_of_injective
-    (stripEdge_injective stripFixtureOuter stripFixtureInner (by norm_num)
-      stripFixtureOuter_injective stripFixtureInner_injective stripFixture_disjoint)]
-  norm_num
+  let f : Fin 4 × Fin 4 → Finset (Bool × Fin 4) :=
+    stripEdge stripFixtureOuter stripFixtureInner
+  have hf : Function.Injective f := stripEdge_injective stripFixtureOuter stripFixtureInner
+    (by norm_num) stripFixtureOuter_injective stripFixtureInner_injective stripFixture_disjoint
+  calc
+    Fintype.card (Set.range f) = Fintype.card (Fin 4 × Fin 4) :=
+      Fintype.card_congr (Equiv.ofInjective f hf).symm
+    _ = 16 := by norm_num
 
 example : Function.Injective (fun i : Fin 3 =>
     ({stripFixtureOuter i, stripFixtureOuter (cycNext i)} : Finset (Bool × Fin 3))) :=
@@ -112,13 +130,13 @@ example (i : Fin 3) (z : Bool × Fin 3) :
   innerEdge_incident_iff stripFixtureOuter stripFixtureInner (by norm_num)
     stripFixtureOuter_injective stripFixtureInner_injective stripFixture_disjoint i z
 
-example : stripEdge stripFixtureOuter stripFixtureInner (1, 0) ⊆
+example : stripEdge stripFixtureOuter stripFixtureInner (1, (0 : Fin 3)) ⊆
     stripTri stripFixtureOuter stripFixtureInner (true, 0) :=
   (innerEdge_incident_iff stripFixtureOuter stripFixtureInner (by norm_num)
     stripFixtureOuter_injective stripFixtureInner_injective stripFixture_disjoint
     (0 : Fin 3) (true, 0)).2 rfl
 
-example : ¬ stripEdge stripFixtureOuter stripFixtureInner (1, 0) ⊆
+example : ¬ stripEdge stripFixtureOuter stripFixtureInner (1, (0 : Fin 3)) ⊆
     stripTri stripFixtureOuter stripFixtureInner (false, 0) := by
   intro h
   have hz := (innerEdge_incident_iff stripFixtureOuter stripFixtureInner (by norm_num)
@@ -154,14 +172,14 @@ example : ¬ stripEdge stripFixtureOuter stripFixtureInner (2, Fin.last 2) ⊆
     (Fin.last 2) (false, 0)).1 h
   norm_num at hz
 
-example : stripEdge stripFixtureOuter stripFixtureInner (3, 0) ⊆
+example : stripEdge stripFixtureOuter stripFixtureInner (3, (0 : Fin 3)) ⊆
     stripTri stripFixtureOuter stripFixtureInner (true, 0) :=
   (radial_incident_iff stripFixtureOuter stripFixtureInner (by norm_num)
     stripFixtureOuter_injective stripFixtureInner_injective stripFixture_disjoint
     (0 : Fin 3) (true, 0)).2 (Or.inl rfl)
 
 example (z : Bool × Fin 3) :
-    stripEdge stripFixtureOuter stripFixtureInner (3, 0) ⊆
+    stripEdge stripFixtureOuter stripFixtureInner (3, (0 : Fin 3)) ⊆
       stripTri stripFixtureOuter stripFixtureInner z ↔
         z = (true, 0) ∨ z = (false, (finRotate 3).symm 0) :=
   radial_incident_iff stripFixtureOuter stripFixtureInner (by norm_num)
@@ -170,22 +188,22 @@ example (z : Bool × Fin 3) :
 private theorem stripFixture_prev_zero_three :
     (finRotate 3).symm (0 : Fin 3) = Fin.last 2 := by
   apply (finRotate 3).injective
-  simp [finRotate_last]
+  simp
 
-example : stripEdge stripFixtureOuter stripFixtureInner (3, 0) ⊆
+example : stripEdge stripFixtureOuter stripFixtureInner (3, (0 : Fin 3)) ⊆
     stripTri stripFixtureOuter stripFixtureInner (false, Fin.last 2) :=
   (radial_incident_iff stripFixtureOuter stripFixtureInner (by norm_num)
     stripFixtureOuter_injective stripFixtureInner_injective stripFixture_disjoint
     (0 : Fin 3) (false, Fin.last 2)).2
     (Or.inr (congrArg (fun i => (false, i)) stripFixture_prev_zero_three.symm))
 
-example : stripEdge stripFixtureOuter stripFixtureInner (0, 0) ⊆
+example : stripEdge stripFixtureOuter stripFixtureInner (0, (0 : Fin 4)) ⊆
     stripTri stripFixtureOuter stripFixtureInner (false, 0) :=
   (outerEdge_incident_iff stripFixtureOuter stripFixtureInner (by norm_num)
     stripFixtureOuter_injective stripFixtureInner_injective stripFixture_disjoint
     (0 : Fin 4) (false, 0)).2 rfl
 
-example : ¬ stripEdge stripFixtureOuter stripFixtureInner (0, 0) ⊆
+example : ¬ stripEdge stripFixtureOuter stripFixtureInner (0, (0 : Fin 4)) ⊆
     stripTri stripFixtureOuter stripFixtureInner (true, 0) := by
   intro h
   have hz := (outerEdge_incident_iff stripFixtureOuter stripFixtureInner (by norm_num)
@@ -194,7 +212,7 @@ example : ¬ stripEdge stripFixtureOuter stripFixtureInner (0, 0) ⊆
   norm_num at hz
 
 example (z : Bool × Fin 4) :
-    stripEdge stripFixtureOuter stripFixtureInner (0, 0) ⊆
+    stripEdge stripFixtureOuter stripFixtureInner (0, (0 : Fin 4)) ⊆
       stripTri stripFixtureOuter stripFixtureInner z ↔ z = (false, 0) :=
   outerEdge_incident_iff stripFixtureOuter stripFixtureInner (by norm_num)
     stripFixtureOuter_injective stripFixtureInner_injective stripFixture_disjoint (0 : Fin 4) z
@@ -232,14 +250,14 @@ example (z : Bool × Fin 4) :
     stripFixtureOuter_injective stripFixtureInner_injective stripFixture_disjoint
     (Fin.last 3) z
 
-example : stripEdge stripFixtureOuter stripFixtureInner (3, 0) ⊆
+example : stripEdge stripFixtureOuter stripFixtureInner (3, (0 : Fin 4)) ⊆
     stripTri stripFixtureOuter stripFixtureInner (true, 0) :=
   (radial_incident_iff stripFixtureOuter stripFixtureInner (by norm_num)
     stripFixtureOuter_injective stripFixtureInner_injective stripFixture_disjoint
     (0 : Fin 4) (true, 0)).2 (Or.inl rfl)
 
 example (z : Bool × Fin 4) :
-    stripEdge stripFixtureOuter stripFixtureInner (3, 0) ⊆
+    stripEdge stripFixtureOuter stripFixtureInner (3, (0 : Fin 4)) ⊆
       stripTri stripFixtureOuter stripFixtureInner z ↔
         z = (true, 0) ∨ z = (false, (finRotate 4).symm 0) :=
   radial_incident_iff stripFixtureOuter stripFixtureInner (by norm_num)
@@ -248,9 +266,9 @@ example (z : Bool × Fin 4) :
 private theorem stripFixture_prev_zero_four :
     (finRotate 4).symm (0 : Fin 4) = Fin.last 3 := by
   apply (finRotate 4).injective
-  simp [finRotate_last]
+  simp
 
-example : stripEdge stripFixtureOuter stripFixtureInner (3, 0) ⊆
+example : stripEdge stripFixtureOuter stripFixtureInner (3, (0 : Fin 4)) ⊆
     stripTri stripFixtureOuter stripFixtureInner (false, Fin.last 3) :=
   (radial_incident_iff stripFixtureOuter stripFixtureInner (by norm_num)
     stripFixtureOuter_injective stripFixtureInner_injective stripFixture_disjoint
@@ -260,7 +278,8 @@ example : stripEdge stripFixtureOuter stripFixtureInner (3, 0) ⊆
 example : ({stripFixtureOuter (0 : Fin 2),
     stripFixtureOuter (cycNext (0 : Fin 2))} : Finset (Bool × Fin 2)) =
     {stripFixtureOuter (1 : Fin 2), stripFixtureOuter (cycNext (1 : Fin 2))} := by
-  decide
+  simpa [cycNext, stripFixtureOuter] using
+    (Finset.pair_comm (stripFixtureOuter (0 : Fin 2)) (stripFixtureOuter (1 : Fin 2)))
 
 example : IsEmpty (Fin 0) := inferInstance
 
@@ -268,11 +287,11 @@ example : Fintype.card (Bool × Fin 0) = 0 := by simp
 
 example : Fintype.card (Fin 4 × Fin 0) = 0 := by simp
 
-private def stripFixtureRepeated (i : Fin 3) : Bool × Fin 3 := (false, 0)
+private def stripFixtureRepeated (_i : Fin 3) : Bool × Fin 3 := (false, 0)
 
 example : ¬Function.Injective stripFixtureRepeated := by
   intro hinj
-  have heq := hinj (show (0 : Fin 3) ≠ 1 by decide)
-  norm_num [stripFixtureRepeated] at heq
+  have heq := hinj (show stripFixtureRepeated (0 : Fin 3) = stripFixtureRepeated 1 from rfl)
+  exact (show (0 : Fin 3) ≠ 1 by decide) heq
 
 end TDA.Simplicial.Patch

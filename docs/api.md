@@ -567,9 +567,10 @@ uniqueness of each ring's cyclic boundary pair.
 
 `stripEdge` labels the outer boundary, inner boundary, diagonal and radial pairs in `Fin 4 × Fin m`.
 `stripEdge_injective` and `stripEdge_exhaustive` give the distinct labels and characterize every
-two-vertex face of a strip triangle. The four `*_incident_iff` theorems state the incident triangle
-labels exactly; a radial edge at `i` belongs to the inner triangle at `i` and the outer triangle
-at `(finRotate m).symm i`. `stripAdjacent` uses shared diagonal or radial edges, and
+two-vertex face of a strip triangle. `outerEdge_incident_iff`, `innerEdge_incident_iff`,
+`diagonal_incident_iff` and `radial_incident_iff` state the incident triangle labels exactly; a
+radial edge at `i` belongs to the inner triangle at `i` and the outer triangle at
+`(finRotate m).symm i`. `stripAdjacent` uses shared diagonal or radial edges, and
 `strip_connected` connects every pair of triangle labels by those shared mixed edges.
 
 ## Interval supports, presentations and rank-exact lifting
