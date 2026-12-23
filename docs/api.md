@@ -113,6 +113,9 @@ API is `usedVertices`, `usedVertexType`, `instFintypeUsedVertexType`, `supportLa
 `FilterFunction.toSupport_mem_sublevel_iff`. With an order supplied on the original vertices,
 the real-grade theorem `dgmOrderFree_eq_dgm` compares with the existing same-universe `dgm`;
 `dgmOrderFree_eq_toSupport` gives the real-grade support relabelling equality.
+`dgmOrderFree_isPositive` applies to every linearly ordered grade type;
+`dgmOrderFree_empty_faces` states that the point multiset is zero for a real-grade filter whose
+total-face type is empty.
 
 For real grades, `dgmOrderFree_eq_of_vertexMaps` transports diagrams across mutually inverse
 vertex maps that preserve every sublevel, with hypotheses `[DecidableEq V]` and
