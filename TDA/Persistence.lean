@@ -344,6 +344,7 @@ import TDA.Persistence.SubdivisionRips
 
 import TDA.Persistence.CompatibleSections
 import TDA.Persistence.CutSubspaces
+import TDA.Persistence.EphemeralModule
 
 import TDA.Persistence.AlgebraicFamily
 
