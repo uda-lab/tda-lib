@@ -8,6 +8,12 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- Cross-universe order-free real sublevel diagrams: `dgmOrderFree` supports finite-face filters
+  without an order on the original vertices and with independent coefficient and vertex
+  universes. `dgmOrderFree_eq_of_vertexMaps` transports diagrams across mutually inverse
+  sublevel-preserving vertex maps; finite-filter bottleneck stability and the Cech diagram and
+  displacement companions are also available.
+
 - `LocallyFiniteDecoratedDiagram.finiteSourceCost_le_matchingCost` and
   `LocallyFiniteDecoratedDiagram.finiteTargetCost_le_matchingCost` bound the source and target
   cost terms of an occurrence matching by its cost; the pseudometric laws and the finite

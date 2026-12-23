@@ -287,3 +287,4 @@ import TDA.Persistence.QTameExamples
 import TDA.Persistence.LeftBoundedQTameIsometryPublicImportExamples
 import TDA.Persistence.AffineRatioArrangementExamples
 import TDA.Persistence.SublevelDiagramLinearOrderExamples
+import TDA.Persistence.SublevelDiagramOrderFreeExamples
