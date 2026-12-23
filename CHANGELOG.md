@@ -8,9 +8,9 @@ cross-version compatibility promise.
 
 ## Unreleased
 
-- `TDA.Persistence` and `TDA.Sheaf` now expose their ordinary library modules. Their standalone
-  fixtures are in `TDA.Persistence.Examples` and `TDA.Sheaf.Examples`, and remain available
-  through `TDA`. `TDA.Sheaf.OrthantBirthFixture` remains imported by `TDA.Sheaf` as a reusable
+- `import TDA.Persistence` and `import TDA.Sheaf` no longer load the standalone fixtures. They
+  are in `TDA.Persistence.Examples` and `TDA.Sheaf.Examples` and remain available through
+  `import TDA`. `TDA.Sheaf.OrthantBirthFixture` remains imported by `TDA.Sheaf` as a reusable
   library interface.
 
 - `LocallyFiniteDecoratedDiagram.finiteSourceCost_le_matchingCost` and
