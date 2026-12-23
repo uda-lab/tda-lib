@@ -49,6 +49,33 @@ have the components `F.map (homOfLE _)`, and every coherence law holds because a
 preorder identifies parallel morphisms. Two-sided inequalities instead of equalities keep every
 index identification an image of an order relation.
 
+The existing interval thickening defines `TDA.Stability.intervalThickening`, and its flow
+`TDA.Stability.intervalSmoothing C` identifies with interval-precosheaf smoothing through
+`intervalSmoothing_obj`, `intervalSmoothing_le`, `intervalSmoothing_zeroIso`,
+`intervalSmoothing_compIso` and `intervalSmoothing_unit`. For every pair of precosheaves,
+`intervalInterleavingEquiv` identifies witnesses and `interleavingDist_intervalSmoothing`
+identifies extended distances with the existing `TDA.Reeb` definitions.
+
+The core module imports only `TDA.Stability.FlowTranslation` and Mathlib. It defines
+`TDA.Stability.realTranslation : Translation ℝ` and `realTranslation_apply`. Its agreement with
+`TDA.Persistence.RealShift.translation` gives the flow `TDA.Stability.realShift R` on
+real-indexed modules. `realInterleavingEquiv` identifies witnesses, and
+`interleavingDist_realShift` identifies its extended distance with
+`TDA.Persistence.realInterleavingDistance`. Both identifications preserve the existing
+concrete APIs; distance zero remains distinct from a zero interleaving.
+
+For coordinate-indexed modules, `coordinateTranslation n` is the diagonal translation of
+`Fin n → ℝ`, and `coordinateShift R n` is its strong flow on
+`TDA.Persistence.PModule R (Fin n → ℝ)` for a ring `R`. The flow endofunctors, order maps,
+zero isomorphisms, composition isomorphisms and units agree with the existing
+`TDA.Persistence.CoordinateShift` operations through `coordinateShift_obj`,
+`coordinateShift_le_app`, `coordinateShift_zeroIso_app`, `coordinateShift_compIso_app` and
+`coordinateShift_unit_app`. `coordinateInterleavingEquiv` identifies witnesses, and
+`interleavingDist_coordinateShift` identifies the extended distances with
+`TDA.Persistence.coordinateInterleavingDistance`. It includes the empty coordinate set at
+`n = 0`; the `n = 2` identification is also checked. The API does not assume finite
+presentation or finite-dimensional values.
+
 ## Interleavings
 
 For a strong flow `T`, an `ε`-interleaving `T.Interleaving ε X Y` consists of

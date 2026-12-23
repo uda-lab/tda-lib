@@ -93,14 +93,13 @@ theorem compactSliceCandidateValue_eq_chartValue_of_mem_box
     (hx : x ∈ (compactSliceCandidateBox X Y).contains) :
     compactSliceCandidateValue X Y x =
       compactSliceChartValue X Y ⟨x.1, ⟨hx.1, hx.2.1⟩⟩ x.2 := by
-  change 0 ≤ x.1 ∧ x.1 ≤ 1 ∧
-    -(compactSliceShearBound X Y) ≤ x.2 ∧
-      x.2 ≤ compactSliceShearBound X Y at hx
+  have hx' := (compactSliceCandidateBox_contains_iff X Y x).mp hx
   unfold compactSliceCandidateValue
   congr 1
   apply Subtype.ext
-  simp [compactSliceCandidateParameter, max_eq_right hx.1, min_eq_right hx.2.1]
+  simp [compactSliceCandidateParameter, max_eq_right hx'.1, min_eq_right hx'.2.1]
 
+/-- Equal cokernel dimensions make the compact candidate evaluator continuous. -/
 theorem compactSliceCandidateValue_continuous
     (X : MatrixPresentation k (Fin 2 → ℝ) g r)
     (Y : MatrixPresentation k (Fin 2 → ℝ) g' r')

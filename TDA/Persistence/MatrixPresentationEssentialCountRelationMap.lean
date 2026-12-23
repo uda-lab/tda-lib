@@ -2,7 +2,6 @@ import TDA.Persistence.MatrixPresentationEssentialCount
 import Mathlib.Basic.Real.Basic
 
 set_option autoImplicit false
-set_option allowUnsafeReducibility true
 
 universe u
 
@@ -10,10 +9,22 @@ namespace TDA.Persistence.MatrixPresentation.Internal
 
 open CategoryTheory
 
-attribute [local reducible] MatrixPresentation.generators MatrixPresentation.relations
-
 variable {k : Type u} [Field k] {g r : ℕ}
 
+@[simp] private theorem generators_carrier (X : MatrixPresentation k ℝ g r) :
+    X.generators.Carrier = Fin g := rfl
+
+@[simp] private theorem relations_carrier (X : MatrixPresentation k ℝ g r) :
+    X.relations.Carrier = Fin r := rfl
+
+@[simp] private theorem generators_grade (X : MatrixPresentation k ℝ g r) :
+    X.generators.grade = X.generatorGrade := rfl
+
+@[simp] private theorem relations_grade (X : MatrixPresentation k ℝ g r) :
+    X.relations.grade = X.relationGrade := rfl
+
+/-- When every grade in `W` is at most `t`, its graded free module fiber at `t` is linearly
+equivalent to the full function space on its carrier. -/
 noncomputable def allFiberEquiv (W : GradedFree.GradedGenerators.{0,0} ℝ)
     (t : ℝ) [Finite W.Carrier] (hall : ∀ i, W.grade i ≤ t) :
     (GradedFree.module (R := k) W).obj t ≃ₗ[k] (W.Carrier → k) where
@@ -35,36 +46,46 @@ noncomputable def allFiberEquiv (W : GradedFree.GradedGenerators.{0,0} ℝ)
     change Finsupp.linearEquivFunOnFinite k k W.Carrier (a • x.val) = _
     exact (Finsupp.linearEquivFunOnFinite k k W.Carrier).map_smul _ _
 
+/-- Identify a matrix presentation's generator fiber with its full coordinate space. -/
 noncomputable def generatorFiberEquiv (X : MatrixPresentation k ℝ g r) (t : ℝ)
     (hg : ∀ j, X.generatorGrade j ≤ t) :
     (GradedFree.module (R := k) X.generators).obj t ≃ₗ[k] (Fin g → k) :=
+  letI : Finite X.generators.Carrier := by
+    rw [generators_carrier]
+    infer_instance
   allFiberEquiv (k := k) X.generators t hg
 
+/-- Identify a matrix presentation's relation fiber with its full coordinate space. -/
 noncomputable def relationFiberEquiv (X : MatrixPresentation k ℝ g r) (t : ℝ)
     (hr : ∀ i, X.relationGrade i ≤ t) :
     (GradedFree.module (R := k) X.relations).obj t ≃ₗ[k] (Fin r → k) :=
+  letI : Finite X.relations.Carrier := by
+    rw [relations_carrier]
+    infer_instance
   allFiberEquiv (k := k) X.relations t hr
 
+/-- The inverse relation-fiber equivalence sends a coordinate basis vector to its generator. -/
 theorem relationFiberEquiv_symm_single (X : MatrixPresentation k ℝ g r)
     (t : ℝ) (hr : ∀ i, X.relationGrade i ≤ t) (i : Fin r) :
     (relationFiberEquiv (k := k) X t hr).symm (Pi.single i (1 : k)) =
       GradedFree.generator (R := k) X.relations i (hr i) := by
   apply Subtype.ext
-  change (Finsupp.linearEquivFunOnFinite k k (Fin r)).symm
-    (Pi.single i (1 : k)) = Finsupp.single i (1 : k)
+  simp only [relationFiberEquiv, allFiberEquiv, MatrixPresentation.relations]
   exact Finsupp.linearEquivFunOnFinite_symm_single k k (Fin r) i (1 : k)
 
+/-- The relation map on the fiber at a real parameter. -/
 noncomputable def relationMapAt (X : MatrixPresentation k ℝ g r) (t : ℝ) :
     (GradedFree.module (R := k) X.relations).obj t →ₗ[k]
       (GradedFree.module (R := k) X.generators).obj t :=
   (X.toPresentation.relationMap.app t).hom
 
+/-- On a relation generator, the fiber relation map is its coefficient vector. -/
 theorem relationMapAt_generator (X : MatrixPresentation k ℝ g r) (t : ℝ)
     (i : Fin r) (h : X.relationGrade i ≤ t) :
     relationMapAt (k := k) X t (GradedFree.generator (R := k) X.relations i h) =
       structureMapLinear (GradedFree.module (R := k) X.generators) h
         (X.relationVector i) := by
-  rw [GradedFree.generator_eq_structureMap]
+  simp only [MatrixPresentation.relations, GradedFree.generator_eq_structureMap]
   have hnat := X.toPresentation.relationMap.naturality (homOfLE h)
   have hnatBirth := congrArg
     (fun f => f.hom (GradedFree.birth (R := k) X.relations i)) hnat
@@ -83,6 +104,8 @@ theorem relationMapAt_generator (X : MatrixPresentation k ℝ g r) (t : ℝ)
   rw [hbirth] at hnatBirth
   exact hnatBirth
 
+/-- Under the generator and relation grade bounds, the fiber relation map is conjugate by the
+fiber equivalences to the coefficient map. -/
 theorem relationMap_conjugate_at_gradeSup
     (X : MatrixPresentation k ℝ g r)
     (t : ℝ)

@@ -28,6 +28,10 @@ cross-version compatibility promise.
   `nat_ambient_is_infinite`, `no_face_diagram_has_no_points`,
   `hollow_triangle_repeated_face_grades`, and
   `cech_stability_client`.
+- `import TDA.Persistence` and `import TDA.Sheaf` no longer load the standalone fixtures. They
+  are in `TDA.Persistence.Examples` and `TDA.Sheaf.Examples` and remain available through
+  `import TDA`. `TDA.Sheaf.OrthantBirthFixture` remains imported by `TDA.Sheaf` as a reusable
+  library interface.
 
 - `LocallyFiniteDecoratedDiagram.finiteSourceCost_le_matchingCost` and
   `LocallyFiniteDecoratedDiagram.finiteTargetCost_le_matchingCost` bound the source and target
@@ -63,7 +67,6 @@ cross-version compatibility promise.
   heights `h01` and `h31` on `quarterGrid9` (`edge_bottleneck_cappedCentredDiagramOrderFree_lt_top`,
   `edge_essential_zero_orderFree`) and the empty domain (`emptyDomain_mapperBarcodeOrderFree`, with
   the instances `emptyMap_componentIndex_isEmpty` and `emptyMap_face_isEmpty`).
-
 - Order-free simplicial persistence modules and diagrams (#1631):
   `simplicialHomologyPModuleOrderFree` is the simplicial homology persistence module of a filtration
   on vertices with no order, with `simplicialHomologyPModuleOrderFree_obj`,
@@ -85,6 +88,16 @@ cross-version compatibility promise.
   and on the three points `triPts` of `ℝ × ℝ` (`TriPt`, `triSeed`)
   `triPt_sparseRipsLogDistanceOrderFree_le` and
   `triPt_sparseLogDiagramOrderFree_bottleneck_le`.
+- Strong-flow identifications (#1639): interval-precosheaf smoothing is the flow
+  `TDA.Stability.intervalSmoothing`, with equivalent witnesses and equal extended distance to
+  the existing Reeb interleaving API. Real-indexed module shifts are the flow
+  `TDA.Stability.realShift`, built from the core `TDA.Stability.realTranslation`, with equivalent
+  witnesses and equal extended distance to the existing real interleaving API. Examples transport
+  the nonattained zero-distance pair, empty-witness and exact-distance fixtures, the infinite
+  real-distance fixture, generic composition and the triangle laws.
+- Coordinate-indexed module shifts identify as the strong flow `TDA.Stability.coordinateShift`.
+  The flow data agree with `TDA.Persistence.CoordinateShift`, concrete interleavings are
+  equivalent to flow interleavings, and the extended distances are equal, including at `n = 0`.
 - Interleavings over a strong flow (#1638): `TDA.Stability.Flow.Interleaving` with symmetry,
   the unit witness, enlargement, composition with added parameters, transport along
   isomorphisms and the equivalence of `0`-interleavings with isomorphisms; the extended
@@ -106,6 +119,23 @@ cross-version compatibility promise.
   `polynomialTwoGenerator_polynomialRun_value` and `polynomialBoundary_polynomialRun_value`
   evaluate the polynomial evaluator on two fixtures. `polynomialEssentialSorted_length` is
   deprecated in favour of `List.length_insertionSort`.
+
+- Compact slice candidates expose `compactSliceCandidateBox_contains_iff`,
+  `mem_compactSliceCandidateForms_iff` and `mem_compactSliceCandidatePoints_iff`, explicit
+  parameter limits `compactSliceCandidateLeftApproachParameter_tendsto` and
+  `compactSliceCandidateRightApproachParameter_tendsto`, and explicit line-value limits
+  `compactSliceCandidateValue_leftAxis_tendsto_approachLine` and
+  `compactSliceCandidateValue_rightAxis_tendsto_approachLine`. The unconditional maximum is
+  `sliceMatchingDistance_eq_compactSliceCandidateSup'`; unequal essential counts give the
+  closed-chart `⊤` result in
+  `compactSliceChartValue_eq_top_of_cokernel_finrank_ne_closed`. The public radius lemmas are
+  `compactSlicePresentationGradeRadius_nonneg`, `compactSliceGradeRadius_nonneg` and
+  `compactSliceShearBound_pos`. For generator regrading, the additive
+  `matrixGeneratorShiftInterleaving_of_one_sided_bound` derives the reverse height bound and
+  the two-shift interleaving from one absolute bound while preserving the released two-sided
+  theorem. The active-cost examples apply one occurrence matching to two nonempty barcodes at
+  two points of a sign cell. The continuity fixtures have actual bottleneck values `1/2` and
+  `1`; the former shows that its radius-one bound is not attained.
 
 ## v0.7.0
 
