@@ -2579,8 +2579,11 @@ the equations `A * D X = D Y * U`, `B * D Y = D X * V`, `B * A + 1 = D X * H` an
 The fixtures in `TDA.Persistence.InterleavingComplexity.CertificateExamples` check a
 two-generator, one-relation presentation against a one-generator presentation without relations
 at shift `1`: the relation born at `(2,2)` passes (`asym_two_validAt`) and the same matrices fail
-with the birth at `(3,3)` (`asym_three_not_validAt`). `empty_validAt` covers two empty
-presentations at every shift and `single_validAt` a one-occurrence self-certificate at shift `0`.
+with the birth at `(3,3)` (`asym_three_not_validAt`). `asymCert_equations` gives the four
+matrix equations of that certificate for every nonnegative birth. `asymRaw_negative_rejected`
+shows that `validate` rejects the same row born at `(-1,-1)`, and `asymRaw_two_accepted` that it
+returns the fixture born at `(2,2)`. `empty_validAt` covers two empty presentations at every
+shift and `single_validAt` a one-occurrence self-certificate at shift `0`.
 
 ### Finite presentations of categorical colimits
 

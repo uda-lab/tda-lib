@@ -18,8 +18,10 @@ cross-version compatibility promise.
   holds six F₂ matrices between validated presentations, with relation matrix `D X` the
   transpose of the stored coefficients. `ValidAt ε X Y w` combines the support masks `fits` at
   shifts `ε` and `ε + ε` with the four lift and doubled-shift equations. `ValidAt.intro`, the
-  ten projections `ValidAt.fits_A` through `ValidAt.A_mul_B_add_one`, `Cert.swap`,
-  `Cert.swap_swap` and `ValidAt.swap` complete the interface. Public examples are
+  ten projections `ValidAt.fits_A`, `ValidAt.fits_B`, `ValidAt.fits_U`, `ValidAt.fits_V`,
+  `ValidAt.fits_H`, `ValidAt.fits_K`, `ValidAt.A_mul_D`, `ValidAt.B_mul_D`,
+  `ValidAt.B_mul_A_add_one` and `ValidAt.A_mul_B_add_one`, `Cert.swap`, `Cert.swap_swap` and
+  `ValidAt.swap` complete the interface. Public examples are
   `asymCert_equations`, `asym_two_validAt`, `asym_three_not_validAt`,
   `asymRaw_negative_rejected`, `asymRaw_two_accepted`, `empty_validAt` and `single_validAt`.
 - Cross-universe order-free sublevel diagrams: `dgmOrderFree` supports finite-face filters with
