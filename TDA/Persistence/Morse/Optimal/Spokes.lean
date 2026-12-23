@@ -174,7 +174,7 @@ theorem subset_rootedTriEquiv_iff (C : FiniteComplex n) (t : Face C.toPre 2)
     rw [he]
     exact Finset.map_subset_map.mpr he't
 
-/-- Rooting keeps every face at most three vertices. -/
+/-- If every face of `C` has at most three vertices, so does every face of `rooted C`. -/
 theorem rooted_card_le (C : FiniteComplex n) (hd : ∀ s ∈ C.faces, s.card ≤ 3) :
     ∀ s ∈ (rooted C).faces, s.card ≤ 3 := by
   intro s hs

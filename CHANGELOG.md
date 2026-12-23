@@ -16,7 +16,7 @@ cross-version compatibility promise.
   the rooted complex with `pairs + skipped = n + #triangles`. Public examples are
   `rooted_emptyC_faces`, `rooted_emptyC_vertices`, `emptyPeel_lift`, `trianglePeel_lift`,
   `twoTri_no_shared_choice`, `rooted_twoTri_label_four`, `rooted_twoTri_triangles`,
-  `twoPeel_skipped` and `twoPeel_lift`.
+  `twoPeel_skipped`, `twoPeel_lift` and `simplexPeel_lift`.
 - Rational common-grid Reeb layers: `Complexity.Grid` stores strictly increasing rational
   heights, `Complexity.Layers` stores finite vertex and arc labels with endpoint maps, and
   `Grid.real` and `Layers.data` construct the corresponding real critical values and finite

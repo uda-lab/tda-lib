@@ -4395,18 +4395,20 @@ finite complex. For `C : FiniteComplex n`, `rooted C : FiniteComplex (n + 1)` co
 faces of `C` relabelled along `Fin.castSucc`, a singleton for every label of `Fin (n + 1)`, and
 the spokes `{Fin.castSucc i, Fin.last n}` for `i : Fin n` (`mem_rooted_faces`).
 `rootedTriEquiv C : Face C.toPre 2 ≃ Face (rooted C).toPre 2` relabels the triangles
-(`rootedTriEquiv_apply_val`); `subset_rootedTriEquiv_iff` reflects the edges of a relabelled
-triangle to old edges; `rooted_card_le` keeps faces at most three vertices when `C` has that
-bound; `card_rooted_vertices` gives `n + 1` vertices. A `Peel C` assigns each triangle a `time`
+(`rootedTriEquiv_apply_val`); by `subset_rootedTriEquiv_iff` the edges of `rooted C` inside a
+relabelled triangle are exactly the relabelled edges of the old triangle; `rooted_card_le` bounds
+the faces of `rooted C` by three vertices when the faces of `C` have that bound;
+`card_rooted_vertices` gives `n + 1` vertices. A `Peel C` assigns each triangle a `time`
 and possibly a `chosen` edge inside it, such that every other triangle containing a chosen edge
 has an earlier time (`Peel.chosen_injective`: no edge is chosen twice); `skipped p` counts the
-triangles with no chosen edge. `lift_peel p` gives an acyclic matching `R` of `rooted C` with
-`pairs (rooted C) R + skipped p = n + Nat.card (Face C.toPre 2)`.
+triangles with no chosen edge. `lift_peel p` states that some acyclic matching `R` of
+`rooted C` has `pairs (rooted C) R + skipped p = n + Nat.card (Face C.toPre 2)`.
 `TDA.Persistence.Morse.Optimal.SpokesExamples` (imported by `TDA.Persistence.Examples`) roots
 the empty complex (`rooted_emptyC_faces`, `rooted_emptyC_vertices`, `emptyPeel_lift`), lifts the
 filled triangle with a chosen edge to four pairs (`trianglePeel_lift`), and treats two triangles
 sharing an edge on `Fin 5` (`twoTri_no_shared_choice`, `rooted_twoTri_label_four`,
-`rooted_twoTri_triangles`, `twoPeel_skipped`, `twoPeel_lift`).
+`rooted_twoTri_triangles`, `twoPeel_skipped`, `twoPeel_lift`), and the full simplex on `Fin 5`
+with every triangle skipped (`simplexPeel_lift`).
 
 ## Unit cancellation of filtered based complexes
 
