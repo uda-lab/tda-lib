@@ -1,6 +1,6 @@
 import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Data.Real.Basic
-import Mathlib.Data.Sign.Basic
+import Mathlib.Basic.Real.Basic
+import Mathlib.Basic.Sign.Basic
 import Mathlib.Tactic.Ring
 
 /-!

@@ -1,6 +1,6 @@
 import TDA.Persistence.Basic
 import Mathlib.Order.Interval.Finset.Fin
-import Mathlib.Data.Real.Basic
+import Mathlib.Basic.Real.Basic
 
 /-!
 # Finite-stratum reconstruction of real persistence modules

@@ -5,8 +5,8 @@ import TDA.Reeb.ConstructibleSpace
 import TDA.Reeb.IntervalComponents
 import Mathlib.Topology.CompactOpen
 import Mathlib.Topology.Order.ProjIcc
-import Mathlib.Data.Finite.Sigma
-import Mathlib.Data.Finite.Sum
+import Mathlib.Basic.Finite.Sigma
+import Mathlib.Basic.Finite.Sum
 
 /-!
 # Local cylinder comparisons and constructibility of path components
