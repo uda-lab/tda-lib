@@ -10710,6 +10710,24 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.InterleavingComplexity.Examples.asymRaw_two_accepted
 #print axioms TDA.Persistence.InterleavingComplexity.Examples.empty_validAt
 #print axioms TDA.Persistence.InterleavingComplexity.Examples.single_validAt
+
+-- Pair counts of acyclic matchings on finite complexes.
+#print axioms TDA.Persistence.Morse.Optimal.pairs_eq_lowerCount
+#print axioms TDA.Persistence.Morse.Optimal.lowerCount_one_add_missed
+#print axioms TDA.Persistence.Morse.Optimal.lowerCount_zero_add_one_le
+#print axioms TDA.Persistence.Morse.Optimal.critical_add_two_mul_pairs
+#print axioms TDA.Persistence.Morse.Optimal.CountExamples.emptyZero_reaches_iff
+#print axioms TDA.Persistence.Morse.Optimal.CountExamples.emptyTwo_reaches_iff
+#print axioms TDA.Persistence.Morse.Optimal.CountExamples.emptyTwo_card_vertices
+#print axioms TDA.Persistence.Morse.Optimal.CountExamples.point_reaches_zero
+#print axioms TDA.Persistence.Morse.Optimal.CountExamples.point_not_reaches_one
+#print axioms TDA.Persistence.Morse.Optimal.CountExamples.segment_reaches_one
+#print axioms TDA.Persistence.Morse.Optimal.CountExamples.segment_not_reaches_two
+#print axioms TDA.Persistence.Morse.Optimal.CountExamples.triangle_reaches_three
+#print axioms TDA.Persistence.Morse.Optimal.CountExamples.triangle_not_reaches_four
+#print axioms TDA.Persistence.Morse.Optimal.CountExamples.triangle_empty_missed
+#print axioms TDA.Persistence.Morse.Optimal.CountExamples.loop_reaches_two
+#print axioms TDA.Persistence.Morse.Optimal.CountExamples.loop_not_reaches_three
 #print axioms TDA.Persistence.InterleavingComplexity.live.mono
 #print axioms TDA.Persistence.InterleavingComplexity.live.add
 #print axioms TDA.Persistence.InterleavingComplexity.pack_apply
