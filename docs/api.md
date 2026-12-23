@@ -71,6 +71,36 @@ equality with the existing order-free barcode for that same compatible order.
 `simplicialHomologyOrderFreeULiftIso_naturality` compare order-free homology and its inclusion
 maps, with an independent lift amount `r`.
 
+### Order-free simplicial persistence modules and diagrams
+
+For a filtration `F` over a preorder on vertices `V : Type u` with no order and a ring
+`R : Type v`, `simplicialHomologyPModuleOrderFree R F n : PModule.{v, w, max u v} R P` is the
+degree-`n` simplicial homology module for the vertex order chosen internally
+(`IsWellOrder.linearOrder WellOrderingRel`). Its value at `p` is
+`simplicialHomologyOrderFree (F p) R n` (`simplicialHomologyPModuleOrderFree_obj`) and its
+structure maps are the order-free homology maps of the inclusions
+(`structureMap_simplicialHomologyPModuleOrderFree`). For two linear orders on `V`,
+`simplicialHomologyPModuleIso_of_linearOrder` is the isomorphism of the ordered modules with
+components `simplicialHomologyIso_of_linearOrder`
+(`simplicialHomologyPModuleIso_of_linearOrder_hom_app`), and
+`simplicialHomologyPModuleOrderFreeIso` identifies the order-free module with
+`simplicialHomologyPModule` for every supplied order
+(`simplicialHomologyPModuleOrderFreeIso_hom_app`).
+
+Consequently the diagrams do not depend on the vertex order: `dgm_congr_linearOrder` equates
+`dgm k f n` for two linear orders on `V`, for every value order `α`, field `k : Type u`, filter
+and degree, and `logDgm_congr_linearOrder` does the same for the log-scale diagram `logDgm`.
+`moduleDiagram_eq_of_iso` states that isomorphic real modules have equal module diagrams on one
+grid. `logDgmOrderFree k f n` is the log-scale diagram for the internal order, with
+`logDgmOrderFree_eq` equating it with `logDgm k f n` for every supplied order.
+`TDA.Persistence.SublevelDiagramLinearOrderExamples` compares the hollow-triangle diagrams for
+the natural order of `Fin 3` and the reversed order `fin3Reversed` over `ZMod 2` and `ZMod 3`
+(`hollowReal_dgm_congr_reversed_zmod2`, `hollowReal_dgm_congr_reversed_zmod3`), computes the
+reversed-order diagrams `{(1, ⊤)}` over both fields (`hollowReal_dgm_reversed_one` and
+`hollowReal_dgm_reversed_one_zmod3`) and the order-free log-scale diagram `{(0, ⊤)}`
+(`hollowReal_logDgmOrderFree_one`). The order-free log-scale diagram of a finite complex without
+faces has no points in every degree (`logDgmOrderFree_points_eq_zero_of_isEmpty`).
+
 ### Height-map pairs from graph interleavings
 
 For arbitrary topological spaces, a `HeightMapPair` is a sufficient interleaving criterion; no
@@ -11879,6 +11909,18 @@ log-scale diagram to the diameter-scale Rips log diagram by
 `log((1−2η)⁻¹)`. The diagram bound uses the proved module interleaving and
 finite-constructible matching. Degree zero retains the module interleaving;
 zero-born classes do not fit the finite positive-log diagram.
+
+The sparse Rips construction takes no order on the vertices; the order of the ordered-homology
+bounds above is auxiliary. On a finite metric space with no order,
+`sparseRipsLogDistanceOrderFree_le` bounds the real interleaving distance of the order-free
+modules `simplicialHomologyPModuleOrderFree` of the exp-reindexed sparse and diameter-scale Rips
+filtrations by `log((1−2η)⁻¹)`, over any ring and in every degree, and
+`sparseLogDiagramOrderFree_bottleneck_le` bounds the bottleneck distance of the order-free
+log-scale diagrams `logDgmOrderFree` of `sparseFilter seed η` and the diameter-scale Rips filter
+by the same factor in every degree `n ≥ 1`, for a field in the vertex universe.
+`TDA.Filtration.SparseRips.OrderFreeExamples` applies both to the three points `triPts` of
+`ℝ × ℝ` (`TriPt`, seed `triSeed`, `η = 1/3`): `triPt_sparseRipsLogDistanceOrderFree_le` over
+`ZMod 3` and `triPt_sparseLogDiagramOrderFree_bottleneck_le`.
 
 The finite images, erasures and pairs of vertices in the statements on the greedy prefixes, the
 sparse carrier and the deletion maps take a decidable equality on the vertex type as an instance
