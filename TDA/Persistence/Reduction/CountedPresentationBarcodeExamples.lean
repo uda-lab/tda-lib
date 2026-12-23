@@ -49,20 +49,19 @@ private theorem nonunitCancellationArithmetic :
 /-- A rational fixture checks non-unit cancellation arithmetic, its barcode, and reducer
 equality. -/
 theorem nonunitCancellationFixture_evaluates :
-    let output := countedBarcodeOutput (storeRectColumns nonunitCancellationMatrix)
-      nonunitCancellationGeneratorGrade nonunitCancellationRelationGrade
+    let A : Matrix (Fin 2) (Fin 2) ℚ := !![1, 2; 3, 4]
+    let hg : Fin 2 → ℚ := fun _ => 0
+    let hr : Fin 2 → ℚ := fun _ => 1
+    let block : Matrix (Fin 4) (Fin 4) ℚ := blockDifferential A hg hr
+    let output := countedBarcodeOutput (storeRectColumns A) hg hr
     output.1 = ([(0, 1), (0, 1)], []) ∧
-      (let factor := -(nonunitCancellationMatrix (1 : Fin 2) (1 : Fin 2) /
-        nonunitCancellationMatrix (1 : Fin 2) (0 : Fin 2))
+      (let factor := -(A (1 : Fin 2) (1 : Fin 2) / A (1 : Fin 2) (0 : Fin 2))
        factor = -(4 / 3 : ℚ) ∧ factor ≠ 1 ∧ factor ≠ -1 ∧
-         nonunitCancellationMatrix (0 : Fin 2) (1 : Fin 2) +
-           factor * nonunitCancellationMatrix (0 : Fin 2) (0 : Fin 2) = 2 / 3) ∧
-      readColumns (countedReduceColumns
-        (storeColumns nonunitCancellationBlock)).1 =
-        TDA.Persistence.Morse.ReducerDiagram.reduced
-          nonunitCancellationBlock ∧
-      output.1 = barcodeOutput nonunitCancellationMatrix
-        nonunitCancellationGeneratorGrade nonunitCancellationRelationGrade := by
+         A (0 : Fin 2) (1 : Fin 2) + factor * A (0 : Fin 2) (0 : Fin 2) = 2 / 3) ∧
+      readColumns (countedReduceColumns (storeColumns block)).1 =
+        TDA.Persistence.Morse.ReducerDiagram.reduced block ∧
+      output.1 = barcodeOutput A hg hr := by
+  dsimp only
   refine ⟨?_, ?_, ?_, ?_⟩
   · decide +kernel
   · exact nonunitCancellationArithmetic
