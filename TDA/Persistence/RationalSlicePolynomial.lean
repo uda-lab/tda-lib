@@ -241,10 +241,12 @@ private theorem rawCutsCounted_fst (l : List Stored.Cut) :
 of both stored presentations. Defined for every stored input. -/
 def polynomialInputSize (I : Stored.Input) : ℕ := I.1.g + I.1.r + I.2.g + I.2.r
 
-/-- The affine cuts scanned by the evaluator, before normalization: six fixed chart and box
-cuts, one cut for each generator and relation grade of either presentation, and the pairwise
-sums of grade-branch differences, with duplicates kept. Defined for every stored input; its
-length is `64 * n^4 + n + 6` for `n = polynomialInputSize I`. -/
+/-- The affine cuts scanned by the evaluator, before normalization: four fixed slope cuts, two
+box cuts at the box bound, one cut for each generator and relation grade of either
+presentation, and, for every ordered pair of branch differences of the grades scaled by `1` and
+`2` (self-pairs included), the chart cut `Stored.sumCut` of the pair. Duplicates are kept.
+Defined for every stored input; its length is `64 * n^4 + n + 6` for
+`n = polynomialInputSize I`. -/
 def polynomialRawForms (I : Stored.Input) : List Stored.Cut := rawPolynomialForms I
 
 private theorem rawPolynomialFormsCounted_fst (I : Stored.Input) (bound : ℚ)
@@ -875,17 +877,17 @@ private theorem polynomialMeetCounted_fst (bound : ℚ) (a b : Stored.Cut) :
   simp only [StoredRational.withRat_eq]
   split_ifs <;> simp_all
 
-/-- A value of the polynomial evaluator together with the chart point at which it was
-attained. -/
+/-- A value together with a chart point. In the results of `polynomialRunCounted` the value is
+the score of that point, or the zero-valued fallback at `(0, 0)`. -/
 structure PolynomialResult where
   value : WithTop ℚ
   chartPoint : Stored.Point
   deriving DecidableEq, Repr
 
-/-- The normalized slice-matching value at one chart point `z`, with its counter: both
-counted barcode outputs at the grades of the line through `z`, the counted threshold
-bottleneck of the two diagrams, and division by `max z.1 (1 - z.1)`. Defined for every stored
-input and point; `polynomialCandidateScore_value_eq_candidateValue` identifies the value at
+/-- The normalized score of one chart point `z`, with its counter: both counted barcode outputs with
+every grade `x` replaced by the chart height `max (z.1 * x 0) ((1 - z.1) * x 1 - z.2)`, the counted
+threshold bottleneck of the two diagrams, and division by `max z.1 (1 - z.1)`. Defined for every
+stored input and point; `polynomialCandidateScore_value_eq_candidateValue` identifies the value at
 `encode I` with `candidateValue I z` for every raw input `I`. -/
 def polynomialCandidateScoreCounted (I : Stored.Input) (z : Stored.Point) :
     WithTop ℚ × ℕ :=
