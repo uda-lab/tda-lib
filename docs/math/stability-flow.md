@@ -114,13 +114,17 @@ does not give a `0`-interleaving or an isomorphism. No `EDist`, `PseudoEMetricSp
 
 ## Scope
 
-Only strong flows are defined. Two weaker variants are excluded, because each fails a
+Only strong flows are defined. Two lax variants are excluded, because each fails a
 different part of the structure and would need its own coherence data and its own statement
 about zero-parameter interleavings:
 
 - a noninvertible unit at parameter `0`, as for the constructible-space smoothing
   `TDA.Reeb.RGraph.constructibleSmoothing`, whose zero smoothing is, up to natural
-  isomorphism, the Reeb reflection;
+  isomorphism, the Reeb reflection. Its zero-radius comparison can relate nonisomorphic objects:
+  `interval_toQuotient_nonempty` gives a zero interleaving from the constant-height interval to
+  its Reeb quotient (which has one point, `interval_quotient_card`), while
+  `not_nonempty_interval_iso_point` rules out an isomorphism with the point;
 - a noninvertible composition, as for the geometric product thickening, whose addition map at
   parameters `1, 1` is not an isomorphism at the one-point space
-  (`TDA.Reeb.GeometricThickening.not_isIso_addNatTrans_app_one_one`).
+  (`TDA.Reeb.GeometricThickening.not_isIso_addNatTrans_app_one_one`, from
+  `not_iso_one_one`).

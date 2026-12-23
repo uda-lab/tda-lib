@@ -116,3 +116,20 @@ import TDA
 #print axioms TDA.Stability.coordinateShift_unit_app
 #print axioms TDA.Stability.coordinateInterleavingEquiv
 #print axioms TDA.Stability.interleavingDist_coordinateShift
+
+#print axioms TDA.Stability.Flow.Compatible
+#print axioms TDA.Stability.Flow.Compatible.comm
+#print axioms TDA.Stability.Flow.Compatible.comm_le
+#print axioms TDA.Stability.Flow.Compatible.comm_zero
+#print axioms TDA.Stability.Flow.Compatible.comm_comp
+#print axioms TDA.Stability.Flow.Compatible.map_unit_app_comp_comm_app
+#print axioms TDA.Stability.Flow.Compatible.map_unit_app_comp_comm_app_assoc
+#print axioms TDA.Stability.Flow.Compatible.mapInterleaving
+#print axioms TDA.Stability.Flow.Compatible.mapInterleaving_φ
+#print axioms TDA.Stability.Flow.Compatible.mapInterleaving_ψ
+#print axioms TDA.Stability.Flow.Compatible.interleavingDist_le
+#print axioms TDA.Stability.Flow.Compatible.id
+#print axioms TDA.Stability.Flow.Compatible.comp
+#print axioms TDA.Stability.Translation.compatibleWhiskeringRight
+#print axioms TDA.Stability.intervalInterleavingDistance_postcomp
+#print axioms TDA.Stability.realInterleavingDistance_postcomp

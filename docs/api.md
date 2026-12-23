@@ -209,6 +209,16 @@ every ring `R`, including the empty coordinate set. `coordinateShift_obj`,
 `interleavingDist_coordinateShift` identifies their extended distances. The fixtures check
 both `n = 0` and `n = 2`, generic composition and the triangle inequality.
 
+`Flow.Compatible T T' Φ` equips a functor with same-parameter natural transformations
+`T.obj a ⋙ Φ ⟶ Φ ⋙ T'.obj a`, compatible with order, unit and composition. The comparison need
+not be invertible. `Compatible.mapInterleaving` transports each witness at the same parameter,
+and `Compatible.interleavingDist_le` proves that the extended distance cannot increase.
+Compatible functors compose, and `Translation.compatibleWhiskeringRight` supplies the comparison
+for postcomposition of translation flows. The public corollaries
+`intervalInterleavingDistance_postcomp` and `realInterleavingDistance_postcomp` give the distance
+bounds for arbitrary functors on interval precosheaves and real-indexed modules. Parameter
+rescaling by `TDA.Persistence.scaleFunctor` is outside the result established by this F4 API.
+
 ### Directional lower-star homology
 
 `TDA.Topology.DirectionalLowerStar` defines the linear height, its maximum on each finite face,
