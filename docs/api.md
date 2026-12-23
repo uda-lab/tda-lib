@@ -10,8 +10,8 @@ versions and their migration information.
 import TDA.Persistence -- one ordinary library area
 ```
 
-Use `import TDA.Library` for all eight ordinary areas, including `TDA.Probability` and
-`TDA.Sheaf`, which have their own aggregators and pin files. These entry points exclude the standalone example and
+Use `import TDA.Library` for all nine ordinary areas, including `TDA.Probability`,
+`TDA.Sheaf` and `TDA.Stability`, which have their own aggregators and pin files. These entry points exclude the standalone example and
 acceptance modules. The standalone `TDA.Persistence.EphemeralIntervalIso` module identifies
 the algebraic sum of all real singleton intervals with the rational ephemeral module. The two
 rational Hom-cover demonstrations are in
@@ -19,7 +19,7 @@ rational Hom-cover demonstrations are in
 `TDA.Persistence.Examples` for both and the other Persistence examples.
 For other worked examples, import their module directly or import the area's example
 aggregator.
-`TDA.Examples` collects the seven example aggregators; `TDA.Probability` has no fixtures.
+`TDA.Examples` collects the eight example aggregators; `TDA.Probability` has no fixtures.
 
 `import TDA` deliberately loads both `TDA.Library` and `TDA.Examples`. It is the
 comprehensive root used by the build, theorem axiom audits and module-reachability
@@ -142,6 +142,7 @@ argument. The client fixtures `singleEdge_component_follower_fixture`,
 | `TDA.Sheaf` / `TDA.Sheaf.BaseChangeRestriction` | `derivedCounit_comp_app`, `derivedUnit_comp_app_counit`, `derivedUnit_comp_app_pullbackPlusCompIso_inv`, `corrRestr_counit`, `corrRestr_app_comp_map`, `pullbackPlusCompIso_transport`, `eqToHom_comp_transport`, `pullbackPlusCompIso_hom_app_eqToHom`, `pullbackPlusCompIso_inv_app_eqToHom`, `corrRestr_eq_of_eq`, `corrUnitIso`, `pullbackPlus_map_corrUnitIso_inv_app_counit`, `pullbackPlus_map_corrUnitIso_inv_app_transport`, `transportCounit`, `transportCounit_app`, `whiskerRight_corrUnitIso_inv_transportCounit`, `corrUnitIso_inv_corrRestr`, `whiskerLeft_derivedUnit_transportCounit`, `corrUnitIso_corrRestr_transportCounit` | Sheaves of `k`-modules over a ring `k : Type` on spaces in `TopCat.{0}`; `corrUnitIso` for maps `u = v` whose derived unit `𝟭 ⟶ v⁻¹ ⋙ Rv_*` is invertible; derived categories as instance arguments. See [Units, counits and restrictions of correspondences](#units-counits-and-restrictions-of-correspondences). |
 | `TDA.Sheaf` / `TDA.Sheaf.ClientExamples` | `isOpen_of_isOpen_generateFrom_orthant`, `isOpen_generateFrom_orthant`, `inferInstance_eq_generateFrom`; `ephemeral_orthantBasis_iff_two`, `isZero_orthantQ_iff_two`, `isZero_orthantQ_iff_structureMap`; `q2`, `q2_strictMono`, `Jc`, `Jco`, `stratum_q2_three`, `intervalSet_q2_Jc`, `half_mem_intervalSet_q2_Jc`, `two_notMem_intervalSet_q2_Jc`, `finrank_stalk_Jc_half_of_mem`, `finrank_stalk_Jc_two_of_notMem`, `decidableMemJc`, `finrank_stalk_Jc_half`, `finrank_stalk_Jc_two`, `finrank_stalk_extension_interval_isTrue`, `finrank_stalk_extension_interval_classical`, `barcode_sections_extension_Jc`, `barcode_sections_barcodeSheaf_Jc_Jco`, `isConstructible_Jc`, `gradedBarcode_singleFunctor_Jc`, `ext_representable_extension_Jc`; `isIso_baseChange_id_realLine`, `realLine_eq`, `isGE_isLE_T_one`, `TCompOneOne` | Fixtures written as a client writes them: public declarations and library instances, decidability supplied explicitly; the only local instances are `HasDerivedCategory.standard`, `hasExt_sheaf_realLine` and `hasExt_diagram`. See [Sheaf statements as a client writes them](#sheaf-statements-as-a-client-writes-them). |
 | `TDA.Sheaf` / `TDA.Sheaf.BandCompositionUnit` | `BandConvolution.pr₁₂_q_add_zero`, `TCompCounitNT`, `TCompCounitNT_app`, `TCompCounitNT_eq`, `whiskerRight_T0Iso_inv_TCompCounitNT`, `TComp_hom_TCompRestr`, `whiskerRight_T0Iso_inv_TComp_hom`, `TCompOfEq_zero_left_hom`, `whiskerLeft_T0Iso_inv_TComp_hom`, `TCompOfEq_zero_right_hom`, `restr_eqToHom`, `hcomp_aug_TComp_hom`; `compIsoB_TCompOfEq_zero_left_hom`, `compIsoB_TCompOfEq_zero_right_hom` | `0 ≤ a`, `0 ≤ b` for the composition isomorphism, `c ≤ d` and `c = c'` for `restr_eqToHom`; `k : Type` a ring; derived category structures on `ℝ`, every `D a`, every `Z a b`, `pt` and every `[u, v]` as instance arguments. See [Unit laws of the composition isomorphism](#unit-laws-of-the-composition-isomorphism). |
+| `TDA.Stability` / `TDA.Stability.Flow` | `Flow` (strong flow: endofunctors `obj`, order maps `le`, `zeroIso`, `compIso` and coherence laws), `Flow.eqIso`, `Flow.unit`, `unit_zero`, `unit_comp_le`, the composition naturality and whiskered-unit laws, `Flow.toFunctor`; `Translation` and `Flow.ofTranslation` with its component lemmas ([strong flows](math/stability-flow.md)) | Any category `C` and parameters in `ℝ≥0`; the unit and the composition are isomorphisms. `ofTranslation τ D` is a flow on `P ⥤ D` for a translation `τ` of a preorder `P` and any category `D`. No lax variant. The core modules import no other `TDA` module. |
 
 [sheaf-alexandrov]: #alexandrov-sheaves-of-persistence-modules
 [real-shifts]: #real-alexandrov-shifts

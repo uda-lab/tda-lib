@@ -8,3 +8,4 @@ import TDA.Reeb
 import TDA.Mapper
 import TDA.Probability
 import TDA.Sheaf
+import TDA.Stability

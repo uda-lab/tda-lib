@@ -8,6 +8,13 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- Strong flows (#1637): the new area `TDA.Stability` defines `TDA.Stability.Flow`, a family of
+  endofunctors `obj a` of a category indexed by `a : ℝ≥0` with order maps, a unit isomorphism
+  `obj 0 ≅ 𝟭 C`, composition isomorphisms `obj b ⋙ obj a ≅ obj (a + b)` and explicit coherence
+  laws; the derived unit `Flow.unit`, its order and whiskered-unit laws, and
+  `Flow.ofTranslation`, the strong flow of a two-sided translation of a preorder on its diagrams
+  in any category ([strong flows](docs/math/stability-flow.md)).
+
 ## v0.7.0
 
 Published 2026-12-22. [Release notes](https://github.com/uda-lab/tda-lib/releases/tag/v0.7.0)
