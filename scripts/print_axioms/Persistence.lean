@@ -10615,3 +10615,6 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.RationalSliceMatching.polynomialStoredLength_log2_le
 #print axioms TDA.Persistence.RationalSliceMatching.polynomialReachedGrowthStorage_log2_le
 #print axioms TDA.Persistence.RationalSliceMatching.polynomialReachedGrowthLength_log2_le
+#print axioms TDA.Persistence.Reduction.Counted.vector_get_ofFn
+#print axioms TDA.Persistence.rationalHeight_cast_eq_mulHeight₁
+#print axioms TDA.Persistence.MatrixPresentation.regradeLabels_congr

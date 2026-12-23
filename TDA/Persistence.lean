@@ -34,6 +34,7 @@ import TDA.Persistence.IntervalMatchingSupport
 import TDA.Persistence.IntervalMatchingSums
 import TDA.Persistence.IntervalMatchingExamples
 import TDA.Persistence.GradedFree
+import TDA.Persistence.GradedFreeRename
 import TDA.Persistence.GradedFreeSum
 import TDA.Persistence.GradedFreeShift
 import TDA.Persistence.CrossPresentation
@@ -679,6 +680,7 @@ import TDA.Persistence.ThresholdBottleneck.Examples.RepeatedZero
 import TDA.Persistence.ThresholdBottleneck.Examples.Deletions
 import TDA.Persistence.ThresholdBottleneck.Examples.EssentialMismatch
 import TDA.Persistence.RationalHeight
+import TDA.Persistence.RationalHeightMulHeight
 import TDA.Persistence.RationalHeightExamples
 import TDA.Persistence.RationalHeightIntersection
 import TDA.Persistence.RationalHeightIntersectionExamples

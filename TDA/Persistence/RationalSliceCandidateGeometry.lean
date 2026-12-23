@@ -122,7 +122,7 @@ private def rawPresentationGradePoints (X : RawPresentation) : List (ℚ × ℚ)
       (fun i => (X.relationGrade i 0, X.relationGrade i 1))
 
 /-- The grade coordinates of all generator and relation occurrences in both inputs. -/
-def rawGradePoints (I : RawInput) : List (ℚ × ℚ) :=
+def rawGradePoints (I : RationalPresentationInput.RawInput) : List (ℚ × ℚ) :=
   rawPresentationGradePoints I.left ++ rawPresentationGradePoints I.right
 
 private def castPoint (z : ℚ × ℚ) : ℝ × ℝ := ((z.1 : ℝ), (z.2 : ℝ))
@@ -261,7 +261,7 @@ private theorem presentationGradeRadiusQ_cast
     RationalPresentationInput.ValidatedPresentation.toMatrixPresentation]
 
 /-- The compact chart shear bound of a raw input. -/
-def rationalShearBound (I : RawInput) : ℚ :=
+def rationalShearBound (I : RationalPresentationInput.RawInput) : ℚ :=
   1 + max (presentationGradeRadiusQ I.left) (presentationGradeRadiusQ I.right)
 
 private theorem maxQList_eq_foldr (xs : List ℚ) : maxQList xs = xs.foldr max 0 := by

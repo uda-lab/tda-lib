@@ -21,6 +21,23 @@ def regradeLabels (X : MatrixPresentation k P g r)
   coefficients := X.coefficients
   support := hsupport
 
+/-- Label regradings with equal generator and relation heights are equal, whatever the
+support proofs. -/
+theorem regradeLabels_congr (X : MatrixPresentation k P g r)
+    {generatorHeight₁ generatorHeight₂ : Fin g → ℝ}
+    {relationHeight₁ relationHeight₂ : Fin r → ℝ}
+    (hgen : generatorHeight₁ = generatorHeight₂)
+    (hrel : relationHeight₁ = relationHeight₂)
+    (hsupport₁ : ∀ i j, X.coefficients i j ≠ 0 →
+      generatorHeight₁ j ≤ relationHeight₁ i)
+    (hsupport₂ : ∀ i j, X.coefficients i j ≠ 0 →
+      generatorHeight₂ j ≤ relationHeight₂ i) :
+    X.regradeLabels generatorHeight₁ relationHeight₁ hsupport₁ =
+      X.regradeLabels generatorHeight₂ relationHeight₂ hsupport₂ := by
+  cases hgen
+  cases hrel
+  rfl
+
 /-- Pair two support-compatible height assignments on the same coefficient matrix. -/
 def pairedLabelRegrade (X : MatrixPresentation k P g r)
     (generatorHeight₁ generatorHeight₂ : Fin g → ℝ)

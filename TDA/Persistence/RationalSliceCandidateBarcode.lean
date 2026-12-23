@@ -16,24 +16,6 @@ open TDA.Persistence.RationalBottleneck
 open TDA.Persistence.Reduction
 open TDA.Persistence.Reduction.PresentationBarcode
 
-private theorem regradeLabels_congr {k : Type*} [Field k] {P : Type*} [Preorder P]
-    {g r : ℕ} (M : MatrixPresentation k P g r)
-    {generatorHeight₁ generatorHeight₂ : Fin g → ℝ}
-    {relationHeight₁ relationHeight₂ : Fin r → ℝ}
-    (hgen : generatorHeight₁ = generatorHeight₂)
-    (hrel : relationHeight₁ = relationHeight₂)
-    (hsupport₁ : ∀ i j, M.coefficients i j ≠ 0 →
-      generatorHeight₁ j ≤ relationHeight₁ i)
-    (hsupport₂ : ∀ i j, M.coefficients i j ≠ 0 →
-      generatorHeight₂ j ≤ relationHeight₂ i) :
-    M.regradeLabels generatorHeight₁ relationHeight₁ hsupport₁ =
-      M.regradeLabels generatorHeight₂ relationHeight₂ hsupport₂ := by
-  cases hgen
-  cases hrel
-  have hproof : hsupport₁ = hsupport₂ := Subsingleton.elim _ _
-  cases hproof
-  rfl
-
 /-- Rational generator heights in the compact chart coordinates `(p,q)`. -/
 def generatorHeights (X : RawPresentation) (z : ℚ × ℚ) :
     Fin X.generatorCount → ℚ :=
@@ -143,7 +125,7 @@ theorem chartDiagram_to_ordinaryBarcode (X : ValidatedPresentation) (z : ℚ × 
           (fun i => (relationHeights X.raw z i : ℝ)) hsupport =
         M.regradeLabels (fun j => compactSliceHeightOrderHom p q (M.generatorGrade j))
           (fun i => compactSliceHeightOrderHom p q (M.relationGrade i)) hsupport' :=
-            regradeLabels_congr M hgen hrel hsupport hsupport'
+            M.regradeLabels_congr hgen hrel hsupport hsupport'
       _ = compactSliceRegrade M p q :=
         MatrixPresentation.regradeLabels_eq_regrade M (compactSliceHeightOrderHom p q)
   calc

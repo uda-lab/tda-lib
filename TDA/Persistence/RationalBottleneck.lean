@@ -289,18 +289,6 @@ noncomputable def rationalEssentialAt (N : ℕ) (D : RationalDiagram)
     (i : IntegerBottleneck.EssentialIndex (integerPresentation N D)) : ℝ :=
   ((((integerPresentation N D).essential.get i : ℤ) : ℝ) / (N : ℝ))
 
-/-- Rational coordinates of the left input occurrence for the shared denominator. -/
-noncomputable def rationalFinite (D E : RationalDiagram)
-    (i : IntegerBottleneck.FiniteIndex
-      (integerPresentation (commonDenominator D E) D)) : ℝ × ℝ :=
-  rationalFiniteAt (commonDenominator D E) D i
-
-/-- Rational coordinates of the left essential occurrence for the shared denominator. -/
-noncomputable def rationalEssential (D E : RationalDiagram)
-    (i : IntegerBottleneck.EssentialIndex
-      (integerPresentation (commonDenominator D E) D)) : ℝ :=
-  rationalEssentialAt (commonDenominator D E) D i
-
 /-- A witness returned by the integer search on the shared-denominator presentations. -/
 abbrev Candidate (D E : RationalDiagram) :=
   IntegerBottleneck.Candidate
