@@ -86,10 +86,17 @@ cross-version compatibility promise.
   evaluate the polynomial evaluator on two fixtures. `polynomialEssentialSorted_length` is
   deprecated in favour of `List.length_insertionSort`.
 
-- Compact slice candidates expose exact box, form and intersection membership characterizations,
-  explicit sequences approaching both chart axes, an unconditional candidate-maximum equation,
-  and the closed-chart `⊤` result for unequal essential counts. The radius nonnegativity and
-  positive shear-bound lemmas are public. For generator regrading, the additive
+- Compact slice candidates expose `compactSliceCandidateBox_contains_iff`,
+  `mem_compactSliceCandidateForms_iff` and `mem_compactSliceCandidatePoints_iff`, explicit
+  parameter limits `compactSliceCandidateLeftApproachParameter_tendsto` and
+  `compactSliceCandidateRightApproachParameter_tendsto`, and explicit line-value limits
+  `compactSliceCandidateValue_leftAxis_tendsto_approachLine` and
+  `compactSliceCandidateValue_rightAxis_tendsto_approachLine`. The unconditional maximum is
+  `sliceMatchingDistance_eq_compactSliceCandidateSup'`; unequal essential counts give the
+  closed-chart `⊤` result in
+  `compactSliceChartValue_eq_top_of_cokernel_finrank_ne_closed`. The public radius lemmas are
+  `compactSlicePresentationGradeRadius_nonneg`, `compactSliceGradeRadius_nonneg` and
+  `compactSliceShearBound_pos`. For generator regrading, the additive
   `matrixGeneratorShiftInterleaving_of_one_sided_bound` derives the reverse height bound and
   the two-shift interleaving from one absolute bound while preserving the released two-sided
   theorem. The active-cost examples apply one occurrence matching to two nonempty barcodes at
