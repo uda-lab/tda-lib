@@ -4382,7 +4382,7 @@ pairs and the missed triangles together number the triangles, and
 `critical_add_two_mul_pairs` adds the faces in no pair to twice the pair count to get the face
 count. For an acyclic matching and a complex with a supported vertex,
 `lowerCount_zero_add_one_le` leaves at least one supported vertex out of every vertex–edge pair.
-No optimal matching is computed. `TDA.Persistence.Morse.Optimal.CountExamples` (imported by
+`TDA.Persistence.Morse.Optimal.CountExamples` (imported by
 `TDA.Persistence.Examples`) treats the empty complexes `emptyZero` and `emptyTwo`
 (`emptyZero_reaches_iff`, `emptyTwo_reaches_iff`, `emptyTwo_card_vertices`), the isolated
 vertex `point` (`point_reaches_zero`, `point_not_reaches_one`), the `segment`
