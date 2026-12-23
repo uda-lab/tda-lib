@@ -536,6 +536,19 @@ the declared field/ring, order, finite-face and topological instances at the cal
 Universe requirements belong to each definition's signature; the areas do not impose a
 single shared universe on the whole library.
 
+### Sparse patch coordinates
+
+`TDA.Simplicial.Patch.Ports r c` stores each column as a list of row indices in `Fin r`.
+Repeated row indices are retained, and `mass P` counts all list positions.
+`size P` is `3 * r + 4 * mass P + 5 * c + 3`.
+`columnStart P j` is the first label for column `j`, after the rows and all preceding columns.
+`code P` bijects the row, pole, rim, collar and padding labels with `Fin (size P)`;
+`code_injective` records its injectivity. The theorems `code_row`, `code_pole`, `code_rim`,
+`code_collar` and `code_pad` give their natural-number labels. `mat P` stores each row count
+modulo two.
+For a duplicate-free column, `mat_apply_eq_ite_of_nodup` gives its membership indicator.
+`mat_mulVec_eq_sum_occurrences` sums each matching list position separately.
+
 ## Interval supports, presentations and rank-exact lifting
 
 `SupportInterval.module` constructs a module on any order-convex subset of a
