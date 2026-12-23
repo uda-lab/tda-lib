@@ -537,6 +537,21 @@ modulo two.
 For a duplicate-free column, `mat_apply_eq_ite_of_nodup` gives its membership indicator.
 `mat_mulVec_eq_sum_occurrences` sums each matching list position separately.
 
+### Cyclic strip triangulation
+
+`TDA.Simplicial.Patch.cycNext` is `finRotate m`. The maps `outer` and `inner` define the two
+triangles at each cyclic position, and `stripTri` labels the `2m` triangles by `Bool × Fin m`.
+Under injective, disjoint ring maps and `3 ≤ m`, `stripTri_card` gives three vertices per
+triangle and `stripTri_injective` distinguishes all labels. `cycPair_injective` records the
+uniqueness of each ring's cyclic boundary pair.
+
+`stripEdge` labels the outer boundary, inner boundary, diagonal and radial pairs in `Fin 4 × Fin m`.
+`stripEdge_injective` and `stripEdge_exhaustive` give the distinct labels and characterize every
+two-vertex face of a strip triangle. The four `*_incident_iff` theorems state the incident triangle
+labels exactly; a radial edge at `i` belongs to the inner triangle at `i` and the outer triangle
+at `(finRotate m).symm i`. `stripAdjacent` uses shared diagonal or radial edges, and
+`strip_connected` connects every pair of triangle labels by those shared mixed edges.
+
 ## Interval supports, presentations and rank-exact lifting
 
 `SupportInterval.module` constructs a module on any order-convex subset of a

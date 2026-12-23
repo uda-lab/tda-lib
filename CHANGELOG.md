@@ -15,6 +15,11 @@ cross-version compatibility promise.
   `mat_apply_eq_ite_of_nodup` and `mat_mulVec_eq_sum_occurrences` expose its entry and product
   formulas.
 
+- Cyclic strip triangulation: `TDA.Simplicial.Patch.stripTri` labels the two triangles at each
+  position between disjoint injective rings. `stripEdge` labels the four boundary, diagonal and
+  radial edge rows; the API gives exact incidence, edge exhaustiveness and connectedness through
+  shared mixed edges.
+
 - Cross-universe order-free sublevel diagrams: `dgmOrderFree` supports finite-face filters with
   arbitrary linearly ordered grade types, no order on the original vertices, and internal finite
   support labels in the coefficient field's universe. `dgmOrderFree_eq_dgm` compares the
