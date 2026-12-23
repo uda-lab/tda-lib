@@ -82,8 +82,9 @@ strong flow `τ.toFlow C h0` when its zero preimage map fixes every open, where
 composition isomorphisms; `interleavingEquiv` identifies witnesses with
 `τ.Interleaving`, and `interleavingDistance_eq_interleavingDist` identifies the extended
 distances. The triangle law follows for the normalized ray and orthant translations. The
-fixed-zero hypothesis supplies the flow's unit; a constant map on the Sierpiński space gives a
-space translation whose zero preimage map does not fix `{True}`.
+fixed-zero hypothesis is used to build the flow's zero isomorphism by restriction. The
+Sierpiński translation shows that the `SpaceTranslation` laws alone do not imply this
+normalization.
 
 ## Interleavings
 

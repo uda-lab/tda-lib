@@ -5,8 +5,8 @@ import Mathlib.Topology.Order
 # Fixed-zero normalization example
 
 The constant map to `False` on the Sierpiński space defines a space translation whose zero
-preimage map does not fix the open `{True}`. This demonstrates why the fixed-zero hypothesis
-is needed for a strong-flow unit.
+preimage map does not fix the open `{True}`. Thus zero normalization is an independent
+hypothesis on a `SpaceTranslation`, not a consequence of its translation laws.
 -/
 
 open TopologicalSpace TopCat

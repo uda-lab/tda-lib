@@ -3,8 +3,8 @@ import TDA.Stability.FlowSpaceTranslationRay
 /-!
 # Ray space translation fixtures
 
-Apply the fixed-zero normalization and the triangle inequality to arbitrary sheaves on the
-ray space.
+Apply the fixed-zero normalization and the triangle inequality to ray sheaves with values in
+any `C : Type u` and `[Category.{0} C]`.
 -/
 
 open CategoryTheory TopologicalSpace
