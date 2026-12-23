@@ -6081,6 +6081,52 @@ in `parallel_not_iso_single` and `parallel_not_reebAt_single` that the parallel-
 the single-arc diagram are neither isomorphic nor zero-radius interleaved. `parallelSwap_square`
 and `parallelSwap_ne_id` exhibit the nonidentity involution of the parallel arcs.
 
+### Finite merge trees as set-valued functors
+
+`TDA.Reeb.Complexity.Merge n` stores the number of labels `size i` at each of the `n + 1`
+levels, a map `step e` from the labels at level `e` to those at level `e + 1`, and the equation
+`size (Fin.last n) = 1`. `Merge.layers` is the corresponding `Layers n` with one arc for each
+label below the last level, the identity as left endpoint map and `step` as right endpoint map.
+`width X : Fin (n + 2) → ℕ` prepends the empty level (`width_zero`, `width_succ`), `hop X e` is
+the empty map out of the empty level and `step` afterwards (`hop_succ`), and for `i ≤ j`
+`advance X h` composes the hops from `i` to `j`: `advance_refl`, `advance_of_eq` (the cast along
+an equality of indices), `advance_hop`, `advance_trans` and `advance_succ`.
+
+For `g : Grid n`, the cut `b : Cut` is `Cut.strict` or `Cut.closed`; `Cut.Below b x t` states
+`x < t`, respectively `x ≤ t` (`Cut.below_strict`, `Cut.below_closed`), and is monotone in `t`
+(`Cut.Below.mono`). `stage g b t` counts the grid heights `x` with `Cut.Below b x t`
+(`stage_val`, `stage_strict_val`, `stage_closed_val`); `stage_mono` states that it is monotone
+in `t`. `tree g X b : ℝ ⥤ Type` has
+the fibre `Fin (width X (stage g b t))` at `t` (`tree_obj`, definitionally) and
+`(tree g X b).map (homOfLE h) x = advance X (stage_mono g b h) x` (`tree_map`); `tree_map_cast`
+expresses the maps through given stage indices.
+
+`setFlow` is `TDA.Stability.Flow.ofTranslation TDA.Stability.realTranslation Type`, the strong
+flow of translation `t ↦ t + a` on `ℝ ⥤ Type`, and `SetInterleaving ε F G` is
+`setFlow.Interleaving ε F G`; symmetry, composition, enlargement of `ε` and the identification
+of `0`-interleavings with isomorphisms are those of `TDA.Stability.Flow.Interleaving`.
+`SetInterleaving.toFun i t : F.obj t → G.obj (t + ε)` and `invFun` are the components of the two
+maps. `toFun_naturality` and `invFun_naturality` are their naturality squares, and
+`invFun_toFun` and `toFun_invFun` state that the composites at `t` are the maps of `F`, resp.
+`G`, from `t` to `t + ε + ε` (`SetInterleaving.le_add_add`). `SetInterleaving.ofPointwise`
+builds an interleaving from two families of maps of fibres satisfying these four equations, and
+`ofPointwise_toFun`, `ofPointwise_invFun` recover the families. `TreeAt g X Y b ε` states that
+`tree g X b` and `tree g Y b` admit an `ε`-interleaving.
+
+The fixtures in `TDA.Reeb.Complexity.Examples` use the grids `heightGrid n` with heights
+`0, …, n` (`heightGrid_q`), whose stage counts for `n = 0, 1` are `heightGrid0_stage_val` and
+`heightGrid1_stage_val`. `point_width_at_zero` gives the widths `0` and `1` of a single point at its height
+for the strict and the closed cut. For the two-level tree with sizes `0, 1`,
+`bornLate_empty_at_half` and `bornLate_width_at_one` give the empty fibre at `1 / 2` for both
+cuts and the widths `0` and `1` at the birth height. For sizes `2, 1`, `pair_width_at_one` gives
+the widths `2` and `1` at the merge height, and `pair_map_half_threeHalves` shows that for both
+cuts the map from `1 / 2` to `3 / 2` sends both labels to `0`. `ofIso_refl_toFun` identifies the
+components of the zero-radius interleaving of an identity isomorphism with the cast along
+`t + ↑(0 : ℝ≥0) = t`; `treeAt_zero_iff`, `treeAt_symm` and `treeAt_trans` apply the flow laws
+to tree witnesses. `stayBornLate` is a radius-one interleaving of the trees with sizes `1, 1` and
+`0, 1` built by `ofPointwise`; `stayBornLate_toFun`, `stayBornLate_invFun` and
+`stay_bornLate_treeAt` record its components and the interleavings in both orders.
+
 For every finite real graph `A` and every radius `ε ≥ 0`,
 `RGraph.bijective_cosheafFunctor_map_geometricSmoothingUnit_app_top` gives a bijection on the
 component values over the whole real line induced by the geometric smoothing unit of `A`.

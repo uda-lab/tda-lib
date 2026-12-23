@@ -8,6 +8,18 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- Finite merge trees on a rational grid: `Complexity.Merge` stores label counts per level, the
+  maps one level up and a single top label, with `Merge.layers` as layer data. `width`, `hop` and
+  `advance` (with `advance_refl`, `advance_of_eq`, `advance_hop`, `advance_trans`,
+  `advance_succ`) describe the label maps between stages; `stage` counts the grid heights below
+  a time for the strict or closed `Cut` (`stage_val`, `stage_mono`), and `tree` is the
+  set-valued functor on `ℝ` (`tree_map`, `tree_map_cast`). `SetInterleaving` is the interleaving
+  over the strong flow `setFlow` of real translation on `ℝ ⥤ Type`, with fibre components
+  `toFun`, `invFun`, their four pointwise equations, the constructor `ofPointwise`, and
+  `TreeAt` for trees. Fixtures in `TDA.Reeb.Complexity.Examples` cover a single point, an empty
+  first level, two branches merging at a level, the zero radius, the flow laws on `TreeAt` and a
+  pointwise radius-one interleaving of distinct trees.
+
 - Rational common-grid Reeb layers: `Complexity.Grid` stores strictly increasing rational
   heights, `Complexity.Layers` stores finite vertex and arc labels with endpoint maps, and
   `Grid.real` and `Layers.data` construct the corresponding real critical values and finite
