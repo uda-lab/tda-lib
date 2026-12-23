@@ -8,3 +8,4 @@ import TDA.Stability.FlowContractionExamples
 import TDA.Stability.FlowSpaceTranslationExamples
 import TDA.Stability.FlowSpaceTranslationRayExamples
 import TDA.Stability.FlowSpaceTranslationOrthantExamples
+import TDA.Stability.FlowBandOppositeExamples
