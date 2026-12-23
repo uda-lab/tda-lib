@@ -54,7 +54,8 @@ theorem id_shiftByOne_interleavingDistance_le :
 
 /-! ## Two-stage merge -/
 
-private instance (q : Fin 2) : Finite (mergeIndex q) := by
+/-- Every stage of the merge tower has finitely many labels. -/
+instance mergeIndex_finite (q : Fin 2) : Finite (mergeIndex q) := by
   fin_cases q <;> dsimp [mergeIndex] <;> infer_instance
 
 /-- The reversed well order on the component indices of every stage of the merge tower. -/
@@ -127,13 +128,15 @@ theorem edge_essential_zero_orderFree (k : Type) [Field k] :
 
 /-! ## Empty domain -/
 
-private instance emptyMap_componentIndex_isEmpty {I : Type} (U : I → Set Unit) :
+/-- The empty domain has no component indices. -/
+instance emptyMap_componentIndex_isEmpty {I : Type} (U : I → Set Unit) :
     IsEmpty (ComponentIndex emptyMap U) :=
   ⟨fun a => by
     induction a.2 using ZerothHomotopy.rec with
     | mk x => exact x.1.elim⟩
 
-private instance emptyMap_face_isEmpty {I : Type} (U : I → Set Unit) (n : ℕ) :
+/-- The Mapper complex of the empty domain has no faces. -/
+instance emptyMap_face_isEmpty {I : Type} (U : I → Set Unit) (n : ℕ) :
     IsEmpty (Face (mapper emptyMap U) n) :=
   ⟨fun σ => by
     obtain ⟨a, _⟩ := ((mem_mapper_iff emptyMap U σ.1).1 σ.2.1).1
