@@ -122,7 +122,7 @@ private def rawPresentationGradePoints (X : RawPresentation) : List (ℚ × ℚ)
       (fun i => (X.relationGrade i 0, X.relationGrade i 1))
 
 /-- The grade coordinates of all generator and relation occurrences in both inputs. -/
-def rawGradePoints (I : RawInput) : List (ℚ × ℚ) :=
+def rawGradePoints (I : RationalPresentationInput.RawInput) : List (ℚ × ℚ) :=
   rawPresentationGradePoints I.left ++ rawPresentationGradePoints I.right
 
 private def castPoint (z : ℚ × ℚ) : ℝ × ℝ := ((z.1 : ℝ), (z.2 : ℝ))
@@ -261,7 +261,7 @@ private theorem presentationGradeRadiusQ_cast
     RationalPresentationInput.ValidatedPresentation.toMatrixPresentation]
 
 /-- The compact chart shear bound of a raw input. -/
-def rationalShearBound (I : RawInput) : ℚ :=
+def rationalShearBound (I : RationalPresentationInput.RawInput) : ℚ :=
   1 + max (presentationGradeRadiusQ I.left) (presentationGradeRadiusQ I.right)
 
 private theorem maxQList_eq_foldr (xs : List ℚ) : maxQList xs = xs.foldr max 0 := by
@@ -394,7 +394,8 @@ private def candidatePointsRaw (I : RawInput) : List (ℚ × ℚ) :=
       if h : rationalDeterminant f g = 0 then none else some (candidateIntersection f g))
     |>.filter (rationalBoxContainsBool I)
 
-/-- The exact rational intersections in the compact chart box, with each point retained once. -/
+/-- The exact rational intersections in the compact chart box, with each point retained once.
+Defined for every raw input; for validated input, their casts are exactly the real candidates. -/
 def candidatePoints (I : RationalPresentationInput.RawInput) : List (ℚ × ℚ) :=
   TDA.Persistence.uniqueStable (candidatePointsRaw I)
 
@@ -457,12 +458,14 @@ theorem mem_candidateForms_iff (I : RationalPresentationInput.RawInput)
     List.mem_append, List.mem_cons, List.not_mem_nil, or_false, List.mem_map]
   simp only [rationalChartForm, rationalPushCut, or_assoc, or_left_comm, or_comm]
 
+/-- Candidate forms for any raw input contain no repeated affine forms. -/
 theorem candidateForms_nodup (I : RationalPresentationInput.RawInput) :
     (candidateForms I).Nodup := by
   apply List.Nodup.map _ (nodup_uniqueStable _)
   intro x y h
   exact congrArg RationalAffineForm.toTuple h
 
+/-- Candidate points for any raw input contain no repeated points. -/
 theorem candidatePoints_nodup (I : RationalPresentationInput.RawInput) :
     (candidatePoints I).Nodup :=
   nodup_uniqueStable _

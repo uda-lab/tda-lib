@@ -1250,3 +1250,18 @@ import TDA
 #print axioms TDA.Filtration.SparseRips.OrderFreeExamples.triSeed
 #print axioms TDA.Filtration.SparseRips.OrderFreeExamples.triPt_sparseRipsLogDistanceOrderFree_le
 #print axioms TDA.Filtration.SparseRips.OrderFreeExamples.triPt_sparseLogDiagramOrderFree_bottleneck_le
+
+-- Finite support relabelling of a finite-face complex.
+#print axioms TDA.Filtration.usedVertices
+#print axioms TDA.Filtration.usedVertexType
+#print axioms TDA.Filtration.instFintypeUsedVertexType
+#print axioms TDA.Filtration.supportLabel
+#print axioms TDA.Filtration.supportComplex
+#print axioms TDA.Filtration.totalFaceRelabelEquiv
+#print axioms TDA.Filtration.instFintypeTotalFaceSupportComplex
+#print axioms TDA.Filtration.totalFaceRelabelEquiv_val
+#print axioms TDA.Filtration.totalFaceRelabel_card
+#print axioms TDA.Filtration.totalFaceRelabel_subset_iff
+#print axioms TDA.Filtration.FilterFunction.toSupport
+#print axioms TDA.Filtration.FilterFunction.toSupport_value
+#print axioms TDA.Filtration.FilterFunction.toSupport_mem_sublevel_iff

@@ -20,6 +20,27 @@ cross-version compatibility promise.
   `TDA.Stability.orthantTranslation_interleavingDistance_triangle`) state the normalization
   and triangle laws. A Sierpiński fixture checks a translation that does not satisfy it.
 
+- Cross-universe order-free sublevel diagrams: `dgmOrderFree` supports finite-face filters with
+  arbitrary linearly ordered grade types, no order on the original vertices, and internal finite
+  support labels in the coefficient field's universe. `dgmOrderFree_eq_dgm` compares the
+  real-grade diagram with the existing ordered `dgm`; `dgmOrderFree_eq_toSupport` and
+  `dgmOrderFree_eq_of_vertexMaps` provide real-grade transport. `dgmOrderFree_isPositive`,
+  `dgmOrderFree_empty_faces`, `bottleneck_dgmOrderFree_le_faceSupDifference`,
+  `bottleneck_dgmOrderFree_le_of_abs_sub_le`, `Cech.diagram_eq_dgmOrderFree`, and
+  `Cech.bottleneck_diagramOrderFree_le_displacement` provide positivity, empty-face, stability,
+  and Cech companions. Support relabelling declarations are `usedVertices`, `usedVertexType`,
+  `instFintypeUsedVertexType`, `supportLabel`, `supportComplex`, `totalFaceRelabelEquiv`,
+  `instFintypeTotalFaceSupportComplex`, `totalFaceRelabelEquiv_val`, `totalFaceRelabel_card`,
+  `totalFaceRelabel_subset_iff`, `FilterFunction.toSupport`,
+  `FilterFunction.toSupport_value`, and `FilterFunction.toSupport_mem_sublevel_iff`.
+  Public examples are `typeOne_zmod2_stability`, `typeOne_zmod3_stability`,
+  `hollowReal_dgm_zmod2_one`, `hollowReal_dgm_zmod3_one`,
+  `typeOne_hollow_dgm_zmod2_one`, `typeOne_hollow_dgm_zmod3_one`,
+  `typeOne_repeated_face_values`, `nat_singleton_ordered_diagram_agrees`, `nat_one_is_unused`,
+  `nat_ambient_is_infinite`, `no_face_diagram_has_no_points`,
+  `hollow_triangle_repeated_face_grades`, and
+  `cech_stability_client`.
+
 - `import TDA.Persistence` and `import TDA.Sheaf` no longer load the standalone fixtures. They
   are in `TDA.Persistence.Examples` and `TDA.Sheaf.Examples` and remain available through
   `import TDA`. `TDA.Sheaf.OrthantBirthFixture` remains imported by `TDA.Sheaf` as a reusable
@@ -133,6 +154,23 @@ cross-version compatibility promise.
   theorem. The active-cost examples apply one occurrence matching to two nonempty barcodes at
   two points of a sign cell. The continuity fixtures have actual bottleneck values `1/2` and
   `1`; the former shows that its radius-one bound is not attained.
+
+- Rational occurrence conversion now preserves list order and multiplicity through
+  `RationalBottleneck.integerPresentation_finite_length`,
+  `rationalFiniteAt_eq_offDiagonalBars_get` and
+  `rationalEssentialAt_eq_essentialBirths_get`. Removed the unused, unpinned
+  `rationalFinite` and `rationalEssential` definitions. `GradedFree.GradedGenerators.rename`
+  reindexes generator occurrences, and `renameModuleIso`, `renameModuleIso_birth` and
+  `renameModuleIso_apply_val` describe the induced free-module isomorphism. Raw geometry
+  signatures use the public `RationalPresentationInput.RawInput` name. Added
+  `MatrixPresentation.regradeLabels_congr`, `rationalHeight_cast_eq_mulHeight₁` and
+  `Reduction.Counted.vector_get_ofFn`.
+
+- `PresentationBarcode.Event` is the `Label` occurrence type. The counted rational fixture
+  `Counted.PresentationBarcode.Examples.nonunitCancellationFixture_evaluates` checks the exact
+  barcode `[(0, 1), (0, 1)]` with no essential births, an actual `-3/2` reducer cancellation
+  whose reduced coefficient is `1/2`, and the public counted-reducer and barcode correctness
+  equalities.
 
 ## v0.7.0
 

@@ -28,6 +28,7 @@ private theorem argmax_getD (l : List CandidateEvaluation) (hne : l ≠ [])
   | none => exact (hne (List.argmax_eq_none.mp h)).elim
   | some e => rfl
 
+/-- For validated `X`, the stored evaluation list has the stored winner as its argmax. -/
 theorem runStored_argmax (X : ValidatedInput) :
     let I : RawInput := ⟨X.left.raw, X.right.raw⟩
     let entries := (candidatePointsStored I).map (evaluateCandidateStored I)
@@ -50,12 +51,14 @@ theorem runStored_winner_spec (X : ValidatedInput) :
   exact ⟨z, (candidatePointsStored_perm _).mem_iff.mp hz,
     h.symm.trans (evaluateCandidateStored_eq _ _)⟩
 
+/-- The validated stored winner's chart point belongs to the reference candidate list. -/
 theorem runStored_winner_mem (X : ValidatedInput) :
     (runStored X).chartPoint ∈ candidatePoints ⟨X.left.raw, X.right.raw⟩ := by
   obtain ⟨z, hz, he⟩ := runStored_winner_spec X
   rw [Result.chartPoint, he]
   exact hz
 
+/-- The validated stored winner's value is its reference value at the winning point. -/
 theorem runStored_winner_value (X : ValidatedInput) :
     (runStored X).value =
       candidateValue ⟨X.left.raw, X.right.raw⟩ (runStored X).chartPoint := by
@@ -63,6 +66,7 @@ theorem runStored_winner_value (X : ValidatedInput) :
   rw [Result.value, Result.chartPoint, he]
   rfl
 
+/-- For validated `X`, every candidate point `z` has value at most the stored winner's value. -/
 theorem runStored_maximal (X : ValidatedInput) (z : ℚ × ℚ)
     (hz : z ∈ candidatePoints ⟨X.left.raw, X.right.raw⟩) :
     candidateValue ⟨X.left.raw, X.right.raw⟩ z ≤ (runStored X).value := by

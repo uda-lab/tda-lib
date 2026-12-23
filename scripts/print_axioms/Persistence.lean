@@ -10644,6 +10644,31 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.RationalSliceMatching.polynomialTwoGenerator_polynomialRun_value
 #print axioms TDA.Persistence.RationalSliceMatching.polynomialBoundary_polynomialRun_value
 #print axioms TDA.Persistence.SublevelDiagramLinearOrderExamples.hollowReal_dgm_reversed_one_zmod3
+
+-- Cross-universe order-free sublevel diagrams and vertex-map transport.
+#print axioms TDA.Persistence.dgmOrderFree
+#print axioms TDA.Persistence.dgmOrderFree_isPositive
+#print axioms TDA.Persistence.dgmOrderFree_empty_faces
+#print axioms TDA.Persistence.dgmOrderFree_eq_dgm
+#print axioms TDA.Persistence.dgmOrderFree_eq_of_vertexMaps
+#print axioms TDA.Persistence.dgmOrderFree_eq_toSupport
+#print axioms TDA.Persistence.bottleneck_dgmOrderFree_le_faceSupDifference
+#print axioms TDA.Persistence.bottleneck_dgmOrderFree_le_of_abs_sub_le
+#print axioms TDA.Persistence.Cech.diagram_eq_dgmOrderFree
+#print axioms TDA.Persistence.Cech.bottleneck_diagramOrderFree_le_displacement
+#print axioms TDA.Persistence.SublevelDiagramOrderFreeExamples.typeOne_zmod2_stability
+#print axioms TDA.Persistence.SublevelDiagramOrderFreeExamples.typeOne_zmod3_stability
+#print axioms TDA.Persistence.SublevelDiagramOrderFreeExamples.typeOne_repeated_face_values
+#print axioms TDA.Persistence.SublevelDiagramOrderFreeExamples.hollowReal_dgm_zmod2_one
+#print axioms TDA.Persistence.SublevelDiagramOrderFreeExamples.hollowReal_dgm_zmod3_one
+#print axioms TDA.Persistence.SublevelDiagramOrderFreeExamples.typeOne_hollow_dgm_zmod2_one
+#print axioms TDA.Persistence.SublevelDiagramOrderFreeExamples.typeOne_hollow_dgm_zmod3_one
+#print axioms TDA.Persistence.SublevelDiagramOrderFreeExamples.nat_singleton_ordered_diagram_agrees
+#print axioms TDA.Persistence.SublevelDiagramOrderFreeExamples.nat_one_is_unused
+#print axioms TDA.Persistence.SublevelDiagramOrderFreeExamples.nat_ambient_is_infinite
+#print axioms TDA.Persistence.SublevelDiagramOrderFreeExamples.no_face_diagram_has_no_points
+#print axioms TDA.Persistence.SublevelDiagramOrderFreeExamples.hollow_triangle_repeated_face_grades
+#print axioms TDA.Persistence.SublevelDiagramOrderFreeExamples.cech_stability_client
 #print axioms TDA.Persistence.compactSlicePresentationGradeRadius_nonneg
 #print axioms TDA.Persistence.compactSliceGradeRadius_nonneg
 #print axioms TDA.Persistence.compactSliceShearBound_pos
@@ -10657,3 +10682,11 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.compactSliceCandidateValue_leftAxis_tendsto_approachLine
 #print axioms TDA.Persistence.compactSliceCandidateValue_rightAxis_tendsto_approachLine
 #print axioms TDA.Persistence.matrixGeneratorShiftInterleaving_of_one_sided_bound
+#print axioms TDA.Persistence.Reduction.Counted.vector_get_ofFn
+#print axioms TDA.Persistence.rationalHeight_cast_eq_mulHeight₁
+#print axioms TDA.Persistence.MatrixPresentation.regradeLabels_congr
+#print axioms TDA.Persistence.GradedFree.renameModuleIso_apply_val
+#print axioms TDA.Persistence.RationalBottleneck.integerPresentation_finite_length
+#print axioms TDA.Persistence.RationalBottleneck.rationalFiniteAt_eq_offDiagonalBars_get
+#print axioms TDA.Persistence.RationalBottleneck.rationalEssentialAt_eq_essentialBirths_get
+#print axioms TDA.Persistence.Reduction.Counted.PresentationBarcode.Examples.nonunitCancellationFixture_evaluates

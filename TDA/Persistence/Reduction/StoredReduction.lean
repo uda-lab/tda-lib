@@ -11,6 +11,7 @@ variable {m : ℕ} {k : Type*}
 
 variable [Field k] [DecidableEq k]
 
+/-- The stored column pivot is the same last nonzero index as `columnPivot`. -/
 theorem columnPivotStored_eq (c : Fin m → k) : columnPivotStored c = columnPivot c := by
   let support := (List.finRange m).filter fun i => decide (c i ≠ 0)
   have hm : ∀ i, i ∈ support ↔ c i ≠ 0 := by simp [support]
@@ -54,6 +55,7 @@ private theorem read_reduceColumn (d : Rows m k) (j : Fin m) :
     | none => rfl
     | some i => exact read_addColumn t i j _
 
+/-- Reading the stored row reduction gives the matrix reducer's result. -/
 theorem reduceRows_eq (d : Rows m k) : readRows (reduceRows d) = reduced (readRows d) := by
   rw [reduceRows, reduced, replay_matrixReductionTrace_eq_foldl]
   generalize List.finRange m = js
@@ -61,9 +63,11 @@ theorem reduceRows_eq (d : Rows m k) : readRows (reduceRows d) = reduced (readRo
   | nil => rfl
   | cons j js ih => rw [List.foldl_cons, List.foldl_cons, ih, read_reduceColumn]
 
+/-- Stored pivot pairs agree with pivot pairs of the represented matrix. -/
 theorem pivotPairsStored_eq (d : Rows m k) : (pivotDataStored d).1 = pivotPairs (readRows d) := by
   simp [pivotDataStored, reduceRows_eq, columnPivotStored_eq, pivotPairs, Fin.getElem_fin]
 
+/-- Stored essential positions agree with essential indices of the represented matrix. -/
 theorem essentialIndicesStored_eq (d : Rows m k) :
     (pivotDataStored d).2 = essentialIndices (readRows d) := by
   simp [pivotDataStored, reduceRows_eq, columnPivotStored_eq, essentialIndices, pivotPairs,

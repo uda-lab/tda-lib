@@ -33,6 +33,7 @@ import TDA.Persistence.IntervalMatching
 import TDA.Persistence.IntervalMatchingSupport
 import TDA.Persistence.IntervalMatchingSums
 import TDA.Persistence.GradedFree
+import TDA.Persistence.GradedFreeRename
 import TDA.Persistence.GradedFreeSum
 import TDA.Persistence.GradedFreeShift
 import TDA.Persistence.CrossPresentation
@@ -203,6 +204,11 @@ import TDA.Persistence.Reduction.SimplicialAdapterOrderFreeCrossUniverse
 import TDA.Persistence.Reduction.SimplicialAdapterTemplate
 import TDA.Persistence.Simplicial
 import TDA.Persistence.SublevelDiagram
+import TDA.Persistence.SublevelDiagramOrderFree
+import TDA.Persistence.SublevelDiagramOrderFreeTransport
+import TDA.Persistence.FiniteFilterStabilityOrderFree
+import TDA.Persistence.CechDiagramOrderFree
+import TDA.Persistence.CechStabilityOrderFree
 import TDA.Persistence.FaceOrderTemplate
 import TDA.Persistence.FiniteFilterStability
 import TDA.Persistence.RipsStability
@@ -609,6 +615,7 @@ import TDA.Persistence.ThresholdMatching.TreeGrowth.Count
 import TDA.Persistence.ThresholdBottleneck.Algorithm
 import TDA.Persistence.ThresholdBottleneck
 import TDA.Persistence.RationalHeight
+import TDA.Persistence.RationalHeightMulHeight
 import TDA.Persistence.RationalHeightIntersection
 import TDA.Persistence.RationalSliceHeightBound
 import TDA.Persistence.RationalSliceHeightCuts

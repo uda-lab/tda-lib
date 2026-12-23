@@ -15,6 +15,7 @@ def chartDiagramStored (X : RawPresentation) (z : ℚ × ℚ) : RationalDiagram 
   let out := barcodeOutputStored X.coefficients (fun j => hg[j]) (fun i => hr[i])
   ⟨out.1, out.2⟩
 
+/-- Stored chart reduction returns the same rational diagram as `chartDiagram`. -/
 theorem chartDiagramStored_eq (X : RawPresentation) (z : ℚ × ℚ) :
     chartDiagramStored X z = chartDiagram X z := by
   simp [chartDiagramStored, chartDiagram, Fin.getElem_fin, barcodeOutputStored_eq]
@@ -39,6 +40,7 @@ private def evaluateDiagrams (z : ℚ × ℚ) (D E : RationalDiagram) : Candidat
 def evaluateCandidateStored (I : RawInput) (z : ℚ × ℚ) : CandidateEvaluation :=
   evaluateDiagrams z (chartDiagramStored I.left z) (chartDiagramStored I.right z)
 
+/-- Stored candidate evaluation equals the reference evaluation on every raw input and point. -/
 theorem evaluateCandidateStored_eq (I : RawInput) (z : ℚ × ℚ) :
     evaluateCandidateStored I z = evaluateCandidate I z := by
   rw [evaluateCandidateStored, chartDiagramStored_eq, chartDiagramStored_eq]
@@ -49,6 +51,7 @@ theorem evaluateCandidateStored_eq (I : RawInput) (z : ℚ × ℚ) :
 def candidateValueStored (I : RawInput) (z : ℚ × ℚ) : WithTop ℚ :=
   (evaluateCandidateStored I z).value
 
+/-- Stored and reference evaluators return the same exact value on every raw input and point. -/
 theorem candidateValueStored_eq (I : RawInput) (z : ℚ × ℚ) :
     candidateValueStored I z = candidateValue I z := by
   rw [candidateValueStored, evaluateCandidateStored_eq]
