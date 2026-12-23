@@ -8,6 +8,15 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- Rooted complexes and lifted peeling orders: `TDA.Persistence.Morse.Optimal.rooted` adds a
+  root, all singletons and a spoke from each old label to a relabelled `FiniteComplex`, with
+  `mem_rooted_faces`, `rootedTriEquiv`, `rootedTriEquiv_apply_val`, `subset_rootedTriEquiv_iff`,
+  `rooted_card_le` and `card_rooted_vertices`. `Peel`, `Peel.chosen_injective` and `skipped`
+  describe peeling orders of the triangles, and `lift_peel` lifts one to an acyclic matching of
+  the rooted complex with `pairs + skipped = n + #triangles`. Public examples are
+  `rooted_emptyC_faces`, `rooted_emptyC_vertices`, `emptyPeel_lift`, `trianglePeel_lift`,
+  `twoTri_no_shared_choice`, `rooted_twoTri_label_four`, `rooted_twoTri_triangles`,
+  `twoPeel_skipped` and `twoPeel_lift`.
 - Rational common-grid Reeb layers: `Complexity.Grid` stores strictly increasing rational
   heights, `Complexity.Layers` stores finite vertex and arc labels with endpoint maps, and
   `Grid.real` and `Layers.data` construct the corresponding real critical values and finite
