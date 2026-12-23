@@ -1626,4 +1626,17 @@ theorem polynomialPath_num_den_log2_le (I : Stored.Input) (H : ℕ)
   exact rationalSliceHeight_num_den_log2_le q H
     (polynomialPath_height_le I H hH hI q hq)
 
+/-- The stored grade height bound of an encoded raw input bounds both coordinates of every
+generator and relation grade of both raw presentations. -/
+theorem storedGradeHeightBound_encode_iff (I : RationalPresentationInput.RawInput) (H : ℕ) :
+    storedGradeHeightBound (encode I) H ↔
+      (∀ j c, rationalHeight (I.left.generatorGrade j c) ≤ H) ∧
+        (∀ i c, rationalHeight (I.left.relationGrade i c) ≤ H) ∧
+          (∀ j c, rationalHeight (I.right.generatorGrade j c) ≤ H) ∧
+            ∀ i c, rationalHeight (I.right.relationGrade i c) ≤ H := by
+  simp only [storedGradeHeightBound, encode, encodePresentation, Stored.grades,
+    List.mem_append, List.mem_map, List.mem_finRange, true_and, or_imp, forall_and,
+    forall_exists_index, forall_apply_eq_imp_iff, Fin.forall_fin_two, forall_and]
+  tauto
+
 end TDA.Persistence.RationalSliceMatching

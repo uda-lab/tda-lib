@@ -2306,6 +2306,14 @@ slice-matching distance from this value. `polynomialCandidateScore_value_eq_cand
 identifies each counted score with its public candidate value. `polynomialRun_witness_cost`
 gives an exact-oracle matching at the polynomial evaluator's returned chart point and
 identifies its normalized cost with the returned value whenever that value is finite.
+`polynomialRun_threshold_witness` gives, for a finite returned value, the counted threshold
+backend's checked perfect matching and essential bijection on `polynomialRunDiagrams X`; the
+backend value divided by `polynomialRunNormalization X` is the returned value.
+`polynomialInputSize_encode` (`simp`, by `rfl`) expresses `n` for an encoded raw input as its
+total number of generators and relations, and `storedGradeHeightBound_encode_iff` expresses
+the grade height hypothesis of `polynomialPath_height_le` on the raw grades.
+`polynomialTwoGenerator_polynomialRun_value` and `polynomialBoundary_polynomialRun_value`
+evaluate the polynomial evaluator on two fixtures through `polynomialRun_value_eq_run`.
 `polynomialTwoGeneratorInput : RawInput`,
 `polynomialTwoGeneratorValidated : ValidatedInput`, and `polynomialTiedInput : RawInput` are
 the named inputs for the two-generator and tied-cost fixture statements.

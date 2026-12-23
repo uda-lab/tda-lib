@@ -8,6 +8,15 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `RationalSliceMatching.polynomialRun_threshold_witness` gives, for a finite value of the
+  polynomial evaluator, the threshold backend's checked perfect matching and essential
+  bijection at the returned chart point, with value equal to the returned value after
+  normalization. `polynomialInputSize_encode` and `storedGradeHeightBound_encode_iff` state the
+  size and grade-height hypotheses of the counter and height bounds on raw inputs;
+  `polynomialTwoGenerator_polynomialRun_value` and `polynomialBoundary_polynomialRun_value`
+  evaluate the polynomial evaluator on two fixtures. `polynomialEssentialSorted_length` is
+  deprecated in favour of `List.length_insertionSort`.
+
 ## v0.7.0
 
 Published 2026-12-22. [Release notes](https://github.com/uda-lab/tda-lib/releases/tag/v0.7.0)

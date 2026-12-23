@@ -259,4 +259,52 @@ theorem polynomialRun_correct (X : ValidatedInput) :
   rw [polynomialRun_value_eq_run]
   exact run_correct X
 
+/-- At the polynomial evaluator's returned chart point, a finite returned value carries the
+threshold backend's own witness: its value divided by `polynomialRunNormalization X` is the
+returned value, and it supplies a checked perfect matching of the rational finite cost table
+whose partners are the returned candidate, together with an essential bijection, at that
+threshold value. -/
+theorem polynomialRun_threshold_witness (X : ValidatedInput)
+    (hfinite : (polynomialRun (encode ⟨X.left.raw, X.right.raw⟩)).value ≠ ⊤) :
+    (thresholdBottleneck (polynomialRunDiagrams X).1 (polynomialRunDiagrams X).2).value.map
+        (fun q => q / polynomialRunNormalization X) =
+      (polynomialRun (encode ⟨X.left.raw, X.right.raw⟩)).value ∧
+    treeGrowthMatchingCheck
+      (rationalFiniteCostTable (polynomialRunDiagrams X).1 (polynomialRunDiagrams X).2)
+      (max (thresholdBottleneck (polynomialRunDiagrams X).1
+          (polynomialRunDiagrams X).2).finite.value
+        (thresholdBottleneck (polynomialRunDiagrams X).1
+          (polynomialRunDiagrams X).2).essentialValue)
+      (thresholdBottleneck (polynomialRunDiagrams X).1
+        (polynomialRunDiagrams X).2).finite = true ∧
+    ∃ P : PerfectMatching
+        (rationalFiniteCostTable (polynomialRunDiagrams X).1 (polynomialRunDiagrams X).2)
+        (max (thresholdBottleneck (polynomialRunDiagrams X).1
+            (polynomialRunDiagrams X).2).finite.value
+          (thresholdBottleneck (polynomialRunDiagrams X).1
+            (polynomialRunDiagrams X).2).essentialValue),
+      (∀ x, (thresholdBottleneck (polynomialRunDiagrams X).1
+          (polynomialRunDiagrams X).2).finite.candidate x = some (P.partner x)) ∧
+      ∃ e : Fin (polynomialRunDiagrams X).1.essentialBirths.length ≃
+          Fin (polynomialRunDiagrams X).2.essentialBirths.length,
+        ∀ i, rationalEssentialCost (polynomialRunDiagrams X).1 (polynomialRunDiagrams X).2
+            i (e i) ≤
+          max (thresholdBottleneck (polynomialRunDiagrams X).1
+              (polynomialRunDiagrams X).2).finite.value
+            (thresholdBottleneck (polynomialRunDiagrams X).1
+              (polynomialRunDiagrams X).2).essentialValue := by
+  have hwinner := polynomialRun_winner_spec X
+  have hvalue : (thresholdBottleneck (polynomialRunDiagrams X).1
+      (polynomialRunDiagrams X).2).value.map (fun q => q / polynomialRunNormalization X) =
+        (polynomialRun (encode ⟨X.left.raw, X.right.raw⟩)).value := by
+    rw [thresholdBottleneck_value_eq_exactBottleneck, hwinner.2]
+    rfl
+  have hlen : (polynomialRunDiagrams X).1.essentialBirths.length =
+      (polynomialRunDiagrams X).2.essentialBirths.length := by
+    by_contra hne
+    apply hfinite
+    rw [← hvalue, (thresholdBottleneck_top_iff _ _).2 hne]
+    rfl
+  exact ⟨hvalue, thresholdBottleneck_witness_cost _ _ hlen⟩
+
 end TDA.Persistence.RationalSliceMatching

@@ -6,6 +6,10 @@ namespace TDA.Persistence.ThresholdMatching
 
 universe u v
 
+/-- The state of one alternating-tree growth from an unmatched `root` on the dummy-completed
+graph: the current matching, the Boolean masks of reached left and right vertices (indexed by
+`leftIndex` and `rightIndex`), the stored alternating path to each reached left vertex, and for
+each right vertex the cheapest known edge cost from a reached left vertex with that vertex. -/
 structure GrowthState (p q : ℕ) (κ : Type u) where
   matching : MatchingState p q
   root : Fin p ⊕ Fin q
@@ -491,6 +495,9 @@ def tickN {κ : Type u} : ℕ → TickM κ (PUnit.{u + 1})
       tick
       tickN n
 
+/-- Counted update of the cheapest-edge entry of the right vertex `r` after the left vertex `l`
+is reached: unchanged when `r` is already reached or `l r` is not an edge, replaced when the
+edge cost of `l r` is smaller than the stored cost or no cost is stored. -/
 def updateBestAt {p q : ℕ} {κ : Type u} [LinearOrder κ]
     (C : CostTable p q κ) (reachedRight : Array Bool)
     (best : Array (Option (WithBot κ × (Fin p ⊕ Fin q))))
@@ -909,6 +916,8 @@ def betterEntry {p q : ℕ} {κ : Type u} [LinearOrder κ]
       | some oldEntry =>
           if scanEntryCost entry < scanEntryCost oldEntry then some entry else old
 
+/-- Counted scan of the listed right vertices for the unreached one with the smallest stored
+cheapest-edge cost, starting from `selected`; ties keep the earlier entry. -/
 def scanBest {p q : ℕ} {κ : Type u} [LinearOrder κ]
     (reachedRight : Array Bool)
     (best : Array (Option (WithBot κ × (Fin p ⊕ Fin q)))) :
@@ -1281,6 +1290,9 @@ def hallReachedRight {p q : ℕ} (H : HallCertificate p q)
     (r : Fin q ⊕ Fin p) : Bool :=
   (H.rightReached[rightIndex r]?).getD false
 
+/-- A Hall certificate at threshold `t` is valid when its masks have size `p + q`, it reaches
+strictly more left than right vertices, and every edge of cost at most `t` from a reached left
+vertex ends at a reached right vertex (a Hall obstruction at `t`). -/
 def HallCertificateValid {p q : ℕ} {κ : Type u}
     [LinearOrder κ] [DecidableLE κ]
     (C : CostTable p q κ) (t : κ) (H : HallCertificate p q) : Prop :=
@@ -1414,6 +1426,11 @@ private theorem growth_hall_valid {p q : ℕ} {κ : Type u}
   exact ⟨by simpa [H] using hleftSize, by simpa [H] using hrightSize,
     hcount, hneighbors⟩
 
+/-- Counted growth of the alternating tree with at most `fuel` steps. Each step selects the
+cheapest edge to an unreached right vertex (`scanBest`); it returns a Hall certificate when
+that cost exceeds the threshold, augments the matching along the stored path when the right
+vertex is unmatched, and otherwise reaches its mate and continues. With no selectable edge or
+no fuel left it reports a stall. -/
 def growSteps {p q : ℕ} {κ : Type u} [LinearOrder κ]
     (C : CostTable p q κ) (threshold : Option κ)
     (rightVertices : List (Fin q ⊕ Fin p)) :
