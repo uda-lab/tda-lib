@@ -8,6 +8,7 @@ namespace TDA.Persistence.RationalSliceMatching
 open RationalPresentationInput RationalBottleneck
 open scoped ENNReal
 
+/-- A validated stored winner is a positive-line point or one of the two slope limits. -/
 theorem runStored_chartPoint_classification (X : ValidatedInput) :
     ((runStored X).chartKind = .positiveLine ∧
       0 < (runStored X).chartPoint.1 ∧ (runStored X).chartPoint.1 < 1) ∨
@@ -25,6 +26,8 @@ theorem runStored_chartPoint_classification (X : ValidatedInput) :
   · exact .inr (.inr ⟨by simp [e, classifyChartPoint], e⟩)
   · exact .inl ⟨by simp [classifyChartPoint, h.not_gt, e.not_gt, h.ne', e.ne], h, e⟩
 
+/-- For validated `X` and a matching `a` returned by its stored winner, the inverse-normalized
+matching cost equals the embedded stored value. -/
 theorem runStored_witness_cost (X : ValidatedInput)
     (a : RationalBottleneck.Candidate
       (runStored X).winner.leftDiagram (runStored X).winner.rightDiagram)
@@ -60,12 +63,15 @@ theorem runStored_witness_cost (X : ValidatedInput)
   rw [(runStored X).winner.matching_cost a h, hv, embedValue_div hp]
   simp [p, compactSliceNormalization]
 
+/-- For validated `X`, the stored value is `⊤` exactly when its coefficient cokernel dimensions
+differ. -/
 theorem runStored_value_top_iff (X : ValidatedInput) :
     (runStored X).value = ⊤ ↔
       Module.finrank (ZMod 2) X.left.toMatrixPresentation.coefficientCokernel ≠
         Module.finrank (ZMod 2) X.right.toMatrixPresentation.coefficientCokernel := by
   rw [runStored_value_eq, run_value_top_iff]
 
+/-- For validated `X`, the stored search has no matching exactly when its value is `⊤`. -/
 theorem runStored_matching_eq_none_iff_value_top (X : ValidatedInput) :
     (runStored X).matching = none ↔ (runStored X).value = ⊤ := by
   obtain ⟨z, _, he⟩ := runStored_winner_spec X
@@ -78,12 +84,15 @@ theorem runStored_matching_eq_none_iff_value_top (X : ValidatedInput) :
     IntegerBottleneck.run_matching, IntegerBottleneck.solve_eq_none_iff,
     integerPresentation_essential_length, integerPresentation_essential_length]
 
+/-- For validated `X`, its embedded stored value equals the slice matching distance of the two
+presented modules, using their finite-presentation proofs. -/
 theorem runStored_correct (X : ValidatedInput) :
     RationalBottleneck.embedValue (runStored X).value =
       sliceMatchingDistance X.left.presentedModule X.right.presentedModule
         X.left.presentedModule_finitelyPresented X.right.presentedModule_finitelyPresented := by
   rw [runStored_value_eq, run_correct]
 
+/-- Permuting rows and columns of either validated presentation preserves the embedded value. -/
 theorem runStored_embedded_permuteRowsColumns
     (X Y : ValidatedPresentation)
     (ρX : Equiv.Perm (Fin X.raw.relationCount))

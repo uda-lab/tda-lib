@@ -324,6 +324,8 @@ def exactBottleneck (D E : RationalDiagram) : WithTop ℚ :=
 def embedValue (q : WithTop ℚ) : ℝ≥0∞ :=
   q.recTopCoe ⊤ fun x => ENNReal.ofReal (x : ℝ)
 
+/-- For rational diagrams `D` and `E`, the exact bottleneck is `⊤` exactly when their essential
+birth lists have different lengths. -/
 theorem exactBottleneck_top_iff (D E : RationalDiagram) :
     exactBottleneck D E = ⊤ ↔
       D.essentialBirths.length ≠ E.essentialBirths.length := by
