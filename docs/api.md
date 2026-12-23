@@ -216,8 +216,8 @@ and `Compatible.interleavingDist_le` proves that the extended distance cannot in
 Compatible functors compose, and `Translation.compatibleWhiskeringRight` supplies the comparison
 for postcomposition of translation flows. The public corollaries
 `intervalInterleavingDistance_postcomp` and `realInterleavingDistance_postcomp` give the distance
-bounds for arbitrary functors on interval precosheaves and real-indexed modules. The
-parameter-changing `TDA.Persistence.scaleFunctor` does not satisfy this same-parameter contract.
+bounds for arbitrary functors on interval precosheaves and real-indexed modules. Parameter
+rescaling by `TDA.Persistence.scaleFunctor` is outside the result established by this F4 API.
 
 ### Directional lower-star homology
 
