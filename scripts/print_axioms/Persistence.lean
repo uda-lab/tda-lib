@@ -10618,3 +10618,8 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.familyModule_isLeftBounded
 #print axioms TDA.Persistence.LocallyFiniteDecoratedDiagram.finiteSourceCost_le_matchingCost
 #print axioms TDA.Persistence.LocallyFiniteDecoratedDiagram.finiteTargetCost_le_matchingCost
+#print axioms TDA.Persistence.RationalSliceMatching.polynomialInputSize_encode
+#print axioms TDA.Persistence.RationalSliceMatching.storedGradeHeightBound_encode_iff
+#print axioms TDA.Persistence.RationalSliceMatching.polynomialRun_threshold_witness
+#print axioms TDA.Persistence.RationalSliceMatching.polynomialTwoGenerator_polynomialRun_value
+#print axioms TDA.Persistence.RationalSliceMatching.polynomialBoundary_polynomialRun_value

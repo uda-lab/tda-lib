@@ -309,6 +309,9 @@ theorem writeLeftPath_value {p q : ℕ} {κ : Type u}
     (writeLeftPath (κ := κ) a i path).1.down = a.set! (leftIndex i) path := by
   simp [writeLeftPath, tickM_fst_bind, tickM_fst_pure, tick]
 
+/-- The edge costs of the dummy-completed bipartite graph of a cost table: pair costs between
+original vertices, the deletion cost between an original vertex and its own dummy partner, no
+edge between an original vertex and another vertex's dummy, and cost `⊥` between two dummies. -/
 def edgeCostSpec {p q : ℕ} {κ : Type u} [LinearOrder κ]
     (C : CostTable p q κ) :
     (Fin p ⊕ Fin q) → (Fin q ⊕ Fin p) → Option (WithBot κ)
@@ -324,6 +327,9 @@ def edgeWithin {p q : ℕ} {κ : Type u} [LinearOrder κ]
     (l : Fin p ⊕ Fin q) (r : Fin q ⊕ Fin p) : Prop :=
   ∃ c, edgeCostSpec C l r = some c ∧ c ≤ bound
 
+/-- Counted read of `edgeCostSpec`: one tick for a pair-cost read or a failed deletion test, two for
+a deletion test followed by its cost read, none for two dummies (`readEdgeCost_fst`,
+`readEdgeCost_count_le`). Each `CostTable` read is charged as one operation. -/
 def readEdgeCost {p q : ℕ} {κ : Type u}
     [LinearOrder κ] (C : CostTable p q κ) (l : Fin p ⊕ Fin q)
     (r : Fin q ⊕ Fin p) :
@@ -349,6 +355,9 @@ theorem readEdgeCost_count_le {p q : ℕ} {κ : Type u}
     (readEdgeCost C l r).2 ≤ 2 := by
   cases l <;> cases r <;> simp [readEdgeCost] <;> split <;> omega
 
+/-- Two mate arrays for the dummy-completed graph, indexed by `leftIndex` and `rightIndex`. The
+arrays are not required to be consistent; `MatchingInvariant` states when they form a
+matching. -/
 structure MatchingState (p q : ℕ) where
   left : Array (Option (Fin q ⊕ Fin p))
   right : Array (Option (Fin p ⊕ Fin q))
