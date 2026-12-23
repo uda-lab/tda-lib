@@ -611,7 +611,6 @@ import TDA.Persistence.ThresholdBottleneck.Algorithm
 import TDA.Persistence.ThresholdBottleneck
 import TDA.Persistence.RationalHeight
 import TDA.Persistence.RationalHeightMulHeight
-import TDA.Persistence.RationalHeightExamples
 import TDA.Persistence.RationalHeightIntersection
 import TDA.Persistence.RationalSliceHeightBound
 import TDA.Persistence.RationalSliceHeightCuts
