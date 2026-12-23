@@ -9,7 +9,7 @@ import Mathlib.CategoryTheory.Types.Basic
 * `addTranslation`: translation of `ℝ≥0` by `(· + a)`, and its flow on `ℝ≥0 ⥤ Type`: the unit
   component evaluates to an image of an order relation, and `zero_left` holds at a nonzero
   diagram.
-* `unit_zero` and `unit_comp_le` at the parameter `0` and at `ε < δ`.
+* `unit_zero` at the parameter `0`, and `unit_comp_le` at `0 ≤ 1`, `1 < 2` and `0 ≤ 0`.
 -/
 
 open CategoryTheory

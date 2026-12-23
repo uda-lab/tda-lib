@@ -28,7 +28,7 @@ these explicit fields rather than as a monoidal functor.
 
 ## Unit and derived laws
 
-The unit `T.unit a : 𝟭 C ⟶ T.obj a` is `T.zeroIso.inv ≫ T.le (zero_le a)`. It is the inverse
+The unit `T.unit a : 𝟭 C ⟶ T.obj a` is `T.zeroIso.inv ≫ T.le (zero_le : 0 ≤ a)`. It is the inverse
 unit isomorphism at `a = 0` (`unit_zero`) and is compatible with the order maps
 (`unit_comp_le`). The whiskered-unit laws say that the unit at the outer parameter, or the
 inner unit mapped by the outer endofunctor, followed by the composition, is the order map into
@@ -56,8 +56,10 @@ different part of the structure and would need its own coherence data and its ow
 about zero-parameter interleavings:
 
 - a noninvertible unit at parameter `0`, as for the constructible-space smoothing
-  `TDA.Reeb.RGraph.constructibleSmoothing`, whose zero smoothing is the Reeb reflection;
-- a noninvertible composition, as for the geometric product thickening, whose addition map is
-  not an isomorphism (`TDA.Reeb.GeometricThickening.not_isIso_addNatTrans_app_one_one`).
+  `TDA.Reeb.RGraph.constructibleSmoothing`, whose zero smoothing is, up to natural
+  isomorphism, the Reeb reflection;
+- a noninvertible composition, as for the geometric product thickening, whose addition map at
+  parameters `1, 1` is not an isomorphism at the one-point space
+  (`TDA.Reeb.GeometricThickening.not_isIso_addNatTrans_app_one_one`).
 
 No metric-space structure is derived from a flow.
