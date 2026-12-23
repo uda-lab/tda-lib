@@ -8,31 +8,40 @@ cross-version compatibility promise.
 
 ## Unreleased
 
-- Order-free Mapper companions (#1630): `mapperHomologyPModuleOrderFree` chooses the component orders
-  internally and is isomorphic to `mapperHomologyPModule` for every supplied family of orders
+- `LocallyFiniteDecoratedDiagram.finiteSourceCost_le_matchingCost` and
+  `LocallyFiniteDecoratedDiagram.finiteTargetCost_le_matchingCost` bound the source and target
+  cost terms of an occurrence matching by its cost; the pseudometric laws and the finite
+  pointwise cost projections use them. `familyModule_isLeftBounded` shows that an algebraic
+  family of support interval modules over a field with every support in `[a, ∞)` is left
+  bounded.
+
+- Order-free Mapper companions (#1630): `mapperHomologyPModuleOrderFree` chooses the component
+  orders internally and is isomorphic to `mapperHomologyPModule` for every supplied family of orders
   (`mapperHomologyPModuleOrderFreeIso`); `stepMapperDiagramOrderFree` and `mapperBarcodeOrderFree`
   equal the ordered step diagram and barcode for every supplied family of orders, and two order-free
   modules on `Fin N` are isomorphic exactly when their barcodes agree
   (`nonempty_iso_iff_mapperBarcodeOrderFree_eq`); the equalities are `stepMapperDiagramOrderFree_eq`
   and `mapperBarcodeOrderFree_eq`, the barcode realization is `nonempty_mapperBarcodeOrderFreeIso`,
   and `mapperHomologyPModuleOrderFree_finiteDimensional` gives finite-dimensional values over a
-  field when the Mapper complex of every stage has finitely many faces in the degree. The centred-tower perturbation bound
-  (`realInterleavingDistance_centredMapperHomologyOrderFree_le`), its rank lower bound
-  (`le_realInterleavingDistance_centredMapperHomologyOrderFree_of_finrank_lt`), the finite bottleneck
-  distance of capped centred diagrams (`bottleneck_cappedCentredDiagramOrderFree_lt_top`) and their
-  essential counts (`card_essentialPart_cappedCentredDiagramOrderFree_zero`,
+  field when the Mapper complex of every stage has finitely many faces in the degree. The
+  centred-tower perturbation bound (`realInterleavingDistance_centredMapperHomologyOrderFree_le`),
+  its rank lower bound (`le_realInterleavingDistance_centredMapperHomologyOrderFree_of_finrank_lt`),
+  the finite bottleneck distance of capped centred diagrams
+  (`bottleneck_cappedCentredDiagramOrderFree_lt_top`) and their essential counts
+  (`card_essentialPart_cappedCentredDiagramOrderFree_zero`,
   `card_essentialPart_cappedCentredDiagramOrderFree_succ`,
   `card_essentialPart_cappedCentredDiagramOrderFree_zero_of_unique`,
   `card_essentialPart_cappedCentredDiagramOrderFree_plHeight`,
   `card_essentialPart_cappedCentredDiagramOrderFree_plHeight_zero_of_unique`) are stated for these
-  order-free objects. `TDA.Mapper.RefinementHomologyOrderFreeCompanionsExamples` checks the perturbation bound
-  for `id` and `shiftByOne` on `ℝ` over `ZMod 3` (`id_shiftByOne_interleavingDistance_le`), the merge
-  barcode `{[0, 2), [0, 1)}` and its agreement with the ordered barcode for the reversed well order
-  `mergeReversedOrder` (`merge_mapperBarcodeOrderFree`, `merge_mapperBarcodeOrderFree_eq_reversed`,
-  `merge_mapperBarcode_reversed`, with the instance `mergeIndex_finite`), the single edge with heights `h01` and `h31` on `quarterGrid9`
-  (`edge_bottleneck_cappedCentredDiagramOrderFree_lt_top`, `edge_essential_zero_orderFree`) and the
-  empty domain (`emptyDomain_mapperBarcodeOrderFree`, with the instances
-  `emptyMap_componentIndex_isEmpty` and `emptyMap_face_isEmpty`).
+  order-free objects. `TDA.Mapper.RefinementHomologyOrderFreeCompanionsExamples` checks the
+  perturbation bound for `id` and `shiftByOne` on `ℝ` over `ZMod 3`
+  (`id_shiftByOne_interleavingDistance_le`), the merge barcode `{[0, 2), [0, 1)}` and its agreement
+  with the ordered barcode for the reversed well order `mergeReversedOrder`
+  (`merge_mapperBarcodeOrderFree`, `merge_mapperBarcodeOrderFree_eq_reversed`,
+  `merge_mapperBarcode_reversed`, with the instance `mergeIndex_finite`), the single edge with
+  heights `h01` and `h31` on `quarterGrid9` (`edge_bottleneck_cappedCentredDiagramOrderFree_lt_top`,
+  `edge_essential_zero_orderFree`) and the empty domain (`emptyDomain_mapperBarcodeOrderFree`, with
+  the instances `emptyMap_componentIndex_isEmpty` and `emptyMap_face_isEmpty`).
 
 ## v0.7.0
 
@@ -301,8 +310,10 @@ Published 2026-12-22. [Release notes](https://github.com/uda-lab/tda-lib/release
 
 - Caller-instance companions `interMemberPreimageMapWithDecidableEq`,
   `refinementFaceMapWithDecidableEq` and `multiNerveMapWithDecidableEq` use the supplied
-  decidable equality for image labels. The preimage map retains injectivity, and the
-  refinement maps retain their representative, face-commutation and cell formulas.
+  decidable equality for image labels. The preimage map retains injectivity
+  (`interMemberPreimageMapWithDecidableEq_injective`), and the refinement maps retain their
+  representative, face-commutation (`refinementFaceMapWithDecidableEq_faceMap`) and cell
+  (`multiNerveMapWithDecidableEq_mk`) formulas.
   Classical compatibility is stated through the component map induced by identity inclusion
   between the two image intersections.
 
@@ -325,7 +336,12 @@ Published 2026-12-22. [Release notes](https://github.com/uda-lab/tda-lib/release
 
 - `FunctionalDistortionWitness.ofHeightMapPair` turns a height-map pair on arbitrary
   topological spaces into a functional-distortion witness at three times its radius,
-  with the same maps and a closed-band path comparison. For all `X Y : RGraphCat`,
+  with the same maps and a closed-band path comparison.
+  `heightPathDistance_eq_heightPathBandDistance` identifies the path distance between two
+  points with the infimum of the widths of closed height bands that contain the heights of a
+  path between them. Conversely,
+  `FunctionalDistortionWitness.toHeightMapPair` turns a witness at `r` into a
+  `HeightMapPair` at every radius strictly larger than `r`. For all `X Y : RGraphCat`,
   `RGraph.dFD_le_three_mul_geometricInterleavingDistance` completes the comparison
   with `RGraph.geometricInterleavingDistance_le_dFD` in `ℝ≥0∞`, including empty
   objects and pairs with no finite interleaving.
