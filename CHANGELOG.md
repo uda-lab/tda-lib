@@ -43,6 +43,25 @@ cross-version compatibility promise.
   `edge_essential_zero_orderFree`) and the empty domain (`emptyDomain_mapperBarcodeOrderFree`, with
   the instances `emptyMap_componentIndex_isEmpty` and `emptyMap_face_isEmpty`).
 
+- Order-free simplicial persistence modules and diagrams (#1631):
+  `simplicialHomologyPModuleOrderFree` is the simplicial homology persistence module of a filtration
+  on vertices with no order, with `simplicialHomologyPModuleOrderFree_obj`,
+  `structureMap_simplicialHomologyPModuleOrderFree` and the isomorphisms
+  `simplicialHomologyPModuleIso_of_linearOrder` (two orders) and
+  `simplicialHomologyPModuleOrderFreeIso` (to every supplied order), with
+  `simplicialHomologyPModuleIso_of_linearOrder_hom_app` and
+  `simplicialHomologyPModuleOrderFreeIso_hom_app`. `dgm_congr_linearOrder` and
+  `logDgm_congr_linearOrder` show that `dgm` and `logDgm` do not depend on the vertex order;
+  `moduleDiagram_eq_of_iso` equates module diagrams of isomorphic modules; `logDgmOrderFree` with
+  `logDgmOrderFree_eq` is the log-scale diagram without an order. The sparse Rips bounds have
+  order-free forms `sparseRipsLogDistanceOrderFree_le` and
+  `sparseLogDiagramOrderFree_bottleneck_le`.
+  Fixtures: `fin3Reversed`, `hollowReal_dgm_congr_reversed_zmod2`,
+  `hollowReal_dgm_congr_reversed_zmod3`, `hollowReal_dgm_reversed_one`,
+  `hollowReal_logDgmOrderFree_one`, `logDgmOrderFree_points_eq_zero_of_isEmpty`, and on the three
+  points `triPts` of `ℝ × ℝ` (`TriPt`, `triSeed`) `triPt_sparseRipsLogDistanceOrderFree_le` and
+  `triPt_sparseLogDiagramOrderFree_bottleneck_le`.
+
 ## v0.7.0
 
 Published 2026-12-22. [Release notes](https://github.com/uda-lab/tda-lib/releases/tag/v0.7.0)
