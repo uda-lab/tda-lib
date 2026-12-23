@@ -14,7 +14,16 @@ cross-version compatibility promise.
   `Fin (size P)`. `mat` stores occurrence counts modulo two;
   `mat_apply_eq_ite_of_nodup` and `mat_mulVec_eq_sum_occurrences` expose its entry and product
   formulas.
-
+- Finite interleaving certificates: in `TDA.Persistence.InterleavingComplexity`, `Cert X Y`
+  holds six F₂ matrices between validated presentations, with relation matrix `D X` the
+  transpose of the stored coefficients. `ValidAt ε X Y w` combines the support masks `fits` at
+  shifts `ε` and `ε + ε` with the four lift and doubled-shift equations. `ValidAt.intro`, the
+  ten projections `ValidAt.fits_A`, `ValidAt.fits_B`, `ValidAt.fits_U`, `ValidAt.fits_V`,
+  `ValidAt.fits_H`, `ValidAt.fits_K`, `ValidAt.A_mul_D`, `ValidAt.B_mul_D`,
+  `ValidAt.B_mul_A_add_one` and `ValidAt.A_mul_B_add_one`, `Cert.swap`, `Cert.swap_swap` and
+  `ValidAt.swap` complete the interface. Public examples are
+  `asymCert_equations`, `asym_two_validAt`, `asym_three_not_validAt`,
+  `asymRaw_negative_rejected`, `asymRaw_two_accepted`, `empty_validAt` and `single_validAt`.
 - Cross-universe order-free sublevel diagrams: `dgmOrderFree` supports finite-face filters with
   arbitrary linearly ordered grade types, no order on the original vertices, and internal finite
   support labels in the coefficient field's universe. `dgmOrderFree_eq_dgm` compares the

@@ -2559,6 +2559,32 @@ checks the shared-relation barcode `[(0, 1/2)]`, no essential births, and counte
 the two bars `[(0, 1), (0, 1)]`, exercises the actual `-3/2` reducer cancellation with reduced
 coefficient `1/2`, and applies the counted matrix and barcode correctness theorems.
 
+### Finite interleaving certificates for validated presentations
+
+Import `TDA.Persistence.InterleavingComplexity.Certificate`. In
+`TDA.Persistence.InterleavingComplexity`, for validated presentations `X Y` the matrix
+`D X : Matrix (G X) (R X) F` over `F = ZMod 2` is the transpose of the stored coefficients:
+generator occurrences index its rows and relation occurrences its columns. `gen X` and `rel X`
+are the real grades of `X.toMatrixPresentation`. `fits ε s t A` holds when every nonzero entry
+`A i j` satisfies `t i ≤ translation ε (s j)`. A `Cert X Y` consists of six matrices acting on
+columns: generator lifts `A`, `B`, relation lifts `U`, `V`, and doubled-shift witnesses `H`, `K`.
+`ValidAt ε X Y w` is the conjunction of `fits ε` for `A` (from `gen X` to `gen Y`), `B`, `U`
+(from `rel X` to `rel Y`) and `V`, `fits (ε + ε)` for `H` (from `gen X` to `rel X`) and `K`, and
+the equations `A * D X = D Y * U`, `B * D Y = D X * V`, `B * A + 1 = D X * H` and
+`A * B + 1 = D Y * K`. `ValidAt.intro` assembles the ten conditions, and `ValidAt.fits_A`,
+`fits_B`, `fits_U`, `fits_V`, `fits_H`, `fits_K`, `A_mul_D`, `B_mul_D`, `B_mul_A_add_one` and
+`A_mul_B_add_one` project them. `Cert.swap` exchanges `A`/`B`, `U`/`V` and `H`/`K`;
+`Cert.swap_swap` and `ValidAt.swap` show it is an involution preserving validity.
+
+The fixtures in `TDA.Persistence.InterleavingComplexity.CertificateExamples` check a
+two-generator, one-relation presentation against a one-generator presentation without relations
+at shift `1`: the relation born at `(2,2)` passes (`asym_two_validAt`) and the same matrices fail
+with the birth at `(3,3)` (`asym_three_not_validAt`). `asymCert_equations` gives the four
+matrix equations of that certificate for every nonnegative birth. `asymRaw_negative_rejected`
+shows that `validate` rejects the same row born at `(-1,-1)`, and `asymRaw_two_accepted` that it
+returns the fixture born at `(2,2)`. `empty_validAt` covers two empty presentations at every
+shift and `single_validAt` a one-occurrence self-certificate at shift `0`.
+
 ### Finite presentations of categorical colimits
 
 `GradedFree.FinitelyPresented` remains the existence of a finite graded-free
