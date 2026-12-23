@@ -8,6 +8,10 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `TDA.Persistence` and `TDA.Sheaf` now expose the ordinary library modules; their fixture
+  modules are in `TDA.Persistence.Examples` and `TDA.Sheaf.Examples`, and remain available
+  through `TDA`.
+
 - `LocallyFiniteDecoratedDiagram.finiteSourceCost_le_matchingCost` and
   `LocallyFiniteDecoratedDiagram.finiteTargetCost_le_matchingCost` bound the source and target
   cost terms of an occurrence matching by its cost; the pseudometric laws and the finite

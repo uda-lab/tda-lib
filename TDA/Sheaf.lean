@@ -134,7 +134,6 @@ import TDA.Sheaf.BasicWindowCohomology
 import TDA.Sheaf.PLFaceWindows
 import TDA.Sheaf.PLConstructible
 import TDA.Sheaf.RationalPLStars
-import TDA.Sheaf.RationalPLStarsExamples
 import TDA.Sheaf.OpenMayerVietoris
 import TDA.Sheaf.SingularCochainMayerVietoris
 import TDA.Sheaf.BandWindowSections
@@ -179,13 +178,9 @@ import TDA.Sheaf.NormedBandConvolutionProduct
 import TDA.Sheaf.NormedBandConvolutionWitness
 import TDA.Sheaf.NormedBandConvolutionDistance
 import TDA.Sheaf.NormedBandProjectionConvolution
-import TDA.Sheaf.NormedBandConvolutionDistanceExamples
 import TDA.Sheaf.EuclideanOrthantImageDistance
 import TDA.Sheaf.RationalPointProjection
 import TDA.Sheaf.RationalPointProjectionSheaf
-import TDA.Sheaf.RationalPointProjectionExamples
-import TDA.Sheaf.RealPointProjectionFixture
-import TDA.Sheaf.RationalPointProjectionBounds
 import TDA.Sheaf.FiniteClosedResolution
 import TDA.Sheaf.RationalPLNerve
 import TDA.Sheaf.ClosedPieceSections
@@ -204,7 +199,6 @@ import TDA.Sheaf.RationalPLDecoration
 import TDA.Sheaf.RationalPLBarcode
 import TDA.Sheaf.RationalPLPipeline
 import TDA.Sheaf.RationalPLPipelineCertificates
-import TDA.Sheaf.RationalPLPipelineExamples
 import TDA.Sheaf.PLProjectedDirectionMax
 import TDA.Sheaf.RationalPLMatching
 import TDA.Sheaf.RationalPLPipelineCorrectness
