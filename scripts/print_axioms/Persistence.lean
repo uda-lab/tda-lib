@@ -10728,3 +10728,22 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.Morse.Optimal.CountExamples.triangle_empty_missed
 #print axioms TDA.Persistence.Morse.Optimal.CountExamples.loop_reaches_two
 #print axioms TDA.Persistence.Morse.Optimal.CountExamples.loop_not_reaches_three
+
+-- Rooted complexes and lifted peeling orders.
+#print axioms TDA.Persistence.Morse.Optimal.Peel.chosen_injective
+#print axioms TDA.Persistence.Morse.Optimal.mem_rooted_faces
+#print axioms TDA.Persistence.Morse.Optimal.rootedTriEquiv_apply_val
+#print axioms TDA.Persistence.Morse.Optimal.subset_rootedTriEquiv_iff
+#print axioms TDA.Persistence.Morse.Optimal.rooted_card_le
+#print axioms TDA.Persistence.Morse.Optimal.card_rooted_vertices
+#print axioms TDA.Persistence.Morse.Optimal.lift_peel
+#print axioms TDA.Persistence.Morse.Optimal.SpokesExamples.rooted_emptyC_faces
+#print axioms TDA.Persistence.Morse.Optimal.SpokesExamples.rooted_emptyC_vertices
+#print axioms TDA.Persistence.Morse.Optimal.SpokesExamples.emptyPeel_lift
+#print axioms TDA.Persistence.Morse.Optimal.SpokesExamples.trianglePeel_lift
+#print axioms TDA.Persistence.Morse.Optimal.SpokesExamples.twoTri_no_shared_choice
+#print axioms TDA.Persistence.Morse.Optimal.SpokesExamples.rooted_twoTri_label_four
+#print axioms TDA.Persistence.Morse.Optimal.SpokesExamples.rooted_twoTri_triangles
+#print axioms TDA.Persistence.Morse.Optimal.SpokesExamples.twoPeel_skipped
+#print axioms TDA.Persistence.Morse.Optimal.SpokesExamples.twoPeel_lift
+#print axioms TDA.Persistence.Morse.Optimal.SpokesExamples.simplexPeel_lift
