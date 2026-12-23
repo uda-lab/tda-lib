@@ -19,26 +19,7 @@ variable {k : Type u} [Field k] {g r g' r' : ℕ}
 def compactSliceCandidateBox
     (X : MatrixPresentation k (Fin 2 → ℝ) g r)
     (Y : MatrixPresentation k (Fin 2 → ℝ) g' r') : Box := by
-  have hX : 0 ≤ compactSlicePresentationGradeRadius X := by
-    unfold compactSlicePresentationGradeRadius
-    have hg : 0 ≤ Finset.univ.fold max 0 (fun j : Fin g =>
-        max |X.generatorGrade j 0| |X.generatorGrade j 1|) :=
-      (Finset.le_fold_max 0).mpr (Or.inl le_rfl)
-    exact le_trans hg (le_max_left _ _)
-  have hY : 0 ≤ compactSlicePresentationGradeRadius Y := by
-    unfold compactSlicePresentationGradeRadius
-    have hg : 0 ≤ Finset.univ.fold max 0 (fun j : Fin g' =>
-        max |Y.generatorGrade j 0| |Y.generatorGrade j 1|) :=
-      (Finset.le_fold_max 0).mpr (Or.inl le_rfl)
-    exact le_trans hg (le_max_left _ _)
-  have hX' : 0 ≤ compactSlicePresentationGradeRadius X := hX
-  have hY' : 0 ≤ compactSlicePresentationGradeRadius Y := hY
-  have hR : 0 ≤ compactSliceGradeRadius X Y := by
-    unfold compactSliceGradeRadius
-    exact le_trans hX' (le_max_left _ _)
-  have hB : 0 < compactSliceShearBound X Y := by
-    unfold compactSliceShearBound
-    linarith
+  have hB := compactSliceShearBound_pos X Y
   exact ⟨0, 1, by norm_num, -compactSliceShearBound X Y,
     compactSliceShearBound X Y, by linarith⟩
 
@@ -101,6 +82,44 @@ def compactSliceCandidatePoints
   classical
   exact Box.candidatePoints (compactSliceCandidateBox X Y)
     (fun i : {f : AffineForm // f ∈ compactSliceCandidateForms X Y} => i.1)
+
+/-- Membership in the closed candidate box: `0 ≤ p ≤ 1` and `|q|` at most the shear bound. -/
+theorem compactSliceCandidateBox_contains_iff
+    (X : MatrixPresentation k (Fin 2 → ℝ) g r)
+    (Y : MatrixPresentation k (Fin 2 → ℝ) g' r') (x : Point) :
+    x ∈ (compactSliceCandidateBox X Y).contains ↔
+      0 ≤ x.1 ∧ x.1 ≤ 1 ∧ -compactSliceShearBound X Y ≤ x.2 ∧
+        x.2 ≤ compactSliceShearBound X Y :=
+  Iff.rfl
+
+open Classical in
+/-- A chart form is a candidate form exactly when it is the normalization cut `p = 1/2`, the
+pullback of a slope/intercept cut of the two grade sets, or a side of the candidate box. -/
+theorem mem_compactSliceCandidateForms_iff
+    (X : MatrixPresentation k (Fin 2 → ℝ) g r)
+    (Y : MatrixPresentation k (Fin 2 → ℝ) g' r') (f : AffineForm) :
+    f ∈ compactSliceCandidateForms X Y ↔
+      f = ⟨1, 0, -(1 / 2 : ℝ)⟩ ∨
+        (∃ c ∈ AffineSwitch.cuts (X.affineGradeSet ∪ Y.affineGradeSet),
+          compactSliceSwitchChartForm c = f) ∨
+        ∃ j, (compactSliceCandidateBox X Y).sideForm j = f := by
+  unfold compactSliceCandidateForms
+  simp only [Finset.mem_insert, Finset.mem_union, Finset.mem_image, Finset.mem_univ,
+    true_and]
+
+/-- A chart point is a candidate exactly when it lies in the candidate box and is the
+intersection point of two candidate forms with nonzero determinant. -/
+theorem mem_compactSliceCandidatePoints_iff
+    (X : MatrixPresentation k (Fin 2 → ℝ) g r)
+    (Y : MatrixPresentation k (Fin 2 → ℝ) g' r') (x : Point) :
+    x ∈ compactSliceCandidatePoints X Y ↔
+      x ∈ (compactSliceCandidateBox X Y).contains ∧
+        ∃ f ∈ compactSliceCandidateForms X Y, ∃ f' ∈ compactSliceCandidateForms X Y,
+          determinant f f' ≠ 0 ∧ intersectionPoint f f' = x := by
+  classical
+  unfold compactSliceCandidatePoints
+  rw [mem_candidatePoints_iff]
+  simp only [Subtype.exists, exists_prop]
 
 /-- The four box sides ensure that the candidate set contains its corners. -/
 theorem compactSliceCandidatePoints_nonempty

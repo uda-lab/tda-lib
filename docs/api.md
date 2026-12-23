@@ -2128,7 +2128,12 @@ open box to parameters in the same `AffineSwitch.SameCell`.
 `compactSliceCandidatePoints` is the finite set of box-contained intersections of pairs of
 forms with independent linear parts. `compactSliceCandidatePoints_nonempty` supplies its
 corners. The arrangement allows zero and repeated forms, parallel and concurrent cuts, and
-does not impose a general-position hypothesis.
+does not impose a general-position hypothesis. `compactSliceCandidateBox_contains_iff`,
+`mem_compactSliceCandidateForms_iff` and `mem_compactSliceCandidatePoints_iff` characterize
+box membership, the three kinds of candidate forms, and candidate points as box-contained
+intersections of two candidate forms with nonzero determinant. `compactSliceShearBound_pos`
+gives `0 < B`, from `compactSliceGradeRadius_nonneg` and
+`compactSlicePresentationGradeRadius_nonneg`.
 
 For equal coefficient-cokernel finranks,
 `compactSliceCandidateRealValue_has_open_cell_formula` proves the open-box hypothesis used
@@ -2139,7 +2144,11 @@ denominator is positive on the weakly compatible points of the closed box.
 slice matching distance with the maximum of `compactSliceCandidateValue` over the explicit
 candidate set. It does not assume that a positive line attains the supremum.
 `sliceMatchingDistance_eq_top_of_coefficientCokernel_finrank_ne` handles unequal essential
-counts separately.
+counts: then every chart value is `⊤` on the closed chart
+(`compactSliceChartValue_eq_top_of_cokernel_finrank_ne_closed`), and
+`sliceMatchingDistance_eq_compactSliceCandidateSup'` states the candidate-maximum equation for
+all pairs of finite matrix presentations. `compactSliceCandidateValue_continuous` gives
+continuity of the candidate evaluator on the plane for equal coefficient-cokernel finranks.
 
 `compactSliceCandidateValue_eq_regradedBarcodes` expresses the candidate evaluator as the
 inverse normalization times the bottleneck of the actual ordinary barcodes of the two
@@ -2153,13 +2162,21 @@ the actual positive line family. The theorems
 `compactSliceCandidateValue_leftAxis_is_limit_of_weightedSliceBottleneck` and
 `compactSliceCandidateValue_rightAxis_is_limit_of_weightedSliceBottleneck` identify the
 `p = 0` and `p = 1` candidate values as limits of values on positive lines when the two
-coefficient-cokernel finranks agree; the axis points are not slices.
+coefficient-cokernel finranks agree; the axis points are not slices. The lines are explicit:
+`compactSliceCandidateLeftApproachLine n q` and `compactSliceCandidateRightApproachLine n q`
+have chart point `(p_n, q)` with `p_n = 1 / (n + 2)` and `p_n = 1 - 1 / (n + 2)`
+(`compactSliceCandidateLeftApproachParameter_tendsto`,
+`compactSliceCandidateRightApproachParameter_tendsto`), and
+`compactSliceCandidateValue_leftAxis_tendsto_approachLine` and
+`compactSliceCandidateValue_rightAxis_tendsto_approachLine` give the limits along them.
 
 `f2SharedRelation_sliceMatchingDistance_eq_half` and
 `f2SharedRelation_candidateMaximum_eq_half` verify the full supremum and finite maximum for
 the F₂ shared-relation fixture. The two axis values remain zero. The boundary deletion and
-its coordinate swap have full distance and candidate maximum one, with positive-line limits
-from both axes. `compactSliceNoGrade_sliceMatchingDistance_eq_zero` and
+its coordinate swap have full distance and candidate maximum one
+(`boundaryDeletion_sliceMatchingDistance_eq_one`, `boundaryDeletion_candidateMaximum_eq_one`,
+`boundaryDeletionSwapped_sliceMatchingDistance_eq_one`,
+`boundaryDeletionSwapped_candidateMaximum_eq_one`), with positive-line limits from both axes. `compactSliceNoGrade_sliceMatchingDistance_eq_zero` and
 `compactSliceNoGrade_candidateMaximum_eq_zero` cover the empty grade set, while
 `compactSliceUnequalTail_sliceMatchingDistance_eq_top` keeps unequal essential counts out of
 the finite statement.

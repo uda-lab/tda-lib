@@ -10615,3 +10615,15 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.RationalSliceMatching.polynomialStoredLength_log2_le
 #print axioms TDA.Persistence.RationalSliceMatching.polynomialReachedGrowthStorage_log2_le
 #print axioms TDA.Persistence.RationalSliceMatching.polynomialReachedGrowthLength_log2_le
+#print axioms TDA.Persistence.compactSlicePresentationGradeRadius_nonneg
+#print axioms TDA.Persistence.compactSliceGradeRadius_nonneg
+#print axioms TDA.Persistence.compactSliceShearBound_pos
+#print axioms TDA.Persistence.compactSliceCandidateBox_contains_iff
+#print axioms TDA.Persistence.mem_compactSliceCandidateForms_iff
+#print axioms TDA.Persistence.mem_compactSliceCandidatePoints_iff
+#print axioms TDA.Persistence.compactSliceChartValue_eq_top_of_cokernel_finrank_ne_closed
+#print axioms TDA.Persistence.sliceMatchingDistance_eq_compactSliceCandidateSup'
+#print axioms TDA.Persistence.compactSliceCandidateLeftApproachParameter_tendsto
+#print axioms TDA.Persistence.compactSliceCandidateRightApproachParameter_tendsto
+#print axioms TDA.Persistence.compactSliceCandidateValue_leftAxis_tendsto_approachLine
+#print axioms TDA.Persistence.compactSliceCandidateValue_rightAxis_tendsto_approachLine

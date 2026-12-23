@@ -35,8 +35,7 @@ private theorem lower_deletion_axis_candidate_mem :
   have hcut : compactSliceSwitchChartForm (AffineSwitch.pushCut (0, 0)) ∈
       compactSliceCandidateForms X.left.toMatrixPresentation
         X.right.toMatrixPresentation := by
-    simp only [compactSliceCandidateForms, Finset.mem_insert, Finset.mem_union]
-    exact Or.inr (Or.inl (Finset.mem_image.mpr ⟨_, hpush, rfl⟩))
+    exact (mem_compactSliceCandidateForms_iff _ _ _).mpr (Or.inr (Or.inl ⟨_, hpush, rfl⟩))
   let j : {f : AffineRatioArrangement.AffineForm //
       f ∈ compactSliceCandidateForms X.left.toMatrixPresentation
         X.right.toMatrixPresentation} :=
