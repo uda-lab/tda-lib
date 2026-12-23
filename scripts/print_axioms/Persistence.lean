@@ -10658,6 +10658,7 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.Cech.bottleneck_diagramOrderFree_le_displacement
 #print axioms TDA.Persistence.SublevelDiagramOrderFreeExamples.typeOne_zmod2_stability
 #print axioms TDA.Persistence.SublevelDiagramOrderFreeExamples.typeOne_zmod3_stability
+#print axioms TDA.Persistence.SublevelDiagramOrderFreeExamples.typeOne_repeated_face_values
 #print axioms TDA.Persistence.SublevelDiagramOrderFreeExamples.hollowReal_dgm_zmod2_one
 #print axioms TDA.Persistence.SublevelDiagramOrderFreeExamples.hollowReal_dgm_zmod3_one
 #print axioms TDA.Persistence.SublevelDiagramOrderFreeExamples.typeOne_hollow_dgm_zmod2_one
