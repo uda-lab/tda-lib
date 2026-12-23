@@ -794,7 +794,7 @@ private theorem signedUnfilledCoord_kernel :
       _ = 0 := by rw [c0, map_zero]
   let vec : Face unfilledK 1 → ℤ := signedUnfilledCoord
   have hker : vec ∈ LinearMap.ker (Matrix.toLin' (boundaryMatrix unfilledK ℤ 0)) := by
-    simpa only [LinearMap.mem_ker, Matrix.mulVecLin_apply] using hm
+    simpa only [LinearMap.mem_ker, Matrix.toLin'_apply] using hm
   have hid := coordinateCycles_succ unfilledK ℤ 0
   have hcycle : vec ∈ coordinateCycles unfilledK ℤ 1 := by
     simpa only [hid] using hker
@@ -942,7 +942,7 @@ private theorem edge_degree1_cycles_zero (z : coordinateCycles edgeK ℤ 1) : z 
   have hzero := LinearMap.mem_ker.mp hz
   have hcoeff : (z : Face edgeK 1 → ℤ) edge01 = 0 := by
     have h := congrFun hzero (edgeVertex 1)
-    rw [Matrix.mulVecLin_apply] at h
+    rw [Matrix.toLin'_apply] at h
     have hvec : (z : Face edgeK 1 → ℤ) =
         (fun _ : Face edgeK 1 => (z : Face edgeK 1 → ℤ) edge01) := by
       funext σ
@@ -1017,7 +1017,7 @@ private theorem edge_triangle_scalar_coords (a : ℤ) (i : Fin 3) :
   have hinc : Matrix.toLin' (chainInclusionMatrix ℤ edge_le_triangle 1)
       (fun _ : Face edgeK 1 => a) =
         chainCoordinates triangleK ℤ 1 (Finsupp.single triangleEdge01 a) := by
-    rw [Matrix.mulVecLin_apply, edge_coordinate_input,
+    rw [Matrix.toLin'_apply, edge_coordinate_input,
       chainInclusionMatrix_mulVec, chainIncl_single]
     congr 1
   rw [hinc, boundaryMatrix_mulVec]

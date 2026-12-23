@@ -122,7 +122,7 @@ private theorem emptyMatrix_coefficientMap_eq_zero :
   intro x
   funext j
   change (Matrix.toLin' emptyMatrixPresentation.coefficients.transpose x) j = 0
-  rw [Matrix.mulVecLin_apply]
+  rw [Matrix.toLin'_apply]
   simp [Matrix.mulVec]
 
 private theorem repeatedGenerator_coefficientMap_eq_zero :
@@ -131,7 +131,7 @@ private theorem repeatedGenerator_coefficientMap_eq_zero :
   intro x
   funext j
   change (Matrix.toLin' repeatedGeneratorPresentation.coefficients.transpose x) j = 0
-  rw [Matrix.mulVecLin_apply]
+  rw [Matrix.toLin'_apply]
   simp [Matrix.mulVec]
 
 private theorem singleGenerator_coefficientMap_eq_zero :

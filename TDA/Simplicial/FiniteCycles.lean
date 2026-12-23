@@ -41,7 +41,7 @@ private theorem boundaryMatrix_apply_symm
     Matrix.toLin' (boundaryMatrix K R n) x =
       chainCoordinates K R n (boundary K R n ((chainCoordinates K R (n + 1)).symm x)) := by
   have h := boundaryMatrix_mulVec K R n ((chainCoordinates K R (n + 1)).symm x)
-  simpa only [LinearEquiv.apply_symm_apply, Matrix.mulVecLin_apply] using h
+  simpa only [LinearEquiv.apply_symm_apply, Matrix.toLin'_apply] using h
 
 noncomputable def coordinateBoundaryToCycles
     (K : PreAbstractSimplicialComplex V) (R : Type v) [CommRing R]
@@ -88,7 +88,7 @@ noncomputable def coordinateCycleIncl
       have hm := chainInclusionMatrix_mulVec R h n c
       change chainInclusionMatrix R h n *ᵥ (z : Face K n → R) =
         chainCoordinates L R n (chainIncl R h n c) at hm
-      rw [Matrix.mulVecLin_apply, hm]
+      rw [Matrix.toLin'_apply, hm]
       simpa only [LinearEquiv.symm_apply_apply] using hcy)
 
 variable (K : PreAbstractSimplicialComplex V) (R : Type v) [CommRing R]
@@ -215,7 +215,7 @@ theorem coordinateCycleIncl_boundaryToCycles (h : K ≤ L) (n : ℕ)
   apply Subtype.ext
   simp only [LinearMap.comp_apply]
   rw [coordinateCycleIncl_coe, coordinateBoundaryToCycles_coe,
-    coordinateBoundaryToCycles_coe, Matrix.mulVecLin_apply]
+    coordinateBoundaryToCycles_coe, Matrix.toLin'_apply]
   have hm := boundaryMatrix_chainInclusionMatrix R h n
   calc
     chainInclusionMatrix R h n *ᵥ (boundaryMatrix K R n *ᵥ x) =

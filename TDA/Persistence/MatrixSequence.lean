@@ -151,7 +151,7 @@ def toNatTrans (F : Hom A B) : A.toPModule ⟶ B.toPModule :=
     change (F.app j).toLin'.comp (structureMapLinear A.toPModule _) =
       (structureMapLinear B.toPModule _).comp (F.app i).toLin'
     rw [structureMapLinear_adjacent A i j h, structureMapLinear_adjacent B i j h,
-      ← Matrix.mulVecLin_mul, ← Matrix.mulVecLin_mul, F.comm i j h])
+      ← Matrix.toLin'_mul, ← Matrix.toLin'_mul, F.comm i j h])
 
 @[simp] theorem toNatTrans_app (F : Hom A B) (i : Fin N) :
     (F.toNatTrans.app i).hom = (F.app i).toLin' := rfl
@@ -176,7 +176,7 @@ def toNatTrans (F : Hom A B) : A.toPModule ⟶ B.toPModule :=
 theorem compositeMatrix_comm (F : Hom A B) {i j : Fin N} (h : i ≤ j) :
     B.compositeMatrix h * F.app i = F.app j * A.compositeMatrix h := by
   apply Matrix.toLin'.injective
-  simp only [Matrix.mulVecLin_mul, toLin_compositeMatrix]
+  simp only [Matrix.toLin'_mul, toLin_compositeMatrix]
   exact (congrArg (fun f => f.hom) (F.toNatTrans.naturality (homOfLE h))).symm
 
 /-- Mutually inverse matrix morphisms give a natural isomorphism of the modules. -/
@@ -299,7 +299,7 @@ def coordinateHom {M L : PModule.{u,0,u} R (Fin N)} (α : M ⟶ L)
     ((α.app i).hom.comp (b i).equivFun.symm.toLinearMap))
   comm i j h := by
     apply Matrix.toLin'.injective
-    simp only [Matrix.mulVecLin_mul, Matrix.toLin'_toMatrix', ofBases_step_toLin]
+    simp only [Matrix.toLin'_mul, Matrix.toLin'_toMatrix', ofBases_step_toLin]
     have hn := congrArg (fun f => f.hom) (α.naturality (homOfLE (show i ≤ j by omega)))
     apply LinearMap.ext
     intro x

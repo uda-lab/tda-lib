@@ -682,7 +682,7 @@ theorem quotientIncl_ker_eq_span_attachingClass :
       k ∙ A.attachingQuotientClass k := by
   apply le_antisymm
   · intro x hx
-    induction x using Quotient.inductionOn with
+    induction x using Quotient.inductionOn' with
     | _ z =>
       have hx' := (LinearMap.mem_ker).mp hx
       change simplicialQuotientIncl k A.inclusion p
