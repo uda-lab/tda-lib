@@ -24,6 +24,14 @@ cross-version compatibility promise.
   `TDA.Reeb.Complexity.Examples.parallel_not_iso_single`, and
   `TDA.Reeb.Complexity.Examples.parallel_not_reebAt_single`.
 
+- Pair counts of acyclic matchings on finite complexes: `TDA.Persistence.Morse.Optimal` defines
+  `FaceOf`, `Rel`, `pairs`, `lowerCount`, `missed` and `reaches`, with `pairs_eq_lowerCount`,
+  `lowerCount_one_add_missed`, `lowerCount_zero_add_one_le` and `critical_add_two_mul_pairs`.
+  Public examples are `emptyZero_reaches_iff`, `emptyTwo_reaches_iff`, `emptyTwo_card_vertices`,
+  `point_reaches_zero`, `point_not_reaches_one`, `segment_reaches_one`,
+  `segment_not_reaches_two`, `triangle_reaches_three`, `triangle_not_reaches_four`,
+  `triangle_empty_missed`, `loop_reaches_two` and `loop_not_reaches_three`, on the fixture
+  complexes `emptyZero`, `emptyTwo`, `point`, `segment`, `triangle` and `loop`.
 - Fixed-zero space translations on sheaves induce strong flows
   (`TDA.Sheaf.SpaceTranslation.toFlow`);
   `TDA.Sheaf.SpaceTranslation.interleavingEquiv` identifies the witnesses, and

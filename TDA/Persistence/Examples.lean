@@ -380,3 +380,4 @@ import TDA.Persistence.SublevelDiagramLinearOrderExamples
 import TDA.Persistence.SublevelDiagramOrderFreeTypeOneStabilityExamples
 import TDA.Persistence.SublevelDiagramOrderFreeTypeOneHollowExamples
 import TDA.Persistence.SublevelDiagramOrderFreeExamples
+import TDA.Persistence.Morse.Optimal.CountExamples
