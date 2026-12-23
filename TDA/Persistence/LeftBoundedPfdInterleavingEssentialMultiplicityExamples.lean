@@ -51,32 +51,18 @@ instance essentialTwo_finiteDimensional (t : ℝ) :
       (essentialSupport_ordConnected i))).obj t)
   exact finiteFamily_finiteDimensional essentialSupport essentialSupport_ordConnected t
 
-private theorem familyModule_isLeftBounded {J : Type}
-    (S : J → Set ℝ) (hS : ∀ j, (S j).OrdConnected)
-    (hlower : ∀ j x, x ∈ S j → 0 ≤ x) :
-    (AlgebraicFamily.familyModule
-      (fun j => SupportInterval.module (k := ℚ) (S j) (hS j))).IsLeftBounded := by
-  refine ⟨0, fun t ht => ?_⟩
-  have hnot (j : J) : t ∉ S j := fun hx => not_le_of_gt ht (hlower j t hx)
-  refine ModuleCat.isZero_iff_subsingleton.mpr ⟨fun x y => ?_⟩
-  apply DFinsupp.ext
-  intro j
-  apply Subtype.ext
-  exact (SupportInterval.val_eq_zero (S j) (hnot j) _).trans
-    (SupportInterval.val_eq_zero (S j) (hnot j) _).symm
-
 private theorem essentialOne_isLeftBounded : essentialOne.IsLeftBounded := by
   change (AlgebraicFamily.familyModule (fun i : Fin 1 =>
     SupportInterval.module (k := ℚ) (essentialSupport i)
       (essentialSupport_ordConnected i))).IsLeftBounded
-  exact familyModule_isLeftBounded essentialSupport essentialSupport_ordConnected
+  exact familyModule_isLeftBounded essentialSupport essentialSupport_ordConnected 0
     (fun _ _ hx => Set.mem_Ici.mp hx)
 
 private theorem essentialTwo_isLeftBounded : essentialTwo.IsLeftBounded := by
   change (AlgebraicFamily.familyModule (fun i : Fin 2 =>
     SupportInterval.module (k := ℚ) (essentialSupport i)
       (essentialSupport_ordConnected i))).IsLeftBounded
-  exact familyModule_isLeftBounded essentialSupport essentialSupport_ordConnected
+  exact familyModule_isLeftBounded essentialSupport essentialSupport_ordConnected 0
     (fun _ _ hx => Set.mem_Ici.mp hx)
 
 noncomputable abbrev essentialOneDiagram : LocallyFiniteDecoratedDiagram :=
