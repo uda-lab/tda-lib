@@ -24,13 +24,34 @@ cross-version compatibility promise.
   `TDA.Reeb.Complexity.Examples.parallel_not_iso_single`, and
   `TDA.Reeb.Complexity.Examples.parallel_not_reebAt_single`.
 
+- Fixed-zero space translations on sheaves induce strong flows
+  (`TDA.Sheaf.SpaceTranslation.toFlow`);
+  `TDA.Sheaf.SpaceTranslation.interleavingEquiv` identifies the witnesses, and
+  `TDA.Sheaf.SpaceTranslation.interleavingDistance_eq_interleavingDist` equates the extended
+  distances. The generic `TDA.Sheaf.SpaceTranslation.interleavingDistance_triangle` and the
+  ray and orthant results
+  (`TDA.Stability.rayTranslation_zero_fixed`,
+  `TDA.Stability.raySheafInterleavingDistance_triangle`,
+  `TDA.Stability.orthantTranslation_zero_fixed`,
+  `TDA.Stability.orthantTranslation_interleavingDistance_triangle`) state the normalization
+  and triangle laws. A Sierpiński fixture checks a translation that does not satisfy it.
+
 - Sparse patch coordinates: `TDA.Simplicial.Patch.Ports` stores each column as a list of row
   indices, retaining repeated positions. `columnStart`, `code` and its `code_injective`,
   `code_row`, `code_pole`, `code_rim`, `code_collar` and `code_pad` results give labels in
   `Fin (size P)`. `mat` stores occurrence counts modulo two;
   `mat_apply_eq_ite_of_nodup` and `mat_mulVec_eq_sum_occurrences` expose its entry and product
   formulas.
-
+- Finite interleaving certificates: in `TDA.Persistence.InterleavingComplexity`, `Cert X Y`
+  holds six F₂ matrices between validated presentations, with relation matrix `D X` the
+  transpose of the stored coefficients. `ValidAt ε X Y w` combines the support masks `fits` at
+  shifts `ε` and `ε + ε` with the four lift and doubled-shift equations. `ValidAt.intro`, the
+  ten projections `ValidAt.fits_A`, `ValidAt.fits_B`, `ValidAt.fits_U`, `ValidAt.fits_V`,
+  `ValidAt.fits_H`, `ValidAt.fits_K`, `ValidAt.A_mul_D`, `ValidAt.B_mul_D`,
+  `ValidAt.B_mul_A_add_one` and `ValidAt.A_mul_B_add_one`, `Cert.swap`, `Cert.swap_swap` and
+  `ValidAt.swap` complete the interface. Public examples are
+  `asymCert_equations`, `asym_two_validAt`, `asym_three_not_validAt`,
+  `asymRaw_negative_rejected`, `asymRaw_two_accepted`, `empty_validAt` and `single_validAt`.
 - Cross-universe order-free sublevel diagrams: `dgmOrderFree` supports finite-face filters with
   arbitrary linearly ordered grade types, no order on the original vertices, and internal finite
   support labels in the coefficient field's universe. `dgmOrderFree_eq_dgm` compares the
@@ -51,6 +72,7 @@ cross-version compatibility promise.
   `nat_ambient_is_infinite`, `no_face_diagram_has_no_points`,
   `hollow_triangle_repeated_face_grades`, and
   `cech_stability_client`.
+
 - `import TDA.Persistence` and `import TDA.Sheaf` no longer load the standalone fixtures. They
   are in `TDA.Persistence.Examples` and `TDA.Sheaf.Examples` and remain available through
   `import TDA`. `TDA.Sheaf.OrthantBirthFixture` remains imported by `TDA.Sheaf` as a reusable

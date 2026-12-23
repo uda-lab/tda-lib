@@ -55,6 +55,7 @@ import TDA.Persistence.CoordinateRealBridge
 import TDA.Persistence.FinitePresentation
 import TDA.Persistence.MatrixPresentation
 import TDA.Persistence.RationalPresentationInput
+import TDA.Persistence.InterleavingComplexity.Certificate
 import TDA.Persistence.RationalPresentationPermutation
 import TDA.Persistence.MatrixPresentationLabelRegrade
 import TDA.Persistence.MatrixPresentationBarcode
