@@ -123,7 +123,8 @@ cross-version compatibility promise.
   `rationalEssentialAt_eq_essentialBirths_get`. Removed the unused, unpinned
   `rationalFinite` and `rationalEssential` definitions. `GradedFree.GradedGenerators.rename`
   reindexes generator occurrences, and `renameModuleIso`, `renameModuleIso_birth` and
-  `renameModuleIso_apply_val` describe the induced free-module isomorphism. Added
+  `renameModuleIso_apply_val` describe the induced free-module isomorphism. Raw geometry
+  signatures use the public `RationalPresentationInput.RawInput` name. Added
   `MatrixPresentation.regradeLabels_congr`, `rationalHeight_cast_eq_mulHeight₁` and
   `Reduction.Counted.vector_get_ofFn`.
 
