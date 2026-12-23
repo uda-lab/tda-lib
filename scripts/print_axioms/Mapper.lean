@@ -1623,3 +1623,12 @@ import TDA
 #print axioms TDA.Mapper.RefinementHomologyOrderFreeCompanionsExamples.mergeIndex_finite
 #print axioms TDA.Mapper.RefinementHomologyOrderFreeCompanionsExamples.emptyMap_componentIndex_isEmpty
 #print axioms TDA.Mapper.RefinementHomologyOrderFreeCompanionsExamples.emptyMap_face_isEmpty
+
+-- Graph-PL heights as constructible heights in any universe (Issue #1635).
+#print axioms TDA.Mapper.GraphPL.isConstructibleHeight_plHeight
+#print axioms TDA.Mapper.GraphPL.constructibleHeightDistance_plHeight_le
+#print axioms TDA.Mapper.GraphPL.constructibleHeightDistance_plHeight_le_edist
+#print axioms TDA.Mapper.GraphPL.reebGraphOfHeightPlHeightIso
+#print axioms TDA.Mapper.GraphPL.constructibleHeightDistance_plHeight
+#print axioms TDA.Mapper.GraphPLConstructibleHeightExamples.pathUp_le_one
+#print axioms TDA.Mapper.GraphPLConstructibleHeightExamples.pathUp_le_edist

@@ -8,6 +8,28 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- Constructible heights on carriers in any universe: `RGraph.IsConstructibleHeight f` for
+  `f : C(X, ℝ)` with `X : Type u` (equivalent to `IsConstructibleSpace` for `X : Type`,
+  `RGraph.isConstructibleHeight_iff`), its universe-`0` Reeb graph `RGraph.reebGraphOfHeight` with
+  the height-preserving `RGraph.reebQuotientHomeomorphReebGraphOfHeight` and, for `X : Type`,
+  `RGraph.reebGraphOfHeightIso`, and `RGraph.constructibleHeightDistance` for carriers in any two
+  universes with `constructibleHeightDistance_congr`,
+  `constructibleHeightDistance_eq_constructibleInterleavingDistance`,
+  `constructibleHeightDistance_eq_interleavingDistance` and `constructibleHeightDistance_le_edist`.
+  Supporting declarations: `FiniteReebData.shrink` and `shrinkHomeomorph`,
+  `CylinderPresentation.realizationMap`, `realizationHomeomorph`, `ulift` and `uliftHomeomorph`,
+  `ReebQuotient.mapHomeomorph`, `RGraph.HeightPresentation`, `RGraph.isoOfHomeomorph`,
+  `RGraph.reebGraphOfHeightIsoOfHomeomorph`, `Interleaving.whiskerRight`,
+  `Interleaving.ofFullyFaithful`, `interleavingDistance_comp_of_fullyFaithful`,
+  `interleavingDistance_comp_uliftFunctor`, `intervalComponentsIsoOfHomeomorph` and
+  `intervalComponentsULiftIsoOfHomeomorph`. Graph-PL heights on `V : Type u` with `[Finite V]`:
+  `GraphPL.isConstructibleHeight_plHeight`, `GraphPL.constructibleHeightDistance_plHeight_le`,
+  `GraphPL.constructibleHeightDistance_plHeight_le_edist`, and for `V : Type`
+  `GraphPL.reebGraphOfHeightPlHeightIso` and `GraphPL.constructibleHeightDistance_plHeight`.
+  Public examples are
+  `TDA.Reeb.Examples.ConstructibleHeight.constructibleHeightDistance_parallel_single`,
+  `constructibleHeightDistance_parallelUp_single`, `constructibleHeightDistance_empty` and
+  `TDA.Mapper.GraphPLConstructibleHeightExamples.pathUp_le_one` and `pathUp_le_edist`.
 - Rooted complexes and lifted peeling orders: `TDA.Persistence.Morse.Optimal.rooted` adds a
   root, all singletons and a spoke from each old label to a relabelled `FiniteComplex`, with
   `mem_rooted_faces`, `rootedTriEquiv`, `rootedTriEquiv_apply_val`, `subset_rootedTriEquiv_iff`,
