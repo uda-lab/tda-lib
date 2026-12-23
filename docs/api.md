@@ -200,6 +200,15 @@ and structure maps with the existing shift. `realInterleavingEquiv` identifies w
 definitions and theorem statements remain unchanged; neither identification installs a metric
 instance.
 
+`coordinateTranslation n` is the diagonal translation of `Fin n → ℝ`, and
+`coordinateShift R n` identifies the existing coordinate-module shift as a strong flow for
+every ring `R`, including the empty coordinate set. `coordinateShift_obj`,
+`coordinateShift_le_app`, `coordinateShift_zeroIso_app`, `coordinateShift_compIso_app` and
+`coordinateShift_unit_app` compare the flow data with `CoordinateShift`. The equivalence
+`coordinateInterleavingEquiv` identifies the concrete and flow witnesses, and
+`interleavingDist_coordinateShift` identifies their extended distances. The fixtures check
+both `n = 0` and `n = 2`, generic composition and the triangle inequality.
+
 ### Directional lower-star homology
 
 `TDA.Topology.DirectionalLowerStar` defines the linear height, its maximum on each finite face,

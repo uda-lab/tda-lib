@@ -106,3 +106,13 @@ import TDA
 #print axioms TDA.Stability.realShift_unit_app
 #print axioms TDA.Stability.realInterleavingEquiv
 #print axioms TDA.Stability.interleavingDist_realShift
+
+#print axioms TDA.Stability.coordinateTranslation
+#print axioms TDA.Stability.coordinateShift
+#print axioms TDA.Stability.coordinateShift_obj
+#print axioms TDA.Stability.coordinateShift_le_app
+#print axioms TDA.Stability.coordinateShift_zeroIso_app
+#print axioms TDA.Stability.coordinateShift_compIso_app
+#print axioms TDA.Stability.coordinateShift_unit_app
+#print axioms TDA.Stability.coordinateInterleavingEquiv
+#print axioms TDA.Stability.interleavingDist_coordinateShift

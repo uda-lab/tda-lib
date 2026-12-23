@@ -64,6 +64,18 @@ real-indexed modules. `realInterleavingEquiv` identifies witnesses, and
 `TDA.Persistence.realInterleavingDistance`. Both identifications preserve the existing
 concrete APIs; distance zero remains distinct from a zero interleaving.
 
+For coordinate-indexed modules, `coordinateTranslation n` is the diagonal translation of
+`Fin n → ℝ`, and `coordinateShift R n` is its strong flow on
+`TDA.Persistence.PModule R (Fin n → ℝ)` for a ring `R`. The flow endofunctors, order maps,
+zero isomorphisms, composition isomorphisms and units agree with the existing
+`TDA.Persistence.CoordinateShift` operations through `coordinateShift_obj`,
+`coordinateShift_le_app`, `coordinateShift_zeroIso_app`, `coordinateShift_compIso_app` and
+`coordinateShift_unit_app`. `coordinateInterleavingEquiv` identifies witnesses, and
+`interleavingDist_coordinateShift` identifies the extended distances with
+`TDA.Persistence.coordinateInterleavingDistance`. It includes the empty coordinate set at
+`n = 0`; the `n = 2` identification is also checked. The API does not assume finite
+presentation or finite-dimensional values.
+
 ## Interleavings
 
 For a strong flow `T`, an `ε`-interleaving `T.Interleaving ε X Y` consists of

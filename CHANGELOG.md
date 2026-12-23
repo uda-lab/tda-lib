@@ -70,6 +70,9 @@ cross-version compatibility promise.
   witnesses and equal extended distance to the existing real interleaving API. Examples transport
   the nonattained zero-distance pair, empty-witness and exact-distance fixtures, the infinite
   real-distance fixture, generic composition and the triangle laws.
+- Coordinate-indexed module shifts identify as the strong flow `TDA.Stability.coordinateShift`.
+  The flow data agree with `TDA.Persistence.CoordinateShift`, concrete interleavings are
+  equivalent to flow interleavings, and the extended distances are equal, including at `n = 0`.
 - Interleavings over a strong flow (#1638): `TDA.Stability.Flow.Interleaving` with symmetry,
   the unit witness, enlargement, composition with added parameters, transport along
   isomorphisms and the equivalence of `0`-interleavings with isomorphisms; the extended
