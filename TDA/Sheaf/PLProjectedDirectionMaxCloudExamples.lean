@@ -1,6 +1,6 @@
 import TDA.Sheaf.PLProjectedDirectionMax
 import TDA.Sheaf.RationalPointProjectionExamples
-import TDA.Simplicial.SimplexAttachmentClientExamples
+import TDA.Sheaf.PLIsolatedPairExamples
 
 /-! # Finite-direction bounds for complementary diagonals of the unit square -/
 
@@ -21,17 +21,6 @@ local notation "Plane" => EuclideanSpace ℝ (Fin 2)
 private abbrev isolated : PreAbstractSimplicialComplex (Fin 2) :=
   SimplexAttachmentClientExamples.twoPoints.toPre
 
-private def closedPieceImage {X : TopCat.{0}} (f : X ⟶ realLine) {A : Set X}
-    (hA : IsClosed A) :
-    (pushforwardPlus ℚ f).obj
-      ((Plus.singleFunctor _ 0).obj (closedPieceConstant ℚ A (pointCoefficients ℚ))) ≅
-      (pushforwardPlus ℚ (subspaceInclusion A ≫ f)).obj (constantCoefficients ℚ _) := by
-  let i := subspaceInclusion A
-  let P := TopCat.Sheaf.pushforward (ModuleCat ℚ) i
-  let H := Plus.singleFunctor _ 0 ⋙ pushforwardPlus ℚ f
-  exact H.mapIso (P.mapIso (constShPullbackIso ℚ i (pointCoefficients ℚ))).symm ≪≫
-    directImageRestrictionIso ℚ f hA
-
 private theorem singletonHeightRange (i : Fin 2) (h : Fin 2 → ℝ)
     (hi : {i} ∈ isolated) :
     range (closedFaceHeight isolated {i} h) = {h i} := by
@@ -42,64 +31,13 @@ private theorem singletonHeightRange (i : Fin 2) (h : Fin 2 → ℝ)
   subst w
   simpa [Icc_self] using hr
 
-private def pairToFin : WalkingPair ≃ Fin 2 where
-  toFun
-    | WalkingPair.left => 0
-    | WalkingPair.right => 1
-  invFun i := if i = 0 then WalkingPair.left else WalkingPair.right
-  left_inv j := by cases j <;> rfl
-  right_inv i := by fin_cases i <;> rfl
-
 private def isolatedImage (p : Fin 2 → Plane) (u : UnitDir) :
     projectedPlus ℚ isolated p u ≅
-      ⨁ fun i : Fin 2 => skyscraper ℚ (heights p u i) := by
-  let A := closedFace isolated {0}
-  let B := closedFace isolated {1}
-  have cover : A ∪ B = univ := by
-    apply eq_univ_of_forall
-    intro x
-    have hx := x.property
-    change x.val.weights.support ∈ SimplexAttachmentClientExamples.twoPoints.faces at hx
-    simp only [SimplexAttachmentClientExamples.twoPoints, Finset.mem_insert,
-      Finset.mem_singleton] at hx
-    exact hx.elim (fun h => Or.inl h.le) (fun h => Or.inr h.le)
-  have disjoint : IsEmpty (↥(A ∩ B)) := by
-    rw [← closedFace_inter]
-    refine ⟨fun x => x.val.val.support_weights_nonempty.ne_empty ?_⟩
-    exact Finset.subset_empty.mp (x.property.trans (by decide))
-  let X := TopCat.of (Realization isolated)
-  let N := pointCoefficients ℚ
-  let S := closedCoverConstantSequence ℚ (X := X) A B N
-  have hA : IsClosed A := isClosed_closedFace _ _
-  have hB : IsClosed B := isClosed_closedFace _ _
-  have zero : IsZero S.X₃ := by
-    change IsZero (closedPieceConstant ℚ (X := X) (A ∩ B) N)
-    let incl := subspaceInclusion (X := X) (A ∩ B)
-    exact (TopCat.Sheaf.pushforward (ModuleCat ℚ) incl).map_isZero
-      ((TopCat.Sheaf.isZero_iff_stalkFunctor_obj_isZero _).2 fun x => isEmptyElim x)
-  letI : IsIso S.f :=
-    (closedCoverConstantSequence_shortExact ℚ (X := X) hA hB cover N).isIso_f_iff.2 zero
-  let f := realizationHeight isolated (heights p u)
-  let H := Plus.singleFunctor _ 0 ⋙ pushforwardPlus ℚ f
-  have : PreservesFiniteProducts H := Functor.preservesFiniteProductsOfAdditive H
-  have : PreservesBinaryBiproducts H :=
-    preservesBinaryBiproducts_of_preservesBinaryProducts H
-  let J : Fin 2 → _ := fun i => skyscraper ℚ (heights p u i)
-  have piece (i : Fin 2) :
-      H.obj (closedPieceConstant ℚ (X := X) (closedFace isolated {i}) N) ≅ J i := by
+      ⨁ fun i : Fin 2 => skyscraper ℚ (heights p u i) :=
+  PLIsolatedPairExamples.isolatedImage p u _ fun i =>
     have face : {i} ∈ isolated := by fin_cases i <;> decide
-    exact closedPieceImage f (isClosed_closedFace isolated {i}) ≪≫
-      directImageConstantClosedFaceSkyscraperIso ℚ face (heights p u)
-        (singletonHeightRange i (heights p u) face)
-  let ePair : (⨁ pairFunction (J 0) (J 1)) ≅ J 0 ⊞ J 1 :=
-    biprod.uniqueUpToIso _ _
-      ((biproduct.bicone _).toBinaryBiconeIsBilimit.symm (biproduct.isBilimit _))
-  let eIndex : (⨁ pairFunction (J 0) (J 1)) ≅ ⨁ J :=
-    biproduct.whiskerEquiv pairToFin (fun j => eqToIso (by cases j <;> rfl))
-  let split : H.obj S.X₁ ≅ ⨁ J :=
-    H.mapIso (asIso S.f) ≪≫ H.mapBiprod _ _ ≪≫
-      biprod.mapIso (piece 0) (piece 1) ≪≫ ePair.symm ≪≫ eIndex
-  exact projectedIso ℚ isolated p u ≪≫ split
+    directImageConstantClosedFaceSkyscraperIso ℚ face (heights p u)
+      (singletonHeightRange i (heights p u) face)
 
 private def diagonalPoints : Fin 2 → Pt := ![(0, 0), (1, 1)]
 private def offDiagonalPoints : Fin 2 → Pt := ![(0, 1), (1, 0)]

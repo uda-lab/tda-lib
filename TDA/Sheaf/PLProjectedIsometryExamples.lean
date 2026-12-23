@@ -4,7 +4,7 @@ import Mathlib.LinearAlgebra.Dual.Lemmas
 import TDA.Sheaf.ClientExamples
 import TDA.Sheaf.TriangleBarcodeExamples
 import TDA.Topology.RealizationEulerPoincareExamples
-import TDA.Simplicial.SimplexAttachmentClientExamples
+import TDA.Sheaf.PLIsolatedPairExamples
 
 /-! # Distances of projected finite PL maps -/
 
@@ -121,90 +121,35 @@ example :
       (GradedInterval.mk pointBar 0).obj ℚ (oneCut_strictMono 0)) :=
   ⟨fullOriginImage 2⟩
 
-private def closedPieceImage {X : TopCat.{0}}
-    (f : X ⟶ realLine) {A : Set X} (hA : IsClosed A) :
-    (pushforwardPlus ℚ f).obj
-      ((Plus.singleFunctor _ 0).obj (closedPieceConstant ℚ A (pointCoefficients ℚ))) ≅
-      (pushforwardPlus ℚ (subspaceInclusion A ≫ f)).obj (constantCoefficients ℚ _) := by
-  let i := subspaceInclusion A
-  let P := TopCat.Sheaf.pushforward (ModuleCat ℚ) i
-  have : PreservesFiniteColimits P := preservesFiniteColimits_pushforward_of_isClosedEmbedding ℚ
-    (show IsClosedEmbedding i from hA.isClosedEmbedding_subtypeVal)
-  exact (pushforwardPlus ℚ f).mapIso (rightDerivedFunctorPlusSingleIso P 0 _).symm ≪≫
-    (pushforwardPlusCompIso ℚ i f).symm.app (constantCoefficients ℚ _)
-
 private def isolatedImage :
     projectedPlus ℚ isolated origin vertical ≅
-      ⨁ fun _ : WalkingPair => (GradedInterval.mk pointBar 0).obj ℚ (oneCut_strictMono 0) := by
-  let A := closedFace isolated {0}
-  let B := closedFace isolated {1}
-  have cover : A ∪ B = univ := by
-    apply eq_univ_of_forall
-    intro x
-    have hx := x.property
-    change x.val.weights.support ∈ SimplexAttachmentClientExamples.twoPoints.faces at hx
-    simp only [SimplexAttachmentClientExamples.twoPoints, Finset.mem_insert,
-      Finset.mem_singleton] at hx
-    exact hx.elim (fun h => Or.inl h.le) (fun h => Or.inr h.le)
-  have disjoint : IsEmpty (↥(A ∩ B)) := by
-    rw [← closedFace_inter]
-    refine ⟨fun x => x.val.val.support_weights_nonempty.ne_empty ?_⟩
-    exact Finset.subset_empty.mp (x.property.trans (by decide))
-  let X := TopCat.of (Realization isolated)
-  let N := pointCoefficients ℚ
-  let S := closedCoverConstantSequence ℚ (X := X) A B N
-  have hA : IsClosed A := isClosed_closedFace _ _
-  have hB : IsClosed B := isClosed_closedFace _ _
-  have zero : IsZero S.X₃ := by
-    change IsZero (closedPieceConstant ℚ (X := X) (A ∩ B) N)
-    let incl := subspaceInclusion (X := X) (A ∩ B)
-    exact (TopCat.Sheaf.pushforward (ModuleCat ℚ) incl).map_isZero
-      ((TopCat.Sheaf.isZero_iff_stalkFunctor_obj_isZero _).2 fun x => isEmptyElim x)
-  letI : IsIso S.f := (closedCoverConstantSequence_shortExact ℚ
-    (X := X) hA hB cover N).isIso_f_iff.2 zero
-  let f := realizationHeight isolated (fun _ => 0)
-  let H := Plus.singleFunctor _ 0 ⋙ pushforwardPlus ℚ f
-  have : PreservesFiniteProducts H := Functor.preservesFiniteProductsOfAdditive H
-  have : PreservesBinaryBiproducts H := preservesBinaryBiproducts_of_preservesBinaryProducts H
-  let J := (GradedInterval.mk pointBar 0).obj ℚ (oneCut_strictMono 0)
-  have piece (i : Fin 2) :
-      H.obj (closedPieceConstant ℚ (X := X)
-        (closedFace isolated {i}) N) ≅ J := by
-    have face : {i} ∈ isolated := by
-      fin_cases i <;> decide
-    exact closedPieceImage f (isClosed_closedFace isolated {i}) ≪≫
-      (nonempty_closedFaceIntervalIso ℚ face _ (oneCut_strictMono 0) pointBar
-        ((pointBar_support 0).trans (range_closedFaceHeight_const face 0).symm)).some
-  let e : (⨁ pairFunction J J) ≅ J ⊞ J :=
-    biprod.uniqueUpToIso _ _
-      ((biproduct.bicone _).toBinaryBiconeIsBilimit.symm (biproduct.isBilimit _))
-  let split : H.obj S.X₁ ≅ ⨁ fun _ : WalkingPair => J :=
-    H.mapIso (asIso S.f) ≪≫ H.mapBiprod _ _ ≪≫ biprod.mapIso (piece 0) (piece 1) ≪≫
-      e.symm ≪≫ biproduct.mapIso (fun i => by cases i <;> exact Iso.refl J)
-  refine projectedIso ℚ isolated origin vertical ≪≫ ?_
-  rw [heights_origin]
-  exact split
+      ⨁ fun _ : Fin 2 => (GradedInterval.mk pointBar 0).obj ℚ (oneCut_strictMono 0) :=
+  PLIsolatedPairExamples.isolatedImage origin vertical _ fun i => by
+    have face : {i} ∈ isolated := by fin_cases i <;> decide
+    rw [heights_origin]
+    exact (nonempty_closedFaceIntervalIso ℚ face _ (oneCut_strictMono 0) pointBar
+      ((pointBar_support 0).trans (range_closedFaceHeight_const face 0).symm)).some
 
 /-- Two isolated copies of the origin have infinite projected matching distance from one copy. -/
 theorem isolatedPoints_point :
     projectedMatching ℚ isolated origin point origin vertical = ⊤ := by
   rw [← projectedIsometry]
   let J := (GradedInterval.mk pointBar 0).obj ℚ (oneCut_strictMono 0)
-  rw [distance_eq_matchingDistance_of_iso (pi := fun _ : WalkingPair => oneCut 0)
+  rw [distance_eq_matchingDistance_of_iso (pi := fun _ : Fin 2 => oneCut 0)
     (qj := fun _ : Unit => oneCut 0) (X := fun _ => ⟨pointBar, 0⟩)
     (Y := fun _ => ⟨pointBar, 0⟩) (fun _ => oneCut_strictMono 0) (fun _ => oneCut_strictMono 0)
     isolatedImage (fullOriginImage 1 ≪≫ (biproductUniqueIso (fun _ : Unit => J)).symm)]
   apply top_unique
   refine le_iInf fun M => ?_
   have unmatched : ∃ i, M.finite i = none := by
-    cases hl : M.finite WalkingPair.left with
+    cases hl : M.finite 0 with
     | none => exact ⟨_, hl⟩
     | some l =>
-      cases hr : M.finite WalkingPair.right with
+      cases hr : M.finite 1 with
       | none => exact ⟨_, hr⟩
       | some r =>
         have eq : l = r := Subsingleton.elim _ _
-        exact (WalkingPair.noConfusion (M.finite_injective _ _ _ hl (eq.symm ▸ hr)))
+        exact absurd (M.finite_injective _ _ _ hl (eq.symm ▸ hr)) (by decide)
   obtain ⟨i, hi⟩ := unmatched
   have deleted : distance J 0 = ⊤ :=
     distance_interval_Icc_zero ℚ (oneCut_strictMono 0) ⟨pointBar, 0⟩ (pointBar_support 0)

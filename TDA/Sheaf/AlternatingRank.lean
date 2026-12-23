@@ -73,21 +73,16 @@ abbrev Edge (o : Fin n → Bool) (i j : Fin (n + 1)) :=
 /-- Coordinate space of a vertex. -/
 abbrev Space (v : Point i j) := Fin (A.dim v.val) → F
 
-private def action {x y} (h : Arrow o x y) : (Fin (A.dim x) → F) →ₗ[F] Fin (A.dim y) → F where
-  toFun := (A.mat h).mulVec
-  map_add' := Matrix.mulVec_add _
-  map_smul' := Matrix.mulVec_smul _
-
 /-- For each internal arrow subtract the mapped source vector from its target. -/
 def delta (i j : Fin (n + 1)) :
     (∀ v : Point i j, A.Space v) →ₗ[F] ∀ a : Edge o i j, A.Space a.val.2 :=
   LinearMap.pi fun a => LinearMap.proj (R := F) (φ := A.Space) a.val.2 -
-    (A.action a.property).comp (LinearMap.proj (R := F) (φ := A.Space) a.val.1)
+    (A.mat a.property).mulVecLin.comp (LinearMap.proj (R := F) (φ := A.Space) a.val.1)
 
 private def relation (a : Edge o i j) :
     A.Space a.val.1 →ₗ[F] ∀ v : Point i j, A.Space v :=
   LinearMap.single F A.Space a.val.1 -
-    (LinearMap.single F A.Space a.val.2).comp (A.action a.property)
+    (LinearMap.single F A.Space a.val.2).comp (A.mat a.property).mulVecLin
 
 /-- Sum the relations identifying each source vector with its image in the target summand. -/
 def beta (i j : Fin (n + 1)) :
@@ -134,7 +129,7 @@ theorem inclusion_step {x y : Point i j} (h : Arrow o x.val y.val) :
   Paths.lift_toPath _ _
 
 private theorem map_step {x y : Point i j} (h : Arrow o x.val y.val) :
-    (restrict A.model i j).map (step h) = ModuleCat.ofHom (A.action h) := by
+    (restrict A.model i j).map (step h) = ModuleCat.ofHom (A.mat h).mulVecLin := by
   rw [Functor.comp_map, inclusion_step]
   exact ModuleCat.hom_ext (A.model_map_gen h)
 

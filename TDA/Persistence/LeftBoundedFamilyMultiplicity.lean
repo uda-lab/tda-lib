@@ -18,6 +18,22 @@ namespace TDA.Persistence
 
 open CategoryTheory RectangleMeasure
 
+/-- An algebraic family of support interval modules whose supports all lie in `[a, ∞)` is
+left bounded. The family index type can be infinite. -/
+theorem familyModule_isLeftBounded {k : Type u} [Field k] {J : Type}
+    (I : J → Set ℝ) (hI : ∀ j, (I j).OrdConnected) (a : ℝ)
+    (hlower : ∀ j x, x ∈ I j → a ≤ x) :
+    (AlgebraicFamily.familyModule
+      (fun j => SupportInterval.module (k := k) (I j) (hI j))).IsLeftBounded := by
+  refine ⟨a, fun t ht => ?_⟩
+  have hnot (j : J) : t ∉ I j := fun hx => not_le_of_gt ht (hlower j t hx)
+  refine ModuleCat.isZero_iff_subsingleton.mpr ⟨fun x y => ?_⟩
+  apply DFinsupp.ext
+  intro j
+  apply Subtype.ext
+  exact (SupportInterval.val_eq_zero (I j) (hnot j) _).trans
+    (SupportInterval.val_eq_zero (I j) (hnot j) _).symm
+
 /-- The canonical finite-birth multiplicity of an algebraic family of nonempty support
 interval modules equals the number of summands with the specified decorated cut support and
 positive width. The family index type can be infinite. -/

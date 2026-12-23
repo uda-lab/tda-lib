@@ -715,3 +715,6 @@ import TDA.Persistence.RationalSlicePolynomialFamilyCandidateFixture
 import TDA.Persistence.RationalSlicePolynomialFamilyZeroFormsFixture
 import TDA.Persistence.RationalSlicePolynomialFamilyZeroRunFixture
 import TDA.Persistence.RationalSlicePolynomialExamples
+import TDA.Persistence.SimplicialOrderFree
+import TDA.Persistence.SublevelDiagramLinearOrder
+import TDA.Persistence.LogScaleDiagramOrderFree

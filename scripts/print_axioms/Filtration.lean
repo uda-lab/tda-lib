@@ -1241,3 +1241,12 @@ import TDA
 #print axioms TDA.Filtration.RationalAlpha.SuppliedGradeEnumeration.kernelSuppliedGrades
 #print axioms TDA.Filtration.FilterFunction.mapOrderHom
 #print axioms TDA.Filtration.FilterFunction.mapOrderHom_value
+
+-- Order-free sparse Rips bounds (Issue #1631).
+#print axioms TDA.Filtration.SparseRips.sparseRipsLogDistanceOrderFree_le
+#print axioms TDA.Filtration.SparseRips.sparseLogDiagramOrderFree_bottleneck_le
+#print axioms TDA.Filtration.SparseRips.OrderFreeExamples.triPts
+#print axioms TDA.Filtration.SparseRips.OrderFreeExamples.TriPt
+#print axioms TDA.Filtration.SparseRips.OrderFreeExamples.triSeed
+#print axioms TDA.Filtration.SparseRips.OrderFreeExamples.triPt_sparseRipsLogDistanceOrderFree_le
+#print axioms TDA.Filtration.SparseRips.OrderFreeExamples.triPt_sparseLogDiagramOrderFree_bottleneck_le
