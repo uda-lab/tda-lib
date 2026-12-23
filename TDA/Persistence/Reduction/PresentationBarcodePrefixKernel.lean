@@ -16,6 +16,9 @@ variable {P : Type*} [Preorder P]
 
 namespace Internal
 
+/-- For supported `X`, if `D² = 0`, `R = D * V`, `(V, W)` has a trace-change certificate, `R`
+lowers degree and has distinct pivots, the mapped live-map kernel equals the transported
+event-prefix boundary range at `a`. Here `D` is the block differential of `X`. -/
 theorem mapKernel_eq_relationRange
     (X : MatrixPresentation k P g r) (hg : Fin g → ℚ) (hr : Fin r → ℚ)
     (hsupport : ∀ i j, X.coefficients i j ≠ 0 → hg j ≤ hr i) (a : ℝ)

@@ -42,8 +42,8 @@ theorem rationalHeight_num_den_log2_le
     natLog2_le_powerHeight q.den H c
       (Nat.le_trans (Nat.le_max_right _ _) hq)⟩
 
-/-- Every rational quantity in the slice height bounds has numerator and denominator
-logarithms at most `1542 * (Nat.log2 H + 1)`. -/
+/-- A rational of height at most `H ^ 1542` has numerator and denominator logarithms at most
+`1542 * (Nat.log2 H + 1)`. -/
 theorem rationalSliceHeight_num_den_log2_le
     (q : ℚ) (H : ℕ)
     (hq : rationalHeight q ≤ H ^ 1542) :

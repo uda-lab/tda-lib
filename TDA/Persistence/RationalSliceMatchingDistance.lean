@@ -63,7 +63,9 @@ private def evaluateCandidateWithValue (I : RawInput) (z : ℚ × ℚ)
       change (RationalBottleneck.run D E).matching = some a at h
       exact RationalBottleneck.run_witness_cost D E a h }
 
-/-- Evaluate both executable barcodes and their exact normalized bottleneck at one candidate. -/
+/-- For any raw input `I` and rational point `z`, return both executable barcodes, the exact
+normalized bottleneck and an optional occurrence matching. The compact-slice correctness bridge
+applies when `I` validates and `z ∈ candidatePoints I`. -/
 def evaluateCandidate (I : RawInput) (z : ℚ × ℚ) : CandidateEvaluation :=
   evaluateCandidateWithValue I z (candidateValue I z)
 

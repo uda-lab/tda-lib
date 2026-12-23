@@ -24,6 +24,13 @@ cross-version compatibility promise.
   `TDA.Reeb.Complexity.Examples.parallel_not_iso_single`, and
   `TDA.Reeb.Complexity.Examples.parallel_not_reebAt_single`.
 
+- Sparse patch coordinates: `TDA.Simplicial.Patch.Ports` stores each column as a list of row
+  indices, retaining repeated positions. `columnStart`, `code` and its `code_injective`,
+  `code_row`, `code_pole`, `code_rim`, `code_collar` and `code_pad` results give labels in
+  `Fin (size P)`. `mat` stores occurrence counts modulo two;
+  `mat_apply_eq_ite_of_nodup` and `mat_mulVec_eq_sum_occurrences` expose its entry and product
+  formulas.
+
 - Cross-universe order-free sublevel diagrams: `dgmOrderFree` supports finite-face filters with
   arbitrary linearly ordered grade types, no order on the original vertices, and internal finite
   support labels in the coefficient field's universe. `dgmOrderFree_eq_dgm` compares the
@@ -157,6 +164,23 @@ cross-version compatibility promise.
   theorem. The active-cost examples apply one occurrence matching to two nonempty barcodes at
   two points of a sign cell. The continuity fixtures have actual bottleneck values `1/2` and
   `1`; the former shows that its radius-one bound is not attained.
+
+- Rational occurrence conversion now preserves list order and multiplicity through
+  `RationalBottleneck.integerPresentation_finite_length`,
+  `rationalFiniteAt_eq_offDiagonalBars_get` and
+  `rationalEssentialAt_eq_essentialBirths_get`. Removed the unused, unpinned
+  `rationalFinite` and `rationalEssential` definitions. `GradedFree.GradedGenerators.rename`
+  reindexes generator occurrences, and `renameModuleIso`, `renameModuleIso_birth` and
+  `renameModuleIso_apply_val` describe the induced free-module isomorphism. Raw geometry
+  signatures use the public `RationalPresentationInput.RawInput` name. Added
+  `MatrixPresentation.regradeLabels_congr`, `rationalHeight_cast_eq_mulHeight₁` and
+  `Reduction.Counted.vector_get_ofFn`.
+
+- `PresentationBarcode.Event` is the `Label` occurrence type. The counted rational fixture
+  `Counted.PresentationBarcode.Examples.nonunitCancellationFixture_evaluates` checks the exact
+  barcode `[(0, 1), (0, 1)]` with no essential births, an actual `-3/2` reducer cancellation
+  whose reduced coefficient is `1/2`, and the public counted-reducer and barcode correctness
+  equalities.
 
 ## v0.7.0
 

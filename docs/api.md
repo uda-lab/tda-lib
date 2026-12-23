@@ -524,6 +524,19 @@ the declared field/ring, order, finite-face and topological instances at the cal
 Universe requirements belong to each definition's signature; the areas do not impose a
 single shared universe on the whole library.
 
+### Sparse patch coordinates
+
+`TDA.Simplicial.Patch.Ports r c` stores each column as a list of row indices in `Fin r`.
+Repeated row indices are retained, and `mass P` counts all list positions.
+`size P` is `3 * r + 4 * mass P + 5 * c + 3`.
+`columnStart P j` is the first label for column `j`, after the rows and all preceding columns.
+`code P` bijects the row, pole, rim, collar and padding labels with `Fin (size P)`;
+`code_injective` records its injectivity. The theorems `code_row`, `code_pole`, `code_rim`,
+`code_collar` and `code_pad` give their natural-number labels. `mat P` stores each row count
+modulo two.
+For a duplicate-free column, `mat_apply_eq_ite_of_nodup` gives its membership indicator.
+`mat_mulVec_eq_sum_occurrences` sums each matching list position separately.
+
 ## Interval supports, presentations and rank-exact lifting
 
 `SupportInterval.module` constructs a module on any order-convex subset of a
@@ -653,6 +666,10 @@ expresses finite presentation by homogeneous cokernels. For finitely presented m
 gives finite coordinate sets `S` such that `a ≤ b` has an invertible structure map whenever no
 `Sᵢ` meets `(aᵢ, bᵢ]`, and `GradedFree.finitelyPresented_exists_pos_structureMap_isIso`
 gives positive right-diagonal slack at every index.
+`GradedGenerators.rename` reindexes a generator family through an equivalence;
+`GradedFree.renameModuleIso` gives the resulting natural isomorphism, with
+`renameModuleIso_birth` and `renameModuleIso_apply_val` specifying its generator and fiber
+actions.
 Over a field and any preorder, `GradedFree.finitelyPresented_finiteDimensional`
 proves every fiber of a finitely presented module finite-dimensional. Its proof
 uses the actual finite free cover and its componentwise surjectivity; finite
@@ -1923,7 +1940,8 @@ retains that finite cokernel presentation. `regrade` accepts every monotone map
 of grades and preserves the coefficient matrix. `regradeLabels` assigns heights
 directly to the finite generator and relation labels, subject to the same support
 condition; it does not require the assignments to factor through the original
-preorder. `pairedLabelRegrade` stores two such assignments together. For a
+preorder. `regradeLabels_congr` identifies label regradings when their generator and relation
+height functions agree. `pairedLabelRegrade` stores two such assignments together. For a
 Galois connection, the presented module of the left-adjoint regrading is
 isomorphic to the reindexing of the original presented module. In particular,
 `PositiveAffineLine` identifies the actual ordinary slice barcode with the
@@ -2332,6 +2350,8 @@ If all six coefficients of two `RationalAffineForm`s have height at most `B`,
 public Cramer intersection by `4 * B^8`, with no determinant hypothesis.
 `RationalSliceMatching.candidateIntersection_height_pow_le` gives the bound `B^10` when
 `2 ≤ B`, including the zero-determinant case.
+`rationalHeight_cast_eq_mulHeight₁` identifies the real cast of `rationalHeight q` with
+mathlib's `Height.mulHeight₁ q`.
 
 For stored slice matching inputs whose grade coordinates have `rationalHeight ≤ H₀`, with
 `2 ≤ H₀`, the box bound has height at most `H₀^3` (`storedBoxBound_height_le`), every raw
@@ -2522,7 +2542,8 @@ counts insertion-sort comparisons, and `countedBlockTable` fills the ordered blo
 every input; the event-order and block-table counters are each bounded by `32 * (g + r + 1)^2`,
 and the combined output counter by `256 * (g + r + 1)^3`. The cost model charges one tick per
 loop iteration, field operation, and stored-table read or write; each vector access is one
-operation by assumption.
+operation by assumption. `PresentationBarcode.Event` aliases `PresentationBarcode.Label`, and
+`Counted.vector_get_ofFn` exposes the value of a stored vector built by `Vector.ofFn`.
 The matrix proof names also include `reduceColumns_eq_counted_projection`,
 `scanColumnPivot_eq_stored`, `scanColumnPivot_eq`, `addScaledColumn_apply`,
 `countedReduceColumns_count_le` and `countedPivotData_count_le`. The presentation proof names
@@ -2534,6 +2555,9 @@ also include `countedEventOrder_eq`, `countedEventOrder_count_le`,
 two-cancellation, zero-column and zero-dimensional outputs and counters `132`, `27` and `0`.
 `TDA.Persistence.Reduction.Counted.PresentationBarcode.Examples.sharedRelationFixture_evaluates`
 checks the shared-relation barcode `[(0, 1/2)]`, no essential births, and counter `463`.
+`nonunitCancellationFixture_evaluates` checks the rational matrix `!![1, 2; 2, 3]`: it returns
+the two bars `[(0, 1), (0, 1)]`, exercises the actual `-3/2` reducer cancellation with reduced
+coefficient `1/2`, and applies the counted matrix and barcode correctness theorems.
 
 ### Finite presentations of categorical colimits
 
@@ -5240,7 +5264,11 @@ by twice the denominator, or `⊤` exactly when essential counts differ
 (`exactBottleneck_top_iff`). The `Candidate` returned by `RationalBottleneck.run`
 provides the finite and essential assignments; `run_witness_cost` proves their cost is the
 reported value. `exactBottleneck_correct` identifies that exact rational value with the
-bottleneck distance of the corresponding real diagrams.
+bottleneck distance of the corresponding real diagrams. `integerPresentation_finite_length`
+and `integerPresentation_essential_length` preserve the finite and essential occurrence-list
+lengths; `rationalFiniteAt_eq_offDiagonalBars_get` and
+`rationalEssentialAt_eq_essentialBirths_get` identify each rescaled witness coordinate with the
+original rational occurrence at the transported list index.
 
 `TDA.Persistence.ThresholdMatching` defines a finite `CostTable` on occurrence positions.
 `CostTable.edgeAt` connects pairs at their pair cost, connects each occurrence only to its
