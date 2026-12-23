@@ -53,6 +53,12 @@ cross-version compatibility promise.
   `TDA.Stability.orthantTranslation_interleavingDistance_triangle`) state the normalization
   and triangle laws. A Sierpiński fixture checks a translation that does not satisfy it.
 
+- Real-band convolution gives `TDA.Sheaf.BandConvolution.bandOpFlow` on the opposite
+  bounded-below derived category of sheaves of modules on the real line.
+  `bandOpFlow_unit` identifies its unit with the opposite augmentation,
+  `bandWitnessEquiv` identifies the witnesses at each radius, and
+  `distance_eq_bandOpFlow` identifies the extended distances.
+
 - Sparse patch coordinates: `TDA.Simplicial.Patch.Ports` stores each column as a list of row
   indices, retaining repeated positions. `columnStart`, `code` and its `code_injective`,
   `code_row`, `code_pole`, `code_rim`, `code_collar` and `code_pad` results give labels in
