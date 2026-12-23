@@ -255,7 +255,8 @@ theorem unfilled_not_mem_boundaries :
   fun h => unfilled_not_zero
     ((attainable_zero_iff_mem_boundaries unfilled (fun _ => 1) (fun _ => Nat.one_pos) _).mpr h)
 
-/-- At threshold `3` the unfilled class is attained, so its minimum is exactly `3`. -/
+/-- At threshold `3` the unfilled class is attained; with `unfilled_not_two` and `attainable_mono`
+its minimum is exactly `3`. -/
 theorem unfilled_three :
     attainable unfilled (fun _ => 1) (onesCycle unfilled unfilled_skel) 3 :=
   attainable_three unfilled unfilled_skel

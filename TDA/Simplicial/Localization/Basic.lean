@@ -23,8 +23,8 @@ variable {n : ℕ}
 /-- The binary coefficient field. -/
 abbrev F : Type := ZMod 2
 
-/-- The degreewise face enumeration of a finite complex used by every declaration of this
-namespace. -/
+/-- The degreewise face enumeration of a finite complex. The sum in `cost`, the boundaries in
+`attainable` and the statements of this namespace that sum over faces use it. -/
 noncomputable scoped instance faceFintype (C : FiniteComplex n) (d : ℕ) :
     Fintype (Face C.toPre d) :=
   faceFintypeOfTotalFinite C.toPre d
