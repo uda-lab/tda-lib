@@ -22,3 +22,4 @@ import TDA.Simplicial.CompleteGraphThresholdEstimatesExamples
 import TDA.Simplicial.CompleteGraphZetaThreeLimitExamples
 import TDA.Simplicial.Patch.PortsExamples
 import TDA.Simplicial.Patch.StripExamples
+import TDA.Simplicial.Localization.BasicExamples
