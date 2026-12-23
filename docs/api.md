@@ -2631,19 +2631,23 @@ every fiber vector is such a pack, with live columns by `live_val` and `live_val
 `structureMap_pack` and `structureMap_packRel` keep the column along `p ≤ q`.
 `relationMap_generator` sends an available relation generator to its coefficient row,
 `live_mulVec` keeps liveness under `D X *ᵥ ·`, and `relationMap_packRel` identifies the
-relation map on `packRel X p w hw` with `pack X p (D X *ᵥ w)`. The class
+relation map on `packRel X p w hw` with `pack X p (D X *ᵥ w) (live_mulVec w hw)`. The class
 `cls X p v hv : X.presentedModule.obj p` is the cover image of `pack X p v hv`. `cls_zero_iff`
 states `cls X p v hv = 0 ↔ ∃ w, live (rel X) p w ∧ D X *ᵥ w = v`, `cls_eq_iff` the same for
 `v + u` and equality of two classes, and `cls_surjective` that every element of
 `X.presentedModule.obj p` is a class.
 
 The fixtures in `TDA.Persistence.InterleavingComplexity.FiberExamples` use two generators born
-at `(0,0)` and the rows `(1,1)`, `(1,1)`, `(0,0)` born at `(1,0)`, `(1,0)`, `(0,0)`. The two
-singleton classes differ at `(0,0)` and at `(0,1)` (`singleton_classes_ne_origin`,
-`singleton_classes_ne_incomparable`) and agree at `(1,0)` (`singleton_classes_eq_at_birth`).
-`duplicate_rows_cancel` and `zero_row_image` give zero relation images, `empty_fiber` shows that
-the fiber at `(-1,0)` is zero, and `emptyInput_fiber` that every fiber of the input without
-generators or relations is zero.
+at `(0,0)` and the rows `(1,1)`, `(1,1)`, `(0,0)` born at `(1,0)`, `(1,0)`, `(0,0)`
+(`rel_fiberFixture`, `rel_fiberFixture_eq`, `rel_fiberFixture_le`, `fiberFixture_mulVec`; the
+unit columns `e j` and the grades `pt a b` are live and nonnegative by `e_live` and
+`pt_nonneg`). The two singleton classes differ at every `0 ≤ p` not above `(1,0)`
+(`singleton_classes_ne`), in particular at `(0,0)` and at `(0,1)`
+(`singleton_classes_ne_origin`, `singleton_classes_ne_incomparable`), and agree at `(1,0)`
+(`singleton_classes_eq_at_birth`, with `row0_live`). `duplicate_rows_cancel` and
+`zero_row_image` (with `dup_live` and `zeroRow_live`) give zero relation images. At `(-1,0)` both
+free fibers are zero (`empty_free_fibers`) and so is the presented fiber (`empty_fiber`);
+`emptyInput_fiber` shows that every fiber of the input without generators or relations is zero.
 
 ### Finite presentations of categorical colimits
 

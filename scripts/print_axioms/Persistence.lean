@@ -10744,3 +10744,4 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.InterleavingComplexity.Examples.empty_fiber
 #print axioms TDA.Persistence.InterleavingComplexity.Examples.emptyInput_fiber
 #print axioms TDA.Persistence.InterleavingComplexity.Examples.rel_fiberFixture_le
+#print axioms TDA.Persistence.InterleavingComplexity.Examples.empty_free_fibers

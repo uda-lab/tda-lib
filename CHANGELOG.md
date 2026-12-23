@@ -45,7 +45,7 @@ cross-version compatibility promise.
   `rel_fiberFixture_eq`, `rel_fiberFixture_le`, `fiberFixture_mulVec`, `singleton_classes_ne`,
   `singleton_classes_ne_origin`, `singleton_classes_ne_incomparable`, `row0_live`,
   `singleton_classes_eq_at_birth`, `dup_live`, `duplicate_rows_cancel`, `zeroRow_live`,
-  `zero_row_image`, `empty_fiber` and `emptyInput_fiber`.
+  `zero_row_image`, `empty_free_fibers`, `empty_fiber` and `emptyInput_fiber`.
 - Sparse patch coordinates: `TDA.Simplicial.Patch.Ports` stores each column as a list of row
   indices, retaining repeated positions. `columnStart`, `code` and its `code_injective`,
   `code_row`, `code_pole`, `code_rim`, `code_collar` and `code_pad` results give labels in

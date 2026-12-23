@@ -93,7 +93,8 @@ theorem singleton_classes_ne_origin :
     have h0 := h 0
     norm_num [pt] at h0
 
-/-- The singleton classes differ at the grade `(0,1)`, incomparable with the row births. -/
+/-- The singleton classes differ at the grade `(0,1)`, incomparable with the birth `(1,0)` of the
+nonzero rows. -/
 theorem singleton_classes_ne_incomparable :
     cls fiberFixture (pt 0 1) (e 0) (e_live 0 (pt_nonneg le_rfl zero_le_one)) ≠
       cls fiberFixture (pt 0 1) (e 1) (e_live 1 (pt_nonneg le_rfl zero_le_one)) :=
@@ -186,6 +187,35 @@ theorem empty_fiber (y : fiberFixture.presentedModule.obj (pt (-1) 0)) : y = 0 :
     norm_num at h
   subst hv0
   exact (cls_zero_iff 0 hv).mpr ⟨0, fun _ h => (h rfl).elim, by simp⟩
+
+/-- At `(-1,0)` no generator and no relation is born: both free fibers are zero. -/
+theorem empty_free_fibers :
+    (∀ x : (GradedFree.module (R := F) (P fiberFixture).generators).obj (pt (-1) 0), x = 0) ∧
+      ∀ y : (GradedFree.module (R := F) (P fiberFixture).relations).obj (pt (-1) 0), y = 0 := by
+  constructor
+  · intro x
+    have hcol : (fun j : G fiberFixture => x.val j) = 0 := by
+      funext j
+      show x.val j = 0
+      by_contra hne
+      have h := live_val x j hne 0
+      change ((0 : ℚ) : ℝ) ≤ -1 at h
+      norm_num at h
+    apply Subtype.ext
+    ext j
+    exact congrFun hcol j
+  · intro y
+    have hcol : (fun i : R fiberFixture => y.val i) = 0 := by
+      funext i
+      show y.val i = 0
+      by_contra hne
+      have h : rel fiberFixture i ≤ pt (-1) 0 := live_val_rel y i hne
+      rw [rel_fiberFixture_eq i] at h
+      have h0 := h 0
+      split_ifs at h0 <;> norm_num [pt] at h0
+    apply Subtype.ext
+    ext i
+    exact congrFun hcol i
 
 /-- No generators and no relations. -/
 abbrev emptyInput : ValidatedPresentation where
