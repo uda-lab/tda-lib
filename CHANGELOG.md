@@ -8,6 +8,18 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- Fixed-zero space translations on sheaves induce strong flows
+  (`TDA.Sheaf.SpaceTranslation.toFlow`);
+  `TDA.Sheaf.SpaceTranslation.interleavingEquiv` identifies the witnesses, and
+  `TDA.Sheaf.SpaceTranslation.interleavingDistance_eq_interleavingDist` equates the extended
+  distances. The generic `TDA.Sheaf.SpaceTranslation.interleavingDistance_triangle` and the
+  ray and orthant results
+  (`TDA.Stability.rayTranslation_zero_fixed`,
+  `TDA.Stability.raySheafInterleavingDistance_triangle`,
+  `TDA.Stability.orthantTranslation_zero_fixed`,
+  `TDA.Stability.orthantTranslation_interleavingDistance_triangle`) state the normalization
+  and triangle laws. A Sierpiński fixture checks a translation that does not satisfy it.
+
 - `import TDA.Persistence` and `import TDA.Sheaf` no longer load the standalone fixtures. They
   are in `TDA.Persistence.Examples` and `TDA.Sheaf.Examples` and remain available through
   `import TDA`. `TDA.Sheaf.OrthantBirthFixture` remains imported by `TDA.Sheaf` as a reusable

@@ -209,6 +209,18 @@ every ring `R`, including the empty coordinate set. `coordinateShift_obj`,
 `interleavingDist_coordinateShift` identifies their extended distances. The fixtures check
 both `n = 0` and `n = 2`, generic composition and the triangle inequality.
 
+For a space translation `τ : TDA.Sheaf.SpaceTranslation X`, the explicit hypothesis
+`h0 : ∀ V, (Opens.map (τ.T 0)).obj V = V` gives the strong flow `τ.toFlow C h0` on
+`X.Sheaf C`. `interleavingEquiv` identifies its witnesses with `τ.Interleaving`, and
+`interleavingDistance_eq_interleavingDist` identifies the extended distances.
+`interleavingDistance_triangle` gives the triangle inequality under the same hypothesis.
+The ray and orthant translations satisfy `h0` by `rayTranslation_zero_fixed` and
+`orthantTranslation_zero_fixed`, with specialized distance results
+`raySheafInterleavingDistance_triangle` and
+`orthantTranslation_interleavingDistance_triangle`. The fixture
+`TDA.Stability.Examples.nonNormalizedSierpinskiTranslation` has a zero preimage map that fails
+`h0` at `{True}`.
+
 `Flow.Compatible T T' Φ` equips a functor with same-parameter natural transformations
 `T.obj a ⋙ Φ ⟶ Φ ⋙ T'.obj a`, compatible with order, unit and composition. The comparison need
 not be invertible. `Compatible.mapInterleaving` transports each witness at the same parameter,

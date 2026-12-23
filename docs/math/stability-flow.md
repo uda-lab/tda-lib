@@ -76,6 +76,15 @@ zero isomorphisms, composition isomorphisms and units agree with the existing
 `n = 0`; the `n = 2` identification is also checked. The API does not assume finite
 presentation or finite-dimensional values.
 
+For sheaves on `X : TopCat`, a space translation `τ : TDA.Sheaf.SpaceTranslation X` gives a
+strong flow `τ.toFlow C h0` when its zero preimage map fixes every open, where
+`h0 : ∀ V, (Opens.map (τ.T 0)).obj V = V`. The flow uses the existing sheaf shifts and
+composition isomorphisms; `interleavingEquiv` identifies witnesses with
+`τ.Interleaving`, and `interleavingDistance_eq_interleavingDist` identifies the extended
+distances. The triangle law follows for the normalized ray and orthant translations. The
+fixed-zero hypothesis supplies the flow's unit; a constant map on the Sierpiński space gives a
+space translation whose zero preimage map does not fix `{True}`.
+
 ## Interleavings
 
 For a strong flow `T`, an `ε`-interleaving `T.Interleaving ε X Y` consists of
