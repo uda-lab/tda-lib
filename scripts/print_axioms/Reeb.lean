@@ -4123,3 +4123,16 @@ import TDA
 #print axioms TDA.Reeb.RGraph.exists_heightMapPair_of_geometricInterleaving
 #print axioms TDA.Reeb.FunctionalDistortionWitness.ofHeightMapPair
 #print axioms TDA.Reeb.RGraph.dFD_le_three_mul_geometricInterleavingDistance
+
+-- Rational common-grid Reeb layers and their geometric decision predicates (Issue #1696).
+#print axioms TDA.Reeb.Complexity.isoYes_iff
+#print axioms TDA.Reeb.Complexity.isoYes_iff_bijective
+#print axioms TDA.Reeb.Complexity.reebAt_iff
+#print axioms TDA.Reeb.Complexity.Examples.oneLevel_isoYes_iff_eq
+#print axioms TDA.Reeb.Complexity.Examples.oneLevel_reebAt_zero_iff_eq
+#print axioms TDA.Reeb.Complexity.Examples.parallelSwap_square
+#print axioms TDA.Reeb.Complexity.Examples.parallelSwap_ne_id
+#print axioms TDA.Reeb.Complexity.Examples.parallel_gap_components
+#print axioms TDA.Reeb.Complexity.Examples.single_gap_components
+#print axioms TDA.Reeb.Complexity.Examples.parallel_not_iso_single
+#print axioms TDA.Reeb.Complexity.Examples.parallel_not_reebAt_single

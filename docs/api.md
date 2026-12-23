@@ -5966,6 +5966,32 @@ pairwise disjoint pixels. The line has the bottleneck form
 
 ## Reeb component and graph formulas
 
+### Rational finite layers on a common grid
+
+`TDA.Reeb.Complexity.Grid n` stores a strictly increasing list of `n + 1` rational heights;
+`Grid.real` casts those heights to `ℝ` as `CriticalValues n`. `Layers n` stores the finite number
+of vertex labels at each level, the finite number of arc labels in each gap, and the left and
+right endpoint maps. `Layers.data` represents each label block by `Fin` and preserves the
+endpoint maps definitionally.
+
+For `g : Grid n` and `L N : Layers n`, `IsoYes g L N` states that the two realizations over the
+common grid are isomorphic in the real slice category. `isoYes_iff` identifies this with
+`Nonempty (L.data ≅ N.data)`, and `isoYes_iff_bijective` characterizes it by a finite-data
+map whose vertex and arc components are all bijections. For `ε : ℝ≥0`,
+`ReebAt g L N ε` states that the associated component cosheaves admit an interleaving at that
+specified radius;
+`reebAt_iff` identifies this with a geometric interleaving of the realized graph objects at
+the same `ε`. These are existence statements at the supplied radius and make no claim about
+attainment of an infimum.
+
+`TDA.Reeb.Complexity.Examples.oneLevel_isoYes_iff_eq` and
+`oneLevel_reebAt_zero_iff_eq` check the zero, one and two vertex cases on the one-level grid
+at height `0`, with no gap labels. The two-level fixtures identify the regular-gap component
+sets with `Fin 2` and `Fin 1` in `parallel_gap_components` and `single_gap_components`, and show
+in `parallel_not_iso_single` and `parallel_not_reebAt_single` that the parallel-arc diagram and
+the single-arc diagram are neither isomorphic nor zero-radius interleaved. `parallelSwap_square`
+and `parallelSwap_ne_id` exhibit the nonidentity involution of the parallel arcs.
+
 For every finite real graph `A` and every radius `ε ≥ 0`,
 `RGraph.bijective_cosheafFunctor_map_geometricSmoothingUnit_app_top` gives a bijection on the
 component values over the whole real line induced by the geometric smoothing unit of `A`.
