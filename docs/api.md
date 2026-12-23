@@ -6120,9 +6120,11 @@ for the strict and the closed cut. For the two-level tree with sizes `0, 1`,
 `bornLate_empty_at_half` and `bornLate_width_at_one` give the empty fibre at `1 / 2` for both
 cuts and the widths `0` and `1` at the birth height. For sizes `2, 1`, `pair_width_at_one` gives
 the widths `2` and `1` at the merge height, and `pair_map_half_threeHalves` shows that for both
-cuts the map from `1 / 2` to `3 / 2` sends both labels to `0`. `ofIso_refl_toFun` identifies the
-components of the zero-radius interleaving of an identity isomorphism with the cast along
-`t + ↑(0 : ℝ≥0) = t`; `treeAt_zero_iff`, `treeAt_symm` and `treeAt_trans` apply the flow laws
+cuts the map from `1 / 2` to `3 / 2` sends both labels to `0`. For the four-level tree
+`swapMerge` with sizes `1, 2, 2, 1`, `swap_map_half_fiveHalves` evaluates a composite of two hops
+into a fibre with two labels. `ofIso_refl_toFun` and `ofIso_refl_invFun` identify both
+components of the zero-radius interleaving `ofIso (Iso.refl F)` with the transport of fibres
+along `t = t + ↑(0 : ℝ≥0)`; `treeAt_zero_iff`, `treeAt_symm` and `treeAt_trans` apply the flow laws
 to tree witnesses. `stayBornLate` is a radius-one interleaving of the trees with sizes `1, 1` and
 `0, 1` built by `ofPointwise`; `stayBornLate_toFun`, `stayBornLate_invFun` and
 `stay_bornLate_treeAt` record its components and the interleavings in both orders.

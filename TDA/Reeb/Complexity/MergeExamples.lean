@@ -125,6 +125,53 @@ theorem pair_map_half_threeHalves (b : Cut) :
   have hw : width pairMerge (stage (heightGrid 1) b (3 / 2)) = 1 := by rw [h₁]; rfl
   omega
 
+/-! ### A composite of two hops -/
+
+/-- The four-level merge tree with sizes `1, 2, 2, 1`: the label at height `0` goes to label `1`,
+the two labels at height `1` are exchanged, and both go to the top label. -/
+def swapMerge : Merge 3 where
+  size := ![1, 2, 2, 1]
+  step
+    | ⟨0, _⟩ => fun _ => ⟨1, by show 1 < 2; omega⟩
+    | ⟨1, _⟩ => fun x => ⟨1 - x.val, by have := x.isLt; show 1 - x.val < 2; omega⟩
+    | ⟨2, _⟩ => fun _ => ⟨0, by show 0 < 1; omega⟩
+    | ⟨_ + 3, h⟩ => absurd h (by omega)
+  root := rfl
+
+private theorem heightGrid3_stage_val (b : Cut) (t : ℝ) :
+    (stage (heightGrid 3) b t).val =
+      (if b.Below 0 t then 1 else 0) + (if b.Below 1 t then 1 else 0) +
+        (if b.Below 2 t then 1 else 0) + (if b.Below 3 t then 1 else 0) := by
+  rw [stage_val, Finset.card_filter, Fin.sum_univ_four, heightGrid_q, heightGrid_q, heightGrid_q,
+    heightGrid_q]
+  simp
+
+/-- For both cuts, the map of `swapMerge` from `1 / 2` to `5 / 2` passes two hops into a fibre with
+two labels and sends the label at `1 / 2` to the label `0`. -/
+theorem swap_map_half_fiveHalves (b : Cut) (x : (tree (heightGrid 3) swapMerge b).obj (1 / 2)) :
+    width swapMerge (stage (heightGrid 3) b (5 / 2)) = 2 ∧
+      Fin.val ((tree (heightGrid 3) swapMerge b).map
+        (homOfLE (by norm_num : (1 / 2 : ℝ) ≤ 5 / 2)) x) = 0 := by
+  have h₀ : stage (heightGrid 3) b (1 / 2) = 1 := by
+    apply Fin.ext
+    rw [heightGrid3_stage_val]
+    cases b <;> norm_num
+  have h₁ : stage (heightGrid 3) b (5 / 2) = 3 := by
+    apply Fin.ext
+    rw [heightGrid3_stage_val]
+    cases b <;> norm_num
+  refine ⟨by rw [h₁]; rfl, ?_⟩
+  have e := congrArg Fin.val (tree_map_cast (heightGrid 3) swapMerge b
+    (by norm_num : (1 / 2 : ℝ) ≤ 5 / 2) h₀ h₁ (by decide) x)
+  refine (show Fin.val ((tree (heightGrid 3) swapMerge b).map
+    (homOfLE (by norm_num : (1 / 2 : ℝ) ≤ 5 / 2)) x) = _ from e).trans ?_
+  generalize Fin.cast (congrArg (width swapMerge) h₀) x = y
+  obtain ⟨k, hk⟩ := y
+  obtain rfl : k = 0 := by
+    have : k < 1 := hk
+    omega
+  rfl
+
 /-! ### The flow laws on tree witnesses -/
 
 private theorem map_homOfLE_eq_cast (F : ℝ ⥤ Type) {s t : ℝ} (h : s = t) (hle : s ≤ t)
@@ -132,10 +179,19 @@ private theorem map_homOfLE_eq_cast (F : ℝ ⥤ Type) {s t : ℝ} (h : s = t) (
   subst h
   simp
 
-/-- At radius zero, the interleaving of an isomorphism has the identity components after
-transport along `t + ↑(0 : ℝ≥0) = t`. -/
+/-- At radius zero, the forward components of the interleaving of the identity isomorphism of
+`F` are the transport of fibres along `t = t + ↑(0 : ℝ≥0)`. -/
 theorem ofIso_refl_toFun (F : ℝ ⥤ Type) (t : ℝ) (x : F.obj t) :
     SetInterleaving.toFun (TDA.Stability.Flow.Interleaving.ofIso (T := setFlow) (Iso.refl F)) t
+        x = cast (congrArg F.obj (by simp : t = t + ((0 : ℝ≥0) : ℝ))) x := by
+  change ((setFlow.unit 0).app F).app t x = _
+  rw [TDA.Stability.Flow.ofTranslation_unit_app_app]
+  exact map_homOfLE_eq_cast F (by simp) _ x
+
+/-- At radius zero, the backward components of the interleaving of the identity isomorphism of
+`F` are the transport of fibres along `t = t + ↑(0 : ℝ≥0)`. -/
+theorem ofIso_refl_invFun (F : ℝ ⥤ Type) (t : ℝ) (x : F.obj t) :
+    SetInterleaving.invFun (TDA.Stability.Flow.Interleaving.ofIso (T := setFlow) (Iso.refl F)) t
         x = cast (congrArg F.obj (by simp : t = t + ((0 : ℝ≥0) : ℝ))) x := by
   change ((setFlow.unit 0).app F).app t x = _
   rw [TDA.Stability.Flow.ofTranslation_unit_app_app]
@@ -231,12 +287,18 @@ def stayBornLate (b : Cut) :
     (fun _ _ => fin_eq_of_le_one (width_bornLate_le _) _ _)
 
 /-- The first components of the pointwise interleaving are the given maps. -/
-theorem stayBornLate_toFun (b : Cut) : (stayBornLate b).toFun = stayToBornLate b :=
-  rfl
+theorem stayBornLate_toFun (b : Cut) : (stayBornLate b).toFun = stayToBornLate b := by
+  unfold stayBornLate
+  apply SetInterleaving.ofPointwise_toFun
+  · exact fun _ _ => fin_eq_of_le_one (width_bornLate_le _) _ _
+  · exact fun _ _ => fin_eq_of_le_one (width_stay_le _) _ _
 
 /-- The second components of the pointwise interleaving are the given maps. -/
-theorem stayBornLate_invFun (b : Cut) : (stayBornLate b).invFun = bornLateToStay b :=
-  rfl
+theorem stayBornLate_invFun (b : Cut) : (stayBornLate b).invFun = bornLateToStay b := by
+  unfold stayBornLate
+  apply SetInterleaving.ofPointwise_invFun
+  · exact fun _ _ => fin_eq_of_le_one (width_bornLate_le _) _ _
+  · exact fun _ _ => fin_eq_of_le_one (width_stay_le _) _ _
 
 /-- The two distinct trees are interleaved at radius one in both orders. -/
 theorem stay_bornLate_treeAt (b : Cut) :

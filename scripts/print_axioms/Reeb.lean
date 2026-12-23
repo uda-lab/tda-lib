@@ -4172,6 +4172,8 @@ import TDA
 #print axioms TDA.Reeb.Complexity.Examples.pair_width_at_one
 #print axioms TDA.Reeb.Complexity.Examples.pair_map_half_threeHalves
 #print axioms TDA.Reeb.Complexity.Examples.ofIso_refl_toFun
+#print axioms TDA.Reeb.Complexity.Examples.ofIso_refl_invFun
+#print axioms TDA.Reeb.Complexity.Examples.swap_map_half_fiveHalves
 #print axioms TDA.Reeb.Complexity.Examples.treeAt_zero_iff
 #print axioms TDA.Reeb.Complexity.Examples.treeAt_symm
 #print axioms TDA.Reeb.Complexity.Examples.treeAt_trans
