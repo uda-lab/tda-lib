@@ -56,8 +56,8 @@ The existing interval thickening defines `TDA.Stability.intervalThickening`, and
 `intervalInterleavingEquiv` identifies witnesses and `interleavingDist_intervalSmoothing`
 identifies extended distances with the existing `TDA.Reeb` definitions.
 
-The TDA-free core module defines `TDA.Stability.realTranslation : Translation ℝ` and
-`realTranslation_apply`. Its agreement with the existing
+The core module imports only `TDA.Stability.FlowTranslation` and Mathlib. It defines
+`TDA.Stability.realTranslation : Translation ℝ` and `realTranslation_apply`. Its agreement with
 `TDA.Persistence.RealShift.translation` gives the flow `TDA.Stability.realShift R` on
 real-indexed modules. `realInterleavingEquiv` identifies witnesses, and
 `interleavingDist_realShift` identifies its extended distance with

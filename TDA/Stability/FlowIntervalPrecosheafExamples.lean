@@ -11,6 +11,8 @@ identification theorems.
 open CategoryTheory
 open scoped NNReal ENNReal
 
+universe u v
+
 namespace TDA.Stability.Examples
 
 example : Flow (TDA.Reeb.OpenInterval ⥤ Type) := intervalSmoothing Type
@@ -46,11 +48,11 @@ example :
   rw [interleavingDist_intervalSmoothing]
   exact TDA.Reeb.Examples.point_distance_eq_one
 
-/-- The interval-flow triangle inequality gives the existing concrete triangle inequality. -/
-example (F G H : TDA.Reeb.OpenInterval ⥤ Type) :
+/-- The interval-flow triangle inequality gives the concrete inequality for every category. -/
+example {C : Type u} [Category.{v} C] (F G H : TDA.Reeb.OpenInterval ⥤ C) :
     TDA.Reeb.interleavingDistance F H ≤
       TDA.Reeb.interleavingDistance F G + TDA.Reeb.interleavingDistance G H := by
   simpa only [← interleavingDist_intervalSmoothing] using
-    Flow.interleavingDist_triangle (intervalSmoothing Type) F G H
+    Flow.interleavingDist_triangle (intervalSmoothing C) F G H
 
 end TDA.Stability.Examples

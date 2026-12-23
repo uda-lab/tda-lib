@@ -11,6 +11,8 @@ persistence fixtures and use generic flow composition.
 open CategoryTheory
 open scoped NNReal ENNReal ZeroObject
 
+universe u w
+
 namespace TDA.Stability.Examples
 
 example : Flow (TDA.Persistence.PModule.{0,0,0} ℚ ℝ) := realShift ℚ
@@ -31,12 +33,12 @@ example (M : TDA.Persistence.PModule.{0,0,0} ℚ ℝ) :
     realInterleavingEquiv 2 M M (TDA.Persistence.RealInterleaving.refl 2 M)
   exact ⟨i.trans j⟩
 
-/-- The real-flow triangle inequality gives the existing concrete triangle inequality. -/
-example (M N P : TDA.Persistence.PModule.{0,0,0} ℚ ℝ) :
+/-- The real-flow triangle inequality gives the concrete inequality for every ring. -/
+example {R : Type u} [Ring R] (M N P : TDA.Persistence.PModule.{u,0,w} R ℝ) :
     TDA.Persistence.realInterleavingDistance M P ≤
       TDA.Persistence.realInterleavingDistance M N +
         TDA.Persistence.realInterleavingDistance N P := by
   simpa only [← interleavingDist_realShift] using
-    Flow.interleavingDist_triangle (realShift ℚ) M N P
+    Flow.interleavingDist_triangle (realShift.{u,w} R) M N P
 
 end TDA.Stability.Examples
