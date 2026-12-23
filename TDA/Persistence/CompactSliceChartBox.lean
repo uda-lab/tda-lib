@@ -54,28 +54,6 @@ private theorem compactSliceInterior_dense : Dense compactSliceInterior := by
   have hpp : p' = p := Subtype.ext hval
   simpa [hpp] using hp'
 
-private theorem compactSliceShearBound_nonneg
-    (X : MatrixPresentation k (Fin 2 → ℝ) g r)
-    (Y : MatrixPresentation k (Fin 2 → ℝ) g' r') :
-    0 ≤ compactSliceShearBound X Y := by
-  have hX : 0 ≤ compactSlicePresentationGradeRadius X := by
-    unfold compactSlicePresentationGradeRadius
-    have hg : 0 ≤ Finset.univ.fold max 0 (fun j : Fin g =>
-        max |X.generatorGrade j 0| |X.generatorGrade j 1|) :=
-      (Finset.le_fold_max 0).mpr (Or.inl le_rfl)
-    exact le_trans hg (le_max_left _ _)
-  have hY : 0 ≤ compactSlicePresentationGradeRadius Y := by
-    unfold compactSlicePresentationGradeRadius
-    have hg : 0 ≤ Finset.univ.fold max 0 (fun j : Fin g' =>
-        max |Y.generatorGrade j 0| |Y.generatorGrade j 1|) :=
-      (Finset.le_fold_max 0).mpr (Or.inl le_rfl)
-    exact le_trans hg (le_max_left _ _)
-  have hR : 0 ≤ compactSliceGradeRadius X Y := by
-    unfold compactSliceGradeRadius
-    exact le_trans hX (le_max_left _ _)
-  unfold compactSliceShearBound
-  linarith
-
 private theorem compactSliceChartValue_sup_shear
     (X : MatrixPresentation k (Fin 2 → ℝ) g r)
     (Y : MatrixPresentation k (Fin 2 → ℝ) g' r')
@@ -83,7 +61,7 @@ private theorem compactSliceChartValue_sup_shear
     (⨆ q : ℝ, compactSliceChartValue X Y p q) =
       ⨆ q : Set.Icc (-compactSliceShearBound X Y)
           (compactSliceShearBound X Y), compactSliceChartValue X Y p q.1 := by
-  have hB := compactSliceShearBound_nonneg X Y
+  have hB := (compactSliceShearBound_pos X Y).le
   have hmem (q : ℝ) : compactSliceClamp X Y q ∈
       Set.Icc (-compactSliceShearBound X Y) (compactSliceShearBound X Y) := by
     unfold compactSliceClamp

@@ -53,18 +53,22 @@ theorem slopeIntercept_normalized (m c : ℝ) (hm : 0 < m) :
     (slopeIntercept m c hm).val.IsNormalized :=
   (slopeIntercept m c hm).property
 
+/-- The first coordinate offset of the normalized slope-intercept line. -/
 @[simp] theorem slopeIntercept_offset_zero (m c : ℝ) (hm : 0 < m) :
     (slopeIntercept m c hm).val.offset 0 = -c / (1 + m) := by
   simp [slopeIntercept, slopeInterceptBase]
 
+/-- The second coordinate offset of the normalized slope-intercept line. -/
 @[simp] theorem slopeIntercept_offset_one (m c : ℝ) (hm : 0 < m) :
     (slopeIntercept m c hm).val.offset 1 = c / (1 + m) := by
   simp [slopeIntercept, slopeInterceptBase]
 
+/-- The first coordinate slope of the normalized slope-intercept line. -/
 @[simp] theorem slopeIntercept_slope_zero (m c : ℝ) (hm : 0 < m) :
     (slopeIntercept m c hm).val.slope 0 = 1 / max 1 m := by
   simp [slopeIntercept, slopeInterceptBase]
 
+/-- The second coordinate slope of the normalized slope-intercept line. -/
 @[simp] theorem slopeIntercept_slope_one (m c : ℝ) (hm : 0 < m) :
     (slopeIntercept m c hm).val.slope 1 = m / max 1 m := by
   simp [slopeIntercept, slopeInterceptBase]

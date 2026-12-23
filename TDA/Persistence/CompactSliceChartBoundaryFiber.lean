@@ -62,6 +62,7 @@ private theorem boundaryDeletion_fiberFinrank_one
       (X.toPresentation.fiberIsoRangeQuotient 0).toLinearEquiv.finrank_eq
     _ = 1 := hquot
 
+/-- The left-axis deletion regrading has one-dimensional fiber at height zero. -/
 theorem boundaryDeletion_leftAxisFiber_finrank_one :
     Module.finrank (ZMod 2)
       (boundaryDeletionLeftPresentation.toPresentation.presented.obj 0) = 1 := by
@@ -71,6 +72,7 @@ theorem boundaryDeletion_leftAxisFiber_finrank_one :
   · change compactSliceHeight (boundaryDeletionPresentation.relationGrade 0) 0 0 = 2
     norm_num [compactSliceHeight, boundaryDeletionPresentation]
 
+/-- The swapped right-axis regrading has one-dimensional fiber at height zero. -/
 theorem boundaryDeletion_rightAxisFiber_finrank_one :
     Module.finrank (ZMod 2)
       (boundaryDeletionRightPresentation.toPresentation.presented.obj 0) = 1 := by

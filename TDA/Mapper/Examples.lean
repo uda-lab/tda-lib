@@ -45,3 +45,4 @@ import TDA.Mapper.GraphPLIncidenceReebDataExamples
 import TDA.Mapper.CappedMapperClientExamples
 import TDA.Mapper.ComponentIndexClientExamples
 import TDA.Mapper.GraphPLTransportClientExamples
+import TDA.Mapper.RefinementHomologyOrderFreeCompanionsExamples

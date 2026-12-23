@@ -20,6 +20,7 @@ def compactSliceUnequalTailPresentation : MatrixPresentation (ZMod 2) (Fin 2 →
     intro i
     exact Fin.elim0 i
 
+/-- The no-grade presentation has a zero-dimensional coefficient cokernel. -/
 theorem compactSliceNoGrade_coefficientCokernel_finrank :
     Module.finrank (ZMod 2) compactSliceNoGradePresentation.coefficientCokernel = 0 := by
   exact Module.finrank_eq_zero_of_subsingleton (ZMod 2) _

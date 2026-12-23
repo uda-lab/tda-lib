@@ -133,6 +133,61 @@ theorem tied_regrading_bottleneck_le_one :
       norm_num)
   simpa [MatrixPresentation.regrade, identityHeight, zeroHeight, tiedMatrix] using h.property
 
+/-- The distance is exactly `1/2`, so the radius-one continuity bound is not attained. -/
+private theorem tied_regrading_bottleneck_eq_half :
+    bottleneck MatrixPresentationIntervalExamples.oneBarMatrix.ordinaryBarcode
+    tiedMatrix.ordinaryBarcode = ENNReal.ofReal (1 / 2 : ℝ) := by
+  rw [MatrixPresentationIntervalExamples.actual_interval_matrix_barcode,
+    tied_actual_barcode_eq_empty]
+  have hEss : essentialPart
+      MatrixPresentationIntervalExamples.finiteIntervalDiagram.points = 0 := by
+    let f : ℝ × WithTop ℝ → Option ℝ := fun p => match p.2 with
+      | none => some p.1
+      | some _ => none
+    have hf : f (0, (1 : WithTop ℝ)) = none := rfl
+    change Multiset.filterMap f {(0, (1 : WithTop ℝ))} = 0
+    rw [← Multiset.cons_zero (a := (0, (1 : WithTop ℝ))),
+      Multiset.filterMap_cons_none _ _ hf, Multiset.filterMap_zero]
+  have hfinite : finitePart
+      MatrixPresentationIntervalExamples.finiteIntervalDiagram.points = {(0, (1 : ℝ))} := by
+    let f : ℝ × WithTop ℝ → Option (ℝ × ℝ) := fun p => match p.2 with
+      | none => none
+      | some d => some (p.1, d)
+    have hf : f (0, (1 : WithTop ℝ)) = some (0, (1 : ℝ)) := rfl
+    change Multiset.filterMap f {(0, (1 : WithTop ℝ))} = {(0, (1 : ℝ))}
+    rw [← Multiset.cons_zero (a := (0, (1 : WithTop ℝ))),
+      Multiset.filterMap_cons_some f (0, (1 : WithTop ℝ))
+        (0 : Multiset (ℝ × WithTop ℝ)) hf,
+      Multiset.filterMap_zero]
+    simp
+  change bottleneck MatrixPresentationIntervalExamples.finiteIntervalDiagram
+    (orderedQ 0 0 ((Fin.elim0 : Fin 0 → ℝ × ℝ), (Fin.elim0 : Fin 0 → ℝ))) = _
+  rw [bottleneck_finite_only_empty _ hEss]
+  have hpair (p : MatrixPresentationIntervalExamples.finiteIntervalDiagram.finiteOccurrences) :
+      p.1 = (0, (1 : ℝ)) := by
+    let x : ℝ × ℝ := p.1
+    have hp : 0 < (finitePart
+        MatrixPresentationIntervalExamples.finiteIntervalDiagram.points).count x := by
+      dsimp [x]
+      exact Nat.lt_of_le_of_lt (Nat.zero_le _) p.2.isLt
+    rw [hfinite, Multiset.count_singleton] at hp
+    by_contra hne
+    have hxeq : x ≠ (0, (1 : ℝ)) := by simpa [x] using hne
+    simp [hxeq] at hp
+  have hcost (p : MatrixPresentationIntervalExamples.finiteIntervalDiagram.finiteOccurrences) :
+      diagonalCost p.1 = ENNReal.ofReal (1 / 2 : ℝ) := by
+    rw [hpair p]
+    norm_num [diagonalCost]
+  have huniv : (Finset.univ : Finset
+      MatrixPresentationIntervalExamples.finiteIntervalDiagram.finiteOccurrences).Nonempty := by
+    refine ⟨⟨(0, (1 : ℝ)), ⟨0, ?_⟩⟩, Finset.mem_univ _⟩
+    rw [hfinite, Multiset.count_singleton]
+    norm_num
+  rw [show (fun p :
+      MatrixPresentationIntervalExamples.finiteIntervalDiagram.finiteOccurrences =>
+        diagonalCost p.1) = fun _ => ENNReal.ofReal (1 / 2 : ℝ) from funext hcost]
+  exact Finset.sup_const huniv _
+
 /-- The radius-one regrading removes the actual interval barcode and obeys the bottleneck bound. -/
 theorem tied_regrading_actual_barcode_fixture :
     MatrixPresentationIntervalExamples.oneBarMatrix.ordinaryBarcode =

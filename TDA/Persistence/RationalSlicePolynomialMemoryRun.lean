@@ -775,7 +775,8 @@ theorem polynomialAugmentAllMemoryRun_state_lengths {p q : ℕ}
               exact htrace state hlocal
 
 /-- The combined `augmentAll` trace has at most one `(p + q + 1)`-state growth call per
-root. This is a sum over the call inputs reached by the actual recursive run. -/
+root. This is a sum over the call inputs recorded by `growStepsMemoryCallTrace`, whose
+branches and updated states restate those of `growSteps`. -/
 theorem polynomialAugmentAllMemoryRun_trace_length_le {p q : ℕ}
     (C : CostTable p q ℚ) (threshold : Option ℚ)
     (leftVertices : List (Fin p ⊕ Fin q))
@@ -878,7 +879,8 @@ theorem polynomialTreeGrowthMemoryTrace_entries_le {p q : ℕ}
     simp [leftVertices]
   simpa [hleft] using htrace
 
-/-- The `growSteps` call inputs reached by the candidate matcher, recorded for proofs. -/
+/-- The `growSteps` call inputs of the candidate matcher, as recorded by
+`growStepsMemoryCallTrace` for the memory bounds. -/
 def polynomialCandidateGrowthMemoryTrace (I : Stored.Input) (z : Stored.Point) :
     List (GrowthState (polynomialCountedStoredDiagram I.1 z).offDiagonalBars.length
       (polynomialCountedStoredDiagram I.2 z).offDiagonalBars.length ℚ) :=

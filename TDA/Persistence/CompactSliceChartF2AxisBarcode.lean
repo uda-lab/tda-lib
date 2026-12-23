@@ -64,6 +64,7 @@ private theorem f2SharedRelation_axisBarcode_empty
     rw [hcount] at hpos
     norm_num at hpos
 
+/-- The left-axis regrading of the shared-relation fixture has empty barcode. -/
 theorem f2SharedRelation_leftAxisBarcode_empty :
     f2SharedRelation_leftAxisPresentation.ordinaryBarcode = Diagram.empty := by
   apply f2SharedRelation_axisBarcode_empty
@@ -76,6 +77,7 @@ theorem f2SharedRelation_leftAxisBarcode_empty :
       f2SharedRelationPresentation.coefficientCokernel = 0
     exact f2SharedRelation_coefficientCokernel_finrank
 
+/-- The right-axis regrading of the shared-relation fixture has empty barcode. -/
 theorem f2SharedRelation_rightAxisBarcode_empty :
     f2SharedRelation_rightAxisPresentation.ordinaryBarcode = Diagram.empty := by
   apply f2SharedRelation_axisBarcode_empty

@@ -8,6 +8,115 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `import TDA.Persistence` and `import TDA.Sheaf` no longer load the standalone fixtures. They
+  are in `TDA.Persistence.Examples` and `TDA.Sheaf.Examples` and remain available through
+  `import TDA`. `TDA.Sheaf.OrthantBirthFixture` remains imported by `TDA.Sheaf` as a reusable
+  library interface.
+
+- `LocallyFiniteDecoratedDiagram.finiteSourceCost_le_matchingCost` and
+  `LocallyFiniteDecoratedDiagram.finiteTargetCost_le_matchingCost` bound the source and target
+  cost terms of an occurrence matching by its cost; the pseudometric laws and the finite
+  pointwise cost projections use them. `familyModule_isLeftBounded` shows that an algebraic
+  family of support interval modules over a field with every support in `[a, ∞)` is left
+  bounded.
+
+- Order-free Mapper companions (#1630): `mapperHomologyPModuleOrderFree` chooses the component
+  orders internally and is isomorphic to `mapperHomologyPModule` for every supplied family of orders
+  (`mapperHomologyPModuleOrderFreeIso`); `stepMapperDiagramOrderFree` and `mapperBarcodeOrderFree`
+  equal the ordered step diagram and barcode for every supplied family of orders, and two order-free
+  modules on `Fin N` are isomorphic exactly when their barcodes agree
+  (`nonempty_iso_iff_mapperBarcodeOrderFree_eq`); the equalities are `stepMapperDiagramOrderFree_eq`
+  and `mapperBarcodeOrderFree_eq`, the barcode realization is `nonempty_mapperBarcodeOrderFreeIso`,
+  and `mapperHomologyPModuleOrderFree_finiteDimensional` gives finite-dimensional values over a
+  field when the Mapper complex of every stage has finitely many faces in the degree. The
+  centred-tower perturbation bound (`realInterleavingDistance_centredMapperHomologyOrderFree_le`),
+  its rank lower bound (`le_realInterleavingDistance_centredMapperHomologyOrderFree_of_finrank_lt`),
+  the finite bottleneck distance of capped centred diagrams
+  (`bottleneck_cappedCentredDiagramOrderFree_lt_top`) and their essential counts
+  (`card_essentialPart_cappedCentredDiagramOrderFree_zero`,
+  `card_essentialPart_cappedCentredDiagramOrderFree_succ`,
+  `card_essentialPart_cappedCentredDiagramOrderFree_zero_of_unique`,
+  `card_essentialPart_cappedCentredDiagramOrderFree_plHeight`,
+  `card_essentialPart_cappedCentredDiagramOrderFree_plHeight_zero_of_unique`) are stated for these
+  order-free objects. `TDA.Mapper.RefinementHomologyOrderFreeCompanionsExamples` checks the
+  perturbation bound for `id` and `shiftByOne` on `ℝ` over `ZMod 3`
+  (`id_shiftByOne_interleavingDistance_le`), the merge barcode `{[0, 2), [0, 1)}` and its agreement
+  with the ordered barcode for the reversed well order `mergeReversedOrder`
+  (`merge_mapperBarcodeOrderFree`, `merge_mapperBarcodeOrderFree_eq_reversed`,
+  `merge_mapperBarcode_reversed`, with the instance `mergeIndex_finite`), the single edge with
+  heights `h01` and `h31` on `quarterGrid9` (`edge_bottleneck_cappedCentredDiagramOrderFree_lt_top`,
+  `edge_essential_zero_orderFree`) and the empty domain (`emptyDomain_mapperBarcodeOrderFree`, with
+  the instances `emptyMap_componentIndex_isEmpty` and `emptyMap_face_isEmpty`).
+- Order-free simplicial persistence modules and diagrams (#1631):
+  `simplicialHomologyPModuleOrderFree` is the simplicial homology persistence module of a filtration
+  on vertices with no order, with `simplicialHomologyPModuleOrderFree_obj`,
+  `structureMap_simplicialHomologyPModuleOrderFree` and the isomorphisms
+  `simplicialHomologyPModuleIso_of_linearOrder` (two orders) and
+  `simplicialHomologyPModuleOrderFreeIso` (to every supplied order), with
+  `simplicialHomologyPModuleIso_of_linearOrder_hom_app` and
+  `simplicialHomologyPModuleOrderFreeIso_hom_app`. `dgm_congr_linearOrder` and
+  `logDgm_congr_linearOrder` show that `dgm` and `logDgm` do not depend on the vertex order;
+  `moduleDiagram_eq_of_iso` equates module diagrams of isomorphic modules; `logDgmOrderFree` with
+  `logDgmOrderFree_eq` is the log-scale diagram without an order. The sparse Rips bounds have
+  order-free forms `sparseRipsLogDistanceOrderFree_le` and
+  `sparseLogDiagramOrderFree_bottleneck_le`.
+  Fixtures: `fin3Reversed`, `hollowReal_dgm_congr_reversed_zmod2`,
+  `hollowReal_dgm_congr_reversed_zmod3`, `hollowReal_dgm_reversed_one`,
+  `hollowReal_dgm_reversed_one_zmod3` (the singleton `{(1, ⊤)}` over `ZMod 3`),
+  `hollowReal_logDgmOrderFree_one`,
+  `logDgmOrderFree_points_eq_zero_of_isEmpty` (empty in every degree on a complex without faces),
+  and on the three points `triPts` of `ℝ × ℝ` (`TriPt`, `triSeed`)
+  `triPt_sparseRipsLogDistanceOrderFree_le` and
+  `triPt_sparseLogDiagramOrderFree_bottleneck_le`.
+- Strong-flow identifications (#1639): interval-precosheaf smoothing is the flow
+  `TDA.Stability.intervalSmoothing`, with equivalent witnesses and equal extended distance to
+  the existing Reeb interleaving API. Real-indexed module shifts are the flow
+  `TDA.Stability.realShift`, built from the core `TDA.Stability.realTranslation`, with equivalent
+  witnesses and equal extended distance to the existing real interleaving API. Examples transport
+  the nonattained zero-distance pair, empty-witness and exact-distance fixtures, the infinite
+  real-distance fixture, generic composition and the triangle laws.
+- Coordinate-indexed module shifts identify as the strong flow `TDA.Stability.coordinateShift`.
+  The flow data agree with `TDA.Persistence.CoordinateShift`, concrete interleavings are
+  equivalent to flow interleavings, and the extended distances are equal, including at `n = 0`.
+- Interleavings over a strong flow (#1638): `TDA.Stability.Flow.Interleaving` with symmetry,
+  the unit witness, enlargement, composition with added parameters, transport along
+  isomorphisms and the equivalence of `0`-interleavings with isomorphisms; the extended
+  distance `Flow.interleavingDist : ℝ≥0∞` with the bound by a witness, the `⊤` and zero
+  characterisations, symmetry, the triangle inequality and isomorphism invariance, for every
+  strong flow ([strong flows](docs/math/stability-flow.md)).
+- Strong flows (#1637): the new area `TDA.Stability` defines `TDA.Stability.Flow`, a family of
+  endofunctors `obj a` of a category indexed by `a : ℝ≥0` with order maps, a unit isomorphism
+  `obj 0 ≅ 𝟭 C`, composition isomorphisms `obj b ⋙ obj a ≅ obj (a + b)` and explicit coherence
+  laws; the derived unit `Flow.unit`, its order and whiskered-unit laws, and
+  `Flow.ofTranslation`, the strong flow of a two-sided translation of a preorder on its diagrams
+  in any category ([strong flows](docs/math/stability-flow.md)).
+
+- `RationalSliceMatching.polynomialRun_threshold_witness` gives, for a finite value of the
+  polynomial evaluator, the threshold backend's checked perfect matching and essential
+  bijection at the returned chart point, with value equal to the returned value after
+  normalization. `polynomialInputSize_encode` and `storedGradeHeightBound_encode_iff` state the
+  size and grade-height hypotheses of the counter and height bounds on raw inputs;
+  `polynomialTwoGenerator_polynomialRun_value` and `polynomialBoundary_polynomialRun_value`
+  evaluate the polynomial evaluator on two fixtures. `polynomialEssentialSorted_length` is
+  deprecated in favour of `List.length_insertionSort`.
+
+- Compact slice candidates expose `compactSliceCandidateBox_contains_iff`,
+  `mem_compactSliceCandidateForms_iff` and `mem_compactSliceCandidatePoints_iff`, explicit
+  parameter limits `compactSliceCandidateLeftApproachParameter_tendsto` and
+  `compactSliceCandidateRightApproachParameter_tendsto`, and explicit line-value limits
+  `compactSliceCandidateValue_leftAxis_tendsto_approachLine` and
+  `compactSliceCandidateValue_rightAxis_tendsto_approachLine`. The unconditional maximum is
+  `sliceMatchingDistance_eq_compactSliceCandidateSup'`; unequal essential counts give the
+  closed-chart `⊤` result in
+  `compactSliceChartValue_eq_top_of_cokernel_finrank_ne_closed`. The public radius lemmas are
+  `compactSlicePresentationGradeRadius_nonneg`, `compactSliceGradeRadius_nonneg` and
+  `compactSliceShearBound_pos`. For generator regrading, the additive
+  `matrixGeneratorShiftInterleaving_of_one_sided_bound` derives the reverse height bound and
+  the two-shift interleaving from one absolute bound while preserving the released two-sided
+  theorem. The active-cost examples apply one occurrence matching to two nonempty barcodes at
+  two points of a sign cell. The continuity fixtures have actual bottleneck values `1/2` and
+  `1`; the former shows that its radius-one bound is not attained.
+
 - Rational occurrence conversion now preserves list order and multiplicity through
   `RationalBottleneck.integerPresentation_finite_length`,
   `rationalFiniteAt_eq_offDiagonalBars_get` and
@@ -290,8 +399,10 @@ Published 2026-12-22. [Release notes](https://github.com/uda-lab/tda-lib/release
 
 - Caller-instance companions `interMemberPreimageMapWithDecidableEq`,
   `refinementFaceMapWithDecidableEq` and `multiNerveMapWithDecidableEq` use the supplied
-  decidable equality for image labels. The preimage map retains injectivity, and the
-  refinement maps retain their representative, face-commutation and cell formulas.
+  decidable equality for image labels. The preimage map retains injectivity
+  (`interMemberPreimageMapWithDecidableEq_injective`), and the refinement maps retain their
+  representative, face-commutation (`refinementFaceMapWithDecidableEq_faceMap`) and cell
+  (`multiNerveMapWithDecidableEq_mk`) formulas.
   Classical compatibility is stated through the component map induced by identity inclusion
   between the two image intersections.
 
@@ -314,7 +425,12 @@ Published 2026-12-22. [Release notes](https://github.com/uda-lab/tda-lib/release
 
 - `FunctionalDistortionWitness.ofHeightMapPair` turns a height-map pair on arbitrary
   topological spaces into a functional-distortion witness at three times its radius,
-  with the same maps and a closed-band path comparison. For all `X Y : RGraphCat`,
+  with the same maps and a closed-band path comparison.
+  `heightPathDistance_eq_heightPathBandDistance` identifies the path distance between two
+  points with the infimum of the widths of closed height bands that contain the heights of a
+  path between them. Conversely,
+  `FunctionalDistortionWitness.toHeightMapPair` turns a witness at `r` into a
+  `HeightMapPair` at every radius strictly larger than `r`. For all `X Y : RGraphCat`,
   `RGraph.dFD_le_three_mul_geometricInterleavingDistance` completes the comparison
   with `RGraph.geometricInterleavingDistance_le_dFD` in `ℝ≥0∞`, including empty
   objects and pairs with no finite interleaving.

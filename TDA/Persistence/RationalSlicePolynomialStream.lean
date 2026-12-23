@@ -216,4 +216,11 @@ theorem polynomialStream_member_iff_candidatePoints (I : RawInput)
   rw [polynomialStream_member_iff_candidatePointsStored]
   exact (candidatePointsStored_perm I).mem_iff
 
+/-- The size parameter of an encoded raw input is its total number of generators and
+relations. -/
+@[simp] theorem polynomialInputSize_encode (I : RawInput) :
+    polynomialInputSize (encode I) =
+      I.left.generatorCount + I.left.relationCount + I.right.generatorCount +
+        I.right.relationCount := rfl
+
 end TDA.Persistence.RationalSliceMatching

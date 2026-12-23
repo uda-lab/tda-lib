@@ -17,6 +17,24 @@ private abbrev X := MatrixPresentationSliceTemplateExamples.boundaryMatrix
 private abbrev Y := MatrixPresentationSliceEssentialExamples.emptyMatrixPresentation
 private noncomputable abbrev L := MatrixPresentationSliceTemplateExamples.strictLine
 
+private abbrev twoBarLeft : MatrixPresentation ℚ (Fin 2 → ℝ) 1 1 where
+  generatorGrade _ := fun _ => 0
+  relationGrade _ a := if a = 0 then 0 else 1
+  coefficients _ _ := 1
+  support := by
+    intro i j _ k
+    fin_cases j
+    fin_cases k <;> norm_num
+
+private noncomputable abbrev twoBarRight : MatrixPresentation ℚ (Fin 2 → ℝ) 1 1 where
+  generatorGrade _ := fun _ => 0
+  relationGrade _ a := if a = 0 then 0 else 11 / 10
+  coefficients _ _ := 1
+  support := by
+    intro i j _ k
+    fin_cases j
+    fin_cases k <;> norm_num
+
 private theorem coefficientMap_surjective : Function.Surjective X.coefficientMap := by
   intro x
   refine ⟨fun _ => x 0, ?_⟩
@@ -164,5 +182,87 @@ theorem ordinaryBarcode_transport_addRight_one :
         (OrderIso.addRight 1 : ℝ ≃o ℝ).toOrderEmbedding :=
   MatrixPresentation.ordinaryBarcode_regrade_orderIso
     MatrixPresentationIntervalExamples.oneBarMatrix (OrderIso.addRight 1)
+
+example : ∃ TX : MatrixPresentation.SliceBarcodeTemplate 1 1,
+    ∃ TY : MatrixPresentation.SliceBarcodeTemplate 1 1,
+    ∃ M : OccurrenceMatching TX.finiteTokens TY.finiteTokens
+      TX.essentialLabels TY.essentialLabels,
+      (let Lp := (PositiveAffineLine.slopeIntercept (1 / 2) (-2)
+        (by norm_num : 0 < (1 / 2 : ℝ))).val
+       M.cost
+          (fun i : TX.finiteTokens =>
+            (Lp.entrance (twoBarLeft.generatorGrade i.1.1),
+              Lp.entrance (twoBarLeft.relationGrade i.1.2)))
+          (fun j : TY.finiteTokens =>
+            (Lp.entrance (twoBarRight.generatorGrade j.1.1),
+              Lp.entrance (twoBarRight.relationGrade j.1.2)))
+          (fun i : TX.essentialLabels => Lp.entrance (twoBarLeft.generatorGrade i.1))
+          (fun j : TY.essentialLabels => Lp.entrance (twoBarRight.generatorGrade j.1)) =
+        bottleneck (Lp.ordinarySliceBarcode twoBarLeft.toPresentation.presented
+          twoBarLeft.finitelyPresented)
+          (Lp.ordinarySliceBarcode twoBarRight.toPresentation.presented
+            twoBarRight.finitelyPresented)) ∧
+      (let Lq := (PositiveAffineLine.slopeIntercept (3 / 4) (-2)
+        (by norm_num : 0 < (3 / 4 : ℝ))).val
+       M.cost
+          (fun i : TX.finiteTokens =>
+            (Lq.entrance (twoBarLeft.generatorGrade i.1.1),
+              Lq.entrance (twoBarLeft.relationGrade i.1.2)))
+          (fun j : TY.finiteTokens =>
+            (Lq.entrance (twoBarRight.generatorGrade j.1.1),
+              Lq.entrance (twoBarRight.relationGrade j.1.2)))
+          (fun i : TX.essentialLabels => Lq.entrance (twoBarLeft.generatorGrade i.1))
+          (fun j : TY.essentialLabels => Lq.entrance (twoBarRight.generatorGrade j.1)) =
+        bottleneck (Lq.ordinarySliceBarcode twoBarLeft.toPresentation.presented
+          twoBarLeft.finitelyPresented)
+          (Lq.ordinarySliceBarcode twoBarRight.toPresentation.presented
+            twoBarRight.finitelyPresented)) := by
+  let S := twoBarLeft.affineGradeSet ∪ twoBarRight.affineGradeSet
+  let p : ℝ × ℝ := (1 / 2, -2)
+  let q : ℝ × ℝ := (3 / 4, -2)
+  have hzero (z : ℝ × ℝ) (hz : z ∈ S) : z.1 = 0 := by
+    simp [S, MatrixPresentation.affineGradeSet] at hz
+    rcases hz with rfl | rfl | rfl <;> rfl
+  have hcell : AffineSwitch.SameCell S p q := by
+    apply (AffineSwitch.sameCell_iff _ _ _).2
+    intro f hf
+    have hbranch (z : S) (b : Bool) (hz : z.1.1 = 0) :
+        (AffineSwitch.branch z b).A = 0 := by
+      cases b <;> simp [AffineSwitch.branch, hz]
+    have hform : f.A = 0 ∨ f = AffineSwitch.slopeCut := by
+      classical
+      simp only [AffineSwitch.cuts, Finset.mem_insert, Finset.mem_union] at hf
+      rcases hf with hf | hf
+      · exact Or.inr hf
+      · rcases hf with hf | hf
+        · rcases Finset.mem_image.mp hf with ⟨z, hz, rfl⟩
+          exact Or.inl (by simp [AffineSwitch.pushCut, hzero z hz])
+        · rcases Finset.mem_image.mp hf with ⟨i, _, rfl⟩
+          have hu := hzero i.u i.u.2
+          have hv := hzero i.v i.v.2
+          have hw := hzero i.w i.w.2
+          have hx := hzero i.x i.x.2
+          have hbu := hbranch i.u i.bu hu
+          have hbv := hbranch i.v i.bv hv
+          have hbw := hbranch i.w i.bw hw
+          have hbx := hbranch i.x i.bx hx
+          have hA : i.form.A = 0 := by
+            cases hplus : i.plus <;>
+              simp [AffineSwitch.SwitchIndex.form, AffineSwitch.switchForm,
+                AffineSwitch.Form.add, AffineSwitch.Form.sub, AffineSwitch.Form.scale,
+                hplus, hbu, hbv, hbw, hbx]
+          exact Or.inl hA
+    rcases hform with hA | hcut
+    · simp [AffineSwitch.Form.eval, hA, p, q]
+    · subst f
+      norm_num [AffineSwitch.slopeCut, AffineSwitch.Form.eval, p, q]
+  have hEss : Module.finrank ℚ twoBarLeft.coefficientCokernel =
+      Module.finrank ℚ twoBarRight.coefficientCokernel := rfl
+  obtain ⟨TX, TY, M, _, hmatching, _⟩ :=
+    MatrixPresentation.weightedSliceBottleneck_active_cost_on_cell
+      twoBarLeft twoBarRight p (by norm_num [p]) hEss
+  refine ⟨TX, TY, M, ?_, ?_⟩
+  · exact hmatching p (by norm_num [p]) (AffineSwitch.SameCell.refl _ _)
+  · exact hmatching q (by norm_num [q]) (by simpa [S, p, q] using hcell)
 
 end TDA.Persistence.MatrixPresentationSliceActiveCostExamples

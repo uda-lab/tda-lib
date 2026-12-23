@@ -40,7 +40,8 @@ noncomputable def compactSliceClamp
   max (-compactSliceShearBound X Y)
     (min (compactSliceShearBound X Y) q)
 
-private theorem compactSlicePresentationGradeRadius_nonneg
+/-- The grade radius of one presentation is nonnegative. -/
+theorem compactSlicePresentationGradeRadius_nonneg
     (X : MatrixPresentation k (Fin 2 → ℝ) g r) :
     0 ≤ compactSlicePresentationGradeRadius X := by
   unfold compactSlicePresentationGradeRadius
@@ -52,11 +53,20 @@ private theorem compactSlicePresentationGradeRadius_nonneg
     (Finset.le_fold_max 0).mpr (Or.inl le_rfl)
   exact le_trans hg (le_max_left _ _)
 
-private theorem compactSliceGradeRadius_nonneg
+/-- The common grade radius of two presentations is nonnegative. -/
+theorem compactSliceGradeRadius_nonneg
     (X : MatrixPresentation k (Fin 2 → ℝ) g r)
     (Y : MatrixPresentation k (Fin 2 → ℝ) g' r') :
     0 ≤ compactSliceGradeRadius X Y :=
   le_trans (compactSlicePresentationGradeRadius_nonneg X) (le_max_left _ _)
+
+/-- The shear bound `1 + compactSliceGradeRadius X Y` is positive. -/
+theorem compactSliceShearBound_pos
+    (X : MatrixPresentation k (Fin 2 → ℝ) g r)
+    (Y : MatrixPresentation k (Fin 2 → ℝ) g' r') :
+    0 < compactSliceShearBound X Y := by
+  unfold compactSliceShearBound
+  linarith [compactSliceGradeRadius_nonneg X Y]
 
 private theorem compactSliceGradeRadius_generator
     (X : MatrixPresentation k (Fin 2 → ℝ) g r)
@@ -393,7 +403,7 @@ theorem compactSliceChartValue_shear_clamp
         rw [min_eq_right (le_of_lt hmid₁), max_eq_right (le_of_lt hmid₂)]
       rw [hclamp]
 
-/-- Empty generator and relation carriers give the zero shear radius. -/
+/-- Empty generator and relation carriers give grade radius zero, hence shear bound one. -/
 theorem compactSliceShearBound_eq_one_of_no_grades
     (X : MatrixPresentation k (Fin 2 → ℝ) 0 0)
     (Y : MatrixPresentation k (Fin 2 → ℝ) 0 0) :

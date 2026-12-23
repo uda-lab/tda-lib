@@ -9,6 +9,11 @@ lists by insertion sort and compares the sorted lists directly over `ℚ`. The c
 counter includes both stage counters and the length scans, equality test and maximum
 comparison used by this wrapper. An array access counts as one operation in the compiled
 code model. This is a model assumption, not a claim about kernel reduction or wall time.
+Each read of `rationalFiniteCostTable D E`, which indexes the filtered off-diagonal bar lists
+and performs rational operations, counts as one table access.
+`RationalSliceMatching.polynomialThresholdBottleneckCounted` instead builds array copies of the
+off-diagonal bar lists once and charges the array reads and rational operations of every cost
+read.
 -/
 
 set_option autoImplicit false

@@ -217,6 +217,8 @@ private theorem repeatedGenerator_lineBarcode_point
     · exact htop
   · exact (Fin.elim0 i)
 
+/-- On every positive line the zero-matrix fixture has exactly one essential point, born at
+the entrance of the origin (a multiset of multiplicity one). -/
 theorem zeroMatrix_sliceBarcode_repeatedEssentialPoint
     (L : PositiveAffineLine 2) :
     (L.ordinarySliceBarcode zeroMatrixPresentation.toPresentation.presented

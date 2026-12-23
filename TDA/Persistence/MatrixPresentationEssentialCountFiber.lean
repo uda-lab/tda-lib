@@ -3,16 +3,14 @@ import TDA.Persistence.FinitePresentationComparison
 import Mathlib.LinearAlgebra.Dimension.DivisionRing
 
 set_option autoImplicit false
-set_option allowUnsafeReducibility true
 
 universe u
 
 namespace TDA.Persistence.MatrixPresentation.Internal
 
-attribute [local reducible] MatrixPresentation.generators MatrixPresentation.relations
-
 variable {k : Type u} [Field k] {g r : ℕ}
 
+/-- Above all presentation grades, the presented fiber has coefficient-cokernel dimension. -/
 theorem presentedFiber_finrank_eq_coefficientCokernel
     (X : MatrixPresentation k ℝ g r) (t : ℝ)
     (hg : ∀ j, X.generatorGrade j ≤ t)
@@ -23,7 +21,7 @@ theorem presentedFiber_finrank_eq_coefficientCokernel
   let eG := generatorFiberEquiv (k := k) X t hg
   let eR := relationFiberEquiv (k := k) X t hr
   let F := relationMapAt (k := k) X t
-  letI : FiniteDimensional k
+  haveI : FiniteDimensional k
       ((GradedFree.module (R := k) X.generators).obj t) :=
     eG.symm.finiteDimensional
   have hconj : eG.toLinearMap.comp (F.comp eR.symm.toLinearMap) = X.coefficientMap := by

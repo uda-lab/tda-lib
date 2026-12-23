@@ -54,18 +54,8 @@ private theorem infiniteModule_isLeftBounded : infiniteModule.IsLeftBounded := b
   change (AlgebraicFamily.familyModule (fun i : ℕ × Fin 2 =>
     SupportInterval.module (k := ℚ) (infiniteSupport i)
       (infiniteSupport_ordConnected i))).IsLeftBounded
-  refine ⟨0, fun t ht => ?_⟩
-  have hnot (i : ℕ × Fin 2) : t ∉ infiniteSupport i := by
-    intro hx
-    have hnonneg : 0 ≤ t :=
-      (Nat.cast_nonneg (2 * i.1 : ℕ)).trans (Set.mem_Icc.mp hx).1
-    exact (not_le_of_gt ht) hnonneg
-  refine ModuleCat.isZero_iff_subsingleton.mpr ⟨fun x y => ?_⟩
-  apply DFinsupp.ext
-  intro i
-  apply Subtype.ext
-  exact (SupportInterval.val_eq_zero (infiniteSupport i) (hnot i) _).trans
-    (SupportInterval.val_eq_zero (infiniteSupport i) (hnot i) _).symm
+  exact familyModule_isLeftBounded infiniteSupport infiniteSupport_ordConnected 0
+    (fun i _ hx => (Nat.cast_nonneg (2 * i.1 : ℕ)).trans (Set.mem_Icc.mp hx).1)
 
 theorem infiniteIndexType : Infinite (ℕ × Fin 2) := inferInstance
 

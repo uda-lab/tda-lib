@@ -6,4 +6,5 @@ import TDA.Topology.Examples
 import TDA.Reeb.Examples
 import TDA.Mapper.Examples
 import TDA.Sheaf.Examples
+import TDA.Stability.Examples
 import TDA.Persistence.FiniteSimplicialExamples

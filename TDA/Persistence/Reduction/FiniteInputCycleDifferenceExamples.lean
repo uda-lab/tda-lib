@@ -1,4 +1,5 @@
 import TDA.Persistence
+import TDA.Persistence.Reduction.FiniteInputExamples
 
 /-! Fill differences of representatives of one class and reject differences across classes. -/
 
