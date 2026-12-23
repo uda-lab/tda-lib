@@ -1302,6 +1302,25 @@ the input, presentation and interleaving APIs also allow `n = 0`.
 See [finite graded simplicial stability](math/finite-simplicial-stability.md)
 for the proof and conventions.
 
+### Minimum support in a fixed binary homology class
+
+`TDA.Simplicial.Localization` works over `F = ZMod 2` on a finite complex
+`C : FiniteComplex n`, with the scoped degreewise face enumeration `faceFintype`.
+`EdgeOf C` is the edge type, `Chain1 C` the binary edge coordinates and `Cycle1 C`
+the coordinate 1-cycles. For edge weights `w : EdgeOf C → ℕ`, `cost C w z` sums the
+weights of the edges where `z` is nonzero. `attainable C w z k` states that some
+`y : Cycle1 C` with `y - z` in the coordinate boundaries has `cost C w y.val ≤ k`; the
+threshold `k` is closed. `attainable_iff_quotient` restates it by equality of the classes
+under `(coordinateBoundaries C.toPre F 1).mkQ`, and `attainable_iff_filling` by some
+`x : Face C.toPre 2 → F` with `cost C w (z.val + boundaryMatrix C.toPre F 1 *ᵥ x) ≤ k`.
+For weights that are all positive, `attainable_zero_iff_mem_boundaries` identifies
+threshold `0` with `z` being a boundary (`cost_eq_zero_iff`); `cost_one` counts the
+support for unit weights. `attainable_self` and `attainable_mono` give the reference
+cycle's own cost as a threshold and monotonicity in `k`. The fixtures in
+`TDA.Simplicial.Localization.BasicExamples` compare the three-edge cycle on `Fin 3`
+with and without its filling triangle (unit minima `0` and `3`) and the zero reference
+on the empty complex.
+
 ### Finite graph complexes and edge-weight filtrations
 
 For a finite simple graph `G` on a linearly ordered vertex type,

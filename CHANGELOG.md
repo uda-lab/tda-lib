@@ -8,6 +8,13 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- Minimum support in a fixed binary homology class: `TDA.Simplicial.Localization` defines
+  `EdgeOf`, `Chain1`, `Cycle1`, the weighted support `cost` and the closed-threshold predicate
+  `attainable` over `ZMod 2` on a `FiniteComplex`, with `attainable_iff_quotient`,
+  `attainable_iff_filling`, `attainable_zero_iff_mem_boundaries` for positive weights,
+  `cost_one`, `cost_zero`, `cost_eq_zero_iff`, `attainable_self` and `attainable_mono`. Public
+  examples are `filled_zero`, `filled_three`, `filled_mem_boundaries`, `unfilled_not_two`,
+  `unfilled_not_zero`, `unfilled_not_mem_boundaries`, `unfilled_three` and `empty_zero`.
 - Cross-universe order-free sublevel diagrams: `dgmOrderFree` supports finite-face filters with
   arbitrary linearly ordered grade types, no order on the original vertices, and internal finite
   support labels in the coefficient field's universe. `dgmOrderFree_eq_dgm` compares the
