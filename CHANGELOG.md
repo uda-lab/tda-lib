@@ -58,7 +58,8 @@ cross-version compatibility promise.
   `sparseLogDiagramOrderFree_bottleneck_le`.
   Fixtures: `fin3Reversed`, `hollowReal_dgm_congr_reversed_zmod2`,
   `hollowReal_dgm_congr_reversed_zmod3`, `hollowReal_dgm_reversed_one`,
-  `hollowReal_dgm_reversed_one_zmod3`, `hollowReal_logDgmOrderFree_one`,
+  `hollowReal_dgm_reversed_one_zmod3` (the singleton `{(1, ⊤)}` over `ZMod 3`),
+  `hollowReal_logDgmOrderFree_one`,
   `logDgmOrderFree_points_eq_zero_of_isEmpty` (empty in every degree on a complex without faces),
   and on the three points `triPts` of `ℝ × ℝ` (`TriPt`, `triSeed`)
   `triPt_sparseRipsLogDistanceOrderFree_le` and
