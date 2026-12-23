@@ -53,3 +53,4 @@ import TDA.Simplicial.HomologyOrderFree
 import TDA.Simplicial.HomologyOrderFreeULift
 import TDA.Simplicial.EulerPoincare
 import TDA.Simplicial.Patch.Ports
+import TDA.Simplicial.Localization.Basic
