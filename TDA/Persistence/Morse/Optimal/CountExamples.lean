@@ -4,11 +4,12 @@ import TDA.Persistence.Morse.Optimal.Count
 # Fixtures for pair counts of acyclic matchings
 
 The empty complexes on `Fin 0` and `Fin 2`, one isolated vertex, a single segment, the filled
-triangle and the three-edge loop. The upper bounds apply `pairs_eq_lowerCount`,
-`lowerCount_zero_add_one_le` and `lowerCount_one_add_missed`; the lower bounds exhibit acyclic
-matchings with an explicit topological rank. The filled triangle reaches three pairs but not
-four, the loop two but not three, the segment one but not two, and the isolated vertex and the
-empty complexes reach only zero.
+triangle and the three-edge loop. On the empty complexes no relation has a pair. On the
+complexes with a supported vertex the upper bounds apply `pairs_eq_lowerCount`,
+`lowerCount_zero_add_one_le` and `lowerCount_one_add_missed`, and the positive lower bounds
+exhibit acyclic matchings with an explicit topological rank. The filled triangle reaches three
+pairs but not four, the loop two but not three, the segment one but not two, and the isolated
+vertex and the empty complexes reach only zero.
 -/
 
 set_option autoImplicit false

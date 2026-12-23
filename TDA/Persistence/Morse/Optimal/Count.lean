@@ -11,8 +11,9 @@ the related pairs, `lowerCount C R d` those whose lower face has `d + 1` vertice
 some acyclic matching has at least `b` pairs. On a complex of dimension at most two a matching
 splits its pairs into vertex–edge and edge–triangle pairs (`pairs_eq_lowerCount`), the
 edge–triangle pairs and the missed triangles exhaust the triangles
-(`lowerCount_one_add_missed`), and an acyclic matching leaves at least one supported vertex
-unmatched (`lowerCount_zero_add_one_le`). `critical_add_two_mul_pairs` counts the faces in no
+(`lowerCount_one_add_missed`), and on a complex with at least one supported vertex an acyclic
+matching leaves at least one supported vertex out of every vertex–edge pair
+(`lowerCount_zero_add_one_le`). `critical_add_two_mul_pairs` counts the faces in no
 pair.
 -/
 
@@ -106,8 +107,8 @@ theorem lowerCount_one_add_missed (hR : IsMatching R) :
   rw [Nat.card_eq_of_bijective f hf, ← Nat.card_sum]
   exact Nat.card_congr (Equiv.sumCompl _)
 
-/-- An acyclic matching leaves a supported vertex of maximal rank out of every vertex–edge
-pair. -/
+/-- On a complex with at least one supported vertex, an acyclic matching leaves a supported vertex
+of maximal rank out of every vertex–edge pair. -/
 theorem lowerCount_zero_add_one_le (hR : IsAcyclicMatching R)
     (hv : Nonempty (Face C.toPre 0)) :
     lowerCount C R 0 + 1 ≤ Nat.card (Face C.toPre 0) := by
