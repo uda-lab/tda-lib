@@ -15,9 +15,6 @@ private theorem lower_deletion_axis_candidate_mem :
   let X : ValidatedInput :=
     ⟨boundaryDeletionValidatedPresentation false, emptyValidatedPresentation⟩
   let B := compactSliceCandidateBox X.left.toMatrixPresentation X.right.toMatrixPresentation
-  let forms := fun i : {f : AffineRatioArrangement.AffineForm //
-      f ∈ compactSliceCandidateForms X.left.toMatrixPresentation
-        X.right.toMatrixPresentation} => i.1
   have hgrade0 : (0, 0) ∈
       (boundaryDeletionValidatedPresentation false).toMatrixPresentation.affineGradeSet := by
     simp only [MatrixPresentation.affineGradeSet, Finset.mem_union]
@@ -54,20 +51,17 @@ private theorem lower_deletion_axis_candidate_mem :
       AffineRatioArrangement.intersectionPoint, AffineRatioArrangement.determinant]
   have hradius : 0 < compactSliceShearBound X.left.toMatrixPresentation
       X.right.toMatrixPresentation := by
-    have hq := B.qLt
-    change -compactSliceShearBound X.left.toMatrixPresentation
-        X.right.toMatrixPresentation < compactSliceShearBound
-          X.left.toMatrixPresentation X.right.toMatrixPresentation at hq
-    linarith
+    exact compactSliceShearBound_pos X.left.toMatrixPresentation
+      X.right.toMatrixPresentation
   have hbox : (0, 0) ∈ B.contains := by
-    change 0 ≤ 0 ∧ 0 ≤ 1 ∧
-      -compactSliceShearBound X.left.toMatrixPresentation X.right.toMatrixPresentation ≤ 0 ∧
-      0 ≤ compactSliceShearBound X.left.toMatrixPresentation X.right.toMatrixPresentation
+    apply (compactSliceCandidateBox_contains_iff X.left.toMatrixPresentation
+      X.right.toMatrixPresentation _).mpr
     exact ⟨by norm_num, by norm_num, by linarith, le_of_lt hradius⟩
   have hreal : (0, 0) ∈ compactSliceCandidatePoints X.left.toMatrixPresentation
       X.right.toMatrixPresentation := by
-    apply (AffineRatioArrangement.mem_candidatePoints_iff B forms).2
-    exact ⟨hbox, i, j, hdet, hinter⟩
+    apply (mem_compactSliceCandidatePoints_iff X.left.toMatrixPresentation
+      X.right.toMatrixPresentation _).mpr
+    exact ⟨hbox, i.1, i.2, j.1, j.2, hdet, hinter⟩
   obtain ⟨z, hz, hcast⟩ := (candidatePoints_cast_iff X (0, 0)).mp hreal
   have hzpoint : z = (0, 0) := by
     apply Prod.ext

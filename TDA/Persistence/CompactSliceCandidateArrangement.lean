@@ -57,32 +57,6 @@ def compactSliceCandidateForms
     ((AffineSwitch.cuts S).image compactSliceSwitchChartForm ∪
       Finset.univ.image B.sideForm)
 
-/-- Each side equation of the candidate box occurs in its chart arrangement. -/
-theorem compactSliceCandidateForms_hasSideForms
-    (X : MatrixPresentation k (Fin 2 → ℝ) g r)
-    (Y : MatrixPresentation k (Fin 2 → ℝ) g' r') :
-    (compactSliceCandidateBox X Y).hasSideForms
-      (fun i : {f : AffineForm // f ∈ compactSliceCandidateForms X Y} => i.1) := by
-  classical
-  intro j
-  let B := compactSliceCandidateBox X Y
-  have hmem : B.sideForm j ∈ compactSliceCandidateForms X Y := by
-    change B.sideForm j ∈ insert ⟨1, 0, -(1 / 2 : ℝ)⟩
-      ((AffineSwitch.cuts (X.affineGradeSet ∪ Y.affineGradeSet)).image
-          compactSliceSwitchChartForm ∪
-        Finset.univ.image B.sideForm)
-    simp only [Finset.mem_insert, Finset.mem_union]
-    exact Or.inr (Or.inr (Finset.mem_image.mpr ⟨j, Finset.mem_univ _, rfl⟩))
-  exact ⟨⟨B.sideForm j, hmem⟩, rfl⟩
-
-/-- The finite set of box-contained intersections of independent chart cuts. -/
-def compactSliceCandidatePoints
-    (X : MatrixPresentation k (Fin 2 → ℝ) g r)
-    (Y : MatrixPresentation k (Fin 2 → ℝ) g' r') : Finset Point := by
-  classical
-  exact Box.candidatePoints (compactSliceCandidateBox X Y)
-    (fun i : {f : AffineForm // f ∈ compactSliceCandidateForms X Y} => i.1)
-
 /-- Membership in the closed candidate box: `0 ≤ p ≤ 1` and `|q|` at most the shear bound. -/
 theorem compactSliceCandidateBox_contains_iff
     (X : MatrixPresentation k (Fin 2 → ℝ) g r)
@@ -106,6 +80,28 @@ theorem mem_compactSliceCandidateForms_iff
   unfold compactSliceCandidateForms
   simp only [Finset.mem_insert, Finset.mem_union, Finset.mem_image, Finset.mem_univ,
     true_and]
+
+/-- Each side equation of the candidate box occurs in its chart arrangement. -/
+theorem compactSliceCandidateForms_hasSideForms
+    (X : MatrixPresentation k (Fin 2 → ℝ) g r)
+    (Y : MatrixPresentation k (Fin 2 → ℝ) g' r') :
+    (compactSliceCandidateBox X Y).hasSideForms
+      (fun i : {f : AffineForm // f ∈ compactSliceCandidateForms X Y} => i.1) := by
+  classical
+  intro j
+  let B := compactSliceCandidateBox X Y
+  have hmem : B.sideForm j ∈ compactSliceCandidateForms X Y :=
+    (mem_compactSliceCandidateForms_iff X Y (B.sideForm j)).mpr
+      (Or.inr (Or.inr ⟨j, rfl⟩))
+  exact ⟨⟨B.sideForm j, hmem⟩, rfl⟩
+
+/-- The finite set of box-contained intersections of independent chart cuts. -/
+def compactSliceCandidatePoints
+    (X : MatrixPresentation k (Fin 2 → ℝ) g r)
+    (Y : MatrixPresentation k (Fin 2 → ℝ) g' r') : Finset Point := by
+  classical
+  exact Box.candidatePoints (compactSliceCandidateBox X Y)
+    (fun i : {f : AffineForm // f ∈ compactSliceCandidateForms X Y} => i.1)
 
 /-- A chart point is a candidate exactly when it lies in the candidate box and is the
 intersection point of two candidate forms with nonzero determinant. -/
@@ -146,13 +142,9 @@ theorem compactSliceCandidateSignVector_eq_sameCell
   classical
   apply (AffineSwitch.sameCell_iff _ _ _).2
   intro f hf
-  have hfx : compactSliceSwitchChartForm f ∈ compactSliceCandidateForms X Y := by
-    change compactSliceSwitchChartForm f ∈ insert ⟨1, 0, -(1 / 2 : ℝ)⟩
-      ((AffineSwitch.cuts (X.affineGradeSet ∪ Y.affineGradeSet)).image
-          compactSliceSwitchChartForm ∪
-        Finset.univ.image (compactSliceCandidateBox X Y).sideForm)
-    simp only [Finset.mem_insert, Finset.mem_union]
-    exact Or.inr (Or.inl (Finset.mem_image.mpr ⟨f, hf, rfl⟩))
+  have hfx : compactSliceSwitchChartForm f ∈ compactSliceCandidateForms X Y :=
+    (mem_compactSliceCandidateForms_iff X Y (compactSliceSwitchChartForm f)).mpr
+      (Or.inr (Or.inl ⟨f, hf, rfl⟩))
   have hsign' := congrFun hsign ⟨compactSliceSwitchChartForm f, hfx⟩
   change SignType.sign ((compactSliceSwitchChartForm f).eval x) =
     SignType.sign ((compactSliceSwitchChartForm f).eval y) at hsign'

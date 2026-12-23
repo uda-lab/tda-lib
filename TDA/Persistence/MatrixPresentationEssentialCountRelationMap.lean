@@ -23,7 +23,8 @@ variable {k : Type u} [Field k] {g r : ℕ}
 @[simp] private theorem relations_grade (X : MatrixPresentation k ℝ g r) :
     X.relations.grade = X.relationGrade := rfl
 
-/-- Once every generator grade is reached, identify the graded fiber with all coordinates. -/
+/-- When every grade in `W` is at most `t`, its graded free module fiber at `t` is linearly
+equivalent to the full function space on its carrier. -/
 noncomputable def allFiberEquiv (W : GradedFree.GradedGenerators.{0,0} ℝ)
     (t : ℝ) [Finite W.Carrier] (hall : ∀ i, W.grade i ≤ t) :
     (GradedFree.module (R := k) W).obj t ≃ₗ[k] (W.Carrier → k) where
@@ -103,7 +104,8 @@ theorem relationMapAt_generator (X : MatrixPresentation k ℝ g r) (t : ℝ)
   rw [hbirth] at hnatBirth
   exact hnatBirth
 
-/-- At a height containing every grade, the fiber relation map is the coefficient map. -/
+/-- Under the generator and relation grade bounds, the fiber relation map is conjugate by the
+fiber equivalences to the coefficient map. -/
 theorem relationMap_conjugate_at_gradeSup
     (X : MatrixPresentation k ℝ g r)
     (t : ℝ)

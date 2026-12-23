@@ -76,7 +76,7 @@ private theorem compactSliceCandidateHalfForm_mem
     (Y : MatrixPresentation k (Fin 2 → ℝ) g' r') :
     compactSliceCandidateHalfForm ∈ compactSliceCandidateForms X Y := by
   classical
-  simp [compactSliceCandidateForms, compactSliceCandidateHalfForm]
+  exact (mem_compactSliceCandidateForms_iff X Y _).mpr (Or.inl rfl)
 
 private theorem le_half_of_sign_nonpos {a : ℝ}
     (h : SignType.sign (a - 1 / 2) ≤ 0) : a ≤ 1 / 2 := by
@@ -131,11 +131,9 @@ theorem compactSliceCandidateRealValue_has_open_cell_formula
         -(compactSliceShearBound X Y) < y.2 ∧
           y.2 < compactSliceShearBound X Y at hy
       have hybox : y ∈ (compactSliceCandidateBox X Y).contains := by
-        change 0 ≤ y.1 ∧ y.1 ≤ 1 ∧
-          -(compactSliceShearBound X Y) ≤ y.2 ∧
-            y.2 ≤ compactSliceShearBound X Y
-        exact ⟨le_of_lt hy.1, le_of_lt hy.2.1, le_of_lt hy.2.2.1,
-          le_of_lt hy.2.2.2⟩
+        exact (compactSliceCandidateBox_contains_iff X Y y).mpr
+          ⟨le_of_lt hy.1, le_of_lt hy.2.1, le_of_lt hy.2.2.1,
+            le_of_lt hy.2.2.2⟩
       let hp : Set.Ioo (0 : ℝ) 1 := ⟨y.1, hy.1, hy.2.1⟩
       have hyold : 0 < (compactChartFromPlane y.1 y.2).1 := by
         dsimp [compactChartFromPlane]
@@ -170,10 +168,7 @@ theorem compactSliceCandidateRealValue_has_open_cell_formula
       have hδpos : 0 < δ := by
         rcases hδ with hδ | hδ <;> rw [hδ] <;> norm_num
       refine ⟨N, D, ?_, ?_⟩
-      · intro x hx hcompat
-        change 0 ≤ x.1 ∧ x.1 ≤ 1 ∧
-          -(compactSliceShearBound X Y) ≤ x.2 ∧
-            x.2 ≤ compactSliceShearBound X Y at hx
+      · intro x _hx hcompat
         let i : {f : AffineForm // f ∈ compactSliceCandidateForms X Y} :=
           ⟨compactSliceCandidateHalfForm, compactSliceCandidateHalfForm_mem X Y⟩
         have hwSign : SignType.sign (compactSliceCandidateHalfForm.eval w) ≤ 0 := by
@@ -203,11 +198,9 @@ theorem compactSliceCandidateRealValue_has_open_cell_formula
           -(compactSliceShearBound X Y) < y.2 ∧
             y.2 < compactSliceShearBound X Y at hy
         have hybox : y ∈ (compactSliceCandidateBox X Y).contains := by
-          change 0 ≤ y.1 ∧ y.1 ≤ 1 ∧
-            -(compactSliceShearBound X Y) ≤ y.2 ∧
-              y.2 ≤ compactSliceShearBound X Y
-          exact ⟨le_of_lt hy.1, le_of_lt hy.2.1, le_of_lt hy.2.2.1,
-            le_of_lt hy.2.2.2⟩
+          exact (compactSliceCandidateBox_contains_iff X Y y).mpr
+            ⟨le_of_lt hy.1, le_of_lt hy.2.1, le_of_lt hy.2.2.1,
+              le_of_lt hy.2.2.2⟩
         let i : {f : AffineForm // f ∈ compactSliceCandidateForms X Y} :=
           ⟨compactSliceCandidateHalfForm, compactSliceCandidateHalfForm_mem X Y⟩
         have hhalfSign := congrFun hsign i
@@ -290,10 +283,7 @@ theorem compactSliceCandidateRealValue_has_open_cell_formula
       have hδpos : 0 < δ := by
         rcases hδ with hδ | hδ <;> rw [hδ] <;> norm_num
       refine ⟨N, D, ?_, ?_⟩
-      · intro x hx hcompat
-        change 0 ≤ x.1 ∧ x.1 ≤ 1 ∧
-          -(compactSliceShearBound X Y) ≤ x.2 ∧
-            x.2 ≤ compactSliceShearBound X Y at hx
+      · intro x _hx hcompat
         let i : {f : AffineForm // f ∈ compactSliceCandidateForms X Y} :=
           ⟨compactSliceCandidateHalfForm, compactSliceCandidateHalfForm_mem X Y⟩
         have hwSign : 0 < SignType.sign (compactSliceCandidateHalfForm.eval w) := by
@@ -320,11 +310,9 @@ theorem compactSliceCandidateRealValue_has_open_cell_formula
           -(compactSliceShearBound X Y) < y.2 ∧
             y.2 < compactSliceShearBound X Y at hy
         have hybox : y ∈ (compactSliceCandidateBox X Y).contains := by
-          change 0 ≤ y.1 ∧ y.1 ≤ 1 ∧
-            -(compactSliceShearBound X Y) ≤ y.2 ∧
-              y.2 ≤ compactSliceShearBound X Y
-          exact ⟨le_of_lt hy.1, le_of_lt hy.2.1, le_of_lt hy.2.2.1,
-            le_of_lt hy.2.2.2⟩
+          exact (compactSliceCandidateBox_contains_iff X Y y).mpr
+            ⟨le_of_lt hy.1, le_of_lt hy.2.1, le_of_lt hy.2.2.1,
+              le_of_lt hy.2.2.2⟩
         let i : {f : AffineForm // f ∈ compactSliceCandidateForms X Y} :=
           ⟨compactSliceCandidateHalfForm, compactSliceCandidateHalfForm_mem X Y⟩
         have hhalfSign := congrFun hsign i
