@@ -8,6 +8,18 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- Order-free Mapper companions (#1630): `mapperHomologyPModuleOrderFree` chooses the component orders
+  internally and is isomorphic to `mapperHomologyPModule` for every supplied family of orders
+  (`mapperHomologyPModuleOrderFreeIso`); `stepMapperDiagramOrderFree` and `mapperBarcodeOrderFree`
+  equal the ordered step diagram and barcode for every supplied family of orders, and two order-free
+  modules on `Fin N` are isomorphic exactly when their barcodes agree
+  (`nonempty_iso_iff_mapperBarcodeOrderFree_eq`). The centred-tower perturbation bound
+  (`realInterleavingDistance_centredMapperHomologyOrderFree_le`), its rank lower bound
+  (`le_realInterleavingDistance_centredMapperHomologyOrderFree_of_finrank_lt`), the finite bottleneck
+  distance of capped centred diagrams (`bottleneck_cappedCentredDiagramOrderFree_lt_top`) and their
+  essential counts (`card_essentialPart_cappedCentredDiagramOrderFree_*`) are stated for these
+  order-free objects.
+
 ## v0.7.0
 
 Published 2026-12-22. [Release notes](https://github.com/uda-lab/tda-lib/releases/tag/v0.7.0)
