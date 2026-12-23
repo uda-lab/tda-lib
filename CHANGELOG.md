@@ -130,8 +130,9 @@ cross-version compatibility promise.
 
 - `PresentationBarcode.Event` is the `Label` occurrence type. The counted rational fixture
   `Counted.PresentationBarcode.Examples.nonunitCancellationFixture_evaluates` checks the exact
-  barcode `[(0, 1), (0, 1)]` with no essential births, the `-4/3` cancellation arithmetic and
-  the public counted-reducer and barcode correctness equalities.
+  barcode `[(0, 1), (0, 1)]` with no essential births, an actual `-3/2` reducer cancellation
+  whose reduced coefficient is `1/2`, and the public counted-reducer and barcode correctness
+  equalities.
 
 ## v0.7.0
 

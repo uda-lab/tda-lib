@@ -2500,9 +2500,9 @@ also include `countedEventOrder_eq`, `countedEventOrder_count_le`,
 two-cancellation, zero-column and zero-dimensional outputs and counters `132`, `27` and `0`.
 `TDA.Persistence.Reduction.Counted.PresentationBarcode.Examples.sharedRelationFixture_evaluates`
 checks the shared-relation barcode `[(0, 1/2)]`, no essential births, and counter `463`.
-`nonunitCancellationFixture_evaluates` checks the rational matrix `!![1, 2; 3, 4]`: it returns
-the two bars `[(0, 1), (0, 1)]`, checks the `-4/3` cancellation arithmetic and the resulting
-`2/3`, and applies the counted matrix and barcode correctness theorems.
+`nonunitCancellationFixture_evaluates` checks the rational matrix `!![1, 2; 2, 3]`: it returns
+the two bars `[(0, 1), (0, 1)]`, exercises the actual `-3/2` reducer cancellation with reduced
+coefficient `1/2`, and applies the counted matrix and barcode correctness theorems.
 
 ### Finite presentations of categorical colimits
 
