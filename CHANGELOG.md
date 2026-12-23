@@ -15,6 +15,34 @@ cross-version compatibility promise.
   family of support interval modules over a field with every support in `[a, ∞)` is left
   bounded.
 
+- Order-free Mapper companions (#1630): `mapperHomologyPModuleOrderFree` chooses the component
+  orders internally and is isomorphic to `mapperHomologyPModule` for every supplied family of orders
+  (`mapperHomologyPModuleOrderFreeIso`); `stepMapperDiagramOrderFree` and `mapperBarcodeOrderFree`
+  equal the ordered step diagram and barcode for every supplied family of orders, and two order-free
+  modules on `Fin N` are isomorphic exactly when their barcodes agree
+  (`nonempty_iso_iff_mapperBarcodeOrderFree_eq`); the equalities are `stepMapperDiagramOrderFree_eq`
+  and `mapperBarcodeOrderFree_eq`, the barcode realization is `nonempty_mapperBarcodeOrderFreeIso`,
+  and `mapperHomologyPModuleOrderFree_finiteDimensional` gives finite-dimensional values over a
+  field when the Mapper complex of every stage has finitely many faces in the degree. The
+  centred-tower perturbation bound (`realInterleavingDistance_centredMapperHomologyOrderFree_le`),
+  its rank lower bound (`le_realInterleavingDistance_centredMapperHomologyOrderFree_of_finrank_lt`),
+  the finite bottleneck distance of capped centred diagrams
+  (`bottleneck_cappedCentredDiagramOrderFree_lt_top`) and their essential counts
+  (`card_essentialPart_cappedCentredDiagramOrderFree_zero`,
+  `card_essentialPart_cappedCentredDiagramOrderFree_succ`,
+  `card_essentialPart_cappedCentredDiagramOrderFree_zero_of_unique`,
+  `card_essentialPart_cappedCentredDiagramOrderFree_plHeight`,
+  `card_essentialPart_cappedCentredDiagramOrderFree_plHeight_zero_of_unique`) are stated for these
+  order-free objects. `TDA.Mapper.RefinementHomologyOrderFreeCompanionsExamples` checks the
+  perturbation bound for `id` and `shiftByOne` on `ℝ` over `ZMod 3`
+  (`id_shiftByOne_interleavingDistance_le`), the merge barcode `{[0, 2), [0, 1)}` and its agreement
+  with the ordered barcode for the reversed well order `mergeReversedOrder`
+  (`merge_mapperBarcodeOrderFree`, `merge_mapperBarcodeOrderFree_eq_reversed`,
+  `merge_mapperBarcode_reversed`, with the instance `mergeIndex_finite`), the single edge with
+  heights `h01` and `h31` on `quarterGrid9` (`edge_bottleneck_cappedCentredDiagramOrderFree_lt_top`,
+  `edge_essential_zero_orderFree`) and the empty domain (`emptyDomain_mapperBarcodeOrderFree`, with
+  the instances `emptyMap_componentIndex_isEmpty` and `emptyMap_face_isEmpty`).
+
 ## v0.7.0
 
 Published 2026-12-22. [Release notes](https://github.com/uda-lab/tda-lib/releases/tag/v0.7.0)
