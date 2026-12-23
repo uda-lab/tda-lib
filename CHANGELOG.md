@@ -42,7 +42,12 @@ cross-version compatibility promise.
   heights `h01` and `h31` on `quarterGrid9` (`edge_bottleneck_cappedCentredDiagramOrderFree_lt_top`,
   `edge_essential_zero_orderFree`) and the empty domain (`emptyDomain_mapperBarcodeOrderFree`, with
   the instances `emptyMap_componentIndex_isEmpty` and `emptyMap_face_isEmpty`).
-
+- Interleavings over a strong flow (#1638): `TDA.Stability.Flow.Interleaving` with symmetry,
+  the unit witness, enlargement, composition with added parameters, transport along
+  isomorphisms and the equivalence of `0`-interleavings with isomorphisms; the extended
+  distance `Flow.interleavingDist : ℝ≥0∞` with the bound by a witness, the `⊤` and zero
+  characterisations, symmetry, the triangle inequality and isomorphism invariance, for every
+  strong flow ([strong flows](docs/math/stability-flow.md)).
 - Strong flows (#1637): the new area `TDA.Stability` defines `TDA.Stability.Flow`, a family of
   endofunctors `obj a` of a category indexed by `a : ℝ≥0` with order maps, a unit isomorphism
   `obj 0 ≅ 𝟭 C`, composition isomorphisms `obj b ⋙ obj a ≅ obj (a + b)` and explicit coherence
