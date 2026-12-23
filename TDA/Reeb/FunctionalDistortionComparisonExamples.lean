@@ -209,6 +209,99 @@ example :
     norm_num at h'
     exact h'
 
+private def signedBranchHeights (v : Fin 4) : ℝ :=
+  if v = 0 then 0 else if v = 2 then -1 else 1
+
+private theorem branchHeights_eq_abs (v : Fin 4) :
+    branchHeights v = |signedBranchHeights v| := by
+  fin_cases v <;> norm_num [branchHeights, signedBranchHeights]
+
+private theorem branchStar_dart_center (d : branchStar.Dart) : d.fst = 0 ∨ d.snd = 0 := by
+  have h := d.adj
+  rw [SimpleGraph.starGraph_adj] at h
+  exact h.2
+
+/-- The branch height is the absolute value of a signed height that is negative on leaf `2`. -/
+private theorem branchHeight_eq_abs (x : Realization branchStar) :
+    GraphPL.plHeight branchStar branchHeights x =
+      |GraphPL.plHeight branchStar signedBranchHeights x| := by
+  have hb : branchHeights 0 = 0 := by simp [branchHeights]
+  have hs : signedBranchHeights 0 = 0 := by simp [signedBranchHeights]
+  induction x using GraphRealization.ind branchStar with
+  | vertex v =>
+      simpa only [GraphPL.plHeight_vertex] using branchHeights_eq_abs v
+  | edgePoint d t =>
+      simp only [GraphPL.plHeight_edgePoint, GraphPL.dartHeight]
+      have ht0 : 0 ≤ (t : ℝ) := t.2.1
+      have ht1 : 0 ≤ 1 - (t : ℝ) := sub_nonneg.mpr t.2.2
+      rcases branchStar_dart_center d with h | h
+      · rw [h, hb, hs, branchHeights_eq_abs d.snd]
+        simp [abs_mul, abs_of_nonneg ht0]
+      · rw [h, hb, hs, branchHeights_eq_abs d.fst]
+        simp [abs_mul, abs_of_nonneg ht1]
+
+/-- Every path between the leaves `1` and `2` meets the centre, so its height oscillation is at
+least one. -/
+private theorem leafPath_oscillation_ge
+    (γ : Path (vertex branchStar 1) (vertex branchStar 2)) :
+    1 ≤ heightPathOscillation (GraphPL.plHeight branchStar branchHeights) γ := by
+  have hcont : Continuous fun t : unitInterval =>
+      GraphPL.plHeight branchStar signedBranchHeights (γ t) :=
+    (GraphPL.plHeight branchStar signedBranchHeights).continuous.comp γ.continuous
+  have hzero : (0 : ℝ) ∈ Set.range fun t : unitInterval =>
+      GraphPL.plHeight branchStar signedBranchHeights (γ t) := by
+    apply intermediate_value_univ (a := 1) (b := 0) hcont
+    simp [signedBranchHeights]
+  obtain ⟨t, ht⟩ := hzero
+  simp only at ht
+  have h := heightPathOscillation_abs_sub_le (GraphPL.plHeight branchStar branchHeights) γ t
+  rw [branchHeight_eq_abs (γ t), ht] at h
+  simpa [branchHeights] using h
+
+/-- The two distinct leaves are at height-path distance exactly one. -/
+private theorem leaf_heightPathDistance :
+    heightPathDistance (GraphPL.plHeight branchStar branchHeights)
+      (vertex branchStar 1) (vertex branchStar 2) = 1 := by
+  unfold heightPathDistance
+  apply le_antisymm
+  · let _ : PathConnectedSpace (Realization branchStar) := branchStar_pathConnected
+    let γ := PathConnectedSpace.somePath (vertex branchStar 1) (vertex branchStar 2)
+    refine (iInf_le _ γ).trans ?_
+    rw [ENNReal.ofReal_le_one]
+    unfold heightPathOscillation heightPathRange
+    have hne : (Set.range fun t : unitInterval =>
+        GraphPL.plHeight branchStar branchHeights (γ t)).Nonempty := ⟨_, 0, rfl⟩
+    have hsup : sSup (Set.range fun t : unitInterval =>
+        GraphPL.plHeight branchStar branchHeights (γ t)) ≤ 1 :=
+      csSup_le hne (by rintro _ ⟨t, rfl⟩; exact (branchHeight_mem _).2)
+    have hinf : 0 ≤ sInf (Set.range fun t : unitInterval =>
+        GraphPL.plHeight branchStar branchHeights (γ t)) :=
+      le_csInf hne (by rintro _ ⟨t, rfl⟩; exact (branchHeight_mem _).1)
+    linarith
+  · refine le_iInf fun γ => ?_
+    rw [← ENNReal.ofReal_one]
+    exact ENNReal.ofReal_le_ofReal (leafPath_oscillation_ge γ)
+
+/-- Computed independently of the witness: the mixed pair compares two distinct leaves at
+distance one with a self-distance zero, so the distortion inequality fails without added
+width. -/
+example :
+    heightPathDistance (GraphPL.plHeight branchStar branchHeights)
+        mixedBranchP.1 mixedBranchQ.1 = 1 ∧
+      heightPathDistance (GraphPL.plHeight branchStar branchHeights)
+        mixedBranchP.2 mixedBranchQ.2 = 0 ∧
+      ¬ heightPathDistance (GraphPL.plHeight branchStar branchHeights)
+          mixedBranchP.1 mixedBranchQ.1 ≤
+        heightPathDistance (GraphPL.plHeight branchStar branchHeights)
+          mixedBranchP.2 mixedBranchQ.2 + 0 := by
+  have h₁ : heightPathDistance (GraphPL.plHeight branchStar branchHeights)
+      mixedBranchP.1 mixedBranchQ.1 = 1 := leaf_heightPathDistance
+  have h₀ : heightPathDistance (GraphPL.plHeight branchStar branchHeights)
+      mixedBranchP.2 mixedBranchQ.2 = 0 := heightPathDistance_self _ _
+  refine ⟨h₁, h₀, ?_⟩
+  rw [h₁, h₀]
+  norm_num
+
 private abbrev translatedSingleGraph := (translateRGraph 1).obj singleGraph
 
 /-- The finite comparison reuses #1571's exact translated-height functional-distortion result. -/

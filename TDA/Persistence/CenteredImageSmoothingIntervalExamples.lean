@@ -198,4 +198,3 @@ theorem rightRay_smoothed_rank_one (η : ℝ≥0) (hη : 0 < η) (a : ℝ)
     linarith [η.coe_nonneg]
 
 end TDA.Persistence.CenteredImageSmoothing.Examples
-

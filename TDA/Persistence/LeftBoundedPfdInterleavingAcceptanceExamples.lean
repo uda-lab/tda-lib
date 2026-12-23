@@ -39,20 +39,6 @@ private theorem natCard_subtype_fin {n : ℕ} (P : Fin n → Prop) (hP : ∀ i, 
       (Equiv.subtypeUnivEquiv fun _ : Fin n => trivial)
   exact (Nat.card_congr e).trans (by simp)
 
-private theorem familyModule_isLeftBounded {J : Type}
-    (S : J → Set ℝ) (hS : ∀ j, (S j).OrdConnected)
-    (hlower : ∀ j x, x ∈ S j → 0 ≤ x) :
-    (AlgebraicFamily.familyModule
-      (fun j => SupportInterval.module (k := ℚ) (S j) (hS j))).IsLeftBounded := by
-  refine ⟨0, fun t ht => ?_⟩
-  have hnot (j : J) : t ∉ S j := fun hx => not_le_of_gt ht (hlower j t hx)
-  refine ModuleCat.isZero_iff_subsingleton.mpr ⟨fun x y => ?_⟩
-  apply DFinsupp.ext
-  intro j
-  apply Subtype.ext
-  exact (SupportInterval.val_eq_zero (S j) (hnot j) _).trans
-    (SupportInterval.val_eq_zero (S j) (hnot j) _).symm
-
 noncomputable def repeatedLeft : PModule ℚ ℝ :=
   AlgebraicFamily.familyModule (fun i : Fin 2 =>
     SupportInterval.module (k := ℚ) (repeatedSupport i) (repeatedSupport_ordConnected i))
@@ -68,7 +54,7 @@ theorem repeatedLeft_isLeftBounded : repeatedLeft.IsLeftBounded := by
   change (AlgebraicFamily.familyModule
     (fun i : Fin 2 => SupportInterval.module (k := ℚ) (repeatedSupport i)
       (repeatedSupport_ordConnected i))).IsLeftBounded
-  exact familyModule_isLeftBounded repeatedSupport repeatedSupport_ordConnected
+  exact familyModule_isLeftBounded repeatedSupport repeatedSupport_ordConnected 0
     (fun _ _ hx => (Set.mem_Ico.mp hx).1)
 
 noncomputable abbrev repeatedLeftDiagram : LocallyFiniteDecoratedDiagram :=
@@ -143,7 +129,7 @@ theorem unmatchedLeft_isLeftBounded : unmatchedLeft.IsLeftBounded := by
   change (AlgebraicFamily.familyModule
     (fun i : Fin 1 => SupportInterval.module (k := ℚ) (unmatchedLeftSupport i)
       (unmatchedLeftSupport_ordConnected i))).IsLeftBounded
-  exact familyModule_isLeftBounded unmatchedLeftSupport unmatchedLeftSupport_ordConnected
+  exact familyModule_isLeftBounded unmatchedLeftSupport unmatchedLeftSupport_ordConnected 0
     (fun _ _ hx => (Set.mem_Ico.mp hx).1)
 
 noncomputable abbrev unmatchedLeftDiagram : LocallyFiniteDecoratedDiagram :=
@@ -173,7 +159,7 @@ theorem unmatchedRight_isLeftBounded : unmatchedRight.IsLeftBounded := by
   change (AlgebraicFamily.familyModule
     (fun i : Fin 1 => SupportInterval.module (k := ℚ) (unmatchedRightSupport i)
       (unmatchedRightSupport_ordConnected i))).IsLeftBounded
-  exact familyModule_isLeftBounded unmatchedRightSupport unmatchedRightSupport_ordConnected
+  exact familyModule_isLeftBounded unmatchedRightSupport unmatchedRightSupport_ordConnected 0
     (fun _ _ hx => le_trans (by norm_num) (Set.mem_Ioc.mp hx).1.le)
 
 noncomputable abbrev unmatchedRightDiagram : LocallyFiniteDecoratedDiagram :=
@@ -370,7 +356,7 @@ theorem singletonLeft_isLeftBounded : singletonLeft.IsLeftBounded := by
   change (AlgebraicFamily.familyModule
     (fun i : Fin 3 => SupportInterval.module (k := ℚ) (singletonLeftSupport i)
       (singletonLeftSupport_ordConnected i))).IsLeftBounded
-  exact familyModule_isLeftBounded singletonLeftSupport singletonLeftSupport_ordConnected
+  exact familyModule_isLeftBounded singletonLeftSupport singletonLeftSupport_ordConnected 0
     (by
       intro i x hx
       by_cases hi : i.val < 2
@@ -661,7 +647,7 @@ theorem essentialClosedBirth_isLeftBounded : essentialClosedBirth.IsLeftBounded 
   change (AlgebraicFamily.familyModule
     (fun i : Fin 1 => SupportInterval.module (k := ℚ) (essentialClosedSupport i)
       (essentialClosedSupport_ordConnected i))).IsLeftBounded
-  exact familyModule_isLeftBounded essentialClosedSupport essentialClosedSupport_ordConnected
+  exact familyModule_isLeftBounded essentialClosedSupport essentialClosedSupport_ordConnected 0
     (fun _ _ hx => le_trans (by norm_num) (Set.mem_Ici.mp hx))
 
 noncomputable abbrev essentialClosedBirthDiagram : LocallyFiniteDecoratedDiagram :=
@@ -691,7 +677,7 @@ theorem essentialOpenBirth_isLeftBounded : essentialOpenBirth.IsLeftBounded := b
   change (AlgebraicFamily.familyModule
     (fun i : Fin 1 => SupportInterval.module (k := ℚ) (essentialOpenSupport i)
       (essentialOpenSupport_ordConnected i))).IsLeftBounded
-  exact familyModule_isLeftBounded essentialOpenSupport essentialOpenSupport_ordConnected
+  exact familyModule_isLeftBounded essentialOpenSupport essentialOpenSupport_ordConnected 0
     (fun _ _ hx => le_trans (by norm_num) (Set.mem_Ioi.mp hx).le)
 
 noncomputable abbrev essentialOpenBirthDiagram : LocallyFiniteDecoratedDiagram :=
