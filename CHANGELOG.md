@@ -8,6 +8,13 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- Sparse patch coordinates: `TDA.Simplicial.Patch.Ports` stores each column as a list of row
+  indices, retaining repeated positions. `columnStart`, `code` and its `code_injective`,
+  `code_row`, `code_pole`, `code_rim`, `code_collar` and `code_pad` results give labels in
+  `Fin (size P)`. `mat` stores occurrence counts modulo two;
+  `mat_apply_eq_ite_of_nodup` and `mat_mulVec_eq_sum_occurrences` expose its entry and product
+  formulas.
+
 - Cross-universe order-free sublevel diagrams: `dgmOrderFree` supports finite-face filters with
   arbitrary linearly ordered grade types, no order on the original vertices, and internal finite
   support labels in the coefficient field's universe. `dgmOrderFree_eq_dgm` compares the
