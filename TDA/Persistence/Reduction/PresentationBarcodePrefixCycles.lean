@@ -19,6 +19,7 @@ def eventRealGrade (hg : Fin g → ℚ) (hr : Fin r → ℚ) (p : Fin (g + r)) :
 noncomputable def eventStage (hg : Fin g → ℚ) (hr : Fin r → ℚ) (a : ℝ) : ℕ :=
   (Finset.univ.filter fun p : Fin (g + r) => eventRealGrade hg hr p ≤ a).card
 
+/-- Event grades are monotone in the reducer's lexicographic event order. -/
 theorem eventRealGrade_monotone (hg : Fin g → ℚ) (hr : Fin r → ℚ) :
     Monotone (eventRealGrade hg hr) := by
   intro p q hpq
@@ -76,6 +77,8 @@ variable {P : Type*} [Preorder P]
 
 namespace Internal
 
+/-- Given `hsupport`, regrade `X` to the real generator and relation heights cast from `hg` and
+`hr`. -/
 abbrev realPresentation
     (X : MatrixPresentation k P g r) (hg : Fin g → ℚ) (hr : Fin r → ℚ)
     (hsupport : ∀ i j, X.coefficients i j ≠ 0 → hg j ≤ hr i) :
@@ -83,16 +86,19 @@ abbrev realPresentation
   X.regradeLabels (fun j => (hg j : ℝ)) (fun i => (hr i : ℝ)) fun i j hij => by
     exact_mod_cast hsupport i j hij
 
+/-- The real graded family of generator indices with grades cast from `hg`. -/
 abbrev realGeneratorFamily (hg : Fin g → ℚ) :
     GradedFree.GradedGenerators.{0,0} ℝ where
   Carrier := Fin g
   grade j := (hg j : ℝ)
 
+/-- The real graded family of relation indices with grades cast from `hr`. -/
 abbrev realRelationFamily (hr : Fin r → ℚ) :
     GradedFree.GradedGenerators.{0,0} ℝ where
   Carrier := Fin r
   grade i := (hr i : ℝ)
 
+/-- Embed generator coefficients at generator events and put zero at relation events. -/
 def generatorChain (hg : Fin g → ℚ) (hr : Fin r → ℚ)
     (z : Fin g →₀ k) : Fin (g + r) → k := fun p =>
   match (eventPositionEquiv hg hr).symm p with

@@ -7,6 +7,7 @@ namespace TDA.Persistence.RationalSliceMatching
 
 open RationalPresentationInput Stored
 
+/-- Convert a stored cut to the rational affine form with the same coefficients. -/
 def Stored.Cut.toForm (f : Cut) : RationalAffineForm := ⟨f.pCoeff, f.qCoeff, f.const⟩
 
 private theorem toForm_injective : Function.Injective Cut.toForm := by
@@ -46,6 +47,7 @@ private theorem mem_cuts (s : List Point) (f : RationalAffineForm) :
 def candidateFormsStored (I : RawInput) : List RationalAffineForm :=
   (formsAt (rationalShearBound I) (rawGradePoints I).dedup).map Cut.toForm
 
+/-- For raw input `I`, the stored candidate forms are a permutation of `candidateForms I`. -/
 theorem candidateFormsStored_perm (I : RawInput) :
     (candidateFormsStored I).Perm (candidateForms I) := by
   apply (List.perm_ext_iff_of_nodup

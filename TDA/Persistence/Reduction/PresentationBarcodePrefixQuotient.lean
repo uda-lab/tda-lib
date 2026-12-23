@@ -15,6 +15,9 @@ variable {P : Type*} [Preorder P]
 
 namespace Internal
 
+/-- Given the support hypothesis, a square-zero block differential, `R = D * V`, a trace-change
+certificate, degree lowering and distinct pivots, identify original degree-zero homology at the
+event prefix with the regraded presentation fiber at `a`. -/
 noncomputable def prefixFiberEquiv
     (X : MatrixPresentation k P g r) (hg : Fin g → ℚ) (hr : Fin r → ℚ)
     (hsupport : ∀ i j, X.coefficients i j ≠ 0 → hg j ≤ hr i) (a : ℝ)
@@ -44,6 +47,8 @@ noncomputable def prefixFiberEquiv
     eG (boundaryRange_eq_relationRange X hg hr hsupport a)
   exact (q1.trans q2).trans E.symm.toLinearEquiv
 
+/-- Under the support and reduction hypotheses of `prefixFiberEquiv`, a cycle class maps to the
+cover image of its transported chain. -/
 theorem prefixFiberEquiv_mk
     (X : MatrixPresentation k P g r) (hg : Fin g → ℚ) (hr : Fin r → ℚ)
     (hsupport : ∀ i j, X.coefficients i j ≠ 0 → hg j ≤ hr i) (a : ℝ)

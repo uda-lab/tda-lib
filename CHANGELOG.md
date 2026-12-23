@@ -142,6 +142,23 @@ cross-version compatibility promise.
   two points of a sign cell. The continuity fixtures have actual bottleneck values `1/2` and
   `1`; the former shows that its radius-one bound is not attained.
 
+- Rational occurrence conversion now preserves list order and multiplicity through
+  `RationalBottleneck.integerPresentation_finite_length`,
+  `rationalFiniteAt_eq_offDiagonalBars_get` and
+  `rationalEssentialAt_eq_essentialBirths_get`. Removed the unused, unpinned
+  `rationalFinite` and `rationalEssential` definitions. `GradedFree.GradedGenerators.rename`
+  reindexes generator occurrences, and `renameModuleIso`, `renameModuleIso_birth` and
+  `renameModuleIso_apply_val` describe the induced free-module isomorphism. Raw geometry
+  signatures use the public `RationalPresentationInput.RawInput` name. Added
+  `MatrixPresentation.regradeLabels_congr`, `rationalHeight_cast_eq_mulHeight₁` and
+  `Reduction.Counted.vector_get_ofFn`.
+
+- `PresentationBarcode.Event` is the `Label` occurrence type. The counted rational fixture
+  `Counted.PresentationBarcode.Examples.nonunitCancellationFixture_evaluates` checks the exact
+  barcode `[(0, 1), (0, 1)]` with no essential births, an actual `-3/2` reducer cancellation
+  whose reduced coefficient is `1/2`, and the public counted-reducer and barcode correctness
+  equalities.
+
 ## v0.7.0
 
 Published 2026-12-22. [Release notes](https://github.com/uda-lab/tda-lib/releases/tag/v0.7.0)

@@ -6,13 +6,9 @@ namespace TDA.Persistence.RationalSliceMatching
 
 open TDA.Persistence
 
-private theorem height_pow_mono (H : ℕ) (hH : 2 ≤ H) {a b : ℕ} (hab : a ≤ b) :
-    H ^ a ≤ H ^ b :=
-  pow_le_pow_right' (by omega) hab
-
 private theorem height_lift {q : ℚ} (H a b : ℕ) (hH : 2 ≤ H) (hab : a ≤ b)
     (hq : rationalHeight q ≤ H ^ a) : rationalHeight q ≤ H ^ b :=
-  hq.trans (height_pow_mono H hH hab)
+  hq.trans (pow_le_pow_right' (by omega : 1 ≤ H) hab)
 
 private theorem cut_height_lift (H a b : ℕ) (hH : 2 ≤ H) (hab : a ≤ b)
     {f : Stored.Cut} (hf : rationalCutHeightBound f H a) :

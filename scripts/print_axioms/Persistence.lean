@@ -10682,3 +10682,11 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.compactSliceCandidateValue_leftAxis_tendsto_approachLine
 #print axioms TDA.Persistence.compactSliceCandidateValue_rightAxis_tendsto_approachLine
 #print axioms TDA.Persistence.matrixGeneratorShiftInterleaving_of_one_sided_bound
+#print axioms TDA.Persistence.Reduction.Counted.vector_get_ofFn
+#print axioms TDA.Persistence.rationalHeight_cast_eq_mulHeight₁
+#print axioms TDA.Persistence.MatrixPresentation.regradeLabels_congr
+#print axioms TDA.Persistence.GradedFree.renameModuleIso_apply_val
+#print axioms TDA.Persistence.RationalBottleneck.integerPresentation_finite_length
+#print axioms TDA.Persistence.RationalBottleneck.rationalFiniteAt_eq_offDiagonalBars_get
+#print axioms TDA.Persistence.RationalBottleneck.rationalEssentialAt_eq_essentialBirths_get
+#print axioms TDA.Persistence.Reduction.Counted.PresentationBarcode.Examples.nonunitCancellationFixture_evaluates

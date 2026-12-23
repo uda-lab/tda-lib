@@ -28,6 +28,7 @@ def twiceCostStored {D E : Presentation} (a : Candidate D E) : ℕ :=
       (peak (List.finRange D.essential.length) fun i =>
         essentialTwice (D.essential.get i) (E.essential.get (a.1.2 i))))
 
+/-- For presentations `D` and `E` and candidate `a`, the stored doubled cost equals `twiceCost`. -/
 theorem twiceCostStored_eq {D E : Presentation} (a : Candidate D E) :
     twiceCostStored a = twiceCost a := by
   simp only [twiceCostStored, twiceCost, peak_eq _ (mem_finiteIndices D),
@@ -56,6 +57,7 @@ def runStored (D E : Presentation) : Result D E :=
     | some (n, a) => ⟨n, some a⟩
   else ⟨⊤, none⟩
 
+/-- The stored integer search returns the same result as the reference search. -/
 theorem runStored_eq (D E : Presentation) : runStored D E = run D E := by
   simp only [runStored, twiceCostStored_eq, run, solve]
   split

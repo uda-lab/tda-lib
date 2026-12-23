@@ -36,6 +36,7 @@ private theorem observes (I : RawInput) :
   exact congrArg (fun f => (candidatePointsStored I).map f)
     (funext (observe_evaluateCandidateStored I)).symm
 
+/-- For validated input `X`, observing `runStored X` equals `Stored.run` on its encoded raw pair. -/
 theorem observe_runStored (X : ValidatedInput) :
     observe (runStored X).winner = Stored.run (encode ⟨X.left.raw, X.right.raw⟩) := by
   dsimp only [Stored.run]

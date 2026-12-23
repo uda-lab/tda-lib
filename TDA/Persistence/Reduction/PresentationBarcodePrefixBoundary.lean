@@ -13,12 +13,15 @@ variable {P : Type*} [Preorder P]
 
 namespace Internal
 
+/-- Embed relation coefficients at relation events and put zero at generator events. -/
 def relationChain (hg : Fin g → ℚ) (hr : Fin r → ℚ)
     (z : Fin r →₀ k) : Fin (g + r) → k := fun p =>
   match (eventPositionEquiv hg hr).symm p with
   | .inl _ => 0
   | .inr i => z i
 
+/-- Map a relation fiber at `a` to its boundary in the degree-zero event prefix.
+The support hypothesis ensures the matrix defines a strict boundary. -/
 noncomputable def boundaryAt
     (X : MatrixPresentation k P g r) (hg : Fin g → ℚ) (hr : Fin r → ℚ)
     (hsupport : ∀ i j, X.coefficients i j ≠ 0 → hg j ≤ hr i) (a : ℝ) :
@@ -100,6 +103,8 @@ noncomputable def boundaryAt
       c • D.mulVec (relationChain hg hr z.1)
     rw [hfun, Matrix.mulVec_smul]
 
+/-- For a supported `X`, a degree-zero prefix cycle `x` at `a` is a boundary exactly when it is
+in the range of `boundaryAt X hg hr hsupport a`. -/
 theorem originalBoundary_iff_mem_range
     (X : MatrixPresentation k P g r) (hg : Fin g → ℚ) (hr : Fin r → ℚ)
     (hsupport : ∀ i j, X.coefficients i j ≠ 0 → hg j ≤ hr i) (a : ℝ)

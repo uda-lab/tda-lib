@@ -9,8 +9,11 @@ open RationalBottleneck
 
 namespace Stored
 
+/-- Package a rational diagram's finite bars and essential births as stored bars. -/
 def bars (D : RationalDiagram) : Stored.Bars := (D.finiteBars, D.essentialBirths)
 
+/-- For scale `N` and rational diagram `D`, `Stored.scale N (bars D)` equals
+`integerPresentation N D`. -/
 theorem scale_eq (N : ℕ) (D : RationalDiagram) :
     Stored.scale N (bars D) = integerPresentation N D := by
   change IntegerBottleneck.Presentation.mk
@@ -29,6 +32,7 @@ theorem scale_eq (N : ℕ) (D : RationalDiagram) :
     rw [List.map_cons, List.map_cons, List.cons_append,
       IntegerBottleneck.Presentation.ofPoints_cons_coe, ← ih]
 
+/-- For rational diagrams `D` and `E`, stored denominators give `commonDenominator D E`. -/
 theorem denom_eq (D E : RationalDiagram) :
     (Stored.denominators (bars D) ++ Stored.denominators (bars E)).foldr (· * ·) 1 =
       commonDenominator D E := by
@@ -39,6 +43,8 @@ theorem denom_eq (D E : RationalDiagram) :
   | nil => rfl
   | cons d ds ih => rw [List.foldr_cons, denominatorProduct, ih]
 
+/-- For chart point `z` and rational diagrams `D`, `E`, the stored score equals the explicit
+common-denominator integer-search score. -/
 theorem score_eq (z : Point) (D E : RationalDiagram) :
     score z (bars D) (bars E) =
       let N := commonDenominator D E

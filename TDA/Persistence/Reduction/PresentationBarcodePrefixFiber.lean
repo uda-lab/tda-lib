@@ -13,6 +13,8 @@ variable {P : Type*} [Preorder P]
 
 namespace Internal
 
+/-- Identify degree-zero cycles in the event prefix with generators available by height `a`.
+The support hypothesis is required by the stated equivalence. -/
 noncomputable def cycleFiberEquiv
     (X : MatrixPresentation k P g r) (hg : Fin g → ℚ) (hr : Fin r → ℚ)
     (_hsupport : ∀ i j, X.coefficients i j ≠ 0 → hg j ≤ hr i) (a : ℝ) :

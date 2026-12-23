@@ -12,6 +12,7 @@ variable {α : Type}
 def withNat (n : ℕ) (f : ℕ → α) : α :=
   Nat.casesOn (n + 1) (f 0) f
 
+/-- `withNat` applies its continuation to the input natural number. -/
 theorem withNat_eq (n : ℕ) (f : ℕ → α) : withNat n f = f n := rfl
 
 /-- Pass the normalized numerator and denominator of a rational to the next computation. -/
@@ -20,6 +21,7 @@ def withRat (q : ℚ) (f : ℚ → α) : α :=
   | .ofNat n => withNat n fun a => withNat q.den fun d => f (mkRat (.ofNat a) d)
   | .negSucc n => withNat n fun a => withNat q.den fun d => f (mkRat (.negSucc a) d)
 
+/-- `withRat` applies its continuation to the input rational number. -/
 theorem withRat_eq (q : ℚ) (f : ℚ → α) : withRat q f = f q := by
   unfold withRat
   split <;> rename_i n h <;> simp only [withNat_eq, ← h, Rat.mkRat_self]
@@ -31,6 +33,7 @@ private def intKey : ℤ → ℕ
 /-- A natural key for exact rational equality. -/
 def key (q : ℚ) : ℕ := Nat.pair (intKey q.num) q.den
 
+/-- Exact rational keys distinguish rational numbers. -/
 theorem key_injective : Function.Injective key := by
   intro a b h
   have ⟨hn, hd⟩ := Nat.pair_eq_pair.mp h
@@ -132,6 +135,7 @@ end Tree
 def distinct (k : α → ℕ) (xs : List α) : List α :=
   (xs.foldl (fun t a => withNat (k a) (t.insert k a)) Tree.nil).entries []
 
+/-- For an injective key, `distinct` is nodup and has exactly the membership of `xs`. -/
 theorem distinct_spec (k : α → ℕ) (hk : Function.Injective k) (xs : List α) :
     (distinct k xs).Nodup ∧ ∀ a, a ∈ distinct k xs ↔ a ∈ xs := by
   suffices ∀ t : Tree α, t.Ordered k →
