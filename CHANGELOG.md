@@ -8,6 +8,22 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- Rational common-grid Reeb layers: `Complexity.Grid` stores strictly increasing rational
+  heights, `Complexity.Layers` stores finite vertex and arc labels with endpoint maps, and
+  `Grid.real` and `Layers.data` construct the corresponding real critical values and finite
+  incidence data. `IsoYes`, `isoYes_iff`, and `isoYes_iff_bijective` characterize common-grid
+  slice isomorphisms, while `ReebAt` and `reebAt_iff` characterize geometric interleavings at
+  the specified radius. The fixtures cover the one-level vertex counts 0, 1 and 2, plus
+  parallel arcs versus a single arc. Their public results are
+  `TDA.Reeb.Complexity.Examples.oneLevel_isoYes_iff_eq`,
+  `TDA.Reeb.Complexity.Examples.oneLevel_reebAt_zero_iff_eq`,
+  `TDA.Reeb.Complexity.Examples.parallelSwap_square`,
+  `TDA.Reeb.Complexity.Examples.parallelSwap_ne_id`,
+  `TDA.Reeb.Complexity.Examples.parallel_gap_components`,
+  `TDA.Reeb.Complexity.Examples.single_gap_components`,
+  `TDA.Reeb.Complexity.Examples.parallel_not_iso_single`, and
+  `TDA.Reeb.Complexity.Examples.parallel_not_reebAt_single`.
+
 - Pair counts of acyclic matchings on finite complexes: `TDA.Persistence.Morse.Optimal` defines
   `FaceOf`, `Rel`, `pairs`, `lowerCount`, `missed` and `reaches`, with `pairs_eq_lowerCount`,
   `lowerCount_one_add_missed`, `lowerCount_zero_add_one_le` and `critical_add_two_mul_pairs`.
