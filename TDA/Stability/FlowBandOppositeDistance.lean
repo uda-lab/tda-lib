@@ -24,6 +24,11 @@ variable (k : Type) [Ring k]
 
 local notation "D⁺[" k "]" => DerivedCategory.Plus (realLine.Sheaf (ModuleCat k))
 
+/-- The unit of the opposite flow is the opposite of the band augmentation. -/
+theorem bandOpFlow_unit (a : ℝ≥0) :
+    (bandOpFlow k).unit a = NatTrans.op (aug k a.coe_nonneg) :=
+  rfl
+
 private theorem bandOpFlow_compIso_self (ε : ℝ≥0) :
     (bandOpFlow k).compIso ε ε = (NatIso.op (TComp k ε.coe_nonneg ε.coe_nonneg)).symm := by
   change (NatIso.op (TCompOfEq k ε.coe_nonneg ε.coe_nonneg rfl)).symm = _

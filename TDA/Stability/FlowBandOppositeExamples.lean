@@ -1,4 +1,4 @@
-import TDA.Stability.FlowBandOppositeDistance
+import TDA.Stability
 
 open CategoryTheory Opposite
 open scoped NNReal ENNReal

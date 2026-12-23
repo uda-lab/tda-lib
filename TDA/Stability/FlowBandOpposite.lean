@@ -1,3 +1,4 @@
+import Mathlib.CategoryTheory.CommSq
 import TDA.Stability.Flow
 import TDA.Sheaf.BandCompositionAssociativity
 
@@ -55,9 +56,8 @@ private theorem bandComp_order {a a' b b' : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
 private theorem inv_square {C : Type*} [Category* C] {W X Y Z : C}
     (i : W ≅ X) (j : Y ≅ Z) {f : W ⟶ Y} {g : X ⟶ Z}
     (h : f ≫ j.hom = i.hom ≫ g) :
-    g ≫ j.inv = i.inv ≫ f := by
-  rw [← cancel_mono j.hom, Category.assoc, j.inv_hom_id, Category.comp_id,
-    Category.assoc, h, Iso.inv_hom_id_assoc]
+    g ≫ j.inv = i.inv ≫ f :=
+  (show CommSq i.hom f g j.hom from ⟨h.symm⟩).horiz_inv.w.symm
 
 private theorem bandComp_order_left_inv {a a' b : ℝ}
     (ha : 0 ≤ a) (hb : 0 ≤ b) (h : a ≤ a') (F : D⁺[k]) :
@@ -198,10 +198,5 @@ def bandOpFlow : TDA.Stability.Flow (D⁺[k])ᵒᵖ :=
     (fun ha hb h => bandComp_order_right_inv k ha hb h)
     (fun ha hb hc => bandComp_assoc_inv k ha hb hc)
     (fun hb => bandComp_zero_left_inv k hb) (fun ha => bandComp_zero_right_inv k ha)
-
-/-- The unit of the opposite flow is the opposite of the band augmentation. -/
-theorem bandOpFlow_unit (a : ℝ≥0) :
-    (bandOpFlow k).unit a = NatTrans.op (aug k a.coe_nonneg) :=
-  rfl
 
 end TDA.Sheaf.BandConvolution
