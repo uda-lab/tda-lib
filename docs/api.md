@@ -2620,6 +2620,31 @@ shows that `validate` rejects the same row born at `(-1,-1)`, and `asymRaw_two_a
 returns the fixture born at `(2,2)`. `empty_validAt` covers two empty presentations at every
 shift and `single_validAt` a one-occurrence self-certificate at shift `0`.
 
+### Fibers of validated presentations as supported columns
+
+Import `TDA.Persistence.InterleavingComplexity.Fiber`. For a validated presentation `X`,
+`P X` is `X.toMatrixPresentation.toPresentation`. A column `v : α → F` is `live b p v` when
+every nonzero entry `v i` has `b i ≤ p` (`live.mono`, `live.add`). `pack X p v hv` and
+`packRel X p w hw` are the vectors of the free generator and relation fibers at `p` with these
+columns (`pack_apply`, `packRel_apply`, `pack_injective`); `eq_pack` and `eq_packRel` show that
+every fiber vector is such a pack, with live columns by `live_val` and `live_val_rel`, and
+`structureMap_pack` and `structureMap_packRel` keep the column along `p ≤ q`.
+`relationMap_generator` sends an available relation generator to its coefficient row,
+`live_mulVec` keeps liveness under `D X *ᵥ ·`, and `relationMap_packRel` identifies the
+relation map on `packRel X p w hw` with `pack X p (D X *ᵥ w)`. The class
+`cls X p v hv : X.presentedModule.obj p` is the cover image of `pack X p v hv`. `cls_zero_iff`
+states `cls X p v hv = 0 ↔ ∃ w, live (rel X) p w ∧ D X *ᵥ w = v`, `cls_eq_iff` the same for
+`v + u` and equality of two classes, and `cls_surjective` that every element of
+`X.presentedModule.obj p` is a class.
+
+The fixtures in `TDA.Persistence.InterleavingComplexity.FiberExamples` use two generators born
+at `(0,0)` and the rows `(1,1)`, `(1,1)`, `(0,0)` born at `(1,0)`, `(1,0)`, `(0,0)`. The two
+singleton classes differ at `(0,0)` and at `(0,1)` (`singleton_classes_ne_origin`,
+`singleton_classes_ne_incomparable`) and agree at `(1,0)` (`singleton_classes_eq_at_birth`).
+`duplicate_rows_cancel` and `zero_row_image` give zero relation images, `empty_fiber` shows that
+the fiber at `(-1,0)` is zero, and `emptyInput_fiber` that every fiber of the input without
+generators or relations is zero.
+
 ### Finite presentations of categorical colimits
 
 `GradedFree.FinitelyPresented` remains the existence of a finite graded-free

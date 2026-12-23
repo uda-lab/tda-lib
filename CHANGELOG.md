@@ -36,6 +36,16 @@ cross-version compatibility promise.
   `TDA.Stability.orthantTranslation_interleavingDistance_triangle`) state the normalization
   and triangle laws. A Sierpiński fixture checks a translation that does not satisfy it.
 
+- Fibers as supported columns: `TDA.Persistence.InterleavingComplexity.Fiber` adds `P`,
+  `live`, `pack`, `packRel` and `cls` for validated presentations, with `live.mono`,
+  `live.add`, `pack_apply`, `packRel_apply`, `pack_injective`, `live_val`, `live_val_rel`,
+  `eq_pack`, `eq_packRel`, `structureMap_pack`, `structureMap_packRel`, `live_mulVec`,
+  `relationMap_generator`, `relationMap_packRel`, `cls_zero_iff`, `cls_eq_iff` and
+  `cls_surjective`. Public examples are `e_live`, `pt_nonneg`, `rel_fiberFixture`,
+  `rel_fiberFixture_eq`, `rel_fiberFixture_le`, `fiberFixture_mulVec`, `singleton_classes_ne`,
+  `singleton_classes_ne_origin`, `singleton_classes_ne_incomparable`, `row0_live`,
+  `singleton_classes_eq_at_birth`, `dup_live`, `duplicate_rows_cancel`, `zeroRow_live`,
+  `zero_row_image`, `empty_fiber` and `emptyInput_fiber`.
 - Sparse patch coordinates: `TDA.Simplicial.Patch.Ports` stores each column as a list of row
   indices, retaining repeated positions. `columnStart`, `code` and its `code_injective`,
   `code_row`, `code_pole`, `code_rim`, `code_collar` and `code_pad` results give labels in
