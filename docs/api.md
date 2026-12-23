@@ -180,6 +180,26 @@ argument. The client fixtures `singleEdge_component_follower_fixture`,
 [sheaf-ray]: #real-alexandrov-and-upper-ray-sheaves
 [sheaf-basis]: #sheaves-on-a-strict-basis-and-orthant-sheaves
 
+### Strong-flow identifications
+
+`TDA.Stability.intervalThickening` and `intervalSmoothing C` identify the existing
+interval-precosheaf smoothing with a strong flow. `intervalSmoothing_obj`,
+`intervalSmoothing_le`, `intervalSmoothing_zeroIso`, `intervalSmoothing_compIso` and
+`intervalSmoothing_unit` compare its functors and structure maps with the concrete API.
+`intervalInterleavingEquiv` identifies interleaving witnesses, and
+`interleavingDist_intervalSmoothing` gives equality with the concrete extended distance.
+
+`TDA.Stability.realTranslation` is the core translation of real indices, defined in a module
+that imports only `TDA.Stability.FlowTranslation` and Mathlib. `realTranslation_apply` states
+that it adds the nonnegative parameter. `realShift R` identifies the existing positive shift
+of real-indexed modules as a strong flow. `realTranslation_toFun_eq` identifies the translation
+with `TDA.Persistence.RealShift.translation`. `realShift_obj`, `realShift_le_app`,
+`realShift_zeroIso_app`, `realShift_compIso_app` and `realShift_unit_app` compare its functors
+and structure maps with the existing shift. `realInterleavingEquiv` identifies witnesses, and
+`interleavingDist_realShift` gives equality with the concrete extended distance. Existing
+definitions and theorem statements remain unchanged; neither identification installs a metric
+instance.
+
 ### Directional lower-star homology
 
 `TDA.Topology.DirectionalLowerStar` defines the linear height, its maximum on each finite face,

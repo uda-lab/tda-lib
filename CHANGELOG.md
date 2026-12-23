@@ -42,7 +42,6 @@ cross-version compatibility promise.
   heights `h01` and `h31` on `quarterGrid9` (`edge_bottleneck_cappedCentredDiagramOrderFree_lt_top`,
   `edge_essential_zero_orderFree`) and the empty domain (`emptyDomain_mapperBarcodeOrderFree`, with
   the instances `emptyMap_componentIndex_isEmpty` and `emptyMap_face_isEmpty`).
-
 - Order-free simplicial persistence modules and diagrams (#1631):
   `simplicialHomologyPModuleOrderFree` is the simplicial homology persistence module of a filtration
   on vertices with no order, with `simplicialHomologyPModuleOrderFree_obj`,
@@ -64,6 +63,13 @@ cross-version compatibility promise.
   and on the three points `triPts` of `ℝ × ℝ` (`TriPt`, `triSeed`)
   `triPt_sparseRipsLogDistanceOrderFree_le` and
   `triPt_sparseLogDiagramOrderFree_bottleneck_le`.
+- Strong-flow identifications (#1639): interval-precosheaf smoothing is the flow
+  `TDA.Stability.intervalSmoothing`, with equivalent witnesses and equal extended distance to
+  the existing Reeb interleaving API. Real-indexed module shifts are the flow
+  `TDA.Stability.realShift`, built from the core `TDA.Stability.realTranslation`, with equivalent
+  witnesses and equal extended distance to the existing real interleaving API. Examples transport
+  the nonattained zero-distance pair, empty-witness and exact-distance fixtures, the infinite
+  real-distance fixture, generic composition and the triangle laws.
 - Interleavings over a strong flow (#1638): `TDA.Stability.Flow.Interleaving` with symmetry,
   the unit witness, enlargement, composition with added parameters, transport along
   isomorphisms and the equivalence of `0`-interleavings with isomorphisms; the extended
