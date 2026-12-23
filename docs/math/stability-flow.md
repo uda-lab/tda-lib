@@ -49,6 +49,21 @@ have the components `F.map (homOfLE _)`, and every coherence law holds because a
 preorder identifies parallel morphisms. Two-sided inequalities instead of equalities keep every
 index identification an image of an order relation.
 
+The existing interval thickening defines `TDA.Stability.intervalThickening`, and its flow
+`TDA.Stability.intervalSmoothing C` identifies with interval-precosheaf smoothing through
+`intervalSmoothing_obj`, `intervalSmoothing_le`, `intervalSmoothing_zeroIso`,
+`intervalSmoothing_compIso` and `intervalSmoothing_unit`. For every pair of precosheaves,
+`intervalInterleavingEquiv` identifies witnesses and `interleavingDist_intervalSmoothing`
+identifies extended distances with the existing `TDA.Reeb` definitions.
+
+The TDA-free core module defines `TDA.Stability.realTranslation : Translation ℝ` and
+`realTranslation_apply`. Its agreement with the existing
+`TDA.Persistence.RealShift.translation` gives the flow `TDA.Stability.realShift R` on
+real-indexed modules. `realInterleavingEquiv` identifies witnesses, and
+`interleavingDist_realShift` identifies its extended distance with
+`TDA.Persistence.realInterleavingDistance`. Both identifications preserve the existing
+concrete APIs; distance zero remains distinct from a zero interleaving.
+
 ## Interleavings
 
 For a strong flow `T`, an `ε`-interleaving `T.Interleaving ε X Y` consists of

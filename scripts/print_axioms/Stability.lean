@@ -85,3 +85,24 @@ import TDA
 #print axioms TDA.Stability.Flow.interleavingDist_eq_zero_iff
 #print axioms TDA.Stability.Examples.trivialFlow_nonempty_iso
 #print axioms TDA.Stability.Examples.trivialFlow_interleavingDist_pEmpty_pUnit
+
+#print axioms TDA.Stability.realTranslation
+#print axioms TDA.Stability.realTranslation_apply
+#print axioms TDA.Stability.intervalThickening
+#print axioms TDA.Stability.intervalSmoothing
+#print axioms TDA.Stability.intervalSmoothing_obj
+#print axioms TDA.Stability.intervalSmoothing_le
+#print axioms TDA.Stability.intervalSmoothing_zeroIso
+#print axioms TDA.Stability.intervalSmoothing_compIso
+#print axioms TDA.Stability.intervalSmoothing_unit
+#print axioms TDA.Stability.intervalInterleavingEquiv
+#print axioms TDA.Stability.interleavingDist_intervalSmoothing
+#print axioms TDA.Stability.realTranslation_toFun_eq
+#print axioms TDA.Stability.realShift
+#print axioms TDA.Stability.realShift_obj
+#print axioms TDA.Stability.realShift_le_app
+#print axioms TDA.Stability.realShift_zeroIso_app
+#print axioms TDA.Stability.realShift_compIso_app
+#print axioms TDA.Stability.realShift_unit_app
+#print axioms TDA.Stability.realInterleavingEquiv
+#print axioms TDA.Stability.interleavingDist_realShift
