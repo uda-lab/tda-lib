@@ -64,12 +64,27 @@ cross-version compatibility promise.
   and on the three points `triPts` of `ℝ × ℝ` (`TriPt`, `triSeed`)
   `triPt_sparseRipsLogDistanceOrderFree_le` and
   `triPt_sparseLogDiagramOrderFree_bottleneck_le`.
+- Interleavings over a strong flow (#1638): `TDA.Stability.Flow.Interleaving` with symmetry,
+  the unit witness, enlargement, composition with added parameters, transport along
+  isomorphisms and the equivalence of `0`-interleavings with isomorphisms; the extended
+  distance `Flow.interleavingDist : ℝ≥0∞` with the bound by a witness, the `⊤` and zero
+  characterisations, symmetry, the triangle inequality and isomorphism invariance, for every
+  strong flow ([strong flows](docs/math/stability-flow.md)).
 - Strong flows (#1637): the new area `TDA.Stability` defines `TDA.Stability.Flow`, a family of
   endofunctors `obj a` of a category indexed by `a : ℝ≥0` with order maps, a unit isomorphism
   `obj 0 ≅ 𝟭 C`, composition isomorphisms `obj b ⋙ obj a ≅ obj (a + b)` and explicit coherence
   laws; the derived unit `Flow.unit`, its order and whiskered-unit laws, and
   `Flow.ofTranslation`, the strong flow of a two-sided translation of a preorder on its diagrams
   in any category ([strong flows](docs/math/stability-flow.md)).
+
+- `RationalSliceMatching.polynomialRun_threshold_witness` gives, for a finite value of the
+  polynomial evaluator, the threshold backend's checked perfect matching and essential
+  bijection at the returned chart point, with value equal to the returned value after
+  normalization. `polynomialInputSize_encode` and `storedGradeHeightBound_encode_iff` state the
+  size and grade-height hypotheses of the counter and height bounds on raw inputs;
+  `polynomialTwoGenerator_polynomialRun_value` and `polynomialBoundary_polynomialRun_value`
+  evaluate the polynomial evaluator on two fixtures. `polynomialEssentialSorted_length` is
+  deprecated in favour of `List.length_insertionSort`.
 
 ## v0.7.0
 

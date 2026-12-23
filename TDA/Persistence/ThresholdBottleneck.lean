@@ -15,14 +15,6 @@ universe u
 
 open TDA.Persistence.RationalBottleneck
 
-private theorem nat_cube_le_of_le {a b : ℕ} (h : a ≤ b) : a ^ 3 ≤ b ^ 3 := by
-  have hsq : a ^ 2 ≤ b ^ 2 := by
-    simpa [pow_two] using Nat.mul_le_mul h h
-  calc
-    a ^ 3 = a ^ 2 * a := by simp [pow_succ]
-    _ ≤ b ^ 2 * b := Nat.mul_le_mul hsq h
-    _ = b ^ 3 := by simp [pow_succ]
-
 private theorem treeGrowth_value_le_of_perfect {p q : ℕ} {κ : Type u}
     [LinearOrder κ] [Zero κ] {C : CostTable p q κ} {t : κ}
     (ht : 0 ≤ t) (P : PerfectMatching C t) :
@@ -187,7 +179,7 @@ theorem thresholdBottleneck_count_le (D E : RationalDiagram) :
     dsimp [n]
     omega
   have hnpos : 1 ≤ n := by dsimp [n]; omega
-  have htreePow : (p + q + 1) ^ 3 ≤ n ^ 3 := nat_cube_le_of_le hbase
+  have htreePow : (p + q + 1) ^ 3 ≤ n ^ 3 := Nat.pow_le_pow_left hbase 3
   have hessSq : (D.essentialBirths.length + E.essentialBirths.length + 1) ^ 2 ≤ n ^ 2 := by
     simpa [pow_two] using Nat.mul_le_mul hessBase hessBase
   have hnSq : n ≤ n ^ 2 := by

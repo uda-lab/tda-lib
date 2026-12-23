@@ -126,14 +126,6 @@ theorem polynomialThresholdBottleneck_value_eq (D E : RationalBottleneck.Rationa
   rw [polynomialFiniteCostTableArray_eq]
   split_ifs <;> rfl
 
-private theorem natSquare_le {a b : ℕ} (h : a ≤ b) : a ^ 2 ≤ b ^ 2 := by
-  rw [pow_two, pow_two]
-  exact Nat.mul_le_mul h h
-
-private theorem natCube_le {a b : ℕ} (h : a ≤ b) : a ^ 3 ≤ b ^ 3 := by
-  rw [pow_succ, pow_succ]
-  exact Nat.mul_le_mul (natSquare_le h) h
-
 private theorem nat_le_cube {n : ℕ} (h : 1 ≤ n) : n ≤ n ^ 3 := by
   have h₁ : n ≤ n * n := by
     simpa using Nat.mul_le_mul_left n h
@@ -173,7 +165,7 @@ theorem polynomialThresholdBottleneck_count_le (D E : RationalBottleneck.Rationa
       _ = 7 * (treeGrowthCounted (polynomialFiniteCostTableArray D E) none).2 := by omega
       _ ≤ 7 * (64 * (p + q + 1) ^ 3) := Nat.mul_le_mul_left 7 htree
       _ = 448 * (p + q + 1) ^ 3 := by omega
-      _ ≤ 448 * n ^ 3 := Nat.mul_le_mul_left 448 (natCube_le hpq)
+      _ ≤ 448 * n ^ 3 := Nat.mul_le_mul_left 448 (Nat.pow_le_pow_left hpq 3)
   have hessential := rationalEssentialBottleneckCounted_count_le D E
   have hnSquareCube : n ^ 2 ≤ n ^ 3 := by
     have hmul : n ^ 2 * 1 ≤ n ^ 2 * n := Nat.mul_le_mul_left (n ^ 2) (by omega)
@@ -182,7 +174,7 @@ theorem polynomialThresholdBottleneck_count_le (D E : RationalBottleneck.Rationa
       (rationalEssentialBottleneckCounted D E).2 ≤ 20 * n ^ 3 := by
     calc
       _ ≤ 20 * (e + 1) ^ 2 := by simpa [e] using hessential
-      _ ≤ 20 * n ^ 2 := Nat.mul_le_mul_left 20 (natSquare_le hess)
+      _ ≤ 20 * n ^ 2 := Nat.mul_le_mul_left 20 (Nat.pow_le_pow_left hess 2)
       _ ≤ 20 * n ^ 3 := Nat.mul_le_mul_left 20 hnSquareCube
   have hpreprocessing : 8 * f + 2 * e + 2 ≤ 8 * n := by
     dsimp [f, e, n]

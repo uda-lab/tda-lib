@@ -65,6 +65,7 @@ theorem polynomialMatchingStorage_le (D E : RationalBottleneck.RationalDiagram) 
     List.length_filter_le _ _
   omega
 
+@[deprecated List.length_insertionSort (since := "2026-12-23")]
 theorem polynomialEssentialSorted_length (xs : List ℚ) :
     (xs.insertionSort (· ≤ ·)).length = xs.length := by
   simp

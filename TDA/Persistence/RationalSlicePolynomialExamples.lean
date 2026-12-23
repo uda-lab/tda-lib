@@ -160,4 +160,18 @@ theorem polynomialTwoGenerator_candidateValue_eq_run :
       (run polynomialTwoGeneratorValidated).value := by
   rw [polynomialTwoGenerator_candidateValue, polynomialTwoGenerator_run_value]
 
+/-- The polynomial evaluator returns `1 / 2` on the two-generator fixture, through
+`polynomialRun_value_eq_run`. -/
+theorem polynomialTwoGenerator_polynomialRun_value :
+    (polynomialRun (encode polynomialTwoGeneratorInput)).value = ↑(1 / 2 : ℚ) := by
+  rw [← polynomialTwoGenerator_run_value]
+  exact polynomialRun_value_eq_run polynomialTwoGeneratorValidated
+
+/-- The polynomial evaluator returns `1` on the boundary fixture, through
+`polynomialRun_value_eq_run`. -/
+theorem polynomialBoundary_polynomialRun_value :
+    (polynomialRun (encode boundaryAgainstEmpty)).value = ↑(1 : ℚ) := by
+  rw [← polynomialBoundary_run_value]
+  exact polynomialRun_value_eq_run boundaryAgainstEmptyValidated
+
 end TDA.Persistence.RationalSliceMatching

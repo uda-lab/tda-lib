@@ -49,6 +49,42 @@ have the components `F.map (homOfLE _)`, and every coherence law holds because a
 preorder identifies parallel morphisms. Two-sided inequalities instead of equalities keep every
 index identification an image of an order relation.
 
+## Interleavings
+
+For a strong flow `T`, an `ε`-interleaving `T.Interleaving ε X Y` consists of
+`φ : X ⟶ (T.obj ε).obj Y` and `ψ : Y ⟶ (T.obj ε).obj X` with
+
+```lean
+φ ≫ (T.obj ε).map ψ ≫ (T.compIso ε ε).hom.app X = (T.unit (ε + ε)).app X
+ψ ≫ (T.obj ε).map φ ≫ (T.compIso ε ε).hom.app Y = (T.unit (ε + ε)).app Y
+```
+
+(`T.IsInterleaving ε φ ψ` is the same pair of equations as a proposition). Interleavings are
+symmetric (`Interleaving.symm`), the unit `(T.unit ε).app X` is an `ε`-interleaving of `X` with
+itself (`Interleaving.refl`), they enlarge along `ε ≤ ε'` by the order maps
+(`Interleaving.mono`), are transported along isomorphisms of both objects
+(`Interleaving.congr`), and compose: an `ε`-interleaving of `X, Y` and a `δ`-interleaving of
+`Y, Z` give the `(ε + δ)`-interleaving `Interleaving.trans` of `X, Z`, with
+`φ = i.φ ≫ (T.obj ε).map j.φ ≫ (T.compIso ε δ).hom.app Z` and the reverse map followed by the
+order map along `δ + ε = ε + δ`. The proof of `trans` uses the two order-naturality fields and
+the whiskered-unit laws, but not associativity.
+
+At parameter `0`, interleavings are equivalent to isomorphisms
+(`Interleaving.zeroEquivIso`): an isomorphism followed by the unit at `0` is a
+`0`-interleaving, and a `0`-interleaving followed by the unit isomorphism is an isomorphism.
+
+## The interleaving distance
+
+`T.interleavingDist X Y : ℝ≥0∞` is the infimum of the parameters `ε : ℝ≥0` for which an
+`ε`-interleaving exists; the infimum of the empty set is `⊤`. It vanishes on isomorphic objects
+(`interleavingDist_eq_zero_of_iso`), is symmetric (`interleavingDist_comm`), satisfies the
+triangle inequality (`interleavingDist_triangle`, by `ENNReal.le_iInf₂_add_iInf₂`, which covers
+empty witness sets and infinite summands) and is invariant under isomorphisms of both arguments
+(`interleavingDist_congr`). It is `0` exactly when interleavings exist at every positive
+parameter (`interleavingDist_eq_zero_iff`); the infimum need not be attained, so zero distance
+does not give a `0`-interleaving or an isomorphism. No `EDist`, `PseudoEMetricSpace` or
+`MetricSpace` instance is installed.
+
 ## Scope
 
 Only strong flows are defined. Two weaker variants are excluded, because each fails a
@@ -61,5 +97,3 @@ about zero-parameter interleavings:
 - a noninvertible composition, as for the geometric product thickening, whose addition map at
   parameters `1, 1` is not an isomorphism at the one-point space
   (`TDA.Reeb.GeometricThickening.not_isIso_addNatTrans_app_one_one`).
-
-No metric-space structure is derived from a flow.
