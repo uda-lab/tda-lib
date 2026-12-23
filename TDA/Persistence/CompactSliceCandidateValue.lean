@@ -101,6 +101,7 @@ theorem compactSliceCandidateValue_eq_chartValue_of_mem_box
   apply Subtype.ext
   simp [compactSliceCandidateParameter, max_eq_right hx.1, min_eq_right hx.2.1]
 
+/-- Equal cokernel dimensions make the compact candidate evaluator continuous. -/
 theorem compactSliceCandidateValue_continuous
     (X : MatrixPresentation k (Fin 2 → ℝ) g r)
     (Y : MatrixPresentation k (Fin 2 → ℝ) g' r')

@@ -1857,7 +1857,8 @@ presentation comparison lemmas are `toPresentation_regrade_relationMap_square`,
 `presented_regrade_iso` and `ordinarySliceBarcode_eq_matrixRegradeBarcode`. The shift-map
 and stability declarations are `gradedFamily`, `gradedFamilyShiftMap`,
 `height₂_le_height₁_add`, `matrixGeneratorShiftMap`, `matrixRelationShiftMap`,
-`matrixRelationShiftSquare`, `matrixGeneratorShiftInterleaving`, `regrade_interleaving`,
+`matrixRelationShiftSquare`, `matrixGeneratorShiftInterleaving`,
+`matrixGeneratorShiftInterleaving_of_one_sided_bound`, `regrade_interleaving`,
 `regrade_continuity`, `monotone_regrade_continuity` and `regrading_continuity`.
 
 The normalized-line identities are `slopeIntercept_normalized`, `slopeIntercept_offset_zero`,

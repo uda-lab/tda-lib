@@ -10627,3 +10627,4 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.compactSliceCandidateRightApproachParameter_tendsto
 #print axioms TDA.Persistence.compactSliceCandidateValue_leftAxis_tendsto_approachLine
 #print axioms TDA.Persistence.compactSliceCandidateValue_rightAxis_tendsto_approachLine
+#print axioms TDA.Persistence.matrixGeneratorShiftInterleaving_of_one_sided_bound

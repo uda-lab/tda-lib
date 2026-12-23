@@ -8,6 +8,16 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- Compact slice candidates expose exact box, form and intersection membership characterizations,
+  explicit sequences approaching both chart axes, an unconditional candidate-maximum equation,
+  and the closed-chart `⊤` result for unequal essential counts. The radius nonnegativity and
+  positive shear-bound lemmas are public. For generator regrading, the additive
+  `matrixGeneratorShiftInterleaving_of_one_sided_bound` derives the reverse height bound and
+  the two-shift interleaving from one absolute bound while preserving the released two-sided
+  theorem. The active-cost examples apply one occurrence matching to two nonempty barcodes at
+  two points of a sign cell. The continuity fixtures have actual bottleneck values `1/2` and
+  `1`; the former shows that its radius-one bound is not attained.
+
 ## v0.7.0
 
 Published 2026-12-22. [Release notes](https://github.com/uda-lab/tda-lib/releases/tag/v0.7.0)

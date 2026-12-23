@@ -22,9 +22,11 @@ namespace TokenCostTerm
 
 variable (A : TokenDiagramData P F₁ E₁) (B : TokenDiagramData P F₂ E₂)
 
+/-- Token cost terms have classical decidable equality. -/
 noncomputable instance instDecidableEq : DecidableEq (TokenCostTerm A B) :=
   Classical.decEq _
 
+/-- Token cost terms form a finite type from the finite occurrence carriers. -/
 noncomputable instance instFintype : Fintype (TokenCostTerm A B) :=
   by
   classical
