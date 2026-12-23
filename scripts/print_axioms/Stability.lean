@@ -39,3 +39,7 @@ import TDA
 #print axioms TDA.Stability.Flow.ofTranslation_compIso_hom_app_app
 #print axioms TDA.Stability.Flow.ofTranslation_compIso_inv_app_app
 #print axioms TDA.Stability.Flow.ofTranslation_unit_app_app
+#print axioms TDA.Stability.Flow.eqIso_hom
+#print axioms TDA.Stability.Flow.eqIso_inv
+#print axioms TDA.Stability.Flow.toFunctor_obj
+#print axioms TDA.Stability.Flow.toFunctor_map
