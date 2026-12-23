@@ -2640,8 +2640,8 @@ states `cls X p v hv = 0 ↔ ∃ w, live (rel X) p w ∧ D X *ᵥ w = v`, `cls_e
 The fixtures in `TDA.Persistence.InterleavingComplexity.FiberExamples` use two generators born
 at `(0,0)` and the rows `(1,1)`, `(1,1)`, `(0,0)` born at `(1,0)`, `(1,0)`, `(0,0)`
 (`rel_fiberFixture`, `rel_fiberFixture_eq`, `rel_fiberFixture_le`, `fiberFixture_mulVec`; the
-unit columns `e j` and the grades `pt a b` are live and nonnegative by `e_live` and
-`pt_nonneg`). The two singleton classes differ at every `0 ≤ p` not above `(1,0)`
+unit column `e j` is live at every `p` with `0 ≤ p` by `e_live`, and `pt a b` is nonnegative
+when `0 ≤ a` and `0 ≤ b` by `pt_nonneg`). The two singleton classes differ at every `0 ≤ p` not above `(1,0)`
 (`singleton_classes_ne`), in particular at `(0,0)` and at `(0,1)`
 (`singleton_classes_ne_origin`, `singleton_classes_ne_incomparable`), and agree at `(1,0)`
 (`singleton_classes_eq_at_birth`, with `row0_live`). `duplicate_rows_cancel` and
