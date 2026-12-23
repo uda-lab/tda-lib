@@ -1,4 +1,4 @@
-import TDA.Persistence.LocallyFiniteDiagramBottleneck
+import TDA.Persistence.LocallyFiniteMatchingCostBounds
 import Mathlib.Topology.EMetricSpace.Defs
 
 /-!
@@ -18,35 +18,6 @@ open scoped ENNReal
 variable {D E F : LocallyFiniteDecoratedDiagram}
 
 local instance : DecidablePred (fun p : Prop => p) := fun _ => Classical.propDecidable _
-
-private theorem source_le_matchingCost
-    (M : OccurrenceMatching D.finiteOccurrences E.finiteOccurrences
-      D.essentialOccurrences E.essentialOccurrences) (i : D.finiteOccurrences) :
-    (match M.finite i with
-      | some j => finitePairCost (D.finitePoint i) (E.finitePoint j)
-      | none => diagonalCost (D.finitePoint i)) ≤ matchingCost M := by
-  exact (le_iSup (fun i => match M.finite i with
-    | some j => finitePairCost (D.finitePoint i) (E.finitePoint j)
-    | none => diagonalCost (D.finitePoint i)) i).trans (le_max_left _ _)
-
-private theorem target_le_matchingCost
-    (M : OccurrenceMatching D.finiteOccurrences E.finiteOccurrences
-      D.essentialOccurrences E.essentialOccurrences) (j : E.finiteOccurrences) :
-    (if ∃ i, M.finite i = some j then 0 else diagonalCost (E.finitePoint j)) ≤
-      matchingCost M := by
-  classical
-  exact (le_iSup (fun j => if ∃ i, M.finite i = some j then 0
-    else diagonalCost (E.finitePoint j)) j).trans
-      ((le_max_left _ _).trans (le_max_right _ _))
-
-private theorem essential_le_matchingCost
-    (M : OccurrenceMatching D.finiteOccurrences E.finiteOccurrences
-      D.essentialOccurrences E.essentialOccurrences) (b : D.essentialOccurrences) :
-    essentialPairCost (D.essentialBirth b) (E.essentialBirth (M.essential b)) ≤
-      matchingCost M := by
-  exact (le_iSup (fun b => essentialPairCost (D.essentialBirth b)
-    (E.essentialBirth (M.essential b))) b).trans
-      ((le_max_right _ _).trans (le_max_right _ _))
 
 /-- Uniform upper bounds on the source, target and essential terms bound the cost of the
 same occurrence matching. -/
@@ -142,10 +113,10 @@ private theorem matchingCost_reverse_le
         intro ⟨i, hi⟩
         have hc := hr.symm.trans ((reverseMatching_finite_some_iff M j i).mpr hi)
         cases hc
-      simpa [hr, hn] using target_le_matchingCost M j
+      simpa [hr, hn] using finiteTargetCost_le_matchingCost M j
     | some i =>
       have hi := (reverseMatching_finite_some_iff M j i).mp hr
-      simpa [hr, hi, finitePairCost_comm] using source_le_matchingCost M i
+      simpa [hr, hi, finitePairCost_comm] using finiteSourceCost_le_matchingCost M i
   · intro i
     by_cases hi : ∃ j, (reverseMatching M).finite j = some i
     · rw [if_pos hi]
@@ -154,10 +125,10 @@ private theorem matchingCost_reverse_le
         cases h : M.finite i with
         | none => rfl
         | some j => exact (hi ⟨j, (reverseMatching_finite_some_iff M j i).mpr h⟩).elim
-      simpa [hi, hm] using source_le_matchingCost M i
+      simpa [hi, hm] using finiteSourceCost_le_matchingCost M i
   · intro k
     simpa [reverseMatching, essentialPairCost_comm] using
-      essential_le_matchingCost M (M.essential.symm k)
+      essentialPairCost_le_matchingCost M (M.essential.symm k)
 
 /-- Reversing an occurrence matching preserves its cost, including unmatched
 finite occurrences and the essential boundary. -/
@@ -180,22 +151,22 @@ theorem matchingCost_compose_le
   · intro i
     cases hm : M.finite i with
     | none =>
-      have h := source_le_matchingCost M i
+      have h := finiteSourceCost_le_matchingCost M i
       simpa [OccurrenceMatching.compose, hm] using le_trans h (le_add_of_nonneg_right bot_le)
     | some j =>
       cases hn : N.finite j with
       | none =>
         have h₁ : finitePairCost (D.finitePoint i) (E.finitePoint j) ≤ matchingCost M := by
-          simpa [hm] using source_le_matchingCost M i
+          simpa [hm] using finiteSourceCost_le_matchingCost M i
         have h₂ : diagonalCost (E.finitePoint j) ≤ matchingCost N := by
-          simpa [hn] using source_le_matchingCost N j
+          simpa [hn] using finiteSourceCost_le_matchingCost N j
         have h := (diagonalCost_le_pair_add (D.finitePoint i) (E.finitePoint j)).trans (add_le_add h₁ h₂)
         simpa [OccurrenceMatching.compose, hm, hn] using h
       | some k =>
         have h₁ : finitePairCost (D.finitePoint i) (E.finitePoint j) ≤ matchingCost M := by
-          simpa [hm] using source_le_matchingCost M i
+          simpa [hm] using finiteSourceCost_le_matchingCost M i
         have h₂ : finitePairCost (E.finitePoint j) (F.finitePoint k) ≤ matchingCost N := by
-          simpa [hn] using source_le_matchingCost N j
+          simpa [hn] using finiteSourceCost_le_matchingCost N j
         have h := (finitePairCost_triangle (D.finitePoint i) (E.finitePoint j) (F.finitePoint k)).trans
           (add_le_add h₁ h₂)
         simpa [OccurrenceMatching.compose, hm, hn] using h
@@ -209,18 +180,18 @@ theorem matchingCost_compose_le
           apply hk
           exact ⟨i, by simp [OccurrenceMatching.compose, hi, hj]⟩
         have h₁ : diagonalCost (E.finitePoint j) ≤ matchingCost M := by
-          simpa [hm] using target_le_matchingCost M j
+          simpa [hm] using finiteTargetCost_le_matchingCost M j
         have h₂ : finitePairCost (E.finitePoint j) (F.finitePoint k) ≤ matchingCost N := by
-          simpa [hj] using source_le_matchingCost N j
+          simpa [hj] using finiteSourceCost_le_matchingCost N j
         have h := (diagonalCost_le_pair_add_rev (E.finitePoint j) (F.finitePoint k)).trans
           (add_le_add h₁ h₂)
         simpa [hk] using h
       · have h : diagonalCost (F.finitePoint k) ≤ matchingCost N := by
-          simpa [hn] using target_le_matchingCost N k
+          simpa [hn] using finiteTargetCost_le_matchingCost N k
         simpa [hk] using le_trans h (le_add_of_nonneg_left bot_le)
   · intro k
-    have h₁ := essential_le_matchingCost M k
-    have h₂ := essential_le_matchingCost N (M.essential k)
+    have h₁ := essentialPairCost_le_matchingCost M k
+    have h₂ := essentialPairCost_le_matchingCost N (M.essential k)
     exact (essentialPairCost_triangle (D.essentialBirth k) (E.essentialBirth (M.essential k))
       (F.essentialBirth (N.essential (M.essential k)))).trans (add_le_add h₁ h₂)
 

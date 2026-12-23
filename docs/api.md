@@ -4943,7 +4943,9 @@ nonempty `SupportInterval.module`s, `leftBounded_pfd_multiplicity_eq_card_family
 the canonical multiplicity at `(l, r)` with the `Nat.card` of family indices whose support is
 `Cut.support l r` and contains two strictly ordered points. The index type may be infinite;
 pointwise finite-dimensionality makes each selected cut-pair family finite, and the positive-width
-condition excludes singleton supports. `LocallyFiniteDecoratedDiagram.matchingCost_le_of_pointwise_bounds`
+condition excludes singleton supports. `familyModule_isLeftBounded` shows that such a family
+over a field, with every support contained in `[a, ∞)`, is left bounded.
+`LocallyFiniteDecoratedDiagram.matchingCost_le_of_pointwise_bounds`
 combines upper bounds on every source, target and essential term of one occurrence matching into
 an upper bound on that matching's cost.
 
@@ -11673,8 +11675,10 @@ the infinite death cut. `matchingDatum_of_occurrenceMatching` transfers the stri
 to all scalar indices, including zero-width singleton summands.
 `realInterleavingDistance_le_bottleneck_of_leftBounded_pfd` bounds the interleaving distance
 by the bottleneck distance of the canonical diagrams, including when the infimum is not
-attained or the matching type is empty. The pointwise cost projections are
-`LocallyFiniteDecoratedDiagram.finitePairCost_le_matchingCost`,
+attained or the matching type is empty. The source and target cost terms of one matching are
+bounded by its cost (`LocallyFiniteDecoratedDiagram.finiteSourceCost_le_matchingCost`,
+`LocallyFiniteDecoratedDiagram.finiteTargetCost_le_matchingCost`). The pointwise cost
+projections are `LocallyFiniteDecoratedDiagram.finitePairCost_le_matchingCost`,
 `LocallyFiniteDecoratedDiagram.unmatchedSourceDiagonal_le_matchingCost` and
 `LocallyFiniteDecoratedDiagram.unmatchedTargetDiagonal_le_matchingCost` and
 `LocallyFiniteDecoratedDiagram.essentialPairCost_le_matchingCost`.
