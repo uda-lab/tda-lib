@@ -142,3 +142,8 @@ import TDA
 #print axioms TDA.Stability.raySheafInterleavingDistance_triangle
 #print axioms TDA.Stability.orthantTranslation_zero_fixed
 #print axioms TDA.Stability.orthantTranslation_interleavingDistance_triangle
+
+#print axioms TDA.Sheaf.BandConvolution.bandOpFlow
+#print axioms TDA.Sheaf.BandConvolution.bandOpFlow_unit
+#print axioms TDA.Sheaf.BandConvolution.bandWitnessEquiv
+#print axioms TDA.Sheaf.BandConvolution.distance_eq_bandOpFlow

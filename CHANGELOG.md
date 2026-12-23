@@ -23,6 +23,15 @@ cross-version compatibility promise.
   `TreeAt` (`treeAt_zero_iff`, `treeAt_symm`, `treeAt_trans`) and a pointwise radius-one
   interleaving of distinct trees.
 
+- Rooted complexes and lifted peeling orders: `TDA.Persistence.Morse.Optimal.rooted` adds a
+  root, all singletons and a spoke from each old label to a relabelled `FiniteComplex`, with
+  `mem_rooted_faces`, `rootedTriEquiv`, `rootedTriEquiv_apply_val`, `subset_rootedTriEquiv_iff`,
+  `rooted_card_le` and `card_rooted_vertices`. `Peel`, `Peel.chosen_injective` and `skipped`
+  describe peeling orders of the triangles, and `lift_peel` lifts one to an acyclic matching of
+  the rooted complex with `pairs + skipped = n + #triangles`. Public examples are
+  `rooted_emptyC_faces`, `rooted_emptyC_vertices`, `emptyPeel_lift`, `trianglePeel_lift`,
+  `twoTri_no_shared_choice`, `rooted_twoTri_label_four`, `rooted_twoTri_triangles`,
+  `twoPeel_skipped`, `twoPeel_lift` and `simplexPeel_lift`.
 - Rational common-grid Reeb layers: `Complexity.Grid` stores strictly increasing rational
   heights, `Complexity.Layers` stores finite vertex and arc labels with endpoint maps, and
   `Grid.real` and `Layers.data` construct the corresponding real critical values and finite
@@ -39,6 +48,14 @@ cross-version compatibility promise.
   `TDA.Reeb.Complexity.Examples.parallel_not_iso_single`, and
   `TDA.Reeb.Complexity.Examples.parallel_not_reebAt_single`.
 
+- Pair counts of acyclic matchings on finite complexes: `TDA.Persistence.Morse.Optimal` defines
+  `FaceOf`, `Rel`, `pairs`, `lowerCount`, `missed` and `reaches`, with `pairs_eq_lowerCount`,
+  `lowerCount_one_add_missed`, `lowerCount_zero_add_one_le` and `critical_add_two_mul_pairs`.
+  Public examples are `emptyZero_reaches_iff`, `emptyTwo_reaches_iff`, `emptyTwo_card_vertices`,
+  `point_reaches_zero`, `point_not_reaches_one`, `segment_reaches_one`,
+  `segment_not_reaches_two`, `triangle_reaches_three`, `triangle_not_reaches_four`,
+  `triangle_empty_missed`, `loop_reaches_two` and `loop_not_reaches_three`, on the fixture
+  complexes `emptyZero`, `emptyTwo`, `point`, `segment`, `triangle` and `loop`.
 - Fixed-zero space translations on sheaves induce strong flows
   (`TDA.Sheaf.SpaceTranslation.toFlow`);
   `TDA.Sheaf.SpaceTranslation.interleavingEquiv` identifies the witnesses, and
@@ -50,6 +67,12 @@ cross-version compatibility promise.
   `TDA.Stability.orthantTranslation_zero_fixed`,
   `TDA.Stability.orthantTranslation_interleavingDistance_triangle`) state the normalization
   and triangle laws. A Sierpiński fixture checks a translation that does not satisfy it.
+
+- Real-band convolution gives `TDA.Sheaf.BandConvolution.bandOpFlow` on the opposite
+  bounded-below derived category of sheaves of modules on the real line.
+  `bandOpFlow_unit` identifies its unit with the opposite augmentation,
+  `bandWitnessEquiv` identifies the witnesses at each radius, and
+  `distance_eq_bandOpFlow` identifies the extended distances.
 
 - Sparse patch coordinates: `TDA.Simplicial.Patch.Ports` stores each column as a list of row
   indices, retaining repeated positions. `columnStart`, `code` and its `code_injective`,
@@ -67,6 +90,16 @@ cross-version compatibility promise.
   `ValidAt.swap` complete the interface. Public examples are
   `asymCert_equations`, `asym_two_validAt`, `asym_three_not_validAt`,
   `asymRaw_negative_rejected`, `asymRaw_two_accepted`, `empty_validAt` and `single_validAt`.
+- Fibers as supported columns: `TDA.Persistence.InterleavingComplexity.Fiber` adds `P`,
+  `live`, `pack`, `packRel` and `cls` for validated presentations, with `live.mono`,
+  `live.add`, `pack_apply`, `packRel_apply`, `pack_injective`, `live_val`, `live_val_rel`,
+  `eq_pack`, `eq_packRel`, `structureMap_pack`, `structureMap_packRel`, `live_mulVec`,
+  `relationMap_generator`, `relationMap_packRel`, `cls_zero_iff`, `cls_eq_iff` and
+  `cls_surjective`. Public examples are `e_live`, `pt_nonneg`, `rel_fiberFixture`,
+  `rel_fiberFixture_eq`, `rel_fiberFixture_le`, `fiberFixture_mulVec`, `singleton_classes_ne`,
+  `singleton_classes_ne_origin`, `singleton_classes_ne_incomparable`, `row0_live`,
+  `singleton_classes_eq_at_birth`, `dup_live`, `duplicate_rows_cancel`, `zeroRow_live`,
+  `zero_row_image`, `empty_free_fibers`, `empty_fiber` and `emptyInput_fiber`.
 - Minimum support in a fixed binary homology class: `TDA.Simplicial.Localization` defines
   `EdgeOf`, `Chain1`, `Cycle1`, the weighted support `cost` and the closed-threshold predicate
   `attainable` over `ZMod 2` on a `FiniteComplex`, with `attainable_iff_quotient`,

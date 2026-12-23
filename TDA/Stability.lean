@@ -13,3 +13,5 @@ import TDA.Stability.FlowCoordinateModule
 import TDA.Stability.FlowSpaceTranslation
 import TDA.Stability.FlowSpaceTranslationRay
 import TDA.Stability.FlowSpaceTranslationOrthant
+import TDA.Stability.FlowBandOpposite
+import TDA.Stability.FlowBandOppositeDistance

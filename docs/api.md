@@ -204,7 +204,7 @@ argument. The client fixtures `singleEdge_component_follower_fixture`,
 | `TDA.Sheaf` / `TDA.Sheaf.BaseChangeRestriction` | `derivedCounit_comp_app`, `derivedUnit_comp_app_counit`, `derivedUnit_comp_app_pullbackPlusCompIso_inv`, `corrRestr_counit`, `corrRestr_app_comp_map`, `pullbackPlusCompIso_transport`, `eqToHom_comp_transport`, `pullbackPlusCompIso_hom_app_eqToHom`, `pullbackPlusCompIso_inv_app_eqToHom`, `corrRestr_eq_of_eq`, `corrUnitIso`, `pullbackPlus_map_corrUnitIso_inv_app_counit`, `pullbackPlus_map_corrUnitIso_inv_app_transport`, `transportCounit`, `transportCounit_app`, `whiskerRight_corrUnitIso_inv_transportCounit`, `corrUnitIso_inv_corrRestr`, `whiskerLeft_derivedUnit_transportCounit`, `corrUnitIso_corrRestr_transportCounit` | Sheaves of `k`-modules over a ring `k : Type` on spaces in `TopCat.{0}`; `corrUnitIso` for maps `u = v` whose derived unit `𝟭 ⟶ v⁻¹ ⋙ Rv_*` is invertible; derived categories as instance arguments. See [Units, counits and restrictions of correspondences](#units-counits-and-restrictions-of-correspondences). |
 | `TDA.Sheaf` / `TDA.Sheaf.ClientExamples` | `isOpen_of_isOpen_generateFrom_orthant`, `isOpen_generateFrom_orthant`, `inferInstance_eq_generateFrom`; `ephemeral_orthantBasis_iff_two`, `isZero_orthantQ_iff_two`, `isZero_orthantQ_iff_structureMap`; `q2`, `q2_strictMono`, `Jc`, `Jco`, `stratum_q2_three`, `intervalSet_q2_Jc`, `half_mem_intervalSet_q2_Jc`, `two_notMem_intervalSet_q2_Jc`, `finrank_stalk_Jc_half_of_mem`, `finrank_stalk_Jc_two_of_notMem`, `decidableMemJc`, `finrank_stalk_Jc_half`, `finrank_stalk_Jc_two`, `finrank_stalk_extension_interval_isTrue`, `finrank_stalk_extension_interval_classical`, `barcode_sections_extension_Jc`, `barcode_sections_barcodeSheaf_Jc_Jco`, `isConstructible_Jc`, `gradedBarcode_singleFunctor_Jc`, `ext_representable_extension_Jc`; `isIso_baseChange_id_realLine`, `realLine_eq`, `isGE_isLE_T_one`, `TCompOneOne` | Fixtures written as a client writes them: public declarations and library instances, decidability supplied explicitly; the only local instances are `HasDerivedCategory.standard`, `hasExt_sheaf_realLine` and `hasExt_diagram`. See [Sheaf statements as a client writes them](#sheaf-statements-as-a-client-writes-them). |
 | `TDA.Sheaf` / `TDA.Sheaf.BandCompositionUnit` | `BandConvolution.pr₁₂_q_add_zero`, `TCompCounitNT`, `TCompCounitNT_app`, `TCompCounitNT_eq`, `whiskerRight_T0Iso_inv_TCompCounitNT`, `TComp_hom_TCompRestr`, `whiskerRight_T0Iso_inv_TComp_hom`, `TCompOfEq_zero_left_hom`, `whiskerLeft_T0Iso_inv_TComp_hom`, `TCompOfEq_zero_right_hom`, `restr_eqToHom`, `hcomp_aug_TComp_hom`; `compIsoB_TCompOfEq_zero_left_hom`, `compIsoB_TCompOfEq_zero_right_hom` | `0 ≤ a`, `0 ≤ b` for the composition isomorphism, `c ≤ d` and `c = c'` for `restr_eqToHom`; `k : Type` a ring; derived category structures on `ℝ`, every `D a`, every `Z a b`, `pt` and every `[u, v]` as instance arguments. See [Unit laws of the composition isomorphism](#unit-laws-of-the-composition-isomorphism). |
-| `TDA.Stability` / `TDA.Stability.Flow` | `TDA.Stability.Flow` (strong flow: endofunctors `obj`, order maps `le`, `zeroIso`, `compIso` and coherence laws), `Flow.eqIso`, `Flow.unit`, `unit_zero`, `unit_comp_le`, the composition naturality and whiskered-unit laws, `Flow.toFunctor`; `TDA.Stability.Translation` and `Flow.ofTranslation` with its component lemmas; `Flow.IsInterleaving`, `Flow.Interleaving` with `symm`, `refl`, `mono`, `trans`, `congr`, `ofIso`, `toIso` and `zeroEquivIso`; `Flow.interleavingDist` with `interleavingDist_comm`, `interleavingDist_triangle`, `interleavingDist_congr`, `interleavingDist_eq_top_iff` and `interleavingDist_eq_zero_iff` ([strong flows](math/stability-flow.md)) | Any category `C` and parameters in `ℝ≥0`; the unit and the composition are isomorphisms. `ofTranslation τ D` is a flow on `P ⥤ D` for a translation `τ` of a preorder `P` and any category `D`. The distance takes values in `ℝ≥0∞` and need not be attained; no metric instance. The library modules of the area import no `TDA` module outside the area. |
+| `TDA.Stability` / `TDA.Stability.Flow` | `TDA.Stability.Flow` (strong flow: endofunctors `obj`, order maps `le`, `zeroIso`, `compIso` and coherence laws), `Flow.eqIso`, `Flow.unit`, `unit_zero`, `unit_comp_le`, the composition naturality and whiskered-unit laws, `Flow.toFunctor`; `TDA.Stability.Translation` and `Flow.ofTranslation` with its component lemmas; `Flow.IsInterleaving`, `Flow.Interleaving` with `symm`, `refl`, `mono`, `trans`, `congr`, `ofIso`, `toIso` and `zeroEquivIso`; `Flow.interleavingDist` with `interleavingDist_comm`, `interleavingDist_triangle`, `interleavingDist_congr`, `interleavingDist_eq_top_iff` and `interleavingDist_eq_zero_iff` ([strong flows](math/stability-flow.md)) | Any category `C` and parameters in `ℝ≥0`; the unit and the composition are isomorphisms. `ofTranslation τ D` is a flow on `P ⥤ D` for a translation `τ` of a preorder `P` and any category `D`. The distance takes values in `ℝ≥0∞` and need not be attained; no metric instance. The flow structure imports only Mathlib. |
 
 [sheaf-alexandrov]: #alexandrov-sheaves-of-persistence-modules
 [real-shifts]: #real-alexandrov-shifts
@@ -252,6 +252,14 @@ The ray and orthant translations satisfy `h0` by `rayTranslation_zero_fixed` and
 `orthantTranslation_interleavingDistance_triangle`. The fixture
 `TDA.Stability.Examples.nonNormalizedSierpinskiTranslation` has a zero preimage map that fails
 `h0` at `{True}`.
+
+`TDA.Sheaf.BandConvolution.bandOpFlow k` is the strong flow on the opposite bounded-below
+derived category of sheaves of `k`-modules on the real line. Its endofunctors and order maps
+are the opposites of the band functors and restrictions. `bandOpFlow_unit` identifies the
+unit with the opposite augmentation. `bandWitnessEquiv` sends a band witness to the
+interleaving given by its opposite maps in reverse order at the same radius.
+`distance_eq_bandOpFlow` identifies the extended band distance with the interleaving
+distance of the opposite flow.
 
 `Flow.Compatible T T' Φ` equips a functor with same-parameter natural transformations
 `T.obj a ⋙ Φ ⟶ Φ ⋙ T'.obj a`, compatible with order, unit and composition. The comparison need
@@ -2620,6 +2628,35 @@ shows that `validate` rejects the same row born at `(-1,-1)`, and `asymRaw_two_a
 returns the fixture born at `(2,2)`. `empty_validAt` covers two empty presentations at every
 shift and `single_validAt` a one-occurrence self-certificate at shift `0`.
 
+### Fibers of validated presentations as supported columns
+
+Import `TDA.Persistence.InterleavingComplexity.Fiber`. For a validated presentation `X`,
+`P X` is `X.toMatrixPresentation.toPresentation`. A column `v : α → F` is `live b p v` when
+every nonzero entry `v i` has `b i ≤ p` (`live.mono`, `live.add`). `pack X p v hv` and
+`packRel X p w hw` are the vectors of the free generator and relation fibers at `p` with these
+columns (`pack_apply`, `packRel_apply`, `pack_injective`); `eq_pack` and `eq_packRel` show that
+every fiber vector is such a pack, with live columns by `live_val` and `live_val_rel`, and
+`structureMap_pack` and `structureMap_packRel` keep the column along `p ≤ q`.
+`relationMap_generator` sends an available relation generator to its coefficient row,
+`live_mulVec` keeps liveness under `D X *ᵥ ·`, and `relationMap_packRel` identifies the
+relation map on `packRel X p w hw` with `pack X p (D X *ᵥ w) (live_mulVec w hw)`. The class
+`cls X p v hv : X.presentedModule.obj p` is the cover image of `pack X p v hv`. `cls_zero_iff`
+states `cls X p v hv = 0 ↔ ∃ w, live (rel X) p w ∧ D X *ᵥ w = v`, `cls_eq_iff` the same for
+`v + u` and equality of two classes, and `cls_surjective` that every element of
+`X.presentedModule.obj p` is a class.
+
+The fixtures in `TDA.Persistence.InterleavingComplexity.FiberExamples` use two generators born
+at `(0,0)` and the rows `(1,1)`, `(1,1)`, `(0,0)` born at `(1,0)`, `(1,0)`, `(0,0)`
+(`rel_fiberFixture`, `rel_fiberFixture_eq`, `rel_fiberFixture_le`, `fiberFixture_mulVec`; the
+unit column `e j` is live at every `p` with `0 ≤ p` by `e_live`, and `pt a b` is nonnegative
+when `0 ≤ a` and `0 ≤ b` by `pt_nonneg`). The two singleton classes differ at every `0 ≤ p` not above `(1,0)`
+(`singleton_classes_ne`), in particular at `(0,0)` and at `(0,1)`
+(`singleton_classes_ne_origin`, `singleton_classes_ne_incomparable`), and agree at `(1,0)`
+(`singleton_classes_eq_at_birth`, with `row0_live`). `duplicate_rows_cancel` and
+`zero_row_image` (with `dup_live` and `zeroRow_live`) give zero relation images. At `(-1,0)` both
+free fibers are zero (`empty_free_fibers`) and so is the presented fiber (`empty_fiber`);
+`emptyInput_fiber` shows that every fiber of the input without generators or relations is zero.
+
 ### Finite presentations of categorical colimits
 
 `GradedFree.FinitelyPresented` remains the existence of a finite graded-free
@@ -4369,6 +4406,46 @@ or runtime bound is claimed.
 `TDA.Persistence.Morse.FiniteInputMatchingGenerationExamples` (imported by
 `TDA.Persistence.Examples`) evaluates the pass on the checker inputs; see
 [generating a matching greedily](math/discrete-morse-matchings.md#generating-a-matching-greedily).
+
+`TDA.Persistence.Morse.Optimal.Count` (imported by `TDA.Persistence`, namespace
+`TDA.Persistence.Morse.Optimal`) counts the pairs of a relation `R : Rel C` on the faces
+`FaceOf C` of a `C : FiniteComplex n`. `pairs C R` is the number of related pairs,
+`lowerCount C R d` the number whose lower face has `d + 1` vertices, and `missed C R` the number
+of triangles of `C` that are not the upper face of a pair; all three are `Nat.card` of finite
+subtypes. `reaches C b` states that some acyclic matching on `C` has at least `b` pairs. For a
+matching, `pairs_eq_lowerCount` splits the pairs into vertex–edge and edge–triangle pairs when
+every face has at most three vertices, `lowerCount_one_add_missed` shows that the edge–triangle
+pairs and the missed triangles together number the triangles, and
+`critical_add_two_mul_pairs` adds the faces in no pair to twice the pair count to get the face
+count. For an acyclic matching and a complex with a supported vertex,
+`lowerCount_zero_add_one_le` leaves at least one supported vertex out of every vertex–edge pair.
+`TDA.Persistence.Morse.Optimal.CountExamples` (imported by
+`TDA.Persistence.Examples`) treats the empty complexes `emptyZero` and `emptyTwo`
+(`emptyZero_reaches_iff`, `emptyTwo_reaches_iff`, `emptyTwo_card_vertices`), the isolated
+vertex `point` (`point_reaches_zero`, `point_not_reaches_one`), the `segment`
+(`segment_reaches_one`, `segment_not_reaches_two`), the filled `triangle`
+(`triangle_reaches_three`, `triangle_not_reaches_four`, `triangle_empty_missed`) and the
+three-edge `loop` (`loop_reaches_two`, `loop_not_reaches_three`).
+
+`TDA.Persistence.Morse.Optimal.Spokes` (imported by `TDA.Persistence`, same namespace) roots a
+finite complex. For `C : FiniteComplex n`, `rooted C : FiniteComplex (n + 1)` consists of the
+faces of `C` relabelled along `Fin.castSucc`, a singleton for every label of `Fin (n + 1)`, and
+the spokes `{Fin.castSucc i, Fin.last n}` for `i : Fin n` (`mem_rooted_faces`).
+`rootedTriEquiv C : Face C.toPre 2 ≃ Face (rooted C).toPre 2` relabels the triangles
+(`rootedTriEquiv_apply_val`); by `subset_rootedTriEquiv_iff` the edges of `rooted C` inside a
+relabelled triangle are exactly the relabelled edges of the old triangle; `rooted_card_le` bounds
+the faces of `rooted C` by three vertices when the faces of `C` have that bound;
+`card_rooted_vertices` gives `n + 1` vertices. A `Peel C` assigns each triangle a `time`
+and possibly a `chosen` edge inside it, such that every other triangle containing a chosen edge
+has an earlier time (`Peel.chosen_injective`: no edge is chosen twice); `skipped p` counts the
+triangles with no chosen edge. `lift_peel p` states that some acyclic matching `R` of
+`rooted C` has `pairs (rooted C) R + skipped p = n + Nat.card (Face C.toPre 2)`.
+`TDA.Persistence.Morse.Optimal.SpokesExamples` (imported by `TDA.Persistence.Examples`) roots
+the empty complex (`rooted_emptyC_faces`, `rooted_emptyC_vertices`, `emptyPeel_lift`), lifts the
+filled triangle with a chosen edge to four pairs (`trianglePeel_lift`), and treats two triangles
+sharing an edge on `Fin 5` (`twoTri_no_shared_choice`, `rooted_twoTri_label_four`,
+`rooted_twoTri_triangles`, `twoPeel_skipped`, `twoPeel_lift`), and the full simplex on `Fin 5`
+with every triangle skipped (`simplexPeel_lift`).
 
 ## Unit cancellation of filtered based complexes
 
