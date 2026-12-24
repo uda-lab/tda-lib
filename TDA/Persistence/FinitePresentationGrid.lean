@@ -1,7 +1,7 @@
 import TDA.Persistence.FinitePresentation
 import TDA.Persistence.RealCoordinates
 import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Kernels
-import Mathlib.Data.Real.Basic
+import Mathlib.Basic.Real.Basic
 import Mathlib.Data.Set.Finite.Basic
 
 /-!

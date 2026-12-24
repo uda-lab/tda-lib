@@ -1,6 +1,8 @@
 -- Reeb examples and acceptance fixtures, included by the comprehensive TDA root.
 import TDA.Reeb.Complexity.LayersExamples
 import TDA.Reeb.Complexity.FlagsExamples
+
+import TDA.Reeb.Complexity.MergeExamples
 import TDA.Reeb.ComponentsCoverExamples
 import TDA.Reeb.ComponentsExamples
 import TDA.Reeb.ComponentsGluingExamples
@@ -69,3 +71,4 @@ import TDA.Reeb.HeightMapPairFromGeometricInterleavingEndpointExamples
 import TDA.Reeb.HeightMapPairFromGeometricInterleavingParallelExamples
 import TDA.Reeb.HeightMapPairFromGeometricInterleavingComponentExamples
 import TDA.Reeb.FiniteReebComponentFollowerExamples
+import TDA.Reeb.ConstructibleHeightExamples

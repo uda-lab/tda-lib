@@ -24,6 +24,62 @@ cross-version compatibility promise.
   `path_edge_count`, `triangle_edge_count`, `path_sizes`, `triangle_sizes`,
   `path_repeated_low_endpoint` and `path_not_iso_triangle`.
 
+- Constructible heights on carriers in any universe: `RGraph.IsConstructibleHeight f` for
+  `f : C(X, ℝ)` with `X : Type u`, with the data `RGraph.HeightPresentation`,
+  `isConstructibleHeight_iff_nonempty`, `IsConstructibleHeight.presentation` and, for `X : Type`,
+  `isConstructibleHeight_iff`; constructible heights `isConstructibleHeight_height`,
+  `IsConstructibleHeight.ulift` and `isConstructibleHeight_of_isEmpty`. The universe-`0` Reeb graph
+  `RGraph.reebGraphOfHeight` with `reebQuotientHomeomorphReebGraphOfHeight`,
+  `height_reebQuotientHomeomorphReebGraphOfHeight`, `isoOfHomeomorph`,
+  `reebGraphOfHeightIsoOfHomeomorph` and, for `X : Type`, `reebGraphOfHeightIso`, built from
+  `HeightPresentation.data`, `graph`, `graphHomeomorph`, `height_graphHomeomorph`,
+  `quotientHomeomorph`, `height_quotientHomeomorph` and `intervalComponentsIso`.
+  `RGraph.constructibleHeightDistance` for carriers in any two universes, with
+  `constructibleHeightDistance_congr`,
+  `constructibleHeightDistance_eq_constructibleInterleavingDistance`,
+  `constructibleHeightDistance_eq_interleavingDistance` and `constructibleHeightDistance_le_edist`.
+  Supporting declarations: `FiniteReebData.shrink`, `shrinkHomeomorph` and
+  `height_shrinkHomeomorph`; `CylinderPresentation.realizationHomeomorph`,
+  `height_realizationHomeomorph`, `ulift`, `uliftHomeomorph` and `height_uliftHomeomorph`;
+  `ReebQuotient.mapHomeomorph`, `mapHomeomorph_mk` and `height_mapHomeomorph`;
+  `Interleaving.whiskerRight`, `Interleaving.ofFullyFaithful`,
+  `interleavingDistance_comp_of_fullyFaithful`, `interleavingDistance_comp_uliftFunctor`,
+  `intervalComponentsIsoOfHomeomorph` and `intervalComponentsULiftIsoOfHomeomorph`. Graph-PL
+  heights on `V : Type u` with `[Finite V]`: `GraphPL.isConstructibleHeight_plHeight`,
+  `GraphPL.constructibleHeightDistance_plHeight_le` (vertex budget `|h v - g v| ≤ ε`),
+  `GraphPL.constructibleHeightDistance_plHeight_le_edist`, and for `V : Type`
+  `GraphPL.reebGraphOfHeightPlHeightIso` and `GraphPL.constructibleHeightDistance_plHeight`.
+  Public examples in `TDA.Reeb.Examples.ConstructibleHeight` are `parallelHeight`,
+  `singleHeight`, `parallelHeightUp`, `isConstructibleHeight_parallel`,
+  `isConstructibleHeight_single`, `isConstructibleHeight_parallelUp`,
+  `constructibleHeightDistance_parallel_single`, `constructibleHeightDistance_parallelUp_single`
+  and `constructibleHeightDistance_empty`, and in
+  `TDA.Mapper.GraphPLConstructibleHeightExamples` are `pathUp`, `lowHeights`, `highHeights`,
+  `pathUp_le_one` and `pathUp_le_edist`.
+- Finite merge trees on a rational grid: `Complexity.Merge` stores label counts per level, the
+  maps one level up and a single top label, with `Merge.layers` as layer data. `width`, `hop` and
+  `advance` (with `advance_refl`, `advance_of_eq`, `advance_hop`, `advance_trans`,
+  `advance_succ`) describe the label maps between stages; `stage` counts the grid heights `x`
+  with `x < t` for `Cut.strict` and `x ≤ t` for `Cut.closed` (`stage_val`, `stage_strict_val`,
+  `stage_closed_val`, `stage_mono`), and `tree` is the set-valued functor on `ℝ` (`tree_obj`,
+  `tree_map`, `tree_map_cast`). `SetInterleaving` is the interleaving over the strong flow
+  `setFlow` of real translation on `ℝ ⥤ Type`, with fibre components `toFun`, `invFun`, the
+  pointwise equations `toFun_naturality`, `invFun_naturality`, `invFun_toFun`, `toFun_invFun`,
+  the constructor `ofPointwise` (`ofPointwise_toFun`, `ofPointwise_invFun`), and `TreeAt` for
+  trees. Fixtures in `TDA.Reeb.Complexity.Examples` cover a single point, an empty first level,
+  two branches merging at a level, a composite of two hops, the zero radius, the flow laws on
+  `TreeAt` (`treeAt_zero_iff`, `treeAt_symm`, `treeAt_trans`) and a pointwise radius-one
+  interleaving of distinct trees.
+
+- Rooted complexes and lifted peeling orders: `TDA.Persistence.Morse.Optimal.rooted` adds a
+  root, all singletons and a spoke from each old label to a relabelled `FiniteComplex`, with
+  `mem_rooted_faces`, `rootedTriEquiv`, `rootedTriEquiv_apply_val`, `subset_rootedTriEquiv_iff`,
+  `rooted_card_le` and `card_rooted_vertices`. `Peel`, `Peel.chosen_injective` and `skipped`
+  describe peeling orders of the triangles, and `lift_peel` lifts one to an acyclic matching of
+  the rooted complex with `pairs + skipped = n + #triangles`. Public examples are
+  `rooted_emptyC_faces`, `rooted_emptyC_vertices`, `emptyPeel_lift`, `trianglePeel_lift`,
+  `twoTri_no_shared_choice`, `rooted_twoTri_label_four`, `rooted_twoTri_triangles`,
+  `twoPeel_skipped`, `twoPeel_lift` and `simplexPeel_lift`.
 - Rational common-grid Reeb layers: `Complexity.Grid` stores strictly increasing rational
   heights, `Complexity.Layers` stores finite vertex and arc labels with endpoint maps, and
   `Grid.real` and `Layers.data` construct the corresponding real critical values and finite
@@ -40,6 +96,14 @@ cross-version compatibility promise.
   `TDA.Reeb.Complexity.Examples.parallel_not_iso_single`, and
   `TDA.Reeb.Complexity.Examples.parallel_not_reebAt_single`.
 
+- Pair counts of acyclic matchings on finite complexes: `TDA.Persistence.Morse.Optimal` defines
+  `FaceOf`, `Rel`, `pairs`, `lowerCount`, `missed` and `reaches`, with `pairs_eq_lowerCount`,
+  `lowerCount_one_add_missed`, `lowerCount_zero_add_one_le` and `critical_add_two_mul_pairs`.
+  Public examples are `emptyZero_reaches_iff`, `emptyTwo_reaches_iff`, `emptyTwo_card_vertices`,
+  `point_reaches_zero`, `point_not_reaches_one`, `segment_reaches_one`,
+  `segment_not_reaches_two`, `triangle_reaches_three`, `triangle_not_reaches_four`,
+  `triangle_empty_missed`, `loop_reaches_two` and `loop_not_reaches_three`, on the fixture
+  complexes `emptyZero`, `emptyTwo`, `point`, `segment`, `triangle` and `loop`.
 - Fixed-zero space translations on sheaves induce strong flows
   (`TDA.Sheaf.SpaceTranslation.toFlow`);
   `TDA.Sheaf.SpaceTranslation.interleavingEquiv` identifies the witnesses, and
@@ -51,6 +115,12 @@ cross-version compatibility promise.
   `TDA.Stability.orthantTranslation_zero_fixed`,
   `TDA.Stability.orthantTranslation_interleavingDistance_triangle`) state the normalization
   and triangle laws. A Sierpiński fixture checks a translation that does not satisfy it.
+
+- Real-band convolution gives `TDA.Sheaf.BandConvolution.bandOpFlow` on the opposite
+  bounded-below derived category of sheaves of modules on the real line.
+  `bandOpFlow_unit` identifies its unit with the opposite augmentation,
+  `bandWitnessEquiv` identifies the witnesses at each radius, and
+  `distance_eq_bandOpFlow` identifies the extended distances.
 
 - Sparse patch coordinates: `TDA.Simplicial.Patch.Ports` stores each column as a list of row
   indices, retaining repeated positions. `columnStart`, `code` and its `code_injective`,
@@ -68,6 +138,27 @@ cross-version compatibility promise.
   `ValidAt.swap` complete the interface. Public examples are
   `asymCert_equations`, `asym_two_validAt`, `asym_three_not_validAt`,
   `asymRaw_negative_rejected`, `asymRaw_two_accepted`, `empty_validAt` and `single_validAt`.
+- Fibers as supported columns: `TDA.Persistence.InterleavingComplexity.Fiber` adds `P`,
+  `live`, `pack`, `packRel` and `cls` for validated presentations, with `live.mono`,
+  `live.add`, `pack_apply`, `packRel_apply`, `pack_injective`, `live_val`, `live_val_rel`,
+  `eq_pack`, `eq_packRel`, `structureMap_pack`, `structureMap_packRel`, `live_mulVec`,
+  `relationMap_generator`, `relationMap_packRel`, `cls_zero_iff`, `cls_eq_iff` and
+  `cls_surjective`. Public examples are `e_live`, `pt_nonneg`, `rel_fiberFixture`,
+  `rel_fiberFixture_eq`, `rel_fiberFixture_le`, `fiberFixture_mulVec`, `singleton_classes_ne`,
+  `singleton_classes_ne_origin`, `singleton_classes_ne_incomparable`, `row0_live`,
+  `singleton_classes_eq_at_birth`, `dup_live`, `duplicate_rows_cancel`, `zeroRow_live`,
+  `zero_row_image`, `empty_free_fibers`, `empty_fiber` and `emptyInput_fiber`.
+- Shifted morphisms as supported lifts: `TDA.Persistence.InterleavingComplexity.MapLift` adds
+  `MapAt`, `Respects`, `Represents` and `colMap`, with `lift_map`, `descend_map`,
+  `represents_zeroIso_inv`, `live_mulVec_of_fits`, `live.smul`, `live_single`, `cls_congr`,
+  `cls_add`, `cls_smul`, `cls_structureMap`, `birth_eq_pack`, `birth_eq_packRel`,
+  `colMap_app_pack` and `represents_of_cover_comp`. Public examples are `liftSource_D`,
+  `liftTarget_D`, `lift_late_relation_rejected`, `lift_timely_relation_accepted`,
+  `lift_timely_descends`, `identity_at_zero`, `glued_mulVec`, `unitFirst_respects`,
+  `unit_columns_same_map` and `empty_descends`.
+- Rectangular inverse completion: `TDA.Persistence.InterleavingComplexity.complete_corner`
+  extends F₂ matrices `L` and `R` with `L * R = 1` to mutually inverse square matrices
+  `A` and `B`, preserving `L` as the first rows of `A` and `R` as the first columns of `B`.
 - Minimum support in a fixed binary homology class: `TDA.Simplicial.Localization` defines
   `EdgeOf`, `Chain1`, `Cycle1`, the weighted support `cost` and the closed-threshold predicate
   `attainable` over `ZMod 2` on a `FiniteComplex`, with `attainable_iff_quotient`,

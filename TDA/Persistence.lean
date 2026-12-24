@@ -56,6 +56,8 @@ import TDA.Persistence.FinitePresentation
 import TDA.Persistence.MatrixPresentation
 import TDA.Persistence.RationalPresentationInput
 import TDA.Persistence.InterleavingComplexity.Certificate
+import TDA.Persistence.InterleavingComplexity.Fiber
+import TDA.Persistence.InterleavingComplexity.MapLift
 import TDA.Persistence.RationalPresentationPermutation
 import TDA.Persistence.MatrixPresentationLabelRegrade
 import TDA.Persistence.MatrixPresentationBarcode
@@ -638,3 +640,6 @@ import TDA.Persistence.RationalSlicePolynomialFamily
 import TDA.Persistence.SimplicialOrderFree
 import TDA.Persistence.SublevelDiagramLinearOrder
 import TDA.Persistence.LogScaleDiagramOrderFree
+import TDA.Persistence.Morse.Optimal.Count
+import TDA.Persistence.Morse.Optimal.Spokes
+import TDA.Persistence.InterleavingComplexity.Completion

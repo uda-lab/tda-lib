@@ -1,5 +1,5 @@
 import TDA.Persistence.RealCoordinates
-import Mathlib.Data.NNReal.Basic
+import Mathlib.Basic.NNReal.Basic
 
 /-!
 # Diagonal shifts of real-coordinate persistence modules
