@@ -1265,3 +1265,6 @@ import TDA
 #print axioms TDA.Filtration.FilterFunction.toSupport
 #print axioms TDA.Filtration.FilterFunction.toSupport_value
 #print axioms TDA.Filtration.FilterFunction.toSupport_mem_sublevel_iff
+#print axioms TDA.Filtration.SparseRips.OrderFreeUniverseExamples.TriPtOne
+#print axioms TDA.Filtration.SparseRips.OrderFreeUniverseExamples.triSeedOne
+#print axioms TDA.Filtration.SparseRips.OrderFreeUniverseExamples.triPtOne_sparseLogDiagramOrderFree_bottleneck_le_zmod2

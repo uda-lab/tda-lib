@@ -17,7 +17,7 @@ omit [Fintype V] in
 private theorem quotientIncl_zero_surjective {G H : SimpleGraph V} (h : G ≤ H) :
     Function.Surjective (simplicialQuotientIncl k (complex_mono h) 0) := by
   intro x
-  induction x using Quotient.inductionOn' with
+  induction x using Quotient.inductionOn with
   | _ z =>
     obtain ⟨y, hy⟩ :=
       (cycleIncl_zero_bijective (R := k) (complex_mono h)

@@ -64,7 +64,7 @@ theorem rank_eq_finrank_range (M : Matrix (Fin m) (Fin n) (ZMod 2)) :
 /-- The executed rank agrees with Mathlib's `Matrix.rank`. -/
 theorem rank_eq_matrixRank (M : Matrix (Fin m) (Fin n) (ZMod 2)) :
     rank M = Matrix.rank M :=
-  rank_eq_finrank_range M
+  by rw [rank_eq_finrank_range, Matrix.range_mulVecLin, Matrix.rank_eq_finrank_span_cols]
 
 /-- For a linear map between coordinate spaces, the executed rank of its matrix is the
 dimension of its range. -/

@@ -87,11 +87,6 @@ theorem tied_adapters : adapterRows Examples.tied Examples.tied_valid =
       [(0, {0}, 0), (1, {1}, 0), (2, {2}, 0), (3, {0, 1}, 1), (4, {1, 2}, 1),
         (5, {0, 2}, 1), (6, {0, 1, 2}, 1)] := by decide +kernel
 
-theorem empty_valid : Valid [] := by decide +kernel
-
-theorem empty_adapters : adapterRows [] empty_valid = [[], [], []] ∧
-    enumerationPositions [] empty_valid = [] := by decide +kernel
-
 private theorem enumerationPositions_eq_range (xs : Input) (h : Valid xs) :
     enumerationPositions xs h = List.range xs.length := by
   unfold enumerationPositions
@@ -109,6 +104,15 @@ private theorem enumerationPositions_eq_range (xs : Input) (h : Valid xs) :
       · exact congrArg Fin.val ((listEquiv xs h).symm_apply_apply i)
   rw [he]
   exact Finset.sort_range xs.length
+
+theorem empty_valid : Valid [] := by decide +kernel
+
+theorem empty_adapters : adapterRows [] empty_valid = [[], [], []] ∧
+    enumerationPositions [] empty_valid = [] := by
+  constructor
+  · decide +kernel
+  · rw [enumerationPositions_eq_range]
+    decide +kernel
 
 theorem finite_enumerations : enumerationPositions sparse sparse_valid = [0, 1, 2, 3, 4, 5, 6] ∧
     enumerationPositions sparseReordered sparseReordered_valid = [0, 1, 2, 3, 4, 5, 6] ∧
