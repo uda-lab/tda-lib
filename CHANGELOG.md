@@ -109,22 +109,6 @@ cross-version compatibility promise.
   `unfilled_not_zero`, `unfilled_not_mem_boundaries`, `unfilled_three` and `empty_zero`, on the
   fixture complexes `filled`, `unfilled` and `empty0` with the reference `onesCycle` and the
   face lemmas `filled_skel` and `unfilled_skel`.
-- Cross-universe order-free simplicial homology maps (#1633): `VertexMap.uliftTo` and
-  `VertexMap.ulift` lift vertex maps. `simplicialHomologyMapOrderFreeCrossUniverse` uses
-  `chainULiftMappedComplexIso` and `homologyFunctorMapIso` through the ULift comparison.
-  `simplicialHomologyOrderFreeULiftIso_naturality_vertexMap` proves naturality and
-  `simplicialHomologyOrderFreeULiftIso_chain_classes` gives its cycle representative.
-  The induced map preserves identities (`simplicialHomologyMapOrderFreeCrossUniverse_id`)
-  and agrees with the single-universe map
-  (`simplicialHomologyMapOrderFreeCrossUniverse_eq_of_sameUniverse`).
-  `simplicialHomologyMapOrderFreeCrossUniverse_comp` composes maps across three vertex
-  universes using `moduleCatULiftSwapIso`, and
-  `simplicialHomologyMapOrderFreeCrossUniverse_apply_simplicialHomologyClass` identifies the
-  class image. Fixtures cover the hollow triangle over `ZMod 3`
-  (`hollowTriangle_crossUniverse_class_map_nonzero`), a vertex merge
-  (`mergeTwo_crossUniverse_degreeOne_zero`), composition (`crossUniverse_comp_three_universes`),
-  and the empty complex (`emptyComplex_crossUniverse_map_eq_zero`).
-
 - Cross-universe order-free sublevel diagrams: `dgmOrderFree` supports finite-face filters with
   arbitrary linearly ordered grade types, no order on the original vertices, and internal finite
   support labels in the coefficient field's universe. `dgmOrderFree_eq_dgm` compares the
@@ -206,6 +190,21 @@ cross-version compatibility promise.
   and on the three points `triPts` of `ℝ × ℝ` (`TriPt`, `triSeed`)
   `triPt_sparseRipsLogDistanceOrderFree_le` and
   `triPt_sparseLogDiagramOrderFree_bottleneck_le`.
+- Cross-universe order-free simplicial homology maps (#1633): `VertexMap.uliftTo` and
+  `VertexMap.ulift` lift vertex maps. `simplicialHomologyMapOrderFreeCrossUniverse` uses
+  `chainULiftMappedComplexIso` and `homologyFunctorMapIso` through the ULift comparison.
+  `simplicialHomologyOrderFreeULiftIso_naturality_vertexMap` proves naturality and
+  `simplicialHomologyOrderFreeULiftIso_chain_classes` gives its cycle representative.
+  The induced map preserves identities (`simplicialHomologyMapOrderFreeCrossUniverse_id`)
+  and agrees with the single-universe map
+  (`simplicialHomologyMapOrderFreeCrossUniverse_eq_of_sameUniverse`).
+  `simplicialHomologyMapOrderFreeCrossUniverse_comp` composes maps across three vertex
+  universes using `moduleCatULiftSwapIso`, and
+  `simplicialHomologyMapOrderFreeCrossUniverse_apply_simplicialHomologyClass` identifies the
+  class image. Fixtures cover the hollow triangle over `ZMod 3`
+  (`hollowTriangle_crossUniverse_class_map_nonzero`), a vertex merge
+  (`mergeTwo_crossUniverse_degreeOne_zero`), composition (`crossUniverse_comp_three_universes`),
+  and the empty complex (`emptyComplex_crossUniverse_map_eq_zero`).
 - Strong-flow identifications (#1639): interval-precosheaf smoothing is the flow
   `TDA.Stability.intervalSmoothing`, with equivalent witnesses and equal extended distance to
   the existing Reeb interleaving API. Real-indexed module shifts are the flow
