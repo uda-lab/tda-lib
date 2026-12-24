@@ -55,6 +55,15 @@ cross-version compatibility promise.
   `TreeAt` (`treeAt_zero_iff`, `treeAt_symm`, `treeAt_trans`) and a pointwise radius-one
   interleaving of distinct trees.
 
+- Changing the cut of finite merge trees: `Complexity.stage_window` gives one window of
+  perturbations turning closed stages into strict stages to the right and strict stages into
+  closed stages to the left at `t`, `t + ε` and `t + ε + ε`, and `Complexity.treeAt_cut_iff`
+  states that strict and closed merge-tree interleavings exist at the same radii. Fixtures in
+  `TDA.Reeb.Complexity.Examples` (`window_at_levels`, `window_near_level`, `window_terminal`,
+  `point_treeAt_zero_cuts`, `stay_bornLate_cuts`, `stay_pair_cuts`) cover grid heights, times
+  near a level, the terminal ray, radius zero, a pair of trees with an empty level and a lower
+  birth tied with an upper merge after the shift.
+
 - Four-level bucket diagrams in `TDA.Reeb.Complexity.Buckets`: `early` and `late` group atom
   positions at heights 3 and 4 on `levels0345`, respectively. `fits_of_treeAt` extracts a
   commuting atom bijection and group function (`Fits`) from a strict radius-one interleaving.
@@ -282,6 +291,32 @@ cross-version compatibility promise.
   and on the three points `triPts` of `ℝ × ℝ` (`TriPt`, `triSeed`)
   `triPt_sparseRipsLogDistanceOrderFree_le` and
   `triPt_sparseLogDiagramOrderFree_bottleneck_le`.
+- Universe descent of pointwise finite-dimensional persistence modules (#1634):
+  `PModule.descend` moves a module over `k : Type u` with finite-dimensional stages to carriers
+  in `Type u` along the coordinate equivalences `PModule.descendEquiv`, with `descend_obj`,
+  `structureMapLinear_descend`, the instances `finiteDimensional_descend_obj` and
+  `finiteDimensional_comp_uliftFunctor_obj`, `PModule.descendUliftIso`, `PModule.descendIso`,
+  `finrank_range_equiv_comp_comp`, `finrank_range_structureMapLinear_descend`,
+  `PModule.descendMapIso` and `nonempty_iso_descend_of_iso`. Barcodes: `structureMapRank_descend`,
+  `rankBarcode_descend_eq_iff`, `structureMapRank_descend_self`, `rankBarcode_descend`,
+  `rankBarcode_descend_congr`, `rankBarcode_descend_uliftFunctor`. Interleavings:
+  `RealInterleaving.mapFunctor`, `RealInterleaving.ofFullyFaithful`,
+  `nonempty_realInterleaving_comp_iff`, `realInterleavingDistance_comp_of_fullyFaithful`,
+  `nonempty_realInterleaving_uliftFunctor_iff`, `realInterleavingDistance_uliftFunctor`,
+  `RealInterleaving.descend`, `RealInterleaving.ofDescend`, `realInterleavingDistance_descend`
+  and `FiniteConstructible.IsConstructible.descend`. Stability across carrier universes:
+  `FiniteConstructible.moduleDiagram_descend`,
+  `FiniteConstructible.bottleneck_le_of_interleaving_descend` and
+  `FiniteConstructible.bottleneck_eq_distance_descend`. `logDgmOrderFree` and
+  `sparseLogDiagramOrderFree_bottleneck_le` now take a field `k : Type v` in any universe, with
+  `finiteDimensional_logModule_obj`. Fixtures: `TwoVertex`, `edgeStage`, `edgeFiltration`,
+  `edgeH0`, `edgeH0_finiteDimensional`, `edgeH0_rank`, `essentialBar`, `shortBar`,
+  `edgeH0_rankBarcode_descend` (the descent of a `ZMod 3` homology module with labels in
+  `Type 1`), `zeroModule`, `zeroModule_finiteDimensional`, `zeroModule_rankBarcode_descend`,
+  `zeroReal`, `zeroReal_finiteDimensional`, `emptyGrid`, `zeroReal_isConstructible`,
+  `zeroReal_bottleneck_descend`, `lateBar`, `liftedBar`, `liftedBar_rankBarcode_descend`,
+  `liftedBar_descend_finrank_zero`, and `TriPtOne`, `triSeedOne`,
+  `triPtOne_sparseLogDiagramOrderFree_bottleneck_le_zmod2` (labels in `Type 1`, `ZMod 2`).
 - Strong-flow identifications (#1639): interval-precosheaf smoothing is the flow
   `TDA.Stability.intervalSmoothing`, with equivalent witnesses and equal extended distance to
   the existing Reeb interleaving API. Real-indexed module shifts are the flow

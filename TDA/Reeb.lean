@@ -8,6 +8,7 @@ import TDA.Reeb.Complexity.Layers
 import TDA.Reeb.Complexity.SubdivisionGrid
 import TDA.Reeb.Complexity.SubdivisionLayers
 import TDA.Reeb.Complexity.Subdivision
+import TDA.Reeb.Complexity.CutChange
 import TDA.Reeb.Complexity.Merge
 import TDA.Reeb.Complexity.Buckets
 import TDA.Reeb.ConstructibleComparison
