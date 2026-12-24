@@ -1,6 +1,7 @@
 import TDA.Simplicial.VertexMapULift
 import Mathlib.Algebra.Category.ModuleCat.Ulift
 import Mathlib.Algebra.Homology.ShortComplex.PreservesHomology
+import Mathlib.CategoryTheory.CommSq
 import Mathlib.LinearAlgebra.Finsupp.LSum
 import Mathlib.Order.ULift
 
@@ -197,23 +198,6 @@ private theorem chainULiftMappedComplexIso_natural_vertexMap {V W : Type u}
       ((chainULiftLinearMap.{u, v, r} K k i) c.down)
   exact congrArg (fun g => g c.down) (chainULiftLinearMap_natural_vertexMap f k i)
 
-private theorem pasteIsoSquares {C : Type*} [Category C]
-    {X₀ X₁ X₂ X₃ X₄ Y₀ Y₁ Y₂ Y₃ Y₄ : C}
-    (a : X₀ ≅ X₁) (a' : Y₀ ≅ Y₁)
-    (b : X₁ ≅ X₂) (b' : Y₁ ≅ Y₂)
-    (c : X₂ ≅ X₃) (c' : Y₂ ≅ Y₃)
-    (d : X₃ ≅ X₄) (d' : Y₃ ≅ Y₄)
-    {f₀ : X₀ ⟶ Y₀} {f₁ : X₁ ⟶ Y₁} {f₂ : X₂ ⟶ Y₂}
-    {f₃ : X₃ ⟶ Y₃} {f₄ : X₄ ⟶ Y₄}
-    (ha : f₀ ≫ a'.hom = a.hom ≫ f₁)
-    (hb : f₁ ≫ b'.hom = b.hom ≫ f₂)
-    (hc : f₂ ≫ c'.hom = c.hom ≫ f₃)
-    (hd : f₃ ≫ d'.hom = d.hom ≫ f₄) :
-    f₀ ≫ (a' ≪≫ b' ≪≫ c' ≪≫ d').hom =
-      (a ≪≫ b ≪≫ c ≪≫ d).hom ≫ f₄ := by
-  simp only [Iso.trans_hom, Category.assoc,
-    reassoc_of% ha, reassoc_of% hb, reassoc_of% hc, hd]
-
 set_option backward.isDefEq.respectTransparency false in
 /-- Naturality of the order-free homology ULift isomorphism for every vertex map. -/
 theorem simplicialHomologyOrderFreeULiftIso_naturality_vertexMap {V W : Type u}
@@ -267,8 +251,14 @@ theorem simplicialHomologyOrderFreeULiftIso_naturality_vertexMap {V W : Type u}
   have ht : g' ≫ T_L.inv = T_K.inv ≫ m' := by
     apply T_L.comp_inv_eq.mpr
     simp only [Category.assoc, ht₀, Iso.inv_hom_id_assoc]
-  exact pasteIsoSquares (F.mapIso S_K) (F.mapIso S_L) (α.app c₀) (α.app c₁)
-    B_K B_L T_K.symm T_L.symm hs ha hb ht
+  have hs' : CommSq (F.map m) (F.map S_K.hom) (F.map S_L.hom) (F.map g) := ⟨hs⟩
+  have ha' : CommSq (F.map g) (α.app c₀).hom (α.app c₁).hom q := ⟨ha⟩
+  have hb' : CommSq q B_K.hom B_L.hom g' := ⟨hb⟩
+  have ht' : CommSq g' T_K.inv T_L.inv m' := ⟨ht⟩
+  change F.map m ≫ (F.mapIso S_L ≪≫ α.app c₁ ≪≫ B_L ≪≫ T_L.symm).hom =
+    (F.mapIso S_K ≪≫ α.app c₀ ≪≫ B_K ≪≫ T_K.symm).hom ≫ m'
+  simpa only [Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom, Category.assoc] using
+    (hs'.vert_comp (ha'.vert_comp (hb'.vert_comp ht'))).w
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem mappedCycles_projection {C D : Type*} [Category C] [Category D]
