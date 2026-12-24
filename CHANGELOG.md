@@ -8,6 +8,14 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+## v0.7.1
+
+Published 2026-12-25. [Release notes](https://github.com/uda-lab/tda-lib/releases/tag/v0.7.1)
+· [Versioned API guide](https://github.com/uda-lab/tda-lib/blob/v0.7.1/docs/api.md).
+
+Lean: `leanprover/lean4:v4.35.0`, as in v0.7.0. All v0.7.0 modules and theorem pins
+retain their names. See the release notes for migration and review details.
+
 - Two-level Reeb flags for finite simple graphs: `Complexity.Adj` stores a positional Boolean
   adjacency table, and `edgePairs` enumerates its true upper-triangle entries in lexicographic
   order. `mem_edgePairs`, `edgePairs_nodup` and `edgePairs_length_le` specify its contents;

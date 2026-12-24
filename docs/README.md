@@ -4,7 +4,7 @@ Use this guide to choose a subject, then follow the API guide for declaration na
 and the mathematical notes for definitions, hypotheses and source comparisons.
 It describes the **current checkout**. The [changelog](../CHANGELOG.md) separates
 unreleased work from published results and links to versioned API guides.
-[Installation and imports](../README.md#use-in-a-lean-project) use v0.7.0.
+[Installation and imports](../README.md#use-in-a-lean-project) use v0.7.1.
 See the [software citation guide](citation.md) when referencing a release or
 development commit.
 
@@ -95,6 +95,12 @@ also have their own weight and moment conditions. The kernel theory is noncomput
 rational arguments, of the Gaussian Gram sum of two finite rational lists and of the
 squared RKHS distance of their embeddings are executable, for the capped persistence
 weight only.
+
+Interleavings over a [strong flow](math/stability-flow.md) give one extended distance for a
+family of endofunctors indexed by nonnegative reals. Interval-precosheaf smoothing, shifts of
+real-indexed and coordinate-indexed modules, fixed-zero space translations of sheaves and
+real-band convolution are strong flows, and their existing interleaving distances equal the
+flow distance; see the [API section](api.md#strong-flow-identifications).
 
 ## Multiparameter persistence
 
