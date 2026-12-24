@@ -83,8 +83,10 @@ private theorem thicken_cell_bounds (t : Grid m) (r : Radius)
         change thicken (eps r) (ofEReal (cellEndpoint t.real 0)
           (cellEndpoint t.real (Fin.last (m + 2)))) = _
         simp [lowerReal, upperReal, ofEReal_bot_top]
-      | cast j => simp [lowerReal, upperReal, Grid.real, eps, Rat.cast_add,
-          ofEReal_bot_coe, thicken_iio]
+      | cast j =>
+        rw [cellEndpoint_zero, cellEndpoint_level, ofEReal_bot_coe, thicken_iio]
+        simp only [heightAt_zero, heightAt_level, Option.map_none, Option.map_some,
+          lowerReal, upperReal, Rat.cast_add, ofEReal_bot_coe]
   | succ a =>
     cases b using Fin.cases with
     | zero => exact (not_lt_of_ge (Fin.zero_le _) hab).elim
@@ -96,15 +98,16 @@ private theorem thicken_cell_bounds (t : Grid m) (r : Radius)
         | last =>
           change thicken (eps r) (ofEReal (cellEndpoint t.real i.castSucc.succ)
             (cellEndpoint t.real (Fin.last (m + 2)))) = _
-          simp [lowerReal, upperReal, Grid.real, eps, Rat.cast_sub,
-            ofEReal_coe_top, thicken_ioi]
+          rw [cellEndpoint_level, cellEndpoint_last, ofEReal_coe_top, thicken_ioi]
+          simp only [heightAt_level, Fin.succ_last, heightAt_last, Option.map_some,
+            Option.map_none, lowerReal, upperReal, Rat.cast_sub, ofEReal_coe_top]
         | cast j =>
           have hij : t.real.value i < t.real.value j :=
             t.real.strictMono (by
               simpa only [Fin.succ_lt_succ_iff, Fin.castSucc_lt_castSucc_iff] using hab)
           rw [cellEndpoint_level, cellEndpoint_level, ofEReal_coe_coe, thicken_ioo hij]
-          simp [lowerReal, upperReal, ofEReal_coe_coe, Grid.real, eps,
-            Rat.cast_sub, Rat.cast_add]
+          simp only [heightAt_level, Option.map_some, lowerReal, upperReal,
+            Rat.cast_sub, Rat.cast_add, ofEReal_coe_coe]
 
 private theorem below_ofEReal {a b : EReal} (hab : a < b) (v : ℝ) :
     (∀ x ∈ ofEReal a b, v < x) ↔ (v : EReal) ≤ a := by
@@ -175,7 +178,7 @@ theorem roundCell_spec (g : Grid n) (t : Grid m) (r : Radius) (c : Cell m) :
     rw [hth]
     change view g.real (if h : lowerPosition g a < upperPosition g b then
       some ⟨(lowerPosition g a, upperPosition g b), h⟩ else none) = _
-    rw [dif_pos hp]
+    rw [dite_eq_left hp]
     exact congrArg₂ ofEReal ha hb
 
 end TDA.Reeb.Complexity

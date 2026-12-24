@@ -79,10 +79,12 @@ theorem around_range (g : Grid n) (r : Radius) :
       exact Finset.mem_image_of_mem _ (Finset.mem_univ _)
     obtain ⟨j, hj | hj | hj⟩ := (mem_expanded g r _).1 hi
     · exact Or.inl ⟨j, congrArg (fun p : ℚ => (p : ℝ)) hj.symm⟩
-    · exact Or.inr ⟨j, Or.inl (by simpa [Grid.real, eps, Rat.cast_sub] using
-        congrArg (fun p : ℚ => (p : ℝ)) hj)⟩
-    · exact Or.inr ⟨j, Or.inr (by simpa [Grid.real, eps, Rat.cast_add] using
-        congrArg (fun p : ℚ => (p : ℝ)) hj)⟩
+    · refine Or.inr ⟨j, Or.inl ?_⟩
+      change ((around g r).2.q i : ℝ) = (g.q j : ℝ) - (r.val : ℝ)
+      exact_mod_cast hj
+    · refine Or.inr ⟨j, Or.inr ?_⟩
+      change ((around g r).2.q i : ℝ) = (g.q j : ℝ) + (r.val : ℝ)
+      exact_mod_cast hj
   · have lift (q : ℚ) (hq : q ∈ expanded g r) :
         (q : ℝ) ∈ Set.range (around g r).2.real.value := by
       rw [← levels_around] at hq
@@ -90,11 +92,13 @@ theorem around_range (g : Grid n) (r : Radius) :
       exact ⟨j, rfl⟩
     rintro (⟨i, rfl⟩ | ⟨i, hi | hi⟩)
     · exact lift _ ((mem_expanded g r _).2 ⟨i, Or.inl rfl⟩)
-    · rw [hi, show g.real.value i - eps r = (↑(g.q i - r.val) : ℝ) by
-        simp [Grid.real, eps, Rat.cast_sub]]
+    · rw [hi]
+      change ((g.q i : ℝ) - (r.val : ℝ)) ∈ Set.range (around g r).2.real.value
+      rw [← Rat.cast_sub]
       exact lift _ ((mem_expanded g r _).2 ⟨i, Or.inr (Or.inl rfl)⟩)
-    · rw [hi, show g.real.value i + eps r = (↑(g.q i + r.val) : ℝ) by
-        simp [Grid.real, eps, Rat.cast_add]]
+    · rw [hi]
+      change ((g.q i : ℝ) + (r.val : ℝ)) ∈ Set.range (around g r).2.real.value
+      rw [← Rat.cast_add]
       exact lift _ ((mem_expanded g r _).2 ⟨i, Or.inr (Or.inr rfl)⟩)
 
 private theorem card_levels_le (g : Grid n) : (levels g).card ≤ n + 1 := by
@@ -121,7 +125,7 @@ private theorem translate_union (d : ℚ) (s t : Finset ℚ) :
 
 private theorem translate_translate (d e : ℚ) (s : Finset ℚ) :
     translate e (translate d s) = translate (d + e) s := by
-  simp [translate, Finset.image_image, add_assoc]
+  simp only [translate, Finset.image_image, Function.comp_def, add_assoc]
 
 private theorem translate_zero (s : Finset ℚ) : translate 0 s = s := by
   simp [translate]
