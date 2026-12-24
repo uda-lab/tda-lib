@@ -738,3 +738,5 @@ import TDA
 #print axioms TDA.Simplicial.HomologyOrderFreeCrossUniverseTriangleExamples.mergeTwo_crossUniverse_degreeOne_zero
 #print axioms TDA.Simplicial.HomologyOrderFreeCrossUniverseCompositionExamples.crossUniverse_comp_three_universes
 #print axioms TDA.Simplicial.HomologyOrderFreeCrossUniverseEmptyExamples.emptyComplex_crossUniverse_map_eq_zero
+#print axioms TDA.Simplicial.homologyFunctorMapIso
+#print axioms TDA.Simplicial.chainULiftMappedComplexIso

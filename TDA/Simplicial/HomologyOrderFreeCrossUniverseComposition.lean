@@ -33,11 +33,13 @@ def moduleCatULiftSwapIso.{a,b,s,v} (R : Type v) [Ring R] (X : ModuleCat.{s} R) 
     inv := ModuleCat.ofHom e.symm.toLinearMap
     hom_inv_id := by
       apply ModuleCat.hom_ext
-      ext x
+      apply LinearMap.ext
+      intro x
       exact e.symm_apply_apply x
     inv_hom_id := by
       apply ModuleCat.hom_ext
-      ext x
+      apply LinearMap.ext
+      intro x
       exact e.apply_symm_apply x
   }
 
@@ -59,11 +61,13 @@ private noncomputable def moduleCatULiftFlattenIso.{a,b,s,v}
     inv := ModuleCat.ofHom e.symm.toLinearMap
     hom_inv_id := by
       apply ModuleCat.hom_ext
-      ext x
+      apply LinearMap.ext
+      intro x
       exact e.symm_apply_apply x
     inv_hom_id := by
       apply ModuleCat.hom_ext
-      ext x
+      apply LinearMap.ext
+      intro x
       exact e.apply_symm_apply x
   }
 
@@ -75,7 +79,8 @@ private theorem moduleCatULiftFlattenIso_naturality.{a,b,s,v}
     (moduleCatULiftFlattenIso.{a,b,s,v} R X).hom ≫
       (ModuleCat.uliftFunctor.{max a b, s} R).map f := by
   apply ModuleCat.hom_ext
-  ext x
+  apply LinearMap.ext
+  intro x
   rfl
 
 private theorem moduleCatULiftSwapIso_flatten.{a,b,s,v}
@@ -84,7 +89,8 @@ private theorem moduleCatULiftSwapIso_flatten.{a,b,s,v}
       (moduleCatULiftFlattenIso.{b,a,s,v} R X).hom =
     (moduleCatULiftFlattenIso.{a,b,s,v} R X).hom := by
   apply ModuleCat.hom_ext
-  ext x
+  apply LinearMap.ext
+  intro x
   rfl
 
 private def vertexLiftFlatten.{u,a,b} {V : Type u}
@@ -94,8 +100,9 @@ private def vertexLiftFlatten.{u,a,b} {V : Type u}
       (simplicialComplexULift.{u, max a b} K) where
   toFun := fun x => ULift.up x.down.down
   map_face s hs := by
+    classical
     change ∃ s₁ ∈ (simplicialComplexULift.{u, a} K).faces,
-      s₁.image (ULift.up : ULift.{a} V → ULift.{b} (ULift.{a} V)) = s.1 at hs
+      s₁.image (ULift.up : ULift.{a} V → ULift.{b} (ULift.{a} V)) = s at hs
     rcases hs with ⟨s₁, hs₁, hs₂⟩
     change ∃ t ∈ K.faces, t.image (ULift.up : V → ULift.{a} V) = s₁ at hs₁
     rcases hs₁ with ⟨t, ht, ht₁⟩
@@ -105,6 +112,22 @@ private def vertexLiftFlatten.{u,a,b} {V : Type u}
     congr 1
     funext x
     rfl
+
+private theorem liftTuple_mem.{u,a} {V : Type u} [DecidableEq V]
+    [DecidableEq (ULift.{a} V)] {K : PreAbstractSimplicialComplex V}
+    {n : ℕ} (x : Fin n → V) (hx : Finset.univ.image x ∈ K) :
+    Finset.univ.image (ULift.up ∘ x) ∈ simplicialComplexULift.{u,a} K := by
+  let e := Classical.decEq (ULift.{a} V)
+  change ∃ t ∈ K.faces, @Finset.image _ _ e ULift.up t = _
+  refine ⟨Finset.univ.image x, hx, ?_⟩
+  apply Finset.ext
+  intro y
+  simp only [Finset.mem_image, Finset.mem_univ, true_and, Function.comp_apply]
+  constructor
+  · rintro ⟨_, ⟨i, rfl⟩, rfl⟩
+    exact ⟨i, rfl⟩
+  · rintro ⟨i, rfl⟩
+    exact ⟨x i, ⟨i, rfl⟩, rfl⟩
 
 private noncomputable def homologyOrderFreeULiftIsoIterated.{u,v,a,b}
     {V : Type u} (K : PreAbstractSimplicialComplex V)
@@ -152,9 +175,9 @@ private theorem liftIso_flatten_vertex.{u,v,a,b}
     have hx : Finset.univ.image x ∈ K := by
       simpa only [x, Finset.image_orderEmbOfFin_univ] using s.2.1
     have hx₁ : Finset.univ.image (ULift.up ∘ x) ∈ K₁ :=
-      (faceLiftTuple_mem_iff.{u,a} K x).2 hx
+      liftTuple_mem x hx
     have hx₂ : Finset.univ.image (ULift.up ∘ (ULift.up ∘ x)) ∈ K₂ :=
-      (faceLiftTuple_mem_iff.{max u a,b} K₁ (ULift.up ∘ x)).2 hx₁
+      liftTuple_mem (ULift.up ∘ x) hx₁
     have hgen : Finsupp.single s c = c • orientedTuple K R x := by
       rw [show orientedTuple K R x = Finsupp.single s (1 : R) from
         orientedTuple_face K R s]
@@ -186,48 +209,6 @@ private theorem liftIso_flatten_vertex.{u,v,a,b}
   rw [hca, hcb, hcf]
   exact simplicialHomologyMap_class R flat n zb zf hw
 
-private theorem homologyOrderFreeULiftIsoIterated_naturality.{u,v,a,b}
-    {V W : Type u} {K : PreAbstractSimplicialComplex V}
-    {L : PreAbstractSimplicialComplex W}
-    (R : Type v) [Ring R] (n : ℕ) (f : VertexMap K L) :
-    (ModuleCat.uliftFunctor.{b, max (max u v) a} R).map
-        ((ModuleCat.uliftFunctor.{a, max u v} R).map
-          (simplicialHomologyMapOrderFree R n f)) ≫
-      (homologyOrderFreeULiftIsoIterated.{u,v,a,b} L R n).hom =
-    (homologyOrderFreeULiftIsoIterated.{u,v,a,b} K R n).hom ≫
-      simplicialHomologyMapOrderFree R n
-        (VertexMap.uliftTo.{u, u, max a b, max a b} f) := by
-  let Fₐ := ModuleCat.uliftFunctor.{a, max u v} R
-  let Fᵦ := ModuleCat.uliftFunctor.{b, max (max u v) a} R
-  let F := ModuleCat.uliftFunctor.{max a b, max u v} R
-  let flattenK := moduleCatULiftFlattenIso.{a,b,max u v,v} R
-    (simplicialHomologyOrderFree K R n)
-  let flattenL := moduleCatULiftFlattenIso.{a,b,max u v,v} R
-    (simplicialHomologyOrderFree L R n)
-  let liftK := simplicialHomologyOrderFreeULiftIso.{u, v, max a b} K R n
-  let liftL := simplicialHomologyOrderFreeULiftIso.{u, v, max a b} L R n
-  have hflat : Fᵦ.map (Fₐ.map (simplicialHomologyMapOrderFree R n f)) ≫
-      flattenL.hom = flattenK.hom ≫
-        F.map (simplicialHomologyMapOrderFree R n f) := by
-    simpa only [flattenK, flattenL, F, Fₐ, Fᵦ] using
-      moduleCatULiftFlattenIso_naturality.{a,b,max u v,v}
-        (simplicialHomologyMapOrderFree R n f)
-  have hlift := simplicialHomologyOrderFreeULiftIso_naturality_vertexMap.{u, v, max a b}
-    R n f
-  change (Fᵦ.map (Fₐ.map (simplicialHomologyMapOrderFree R n f)) ≫
-      flattenL.hom ≫ liftL.hom) =
-    (flattenK.hom ≫ liftK.hom) ≫
-      simplicialHomologyMapOrderFree R n
-        (VertexMap.uliftTo.{u, u, max a b, max a b} f)
-  calc
-    _ = (flattenK.hom ≫
-          F.map (simplicialHomologyMapOrderFree R n f)) ≫ liftL.hom := by
-      rw [hflat]
-    _ = (flattenK.hom ≫ liftK.hom) ≫
-          simplicialHomologyMapOrderFree R n
-            (VertexMap.uliftTo.{u, u, max a b, max a b} f) := by
-      rw [Category.assoc, hlift, ← Category.assoc]
-
 private theorem crossUniverseMap_liftFlatten_naturality.{u,u',v,b}
     {V : Type u} {W : Type u'}
     {K : PreAbstractSimplicialComplex V} {L : PreAbstractSimplicialComplex W}
@@ -251,7 +232,7 @@ private theorem crossUniverseMap_liftFlatten_naturality.{u,u',v,b}
   have hK := liftIso_flatten_vertex.{u,v,u',b} K R n
   have hL := liftIso_flatten_vertex.{u',v,u,b} L R n
   have hnat := simplicialHomologyOrderFreeULiftIso_naturality_vertexMap.{max u u',v,b}
-    (R := R) (n := n) (f := fₗ)
+    R n fₗ
   have hv :
       VertexMap.comp
           (VertexMap.uliftTo.{max u u',max u u',b,b} fₗ) dL =
@@ -272,24 +253,22 @@ private theorem crossUniverseMap_liftFlatten_naturality.{u,u',v,b}
           rw [← simplicialHomologyMap_comp]
       _ = simplicialHomologyMap R (VertexMap.comp dK fflat) n := by rw [hv]
       _ = _ := by rw [simplicialHomologyMap_comp]
+  let F := ModuleCat.uliftFunctor.{b, max (max u v) u'} R
+  have hl : F.map (simplicialHomologyMapOrderFreeCrossUniverse R n f) ≫ F.map ul.hom =
+      F.map ua.hom ≫ F.map (simplicialHomologyMapOrderFree R n fₗ) := by
+    rw [← F.map_comp, ← F.map_comp]
+    congr 1
+    simp only [simplicialHomologyMapOrderFreeCrossUniverse, ua, ul, fₗ,
+      Category.assoc, Iso.inv_hom_id, Category.comp_id]
   calc
-    _ = (ModuleCat.uliftFunctor.{b, max (max u v) u'} R).map
-          (simplicialHomologyMapOrderFreeCrossUniverse R n f) ≫
-        (ModuleCat.uliftFunctor.{b, max (max u' v) u} R).map ul.hom ≫
-        ubL.hom ≫ simplicialHomologyMapOrderFree R n dL := by
+    _ = F.map (simplicialHomologyMapOrderFreeCrossUniverse R n f) ≫
+        F.map ul.hom ≫ ubL.hom ≫ simplicialHomologyMapOrderFree R n dL := by
       rw [← hL]
-    _ = (ModuleCat.uliftFunctor.{b, max (max u v) u'} R).map ua.hom ≫
-        ubK.hom ≫ simplicialHomologyMapOrderFree R n dK ≫
-        simplicialHomologyMapOrderFree R n fflat := by
-      dsimp only [simplicialHomologyMapOrderFreeCrossUniverse, fₗ, dK, dL,
-        fflat, ua, ul, ubK, ubL]
-      simp only [Functor.map_comp, Category.assoc]
-      rw [show (ModuleCat.uliftFunctor.{b, max (max u' v) u} R).map ul.inv ≫
-          (ModuleCat.uliftFunctor.{b, max (max u' v) u} R).map ul.hom = 𝟙 _ by simp]
-      rw [hnat, hmap]
+    _ = F.map ua.hom ≫ ubK.hom ≫
+        simplicialHomologyMapOrderFree R n dK ≫ simplicialHomologyMapOrderFree R n fflat := by
+      rw [reassoc_of% hl, reassoc_of% hnat, hmap]
       simp only [Category.assoc]
-    _ = (homologyOrderFreeULiftIsoIterated.{u,v,u',b} K R n).hom ≫
-        simplicialHomologyMapOrderFree R n fflat := by rw [hK]
+    _ = _ := by rw [← reassoc_of% hK]
 
 private theorem moduleCatULiftSwapIso_homologyOrderFreeULiftIsoIterated.{u,v,a,b}
     {V : Type u} (K : PreAbstractSimplicialComplex V)
@@ -359,20 +338,20 @@ theorem simplicialHomologyMapOrderFreeCrossUniverse_comp.{u,u',u'',v}
         simp only [simplicialHomologyMapOrderFree]
         rw [← simplicialHomologyMap_comp]
       _ = _ := by rw [heq]
-  apply (cancel_mono I_M.hom)
-  calc
-    Ffg.map (simplicialHomologyMapOrderFreeCrossUniverse R n (VertexMap.comp f g)) ≫
-        I_M.hom =
-      I_K.hom ≫ simplicialHomologyMapOrderFree R n fgflat := hcomp
-    _ = eK.hom ≫ Ff.map (simplicialHomologyMapOrderFreeCrossUniverse R n f) ≫
-        eL.hom ≫ Fg.map (simplicialHomologyMapOrderFreeCrossUniverse R n g) ≫
-        eM.hom ≫ I_M.hom := by
-      rw [moduleCatULiftSwapIso_homologyOrderFreeULiftIsoIterated
-        (R := R) (n := n) (K := M), hg, moduleCatULiftSwapIso_homologyOrderFreeULiftIsoIterated
-        (R := R) (n := n) (K := L), hf,
-        moduleCatULiftSwapIso_homologyOrderFreeULiftIsoIterated
-          (R := R) (n := n) (K := K)]
-      rw [hmaps]
+  have hK := moduleCatULiftSwapIso_homologyOrderFreeULiftIsoIterated.{u,v,u'',u'}
+    K R n
+  have hL := moduleCatULiftSwapIso_homologyOrderFreeULiftIsoIterated.{u',v,u,u''}
+    L R n
+  have hM := moduleCatULiftSwapIso_homologyOrderFreeULiftIsoIterated.{u'',v,u',u}
+    M R n
+  change Ffg.map (simplicialHomologyMapOrderFreeCrossUniverse R n (VertexMap.comp f g)) =
+    eK.hom ≫ Ff.map (simplicialHomologyMapOrderFreeCrossUniverse R n f) ≫
+      eL.hom ≫ Fg.map (simplicialHomologyMapOrderFreeCrossUniverse R n g) ≫ eM.hom
+  apply (cancel_mono I_M.hom).mp
+  rw [hcomp]
+  symm
+  simp only [Category.assoc, hM, reassoc_of% hg, reassoc_of% hL,
+    reassoc_of% hf, reassoc_of% hK, hmaps]
 
 end
 

@@ -6,7 +6,7 @@ set_option autoImplicit false
 
 namespace TDA.Simplicial.HomologyOrderFreeCrossUniverseEmptyExamples
 
-open CategoryTheory
+open CategoryTheory CategoryTheory.Limits
 
 private theorem emptyOrderFreeHomology_isZero.{u,v} {V : Type u}
     (R : Type v) [Ring R] (n : ℕ) :
@@ -21,13 +21,12 @@ theorem emptyComplex_crossUniverse_map_eq_zero.{u,u',v} {V : Type u} {W : Type u
     (f : VertexMap (⊥ : PreAbstractSimplicialComplex V)
       (⊥ : PreAbstractSimplicialComplex W)) :
     simplicialHomologyMapOrderFreeCrossUniverse R n f = 0 := by
-  let e := simplicialHomologyOrderFreeULiftIso.{u, v, u'}
-    (⊥ : PreAbstractSimplicialComplex V) R n
+  letI := ModuleCat.subsingleton_of_isZero (emptyOrderFreeHomology_isZero
+    (V := V) R n)
   have hsource : IsZero
       ((ModuleCat.uliftFunctor.{u', max u v} R).obj
-        (simplicialHomologyOrderFree (⊥ : PreAbstractSimplicialComplex V) R n)) := by
-    exact IsZero.of_iso
-      (emptyOrderFreeHomology_isZero (R := R) n) e
-  exact IsZero.eq_zero_of_src hsource _
+        (simplicialHomologyOrderFree (⊥ : PreAbstractSimplicialComplex V) R n)) :=
+    ModuleCat.isZero_of_subsingleton _
+  exact hsource.eq_zero_of_src _
 
 end TDA.Simplicial.HomologyOrderFreeCrossUniverseEmptyExamples

@@ -18,7 +18,8 @@ noncomputable section
 /-- For vertex types in one universe, the cross-universe definition is the ordinary map with
 the homology carrier lifted once. -/
 theorem simplicialHomologyMapOrderFreeCrossUniverse_eq_of_sameUniverse.{u,v}
-    {V : Type u} {K L : PreAbstractSimplicialComplex V}
+    {V W : Type u} {K : PreAbstractSimplicialComplex V}
+    {L : PreAbstractSimplicialComplex W}
     (R : Type v) [Ring R] (n : ℕ) (f : VertexMap K L) :
     simplicialHomologyMapOrderFreeCrossUniverse R n f =
       (ModuleCat.uliftFunctor.{u, max u v} R).map
@@ -47,9 +48,10 @@ theorem simplicialHomologyMapOrderFreeCrossUniverse_id.{u,v}
       𝟙 ((ModuleCat.uliftFunctor.{u, max u v} R).obj
         (simplicialHomologyOrderFree K R n)) := by
   rw [simplicialHomologyMapOrderFreeCrossUniverse_eq_of_sameUniverse]
-  simp [simplicialHomologyMapOrderFree, simplicialHomologyMap_id,
-    simplicialHomologyOrderFree]
-  rfl
+  have h : simplicialHomologyMapOrderFree R n (VertexMap.id K) =
+      𝟙 (simplicialHomologyOrderFree K R n) :=
+    @simplicialHomologyMap_id V (IsWellOrder.linearOrder WellOrderingRel) R _ K n
+  rw [h, Functor.map_id]
 
 private def vertexMapCycle.{s,v} {V W : Type s}
     {K : PreAbstractSimplicialComplex V} {L : PreAbstractSimplicialComplex W}
@@ -62,10 +64,11 @@ private def vertexMapCycle.{s,v} {V W : Type s}
       rw [simplicialCycles_zero]
       trivial
   | succ n =>
-      rw [simplicialCycles_succ] at z ⊢
+      have hz : (z : Chain K R (n + 1)) ∈ simplicialCycles K R (n + 1) := z.property
+      rw [simplicialCycles_succ] at hz ⊢
+      change boundary K R n (z : Chain K R (n + 1)) = 0 at hz
       have h := LinearMap.congr_fun (boundary_vertexChainMap R f n)
         (z : Chain K R (n + 1))
-      have hz : boundary K R n (z : Chain K R (n + 1)) = 0 := z.property
       change boundary L R n
           (vertexChainMap R f (n + 1) (z : Chain K R (n + 1))) =
         vertexChainMap R f n (boundary K R n (z : Chain K R (n + 1))) at h
@@ -94,9 +97,16 @@ theorem simplicialHomologyMapOrderFreeCrossUniverse_apply_simplicialHomologyClas
   have hchain : vertexChainMap R (VertexMap.ulift f) n
       (z : Chain (simplicialComplexULift.{u, u'} K) R n) =
       (w : Chain (simplicialComplexULift.{u', u} L) R n) := rfl
-  have hclass := simplicialHomologyMap_class R (VertexMap.ulift f) n z w hchain
-  simpa only [simplicialHomologyMapOrderFreeCrossUniverse, ModuleCat.hom_comp,
-    LinearMap.comp_apply, Iso.inv_hom_id] using hclass
+  let eK := simplicialHomologyOrderFreeULiftIso.{u, v, u'} K R n
+  let eL := simplicialHomologyOrderFreeULiftIso.{u', v, u} L R n
+  have h :
+      eK.inv ≫ simplicialHomologyMapOrderFreeCrossUniverse R n f ≫ eL.hom =
+        simplicialHomologyMapOrderFree R n (VertexMap.ulift f) := by
+    simp only [simplicialHomologyMapOrderFreeCrossUniverse, eK, eL, Category.assoc,
+      Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id]
+  exact (congrArg (fun m => m.hom
+    (simplicialHomologyClass R (simplicialComplexULift.{u, u'} K) n z)) h).trans
+      (simplicialHomologyMap_class R (VertexMap.ulift f) n z w hchain)
 
 end
 

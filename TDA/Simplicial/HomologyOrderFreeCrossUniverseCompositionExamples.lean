@@ -17,21 +17,17 @@ private abbrev K₀ : PreAbstractSimplicialComplex V₀ := ⊤
 private abbrev K₁ : PreAbstractSimplicialComplex V₁ := ⊤
 private abbrev K₂ : PreAbstractSimplicialComplex V₂ := ⊤
 
-private def f : VertexMap K₀ K₁ where
-  toFun _ := ULift.up (0 : Fin 2)
-  map_face s hs := by
-    change s.Nonempty at hs
-    change (s.image (fun _ : Fin 2 => ULift.up (0 : Fin 2))).Nonempty
-    rcases hs with ⟨x, hx⟩
-    exact ⟨ULift.up (0 : Fin 2), Finset.mem_image.mpr ⟨x, hx, rfl⟩⟩
+private def f : VertexMap K₀ K₁ :=
+  VertexMap.ofFaceImage (fun _ => ULift.up (0 : Fin 2)) (by
+    intro s hs
+    change (s.image (fun _ => ULift.up (0 : Fin 2))).Nonempty
+    exact hs.image _)
 
-private def g : VertexMap K₁ K₂ where
-  toFun _ := ULift.up (0 : Fin 2)
-  map_face s hs := by
-    change s.Nonempty at hs
-    change (s.image (fun _ : V₁ => ULift.up (0 : Fin 2))).Nonempty
-    rcases hs with ⟨x, hx⟩
-    exact ⟨ULift.up (0 : Fin 2), Finset.mem_image.mpr ⟨x, hx, rfl⟩⟩
+private def g : VertexMap K₁ K₂ :=
+  VertexMap.ofFaceImage (fun _ => ULift.up (0 : Fin 2)) (by
+    intro s hs
+    change (s.image (fun _ => ULift.up (0 : Fin 2))).Nonempty
+    exact hs.image _)
 
 /-- The cross-universe composition law applies to a concrete three-level vertex chain. -/
 theorem crossUniverse_comp_three_universes :=

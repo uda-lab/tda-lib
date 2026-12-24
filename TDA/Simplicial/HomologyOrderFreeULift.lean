@@ -21,7 +21,8 @@ open CategoryTheory
 
 noncomputable section
 
-private noncomputable def homologyFunctorMapIso
+/-- A functor preserving homology commutes with homology of chain complexes. -/
+noncomputable def homologyFunctorMapIso
     {C D : Type*} [Category C] [Category D]
     [Limits.HasZeroMorphisms C] [Limits.HasZeroMorphisms D]
     [CategoryWithHomology C] [CategoryWithHomology D]
@@ -193,7 +194,9 @@ private noncomputable def chainULiftMappedComponentIso {V : Type u} [LinearOrder
       exact e.apply_symm_apply c
   }
 
-private noncomputable def chainULiftMappedComplexIso {V : Type u} [LinearOrder V]
+/-- The carrier lift of the ordered chain complex is isomorphic to the chain complex
+on the lifted vertices with their inherited order. -/
+noncomputable def chainULiftMappedComplexIso {V : Type u} [LinearOrder V]
     (K : PreAbstractSimplicialComplex V) (k : Type v) [Ring k] :
     ((ModuleCat.uliftFunctor.{r, max u v} k).mapHomologicalComplex (ComplexShape.down ℕ)).obj
         (simplicialChainComplex K k) ≅
