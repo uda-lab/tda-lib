@@ -14,18 +14,6 @@ def nodes (L : Layers n) : List (Node L) :=
   (tokens L).map Sum.inl ++
     ((tokens L).sigma (fun x => List.finRange (color L x + 2))).map Sum.inr
 
-private theorem nodup_sigma_finRange {α : Type} (l : List α) (h : l.Nodup) (size : α → ℕ) :
-    (l.sigma (fun a => List.finRange (size a))).Nodup := by
-  induction l with
-  | nil => simp
-  | cons a l ih =>
-    obtain ⟨ha, hl⟩ := List.nodup_cons.mp h
-    rw [List.sigma_cons, List.nodup_append']
-    refine ⟨(List.nodup_finRange _).map sigma_mk_injective, ih hl, ?_⟩
-    intro x hx hy
-    obtain ⟨b, _, rfl⟩ := List.mem_map.mp hx
-    exact ha ((List.mem_sigma.mp hy).1)
-
 private theorem nodup_sum {α β : Type} (xs : List α) (ys : List β)
     (hx : xs.Nodup) (hy : ys.Nodup) : (xs.map Sum.inl ++ ys.map Sum.inr).Nodup := by
   rw [List.nodup_append']
@@ -39,8 +27,9 @@ theorem mem_tokens (L : Layers n) (x : Token L) : x ∈ tokens L := by
 
 /-- Each token occurs exactly once in the token list. -/
 theorem tokens_nodup (L : Layers n) : (tokens L).Nodup :=
-  nodup_sum _ _ (nodup_sigma_finRange _ (List.nodup_finRange _) _)
-    (nodup_sigma_finRange _ (List.nodup_finRange _) _)
+  nodup_sum _ _
+    ((List.nodup_finRange _).sigma (fun i => List.nodup_finRange (L.verts i)))
+    ((List.nodup_finRange _).sigma (fun e => List.nodup_finRange (L.arcs e)))
 
 /-- The node list contains every center and leaf. -/
 theorem mem_nodes (L : Layers n) (x : Node L) : x ∈ nodes L := by
@@ -50,7 +39,8 @@ theorem mem_nodes (L : Layers n) (x : Node L) : x ∈ nodes L := by
 
 /-- Each center and leaf occurs exactly once in the node list. -/
 theorem nodes_nodup (L : Layers n) : (nodes L).Nodup :=
-  nodup_sum _ _ (tokens_nodup L) (nodup_sigma_finRange _ (tokens_nodup L) _)
+  nodup_sum _ _ (tokens_nodup L)
+    ((tokens_nodup L).sigma (fun x => List.nodup_finRange (color L x + 2)))
 
 /-- The equivalence taking each enumerated position to its node. -/
 def nodeEquiv (L : Layers n) : Fin (nodes L).length ≃ Node L :=

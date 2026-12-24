@@ -113,20 +113,12 @@ private noncomputable def arcColorEquiv (L : Layers n) (e : Fin n) :
 private theorem left_incident (L : Layers n) (e : Fin n) (z : Fin (L.arcs e))
     (v : Fin (L.verts e.castSucc)) :
     incident L (.inl ⟨e.castSucc, v⟩) (.inr ⟨e, z⟩) = true ↔ v = L.left e z := by
-  have hne : e.castSucc ≠ e.succ := by
-    intro h
-    have hval := congrArg Fin.val h
-    simp at hval
-  simp [incident, hne]
+  simp [incident, (Fin.castSucc_lt_succ (i := e)).ne]
 
 private theorem right_incident (L : Layers n) (e : Fin n) (z : Fin (L.arcs e))
     (v : Fin (L.verts e.succ)) :
     incident L (.inl ⟨e.succ, v⟩) (.inr ⟨e, z⟩) = true ↔ v = L.right e z := by
-  have hne : e.succ ≠ e.castSucc := by
-    intro h
-    have hval := congrArg Fin.val h
-    simp at hval
-  simp [incident, hne]
+  simp [incident, (Fin.castSucc_lt_succ (i := e)).ne.symm]
 
 private theorem isoYes_of_plain (g : Grid n) (p : Node L ≃ Node N)
     (hp : ∀ x y, plain N (p x) (p y) = plain L x y) : IsoYes g L N := by

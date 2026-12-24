@@ -6378,7 +6378,8 @@ to level `i` and gap `e`. `incident` joins each arc token to its two endpoint to
 `incident_symm`, `incident_loopless`, `plain_symm` and `plain_loopless` state symmetry and
 irreflexivity. For `g : Grid n` and `L N : Layers n`, `plain_iff` identifies
 `SameAdj (plain L) (plain N)` with `IsoYes g L N` on the common grid. The forward proof
-recovers both endpoint maps from the colors determined by the pendant leaves.
+recovers both endpoint maps from center adjacency and the colors determined by the
+pendant leaves.
 
 `tokens` lists vertices by level and position, then arcs by gap and position. `nodes` lists
 centers in token order, then leaves by center and leaf position. `mem_tokens`, `tokens_nodup`,
