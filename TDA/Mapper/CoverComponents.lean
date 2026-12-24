@@ -1,5 +1,5 @@
 import TDA.Reeb.PerturbationDistance
-import Mathlib.Data.Finite.Sigma
+import Mathlib.Basic.Finite.Sigma
 
 /-!
 # Components over cover saturations

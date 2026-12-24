@@ -279,7 +279,7 @@ theorem quotientIncl_injective_of_two_vertices_separated
   apply LinearMap.ker_eq_bot.mp
   rw [Submodule.eq_bot_iff]
   intro x hx
-  induction x using Quotient.inductionOn' with
+  induction x using Quotient.inductionOn with
   | _ z =>
     let a : k := (z : Chain K k 0) u
     let b : k := (z : Chain K k 0) v

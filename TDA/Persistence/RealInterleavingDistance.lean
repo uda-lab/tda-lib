@@ -1,5 +1,5 @@
 import TDA.Persistence.RealInterleavingLaws
-import Mathlib.Data.ENNReal.Operations
+import Mathlib.Basic.ENNReal.Operations
 
 /-!
 # Extended real interleaving distance

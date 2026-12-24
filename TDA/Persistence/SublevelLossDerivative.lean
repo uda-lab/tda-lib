@@ -399,7 +399,7 @@ theorem sublevelDiagramScalarLoss_hasFDerivAt {U : Set E} (hU : IsOpen U)
     ext h
     rw [fixedFaceLift_fderiv_eq_selection k F e p hU hx hF]
     simp only [ContinuousLinearMap.comp_apply, Finset.sum_apply,
-      ContinuousLinearMap.smul_apply, smul_eq_mul]
+      smul_apply, smul_eq_mul]
     have hexp : D (R (G h)) =
         ∑ s : TotalFace K,
           D (R (Pi.single (M := fun _ : TotalFace K => ℝ) s 1)) * (G h) s := by
