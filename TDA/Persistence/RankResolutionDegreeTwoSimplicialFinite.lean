@@ -1166,7 +1166,7 @@ private theorem homologyEquiv_naturality (k : Type u) [Field k] {p q : grid.Poin
       ((homologyKernelQuotient.{u,0,u} k (simplicialChainComplex (stage p) k) 1).hom.hom x))
   rw [hn]
   generalize (homologyKernelQuotient.{u,0,u} k (simplicialChainComplex (stage p) k) 1).hom.hom x = w
-  induction w using Quotient.inductionOn' with
+  induction w using Quotient.inductionOn with
   | _ z =>
     change quotientEquiv k q (simplicialQuotientIncl k (stage_mono hpq) 1
       (Submodule.mkQ (R := k) (M := simplicialCycles (stage p) k 1)

@@ -2,7 +2,7 @@ import Mathlib.Algebra.Order.Group.Pointwise.Interval
 import Mathlib.Analysis.Convex.Basic
 import Mathlib.CategoryTheory.Category.Preorder
 import Mathlib.CategoryTheory.NatIso
-import Mathlib.Data.NNReal.Basic
+import Mathlib.Basic.NNReal.Basic
 import Mathlib.Topology.Algebra.Group.Pointwise
 import Mathlib.Topology.Algebra.Ring.Real
 import Mathlib.Topology.Instances.EReal.Lemmas

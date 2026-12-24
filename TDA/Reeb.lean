@@ -86,4 +86,8 @@ import TDA.Reeb.ThickeningWindow
 import TDA.Reeb.ThickeningPresentation
 import TDA.Reeb.ThickeningConstructible
 import TDA.Reeb.ThickeningCosheafComparison
+import TDA.Reeb.InterleavingDistanceULift
+import TDA.Reeb.RealizationUniverse
+import TDA.Reeb.ConstructibleHeight
+import TDA.Reeb.ConstructibleHeightDistance
 import TDA.Reeb.Complexity.Cells

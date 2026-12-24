@@ -48,7 +48,7 @@ section HomologyQuotientFixtures
 
 private theorem quotientBottom_zero (n : ℕ) (x :
     coordinateHomology (⊥ : PreAbstractSimplicialComplex (Fin 3)) ℤ n) : x = 0 := by
-  induction x using Quotient.inductionOn' with
+  induction x using Quotient.inductionOn with
   | _ z =>
     change (coordinateBoundaries (⊥ : PreAbstractSimplicialComplex (Fin 3)) ℤ n).mkQ z = 0
     rw [bottom_cycles_zero n z]

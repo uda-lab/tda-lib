@@ -1,6 +1,6 @@
 import TDA.Filtration.CechSupNorm
 import Mathlib.Order.OrderDual
-import Mathlib.Data.NNReal.Basic
+import Mathlib.Basic.NNReal.Basic
 
 /-!
 # Normalized subdivision-Rips bifiltrations

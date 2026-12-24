@@ -182,7 +182,7 @@ theorem simplicialQuotientIncl_id (K : PreAbstractSimplicialComplex V) (n : ℕ)
     simplicialQuotientIncl R (le_refl K) n = LinearMap.id := by
   apply LinearMap.ext
   intro z
-  induction z using Quotient.inductionOn' with
+  induction z using Quotient.inductionOn with
   | _ z =>
     change simplicialQuotientIncl R (le_refl K) n
       (Submodule.mkQ (R := R) (M := simplicialCycles K R n)
@@ -195,7 +195,7 @@ theorem simplicialQuotientIncl_comp (h : K ≤ L) (g : L ≤ M) (n : ℕ) :
       (simplicialQuotientIncl R g n).comp (simplicialQuotientIncl R h n) := by
   apply LinearMap.ext
   intro z
-  induction z using Quotient.inductionOn' with
+  induction z using Quotient.inductionOn with
   | _ z =>
     change simplicialQuotientIncl R (h.trans g) n
       (Submodule.mkQ (R := R) (M := simplicialCycles K R n)
