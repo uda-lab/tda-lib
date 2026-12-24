@@ -8,6 +8,65 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- Pendant-leaf graphs for rational common-grid Reeb diagrams, in `TDA.Reeb.Complexity.Leaves`.
+  `Token`, `color`, `incident`, `Node` and `plain` retain vertex positions and each arc
+  occurrence. `incident_symm`, `incident_loopless`, `plain_symm` and `plain_loopless` give
+  the Boolean adjacency laws. `plain_iff` equates uncolored graph isomorphism with
+  `IsoYes` on the common grid. `tokens` and `nodes` enumerate the carriers with
+  `mem_tokens`, `tokens_nodup`, `mem_nodes` and `nodes_nodup`; `nodeEquiv_apply` specifies
+  the forward map of `nodeEquiv`. `plainEdges_nodup` and `mem_plainEdges` characterize
+  the ordered upper-triangle list `plainEdges`, and `nodes_length_le` bounds its vertex carrier.
+
+- Subdivision of independently graded Reeb layers: `Complexity.Extends` expresses inclusion
+  of rational levels, and `Extends.real` gives the corresponding real inclusion.
+  `unionGrid` computes the sorted union with exact rational equality. Its specifications are
+  `unionGrid_range`, `unionGrid_extends_left`, `unionGrid_extends_right`, and
+  `unionGrid_length_le`. `splitLayers` copies label blocks and preserves arc occurrences.
+  `splitLayers_verts_le` and `splitLayers_arcs_le` bound each new block by the original total
+  token count. `splitDataIso` identifies the output with geometric refinement data, and
+  `splitIso` gives the isomorphism of realizations over the real line.
+  `splitIsoYes_iff` and `splitReebAt_iff` transport the two decision predicates between
+  subdivisions on a common extending grid and the original realizations or cosheaves.
+
+- Cyclic strip triangulation: `TDA.Simplicial.Patch.stripTri` labels the two triangles at each
+  position between disjoint injective rings. `stripEdge` labels the four boundary, diagonal and
+  radial edge rows. `stripTri_card`, `stripTri_injective` and `cycPair_injective` classify the
+  triangles and cyclic boundary pairs; `stripEdge_injective` and `stripEdge_exhaustive` classify
+  the edges. `outerEdge_incident_iff`, `innerEdge_incident_iff`, `diagonal_incident_iff` and
+  `radial_incident_iff` give exact incidence, and `strip_connected` proves connectedness through
+  shared mixed edges.
+
+- Port complex: `TDA.Simplicial.Patch.complex P` is the nonempty downward closure of the row
+  edges `rowEdge` and the triangles `tri` tagged by `Tri P`: bottom and intact top triangles,
+  two cyclic strips per port and the padding triangle. `mem_complex`, `singleton_mem`,
+  `rowEdge_card`, `rowEdge_mem`, `tri_card`, `tri_mem` and `card_le_three_of_mem` describe its
+  faces; `mem_iff_of_card_eq_two` and `mem_iff_of_card_eq_three` classify edges and triangles,
+  and `rowEdge_subset_tri` places each row edge in the inner second-strip triangle of a port.
+
+- `TDA.Persistence.InterleavingComplexity.Mask` and `InverseOK` encode two-sided zero-pattern
+  inverse problems over `F = ZMod 2`. `dim`, executable `corner`, and `corner_iff` embed partial
+  binary dot-product tests and characterize feasibility. `CornerExamples` checks zero-size,
+  required and free cells, a feasible 2×2 partial product, repeated entries, and a two-sided
+  slack regression.
+
+- Interval components as classes of active tokens, in `TDA.Reeb.Complexity.Tokens`.
+  `support`, `Active`, `link` and `Parts` give, for each open interval, the incidence classes
+  of the vertex and arc tokens whose support lies in its envelope.
+  `support_inl_le_envelope_iff` and `support_inr_le_envelope_iff` characterize active vertex and
+  arc tokens, `link_iff` characterizes `link` by incidence, `isEmpty_parts` covers empty
+  intervals, and `mk_eq_mk_iff` equates class equality with reachability through active tokens.
+  `push` with `push_mk`, `push_id` and `push_comp` gives the inclusion maps, and `moveEq` with
+  `moveEq_mk`, `moveEq_symm_mk` and `moveEq_eq_push` identifies the classes of intervals with
+  equal envelopes.
+
+## v0.7.1
+
+Published 2026-12-25. [Release notes](https://github.com/uda-lab/tda-lib/releases/tag/v0.7.1)
+· [Versioned API guide](https://github.com/uda-lab/tda-lib/blob/v0.7.1/docs/api.md).
+
+Lean: `leanprover/lean4:v4.35.0`, as in v0.7.0. All v0.7.0 modules and theorem pins
+retain their names. See the release notes for migration and review details.
+
 - Two-level Reeb flags for finite simple graphs: `Complexity.Adj` stores a positional Boolean
   adjacency table, and `edgePairs` enumerates its true upper-triangle entries in lexicographic
   order. `mem_edgePairs`, `edgePairs_nodup` and `edgePairs_length_le` specify its contents;
@@ -24,25 +83,6 @@ cross-version compatibility promise.
   `path_edge_count`, `triangle_edge_count`, `path_sizes`, `triangle_sizes`,
   `path_repeated_low_endpoint` (two distinct flags both have low endpoint `1`) and
   `path_not_iso_triangle`.
-
-- Pendant-leaf graphs for rational common-grid Reeb diagrams, in `TDA.Reeb.Complexity.Leaves`.
-  `Token`, `color`, `incident`, `Node` and `plain` retain vertex positions and each arc
-  occurrence. `incident_symm`, `incident_loopless`, `plain_symm` and `plain_loopless` give
-  the Boolean adjacency laws. `plain_iff` equates uncolored graph isomorphism with
-  `IsoYes` on the common grid. `tokens` and `nodes` enumerate the carriers with
-  `mem_tokens`, `tokens_nodup`, `mem_nodes` and `nodes_nodup`; `nodeEquiv_apply` specifies
-  the forward map of `nodeEquiv`. `plainEdges_nodup` and `mem_plainEdges` characterize
-  the ordered upper-triangle list `plainEdges`, and `nodes_length_le` bounds its vertex carrier.
-
-- Interval components as classes of active tokens, in `TDA.Reeb.Complexity.Tokens`.
-  `support`, `Active`, `link` and `Parts` give, for each open interval, the incidence classes
-  of the vertex and arc tokens whose support lies in its envelope.
-  `support_inl_le_envelope_iff` and `support_inr_le_envelope_iff` characterize active vertex and
-  arc tokens, `link_iff` characterizes `link` by incidence, `isEmpty_parts` covers empty
-  intervals, and `mk_eq_mk_iff` equates class equality
-  with reachability through active tokens. `push` with `push_mk`, `push_id` and `push_comp`
-  gives the inclusion maps, and `moveEq` with `moveEq_mk`, `moveEq_symm_mk` and
-  `moveEq_eq_push` identifies the classes of intervals with equal envelopes.
 
 - Constructible heights on carriers in any universe: `RGraph.IsConstructibleHeight f` for
   `f : C(X, ℝ)` with `X : Type u`, with the data `RGraph.HeightPresentation`,
@@ -134,7 +174,7 @@ cross-version compatibility promise.
   and the writers `writePair` and `writeDecision`. Membership in `isoProblem`, `reebProblem`
   and `mergeProblem` is characterized by `mem_isoProblem_iff`, `mem_reebProblem_iff`
   and `mem_mergeProblem_iff`. The round trips are `readPair_writePair`, `readR_writeDecision`
-  and `readM_writeDecision`. `validMerge_eq_isSome` certifies the merge syntax bit `validMerge`,
+  and `readM_writeDecision`. `validMerge` is the bit `(readM x).isSome` (`validMerge_eq_isSome`),
   and `readR_of_readM` recovers the same decoded layers and radius. The exact input counts are
   `readPair_counts`, `readR_counts` and `readM_counts`. Component results are
   `WireFraction.readGrid_write`, `WireFraction.readRadius_write`, `WireDiagram.read_write`,
@@ -164,17 +204,6 @@ cross-version compatibility promise.
   `TDA.Reeb.Complexity.Examples.single_gap_components`,
   `TDA.Reeb.Complexity.Examples.parallel_not_iso_single`, and
   `TDA.Reeb.Complexity.Examples.parallel_not_reebAt_single`.
-
-- Subdivision of independently graded Reeb layers: `Complexity.Extends` expresses inclusion
-  of rational levels, and `Extends.real` gives the corresponding real inclusion.
-  `unionGrid` computes the sorted union with exact rational equality. Its specifications are
-  `unionGrid_range`, `unionGrid_extends_left`, `unionGrid_extends_right`, and
-  `unionGrid_length_le`. `splitLayers` copies label blocks and preserves arc occurrences.
-  `splitLayers_verts_le` and `splitLayers_arcs_le` bound each new block by the original total
-  token count. `splitDataIso` identifies the output with geometric refinement data, and
-  `splitIso` gives the isomorphism of realizations over the real line.
-  `splitIsoYes_iff` and `splitReebAt_iff` transport the two decision predicates between
-  subdivisions on a common extending grid and the original realizations or cosheaves.
 
 - Pair counts of acyclic matchings on finite complexes: `TDA.Persistence.Morse.Optimal` defines
   `FaceOf`, `Rel`, `pairs`, `lowerCount`, `missed` and `reaches`, with `pairs_eq_lowerCount`,
@@ -208,15 +237,6 @@ cross-version compatibility promise.
   `Fin (size P)`. `mat` stores occurrence counts modulo two;
   `mat_apply_eq_ite_of_nodup` and `mat_mulVec_eq_sum_occurrences` expose its entry and product
   formulas.
-
-- Cyclic strip triangulation: `TDA.Simplicial.Patch.stripTri` labels the two triangles at each
-  position between disjoint injective rings. `stripEdge` labels the four boundary, diagonal and
-  radial edge rows. `stripTri_card`, `stripTri_injective` and `cycPair_injective` classify the
-  triangles and cyclic boundary pairs; `stripEdge_injective` and `stripEdge_exhaustive` classify
-  the edges. `outerEdge_incident_iff`, `innerEdge_incident_iff`, `diagonal_incident_iff` and
-  `radial_incident_iff` give exact incidence, and `strip_connected` proves connectedness through
-  shared mixed edges.
-
 - Prescribed binary dot products for ordinary three-literal satisfiability:
   `InterleavingComplexity.Formula` and `Sat` describe signed occurrences and satisfaction;
   `OneTest` and `Feasible` describe matrix support and prescribed product entries over
@@ -296,9 +316,8 @@ cross-version compatibility promise.
   `hollow_triangle_repeated_face_grades`, and
   `cech_stability_client`.
 
-- `import TDA.Persistence` and `import TDA.Sheaf` no longer load the standalone fixtures. They
-  are in `TDA.Persistence.Examples` and `TDA.Sheaf.Examples` and remain available through
-  `import TDA`. `TDA.Sheaf.OrthantBirthFixture` remains imported by `TDA.Sheaf` as a reusable
+- The standalone fixtures of `TDA.Persistence` and `TDA.Sheaf` moved to
+  `TDA.Persistence.Examples` and `TDA.Sheaf.Examples`; `import TDA` loads them. `TDA.Sheaf.OrthantBirthFixture` remains imported by `TDA.Sheaf` as a reusable
   library interface.
 
 - `LocallyFiniteDecoratedDiagram.finiteSourceCost_le_matchingCost` and
@@ -368,7 +387,7 @@ cross-version compatibility promise.
   `simplicialHomologyMapOrderFreeCrossUniverse_comp` composes maps across three vertex
   universes using `moduleCatULiftSwapIso`, and
   `simplicialHomologyMapOrderFreeCrossUniverse_apply_simplicialHomologyClass` identifies the
-  class image. Fixtures cover the hollow triangle over `ZMod 3`
+  class image with the class of the cycle `vertexMapCycle` (`vertexMapCycle_coe`). Fixtures cover the hollow triangle over `ZMod 3`
   (`hollowTriangle_crossUniverse_class_map_nonzero`), a vertex merge
   (`mergeTwo_crossUniverse_degreeOne_zero`), composition (`crossUniverse_comp_three_universes`),
   and the empty complex (`emptyComplex_crossUniverse_map_eq_zero`).
@@ -389,7 +408,7 @@ cross-version compatibility promise.
   `FiniteConstructible.moduleDiagram_descend`,
   `FiniteConstructible.bottleneck_le_of_interleaving_descend` and
   `FiniteConstructible.bottleneck_eq_distance_descend`. `logDgmOrderFree` and
-  `sparseLogDiagramOrderFree_bottleneck_le` now take a field `k : Type v` in any universe, with
+  `sparseLogDiagramOrderFree_bottleneck_le` take a field `k : Type v` in any universe, with
   `finiteDimensional_logModule_obj`. Fixtures: `TwoVertex`, `edgeStage`, `edgeFiltration`,
   `edgeH0`, `edgeH0_finiteDimensional`, `edgeH0_rank`, `essentialBar`, `shortBar`,
   `edgeH0_rankBarcode_descend` (the descent of a `ZMod 3` homology module with labels in
@@ -433,7 +452,10 @@ cross-version compatibility promise.
   size and grade-height hypotheses of the counter and height bounds on raw inputs;
   `polynomialTwoGenerator_polynomialRun_value` and `polynomialBoundary_polynomialRun_value`
   evaluate the polynomial evaluator on two fixtures. `polynomialEssentialSorted_length` is
-  deprecated in favour of `List.length_insertionSort`.
+  deprecated in favour of `List.length_insertionSort`. Also deprecated:
+  `FiniteCostSelection.sup_empty_eq_zero` (use `Finset.sup_empty`),
+  `FiniteCostSelection.inf_empty_eq_top` (use `Finset.inf_empty`) and
+  `height₂_le_height₁_add` (use `abs_sub_le_iff`).
 
 - Compact slice candidates expose `compactSliceCandidateBox_contains_iff`,
   `mem_compactSliceCandidateForms_iff` and `mem_compactSliceCandidatePoints_iff`, explicit
@@ -456,7 +478,9 @@ cross-version compatibility promise.
   `RationalBottleneck.integerPresentation_finite_length`,
   `rationalFiniteAt_eq_offDiagonalBars_get` and
   `rationalEssentialAt_eq_essentialBirths_get`. Removed the unused, unpinned
-  `rationalFinite` and `rationalEssential` definitions. `GradedFree.GradedGenerators.rename`
+  `rationalFinite` and `rationalEssential` definitions, which abbreviated
+  `rationalFiniteAt (commonDenominator D E) D` and
+  `rationalEssentialAt (commonDenominator D E) D`. `GradedFree.GradedGenerators.rename`
   reindexes generator occurrences, and `renameModuleIso`, `renameModuleIso_birth` and
   `renameModuleIso_apply_val` describe the induced free-module isomorphism. Raw geometry
   signatures use the public `RationalPresentationInput.RawInput` name. Added
