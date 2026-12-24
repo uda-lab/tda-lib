@@ -112,6 +112,13 @@ cross-version compatibility promise.
   `Fin (size P)`. `mat` stores occurrence counts modulo two;
   `mat_apply_eq_ite_of_nodup` and `mat_mulVec_eq_sum_occurrences` expose its entry and product
   formulas.
+- Prescribed binary dot products for ordinary three-literal satisfiability:
+  `InterleavingComplexity.Formula` and `Sat` describe signed occurrences and satisfaction;
+  `OneTest` and `Feasible` describe matrix support and prescribed product entries over
+  `F = ZMod 2`. The executable `tests` builds the masks, and `tests_iff` proves feasibility
+  is equivalent to satisfiability, including empty formulas, repeated literals and unused
+  variables.
+
 - Finite interleaving certificates: in `TDA.Persistence.InterleavingComplexity`, `Cert X Y`
   holds six F₂ matrices between validated presentations, with relation matrix `D X` the
   transpose of the stored coefficients. `ValidAt ε X Y w` combines the support masks `fits` at

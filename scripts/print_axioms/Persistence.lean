@@ -10808,3 +10808,4 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.Morse.Optimal.SpokesExamples.simplexPeel_lift
 
 #print axioms TDA.Persistence.InterleavingComplexity.complete_corner
+#print axioms TDA.Persistence.InterleavingComplexity.tests_iff

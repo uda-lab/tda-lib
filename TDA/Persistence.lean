@@ -56,6 +56,7 @@ import TDA.Persistence.FinitePresentation
 import TDA.Persistence.MatrixPresentation
 import TDA.Persistence.RationalPresentationInput
 import TDA.Persistence.InterleavingComplexity.Certificate
+import TDA.Persistence.InterleavingComplexity.OneTest
 import TDA.Persistence.InterleavingComplexity.Fiber
 import TDA.Persistence.InterleavingComplexity.MapLift
 import TDA.Persistence.RationalPresentationPermutation
