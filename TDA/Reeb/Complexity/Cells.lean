@@ -10,6 +10,18 @@ variable {n m : ℕ}
 private def heightAt (t : Grid m) : Fin (m + 3) → Option ℚ :=
   Fin.cases none (Fin.lastCases none (some ∘ t.q))
 
+@[simp] private theorem heightAt_zero (t : Grid m) : heightAt t 0 = none := by
+  simp [heightAt]
+
+@[simp] private theorem heightAt_last (t : Grid m) :
+    heightAt t (Fin.last (m + 2)) = none := by
+  change heightAt t (Fin.last (m + 1)).succ = none
+  simp only [heightAt, Fin.cases_succ, Fin.lastCases_last]
+
+@[simp] private theorem heightAt_level (t : Grid m) (i : Fin (m + 1)) :
+    heightAt t i.castSucc.succ = some (t.q i) := by
+  simp [heightAt]
+
 private def lowerPosition (g : Grid n) : Option ℚ → Fin (n + 3)
   | none => 0
   | some a => (Finset.univ.filter fun i => g.q i ≤ a).sup fun i => i.castSucc.succ
@@ -70,8 +82,8 @@ private theorem thicken_cell_bounds (t : Grid m) (r : Radius)
       | last =>
         change thicken (eps r) (ofEReal (cellEndpoint t.real 0)
           (cellEndpoint t.real (Fin.last (m + 2)))) = _
-        simp [heightAt, lowerReal, upperReal, ofEReal_bot_top]
-      | cast j => simp [heightAt, lowerReal, upperReal, Grid.real, eps, Rat.cast_add,
+        simp [lowerReal, upperReal, ofEReal_bot_top]
+      | cast j => simp [lowerReal, upperReal, Grid.real, eps, Rat.cast_add,
           ofEReal_bot_coe, thicken_iio]
   | succ a =>
     cases b using Fin.cases with
@@ -84,14 +96,14 @@ private theorem thicken_cell_bounds (t : Grid m) (r : Radius)
         | last =>
           change thicken (eps r) (ofEReal (cellEndpoint t.real i.castSucc.succ)
             (cellEndpoint t.real (Fin.last (m + 2)))) = _
-          simp [heightAt, lowerReal, upperReal, Grid.real, eps, Rat.cast_sub,
+          simp [lowerReal, upperReal, Grid.real, eps, Rat.cast_sub,
             ofEReal_coe_top, thicken_ioi]
         | cast j =>
           have hij : t.real.value i < t.real.value j :=
             t.real.strictMono (by
               simpa only [Fin.succ_lt_succ_iff, Fin.castSucc_lt_castSucc_iff] using hab)
           rw [cellEndpoint_level, cellEndpoint_level, ofEReal_coe_coe, thicken_ioo hij]
-          simp [heightAt, lowerReal, upperReal, ofEReal_coe_coe, Grid.real, eps,
+          simp [lowerReal, upperReal, ofEReal_coe_coe, Grid.real, eps,
             Rat.cast_sub, Rat.cast_add]
 
 private theorem below_ofEReal {a b : EReal} (hab : a < b) (v : ℝ) :
