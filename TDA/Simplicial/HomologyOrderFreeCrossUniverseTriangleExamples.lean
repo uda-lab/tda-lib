@@ -187,6 +187,8 @@ private theorem homologyClass_ne_zero_of_noTwoFaces
     (h₂ : IsEmpty (Face K 2)) (hz : (z : Chain K R 1) ≠ 0) :
     simplicialHomologyClass R K 1 z ≠ 0 := by
   intro hclass
+  letI : HasQuotient (simplicialCycles K R 1) (Submodule R (simplicialCycles K R 1)) :=
+    Submodule.hasQuotient (R := R) (M := simplicialCycles K R 1)
   let q : simplicialHomology K R 1 →ₗ[R]
       (↥(simplicialCycles K R 1) ⧸ simplicialBoundaries K R 1) :=
     (homologyKernelQuotient R (simplicialChainComplex K R) 1).hom.hom
