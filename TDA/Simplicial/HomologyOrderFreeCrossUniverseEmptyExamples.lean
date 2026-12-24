@@ -4,7 +4,7 @@ set_option autoImplicit false
 
 /-! The induced map out of an empty complex is zero in every degree and over every ring. -/
 
-namespace TDA.Simplicial.HomologyOrderFreeCrossUniverseEmptyExamples
+namespace TDA.Simplicial.CrossUniverseExamples
 
 open CategoryTheory CategoryTheory.Limits
 
@@ -29,4 +29,4 @@ theorem emptyComplex_crossUniverse_map_eq_zero.{u,u',v} {V : Type u} {W : Type u
     ModuleCat.isZero_of_subsingleton _
   exact hsource.eq_zero_of_src _
 
-end TDA.Simplicial.HomologyOrderFreeCrossUniverseEmptyExamples
+end TDA.Simplicial.CrossUniverseExamples

@@ -6,7 +6,7 @@ set_option autoImplicit false
 
 /-! A hollow-triangle cycle and its cross-universe image. -/
 
-namespace TDA.Simplicial.HomologyOrderFreeCrossUniverseTriangleExamples
+namespace TDA.Simplicial.CrossUniverseExamples
 
 open CategoryTheory TDA.Simplicial
 
@@ -282,4 +282,4 @@ theorem mergeTwo_crossUniverse_degreeOne_zero :
   letI := ModuleCat.subsingleton_of_isZero h
   exact Subsingleton.elim _ _
 
-end TDA.Simplicial.HomologyOrderFreeCrossUniverseTriangleExamples
+end TDA.Simplicial.CrossUniverseExamples

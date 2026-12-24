@@ -83,12 +83,15 @@ lift when the vertex types share a universe
 (`simplicialHomologyMapOrderFreeCrossUniverse_comp`) uses `moduleCatULiftSwapIso` to align the
 orders of the two carrier lifts at the source, middle, and target.
 `simplicialHomologyOrderFreeULiftIso_naturality_vertexMap` gives naturality for every vertex
-map between vertex types in one universe. `simplicialHomologyMapOrderFreeCrossUniverse_apply_simplicialHomologyClass` identifies the
-image of a cycle class with the class represented by its vertex-chain image. The companion
-`simplicialHomologyOrderFreeULiftIso_chain_classes` gives the chain representative for the
-single-lift isomorphism. Examples cover a nonzero hollow-triangle class over `ZMod 3`, a map
-that merges two vertices and kills that class, composition through three universes, and the
-zero map from an empty complex.
+map between vertex types in one universe.
+`simplicialHomologyMapOrderFreeCrossUniverse_apply_simplicialHomologyClass` identifies the
+image of a cycle class with the class represented by its vertex-chain image.
+`simplicialHomologyOrderFreeULiftIso_chain_classes` gives the cycle representative for the
+single-lift isomorphism.
+The Simplicial examples include `hollowTriangle_crossUniverse_class_map_nonzero` over
+`ZMod 3`, `mergeTwo_crossUniverse_degreeOne_zero` for a vertex merge,
+`crossUniverse_comp_three_universes`, and
+`emptyComplex_crossUniverse_map_eq_zero`.
 The chain comparison is `chainULiftMappedComplexIso` for the inherited order on lifted
 vertices. The isomorphism `homologyFunctorMapIso` compares the homology functors before and
 after applying a homology-preserving functor.

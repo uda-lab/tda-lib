@@ -5,7 +5,7 @@ set_option autoImplicit false
 
 /-! A composition across vertex universes zero, one and two. -/
 
-namespace TDA.Simplicial.HomologyOrderFreeCrossUniverseCompositionExamples
+namespace TDA.Simplicial.CrossUniverseExamples
 
 open CategoryTheory TDA.Simplicial
 
@@ -33,4 +33,4 @@ private def g : VertexMap K₁ K₂ :=
 theorem crossUniverse_comp_three_universes :=
   simplicialHomologyMapOrderFreeCrossUniverse_comp (R := ZMod 3) (n := 0) f g
 
-end TDA.Simplicial.HomologyOrderFreeCrossUniverseCompositionExamples
+end TDA.Simplicial.CrossUniverseExamples
