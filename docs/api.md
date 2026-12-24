@@ -45,7 +45,7 @@ Mapper's `coverResolution` and Persistence's `finiteUpsetPairCost` use this maxi
 | Import and namespace | Main definitions and theorem families | Requirements and scope |
 |---|---|---|
 | `TDA.Filtration` / `TDA.Filtration` | `SimplicialFiltration`, support, `FilterFunction`, sublevels, `CompatibleOrder`, `OrderingEquivalent` and order chambers; ambient Čech complexes and relations (`Cech`); greedy sparse Rips filtrations (`SparseRips`, one-parameter) and normalized subdivision-Rips bifiltrations (`SubdivisionRips`) | Values belong to nonempty faces. Ordered values are separate from the ambient vertices; compatible enumerations require finite total faces. Support can grow with the index. |
-| `TDA.Simplicial` / `TDA.Simplicial` | Face `Chain`, signed `boundary`, square-zero chain complex, inclusion maps, `vertexChainMap`, `simplicialChainMap`, `simplicialHomology` / `simplicialHomologyMap` with the order-free `simplicialHomologyOrderFree`, `simplicialHomologyOrderFreeIso`, `simplicialHomologyIso_of_linearOrder` and `simplicialHomologyMapOrderFree`, finite coordinates, `VertexMap` / `Contiguous` / `PrismAdmissible`, arbitrary-apex cones (`ApexInsertionClosed`) and `barycentricHomologyIso` ([barycentric subdivision and prism homotopies](#barycentric-subdivision-and-prism-homotopies)) | Signed chains use an ambient vertex order and a ring. `simplicialHomologyMap` takes its source and target vertex types in one universe, with the ring in an independent universe. `simplicialHomologyOrderFree` is defined for an arbitrary vertex type (the order is chosen internally by `IsWellOrder.linearOrder WellOrderingRel`); `simplicialHomologyOrderFreeIso` identifies it with `simplicialHomology` for every supplied order, `simplicialHomologyIso_of_linearOrder` identifies the homology for two supplied orders, and `simplicialHomologyMapOrderFree` is natural against these isomorphisms (`simplicialHomologyMapOrderFree_iso_naturality`, `simplicialHomologyMap_comp_iso_of_linearOrder`); dimensions transfer through them (`finrank_simplicialHomologyOrderFree_eq`, `finrank_simplicialHomologyOrderFree_top_zero`). Finite-dimensional homology additionally uses a field and finite faces. A vertex map may identify vertices; contiguity is reflexive and symmetric, with composition laws, and is not asserted transitive. Cone contractions assume the chosen apex is a face and can be inserted into every face (`ApexInsertionClosed`). For barycentric homology, the vertex type is finite and nonempty, and its finite subsets have an auxiliary `LinearOrder (Finset V)`; naturality is for same-carrier inclusions. |
+| `TDA.Simplicial` / `TDA.Simplicial` | Face `Chain`, signed `boundary`, square-zero chain complex, inclusion maps, `vertexChainMap`, `simplicialChainMap`, `simplicialHomology` / `simplicialHomologyMap` with the order-free `simplicialHomologyOrderFree`, `simplicialHomologyOrderFreeIso`, `simplicialHomologyIso_of_linearOrder`, `simplicialHomologyMapOrderFree` and cross-universe `simplicialHomologyMapOrderFreeCrossUniverse`, finite coordinates, `VertexMap` / `Contiguous` / `PrismAdmissible`, arbitrary-apex cones (`ApexInsertionClosed`) and `barycentricHomologyIso` ([barycentric subdivision and prism homotopies](#barycentric-subdivision-and-prism-homotopies)) | Signed chains use an ambient vertex order and a ring. `simplicialHomologyMap` takes its source and target vertex types in one universe, with the ring in an independent universe. `simplicialHomologyOrderFree` is defined for an arbitrary vertex type (the order is chosen internally by `IsWellOrder.linearOrder WellOrderingRel`); `simplicialHomologyOrderFreeIso` identifies it with `simplicialHomology` for every supplied order, `simplicialHomologyIso_of_linearOrder` identifies the homology for two supplied orders, and `simplicialHomologyMapOrderFree` is natural against these isomorphisms (`simplicialHomologyMapOrderFree_iso_naturality`, `simplicialHomologyMap_comp_iso_of_linearOrder`); dimensions transfer through them (`finrank_simplicialHomologyOrderFree_eq`, `finrank_simplicialHomologyOrderFree_top_zero`). Finite-dimensional homology additionally uses a field and finite faces. A vertex map may identify vertices; contiguity is reflexive and symmetric, with composition laws, and is not asserted transitive. Cone contractions assume the chosen apex is a face and can be inserted into every face (`ApexInsertionClosed`). For barycentric homology, the vertex type is finite and nonempty, and its finite subsets have an auxiliary `LinearOrder (Finset V)`; naturality is for same-carrier inclusions. |
 | `TDA.Persistence` / `TDA.Persistence` | `PModule`, structure maps and reindexing; finite intervals, rank barcodes and decomposition; `Diagram`, `dgm`, `dgmOrderFree`, reduction, stability and calculus | The functor core needs a ring and a preorder, with independent coefficient/index/carrier universes. Finite decomposition has its narrower field, finite-chain, pointwise finite-dimensional and same carrier/coefficient universe assumptions. Sublevel diagrams and calculus retain their stated finite-face and local-lift hypotheses. `dgm` takes its coefficient field in the universe of the vertex type (`V : Type u`, `k : Type u`). `dgmOrderFree` accepts finite total faces and places its internal finite support labels in the coefficient field's universe, independently of the original vertex universe; it needs no order on the original vertices. The order-free `Rips.diagram`, `Cech.diagram` and `alphaRadiusDiagramOrderFree` take finite labels and a field in independent universes, with the vertex order chosen internally. |
 | `TDA.Topology` / `TDA.Topology` | `CoverFamily`, `Covers`, `Refinement`, `nerve`, `nerveMap`, `nerveMap_contiguous`, `MultiNerveCell`, its `projection` and `multiNerveMap`, path-cover and cosheaf interfaces; measure bifiltrations on the restricted two-copy index (`MeasureBifiltration`), finite-uniform Gromov–Prokhorov witnesses (`FiniteGromovProkhorov`, `FiniteGromovProkhorovWitness`) and the large-face multicover cover (`MulticoverCover`); [quotient maps after products](math/reeb-thickening-constructible.md#point-set-tools) with a locally compact or proper factor (`isQuotientMap_prodMap_id_left`, `isQuotientMap_prodMap_id_right`, `isQuotientMap_prodMap_id_Icc`, `isQuotientMap_prodMap_id_of_isProperMap`, `isQuotientMap_prodMap_id_of_compactSpace`); [realizations, subdivision mesh and nerves of nested convex families](#realizations-subdivision-mesh-and-nerves-of-nested-convex-families): `Realization`, `Realization.coordinateStar` and `Realization.nerve_coordinateStar`, iterated barycentric subdivision (`SubdivisionRealization.complex`, `realize`, `barycentricProjection`) with the mesh bound `SubdivisionRealization.diam_le`, nerve-preserving thickenings (`exists_pos_nerve_thickening_eq`, `exists_pos_common_convex_thickening`) and the nerve inclusion theorems `ConvexNerve.isIso_simplicialHomologyIncl` and `ConvexNerve.isIso_simplicialHomologyIncl_of_compact`; [the algebraic core of singular Mayer–Vietoris](#the-algebraic-core-of-singular-mayervietoris): small singular chains (`simplicesIn`, `smallSimplices`, `smallChains`), `shortExact_smallChains`, the connecting map `bicartδ` with `bicartδ_eq`, `bicartδ_flip` and `bicartδ_naturality`, and the criterion `quasiIso_of_iterate_mem`; [affine chains and the subdivision diameter bound](#affine-chains-and-the-subdivision-diameter-bound): `AffineChains.affineSSet`, the cone `coneMap` with `coneMap_d` and `coneMap_zero_d`, `toSingularChains`, and the bounds `IsSubdivisionSimplex.diam_range_realize_le` and `IsIteratedSubdivisionSimplex.diam_range_realize_le`; [small chains of a cover and the Mayer–Vietoris sequence](#small-chains-of-a-cover-and-the-mayervietoris-sequence): `quasiIso_smallChainsι` for a cover by interiors, `mayerVietorisδ` and the exactness lemmas `mayerVietoris_exact_inter`, `mayerVietoris_exact_sum` and `mayerVietoris_exact_space`; [the Mayer–Vietoris connecting map: sign and naturality](#the-mayervietoris-connecting-map-sign-and-naturality): `mayerVietorisδ_eq_bicartδ`, the sign lemma `mayerVietorisδ_liftCycles`, `mayerVietorisδ_flip`, and naturality `mayerVietorisδ_naturality`, `mayerVietorisInterMap_naturality` and `mayerVietorisSumMap_naturality` along `subsetRestrict`; [singular homology of contractible spaces and Mayer–Vietoris dimension counts](#singular-homology-of-contractible-spaces-and-mayervietoris-dimension-counts): `isIso_singularHomologyFunctor_map_of_homotopyEquiv`, `isZero_singularHomology_of_contractibleSpace`, `isZero_singularHomology_of_isEmpty`, `finrank_singularHomology_zero_of_contractibleSpace`, the Mayer–Vietoris vanishing and finiteness lemmas, `epi_mayerVietorisSumMap_zero` and the Euler identity `sum_finrank_singularHomology_of_mayerVietoris`, and the singular Euler–Poincaré formula for realizations of complexes on a finite type (`isZero_singularHomology_realization`, `finiteDimensional_singularHomology_realization`, `sum_finrank_singularHomology_realization`) | An indexed set family need not cover anything; `Covers` states coverage separately. Labels may repeat and members may be empty. A nerve face is nonempty and has a common witness. Refinement selectors need not be injective. A multinerve cell is a path component of a nonempty finite intersection; the projection to the nerve is an order isomorphism only under `IntersectionsPathSubsingleton`. The quotient-map product lemmas place no separation hypothesis on the quotient map; product stability is stated only for a locally compact factor or a proper surjection, not for arbitrary quotient maps. The convex nerve inclusion theorems take a finite linearly ordered index type and families of subsets of a real normed space; the subdivision, mesh and star-intersection contractibility statements take a finite vertex type. |
 | `TDA.Probability` / `TDA.Probability` | Atomic `Coupling`, `iid`, `transportCost`, `wasserstein` and `wassersteinInfinity`; the `pairEnergy` and `pairMaximum` moment bounds; `gromovWasserstein` and `gromovWassersteinInfinity`; the measure forms `MeasureCoupling`, `iidMeasure`, `measureWasserstein`, `measureGromovWasserstein` and their infinity versions | Couplings have exact probability marginals and costs are extended nonnegative infima; no optimizer is assumed. Atomic inputs are `PMF`s, measure inputs `ProbabilityMeasure`s. Gromov–Wasserstein uses the one-half distortion convention. The area contains no diagrams; `TDA.Persistence.RipsSampling` and `RipsSamplingMeasureStability` consume it. |
@@ -71,6 +71,32 @@ equality with the existing order-free barcode for that same compatible order.
 `simplicialHomologyOrderFreeULiftIso_naturality` compare order-free homology and its inclusion
 maps, with an independent lift amount `r`.
 
+### Cross-universe order-free simplicial homology maps
+
+`VertexMap.uliftTo` lifts a vertex map to independently chosen source and target universe levels;
+`VertexMap.ulift` chooses the opposite vertex universe on each side. The induced map
+`simplicialHomologyMapOrderFreeCrossUniverse` acts between the corresponding lifted
+order-free homology modules. It agrees with the ordinary order-free map after a single carrier
+lift when the vertex types share a universe
+(`simplicialHomologyMapOrderFreeCrossUniverse_eq_of_sameUniverse`) and preserves identities
+(`simplicialHomologyMapOrderFreeCrossUniverse_id`). The composition law
+(`simplicialHomologyMapOrderFreeCrossUniverse_comp`) uses `moduleCatULiftSwapIso` to align the
+orders of the two carrier lifts at the source, middle, and target.
+`simplicialHomologyOrderFreeULiftIso_naturality_vertexMap` gives naturality for every vertex
+map between vertex types in one universe.
+`simplicialHomologyMapOrderFreeCrossUniverse_apply_simplicialHomologyClass` identifies the
+image of a cycle class with the class represented by its vertex-chain image.
+`simplicialHomologyOrderFreeULiftIso_chain_classes` gives the cycle representative for the
+single-lift isomorphism.
+The Simplicial examples include `hollowTriangle_crossUniverse_class_map_nonzero` over
+`ZMod 3`, `mergeTwo_crossUniverse_degreeOne_zero` for a vertex merge,
+`crossUniverse_comp_three_universes`, and
+`emptyComplex_crossUniverse_map_eq_zero`.
+The chain comparison is `chainULiftMappedComplexIso` for the inherited order on lifted
+vertices. `chainULiftMappedComplexIso_hom_f_single` gives its action on each face generator.
+The isomorphism `homologyFunctorMapIso` compares the homology functors before and
+after applying a homology-preserving functor.
+
 ### Order-free simplicial persistence modules and diagrams
 
 For a filtration `F` over a preorder on vertices `V : Type u` with no order and a ring
@@ -91,15 +117,72 @@ Consequently the diagrams do not depend on the vertex order: `dgm_congr_linearOr
 `dgm k f n` for two linear orders on `V`, for every value order `α`, field `k : Type u`, filter
 and degree, and `logDgm_congr_linearOrder` does the same for the log-scale diagram `logDgm`.
 `moduleDiagram_eq_of_iso` states that isomorphic real modules have equal module diagrams on one
-grid. `logDgmOrderFree k f n` is the log-scale diagram for the internal order, with
-`logDgmOrderFree_eq` equating it with `logDgm k f n` for every supplied order.
+grid. For a field `k : Type v` in any universe, `logDgmOrderFree k f n` is the module diagram of
+the descent `PModule.descend` of the log-scale module for the internal order (its fibers are
+finite-dimensional by `finiteDimensional_logModule_obj`); for `k` in the vertex universe,
+`logDgmOrderFree_eq` equates it with `logDgm k f n` for every supplied order.
 `TDA.Persistence.SublevelDiagramLinearOrderExamples` compares the hollow-triangle diagrams for
 the natural order of `Fin 3` and the reversed order `fin3Reversed` over `ZMod 2` and `ZMod 3`
 (`hollowReal_dgm_congr_reversed_zmod2`, `hollowReal_dgm_congr_reversed_zmod3`), computes the
 reversed-order diagrams `{(1, ⊤)}` over both fields (`hollowReal_dgm_reversed_one` and
 `hollowReal_dgm_reversed_one_zmod3`) and the order-free log-scale diagram `{(0, ⊤)}`
-(`hollowReal_logDgmOrderFree_one`). The order-free log-scale diagram of a finite complex without
-faces has no points in every degree (`logDgmOrderFree_points_eq_zero_of_isEmpty`).
+(`hollowReal_logDgmOrderFree_one`). For a field in the vertex universe, the order-free log-scale
+diagram of a finite complex without faces has no points in every degree
+(`logDgmOrderFree_points_eq_zero_of_isEmpty`).
+
+### Universe descent of pointwise finite-dimensional persistence modules
+
+For a field `k : Type u` and a persistence module `M : PModule.{u,v,w} k P` on a preorder with
+finite-dimensional stages (`[∀ p, FiniteDimensional k (M.obj p)]`), `PModule.descend M :
+PModule.{u,v,u} k P` has the stage `Fin (finrank k (M.obj p)) → k` at `p` (`descend_obj`) and the
+structure maps of `M` conjugated by the coordinate equivalences `PModule.descendEquiv` of
+`Module.finBasis` (`structureMapLinear_descend`); its stages are finite-dimensional
+(`finiteDimensional_descend_obj`). `PModule.descendUliftIso` identifies
+`M ⋙ ModuleCat.uliftFunctor.{u, w} k` with `descend M ⋙ ModuleCat.uliftFunctor.{w, u} k`, and
+for carriers in a universe `max u w`, `PModule.descendIso : M ≅ descend M ⋙
+ModuleCat.uliftFunctor.{w, u} k`. Structure maps of the descent have the ranks of those of `M`
+(`finrank_range_structureMapLinear_descend`, from `finrank_range_equiv_comp_comp`), and an
+isomorphism `M ≅ N` induces `descendMapIso : descend M ≅ descend N`
+(`nonempty_iso_descend_of_iso`). `finiteDimensional_comp_uliftFunctor_obj` keeps
+finite-dimensionality under `ModuleCat.uliftFunctor`.
+
+On `Fin N`, `structureMapRank_descend` equates the ranks of `descend M` with the ranks of the
+structure maps of `M`, and `rankBarcode_descend_eq_iff` characterises `rankBarcode (descend M)`
+as the barcode `B` with `B.countP (fun I => I.birth ≤ i ∧ j < I.death)` equal to the rank of the
+structure map of `M` from `i` to `j` for every `i ≤ j`. For `M` in the field's universe,
+`structureMapRank_descend_self` and `rankBarcode_descend` give the ranks and the barcode of `M`;
+`rankBarcode_descend_congr` equates the barcodes of the descents of isomorphic modules, and
+`rankBarcode_descend_uliftFunctor` gives the barcode of `A` for the descent of
+`A ⋙ ModuleCat.uliftFunctor.{w, u} k`.
+
+For real modules over a ring, `RealInterleaving.mapFunctor` carries an interleaving of `M` and
+`N` to `M ⋙ G` and `N ⋙ G` for every functor `G` between module categories, and
+`RealInterleaving.ofFullyFaithful` carries it back along a fully faithful `G`;
+`nonempty_realInterleaving_comp_iff`, `realInterleavingDistance_comp_of_fullyFaithful`,
+`nonempty_realInterleaving_uliftFunctor_iff` and `realInterleavingDistance_uliftFunctor` are the
+resulting equivalences and distance equalities. For pointwise finite-dimensional real modules
+over a field, `RealInterleaving.descend` and `RealInterleaving.ofDescend` transport
+interleavings with the same parameter between `M`, `N` and their descents, so
+`realInterleavingDistance_descend` equates the two distances, and
+`FiniteConstructible.IsConstructible.descend` keeps finite constructibility on the same grid.
+`FiniteConstructible.bottleneck_le_of_interleaving_descend` and
+`FiniteConstructible.bottleneck_eq_distance_descend` are the algebraic stability bound and the
+isometry for the module diagrams of the descents of finite-constructible, pointwise
+finite-dimensional modules with carriers in any universe;
+`FiniteConstructible.moduleDiagram_descend` equates the diagram of the descent with that of the module in the field's universe.
+
+`TDA.Persistence.UniverseDescentExamples` computes, from the component counts in `edgeH0_rank`,
+the barcode `{essentialBar, shortBar}` of the descent of `edgeH0`, the degree-zero homology over
+`ZMod 3` of the graph filtration `edgeFiltration` (stages `edgeStage`) on `TwoVertex : Type 1`
+(`edgeH0_rankBarcode_descend`); the empty barcode of the descent of the zero module
+`zeroModule` with carriers in `Type 1` (`zeroModule_rankBarcode_descend`); bottleneck distance
+zero for the descent of the real zero module `zeroReal` on the grid `emptyGrid`
+(`zeroReal_isConstructible`, `zeroReal_bottleneck_descend`); and, for the one-bar module
+`liftedBar` lifted to `Type 1`, the barcode `{lateBar}` of its descent
+(`liftedBar_rankBarcode_descend`) and its zero-dimensional stage `0`
+(`liftedBar_descend_finrank_zero`). The fixture instances `edgeH0_finiteDimensional`,
+`zeroModule_finiteDimensional` and `zeroReal_finiteDimensional` supply the finite-dimensional
+stages.
 
 ### Cross-universe order-free sublevel diagrams
 
@@ -556,6 +639,46 @@ Repeated row indices are retained, and `mass P` counts all list positions.
 modulo two.
 For a duplicate-free column, `mat_apply_eq_ite_of_nodup` gives its membership indicator.
 `mat_mulVec_eq_sum_occurrences` sums each matching list position separately.
+
+### Cyclic strip triangulation
+
+`TDA.Simplicial.Patch.cycNext` is `finRotate m`. The maps `outer` and `inner` define the two
+triangles at each cyclic position, and `stripTri` labels the `2m` triangles by `Bool × Fin m`.
+Under injective, disjoint ring maps and `3 ≤ m`, `stripTri_card` gives three vertices per
+triangle and `stripTri_injective` distinguishes all labels. `cycPair_injective` records the
+uniqueness of each ring's cyclic boundary pair.
+
+`stripEdge` labels the outer boundary, inner boundary, diagonal and radial pairs in `Fin 4 × Fin m`.
+`stripEdge_injective` and `stripEdge_exhaustive` give the distinct labels and characterize every
+two-vertex face of a strip triangle. `outerEdge_incident_iff`, `innerEdge_incident_iff`,
+`diagonal_incident_iff` and `radial_incident_iff` state the incident triangle labels exactly; a
+radial edge at `i` belongs to the inner triangle at `i` and the outer triangle at
+`(finRotate m).symm i`. `stripAdjacent` uses shared diagonal or radial edges, and
+`strip_connected` connects every pair of triangle labels by those shared mixed edges.
+
+### Port complex
+
+For `P : Ports r c`, `TDA.Simplicial.Patch.complex P : FiniteComplex (size P)` is the nonempty
+downward closure of the row edges `rowEdge P i t` and the labelled triangles `tri P z`, and
+`K P` is its preabstract complex. `rowEdge P i t` joins `rowRing P i t` and
+`rowRing P i (cycNext t)`. A tag `z : Tri P` is `.inr ()` for the padding triangle or
+`.inl ⟨j, x⟩` with `x : PatchTri P j`. For `k = (P.rows j).length`, `.inl g` is the bottom
+triangle `{bottomPole P j, rimVertex P j g, rimVertex P j (cycNext g)}` and `.inr (.inl t)` is
+the top triangle `{topPole P j, rimVertex P j (Fin.natAdd k t), rimVertex P j (cycNext
+(Fin.natAdd k t))}`. `.inr (.inr (s, false, h, t))` is `stripTri (gapRing P j s)
+(collarRing P j s) (h, t)` and `.inr (.inr (s, true, h, t))` is `stripTri (collarRing P j s)
+(rowRing P ((P.rows j).get s)) (h, t)`, where `gapRing P j s` is the ordered cycle `topPole P j`,
+`rimVertex P j (Fin.castAdd 3 s)`, `rimVertex P j (cycNext (Fin.castAdd 3 s))`. Pole `0` of
+`code P` is `topPole` and pole `1` is `bottomPole`.
+
+`mem_complex` characterizes membership by containment in a row edge or a triangle.
+`singleton_mem` makes every label of `Fin (size P)` a vertex. `rowEdge_card`, `rowEdge_mem`,
+`tri_card` and `tri_mem` give two vertices per row edge and three per triangle, all of them
+faces. `card_le_three_of_mem` bounds every face by three vertices. For `s.card = 2`,
+`mem_iff_of_card_eq_two` gives `s ∈ K P ↔ (∃ i t, s = rowEdge P i t) ∨ ∃ z, s ⊆ tri P z`;
+for `s.card = 3`, `mem_iff_of_card_eq_three` gives `s ∈ K P ↔ ∃ z, s = tri P z`.
+`rowEdge_subset_tri` places the row edge at `h` of the row of port `s` in the inner
+second-strip triangle with tag `(s, true, true, h)`.
 
 ## Interval supports, presentations and rank-exact lifting
 
@@ -2703,6 +2826,47 @@ unit columns into two generators glued by two repeated rows (`glued`, whose matr
 respects the shift by `unitFirst_respects`, and `empty_descends` covers the presentations
 without generators or relations at every shift.
 
+### Finite certificates and coordinate interleavings
+
+Import `TDA.Persistence.InterleavingComplexity.Equivalence`. For every `ε : ℝ≥0` and validated
+presentations `X Y`, `cert_iff ε X Y` states
+`(∃ w : Cert X Y, ValidAt ε X Y w) ↔
+Nonempty (CoordinateInterleaving ε X.presentedModule Y.presentedModule)`.
+`composite_iff` is the one-sided step: for `f` represented by `A` and `g` represented by `B`,
+`f.app p ≫ g.app (translation ε p)` equals the structure map to the twice-translated grade at
+every `p` exactly when `B * A + 1 = D X * H` for some `H` with `fits (ε + ε) (gen X) (rel X) H`.
+`translation_translation` identifies `translation ε (translation ε p)` with
+`translation (ε + ε) p`.
+
+The fixtures in `TDA.Persistence.InterleavingComplexity.EquivalenceExamples` check that the
+empty presentations are interleaved at every shift (`empty_interleaved`). At shift `0`, for the
+free modules of ranks `1` and `2` born at `(0,0)` with the inclusion and the projection, the first
+composite equation holds (`first_equation_passes`) and the second fails
+(`second_equation_fails`); no certificate exists (`free_ranks_no_certificate`), so the modules
+are not `0`-interleaved (`free_ranks_not_interleaved`). At shift `1`, one generator born at
+`(0,0)` with two identical unit rows born at `(2,2)` has a valid certificate against the empty
+presentation (`twoRows_validAt`, `twoRows_interleaved`), and with both rows born at `(2,3)` no
+certificate is valid (`twoRows_late_no_certificate`); `twoRows_D_mul` evaluates its relation
+matrix on a column.
+
+### Rational certificate checker at shift one
+
+Import `TDA.Persistence.InterleavingComplexity.Check`. For validated rational presentations
+`X Y`, `bits X Y` is the number of entries in `Cert X Y` as given by `bits_eq`.
+`encode` lists the entries of A, B, U, V, H and K in that order, row-major within each matrix,
+with coefficient zero encoded as false and one as true. `encode_length` establishes the exact
+length required by `decode`. The inverse laws are `decode_encode` and `encode_decode`.
+`bits_le` bounds the number of bits by twice the square of the total generator and relation
+occurrence count across both presentations.
+
+`checkOne I w` validates the two raw presentations in `I`, requires an exact-length list
+`w`, checks support in both rational coordinates at shifts one and two and verifies the four
+matrix equations over F₂. `checkOne_witness_iff` characterizes acceptance by successful
+validation and `ValidAt 1` of the decoded certificate. `checkOne_length` gives the exact
+length of any accepted list for those validated inputs. `checkOne_iff` characterizes existence
+of an accepted list by `oneYes I`, meaning successful validation and existence of a coordinate
+one-interleaving of the resulting presented modules.
+
 ### Rectangular inverse completion
 
 Import `TDA.Persistence.InterleavingComplexity.Completion`. Given
@@ -2711,6 +2875,19 @@ Import `TDA.Persistence.InterleavingComplexity.Completion`. Given
 of size `t + u` with both `B * A = 1` and `A * B = 1`. The first `t` rows of `A`
 are exactly `L`, and the first `t` columns of `B` are exactly `R`, indexed by
 `Fin.castAdd u`. The theorem includes `t = 0` and `u = 0`.
+
+### Two-sided zero-pattern inverse tests
+
+Import `TDA.Persistence.InterleavingComplexity.Corner`. A `Mask n` has two Boolean masks,
+`banF` and `banG`; a `true` entry forbids the corresponding matrix entry. `InverseOK M` asks for
+square matrices `A` and `B` over `F = ZMod 2` with both `B * A = 1` and `A * B = 1`, while
+respecting the two masks. `dim a d b` is `(a + b) + 1 + d + (a + b) * (a + b)`, and executable
+`corner T` encodes a `OneTest a d b` at that size. `corner_iff T` proves
+`InverseOK (corner T) ↔ Feasible T`.
+
+The fixtures in `TDA.Persistence.InterleavingComplexity.CornerExamples` check zero outer size,
+zero data with a required or free cell, a feasible 2×2 partial product, repeated product
+entries, and a regression where a required-cell slack is allowed on both sides.
 
 ### Finite presentations of categorical colimits
 
@@ -6213,6 +6390,79 @@ in `parallel_not_iso_single` and `parallel_not_reebAt_single` that the parallel-
 the single-arc diagram are neither isomorphic nor zero-radius interleaved. `parallelSwap_square`
 and `parallelSwap_ne_id` exhibit the nonidentity involution of the parallel arcs.
 
+### Subdivision of independently graded Reeb layers
+
+Import `TDA.Reeb.Complexity.Subdivision`. For rational grids `g : Grid n` and `t : Grid m`,
+`unionGrid g t` enumerates the sorted union with rational duplicates identified.
+`unionGrid_range` specifies its exact range, `unionGrid_extends_left` and
+`unionGrid_extends_right` give the two inclusions, and `unionGrid_length_le` bounds the
+number of levels by `n + m + 2`. For any `h : Extends g t`, `Extends.real` gives the
+inclusion of the real ranges.
+
+`splitLayers g t h L` copies old vertex blocks, inserts one vertex per old arc at each
+new interior level, and copies each arc occurrence across its refined gaps. The exterior
+blocks are empty. `splitLayers_verts_le` and `splitLayers_arcs_le` bound each output block
+by the original total vertex and arc count. `splitDataIso h L` compares the computed finite
+data with `RGraph.refineData h.real L.data`, and `splitIso h L` compares the computed and
+original realizations over the real line.
+
+For any common extending grid `u`, `splitIsoYes_iff` identifies `IsoYes` on the two
+subdivisions over `u` with slice isomorphism of the original realizations.
+`splitReebAt_iff` identifies `ReebAt` on those subdivisions at a supplied radius with
+existence of an interleaving of the original component cosheaves at that radius.
+
+### Two-level flags for finite simple graphs
+
+`TDA.Reeb.Complexity.Adj n` is a loopless symmetric Boolean adjacency table on `Fin n`.
+`SameAdj a b` means that an equivalence of the two carriers preserves the Boolean adjacency
+values. `edgePairs A` is the executable lexicographic list of positions `i < j` whose bit in
+`A` is true. `mem_edgePairs` characterizes its entries, `edgePairs_nodup` proves they are
+unique, and `edgePairs_length_le` bounds its length by `n * n`. `flagPairEquiv` decodes the
+`2 * d` flag positions as `Fin d × Fin 2`, including the empty case `d = 0`.
+
+`levels01` has rational heights `0` and `1`, with `levels01_q_zero` and `levels01_q_one`
+stating the two values. For `d = (edgePairs A).length`, `flags A` puts `n` vertices and `d`
+edge labels at the two levels and uses `2 * d` flags in the gap; `flags_verts_zero`,
+`flags_verts_one` and `flags_arcs` state these counts. `flagIndex A k s` represents flag
+`2 * k.val + s.val`; `flagIndex_val`, `flags_left_eq` and `flags_right_eq` state its value
+and exact endpoints. `flagsHomOfEquiv` constructs the incidence map induced by a position
+equivalence preserving adjacency, and `flagsHomOfEquiv_bijective` proves its components
+bijective. `edgeIndexEquiv` transports the enumerated edge indices, while `sideEquiv` accounts
+for a transported pair whose endpoint order reverses; `flagsHomOfEquiv_flagIndex` states the
+resulting action on each encoded flag. `flags_iff` identifies isomorphism of the two-level
+realizations with `SameAdj A.bit B.bit`.
+
+The fixtures in `TDA.Reeb.Complexity.FlagsExamples` check the empty and singleton graphs, the
+three-vertex edge reversal with exact sizes and both endpoint commutations, and the path versus
+triangle. The path fixture names two distinct flags and checks that each has low endpoint `1`.
+The fixture theorems are `emptyGraph_sizes`, `singletonGraph_sizes`,
+`empty_not_iso_singleton`, `reversal_adj`, `reversal_sameAdj`, `reversal_sizes`,
+`reversal_flag_swap`, `reversal_left_comm_zero`, `reversal_right_comm_zero`,
+`reversal_left_comm_one`, `reversal_right_comm_one`, `path_edge_count`, `triangle_edge_count`,
+`path_sizes`, `triangle_sizes`, `path_repeated_low_endpoint` and `path_not_iso_triangle`.
+
+### Pendant-leaf graphs for common-grid Reeb data
+
+Import `TDA.Reeb.Complexity.Leaves`. For `L : Layers n`, `Token L` is the sum of vertex labels
+indexed by level and arc labels indexed by gap. `color` assigns colors `2*i` and `2*e+1`
+to level `i` and gap `e`. `incident` joins each arc token to its two endpoint tokens.
+`Node L` is the sum of those tokens as centers and `color L x + 2` leaves for each center
+`x`. `plain` keeps the incidence edges and joins each leaf to its center.
+`incident_symm`, `incident_loopless`, `plain_symm` and `plain_loopless` state symmetry and
+irreflexivity. For `g : Grid n` and `L N : Layers n`, `plain_iff` identifies
+`SameAdj (plain L) (plain N)` with `IsoYes g L N` on the common grid. The forward proof
+recovers both endpoint maps from center adjacency and the colors determined by the
+pendant leaves.
+
+`tokens` lists vertices by level and position, then arcs by gap and position. `nodes` lists
+centers in token order, then leaves by center and leaf position. `mem_tokens`, `tokens_nodup`,
+`mem_nodes` and `nodes_nodup` give exhaustive, duplicate-free lists. `nodeEquiv` identifies
+positions in `nodes` with `Node L`, using list lookup by `nodeEquiv_apply`. `plainEdges` lists
+edges in upper-triangle order. `mem_plainEdges` equates membership of `(i, j)` with `i < j`
+and the adjacency bit being true at `nodeEquiv L i` and `nodeEquiv L j`.
+`plainEdges_nodup` proves edge pairs occur once. `nodes_length_le` bounds the node count
+by `(2*n+3)` times the token count, including when the input has no tokens.
+
 ### Finite merge trees as set-valued functors
 
 `TDA.Reeb.Complexity.Merge n` stores the number of labels `size i` at each of the `n + 1`
@@ -6260,6 +6510,135 @@ along `t = t + ↑(0 : ℝ≥0)`; `treeAt_zero_iff`, `treeAt_symm` and `treeAt_t
 to tree witnesses. `stayBornLate` is a radius-one interleaving of the trees with sizes `1, 1` and
 `0, 1` built by `ofPointwise`; `stayBornLate_toFun`, `stayBornLate_invFun` and
 `stay_bornLate_treeAt` record its components and the interleavings in both orders.
+
+### Changing the cut of finite merge trees
+
+For `g : Grid n`, `t : ℝ` and `ε : ℝ≥0`, `TDA.Reeb.Complexity.stage_window` gives `δ > 0` such
+that for every `d` with `0 < d ≤ δ` and every `u ∈ {t, t + ε, t + ε + ε}`,
+`stage g .closed u = stage g .strict (u + d)` and `stage g .strict u = stage g .closed (u - d)`.
+`treeAt_cut_iff g X Y ε : TreeAt g X Y .strict ε ↔ TreeAt g X Y .closed ε` holds for every
+radius `ε`, including `0`; both directions construct an interleaving at the same radius by
+moving the times of the given one by such perturbations.
+
+In `TDA.Reeb.Complexity.Examples`, on `heightGrid 1`, `window_at_levels` checks the perturbed
+counts at the grid heights `0, 1` and at `2` on the terminal ray (`t = 0`, radius `1`),
+`window_near_level` the counts at `1 - η` for every `0 < η < 1 / 2` at radius `0`, and
+`window_terminal` the counts on the terminal ray `1 < t`. `stay_bornLate_cuts` applies
+`treeAt_cut_iff` in both directions to a radius-one interleaving of the trees with sizes `1, 1`
+and `0, 1` (which has an empty level), and `stay_pair_cuts` to the radius-one interleaving
+`stayPair` of the trees with sizes `1, 1` and `2, 1`, in which the birth at the lower height `0`
+and the merge at the upper height `1` are tied after the shift. On `heightGrid 0`,
+`point_treeAt_zero_cuts` moves the zero-radius self-interleaving of a single point between
+the two cuts.
+
+### Four-level bucket diagrams
+
+Import `TDA.Reeb.Complexity.Buckets`. In `TDA.Reeb.Complexity`, `Buckets` assigns each of its
+`Fin atoms` positions to a position in `Fin groups`. `Fits A B` asserts that a bijection of the
+atom positions and a function on the group positions commute with the two group assignments.
+On the rational grid `levels0345` with heights 0, 3, 4, and 5, `early A` takes sizes
+`[A.atoms, A.groups, A.groups, 1]` and `late B` takes sizes
+`[B.atoms, B.atoms, B.groups, 1]`. The first early step and second late step are the respective
+group assignments. The other nonterminal step is the identity, and the final step sends each group to the sole root.
+
+For real times, `levels0345_stage_val` counts strictly passed heights.
+`stage_levels0345_of_le_zero`, `stage_levels0345_atoms`, `stage_levels0345_three_four`,
+`stage_levels0345_four_five`, and `stage_levels0345_of_five_lt` give the stages in order.
+`emptyEquiv` and `rootEquiv` identify the strict fibres with `Fin 0` at times at most 0 and
+`Fin 1` at times above 5. `earlyAtoms` and `earlyGroups` read the early strict fibres in
+`(0, 3]` and `(3, 5]`. `lateAtoms` and `lateGroups` read the late strict fibres in
+`(0, 4]` and `(4, 5]`. The maps within these four regions preserve coordinates by
+`earlyAtoms_map`, `earlyGroups_map`, `lateAtoms_map`, and `lateGroups_map`, respectively.
+The maps from atoms to groups are the group assignments by `earlyGroups_map_earlyAtoms`
+and `lateGroups_map_lateAtoms`. `empty_map` gives empty elimination from times at most 0.
+`root_map` gives the constant map to label 0 for any
+structure map ending at a time above 5.
+
+`fits_of_treeAt` derives `Fits A B` from `TreeAt levels0345 (early A) (late B) .strict 1`.
+The `BucketsExamples` fixtures check the strict endpoint and identity-hop formulas,
+apply the theorem to three obstructions, and apply it to a radius-one witness for empty
+bucket data.
+
+Import `TDA.Reeb.Complexity.BucketMaps` for the converse on `Filled` bucket data, where each
+bucket has a positive atom count and every group position has an atom. At positive times,
+`earlyEval` and `lateEval` send each atom to its label. The formulas `earlyEval_atoms`,
+`earlyEval_groups`, `earlyEval_root`, `lateEval_atoms`, `lateEval_groups`, and `lateEval_root`
+give the atom, group, and root labels in the respective time regions. The structure-map
+equations are `earlyEval_map` and `lateEval_map`. For filled bucket data the evaluations are
+surjective by `earlyEval_surjective` and `lateEval_surjective`.
+
+Given two filled buckets and a bijection `p` and group function satisfying the square of
+`Fits A B`, `ofFits` gives a radius-one interleaving of the strict trees of `early A` and
+`late B` on `levels0345`. On positive-time atom evaluations, the components send the labels
+of atoms to the labels of `p i` or `p.symm j` one unit later, by `ofFits_toFun` and
+`ofFits_invFun`. For two filled buckets, `treeAt_of_fits` derives
+`TreeAt levels0345 (early A) (late B) .strict 1` from `Fits A B` and `bucket_iff` gives
+the equivalence. The `BucketMapsExamples` fixtures check fitting and nonfitting four-atom
+assignments, empty sources at time 0, the group map at time 7/2, both roundtrips at times
+3 and 4, and both shifts from groups to the root at time 5.
+
+### Normal intervals on a critical grid
+
+In `TDA.Reeb.Complexity.Cells`, `Cell n` codes the empty interval and open intervals
+between distinct positions on a grid of `n + 1` levels. `cellEndpoint_zero`,
+`cellEndpoint_level`, and `cellEndpoint_last` describe the negative-infinity sentinel,
+the finite levels, and the positive-infinity sentinel of `cellEndpoint`.
+`cellEndpoint_strictMono` orders these positions. The semantic map `view` is injective
+(`view_injective`), its intervals are fixed by the envelope (`view_normal`), and every
+envelope has a representative (`envelope_cell`). `cellLE_spec` identifies the Boolean
+test `cellLE` with inclusion on any fixed semantic grid. `cells` enumerates bottom
+followed by pairs in lexicographic order, with membership (`mem_cells`), uniqueness
+(`cells_nodup`), and the bound `1 + (n + 3)^2` (`cells_length_le`).
+
+For a rational `Grid` and `Radius`, `around` sorts the distinct original and shifted
+levels. Its real range is their union (`around_range`). On an original grid of
+`n + 1` levels, one and two applications at the same radius have at most `3 * (n + 1)`
+and `5 * (n + 1)` levels (`around_count_le`, `around_around_count_le`).
+`eps_doubleRadius` identifies the real cast via `eps` of the rational `doubleRadius`
+with the sum of two copies of the cast radius.
+
+`envelope_refine` absorbs the envelope on a grid containing the original levels.
+`envelope_shift` absorbs the inner envelope before thickening at radius `ε` when the
+inner grid contains every outer level shifted by `±ε`. `envelope_shift_twice` absorbs
+the inner envelope before thickening at `ε + ε` under consecutive shifted-level
+inclusions. On rational grids,
+`roundCell` thickens a source code and scans the target levels using rational
+comparisons. `roundCell_spec` identifies its view with the envelope of the thickened
+source interval, including at radius zero.
+
+### Common-grid wire for Reeb and merge problems
+
+Import `TDA.Reeb.Complexity.Wire`. An `IsoCode` holds a raw list of heights and two
+diagrams. The reader requires a nonempty strictly increasing common height list.
+A `FractionCode` stores a negative flag, a numerator magnitude and a denominator. The reader accepts unreduced fractions with positive
+denominators, rejects negative zero, and compares adjacent heights by signed cross products.
+In each `DiagramCode`, false markers give the vertex count at each level and zero-based
+endpoint pairs give the arcs in each gap. Repeated endpoint pairs specify separate arcs.
+A `DecisionCode` prepends a nonnegative rational radius to the pair.
+
+`readPair` returns the grid and the two validated layer diagrams. `readR` also returns
+the radius. `readM` requires both diagrams to have a single last-level vertex and each
+gap's left endpoints to list the lower vertices in order. The right endpoints give the
+merge steps. `validMerge_eq_isSome` relates the executable `validMerge` bit to success of
+`readM`, and `readR_of_readM` recovers the underlying layers at the same radius.
+
+The sets `isoProblem`, `reebProblem` and `mergeProblem` require successful parsing and,
+respectively, `IsoYes`, `ReebAt` at the specified radius and `TreeAt` at that radius with
+the strict cut. Their membership lemmas are `mem_isoProblem_iff`, `mem_reebProblem_iff`
+and `mem_mergeProblem_iff`. The writers `writePair` and `writeDecision` preserve the grid
+and incidence order and encode rationals canonically. The lemmas `readPair_writePair`,
+`readR_writeDecision` and `readM_writeDecision` recover the written pair or decision data.
+For each successful decode, `readPair_counts`, `readR_counts` and `readM_counts` identify
+the level, vertex and arc totals with the corresponding raw list lengths or sums of those
+lengths.
+
+The component APIs are `WireFraction.write`, `readGrid` and `readRadius`, with
+`WireFraction.readGrid_write` and `readRadius_write`, and `WireDiagram.read`, `write` and
+`asMerge`. `WireDiagram.read_write` and `read_counts` give the diagram round trip and exact
+counts. `WireDiagram.layers_of_asMerge` recovers the layer diagram after successful merge
+validation, and `WireDiagram.asMerge_layers` recovers a merge tree from its layer diagram.
+
+### Geometric smoothing and distance formulas
 
 For every finite real graph `A` and every radius `ε ≥ 0`,
 `RGraph.bijective_cosheafFunctor_map_geometricSmoothingUnit_app_top` gives a bijection on the
@@ -12289,10 +12668,14 @@ modules `simplicialHomologyPModuleOrderFree` of the exp-reindexed sparse and dia
 filtrations by `log((1−2η)⁻¹)`, over any ring and in every degree, and
 `sparseLogDiagramOrderFree_bottleneck_le` bounds the bottleneck distance of the order-free
 log-scale diagrams `logDgmOrderFree` of `sparseFilter seed η` and the diameter-scale Rips filter
-by the same factor in every degree `n ≥ 1`, for a field in the vertex universe.
+by the same factor in every degree `n ≥ 1`, for a field `k : Type v` and vertices `V : Type u`
+in independent universes.
 `TDA.Filtration.SparseRips.OrderFreeExamples` applies both to the three points `triPts` of
 `ℝ × ℝ` (`TriPt`, seed `triSeed`, `η = 1/3`): `triPt_sparseRipsLogDistanceOrderFree_le` over
 `ZMod 3` and `triPt_sparseLogDiagramOrderFree_bottleneck_le`.
+`TDA.Filtration.SparseRips.OrderFreeUniverseExamples` applies the diagram bound to the lifted
+points `TriPtOne : Type 1` (seed `triSeedOne`) over `ZMod 2 : Type`
+(`triPtOne_sparseLogDiagramOrderFree_bottleneck_le_zmod2`).
 
 The finite images, erasures and pairs of vertices in the statements on the greedy prefixes, the
 sparse carrier and the deletion maps take a decidable equality on the vertex type as an instance

@@ -51,6 +51,13 @@ import TDA.Simplicial.CollapseCertificate
 import TDA.Simplicial.DeletedFaceValues
 import TDA.Simplicial.HomologyOrderFree
 import TDA.Simplicial.HomologyOrderFreeULift
+import TDA.Simplicial.VertexMapULift
+import TDA.Simplicial.HomologyOrderFreeULiftNaturality
+import TDA.Simplicial.HomologyOrderFreeCrossUniverse
+import TDA.Simplicial.HomologyOrderFreeCrossUniverseLaws
+import TDA.Simplicial.HomologyOrderFreeCrossUniverseComposition
 import TDA.Simplicial.EulerPoincare
+import TDA.Simplicial.Patch.Strip
 import TDA.Simplicial.Patch.Ports
+import TDA.Simplicial.Patch.Complex
 import TDA.Simplicial.Localization.Basic

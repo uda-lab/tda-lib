@@ -5,7 +5,16 @@ import TDA.Reeb.ComponentsDiscrete
 import TDA.Reeb.ComponentsGluing
 import TDA.Reeb.ComponentsHomotopy
 import TDA.Reeb.Complexity.Layers
+import TDA.Reeb.Complexity.SubdivisionGrid
+import TDA.Reeb.Complexity.SubdivisionLayers
+import TDA.Reeb.Complexity.Subdivision
+import TDA.Reeb.Complexity.Flags
+import TDA.Reeb.Complexity.Leaves
+import TDA.Reeb.Complexity.CutChange
 import TDA.Reeb.Complexity.Merge
+import TDA.Reeb.Complexity.Buckets
+import TDA.Reeb.Complexity.BucketEvaluation
+import TDA.Reeb.Complexity.BucketMaps
 import TDA.Reeb.ConstructibleComparison
 import TDA.Reeb.ConstructibleCosheaf
 import TDA.Reeb.ConstructibleCylinder
@@ -90,3 +99,7 @@ import TDA.Reeb.InterleavingDistanceULift
 import TDA.Reeb.RealizationUniverse
 import TDA.Reeb.ConstructibleHeight
 import TDA.Reeb.ConstructibleHeightDistance
+import TDA.Reeb.Complexity.Cells
+import TDA.Reeb.Complexity.WireFraction
+import TDA.Reeb.Complexity.WireDiagram
+import TDA.Reeb.Complexity.Wire

@@ -292,6 +292,8 @@ import TDA.Persistence.InterleavingComplexity.CertificateExamples
 import TDA.Persistence.InterleavingComplexity.OneTestExamples
 import TDA.Persistence.InterleavingComplexity.FiberExamples
 import TDA.Persistence.InterleavingComplexity.MapLiftExamples
+import TDA.Persistence.InterleavingComplexity.EquivalenceExamples
+import TDA.Persistence.InterleavingComplexity.CheckExamples
 import TDA.Persistence.MatrixPresentationSliceTemplateExamples
 import TDA.Persistence.MatrixPresentationSliceTemplateTokenExamples
 import TDA.Persistence.MatrixPresentationSliceEssentialExamples
@@ -385,4 +387,6 @@ import TDA.Persistence.SublevelDiagramOrderFreeTypeOneHollowExamples
 import TDA.Persistence.SublevelDiagramOrderFreeExamples
 import TDA.Persistence.Morse.Optimal.CountExamples
 import TDA.Persistence.Morse.Optimal.SpokesExamples
+import TDA.Persistence.UniverseDescentExamples
 import TDA.Persistence.InterleavingComplexity.CompletionExamples
+import TDA.Persistence.InterleavingComplexity.CornerExamples
