@@ -1,4 +1,36 @@
-import TDA.Sheaf
+import Init.Data.Nat.Basic
+import Init.Data.Zero
+import Init.Prelude
+import Mathlib.Algebra.Ring.Defs
+import Mathlib.Analysis.Normed.Group.Defs
+import Mathlib.Analysis.Normed.Group.Real
+import Mathlib.Basic.Real.Basic
+import Mathlib.CategoryTheory.Category.Basic
+import Mathlib.Combinatorics.Quiver.Basic
+import Mathlib.Combinatorics.Quiver.ReflQuiver
+import Mathlib.Data.Nat.Cast.Defs
+import Mathlib.Data.Nat.Init
+import Mathlib.Data.Set.CoeSort
+import Mathlib.Data.Set.Defs
+import Mathlib.Order.Interval.Set.Defs
+import Mathlib.Topology.Algebra.Monoid.Defs
+import Mathlib.Topology.Algebra.Ring.Basic
+import Mathlib.Topology.Algebra.Ring.Real
+import Mathlib.Topology.Category.TopCat.Basic
+import Mathlib.Topology.Continuous
+import Mathlib.Topology.ContinuousMap.Defs
+import Mathlib.Topology.Defs.Basic
+import Mathlib.Topology.Defs.Induced
+import Mathlib.Topology.MetricSpace.Pseudo.Defs
+import Mathlib.Topology.UniformSpace.Defs
+import TDA.Sheaf.BandDirectImageApplications
+import TDA.Sheaf.ClosedEmbedding
+import TDA.Sheaf.NormedBand
+import TDA.Sheaf.NormedBandComposition
+import TDA.Sheaf.NormedBandProperSupport
+import TDA.Sheaf.NormedBandWitness
+import TDA.Sheaf.PointSheaf
+import TDA.Sheaf.RealLine
 
 /-! The proper-support round trips and a radius-one example supported at the origin. -/
 

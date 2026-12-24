@@ -72,4 +72,36 @@ while IFS=$'\t' read -r lib f; do
     done < <(find "$area_root" -mindepth 1 -maxdepth 1 -type d -print0 | sort -z)
   fi
 done <<< "$roots"
+
+# Content modules import the modules they use. TDA.lean and TDA/Library.lean are the two
+# supported entry points that may import area aggregators; no other TDA source may do so.
+if [ -d TDA ]; then
+  area_imports=""
+  while IFS= read -r -d '' source; do
+    imported_modules="$(LC_ALL=C awk -v mode=import-lines -f scripts/lean-code-scan.awk "$source")"
+    while IFS= read -r imported; do
+      [ -n "$imported" ] || continue
+      IFS=: read -r imported_file line module <<< "$imported"
+      case "$module" in
+        TDA.Basic|TDA.Filtration|TDA.Mapper|TDA.Persistence|TDA.Probability)
+          forbidden=1
+          ;;
+        TDA.Reeb|TDA.Sheaf|TDA.Simplicial|TDA.Stability|TDA.Topology)
+          forbidden=1
+          ;;
+        *) forbidden=0 ;;
+      esac
+      if [ "$forbidden" -eq 1 ]; then
+        area_imports+="$imported_file:$line: import $module"$'\n'
+      fi
+    done <<< "$imported_modules"
+  done < <(find TDA -type f -name '*.lean' ! -path 'TDA/Library.lean' -print0 | sort -z)
+  if [ -n "$area_imports" ]; then
+    printf '%s' "$area_imports" >&2
+    echo "ERROR: only TDA.lean and TDA/Library.lean may import an area aggregator." >&2
+    status=1
+  else
+    echo "OK: no content module imports an area aggregator."
+  fi
+fi
 exit "$status"

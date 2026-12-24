@@ -1,7 +1,7 @@
 # Comment- and string-aware scanner over Lean sources, shared by scripts/check-no-sorry.sh
 # (mode=sorry), scripts/check-no-custom-axiom.sh (mode=axiom),
 # scripts/check-root-aggregator.sh (mode=root) and the Comparator import boundary
-# (mode=import, mode=imports; scripts/check-comparator.sh). Invoke as
+# (mode=import, mode=imports, mode=import-lines; scripts/check-comparator.sh). Invoke as
 #     awk -v mode=sorry -f scripts/lean-code-scan.awk FILE...
 # and it prints `file:line:content` for every violating line; no output means clean.
 #
@@ -9,12 +9,14 @@
 # <Name>` line per file whose import list names a module equal to `<Name>` or dotted under
 # it (`<Name>.Sub`), honouring `module`/`public`/`meta`/`all` import modifiers. mode=imports
 # instead prints every direct imported module name, one per line, for project-local
-# dependency checks (transitive bridge detection). Both may be invoked on multiple files;
+# dependency checks (transitive bridge detection). mode=import-lines prints
+# `file:line:module` for every direct import, using the line of its `import` keyword. Import
+# modes may be invoked on multiple files;
 # state resets per file, and the accumulated per-file import list is only resolved once the
 # whole file has been scanned (at the next file's FNR==1, or at END for the last file), so a
 # block comment that falls between `import` and the module name on separate tokens is
 # rejoined the same way the rest of this scanner already treats comments: as a token
-# separator, not as hidden text. Unlike every other mode, mode=import/mode=imports keep each
+# separator, not as hidden text. Unlike every other mode, import modes keep each
 # `«…»` escape's literal text in the code stream instead of collapsing it to the opaque `«x»`
 # token the other modes use (below), and then unescape it per dotted component
 # (`normalizeEscapedModule`) before comparing against a plain module name: `import
@@ -63,7 +65,7 @@ BEGIN { q = "\047"; G = "«"; GC = "»"; LG = length(G); LGC = length(GC)
   }
 }
 FNR == 1 {
-  if ((mode == "import" || mode == "imports") && import_file != "") {
+  if ((mode == "import" || mode == "imports" || mode == "import-lines") && import_file != "") {
     if (mode == "import") {
       if (moduleHasImport(import_code, import_target))
         printf "%s: forbidden import of %s\n", import_file, import_target
@@ -71,7 +73,10 @@ FNR == 1 {
       emitImports(import_code)
     }
   }
-  if (mode == "import" || mode == "imports") { import_file = FILENAME; import_code = "" }
+  if (mode == "import" || mode == "imports" || mode == "import-lines") {
+    import_file = FILENAME; import_code = ""; import_line_count = 0
+    delete import_lines
+  }
   depth = 0; inStr = 0; rawHashes = -1; interp = 0; hole = 0; holeStr = 0; holeCmt = 0
 }
 {
@@ -114,7 +119,8 @@ FNR == 1 {
     if (inLine) { i++; continue }
     if (substr(line, i, LG) == G) {
       j = skipGuillemets(line, i)
-      code = code (((mode == "import" || mode == "imports") ? substr(line, i, j - i) : "«x»"))
+      keepEscapes = mode == "import" || mode == "imports" || mode == "import-lines"
+      code = code (keepEscapes ? substr(line, i, j - i) : "«x»")
       i = j; continue
     }
     if (two == "--") { inLine = 1; trailing = substr(line, i); i += 2; continue }
@@ -144,8 +150,16 @@ FNR == 1 {
       printf "%s:%d:%s\n", FILENAME, FNR, line
   } else if (mode == "root") {
     if (!rootLineOk(code)) printf "%s:%d:%s\n", FILENAME, FNR, line
-  } else if (mode == "import" || mode == "imports") {
+  } else if (mode == "import" || mode == "imports" || mode == "import-lines") {
     import_code = import_code " " code
+    if (mode == "import-lines") {
+      rest = code
+      while (match(rest, /(^|[[:space:]])import([[:space:]]|$)/)) {
+        import_line_count++
+        import_lines[import_line_count] = FNR
+        rest = substr(rest, RSTART + RLENGTH)
+      }
+    }
   } else {
     print "lean-code-scan.awk: unknown mode '" mode "'" > "/dev/stderr"; exit 2
   }
@@ -153,7 +167,7 @@ FNR == 1 {
 END {
   if (mode == "import" && import_file != "" && moduleHasImport(import_code, import_target))
     printf "%s: forbidden import of %s\n", import_file, import_target
-  if (mode == "imports" && import_file != "") emitImports(import_code)
+  if ((mode == "imports" || mode == "import-lines") && import_file != "") emitImports(import_code)
 }
 function hashes(k,   s) { s = ""; while (k-- > 0) s = s "#"; return s }
 # Index just past the `»` closing the `«` at position i (end of line if unterminated).
@@ -204,7 +218,7 @@ function moduleHasImport(s, target,   toks, nt, i, k, module, escaped_target) {
 # with every `«…»` escape unescaped (normalizeEscapedModule) so a caller comparing against
 # plain dotted module names recognises `import «Foo».Bar` and `import Foo.«Bar»` the same as
 # `import Foo.Bar`.
-function emitImports(s,   protected, sentinel, i, n, j, escaped, toks, nt, k, module) {
+function emitImports(s,   protected, sentinel, i, n, j, escaped, toks, nt, k, module, seq, lineNo) {
   # A `«…»` escape may itself contain whitespace (a legal Lean identifier character); protect
   # it with a sentinel byte before splitting on whitespace, exactly as Lean's own lexer would
   # still see one token, then restore the spaces once each import's module token is isolated.
@@ -219,8 +233,10 @@ function emitImports(s,   protected, sentinel, i, n, j, escaped, toks, nt, k, mo
     }
   }
   nt = split(protected, toks, /[[:space:]]+/)
+  seq = 0
   for (i = 1; i <= nt; i++) {
     if (toks[i] != "import") continue
+    seq++
     k = i + 1
     if (toks[k] == "all") k++
     if (k > nt || toks[k] == "") continue
@@ -229,7 +245,13 @@ function emitImports(s,   protected, sentinel, i, n, j, escaped, toks, nt, k, mo
     # non-comment tokens; rejoin spaces around a leading/trailing dot.
     while (k < nt && (module ~ /\.$/ || toks[k + 1] ~ /^\./)) { k++; module = module toks[k] }
     gsub(sentinel, " ", module)
-    print normalizeEscapedModule(module)
+    module = normalizeEscapedModule(module)
+    if (mode == "import-lines") {
+      lineNo = (seq in import_lines) ? import_lines[seq] : 1
+      printf "%s:%d:%s\n", import_file, lineNo, module
+    } else {
+      print module
+    }
   }
 }
 # Strips every `«…»` escape in a dotted module name down to its body (`«Foo».«Bar»` ->

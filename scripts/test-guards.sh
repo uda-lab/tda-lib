@@ -364,7 +364,7 @@ EOF
 d="$tmp/root-area"; rn=$((rn + 1)); fixture "$d"
 printf 'import %s.Basic\nimport %s.Zone\n' "$root_lib" "$root_lib" > "$d/$root_lib.lean"
 mkdir -p "$d/$root_lib/Zone"
-printf 'import %s.Basic\n' "$root_lib" > "$d/$root_lib/Zone.lean"
+printf 'import Lean\n' > "$d/$root_lib/Zone.lean"
 if ! fenv bash "$d/scripts/check-root-aggregator.sh" >/dev/null 2>&1; then
   echo 'FAIL [root:valid-area]: rejected imports-only area'; rfail=1; fi
 rn=$((rn + 1))
@@ -375,6 +375,24 @@ rn=$((rn + 1))
 rm "$d/$root_lib/Zone.lean"
 if fenv bash "$d/scripts/check-root-aggregator.sh" >/dev/null 2>&1; then
   echo 'FAIL [root:missing-area]: missing area aggregator not rejected'; rfail=1; fi
+# The root and TDA/Library.lean are the allowed area-aggregator import entry points; another
+# TDA source must be rejected with its path and line.
+d="$tmp/root-area-import-allowed"; rn=$((rn + 1)); fixture "$d"
+printf 'import %s.Basic\nimport %s.Persistence\n' "$root_lib" "$root_lib" > "$d/$root_lib.lean"
+printf 'import %s.Persistence\n' "$root_lib" > "$d/$root_lib/Library.lean"
+printf 'import %s.Persistence.SomeModule\n' "$root_lib" > "$d/$root_lib/Client.lean"
+if ! fenv bash "$d/scripts/check-root-aggregator.sh" >/dev/null 2>&1; then
+  echo 'FAIL [root:area-import-allowed]: root, Library, or direct module rejected'
+  rfail=1
+fi
+d="$tmp/root-area-import-violation"; rn=$((rn + 1)); fixture "$d"
+printf 'import %s.Basic\nimport %s.Persistence\n' "$root_lib" "$root_lib" > "$d/$root_lib.lean"
+printf 'import %s.Persistence\n' "$root_lib" > "$d/$root_lib/Library.lean"
+printf 'public import %s.Persistence -- trailing comment\n' "$root_lib" \
+  > "$d/$root_lib/Client.lean"
+out="$(fenv bash "$d/scripts/check-root-aggregator.sh" 2>&1 || true)"
+if [[ "$out" != *"$root_lib/Client.lean:1: import $root_lib.Persistence"* ]]; then
+  echo "FAIL [root:area-import-violation]: offending file and line missing: $out"; rfail=1; fi
 # Renamed project: rename the fixture with the real script; the guard must check the renamed
 # root and catch content in it, with no trace of the template name left to check.
 d="$tmp/root-renamed"; rn=$((rn + 1)); fixture "$d"
