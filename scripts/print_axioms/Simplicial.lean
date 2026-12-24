@@ -795,3 +795,13 @@ import TDA
 #print axioms TDA.Simplicial.Patch.mem_iff_of_card_eq_two
 #print axioms TDA.Simplicial.Patch.mem_iff_of_card_eq_three
 #print axioms TDA.Simplicial.Patch.rowEdge_subset_tri
+
+-- Edge and triangle labels of the port complex and its face counts by dimension.
+#print axioms TDA.Simplicial.Patch.edge_injective
+#print axioms TDA.Simplicial.Patch.tri_injective
+#print axioms TDA.Simplicial.Patch.edgeEquiv_val
+#print axioms TDA.Simplicial.Patch.triEquiv_val
+#print axioms TDA.Simplicial.Patch.card_face_zero
+#print axioms TDA.Simplicial.Patch.card_face_one
+#print axioms TDA.Simplicial.Patch.card_face_two
+#print axioms TDA.Simplicial.Patch.faces_card

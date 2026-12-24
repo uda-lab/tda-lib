@@ -214,6 +214,13 @@ cross-version compatibility promise.
   faces; `mem_iff_of_card_eq_two` and `mem_iff_of_card_eq_three` classify edges and triangles,
   and `rowEdge_subset_tri` places each row edge in the inner second-strip triangle of a port.
 
+- Port complex face indices: `TDA.Simplicial.Patch.Edge P` tags the row edges, the shell and
+  port edges of each column and the padding edges, and `edge P` gives their vertex pairs.
+  `edge_injective` and `tri_injective` show that the tags are duplicate free; `edgeEquiv` and
+  `triEquiv` enumerate the one- and two-dimensional faces with forward equations
+  `edgeEquiv_val` and `triEquiv_val`. `card_face_zero`, `card_face_one`, `card_face_two` and
+  `faces_card` count the faces by dimension and in total.
+
 - Prescribed binary dot products for ordinary three-literal satisfiability:
   `InterleavingComplexity.Formula` and `Sat` describe signed occurrences and satisfaction;
   `OneTest` and `Feasible` describe matrix support and prescribed product entries over
