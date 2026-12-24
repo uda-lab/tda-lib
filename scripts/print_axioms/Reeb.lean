@@ -4137,17 +4137,13 @@ import TDA
 #print axioms TDA.Reeb.Complexity.Examples.parallel_not_iso_single
 #print axioms TDA.Reeb.Complexity.Examples.parallel_not_reebAt_single
 
--- Constructible heights on carriers in any universe (Issue #1635).
+-- Constructible heights on carriers in any universe.
 #print axioms TDA.Reeb.Interleaving.whiskerRight
 #print axioms TDA.Reeb.Interleaving.ofFullyFaithful
 #print axioms TDA.Reeb.interleavingDistance_comp_of_fullyFaithful
 #print axioms TDA.Reeb.interleavingDistance_comp_uliftFunctor
 #print axioms TDA.Reeb.intervalComponentsULiftIsoOfHomeomorph
 #print axioms TDA.Reeb.intervalComponentsIsoOfHomeomorph
-#print axioms TDA.Reeb.CylinderPresentation.realizationMap
-#print axioms TDA.Reeb.CylinderPresentation.realizationMap_ofVertex
-#print axioms TDA.Reeb.CylinderPresentation.realizationMap_ofCylinder
-#print axioms TDA.Reeb.CylinderPresentation.height_realizationMap
 #print axioms TDA.Reeb.CylinderPresentation.realizationHomeomorph
 #print axioms TDA.Reeb.CylinderPresentation.height_realizationHomeomorph
 #print axioms TDA.Reeb.CylinderPresentation.ulift
@@ -4185,6 +4181,9 @@ import TDA
 #print axioms TDA.Reeb.RGraph.constructibleHeightDistance_eq_constructibleInterleavingDistance
 #print axioms TDA.Reeb.RGraph.constructibleHeightDistance_eq_interleavingDistance
 #print axioms TDA.Reeb.RGraph.constructibleHeightDistance_le_edist
+#print axioms TDA.Reeb.Examples.ConstructibleHeight.parallelHeight
+#print axioms TDA.Reeb.Examples.ConstructibleHeight.singleHeight
+#print axioms TDA.Reeb.Examples.ConstructibleHeight.parallelHeightUp
 #print axioms TDA.Reeb.Examples.ConstructibleHeight.isConstructibleHeight_parallel
 #print axioms TDA.Reeb.Examples.ConstructibleHeight.isConstructibleHeight_single
 #print axioms TDA.Reeb.Examples.ConstructibleHeight.isConstructibleHeight_parallelUp
