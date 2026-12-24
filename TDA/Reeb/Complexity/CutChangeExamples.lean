@@ -74,61 +74,40 @@ theorem stay_bornLate_cuts :
 
 /-! ### A lower birth and an upper merge tied after shifting -/
 
-private theorem fin_eq_of_le_one {m : ℕ} (h : m ≤ 1) (a a' : Fin m) : a = a' :=
-  Fin.ext (by have := a.isLt; have := a'.isLt; omega)
+private def stayLabel {X : Merge 1} {i : Fin 3} (x : Fin (width X i)) : Fin (width stayMerge i) := by
+  refine ⟨0, ?_⟩
+  cases i using Fin.cases with
+  | zero => exact Fin.elim0 x
+  | succ i => exact Nat.one_pos
 
-private theorem width_stay_le (i : Fin 3) : width stayMerge i ≤ 1 := by
-  revert i
-  decide
+private theorem bornLate_stage {i : Fin 3} (x : Fin (width bornLateMerge i)) : i = 2 := by
+  fin_cases i
+  · exact Fin.elim0 x
+  · exact Fin.elim0 x
+  · rfl
 
-private theorem Cut.Below.shift {b : Cut} {x y t c : ℝ} (hx : b.Below x t) (hy : y ≤ x + c) :
-    b.Below y (t + c) := by
-  cases b
-  · exact lt_of_le_of_lt hy (by simpa using hx)
-  · exact hy.trans (by simpa using hx)
+private theorem stay_eq {i : Fin 3} (a a' : Fin (width stayMerge i)) : a = a' := by
+  cases i using Fin.cases with
+  | zero => exact Fin.elim0 a
+  | succ i => exact Fin.subsingleton_one.elim a a'
 
-/-- Once a level of `heightGrid 1` counts at `t`, both levels count at `t + 1`. -/
-private theorem stage_shift_eq_two {b : Cut} {t : ℝ} (h : stage (heightGrid 1) b t ≠ 0) :
-    stage (heightGrid 1) b (t + ((1 : ℝ≥0) : ℝ)) = 2 := by
-  have hv : (stage (heightGrid 1) b t).val ≠ 0 := fun h' => h (Fin.ext h')
-  rw [heightGrid1_stage_val] at hv
-  have h0 : b.Below 0 t := by
-    by_contra h0
-    rw [ite_eq_right h0] at hv
-    split_ifs at hv with h1
-    · exact h0 (by cases b <;> simp at h1 ⊢ <;> linarith)
-    · exact hv rfl
-  apply Fin.ext
-  rw [heightGrid1_stage_val, ite_eq_left (Cut.Below.shift h0 (by norm_num)),
-    ite_eq_left (Cut.Below.shift h0 (by norm_num))]
-  rfl
-
-private theorem stage_ne_zero {X : Merge 1} {i : Fin 3} (x : Fin (width X i)) : i ≠ 0 := by
-  rintro rfl
-  exact Fin.elim0 x
-
-private theorem stage_eq_two_of_le {b : Cut} {s t : ℝ} (hs : stage (heightGrid 1) b s = 2)
-    (h : s ≤ t) : stage (heightGrid 1) b t = 2 := by
-  have := stage_mono (heightGrid 1) b h
-  rw [hs] at this
-  exact le_antisymm (Fin.le_last _) this
-
-/-- The width of `pairMerge` is `1` at a stage that equals `2`. -/
-private theorem pair_eq {b : Cut} {t : ℝ} (h : stage (heightGrid 1) b t = 2)
-    (a a' : (tree (heightGrid 1) pairMerge b).obj t) : a = a' :=
-  fin_eq_of_le_one (by rw [h]; decide) a a'
+private theorem pair_eq {i : Fin 3} (x : Fin (width bornLateMerge i))
+    (a a' : Fin (width pairMerge i)) : a = a' := by
+  revert a a'
+  rw [bornLate_stage x]
+  exact Fin.subsingleton_one.elim
 
 /-- The label of `stayMerge` at `t` maps to the merged label of `pairMerge` at `t + 1`. -/
 def stayToPair (b : Cut) (t : ℝ) :
     (tree (heightGrid 1) stayMerge b).obj t →
       (tree (heightGrid 1) pairMerge b).obj (t + ((1 : ℝ≥0) : ℝ)) :=
-  fun x => ⟨0, by rw [stage_shift_eq_two (stage_ne_zero (X := stayMerge) x)]; exact Nat.one_pos⟩
+  fun x => ⟨0, by rw [bornLate_stage (stayToBornLate b t x)]; exact Nat.one_pos⟩
 
 /-- The labels of `pairMerge` at `t` map to the label of `stayMerge` at `t + 1`. -/
 def pairToStay (b : Cut) (t : ℝ) :
     (tree (heightGrid 1) pairMerge b).obj t →
       (tree (heightGrid 1) stayMerge b).obj (t + ((1 : ℝ≥0) : ℝ)) :=
-  fun y => ⟨0, by rw [stage_shift_eq_two (stage_ne_zero (X := pairMerge) y)]; exact Nat.one_pos⟩
+  fun y => stayLabel ((tree (heightGrid 1) pairMerge b).map (homOfLE (by simp)) y)
 
 /-- The radius-one interleaving, for either cut, of `stayMerge`, whose branch is born at the lower
 height `0`, and `pairMerge`, whose two branches merge at the upper height `1`: the birth and the
@@ -136,13 +115,11 @@ merge are tied after the shift by `1`. -/
 def stayPair (b : Cut) :
     SetInterleaving 1 (tree (heightGrid 1) stayMerge b) (tree (heightGrid 1) pairMerge b) :=
   SetInterleaving.ofPointwise (stayToPair b) (pairToStay b)
-    (fun {s t} h x => pair_eq (stage_eq_two_of_le
-      (stage_shift_eq_two (stage_ne_zero (X := stayMerge) x)) (by linarith)) _ _)
-    (fun _ _ => fin_eq_of_le_one (width_stay_le _) _ _)
-    (fun _ _ => fin_eq_of_le_one (width_stay_le _) _ _)
-    (fun t y => pair_eq (stage_eq_two_of_le
-      (stage_shift_eq_two (stage_ne_zero (X := pairMerge) y))
-      (by simp only [NNReal.coe_one]; linarith)) _ _)
+    (fun {_s t} h x => pair_eq (stayToBornLate b t ((tree (heightGrid 1) stayMerge b).map
+      (homOfLE h) x)) _ _)
+    (fun _ _ => stay_eq _ _)
+    (fun _ _ => stay_eq _ _)
+    (fun t y => pair_eq (stayToBornLate b _ (pairToStay b t y)) _ _)
 
 /-- The interleaving of the trees with sizes `1, 1` and `2, 1`, whose lower birth and upper merge
 are tied after the shift, exists for the closed cut by moving the strict witness, and for the
