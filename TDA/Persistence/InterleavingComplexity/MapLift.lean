@@ -105,7 +105,7 @@ theorem cls_structureMap {p q : Grade} (h : p ≤ q) (v : G X → F) (hv : live 
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hn
   exact hn.symm.trans (congrArg _ (structureMap_pack h v hv))
 
-/-- The class of a free generator at its birth is the class of its unit column. -/
+/-- The free generator vector at its birth is the pack of its unit column. -/
 theorem birth_eq_pack (j : G X) :
     GradedFree.birth (R := F) (P X).generators j =
       pack X (gen X j) (Pi.single j 1) (live_single j) := by

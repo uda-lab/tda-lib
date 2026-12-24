@@ -2684,8 +2684,9 @@ relation `[1]` at `(1,1)` and a target generator at `(1,1)`: `A = [1]` is reject
 target relation is born at `(3,3)` (`lift_late_relation_rejected`) and accepted with `U = [1]`
 when it is born at `(2,2)` (`lift_timely_relation_accepted`, `lift_timely_descends`).
 `identity_at_zero` checks the identity at shift `0`. `unit_columns_same_map` shows that the two
-unit columns into two generators glued by two repeated rows (`unitFirst_respects`) represent the
-same nonzero morphism, so lifts are not unique, and `empty_descends` covers the presentations
+unit columns into two generators glued by two repeated rows (`glued`, whose matrix action is
+`glued_mulVec`) represent the same nonzero morphism, so lifts are not unique; the first column
+respects the shift by `unitFirst_respects`, and `empty_descends` covers the presentations
 without generators or relations at every shift.
 
 ### Finite presentations of categorical colimits

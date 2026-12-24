@@ -125,8 +125,9 @@ theorem unitFirst_respects : Respects 0 freePoint glued unitFirst := by
   · ext i j
     exact j.elim0
 
-/-- The two unit columns differ by the live relation column `(v 0, 0)` and represent the same
-morphism at shift `0`, which is nonzero; the lifting matrix is not unique. -/
+/-- The two unit columns represent the same nonzero morphism at shift `0`: on a column `v`
+their images differ by `(v 0, v 0)`, the image under `D glued` of the live relation column
+`(v 0, 0)`. The lifting matrix is not unique. -/
 theorem unit_columns_same_map :
     ∃ f : MapAt 0 freePoint glued,
       Represents 0 freePoint glued unitFirst f ∧ Represents 0 freePoint glued unitSecond f ∧
