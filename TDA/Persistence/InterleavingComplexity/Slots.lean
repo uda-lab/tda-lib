@@ -11,7 +11,8 @@ compared only with the birth in the same slot, so a directed cost is the largest
 over the slots. That cost is `3` at a banned pair and `1` at every other pair, in both directions.
 
 Slots `0` and `1` have constant offsets. The next `n * n` slots carry the forward mask and the
-last `n * n` slots carry the reverse mask, both in row-major order.
+last `n * n` slots carry the reverse mask, both in lexicographic order of the pair
+(left index, right index).
 -/
 
 set_option autoImplicit false
