@@ -149,7 +149,8 @@ private theorem chainMaps_flatten.{u,v,a,b}
       (∀ x : Fin (n + 1) → V, Finset.univ.image x ∈ K →
         A (orientedTuple K R x) = orientedTuple K₁ R (ULift.up ∘ x)) →
       (∀ x : Fin (n + 1) → ULift.{a} V,
-        @Finset.image _ _ (LinearOrder.toDecidableEq _) x Finset.univ ∈ K₁ →
+        @Finset.image _ _ (inferInstance : LinearOrder (ULift.{a} V)).toDecidableEq
+          x Finset.univ ∈ K₁ →
         B (orientedTuple K₁ R x) = orientedTuple K₂ R (ULift.up ∘ x)) →
       (∀ x : Fin (n + 1) → V, Finset.univ.image x ∈ K →
         C (orientedTuple K R x) = orientedTuple Kf R (ULift.up ∘ x)) →
