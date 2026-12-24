@@ -2628,6 +2628,20 @@ shows that `validate` rejects the same row born at `(-1,-1)`, and `asymRaw_two_a
 returns the fixture born at `(2,2)`. `empty_validAt` covers two empty presentations at every
 shift and `single_validAt` a one-occurrence self-certificate at shift `0`.
 
+### Prescribed binary dot products for three-literal clauses
+
+Import `TDA.Persistence.InterleavingComplexity.OneTest`. A `Formula n m` lists three signed
+literal occurrences per clause over `n` variables. A literal is a variable and the Boolean
+value that makes it true. `Sat φ` requires at least one true occurrence in each clause.
+`OneTest a d b` records the support masks `allowA` and `allowB` and the required product
+entries `must`. `Feasible T` asks for an `a × d` matrix and a `d × b` matrix over `F = ZMod 2`
+with zeros outside the support masks and product one at each required entry.
+
+`tests φ` constructs a `OneTest (n + 2) (2 * n + 1) (1 + 3 * n + m)` with one row per variable
+and two additional rows for the assignment and guard. Each clause uses the union of its
+literal coordinates as its support. `tests_iff φ` states `Feasible (tests φ) ↔ Sat φ` for all
+`n` and `m`, including empty formulas, repeated literals and unused variables.
+
 ### Fibers of validated presentations as supported columns
 
 Import `TDA.Persistence.InterleavingComplexity.Fiber`. For a validated presentation `X`,
@@ -2689,19 +2703,14 @@ unit columns into two generators glued by two repeated rows (`glued`, whose matr
 respects the shift by `unitFirst_respects`, and `empty_descends` covers the presentations
 without generators or relations at every shift.
 
-### Prescribed binary dot products for three-literal clauses
+### Rectangular inverse completion
 
-Import `TDA.Persistence.InterleavingComplexity.OneTest`. A `Formula n m` lists three signed
-literal occurrences per clause over `n` variables. A literal is a variable and the Boolean
-value that makes it true. `Sat φ` requires at least one true occurrence in each clause.
-`OneTest a d b` records the support masks `allowA` and `allowB` and the required product
-entries `must`. `Feasible T` asks for an `a × d` matrix and a `d × b` matrix over `F = ZMod 2`
-with zeros outside the support masks and product one at each required entry.
-
-`tests φ` constructs a `OneTest (n + 2) (2 * n + 1) (1 + 3 * n + m)` with one row per variable
-and two additional rows for the assignment and guard. Each clause uses the union of its
-literal coordinates as its support. `tests_iff φ` states `Feasible (tests φ) ↔ Sat φ` for all
-`n` and `m`, including empty formulas, repeated literals and unused variables.
+Import `TDA.Persistence.InterleavingComplexity.Completion`. Given
+`L : Matrix (Fin t) (Fin (t + u)) F` and `R : Matrix (Fin (t + u)) (Fin t) F` with
+`L * R = 1` over `F = ZMod 2`, `complete_corner` gives square matrices `A` and `B`
+of size `t + u` with both `B * A = 1` and `A * B = 1`. The first `t` rows of `A`
+are exactly `L`, and the first `t` columns of `B` are exactly `R`, indexed by
+`Fin.castAdd u`. The theorem includes `t = 0` and `u = 0`.
 
 ### Finite presentations of categorical colimits
 
