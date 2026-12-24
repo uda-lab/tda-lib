@@ -53,6 +53,7 @@ import TDA.Persistence.Reduction.ColumnReductionExamples
 import TDA.Persistence.Reduction.FilteredNormalFormExamples
 import TDA.Persistence.Reduction.FiniteInputSublevelBasisClientExamples
 import TDA.Persistence.Reduction.MatrixReductionExamples
+import TDA.Persistence.Reduction.PivotInvarianceExamples
 import TDA.Persistence.Reduction.F2MatrixRankExamples
 import TDA.Persistence.RankErosionGridExamples
 import TDA.Persistence.F2GridRepExamples
