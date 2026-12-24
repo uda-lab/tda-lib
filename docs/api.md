@@ -656,6 +656,30 @@ radial edge at `i` belongs to the inner triangle at `i` and the outer triangle a
 `(finRotate m).symm i`. `stripAdjacent` uses shared diagonal or radial edges, and
 `strip_connected` connects every pair of triangle labels by those shared mixed edges.
 
+### Port complex
+
+For `P : Ports r c`, `TDA.Simplicial.Patch.complex P : FiniteComplex (size P)` is the nonempty
+downward closure of the row edges `rowEdge P i t` and the labelled triangles `tri P z`, and
+`K P` is its preabstract complex. `rowEdge P i t` joins `rowRing P i t` and
+`rowRing P i (cycNext t)`. A tag `z : Tri P` is `.inr ()` for the padding triangle or
+`.inl ⟨j, x⟩` with `x : PatchTri P j`. For `k = (P.rows j).length`, `.inl g` is the bottom
+triangle `{bottomPole P j, rimVertex P j g, rimVertex P j (cycNext g)}` and `.inr (.inl t)` is
+the top triangle `{topPole P j, rimVertex P j (Fin.natAdd k t), rimVertex P j (cycNext
+(Fin.natAdd k t))}`. `.inr (.inr (s, false, h, t))` is `stripTri (gapRing P j s)
+(collarRing P j s) (h, t)` and `.inr (.inr (s, true, h, t))` is `stripTri (collarRing P j s)
+(rowRing P ((P.rows j).get s)) (h, t)`, where `gapRing P j s` is the ordered cycle `topPole P j`,
+`rimVertex P j (Fin.castAdd 3 s)`, `rimVertex P j (cycNext (Fin.castAdd 3 s))`. Pole `0` of
+`code P` is `topPole` and pole `1` is `bottomPole`.
+
+`mem_complex` characterizes membership by containment in a row edge or a triangle.
+`singleton_mem` makes every label of `Fin (size P)` a vertex. `rowEdge_card`, `rowEdge_mem`,
+`tri_card` and `tri_mem` give two vertices per row edge and three per triangle, all of them
+faces. `card_le_three_of_mem` bounds every face by three vertices. For `s.card = 2`,
+`mem_iff_of_card_eq_two` gives `s ∈ K P ↔ (∃ i t, s = rowEdge P i t) ∨ ∃ z, s ⊆ tri P z`;
+for `s.card = 3`, `mem_iff_of_card_eq_three` gives `s ∈ K P ↔ ∃ z, s = tri P z`.
+`rowEdge_subset_tri` places the row edge at `h` of the row of port `s` in the inner
+second-strip triangle with tag `(s, true, true, h)`.
+
 ## Interval supports, presentations and rank-exact lifting
 
 `SupportInterval.module` constructs a module on any order-convex subset of a
@@ -2920,6 +2944,19 @@ Import `TDA.Persistence.InterleavingComplexity.Completion`. Given
 of size `t + u` with both `B * A = 1` and `A * B = 1`. The first `t` rows of `A`
 are exactly `L`, and the first `t` columns of `B` are exactly `R`, indexed by
 `Fin.castAdd u`. The theorem includes `t = 0` and `u = 0`.
+
+### Two-sided zero-pattern inverse tests
+
+Import `TDA.Persistence.InterleavingComplexity.Corner`. A `Mask n` has two Boolean masks,
+`banF` and `banG`; a `true` entry forbids the corresponding matrix entry. `InverseOK M` asks for
+square matrices `A` and `B` over `F = ZMod 2` with both `B * A = 1` and `A * B = 1`, while
+respecting the two masks. `dim a d b` is `(a + b) + 1 + d + (a + b) * (a + b)`, and executable
+`corner T` encodes a `OneTest a d b` at that size. `corner_iff T` proves
+`InverseOK (corner T) ↔ Feasible T`.
+
+The fixtures in `TDA.Persistence.InterleavingComplexity.CornerExamples` check zero outer size,
+zero data with a required or free cell, a feasible 2×2 partial product, repeated product
+entries, and a regression where a required-cell slack is allowed on both sides.
 
 ### Finite presentations of categorical colimits
 
@@ -6422,6 +6459,26 @@ in `parallel_not_iso_single` and `parallel_not_reebAt_single` that the parallel-
 the single-arc diagram are neither isomorphic nor zero-radius interleaved. `parallelSwap_square`
 and `parallelSwap_ne_id` exhibit the nonidentity involution of the parallel arcs.
 
+### Subdivision of independently graded Reeb layers
+
+Import `TDA.Reeb.Complexity.Subdivision`. For rational grids `g : Grid n` and `t : Grid m`,
+`unionGrid g t` enumerates the sorted union with rational duplicates identified.
+`unionGrid_range` specifies its exact range, `unionGrid_extends_left` and
+`unionGrid_extends_right` give the two inclusions, and `unionGrid_length_le` bounds the
+number of levels by `n + m + 2`. For any `h : Extends g t`, `Extends.real` gives the
+inclusion of the real ranges.
+
+`splitLayers g t h L` copies old vertex blocks, inserts one vertex per old arc at each
+new interior level, and copies each arc occurrence across its refined gaps. The exterior
+blocks are empty. `splitLayers_verts_le` and `splitLayers_arcs_le` bound each output block
+by the original total vertex and arc count. `splitDataIso h L` compares the computed finite
+data with `RGraph.refineData h.real L.data`, and `splitIso h L` compares the computed and
+original realizations over the real line.
+
+For any common extending grid `u`, `splitIsoYes_iff` identifies `IsoYes` on the two
+subdivisions over `u` with slice isomorphism of the original realizations.
+`splitReebAt_iff` identifies `ReebAt` on those subdivisions at a supplied radius with
+existence of an interleaving of the original component cosheaves at that radius.
 
 ### Two-level flags for finite simple graphs
 
@@ -6452,6 +6509,28 @@ The fixture theorems are `emptyGraph_sizes`, `singletonGraph_sizes`,
 `reversal_flag_swap`, `reversal_left_comm_zero`, `reversal_right_comm_zero`,
 `reversal_left_comm_one`, `reversal_right_comm_one`, `path_edge_count`, `triangle_edge_count`,
 `path_sizes`, `triangle_sizes`, `path_repeated_low_endpoint` and `path_not_iso_triangle`.
+
+### Pendant-leaf graphs for common-grid Reeb data
+
+Import `TDA.Reeb.Complexity.Leaves`. For `L : Layers n`, `Token L` is the sum of vertex labels
+indexed by level and arc labels indexed by gap. `color` assigns colors `2*i` and `2*e+1`
+to level `i` and gap `e`. `incident` joins each arc token to its two endpoint tokens.
+`Node L` is the sum of those tokens as centers and `color L x + 2` leaves for each center
+`x`. `plain` keeps the incidence edges and joins each leaf to its center.
+`incident_symm`, `incident_loopless`, `plain_symm` and `plain_loopless` state symmetry and
+irreflexivity. For `g : Grid n` and `L N : Layers n`, `plain_iff` identifies
+`SameAdj (plain L) (plain N)` with `IsoYes g L N` on the common grid. The forward proof
+recovers both endpoint maps from center adjacency and the colors determined by the
+pendant leaves.
+
+`tokens` lists vertices by level and position, then arcs by gap and position. `nodes` lists
+centers in token order, then leaves by center and leaf position. `mem_tokens`, `tokens_nodup`,
+`mem_nodes` and `nodes_nodup` give exhaustive, duplicate-free lists. `nodeEquiv` identifies
+positions in `nodes` with `Node L`, using list lookup by `nodeEquiv_apply`. `plainEdges` lists
+edges in upper-triangle order. `mem_plainEdges` equates membership of `(i, j)` with `i < j`
+and the adjacency bit being true at `nodeEquiv L i` and `nodeEquiv L j`.
+`plainEdges_nodup` proves edge pairs occur once. `nodes_length_le` bounds the node count
+by `(2*n+3)` times the token count, including when the input has no tokens.
 
 ### Finite merge trees as set-valued functors
 

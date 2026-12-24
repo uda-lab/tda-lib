@@ -5,7 +5,11 @@ import TDA.Reeb.ComponentsDiscrete
 import TDA.Reeb.ComponentsGluing
 import TDA.Reeb.ComponentsHomotopy
 import TDA.Reeb.Complexity.Layers
+import TDA.Reeb.Complexity.SubdivisionGrid
+import TDA.Reeb.Complexity.SubdivisionLayers
+import TDA.Reeb.Complexity.Subdivision
 import TDA.Reeb.Complexity.Flags
+import TDA.Reeb.Complexity.Leaves
 import TDA.Reeb.Complexity.CutChange
 import TDA.Reeb.Complexity.Merge
 import TDA.Reeb.Complexity.Buckets

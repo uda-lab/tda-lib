@@ -784,6 +784,18 @@ import TDA
 #print axioms TDA.Simplicial.Patch.stripEdge_exhaustive
 #print axioms TDA.Simplicial.Patch.strip_connected
 
+-- Port complex of a sparse column list and its face indices.
+#print axioms TDA.Simplicial.Patch.mem_complex
+#print axioms TDA.Simplicial.Patch.rowEdge_card
+#print axioms TDA.Simplicial.Patch.rowEdge_mem
+#print axioms TDA.Simplicial.Patch.tri_card
+#print axioms TDA.Simplicial.Patch.tri_mem
+#print axioms TDA.Simplicial.Patch.singleton_mem
+#print axioms TDA.Simplicial.Patch.card_le_three_of_mem
+#print axioms TDA.Simplicial.Patch.mem_iff_of_card_eq_two
+#print axioms TDA.Simplicial.Patch.mem_iff_of_card_eq_three
+#print axioms TDA.Simplicial.Patch.rowEdge_subset_tri
+
 -- Unit-edge subdivision with an independent collar for each triangle.
 #print axioms TDA.Simplicial.Patch.cycNext_val
 #print axioms TDA.Simplicial.Patch.cycNext_ne

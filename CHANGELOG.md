@@ -25,6 +25,15 @@ cross-version compatibility promise.
   `path_repeated_low_endpoint` (two distinct flags both have low endpoint `1`) and
   `path_not_iso_triangle`.
 
+- Pendant-leaf graphs for rational common-grid Reeb diagrams, in `TDA.Reeb.Complexity.Leaves`.
+  `Token`, `color`, `incident`, `Node` and `plain` retain vertex positions and each arc
+  occurrence. `incident_symm`, `incident_loopless`, `plain_symm` and `plain_loopless` give
+  the Boolean adjacency laws. `plain_iff` equates uncolored graph isomorphism with
+  `IsoYes` on the common grid. `tokens` and `nodes` enumerate the carriers with
+  `mem_tokens`, `tokens_nodup`, `mem_nodes` and `nodes_nodup`; `nodeEquiv_apply` specifies
+  the forward map of `nodeEquiv`. `plainEdges_nodup` and `mem_plainEdges` characterize
+  the ordered upper-triangle list `plainEdges`, and `nodes_length_le` bounds its vertex carrier.
+
 - Constructible heights on carriers in any universe: `RGraph.IsConstructibleHeight f` for
   `f : C(X, ℝ)` with `X : Type u`, with the data `RGraph.HeightPresentation`,
   `isConstructibleHeight_iff_nonempty`, `IsConstructibleHeight.presentation` and, for `X : Type`,
@@ -146,6 +155,17 @@ cross-version compatibility promise.
   `TDA.Reeb.Complexity.Examples.parallel_not_iso_single`, and
   `TDA.Reeb.Complexity.Examples.parallel_not_reebAt_single`.
 
+- Subdivision of independently graded Reeb layers: `Complexity.Extends` expresses inclusion
+  of rational levels, and `Extends.real` gives the corresponding real inclusion.
+  `unionGrid` computes the sorted union with exact rational equality. Its specifications are
+  `unionGrid_range`, `unionGrid_extends_left`, `unionGrid_extends_right`, and
+  `unionGrid_length_le`. `splitLayers` copies label blocks and preserves arc occurrences.
+  `splitLayers_verts_le` and `splitLayers_arcs_le` bound each new block by the original total
+  token count. `splitDataIso` identifies the output with geometric refinement data, and
+  `splitIso` gives the isomorphism of realizations over the real line.
+  `splitIsoYes_iff` and `splitReebAt_iff` transport the two decision predicates between
+  subdivisions on a common extending grid and the original realizations or cosheaves.
+
 - Pair counts of acyclic matchings on finite complexes: `TDA.Persistence.Morse.Optimal` defines
   `FaceOf`, `Rel`, `pairs`, `lowerCount`, `missed` and `reaches`, with `pairs_eq_lowerCount`,
   `lowerCount_one_add_missed`, `lowerCount_zero_add_one_le` and `critical_add_two_mul_pairs`.
@@ -186,6 +206,13 @@ cross-version compatibility promise.
   the edges. `outerEdge_incident_iff`, `innerEdge_incident_iff`, `diagonal_incident_iff` and
   `radial_incident_iff` give exact incidence, and `strip_connected` proves connectedness through
   shared mixed edges.
+
+- Port complex: `TDA.Simplicial.Patch.complex P` is the nonempty downward closure of the row
+  edges `rowEdge` and the triangles `tri` tagged by `Tri P`: bottom and intact top triangles,
+  two cyclic strips per port and the padding triangle. `mem_complex`, `singleton_mem`,
+  `rowEdge_card`, `rowEdge_mem`, `tri_card`, `tri_mem` and `card_le_three_of_mem` describe its
+  faces; `mem_iff_of_card_eq_two` and `mem_iff_of_card_eq_three` classify edges and triangles,
+  and `rowEdge_subset_tri` places each row edge in the inner second-strip triangle of a port.
 
 - Prescribed binary dot products for ordinary three-literal satisfiability:
   `InterleavingComplexity.Formula` and `Sat` describe signed occurrences and satisfaction;
@@ -236,6 +263,11 @@ cross-version compatibility promise.
 - Rectangular inverse completion: `TDA.Persistence.InterleavingComplexity.complete_corner`
   extends F₂ matrices `L` and `R` with `L * R = 1` to mutually inverse square matrices
   `A` and `B`, preserving `L` as the first rows of `A` and `R` as the first columns of `B`.
+- `TDA.Persistence.InterleavingComplexity.Mask` and `InverseOK` encode two-sided zero-pattern
+  inverse problems over `F = ZMod 2`. `dim`, executable `corner`, and `corner_iff` embed partial
+  binary dot-product tests and characterize feasibility. `CornerExamples` checks zero-size,
+  required and free cells, a feasible 2×2 partial product, repeated entries, and a two-sided
+  slack regression.
 - Minimum support in a fixed binary homology class: `TDA.Simplicial.Localization` defines
   `EdgeOf`, `Chain1`, `Cycle1`, the weighted support `cost` and the closed-threshold predicate
   `attainable` over `ZMod 2` on a `FiniteComplex`, with `attainable_iff_quotient`,
