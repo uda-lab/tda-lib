@@ -55,6 +55,15 @@ cross-version compatibility promise.
   `TreeAt` (`treeAt_zero_iff`, `treeAt_symm`, `treeAt_trans`) and a pointwise radius-one
   interleaving of distinct trees.
 
+- Four-level bucket diagrams in `TDA.Reeb.Complexity.Buckets`: `early` and `late` group atom
+  positions at heights 3 and 4 on `levels0345`, respectively. `fits_of_treeAt` extracts a
+  commuting atom bijection and group function (`Fits`) from a strict radius-one interleaving.
+  The strict stage formulas are `levels0345_stage_val`, `stage_levels0345_of_le_zero`,
+  `stage_levels0345_atoms`, `stage_levels0345_three_four`, `stage_levels0345_four_five`, and
+  `stage_levels0345_of_five_lt`. The structure maps in fibre coordinates are given by
+  `earlyAtoms_map`, `earlyGroups_map_earlyAtoms`, `earlyGroups_map`, `lateAtoms_map`,
+  `lateGroups_map_lateAtoms`, `lateGroups_map`, `empty_map`, and `root_map`.
+
 - Normal intervals on Reeb grids in `TDA.Reeb.Complexity.Cells`: endpoint positions
   (`cellEndpoint_zero`, `cellEndpoint_level`, `cellEndpoint_last`, `cellEndpoint_strictMono`),
   envelope representatives (`view_normal`, `envelope_cell`, `view_injective`), Boolean
@@ -123,6 +132,13 @@ cross-version compatibility promise.
   `Fin (size P)`. `mat` stores occurrence counts modulo two;
   `mat_apply_eq_ite_of_nodup` and `mat_mulVec_eq_sum_occurrences` expose its entry and product
   formulas.
+- Prescribed binary dot products for ordinary three-literal satisfiability:
+  `InterleavingComplexity.Formula` and `Sat` describe signed occurrences and satisfaction;
+  `OneTest` and `Feasible` describe matrix support and prescribed product entries over
+  `F = ZMod 2`. The executable `tests` builds the masks, and `tests_iff` proves feasibility
+  is equivalent to satisfiability, including empty formulas, repeated literals and unused
+  variables.
+
 - Finite interleaving certificates: in `TDA.Persistence.InterleavingComplexity`, `Cert X Y`
   holds six F₂ matrices between validated presentations, with relation matrix `D X` the
   transpose of the stored coefficients. `ValidAt ε X Y w` combines the support masks `fits` at
@@ -151,6 +167,12 @@ cross-version compatibility promise.
   `liftTarget_D`, `lift_late_relation_rejected`, `lift_timely_relation_accepted`,
   `lift_timely_descends`, `identity_at_zero`, `glued_mulVec`, `unitFirst_respects`,
   `unit_columns_same_map` and `empty_descends`.
+- Certificates versus interleavings: `TDA.Persistence.InterleavingComplexity.Equivalence` proves
+  `cert_iff`, a certificate valid at `ε` exists exactly when the presented modules are
+  `ε`-interleaved, with `composite_iff` and `translation_translation`. Public examples are
+  `empty_interleaved`, `first_equation_passes`, `second_equation_fails`,
+  `free_ranks_no_certificate`, `free_ranks_not_interleaved`, `twoRows_D_mul`, `twoRows_validAt`,
+  `twoRows_interleaved` and `twoRows_late_no_certificate`.
 - Rectangular inverse completion: `TDA.Persistence.InterleavingComplexity.complete_corner`
   extends F₂ matrices `L` and `R` with `L * R = 1` to mutually inverse square matrices
   `A` and `B`, preserving `L` as the first rows of `A` and `R` as the first columns of `B`.

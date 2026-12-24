@@ -1,6 +1,7 @@
 -- Reeb examples and acceptance fixtures, included by the comprehensive TDA root.
 import TDA.Reeb.Complexity.LayersExamples
 import TDA.Reeb.Complexity.MergeExamples
+import TDA.Reeb.Complexity.BucketsExamples
 import TDA.Reeb.ComponentsCoverExamples
 import TDA.Reeb.ComponentsExamples
 import TDA.Reeb.ComponentsGluingExamples
