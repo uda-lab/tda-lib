@@ -8,6 +8,14 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- Cross-universe order-free simplicial homology maps (#1633): `VertexMap.uliftTo` and
+  `VertexMap.ulift` lift vertex maps across universes, and
+  `simplicialHomologyMapOrderFreeCrossUniverse` induces their maps on order-free homology.
+  Naturality holds for every vertex map; identity, same-universe agreement and composition
+  through three universes are proved. Examples check a nonzero hollow-triangle class over
+  `ZMod 3`, a vertex merge that sends it to zero, three-universe composition and the empty
+  complex.
+
 - Cross-universe order-free sublevel diagrams: `dgmOrderFree` supports finite-face filters with
   arbitrary linearly ordered grade types, no order on the original vertices, and internal finite
   support labels in the coefficient field's universe. `dgmOrderFree_eq_dgm` compares the
