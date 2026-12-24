@@ -115,7 +115,7 @@ cross-version compatibility promise.
   and the writers `writePair` and `writeDecision`. Membership in `isoProblem`, `reebProblem`
   and `mergeProblem` is characterized by `mem_isoProblem_iff`, `mem_reebProblem_iff`
   and `mem_mergeProblem_iff`. The round trips are `readPair_writePair`, `readR_writeDecision`
-  and `readM_writeDecision`. `validMerge_eq_isSome` certifies the merge syntax bit `validMerge`,
+  and `readM_writeDecision`. `validMerge` is the bit `(readM x).isSome` (`validMerge_eq_isSome`),
   and `readR_of_readM` recovers the same decoded layers and radius. The exact input counts are
   `readPair_counts`, `readR_counts` and `readM_counts`. Component results are
   `WireFraction.readGrid_write`, `WireFraction.readRadius_write`, `WireDiagram.read_write`,
@@ -329,7 +329,7 @@ cross-version compatibility promise.
   `simplicialHomologyMapOrderFreeCrossUniverse_comp` composes maps across three vertex
   universes using `moduleCatULiftSwapIso`, and
   `simplicialHomologyMapOrderFreeCrossUniverse_apply_simplicialHomologyClass` identifies the
-  class image. Fixtures cover the hollow triangle over `ZMod 3`
+  class image with the class of the cycle `vertexMapCycle` (`vertexMapCycle_coe`). Fixtures cover the hollow triangle over `ZMod 3`
   (`hollowTriangle_crossUniverse_class_map_nonzero`), a vertex merge
   (`mergeTwo_crossUniverse_degreeOne_zero`), composition (`crossUniverse_comp_three_universes`),
   and the empty complex (`emptyComplex_crossUniverse_map_eq_zero`).
@@ -394,7 +394,10 @@ cross-version compatibility promise.
   size and grade-height hypotheses of the counter and height bounds on raw inputs;
   `polynomialTwoGenerator_polynomialRun_value` and `polynomialBoundary_polynomialRun_value`
   evaluate the polynomial evaluator on two fixtures. `polynomialEssentialSorted_length` is
-  deprecated in favour of `List.length_insertionSort`.
+  deprecated in favour of `List.length_insertionSort`. Also deprecated:
+  `FiniteCostSelection.sup_empty_eq_zero` (use `Finset.sup_empty`),
+  `FiniteCostSelection.inf_empty_eq_top` (use `Finset.inf_empty`) and
+  `height₂_le_height₁_add` (use `abs_sub_le_iff`).
 
 - Compact slice candidates expose `compactSliceCandidateBox_contains_iff`,
   `mem_compactSliceCandidateForms_iff` and `mem_compactSliceCandidatePoints_iff`, explicit
@@ -417,7 +420,8 @@ cross-version compatibility promise.
   `RationalBottleneck.integerPresentation_finite_length`,
   `rationalFiniteAt_eq_offDiagonalBars_get` and
   `rationalEssentialAt_eq_essentialBirths_get`. Removed the unused, unpinned
-  `rationalFinite` and `rationalEssential` definitions. `GradedFree.GradedGenerators.rename`
+  `rationalFinite` and `rationalEssential` definitions; `rationalFiniteAt` and
+  `rationalEssentialAt` take the common denominator as an argument. `GradedFree.GradedGenerators.rename`
   reindexes generator occurrences, and `renameModuleIso`, `renameModuleIso_birth` and
   `renameModuleIso_apply_val` describe the induced free-module isomorphism. Raw geometry
   signatures use the public `RationalPresentationInput.RawInput` name. Added

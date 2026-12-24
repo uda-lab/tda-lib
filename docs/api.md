@@ -85,7 +85,8 @@ orders of the two carrier lifts at the source, middle, and target.
 `simplicialHomologyOrderFreeULiftIso_naturality_vertexMap` gives naturality for every vertex
 map between vertex types in one universe.
 `simplicialHomologyMapOrderFreeCrossUniverse_apply_simplicialHomologyClass` identifies the
-image of a cycle class with the class represented by its vertex-chain image.
+image of a cycle class with the class of the cycle `vertexMapCycle`, whose chain is the
+vertex-chain image (`vertexMapCycle_coe`).
 `simplicialHomologyOrderFreeULiftIso_chain_classes` gives the cycle representative for the
 single-lift isomorphism.
 The Simplicial examples include `hollowTriangle_crossUniverse_class_map_nonzero` over
@@ -351,8 +352,7 @@ and `Compatible.interleavingDist_le` proves that the extended distance cannot in
 Compatible functors compose, and `Translation.compatibleWhiskeringRight` supplies the comparison
 for postcomposition of translation flows. The public corollaries
 `intervalInterleavingDistance_postcomp` and `realInterleavingDistance_postcomp` give the distance
-bounds for arbitrary functors on interval precosheaves and real-indexed modules. Parameter
-rescaling by `TDA.Persistence.scaleFunctor` is outside the result established by this F4 API.
+bounds for arbitrary functors on interval precosheaves and real-indexed modules.
 
 ### Directional lower-star homology
 
@@ -2102,7 +2102,7 @@ and `finitelyPresented_fromReal`. The
 presentation comparison lemmas are `toPresentation_regrade_relationMap_square`,
 `presented_regrade_iso` and `ordinarySliceBarcode_eq_matrixRegradeBarcode`. The shift-map
 and stability declarations are `gradedFamily`, `gradedFamilyShiftMap`,
-`height₂_le_height₁_add`, `matrixGeneratorShiftMap`, `matrixRelationShiftMap`,
+`height₂_le_height₁_add` (deprecated; use `abs_sub_le_iff`), `matrixGeneratorShiftMap`, `matrixRelationShiftMap`,
 `matrixRelationShiftSquare`, `matrixGeneratorShiftInterleaving`,
 `matrixGeneratorShiftInterleaving_of_one_sided_bound`, `regrade_interleaving`,
 `regrade_continuity`, `monotone_regrade_continuity` and `regrading_continuity`.
@@ -2203,7 +2203,8 @@ index for nonempty finite index sets when comparisons among entries from those s
 the selected inner index attains its row maximum throughout the set. Ties are allowed.
 `FiniteCostSelection.sup_empty_eq_zero` and
 `FiniteCostSelection.inf_empty_eq_top` state that the empty finite maximum and minimum are `0`
-and `⊤`, respectively, in `ℝ≥0∞`.
+and `⊤`, respectively, in `ℝ≥0∞`; both are deprecated in favour of `Finset.sup_empty` and
+`Finset.inf_empty`.
 
 For token diagrams with strictly ordered finite-token heights,
 `TokenCostTerm.baseValue` evaluates endpoint and deletion terms, while
@@ -6524,8 +6525,9 @@ A `DecisionCode` prepends a nonnegative rational radius to the pair.
 `readPair` returns the grid and the two validated layer diagrams. `readR` also returns
 the radius. `readM` requires both diagrams to have a single last-level vertex and each
 gap's left endpoints to list the lower vertices in order. The right endpoints give the
-merge steps. `validMerge_eq_isSome` relates the executable `validMerge` bit to success of
-`readM`, and `readR_of_readM` recovers the underlying layers at the same radius.
+merge steps. The executable bit `validMerge` is `(readM x).isSome`
+(`validMerge_eq_isSome`), and `readR_of_readM` recovers the underlying layers at the same
+radius.
 
 The sets `isoProblem`, `reebProblem` and `mergeProblem` require successful parsing and,
 respectively, `IsoYes`, `ReebAt` at the specified radius and `TreeAt` at that radius with
