@@ -201,12 +201,28 @@ theorem triangle_sizes :
     by simpa [triangle_edge_count] using flags_verts_one triangle3,
     by simpa [triangle_edge_count] using flags_arcs triangle3⟩
 
+private theorem path_edge_pairs :
+    edgePairs path3 = [((0 : Fin 3), (1 : Fin 3)), ((1 : Fin 3), (2 : Fin 3))] := by
+  decide
+
 /-- The two distinct path-edge flags at vertex `1` have the same low endpoint. -/
 theorem path_repeated_low_endpoint :
     flagIndex path3 ⟨0, by decide⟩ 1 ≠ flagIndex path3 ⟨1, by decide⟩ 0 ∧
       (flags path3).left 0 (flagIndex path3 ⟨0, by decide⟩ 1) = (1 : Fin 3) ∧
       (flags path3).left 0 (flagIndex path3 ⟨1, by decide⟩ 0) = (1 : Fin 3) := by
-  decide
+  refine ⟨?_, ?_, ?_⟩
+  · intro h
+    have hval := congrArg Fin.val h
+    simp only [flagIndex_val] at hval
+    norm_num at hval
+  · have hs : (1 : Fin 2) ≠ 0 := by decide
+    apply Fin.ext
+    rw [flags_left_eq path3 ⟨0, by decide⟩ (1 : Fin 2), if_neg hs]
+    simp [path_edge_pairs]
+  · have hs : (0 : Fin 2) = 0 := rfl
+    apply Fin.ext
+    rw [flags_left_eq path3 ⟨1, by decide⟩ (0 : Fin 2), if_pos hs]
+    simp [path_edge_pairs]
 
 /-- The path and triangle encodings are nonisomorphic because their high levels differ. -/
 theorem path_not_iso_triangle :
