@@ -4137,6 +4137,19 @@ import TDA
 #print axioms TDA.Reeb.Complexity.Examples.parallel_not_iso_single
 #print axioms TDA.Reeb.Complexity.Examples.parallel_not_reebAt_single
 
+-- Subdivision of rational Reeb layers.
+#print axioms TDA.Reeb.Complexity.unionGrid_range
+#print axioms TDA.Reeb.Complexity.unionGrid_extends_left
+#print axioms TDA.Reeb.Complexity.unionGrid_extends_right
+#print axioms TDA.Reeb.Complexity.unionGrid_length_le
+#print axioms TDA.Reeb.Complexity.Extends.real
+#print axioms TDA.Reeb.Complexity.splitLayers_verts_le
+#print axioms TDA.Reeb.Complexity.splitLayers_arcs_le
+#print axioms TDA.Reeb.Complexity.splitDataIso
+#print axioms TDA.Reeb.Complexity.splitIso
+#print axioms TDA.Reeb.Complexity.splitIsoYes_iff
+#print axioms TDA.Reeb.Complexity.splitReebAt_iff
+
 -- Two-level flags reduce finite simple graph isomorphism (Issue #1697).
 #print axioms TDA.Reeb.Complexity.mem_edgePairs
 #print axioms TDA.Reeb.Complexity.edgePairs_nodup
@@ -4169,6 +4182,20 @@ import TDA
 #print axioms TDA.Reeb.Complexity.Examples.path_repeated_low_endpoint
 #print axioms TDA.Reeb.Complexity.Examples.path_not_iso_triangle
 #print axioms TDA.Reeb.Complexity.flagsHomOfEquiv_flagIndex
+
+#print axioms TDA.Reeb.Complexity.incident_symm
+#print axioms TDA.Reeb.Complexity.incident_loopless
+#print axioms TDA.Reeb.Complexity.plain_symm
+#print axioms TDA.Reeb.Complexity.plain_loopless
+#print axioms TDA.Reeb.Complexity.mem_tokens
+#print axioms TDA.Reeb.Complexity.tokens_nodup
+#print axioms TDA.Reeb.Complexity.mem_nodes
+#print axioms TDA.Reeb.Complexity.nodes_nodup
+#print axioms TDA.Reeb.Complexity.nodeEquiv_apply
+#print axioms TDA.Reeb.Complexity.plainEdges_nodup
+#print axioms TDA.Reeb.Complexity.mem_plainEdges
+#print axioms TDA.Reeb.Complexity.nodes_length_le
+#print axioms TDA.Reeb.Complexity.plain_iff
 
 -- Constructible heights on carriers in any universe.
 #print axioms TDA.Reeb.Interleaving.whiskerRight

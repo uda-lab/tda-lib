@@ -8,6 +8,47 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- Pendant-leaf graphs for rational common-grid Reeb diagrams, in `TDA.Reeb.Complexity.Leaves`.
+  `Token`, `color`, `incident`, `Node` and `plain` retain vertex positions and each arc
+  occurrence. `incident_symm`, `incident_loopless`, `plain_symm` and `plain_loopless` give
+  the Boolean adjacency laws. `plain_iff` equates uncolored graph isomorphism with
+  `IsoYes` on the common grid. `tokens` and `nodes` enumerate the carriers with
+  `mem_tokens`, `tokens_nodup`, `mem_nodes` and `nodes_nodup`; `nodeEquiv_apply` specifies
+  the forward map of `nodeEquiv`. `plainEdges_nodup` and `mem_plainEdges` characterize
+  the ordered upper-triangle list `plainEdges`, and `nodes_length_le` bounds its vertex carrier.
+
+- Subdivision of independently graded Reeb layers: `Complexity.Extends` expresses inclusion
+  of rational levels, and `Extends.real` gives the corresponding real inclusion.
+  `unionGrid` computes the sorted union with exact rational equality. Its specifications are
+  `unionGrid_range`, `unionGrid_extends_left`, `unionGrid_extends_right`, and
+  `unionGrid_length_le`. `splitLayers` copies label blocks and preserves arc occurrences.
+  `splitLayers_verts_le` and `splitLayers_arcs_le` bound each new block by the original total
+  token count. `splitDataIso` identifies the output with geometric refinement data, and
+  `splitIso` gives the isomorphism of realizations over the real line.
+  `splitIsoYes_iff` and `splitReebAt_iff` transport the two decision predicates between
+  subdivisions on a common extending grid and the original realizations or cosheaves.
+
+- Cyclic strip triangulation: `TDA.Simplicial.Patch.stripTri` labels the two triangles at each
+  position between disjoint injective rings. `stripEdge` labels the four boundary, diagonal and
+  radial edge rows. `stripTri_card`, `stripTri_injective` and `cycPair_injective` classify the
+  triangles and cyclic boundary pairs; `stripEdge_injective` and `stripEdge_exhaustive` classify
+  the edges. `outerEdge_incident_iff`, `innerEdge_incident_iff`, `diagonal_incident_iff` and
+  `radial_incident_iff` give exact incidence, and `strip_connected` proves connectedness through
+  shared mixed edges.
+
+- Port complex: `TDA.Simplicial.Patch.complex P` is the nonempty downward closure of the row
+  edges `rowEdge` and the triangles `tri` tagged by `Tri P`: bottom and intact top triangles,
+  two cyclic strips per port and the padding triangle. `mem_complex`, `singleton_mem`,
+  `rowEdge_card`, `rowEdge_mem`, `tri_card`, `tri_mem` and `card_le_three_of_mem` describe its
+  faces; `mem_iff_of_card_eq_two` and `mem_iff_of_card_eq_three` classify edges and triangles,
+  and `rowEdge_subset_tri` places each row edge in the inner second-strip triangle of a port.
+
+- `TDA.Persistence.InterleavingComplexity.Mask` and `InverseOK` encode two-sided zero-pattern
+  inverse problems over `F = ZMod 2`. `dim`, executable `corner`, and `corner_iff` embed partial
+  binary dot-product tests and characterize feasibility. `CornerExamples` checks zero-size,
+  required and free cells, a feasible 2×2 partial product, repeated entries, and a two-sided
+  slack regression.
+
 ## v0.7.1
 
 Published 2026-12-25. [Release notes](https://github.com/uda-lab/tda-lib/releases/tag/v0.7.1)
