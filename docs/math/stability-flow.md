@@ -73,7 +73,7 @@ zero isomorphisms, composition isomorphisms and units agree with the existing
 `coordinateShift_unit_app`. `coordinateInterleavingEquiv` identifies witnesses, and
 `interleavingDist_coordinateShift` identifies the extended distances with
 `TDA.Persistence.coordinateInterleavingDistance`. It includes the empty coordinate set at
-`n = 0`; the `n = 2` identification is also checked. The API does not assume finite
+`n = 0`. The API does not assume finite
 presentation or finite-dimensional values.
 
 For sheaves on `X : TopCat`, a space translation `τ : TDA.Sheaf.SpaceTranslation X` gives a

@@ -61,7 +61,8 @@ private def witnessOfInterleaving {ε : ℝ≥0} {F G : D⁺[k]}
     (bandWitness_equation k (ε := ε) (F := G) (G := F) i.φ i.ψ).1 i.ψ_φ⟩
 
 /-- Taking opposite maps identifies a real-band witness with an interleaving at the same
-radius in the opposite derived category. -/
+radius in the opposite derived category: a witness `w` gives `φ = w.inv.op` and
+`ψ = w.hom.op`. -/
 def bandWitnessEquiv {ε : ℝ} (hε : 0 ≤ ε) (F G : D⁺[k]) :
     Witness k hε F G ≃ (bandOpFlow k).Interleaving ⟨ε, hε⟩ (op F) (op G) where
   toFun := witnessToInterleaving k (ε := ⟨ε, hε⟩)
