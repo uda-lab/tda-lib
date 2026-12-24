@@ -146,6 +146,9 @@ cross-version compatibility promise.
   `empty_interleaved`, `first_equation_passes`, `second_equation_fails`,
   `free_ranks_no_certificate`, `free_ranks_not_interleaved`, `twoRows_D_mul`, `twoRows_validAt`,
   `twoRows_interleaved` and `twoRows_late_no_certificate`.
+- Rectangular inverse completion: `TDA.Persistence.InterleavingComplexity.complete_corner`
+  extends F₂ matrices `L` and `R` with `L * R = 1` to mutually inverse square matrices
+  `A` and `B`, preserving `L` as the first rows of `A` and `R` as the first columns of `B`.
 - Minimum support in a fixed binary homology class: `TDA.Simplicial.Localization` defines
   `EdgeOf`, `Chain1`, `Cycle1`, the weighted support `cost` and the closed-threshold predicate
   `attainable` over `ZMod 2` on a `FiniteComplex`, with `attainable_iff_quotient`,

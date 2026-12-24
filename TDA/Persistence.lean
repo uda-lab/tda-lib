@@ -643,3 +643,4 @@ import TDA.Persistence.SublevelDiagramLinearOrder
 import TDA.Persistence.LogScaleDiagramOrderFree
 import TDA.Persistence.Morse.Optimal.Count
 import TDA.Persistence.Morse.Optimal.Spokes
+import TDA.Persistence.InterleavingComplexity.Completion
