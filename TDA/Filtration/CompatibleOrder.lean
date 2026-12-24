@@ -1,7 +1,7 @@
 import TDA.Simplicial.FiniteComplex
 import TDA.Filtration.FilterFunction
 import Mathlib.Data.Finset.Sort
-import Mathlib.Data.Prod.Lex
+import Mathlib.Order.Prod.Lex.Basic
 import Mathlib.Combinatorics.Colex
 
 set_option autoImplicit false

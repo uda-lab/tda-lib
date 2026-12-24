@@ -1,7 +1,7 @@
 import TDA.Persistence.Basic
 import TDA.Persistence.CompatibleSections
 import Mathlib.LinearAlgebra.FiniteDimensional.Basic
-import Mathlib.Data.Real.Basic
+import Mathlib.Basic.Real.Basic
 import Mathlib.LinearAlgebra.Quotient.Basic
 
 /-!

@@ -10745,6 +10745,42 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.InterleavingComplexity.Examples.emptyInput_fiber
 #print axioms TDA.Persistence.InterleavingComplexity.Examples.rel_fiberFixture_le
 #print axioms TDA.Persistence.InterleavingComplexity.Examples.empty_free_fibers
+#print axioms TDA.Persistence.InterleavingComplexity.live_mulVec_of_fits
+#print axioms TDA.Persistence.InterleavingComplexity.live.smul
+#print axioms TDA.Persistence.InterleavingComplexity.live_single
+#print axioms TDA.Persistence.InterleavingComplexity.cls_congr
+#print axioms TDA.Persistence.InterleavingComplexity.cls_add
+#print axioms TDA.Persistence.InterleavingComplexity.cls_smul
+#print axioms TDA.Persistence.InterleavingComplexity.cls_structureMap
+#print axioms TDA.Persistence.InterleavingComplexity.birth_eq_pack
+#print axioms TDA.Persistence.InterleavingComplexity.birth_eq_packRel
+#print axioms TDA.Persistence.InterleavingComplexity.colMap_app_pack
+#print axioms TDA.Persistence.InterleavingComplexity.represents_of_cover_comp
+#print axioms TDA.Persistence.InterleavingComplexity.lift_map
+#print axioms TDA.Persistence.InterleavingComplexity.descend_map
+#print axioms TDA.Persistence.InterleavingComplexity.represents_zeroIso_inv
+#print axioms TDA.Persistence.InterleavingComplexity.Examples.liftSource_D
+#print axioms TDA.Persistence.InterleavingComplexity.Examples.liftTarget_D
+#print axioms TDA.Persistence.InterleavingComplexity.Examples.lift_late_relation_rejected
+#print axioms TDA.Persistence.InterleavingComplexity.Examples.lift_timely_relation_accepted
+#print axioms TDA.Persistence.InterleavingComplexity.Examples.lift_timely_descends
+#print axioms TDA.Persistence.InterleavingComplexity.Examples.identity_at_zero
+#print axioms TDA.Persistence.InterleavingComplexity.Examples.glued_mulVec
+#print axioms TDA.Persistence.InterleavingComplexity.Examples.unitFirst_respects
+#print axioms TDA.Persistence.InterleavingComplexity.Examples.unit_columns_same_map
+#print axioms TDA.Persistence.InterleavingComplexity.Examples.empty_descends
+#print axioms TDA.Persistence.InterleavingComplexity.translation_translation
+#print axioms TDA.Persistence.InterleavingComplexity.composite_iff
+#print axioms TDA.Persistence.InterleavingComplexity.cert_iff
+#print axioms TDA.Persistence.InterleavingComplexity.Examples.empty_interleaved
+#print axioms TDA.Persistence.InterleavingComplexity.Examples.first_equation_passes
+#print axioms TDA.Persistence.InterleavingComplexity.Examples.second_equation_fails
+#print axioms TDA.Persistence.InterleavingComplexity.Examples.free_ranks_no_certificate
+#print axioms TDA.Persistence.InterleavingComplexity.Examples.free_ranks_not_interleaved
+#print axioms TDA.Persistence.InterleavingComplexity.Examples.twoRows_D_mul
+#print axioms TDA.Persistence.InterleavingComplexity.Examples.twoRows_validAt
+#print axioms TDA.Persistence.InterleavingComplexity.Examples.twoRows_interleaved
+#print axioms TDA.Persistence.InterleavingComplexity.Examples.twoRows_late_no_certificate
 
 -- Pair counts of acyclic matchings on finite complexes.
 #print axioms TDA.Persistence.Morse.Optimal.pairs_eq_lowerCount
@@ -10782,3 +10818,6 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.Morse.Optimal.SpokesExamples.twoPeel_skipped
 #print axioms TDA.Persistence.Morse.Optimal.SpokesExamples.twoPeel_lift
 #print axioms TDA.Persistence.Morse.Optimal.SpokesExamples.simplexPeel_lift
+
+#print axioms TDA.Persistence.InterleavingComplexity.complete_corner
+#print axioms TDA.Persistence.InterleavingComplexity.tests_iff

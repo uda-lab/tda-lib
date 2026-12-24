@@ -1,6 +1,6 @@
 import TDA.Persistence.RealInterleavingDistance
 import Mathlib.Algebra.Order.GroupWithZero.OrderIso
-import Mathlib.Data.ENNReal.Inv
+import Mathlib.Basic.ENNReal.Inv
 
 /-!
 # Positive scaling of real persistence modules

@@ -72,7 +72,7 @@ theorem prefixQuotientToMatrixHomology_naturality (e : CompatibleOrder f)
       (simplicialQuotientIncl k (e.prefixComplex_mono hst) p) := by
   apply LinearMap.ext
   intro x
-  induction x using Quotient.inductionOn' with
+  induction x using Quotient.inductionOn with
   | _ z =>
     change faceMatrixHomologyMap k e p s t
       (prefixQuotientToMatrixHomology k e s p

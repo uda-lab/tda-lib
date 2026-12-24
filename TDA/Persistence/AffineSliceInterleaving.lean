@@ -1,7 +1,7 @@
 import TDA.Persistence.PositiveAffineSlice
 import TDA.Persistence.CoordinateInterleavingDistance
 import TDA.Persistence.RealInterleavingDistance
-import Mathlib.Data.ENNReal.Inv
+import Mathlib.Basic.ENNReal.Inv
 
 /-!
 # Interleavings of positive affine restrictions

@@ -692,7 +692,7 @@ private theorem maxListCounted_count (xs : List ℚ) :
       omega
 
 private theorem countedAbs_count_le (q : ℚ) : (countedAbs q).2 ≤ 2 := by
-  unfold countedAbs
+  dsimp only [countedAbs]
   split_ifs <;> omega
 
 private theorem presentationRadiusCounted_count_le (X : Stored.Presentation) :

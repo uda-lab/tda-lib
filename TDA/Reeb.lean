@@ -5,6 +5,7 @@ import TDA.Reeb.ComponentsDiscrete
 import TDA.Reeb.ComponentsGluing
 import TDA.Reeb.ComponentsHomotopy
 import TDA.Reeb.Complexity.Layers
+import TDA.Reeb.Complexity.Merge
 import TDA.Reeb.ConstructibleComparison
 import TDA.Reeb.ConstructibleCosheaf
 import TDA.Reeb.ConstructibleCylinder
@@ -85,3 +86,7 @@ import TDA.Reeb.ThickeningWindow
 import TDA.Reeb.ThickeningPresentation
 import TDA.Reeb.ThickeningConstructible
 import TDA.Reeb.ThickeningCosheafComparison
+import TDA.Reeb.InterleavingDistanceULift
+import TDA.Reeb.RealizationUniverse
+import TDA.Reeb.ConstructibleHeight
+import TDA.Reeb.ConstructibleHeightDistance

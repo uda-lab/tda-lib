@@ -1,7 +1,7 @@
 import TDA.Persistence.RectangleFamily
 import Mathlib.LinearAlgebra.Matrix.Block
 import Mathlib.LinearAlgebra.Matrix.Rank
-import Mathlib.Data.Prod.Lex
+import Mathlib.Order.Prod.Lex.Basic
 
 /-!
 # The Hall neighbor inequality for finite rectangle sums
