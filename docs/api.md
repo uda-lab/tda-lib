@@ -656,6 +656,30 @@ radial edge at `i` belongs to the inner triangle at `i` and the outer triangle a
 `(finRotate m).symm i`. `stripAdjacent` uses shared diagonal or radial edges, and
 `strip_connected` connects every pair of triangle labels by those shared mixed edges.
 
+### Port complex
+
+For `P : Ports r c`, `TDA.Simplicial.Patch.complex P : FiniteComplex (size P)` is the nonempty
+downward closure of the row edges `rowEdge P i t` and the labelled triangles `tri P z`, and
+`K P` is its preabstract complex. `rowEdge P i t` joins `rowRing P i t` and
+`rowRing P i (cycNext t)`. A tag `z : Tri P` is `.inr ()` for the padding triangle or
+`.inl ⟨j, x⟩` with `x : PatchTri P j`. For `k = (P.rows j).length`, `.inl g` is the bottom
+triangle `{bottomPole P j, rimVertex P j g, rimVertex P j (cycNext g)}` and `.inr (.inl t)` is
+the top triangle `{topPole P j, rimVertex P j (Fin.natAdd k t), rimVertex P j (cycNext
+(Fin.natAdd k t))}`. `.inr (.inr (s, false, h, t))` is `stripTri (gapRing P j s)
+(collarRing P j s) (h, t)` and `.inr (.inr (s, true, h, t))` is `stripTri (collarRing P j s)
+(rowRing P ((P.rows j).get s)) (h, t)`, where `gapRing P j s` is the ordered cycle `topPole P j`,
+`rimVertex P j (Fin.castAdd 3 s)`, `rimVertex P j (cycNext (Fin.castAdd 3 s))`. Pole `0` of
+`code P` is `topPole` and pole `1` is `bottomPole`.
+
+`mem_complex` characterizes membership by containment in a row edge or a triangle.
+`singleton_mem` makes every label of `Fin (size P)` a vertex. `rowEdge_card`, `rowEdge_mem`,
+`tri_card` and `tri_mem` give two vertices per row edge and three per triangle, all of them
+faces. `card_le_three` bounds every face by three vertices. For `s.card = 2`,
+`mem_iff_of_card_eq_two` gives `s ∈ K P ↔ (∃ i t, s = rowEdge P i t) ∨ ∃ z, s ⊆ tri P z`;
+for `s.card = 3`, `mem_iff_of_card_eq_three` gives `s ∈ K P ↔ ∃ z, s = tri P z`.
+`rowEdge_subset_tri` places the row edge at `h` of the row of port `s` in the inner
+second-strip triangle with tag `(s, true, true, h)`.
+
 ## Interval supports, presentations and rank-exact lifting
 
 `SupportInterval.module` constructs a module on any order-convex subset of a
