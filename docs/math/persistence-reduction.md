@@ -193,6 +193,37 @@ empty, zero and identity matrices; row-zero ratios; evolving sources and product
 unreduced initial prefixes; repeated cancellation; characteristic two; nonconstant grading;
 a square-zero input whose reduced output is not square-zero; and a raw triangle matrix.
 
+## Specification of a reduction and uniqueness of its pivots
+
+Let `D` be a matrix over a field with rows `Fin m` and columns in a finite linear order `κ`.
+`IsColumnReduction D R V` (`ReductionSpec.lean`) means that `R = D * V`, that `V` is upper
+triangular with ones on the diagonal, and that different nonzero columns of `R` have different
+pivots. `matrixReductionTrace_isColumnReduction` proves this for the output of the all-column
+reducer, with `κ = Fin m`. For a selection of the columns of a square matrix, such as those of one
+degree, `κ` is a subtype of `Fin m` with the inherited order.
+
+`R` and `V` are not determined by `D`: for `D = [1 1 1; 0 1 2]`, both `[1 1 0; 0 1 0]` and
+`[1 0 0; 0 1 0]` are reductions. The pivots are determined
+(`IsColumnReduction.columnPivot_eq` in `PivotInvariance.lean`). The proof has two steps.
+
+1. Let the pivots of `R` be distinct and let `x j ≠ 0`. Then the pivot height of `R * x` is at
+   least that of column `j` of `R`. Among the columns `l` with `x l ≠ 0`, take a column `q` of
+   greatest pivot height. If column `q` is zero, all these columns are zero and there is nothing
+   to prove. Otherwise let `p` be its pivot. Every other column `l` with `x l ≠ 0` has a zero
+   entry in row `p`, because its pivot is absent or, by distinctness, strictly less than `p`.
+   So the entry of `R * x` in row `p` is `R p q * x q ≠ 0`.
+2. Let `R = D * V` and `R' = D * V'` be two reductions. The matrix `V` has determinant one, and
+   `T = V⁻¹ * V'` is upper triangular with ones on the diagonal. Then `R' = R * T`, and step 1
+   with `x` equal to column `j` of `T` bounds the pivot height of column `j` of `R` by that of
+   `R'`. Exchanging the reductions gives the reverse bound. The pivot height determines the
+   pivot, with height zero for a zero column.
+
+Hence the set of pairs `(i, j)` such that `i` is the pivot of column `j` depends only on `D`
+(`IsColumnReduction.pivotPairs_eq`). `PivotInvarianceExamples.lean` compares the reducer with
+another reduction and shows that upper triangularity and distinct pivots are both needed: for
+`D = [1 1]`, the lower triangular change `[1 0; -1 1]` gives `[0 1]` with its pivot in column
+`1`, whereas the reduction `[1 0]` has it in column `0`, and `D` itself has two equal pivots.
+
 ## Filtered normal form of a square-zero boundary
 
 `FilteredNormalForm.lean` starts with a finite boundary matrix `D` over a field, with `D² = 0`,

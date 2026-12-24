@@ -10883,5 +10883,11 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.InterleavingComplexity.complete_corner
 #print axioms TDA.Persistence.InterleavingComplexity.tests_iff
 #print axioms TDA.Persistence.InterleavingComplexity.corner_iff
+
+#print axioms TDA.Persistence.Reduction.IsColumnReduction
+#print axioms TDA.Persistence.Reduction.matrixReductionTrace_isColumnReduction
+#print axioms TDA.Persistence.Reduction.IsColumnReduction.columnPivot_eq
+#print axioms TDA.Persistence.Reduction.IsColumnReduction.pivotPairs_eq
+
 #print axioms TDA.Persistence.InterleavingComplexity.forward_cost
 #print axioms TDA.Persistence.InterleavingComplexity.reverse_cost
