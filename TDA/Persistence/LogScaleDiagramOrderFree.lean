@@ -1,5 +1,6 @@
 import TDA.Persistence.LogScaleDiagram
 import TDA.Persistence.SimplicialOrderFree
+import TDA.Persistence.UniverseDescentStability
 
 set_option autoImplicit false
 
@@ -11,9 +12,10 @@ homology of the sublevels at `exp t`.  Isomorphic modules on one grid have equal
 (`moduleDiagram_eq_of_iso`), so the log-scale diagrams for two linear orders on the vertices
 agree (`logDgm_congr_linearOrder`).
 
-`logDgmOrderFree k f n` is the log-scale diagram for the vertex order chosen classically (the
-well-ordering `WellOrderingRel`).  It takes no order instance and equals `logDgm` for every
-supplied order (`logDgmOrderFree_eq`).
+`logDgmOrderFree k f n` is the module diagram of the descent (`PModule.descend`) of the
+log-scale module for the vertex order chosen classically (the well-ordering `WellOrderingRel`).
+It takes no order instance, the field may lie in any universe, and for a field in the universe
+of the vertices it equals `logDgm` for every supplied order (`logDgmOrderFree_eq`).
 -/
 
 namespace TDA.Persistence
@@ -21,7 +23,7 @@ namespace TDA.Persistence
 open CategoryTheory TDA.Simplicial TDA.Filtration
 open TDA.Persistence.FiniteConstructible
 
-universe u
+universe u v
 
 /-- Isomorphic real persistence modules have equal module diagrams on every grid. -/
 theorem moduleDiagram_eq_of_iso {k : Type u} [Field k] {m : ℕ} (c : Fin m ↪o ℝ)
@@ -45,19 +47,45 @@ theorem logDgm_congr_linearOrder (o₁ o₂ : LinearOrder V) (k : Type u) [Field
     (simplicialHomologyPModuleIso_of_linearOrder k o₁ o₂
       (Filtration.reindex expHom f.sublevelFiltration) n) _ _
 
-/-- The log-scale diagram with the vertex order chosen classically (the well-ordering
-`WellOrderingRel`).  It takes no order instance; by `logDgmOrderFree_eq` it equals `logDgm` for
-every supplied order. -/
-noncomputable def logDgmOrderFree (k : Type u) [Field k] (f : FilterFunction K ℝ) (n : ℕ) :
+/-- Over a field in any universe, every fiber of the log-scale module of a filter on a finite
+complex is finite-dimensional. -/
+theorem finiteDimensional_logModule_obj [LinearOrder V] (k : Type v) [Field k] (n : ℕ)
+    (f : FilterFunction K ℝ) (t : ℝ) : FiniteDimensional k ((logModule k f n).obj t) := by
+  change FiniteDimensional k (simplicialHomology (f.sublevel (Real.exp t)) k n)
+  let _ : Finite (Face K n) := faceFiniteOfTotalFinite K n
+  let _ : Finite (Face (f.sublevel (Real.exp t)) n) :=
+    Finite.of_injective (faceIncl (f.sublevel_le _) n) (by
+      intro a b hab
+      exact Subtype.ext (congrArg (fun s : Face K n => s.1) hab))
+  infer_instance
+
+/-- The log-scale diagram without a vertex order, over a field `k` in any universe: the module
+diagram, on the positive-log grid, of the descent (`PModule.descend`) of the log-scale module for
+the vertex order chosen classically (the well-ordering `WellOrderingRel`).  It takes no order
+instance; for a field in the universe of the vertices it equals `logDgm` for every supplied order
+(`logDgmOrderFree_eq`). -/
+noncomputable def logDgmOrderFree (k : Type v) [Field k] (f : FilterFunction K ℝ) (n : ℕ) :
     Diagram ℝ :=
   letI : LinearOrder V := IsWellOrder.linearOrder WellOrderingRel
-  logDgm k f n
+  letI : ∀ t, FiniteDimensional k ((logModule k f n).obj t) :=
+    finiteDimensional_logModule_obj k n f
+  moduleDiagram (logGrid f) (PModule.descend (logModule k f n)) (fun _ => inferInstance)
 
-/-- The order-free log-scale diagram equals the log-scale diagram of every supplied linear order
-on the vertices. -/
+private theorem logDgmOrderFree_eq_wellOrder (k : Type u) [Field k] (f : FilterFunction K ℝ)
+    (n : ℕ) :
+    logDgmOrderFree k f n =
+      (letI : LinearOrder V := IsWellOrder.linearOrder WellOrderingRel; logDgm k f n) := by
+  let : LinearOrder V := IsWellOrder.linearOrder WellOrderingRel
+  let : ∀ t, FiniteDimensional k ((logModule k f n).obj t) :=
+    finiteDimensional_logModule_obj k n f
+  exact moduleDiagram_descend (logGrid f) (logModule k f n) _
+
+/-- For a field in the universe of the vertices, the order-free log-scale diagram equals the
+log-scale diagram of every supplied linear order on the vertices. -/
 theorem logDgmOrderFree_eq [o : LinearOrder V] (k : Type u) [Field k] (f : FilterFunction K ℝ)
     (n : ℕ) : logDgmOrderFree k f n = logDgm k f n :=
-  logDgm_congr_linearOrder (IsWellOrder.linearOrder WellOrderingRel) o k f n
+  (logDgmOrderFree_eq_wellOrder k f n).trans
+    (logDgm_congr_linearOrder (IsWellOrder.linearOrder WellOrderingRel) o k f n)
 
 end LogScale
 

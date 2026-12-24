@@ -60,6 +60,7 @@ import TDA.Persistence.InterleavingComplexity.OneTest
 import TDA.Persistence.InterleavingComplexity.Fiber
 import TDA.Persistence.InterleavingComplexity.MapLift
 import TDA.Persistence.InterleavingComplexity.Equivalence
+import TDA.Persistence.InterleavingComplexity.Check
 import TDA.Persistence.RationalPresentationPermutation
 import TDA.Persistence.MatrixPresentationLabelRegrade
 import TDA.Persistence.MatrixPresentationBarcode
@@ -644,4 +645,8 @@ import TDA.Persistence.SublevelDiagramLinearOrder
 import TDA.Persistence.LogScaleDiagramOrderFree
 import TDA.Persistence.Morse.Optimal.Count
 import TDA.Persistence.Morse.Optimal.Spokes
+import TDA.Persistence.UniverseDescent
+import TDA.Persistence.UniverseDescentInterleaving
+import TDA.Persistence.UniverseDescentBarcode
+import TDA.Persistence.UniverseDescentStability
 import TDA.Persistence.InterleavingComplexity.Completion
