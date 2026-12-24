@@ -140,6 +140,12 @@ cross-version compatibility promise.
   `liftTarget_D`, `lift_late_relation_rejected`, `lift_timely_relation_accepted`,
   `lift_timely_descends`, `identity_at_zero`, `glued_mulVec`, `unitFirst_respects`,
   `unit_columns_same_map` and `empty_descends`.
+- Certificates versus interleavings: `TDA.Persistence.InterleavingComplexity.Equivalence` proves
+  `cert_iff`, a certificate valid at `ε` exists exactly when the presented modules are
+  `ε`-interleaved, with `composite_iff` and `translation_translation`. Public examples are
+  `empty_interleaved`, `first_equation_passes`, `second_equation_fails`,
+  `free_ranks_no_certificate`, `free_ranks_not_interleaved`, `twoRows_D_mul`, `twoRows_validAt`,
+  `twoRows_interleaved` and `twoRows_late_no_certificate`.
 - Minimum support in a fixed binary homology class: `TDA.Simplicial.Localization` defines
   `EdgeOf`, `Chain1`, `Cycle1`, the weighted support `cost` and the closed-threshold predicate
   `attainable` over `ZMod 2` on a `FiniteComplex`, with `attainable_iff_quotient`,
