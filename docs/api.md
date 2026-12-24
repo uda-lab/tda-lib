@@ -84,8 +84,10 @@ lift when the vertex types share a universe
 orders of the two carrier lifts at the source, middle, and target.
 `simplicialHomologyOrderFreeULiftIso_naturality_vertexMap` gives naturality for every vertex
 map between vertex types in one universe.
-`simplicialHomologyMapOrderFreeCrossUniverse_apply_simplicialHomologyClass` identifies the
-image of a cycle class with the class represented by its vertex-chain image.
+`simplicialHomologyMapOrderFreeCrossUniverse_apply_simplicialHomologyClass` identifies, after
+transport along the lift isomorphisms, the image of the class of a cycle of the lifted source
+complex with the class of the cycle `vertexMapCycle`, whose chain is the vertex-chain image
+(`vertexMapCycle_coe`).
 `simplicialHomologyOrderFreeULiftIso_chain_classes` gives the cycle representative for the
 single-lift isomorphism.
 The Simplicial examples include `hollowTriangle_crossUniverse_class_map_nonzero` over
@@ -287,7 +289,7 @@ argument. The client fixtures `singleEdge_component_follower_fixture`,
 | `TDA.Sheaf` / `TDA.Sheaf.BaseChangeRestriction` | `derivedCounit_comp_app`, `derivedUnit_comp_app_counit`, `derivedUnit_comp_app_pullbackPlusCompIso_inv`, `corrRestr_counit`, `corrRestr_app_comp_map`, `pullbackPlusCompIso_transport`, `eqToHom_comp_transport`, `pullbackPlusCompIso_hom_app_eqToHom`, `pullbackPlusCompIso_inv_app_eqToHom`, `corrRestr_eq_of_eq`, `corrUnitIso`, `pullbackPlus_map_corrUnitIso_inv_app_counit`, `pullbackPlus_map_corrUnitIso_inv_app_transport`, `transportCounit`, `transportCounit_app`, `whiskerRight_corrUnitIso_inv_transportCounit`, `corrUnitIso_inv_corrRestr`, `whiskerLeft_derivedUnit_transportCounit`, `corrUnitIso_corrRestr_transportCounit` | Sheaves of `k`-modules over a ring `k : Type` on spaces in `TopCat.{0}`; `corrUnitIso` for maps `u = v` whose derived unit `𝟭 ⟶ v⁻¹ ⋙ Rv_*` is invertible; derived categories as instance arguments. See [Units, counits and restrictions of correspondences](#units-counits-and-restrictions-of-correspondences). |
 | `TDA.Sheaf` / `TDA.Sheaf.ClientExamples` | `isOpen_of_isOpen_generateFrom_orthant`, `isOpen_generateFrom_orthant`, `inferInstance_eq_generateFrom`; `ephemeral_orthantBasis_iff_two`, `isZero_orthantQ_iff_two`, `isZero_orthantQ_iff_structureMap`; `q2`, `q2_strictMono`, `Jc`, `Jco`, `stratum_q2_three`, `intervalSet_q2_Jc`, `half_mem_intervalSet_q2_Jc`, `two_notMem_intervalSet_q2_Jc`, `finrank_stalk_Jc_half_of_mem`, `finrank_stalk_Jc_two_of_notMem`, `decidableMemJc`, `finrank_stalk_Jc_half`, `finrank_stalk_Jc_two`, `finrank_stalk_extension_interval_isTrue`, `finrank_stalk_extension_interval_classical`, `barcode_sections_extension_Jc`, `barcode_sections_barcodeSheaf_Jc_Jco`, `isConstructible_Jc`, `gradedBarcode_singleFunctor_Jc`, `ext_representable_extension_Jc`; `isIso_baseChange_id_realLine`, `realLine_eq`, `isGE_isLE_T_one`, `TCompOneOne` | Fixtures written as a client writes them: public declarations and library instances, decidability supplied explicitly; the only local instances are `HasDerivedCategory.standard`, `hasExt_sheaf_realLine` and `hasExt_diagram`. See [Sheaf statements as a client writes them](#sheaf-statements-as-a-client-writes-them). |
 | `TDA.Sheaf` / `TDA.Sheaf.BandCompositionUnit` | `BandConvolution.pr₁₂_q_add_zero`, `TCompCounitNT`, `TCompCounitNT_app`, `TCompCounitNT_eq`, `whiskerRight_T0Iso_inv_TCompCounitNT`, `TComp_hom_TCompRestr`, `whiskerRight_T0Iso_inv_TComp_hom`, `TCompOfEq_zero_left_hom`, `whiskerLeft_T0Iso_inv_TComp_hom`, `TCompOfEq_zero_right_hom`, `restr_eqToHom`, `hcomp_aug_TComp_hom`; `compIsoB_TCompOfEq_zero_left_hom`, `compIsoB_TCompOfEq_zero_right_hom` | `0 ≤ a`, `0 ≤ b` for the composition isomorphism, `c ≤ d` and `c = c'` for `restr_eqToHom`; `k : Type` a ring; derived category structures on `ℝ`, every `D a`, every `Z a b`, `pt` and every `[u, v]` as instance arguments. See [Unit laws of the composition isomorphism](#unit-laws-of-the-composition-isomorphism). |
-| `TDA.Stability` / `TDA.Stability.Flow` | `TDA.Stability.Flow` (strong flow: endofunctors `obj`, order maps `le`, `zeroIso`, `compIso` and coherence laws), `Flow.eqIso`, `Flow.unit`, `unit_zero`, `unit_comp_le`, the composition naturality and whiskered-unit laws, `Flow.toFunctor`; `TDA.Stability.Translation` and `Flow.ofTranslation` with its component lemmas; `Flow.IsInterleaving`, `Flow.Interleaving` with `symm`, `refl`, `mono`, `trans`, `congr`, `ofIso`, `toIso` and `zeroEquivIso`; `Flow.interleavingDist` with `interleavingDist_comm`, `interleavingDist_triangle`, `interleavingDist_congr`, `interleavingDist_eq_top_iff` and `interleavingDist_eq_zero_iff` ([strong flows](math/stability-flow.md)) | Any category `C` and parameters in `ℝ≥0`; the unit and the composition are isomorphisms. `ofTranslation τ D` is a flow on `P ⥤ D` for a translation `τ` of a preorder `P` and any category `D`. The distance takes values in `ℝ≥0∞` and need not be attained; no metric instance. The flow structure imports only Mathlib. |
+| `TDA.Stability` / `TDA.Stability.Flow` | `TDA.Stability.Flow` (strong flow: endofunctors `obj`, order maps `le`, `zeroIso`, `compIso` and coherence laws), `Flow.eqIso`, `Flow.unit`, `unit_zero`, `unit_comp_le`, the composition naturality and whiskered-unit laws, `Flow.toFunctor`; `TDA.Stability.Translation` and `Flow.ofTranslation` with its component lemmas; `Flow.IsInterleaving`, `Flow.Interleaving` with `symm`, `refl`, `mono`, `trans`, `congr`, `ofIso`, `toIso` and `zeroEquivIso`; `Flow.interleavingDist` with `interleavingDist_self`, `interleavingDist_eq_zero_of_iso`, `interleavingDist_comm`, `interleavingDist_triangle`, `interleavingDist_congr`, `interleavingDist_eq_top_iff` and `interleavingDist_eq_zero_iff` ([strong flows](math/stability-flow.md)) | Any category `C` and parameters in `ℝ≥0`; the unit and the composition are isomorphisms. `ofTranslation τ D` is a flow on `P ⥤ D` for a translation `τ` of a preorder `P` and any category `D`. The distance takes values in `ℝ≥0∞` and need not be attained; no metric instance. The flow structure imports only Mathlib. |
 
 [sheaf-alexandrov]: #alexandrov-sheaves-of-persistence-modules
 [real-shifts]: #real-alexandrov-shifts
@@ -311,9 +313,7 @@ of real-indexed modules as a strong flow. `realTranslation_toFun_eq` identifies 
 with `TDA.Persistence.RealShift.translation`. `realShift_obj`, `realShift_le_app`,
 `realShift_zeroIso_app`, `realShift_compIso_app` and `realShift_unit_app` compare its functors
 and structure maps with the existing shift. `realInterleavingEquiv` identifies witnesses, and
-`interleavingDist_realShift` gives equality with the concrete extended distance. Existing
-definitions and theorem statements remain unchanged; neither identification installs a metric
-instance.
+`interleavingDist_realShift` gives equality with the concrete extended distance.
 
 `coordinateTranslation n` is the diagonal translation of `Fin n → ℝ`, and
 `coordinateShift R n` identifies the existing coordinate-module shift as a strong flow for
@@ -322,7 +322,8 @@ every ring `R`, including the empty coordinate set. `coordinateShift_obj`,
 `coordinateShift_unit_app` compare the flow data with `CoordinateShift`. The equivalence
 `coordinateInterleavingEquiv` identifies the concrete and flow witnesses, and
 `interleavingDist_coordinateShift` identifies their extended distances. The fixtures check
-both `n = 0` and `n = 2`, generic composition and the triangle inequality.
+the object identification at `n = 0` and `n = 2`, generic composition and the triangle
+inequality.
 
 For a space translation `τ : TDA.Sheaf.SpaceTranslation X`, the explicit hypothesis
 `h0 : ∀ V, (Opens.map (τ.T 0)).obj V = V` gives the strong flow `τ.toFlow C h0` on
@@ -348,11 +349,11 @@ distance of the opposite flow.
 `T.obj a ⋙ Φ ⟶ Φ ⋙ T'.obj a`, compatible with order, unit and composition. The comparison need
 not be invertible. `Compatible.mapInterleaving` transports each witness at the same parameter,
 and `Compatible.interleavingDist_le` proves that the extended distance cannot increase.
-Compatible functors compose, and `Translation.compatibleWhiskeringRight` supplies the comparison
-for postcomposition of translation flows. The public corollaries
+The identity functor is compatible (`Compatible.id`), compatible functors compose
+(`Compatible.comp`), and `Translation.compatibleWhiskeringRight` supplies the comparison for
+postcomposition of translation flows. The public corollaries
 `intervalInterleavingDistance_postcomp` and `realInterleavingDistance_postcomp` give the distance
-bounds for arbitrary functors on interval precosheaves and real-indexed modules. Parameter
-rescaling by `TDA.Persistence.scaleFunctor` is outside the result established by this F4 API.
+bounds for arbitrary functors on interval precosheaves and real-indexed modules.
 
 ### Directional lower-star homology
 
@@ -1494,6 +1495,78 @@ on `Fin 3`: with its filling triangle it attains `0` and `3` (`filled_zero`,
 `unfilled_not_mem_boundaries`). `empty_zero` is the zero reference on the empty complex
 at threshold `0`.
 
+### Unit-edge subdivision with an independent collar for each triangle
+
+`TDA.Simplicial.Localization.Plan n` bundles a complex `base : FiniteComplex n` whose stored
+faces have at most three vertices (`dim`), a weight `weight : EdgeOf base → ℕ` with
+`positive : ∀ e, 0 < weight e`, and a collar depth `depth` with `depth_pos : 0 < depth`. The
+sides of a triangle `t` with vertices `v₀ < v₁ < v₂` are `side L t 0 = {v₀, v₁}`,
+`side L t 1 = {v₁, v₂}` and `side L t 2 = {v₀, v₂}` (`side_zero_val`, `side_one_val`,
+`side_two_val`), and `perimeter L t` is the sum of their three weights.
+
+`mesh L : FiniteComplex (vertices L)` replaces each old edge `e` by a path of `L.weight e` unit
+segments and each old triangle `t` by its own collar: ring `0` is the perimeter, traversed
+`v₀ → v₁ → v₂ → v₀`, followed by `L.depth` private rings of length `perimeter L t`, the cyclic
+strip of `TDA.Simplicial.Patch.stripTri` between consecutive rings, and a cone from a private
+centre over the last ring. `vertices_eq` gives
+`vertices L = n + ∑ e, (L.weight e - 1) + ∑ t, (L.depth * perimeter L t + 1)`. The vertex maps
+`oldVertex`, `pathVertex`, `perimVertex`, `ringVertex` and `centerVertex` number the old
+labels first, then the path interiors edge by edge and the collar blocks triangle by triangle,
+each in the colex order of the stored faces (`oldVertex_val`, `pathVertex_val`,
+`ringVertex_succ_val`, `centerVertex_val`). A path starts at the smaller endpoint and ends at the
+larger one (`pathVertex_zero`, `pathVertex_last`), ring `0` is the perimeter (`ringVertex_zero`),
+and `pathVertex_eq_oldVertex` says that a path vertex is old only at these two ends.
+
+`edgeEquiv L` bijects the labels `EdgeLabel L`, the path segments `Σ e, Fin (L.weight e)` and
+the collar edges `CollarEdge L.depth (perimeter L t)` of each triangle, with `EdgeOf (mesh L)`;
+`triEquiv L` bijects `TriLabel L`, the band and cap triangles `CollarTri`, with
+`Face (mesh L).toPre 2`; `vertexEquiv L` bijects the tags of `Tag L` that are mesh vertices
+(`Tag.Supported`) with `Face (mesh L).toPre 0`. Their
+values are `edgeEquiv_inl`, `edgeEquiv_ring_val`, `edgeEquiv_radial_val`,
+`edgeEquiv_diagonal_val`, `edgeEquiv_spoke_val`, `triEquiv_band_val` and `triEquiv_cap_val`.
+`segment L e i` is the `i`-th segment of the path of `e` (`segment_val`,
+`segment_injective`). `perimEquiv` lists the perimeter positions as side segments:
+`perimEquiv_side_zero` and `perimEquiv_side_one` keep the order and `perimEquiv_side_two`
+reverses it, and `segment_perimEquiv` joins each position to the next one;
+`perimVertex_side_zero`, `perimVertex_side_one` and `perimVertex_side_two` give the
+corresponding path vertices; `TDA.Simplicial.Patch.cycNext_val` gives
+`(cycNext i).val = (i.val + 1) % m`. `perimVertex_injective` says that the vertices of each
+perimeter are distinct, and `perimVertex_eq_perimVertex` that two perimeters meet only in shared
+old vertices or interior vertices of a shared old edge. The private ring vertices
+`ringVertex L t k.succ i` and the centres are separated from path vertices, perimeter vertices,
+old vertices, every centre and the private ring vertices of other triangles, for arbitrary
+triangles `t` and `t'`: `ringVertex_succ_ne` (rings of distinct triangles),
+`centerVertex_injective`, `ringVertex_succ_ne_centerVertex`, `ringVertex_succ_ne_pathVertex`,
+`centerVertex_ne_pathVertex`, `ringVertex_succ_ne_oldVertex`, `centerVertex_ne_oldVertex`,
+`ringVertex_succ_ne_perimVertex` and `centerVertex_ne_perimVertex`; `oldVertex_injective`
+separates the old vertices. The remaining lemmas on the tagged vertex type `Tag L`
+(`pathTag_*`, `perimTag_*`, `ringTag_*`, `edgeTags_*`, `tagFaces_*`) serve these proofs; the
+vertex maps with their value and separation lemmas are the interface.
+
+`card_vertexFaces`, `card_edges` and `card_triangles` count the vertices, the
+`∑ e, L.weight e + ∑ t, (3 * L.depth + 1) * perimeter L t` edges and the
+`∑ t, (2 * L.depth + 1) * perimeter L t` triangles. `mesh_card_le` bounds every face by three
+vertices, `mesh_faces_eq_empty_iff` says the mesh is empty exactly when the base is,
+`singleton_oldVertex_mem_iff` keeps the old vertices, and `exists_edge_of_oldVertex_mem` puts an
+old vertex on a mesh edge only when it lies on an old edge. `exists_not_oldVertex_of_triangle`
+gives every mesh triangle a vertex that is not old, so no old triangle is a face, and
+`pair_oldVertex_mem_iff` says that two distinct old vertices span a mesh edge exactly when they
+span an old edge of weight one.
+
+The fixtures in `TDA.Simplicial.Localization.SubdivisionExamples` cover one triangle with
+weights `1, 1, 2` at depth `1` (`heavy_perimeter`, `heavy_vertices`, `heavy_vertexFaces`,
+`heavy_edges`, `heavy_triangles`: perimeter `4`, `9` vertices, `20` edges, `12` triangles;
+`heavy_old_faces`: the old triangle and the heavy edge are not faces, the unit edge is);
+the triangles `{0, 1, 2}` and `{0, 2, 3}` sharing the weight-two edge `{0, 2}`, traversed in
+opposite directions (`t012_side_two`, `t023_side_zero`, `kite_perimeter`, `kite_perimEquiv`,
+`kite_reversed`, `kite_segments`; `kite_collars_disjoint` separates the private vertices of
+each collar from the other collar and the other perimeter); a standalone weight-two edge
+(`edgePlan_counts`: `3` vertices, `2` edges, no triangle); the empty complexes on `Fin 0` and
+`Fin 1` (`emptyPlan_zero`, `emptyPlan_one`); an isolated vertex (`isolated_stays`); and one
+unit triangle at depth `2` (`deep_perimeter`, `deep_vertexFaces`, `deep_edges`,
+`deep_triangles`: `10` vertices, `24` edges, `15` triangles), where each edge of the
+intermediate ring lies in a triangle of both adjacent bands (`deep_intermediate`).
+
 ### Finite graph complexes and edge-weight filtrations
 
 For a finite simple graph `G` on a linearly ordered vertex type,
@@ -2155,7 +2228,7 @@ and `finitelyPresented_fromReal`. The
 presentation comparison lemmas are `toPresentation_regrade_relationMap_square`,
 `presented_regrade_iso` and `ordinarySliceBarcode_eq_matrixRegradeBarcode`. The shift-map
 and stability declarations are `gradedFamily`, `gradedFamilyShiftMap`,
-`height₂_le_height₁_add`, `matrixGeneratorShiftMap`, `matrixRelationShiftMap`,
+`height₂_le_height₁_add` (deprecated; use `abs_sub_le_iff`), `matrixGeneratorShiftMap`, `matrixRelationShiftMap`,
 `matrixRelationShiftSquare`, `matrixGeneratorShiftInterleaving`,
 `matrixGeneratorShiftInterleaving_of_one_sided_bound`, `regrade_interleaving`,
 `regrade_continuity`, `monotone_regrade_continuity` and `regrading_continuity`.
@@ -2256,7 +2329,8 @@ index for nonempty finite index sets when comparisons among entries from those s
 the selected inner index attains its row maximum throughout the set. Ties are allowed.
 `FiniteCostSelection.sup_empty_eq_zero` and
 `FiniteCostSelection.inf_empty_eq_top` state that the empty finite maximum and minimum are `0`
-and `⊤`, respectively, in `ℝ≥0∞`.
+and `⊤`, respectively, in `ℝ≥0∞`; both are deprecated in favour of `Finset.sup_empty` and
+`Finset.inf_empty`.
 
 For token diagrams with strictly ordered finite-token heights,
 `TokenCostTerm.baseValue` evaluates endpoint and deletion terms, while
@@ -6632,8 +6706,9 @@ A `DecisionCode` prepends a nonnegative rational radius to the pair.
 `readPair` returns the grid and the two validated layer diagrams. `readR` also returns
 the radius. `readM` requires both diagrams to have a single last-level vertex and each
 gap's left endpoints to list the lower vertices in order. The right endpoints give the
-merge steps. `validMerge_eq_isSome` relates the executable `validMerge` bit to success of
-`readM`, and `readR_of_readM` recovers the underlying layers at the same radius.
+merge steps. The executable bit `validMerge` is `(readM x).isSome`
+(`validMerge_eq_isSome`), and `readR_of_readM` recovers the underlying layers at the same
+radius.
 
 The sets `isoProblem`, `reebProblem` and `mergeProblem` require successful parsing and,
 respectively, `IsoYes`, `ReebAt` at the specified radius and `TreeAt` at that radius with
