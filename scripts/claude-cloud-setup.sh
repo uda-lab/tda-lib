@@ -9,9 +9,9 @@ readonly ELAN_VERSION='4.2.4'
 readonly ELAN_ARCHIVE='elan-x86_64-unknown-linux-gnu.tar.gz'
 readonly ELAN_SHA256='42b94d4244e8353142c456ec0e4ca6528fd898a6c604d4059f494e706e431f63'
 readonly ELAN_URL="https://github.com/leanprover/elan/releases/download/v${ELAN_VERSION}/${ELAN_ARCHIVE}"
-readonly LEAN_TOOLCHAIN='leanprover/lean4:v4.35.0'
-readonly MATHLIB_TAG='v4.35.0'
-readonly MATHLIB_COMMIT='56a005855ea17e0b0958f73ec801ae140b0a1679'
+readonly LEAN_TOOLCHAIN='leanprover/lean4:v4.37.0'
+readonly MATHLIB_TAG='v4.37.0'
+readonly MATHLIB_COMMIT='b19a33db3379b26e9dd8e640ee93c4f0548fca0a'
 readonly MAX_SETUP_SECONDS=250
 # General-purpose workflow skills that scripts/preflight.sh looks for under ~/.claude/skills. The commit is a
 # reviewed pin, never a branch; the overrides exist for isolated smoke tests only.
@@ -375,13 +375,13 @@ if [[ "$ELAN_STATUS" == 'ready' ]]; then
     if run_bounded 'Lean/Lake version verification' 10 "$LOG_DIR/lean-version.log" \
         bash -c '"$1" run "$2" lean --version && "$1" run "$2" lake --version' \
           _ "$ELAN_HOME/bin/elan" "$LEAN_TOOLCHAIN"; then
-      if grep -Fq 'Lean (version 4.35.0,' "$LOG_DIR/lean-version.log" && \
-         grep -Fq '(Lean version 4.35.0)' "$LOG_DIR/lean-version.log"; then
+      if grep -Fq 'Lean (version 4.37.0,' "$LOG_DIR/lean-version.log" && \
+         grep -Fq '(Lean version 4.37.0)' "$LOG_DIR/lean-version.log"; then
         LEAN_STATUS='ready'
-        LEAN_DETAIL='Lean and Lake binaries both verified as 4.35.0'
+        LEAN_DETAIL='Lean and Lake binaries both verified as 4.37.0'
       else
         LEAN_STATUS='incomplete'
-        LEAN_DETAIL='Lean/Lake version output did not match 4.35.0; see logs/lean-version.log'
+        LEAN_DETAIL='Lean/Lake version output did not match 4.37.0; see logs/lean-version.log'
       fi
     else
       rc=$?
@@ -399,7 +399,7 @@ write_status
 # This exact project copy makes cache downloads independent of checkout paths and
 # repository credentials. Keep the embedded files in sync with the tracked pins.
 cat > "$PROJECT_DIR/lean-toolchain" <<'TDA_LEAN_TOOLCHAIN'
-leanprover/lean4:v4.35.0
+leanprover/lean4:v4.37.0
 TDA_LEAN_TOOLCHAIN
 cat > "$PROJECT_DIR/lakefile.toml" <<'TDA_LAKEFILE'
 name = "TDA"
@@ -417,7 +417,7 @@ autoImplicit = false   # an unbound variable must be an error, never a silent âˆ
 [[require]]
 name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4.git"
-rev = "v4.35.0"
+rev = "v4.37.0"
 
 [[lean_lib]]
 name = "TDA"
@@ -443,17 +443,17 @@ cat > "$PROJECT_DIR/lake-manifest.json" <<'TDA_LAKE_MANIFEST'
    "type": "git",
    "subDir": null,
    "scope": "",
-   "rev": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+   "rev": "b19a33db3379b26e9dd8e640ee93c4f0548fca0a",
    "name": "mathlib",
    "manifestFile": "lake-manifest.json",
-   "inputRev": "v4.35.0",
+   "inputRev": "v4.37.0",
    "inherited": false,
    "configFile": "lakefile.lean"},
   {"url": "https://github.com/leanprover-community/plausible",
    "type": "git",
    "subDir": null,
    "scope": "leanprover-community",
-   "rev": "dfa4f38190d07c37e315953e08b90fe2d95b3c24",
+   "rev": "a8bf4891aaf66ddc65658bd750547a9bf92d24e9",
    "name": "plausible",
    "manifestFile": "lake-manifest.json",
    "inputRev": "main",
@@ -463,7 +463,7 @@ cat > "$PROJECT_DIR/lake-manifest.json" <<'TDA_LAKE_MANIFEST'
    "type": "git",
    "subDir": null,
    "scope": "leanprover-community",
-   "rev": "d6b4c7be5be75ec4917c873ac50c756dc1436372",
+   "rev": "bb1df0f7eae8bd95584b37b5f6bd33c6440d2e3c",
    "name": "LeanSearchClient",
    "manifestFile": "lake-manifest.json",
    "inputRev": "main",
@@ -473,7 +473,7 @@ cat > "$PROJECT_DIR/lake-manifest.json" <<'TDA_LAKE_MANIFEST'
    "type": "git",
    "subDir": null,
    "scope": "leanprover-community",
-   "rev": "a41f0e9a4dea23188ea9cc1c41ac9f8bbafe0b93",
+   "rev": "f0ec96a5dd1e6b3bc30b24b8d4a8654f44400fb4",
    "name": "importGraph",
    "manifestFile": "lake-manifest.json",
    "inputRev": "main",
@@ -483,7 +483,7 @@ cat > "$PROJECT_DIR/lake-manifest.json" <<'TDA_LAKE_MANIFEST'
    "type": "git",
    "subDir": null,
    "scope": "leanprover-community",
-   "rev": "df72b022e558978a1c50264cfc4d7fec86fa8e04",
+   "rev": "b73b2425e20b658d63cd5ae2ed30be6348834470",
    "name": "proofwidgets",
    "manifestFile": "lake-manifest.json",
    "inputRev": "main",
@@ -493,7 +493,7 @@ cat > "$PROJECT_DIR/lake-manifest.json" <<'TDA_LAKE_MANIFEST'
    "type": "git",
    "subDir": null,
    "scope": "leanprover-community",
-   "rev": "4a174c490d8707121c4a9290800489f105d85e07",
+   "rev": "ca855b22e68cfea2e5c1c10cc7df40ed293e1cc2",
    "name": "aesop",
    "manifestFile": "lake-manifest.json",
    "inputRev": "master",
@@ -503,7 +503,7 @@ cat > "$PROJECT_DIR/lake-manifest.json" <<'TDA_LAKE_MANIFEST'
    "type": "git",
    "subDir": null,
    "scope": "leanprover-community",
-   "rev": "dce0ad79c486cb1fb504af04f953c3466b0c6db8",
+   "rev": "18f91fdfbd847b5caa9f53cab0431d61a070bb7e",
    "name": "Qq",
    "manifestFile": "lake-manifest.json",
    "inputRev": "master",
@@ -513,7 +513,7 @@ cat > "$PROJECT_DIR/lake-manifest.json" <<'TDA_LAKE_MANIFEST'
    "type": "git",
    "subDir": null,
    "scope": "leanprover-community",
-   "rev": "66e469188fe07963e5cf666c7d4433f45b8131c5",
+   "rev": "18769424d1fbdc9c879be31a1c59d2f3aa5622b1",
    "name": "batteries",
    "manifestFile": "lake-manifest.json",
    "inputRev": "main",
@@ -523,10 +523,10 @@ cat > "$PROJECT_DIR/lake-manifest.json" <<'TDA_LAKE_MANIFEST'
    "type": "git",
    "subDir": null,
    "scope": "leanprover",
-   "rev": "c24fe6078c630e89b489bffe59b3e20ac30d12c8",
+   "rev": "34f029c3662d55f9d83b8231c636030769aaa555",
    "name": "Cli",
    "manifestFile": "lake-manifest.json",
-   "inputRev": "v4.35.0",
+   "inputRev": "v4.37.0",
    "inherited": true,
    "configFile": "lakefile.toml"}],
  "name": "TDA",
