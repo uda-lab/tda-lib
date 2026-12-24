@@ -71,18 +71,6 @@ private noncomputable def moduleCatULiftFlattenIso.{a,b,s,v}
       exact e.apply_symm_apply x
   }
 
-private theorem moduleCatULiftFlattenIso_naturality.{a,b,s,v}
-    {R : Type v} [Ring R] {X Y : ModuleCat.{s} R} (f : X ⟶ Y) :
-    (ModuleCat.uliftFunctor.{b, max s a} R).map
-        ((ModuleCat.uliftFunctor.{a, s} R).map f) ≫
-      (moduleCatULiftFlattenIso.{a,b,s,v} R Y).hom =
-    (moduleCatULiftFlattenIso.{a,b,s,v} R X).hom ≫
-      (ModuleCat.uliftFunctor.{max a b, s} R).map f := by
-  apply ModuleCat.hom_ext
-  apply LinearMap.ext
-  intro x
-  rfl
-
 private theorem moduleCatULiftSwapIso_flatten.{a,b,s,v}
     (R : Type v) [Ring R] (X : ModuleCat.{s} R) :
     (moduleCatULiftSwapIso.{a,b,s,v} R X).hom ≫

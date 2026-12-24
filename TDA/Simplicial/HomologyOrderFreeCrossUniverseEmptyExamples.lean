@@ -2,7 +2,7 @@ import TDA.Simplicial.HomologyOrderFreeCrossUniverse
 
 set_option autoImplicit false
 
-/-! The induced map out of an empty complex is zero in every degree and over every ring. -/
+/-! A map between empty complexes induces zero homology maps in every degree over any ring. -/
 
 namespace TDA.Simplicial.CrossUniverseExamples
 
@@ -15,7 +15,7 @@ private theorem emptyOrderFreeHomology_isZero.{u,v} {V : Type u}
   change IsZero (simplicialHomology (⊥ : PreAbstractSimplicialComplex V) R n)
   exact isZero_simplicialHomology_bot (R := R) n
 
-/-- A vertex map from the empty complex induces the zero map on cross-universe homology. -/
+/-- A vertex map between empty complexes induces the zero map on cross-universe homology. -/
 theorem emptyComplex_crossUniverse_map_eq_zero.{u,u',v} {V : Type u} {W : Type u'}
     (R : Type v) [Ring R] (n : ℕ)
     (f : VertexMap (⊥ : PreAbstractSimplicialComplex V)
