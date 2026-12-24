@@ -38,7 +38,7 @@ theorem simplicialHomologyMapOrderFreeCrossUniverse_eq_of_sameUniverse.{u,v}
         (congrArg (fun q => q ≫ eL.inv) h).symm
     _ = (ModuleCat.uliftFunctor.{u, max u v} R).map
           (simplicialHomologyMapOrderFree R n f) := by
-      simp
+      simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id]
 
 /-- The identity vertex map induces the identity after lifting its homology carrier. -/
 theorem simplicialHomologyMapOrderFreeCrossUniverse_id.{u,v}
@@ -51,7 +51,8 @@ theorem simplicialHomologyMapOrderFreeCrossUniverse_id.{u,v}
   have h : simplicialHomologyMapOrderFree R n (VertexMap.id K) =
       𝟙 (simplicialHomologyOrderFree K R n) :=
     @simplicialHomologyMap_id V (IsWellOrder.linearOrder WellOrderingRel) R _ K n
-  rw [h, Functor.map_id]
+  rw [h]
+  exact (ModuleCat.uliftFunctor.{u, max u v} R).map_id _
 
 private def vertexMapCycle.{s,v} {V W : Type s}
     {K : PreAbstractSimplicialComplex V} {L : PreAbstractSimplicialComplex W}
@@ -64,16 +65,16 @@ private def vertexMapCycle.{s,v} {V W : Type s}
       rw [simplicialCycles_zero]
       trivial
   | succ n =>
-      have hz : (z : Chain K R (n + 1)) ∈ simplicialCycles K R (n + 1) := z.property
-      rw [simplicialCycles_succ] at hz ⊢
-      change boundary K R n (z : Chain K R (n + 1)) = 0 at hz
+      have hz : boundary K R n (z : Chain K R (n + 1)) = 0 :=
+        LinearMap.mem_ker.mp ((le_of_eq (simplicialCycles_succ R K n)) z.property)
       have h := LinearMap.congr_fun (boundary_vertexChainMap R f n)
         (z : Chain K R (n + 1))
       change boundary L R n
           (vertexChainMap R f (n + 1) (z : Chain K R (n + 1))) =
         vertexChainMap R f n (boundary K R n (z : Chain K R (n + 1))) at h
       rw [hz, map_zero] at h
-      exact h
+      rw [simplicialCycles_succ R L n]
+      exact LinearMap.mem_ker.mpr h
 
 /-- The cross-universe map sends every cycle class to the class of its vertex-chain image. -/
 theorem simplicialHomologyMapOrderFreeCrossUniverse_apply_simplicialHomologyClass.{u,u',v}
