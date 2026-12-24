@@ -26,4 +26,5 @@ import TDA.Simplicial.CompleteGraphZetaThreeLimitExamples
 import TDA.Simplicial.Patch.PortsExamples
 import TDA.Simplicial.Patch.Strip
 import TDA.Simplicial.Patch.StripExamples
+import TDA.Simplicial.Patch.ComplexExamples
 import TDA.Simplicial.Localization.BasicExamples

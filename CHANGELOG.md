@@ -207,6 +207,13 @@ cross-version compatibility promise.
   `radial_incident_iff` give exact incidence, and `strip_connected` proves connectedness through
   shared mixed edges.
 
+- Port complex: `TDA.Simplicial.Patch.complex P` is the nonempty downward closure of the row
+  edges `rowEdge` and the triangles `tri` tagged by `Tri P`: bottom and intact top triangles,
+  two cyclic strips per port and the padding triangle. `mem_complex`, `singleton_mem`,
+  `rowEdge_card`, `rowEdge_mem`, `tri_card`, `tri_mem` and `card_le_three_of_mem` describe its
+  faces; `mem_iff_of_card_eq_two` and `mem_iff_of_card_eq_three` classify edges and triangles,
+  and `rowEdge_subset_tri` places each row edge in the inner second-strip triangle of a port.
+
 - Prescribed binary dot products for ordinary three-literal satisfiability:
   `InterleavingComplexity.Formula` and `Sat` describe signed occurrences and satisfaction;
   `OneTest` and `Feasible` describe matrix support and prescribed product entries over
