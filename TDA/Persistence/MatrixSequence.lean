@@ -162,7 +162,7 @@ def toNatTrans (F : Hom A B) : A.toPModule ⟶ B.toPModule :=
   funext i
   apply ModuleCat.hom_ext
   change Matrix.toLin' (1 : Matrix (Fin (A.dim i)) (Fin (A.dim i)) R) = LinearMap.id
-  exact Matrix.toLin'_one
+  exact Matrix.mulVecLin_one
 
 @[simp] theorem toNatTrans_comp (F : Hom A B) (G : Hom B C) :
     (F.comp G).toNatTrans = F.toNatTrans ≫ G.toNatTrans := by
@@ -170,7 +170,7 @@ def toNatTrans (F : Hom A B) : A.toPModule ⟶ B.toPModule :=
   funext i
   apply ModuleCat.hom_ext
   change (G.app i * F.app i).toLin' = (G.app i).toLin'.comp (F.app i).toLin'
-  exact Matrix.toLin'_mul _ _
+  exact Matrix.mulVecLin_mul _ _
 
 /-- Matrix naturality holds for every composite transition. -/
 theorem compositeMatrix_comm (F : Hom A B) {i j : Fin N} (h : i ≤ j) :

@@ -1,9 +1,9 @@
 import TDA.Filtration.Basic
 import TDA.Simplicial.Contiguity
 import TDA.Simplicial.VertexChainMap
-import Mathlib.Data.Rel
+import Mathlib.Basic.Rel
 import Mathlib.Logic.Relator
-import Mathlib.Data.Real.Basic
+import Mathlib.Basic.Real.Basic
 
 /-!
 # Shifted simplicial functions and multivalued maps

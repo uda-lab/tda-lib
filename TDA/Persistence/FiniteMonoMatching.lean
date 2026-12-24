@@ -1,6 +1,6 @@
 import TDA.Persistence.FiniteMonoCounts
 import Mathlib.Data.Finset.Sort
-import Mathlib.Data.Prod.Lex
+import Mathlib.Order.Prod.Lex.Basic
 
 /-!
 # Canonical barcode embeddings from finite-chain monomorphisms

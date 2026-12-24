@@ -197,7 +197,7 @@ theorem cycleCoordinates_naturality (h : K ≤ L) (n : ℕ)
   apply LinearMap.ext
   intro z
   apply Subtype.ext
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
   rw [coordinateCycleIncl_coe, cycleCoordinates_coe, cycleCoordinates_coe,
     simplicialCycleIncl_coe]
   exact chainInclusionMatrix_mulVec R h n (z : Chain K R n)
