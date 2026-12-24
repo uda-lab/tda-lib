@@ -27,8 +27,8 @@ strip of port `s`. -/
 abbrev LocalEdge (P : Ports r c) (j : Fin c) :=
   (Fin 3 × Rim P j) ⊕ (Occ P j × Fin 5 × Fin 3)
 
-/-- Edge tags of the port complex: the row edges, the column patches and the padding
-triangle. -/
+/-- Edge tags of the port complex: the row edges `(i, h)`, the edges of each column patch and
+the edges of the padding triangle. -/
 abbrev Edge (P : Ports r c) :=
   (Fin r × Fin 3) ⊕ (Σ j : Fin c, LocalEdge P j) ⊕ Fin 3
 
