@@ -62,3 +62,4 @@ import TDA.Simplicial.Patch.Ports
 import TDA.Simplicial.Patch.Complex
 import TDA.Simplicial.Localization.Basic
 import TDA.Simplicial.Localization.Subdivision
+import TDA.Simplicial.Localization.Lift

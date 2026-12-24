@@ -481,7 +481,8 @@ theorem perimSegment_ne_segment {e : EdgeOf L.base} {t : Face L.base.toPre 2}
   exact h (h'.1 ▸ side_subset L t _)
 
 private theorem segTags_eq_iff {e e' : EdgeOf L.base} {j : Fin (L.weight e)}
-    {j' : Fin (L.weight e')} : segTags L e j = segTags L e' j' ↔ segment L e j = segment L e' j' := by
+    {j' : Fin (L.weight e')} :
+    segTags L e j = segTags L e' j' ↔ segment L e j = segment L e' j' := by
   constructor
   · intro h
     apply Subtype.ext

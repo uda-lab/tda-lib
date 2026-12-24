@@ -17,8 +17,7 @@ and with unit weights it preserves the weighted support (`lift_cost`).
 `lift_add_boundary_segment`, `lift_add_boundary_diagonal`, `lift_add_boundary_radial`,
 `lift_add_boundary_ring_of_lt`, `lift_add_boundary_ring_last` and `lift_add_boundary_spoke` give
 the coefficients of `liftCycle L z + ∂ y` on each family of edges, and `lift_attainable` transfers
-attainability at every threshold from the weighted base to the unit-weight subdivision. No claim
-is made that every fine filling is a lifted filling.
+attainability at every threshold from the weighted base to the unit-weight subdivision.
 -/
 
 open TDA.Simplicial TDA.Simplicial.Patch
@@ -138,7 +137,8 @@ private theorem boundary_liftChain_tag (c : Chain1 L.base) (u : Face (mesh L).to
     simp
   rw [Finset.sum_eq_zero fun x _ => h2 x, add_zero]
   refine Finset.sum_congr rfl fun e _ => Finset.sum_congr rfl fun j _ => ?_
-  have hmem : u.1 ⊆ (edgeEquiv L (.inl ⟨e, j⟩)).1 ↔ b = pathTag L e j ∨ b = pathTag L e (j + 1) := by
+  have hmem : u.1 ⊆ (edgeEquiv L (.inl ⟨e, j⟩)).1 ↔
+      b = pathTag L e j ∨ b = pathTag L e (j + 1) := by
     rw [hu, edgeEquiv_val, Finset.singleton_subset_iff, Finset.mem_map_equiv,
       Equiv.symm_apply_apply]
     change b ∈ segTags L e j ↔ _
@@ -216,10 +216,12 @@ theorem boundary_liftChain_of_ne (c : Chain1 L.base) {u : Face (mesh L).toPre 0}
       rintro (h | h) <;> rw [eq_comm, pathTag_eq_path_iff] at h <;> exact he' h.1
   | ring t k i =>
     exact Finset.sum_eq_zero fun e _ => Finset.sum_eq_zero fun j _ => ite_eq_right fun h =>
-      h.elim (owner_ne_pathTag e j (by simp [Tag.owner])) (owner_ne_pathTag e _ (by simp [Tag.owner]))
+      h.elim (owner_ne_pathTag e j (by simp [Tag.owner]))
+        (owner_ne_pathTag e _ (by simp [Tag.owner]))
   | center t =>
     exact Finset.sum_eq_zero fun e _ => Finset.sum_eq_zero fun j _ => ite_eq_right fun h =>
-      h.elim (owner_ne_pathTag e j (by simp [Tag.owner])) (owner_ne_pathTag e _ (by simp [Tag.owner]))
+      h.elim (owner_ne_pathTag e j (by simp [Tag.owner]))
+        (owner_ne_pathTag e _ (by simp [Tag.owner]))
 
 end Vertices
 
