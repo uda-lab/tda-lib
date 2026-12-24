@@ -2689,6 +2689,15 @@ unit columns into two generators glued by two repeated rows (`glued`, whose matr
 respects the shift by `unitFirst_respects`, and `empty_descends` covers the presentations
 without generators or relations at every shift.
 
+### Rectangular inverse completion
+
+Import `TDA.Persistence.InterleavingComplexity.Completion`. Given
+`L : Matrix (Fin t) (Fin (t + u)) F` and `R : Matrix (Fin (t + u)) (Fin t) F` with
+`L * R = 1` over `F = ZMod 2`, `complete_corner` gives square matrices `A` and `B`
+of size `t + u` with both `B * A = 1` and `A * B = 1`. The first `t` rows of `A`
+are exactly `L`, and the first `t` columns of `B` are exactly `R`, indexed by
+`Fin.castAdd u`. The theorem includes `t = 0` and `u = 0`.
+
 ### Finite presentations of categorical colimits
 
 `GradedFree.FinitelyPresented` remains the existence of a finite graded-free
