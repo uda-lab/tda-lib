@@ -115,6 +115,10 @@ private theorem mul_add_lt {m k D i : ℕ} (hk : k < D) (hi : i < m) :
   generalize k * m = a at *
   omega
 
+end TDA.Simplicial.Localization
+
+namespace TDA.Simplicial.Patch
+
 /-- The next index in the cyclic order is the successor modulo the length. -/
 theorem cycNext_val {m : ℕ} (i : Fin m) : (cycNext i).val = (i.val + 1) % m := by
   cases m with
@@ -137,6 +141,10 @@ theorem cycNext_ne {m : ℕ} (hm : 2 ≤ m) (i : Fin m) : cycNext i ≠ i := by
     omega
   · rw [Nat.mod_eq_of_lt (by omega)] at hv
     omega
+
+end TDA.Simplicial.Patch
+
+namespace TDA.Simplicial.Localization
 
 variable {n : ℕ}
 
@@ -403,7 +411,11 @@ end CollarTri
 
 /-- The tagged vertices: old labels, the interior vertices of each edge path, the vertices of
 the private rings `1, …, depth` of each collar (`ring t k i` lies on ring `k + 1`), and the
-centre of each collar. -/
+centre of each collar.
+
+`Tag` is the numbering device behind the vertex maps of `TDA.Simplicial.Localization.Subdivision`;
+the interface is formed by those vertex maps (`oldVertex`, `pathVertex`, `perimVertex`,
+`ringVertex`, `centerVertex`) with their value and separation lemmas. -/
 inductive Tag (L : Plan n) where
   | old (v : Fin n)
   | path (e : EdgeOf L.base) (k : Fin (L.weight e - 1))
@@ -457,16 +469,16 @@ def edgeFinset (L : Plan n) : Finset (EdgeOf L.base) :=
 def triFinset (L : Plan n) : Finset (Face L.base.toPre 2) :=
   L.base.faces.subtype fun s => s ∈ L.base.toPre ∧ s.card = 2 + 1
 
-theorem mem_edgeFinset (L : Plan n) (e : EdgeOf L.base) : e ∈ edgeFinset L :=
+private theorem mem_edgeFinset (L : Plan n) (e : EdgeOf L.base) : e ∈ edgeFinset L :=
   Finset.mem_subtype.mpr e.2.1
 
-theorem mem_triFinset (L : Plan n) (t : Face L.base.toPre 2) : t ∈ triFinset L :=
+private theorem mem_triFinset (L : Plan n) (t : Face L.base.toPre 2) : t ∈ triFinset L :=
   Finset.mem_subtype.mpr t.2.1
 
-theorem edgeFinset_eq_univ (L : Plan n) : edgeFinset L = Finset.univ :=
+private theorem edgeFinset_eq_univ (L : Plan n) : edgeFinset L = Finset.univ :=
   Finset.eq_univ_of_forall (mem_edgeFinset L)
 
-theorem triFinset_eq_univ (L : Plan n) : triFinset L = Finset.univ :=
+private theorem triFinset_eq_univ (L : Plan n) : triFinset L = Finset.univ :=
   Finset.eq_univ_of_forall (mem_triFinset L)
 
 /-- The number of private vertices of one collar. -/
@@ -525,7 +537,7 @@ private theorem collar_lt (t : Face L.base.toPre 2) {j : ℕ} (hj : j < collarSi
     triStart L t + j < ∑ x ∈ triFinset L, collarSize L x :=
   block_lt (triFinset L) (fun x => toColex x.1) (collarSize L) (mem_triFinset L t) hj
 
-theorem index_lt (a : Tag L) : a.index < vertices L := by
+private theorem index_lt (a : Tag L) : a.index < vertices L := by
   unfold vertices
   cases a with
   | old v => exact lt_of_lt_of_le v.isLt (by omega)
@@ -549,7 +561,7 @@ private theorem collar_inj {t t' : Face L.base.toPre 2} {j j' : ℕ}
   block_inj (triFinset L) (fun x => toColex x.1) (collarSize L) (colex_inj _)
     (mem_triFinset L t) (mem_triFinset L t') hj hj' h
 
-theorem index_injective : Function.Injective (index (L := L)) := by
+private theorem index_injective : Function.Injective (index (L := L)) := by
   intro a b h
   cases a with
   | old v =>
@@ -605,7 +617,7 @@ theorem index_injective : Function.Injective (index (L := L)) := by
       rfl
 
 /-- There are exactly `vertices L` tags. -/
-theorem card_eq (L : Plan n) : Fintype.card (Tag L) = vertices L := by
+private theorem card_eq (L : Plan n) : Fintype.card (Tag L) = vertices L := by
   rw [Fintype.card_congr (equivSum L), vertices_eq]
   simp only [Fintype.card_sum, Fintype.card_fin, Fintype.card_sigma, Fintype.card_prod,
     Fintype.card_unit]
@@ -620,7 +632,7 @@ noncomputable def numEquiv (L : Plan n) : Tag L ≃ Fin (vertices L) :=
       ⟨fun _ _ h => Tag.index_injective (congrArg Fin.val h),
         by rw [Tag.card_eq, Fintype.card_fin]⟩)
 
-theorem numEquiv_val (L : Plan n) (a : Tag L) : (numEquiv L a).val = a.index := rfl
+private theorem numEquiv_val (L : Plan n) (a : Tag L) : (numEquiv L a).val = a.index := rfl
 
 section Paths
 
@@ -650,7 +662,7 @@ theorem pathTag_of_pos {e : EdgeOf L.base} {i : ℕ} (h0 : 0 < i) (hw : i < L.we
     pathTag L e i = .path e ⟨i - 1, by omega⟩ := by
   rw [pathTag, dite_eq_right (by omega), dite_eq_left hw]
 
-theorem pathTag_injOn {e : EdgeOf L.base} {i j : ℕ} (hi : i ≤ L.weight e)
+private theorem pathTag_injOn {e : EdgeOf L.base} {i j : ℕ} (hi : i ≤ L.weight e)
     (hj : j ≤ L.weight e) (h : pathTag L e i = pathTag L e j) : i = j := by
   have hlt := edgeLo_lt_edgeHi e
   unfold pathTag at h
@@ -662,7 +674,7 @@ theorem pathTag_injOn {e : EdgeOf L.base} {i j : ℕ} (hi : i ≤ L.weight e)
   · exact absurd h (ne_of_lt hlt).symm
   · omega
 
-theorem pathTag_eq_old {e : EdgeOf L.base} {i : ℕ} {v : Fin n}
+private theorem pathTag_eq_old {e : EdgeOf L.base} {i : ℕ} {v : Fin n}
     (h : pathTag L e i = .old v) : v = edgeLo e ∨ v = edgeHi e := by
   unfold pathTag at h
   split_ifs at h <;> simp only [Tag.old.injEq] at h
@@ -682,7 +694,7 @@ theorem pathTag_eq_path {e e' : EdgeOf L.base} {i : ℕ} {k : Fin (L.weight e' -
   simp only [Tag.path.injEq] at h
   exact h.1
 
-theorem pathTag_cases (e : EdgeOf L.base) (i : ℕ) :
+private theorem pathTag_cases (e : EdgeOf L.base) (i : ℕ) :
     (∃ v, pathTag L e i = .old v) ∨ ∃ k, pathTag L e i = .path e k := by
   unfold pathTag
   split_ifs
@@ -764,7 +776,7 @@ theorem perimTag_side_two {p : ℕ} (hp : L.weight (side L t 0) + L.weight (side
   rw [perimTag, ite_eq_right (by omega), ite_eq_right (by omega)]
 
 /-- The perimeter closes up. -/
-theorem perimTag_perimeter : perimTag L t (perimeter L t) = perimTag L t 0 := by
+private theorem perimTag_perimeter : perimTag L t (perimeter L t) = perimTag L t 0 := by
   rw [perimTag_side_two (by unfold perimeter; omega), Nat.sub_self,
     perimTag_side_zero (Nat.zero_le _), pathTag_zero, pathTag_zero,
     (side_zero_ends L t).1, (side_two_ends L t).1]
@@ -802,7 +814,7 @@ theorem perimTag_old_mem {p : ℕ} {v : Fin n} (h : perimTag L t p = .old v) : v
   · rw [hk] at h
     cases h
 
-theorem owner_perimTag (p : ℕ) : (perimTag L t p).owner = none := by
+private theorem owner_perimTag (p : ℕ) : (perimTag L t p).owner = none := by
   unfold perimTag
   split_ifs <;> exact owner_pathTag _ _
 
@@ -868,7 +880,7 @@ def perimSeg (p : Fin (perimeter L t)) : Σ s : Fin 3, Fin (L.weight (side L t s
   else ⟨2, ⟨perimeter L t - 1 - p, by
     have := p.isLt; have := L.positive (side L t 2); unfold perimeter at *; omega⟩⟩
 
-theorem perimSeg_injective : Function.Injective (perimSeg (L := L) (t := t)) := by
+private theorem perimSeg_injective : Function.Injective (perimSeg (L := L) (t := t)) := by
   intro p q h
   apply Fin.ext
   have hp := p.isLt

@@ -91,7 +91,7 @@ private theorem tri_mem_generators (x : TriLabel L) : triTags L x ∈ generators
   simp only [generators, Finset.mem_union, Finset.mem_image, Finset.mem_univ, true_and]
   exact Or.inr ⟨x, rfl⟩
 
-theorem mem_tagFaces {u : Finset (Tag L)} :
+private theorem mem_tagFaces {u : Finset (Tag L)} :
     u ∈ tagFaces L ↔ u.Nonempty ∧ ∃ g ∈ generators L, u ⊆ g := by
   simp only [tagFaces, Finset.mem_biUnion, Finset.mem_filter, Finset.mem_powerset]
   constructor
@@ -131,7 +131,7 @@ noncomputable def faceEquiv (d : ℕ) :
     rw [Equiv.finsetCongr_apply, Finset.card_map, ← mem_mesh]
     exact Iff.rfl
 
-theorem faceEquiv_symm_val (d : ℕ)
+private theorem faceEquiv_symm_val (d : ℕ)
     (u : {u : Finset (Tag L) // u ∈ tagFaces L ∧ u.card = d + 1}) :
     ((faceEquiv L d).symm u).1 = u.1.map (numEquiv L).toEmbedding := rfl
 
@@ -181,13 +181,13 @@ theorem edgeTags_card (x : EdgeLabel L) : (edgeTags L x).card = 2 := by
       exact ((stripEdge_exhaustive _ _ hm ha hb hab _).mpr ⟨(2, i), rfl⟩).1
     | spoke i => exact Finset.card_pair (by simp)
 
-theorem triTags_card (x : TriLabel L) : (triTags L x).card = 3 := by
+private theorem triTags_card (x : TriLabel L) : (triTags L x).card = 3 := by
   rcases x with ⟨t, ⟨j, s, i⟩ | i⟩
   · obtain ⟨hm, ha, hb, hab⟩ := strip_hyps L t j
     exact stripTri_card _ _ hm ha hb hab _
   · exact Finset.card_eq_three.mpr ⟨_, _, _, by simp, by simp, ring_ne_next L t _ i, rfl⟩
 
-theorem triTags_mem (x : TriLabel L) : triTags L x ∈ tagFaces L :=
+private theorem triTags_mem (x : TriLabel L) : triTags L x ∈ tagFaces L :=
   gen_mem_tagFaces L (tri_mem_generators x)
     (Finset.card_pos.mp (by rw [triTags_card]; omega))
 
@@ -393,7 +393,7 @@ private theorem segTags_inj {e e' : EdgeOf L.base} {i : Fin (L.weight e)}
     simpa using hmem
   exact Finset.eq_of_subset_of_card_le hsub (by rw [e.2.2, e'.2.2])
 
-theorem edgeTags_injective : Function.Injective (edgeTags L) := by
+private theorem edgeTags_injective : Function.Injective (edgeTags L) := by
   intro x y h
   have hp := edgeTags_profile L y
   rw [← h] at hp
@@ -469,7 +469,7 @@ theorem edgeTags_injective : Function.Injective (edgeTags L) := by
         heq_eq_eq, true_and, reduceCtorEq, or_false] at hmem
       rw [hmem]
 
-theorem triTags_injective : Function.Injective (triTags L) := by
+private theorem triTags_injective : Function.Injective (triTags L) := by
   intro x y h
   have hp := triTags_profile L y
   rw [← h] at hp
@@ -507,7 +507,7 @@ theorem triTags_injective : Function.Injective (triTags L) := by
 
 /-! ### Surjectivity -/
 
-theorem edgeTags_surj {u : Finset (Tag L)} (hu : u ∈ tagFaces L) (hc : u.card = 2) :
+private theorem edgeTags_surj {u : Finset (Tag L)} (hu : u ∈ tagFaces L) (hc : u.card = 2) :
     ∃ x, edgeTags L x = u := by
   obtain ⟨-, g, hg, hsub⟩ := mem_tagFaces.mp hu
   revert hsub
@@ -543,7 +543,7 @@ theorem edgeTags_surj {u : Finset (Tag L)} (hu : u ∈ tagFaces L) (hc : u.card 
       · exact ⟨.inr ⟨t, .spoke (cycNext i)⟩, Finset.pair_comm _ _⟩
       · exact ⟨.inr ⟨t, .ring (lastBand L) i⟩, rfl⟩
 
-theorem triTags_surj {u : Finset (Tag L)} (hu : u ∈ tagFaces L) (hc : u.card = 3) :
+private theorem triTags_surj {u : Finset (Tag L)} (hu : u ∈ tagFaces L) (hc : u.card = 3) :
     ∃ x, triTags L x = u := by
   obtain ⟨-, g, hg, hsub⟩ := mem_tagFaces.mp hu
   revert hsub

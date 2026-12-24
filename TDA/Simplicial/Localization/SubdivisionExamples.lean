@@ -6,10 +6,12 @@ set_option autoImplicit false
 # Fixtures for the unit-edge subdivision
 
 * One triangle on `Fin 3` with weight `2` on `{0, 2}` and `1` elsewhere, at depth `1`: perimeter
-  `4`, nine vertices, `20` edges and `12` triangles.
+  `4`, nine vertices, `20` edges and `12` triangles; the old triangle and the heavy edge are not
+  faces, the unit edge `{0, 1}` is.
 * The triangles `{0, 1, 2}` and `{0, 2, 3}` on `Fin 4` sharing the weight-two edge `{0, 2}`: the
   first perimeter traverses it as `2 → 0`, the second as `0 → 2`, so the two perimeters list the
-  same two segments in reverse order; the collars are disjoint.
+  same two segments in reverse order; the private vertices of each collar avoid the other collar
+  and the other perimeter.
 * A standalone weight-two edge: three vertices, two edges and no triangle.
 * The empty complexes on `Fin 0` and `Fin 1` stay empty, and an isolated vertex stays isolated.
 * One triangle with unit weights at depth `2`: `10` vertices, `24` edges and `15` triangles,
@@ -112,6 +114,30 @@ theorem heavy_edges : Fintype.card (EdgeOf (mesh heavy)) = 20 := by
 theorem heavy_triangles : Fintype.card (Face (mesh heavy).toPre 2) = 12 := by
   rw [card_triangles, tri3_sum heavy rfl, heavy_perimeter]
   rfl
+
+/-- The old triangle is not a face, the heavy edge `{0, 2}` is not an edge, and the unit edge
+`{0, 1}` is one. -/
+theorem heavy_old_faces :
+    {oldVertex heavy 0, oldVertex heavy 1, oldVertex heavy 2} ∉ (mesh heavy).faces ∧
+      {oldVertex heavy 0, oldVertex heavy 2} ∉ (mesh heavy).faces ∧
+      {oldVertex heavy 0, oldVertex heavy 1} ∈ (mesh heavy).faces := by
+  have hinj := oldVertex_injective (L := heavy)
+  refine ⟨fun h => ?_, ?_, ?_⟩
+  · have hc : ({oldVertex heavy 0, oldVertex heavy 1, oldVertex heavy 2} :
+        Finset (Fin (vertices heavy))).card = 3 :=
+      Finset.card_eq_three.mpr ⟨_, _, _, hinj.ne (by decide), hinj.ne (by decide),
+        hinj.ne (by decide), rfl⟩
+    obtain ⟨a, ha, hne⟩ := exists_not_oldVertex_of_triangle heavy ⟨_, h, hc⟩
+    simp only [Finset.mem_insert, Finset.mem_singleton] at ha
+    rcases ha with rfl | rfl | rfl
+    exacts [hne 0 rfl, hne 1 rfl, hne 2 rfl]
+  · rw [pair_oldVertex_mem_iff heavy (by decide)]
+    rintro ⟨e, he, hw⟩
+    change (if e.1 = {0, 2} then 2 else 1) = 1 at hw
+    rw [he] at hw
+    exact absurd hw (by decide)
+  · rw [pair_oldVertex_mem_iff heavy (by decide)]
+    exact ⟨⟨{0, 1}, by decide, by decide⟩, rfl, by decide⟩
 
 /-! ### Two triangles sharing an oppositely traversed weight-two edge -/
 
@@ -299,13 +325,24 @@ theorem kite_segments :
     m1, m0, r2, r3, r0]
   exact ⟨Finset.pair_comm _ _, Finset.pair_comm _ _⟩
 
-/-- The two collars share no private vertex. -/
-theorem kite_collars_disjoint (k k' : Fin kitePlan.depth) (i : Fin (perimeter kitePlan t012))
-    (i' : Fin (perimeter kitePlan t023)) :
+/-- The two collars share no private vertex, in both directions, and the private vertices of
+each triangle avoid the perimeter of the other. -/
+theorem kite_collars_disjoint (k k' : Fin kitePlan.depth) (i p : Fin (perimeter kitePlan t012))
+    (i' p' : Fin (perimeter kitePlan t023)) :
     ringVertex kitePlan t012 k.succ i ≠ ringVertex kitePlan t023 k'.succ i' ∧
-      centerVertex kitePlan t012 ≠ centerVertex kitePlan t023 := by
+      centerVertex kitePlan t012 ≠ centerVertex kitePlan t023 ∧
+      ringVertex kitePlan t012 k.succ i ≠ centerVertex kitePlan t023 ∧
+      ringVertex kitePlan t023 k'.succ i' ≠ centerVertex kitePlan t012 ∧
+      ringVertex kitePlan t012 k.succ i ≠ perimVertex kitePlan t023 p' ∧
+      centerVertex kitePlan t012 ≠ perimVertex kitePlan t023 p' ∧
+      ringVertex kitePlan t023 k'.succ i' ≠ perimVertex kitePlan t012 p ∧
+      centerVertex kitePlan t023 ≠ perimVertex kitePlan t012 p := by
   have hne : t012 ≠ t023 := by decide
-  exact ⟨ringVertex_succ_ne hne k k' i i', fun h => hne (centerVertex_injective h)⟩
+  exact ⟨ringVertex_succ_ne hne k k' i i', fun h => hne (centerVertex_injective h),
+    ringVertex_succ_ne_centerVertex t012 t023 k i,
+    ringVertex_succ_ne_centerVertex t023 t012 k' i',
+    ringVertex_succ_ne_perimVertex t012 t023 k i p', centerVertex_ne_perimVertex t012 t023 p',
+    ringVertex_succ_ne_perimVertex t023 t012 k' i' p, centerVertex_ne_perimVertex t023 t012 p⟩
 
 /-! ### A standalone weight-two edge -/
 
@@ -451,8 +488,8 @@ theorem deep_triangles : Fintype.card (Face (mesh deep).toPre 2) = 15 := by
   rw [card_triangles, tri3_sum deep rfl, deep_perimeter]
   rfl
 
-/-- Each edge of the intermediate ring has one label and lies in the inner triangle of band `0`
-and the outer triangle of band `1`. -/
+/-- Each edge of the intermediate ring lies in the inner triangle of band `0` and the outer
+triangle of band `1`. -/
 theorem deep_intermediate (i : Fin (perimeter deep (tri3Face deep rfl))) :
     (edgeEquiv deep (.inr ⟨tri3Face deep rfl, .ring ⟨0, by decide⟩ i⟩)).1 ⊆
         (triEquiv deep ⟨tri3Face deep rfl, .band ⟨0, by decide⟩ true i⟩).1 ∧

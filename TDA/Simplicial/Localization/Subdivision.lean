@@ -9,8 +9,12 @@ For a plan `L : Plan n`, `mesh L : FiniteComplex (vertices L)` replaces every ol
 path of `L.weight e` unit segments and every old triangle `t` by a collar: the perimeter of `t`
 (ring `0`, of length `perimeter L t`), `L.depth` private rings of the same length, the cyclic
 strip of `TDA.Simplicial.Patch` between consecutive rings, and a cone from a private centre over
-the last ring. The old triangles and the unsplit heavy edges are not faces of the mesh; the
-supported old singletons stay vertices, and an old edge without cofaces keeps exactly its path.
+the last ring. Every triangle of the mesh has a vertex that is not old
+(`exists_not_oldVertex_of_triangle`), and two old vertices span a mesh edge only along an old edge
+of weight one (`pair_oldVertex_mem_iff`); the supported old singletons stay vertices
+(`singleton_oldVertex_mem_iff`). The private ring vertices and centres of a collar meet no path,
+no perimeter and no other collar (`ringVertex_succ_ne_pathVertex`, `ringVertex_succ_ne_perimVertex`,
+`ringVertex_succ_ne`, `ringVertex_succ_ne_centerVertex` and their counterparts for centres).
 
 The vertex maps are `oldVertex`, `pathVertex` (position `0` is the smaller endpoint),
 `perimVertex`, `ringVertex` (ring `0` is the perimeter) and `centerVertex`; their labels are
@@ -116,7 +120,7 @@ theorem perimVertex_side_two (t : Face L.base.toPre 2) (q : Fin (L.weight (side 
   simp only [Fin.val_succ, Fin.val_rev, perimeter]
   omega
 
-/-- Each perimeter is a simple cycle. -/
+/-- The vertices of each perimeter are distinct. -/
 theorem perimVertex_injective (t : Face L.base.toPre 2) : Function.Injective (perimVertex L t) :=
   fun p q h => Fin.ext (perimTag_injOn p.isLt q.isLt ((numEquiv L).injective h))
 
@@ -160,6 +164,63 @@ theorem centerVertex_injective : Function.Injective (centerVertex L) := by
   intro t t' h
   have := (numEquiv L).injective h
   simpa using this
+
+/-- The old labels are distinct vertices. -/
+theorem oldVertex_injective : Function.Injective (oldVertex L) := by
+  intro v v' h
+  have := (numEquiv L).injective h
+  simpa using this
+
+private theorem level_ne {a b : Tag L} (h : a.level ≠ b.level) : numEquiv L a ≠ numEquiv L b :=
+  fun hab => h (congrArg Tag.level ((numEquiv L).injective hab))
+
+/-- A private ring vertex is not a centre. -/
+theorem ringVertex_succ_ne_centerVertex (t t' : Face L.base.toPre 2) (k : Fin L.depth)
+    (i : Fin (perimeter L t)) : ringVertex L t k.succ i ≠ centerVertex L t' :=
+  level_ne (by have := k.isLt; rw [level_ringTag]; simp only [Fin.val_succ, Tag.level]; omega)
+
+/-- A private ring vertex is not on the path of any old edge. -/
+theorem ringVertex_succ_ne_pathVertex (t : Face L.base.toPre 2) (k : Fin L.depth)
+    (i : Fin (perimeter L t)) (e : EdgeOf L.base) (j : Fin (L.weight e + 1)) :
+    ringVertex L t k.succ i ≠ pathVertex L e j :=
+  level_ne (by rw [level_ringTag, level_pathTag]; simp)
+
+/-- A centre is not on the path of any old edge. -/
+theorem centerVertex_ne_pathVertex (t : Face L.base.toPre 2) (e : EdgeOf L.base)
+    (j : Fin (L.weight e + 1)) : centerVertex L t ≠ pathVertex L e j :=
+  level_ne (by rw [level_pathTag]; simp [Tag.level])
+
+/-- A private ring vertex is not an old vertex. -/
+theorem ringVertex_succ_ne_oldVertex (t : Face L.base.toPre 2) (k : Fin L.depth)
+    (i : Fin (perimeter L t)) (v : Fin n) : ringVertex L t k.succ i ≠ oldVertex L v :=
+  level_ne (by rw [level_ringTag]; simp [Tag.level])
+
+/-- A centre is not an old vertex. -/
+theorem centerVertex_ne_oldVertex (t : Face L.base.toPre 2) (v : Fin n) :
+    centerVertex L t ≠ oldVertex L v :=
+  level_ne (by simp [Tag.level])
+
+/-- A private ring vertex is not on the perimeter of any triangle. -/
+theorem ringVertex_succ_ne_perimVertex (t t' : Face L.base.toPre 2) (k : Fin L.depth)
+    (i : Fin (perimeter L t)) (p : Fin (perimeter L t')) :
+    ringVertex L t k.succ i ≠ perimVertex L t' p :=
+  level_ne (by rw [level_ringTag, level_perimTag]; simp)
+
+/-- A centre is not on the perimeter of any triangle. -/
+theorem centerVertex_ne_perimVertex (t t' : Face L.base.toPre 2) (p : Fin (perimeter L t')) :
+    centerVertex L t ≠ perimVertex L t' p :=
+  level_ne (by rw [level_perimTag]; simp [Tag.level])
+
+/-- A path vertex is an old vertex only at the two ends of the path. -/
+theorem pathVertex_eq_oldVertex {e : EdgeOf L.base} {j : Fin (L.weight e + 1)} {v : Fin n}
+    (h : pathVertex L e j = oldVertex L v) :
+    ((j : ℕ) = 0 ∧ v = edgeLo e) ∨ ((j : ℕ) = L.weight e ∧ v = edgeHi e) := by
+  have ht := (numEquiv L).injective h
+  have hj := j.isLt
+  unfold pathTag at ht
+  split_ifs at ht with h0 h1
+  · exact Or.inl ⟨h0, (Tag.old.inj ht).symm⟩
+  · exact Or.inr ⟨by omega, (Tag.old.inj ht).symm⟩
 
 end Vertices
 
@@ -351,6 +412,99 @@ theorem exists_edge_of_oldVertex_mem (x : EdgeOf (mesh L)) {v : Fin n}
   obtain ⟨y, rfl⟩ := (edgeEquiv L).surjective x
   rw [edgeEquiv_val, oldVertex, Finset.mem_map_equiv, Equiv.symm_apply_apply] at h
   exact exists_edge_of_old_mem L (edgeTags_mem L y) (edgeTags_card L y) h
+
+/-- Every triangle of the subdivision has a vertex that is not an old vertex; in particular no
+old triangle is a face. -/
+theorem exists_not_oldVertex_of_triangle (x : Face (mesh L).toPre 2) :
+    ∃ a ∈ x.1, ∀ v, a ≠ oldVertex L v := by
+  obtain ⟨⟨t, c⟩, rfl⟩ := (triEquiv L).surjective x
+  cases c with
+  | band j s i =>
+    rw [triEquiv_band_val]
+    cases s
+    · exact ⟨ringVertex L t j.succ (cycNext i), by simp [stripTri, outer],
+        ringVertex_succ_ne_oldVertex t j _⟩
+    · exact ⟨ringVertex L t j.succ i, by simp [stripTri, inner],
+        ringVertex_succ_ne_oldVertex t j i⟩
+  | cap i =>
+    rw [triEquiv_cap_val]
+    exact ⟨centerVertex L t, by simp, centerVertex_ne_oldVertex t⟩
+
+/-- Every private collar edge has a vertex that is not an old vertex. -/
+private theorem collar_edge_private (t : Face L.base.toPre 2)
+    (c : CollarEdge L.depth (perimeter L t)) :
+    ∃ y ∈ (edgeEquiv L (.inr ⟨t, c⟩)).1, ∀ v, y ≠ oldVertex L v := by
+  cases c with
+  | ring k i =>
+    exact ⟨ringVertex L t k.succ i, by rw [edgeEquiv_ring_val]; simp,
+      ringVertex_succ_ne_oldVertex t k i⟩
+  | radial j i =>
+    exact ⟨ringVertex L t j.succ i, by rw [edgeEquiv_radial_val]; simp [stripEdge],
+      ringVertex_succ_ne_oldVertex t j i⟩
+  | diagonal j i =>
+    exact ⟨ringVertex L t j.succ (cycNext i), by rw [edgeEquiv_diagonal_val]; simp [stripEdge],
+      ringVertex_succ_ne_oldVertex t j _⟩
+  | spoke i =>
+    exact ⟨centerVertex L t, by rw [edgeEquiv_spoke_val]; simp, centerVertex_ne_oldVertex t⟩
+
+private theorem pair_oldVertex_of_mem {a b : Fin n} (hab : a ≠ b)
+    (h : {oldVertex L a, oldVertex L b} ∈ (mesh L).faces) :
+    ∃ e : EdgeOf L.base, e.1 = {a, b} ∧ L.weight e = 1 := by
+  have hc : ({oldVertex L a, oldVertex L b} : Finset _).card = 2 :=
+    Finset.card_pair ((oldVertex_injective (L := L)).ne hab)
+  obtain ⟨x, hx⟩ := (edgeEquiv L).surjective ⟨_, h, hc⟩
+  have hx' : (edgeEquiv L x).1 = {oldVertex L a, oldVertex L b} := congrArg Subtype.val hx
+  rcases x with ⟨e, i⟩ | ⟨t, c⟩
+  · rw [edgeEquiv_inl, segment_val] at hx'
+    have key : ∀ j : Fin (L.weight e + 1),
+        pathVertex L e j ∈ ({oldVertex L a, oldVertex L b} : Finset _) →
+        ((j : ℕ) = 0 ∧ edgeLo e ∈ ({a, b} : Finset (Fin n))) ∨
+          ((j : ℕ) = L.weight e ∧ edgeHi e ∈ ({a, b} : Finset (Fin n))) := by
+      intro j hj
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hj
+      rcases hj with hj | hj <;> rcases pathVertex_eq_oldVertex hj with ⟨h0, hv⟩ | ⟨h0, hv⟩ <;>
+        simp [h0, ← hv]
+    have hi := i.isLt
+    rcases key i.castSucc (by rw [← hx']; simp) with ⟨h0, hlo⟩ | ⟨h0, -⟩
+    · rcases key i.succ (by rw [← hx']; simp) with ⟨h1, -⟩ | ⟨h1, hhi⟩
+      · simp at h1
+      · refine ⟨e, ?_, ?_⟩
+        · rw [edge_eq e]
+          apply Finset.eq_of_subset_of_card_le
+          · intro y hy
+            simp only [Finset.mem_insert, Finset.mem_singleton] at hy
+            rcases hy with rfl | rfl
+            exacts [hlo, hhi]
+          · rw [Finset.card_pair hab, Finset.card_pair (edgeLo_lt_edgeHi e).ne]
+        · simp only [Fin.val_castSucc, Fin.val_succ] at h0 h1
+          omega
+    · simp only [Fin.val_castSucc] at h0
+      omega
+  · obtain ⟨y, hy, hne⟩ := collar_edge_private L t c
+    rw [hx'] at hy
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hy
+    rcases hy with rfl | rfl
+    exacts [(hne a rfl).elim, (hne b rfl).elim]
+
+/-- Two distinct old vertices span an edge of the subdivision exactly when they span an old edge
+of weight one; in particular no unsplit heavy edge is a face. -/
+theorem pair_oldVertex_mem_iff {a b : Fin n} (hab : a ≠ b) :
+    {oldVertex L a, oldVertex L b} ∈ (mesh L).faces ↔
+      ∃ e : EdgeOf L.base, e.1 = {a, b} ∧ L.weight e = 1 := by
+  refine ⟨pair_oldVertex_of_mem L hab, ?_⟩
+  rintro ⟨e, he, hw⟩
+  have hs : (segment L e ⟨0, by omega⟩).1 = {oldVertex L a, oldVertex L b} := by
+    rw [segment_val, show (⟨0, by omega⟩ : Fin (L.weight e)).castSucc = 0 from Fin.ext (by simp),
+      show (⟨0, by omega⟩ : Fin (L.weight e)).succ = Fin.last _ from Fin.ext (by simp [hw]),
+      pathVertex_zero, pathVertex_last]
+    rcases lt_or_gt_of_ne hab with h | h
+    · obtain ⟨h1, h2⟩ := edge_ends e h he
+      rw [h1, h2]
+    · obtain ⟨h1, h2⟩ := edge_ends e h (he.trans (Finset.pair_comm _ _))
+      rw [h1, h2, Finset.pair_comm]
+  have := (segment L e ⟨0, by omega⟩).2.1
+  rw [hs] at this
+  exact this
 
 end Counts
 

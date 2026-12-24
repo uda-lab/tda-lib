@@ -1475,12 +1475,15 @@ centre over the last ring. `vertices_eq` gives
 `oldVertex`, `pathVertex`, `perimVertex`, `ringVertex` and `centerVertex` number the old
 labels first, then the path interiors edge by edge and the collar blocks triangle by triangle,
 each in the colex order of the stored faces (`oldVertex_val`, `pathVertex_val`,
-`ringVertex_succ_val`, `centerVertex_val`).
+`ringVertex_succ_val`, `centerVertex_val`). A path starts at the smaller endpoint and ends at the
+larger one (`pathVertex_zero`, `pathVertex_last`), ring `0` is the perimeter (`ringVertex_zero`),
+and `pathVertex_eq_oldVertex` says that a path vertex is old only at these two ends.
 
 `edgeEquiv L` bijects the labels `EdgeLabel L`, the path segments `Σ e, Fin (L.weight e)` and
 the collar edges `CollarEdge L.depth (perimeter L t)` of each triangle, with `EdgeOf (mesh L)`;
 `triEquiv L` bijects `TriLabel L`, the band and cap triangles `CollarTri`, with
-`Face (mesh L).toPre 2`; `vertexEquiv L` bijects the supported tags with the vertices. Their
+`Face (mesh L).toPre 2`; `vertexEquiv L` bijects the tags of `Tag L` that are mesh vertices
+(`Tag.Supported`) with `Face (mesh L).toPre 0`. Their
 values are `edgeEquiv_inl`, `edgeEquiv_ring_val`, `edgeEquiv_radial_val`,
 `edgeEquiv_diagonal_val`, `edgeEquiv_spoke_val`, `triEquiv_band_val` and `triEquiv_cap_val`.
 `segment L e i` is the `i`-th segment of the path of `e` (`segment_val`,
@@ -1488,23 +1491,35 @@ values are `edgeEquiv_inl`, `edgeEquiv_ring_val`, `edgeEquiv_radial_val`,
 `perimEquiv_side_zero` and `perimEquiv_side_one` keep the order and `perimEquiv_side_two`
 reverses it, and `segment_perimEquiv` joins each position to the next one;
 `perimVertex_side_zero`, `perimVertex_side_one` and `perimVertex_side_two` give the
-corresponding path vertices. `perimVertex_eq_perimVertex` says that two perimeters meet only in
-shared old vertices or interior vertices of a shared old edge, while `ringVertex_succ_ne` and
-`centerVertex_injective` keep the private rings and centres of distinct triangles apart.
+corresponding path vertices; `TDA.Simplicial.Patch.cycNext_val` gives
+`(cycNext i).val = (i.val + 1) % m`. `perimVertex_injective` says that the vertices of each
+perimeter are distinct, and `perimVertex_eq_perimVertex` that two perimeters meet only in shared
+old vertices or interior vertices of a shared old edge. The private ring vertices
+`ringVertex L t k.succ i` and the centres are separated from everything else, for arbitrary
+triangles `t` and `t'`: `ringVertex_succ_ne` (rings of distinct triangles),
+`centerVertex_injective`, `ringVertex_succ_ne_centerVertex`, `ringVertex_succ_ne_pathVertex`,
+`centerVertex_ne_pathVertex`, `ringVertex_succ_ne_oldVertex`, `centerVertex_ne_oldVertex`,
+`ringVertex_succ_ne_perimVertex` and `centerVertex_ne_perimVertex`; `oldVertex_injective`
+separates the old vertices.
 
 `card_vertexFaces`, `card_edges` and `card_triangles` count the vertices, the
 `∑ e, L.weight e + ∑ t, (3 * L.depth + 1) * perimeter L t` edges and the
 `∑ t, (2 * L.depth + 1) * perimeter L t` triangles. `mesh_card_le` bounds every face by three
 vertices, `mesh_faces_eq_empty_iff` says the mesh is empty exactly when the base is,
 `singleton_oldVertex_mem_iff` keeps the old vertices, and `exists_edge_of_oldVertex_mem` puts an
-old vertex on a mesh edge only when it lies on an old edge.
+old vertex on a mesh edge only when it lies on an old edge. `exists_not_oldVertex_of_triangle`
+gives every mesh triangle a vertex that is not old, so no old triangle is a face, and
+`pair_oldVertex_mem_iff` says that two distinct old vertices span a mesh edge exactly when they
+span an old edge of weight one.
 
 The fixtures in `TDA.Simplicial.Localization.SubdivisionExamples` cover one triangle with
 weights `1, 1, 2` at depth `1` (`heavy_perimeter`, `heavy_vertices`, `heavy_vertexFaces`,
-`heavy_edges`, `heavy_triangles`: perimeter `4`, `9` vertices, `20` edges, `12` triangles);
+`heavy_edges`, `heavy_triangles`: perimeter `4`, `9` vertices, `20` edges, `12` triangles;
+`heavy_old_faces`: the old triangle and the heavy edge are not faces, the unit edge is);
 the triangles `{0, 1, 2}` and `{0, 2, 3}` sharing the weight-two edge `{0, 2}`, traversed in
 opposite directions (`t012_side_two`, `t023_side_zero`, `kite_perimeter`, `kite_perimEquiv`,
-`kite_reversed`, `kite_segments`, `kite_collars_disjoint`); a standalone weight-two edge
+`kite_reversed`, `kite_segments`; `kite_collars_disjoint` separates the private vertices of
+each collar from the other collar and the other perimeter); a standalone weight-two edge
 (`edgePlan_counts`: `3` vertices, `2` edges, no triangle); the empty complexes on `Fin 0` and
 `Fin 1` (`emptyPlan_zero`, `emptyPlan_one`); an isolated vertex (`isolated_stays`); and one
 unit triangle at depth `2` (`deep_perimeter`, `deep_vertexFaces`, `deep_edges`,
