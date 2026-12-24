@@ -25,6 +25,15 @@ cross-version compatibility promise.
   `path_repeated_low_endpoint` (two distinct flags both have low endpoint `1`) and
   `path_not_iso_triangle`.
 
+- Pendant-leaf graphs for rational common-grid Reeb diagrams, in `TDA.Reeb.Complexity.Leaves`.
+  `Token`, `color`, `incident`, `Node` and `plain` retain vertex positions and each arc
+  occurrence. `incident_symm`, `incident_loopless`, `plain_symm` and `plain_loopless` give
+  the Boolean adjacency laws. `plain_iff` equates uncolored graph isomorphism with
+  `IsoYes` on the common grid. `tokens` and `nodes` enumerate the carriers with
+  `mem_tokens`, `tokens_nodup`, `mem_nodes` and `nodes_nodup`; `nodeEquiv_apply` specifies
+  the forward map of `nodeEquiv`. `plainEdges_nodup` and `mem_plainEdges` characterize
+  the ordered upper-triangle list `plainEdges`, and `nodes_length_le` bounds its vertex carrier.
+
 - Constructible heights on carriers in any universe: `RGraph.IsConstructibleHeight f` for
   `f : C(X, ℝ)` with `X : Type u`, with the data `RGraph.HeightPresentation`,
   `isConstructibleHeight_iff_nonempty`, `IsConstructibleHeight.presentation` and, for `X : Type`,

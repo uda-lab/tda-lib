@@ -4183,6 +4183,20 @@ import TDA
 #print axioms TDA.Reeb.Complexity.Examples.path_not_iso_triangle
 #print axioms TDA.Reeb.Complexity.flagsHomOfEquiv_flagIndex
 
+#print axioms TDA.Reeb.Complexity.incident_symm
+#print axioms TDA.Reeb.Complexity.incident_loopless
+#print axioms TDA.Reeb.Complexity.plain_symm
+#print axioms TDA.Reeb.Complexity.plain_loopless
+#print axioms TDA.Reeb.Complexity.mem_tokens
+#print axioms TDA.Reeb.Complexity.tokens_nodup
+#print axioms TDA.Reeb.Complexity.mem_nodes
+#print axioms TDA.Reeb.Complexity.nodes_nodup
+#print axioms TDA.Reeb.Complexity.nodeEquiv_apply
+#print axioms TDA.Reeb.Complexity.plainEdges_nodup
+#print axioms TDA.Reeb.Complexity.mem_plainEdges
+#print axioms TDA.Reeb.Complexity.nodes_length_le
+#print axioms TDA.Reeb.Complexity.plain_iff
+
 -- Constructible heights on carriers in any universe.
 #print axioms TDA.Reeb.Interleaving.whiskerRight
 #print axioms TDA.Reeb.Interleaving.ofFullyFaithful

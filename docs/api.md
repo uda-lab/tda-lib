@@ -6404,6 +6404,28 @@ The fixture theorems are `emptyGraph_sizes`, `singletonGraph_sizes`,
 `reversal_left_comm_one`, `reversal_right_comm_one`, `path_edge_count`, `triangle_edge_count`,
 `path_sizes`, `triangle_sizes`, `path_repeated_low_endpoint` and `path_not_iso_triangle`.
 
+### Pendant-leaf graphs for common-grid Reeb data
+
+Import `TDA.Reeb.Complexity.Leaves`. For `L : Layers n`, `Token L` is the sum of vertex labels
+indexed by level and arc labels indexed by gap. `color` assigns colors `2*i` and `2*e+1`
+to level `i` and gap `e`. `incident` joins each arc token to its two endpoint tokens.
+`Node L` is the sum of those tokens as centers and `color L x + 2` leaves for each center
+`x`. `plain` keeps the incidence edges and joins each leaf to its center.
+`incident_symm`, `incident_loopless`, `plain_symm` and `plain_loopless` state symmetry and
+irreflexivity. For `g : Grid n` and `L N : Layers n`, `plain_iff` identifies
+`SameAdj (plain L) (plain N)` with `IsoYes g L N` on the common grid. The forward proof
+recovers both endpoint maps from center adjacency and the colors determined by the
+pendant leaves.
+
+`tokens` lists vertices by level and position, then arcs by gap and position. `nodes` lists
+centers in token order, then leaves by center and leaf position. `mem_tokens`, `tokens_nodup`,
+`mem_nodes` and `nodes_nodup` give exhaustive, duplicate-free lists. `nodeEquiv` identifies
+positions in `nodes` with `Node L`, using list lookup by `nodeEquiv_apply`. `plainEdges` lists
+edges in upper-triangle order. `mem_plainEdges` equates membership of `(i, j)` with `i < j`
+and the adjacency bit being true at `nodeEquiv L i` and `nodeEquiv L j`.
+`plainEdges_nodup` proves edge pairs occur once. `nodes_length_le` bounds the node count
+by `(2*n+3)` times the token count, including when the input has no tokens.
+
 ### Finite merge trees as set-valued functors
 
 `TDA.Reeb.Complexity.Merge n` stores the number of labels `size i` at each of the `n + 1`
