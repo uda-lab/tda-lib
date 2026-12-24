@@ -6311,6 +6311,37 @@ in `parallel_not_iso_single` and `parallel_not_reebAt_single` that the parallel-
 the single-arc diagram are neither isomorphic nor zero-radius interleaved. `parallelSwap_square`
 and `parallelSwap_ne_id` exhibit the nonidentity involution of the parallel arcs.
 
+
+### Two-level flags for finite simple graphs
+
+`TDA.Reeb.Complexity.Adj n` is a loopless symmetric Boolean adjacency table on `Fin n`.
+`SameAdj a b` means that an equivalence of the two carriers preserves the Boolean adjacency
+values. `edgePairs A` is the executable lexicographic list of positions `i < j` whose bit in
+`A` is true. `mem_edgePairs` characterizes its entries, `edgePairs_nodup` proves they are
+unique, and `edgePairs_length_le` bounds its length by `n * n`. `flagPairEquiv` decodes the
+`2 * d` flag positions as `Fin d × Fin 2`, including the empty case `d = 0`.
+
+`levels01` has rational heights `0` and `1`, with `levels01_q_zero` and `levels01_q_one`
+stating the two values. For `d = (edgePairs A).length`, `flags A` puts `n` vertices and `d`
+edge labels at the two levels and uses `2 * d` flags in the gap; `flags_verts_zero`,
+`flags_verts_one` and `flags_arcs` state these counts. `flagIndex A k s` represents flag
+`2 * k.val + s.val`; `flagIndex_val`, `flags_left_eq` and `flags_right_eq` state its value
+and exact endpoints. `flagsHomOfEquiv` constructs the incidence map induced by a position
+equivalence preserving adjacency, and `flagsHomOfEquiv_bijective` proves its components
+bijective. `edgeIndexEquiv` transports the enumerated edge indices, while `sideEquiv` accounts
+for a transported pair whose endpoint order reverses; `flagsHomOfEquiv_flagIndex` states the
+resulting action on each encoded flag. `flags_iff` identifies isomorphism of the two-level
+realizations with `SameAdj A.bit B.bit`.
+
+The fixtures in `TDA.Reeb.Complexity.FlagsExamples` check the empty and singleton graphs, the
+three-vertex edge reversal with exact sizes and both endpoint commutations, and the path versus
+triangle. The path fixture names two distinct flags and checks that each has low endpoint `1`.
+The fixture theorems are `emptyGraph_sizes`, `singletonGraph_sizes`,
+`empty_not_iso_singleton`, `reversal_adj`, `reversal_sameAdj`, `reversal_sizes`,
+`reversal_flag_swap`, `reversal_left_comm_zero`, `reversal_right_comm_zero`,
+`reversal_left_comm_one`, `reversal_right_comm_one`, `path_edge_count`, `triangle_edge_count`,
+`path_sizes`, `triangle_sizes`, `path_repeated_low_endpoint` and `path_not_iso_triangle`.
+
 ### Finite merge trees as set-valued functors
 
 `TDA.Reeb.Complexity.Merge n` stores the number of labels `size i` at each of the `n + 1`

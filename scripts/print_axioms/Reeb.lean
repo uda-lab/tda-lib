@@ -4137,6 +4137,39 @@ import TDA
 #print axioms TDA.Reeb.Complexity.Examples.parallel_not_iso_single
 #print axioms TDA.Reeb.Complexity.Examples.parallel_not_reebAt_single
 
+-- Two-level flags reduce finite simple graph isomorphism (Issue #1697).
+#print axioms TDA.Reeb.Complexity.mem_edgePairs
+#print axioms TDA.Reeb.Complexity.edgePairs_nodup
+#print axioms TDA.Reeb.Complexity.edgePairs_length_le
+#print axioms TDA.Reeb.Complexity.flagIndex_val
+#print axioms TDA.Reeb.Complexity.levels01_q_zero
+#print axioms TDA.Reeb.Complexity.levels01_q_one
+#print axioms TDA.Reeb.Complexity.flags_verts_zero
+#print axioms TDA.Reeb.Complexity.flags_verts_one
+#print axioms TDA.Reeb.Complexity.flags_arcs
+#print axioms TDA.Reeb.Complexity.flags_left_eq
+#print axioms TDA.Reeb.Complexity.flags_right_eq
+#print axioms TDA.Reeb.Complexity.flagsHomOfEquiv_bijective
+#print axioms TDA.Reeb.Complexity.flags_iff
+#print axioms TDA.Reeb.Complexity.Examples.reversal_adj
+#print axioms TDA.Reeb.Complexity.Examples.emptyGraph_sizes
+#print axioms TDA.Reeb.Complexity.Examples.singletonGraph_sizes
+#print axioms TDA.Reeb.Complexity.Examples.empty_not_iso_singleton
+#print axioms TDA.Reeb.Complexity.Examples.reversal_sameAdj
+#print axioms TDA.Reeb.Complexity.Examples.reversal_sizes
+#print axioms TDA.Reeb.Complexity.Examples.reversal_flag_swap
+#print axioms TDA.Reeb.Complexity.Examples.reversal_left_comm_zero
+#print axioms TDA.Reeb.Complexity.Examples.reversal_right_comm_zero
+#print axioms TDA.Reeb.Complexity.Examples.reversal_left_comm_one
+#print axioms TDA.Reeb.Complexity.Examples.reversal_right_comm_one
+#print axioms TDA.Reeb.Complexity.Examples.path_edge_count
+#print axioms TDA.Reeb.Complexity.Examples.triangle_edge_count
+#print axioms TDA.Reeb.Complexity.Examples.path_sizes
+#print axioms TDA.Reeb.Complexity.Examples.triangle_sizes
+#print axioms TDA.Reeb.Complexity.Examples.path_repeated_low_endpoint
+#print axioms TDA.Reeb.Complexity.Examples.path_not_iso_triangle
+#print axioms TDA.Reeb.Complexity.flagsHomOfEquiv_flagIndex
+
 -- Constructible heights on carriers in any universe.
 #print axioms TDA.Reeb.Interleaving.whiskerRight
 #print axioms TDA.Reeb.Interleaving.ofFullyFaithful
