@@ -162,6 +162,11 @@ cross-version compatibility promise.
   `empty_interleaved`, `first_equation_passes`, `second_equation_fails`,
   `free_ranks_no_certificate`, `free_ranks_not_interleaved`, `twoRows_D_mul`, `twoRows_validAt`,
   `twoRows_interleaved` and `twoRows_late_no_certificate`.
+- Rational interleaving checker: `TDA.Persistence.InterleavingComplexity.Check` exports
+  `checkOne` on raw rationally graded F₂ presentations and bit lists, and `oneYes` for
+  validated one-interleavings. The codec provides `bits`, `encode`, `decode`, `bits_eq`,
+  `bits_le`, `encode_length`, `decode_encode` and `encode_decode`. The checker provides
+  `checkOne_witness_iff`, `checkOne_length` and `checkOne_iff`.
 - Rectangular inverse completion: `TDA.Persistence.InterleavingComplexity.complete_corner`
   extends F₂ matrices `L` and `R` with `L * R = 1` to mutually inverse square matrices
   `A` and `B`, preserving `L` as the first rows of `A` and `R` as the first columns of `B`.
