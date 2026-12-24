@@ -81,6 +81,12 @@ cross-version compatibility promise.
   `isolated_stays`, `deep_perimeter`, `deep_vertexFaces`, `deep_edges`, `deep_triangles` and
   `deep_intermediate`.
 
+- Volume sources (#1784): `docs/math/references.md` registers, as background and from
+  bibliographic metadata records only, `Obayashi18-VoR` (profile **U**),
+  `Obayashi17-1712.05103` (**AR**, exact arXiv version unresolved) and `Obayashi23-VoR`
+  (**CC4**). `Obayashi23-VoR` is the manifestation that later source comparisons may open; no
+  agent opens the text of the other two.
+
 ## v0.7.1
 
 Published 2026-12-25. [Release notes](https://github.com/uda-lab/tda-lib/releases/tag/v0.7.1)

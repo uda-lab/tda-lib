@@ -419,6 +419,96 @@ Registered under #1170, parent #1166. The catalogue records below come from #117
 - **Policy for further use (owner decision of 2026-11-26 on #1170, applied by #1183–#1187 and #1192):** before passing article text to an AI service or basing a proof on a particular version, record support for the intended act and verify that the source actually contains the needed statement or argument, with its exact version and hypotheses. Access, an arXiv distribution grant or a differently scoped CC BY paper is not sufficient evidence. Where no basis is established, the dependent comparison waits for one, and independent mathematical or Mathlib work continues. Any paper-based proof records the exact source and the supported use here first.
 - **Candidate, not verified:** #1170 names Berkouk's CC BY 4.0 Cambridge paper on the sheaf-function correspondence ([doi:10.1017/fms.2023.115](https://doi.org/10.1017/fms.2023.115)) as a candidate for foundational background. It is not a verified replacement for any of the four papers, and its license and alignment with any of them have not been checked for this register.
 
+<a id="Obayashi18-VoR"></a>
+### Obayashi18-VoR — volume-optimal cycles, journal version of record (background; metadata only)
+
+- **Identity/version:** Ippei Obayashi (sole author in the record). *Volume-Optimal Cycle:
+  Tightest Representative Cycle of a Generator in Persistent Homology*. *SIAM Journal on
+  Applied Algebra and Geometry* **2**(4), 508–534 (2018), DOI
+  [10.1137/17m1159439](https://doi.org/10.1137/17m1159439)
+  ([Crossref record](https://api.crossref.org/works/10.1137/17m1159439)). This entry is for
+  the journal version of record. The title is kept as the record gives it; it differs from the
+  title of [Obayashi17-1712.05103](#Obayashi17-1712.05103), and the two are not harmonized.
+- **Manifestation/dates:** The Crossref record gives the print date (`published-print`,
+  `issued`) 2018-01 and the online date (`published-online`) 2018-10-23; both are recorded as
+  given, the year is 2018, and which date is the first public availability is unresolved.
+  Errata: the record has no `update-to` or `updated-by` field; no Crossref update record
+  found; not an exhaustive errata search.
+- **Use/classification:** **background**; no theorem, definition or proof of the library is
+  attributed to it. No agent opens its text (profile **U**); a comparison that needs this
+  manifestation stays digest-based with the primary-source comparison outstanding
+  (`lean-review-routing` § Source beats digest).
+- **Rights/evidence:** **U**. The Crossref record has no `license` field; its only `link`
+  entry, for the version of record, is marked for similarity checking. The
+  [OpenAlex record](https://api.openalex.org/works/doi:10.1137/17m1159439) lists `cc-by` for
+  the published version; that field is derived by OpenAlex, not deposited by the publisher.
+  This conflict is unresolved and is not resolved by opening the article. Metadata records
+  inspected 2026-12-25 JST; no article text was opened, and no source prose or figures are
+  reproduced.
+
+<a id="Obayashi17-1712.05103"></a>
+### Obayashi17-1712.05103 — volume-optimal cycles, arXiv preprint (background; metadata only)
+
+- **Identity/version:** creator Obayashi, Ippei. *Volume Optimal Cycle: Tightest
+  representative cycle of a generator on persistent homology*. arXiv 1712.05103, DOI
+  [10.48550/arxiv.1712.05103](https://doi.org/10.48550/arxiv.1712.05103)
+  ([DataCite record](https://api.datacite.org/dois/10.48550/arxiv.1712.05103)), publication
+  year 2017, record `version` 1. The title is kept as the record gives it; it differs from the
+  title of [Obayashi18-VoR](#Obayashi18-VoR) in hyphenation, capitalization and its final
+  words, and the two are not harmonized.
+- **Manifestation/dates:** DataCite gives Submitted 2017-12-14T06:24:19Z (v1) and Updated
+  2017-12-15T01:04:01Z (v1). Later versions and their dates are unresolved. Neither the
+  Crossref record of [Obayashi18-VoR](#Obayashi18-VoR) (empty `relation`) nor the DataCite
+  record (empty `relatedIdentifiers`) relates the two manifestations. The relation is
+  recorded in the Crossref record of [Obayashi23-VoR](#Obayashi23-VoR): its reference
+  `119_CR26` reads "Preprint version of Obayashi (2018), arXiv:1712.05103" and is mapped to
+  DOI 10.1137/17M1159439. The OpenAlex record of Obayashi18-VoR also lists arXiv 1712.05103
+  as a `submittedVersion` location. Statement alignment of the two manifestations is
+  unverified. Errata: the DataCite record lists no related identifier; no update record
+  found; not an exhaustive errata search.
+- **Use/classification:** **background**; no theorem, definition or proof of the library is
+  attributed to it. No agent opens its text (profile **AR**).
+- **Rights/evidence:** **AR**, recorded as: DataCite version 1 (submitted 2017-12-14), rights
+  "arXiv.org perpetual, non-exclusive license" with URI
+  `http://arxiv.org/licenses/nonexclusive-distrib/1.0/`, on the DOI without a version suffix;
+  later versions and per-version grants unresolved; the arXiv license banner of an exact
+  version was not inspected. The AR conditions of the profile table apply. Metadata record
+  inspected 2026-12-25 JST; no article text was opened, and no source prose or figures are
+  reproduced.
+
+<a id="Obayashi23-VoR"></a>
+### Obayashi23-VoR — stable volumes, journal version of record (background; may be opened)
+
+- **Identity/version:** Ippei Obayashi (sole author in the record; ORCID
+  [0000-0002-7207-7280](https://orcid.org/0000-0002-7207-7280), recorded as not
+  authenticated). *Stable volumes for persistent homology*. *Journal of Applied and
+  Computational Topology* **7**(4), 671–706 (2023), DOI
+  [10.1007/s41468-023-00119-8](https://doi.org/10.1007/s41468-023-00119-8)
+  ([Crossref record](https://api.crossref.org/works/10.1007/s41468-023-00119-8)). This entry
+  is for the journal version of record.
+- **Manifestation/dates:** The Crossref record gives `issued` and `published-online`
+  2023-05-04 and `published-print` 2023-12, with the article history received 29 January
+  2022, revised 16 March 2023, accepted 28 March 2023, first online 4 May 2023. The
+  [OpenAlex record](https://api.openalex.org/works/doi:10.1007/s41468-023-00119-8) lists a
+  `submittedVersion` location at arXiv 2109.11711; that manifestation is not registered here,
+  has no profile and is not opened. Errata: the record has no `update-to` or `updated-by`
+  field; no Crossref update record found; not an exhaustive errata search.
+- **Use/classification:** **background**; no theorem, definition or proof of the library is
+  attributed to it, and this entry contains no summary of the article. Of the three volume
+  sources registered here, this is the manifestation that later comparisons may open, under
+  `lean-review-routing` § Source beats digest and the CC4 conditions; no agent opens the text
+  of [Obayashi18-VoR](#Obayashi18-VoR) or [Obayashi17-1712.05103](#Obayashi17-1712.05103).
+  The mapping of declarations to these manifestations is added by the Lean units of
+  [#1783](https://github.com/uda-lab/tda-lib/issues/1783).
+- **Rights/evidence:** **CC4**. The Crossref record has two `license` entries with the URL
+  `https://creativecommons.org/licenses/by/4.0`, start 2023-05-04 and delay 0 days, one with
+  content version `vor` and one with `tdm`; its `link` entries for the PDF and HTML version
+  of record are marked for text mining. The OpenAlex record lists `cc-by` for the
+  `publishedVersion`. The publisher's article-page notice and any third-party exclusions were
+  not inspected; third-party figures and code are excluded, and the CC4 conditions of the
+  profile table apply. Metadata records inspected 2026-12-25 JST; no article text was opened,
+  and no source prose or figures are reproduced.
+
 ## Pinned software sources
 
 Software projects have contributor/file notices rather than inferred academic affiliations;
