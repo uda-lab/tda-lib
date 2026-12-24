@@ -27,3 +27,4 @@ import TDA.Simplicial.Patch.PortsExamples
 import TDA.Simplicial.Patch.Strip
 import TDA.Simplicial.Patch.StripExamples
 import TDA.Simplicial.Localization.BasicExamples
+import TDA.Simplicial.Localization.SubdivisionExamples

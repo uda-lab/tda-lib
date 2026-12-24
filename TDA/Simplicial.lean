@@ -60,3 +60,4 @@ import TDA.Simplicial.EulerPoincare
 import TDA.Simplicial.Patch.Strip
 import TDA.Simplicial.Patch.Ports
 import TDA.Simplicial.Localization.Basic
+import TDA.Simplicial.Localization.Subdivision

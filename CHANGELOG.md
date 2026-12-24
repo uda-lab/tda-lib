@@ -245,6 +245,21 @@ cross-version compatibility promise.
   `unfilled_not_zero`, `unfilled_not_mem_boundaries`, `unfilled_three` and `empty_zero`, on the
   fixture complexes `filled`, `unfilled` and `empty0` with the reference `onesCycle` and the
   face lemmas `filled_skel` and `unfilled_skel`.
+- Unit-edge subdivision with independent collars: `TDA.Simplicial.Localization.mesh` subdivides a
+  `Plan` (a complex of dimension at most two with positive edge weights and a positive collar
+  depth) by replacing each edge with a path of unit segments and each triangle with its own
+  collar of strip bands and a cone, on `Fin (vertices L)` with `vertices_eq`. `edgeEquiv`,
+  `triEquiv` and `vertexEquiv` classify its edges, triangles and vertices by labels;
+  `card_vertexFaces`, `card_edges`, `card_triangles`, `mesh_card_le`,
+  `mesh_faces_eq_empty_iff`, `singleton_oldVertex_mem_iff` and `exists_edge_of_oldVertex_mem`
+  give counts and the behaviour of old vertices; `perimEquiv`, `segment_perimEquiv`,
+  `perimVertex_eq_perimVertex`, `ringVertex_succ_ne` and `centerVertex_injective` describe
+  perimeters and collar independence. Public examples are `heavy_perimeter`, `heavy_vertices`,
+  `heavy_vertexFaces`, `heavy_edges`, `heavy_triangles`, `t012_side_two`, `t023_side_zero`,
+  `kite_perimeter`, `kite_perimEquiv`, `kite_reversed`, `kite_segments`,
+  `kite_collars_disjoint`, `edgePlan_counts`, `emptyPlan_zero`, `emptyPlan_one`,
+  `isolated_stays`, `deep_perimeter`, `deep_vertexFaces`, `deep_edges`, `deep_triangles` and
+  `deep_intermediate`.
 - Cross-universe order-free sublevel diagrams: `dgmOrderFree` supports finite-face filters with
   arbitrary linearly ordered grade types, no order on the original vertices, and internal finite
   support labels in the coefficient field's universe. `dgmOrderFree_eq_dgm` compares the
