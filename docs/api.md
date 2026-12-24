@@ -6261,6 +6261,25 @@ to tree witnesses. `stayBornLate` is a radius-one interleaving of the trees with
 `0, 1` built by `ofPointwise`; `stayBornLate_toFun`, `stayBornLate_invFun` and
 `stay_bornLate_treeAt` record its components and the interleavings in both orders.
 
+### Changing the cut of finite merge trees
+
+For `g : Grid n`, `t : ℝ` and `ε : ℝ≥0`, `TDA.Reeb.Complexity.stage_window` gives `δ > 0` such
+that for every `d` with `0 < d ≤ δ` and every `u ∈ {t, t + ε, t + ε + ε}`,
+`stage g .closed u = stage g .strict (u + d)` and `stage g .strict u = stage g .closed (u - d)`.
+`treeAt_cut_iff g X Y ε : TreeAt g X Y .strict ε ↔ TreeAt g X Y .closed ε` holds for every
+radius `ε`, including `0`; both directions construct an interleaving at the same radius by
+moving the times of the given one by such perturbations.
+
+In `TDA.Reeb.Complexity.Examples`, on `heightGrid 1`, `window_at_levels` checks the perturbed
+counts at the grid heights `0, 1` and at `2` on the terminal ray (`t = 0`, radius `1`),
+`window_near_level` the counts at `1 - η` for every `0 < η < 1 / 2` at radius `0`, and
+`window_terminal` the counts on the terminal ray `1 < t`. `stay_bornLate_cuts` applies
+`treeAt_cut_iff` in both directions to a radius-one interleaving of the trees with sizes `1, 1`
+and `0, 1` (which has an empty level), and `stay_pair_cuts` to the radius-one interleaving
+`stayPair` of the trees with sizes `1, 1` and `2, 1`, in which the birth at the lower height `0`
+and the merge at the upper height `1` are tied after the shift. On `heightGrid 0`, `point_treeAt_zero_cuts` moves the zero-radius self-interleaving of a
+single point between the two cuts.
+
 For every finite real graph `A` and every radius `ε ≥ 0`,
 `RGraph.bijective_cosheafFunctor_map_geometricSmoothingUnit_app_top` gives a bijection on the
 component values over the whole real line induced by the geometric smoothing unit of `A`.

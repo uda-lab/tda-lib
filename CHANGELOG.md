@@ -8,6 +8,15 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- Changing the cut of finite merge trees: `Complexity.stage_window` gives one window of
+  perturbations turning closed stages into strict stages to the right and strict stages into
+  closed stages to the left at `t`, `t + ε` and `t + ε + ε`, and `Complexity.treeAt_cut_iff`
+  states that strict and closed merge-tree interleavings exist at the same radii. Fixtures in
+  `TDA.Reeb.Complexity.Examples` (`window_at_levels`, `window_near_level`, `window_terminal`,
+  `point_treeAt_zero_cuts`, `stay_bornLate_cuts`, `stay_pair_cuts`) cover grid heights, times
+  near a level, the terminal ray, radius zero, a pair of trees with an empty level and a lower
+  birth tied with an upper merge after the shift.
+
 - Constructible heights on carriers in any universe: `RGraph.IsConstructibleHeight f` for
   `f : C(X, ℝ)` with `X : Type u`, with the data `RGraph.HeightPresentation`,
   `isConstructibleHeight_iff_nonempty`, `IsConstructibleHeight.presentation` and, for `X : Type`,
