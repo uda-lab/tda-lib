@@ -2703,6 +2703,29 @@ unit columns into two generators glued by two repeated rows (`glued`, whose matr
 respects the shift by `unitFirst_respects`, and `empty_descends` covers the presentations
 without generators or relations at every shift.
 
+### Finite certificates and coordinate interleavings
+
+Import `TDA.Persistence.InterleavingComplexity.Equivalence`. For every `ε : ℝ≥0` and validated
+presentations `X Y`, `cert_iff ε X Y` states
+`(∃ w : Cert X Y, ValidAt ε X Y w) ↔
+Nonempty (CoordinateInterleaving ε X.presentedModule Y.presentedModule)`.
+`composite_iff` is the one-sided step: for `f` represented by `A` and `g` represented by `B`,
+`f.app p ≫ g.app (translation ε p)` equals the structure map to the twice-translated grade at
+every `p` exactly when `B * A + 1 = D X * H` for some `H` with `fits (ε + ε) (gen X) (rel X) H`.
+`translation_translation` identifies `translation ε (translation ε p)` with
+`translation (ε + ε) p`.
+
+The fixtures in `TDA.Persistence.InterleavingComplexity.EquivalenceExamples` check that the
+empty presentations are interleaved at every shift (`empty_interleaved`). At shift `0`, for the
+free modules of ranks `1` and `2` born at `(0,0)` with the inclusion and the projection, the first
+composite equation holds (`first_equation_passes`) and the second fails
+(`second_equation_fails`); no certificate exists (`free_ranks_no_certificate`), so the modules
+are not `0`-interleaved (`free_ranks_not_interleaved`). At shift `1`, one generator born at
+`(0,0)` with two identical unit rows born at `(2,2)` has a valid certificate against the empty
+presentation (`twoRows_validAt`, `twoRows_interleaved`), and with both rows born at `(2,3)` no
+certificate is valid (`twoRows_late_no_certificate`); `twoRows_D_mul` evaluates its relation
+matrix on a column.
+
 ### Rectangular inverse completion
 
 Import `TDA.Persistence.InterleavingComplexity.Completion`. Given
@@ -6277,8 +6300,37 @@ counts at the grid heights `0, 1` and at `2` on the terminal ray (`t = 0`, radiu
 `treeAt_cut_iff` in both directions to a radius-one interleaving of the trees with sizes `1, 1`
 and `0, 1` (which has an empty level), and `stay_pair_cuts` to the radius-one interleaving
 `stayPair` of the trees with sizes `1, 1` and `2, 1`, in which the birth at the lower height `0`
-and the merge at the upper height `1` are tied after the shift. On `heightGrid 0`, `point_treeAt_zero_cuts` moves the zero-radius self-interleaving of a
-single point between the two cuts.
+and the merge at the upper height `1` are tied after the shift. On `heightGrid 0`,
+`point_treeAt_zero_cuts` moves the zero-radius self-interleaving of a single point between
+the two cuts.
+
+### Four-level bucket diagrams
+
+Import `TDA.Reeb.Complexity.Buckets`. In `TDA.Reeb.Complexity`, `Buckets` assigns each of its
+`Fin atoms` positions to a position in `Fin groups`. `Fits A B` asserts that a bijection of the
+atom positions and a function on the group positions commute with the two group assignments.
+On the rational grid `levels0345` with heights 0, 3, 4, and 5, `early A` takes sizes
+`[A.atoms, A.groups, A.groups, 1]` and `late B` takes sizes
+`[B.atoms, B.atoms, B.groups, 1]`. The first early step and second late step are the respective
+group assignments. The other nonterminal step is the identity, and the final step sends each group to the sole root.
+
+For real times, `levels0345_stage_val` counts strictly passed heights.
+`stage_levels0345_of_le_zero`, `stage_levels0345_atoms`, `stage_levels0345_three_four`,
+`stage_levels0345_four_five`, and `stage_levels0345_of_five_lt` give the stages in order.
+`emptyEquiv` and `rootEquiv` identify the strict fibres with `Fin 0` at times at most 0 and
+`Fin 1` at times above 5. `earlyAtoms` and `earlyGroups` read the early strict fibres in
+`(0, 3]` and `(3, 5]`. `lateAtoms` and `lateGroups` read the late strict fibres in
+`(0, 4]` and `(4, 5]`. The maps within these four regions preserve coordinates by
+`earlyAtoms_map`, `earlyGroups_map`, `lateAtoms_map`, and `lateGroups_map`, respectively.
+The maps from atoms to groups are the group assignments by `earlyGroups_map_earlyAtoms`
+and `lateGroups_map_lateAtoms`. `empty_map` gives empty elimination from times at most 0.
+`root_map` gives the constant map to label 0 for any
+structure map ending at a time above 5.
+
+`fits_of_treeAt` derives `Fits A B` from `TreeAt levels0345 (early A) (late B) .strict 1`.
+The `BucketsExamples` fixtures check the strict endpoint and identity-hop formulas,
+apply the theorem to three obstructions, and apply it to a radius-one witness for empty
+bucket data.
 
 For every finite real graph `A` and every radius `ε ≥ 0`,
 `RGraph.bijective_cosheafFunctor_map_geometricSmoothingUnit_app_top` gives a bijection on the

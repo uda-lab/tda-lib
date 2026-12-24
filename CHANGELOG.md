@@ -8,15 +8,6 @@ cross-version compatibility promise.
 
 ## Unreleased
 
-- Changing the cut of finite merge trees: `Complexity.stage_window` gives one window of
-  perturbations turning closed stages into strict stages to the right and strict stages into
-  closed stages to the left at `t`, `t + ε` and `t + ε + ε`, and `Complexity.treeAt_cut_iff`
-  states that strict and closed merge-tree interleavings exist at the same radii. Fixtures in
-  `TDA.Reeb.Complexity.Examples` (`window_at_levels`, `window_near_level`, `window_terminal`,
-  `point_treeAt_zero_cuts`, `stay_bornLate_cuts`, `stay_pair_cuts`) cover grid heights, times
-  near a level, the terminal ray, radius zero, a pair of trees with an empty level and a lower
-  birth tied with an upper merge after the shift.
-
 - Constructible heights on carriers in any universe: `RGraph.IsConstructibleHeight f` for
   `f : C(X, ℝ)` with `X : Type u`, with the data `RGraph.HeightPresentation`,
   `isConstructibleHeight_iff_nonempty`, `IsConstructibleHeight.presentation` and, for `X : Type`,
@@ -63,6 +54,24 @@ cross-version compatibility promise.
   two branches merging at a level, a composite of two hops, the zero radius, the flow laws on
   `TreeAt` (`treeAt_zero_iff`, `treeAt_symm`, `treeAt_trans`) and a pointwise radius-one
   interleaving of distinct trees.
+
+- Changing the cut of finite merge trees: `Complexity.stage_window` gives one window of
+  perturbations turning closed stages into strict stages to the right and strict stages into
+  closed stages to the left at `t`, `t + ε` and `t + ε + ε`, and `Complexity.treeAt_cut_iff`
+  states that strict and closed merge-tree interleavings exist at the same radii. Fixtures in
+  `TDA.Reeb.Complexity.Examples` (`window_at_levels`, `window_near_level`, `window_terminal`,
+  `point_treeAt_zero_cuts`, `stay_bornLate_cuts`, `stay_pair_cuts`) cover grid heights, times
+  near a level, the terminal ray, radius zero, a pair of trees with an empty level and a lower
+  birth tied with an upper merge after the shift.
+
+- Four-level bucket diagrams in `TDA.Reeb.Complexity.Buckets`: `early` and `late` group atom
+  positions at heights 3 and 4 on `levels0345`, respectively. `fits_of_treeAt` extracts a
+  commuting atom bijection and group function (`Fits`) from a strict radius-one interleaving.
+  The strict stage formulas are `levels0345_stage_val`, `stage_levels0345_of_le_zero`,
+  `stage_levels0345_atoms`, `stage_levels0345_three_four`, `stage_levels0345_four_five`, and
+  `stage_levels0345_of_five_lt`. The structure maps in fibre coordinates are given by
+  `earlyAtoms_map`, `earlyGroups_map_earlyAtoms`, `earlyGroups_map`, `lateAtoms_map`,
+  `lateGroups_map_lateAtoms`, `lateGroups_map`, `empty_map`, and `root_map`.
 
 - Rooted complexes and lifted peeling orders: `TDA.Persistence.Morse.Optimal.rooted` adds a
   root, all singletons and a spoke from each old label to a relabelled `FiniteComplex`, with
@@ -156,6 +165,12 @@ cross-version compatibility promise.
   `liftTarget_D`, `lift_late_relation_rejected`, `lift_timely_relation_accepted`,
   `lift_timely_descends`, `identity_at_zero`, `glued_mulVec`, `unitFirst_respects`,
   `unit_columns_same_map` and `empty_descends`.
+- Certificates versus interleavings: `TDA.Persistence.InterleavingComplexity.Equivalence` proves
+  `cert_iff`, a certificate valid at `ε` exists exactly when the presented modules are
+  `ε`-interleaved, with `composite_iff` and `translation_translation`. Public examples are
+  `empty_interleaved`, `first_equation_passes`, `second_equation_fails`,
+  `free_ranks_no_certificate`, `free_ranks_not_interleaved`, `twoRows_D_mul`, `twoRows_validAt`,
+  `twoRows_interleaved` and `twoRows_late_no_certificate`.
 - Rectangular inverse completion: `TDA.Persistence.InterleavingComplexity.complete_corner`
   extends F₂ matrices `L` and `R` with `L * R = 1` to mutually inverse square matrices
   `A` and `B`, preserving `L` as the first rows of `A` and `R` as the first columns of `B`.

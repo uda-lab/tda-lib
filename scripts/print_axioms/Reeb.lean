@@ -4244,3 +4244,19 @@ import TDA
 #print axioms TDA.Reeb.Complexity.Examples.point_treeAt_zero_cuts
 #print axioms TDA.Reeb.Complexity.Examples.stay_bornLate_cuts
 #print axioms TDA.Reeb.Complexity.Examples.stay_pair_cuts
+
+#print axioms TDA.Reeb.Complexity.levels0345_stage_val
+#print axioms TDA.Reeb.Complexity.stage_levels0345_of_le_zero
+#print axioms TDA.Reeb.Complexity.stage_levels0345_atoms
+#print axioms TDA.Reeb.Complexity.stage_levels0345_three_four
+#print axioms TDA.Reeb.Complexity.stage_levels0345_four_five
+#print axioms TDA.Reeb.Complexity.stage_levels0345_of_five_lt
+#print axioms TDA.Reeb.Complexity.earlyAtoms_map
+#print axioms TDA.Reeb.Complexity.earlyGroups_map_earlyAtoms
+#print axioms TDA.Reeb.Complexity.earlyGroups_map
+#print axioms TDA.Reeb.Complexity.lateAtoms_map
+#print axioms TDA.Reeb.Complexity.lateGroups_map_lateAtoms
+#print axioms TDA.Reeb.Complexity.lateGroups_map
+#print axioms TDA.Reeb.Complexity.root_map
+#print axioms TDA.Reeb.Complexity.fits_of_treeAt
+#print axioms TDA.Reeb.Complexity.empty_map
