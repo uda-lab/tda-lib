@@ -28,3 +28,4 @@ import TDA.Simplicial.Patch.Strip
 import TDA.Simplicial.Patch.StripExamples
 import TDA.Simplicial.Patch.ComplexExamples
 import TDA.Simplicial.Localization.BasicExamples
+import TDA.Simplicial.Localization.SubdivisionExamples

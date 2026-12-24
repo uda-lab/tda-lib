@@ -18,7 +18,7 @@ open OrderDual
 variable {m : ℕ} {k : Type*} [Field k] [DecidableEq k]
 
 /-- A right-reduced matrix has different pivots in different nonzero columns. -/
-def DistinctPivots (R : Matrix (Fin m) (Fin m) k) : Prop :=
+def DistinctPivots {κ : Type*} (R : Matrix (Fin m) κ k) : Prop :=
   ∀ i j p, columnPivot (R.col i) = some p →
     columnPivot (R.col j) = some p → i = j
 

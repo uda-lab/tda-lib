@@ -186,6 +186,8 @@ import TDA.Persistence.Reduction.TraceCertificate
 import TDA.Persistence.Reduction.ColumnReduction
 import TDA.Persistence.Reduction.MatrixReduction
 import TDA.Persistence.Reduction.FilteredNormalForm.NormalMatrix
+import TDA.Persistence.Reduction.ReductionSpec
+import TDA.Persistence.Reduction.PivotInvariance
 import TDA.Persistence.Reduction.FilteredNormalForm.NormalHomology
 import TDA.Persistence.Reduction.FilteredNormalForm.OriginalHomology
 import TDA.Persistence.Reduction.FilteredNormalForm
