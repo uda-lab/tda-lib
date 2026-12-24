@@ -2628,6 +2628,67 @@ shows that `validate` rejects the same row born at `(-1,-1)`, and `asymRaw_two_a
 returns the fixture born at `(2,2)`. `empty_validAt` covers two empty presentations at every
 shift and `single_validAt` a one-occurrence self-certificate at shift `0`.
 
+### Fibers of validated presentations as supported columns
+
+Import `TDA.Persistence.InterleavingComplexity.Fiber`. For a validated presentation `X`,
+`P X` is `X.toMatrixPresentation.toPresentation`. A column `v : α → F` is `live b p v` when
+every nonzero entry `v i` has `b i ≤ p` (`live.mono`, `live.add`). `pack X p v hv` and
+`packRel X p w hw` are the vectors of the free generator and relation fibers at `p` with these
+columns (`pack_apply`, `packRel_apply`, `pack_injective`); `eq_pack` and `eq_packRel` show that
+every fiber vector is such a pack, with live columns by `live_val` and `live_val_rel`, and
+`structureMap_pack` and `structureMap_packRel` keep the column along `p ≤ q`.
+`relationMap_generator` sends an available relation generator to its coefficient row,
+`live_mulVec` keeps liveness under `D X *ᵥ ·`, and `relationMap_packRel` identifies the
+relation map on `packRel X p w hw` with `pack X p (D X *ᵥ w) (live_mulVec w hw)`. The class
+`cls X p v hv : X.presentedModule.obj p` is the cover image of `pack X p v hv`. `cls_zero_iff`
+states `cls X p v hv = 0 ↔ ∃ w, live (rel X) p w ∧ D X *ᵥ w = v`, `cls_eq_iff` the same for
+`v + u` and equality of two classes, and `cls_surjective` that every element of
+`X.presentedModule.obj p` is a class.
+
+The fixtures in `TDA.Persistence.InterleavingComplexity.FiberExamples` use two generators born
+at `(0,0)` and the rows `(1,1)`, `(1,1)`, `(0,0)` born at `(1,0)`, `(1,0)`, `(0,0)`
+(`rel_fiberFixture`, `rel_fiberFixture_eq`, `rel_fiberFixture_le`, `fiberFixture_mulVec`; the
+unit column `e j` is live at every `p` with `0 ≤ p` by `e_live`, and `pt a b` is nonnegative
+when `0 ≤ a` and `0 ≤ b` by `pt_nonneg`). The two singleton classes differ at every `0 ≤ p` not above `(1,0)`
+(`singleton_classes_ne`), in particular at `(0,0)` and at `(0,1)`
+(`singleton_classes_ne_origin`, `singleton_classes_ne_incomparable`), and agree at `(1,0)`
+(`singleton_classes_eq_at_birth`, with `row0_live`). `duplicate_rows_cancel` and
+`zero_row_image` (with `dup_live` and `zeroRow_live`) give zero relation images. At `(-1,0)` both
+free fibers are zero (`empty_free_fibers`) and so is the presented fiber (`empty_fiber`);
+`emptyInput_fiber` shows that every fiber of the input without generators or relations is zero.
+
+### Shifted morphisms of validated presentations as supported lifts
+
+Import `TDA.Persistence.InterleavingComplexity.MapLift`. `MapAt ε X Y` is the type of morphisms
+`X.presentedModule ⟶ (shift ε).obj Y.presentedModule`. `Respects ε X Y A` holds when
+`fits ε (gen X) (gen Y) A` and some `U : Matrix (R Y) (R X) F` with `fits ε (rel X) (rel Y) U`
+satisfies `A * D X = D Y * U`. `Represents ε X Y A f` holds when, for every grade `p` and every
+column `v` with `hv : live (gen X) p v`, there is `hw : live (gen Y) (translation ε p) (A *ᵥ v)`
+with `(f.app p).hom (cls X p v hv) = cls Y (translation ε p) (A *ᵥ v) hw`. `lift_map` gives,
+for every `f : MapAt ε X Y`, a matrix `A` with `Respects ε X Y A ∧ Represents ε X Y A f`;
+`descend_map` gives, for every `A` with `Respects ε X Y A`, some `f` with
+`Represents ε X Y A f`. `represents_zeroIso_inv X` shows that `1` represents
+`(zeroIso X.presentedModule).inv` at shift `0`.
+
+Supporting results: `live_mulVec_of_fits` (a matrix whose support fits `ε` sends columns live at
+`p` to columns live at `translation ε p`), `live.smul`, `live_single`; `cls_congr`, `cls_add`,
+`cls_smul` and `cls_structureMap` (classes are linear in the column and natural in the grade);
+`birth_eq_pack` and `birth_eq_packRel` (free generators at their births are packs of unit
+columns); `colMap A hA`, the morphism from the free generator module sending each live column `v`
+at `p` to the class of `A *ᵥ v`, with `colMap_app_pack`; and `represents_of_cover_comp`
+(a morphism whose composite with the cover is `colMap A hA` is represented by `A`).
+
+The fixtures in `TDA.Persistence.InterleavingComplexity.MapLiftExamples` (with `liftSource_D`,
+`liftTarget_D` and `glued_mulVec`) check, at shift `1`, a source generator at `(0,0)` with the
+relation `[1]` at `(1,1)` and a target generator at `(1,1)`: `A = [1]` is rejected when the
+target relation is born at `(3,3)` (`lift_late_relation_rejected`) and accepted with `U = [1]`
+when it is born at `(2,2)` (`lift_timely_relation_accepted`, `lift_timely_descends`).
+`identity_at_zero` checks the identity at shift `0`. `unit_columns_same_map` shows that the two
+unit columns into two generators glued by two repeated rows (`glued`, whose matrix action is
+`glued_mulVec`) represent the same nonzero morphism, so lifts are not unique; the first column
+respects the shift by `unitFirst_respects`, and `empty_descends` covers the presentations
+without generators or relations at every shift.
+
 ### Finite presentations of categorical colimits
 
 `GradedFree.FinitelyPresented` remains the existence of a finite graded-free
@@ -6128,6 +6189,54 @@ sets with `Fin 2` and `Fin 1` in `parallel_gap_components` and `single_gap_compo
 in `parallel_not_iso_single` and `parallel_not_reebAt_single` that the parallel-arc diagram and
 the single-arc diagram are neither isomorphic nor zero-radius interleaved. `parallelSwap_square`
 and `parallelSwap_ne_id` exhibit the nonidentity involution of the parallel arcs.
+
+### Finite merge trees as set-valued functors
+
+`TDA.Reeb.Complexity.Merge n` stores the number of labels `size i` at each of the `n + 1`
+levels, a map `step e` from the labels at level `e` to those at level `e + 1`, and the equation
+`size (Fin.last n) = 1`. `Merge.layers` is the corresponding `Layers n` with one arc for each
+label below the last level, the identity as left endpoint map and `step` as right endpoint map.
+`width X : Fin (n + 2) → ℕ` prepends the empty level (`width_zero`, `width_succ`), `hop X e` is
+the empty map out of the empty level and `step` afterwards (`hop_succ`), and for `i ≤ j`
+`advance X h` composes the hops from `i` to `j`: `advance_refl`, `advance_of_eq` (the cast along
+an equality of indices), `advance_hop`, `advance_trans` and `advance_succ`.
+
+For `g : Grid n`, the cut `b : Cut` is `Cut.strict` or `Cut.closed`; `Cut.Below b x t` states
+`x < t`, respectively `x ≤ t` (`Cut.below_strict`, `Cut.below_closed`), and is monotone in `t`
+(`Cut.Below.mono`). `stage g b t` counts the grid heights `x` with `Cut.Below b x t`
+(`stage_val`, `stage_strict_val`, `stage_closed_val`); `stage_mono` states that it is monotone
+in `t`. `tree g X b : ℝ ⥤ Type` has
+the fibre `Fin (width X (stage g b t))` at `t` (`tree_obj`, definitionally) and
+`(tree g X b).map (homOfLE h) x = advance X (stage_mono g b h) x` (`tree_map`); `tree_map_cast`
+expresses the maps through given stage indices.
+
+`setFlow` is `TDA.Stability.Flow.ofTranslation TDA.Stability.realTranslation Type`, the strong
+flow of translation `t ↦ t + a` on `ℝ ⥤ Type`, and `SetInterleaving ε F G` is
+`setFlow.Interleaving ε F G`; symmetry, composition, enlargement of `ε` and the identification
+of `0`-interleavings with isomorphisms are those of `TDA.Stability.Flow.Interleaving`.
+`SetInterleaving.toFun i t : F.obj t → G.obj (t + ε)` and `invFun` are the components of the two
+maps. `toFun_naturality` and `invFun_naturality` are their naturality squares, and
+`invFun_toFun` and `toFun_invFun` state that the composites at `t` are the maps of `F`, resp.
+`G`, from `t` to `t + ε + ε` (`SetInterleaving.le_add_add`). `SetInterleaving.ofPointwise`
+builds an interleaving from two families of maps of fibres satisfying these four equations, and
+`ofPointwise_toFun`, `ofPointwise_invFun` recover the families. `TreeAt g X Y b ε` states that
+`tree g X b` and `tree g Y b` admit an `ε`-interleaving.
+
+The fixtures in `TDA.Reeb.Complexity.Examples` use the grids `heightGrid n` with heights
+`0, …, n` (`heightGrid_q`), whose stage counts for `n = 0, 1` are `heightGrid0_stage_val` and
+`heightGrid1_stage_val`. `point_width_at_zero` gives the widths `0` and `1` of a single point at its height
+for the strict and the closed cut. For the two-level tree with sizes `0, 1`,
+`bornLate_empty_at_half` and `bornLate_width_at_one` give the empty fibre at `1 / 2` for both
+cuts and the widths `0` and `1` at the birth height. For sizes `2, 1`, `pair_width_at_one` gives
+the widths `2` and `1` at the merge height, and `pair_map_half_threeHalves` shows that for both
+cuts the map from `1 / 2` to `3 / 2` sends both labels to `0`. For the four-level tree
+`swapMerge` with sizes `1, 2, 2, 1`, `swap_map_half_fiveHalves` evaluates a composite of two hops
+into a fibre with two labels. `ofIso_refl_toFun` and `ofIso_refl_invFun` identify both
+components of the zero-radius interleaving `ofIso (Iso.refl F)` with the transport of fibres
+along `t = t + ↑(0 : ℝ≥0)`; `treeAt_zero_iff`, `treeAt_symm` and `treeAt_trans` apply the flow laws
+to tree witnesses. `stayBornLate` is a radius-one interleaving of the trees with sizes `1, 1` and
+`0, 1` built by `ofPointwise`; `stayBornLate_toFun`, `stayBornLate_invFun` and
+`stay_bornLate_treeAt` record its components and the interleavings in both orders.
 
 For every finite real graph `A` and every radius `ε ≥ 0`,
 `RGraph.bijective_cosheafFunctor_map_geometricSmoothingUnit_app_top` gives a bijection on the
