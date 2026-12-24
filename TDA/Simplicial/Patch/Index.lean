@@ -55,7 +55,7 @@ def edge (P : Ports r c) : Edge P → Finset (Fin (size P))
 
 /-! ## Vertex bookkeeping -/
 
-private theorem cycNext_ne {n : ℕ} (g : Fin (n + 3)) : cycNext g ≠ g := by
+private theorem cycNext_ne_aux {n : ℕ} (g : Fin (n + 3)) : cycNext g ≠ g := by
   intro h
   have hv := congrArg Fin.val h
   change (finRotate (n + 2).succ g).val = g.val at hv
@@ -91,23 +91,6 @@ private theorem rimVertex_injective (P : Ports r c) (j : Fin c) :
     Function.Injective (rimVertex P j) := by
   intro x y hxy
   simpa [rimVertex] using hxy
-
-private theorem gapRing_injective (P : Ports r c) (j : Fin c) (s : Occ P j) :
-    Function.Injective (gapRing P j s) := by
-  have hne := cycNext_ne (Fin.castAdd 3 s)
-  intro x y hxy
-  fin_cases x <;> fin_cases y <;>
-    simp [gapRing, topPole, rimVertex, hne, hne.symm] at hxy ⊢
-
-private theorem collarRing_injective (P : Ports r c) (j : Fin c) (s : Occ P j) :
-    Function.Injective (collarRing P j s) := by
-  intro x y hxy
-  simpa [collarRing] using hxy
-
-private theorem rowRing_injective (P : Ports r c) (i : Fin r) :
-    Function.Injective (rowRing P i) := by
-  intro x y hxy
-  simpa [rowRing] using hxy
 
 private theorem padVertex_injective (P : Ports r c) : Function.Injective (padVertex P) := by
   intro x y hxy
@@ -198,18 +181,6 @@ private theorem gapRing_ne_rowRing (P : Ports r c) (j : Fin c) (s : Occ P j) (h 
 private theorem collarRing_ne_rowRing (P : Ports r c) (j : Fin c) (s : Occ P j) (h : Fin 3)
     (i : Fin r) (h' : Fin 3) : collarRing P j s h ≠ rowRing P i h' := by
   simp [collarRing, rowRing]
-
-private theorem gapRing_disjoint_collarRing (P : Ports r c) (j : Fin c) (s : Occ P j) :
-    Disjoint (Set.range (gapRing P j s)) (Set.range (collarRing P j s)) := by
-  rw [Set.disjoint_left]
-  rintro _ ⟨x, rfl⟩ ⟨y, hy⟩
-  exact gapRing_ne_collarRing P j s x j s y hy.symm
-
-private theorem collarRing_disjoint_rowRing (P : Ports r c) (j : Fin c) (s : Occ P j)
-    (i : Fin r) : Disjoint (Set.range (collarRing P j s)) (Set.range (rowRing P i)) := by
-  rw [Set.disjoint_left]
-  rintro _ ⟨x, rfl⟩ ⟨y, hy⟩
-  exact collarRing_ne_rowRing P j s x i y hy.symm
 
 /-! ## Distinct edge labels -/
 
@@ -414,7 +385,7 @@ private theorem edge_card_and_sub (P : Ports r c) (e : Edge P) :
   rcases e with ⟨i, h⟩ | ⟨j, ⟨f, g⟩ | ⟨s, q, h⟩⟩ | h
   · exact ⟨rowEdge_card P i h, Or.inl ⟨i, h, rfl⟩⟩
   · fin_cases f
-    · refine ⟨Finset.card_pair ((rimVertex_injective P j).ne (cycNext_ne g).symm),
+    · refine ⟨Finset.card_pair ((rimVertex_injective P j).ne (cycNext_ne_aux g).symm),
         Or.inr ⟨Sum.inl ⟨j, Sum.inl g⟩, ?_⟩⟩
       simp [edge, tri]
     · refine ⟨Finset.card_pair (by simp [topPole, rimVertex]), Or.inr ?_⟩
@@ -438,14 +409,16 @@ private theorem edge_card_and_sub (P : Ports r c) (e : Edge P) :
         (rowRing P ((P.rows j).get s)) le_rfl (collarRing_injective P j s)
         (rowRing_injective P _) (collarRing_disjoint_rowRing P j s _) _).2 ⟨(x, h), rfl⟩
       exact ⟨hcard, Or.inr ⟨Sum.inl ⟨j, Sum.inr (Sum.inr (s, true, hh, t))⟩, hz⟩⟩
-  · refine ⟨Finset.card_pair ((padVertex_injective P).ne (cycNext_ne (n := 0) h).symm),
+  · refine ⟨Finset.card_pair ((padVertex_injective P).ne (cycNext_ne_aux (n := 0) h).symm),
       Or.inr ⟨Sum.inr (), ?_⟩⟩
     simp [edge, Finset.insert_subset_iff, padVertex_mem_tri]
 
-private theorem edge_card (P : Ports r c) (e : Edge P) : (edge P e).card = 2 :=
+/-- Each tagged edge has two vertices. -/
+theorem edge_card (P : Ports r c) (e : Edge P) : (edge P e).card = 2 :=
   (edge_card_and_sub P e).1
 
-private theorem edge_mem (P : Ports r c) (e : Edge P) : edge P e ∈ K P :=
+/-- Each tagged edge is a face of the port complex. -/
+theorem edge_mem (P : Ports r c) (e : Edge P) : edge P e ∈ K P :=
   (mem_iff_of_card_eq_two P (edge_card P e)).2 (edge_card_and_sub P e).2
 
 private theorem edge_surjective (P : Ports r c) {s : Finset (Fin (size P))} (hs : s ∈ K P)

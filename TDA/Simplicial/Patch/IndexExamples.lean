@@ -153,8 +153,8 @@ example (h : Fin 3) : tri twoPorts (innerSecond occ0 h) ≠ tri twoPorts (innerS
   (tri_injective twoPorts).ne (by simp [innerSecond, occ0, occ1])
 
 /-! The edge tags read back on concrete labels: the first strip of a port starts at the top
-pole, the private ring joins consecutive collar vertices, and the padding label `2` closes the
-padding cycle. -/
+pole, the private ring joins consecutive collar vertices, the second-strip radial and diagonal
+end at row vertices `h` and `cycNext h`, and the padding label `2` closes the padding cycle. -/
 
 private def onlyOcc : Occ onePort 0 := ⟨0, by simp [onePort]⟩
 
@@ -164,19 +164,34 @@ example : edge onePort (Sum.inr (Sum.inl ⟨0, Sum.inr (onlyOcc, 1, 0)⟩)) =
 example : edge onePort (Sum.inr (Sum.inl ⟨0, Sum.inr (onlyOcc, 0, 1)⟩)) =
     {collarRing onePort 0 onlyOcc 1, collarRing onePort 0 onlyOcc 2} := rfl
 
+example : edge onePort (Sum.inr (Sum.inl ⟨0, Sum.inr (onlyOcc, 3, 0)⟩)) =
+    {collarRing onePort 0 onlyOcc 0, rowRing onePort 0 0} := rfl
+
+example : edge onePort (Sum.inr (Sum.inl ⟨0, Sum.inr (onlyOcc, 4, 0)⟩)) =
+    {collarRing onePort 0 onlyOcc 0, rowRing onePort 0 1} := rfl
+
 example : (edge onePort (Sum.inr (Sum.inr 2))).image Fin.val = {14, 12} := by
   decide +kernel
 
-/-! A top spoke and the rim edge on the replaced top gap are faces, covered by the first strip. -/
+/-! The shell tags `1` and `2` are the top and bottom spokes. A top spoke and the rim edge on the
+replaced top gap are faces, covered by the first strip. -/
 
 private def oneRim0 : Rim onePort 0 := ⟨0, by omega⟩
+
+example : edge onePort (Sum.inr (Sum.inl ⟨0, Sum.inl (1, oneRim0)⟩)) =
+    {topPole onePort 0, rimVertex onePort 0 oneRim0} := rfl
+
+example : edge onePort (Sum.inr (Sum.inl ⟨0, Sum.inl (2, oneRim0)⟩)) =
+    {bottomPole onePort 0, rimVertex onePort 0 oneRim0} := rfl
 
 example : edge onePort (Sum.inr (Sum.inl ⟨0, Sum.inl (1, oneRim0)⟩)) ∈ K onePort := by
   rw [← edgeEquiv_val]
   exact (edgeEquiv onePort _).2.1
 
-example : edge onePort (Sum.inr (Sum.inl ⟨0, Sum.inl (0, oneRim0)⟩)) ∈ K onePort := by
-  rw [← edgeEquiv_val]
-  exact (edgeEquiv onePort _).2.1
+example : edge onePort (Sum.inr (Sum.inl ⟨0, Sum.inl (0, oneRim0)⟩)) ∈ K onePort :=
+  edge_mem onePort _
+
+example : (edge onePort (Sum.inr (Sum.inl ⟨0, Sum.inl (0, oneRim0)⟩))).card = 2 :=
+  edge_card onePort _
 
 end TDA.Simplicial.Patch.IndexExamples

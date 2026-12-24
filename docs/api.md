@@ -679,6 +679,11 @@ faces. `card_le_three_of_mem` bounds every face by three vertices. For `s.card =
 for `s.card = 3`, `mem_iff_of_card_eq_three` gives `s ∈ K P ↔ ∃ z, s = tri P z`.
 `rowEdge_subset_tri` places the row edge at `h` of the row of port `s` in the inner
 second-strip triangle with tag `(s, true, true, h)`.
+`gapRing_injective`, `collarRing_injective` and `rowRing_injective` make each of the rings
+`gapRing P j s`, `collarRing P j s` and `rowRing P i` injective on `Fin 3`;
+`gapRing_disjoint_collarRing` and `collarRing_disjoint_rowRing` show that the ranges of
+`gapRing P j s` and `collarRing P j s`, and of `collarRing P j s` and `rowRing P i`, are
+disjoint. These are the ring hypotheses of `stripTri_card` and the strip classification.
 
 ### Port complex face indices
 
@@ -693,6 +698,7 @@ ring edge `{b h, b (cycNext h)}` for `q = 0`, the first-strip radial `{a h, b h}
 `{a h, b (cycNext h)}` for `q = 1, 2`, and the second-strip radial `{b h, w h}` and diagonal
 `{b h, w (cycNext h)}` for `q = 3, 4`. `edge P` returns these vertex pairs.
 
+`edge_card` and `edge_mem` give two vertices per tagged edge and make each a face of `K P`.
 `edge_injective` and `tri_injective` show that distinct edge and triangle tags give distinct
 vertex sets. `edgeEquiv P : Edge P ≃ Face (K P) 1` and `triEquiv P : Tri P ≃ Face (K P) 2`
 enumerate the one- and two-dimensional faces, with forward equations `edgeEquiv_val` and
