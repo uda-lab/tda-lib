@@ -54,7 +54,8 @@ theorem simplicialHomologyMapOrderFreeCrossUniverse_id.{u,v}
   rw [h]
   exact (ModuleCat.uliftFunctor.{u, max u v} R).map_id _
 
-private def vertexMapCycle.{s,v} {V W : Type s}
+/-- The cycle whose chain is the vertex-chain image of the chain of a cycle. -/
+def vertexMapCycle.{s,v} {V W : Type s}
     {K : PreAbstractSimplicialComplex V} {L : PreAbstractSimplicialComplex W}
     [LinearOrder V] [LinearOrder W]
     (R : Type v) [Ring R] (n : ℕ) (f : VertexMap K L)
@@ -76,7 +77,19 @@ private def vertexMapCycle.{s,v} {V W : Type s}
       rw [simplicialCycles_succ R L n]
       exact LinearMap.mem_ker.mpr h
 
-/-- The cross-universe map sends every cycle class to the class of its vertex-chain image. -/
+/-- The chain of `vertexMapCycle` is the vertex-chain image of the chain of the cycle. -/
+@[simp]
+theorem vertexMapCycle_coe.{s,v} {V W : Type s}
+    {K : PreAbstractSimplicialComplex V} {L : PreAbstractSimplicialComplex W}
+    [LinearOrder V] [LinearOrder W]
+    (R : Type v) [Ring R] (n : ℕ) (f : VertexMap K L)
+    (z : simplicialCycles K R n) :
+    ((vertexMapCycle R n f z : simplicialCycles L R n) : Chain L R n) =
+      vertexChainMap R f n (z : Chain K R n) :=
+  rfl
+
+/-- After transport along the lift isomorphisms, the cross-universe map sends the class of a
+cycle of the lifted source complex to the class of its vertex-chain image. -/
 theorem simplicialHomologyMapOrderFreeCrossUniverse_apply_simplicialHomologyClass.{u,u',v}
     {V : Type u} {W : Type u'}
     {K : PreAbstractSimplicialComplex V} {L : PreAbstractSimplicialComplex W}

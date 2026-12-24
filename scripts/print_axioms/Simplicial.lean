@@ -734,6 +734,8 @@ import TDA
 #print axioms TDA.Simplicial.simplicialHomologyMapOrderFreeCrossUniverse_apply_simplicialHomologyClass
 #print axioms TDA.Simplicial.moduleCatULiftSwapIso
 #print axioms TDA.Simplicial.simplicialHomologyMapOrderFreeCrossUniverse_comp
+#print axioms TDA.Simplicial.vertexMapCycle
+#print axioms TDA.Simplicial.vertexMapCycle_coe
 #print axioms TDA.Simplicial.CrossUniverseExamples.hollowTriangle_crossUniverse_class_map_nonzero
 #print axioms TDA.Simplicial.CrossUniverseExamples.mergeTwo_crossUniverse_degreeOne_zero
 #print axioms TDA.Simplicial.CrossUniverseExamples.crossUniverse_comp_three_universes
