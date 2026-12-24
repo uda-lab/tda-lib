@@ -178,6 +178,15 @@ cross-version compatibility promise.
   `Fin (size P)`. `mat` stores occurrence counts modulo two;
   `mat_apply_eq_ite_of_nodup` and `mat_mulVec_eq_sum_occurrences` expose its entry and product
   formulas.
+
+- Cyclic strip triangulation: `TDA.Simplicial.Patch.stripTri` labels the two triangles at each
+  position between disjoint injective rings. `stripEdge` labels the four boundary, diagonal and
+  radial edge rows. `stripTri_card`, `stripTri_injective` and `cycPair_injective` classify the
+  triangles and cyclic boundary pairs; `stripEdge_injective` and `stripEdge_exhaustive` classify
+  the edges. `outerEdge_incident_iff`, `innerEdge_incident_iff`, `diagonal_incident_iff` and
+  `radial_incident_iff` give exact incidence, and `strip_connected` proves connectedness through
+  shared mixed edges.
+
 - Prescribed binary dot products for ordinary three-literal satisfiability:
   `InterleavingComplexity.Formula` and `Sat` describe signed occurrences and satisfaction;
   `OneTest` and `Feasible` describe matrix support and prescribed product entries over

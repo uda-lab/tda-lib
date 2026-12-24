@@ -751,6 +751,7 @@ import TDA
 #print axioms TDA.Simplicial.Patch.code_pad
 #print axioms TDA.Simplicial.Patch.mat_apply_eq_ite_of_nodup
 #print axioms TDA.Simplicial.Patch.mat_mulVec_eq_sum_occurrences
+
 -- Minimum support in a fixed binary homology class.
 #print axioms TDA.Simplicial.Localization.attainable_iff_quotient
 #print axioms TDA.Simplicial.Localization.attainable_iff_filling
@@ -770,3 +771,15 @@ import TDA
 #print axioms TDA.Simplicial.InternalLocalizationFixtures.empty_zero
 #print axioms TDA.Simplicial.InternalLocalizationFixtures.filled_skel
 #print axioms TDA.Simplicial.InternalLocalizationFixtures.unfilled_skel
+
+-- Cyclic strip triangulation and incidence classification.
+#print axioms TDA.Simplicial.Patch.stripTri_card
+#print axioms TDA.Simplicial.Patch.cycPair_injective
+#print axioms TDA.Simplicial.Patch.stripTri_injective
+#print axioms TDA.Simplicial.Patch.outerEdge_incident_iff
+#print axioms TDA.Simplicial.Patch.innerEdge_incident_iff
+#print axioms TDA.Simplicial.Patch.diagonal_incident_iff
+#print axioms TDA.Simplicial.Patch.radial_incident_iff
+#print axioms TDA.Simplicial.Patch.stripEdge_injective
+#print axioms TDA.Simplicial.Patch.stripEdge_exhaustive
+#print axioms TDA.Simplicial.Patch.strip_connected
