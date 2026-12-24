@@ -6254,6 +6254,27 @@ in `parallel_not_iso_single` and `parallel_not_reebAt_single` that the parallel-
 the single-arc diagram are neither isomorphic nor zero-radius interleaved. `parallelSwap_square`
 and `parallelSwap_ne_id` exhibit the nonidentity involution of the parallel arcs.
 
+### Subdivision of independently graded Reeb layers
+
+Import `TDA.Reeb.Complexity.Subdivision`. For rational grids `g : Grid n` and `t : Grid m`,
+`unionGrid g t` enumerates the sorted union with rational duplicates identified.
+`unionGrid_range` specifies its exact range, `unionGrid_extends_left` and
+`unionGrid_extends_right` give the two inclusions, and `unionGrid_length_le` bounds the
+number of levels by `n + m + 2`. For any `h : Extends g t`, `Extends.real` gives the
+inclusion of the real ranges.
+
+`splitLayers g t h L` copies old vertex blocks, inserts one vertex per old arc at each
+new interior level, and copies each arc occurrence across its refined gaps. The exterior
+blocks are empty. `splitLayers_verts_le` and `splitLayers_arcs_le` bound each output block
+by the original total vertex and arc count. `splitDataIso h L` compares the computed finite
+data with `RGraph.refineData h.real L.data`, and `splitIso h L` compares the computed and
+original realizations over the real line.
+
+For any common extending grid `u`, `splitIsoYes_iff` identifies `IsoYes` on the two
+subdivisions over `u` with slice isomorphism of the original realizations.
+`splitReebAt_iff` identifies `ReebAt` on those subdivisions at a supplied radius with
+existence of an interleaving of the original component cosheaves at that radius.
+
 ### Finite merge trees as set-valued functors
 
 `TDA.Reeb.Complexity.Merge n` stores the number of labels `size i` at each of the `n + 1`

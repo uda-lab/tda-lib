@@ -4137,6 +4137,19 @@ import TDA
 #print axioms TDA.Reeb.Complexity.Examples.parallel_not_iso_single
 #print axioms TDA.Reeb.Complexity.Examples.parallel_not_reebAt_single
 
+-- Subdivision of rational Reeb layers.
+#print axioms TDA.Reeb.Complexity.unionGrid_range
+#print axioms TDA.Reeb.Complexity.unionGrid_extends_left
+#print axioms TDA.Reeb.Complexity.unionGrid_extends_right
+#print axioms TDA.Reeb.Complexity.unionGrid_length_le
+#print axioms TDA.Reeb.Complexity.Extends.real
+#print axioms TDA.Reeb.Complexity.splitLayers_verts_le
+#print axioms TDA.Reeb.Complexity.splitLayers_arcs_le
+#print axioms TDA.Reeb.Complexity.splitDataIso
+#print axioms TDA.Reeb.Complexity.splitIso
+#print axioms TDA.Reeb.Complexity.splitIsoYes_iff
+#print axioms TDA.Reeb.Complexity.splitReebAt_iff
+
 -- Constructible heights on carriers in any universe.
 #print axioms TDA.Reeb.Interleaving.whiskerRight
 #print axioms TDA.Reeb.Interleaving.ofFullyFaithful

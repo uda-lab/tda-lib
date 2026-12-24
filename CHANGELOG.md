@@ -100,6 +100,17 @@ cross-version compatibility promise.
   `TDA.Reeb.Complexity.Examples.parallel_not_iso_single`, and
   `TDA.Reeb.Complexity.Examples.parallel_not_reebAt_single`.
 
+- Subdivision of independently graded Reeb layers: `Complexity.Extends` expresses inclusion
+  of rational levels, and `Extends.real` gives the corresponding real inclusion.
+  `unionGrid` computes the sorted union with exact rational equality. Its specifications are
+  `unionGrid_range`, `unionGrid_extends_left`, `unionGrid_extends_right`, and
+  `unionGrid_length_le`. `splitLayers` copies label blocks and preserves arc occurrences.
+  `splitLayers_verts_le` and `splitLayers_arcs_le` bound each new block by the original total
+  token count. `splitDataIso` identifies the output with geometric refinement data, and
+  `splitIso` gives the isomorphism of realizations over the real line.
+  `splitIsoYes_iff` and `splitReebAt_iff` transport the two decision predicates between
+  subdivisions on a common extending grid and the original realizations or cosheaves.
+
 - Pair counts of acyclic matchings on finite complexes: `TDA.Persistence.Morse.Optimal` defines
   `FaceOf`, `Rel`, `pairs`, `lowerCount`, `missed` and `reaches`, with `pairs_eq_lowerCount`,
   `lowerCount_one_add_missed`, `lowerCount_zero_add_one_le` and `critical_add_two_mul_pairs`.
