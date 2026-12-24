@@ -100,8 +100,9 @@ the natural order of `Fin 3` and the reversed order `fin3Reversed` over `ZMod 2`
 (`hollowReal_dgm_congr_reversed_zmod2`, `hollowReal_dgm_congr_reversed_zmod3`), computes the
 reversed-order diagrams `{(1, ⊤)}` over both fields (`hollowReal_dgm_reversed_one` and
 `hollowReal_dgm_reversed_one_zmod3`) and the order-free log-scale diagram `{(0, ⊤)}`
-(`hollowReal_logDgmOrderFree_one`). The order-free log-scale diagram of a finite complex without
-faces has no points in every degree (`logDgmOrderFree_points_eq_zero_of_isEmpty`).
+(`hollowReal_logDgmOrderFree_one`). For a field in the vertex universe, the order-free log-scale
+diagram of a finite complex without faces has no points in every degree
+(`logDgmOrderFree_points_eq_zero_of_isEmpty`).
 
 ### Universe descent of pointwise finite-dimensional persistence modules
 
