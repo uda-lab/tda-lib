@@ -138,6 +138,13 @@ cross-version compatibility promise.
   `Fin (size P)`. `mat` stores occurrence counts modulo two;
   `mat_apply_eq_ite_of_nodup` and `mat_mulVec_eq_sum_occurrences` expose its entry and product
   formulas.
+- Prescribed binary dot products for ordinary three-literal satisfiability:
+  `InterleavingComplexity.Formula` and `Sat` describe signed occurrences and satisfaction;
+  `OneTest` and `Feasible` describe matrix support and prescribed product entries over
+  `F = ZMod 2`. The executable `tests` builds the masks, and `tests_iff` proves feasibility
+  is equivalent to satisfiability, including empty formulas, repeated literals and unused
+  variables.
+
 - Finite interleaving certificates: in `TDA.Persistence.InterleavingComplexity`, `Cert X Y`
   holds six F₂ matrices between validated presentations, with relation matrix `D X` the
   transpose of the stored coefficients. `ValidAt ε X Y w` combines the support masks `fits` at
@@ -166,6 +173,12 @@ cross-version compatibility promise.
   `liftTarget_D`, `lift_late_relation_rejected`, `lift_timely_relation_accepted`,
   `lift_timely_descends`, `identity_at_zero`, `glued_mulVec`, `unitFirst_respects`,
   `unit_columns_same_map` and `empty_descends`.
+- Certificates versus interleavings: `TDA.Persistence.InterleavingComplexity.Equivalence` proves
+  `cert_iff`, a certificate valid at `ε` exists exactly when the presented modules are
+  `ε`-interleaved, with `composite_iff` and `translation_translation`. Public examples are
+  `empty_interleaved`, `first_equation_passes`, `second_equation_fails`,
+  `free_ranks_no_certificate`, `free_ranks_not_interleaved`, `twoRows_D_mul`, `twoRows_validAt`,
+  `twoRows_interleaved` and `twoRows_late_no_certificate`.
 - Rectangular inverse completion: `TDA.Persistence.InterleavingComplexity.complete_corner`
   extends F₂ matrices `L` and `R` with `L * R = 1` to mutually inverse square matrices
   `A` and `B`, preserving `L` as the first rows of `A` and `R` as the first columns of `B`.

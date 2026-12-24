@@ -2685,6 +2685,20 @@ shows that `validate` rejects the same row born at `(-1,-1)`, and `asymRaw_two_a
 returns the fixture born at `(2,2)`. `empty_validAt` covers two empty presentations at every
 shift and `single_validAt` a one-occurrence self-certificate at shift `0`.
 
+### Prescribed binary dot products for three-literal clauses
+
+Import `TDA.Persistence.InterleavingComplexity.OneTest`. A `Formula n m` lists three signed
+literal occurrences per clause over `n` variables. A literal is a variable and the Boolean
+value that makes it true. `Sat φ` requires at least one true occurrence in each clause.
+`OneTest a d b` records the support masks `allowA` and `allowB` and the required product
+entries `must`. `Feasible T` asks for an `a × d` matrix and a `d × b` matrix over `F = ZMod 2`
+with zeros outside the support masks and product one at each required entry.
+
+`tests φ` constructs a `OneTest (n + 2) (2 * n + 1) (1 + 3 * n + m)` with one row per variable
+and two additional rows for the assignment and guard. Each clause uses the union of its
+literal coordinates as its support. `tests_iff φ` states `Feasible (tests φ) ↔ Sat φ` for all
+`n` and `m`, including empty formulas, repeated literals and unused variables.
+
 ### Fibers of validated presentations as supported columns
 
 Import `TDA.Persistence.InterleavingComplexity.Fiber`. For a validated presentation `X`,
@@ -2745,6 +2759,29 @@ unit columns into two generators glued by two repeated rows (`glued`, whose matr
 `glued_mulVec`) represent the same nonzero morphism, so lifts are not unique; the first column
 respects the shift by `unitFirst_respects`, and `empty_descends` covers the presentations
 without generators or relations at every shift.
+
+### Finite certificates and coordinate interleavings
+
+Import `TDA.Persistence.InterleavingComplexity.Equivalence`. For every `ε : ℝ≥0` and validated
+presentations `X Y`, `cert_iff ε X Y` states
+`(∃ w : Cert X Y, ValidAt ε X Y w) ↔
+Nonempty (CoordinateInterleaving ε X.presentedModule Y.presentedModule)`.
+`composite_iff` is the one-sided step: for `f` represented by `A` and `g` represented by `B`,
+`f.app p ≫ g.app (translation ε p)` equals the structure map to the twice-translated grade at
+every `p` exactly when `B * A + 1 = D X * H` for some `H` with `fits (ε + ε) (gen X) (rel X) H`.
+`translation_translation` identifies `translation ε (translation ε p)` with
+`translation (ε + ε) p`.
+
+The fixtures in `TDA.Persistence.InterleavingComplexity.EquivalenceExamples` check that the
+empty presentations are interleaved at every shift (`empty_interleaved`). At shift `0`, for the
+free modules of ranks `1` and `2` born at `(0,0)` with the inclusion and the projection, the first
+composite equation holds (`first_equation_passes`) and the second fails
+(`second_equation_fails`); no certificate exists (`free_ranks_no_certificate`), so the modules
+are not `0`-interleaved (`free_ranks_not_interleaved`). At shift `1`, one generator born at
+`(0,0)` with two identical unit rows born at `(2,2)` has a valid certificate against the empty
+presentation (`twoRows_validAt`, `twoRows_interleaved`), and with both rows born at `(2,3)` no
+certificate is valid (`twoRows_late_no_certificate`); `twoRows_D_mul` evaluates its relation
+matrix on a column.
 
 ### Rectangular inverse completion
 

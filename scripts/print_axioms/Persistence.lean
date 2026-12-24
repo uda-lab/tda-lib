@@ -10769,6 +10769,18 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.InterleavingComplexity.Examples.unitFirst_respects
 #print axioms TDA.Persistence.InterleavingComplexity.Examples.unit_columns_same_map
 #print axioms TDA.Persistence.InterleavingComplexity.Examples.empty_descends
+#print axioms TDA.Persistence.InterleavingComplexity.translation_translation
+#print axioms TDA.Persistence.InterleavingComplexity.composite_iff
+#print axioms TDA.Persistence.InterleavingComplexity.cert_iff
+#print axioms TDA.Persistence.InterleavingComplexity.Examples.empty_interleaved
+#print axioms TDA.Persistence.InterleavingComplexity.Examples.first_equation_passes
+#print axioms TDA.Persistence.InterleavingComplexity.Examples.second_equation_fails
+#print axioms TDA.Persistence.InterleavingComplexity.Examples.free_ranks_no_certificate
+#print axioms TDA.Persistence.InterleavingComplexity.Examples.free_ranks_not_interleaved
+#print axioms TDA.Persistence.InterleavingComplexity.Examples.twoRows_D_mul
+#print axioms TDA.Persistence.InterleavingComplexity.Examples.twoRows_validAt
+#print axioms TDA.Persistence.InterleavingComplexity.Examples.twoRows_interleaved
+#print axioms TDA.Persistence.InterleavingComplexity.Examples.twoRows_late_no_certificate
 
 -- Pair counts of acyclic matchings on finite complexes.
 #print axioms TDA.Persistence.Morse.Optimal.pairs_eq_lowerCount
@@ -10861,3 +10873,4 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.UniverseDescentExamples.liftedBar_descend_finrank_zero
 
 #print axioms TDA.Persistence.InterleavingComplexity.complete_corner
+#print axioms TDA.Persistence.InterleavingComplexity.tests_iff
