@@ -263,6 +263,11 @@ cross-version compatibility promise.
 - Rectangular inverse completion: `TDA.Persistence.InterleavingComplexity.complete_corner`
   extends F₂ matrices `L` and `R` with `L * R = 1` to mutually inverse square matrices
   `A` and `B`, preserving `L` as the first rows of `A` and `R` as the first columns of `B`.
+- `TDA.Persistence.InterleavingComplexity.Mask` and `InverseOK` encode two-sided zero-pattern
+  inverse problems over `F = ZMod 2`. `dim`, executable `corner`, and `corner_iff` embed partial
+  binary dot-product tests and characterize feasibility. `CornerExamples` checks zero-size,
+  required and free cells, a feasible 2×2 partial product, repeated entries, and a two-sided
+  slack regression.
 - Minimum support in a fixed binary homology class: `TDA.Simplicial.Localization` defines
   `EdgeOf`, `Chain1`, `Cycle1`, the weighted support `cost` and the closed-threshold predicate
   `attainable` over `ZMod 2` on a `FiniteComplex`, with `attainable_iff_quotient`,
