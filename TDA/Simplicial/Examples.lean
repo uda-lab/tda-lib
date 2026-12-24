@@ -14,6 +14,9 @@ import TDA.Simplicial.CollapseCertificateExamples
 import TDA.Simplicial.SimplexAttachmentClientExamples
 import TDA.Simplicial.VertexMapClientExamples
 import TDA.Simplicial.HomologyOrderFreeClientExamples
+import TDA.Simplicial.HomologyOrderFreeCrossUniverseEmptyExamples
+import TDA.Simplicial.HomologyOrderFreeCrossUniverseCompositionExamples
+import TDA.Simplicial.HomologyOrderFreeCrossUniverseTriangleExamples
 import TDA.Simplicial.GraphKruskalExamples
 import TDA.Simplicial.GraphComponentCountExamples
 import TDA.Simplicial.GraphUniformExpectationExamples

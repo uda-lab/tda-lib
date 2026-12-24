@@ -21,7 +21,8 @@ open CategoryTheory
 
 noncomputable section
 
-private noncomputable def homologyFunctorMapIso
+/-- A functor preserving homology commutes with homology of chain complexes. -/
+noncomputable def homologyFunctorMapIso
     {C D : Type*} [Category C] [Category D]
     [Limits.HasZeroMorphisms C] [Limits.HasZeroMorphisms D]
     [CategoryWithHomology C] [CategoryWithHomology D]
@@ -193,7 +194,9 @@ private noncomputable def chainULiftMappedComponentIso {V : Type u} [LinearOrder
       exact e.apply_symm_apply c
   }
 
-private noncomputable def chainULiftMappedComplexIso {V : Type u} [LinearOrder V]
+/-- The carrier lift of the ordered chain complex is isomorphic to the chain complex
+on the lifted vertices with their inherited order. -/
+noncomputable def chainULiftMappedComplexIso {V : Type u} [LinearOrder V]
     (K : PreAbstractSimplicialComplex V) (k : Type v) [Ring k] :
     ((ModuleCat.uliftFunctor.{r, max u v} k).mapHomologicalComplex (ComplexShape.down ℕ)).obj
         (simplicialChainComplex K k) ≅
@@ -213,6 +216,18 @@ private noncomputable def chainULiftMappedComplexIso {V : Type u} [LinearOrder V
       (chainULiftEquiv.{u, v, r} K k j) (boundary K k j c.down)
     exact congrArg (fun f => f c.down)
       (chainULiftEquiv_boundary.{u, v, r} K k j).symm)
+
+/-- The chain lift sends each face generator to the generator of its vertex image. -/
+theorem chainULiftMappedComplexIso_hom_f_single
+    {V : Type u} [LinearOrder V] (K : PreAbstractSimplicialComplex V)
+    (k : Type v) [Ring k] (n : ℕ) (s : Face K n) :
+    ∃ t : Face (simplicialComplexULift.{u, r} K) n,
+      t.1 = s.1.image (ULift.up : V → ULift.{r} V) ∧
+      ∀ a : k, ((chainULiftMappedComplexIso.{u, v, r} K k).hom.f n).hom
+          (ULift.up (Finsupp.single s a)) = Finsupp.single t a := by
+  refine ⟨faceULiftMap.{u, r} K n s, rfl, ?_⟩
+  intro a
+  exact chainULiftEquiv_single K k n s a
 
 /-- The order-free homology of a vertex lift, with the source homology carrier lifted to the
 same universe as the lifted vertices. -/

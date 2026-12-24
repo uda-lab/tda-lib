@@ -724,6 +724,23 @@ import TDA
 #print axioms TDA.Simplicial.simplicialComplexULift_mono
 #print axioms TDA.Simplicial.simplicialHomologyOrderFreeULiftIso
 #print axioms TDA.Simplicial.simplicialHomologyOrderFreeULiftIso_naturality
+#print axioms TDA.Simplicial.VertexMap.uliftTo
+#print axioms TDA.Simplicial.VertexMap.ulift
+#print axioms TDA.Simplicial.simplicialHomologyOrderFreeULiftIso_naturality_vertexMap
+#print axioms TDA.Simplicial.simplicialHomologyOrderFreeULiftIso_chain_classes
+#print axioms TDA.Simplicial.simplicialHomologyMapOrderFreeCrossUniverse
+#print axioms TDA.Simplicial.simplicialHomologyMapOrderFreeCrossUniverse_eq_of_sameUniverse
+#print axioms TDA.Simplicial.simplicialHomologyMapOrderFreeCrossUniverse_id
+#print axioms TDA.Simplicial.simplicialHomologyMapOrderFreeCrossUniverse_apply_simplicialHomologyClass
+#print axioms TDA.Simplicial.moduleCatULiftSwapIso
+#print axioms TDA.Simplicial.simplicialHomologyMapOrderFreeCrossUniverse_comp
+#print axioms TDA.Simplicial.CrossUniverseExamples.hollowTriangle_crossUniverse_class_map_nonzero
+#print axioms TDA.Simplicial.CrossUniverseExamples.mergeTwo_crossUniverse_degreeOne_zero
+#print axioms TDA.Simplicial.CrossUniverseExamples.crossUniverse_comp_three_universes
+#print axioms TDA.Simplicial.CrossUniverseExamples.emptyComplex_crossUniverse_map_eq_zero
+#print axioms TDA.Simplicial.homologyFunctorMapIso
+#print axioms TDA.Simplicial.chainULiftMappedComplexIso
+#print axioms TDA.Simplicial.chainULiftMappedComplexIso_hom_f_single
 
 -- Sparse patch coordinates and occurrence-count matrix interfaces (Issue #1651).
 #print axioms TDA.Simplicial.Patch.code_injective

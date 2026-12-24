@@ -317,6 +317,22 @@ cross-version compatibility promise.
   and on the three points `triPts` of `ℝ × ℝ` (`TriPt`, `triSeed`)
   `triPt_sparseRipsLogDistanceOrderFree_le` and
   `triPt_sparseLogDiagramOrderFree_bottleneck_le`.
+- Cross-universe order-free simplicial homology maps (#1633): `VertexMap.uliftTo` and
+  `VertexMap.ulift` lift vertex maps. `simplicialHomologyMapOrderFreeCrossUniverse` uses
+  `chainULiftMappedComplexIso` and `homologyFunctorMapIso` through the ULift comparison.
+  `chainULiftMappedComplexIso_hom_f_single` gives the chain comparison on face generators.
+  `simplicialHomologyOrderFreeULiftIso_naturality_vertexMap` proves naturality and
+  `simplicialHomologyOrderFreeULiftIso_chain_classes` gives its cycle representative.
+  The induced map preserves identities (`simplicialHomologyMapOrderFreeCrossUniverse_id`)
+  and agrees with the single-universe map
+  (`simplicialHomologyMapOrderFreeCrossUniverse_eq_of_sameUniverse`).
+  `simplicialHomologyMapOrderFreeCrossUniverse_comp` composes maps across three vertex
+  universes using `moduleCatULiftSwapIso`, and
+  `simplicialHomologyMapOrderFreeCrossUniverse_apply_simplicialHomologyClass` identifies the
+  class image. Fixtures cover the hollow triangle over `ZMod 3`
+  (`hollowTriangle_crossUniverse_class_map_nonzero`), a vertex merge
+  (`mergeTwo_crossUniverse_degreeOne_zero`), composition (`crossUniverse_comp_three_universes`),
+  and the empty complex (`emptyComplex_crossUniverse_map_eq_zero`).
 - Universe descent of pointwise finite-dimensional persistence modules (#1634):
   `PModule.descend` moves a module over `k : Type u` with finite-dimensional stages to carriers
   in `Type u` along the coordinate equivalences `PModule.descendEquiv`, with `descend_obj`,
