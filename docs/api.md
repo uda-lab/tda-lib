@@ -6416,6 +6416,40 @@ inclusions. On rational grids,
 comparisons. `roundCell_spec` identifies its view with the envelope of the thickened
 source interval, including at radius zero.
 
+### Common-grid wire for Reeb and merge problems
+
+Import `TDA.Reeb.Complexity.Wire`. An `IsoCode` holds a raw list of heights and two
+diagrams. The reader requires a nonempty strictly increasing common height list.
+A `FractionCode` stores a negative flag, a numerator magnitude and a denominator. The reader accepts unreduced fractions with positive
+denominators, rejects negative zero, and compares adjacent heights by signed cross products.
+In each `DiagramCode`, false markers give the vertex count at each level and zero-based
+endpoint pairs give the arcs in each gap. Repeated endpoint pairs specify separate arcs.
+A `DecisionCode` prepends a nonnegative rational radius to the pair.
+
+`readPair` returns the grid and the two validated layer diagrams. `readR` also returns
+the radius. `readM` requires both diagrams to have a single last-level vertex and each
+gap's left endpoints to list the lower vertices in order. The right endpoints give the
+merge steps. `validMerge_eq_isSome` relates the executable `validMerge` bit to success of
+`readM`, and `readR_of_readM` recovers the underlying layers at the same radius.
+
+The sets `isoProblem`, `reebProblem` and `mergeProblem` require successful parsing and,
+respectively, `IsoYes`, `ReebAt` at the specified radius and `TreeAt` at that radius with
+the strict cut. Their membership lemmas are `mem_isoProblem_iff`, `mem_reebProblem_iff`
+and `mem_mergeProblem_iff`. The writers `writePair` and `writeDecision` preserve the grid
+and incidence order and encode rationals canonically. The lemmas `readPair_writePair`,
+`readR_writeDecision` and `readM_writeDecision` recover the written pair or decision data.
+For each successful decode, `readPair_counts`, `readR_counts` and `readM_counts` identify
+the level, vertex and arc totals with the corresponding raw list lengths or sums of those
+lengths.
+
+The component APIs are `WireFraction.write`, `readGrid` and `readRadius`, with
+`WireFraction.readGrid_write` and `readRadius_write`, and `WireDiagram.read`, `write` and
+`asMerge`. `WireDiagram.read_write` and `read_counts` give the diagram round trip and exact
+counts. `WireDiagram.layers_of_asMerge` recovers the layer diagram after successful merge
+validation, and `WireDiagram.asMerge_layers` recovers a merge tree from its layer diagram.
+
+### Geometric smoothing and distance formulas
+
 For every finite real graph `A` and every radius `ε ≥ 0`,
 `RGraph.bijective_cosheafFunctor_map_geometricSmoothingUnit_app_top` gives a bijection on the
 component values over the whole real line induced by the geometric smoothing unit of `A`.

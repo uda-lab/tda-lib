@@ -75,6 +75,17 @@ cross-version compatibility promise.
   radius conversion satisfies `eps_doubleRadius`, and `roundCell_spec` identifies
   rational cell rounding with the envelope of the thickened real interval.
 
+- Common-grid Reeb and merge input in `TDA.Reeb.Complexity.Wire` adds `FractionCode`,
+  `DiagramCode`, `IsoCode`, `DecisionCode`, the readers `readPair`, `readR` and `readM`,
+  and the writers `writePair` and `writeDecision`. Membership in `isoProblem`, `reebProblem`
+  and `mergeProblem` is characterized by `mem_isoProblem_iff`, `mem_reebProblem_iff`
+  and `mem_mergeProblem_iff`. The round trips are `readPair_writePair`, `readR_writeDecision`
+  and `readM_writeDecision`. `validMerge_eq_isSome` certifies the merge syntax bit `validMerge`,
+  and `readR_of_readM` recovers the same decoded layers and radius. The exact input counts are
+  `readPair_counts`, `readR_counts` and `readM_counts`. Component results are
+  `WireFraction.readGrid_write`, `WireFraction.readRadius_write`, `WireDiagram.read_write`,
+  `WireDiagram.read_counts`, `WireDiagram.layers_of_asMerge` and `WireDiagram.asMerge_layers`.
+
 - Rooted complexes and lifted peeling orders: `TDA.Persistence.Morse.Optimal.rooted` adds a
   root, all singletons and a spoke from each old label to a relabelled `FiniteComplex`, with
   `mem_rooted_faces`, `rootedTriEquiv`, `rootedTriEquiv_apply_val`, `subset_rootedTriEquiv_iff`,
