@@ -59,6 +59,7 @@ import TDA.Persistence.InterleavingComplexity.Certificate
 import TDA.Persistence.InterleavingComplexity.OneTest
 import TDA.Persistence.InterleavingComplexity.Fiber
 import TDA.Persistence.InterleavingComplexity.MapLift
+import TDA.Persistence.InterleavingComplexity.Equivalence
 import TDA.Persistence.RationalPresentationPermutation
 import TDA.Persistence.MatrixPresentationLabelRegrade
 import TDA.Persistence.MatrixPresentationBarcode

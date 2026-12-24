@@ -2703,6 +2703,29 @@ unit columns into two generators glued by two repeated rows (`glued`, whose matr
 respects the shift by `unitFirst_respects`, and `empty_descends` covers the presentations
 without generators or relations at every shift.
 
+### Finite certificates and coordinate interleavings
+
+Import `TDA.Persistence.InterleavingComplexity.Equivalence`. For every `ε : ℝ≥0` and validated
+presentations `X Y`, `cert_iff ε X Y` states
+`(∃ w : Cert X Y, ValidAt ε X Y w) ↔
+Nonempty (CoordinateInterleaving ε X.presentedModule Y.presentedModule)`.
+`composite_iff` is the one-sided step: for `f` represented by `A` and `g` represented by `B`,
+`f.app p ≫ g.app (translation ε p)` equals the structure map to the twice-translated grade at
+every `p` exactly when `B * A + 1 = D X * H` for some `H` with `fits (ε + ε) (gen X) (rel X) H`.
+`translation_translation` identifies `translation ε (translation ε p)` with
+`translation (ε + ε) p`.
+
+The fixtures in `TDA.Persistence.InterleavingComplexity.EquivalenceExamples` check that the
+empty presentations are interleaved at every shift (`empty_interleaved`). At shift `0`, for the
+free modules of ranks `1` and `2` born at `(0,0)` with the inclusion and the projection, the first
+composite equation holds (`first_equation_passes`) and the second fails
+(`second_equation_fails`); no certificate exists (`free_ranks_no_certificate`), so the modules
+are not `0`-interleaved (`free_ranks_not_interleaved`). At shift `1`, one generator born at
+`(0,0)` with two identical unit rows born at `(2,2)` has a valid certificate against the empty
+presentation (`twoRows_validAt`, `twoRows_interleaved`), and with both rows born at `(2,3)` no
+certificate is valid (`twoRows_late_no_certificate`); `twoRows_D_mul` evaluates its relation
+matrix on a column.
+
 ### Rectangular inverse completion
 
 Import `TDA.Persistence.InterleavingComplexity.Completion`. Given

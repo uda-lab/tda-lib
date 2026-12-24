@@ -292,6 +292,7 @@ import TDA.Persistence.InterleavingComplexity.CertificateExamples
 import TDA.Persistence.InterleavingComplexity.OneTestExamples
 import TDA.Persistence.InterleavingComplexity.FiberExamples
 import TDA.Persistence.InterleavingComplexity.MapLiftExamples
+import TDA.Persistence.InterleavingComplexity.EquivalenceExamples
 import TDA.Persistence.MatrixPresentationSliceTemplateExamples
 import TDA.Persistence.MatrixPresentationSliceTemplateTokenExamples
 import TDA.Persistence.MatrixPresentationSliceEssentialExamples
