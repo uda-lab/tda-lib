@@ -157,7 +157,7 @@ theorem reversal_flag_swap :
 theorem reversal_left_comm_zero :
     (flags edge12).left 0 (reversalHom.e 0 (flagIndex edge01 ⟨0, by decide⟩ 0)) =
       reversalHom.v 0 ((flags edge01).left 0 (flagIndex edge01 ⟨0, by decide⟩ 0)) :=
-  reversalHom.left_comm 0 (flagIndex edge01 ⟨0, by decide⟩ 0)
+  by simpa using reversalHom.left_comm 0 (flagIndex edge01 ⟨0, by decide⟩ 0)
 
 /-- The induced reversal map commutes with the right endpoint of flag zero. -/
 theorem reversal_right_comm_zero :
@@ -169,7 +169,7 @@ theorem reversal_right_comm_zero :
 theorem reversal_left_comm_one :
     (flags edge12).left 0 (reversalHom.e 0 (flagIndex edge01 ⟨0, by decide⟩ 1)) =
       reversalHom.v 0 ((flags edge01).left 0 (flagIndex edge01 ⟨0, by decide⟩ 1)) :=
-  reversalHom.left_comm 0 (flagIndex edge01 ⟨0, by decide⟩ 1)
+  by simpa using reversalHom.left_comm 0 (flagIndex edge01 ⟨0, by decide⟩ 1)
 
 /-- The induced reversal map commutes with the right endpoint of flag one. -/
 theorem reversal_right_comm_one :
