@@ -108,10 +108,7 @@ private def vertexLiftFlatten.{u,a,b} {V : Type u}
     rcases hs₁ with ⟨t, ht, ht₁⟩
     refine ⟨t, ht, ?_⟩
     rw [← hs₂, ← ht₁]
-    simp only [Finset.image_image]
-    congr 1
-    funext x
-    rfl
+    simp only [Finset.image_image] <;> rfl
 
 private theorem liftTuple_mem.{u,a} {V : Type u} [DecidableEq V]
     [DecidableEq (ULift.{a} V)] {K : PreAbstractSimplicialComplex V}
@@ -278,7 +275,8 @@ private theorem moduleCatULiftSwapIso_homologyOrderFreeULiftIsoIterated.{u,v,a,b
         (homologyOrderFreeULiftIsoIterated.{u,v,b,a} K R n).hom =
       (homologyOrderFreeULiftIsoIterated.{u,v,a,b} K R n).hom := by
   simp only [homologyOrderFreeULiftIsoIterated, Iso.trans_hom, Category.assoc]
-  rw [moduleCatULiftSwapIso_flatten]
+  rw [reassoc_of% moduleCatULiftSwapIso_flatten R
+    (simplicialHomologyOrderFree K R n)]
 
 /-- Cross-universe homology maps compose after swapping the two module carrier lifts in the
 middle. -/
