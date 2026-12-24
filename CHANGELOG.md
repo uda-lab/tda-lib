@@ -64,6 +64,15 @@ cross-version compatibility promise.
   `earlyAtoms_map`, `earlyGroups_map_earlyAtoms`, `earlyGroups_map`, `lateAtoms_map`,
   `lateGroups_map_lateAtoms`, `lateGroups_map`, `empty_map`, and `root_map`.
 
+- Strict bucket interleavings: `earlyEval` and `lateEval` evaluate atom positions at positive
+  times, with cases `earlyEval_atoms`, `earlyEval_groups`, `earlyEval_root`, `lateEval_atoms`,
+  `lateEval_groups`, and `lateEval_root`. Structure maps preserve the evaluations
+  (`earlyEval_map`, `lateEval_map`), which are surjective for `Filled` buckets
+  (`earlyEval_surjective`, `lateEval_surjective`). The witness `ofFits` uses a commuting atom
+  bijection and group function, with component formulas `ofFits_toFun` and `ofFits_invFun`.
+  For filled buckets, `treeAt_of_fits` gives a strict radius-one interleaving from `Fits`,
+  and `bucket_iff` gives the equivalence.
+
 - Rooted complexes and lifted peeling orders: `TDA.Persistence.Morse.Optimal.rooted` adds a
   root, all singletons and a spoke from each old label to a relabelled `FiniteComplex`, with
   `mem_rooted_faces`, `rootedTriEquiv`, `rootedTriEquiv_apply_val`, `subset_rootedTriEquiv_iff`,

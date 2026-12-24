@@ -6312,6 +6312,24 @@ The `BucketsExamples` fixtures check the strict endpoint and identity-hop formul
 apply the theorem to three obstructions, and apply it to a radius-one witness for empty
 bucket data.
 
+Import `TDA.Reeb.Complexity.BucketMaps` for the converse on `Filled` bucket data, where each
+bucket has a positive atom count and every group position has an atom. At positive times,
+`earlyEval` and `lateEval` send each atom to its label. The formulas `earlyEval_atoms`,
+`earlyEval_groups`, `earlyEval_root`, `lateEval_atoms`, `lateEval_groups`, and `lateEval_root`
+give the atom, group, and root labels in the respective time regions. The structure-map
+equations are `earlyEval_map` and `lateEval_map`. For filled bucket data the evaluations are
+surjective by `earlyEval_surjective` and `lateEval_surjective`.
+
+Given two filled buckets and a bijection `p` and group function satisfying the square of
+`Fits A B`, `ofFits` gives a radius-one interleaving of the strict trees of `early A` and
+`late B` on `levels0345`. On positive-time atom evaluations, the components send the labels
+of atoms to the labels of `p i` or `p.symm j` one unit later, by `ofFits_toFun` and
+`ofFits_invFun`. For two filled buckets, `treeAt_of_fits` derives
+`TreeAt levels0345 (early A) (late B) .strict 1` from `Fits A B` and `bucket_iff` gives
+the equivalence. The `BucketMapsExamples` fixtures check fitting and nonfitting four-atom
+assignments, empty sources at time 0, the group map at time 7/2, both roundtrips at times
+3 and 4, and both shifts from groups to the root at time 5.
+
 For every finite real graph `A` and every radius `ε ≥ 0`,
 `RGraph.bijective_cosheafFunctor_map_geometricSmoothingUnit_app_top` gives a bijection on the
 component values over the whole real line induced by the geometric smoothing unit of `A`.

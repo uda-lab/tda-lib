@@ -4249,3 +4249,17 @@ import TDA
 #print axioms TDA.Reeb.Complexity.root_map
 #print axioms TDA.Reeb.Complexity.fits_of_treeAt
 #print axioms TDA.Reeb.Complexity.empty_map
+#print axioms TDA.Reeb.Complexity.earlyEval_atoms
+#print axioms TDA.Reeb.Complexity.earlyEval_groups
+#print axioms TDA.Reeb.Complexity.earlyEval_root
+#print axioms TDA.Reeb.Complexity.lateEval_atoms
+#print axioms TDA.Reeb.Complexity.lateEval_groups
+#print axioms TDA.Reeb.Complexity.lateEval_root
+#print axioms TDA.Reeb.Complexity.earlyEval_map
+#print axioms TDA.Reeb.Complexity.lateEval_map
+#print axioms TDA.Reeb.Complexity.earlyEval_surjective
+#print axioms TDA.Reeb.Complexity.lateEval_surjective
+#print axioms TDA.Reeb.Complexity.ofFits_toFun
+#print axioms TDA.Reeb.Complexity.ofFits_invFun
+#print axioms TDA.Reeb.Complexity.treeAt_of_fits
+#print axioms TDA.Reeb.Complexity.bucket_iff
