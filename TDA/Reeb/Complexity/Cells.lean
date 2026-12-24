@@ -87,6 +87,7 @@ private theorem thicken_cell_bounds (t : Grid m) (r : Radius)
         rw [cellEndpoint_zero, cellEndpoint_level, ofEReal_bot_coe, thicken_iio]
         simp only [heightAt_zero, heightAt_level, Option.map_none, Option.map_some,
           lowerReal, upperReal, Rat.cast_add, ofEReal_bot_coe]
+        rfl
   | succ a =>
     cases b using Fin.cases with
     | zero => exact (not_lt_of_ge (Fin.zero_le _) hab).elim
@@ -101,6 +102,7 @@ private theorem thicken_cell_bounds (t : Grid m) (r : Radius)
           rw [cellEndpoint_level, cellEndpoint_last, ofEReal_coe_top, thicken_ioi]
           simp only [heightAt_level, Fin.succ_last, heightAt_last, Option.map_some,
             Option.map_none, lowerReal, upperReal, Rat.cast_sub, ofEReal_coe_top]
+          rfl
         | cast j =>
           have hij : t.real.value i < t.real.value j :=
             t.real.strictMono (by
@@ -108,6 +110,7 @@ private theorem thicken_cell_bounds (t : Grid m) (r : Radius)
           rw [cellEndpoint_level, cellEndpoint_level, ofEReal_coe_coe, thicken_ioo hij]
           simp only [heightAt_level, Option.map_some, lowerReal, upperReal,
             Rat.cast_sub, Rat.cast_add, ofEReal_coe_coe]
+          rfl
 
 private theorem below_ofEReal {a b : EReal} (hab : a < b) (v : ℝ) :
     (∀ x ∈ ofEReal a b, v < x) ↔ (v : EReal) ≤ a := by
