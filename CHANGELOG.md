@@ -8,6 +8,21 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- Finite merge trees on a rational grid: `Complexity.Merge` stores label counts per level, the
+  maps one level up and a single top label, with `Merge.layers` as layer data. `width`, `hop` and
+  `advance` (with `advance_refl`, `advance_of_eq`, `advance_hop`, `advance_trans`,
+  `advance_succ`) describe the label maps between stages; `stage` counts the grid heights `x`
+  with `x < t` for `Cut.strict` and `x ≤ t` for `Cut.closed` (`stage_val`, `stage_strict_val`,
+  `stage_closed_val`, `stage_mono`), and `tree` is the set-valued functor on `ℝ` (`tree_obj`,
+  `tree_map`, `tree_map_cast`). `SetInterleaving` is the interleaving over the strong flow
+  `setFlow` of real translation on `ℝ ⥤ Type`, with fibre components `toFun`, `invFun`, the
+  pointwise equations `toFun_naturality`, `invFun_naturality`, `invFun_toFun`, `toFun_invFun`,
+  the constructor `ofPointwise` (`ofPointwise_toFun`, `ofPointwise_invFun`), and `TreeAt` for
+  trees. Fixtures in `TDA.Reeb.Complexity.Examples` cover a single point, an empty first level,
+  two branches merging at a level, a composite of two hops, the zero radius, the flow laws on
+  `TreeAt` (`treeAt_zero_iff`, `treeAt_symm`, `treeAt_trans`) and a pointwise radius-one
+  interleaving of distinct trees.
+
 - Rooted complexes and lifted peeling orders: `TDA.Persistence.Morse.Optimal.rooted` adds a
   root, all singletons and a spoke from each old label to a relabelled `FiniteComplex`, with
   `mem_rooted_faces`, `rootedTriEquiv`, `rootedTriEquiv_apply_val`, `subset_rootedTriEquiv_iff`,
