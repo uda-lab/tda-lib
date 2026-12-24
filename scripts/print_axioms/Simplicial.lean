@@ -791,7 +791,7 @@ import TDA
 #print axioms TDA.Simplicial.Patch.tri_card
 #print axioms TDA.Simplicial.Patch.tri_mem
 #print axioms TDA.Simplicial.Patch.singleton_mem
-#print axioms TDA.Simplicial.Patch.card_le_three
+#print axioms TDA.Simplicial.Patch.card_le_three_of_mem
 #print axioms TDA.Simplicial.Patch.mem_iff_of_card_eq_two
 #print axioms TDA.Simplicial.Patch.mem_iff_of_card_eq_three
 #print axioms TDA.Simplicial.Patch.rowEdge_subset_tri

@@ -674,7 +674,7 @@ the top triangle `{topPole P j, rimVertex P j (Fin.natAdd k t), rimVertex P j (c
 `mem_complex` characterizes membership by containment in a row edge or a triangle.
 `singleton_mem` makes every label of `Fin (size P)` a vertex. `rowEdge_card`, `rowEdge_mem`,
 `tri_card` and `tri_mem` give two vertices per row edge and three per triangle, all of them
-faces. `card_le_three` bounds every face by three vertices. For `s.card = 2`,
+faces. `card_le_three_of_mem` bounds every face by three vertices. For `s.card = 2`,
 `mem_iff_of_card_eq_two` gives `s ∈ K P ↔ (∃ i t, s = rowEdge P i t) ∨ ∃ z, s ⊆ tri P z`;
 for `s.card = 3`, `mem_iff_of_card_eq_three` gives `s ∈ K P ↔ ∃ z, s = tri P z`.
 `rowEdge_subset_tri` places the row edge at `h` of the row of port `s` in the inner

@@ -208,7 +208,7 @@ theorem singleton_mem (P : Ports r c) (v : Fin (size P)) : {v} ∈ K P := by
       (by fin_cases t <;> simp [tri, padVertex])
 
 /-- Every face of the port complex has at most three vertices. -/
-theorem card_le_three (P : Ports r c) {s : Finset (Fin (size P))} (hs : s ∈ K P) :
+theorem card_le_three_of_mem (P : Ports r c) {s : Finset (Fin (size P))} (hs : s ∈ K P) :
     s.card ≤ 3 := by
   rcases (mem_complex P s).1 hs with ⟨i, t, -, h⟩ | ⟨z, -, h⟩
   · exact (Finset.card_le_card h).trans (by rw [rowEdge_card]; omega)

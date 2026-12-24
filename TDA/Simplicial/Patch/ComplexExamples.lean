@@ -164,7 +164,7 @@ example : ({topPole onePort 0, bottomPole onePort 0} : Finset (Fin (size onePort
   decide +kernel
 
 example : insert (bottomPole onePort 0) removedCap ∉ K onePort := fun h =>
-  absurd (card_le_three onePort h) (by decide +kernel)
+  absurd (card_le_three_of_mem onePort h) (by decide +kernel)
 
 /-! Two ports of the same row: counts `(19, 51, 33)`; the inner second-strip triangles at
 local index `0` are distinct. -/
