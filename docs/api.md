@@ -6268,9 +6268,10 @@ and `5 * (n + 1)` levels (`around_count_le`, `around_around_count_le`).
 with the sum of two copies of the cast radius.
 
 `envelope_refine` absorbs the envelope on a grid containing the original levels.
-`envelope_shift` moves an envelope past thickening at radius `ε` when the inner grid
-contains every original level shifted by `±ε`. `envelope_shift_twice` uses consecutive
-shifted-level inclusions to do the same for thickening at `ε + ε`. On rational grids,
+`envelope_shift` absorbs the inner envelope before thickening at radius `ε` when the
+inner grid contains every outer level shifted by `±ε`. `envelope_shift_twice` absorbs
+the inner envelope before thickening at `ε + ε` under consecutive shifted-level
+inclusions. On rational grids,
 `roundCell` thickens a source code and scans the target levels using rational
 comparisons. `roundCell_spec` identifies its view with the envelope of the thickened
 source interval, including at radius zero.

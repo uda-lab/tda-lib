@@ -202,8 +202,8 @@ theorem envelope_refine (h : Set.range S.value ⊆ Set.range T.value)
   refine le_antisymm ?_ (S.envelope_mono (T.le_envelope I))
   simpa only [S.envelope_envelope] using S.envelope_mono (S.envelope_le_of_refines h I)
 
-/-- An inner envelope commutes with thickening followed by an outer envelope when
-the inner grid contains both shifts of each outer level. -/
+/-- Taking the inner envelope before thickening leaves the final outer envelope unchanged
+when the inner grid contains both shifts of each outer level. -/
 theorem envelope_shift (h : Set.range (S.shifted ε).value ⊆ Set.range T.value)
     (I : OpenInterval) :
     S.envelope (thicken ε (T.envelope I)) = S.envelope (thicken ε I) := by
