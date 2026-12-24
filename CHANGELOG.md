@@ -268,6 +268,12 @@ cross-version compatibility promise.
   binary dot-product tests and characterize feasibility. `CornerExamples` checks zero-size,
   required and free cells, a feasible 2×2 partial product, repeated entries, and a two-sided
   slack regression.
+- Isolated births for directed zero constraints: `TDA.Persistence.InterleavingComplexity.Slots`
+  defines `width`, `Family`, `left`, `right` and `realBirth`, which turn a `Mask n` into two
+  families of `n` rational plane staircases with `2 + 2*n*n` births each. `forward_cost` and
+  `reverse_cost` prove that `directedFiniteUpsetCost` is `3` when `banF j i`, respectively
+  `banG i j`, holds and `1` otherwise. `SlotsExamples` checks the birth coordinates and both
+  directed costs for `n = 1` with both bits set and for a non-symmetric mask with `n = 2`.
 - Minimum support in a fixed binary homology class: `TDA.Simplicial.Localization` defines
   `EdgeOf`, `Chain1`, `Cycle1`, the weighted support `cost` and the closed-threshold predicate
   `attainable` over `ZMod 2` on a `FiniteComplex`, with `attainable_iff_quotient`,

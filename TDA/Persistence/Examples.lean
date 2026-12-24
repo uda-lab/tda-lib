@@ -390,3 +390,4 @@ import TDA.Persistence.Morse.Optimal.SpokesExamples
 import TDA.Persistence.UniverseDescentExamples
 import TDA.Persistence.InterleavingComplexity.CompletionExamples
 import TDA.Persistence.InterleavingComplexity.CornerExamples
+import TDA.Persistence.InterleavingComplexity.SlotsExamples

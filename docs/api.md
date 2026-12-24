@@ -2889,6 +2889,27 @@ The fixtures in `TDA.Persistence.InterleavingComplexity.CornerExamples` check ze
 zero data with a required or free cell, a feasible 2×2 partial product, repeated product
 entries, and a regression where a required-cell slack is allowed on both sides.
 
+### Isolated births for directed zero constraints
+
+Import `TDA.Persistence.InterleavingComplexity.Slots`. A `Family n s` is a family of `n`
+staircases with `s` rational births each in the plane, and `realBirth L i` reads the births of
+staircase `i` as real grades. For `M : Mask n`, the families `left M` and `right M` have
+`width n = 2 + 2*n*n` births per staircase. The birth in slot `t` is `(8 * t + offset, -(8 * t))`
+with an offset between `0` and `3`: two slots have constant offsets, and each entry of `banF` and
+of `banG` has its own slot. For all `i j : Fin n`:
+
+- `forward_cost M i j`: the `directedFiniteUpsetCost` from `realBirth (left M) i` to
+  `realBirth (right M) j` is `3` if `M.banF j i` holds and `1` otherwise;
+- `reverse_cost M i j`: the cost from `realBirth (right M) j` to `realBirth (left M) i` is `3` if
+  `M.banG i j` holds and `1` otherwise.
+
+These are directed costs between single staircases. The families may repeat a grade across
+staircases, and both are empty in the staircase index when `n = 0`.
+
+The fixtures in `TDA.Persistence.InterleavingComplexity.SlotsExamples` check every birth
+coordinate and both directed costs for `n = 1` with both bits set and for `n = 2` with only
+`banF 1 0` and `banG 1 0` set, and the case `n = 0`.
+
 ### Finite presentations of categorical colimits
 
 `GradedFree.FinitelyPresented` remains the existence of a finite graded-free
