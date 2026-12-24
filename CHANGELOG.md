@@ -64,6 +64,17 @@ cross-version compatibility promise.
   `earlyAtoms_map`, `earlyGroups_map_earlyAtoms`, `earlyGroups_map`, `lateAtoms_map`,
   `lateGroups_map_lateAtoms`, `lateGroups_map`, `empty_map`, and `root_map`.
 
+- Normal intervals on Reeb grids in `TDA.Reeb.Complexity.Cells`: endpoint positions
+  (`cellEndpoint_zero`, `cellEndpoint_level`, `cellEndpoint_last`, `cellEndpoint_strictMono`),
+  envelope representatives (`view_normal`, `envelope_cell`, `view_injective`), Boolean
+  inclusion (`cellLE_spec`), and lexicographic enumeration (`mem_cells`, `cells_nodup`,
+  `cells_length_le`). The rational grid expansion `around` has real range
+  `around_range` and one- and two-step height bounds `around_count_le` and
+  `around_around_count_le`. The envelope identities `envelope_refine`, `envelope_shift`
+  and `envelope_shift_twice` handle refinement and one or two shifts. The rational
+  radius conversion satisfies `eps_doubleRadius`, and `roundCell_spec` identifies
+  rational cell rounding with the envelope of the thickened real interval.
+
 - Rooted complexes and lifted peeling orders: `TDA.Persistence.Morse.Optimal.rooted` adds a
   root, all singletons and a spoke from each old label to a relabelled `FiniteComplex`, with
   `mem_rooted_faces`, `rootedTriEquiv`, `rootedTriEquiv_apply_val`, `subset_rootedTriEquiv_iff`,

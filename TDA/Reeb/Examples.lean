@@ -71,3 +71,4 @@ import TDA.Reeb.HeightMapPairFromGeometricInterleavingParallelExamples
 import TDA.Reeb.HeightMapPairFromGeometricInterleavingComponentExamples
 import TDA.Reeb.FiniteReebComponentFollowerExamples
 import TDA.Reeb.ConstructibleHeightExamples
+import TDA.Reeb.Complexity.CellsExamples
