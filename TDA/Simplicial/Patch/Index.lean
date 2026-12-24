@@ -65,9 +65,6 @@ private theorem cycNext_ne {n : ℕ} (g : Fin (n + 3)) : cycNext g ≠ g := by
     simp at hv
   · omega
 
-private theorem cycNext_inj {m : ℕ} {a b : Fin m} : cycNext a = cycNext b ↔ a = b :=
-  (finRotate m).injective.eq_iff
-
 private theorem cycNext_zero : cycNext (0 : Fin 3) = 1 := by decide
 
 private theorem cycNext_one : cycNext (1 : Fin 3) = 2 := by decide
@@ -115,30 +112,6 @@ private theorem rowRing_injective (P : Ports r c) (i : Fin r) :
 private theorem padVertex_injective (P : Ports r c) : Function.Injective (padVertex P) := by
   intro x y hxy
   simpa [padVertex] using hxy
-
-private theorem gapRing_ne_collarRing (P : Ports r c) (j : Fin c) (s : Occ P j) (h : Fin 3)
-    (j' : Fin c) (s' : Occ P j') (h' : Fin 3) : gapRing P j s h ≠ collarRing P j' s' h' := by
-  fin_cases h <;> simp [gapRing, topPole, rimVertex, collarRing]
-
-private theorem gapRing_ne_rowRing (P : Ports r c) (j : Fin c) (s : Occ P j) (h : Fin 3)
-    (i : Fin r) (h' : Fin 3) : gapRing P j s h ≠ rowRing P i h' := by
-  fin_cases h <;> simp [gapRing, topPole, rimVertex, rowRing]
-
-private theorem collarRing_ne_rowRing (P : Ports r c) (j : Fin c) (s : Occ P j) (h : Fin 3)
-    (i : Fin r) (h' : Fin 3) : collarRing P j s h ≠ rowRing P i h' := by
-  simp [collarRing, rowRing]
-
-private theorem gapRing_disjoint_collarRing (P : Ports r c) (j : Fin c) (s : Occ P j) :
-    Disjoint (Set.range (gapRing P j s)) (Set.range (collarRing P j s)) := by
-  rw [Set.disjoint_left]
-  rintro _ ⟨x, rfl⟩ ⟨y, hy⟩
-  exact gapRing_ne_collarRing P j s x j s y hy.symm
-
-private theorem collarRing_disjoint_rowRing (P : Ports r c) (j : Fin c) (s : Occ P j)
-    (i : Fin r) : Disjoint (Set.range (collarRing P j s)) (Set.range (rowRing P i)) := by
-  rw [Set.disjoint_left]
-  rintro _ ⟨x, rfl⟩ ⟨y, hy⟩
-  exact collarRing_ne_rowRing P j s x i y hy.symm
 
 /-- The column of a column vertex, and `none` for row and padding vertices. -/
 private def colOf (P : Ports r c) (v : Fin (size P)) : Option (Fin c) :=
@@ -212,6 +185,32 @@ attribute [local simp] colOf_rowRing colOf_topPole colOf_bottomPole colOf_rimVer
   collarOf_bottomPole collarOf_rimVertex collarOf_collarRing collarOf_gapRing
   collarOf_padVertex
 
+private theorem gapRing_ne_collarRing (P : Ports r c) (j : Fin c) (s : Occ P j) (h : Fin 3)
+    (j' : Fin c) (s' : Occ P j') (h' : Fin 3) : gapRing P j s h ≠ collarRing P j' s' h' := by
+  intro heq
+  have hc := congrArg (collarOf P) heq
+  simp at hc
+
+private theorem gapRing_ne_rowRing (P : Ports r c) (j : Fin c) (s : Occ P j) (h : Fin 3)
+    (i : Fin r) (h' : Fin 3) : gapRing P j s h ≠ rowRing P i h' := by
+  fin_cases h <;> simp [gapRing, topPole, rimVertex, rowRing]
+
+private theorem collarRing_ne_rowRing (P : Ports r c) (j : Fin c) (s : Occ P j) (h : Fin 3)
+    (i : Fin r) (h' : Fin 3) : collarRing P j s h ≠ rowRing P i h' := by
+  simp [collarRing, rowRing]
+
+private theorem gapRing_disjoint_collarRing (P : Ports r c) (j : Fin c) (s : Occ P j) :
+    Disjoint (Set.range (gapRing P j s)) (Set.range (collarRing P j s)) := by
+  rw [Set.disjoint_left]
+  rintro _ ⟨x, rfl⟩ ⟨y, hy⟩
+  exact gapRing_ne_collarRing P j s x j s y hy.symm
+
+private theorem collarRing_disjoint_rowRing (P : Ports r c) (j : Fin c) (s : Occ P j)
+    (i : Fin r) : Disjoint (Set.range (collarRing P j s)) (Set.range (rowRing P i)) := by
+  rw [Set.disjoint_left]
+  rintro _ ⟨x, rfl⟩ ⟨y, hy⟩
+  exact collarRing_ne_rowRing P j s x i y hy.symm
+
 /-! ## Distinct edge labels -/
 
 private theorem edge_col_has (P : Ports r c) (j : Fin c) (x : LocalEdge P j) :
@@ -245,7 +244,7 @@ private theorem rowEdge_eq_rowEdge (P : Ports r c) {i i' : Fin r} {h h' : Fin 3}
     rcases hm with hm | hm
     · exact hm.1
     · exact hm.1
-  subst hi
+  cases hi
   exact ⟨rfl, cycPair_injective (rowRing P i) le_rfl (rowRing_injective P i)
     (a₁ := h) (a₂ := h') heq⟩
 
@@ -255,7 +254,7 @@ private theorem shell_injective (P : Ports r c) (j : Fin c) :
   rintro ⟨f, g⟩ ⟨f', g'⟩ heq
   fin_cases f <;> fin_cases f'
   · exact Prod.ext rfl (cycPair_injective (rimVertex P j) (by omega)
-      (rimVertex_injective P j) (by simpa only [edge] using heq))
+      (rimVertex_injective P j) (a₁ := g) (a₂ := g') (by simpa only [edge] using heq))
   all_goals
     simp only [edge, pair_eq_pair_iff] at heq
     simp [topPole, bottomPole, rimVertex] at heq
@@ -293,9 +292,7 @@ private theorem portEdge_cross (P : Ports r c) (j : Fin c) (s : Occ P j) (x y : 
   intro heq
   rcases hy with rfl | rfl <;> fin_cases x <;>
     simp only [portEdge, stripEdge, pair_eq_pair_iff] at heq <;>
-    simp [gapRing_ne_collarRing, gapRing_ne_rowRing, collarRing_ne_rowRing,
-      (gapRing_ne_collarRing _ _ _ _ _ _ _).symm, (collarRing_ne_rowRing _ _ _ _ _ _).symm,
-      (gapRing_ne_rowRing _ _ _ _ _ _).symm] at heq
+    simp [gapRing_ne_collarRing, gapRing_ne_rowRing, collarRing_ne_rowRing] at heq
 
 private theorem port_injective (P : Ports r c) (j : Fin c) (s : Occ P j) :
     Function.Injective (fun x : Fin 5 × Fin 3 =>
@@ -303,9 +300,9 @@ private theorem port_injective (P : Ports r c) (j : Fin c) (s : Occ P j) :
   rintro ⟨q, h⟩ ⟨q', h'⟩ heq
   simp only [edge_port] at heq
   have key : portSlot q = portSlot q' ∧ h = h' := by
-    rcases hq : portSlot q with ⟨b, x⟩
-    rcases hq' : portSlot q' with ⟨b', x'⟩
-    rw [hq, hq'] at heq
+    obtain ⟨⟨b, x⟩, hq⟩ : ∃ u, portSlot q = u := ⟨_, rfl⟩
+    obtain ⟨⟨b', x'⟩, hq'⟩ : ∃ u, portSlot q' = u := ⟨_, rfl⟩
+    rw [hq, hq'] at heq ⊢
     cases b <;> cases b'
     · have hx := stripEdge_injective (gapRing P j s) (collarRing P j s) le_rfl
         (gapRing_injective P j s) (collarRing_injective P j s)
@@ -340,6 +337,7 @@ private theorem port_collarOf_only (P : Ports r c) (j : Fin c) (s : Occ P j) (q 
 private theorem localEdge_injective (P : Ports r c) (j : Fin c) :
     Function.Injective (fun x : LocalEdge P j => edge P (Sum.inr (Sum.inl ⟨j, x⟩))) := by
   rintro (x | ⟨s, q, h⟩) (y | ⟨s', q', h'⟩) heq
+  all_goals dsimp only at heq
   · rw [shell_injective P j heq]
   · obtain ⟨v, hv, hc⟩ := port_collarOf_has P j s' q' h'
     have hv' : v ∈ edge P (Sum.inr (Sum.inl ⟨j, Sum.inl x⟩)) := heq ▸ hv
@@ -355,7 +353,7 @@ private theorem localEdge_injective (P : Ports r c) (j : Fin c) :
       rcases port_collarOf_only P j s' q' h' v hv' with h1 | h1 <;> rw [hc] at h1
       · simpa using h1
       · exact absurd h1 (by simp)
-    subst hs
+    cases hs
     have hqh := port_injective P j s (a₁ := (q, h)) (a₂ := (q', h')) heq
     simp only [Prod.mk.injEq] at hqh
     rw [hqh.1, hqh.2]
@@ -387,7 +385,7 @@ theorem edge_injective (P : Ports r c) : Function.Injective (edge P) := by
     rw [heq] at hv
     rw [rowEdge_colOf P i' h' v hv] at hc
     exact absurd hc (by simp)
-  · obtain rfl := col_eq_of_edge_eq P heq
+  · cases col_eq_of_edge_eq P heq
     rw [localEdge_injective P j heq]
   · obtain ⟨v, hv, hc⟩ := edge_col_has P j x
     rw [heq] at hv
@@ -418,7 +416,7 @@ private theorem edge_card_and_sub (P : Ports r c) (e : Edge P) :
   · fin_cases f
     · refine ⟨Finset.card_pair ((rimVertex_injective P j).ne (cycNext_ne g).symm),
         Or.inr ⟨Sum.inl ⟨j, Sum.inl g⟩, ?_⟩⟩
-      simp [edge, tri, Finset.insert_subset_iff]
+      simp [edge, tri]
     · refine ⟨Finset.card_pair (by simp [topPole, rimVertex]), Or.inr ?_⟩
       refine Fin.addCases (fun o => ?_) (fun t => ?_) g
       · refine ⟨Sum.inl ⟨j, Sum.inr (Sum.inr (o, false, false, 0))⟩, ?_⟩
@@ -429,7 +427,8 @@ private theorem edge_card_and_sub (P : Ports r c) (e : Edge P) :
         Or.inr ⟨Sum.inl ⟨j, Sum.inl g⟩, ?_⟩⟩
       simp [edge, tri, Finset.insert_subset_iff]
   · rw [edge_port]
-    rcases portSlot q with ⟨b, x⟩
+    generalize portSlot q = u
+    obtain ⟨b, x⟩ := u
     cases b
     · obtain ⟨hcard, ⟨hh, t⟩, hz⟩ := (stripEdge_exhaustive (gapRing P j s)
         (collarRing P j s) le_rfl (gapRing_injective P j s) (collarRing_injective P j s)
@@ -547,13 +546,14 @@ private theorem strip_injective (P : Ports r c) (j : Fin c) :
     Function.Injective (fun x : Occ P j × Bool × Bool × Fin 3 =>
       tri P (Sum.inl ⟨j, Sum.inr (Sum.inr x)⟩)) := by
   rintro ⟨s, b, h, t⟩ ⟨s', b', h', t'⟩ heq
+  dsimp only at heq
   have hs : s = s' := by
     obtain ⟨v, hv, hc⟩ := strip_collarOf_has P j s b h t
     have hv' : v ∈ tri P (Sum.inl ⟨j, Sum.inr (Sum.inr (s', b', h', t'))⟩) := heq ▸ hv
     rcases strip_collarOf_only P j s' b' h' t' v hv' with h1 | h1 <;> rw [hc] at h1
     · simpa using h1
     · exact absurd h1 (by simp)
-  subst hs
+  cases hs
   cases b <;> cases b'
   · have hx := stripTri_injective (gapRing P j s) (collarRing P j s) le_rfl
       (gapRing_injective P j s) (collarRing_injective P j s)
@@ -600,38 +600,44 @@ private theorem cap_injective (P : Ports r c) (j : Fin c) :
       intro g
       simp [topPole, rimVertex]
     have he := congrArg (fun S => S.erase (topPole P j)) heq
-    simp only [Finset.erase_insert (hT _)] at he
+    simp only [Finset.erase_insert (hT (Fin.natAdd _ t)),
+      Finset.erase_insert (hT (Fin.natAdd _ t'))] at he
     have hv := congrArg Fin.val
       (cycPair_injective (rimVertex P j) (by omega) (rimVertex_injective P j) he)
-    simp only [Fin.coe_natAdd, Nat.add_left_cancel_iff] at hv
+    simp only [Fin.val_natAdd, Nat.add_left_cancel_iff] at hv
     rw [Fin.ext hv]
 
 private theorem patchTri_injective (P : Ports r c) (j : Fin c) :
     Function.Injective (fun x : PatchTri P j => tri P (Sum.inl ⟨j, x⟩)) := by
-  have cap : ∀ x : Rim P j ⊕ Fin 3, ∃ y : PatchTri P j,
-      y = Sum.elim Sum.inl (fun t => Sum.inr (Sum.inl t)) x := fun x => ⟨_, rfl⟩
-  rintro (g | t | x) (g' | t' | y) heq
-  · exact cap_injective P j (a₁ := Sum.inl g) (a₂ := Sum.inl g') heq
-  · exact cap_injective P j (a₁ := Sum.inl g) (a₂ := Sum.inr t') heq
-  · obtain ⟨v, hv, hc⟩ := strip_collarOf_has P j y.1 y.2.1 y.2.2.1 y.2.2.2
+  rintro (g | t | ⟨s, b, h, t⟩) (g' | t' | ⟨s', b', h', t'⟩) heq
+  all_goals dsimp only at heq
+  · have hx := cap_injective P j (a₁ := Sum.inl g) (a₂ := Sum.inl g') heq
+    simp only [Sum.inl.injEq] at hx
+    rw [hx]
+  · have hx := cap_injective P j (a₁ := Sum.inl g) (a₂ := Sum.inr t') heq
+    simp at hx
+  · obtain ⟨v, hv, hc⟩ := strip_collarOf_has P j s' b' h' t'
     rw [← heq] at hv
     rw [cap_collarOf P j (Sum.inl g) v hv] at hc
     exact absurd hc (by simp)
-  · exact cap_injective P j (a₁ := Sum.inr t) (a₂ := Sum.inl g') heq
-  · exact cap_injective P j (a₁ := Sum.inr t) (a₂ := Sum.inr t') heq
-  · obtain ⟨v, hv, hc⟩ := strip_collarOf_has P j y.1 y.2.1 y.2.2.1 y.2.2.2
+  · have hx := cap_injective P j (a₁ := Sum.inr t) (a₂ := Sum.inl g') heq
+    simp at hx
+  · have hx := cap_injective P j (a₁ := Sum.inr t) (a₂ := Sum.inr t') heq
+    simp only [Sum.inr.injEq] at hx
+    rw [hx]
+  · obtain ⟨v, hv, hc⟩ := strip_collarOf_has P j s' b' h' t'
     rw [← heq] at hv
     rw [cap_collarOf P j (Sum.inr t) v hv] at hc
     exact absurd hc (by simp)
-  · obtain ⟨v, hv, hc⟩ := strip_collarOf_has P j x.1 x.2.1 x.2.2.1 x.2.2.2
+  · obtain ⟨v, hv, hc⟩ := strip_collarOf_has P j s b h t
     rw [heq] at hv
     rw [cap_collarOf P j (Sum.inl g') v hv] at hc
     exact absurd hc (by simp)
-  · obtain ⟨v, hv, hc⟩ := strip_collarOf_has P j x.1 x.2.1 x.2.2.1 x.2.2.2
+  · obtain ⟨v, hv, hc⟩ := strip_collarOf_has P j s b h t
     rw [heq] at hv
     rw [cap_collarOf P j (Sum.inr t') v hv] at hc
     exact absurd hc (by simp)
-  · rw [strip_injective P j heq]
+  · rw [strip_injective P j (a₁ := (s, b, h, t)) (a₂ := (s', b', h', t')) heq]
 
 /-- Distinct triangle labels give distinct vertex triples. -/
 theorem tri_injective (P : Ports r c) : Function.Injective (tri P) := by
@@ -642,7 +648,7 @@ theorem tri_injective (P : Ports r c) : Function.Injective (tri P) := by
       rcases tri_col_only P j' y v hv with h1 | h1 <;> rw [hc] at h1
       · exact Option.some_injective _ h1
       · exact absurd h1 (by simp)
-    subst hj
+    cases hj
     rw [patchTri_injective P j heq]
   · obtain ⟨v, hv, hc⟩ := tri_col_has P j x
     rw [heq] at hv
@@ -683,30 +689,30 @@ private theorem sum_lengths (P : Ports r c) (a b : ℕ) :
 /-- The port complex has `3 r + 18 mass P + 9 c + 3` edges. -/
 theorem card_face_one (P : Ports r c) :
     Nat.card (Face (K P) 1) = 3 * r + 18 * mass P + 9 * c + 3 := by
-  rw [← Nat.card_congr (edgeEquiv P), Nat.card_eq_fintype_card]
-  simp only [Edge, LocalEdge, Occ, Rim, Fintype.card_sum, Fintype.card_prod,
-    Fintype.card_sigma, Fintype.card_fin]
-  have hs : (∑ j : Fin c, (3 * ((P.rows j).length + 3) + (P.rows j).length * (5 * 3))) =
-      ∑ j : Fin c, (18 * (P.rows j).length + 9) :=
-    Finset.sum_congr rfl (fun j _ => by ring)
-  rw [hs, sum_lengths]
+  have hl : ∀ j : Fin c, Fintype.card (LocalEdge P j) = 18 * (P.rows j).length + 9 := by
+    intro j
+    simp only [LocalEdge, Occ, Rim, Fintype.card_sum, Fintype.card_prod, Fintype.card_fin]
+    ring
+  rw [← Nat.card_congr (edgeEquiv P), Nat.card_eq_fintype_card, Fintype.card_sum,
+    Fintype.card_sum, Fintype.card_sigma]
+  simp only [hl, sum_lengths, Fintype.card_prod, Fintype.card_fin]
   ring
 
 /-- The port complex has `13 mass P + 6 c + 1` triangles. -/
 theorem card_face_two (P : Ports r c) : Nat.card (Face (K P) 2) = 13 * mass P + 6 * c + 1 := by
-  rw [← Nat.card_congr (triEquiv P), Nat.card_eq_fintype_card]
-  simp only [Tri, PatchTri, Occ, Rim, Fintype.card_sum, Fintype.card_prod,
-    Fintype.card_sigma, Fintype.card_fin, Fintype.card_bool, Fintype.card_unit]
-  have hs : (∑ j : Fin c, ((P.rows j).length + 3 + (3 + (P.rows j).length * (2 * (2 * 3))))) =
-      ∑ j : Fin c, (13 * (P.rows j).length + 6) :=
-    Finset.sum_congr rfl (fun j _ => by ring)
-  rw [hs, sum_lengths]
+  have hp : ∀ j : Fin c, Fintype.card (PatchTri P j) = 13 * (P.rows j).length + 6 := by
+    intro j
+    simp only [PatchTri, Occ, Rim, Fintype.card_sum, Fintype.card_prod, Fintype.card_fin,
+      Fintype.card_bool]
+    ring
+  rw [← Nat.card_congr (triEquiv P), Nat.card_eq_fintype_card, Fintype.card_sum,
+    Fintype.card_sigma]
+  simp only [hp, sum_lengths, Fintype.card_unit]
 
 private theorem card_filter_faces (P : Ports r c) (n : ℕ) :
-    ((complex P).faces.filter (fun s => s.card = n + 1)).card = Nat.card (Face (K P) n) := by
-  rw [← Nat.card_eq_finsetCard]
-  exact Nat.card_congr (Equiv.subtypeEquivRight (fun s => by
-    simp [Finset.mem_filter, FiniteComplex.mem_toPre]))
+    ((complex P).faces.filter (fun s => s.card = n + 1)).card = Nat.card (Face (K P) n) :=
+  (Nat.card_eq_finsetCard _).symm.trans (Nat.card_congr (Equiv.subtypeEquivRight (fun s => by
+    simp [Finset.mem_filter, FiniteComplex.mem_toPre])))
 
 /-- The port complex has `6 r + 35 mass P + 20 c + 7` faces. -/
 theorem faces_card (P : Ports r c) :
@@ -717,7 +723,8 @@ theorem faces_card (P : Ports r c) :
     have h3 := card_le_three_of_mem P (s := s) hs
     simp only [Finset.mem_insert, Finset.mem_singleton]
     omega
-  rw [Finset.card_eq_sum_card_fiberwise (fun s hs => hmaps s hs),
+  rw [Finset.card_eq_sum_card_fiberwise (f := Finset.card) (s := (complex P).faces)
+      (t := {1, 2, 3}) (fun s hs => hmaps s hs),
     Finset.sum_insert (by decide), Finset.sum_insert (by decide), Finset.sum_singleton]
   have h0 := card_filter_faces P 0
   have h1 := card_filter_faces P 1
