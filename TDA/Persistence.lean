@@ -33,6 +33,7 @@ import TDA.Persistence.IntervalMatching
 import TDA.Persistence.IntervalMatchingSupport
 import TDA.Persistence.IntervalMatchingSums
 import TDA.Persistence.GradedFree
+import TDA.Persistence.GradedFreeRename
 import TDA.Persistence.GradedFreeSum
 import TDA.Persistence.GradedFreeShift
 import TDA.Persistence.CrossPresentation
@@ -54,6 +55,8 @@ import TDA.Persistence.CoordinateRealBridge
 import TDA.Persistence.FinitePresentation
 import TDA.Persistence.MatrixPresentation
 import TDA.Persistence.RationalPresentationInput
+import TDA.Persistence.InterleavingComplexity.Certificate
+import TDA.Persistence.InterleavingComplexity.Fiber
 import TDA.Persistence.RationalPresentationPermutation
 import TDA.Persistence.MatrixPresentationLabelRegrade
 import TDA.Persistence.MatrixPresentationBarcode
@@ -614,6 +617,7 @@ import TDA.Persistence.ThresholdMatching.TreeGrowth.Count
 import TDA.Persistence.ThresholdBottleneck.Algorithm
 import TDA.Persistence.ThresholdBottleneck
 import TDA.Persistence.RationalHeight
+import TDA.Persistence.RationalHeightMulHeight
 import TDA.Persistence.RationalHeightIntersection
 import TDA.Persistence.RationalSliceHeightBound
 import TDA.Persistence.RationalSliceHeightCuts
@@ -635,3 +639,5 @@ import TDA.Persistence.RationalSlicePolynomialFamily
 import TDA.Persistence.SimplicialOrderFree
 import TDA.Persistence.SublevelDiagramLinearOrder
 import TDA.Persistence.LogScaleDiagramOrderFree
+import TDA.Persistence.Morse.Optimal.Count
+import TDA.Persistence.Morse.Optimal.Spokes

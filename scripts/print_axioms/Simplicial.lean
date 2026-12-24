@@ -724,6 +724,35 @@ import TDA
 #print axioms TDA.Simplicial.simplicialComplexULift_mono
 #print axioms TDA.Simplicial.simplicialHomologyOrderFreeULiftIso
 #print axioms TDA.Simplicial.simplicialHomologyOrderFreeULiftIso_naturality
+
+-- Sparse patch coordinates and occurrence-count matrix interfaces (Issue #1651).
+#print axioms TDA.Simplicial.Patch.code_injective
+#print axioms TDA.Simplicial.Patch.code_row
+#print axioms TDA.Simplicial.Patch.code_pole
+#print axioms TDA.Simplicial.Patch.code_rim
+#print axioms TDA.Simplicial.Patch.code_collar
+#print axioms TDA.Simplicial.Patch.code_pad
+#print axioms TDA.Simplicial.Patch.mat_apply_eq_ite_of_nodup
+#print axioms TDA.Simplicial.Patch.mat_mulVec_eq_sum_occurrences
+-- Minimum support in a fixed binary homology class.
+#print axioms TDA.Simplicial.Localization.attainable_iff_quotient
+#print axioms TDA.Simplicial.Localization.attainable_iff_filling
+#print axioms TDA.Simplicial.Localization.cost_zero
+#print axioms TDA.Simplicial.Localization.cost_eq_zero_iff
+#print axioms TDA.Simplicial.Localization.cost_one
+#print axioms TDA.Simplicial.Localization.attainable_self
+#print axioms TDA.Simplicial.Localization.attainable_mono
+#print axioms TDA.Simplicial.Localization.attainable_zero_iff_mem_boundaries
+#print axioms TDA.Simplicial.InternalLocalizationFixtures.filled_zero
+#print axioms TDA.Simplicial.InternalLocalizationFixtures.filled_three
+#print axioms TDA.Simplicial.InternalLocalizationFixtures.filled_mem_boundaries
+#print axioms TDA.Simplicial.InternalLocalizationFixtures.unfilled_not_two
+#print axioms TDA.Simplicial.InternalLocalizationFixtures.unfilled_not_zero
+#print axioms TDA.Simplicial.InternalLocalizationFixtures.unfilled_not_mem_boundaries
+#print axioms TDA.Simplicial.InternalLocalizationFixtures.unfilled_three
+#print axioms TDA.Simplicial.InternalLocalizationFixtures.empty_zero
+#print axioms TDA.Simplicial.InternalLocalizationFixtures.filled_skel
+#print axioms TDA.Simplicial.InternalLocalizationFixtures.unfilled_skel
 #print axioms TDA.Simplicial.VertexMap.uliftTo
 #print axioms TDA.Simplicial.VertexMap.ulift
 #print axioms TDA.Simplicial.simplicialHomologyOrderFreeULiftIso_naturality_vertexMap

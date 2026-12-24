@@ -16,24 +16,6 @@ open TDA.Persistence.RationalBottleneck
 open TDA.Persistence.Reduction
 open TDA.Persistence.Reduction.PresentationBarcode
 
-private theorem regradeLabels_congr {k : Type*} [Field k] {P : Type*} [Preorder P]
-    {g r : ℕ} (M : MatrixPresentation k P g r)
-    {generatorHeight₁ generatorHeight₂ : Fin g → ℝ}
-    {relationHeight₁ relationHeight₂ : Fin r → ℝ}
-    (hgen : generatorHeight₁ = generatorHeight₂)
-    (hrel : relationHeight₁ = relationHeight₂)
-    (hsupport₁ : ∀ i j, M.coefficients i j ≠ 0 →
-      generatorHeight₁ j ≤ relationHeight₁ i)
-    (hsupport₂ : ∀ i j, M.coefficients i j ≠ 0 →
-      generatorHeight₂ j ≤ relationHeight₂ i) :
-    M.regradeLabels generatorHeight₁ relationHeight₁ hsupport₁ =
-      M.regradeLabels generatorHeight₂ relationHeight₂ hsupport₂ := by
-  cases hgen
-  cases hrel
-  have hproof : hsupport₁ = hsupport₂ := Subsingleton.elim _ _
-  cases hproof
-  rfl
-
 /-- Rational generator heights in the compact chart coordinates `(p,q)`. -/
 def generatorHeights (X : RawPresentation) (z : ℚ × ℚ) :
     Fin X.generatorCount → ℚ :=
@@ -46,7 +28,8 @@ def relationHeights (X : RawPresentation) (z : ℚ × ℚ) :
   fun i => max (z.1 * X.relationGrade i 0)
     ((1 - z.1) * X.relationGrade i 1 - z.2)
 
-/-- The executable barcode obtained by reducing one input presentation on a chart point. -/
+/-- The executable barcode obtained by reducing any raw presentation at a rational chart point.
+Agreement with the regraded ordinary barcode applies to validated input with `0 ≤ z.1 ≤ 1`. -/
 def chartDiagram (X : RawPresentation) (z : ℚ × ℚ) : RationalDiagram :=
   let output := PresentationBarcode.barcodeOutput X.coefficients
     (generatorHeights X z) (relationHeights X z)
@@ -142,7 +125,7 @@ theorem chartDiagram_to_ordinaryBarcode (X : ValidatedPresentation) (z : ℚ × 
           (fun i => (relationHeights X.raw z i : ℝ)) hsupport =
         M.regradeLabels (fun j => compactSliceHeightOrderHom p q (M.generatorGrade j))
           (fun i => compactSliceHeightOrderHom p q (M.relationGrade i)) hsupport' :=
-            regradeLabels_congr M hgen hrel hsupport hsupport'
+            M.regradeLabels_congr hgen hrel hsupport hsupport'
       _ = compactSliceRegrade M p q :=
         MatrixPresentation.regradeLabels_eq_regrade M (compactSliceHeightOrderHom p q)
   calc
@@ -209,13 +192,15 @@ theorem embedValue_div {q : WithTop ℚ} {a : ℚ} (ha : 0 < a) :
       rw [Rat.cast_div, ENNReal.ofReal_div_of_pos haR]
       simp [RationalBottleneck.embedValue, div_eq_mul_inv, mul_comm]
 
-/-- The exact rational bottleneck at a chart point, divided by the chart normalization. -/
+/-- For any raw input `I` and rational point `z`, compute the exact rational bottleneck divided
+by the chart normalization. Agreement with the compact evaluator applies when `I` validates and
+`z ∈ candidatePoints I`. -/
 def candidateValue (I : RawInput) (z : ℚ × ℚ) : WithTop ℚ :=
   (RationalBottleneck.exactBottleneck (chartDiagram I.left z) (chartDiagram I.right z)).map
     (fun q => q / max z.1 (1 - z.1))
 
-/-- At every rational arrangement candidate, exact executable evaluation equals #1575's
-normalized evaluator on the same real chart point. -/
+/-- For validated `X` and `z ∈ candidatePoints ⟨X.left.raw, X.right.raw⟩`, the embedded
+rational value equals `compactSliceCandidateValue` at the cast real chart point. -/
 theorem candidateValue_correct (X : ValidatedInput) (z : ℚ × ℚ)
     (hz : z ∈ RationalSliceMatching.candidatePoints ⟨X.left.raw, X.right.raw⟩) :
     RationalBottleneck.embedValue

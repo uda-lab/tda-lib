@@ -8,10 +8,6 @@ namespace TDA.Persistence.RationalSliceMatching
 open TDA.Persistence
 open TDA.Persistence.Reduction.PresentationBarcode
 
-private theorem height_pow_mono (H : ℕ) (hH : 2 ≤ H) {a b : ℕ} (hab : a ≤ b) :
-    H ^ a ≤ H ^ b :=
-  pow_le_pow_right' (by omega) hab
-
 /-- The chart height of every input grade has the stated power bound at a candidate point. -/
 theorem storedChartHeight_height_le
     (I : Stored.Input) (H : ℕ) (hH : 2 ≤ H)
@@ -36,7 +32,7 @@ theorem storedChartHeight_height_le
   have hdiff : rationalHeight ((1 - z.1) * a.2 - z.2) ≤ H ^ 616 :=
     rationalHeight_sub_pow_le H 309 306 hH ((1 - z.1) * a.2) z.2 hprod hzq
   have hp' : rationalHeight (z.1 * a.1) ≤ H ^ 616 := by
-    exact hp.trans (height_pow_mono H hH (by omega))
+    exact hp.trans (pow_le_pow_right' (by omega : 1 ≤ H) (by omega))
   exact (rationalHeight_max_le _ _).trans (Nat.max_le.mpr ⟨hp', hdiff⟩)
 
 /-- Every finite stored bar endpoint is one of the supplied generator and relation labels. -/

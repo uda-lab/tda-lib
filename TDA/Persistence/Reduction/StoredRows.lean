@@ -31,6 +31,7 @@ def addColumn (d : Rows m k) (i j : Fin m) (a : k) : Rows m k :=
   Vector.ofFn fun r => Vector.ofFn fun c =>
     if c = j then d[r][c] + a * d[r][i] else d[r][c]
 
+/-- Cancel column `j` against the earliest previous column with its pivot, when one exists. -/
 def cancelStep (j : Fin m) (d : Rows m k) : Rows m k :=
   match columnPivotStored ((readRows d).col j) with
   | none => d
@@ -40,6 +41,7 @@ def cancelStep (j : Fin m) (d : Rows m k) : Rows m k :=
     | none => d
     | some i => addColumn d i j (-(d[p][j] / d[p][i]))
 
+/-- Repeatedly apply `cancelStep` to column `j` according to its initial pivot height. -/
 def reduceColumn (d : Rows m k) (j : Fin m) : Rows m k :=
   (cancelStep j)^[(columnPivotStored ((readRows d).col j)).elim 0 (·.val + 1)] d
 
@@ -57,19 +59,24 @@ def pivotDataStored (d : Rows m k) : List (Fin m × Fin m) × List (Fin m) :=
 
 namespace PresentationBarcode
 
+/-- A generator or relation occurrence label. -/
 abbrev Label (g r : ℕ) := Fin g ⊕ Fin r
 
 variable {g r : ℕ} {k : Type*}
 
+/-- A lexicographically ordered pair of rational event height and occurrence index. -/
 abbrev StoredKey (g r : ℕ) := ℚ ×ₗ Fin (g + r)
 
+/-- Sort all generator and relation occurrences by height and then event index. -/
 def sortedKeys (hg : Fin g → ℚ) (hr : Fin r → ℚ) : List (StoredKey g r) :=
   ((List.finRange (g + r)).map fun p =>
     toLex (Sum.elim hg hr (finSumFinEquiv.symm p), p)).insertionSort (· ≤ ·)
 
+/-- Materialize `g + r` event labels, using the standard label at missing positions. -/
 def eventVector (l : List (Label g r)) : Vector (Label g r) (g + r) :=
   Vector.ofFn fun p => l[p.val]?.getD (finSumFinEquiv.symm p)
 
+/-- Pass the event labels decoded from a stored key list to a continuation. -/
 def withOrder {α : Type*} : List (StoredKey g r) → (List (Label g r) → α) → α
   | [], f => f []
   | x :: xs, f =>

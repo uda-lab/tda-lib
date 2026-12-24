@@ -23,3 +23,5 @@ import TDA.Simplicial.GraphUniformExpectationExamples
 import TDA.Simplicial.CompleteGraphTreeComponentsExamples
 import TDA.Simplicial.CompleteGraphThresholdEstimatesExamples
 import TDA.Simplicial.CompleteGraphZetaThreeLimitExamples
+import TDA.Simplicial.Patch.PortsExamples
+import TDA.Simplicial.Localization.BasicExamples

@@ -15,10 +15,6 @@ def rationalDiagramHeightBound (D : RationalDiagram) (H c : ℕ) : Prop :=
   (∀ p ∈ D.finiteBars, rationalHeight p.1 ≤ H ^ c ∧ rationalHeight p.2 ≤ H ^ c) ∧
     ∀ x ∈ D.essentialBirths, rationalHeight x ≤ H ^ c
 
-private theorem height_pow_mono (H : ℕ) (hH : 2 ≤ H) {a b : ℕ} (hab : a ≤ b) :
-    H ^ a ≤ H ^ b :=
-  pow_le_pow_right' (by omega) hab
-
 private theorem offDiagonalCoordinates_height_le
     (D : RationalDiagram) (H : ℕ)
     (hD : rationalDiagramHeightBound D H 616) (i : Fin D.offDiagonalBars.length) :
@@ -69,8 +65,8 @@ theorem rationalThresholdCosts_height_le
       (max |(D.offDiagonalBars.get i).1 - (E.offDiagonalBars.get j).1|
         |(D.offDiagonalBars.get i).2 - (E.offDiagonalBars.get j).2|) ≤ H ^ 1234
     exact (rationalHeight_max_le _ _).trans
-      (Nat.max_le.mpr ⟨hb.trans (height_pow_mono H hH (by omega)),
-        hd.trans (height_pow_mono H hH (by omega))⟩)
+      (Nat.max_le.mpr ⟨hb.trans (pow_le_pow_right' (by omega : 1 ≤ H) (by omega)),
+        hd.trans (pow_le_pow_right' (by omega : 1 ≤ H) (by omega))⟩)
   · constructor
     · intro i
       rcases offDiagonalCoordinates_height_le D H hD i with ⟨hdi₁, hdi₂⟩
@@ -100,7 +96,7 @@ theorem rationalThresholdCosts_height_le
           exact rationalHeight_sub_pow_le H 616 616 hH _ _ hdi hej
         change rationalHeight
           |D.essentialBirths.get i - E.essentialBirths.get j| ≤ H ^ 1234
-        exact hcost.trans (height_pow_mono H hH (by omega))
+        exact hcost.trans (pow_le_pow_right' (by omega : 1 ≤ H) (by omega))
 
 private theorem normalizationDenominator_height_le
     (z : Stored.Point) (H : ℕ) (hH : 2 ≤ H)
@@ -112,7 +108,7 @@ private theorem normalizationDenominator_height_le
     omega
   have hsub : rationalHeight (1 - z.1) ≤ H ^ 308 :=
     rationalHeight_sub_pow_le H 1 306 hH 1 z.1 hone hz
-  have hfirst : rationalHeight z.1 ≤ H ^ 308 := hz.trans (height_pow_mono H hH (by omega))
+  have hfirst : rationalHeight z.1 ≤ H ^ 308 := hz.trans (pow_le_pow_right' (by omega : 1 ≤ H) (by omega))
   exact (rationalHeight_max_le _ _).trans (Nat.max_le.mpr ⟨hfirst, hsub⟩)
 
 /-- Dividing each direct threshold cost by the chart normalization adds at most 308 to

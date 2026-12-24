@@ -49,6 +49,8 @@ def essentialBirths (A : Matrix (Fin r) (Fin g) k)
     (hg : Fin g → ℚ) (hr : Fin r → ℚ) : List ℚ :=
   essentialBirthsFromReduced (reduced (blockDifferential A hg hr)) hg hr
 
+/-- For `A`, `hg` and `hr`, `finiteBars` filters `pivotPairs` of the block differential to
+generator-relation pairs with increasing heights. -/
 theorem finiteBars_eq_pivotPairs (A : Matrix (Fin r) (Fin g) k)
     (hg : Fin g → ℚ) (hr : Fin r → ℚ) :
     finiteBars A hg hr =
@@ -59,6 +61,8 @@ theorem finiteBars_eq_pivotPairs (A : Matrix (Fin r) (Fin g) k)
             if hg j < hr i then some (hg j, hr i) else none
         | _, _ => none := rfl
 
+/-- For `A`, `hg` and `hr`, `essentialBirths` reads generator grades at block-matrix
+`essentialIndices`. -/
 theorem essentialBirths_eq_essentialIndices (A : Matrix (Fin r) (Fin g) k)
     (hg : Fin g → ℚ) (hr : Fin r → ℚ) :
     essentialBirths A hg hr =
@@ -67,21 +71,26 @@ theorem essentialBirths_eq_essentialIndices (A : Matrix (Fin r) (Fin g) k)
         | .inl j => some (hg j)
         | .inr _ => none := rfl
 
-/-- The kernel-computable finite and essential barcode output. -/
+/-- Compute finite bars and essential births from a coefficient matrix and rational heights.
+Agreement with the ordinary barcode holds when each nonzero coefficient has generator height
+at most its relation height. -/
 def barcodeOutput (A : Matrix (Fin r) (Fin g) k)
     (hg : Fin g → ℚ) (hr : Fin r → ℚ) : List (ℚ × ℚ) × List ℚ :=
   let D := blockDifferential A hg hr
   let R := replay D (matrixReductionTrace D)
   (finiteBarsFromReduced R hg hr, essentialBirthsFromReduced R hg hr)
 
+/-- The first component of `barcodeOutput` is `finiteBars`. -/
 theorem barcodeOutput_fst (A : Matrix (Fin r) (Fin g) k)
     (hg : Fin g → ℚ) (hr : Fin r → ℚ) :
     (barcodeOutput A hg hr).1 = finiteBars A hg hr := rfl
 
+/-- The second component of `barcodeOutput` is `essentialBirths`. -/
 theorem barcodeOutput_snd (A : Matrix (Fin r) (Fin g) k)
     (hg : Fin g → ℚ) (hr : Fin r → ℚ) :
     (barcodeOutput A hg hr).2 = essentialBirths A hg hr := rfl
 
+/-- Every finite bar produced from `A`, `hg` and `hr` has birth less than death. -/
 theorem finiteBars_birth_lt_death (A : Matrix (Fin r) (Fin g) k)
     (hg : Fin g → ℚ) (hr : Fin r → ℚ)
     (q : ℚ × ℚ) (hq : q ∈ finiteBars A hg hr) : q.1 < q.2 := by
@@ -97,6 +106,7 @@ theorem finiteBars_birth_lt_death (A : Matrix (Fin r) (Fin g) k)
         exact hlt
   | inr i => simp [he₁] at hq
 
+/-- Every finite bar in `barcodeOutput` has birth less than death. -/
 theorem barcodeOutput_birth_lt_death (A : Matrix (Fin r) (Fin g) k)
     (hg : Fin g → ℚ) (hr : Fin r → ℚ)
     (q : ℚ × ℚ) (hq : q ∈ (barcodeOutput A hg hr).1) : q.1 < q.2 := by

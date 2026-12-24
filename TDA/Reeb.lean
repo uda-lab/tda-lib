@@ -4,6 +4,8 @@ import TDA.Reeb.ComponentsCover
 import TDA.Reeb.ComponentsDiscrete
 import TDA.Reeb.ComponentsGluing
 import TDA.Reeb.ComponentsHomotopy
+import TDA.Reeb.Complexity.Layers
+import TDA.Reeb.Complexity.Merge
 import TDA.Reeb.ConstructibleComparison
 import TDA.Reeb.ConstructibleCosheaf
 import TDA.Reeb.ConstructibleCylinder

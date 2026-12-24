@@ -15,6 +15,7 @@ variable {P : Type*} [Preorder P]
 
 namespace Internal
 
+/-- Given `hsupport`, identify the grade-`a` generator fiber with that of the regraded `X`. -/
 noncomputable def generatorFiberTransport
     (X : MatrixPresentation k P g r) (hg : Fin g → ℚ) (hr : Fin r → ℚ)
     (hsupport : ∀ i j, X.coefficients i j ≠ 0 → hg j ≤ hr i) (a : ℝ) :
@@ -26,6 +27,7 @@ noncomputable def generatorFiberTransport
   simp [GradedFree.fiber, realGeneratorFamily, MatrixPresentation.generators,
     realPresentation, MatrixPresentation.regradeLabels]
 
+/-- Identify a matrix presentation's generator fiber with its associated presentation fiber. -/
 noncomputable def presentationGeneratorFiberTransport
     (Y : MatrixPresentation k ℝ g r) (a : ℝ) :
     (GradedFree.module (R := k) Y.generators).obj a ≃ₗ[k]
@@ -34,6 +36,8 @@ noncomputable def presentationGeneratorFiberTransport
   ext z
   simp [GradedFree.fiber, MatrixPresentation.toPresentation_generators]
 
+/-- Given `hsupport`, transport the grade-`a` generator fiber of `X` to its regraded
+presentation fiber. -/
 noncomputable def presentationFiberTransport
     (X : MatrixPresentation k P g r) (hg : Fin g → ℚ) (hr : Fin r → ℚ)
     (hsupport : ∀ i j, X.coefficients i j ≠ 0 → hg j ≤ hr i) (a : ℝ) :
@@ -43,6 +47,8 @@ noncomputable def presentationFiberTransport
   (generatorFiberTransport X hg hr hsupport a).trans
     (presentationGeneratorFiberTransport (realPresentation X hg hr hsupport) a)
 
+/-- For supported `X` and parameter `a`, transporting the event-prefix boundary range gives the
+regraded relation-map range. -/
 theorem boundaryRange_eq_relationRange
     (X : MatrixPresentation k P g r) (hg : Fin g → ℚ) (hr : Fin r → ℚ)
     (hsupport : ∀ i j, X.coefficients i j ≠ 0 → hg j ≤ hr i) (a : ℝ) :

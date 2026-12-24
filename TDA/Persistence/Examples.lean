@@ -288,6 +288,8 @@ import TDA.Persistence.LeftBoundedQTameIsometryPublicImportExamples
 import TDA.Persistence.AffineRatioArrangementExamples
 import TDA.Persistence.IntervalMatchingExamples
 import TDA.Persistence.RationalPresentationInputExamples
+import TDA.Persistence.InterleavingComplexity.CertificateExamples
+import TDA.Persistence.InterleavingComplexity.FiberExamples
 import TDA.Persistence.MatrixPresentationSliceTemplateExamples
 import TDA.Persistence.MatrixPresentationSliceTemplateTokenExamples
 import TDA.Persistence.MatrixPresentationSliceEssentialExamples
@@ -379,3 +381,5 @@ import TDA.Persistence.SublevelDiagramLinearOrderExamples
 import TDA.Persistence.SublevelDiagramOrderFreeTypeOneStabilityExamples
 import TDA.Persistence.SublevelDiagramOrderFreeTypeOneHollowExamples
 import TDA.Persistence.SublevelDiagramOrderFreeExamples
+import TDA.Persistence.Morse.Optimal.CountExamples
+import TDA.Persistence.Morse.Optimal.SpokesExamples
