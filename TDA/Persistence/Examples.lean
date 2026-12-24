@@ -290,6 +290,7 @@ import TDA.Persistence.IntervalMatchingExamples
 import TDA.Persistence.RationalPresentationInputExamples
 import TDA.Persistence.InterleavingComplexity.CertificateExamples
 import TDA.Persistence.InterleavingComplexity.FiberExamples
+import TDA.Persistence.InterleavingComplexity.MapLiftExamples
 import TDA.Persistence.MatrixPresentationSliceTemplateExamples
 import TDA.Persistence.MatrixPresentationSliceTemplateTokenExamples
 import TDA.Persistence.MatrixPresentationSliceEssentialExamples

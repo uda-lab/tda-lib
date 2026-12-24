@@ -40,7 +40,7 @@ private theorem coefficientMap_surjective : Function.Surjective X.coefficientMap
   refine ⟨fun _ => x 0, ?_⟩
   ext i
   fin_cases i
-  simp [MatrixPresentation.coefficientMap, Matrix.toLin'_apply, Matrix.mulVec,
+  simp [MatrixPresentation.coefficientMap, Matrix.mulVecLin_apply, Matrix.mulVec,
     dotProduct, Matrix.transpose]
 
 private theorem coefficientCokernel_finrank :

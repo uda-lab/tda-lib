@@ -2657,6 +2657,38 @@ when `0 ≤ a` and `0 ≤ b` by `pt_nonneg`). The two singleton classes differ a
 free fibers are zero (`empty_free_fibers`) and so is the presented fiber (`empty_fiber`);
 `emptyInput_fiber` shows that every fiber of the input without generators or relations is zero.
 
+### Shifted morphisms of validated presentations as supported lifts
+
+Import `TDA.Persistence.InterleavingComplexity.MapLift`. `MapAt ε X Y` is the type of morphisms
+`X.presentedModule ⟶ (shift ε).obj Y.presentedModule`. `Respects ε X Y A` holds when
+`fits ε (gen X) (gen Y) A` and some `U : Matrix (R Y) (R X) F` with `fits ε (rel X) (rel Y) U`
+satisfies `A * D X = D Y * U`. `Represents ε X Y A f` holds when, for every grade `p` and every
+column `v` with `hv : live (gen X) p v`, there is `hw : live (gen Y) (translation ε p) (A *ᵥ v)`
+with `(f.app p).hom (cls X p v hv) = cls Y (translation ε p) (A *ᵥ v) hw`. `lift_map` gives,
+for every `f : MapAt ε X Y`, a matrix `A` with `Respects ε X Y A ∧ Represents ε X Y A f`;
+`descend_map` gives, for every `A` with `Respects ε X Y A`, some `f` with
+`Represents ε X Y A f`. `represents_zeroIso_inv X` shows that `1` represents
+`(zeroIso X.presentedModule).inv` at shift `0`.
+
+Supporting results: `live_mulVec_of_fits` (a matrix whose support fits `ε` sends columns live at
+`p` to columns live at `translation ε p`), `live.smul`, `live_single`; `cls_congr`, `cls_add`,
+`cls_smul` and `cls_structureMap` (classes are linear in the column and natural in the grade);
+`birth_eq_pack` and `birth_eq_packRel` (free generators at their births are packs of unit
+columns); `colMap A hA`, the morphism from the free generator module sending each live column `v`
+at `p` to the class of `A *ᵥ v`, with `colMap_app_pack`; and `represents_of_cover_comp`
+(a morphism whose composite with the cover is `colMap A hA` is represented by `A`).
+
+The fixtures in `TDA.Persistence.InterleavingComplexity.MapLiftExamples` (with `liftSource_D`,
+`liftTarget_D` and `glued_mulVec`) check, at shift `1`, a source generator at `(0,0)` with the
+relation `[1]` at `(1,1)` and a target generator at `(1,1)`: `A = [1]` is rejected when the
+target relation is born at `(3,3)` (`lift_late_relation_rejected`) and accepted with `U = [1]`
+when it is born at `(2,2)` (`lift_timely_relation_accepted`, `lift_timely_descends`).
+`identity_at_zero` checks the identity at shift `0`. `unit_columns_same_map` shows that the two
+unit columns into two generators glued by two repeated rows (`glued`, whose matrix action is
+`glued_mulVec`) represent the same nonzero morphism, so lifts are not unique; the first column
+respects the shift by `unitFirst_respects`, and `empty_descends` covers the presentations
+without generators or relations at every shift.
+
 ### Rectangular inverse completion
 
 Import `TDA.Persistence.InterleavingComplexity.Completion`. Given

@@ -1,6 +1,6 @@
 import TDA.Persistence.RectangleMatchingInterleaving
 import TDA.Persistence.CoordinateInterleavingDistance
-import Mathlib.Data.ENNReal.Inv
+import Mathlib.Basic.ENNReal.Inv
 
 /-!
 # Two-sided distance bounds for finite rectangle families

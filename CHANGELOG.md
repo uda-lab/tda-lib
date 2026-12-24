@@ -100,6 +100,14 @@ cross-version compatibility promise.
   `singleton_classes_ne_origin`, `singleton_classes_ne_incomparable`, `row0_live`,
   `singleton_classes_eq_at_birth`, `dup_live`, `duplicate_rows_cancel`, `zeroRow_live`,
   `zero_row_image`, `empty_free_fibers`, `empty_fiber` and `emptyInput_fiber`.
+- Shifted morphisms as supported lifts: `TDA.Persistence.InterleavingComplexity.MapLift` adds
+  `MapAt`, `Respects`, `Represents` and `colMap`, with `lift_map`, `descend_map`,
+  `represents_zeroIso_inv`, `live_mulVec_of_fits`, `live.smul`, `live_single`, `cls_congr`,
+  `cls_add`, `cls_smul`, `cls_structureMap`, `birth_eq_pack`, `birth_eq_packRel`,
+  `colMap_app_pack` and `represents_of_cover_comp`. Public examples are `liftSource_D`,
+  `liftTarget_D`, `lift_late_relation_rejected`, `lift_timely_relation_accepted`,
+  `lift_timely_descends`, `identity_at_zero`, `glued_mulVec`, `unitFirst_respects`,
+  `unit_columns_same_map` and `empty_descends`.
 - Rectangular inverse completion: `TDA.Persistence.InterleavingComplexity.complete_corner`
   extends F₂ matrices `L` and `R` with `L * R = 1` to mutually inverse square matrices
   `A` and `B`, preserving `L` as the first rows of `A` and `R` as the first columns of `B`.

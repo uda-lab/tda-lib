@@ -302,7 +302,7 @@ theorem prefixHomologyEquiv_naturality (hgrade : Monotone grade) (p : ℕ) {a b 
   refine Submodule.linearMap_qext _ (LinearMap.ext fun x => ?_)
   apply (originalHomologyEquivAlive degree D R V W hD2 hR hcert hRdegree hpiv p
     (stage grade b)).injective
-  simp only [LinearMap.comp_apply, Submodule.mkQ_apply, LinearEquiv.coe_coe]
+  simp only [LinearMap.comp_apply, Submodule.mkQ_apply, LinearEquiv.coe_toLinearMap]
   rw [sublevelHomologyMap_mk, prefixHomologyEquiv_mk, prefixHomologyEquiv_mk,
     originalHomologyMap_mk degree D R V W hD2 hR hcert hRdegree hpiv p _ _
     (stage_mono grade hab)]
