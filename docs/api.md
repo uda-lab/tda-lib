@@ -2726,6 +2726,24 @@ presentation (`twoRows_validAt`, `twoRows_interleaved`), and with both rows born
 certificate is valid (`twoRows_late_no_certificate`); `twoRows_D_mul` evaluates its relation
 matrix on a column.
 
+### Rational certificate checker at shift one
+
+Import `TDA.Persistence.InterleavingComplexity.Check`. For validated rational presentations
+`X Y`, `bits X Y` is the number of entries in `Cert X Y` as given by `bits_eq`.
+`encode` lists the entries of A, B, U, V, H and K in that order, row-major within each matrix,
+with coefficient zero encoded as false and one as true. `encode_length` establishes the exact
+length required by `decode`. The inverse laws are `decode_encode` and `encode_decode`.
+`bits_le` bounds the number of bits by twice the square of the total generator and relation
+occurrence count across both presentations.
+
+`checkOne I w` validates the two raw presentations in `I`, requires an exact-length list
+`w`, checks support in both rational coordinates at shifts one and two and verifies the four
+matrix equations over F₂. `checkOne_witness_iff` characterizes acceptance by successful
+validation and `ValidAt 1` of the decoded certificate. `checkOne_length` gives the exact
+length of any accepted list for those validated inputs. `checkOne_iff` characterizes existence
+of an accepted list by `oneYes I`, meaning successful validation and existence of a coordinate
+one-interleaving of the resulting presented modules.
+
 ### Rectangular inverse completion
 
 Import `TDA.Persistence.InterleavingComplexity.Completion`. Given
