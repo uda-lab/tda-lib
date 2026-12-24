@@ -134,7 +134,11 @@ private theorem hollowCycleChain_ne_zero (R : Type) [Ring R] [Nontrivial R] :
     hollowCycleChain R ≠ 0 := by
   intro h
   have hc := congrArg (fun c : Chain hollowTriangle R 1 => c edge01) h
-  simp [hollowCycleChain, edge01, edge02, edge12] at hc
+  have h02 : edge02 ≠ edge01 := fun h =>
+    (by decide : edge02.1 ≠ edge01.1) (congrArg Subtype.val h)
+  have h12 : edge12 ≠ edge01 := fun h =>
+    (by decide : edge12.1 ≠ edge01.1) (congrArg Subtype.val h)
+  simp [hollowCycleChain, h02, h12] at hc
 
 private def naturalEmbedding (i : Fin 3) : ULift.{1} ℕ := ULift.up i.val
 
@@ -168,8 +172,8 @@ private def naturalRetractionVertexMap : VertexMap natHollowTriangle hollowTrian
 private theorem naturalEmbedding_retraction_comp :
     VertexMap.comp naturalEmbeddingVertexMap naturalRetractionVertexMap =
       VertexMap.id hollowTriangle := by
-  ext i
-  exact naturalRetraction_embedding i
+  apply VertexMap.ext
+  exact naturalRetraction_embedding
 
 private theorem hollowTriangle_noTwoFaces : IsEmpty (Face hollowTriangle 2) := by
   refine ⟨fun s => ?_⟩
@@ -183,10 +187,12 @@ private theorem homologyClass_ne_zero_of_noTwoFaces
     (h₂ : IsEmpty (Face K 2)) (hz : (z : Chain K R 1) ≠ 0) :
     simplicialHomologyClass R K 1 z ≠ 0 := by
   intro hclass
-  have hq := congrArg
-    (fun x => (homologyKernelQuotient R (simplicialChainComplex K R) 1).hom.hom x)
-    hclass
-  rw [simplicialHomologyClass_quotient, map_zero] at hq
+  let q := (homologyKernelQuotient R (simplicialChainComplex K R) 1).hom.hom
+  have hq : (simplicialBoundaries K R 1).mkQ z = 0 := calc
+    _ = q (simplicialHomologyClass R K 1 z) :=
+      (simplicialHomologyClass_quotient R K 1 z).symm
+    _ = q 0 := congrArg q hclass
+    _ = 0 := map_zero q
   obtain ⟨c, hc⟩ := (mem_simplicialBoundaries_iff R K 1 _).mp
     ((Submodule.Quotient.mk_eq_zero _).mp hq)
   have hc0 : c = 0 := by
@@ -237,22 +243,25 @@ theorem hollowTriangle_crossUniverse_class_map_nonzero :
   rw [naturalEmbedding_retraction_comp,
     simplicialHomologyMapOrderFreeCrossUniverse_id,
     (ModuleCat.uliftFunctor.{1,0} (ZMod 3)).map_id] at hcomp
+  let eFirst := moduleCatULiftSwapIso.{0,1,0,0} (ZMod 3)
+    (simplicialHomologyOrderFree hollowTriangle (ZMod 3) 1)
+  let eMid := moduleCatULiftSwapIso.{0,0,1,0} (ZMod 3)
+    (simplicialHomologyOrderFree natHollowTriangle (ZMod 3) 1)
+  let eLast := moduleCatULiftSwapIso.{1,0,0,0} (ZMod 3)
+    (simplicialHomologyOrderFree hollowTriangle (ZMod 3) 1)
+  let F := ModuleCat.uliftFunctor.{0,1} (ZMod 3)
+  let m := F.map (simplicialHomologyMapOrderFreeCrossUniverse (ZMod 3) 1
+    naturalEmbeddingVertexMap)
+  let r := F.map (simplicialHomologyMapOrderFreeCrossUniverse (ZMod 3) 1
+    naturalRetractionVertexMap)
   have hvalue := congrArg (fun q => q.hom x) hcomp
-  simp only [ModuleCat.hom_id, LinearMap.id_apply, ModuleCat.hom_comp,
-    LinearMap.comp_apply] at hvalue
-  have hstep :
-      ((ModuleCat.uliftFunctor.{0,1} (ZMod 3)).map
-        (simplicialHomologyMapOrderFreeCrossUniverse (ZMod 3) 1
-          naturalEmbeddingVertexMap)).hom (ULift.up (ULift.up y)) = 0 := by
+  change x = eLast.hom.hom (r.hom (eMid.hom.hom (m.hom (eFirst.hom.hom x)))) at hvalue
+  have hstep : m.hom (eFirst.hom.hom x) = 0 := by
     change ULift.up ((simplicialHomologyMapOrderFreeCrossUniverse (ZMod 3) 1
       naturalEmbeddingVertexMap).hom (ULift.up y)) = _
     rw [hmap]
     rfl
-  have hx : x = 0 := by
-    change x = _ at hvalue
-    simpa only [show (moduleCatULiftSwapIso.{0,1,0,0} (ZMod 3)
-      (simplicialHomologyOrderFree hollowTriangle (ZMod 3) 1)).hom.hom x =
-      ULift.up (ULift.up y) from rfl, hstep, map_zero] using hvalue
+  have hx : x = 0 := hvalue.trans (by simp only [hstep, map_zero])
   exact hy (congrArg (ULift.down ∘ ULift.down) hx)
 
 /-- Identifying two vertices sends the hollow-triangle class to zero in degree one. -/
@@ -266,6 +275,7 @@ theorem mergeTwo_crossUniverse_degreeOne_zero :
       (simplicialHomologyOrderFree mergedEdge (ZMod 3) 1) :=
     isZero_simplicialHomology_top_succ (V := ULift.{1} (Fin 2)) (ZMod 3) 0
   letI := ModuleCat.subsingleton_of_isZero h
-  exact Subsingleton.elim _ _
+  exact @Subsingleton.elim
+    (ULift.{0} (simplicialHomologyOrderFree mergedEdge (ZMod 3) 1)) inferInstance _ _
 
 end TDA.Simplicial.CrossUniverseExamples

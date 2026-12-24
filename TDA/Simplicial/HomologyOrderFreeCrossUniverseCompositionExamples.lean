@@ -30,7 +30,17 @@ private def g : VertexMap K₁ K₂ :=
     exact hs.image _)
 
 /-- The cross-universe composition law applies to a concrete three-level vertex chain. -/
-theorem crossUniverse_comp_three_universes :=
+theorem crossUniverse_comp_three_universes :
+    let R := ZMod 3
+    let Ff := ModuleCat.uliftFunctor.{2,1} R
+    let Fg := ModuleCat.uliftFunctor.{0,2} R
+    let Ffg := ModuleCat.uliftFunctor.{1,2} R
+    let eK := moduleCatULiftSwapIso.{2,1,0,0} R (simplicialHomologyOrderFree K₀ R 0)
+    let eL := moduleCatULiftSwapIso.{0,2,1,0} R (simplicialHomologyOrderFree K₁ R 0)
+    let eM := moduleCatULiftSwapIso.{1,0,2,0} R (simplicialHomologyOrderFree K₂ R 0)
+    Ffg.map (simplicialHomologyMapOrderFreeCrossUniverse R 0 (VertexMap.comp f g)) =
+      eK.hom ≫ Ff.map (simplicialHomologyMapOrderFreeCrossUniverse R 0 f) ≫
+        eL.hom ≫ Fg.map (simplicialHomologyMapOrderFreeCrossUniverse R 0 g) ≫ eM.hom :=
   simplicialHomologyMapOrderFreeCrossUniverse_comp (R := ZMod 3) (n := 0) f g
 
 end TDA.Simplicial.CrossUniverseExamples
