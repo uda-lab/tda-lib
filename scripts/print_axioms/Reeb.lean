@@ -4208,6 +4208,7 @@ import TDA
 #print axioms TDA.Reeb.Complexity.moveEq_mk
 #print axioms TDA.Reeb.Complexity.moveEq_symm_mk
 #print axioms TDA.Reeb.Complexity.moveEq_eq_push
+#print axioms TDA.Reeb.Complexity.link_iff
 
 -- Constructible heights on carriers in any universe.
 #print axioms TDA.Reeb.Interleaving.whiskerRight

@@ -6436,8 +6436,9 @@ tokens whose support lies in `S.envelope I`, `link` is incidence of active token
 `support_inl_le_envelope_iff` shows that a vertex token at level `i` is active exactly when
 `S.value i ∈ I`, and `support_inr_le_envelope_iff` shows that an arc token in gap `e` is active
 exactly when some `t ∈ I` lies in `S.K e`. `isEmpty_parts` shows that an empty interval has no
-classes. `link_symm` states symmetry, and `mk_eq_mk_iff` identifies equality of the classes
-of two active tokens with `Relation.ReflTransGen link` between them.
+classes. `link_iff` characterizes `link` by `incident`, `link_symm` states symmetry, and
+`mk_eq_mk_iff` identifies equality of the classes of two active tokens with
+`Relation.ReflTransGen link` between them.
 
 For `h : I ≤ J`, `push S L h : Parts S L I → Parts S L J` sends the class of a token to the
 class of the same token (`push_mk`); `push_id` and `push_comp` give the identity and

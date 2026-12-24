@@ -44,7 +44,7 @@ private theorem no_link {I : OpenInterval} (hv : ∀ i : Fin 2, 2 * (i.val : ℝ
   · exact absurd ((vert_active i v).1 hx) (hv i)
   obtain ⟨⟨j, w⟩ | ⟨d, u⟩, hy⟩ := y
   · exact absurd ((vert_active j w).1 hy) (hv j)
-  · simp [link, incident]
+  · simp [link_iff, incident]
 
 /-- In a window with no active vertex, a path of links is trivial. -/
 private theorem eq_of_path {I : OpenInterval} (hv : ∀ i : Fin 2, 2 * (i.val : ℝ) ∉ I)
@@ -81,7 +81,7 @@ private theorem arc_to_v0 {I : OpenInterval} (h0 : (0 : ℝ) ∈ I) (z : Fin 2)
     (hz : support heights twoArcs (arc z) ≤ heights.envelope I) :
     Quot.mk link (⟨arc z, hz⟩ : Active heights twoArcs I) =
       Quot.mk link ⟨v0, (vert_active 0 0).2 (by simpa using h0)⟩ :=
-  (mk_eq_mk_iff _ _).2 (.single (by simp [link, incident, arc, v0]))
+  (mk_eq_mk_iff _ _).2 (.single (by simp [link_iff, incident, arc, v0]))
 
 -- Including the shared endpoint `0` connects the two arcs: one class in `(-1, 2)`.
 example : Nat.card (Parts heights twoArcs (ioo (-1) 2)) = 1 := by
@@ -116,8 +116,8 @@ example : Nat.card (Parts heights twoArcs (ioo (-1) 3)) = 1 := by
           (arc_active 0 0).2 ⟨1, by norm_num [mem_ioo], by norm_num⟩
         refine ((mk_eq_mk_iff _ _).2 ?_).symm
         refine Relation.ReflTransGen.head (b := ⟨arc 0, ha⟩) ?_ (.single ?_)
-        · simp [link, incident, arc]
-        · simp [link, incident, arc, v0]
+        · simp [link_iff, incident, arc]
+        · simp [link_iff, incident, arc, v0]
     · obtain rfl : e = 0 := Subsingleton.elim e 0
       exact (arc_to_v0 h0 z hx).symm
 

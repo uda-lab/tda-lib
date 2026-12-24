@@ -38,7 +38,8 @@ cross-version compatibility promise.
   `support`, `Active`, `link` and `Parts` give, for each open interval, the incidence classes
   of the vertex and arc tokens whose support lies in its envelope.
   `support_inl_le_envelope_iff` and `support_inr_le_envelope_iff` characterize active vertex and
-  arc tokens, `isEmpty_parts` covers empty intervals, and `mk_eq_mk_iff` equates class equality
+  arc tokens, `link_iff` characterizes `link` by incidence, `isEmpty_parts` covers empty
+  intervals, and `mk_eq_mk_iff` equates class equality
   with reachability through active tokens. `push` with `push_mk`, `push_id` and `push_comp`
   gives the inclusion maps, and `moveEq` with `moveEq_mk`, `moveEq_symm_mk` and
   `moveEq_eq_push` identifies the classes of intervals with equal envelopes.

@@ -38,6 +38,11 @@ def link {S : CriticalValues n} {L : Layers n} {I : OpenInterval}
 abbrev Parts (S : CriticalValues n) (L : Layers n) (I : OpenInterval) :=
   Quot (link (S := S) (L := L) (I := I))
 
+/-- Two active tokens are linked exactly when their tokens are incident. -/
+theorem link_iff {S : CriticalValues n} {L : Layers n} {I : OpenInterval}
+    {x y : Active S L I} : link x y ↔ incident L x.val y.val = true :=
+  Iff.rfl
+
 /-- A vertex token at level `i` is active in `I` exactly when `S.value i ∈ I`. -/
 theorem support_inl_le_envelope_iff (S : CriticalValues n) (L : Layers n) {I : OpenInterval}
     (i : Fin (n + 1)) (v : Fin (L.verts i)) :
@@ -83,8 +88,8 @@ theorem support_inr_le_envelope_iff (S : CriticalValues n) (L : Layers n) {I : O
 /-- Incidence of active tokens is symmetric. -/
 theorem link_symm {S : CriticalValues n} {L : Layers n} {I : OpenInterval}
     {x y : Active S L I} (h : link x y) : link y x := by
-  unfold link at h ⊢
-  rwa [incident_symm]
+  rw [link_iff, incident_symm] at h
+  exact link_iff.2 h
 
 /-- An empty interval has no classes. -/
 theorem isEmpty_parts (S : CriticalValues n) (L : Layers n) {I : OpenInterval}
