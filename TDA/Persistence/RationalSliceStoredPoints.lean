@@ -7,7 +7,7 @@ namespace TDA.Persistence.RationalSliceMatching
 open RationalPresentationInput StoredRational Stored
 
 private theorem factor_ne (a b : ℚ) : factor a b ≠ 0 := by
-  unfold factor
+  dsimp only [factor]
   split_ifs <;> simp_all
 
 private theorem meet_iff (B : ℚ) (f g : Cut) (z : Point) :

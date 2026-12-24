@@ -1,5 +1,5 @@
 import TDA.Persistence.Basic
-import Mathlib.Data.NNReal.Basic
+import Mathlib.Basic.NNReal.Basic
 import Mathlib.Algebra.Category.ModuleCat.Limits
 import Mathlib.CategoryTheory.Limits.FunctorCategory.Basic
 

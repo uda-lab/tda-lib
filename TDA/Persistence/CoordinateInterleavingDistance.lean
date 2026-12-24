@@ -1,5 +1,5 @@
 import TDA.Persistence.CoordinateInterleaving
-import Mathlib.Data.ENNReal.Operations
+import Mathlib.Basic.ENNReal.Operations
 
 /-!
 # Extended coordinatewise interleaving distance

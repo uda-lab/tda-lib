@@ -24,7 +24,7 @@ def observeKind : ChartPointKind → Stored.Kind
 
 private theorem observe_classify (p : ℚ) :
     observeKind (classifyChartPoint p) = Stored.classify p := by
-  unfold classifyChartPoint Stored.classify
+  dsimp only [classifyChartPoint, Stored.classify]
   split_ifs <;> rfl
 
 /-- Retain the chart data, exact value and matched finite and essential occurrence indices. -/
