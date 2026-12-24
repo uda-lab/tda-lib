@@ -290,7 +290,8 @@ cross-version compatibility promise.
   perimeters; `ringVertex_succ_ne`, `centerVertex_injective`, `ringVertex_succ_ne_centerVertex`,
   `ringVertex_succ_ne_pathVertex`, `centerVertex_ne_pathVertex`, `ringVertex_succ_ne_oldVertex`,
   `centerVertex_ne_oldVertex`, `ringVertex_succ_ne_perimVertex` and `centerVertex_ne_perimVertex`
-  separate the private collar vertices from all other vertices. Public examples are
+  separate the private collar vertices from path, perimeter and old vertices, from every centre
+  and from the private ring vertices of other triangles. Public examples are
   `heavy_perimeter`, `heavy_vertices`, `heavy_vertexFaces`, `heavy_edges`, `heavy_triangles`,
   `heavy_old_faces`, `t012_side_two`, `t023_side_zero`,
   `kite_perimeter`, `kite_perimEquiv`, `kite_reversed`, `kite_segments`,

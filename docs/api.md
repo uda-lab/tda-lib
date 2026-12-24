@@ -1519,12 +1519,15 @@ corresponding path vertices; `TDA.Simplicial.Patch.cycNext_val` gives
 `(cycNext i).val = (i.val + 1) % m`. `perimVertex_injective` says that the vertices of each
 perimeter are distinct, and `perimVertex_eq_perimVertex` that two perimeters meet only in shared
 old vertices or interior vertices of a shared old edge. The private ring vertices
-`ringVertex L t k.succ i` and the centres are separated from everything else, for arbitrary
+`ringVertex L t k.succ i` and the centres are separated from path vertices, perimeter vertices,
+old vertices, every centre and the private ring vertices of other triangles, for arbitrary
 triangles `t` and `t'`: `ringVertex_succ_ne` (rings of distinct triangles),
 `centerVertex_injective`, `ringVertex_succ_ne_centerVertex`, `ringVertex_succ_ne_pathVertex`,
 `centerVertex_ne_pathVertex`, `ringVertex_succ_ne_oldVertex`, `centerVertex_ne_oldVertex`,
 `ringVertex_succ_ne_perimVertex` and `centerVertex_ne_perimVertex`; `oldVertex_injective`
-separates the old vertices.
+separates the old vertices. The remaining lemmas on the tagged vertex type `Tag L`
+(`pathTag_*`, `perimTag_*`, `ringTag_*`, `edgeTags_*`, `tagFaces_*`) serve these proofs; the
+vertex maps with their value and separation lemmas are the interface.
 
 `card_vertexFaces`, `card_edges` and `card_triangles` count the vertices, the
 `∑ e, L.weight e + ∑ t, (3 * L.depth + 1) * perimeter L t` edges and the
