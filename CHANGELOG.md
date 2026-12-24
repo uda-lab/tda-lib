@@ -8,6 +8,16 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- Specification of a column reduction and uniqueness of its pivots, in
+  `TDA.Persistence.Reduction`: `IsColumnReduction D R V` states `R = D * V` with `V` upper
+  triangular with ones on the diagonal and distinct pivots in the nonzero columns of `R`, for
+  rows `Fin m` and columns in any finite linear order.
+  `matrixReductionTrace_isColumnReduction` proves it for the all-column reducer.
+  `IsColumnReduction.columnPivot_eq` and `IsColumnReduction.pivotPairs_eq` prove that two
+  reductions of the same matrix have the same pivot in every column and the same set of pivot
+  pairs. The predicate `DistinctPivots` is generalized from square matrices to matrices with
+  rows `Fin m` and columns in any type; the earlier form is the case of the column type `Fin m`.
+
 - Pendant-leaf graphs for rational common-grid Reeb diagrams, in `TDA.Reeb.Complexity.Leaves`.
   `Token`, `color`, `incident`, `Node` and `plain` retain vertex positions and each arc
   occurrence. `incident_symm`, `incident_loopless`, `plain_symm` and `plain_loopless` give

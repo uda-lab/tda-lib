@@ -3852,6 +3852,18 @@ isomorphism. The original boundary differential is distinct from its reduced mat
 See [sublevel diagrams](math/finite-sublevel-diagram.md) and
 [reduction](math/persistence-reduction.md).
 
+`TDA.Persistence.Reduction.IsColumnReduction D R V` is the specification of a column
+reduction over a field with decidable equality: `R = D * V`, where `V` is upper triangular with
+ones on the diagonal, and `DistinctPivots R`, that is, different nonzero columns of `R` have
+different pivots. The rows are indexed by `Fin m` and the columns by any finite linear order
+`κ`, for instance a subtype of `Fin m`; `DistinctPivots` itself allows any column type.
+`matrixReductionTrace_isColumnReduction` states that the replayed matrix and the change matrix of
+`matrixReductionTrace M` satisfy it for every square `M`. For two reductions of the same `D`,
+`IsColumnReduction.columnPivot_eq` gives equal pivots in every column, including `none` for the
+zero columns, and `IsColumnReduction.pivotPairs_eq` gives equal sets of pivot pairs `(i, j)`.
+The matrices `R` and `V` can differ between reductions. See
+[uniqueness of the pivots](math/persistence-reduction.md#specification-of-a-reduction-and-uniqueness-of-its-pivots).
+
 `TDA.Persistence.Reduction.facePivotBarcode` and `facePrefixModule` take a linear order on the
 vertex type (the face boundary matrix has the signs of the ordered chain complex), a field in
 the same universe, and a `CompatibleOrder`. The barcode also requires `[DecidableEq k]`,
