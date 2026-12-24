@@ -104,6 +104,32 @@ example (z : Bool × Fin 4) :
   stripTri_card stripFixtureOuter stripFixtureInner (by norm_num)
     stripFixtureOuter_injective stripFixtureInner_injective stripFixture_disjoint z
 
+example (i : Fin 4) (z : Bool × Fin 4) :
+    stripEdge stripFixtureOuter stripFixtureInner (0, i) ⊆
+      stripTri stripFixtureOuter stripFixtureInner z ↔ z = (false, i) :=
+  outerEdge_incident_iff stripFixtureOuter stripFixtureInner (by norm_num)
+    stripFixtureOuter_injective stripFixtureInner_injective stripFixture_disjoint i z
+
+example (i : Fin 4) (z : Bool × Fin 4) :
+    stripEdge stripFixtureOuter stripFixtureInner (1, i) ⊆
+      stripTri stripFixtureOuter stripFixtureInner z ↔ z = (true, i) :=
+  innerEdge_incident_iff stripFixtureOuter stripFixtureInner (by norm_num)
+    stripFixtureOuter_injective stripFixtureInner_injective stripFixture_disjoint i z
+
+example (i : Fin 4) (z : Bool × Fin 4) :
+    stripEdge stripFixtureOuter stripFixtureInner (2, i) ⊆
+      stripTri stripFixtureOuter stripFixtureInner z ↔
+        z = (false, i) ∨ z = (true, i) :=
+  diagonal_incident_iff stripFixtureOuter stripFixtureInner (by norm_num)
+    stripFixtureOuter_injective stripFixtureInner_injective stripFixture_disjoint i z
+
+example (i : Fin 4) (z : Bool × Fin 4) :
+    stripEdge stripFixtureOuter stripFixtureInner (3, i) ⊆
+      stripTri stripFixtureOuter stripFixtureInner z ↔
+        z = (true, i) ∨ z = (false, (finRotate 4).symm i) :=
+  radial_incident_iff stripFixtureOuter stripFixtureInner (by norm_num)
+    stripFixtureOuter_injective stripFixtureInner_injective stripFixture_disjoint i z
+
 example (i : Fin 3) (z : Bool × Fin 3) :
     stripEdge stripFixtureOuter stripFixtureInner (0, i) ⊆
       stripTri stripFixtureOuter stripFixtureInner z ↔ z = (false, i) :=
@@ -128,6 +154,20 @@ example (i : Fin 3) (z : Bool × Fin 3) :
     stripEdge stripFixtureOuter stripFixtureInner (1, i) ⊆
       stripTri stripFixtureOuter stripFixtureInner z ↔ z = (true, i) :=
   innerEdge_incident_iff stripFixtureOuter stripFixtureInner (by norm_num)
+    stripFixtureOuter_injective stripFixtureInner_injective stripFixture_disjoint i z
+
+example (i : Fin 3) (z : Bool × Fin 3) :
+    stripEdge stripFixtureOuter stripFixtureInner (2, i) ⊆
+      stripTri stripFixtureOuter stripFixtureInner z ↔
+        z = (false, i) ∨ z = (true, i) :=
+  diagonal_incident_iff stripFixtureOuter stripFixtureInner (by norm_num)
+    stripFixtureOuter_injective stripFixtureInner_injective stripFixture_disjoint i z
+
+example (i : Fin 3) (z : Bool × Fin 3) :
+    stripEdge stripFixtureOuter stripFixtureInner (3, i) ⊆
+      stripTri stripFixtureOuter stripFixtureInner z ↔
+        z = (true, i) ∨ z = (false, (finRotate 3).symm i) :=
+  radial_incident_iff stripFixtureOuter stripFixtureInner (by norm_num)
     stripFixtureOuter_injective stripFixtureInner_injective stripFixture_disjoint i z
 
 example : stripEdge stripFixtureOuter stripFixtureInner (1, (0 : Fin 3)) ⊆

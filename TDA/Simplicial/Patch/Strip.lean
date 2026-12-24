@@ -221,8 +221,9 @@ theorem stripTri_card {m : ℕ} {V : Type u} [DecidableEq V]
 /-- The `2m` triangle labels describe distinct triangles. -/
 theorem stripTri_injective {m : ℕ} {V : Type u} [DecidableEq V]
     (a b : Fin m → V) (hm : 3 ≤ m) (ha : Function.Injective a)
-    (_hb : Function.Injective b) (hab : Disjoint (Set.range a) (Set.range b)) :
+    (hb : Function.Injective b) (hab : Disjoint (Set.range a) (Set.range b)) :
     Function.Injective (stripTri a b) := by
+  have _hb := hb
   intro x y h
   rcases x with ⟨bx, i⟩
   rcases y with ⟨bySide, j⟩
@@ -365,9 +366,10 @@ private theorem a_mem_inner_index {m : ℕ} {V : Type u}
 /-- Each outer boundary edge is contained in its one outer triangle. -/
 theorem outerEdge_incident_iff {m : ℕ} {V : Type u} [DecidableEq V]
     (a b : Fin m → V) (hm : 3 ≤ m) (ha : Function.Injective a)
-    (_hb : Function.Injective b) (hab : Disjoint (Set.range a) (Set.range b))
+    (hb : Function.Injective b) (hab : Disjoint (Set.range a) (Set.range b))
     (i : Fin m) (z : Bool × Fin m) :
     stripEdge a b (0, i) ⊆ stripTri a b z ↔ z = (false, i) := by
+  have _hb := hb
   constructor
   · intro h
     rcases z with ⟨side, j⟩
@@ -384,10 +386,11 @@ theorem outerEdge_incident_iff {m : ℕ} {V : Type u} [DecidableEq V]
 
 /-- Each inner boundary edge is contained in its one inner triangle. -/
 theorem innerEdge_incident_iff {m : ℕ} {V : Type u} [DecidableEq V]
-    (a b : Fin m → V) (hm : 3 ≤ m) (_ha : Function.Injective a)
+    (a b : Fin m → V) (hm : 3 ≤ m) (ha : Function.Injective a)
     (hb : Function.Injective b) (hab : Disjoint (Set.range a) (Set.range b))
     (i : Fin m) (z : Bool × Fin m) :
     stripEdge a b (1, i) ⊆ stripTri a b z ↔ z = (true, i) := by
+  have _ha := ha
   constructor
   · intro h
     rcases z with ⟨side, j⟩
@@ -404,11 +407,12 @@ theorem innerEdge_incident_iff {m : ℕ} {V : Type u} [DecidableEq V]
 
 /-- Each diagonal is incident to its outer and inner triangles. -/
 theorem diagonal_incident_iff {m : ℕ} {V : Type u} [DecidableEq V]
-    (a b : Fin m → V) (_hm : 3 ≤ m) (ha : Function.Injective a)
+    (a b : Fin m → V) (hm : 3 ≤ m) (ha : Function.Injective a)
     (hb : Function.Injective b) (hab : Disjoint (Set.range a) (Set.range b))
     (i : Fin m) (z : Bool × Fin m) :
     stripEdge a b (2, i) ⊆ stripTri a b z ↔
       z = (false, i) ∨ z = (true, i) := by
+  have _hm := hm
   constructor
   · intro h
     rcases z with ⟨side, j⟩
@@ -430,11 +434,12 @@ theorem diagonal_incident_iff {m : ℕ} {V : Type u} [DecidableEq V]
 
 /-- Each radial edge is incident to its inner triangle and previous outer triangle. -/
 theorem radial_incident_iff {m : ℕ} {V : Type u} [DecidableEq V]
-    (a b : Fin m → V) (_hm : 3 ≤ m) (ha : Function.Injective a)
+    (a b : Fin m → V) (hm : 3 ≤ m) (ha : Function.Injective a)
     (hb : Function.Injective b) (hab : Disjoint (Set.range a) (Set.range b))
     (i : Fin m) (z : Bool × Fin m) :
     stripEdge a b (3, i) ⊆ stripTri a b z ↔
       z = (true, i) ∨ z = (false, (finRotate m).symm i) := by
+  have _hm := hm
   constructor
   · intro h
     rcases z with ⟨side, j⟩
@@ -671,15 +676,6 @@ private theorem stripAdjacent_symm {m : ℕ} {V : Type u} [DecidableEq V]
   · exact Or.inl ⟨hdiag.2, hdiag.1⟩
   · exact Or.inr ⟨hrad.2, hrad.1⟩
 
-private theorem stripPath_symm {m : ℕ} {V : Type u} [DecidableEq V]
-    (a b : Fin m → V) {x y : Bool × Fin m}
-    (h : Relation.ReflTransGen (stripAdjacent a b) x y) :
-    Relation.ReflTransGen (stripAdjacent a b) y x := by
-  induction h with
-  | refl => exact Relation.ReflTransGen.refl
-  | tail hpath hedge ih =>
-    exact (Relation.ReflTransGen.single (stripAdjacent_symm a b hedge)).trans ih
-
 /-- The dual cyclic rings make the full triangulated strip connected by mixed edges. -/
 theorem strip_connected {m : ℕ} {V : Type u} [DecidableEq V]
     (a b : Fin m → V) (hm : 3 ≤ m) (ha : Function.Injective a)
@@ -694,8 +690,6 @@ theorem strip_connected {m : ℕ} {V : Type u} [DecidableEq V]
     induction i using Fin.induction with
     | zero => exact Relation.ReflTransGen.refl
     | succ i ih =>
-      have hnext : cycNext (i.castSucc) = i.succ := by
-        simp [cycNext]
       have hprev : (finRotate (n + 1)).symm i.succ = i.castSucc := by
         apply (finRotate (n + 1)).injective
         simp
@@ -714,7 +708,11 @@ theorem strip_connected {m : ℕ} {V : Type u} [DecidableEq V]
     · exact houter i
     · exact (houter i).trans (Relation.ReflTransGen.single
         (diagonal_adjacent a b hm ha hb hab i))
-  exact (stripPath_symm a b (hbase x)).trans (hbase y)
+  let hsymm : Std.Symm R := ⟨fun p q h => stripAdjacent_symm a b h⟩
+  let hclosure : Std.Symm (Relation.ReflTransGen R) :=
+    @Relation.ReflTransGen.stdSymm _ R hsymm
+  exact (@Std.Symm.symm _ (Relation.ReflTransGen R) hclosure (false, 0) x (hbase x)).trans
+    (hbase y)
 
 end
 end TDA.Simplicial.Patch
