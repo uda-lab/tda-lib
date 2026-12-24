@@ -96,9 +96,9 @@ cp -al "$ROOT/.lake/packages" "$proj/.lake/packages"
 
 write_pair() {
   local case_name="$1" challenge_body="$2" solution_body="$3"
-  printf 'import Mathlib.Data.Real.Basic\n\nnamespace TDA\n\n%s\n\nend TDA\n' \
+  printf 'import Mathlib.Basic.Real.Basic\n\nnamespace TDA\n\n%s\n\nend TDA\n' \
     "$challenge_body" > "$proj/ComparatorChallenge/Case$case_name.lean"
-  printf 'import Mathlib.Data.Real.Basic\n\nnamespace TDA\n\n%s\n\nend TDA\n' \
+  printf 'import Mathlib.Basic.Real.Basic\n\nnamespace TDA\n\n%s\n\nend TDA\n' \
     "$solution_body" > "$proj/TDA/Case$case_name.lean"
 }
 

@@ -302,7 +302,7 @@ root_case valid_aggregator 0 <<'EOF'
 /-! # Root
 Module docs may mention `theorem foo : True := trivial` and
 /- a nested -/ block comment. -/
-import Mathlib.Data.Real.Basic
+import Mathlib.Basic.Real.Basic
 import TDA.Basic  -- trailing comment
 
 EOF

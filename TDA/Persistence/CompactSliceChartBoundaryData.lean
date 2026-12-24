@@ -60,7 +60,7 @@ theorem boundaryDeletion_coefficientMap_surjective :
   ext j
   fin_cases j
   simp [MatrixPresentation.coefficientMap, Matrix.mulVecLin_apply,
-    Matrix.mulVecLin_apply, Matrix.mulVec_eq_sum, Matrix.transpose_apply,
+    Matrix.mulVec_eq_sum, Matrix.transpose_apply,
     Matrix.transpose, boundaryDeletionPresentation]
 
 /-- The boundary deletion presentation has zero-dimensional coefficient cokernel. -/
