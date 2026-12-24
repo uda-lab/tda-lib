@@ -1,7 +1,7 @@
 # Comment- and string-aware scanner over Lean sources, shared by scripts/check-no-sorry.sh
 # (mode=sorry), scripts/check-no-custom-axiom.sh (mode=axiom),
-# scripts/check-root-aggregator.sh (mode=root) and the Comparator import boundary
-# (mode=import, mode=imports, mode=import-lines; scripts/check-comparator.sh). Invoke as
+# scripts/check-root-aggregator.sh (mode=root, mode=import-lines) and the Comparator import
+# boundary (mode=import, mode=imports; scripts/check-comparator.sh). Invoke as
 #     awk -v mode=sorry -f scripts/lean-code-scan.awk FILE...
 # and it prints `file:line:content` for every violating line; no output means clean.
 #
