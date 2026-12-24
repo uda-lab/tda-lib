@@ -6223,7 +6223,7 @@ realizations with `SameAdj A.bit B.bit`.
 
 The fixtures in `TDA.Reeb.Complexity.FlagsExamples` check the empty and singleton graphs, the
 three-vertex edge reversal with exact sizes and both endpoint commutations, and the path versus
-triangle. The path fixture also checks that two distinct flags share its middle low vertex.
+triangle. The path fixture names two distinct flags and checks that each has low endpoint `1`.
 The fixture theorems are `emptyGraph_sizes`, `singletonGraph_sizes`,
 `empty_not_iso_singleton`, `reversal_adj`, `reversal_sameAdj`, `reversal_sizes`,
 `reversal_flag_swap`, `reversal_left_comm_zero`, `reversal_right_comm_zero`,

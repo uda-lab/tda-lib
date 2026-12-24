@@ -203,8 +203,9 @@ theorem triangle_sizes :
 
 /-- The two distinct path-edge flags at vertex `1` have the same low endpoint. -/
 theorem path_repeated_low_endpoint :
-    (flags path3).left 0 (flagIndex path3 ⟨0, by decide⟩ 1) =
-      (flags path3).left 0 (flagIndex path3 ⟨1, by decide⟩ 0) := by
+    flagIndex path3 ⟨0, by decide⟩ 1 ≠ flagIndex path3 ⟨1, by decide⟩ 0 ∧
+      (flags path3).left 0 (flagIndex path3 ⟨0, by decide⟩ 1) = (1 : Fin 3) ∧
+      (flags path3).left 0 (flagIndex path3 ⟨1, by decide⟩ 0) = (1 : Fin 3) := by
   decide
 
 /-- The path and triangle encodings are nonisomorphic because their high levels differ. -/

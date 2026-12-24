@@ -22,7 +22,8 @@ cross-version compatibility promise.
   `reversal_sameAdj`, `reversal_sizes`, `reversal_flag_swap`, `reversal_left_comm_zero`,
   `reversal_right_comm_zero`, `reversal_left_comm_one`, `reversal_right_comm_one`,
   `path_edge_count`, `triangle_edge_count`, `path_sizes`, `triangle_sizes`,
-  `path_repeated_low_endpoint` and `path_not_iso_triangle`.
+  `path_repeated_low_endpoint` (two distinct flags both have low endpoint `1`) and
+  `path_not_iso_triangle`.
 
 - Constructible heights on carriers in any universe: `RGraph.IsConstructibleHeight f` for
   `f : C(X, ℝ)` with `X : Type u`, with the data `RGraph.HeightPresentation`,
