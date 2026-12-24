@@ -724,6 +724,23 @@ import TDA
 #print axioms TDA.Simplicial.simplicialComplexULift_mono
 #print axioms TDA.Simplicial.simplicialHomologyOrderFreeULiftIso
 #print axioms TDA.Simplicial.simplicialHomologyOrderFreeULiftIso_naturality
+#print axioms TDA.Simplicial.VertexMap.uliftTo
+#print axioms TDA.Simplicial.VertexMap.ulift
+#print axioms TDA.Simplicial.simplicialHomologyOrderFreeULiftIso_naturality_vertexMap
+#print axioms TDA.Simplicial.simplicialHomologyOrderFreeULiftIso_chain_classes
+#print axioms TDA.Simplicial.simplicialHomologyMapOrderFreeCrossUniverse
+#print axioms TDA.Simplicial.simplicialHomologyMapOrderFreeCrossUniverse_eq_of_sameUniverse
+#print axioms TDA.Simplicial.simplicialHomologyMapOrderFreeCrossUniverse_id
+#print axioms TDA.Simplicial.simplicialHomologyMapOrderFreeCrossUniverse_apply_simplicialHomologyClass
+#print axioms TDA.Simplicial.moduleCatULiftSwapIso
+#print axioms TDA.Simplicial.simplicialHomologyMapOrderFreeCrossUniverse_comp
+#print axioms TDA.Simplicial.CrossUniverseExamples.hollowTriangle_crossUniverse_class_map_nonzero
+#print axioms TDA.Simplicial.CrossUniverseExamples.mergeTwo_crossUniverse_degreeOne_zero
+#print axioms TDA.Simplicial.CrossUniverseExamples.crossUniverse_comp_three_universes
+#print axioms TDA.Simplicial.CrossUniverseExamples.emptyComplex_crossUniverse_map_eq_zero
+#print axioms TDA.Simplicial.homologyFunctorMapIso
+#print axioms TDA.Simplicial.chainULiftMappedComplexIso
+#print axioms TDA.Simplicial.chainULiftMappedComplexIso_hom_f_single
 
 -- Sparse patch coordinates and occurrence-count matrix interfaces (Issue #1651).
 #print axioms TDA.Simplicial.Patch.code_injective
@@ -734,6 +751,7 @@ import TDA
 #print axioms TDA.Simplicial.Patch.code_pad
 #print axioms TDA.Simplicial.Patch.mat_apply_eq_ite_of_nodup
 #print axioms TDA.Simplicial.Patch.mat_mulVec_eq_sum_occurrences
+
 -- Minimum support in a fixed binary homology class.
 #print axioms TDA.Simplicial.Localization.attainable_iff_quotient
 #print axioms TDA.Simplicial.Localization.attainable_iff_filling
@@ -753,3 +771,15 @@ import TDA
 #print axioms TDA.Simplicial.InternalLocalizationFixtures.empty_zero
 #print axioms TDA.Simplicial.InternalLocalizationFixtures.filled_skel
 #print axioms TDA.Simplicial.InternalLocalizationFixtures.unfilled_skel
+
+-- Cyclic strip triangulation and incidence classification.
+#print axioms TDA.Simplicial.Patch.stripTri_card
+#print axioms TDA.Simplicial.Patch.cycPair_injective
+#print axioms TDA.Simplicial.Patch.stripTri_injective
+#print axioms TDA.Simplicial.Patch.outerEdge_incident_iff
+#print axioms TDA.Simplicial.Patch.innerEdge_incident_iff
+#print axioms TDA.Simplicial.Patch.diagonal_incident_iff
+#print axioms TDA.Simplicial.Patch.radial_incident_iff
+#print axioms TDA.Simplicial.Patch.stripEdge_injective
+#print axioms TDA.Simplicial.Patch.stripEdge_exhaustive
+#print axioms TDA.Simplicial.Patch.strip_connected
