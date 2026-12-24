@@ -4,7 +4,7 @@ import Mathlib.Logic.Equiv.Fin.Basic
 /-!
 # Prescribed binary dot products for three-literal clauses
 
-An independent construction. Each variable has two coordinates. In the assignment row, a
+Each variable has two coordinates. In the assignment row, a
 one at a coordinate marks its literal. A selector leaves at most one mark per variable, and
 each clause column tests that one of its literal coordinates is marked.
 -/
