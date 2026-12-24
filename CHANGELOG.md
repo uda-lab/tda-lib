@@ -265,9 +265,8 @@ retain their names. See the release notes for migration and review details.
   `hollow_triangle_repeated_face_grades`, and
   `cech_stability_client`.
 
-- `import TDA.Persistence` and `import TDA.Sheaf` no longer load the standalone fixtures. They
-  are in `TDA.Persistence.Examples` and `TDA.Sheaf.Examples` and remain available through
-  `import TDA`. `TDA.Sheaf.OrthantBirthFixture` remains imported by `TDA.Sheaf` as a reusable
+- The standalone fixtures of `TDA.Persistence` and `TDA.Sheaf` moved to
+  `TDA.Persistence.Examples` and `TDA.Sheaf.Examples`; `import TDA` loads them. `TDA.Sheaf.OrthantBirthFixture` remains imported by `TDA.Sheaf` as a reusable
   library interface.
 
 - `LocallyFiniteDecoratedDiagram.finiteSourceCost_le_matchingCost` and
@@ -358,7 +357,7 @@ retain their names. See the release notes for migration and review details.
   `FiniteConstructible.moduleDiagram_descend`,
   `FiniteConstructible.bottleneck_le_of_interleaving_descend` and
   `FiniteConstructible.bottleneck_eq_distance_descend`. `logDgmOrderFree` and
-  `sparseLogDiagramOrderFree_bottleneck_le` now take a field `k : Type v` in any universe, with
+  `sparseLogDiagramOrderFree_bottleneck_le` take a field `k : Type v` in any universe, with
   `finiteDimensional_logModule_obj`. Fixtures: `TwoVertex`, `edgeStage`, `edgeFiltration`,
   `edgeH0`, `edgeH0_finiteDimensional`, `edgeH0_rank`, `essentialBar`, `shortBar`,
   `edgeH0_rankBarcode_descend` (the descent of a `ZMod 3` homology module with labels in
@@ -428,8 +427,9 @@ retain their names. See the release notes for migration and review details.
   `RationalBottleneck.integerPresentation_finite_length`,
   `rationalFiniteAt_eq_offDiagonalBars_get` and
   `rationalEssentialAt_eq_essentialBirths_get`. Removed the unused, unpinned
-  `rationalFinite` and `rationalEssential` definitions; `rationalFiniteAt` and
-  `rationalEssentialAt` take the common denominator as an argument. `GradedFree.GradedGenerators.rename`
+  `rationalFinite` and `rationalEssential` definitions, which abbreviated
+  `rationalFiniteAt (commonDenominator D E) D` and
+  `rationalEssentialAt (commonDenominator D E) D`. `GradedFree.GradedGenerators.rename`
   reindexes generator occurrences, and `renameModuleIso`, `renameModuleIso_birth` and
   `renameModuleIso_apply_val` describe the induced free-module isomorphism. Raw geometry
   signatures use the public `RationalPresentationInput.RawInput` name. Added

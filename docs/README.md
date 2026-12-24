@@ -99,8 +99,9 @@ weight only.
 Interleavings over a [strong flow](math/stability-flow.md) give one extended distance for a
 family of endofunctors indexed by nonnegative reals. Interval-precosheaf smoothing, shifts of
 real-indexed and coordinate-indexed modules, fixed-zero space translations of sheaves and
-real-band convolution are strong flows, and their existing interleaving distances equal the
-flow distance; see the [API section](api.md#strong-flow-identifications).
+real-band convolution on the opposite bounded-below derived category are strong flows, and
+their existing interleaving distances equal the flow distance; see the
+[API section](api.md#strong-flow-identifications).
 
 ## Multiparameter persistence
 

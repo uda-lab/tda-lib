@@ -7,8 +7,7 @@ import TDA.Stability.FlowTranslation
 A compatible functor carries natural transformations from the source flow followed by the
 functor to the functor followed by the target flow. These comparisons need not be invertible.
 Compatibility with order, unit and composition transports each interleaving at its parameter,
-so the extended interleaving distance cannot increase. Parameter rescaling by
-`TDA.Persistence.scaleFunctor` changes the parameter and is not an instance of this module.
+so the extended interleaving distance cannot increase.
 -/
 
 open CategoryTheory

@@ -88,7 +88,8 @@ theorem vertexMapCycle_coe.{s,v} {V W : Type s}
       vertexChainMap R f n (z : Chain K R n) :=
   rfl
 
-/-- The cross-universe map sends every cycle class to the class of its vertex-chain image. -/
+/-- After transport along the lift isomorphisms, the cross-universe map sends the class of a
+cycle of the lifted source complex to the class of its vertex-chain image. -/
 theorem simplicialHomologyMapOrderFreeCrossUniverse_apply_simplicialHomologyClass.{u,u',v}
     {V : Type u} {W : Type u'}
     {K : PreAbstractSimplicialComplex V} {L : PreAbstractSimplicialComplex W}
