@@ -110,12 +110,20 @@ cross-version compatibility promise.
   fixture complexes `filled`, `unfilled` and `empty0` with the reference `onesCycle` and the
   face lemmas `filled_skel` and `unfilled_skel`.
 - Cross-universe order-free simplicial homology maps (#1633): `VertexMap.uliftTo` and
-  `VertexMap.ulift` lift vertex maps across universes, and
-  `simplicialHomologyMapOrderFreeCrossUniverse` induces their maps on order-free homology.
-  Naturality holds for every vertex map; identity, same-universe agreement and composition
-  through three universes are proved. Examples check a nonzero hollow-triangle class over
-  `ZMod 3`, a vertex merge that sends it to zero, three-universe composition and the empty
-  complex.
+  `VertexMap.ulift` lift vertex maps. `simplicialHomologyMapOrderFreeCrossUniverse` uses
+  `chainULiftMappedComplexIso` and `homologyFunctorMapIso` through the ULift comparison.
+  `simplicialHomologyOrderFreeULiftIso_naturality_vertexMap` proves naturality and
+  `simplicialHomologyOrderFreeULiftIso_chain_classes` gives its cycle representative.
+  The induced map preserves identities (`simplicialHomologyMapOrderFreeCrossUniverse_id`)
+  and agrees with the single-universe map
+  (`simplicialHomologyMapOrderFreeCrossUniverse_eq_of_sameUniverse`).
+  `simplicialHomologyMapOrderFreeCrossUniverse_comp` composes maps across three vertex
+  universes using `moduleCatULiftSwapIso`, and
+  `simplicialHomologyMapOrderFreeCrossUniverse_apply_simplicialHomologyClass` identifies the
+  class image. Fixtures cover the hollow triangle over `ZMod 3`
+  (`hollowTriangle_crossUniverse_class_map_nonzero`), a vertex merge
+  (`mergeTwo_crossUniverse_degreeOne_zero`), composition (`crossUniverse_comp_three_universes`),
+  and the empty complex (`emptyComplex_crossUniverse_map_eq_zero`).
 
 - Cross-universe order-free sublevel diagrams: `dgmOrderFree` supports finite-face filters with
   arbitrary linearly ordered grade types, no order on the original vertices, and internal finite
