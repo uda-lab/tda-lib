@@ -8,6 +8,23 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- Two-level Reeb flags for finite simple graphs: `Complexity.Adj` stores a positional Boolean
+  adjacency table, and `edgePairs` enumerates its true upper-triangle entries in lexicographic
+  order. `mem_edgePairs`, `edgePairs_nodup` and `edgePairs_length_le` specify its contents;
+  `flagPairEquiv` identifies `2 * d` positions with `Fin d × Fin 2`, including `d = 0`.
+  `levels01` and `flags` give exact two-level incidence data with `n` low vertices, `d` high
+  vertices and `2*d` flags; `levels01_q_zero`, `levels01_q_one`, `flags_verts_zero`,
+  `flags_verts_one`, `flags_arcs`, `flagIndex_val`, `flags_left_eq` and `flags_right_eq` state
+  the exact counts and endpoints. `flagsHomOfEquiv`, `edgeIndexEquiv` and `sideEquiv` define
+  map transport; `flagsHomOfEquiv_bijective`, `flagsHomOfEquiv_flagIndex` and `flags_iff`
+  characterize the induced maps and graph isomorphisms. The acceptance fixtures are
+  `emptyGraph_sizes`, `singletonGraph_sizes`, `empty_not_iso_singleton`, `reversal_adj`,
+  `reversal_sameAdj`, `reversal_sizes`, `reversal_flag_swap`, `reversal_left_comm_zero`,
+  `reversal_right_comm_zero`, `reversal_left_comm_one`, `reversal_right_comm_one`,
+  `path_edge_count`, `triangle_edge_count`, `path_sizes`, `triangle_sizes`,
+  `path_repeated_low_endpoint` (two distinct flags both have low endpoint `1`) and
+  `path_not_iso_triangle`.
+
 - Constructible heights on carriers in any universe: `RGraph.IsConstructibleHeight f` for
   `f : C(X, ℝ)` with `X : Type u`, with the data `RGraph.HeightPresentation`,
   `isConstructibleHeight_iff_nonempty`, `IsConstructibleHeight.presentation` and, for `X : Type`,
@@ -73,6 +90,15 @@ cross-version compatibility promise.
   `earlyAtoms_map`, `earlyGroups_map_earlyAtoms`, `earlyGroups_map`, `lateAtoms_map`,
   `lateGroups_map_lateAtoms`, `lateGroups_map`, `empty_map`, and `root_map`.
 
+- Strict bucket interleavings: `earlyEval` and `lateEval` evaluate atom positions at positive
+  times, with cases `earlyEval_atoms`, `earlyEval_groups`, `earlyEval_root`, `lateEval_atoms`,
+  `lateEval_groups`, and `lateEval_root`. Structure maps preserve the evaluations
+  (`earlyEval_map`, `lateEval_map`), which are surjective for `Filled` buckets
+  (`earlyEval_surjective`, `lateEval_surjective`). The witness `ofFits` uses a commuting atom
+  bijection and group function, with component formulas `ofFits_toFun` and `ofFits_invFun`.
+  For filled buckets, `treeAt_of_fits` gives a strict radius-one interleaving from `Fits`,
+  and `bucket_iff` gives the equivalence.
+
 - Normal intervals on Reeb grids in `TDA.Reeb.Complexity.Cells`: endpoint positions
   (`cellEndpoint_zero`, `cellEndpoint_level`, `cellEndpoint_last`, `cellEndpoint_strictMono`),
   envelope representatives (`view_normal`, `envelope_cell`, `view_injective`), Boolean
@@ -83,6 +109,17 @@ cross-version compatibility promise.
   and `envelope_shift_twice` handle refinement and one or two shifts. The rational
   radius conversion satisfies `eps_doubleRadius`, and `roundCell_spec` identifies
   rational cell rounding with the envelope of the thickened real interval.
+
+- Common-grid Reeb and merge input in `TDA.Reeb.Complexity.Wire` adds `FractionCode`,
+  `DiagramCode`, `IsoCode`, `DecisionCode`, the readers `readPair`, `readR` and `readM`,
+  and the writers `writePair` and `writeDecision`. Membership in `isoProblem`, `reebProblem`
+  and `mergeProblem` is characterized by `mem_isoProblem_iff`, `mem_reebProblem_iff`
+  and `mem_mergeProblem_iff`. The round trips are `readPair_writePair`, `readR_writeDecision`
+  and `readM_writeDecision`. `validMerge_eq_isSome` certifies the merge syntax bit `validMerge`,
+  and `readR_of_readM` recovers the same decoded layers and radius. The exact input counts are
+  `readPair_counts`, `readR_counts` and `readM_counts`. Component results are
+  `WireFraction.readGrid_write`, `WireFraction.readRadius_write`, `WireDiagram.read_write`,
+  `WireDiagram.read_counts`, `WireDiagram.layers_of_asMerge` and `WireDiagram.asMerge_layers`.
 
 - Rooted complexes and lifted peeling orders: `TDA.Persistence.Morse.Optimal.rooted` adds a
   root, all singletons and a spoke from each old label to a relabelled `FiniteComplex`, with

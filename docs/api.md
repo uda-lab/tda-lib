@@ -6332,6 +6332,36 @@ subdivisions over `u` with slice isomorphism of the original realizations.
 `splitReebAt_iff` identifies `ReebAt` on those subdivisions at a supplied radius with
 existence of an interleaving of the original component cosheaves at that radius.
 
+### Two-level flags for finite simple graphs
+
+`TDA.Reeb.Complexity.Adj n` is a loopless symmetric Boolean adjacency table on `Fin n`.
+`SameAdj a b` means that an equivalence of the two carriers preserves the Boolean adjacency
+values. `edgePairs A` is the executable lexicographic list of positions `i < j` whose bit in
+`A` is true. `mem_edgePairs` characterizes its entries, `edgePairs_nodup` proves they are
+unique, and `edgePairs_length_le` bounds its length by `n * n`. `flagPairEquiv` decodes the
+`2 * d` flag positions as `Fin d × Fin 2`, including the empty case `d = 0`.
+
+`levels01` has rational heights `0` and `1`, with `levels01_q_zero` and `levels01_q_one`
+stating the two values. For `d = (edgePairs A).length`, `flags A` puts `n` vertices and `d`
+edge labels at the two levels and uses `2 * d` flags in the gap; `flags_verts_zero`,
+`flags_verts_one` and `flags_arcs` state these counts. `flagIndex A k s` represents flag
+`2 * k.val + s.val`; `flagIndex_val`, `flags_left_eq` and `flags_right_eq` state its value
+and exact endpoints. `flagsHomOfEquiv` constructs the incidence map induced by a position
+equivalence preserving adjacency, and `flagsHomOfEquiv_bijective` proves its components
+bijective. `edgeIndexEquiv` transports the enumerated edge indices, while `sideEquiv` accounts
+for a transported pair whose endpoint order reverses; `flagsHomOfEquiv_flagIndex` states the
+resulting action on each encoded flag. `flags_iff` identifies isomorphism of the two-level
+realizations with `SameAdj A.bit B.bit`.
+
+The fixtures in `TDA.Reeb.Complexity.FlagsExamples` check the empty and singleton graphs, the
+three-vertex edge reversal with exact sizes and both endpoint commutations, and the path versus
+triangle. The path fixture names two distinct flags and checks that each has low endpoint `1`.
+The fixture theorems are `emptyGraph_sizes`, `singletonGraph_sizes`,
+`empty_not_iso_singleton`, `reversal_adj`, `reversal_sameAdj`, `reversal_sizes`,
+`reversal_flag_swap`, `reversal_left_comm_zero`, `reversal_right_comm_zero`,
+`reversal_left_comm_one`, `reversal_right_comm_one`, `path_edge_count`, `triangle_edge_count`,
+`path_sizes`, `triangle_sizes`, `path_repeated_low_endpoint` and `path_not_iso_triangle`.
+
 ### Finite merge trees as set-valued functors
 
 `TDA.Reeb.Complexity.Merge n` stores the number of labels `size i` at each of the `n + 1`
@@ -6428,6 +6458,24 @@ The `BucketsExamples` fixtures check the strict endpoint and identity-hop formul
 apply the theorem to three obstructions, and apply it to a radius-one witness for empty
 bucket data.
 
+Import `TDA.Reeb.Complexity.BucketMaps` for the converse on `Filled` bucket data, where each
+bucket has a positive atom count and every group position has an atom. At positive times,
+`earlyEval` and `lateEval` send each atom to its label. The formulas `earlyEval_atoms`,
+`earlyEval_groups`, `earlyEval_root`, `lateEval_atoms`, `lateEval_groups`, and `lateEval_root`
+give the atom, group, and root labels in the respective time regions. The structure-map
+equations are `earlyEval_map` and `lateEval_map`. For filled bucket data the evaluations are
+surjective by `earlyEval_surjective` and `lateEval_surjective`.
+
+Given two filled buckets and a bijection `p` and group function satisfying the square of
+`Fits A B`, `ofFits` gives a radius-one interleaving of the strict trees of `early A` and
+`late B` on `levels0345`. On positive-time atom evaluations, the components send the labels
+of atoms to the labels of `p i` or `p.symm j` one unit later, by `ofFits_toFun` and
+`ofFits_invFun`. For two filled buckets, `treeAt_of_fits` derives
+`TreeAt levels0345 (early A) (late B) .strict 1` from `Fits A B` and `bucket_iff` gives
+the equivalence. The `BucketMapsExamples` fixtures check fitting and nonfitting four-atom
+assignments, empty sources at time 0, the group map at time 7/2, both roundtrips at times
+3 and 4, and both shifts from groups to the root at time 5.
+
 ### Normal intervals on a critical grid
 
 In `TDA.Reeb.Complexity.Cells`, `Cell n` codes the empty interval and open intervals
@@ -6456,6 +6504,40 @@ inclusions. On rational grids,
 `roundCell` thickens a source code and scans the target levels using rational
 comparisons. `roundCell_spec` identifies its view with the envelope of the thickened
 source interval, including at radius zero.
+
+### Common-grid wire for Reeb and merge problems
+
+Import `TDA.Reeb.Complexity.Wire`. An `IsoCode` holds a raw list of heights and two
+diagrams. The reader requires a nonempty strictly increasing common height list.
+A `FractionCode` stores a negative flag, a numerator magnitude and a denominator. The reader accepts unreduced fractions with positive
+denominators, rejects negative zero, and compares adjacent heights by signed cross products.
+In each `DiagramCode`, false markers give the vertex count at each level and zero-based
+endpoint pairs give the arcs in each gap. Repeated endpoint pairs specify separate arcs.
+A `DecisionCode` prepends a nonnegative rational radius to the pair.
+
+`readPair` returns the grid and the two validated layer diagrams. `readR` also returns
+the radius. `readM` requires both diagrams to have a single last-level vertex and each
+gap's left endpoints to list the lower vertices in order. The right endpoints give the
+merge steps. `validMerge_eq_isSome` relates the executable `validMerge` bit to success of
+`readM`, and `readR_of_readM` recovers the underlying layers at the same radius.
+
+The sets `isoProblem`, `reebProblem` and `mergeProblem` require successful parsing and,
+respectively, `IsoYes`, `ReebAt` at the specified radius and `TreeAt` at that radius with
+the strict cut. Their membership lemmas are `mem_isoProblem_iff`, `mem_reebProblem_iff`
+and `mem_mergeProblem_iff`. The writers `writePair` and `writeDecision` preserve the grid
+and incidence order and encode rationals canonically. The lemmas `readPair_writePair`,
+`readR_writeDecision` and `readM_writeDecision` recover the written pair or decision data.
+For each successful decode, `readPair_counts`, `readR_counts` and `readM_counts` identify
+the level, vertex and arc totals with the corresponding raw list lengths or sums of those
+lengths.
+
+The component APIs are `WireFraction.write`, `readGrid` and `readRadius`, with
+`WireFraction.readGrid_write` and `readRadius_write`, and `WireDiagram.read`, `write` and
+`asMerge`. `WireDiagram.read_write` and `read_counts` give the diagram round trip and exact
+counts. `WireDiagram.layers_of_asMerge` recovers the layer diagram after successful merge
+validation, and `WireDiagram.asMerge_layers` recovers a merge tree from its layer diagram.
+
+### Geometric smoothing and distance formulas
 
 For every finite real graph `A` and every radius `ε ≥ 0`,
 `RGraph.bijective_cosheafFunctor_map_geometricSmoothingUnit_app_top` gives a bijection on the
