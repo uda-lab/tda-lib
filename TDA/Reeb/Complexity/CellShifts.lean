@@ -1,3 +1,4 @@
+import Mathlib.Data.List.Dedup
 import TDA.Reeb.Complexity.Layers
 import TDA.Reeb.CriticalValuesShift
 
@@ -35,22 +36,57 @@ private theorem expanded_nonempty (g : Grid n) (r : Radius) : (expanded g r).Non
   ⟨g.q 0, Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_image_of_mem _
     (Finset.mem_univ 0)))⟩
 
-private theorem card_expanded (g : Grid n) (r : Radius) :
-    (expanded g r).card = ((expanded g r).card - 1) + 1 := by
+private def levelCandidates (g : Grid n) (r : Radius) : List ℚ :=
+  let qs := (List.finRange (n + 1)).map g.q
+  qs ++ qs.map (· + -r.val) ++ qs.map (· + r.val)
+
+private def sortedLevels (g : Grid n) (r : Radius) : List ℚ :=
+  (levelCandidates g r).dedup.insertionSort (· ≤ ·)
+
+private theorem sortedLevels_sorted (g : Grid n) (r : Radius) :
+    (sortedLevels g r).SortedLT := by
+  unfold sortedLevels
+  exact List.sortedLE_insertionSort.sortedLT_of_nodup
+    ((List.perm_insertionSort (· ≤ ·) _).nodup_iff.mpr (List.nodup_dedup _))
+
+private theorem sortedLevels_toFinset (g : Grid n) (r : Radius) :
+    (sortedLevels g r).toFinset = expanded g r := by
+  ext q
+  simp only [sortedLevels, levelCandidates, List.mem_toFinset, List.mem_insertionSort, List.mem_dedup,
+    List.mem_append, List.mem_map, List.mem_finRange, true_and, expanded, levels, translate,
+    Finset.mem_union, Finset.mem_image, Finset.mem_univ]
+
+private theorem sortedLevels_length (g : Grid n) (r : Radius) :
+    (sortedLevels g r).length = (expanded g r).card := by
+  rw [← sortedLevels_toFinset, List.toFinset_card_of_nodup (sortedLevels_sorted g r).nodup]
+
+private theorem sortedLevels_length_sub_add (g : Grid n) (r : Radius) :
+    (sortedLevels g r).length - 1 + 1 = (sortedLevels g r).length := by
   have h := (expanded_nonempty g r).card_pos
+  rw [sortedLevels_length]
   omega
 
 /-- Sort the distinct rational levels of the input and its positive and negative translates. -/
 def around (g : Grid n) (r : Radius) : Σ k : ℕ, Grid k :=
-  ⟨(expanded g r).card - 1,
-    ⟨(expanded g r).orderEmbOfFin (card_expanded g r),
-      ((expanded g r).orderEmbOfFin (card_expanded g r)).strictMono⟩⟩
+  ⟨(sortedLevels g r).length - 1,
+    ⟨fun i => (sortedLevels g r).get (i.cast (sortedLevels_length_sub_add g r)),
+      fun _ _ h => (sortedLevels_sorted g r).strictMono_get h⟩⟩
+
+private theorem card_expanded (g : Grid n) (r : Radius) :
+    (expanded g r).card = (around g r).1 + 1 :=
+  (sortedLevels_length g r).symm.trans (sortedLevels_length_sub_add g r).symm
 
 private theorem levels_around (g : Grid n) (r : Radius) :
     levels (around g r).2 = expanded g r := by
-  apply Finset.coe_injective
-  rw [levels, Finset.coe_image, Finset.coe_univ, Set.image_univ]
-  exact Finset.range_orderEmbOfFin _ _
+  ext q
+  rw [← sortedLevels_toFinset]
+  simp only [levels, Finset.mem_image, Finset.mem_univ, true_and, List.mem_toFinset,
+    List.mem_iff_get]
+  constructor
+  · rintro ⟨i, rfl⟩
+    exact ⟨i.cast (sortedLevels_length_sub_add g r), rfl⟩
+  · rintro ⟨i, hi⟩
+    exact ⟨i.cast (sortedLevels_length_sub_add g r).symm, hi⟩
 
 private theorem mem_expanded (g : Grid n) (r : Radius) (q : ℚ) :
     q ∈ expanded g r ↔ ∃ i, q = g.q i ∨ q = g.q i - r.val ∨ q = g.q i + r.val := by
@@ -110,7 +146,7 @@ private theorem card_translate_le (d : ℚ) (s : Finset ℚ) :
 
 /-- One expansion has at most three levels for every original level. -/
 theorem around_count_le (g : Grid n) (r : Radius) : (around g r).1 + 1 ≤ 3 * (n + 1) := by
-  change (expanded g r).card - 1 + 1 ≤ _
+  rw [← card_expanded g r]
   have h₁ := Finset.card_union_le (levels g ∪ translate (-r.val) (levels g))
     (translate r.val (levels g))
   have h₂ := Finset.card_union_le (levels g) (translate (-r.val) (levels g))
@@ -146,7 +182,6 @@ theorem around_around_count_le (g : Grid n) (r : Radius) :
     dsimp only [s, a, b, c, d]
     intro q
     tauto
-  change (expanded (around g r).2 r).card - 1 + 1 ≤ _
   rw [← card_expanded (around g r).2 r]
   have h₁ := Finset.card_union_le s a
   have h₂ := Finset.card_union_le (s ∪ a) b

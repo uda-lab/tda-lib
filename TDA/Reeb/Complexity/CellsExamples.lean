@@ -32,7 +32,7 @@ private def gapEnds (a : ℚ) : Grid 1 where
   increasing := by
     intro i j h
     have hq : (i.val : ℚ) < j.val := by exact_mod_cast (show i.val < j.val from h)
-    exact add_lt_add_left (div_lt_div_of_pos_right hq (by decide : 0 < (2 : ℚ))) a
+    exact add_lt_add_right (div_lt_div_of_pos_right hq (by decide : 0 < (2 : ℚ))) a
 
 private def zeroRadius : Radius := ⟨0, by decide⟩
 private def unitRadius : Radius := ⟨1, by decide⟩
