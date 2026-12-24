@@ -187,7 +187,9 @@ private theorem homologyClass_ne_zero_of_noTwoFaces
     (h₂ : IsEmpty (Face K 2)) (hz : (z : Chain K R 1) ≠ 0) :
     simplicialHomologyClass R K 1 z ≠ 0 := by
   intro hclass
-  let q := (homologyKernelQuotient R (simplicialChainComplex K R) 1).hom.hom
+  let q : simplicialHomology K R 1 →ₗ[R]
+      (↥(simplicialCycles K R 1) ⧸ simplicialBoundaries K R 1) :=
+    (homologyKernelQuotient R (simplicialChainComplex K R) 1).hom.hom
   have hq : (simplicialBoundaries K R 1).mkQ z = 0 := calc
     _ = q (simplicialHomologyClass R K 1 z) :=
       (simplicialHomologyClass_quotient R K 1 z).symm
@@ -261,7 +263,8 @@ theorem hollowTriangle_crossUniverse_class_map_nonzero :
       naturalEmbeddingVertexMap).hom (ULift.up y)) = _
     rw [hmap]
     rfl
-  have hx : x = 0 := hvalue.trans (by simp only [hstep, map_zero])
+  have hx : x = 0 :=
+    hvalue.trans (by simp only [hstep, map_zero] <;> rfl)
   exact hy (congrArg (ULift.down ∘ ULift.down) hx)
 
 /-- Identifying two vertices sends the hollow-triangle class to zero in degree one. -/

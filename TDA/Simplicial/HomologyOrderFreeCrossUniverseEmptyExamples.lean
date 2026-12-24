@@ -21,15 +21,13 @@ theorem emptyComplex_crossUniverse_map_eq_zero.{u,u',v} {V : Type u} {W : Type u
     (f : VertexMap (⊥ : PreAbstractSimplicialComplex V)
       (⊥ : PreAbstractSimplicialComplex W)) :
     simplicialHomologyMapOrderFreeCrossUniverse R n f = 0 := by
-  letI := ModuleCat.subsingleton_of_isZero (emptyOrderFreeHomology_isZero
-    (V := V) R n)
-  have hsource : IsZero
-      ((ModuleCat.uliftFunctor.{u', max u v} R).obj
-        (simplicialHomologyOrderFree (⊥ : PreAbstractSimplicialComplex V) R n)) := by
-    letI : Subsingleton
-        (ULift.{u'} (simplicialHomologyOrderFree (⊥ : PreAbstractSimplicialComplex V) R n)) :=
-      inferInstance
-    exact ModuleCat.isZero_of_subsingleton _
-  exact hsource.eq_zero_of_src _
+  let X := simplicialHomologyOrderFree (⊥ : PreAbstractSimplicialComplex V) R n
+  let F := ModuleCat.uliftFunctor.{u', max u v} R
+  letI : Subsingleton ↑X :=
+    ModuleCat.subsingleton_of_isZero (emptyOrderFreeHomology_isZero (V := V) R n)
+  letI : Subsingleton ↑(F.obj X) := by
+    change Subsingleton (ULift.{u'} ↑X)
+    infer_instance
+  exact (ModuleCat.isZero_of_subsingleton (F.obj X)).eq_zero_of_src _
 
 end TDA.Simplicial.CrossUniverseExamples
