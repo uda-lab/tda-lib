@@ -100,14 +100,12 @@ private def vertexLiftFlatten.{u,a,b} {V : Type u}
       (simplicialComplexULift.{u, max a b} K) where
   toFun := fun x => ULift.up x.down.down
   map_face s hs := by
-    classical
     change ∃ s₁ ∈ (simplicialComplexULift.{u, a} K).faces,
-      s₁.image (ULift.up : ULift.{a} V → ULift.{b} (ULift.{a} V)) = s at hs
-    rcases hs with ⟨s₁, hs₁, hs₂⟩
-    change ∃ t ∈ K.faces, t.image (ULift.up : V → ULift.{a} V) = s₁ at hs₁
-    rcases hs₁ with ⟨t, ht, ht₁⟩
+      @Finset.image _ _ (Classical.decEq _) ULift.up s₁ = s at hs
+    rcases hs with ⟨s₁, hs₁, rfl⟩
+    change ∃ t ∈ K.faces, @Finset.image _ _ (Classical.decEq _) ULift.up t = s₁ at hs₁
+    rcases hs₁ with ⟨t, ht, rfl⟩
     refine ⟨t, ht, ?_⟩
-    rw [← hs₂, ← ht₁]
     simp only [Finset.image_image] <;> rfl
 
 private theorem liftTuple_mem.{u,a} {V : Type u} [DecidableEq V]
@@ -138,6 +136,57 @@ private noncomputable def homologyOrderFreeULiftIsoIterated.{u,v,a,b}
       (simplicialHomologyOrderFree K R n) ≪≫
     simplicialHomologyOrderFreeULiftIso.{u, v, max a b} K R n
 
+private theorem chainMaps_flatten.{u,v,a,b}
+    {V : Type u} [LinearOrder V] [LinearOrder (ULift.{a} V)]
+    [LinearOrder (ULift.{b} (ULift.{a} V))] [LinearOrder (ULift.{max a b} V)]
+    (K : PreAbstractSimplicialComplex V) (R : Type v) [Ring R] (n : ℕ) :
+    let K₁ := simplicialComplexULift.{u,a} K
+    let K₂ := simplicialComplexULift.{max u a,b} K₁
+    let Kf := simplicialComplexULift.{u,max a b} K
+    ∀ (A : Chain K R n →ₗ[R] Chain K₁ R n)
+      (B : Chain K₁ R n →ₗ[R] Chain K₂ R n)
+      (C : Chain K R n →ₗ[R] Chain Kf R n),
+      (∀ x : Fin (n + 1) → V, Finset.univ.image x ∈ K →
+        A (orientedTuple K R x) = orientedTuple K₁ R (ULift.up ∘ x)) →
+      (∀ x : Fin (n + 1) → ULift.{a} V,
+        @Finset.image _ _ (LinearOrder.toDecidableEq _) x Finset.univ ∈ K₁ →
+        B (orientedTuple K₁ R x) = orientedTuple K₂ R (ULift.up ∘ x)) →
+      (∀ x : Fin (n + 1) → V, Finset.univ.image x ∈ K →
+        C (orientedTuple K R x) = orientedTuple Kf R (ULift.up ∘ x)) →
+      (vertexChainMap R (vertexLiftFlatten.{u,a,b} K) n).comp (B.comp A) = C := by
+  let K₁ := simplicialComplexULift.{u,a} K
+  let K₂ := simplicialComplexULift.{max u a,b} K₁
+  let flat := vertexLiftFlatten.{u,a,b} K
+  intro A B C hA hB hC
+  letI : DecidableEq (ULift.{a} V) := (inferInstance : LinearOrder _).toDecidableEq
+  letI : DecidableEq (ULift.{b} (ULift.{a} V)) :=
+    (inferInstance : LinearOrder _).toDecidableEq
+  apply Finsupp.lhom_ext
+  intro s c
+  let x : Fin (n + 1) → V := s.1.orderEmbOfFin s.2.2
+  have hx : Finset.univ.image x ∈ K := by
+    simpa only [x, Finset.image_orderEmbOfFin_univ] using s.2.1
+  have hx₁ : Finset.univ.image (ULift.up ∘ x) ∈ K₁ := liftTuple_mem x hx
+  have hx₂ : Finset.univ.image (ULift.up ∘ (ULift.up ∘ x)) ∈ K₂ :=
+    liftTuple_mem (ULift.up ∘ x) hx₁
+  have hgen : Finsupp.single s c = c • orientedTuple K R x := by
+    rw [show orientedTuple K R x = Finsupp.single s (1 : R) from orientedTuple_face K R s]
+    simp
+  change (vertexChainMap R flat n) (B (A (Finsupp.single s c))) = C (Finsupp.single s c)
+  rw [hgen]
+  simp only [map_smul, hA x hx, hB (ULift.up ∘ x) hx₁, hC x hx]
+  rw [vertexChainMap_orientedTuple R flat _ hx₂] <;> rfl
+
+private theorem orderFreeMap_comp {V W U : Type u}
+    {K : PreAbstractSimplicialComplex V} {L : PreAbstractSimplicialComplex W}
+    {M : PreAbstractSimplicialComplex U}
+    (R : Type v) [Ring R] (n : ℕ) (f : VertexMap K L) (g : VertexMap L M) :
+    simplicialHomologyMapOrderFree R n (VertexMap.comp f g) =
+      simplicialHomologyMapOrderFree R n f ≫ simplicialHomologyMapOrderFree R n g :=
+  @simplicialHomologyMap_comp V W U (IsWellOrder.linearOrder WellOrderingRel)
+    (IsWellOrder.linearOrder WellOrderingRel) (IsWellOrder.linearOrder WellOrderingRel)
+    K L M R _ f g n
+
 private theorem liftIso_flatten_vertex.{u,v,a,b}
     {V : Type u} (K : PreAbstractSimplicialComplex V)
     (R : Type v) [Ring R] (n : ℕ) :
@@ -165,24 +214,8 @@ private theorem liftIso_flatten_vertex.{u,v,a,b}
   letI : LinearOrder (ULift.{b} (ULift.{a} V)) :=
     IsWellOrder.linearOrder WellOrderingRel
   letI : LinearOrder (ULift.{max a b} V) := IsWellOrder.linearOrder WellOrderingRel
-  have hchain : (vertexChainMap R flat n).comp (B.comp A) = C := by
-    apply Finsupp.lhom_ext
-    intro s c
-    let x : Fin (n + 1) → V := s.1.orderEmbOfFin s.2.2
-    have hx : Finset.univ.image x ∈ K := by
-      simpa only [x, Finset.image_orderEmbOfFin_univ] using s.2.1
-    have hx₁ : Finset.univ.image (ULift.up ∘ x) ∈ K₁ :=
-      liftTuple_mem x hx
-    have hx₂ : Finset.univ.image (ULift.up ∘ (ULift.up ∘ x)) ∈ K₂ :=
-      liftTuple_mem (ULift.up ∘ x) hx₁
-    have hgen : Finsupp.single s c = c • orientedTuple K R x := by
-      rw [show orientedTuple K R x = Finsupp.single s (1 : R) from
-        orientedTuple_face K R s]
-      simp
-    rw [hgen]
-    simp only [LinearMap.comp_apply, map_smul, ha x hx,
-      hb (ULift.up ∘ x) hx₁,
-      vertexChainMap_orientedTuple R flat _ hx₂, hf x hx] <;> rfl
+  have hchain : (vertexChainMap R flat n).comp (B.comp A) = C :=
+    chainMaps_flatten K R n A B C ha hb hf
   let S := (simplicialChainComplex K R).sc n
   have hsurj : Function.Surjective (simplicialHomologyClass R K n) := by
     change Function.Surjective
@@ -243,13 +276,9 @@ private theorem crossUniverseMap_liftFlatten_naturality.{u,u',v,b}
         simplicialHomologyMapOrderFree R n dL =
       simplicialHomologyMapOrderFree R n dK ≫
         simplicialHomologyMapOrderFree R n fflat := by
-    simp only [simplicialHomologyMapOrderFree]
-    calc
-      _ = simplicialHomologyMap R (VertexMap.comp
-            (VertexMap.uliftTo.{max u u',max u u',b,b} fₗ) dL) n := by
-          rw [← simplicialHomologyMap_comp]
-      _ = simplicialHomologyMap R (VertexMap.comp dK fflat) n := by rw [hv]
-      _ = _ := by rw [simplicialHomologyMap_comp]
+    exact ((orderFreeMap_comp R n _ dL).symm.trans
+      (congrArg (simplicialHomologyMapOrderFree R n) hv)).trans
+      (orderFreeMap_comp R n dK fflat)
   let F := ModuleCat.uliftFunctor.{b, max (max u v) u'} R
   have hl : F.map (simplicialHomologyMapOrderFreeCrossUniverse R n f) ≫ F.map ul.hom =
       F.map ua.hom ≫ F.map (simplicialHomologyMapOrderFree R n fₗ) := by
@@ -264,7 +293,6 @@ private theorem crossUniverseMap_liftFlatten_naturality.{u,u',v,b}
     _ = F.map ua.hom ≫ ubK.hom ≫
         simplicialHomologyMapOrderFree R n dK ≫ simplicialHomologyMapOrderFree R n fflat := by
       rw [reassoc_of% hl, reassoc_of% hnat, hmap]
-      simp only [Category.assoc]
     _ = _ := by rw [← reassoc_of% hK]
 
 private theorem moduleCatULiftSwapIso_homologyOrderFreeULiftIsoIterated.{u,v,a,b}
@@ -331,25 +359,32 @@ theorem simplicialHomologyMapOrderFreeCrossUniverse_comp.{u,u',u'',v}
       simplicialHomologyMapOrderFree R n fflat ≫
         simplicialHomologyMapOrderFree R n gflat =
       simplicialHomologyMapOrderFree R n fgflat := by
-    calc
-      _ = simplicialHomologyMapOrderFree R n (VertexMap.comp fflat gflat) := by
-        simp only [simplicialHomologyMapOrderFree]
-        rw [← simplicialHomologyMap_comp]
-      _ = _ := by rw [heq]
-  have hK := moduleCatULiftSwapIso_homologyOrderFreeULiftIsoIterated.{u,v,u'',u'}
-    K R n
-  have hL := moduleCatULiftSwapIso_homologyOrderFreeULiftIsoIterated.{u',v,u,u''}
-    L R n
-  have hM := moduleCatULiftSwapIso_homologyOrderFreeULiftIsoIterated.{u'',v,u',u}
-    M R n
+    exact (orderFreeMap_comp R n fflat gflat).symm.trans
+      (congrArg (simplicialHomologyMapOrderFree R n) heq)
+  let J_K := homologyOrderFreeULiftIsoIterated.{u,v,u',u''} K R n
+  let J_L := homologyOrderFreeULiftIsoIterated.{u',v,u,u''} L R n
+  let J_M := homologyOrderFreeULiftIsoIterated.{u'',v,u',u} M R n
+  have hK : eK.hom ≫ J_K.hom = I_K.hom :=
+    moduleCatULiftSwapIso_homologyOrderFreeULiftIsoIterated.{u,v,u'',u'} K R n
+  have hL : eL.hom ≫ I_L.hom = J_L.hom :=
+    moduleCatULiftSwapIso_homologyOrderFreeULiftIsoIterated.{u',v,u,u''} L R n
+  have hM : eM.hom ≫ I_M.hom = J_M.hom :=
+    moduleCatULiftSwapIso_homologyOrderFreeULiftIsoIterated.{u'',v,u',u} M R n
+  have hfc : Ff.map (simplicialHomologyMapOrderFreeCrossUniverse R n f) ≫ J_L.hom =
+      J_K.hom ≫ simplicialHomologyMapOrderFree R n fflat := hf
+  have hgc : Fg.map (simplicialHomologyMapOrderFreeCrossUniverse R n g) ≫ J_M.hom =
+      I_L.hom ≫ simplicialHomologyMapOrderFree R n gflat := hg
+  have hfgc :
+      Ffg.map (simplicialHomologyMapOrderFreeCrossUniverse R n (VertexMap.comp f g)) ≫
+        I_M.hom = I_K.hom ≫ simplicialHomologyMapOrderFree R n fgflat := hcomp
   change Ffg.map (simplicialHomologyMapOrderFreeCrossUniverse R n (VertexMap.comp f g)) =
     eK.hom ≫ Ff.map (simplicialHomologyMapOrderFreeCrossUniverse R n f) ≫
       eL.hom ≫ Fg.map (simplicialHomologyMapOrderFreeCrossUniverse R n g) ≫ eM.hom
   apply (cancel_mono I_M.hom).mp
-  rw [hcomp]
+  rw [hfgc]
   symm
-  simp only [Category.assoc, hM, reassoc_of% hg, reassoc_of% hL,
-    reassoc_of% hf, reassoc_of% hK, hmaps]
+  simp only [Category.assoc, hM, reassoc_of% hgc, reassoc_of% hL,
+    reassoc_of% hfc, reassoc_of% hK, hmaps]
 
 end
 
