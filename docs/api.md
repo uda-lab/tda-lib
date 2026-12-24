@@ -685,6 +685,8 @@ second-strip triangle with tag `(s, true, true, h)`.
 `gapRing_disjoint_collarRing` and `collarRing_disjoint_rowRing` show that the ranges of
 `gapRing P j s` and `collarRing P j s`, and of `collarRing P j s` and `rowRing P i`, are
 disjoint. These are the ring hypotheses of `stripTri_card` and the strip classification.
+`gapRing_ne_collarRing`, `gapRing_ne_rowRing` and `collarRing_ne_rowRing` separate the
+gap-ring, private-triple and row vertices of any two ports and rows.
 
 ### Port complex face indices
 

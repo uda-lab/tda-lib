@@ -943,3 +943,6 @@ import TDA
 #print axioms TDA.Simplicial.Patch.rowRing_injective
 #print axioms TDA.Simplicial.Patch.gapRing_disjoint_collarRing
 #print axioms TDA.Simplicial.Patch.collarRing_disjoint_rowRing
+#print axioms TDA.Simplicial.Patch.gapRing_ne_collarRing
+#print axioms TDA.Simplicial.Patch.gapRing_ne_rowRing
+#print axioms TDA.Simplicial.Patch.collarRing_ne_rowRing
