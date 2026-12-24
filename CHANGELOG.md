@@ -8,6 +8,16 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- Specification of a column reduction and uniqueness of its pivots, in
+  `TDA.Persistence.Reduction`: `IsColumnReduction D R V` states `R = D * V` with `V` upper
+  triangular with ones on the diagonal and distinct pivots in the nonzero columns of `R`, for
+  rows `Fin m` and columns in any finite linear order.
+  `matrixReductionTrace_isColumnReduction` proves it for the all-column reducer.
+  `IsColumnReduction.columnPivot_eq` and `IsColumnReduction.pivotPairs_eq` prove that two
+  reductions of the same matrix have the same pivot in every column and the same set of pivot
+  pairs. The predicate `DistinctPivots` is generalized from square matrices to matrices with
+  rows `Fin m` and columns in any type; the earlier form is the case of the column type `Fin m`.
+
 - Pendant-leaf graphs for rational common-grid Reeb diagrams, in `TDA.Reeb.Complexity.Leaves`.
   `Token`, `color`, `incident`, `Node` and `plain` retain vertex positions and each arc
   occurrence. `incident_symm`, `incident_loopless`, `plain_symm` and `plain_loopless` give
@@ -48,6 +58,28 @@ cross-version compatibility promise.
   binary dot-product tests and characterize feasibility. `CornerExamples` checks zero-size,
   required and free cells, a feasible 2×2 partial product, repeated entries, and a two-sided
   slack regression.
+
+- Unit-edge subdivision with independent collars: `TDA.Simplicial.Localization.mesh` subdivides a
+  `Plan` (a complex of dimension at most two with positive edge weights and a positive collar
+  depth) by replacing each edge with a path of unit segments and each triangle with its own
+  collar of strip bands and a cone, on `Fin (vertices L)` with `vertices_eq`. `edgeEquiv`,
+  `triEquiv` and `vertexEquiv` classify its edges, triangles and vertices by labels;
+  `card_vertexFaces`, `card_edges`, `card_triangles`, `mesh_card_le`,
+  `mesh_faces_eq_empty_iff`, `singleton_oldVertex_mem_iff` and `exists_edge_of_oldVertex_mem`
+  give counts and the behaviour of old vertices, with `exists_not_oldVertex_of_triangle` and
+  `pair_oldVertex_mem_iff` excluding old triangles and unsplit heavy edges; `perimEquiv`,
+  `segment_perimEquiv`, `perimVertex_injective` and `perimVertex_eq_perimVertex` describe
+  perimeters; `ringVertex_succ_ne`, `centerVertex_injective`, `ringVertex_succ_ne_centerVertex`,
+  `ringVertex_succ_ne_pathVertex`, `centerVertex_ne_pathVertex`, `ringVertex_succ_ne_oldVertex`,
+  `centerVertex_ne_oldVertex`, `ringVertex_succ_ne_perimVertex` and `centerVertex_ne_perimVertex`
+  separate the private collar vertices from path, perimeter and old vertices, from every centre
+  and from the private ring vertices of other triangles. Public examples are
+  `heavy_perimeter`, `heavy_vertices`, `heavy_vertexFaces`, `heavy_edges`, `heavy_triangles`,
+  `heavy_old_faces`, `t012_side_two`, `t023_side_zero`,
+  `kite_perimeter`, `kite_perimEquiv`, `kite_reversed`, `kite_segments`,
+  `kite_collars_disjoint`, `edgePlan_counts`, `emptyPlan_zero`, `emptyPlan_one`,
+  `isolated_stays`, `deep_perimeter`, `deep_vertexFaces`, `deep_edges`, `deep_triangles` and
+  `deep_intermediate`.
 
 ## v0.7.1
 
