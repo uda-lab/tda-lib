@@ -93,7 +93,8 @@ The Simplicial examples include `hollowTriangle_crossUniverse_class_map_nonzero`
 `crossUniverse_comp_three_universes`, and
 `emptyComplex_crossUniverse_map_eq_zero`.
 The chain comparison is `chainULiftMappedComplexIso` for the inherited order on lifted
-vertices. The isomorphism `homologyFunctorMapIso` compares the homology functors before and
+vertices. `chainULiftMappedComplexIso_hom_f_single` gives its action on each face generator.
+The isomorphism `homologyFunctorMapIso` compares the homology functors before and
 after applying a homology-preserving functor.
 
 ### Order-free simplicial persistence modules and diagrams

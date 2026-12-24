@@ -217,6 +217,18 @@ noncomputable def chainULiftMappedComplexIso {V : Type u} [LinearOrder V]
     exact congrArg (fun f => f c.down)
       (chainULiftEquiv_boundary.{u, v, r} K k j).symm)
 
+/-- The chain lift sends each face generator to the generator of its vertex image. -/
+theorem chainULiftMappedComplexIso_hom_f_single
+    {V : Type u} [LinearOrder V] (K : PreAbstractSimplicialComplex V)
+    (k : Type v) [Ring k] (n : ℕ) (s : Face K n) :
+    ∃ t : Face (simplicialComplexULift.{u, r} K) n,
+      t.1 = s.1.image (ULift.up : V → ULift.{r} V) ∧
+      ∀ a : k, ((chainULiftMappedComplexIso.{u, v, r} K k).hom.f n).hom
+          (ULift.up (Finsupp.single s a)) = Finsupp.single t a := by
+  refine ⟨faceULiftMap.{u, r} K n s, rfl, ?_⟩
+  intro a
+  exact chainULiftEquiv_single K k n s a
+
 /-- The order-free homology of a vertex lift, with the source homology carrier lifted to the
 same universe as the lifted vertices. -/
 noncomputable def simplicialHomologyOrderFreeULiftIso {V : Type u}

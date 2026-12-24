@@ -740,6 +740,7 @@ import TDA
 #print axioms TDA.Simplicial.CrossUniverseExamples.emptyComplex_crossUniverse_map_eq_zero
 #print axioms TDA.Simplicial.homologyFunctorMapIso
 #print axioms TDA.Simplicial.chainULiftMappedComplexIso
+#print axioms TDA.Simplicial.chainULiftMappedComplexIso_hom_f_single
 
 -- Sparse patch coordinates and occurrence-count matrix interfaces (Issue #1651).
 #print axioms TDA.Simplicial.Patch.code_injective

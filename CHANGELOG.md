@@ -193,6 +193,7 @@ cross-version compatibility promise.
 - Cross-universe order-free simplicial homology maps (#1633): `VertexMap.uliftTo` and
   `VertexMap.ulift` lift vertex maps. `simplicialHomologyMapOrderFreeCrossUniverse` uses
   `chainULiftMappedComplexIso` and `homologyFunctorMapIso` through the ULift comparison.
+  `chainULiftMappedComplexIso_hom_f_single` gives the chain comparison on face generators.
   `simplicialHomologyOrderFreeULiftIso_naturality_vertexMap` proves naturality and
   `simplicialHomologyOrderFreeULiftIso_chain_classes` gives its cycle representative.
   The induced map preserves identities (`simplicialHomologyMapOrderFreeCrossUniverse_id`)
