@@ -10782,3 +10782,4 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.Morse.Optimal.SpokesExamples.twoPeel_skipped
 #print axioms TDA.Persistence.Morse.Optimal.SpokesExamples.twoPeel_lift
 #print axioms TDA.Persistence.Morse.Optimal.SpokesExamples.simplexPeel_lift
+#print axioms TDA.Persistence.InterleavingComplexity.tests_iff

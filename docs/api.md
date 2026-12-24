@@ -2657,6 +2657,20 @@ when `0 ≤ a` and `0 ≤ b` by `pt_nonneg`). The two singleton classes differ a
 free fibers are zero (`empty_free_fibers`) and so is the presented fiber (`empty_fiber`);
 `emptyInput_fiber` shows that every fiber of the input without generators or relations is zero.
 
+### Prescribed binary dot products for three-literal clauses
+
+Import `TDA.Persistence.InterleavingComplexity.OneTest`. A `Formula n m` lists three signed
+literal occurrences per clause over `n` variables. A literal is a variable and the Boolean
+value that makes it true. `Sat φ` requires at least one true occurrence in each clause.
+`OneTest a d b` records the support masks `allowA` and `allowB` and the required product
+entries `must`. `Feasible T` asks for an `a × d` matrix and a `d × b` matrix over `F = ZMod 2`
+with zeros outside the support masks and product one at each required entry.
+
+`tests φ` constructs a `OneTest (n + 2) (2 * n + 1) (1 + 3 * n + m)` with one row per variable
+and two additional rows for the assignment and guard. Each clause uses the union of its
+literal coordinates as its support. `tests_iff φ` states `Feasible (tests φ) ↔ Sat φ` for all
+`n` and `m`, including empty formulas, repeated literals and unused variables.
+
 ### Finite presentations of categorical colimits
 
 `GradedFree.FinitelyPresented` remains the existence of a finite graded-free

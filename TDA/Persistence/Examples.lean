@@ -383,3 +383,4 @@ import TDA.Persistence.SublevelDiagramOrderFreeTypeOneHollowExamples
 import TDA.Persistence.SublevelDiagramOrderFreeExamples
 import TDA.Persistence.Morse.Optimal.CountExamples
 import TDA.Persistence.Morse.Optimal.SpokesExamples
+import TDA.Persistence.InterleavingComplexity.OneTestExamples

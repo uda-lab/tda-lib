@@ -8,6 +8,13 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- Prescribed binary dot products for ordinary three-literal satisfiability:
+  `InterleavingComplexity.Formula` and `Sat` describe signed occurrences and satisfaction;
+  `OneTest` and `Feasible` describe matrix support and prescribed product entries over
+  `F = ZMod 2`. The executable `tests` builds the masks, and `tests_iff` proves feasibility
+  is equivalent to satisfiability, including empty formulas, repeated literals and unused
+  variables.
+
 - Finite merge trees on a rational grid: `Complexity.Merge` stores label counts per level, the
   maps one level up and a single top label, with `Merge.layers` as layer data. `width`, `hop` and
   `advance` (with `advance_refl`, `advance_of_eq`, `advance_hop`, `advance_trans`,
