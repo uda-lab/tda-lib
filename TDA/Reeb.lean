@@ -86,3 +86,4 @@ import TDA.Reeb.ThickeningWindow
 import TDA.Reeb.ThickeningPresentation
 import TDA.Reeb.ThickeningConstructible
 import TDA.Reeb.ThickeningCosheafComparison
+import TDA.Reeb.Complexity.Cells

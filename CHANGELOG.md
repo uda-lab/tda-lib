@@ -261,6 +261,17 @@ cross-version compatibility promise.
   whose reduced coefficient is `1/2`, and the public counted-reducer and barcode correctness
   equalities.
 
+- Normal intervals on Reeb grids in `TDA.Reeb.Complexity.Cells`: endpoint positions
+  (`cellEndpoint_zero`, `cellEndpoint_level`, `cellEndpoint_last`, `cellEndpoint_strictMono`),
+  envelope representatives (`view_normal`, `envelope_cell`, `view_injective`), Boolean
+  inclusion (`cellLE_spec`), and lexicographic enumeration (`mem_cells`, `cells_nodup`,
+  `cells_length_le`). The rational grid expansion `around` has real range
+  `around_range` and one- and two-step height bounds `around_count_le` and
+  `around_around_count_le`. The envelope identities `envelope_refine`, `envelope_shift`
+  and `envelope_shift_twice` handle refinement and one or two shifts. The rational
+  radius conversion satisfies `eps_doubleRadius`, and `roundCell_spec` identifies
+  rational cell rounding with the envelope of the thickened real interval.
+
 ## v0.7.0
 
 Published 2026-12-22. [Release notes](https://github.com/uda-lab/tda-lib/releases/tag/v0.7.0)

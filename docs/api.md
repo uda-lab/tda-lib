@@ -6206,6 +6206,34 @@ to tree witnesses. `stayBornLate` is a radius-one interleaving of the trees with
 `0, 1` built by `ofPointwise`; `stayBornLate_toFun`, `stayBornLate_invFun` and
 `stay_bornLate_treeAt` record its components and the interleavings in both orders.
 
+### Normal intervals on a critical grid
+
+In `TDA.Reeb.Complexity.Cells`, `Cell n` codes the empty interval and open intervals
+between distinct positions on a grid of `n + 1` levels. `cellEndpoint_zero`,
+`cellEndpoint_level`, and `cellEndpoint_last` describe the negative-infinity sentinel,
+the finite levels, and the positive-infinity sentinel of `cellEndpoint`.
+`cellEndpoint_strictMono` orders these positions. The semantic map `view` is injective
+(`view_injective`), its intervals are fixed by the envelope (`view_normal`), and every
+envelope has a representative (`envelope_cell`). `cellLE_spec` identifies the Boolean
+test `cellLE` with inclusion on any fixed semantic grid. `cells` enumerates bottom
+followed by pairs in lexicographic order, with membership (`mem_cells`), uniqueness
+(`cells_nodup`), and the bound `1 + (n + 3)^2` (`cells_length_le`).
+
+For a rational `Grid` and `Radius`, `around` sorts the distinct original and shifted
+levels. Its real range is their union (`around_range`). On an original grid of
+`n + 1` levels, one and two applications at the same radius have at most `3 * (n + 1)`
+and `5 * (n + 1)` levels (`around_count_le`, `around_around_count_le`).
+`eps_doubleRadius` identifies the real cast via `eps` of the rational `doubleRadius`
+with the sum of two copies of the cast radius.
+
+`envelope_refine` absorbs the envelope on a grid containing the original levels.
+`envelope_shift` moves an envelope past thickening at radius `ε` when the inner grid
+contains every original level shifted by `±ε`. `envelope_shift_twice` uses consecutive
+shifted-level inclusions to do the same for thickening at `ε + ε`. On rational grids,
+`roundCell` thickens a source code and scans the target levels using rational
+comparisons. `roundCell_spec` identifies its view with the envelope of the thickened
+source interval, including at radius zero.
+
 For every finite real graph `A` and every radius `ε ≥ 0`,
 `RGraph.bijective_cosheafFunctor_map_geometricSmoothingUnit_app_top` gives a bijection on the
 component values over the whole real line induced by the geometric smoothing unit of `A`.
