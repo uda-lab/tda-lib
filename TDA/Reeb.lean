@@ -5,6 +5,7 @@ import TDA.Reeb.ComponentsDiscrete
 import TDA.Reeb.ComponentsGluing
 import TDA.Reeb.ComponentsHomotopy
 import TDA.Reeb.Complexity.Layers
+import TDA.Reeb.Complexity.CutChange
 import TDA.Reeb.Complexity.Merge
 import TDA.Reeb.Complexity.Buckets
 import TDA.Reeb.ConstructibleComparison

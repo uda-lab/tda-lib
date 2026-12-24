@@ -4234,6 +4234,17 @@ import TDA
 #print axioms TDA.Reeb.Complexity.Examples.stayBornLate_toFun
 #print axioms TDA.Reeb.Complexity.Examples.stayBornLate_invFun
 #print axioms TDA.Reeb.Complexity.Examples.stay_bornLate_treeAt
+
+-- Changing the cut of finite merge trees (Issue #1708).
+#print axioms TDA.Reeb.Complexity.stage_window
+#print axioms TDA.Reeb.Complexity.treeAt_cut_iff
+#print axioms TDA.Reeb.Complexity.Examples.window_at_levels
+#print axioms TDA.Reeb.Complexity.Examples.window_near_level
+#print axioms TDA.Reeb.Complexity.Examples.window_terminal
+#print axioms TDA.Reeb.Complexity.Examples.point_treeAt_zero_cuts
+#print axioms TDA.Reeb.Complexity.Examples.stay_bornLate_cuts
+#print axioms TDA.Reeb.Complexity.Examples.stay_pair_cuts
+
 #print axioms TDA.Reeb.Complexity.levels0345_stage_val
 #print axioms TDA.Reeb.Complexity.stage_levels0345_of_le_zero
 #print axioms TDA.Reeb.Complexity.stage_levels0345_atoms
