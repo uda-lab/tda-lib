@@ -47,6 +47,7 @@ import TDA.Mapper.RefinementHomologyEssential
 import TDA.Mapper.DomainMap
 import TDA.Mapper.RefinementHomologyDomainMap
 import TDA.Mapper.RefinementHomologyOrderFree
+import TDA.Mapper.RefinementHomologyOrderFreeCompanions
 import TDA.Mapper.GraphPLReebScaling
 import TDA.Mapper.GraphPLReebMapPair
 import TDA.Mapper.GraphPLReebMergeFold
@@ -54,3 +55,4 @@ import TDA.Mapper.RefinementHomologyMapPair
 import TDA.Mapper.MapperReebConstructible
 import TDA.Mapper.GraphPLIncidence
 import TDA.Mapper.GraphPLIncidenceReebData
+import TDA.Mapper.GraphPLConstructibleHeight

@@ -1,6 +1,7 @@
 -- Ordinary Filtration library modules; standalone fixtures are in TDA.Filtration.Examples.
 import TDA.Filtration.Basic
 import TDA.Filtration.FilterFunction
+import TDA.Filtration.SupportRelabel
 import TDA.Filtration.GraphFilter
 import TDA.Filtration.GraphEdgeWeight
 import TDA.Filtration.Rips
@@ -58,3 +59,4 @@ import TDA.Filtration.RipsRelation
 import TDA.Filtration.SubdivisionRips
 import TDA.Filtration.FiniteGraded
 import TDA.Filtration.CollapseCertificateFamily
+import TDA.Filtration.SparseRips.OrderFree

@@ -74,7 +74,8 @@ private theorem read_addScaledColumn (d : Columns m k) (i j : Fin m) (a : k) :
 private def rowsOfColumns (d : Columns m k) : Rows m k :=
   Vector.ofFn fun i => Vector.ofFn fun j => (d.get j).get i
 
-private theorem vector_get_ofFn {n : Nat} {α : Type*} (f : Fin n → α) (i : Fin n) :
+/-- Reading index `i` of `Vector.ofFn f` returns `f i`. -/
+theorem vector_get_ofFn {n : Nat} {α : Type*} (f : Fin n → α) (i : Fin n) :
     (Vector.ofFn f).get i = f i := by
   simp [Vector.get, Fin.cast]
 

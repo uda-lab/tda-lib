@@ -62,32 +62,18 @@ instance rightOpenUnitInterval_finiteDimensional (t : ℝ) :
       (rightOpenUnitSupport_ordConnected i))).obj t)
   exact finiteFamily_finiteDimensional rightOpenUnitSupport rightOpenUnitSupport_ordConnected t
 
-private theorem familyModule_isLeftBounded {J : Type}
-    (S : J → Set ℝ) (hS : ∀ j, (S j).OrdConnected)
-    (hlower : ∀ j x, x ∈ S j → 0 ≤ x) :
-    (AlgebraicFamily.familyModule
-      (fun j => SupportInterval.module (k := ℚ) (S j) (hS j))).IsLeftBounded := by
-  refine ⟨0, fun t ht => ?_⟩
-  have hnot (j : J) : t ∉ S j := fun hx => not_le_of_gt ht (hlower j t hx)
-  refine ModuleCat.isZero_iff_subsingleton.mpr ⟨fun x y => ?_⟩
-  apply DFinsupp.ext
-  intro j
-  apply Subtype.ext
-  exact (SupportInterval.val_eq_zero (S j) (hnot j) _).trans
-    (SupportInterval.val_eq_zero (S j) (hnot j) _).symm
-
 private theorem closedUnitInterval_isLeftBounded : closedUnitInterval.IsLeftBounded := by
   change (AlgebraicFamily.familyModule (fun i : Fin 1 =>
     SupportInterval.module (k := ℚ) (closedUnitSupport i)
       (closedUnitSupport_ordConnected i))).IsLeftBounded
-  exact familyModule_isLeftBounded closedUnitSupport closedUnitSupport_ordConnected
+  exact familyModule_isLeftBounded closedUnitSupport closedUnitSupport_ordConnected 0
     (fun _ _ hx => (Set.mem_Icc.mp hx).1)
 
 private theorem rightOpenUnitInterval_isLeftBounded : rightOpenUnitInterval.IsLeftBounded := by
   change (AlgebraicFamily.familyModule (fun i : Fin 1 =>
     SupportInterval.module (k := ℚ) (rightOpenUnitSupport i)
       (rightOpenUnitSupport_ordConnected i))).IsLeftBounded
-  exact familyModule_isLeftBounded rightOpenUnitSupport rightOpenUnitSupport_ordConnected
+  exact familyModule_isLeftBounded rightOpenUnitSupport rightOpenUnitSupport_ordConnected 0
     (fun _ _ hx => le_of_lt (Set.mem_Ioc.mp hx).1)
 
 noncomputable abbrev closedUnitIntervalDiagram : LocallyFiniteDecoratedDiagram :=

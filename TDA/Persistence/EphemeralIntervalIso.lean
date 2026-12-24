@@ -1,6 +1,6 @@
 import TDA.Persistence.SupportInterval
 import TDA.Persistence.AlgebraicFamily
-import TDA.Persistence.CutSubspacesExamples
+import TDA.Persistence.EphemeralModule
 
 /-!
 The real-indexed algebraic sum of all singleton interval modules is the

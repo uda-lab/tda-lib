@@ -34,6 +34,7 @@ noncomputable def gradedFamilyShiftMap {k : Type u} [Field k] {ι : Type}
   naturality _ _ _ := by apply ModuleCat.hom_ext; rfl
 
 /-- An absolute labelwise height bound implies the corresponding directed shift bound. -/
+@[deprecated abs_sub_le_iff (since := "2026-12-23")]
 theorem height₂_le_height₁_add {α : Type} (h₁ h₂ : α → ℝ)
     (ε : ℝ≥0) (h : ∀ i, |h₁ i - h₂ i| ≤ (ε : ℝ)) (i : α) :
     h₂ i ≤ h₁ i + (ε : ℝ) := by
@@ -53,7 +54,9 @@ noncomputable def matrixGeneratorShiftMap (X : MatrixPresentation k P g r)
       (gradedFamily (Fin g) (fun j => h₁ (X.generatorGrade j))) ⟶
     (shift ε).obj (GradedFree.module (R := k)
       (gradedFamily (Fin g) (fun j => h₂ (X.generatorGrade j))))
-  exact gradedFamilyShiftMap _ _ ε (height₂_le_height₁_add _ _ ε hg)
+  exact gradedFamilyShiftMap _ _ ε fun j => by
+    have := (abs_sub_le_iff.mp (hg j)).2
+    linarith
 
 /-- The relation shift map induced by two height regradings of one matrix. -/
 noncomputable def matrixRelationShiftMap (X : MatrixPresentation k P g r)
@@ -68,7 +71,9 @@ noncomputable def matrixRelationShiftMap (X : MatrixPresentation k P g r)
       (gradedFamily (Fin r) (fun i => h₁ (X.relationGrade i))) ⟶
     (shift ε).obj (GradedFree.module (R := k)
       (gradedFamily (Fin r) (fun i => h₂ (X.relationGrade i))))
-  exact gradedFamilyShiftMap _ _ ε (height₂_le_height₁_add _ _ ε hr)
+  exact gradedFamilyShiftMap _ _ ε fun j => by
+    have := (abs_sub_le_iff.mp (hr j)).2
+    linarith
 
 /-- The generator and relation shift maps commute with the same coefficient rows. -/
 theorem matrixRelationShiftSquare (X : MatrixPresentation k P g r)
@@ -96,8 +101,9 @@ theorem matrixRelationShiftSquare (X : MatrixPresentation k P g r)
     apply GradedFree.lift_unique (R := k) A.relations T s
     intro i
     let q := A.relationGrade i
-    have hε := height₂_le_height₁_add
-      (fun i => h₁ (X.relationGrade i)) (fun i => h₂ (X.relationGrade i)) ε hr i
+    have hε : h₂ (X.relationGrade i) ≤ h₁ (X.relationGrade i) + (ε : ℝ) := by
+      have := (abs_sub_le_iff.mp (hr i)).2
+      linarith
     have hB : B.relationGrade i ≤ q + (ε : ℝ) := hε
     have hshiftBirth :
         (matrixRelationShiftMap X h₁ h₂ ε hr).app q
@@ -176,5 +182,22 @@ theorem matrixGeneratorShiftInterleaving (X : MatrixPresentation k P g r)
     RealShift.compIso_hom_app, RealShift.transition_app]
   apply ModuleCat.hom_ext
   rfl
+
+/-- One direction of the generator-height bound supplies the reverse bound and both shift maps. -/
+theorem matrixGeneratorShiftInterleaving_of_one_sided_bound
+    (X : MatrixPresentation k P g r) (h₁ h₂ : P →o ℝ) (ε : ℝ≥0)
+    (hg₁ : ∀ j : Fin g,
+      |h₁ (X.generatorGrade j) - h₂ (X.generatorGrade j)| ≤ (ε : ℝ)) :
+    matrixGeneratorShiftMap X h₁ h₂ ε hg₁ ≫
+      (shift ε).map (matrixGeneratorShiftMap X h₂ h₁ ε
+        (fun j => (abs_sub_comm _ _).trans_le (hg₁ j))) ≫
+      (RealShift.compIso ε ε
+        (GradedFree.module (R := k)
+          (X.regrade h₁ h₁.monotone).toPresentation.generators)).hom =
+    RealShift.transition (ε + ε)
+      (GradedFree.module (R := k)
+        (X.regrade h₁ h₁.monotone).toPresentation.generators) := by
+  exact matrixGeneratorShiftInterleaving X h₁ h₂ ε hg₁
+    (fun j => (abs_sub_comm _ _).trans_le (hg₁ j))
 
 end TDA.Persistence

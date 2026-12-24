@@ -2,6 +2,7 @@ import Mathlib.Data.Rat.Cast.Order
 import Mathlib.Order.Prod.Lex.Basic
 import TDA.Persistence.Reduction.FilteredNormalForm.NormalMatrix
 import TDA.Persistence.Reduction.TraceCertificate
+import TDA.Persistence.Reduction.StoredRows
 
 set_option autoImplicit false
 
@@ -11,8 +12,9 @@ universe u
 
 variable {g r : ℕ}
 
-/-- A generator or relation occurrence in a rectangular presentation. -/
-abbrev Event (g r : ℕ) := Fin g ⊕ Fin r
+/-- A generator or relation occurrence in a rectangular presentation; the occurrence label type
+`Label g r` of the stored reducer. -/
+abbrev Event (g r : ℕ) := Label g r
 
 /-- The rational height of an event occurrence. -/
 def eventHeight (hg : Fin g → ℚ) (hr : Fin r → ℚ) : Event g r → ℚ :=

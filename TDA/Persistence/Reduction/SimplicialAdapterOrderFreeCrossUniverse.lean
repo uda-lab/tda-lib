@@ -1,5 +1,6 @@
 import TDA.Persistence.Reduction.SimplicialAdapterOrderFree
 import TDA.Simplicial.HomologyOrderFreeULift
+import TDA.Filtration.SupportRelabel
 
 set_option autoImplicit false
 set_option maxHeartbeats 800000
@@ -21,15 +22,11 @@ variable {f : FilterFunction K α}
 
 private def usedVertices (K : PreAbstractSimplicialComplex V) [Fintype (TotalFace K)] :
     Finset V :=
-  Finset.univ.biUnion fun s : TotalFace K => s.val
+  TDA.Filtration.usedVertices K
 
 private abbrev usedVertexType (K : PreAbstractSimplicialComplex V)
     [Fintype (TotalFace K)] :=
-  {x : V // x ∈ usedVertices K}
-
-private instance usedVertexFintype (K : PreAbstractSimplicialComplex V)
-    [Fintype (TotalFace K)] : Fintype (usedVertexType K) :=
-  Fintype.ofFinset (usedVertices K) (fun _ => Iff.rfl)
+  TDA.Filtration.usedVertexType K
 
 private noncomputable def usedVertexOrderIso (K : PreAbstractSimplicialComplex V)
     [Fintype (TotalFace K)] : usedVertexType K ≃o Fin (Fintype.card (usedVertexType K)) := by
@@ -37,7 +34,7 @@ private noncomputable def usedVertexOrderIso (K : PreAbstractSimplicialComplex V
 
 private theorem mem_usedVertices_of_face {s : Finset V} (hs : s ∈ K) {x : V}
     (hx : x ∈ s) : x ∈ usedVertices K := by
-  unfold usedVertices
+  unfold usedVertices TDA.Filtration.usedVertices
   simp only [Finset.mem_biUnion, Finset.mem_univ, true_and]
   exact ⟨⟨s, hs⟩, hx⟩
 

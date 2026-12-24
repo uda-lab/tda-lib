@@ -1590,3 +1590,48 @@ import TDA
 #print axioms TDA.Mapper.MultiNerveRefinementDecidableEqExamples.emptyImage_map_representative
 #print axioms TDA.Mapper.MultiNerveRefinementDecidableEqExamples.emptyImage_classical_compatibility
 #print axioms TDA.Mapper.MultiNerveRefinementDecidableEqExamples.emptyImage_map_injective
+
+-- Order-free Mapper homology modules, barcodes, step diagrams and bounds (Issue #1630).
+#print axioms TDA.Mapper.mapperHomologyPModuleOrderFree
+#print axioms TDA.Mapper.mapperHomologyPModuleOrderFree_finiteDimensional
+#print axioms TDA.Mapper.mapperHomologyPModuleOrderFreeIso
+#print axioms TDA.Mapper.realInterleavingDistance_centredMapperHomologyOrderFree_le
+#print axioms TDA.Mapper.le_realInterleavingDistance_centredMapperHomologyOrderFree_of_finrank_lt
+#print axioms TDA.Mapper.stepMapperDiagramOrderFree
+#print axioms TDA.Mapper.stepMapperDiagramOrderFree_eq
+#print axioms TDA.Mapper.mapperBarcodeOrderFree
+#print axioms TDA.Mapper.mapperBarcodeOrderFree_eq
+#print axioms TDA.Mapper.nonempty_mapperBarcodeOrderFreeIso
+#print axioms TDA.Mapper.nonempty_iso_iff_mapperBarcodeOrderFree_eq
+#print axioms TDA.Mapper.card_essentialPart_cappedCentredDiagramOrderFree_zero
+#print axioms TDA.Mapper.card_essentialPart_cappedCentredDiagramOrderFree_succ
+#print axioms TDA.Mapper.card_essentialPart_cappedCentredDiagramOrderFree_zero_of_unique
+#print axioms TDA.Mapper.bottleneck_cappedCentredDiagramOrderFree_lt_top
+#print axioms TDA.Mapper.card_essentialPart_cappedCentredDiagramOrderFree_plHeight
+#print axioms TDA.Mapper.card_essentialPart_cappedCentredDiagramOrderFree_plHeight_zero_of_unique
+#print axioms TDA.Mapper.RefinementHomologyOrderFreeCompanionsExamples.shiftByOne
+#print axioms TDA.Mapper.RefinementHomologyOrderFreeCompanionsExamples.id_shiftByOne_interleavingDistance_le
+#print axioms TDA.Mapper.RefinementHomologyOrderFreeCompanionsExamples.mergeReversedOrder
+#print axioms TDA.Mapper.RefinementHomologyOrderFreeCompanionsExamples.merge_mapperBarcodeOrderFree_eq_reversed
+#print axioms TDA.Mapper.RefinementHomologyOrderFreeCompanionsExamples.merge_mapperBarcodeOrderFree
+#print axioms TDA.Mapper.RefinementHomologyOrderFreeCompanionsExamples.merge_mapperBarcode_reversed
+#print axioms TDA.Mapper.RefinementHomologyOrderFreeCompanionsExamples.h31
+#print axioms TDA.Mapper.RefinementHomologyOrderFreeCompanionsExamples.quarterGrid9
+#print axioms TDA.Mapper.RefinementHomologyOrderFreeCompanionsExamples.edge_bottleneck_cappedCentredDiagramOrderFree_lt_top
+#print axioms TDA.Mapper.RefinementHomologyOrderFreeCompanionsExamples.edge_essential_zero_orderFree
+#print axioms TDA.Mapper.RefinementHomologyOrderFreeCompanionsExamples.emptyDomain_mapperBarcodeOrderFree
+#print axioms TDA.Mapper.RefinementHomologyOrderFreeCompanionsExamples.mergeIndex_finite
+#print axioms TDA.Mapper.RefinementHomologyOrderFreeCompanionsExamples.emptyMap_componentIndex_isEmpty
+#print axioms TDA.Mapper.RefinementHomologyOrderFreeCompanionsExamples.emptyMap_face_isEmpty
+
+-- Graph-PL heights as constructible heights in any universe.
+#print axioms TDA.Mapper.GraphPL.isConstructibleHeight_plHeight
+#print axioms TDA.Mapper.GraphPL.constructibleHeightDistance_plHeight_le
+#print axioms TDA.Mapper.GraphPL.constructibleHeightDistance_plHeight_le_edist
+#print axioms TDA.Mapper.GraphPL.reebGraphOfHeightPlHeightIso
+#print axioms TDA.Mapper.GraphPL.constructibleHeightDistance_plHeight
+#print axioms TDA.Mapper.GraphPLConstructibleHeightExamples.pathUp
+#print axioms TDA.Mapper.GraphPLConstructibleHeightExamples.lowHeights
+#print axioms TDA.Mapper.GraphPLConstructibleHeightExamples.highHeights
+#print axioms TDA.Mapper.GraphPLConstructibleHeightExamples.pathUp_le_one
+#print axioms TDA.Mapper.GraphPLConstructibleHeightExamples.pathUp_le_edist

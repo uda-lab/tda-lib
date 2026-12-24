@@ -159,22 +159,6 @@ private theorem compactSliceRegrade_barcode_lipschitz_of_grade_bounds
       simpa [compactSliceRegrade] using hstable.property
     _ = (K : ℝ≥0∞) * edist x y := hrad
 
-private theorem compactSliceGradeRadius_nonneg_local
-    (X : MatrixPresentation k (Fin 2 → ℝ) g r)
-    (Y : MatrixPresentation k (Fin 2 → ℝ) g' r') :
-    0 ≤ compactSliceGradeRadius X Y := by
-  unfold compactSliceGradeRadius
-  have hx : 0 ≤ compactSlicePresentationGradeRadius X := by
-    unfold compactSlicePresentationGradeRadius
-    have hg : 0 ≤ Finset.univ.fold max 0 (fun j : Fin g =>
-        max |X.generatorGrade j 0| |X.generatorGrade j 1|) :=
-      (Finset.le_fold_max 0).mpr (Or.inl le_rfl)
-    have hr : 0 ≤ Finset.univ.fold max 0 (fun i : Fin r =>
-        max |X.relationGrade i 0| |X.relationGrade i 1|) :=
-      (Finset.le_fold_max 0).mpr (Or.inl le_rfl)
-    exact le_trans hg (le_max_left _ _)
-  exact le_trans hx (le_max_left _ _)
-
 private theorem compactSliceChartValue_bottleneck_ne_top
     (X : MatrixPresentation k (Fin 2 → ℝ) g r)
     (Y : MatrixPresentation k (Fin 2 → ℝ) g' r')
@@ -213,7 +197,7 @@ theorem compactSliceChartValue_continuous_of_cokernel_finrank_eq
     Continuous (fun x : CompactSliceParameter × ℝ =>
       compactSliceChartValue X Y x.1 x.2) := by
   let R := compactSliceGradeRadius X Y
-  have hR : 0 ≤ R := compactSliceGradeRadius_nonneg_local X Y
+  have hR : 0 ≤ R := compactSliceGradeRadius_nonneg X Y
   have hRX : compactSlicePresentationGradeRadius X ≤ R := le_max_left _ _
   have hRY : compactSlicePresentationGradeRadius Y ≤ R := le_max_right _ _
   have hDX := compactSliceRegrade_barcode_lipschitz_of_grade_bounds X R hR
@@ -263,5 +247,25 @@ theorem compactSliceChartValue_eq_top_of_cokernel_finrank_ne
   exact PositiveAffineLine.weightedSliceBottleneck_eq_top_of_coefficientCokernel_finrank_ne
     (PositiveAffineLine.slopeIntercept (p.1 / (1 - p.1))
       (q / (1 - p.1)) (div_pos p.2.1 (sub_pos.mpr p.2.2))).val X Y h
+
+/-- Unequal coefficient-cokernel dimensions give infinite chart value on the whole closed chart,
+including the two axis faces `p = 0` and `p = 1`. -/
+theorem compactSliceChartValue_eq_top_of_cokernel_finrank_ne_closed
+    (X : MatrixPresentation k (Fin 2 → ℝ) g r)
+    (Y : MatrixPresentation k (Fin 2 → ℝ) g' r')
+    (h : Module.finrank k X.coefficientCokernel ≠
+      Module.finrank k Y.coefficientCokernel)
+    (p : CompactSliceParameter) (q : ℝ) :
+    compactSliceChartValue X Y p q = ⊤ := by
+  have hb : bottleneck (compactSliceRegrade X p q).ordinaryBarcode
+      (compactSliceRegrade Y p q).ordinaryBarcode = ⊤ := by
+    by_contra hne
+    have hlt := (bottleneck_lt_top_iff _ _).mp (lt_top_iff_ne_top.mpr hne)
+    rw [MatrixPresentation.ordinaryBarcode_essential_count,
+      MatrixPresentation.ordinaryBarcode_essential_count] at hlt
+    exact h hlt
+  unfold compactSliceChartValue
+  rw [hb]
+  exact ENNReal.mul_top (ENNReal.inv_ne_zero.mpr ENNReal.ofReal_ne_top)
 
 end TDA.Persistence

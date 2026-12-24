@@ -7,7 +7,7 @@ namespace TDA.Persistence.RationalSliceMatching
 open RationalPresentationInput StoredRational Stored
 
 private theorem factor_ne (a b : ℚ) : factor a b ≠ 0 := by
-  unfold factor
+  dsimp only [factor]
   split_ifs <;> simp_all
 
 private theorem meet_iff (B : ℚ) (f g : Cut) (z : Point) :
@@ -102,6 +102,7 @@ private theorem prioritize_perm (p : Point) (l : List Point) : (prioritize p l).
 def candidatePointsStored (I : RawInput) : List (ℚ × ℚ) :=
   pointsAt (rationalShearBound I) (rawGradePoints I)
 
+/-- For raw input `I`, the stored candidate points are a permutation of `candidatePoints I`. -/
 theorem candidatePointsStored_perm (I : RawInput) :
     (candidatePointsStored I).Perm (candidatePoints I) := by
   let forms := formsAt (rationalShearBound I) (rawGradePoints I).dedup

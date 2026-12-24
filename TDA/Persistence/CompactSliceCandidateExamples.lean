@@ -16,29 +16,6 @@ namespace TDA.Persistence
 
 open scoped Classical ENNReal
 
-private theorem compactSliceShearBound_nonneg_local
-    {k : Type u} [Field k] {g r g' r' : ℕ}
-    (X : MatrixPresentation k (Fin 2 → ℝ) g r)
-    (Y : MatrixPresentation k (Fin 2 → ℝ) g' r') :
-    0 ≤ compactSliceShearBound X Y := by
-  have hX : 0 ≤ compactSlicePresentationGradeRadius X := by
-    unfold compactSlicePresentationGradeRadius
-    have hg : 0 ≤ Finset.univ.fold max 0 (fun j : Fin g =>
-        max |X.generatorGrade j 0| |X.generatorGrade j 1|) :=
-      (Finset.le_fold_max 0).mpr (Or.inl le_rfl)
-    exact le_trans hg (le_max_left _ _)
-  have hY : 0 ≤ compactSlicePresentationGradeRadius Y := by
-    unfold compactSlicePresentationGradeRadius
-    have hg : 0 ≤ Finset.univ.fold max 0 (fun j : Fin g' =>
-        max |Y.generatorGrade j 0| |Y.generatorGrade j 1|) :=
-      (Finset.le_fold_max 0).mpr (Or.inl le_rfl)
-    exact le_trans hg (le_max_left _ _)
-  have hR : 0 ≤ compactSliceGradeRadius X Y := by
-    unfold compactSliceGradeRadius
-    exact le_trans hX (le_max_left _ _)
-  unfold compactSliceShearBound
-  linarith
-
 private theorem f2EqualCokernelFinrank :
     Module.finrank (ZMod 2) f2ZeroPresentation.coefficientCokernel =
       Module.finrank (ZMod 2) f2SharedRelationPresentation.coefficientCokernel := by
@@ -72,8 +49,8 @@ theorem f2SharedRelation_sliceMatchingDistance_eq_half :
     intro q
     simpa using f2SharedRelation_chartValue_le_half p q.1
   · let p₀ : CompactSliceParameter := f2CenterParameter
-    have hB := compactSliceShearBound_nonneg_local
-      f2ZeroPresentation f2SharedRelationPresentation
+    have hB := (compactSliceShearBound_pos
+      f2ZeroPresentation f2SharedRelationPresentation).le
     let q₀ : Set.Icc (-compactSliceShearBound f2ZeroPresentation f2SharedRelationPresentation)
         (compactSliceShearBound f2ZeroPresentation f2SharedRelationPresentation) :=
       ⟨0, ⟨neg_nonpos.mpr hB, hB⟩⟩
@@ -102,6 +79,27 @@ theorem f2SharedRelation_candidateMaximum_eq_half :
     f2SharedRelationPresentation f2EqualCokernelFinrank]
   exact f2SharedRelation_sliceMatchingDistance_eq_half
 
+/-- The centre `(1/2, 0)` is an arrangement candidate of the F₂ fixture, checked from the
+membership lemmas: it is the meeting point of the normalization cut `p = 1/2` and the
+pulled-back push cut of the generator grade `(0, 0)`, which is the line `q = 0`. -/
+example : ((1 / 2 : ℝ), (0 : ℝ)) ∈
+    compactSliceCandidatePoints f2ZeroPresentation f2SharedRelationPresentation := by
+  have hB := compactSliceShearBound_pos f2ZeroPresentation f2SharedRelationPresentation
+  have hgrade : ((0 : ℝ), (0 : ℝ)) ∈ f2ZeroPresentation.affineGradeSet ∪
+      f2SharedRelationPresentation.affineGradeSet := by
+    refine Finset.mem_union_right _ (Finset.mem_union_left _ (Finset.mem_image.mpr ?_))
+    exact ⟨0, Finset.mem_univ _, rfl⟩
+  rw [mem_compactSliceCandidatePoints_iff, compactSliceCandidateBox_contains_iff]
+  refine ⟨⟨by norm_num, by norm_num, by linarith, hB.le⟩, ⟨1, 0, -(1 / 2 : ℝ)⟩,
+    (mem_compactSliceCandidateForms_iff _ _ _).mpr (Or.inl rfl),
+    compactSliceSwitchChartForm (AffineSwitch.pushCut (0, 0)),
+    (mem_compactSliceCandidateForms_iff _ _ _).mpr
+      (Or.inr (Or.inl ⟨_, AffineSwitch.pushCut_mem hgrade, rfl⟩)), ?_, ?_⟩
+  · norm_num [compactSliceSwitchChartForm, AffineSwitch.pushCut,
+      AffineRatioArrangement.determinant]
+  · norm_num [compactSliceSwitchChartForm, AffineSwitch.pushCut,
+      AffineRatioArrangement.intersectionPoint, AffineRatioArrangement.determinant]
+
 /-- The complete finite candidate maximum includes the F₂ tie's full supremum. -/
 example : compactSliceCandidateValue f2ZeroPresentation f2SharedRelationPresentation
     (1 / 2, 0) = (1 / 2 : ℝ≥0∞) := by
@@ -122,7 +120,8 @@ example : compactSliceCandidateValue f2ZeroPresentation f2SharedRelationPresenta
     f2SharedRelationPresentation (by norm_num : (1 : ℝ) ∈ Set.Icc 0 1)]
   exact f2SharedRelation_rightAxisValue
 
-/-- The left boundary deletion attains value one on the closed chart. -/
+/-- The slice matching distance between the boundary zero fixture and the left boundary
+deletion is one. -/
 theorem boundaryDeletion_sliceMatchingDistance_eq_one :
     sliceMatchingDistance boundaryZeroPresentation.toPresentation.presented
       boundaryDeletionPresentation.toPresentation.presented
@@ -137,8 +136,8 @@ theorem boundaryDeletion_sliceMatchingDistance_eq_one :
     intro q
     exact boundaryDeletion_chartValue_le_one p q.1
   · let p₀ : CompactSliceParameter := ⟨0, by norm_num⟩
-    have hB := compactSliceShearBound_nonneg_local
-      boundaryZeroPresentation boundaryDeletionPresentation
+    have hB := (compactSliceShearBound_pos
+      boundaryZeroPresentation boundaryDeletionPresentation).le
     let q₀ : Set.Icc
         (-compactSliceShearBound boundaryZeroPresentation boundaryDeletionPresentation)
         (compactSliceShearBound boundaryZeroPresentation boundaryDeletionPresentation) :=
@@ -182,8 +181,8 @@ theorem boundaryDeletionSwapped_sliceMatchingDistance_eq_one :
     intro q
     exact boundaryDeletionSwapped_chartValue_le_one p q.1
   · let p₀ : CompactSliceParameter := ⟨1, by norm_num⟩
-    have hB := compactSliceShearBound_nonneg_local
-      boundaryZeroPresentation boundaryDeletionSwappedPresentation
+    have hB := (compactSliceShearBound_pos
+      boundaryZeroPresentation boundaryDeletionSwappedPresentation).le
     let q₀ : Set.Icc (-compactSliceShearBound boundaryZeroPresentation
         boundaryDeletionSwappedPresentation)
         (compactSliceShearBound boundaryZeroPresentation boundaryDeletionSwappedPresentation) :=

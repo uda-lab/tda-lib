@@ -137,7 +137,7 @@ private theorem repeatedGenerator_coefficientMap_eq_zero :
 private theorem singleGenerator_coefficientMap_eq_zero :
     singleGeneratorPresentation.coefficientMap = 0 := by
   ext x j
-  simp [MatrixPresentation.coefficientMap, Matrix.toLin'_apply, Matrix.mulVec]
+  simp [MatrixPresentation.coefficientMap, Matrix.mulVecLin_apply, Matrix.mulVec]
 
 theorem zeroMatrix_coefficientCokernel_finrank :
     Module.finrank ℚ zeroMatrixPresentation.coefficientCokernel = 1 := by
@@ -217,6 +217,8 @@ private theorem repeatedGenerator_lineBarcode_point
     · exact htop
   · exact (Fin.elim0 i)
 
+/-- On every positive line the zero-matrix fixture has exactly one essential point, born at
+the entrance of the origin (a multiset of multiplicity one). -/
 theorem zeroMatrix_sliceBarcode_repeatedEssentialPoint
     (L : PositiveAffineLine 2) :
     (L.ordinarySliceBarcode zeroMatrixPresentation.toPresentation.presented

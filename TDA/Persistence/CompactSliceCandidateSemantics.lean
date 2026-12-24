@@ -50,11 +50,8 @@ theorem sliceMatchingDistance_eq_compactSliceCandidateSup
     apply iSup_le
     intro q
     let x : Point := (p.1, q.1)
-    have hx : x ∈ (compactSliceCandidateBox X Y).contains := by
-      change 0 ≤ x.1 ∧ x.1 ≤ 1 ∧
-        -(compactSliceShearBound X Y) ≤ x.2 ∧
-          x.2 ≤ compactSliceShearBound X Y
-      exact ⟨p.2.1, p.2.2, q.2.1, q.2.2⟩
+    have hx : x ∈ (compactSliceCandidateBox X Y).contains :=
+      (compactSliceCandidateBox_contains_iff X Y x).mpr ⟨p.2.1, p.2.2, q.2.1, q.2.2⟩
     obtain ⟨c, hc, hdom⟩ := exists_candidate_dominating
       (compactSliceCandidateBox X Y)
       (fun i : {f : AffineForm // f ∈ compactSliceCandidateForms X Y} => i.1)
@@ -62,11 +59,8 @@ theorem sliceMatchingDistance_eq_compactSliceCandidateSup
       (compactSliceCandidateRealValue_continuousOn_box X Y hEss)
       (compactSliceCandidateRealValue_has_open_cell_formula X Y hEss)
       (compactSliceCandidateForms_hasSideForms X Y) hx
-    have hcbox : c ∈ (compactSliceCandidateBox X Y).contains :=
-      (mem_candidatePoints_iff _ _).mp hc |>.1
-    change 0 ≤ c.1 ∧ c.1 ≤ 1 ∧
-      -(compactSliceShearBound X Y) ≤ c.2 ∧
-        c.2 ≤ compactSliceShearBound X Y at hcbox
+    have hcbox := (compactSliceCandidateBox_contains_iff X Y c).mp
+      ((mem_compactSliceCandidatePoints_iff X Y c).mp hc).1
     have hchartX : compactSliceCandidateValue X Y x =
         compactSliceChartValue X Y p q.1 := by
       simpa [x] using
@@ -89,11 +83,8 @@ theorem sliceMatchingDistance_eq_compactSliceCandidateSup
         Finset.le_sup' (f := compactSliceCandidateValue X Y) hc
   · apply Finset.sup'_le (compactSliceCandidatePoints_nonempty X Y)
     intro c hc
-    have hcbox : c ∈ (compactSliceCandidateBox X Y).contains :=
-      (mem_candidatePoints_iff _ _).mp hc |>.1
-    change 0 ≤ c.1 ∧ c.1 ≤ 1 ∧
-      -(compactSliceShearBound X Y) ≤ c.2 ∧
-        c.2 ≤ compactSliceShearBound X Y at hcbox
+    have hcbox := (compactSliceCandidateBox_contains_iff X Y c).mp
+      ((mem_compactSliceCandidatePoints_iff X Y c).mp hc).1
     let pc : CompactSliceParameter := ⟨c.1, ⟨hcbox.1, hcbox.2.1⟩⟩
     let qc : Set.Icc (-compactSliceShearBound X Y)
         (compactSliceShearBound X Y) := ⟨c.2, ⟨hcbox.2.2.1, hcbox.2.2.2⟩⟩
@@ -128,6 +119,27 @@ theorem sliceMatchingDistance_eq_top_of_coefficientCokernel_finrank_ne
   have hline := PositiveAffineLine.weightedSliceBottleneck_eq_top_of_coefficientCokernel_finrank_ne
     L.val X Y hNe
   exact le_iSup_of_le ⟨1, by norm_num⟩ (le_iSup_of_le 0 (by simpa [L] using hline))
+
+/-- The matching distance is the maximum of the chart evaluator on the finite arrangement
+candidates for all finite matrix presentations; for unequal essential counts both sides are
+`⊤`. -/
+theorem sliceMatchingDistance_eq_compactSliceCandidateSup'
+    (X : MatrixPresentation k (Fin 2 → ℝ) g r)
+    (Y : MatrixPresentation k (Fin 2 → ℝ) g' r') :
+    sliceMatchingDistance X.toPresentation.presented Y.toPresentation.presented
+        X.finitelyPresented Y.finitelyPresented =
+      (compactSliceCandidatePoints X Y).sup'
+        (compactSliceCandidatePoints_nonempty X Y) (compactSliceCandidateValue X Y) := by
+  by_cases hEss : Module.finrank k X.coefficientCokernel =
+      Module.finrank k Y.coefficientCokernel
+  · exact sliceMatchingDistance_eq_compactSliceCandidateSup X Y hEss
+  · rw [sliceMatchingDistance_eq_top_of_coefficientCokernel_finrank_ne X Y hEss]
+    obtain ⟨c, hc⟩ := compactSliceCandidatePoints_nonempty X Y
+    refine (top_unique ?_).symm
+    calc
+      (⊤ : ℝ≥0∞) = compactSliceCandidateValue X Y c :=
+        (compactSliceChartValue_eq_top_of_cokernel_finrank_ne_closed X Y hEss _ _).symm
+      _ ≤ _ := Finset.le_sup' (f := compactSliceCandidateValue X Y) hc
 
 /-- The left chart edge is a limit of values at positive chart parameters. -/
 theorem compactSliceCandidateValue_leftAxis_is_limit
@@ -166,7 +178,8 @@ theorem compactSliceCandidateValue_rightAxis_is_limit
     simpa only [nhds_prod_eq] using hp.prodMk tendsto_const_nhds
   exact (compactSliceCandidateValue_continuous X Y hEss).continuousAt.tendsto.comp hpair
 
-private def compactSliceCandidateLeftApproachParameter (n : ℕ) : Set.Ioo (0 : ℝ) 1 :=
+/-- The chart parameter `1 / (n + 2)` in `(0, 1)`, approaching the left axis `p = 0`. -/
+def compactSliceCandidateLeftApproachParameter (n : ℕ) : Set.Ioo (0 : ℝ) 1 :=
   ⟨1 / ((n : ℝ) + 2), by
     constructor
     · positivity
@@ -175,7 +188,9 @@ private def compactSliceCandidateLeftApproachParameter (n : ℕ) : Set.Ioo (0 : 
       simpa [one_div] using
         (inv_lt_one₀ (by positivity : (0 : ℝ) < (n : ℝ) + 2)).2 hden⟩
 
-private def compactSliceCandidateLeftApproachLine (n : ℕ) (q : ℝ) :
+/-- The positive line with slope `p / (1 - p)` and intercept `q / (1 - p)` at
+`p = compactSliceCandidateLeftApproachParameter n`; its chart point is `(p, q)`. -/
+def compactSliceCandidateLeftApproachLine (n : ℕ) (q : ℝ) :
     NormalizedAffineLine 2 :=
   PositiveAffineLine.slopeIntercept
     ((compactSliceCandidateLeftApproachParameter n).1 /
@@ -184,7 +199,8 @@ private def compactSliceCandidateLeftApproachLine (n : ℕ) (q : ℝ) :
     (div_pos (compactSliceCandidateLeftApproachParameter n).2.1
       (sub_pos.mpr (compactSliceCandidateLeftApproachParameter n).2.2))
 
-private def compactSliceCandidateRightApproachParameter (n : ℕ) : Set.Ioo (0 : ℝ) 1 :=
+/-- The chart parameter `1 - 1 / (n + 2)` in `(0, 1)`, approaching the right axis `p = 1`. -/
+def compactSliceCandidateRightApproachParameter (n : ℕ) : Set.Ioo (0 : ℝ) 1 :=
   ⟨1 - 1 / ((n : ℝ) + 2), by
     constructor
     · have hn : (0 : ℝ) ≤ (n : ℝ) := Nat.cast_nonneg n
@@ -196,7 +212,9 @@ private def compactSliceCandidateRightApproachParameter (n : ℕ) : Set.Ioo (0 :
     · have hfrac : 0 < 1 / ((n : ℝ) + 2) := by positivity
       linarith⟩
 
-private def compactSliceCandidateRightApproachLine (n : ℕ) (q : ℝ) :
+/-- The positive line with slope `p / (1 - p)` and intercept `q / (1 - p)` at
+`p = compactSliceCandidateRightApproachParameter n`; its chart point is `(p, q)`. -/
+def compactSliceCandidateRightApproachLine (n : ℕ) (q : ℝ) :
     NormalizedAffineLine 2 :=
   PositiveAffineLine.slopeIntercept
     ((compactSliceCandidateRightApproachParameter n).1 /
@@ -205,23 +223,38 @@ private def compactSliceCandidateRightApproachLine (n : ℕ) (q : ℝ) :
     (div_pos (compactSliceCandidateRightApproachParameter n).2.1
       (sub_pos.mpr (compactSliceCandidateRightApproachParameter n).2.2))
 
-/-- The left-axis candidate limit is also a limit of values on actual positive lines. -/
-theorem compactSliceCandidateValue_leftAxis_is_limit_of_weightedSliceBottleneck
+/-- The left approach parameters tend to `0`. -/
+theorem compactSliceCandidateLeftApproachParameter_tendsto :
+    Tendsto (fun n : ℕ => (compactSliceCandidateLeftApproachParameter n : ℝ)) atTop
+      (nhds 0) := by
+  have hden : Tendsto (fun n : ℕ => (n : ℝ) + 2) atTop atTop :=
+    tendsto_atTop_add_const_right atTop 2 tendsto_natCast_atTop_atTop
+  exact (tendsto_inv_atTop_zero.comp hden).congr fun n => by
+    simp [compactSliceCandidateLeftApproachParameter]
+
+/-- The right approach parameters tend to `1`. -/
+theorem compactSliceCandidateRightApproachParameter_tendsto :
+    Tendsto (fun n : ℕ => (compactSliceCandidateRightApproachParameter n : ℝ)) atTop
+      (nhds 1) := by
+  have hden : Tendsto (fun n : ℕ => (n : ℝ) + 2) atTop atTop :=
+    tendsto_atTop_add_const_right atTop 2 tendsto_natCast_atTop_atTop
+  have h := (tendsto_inv_atTop_zero.comp hden).const_sub (1 : ℝ)
+  rw [sub_zero] at h
+  exact h.congr fun n => by simp [compactSliceCandidateRightApproachParameter]
+
+/-- Along the explicit positive lines `compactSliceCandidateLeftApproachLine n q`, whose chart
+parameters tend to `0` (`compactSliceCandidateLeftApproachParameter_tendsto`), the weighted
+slice bottlenecks tend to the left-axis candidate value at `(0, q)`. -/
+theorem compactSliceCandidateValue_leftAxis_tendsto_approachLine
     (X : MatrixPresentation k (Fin 2 → ℝ) g r)
     (Y : MatrixPresentation k (Fin 2 → ℝ) g' r')
     (hEss : Module.finrank k X.coefficientCokernel =
       Module.finrank k Y.coefficientCokernel) (q : ℝ) :
-    ∃ L : ℕ → NormalizedAffineLine 2,
-      Tendsto (fun n : ℕ =>
-        (L n).val.weightedSliceBottleneck X.toPresentation.presented
-          Y.toPresentation.presented X.finitelyPresented Y.finitelyPresented)
-        atTop (nhds (compactSliceCandidateValue X Y (0, q))) := by
-  refine ⟨fun n => compactSliceCandidateLeftApproachLine n q, ?_⟩
-  change Tendsto (fun n : ℕ =>
-    (compactSliceCandidateLeftApproachLine n q).val.weightedSliceBottleneck
-      X.toPresentation.presented Y.toPresentation.presented
-      X.finitelyPresented Y.finitelyPresented)
-    atTop (nhds (compactSliceCandidateValue X Y (0, q)))
+    Tendsto (fun n : ℕ =>
+      (compactSliceCandidateLeftApproachLine n q).val.weightedSliceBottleneck
+        X.toPresentation.presented Y.toPresentation.presented
+        X.finitelyPresented Y.finitelyPresented)
+      atTop (nhds (compactSliceCandidateValue X Y (0, q))) := by
   have hfun :
       (fun n : ℕ =>
         (compactSliceCandidateLeftApproachLine n q).val.weightedSliceBottleneck
@@ -236,8 +269,8 @@ theorem compactSliceCandidateValue_leftAxis_is_limit_of_weightedSliceBottleneck
   simpa [compactSliceCandidateLeftApproachParameter] using
     compactSliceCandidateValue_leftAxis_is_limit X Y hEss q
 
-/-- The right-axis candidate limit is also a limit of values on actual positive lines. -/
-theorem compactSliceCandidateValue_rightAxis_is_limit_of_weightedSliceBottleneck
+/-- The left-axis candidate limit is also a limit of values on actual positive lines. -/
+theorem compactSliceCandidateValue_leftAxis_is_limit_of_weightedSliceBottleneck
     (X : MatrixPresentation k (Fin 2 → ℝ) g r)
     (Y : MatrixPresentation k (Fin 2 → ℝ) g' r')
     (hEss : Module.finrank k X.coefficientCokernel =
@@ -246,13 +279,23 @@ theorem compactSliceCandidateValue_rightAxis_is_limit_of_weightedSliceBottleneck
       Tendsto (fun n : ℕ =>
         (L n).val.weightedSliceBottleneck X.toPresentation.presented
           Y.toPresentation.presented X.finitelyPresented Y.finitelyPresented)
-        atTop (nhds (compactSliceCandidateValue X Y (1, q))) := by
-  refine ⟨fun n => compactSliceCandidateRightApproachLine n q, ?_⟩
-  change Tendsto (fun n : ℕ =>
-    (compactSliceCandidateRightApproachLine n q).val.weightedSliceBottleneck
-      X.toPresentation.presented Y.toPresentation.presented
-      X.finitelyPresented Y.finitelyPresented)
-    atTop (nhds (compactSliceCandidateValue X Y (1, q)))
+        atTop (nhds (compactSliceCandidateValue X Y (0, q))) := by
+  exact ⟨fun n => compactSliceCandidateLeftApproachLine n q,
+    compactSliceCandidateValue_leftAxis_tendsto_approachLine X Y hEss q⟩
+
+/-- Along the explicit positive lines `compactSliceCandidateRightApproachLine n q`, whose chart
+parameters tend to `1` (`compactSliceCandidateRightApproachParameter_tendsto`), the weighted
+slice bottlenecks tend to the right-axis candidate value at `(1, q)`. -/
+theorem compactSliceCandidateValue_rightAxis_tendsto_approachLine
+    (X : MatrixPresentation k (Fin 2 → ℝ) g r)
+    (Y : MatrixPresentation k (Fin 2 → ℝ) g' r')
+    (hEss : Module.finrank k X.coefficientCokernel =
+      Module.finrank k Y.coefficientCokernel) (q : ℝ) :
+    Tendsto (fun n : ℕ =>
+      (compactSliceCandidateRightApproachLine n q).val.weightedSliceBottleneck
+        X.toPresentation.presented Y.toPresentation.presented
+        X.finitelyPresented Y.finitelyPresented)
+      atTop (nhds (compactSliceCandidateValue X Y (1, q))) := by
   have hfun :
       (fun n : ℕ =>
         (compactSliceCandidateRightApproachLine n q).val.weightedSliceBottleneck
@@ -266,5 +309,19 @@ theorem compactSliceCandidateValue_rightAxis_is_limit_of_weightedSliceBottleneck
   rw [hfun]
   simpa [compactSliceCandidateRightApproachParameter] using
     compactSliceCandidateValue_rightAxis_is_limit X Y hEss q
+
+/-- The right-axis candidate limit is also a limit of values on actual positive lines. -/
+theorem compactSliceCandidateValue_rightAxis_is_limit_of_weightedSliceBottleneck
+    (X : MatrixPresentation k (Fin 2 → ℝ) g r)
+    (Y : MatrixPresentation k (Fin 2 → ℝ) g' r')
+    (hEss : Module.finrank k X.coefficientCokernel =
+      Module.finrank k Y.coefficientCokernel) (q : ℝ) :
+    ∃ L : ℕ → NormalizedAffineLine 2,
+      Tendsto (fun n : ℕ =>
+        (L n).val.weightedSliceBottleneck X.toPresentation.presented
+          Y.toPresentation.presented X.finitelyPresented Y.finitelyPresented)
+        atTop (nhds (compactSliceCandidateValue X Y (1, q))) := by
+  exact ⟨fun n => compactSliceCandidateRightApproachLine n q,
+    compactSliceCandidateValue_rightAxis_tendsto_approachLine X Y hEss q⟩
 
 end TDA.Persistence

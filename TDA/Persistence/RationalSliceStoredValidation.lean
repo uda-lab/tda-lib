@@ -6,6 +6,7 @@ namespace TDA.Persistence.RationalSliceMatching
 
 open RationalPresentationInput
 
+/-- Stored computation observes the validated computation and rejects either invalid input. -/
 theorem observe_computeStored (I : RawInput) :
     (computeStored I).toOption.map (fun r => observe r.winner) = Stored.compute (encode I) := by
   have hs (X : RawPresentation) : Stored.support (encodePresentation X) = supportCheck X := rfl

@@ -46,21 +46,24 @@ def boundaryDeletionLeftPresentation : MatrixPresentation (ZMod 2) ℝ 1 1 :=
 def boundaryDeletionRightPresentation : MatrixPresentation (ZMod 2) ℝ 1 1 :=
   compactSliceRegrade boundaryDeletionSwappedPresentation ⟨1, by norm_num⟩ 0
 
+/-- The zero boundary presentation has zero-dimensional coefficient cokernel. -/
 theorem boundaryZero_coefficientCokernel_finrank :
     Module.finrank (ZMod 2) boundaryZeroPresentation.coefficientCokernel = 0 := by
   change Module.finrank (ZMod 2) f2ZeroPresentation.coefficientCokernel = 0
   exact Module.finrank_eq_zero_of_subsingleton (ZMod 2) _
 
+/-- The coefficient map of the boundary deletion presentation is surjective. -/
 theorem boundaryDeletion_coefficientMap_surjective :
     Function.Surjective boundaryDeletionPresentation.coefficientMap := by
   intro y
   refine ⟨fun _ => y 0, ?_⟩
   ext j
   fin_cases j
-  simp [MatrixPresentation.coefficientMap, Matrix.toLin'_apply,
-    Matrix.mulVecLin_apply, Matrix.mulVec_eq_sum, Matrix.transpose_apply,
+  simp [MatrixPresentation.coefficientMap, Matrix.mulVecLin_apply,
+    Matrix.mulVec_eq_sum, Matrix.transpose_apply,
     Matrix.transpose, boundaryDeletionPresentation]
 
+/-- The boundary deletion presentation has zero-dimensional coefficient cokernel. -/
 theorem boundaryDeletion_coefficientCokernel_finrank :
     Module.finrank (ZMod 2) boundaryDeletionPresentation.coefficientCokernel = 0 := by
   change Module.finrank (ZMod 2)
@@ -74,6 +77,7 @@ theorem boundaryDeletion_coefficientCokernel_finrank :
   rw [hdim] at h
   omega
 
+/-- Swapping the boundary coordinates preserves the zero cokernel dimension. -/
 theorem boundaryDeletionSwapped_coefficientCokernel_finrank :
     Module.finrank (ZMod 2)
       boundaryDeletionSwappedPresentation.coefficientCokernel = 0 := by

@@ -1,7 +1,7 @@
 import TDA.Mapper.Refinement
 import TDA.Reeb.GraphPLComponents
 import TDA.Topology.PathComponents
-import Mathlib.Data.Finite.Sigma
+import Mathlib.Basic.Finite.Sigma
 
 /-!
 # Ordinary Mapper on finite graph realizations

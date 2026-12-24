@@ -17,6 +17,7 @@ open scoped Topology
 def linePoint (x d : Point) (t : ℝ) : Point :=
   (x.1 + t * d.1, x.2 + t * d.2)
 
+/-- Affine evaluation along a line varies linearly with its parameter. -/
 @[simp]
 theorem AffineForm.eval_linePoint (f : AffineForm) (x d : Point) (t : ℝ) :
     f.eval (linePoint x d t) = f.eval x + t * f.linearEval d := by

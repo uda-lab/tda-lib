@@ -122,7 +122,7 @@ private def rawPresentationGradePoints (X : RawPresentation) : List (ℚ × ℚ)
       (fun i => (X.relationGrade i 0, X.relationGrade i 1))
 
 /-- The grade coordinates of all generator and relation occurrences in both inputs. -/
-def rawGradePoints (I : RawInput) : List (ℚ × ℚ) :=
+def rawGradePoints (I : RationalPresentationInput.RawInput) : List (ℚ × ℚ) :=
   rawPresentationGradePoints I.left ++ rawPresentationGradePoints I.right
 
 private def castPoint (z : ℚ × ℚ) : ℝ × ℝ := ((z.1 : ℝ), (z.2 : ℝ))
@@ -261,7 +261,7 @@ private theorem presentationGradeRadiusQ_cast
     RationalPresentationInput.ValidatedPresentation.toMatrixPresentation]
 
 /-- The compact chart shear bound of a raw input. -/
-def rationalShearBound (I : RawInput) : ℚ :=
+def rationalShearBound (I : RationalPresentationInput.RawInput) : ℚ :=
   1 + max (presentationGradeRadiusQ I.left) (presentationGradeRadiusQ I.right)
 
 private theorem maxQList_eq_foldr (xs : List ℚ) : maxQList xs = xs.foldr max 0 := by
@@ -394,7 +394,8 @@ private def candidatePointsRaw (I : RawInput) : List (ℚ × ℚ) :=
       if h : rationalDeterminant f g = 0 then none else some (candidateIntersection f g))
     |>.filter (rationalBoxContainsBool I)
 
-/-- The exact rational intersections in the compact chart box, with each point retained once. -/
+/-- The exact rational intersections in the compact chart box, with each point retained once.
+Defined for every raw input; for validated input, their casts are exactly the real candidates. -/
 def candidatePoints (I : RationalPresentationInput.RawInput) : List (ℚ × ℚ) :=
   TDA.Persistence.uniqueStable (candidatePointsRaw I)
 
@@ -457,12 +458,14 @@ theorem mem_candidateForms_iff (I : RationalPresentationInput.RawInput)
     List.mem_append, List.mem_cons, List.not_mem_nil, or_false, List.mem_map]
   simp only [rationalChartForm, rationalPushCut, or_assoc, or_left_comm, or_comm]
 
+/-- Candidate forms for any raw input contain no repeated affine forms. -/
 theorem candidateForms_nodup (I : RationalPresentationInput.RawInput) :
     (candidateForms I).Nodup := by
   apply List.Nodup.map _ (nodup_uniqueStable _)
   intro x y h
   exact congrArg RationalAffineForm.toTuple h
 
+/-- Candidate points for any raw input contain no repeated points. -/
 theorem candidatePoints_nodup (I : RationalPresentationInput.RawInput) :
     (candidatePoints I).Nodup :=
   nodup_uniqueStable _
@@ -722,25 +725,20 @@ theorem candidateForms_cast_iff (X : RationalPresentationInput.ValidatedInput)
       X.right.toMatrixPresentation ↔
       ∃ r ∈ candidateForms ⟨X.left.raw, X.right.raw⟩, r.toReal = f := by
   classical
-  change f ∈ insert ⟨1, 0, -(1 / 2 : ℝ)⟩
-      ((AffineSwitch.cuts
-          (X.left.toMatrixPresentation.affineGradeSet ∪
-            X.right.toMatrixPresentation.affineGradeSet)).image compactSliceSwitchChartForm ∪
-        Finset.univ.image (compactSliceCandidateBox X.left.toMatrixPresentation
-          X.right.toMatrixPresentation).sideForm) ↔ _
+  rw [mem_compactSliceCandidateForms_iff]
   constructor
-  · intro hf
-    rcases Finset.mem_insert.mp hf with hhalf | hrest
+  · rintro (hhalf | hcut | ⟨j, hj⟩)
     · refine ⟨⟨1, 0, -(1 / 2 : ℚ)⟩, ?_, ?_⟩
       · exact (candidateForms_mem_iff _ _).2 (by simp [candidateFormsRaw])
       · simpa [RationalAffineForm.toReal] using hhalf.symm
-    · rcases Finset.mem_union.mp hrest with hcut | hside
-      · obtain ⟨r, hr, hrf⟩ := (mem_rationalCutForms_cast_iff X f).mp hcut
-        refine ⟨r, ?_, hrf⟩
-        exact (candidateForms_mem_iff _ _).2 (by simp [candidateFormsRaw, hr])
-      · obtain ⟨r, hr, hrf⟩ := (mem_rationalBoxSides_cast_iff X f).mp hside
-        refine ⟨r, ?_, hrf⟩
-        exact (candidateForms_mem_iff _ _).2 (by simp [candidateFormsRaw, hr])
+    · obtain ⟨r, hr, hrf⟩ := (mem_rationalCutForms_cast_iff X f).mp
+        (Finset.mem_image.mpr hcut)
+      refine ⟨r, ?_, hrf⟩
+      exact (candidateForms_mem_iff _ _).2 (by simp [candidateFormsRaw, hr])
+    · obtain ⟨r, hr, hrf⟩ := (mem_rationalBoxSides_cast_iff X f).mp
+        (Finset.mem_image.mpr ⟨j, Finset.mem_univ _, hj⟩)
+      refine ⟨r, ?_, hrf⟩
+      exact (candidateForms_mem_iff _ _).2 (by simp [candidateFormsRaw, hr])
   · rintro ⟨r, hr, hrf⟩
     have hrRaw : r ∈ candidateFormsRaw ⟨X.left.raw, X.right.raw⟩ :=
       (candidateForms_mem_iff _ _).mp hr
@@ -748,19 +746,18 @@ theorem candidateForms_cast_iff (X : RationalPresentationInput.ValidatedInput)
         r ∈ rationalCutForms ⟨X.left.raw, X.right.raw⟩ ∨
         r ∈ rationalBoxSides ⟨X.left.raw, X.right.raw⟩ := by
       simpa [candidateFormsRaw] using hrRaw
-    rcases hr' with hhalf | hrest
-    · apply Finset.mem_insert.mpr
-      apply Or.inl
+    rcases hr' with hhalf | hcut | hside
+    · apply Or.inl
       calc
         f = r.toReal := hrf.symm
         _ = ⟨1, 0, -(1 / 2 : ℝ)⟩ := by
           rw [hhalf]
           norm_num [RationalAffineForm.toReal]
-    · rcases hrest with hcut | hside
-      · have hcut' := (mem_rationalCutForms_cast_iff X f).mpr ⟨r, hcut, hrf⟩
-        exact Finset.mem_insert.mpr (Or.inr (Finset.mem_union_left _ hcut'))
-      · have hside' := (mem_rationalBoxSides_cast_iff X f).mpr ⟨r, hside, hrf⟩
-        exact Finset.mem_insert.mpr (Or.inr (Finset.mem_union_right _ hside'))
+    · have hcut' := (mem_rationalCutForms_cast_iff X f).mpr ⟨r, hcut, hrf⟩
+      exact Or.inr (Or.inl (Finset.mem_image.mp hcut'))
+    · have hside' := (mem_rationalBoxSides_cast_iff X f).mpr ⟨r, hside, hrf⟩
+      obtain ⟨j, -, hj⟩ := Finset.mem_image.mp hside'
+      exact Or.inr (Or.inr ⟨j, hj⟩)
 
 /-- The rational point list has exactly the cast of the real compact candidates. -/
 theorem candidatePoints_cast_iff (X : RationalPresentationInput.ValidatedInput)

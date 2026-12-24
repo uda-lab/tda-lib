@@ -12,12 +12,14 @@ namespace FiniteCostSelection
 variable {P ι κ : Type*} {C : Set P}
 
 /-- The maximum of an empty finite family is zero in `ℝ≥0∞`. -/
-@[simp] theorem sup_empty_eq_zero (c : ι → P → ℝ≥0∞) (p : P) :
+@[deprecated Finset.sup_empty (since := "2026-12-23")]
+theorem sup_empty_eq_zero (c : ι → P → ℝ≥0∞) (p : P) :
     (∅ : Finset ι).sup (fun i => c i p) = 0 := by
   simp
 
 /-- The minimum of an empty finite family is `⊤` in `ℝ≥0∞`. -/
-@[simp] theorem inf_empty_eq_top (c : ι → P → ℝ≥0∞) (p : P) :
+@[deprecated Finset.inf_empty (since := "2026-12-23")]
+theorem inf_empty_eq_top (c : ι → P → ℝ≥0∞) (p : P) :
     (∅ : Finset ι).inf (fun i => c i p) = ⊤ := by
   simp
 

@@ -613,7 +613,7 @@ theorem normalHomologyMap_mk (degree : Fin m → ℕ)
       ⟨aliveRepresentative degree R p t x.1,
         aliveRepresentative_mem_aliveSpace degree R p t x.1⟩ := by
   simp only [normalHomologyMap, LinearMap.comp_apply,
-    LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply]
+    LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply]
   apply Subtype.ext
   have hsource :
       (normalHomologyEquivAlive degree D R V W hD2 hR hcert hpiv p s)

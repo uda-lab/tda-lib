@@ -32,7 +32,8 @@ private theorem f2AxisPresentedFiber_finrank_zero_at_relation
     ext j
     fin_cases j
     change (X.relationVector i).val (0 : Fin 1) = 1
-    simp [MatrixPresentation.relationVector_apply, hcoef]
+    rw [MatrixPresentation.relationVector_apply]
+    exact hcoef
   have hsurj : Function.Surjective F := by
     intro y
     let a := eG y 0
@@ -91,14 +92,17 @@ private theorem f2AxisPresentedFiber_finrank_zero
   rw [← hrel]
   exact h
 
+/-- The shared-relation presentation regraded to the left chart axis. -/
 def f2SharedRelation_leftAxisPresentation :=
   compactSliceRegrade f2SharedRelationPresentation
     ⟨0, by norm_num⟩ 0
 
+/-- The shared-relation presentation regraded to the right chart axis. -/
 def f2SharedRelation_rightAxisPresentation :=
   compactSliceRegrade f2SharedRelationPresentation
     ⟨1, by norm_num⟩ 0
 
+/-- The left-axis shared-relation fiber at zero has dimension zero. -/
 theorem f2SharedRelation_leftAxisFiber_finrank_zero :
     Module.finrank (ZMod 2)
       (f2SharedRelation_leftAxisPresentation.toPresentation.presented.obj 0) = 0 := by
@@ -112,6 +116,7 @@ theorem f2SharedRelation_leftAxisFiber_finrank_zero :
   · change f2SharedRelationPresentation.coefficients 0 0 = 1
     norm_num [f2SharedRelationPresentation]
 
+/-- The right-axis shared-relation fiber at zero has dimension zero. -/
 theorem f2SharedRelation_rightAxisFiber_finrank_zero :
     Module.finrank (ZMod 2)
       (f2SharedRelation_rightAxisPresentation.toPresentation.presented.obj 0) = 0 := by

@@ -237,8 +237,16 @@ private theorem rawCutsCounted_fst (l : List Stored.Cut) :
     (rawCutsCounted l).1 = rawCuts l := by
   simp [rawCutsCounted, countedFlatMap_fst, countedMap_fst, rawCuts]
 
+/-- The size parameter `n` of the counter bounds: the total number of generators and relations
+of both stored presentations. Defined for every stored input. -/
 def polynomialInputSize (I : Stored.Input) : ℕ := I.1.g + I.1.r + I.2.g + I.2.r
 
+/-- The affine cuts scanned by the evaluator, before normalization: four fixed slope cuts, two
+box cuts at the box bound, one cut for each generator and relation grade of either
+presentation, and, for every ordered pair of branch differences of the grades scaled by `1` and
+`2` (self-pairs included), the chart cut `Stored.sumCut` of the pair. Duplicates are kept.
+Defined for every stored input; its length is `64 * n^4 + n + 6` for
+`n = polynomialInputSize I`. -/
 def polynomialRawForms (I : Stored.Input) : List Stored.Cut := rawPolynomialForms I
 
 private theorem rawPolynomialFormsCounted_fst (I : Stored.Input) (bound : ℚ)
@@ -249,6 +257,8 @@ private theorem rawPolynomialFormsCounted_fst (I : Stored.Input) (bound : ℚ)
     presentationGradesCounted_fst, rawBranchesCounted_fst, rawDifferencesCounted_fst,
     rawCutsCounted_fst]
 
+/-- The number `m * (m - 1) / 2` of unordered position pairs of the raw form list of length
+`m`. -/
 def polynomialPairCount (I : Stored.Input) : ℕ :=
   let m := (polynomialRawForms I).length
   m * (m - 1) / 2
@@ -682,7 +692,7 @@ private theorem maxListCounted_count (xs : List ℚ) :
       omega
 
 private theorem countedAbs_count_le (q : ℚ) : (countedAbs q).2 ≤ 2 := by
-  unfold countedAbs
+  dsimp only [countedAbs]
   split_ifs <;> omega
 
 private theorem presentationRadiusCounted_count_le (X : Stored.Presentation) :
@@ -755,11 +765,17 @@ private theorem normalizeCutCountedMap_count_eq (xs : List Stored.Cut) :
     (countedMap normalizeCutCounted xs).2 = 6 * xs.length := by
   exact countedMap_count_eq normalizeCutCounted xs 5 (by intro f; rfl)
 
+/-- The box bound `1 + max (radius I.1) (radius I.2)` with its counter. Defined for every
+stored input. -/
 def polynomialBoundCounted (I : Stored.Input) : ℚ × ℕ := boxBoundCounted I
 
+/-- The counted raw form stage at a given box bound; at the box bound of `I` its list is
+`polynomialRawForms I`. -/
 def polynomialRawFormsStageCounted (I : Stored.Input) (bound : ℚ) :
     List Stored.Cut × ℕ := rawPolynomialFormsCounted I bound
 
+/-- The box bound and the normalized raw forms, with the combined counter of the bound, raw
+form and normalization stages. Defined for every stored input. -/
 def polynomialFormsCounted (I : Stored.Input) : (ℚ × List Stored.Cut) × ℕ :=
   let bound := boxBoundCounted I
   let raw := rawPolynomialFormsCounted I bound.1
@@ -861,11 +877,18 @@ private theorem polynomialMeetCounted_fst (bound : ℚ) (a b : Stored.Cut) :
   simp only [StoredRational.withRat_eq]
   split_ifs <;> simp_all
 
+/-- A value together with a chart point. In the results of `polynomialRunCounted` the value is
+the score of that point, or the zero-valued fallback at `(0, 0)`. -/
 structure PolynomialResult where
   value : WithTop ℚ
   chartPoint : Stored.Point
   deriving DecidableEq, Repr
 
+/-- The normalized score of one chart point `z`, with its counter: both counted barcode outputs with
+every grade `x` replaced by the chart height `max (z.1 * x 0) ((1 - z.1) * x 1 - z.2)`, the counted
+threshold bottleneck of the two diagrams, and division by `max z.1 (1 - z.1)`. Defined for every
+stored input and point; `polynomialCandidateScore_value_eq_candidateValue` identifies the value at
+`encode I` with `candidateValue I z` for every raw input `I`. -/
 def polynomialCandidateScoreCounted (I : Stored.Input) (z : Stored.Point) :
     WithTop ℚ × ℕ :=
   let leftMatrix := storeRectColumns I.1.coeff
@@ -890,6 +913,8 @@ def polynomialCandidateScoreCounted (I : Stored.Input) (z : Stored.Point) :
   (value, heightCount + leftStoreTicks + rightStoreTicks + leftBars.2 + rightBars.2 +
     bottleneck.2 + normalizeCount)
 
+/-- Score the chart point `z` and update the running maximum: `z` replaces the current
+result when its value is at least the current value (the first point is always taken). -/
 def polynomialCandidateCounted (I : Stored.Input) (z : Stored.Point)
     (best : Option PolynomialResult) : Option PolynomialResult × ℕ :=
   let score := polynomialCandidateScoreCounted I z
@@ -1472,11 +1497,16 @@ theorem polynomialPairsCounted_winner_spec (I : Stored.Input) (bound : ℚ)
     · rw [houtput, hscore]
     · rw [houtput, hscore]
 
+/-- The counted polynomial evaluator: compute the normalized forms once and fold all unordered
+position pairs of that list. Defined for every stored input; when no pair meets, the result is
+the zero-valued fallback at `(0, 0)`. Its correctness theorems apply to the encoding
+`encode ⟨X.left.raw, X.right.raw⟩` of a validated input `X`. -/
 def polynomialRunCounted (I : Stored.Input) : PolynomialResult × ℕ :=
   let forms := polynomialFormsCounted I
   let pairs := polynomialPairsCounted I forms.1.1 forms.1.2
   (pairs.1, forms.2 + pairs.2.1 + pairs.2.2)
 
+/-- The result of `polynomialRunCounted` without its counter. -/
 def polynomialRun (I : Stored.Input) : PolynomialResult :=
   (polynomialRunCounted I).1
 

@@ -122,7 +122,7 @@ theorem quotientCoordinates_naturality (h : K ≤ L) (n : ℕ)
       (quotientCoordinates L R n).toLinearMap.comp (simplicialQuotientIncl R h n) := by
   apply LinearMap.ext
   intro x
-  induction x using Quotient.inductionOn' with
+  induction x using Quotient.inductionOn with
   | _ z =>
     change (coordinateHomologyIncl R h n)
       (quotientCoordinates K R n
@@ -135,7 +135,7 @@ theorem quotientCoordinates_naturality (h : K ≤ L) (n : ℕ)
     rw [quotientCoordinates_mkQ, coordinateHomologyIncl_mkQ,
       simplicialQuotientIncl_mkQ, quotientCoordinates_mkQ]
     have hc := congrArg (fun f => f z) (cycleCoordinates_naturality R h n)
-    simpa only [LinearMap.comp_apply, LinearEquiv.coe_coe] using
+    simpa only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap] using
       congrArg (Submodule.mkQ (R := R) (M := coordinateCycles L R n)
         (coordinateBoundaries L R n)) hc
 
@@ -183,7 +183,7 @@ theorem coordinateHomologyIncl_id
     (quotientCoordinates_naturality R (le_refl K) n)
   simp only [LinearMap.comp_apply, simplicialQuotientIncl_id,
     LinearMap.id_apply] at hq
-  simpa only [LinearEquiv.coe_coe, LinearMap.id_apply] using hq
+  simpa only [LinearEquiv.coe_toLinearMap, LinearMap.id_apply] using hq
 
 theorem coordinateHomologyIncl_comp
     {K L M : PreAbstractSimplicialComplex V} (h : K ≤ L) (g : L ≤ M) (n : ℕ)
@@ -209,7 +209,7 @@ theorem coordinateHomologyIncl_comp
       ((coordinateHomologyIncl R h n) ((quotientCoordinates K R n).toLinearMap y))
   calc
     _ = (quotientCoordinates M R n).toLinearMap (simplicialQuotientIncl R (h.trans g) n y) := by
-      simpa only [LinearEquiv.coe_coe] using hkm
+      simpa only [LinearEquiv.coe_toLinearMap] using hkm
     _ = (quotientCoordinates M R n).toLinearMap
         (simplicialQuotientIncl R g n (simplicialQuotientIncl R h n y)) := by
           congr 1

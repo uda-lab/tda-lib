@@ -149,7 +149,7 @@ theorem pathTensorObjEquiv_map (i : Fin (n + 1)) (V : ModuleCat.{u} k)
     have hmap := congrArg (fun f => ModuleCat.Hom.hom f v) (pathSlot_map i V p q)
     simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hmap
     simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.comp_apply,
-      LinearEquiv.coe_coe, hmap, pathTensorObjEquiv_pathSlot, Finsupp.lmapDomain_apply,
+      LinearEquiv.coe_toLinearMap, hmap, pathTensorObjEquiv_pathSlot, Finsupp.lmapDomain_apply,
       Finsupp.mapDomain_single]
   exact congrArg (fun φ => φ.hom x) h
 

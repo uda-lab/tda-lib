@@ -8,6 +8,440 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+## v0.7.1
+
+Published 2026-12-25. [Release notes](https://github.com/uda-lab/tda-lib/releases/tag/v0.7.1)
+· [Versioned API guide](https://github.com/uda-lab/tda-lib/blob/v0.7.1/docs/api.md).
+
+Lean: `leanprover/lean4:v4.35.0`, as in v0.7.0. All v0.7.0 modules and theorem pins
+retain their names. See the release notes for migration and review details.
+
+- Two-level Reeb flags for finite simple graphs: `Complexity.Adj` stores a positional Boolean
+  adjacency table, and `edgePairs` enumerates its true upper-triangle entries in lexicographic
+  order. `mem_edgePairs`, `edgePairs_nodup` and `edgePairs_length_le` specify its contents;
+  `flagPairEquiv` identifies `2 * d` positions with `Fin d × Fin 2`, including `d = 0`.
+  `levels01` and `flags` give exact two-level incidence data with `n` low vertices, `d` high
+  vertices and `2*d` flags; `levels01_q_zero`, `levels01_q_one`, `flags_verts_zero`,
+  `flags_verts_one`, `flags_arcs`, `flagIndex_val`, `flags_left_eq` and `flags_right_eq` state
+  the exact counts and endpoints. `flagsHomOfEquiv`, `edgeIndexEquiv` and `sideEquiv` define
+  map transport; `flagsHomOfEquiv_bijective`, `flagsHomOfEquiv_flagIndex` and `flags_iff`
+  characterize the induced maps and graph isomorphisms. The acceptance fixtures are
+  `emptyGraph_sizes`, `singletonGraph_sizes`, `empty_not_iso_singleton`, `reversal_adj`,
+  `reversal_sameAdj`, `reversal_sizes`, `reversal_flag_swap`, `reversal_left_comm_zero`,
+  `reversal_right_comm_zero`, `reversal_left_comm_one`, `reversal_right_comm_one`,
+  `path_edge_count`, `triangle_edge_count`, `path_sizes`, `triangle_sizes`,
+  `path_repeated_low_endpoint` (two distinct flags both have low endpoint `1`) and
+  `path_not_iso_triangle`.
+
+- Constructible heights on carriers in any universe: `RGraph.IsConstructibleHeight f` for
+  `f : C(X, ℝ)` with `X : Type u`, with the data `RGraph.HeightPresentation`,
+  `isConstructibleHeight_iff_nonempty`, `IsConstructibleHeight.presentation` and, for `X : Type`,
+  `isConstructibleHeight_iff`; constructible heights `isConstructibleHeight_height`,
+  `IsConstructibleHeight.ulift` and `isConstructibleHeight_of_isEmpty`. The universe-`0` Reeb graph
+  `RGraph.reebGraphOfHeight` with `reebQuotientHomeomorphReebGraphOfHeight`,
+  `height_reebQuotientHomeomorphReebGraphOfHeight`, `isoOfHomeomorph`,
+  `reebGraphOfHeightIsoOfHomeomorph` and, for `X : Type`, `reebGraphOfHeightIso`, built from
+  `HeightPresentation.data`, `graph`, `graphHomeomorph`, `height_graphHomeomorph`,
+  `quotientHomeomorph`, `height_quotientHomeomorph` and `intervalComponentsIso`.
+  `RGraph.constructibleHeightDistance` for carriers in any two universes, with
+  `constructibleHeightDistance_congr`,
+  `constructibleHeightDistance_eq_constructibleInterleavingDistance`,
+  `constructibleHeightDistance_eq_interleavingDistance` and `constructibleHeightDistance_le_edist`.
+  Supporting declarations: `FiniteReebData.shrink`, `shrinkHomeomorph` and
+  `height_shrinkHomeomorph`; `CylinderPresentation.realizationHomeomorph`,
+  `height_realizationHomeomorph`, `ulift`, `uliftHomeomorph` and `height_uliftHomeomorph`;
+  `ReebQuotient.mapHomeomorph`, `mapHomeomorph_mk` and `height_mapHomeomorph`;
+  `Interleaving.whiskerRight`, `Interleaving.ofFullyFaithful`,
+  `interleavingDistance_comp_of_fullyFaithful`, `interleavingDistance_comp_uliftFunctor`,
+  `intervalComponentsIsoOfHomeomorph` and `intervalComponentsULiftIsoOfHomeomorph`. Graph-PL
+  heights on `V : Type u` with `[Finite V]`: `GraphPL.isConstructibleHeight_plHeight`,
+  `GraphPL.constructibleHeightDistance_plHeight_le` (vertex budget `|h v - g v| ≤ ε`),
+  `GraphPL.constructibleHeightDistance_plHeight_le_edist`, and for `V : Type`
+  `GraphPL.reebGraphOfHeightPlHeightIso` and `GraphPL.constructibleHeightDistance_plHeight`.
+  Public examples in `TDA.Reeb.Examples.ConstructibleHeight` are `parallelHeight`,
+  `singleHeight`, `parallelHeightUp`, `isConstructibleHeight_parallel`,
+  `isConstructibleHeight_single`, `isConstructibleHeight_parallelUp`,
+  `constructibleHeightDistance_parallel_single`, `constructibleHeightDistance_parallelUp_single`
+  and `constructibleHeightDistance_empty`, and in
+  `TDA.Mapper.GraphPLConstructibleHeightExamples` are `pathUp`, `lowHeights`, `highHeights`,
+  `pathUp_le_one` and `pathUp_le_edist`.
+- Finite merge trees on a rational grid: `Complexity.Merge` stores label counts per level, the
+  maps one level up and a single top label, with `Merge.layers` as layer data. `width`, `hop` and
+  `advance` (with `advance_refl`, `advance_of_eq`, `advance_hop`, `advance_trans`,
+  `advance_succ`) describe the label maps between stages; `stage` counts the grid heights `x`
+  with `x < t` for `Cut.strict` and `x ≤ t` for `Cut.closed` (`stage_val`, `stage_strict_val`,
+  `stage_closed_val`, `stage_mono`), and `tree` is the set-valued functor on `ℝ` (`tree_obj`,
+  `tree_map`, `tree_map_cast`). `SetInterleaving` is the interleaving over the strong flow
+  `setFlow` of real translation on `ℝ ⥤ Type`, with fibre components `toFun`, `invFun`, the
+  pointwise equations `toFun_naturality`, `invFun_naturality`, `invFun_toFun`, `toFun_invFun`,
+  the constructor `ofPointwise` (`ofPointwise_toFun`, `ofPointwise_invFun`), and `TreeAt` for
+  trees. Fixtures in `TDA.Reeb.Complexity.Examples` cover a single point, an empty first level,
+  two branches merging at a level, a composite of two hops, the zero radius, the flow laws on
+  `TreeAt` (`treeAt_zero_iff`, `treeAt_symm`, `treeAt_trans`) and a pointwise radius-one
+  interleaving of distinct trees.
+
+- Changing the cut of finite merge trees: `Complexity.stage_window` gives one window of
+  perturbations turning closed stages into strict stages to the right and strict stages into
+  closed stages to the left at `t`, `t + ε` and `t + ε + ε`, and `Complexity.treeAt_cut_iff`
+  states that strict and closed merge-tree interleavings exist at the same radii. Fixtures in
+  `TDA.Reeb.Complexity.Examples` (`window_at_levels`, `window_near_level`, `window_terminal`,
+  `point_treeAt_zero_cuts`, `stay_bornLate_cuts`, `stay_pair_cuts`) cover grid heights, times
+  near a level, the terminal ray, radius zero, a pair of trees with an empty level and a lower
+  birth tied with an upper merge after the shift.
+
+- Four-level bucket diagrams in `TDA.Reeb.Complexity.Buckets`: `early` and `late` group atom
+  positions at heights 3 and 4 on `levels0345`, respectively. `fits_of_treeAt` extracts a
+  commuting atom bijection and group function (`Fits`) from a strict radius-one interleaving.
+  The strict stage formulas are `levels0345_stage_val`, `stage_levels0345_of_le_zero`,
+  `stage_levels0345_atoms`, `stage_levels0345_three_four`, `stage_levels0345_four_five`, and
+  `stage_levels0345_of_five_lt`. The structure maps in fibre coordinates are given by
+  `earlyAtoms_map`, `earlyGroups_map_earlyAtoms`, `earlyGroups_map`, `lateAtoms_map`,
+  `lateGroups_map_lateAtoms`, `lateGroups_map`, `empty_map`, and `root_map`.
+
+- Strict bucket interleavings: `earlyEval` and `lateEval` evaluate atom positions at positive
+  times, with cases `earlyEval_atoms`, `earlyEval_groups`, `earlyEval_root`, `lateEval_atoms`,
+  `lateEval_groups`, and `lateEval_root`. Structure maps preserve the evaluations
+  (`earlyEval_map`, `lateEval_map`), which are surjective for `Filled` buckets
+  (`earlyEval_surjective`, `lateEval_surjective`). The witness `ofFits` uses a commuting atom
+  bijection and group function, with component formulas `ofFits_toFun` and `ofFits_invFun`.
+  For filled buckets, `treeAt_of_fits` gives a strict radius-one interleaving from `Fits`,
+  and `bucket_iff` gives the equivalence.
+
+- Normal intervals on Reeb grids in `TDA.Reeb.Complexity.Cells`: endpoint positions
+  (`cellEndpoint_zero`, `cellEndpoint_level`, `cellEndpoint_last`, `cellEndpoint_strictMono`),
+  envelope representatives (`view_normal`, `envelope_cell`, `view_injective`), Boolean
+  inclusion (`cellLE_spec`), and lexicographic enumeration (`mem_cells`, `cells_nodup`,
+  `cells_length_le`). The rational grid expansion `around` has real range
+  `around_range` and one- and two-step height bounds `around_count_le` and
+  `around_around_count_le`. The envelope identities `envelope_refine`, `envelope_shift`
+  and `envelope_shift_twice` handle refinement and one or two shifts. The rational
+  radius conversion satisfies `eps_doubleRadius`, and `roundCell_spec` identifies
+  rational cell rounding with the envelope of the thickened real interval.
+
+- Common-grid Reeb and merge input in `TDA.Reeb.Complexity.Wire` adds `FractionCode`,
+  `DiagramCode`, `IsoCode`, `DecisionCode`, the readers `readPair`, `readR` and `readM`,
+  and the writers `writePair` and `writeDecision`. Membership in `isoProblem`, `reebProblem`
+  and `mergeProblem` is characterized by `mem_isoProblem_iff`, `mem_reebProblem_iff`
+  and `mem_mergeProblem_iff`. The round trips are `readPair_writePair`, `readR_writeDecision`
+  and `readM_writeDecision`. `validMerge` is the bit `(readM x).isSome` (`validMerge_eq_isSome`),
+  and `readR_of_readM` recovers the same decoded layers and radius. The exact input counts are
+  `readPair_counts`, `readR_counts` and `readM_counts`. Component results are
+  `WireFraction.readGrid_write`, `WireFraction.readRadius_write`, `WireDiagram.read_write`,
+  `WireDiagram.read_counts`, `WireDiagram.layers_of_asMerge` and `WireDiagram.asMerge_layers`.
+
+- Rooted complexes and lifted peeling orders: `TDA.Persistence.Morse.Optimal.rooted` adds a
+  root, all singletons and a spoke from each old label to a relabelled `FiniteComplex`, with
+  `mem_rooted_faces`, `rootedTriEquiv`, `rootedTriEquiv_apply_val`, `subset_rootedTriEquiv_iff`,
+  `rooted_card_le` and `card_rooted_vertices`. `Peel`, `Peel.chosen_injective` and `skipped`
+  describe peeling orders of the triangles, and `lift_peel` lifts one to an acyclic matching of
+  the rooted complex with `pairs + skipped = n + #triangles`. Public examples are
+  `rooted_emptyC_faces`, `rooted_emptyC_vertices`, `emptyPeel_lift`, `trianglePeel_lift`,
+  `twoTri_no_shared_choice`, `rooted_twoTri_label_four`, `rooted_twoTri_triangles`,
+  `twoPeel_skipped`, `twoPeel_lift` and `simplexPeel_lift`.
+- Rational common-grid Reeb layers: `Complexity.Grid` stores strictly increasing rational
+  heights, `Complexity.Layers` stores finite vertex and arc labels with endpoint maps, and
+  `Grid.real` and `Layers.data` construct the corresponding real critical values and finite
+  incidence data. `IsoYes`, `isoYes_iff`, and `isoYes_iff_bijective` characterize common-grid
+  slice isomorphisms, while `ReebAt` and `reebAt_iff` characterize geometric interleavings at
+  the specified radius. The fixtures cover the one-level vertex counts 0, 1 and 2, plus
+  parallel arcs versus a single arc. Their public results are
+  `TDA.Reeb.Complexity.Examples.oneLevel_isoYes_iff_eq`,
+  `TDA.Reeb.Complexity.Examples.oneLevel_reebAt_zero_iff_eq`,
+  `TDA.Reeb.Complexity.Examples.parallelSwap_square`,
+  `TDA.Reeb.Complexity.Examples.parallelSwap_ne_id`,
+  `TDA.Reeb.Complexity.Examples.parallel_gap_components`,
+  `TDA.Reeb.Complexity.Examples.single_gap_components`,
+  `TDA.Reeb.Complexity.Examples.parallel_not_iso_single`, and
+  `TDA.Reeb.Complexity.Examples.parallel_not_reebAt_single`.
+
+- Pair counts of acyclic matchings on finite complexes: `TDA.Persistence.Morse.Optimal` defines
+  `FaceOf`, `Rel`, `pairs`, `lowerCount`, `missed` and `reaches`, with `pairs_eq_lowerCount`,
+  `lowerCount_one_add_missed`, `lowerCount_zero_add_one_le` and `critical_add_two_mul_pairs`.
+  Public examples are `emptyZero_reaches_iff`, `emptyTwo_reaches_iff`, `emptyTwo_card_vertices`,
+  `point_reaches_zero`, `point_not_reaches_one`, `segment_reaches_one`,
+  `segment_not_reaches_two`, `triangle_reaches_three`, `triangle_not_reaches_four`,
+  `triangle_empty_missed`, `loop_reaches_two` and `loop_not_reaches_three`, on the fixture
+  complexes `emptyZero`, `emptyTwo`, `point`, `segment`, `triangle` and `loop`.
+- Fixed-zero space translations on sheaves induce strong flows
+  (`TDA.Sheaf.SpaceTranslation.toFlow`);
+  `TDA.Sheaf.SpaceTranslation.interleavingEquiv` identifies the witnesses, and
+  `TDA.Sheaf.SpaceTranslation.interleavingDistance_eq_interleavingDist` equates the extended
+  distances. The generic `TDA.Sheaf.SpaceTranslation.interleavingDistance_triangle` and the
+  ray and orthant results
+  (`TDA.Stability.rayTranslation_zero_fixed`,
+  `TDA.Stability.raySheafInterleavingDistance_triangle`,
+  `TDA.Stability.orthantTranslation_zero_fixed`,
+  `TDA.Stability.orthantTranslation_interleavingDistance_triangle`) state the normalization
+  and triangle laws. A Sierpiński fixture checks a translation that does not satisfy it.
+
+- Real-band convolution gives `TDA.Sheaf.BandConvolution.bandOpFlow` on the opposite
+  bounded-below derived category of sheaves of modules on the real line.
+  `bandOpFlow_unit` identifies its unit with the opposite augmentation,
+  `bandWitnessEquiv` identifies the witnesses at each radius, and
+  `distance_eq_bandOpFlow` identifies the extended distances.
+
+- Sparse patch coordinates: `TDA.Simplicial.Patch.Ports` stores each column as a list of row
+  indices, retaining repeated positions. `columnStart`, `code` and its `code_injective`,
+  `code_row`, `code_pole`, `code_rim`, `code_collar` and `code_pad` results give labels in
+  `Fin (size P)`. `mat` stores occurrence counts modulo two;
+  `mat_apply_eq_ite_of_nodup` and `mat_mulVec_eq_sum_occurrences` expose its entry and product
+  formulas.
+- Prescribed binary dot products for ordinary three-literal satisfiability:
+  `InterleavingComplexity.Formula` and `Sat` describe signed occurrences and satisfaction;
+  `OneTest` and `Feasible` describe matrix support and prescribed product entries over
+  `F = ZMod 2`. The executable `tests` builds the masks, and `tests_iff` proves feasibility
+  is equivalent to satisfiability, including empty formulas, repeated literals and unused
+  variables.
+
+- Finite interleaving certificates: in `TDA.Persistence.InterleavingComplexity`, `Cert X Y`
+  holds six F₂ matrices between validated presentations, with relation matrix `D X` the
+  transpose of the stored coefficients. `ValidAt ε X Y w` combines the support masks `fits` at
+  shifts `ε` and `ε + ε` with the four lift and doubled-shift equations. `ValidAt.intro`, the
+  ten projections `ValidAt.fits_A`, `ValidAt.fits_B`, `ValidAt.fits_U`, `ValidAt.fits_V`,
+  `ValidAt.fits_H`, `ValidAt.fits_K`, `ValidAt.A_mul_D`, `ValidAt.B_mul_D`,
+  `ValidAt.B_mul_A_add_one` and `ValidAt.A_mul_B_add_one`, `Cert.swap`, `Cert.swap_swap` and
+  `ValidAt.swap` complete the interface. Public examples are
+  `asymCert_equations`, `asym_two_validAt`, `asym_three_not_validAt`,
+  `asymRaw_negative_rejected`, `asymRaw_two_accepted`, `empty_validAt` and `single_validAt`.
+- Fibers as supported columns: `TDA.Persistence.InterleavingComplexity.Fiber` adds `P`,
+  `live`, `pack`, `packRel` and `cls` for validated presentations, with `live.mono`,
+  `live.add`, `pack_apply`, `packRel_apply`, `pack_injective`, `live_val`, `live_val_rel`,
+  `eq_pack`, `eq_packRel`, `structureMap_pack`, `structureMap_packRel`, `live_mulVec`,
+  `relationMap_generator`, `relationMap_packRel`, `cls_zero_iff`, `cls_eq_iff` and
+  `cls_surjective`. Public examples are `e_live`, `pt_nonneg`, `rel_fiberFixture`,
+  `rel_fiberFixture_eq`, `rel_fiberFixture_le`, `fiberFixture_mulVec`, `singleton_classes_ne`,
+  `singleton_classes_ne_origin`, `singleton_classes_ne_incomparable`, `row0_live`,
+  `singleton_classes_eq_at_birth`, `dup_live`, `duplicate_rows_cancel`, `zeroRow_live`,
+  `zero_row_image`, `empty_free_fibers`, `empty_fiber` and `emptyInput_fiber`.
+- Shifted morphisms as supported lifts: `TDA.Persistence.InterleavingComplexity.MapLift` adds
+  `MapAt`, `Respects`, `Represents` and `colMap`, with `lift_map`, `descend_map`,
+  `represents_zeroIso_inv`, `live_mulVec_of_fits`, `live.smul`, `live_single`, `cls_congr`,
+  `cls_add`, `cls_smul`, `cls_structureMap`, `birth_eq_pack`, `birth_eq_packRel`,
+  `colMap_app_pack` and `represents_of_cover_comp`. Public examples are `liftSource_D`,
+  `liftTarget_D`, `lift_late_relation_rejected`, `lift_timely_relation_accepted`,
+  `lift_timely_descends`, `identity_at_zero`, `glued_mulVec`, `unitFirst_respects`,
+  `unit_columns_same_map` and `empty_descends`.
+- Certificates versus interleavings: `TDA.Persistence.InterleavingComplexity.Equivalence` proves
+  `cert_iff`, a certificate valid at `ε` exists exactly when the presented modules are
+  `ε`-interleaved, with `composite_iff` and `translation_translation`. Public examples are
+  `empty_interleaved`, `first_equation_passes`, `second_equation_fails`,
+  `free_ranks_no_certificate`, `free_ranks_not_interleaved`, `twoRows_D_mul`, `twoRows_validAt`,
+  `twoRows_interleaved` and `twoRows_late_no_certificate`.
+- Rational interleaving checker: `TDA.Persistence.InterleavingComplexity.Check` exports
+  `checkOne` on raw rationally graded F₂ presentations and bit lists, and `oneYes` for
+  validated one-interleavings. The codec provides `bits`, `encode`, `decode`, `bits_eq`,
+  `bits_le`, `encode_length`, `decode_encode` and `encode_decode`. The checker provides
+  `checkOne_witness_iff`, `checkOne_length` and `checkOne_iff`.
+- Rectangular inverse completion: `TDA.Persistence.InterleavingComplexity.complete_corner`
+  extends F₂ matrices `L` and `R` with `L * R = 1` to mutually inverse square matrices
+  `A` and `B`, preserving `L` as the first rows of `A` and `R` as the first columns of `B`.
+- Minimum support in a fixed binary homology class: `TDA.Simplicial.Localization` defines
+  `EdgeOf`, `Chain1`, `Cycle1`, the weighted support `cost` and the closed-threshold predicate
+  `attainable` over `ZMod 2` on a `FiniteComplex`, with `attainable_iff_quotient`,
+  `attainable_iff_filling`, `attainable_zero_iff_mem_boundaries` for positive weights,
+  `cost_one`, `cost_zero`, `cost_eq_zero_iff`, `attainable_self` and `attainable_mono`. Public
+  examples are `filled_zero`, `filled_three`, `filled_mem_boundaries`, `unfilled_not_two`,
+  `unfilled_not_zero`, `unfilled_not_mem_boundaries`, `unfilled_three` and `empty_zero`, on the
+  fixture complexes `filled`, `unfilled` and `empty0` with the reference `onesCycle` and the
+  face lemmas `filled_skel` and `unfilled_skel`.
+- Cross-universe order-free sublevel diagrams: `dgmOrderFree` supports finite-face filters with
+  arbitrary linearly ordered grade types, no order on the original vertices, and internal finite
+  support labels in the coefficient field's universe. `dgmOrderFree_eq_dgm` compares the
+  real-grade diagram with the existing ordered `dgm`; `dgmOrderFree_eq_toSupport` and
+  `dgmOrderFree_eq_of_vertexMaps` provide real-grade transport. `dgmOrderFree_isPositive`,
+  `dgmOrderFree_empty_faces`, `bottleneck_dgmOrderFree_le_faceSupDifference`,
+  `bottleneck_dgmOrderFree_le_of_abs_sub_le`, `Cech.diagram_eq_dgmOrderFree`, and
+  `Cech.bottleneck_diagramOrderFree_le_displacement` provide positivity, empty-face, stability,
+  and Cech companions. Support relabelling declarations are `usedVertices`, `usedVertexType`,
+  `instFintypeUsedVertexType`, `supportLabel`, `supportComplex`, `totalFaceRelabelEquiv`,
+  `instFintypeTotalFaceSupportComplex`, `totalFaceRelabelEquiv_val`, `totalFaceRelabel_card`,
+  `totalFaceRelabel_subset_iff`, `FilterFunction.toSupport`,
+  `FilterFunction.toSupport_value`, and `FilterFunction.toSupport_mem_sublevel_iff`.
+  Public examples are `typeOne_zmod2_stability`, `typeOne_zmod3_stability`,
+  `hollowReal_dgm_zmod2_one`, `hollowReal_dgm_zmod3_one`,
+  `typeOne_hollow_dgm_zmod2_one`, `typeOne_hollow_dgm_zmod3_one`,
+  `typeOne_repeated_face_values`, `nat_singleton_ordered_diagram_agrees`, `nat_one_is_unused`,
+  `nat_ambient_is_infinite`, `no_face_diagram_has_no_points`,
+  `hollow_triangle_repeated_face_grades`, and
+  `cech_stability_client`.
+
+- The standalone fixtures of `TDA.Persistence` and `TDA.Sheaf` moved to
+  `TDA.Persistence.Examples` and `TDA.Sheaf.Examples`; `import TDA` loads them. `TDA.Sheaf.OrthantBirthFixture` remains imported by `TDA.Sheaf` as a reusable
+  library interface.
+
+- `LocallyFiniteDecoratedDiagram.finiteSourceCost_le_matchingCost` and
+  `LocallyFiniteDecoratedDiagram.finiteTargetCost_le_matchingCost` bound the source and target
+  cost terms of an occurrence matching by its cost; the pseudometric laws and the finite
+  pointwise cost projections use them. `familyModule_isLeftBounded` shows that an algebraic
+  family of support interval modules over a field with every support in `[a, ∞)` is left
+  bounded.
+
+- Order-free Mapper companions (#1630): `mapperHomologyPModuleOrderFree` chooses the component
+  orders internally and is isomorphic to `mapperHomologyPModule` for every supplied family of orders
+  (`mapperHomologyPModuleOrderFreeIso`); `stepMapperDiagramOrderFree` and `mapperBarcodeOrderFree`
+  equal the ordered step diagram and barcode for every supplied family of orders, and two order-free
+  modules on `Fin N` are isomorphic exactly when their barcodes agree
+  (`nonempty_iso_iff_mapperBarcodeOrderFree_eq`); the equalities are `stepMapperDiagramOrderFree_eq`
+  and `mapperBarcodeOrderFree_eq`, the barcode realization is `nonempty_mapperBarcodeOrderFreeIso`,
+  and `mapperHomologyPModuleOrderFree_finiteDimensional` gives finite-dimensional values over a
+  field when the Mapper complex of every stage has finitely many faces in the degree. The
+  centred-tower perturbation bound (`realInterleavingDistance_centredMapperHomologyOrderFree_le`),
+  its rank lower bound (`le_realInterleavingDistance_centredMapperHomologyOrderFree_of_finrank_lt`),
+  the finite bottleneck distance of capped centred diagrams
+  (`bottleneck_cappedCentredDiagramOrderFree_lt_top`) and their essential counts
+  (`card_essentialPart_cappedCentredDiagramOrderFree_zero`,
+  `card_essentialPart_cappedCentredDiagramOrderFree_succ`,
+  `card_essentialPart_cappedCentredDiagramOrderFree_zero_of_unique`,
+  `card_essentialPart_cappedCentredDiagramOrderFree_plHeight`,
+  `card_essentialPart_cappedCentredDiagramOrderFree_plHeight_zero_of_unique`) are stated for these
+  order-free objects. `TDA.Mapper.RefinementHomologyOrderFreeCompanionsExamples` checks the
+  perturbation bound for `id` and `shiftByOne` on `ℝ` over `ZMod 3`
+  (`id_shiftByOne_interleavingDistance_le`), the merge barcode `{[0, 2), [0, 1)}` and its agreement
+  with the ordered barcode for the reversed well order `mergeReversedOrder`
+  (`merge_mapperBarcodeOrderFree`, `merge_mapperBarcodeOrderFree_eq_reversed`,
+  `merge_mapperBarcode_reversed`, with the instance `mergeIndex_finite`), the single edge with
+  heights `h01` and `h31` on `quarterGrid9` (`edge_bottleneck_cappedCentredDiagramOrderFree_lt_top`,
+  `edge_essential_zero_orderFree`) and the empty domain (`emptyDomain_mapperBarcodeOrderFree`, with
+  the instances `emptyMap_componentIndex_isEmpty` and `emptyMap_face_isEmpty`).
+- Order-free simplicial persistence modules and diagrams (#1631):
+  `simplicialHomologyPModuleOrderFree` is the simplicial homology persistence module of a filtration
+  on vertices with no order, with `simplicialHomologyPModuleOrderFree_obj`,
+  `structureMap_simplicialHomologyPModuleOrderFree` and the isomorphisms
+  `simplicialHomologyPModuleIso_of_linearOrder` (two orders) and
+  `simplicialHomologyPModuleOrderFreeIso` (to every supplied order), with
+  `simplicialHomologyPModuleIso_of_linearOrder_hom_app` and
+  `simplicialHomologyPModuleOrderFreeIso_hom_app`. `dgm_congr_linearOrder` and
+  `logDgm_congr_linearOrder` show that `dgm` and `logDgm` do not depend on the vertex order;
+  `moduleDiagram_eq_of_iso` equates module diagrams of isomorphic modules; `logDgmOrderFree` with
+  `logDgmOrderFree_eq` is the log-scale diagram without an order. The sparse Rips bounds have
+  order-free forms `sparseRipsLogDistanceOrderFree_le` and
+  `sparseLogDiagramOrderFree_bottleneck_le`.
+  Fixtures: `fin3Reversed`, `hollowReal_dgm_congr_reversed_zmod2`,
+  `hollowReal_dgm_congr_reversed_zmod3`, `hollowReal_dgm_reversed_one`,
+  `hollowReal_dgm_reversed_one_zmod3` (the singleton `{(1, ⊤)}` over `ZMod 3`),
+  `hollowReal_logDgmOrderFree_one`,
+  `logDgmOrderFree_points_eq_zero_of_isEmpty` (empty in every degree on a complex without faces),
+  and on the three points `triPts` of `ℝ × ℝ` (`TriPt`, `triSeed`)
+  `triPt_sparseRipsLogDistanceOrderFree_le` and
+  `triPt_sparseLogDiagramOrderFree_bottleneck_le`.
+- Cross-universe order-free simplicial homology maps (#1633): `VertexMap.uliftTo` and
+  `VertexMap.ulift` lift vertex maps. `simplicialHomologyMapOrderFreeCrossUniverse` uses
+  `chainULiftMappedComplexIso` and `homologyFunctorMapIso` through the ULift comparison.
+  `chainULiftMappedComplexIso_hom_f_single` gives the chain comparison on face generators.
+  `simplicialHomologyOrderFreeULiftIso_naturality_vertexMap` proves naturality and
+  `simplicialHomologyOrderFreeULiftIso_chain_classes` gives its cycle representative.
+  The induced map preserves identities (`simplicialHomologyMapOrderFreeCrossUniverse_id`)
+  and agrees with the single-universe map
+  (`simplicialHomologyMapOrderFreeCrossUniverse_eq_of_sameUniverse`).
+  `simplicialHomologyMapOrderFreeCrossUniverse_comp` composes maps across three vertex
+  universes using `moduleCatULiftSwapIso`, and
+  `simplicialHomologyMapOrderFreeCrossUniverse_apply_simplicialHomologyClass` identifies the
+  class image with the class of the cycle `vertexMapCycle` (`vertexMapCycle_coe`). Fixtures cover the hollow triangle over `ZMod 3`
+  (`hollowTriangle_crossUniverse_class_map_nonzero`), a vertex merge
+  (`mergeTwo_crossUniverse_degreeOne_zero`), composition (`crossUniverse_comp_three_universes`),
+  and the empty complex (`emptyComplex_crossUniverse_map_eq_zero`).
+- Universe descent of pointwise finite-dimensional persistence modules (#1634):
+  `PModule.descend` moves a module over `k : Type u` with finite-dimensional stages to carriers
+  in `Type u` along the coordinate equivalences `PModule.descendEquiv`, with `descend_obj`,
+  `structureMapLinear_descend`, the instances `finiteDimensional_descend_obj` and
+  `finiteDimensional_comp_uliftFunctor_obj`, `PModule.descendUliftIso`, `PModule.descendIso`,
+  `finrank_range_equiv_comp_comp`, `finrank_range_structureMapLinear_descend`,
+  `PModule.descendMapIso` and `nonempty_iso_descend_of_iso`. Barcodes: `structureMapRank_descend`,
+  `rankBarcode_descend_eq_iff`, `structureMapRank_descend_self`, `rankBarcode_descend`,
+  `rankBarcode_descend_congr`, `rankBarcode_descend_uliftFunctor`. Interleavings:
+  `RealInterleaving.mapFunctor`, `RealInterleaving.ofFullyFaithful`,
+  `nonempty_realInterleaving_comp_iff`, `realInterleavingDistance_comp_of_fullyFaithful`,
+  `nonempty_realInterleaving_uliftFunctor_iff`, `realInterleavingDistance_uliftFunctor`,
+  `RealInterleaving.descend`, `RealInterleaving.ofDescend`, `realInterleavingDistance_descend`
+  and `FiniteConstructible.IsConstructible.descend`. Stability across carrier universes:
+  `FiniteConstructible.moduleDiagram_descend`,
+  `FiniteConstructible.bottleneck_le_of_interleaving_descend` and
+  `FiniteConstructible.bottleneck_eq_distance_descend`. `logDgmOrderFree` and
+  `sparseLogDiagramOrderFree_bottleneck_le` take a field `k : Type v` in any universe, with
+  `finiteDimensional_logModule_obj`. Fixtures: `TwoVertex`, `edgeStage`, `edgeFiltration`,
+  `edgeH0`, `edgeH0_finiteDimensional`, `edgeH0_rank`, `essentialBar`, `shortBar`,
+  `edgeH0_rankBarcode_descend` (the descent of a `ZMod 3` homology module with labels in
+  `Type 1`), `zeroModule`, `zeroModule_finiteDimensional`, `zeroModule_rankBarcode_descend`,
+  `zeroReal`, `zeroReal_finiteDimensional`, `emptyGrid`, `zeroReal_isConstructible`,
+  `zeroReal_bottleneck_descend`, `lateBar`, `liftedBar`, `liftedBar_rankBarcode_descend`,
+  `liftedBar_descend_finrank_zero`, and `TriPtOne`, `triSeedOne`,
+  `triPtOne_sparseLogDiagramOrderFree_bottleneck_le_zmod2` (labels in `Type 1`, `ZMod 2`).
+- Strong-flow identifications (#1639): interval-precosheaf smoothing is the flow
+  `TDA.Stability.intervalSmoothing`, with equivalent witnesses and equal extended distance to
+  the existing Reeb interleaving API. Real-indexed module shifts are the flow
+  `TDA.Stability.realShift`, built from the core `TDA.Stability.realTranslation`, with equivalent
+  witnesses and equal extended distance to the existing real interleaving API. Examples transport
+  the nonattained zero-distance pair, empty-witness and exact-distance fixtures, the infinite
+  real-distance fixture, generic composition and the triangle laws.
+- Coordinate-indexed module shifts identify as the strong flow `TDA.Stability.coordinateShift`.
+  The flow data agree with `TDA.Persistence.CoordinateShift`, concrete interleavings are
+  equivalent to flow interleavings, and the extended distances are equal, including at `n = 0`.
+- Compatible functors between strong flows transport interleavings at the same parameter and do
+  not increase extended interleaving distance (`Flow.Compatible.mapInterleaving` and
+  `Flow.Compatible.interleavingDist_le`); identity, composition and postcomposition by a functor
+  on translation diagrams preserve compatibility. Postcomposition distance bounds are exposed for
+  interval precosheaves and real-indexed modules.
+- Interleavings over a strong flow (#1638): `TDA.Stability.Flow.Interleaving` with symmetry,
+  the unit witness, enlargement, composition with added parameters, transport along
+  isomorphisms and the equivalence of `0`-interleavings with isomorphisms; the extended
+  distance `Flow.interleavingDist : ℝ≥0∞` with the bound by a witness, the `⊤` and zero
+  characterisations, symmetry, the triangle inequality and isomorphism invariance, for every
+  strong flow ([strong flows](docs/math/stability-flow.md)).
+- Strong flows (#1637): the new area `TDA.Stability` defines `TDA.Stability.Flow`, a family of
+  endofunctors `obj a` of a category indexed by `a : ℝ≥0` with order maps, a unit isomorphism
+  `obj 0 ≅ 𝟭 C`, composition isomorphisms `obj b ⋙ obj a ≅ obj (a + b)` and explicit coherence
+  laws; the derived unit `Flow.unit`, its order and whiskered-unit laws, and
+  `Flow.ofTranslation`, the strong flow of a two-sided translation of a preorder on its diagrams
+  in any category ([strong flows](docs/math/stability-flow.md)).
+
+- `RationalSliceMatching.polynomialRun_threshold_witness` gives, for a finite value of the
+  polynomial evaluator, the threshold backend's checked perfect matching and essential
+  bijection at the returned chart point, with value equal to the returned value after
+  normalization. `polynomialInputSize_encode` and `storedGradeHeightBound_encode_iff` state the
+  size and grade-height hypotheses of the counter and height bounds on raw inputs;
+  `polynomialTwoGenerator_polynomialRun_value` and `polynomialBoundary_polynomialRun_value`
+  evaluate the polynomial evaluator on two fixtures. `polynomialEssentialSorted_length` is
+  deprecated in favour of `List.length_insertionSort`. Also deprecated:
+  `FiniteCostSelection.sup_empty_eq_zero` (use `Finset.sup_empty`),
+  `FiniteCostSelection.inf_empty_eq_top` (use `Finset.inf_empty`) and
+  `height₂_le_height₁_add` (use `abs_sub_le_iff`).
+
+- Compact slice candidates expose `compactSliceCandidateBox_contains_iff`,
+  `mem_compactSliceCandidateForms_iff` and `mem_compactSliceCandidatePoints_iff`, explicit
+  parameter limits `compactSliceCandidateLeftApproachParameter_tendsto` and
+  `compactSliceCandidateRightApproachParameter_tendsto`, and explicit line-value limits
+  `compactSliceCandidateValue_leftAxis_tendsto_approachLine` and
+  `compactSliceCandidateValue_rightAxis_tendsto_approachLine`. The unconditional maximum is
+  `sliceMatchingDistance_eq_compactSliceCandidateSup'`; unequal essential counts give the
+  closed-chart `⊤` result in
+  `compactSliceChartValue_eq_top_of_cokernel_finrank_ne_closed`. The public radius lemmas are
+  `compactSlicePresentationGradeRadius_nonneg`, `compactSliceGradeRadius_nonneg` and
+  `compactSliceShearBound_pos`. For generator regrading, the additive
+  `matrixGeneratorShiftInterleaving_of_one_sided_bound` derives the reverse height bound and
+  the two-shift interleaving from one absolute bound while preserving the released two-sided
+  theorem. The active-cost examples apply one occurrence matching to two nonempty barcodes at
+  two points of a sign cell. The continuity fixtures have actual bottleneck values `1/2` and
+  `1`; the former shows that its radius-one bound is not attained.
+
+- Rational occurrence conversion now preserves list order and multiplicity through
+  `RationalBottleneck.integerPresentation_finite_length`,
+  `rationalFiniteAt_eq_offDiagonalBars_get` and
+  `rationalEssentialAt_eq_essentialBirths_get`. Removed the unused, unpinned
+  `rationalFinite` and `rationalEssential` definitions, which abbreviated
+  `rationalFiniteAt (commonDenominator D E) D` and
+  `rationalEssentialAt (commonDenominator D E) D`. `GradedFree.GradedGenerators.rename`
+  reindexes generator occurrences, and `renameModuleIso`, `renameModuleIso_birth` and
+  `renameModuleIso_apply_val` describe the induced free-module isomorphism. Raw geometry
+  signatures use the public `RationalPresentationInput.RawInput` name. Added
+  `MatrixPresentation.regradeLabels_congr`, `rationalHeight_cast_eq_mulHeight₁` and
+  `Reduction.Counted.vector_get_ofFn`.
+
+- `PresentationBarcode.Event` is the `Label` occurrence type. The counted rational fixture
+  `Counted.PresentationBarcode.Examples.nonunitCancellationFixture_evaluates` checks the exact
+  barcode `[(0, 1), (0, 1)]` with no essential births, an actual `-3/2` reducer cancellation
+  whose reduced coefficient is `1/2`, and the public counted-reducer and barcode correctness
+  equalities.
+
 ## v0.7.0
 
 Published 2026-12-22. [Release notes](https://github.com/uda-lab/tda-lib/releases/tag/v0.7.0)
@@ -275,8 +709,10 @@ Published 2026-12-22. [Release notes](https://github.com/uda-lab/tda-lib/release
 
 - Caller-instance companions `interMemberPreimageMapWithDecidableEq`,
   `refinementFaceMapWithDecidableEq` and `multiNerveMapWithDecidableEq` use the supplied
-  decidable equality for image labels. The preimage map retains injectivity, and the
-  refinement maps retain their representative, face-commutation and cell formulas.
+  decidable equality for image labels. The preimage map retains injectivity
+  (`interMemberPreimageMapWithDecidableEq_injective`), and the refinement maps retain their
+  representative, face-commutation (`refinementFaceMapWithDecidableEq_faceMap`) and cell
+  (`multiNerveMapWithDecidableEq_mk`) formulas.
   Classical compatibility is stated through the component map induced by identity inclusion
   between the two image intersections.
 
@@ -299,7 +735,12 @@ Published 2026-12-22. [Release notes](https://github.com/uda-lab/tda-lib/release
 
 - `FunctionalDistortionWitness.ofHeightMapPair` turns a height-map pair on arbitrary
   topological spaces into a functional-distortion witness at three times its radius,
-  with the same maps and a closed-band path comparison. For all `X Y : RGraphCat`,
+  with the same maps and a closed-band path comparison.
+  `heightPathDistance_eq_heightPathBandDistance` identifies the path distance between two
+  points with the infimum of the widths of closed height bands that contain the heights of a
+  path between them. Conversely,
+  `FunctionalDistortionWitness.toHeightMapPair` turns a witness at `r` into a
+  `HeightMapPair` at every radius strictly larger than `r`. For all `X Y : RGraphCat`,
   `RGraph.dFD_le_three_mul_geometricInterleavingDistance` completes the comparison
   with `RGraph.geometricInterleavingDistance_le_dFD` in `ℝ≥0∞`, including empty
   objects and pairs with no finite interleaving.

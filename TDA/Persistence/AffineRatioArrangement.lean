@@ -64,6 +64,7 @@ def Box.hasSideForms {ι : Type*} (B : Box) (forms : ι → AffineForm) : Prop :
 def interpolate (x y : Point) (t : ℝ) : Point :=
   ((1 - t) * x.1 + t * y.1, (1 - t) * x.2 + t * y.2)
 
+/-- Affine evaluation commutes with interpolation between two plane points. -/
 @[simp]
 theorem AffineForm.eval_interpolate (f : AffineForm) (x y : Point) (t : ℝ) :
     f.eval (interpolate x y t) = (1 - t) * f.eval x + t * f.eval y := by
@@ -88,6 +89,7 @@ theorem Box.contains_interpolate (B : Box) {x y : Point}
       mul_nonneg (sub_nonneg.mpr ht1) (sub_nonneg.mpr (And.right (And.right (And.right hx)))),
       mul_nonneg ht0 (sub_nonneg.mpr (And.right (And.right (And.right hy))))]
 
+/-- The center of a nondegenerate box lies in its open interior. -/
 @[simp]
 theorem Box.center_mem_openContains (B : Box) : B.center ∈ B.openContains := by
   change B.pLo < (B.pLo + B.pHi) / 2 ∧ (B.pLo + B.pHi) / 2 < B.pHi ∧

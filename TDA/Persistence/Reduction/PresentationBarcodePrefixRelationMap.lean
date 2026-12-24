@@ -14,6 +14,8 @@ variable {P : Type*} [Preorder P]
 
 namespace Internal
 
+/-- For supported `X` and a relation `i` with `hr i ≤ a`, its event-prefix boundary corresponds
+to the regraded relation vector. -/
 theorem cycleBoundaryAt_generator
     (X : MatrixPresentation k P g r) (hg : Fin g → ℚ) (hr : Fin r → ℚ)
     (hsupport : ∀ i j, X.coefficients i j ≠ 0 → hg j ≤ hr i) (a : ℝ)
@@ -61,6 +63,8 @@ theorem cycleBoundaryAt_generator
     · simp
   exact hmul
 
+/-- For supported `X`, the regraded relation map at `a` is the transported event-prefix boundary
+map. -/
 theorem relationMapAt_eq
     (X : MatrixPresentation k P g r) (hg : Fin g → ℚ) (hr : Fin r → ℚ)
     (hsupport : ∀ i j, X.coefficients i j ≠ 0 → hg j ≤ hr i) (a : ℝ) :

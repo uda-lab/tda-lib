@@ -11,6 +11,7 @@ variable {g r : ℕ} {k : Type*}
 variable [Field k] [DecidableEq k]
 variable (A : Matrix (Fin r) (Fin g) k) (hg : Fin g → ℚ) (hr : Fin r → ℚ)
 
+/-- The stored row reduction produces the same barcode lists as `barcodeOutput`. -/
 theorem barcodeOutputStored_eq : barcodeOutputStored A hg hr = barcodeOutput A hg hr := by
   rw [barcodeOutputStored, withOrder_eq]
   have he : eventVector ((sortedKeys hg hr).map fun q => finSumFinEquiv.symm (ofLex q).2) =
