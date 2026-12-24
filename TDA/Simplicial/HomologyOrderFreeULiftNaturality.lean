@@ -336,7 +336,7 @@ private theorem mappedCycles_projection {C D : Type*} [Category C] [Category D]
       rw [← d.π_comp_homologyIso_inv, d.mapHomologyIso_eq F, Iso.trans_inv]
     _ = F.map d.π ≫ (d.map F).homologyIso.inv := by
       simp only [Functor.mapIso_inv, Iso.symm_inv, ← F.map_comp_assoc,
-        Iso.inv_hom_id, Category.comp_id]
+        Category.assoc, Iso.inv_hom_id, Category.comp_id]
     _ = _ := (d.map F).π_comp_homologyIso_inv
 
 private theorem composeLiftHom {C : Type*} [Category C]
@@ -437,7 +437,7 @@ theorem simplicialHomologyOrderFreeULiftIso_chain_classes
           ((S.mapHomologyIso F).inv ≫ ShortComplex.homologyMap φ) =
         B ≫ (T.moduleCatCyclesIso.inv ≫ T.homologyπ) := by
       rw [← Category.assoc, mappedCycles_projection d F]
-      simp only [B, Category.assoc, Iso.hom_inv_id_assoc, ShortComplex.homologyπ_naturality]
+      simp only [B, dF, Category.assoc, Iso.hom_inv_id_assoc, ShortComplex.homologyπ_naturality]
     exact ⟨w,
       congrArg (fun m : dF.K ⟶ T.X₂ => m.hom zLift) hi,
       (congrArg (fun m => m.hom (ULift.up (simplicialHomologyClass R K n z)))
