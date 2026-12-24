@@ -105,9 +105,10 @@ private def banGAt {a d b : ℕ} (T : OneTest a d b) :
 
 /-- The zero pattern embedding a partial dot-product test into two inverse matrices.
 
-The first `a+b` row and column positions encode the tested outer indices. The remaining
-coordinates encode an anchor, data coordinates, ordered-pair slack coordinates, and padding.
-A true mask bit forbids the corresponding entry. -/
+The row index of `banF` and the column index of `banG` decode to tested outer indices when
+they are below `a + b`; otherwise those mask entries are unrestricted. The opposite index
+in each mask decodes through `coordinateIndex` to an anchor, data, ordered-pair slack, or
+padding coordinate. A true mask bit forbids the corresponding matrix entry. -/
 def corner {a d b : ℕ} (T : OneTest a d b) : Mask (dim a d b) where
   banF i j := banFAt T (prefixDecode i) ((coordinateIndex a d b).symm j)
   banG i j := banGAt T (prefixDecode j) ((coordinateIndex a d b).symm i)
