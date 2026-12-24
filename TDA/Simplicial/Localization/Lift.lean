@@ -223,4 +223,167 @@ theorem boundary_liftChain_of_ne (c : Chain1 L.base) {u : Face (mesh L).toPre 0}
 
 end Vertices
 
+/-! ### The lifted cycle and the lifted filling -/
+
+section Cycle
+
+variable (L : Plan n)
+
+private theorem liftChain_mem (z : Cycle1 L.base) : liftChain L z.val ∈ Cycle1 (mesh L) := by
+  have hz := z.2
+  change z.val ∈ coordinateCycles L.base.toPre F (0 + 1) at hz
+  change liftChain L z.val ∈ coordinateCycles (mesh L).toPre F (0 + 1)
+  rw [coordinateCycles_succ] at hz ⊢
+  rw [LinearMap.mem_ker, Matrix.toLin'_apply] at hz ⊢
+  funext u
+  change (coordinateBoundaryToCycles (mesh L).toPre F 0 (liftChain L z.val)).val u = 0
+  by_cases hu : ∃ a, u.1 = {oldVertex L a}
+  · obtain ⟨a, ha⟩ := hu
+    have hmem : {a} ∈ L.base.faces :=
+      (singleton_oldVertex_mem_iff L a).mp (by rw [← ha]; exact u.2.1)
+    rw [boundary_liftChain_oldVertex z.val ha (v := ⟨{a}, hmem, Finset.card_singleton a⟩) rfl]
+    exact congrFun hz _
+  · exact boundary_liftChain_of_ne z.val fun a h => hu ⟨a, h⟩
+
+/-- The unit-edge lift of binary 1-cycles: each old edge coefficient is repeated on the segments
+of its path, and the private collar edges get zero. -/
+noncomputable def liftCycle : Cycle1 L.base →ₗ[F] Cycle1 (mesh L) :=
+  LinearMap.codRestrict (Cycle1 (mesh L)) (liftChain L ∘ₗ (Cycle1 L.base).subtype)
+    fun z => liftChain_mem L z
+
+/-- The lift of binary 2-chains: each old triangle coefficient is repeated on every triangle of
+its collar. -/
+noncomputable def liftFaces : (Face L.base.toPre 2 → F) →ₗ[F] (Face (mesh L).toPre 2 → F) :=
+  LinearMap.funLeft F F fun σ => ((triEquiv L).symm σ).1
+
+variable {L}
+
+theorem liftCycle_val (z : Cycle1 L.base) : (liftCycle L z).val = liftChain L z.val := rfl
+
+theorem liftFaces_apply (x : Face L.base.toPre 2 → F) (t : Face L.base.toPre 2)
+    (c : CollarTri L.depth (perimeter L t)) : liftFaces L x (triEquiv L ⟨t, c⟩) = x t := by
+  simp [liftFaces, LinearMap.funLeft_apply]
+
+/-- With unit weights on the subdivision, the lifted cycle has the weighted support of the
+original cycle. -/
+theorem lift_cost (z : Cycle1 L.base) :
+    cost (mesh L) (fun _ => 1) (liftCycle L z).val = cost L.base L.weight z.val :=
+  cost_liftChain z.val
+
+private theorem add_self_F (a : F) : a + a = 0 := by
+  have h : ∀ x : F, x + x = 0 := by decide
+  exact h a
+
+/-- Lifting commutes with the boundary of 2-chains. -/
+theorem lift_boundary (x : Face L.base.toPre 2 → F) :
+    liftCycle L (coordinateBoundaryToCycles L.base.toPre F 1 x) =
+      coordinateBoundaryToCycles (mesh L).toPre F 1 (liftFaces L x) := by
+  apply Subtype.ext
+  funext ex
+  obtain ⟨lbl, rfl⟩ := (edgeEquiv L).surjective ex
+  rw [liftCycle_val]
+  rcases lbl with ⟨e, j⟩ | ⟨t, k⟩
+  · change liftChain L _ (segment L e j) =
+      (coordinateBoundaryToCycles (mesh L).toPre F 1 (liftFaces L x)).val (segment L e j)
+    rw [liftChain_segment, boundary_apply_binary, boundary_segment]
+    refine Finset.sum_congr rfl fun t _ => ?_
+    simp only [liftFaces_apply]
+    by_cases ht : e.1 ⊆ t.1
+    · obtain ⟨p, hp, huniq⟩ := existsUnique_perimSegment_eq ht j
+      rw [ite_eq_left ht, Finset.sum_eq_single p
+        (fun b _ hb => ite_eq_right fun h => hb (huniq b h)) (by simp), ite_eq_left hp]
+    · rw [ite_eq_right ht]
+      exact (Finset.sum_eq_zero fun p _ => ite_eq_right (perimSegment_ne_segment ht p j)).symm
+  · rw [liftChain_private]
+    cases k with
+    | diagonal b i => rw [boundary_diagonal, liftFaces_apply, liftFaces_apply, add_self_F]
+    | radial b i => rw [boundary_radial, liftFaces_apply, liftFaces_apply, add_self_F]
+    | ring b i =>
+      rcases Nat.lt_or_ge ((b : ℕ) + 1) L.depth with hb | hb
+      · rw [boundary_ring_of_lt _ _ b hb, liftFaces_apply, liftFaces_apply, add_self_F]
+      · rw [boundary_ring_last _ _ b (by have := b.isLt; omega), liftFaces_apply,
+          liftFaces_apply, add_self_F]
+    | spoke i => rw [boundary_spoke, liftFaces_apply, liftFaces_apply, add_self_F]
+
+end Cycle
+
+/-! ### Coefficients of a lifted cycle plus the boundary of an arbitrary fine filling -/
+
+section Coefficients
+
+variable {L : Plan n} (z : Cycle1 L.base) (y : Face (mesh L).toPre 2 → F)
+
+/-- On segment `j` of `e`: the coefficient of `e`, plus `y` on the outer triangle of band `0` at
+the position of that segment on the perimeter of each old triangle containing `e`. -/
+theorem lift_add_boundary_segment (e : EdgeOf L.base) (j : Fin (L.weight e)) :
+    (liftCycle L z + coordinateBoundaryToCycles (mesh L).toPre F 1 y).val (segment L e j) =
+      z.val e + ∑ t, ∑ p, if perimSegment L t p = segment L e j then
+        y (triEquiv L ⟨t, .band ⟨0, L.depth_pos⟩ false p⟩) else 0 := by
+  rw [Submodule.coe_add, Pi.add_apply, liftCycle_val, liftChain_segment, boundary_segment]
+
+variable (t : Face L.base.toPre 2)
+
+/-- On the diagonal at position `i` of band `j`: `y` on the outer and inner triangles
+`(j, i)`. -/
+theorem lift_add_boundary_diagonal (j : Fin L.depth) (i : Fin (perimeter L t)) :
+    (liftCycle L z + coordinateBoundaryToCycles (mesh L).toPre F 1 y).val
+        (edgeEquiv L (.inr ⟨t, .diagonal j i⟩)) =
+      y (triEquiv L ⟨t, .band j false i⟩) + y (triEquiv L ⟨t, .band j true i⟩) := by
+  rw [Submodule.coe_add, Pi.add_apply, liftCycle_val, liftChain_private, boundary_diagonal,
+    zero_add]
+
+/-- On the radial edge at position `i` of band `j`: `y` on the inner triangle `(j, i)` and the
+outer triangle `(j, i - 1)`. -/
+theorem lift_add_boundary_radial (j : Fin L.depth) (i : Fin (perimeter L t)) :
+    (liftCycle L z + coordinateBoundaryToCycles (mesh L).toPre F 1 y).val
+        (edgeEquiv L (.inr ⟨t, .radial j i⟩)) =
+      y (triEquiv L ⟨t, .band j true i⟩) +
+        y (triEquiv L ⟨t, .band j false ((finRotate _).symm i)⟩) := by
+  rw [Submodule.coe_add, Pi.add_apply, liftCycle_val, liftChain_private, boundary_radial,
+    zero_add]
+
+/-- On edge `i` of ring `k + 1` when band `k + 1` exists: `y` on the inner triangle `(k, i)` and
+the outer triangle `(k + 1, i)`. -/
+theorem lift_add_boundary_ring_of_lt (k : Fin L.depth) (hk : (k : ℕ) + 1 < L.depth)
+    (i : Fin (perimeter L t)) :
+    (liftCycle L z + coordinateBoundaryToCycles (mesh L).toPre F 1 y).val
+        (edgeEquiv L (.inr ⟨t, .ring k i⟩)) =
+      y (triEquiv L ⟨t, .band k true i⟩) + y (triEquiv L ⟨t, .band ⟨k + 1, hk⟩ false i⟩) := by
+  rw [Submodule.coe_add, Pi.add_apply, liftCycle_val, liftChain_private,
+    boundary_ring_of_lt y t k hk, zero_add]
+
+/-- On edge `i` of the last ring: `y` on the inner triangle `(k, i)` of the last band and on
+cap `i`. -/
+theorem lift_add_boundary_ring_last (k : Fin L.depth) (hk : (k : ℕ) + 1 = L.depth)
+    (i : Fin (perimeter L t)) :
+    (liftCycle L z + coordinateBoundaryToCycles (mesh L).toPre F 1 y).val
+        (edgeEquiv L (.inr ⟨t, .ring k i⟩)) =
+      y (triEquiv L ⟨t, .band k true i⟩) + y (triEquiv L ⟨t, .cap i⟩) := by
+  rw [Submodule.coe_add, Pi.add_apply, liftCycle_val, liftChain_private,
+    boundary_ring_last y t k hk, zero_add]
+
+/-- On spoke `i`: `y` on caps `i - 1` and `i`. -/
+theorem lift_add_boundary_spoke (i : Fin (perimeter L t)) :
+    (liftCycle L z + coordinateBoundaryToCycles (mesh L).toPre F 1 y).val
+        (edgeEquiv L (.inr ⟨t, .spoke i⟩)) =
+      y (triEquiv L ⟨t, .cap ((finRotate _).symm i)⟩) + y (triEquiv L ⟨t, .cap i⟩) := by
+  rw [Submodule.coe_add, Pi.add_apply, liftCycle_val, liftChain_private, boundary_spoke,
+    zero_add]
+
+end Coefficients
+
+/-- If some binary 1-cycle homologous to `z` has weighted support at most `k` in the base, then
+some binary 1-cycle homologous to the lift of `z` has unit-weight support at most `k` in the
+subdivision. -/
+theorem lift_attainable (L : Plan n) (z : Cycle1 L.base) (k : ℕ) :
+    attainable L.base L.weight z k → attainable (mesh L) (fun _ => 1) (liftCycle L z) k := by
+  intro h
+  obtain ⟨x, hx⟩ := (attainable_iff_filling L.base L.weight z k).mp h
+  refine (attainable_iff_filling (mesh L) _ _ k).mpr ⟨liftFaces L x, ?_⟩
+  have key : (liftCycle L z).val + boundaryMatrix (mesh L).toPre F 1 *ᵥ liftFaces L x =
+      (liftCycle L (z + coordinateBoundaryToCycles L.base.toPre F 1 x)).val := by
+    rw [map_add, lift_boundary, Submodule.coe_add, coordinateBoundaryToCycles_coe]
+  rw [key, lift_cost, Submodule.coe_add, coordinateBoundaryToCycles_coe]
+  exact hx
+
 end TDA.Simplicial.Localization
