@@ -155,10 +155,8 @@ private theorem chainMaps_flatten.{u,v,a,b}
       (∀ x : Fin (n + 1) → V, Finset.univ.image x ∈ K →
         C (orientedTuple K R x) = orientedTuple Kf R (ULift.up ∘ x)) →
       (vertexChainMap R (vertexLiftFlatten.{u,a,b} K) n).comp (B.comp A) = C := by
-  let K₁ := simplicialComplexULift.{u,a} K
-  let K₂ := simplicialComplexULift.{max u a,b} K₁
+  intro K₁ K₂ Kf A B C hA hB hC
   let flat := vertexLiftFlatten.{u,a,b} K
-  intro A B C hA hB hC
   letI : DecidableEq (ULift.{a} V) := (inferInstance : LinearOrder _).toDecidableEq
   letI : DecidableEq (ULift.{b} (ULift.{a} V)) :=
     (inferInstance : LinearOrder _).toDecidableEq
@@ -178,7 +176,7 @@ private theorem chainMaps_flatten.{u,v,a,b}
   simp only [map_smul, hA x hx, hB (ULift.up ∘ x) hx₁, hC x hx]
   rw [vertexChainMap_orientedTuple R flat _ hx₂] <;> rfl
 
-private theorem orderFreeMap_comp {V W U : Type u}
+private theorem orderFreeMap_comp.{u,v} {V W U : Type u}
     {K : PreAbstractSimplicialComplex V} {L : PreAbstractSimplicialComplex W}
     {M : PreAbstractSimplicialComplex U}
     (R : Type v) [Ring R] (n : ℕ) (f : VertexMap K L) (g : VertexMap L M) :
@@ -303,7 +301,7 @@ private theorem moduleCatULiftSwapIso_homologyOrderFreeULiftIsoIterated.{u,v,a,b
       (simplicialHomologyOrderFree K R n)).hom ≫
         (homologyOrderFreeULiftIsoIterated.{u,v,b,a} K R n).hom =
       (homologyOrderFreeULiftIsoIterated.{u,v,a,b} K R n).hom := by
-  simp only [homologyOrderFreeULiftIsoIterated, Iso.trans_hom, Category.assoc]
+  simp only [homologyOrderFreeULiftIsoIterated, Iso.trans_hom]
   rw [reassoc_of% moduleCatULiftSwapIso_flatten R
     (simplicialHomologyOrderFree K R n)]
 
@@ -384,7 +382,7 @@ theorem simplicialHomologyMapOrderFreeCrossUniverse_comp.{u,u',u'',v}
   apply (cancel_mono I_M.hom).mp
   rw [hfgc]
   symm
-  simp only [Category.assoc, hM, reassoc_of% hgc, reassoc_of% hL,
+  simp only [Category.assoc, hM, hgc, reassoc_of% hL,
     reassoc_of% hfc, reassoc_of% hK, hmaps]
 
 end
