@@ -46,3 +46,4 @@ import TDA.Mapper.CappedMapperClientExamples
 import TDA.Mapper.ComponentIndexClientExamples
 import TDA.Mapper.GraphPLTransportClientExamples
 import TDA.Mapper.RefinementHomologyOrderFreeCompanionsExamples
+import TDA.Mapper.GraphPLConstructibleHeightExamples
