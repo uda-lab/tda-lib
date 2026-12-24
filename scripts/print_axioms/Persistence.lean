@@ -10883,3 +10883,7 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.InterleavingComplexity.complete_corner
 #print axioms TDA.Persistence.InterleavingComplexity.tests_iff
 #print axioms TDA.Persistence.InterleavingComplexity.corner_iff
+
+#print axioms TDA.Persistence.OccurrenceMatching.exists_partner_of_isolated
+#print axioms TDA.Persistence.exists_partner_of_bottleneck_le
+#print axioms TDA.Persistence.existsUnique_partner_of_bottleneck_le

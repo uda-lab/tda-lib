@@ -33,6 +33,7 @@ import TDA.Persistence.MatchingInterleavingDistanceExamples
 import TDA.Persistence.DiagramExamples
 import TDA.Persistence.DiagramBottleneckExamples
 import TDA.Persistence.DiagramBottleneckLawsExamples
+import TDA.Persistence.DiagramBottleneckIsolatedExamples
 import TDA.Persistence.DiagramCalculusExamples
 import TDA.Persistence.SublevelLossDerivativeExamples
 import TDA.Persistence.DiagramLawsExamples

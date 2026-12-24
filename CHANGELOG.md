@@ -8,6 +8,15 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- Partners of isolated diagram points, in `TDA.Persistence.DiagramBottleneckIsolated`. The
+  finite occurrence `x i` is isolated at `ρ` when `ρ ≤ diagonalCost (x i)` (`hdiag`) and
+  `ρ ≤ finitePairCost (x i) (x i')` for every `i' ≠ i` (`hsep`), equal pairs with different
+  labels included. For such an `i`, `OccurrenceMatching.exists_partner_of_isolated` (matching
+  cost at most `ε < ρ`) and `exists_partner_of_bottleneck_le` (`bottleneck D E ≤ ε < ρ`) give a
+  partner `j` within `ε` such that every `j' ≠ j` satisfies
+  `ρ ≤ finitePairCost (x i) (y j') + ε`, and `existsUnique_partner_of_bottleneck_le`
+  (`bottleneck D E ≤ ε`, `ε + ε < ρ`) gives exactly one target label within `ε`.
+
 - Two-level Reeb flags for finite simple graphs: `Complexity.Adj` stores a positional Boolean
   adjacency table, and `edgePairs` enumerates its true upper-triangle entries in lexicographic
   order. `mem_edgePairs`, `edgePairs_nodup` and `edgePairs_length_le` specify its contents;
