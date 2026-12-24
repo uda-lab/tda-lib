@@ -6284,6 +6284,34 @@ to tree witnesses. `stayBornLate` is a radius-one interleaving of the trees with
 `0, 1` built by `ofPointwise`; `stayBornLate_toFun`, `stayBornLate_invFun` and
 `stay_bornLate_treeAt` record its components and the interleavings in both orders.
 
+### Four-level bucket diagrams
+
+Import `TDA.Reeb.Complexity.Buckets`. In `TDA.Reeb.Complexity`, `Buckets` assigns each of its
+`Fin atoms` positions to a position in `Fin groups`. `Fits A B` asserts that a bijection of the
+atom positions and a function on the group positions commute with the two group assignments.
+On the rational grid `levels0345` with heights 0, 3, 4, and 5, `early A` takes sizes
+`[A.atoms, A.groups, A.groups, 1]` and `late B` takes sizes
+`[B.atoms, B.atoms, B.groups, 1]`. The first early step and second late step are the respective
+group assignments. The other nonterminal step is the identity, and the final step sends each group to the sole root.
+
+For real times, `levels0345_stage_val` counts strictly passed heights.
+`stage_levels0345_of_le_zero`, `stage_levels0345_atoms`, `stage_levels0345_three_four`,
+`stage_levels0345_four_five`, and `stage_levels0345_of_five_lt` give the stages in order.
+`emptyEquiv` and `rootEquiv` identify the strict fibres with `Fin 0` at times at most 0 and
+`Fin 1` at times above 5. `earlyAtoms` and `earlyGroups` read the early strict fibres in
+`(0, 3]` and `(3, 5]`. `lateAtoms` and `lateGroups` read the late strict fibres in
+`(0, 4]` and `(4, 5]`. The maps within these four regions preserve coordinates by
+`earlyAtoms_map`, `earlyGroups_map`, `lateAtoms_map`, and `lateGroups_map`, respectively.
+The maps from atoms to groups are the group assignments by `earlyGroups_map_earlyAtoms`
+and `lateGroups_map_lateAtoms`. `empty_map` gives empty elimination from times at most 0.
+`root_map` gives the constant map to label 0 for any
+structure map ending at a time above 5.
+
+`fits_of_treeAt` derives `Fits A B` from `TreeAt levels0345 (early A) (late B) .strict 1`.
+The `BucketsExamples` fixtures check the strict endpoint and identity-hop formulas,
+apply the theorem to three obstructions, and apply it to a radius-one witness for empty
+bucket data.
+
 For every finite real graph `A` and every radius `ε ≥ 0`,
 `RGraph.bijective_cosheafFunctor_map_geometricSmoothingUnit_app_top` gives a bijection on the
 component values over the whole real line induced by the geometric smoothing unit of `A`.

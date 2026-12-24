@@ -55,6 +55,15 @@ cross-version compatibility promise.
   `TreeAt` (`treeAt_zero_iff`, `treeAt_symm`, `treeAt_trans`) and a pointwise radius-one
   interleaving of distinct trees.
 
+- Four-level bucket diagrams in `TDA.Reeb.Complexity.Buckets`: `early` and `late` group atom
+  positions at heights 3 and 4 on `levels0345`, respectively. `fits_of_treeAt` extracts a
+  commuting atom bijection and group function (`Fits`) from a strict radius-one interleaving.
+  The strict stage formulas are `levels0345_stage_val`, `stage_levels0345_of_le_zero`,
+  `stage_levels0345_atoms`, `stage_levels0345_three_four`, `stage_levels0345_four_five`, and
+  `stage_levels0345_of_five_lt`. The structure maps in fibre coordinates are given by
+  `earlyAtoms_map`, `earlyGroups_map_earlyAtoms`, `earlyGroups_map`, `lateAtoms_map`,
+  `lateGroups_map_lateAtoms`, `lateGroups_map`, `empty_map`, and `root_map`.
+
 - Rooted complexes and lifted peeling orders: `TDA.Persistence.Morse.Optimal.rooted` adds a
   root, all singletons and a spoke from each old label to a relabelled `FiniteComplex`, with
   `mem_rooted_faces`, `rootedTriEquiv`, `rootedTriEquiv_apply_val`, `subset_rootedTriEquiv_iff`,
