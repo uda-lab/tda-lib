@@ -1,45 +1,6 @@
-import Init.Core
-import Init.Data.Fin.Basic
-import Init.Data.Fin.Package
-import Init.Data.Int.Basic
-import Init.Data.List.Basic
-import Init.Data.List.FinRange
-import Init.Data.NeZero
-import Init.Data.Option.Basic
-import Init.Data.Order.PackageFactories
-import Init.Data.Vector.Basic
-import Init.Data.Zero
-import Init.GetElem
-import Init.Prelude
-import Init.SimpLemmas
-import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-import Mathlib.Algebra.Field.Defs
-import Mathlib.Algebra.Field.ZMod
-import Mathlib.Algebra.Group.Action.Pi
-import Mathlib.Algebra.GroupWithZero.Defs
-import Mathlib.Algebra.GroupWithZero.Nat
-import Mathlib.Algebra.Ring.Defs
-import Mathlib.Data.Finset.Defs
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Data.Fintype.Defs
-import Mathlib.Data.Int.Cast.Defs
-import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Prime.Defs
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Data.ZMod.Defs
-import Mathlib.LinearAlgebra.Matrix.Defs
-import TDA.Persistence.Reduction.FiniteInput
-import TDA.Persistence.Reduction.FiniteInputActiveBasis
-import TDA.Persistence.Reduction.FiniteInputCycleCoordinates
 import TDA.Persistence.Reduction.FiniteInputCycleFillingCorrectness
 import TDA.Persistence.Reduction.FiniteInputExamples
-import TDA.Persistence.Reduction.FiniteInputNormalCoordinates
-import TDA.Persistence.Reduction.FiniteInputRepresentatives
-import TDA.Persistence.Reduction.FiniteInputSublevelQuery
 import TDA.Persistence.Reduction.FiniteInputVertexMapChains
-import TDA.Persistence.Reduction.MatrixReduction
-import TDA.Persistence.Reduction.Pivot
-import TDA.Persistence.Reduction.Trace
 
 /-! Fill differences of representatives of one class and reject differences across classes. -/
 

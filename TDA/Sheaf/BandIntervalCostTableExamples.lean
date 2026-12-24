@@ -1,47 +1,4 @@
-import Init.Core
-import Init.Data.Cast
-import Init.Data.Fin.Basic
-import Init.Data.Int.Basic
-import Init.Data.Int.Lemmas
-import Init.Data.Int.Order
-import Init.Data.List.Basic
-import Init.Data.List.FinRange
-import Init.Data.Nat.Basic
-import Init.Data.Zero
-import Init.Omega.Coeffs
-import Init.Omega.Constraint
-import Init.Omega.Int
-import Init.Omega.LinearCombo
-import Init.Prelude
-import Init.SimpLemmas
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
-import Mathlib.Algebra.Order.Floor.Defs
-import Mathlib.Algebra.Ring.Defs
-import Mathlib.Basic.Real.Basic
-import Mathlib.Basic.SetLike.Basic
-import Mathlib.Data.Fin.VecNotation
-import Mathlib.Data.Finset.Defs
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Data.Fintype.Defs
-import Mathlib.Data.Int.Cast.Defs
-import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Cast.Order.Ring
-import Mathlib.Data.Nat.Init
-import Mathlib.Data.Set.Defs
-import Mathlib.Logic.Equiv.Defs
-import Mathlib.Order.Defs.PartialOrder
-import Mathlib.Order.Fin.Basic
-import Mathlib.Order.Interval.Set.Basic
-import Mathlib.Order.Interval.Set.Defs
-import Mathlib.Order.Monotone.Defs
-import Mathlib.Tactic.NormNum.Basic
-import Mathlib.Tactic.NormNum.Ineq
-import Mathlib.Tactic.NormNum.Result
-import TDA.Persistence.Interval
-import TDA.Sheaf.BandGradedBarcode
-import TDA.Sheaf.BandGradedMatching
 import TDA.Sheaf.BandIntervalCostTable
-import TDA.Sheaf.RealIntervalSets
 
 /-!
 # Numeric interval costs over the rationals

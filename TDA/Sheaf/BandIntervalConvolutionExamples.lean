@@ -1,7 +1,4 @@
-import Init.Prelude
 import TDA.Sheaf.BandIntervalConvolution
-import TDA.Sheaf.BandIntervalFibreCohomology
-import TDA.Sheaf.BandIntervalMaps
 import TDA.Sheaf.RealIntervalSectionsExamples
 
 /-!

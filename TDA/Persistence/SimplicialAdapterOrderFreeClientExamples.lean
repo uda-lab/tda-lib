@@ -1,45 +1,7 @@
-import Init.Core
-import Init.Data.Int.Basic
-import Init.Prelude
-import Mathlib.Algebra.Category.ModuleCat.Basic
-import Mathlib.Algebra.Field.Defs
-import Mathlib.Algebra.Field.ZMod
 import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.Normed.Lp.PiLp
-import Mathlib.Basic.ENNReal.Basic
-import Mathlib.Basic.Real.Basic
-import Mathlib.Basic.SetLike.Basic
-import Mathlib.CategoryTheory.Category.Preorder
-import Mathlib.CategoryTheory.Functor.Basic
-import Mathlib.CategoryTheory.Functor.Category
-import Mathlib.CategoryTheory.Iso
-import Mathlib.Data.Finset.Defs
-import Mathlib.Data.Finset.Insert
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Data.Fintype.Defs
-import Mathlib.Data.Fintype.Sets
-import Mathlib.Data.Int.Order.Basic
-import Mathlib.Data.Multiset.Defs
-import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Prime.Defs
-import Mathlib.Data.ZMod.Defs
-import Mathlib.Order.Defs.LinearOrder
-import Mathlib.Order.Defs.PartialOrder
-import Mathlib.Order.Fin.Basic
-import Mathlib.Topology.MetricSpace.Basic
-import Mathlib.Topology.MetricSpace.Defs
-import TDA.Filtration.CompatibleOrder
-import TDA.Filtration.CompatibleOrderPrefix
 import TDA.Filtration.Rips
-import TDA.Persistence.Basic
-import TDA.Persistence.FaceOrderTemplate
-import TDA.Persistence.FiniteBarcode
-import TDA.Persistence.Interval
 import TDA.Persistence.Reduction.FiniteInput
-import TDA.Persistence.Reduction.SimplicialAdapterBarcode
 import TDA.Persistence.Reduction.SimplicialAdapterOrderFree
-import TDA.Simplicial.Bridge
-import TDA.Simplicial.HomologyOrderFree
 
 set_option autoImplicit false
 

@@ -1,32 +1,5 @@
-import Init.Core
-import Init.Data.Nat.Basic
-import Init.Data.Zero
-import Init.Prelude
-import Mathlib.Algebra.Group.DivInvMonoid
-import Mathlib.AlgebraicTopology.SimplicialComplex.Basic
-import Mathlib.Basic.Real.Basic
-import Mathlib.Basic.SetLike.Basic
-import Mathlib.Data.Finset.Defs
-import Mathlib.Data.Finset.Erase
-import Mathlib.Data.Finset.Image
-import Mathlib.Data.Finset.Insert
-import Mathlib.Data.Finset.Lattice.Basic
-import Mathlib.Data.Fintype.Defs
-import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-import Mathlib.Order.Basic
-import Mathlib.Order.Defs.PartialOrder
-import Mathlib.Topology.MetricSpace.Defs
-import Mathlib.Topology.MetricSpace.Pseudo.Defs
-import TDA.Filtration.SparseRips.Deletion
-import TDA.Filtration.SparseRips.DeletionHomology
 import TDA.Filtration.SparseRips.FaceEntryFilter
-import TDA.Filtration.SparseRips.GreedyNet
-import TDA.Filtration.SparseRips.Relaxed
-import TDA.Filtration.SparseRips.Sparsity
 import TDA.Filtration.SparseRips.UnionDeletion
-import TDA.Filtration.SparseRips.Weight
-import TDA.Persistence.LogScaleDiagram
 
 /-!
 # Client statements of the sparse Rips face formulas
