@@ -91,8 +91,10 @@ Consequently the diagrams do not depend on the vertex order: `dgm_congr_linearOr
 `dgm k f n` for two linear orders on `V`, for every value order `α`, field `k : Type u`, filter
 and degree, and `logDgm_congr_linearOrder` does the same for the log-scale diagram `logDgm`.
 `moduleDiagram_eq_of_iso` states that isomorphic real modules have equal module diagrams on one
-grid. `logDgmOrderFree k f n` is the log-scale diagram for the internal order, with
-`logDgmOrderFree_eq` equating it with `logDgm k f n` for every supplied order.
+grid. For a field `k : Type v` in any universe, `logDgmOrderFree k f n` is the module diagram of
+the descent `PModule.descend` of the log-scale module for the internal order (its fibers are
+finite-dimensional by `finiteDimensional_logModule_obj`); for `k` in the vertex universe,
+`logDgmOrderFree_eq` equates it with `logDgm k f n` for every supplied order.
 `TDA.Persistence.SublevelDiagramLinearOrderExamples` compares the hollow-triangle diagrams for
 the natural order of `Fin 3` and the reversed order `fin3Reversed` over `ZMod 2` and `ZMod 3`
 (`hollowReal_dgm_congr_reversed_zmod2`, `hollowReal_dgm_congr_reversed_zmod3`), computes the
@@ -100,6 +102,60 @@ reversed-order diagrams `{(1, ⊤)}` over both fields (`hollowReal_dgm_reversed_
 `hollowReal_dgm_reversed_one_zmod3`) and the order-free log-scale diagram `{(0, ⊤)}`
 (`hollowReal_logDgmOrderFree_one`). The order-free log-scale diagram of a finite complex without
 faces has no points in every degree (`logDgmOrderFree_points_eq_zero_of_isEmpty`).
+
+### Universe descent of pointwise finite-dimensional persistence modules
+
+For a field `k : Type u` and a persistence module `M : PModule.{u,v,w} k P` on a preorder with
+finite-dimensional stages (`[∀ p, FiniteDimensional k (M.obj p)]`), `PModule.descend M :
+PModule.{u,v,u} k P` has the stage `Fin (finrank k (M.obj p)) → k` at `p` (`descend_obj`) and the
+structure maps of `M` conjugated by the coordinate equivalences `PModule.descendEquiv` of
+`Module.finBasis` (`structureMapLinear_descend`); its stages are finite-dimensional
+(`finiteDimensional_descend_obj`). `PModule.descendUliftIso` identifies
+`M ⋙ ModuleCat.uliftFunctor.{u, w} k` with `descend M ⋙ ModuleCat.uliftFunctor.{w, u} k`, and
+for carriers in a universe `max u w`, `PModule.descendIso : M ≅ descend M ⋙
+ModuleCat.uliftFunctor.{w, u} k`. Structure maps of the descent have the ranks of those of `M`
+(`finrank_range_structureMapLinear_descend`, from `finrank_range_equiv_comp_comp`), and an
+isomorphism `M ≅ N` induces `descendMapIso : descend M ≅ descend N`
+(`nonempty_iso_descend_of_iso`). `finiteDimensional_comp_uliftFunctor_obj` keeps
+finite-dimensionality under `ModuleCat.uliftFunctor`.
+
+On `Fin N`, `structureMapRank_descend` equates the ranks of `descend M` with the ranks of the
+structure maps of `M`, and `rankBarcode_descend_eq_iff` characterises `rankBarcode (descend M)`
+as the barcode `B` with `B.countP (fun I => I.birth ≤ i ∧ j < I.death)` equal to the rank of the
+structure map of `M` from `i` to `j` for every `i ≤ j`. For `M` in the field's universe,
+`structureMapRank_descend_self` and `rankBarcode_descend` give the ranks and the barcode of `M`;
+`rankBarcode_descend_congr` equates the barcodes of the descents of isomorphic modules, and
+`rankBarcode_descend_uliftFunctor` gives the barcode of `A` for the descent of
+`A ⋙ ModuleCat.uliftFunctor.{w, u} k`.
+
+For real modules over a ring, `RealInterleaving.mapFunctor` carries an interleaving of `M` and
+`N` to `M ⋙ G` and `N ⋙ G` for every functor `G` between module categories, and
+`RealInterleaving.ofFullyFaithful` carries it back along a fully faithful `G`;
+`nonempty_realInterleaving_comp_iff`, `realInterleavingDistance_comp_of_fullyFaithful`,
+`nonempty_realInterleaving_uliftFunctor_iff` and `realInterleavingDistance_uliftFunctor` are the
+resulting equivalences and distance equalities. For pointwise finite-dimensional real modules
+over a field, `RealInterleaving.descend` and `RealInterleaving.ofDescend` transport
+interleavings with the same parameter between `M`, `N` and their descents, so
+`realInterleavingDistance_descend` equates the two distances, and
+`FiniteConstructible.IsConstructible.descend` keeps finite constructibility on the same grid.
+`FiniteConstructible.bottleneck_le_of_interleaving_descend` and
+`FiniteConstructible.bottleneck_eq_distance_descend` are the algebraic stability bound and the
+isometry for the module diagrams of the descents of finite-constructible, pointwise
+finite-dimensional modules with carriers in any universe;
+`FiniteConstructible.moduleDiagram_descend` equates the diagram of the descent with that of the module in the field's universe.
+
+`TDA.Persistence.UniverseDescentExamples` computes, from the component counts in `edgeH0_rank`,
+the barcode `{essentialBar, shortBar}` of the descent of `edgeH0`, the degree-zero homology over
+`ZMod 3` of the graph filtration `edgeFiltration` (stages `edgeStage`) on `TwoVertex : Type 1`
+(`edgeH0_rankBarcode_descend`); the empty barcode of the descent of the zero module
+`zeroModule` with carriers in `Type 1` (`zeroModule_rankBarcode_descend`); bottleneck distance
+zero for the descent of the real zero module `zeroReal` on the grid `emptyGrid`
+(`zeroReal_isConstructible`, `zeroReal_bottleneck_descend`); and, for the one-bar module
+`liftedBar` lifted to `Type 1`, the barcode `{lateBar}` of its descent
+(`liftedBar_rankBarcode_descend`) and its zero-dimensional stage `0`
+(`liftedBar_descend_finrank_zero`). The fixture instances `edgeH0_finiteDimensional`,
+`zeroModule_finiteDimensional` and `zeroReal_finiteDimensional` supply the finite-dimensional
+stages.
 
 ### Cross-universe order-free sublevel diagrams
 
@@ -12226,10 +12282,14 @@ modules `simplicialHomologyPModuleOrderFree` of the exp-reindexed sparse and dia
 filtrations by `log((1−2η)⁻¹)`, over any ring and in every degree, and
 `sparseLogDiagramOrderFree_bottleneck_le` bounds the bottleneck distance of the order-free
 log-scale diagrams `logDgmOrderFree` of `sparseFilter seed η` and the diameter-scale Rips filter
-by the same factor in every degree `n ≥ 1`, for a field in the vertex universe.
+by the same factor in every degree `n ≥ 1`, for a field `k : Type v` and vertices `V : Type u`
+in independent universes.
 `TDA.Filtration.SparseRips.OrderFreeExamples` applies both to the three points `triPts` of
 `ℝ × ℝ` (`TriPt`, seed `triSeed`, `η = 1/3`): `triPt_sparseRipsLogDistanceOrderFree_le` over
 `ZMod 3` and `triPt_sparseLogDiagramOrderFree_bottleneck_le`.
+`TDA.Filtration.SparseRips.OrderFreeUniverseExamples` applies the diagram bound to the lifted
+points `TriPtOne : Type 1` (seed `triSeedOne`) over `ZMod 2 : Type`
+(`triPtOne_sparseLogDiagramOrderFree_bottleneck_le_zmod2`).
 
 The finite images, erasures and pairs of vertices in the statements on the greedy prefixes, the
 sparse carrier and the deletion maps take a decidable equality on the vertex type as an instance
