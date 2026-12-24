@@ -100,37 +100,22 @@ private theorem edge12_del1 : deletedFace hollowTriangle 0 edge12 1 = vertex1 :=
 private theorem edge01_boundary (R : Type) [Ring R] :
     boundary hollowTriangle R 0 (Finsupp.single edge01 (1 : R)) =
       Finsupp.single vertex1 1 - Finsupp.single vertex0 1 := by
-  rw [boundary_single]
-  simp only [Fin.sum_univ_succ, edge01_del0]
-  have hdel : deletedFace hollowTriangle 0 edge01 (Fin.succ 0) = vertex0 := by
-    simpa using edge01_del1
-  rw [hdel]
-  norm_num
-  rw [sub_eq_add_neg]
+  simp [boundary_single, Fin.sum_univ_two, edge01_del0, edge01_del1,
+    Finsupp.single_neg, sub_eq_add_neg]
 
 private theorem edge02_boundary (R : Type) [Ring R] :
     boundary hollowTriangle R 0 (Finsupp.single edge02 (1 : R)) =
       Finsupp.single vertex2 1 - Finsupp.single vertex0 1 := by
-  rw [boundary_single]
-  simp only [Fin.sum_univ_succ, edge02_del0]
-  have hdel : deletedFace hollowTriangle 0 edge02 (Fin.succ 0) = vertex0 := by
-    simpa using edge02_del1
-  rw [hdel]
-  norm_num
-  rw [sub_eq_add_neg]
+  simp [boundary_single, Fin.sum_univ_two, edge02_del0, edge02_del1,
+    Finsupp.single_neg, sub_eq_add_neg]
 
 private theorem edge12_boundary (R : Type) [Ring R] :
     boundary hollowTriangle R 0 (Finsupp.single edge12 (1 : R)) =
       Finsupp.single vertex2 1 - Finsupp.single vertex1 1 := by
-  rw [boundary_single]
-  simp only [Fin.sum_univ_succ, edge12_del0]
-  have hdel : deletedFace hollowTriangle 0 edge12 (Fin.succ 0) = vertex1 := by
-    simpa using edge12_del1
-  rw [hdel]
-  norm_num
-  rw [sub_eq_add_neg]
+  simp [boundary_single, Fin.sum_univ_two, edge12_del0, edge12_del1,
+    Finsupp.single_neg, sub_eq_add_neg]
 
-private def hollowCycleChain (R : Type) [Ring R] : Chain hollowTriangle R 1 :=
+private noncomputable def hollowCycleChain (R : Type) [Ring R] : Chain hollowTriangle R 1 :=
   Finsupp.single edge01 1 - Finsupp.single edge02 1 + Finsupp.single edge12 1
 
 private theorem hollowCycleChain_isCycle (R : Type) [Ring R] :
@@ -250,7 +235,8 @@ theorem hollowTriangle_crossUniverse_class_map_nonzero :
     (ZMod 3) 1 naturalEmbeddingVertexMap naturalRetractionVertexMap
   dsimp only at hcomp
   rw [naturalEmbedding_retraction_comp,
-    simplicialHomologyMapOrderFreeCrossUniverse_id, Functor.map_id] at hcomp
+    simplicialHomologyMapOrderFreeCrossUniverse_id,
+    (ModuleCat.uliftFunctor.{1,0} (ZMod 3)).map_id] at hcomp
   have hvalue := congrArg (fun q => q.hom x) hcomp
   simp only [ModuleCat.hom_id, LinearMap.id_apply, ModuleCat.hom_comp,
     LinearMap.comp_apply] at hvalue
