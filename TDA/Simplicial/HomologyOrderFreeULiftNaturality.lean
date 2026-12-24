@@ -73,7 +73,8 @@ private theorem tupleSort_ulift {V : Type u} [LinearOrder V] {n : ℕ} (x : Fin 
   symm
   apply Tuple.eq_sort_iff.mpr
   constructor
-  · exact (uliftUpOrderEmbedding.monotone).comp (Tuple.monotone_sort x)
+  · intro i j hij
+    exact Tuple.monotone_sort x hij
   · intro i j hij heq
     have hval : x (Tuple.sort x i) = x (Tuple.sort x j) := uliftUp_injective heq
     have hidx : Tuple.sort x i = Tuple.sort x j := hx hval
@@ -172,7 +173,6 @@ private theorem chainULiftLinearMap_natural_vertexMap {V W : Type u}
   funext i
   simp only [VertexMap.uliftTo, Function.comp_apply]
   rw [← henum]
-  rfl
 
 private theorem chainULiftMappedComplexIso_natural_vertexMap {V W : Type u}
     [LinearOrder V] [LinearOrder W]
