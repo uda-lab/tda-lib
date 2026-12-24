@@ -43,7 +43,8 @@ theorem edgePairs_length_le {n : ℕ} (A : Adj n) : (edgePairs A).length ≤ n *
       List.length_filter_le _ _
     _ = n * n := by simp only [List.length_product, List.length_finRange]
 
-private def flagPairEquiv (d : ℕ) : Fin (2 * d) ≃ Fin d × Fin 2 :=
+/-- A flag label decodes as an edge index and one of its two endpoint sides, including `d = 0`. -/
+def flagPairEquiv (d : ℕ) : Fin (2 * d) ≃ Fin d × Fin 2 :=
   (finCongr (Nat.mul_comm 2 d)).trans finProdFinEquiv.symm
 
 /-- The flag position `2*k+s`, where `k` selects an edge and `s` selects one endpoint. -/

@@ -77,18 +77,6 @@ private theorem edge12_edge_count : (edgePairs edge12).length = 1 := by decide
 private theorem edge01_edge_pairs :
     edgePairs edge01 = [((0 : Fin 3), (1 : Fin 3))] := by decide
 
-private def edge01Flag0 : Fin (2 * (edgePairs edge01).length) :=
-  flagIndex edge01 ⟨0, by decide⟩ 0
-
-private def edge01Flag1 : Fin (2 * (edgePairs edge01).length) :=
-  flagIndex edge01 ⟨0, by decide⟩ 1
-
-private def edge12Flag0 : Fin (2 * (edgePairs edge12).length) :=
-  flagIndex edge12 ⟨0, by decide⟩ 0
-
-private def edge12Flag1 : Fin (2 * (edgePairs edge12).length) :=
-  flagIndex edge12 ⟨0, by decide⟩ 1
-
 /-- The empty graph has zero low vertices, high vertices and flags. -/
 theorem emptyGraph_sizes :
     (flags emptyGraph).verts 0 = 0 ∧ (flags emptyGraph).verts 1 = 0 ∧
@@ -149,41 +137,45 @@ private theorem reversal_side_swap :
 
 /-- The reversal swaps the two positional flags. -/
 theorem reversal_flag_swap :
-    reversalHom.e 0 edge01Flag0 = edge12Flag1 ∧
-      reversalHom.e 0 edge01Flag1 = edge12Flag0 := by
+    reversalHom.e 0 (flagIndex edge01 ⟨0, by decide⟩ 0) =
+        flagIndex edge12 ⟨0, by decide⟩ 1 ∧
+      reversalHom.e 0 (flagIndex edge01 ⟨0, by decide⟩ 1) =
+        flagIndex edge12 ⟨0, by decide⟩ 0 := by
   constructor
   · apply Fin.ext
-    change (reversalHom.e 0 (flagIndex edge01 ⟨0, by decide⟩ 0)).val = edge12Flag1.val
+    change (reversalHom.e 0 (flagIndex edge01 ⟨0, by decide⟩ 0)).val =
+      (flagIndex edge12 ⟨0, by decide⟩ 1).val
     rw [reversalHom, flagsHomOfEquiv_flagIndex, reversal_edge_index, reversal_side_swap]
     decide
   · apply Fin.ext
-    change (reversalHom.e 0 (flagIndex edge01 ⟨0, by decide⟩ 1)).val = edge12Flag0.val
+    change (reversalHom.e 0 (flagIndex edge01 ⟨0, by decide⟩ 1)).val =
+      (flagIndex edge12 ⟨0, by decide⟩ 0).val
     rw [reversalHom, flagsHomOfEquiv_flagIndex, reversal_edge_index, reversal_side_swap]
     decide
 
 /-- The induced reversal map commutes with the left endpoint of flag zero. -/
 theorem reversal_left_comm_zero :
-    (flags edge12).left 0 (reversalHom.e 0 edge01Flag0) =
-      reversalHom.v 0 ((flags edge01).left 0 edge01Flag0) :=
-  reversalHom.left_comm 0 edge01Flag0
+    (flags edge12).left 0 (reversalHom.e 0 (flagIndex edge01 ⟨0, by decide⟩ 0)) =
+      reversalHom.v 0 ((flags edge01).left 0 (flagIndex edge01 ⟨0, by decide⟩ 0)) :=
+  reversalHom.left_comm 0 (flagIndex edge01 ⟨0, by decide⟩ 0)
 
 /-- The induced reversal map commutes with the right endpoint of flag zero. -/
 theorem reversal_right_comm_zero :
-    (flags edge12).right 0 (reversalHom.e 0 edge01Flag0) =
-      reversalHom.v 1 ((flags edge01).right 0 edge01Flag0) :=
-  reversalHom.right_comm 0 edge01Flag0
+    (flags edge12).right 0 (reversalHom.e 0 (flagIndex edge01 ⟨0, by decide⟩ 0)) =
+      reversalHom.v 1 ((flags edge01).right 0 (flagIndex edge01 ⟨0, by decide⟩ 0)) :=
+  reversalHom.right_comm 0 (flagIndex edge01 ⟨0, by decide⟩ 0)
 
 /-- The induced reversal map commutes with the left endpoint of flag one. -/
 theorem reversal_left_comm_one :
-    (flags edge12).left 0 (reversalHom.e 0 edge01Flag1) =
-      reversalHom.v 0 ((flags edge01).left 0 edge01Flag1) :=
-  reversalHom.left_comm 0 edge01Flag1
+    (flags edge12).left 0 (reversalHom.e 0 (flagIndex edge01 ⟨0, by decide⟩ 1)) =
+      reversalHom.v 0 ((flags edge01).left 0 (flagIndex edge01 ⟨0, by decide⟩ 1)) :=
+  reversalHom.left_comm 0 (flagIndex edge01 ⟨0, by decide⟩ 1)
 
 /-- The induced reversal map commutes with the right endpoint of flag one. -/
 theorem reversal_right_comm_one :
-    (flags edge12).right 0 (reversalHom.e 0 edge01Flag1) =
-      reversalHom.v 1 ((flags edge01).right 0 edge01Flag1) :=
-  reversalHom.right_comm 0 edge01Flag1
+    (flags edge12).right 0 (reversalHom.e 0 (flagIndex edge01 ⟨0, by decide⟩ 1)) =
+      reversalHom.v 1 ((flags edge01).right 0 (flagIndex edge01 ⟨0, by decide⟩ 1)) :=
+  reversalHom.right_comm 0 (flagIndex edge01 ⟨0, by decide⟩ 1)
 
 /-- The lexicographic edge list of the three-vertex path has two entries. -/
 theorem path_edge_count : (edgePairs path3).length = 2 := by

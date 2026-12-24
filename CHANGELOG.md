@@ -10,12 +10,19 @@ cross-version compatibility promise.
 
 - Two-level Reeb flags for finite simple graphs: `Complexity.Adj` stores a positional Boolean
   adjacency table, and `edgePairs` enumerates its true upper-triangle entries in lexicographic
-  order. `levels01` and `flags` give exact two-level incidence data with `n` low vertices, `d`
-  high vertices and `2*d` flags; `flags_left_eq` and `flags_right_eq` expose both endpoints.
-  `flags_iff` identifies common-grid Reeb isomorphism with `SameAdj`. `flagsHomOfEquiv_flagIndex`
-  states how the induced map transports each edge index and endpoint side; the path and triangle
-  fixtures check distinct high-level sizes, and the edge-reversal fixtures check exact sizes and
-  both endpoint commutations.
+  order. `mem_edgePairs`, `edgePairs_nodup` and `edgePairs_length_le` specify its contents;
+  `flagPairEquiv` identifies `2 * d` positions with `Fin d × Fin 2`, including `d = 0`.
+  `levels01` and `flags` give exact two-level incidence data with `n` low vertices, `d` high
+  vertices and `2*d` flags; `levels01_q_zero`, `levels01_q_one`, `flags_verts_zero`,
+  `flags_verts_one`, `flags_arcs`, `flagIndex_val`, `flags_left_eq` and `flags_right_eq` state
+  the exact counts and endpoints. `flagsHomOfEquiv`, `edgeIndexEquiv` and `sideEquiv` define
+  map transport; `flagsHomOfEquiv_bijective`, `flagsHomOfEquiv_flagIndex` and `flags_iff`
+  characterize the induced maps and graph isomorphisms. The acceptance fixtures are
+  `emptyGraph_sizes`, `singletonGraph_sizes`, `empty_not_iso_singleton`, `reversal_adj`,
+  `reversal_sameAdj`, `reversal_sizes`, `reversal_flag_swap`, `reversal_left_comm_zero`,
+  `reversal_right_comm_zero`, `reversal_left_comm_one`, `reversal_right_comm_one`,
+  `path_edge_count`, `triangle_edge_count`, `path_sizes`, `triangle_sizes`,
+  `path_repeated_low_endpoint` and `path_not_iso_triangle`.
 
 - Rational common-grid Reeb layers: `Complexity.Grid` stores strictly increasing rational
   heights, `Complexity.Layers` stores finite vertex and arc labels with endpoint maps, and
