@@ -326,6 +326,8 @@ private theorem sum_ite_two {τ₁ τ₂ : TriLabel L} (hne : τ₁ ≠ τ₂) (
     simp [hP]
   rw [h, Finset.sum_pair hne]
 
+section PrivateFormulas
+
 variable (y : Face (mesh L).toPre 2 → F) (t : Face L.base.toPre 2)
 
 /-- The diagonal at position `i` of band `j` lies in the outer and inner triangles `(j, i)`. -/
@@ -395,5 +397,243 @@ theorem boundary_spoke (i : Fin (perimeter L t)) :
       rw [cycNext, ← h, Equiv.apply_symm_apply, h]
     exact cycNext_ne (by have := three_le_perimeter L t; omega) i h'.symm
   exact sum_ite_two (by simpa using hne) _ (spoke_subset_iff t i) fun τ => y (triEquiv L τ)
+
+end PrivateFormulas
+
+/-! ### Cofaces of the segments -/
+
+/-- The segment at position `p` of the perimeter of `t`; on the third side the segment index
+runs backwards (`perimEquiv`). -/
+noncomputable def perimSegment (L : Plan n) (t : Face L.base.toPre 2)
+    (p : Fin (perimeter L t)) : EdgeOf (mesh L) :=
+  segment L (side L t (perimEquiv p).1) (perimEquiv p).2
+
+/-- The segment at position `p` joins the perimeter vertices `p` and `p + 1`. -/
+theorem perimSegment_val (t : Face L.base.toPre 2) (p : Fin (perimeter L t)) :
+    (perimSegment L t p).1 = {perimVertex L t p, perimVertex L t (cycNext p)} :=
+  segment_perimEquiv t p
+
+private theorem pair_of_subset_triple' {α : Type*} [DecidableEq α] {u : Finset α}
+    {x y z : α} (hc : u.card = 2) (hsub : u ⊆ {x, y, z}) :
+    u = {x, y} ∨ u = {x, z} ∨ u = {y, z} := by
+  obtain ⟨a, b, hab, rfl⟩ := Finset.card_eq_two.mp hc
+  have ha : a ∈ ({x, y, z} : Finset α) := hsub (by simp)
+  have hb : b ∈ ({x, y, z} : Finset α) := hsub (by simp)
+  simp only [Finset.mem_insert, Finset.mem_singleton] at ha hb
+  rcases ha with rfl | rfl | rfl <;> rcases hb with rfl | rfl | rfl
+  all_goals first
+    | exact absurd rfl hab
+    | (left; rfl)
+    | (right; left; rfl)
+    | (right; right; rfl)
+    | (left; exact Finset.pair_comm _ _)
+    | (right; left; exact Finset.pair_comm _ _)
+    | (right; right; exact Finset.pair_comm _ _)
+
+/-- An old edge contained in an old triangle is one of its sides. -/
+private theorem exists_side {e : EdgeOf L.base} {t : Face L.base.toPre 2} (h : e.1 ⊆ t.1) :
+    ∃ s, side L t s = e := by
+  rw [triangle_eq t] at h
+  rcases pair_of_subset_triple' e.2.2 h with h' | h' | h'
+  · exact ⟨0, Subtype.ext (by rw [side_zero_val, h'])⟩
+  · exact ⟨2, Subtype.ext (by rw [side_two_val, h'])⟩
+  · exact ⟨1, Subtype.ext (by rw [side_one_val, h'])⟩
+
+private theorem segment_eq_segment {e e' : EdgeOf L.base} {j : Fin (L.weight e)}
+    {j' : Fin (L.weight e')} (h : segment L e j = segment L e' j') :
+    (⟨e, j⟩ : Σ e : EdgeOf L.base, Fin (L.weight e)) = ⟨e', j'⟩ :=
+  segment_injective L h
+
+private theorem perimSegment_injective (t : Face L.base.toPre 2) :
+    Function.Injective (perimSegment L t) := by
+  intro p p' h
+  have h' := segment_eq_segment h
+  apply (perimEquiv (L := L) (t := t)).injective
+  revert h'
+  generalize perimEquiv (L := L) (t := t) p = a
+  generalize perimEquiv (L := L) (t := t) p' = b
+  intro h'
+  obtain ⟨s, q⟩ := a
+  obtain ⟨s', q'⟩ := b
+  simp only [Sigma.mk.inj_iff] at h'
+  obtain ⟨hs, hq⟩ := h'
+  obtain rfl := side_injective L t hs
+  rw [heq_eq_eq] at hq
+  rw [hq]
+
+/-- Each segment of an old edge `e` of an old triangle `t` occurs at exactly one position of the
+perimeter of `t`. -/
+theorem existsUnique_perimSegment_eq {e : EdgeOf L.base} {t : Face L.base.toPre 2}
+    (h : e.1 ⊆ t.1) (j : Fin (L.weight e)) : ∃! p, perimSegment L t p = segment L e j := by
+  obtain ⟨s, rfl⟩ := exists_side h
+  have hp : perimSegment L t ((perimEquiv (L := L) (t := t)).symm ⟨s, j⟩) = segment L _ j := by
+    unfold perimSegment
+    rw [Equiv.apply_symm_apply]
+  exact ⟨_, hp, fun p h' => perimSegment_injective t (h'.trans hp.symm)⟩
+
+/-- No segment of an old edge outside `t` occurs on the perimeter of `t`. -/
+theorem perimSegment_ne_segment {e : EdgeOf L.base} {t : Face L.base.toPre 2}
+    (h : ¬ e.1 ⊆ t.1) (p : Fin (perimeter L t)) (j : Fin (L.weight e)) :
+    perimSegment L t p ≠ segment L e j := by
+  intro hp
+  have h' := segment_eq_segment hp
+  simp only [Sigma.mk.inj_iff] at h'
+  exact h (h'.1 ▸ side_subset L t _)
+
+private theorem segTags_eq_iff {e e' : EdgeOf L.base} {j : Fin (L.weight e)}
+    {j' : Fin (L.weight e')} : segTags L e j = segTags L e' j' ↔ segment L e j = segment L e' j' := by
+  constructor
+  · intro h
+    apply Subtype.ext
+    change (edgeEquiv L (.inl ⟨e, j⟩)).1 = (edgeEquiv L (.inl ⟨e', j'⟩)).1
+    rw [edgeEquiv_val, edgeEquiv_val]
+    exact congrArg (Finset.map _) h
+  · intro h
+    have h' := congrArg Subtype.val h
+    change (edgeEquiv L (.inl ⟨e, j⟩)).1 = (edgeEquiv L (.inl ⟨e', j'⟩)).1 at h'
+    rw [edgeEquiv_val, edgeEquiv_val, Finset.map_inj] at h'
+    exact h'
+
+private theorem perimSegment_tags (t : Face L.base.toPre 2) (p : Fin (perimeter L t)) :
+    {perimTag L t p, perimTag L t (cycNext p)} =
+      segTags L (side L t (perimEquiv p).1) (perimEquiv p).2 := by
+  rw [perimEquiv_apply, segTags_perimSeg, perimTag_cycNext]
+
+private theorem segment_subset_iff (e : EdgeOf L.base) (j : Fin (L.weight e))
+    (t : Face L.base.toPre 2) (c : CollarTri L.depth (perimeter L t)) :
+    edgeTags L (.inl ⟨e, j⟩) ⊆ triTags L ⟨t, c⟩ ↔
+      ∃ p, c = .band ⟨0, L.depth_pos⟩ false p ∧ perimSegment L t p = segment L e j := by
+  have hc0 : (⟨0, L.depth_pos⟩ : Fin L.depth).castSucc = 0 := Fin.ext rfl
+  constructor
+  · intro h
+    have h0 : pathTag L e j ∈ triTags L ⟨t, c⟩ := h (by simp [edgeTags, segTags])
+    have h1 : pathTag L e (j + 1) ∈ triTags L ⟨t, c⟩ := h (by simp [edgeTags, segTags])
+    have hne : pathTag L e j ≠ pathTag L e (j + 1) := by
+      intro hh
+      have hc := segTags_card (L := L) j.isLt
+      rw [segTags, hh, Finset.pair_eq_singleton, Finset.card_singleton] at hc
+      omega
+    have lv : ∀ i, (pathTag L e i).level = 0 := level_pathTag e
+    have lr : ∀ (k : Fin L.depth) (i : Fin (perimeter L t)), pathTag L e j ≠ .ring t k i ∧
+        pathTag L e (j + 1) ≠ .ring t k i := fun k i =>
+      ⟨fun hh => by have := lv j; rw [hh] at this; simp [Tag.level] at this,
+        fun hh => by have := lv (j + 1); rw [hh] at this; simp [Tag.level] at this⟩
+    cases c with
+    | cap i =>
+      have := (cap_mem h0).2
+      rw [lv] at this
+      have := L.depth_pos
+      omega
+    | band j' s i =>
+      have hl := (band_mem h0).2
+      rw [lv] at hl
+      have hj : (j' : ℕ) = 0 := by omega
+      obtain rfl : j' = ⟨0, L.depth_pos⟩ := Fin.ext hj
+      cases s with
+      | true =>
+        exfalso
+        simp only [triTags, stripTri, inner, Finset.mem_insert, Finset.mem_singleton,
+          ringTag_succ] at h0 h1
+        rcases h0 with h0 | h0 | h0
+        · rcases h1 with h1 | h1 | h1
+          · exact hne (h0.trans h1.symm)
+          · exact (lr _ _).2 h1
+          · exact (lr _ _).2 h1
+        · exact (lr _ _).1 h0
+        · exact (lr _ _).1 h0
+      | false =>
+        refine ⟨i, rfl, ?_⟩
+        unfold perimSegment
+        rw [← segTags_eq_iff, ← perimSegment_tags]
+        symm
+        apply Finset.eq_of_subset_of_card_le
+        · intro a ha
+          simp only [segTags, Finset.mem_insert, Finset.mem_singleton] at ha
+          simp only [triTags, stripTri, outer, Finset.mem_insert, Finset.mem_singleton,
+            ringTag_succ, hc0, ringTag_zero] at h0 h1
+          simp only [Finset.mem_insert, Finset.mem_singleton]
+          rcases ha with rfl | rfl
+          · rcases h0 with h0 | h0 | h0
+            · exact Or.inl h0
+            · exact Or.inr h0
+            · exact absurd h0 (lr _ _).1
+          · rcases h1 with h1 | h1 | h1
+            · exact Or.inl h1
+            · exact Or.inr h1
+            · exact absurd h1 (lr _ _).2
+        · rw [segTags_card j.isLt]
+          exact Finset.card_le_two
+  · rintro ⟨p, rfl, hp⟩
+    unfold perimSegment at hp
+    rw [← segTags_eq_iff, ← perimSegment_tags] at hp
+    intro a ha
+    change a ∈ segTags L e j at ha
+    rw [← hp] at ha
+    simp only [Finset.mem_insert, Finset.mem_singleton] at ha
+    simp only [triTags, stripTri, outer, Finset.mem_insert, Finset.mem_singleton, hc0,
+      ringTag_zero]
+    rcases ha with rfl | rfl <;> simp
+
+private theorem sum_collar_segment {M : Type*} [AddCommMonoid M] (e : EdgeOf L.base)
+    (j : Fin (L.weight e)) (t : Face L.base.toPre 2)
+    (g : CollarTri L.depth (perimeter L t) → M) :
+    (∑ c, if edgeTags L (.inl ⟨e, j⟩) ⊆ triTags L ⟨t, c⟩ then g c else 0) =
+      ∑ p, if perimSegment L t p = segment L e j then
+        g (.band ⟨0, L.depth_pos⟩ false p) else 0 := by
+  let emb : Fin (perimeter L t) ↪ CollarTri L.depth (perimeter L t) :=
+    ⟨fun p => .band ⟨0, L.depth_pos⟩ false p, fun a b h => (CollarTri.band.inj h).2.2⟩
+  have hsub : ∀ c ∈ Finset.univ, c ∉ Finset.univ.map emb →
+      (if edgeTags L (.inl ⟨e, j⟩) ⊆ triTags L ⟨t, c⟩ then g c else 0) = 0 := by
+    intro c _ hc
+    rw [ite_eq_right]
+    intro h
+    obtain ⟨p, rfl, -⟩ := (segment_subset_iff e j t c).mp h
+    exact hc (Finset.mem_map_of_mem emb (Finset.mem_univ p))
+  rw [← Finset.sum_subset (Finset.subset_univ _) hsub, Finset.sum_map]
+  refine Finset.sum_congr rfl fun p _ => ?_
+  have key : edgeTags L (.inl ⟨e, j⟩) ⊆ triTags L ⟨t, emb p⟩ ↔
+      perimSegment L t p = segment L e j := by
+    rw [segment_subset_iff]
+    constructor
+    · rintro ⟨p', hp', h⟩
+      obtain ⟨-, -, rfl⟩ := CollarTri.band.inj hp'
+      exact h
+    · intro h
+      exact ⟨p, rfl, h⟩
+  by_cases hp : perimSegment L t p = segment L e j
+  · rw [ite_eq_left (key.mpr hp), ite_eq_left hp]
+    rfl
+  · rw [ite_eq_right (fun h => hp (key.mp h)), ite_eq_right hp]
+
+/-- Segment `j` of the path of `e` lies, for each old triangle `t` containing `e`, in the outer
+triangle of band `0` at the perimeter position of that segment, and in no other triangle. -/
+theorem boundary_segment (y : Face (mesh L).toPre 2 → F) (e : EdgeOf L.base)
+    (j : Fin (L.weight e)) :
+    (coordinateBoundaryToCycles (mesh L).toPre F 1 y).val (segment L e j) =
+      ∑ t, ∑ p, if perimSegment L t p = segment L e j then
+        y (triEquiv L ⟨t, .band ⟨0, L.depth_pos⟩ false p⟩) else 0 := by
+  change (coordinateBoundaryToCycles (mesh L).toPre F 1 y).val (edgeEquiv L (.inl ⟨e, j⟩)) = _
+  rw [boundary_eq_sum, Fintype.sum_sigma]
+  exact Finset.sum_congr rfl fun t _ => sum_collar_segment e j t _
+
+/-- A segment of `e` lies in as many triangles of the subdivision as `e` lies in old
+triangles. -/
+theorem card_segment_cofaces (e : EdgeOf L.base) (j : Fin (L.weight e)) :
+    (Finset.univ.filter fun σ : Face (mesh L).toPre 2 => (segment L e j).1 ⊆ σ.1).card =
+      (Finset.univ.filter fun t : Face L.base.toPre 2 => e.1 ⊆ t.1).card := by
+  rw [Finset.card_filter, Finset.card_filter, ← (triEquiv L).sum_comp, Fintype.sum_sigma]
+  refine Finset.sum_congr rfl fun t _ => ?_
+  have h1 : ∀ c, (segment L e j).1 ⊆ (triEquiv L ⟨t, c⟩).1 ↔
+      edgeTags L (.inl ⟨e, j⟩) ⊆ triTags L ⟨t, c⟩ := fun c => by
+    change (edgeEquiv L _).1 ⊆ _ ↔ _
+    rw [edgeEquiv_val, triEquiv_val, Finset.map_subset_map]
+  simp only [h1]
+  rw [sum_collar_segment e j t (fun _ => 1)]
+  by_cases ht : e.1 ⊆ t.1
+  · obtain ⟨p, hp, huniq⟩ := existsUnique_perimSegment_eq ht j
+    rw [ite_eq_left ht, Finset.sum_eq_single p
+      (fun b _ hb => ite_eq_right (fun h => hb (huniq b h))) (by simp), ite_eq_left hp]
+  · rw [ite_eq_right ht]
+    exact Finset.sum_eq_zero fun p _ => ite_eq_right (perimSegment_ne_segment ht p j)
 
 end TDA.Simplicial.Localization
