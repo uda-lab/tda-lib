@@ -680,6 +680,33 @@ faces. `card_le_three_of_mem` bounds every face by three vertices. For `s.card =
 for `s.card = 3`, `mem_iff_of_card_eq_three` gives `s ∈ K P ↔ ∃ z, s = tri P z`.
 `rowEdge_subset_tri` places the row edge at `h` of the row of port `s` in the inner
 second-strip triangle with tag `(s, true, true, h)`.
+`gapRing_injective`, `collarRing_injective` and `rowRing_injective` make each of the rings
+`gapRing P j s`, `collarRing P j s` and `rowRing P i` injective on `Fin 3`;
+`gapRing_disjoint_collarRing` and `collarRing_disjoint_rowRing` show that the ranges of
+`gapRing P j s` and `collarRing P j s`, and of `collarRing P j s` and `rowRing P i`, are
+disjoint. These are the ring hypotheses of `stripTri_card` and the strip classification.
+
+### Port complex face indices
+
+`TDA.Simplicial.Patch.Edge P` tags the edges of `complex P`: `.inl (i, h)` is the row edge
+`rowEdge P i h`, `.inr (.inr h)` joins `padVertex P h` and `padVertex P (cycNext h)`, and
+`.inr (.inl ⟨j, x⟩)` with `x : LocalEdge P j` is an edge of column `j`. A shell tag
+`.inl (f, g)` with `g : Rim P j` is the rim edge `{rimVertex P j g, rimVertex P j (cycNext g)}`
+for `f = 0`, the top spoke `{topPole P j, rimVertex P j g}` for `f = 1` and the bottom spoke
+`{bottomPole P j, rimVertex P j g}` for `f = 2`. A port tag `.inr (s, q, h)` gives, with
+`a = gapRing P j s`, `b = collarRing P j s` and `w = rowRing P ((P.rows j).get s)`, the private
+ring edge `{b h, b (cycNext h)}` for `q = 0`, the first-strip radial `{a h, b h}` and diagonal
+`{a h, b (cycNext h)}` for `q = 1, 2`, and the second-strip radial `{b h, w h}` and diagonal
+`{b h, w (cycNext h)}` for `q = 3, 4`. `edge P` returns these vertex pairs.
+
+`edge_card` and `edge_mem` give two vertices per tagged edge and make each a face of `K P`.
+`edge_injective` and `tri_injective` show that distinct edge and triangle tags give distinct
+vertex sets. `edgeEquiv P : Edge P ≃ Face (K P) 1` and `triEquiv P : Tri P ≃ Face (K P) 2`
+enumerate the one- and two-dimensional faces, with forward equations `edgeEquiv_val` and
+`triEquiv_val`. `card_face_zero`, `card_face_one` and `card_face_two` give
+`Nat.card (Face (K P) n)` as `size P = 3 * r + 4 * mass P + 5 * c + 3`,
+`3 * r + 18 * mass P + 9 * c + 3` and `13 * mass P + 6 * c + 1` for `n = 0, 1, 2`, and
+`faces_card` gives `(complex P).faces.card = 6 * r + 35 * mass P + 20 * c + 7`.
 
 ## Interval supports, presentations and rank-exact lifting
 
@@ -3022,6 +3049,27 @@ respecting the two masks. `dim a d b` is `(a + b) + 1 + d + (a + b) * (a + b)`, 
 The fixtures in `TDA.Persistence.InterleavingComplexity.CornerExamples` check zero outer size,
 zero data with a required or free cell, a feasible 2×2 partial product, repeated product
 entries, and a regression where a required-cell slack is allowed on both sides.
+
+### Isolated births for directed zero constraints
+
+Import `TDA.Persistence.InterleavingComplexity.Slots`. A `Family n s` is a family of `n`
+staircases with `s` rational births each in the plane, and `realBirth L i` reads the births of
+staircase `i` as real grades. For `M : Mask n`, the families `left M` and `right M` have
+`width n = 2 + 2*n*n` births per staircase. The birth in slot `t` is `(8 * t + offset, -(8 * t))`
+with an offset between `0` and `3`: two slots have constant offsets, and each entry of `banF` and
+of `banG` has its own slot. For all `i j : Fin n`:
+
+- `forward_cost M i j`: the `directedFiniteUpsetCost` from `realBirth (left M) i` to
+  `realBirth (right M) j` is `3` if `M.banF j i` holds and `1` otherwise;
+- `reverse_cost M i j`: the cost from `realBirth (right M) j` to `realBirth (left M) i` is `3` if
+  `M.banG i j` holds and `1` otherwise.
+
+These are directed costs between single staircases. The families may repeat a grade across
+staircases, and both are empty in the staircase index when `n = 0`.
+
+The fixtures in `TDA.Persistence.InterleavingComplexity.SlotsExamples` check every birth
+coordinate and both directed costs for `n = 1` with both bits set and for `n = 2` with only
+`banF 1 0` and `banG 1 0` set, and the case `n = 0`.
 
 ### Finite presentations of categorical colimits
 
