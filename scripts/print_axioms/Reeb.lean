@@ -4197,6 +4197,18 @@ import TDA
 #print axioms TDA.Reeb.Complexity.nodes_length_le
 #print axioms TDA.Reeb.Complexity.plain_iff
 
+#print axioms TDA.Reeb.Complexity.support_inl_le_envelope_iff
+#print axioms TDA.Reeb.Complexity.support_inr_le_envelope_iff
+#print axioms TDA.Reeb.Complexity.link_symm
+#print axioms TDA.Reeb.Complexity.isEmpty_parts
+#print axioms TDA.Reeb.Complexity.mk_eq_mk_iff
+#print axioms TDA.Reeb.Complexity.push_mk
+#print axioms TDA.Reeb.Complexity.push_id
+#print axioms TDA.Reeb.Complexity.push_comp
+#print axioms TDA.Reeb.Complexity.moveEq_mk
+#print axioms TDA.Reeb.Complexity.moveEq_symm_mk
+#print axioms TDA.Reeb.Complexity.moveEq_eq_push
+
 -- Constructible heights on carriers in any universe.
 #print axioms TDA.Reeb.Interleaving.whiskerRight
 #print axioms TDA.Reeb.Interleaving.ofFullyFaithful

@@ -34,6 +34,15 @@ cross-version compatibility promise.
   the forward map of `nodeEquiv`. `plainEdges_nodup` and `mem_plainEdges` characterize
   the ordered upper-triangle list `plainEdges`, and `nodes_length_le` bounds its vertex carrier.
 
+- Interval components as classes of active tokens, in `TDA.Reeb.Complexity.Tokens`.
+  `support`, `Active`, `link` and `Parts` give, for each open interval, the incidence classes
+  of the vertex and arc tokens whose support lies in its envelope.
+  `support_inl_le_envelope_iff` and `support_inr_le_envelope_iff` characterize active vertex and
+  arc tokens, `isEmpty_parts` covers empty intervals, and `mk_eq_mk_iff` equates class equality
+  with reachability through active tokens. `push` with `push_mk`, `push_id` and `push_comp`
+  gives the inclusion maps, and `moveEq` with `moveEq_mk`, `moveEq_symm_mk` and
+  `moveEq_eq_push` identifies the classes of intervals with equal envelopes.
+
 - Constructible heights on carriers in any universe: `RGraph.IsConstructibleHeight f` for
   `f : C(X, ℝ)` with `X : Type u`, with the data `RGraph.HeightPresentation`,
   `isConstructibleHeight_iff_nonempty`, `IsConstructibleHeight.presentation` and, for `X : Type`,
