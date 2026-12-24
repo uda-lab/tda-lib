@@ -10859,3 +10859,5 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.UniverseDescentExamples.liftedBar
 #print axioms TDA.Persistence.UniverseDescentExamples.liftedBar_rankBarcode_descend
 #print axioms TDA.Persistence.UniverseDescentExamples.liftedBar_descend_finrank_zero
+
+#print axioms TDA.Persistence.InterleavingComplexity.complete_corner
