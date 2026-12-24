@@ -100,6 +100,9 @@ cross-version compatibility promise.
   `singleton_classes_ne_origin`, `singleton_classes_ne_incomparable`, `row0_live`,
   `singleton_classes_eq_at_birth`, `dup_live`, `duplicate_rows_cancel`, `zeroRow_live`,
   `zero_row_image`, `empty_free_fibers`, `empty_fiber` and `emptyInput_fiber`.
+- Rectangular inverse completion: `TDA.Persistence.InterleavingComplexity.complete_corner`
+  extends F₂ matrices `L` and `R` with `L * R = 1` to mutually inverse square matrices
+  `A` and `B`, preserving `L` as the first rows of `A` and `R` as the first columns of `B`.
 - Minimum support in a fixed binary homology class: `TDA.Simplicial.Localization` defines
   `EdgeOf`, `Chain1`, `Cycle1`, the weighted support `cost` and the closed-threshold predicate
   `attainable` over `ZMod 2` on a `FiniteComplex`, with `attainable_iff_quotient`,

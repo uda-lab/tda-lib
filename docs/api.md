@@ -2657,6 +2657,15 @@ when `0 ≤ a` and `0 ≤ b` by `pt_nonneg`). The two singleton classes differ a
 free fibers are zero (`empty_free_fibers`) and so is the presented fiber (`empty_fiber`);
 `emptyInput_fiber` shows that every fiber of the input without generators or relations is zero.
 
+### Rectangular inverse completion
+
+Import `TDA.Persistence.InterleavingComplexity.Completion`. Given
+`L : Matrix (Fin t) (Fin (t + u)) F` and `R : Matrix (Fin (t + u)) (Fin t) F` with
+`L * R = 1` over `F = ZMod 2`, `complete_corner` gives square matrices `A` and `B`
+of size `t + u` with both `B * A = 1` and `A * B = 1`. The first `t` rows of `A`
+are exactly `L`, and the first `t` columns of `B` are exactly `R`, indexed by
+`Fin.castAdd u`. The theorem includes `t = 0` and `u = 0`.
+
 ### Finite presentations of categorical colimits
 
 `GradedFree.FinitelyPresented` remains the existence of a finite graded-free
