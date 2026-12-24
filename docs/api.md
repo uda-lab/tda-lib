@@ -2897,6 +2897,19 @@ of size `t + u` with both `B * A = 1` and `A * B = 1`. The first `t` rows of `A`
 are exactly `L`, and the first `t` columns of `B` are exactly `R`, indexed by
 `Fin.castAdd u`. The theorem includes `t = 0` and `u = 0`.
 
+### Two-sided zero-pattern inverse tests
+
+Import `TDA.Persistence.InterleavingComplexity.Corner`. A `Mask n` has two Boolean masks,
+`banF` and `banG`; a `true` entry forbids the corresponding matrix entry. `InverseOK M` asks for
+square matrices `A` and `B` over `F = ZMod 2` with both `B * A = 1` and `A * B = 1`, while
+respecting the two masks. `dim a d b` is `(a + b) + 1 + d + (a + b) * (a + b)`, and executable
+`corner T` encodes a `OneTest a d b` at that size. `corner_iff T` proves
+`InverseOK (corner T) ↔ Feasible T`.
+
+The fixtures in `TDA.Persistence.InterleavingComplexity.CornerExamples` check zero outer size,
+zero data with a required or free cell, a feasible 2×2 partial product, repeated product
+entries, and a regression where a required-cell slack is allowed on both sides.
+
 ### Finite presentations of categorical colimits
 
 `GradedFree.FinitelyPresented` remains the existence of a finite graded-free
