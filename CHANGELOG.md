@@ -8,6 +8,15 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- Two-level Reeb flags for finite simple graphs: `Complexity.Adj` stores a positional Boolean
+  adjacency table, and `edgePairs` enumerates its true upper-triangle entries in lexicographic
+  order. `levels01` and `flags` give exact two-level incidence data with `n` low vertices, `d`
+  high vertices and `2*d` flags; `flags_left_eq` and `flags_right_eq` expose both endpoints.
+  `flags_iff` identifies common-grid Reeb isomorphism with `SameAdj`. `flagsHomOfEquiv_flagIndex`
+  states how the induced map transports each edge index and endpoint side; the path and triangle
+  fixtures check distinct high-level sizes, and the edge-reversal fixtures check exact sizes and
+  both endpoint commutations.
+
 - Rational common-grid Reeb layers: `Complexity.Grid` stores strictly increasing rational
   heights, `Complexity.Layers` stores finite vertex and arc labels with endpoint maps, and
   `Grid.real` and `Layers.data` construct the corresponding real critical values and finite

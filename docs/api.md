@@ -6081,6 +6081,29 @@ in `parallel_not_iso_single` and `parallel_not_reebAt_single` that the parallel-
 the single-arc diagram are neither isomorphic nor zero-radius interleaved. `parallelSwap_square`
 and `parallelSwap_ne_id` exhibit the nonidentity involution of the parallel arcs.
 
+
+### Two-level flags for finite simple graphs
+
+`TDA.Reeb.Complexity.Adj n` is a loopless symmetric Boolean adjacency table on `Fin n`.
+`SameAdj a b` means that an equivalence of the two carriers preserves the Boolean adjacency
+values. `edgePairs A` is the executable lexicographic list of positions `i < j` whose bit in
+`A` is true. `mem_edgePairs` characterizes its entries, `edgePairs_nodup` proves they are
+unique, and `edgePairs_length_le` bounds its length by `n * n`.
+
+`levels01` has rational heights `0` and `1`. For `d = (edgePairs A).length`, `flags A` puts
+`n` vertices and `d` edge labels at the two levels and uses `2 * d` flags in the gap.
+`flagIndex A k s` represents flag `2 * k.val + s.val`; `flags_left_eq` and `flags_right_eq`
+state its exact endpoints. `flagsHomOfEquiv` constructs the incidence map induced by a
+position equivalence preserving adjacency, and `flagsHomOfEquiv_bijective` proves its
+components bijective. `edgeIndexEquiv` transports the enumerated edge indices, while
+`sideEquiv` accounts for a transported pair whose endpoint order reverses;
+`flagsHomOfEquiv_flagIndex` states the resulting action on each encoded flag. `flags_iff`
+identifies isomorphism of the two-level realizations with `SameAdj A.bit B.bit`.
+
+The fixtures in `TDA.Reeb.Complexity.FlagsExamples` check the empty and singleton graphs, the
+three-vertex edge reversal with exact sizes and both endpoint commutations, and the path versus
+triangle. The path fixture also checks that two distinct flags share its middle low vertex.
+
 For every finite real graph `A` and every radius `ε ≥ 0`,
 `RGraph.bijective_cosheafFunctor_map_geometricSmoothingUnit_app_top` gives a bijection on the
 component values over the whole real line induced by the geometric smoothing unit of `A`.
