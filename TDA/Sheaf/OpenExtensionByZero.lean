@@ -90,7 +90,7 @@ private theorem isSheaf_extensionByZeroPresheaf (F : Sh[X]) :
     intro x hx hj
     obtain ⟨i, hi⟩ := Opens.mem_iSup.mp hx
     have he := congrArg (G.presheaf.germ (U i) x hi) (hs i)
-    rw [G.presheaf.germ_res_apply (Opens.leSupr U i) x hi] at he
+    rw [G.presheaf.germ_res_apply (Opens.leISup U i) x hi] at he
     exact he.trans ((sf i).property x hi hj)
   exact ⟨⟨s, hj⟩, fun i => Subtype.ext (hs i),
     fun t ht => Subtype.ext (huniq t.val fun i => congrArg Subtype.val (ht i))⟩
