@@ -5144,6 +5144,28 @@ triangle counts for each of the three boundary sides. Its fixtures are `empty_gr
 `single_edge_right_other_vertex`, `single_edge_right_incidence_edge_hit`,
 `single_edge_vertex_row_edge_hit` and `triangle_graph_shape`.
 
+`TDA.Persistence.Morse.Optimal.Propagation` (imported by `TDA.Persistence`) defines
+`Spread P j a`, a natural depth on the tagged triangles of column `j` with depth zero exactly at
+`a`, and a private edge to a lower-depth triangle for every other triangle. `spread_exists`
+proves a spread exists from the connectedness of each column patch. `peel_of_phases` builds a
+`Peel (Patch.complex P)` from phase labels, one first triangle per column and a set of skipped
+columns, assuming each non-skipped first triangle has an incident row edge whose other triangle
+hits lie in lower phases. Its chosen-edge predicate has no unchosen triangles except those first
+triangles in the skip set; equivalently, a triangle is unchosen exactly when it is a designated
+first triangle in `skip`. `PropagationExamples` (imported by `TDA.Persistence.Examples`) applies
+the theorem to an empty column, one and repeated row entries, two one-entry columns, and both
+zero-column pad-only cases. Its named patch data are `emptyColumn`, `singlePort`, `repeatedPort`,
+`twoSingleColumns`, `zeroByZero` and `positiveRowsZeroColumns`, with first triangles
+`emptyFirst`, `singleFirst`, `repeatedFirst`, `twoFirst`, `noFirst` and `noFirstPositiveRows`.
+The occurrence indices are `singleOcc`, `repeatedOcc0`, `repeatedOcc1` and `twoOcc`.
+`emptyColumn_peel`, `singlePort_peel`, `repeatedPort_peel`, `twoColumns_peel`,
+`zeroByZero_pad_peel` and `positiveRowsZeroColumns_pad_peel` check triangle counts `7`, `20`,
+`33`, `39` and `1`. `singlePort_row_hits` gives one row-edge hit, while
+`repeatedPort_row_faces` and `twoColumns_row_hits` exhibit the two distinct hits,
+`repeatedPort_no_start` rules out a single-phase start for those repeated entries, and
+`positiveRowsZeroColumns_no_row_hits` verifies that each row edge is unfilled when there are no
+columns.
+
 ## Unit cancellation of filtered based complexes
 
 `TDA.Persistence.Morse.UnitCancellation` (imported by `TDA.Persistence`, namespace

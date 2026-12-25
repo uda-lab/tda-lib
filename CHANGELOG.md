@@ -271,6 +271,17 @@ cross-version compatibility promise.
   `single_edge_right_incidence_edge_hit` and `single_edge_vertex_row_edge_hit`; and
   `triangle_graph_shape` with mass 33.
 
+- Propagation through connected port triangle patches in
+  `TDA.Persistence.Morse.Optimal.Propagation`: `Spread` assigns depth zero to a first triangle
+  and gives every other triangle a private edge to a lower-depth triangle. `spread_exists`
+  proves a spread exists, and `peel_of_phases` propagates each first removal through a column patch
+  while ordering row-edge hits by phase and identifying exactly the skipped first triangles.
+  `PropagationExamples.emptyColumn_peel`, `singlePort_peel`, `singlePort_row_hits`,
+  `repeatedPort_row_faces`, `repeatedPort_no_start`, `repeatedPort_peel`, `twoColumns_peel`,
+  `twoColumns_row_hits`, `zeroByZero_pad_peel`, `positiveRowsZeroColumns_pad_peel` and
+  `positiveRowsZeroColumns_no_row_hits` cover empty and repeated row entries, two columns and
+  both pad-only zero-column cases.
+
 - Interval components as classes of active tokens, in `TDA.Reeb.Complexity.Tokens`.
   `support`, `Active`, `link` and `Parts` give, for each open interval, the incidence classes
   of the vertex and arc tokens whose support lies in its envelope.
@@ -436,6 +447,7 @@ retain their names. See the release notes for migration and review details.
   `rooted_emptyC_faces`, `rooted_emptyC_vertices`, `emptyPeel_lift`, `trianglePeel_lift`,
   `twoTri_no_shared_choice`, `rooted_twoTri_label_four`, `rooted_twoTri_triangles`,
   `twoPeel_skipped`, `twoPeel_lift` and `simplexPeel_lift`.
+
 - Rational common-grid Reeb layers: `Complexity.Grid` stores strictly increasing rational
   heights, `Complexity.Layers` stores finite vertex and arc labels with endpoint maps, and
   `Grid.real` and `Layers.data` construct the corresponding real critical values and finite
