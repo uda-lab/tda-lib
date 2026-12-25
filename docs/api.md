@@ -7002,6 +7002,14 @@ to tree witnesses. `stayBornLate` is a radius-one interleaving of the trees with
 `0, 1` built by `ofPointwise`; `stayBornLate_toFun`, `stayBornLate_invFun` and
 `stay_bornLate_treeAt` record its components and the interleavings in both orders.
 
+### Live intervals of merge cosheaves
+
+`TDA.Reeb.Complexity.Live g I` means that the interval meets the closed height span of the grid.
+`le_iio_of_upper_eq` places any interval with finite upper endpoint `u` inside `iio u`, and
+`ray g X u` identifies the interval cosheaf at `iio u` with the strict merge tree at height `u`.
+`dead_empty` proves that an interval disjoint from the closed height span has an empty cosheaf
+value. If a live interval has upper endpoint `⊤`, `live_top_unique` gives a unique component.
+
 ### Changing the cut of finite merge trees
 
 For `g : Grid n`, `t : ℝ` and `ε : ℝ≥0`, `TDA.Reeb.Complexity.stage_window` gives `δ > 0` such

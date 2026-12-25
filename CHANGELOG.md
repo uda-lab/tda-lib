@@ -8,6 +8,12 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- Live intervals of finite merge cosheaves in `TDA.Reeb.Complexity.MergeParts`.
+  `Live` records intersection with the closed grid span, `le_iio_of_upper_eq` locates a finite
+  upper-endpoint interval inside its lower ray, and `ray` identifies that ray's cosheaf fibre
+  with the strict merge-tree fibre. `dead_empty` proves emptiness outside the span, and
+  `live_top_unique` gives a unique component for live intervals unbounded above.
+
 - Degree components of a column reduction in `TDA.Persistence.Reduction.ReductionDegreeComponents`.
   `faceDegreeComponent`, `faceDegreeComponent_apply_same` and `faceDegreeComponent_zero`
   project to one degree, retain coordinates in that degree and preserve zero.

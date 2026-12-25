@@ -4400,3 +4400,9 @@ import TDA
 #print axioms TDA.Reeb.Complexity.readPair_counts
 #print axioms TDA.Reeb.Complexity.readR_counts
 #print axioms TDA.Reeb.Complexity.readM_counts
+
+#print axioms TDA.Reeb.Complexity.Live
+#print axioms TDA.Reeb.Complexity.le_iio_of_upper_eq
+#print axioms TDA.Reeb.Complexity.ray
+#print axioms TDA.Reeb.Complexity.dead_empty
+#print axioms TDA.Reeb.Complexity.live_top_unique

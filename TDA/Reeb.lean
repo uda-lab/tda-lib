@@ -14,6 +14,7 @@ import TDA.Reeb.Complexity.Tokens
 import TDA.Reeb.Complexity.TokenEquiv
 import TDA.Reeb.Complexity.CutChange
 import TDA.Reeb.Complexity.Merge
+import TDA.Reeb.Complexity.MergeParts
 import TDA.Reeb.Complexity.Buckets
 import TDA.Reeb.Complexity.BucketEvaluation
 import TDA.Reeb.Complexity.BucketMaps
