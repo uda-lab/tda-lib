@@ -91,6 +91,18 @@ cross-version compatibility promise.
   `rowRing_injective`, `gapRing_disjoint_collarRing` and `collarRing_disjoint_rowRing` of the
   port complex are public.
 
+- Port complex edge stars: `TDA.Simplicial.Patch.incident P e t` holds when the vertex pair of
+  the edge label `e` lies in the triangle `t`. `row_incident_iff` places the row edge `(i, h)`
+  exactly in the port faces `portFace P j s h` of the list positions with
+  `(P.rows j).get s = i`, and `rowStarEquiv` with `rowStarEquiv_val` makes this a bijection;
+  `edge_row`, `rowEdge_eq_pair`, `stripEdge_inner_eq_rowEdge` and `tri_portFace` fix the vertex
+  order. `privateStar P j e` names the two triangles on an edge of column `j` through
+  `capTri`; `privateStar_ne`, `privateStar_incident_iff` and `private_incident_iff` classify
+  these stars and `pad_incident_iff` the padding stars. `adjacent P j` joins distinct triangles
+  of column `j` sharing an edge of that column, and `connected` joins any two of them. The ring
+  disequalities `gapRing_ne_collarRing`, `gapRing_ne_rowRing` and `collarRing_ne_rowRing` are
+  public.
+
 ## v0.7.1
 
 Published 2026-12-25. [Release notes](https://github.com/uda-lab/tda-lib/releases/tag/v0.7.1)

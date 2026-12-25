@@ -710,6 +710,39 @@ enumerate the one- and two-dimensional faces, with forward equations `edgeEquiv_
 `3 * r + 18 * mass P + 9 * c + 3` and `13 * mass P + 6 * c + 1` for `n = 0, 1, 2`, and
 `faces_card` gives `(complex P).faces.card = 6 * r + 35 * mass P + 20 * c + 7`.
 
+### Port complex edge stars
+
+For `P : Ports r c`, `TDA.Simplicial.Patch.incident P e t` is `edge P e ⊆ tri P t`.
+`portFace P j s h` is the triangle tag `.inl ⟨j, .inr (.inr (s, true, true, h))⟩`, the inner
+second-strip triangle at `h` of the list position `s` of column `j`. `edge_row`,
+`rowEdge_eq_pair` and `stripEdge_inner_eq_rowEdge` show that the row edge label `(i, h)`, the
+pair `{rowRing P i h, rowRing P i (cycNext h)}` and the inner boundary edge at `h` of every
+second strip of row `i` coincide, and `tri_portFace` lists the port face as
+`{collarRing P j s h, rowRing P i h, rowRing P i (cycNext h)}` for `i = (P.rows j).get s`.
+`row_incident_iff` gives `incident P (.inl (i, h)) t ↔ ∃ j s, (P.rows j).get s = i ∧
+t = portFace P j s h`. `rowStarEquiv P i h` bijects the list positions `p : Σ j, Occ P j` with
+`(P.rows p.1).get p.2 = i` with the triangles on the row edge `(i, h)`, and `rowStarEquiv_val`
+gives its value `portFace P p.val.1 p.val.2 h`; repeated positions of one row in a column give
+distinct triangles, and a row that occurs in no column lies in no triangle.
+
+For `g : Rim P j` and `slot : Fin 3`, `capTri P j slot g` is the outer first-strip triangle
+`.inr (.inr (s, false, false, slot))` for `g = Fin.castAdd 3 s` and the intact top triangle
+`.inr (.inl t)` for `g = Fin.natAdd (P.rows j).length t`. `privateStar P j e` is the pair of
+triangles of column `j` on the edge `e : LocalEdge P j`: the bottom triangle at `g` and
+`capTri P j 1 g` for the rim edge, `capTri P j 0 g` and `capTri P j 2 ((finRotate _).symm g)`
+for the top spoke, and the bottom triangles at `g` and `(finRotate _).symm g` for the bottom
+spoke at `g`; for port `s` at `h`, the inner first-strip and outer second-strip triangles at `h`
+for the private ring edge, and for each radial or diagonal edge the two triangles of its strip
+given by `radial_incident_iff` or `diagonal_incident_iff`. `privateStar_ne` shows that the two
+are distinct, and `privateStar_incident_iff` that a triangle tag `t : Tri P` contains the edge
+exactly when it is one of them; `private_incident_iff` states this as the existence of two
+distinct triangles of column `j`. `pad_incident_iff` places each padding edge in the padding
+triangle alone.
+
+`adjacent P j x y` holds for distinct `x y : PatchTri P j` that both contain one edge
+`e : LocalEdge P j`. `connected P j x y` gives `Relation.ReflTransGen (adjacent P j) x y` for
+any two triangles of column `j`, including columns with no ports.
+
 ## Interval supports, presentations and rank-exact lifting
 
 `SupportInterval.module` constructs a module on any order-convex subset of a
