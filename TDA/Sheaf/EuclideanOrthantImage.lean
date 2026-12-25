@@ -1,3 +1,4 @@
+import Mathlib.CategoryTheory.Adjunction.Additive
 import TDA.Sheaf.OrthantClipping
 import TDA.Sheaf.OrthantLocalization
 import TDA.Sheaf.DerivedStalks
@@ -34,9 +35,18 @@ def ofModule : PModule.{0,0,0} k (Fin n → ℝ) ⥤
   (orthantBasis n).Q _ ⋙ inverseImage n k
 
 instance inverseImage_preservesZeroMorphisms : (inverseImage n k).PreservesZeroMorphisms := by
+  let adj := TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) (toOrthant n)
+  letI := adj.rightAdjoint_preservesLimits
+  letI : (TopCat.Sheaf.pushforward (ModuleCat.{0} k) (toOrthant n)).Additive :=
+    Functor.additive_of_preserves_binary_products _
+  letI : (TopCat.Sheaf.pullback (ModuleCat.{0} k) (toOrthant n)).Additive :=
+    adj.left_adjoint_additive
   unfold inverseImage
   infer_instance
 instance ofModule_preservesZeroMorphisms : (ofModule n k).PreservesZeroMorphisms := by
+  letI := (orthantBasis n).Q_preservesLimits (ModuleCat.{0} k)
+  letI : ((orthantBasis n).Q (ModuleCat.{0} k)).Additive :=
+    Functor.additive_of_preserves_binary_products _
   unfold ofModule
   infer_instance
 
@@ -62,6 +72,7 @@ def closedSupport (X : Plus ((TopCat.of (Fin n → ℝ)).Sheaf (ModuleCat.{0} k)
 theorem closedSupport_eq_empty_of_isZero
     {X : Plus ((TopCat.of (Fin n → ℝ)).Sheaf (ModuleCat.{0} k))}
     (hX : IsZero X) : closedSupport n k X = ∅ := by
+  classical
   unfold closedSupport
   convert closure_empty (X := Fin n → ℝ) using 1
   congr 1
@@ -69,6 +80,12 @@ theorem closedSupport_eq_empty_of_isZero
   rintro x ⟨j, hj⟩
   let stalk := TopCat.Sheaf.forget (ModuleCat.{0} k) (TopCat.of (Fin n → ℝ)) ⋙
     TopCat.Presheaf.stalkFunctor (ModuleCat.{0} k) (X := TopCat.of (Fin n → ℝ)) x
+  let sky := skyscraperSheafFunctor (X := TopCat.of (Fin n → ℝ)) (C := ModuleCat.{0} k) x
+  let adj := stalkSkyscraperSheafAdjunction (X := TopCat.of (Fin n → ℝ))
+    (C := ModuleCat.{0} k) x
+  letI : PreservesLimits sky := adj.rightAdjoint_preservesLimits
+  letI : sky.Additive := Functor.additive_of_preserves_binary_products sky
+  letI : stalk.Additive := adj.left_adjoint_additive
   exact hj (stalk.map_isZero ((Plus.homologyFunctor _ j).map_isZero hX))
 
 /-- Membership in the Euclidean image with proper positive-orthant support. -/

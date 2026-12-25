@@ -77,6 +77,7 @@ theorem isIso_stalk_homology_derivedUnit_shift (i : ℤ) (x : realLine) :
       ((DerivedCategory.Plus.homologyFunctor _ i).map ((derivedUnit ℚ shift).app
         ((DerivedCategory.Plus.singleFunctor _ 0).obj skyR))).hom) :=
   (isIso_iff_isIso_stalk_homology ((derivedUnit ℚ shift).app
-    ((DerivedCategory.Plus.singleFunctor _ 0).obj skyR))).1 inferInstance i x
+    ((DerivedCategory.Plus.singleFunctor _ 0).obj skyR))).1
+      ((NatTrans.isIso_iff_isIso_app _).mp (isIso_derivedUnit ℚ shift) _) i x
 
 end TDA.Sheaf.DerivedStalksExamples

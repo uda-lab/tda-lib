@@ -32,6 +32,10 @@ attribute [local instance] HasDerivedCategory.standard Classical.propDecidable
 /-- The unit interval `[0, 1]` in `TopCat`. -/
 abbrev I01 : TopCat.{0} := TopCat.of (Set.Icc (0 : ℝ) 1)
 
+private local instance pushforwardIntervalToPointAdditive :
+    (TopCat.Sheaf.pushforward (ModuleCat.{0} ℚ) (toPt I01)).Additive :=
+  pushforward_additive ℚ (toPt I01)
+
 /-- The midpoint `1/2` of the unit interval. -/
 def mid : I01 := ⟨1 / 2, by norm_num, by norm_num⟩
 
@@ -76,6 +80,10 @@ instance isFlasque_skyPlus (n : ℤ) : TopCat.Sheaf.IsFlasque (skyPlus.obj.X n) 
 
 /-- The inclusion `[0, 1] ⟶ ℝ`. -/
 def ι : I01 ⟶ TopCat.of ℝ := TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩
+
+private local instance pushforwardInclusionAdditive :
+    (TopCat.Sheaf.pushforward (ModuleCat.{0} ℚ) ι).Additive :=
+  pushforward_additive ℚ ι
 
 /-- `ι_* skyPlus ⟶ Rι_* skyPlus` is an isomorphism. -/
 theorem isIso_unit_skyPlus_ι :
