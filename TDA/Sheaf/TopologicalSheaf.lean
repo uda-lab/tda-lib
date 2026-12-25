@@ -127,6 +127,12 @@ section ModuleSheaves
 
 variable (k : Type u) [Ring k] {X Y : TopCat.{u}} (f : X ⟶ Y)
 
+instance stalk_isLeftAdjoint (x : X) :
+    (TopologicalSheaf.forget (ModuleCat.{u} k) X ⋙
+      TopCat.Presheaf.stalkFunctor (ModuleCat.{u} k) x).IsLeftAdjoint :=
+  inferInstanceAs ((TopCat.Sheaf.forget (ModuleCat.{u} k) X ⋙
+    TopCat.Presheaf.stalkFunctor (ModuleCat.{u} k) x).IsLeftAdjoint)
+
 instance stalk_preservesFiniteLimits (x : X) :
     PreservesFiniteLimits (TopologicalSheaf.forget (ModuleCat.{u} k) X ⋙
       TopCat.Presheaf.stalkFunctor (ModuleCat.{u} k) x) :=

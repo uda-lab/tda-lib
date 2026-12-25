@@ -39,13 +39,13 @@ abbrev presheafTensor (X : TopCat.{0}) : X.Presheaf Mod × X.Presheaf Mod ⥤ X.
   MonoidalCategory.tensor ((Opens X)ᵒᵖ ⥤ Mod)
 
 /-- Tensor product of sheaves of modules, obtained by sheafifying the sectionwise tensor. -/
-def sheafTensor (X : TopCat.{0}) : X.Sheaf Mod × X.Sheaf Mod ⥤ X.Sheaf Mod :=
-  (TopCat.Sheaf.forget Mod X).prod (TopCat.Sheaf.forget Mod X) ⋙ presheafTensor k X ⋙
+def sheafTensor (X : TopCat.{0}) : TopologicalSheaf Mod X × TopologicalSheaf Mod X ⥤ TopologicalSheaf Mod X :=
+  (TopologicalSheaf.forget Mod X).prod (TopologicalSheaf.forget Mod X) ⋙ presheafTensor k X ⋙
     presheafToSheaf (Opens.grothendieckTopology X) Mod
 
 /-- The sheafification map from the sectionwise tensor to the underlying presheaf
 of the sheaf tensor. -/
-def toSheafTensor (E G : X.Sheaf Mod) :
+def toSheafTensor (E G : TopologicalSheaf Mod X) :
     (presheafTensor k X).obj (E.presheaf, G.presheaf) ⟶
       ((sheafTensor k X).obj (E, G)).presheaf :=
   toSheafify (Opens.grothendieckTopology X) _
@@ -62,12 +62,12 @@ private theorem germ_stalkTensorPresheafIso_hom (E G : X.Presheaf Mod) (U : Open
       E.germ U x hx ⊗ₘ G.germ U x hx := by
   exact IsColimit.comp_coconePointUniqueUpToIso_hom _ _ (op (⟨U, hx⟩ : OpenNhds x))
 
-private theorem isIso_stalk_toSheafTensor (E G : X.Sheaf Mod) (x : X) :
+private theorem isIso_stalk_toSheafTensor (E G : TopologicalSheaf Mod X) (x : X) :
     IsIso ((TopCat.Presheaf.stalkFunctor Mod x).map (toSheafTensor k E G)) :=
   TopCat.Presheaf.stalkFunctor_map_unit_toSheafify_isIso x Mod _
 
 /-- The stalk of the sheaf tensor is the tensor of the two stalks. -/
-def stalkSheafTensorIso (E G : X.Sheaf Mod) (x : X) :
+def stalkSheafTensorIso (E G : TopologicalSheaf Mod X) (x : X) :
     ((sheafTensor k X).obj (E, G)).presheaf.stalk x ≅ E.presheaf.stalk x ⊗ G.presheaf.stalk x :=
   letI := isIso_stalk_toSheafTensor k E G x
   (asIso ((TopCat.Presheaf.stalkFunctor Mod x).map (toSheafTensor k E G))).symm ≪≫
@@ -75,7 +75,7 @@ def stalkSheafTensorIso (E G : X.Sheaf Mod) (x : X) :
 
 /-- A tensor of sections maps on stalks to the tensor of the corresponding germs. -/
 @[reassoc]
-theorem toSheafTensor_germ (E G : X.Sheaf Mod) (U : Opens X) (x : X) (hx : x ∈ U) :
+theorem toSheafTensor_germ (E G : TopologicalSheaf Mod X) (U : Opens X) (x : X) (hx : x ∈ U) :
     (toSheafTensor k E G).app (op U) ≫ ((sheafTensor k X).obj (E, G)).presheaf.germ U x hx ≫
       (stalkSheafTensorIso k E G x).hom =
     E.presheaf.germ U x hx ⊗ₘ G.presheaf.germ U x hx := by
@@ -90,7 +90,7 @@ theorem toSheafTensor_germ (E G : X.Sheaf Mod) (U : Opens X) (x : X) (hx : x ∈
   exact germ_stalkTensorPresheafIso_hom k _ _ U x hx
 
 /-- The germ of the image of a pure tensor of sections is the pure tensor of their germs. -/
-theorem stalkSheafTensorIso_germ_tmul (E G : X.Sheaf Mod)
+theorem stalkSheafTensorIso_germ_tmul (E G : TopologicalSheaf Mod X)
     (U : Opens X) (x : X) (hx : x ∈ U)
     (e : E.presheaf.obj (op U)) (g : G.presheaf.obj (op U)) :
     (stalkSheafTensorIso k E G x).hom
@@ -127,7 +127,7 @@ private theorem stalkTensorPresheafIso_naturality {E E' G G' : X.Presheaf Mod}
       (tensorHom_comp_tensorHom _ _ _ _).symm)
 
 /-- The stalk comparison commutes with tensoring two sheaf morphisms. -/
-theorem stalkSheafTensorIso_naturality {E E' G G' : X.Sheaf Mod}
+theorem stalkSheafTensorIso_naturality {E E' G G' : TopologicalSheaf Mod X}
     (f : E ⟶ E') (g : G ⟶ G') (x : X) :
     (TopCat.Presheaf.stalkFunctor Mod x).map ((sheafTensor k X).map (f, g)).hom ≫
       (stalkSheafTensorIso k E' G' x).hom =
@@ -163,12 +163,12 @@ theorem stalkSheafTensorIso_naturality {E E' G G' : X.Sheaf Mod}
 
 /-- The external tensor product is the sheaf tensor of the two projection pullbacks. -/
 def externalTensor (X Y : TopCat.{0}) :
-    X.Sheaf Mod × Y.Sheaf Mod ⥤ (TopCat.of (X × Y)).Sheaf Mod :=
-  (TopCat.Sheaf.pullback Mod TopCat.prodFst).prod (TopCat.Sheaf.pullback Mod TopCat.prodSnd) ⋙
+    TopologicalSheaf Mod X × TopologicalSheaf Mod Y ⥤ TopologicalSheaf Mod (TopCat.of (X × Y)) :=
+  (TopologicalSheaf.pullback Mod TopCat.prodFst).prod (TopologicalSheaf.pullback Mod TopCat.prodSnd) ⋙
     sheafTensor k (TopCat.of (X × Y))
 
 /-- The stalk of the external product at `(x,y)` is the tensor of the stalks at `x` and `y`. -/
-def stalkExternalTensorIso (E : X.Sheaf Mod) (G : Y.Sheaf Mod) (x : X) (y : Y) :
+def stalkExternalTensorIso (E : TopologicalSheaf Mod X) (G : TopologicalSheaf Mod Y) (x : X) (y : Y) :
     ((externalTensor k X Y).obj (E, G)).presheaf.stalk (x, y) ≅
       E.presheaf.stalk x ⊗ G.presheaf.stalk y :=
   stalkSheafTensorIso k (X := TopCat.of (X × Y)) _ _ (x, y) ≪≫
@@ -177,7 +177,7 @@ def stalkExternalTensorIso (E : X.Sheaf Mod) (G : Y.Sheaf Mod) (x : X) (y : Y) :
 
 /-- The external product stalk comparison commutes with maps in both factors. -/
 @[reassoc]
-theorem stalkExternalTensorIso_naturality {E E' : X.Sheaf Mod} {G G' : Y.Sheaf Mod}
+theorem stalkExternalTensorIso_naturality {E E' : TopologicalSheaf Mod X} {G G' : TopologicalSheaf Mod Y}
     (f : E ⟶ E') (g : G ⟶ G') (x : X) (y : Y) :
     (TopCat.Presheaf.stalkFunctor Mod (X := TopCat.of (X × Y)) (x, y)).map
         ((externalTensor k X Y).map (f, g)).hom ≫ (stalkExternalTensorIso k E' G' x y).hom =
@@ -185,11 +185,11 @@ theorem stalkExternalTensorIso_naturality {E E' : X.Sheaf Mod} {G G' : Y.Sheaf M
       ((TopCat.Presheaf.stalkFunctor Mod x).map f.hom ⊗ₘ
         (TopCat.Presheaf.stalkFunctor Mod y).map g.hom) := by
   let P := TopCat.of (X × Y)
-  let L := TopCat.Sheaf.pullback Mod (TopCat.prodFst : P ⟶ X)
-  let R := TopCat.Sheaf.pullback Mod (TopCat.prodSnd : P ⟶ Y)
+  let L := TopologicalSheaf.pullback Mod (TopCat.prodFst : P ⟶ X)
+  let R := TopologicalSheaf.pullback Mod (TopCat.prodSnd : P ⟶ Y)
   let z : P := (x, y)
-  let η (A : X.Sheaf Mod) := (stalkPullbackSheafIso k TopCat.prodFst A z).inv
-  let ε (B : Y.Sheaf Mod) := (stalkPullbackSheafIso k TopCat.prodSnd B z).inv
+  let η (A : TopologicalSheaf Mod X) := (stalkPullbackSheafIso k TopCat.prodFst A z).inv
+  let ε (B : TopologicalSheaf Mod Y) := (stalkPullbackSheafIso k TopCat.prodSnd B z).inv
   let S := TopCat.Presheaf.stalkFunctor Mod z
   let f' := (TopCat.Presheaf.stalkFunctor Mod x).map f.hom
   let g' := (TopCat.Presheaf.stalkFunctor Mod y).map g.hom
@@ -209,26 +209,26 @@ theorem stalkExternalTensorIso_naturality {E E' : X.Sheaf Mod} {G G' : Y.Sheaf M
     ((Category.assoc e _ _).trans ((congrArg (e ≫ ·) hh).trans (Category.assoc e _ _).symm)))
 
 /-- The external product as a functor of the second argument, with the first held fixed. -/
-def externalTensorLeft (Y : TopCat.{0}) (E : X.Sheaf Mod) :
-    Y.Sheaf Mod ⥤ (TopCat.of (X × Y)).Sheaf Mod :=
+def externalTensorLeft (Y : TopCat.{0}) (E : TopologicalSheaf Mod X) :
+    TopologicalSheaf Mod Y ⥤ TopologicalSheaf Mod (TopCat.of (X × Y)) :=
   (Functor.curry.obj (externalTensor k X Y)).obj E
 
 /-- A map of first factors induces a natural transformation of external products. -/
-def externalTensorLeftMap (Y : TopCat.{0}) {E E' : X.Sheaf Mod} (f : E ⟶ E') :
+def externalTensorLeftMap (Y : TopCat.{0}) {E E' : TopologicalSheaf Mod X} (f : E ⟶ E') :
     externalTensorLeft k Y E ⟶ externalTensorLeft k Y E' :=
   (Functor.curry.obj (externalTensor k X Y)).map f
 
 -- Index by the functor, since the carrier projections in the target can reduce at concrete spaces.
-instance externalTensorLeft_additive (E : X.Sheaf Mod) :
-    @Functor.Additive _ (no_index ((TopCat.of (X × Y)).Sheaf Mod)) _ _ _ _
+instance externalTensorLeft_additive (E : TopologicalSheaf Mod X) :
+    @Functor.Additive _ (no_index (TopologicalSheaf Mod (TopCat.of (X × Y)))) _ _ _ _
       (externalTensorLeft k Y E) where
   map_add {G H} f g := by
     let P := TopCat.of (X × Y)
-    let L := TopCat.Sheaf.pullback Mod (TopCat.prodFst : P ⟶ X)
-    let R := TopCat.Sheaf.pullback Mod (TopCat.prodSnd : P ⟶ Y)
+    let L := TopologicalSheaf.pullback Mod (TopCat.prodFst : P ⟶ X)
+    let R := TopologicalSheaf.pullback Mod (TopCat.prodSnd : P ⟶ Y)
     have : R.Additive := pullback_additive k (TopCat.prodSnd : P ⟶ Y)
     let I := (L.map (𝟙 E)).hom
-    let S : ((Opens P)ᵒᵖ ⥤ Mod) ⥤ P.Sheaf Mod :=
+    let S : ((Opens P)ᵒᵖ ⥤ Mod) ⥤ TopologicalSheaf Mod P :=
       presheafToSheaf (Opens.grothendieckTopology P) Mod
     have : S.Additive := presheafToSheaf_additive
     change S.map (I ⊗ₘ (R.map (f + g)).hom) =
@@ -244,10 +244,10 @@ instance externalTensorLeft_additive (E : X.Sheaf Mod) :
       exact MonoidalPreadditive.tensor_add (I.app U) ((R.map f).hom.app U) ((R.map g).hom.app U)
     exact (congrArg S.map h).trans (Functor.map_add S)
 
-private def externalTensorLeftStalkIso (E : X.Sheaf Mod) (x : X) (y : Y) :
-    externalTensorLeft k Y E ⋙ TopCat.Sheaf.forget Mod (TopCat.of (X × Y)) ⋙
+private def externalTensorLeftStalkIso (E : TopologicalSheaf Mod X) (x : X) (y : Y) :
+    externalTensorLeft k Y E ⋙ TopologicalSheaf.forget Mod (TopCat.of (X × Y)) ⋙
         TopCat.Presheaf.stalkFunctor Mod (X := TopCat.of (X × Y)) (x, y) ≅
-      TopCat.Sheaf.forget Mod Y ⋙ TopCat.Presheaf.stalkFunctor Mod y ⋙
+      TopologicalSheaf.forget Mod Y ⋙ TopCat.Presheaf.stalkFunctor Mod y ⋙
         tensorLeft (E.presheaf.stalk x) :=
   NatIso.ofComponents (fun G => stalkExternalTensorIso k E G x y) (by
     intro G H g
@@ -271,7 +271,7 @@ variable {X Y : TopCat.{0}}
 
 /-- Over a field, external tensor with a fixed first factor preserves finite limits and
 finite colimits. -/
-theorem externalTensorLeft_exact (E : X.Sheaf Mod) :
+theorem externalTensorLeft_exact (E : TopologicalSheaf Mod X) :
     PreservesFiniteLimits (externalTensorLeft k Y E) ∧
       PreservesFiniteColimits (externalTensorLeft k Y E) := by
   apply ((externalTensorLeft k Y E).exact_tfae.out 2 4).1
@@ -280,7 +280,7 @@ theorem externalTensorLeft_exact (E : X.Sheaf Mod) :
   rintro ⟨x, y⟩
   let L := externalTensorLeft k Y E
   have : L.Additive := externalTensorLeft_additive k E
-  let A := TopCat.Sheaf.forget Mod (TopCat.of (X × Y)) ⋙
+  let A := TopologicalSheaf.forget Mod (TopCat.of (X × Y)) ⋙
     TopCat.Presheaf.stalkFunctor Mod (X := TopCat.of (X × Y)) (x, y)
   classical
   let adj := stalkSkyscraperSheafAdjunction (C := Mod) (X := TopCat.of (X × Y)) (x, y)
@@ -288,32 +288,32 @@ theorem externalTensorLeft_exact (E : X.Sheaf Mod) :
   have : PreservesLimits sky := adj.rightAdjoint_preservesLimits
   have : sky.Additive := Functor.additive_of_preserves_binary_products sky
   have : A.Additive := adj.left_adjoint_additive
-  let B := TopCat.Sheaf.forget Mod Y ⋙ TopCat.Presheaf.stalkFunctor Mod y
+  let B := TopologicalSheaf.forget Mod Y ⋙ TopCat.Presheaf.stalkFunctor Mod y
   let T := tensorLeft (E.presheaf.stalk x)
   have h : (S.map (B ⋙ T)).Exact := hS.map (B ⋙ T)
   change (S.map (L ⋙ A)).Exact
   exact (ShortComplex.exact_iff_of_iso
     (S.mapNatIso (externalTensorLeftStalkIso k E x y))).2 h
 
-instance externalTensorLeft_preservesFiniteLimits (E : X.Sheaf Mod) :
-    @PreservesFiniteLimits _ _ (no_index ((TopCat.of (X × Y)).Sheaf Mod)) _
+instance externalTensorLeft_preservesFiniteLimits (E : TopologicalSheaf Mod X) :
+    @PreservesFiniteLimits _ _ (no_index (TopologicalSheaf Mod (TopCat.of (X × Y)))) _
       (externalTensorLeft k Y E) := (externalTensorLeft_exact k E).1
 
-instance externalTensorLeft_preservesFiniteColimits (E : X.Sheaf Mod) :
-    @PreservesFiniteColimits _ _ (no_index ((TopCat.of (X × Y)).Sheaf Mod)) _
+instance externalTensorLeft_preservesFiniteColimits (E : TopologicalSheaf Mod X) :
+    @PreservesFiniteColimits _ _ (no_index (TopologicalSheaf Mod (TopCat.of (X × Y)))) _
       (externalTensorLeft k Y E) := (externalTensorLeft_exact k E).2
 
-variable [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory ((TopCat.of (X × Y)).Sheaf (ModuleCat.{0} k))]
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (X × Y)))]
 
 /-- External product with a fixed sheaf in degree zero on the bounded-below derived category.
 The exact-functor comparison computes it by termwise external product. -/
-abbrev externalTensorLeftPlus (E : X.Sheaf Mod) :
-    DerivedCategory.Plus (Y.Sheaf Mod) ⥤ DerivedCategory.Plus ((TopCat.of (X × Y)).Sheaf Mod) :=
+abbrev externalTensorLeftPlus (E : TopologicalSheaf Mod X) :
+    DerivedCategory.Plus (TopologicalSheaf Mod Y) ⥤ DerivedCategory.Plus (TopologicalSheaf Mod (TopCat.of (X × Y))) :=
   (externalTensorLeft k Y E).rightDerivedFunctorPlus
 
 /-- The bounded-below derived external product map induced by a map in the first factor. -/
-def externalTensorLeftPlusMap {E E' : X.Sheaf Mod} (f : E ⟶ E') :
+def externalTensorLeftPlusMap {E E' : TopologicalSheaf Mod X} (f : E ⟶ E') :
     externalTensorLeftPlus k (Y := Y) E ⟶ externalTensorLeftPlus k (Y := Y) E' :=
   (externalTensorLeftMap k Y f).rightDerivedFunctorPlus
 
