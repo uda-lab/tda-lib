@@ -102,6 +102,7 @@ import TDA.Reeb.RealizationUniverse
 import TDA.Reeb.ConstructibleHeight
 import TDA.Reeb.ConstructibleHeightDistance
 import TDA.Reeb.Complexity.Cells
+import TDA.Reeb.Complexity.ShiftTable
 import TDA.Reeb.Complexity.Reach
 import TDA.Reeb.Complexity.WireFraction
 import TDA.Reeb.Complexity.WireDiagram
