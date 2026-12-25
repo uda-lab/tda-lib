@@ -714,6 +714,8 @@ enumerate the one- and two-dimensional faces, with forward equations `edgeEquiv_
 ### Port complex edge stars
 
 For `P : Ports r c`, `TDA.Simplicial.Patch.incident P e t` is `edge P e ⊆ tri P t`.
+`incidentDecidable P e` supplies its decidable incidence predicate by reducing to finite-set
+subset decidability.
 `portFace P j s h` is the triangle tag `.inl ⟨j, .inr (.inr (s, true, true, h))⟩`, the inner
 second-strip triangle at `h` of the list position `s` of column `j`. `edge_row`,
 `rowEdge_eq_pair` and `stripEdge_inner_eq_rowEdge` show that the row edge label `(i, h)`, the
@@ -741,6 +743,17 @@ alone.
 `adjacent P j x y` holds for distinct `x y : PatchTri P j` that both contain one edge
 `e : LocalEdge P j`. `connected P j x y` gives `Relation.ReflTransGen (adjacent P j) x y` for
 any two triangles of column `j`, including columns with no ports.
+
+### Port boundary coordinates
+
+Over `F = ZMod 2`, `δ P x e` sums the coefficients of triangles incident to edge `e`.
+`boundaryMatrix_entry_eq_incident` gives each binary boundary-matrix entry, and
+`boundaryMatrix_mulVec_eq_delta` identifies the matrix action after `edgeEquiv` and `triEquiv`
+reindexing. `fill P v` extends column values across their patch triangles and vanishes on the
+padding triangle; `loop P b` places each row value on its three row edges. `fillLinear` is the
+linear filling map, and `fillLinear_apply`, `fill_injective` and `loop_injective` specify its
+action and the injectivity of both maps. `boundary_fill` computes the filling boundary as
+`loop P (mat P *ᵥ v)`, while `supported_iff` characterizes exactly the boundaries of fillings.
 
 ## Interval supports, presentations and rank-exact lifting
 
@@ -3141,6 +3154,34 @@ staircases, and both are empty in the staircase index when `n = 0`.
 The fixtures in `TDA.Persistence.InterleavingComplexity.SlotsExamples` check every birth
 coordinate and both directed costs for `n = 1` with both bits set and for `n = 2` with only
 `banF 1 0` and `banG 1 0` set, and the case `n = 0`.
+
+### Finite staircase-family presentations
+
+Import `TDA.Persistence.InterleavingComplexity.Staircase`. For `L : Family n s`,
+`presentation L` has `n * s` generator occurrences, one for each pair `(i,t)`, and
+`n * (s * s)` relation occurrences, one for each ordered pair `(i,t,u)` within a summand.
+`idxEquiv` and `ridxEquiv` are the row-major equivalences, and `idx` and `ridx` apply them to
+these tuples with zero-based indices. A generator has grade
+`realBirth L i t`; the row `(i,t,u)` has grade the coordinatewise maximum of the two endpoint
+births and coefficient row `e(i,t) + e(i,u)` over `F₂`. Repeated births keep distinct generator
+indices, diagonal rows are zero, and no row joins different summands.
+
+`idx_value` and `ridx_value` give the flattened positions. `presentation_generatorGrade_apply`
+and `presentation_relationGrade_apply` specify the raw grades;
+`gen_presentation_idx` and `rel_presentation_ridx` give their real-valued forms.
+`presentation_coefficients_apply` and `D_presentation_apply` specify each relation row, and
+`sumSlots_apply` specifies the summand indicator matrix.
+
+`sumSlots L` records the coefficient sum of each summand. `sumSlots_mul_D` shows it annihilates
+the relation matrix. For a generator column live at `p`, `live_kernel` says that it is a
+boundary exactly when every summand's slot sum is zero. `cls_eq_iff_sumSlots_eq` says two live
+columns define the same class exactly when their slot sums agree. This presentation is an
+independent construction and makes no paper-equivalence claim.
+
+The fixtures in `TDA.Persistence.InterleavingComplexity.StaircaseExamples` check the births
+`(0,1)` and `(1,0)` before and at their join, a repeated grade, separation between summands,
+the ordered rows `00, 11, 11, 00`, diagonal rows, `n = 0`, `s = 0`, and the final row-major
+generator and relation indices for `n = 2`, `s = 2`.
 
 ### Finite presentations of categorical colimits
 

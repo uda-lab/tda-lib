@@ -77,6 +77,17 @@ cross-version compatibility promise.
   faces; `mem_iff_of_card_eq_two` and `mem_iff_of_card_eq_three` classify edges and triangles,
   and `rowEdge_subset_tri` places each row edge in the inner second-strip triangle of a port.
 
+- Binary boundary coordinates on patch labels, in `TDA.Simplicial.Patch.Boundary`:
+  `incidentDecidable` supplies finite-set decidability for edge incidence, and `δ` sums
+  incident triangle coefficients over `ZMod 2`; `boundaryMatrix_entry_eq_incident` and
+  `boundaryMatrix_mulVec_eq_delta` specify the binary matrix entries and its action after
+  `edgeEquiv`/`triEquiv` reindexing. `fill` and `loop` extend column values to patch triangles
+  and row values to the three row edges, with `fillLinear` the linear filling map.
+  `fillLinear_apply`, `fill_injective` and `loop_injective` specify its action and injectivity.
+  `boundary_fill` computes the boundary as `loop (mat P *ᵥ v)`, and `supported_iff` characterizes
+  exactly those row-loop boundaries. `BoundaryExamples` checks duplicate ports, cyclic position
+  `2`, pad support, empty columns, the padding-only patch and the concrete face counts.
+
 - `TDA.Persistence.InterleavingComplexity.Mask` and `InverseOK` encode two-sided zero-pattern
   inverse problems over `F = ZMod 2`. `dim`, executable `corner`, and `corner_iff` embed partial
   binary dot-product tests and characterize feasibility. `CornerExamples` checks zero-size,
@@ -89,6 +100,19 @@ cross-version compatibility promise.
   `reverse_cost` prove that `directedFiniteUpsetCost` is `3` when `banF j i`, respectively
   `banG i j`, holds and `1` otherwise. `SlotsExamples` checks the birth coordinates and both
   directed costs for `n = 1` with both bits set and for a non-symmetric mask with `n = 2`.
+
+- Finite presentations of staircase families: `TDA.Persistence.InterleavingComplexity.Staircase`
+  constructs an independent validated presentation with one generator per birth slot and one
+  relation for each ordered within-summand slot pair. The equivalences `idxEquiv` and `ridxEquiv`
+  and their zero-based applications `idx` and `ridx` retain repeated births as distinct
+  occurrences; `sumSlots` records one coefficient sum per summand. `sumSlots_mul_D`, `live_kernel`
+  and `cls_eq_iff_sumSlots_eq` characterize live boundaries and classes by these sums.
+  `idx_value`, `ridx_value`, `presentation_generatorGrade_apply`,
+  `presentation_relationGrade_apply`, `presentation_coefficients_apply`, `gen_presentation_idx`,
+  `rel_presentation_ridx`, `D_presentation_apply` and `sumSlots_apply` specify the flattened
+  grades and coefficient rows. This is an independent construction with no paper-equivalence
+  claim. `StaircaseExamples` checks births at both sides of a join, repeated grades, summand
+  separation, ordered rows `00, 11, 11, 00`, diagonal rows, zero sizes and final indices.
 
 - Unit-edge subdivision with independent collars: `TDA.Simplicial.Localization.mesh` subdivides a
   `Plan` (a complex of dimension at most two with positive edge weights and a positive collar
