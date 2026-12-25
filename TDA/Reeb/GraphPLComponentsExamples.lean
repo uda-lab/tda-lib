@@ -261,7 +261,7 @@ section Horizontal
 theorem plHeight_hconst (p : Realization edgeGraph) : plHeight edgeGraph hconst p = 1 := by
   induction p using ind edgeGraph with
   | vertex v => rfl
-  | edgePoint d t => exact dartHeight_of_eq hconst rfl t
+  | edgePoint d t => exact dartHeight_of_eq hconst (d := d) rfl t
 
 theorem horizontal_inside_mem (p : Realization edgeGraph) : plHeight edgeGraph hconst p ∈ ioo 0 2 := by
   rw [plHeight_hconst, mem_ioo]; norm_num
