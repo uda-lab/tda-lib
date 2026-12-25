@@ -19,6 +19,12 @@ cross-version compatibility promise.
   `finrank_prefixHomology_of_isColumnReduction` and
   `finrank_sublevelHomology_of_isColumnReduction` count their labels.
 
+- Natural finite-grid tables in `TDA.Reeb.Complexity.ShiftTable`. `Adequate` records the source
+  and shifted-level coverage, and `Table` stores component maps with inclusion naturality.
+  `applyAt` extends a table to arbitrary open intervals; `applyAt_natural` and `applyAt_view`
+  give its inclusion and cell equations. `tableEquiv` identifies such tables with natural
+  transformations to the smoothed component cosheaf, and `tableEquiv_app` gives the evaluation.
+
 - Live intervals of finite merge cosheaves in `TDA.Reeb.Complexity.MergeParts`.
   `Live` records intersection with the closed grid span, `le_iio_of_upper_eq` locates a finite
   upper-endpoint interval inside its lower ray, and `ray` identifies that ray's cosheaf fibre

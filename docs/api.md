@@ -7206,6 +7206,21 @@ inclusions. On rational grids,
 comparisons. `roundCell_spec` identifies its view with the envelope of the thickened
 source interval, including at radius zero.
 
+### Natural tables on finite grids
+
+In `TDA.Reeb.Complexity.ShiftTable`, `Adequate S T ε` requires the target grid `T` to contain
+the levels of `S` and the levels shifted by `±ε`. A `Table S T L N ε` assigns a map from the
+`L` components to the `N` components thickened by `ε` at each cell of `T`, and its `natural`
+field requires these maps to commute with every cell inclusion.
+
+`applyAt h a I` extends a table `a` to any open interval `I` by choosing a normal cell of `T`
+for the envelope of `I` and transporting the component classes across the equal-envelope
+intervals. `applyAt_natural` proves that these extended maps commute with every inclusion of
+open intervals, and `applyAt_view` identifies the extension on a target cell with its specified
+table entry. `tableEquiv h` identifies natural tables with natural transformations from the
+component cosheaf of `L` to the `ε`-smoothed component cosheaf of `N`; `tableEquiv_app` gives its
+pointwise evaluation formula.
+
 ### Common-grid wire for Reeb and merge problems
 
 Import `TDA.Reeb.Complexity.Wire`. An `IsoCode` holds a raw list of heights and two
