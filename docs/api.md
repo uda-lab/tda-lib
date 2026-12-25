@@ -12800,7 +12800,8 @@ proves infinite interleaving distance for the one-versus-two essential-count fix
 `TDA.Persistence.QTameZeroExamples.endpointDecoration_qTame_isometry` gives zero distance for
 `[0,1]` and `(0,1]`, while `endpointDecoration_no_zero_interleaving` proves there is no
 zero-interleaving. `TDA.Persistence.LeftBoundedQTameIsometryPublicImportExamples` applies the
-theorem from a client that imports only `TDA.Persistence`. The whole-line regression
+theorem from a client that imports only `TDA.Persistence.LeftBoundedQTameIsometry`. The
+whole-line regression
 `WholeLineObstructionExamples.canonical_zero_but_module_distance_top` is why the theorem
 requires left-boundedness.
 

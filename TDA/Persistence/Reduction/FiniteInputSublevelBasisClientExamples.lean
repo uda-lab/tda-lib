@@ -1,4 +1,3 @@
-import TDA.Persistence
 import TDA.Persistence.Reduction.FiniteInputExamples
 
 namespace TDA.Persistence.Reduction.FiniteInput

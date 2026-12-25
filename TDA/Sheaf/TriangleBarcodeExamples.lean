@@ -1,9 +1,7 @@
-import TDA.Sheaf
-import TDA.Reeb
+import TDA.Sheaf.BandIntervalMVDistance
+import TDA.Sheaf.ClosedPieceSections
 import TDA.Reeb.IntervalMayerVietorisDistanceExamples
 import TDA.Topology.RealizationExamples
-import Mathlib.CategoryTheory.Limits.Preserves.FunctorCategory
-import Mathlib.Analysis.Convex.PathConnected
 
 /-!
 # The barcode of the triangle boundary

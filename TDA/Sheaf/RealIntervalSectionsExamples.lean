@@ -1,4 +1,4 @@
-import TDA.Sheaf
+import TDA.Sheaf.RealIntervalSections
 import TDA.Sheaf.BandThickeningExamples
 import TDA.Sheaf.ClientExamples
 

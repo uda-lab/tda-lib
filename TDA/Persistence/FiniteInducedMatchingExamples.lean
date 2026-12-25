@@ -1,4 +1,8 @@
-import TDA.Persistence
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Combinatorics.Quiver.ReflQuiver
+import Mathlib.RingTheory.Flat.FaithfullyFlat.Algebra
+import Mathlib.RingTheory.Flat.TorsionFree
+import TDA.Persistence.FiniteInducedSpecialization
 
 /-! # image-induced matching consumers -/
 

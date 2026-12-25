@@ -1,4 +1,4 @@
-import TDA.Sheaf
+import TDA.Sheaf.BandIntervalMaps
 import TDA.Sheaf.RealIntervalSectionsExamples
 
 /-!

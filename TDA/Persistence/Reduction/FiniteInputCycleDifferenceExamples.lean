@@ -1,5 +1,6 @@
-import TDA.Persistence
+import TDA.Persistence.Reduction.FiniteInputCycleFillingCorrectness
 import TDA.Persistence.Reduction.FiniteInputExamples
+import TDA.Persistence.Reduction.FiniteInputVertexMapChains
 
 /-! Fill differences of representatives of one class and reject differences across classes. -/
 
