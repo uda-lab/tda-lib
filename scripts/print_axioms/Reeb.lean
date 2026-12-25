@@ -4415,3 +4415,8 @@ import TDA
 #print axioms TDA.Reeb.Complexity.applyAt_view
 #print axioms TDA.Reeb.Complexity.tableEquiv
 #print axioms TDA.Reeb.Complexity.tableEquiv_app
+
+-- Round-trip tests on a second finite grid.
+#print axioms TDA.Reeb.Complexity.Round
+#print axioms TDA.Reeb.Complexity.tables_iff
+#print axioms TDA.Reeb.Complexity.round_iff_selectedRunTokens

@@ -7210,6 +7210,12 @@ table entry. `tableEquiv h` identifies natural tables with natural transformatio
 component cosheaf of `L` to the `ε`-smoothed component cosheaf of `N`; `tableEquiv_app` gives its
 pointwise evaluation formula.
 
+In `TDA.Reeb.Complexity.RoundTrip`, `Round h U a b` requires the composites of two natural
+tables to agree with the double-thickening maps at every cell of `U`. `tables_iff` characterizes
+specified-radius interleavings by such table pairs in both directions. For tables represented by
+token selectors, `round_iff_selectedRunTokens` tests the composite by equality of its final
+component class with the starting token's class in the final cell.
+
 ### Common-grid wire for Reeb and merge problems
 
 Import `TDA.Reeb.Complexity.Wire`. An `IsoCode` holds a raw list of heights and two
