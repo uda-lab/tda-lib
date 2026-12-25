@@ -1813,6 +1813,22 @@ exactly once in all three positions. `perfect_iff q T` identifies this condition
 and single-triple `q=1` cases, two identical occurrences with distinct selector rows and
 residual weight eight when both are selected, and a non-covering `q=2` instance.
 
+### Explicit equation and cycle wires
+
+`TDA.Simplicial.Localization.EquationWire` stores a row count, column occurrence lists, target
+bits and a residual threshold. `equationValid` checks the target length and each occurrence's
+row bound; `decodePorts` preserves occurrences in `Patch.Ports`, and `decodeTarget` maps the
+bits to `ZMod 2`. `equationYes` applies `residualLE` to those decoded values. `CycleWire` stores
+explicit face records, edge bits and a support threshold. `cycleValid` checks sorted distinct
+faces, closure, edge-bit count and even selected-edge incidence at each vertex. `cycleYes`
+asks for a homologous cycle within the stored unit-support threshold. `emitUnit` serializes
+the subdivision and lifted reference cycle in the base simplex stream’s encounter order. Malformed equation wires
+produce `([[]], [], 0)`. For a valid input, `emitUnit_decode` proves validity of the output,
+gives its tripled threshold, and identifies its unit-weight attainability at every replacement
+threshold with `unitLE`. `emitUnit_iff` identifies membership in `equationYes` with membership
+of the emitted instance in `cycleYes`. The fixtures in
+`TDA.Simplicial.Localization.WireExamples` exercise emitted edge bits and rejected records.
+
 ### Finite graph complexes and edge-weight filtrations
 
 For a finite simple graph `G` on a linearly ordered vertex type,

@@ -13,6 +13,14 @@ cross-version compatibility promise.
   by a perfect matching, and `strict_no` rules out threshold `3*q+2` when no matching exists.
   `ExactSourceExamples` checks empty, single, repeated and non-covering occurrence inputs.
 
+- Equation and cycle wires in `TDA.Simplicial.Localization.Wire`. `equationValid`,
+  `decodePorts` and `decodeTarget` validate and decode sources. `equationYes` expresses
+  residual feasibility. `emitUnit` serializes the subdivided complex and its lifted cycle.
+  `cycleValid` checks the face records and selected-edge parity, and `cycleYes` expresses
+  unit-weight attainability. `emitUnit_decode` establishes output validity, threshold scaling
+  and exact cost correspondence at every replacement threshold. `emitUnit_iff` identifies
+  the source and emitted YES predicates.
+
 - Homology bases from simplicial column reductions in
   `TDA.Persistence.Reduction.SimplicialReductionBasis`. `AliveFaceIndex` labels the live
   pairs and essential births. `reductionCycleVector`, `prefixReductionCycle` and
