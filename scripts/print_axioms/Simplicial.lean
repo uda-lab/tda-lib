@@ -1065,3 +1065,15 @@ import TDA
 #print axioms TDA.Simplicial.Localization.Perfect
 #print axioms TDA.Simplicial.Localization.perfect_iff
 #print axioms TDA.Simplicial.Localization.strict_no
+-- Explicit equation and cycle wires.
+#print axioms TDA.Simplicial.Localization.EquationWire
+#print axioms TDA.Simplicial.Localization.CycleWire
+#print axioms TDA.Simplicial.Localization.equationValid
+#print axioms TDA.Simplicial.Localization.decodePorts
+#print axioms TDA.Simplicial.Localization.decodeTarget
+#print axioms TDA.Simplicial.Localization.equationYes
+#print axioms TDA.Simplicial.Localization.emitUnit
+#print axioms TDA.Simplicial.Localization.cycleValid
+#print axioms TDA.Simplicial.Localization.cycleYes
+#print axioms TDA.Simplicial.Localization.emitUnit_decode
+#print axioms TDA.Simplicial.Localization.emitUnit_iff

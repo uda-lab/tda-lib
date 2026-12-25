@@ -40,3 +40,4 @@ import TDA.Simplicial.Localization.RoundingKiteExamples
 import TDA.Simplicial.Localization.WeightedExamples
 import TDA.Simplicial.Localization.TransferExamples
 import TDA.Simplicial.Localization.ExactSourceExamples
+import TDA.Simplicial.Localization.WireExamples

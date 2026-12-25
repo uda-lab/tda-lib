@@ -1813,6 +1813,22 @@ exactly once in all three positions. `perfect_iff q T` identifies this condition
 and single-triple `q=1` cases, two identical occurrences with distinct selector rows and
 residual weight eight when both are selected, and a non-covering `q=2` instance.
 
+### Explicit equation and cycle wires
+
+`TDA.Simplicial.Localization.EquationWire` stores a row count, column occurrence lists, target
+bits and a residual threshold. `equationValid` checks the target length and each occurrence's
+row bound; `decodePorts` preserves occurrences in `Patch.Ports`, and `decodeTarget` maps the
+bits to `ZMod 2`. `equationYes` applies `residualLE` to those decoded values. `CycleWire` stores
+explicit face records, edge bits and a support threshold. `cycleValid` checks sorted distinct
+faces, closure, edge-bit count and even selected-edge incidence at each vertex. `cycleYes`
+asks for a homologous cycle within the stored unit-support threshold. `emitUnit` serializes
+the subdivision and lifted reference cycle in the base simplex stream’s encounter order. Malformed equation wires
+produce `([[]], [], 0)`. For a valid input, `emitUnit_decode` proves validity of the output,
+gives its tripled threshold, and identifies its unit-weight attainability at every replacement
+threshold with `unitLE`. `emitUnit_iff` identifies membership in `equationYes` with membership
+of the emitted instance in `cycleYes`. The fixtures in
+`TDA.Simplicial.Localization.WireExamples` exercise emitted edge bits and rejected records.
+
 ### Finite graph complexes and edge-weight filtrations
 
 For a finite simple graph `G` on a linearly ordered vertex type,
@@ -5206,6 +5222,23 @@ The occurrence indices are `singleOcc`, `repeatedOcc0`, `repeatedOcc1` and `twoO
 `repeatedPort_no_start` rules out a single-phase start for those repeated entries, and
 `positiveRowsZeroColumns_no_row_hits` verifies that each row edge is unfilled when there are no
 columns.
+
+`TDA.Persistence.Morse.Optimal.Reverse` (imported by `TDA.Persistence`, same namespace)
+assigns each column-patch triangle to its vertex column or to the first endpoint of its edge
+column with `chargeVertex`; the padding triangle is outside the domain. For every acyclic
+matching `R` on `rooted (Patch.complex (ports G))`, `cover_of_matching` produces a vertex cover
+of `G` with cardinality at most the number of missed rooted triangles. The public fixtures in
+`ReverseExamples` check both endpoint-incidence hits in the middle column of a path, the three-hit
+count of each endpoint-incidence row of a path edge, the lower bound of two missed
+triangles for a 3-cycle, the empty graph and empty matching (including the sole padding
+triangle), and the first-endpoint charge for every edge-column triangle.
+The fixtures are `TDA.Persistence.Morse.Optimal.ReverseExamples.path_middle_incidence_hits`,
+`TDA.Persistence.Morse.Optimal.ReverseExamples.path_edge01_incidence_three_hits`,
+`TDA.Persistence.Morse.Optimal.ReverseExamples.path_empty_matching_has_cover`,
+`TDA.Persistence.Morse.Optimal.ReverseExamples.triangle_cycle_two_misses`,
+`TDA.Persistence.Morse.Optimal.ReverseExamples.emptyGraph_only_pad_triangle`,
+`TDA.Persistence.Morse.Optimal.ReverseExamples.emptyGraph_empty_matching_returns_empty_cover` and
+`TDA.Persistence.Morse.Optimal.ReverseExamples.edgeColumn_charge_first_endpoint`.
 
 ## Unit cancellation of filtered based complexes
 
