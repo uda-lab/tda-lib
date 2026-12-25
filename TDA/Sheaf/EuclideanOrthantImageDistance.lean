@@ -73,7 +73,7 @@ variable (n : ℕ) (k : Type) [Ring k] (r : ℝ≥0)
 
 /-- Fixed-radius source translations on orthant sheaves are equivalent, as an existence
 condition, to coordinate interleavings on their sections over strict orthants. -/
-theorem nonempty_sourceInterleaving_iff (F G : (orthantSpace n).Sheaf (ModuleCat.{0} k)) :
+theorem nonempty_sourceInterleaving_iff (F G : TopologicalSheaf (ModuleCat.{0} k) (orthantSpace n)) :
     Nonempty (SourceInterleaving r F G) ↔ Nonempty (CoordinateInterleaving r
       (((orthantBasis n).B _).obj F) (((orthantBasis n).B _).obj G)) := by
   constructor
@@ -102,7 +102,7 @@ private theorem split_eq_iff {C : Type*} [Category* C] {A B D : C} (i : A ≅ B)
   rw [← h, cancel_epi]
 
 set_option quotPrecheck false in
-local notation "C₀" => (orthantSpace n).Sheaf (ModuleCat.{0} k)
+local notation "C₀" => TopologicalSheaf (ModuleCat.{0} k) (orthantSpace n)
 
 /-- Band round trips through a comparison `e` correspond to source round trips. The band
 functor, the composition isomorphism and the augmentations enter as variables typed like their
@@ -154,9 +154,11 @@ private theorem exists_roundTrip_iff_abstract (r : ℝ≥0) (I : type_of% (inver
       (roundTrip_iff_abstract n k r I T₁ c α₁ α₂ hc e h b a _ _ rfl rfl).2 h₂⟩
   · rintro ⟨u, v, h₁, h₂⟩
     obtain ⟨a, ha⟩ : ∃ a, e.hom.app F ≫ I.map a = u :=
-      ⟨I.preimage (e.inv.app F ≫ u), by simp⟩
+      ⟨I.preimage (e.inv.app F ≫ u), by
+        rw [I.map_preimage (e.inv.app F ≫ u), Iso.hom_inv_id_app_assoc]⟩
     obtain ⟨b, hb⟩ : ∃ b, e.hom.app G ≫ I.map b = v :=
-      ⟨I.preimage (e.inv.app G ≫ v), by simp⟩
+      ⟨I.preimage (e.inv.app G ≫ v), by
+        rw [I.map_preimage (e.inv.app G ≫ v), Iso.hom_inv_id_app_assoc]⟩
     exact ⟨a, b, (roundTrip_iff_abstract n k r I T₁ c α₁ α₂ hc e h a b u v ha hb).1 h₁,
       (roundTrip_iff_abstract n k r I T₁ c α₁ α₂ hc e h b a v u hb ha).1 h₂⟩
 
@@ -173,7 +175,7 @@ private theorem nonempty_sourceInterleaving_iff_exists (r : ℝ≥0) (F G : C₀
 
 /-- A band witness is a pair of arrows satisfying its two equations. -/
 private theorem nonempty_witness_iff_exists (r : ℝ≥0)
-    (X Y : Plus ((space V).Sheaf (ModuleCat.{0} k))) :
+    (X Y : Plus (TopologicalSheaf (ModuleCat.{0} k) (space V))) :
     Nonempty (Witness k V r.coe_nonneg X Y) ↔
       ∃ (u : (T k V r).obj X ⟶ Y) (v : (T k V r).obj Y ⟶ X),
         (TComp k V r.coe_nonneg r.coe_nonneg).inv.app X ≫ (T k V r).map u ≫ v =
@@ -194,7 +196,7 @@ private theorem source_iff_band_of_comparison (r : ℝ≥0)
     (I : type_of% (inverseImage n k)) [I.Full] [I.Faithful]
     (e : I ⋙ T k V r ≅ sourceShift (ModuleCat.{0} k) r ⋙ I)
     (h : ∀ F, e.hom.app F ≫ I.map (sourceTransition r F) = (aug k V r.coe_nonneg).app (I.obj F))
-    (F G : (orthantSpace n).Sheaf (ModuleCat.{0} k)) :
+    (F G : TopologicalSheaf (ModuleCat.{0} k) (orthantSpace n)) :
     Nonempty (SourceInterleaving r F G) ↔
       Nonempty (Witness k V r.coe_nonneg (I.obj F) (I.obj G)) :=
   (nonempty_sourceInterleaving_iff_exists n k r F G).trans
@@ -225,7 +227,7 @@ private theorem source_iff_band_of_presentation
     (w : ∀ (M N : PMod) (r : ℝ≥0), Nonempty (SourceInterleaving r ((Q).obj M) ((Q).obj N)) ↔
       Nonempty (Witness k V r.coe_nonneg ((ofModule n k).obj M) ((ofModule n k).obj N)))
     {M N : PMod}
-    {X Y : Plus ((TopCat.of (Fin n → ℝ)).Sheaf (ModuleCat.{0} k))}
+    {X Y : Plus (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Fin n → ℝ)))}
     (a : (ofModule n k).obj M ≅ X) (b : (ofModule n k).obj N ≅ Y) (r : ℝ≥0) :
     Nonempty (SourceInterleaving r ((Q).obj M) ((Q).obj N)) ↔
       Nonempty (Witness k V r.coe_nonneg X Y) :=
@@ -240,7 +242,7 @@ private theorem band_iff_localized_of_comparison
     (w : ∀ (M N : PMod) (r : ℝ≥0), Nonempty (SourceInterleaving r ((Q).obj M) ((Q).obj N)) ↔
       Nonempty (Witness k V r.coe_nonneg ((ofModule n k).obj M) ((ofModule n k).obj N)))
     {M N : PMod}
-    {X Y : Plus ((TopCat.of (Fin n → ℝ)).Sheaf (ModuleCat.{0} k))}
+    {X Y : Plus (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Fin n → ℝ)))}
     (a : (ofModule n k).obj M ≅ X) (b : (ofModule n k).obj N ≅ Y) (r : ℝ≥0) :
     Nonempty (Witness k V r.coe_nonneg X Y) ↔
       Nonempty (CoordinateInterleaving r ((B).obj ((Q).obj M)) ((B).obj ((Q).obj N))) :=
@@ -251,7 +253,7 @@ private theorem raw_iff_band_of_unitIso
     (w : ∀ (M N : PMod) (r : ℝ≥0), Nonempty (SourceInterleaving r ((Q).obj M) ((Q).obj N)) ↔
       Nonempty (Witness k V r.coe_nonneg ((ofModule n k).obj M) ((ofModule n k).obj N)))
     {M N : PMod}
-    {X Y : Plus ((TopCat.of (Fin n → ℝ)).Sheaf (ModuleCat.{0} k))}
+    {X Y : Plus (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Fin n → ℝ)))}
     (a : (ofModule n k).obj M ≅ X) (b : (ofModule n k).obj N ≅ Y)
     [IsIso (((orthantBasis n).adjunction (ModuleCat.{0} k)).unit.app M)]
     [IsIso (((orthantBasis n).adjunction (ModuleCat.{0} k)).unit.app N)] (r : ℝ≥0) :
@@ -264,7 +266,7 @@ private theorem raw_iff_band_of_unitIso
 private theorem iInf_band_of_comparison
     (w : ∀ (M N : PMod) (r : ℝ≥0), Nonempty (SourceInterleaving r ((Q).obj M) ((Q).obj N)) ↔
       Nonempty (Witness k V r.coe_nonneg ((ofModule n k).obj M) ((ofModule n k).obj N)))
-    {M N : PMod} {X Y : Plus ((TopCat.of (Fin n → ℝ)).Sheaf (ModuleCat.{0} k))}
+    {M N : PMod} {X Y : Plus (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Fin n → ℝ)))}
     (a : (ofModule n k).obj M ≅ X) (b : (ofModule n k).obj N ≅ Y) :
     (⨅ (r : ℝ≥0) (_ : Nonempty (Witness k V r.coe_nonneg X Y)), (r : ℝ≥0∞)) =
       coordinateInterleavingDistance M N := by
@@ -304,7 +306,7 @@ private theorem source_iff_band_image (M N : PMod) (r : ℝ≥0) :
 /-- For objects with proper image presentations the admissible finite band radii are exactly
 the coordinate interleaving radii of their localized coordinate modules. Properness of the
 presentations defines the image class; the proof uses only the isomorphisms. -/
-theorem witness_iff_localized {M N : PMod} {X Y : Plus ((E).Sheaf (ModuleCat.{0} k))}
+theorem witness_iff_localized {M N : PMod} {X Y : Plus (TopologicalSheaf (ModuleCat.{0} k) (E))}
     (a : Presentation n k M X) (b : Presentation n k N Y) (r : ℝ≥0) :
     Nonempty (Witness k V r.coe_nonneg X Y) ↔
       Nonempty (CoordinateInterleaving r ((B).obj ((Q).obj M)) ((B).obj ((Q).obj N))) :=
@@ -314,7 +316,7 @@ theorem witness_iff_localized {M N : PMod} {X Y : Plus ((E).Sheaf (ModuleCat.{0}
 directly on those representatives. Properness of the presentations defines the image class;
 the proof uses only the isomorphisms. -/
 theorem coordinate_iff_witness_of_unitIso {M N : PMod}
-    {X Y : Plus ((E).Sheaf (ModuleCat.{0} k))}
+    {X Y : Plus (TopologicalSheaf (ModuleCat.{0} k) (E))}
     (a : Presentation n k M X) (b : Presentation n k N Y)
     [IsIso (((orthantBasis n).adjunction (ModuleCat.{0} k)).unit.app M)]
     [IsIso (((orthantBasis n).adjunction (ModuleCat.{0} k)).unit.app N)] (r : ℝ≥0) :
@@ -327,7 +329,7 @@ witnesses (no admissible finite radius) gives `⊤`, the value of `iInf` over an
 Properness of the presentations defines the image class; the proof uses only the
 isomorphisms. -/
 theorem iInf_witness_eq_coordinateInterleavingDistance {M N : PMod}
-    {X Y : Plus ((E).Sheaf (ModuleCat.{0} k))}
+    {X Y : Plus (TopologicalSheaf (ModuleCat.{0} k) (E))}
     (a : Presentation n k M X) (b : Presentation n k N Y) :
     (⨅ (r : ℝ≥0) (_ : Nonempty (Witness k V r.coe_nonneg X Y)), (r : ℝ≥0∞)) =
       coordinateInterleavingDistance M N :=
