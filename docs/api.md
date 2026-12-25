@@ -755,6 +755,17 @@ linear filling map, and `fillLinear_apply`, `fill_injective` and `loop_injective
 action and the injectivity of both maps. `boundary_fill` computes the filling boundary as
 `loop P (mat P *ᵥ v)`, while `supported_iff` characterizes exactly the boundaries of fillings.
 
+### Second homology and matrix rank of the port complex
+
+For `P : Ports r c`, with `F = ZMod 2`, `kernelHomology P` gives a linear equivalence from
+`LinearMap.ker (Matrix.toLin' (mat P))` to the actual degree-two `simplicialHomology (K P) F 2`.
+`beta2 P` is the finrank of that homology module. `rank_add_beta2` states
+`(mat P).rank + beta2 P = c`; `recover_rank` states the natural subtraction formula
+`c - beta2 P = (mat P).rank`.
+
+`RankExamples` applies these results to an empty input, a two-by-two identity, two empty
+columns, equal nonzero columns, a repeated row in one column and a three-port cyclic column.
+
 ### Explicit simplex stream
 
 `TDA.Simplicial.Patch.Sparse` stores a row count and `List (List (Fin r))`; repeated row
@@ -1761,6 +1772,31 @@ filling cost `3`. The corresponding fixture theorems are `noColumns_thresholds`,
 `oneIncidence_thresholds`, `repeatedIncidence_thresholds`, `emptyColumn_thresholds`,
 `zeroDimension_residual` and `zeroDimension_pad_filling_cost` in
 `TDA.Simplicial.InternalWeightedLocalizationFixtures`.
+
+### Exact support-threshold transfer
+
+`TDA.Simplicial.Localization.Transfer` builds `plan P` with base
+`Patch.complex P`, edge costs `weights P` and depth `3*r+1`. `unitLE P b k` records
+attainability of the lifted reference cycle on the unit-weight mesh at threshold `k`.
+`unit_iff` proves the exact characterization
+`unitLE P b k ↔ ∃ x, 3 * wt (b + Patch.mat P *ᵥ x) ≤ k`, including thresholds at and
+above the collar depth. `threshold_iff` transfers thresholds `3*k` to `residualLE P b k`.
+For positive `d`, `gap_iff` transfers the multiplicative inequality
+`∃ t, unitLE P b t ∧ d*t ≤ a*(3*k)` exactly to
+`∃ x, d*wt (b + Patch.mat P *ᵥ x) ≤ a*k`. `mesh_faces_card_le` bounds the number of
+stored faces by `2500 * (r+c+Patch.mass P+1)^3`, including empty and pad-only cases.
+`TDA.Simplicial.InternalTransferExamples.cyclic_successor_wraps` checks cyclic wraparound.
+`TDA.Simplicial.InternalTransferExamples.empty_system_unit_zero` and
+`TDA.Simplicial.InternalTransferExamples.one_occurrence_zero_class` check the empty system and
+a cancellable single occurrence.
+`TDA.Simplicial.InternalTransferExamples.unsupported_row_unit_minimum` and
+`TDA.Simplicial.InternalTransferExamples.repeated_occurrences_unit_minimum` check the
+unsupported and repeated rows at thresholds `2` and `3`.
+`TDA.Simplicial.InternalTransferExamples.equal_factor_endpoints` checks the `a=d=1` endpoints;
+`TDA.Simplicial.InternalTransferExamples.three_to_two_equality` checks equality for three
+unsupported rows; and
+`TDA.Simplicial.InternalTransferExamples.unsupported_mesh_faces_bound` checks the mesh face
+bound, including the pad.
 
 ### Finite graph complexes and edge-weight filtrations
 
@@ -3220,6 +3256,21 @@ The fixtures in `TDA.Persistence.InterleavingComplexity.StaircaseExamples` check
 the ordered rows `00, 11, 11, 00`, diagonal rows, `n = 0`, `s = 0`, and the final row-major
 generator and relation indices for `n = 2`, `s = 2`.
 
+### Masked inverses from staircase interleavings
+
+Import `TDA.Persistence.InterleavingComplexity.Compress`. For `L N : Family n s`,
+`allowed ε L N a` says that if the entry `a j i` is nonzero, then for every source slot `t`
+in summand `i` there is a target slot `u` in summand `j` whose birth in `N` is at most the
+`ε`-translated birth in `L`. `MatrixPair ε L N` asks for matrices satisfying this mask in both
+directions and inverse equations in both orders. `compress` proves that an
+`ε`-interleaving of the validated presentations yields such a pair whenever `0 < s`, including
+families with repeated births and empty summand sets.
+
+The fixtures in `TDA.Persistence.InterleavingComplexity.CompressExamples` construct a
+zero-shift interleaving whose block lifts project to the non-permutation binary shear, test a
+missing-target-slot constraint, and exercise one-slot and zero-summand families. This is an
+independent construction and makes no paper-equivalence claim.
+
 ### Finite presentations of categorical colimits
 
 `GradedFree.FinitelyPresented` remains the existence of a finite graded-free
@@ -4167,6 +4218,31 @@ and `IsColumnReduction.degreeRestricted_isEssential_iff` preserve every pivot op
 essential index. A degree-`p + 1` column restricts to the degree-`p` reduced component and the
 degree-`p + 1` change component. A degree-zero reduced column of the restricted matrix is zero.
 
+`TDA.Persistence.Reduction.SimplicialReductionBasis` gives bases of actual simplicial homology
+over a field from a supplied column reduction. In degree `p`, `AliveFaceIndex` labels a prefix
+of length `t` by pairs with `birth index < t ≤ death index` and by essential faces with
+`birth index < t`. The full prefix and every larger prefix have only the essential labels.
+At a closed grade cut `a`, the prefix of length `e.sublevelCount a` includes the whole tied
+block. The endpoints there are `birth grade ≤ a < death grade` for pairs and
+`birth grade ≤ a` for essential faces.
+
+`reductionCycleVector` uses the degree components of the supplied reduction. A pair uses the
+degree-`p` component of its reduced death column with its original signed pivot coefficient.
+An essential face uses the degree-`p` component of its change column.
+`prefixReductionCycle` reads the corresponding simplicial cycle, and
+`prefixReductionCycle_coordinates` recovers its all-face coordinates. `prefixReductionClass`
+takes the homology class of that cycle. `sublevelReductionClass` carries the prefix class to
+the equal closed grade sublevel.
+
+`exists_prefixHomologyBasis_of_isColumnReduction` and
+`exists_sublevelHomologyBasis_of_isColumnReduction` give bases with exactly these class
+families as their basis functions. `finrank_prefixHomology_of_isColumnReduction` and
+`finrank_sublevelHomology_of_isColumnReduction` compute the corresponding dimensions as
+the cardinalities of the label types. For the library reduction over `ZMod 2`, the
+classes agree with the computed `FiniteInput.sublevelBasis` after matching the record
+births with the face labels. The filled-triangle examples check that comparison in
+degrees zero and one.
+
 `TDA.Persistence.Reduction.facePivotBarcode` and `facePrefixModule` take a linear order on the
 vertex type (the face boundary matrix has the signs of the ordered chain complex), a field in
 the same universe, and a `CompatibleOrder`. The barcode also requires `[DecidableEq k]`,
@@ -5093,6 +5169,28 @@ triangle counts for each of the three boundary sides. Its fixtures are `empty_gr
 `single_edge_left_incidence_edge_hit`, `single_edge_right_vertex_hits`,
 `single_edge_right_other_vertex`, `single_edge_right_incidence_edge_hit`,
 `single_edge_vertex_row_edge_hit` and `triangle_graph_shape`.
+
+`TDA.Persistence.Morse.Optimal.Propagation` (imported by `TDA.Persistence`) defines
+`Spread P j a`, a natural depth on the tagged triangles of column `j` with depth zero exactly at
+`a`, and a private edge to a lower-depth triangle for every other triangle. `spread_exists`
+proves a spread exists from the connectedness of each column patch. `peel_of_phases` builds a
+`Peel (Patch.complex P)` from phase labels, one first triangle per column and a set of skipped
+columns, assuming each non-skipped first triangle has an incident row edge whose other triangle
+hits lie in lower phases. Its chosen-edge predicate has no unchosen triangles except those first
+triangles in the skip set; equivalently, a triangle is unchosen exactly when it is a designated
+first triangle in `skip`. `PropagationExamples` (imported by `TDA.Persistence.Examples`) applies
+the theorem to an empty column, one and repeated row entries, two one-entry columns, and both
+zero-column pad-only cases. Its named patch data are `emptyColumn`, `singlePort`, `repeatedPort`,
+`twoSingleColumns`, `zeroByZero` and `positiveRowsZeroColumns`, with first triangles
+`emptyFirst`, `singleFirst`, `repeatedFirst`, `twoFirst`, `noFirst` and `noFirstPositiveRows`.
+The occurrence indices are `singleOcc`, `repeatedOcc0`, `repeatedOcc1` and `twoOcc`.
+`emptyColumn_peel`, `singlePort_peel`, `repeatedPort_peel`, `twoColumns_peel`,
+`zeroByZero_pad_peel` and `positiveRowsZeroColumns_pad_peel` check triangle counts `7`, `20`,
+`33`, `39` and `1`. `singlePort_row_hits` gives one row-edge hit, while
+`repeatedPort_row_faces` and `twoColumns_row_hits` exhibit the two distinct hits,
+`repeatedPort_no_start` rules out a single-phase start for those repeated entries, and
+`positiveRowsZeroColumns_no_row_hits` verifies that each row edge is unfilled when there are no
+columns.
 
 ## Unit cancellation of filtered based complexes
 
@@ -8511,6 +8609,13 @@ modules below use `u = 0`. Each derived category structure is an instance argume
   (`pullback_preservesFiniteLimits`, `pullback_additive`); its comparison maps are invertible
   (`isIso_rightDerivedFunctorPlusUnit_of_exact`, `isIso_rightDerivedFunctorPlusUnith_of_exact`).
   `pushforwardPlus k f` is the derived direct image `Rf_*`.
+- `pullbackPlusCongrIso k e` is the natural isomorphism of derived inverse-image functors
+  induced by an equality `e : f = g` of continuous maps. It specializes `congrIsoOfEq F e`,
+  the transport between objects of a category indexed by equal indices. The reflexivity law
+  is `congrIsoOfEq_refl`, and `congrIsoOfEq_hom` and `congrIsoOfEq_inv` identify the forward
+  and inverse morphisms with the equality morphisms of the indexed objects.
+  `congrIsoOfEq₂` transports a family in two indices, with forward morphism given by
+  `congrIsoOfEq₂_hom`.
 - `pushforwardPlusComp k f g : R(f ≫ g)_* ⟶ Rf_* ⋙ Rg_*` is invertible
   (`isIso_pushforwardPlusComp`, `pushforwardPlusCompIso`), and `pullbackPlusCompIso k f g :
   g⁻¹ ⋙ f⁻¹ ≅ (f ≫ g)⁻¹` comes from the underived `pullbackCompIso`. Both are associative

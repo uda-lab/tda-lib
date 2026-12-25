@@ -161,7 +161,7 @@ private theorem splitBirth (r : ℝ≥0) (a : Plane) :
 
 private def reassocBirth {u v : Plane} (h : u = v) :
     derivedOpenBirth k u ≅ derivedOpenBirth k v :=
-  eqToIso (congrArg (derivedOpenBirth k) h)
+  congrIsoOfEq (derivedOpenBirth k) h
 
 private theorem shift_assoc (r s : ℝ≥0) (a : Plane) :
     shift s (shift r a) = shift (r + s) a := funext fun i => add_assoc (a i) (r : ℝ) (s : ℝ)
@@ -431,8 +431,9 @@ theorem boxBirthIso_comp (r s : ℝ≥0) (a : Plane) :
         eqToHom (congrArg (derivedOpenBirth k) (show
           (fun i => (a i + (r : ℝ)) + (s : ℝ)) = (fun i => a i + (r + s : ℝ≥0)) from
           funext fun i => add_assoc (a i) (r : ℝ) (s : ℝ))) =
-      (iteratedCornerBirthIso k r s a).hom :=
-  pasteSequential (sequential_factor k r s a) (iterated_graph k r s a)
-    (graph_composite k r s a) (iterated_graphEval k r s a)
+      (iteratedCornerBirthIso k r s a).hom := by
+  simpa only [reassocBirth, congrIsoOfEq_hom] using
+    pasteSequential (sequential_factor k r s a) (iterated_graph k r s a)
+      (graph_composite k r s a) (iterated_graphEval k r s a)
 
 end TDA.Sheaf.OrthantBirthFixture

@@ -482,6 +482,22 @@ private theorem IntervalModel.iteratedMap_ne_zero (A B : IntervalModel) {r : ℝ
   apply h
   rw [Functor.map_comp, hz, comp_zero]
 
+private theorem IntervalModel.iteratedMap_sections_eq_zero_iff (A B : IntervalModel) {r : ℝ}
+    (hr : 0 ≤ r) (hA : A.endpoints.hasDegreeOneOutput = false) {d : ℤ}
+    {f : (T k r).obj ((T k r).obj ((Single d).obj ISh[A])) ⟶ (Single d).obj ISh[B]}
+    {U : Opens realLine} (hU : (U : Set ℝ).OrdConnected)
+    (hwin : U ≤ (A.endpoints.convolved (r + r) (add_nonneg hr hr)).openWindow)
+    {x : ℝ} (hxU : x ∈ U)
+    (hx : x ∈ (A.endpoints.convolved (r + r) (add_nonneg hr hr)).support ∩ B.endpoints.support) :
+    (H[d] ⋙ sections k U).map f = 0 ↔ H[d].map f = 0 := by
+  constructor
+  · intro hmap
+    by_contra hm
+    have hn : f ≠ 0 := fun h => hm (h.symm ▸ H[d].map_zero _ _)
+    exact A.iteratedMap_ne_zero B hr hA hn hU hwin hxU hx hmap
+  · intro h
+    exact (congrArg (sections k U).map h).trans ((sections k U).map_zero _ _)
+
 omit [HasDerivedCategory Sh] [∀ r : ℝ, HasDerivedCategory ((D r).Sheaf (ModuleCat k))]
   [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
   [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat k))]
@@ -589,15 +605,8 @@ private theorem IntervalModel.scalar_product_sum_eq_zero_iff
   let m := ∑ j, c j
   have hread' : read m v = 0 ↔ Q.map m = 0 :=
     eval_eq_zero_iff iso η (Q.map m) v hvdim hv
-  have hcoh : Q.map m = 0 ↔ H[d].map m = 0 := by
-    constructor
-    · intro hmap
-      by_contra hm
-      have hn : m ≠ 0 := fun h => hm (h.symm ▸ H[d].map_zero _ _)
-      exact A.iteratedMap_ne_zero C hr hA hn hU inf_le_left hxU hx hmap
-    · intro h
-      change (sections k U).map (H[d].map m) = 0
-      rw [h, (sections k U).map_zero]
+  have hcoh : Q.map m = 0 ↔ H[d].map m = 0 :=
+    A.iteratedMap_sections_eq_zero_iff C hr hA (f := m) hU inf_le_left hxU hx
   have hs : (∑ j, b j * a j) = 0 ↔ read m v = 0 := by
     rw [hsum]
     exact ⟨fun h => h.symm ▸ zero_smul k w,

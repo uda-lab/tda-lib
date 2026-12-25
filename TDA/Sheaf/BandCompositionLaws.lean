@@ -93,7 +93,7 @@ lemma TCompCounit_eq (a b : ℝ) (M : DerivedCategory.Plus (realLine.Sheaf (Modu
         (pullbackPlus k (pr₁₂ a b)).map ((derivedCounit k (q a)).app ((pullbackPlus k (p a)).obj M)) ≫
         (pullbackPlusCompIso k (pr₁₂ a b) (p a)).hom.app M := by
   have e₁ : TCompCounit k a b M =
-      (eqToHom (congrArg (pullbackPlus k) (pr₁₂_q a b).symm)).app ((T k a).obj M) ≫
+      (pullbackPlusCongrIso k (pr₁₂_q a b).symm).hom.app ((T k a).obj M) ≫
         (pullbackPlusCompIso k (pr₁₂ a b) (q a)).inv.app ((T k a).obj M) ≫
         (pullbackPlus k (pr₁₂ a b)).map ((derivedCounit k (q a)).app ((pullbackPlus k (p a)).obj M)) ≫
         (pullbackPlusCompIso k (pr₁₂ a b) (p a)).hom.app M := by
@@ -360,18 +360,18 @@ lemma eqToHom_TCompRestr_zero_add (b : ℝ) :
 
 /-- `TComp` followed by the identification `T k (a + b) = T k c` along `a + b = c`. -/
 def TCompOfEq {a b c : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (h : a + b = c) : T k a ⋙ T k b ≅ T k c :=
-  TComp k ha hb ≪≫ eqToIso (congrArg (T k) h)
+  TComp k ha hb ≪≫ congrIsoOfEq (T k) h
 
 /-- `TCompOfEq` along `rfl` is `TComp`. -/
 @[simp]
 lemma TCompOfEq_rfl {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
     TCompOfEq k ha hb (rfl : a + b = a + b) = TComp k ha hb := by
-  rw [TCompOfEq, eqToIso_refl, Iso.trans_refl]
+  rw [TCompOfEq, congrIsoOfEq_refl, Iso.trans_refl]
 
 /-- The underlying morphism of `TCompOfEq`. -/
 lemma TCompOfEq_hom {a b c : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (h : a + b = c) :
-    (TCompOfEq k ha hb h).hom = (TComp k ha hb).hom ≫ eqToHom (congrArg (T k) h) :=
-  rfl
+    (TCompOfEq k ha hb h).hom = (TComp k ha hb).hom ≫ eqToHom (congrArg (T k) h) := by
+  simp only [TCompOfEq, Iso.trans_hom, congrIsoOfEq_hom]
 
 section bounded
 

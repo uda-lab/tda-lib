@@ -1017,6 +1017,20 @@ import TDA
 #print axioms TDA.Simplicial.InternalWeightedLocalizationFixtures.zeroDimension_residual
 #print axioms TDA.Simplicial.InternalWeightedLocalizationFixtures.zeroDimension_pad_filling_cost
 
+-- Exact support-threshold transfer and multiplicative gaps.
+#print axioms TDA.Simplicial.Localization.unit_iff
+#print axioms TDA.Simplicial.Localization.threshold_iff
+#print axioms TDA.Simplicial.Localization.gap_iff
+#print axioms TDA.Simplicial.Localization.mesh_faces_card_le
+#print axioms TDA.Simplicial.InternalTransferExamples.cyclic_successor_wraps
+#print axioms TDA.Simplicial.InternalTransferExamples.empty_system_unit_zero
+#print axioms TDA.Simplicial.InternalTransferExamples.one_occurrence_zero_class
+#print axioms TDA.Simplicial.InternalTransferExamples.unsupported_row_unit_minimum
+#print axioms TDA.Simplicial.InternalTransferExamples.repeated_occurrences_unit_minimum
+#print axioms TDA.Simplicial.InternalTransferExamples.equal_factor_endpoints
+#print axioms TDA.Simplicial.InternalTransferExamples.three_to_two_equality
+#print axioms TDA.Simplicial.InternalTransferExamples.unsupported_mesh_faces_bound
+
 -- Binary boundary coordinates on patch labels.
 #print axioms TDA.Simplicial.Patch.incidentDecidable
 #print axioms TDA.Simplicial.Patch.fillLinear_apply
@@ -1026,6 +1040,12 @@ import TDA
 #print axioms TDA.Simplicial.Patch.boundaryMatrix_mulVec_eq_delta
 #print axioms TDA.Simplicial.Patch.boundary_fill
 #print axioms TDA.Simplicial.Patch.supported_iff
+
+-- Second homology and matrix rank of the port complex.
+#print axioms TDA.Simplicial.Patch.kernelHomology
+#print axioms TDA.Simplicial.Patch.beta2
+#print axioms TDA.Simplicial.Patch.rank_add_beta2
+#print axioms TDA.Simplicial.Patch.recover_rank
 
 -- Explicit simplex stream for sparse port inputs.
 #print axioms TDA.Simplicial.Patch.emitColumnPorts_nil

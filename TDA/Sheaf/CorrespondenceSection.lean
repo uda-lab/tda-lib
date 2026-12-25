@@ -45,7 +45,7 @@ private theorem restrict_specialize_with_legs (j : A' ⟶ A) {p p' : A ⟶ X} (h
         (by subst r r'; exact fun x => h (j x)) t =
       specializeInput k h q ≫ corrRestrAlong k j p' q a' b := by
   subst r r' t
-  simp only [corrRestrAlong, corrCast, eqToHom_refl, Category.comp_id]
+  simp only [corrRestrAlong, corrCast, congrIsoOfEq₂_hom, eqToHom_refl, Category.comp_id]
   exact restrict_specialize k j h q
 
 private theorem restrictAlong_id {i : A ⟶ A} (e : i = 𝟙 A) (p : A ⟶ X) (q : A ⟶ B)
