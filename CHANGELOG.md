@@ -216,6 +216,14 @@ cross-version compatibility promise.
   disequalities `gapRing_ne_collarRing`, `gapRing_ne_rowRing` and `collarRing_ne_rowRing` are
   public.
 
+- Explicit simplex stream for sparse port inputs: `TDA.Simplicial.Patch.Sparse` stores the
+  row count and column occurrence lists. `emit` writes sorted vertex, edge and triangle
+  records in row, column and pad order. `emitColumnPorts_nil`, `emitColumnPorts_cons`,
+  `emitColumns_nil`, `emitColumns_cons` and `emit_eq` expose its occurrence and column
+  recursion. `emit_ids` bounds each record's sorted IDs; `decoded_nodup` proves the decoded
+  face list has no duplicates, and `decoded_faces` equates its `toFinset` with the B3 face
+  set after relabelling by `Fin.val`. `emit_length` gives the exact record count.
+
 - Interval components as classes of active tokens, in `TDA.Reeb.Complexity.Tokens`.
   `support`, `Active`, `link` and `Parts` give, for each open interval, the incidence classes
   of the vertex and arc tokens whose support lies in its envelope.

@@ -755,6 +755,19 @@ linear filling map, and `fillLinear_apply`, `fill_injective` and `loop_injective
 action and the injectivity of both maps. `boundary_fill` computes the filling boundary as
 `loop P (mat P *ᵥ v)`, while `supported_iff` characterizes exactly the boundaries of fillings.
 
+### Explicit simplex stream
+
+`TDA.Simplicial.Patch.Sparse` stores a row count and `List (List (Fin r))`; repeated row
+entries remain separate occurrences. `TDA.Simplicial.Patch.Record.ids` gives each record's
+vertex IDs in wire order. `vertices` decodes them to a finite set. `emit` writes row blocks,
+one streamed block per column, and the pad. `emitColumnPorts_nil` and `emitColumnPorts_cons`
+expose the occurrence loop; `emitColumns_nil` and `emitColumns_cons` expose the column loop,
+including its one length pass and running base. `emit_eq` specifies the top-level order.
+`emit_ids` proves that each record is strictly sorted and in range. `decoded_nodup`
+proves the decoded face list has no duplicates; `decoded_faces` identifies its `toFinset`
+with the `Fin.val`-relabelled faces of `complex s.ports`. `emit_length` gives the record count
+`6 * s.r + 35 * mass s.ports + 20 * s.cols.length + 7`.
+
 ## Interval supports, presentations and rank-exact lifting
 
 `SupportInterval.module` constructs a module on any order-convex subset of a
