@@ -4130,6 +4130,31 @@ and `IsColumnReduction.degreeRestricted_isEssential_iff` preserve every pivot op
 essential index. A degree-`p + 1` column restricts to the degree-`p` reduced component and the
 degree-`p + 1` change component. A degree-zero reduced column of the restricted matrix is zero.
 
+`TDA.Persistence.Reduction.SimplicialReductionBasis` gives bases of actual simplicial homology
+over a field from a supplied column reduction. In degree `p`, `AliveFaceIndex` labels a prefix
+of length `t` by pairs with `birth index < t ≤ death index` and by essential faces with
+`birth index < t`. The full prefix and every larger prefix have only the essential labels.
+At a closed grade cut `a`, the prefix of length `e.sublevelCount a` includes the whole tied
+block. The endpoints there are `birth grade ≤ a < death grade` for pairs and
+`birth grade ≤ a` for essential faces.
+
+`reductionCycleVector` uses the degree components of the supplied reduction. A pair uses the
+degree-`p` component of its reduced death column with its original signed pivot coefficient.
+An essential face uses the degree-`p` component of its change column.
+`prefixReductionCycle` reads the corresponding simplicial cycle, and
+`prefixReductionCycle_coordinates` recovers its all-face coordinates. `prefixReductionClass`
+takes the homology class of that cycle. `sublevelReductionClass` carries the prefix class to
+the equal closed grade sublevel.
+
+`exists_prefixHomologyBasis_of_isColumnReduction` and
+`exists_sublevelHomologyBasis_of_isColumnReduction` give bases with exactly these class
+families as their basis functions. `finrank_prefixHomology_of_isColumnReduction` and
+`finrank_sublevelHomology_of_isColumnReduction` compute the corresponding dimensions as
+the cardinalities of the label types. For the library reduction over `ZMod 2`, the
+classes agree with the computed `FiniteInput.sublevelBasis` after matching the record
+births with the face labels. The filled-triangle examples check that comparison in
+degrees zero and one.
+
 `TDA.Persistence.Reduction.facePivotBarcode` and `facePrefixModule` take a linear order on the
 vertex type (the face boundary matrix has the signs of the ordered chain complex), a field in
 the same universe, and a `CompatibleOrder`. The barcode also requires `[DecidableEq k]`,

@@ -10937,3 +10937,14 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.Reduction.IsColumnReduction.degreeRestricted
 #print axioms TDA.Persistence.Reduction.IsColumnReduction.degreeRestricted_columnPivot
 #print axioms TDA.Persistence.Reduction.IsColumnReduction.degreeRestricted_isEssential_iff
+
+#print axioms TDA.Persistence.Reduction.AliveFaceIndex
+#print axioms TDA.Persistence.Reduction.reductionCycleVector
+#print axioms TDA.Persistence.Reduction.prefixReductionCycle
+#print axioms TDA.Persistence.Reduction.prefixReductionCycle_coordinates
+#print axioms TDA.Persistence.Reduction.prefixReductionClass
+#print axioms TDA.Persistence.Reduction.sublevelReductionClass
+#print axioms TDA.Persistence.Reduction.exists_prefixHomologyBasis_of_isColumnReduction
+#print axioms TDA.Persistence.Reduction.exists_sublevelHomologyBasis_of_isColumnReduction
+#print axioms TDA.Persistence.Reduction.finrank_prefixHomology_of_isColumnReduction
+#print axioms TDA.Persistence.Reduction.finrank_sublevelHomology_of_isColumnReduction
