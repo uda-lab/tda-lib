@@ -10994,6 +10994,9 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.InterleavingComplexity.compress
 #print axioms TDA.Persistence.InterleavingComplexity.expand
 #print axioms TDA.Persistence.InterleavingComplexity.family_iff
+#print axioms TDA.Persistence.InterleavingComplexity.atRadius_iff
+#print axioms TDA.Persistence.InterleavingComplexity.gap
+#print axioms TDA.Persistence.InterleavingComplexity.estimate_lt_three_iff
 
 #print axioms TDA.Persistence.Reduction.faceDegreeComponent
 #print axioms TDA.Persistence.Reduction.degreeRestrictedReduction

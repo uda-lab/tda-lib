@@ -8,6 +8,13 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- One-hot finite-grid Reeb certificates in `TDA.Reeb.Complexity.Verifier`: `proofBits` gives the
+  exact two-table length, `checkReeb` checks activity, connectedness, naturality and both round
+  trips, and `checkReeb_length` fixes the length of every accepted certificate.
+  `checkReeb_iff` characterizes interleaving at the given radius by the existence of an accepted
+  certificate. `VerifierExamples` covers empty and identity tables, malformed rows, naturality
+  and triangle failures, and a 480-bit merge certificate.
+
 - Position-indexed packing in `TDA.Reeb.Complexity.Packing`: `Packs` is equivalent to the
   associated bucket fit, radius-one Reeb interleaving, and strict or closed merge-tree
   interleaving. `PackingExamples` checks feasible, infeasible, repeated-size, empty, and zero-size
@@ -229,6 +236,15 @@ cross-version compatibility promise.
   `ExpandBoundaryExamples` checks the doubled-shift equation at the grade boundary and empty
   presentation matrices at `s = 0`. This is an independent construction with no paper-equivalence
   claim.
+
+- Witnessed threshold and one-sided distance gap:
+  `TDA.Persistence.InterleavingComplexity.Gap` defines `AtRadius` and `dist` for the real-coordinate
+  interleaving of the validated staircase presentations. For `0 < n`, `atRadius_iff` gives the
+  exact threshold, `gap` proves the distance is `1` or `3` according to `InverseOK`, and
+  `estimate_lt_three_iff` proves the one-sided estimate cutoff for `1 ≤ c < 3`. `GapExamples` checks
+  the `n = 1` no-ban and single-forward-ban masks at radii `0`, `1`, `2` and `3`, both distances,
+  the `c = 3, y = 3` interval endpoint, and the empty `n = 0` witness and zero distance. This is an
+  independent construction with no paper-equivalence claim.
 
 - Unit-edge subdivision with independent collars: `TDA.Simplicial.Localization.mesh` subdivides a
   `Plan` (a complex of dimension at most two with positive edge weights and a positive collar

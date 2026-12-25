@@ -3342,6 +3342,24 @@ vacuous slot masks and empty presentation matrices at `s = 0`, which is outside 
 positive-slot hypothesis. This is an independent construction and makes no paper-equivalence
 claim.
 
+### Witnessed threshold and one-sided distance gap
+
+Import `TDA.Persistence.InterleavingComplexity.Gap`. For a mask `M : Mask n`,
+`AtRadius M ε` means the validated presentations of `left M` and `right M` admit a
+real-coordinate interleaving at radius `ε`; `dist M` is their coordinate interleaving distance.
+For `0 < n`, `atRadius_iff` states that an interleaving exists exactly when
+`(1 ≤ ε ∧ InverseOK M) ∨ 3 ≤ ε`. Under the same positive-size hypothesis, `gap` proves the
+distance is `1` when `InverseOK M` holds and `3` otherwise.
+
+For `0 < n`, `estimate_lt_three_iff` states that if `1 ≤ c`, `c < 3`, `dist M ≤ y` and
+`y ≤ c * dist M`, then `y < 3` exactly when `InverseOK M`. This is the one-sided estimate
+convention for these coordinate interleaving distances.
+
+`GapExamples` checks the `n = 1` no-ban and single-forward-ban masks at radii `0`, `1`, `2`
+and `3`, their distances `1` and `3`, and the `c = 3, y = 3` interval endpoint for both masks.
+For `n = 0`, it checks `AtRadius M 0` and `dist M = 0`. This is an independent construction
+and makes no paper-equivalence claim.
+
 ### Finite presentations of categorical colimits
 
 `GradedFree.FinitelyPresented` remains the existence of a finite graded-free
@@ -7390,6 +7408,28 @@ tables to agree with the double-thickening maps at every cell of `U`. `tables_if
 specified-radius interleavings by such table pairs in both directions. For tables represented by
 token selectors, `round_iff_selectedRunTokens` tests the composite by equality of its final
 component class with the starting token's class in the final cell.
+
+In `TDA.Reeb.Complexity.Verifier`, `proofBits g L N r` gives the exact length of the two Boolean
+tables. `checkReeb g L N r z` checks one-hot rows, activity, within-cell connectedness,
+naturality under cell inclusion, and both round trips. The first block maps `L` to `N`, and the
+second maps `N` to `L`. Each block follows the `cells` and `tokens` enumeration orders, with
+the first-grid cell outermost, the source token next, and the target token innermost. With
+source and target counts `p` and `d`, the zero-based entry `(ci, xi, yi)` sits at block offset
+plus `(ci * p + xi) * d + yi`. The first block starts at zero and the second at `q * a * b`,
+where `q` is the first-grid cell count and `a,b` are the token counts of `L,N`.
+`checkReeb_length` fixes the length of every accepted certificate, and `checkReeb_iff`
+characterizes `ReebAt g L N (eps r)` by the existence of an accepted certificate.
+
+The bounds are `q * (a + b)` row validity tests, `2 * q * a * b` certificate slots,
+`q * (a² + b²)` within-cell tests, `q² * (a + b)` naturality tests, and
+`v * (a + b)` round-trip tests, where `v` is the second-grid cell count. For `s = n + 1`,
+`q ≤ 1 + (3s + 2)²` and `v ≤ 1 + (5s + 2)²`. Each within-cell, naturality, or round-trip
+test reads at most two rows. After the length check, each row read scans at most `q` cells
+and `a` or `b` source tokens to find its indices. It reads `a` or `b` target bits, with
+each `getD` scanning up to `2 * q * a * b` entries. For a reachability table on `t` tokens
+(`t = a` or `t = b`), token lookups scan at most `t` entries, and each matrix read scans at
+most `t` entries at each of two list levels. The table takes at most `t` pivot passes with
+`t²` update slots per pass.
 
 ### Common-grid wire for Reeb and merge problems
 
