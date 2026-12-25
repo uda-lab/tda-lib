@@ -22,10 +22,10 @@ namespace TDA.Sheaf
 variable (k : Type) [Ring k] {X Y : TopCat.{0}}
 
 set_option quotPrecheck false in
-local notation "Sh[" X "]" => TopCat.Sheaf (ModuleCat.{0} k) X
+local notation "Sh[" X "]" => TopologicalSheaf (ModuleCat.{0} k) X
 
 set_option quotPrecheck false in
-local notation "f₁" => TopCat.Sheaf.pushforward (ModuleCat.{0} k)
+local notation "f₁" => TopologicalSheaf.pushforward (ModuleCat.{0} k)
 
 set_option quotPrecheck false in
 local notation "pre[" f ", " U "]" => (Opens.map f).obj U
@@ -366,7 +366,7 @@ private theorem support_map_eq_of_mono {F G : Sh[X]} (a : F ⟶ G) [Mono a] (V :
   refine Set.Subset.antisymm (support_map_subset k a V s) ?_
   intro x hx ha
   apply hx
-  let E := TopCat.Sheaf.forget (ModuleCat.{0} k) X ⋙ stalkFunctor (ModuleCat.{0} k) x.val
+  let E := TopologicalSheaf.forget (ModuleCat.{0} k) X ⋙ stalkFunctor (ModuleCat.{0} k) x.val
   have hm : Mono (E.map a) := Functor.map_mono E a
   apply (ModuleCat.mono_iff_injective _).mp hm
   change ((stalkFunctor (ModuleCat.{0} k) x.val).map a.hom)
@@ -383,14 +383,14 @@ instance pushforwardWithProperSupport_preservesFiniteLimits :
   rintro S ⟨he, hm⟩
   let T := S.map P
   have hinj (U : (Opens Y)ᵒᵖ) : Function.Injective (T.f.hom.app U) := by
-    let E := TopCat.Sheaf.forget (ModuleCat.{0} k) X
+    let E := TopologicalSheaf.forget (ModuleCat.{0} k) X
     have hmono : Mono (E.map S.f) := Functor.map_mono E S.f
     have hmono' := (NatTrans.mono_iff_mono_app (E.map S.f)).mp hmono (op pre[f, U.unop])
     intro s t h
     apply Subtype.ext
     exact (ModuleCat.mono_iff_injective _).mp hmono' (congrArg Subtype.val h)
   refine ⟨?_, ?_⟩
-  · rw [TopCat.Sheaf.exact_iff_stalkFunctor_map_exact]
+  · refine (TopCat.Sheaf.exact_iff_stalkFunctor_map_exact T).2 ?_
     intro y
     rw [ShortComplex.moduleCat_exact_iff]
     intro t ht
@@ -419,7 +419,7 @@ instance pushforwardWithProperSupport_preservesFiniteLimits :
     exact (stalkFunctor_map_germ_apply V y hyV T.f.hom ⟨r, hp⟩).trans
       ((congrArg (T.X₂.presheaf.germ V y hyV) hfs).trans
         (T.X₂.presheaf.germ_res_apply i y hyV s))
-  · apply (TopCat.Sheaf.forget (ModuleCat.{0} k) Y).mono_of_mono_map
+  · apply (TopologicalSheaf.forget (ModuleCat.{0} k) Y).mono_of_mono_map
     change Mono T.f.hom
     exact (NatTrans.mono_iff_mono_app _).mpr fun U =>
       (ModuleCat.mono_iff_injective _).mpr (hinj U)
@@ -434,11 +434,11 @@ def pushforwardWithProperSupportIsoPushforward (hf : IsProperMap f) :
     pushforwardWithProperSupport k f ≅ f₁ f := by
   let a := pushforwardWithProperSupportInclusion k f
   have : IsIso a := (NatTrans.isIso_iff_isIso_app _).mpr fun F => by
-    have : IsIso ((TopCat.Sheaf.forget (ModuleCat.{0} k) Y).map (a.app F)) :=
+    have : IsIso ((TopologicalSheaf.forget (ModuleCat.{0} k) Y).map (a.app F)) :=
       (NatTrans.isIso_iff_isIso_app (a.app F).hom).mpr fun U =>
       (ConcreteCategory.isIso_iff_bijective _).mpr ⟨Subtype.val_injective,
         fun s => ⟨⟨s, mem_properSupportSections_of_isProperMap k f hf F U.unop s⟩, rfl⟩⟩
-    exact isIso_of_reflects_iso _ (TopCat.Sheaf.forget (ModuleCat.{0} k) Y)
+    exact isIso_of_reflects_iso _ (TopologicalSheaf.forget (ModuleCat.{0} k) Y)
   exact asIso a
 
 /-- The proper-map comparison uses the natural inclusion. -/

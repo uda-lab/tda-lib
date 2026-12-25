@@ -81,6 +81,9 @@ variable (C)
 def forget (X : TopCat.{w}) : TopologicalSheaf C X ⥤ TopCat.Presheaf C X :=
   TopCat.Sheaf.forget C X
 
+instance reflectsIsomorphisms_forget (X : TopCat.{w}) : (forget C X).ReflectsIsomorphisms :=
+  inferInstanceAs (TopCat.Sheaf.forget C X).ReflectsIsomorphisms
+
 instance [HasSheafify (Opens.grothendieckTopology X) C] [Abelian C] :
     (forget C X).Additive :=
   inferInstanceAs (TopCat.Sheaf.forget C X).Additive
@@ -123,6 +126,12 @@ end TopologicalSheaf
 section ModuleSheaves
 
 variable (k : Type u) [Ring k] {X Y : TopCat.{u}} (f : X ⟶ Y)
+
+instance stalk_preservesFiniteLimits (x : X) :
+    PreservesFiniteLimits (TopologicalSheaf.forget (ModuleCat.{u} k) X ⋙
+      TopCat.Presheaf.stalkFunctor (ModuleCat.{u} k) x) :=
+  inferInstanceAs (PreservesFiniteLimits (TopCat.Sheaf.forget (ModuleCat.{u} k) X ⋙
+    TopCat.Presheaf.stalkFunctor (ModuleCat.{u} k) x))
 
 -- Instance search for exactness of the opaque sheaf pullback needs a larger local bound.
 set_option synthInstance.maxHeartbeats 400000 in
