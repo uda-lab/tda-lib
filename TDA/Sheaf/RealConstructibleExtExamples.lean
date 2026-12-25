@@ -31,7 +31,7 @@ open CategoryTheory Limits Abelian TDA.Persistence TDA.Sheaf.AlternatingDiagram
 def rightCell : FiniteInterval 3 := ⟨2, 3, by decide, by decide⟩
 
 /-- The field on the open half-line `(0, ∞)`: the sheaf of the right cell. -/
-noncomputable abbrev rightOpen : TopCat.Sheaf (ModuleCat.{0} ℚ) realLine :=
+noncomputable abbrev rightOpen : TopologicalSheaf (ModuleCat.{0} ℚ) realLine :=
   intervalSheaf ℚ rightCell
 
 section Diagram
@@ -124,16 +124,18 @@ theorem nontrivial_ext_one_point_rightCell [HasExt.{0} (Diagram ℚ (orient 1))]
 point `0` to the field on the open half-line `(0, ∞)` is nontrivial, in all sheaves of
 `ℚ`-modules on `ℝ`: the image of the diagram class under `mapExt_bijective_extension`. -/
 theorem nontrivial_ext_one_pointSheaf_rightOpen
-    [HasExt.{0} (TopCat.Sheaf (ModuleCat.{0} ℚ) realLine)] :
-    Nontrivial (Ext (pointSheaf ℚ) rightOpen 1) := by
+    [HasExt.{0} (TopologicalSheaf (ModuleCat.{0} ℚ) realLine)] :
+    Nontrivial (Ext (TopologicalSheaf.ofMathlib (pointSheaf ℚ))
+      (TopologicalSheaf.ofMathlib rightOpen) 1) := by
   have := hasExt_diagram ℚ (orient 1)
   exact ⟨⟨_, 0, fun h => extClass_comp_edgeMap_ne_zero ℚ
     ((mapExt_bijective_extension ℚ p₁_strictMono _ _ 1).1 (h.trans (map_zero _).symm))⟩⟩
 
 /-- **`Ext²` between constructible sheaves on `ℝ` vanishes.** `Ext²` from Mathlib's skyscraper
 sheaf at `0` to the field on `[0, ∞)` is zero, in all sheaves of `ℚ`-modules on `ℝ`. -/
-theorem ext_two_sky_rightClosed_eq_zero [HasExt.{0} (TopCat.Sheaf (ModuleCat.{0} ℚ) realLine)]
-    (e : Ext (sky ℚ) (rightClosed ℚ) 2) : e = 0 :=
+theorem ext_two_sky_rightClosed_eq_zero [HasExt.{0} (TopologicalSheaf (ModuleCat.{0} ℚ) realLine)]
+    (e : Ext (TopologicalSheaf.ofMathlib (sky ℚ)) (TopologicalSheaf.ofMathlib (rightClosed ℚ)) 2) :
+    e = 0 :=
   ext_constructible_eq_zero_of_two_le ℚ p₁_strictMono ⟨sky ℚ, isConstructible_sky ℚ⟩
     ⟨rightClosed ℚ, isConstructible_intervalSheaf ℚ segRight⟩ le_rfl e
 
