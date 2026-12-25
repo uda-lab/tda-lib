@@ -152,40 +152,12 @@ theorem tables_iff (h : Adequate S T ε) (q : Adequate T U ε) :
           (round_allIntervals h q b a hba I x)).trans
         (partsEquiv_natural S N _ x)
 
-private theorem sourceCellEq {S : CriticalValues n} {T : CriticalValues m}
-    {ε : ℝ≥0} (h : Adequate S T ε) (I : OpenInterval)
-    (c : Cell m) (hc : view T c = T.envelope I) :
-    S.envelope I = S.envelope (view T c) := by
-  calc
-    S.envelope I = S.envelope (T.envelope I) := (envelope_refine h.base I).symm
-    _ = S.envelope (view T c) := congrArg S.envelope hc.symm
-
-private theorem targetCellEq {S : CriticalValues n} {T : CriticalValues m}
-    {ε : ℝ≥0} (h : Adequate S T ε) (I : OpenInterval)
-    (c : Cell m) (hc : view T c = T.envelope I) :
-    S.envelope (thicken ε I) = S.envelope (thicken ε (view T c)) := by
-  calc
-    S.envelope (thicken ε I) = S.envelope (thicken ε (T.envelope I)) :=
-      (envelope_shift h.shift I).symm
-    _ = S.envelope (thicken ε (view T c)) :=
-      congrArg (fun J => S.envelope (thicken ε J)) hc.symm
-
 private theorem applyAt_on_cell {S : CriticalValues n} {T : CriticalValues m}
     {L N : Layers n} {ε : ℝ≥0} (h : Adequate S T ε) (a : Table S T L N ε)
-    (I : OpenInterval) (c : Cell m) (hc : view T c = T.envelope I)
-    (x : Parts S L I) :
-    applyAt h a I x = (moveEq S N (targetCellEq h I c hc)).symm
-      (a.run c (moveEq S L (sourceCellEq h I c hc) x)) := by
-  let d := Classical.choose (envelope_cell (S := T) I)
-  have hd : view T d = T.envelope I := Classical.choose_spec (envelope_cell (S := T) I)
-  have hdc : d = c := by
-    apply view_injective T
-    rw [hd, hc]
-  subst c
-  have hproof : hc = hd := Subsingleton.elim _ _
-  cases hproof
-  unfold applyAt
-  rfl
+    {I : OpenInterval} {c : Cell m} (hI : I ≤ view T c)
+    (ht : S.envelope (thicken ε I) = S.envelope (thicken ε (view T c))) (x : Parts S L I) :
+    moveEq S N ht (applyAt h a I x) = a.run c (push S L hI x) := by
+  rw [moveEq_eq_push S N ht (thicken_mono hI), applyAt_natural h a hI x, applyAt_view]
 
 private theorem selectedCell_iff
     (g : Grid n) (t : Grid m) (u : Grid k) (r : Radius)
@@ -353,13 +325,14 @@ private theorem selectedCell_iff
         let zD : Active g.real L (thicken (eps r) (thicken (eps r) I)) :=
           ⟨z₀.val, z₀.property.trans htgtB.ge⟩
         have hA : applyAt h a I (Quot.mk link x) = Quot.mk link yA := by
-          rw [applyAt_on_cell h a I c₀ hc₀ (Quot.mk link x)]
-          rw [moveEq_mk, ha, moveEq_symm_mk]
+          have hI : I ≤ view t.real c₀ := hc₀ ▸ t.real.le_envelope I
+          apply (moveEq g.real N htgtA).injective
+          rw [applyAt_on_cell h a hI htgtA, push_mk, ha, moveEq_mk]
         have hB : applyAt h b (thicken (eps r) I)
             (applyAt h a I (Quot.mk link x)) = Quot.mk link zD := by
-          rw [applyAt_on_cell h b (thicken (eps r) I) c₁ hc₁
-            (applyAt h a I (Quot.mk link x))]
-          rw [hA, moveEq_mk, hb, moveEq_symm_mk]
+          have hI : thicken (eps r) I ≤ view t.real c₁ := hc₁ ▸ t.real.le_envelope _
+          apply (moveEq g.real L htgtB).injective
+          rw [applyAt_on_cell h b hI htgtB, hA, push_mk, hb, moveEq_mk]
         let hI₂ : view u.real c ≤ thicken (eps r) (thicken (eps r) I) :=
           (le_thicken (eps r) I).trans (le_thicken (eps r) (thicken (eps r) I))
         let xD : Active g.real L (thicken (eps r) (thicken (eps r) I)) :=
