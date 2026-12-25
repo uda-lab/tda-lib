@@ -116,10 +116,10 @@ private theorem unit_restr (j : A ⟶ D) (p q : D ⟶ X) (h : p = q)
     (corrUnitIso k h).inv ≫ corrRestrAlong k j p q a b =
       (corrUnitIso k (a.symm.trans ((congrArg (j ≫ ·) h).trans b))).inv := by
   subst p qA pA
-  simp only [corrRestrAlong, corrCast, eqToHom_refl, Category.comp_id]
+  simp only [corrRestrAlong, corrCast, congrIsoOfEq₂_hom, eqToHom_refl, Category.comp_id]
   rw [corrUnitIso_inv_corrRestr]
   simp only [eqToHom_refl, Functor.whiskerRight_id', Category.comp_id, corrUnitIso, Iso.trans_inv,
-    Iso.symm_inv, asIso_hom, Functor.isoWhiskerRight_inv, eqToIso_refl, Iso.refl_inv]
+    Iso.symm_inv, asIso_hom, Functor.isoWhiskerRight_inv, congrIsoOfEq_refl, Iso.refl_inv]
 
 end Transport
 
@@ -128,15 +128,15 @@ variable [∀ a : ℝ, HasDerivedCategory ((D (Fin n → ℝ) a).Sheaf (ModuleCa
 private def cylinderIsoBand (r : ℝ≥0) :
     pullbackPlus k (input n r) ⋙ pushforwardPlus k (output n r) ≅ T k V r :=
   asIso (corrRestr k (shear n r).hom (input n r) (output n r)) ≪≫
-    eqToIso (congrArg₂ (fun p q => pullbackPlus k p ⋙ pushforwardPlus k q)
-      (shear_input n r) (shear_output n r))
+    congrIsoOfEq₂ (fun p q => pullbackPlus k p ⋙ pushforwardPlus k q)
+      (shear_input n r) (shear_output n r)
 
 omit [HasDerivedCategory ((TopCat.of ((Fin n → ℝ) × (Fin n → ℝ))).Sheaf (ModuleCat.{0} k))] in
 private theorem cylinderIsoBand_hom (r : ℝ≥0) :
     (cylinderIsoBand n k r).hom =
       corrRestrAlong k (shear n r).hom (input n r) (output n r)
         (p' := p V (r : ℝ)) (q' := q V (r : ℝ)) (shear_input n r) (shear_output n r) := by
-  simp only [cylinderIsoBand, Iso.trans_hom, asIso_hom, eqToIso.hom, corrRestrAlong, corrCast]
+  simp only [cylinderIsoBand, Iso.trans_hom, asIso_hom, corrRestrAlong, corrCast]
 
 private theorem changeSquare {C : Type*} [Category* C] {W X Y Z : C}
     (a a' : W ⟶ X) (b b' : X ⟶ Z) (c c' : W ⟶ Y) (d d' : Y ⟶ Z)

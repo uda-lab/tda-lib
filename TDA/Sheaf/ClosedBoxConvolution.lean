@@ -126,7 +126,7 @@ variable [∀ a : ℝ, HasDerivedCategory ((D (Fin n → ℝ) a).Sheaf (ModuleCa
 def bandIsoConvolution (r : ℝ≥0) : T k V r ≅ convolution n k r :=
   ((convolutionIsoCylinder n k r) ≪≫
     asIso (corrRestr k (shear n r).hom (input n r) (output n r)) ≪≫
-    eqToIso (congrArg₂ (fun f g => pullbackPlus k f ⋙ pushforwardPlus k g)
-      (shear_input n r) (shear_output n r))).symm
+    congrIsoOfEq₂ (fun f g => pullbackPlus k f ⋙ pushforwardPlus k g)
+      (shear_input n r) (shear_output n r)).symm
 
 end TDA.Sheaf.ClosedBoxConvolution

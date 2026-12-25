@@ -8594,6 +8594,13 @@ modules below use `u = 0`. Each derived category structure is an instance argume
   (`pullback_preservesFiniteLimits`, `pullback_additive`); its comparison maps are invertible
   (`isIso_rightDerivedFunctorPlusUnit_of_exact`, `isIso_rightDerivedFunctorPlusUnith_of_exact`).
   `pushforwardPlus k f` is the derived direct image `Rf_*`.
+- `pullbackPlusCongrIso k e` is the natural isomorphism of derived inverse-image functors
+  induced by an equality `e : f = g` of continuous maps. It specializes `congrIsoOfEq F e`,
+  the transport between objects of a category indexed by equal indices. The reflexivity law
+  is `congrIsoOfEq_refl`, and `congrIsoOfEq_hom` and `congrIsoOfEq_inv` identify the forward
+  and inverse morphisms with the equality morphisms of the indexed objects.
+  `congrIsoOfEq₂` transports a family in two indices, with forward morphism given by
+  `congrIsoOfEq₂_hom`.
 - `pushforwardPlusComp k f g : R(f ≫ g)_* ⟶ Rf_* ⋙ Rg_*` is invertible
   (`isIso_pushforwardPlusComp`, `pushforwardPlusCompIso`), and `pullbackPlusCompIso k f g :
   g⁻¹ ⋙ f⁻¹ ≅ (f ≫ g)⁻¹` comes from the underived `pullbackCompIso`. Both are associative

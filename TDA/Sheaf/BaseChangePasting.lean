@@ -397,12 +397,11 @@ variable {X Y X' Y' : TopCat.{0}}
   [HasDerivedCategory (Y'.Sheaf (ModuleCat.{0} k))]
   {f : X ⟶ Y} {g : Y' ⟶ Y} {f' : X' ⟶ Y'} {g' : X' ⟶ X}
 
-/-- `pullbackPlusSquare` with the identification along `w` written through `congrArg`. Proofs
-below use this form: kernel checks against the `rw`-built proof term of the definition are slow. -/
+/-- The derived inverse-image square with its middle map written as an equality morphism. -/
 private lemma pullbackPlusSquare_eq (w : g' ≫ f = f' ≫ g) :
     pullbackPlusSquare k w = (pullbackPlusCompIso k f' g).hom ≫
-      eqToHom (congrArg (pullbackPlus k) w.symm) ≫ (pullbackPlusCompIso k g' f).inv :=
-  rfl
+      eqToHom (congrArg (pullbackPlus k) w.symm) ≫ (pullbackPlusCompIso k g' f).inv := by
+  simp only [pullbackPlusSquare, congrIsoOfEq_hom]
 
 /-- The derived square on `Q M`, for a second inverse-image comparison `A` compatible with a
 termwise `A₀`; the identification along `f' ≫ g = ψ` is eliminated by `subst`. -/

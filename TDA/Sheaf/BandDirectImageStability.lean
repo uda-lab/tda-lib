@@ -127,9 +127,11 @@ private lemma baseChange_bandMate_app (F : Plus (X.Sheaf Sh)) :
   let e : P f ⋙ P π ≅ P (r ≫ p a) := pullbackPlusCompIso k π f
   have hs : pullbackPlusSquare k (show π ≫ f = r ≫ p a from rfl) =
       (pullbackPlusCompIso k r (p a)).hom ≫ e.inv := by
-    change (pullbackPlusCompIso k r (p a)).hom ≫
-      eqToHom (rfl : P (r ≫ p a) = P (r ≫ p a)) ≫ e.inv = _
-    rw [eqToHom_refl, Category.id_comp]
+    have hc : (pullbackPlusCongrIso k (show r ≫ p a = π ≫ f from rfl)).hom =
+        𝟙 (P (r ≫ p a)) :=
+      congrArg Iso.hom (congrIsoOfEq_refl (pullbackPlus k) (r ≫ p a))
+    rw [pullbackPlusSquare, hc]
+    exact congrArg ((pullbackPlusCompIso k r (p a)).hom ≫ ·) (Category.id_comp e.inv)
   rw [baseChange_app, hs]
   change _ ≫ (R r).map (_ ≫ e.inv.app _) ≫ (R r).map ((P π).map _) = _
   have hψ : bandMateCounit k f F =

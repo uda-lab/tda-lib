@@ -35,6 +35,13 @@ cross-version compatibility promise.
   `IsColumnReduction.degreeRestricted_columnPivot` and
   `IsColumnReduction.degreeRestricted_isEssential_iff` preserve pivots and essential indices.
 
+- Equal continuous maps induce an isomorphism of derived inverse-image functors via
+  `pullbackPlusCongrIso`. The indexed transports `congrIsoOfEq` and `congrIsoOfEq₂` have
+  formulas for reflexivity (`congrIsoOfEq_refl`) and equality morphisms
+  (`congrIsoOfEq_hom`, `congrIsoOfEq_inv`, `congrIsoOfEq₂_hom`).
+  `T0Iso` and `corrUnitIso` use these transports, preserving all existing statements and
+  substantially reducing kernel type-checking time in the band modules.
+
 - Simplex persistence pairs in `TDA.Persistence.Reduction.PersistencePairs`.
   `IsPersistencePair` relates a degree-`p` birth face to a degree-`p + 1` death face.
   `isPersistencePair_iff_columnPivot_of_isColumnReduction` gives reduction independence

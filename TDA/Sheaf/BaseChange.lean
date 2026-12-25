@@ -220,7 +220,7 @@ is `baseChange`. Its type is spelled out as a natural transformation rather than
 `TwoSquare`: with the `TwoSquare` spelling, kernel checks of the mate lemmas below time out. -/
 def pullbackPlusSquare (w : g' ≫ f = f' ≫ g) :
     pullbackPlus k g ⋙ pullbackPlus k f' ⟶ pullbackPlus k f ⋙ pullbackPlus k g' :=
-  (pullbackPlusCompIso k f' g).hom ≫ eqToHom (by rw [w]) ≫ (pullbackPlusCompIso k g' f).inv
+  (pullbackPlusCompIso k f' g).hom ≫ (pullbackPlusCongrIso k w.symm).hom ≫ (pullbackPlusCompIso k g' f).inv
 
 /-- `pullbackPlusSquare` is invertible. -/
 instance isIso_pullbackPlusSquare (w : g' ≫ f = f' ≫ g) :
