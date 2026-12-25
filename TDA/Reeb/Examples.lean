@@ -10,6 +10,7 @@ import TDA.Reeb.Complexity.CutChangeExamples
 import TDA.Reeb.Complexity.MergeExamples
 import TDA.Reeb.Complexity.BucketsExamples
 import TDA.Reeb.Complexity.BucketMapsExamples
+import TDA.Reeb.Complexity.PackingExamples
 import TDA.Reeb.ComponentsCoverExamples
 import TDA.Reeb.ComponentsExamples
 import TDA.Reeb.ComponentsGluingExamples

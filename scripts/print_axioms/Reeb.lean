@@ -4427,3 +4427,11 @@ import TDA
 #print axioms TDA.Reeb.Complexity.treeAt_strict_iff
 #print axioms TDA.Reeb.Complexity.treeAt_iff
 #print axioms TDA.Reeb.Complexity.treeAt_geometric_iff
+
+#print axioms TDA.Reeb.Complexity.Packs
+#print axioms TDA.Reeb.Complexity.blocks
+#print axioms TDA.Reeb.Complexity.bins
+#print axioms TDA.Reeb.Complexity.packing_iff
+#print axioms TDA.Reeb.Complexity.packing_reeb_iff
+#print axioms TDA.Reeb.Complexity.packing_tree_strict_iff
+#print axioms TDA.Reeb.Complexity.packing_tree_closed_iff

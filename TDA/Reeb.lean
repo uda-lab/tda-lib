@@ -19,6 +19,7 @@ import TDA.Reeb.Complexity.MergeBridge
 import TDA.Reeb.Complexity.Buckets
 import TDA.Reeb.Complexity.BucketEvaluation
 import TDA.Reeb.Complexity.BucketMaps
+import TDA.Reeb.Complexity.Packing
 import TDA.Reeb.ConstructibleComparison
 import TDA.Reeb.ConstructibleCosheaf
 import TDA.Reeb.ConstructibleCylinder

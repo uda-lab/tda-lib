@@ -7185,6 +7185,24 @@ also compute counts `(0, 0)` in the live window `(0, 1)`, `(2, 1)` on `(7 / 4, 2
 after its thickening `(5 / 4, 5 / 2)`, then `(0, 0)` on the above-cap window `(9 / 4, 5 / 2)` and
 `(1, 1)` after its thickening `(7 / 4, 3)`. Each tree continues as a singleton above the cap.
 
+### Position-indexed packing and four-level merge trees
+
+Import `TDA.Reeb.Complexity.Packing`. `Packs xs m B` assigns each position of `xs` to one of
+`m` groups so that every group has total size `B`. `blocks xs` lists one atom for every unit of
+each item size, with the atom assigned to that item's position; equal item sizes at different
+positions remain distinct. `bins m B` gives `m` group positions with `B` atoms in each. Under
+positive item sizes, positive `m` and `B`, and `xs.sum = m * B`, `packing_iff` identifies these
+assignments with `Fits (blocks xs) (bins m B)`. `packing_reeb_iff` identifies them with a
+radius-one interleaving of the corresponding early and late layer diagrams. The same hypotheses
+give `packing_tree_strict_iff` and `packing_tree_closed_iff` for the strict and closed merge-tree
+cuts.
+
+If `k = xs.length`, `S = xs.sum`, and `T = m * B`, the total number of vertex and arc positions
+in those two merge trees is exactly `2*S + 4*k + 4*T + 2*m + 2`, counting one position per
+vertex or arc. `TDA.Reeb.Complexity.PackingExamples` checks six items of size two in two bins of
+six, the infeasible `[3, 1]` instance for two bins of two, repeated sizes at separate positions,
+and the empty and zero-size constructor cases.
+
 ### Live intervals of merge cosheaves
 
 `TDA.Reeb.Complexity.Live g I` means that the interval meets the closed height span of the grid.
