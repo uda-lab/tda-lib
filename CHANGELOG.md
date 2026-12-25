@@ -327,11 +327,13 @@ cross-version compatibility promise.
   set after relabelling by `Fin.val`. `emit_length` gives the exact record count.
 
 - Tagged serialization and certified linear word work for sparse port streams in
-  `TDA.Simplicial.Patch.WordCost`. `parseWire_serialize` proves the wire roundtrip;
-  `run_wire_length` counts record tags and vertex words, and `run_work_exact` gives the
-  conservative charge for emission, serialization and envelope construction. `run_work_bound` and `run_word_bound`
-  give the linear operation and numeric-word bounds. `run_correctness` ties one ordinary F₂
-  `beta2` answer on that wire to the same duplicate-free emitted complex and its matrix rank.
+  `TDA.Simplicial.Patch.WordCost`. `parseWire_serialize`, `run_fst`, `run_columnCount`, and
+  `run_wire_roundtrip` connect the parser and counted stream to B7 emission;
+  `run_wire_length` counts record tags and vertex words. `run_work_exact` gives the conservative
+  charge for emission, serialization and envelope construction; `run_work_bound`,
+  `run_word_bound`, and `linear_work` certify the linear operation and numeric-word bounds.
+  `oracle_decode` and `run_correctness` tie one ordinary F₂ `beta2` answer on that wire to the
+  same duplicate-free emitted complex and its matrix rank.
 
 - Port incidence systems for finite vertex-cover instances:
   `TDA.Persistence.Morse.Optimal.PortGraph` defines `Graph` with vertex positions and a

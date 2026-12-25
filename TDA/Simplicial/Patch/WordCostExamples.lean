@@ -273,6 +273,61 @@ private theorem repeatedColumn_mass (k : ℕ) : mass (repeatedColumn k).ports = 
 
 example (k : ℕ) : mass (repeatedColumn k).ports = k := repeatedColumn_mass k
 
+private theorem repeatedColumn_even_entry (k : ℕ) (h : k % 2 = 0) :
+    ((List.replicate k (0 : Fin 1)).count (0 : Fin 1) : ZMod 2) = 0 := by
+  rw [List.count_replicate_self]
+  have hk : k = 2 * (k / 2) := by omega
+  rw [hk]
+  push_cast
+  rw [show (2 : ZMod 2) = 0 by decide]
+  simp
+
+private theorem repeatedColumn_odd_entry (k : ℕ) (h : k % 2 = 1) :
+    ((List.replicate k (0 : Fin 1)).count (0 : Fin 1) : ZMod 2) = 1 := by
+  rw [List.count_replicate_self]
+  have hk : k = 2 * (k / 2) + 1 := by omega
+  rw [hk]
+  push_cast
+  rw [show (2 : ZMod 2) = 0 by decide]
+  simp
+
+private theorem repeatedColumn_rank (k : ℕ) :
+    (mat (repeatedColumn k).ports).rank = k % 2 := by
+  have hmod : k % 2 = 0 ∨ k % 2 = 1 := by omega
+  rcases hmod with hzero | hone
+  · have hmat :
+        (mat (repeatedColumn k).ports : Matrix (Fin 1) (Fin 1) (ZMod 2)) = 0 := by
+      ext i j
+      fin_cases i
+      fin_cases j
+      change ((List.replicate k (0 : Fin 1)).count (0 : Fin 1) : ZMod 2) = 0
+      exact repeatedColumn_even_entry k hzero
+    change ((mat (repeatedColumn k).ports : Matrix (Fin 1) (Fin 1) (ZMod 2))).rank = k % 2
+    rw [hmat, hzero]
+    simp
+  · have hmat :
+        (mat (repeatedColumn k).ports : Matrix (Fin 1) (Fin 1) (ZMod 2)) = 1 := by
+      ext i j
+      fin_cases i
+      fin_cases j
+      change ((List.replicate k (0 : Fin 1)).count (0 : Fin 1) : ZMod 2) = 1
+      exact repeatedColumn_odd_entry k hone
+    change ((mat (repeatedColumn k).ports : Matrix (Fin 1) (Fin 1) (ZMod 2))).rank = k % 2
+    rw [hmat, hone]
+    simp
+
+private theorem repeatedColumn_beta2 (k : ℕ) :
+    beta2 (repeatedColumn k).ports = 1 - k % 2 := by
+  have hrank := repeatedColumn_rank k
+  have h : (mat (repeatedColumn k).ports).rank + beta2 (repeatedColumn k).ports = 1 := by
+    simpa [repeatedColumn] using rank_add_beta2 (repeatedColumn k).ports
+  rw [hrank] at h
+  omega
+
+example (k : ℕ) : (mat (repeatedColumn k).ports).rank = k % 2 := repeatedColumn_rank k
+
+example (k : ℕ) : beta2 (repeatedColumn k).ports = 1 - k % 2 := repeatedColumn_beta2 k
+
 private theorem repeatedColumn_wire_length (k : ℕ) :
     (runEval (repeatedColumn k)).wire.length = 114 * k + 95 := by
   rw [run_wire_length, repeatedColumn_mass]
