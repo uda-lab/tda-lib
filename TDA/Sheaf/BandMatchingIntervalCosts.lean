@@ -19,19 +19,19 @@ namespace TDA.Sheaf.BandConvolution
 
 variable (k : Type) [Field k] {m : ℕ} {p : Fin m → ℝ}
 
-local notation "Sh[" k "]" => realLine.Sheaf (ModuleCat k)
+local notation "Sh[" k "]" => TopologicalSheaf (ModuleCat k) realLine
 local notation "D⁺[" k "]" => DerivedCategory.Plus (Sh[k])
 local notation "Single[" i "," F "]" => Functor.obj (Plus.singleFunctor _ i) F
 
 variable [HasDerivedCategory (Sh[k])]
-  [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat k))]
-  [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat k))]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (D a))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (Z a b))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of (Set.Icc u v)))]
 
-omit [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat k))] in
+omit [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (Z a b))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of (Set.Icc u v)))] in
 private theorem aug_singleFunctor_skyscraper_ne_zero (a : ℝ) (i : ℤ)
     {ε : ℝ} (hε : 0 ≤ ε) : (aug k hε).app (Single[i, skyscraperSheaf k a]) ≠ 0 := by
   let S := shiftFunctor (D⁺[k]) (-i)
@@ -59,7 +59,7 @@ theorem distance_singleFunctor_skyscraper_zero (a : ℝ) (i : ℤ) :
   refine distance_eq_top_iff.mpr fun ε => ⟨fun w => ?_⟩
   exact aug_singleFunctor_skyscraper_ne_zero k a i _ (nonempty_witness_zero_iff.mp ⟨w⟩)
 
-omit [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat k))] in
+omit [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (Z a b))] in
 /-- At half the length of the open interval, its convolution is the midpoint skyscraper
 in degree one. -/
 theorem nonempty_iso_T_interval_Ioo_shifted_skyscraper

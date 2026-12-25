@@ -38,9 +38,9 @@ private instance : IsIso (output n 0) := by
   infer_instance
 
 variable (k : Type) [Field k]
-  [HasDerivedCategory ((space (Fin n → ℝ)).Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory ((TopCat.of ((Fin n → ℝ) × (Fin n → ℝ))).Sheaf (ModuleCat.{0} k))]
-  [∀ r : ℝ≥0, HasDerivedCategory ((cylinder n r).Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (space (Fin n → ℝ)))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of ((Fin n → ℝ) × (Fin n → ℝ))))]
+  [∀ r : ℝ≥0, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (cylinder n r))]
 
 /-- Scalar restriction from the larger closed box to the smaller one. -/
 def convolutionRestr {r s : ℝ≥0} (h : r ≤ s) :
@@ -107,8 +107,9 @@ private theorem restrict_convolutionIsoCylinder {r s : ℝ≥0} (h : r ≤ s) :
 section Transport
 
 variable {A D X : TopCat.{0}}
-  [HasDerivedCategory (A.Sheaf (ModuleCat.{0} k))] [HasDerivedCategory (D.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) A)]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) D)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
 
 private theorem unit_restr (j : A ⟶ D) (p q : D ⟶ X) (h : p = q)
     [IsIso (derivedUnit k q)] {pA qA : A ⟶ X} (a : j ≫ p = pA) (b : j ≫ q = qA)
@@ -123,7 +124,7 @@ private theorem unit_restr (j : A ⟶ D) (p q : D ⟶ X) (h : p = q)
 
 end Transport
 
-variable [∀ a : ℝ, HasDerivedCategory ((D (Fin n → ℝ) a).Sheaf (ModuleCat.{0} k))]
+variable [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (D (Fin n → ℝ) a))]
 
 private def cylinderIsoBand (r : ℝ≥0) :
     pullbackPlus k (input n r) ⋙ pushforwardPlus k (output n r) ≅ T k V r :=
@@ -131,7 +132,7 @@ private def cylinderIsoBand (r : ℝ≥0) :
     congrIsoOfEq₂ (fun p q => pullbackPlus k p ⋙ pushforwardPlus k q)
       (shear_input n r) (shear_output n r)
 
-omit [HasDerivedCategory ((TopCat.of ((Fin n → ℝ) × (Fin n → ℝ))).Sheaf (ModuleCat.{0} k))] in
+omit [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of ((Fin n → ℝ) × (Fin n → ℝ))))] in
 private theorem cylinderIsoBand_hom (r : ℝ≥0) :
     (cylinderIsoBand n k r).hom =
       corrRestrAlong k (shear n r).hom (input n r) (output n r)
@@ -143,7 +144,7 @@ private theorem changeSquare {C : Type*} [Category* C] {W X Y Z : C}
     (h : a ≫ b = c ≫ d) (ha : a = a') (hb : b = b') (hc : c = c') (hd : d = d') :
     a' ≫ b' = c' ≫ d' := by subst a' b' c' d'; exact h
 
-omit [HasDerivedCategory ((TopCat.of ((Fin n → ℝ) × (Fin n → ℝ))).Sheaf (ModuleCat.{0} k))] in
+omit [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of ((Fin n → ℝ) × (Fin n → ℝ))))] in
 private theorem cylinderIsoBand_restr {r s : ℝ≥0} (h : r ≤ s) :
     corrRestr k (closedCylinderMap (X := E) (box_mono n h) E) (input n s) (output n s) ≫
       (cylinderIsoBand n k r).hom = (cylinderIsoBand n k s).hom ≫
@@ -238,9 +239,9 @@ theorem convolutionRestr_aug {r s : ℝ≥0} (h : r ≤ s) :
   unfold convolutionAug
   rw [← Category.assoc, convolutionRestr_trans]
 
-variable [∀ a b : ℝ, HasDerivedCategory ((Z (Fin n → ℝ) a b).Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Icc u v)).Sheaf (ModuleCat.{0} k))]
+variable [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (Z (Fin n → ℝ) a b))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Icc u v)))]
 
 /-- Compose two closed-box convolutions via the band compositor on their sheared cylinders. -/
 def convolutionComp (r s : ℝ≥0) :

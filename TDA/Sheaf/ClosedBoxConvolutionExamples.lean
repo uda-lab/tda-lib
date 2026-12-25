@@ -17,7 +17,7 @@ attribute [local instance] HasDerivedCategory.standard
 
 /-- The convolution isomorphism on an arbitrary bounded-below input in dimension three. -/
 noncomputable example (k : Type) [Field k] (r : ℝ≥0)
-    (F : DerivedCategory.Plus ((space (Fin 3 → ℝ)).Sheaf (ModuleCat.{0} k))) :
+    (F : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) (space (Fin 3 → ℝ)))) :
     (T k (Fin 3 → ℝ) r).obj F ≅ (convolution 3 k r).obj F :=
   (bandIsoConvolution 3 k r).app F
 
