@@ -8,6 +8,11 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- Position-indexed packing in `TDA.Reeb.Complexity.Packing`: `Packs` is equivalent to the
+  associated bucket fit, radius-one Reeb interleaving, and strict or closed merge-tree
+  interleaving. `PackingExamples` checks feasible, infeasible, repeated-size, empty, and zero-size
+  inputs.
+
 - Common-grid merge interleavings in `TDA.Reeb.Complexity.MergeBridge`: `ray_upper_shift`
   computes the endpoint after thickening a live finite-upper interval, and
   `treeAt_strict_iff`, `treeAt_iff` and `treeAt_geometric_iff` identify merge-tree, component
