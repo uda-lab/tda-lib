@@ -29,5 +29,6 @@ import TDA.Simplicial.Patch.StripExamples
 import TDA.Simplicial.Patch.ComplexExamples
 import TDA.Simplicial.Patch.IndexExamples
 import TDA.Simplicial.Patch.IncidenceExamples
+import TDA.Simplicial.Patch.BoundaryExamples
 import TDA.Simplicial.Localization.BasicExamples
 import TDA.Simplicial.Localization.SubdivisionExamples

@@ -62,6 +62,17 @@ cross-version compatibility promise.
   faces; `mem_iff_of_card_eq_two` and `mem_iff_of_card_eq_three` classify edges and triangles,
   and `rowEdge_subset_tri` places each row edge in the inner second-strip triangle of a port.
 
+- Binary boundary coordinates on patch labels, in `TDA.Simplicial.Patch.Boundary`:
+  `incidentDecidable` supplies finite-set decidability for edge incidence, and `δ` sums
+  incident triangle coefficients over `ZMod 2`; `boundaryMatrix_entry_eq_incident` and
+  `boundaryMatrix_mulVec_eq_delta` specify the binary matrix entries and its action after
+  `edgeEquiv`/`triEquiv` reindexing. `fill` and `loop` extend column values to patch triangles
+  and row values to the three row edges, with `fillLinear` the linear filling map.
+  `fillLinear_apply`, `fill_injective` and `loop_injective` specify its action and injectivity.
+  `boundary_fill` computes the boundary as `loop (mat P *ᵥ v)`, and `supported_iff` characterizes
+  exactly those row-loop boundaries. `BoundaryExamples` checks duplicate ports, cyclic position
+  `2`, pad support, empty columns, the padding-only patch and the concrete face counts.
+
 - `TDA.Persistence.InterleavingComplexity.Mask` and `InverseOK` encode two-sided zero-pattern
   inverse problems over `F = ZMod 2`. `dim`, executable `corner`, and `corner_iff` embed partial
   binary dot-product tests and characterize feasibility. `CornerExamples` checks zero-size,

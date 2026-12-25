@@ -959,3 +959,13 @@ import TDA
 #print axioms TDA.Simplicial.Patch.privateStar_incident_iff
 #print axioms TDA.Simplicial.Patch.private_incident_iff
 #print axioms TDA.Simplicial.Patch.connected
+
+-- Binary boundary coordinates on patch labels.
+#print axioms TDA.Simplicial.Patch.incidentDecidable
+#print axioms TDA.Simplicial.Patch.fillLinear_apply
+#print axioms TDA.Simplicial.Patch.fill_injective
+#print axioms TDA.Simplicial.Patch.loop_injective
+#print axioms TDA.Simplicial.Patch.boundaryMatrix_entry_eq_incident
+#print axioms TDA.Simplicial.Patch.boundaryMatrix_mulVec_eq_delta
+#print axioms TDA.Simplicial.Patch.boundary_fill
+#print axioms TDA.Simplicial.Patch.supported_iff
