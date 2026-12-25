@@ -119,6 +119,11 @@ cross-version compatibility promise.
   `fan_outer_wraparound`, `fan_cap_values`, `fan_cap_cost`, `fan_standalone`, `fan_lift_cost`,
   `empty_lift_cost` and `unused_vertex`.
 
+- Rounding below the depth of a collar subdivision over `F = ZMod 2`.
+  `TDA.Simplicial.Localization.round_cost` bounds the weighted residual of a base filling
+  by the unit-weight residual of the fine filling. `collar_iff` equates attainability on the
+  weighted base and unit-weight mesh at every threshold strictly below the collar depth.
+
 - Port complex face indices: `TDA.Simplicial.Patch.Edge P` tags the row edges, the shell and
   port edges of each column and the padding edges, and `edge P` gives their vertex pairs;
   `edge_card` and `edge_mem` make each a two-vertex face. `edge_injective` and `tri_injective`

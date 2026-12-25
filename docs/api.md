@@ -1699,6 +1699,19 @@ the subdivision, `oldVertex unusedPlan 0` lies in no edge of the subdivision (wh
 segment of `{1, 2}` as an edge), and the incidence sum of every lifted chain at it is `0`
 (`unused_vertex`).
 
+### Rounding a low-cost filling on the collar subdivision
+
+`TDA.Simplicial.Localization.Rounding` works over `F = ZMod 2` for a subdivision
+plan `L` and base reference cycle `z : Cycle1 L.base`.
+
+- `round_cost L z y` takes an arbitrary binary 2-chain `y` on `mesh L`. If adding
+  its boundary to `liftCycle L z` gives unit-weight support strictly below `L.depth`,
+  a binary 2-chain on the base gives weighted support at most that fine support.
+  A band of each collar supplies the old coefficient. Disjoint column crossings
+  bound the number of supported old segments by the number of supported fine edges.
+- `collar_iff L z k hk` identifies the attainability of threshold `k < L.depth`
+  for the lifted cycle on the unit-weight mesh and for the original cycle with `L.weight`.
+
 ### Finite graph complexes and edge-weight filtrations
 
 For a finite simple graph `G` on a linearly ordered vertex type,
