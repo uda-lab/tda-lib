@@ -3,7 +3,7 @@ import TDA.Sheaf.BaseChange
 /-!
 # Units, counits and restrictions of correspondences
 
-Let `k` be a ring and write `Sh(X) := X.Sheaf (ModuleCat k)`. For continuous maps, `f⁻¹` is
+Let `k` be a ring and write `Sh(X) := TopologicalSheaf (ModuleCat k) X`. For continuous maps, `f⁻¹` is
 `pullbackPlus k f`, `Rf_*` is `pushforwardPlus k f`, `η_f` and `ε_f` are the unit and counit of the
 derived adjunction `f⁻¹ ⊣ Rf_*` (`derivedUnit`, `derivedCounit`), and `corrRestr k j p q` is the
 restriction `p⁻¹ ⋙ Rq_* ⟶ (j ≫ p)⁻¹ ⋙ R(j ≫ q)_*` of `TDA.Sheaf.DerivedPlus`.
@@ -107,15 +107,15 @@ end abstract
 section counit
 
 variable {X Y Z : TopCat.{0}}
-  [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Z.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Z)]
 
 /-- **The counit of a composite.** For `f : X ⟶ Y`, `g : Y ⟶ Z` and `M ∈ D⁺(Sh X)`,
 `(f ≫ g)⁻¹` of `Rg_* Rf_* M ≅ R(f ≫ g)_* M` followed by the counit of `f ≫ g` is
 `(f ≫ g)⁻¹ ≅ f⁻¹ g⁻¹`, then `f⁻¹` of the counit of `g` at `Rf_* M`, then the counit of `f`. -/
 lemma derivedCounit_comp_app (f : X ⟶ Y) (g : Y ⟶ Z)
-    (M : DerivedCategory.Plus (X.Sheaf (ModuleCat.{0} k))) :
+    (M : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) X)) :
     (pullbackPlus k (f ≫ g)).map ((pushforwardPlusCompIso k f g).inv.app M) ≫
         (derivedCounit k (f ≫ g)).app M =
       (pullbackPlusCompIso k f g).inv.app ((pushforwardPlus k g).obj ((pushforwardPlus k f).obj M)) ≫
@@ -155,7 +155,7 @@ lemma derivedCounit_comp_app (f : X ⟶ Y) (g : Y ⟶ Z)
 `(τ ≫ q)⁻¹ ≅ τ⁻¹ q⁻¹` and `τ⁻¹` of the counit of `q`, is `Rq_*` of the unit of `τ` followed by
 `Rq_* Rτ_* ≅ R(τ ≫ q)_*`. -/
 lemma derivedUnit_comp_app_counit (τ : X ⟶ Y) (q : Y ⟶ Z)
-    (N : DerivedCategory.Plus (Y.Sheaf (ModuleCat.{0} k))) :
+    (N : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) Y)) :
     (derivedUnit k (τ ≫ q)).app ((pushforwardPlus k q).obj N) ≫
         (pushforwardPlus k (τ ≫ q)).map
           ((pullbackPlusCompIso k τ q).inv.app ((pushforwardPlus k q).obj N) ≫
@@ -172,7 +172,7 @@ lemma derivedUnit_comp_app_counit (τ : X ⟶ Y) (q : Y ⟶ Z)
 `τ ≫ q` at `N`, followed by `R(τ ≫ q)_*` of `(τ ≫ q)⁻¹ ≅ τ⁻¹ q⁻¹`, is the unit of `q`, then
 `Rq_*` of the unit of `τ`, then `Rq_* Rτ_* ≅ R(τ ≫ q)_*`. -/
 lemma derivedUnit_comp_app_pullbackPlusCompIso_inv (τ : X ⟶ Y) (q : Y ⟶ Z)
-    (N : DerivedCategory.Plus (Z.Sheaf (ModuleCat.{0} k))) :
+    (N : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) Z)) :
     (derivedUnit k (τ ≫ q)).app N ≫
         (pushforwardPlus k (τ ≫ q)).map ((pullbackPlusCompIso k τ q).inv.app N) =
       (derivedUnit k q).app N ≫ (pushforwardPlus k q).map ((derivedUnit k τ).app ((pullbackPlus k q).obj N)) ≫
@@ -188,18 +188,18 @@ end counit
 section corr
 
 variable {X' X Z W Z' : TopCat.{0}}
-  [HasDerivedCategory (X'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Z.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (W.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Z'.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Z)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) W)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Z')]
 
 /-- **`corrRestr` against the counit.** For `j : X' ⟶ X`, `(j ≫ q)⁻¹` of the restriction
 `corrRestr k j p q` at `M`, followed by the counit of `j ≫ q`, is `(j ≫ q)⁻¹ ≅ j⁻¹ q⁻¹`, then `j⁻¹`
 of the counit of `q`, then `j⁻¹ p⁻¹ ≅ (j ≫ p)⁻¹`: the adjoint of the restriction is the
 restriction of the counit. -/
 lemma corrRestr_counit (j : X' ⟶ X) (p : X ⟶ Z) (q : X ⟶ W)
-    (M : DerivedCategory.Plus (Z.Sheaf (ModuleCat.{0} k))) :
+    (M : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) Z)) :
     (pullbackPlus k (j ≫ q)).map ((corrRestr k j p q).app M) ≫
         (derivedCounit k (j ≫ q)).app ((pullbackPlus k (j ≫ p)).obj M) =
       (pullbackPlusCompIso k j q).inv.app ((pushforwardPlus k q).obj ((pullbackPlus k p).obj M)) ≫
@@ -221,8 +221,8 @@ lemma corrRestr_counit (j : X' ⟶ X) (p : X ⟶ Z) (q : X ⟶ W)
 Then the restriction along `j` followed by `R(j ≫ q)_* ψ₀` is `Rq_* ψ₁` followed by the
 restriction along `j`. -/
 lemma corrRestr_app_comp_map (j : X' ⟶ X) (p : X ⟶ Z) (p' : X ⟶ Z') (q : X ⟶ W)
-    (Y : DerivedCategory.Plus (Z.Sheaf (ModuleCat.{0} k)))
-    (M : DerivedCategory.Plus (Z'.Sheaf (ModuleCat.{0} k)))
+    (Y : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) Z))
+    (M : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) Z'))
     (ψ₁ : (pullbackPlus k p).obj Y ⟶ (pullbackPlus k p').obj M)
     (ψ₀ : (pullbackPlus k (j ≫ p)).obj Y ⟶ (pullbackPlus k (j ≫ p')).obj M)
     (h : (pullbackPlusCompIso k j p).hom.app Y ≫ ψ₀ =
@@ -241,11 +241,11 @@ end corr
 section transport
 
 variable {V X' X Z Z' : TopCat.{0}}
-  [HasDerivedCategory (V.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (X'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Z.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Z'.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) V)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Z)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Z')]
 
 /-- **Transport of a morphism of inverse images along a composite.** For
 `φ : q⁻¹ N ⟶ p⁻¹ M` on `X` and `i : V ⟶ X'`, `j : X' ⟶ X`, the transport
@@ -253,8 +253,8 @@ variable {V X' X Z Z' : TopCat.{0}}
 of its transport along `j`, up to `i⁻¹ (j ≫ q)⁻¹ ≅ (i ≫ j ≫ q)⁻¹` and
 `i⁻¹ (j ≫ p)⁻¹ ≅ (i ≫ j ≫ p)⁻¹`. -/
 lemma pullbackPlusCompIso_transport (i : V ⟶ X') (j : X' ⟶ X) (q : X ⟶ Z) (p : X ⟶ Z')
-    (N : DerivedCategory.Plus (Z.Sheaf (ModuleCat.{0} k)))
-    (M : DerivedCategory.Plus (Z'.Sheaf (ModuleCat.{0} k)))
+    (N : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) Z))
+    (M : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) Z'))
     (φ : (pullbackPlus k q).obj N ⟶ (pullbackPlus k p).obj M) :
     (pullbackPlusCompIso k i (j ≫ q)).hom.app N ≫ (pullbackPlusCompIso k (i ≫ j) q).inv.app N ≫
         (pullbackPlus k (i ≫ j)).map φ ≫ (pullbackPlusCompIso k (i ≫ j) p).hom.app M =
@@ -278,8 +278,8 @@ lemma pullbackPlusCompIso_transport (i : V ⟶ X') (j : X' ⟶ X) (q : X ⟶ Z) 
 /-- The transport along `τ` and along `π` of a morphism `φ : q⁻¹ N ⟶ p⁻¹ M` agree along
 `τ = π`, up to the identifications of the inverse images. -/
 lemma eqToHom_comp_transport {τ π : V ⟶ X} (h : τ = π) (q : X ⟶ Z) (p : X ⟶ Z')
-    (N : DerivedCategory.Plus (Z.Sheaf (ModuleCat.{0} k)))
-    (M : DerivedCategory.Plus (Z'.Sheaf (ModuleCat.{0} k)))
+    (N : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) Z))
+    (M : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) Z'))
     (φ : (pullbackPlus k q).obj N ⟶ (pullbackPlus k p).obj M) :
     eqToHom (congrArg (fun r => (pullbackPlus k (r ≫ q)).obj N) h) ≫
         (pullbackPlusCompIso k π q).inv.app N ≫ (pullbackPlus k π).map φ ≫
@@ -295,15 +295,15 @@ end transport
 section eq
 
 variable {X Y R X' Z W : TopCat.{0}}
-  [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (R.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) R)]
 
 /-- `pullbackPlusCompIso k π u` against the identification along `u = u'`: `π⁻¹` of the
 identification `u⁻¹ M = u'⁻¹ M`, then `π⁻¹ u'⁻¹ ≅ (π ≫ u')⁻¹`, then the identification
 `(π ≫ u')⁻¹ M = (π ≫ u)⁻¹ M`, is `π⁻¹ u⁻¹ ≅ (π ≫ u)⁻¹`. -/
 lemma pullbackPlusCompIso_hom_app_eqToHom (π : X ⟶ Y) {u u' : Y ⟶ R} (h : u = u')
-    (M : DerivedCategory.Plus (R.Sheaf (ModuleCat.{0} k))) :
+    (M : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) R)) :
     (pullbackPlus k π).map ((eqToHom (congrArg (pullbackPlus k) h)).app M) ≫
         (pullbackPlusCompIso k π u').hom.app M ≫
         eqToHom (congrArg (fun r => (pullbackPlus k (π ≫ r)).obj M) h.symm) =
@@ -315,7 +315,7 @@ lemma pullbackPlusCompIso_hom_app_eqToHom (π : X ⟶ Y) {u u' : Y ⟶ R} (h : u
 `(π ≫ u)⁻¹ ≅ π⁻¹ u⁻¹`, then `π⁻¹` of the identification `u⁻¹ M = u'⁻¹ M`, then
 `π⁻¹ u'⁻¹ ≅ (π ≫ u')⁻¹` is the identification `(π ≫ u)⁻¹ M = (π ≫ u')⁻¹ M`. -/
 lemma pullbackPlusCompIso_inv_app_eqToHom (π : X ⟶ Y) {u u' : Y ⟶ R} (h : u = u')
-    (M : DerivedCategory.Plus (R.Sheaf (ModuleCat.{0} k))) :
+    (M : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) R)) :
     (pullbackPlusCompIso k π u).inv.app M ≫
         (pullbackPlus k π).map ((eqToHom (congrArg (pullbackPlus k) h)).app M) ≫
         (pullbackPlusCompIso k π u').hom.app M =
@@ -323,11 +323,12 @@ lemma pullbackPlusCompIso_inv_app_eqToHom (π : X ⟶ Y) {u u' : Y ⟶ R} (h : u
   subst h
   simp
 
-variable [HasDerivedCategory (X'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Z.Sheaf (ModuleCat.{0} k))] [HasDerivedCategory (W.Sheaf (ModuleCat.{0} k))]
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Z)]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) W)]
 
-omit [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (R.Sheaf (ModuleCat.{0} k))] in
+omit [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) R)] in
 /-- `corrRestr` along equal maps `j' = j`: the restriction along `j'` is the restriction along `j`
 followed by the identifications `(j ≫ p)⁻¹ = (j' ≫ p)⁻¹` and `R(j ≫ q)_* = R(j' ≫ q)_*`. -/
 lemma corrRestr_eq_of_eq {j j' : X' ⟶ X} (h : j' = j) (p : X ⟶ Z) (q : X ⟶ W) :
@@ -344,9 +345,9 @@ end eq
 section unitIso
 
 variable {X Y Z' : TopCat.{0}}
-  [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Z'.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Z')]
 
 /-- **The unit isomorphism of a correspondence with equal legs.** For `u = v : X ⟶ Y` with
 invertible derived unit `𝟭 ⟶ v⁻¹ ⋙ Rv_*`, the isomorphism `u⁻¹ ⋙ Rv_* ≅ 𝟭`: `u⁻¹ = v⁻¹`, then the
@@ -359,7 +360,7 @@ def corrUnitIso {u v : X ⟶ Y} (h : u = v) [IsIso (derivedUnit k v)] :
 /-- `v⁻¹` of the inverse of `corrUnitIso`, followed by the counit of `v` at `u⁻¹ M`, is the
 identification `v⁻¹ M = u⁻¹ M`. -/
 lemma pullbackPlus_map_corrUnitIso_inv_app_counit {u v : X ⟶ Y} (h : u = v)
-    [IsIso (derivedUnit k v)] (M : DerivedCategory.Plus (Y.Sheaf (ModuleCat.{0} k))) :
+    [IsIso (derivedUnit k v)] (M : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) Y)) :
     (pullbackPlus k v).map ((corrUnitIso k h).inv.app M) ≫
         (derivedCounit k v).app ((pullbackPlus k u).obj M) =
       (eqToHom (congrArg (pullbackPlus k) h.symm)).app M := by
@@ -368,7 +369,7 @@ lemma pullbackPlus_map_corrUnitIso_inv_app_counit {u v : X ⟶ Y} (h : u = v)
   rw [derivedAdjunction_unit, derivedAdjunction_counit] at t
   simp [corrUnitIso, t]
 
-omit [HasDerivedCategory (Z'.Sheaf (ModuleCat.{0} k))] in
+omit [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Z')] in
 /-- A composite through a naturality square `nat`, a factorisation `hX` and an identity `hV`. -/
 private lemma comp_eq_of_nat' {C : Type*} [Category* C] {A A' B B' G F : C} (X'' : A ⟶ A')
     (ci : A' ⟶ B') (Le : B' ⟶ G) (c : G ⟶ F) (ci₀ : A ⟶ B) (LX : B ⟶ B') (Lf : B ⟶ G)
@@ -380,7 +381,7 @@ private lemma comp_eq_of_nat' {C : Type*} [Category* C] {A A' B B' G F : C} (X''
 of `corrUnitIso` followed by the transport along `π` of the counit of `v` at `u⁻¹ M` is the
 identification `(π ≫ v)⁻¹ M = (π ≫ u)⁻¹ M`. -/
 lemma pullbackPlus_map_corrUnitIso_inv_app_transport (π : Z' ⟶ X) {u v : X ⟶ Y} (h : u = v)
-    [IsIso (derivedUnit k v)] (M : DerivedCategory.Plus (Y.Sheaf (ModuleCat.{0} k))) :
+    [IsIso (derivedUnit k v)] (M : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) Y)) :
     (pullbackPlus k (π ≫ v)).map ((corrUnitIso k h).inv.app M) ≫
         (pullbackPlusCompIso k π v).inv.app ((pullbackPlus k u ⋙ pushforwardPlus k v).obj M) ≫
         (pullbackPlus k π).map ((derivedCounit k v).app ((pullbackPlus k u).obj M)) ≫
@@ -398,11 +399,11 @@ end unitIso
 section transportCounit
 
 variable {X Y Y' Z' W : TopCat.{0}}
-  [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Y'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Z'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (W.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Z')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) W)]
 
 /-- **The transported counit as a natural transformation.** For `π : Z' ⟶ X` and a correspondence
 `(u, v)` out of `X`, `(π ≫ v)⁻¹ (Rv_* u⁻¹ M) ≅ π⁻¹ v⁻¹ Rv_* u⁻¹ M ⟶ π⁻¹ u⁻¹ M ≅ (π ≫ u)⁻¹ M`:
@@ -418,18 +419,18 @@ def transportCounit (π : Z' ⟶ X) (u : X ⟶ Y') (v : X ⟶ Y) :
         (Functor.leftUnitor _).hom) ≫
     (pullbackPlusCompIso k π u).hom
 
-omit [HasDerivedCategory (W.Sheaf (ModuleCat.{0} k))] in
+omit [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) W)] in
 /-- The components of `transportCounit`. -/
 lemma transportCounit_app (π : Z' ⟶ X) (u : X ⟶ Y') (v : X ⟶ Y)
-    (M : DerivedCategory.Plus (Y'.Sheaf (ModuleCat.{0} k))) :
+    (M : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) Y')) :
     (transportCounit k π u v).app M =
       (pullbackPlusCompIso k π v).inv.app ((pullbackPlus k u ⋙ pushforwardPlus k v).obj M) ≫
         (pullbackPlus k π).map ((derivedCounit k v).app ((pullbackPlus k u).obj M)) ≫
         (pullbackPlusCompIso k π u).hom.app M := by
   simp [transportCounit]
 
-omit [HasDerivedCategory (Y'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (W.Sheaf (ModuleCat.{0} k))] in
+omit [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) W)] in
 /-- **Equal legs against the transported counit.** For `u = v` with invertible derived unit of `v`,
 `(π ≫ v)⁻¹` of the inverse of `corrUnitIso k h`, followed by `transportCounit k π u v`, is the
 identification `(π ≫ v)⁻¹ = (π ≫ u)⁻¹`; a statement about natural transformations. -/
@@ -445,8 +446,8 @@ lemma whiskerRight_corrUnitIso_inv_transportCounit (π : Z' ⟶ X) {u v : X ⟶ 
     Functor.leftUnitor_hom_app, eqToHom_refl, NatTrans.id_app] at this ⊢
   exact this.trans (Category.id_comp _).symm
 
-omit [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Y'.Sheaf (ModuleCat.{0} k))] in
+omit [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y')] in
 /-- **Equal legs against a restriction.** For `u = v : W ⟶ Y` with invertible derived unit of `v`
 and `σ : Z' ⟶ W`, the inverse of `corrUnitIso k h` followed by the restriction along `σ` is the
 derived unit of `σ ≫ v` followed by the identification `(σ ≫ v)⁻¹ = (σ ≫ u)⁻¹`. -/
@@ -465,7 +466,7 @@ lemma corrUnitIso_inv_corrRestr (σ : Z' ⟶ W) {u v : W ⟶ Y} (h : u = v)
     Category.comp_id, eqToHom_refl, corrRestr_app, derivedUnit_comp_app', n]
   rfl
 
-omit [HasDerivedCategory (W.Sheaf (ModuleCat.{0} k))] in
+omit [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) W)] in
 /-- **The unit of a composite against the transported counit.** For `π : Z' ⟶ X`, a
 correspondence `(u, v)` out of `X` and `c = π ≫ v`, the derived unit of `c` at `Rv_* u⁻¹ M`,
 followed by `Rc_*` of the transported counit, is the restriction `corrRestr k π u v` along `π`,

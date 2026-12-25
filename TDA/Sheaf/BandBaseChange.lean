@@ -45,21 +45,21 @@ variable (k : Type) [Ring k] (a y : ℝ)
 comparison at the `n`-th term. -/
 @[simp]
 theorem baseChangeCochain_fibreEmb_app_hom_f
-    (K : CochainComplex.Plus ((D a).Sheaf (ModuleCat.{0} k))) (n : ℤ) :
+    (K : CochainComplex.Plus (TopologicalSheaf (ModuleCat.{0} k) (D a))) (n : ℤ) :
     ((baseChangeCochain k (fibreEmb_comp_q a y)).app K).hom.f n =
       stalkComparison k a y (K.obj.X n) := by
   rw [baseChangeCochain_app_hom_f, baseChangeSheaf_fibreEmb_app]
 
 /-- The termwise underived base change of the fibre square is an isomorphism of complexes. -/
 instance isIso_baseChangeCochain_fibreEmb_app
-    (K : CochainComplex.Plus ((D a).Sheaf (ModuleCat.{0} k))) :
+    (K : CochainComplex.Plus (TopologicalSheaf (ModuleCat.{0} k) (D a))) :
     IsIso ((baseChangeCochain k (fibreEmb_comp_q a y)).app K) :=
   (isFibreParam_fibreEmb a y).isIso_baseChangeCochain_app k K
 
-variable [HasDerivedCategory ((D a).Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (realLine.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory ((TopCat.of (Set.Icc (y - a) (y + a))).Sheaf (ModuleCat.{0} k))]
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (D a))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc (y - a) (y + a))))]
 
 /-- **Proper base change on the fibres of a band projection.** The base-change morphism of the
 fibre square `fibreEmb a y ≫ q a = toPt _ ≫ ptAt y`,
@@ -82,29 +82,29 @@ def stalkFormula :
 theorem stalkFormula_hom : (stalkFormula k a y).hom = baseChange k (fibreEmb_comp_q a y) := rfl
 
 private local instance pushforwardQAdditive :
-    (TopCat.Sheaf.pushforward (ModuleCat.{0} k) (q a)).Additive :=
+    (TopologicalSheaf.pushforward (ModuleCat.{0} k) (q a)).Additive :=
   pushforward_additive k (q a)
 
 private local instance pullbackPointAdditive :
-    (TopCat.Sheaf.pullback (ModuleCat.{0} k) (ptAt y)).Additive :=
+    (TopologicalSheaf.pullback (ModuleCat.{0} k) (ptAt y)).Additive :=
   pullback_additive k (ptAt y)
 
 private local instance pushforwardFibreToPointAdditive :
-    (TopCat.Sheaf.pushforward (ModuleCat.{0} k)
+    (TopologicalSheaf.pushforward (ModuleCat.{0} k)
       (toPt (TopCat.of (Set.Icc (y - a) (y + a))))).Additive :=
   pushforward_additive k (toPt (TopCat.of (Set.Icc (y - a) (y + a))))
 
 private local instance pullbackFibreAdditive :
-    (TopCat.Sheaf.pullback (ModuleCat.{0} k) (fibreEmb a y)).Additive :=
+    (TopologicalSheaf.pullback (ModuleCat.{0} k) (fibreEmb a y)).Additive :=
   pullback_additive k (fibreEmb a y)
 
 private local instance pullbackPointFiniteLimits :
-    PreservesFiniteLimits (TopCat.Sheaf.pullback (ModuleCat.{0} k) (ptAt y)) :=
+    PreservesFiniteLimits (TopologicalSheaf.pullback (ModuleCat.{0} k) (ptAt y)) :=
   pullback_preservesFiniteLimits k (ptAt y)
 
 private local instance pullbackPointFiniteColimits :
-    PreservesFiniteColimits (TopCat.Sheaf.pullback (ModuleCat.{0} k) (ptAt y)) := by
-  letI := (TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k)
+    PreservesFiniteColimits (TopologicalSheaf.pullback (ModuleCat.{0} k) (ptAt y)) := by
+  letI := (TopologicalSheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k)
     (ptAt y)).leftAdjoint_preservesColimits
   infer_instance
 
@@ -113,18 +113,18 @@ private local instance pullbackPointFiniteColimits :
 comparison of `(ptAt y)⁻¹`, then `Q` of the termwise stalk comparisons
 (`baseChangeCochain_fibreEmb_app_hom_f`), then the comparisons of `Γ([y - a, y + a]; -)` and of
 `(fibreEmb a y)⁻¹`. -/
-theorem stalkFormula_hom_app_Q (K : CochainComplex.Plus ((D a).Sheaf (ModuleCat.{0} k))) :
+theorem stalkFormula_hom_app_Q (K : CochainComplex.Plus (TopologicalSheaf (ModuleCat.{0} k) (D a))) :
     (pullbackPlus k (ptAt y)).map
-        ((TopCat.Sheaf.pushforward (ModuleCat.{0} k) (q a)).rightDerivedFunctorPlusUnit.app K) ≫
+        ((TopologicalSheaf.pushforward (ModuleCat.{0} k) (q a)).rightDerivedFunctorPlusUnit.app K) ≫
       (stalkFormula k a y).hom.app (DerivedCategory.Plus.Q.obj K) =
-    inv ((TopCat.Sheaf.pullback (ModuleCat.{0} k) (ptAt y)).rightDerivedFunctorPlusUnit.app
-        ((TopCat.Sheaf.pushforward (ModuleCat.{0} k) (q a)).mapCochainComplexPlus.obj K)) ≫
+    inv ((TopologicalSheaf.pullback (ModuleCat.{0} k) (ptAt y)).rightDerivedFunctorPlusUnit.app
+        ((TopologicalSheaf.pushforward (ModuleCat.{0} k) (q a)).mapCochainComplexPlus.obj K)) ≫
       DerivedCategory.Plus.Q.map ((baseChangeCochain k (fibreEmb_comp_q a y)).app K) ≫
-      (TopCat.Sheaf.pushforward (ModuleCat.{0} k)
+      (TopologicalSheaf.pushforward (ModuleCat.{0} k)
           (toPt (TopCat.of (Set.Icc (y - a) (y + a))))).rightDerivedFunctorPlusUnit.app
-        ((TopCat.Sheaf.pullback (ModuleCat.{0} k) (fibreEmb a y)).mapCochainComplexPlus.obj K) ≫
+        ((TopologicalSheaf.pullback (ModuleCat.{0} k) (fibreEmb a y)).mapCochainComplexPlus.obj K) ≫
       (pushforwardPlus k (toPt (TopCat.of (Set.Icc (y - a) (y + a))))).map
-        ((TopCat.Sheaf.pullback (ModuleCat.{0} k) (fibreEmb a y)).rightDerivedFunctorPlusUnit.app
+        ((TopologicalSheaf.pullback (ModuleCat.{0} k) (fibreEmb a y)).rightDerivedFunctorPlusUnit.app
           K) :=
   baseChange_app_Q k (fibreEmb_comp_q a y) K
 
