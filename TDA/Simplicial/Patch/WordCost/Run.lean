@@ -296,8 +296,9 @@ stream charge covers both top-level appends (at most `6*R` for branch/read/cell-
 the separate `stream.length` pass (at most `2*R` for reads and successor arithmetic). The
 `2*W` envelope charge covers the `wire.length` pass. Its fixed 32 units cover the arithmetic
 forming the bound and combined work total, fixed envelope fields, and the one subtraction in
-`decodeRank` after the oracle answer arrives. Compiler substitutions and processor instructions
-are outside this source-equation model. -/
+`decodeRank` after the oracle answer arrives. The separate fixed 128 charge covers the seven
+records in `emitPad` and their bounded identifier arithmetic. Compiler substitutions and
+processor instructions are outside this source-equation model. -/
 def runEval (s : Sparse) : RunResult :=
   let rows := rowRun (List.range s.r)
   let cols := columnRun (3 * s.r) s.cols
@@ -682,8 +683,11 @@ private theorem run_word_intermediates_bound (s : Sparse) :
             base + 3 + j ≤ (runEval s).wordBound ∧
             collarId base k j t ≤ (runEval s).wordBound ∧
             gapId base j t ≤ (runEval s).wordBound)) ∧
+      (1 + s.r + (columnRun (3 * s.r) s.cols).columnCount +
+        (columnRun (3 * s.r) s.cols).occurrenceCount ≤ (runEval s).wordBound) ∧
       (4096 * (1 + s.r + (columnRun (3 * s.r) s.cols).columnCount +
-        (columnRun (3 * s.r) s.cols).occurrenceCount) ≤ (runEval s).wordBound) := by
+        (columnRun (3 * s.r) s.cols).occurrenceCount) ≤ (runEval s).wordBound) ∧
+      (4095 ≤ (runEval s).wordBound) := by
   obtain ⟨hr, hc, hocc, hbases⟩ := run_loop_indices_bounded s
   obtain ⟨hrow, hcol, hserialization⟩ := run_counter_components_bound s
   have hsize : size s.ports ≤ (runEval s).wordBound := by
@@ -741,7 +745,7 @@ private theorem run_word_intermediates_bound (s : Sparse) :
     exact (Nat.le_of_lt ((emit_ids s hqEmit).2 i hi)).trans hsize
   refine ⟨hr.trans hsize, hc.trans hsize, hmass, hocccount, ?_, ?_,
     hrow.trans hwork, hcol.trans hwork, hserialization.trans hwork,
-    hwire, hstream, hnext, hrecordIds, ?_, ?_, ?_, ?_⟩
+    hwire, hstream, hnext, hrecordIds, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro rows hrows
     exact (hocc rows hrows).trans hsize
   · intro b hb
@@ -770,10 +774,18 @@ private theorem run_word_intermediates_bound (s : Sparse) :
         hcollar j hj t ht
       exact ⟨h3j.trans hsize, hbaseJ.trans hsize, hgapLeft.trans hsize,
         hgapRight.trans hsize, hcollarBound.trans hsize, hgapBound.trans hsize⟩
+  · change 1 + s.r + (columnRun (3 * s.r) s.cols).columnCount +
+      (columnRun (3 * s.r) s.cols).occurrenceCount ≤
+        4096 * (1 + s.r + (columnRun (3 * s.r) s.cols).columnCount +
+          (columnRun (3 * s.r) s.cols).occurrenceCount) + 4095
+    omega
   · change 4096 * (1 + s.r + (columnRun (3 * s.r) s.cols).columnCount +
       (columnRun (3 * s.r) s.cols).occurrenceCount) ≤
         4096 * (1 + s.r + (columnRun (3 * s.r) s.cols).columnCount +
           (columnRun (3 * s.r) s.cols).occurrenceCount) + 4095
+    omega
+  · change 4095 ≤ 4096 * (1 + s.r + (columnRun (3 * s.r) s.cols).columnCount +
+      (columnRun (3 * s.r) s.cols).occurrenceCount) + 4095
     omega
 
 /-- A uniform linear constant follows from the explicit evaluator bound. -/
