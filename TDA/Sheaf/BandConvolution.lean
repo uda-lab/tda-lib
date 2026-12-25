@@ -219,9 +219,13 @@ lemma restr_trans {a b c : ℝ} (hab : a ≤ b) (hbc : b ≤ c) :
     restr k hbc ≫ restr k hab = restr k (hab.trans hbc) :=
   corrRestr_comp k (incl hab) (incl hbc) (p c) (q c)
 
+private theorem isIso_derivedUnit_q_zero : IsIso (derivedUnit k (q 0)) :=
+  isIso_derivedUnit k (q 0)
+
 /-- `T_0 ≅ 𝟭`: on the zero band `p 0 = q 0` is a homeomorphism, and the derived unit of `q 0`
 is invertible. -/
 def T0Iso : T k 0 ≅ 𝟭 _ :=
+  letI := isIso_derivedUnit_q_zero k
   Functor.isoWhiskerRight (eqToIso (congrArg (pullbackPlus k) p_zero_eq_q_zero))
       (pushforwardPlus k (q 0)) ≪≫
     (asIso (derivedUnit k (q 0))).symm
@@ -247,7 +251,7 @@ lemma restr_comp_aug {a b : ℝ} (hab : a ≤ b) (ha : 0 ≤ a) :
 /-- Radius restrictions commute with every integer shift. -/
 instance restr_commShift {a b : ℝ} (h : a ≤ b) : (restr k h).CommShift ℤ := by
   change (corrRestr k (incl h) (p b) (q b)).CommShift ℤ
-  infer_instance
+  exact corrRestr_commShift k (incl h) (p b) (q b)
 
 private theorem pullbackPlus_eqToHom_commShift {f g : D 0 ⟶ realLine} (h : f = g) :
     (eqToHom (congrArg (pullbackPlus k) h)).CommShift ℤ := by
@@ -257,8 +261,9 @@ private theorem pullbackPlus_eqToHom_commShift {f g : D 0 ⟶ realLine} (h : f =
 
 private theorem T0Iso_inv_commShift : (T0Iso k).inv.CommShift ℤ := by
   have := pullbackPlus_eqToHom_commShift k p_zero_eq_q_zero.symm
+  have := derivedUnit_commShift k (q 0)
   rw [T0Iso_inv]
-  infer_instance
+  exact NatTrans.CommShift.comp _ _ _
 
 /-- The band augmentation commutes with every integer shift. -/
 instance aug_commShift {a : ℝ} (h : 0 ≤ a) : (aug k h).CommShift ℤ := by
