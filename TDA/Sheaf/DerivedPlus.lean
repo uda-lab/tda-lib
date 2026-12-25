@@ -228,12 +228,6 @@ def congrIsoOfEq {ι C : Type*} [Category* C] (F : ι → C) {i j : ι} (e : i =
 @[simp] theorem congrIsoOfEq_refl {ι C : Type*} [Category* C] (F : ι → C) (i : ι) :
     congrIsoOfEq F (rfl : i = i) = Iso.refl (F i) := rfl
 
-/-- The induced isomorphism is the one given by equality of the objects. -/
-private theorem congrIsoOfEq_eqToIso {ι C : Type*} [Category* C] (F : ι → C) {i j : ι} (e : i = j) :
-    congrIsoOfEq F e = eqToIso (congrArg F e) := by
-  cases e
-  rfl
-
 /-- The forward map is the canonical morphism from the induced object equality. -/
 theorem congrIsoOfEq_hom {ι C : Type*} [Category* C] (F : ι → C) {i j : ι} (e : i = j) :
     (congrIsoOfEq F e).hom = eqToHom (congrArg F e) := by

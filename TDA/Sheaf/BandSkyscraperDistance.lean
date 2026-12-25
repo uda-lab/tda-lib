@@ -378,8 +378,6 @@ theorem aug_skyscraper_ne_zero (a : ℝ) {ε : ℝ} (hε : 0 ≤ ε) :
   have hz := ((isIsoZero_iff_source_target_isZero _ _).1 hi).2
   exact zero_ne_one ((ModuleCat.isZero_iff_subsingleton.1 hz).elim (0 : k) 1)
 
-variable [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat k))]
-
 private theorem skyscraper_eq_of_sectionsH0 {a ε : ℝ} (hε : 0 ≤ ε)
     {u v : (T k ε).obj (skyscraper k a) ⟶ skyscraper k a}
     (he : (sectionsH0 k).map u ≫ (skyTopIso k a).hom =
@@ -394,6 +392,8 @@ private theorem skyscraper_eq_of_sectionsH0 {a ε : ℝ} (hε : 0 ≤ ε)
         (sectionsH0 k).map m ≫ (skyTopIso k a).hom :=
     (evalTop k).map_comp_assoc (H₀[k].map m) e.hom e₀.hom
   exact (cancel_mono e₀.hom).mp ((compareTop u).trans (he.trans (compareTop v).symm))
+
+variable [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat k))]
 
 private theorem skyscraper_comparison_equation {a b ε : ℝ} (hε : 0 ≤ ε)
     (f : (T k ε).obj (skyscraper k a) ⟶ skyscraper k b)
