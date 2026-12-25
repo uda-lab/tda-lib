@@ -65,6 +65,7 @@ import TDA.Simplicial.Patch.Incidence
 import TDA.Simplicial.Patch.Boundary
 import TDA.Simplicial.Patch.Rank
 import TDA.Simplicial.Patch.Emit
+import TDA.Simplicial.Patch.WordCost
 import TDA.Simplicial.Localization.Basic
 import TDA.Simplicial.Localization.Subdivision
 import TDA.Simplicial.Localization.Lift

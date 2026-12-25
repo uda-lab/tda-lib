@@ -779,6 +779,31 @@ proves the decoded face list has no duplicates; `decoded_faces` identifies its `
 with the `Fin.val`-relabelled faces of `complex s.ports`. `emit_length` gives the record count
 `6 * s.r + 35 * mass s.ports + 20 * s.cols.length + 7`.
 
+`TDA.Simplicial.Patch.WordCost` adds a tagged word encoding: `encodeRecord` writes the record
+tag and its vertex IDs, `serialize` concatenates those records, and `parseWire` reads a full
+stream; `parseWire_serialize` proves the parser roundtrip. `runEval` returns the B7 stream, its
+wire, a conservative charge for the declared word-operation model, the retained column count
+and a numeric-word envelope. `run_fst`, `run_columnCount`, and `run_wire_roundtrip` identify the
+counted stream with `emit`, the retained count with `s.cols.length`, and the parser result with
+the stream;
+`run_wire_length` gives `15 * s.r + 114 * mass s.ports + 61 * s.cols.length + 19`.
+`run_work_exact` gives the charge
+`374 * s.r + 2979 * s.cols.length + 3749 * mass s.ports + 467`, including recursive
+counter additions, both stream assembly appends, stream and wire length passes, serialization
+temporary writes, length successors, append branches and output writes, and the one subtraction
+in `decodeRank`; `run_work_bound` bounds it by `4096 * scale s`, where
+`scale s = 2 + s.cols.length + mass s.ports + s.r`. The returned `wordBound` is computed from
+the retained column and occurrence counts as `4096 * (2 + r + c + N) - 1`, using the equivalent
+construction `4096 * (1 + r + c + N) + 4095` so the multiplication intermediate also fits in
+the envelope. `run_word_bound` proves its linear bound, and the evaluator's intermediate
+invariant bounds helper indices, emitted IDs, wire positions, scaled lengths and counter
+prefixes. `linear_work` packages the operation bound with its
+explicit constant. `decodeRank` subtracts the ordinary F₂ `beta2` answer from the retained
+column count. `oracle_decode` proves that this answer recovers `mat s.ports`'s rank. In
+`run_correctness`, the face-set, parser and work facts are unconditional; when the single oracle
+answer on the wire is `beta2 s.ports`, it recovers the rank for the same duplicate-free emitted
+complex identified by B7.
+
 ## Interval supports, presentations and rank-exact lifting
 
 `SupportInterval.module` constructs a module on any order-convex subset of a
