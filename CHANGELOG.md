@@ -8,6 +8,17 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- Homology bases from simplicial column reductions in
+  `TDA.Persistence.Reduction.SimplicialReductionBasis`. `AliveFaceIndex` labels the live
+  pairs and essential births. `reductionCycleVector`, `prefixReductionCycle` and
+  `prefixReductionCycle_coordinates` give their cycles with the supplied reduction's
+  signed coefficients. `prefixReductionClass` and `sublevelReductionClass` give their
+  classes in actual prefix and closed sublevel homology over a field.
+  `exists_prefixHomologyBasis_of_isColumnReduction` and
+  `exists_sublevelHomologyBasis_of_isColumnReduction` identify these classes as bases.
+  `finrank_prefixHomology_of_isColumnReduction` and
+  `finrank_sublevelHomology_of_isColumnReduction` count their labels.
+
 - Degree components of a column reduction in `TDA.Persistence.Reduction.ReductionDegreeComponents`.
   `faceDegreeComponent`, `faceDegreeComponent_apply_same` and `faceDegreeComponent_zero`
   project to one degree, retain coordinates in that degree and preserve zero.
