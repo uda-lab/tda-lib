@@ -4215,6 +4215,17 @@ import TDA
 #print axioms TDA.Reeb.Complexity.partsEquiv_arcLabel
 #print axioms TDA.Reeb.Complexity.partsEquiv_symm_vertexLabel
 #print axioms TDA.Reeb.Complexity.partsEquiv_symm_arcLabel
+#print axioms TDA.Reeb.Complexity.activeBit_iff
+#print axioms TDA.Reeb.Complexity.activeBit_roundCell_iff
+#print axioms TDA.Reeb.Complexity.reachTable_zero
+#print axioms TDA.Reeb.Complexity.reachTable_succ
+#print axioms TDA.Reeb.Complexity.reachTable_shape
+#print axioms TDA.Reeb.Complexity.reachTable_seed_entry
+#print axioms TDA.Reeb.Complexity.reachStep_entry
+#print axioms TDA.Reeb.Complexity.reachTable_inactive_entry
+#print axioms TDA.Reeb.Complexity.reachTable_entry_symm
+#print axioms TDA.Reeb.Complexity.linkedBit_iff
+#print axioms TDA.Reeb.Complexity.linkedBit_symm
 
 -- Constructible heights on carriers in any universe.
 #print axioms TDA.Reeb.Interleaving.whiskerRight
