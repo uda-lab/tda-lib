@@ -137,22 +137,22 @@ def windowInclusion (ε y : ℝ) : TopCat.of (Set.Icc (y - ε) (y + ε)) ⟶ rea
 
 /-- The fibre cohomology of an input sheaf, valued in sheaves on the point. -/
 abbrev fibreCohomology (k : Type) [Ring k] (ε y : ℝ)
-    [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
-    [HasDerivedCategory ((TopCat.of (Set.Icc (y - ε) (y + ε))).Sheaf (ModuleCat k))]
-    (F : realLine.Sheaf (ModuleCat k)) (i : ℤ) : pt.Sheaf (ModuleCat k) :=
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat k) pt)]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of (Set.Icc (y - ε) (y + ε))))]
+    (F : TopologicalSheaf (ModuleCat k) realLine) (i : ℤ) : TopologicalSheaf (ModuleCat k) pt :=
   (Plus.homologyFunctor _ i).obj
     ((pushforwardPlus k (toPt _)).obj ((Plus.singleFunctor _ 0).obj
-      ((TopCat.Sheaf.pullback (ModuleCat k) (windowInclusion ε y)).obj F)))
+      ((TopologicalSheaf.pullback (ModuleCat k) (windowInclusion ε y)).obj F)))
 
 variable {k : Type} [Field k] {m : ℕ} {p : Fin m → ℝ}
   (hp : StrictMono p) (J : FiniteInterval (2 * m + 1)) {ε y : ℝ}
 
-local notation "ISh[" k "," hp "," J "]" => Functor.obj (extension k hp) (interval _ J)
+local notation "ISh[" k "," hp "," J "]" => Functor.obj (TopologicalSheaf.asTarget (extension k hp)) (interval _ J)
 
 section Fibre
 
-variable [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
-  [HasDerivedCategory ((TopCat.of (Set.Icc (y - ε) (y + ε))).Sheaf (ModuleCat k))]
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat k) pt)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of (Set.Icc (y - ε) (y + ε))))]
 
 /-- Degree-one cohomology of the fibre vanishes away from the degree-one output set. The proof
 lifts germs on opens avoiding the excluded endpoint in the window, if there is one. -/
@@ -184,64 +184,63 @@ local notation "H[" k "," ε "," i "]" =>
 section Stalk
 
 private theorem stalk_preservesZeroMorphisms {X : TopCat.{0}} (x : X) :
-    (TopCat.Sheaf.forget (ModuleCat k) X ⋙
+    (TopologicalSheaf.forget (ModuleCat k) X ⋙
       TopCat.Presheaf.stalkFunctor (ModuleCat k) x).PreservesZeroMorphisms := by
   classical
   letI := (stalkSkyscraperSheafAdjunction (X := X) (C := ModuleCat k) x).isLeftAdjoint
   exact Functor.preservesZeroMorphisms_of_isLeftAdjoint _
 
-variable [HasDerivedCategory (realLine.Sheaf (ModuleCat k))]
-  [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
-  [HasDerivedCategory ((TopCat.of (Set.Icc (y - ε) (y + ε))).Sheaf (ModuleCat k))]
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat k) realLine)]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (D a))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat k) pt)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of (Set.Icc (y - ε) (y + ε))))]
 
 /-- The stalk at `y` of degree-`i` convolution is the degree-`i` cohomology of the fibre,
 viewed as a sheaf on the point. -/
 theorem nonempty_iso_pullback_homology_T_fibre
-    (F : realLine.Sheaf (ModuleCat k)) (i : ℤ) :
-    Nonempty ((TopCat.Sheaf.pullback (ModuleCat k) (ptOf (X := realLine) y)).obj
+    (F : TopologicalSheaf (ModuleCat k) realLine) (i : ℤ) :
+    Nonempty ((TopologicalSheaf.pullback (ModuleCat k) (ptOf (X := realLine) y)).obj
       ((H[k,ε,i]).obj F) ≅ fibreCohomology k ε y F i) := by
   let A := (Plus.singleFunctor _ 0).obj F
   let G := (pullbackPlus k (p ε)).obj A
   let K := TopCat.of (Set.Icc (y - ε) (y + ε))
-  let : HasDerivedCategory ((TopCat.of
-    (Set.Icc ((intervalFibration_q ε).lo y) ((intervalFibration_q ε).hi y))).Sheaf
-      (ModuleCat k)) := inferInstanceAs (HasDerivedCategory (K.Sheaf (ModuleCat k)))
+  let : HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of
+    (Set.Icc ((intervalFibration_q ε).lo y) ((intervalFibration_q ε).hi y)))) := inferInstanceAs (HasDerivedCategory (TopologicalSheaf (ModuleCat k) K))
   have hcomp : fibreEmb ε y ≫ p ε = windowInclusion ε y := rfl
   letI := pullback_additive k (ptOf (X := realLine) y)
   letI := pullback_preservesFiniteLimits k (ptOf (X := realLine) y)
-  letI := (TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat k)
+  letI := (TopologicalSheaf.pullbackPushforwardAdjunction (ModuleCat k)
     (ptOf (X := realLine) y)).leftAdjoint_preservesColimits
   obtain ⟨e⟩ := nonempty_homology_rightDerivedFunctorPlus_of_exact
-    (TopCat.Sheaf.pullback (ModuleCat k) (ptOf (X := realLine) y)) ((T k ε).obj A) i
+    (TopologicalSheaf.pullback (ModuleCat k) (ptOf (X := realLine) y)) ((T k ε).obj A) i
   refine ⟨e.symm ≪≫ (Plus.homologyFunctor _ i).mapIso
     (((intervalFibration_q ε).stalkFormula k y).app G ≪≫
       (pushforwardPlus k (toPt K)).mapIso ?_)⟩
   letI := pullback_additive k (windowInclusion ε y)
   letI := pullback_preservesFiniteLimits k (windowInclusion ε y)
-  letI := (TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat k)
+  letI := (TopologicalSheaf.pullbackPushforwardAdjunction (ModuleCat k)
     (windowInclusion ε y)).leftAdjoint_preservesColimits
   exact ((pullbackPlusCompIso k (fibreEmb ε y) (p ε)).app A) ≪≫
     (pullbackPlusCongrIso k hcomp).app A ≪≫
-    rightDerivedFunctorPlusSingleIso (TopCat.Sheaf.pullback (ModuleCat k)
+    rightDerivedFunctorPlusSingleIso (TopologicalSheaf.pullback (ModuleCat k)
       (windowInclusion ε y)) 0 F
 
 /-- The stalk of the convolution cohomology sheaf is the coefficient module of the fibre
 cohomology sheaf on the point. -/
-theorem nonempty_iso_stalk_T_fibre (F : realLine.Sheaf (ModuleCat k)) (i : ℤ) :
+theorem nonempty_iso_stalk_T_fibre (F : TopologicalSheaf (ModuleCat k) realLine) (i : ℤ) :
     Nonempty (((H[k,ε,i]).obj F).presheaf.stalk y ≅
       (fibreCohomology k ε y F i).presheaf.stalk (PUnit.unit : pt)) := by
   obtain ⟨e⟩ := nonempty_iso_pullback_homology_T_fibre (ε := ε) (y := y) F i
   let es := stalkPullbackSheafIso k (ptOf (X := realLine) y) ((H[k,ε,i]).obj F) (PUnit.unit : pt)
   let stalk := TopCat.Presheaf.stalkFunctor (X := pt) (ModuleCat k) PUnit.unit
-  exact ⟨es ≪≫ stalk.mapIso ((TopCat.Sheaf.forget (ModuleCat k) pt).mapIso e)⟩
+  exact ⟨es ≪≫ stalk.mapIso ((TopologicalSheaf.forget (ModuleCat k) pt).mapIso e)⟩
 
 /-- The degree-one convolution sheaf has zero stalk at every centre outside the output set. -/
 theorem isZero_stalk_H1T_interval
     (hy : y ∉ outSet1 ε (intervalSet p J)) :
     IsZero (((H[k,ε,1]).obj (ISh[k,hp,J])).presheaf.stalk y) := by
   obtain ⟨e⟩ := nonempty_iso_stalk_T_fibre (ε := ε) (y := y) (ISh[k,hp,J]) 1
-  let st := TopCat.Sheaf.forget (ModuleCat k) pt ⋙
+  let st := TopologicalSheaf.forget (ModuleCat k) pt ⋙
     TopCat.Presheaf.stalkFunctor (X := pt) (ModuleCat k) PUnit.unit
   letI : st.PreservesZeroMorphisms := stalk_preservesZeroMorphisms (k := k) (X := pt) PUnit.unit
   exact (st.map_isZero (isZero_fibreCohomology_one_interval hp J hy)).of_iso e
@@ -256,7 +255,7 @@ theorem nonempty_iso_fibreCohomology_zero_interval (hε : 0 ≤ ε)
   obtain ⟨ey⟩ := nonempty_iso_stalk_T_fibre (ε := ε) (y := y) (ISh[k,hp,J]) 0
   obtain ⟨ek⟩ := nonempty_stalk_extension_interval_iso k (strictMono_sortedBreakpoints _)
     (J := K) (hK.symm ▸ hy)
-  let st := TopCat.Sheaf.forget (ModuleCat k) realLine ⋙
+  let st := TopologicalSheaf.forget (ModuleCat k) realLine ⋙
     TopCat.Presheaf.stalkFunctor (X := realLine) (ModuleCat k) y
   exact ⟨ey.symm ≪≫ st.mapIso e ≪≫ ek⟩
 
@@ -265,12 +264,13 @@ theorem isZero_fibreCohomology_zero_interval (hε : 0 ≤ ε)
     (hy : y ∉ outSet0 ε (intervalSet p J)) :
     IsZero (fibreCohomology k ε y (ISh[k,hp,J]) 0) := by
   obtain ⟨ey⟩ := nonempty_iso_stalk_T_fibre (ε := ε) (y := y) (ISh[k,hp,J]) 0
-  rw [TopCat.Sheaf.isZero_iff_stalkFunctor_obj_isZero]
+  refine (TopCat.Sheaf.isZero_iff_stalkFunctor_obj_isZero
+    (fibreCohomology k ε y (ISh[k,hp,J]) 0).toMathlib).2 ?_
   intro x
   have hx : x = (PUnit.unit : pt) := Subsingleton.elim _ _
   subst x
   refine IsZero.of_iso ?_ ey.symm
-  let st := TopCat.Sheaf.forget (ModuleCat k) realLine ⋙
+  let st := TopologicalSheaf.forget (ModuleCat k) realLine ⋙
     TopCat.Presheaf.stalkFunctor (X := realLine) (ModuleCat k) y
   letI : st.PreservesZeroMorphisms := stalk_preservesZeroMorphisms (k := k) (X := realLine) y
   rcases (outSet0 ε (intervalSet p J)).eq_empty_or_nonempty with he | hn
@@ -283,14 +283,14 @@ end Stalk
 
 section Amplitude
 
-variable [HasDerivedCategory (realLine.Sheaf (ModuleCat k))]
-  [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat k))]
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat k) realLine)]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (D a))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of (Set.Icc u v)))]
 
 /-- The convolution of a sheaf in degree zero has no cohomology outside degrees zero and one. -/
 theorem isZero_homology_T_single (ε : ℝ)
-    (F : realLine.Sheaf (ModuleCat k)) (i : ℤ) (hi : i < 0 ∨ 2 ≤ i) :
+    (F : TopologicalSheaf (ModuleCat k) realLine) (i : ℤ) (hi : i < 0 ∨ 2 ≤ i) :
     IsZero ((H[k,ε,i]).obj F) := by
   let A := (Plus.singleFunctor _ 0).obj F
   rcases hi with hi | hi
@@ -303,7 +303,8 @@ theorem isZero_homology_T_single (ε : ℝ)
 theorem isZero_H1T_interval (hε : 0 ≤ ε)
     (he : outSet1 ε (intervalSet p J) = ∅) :
     IsZero ((H[k,ε,1]).obj (ISh[k,hp,J])) := by
-  rw [TopCat.Sheaf.isZero_iff_stalkFunctor_obj_isZero]
+  refine (TopCat.Sheaf.isZero_iff_stalkFunctor_obj_isZero
+    ((H[k,ε,1]).obj (ISh[k,hp,J])).toMathlib).2 ?_
   intro y
   exact isZero_stalk_H1T_interval hp J (y := y) (by simp [he])
 
