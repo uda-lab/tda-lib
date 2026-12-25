@@ -147,6 +147,7 @@ theorem directImageComparison_self {a : ℝ} (ha : 0 ≤ a) (f : X ⟶ space E)
     (F : Plus (X.Sheaf (ModuleCat.{0} k))) :
     directImageComparison k E f f (fun x => (dist_self (f x)).le.trans ha) F =
       (aug k E ha).app ((R f).obj F) := by
+  letI := isIso_derivedUnit k (q E 0)
   let s := directImageGraph f f (fun x => (dist_self (f x)).le)
   let t := directImageGraph f f (fun x => (dist_self (f x)).le.trans ha)
   exact compareSelfOfRestriction (derivedAdjunction k f) (T0Iso k E) (restr k E ha)
@@ -261,17 +262,18 @@ augmentation at radius `a + b`. -/
 theorem TComp_inv_app_aug {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
     (M : Plus ((space E).Sheaf (ModuleCat.{0} k))) :
     (TComp k E ha hb).inv.app M ≫ (T k E b).map ((aug k E ha).app M) ≫
-      (aug k E hb).app M = (aug k E (add_nonneg ha hb)).app M :=
-  composite_app_of_iso (TComp k E ha hb).inv (aug k E ha) (aug k E hb)
-    (aug k E (add_nonneg ha hb)) ((asIso (derivedUnit k (𝟙 (space E)))).app M)
-    (Functor.id_obj M)
-    (Functor.comp_obj (pullbackPlus k (𝟙 (space E))) (pushforwardPlus k (𝟙 (space E))) M)
-    (directImageComparison_comp k E ha hb (𝟙 (space E)) (𝟙 (space E)) (𝟙 (space E))
-      (fun _ => (dist_self _).le.trans ha) (fun _ => (dist_self _).le.trans hb)
-      ((pullbackPlus k (𝟙 (space E))).obj M))
-    (directImageComparison_self k E ha (𝟙 (space E)) _)
-    (directImageComparison_self k E hb (𝟙 (space E)) _)
-    (directImageComparison_self k E (add_nonneg ha hb) (𝟙 (space E)) _)
+      (aug k E hb).app M = (aug k E (add_nonneg ha hb)).app M := by
+  letI := isIso_derivedUnit k (𝟙 (space E))
+  exact composite_app_of_iso (TComp k E ha hb).inv (aug k E ha) (aug k E hb)
+      (aug k E (add_nonneg ha hb)) ((asIso (derivedUnit k (𝟙 (space E)))).app M)
+      (Functor.id_obj M)
+      (Functor.comp_obj (pullbackPlus k (𝟙 (space E))) (pushforwardPlus k (𝟙 (space E))) M)
+      (directImageComparison_comp k E ha hb (𝟙 (space E)) (𝟙 (space E)) (𝟙 (space E))
+        (fun _ => (dist_self _).le.trans ha) (fun _ => (dist_self _).le.trans hb)
+        ((pullbackPlus k (𝟙 (space E))).obj M))
+      (directImageComparison_self k E ha (𝟙 (space E)) _)
+      (directImageComparison_self k E hb (𝟙 (space E)) _)
+      (directImageComparison_self k E (add_nonneg ha hb) (𝟙 (space E)) _)
 
 end Composition
 
