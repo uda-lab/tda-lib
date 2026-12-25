@@ -32,6 +32,7 @@ import TDA.Simplicial.Patch.IncidenceExamples
 import TDA.Simplicial.Patch.BoundaryExamples
 import TDA.Simplicial.Patch.RankExamples
 import TDA.Simplicial.Patch.EmitExamples
+import TDA.Simplicial.Patch.WordCostExamples
 import TDA.Simplicial.Localization.BasicExamples
 import TDA.Simplicial.Localization.SubdivisionExamples
 import TDA.Simplicial.Localization.LiftExamples
@@ -39,3 +40,5 @@ import TDA.Simplicial.Localization.RoundingExamples
 import TDA.Simplicial.Localization.RoundingKiteExamples
 import TDA.Simplicial.Localization.WeightedExamples
 import TDA.Simplicial.Localization.TransferExamples
+import TDA.Simplicial.Localization.ExactSourceExamples
+import TDA.Simplicial.Localization.WireExamples

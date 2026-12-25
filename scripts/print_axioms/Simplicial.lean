@@ -1057,3 +1057,36 @@ import TDA
 #print axioms TDA.Simplicial.Patch.decoded_nodup
 #print axioms TDA.Simplicial.Patch.decoded_faces
 #print axioms TDA.Simplicial.Patch.emit_length
+
+-- Certified linear word work and rank decoding for sparse port emission.
+#print axioms TDA.Simplicial.Patch.parseWire_serialize
+#print axioms TDA.Simplicial.Patch.run_fst
+#print axioms TDA.Simplicial.Patch.run_columnCount
+#print axioms TDA.Simplicial.Patch.run_wire_roundtrip
+#print axioms TDA.Simplicial.Patch.run_wire_length
+#print axioms TDA.Simplicial.Patch.run_work_exact
+#print axioms TDA.Simplicial.Patch.run_work_bound
+#print axioms TDA.Simplicial.Patch.run_word_bound
+#print axioms TDA.Simplicial.Patch.linear_work
+#print axioms TDA.Simplicial.Patch.oracle_decode
+#print axioms TDA.Simplicial.Patch.run_correctness
+
+-- Exact threshold source for three-dimensional matching.
+#print axioms TDA.Simplicial.Localization.rows
+#print axioms TDA.Simplicial.Localization.system
+#print axioms TDA.Simplicial.Localization.rhs
+#print axioms TDA.Simplicial.Localization.Perfect
+#print axioms TDA.Simplicial.Localization.perfect_iff
+#print axioms TDA.Simplicial.Localization.strict_no
+-- Explicit equation and cycle wires.
+#print axioms TDA.Simplicial.Localization.EquationWire
+#print axioms TDA.Simplicial.Localization.CycleWire
+#print axioms TDA.Simplicial.Localization.equationValid
+#print axioms TDA.Simplicial.Localization.decodePorts
+#print axioms TDA.Simplicial.Localization.decodeTarget
+#print axioms TDA.Simplicial.Localization.equationYes
+#print axioms TDA.Simplicial.Localization.emitUnit
+#print axioms TDA.Simplicial.Localization.cycleValid
+#print axioms TDA.Simplicial.Localization.cycleYes
+#print axioms TDA.Simplicial.Localization.emitUnit_decode
+#print axioms TDA.Simplicial.Localization.emitUnit_iff

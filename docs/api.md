@@ -779,6 +779,31 @@ proves the decoded face list has no duplicates; `decoded_faces` identifies its `
 with the `Fin.val`-relabelled faces of `complex s.ports`. `emit_length` gives the record count
 `6 * s.r + 35 * mass s.ports + 20 * s.cols.length + 7`.
 
+`TDA.Simplicial.Patch.WordCost` adds a tagged word encoding: `encodeRecord` writes the record
+tag and its vertex IDs, `serialize` concatenates those records, and `parseWire` reads a full
+stream; `parseWire_serialize` proves the parser roundtrip. `runEval` returns the B7 stream, its
+wire, a conservative charge for the declared word-operation model, the retained column count
+and a numeric-word envelope. `run_fst`, `run_columnCount`, and `run_wire_roundtrip` identify the
+counted stream with `emit`, the retained count with `s.cols.length`, and the parser result with
+the stream;
+`run_wire_length` gives `15 * s.r + 114 * mass s.ports + 61 * s.cols.length + 19`.
+`run_work_exact` gives the charge
+`374 * s.r + 2979 * s.cols.length + 3749 * mass s.ports + 467`, including recursive
+counter additions, both stream assembly appends, stream and wire length passes, serialization
+temporary writes, length successors, append branches and output writes, and the one subtraction
+in `decodeRank`; `run_work_bound` bounds it by `4096 * scale s`, where
+`scale s = 2 + s.cols.length + mass s.ports + s.r`. The returned `wordBound` is computed from
+the retained column and occurrence counts as `4096 * (2 + r + c + N) - 1`, using the equivalent
+construction `4096 * (1 + r + c + N) + 4095` so the multiplication intermediate also fits in
+the envelope. `run_word_bound` proves its linear bound, and the evaluator's intermediate
+invariant bounds helper indices, emitted IDs, wire positions, scaled lengths and counter
+prefixes. `linear_work` packages the operation bound with its
+explicit constant. `decodeRank` subtracts the ordinary F₂ `beta2` answer from the retained
+column count. `oracle_decode` proves that this answer recovers `mat s.ports`'s rank. In
+`run_correctness`, the face-set, parser and work facts are unconditional; when the single oracle
+answer on the wire is `beta2 s.ports`, it recovers the rank for the same duplicate-free emitted
+complex identified by B7.
+
 ## Interval supports, presentations and rank-exact lifting
 
 `SupportInterval.module` constructs a module on any order-convex subset of a
@@ -1797,6 +1822,37 @@ unsupported and repeated rows at thresholds `2` and `3`.
 unsupported rows; and
 `TDA.Simplicial.InternalTransferExamples.unsupported_mesh_faces_bound` checks the mesh face
 bound, including the pad.
+
+### Exact source gap for three-dimensional matching
+
+`TDA.Simplicial.Localization.ExactSource` constructs a binary port system for a list
+`T : List (Fin q × Fin q × Fin q)`. `rows q m` allocates `q + 1` replicated equations for
+each of the `3*q` coordinate values and one distinct selector equation for each occurrence.
+`system q T` places the three coordinate incidences and that occurrence's selector in each
+column; `rhs q m` assigns one to coordinate equations and zero to selector equations.
+`Perfect q T` means a subset of zero-based occurrence indices covers every coordinate value
+exactly once in all three positions. `perfect_iff q T` identifies this condition with
+`unitLE (system q T) (rhs q T.length) (3*q)`. If `Perfect q T` fails,
+`strict_no q T h` rules out threshold `3*q+2`.
+`TDA.Simplicial.Localization.ExactSourceExamples` checks the empty `q=0` instance, the empty
+and single-triple `q=1` cases, two identical occurrences with distinct selector rows and
+residual weight eight when both are selected, and a non-covering `q=2` instance.
+
+### Explicit equation and cycle wires
+
+`TDA.Simplicial.Localization.EquationWire` stores a row count, column occurrence lists, target
+bits and a residual threshold. `equationValid` checks the target length and each occurrence's
+row bound; `decodePorts` preserves occurrences in `Patch.Ports`, and `decodeTarget` maps the
+bits to `ZMod 2`. `equationYes` applies `residualLE` to those decoded values. `CycleWire` stores
+explicit face records, edge bits and a support threshold. `cycleValid` checks sorted distinct
+faces, closure, edge-bit count and even selected-edge incidence at each vertex. `cycleYes`
+asks for a homologous cycle within the stored unit-support threshold. `emitUnit` serializes
+the subdivision and lifted reference cycle in the base simplex stream’s encounter order. Malformed equation wires
+produce `([[]], [], 0)`. For a valid input, `emitUnit_decode` proves validity of the output,
+gives its tripled threshold, and identifies its unit-weight attainability at every replacement
+threshold with `unitLE`. `emitUnit_iff` identifies membership in `equationYes` with membership
+of the emitted instance in `cycleYes`. The fixtures in
+`TDA.Simplicial.Localization.WireExamples` exercise emitted edge bits and rejected records.
 
 ### Finite graph complexes and edge-weight filtrations
 
@@ -3270,6 +3326,43 @@ The fixtures in `TDA.Persistence.InterleavingComplexity.CompressExamples` constr
 zero-shift interleaving whose block lifts project to the non-permutation binary shear, test a
 missing-target-slot constraint, and exercise one-slot and zero-summand families. This is an
 independent construction and makes no paper-equivalence claim.
+
+### Expanding masked inverses to certificates
+
+Import `TDA.Persistence.InterleavingComplexity.Expand`. For `L N : Family n s` and `0 < s`,
+`expand` turns a `MatrixPair ε L N` into a `CoordinateInterleaving ε` between the validated
+presentations. `family_iff` states both directions, with `compress` supplying the reverse
+direction. The construction lifts each nonzero compressed entry using a target slot chosen for
+that source slot, and obtains relation witnesses at the single and doubled shifts from the
+live-kernel property.
+
+`ExpandShearExamples` checks a concrete non-permutation shear certificate at shift zero and all
+four equations as matrix equalities, then applies `expand` to its zero-shift pair.
+`ExpandShearPositiveExamples` checks the translated shear certificate at shift one and all four
+equations as matrix equalities, then applies `expand` to its positive-shift pair. `ExpandExamples`
+checks repeated slots, per-source target-slot choices, and one-slot and zero-summand families.
+`ExpandBoundaryExamples` checks the composite equation at the doubled-shift grade boundary and the
+vacuous slot masks and empty presentation matrices at `s = 0`, which is outside the theorem's
+positive-slot hypothesis. This is an independent construction and makes no paper-equivalence
+claim.
+
+### Witnessed threshold and one-sided distance gap
+
+Import `TDA.Persistence.InterleavingComplexity.Gap`. For a mask `M : Mask n`,
+`AtRadius M ε` means the validated presentations of `left M` and `right M` admit a
+real-coordinate interleaving at radius `ε`; `dist M` is their coordinate interleaving distance.
+For `0 < n`, `atRadius_iff` states that an interleaving exists exactly when
+`(1 ≤ ε ∧ InverseOK M) ∨ 3 ≤ ε`. Under the same positive-size hypothesis, `gap` proves the
+distance is `1` when `InverseOK M` holds and `3` otherwise.
+
+For `0 < n`, `estimate_lt_three_iff` states that if `1 ≤ c`, `c < 3`, `dist M ≤ y` and
+`y ≤ c * dist M`, then `y < 3` exactly when `InverseOK M`. This is the one-sided estimate
+convention for these coordinate interleaving distances.
+
+`GapExamples` checks the `n = 1` no-ban and single-forward-ban masks at radii `0`, `1`, `2`
+and `3`, their distances `1` and `3`, and the `c = 3, y = 3` interval endpoint for both masks.
+For `n = 0`, it checks `AtRadius M 0` and `dist M = 0`. This is an independent construction
+and makes no paper-equivalence claim.
 
 ### Finite presentations of categorical colimits
 
@@ -5192,6 +5285,68 @@ The occurrence indices are `singleOcc`, `repeatedOcc0`, `repeatedOcc1` and `twoO
 `positiveRowsZeroColumns_no_row_hits` verifies that each row edge is unfilled when there are no
 columns.
 
+`TDA.Persistence.Morse.Optimal.Reverse` (imported by `TDA.Persistence`, same namespace)
+assigns each column-patch triangle to its vertex column or to the first endpoint of its edge
+column with `chargeVertex`; the padding triangle is outside the domain. For every acyclic
+matching `R` on `rooted (Patch.complex (ports G))`, `cover_of_matching` produces a vertex cover
+of `G` with cardinality at most the number of missed rooted triangles. The public fixtures in
+`ReverseExamples` check both endpoint-incidence hits in the middle column of a path, the three-hit
+count of each endpoint-incidence row of a path edge, the lower bound of two missed
+triangles for a 3-cycle, the empty graph and empty matching (including the sole padding
+triangle), and the first-endpoint charge for every edge-column triangle.
+The fixtures are `TDA.Persistence.Morse.Optimal.ReverseExamples.path_middle_incidence_hits`,
+`TDA.Persistence.Morse.Optimal.ReverseExamples.path_edge01_incidence_three_hits`,
+`TDA.Persistence.Morse.Optimal.ReverseExamples.path_empty_matching_has_cover`,
+`TDA.Persistence.Morse.Optimal.ReverseExamples.triangle_cycle_two_misses`,
+`TDA.Persistence.Morse.Optimal.ReverseExamples.emptyGraph_only_pad_triangle`,
+`TDA.Persistence.Morse.Optimal.ReverseExamples.emptyGraph_empty_matching_returns_empty_cover` and
+`TDA.Persistence.Morse.Optimal.ReverseExamples.edgeColumn_charge_first_endpoint`.
+
+`TDA.Persistence.Morse.Optimal.Forward` (namespace `TDA.Persistence.Morse.Optimal`, imported by
+`TDA.Persistence`)
+sets `target G` to `rooted (Patch.complex (ports G))`. `capacity G` is the number of old
+port-complex vertices plus its triangles, including the padding triangle:
+`Patch.size (ports G) + (13 * Patch.mass (ports G) + 6 * (G.n + G.edges.length) + 1)`.
+For `S : Finset (Fin G.n)` with `h : covers G S`, `cover_peel G S h` gives a peel of
+`Patch.complex (ports G)` with exactly `S.card` skipped triangles. It skips bottom gap 0 in
+each selected vertex column, then processes the rest of those columns in phase 0; it processes
+edge columns in phase 1, starting on row-edge side 0 of the port for a covered endpoint
+(choosing endpoint 0 when both qualify); and processes remaining vertex columns in phase 2
+from side 0 of their vertex row. `cover_matching G S h` lifts this peel to an acyclic matching
+on `target G` with `pairs (target G) R + S.card = capacity G`; it requires no minimum-cover
+hypothesis.
+`TDA.Persistence.Morse.Optimal.ForwardExamples` (imported by `TDA.Persistence.Examples`)
+checks the empty graph, an isolated vertex with empty and singleton covers, both singleton
+covers and the two-vertex cover of the one-edge graph, and a two-vertex cover of the triangle
+graph. Its public fixtures are `TDA.Persistence.Morse.Optimal.ForwardExamples.empty_graph_case`,
+`TDA.Persistence.Morse.Optimal.ForwardExamples.isolated_empty_cover_case`,
+`TDA.Persistence.Morse.Optimal.ForwardExamples.isolated_singleton_cover_case`,
+`TDA.Persistence.Morse.Optimal.ForwardExamples.single_edge_left_cover_case`,
+`TDA.Persistence.Morse.Optimal.ForwardExamples.single_edge_right_cover_case`,
+`TDA.Persistence.Morse.Optimal.ForwardExamples.single_edge_both_cover_case` and
+`TDA.Persistence.Morse.Optimal.ForwardExamples.triangle_two_vertex_cover_case`.
+
+`TDA.Persistence.Morse.Optimal.Threshold` (namespace `TDA.Persistence.Morse.Optimal`, imported
+by `TDA.Persistence`) proves the exact cover threshold for every natural budget:
+`cover_iff_reaches` equates a cover of size at most `k` with an acyclic matching having at least
+`capacity G - k` pairs, including budgets greater than capacity. `exists_optimal_matching`
+proves that a global maximum-cardinality matching exists. `optimal_pair_count` uses any such
+maximum to prove the existence of a minimum vertex cover `S` with exact equality
+`pairs (target G) R + S.card = capacity G`.
+`TDA.Persistence.Morse.Optimal.ThresholdExamples` (imported by `TDA.Persistence.Examples`)
+checks the empty graph's four-pair optimum, capacities `4`, `253`, and `658`, the budget-zero
+boundary, the one-edge optimum `capacity - 1`, the triangle optimum `capacity - 2`, and capacity
+and above-capacity budgets. Its public fixtures are
+`TDA.Persistence.Morse.Optimal.ThresholdExamples.accepted_graph_capacities`,
+`TDA.Persistence.Morse.Optimal.ThresholdExamples.empty_graph_optimal_pair_count`,
+`TDA.Persistence.Morse.Optimal.ThresholdExamples.empty_graph_threshold_zero`,
+`TDA.Persistence.Morse.Optimal.ThresholdExamples.single_edge_threshold_zero`,
+`TDA.Persistence.Morse.Optimal.ThresholdExamples.single_edge_threshold_one`,
+`TDA.Persistence.Morse.Optimal.ThresholdExamples.triangle_threshold_zero`,
+`TDA.Persistence.Morse.Optimal.ThresholdExamples.triangle_threshold_one`,
+`TDA.Persistence.Morse.Optimal.ThresholdExamples.triangle_threshold_two` and
+`TDA.Persistence.Morse.Optimal.ThresholdExamples.named_graph_capacity_boundaries`.
+
 ## Unit cancellation of filtered based complexes
 
 `TDA.Persistence.Morse.UnitCancellation` (imported by `TDA.Persistence`, namespace
@@ -7100,6 +7255,48 @@ to tree witnesses. `stayBornLate` is a radius-one interleaving of the trees with
 `0, 1` built by `ofPointwise`; `stayBornLate_toFun`, `stayBornLate_invFun` and
 `stay_bornLate_treeAt` record its components and the interleavings in both orders.
 
+### Common-grid merge interleavings
+
+`ray_upper_shift` gives the upper endpoint of a thickened live interval with finite upper endpoint.
+For merge trees over the same grid, `treeAt_strict_iff` identifies strict-tree interleavings with
+interleavings of the component cosheaves of their layer data at the same radius, and `treeAt_iff`
+extends that equivalence to either cut. `treeAt_geometric_iff` identifies the same witnesses with
+geometric interleavings of the realized graphs, without a connectedness condition. The private
+`MergeBridgeExamples` fixtures check the singleton root at radius zero and a pair of trees whose
+widths are `(0, 2, 1)` and `(0, 1, 1)`: they interleave at `1 / 2` but not at zero. The fixtures
+also compute counts `(0, 0)` in the live window `(0, 1)`, `(2, 1)` on `(7 / 4, 2)` and `(1, 1)`
+after its thickening `(5 / 4, 5 / 2)`, then `(0, 0)` on the above-cap window `(9 / 4, 5 / 2)` and
+`(1, 1)` after its thickening `(7 / 4, 3)`. Each tree continues as a singleton above the cap.
+
+### Position-indexed packing and four-level merge trees
+
+Import `TDA.Reeb.Complexity.Packing`. `Packs xs m B` assigns each position of `xs` to one of
+`m` groups so that every group has total size `B`. `blocks xs` lists one atom for every unit of
+each item size, with the atom assigned to that item's position; equal item sizes at different
+positions remain distinct. `bins m B` gives `m` group positions with `B` atoms in each. Under
+positive item sizes, positive `m` and `B`, and `xs.sum = m * B`, `packing_iff` identifies these
+assignments with `Fits (blocks xs) (bins m B)`. `packing_reeb_iff` identifies them with a
+radius-one interleaving of the corresponding early and late layer diagrams. The same hypotheses
+give `packing_tree_strict_iff` and `packing_tree_closed_iff` for the strict and closed merge-tree
+cuts.
+
+If `k = xs.length`, `S = xs.sum`, and `T = m * B`, the total number of vertex and arc positions
+in those two merge trees is exactly `2*S + 4*k + 4*T + 2*m + 2`, counting one position per
+vertex or arc. `TDA.Reeb.Complexity.PackingExamples` checks six items of size two in two bins of
+six, the infeasible `[3, 1]` instance for two bins of two, repeated sizes at separate positions,
+and the empty and zero-size constructor cases.
+
+### Live intervals of merge cosheaves
+
+`TDA.Reeb.Complexity.Live g I` means that the interval meets the closed height span of the grid.
+`le_iio_of_upper_eq` places any interval with finite upper endpoint `u` inside `iio u`, and
+`ray g X u` identifies the interval cosheaf at `iio u` with the strict merge tree at height `u`.
+For a live interval with finite upper endpoint `u`, `live_ray_bijective` proves that the
+cosheaf map along its inclusion into `iio u` is bijective. `ray_natural` identifies the
+inclusion maps of lower rays with the advancement maps of the strict merge tree.
+`dead_empty` proves that an interval disjoint from the closed height span has an empty cosheaf
+value. If a live interval has upper endpoint `⊤`, `live_top_unique` gives a unique component.
+
 ### Changing the cut of finite merge trees
 
 For `g : Grid n`, `t : ℝ` and `ε : ℝ≥0`, `TDA.Reeb.Complexity.stage_window` gives `δ > 0` such
@@ -7194,6 +7391,49 @@ inclusions. On rational grids,
 `roundCell` thickens a source code and scans the target levels using rational
 comparisons. `roundCell_spec` identifies its view with the envelope of the thickened
 source interval, including at radius zero.
+
+### Natural tables on finite grids
+
+In `TDA.Reeb.Complexity.ShiftTable`, `Adequate S T ε` requires the target grid `T` to contain
+the levels of `S` and the levels shifted by `±ε`. A `Table S T L N ε` assigns a map from the
+`L` components to the `N` components thickened by `ε` at each cell of `T`, and its `natural`
+field requires these maps to commute with every cell inclusion.
+
+`applyAt h a I` extends a table `a` to any open interval `I` by choosing a normal cell of `T`
+for the envelope of `I` and transporting the component classes across the equal-envelope
+intervals. `applyAt_natural` proves that these extended maps commute with every inclusion of
+open intervals, and `applyAt_view` identifies the extension on a target cell with its specified
+table entry. `tableEquiv h` identifies natural tables with natural transformations from the
+component cosheaf of `L` to the `ε`-smoothed component cosheaf of `N`; `tableEquiv_app` gives its
+pointwise evaluation formula.
+
+In `TDA.Reeb.Complexity.RoundTrip`, `Round h U a b` requires the composites of two natural
+tables to agree with the double-thickening maps at every cell of `U`. `tables_iff` characterizes
+specified-radius interleavings by such table pairs in both directions. For tables represented by
+token selectors, `round_iff_selectedRunTokens` tests the composite by equality of its final
+component class with the starting token's class in the final cell.
+
+In `TDA.Reeb.Complexity.Verifier`, `proofBits g L N r` gives the exact length of the two Boolean
+tables. `checkReeb g L N r z` checks one-hot rows, activity, within-cell connectedness,
+naturality under cell inclusion, and both round trips. The first block maps `L` to `N`, and the
+second maps `N` to `L`. Each block follows the `cells` and `tokens` enumeration orders, with
+the first-grid cell outermost, the source token next, and the target token innermost. With
+source and target counts `p` and `d`, the zero-based entry `(ci, xi, yi)` sits at block offset
+plus `(ci * p + xi) * d + yi`. The first block starts at zero and the second at `q * a * b`,
+where `q` is the first-grid cell count and `a,b` are the token counts of `L,N`.
+`checkReeb_length` fixes the length of every accepted certificate, and `checkReeb_iff`
+characterizes `ReebAt g L N (eps r)` by the existence of an accepted certificate.
+
+The bounds are `q * (a + b)` row validity tests, `2 * q * a * b` certificate slots,
+`q * (a² + b²)` within-cell tests, `q² * (a + b)` naturality tests, and
+`v * (a + b)` round-trip tests, where `v` is the second-grid cell count. For `s = n + 1`,
+`q ≤ 1 + (3s + 2)²` and `v ≤ 1 + (5s + 2)²`. Each within-cell, naturality, or round-trip
+test reads at most two rows. After the length check, each row read scans at most `q` cells
+and `a` or `b` source tokens to find its indices. It reads `a` or `b` target bits, with
+each `getD` scanning up to `2 * q * a * b` entries. For a reachability table on `t` tokens
+(`t = a` or `t = b`), token lookups scan at most `t` entries, and each matrix read scans at
+most `t` entries at each of two list levels. The table takes at most `t` pivot passes with
+`t²` update slots per pass.
 
 ### Common-grid wire for Reeb and merge problems
 

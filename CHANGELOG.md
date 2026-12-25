@@ -8,6 +8,41 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- One-hot finite-grid Reeb certificates in `TDA.Reeb.Complexity.Verifier`: `proofBits` gives the
+  exact two-table length, `checkReeb` checks activity, connectedness, naturality and both round
+  trips, and `checkReeb_length` fixes the length of every accepted certificate.
+  `checkReeb_iff` characterizes interleaving at the given radius by the existence of an accepted
+  certificate. `VerifierExamples` covers empty and identity tables, malformed rows, naturality
+  and triangle failures, and a 480-bit merge certificate.
+
+- Position-indexed packing in `TDA.Reeb.Complexity.Packing`: `Packs` is equivalent to the
+  associated bucket fit, radius-one Reeb interleaving, and strict or closed merge-tree
+  interleaving. `PackingExamples` checks feasible, infeasible, repeated-size, empty, and zero-size
+  inputs.
+
+- Common-grid merge interleavings in `TDA.Reeb.Complexity.MergeBridge`: `ray_upper_shift`
+  computes the endpoint after thickening a live finite-upper interval, and
+  `treeAt_strict_iff`, `treeAt_iff` and `treeAt_geometric_iff` identify merge-tree, component
+  cosheaf and realized-graph interleavings at the same radius.
+
+- Exact threshold source gap for three-dimensional matching in
+  `TDA.Simplicial.Localization.ExactSource`: `perfect_iff` characterizes threshold `3*q`
+  by a perfect matching, and `strict_no` rules out threshold `3*q+2` when no matching exists.
+  `ExactSourceExamples` checks empty, single, repeated and non-covering occurrence inputs.
+
+- Equation and cycle wires in `TDA.Simplicial.Localization.Wire`. `equationValid`,
+  `decodePorts` and `decodeTarget` validate and decode sources. `equationYes` expresses
+  residual feasibility. `emitUnit` serializes the subdivided complex and its lifted cycle.
+  `cycleValid` checks the face records and selected-edge parity, and `cycleYes` expresses
+  unit-weight attainability. `emitUnit_decode` establishes output validity, threshold scaling
+  and exact cost correspondence at every replacement threshold. `emitUnit_iff` identifies
+  the source and emitted YES predicates.
+
+- Finite-grid interleaving tests in `TDA.Reeb.Complexity.RoundTrip`: `Round` records the two
+  composite maps on a second grid, and `tables_iff` characterizes specified-radius interleavings
+  by natural table pairs. `round_iff_selectedRunTokens` expresses the lookup test through equality
+  of final component classes.
+
 - Homology bases from simplicial column reductions in
   `TDA.Persistence.Reduction.SimplicialReductionBasis`. `AliveFaceIndex` labels the live
   pairs and essential births. `reductionCycleVector`, `prefixReductionCycle` and
@@ -18,6 +53,20 @@ cross-version compatibility promise.
   `exists_sublevelHomologyBasis_of_isColumnReduction` identify these classes as bases.
   `finrank_prefixHomology_of_isColumnReduction` and
   `finrank_sublevelHomology_of_isColumnReduction` count their labels.
+
+- Natural finite-grid tables in `TDA.Reeb.Complexity.ShiftTable`. `Adequate` records the source
+  and shifted-level coverage, and `Table` stores component maps with inclusion naturality.
+  `applyAt` extends a table to arbitrary open intervals; `applyAt_natural` and `applyAt_view`
+  give its inclusion and cell equations. `tableEquiv` identifies such tables with natural
+  transformations to the smoothed component cosheaf, and `tableEquiv_app` gives the evaluation.
+
+- Live intervals of finite merge cosheaves in `TDA.Reeb.Complexity.MergeParts`.
+  `Live` records intersection with the closed grid span, `le_iio_of_upper_eq` locates a finite
+  upper-endpoint interval inside its lower ray, and `ray` identifies that ray's cosheaf fibre
+  with the strict merge-tree fibre. `live_ray_bijective` proves bijectivity of the inclusion
+  map for a live interval with the same finite upper endpoint, and `ray_natural` relates
+  inclusions of lower rays to strict merge-tree maps. `dead_empty` proves emptiness outside
+  the span, and `live_top_unique` gives a unique component for live intervals unbounded above.
 
 - Degree components of a column reduction in `TDA.Persistence.Reduction.ReductionDegreeComponents`.
   `faceDegreeComponent`, `faceDegreeComponent_apply_same` and `faceDegreeComponent_zero`
@@ -189,6 +238,27 @@ cross-version compatibility promise.
   births, one-slot families and the empty-summand case. This is an independent construction
   with no paper-equivalence claim.
 
+- Expanding masked inverses to certificates: `InterleavingComplexity.expand` constructs an
+  `ε`-interleaving from any `MatrixPair ε L N` when the slot count is positive, and
+  `family_iff` combines this with `compress`. `ExpandShearExamples` checks a concrete
+  non-permutation shear certificate at shift zero and all four equations as matrix equalities,
+  and applies `expand` to its zero-shift pair. `ExpandShearPositiveExamples` checks the translated
+  shear certificate at shift one and all four equations as matrix equalities, and applies `expand`
+  to its positive-shift pair. `ExpandExamples` checks repeated slots, per-source-slot choices, and
+  one-slot and zero-summand families.
+  `ExpandBoundaryExamples` checks the doubled-shift equation at the grade boundary and empty
+  presentation matrices at `s = 0`. This is an independent construction with no paper-equivalence
+  claim.
+
+- Witnessed threshold and one-sided distance gap:
+  `TDA.Persistence.InterleavingComplexity.Gap` defines `AtRadius` and `dist` for the real-coordinate
+  interleaving of the validated staircase presentations. For `0 < n`, `atRadius_iff` gives the
+  exact threshold, `gap` proves the distance is `1` or `3` according to `InverseOK`, and
+  `estimate_lt_three_iff` proves the one-sided estimate cutoff for `1 ≤ c < 3`. `GapExamples` checks
+  the `n = 1` no-ban and single-forward-ban masks at radii `0`, `1`, `2` and `3`, both distances,
+  the `c = 3, y = 3` interval endpoint, and the empty `n = 0` witness and zero distance. This is an
+  independent construction with no paper-equivalence claim.
+
 - Unit-edge subdivision with independent collars: `TDA.Simplicial.Localization.mesh` subdivides a
   `Plan` (a complex of dimension at most two with positive edge weights and a positive collar
   depth) by replacing each edge with a path of unit segments and each triangle with its own
@@ -285,6 +355,19 @@ cross-version compatibility promise.
   face list has no duplicates, and `decoded_faces` equates its `toFinset` with the B3 face
   set after relabelling by `Fin.val`. `emit_length` gives the exact record count.
 
+- Tagged serialization and certified linear word work for sparse port streams in
+  `TDA.Simplicial.Patch.WordCost`. `parseWire_serialize`, `run_fst`, `run_columnCount`, and
+  `run_wire_roundtrip` connect the parser and counted stream to B7 emission;
+  `run_wire_length` counts record tags and vertex words. `run_work_exact` gives the conservative
+  charge for emission, serialization and envelope construction, including traversal successors,
+  append branches and recursive counter additions; `run_work_bound`, `run_word_bound`, and
+  `linear_work` certify the linear operation and numeric-word bounds.
+  The evaluator retains column and occurrence counts for its linear envelope without a second
+  indexed mass traversal. `oracle_decode` applies B6's rank recovery to the retained count.
+  `run_correctness` proves the face-set, parser and work facts
+  unconditionally, and uses the single ordinary F₂ `beta2` answer contract to decode the matrix
+  rank for that same duplicate-free emitted complex.
+
 - Port incidence systems for finite vertex-cover instances:
   `TDA.Persistence.Morse.Optimal.PortGraph` defines `Graph` with vertex positions and a
   duplicate-free list of edges with strictly increasing endpoints; `covers` states that a vertex
@@ -315,6 +398,55 @@ cross-version compatibility promise.
   `twoColumns_row_hits`, `zeroByZero_pad_peel`, `positiveRowsZeroColumns_pad_peel` and
   `positiveRowsZeroColumns_no_row_hits` cover empty and repeated row entries, two columns and
   both pad-only zero-column cases.
+
+- Vertex covers from arbitrary acyclic matchings on rooted port complexes, in
+  `TDA.Persistence.Morse.Optimal.Reverse`: `chargeVertex` assigns each column triangle to its
+  vertex column or the first endpoint of its edge column, and `cover_of_matching` returns a
+  vertex cover whose size is at most the missed-triangle count. `ReverseExamples` checks the
+  two-hit middle incidence and the three-hit endpoint-incidence rows of a path, the two-miss
+  lower bound for the 3-cycle, the empty graph with its padding triangle and empty matching, and
+  the first-endpoint charge.
+  Fixtures: `TDA.Persistence.Morse.Optimal.ReverseExamples.path_middle_incidence_hits`,
+  `TDA.Persistence.Morse.Optimal.ReverseExamples.path_edge01_incidence_three_hits`,
+  `TDA.Persistence.Morse.Optimal.ReverseExamples.path_empty_matching_has_cover`,
+  `TDA.Persistence.Morse.Optimal.ReverseExamples.triangle_cycle_two_misses`,
+  `TDA.Persistence.Morse.Optimal.ReverseExamples.emptyGraph_only_pad_triangle`,
+  `TDA.Persistence.Morse.Optimal.ReverseExamples.emptyGraph_empty_matching_returns_empty_cover` and
+  `TDA.Persistence.Morse.Optimal.ReverseExamples.edgeColumn_charge_first_endpoint`.
+
+- Vertex covers give peeling orders and acyclic matchings in
+  `TDA.Persistence.Morse.Optimal.Forward`. For each graph `G`, finite vertex set `S` and
+  `h : covers G S`, `cover_peel G S h` produces a peel with exactly `S.card` skipped triangles,
+  and `cover_matching G S h` provides an acyclic matching `R : Rel (target G)` with
+  `pairs (target G) R + S.card = capacity G`. The construction processes selected vertex
+  columns, edge columns and remaining vertex columns in three phases, including the padding
+  triangle in the capacity. The pinned fixtures
+  `TDA.Persistence.Morse.Optimal.ForwardExamples.empty_graph_case`,
+  `TDA.Persistence.Morse.Optimal.ForwardExamples.isolated_empty_cover_case`,
+  `TDA.Persistence.Morse.Optimal.ForwardExamples.isolated_singleton_cover_case`,
+  `TDA.Persistence.Morse.Optimal.ForwardExamples.single_edge_left_cover_case`,
+  `TDA.Persistence.Morse.Optimal.ForwardExamples.single_edge_right_cover_case`,
+  `TDA.Persistence.Morse.Optimal.ForwardExamples.single_edge_both_cover_case` and
+  `TDA.Persistence.Morse.Optimal.ForwardExamples.triangle_two_vertex_cover_case` exercise the
+  empty graph, isolated vertex, both endpoint choices, a nonminimum K₂ cover and the triangle.
+
+- Exact pair thresholds and transfer optimality in `TDA.Persistence.Morse.Optimal.Threshold`.
+  `cover_iff_reaches` equates a cover of size at most `k` with reaching `capacity G - k` for every
+  natural budget, `exists_optimal_matching` proves global maximum attainment, and
+  `optimal_pair_count` proves the existence of a minimum cover with the exact equality
+  `pairs (target G) R + S.card = capacity G`. The fixtures
+  in `ThresholdExamples` check the four-pair empty graph, capacities `4`, `253`, and `658`, the
+  zero-budget cases, the K₂ optimum `capacity - 1`, the triangle optimum `capacity - 2`, and
+  capacity and above-capacity budgets. The pinned fixtures are
+  `TDA.Persistence.Morse.Optimal.ThresholdExamples.accepted_graph_capacities`,
+  `TDA.Persistence.Morse.Optimal.ThresholdExamples.empty_graph_optimal_pair_count`,
+  `TDA.Persistence.Morse.Optimal.ThresholdExamples.empty_graph_threshold_zero`,
+  `TDA.Persistence.Morse.Optimal.ThresholdExamples.single_edge_threshold_zero`,
+  `TDA.Persistence.Morse.Optimal.ThresholdExamples.single_edge_threshold_one`,
+  `TDA.Persistence.Morse.Optimal.ThresholdExamples.triangle_threshold_zero`,
+  `TDA.Persistence.Morse.Optimal.ThresholdExamples.triangle_threshold_one`,
+  `TDA.Persistence.Morse.Optimal.ThresholdExamples.triangle_threshold_two` and
+  `TDA.Persistence.Morse.Optimal.ThresholdExamples.named_graph_capacity_boundaries`.
 
 - Interval components as classes of active tokens, in `TDA.Reeb.Complexity.Tokens`.
   `support`, `Active`, `link` and `Parts` give, for each open interval, the incidence classes
@@ -481,7 +613,6 @@ retain their names. See the release notes for migration and review details.
   `rooted_emptyC_faces`, `rooted_emptyC_vertices`, `emptyPeel_lift`, `trianglePeel_lift`,
   `twoTri_no_shared_choice`, `rooted_twoTri_label_four`, `rooted_twoTri_triangles`,
   `twoPeel_skipped`, `twoPeel_lift` and `simplexPeel_lift`.
-
 - Rational common-grid Reeb layers: `Complexity.Grid` stores strictly increasing rational
   heights, `Complexity.Layers` stores finite vertex and arc labels with endpoint maps, and
   `Grid.real` and `Layers.data` construct the corresponding real critical values and finite
