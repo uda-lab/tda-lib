@@ -218,6 +218,18 @@ cross-version compatibility promise.
   births, one-slot families and the empty-summand case. This is an independent construction
   with no paper-equivalence claim.
 
+- Expanding masked inverses to certificates: `InterleavingComplexity.expand` constructs an
+  `ε`-interleaving from any `MatrixPair ε L N` when the slot count is positive, and
+  `family_iff` combines this with `compress`. `ExpandShearExamples` checks a concrete
+  non-permutation shear certificate at shift zero and all four equations as matrix equalities,
+  and applies `expand` to its zero-shift pair. `ExpandShearPositiveExamples` checks the translated
+  shear certificate at shift one and all four equations as matrix equalities, and applies `expand`
+  to its positive-shift pair. `ExpandExamples` checks repeated slots, per-source-slot choices, and
+  one-slot and zero-summand families.
+  `ExpandBoundaryExamples` checks the doubled-shift equation at the grade boundary and empty
+  presentation matrices at `s = 0`. This is an independent construction with no paper-equivalence
+  claim.
+
 - Unit-edge subdivision with independent collars: `TDA.Simplicial.Localization.mesh` subdivides a
   `Plan` (a complex of dimension at most two with positive edge weights and a positive collar
   depth) by replacing each edge with a path of unit segments and each triangle with its own
