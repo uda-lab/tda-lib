@@ -381,4 +381,3 @@ theorem rowHits_card (G : Graph) (i : Fin (G.n + 2 * G.edges.length)) (h : Fin 3
           simpa only [List.Vector.toList] using h
 
 end TDA.Persistence.Morse.Optimal
-
