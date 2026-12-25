@@ -26,10 +26,10 @@ namespace TDA.Sheaf.BandConvolution
 open RealConstructible RealStratification AlternatingDiagram
 
 variable {k : Type} [Field k] [HasDerivedCategory.{1} (ModuleCat.{0} k)]
-  [HasDerivedCategory.{1} (realLine.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) realLine)]
 
 set_option quotPrecheck false in
-local notation "Sh" => realLine.Sheaf (ModuleCat.{0} k)
+local notation "Sh" => TopologicalSheaf (ModuleCat.{0} k) realLine
 local notation "D⁺" => Plus Sh
 local notation "W" => windowCohomology k
 local notation "Single" => Plus.singleFunctor Sh
@@ -158,7 +158,7 @@ private theorem WindowSplit.map_π {I : Type} [Fintype I] {d : I → ℤ} {X : D
 section Matrix
 
 variable {I J : Type} [Fintype I] [Fintype J] {d : I → ℤ} {e : J → ℤ}
-variable {X Y : DerivedCategory.Plus (realLine.Sheaf (ModuleCat.{0} k))}
+variable {X Y : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) realLine)}
 variable (A : WindowSplit (k := k) d X) (B : WindowSplit (k := k) e Y)
 
 private def block (i : I) (j : J) (f : X ⟶ Y) :
@@ -288,7 +288,7 @@ private def StableSummand.single {d : ℤ} {X : D⁺} (S : StableSummand d X) :
     X ≅ (Single d).obj S.coeff :=
   S.iso
 
-variable [HasDerivedCategory.{1} (pt.Sheaf (ModuleCat.{0} k))]
+variable [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) pt)]
 
 private theorem StableSummand.isZero {d : ℤ} {X : D⁺} (S : StableSummand d X)
     (n : ℤ) (hn : n ≠ d) : IsZero ((W n).obj X) := by
@@ -297,8 +297,8 @@ private theorem StableSummand.isZero {d : ℤ} {X : D⁺} (S : StableSummand d X
   exact (isZero_windowCohomology_gradedInterval S.hp _ S.endpoints S.support_eq S.stable
     U.unop hn).of_iso (((W n).mapIso S.iso).app U)
 
-variable [∀ a : ℝ, HasDerivedCategory.{1} ((D a).Sheaf (ModuleCat.{0} k))]
-  [∀ u v : ℝ, HasDerivedCategory.{1} ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat.{0} k))]
+variable [∀ a : ℝ, HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (D a))]
+  [∀ u v : ℝ, HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc u v)))]
 
 private def StableSummand.convolve {d : ℤ} {X : D⁺} (S : StableSummand d X)
     {r : ℝ} (hr : 0 ≤ r) : StableSummand d ((T k r).obj X) := by
@@ -335,7 +335,7 @@ section Interleavings
 
 open OpenInterval
 
-variable [∀ a : ℝ, HasDerivedCategory.{1} ((D a).Sheaf (ModuleCat.{0} k))]
+variable [∀ a : ℝ, HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (D a))]
 
 /-- The ordinary cohomological window equations in every integer degree at one radius. -/
 abbrev HasWindowCohomologyInterleaving (ε : ℝ≥0) (F G : D⁺) : Prop :=
@@ -403,7 +403,7 @@ private def interleavingThicken {C : Type*} [Category* C] {F G : OpenInterval �
     simpa only [NatTrans.comp_app, Category.assoc, smoothingCommIso_hom_app_app,
       Interleaving.symm] using comp w.symm U
 
-omit [∀ a : ℝ, HasDerivedCategory.{1} ((D a).Sheaf (ModuleCat.{0} k))] in
+omit [∀ a : ℝ, HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (D a))] in
 /-- An isomorphism on either input transports its ordinary window equations. -/
 theorem HasWindowCohomologyInterleaving.congr {ε : ℝ≥0} {F G F' G' : D⁺}
     (h : HasWindowCohomologyInterleaving ε F G) (e : F ≅ F') (i : G ≅ G') :
@@ -426,10 +426,10 @@ section Witness
 
 open OpenInterval
 
-variable [∀ a : ℝ, HasDerivedCategory.{1} ((D a).Sheaf (ModuleCat.{0} k))]
-  [∀ a b : ℝ, HasDerivedCategory.{1} ((Z a b).Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory.{1} (pt.Sheaf (ModuleCat.{0} k))]
-  [∀ u v : ℝ, HasDerivedCategory.{1} ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat.{0} k))]
+variable [∀ a : ℝ, HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (D a))]
+  [∀ a b : ℝ, HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (Z a b))]
+  [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc u v)))]
 
 local notation "Γ" => derivedSections (X := realLine) k
 local notation "ρ" => derivedSectionsRestr (X := realLine) k
@@ -473,9 +473,9 @@ private theorem window_comp_eq {ε : ℝ≥0} {F G : D⁺} (f : (T k ε).obj F �
   rw [Category.assoc, Category.assoc, ← hc, h V, ha, ← (H n).map_comp]
   exact congrArg (H n).map (NatTrans.congr_app (derivedSectionsRestr_comp k _ _) F).symm
 
-omit [∀ a b : ℝ, HasDerivedCategory.{1} ((Z a b).Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory.{1} (pt.Sheaf (ModuleCat.{0} k))]
-  [∀ u v : ℝ, HasDerivedCategory.{1} ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat.{0} k))] in
+omit [∀ a b : ℝ, HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (Z a b))]
+  [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc u v)))] in
 private theorem windowCohomologyPull_eq {ε : ℝ≥0} {F G : D⁺}
     (n : ℤ) (f : (T k ε).obj F ⟶ G)
     (w : ((W n).obj G).rightOp ⟶ (smoothing ε).obj (((W n).obj F).rightOp))
