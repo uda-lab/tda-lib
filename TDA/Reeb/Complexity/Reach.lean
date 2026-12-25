@@ -138,11 +138,11 @@ def reachStep (M : List (List Bool)) (p : ℕ) : List (List Bool) :=
     (List.range M.length).map fun j =>
       reachEntry M i j || (reachEntry M i p && reachEntry M p j)
 
-/-- The row-major table after the first `min k t` token pivots, where `t = (tokens L).length.
+/-- The row-major table after the first `min k t` token pivots, where
+`t = (tokens L).length`.
 
 The seed forms `t²` Boolean entries; a full run has `t³` update slots. With nested lists, each
-indexed read scans at most `t` entries in each accessed list. This records no running-time bound
-beyond the update slots and indexed-scan bounds. -/
+indexed read scans at most `t` entries in each accessed list. -/
 def reachTable (g : Grid n) (L : Layers n) (c : Cell n) (k : ℕ) : List (List Bool) :=
   (List.range (min k (tokens L).length)).foldl (fun M p => reachStep M p) (reachSeed g L c)
 

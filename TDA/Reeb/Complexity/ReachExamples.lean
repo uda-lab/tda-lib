@@ -128,4 +128,21 @@ example :
       twoGrid.real.envelope (thicken (eps zeroRadius) (view middleGrid.real sourceBelow)) :=
   activeBit_roundCell_iff twoGrid middleGrid zeroRadius onePerLevel sourceBelow lowerVertex
 
+example :
+    activeBit twoGrid onePerLevel
+      (roundCell twoGrid middleGrid zeroRadius sourceBelow) lowerVertex = true := by
+  rw [activeBit_roundCell_iff]
+  simp only [lowerVertex]
+  rw [support_inl_le_envelope_iff]
+  have hupper : cellEndpoint middleGrid.real (1 : Fin 3) = (1 : ℝ) := by
+    rw [show (1 : Fin 3) = (0 : Fin 1).castSucc.succ by decide, cellEndpoint_level]
+    norm_num [middleGrid, Grid.real]
+  have hzero : (0 : ℝ) ∈ view middleGrid.real sourceBelow := by
+    change (0 : ℝ) ∈ ofEReal (cellEndpoint middleGrid.real 0) (cellEndpoint middleGrid.real 1)
+    rw [cellEndpoint_zero, hupper]
+    simp [mem_ofEReal]
+  have hrounded : (0 : ℝ) ∈ thicken (eps zeroRadius) (view middleGrid.real sourceBelow) :=
+    le_thicken _ _ hzero
+  simpa [twoGrid, Grid.real] using hrounded
+
 end TDA.Reeb.Complexity.Examples

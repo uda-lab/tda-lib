@@ -6884,11 +6884,12 @@ symmetry. `linkedBit` reads the final table; `linkedBit_iff` identifies true val
 equality in `Parts g.real L (view g.real c)`, while `linkedBit_symm` proves its symmetry.
 
 The seed forms `t²` Boolean entries and a full run has `t³` update slots. Each nested-list
-indexed read scans at most `t` entries in each accessed list; no additional running-time bound
-is claimed. Fixtures in `TDA.Reeb.Complexity.ReachExamples`, `ReachParallelExamples` and
+indexed read scans at most `t` entries in each accessed list. Fixtures in
+`TDA.Reeb.Complexity.ReachExamples`, `ReachParallelExamples` and
 `ReachPathExamples` check zero tokens, inactive diagonals and rows, isolated vertices, two
-parallel arcs with inactive or active endpoints, a path requiring pivots at positions `1` and
-`3`, table symmetry, and cross-grid rounding.
+parallel arcs with inactive or active endpoints, false upper-vertex rows and columns on the
+lower window, a path requiring pivots at positions `1` and `3`, table symmetry, and cross-grid
+rounding.
 
 ### Finite merge trees as set-valued functors
 

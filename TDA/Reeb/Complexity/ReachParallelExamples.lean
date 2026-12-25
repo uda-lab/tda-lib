@@ -45,6 +45,18 @@ example (k : ℕ) (x : Token parallelLayers) :
   apply reachTable_inactive_entry
   exact Or.inr (by decide)
 
+example (k : ℕ) (x : Token parallelLayers) :
+    reachEntry (reachTable parallelGrid parallelLayers lowerWindow k)
+      ((tokens parallelLayers).idxOf upperVertex) ((tokens parallelLayers).idxOf x) = false := by
+  apply reachTable_inactive_entry
+  exact Or.inl (by decide)
+
+example (k : ℕ) (x : Token parallelLayers) :
+    reachEntry (reachTable parallelGrid parallelLayers lowerWindow k)
+      ((tokens parallelLayers).idxOf x) ((tokens parallelLayers).idxOf upperVertex) = false := by
+  apply reachTable_inactive_entry
+  exact Or.inr (by decide)
+
 private def gapArc0 : Active parallelGrid.real parallelLayers (view parallelGrid.real gapCell) :=
   ⟨parallelArc 0,
     (activeBit_iff parallelGrid parallelLayers gapCell (parallelArc 0)).1 (by decide)⟩
