@@ -33,16 +33,16 @@ open TDA.Sheaf.BandStalksExamples (kD not_isZero_H0_stalk_kD)
 attribute [local instance] HasDerivedCategory.standard
 
 /-- The constant sheaf on the real line with value `kpt`, placed in degree `0`. -/
-abbrev kR : DerivedCategory.Plus (realLine.Sheaf (ModuleCat.{0} ℚ)) :=
-  (DerivedCategory.Plus.singleFunctor _ 0).obj (constSh ℚ realLine kpt)
+abbrev kR : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} ℚ) realLine) :=
+  (DerivedCategory.Plus.singleFunctor _ 0).obj (TopologicalSheaf.ofMathlib (constSh ℚ realLine kpt))
 
 /-- The inverse image of `kR` along `p 1` is the constant sheaf `kD` on the band `D 1`. -/
 theorem nonempty_pullbackPlus_p_kR_iso : Nonempty ((pullbackPlus ℚ (p 1)).obj kR ≅ kD) :=
-  ⟨rightDerivedFunctorPlusSingleIso (TopCat.Sheaf.pullback (ModuleCat.{0} ℚ) (p 1)) 0
+  ⟨rightDerivedFunctorPlusSingleIso (TopologicalSheaf.pullback (ModuleCat.{0} ℚ) (p 1)) 0
       (constSh ℚ realLine kpt) ≪≫
     (DerivedCategory.Plus.singleFunctor _ 0).mapIso
       ((pullbackCompIso ℚ (p 1) (toPt realLine)).app kpt) ≪≫
-    (rightDerivedFunctorPlusSingleIso (TopCat.Sheaf.pullback (ModuleCat.{0} ℚ) (toPt (D 1))) 0
+    (rightDerivedFunctorPlusSingleIso (TopologicalSheaf.pullback (ModuleCat.{0} ℚ) (toPt (D 1))) 0
       kpt).symm⟩
 
 /-- **A nonzero `H⁰`.** `H⁰(T ℚ 1 kR)` is a nonzero sheaf on the real line. -/
@@ -50,7 +50,7 @@ theorem not_isZero_H0_T_kR :
     ¬ IsZero ((DerivedCategory.Plus.homologyFunctor _ 0).obj ((T ℚ 1).obj kR)) := by
   intro h
   obtain ⟨e₁⟩ := nonempty_homology_rightDerivedFunctorPlus_of_exact
-    (TopCat.Sheaf.pullback (ModuleCat.{0} ℚ) (ptAt 0)) ((T ℚ 1).obj kR) 0
+    (TopologicalSheaf.pullback (ModuleCat.{0} ℚ) (ptAt 0)) ((T ℚ 1).obj kR) 0
   obtain ⟨e₂⟩ := nonempty_pullbackPlus_p_kR_iso
   refine not_isZero_H0_stalk_kD (IsZero.of_iso ?_
     ((DerivedCategory.Plus.homologyFunctor _ 0).mapIso
@@ -62,7 +62,7 @@ theorem isGE_isLE_T_kR : ((T ℚ 1).obj kR).IsGE 0 ∧ ((T ℚ 1).obj kR).IsLE 1
   isGE_isLE_T_obj ℚ 1 kR 0 0
 
 /-- `kR` as an object of the bounded derived category. -/
-abbrev kRb : DerivedCategory.Bounded (realLine.Sheaf (ModuleCat.{0} ℚ)) :=
+abbrev kRb : DerivedCategory.Bounded (TopologicalSheaf (ModuleCat.{0} ℚ) realLine) :=
   ⟨kR.obj, kR.property, 0, (DerivedCategory.Plus.isLE_ι_obj_iff kR 0).2 inferInstance⟩
 
 /-- `TB ℚ 1 kRb` lies over `T ℚ 1 kR`. -/
@@ -81,7 +81,7 @@ theorem restrB_comp_augB_kRb :
       (augB ℚ (zero_le_one.trans (by norm_num : (1 : ℝ) ≤ 2))).app kRb := by
   rw [← NatTrans.comp_app, restrB_comp_augB]
 
-private abbrev boundedPoint : DerivedCategory.Bounded (realLine.Sheaf (ModuleCat.{0} ℚ)) :=
+private abbrev boundedPoint : DerivedCategory.Bounded (TopologicalSheaf (ModuleCat.{0} ℚ) realLine) :=
   let point := skyscraper ℚ 0
   ⟨point.obj, point.property, 0, (DerivedCategory.Plus.isLE_ι_obj_iff point 0).2 inferInstance⟩
 
