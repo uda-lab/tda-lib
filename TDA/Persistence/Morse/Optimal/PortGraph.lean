@@ -295,25 +295,26 @@ theorem mass_ports (G : Graph) :
       norm_cast
       omega
 
-/-- A vertex row occurs once in its own vertex column and twice in each incident edge column. -/
+/-- A vertex row occurs once in its own vertex column and zero in every other vertex column. -/
 theorem vertexRow_count_vertexCol (G : Graph) (v w : Fin G.n) :
     ((ports G).rows (vertexCol G w)).count (vertexRow G v) = if v = w then 1 else 0 := by
   simpa [ports, vertexCol, columnLabelEquiv] using vertexRows_count_vertexRow G v w
 
-/-- A vertex row occurs twice in an incident edge column and nowhere else. -/
+/-- A vertex row occurs twice in an edge column exactly when it names an endpoint of that edge. -/
 theorem vertexRow_count_edgeCol (G : Graph) (v : Fin G.n) (e : Fin G.edges.length) :
     ((ports G).rows (edgeCol G e)).count (vertexRow G v) =
       if endVertex G e 0 = v ∨ endVertex G e 1 = v then 2 else 0 := by
   simpa [ports, edgeCol, columnLabelEquiv] using edgeRows_count_vertexRow G v e
 
-/-- An incidence row occurs twice in its endpoint's vertex column and nowhere else. -/
+/-- An incidence row occurs twice in the vertex column of its selected endpoint and zero in any
+other vertex column. -/
 theorem incidenceRow_count_vertexCol (G : Graph) (e : Fin G.edges.length) (s : Fin 2)
     (v : Fin G.n) :
     ((ports G).rows (vertexCol G v)).count (incidenceRow G e s) =
       if endVertex G e s = v then 2 else 0 := by
   simpa [ports, vertexCol, columnLabelEquiv] using vertexRows_count_incidenceRow G v e s
 
-/-- Each incidence row occurs once in its own edge column and nowhere else. -/
+/-- An incidence row occurs once in its edge's column and zero in every different edge column. -/
 theorem incidenceRow_count_edgeCol (G : Graph) (e f : Fin G.edges.length) (s : Fin 2) :
     ((ports G).rows (edgeCol G f)).count (incidenceRow G e s) = if e = f then 1 else 0 := by
   simpa [ports, edgeCol, columnLabelEquiv] using edgeRows_count_incidenceRow G e f s
