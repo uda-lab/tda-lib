@@ -5177,6 +5177,16 @@ The occurrence indices are `singleOcc`, `repeatedOcc0`, `repeatedOcc1` and `twoO
 `positiveRowsZeroColumns_no_row_hits` verifies that each row edge is unfilled when there are no
 columns.
 
+`TDA.Persistence.Morse.Optimal.Reverse` (imported by `TDA.Persistence`, same namespace)
+assigns each column-patch triangle to its vertex column or to the first endpoint of its edge
+column with `chargeVertex`; the padding triangle is outside the domain. For every acyclic
+matching `R` on `rooted (Patch.complex (ports G))`, `cover_of_matching` produces a vertex cover
+of `G` with cardinality at most the number of missed rooted triangles. The public fixtures in
+`ReverseExamples` check both endpoint-incidence hits in the middle column of a path, the three-hit
+count of each endpoint-incidence row of a path edge, the lower bound of two missed
+triangles for a 3-cycle, the empty graph and empty matching (including the sole padding
+triangle), and the first-endpoint charge for every edge-column triangle.
+
 ## Unit cancellation of filtered based complexes
 
 `TDA.Persistence.Morse.UnitCancellation` (imported by `TDA.Persistence`, namespace

@@ -10866,6 +10866,14 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.Morse.Optimal.PropagationExamples.zeroByZero_pad_peel
 #print axioms TDA.Persistence.Morse.Optimal.PropagationExamples.positiveRowsZeroColumns_pad_peel
 #print axioms TDA.Persistence.Morse.Optimal.PropagationExamples.positiveRowsZeroColumns_no_row_hits
+#print axioms TDA.Persistence.Morse.Optimal.cover_of_matching
+#print axioms TDA.Persistence.Morse.Optimal.ReverseExamples.path_middle_incidence_hits
+#print axioms TDA.Persistence.Morse.Optimal.ReverseExamples.path_edge01_incidence_three_hits
+#print axioms TDA.Persistence.Morse.Optimal.ReverseExamples.path_empty_matching_has_cover
+#print axioms TDA.Persistence.Morse.Optimal.ReverseExamples.triangle_cycle_two_misses
+#print axioms TDA.Persistence.Morse.Optimal.ReverseExamples.emptyGraph_only_pad_triangle
+#print axioms TDA.Persistence.Morse.Optimal.ReverseExamples.emptyGraph_empty_matching_returns_empty_cover
+#print axioms TDA.Persistence.Morse.Optimal.ReverseExamples.edgeColumn_charge_first_endpoint
 #print axioms TDA.Persistence.PModule.finiteDimensional_comp_uliftFunctor_obj
 #print axioms TDA.Persistence.PModule.descendEquiv
 #print axioms TDA.Persistence.PModule.descend
