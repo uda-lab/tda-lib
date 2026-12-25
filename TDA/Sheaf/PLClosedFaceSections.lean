@@ -31,14 +31,14 @@ def hit (S : Finset I) (U : Opens realLine) : Prop :=
   (locus A S ∩ ((Opens.map f).obj U : Set X)).Nonempty
 
 /-- A piece disjoint from the preimage has zero sections for any coefficient sheaf. -/
-theorem isZero_sections_of_miss {k : Type} [Ring k] (F : X.Sheaf (ModuleCat.{0} k))
+theorem isZero_sections_of_miss {k : Type} [Ring k] (F : TopologicalSheaf (ModuleCat.{0} k) X)
     {S : Finset I} {U : Opens realLine} (hm : ¬ hit A f S U) :
     IsZero ((openSections k ((Opens.map f).obj U)).obj (piece A F S)) := by
   let j := subspaceInclusion (X := X) (locus A S)
   have he : (Opens.map j).obj ((Opens.map f).obj U) = ⊥ :=
     le_antisymm (fun x hx => (hm ⟨x.val, x.property, hx⟩).elim) bot_le
   exact (TopCat.Sheaf.isTerminalOfEqEmpty
-    ((TopCat.Sheaf.pullback (ModuleCat.{0} k) j).obj F) he).isZero
+    ((TopologicalSheaf.pullback (ModuleCat.{0} k) j).obj F) he).isZero
 
 end Window
 
@@ -152,12 +152,12 @@ local notation "fₖ" => realizationHeight K h
 set_option quotPrecheck false in
 local notation "Mod" => ModuleCat.{0} k
 
-variable [HasDerivedCategory.{1} ((TopCat.of (Realization K)).Sheaf (ModuleCat.{0} k))]
+variable [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Realization K)))]
   [HasDerivedCategory.{1} (ModuleCat.{0} k)]
 
 private def faceSectionsIso (σ : Finset V) (U : Opens realLine)
-    [HasDerivedCategory.{1} (realLine.Sheaf Mod)]
-    [HasDerivedCategory.{1} ((TopCat.of (closedFace K σ)).Sheaf Mod)] :
+    [HasDerivedCategory.{1} (TopologicalSheaf Mod realLine)]
+    [HasDerivedCategory.{1} (TopologicalSheaf Mod (TopCat.of (closedFace K σ)))] :
     (derivedSections k ((Opens.map fₖ).obj U)).obj ((Plus.singleFunctor _ 0).obj
       ((subspaceRestriction k (X := Xₖ) (closedFace K σ)).obj Fₖ)) ≅
     (derivedSections k U).obj ((pushforwardPlus k (closedFaceHeight K σ h)).obj
@@ -174,9 +174,9 @@ theorem adapted_faces (hτ : ∀ i ∈ J, τ i ∈ K) (U : Opens realLine)
   by_cases hv : (commonVertices τ S).Nonempty
   · unfold piece
     rw [locus_faces]
-    let : HasDerivedCategory.{1} (realLine.Sheaf Mod) := .standard _
+    let : HasDerivedCategory.{1} (TopologicalSheaf Mod realLine) := .standard _
     let : HasDerivedCategory.{1}
-        ((TopCat.of (closedFace K (commonVertices τ S))).Sheaf Mod) := .standard _
+        (TopologicalSheaf Mod (TopCat.of (closedFace K (commonVertices τ S)))) := .standard _
     intro n hn
     exact (isZero_closedFaceWindow_of_ne k (common_mem K τ hτ hne hS hv) h U hU hn.ne').of_iso
       ((Plus.homologyFunctor Mod n).mapIso (faceSectionsIso k K h (commonVertices τ S) U))
@@ -203,9 +203,9 @@ theorem isIso_u_faces (hτ : ∀ i ∈ J, τ i ∈ K) {S : Finset I} (hne : S.No
       (piece (faces K τ) Fₖ S) ≅ ModuleCat.of k k) := by
     unfold piece
     rw [locus_faces]
-    let : HasDerivedCategory.{1} (realLine.Sheaf Mod) := .standard _
+    let : HasDerivedCategory.{1} (TopologicalSheaf Mod realLine) := .standard _
     let : HasDerivedCategory.{1}
-        ((TopCat.of (closedFace K (commonVertices τ S))).Sheaf Mod) := .standard _
+        (TopologicalSheaf Mod (TopCat.of (closedFace K (commonVertices τ S)))) := .standard _
     exact ⟨((derivedSectionsH0Iso k (X := Xₖ) ((Opens.map fₖ).obj U)).app _).symm ≪≫
       (Plus.homologyFunctor Mod 0).mapIso (faceSectionsIso k K h (commonVertices τ S) U) ≪≫
       closedFaceWindowH0Iso k (common_mem K τ hτ hne hS hv) h U hU
