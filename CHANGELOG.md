@@ -321,6 +321,13 @@ cross-version compatibility promise.
   two-hit middle incidence and the three-hit endpoint-incidence rows of a path, the two-miss
   lower bound for the 3-cycle, the empty graph with its padding triangle and empty matching, and
   the first-endpoint charge.
+  Fixtures: `TDA.Persistence.Morse.Optimal.ReverseExamples.path_middle_incidence_hits`,
+  `TDA.Persistence.Morse.Optimal.ReverseExamples.path_edge01_incidence_three_hits`,
+  `TDA.Persistence.Morse.Optimal.ReverseExamples.path_empty_matching_has_cover`,
+  `TDA.Persistence.Morse.Optimal.ReverseExamples.triangle_cycle_two_misses`,
+  `TDA.Persistence.Morse.Optimal.ReverseExamples.emptyGraph_only_pad_triangle`,
+  `TDA.Persistence.Morse.Optimal.ReverseExamples.emptyGraph_empty_matching_returns_empty_cover` and
+  `TDA.Persistence.Morse.Optimal.ReverseExamples.edgeColumn_charge_first_endpoint`.
 
 - Interval components as classes of active tokens, in `TDA.Reeb.Complexity.Tokens`.
   `support`, `Active`, `link` and `Parts` give, for each open interval, the incidence classes

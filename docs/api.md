@@ -5216,6 +5216,13 @@ of `G` with cardinality at most the number of missed rooted triangles. The publi
 count of each endpoint-incidence row of a path edge, the lower bound of two missed
 triangles for a 3-cycle, the empty graph and empty matching (including the sole padding
 triangle), and the first-endpoint charge for every edge-column triangle.
+The fixtures are `TDA.Persistence.Morse.Optimal.ReverseExamples.path_middle_incidence_hits`,
+`TDA.Persistence.Morse.Optimal.ReverseExamples.path_edge01_incidence_three_hits`,
+`TDA.Persistence.Morse.Optimal.ReverseExamples.path_empty_matching_has_cover`,
+`TDA.Persistence.Morse.Optimal.ReverseExamples.triangle_cycle_two_misses`,
+`TDA.Persistence.Morse.Optimal.ReverseExamples.emptyGraph_only_pad_triangle`,
+`TDA.Persistence.Morse.Optimal.ReverseExamples.emptyGraph_empty_matching_returns_empty_cover` and
+`TDA.Persistence.Morse.Optimal.ReverseExamples.edgeColumn_charge_first_endpoint`.
 
 ## Unit cancellation of filtered based complexes
 
