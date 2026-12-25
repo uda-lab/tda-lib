@@ -30,19 +30,23 @@ open TDA.Sheaf.IntervalCohomologyExamples (kpt I01)
 attribute [local instance] HasDerivedCategory.standard Classical.propDecidable
 
 private local instance pushforwardIntervalToPointAdditive :
-    (TopCat.Sheaf.pushforward (ModuleCat.{0} ℚ) (toPt I01)).Additive :=
+    (TopologicalSheaf.pushforward (ModuleCat.{0} ℚ) (toPt I01)).Additive :=
   pushforward_additive ℚ (toPt I01)
 
 /-- The constant sheaf `constSh ℚ I01 kpt` on `[0, 1]` placed in degree `0`. -/
-abbrev constPlus : CochainComplex.Plus (I01.Sheaf (ModuleCat.{0} ℚ)) :=
+abbrev constPlus : CochainComplex.Plus (TopologicalSheaf (ModuleCat.{0} ℚ) I01) :=
   singlePlus 0 (constSh ℚ I01 kpt)
 
 /-- Every term of `constPlus` is germ-surjective. -/
 theorem germSurjective_constPlus (n : ℤ) : GermSurjective ℚ (constPlus.obj.X n) := by
   by_cases hn : n = 0
   · subst hn
-    exact germSurjective_of_epi ℚ (HomologicalComplex.singleObjXSelf _ 0 _).inv
-      (germSurjective_constSh _ kpt)
+    let F := TopologicalSheaf.ofMathlib (constSh ℚ I01 kpt)
+    let e := HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0 F
+    have : IsIso e.inv := e.isIso_inv
+    have : Epi e.inv := IsIso.epi_of_iso e.inv
+    exact @germSurjective_of_epi ℚ _ I01 _ _ (TopologicalSheaf.homToMathlib e.inv)
+      (TopologicalSheaf.epiHomToMathlib e.inv) (germSurjective_constSh _ kpt)
   · exact (acyclicClass_germSurjective_Icc (k := ℚ) 0 1).zero _
       (HomologicalComplex.isZero_single_obj_X _ _ _ _ hn)
 
@@ -50,13 +54,13 @@ theorem germSurjective_constPlus (n : ℤ) : GermSurjective ℚ (constPlus.obj.X
 `Γ([0, 1]; constPlus) ⟶ RΓ([0, 1]; constPlus)` is an isomorphism (acyclic class of
 germ-surjective sheaves). -/
 theorem isIso_unit_constPlus :
-    IsIso ((TopCat.Sheaf.pushforward (ModuleCat.{0} ℚ) (toPt I01)).rightDerivedFunctorPlusUnit.app
+    IsIso ((TopologicalSheaf.pushforward (ModuleCat.{0} ℚ) (toPt I01)).rightDerivedFunctorPlusUnit.app
       constPlus) :=
   isIso_rightDerivedFunctorPlusUnit_app_toPt_Icc_of_germSurjective constPlus
     germSurjective_constPlus
 
 /-- The constant sheaf on the band `D 1` with value `kpt`, in `D⁺`. -/
-abbrev kD : DerivedCategory.Plus ((D 1).Sheaf (ModuleCat.{0} ℚ)) :=
+abbrev kD : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} ℚ) (D 1)) :=
   (pullbackPlus ℚ (toPt (D 1))).obj ((DerivedCategory.Plus.singleFunctor _ 0).obj kpt)
 
 /-- **The stalk formula on a constant sheaf.** `H⁰` of the stalk at `0` of `R(q 1)_* kD` is
@@ -77,7 +81,7 @@ theorem nonempty_H0_stalk_kD :
 /-- The sheaf `kpt` on the point is nonzero: its stalk is `ℚ`. -/
 theorem not_isZero_kpt : ¬ IsZero kpt := by
   intro h
-  let stalk := TopCat.Sheaf.forget (ModuleCat.{0} ℚ) pt ⋙
+  let stalk := TopologicalSheaf.forget (ModuleCat.{0} ℚ) pt ⋙
     TopCat.Presheaf.stalkFunctor (ModuleCat.{0} ℚ) PUnit.unit
   let sky := skyscraperSheafFunctor (X := pt) (C := ModuleCat.{0} ℚ) PUnit.unit
   let adj := stalkSkyscraperSheafAdjunction (X := pt) (C := ModuleCat.{0} ℚ) PUnit.unit
