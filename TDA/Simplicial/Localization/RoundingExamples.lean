@@ -6,6 +6,7 @@ set_option autoImplicit false
 
 open TDA.Simplicial TDA.Simplicial.Localization
 open TDA.Simplicial.InternalSubdivisionFixtures (heavy tri3Face heavy_perimeter heavy_triangles)
+open TDA.Simplicial.Patch (cycNext cycNext_val)
 open scoped Matrix
 
 namespace TDA.Simplicial.InternalRoundingFixtures
@@ -211,15 +212,25 @@ private theorem cap_cost : cost (mesh capPlan) (fun _ => 1) capResidual = 4 := b
   rw [cost_one, hsupport, Finset.card_map, Finset.card_univ, Fintype.card_fin]
   exact heavy_perimeter
 
--- The last ring has four nonzero edges even though every perimeter segment has zero residual.
+private def capChosenBand : Fin capPlan.depth := ⟨0, by decide⟩
+
+private noncomputable def capRounded (t : Face capPlan.base.toPre 2) : F :=
+  capOnly (triEquiv capPlan ⟨t, .band capChosenBand false
+    ⟨0, by have := three_le_perimeter capPlan t; omega⟩⟩)
+
+-- Band 0 supplies the rounded coefficient even though the last ring has nonzero residual.
 example :
-    cost (mesh capPlan) (fun _ => 1) capResidual = 4 ∧
+    cost (mesh capPlan) (fun _ => 1) (after (liftCycle capPlan 0) capOnly).val = 4 ∧
       (∀ p, capResidual (perimSegment capPlan capTriangle p) = 0) ∧
       (∃ σ τ, capOnly σ ≠ capOnly τ) ∧
-      cost capPlan.base capPlan.weight (after 0 0).val = 0 ∧
-      ∃ x : Face capPlan.base.toPre 2 → F,
-        cost capPlan.base capPlan.weight (after 0 x).val ≤ 4 := by
-  refine ⟨cap_cost, fun p => cap_perimeter_zero _ _, ?_, ?_, ?_⟩
+      (∀ (t : Face capPlan.base.toPre 2) (i : Fin (perimeter capPlan t)),
+        capResidual (edgeEquiv capPlan (.inr ⟨t, .radial capChosenBand i⟩)) = 0 ∧
+        capResidual (edgeEquiv capPlan (.inr ⟨t, .diagonal capChosenBand i⟩)) = 0) ∧
+      (∀ t, capRounded t = 0) ∧
+      cost capPlan.base capPlan.weight (after 0 capRounded).val = 0 := by
+  have hround (t : Face capPlan.base.toPre 2) : capRounded t = 0 :=
+    capOnly_band t capChosenBand false _
+  refine ⟨by rw [cap_after, cap_cost], fun p => cap_perimeter_zero _ _, ?_, ?_, hround, ?_⟩
   · let p : Fin (perimeter capPlan capTriangle) := ⟨0, by
       change 0 < perimeter heavy (tri3Face heavy rfl)
       rw [heavy_perimeter]
@@ -228,13 +239,31 @@ example :
       triEquiv capPlan ⟨capTriangle, .band capBand false p⟩, ?_⟩
     rw [capOnly_cap, capOnly_band]
     decide
-  · simp only [after, map_zero, add_zero, Submodule.coe_zero, cost_zero]
-  · have h : cost (mesh capPlan) (fun _ => 1)
-        (after (liftCycle capPlan 0) capOnly).val < capPlan.depth := by
-      rw [cap_after, cap_cost]
-      decide
-    obtain ⟨x, hx⟩ := round_cost capPlan 0 capOnly h
-    refine ⟨x, ?_⟩
-    simpa only [cap_after, cap_cost] using hx
+  · intro t i
+    exact ⟨cap_private_value t (.radial capChosenBand i),
+      cap_private_value t (.diagonal capChosenBand i)⟩
+  · have hzero : capRounded = 0 := funext hround
+    simp only [after, hzero, map_zero, add_zero, Submodule.coe_zero, cost_zero]
+
+private theorem cap_perimeter : perimeter capPlan capTriangle = 4 := heavy_perimeter
+
+private def capPosition (i : Fin 4) : Fin (perimeter capPlan capTriangle) :=
+  i.cast cap_perimeter.symm
+
+-- At position 0, the spoke joins cap 3 to cap 0, which cancel over F₂.
+example :
+    cycNext (capPosition 3) = capPosition 0 ∧
+      capResidual (edgeEquiv capPlan (.inr ⟨capTriangle, .spoke (capPosition 0)⟩)) = 0 := by
+  have hnext : cycNext (capPosition 3) = capPosition 0 := by
+    apply Fin.ext
+    rw [cycNext_val]
+    change (3 + 1) % perimeter capPlan capTriangle = 0
+    rw [cap_perimeter]
+  refine ⟨hnext, ?_⟩
+  have hprev : (finRotate (perimeter capPlan capTriangle)).symm
+      (capPosition 0) = capPosition 3 := (Equiv.symm_apply_eq _).mpr hnext.symm
+  simp only [capResidual, boundary_spoke (L := capPlan) capOnly capTriangle (capPosition 0),
+    hprev, capOnly_cap]
+  decide
 
 end TDA.Simplicial.InternalRoundingFixtures

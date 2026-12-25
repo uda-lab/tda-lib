@@ -226,17 +226,37 @@ private theorem zero_band_one (t : Face kite.base.toPre 2) (inner : Bool)
     exact (by decide : band1 ≠ band0) (CollarTri.band.inj ha).1
   exact ite_eq_right (fun h => hne ((triEquiv kite).injective h))
 
--- Band 1 is clean in both collars and supplies zero on both old triangles.
+private theorem band_one_clean (t : Face kite.base.toPre 2) (p : Fin (perimeter kite t)) :
+    fineResidual (edgeEquiv kite (.inr ⟨t, .radial band1 p⟩)) = 0 ∧
+      fineResidual (edgeEquiv kite (.inr ⟨t, .diagonal band1 p⟩)) = 0 := by
+  constructor
+  · simp only [fineResidual, lift_add_boundary_radial (L := kite) z (unit selected) t band1 p,
+      zero_band_one, add_zero]
+  · simp only [fineResidual, lift_add_boundary_diagonal (L := kite) z (unit selected) t band1 p,
+      zero_band_one, add_zero]
+
+private noncomputable def kiteRounded (t : Face kite.base.toPre 2) : F :=
+  unit selected (triEquiv kite ⟨t, .band band1 false
+    ⟨0, by have := three_le_perimeter kite t; omega⟩⟩)
+
+-- Reading the clean band 1 of each collar gives a base filling with weighted cost four.
 example :
     cost (mesh kite) (fun _ => 1) fineResidual = 5 ∧
-      cost kite.base kite.weight z.val = 4 ∧
-      (∀ t inner p, unit selected (triEquiv kite ⟨t, .band band1 inner p⟩) = 0) ∧
-      ∃ x : Face kite.base.toPre 2 → F,
-        cost kite.base kite.weight (z + coordinateBoundaryToCycles kite.base.toPre F 1 x).val ≤
-          5 := by
-  refine ⟨fine_cost, base_cost, zero_band_one, ?_⟩
-  have h : cost (mesh kite) (fun _ => 1) fineResidual < kite.depth := by rw [fine_cost]; decide
-  obtain ⟨x, hx⟩ := round_cost kite z (unit selected) h
-  exact ⟨x, fine_cost ▸ hx⟩
+      (∀ (t : Face kite.base.toPre 2) (p : Fin (perimeter kite t)),
+        fineResidual (edgeEquiv kite (.inr ⟨t, .radial band1 p⟩)) = 0 ∧
+        fineResidual (edgeEquiv kite (.inr ⟨t, .diagonal band1 p⟩)) = 0) ∧
+      (∀ t, kiteRounded t = 0) ∧
+      cost kite.base kite.weight
+        (z + coordinateBoundaryToCycles kite.base.toPre F 1 kiteRounded).val = 4 ∧
+      attainable (mesh kite) (fun _ => 1) (liftCycle kite z) 4 := by
+  have hround (t : Face kite.base.toPre 2) : kiteRounded t = 0 :=
+    zero_band_one t false _
+  have hzero : kiteRounded = 0 := funext hround
+  refine ⟨fine_cost, band_one_clean, hround, ?_, ?_⟩
+  · simpa only [hzero, map_zero, add_zero] using base_cost
+  · apply (collar_iff kite z 4 (by decide)).mpr
+    refine (attainable_iff_filling kite.base kite.weight z 4).mpr ⟨kiteRounded, ?_⟩
+    simp only [hzero, Matrix.mulVec_zero, add_zero]
+    exact base_cost.le
 
 end TDA.Simplicial.InternalRoundingKiteFixtures
