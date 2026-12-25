@@ -29,6 +29,10 @@ open TDA.Sheaf.IntervalCohomologyExamples (kpt I01)
 
 attribute [local instance] HasDerivedCategory.standard Classical.propDecidable
 
+private local instance pushforwardIntervalToPointAdditive :
+    (TopCat.Sheaf.pushforward (ModuleCat.{0} ℚ) (toPt I01)).Additive :=
+  pushforward_additive ℚ (toPt I01)
+
 /-- The constant sheaf `constSh ℚ I01 kpt` on `[0, 1]` placed in degree `0`. -/
 abbrev constPlus : CochainComplex.Plus (I01.Sheaf (ModuleCat.{0} ℚ)) :=
   singlePlus 0 (constSh ℚ I01 kpt)
@@ -73,8 +77,14 @@ theorem nonempty_H0_stalk_kD :
 /-- The sheaf `kpt` on the point is nonzero: its stalk is `ℚ`. -/
 theorem not_isZero_kpt : ¬ IsZero kpt := by
   intro h
-  have hs := Functor.map_isZero
-    (TopCat.Sheaf.forget (ModuleCat.{0} ℚ) pt ⋙ TopCat.Presheaf.stalkFunctor _ (PUnit.unit : pt)) h
+  let stalk := TopCat.Sheaf.forget (ModuleCat.{0} ℚ) pt ⋙
+    TopCat.Presheaf.stalkFunctor (ModuleCat.{0} ℚ) PUnit.unit
+  let sky := skyscraperSheafFunctor (X := pt) (C := ModuleCat.{0} ℚ) PUnit.unit
+  let adj := stalkSkyscraperSheafAdjunction (X := pt) (C := ModuleCat.{0} ℚ) PUnit.unit
+  letI : PreservesLimits sky := adj.rightAdjoint_preservesLimits
+  letI : sky.Additive := Functor.additive_of_preserves_binary_products sky
+  letI : stalk.Additive := adj.left_adjoint_additive
+  have hs := Functor.map_isZero stalk h
   have hq := ModuleCat.subsingleton_of_isZero (hs.of_iso
     (skyscraperPresheafStalkOfSpecializes (X := pt) (y := PUnit.unit) PUnit.unit
       (ModuleCat.of ℚ ℚ) specializes_rfl).symm)

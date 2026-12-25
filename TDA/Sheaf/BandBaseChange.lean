@@ -81,6 +81,33 @@ def stalkFormula :
 @[simp]
 theorem stalkFormula_hom : (stalkFormula k a y).hom = baseChange k (fibreEmb_comp_q a y) := rfl
 
+private local instance pushforwardQAdditive :
+    (TopCat.Sheaf.pushforward (ModuleCat.{0} k) (q a)).Additive :=
+  pushforward_additive k (q a)
+
+private local instance pullbackPointAdditive :
+    (TopCat.Sheaf.pullback (ModuleCat.{0} k) (ptAt y)).Additive :=
+  pullback_additive k (ptAt y)
+
+private local instance pushforwardFibreToPointAdditive :
+    (TopCat.Sheaf.pushforward (ModuleCat.{0} k)
+      (toPt (TopCat.of (Set.Icc (y - a) (y + a))))).Additive :=
+  pushforward_additive k (toPt (TopCat.of (Set.Icc (y - a) (y + a))))
+
+private local instance pullbackFibreAdditive :
+    (TopCat.Sheaf.pullback (ModuleCat.{0} k) (fibreEmb a y)).Additive :=
+  pullback_additive k (fibreEmb a y)
+
+private local instance pullbackPointFiniteLimits :
+    PreservesFiniteLimits (TopCat.Sheaf.pullback (ModuleCat.{0} k) (ptAt y)) :=
+  pullback_preservesFiniteLimits k (ptAt y)
+
+private local instance pullbackPointFiniteColimits :
+    PreservesFiniteColimits (TopCat.Sheaf.pullback (ModuleCat.{0} k) (ptAt y)) := by
+  letI := (TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k)
+    (ptAt y)).leftAdjoint_preservesColimits
+  infer_instance
+
 /-- **The stalk formula on `Q K`.** For a bounded below complex `K` of sheaves on `D a`, after
 `(ptAt y)⁻¹` of the comparison `(q a)_* K ⟶ R(q a)_* K`, the stalk formula is the inverse
 comparison of `(ptAt y)⁻¹`, then `Q` of the termwise stalk comparisons
