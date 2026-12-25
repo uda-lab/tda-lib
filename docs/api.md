@@ -3142,6 +3142,34 @@ The fixtures in `TDA.Persistence.InterleavingComplexity.SlotsExamples` check eve
 coordinate and both directed costs for `n = 1` with both bits set and for `n = 2` with only
 `banF 1 0` and `banG 1 0` set, and the case `n = 0`.
 
+### Finite staircase-family presentations
+
+Import `TDA.Persistence.InterleavingComplexity.Staircase`. For `L : Family n s`,
+`presentation L` has `n * s` generator occurrences, one for each pair `(i,t)`, and
+`n * (s * s)` relation occurrences, one for each ordered pair `(i,t,u)` within a summand.
+`idxEquiv` and `ridxEquiv` are the row-major equivalences, and `idx` and `ridx` apply them to
+these tuples with zero-based indices. A generator has grade
+`realBirth L i t`; the row `(i,t,u)` has grade the coordinatewise maximum of the two endpoint
+births and coefficient row `e(i,t) + e(i,u)` over `F₂`. Repeated births keep distinct generator
+indices, diagonal rows are zero, and no row joins different summands.
+
+`idx_value` and `ridx_value` give the flattened positions. `presentation_generatorGrade_apply`
+and `presentation_relationGrade_apply` specify the raw grades;
+`gen_presentation_idx` and `rel_presentation_ridx` give their real-valued forms.
+`presentation_coefficients_apply` and `D_presentation_apply` specify each relation row, and
+`sumSlots_apply` specifies the summand indicator matrix.
+
+`sumSlots L` records the coefficient sum of each summand. `sumSlots_mul_D` shows it annihilates
+the relation matrix. For a generator column live at `p`, `live_kernel` says that it is a
+boundary exactly when every summand's slot sum is zero. `cls_eq_iff_sumSlots_eq` says two live
+columns define the same class exactly when their slot sums agree. This presentation is an
+independent construction and makes no paper-equivalence claim.
+
+The fixtures in `TDA.Persistence.InterleavingComplexity.StaircaseExamples` check the births
+`(0,1)` and `(1,0)` before and at their join, a repeated grade, separation between summands,
+the ordered rows `00, 11, 11, 00`, diagonal rows, `n = 0`, `s = 0`, and the final row-major
+generator and relation indices for `n = 2`, `s = 2`.
+
 ### Finite presentations of categorical colimits
 
 `GradedFree.FinitelyPresented` remains the existence of a finite graded-free

@@ -10909,3 +10909,16 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.Reduction.persistencePairDiagram_points_eq_finitePart_dgm
 #print axioms TDA.Persistence.Reduction.mem_finitePart_dgm_iff_exists_isPersistencePair
 #print axioms TDA.Persistence.Reduction.bottleneck_persistencePairDiagram_le_of_abs_sub_le
+
+#print axioms TDA.Persistence.InterleavingComplexity.idx_value
+#print axioms TDA.Persistence.InterleavingComplexity.ridx_value
+#print axioms TDA.Persistence.InterleavingComplexity.presentation_generatorGrade_apply
+#print axioms TDA.Persistence.InterleavingComplexity.presentation_relationGrade_apply
+#print axioms TDA.Persistence.InterleavingComplexity.presentation_coefficients_apply
+#print axioms TDA.Persistence.InterleavingComplexity.gen_presentation_idx
+#print axioms TDA.Persistence.InterleavingComplexity.rel_presentation_ridx
+#print axioms TDA.Persistence.InterleavingComplexity.D_presentation_apply
+#print axioms TDA.Persistence.InterleavingComplexity.sumSlots_apply
+#print axioms TDA.Persistence.InterleavingComplexity.sumSlots_mul_D
+#print axioms TDA.Persistence.InterleavingComplexity.live_kernel
+#print axioms TDA.Persistence.InterleavingComplexity.cls_eq_iff_sumSlots_eq
