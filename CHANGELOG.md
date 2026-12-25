@@ -108,6 +108,11 @@ cross-version compatibility promise.
   `moveEq_mk`, `moveEq_symm_mk` and `moveEq_eq_push` identifies the classes of intervals with
   equal envelopes.
 
+- Volume sources (#1784): `docs/math/references.md` registers, as background and from
+  bibliographic metadata records only, `Obayashi18-VoR` (profile **U**),
+  `Obayashi17-1712.05103` (**AR**, exact arXiv version unresolved) and `Obayashi23-VoR`
+  (**CC4**).
+
 ## v0.7.1
 
 Published 2026-12-25. [Release notes](https://github.com/uda-lab/tda-lib/releases/tag/v0.7.1)
