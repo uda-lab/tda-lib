@@ -309,6 +309,9 @@ theorem hcomp_restr_TComp_hom {a a' b b' : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (h
   rw [e, Category.assoc, whiskerRight_restr_TComp_hom, ← Category.assoc,
     whiskerLeft_restr_TComp_hom, Category.assoc, restr_trans]
 
+private local instance zeroBandDerivedUnitIsIso : IsIso (derivedUnit k (q 0)) :=
+  isIso_derivedUnit k (q 0)
+
 omit [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
   [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat.{0} k))] in
 /-- **`TCompRestr` along `a + b = c`.** The identification `T_c = T_{a+b}` followed by
