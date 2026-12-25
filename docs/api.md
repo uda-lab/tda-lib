@@ -5101,7 +5101,8 @@ proves a spread exists from the connectedness of each column patch. `peel_of_pha
 `Peel (Patch.complex P)` from phase labels, one first triangle per column and a set of skipped
 columns, assuming each non-skipped first triangle has an incident row edge whose other triangle
 hits lie in lower phases. Its chosen-edge predicate has no unchosen triangles except those first
-triangles in the skip set. `PropagationExamples` (imported by `TDA.Persistence.Examples`) applies
+triangles in the skip set; equivalently, a triangle is unchosen exactly when it is a designated
+first triangle in `skip`. `PropagationExamples` (imported by `TDA.Persistence.Examples`) applies
 the theorem to an empty column, one and repeated row entries, two one-entry columns, and both
 zero-column pad-only cases. Its named patch data are `emptyColumn`, `singlePort`, `repeatedPort`,
 `twoSingleColumns`, `zeroByZero` and `positiveRowsZeroColumns`, with first triangles
