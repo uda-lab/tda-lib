@@ -8,6 +8,32 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- Homology bases from simplicial column reductions in
+  `TDA.Persistence.Reduction.SimplicialReductionBasis`. `AliveFaceIndex` labels the live
+  pairs and essential births. `reductionCycleVector`, `prefixReductionCycle` and
+  `prefixReductionCycle_coordinates` give their cycles with the supplied reduction's
+  signed coefficients. `prefixReductionClass` and `sublevelReductionClass` give their
+  classes in actual prefix and closed sublevel homology over a field.
+  `exists_prefixHomologyBasis_of_isColumnReduction` and
+  `exists_sublevelHomologyBasis_of_isColumnReduction` identify these classes as bases.
+  `finrank_prefixHomology_of_isColumnReduction` and
+  `finrank_sublevelHomology_of_isColumnReduction` count their labels.
+
+- Degree components of a column reduction in `TDA.Persistence.Reduction.ReductionDegreeComponents`.
+  `faceDegreeComponent`, `faceDegreeComponent_apply_same` and `faceDegreeComponent_zero`
+  project to one degree, retain coordinates in that degree and preserve zero.
+  `faceBoundaryMatrix_mulVec_faceDegreeComponent` identifies the boundary of a degree-`q + 1`
+  change component with the degree-`q` reduced component.
+  `faceBoundaryMatrix_mulVec_faceDegreeComponent_zero` gives the zero boundary in degree zero.
+  `faceDegreeComponent_changeColumn_diag` and `faceDegreeComponent_changeColumn_eq_zero`
+  give the diagonal and support of the change component in the column's own degree.
+  `IsColumnReduction.faceDegree_eq_succ_of_columnPivot_eq_some` locates the pivot's degree,
+  and `faceDegreeComponent_reducedColumn_pivot` keeps the pivot in that component.
+  `faceBoundaryMatrix_mulVec_faceDegreeComponent_of_zero_reducedColumn` gives a cycle at a
+  zero reduced column. `degreeRestrictedReduction` restricts both matrices by degree,
+  `IsColumnReduction.degreeRestricted` certifies the restricted reduction, and
+  `IsColumnReduction.degreeRestricted_columnPivot` and
+  `IsColumnReduction.degreeRestricted_isEssential_iff` preserve pivots and essential indices.
 - Equal continuous maps induce an isomorphism of derived inverse-image functors via
   `pullbackPlusCongrIso`. The indexed transports `congrIsoOfEq` and `congrIsoOfEq₂` have
   formulas for reflexivity (`congrIsoOfEq_refl`) and equality morphisms
@@ -94,6 +120,20 @@ cross-version compatibility promise.
   `boundary_fill` computes the boundary as `loop (mat P *ᵥ v)`, and `supported_iff` characterizes
   exactly those row-loop boundaries. `BoundaryExamples` checks duplicate ports, cyclic position
   `2`, pad support, empty columns, the padding-only patch and the concrete face counts.
+
+- Integral edge costs transfer residual weight to row cycles in
+  `TDA.Simplicial.Localization.Weighted`. `wt` is `hammingNorm`, and `residualLE P b k` records
+  whether some column assignment leaves residual weight at most `k`. `reference P b` is the
+  cycle given by `Patch.loop P b`, and `weights P` assigns `1` to row edges and `3*r+1` to every
+  other edge, including the pad. `reference_val` gives the coefficient at every reindexed patch
+  edge. `reference_cost` and `weights_bounds` give the exact reference cost and positive weight
+  range. `weighted_iff` identifies attainable cost at threshold `k` with
+  `∃ x, 3 * wt (b + Patch.mat P *ᵥ x) ≤ k`, for arbitrary fillings and assignments. The
+  construction is independent and makes no paper-equivalence claim. `WeightedExamples` checks
+  thresholds `2`, `3` and `4`, the zero-cost one-incidence case, repeated and empty columns, and
+  the zero-dimensional residual and pad-only cost. Its fixtures are `noColumns_thresholds`,
+  `oneIncidence_thresholds`, `repeatedIncidence_thresholds`, `emptyColumn_thresholds`,
+  `zeroDimension_residual` and `zeroDimension_pad_filling_cost`.
 
 - `TDA.Persistence.InterleavingComplexity.Mask` and `InverseOK` encode two-sided zero-pattern
   inverse problems over `F = ZMod 2`. `dim`, executable `corner`, and `corner_iff` embed partial
@@ -193,6 +233,34 @@ cross-version compatibility promise.
   disequalities `gapRing_ne_collarRing`, `gapRing_ne_rowRing` and `collarRing_ne_rowRing` are
   public.
 
+- Explicit simplex stream for sparse port inputs: `TDA.Simplicial.Patch.Sparse` stores the
+  row count and column occurrence lists. `emit` writes sorted vertex, edge and triangle
+  records in row, column and pad order. `emitColumnPorts_nil`, `emitColumnPorts_cons`,
+  `emitColumns_nil`, `emitColumns_cons` and `emit_eq` expose its occurrence and column
+  recursion. `emit_ids` bounds each record's sorted IDs; `decoded_nodup` proves the decoded
+  face list has no duplicates, and `decoded_faces` equates its `toFinset` with the B3 face
+  set after relabelling by `Fin.val`. `emit_length` gives the exact record count.
+
+- Port incidence systems for finite vertex-cover instances:
+  `TDA.Persistence.Morse.Optimal.PortGraph` defines `Graph` with vertex positions and a
+  duplicate-free list of edges with strictly increasing endpoints; `covers` states that a vertex
+  set meets every edge.
+  `columnLabelEquiv` and `rowLabelEquiv` enumerate vertex/edge columns and vertex/incidence rows.
+  `ports` records one vertex-row occurrence per vertex column, two incidence-row occurrences in
+  each endpoint vertex column, and the two incidence rows plus two copies of each endpoint vertex
+  row in each edge column. `vertexCol_val`, `edgeCol_val`, `vertexRow_val`, `incidenceRow_val`,
+  `endVertex_zero` and `endVertex_one` give the label values. `mass_ports` gives total mass
+  `n + 10 * edges.length`; `vertexRow_count_vertexCol`, `vertexRow_count_edgeCol`,
+  `incidenceRow_count_vertexCol` and `incidenceRow_count_edgeCol` give exact occurrence counts;
+  `rowHits_card` counts incident triangles in a fixed column by row occurrences.
+  `PortGraphExamples` checks `empty_graph_shape`, `isolated_vertex_shape` and
+  `isolated_vertex_boundary_hit`; `single_edge_shape`, `single_edge_vertex0_ports`,
+  `single_edge_vertex1_ports`, `single_edge_edge_ports`, `single_edge_left_incidence_vertex_hits`,
+  `single_edge_left_other_vertex`, `single_edge_left_incidence_edge_hit`,
+  `single_edge_right_vertex_hits`, `single_edge_right_other_vertex`,
+  `single_edge_right_incidence_edge_hit` and `single_edge_vertex_row_edge_hit`; and
+  `triangle_graph_shape` with mass 33.
+
 - Interval components as classes of active tokens, in `TDA.Reeb.Complexity.Tokens`.
   `support`, `Active`, `link` and `Parts` give, for each open interval, the incidence classes
   of the vertex and arc tokens whose support lies in its envelope.
@@ -203,10 +271,30 @@ cross-version compatibility promise.
   `moveEq_mk`, `moveEq_symm_mk` and `moveEq_eq_push` identifies the classes of intervals with
   equal envelopes.
 
+- Bounded Boolean reachability on active tokens, in `TDA.Reeb.Complexity.Reach`.
+  `activeBit` uses natural-number endpoint positions, with `activeBit_iff` and
+  `activeBit_roundCell_iff` connecting its result to token support and rounded cells.
+  `reachSeed` records active equality and incidence, `reachStep` adds one pivot, and
+  `reachTable` folds the first `min k (tokens L).length` pivots in the R2 token order.
+  `reachTable_zero`, `reachTable_succ`, `reachTable_seed_entry` and `reachStep_entry`
+  specify the seed and one-pivot equations. `reachTable_shape`, `reachTable_inactive_entry`
+  and `reachTable_entry_symm` specify the table; `linkedBit` reads its final entry, with
+  `linkedBit_iff` identifying true entries with equality in `Parts` and `linkedBit_symm`
+  proving symmetry. Fixtures cover zero tokens, inactive vertices, an isolated vertex,
+  parallel arcs and a multi-pivot path.
+
 - Volume sources (#1784): `docs/math/references.md` registers, as background and from
   bibliographic metadata records only, `Obayashi18-VoR` (profile **U**),
   `Obayashi17-1712.05103` (**AR**, exact arXiv version unresolved) and `Obayashi23-VoR`
   (**CC4**).
+
+- Natural identification of active-token classes with the existing finite-data component
+  cosheaf, in `TDA.Reeb.Complexity.TokenEquiv`. `partsEquiv` identifies `Parts S L I` with
+  `(L.data.toCosheaf S).obj I` for every open interval, and `partsEquiv_natural` commutes with
+  every interval inclusion. `partsEquiv_vertexLabel`, `partsEquiv_arcLabel`,
+  `partsEquiv_symm_vertexLabel` and `partsEquiv_symm_arcLabel` give the representative equations
+  for the existing vertex and edge labels. The `TokenEquivExamples` fixtures check gap, star,
+  union, top, tail and bottom cases, including `n = 0` with zero and two isolated vertices.
 
 ## v0.7.1
 

@@ -755,6 +755,19 @@ linear filling map, and `fillLinear_apply`, `fill_injective` and `loop_injective
 action and the injectivity of both maps. `boundary_fill` computes the filling boundary as
 `loop P (mat P *ᵥ v)`, while `supported_iff` characterizes exactly the boundaries of fillings.
 
+### Explicit simplex stream
+
+`TDA.Simplicial.Patch.Sparse` stores a row count and `List (List (Fin r))`; repeated row
+entries remain separate occurrences. `TDA.Simplicial.Patch.Record.ids` gives each record's
+vertex IDs in wire order. `vertices` decodes them to a finite set. `emit` writes row blocks,
+one streamed block per column, and the pad. `emitColumnPorts_nil` and `emitColumnPorts_cons`
+expose the occurrence loop; `emitColumns_nil` and `emitColumns_cons` expose the column loop,
+including its one length pass and running base. `emit_eq` specifies the top-level order.
+`emit_ids` proves that each record is strictly sorted and in range. `decoded_nodup`
+proves the decoded face list has no duplicates; `decoded_faces` identifies its `toFinset`
+with the `Fin.val`-relabelled faces of `complex s.ports`. `emit_length` gives the record count
+`6 * s.r + 35 * mass s.ports + 20 * s.cols.length + 7`.
+
 ## Interval supports, presentations and rank-exact lifting
 
 `SupportInterval.module` constructs a module on any order-convex subset of a
@@ -1724,6 +1737,30 @@ plan `L` and base reference cycle `z : Cycle1 L.base`.
   bound the number of supported old segments by the number of supported fine edges.
 - `collar_iff L z k hk` identifies the attainability of threshold `k < L.depth`
   for the lifted cycle on the unit-weight mesh and for the original cycle with `L.weight`.
+
+### Integral edge costs for binary row cycles
+
+`TDA.Simplicial.Localization.Weighted` works over `F = ZMod 2` for
+`P : Patch.Ports r c` and `b : Fin r → F`. `wt` is `hammingNorm`, and
+`residualLE P b k` states that some assignment `x : Fin c → F` leaves residual
+weight at most `k`. `reference P b` reindexes `Patch.loop P b` as a cycle on
+`Patch.complex P`; `reference_val` gives its edge coefficients and `reference_cost`
+gives cost `3 * wt b`. `weights P` assigns weight `1` to each row edge and
+`3*r+1` to every other edge, including the padding edges; `weights_bounds` proves
+all weights positive and at most that value.
+
+For every threshold `k`, `weighted_iff` states
+`attainable (Patch.complex P) (weights P) (reference P b) k ↔
+  ∃ x : Fin c → F, 3 * wt (b + Patch.mat P *ᵥ x) ≤ k`.
+It handles arbitrary homologous cycles and assignments, with repeated port positions
+counted modulo two by `Patch.mat`. The construction is independent and makes no
+paper-equivalence claim. `TDA.Simplicial.Localization.WeightedExamples` checks the
+thresholds `2`, `3` and `4` for zero, one and repeated incidence, the zero-cost
+one-incidence case, an empty column, the zero-dimensional residual, and the pad-only
+filling cost `3`. The corresponding fixture theorems are `noColumns_thresholds`,
+`oneIncidence_thresholds`, `repeatedIncidence_thresholds`, `emptyColumn_thresholds`,
+`zeroDimension_residual` and `zeroDimension_pad_filling_cost` in
+`TDA.Simplicial.InternalWeightedLocalizationFixtures`.
 
 ### Finite graph complexes and edge-weight filtrations
 
@@ -4105,6 +4142,56 @@ existence of a simplex pair with the specified strictly increasing grades for me
 a finite point. For real grades, `bottleneck_persistencePairDiagram_le_of_abs_sub_le` bounds
 the bottleneck distance by any nonnegative uniform bound on the pointwise grade difference.
 
+`TDA.Persistence.Reduction.ReductionDegreeComponents` projects all-face vectors onto a
+homological degree using `faceDegreeComponent`. The lemmas `faceDegreeComponent_apply_same`
+and `faceDegreeComponent_zero` give the retained coordinate and the projection of zero.
+For any column reduction of `faceBoundaryMatrix k e`,
+`faceBoundaryMatrix_mulVec_faceDegreeComponent` identifies the boundary of the
+degree-`q + 1` change component with the degree-`q` reduced component.
+`faceBoundaryMatrix_mulVec_faceDegreeComponent_zero` gives zero boundary in degree zero.
+`faceDegreeComponent_changeColumn_diag` gives the unit coefficient at the column's own
+index, and `faceDegreeComponent_changeColumn_eq_zero` gives vanishing at later indices
+or at a different degree. At a zero reduced column,
+`faceBoundaryMatrix_mulVec_faceDegreeComponent_of_zero_reducedColumn` says that the
+change component in the column's own degree is a cycle.
+
+`IsColumnReduction.faceDegree_eq_succ_of_columnPivot_eq_some` places a pivot one degree
+below its column, and `faceDegreeComponent_reducedColumn_pivot` preserves the pivot
+upon projection to its degree. In particular, if a degree-`p` face is paired with a
+degree-`p + 1` face, projecting the death column to degree `p` keeps its original nonzero
+coefficient at the birth index and gives zero at every later index.
+`degreeRestrictedReduction` keeps the adjacent-degree entries of the reduced matrix and
+the equal-degree entries of the change matrix. `IsColumnReduction.degreeRestricted` certifies
+these matrices as a reduction of the same boundary. `IsColumnReduction.degreeRestricted_columnPivot`
+and `IsColumnReduction.degreeRestricted_isEssential_iff` preserve every pivot option and
+essential index. A degree-`p + 1` column restricts to the degree-`p` reduced component and the
+degree-`p + 1` change component. A degree-zero reduced column of the restricted matrix is zero.
+
+`TDA.Persistence.Reduction.SimplicialReductionBasis` gives bases of actual simplicial homology
+over a field from a supplied column reduction. In degree `p`, `AliveFaceIndex` labels a prefix
+of length `t` by pairs with `birth index < t ≤ death index` and by essential faces with
+`birth index < t`. The full prefix and every larger prefix have only the essential labels.
+At a closed grade cut `a`, the prefix of length `e.sublevelCount a` includes the whole tied
+block. The endpoints there are `birth grade ≤ a < death grade` for pairs and
+`birth grade ≤ a` for essential faces.
+
+`reductionCycleVector` uses the degree components of the supplied reduction. A pair uses the
+degree-`p` component of its reduced death column with its original signed pivot coefficient.
+An essential face uses the degree-`p` component of its change column.
+`prefixReductionCycle` reads the corresponding simplicial cycle, and
+`prefixReductionCycle_coordinates` recovers its all-face coordinates. `prefixReductionClass`
+takes the homology class of that cycle. `sublevelReductionClass` carries the prefix class to
+the equal closed grade sublevel.
+
+`exists_prefixHomologyBasis_of_isColumnReduction` and
+`exists_sublevelHomologyBasis_of_isColumnReduction` give bases with exactly these class
+families as their basis functions. `finrank_prefixHomology_of_isColumnReduction` and
+`finrank_sublevelHomology_of_isColumnReduction` compute the corresponding dimensions as
+the cardinalities of the label types. For the library reduction over `ZMod 2`, the
+classes agree with the computed `FiniteInput.sublevelBasis` after matching the record
+births with the face labels. The filled-triangle examples check that comparison in
+degrees zero and one.
+
 `TDA.Persistence.Reduction.facePivotBarcode` and `facePrefixModule` take a linear order on the
 vertex type (the face boundary matrix has the signs of the ordered chain complex), a field in
 the same universe, and a `CompatibleOrder`. The barcode also requires `[DecidableEq k]`,
@@ -5005,6 +5092,32 @@ filled triangle with a chosen edge to four pairs (`trianglePeel_lift`), and trea
 sharing an edge on `Fin 5` (`twoTri_no_shared_choice`, `rooted_twoTri_label_four`,
 `rooted_twoTri_triangles`, `twoPeel_skipped`, `twoPeel_lift`), and the full simplex on `Fin 5`
 with every triangle skipped (`simplexPeel_lift`).
+
+`TDA.Persistence.Morse.Optimal.PortGraph` (imported by `TDA.Persistence`, same namespace)
+defines `Graph` with `n` vertex positions and a duplicate-free list `edges` whose endpoints are
+strictly increasing, and `covers G S` when `S` contains an endpoint of every edge. The
+equivalences `columnLabelEquiv` and `rowLabelEquiv` enumerate the disjoint vertex and edge
+columns, and vertex and endpoint-incidence rows. `vertexCol`, `edgeCol`, `vertexRow` and
+`incidenceRow` give their labels; `endVertex` selects side `0` or `1` of an edge. `ports G`
+records one occurrence of each vertex row in its vertex column, two occurrences of each endpoint
+incidence row there, and in each edge column its two incidence rows and two copies of each
+endpoint vertex row. `mass_ports` gives total mass `G.n + 10 * G.edges.length`;
+`vertexRow_count_vertexCol`, `vertexRow_count_edgeCol`, `incidenceRow_count_vertexCol` and
+`incidenceRow_count_edgeCol` give the exact natural occurrence counts. `rowHits_card` gives the
+cardinality of the triangles of a fixed column incident to a row edge as the occurrence count of
+that row in the column's port list. The value equations are `endVertex_zero`, `endVertex_one`,
+`vertexCol_val`, `edgeCol_val`, `vertexRow_val` and `incidenceRow_val`.
+`TDA.Persistence.Morse.Optimal.PortGraphExamples` (imported by `TDA.Persistence.Examples`)
+checks the empty graph, one isolated vertex, a single edge with port lists `[0, 2, 2]`,
+`[1, 3, 3]` and `[2, 3, 0, 0, 1, 1]`, and the three-edge triangle graph. It checks zero-size
+and mass formulas, the one-edge endpoint counts, and the isolated row and one-edge incidence
+triangle counts for each of the three boundary sides. Its fixtures are `empty_graph_shape`,
+`isolated_vertex_shape`, `isolated_vertex_boundary_hit`, `single_edge_shape`,
+`single_edge_vertex0_ports`, `single_edge_vertex1_ports`, `single_edge_edge_ports`,
+`single_edge_left_incidence_vertex_hits`, `single_edge_left_other_vertex`,
+`single_edge_left_incidence_edge_hit`, `single_edge_right_vertex_hits`,
+`single_edge_right_other_vertex`, `single_edge_right_incidence_edge_hit`,
+`single_edge_vertex_row_edge_hit` and `triangle_graph_shape`.
 
 ## Unit cancellation of filtered based complexes
 
@@ -6819,6 +6932,52 @@ the direct push into `(-1, 3)` agrees with the composite push. The tails `(-∞,
 two classes through `moveEq`, which agrees with `push`. With the single height `0`, layers
 with no token have no class on `ℝ`, and one isolated vertex gives one class on an open
 interval containing `0` and none otherwise.
+
+### Natural identification with the component cosheaf
+
+Import `TDA.Reeb.Complexity.TokenEquiv`. For `S : CriticalValues n`, `L : Layers n` and an
+open interval `I`, `partsEquiv S L I` identifies the active-token quotient `Parts S L I` with
+`(L.data.toCosheaf S).obj I`. `partsEquiv_natural` commutes with every inclusion map. The
+representative equations `partsEquiv_vertexLabel` and `partsEquiv_arcLabel`, and their inverse
+forms `partsEquiv_symm_vertexLabel` and `partsEquiv_symm_arcLabel`, identify each vertex or arc
+class with its existing label. For an arbitrary interval, the label is first mapped into the
+envelope of that interval and then transported back along the isomorphism induced by the
+bijective envelope-unit map.
+
+The fixtures in `TDA.Reeb.Complexity.TokenEquivExamples` use levels `0, 1, 2`, vertex counts
+`(1, 2, 1)`, and two gap-0 arcs from vertex `0` to the two distinct level-1 labels. They check
+two classes on a strict subinterval of the gap, one on `J 0`, two on `J 1`, one on `J 0 ∪ J 1`,
+and two on `⊤`; both tails and `⊥` have zero classes. Since `OpenInterval` has no `Max`
+instance, the overlapping union `J 0 ∪ J 1` is represented by `iio 2`, with an explicit set
+equality fixture. Naturality identifies the two gap classes
+with vertex `0` on `J 0` and with distinct vertex labels on `J 1`. At `n = 0`, the fixtures
+check zero and two classes at `⊤` for zero and two isolated vertices, respectively.
+
+### Bounded reachability on active tokens
+
+Import `TDA.Reeb.Complexity.Reach`. For `g : Grid n`, `L : Layers n`, `c : Cell n` and
+`x : Token L`, `activeBit g L c x` is the executable activity test using natural-number
+endpoint positions. `activeBit_iff` equates its true value with `support g.real L x` lying
+below the envelope of `view g.real c`; `activeBit_roundCell_iff` gives the corresponding
+predicate for a cell rounded from another grid and its thickened source view.
+
+`reachEntry` reads a row-major Boolean table. `reachSeed` records active token equality or
+incidence, and `reachStep` adds paths through one pivot. For `t = (tokens L).length`,
+`reachTable g L c k` applies the first `min k t` pivots in the duplicate-free R2 token order.
+`reachTable_seed_entry` specifies the seed values, `reachStep_entry` the one-pivot update,
+and `reachTable_zero` and `reachTable_succ` the fold equations. `reachTable_shape` proves the
+table has `t` rows and `t` entries in each row. `reachTable_inactive_entry` keeps every entry
+in an inactive row or column false at every prefix, and `reachTable_entry_symm` proves
+symmetry. `linkedBit` reads the final table; `linkedBit_iff` identifies true values with
+equality in `Parts g.real L (view g.real c)`, while `linkedBit_symm` proves its symmetry.
+
+The seed forms `t²` Boolean entries and a full run has `t³` update slots. Each nested-list
+indexed read scans at most `t` entries in each accessed list. Fixtures in
+`TDA.Reeb.Complexity.ReachExamples`, `ReachParallelExamples` and
+`ReachPathExamples` check zero tokens, inactive diagonals and rows, isolated vertices, two
+parallel arcs with inactive or active endpoints, false upper-vertex rows and columns on the
+lower window, a path requiring pivots at positions `1` and `3`, table symmetry, and cross-grid
+rounding.
 
 ### Finite merge trees as set-valued functors
 

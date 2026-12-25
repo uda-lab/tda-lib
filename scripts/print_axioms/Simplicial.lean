@@ -1005,6 +1005,18 @@ import TDA
 #print axioms TDA.Simplicial.Localization.round_cost
 #print axioms TDA.Simplicial.Localization.collar_iff
 
+-- Integral edge costs transfer residual weight to row cycles.
+#print axioms TDA.Simplicial.Localization.reference_val
+#print axioms TDA.Simplicial.Localization.reference_cost
+#print axioms TDA.Simplicial.Localization.weights_bounds
+#print axioms TDA.Simplicial.Localization.weighted_iff
+#print axioms TDA.Simplicial.InternalWeightedLocalizationFixtures.noColumns_thresholds
+#print axioms TDA.Simplicial.InternalWeightedLocalizationFixtures.oneIncidence_thresholds
+#print axioms TDA.Simplicial.InternalWeightedLocalizationFixtures.repeatedIncidence_thresholds
+#print axioms TDA.Simplicial.InternalWeightedLocalizationFixtures.emptyColumn_thresholds
+#print axioms TDA.Simplicial.InternalWeightedLocalizationFixtures.zeroDimension_residual
+#print axioms TDA.Simplicial.InternalWeightedLocalizationFixtures.zeroDimension_pad_filling_cost
+
 -- Binary boundary coordinates on patch labels.
 #print axioms TDA.Simplicial.Patch.incidentDecidable
 #print axioms TDA.Simplicial.Patch.fillLinear_apply
@@ -1014,3 +1026,14 @@ import TDA
 #print axioms TDA.Simplicial.Patch.boundaryMatrix_mulVec_eq_delta
 #print axioms TDA.Simplicial.Patch.boundary_fill
 #print axioms TDA.Simplicial.Patch.supported_iff
+
+-- Explicit simplex stream for sparse port inputs.
+#print axioms TDA.Simplicial.Patch.emitColumnPorts_nil
+#print axioms TDA.Simplicial.Patch.emitColumnPorts_cons
+#print axioms TDA.Simplicial.Patch.emitColumns_nil
+#print axioms TDA.Simplicial.Patch.emitColumns_cons
+#print axioms TDA.Simplicial.Patch.emit_eq
+#print axioms TDA.Simplicial.Patch.emit_ids
+#print axioms TDA.Simplicial.Patch.decoded_nodup
+#print axioms TDA.Simplicial.Patch.decoded_faces
+#print axioms TDA.Simplicial.Patch.emit_length
