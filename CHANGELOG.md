@@ -209,11 +209,18 @@ cross-version compatibility promise.
   `columnLabelEquiv` and `rowLabelEquiv` enumerate vertex/edge columns and vertex/incidence rows.
   `ports` records one vertex-row occurrence per vertex column, two incidence-row occurrences in
   each endpoint vertex column, and the two incidence rows plus two copies of each endpoint vertex
-  row in each edge column. `mass_ports` gives total mass `n + 10 * edges.length`, the four
-  `*_count_*` theorems give exact occurrence counts, and `rowHits_card` counts the incident
-  triangles in a fixed column by row occurrences. `PortGraphExamples` checks the empty graph, an
-  isolated vertex, the exact lists and endpoint triangle counts for one edge, and a three-edge
-  triangle graph with mass 33.
+  row in each edge column. `vertexCol_val`, `edgeCol_val`, `vertexRow_val`, `incidenceRow_val`,
+  `endVertex_zero` and `endVertex_one` give the label values. `mass_ports` gives total mass
+  `n + 10 * edges.length`; `vertexRow_count_vertexCol`, `vertexRow_count_edgeCol`,
+  `incidenceRow_count_vertexCol` and `incidenceRow_count_edgeCol` give exact occurrence counts;
+  `rowHits_card` counts incident triangles in a fixed column by row occurrences.
+  `PortGraphExamples` checks `empty_graph_shape`, `isolated_vertex_shape` and
+  `isolated_vertex_boundary_hit`; `single_edge_shape`, `single_edge_vertex0_ports`,
+  `single_edge_vertex1_ports`, `single_edge_edge_ports`, `single_edge_left_incidence_vertex_hits`,
+  `single_edge_left_other_vertex`, `single_edge_left_incidence_edge_hit`,
+  `single_edge_right_vertex_hits`, `single_edge_right_other_vertex`,
+  `single_edge_right_incidence_edge_hit` and `single_edge_vertex_row_edge_hit`; and
+  `triangle_graph_shape` with mass 33.
 
 - Interval components as classes of active tokens, in `TDA.Reeb.Complexity.Tokens`.
   `support`, `Active`, `link` and `Parts` give, for each open interval, the incidence classes

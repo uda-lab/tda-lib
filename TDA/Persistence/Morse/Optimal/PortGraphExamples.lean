@@ -130,7 +130,7 @@ theorem single_edge_left_incidence_vertex_hits (h : Fin 3) :
   simp [endVertex]
 
 /-- The first endpoint's incidence row has no triangle hit in the other vertex column. -/
-theorem single_edge_left_incidence_other_vertex (h : Fin 3) :
+theorem single_edge_left_other_vertex (h : Fin 3) :
     Nat.card {t : Patch.PatchTri (ports singleEdgeGraph)
       (vertexCol singleEdgeGraph ⟨1, by simp [singleEdgeGraph]⟩) //
         Patch.incident (ports singleEdgeGraph)
@@ -157,7 +157,7 @@ theorem single_edge_left_incidence_edge_hit (h : Fin 3) :
 
 /-- The second endpoint's incidence row has two distinct triangle hits in its vertex column
 on each boundary side. -/
-theorem single_edge_right_incidence_vertex_hits (h : Fin 3) :
+theorem single_edge_right_vertex_hits (h : Fin 3) :
     Nat.card {t : Patch.PatchTri (ports singleEdgeGraph)
       (vertexCol singleEdgeGraph ⟨1, by simp [singleEdgeGraph]⟩) //
         Patch.incident (ports singleEdgeGraph)
@@ -170,7 +170,7 @@ theorem single_edge_right_incidence_vertex_hits (h : Fin 3) :
   simp [endVertex]
 
 /-- The second endpoint's incidence row has no triangle hit in the other vertex column. -/
-theorem single_edge_right_incidence_other_vertex (h : Fin 3) :
+theorem single_edge_right_other_vertex (h : Fin 3) :
     Nat.card {t : Patch.PatchTri (ports singleEdgeGraph)
       (vertexCol singleEdgeGraph ⟨0, by simp [singleEdgeGraph]⟩) //
         Patch.incident (ports singleEdgeGraph)

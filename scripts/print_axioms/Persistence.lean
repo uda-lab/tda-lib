@@ -10846,13 +10846,10 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.Morse.Optimal.PortGraphExamples.single_edge_vertex1_ports
 #print axioms TDA.Persistence.Morse.Optimal.PortGraphExamples.single_edge_edge_ports
 #print axioms TDA.Persistence.Morse.Optimal.PortGraphExamples.single_edge_left_incidence_vertex_hits
-#print axioms
-  TDA.Persistence.Morse.Optimal.PortGraphExamples.single_edge_left_incidence_other_vertex
+#print axioms TDA.Persistence.Morse.Optimal.PortGraphExamples.single_edge_left_other_vertex
 #print axioms TDA.Persistence.Morse.Optimal.PortGraphExamples.single_edge_left_incidence_edge_hit
-#print axioms
-  TDA.Persistence.Morse.Optimal.PortGraphExamples.single_edge_right_incidence_vertex_hits
-#print axioms
-  TDA.Persistence.Morse.Optimal.PortGraphExamples.single_edge_right_incidence_other_vertex
+#print axioms TDA.Persistence.Morse.Optimal.PortGraphExamples.single_edge_right_vertex_hits
+#print axioms TDA.Persistence.Morse.Optimal.PortGraphExamples.single_edge_right_other_vertex
 #print axioms TDA.Persistence.Morse.Optimal.PortGraphExamples.single_edge_right_incidence_edge_hit
 #print axioms TDA.Persistence.Morse.Optimal.PortGraphExamples.single_edge_vertex_row_edge_hit
 #print axioms TDA.Persistence.Morse.Optimal.PortGraphExamples.triangle_graph_shape

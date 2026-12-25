@@ -5049,7 +5049,13 @@ that row in the column's port list. The value equations are `endVertex_zero`, `e
 checks the empty graph, one isolated vertex, a single edge with port lists `[0, 2, 2]`,
 `[1, 3, 3]` and `[2, 3, 0, 0, 1, 1]`, and the three-edge triangle graph. It checks zero-size
 and mass formulas, the one-edge endpoint counts, and the isolated row and one-edge incidence
-triangle counts for each of the three boundary sides.
+triangle counts for each of the three boundary sides. Its fixtures are `empty_graph_shape`,
+`isolated_vertex_shape`, `isolated_vertex_boundary_hit`, `single_edge_shape`,
+`single_edge_vertex0_ports`, `single_edge_vertex1_ports`, `single_edge_edge_ports`,
+`single_edge_left_incidence_vertex_hits`, `single_edge_left_other_vertex`,
+`single_edge_left_incidence_edge_hit`, `single_edge_right_vertex_hits`,
+`single_edge_right_other_vertex`, `single_edge_right_incidence_edge_hit`,
+`single_edge_vertex_row_edge_hit` and `triangle_graph_shape`.
 
 ## Unit cancellation of filtered based complexes
 
