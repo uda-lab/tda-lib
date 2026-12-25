@@ -66,6 +66,15 @@ theorem IntervalFibration.isLE_pushforwardPlus_obj {π : X ⟶ Y} (hπ : Interva
   intro i hi
   rw [TopCat.Sheaf.isZero_iff_stalkFunctor_obj_isZero]
   intro y
+  classical
+  letI := pullback_additive k (ptOf y)
+  letI := pullback_preservesFiniteLimits k (ptOf y)
+  letI := (TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k)
+    (ptOf y)).leftAdjoint_preservesColimits
+  letI := pullback_additive k (hπ.e y)
+  letI := pullback_preservesFiniteLimits k (hπ.e y)
+  letI := (TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k)
+    (hπ.e y)).leftAdjoint_preservesColimits
   let M := (DerivedCategory.Plus.homologyFunctor _ i).obj ((pushforwardPlus k π).obj G)
   have h : IsZero ((TopCat.Sheaf.pullback (ModuleCat.{0} k) (ptOf y)).obj M) := by
     obtain ⟨e₁⟩ := nonempty_homology_rightDerivedFunctorPlus_of_exact
@@ -76,8 +85,14 @@ theorem IntervalFibration.isLE_pushforwardPlus_obj {π : X ⟶ Y} (hπ : Interva
     have : ((pullbackPlus k (hπ.e y) ⋙ pushforwardPlus k (toPt _)).obj G).IsLE (n + 1) :=
       isLE_pushforwardPlus_toPt_Icc ((pullbackPlus k (hπ.e y)).obj G) n
     exact (DerivedCategory.Plus.isZero_homology_of_isLE _ (n + 1) i hi).of_iso (e₁.symm ≪≫ e₂)
-  exact (Functor.map_isZero (TopCat.Sheaf.forget (ModuleCat.{0} k) pt ⋙
-    TopCat.Presheaf.stalkFunctor _ PUnit.unit) h).of_iso
+  let stalk := TopCat.Sheaf.forget (ModuleCat.{0} k) pt ⋙
+    TopCat.Presheaf.stalkFunctor (ModuleCat.{0} k) PUnit.unit
+  let sky := skyscraperSheafFunctor (X := pt) (C := ModuleCat.{0} k) PUnit.unit
+  let adj := stalkSkyscraperSheafAdjunction (X := pt) (C := ModuleCat.{0} k) PUnit.unit
+  letI : PreservesLimits sky := adj.rightAdjoint_preservesLimits
+  letI : sky.Additive := Functor.additive_of_preserves_binary_products sky
+  letI : stalk.Additive := adj.left_adjoint_additive
+  exact (Functor.map_isZero stalk h).of_iso
     (stalkPullbackSheafIso k (ptOf y) M PUnit.unit)
 
 end general
@@ -195,6 +210,7 @@ theorem isGE_isLE_pushforwardPlus_toPt_of_isCompact_convex_finrank {E : Type}
     [G.IsGE m] [G.IsLE n] :
     ((pushforwardPlus k (toPt (TopCat.of K))).obj G).IsGE m ∧
       ((pushforwardPlus k (toPt (TopCat.of K))).obj G).IsLE (n + Module.finrank ℝ E) :=
+  have := pushforward_additive k (toPt (TopCat.of K))
   ⟨isGE_rightDerivedFunctorPlus_obj _ G m,
     isLE_pushforwardPlus_toPt_of_isCompact_convex_finrank k hc hv G n⟩
 

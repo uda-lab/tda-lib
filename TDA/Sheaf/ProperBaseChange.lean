@@ -28,6 +28,10 @@ variable {K X Y : TopCat.{0}}
   [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
   {f : X ⟶ Y} {y : Y} {i : K ⟶ X}
 
+private local instance pushforwardToPtAdditive :
+    (TopCat.Sheaf.pushforward (ModuleCat.{0} k) (toPt K)).Additive :=
+  pushforward_additive k (toPt K)
+
 /-- If both models compute the direct images, an invertible termwise mate gives an invertible
 derived mate on the localisation of the model. -/
 private theorem isIso_baseChange_app_Q_of_isIso (w : i ≫ f = toPt K ≫ ptOf y)
