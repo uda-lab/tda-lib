@@ -1725,6 +1725,30 @@ plan `L` and base reference cycle `z : Cycle1 L.base`.
 - `collar_iff L z k hk` identifies the attainability of threshold `k < L.depth`
   for the lifted cycle on the unit-weight mesh and for the original cycle with `L.weight`.
 
+### Integral edge costs for binary row cycles
+
+`TDA.Simplicial.Localization.Weighted` works over `F = ZMod 2` for
+`P : Patch.Ports r c` and `b : Fin r → F`. `wt` is `hammingNorm`, and
+`residualLE P b k` states that some assignment `x : Fin c → F` leaves residual
+weight at most `k`. `reference P b` reindexes `Patch.loop P b` as a cycle on
+`Patch.complex P`; `reference_val` gives its edge coefficients and `reference_cost`
+gives cost `3 * wt b`. `weights P` assigns weight `1` to each row edge and
+`3*r+1` to every other edge, including the padding edges; `weights_bounds` proves
+all weights positive and at most that value.
+
+For every threshold `k`, `weighted_iff` states
+`attainable (Patch.complex P) (weights P) (reference P b) k ↔
+  ∃ x : Fin c → F, 3 * wt (b + Patch.mat P *ᵥ x) ≤ k`.
+It handles arbitrary homologous cycles and assignments, with repeated port positions
+counted modulo two by `Patch.mat`. The construction is independent and makes no
+paper-equivalence claim. `TDA.Simplicial.Localization.WeightedExamples` checks the
+thresholds `2`, `3` and `4` for zero, one and repeated incidence, the zero-cost
+one-incidence case, an empty column, the zero-dimensional residual, and the pad-only
+filling cost `3`. The corresponding fixture theorems are `noColumns_thresholds`,
+`oneIncidence_thresholds`, `repeatedIncidence_thresholds`, `emptyColumn_thresholds`,
+`zeroDimension_residual` and `zeroDimension_pad_filling_cost` in
+`TDA.Simplicial.InternalWeightedLocalizationFixtures`.
+
 ### Finite graph complexes and edge-weight filtrations
 
 For a finite simple graph `G` on a linearly ordered vertex type,

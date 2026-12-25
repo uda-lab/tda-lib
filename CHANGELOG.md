@@ -104,6 +104,20 @@ cross-version compatibility promise.
   exactly those row-loop boundaries. `BoundaryExamples` checks duplicate ports, cyclic position
   `2`, pad support, empty columns, the padding-only patch and the concrete face counts.
 
+- Integral edge costs transfer residual weight to row cycles in
+  `TDA.Simplicial.Localization.Weighted`. `wt` is `hammingNorm`, and `residualLE P b k` records
+  whether some column assignment leaves residual weight at most `k`. `reference P b` is the
+  cycle given by `Patch.loop P b`, and `weights P` assigns `1` to row edges and `3*r+1` to every
+  other edge, including the pad. `reference_val` gives the coefficient at every reindexed patch
+  edge. `reference_cost` and `weights_bounds` give the exact reference cost and positive weight
+  range. `weighted_iff` identifies attainable cost at threshold `k` with
+  `∃ x, 3 * wt (b + Patch.mat P *ᵥ x) ≤ k`, for arbitrary fillings and assignments. The
+  construction is independent and makes no paper-equivalence claim. `WeightedExamples` checks
+  thresholds `2`, `3` and `4`, the zero-cost one-incidence case, repeated and empty columns, and
+  the zero-dimensional residual and pad-only cost. Its fixtures are `noColumns_thresholds`,
+  `oneIncidence_thresholds`, `repeatedIncidence_thresholds`, `emptyColumn_thresholds`,
+  `zeroDimension_residual` and `zeroDimension_pad_filling_cost`.
+
 - `TDA.Persistence.InterleavingComplexity.Mask` and `InverseOK` encode two-sided zero-pattern
   inverse problems over `F = ZMod 2`. `dim`, executable `corner`, and `corner_iff` embed partial
   binary dot-product tests and characterize feasibility. `CornerExamples` checks zero-size,
