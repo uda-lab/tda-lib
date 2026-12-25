@@ -30,6 +30,10 @@ instance : Category.{max v w} (TopologicalSheaf C X) :=
 instance [Abelian (TopCat.Sheaf C X)] : Abelian (TopologicalSheaf C X) :=
   inferInstanceAs (Abelian (TopCat.Sheaf C X))
 
+instance {J : Type*} [Category J] [HasLimitsOfShape J C] :
+    HasLimitsOfShape J (TopologicalSheaf C X) :=
+  inferInstanceAs (HasLimitsOfShape J (TopCat.Sheaf C X))
+
 instance [EnoughInjectives (TopCat.Sheaf C X)] : EnoughInjectives (TopologicalSheaf C X) :=
   inferInstanceAs (EnoughInjectives (TopCat.Sheaf C X))
 
@@ -43,14 +47,51 @@ def ofMathlib (F : TopCat.Sheaf C X) : TopologicalSheaf C X := F
 /-- Regard an object of the carrier for derived functors as a Mathlib sheaf. -/
 def toMathlib (F : TopologicalSheaf C X) : TopCat.Sheaf C X := F
 
+instance [Abelian (TopCat.Sheaf C X)] (F G : TopologicalSheaf C X) : HasBinaryBiproduct F G :=
+  inferInstanceAs (HasBinaryBiproduct F.toMathlib G.toMathlib)
+
+/-- Regard a morphism on the carrier for derived functors as a morphism of Mathlib sheaves. -/
+def homToMathlib {F G : TopologicalSheaf C X} (f : F ⟶ G) :
+    F.toMathlib ⟶ G.toMathlib := f
+
+instance injectiveToMathlib (F : TopologicalSheaf C X) [h : Injective F] :
+    Injective F.toMathlib := h
+
+instance epiHomToMathlib {F G : TopologicalSheaf C X} (f : F ⟶ G) [h : Epi f] :
+    Epi (homToMathlib f) := h
+
 /-- The underlying presheaf of a sheaf. -/
-abbrev presheaf (F : TopologicalSheaf C X) : TopCat.Presheaf C X := F.toMathlib.presheaf
+abbrev presheaf (F : TopologicalSheaf C X) : TopCat.Presheaf C X := (F : TopCat.Sheaf C X).obj
+
+section Functors
+
+variable {D : Type*} [Category D]
+
+/-- Regard a sheaf-valued functor as having the sheaf carrier as target. -/
+def asTarget (F : D ⥤ TopCat.Sheaf C X) : D ⥤ TopologicalSheaf C X := F
+
+/-- Regard a functor out of sheaves as having the sheaf carrier as source. -/
+def asSource (F : TopCat.Sheaf C X ⥤ D) : TopologicalSheaf C X ⥤ D := F
+
+end Functors
 
 variable (C)
 
 /-- The forgetful functor from sheaves to presheaves. -/
 def forget (X : TopCat.{w}) : TopologicalSheaf C X ⥤ TopCat.Presheaf C X :=
   TopCat.Sheaf.forget C X
+
+instance [HasSheafify (Opens.grothendieckTopology X) C] [Abelian C] :
+    (forget C X).Additive :=
+  inferInstanceAs (TopCat.Sheaf.forget C X).Additive
+
+instance {J : Type*} [Category J] [HasLimitsOfShape J C] :
+    CreatesLimitsOfShape J (forget C X) :=
+  inferInstanceAs (CreatesLimitsOfShape J (TopCat.Sheaf.forget C X))
+
+instance [HasFiniteLimits C] : PreservesFiniteLimits (forget C X) where
+  preservesFiniteLimits J _ _ :=
+    inferInstanceAs (PreservesLimitsOfShape J (TopCat.Sheaf.forget C X))
 
 /-- Direct image along a continuous map. -/
 def pushforward (f : X ⟶ Y) : TopologicalSheaf C X ⥤ TopologicalSheaf C Y :=

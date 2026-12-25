@@ -10,7 +10,7 @@ import TDA.Sheaf.RightDerivedHomology
 Let `k` be a ring and `X : TopCat`. Mathlib's `TopCat.Sheaf.IsFlasque` (every restriction map is
 an epimorphism) applies to sheaves of `k`-modules, but its acyclicity results are stated for
 sheaves of abelian groups only at the pinned Mathlib. This file proves them for
-`X.Sheaf (ModuleCat k)`.
+`TopologicalSheaf (ModuleCat k) X`.
 
 * `sections_exact_of_left_exact`: for an exact complex `X₁ ⟶ X₂ ⟶ X₃` with `X₁ ⟶ X₂` a
   monomorphism, sections over each open are exact at `X₂`.
@@ -34,7 +34,7 @@ sheaves of abelian groups only at the pinned Mathlib. This file proves them for
   complexes compute `Rf_*`. The case of global sections, `f = toPt X`, is
   `isIso_rightDerivedFunctorPlusUnit_app_toPt_of_isFlasque`.
 
-Derived categories are instance arguments `[HasDerivedCategory (X.Sheaf (ModuleCat k))]`, as in
+Derived categories are instance arguments `[HasDerivedCategory (TopologicalSheaf (ModuleCat k) X)]`, as in
 `TDA.Sheaf.DerivedPlus`.
 -/
 
@@ -50,14 +50,17 @@ section sections
 /-- **Left exactness on sections.** If `X₁ ⟶ X₂ ⟶ X₃` is exact and `X₁ ⟶ X₂` is a monomorphism of
 sheaves of `k`-modules, a section of `X₂` over `U` killed by `X₂ ⟶ X₃` comes from a section of
 `X₁` over `U`. -/
-theorem sections_exact_of_left_exact {S : ShortComplex (X.Sheaf (ModuleCat.{0} k))}
+theorem sections_exact_of_left_exact {S : ShortComplex (TopologicalSheaf (ModuleCat.{0} k) X)}
     (hS : S.Exact) [Mono S.f] {U : Opens X} (s : S.X₂.presheaf.obj (op U))
     (hs : S.g.hom.app _ s = 0) : ∃ t : S.X₁.presheaf.obj (op U), S.f.hom.app _ t = s := by
-  let G := TopCat.Sheaf.forget (ModuleCat.{0} k) X
-  have key₁ : PreservesFiniteLimits G → ∀ S : ShortComplex (X.Sheaf (ModuleCat.{0} k)),
+  let G := TopologicalSheaf.forget (ModuleCat.{0} k) X
+  letI : G.Additive := inferInstanceAs (TopologicalSheaf.forget (ModuleCat.{0} k) X).Additive
+  have key₁ : PreservesFiniteLimits G → ∀ S : ShortComplex (TopologicalSheaf (ModuleCat.{0} k) X),
       S.Exact ∧ Mono S.f → (S.map G).Exact ∧ Mono (G.map S.f) :=
     ((Functor.preservesFiniteLimits_tfae G).out 4 2).1
-  obtain ⟨h₁, h₂⟩ := key₁ inferInstance S ⟨hS, inferInstance⟩
+  obtain ⟨h₁, h₂⟩ := key₁
+    (inferInstanceAs (PreservesFiniteLimits (TopologicalSheaf.forget (ModuleCat.{0} k) X)))
+    S ⟨hS, inferInstance⟩
   -- Sections over `U`: evaluation at `U` is exact on presheaves.
   let E := (evaluation (Opens X)ᵒᵖ (ModuleCat.{0} k)).obj (op U)
   have key₂ : PreservesFiniteLimits E → ∀ T : ShortComplex ((Opens X)ᵒᵖ ⥤ ModuleCat.{0} k),
@@ -68,18 +71,25 @@ theorem sections_exact_of_left_exact {S : ShortComplex (X.Sheaf (ModuleCat.{0} k
 
 end sections
 
+private theorem carrierHom_naturality_apply
+    {F G : TopologicalSheaf (ModuleCat.{0} k) X} (φ : F ⟶ G)
+    {U V : Opens X} (h : V ≤ U) (x : F.presheaf.obj (op U)) :
+    φ.hom.app (op V) (F.presheaf.map (homOfLE h).op x) =
+      G.presheaf.map (homOfLE h).op (φ.hom.app (op U) x) :=
+  NatTrans.naturality_apply φ.hom (homOfLE h).op x
+
 section epi
 
 /-- A lift of the restriction of a section `s` of `S.X₃` over `U` to an open `V ≤ U`, along
 `S.g`. -/
-private structure PartialLift (S : ShortComplex (X.Sheaf (ModuleCat.{0} k))) (U : Opens X)
+private structure PartialLift (S : ShortComplex (TopologicalSheaf (ModuleCat.{0} k) X)) (U : Opens X)
     (s : S.X₃.presheaf.obj (op U)) where
   V : Opens X
   le : V ≤ U
   t : S.X₂.presheaf.obj (op V)
   ht : S.g.hom.app _ t = S.X₃.presheaf.map (homOfLE le).op s
 
-variable {S : ShortComplex (X.Sheaf (ModuleCat.{0} k))} {U : Opens X}
+variable {S : ShortComplex (TopologicalSheaf (ModuleCat.{0} k) X)} {U : Opens X}
   {s : S.X₃.presheaf.obj (op U)}
 
 /-- `b` extends `a`: its open contains that of `a` and it restricts to `a` there. -/
@@ -112,7 +122,7 @@ private theorem PartialLift.exists_ub (c : Set (PartialLift S U s))
   refine TopCat.Sheaf.eq_of_locally_eq S.X₃ Uf _ _ fun a => ?_
   change S.X₃.presheaf.map (homOfLE (le_iSup Uf a)).op (S.g.hom.app _ t) =
     S.X₃.presheaf.map (homOfLE (le_iSup Uf a)).op (S.X₃.presheaf.map (homOfLE hle).op s)
-  rw [← sheafHom_naturality_apply, presheaf_map_map_apply]
+  rw [← carrierHom_naturality_apply, presheaf_map_map_apply]
   change S.g.hom.app _ (S.X₂.presheaf.map (Opens.leSupr Uf a).op t) = _
   calc
     _ = S.g.hom.app (op (Uf a)) a.1.t :=
@@ -125,10 +135,10 @@ end epi
 exact sequence of sheaves of `k`-modules with `X₁` flasque. Then `X₂(U) ⟶ X₃(U)` is an
 epimorphism, that is, surjective (`ModuleCat.epi_iff_surjective`), for every open `U`. This is
 Mathlib's `TopCat.Sheaf.IsFlasque.epi_of_shortExact` for sheaves of modules. -/
-theorem epi_of_shortExact {S : ShortComplex (X.Sheaf (ModuleCat.{0} k))} (hS : S.ShortExact)
+theorem epi_of_shortExact {S : ShortComplex (TopologicalSheaf (ModuleCat.{0} k) X)} (hS : S.ShortExact)
     [TopCat.Sheaf.IsFlasque S.X₁] (U : Opens X) : Epi (S.g.hom.app (op U)) := by
   have mm := presheaf_map_map_apply (k := k) (X := X)
-  have nat := @sheafHom_naturality_apply k _ X
+  have nat := @carrierHom_naturality_apply k _ X
   have := hS.mono_f
   rw [ModuleCat.epi_iff_surjective]
   intro s
@@ -157,7 +167,9 @@ theorem epi_of_shortExact {S : ShortComplex (X.Sheaf (ModuleCat.{0} k))} (hS : S
       refine TopCat.Sheaf.eq_of_locally_eq₂ S.X₃ (homOfLE le_sup_left) (homOfLE le_sup_right)
         le_rfl _ _ ?_ ?_
       · rw [← nat, hσ₁, m.ht, mm]
-      · rw [← nat, hσ₂, map_add, shortComplex_g_f_apply, add_zero, ht₁, mm]⟩
+      · have hzero : S.g.hom.app (op W) (S.f.hom.app (op W) c') = 0 :=
+          shortComplex_g_f_apply S W c'
+        rw [← nat, hσ₂, map_add, hzero, add_zero, ht₁, mm]⟩
     obtain ⟨h, -⟩ := hm a ⟨le_sup_left, hσ₁⟩
     exact h (le_sup_right (a := m.V) hxW)
   refine ⟨S.X₂.presheaf.map (homOfLE hUm).op m.t, ?_⟩
@@ -167,7 +179,7 @@ theorem epi_of_shortExact {S : ShortComplex (X.Sheaf (ModuleCat.{0} k))} (hS : S
 /-- **Quotients of flasque sheaves by flasque sheaves are flasque.** In a short exact sequence
 `0 ⟶ X₁ ⟶ X₂ ⟶ X₃ ⟶ 0` of sheaves of `k`-modules with `X₁` and `X₂` flasque, `X₃` is
 flasque. -/
-theorem isFlasque_of_shortExact {S : ShortComplex (X.Sheaf (ModuleCat.{0} k))}
+theorem isFlasque_of_shortExact {S : ShortComplex (TopologicalSheaf (ModuleCat.{0} k) X)}
     (hS : S.ShortExact) [TopCat.Sheaf.IsFlasque S.X₁] [TopCat.Sheaf.IsFlasque S.X₂] :
     TopCat.Sheaf.IsFlasque S.X₃ where
   epi {U V} i := by
@@ -179,7 +191,7 @@ theorem isFlasque_of_shortExact {S : ShortComplex (X.Sheaf (ModuleCat.{0} k))}
 section closure
 
 /-- Flasqueness passes along isomorphisms of sheaves. -/
-theorem isFlasque_of_iso {F G : X.Sheaf (ModuleCat.{0} k)} (e : F ≅ G)
+theorem isFlasque_of_iso {F G : TopologicalSheaf (ModuleCat.{0} k) X} (e : F ≅ G)
     [TopCat.Sheaf.IsFlasque F] : TopCat.Sheaf.IsFlasque G where
   epi {U V} i := by
     rw [ModuleCat.epi_iff_surjective]
@@ -193,14 +205,14 @@ theorem isFlasque_of_iso {F G : X.Sheaf (ModuleCat.{0} k)} (e : F ≅ G)
     rfl
 
 /-- A zero sheaf is flasque. -/
-theorem isFlasque_of_isZero {F : X.Sheaf (ModuleCat.{0} k)} (hF : IsZero F) :
+theorem isFlasque_of_isZero {F : TopologicalSheaf (ModuleCat.{0} k) X} (hF : IsZero F) :
     TopCat.Sheaf.IsFlasque F where
   epi {_ V} _ :=
     IsZero.epi (Functor.map_isZero (sheafToPresheaf _ _ ⋙ (evaluation _ _).obj V) hF) _
 
 /-- A sheaf `B` with `𝟙 B = p₁ ≫ i₁ + p₂ ≫ i₂` for maps through flasque sheaves `A₁` and `A₂` is
 flasque. -/
-theorem isFlasque_of_id_eq_add {B A₁ A₂ : X.Sheaf (ModuleCat.{0} k)}
+theorem isFlasque_of_id_eq_add {B A₁ A₂ : TopologicalSheaf (ModuleCat.{0} k) X}
     [TopCat.Sheaf.IsFlasque A₁] [TopCat.Sheaf.IsFlasque A₂] (p₁ : B ⟶ A₁) (i₁ : A₁ ⟶ B)
     (p₂ : B ⟶ A₂) (i₂ : A₂ ⟶ B) (h : p₁ ≫ i₁ + p₂ ≫ i₂ = 𝟙 B) :
     TopCat.Sheaf.IsFlasque B where
@@ -218,8 +230,9 @@ theorem isFlasque_of_id_eq_add {B A₁ A₂ : X.Sheaf (ModuleCat.{0} k)}
     exact h'
 
 /-- The biproduct of two flasque sheaves is flasque. -/
-instance isFlasque_biprod (A₁ A₂ : X.Sheaf (ModuleCat.{0} k)) [TopCat.Sheaf.IsFlasque A₁]
-    [TopCat.Sheaf.IsFlasque A₂] : TopCat.Sheaf.IsFlasque (A₁ ⊞ A₂) :=
+instance isFlasque_biprod (A₁ A₂ : TopologicalSheaf (ModuleCat.{0} k) X) [TopCat.Sheaf.IsFlasque A₁]
+    [TopCat.Sheaf.IsFlasque A₂] :
+    TopCat.Sheaf.IsFlasque (A₁ ⊞ A₂ : TopologicalSheaf (ModuleCat.{0} k) X) :=
   isFlasque_of_id_eq_add biprod.fst biprod.inl biprod.snd biprod.inr biprod.total
 
 end closure
@@ -230,8 +243,8 @@ variable {Y : TopCat.{0}}
 
 /-- The direct image `f_*` of sheaves of `k`-modules is left exact (a right adjoint). -/
 theorem preservesFiniteLimits_pushforward (f : X ⟶ Y) :
-    PreservesFiniteLimits (TopCat.Sheaf.pushforward (ModuleCat.{0} k) f) :=
-  have := (TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k)
+    PreservesFiniteLimits (TopologicalSheaf.pushforward (ModuleCat.{0} k) f) :=
+  have := (TopologicalSheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k)
     f).rightAdjoint_preservesLimits.{0, 0}
   inferInstance
 
@@ -239,11 +252,11 @@ theorem preservesFiniteLimits_pushforward (f : X ⟶ Y) :
 the direct image `f_*` keeps a short exact sequence of sheaves of `k`-modules with flasque first
 term short exact. -/
 theorem pushforward_shortExact_of_isFlasque (f : X ⟶ Y)
-    {S : ShortComplex (X.Sheaf (ModuleCat.{0} k))} (hS : S.ShortExact)
+    {S : ShortComplex (TopologicalSheaf (ModuleCat.{0} k) X)} (hS : S.ShortExact)
     [TopCat.Sheaf.IsFlasque S.X₁] :
-    (S.map (TopCat.Sheaf.pushforward (ModuleCat.{0} k) f)).ShortExact := by
-  let F := TopCat.Sheaf.pushforward (ModuleCat.{0} k) f
-  have key : PreservesFiniteLimits F → ∀ S : ShortComplex (X.Sheaf (ModuleCat.{0} k)),
+    (S.map (TopologicalSheaf.pushforward (ModuleCat.{0} k) f)).ShortExact := by
+  let F := TopologicalSheaf.pushforward (ModuleCat.{0} k) f
+  have key : PreservesFiniteLimits F → ∀ S : ShortComplex (TopologicalSheaf (ModuleCat.{0} k) X),
       S.ShortExact → (S.map F).Exact ∧ Mono (F.map S.f) :=
     ((Functor.preservesFiniteLimits_tfae F).out 4 1).1
   have h := key (preservesFiniteLimits_pushforward f) S hS
@@ -261,20 +274,22 @@ variable {Y : TopCat.{0}}
 /-- **Flasque sheaves form an acyclic class for direct images.** For a continuous map `f`, flasque
 sheaves of `k`-modules form an acyclic class (`AcyclicClass`) for the direct image `f_*`. -/
 theorem acyclicClass_isFlasque (f : X ⟶ Y) :
-    AcyclicClass (TopCat.Sheaf.pushforward (ModuleCat.{0} k) f)
+    AcyclicClass (TopologicalSheaf.pushforward (ModuleCat.{0} k) f)
       (fun F => TopCat.Sheaf.IsFlasque F) where
   zero _ h := isFlasque_of_isZero h
   quot S hS h₁ h₂ := @isFlasque_of_shortExact k _ X S hS h₁ h₂
   retract p₁ i₁ p₂ i₂ h₁ h₂ h := @isFlasque_of_id_eq_add k _ X _ _ _ h₁ h₂ p₁ i₁ p₂ i₂ h
   shortExact S hS h₁ := @pushforward_shortExact_of_isFlasque k _ X Y f S hS h₁
-  injective I _ := isFlasque_of_injective k I
+  injective I h := by
+    letI : Injective I := h
+    exact isFlasque_of_injective k I.toMathlib
 
 /-- **Direct images of acyclic flasque complexes.** For a continuous map `f`, the direct image
 `f_*` keeps a bounded below acyclic complex of flasque sheaves of `k`-modules acyclic. -/
 theorem acyclic_pushforward_of_isFlasque (f : X ⟶ Y)
-    (C : CochainComplex (X.Sheaf (ModuleCat.{0} k)) ℤ) (n₀ : ℤ) [C.IsStrictlyGE n₀]
+    (C : CochainComplex (TopologicalSheaf (ModuleCat.{0} k) X) ℤ) (n₀ : ℤ) [C.IsStrictlyGE n₀]
     [∀ n, TopCat.Sheaf.IsFlasque (C.X n)] (hC : C.Acyclic) :
-    (((TopCat.Sheaf.pushforward (ModuleCat.{0} k) f).mapHomologicalComplex _).obj C).Acyclic :=
+    (((TopologicalSheaf.pushforward (ModuleCat.{0} k) f).mapHomologicalComplex _).obj C).Acyclic :=
   have := preservesFiniteLimits_pushforward (k := k) f
   acyclic_map_of_acyclicClass (acyclicClass_isFlasque f) C n₀ (fun _ => inferInstance) hC
 
@@ -282,10 +297,10 @@ theorem acyclic_pushforward_of_isFlasque (f : X ⟶ Y)
 direct image `f_*` keeps a quasi-isomorphism between bounded below complexes of flasque sheaves
 of `k`-modules a quasi-isomorphism. -/
 theorem quasiIso_pushforward_of_isFlasque (f : X ⟶ Y)
-    {K L : CochainComplex (X.Sheaf (ModuleCat.{0} k)) ℤ} (φ : K ⟶ L) [QuasiIso φ] (n₀ : ℤ)
+    {K L : CochainComplex (TopologicalSheaf (ModuleCat.{0} k) X) ℤ} (φ : K ⟶ L) [QuasiIso φ] (n₀ : ℤ)
     [K.IsStrictlyGE n₀] [L.IsStrictlyGE n₀] [∀ n, TopCat.Sheaf.IsFlasque (K.X n)]
     [∀ n, TopCat.Sheaf.IsFlasque (L.X n)] :
-    QuasiIso (((TopCat.Sheaf.pushforward (ModuleCat.{0} k) f).mapHomologicalComplex _).map φ) :=
+    QuasiIso (((TopologicalSheaf.pushforward (ModuleCat.{0} k) f).mapHomologicalComplex _).map φ) :=
   have := preservesFiniteLimits_pushforward (k := k) f
   quasiIso_map_of_acyclicClass (acyclicClass_isFlasque f) φ n₀ (fun _ => inferInstance)
     (fun _ => inferInstance)
@@ -294,31 +309,31 @@ end acyclic
 
 section derived
 
-variable {Y : TopCat.{0}} [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
+variable {Y : TopCat.{0}} [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
 
 /-- **Flasque complexes compute derived direct images.** For a continuous map `f` and a bounded
 below complex `K` of flasque sheaves of `k`-modules, the comparison `f_* K ⟶ Rf_* K` of the
 derived direct image on `D⁺` is an isomorphism. -/
 theorem isIso_rightDerivedFunctorPlusUnit_app_of_isFlasque
-    [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} k))] (f : X ⟶ Y)
-    (K : CochainComplex.Plus (X.Sheaf (ModuleCat.{0} k)))
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y)] (f : X ⟶ Y)
+    (K : CochainComplex.Plus (TopologicalSheaf (ModuleCat.{0} k) X))
     [∀ n, TopCat.Sheaf.IsFlasque (K.obj.X n)] :
-    IsIso ((TopCat.Sheaf.pushforward (ModuleCat.{0} k) f).rightDerivedFunctorPlusUnit.app K) :=
+    IsIso ((TopologicalSheaf.pushforward (ModuleCat.{0} k) f).rightDerivedFunctorPlusUnit.app K) :=
   have := preservesFiniteLimits_pushforward (k := k) f
   isIso_rightDerivedFunctorPlusUnit_app_of_acyclicClass (acyclicClass_isFlasque f) K
     (fun _ => inferInstance)
 
 private local instance pushforwardToPtAdditive :
-    (TopCat.Sheaf.pushforward (ModuleCat.{0} k) (toPt X)).Additive :=
+    (TopologicalSheaf.pushforward (ModuleCat.{0} k) (toPt X)).Additive :=
   pushforward_additive k (toPt X)
 
 /-- **Flasque complexes compute derived global sections**: the case `f = toPt X` of
 `isIso_rightDerivedFunctorPlusUnit_app_of_isFlasque`. -/
 theorem isIso_rightDerivedFunctorPlusUnit_app_toPt_of_isFlasque
-    [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
-    (K : CochainComplex.Plus (X.Sheaf (ModuleCat.{0} k)))
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
+    (K : CochainComplex.Plus (TopologicalSheaf (ModuleCat.{0} k) X))
     [∀ n, TopCat.Sheaf.IsFlasque (K.obj.X n)] :
-    IsIso ((TopCat.Sheaf.pushforward (ModuleCat.{0} k) (toPt X)).rightDerivedFunctorPlusUnit.app
+    IsIso ((TopologicalSheaf.pushforward (ModuleCat.{0} k) (toPt X)).rightDerivedFunctorPlusUnit.app
       K) :=
   isIso_rightDerivedFunctorPlusUnit_app_of_isFlasque (toPt X) K
 
