@@ -211,6 +211,7 @@ import TDA.Persistence.Reduction.SimplicialAdapterBarcode
 import TDA.Persistence.Reduction.SimplicialAdapterOrderFree
 import TDA.Persistence.Reduction.SimplicialAdapterOrderFreeCrossUniverse
 import TDA.Persistence.Reduction.SimplicialAdapterTemplate
+import TDA.Persistence.Reduction.PersistencePairs
 import TDA.Persistence.Simplicial
 import TDA.Persistence.SublevelDiagram
 import TDA.Persistence.SublevelDiagramOrderFree

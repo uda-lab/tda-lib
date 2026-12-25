@@ -1,4 +1,5 @@
-import TDA.Persistence
+import TDA.Persistence.SublevelLossDerivative
+import TDA.Persistence.TotalPersistenceRegularity
 
 /-!
 # Client statements for total persistence as a differentiable loss

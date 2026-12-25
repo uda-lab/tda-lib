@@ -1,4 +1,4 @@
-import TDA.Persistence
+import TDA.Persistence.WeightedKernelStability
 import TDA.Persistence.WeightedKernelExamples
 
 /-! # Stability consumers of the weighted Gaussian kernel embedding

@@ -1,4 +1,4 @@
-import TDA.Persistence
+import TDA.Persistence.LeftBoundedQTameIsometry
 
 set_option autoImplicit false
 

@@ -1699,6 +1699,19 @@ the subdivision, `oldVertex unusedPlan 0` lies in no edge of the subdivision (wh
 segment of `{1, 2}` as an edge), and the incidence sum of every lifted chain at it is `0`
 (`unused_vertex`).
 
+### Rounding a low-cost filling on the collar subdivision
+
+`TDA.Simplicial.Localization.Rounding` works over `F = ZMod 2` for a subdivision
+plan `L` and base reference cycle `z : Cycle1 L.base`.
+
+- `round_cost L z y` takes an arbitrary binary 2-chain `y` on `mesh L`. If adding
+  its boundary to `liftCycle L z` gives unit-weight support strictly below `L.depth`,
+  a binary 2-chain on the base gives weighted support at most that fine support.
+  A band of each collar supplies the old coefficient. Disjoint column crossings
+  bound the number of supported old segments by the number of supported fine edges.
+- `collar_iff L z k hk` identifies the attainability of threshold `k < L.depth`
+  for the lifted cycle on the unit-weight mesh and for the original cycle with `L.weight`.
+
 ### Finite graph complexes and edge-weight filtrations
 
 For a finite simple graph `G` on a linearly ordered vertex type,
@@ -3154,8 +3167,8 @@ independent construction and makes no paper-equivalence claim.
 
 The fixtures in `TDA.Persistence.InterleavingComplexity.StaircaseExamples` check the births
 `(0,1)` and `(1,0)` before and at their join, a repeated grade, separation between summands,
-diagonal rows, `n = 0`, `s = 0`, and the final row-major generator and relation indices for
-`n = 2`, `s = 2`.
+the ordered rows `00, 11, 11, 00`, diagonal rows, `n = 0`, `s = 0`, and the final row-major
+generator and relation indices for `n = 2`, `s = 2`.
 
 ### Finite presentations of categorical colimits
 
@@ -4057,6 +4070,27 @@ different pivots. The rows are indexed by `Fin m` and the columns by any finite 
 zero columns, and `IsColumnReduction.pivotPairs_eq` gives equal sets of pivot pairs `(i, j)`.
 The matrices `R` and `V` can differ between reductions. See
 [uniqueness of the pivots](math/persistence-reduction.md#specification-of-a-reduction-and-uniqueness-of-its-pivots).
+
+`TDA.Persistence.Reduction.IsPersistencePair k e b d` pairs a degree-`p` birth face `b`
+with a degree-`p + 1` death face `d` at a compatible order `e`.
+`isPersistencePair_iff_columnPivot_of_isColumnReduction` characterizes the relation by the
+pivot of the death column in any column reduction for that fixed order.
+`isPersistencePair_iff_columnPivot` specializes this test to `reducedFaceBoundary`.
+`degreewiseFaceIndex_eq_iff` identifies equality of zero-based positions across degrees
+with equality of vertex sets. `IsPersistencePair.birth_unique`,
+`IsPersistencePair.death_unique` and `IsPersistencePair.birth_ne_death` give uniqueness of
+partners and disjointness of the birth and death roles. `IsPersistencePair.index_lt` puts the
+birth face strictly before the death face, and `IsPersistencePair.value_le` gives the weak
+grade inequality, allowing pairs at equal grades.
+
+`persistencePairDiagram k e p` records one occurrence per degree-`p` pair with strictly
+increasing grades, with deaths included in `WithTop α`.
+`persistencePairDiagram_points_eq_finitePart_dgm` identifies the entire point multiset with
+the finite part of `dgm k f p`, preserving multiplicities and giving independence of the
+compatible order. `mem_finitePart_dgm_iff_exists_isPersistencePair` gives the equivalent
+existence of a simplex pair with the specified strictly increasing grades for membership of
+a finite point. For real grades, `bottleneck_persistencePairDiagram_le_of_abs_sub_le` bounds
+the bottleneck distance by any nonnegative uniform bound on the pointwise grade difference.
 
 `TDA.Persistence.Reduction.facePivotBarcode` and `facePrefixModule` take a linear order on the
 vertex type (the face boundary matrix has the signs of the ordered chain complex), a field in
@@ -12828,7 +12862,8 @@ proves infinite interleaving distance for the one-versus-two essential-count fix
 `TDA.Persistence.QTameZeroExamples.endpointDecoration_qTame_isometry` gives zero distance for
 `[0,1]` and `(0,1]`, while `endpointDecoration_no_zero_interleaving` proves there is no
 zero-interleaving. `TDA.Persistence.LeftBoundedQTameIsometryPublicImportExamples` applies the
-theorem from a client that imports only `TDA.Persistence`. The whole-line regression
+theorem from a client that imports only `TDA.Persistence.LeftBoundedQTameIsometry`. The
+whole-line regression
 `WholeLineObstructionExamples.canonical_zero_but_module_distance_top` is why the theorem
 requires left-boundedness.
 

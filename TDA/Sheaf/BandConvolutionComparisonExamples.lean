@@ -1,4 +1,4 @@
-import TDA.Sheaf
+import TDA.Sheaf.BandConvolutionComparison
 
 /-! Radius restriction and the zero unit on the degree-zero rational scalar sheaf. -/
 

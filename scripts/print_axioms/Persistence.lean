@@ -10896,6 +10896,20 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.exists_partner_of_bottleneck_le
 #print axioms TDA.Persistence.existsUnique_partner_of_bottleneck_le
 
+#print axioms TDA.Persistence.Reduction.degreewiseFaceIndex_eq_iff
+#print axioms TDA.Persistence.Reduction.IsPersistencePair
+#print axioms TDA.Persistence.Reduction.isPersistencePair_iff_columnPivot_of_isColumnReduction
+#print axioms TDA.Persistence.Reduction.isPersistencePair_iff_columnPivot
+#print axioms TDA.Persistence.Reduction.IsPersistencePair.birth_unique
+#print axioms TDA.Persistence.Reduction.IsPersistencePair.death_unique
+#print axioms TDA.Persistence.Reduction.IsPersistencePair.birth_ne_death
+#print axioms TDA.Persistence.Reduction.IsPersistencePair.index_lt
+#print axioms TDA.Persistence.Reduction.IsPersistencePair.value_le
+#print axioms TDA.Persistence.Reduction.persistencePairDiagram
+#print axioms TDA.Persistence.Reduction.persistencePairDiagram_points_eq_finitePart_dgm
+#print axioms TDA.Persistence.Reduction.mem_finitePart_dgm_iff_exists_isPersistencePair
+#print axioms TDA.Persistence.Reduction.bottleneck_persistencePairDiagram_le_of_abs_sub_le
+
 #print axioms TDA.Persistence.InterleavingComplexity.idx_value
 #print axioms TDA.Persistence.InterleavingComplexity.ridx_value
 #print axioms TDA.Persistence.InterleavingComplexity.presentation_generatorGrade_apply

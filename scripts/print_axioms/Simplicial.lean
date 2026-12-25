@@ -1002,3 +1002,5 @@ import TDA
 #print axioms TDA.Simplicial.InternalLiftFixtures.fan_lift_cost
 #print axioms TDA.Simplicial.InternalLiftFixtures.empty_lift_cost
 #print axioms TDA.Simplicial.InternalLiftFixtures.unused_vertex
+#print axioms TDA.Simplicial.Localization.round_cost
+#print axioms TDA.Simplicial.Localization.collar_iff

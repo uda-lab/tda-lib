@@ -8,6 +8,21 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- Simplex persistence pairs in `TDA.Persistence.Reduction.PersistencePairs`.
+  `IsPersistencePair` relates a degree-`p` birth face to a degree-`p + 1` death face.
+  `isPersistencePair_iff_columnPivot_of_isColumnReduction` gives reduction independence
+  at a fixed compatible order, and `isPersistencePair_iff_columnPivot` reads the library
+  reduction. `degreewiseFaceIndex_eq_iff` compares positions across degrees.
+  `IsPersistencePair.birth_unique`, `IsPersistencePair.death_unique` and
+  `IsPersistencePair.birth_ne_death` give uniqueness and disjoint roles, while
+  `IsPersistencePair.index_lt` and `IsPersistencePair.value_le` order the positions and
+  grades. `persistencePairDiagram` collects the strictly increasing grade pairs.
+  `persistencePairDiagram_points_eq_finitePart_dgm` identifies their multiset with the
+  finite sublevel diagram, preserving multiplicities and giving independence of tie order.
+  `mem_finitePart_dgm_iff_exists_isPersistencePair` characterizes membership by a simplex
+  pair. `bottleneck_persistencePairDiagram_le_of_abs_sub_le` gives stability under uniform
+  changes in real grades.
+
 - Partners of isolated diagram points, in `TDA.Persistence.DiagramBottleneckIsolated`. The
   finite occurrence `x i` is isolated at `ρ` when `ρ ≤ diagonalCost (x i)` (`hdiag`) and
   `ρ ≤ finitePairCost (x i) (x i')` for every `i' ≠ i` (`hsep`), equal pairs with different
@@ -86,7 +101,7 @@ cross-version compatibility promise.
   `rel_presentation_ridx`, `D_presentation_apply` and `sumSlots_apply` specify the flattened
   grades and coefficient rows. This is an independent construction with no paper-equivalence
   claim. `StaircaseExamples` checks births at both sides of a join, repeated grades, summand
-  separation, diagonal rows, zero sizes and final indices.
+  separation, ordered rows `00, 11, 11, 00`, diagonal rows, zero sizes and final indices.
 
 - Unit-edge subdivision with independent collars: `TDA.Simplicial.Localization.mesh` subdivides a
   `Plan` (a complex of dimension at most two with positive edge weights and a positive collar
@@ -131,6 +146,11 @@ cross-version compatibility promise.
   `fan_segment_orders`, `fan_multiplicity`, `fan_two_cancel`, `fan_three_odd`,
   `fan_outer_wraparound`, `fan_cap_values`, `fan_cap_cost`, `fan_standalone`, `fan_lift_cost`,
   `empty_lift_cost` and `unused_vertex`.
+
+- Rounding below the depth of a collar subdivision over `F = ZMod 2`.
+  `TDA.Simplicial.Localization.round_cost` bounds the weighted residual of a base filling
+  by the unit-weight residual of the fine filling. `collar_iff` equates attainability on the
+  weighted base and unit-weight mesh at every threshold strictly below the collar depth.
 
 - Port complex face indices: `TDA.Simplicial.Patch.Edge P` tags the row edges, the shell and
   port edges of each column and the padding edges, and `edge P` gives their vertex pairs;

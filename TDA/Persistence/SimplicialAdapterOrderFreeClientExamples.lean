@@ -1,4 +1,7 @@
-import TDA.Persistence
+import Mathlib.Analysis.InnerProductSpace.PiL2
+import TDA.Filtration.Rips
+import TDA.Persistence.Reduction.FiniteInput
+import TDA.Persistence.Reduction.SimplicialAdapterOrderFree
 
 set_option autoImplicit false
 
