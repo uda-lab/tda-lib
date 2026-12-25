@@ -3321,6 +3321,24 @@ vacuous slot masks and empty presentation matrices at `s = 0`, which is outside 
 positive-slot hypothesis. This is an independent construction and makes no paper-equivalence
 claim.
 
+### Witnessed threshold and one-sided distance gap
+
+Import `TDA.Persistence.InterleavingComplexity.Gap`. For a mask `M : Mask n`,
+`AtRadius M ε` means the validated presentations of `left M` and `right M` admit a
+real-coordinate interleaving at radius `ε`; `dist M` is their coordinate interleaving distance.
+For `0 < n`, `atRadius_iff` states that an interleaving exists exactly when
+`(1 ≤ ε ∧ InverseOK M) ∨ 3 ≤ ε`. Under the same positive-size hypothesis, `gap` proves the
+distance is `1` when `InverseOK M` holds and `3` otherwise.
+
+For `0 < n`, `estimate_lt_three_iff` states that if `1 ≤ c`, `c < 3`, `dist M ≤ y` and
+`y ≤ c * dist M`, then `y < 3` exactly when `InverseOK M`. This is the one-sided estimate
+convention for these coordinate interleaving distances.
+
+`GapExamples` checks the `n = 1` no-ban and single-forward-ban masks at radii `0`, `1`, `2`
+and `3`, their distances `1` and `3`, and the `c = 3, y = 3` interval endpoint for both masks.
+For `n = 0`, it checks `AtRadius M 0` and `dist M = 0`. This is an independent construction
+and makes no paper-equivalence claim.
+
 ### Finite presentations of categorical colimits
 
 `GradedFree.FinitelyPresented` remains the existence of a finite graded-free

@@ -237,6 +237,15 @@ cross-version compatibility promise.
   presentation matrices at `s = 0`. This is an independent construction with no paper-equivalence
   claim.
 
+- Witnessed threshold and one-sided distance gap:
+  `TDA.Persistence.InterleavingComplexity.Gap` defines `AtRadius` and `dist` for the real-coordinate
+  interleaving of the validated staircase presentations. For `0 < n`, `atRadius_iff` gives the
+  exact threshold, `gap` proves the distance is `1` or `3` according to `InverseOK`, and
+  `estimate_lt_three_iff` proves the one-sided estimate cutoff for `1 ≤ c < 3`. `GapExamples` checks
+  the `n = 1` no-ban and single-forward-ban masks at radii `0`, `1`, `2` and `3`, both distances,
+  the `c = 3, y = 3` interval endpoint, and the empty `n = 0` witness and zero distance. This is an
+  independent construction with no paper-equivalence claim.
+
 - Unit-edge subdivision with independent collars: `TDA.Simplicial.Localization.mesh` subdivides a
   `Plan` (a complex of dimension at most two with positive edge weights and a positive collar
   depth) by replacing each edge with a path of unit segments and each triangle with its own
