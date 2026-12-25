@@ -78,11 +78,6 @@ private theorem rim_prev_next {n : ℕ} (g : Fin (n + 3)) :
     (finRotate (n + 3)).symm (cycNext g) = g :=
   (finRotate (n + 3)).symm_apply_apply g
 
-private theorem rim_next_ne {n : ℕ} (g : Fin (n + 3)) : cycNext g ≠ g := by
-  intro h
-  rw [Fin.ext_iff, rim_next_val] at h
-  split_ifs at h <;> omega
-
 private theorem rim_next_next_ne {n : ℕ} (g : Fin (n + 3)) : cycNext (cycNext g) ≠ g := by
   intro h
   rw [Fin.ext_iff, rim_next_val, rim_next_val] at h
@@ -95,7 +90,7 @@ private theorem rim_eq_of_pair {n : ℕ} {g g' : Fin (n + 3)}
   · exact h1
   · rcases h2 with h2 | h2
     · exact absurd h2 (rim_next_next_ne g')
-    · exact absurd ((finRotate (n + 3)).injective h2) (rim_next_ne g')
+    · exact absurd ((finRotate (n + 3)).injective h2) (cycNext_ne_self g')
 
 private theorem rim_mem_first (P : Ports r c) (j : Fin c) (s : Occ P j) (z : Bool × Fin 3)
     (g : Rim P j) (hv : rimVertex P j g ∈ stripTri (gapRing P j s) (collarRing P j s) z) :
@@ -279,17 +274,16 @@ theorem pad_incident_iff (P : Ports r c) (h : Fin 3) (t : Tri P) :
 /-- The triangle above rim gap `g` of column `j` at `slot`: the outer first-strip triangle at
 `slot` of port `s` for the gap `g = Fin.castAdd 3 s` of a port, and the intact top triangle `t`
 for `g = Fin.natAdd (P.rows j).length t`. -/
-def capTri (P : Ports r c) (j : Fin c) (slot : Fin 3) (g : Rim P j) : PatchTri P j :=
+private def capTri (P : Ports r c) (j : Fin c) (slot : Fin 3) (g : Rim P j) : PatchTri P j :=
   Fin.addCases (motive := fun _ => PatchTri P j)
     (fun s => .inr (.inr (s, false, false, slot))) (fun t => .inr (.inl t)) g
 
-/-- The two triangles on an edge of column `j`. For the rim edge at `g`: the bottom triangle
-at `g` and `capTri P j 1 g`; for the top spoke at `g`: `capTri P j 0 g` and `capTri P j 2` at
-the previous gap; for the bottom spoke at `g`: the bottom triangles at `g` and at the previous
-gap. For port `s` at index `h`, with the strip labels of `stripTri`: the private ring edge lies
-in the inner first-strip and the outer second-strip triangle at `h`, a radial edge in the inner
-triangle at `h` and the outer triangle at `(finRotate 3).symm h` of its strip, and a diagonal
-in the outer and inner triangles at `h` of its strip. -/
+/-- The two triangles on an edge of column `j`. A rim edge lies in the bottom triangle at its
+gap and the triangle above that gap; a top spoke lies in the triangles above its gap and the
+previous gap; a bottom spoke lies in the bottom triangles at those gaps. For port `s` at index
+`h`, the private ring edge lies in the inner first-strip and outer second-strip triangles at
+`h`; a radial edge lies in the inner triangle at `h` and outer triangle at the previous index
+of its strip; and a diagonal lies in the outer and inner triangles at `h` of its strip. -/
 def privateStar (P : Ports r c) (j : Fin c) : LocalEdge P j → PatchTri P j × PatchTri P j
   | .inl (0, g) => (.inl g, capTri P j 1 g)
   | .inl (1, g) => (capTri P j 0 g, capTri P j 2 ((finRotate _).symm g))
@@ -318,7 +312,7 @@ private theorem capTri_cases (P : Ports r c) (j : Fin c) (slot : Fin 3) (g : Rim
   | right t => exact Or.inr ⟨t, rfl, capTri_natAdd P j slot t⟩
 
 /-- The two triangles of `privateStar` are distinct. -/
-theorem privateStar_ne (P : Ports r c) (j : Fin c) (e : LocalEdge P j) :
+private theorem privateStar_ne (P : Ports r c) (j : Fin c) (e : LocalEdge P j) :
     (privateStar P j e).1 ≠ (privateStar P j e).2 := by
   rcases e with ⟨f, g⟩ | ⟨s, q, h⟩
   · fin_cases f
@@ -331,7 +325,7 @@ theorem privateStar_ne (P : Ports r c) (j : Fin c) (e : LocalEdge P j) :
         rcases capTri_cases P j 2 p with ⟨s', -, h2⟩ | ⟨t', hp, h2⟩ <;>
         rw [h1, h2] <;> simp
       rintro rfl
-      exact rim_next_ne p (hg.trans hp.symm)
+      exact cycNext_ne_self p (hg.trans hp.symm)
     · simp only [privateStar, ne_eq, Sum.inl.injEq]
       exact fun hx => rim_prev_ne g hx.symm
   · fin_cases q <;> simp [privateStar]
@@ -355,14 +349,14 @@ private theorem shell_star_fst (P : Ports r c) (j : Fin c) (f : Fin 3) (g : Rim 
     incident P (.inr (.inl ⟨j, .inl (f, g)⟩)) (.inl ⟨j, (privateStar P j (.inl (f, g))).1⟩) := by
   fin_cases f
   · show edge P _ ⊆ tri P (.inl ⟨j, .inl g⟩)
-    simp [edge, tri, Finset.insert_subset_iff]
+    simp [edge, tri]
   · show edge P _ ⊆ tri P (.inl ⟨j, capTri P j 0 g⟩)
     rcases capTri_cases P j 0 g with ⟨s, rfl, h1⟩ | ⟨t, rfl, h1⟩ <;> rw [h1]
     · show edge P (.inr (.inl ⟨j, .inl (1, Fin.castAdd 3 s)⟩)) ⊆ _
       rw [topSpoke_eq_start]
       exact (outerEdge_incident_iff _ _ le_rfl (gapRing_injective P j s)
         (collarRing_injective P j s) (gapRing_disjoint_collarRing P j s) 0 (false, 0)).2 rfl
-    · simp [edge, tri, Finset.insert_subset_iff]
+    · simp [edge, tri]
   · show edge P _ ⊆ tri P (.inl ⟨j, .inl g⟩)
     simp [edge, tri, Finset.insert_subset_iff]
 
@@ -375,7 +369,7 @@ private theorem shell_star_snd (P : Ports r c) (j : Fin c) (f : Fin 3) (g : Rim 
       rw [rimEdge_eq]
       exact (outerEdge_incident_iff _ _ le_rfl (gapRing_injective P j s)
         (collarRing_injective P j s) (gapRing_disjoint_collarRing P j s) 1 (false, 1)).2 rfl
-    · simp [edge, tri, Finset.insert_subset_iff]
+    · simp [edge, tri]
   · obtain ⟨p, rfl⟩ : ∃ p, g = cycNext p :=
       ⟨(finRotate _).symm g, ((finRotate _).apply_symm_apply g).symm⟩
     show edge P _ ⊆ tri P (.inl ⟨j, capTri P j 2 ((finRotate _).symm (cycNext p))⟩)
@@ -645,7 +639,8 @@ private theorem bottom_path (P : Ports r c) (j : Fin c) (g : Rim P j) :
         apply Fin.ext
         change v + 1 = (cycNext (⟨v, by omega⟩ : Rim P j)).val
         rw [rim_next_val]
-        simp only [Fin.val_mk]
+        change v + 1 =
+          if v = (P.rows j).length + 2 then 0 else v + 1
         split_ifs <;> omega
       have hstep := adjacent_symm P j (adjacent_star P j (.inl (2, ⟨v + 1, hv⟩)))
       simp only [privateStar, hprev] at hstep

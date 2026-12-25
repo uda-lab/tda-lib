@@ -956,7 +956,6 @@ import TDA
 #print axioms TDA.Simplicial.Patch.row_incident_iff
 #print axioms TDA.Simplicial.Patch.rowStarEquiv_val
 #print axioms TDA.Simplicial.Patch.pad_incident_iff
-#print axioms TDA.Simplicial.Patch.privateStar_ne
 #print axioms TDA.Simplicial.Patch.privateStar_incident_iff
 #print axioms TDA.Simplicial.Patch.private_incident_iff
 #print axioms TDA.Simplicial.Patch.connected

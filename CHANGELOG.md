@@ -97,9 +97,9 @@ cross-version compatibility promise.
   exactly in the port faces `portFace P j s h` of the list positions with
   `(P.rows j).get s = i`, and `rowStarEquiv` with `rowStarEquiv_val` makes this a bijection;
   `edge_row`, `rowEdge_eq_pair`, `stripEdge_inner_eq_rowEdge` and `tri_portFace` fix the vertex
-  order. `privateStar P j e` names the two triangles on an edge of column `j` through
-  `capTri`; `privateStar_ne`, `privateStar_incident_iff` and `private_incident_iff` classify
-  these stars and `pad_incident_iff` the padding stars. `adjacent P j` joins distinct triangles
+  order. `privateStar P j e` names the two triangles on an edge of column `j`;
+  `privateStar_incident_iff` and `private_incident_iff` classify these stars and
+  `pad_incident_iff` the padding stars. `adjacent P j` joins distinct triangles
   of column `j` sharing an edge of that column, and `connected` joins any two of them. The ring
   disequalities `gapRing_ne_collarRing`, `gapRing_ne_rowRing` and `collarRing_ne_rowRing` are
   public.
