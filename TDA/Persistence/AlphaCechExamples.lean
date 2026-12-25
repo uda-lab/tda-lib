@@ -189,13 +189,13 @@ private theorem cycle_class_nonzero {K : KType} (h : HasCycle K)
     apply Finsupp.lhom_ext
     intro t a
     change f (boundary K (ZMod 2) 1 (Finsupp.single t a)) = 0
-    have hn (i : Fin 3) : deletedFace K 1 t i ≠ eBC h := by
+    have hn (i : Fin 3) : eBC h ≠ deletedFace K 1 t i := by
       intro he
       have hsub : (deletedFace K 1 t i).val ⊆ t.val := Finset.erase_subset _ _
-      rw [he] at hsub
+      rw [← he] at hsub
       exact noTriangleOnBC t.val t.property.2 (hcap _ t.property.1) hsub
     rw [boundary_single, map_smul, map_sum]
-    simp [f, hn]
+    simp [f, Finsupp.lapply_apply, Finsupp.single_apply, hn]
   have h1 : f (rawCycle h) = 1 := by
     have nAE : eAE h ≠ eBC h := fun he => (by decide : ({0, 4} : Finset (Fin 5)) ≠ {1, 2})
       (congrArg Subtype.val he)
@@ -206,7 +206,7 @@ private theorem cycle_class_nonzero {K : KType} (h : HasCycle K)
     have nAD : eAD h ≠ eBC h := fun he => (by decide : ({0, 3} : Finset (Fin 5)) ≠ {1, 2})
       (congrArg Subtype.val he)
     simp only [rawCycle, map_sub, map_add, f, Finsupp.lapply_apply, basis,
-      Finsupp.single_apply, nAE, nBE, nCD, nAD, ite_false, ite_true,
+      Finsupp.single_apply, nAE.symm, nBE.symm, nCD.symm, nAD.symm, ite_false, ite_true,
       sub_zero, add_zero, zero_add]
   have h0 : f (boundary K (ZMod 2) 1 c) = 0 := by
     exact DFunLike.congr_fun hf c

@@ -31,10 +31,17 @@ private theorem negative_diagonal_shift (p : ℝ) :
 private theorem repeated_three_halves_half_scale :
     finitePBoundaryTransportCost (3 / 2) (fun _ : Fin 2 => ((0, 1) : ℝ × ℝ))
       (Fin.elim0 : Fin 0 → ℝ × ℝ) = (1 / 2 : ℝ) * (2 : ℝ) ^ (2 / 3 : ℝ) := by
+  have hscaled : scaleFinitePair (1 / 2) ∘ repeated =
+      (fun _ : Fin 2 => ((0, 1) : ℝ × ℝ)) := by
+    funext i
+    norm_num [scaleFinitePair, repeated]
+  have hempty : scaleFinitePair (1 / 2) ∘ (Fin.elim0 : Fin 0 → ℝ × ℝ) = Fin.elim0 := by
+    funext i
+    exact Fin.elim0 i
+  have hexponent : (3 / 2 : ℝ)⁻¹ = 2 / 3 := by norm_num
   have h := finitePBoundaryTransportCost_scale (p := 3 / 2) (by norm_num) repeated
     (Fin.elim0 : Fin 0 → ℝ × ℝ) (a := 1 / 2) (by norm_num)
-  norm_num [scaleFinitePair, repeated, Function.comp_def, repeated_root] at h ⊢
-  exact h
+  rwa [hscaled, hempty, repeated_root, hexponent] at h
 
 /-- Collapsing both inputs to the diagonal gives zero even with different label counts. -/
 private theorem zero_scale {p : ℝ} (hp : 1 ≤ p)

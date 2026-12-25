@@ -111,7 +111,7 @@ theorem finite_death_deletion_boundary :
     (Fin.elim0 : Fin 0 → ℝ) (Fin.elim0 : Fin 0 → ℝ)]
   · rw [presentationBottleneck_constant_empty]
     norm_num [diagonalCost]
-  · simp [deletionBoundaryDiagram, finitePart_orderedQ]
+  · norm_num [deletionBoundaryDiagram, finitePart_orderedQ, Multiset.filter_singleton]
   · simp [emptyDiagram, finitePart_orderedQ]
   · simp [deletionBoundaryDiagram, essentialPart_orderedQ]
   · simp [emptyDiagram, essentialPart_orderedQ]

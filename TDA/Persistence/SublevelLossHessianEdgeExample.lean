@@ -115,7 +115,7 @@ theorem nonlinearEdgeCoordinates_factorization (x : ℝ × ℝ)
   rw [nonlinearEdgeFilter_points x hx]
   have hne := ne_of_lt (nonlinearEdgeBox_bounds x hx).2
   simp only [orderedQ, nonlinearEdgeCoordinates]
-  simp [hne]
+  simp [hne, Multiset.filter_singleton]
   exact Multiset.pair_comm _ _
 
 /-- The signed finite loss is the death minus birth. -/

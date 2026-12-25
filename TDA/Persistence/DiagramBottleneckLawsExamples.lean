@@ -62,7 +62,7 @@ theorem bottleneck_repeated_pair_ne_zero :
   intro hz
   have heq := (bottleneck_eq_zero_iff _ _).mp hz
   have hc := congrArg (fun D : Diagram ℝ => (finitePart D.points).card) heq
-  simp [finitePart_orderedQ] at hc
+  norm_num [finitePart_orderedQ, Multiset.filter_singleton] at hc
 
 /-- The unconditional triangle includes unequal essential cardinalities. -/
 example (D : Diagram ℝ) :
