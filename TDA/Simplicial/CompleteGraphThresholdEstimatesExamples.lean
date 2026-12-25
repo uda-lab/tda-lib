@@ -1,4 +1,5 @@
-import TDA.Simplicial
+import Mathlib.Algebra.Order.Star.Real
+import TDA.Simplicial.CompleteGraphThresholdEstimates
 
 set_option autoImplicit false
 

@@ -1,4 +1,4 @@
-import TDA.Reeb
+import TDA.Reeb.GraphPLHeight
 import TDA.Reeb.CriticalValues
 import TDA.Reeb.GraphRealizationExamples
 

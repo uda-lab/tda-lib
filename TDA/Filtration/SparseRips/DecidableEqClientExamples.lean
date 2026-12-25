@@ -1,4 +1,5 @@
-import TDA.Filtration
+import TDA.Filtration.SparseRips.FaceEntryFilter
+import TDA.Filtration.SparseRips.UnionDeletion
 
 /-!
 # Client statements of the sparse Rips face formulas

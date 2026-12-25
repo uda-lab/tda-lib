@@ -1,4 +1,4 @@
-import TDA.Persistence
+import TDA.Persistence.DiagramBoundsOrderFree
 
 set_option autoImplicit false
 

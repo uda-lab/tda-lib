@@ -1,5 +1,5 @@
 import TDA.Simplicial.GraphComponentCountExamples
-import TDA.Simplicial
+import TDA.Simplicial.GraphUniformExpectation
 
 set_option autoImplicit false
 

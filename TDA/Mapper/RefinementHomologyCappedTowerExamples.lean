@@ -1,7 +1,6 @@
-import TDA.Mapper
+import TDA.Mapper.RefinementHomologyCappedTower
 import TDA.Mapper.RefinementHomologyLowerBound
 import TDA.Mapper.RefinementHomologyBarcodeExamples
-import TDA.Simplicial.H0Augmentation
 
 /-!
 # Capped centred step tower fixtures

@@ -1,6 +1,7 @@
-import TDA.Mapper
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Analysis.RCLike.Basic
+import TDA.Mapper.MapperReebApproximation
 import TDA.Mapper.MultiNerveExamples
-import Mathlib.Analysis.SpecificLimits.Basic
 
 /-!
 # Categorical Mapper approximation examples

@@ -33,6 +33,7 @@ import TDA.Persistence.MatchingInterleavingDistanceExamples
 import TDA.Persistence.DiagramExamples
 import TDA.Persistence.DiagramBottleneckExamples
 import TDA.Persistence.DiagramBottleneckLawsExamples
+import TDA.Persistence.DiagramBottleneckIsolatedExamples
 import TDA.Persistence.DiagramCalculusExamples
 import TDA.Persistence.SublevelLossDerivativeExamples
 import TDA.Persistence.DiagramLawsExamples
@@ -64,6 +65,7 @@ import TDA.Persistence.Reduction.FilledTriangleReduction
 import TDA.Persistence.Reduction.HollowTriangleReduction
 import TDA.Persistence.Reduction.TriangleSublevelDiagrams
 import TDA.Persistence.Reduction.DelayedEdgeReduction
+import TDA.Persistence.Reduction.PersistencePairsExamples
 import TDA.Persistence.SimplicialExamples
 import TDA.Persistence.FiniteFilterStabilityExamples
 import TDA.Persistence.FiniteFilterStabilitySingletonExamples

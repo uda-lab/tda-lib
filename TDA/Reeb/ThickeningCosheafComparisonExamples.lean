@@ -1,4 +1,4 @@
-import TDA.Reeb
+import TDA.Reeb.ThickeningCosheafComparison
 import TDA.Reeb.ThickeningConstructibleExamples
 import TDA.Reeb.RGraphSmoothingExamples
 

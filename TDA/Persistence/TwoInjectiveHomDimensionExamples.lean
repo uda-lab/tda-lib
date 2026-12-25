@@ -1,4 +1,7 @@
-import TDA.Persistence
+import Mathlib.Algebra.Module.FinitePresentation
+import Mathlib.RingTheory.Flat.FaithfullyFlat.Algebra
+import Mathlib.RingTheory.Flat.TorsionFree
+import TDA.Persistence.RankResolutionDegreeTwo
 
 /-!
 # Examples for the actual two-injective Hom sequence

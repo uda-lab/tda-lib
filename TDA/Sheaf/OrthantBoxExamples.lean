@@ -1,4 +1,5 @@
-import TDA.Sheaf
+import Mathlib.Analysis.RCLike.Lemmas
+import TDA.Sheaf.OrthantBoxWitness
 
 /-! # The diagonal births at the threshold and on a boundary face -/
 

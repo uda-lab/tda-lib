@@ -1,6 +1,9 @@
-import TDA.Sheaf
+import TDA.Sheaf.BasicWindowCohomology
 import TDA.Sheaf.ClientExamples
 import TDA.Sheaf.RealConstructibleExamples
+-- Keeps `Rat.instDivisionRing`, not `Field.toDivisionRing ℚ`, in the type of
+-- `nonSplitPresentation_gradedBarcode`.
+import TDA.Sheaf.BandDirectImageApplications
 
 /-!
 # Fixtures for graded barcodes on the real line

@@ -113,7 +113,8 @@ theorem mem_complex (P : Ports r c) (s : Finset (Fin (size P))) :
     · exact ⟨hne, Or.inl ⟨i, t, h⟩⟩
     · exact ⟨hne, Or.inr ⟨z, h⟩⟩
 
-private theorem cycNext_ne_self {n : ℕ} (g : Fin (n + 3)) : cycNext g ≠ g := by
+/-- The cyclic successor is not a fixed point on any `Fin (n + 3)`. -/
+theorem cycNext_ne_self {n : ℕ} (g : Fin (n + 3)) : cycNext g ≠ g := by
   intro h
   have hv := congrArg Fin.val h
   change (finRotate (n + 2).succ g).val = g.val at hv
