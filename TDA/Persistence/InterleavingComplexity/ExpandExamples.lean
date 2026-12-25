@@ -79,20 +79,6 @@ example (u : Fin 3) :
     have hbad := h.2 1
     norm_num [repeatedBirths, birthP, birthQ, realBirth, CoordinateShift.translation] at hbad
 
-example : ∃ w : Cert (presentation repeatedBirths) (presentation repeatedBirths),
-    ValidAt 0 (presentation repeatedBirths) (presentation repeatedBirths) w ∧
-      w.A * D (presentation repeatedBirths) = D (presentation repeatedBirths) * w.U ∧
-      w.B * D (presentation repeatedBirths) = D (presentation repeatedBirths) * w.V ∧
-      w.B * w.A + 1 = D (presentation repeatedBirths) * w.H ∧
-      w.A * w.B + 1 = D (presentation repeatedBirths) * w.K := by
-  have hinterleaving :
-      Nonempty (CoordinateInterleaving 0 (presentation repeatedBirths).presentedModule
-        (presentation repeatedBirths).presentedModule) :=
-    expand 0 (by norm_num) zeroShiftShearPair
-  obtain ⟨w, hw⟩ :=
-    (cert_iff 0 (presentation repeatedBirths) (presentation repeatedBirths)).mpr hinterleaving
-  exact ⟨w, hw, hw.A_mul_D, hw.B_mul_D, hw.B_mul_A_add_one, hw.A_mul_B_add_one⟩
-
 private def oneSlot : Family 1 1 := fun _ _ _ => 0
 
 private def noSummands : Family 0 1 := fun i _ _ => Fin.elim0 i

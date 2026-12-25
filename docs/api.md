@@ -3280,12 +3280,13 @@ direction. The construction lifts each nonzero compressed entry using a target s
 that source slot, and obtains relation witnesses at the single and doubled shifts from the
 live-kernel property.
 
-`ExpandExamples` checks a non-permutation shear, zero and positive shifts, repeated slots, and
-source slots that need different target slots. `ExpandBoundaryExamples` checks the explicit
-composite equation at the doubled-shift grade boundary, alongside one-slot and zero-summand
-cases. It also checks vacuous slot masks and empty presentation matrices at `s = 0`, which is
-outside the theorem's positive-slot hypothesis. This is an independent construction and makes
-no paper-equivalence claim.
+`ExpandShearExamples` checks a concrete non-permutation shear certificate and all four equations
+as matrix equalities, then applies `expand` to its zero-shift pair. `ExpandExamples` checks zero
+and positive shifts, repeated slots, per-source target-slot choices, and one-slot and zero-summand
+families. `ExpandBoundaryExamples` checks the composite equation at the doubled-shift grade
+boundary and the vacuous slot masks and empty presentation matrices at `s = 0`, which is outside
+the theorem's positive-slot hypothesis. This is an independent construction and makes no
+paper-equivalence claim.
 
 ### Finite presentations of categorical colimits
 
