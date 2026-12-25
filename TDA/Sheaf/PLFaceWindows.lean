@@ -272,7 +272,7 @@ theorem isZero_closedFaceWindow_of_ne (hA : A ∈ K) (h : V → ℝ) (U : Opens 
   have : PreservesFiniteLimits g := openSections_preservesFiniteLimits k _
   have : PreservesFiniteColimits g := openSections_point_preservesFiniteColimits k
   have w : toPt Y = j.hom ≫ toPt Z := TopCat.ext fun _ => rfl
-  let e₂ := (eqToIso (congrArg (pushforwardPlus k) w)).app (constantCoefficients k Y) ≪≫
+  let e₂ := (congrIsoOfEq (pushforwardPlus k) w).app (constantCoefficients k Y) ≪≫
     directImageConstantCompIso k j.hom (toPt Z)
   let e₃ := (derivedSectionsPushforwardIso k i U).app (constantCoefficients k X) ≪≫
     (derivedSectionsOpenIso k W).app (constantCoefficients k X) ≪≫

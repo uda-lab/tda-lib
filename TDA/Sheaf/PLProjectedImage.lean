@@ -75,7 +75,7 @@ def projectedIso :
       (pushforwardPlus k (realizationHeight K (heights p u))).obj
         (constantCoefficients k _) :=
   (pushforwardPlusCompIso k (planeMap K p) (axisMap u)).symm.app (constantCoefficients k _) ≪≫
-    (eqToIso (congrArg (pushforwardPlus k) (planeMap_comp K p u))).app _
+    (congrIsoOfEq (pushforwardPlus k) (planeMap_comp K p u)).app _
 
 variable [HasDerivedCategory.{1} (pt.Sheaf (ModuleCat.{0} k))]
   [∀ a b : ℝ, HasDerivedCategory.{1} ((TopCat.of (Set.Icc a b)).Sheaf (ModuleCat.{0} k))]

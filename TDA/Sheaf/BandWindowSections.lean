@@ -60,7 +60,7 @@ private abbrev spanSections (a : X ⟶ B) := pullbackPlus k a ⋙ pushforwardPlu
 
 private def overRestr (f : X ⟶ Y) (a : Y ⟶ B) (b : X ⟶ B) (w : f ≫ a = b) :
     spanSections k a ⟶ spanSections k b :=
-  corrRestr k f a (toPt Y) ≫ eqToHom (congrArg (spanSections k) w)
+  corrRestr k f a (toPt Y) ≫ (congrIsoOfEq (spanSections k) w).hom
 
 private theorem overRestr_id (a : X ⟶ B) : overRestr k (𝟙 X) a a rfl = 𝟙 _ := by
   change corrRestr k (𝟙 X) a (toPt X) ≫ 𝟙 _ = _
@@ -72,7 +72,12 @@ private theorem overRestr_comp (f : X ⟶ Y) (g : Y ⟶ Z) (c : Z ⟶ B) (b : Y 
       overRestr k (f ≫ g) c a (by rw [Category.assoc, wg, wf]) := by
   subst b
   subst a
-  simp only [overRestr, eqToHom_refl, Category.comp_id]
+  have hg : overRestr k g c (g ≫ c) rfl = corrRestr k g c (toPt Z) := Category.comp_id _
+  have hf : overRestr k f (g ≫ c) (f ≫ g ≫ c) rfl =
+      corrRestr k f (g ≫ c) (g ≫ toPt Z) := Category.comp_id _
+  have hfg : overRestr k (f ≫ g) c (f ≫ g ≫ c) (Category.assoc f g c) =
+      corrRestr k (f ≫ g) c (toPt Z) := Category.comp_id _
+  rw [hg, hf, hfg]
   exact corrRestr_comp k f g c (toPt Z)
 
 private theorem overRestr_congr {f g : X ⟶ Y} (e : f = g) (b : Y ⟶ B) (a : X ⟶ B)
@@ -89,7 +94,8 @@ private theorem overRestr_endpoints (a : X ⟶ B) (s t : Set.Icc (0 : ℝ) 1) :
   have := (cylinderFibration X).isIso_derivedUnit k (fun _ => zero_le_one)
   have := isIso_corrRestr_of_isIso_derivedUnit k (cylinderProj X) a (toPt X)
   let u := overRestr k (cylinderProj X) a (cylinderProj X ≫ a) rfl
-  have : IsIso u := by dsimp [u, overRestr]; infer_instance
+  have hu : u = corrRestr k (cylinderProj X) a (toPt X) := Category.comp_id _
+  have : IsIso u := by rw [hu]; infer_instance
   apply (cancel_epi u).1
   exact (overRestr_comp k (atTime X s) (cylinderProj X) a _ a rfl rfl).trans
     (overRestr_comp k (atTime X t) (cylinderProj X) a _ a rfl rfl).symm
@@ -623,6 +629,15 @@ private theorem equalLegUnit_model {f g : X ⟶ realLine} (w : g = f)
     derivedUnit_app_Q]
   rfl
 
+omit [∀ r : ℝ, HasDerivedCategory ((D r).Sheaf Mod)] [HasDerivedCategory Mod] in
+private theorem equalLegUnit_model_inv {f g : X ⟶ realLine} (w : f = g)
+    (K : CochainComplex.Plus (realLine.Sheaf Mod)) :
+    (derivedUnit k g ≫ Functor.whiskerRight (pullbackPlusCongrIso k w).inv
+      (pushforwardPlus k g)).app (Plus.Q.obj K) =
+      Plus.Q.map ((equalLegUnit k w.symm).mapCochainComplexPlus.app K) ≫ corrComparison k f g K := by
+  subst f
+  exact equalLegUnit_model k rfl K
+
 omit [HasDerivedCategory (realLine.Sheaf Mod)] [∀ r : ℝ, HasDerivedCategory ((D r).Sheaf Mod)]
   [HasDerivedCategory Mod] [HasDerivedCategory (X.Sheaf Mod)] in
 private theorem sections_equalLegUnit {f g : X ⟶ realLine} (w : g = f) (F : realLine.Sheaf Mod)
@@ -650,8 +665,7 @@ private theorem inv_zero (I : Opens realLine) (hI : (I : Set ℝ).OrdConnected) 
   let v := (equalLegUnit k p_zero_eq_q_zero.symm).mapCochainComplexPlus.app K
   have hv : (T0Iso k).inv.app (Plus.Q.obj K) =
       Plus.Q.map v ≫ corrComparison k (p 0) (q 0) K := by
-    rw [T0Iso_inv]
-    exact equalLegUnit_model k _ K
+    exact equalLegUnit_model_inv k p_zero_eq_q_zero K
   change (η (openSections k (bandOpen 0 I))).app K ≫ e.inv.app _ =
     (η (openSections k (bandOpen 0 I))).app K ≫ (derivedSectionsRestr k h).app _ ≫ R.map _
   rw [bandWindowSectionsIso_inv_fac, reassoc_of% (derivedSectionsRestr_fac_app k h K),

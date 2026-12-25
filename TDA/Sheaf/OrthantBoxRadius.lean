@@ -387,7 +387,7 @@ variable (K : Type) [Ring K] {X Y : TopCat.{0}}
 private def alignedUnit {p q : X ⟶ Y} (e : p = q) :
     𝟭 _ ⟶ pullbackPlus K p ⋙ pushforwardPlus K q :=
   derivedUnit K q ≫
-    (Functor.isoWhiskerRight (eqToIso (congrArg (pullbackPlus K) e)) (pushforwardPlus K q)).inv
+    (Functor.isoWhiskerRight (pullbackPlusCongrIso K e) (pushforwardPlus K q)).inv
 
 private theorem alignedUnit_refl (q : X ⟶ Y) :
     alignedUnit K (rfl : q = q) = derivedUnit K q := by

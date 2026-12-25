@@ -219,6 +219,47 @@ private local instance mapCochainComplexPlusCompIso_commShift {C D E : Type*}
   dsimp only [FC, GC, FM, GM, ιC, ιD, ιE]
   infer_instance
 section ops
+/-- An equality of indices induces an isomorphism between the corresponding objects. -/
+def congrIsoOfEq {ι C : Type*} [Category* C] (F : ι → C) {i j : ι} (e : i = j) :
+    F i ≅ F j :=
+  Eq.ndrec (motive := fun j => F i ≅ F j) (Iso.refl _) e
+
+/-- At equal indices the induced isomorphism is the identity. -/
+@[simp] theorem congrIsoOfEq_refl {ι C : Type*} [Category* C] (F : ι → C) (i : ι) :
+    congrIsoOfEq F (rfl : i = i) = Iso.refl (F i) := rfl
+
+/-- The forward map is the canonical morphism from the induced object equality. -/
+theorem congrIsoOfEq_hom {ι C : Type*} [Category* C] (F : ι → C) {i j : ι} (e : i = j) :
+    (congrIsoOfEq F e).hom = eqToHom (congrArg F e) := by
+  cases e
+  rfl
+
+/-- The inverse map is the canonical morphism from the reverse object equality. -/
+theorem congrIsoOfEq_inv {ι C : Type*} [Category* C] (F : ι → C) {i j : ι} (e : i = j) :
+    (congrIsoOfEq F e).inv = eqToHom (congrArg F e.symm) := by
+  cases e
+  rfl
+
+/-- Equalities in two indices induce an isomorphism between the corresponding objects. -/
+abbrev congrIsoOfEq₂ {ι κ C : Type*} [Category* C] (F : ι → κ → C)
+    {i i' : ι} {j j' : κ} (e : i = i') (d : j = j') : F i j ≅ F i' j' :=
+  congrIsoOfEq (fun ij : ι × κ => F ij.1 ij.2) (i := (i, j)) (j := (i', j')) (Prod.ext e d)
+
+/-- The induced isomorphism is the one given by equality of the objects. -/
+private theorem congrIsoOfEq₂_eqToIso {ι κ C : Type*} [Category* C] (F : ι → κ → C)
+    {i i' : ι} {j j' : κ} (e : i = i') (d : j = j') :
+    congrIsoOfEq₂ F e d = eqToIso (congrArg₂ F e d) := by
+  cases e
+  cases d
+  rfl
+
+/-- The forward map is the canonical morphism from the induced object equality. -/
+theorem congrIsoOfEq₂_hom {ι κ C : Type*} [Category* C] (F : ι → κ → C)
+    {i i' : ι} {j j' : κ} (e : i = i') (d : j = j') :
+    (congrIsoOfEq₂ F e d).hom = eqToHom (congrArg₂ F e d) := by
+  rw [congrIsoOfEq₂_eqToIso]
+  rfl
+
 variable {X Y Z W : TopCat.{u}}
   [HasDerivedCategory (X.Sheaf (ModuleCat.{u} k))]
   [HasDerivedCategory (Y.Sheaf (ModuleCat.{u} k))]
@@ -230,6 +271,13 @@ exact sheaf inverse image. -/
 abbrev pullbackPlus (f : X ⟶ Y) :
     DerivedCategory.Plus (Y.Sheaf (ModuleCat.{u} k)) ⥤ DerivedCategory.Plus (X.Sheaf (ModuleCat.{u} k)) :=
   (TopCat.Sheaf.pullback (ModuleCat.{u} k) f).rightDerivedFunctorPlus
+
+/-- Equal continuous maps induce isomorphic derived inverse-image functors.
+Downstream proofs must use the map-level transport lemmas without unfolding functor-level
+`eqToHom` between derived inverse-image functors. -/
+abbrev pullbackPlusCongrIso {f g : X ⟶ Y} (e : f = g) :
+    pullbackPlus k f ≅ pullbackPlus k g :=
+  congrIsoOfEq (pullbackPlus k) e
 
 /-- The derived direct image `Rf_* : D⁺(Sh X) ⥤ D⁺(Sh Y)`. -/
 abbrev pushforwardPlus (f : X ⟶ Y) :

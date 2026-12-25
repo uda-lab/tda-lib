@@ -10962,6 +10962,7 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.InterleavingComplexity.sumSlots_mul_D
 #print axioms TDA.Persistence.InterleavingComplexity.live_kernel
 #print axioms TDA.Persistence.InterleavingComplexity.cls_eq_iff_sumSlots_eq
+#print axioms TDA.Persistence.InterleavingComplexity.compress
 
 #print axioms TDA.Persistence.Reduction.faceDegreeComponent
 #print axioms TDA.Persistence.Reduction.degreeRestrictedReduction

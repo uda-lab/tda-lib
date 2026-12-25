@@ -117,8 +117,8 @@ omit [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat.{0} k))]
 private theorem totalRestr_expanded (a b : ℝ) :
     totalRestr k a b =
       corrRestr k (total a b) (additionCylinderInput (a + b)) (additionCylinderOutput (a + b)) ≫
-        eqToHom (congrArg₂ (fun l r => C[l, r]) (total_input a b) (total_output a b)) :=
-  rfl
+        eqToHom (congrArg₂ (fun l r => C[l, r]) (total_input a b) (total_output a b)) := by
+  simp only [totalRestr, congrIsoOfEq₂_hom]
 
 omit [∀ a : ℝ, HasDerivedCategory ((additionCylinder a).Sheaf (ModuleCat.{0} k))]
   [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat.{0} k))] in
@@ -126,8 +126,11 @@ private theorem shearChainPlus_hom (a b : ℝ) :
     (shearChainPlus k a b).hom =
       corrRestr k (TopCat.isoOfHomeo (shearChain a b)).hom
         (first a b ≫ additionCylinderInput a) (second a b ≫ additionCylinderOutput b) ≫
-        eqToHom (congrArg₂ (fun l r => C[l, r]) (chainShearInput a b) (chainShearOutput a b)) :=
-  rfl
+        eqToHom (congrArg₂ (fun l r => C[l, r]) (chainShearInput a b) (chainShearOutput a b)) := by
+  rw [shearChainPlus, asIso_hom]
+  exact congrArg (corrRestr k (TopCat.isoOfHomeo (shearChain a b)).hom
+    (first a b ≫ additionCylinderInput a) (second a b ≫ additionCylinderOutput b) ≫ ·)
+    (congrIsoOfEq₂_hom (fun l r => C[l, r]) (chainShearInput a b) (chainShearOutput a b))
 
 /-- The shears intertwine restriction from the sum radius. -/
 theorem shear_totalRestr (a b : ℝ) :
@@ -180,8 +183,9 @@ omit [∀ a b : ℝ, HasDerivedCategory ((Space a b).Sheaf (ModuleCat.{0} k))]
   [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
   [∀ l r : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc l r)).Sheaf (ModuleCat.{0} k))] in
 private theorem cylinderToBand_eq (a : ℝ) :
-    (additionCylinderIsoBand k a).hom = cylinderToBand k a :=
-  additionCylinderIsoBand_hom_eq_corrRestr k a
+    (additionCylinderIsoBand k a).hom = cylinderToBand k a := by
+  simpa only [cylinderToBand, corrRestrAlong, corrCast, congrIsoOfEq₂_hom] using
+    additionCylinderIsoBand_hom_eq_corrRestr k a
 
 private abbrev bandToChain (a b : ℝ) :=
   corrCompToChain k (p a) (q a) (p b) (q b) (pr₁₂ a b) (pr₂₃ a b) (pr₁₂_q a b)
