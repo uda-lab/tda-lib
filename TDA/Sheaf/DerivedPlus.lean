@@ -229,7 +229,7 @@ def congrIsoOfEq {ι C : Type*} [Category* C] (F : ι → C) {i j : ι} (e : i =
     congrIsoOfEq F (rfl : i = i) = Iso.refl (F i) := rfl
 
 /-- The induced isomorphism is the one given by equality of the objects. -/
-theorem congrIsoOfEq_eqToIso {ι C : Type*} [Category* C] (F : ι → C) {i j : ι} (e : i = j) :
+private theorem congrIsoOfEq_eqToIso {ι C : Type*} [Category* C] (F : ι → C) {i j : ι} (e : i = j) :
     congrIsoOfEq F e = eqToIso (congrArg F e) := by
   cases e
   rfl
@@ -252,7 +252,7 @@ abbrev congrIsoOfEq₂ {ι κ C : Type*} [Category* C] (F : ι → κ → C)
   congrIsoOfEq (fun ij : ι × κ => F ij.1 ij.2) (i := (i, j)) (j := (i', j')) (Prod.ext e d)
 
 /-- The induced isomorphism is the one given by equality of the objects. -/
-theorem congrIsoOfEq₂_eqToIso {ι κ C : Type*} [Category* C] (F : ι → κ → C)
+private theorem congrIsoOfEq₂_eqToIso {ι κ C : Type*} [Category* C] (F : ι → κ → C)
     {i i' : ι} {j j' : κ} (e : i = i') (d : j = j') :
     congrIsoOfEq₂ F e d = eqToIso (congrArg₂ F e d) := by
   cases e
@@ -278,7 +278,9 @@ abbrev pullbackPlus (f : X ⟶ Y) :
     DerivedCategory.Plus (Y.Sheaf (ModuleCat.{u} k)) ⥤ DerivedCategory.Plus (X.Sheaf (ModuleCat.{u} k)) :=
   (TopCat.Sheaf.pullback (ModuleCat.{u} k) f).rightDerivedFunctorPlus
 
-/-- Equal continuous maps induce isomorphic derived inverse-image functors. -/
+/-- Equal continuous maps induce isomorphic derived inverse-image functors.
+Downstream proofs must use the map-level transport lemmas without unfolding functor-level
+`eqToHom` between derived inverse-image functors. -/
 abbrev pullbackPlusCongrIso {f g : X ⟶ Y} (e : f = g) :
     pullbackPlus k f ≅ pullbackPlus k g :=
   congrIsoOfEq (pullbackPlus k) e
