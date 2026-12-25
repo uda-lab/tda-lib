@@ -353,7 +353,7 @@ invertible derived unit `𝟭 ⟶ v⁻¹ ⋙ Rv_*`, the isomorphism `u⁻¹ ⋙ 
 inverse of the derived unit of `v`. -/
 def corrUnitIso {u v : X ⟶ Y} (h : u = v) [IsIso (derivedUnit k v)] :
     pullbackPlus k u ⋙ pushforwardPlus k v ≅ 𝟭 _ :=
-  Functor.isoWhiskerRight (eqToIso (congrArg (pullbackPlus k) h)) (pushforwardPlus k v) ≪≫
+  Functor.isoWhiskerRight (pullbackPlusCongrIso k h) (pushforwardPlus k v) ≪≫
     (asIso (derivedUnit k v)).symm
 
 /-- `v⁻¹` of the inverse of `corrUnitIso`, followed by the counit of `v` at `u⁻¹ M`, is the
@@ -461,7 +461,7 @@ lemma corrUnitIso_inv_corrRestr (σ : Z' ⟶ W) {u v : W ⟶ Y} (h : u = v)
   have n := (pushforwardPlusCompIso k σ u).inv.naturality ((pullbackPlusCompIso k σ u).hom.app M)
   simp only [Functor.comp_map] at n
   simp only [corrUnitIso, NatTrans.comp_app, Iso.trans_inv, Iso.symm_inv, asIso_hom,
-    Functor.isoWhiskerRight_inv, eqToIso_refl, Iso.refl_inv, Functor.whiskerRight_id',
+    Functor.isoWhiskerRight_inv, congrIsoOfEq_refl, Iso.refl_inv, Functor.whiskerRight_id',
     Category.comp_id, eqToHom_refl, corrRestr_app, derivedUnit_comp_app', n]
   rfl
 

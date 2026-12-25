@@ -101,15 +101,15 @@ private theorem whiskerLeft_comp_app {C D E : Type*}
 second leg as its source. -/
 def chainCounitNat (α : H ⟶ A) (v : H ⟶ Y) (h : α ≫ q = v) :
     C[p, q] ⋙ pullbackPlus k v ⟶ pullbackPlus k (α ≫ p) :=
-  Functor.whiskerLeft (C[p, q]) (eqToHom (congrArg (pullbackPlus k) h.symm)) ≫
+  Functor.whiskerLeft (C[p, q]) (pullbackPlusCongrIso k h.symm).hom ≫
     transportCounit k α p q
 
 /-- The transported counit first identifies its source and then applies the counit. -/
 theorem chainCounitNat_eq_whiskerLeft (α : H ⟶ A) (v : H ⟶ Y) (h : α ≫ q = v) :
     chainCounitNat k p q α v h =
       Functor.whiskerLeft (C[p, q]) (eqToHom (congrArg (pullbackPlus k) h.symm)) ≫
-        transportCounit k α p q :=
-  rfl
+        transportCounit k α p q := by
+  simp only [chainCounitNat, congrIsoOfEq_hom]
 
 /-- The component of the transported counit at an object of the starting category. -/
 abbrev chainCounit (α : H ⟶ A) (v : H ⟶ Y) (h : α ≫ q = v) (M : D⁺[X]) :

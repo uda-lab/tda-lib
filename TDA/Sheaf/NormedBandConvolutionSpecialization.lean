@@ -98,13 +98,16 @@ theorem bandIsoConvolutionPlus_real (a : ℝ) :
     (TopCat.isoOfHomeo (shear ℝ a)).hom (BandConvolution.bandToAdditionCylinder a).hom
     (shear_input ℝ a) (shear_output ℝ a) (BandConvolution.bandToAdditionCylinder_input a)
     (BandConvolution.bandToAdditionCylinder_output a) (fun _ => rfl) (fun _ => rfl)
-  simp only [bandIsoConvolutionPlus, BandConvolution.bandIsoConvolutionPlus, Iso.trans_inv,
-    Iso.symm_inv, imageToBand, convolutionIsoCylinder, cylinderIsoBand,
-    BandConvolution.convolutionPlusIsoAdditionCylinder,
-    BandConvolution.additionCylinderIsoBand_hom_eq_corrRestr, asIso_hom, corrRestrAlong,
-    corrCast, BandConvolution.convolutionPlus, ClosedKernelImage.imagePlus,
-    BandConvolution.additionMap, additionMap] at hs ⊢
-  exact hs
+  rw [Iso.trans_inv, bandIso_inv]
+  refine hs.trans ?_
+  let H := (BandConvolution.convolutionPlusIsoAdditionCylinder k a).hom
+  change H ≫ _ = H ≫ (BandConvolution.additionCylinderIsoBand k a).hom
+  refine congrArg (H ≫ ·) (Eq.trans ?_ (BandConvolution.additionCylinderIsoBand_hom_eq_corrRestr k a).symm)
+  exact congrArg (corrRestr k (BandConvolution.bandToAdditionCylinder a).hom
+    (BandConvolution.additionCylinderInput a) (BandConvolution.additionCylinderOutput a) ≫ ·)
+    (congrIsoOfEq₂_hom (fun l r => pullbackPlus k l ⋙ pushforwardPlus k r)
+      (BandConvolution.bandToAdditionCylinder_input a)
+      (BandConvolution.bandToAdditionCylinder_output a))
 
 private theorem compareRestrictions {C : Type*} [Category* C] {A B A₁ B₁ A₂ B₂ : C}
     (a : A ≅ A₁) (b : B ≅ B₁) (u : A₁ ≅ A₂) (v : B₁ ≅ B₂)

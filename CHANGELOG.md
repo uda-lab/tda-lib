@@ -40,6 +40,13 @@ cross-version compatibility promise.
   `IsColumnReduction.degreeRestricted_columnPivot` and
   `IsColumnReduction.degreeRestricted_isEssential_iff` preserve pivots and essential indices.
 
+- Equal continuous maps induce an isomorphism of derived inverse-image functors via
+  `pullbackPlusCongrIso`. The indexed transports `congrIsoOfEq` and `congrIsoOfEq₂` have
+  formulas for reflexivity (`congrIsoOfEq_refl`) and equality morphisms
+  (`congrIsoOfEq_hom`, `congrIsoOfEq_inv`, `congrIsoOfEq₂_hom`).
+  `T0Iso` and `corrUnitIso` use these transports, preserving all existing statements and
+  substantially reducing kernel type-checking time in the band modules.
+
 - Simplex persistence pairs in `TDA.Persistence.Reduction.PersistencePairs`.
   `IsPersistencePair` relates a degree-`p` birth face to a degree-`p + 1` death face.
   `isPersistencePair_iff_columnPivot_of_isColumnReduction` gives reduction independence
@@ -165,6 +172,14 @@ cross-version compatibility promise.
   grades and coefficient rows. This is an independent construction with no paper-equivalence
   claim. `StaircaseExamples` checks births at both sides of a join, repeated grades, summand
   separation, ordered rows `00, 11, 11, 00`, diagonal rows, zero sizes and final indices.
+
+- Masked inverses of arbitrary interleavings of staircase presentations:
+  `InterleavingComplexity.allowed` requires each nonzero compressed entry to have a fitting
+  target occurrence for every source slot. `MatrixPair` requires both masks and two-sided
+  inverses, and `compress` proves it for every interleaving when the slot count is positive.
+  `CompressExamples` checks a non-permutation binary shear, a forbidden target slot, repeated
+  births, one-slot families and the empty-summand case. This is an independent construction
+  with no paper-equivalence claim.
 
 - Unit-edge subdivision with independent collars: `TDA.Simplicial.Localization.mesh` subdivides a
   `Plan` (a complex of dimension at most two with positive edge weights and a positive collar

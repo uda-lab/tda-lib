@@ -295,8 +295,8 @@ private def closedPieceImageIso {S : Set ℝ} (hc : IsClosed S)
   have w : i ≫ p = toPt (TopCat.of S) := TopCat.ext fun _ => Subsingleton.elim _ _
   exact (pushforwardWithProperSupportPlus k p).mapIso e.symm ≪≫
     (comp.app ((Plus.singleFunctor _ 0).obj c)).symm ≪≫
-    eqToIso (congrArg (fun f => (pushforwardWithProperSupportPlus k f).obj
-      ((Plus.singleFunctor _ 0).obj c)) w)
+    congrIsoOfEq (fun f => (pushforwardWithProperSupportPlus k f).obj
+      ((Plus.singleFunctor _ 0).obj c)) w
 
 private theorem isZero_ray_piece {S : Set ℝ} (hc : IsClosed S) (hS : S.OrdConnected)
     (tail : HasConnectedTails (TopCat.of S)) [HasDerivedCategory.{1} ((TopCat.of S).Sheaf

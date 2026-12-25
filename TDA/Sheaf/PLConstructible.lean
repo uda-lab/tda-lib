@@ -234,7 +234,7 @@ private theorem windows_of_faces (K : PreAbstractSimplicialComplex V) (h : V →
       let : HasDerivedCategory.{1} (Y.Sheaf Mod) := .standard _
       let j : X ≅ Y := TopCat.isoOfHomeo (hE.toHomeomorph.trans (Homeomorph.setCongr hr))
       have w : e ≫ realizationHeight K h = j.hom ≫ closedFaceHeight K A h := TopCat.ext fun _ => rfl
-      exact window_of_iso k i ((eqToIso (congrArg (pushforwardPlus k) w)).app _ ≪≫
+      exact window_of_iso k i ((congrIsoOfEq (pushforwardPlus k) w).app _ ≪≫
         directImageConstantCompIso k j.hom (closedFaceHeight K A h))
         (faces A hA)
     · intro B C hB hC pB pC pBC X _ e hE hr

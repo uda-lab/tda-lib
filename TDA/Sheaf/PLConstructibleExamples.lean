@@ -32,7 +32,7 @@ private def fullFaceIso (n : ℕ) (h : Fin n → ℝ) :
     TopCat.isoOfHomeo ((Homeomorph.setCongr eqn).trans (Homeomorph.Set.univ X)).symm
   have w : realizationHeight (full n) h = j.hom ≫ closedFaceHeight (full n) Finset.univ h :=
     TopCat.ext fun _ => rfl
-  exact (eqToIso (congrArg (pushforwardPlus ℚ) w)).app _ ≪≫ directImageConstantCompIso ℚ j.hom _
+  exact (congrIsoOfEq (pushforwardPlus ℚ) w).app _ ≪≫ directImageConstantCompIso ℚ j.hom _
 
 private theorem segmentRange :
     range (closedFaceHeight (full 2) Finset.univ q2) = Icc 0 1 := by

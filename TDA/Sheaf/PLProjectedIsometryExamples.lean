@@ -606,9 +606,8 @@ private theorem constantPointCircleDistance :
 
 private def constantProjectedIso {n : ℕ} (K : PreAbstractSimplicialComplex (Fin n)) :
     projectedB ℚ K levelOne vertical ≅ constantB K := by
-  refine projectedIsoB ℚ K levelOne vertical ≪≫ eqToIso ?_
-  change boundedDirectImageRealizationHeight ℚ K (heights levelOne vertical) = _
-  rw [heights_levelOne]
+  exact projectedIsoB ℚ K levelOne vertical ≪≫
+    congrIsoOfEq (boundedDirectImageRealizationHeight ℚ K) heights_levelOne
 
 /-- The point and the constant PL circle at height one have isomorphic
 degree-zero cohomology sheaves and infinite projected matching distance. -/

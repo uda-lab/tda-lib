@@ -118,7 +118,7 @@ lemma transportCounit_pr₁₂_app (a b : ℝ)
     (M : DerivedCategory.Plus ((space E).Sheaf (ModuleCat.{0} k))) :
     (transportCounit k (pr₁₂ E a b) (p E a) (q E a)).app M = TCompCounit k E a b M := by
   have e₁ : TCompCounit k E a b M =
-      (eqToHom (congrArg (pullbackPlus k) (pr₁₂_q E a b).symm)).app ((T k E a).obj M) ≫
+      (pullbackPlusCongrIso k (pr₁₂_q E a b).symm).hom.app ((T k E a).obj M) ≫
         (pullbackPlusCompIso k (pr₁₂ E a b) (q E a)).inv.app ((T k E a).obj M) ≫
         (pullbackPlus k (pr₁₂ E a b)).map
           ((derivedCounit k (q E a)).app ((pullbackPlus k (p E a)).obj M)) ≫
