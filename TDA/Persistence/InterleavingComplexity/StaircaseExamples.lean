@@ -111,6 +111,18 @@ private theorem second_unit_live_at_join :
       (slotUnit twoBirths (0 : Fin 1) (1 : Fin 2)) :=
   slotUnit_live twoBirths 0 1 joinBirth second_birth_at_join
 
+/-- The four relation rows at births `(0,1)` and `(1,0)` are `00, 11, 11, 00` in row-major order. -/
+example :
+    D (presentation twoBirths) (idx (0 : Fin 1) 0) (ridx (0 : Fin 1) 0 0) = 0 ∧
+    D (presentation twoBirths) (idx (0 : Fin 1) 1) (ridx (0 : Fin 1) 0 0) = 0 ∧
+    D (presentation twoBirths) (idx (0 : Fin 1) 0) (ridx (0 : Fin 1) 0 1) = 1 ∧
+    D (presentation twoBirths) (idx (0 : Fin 1) 1) (ridx (0 : Fin 1) 0 1) = 1 ∧
+    D (presentation twoBirths) (idx (0 : Fin 1) 0) (ridx (0 : Fin 1) 1 0) = 1 ∧
+    D (presentation twoBirths) (idx (0 : Fin 1) 1) (ridx (0 : Fin 1) 1 0) = 1 ∧
+    D (presentation twoBirths) (idx (0 : Fin 1) 0) (ridx (0 : Fin 1) 1 1) = 0 ∧
+    D (presentation twoBirths) (idx (0 : Fin 1) 1) (ridx (0 : Fin 1) 1 1) = 0 := by
+  simp [D_presentation_apply, CharTwo.add_self_eq_zero]
+
 /-- Each unit survives at its own birth because its slot sum is nonzero. -/
 example : cls (presentation twoBirths) firstBirth
     (slotUnit twoBirths (0 : Fin 1) (0 : Fin 2)) first_unit_live ≠ 0 := by
@@ -186,9 +198,11 @@ example :
         sumSlots twoSummands *ᵥ slotUnit twoSummands 1 0 := by decide +kernel
   exact hne hslots
 
-/-- A diagonal relation row is zero, including when its two endpoint indices coincide. -/
+/-- Every entry of a diagonal relation row is zero, including its off-diagonal generator columns. -/
 example (L : Family 2 2) (i : Fin 2) (t : Fin 2) :
-    D (presentation L) (idx i t) (ridx i t t) = 0 := by
+    ∀ j : Fin 2, ∀ v : Fin 2,
+      D (presentation L) (idx j v) (ridx i t t) = 0 := by
+  intro j v
   simp [D_presentation_apply, CharTwo.add_self_eq_zero]
 
 private def noSummands : Family 0 2 := fun i => i.elim0
