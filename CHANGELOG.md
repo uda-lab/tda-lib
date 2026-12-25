@@ -8,6 +8,12 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- Natural finite-grid tables in `TDA.Reeb.Complexity.ShiftTable`. `Adequate` records the source
+  and shifted-level coverage, and `Table` stores component maps with inclusion naturality.
+  `applyAt` extends a table to arbitrary open intervals; `applyAt_natural` and `applyAt_view`
+  give its inclusion and cell equations. `tableEquiv` identifies such tables with natural
+  transformations to the smoothed component cosheaf, and `tableEquiv_app` gives the evaluation.
+
 - Degree components of a column reduction in `TDA.Persistence.Reduction.ReductionDegreeComponents`.
   `faceDegreeComponent`, `faceDegreeComponent_apply_same` and `faceDegreeComponent_zero`
   project to one degree, retain coordinates in that degree and preserve zero.
