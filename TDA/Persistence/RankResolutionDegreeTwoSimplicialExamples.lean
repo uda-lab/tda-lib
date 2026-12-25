@@ -1,7 +1,5 @@
-import TDA.Persistence
-import Mathlib.Data.Rat.Defs
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Tactic
+import Mathlib.Combinatorics.Quiver.ReflQuiver
+import TDA.Persistence.RankResolutionDegreeTwoSimplicial
 
 /-!
 # Consumers of the simplicial degree-two realization

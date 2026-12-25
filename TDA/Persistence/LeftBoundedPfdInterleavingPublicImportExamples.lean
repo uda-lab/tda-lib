@@ -1,4 +1,5 @@
-import TDA.Persistence
+import TDA.Persistence.LeftBoundedFamilyMultiplicity
+import TDA.Persistence.LeftBoundedPfdInterleaving
 
 /-!
 # Public-import client examples for canonical left-bounded diagrams

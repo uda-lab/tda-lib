@@ -32,3 +32,6 @@ import TDA.Simplicial.Patch.IncidenceExamples
 import TDA.Simplicial.Patch.BoundaryExamples
 import TDA.Simplicial.Localization.BasicExamples
 import TDA.Simplicial.Localization.SubdivisionExamples
+import TDA.Simplicial.Localization.LiftExamples
+import TDA.Simplicial.Localization.RoundingExamples
+import TDA.Simplicial.Localization.RoundingKiteExamples

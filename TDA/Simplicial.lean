@@ -65,3 +65,5 @@ import TDA.Simplicial.Patch.Incidence
 import TDA.Simplicial.Patch.Boundary
 import TDA.Simplicial.Localization.Basic
 import TDA.Simplicial.Localization.Subdivision
+import TDA.Simplicial.Localization.Lift
+import TDA.Simplicial.Localization.Rounding

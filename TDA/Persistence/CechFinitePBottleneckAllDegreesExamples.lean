@@ -1,8 +1,6 @@
-import TDA.Persistence
+import TDA.Persistence.CechFinitePBottleneckAllDegrees
+import TDA.Persistence.LogScaleScaling
 import TDA.Persistence.CechFinitePBottleneckUniformLimitExamples
-import TDA.Persistence.CechSupNormDiagramExamples
-import TDA.Persistence.TriangleCechRipsExamples
-import TDA.Persistence.LogScaleDiagramComparisonExamples
 import TDA.Persistence.FinitePBoundaryTransportExamples
 import TDA.Persistence.FinitePBottleneckLimitExamples
 

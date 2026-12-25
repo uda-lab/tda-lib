@@ -8,6 +8,21 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- Simplex persistence pairs in `TDA.Persistence.Reduction.PersistencePairs`.
+  `IsPersistencePair` relates a degree-`p` birth face to a degree-`p + 1` death face.
+  `isPersistencePair_iff_columnPivot_of_isColumnReduction` gives reduction independence
+  at a fixed compatible order, and `isPersistencePair_iff_columnPivot` reads the library
+  reduction. `degreewiseFaceIndex_eq_iff` compares positions across degrees.
+  `IsPersistencePair.birth_unique`, `IsPersistencePair.death_unique` and
+  `IsPersistencePair.birth_ne_death` give uniqueness and disjoint roles, while
+  `IsPersistencePair.index_lt` and `IsPersistencePair.value_le` order the positions and
+  grades. `persistencePairDiagram` collects the strictly increasing grade pairs.
+  `persistencePairDiagram_points_eq_finitePart_dgm` identifies their multiset with the
+  finite sublevel diagram, preserving multiplicities and giving independence of tie order.
+  `mem_finitePart_dgm_iff_exists_isPersistencePair` characterizes membership by a simplex
+  pair. `bottleneck_persistencePairDiagram_le_of_abs_sub_le` gives stability under uniform
+  changes in real grades.
+
 - Partners of isolated diagram points, in `TDA.Persistence.DiagramBottleneckIsolated`. The
   finite occurrence `x i` is isolated at `ρ` when `ρ ≤ diagonalCost (x i)` (`hdiag`) and
   `ρ ≤ finitePairCost (x i) (x i')` for every `i' ≠ i` (`hsep`), equal pairs with different
@@ -107,6 +122,33 @@ cross-version compatibility promise.
   `kite_collars_disjoint`, `edgePlan_counts`, `emptyPlan_zero`, `emptyPlan_one`,
   `isolated_stays`, `deep_perimeter`, `deep_vertexFaces`, `deep_edges`, `deep_triangles` and
   `deep_intermediate`.
+
+- Unit-edge lift and the boundary identities for each collar, over `F = ZMod 2`:
+  `TDA.Simplicial.boundaryMatrix_binary` and `TDA.Simplicial.boundary_apply_binary` express the
+  binary boundary by incidence.
+  `TDA.Simplicial.Localization.liftChain`, `liftCycle` and `liftFaces` repeat old edge and
+  triangle coefficients on the segments and collar triangles of `mesh L`;
+  `boundary_liftChain_oldVertex` and `boundary_liftChain_of_ne` give the vertex boundary of a
+  lifted chain at vertex faces, `oldVertex_not_mem_edge` and `sum_liftChain_unused` show that an
+  unused old label lies in no edge of the mesh, so the incidence sum there is zero, `lift_cost`
+  preserves weighted support with unit weights, `lift_boundary` commutes with the boundary, and
+  `lift_attainable` transfers attainability at every threshold.
+  `boundary_segment`, `boundary_diagonal`, `boundary_radial`, `boundary_ring_of_lt`,
+  `boundary_ring_last` and `boundary_spoke` list the triangles containing each edge of the mesh,
+  with `perimSegment`, `perimSegment_val`, `existsUnique_perimSegment_eq`,
+  `perimSegment_ne_segment` and `card_segment_cofaces` for segments; `lift_add_boundary_segment`,
+  `lift_add_boundary_diagonal`, `lift_add_boundary_radial`, `lift_add_boundary_ring_of_lt`,
+  `lift_add_boundary_ring_last` and `lift_add_boundary_spoke` give the coefficients of a lifted
+  cycle plus the boundary of an arbitrary fine filling; `liftChain_segment`, `liftChain_private`,
+  `liftCycle_val` and `liftFaces_apply` evaluate the lifts. Public examples are `fan_perimeter`,
+  `fan_segment_orders`, `fan_multiplicity`, `fan_two_cancel`, `fan_three_odd`,
+  `fan_outer_wraparound`, `fan_cap_values`, `fan_cap_cost`, `fan_standalone`, `fan_lift_cost`,
+  `empty_lift_cost` and `unused_vertex`.
+
+- Rounding below the depth of a collar subdivision over `F = ZMod 2`.
+  `TDA.Simplicial.Localization.round_cost` bounds the weighted residual of a base filling
+  by the unit-weight residual of the fine filling. `collar_iff` equates attainability on the
+  weighted base and unit-weight mesh at every threshold strictly below the collar depth.
 
 - Port complex face indices: `TDA.Simplicial.Patch.Edge P` tags the row edges, the shell and
   port edges of each column and the padding edges, and `edge P` gives their vertex pairs;

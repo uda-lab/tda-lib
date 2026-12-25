@@ -1,4 +1,5 @@
-import TDA.Sheaf
+import Mathlib.Analysis.Normed.Order.Lattice
+import TDA.Sheaf.RealIntervalConstantMaps
 import TDA.Sheaf.RealIntervalSetsExamples
 
 /-!
