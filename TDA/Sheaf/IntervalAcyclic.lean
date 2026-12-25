@@ -101,6 +101,16 @@ section Icc
 
 variable {u v : ℝ}
 
+private local instance iccPushforwardAdditive (u v : ℝ) :
+    (TopCat.Sheaf.pushforward (ModuleCat.{0} k) (toPt (TopCat.of (Set.Icc u v)))).Additive :=
+  pushforward_additive k (toPt (TopCat.of (Set.Icc u v)))
+
+private local instance iccPushforwardPreservesZeroMorphisms (u v : ℝ) :
+    (TopCat.Sheaf.pushforward (ModuleCat.{0} k)
+      (toPt (TopCat.of (Set.Icc u v)))).PreservesZeroMorphisms :=
+  letI := iccPushforwardAdditive (k := k) u v
+  Functor.preservesZeroMorphisms_of_additive _
+
 /-- **Global sections on a compact interval, germ-surjective kernel.** On `[u, v]`, the direct
 image to the point keeps a short exact sequence of sheaves of `k`-modules with germ-surjective
 first term short exact. -/
@@ -110,6 +120,8 @@ theorem pushforward_toPt_shortExact_Icc
     (S.map (TopCat.Sheaf.pushforward (ModuleCat.{0} k)
       (toPt (TopCat.of (Set.Icc u v))))).ShortExact := by
   let F := TopCat.Sheaf.pushforward (ModuleCat.{0} k) (toPt (TopCat.of (Set.Icc u v)))
+  have : F.Additive := iccPushforwardAdditive (k := k) u v
+  have : F.PreservesZeroMorphisms := iccPushforwardPreservesZeroMorphisms (k := k) u v
   have key : PreservesFiniteLimits F → ∀ S : ShortComplex
       ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat.{0} k)),
       S.ShortExact → (S.map F).Exact ∧ Mono (F.map S.f) :=
@@ -179,6 +191,11 @@ theorem isIso_derivedUnit_Icc
     [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))] (huv : u ≤ v) :
     IsIso (derivedUnit k (toPt (TopCat.of (Set.Icc u v)))) := by
   let f := toPt (TopCat.of (Set.Icc u v))
+  let G := TopCat.Sheaf.pullback (ModuleCat.{0} k) f
+  have : G.Additive := pullback_additive k f
+  have : PreservesFiniteLimits G := pullback_preservesFiniteLimits k f
+  have : PreservesColimits G :=
+    (TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) f).leftAdjoint_preservesColimits
   have := Localization.essSurj (DerivedCategory.Plus.Q (C := pt.Sheaf (ModuleCat.{0} k)))
     (CochainComplex.Plus.quasiIso _)
   have : IsIso (TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) f).unit :=
@@ -191,11 +208,16 @@ theorem isIso_derivedUnit_Icc
   intro M
   rw [← NatTrans.isIso_app_iff_of_iso _ (DerivedCategory.Plus.Q.objObjPreimageIso M),
     derivedUnit_app_Q]
-  have := isIso_rightDerivedFunctorPlusUnit_app_toPt_Icc_of_germSurjective
-    ((TopCat.Sheaf.pullback (ModuleCat.{0} k) f).mapCochainComplexPlus.obj
-      (DerivedCategory.Plus.Q.objPreimage M))
-    (fun n => germSurjective_constSh _ ((DerivedCategory.Plus.Q.objPreimage M).obj.X n))
-  infer_instance
+  let K := DerivedCategory.Plus.Q.objPreimage M
+  have hPush := isIso_rightDerivedFunctorPlusUnit_app_toPt_Icc_of_germSurjective
+    (G.mapCochainComplexPlus.obj K) (fun n => germSurjective_constSh _ (K.obj.X n))
+  have : IsIso G.rightDerivedFunctorPlusUnit := isIso_rightDerivedFunctorPlusUnit_of_exact G
+  have : IsIso (G.rightDerivedFunctorPlusUnit.app K) :=
+    NatIso.isIso_app_of_isIso G.rightDerivedFunctorPlusUnit K
+  have : IsIso ((unitCochain k f).app K) := NatIso.isIso_app_of_isIso (unitCochain k f) K
+  exact IsIso.comp_isIso' (DerivedCategory.Plus.Q.map_isIso ((unitCochain k f).app K))
+    (IsIso.comp_isIso' hPush
+      ((pushforwardPlus k f).map_isIso (G.rightDerivedFunctorPlusUnit.app K)))
 
 end Icc
 
