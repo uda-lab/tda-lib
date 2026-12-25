@@ -131,6 +131,7 @@ variable {k : Type} [Ring k] [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
 theorem isLE_pushforwardPlus_toPt_Icc
     (G : DerivedCategory.Plus ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat.{0} k))) (n : ℤ)
     [G.IsLE n] : ((pushforwardPlus k (toPt (TopCat.of (Set.Icc u v)))).obj G).IsLE (n + 1) := by
+  have := pushforward_additive k (toPt (TopCat.of (Set.Icc u v)))
   obtain ⟨m, hm⟩ := G.property
   have : G.IsGE m := (G.isGE_ι_obj_iff m).1 hm
   obtain ⟨L, _, ⟨e⟩⟩ := DerivedCategory.Plus.exists_injective_nonempty_iso G m
@@ -169,6 +170,7 @@ theorem isGE_isLE_pushforwardPlus_toPt_Icc
     [G.IsGE m] [G.IsLE n] :
     ((pushforwardPlus k (toPt (TopCat.of (Set.Icc u v)))).obj G).IsGE m ∧
       ((pushforwardPlus k (toPt (TopCat.of (Set.Icc u v)))).obj G).IsLE (n + 1) :=
+  have := pushforward_additive k (toPt (TopCat.of (Set.Icc u v)))
   ⟨isGE_rightDerivedFunctorPlus_obj _ G m, isLE_pushforwardPlus_toPt_Icc G n⟩
 
 end interval
@@ -184,6 +186,8 @@ variable (k : Type) [Ring k] [HasDerivedCategory (realLine.Sheaf (ModuleCat.{0} 
 `T k a K`. -/
 theorem isGE_T_obj (a : ℝ) (K : DerivedCategory.Plus (realLine.Sheaf (ModuleCat.{0} k))) (m : ℤ)
     [K.IsGE m] : ((T k a).obj K).IsGE m := by
+  have := pullback_additive k (p a)
+  have := pushforward_additive k (q a)
   have := isGE_rightDerivedFunctorPlus_obj (TopCat.Sheaf.pullback (ModuleCat.{0} k) (p a)) K m
   exact isGE_rightDerivedFunctorPlus_obj (TopCat.Sheaf.pushforward (ModuleCat.{0} k) (q a)) _ m
 
@@ -199,6 +203,19 @@ theorem isLE_T_obj (a : ℝ) (K : DerivedCategory.Plus (realLine.Sheaf (ModuleCa
   intro i hi
   rw [TopCat.Sheaf.isZero_iff_stalkFunctor_obj_isZero]
   intro y
+  classical
+  have := pullback_additive k (ptAt y)
+  have := pullback_preservesFiniteLimits k (ptAt y)
+  have := (TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k)
+    (ptAt y)).leftAdjoint_preservesColimits
+  have := pullback_additive k (p a)
+  have := pullback_preservesFiniteLimits k (p a)
+  have := (TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k)
+    (p a)).leftAdjoint_preservesColimits
+  have := pullback_additive k (fibreEmb a y)
+  have := pullback_preservesFiniteLimits k (fibreEmb a y)
+  have := (TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k)
+    (fibreEmb a y)).leftAdjoint_preservesColimits
   let M := (DerivedCategory.Plus.homologyFunctor _ i).obj ((T k a).obj K)
   have h : IsZero ((TopCat.Sheaf.pullback (ModuleCat.{0} k) (ptAt y)).obj M) := by
     obtain ⟨e₁⟩ := nonempty_homology_rightDerivedFunctorPlus_of_exact
@@ -211,8 +228,14 @@ theorem isLE_T_obj (a : ℝ) (K : DerivedCategory.Plus (realLine.Sheaf (ModuleCa
     have := isLE_pushforwardPlus_toPt_Icc
       ((pullbackPlus k (fibreEmb a y)).obj ((pullbackPlus k (p a)).obj K)) n
     exact (DerivedCategory.Plus.isZero_homology_of_isLE _ (n + 1) i hi).of_iso (e₁.symm ≪≫ e₂)
-  exact (Functor.map_isZero (TopCat.Sheaf.forget (ModuleCat.{0} k) pt ⋙
-    TopCat.Presheaf.stalkFunctor _ PUnit.unit) h).of_iso
+  let stalk := TopCat.Sheaf.forget (ModuleCat.{0} k) pt ⋙
+    TopCat.Presheaf.stalkFunctor (ModuleCat.{0} k) PUnit.unit
+  let sky := skyscraperSheafFunctor (X := pt) (C := ModuleCat.{0} k) PUnit.unit
+  let adj := stalkSkyscraperSheafAdjunction (X := pt) (C := ModuleCat.{0} k) PUnit.unit
+  have : PreservesLimits sky := adj.rightAdjoint_preservesLimits
+  have : sky.Additive := Functor.additive_of_preserves_binary_products sky
+  have : stalk.Additive := adj.left_adjoint_additive
+  exact (Functor.map_isZero stalk h).of_iso
     (stalkPullbackSheafIso k (ptAt y) M PUnit.unit)
 
 /-- **Amplitude `[0, 1]` of the band functors.** If `K ∈ D⁺(Sh ℝ)` lies in degrees `[m, n]`, then
