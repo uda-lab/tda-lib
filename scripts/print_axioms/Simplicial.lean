@@ -943,3 +943,14 @@ import TDA
 #print axioms TDA.Simplicial.Patch.rowRing_injective
 #print axioms TDA.Simplicial.Patch.gapRing_disjoint_collarRing
 #print axioms TDA.Simplicial.Patch.collarRing_disjoint_rowRing
+
+-- Explicit simplex stream for sparse port inputs.
+#print axioms TDA.Simplicial.Patch.emitColumnPorts_nil
+#print axioms TDA.Simplicial.Patch.emitColumnPorts_cons
+#print axioms TDA.Simplicial.Patch.emitColumns_nil
+#print axioms TDA.Simplicial.Patch.emitColumns_cons
+#print axioms TDA.Simplicial.Patch.emit_eq
+#print axioms TDA.Simplicial.Patch.emit_ids
+#print axioms TDA.Simplicial.Patch.decoded_nodup
+#print axioms TDA.Simplicial.Patch.decoded_faces
+#print axioms TDA.Simplicial.Patch.emit_length

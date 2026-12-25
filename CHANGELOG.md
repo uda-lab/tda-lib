@@ -98,6 +98,15 @@ cross-version compatibility promise.
   `rowRing_injective`, `gapRing_disjoint_collarRing` and `collarRing_disjoint_rowRing` of the
   port complex are public.
 
+- Explicit simplex stream for sparse port inputs: `TDA.Simplicial.Patch.Sparse` stores the
+  row count and column occurrence lists. `emit` writes sorted vertex, edge and triangle
+  records in row, column and pad order. `emitColumnPorts_nil`, `emitColumnPorts_cons`,
+  `emitColumns_nil`, `emitColumns_cons` and `emit_eq` expose its occurrence and column recursion.
+  `emit_ids`
+  bounds each sorted record, `decoded_nodup` and `decoded_faces` establish duplicate-free
+  decoding and equality of the decoded face set with the B3 port complex, and `emit_length`
+  gives the exact record count.
+
 - Interval components as classes of active tokens, in `TDA.Reeb.Complexity.Tokens`.
   `support`, `Active`, `link` and `Parts` give, for each open interval, the incidence classes
   of the vertex and arc tokens whose support lies in its envelope.

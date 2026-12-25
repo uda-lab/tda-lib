@@ -708,6 +708,19 @@ enumerate the one- and two-dimensional faces, with forward equations `edgeEquiv_
 `3 * r + 18 * mass P + 9 * c + 3` and `13 * mass P + 6 * c + 1` for `n = 0, 1, 2`, and
 `faces_card` gives `(complex P).faces.card = 6 * r + 35 * mass P + 20 * c + 7`.
 
+### Explicit simplex stream
+
+`TDA.Simplicial.Patch.Sparse` stores a row count and `List (List (Fin r))`; repeated row
+entries remain separate occurrences. `Record.ids` gives each record's vertex IDs in wire order,
+and `vertices` decodes them to a finite set. `emit` outputs row blocks, one streamed block
+per column, and the pad. `emitColumnPorts_nil` and `emitColumnPorts_cons` expose the
+occurrence loop; `emitColumns_nil` and `emitColumns_cons` expose the column loop, including
+its one length pass and running base. `emit_eq` specifies the top-level order.
+`emit_ids` proves that each record is strictly sorted and in range. `decoded_nodup`
+proves the decoded face list has no duplicates; `decoded_faces` identifies its `toFinset`
+with the `Fin.val`-relabelled faces of `complex s.ports`. `emit_length` gives the record count
+`6 * s.r + 35 * mass s.ports + 20 * s.cols.length + 7`.
+
 ## Interval supports, presentations and rank-exact lifting
 
 `SupportInterval.module` constructs a module on any order-convex subset of a
