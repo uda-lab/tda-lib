@@ -1,3 +1,4 @@
+import Mathlib.Order.ConditionallyCompletePartialOrder.Defs
 import TDA.Persistence.CechPersistenceImage
 import TDA.Persistence.CechStabilityExamples
 import TDA.Persistence.ArctanWeightExamples

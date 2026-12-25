@@ -1,5 +1,6 @@
 import TDA.Mapper.GraphPLConstructible
 import TDA.Mapper.GraphPLReebQuotientExamples
+import Mathlib.Topology.NoetherianSpace
 
 /-!
 # Graph-PL constructible spaces: mandatory fixtures

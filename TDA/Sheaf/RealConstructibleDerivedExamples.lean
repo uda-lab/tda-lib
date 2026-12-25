@@ -1,6 +1,7 @@
 import TDA.Sheaf.BasicWindowCohomology
 import TDA.Sheaf.ClientExamples
 import TDA.Sheaf.RealConstructibleExamples
+import TDA.Sheaf.BandDirectImageApplications
 
 /-!
 # Fixtures for graded barcodes on the real line

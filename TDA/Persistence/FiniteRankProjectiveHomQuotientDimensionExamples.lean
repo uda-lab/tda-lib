@@ -1,5 +1,6 @@
 import TDA.Persistence.FiniteRankProjectiveHomQuotientDimension
 import TDA.Persistence.TwoInjectiveHomDimensionExamples
+import Mathlib.Combinatorics.Quiver.ReflQuiver
 
 /-!
 # Examples for actual Hom-cokernel dimensions
