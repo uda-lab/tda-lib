@@ -94,6 +94,9 @@ variable (k : Type) [Ring k] [HasDerivedCategory (realLine.Sheaf (ModuleCat.{0} 
   [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat.{0} k))]
   [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat.{0} k))]
 
+private local instance zeroBandDerivedUnitIsIso : IsIso (derivedUnit k (q 0)) :=
+  isIso_derivedUnit k (q 0)
+
 /-- **The transported counit as a natural transformation**
 `T k a ⋙ (pr₂₃ ≫ p b)⁻¹ ⟶ (pr₁₂ ≫ p a)⁻¹`: `transportCounit` along `pr₁₂` of the counit of
 `q a`, with source written through the central square `pr₁₂ ≫ q a = pr₂₃ ≫ p b`. Its components
