@@ -78,7 +78,7 @@ variable (k : Type) [Field k] {X : TopCat.{0}}
 set_option quotPrecheck false in
 local notation "Mod" => ModuleCat.{0} k
 set_option quotPrecheck false in
-local notation "Sh" => X.Sheaf (ModuleCat.{0} k)
+local notation "Sh" => TopologicalSheaf (ModuleCat.{0} k) X
 local notation "E" => ComplexShape.embeddingUpNat
 
 private abbrev extendSections (K : CochainComplex Sh ℕ) (W : Opens X) :=
@@ -243,7 +243,7 @@ private theorem fullToSmall_piece (W : Opens X) (hW : W ≤ N)
 private theorem sectionRestr_comp {A B W : Opens X} (h : B ≤ A) (h' : W ≤ B) :
     sectionRestr k h (sheafComplex k X) ≫ sectionRestr k h' (sheafComplex k X) =
       sectionRestr k (h'.trans h) (sheafComplex k X) :=
-  let F := (((TopCat.Sheaf.forget Mod X).mapHomologicalComplex _).obj (sheafComplex k X)).asFunctor
+  let F := (((TopologicalSheaf.forget Mod X).mapHomologicalComplex _).obj (sheafComplex k X)).asFunctor
   (F.map_comp (homOfLE h).op (homOfLE h').op).symm
 
 private theorem dual_comp_assoc {A B C : ChainComplex Mod ℕ} (f : A ⟶ B) (g : B ⟶ C)
@@ -278,16 +278,17 @@ section DirectImage
 open TDA.Sheaf.BandConvolution
 
 variable {Y : TopCat.{0}} [HasDerivedCategory (ModuleCat.{0} k)]
-    [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
-    [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} k))]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y)]
     [R1Space X] (hp : ∀ W : Opens X, ParacompactSpace W)
     (hB : Opens.IsBasis {W : Opens X | ContractibleSpace W}) (f : X ⟶ Y)
 
 private abbrev directModel :=
-  (TopCat.Sheaf.pushforward Mod f).mapCochainComplexPlus.obj (resolutionPlus k X)
+  (TopologicalSheaf.pushforward Mod f).mapCochainComplexPlus.obj (resolutionPlus k X)
 
-omit [HasDerivedCategory (ModuleCat.{0} k)] [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
-    [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} k))] in
+omit [HasDerivedCategory (ModuleCat.{0} k)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y)] in
 include hp in
 private theorem directModel_flasque (i : ℤ) : TopCat.Sheaf.IsFlasque ((directModel k f).obj.X i) :=
   have := flasque_resolutionPlus k X hp i
@@ -297,7 +298,7 @@ private def directModelIso :
     Plus.Q.obj (directModel k f) ≅ (pushforwardPlus k f).obj (constantCoefficients k X) :=
   have := flasque_resolutionPlus k X hp
   have := isIso_rightDerivedFunctorPlusUnit_app_of_isFlasque f (resolutionPlus k X)
-  asIso ((TopCat.Sheaf.pushforward Mod f).rightDerivedFunctorPlusUnit.app (resolutionPlus k X)) ≪≫
+  asIso ((TopologicalSheaf.pushforward Mod f).rightDerivedFunctorPlusUnit.app (resolutionPlus k X)) ≪≫
     (pushforwardPlus k f).mapIso (resolutionIso k X hB).symm
 
 private def windowModelIso (W : Opens Y) (i : ℕ) :
@@ -348,7 +349,7 @@ private theorem windowModelIso_sheafify (W : Opens Y) (i : ℕ) :
   let K := resolutionPlus k X
   let e := derivedSectionsPushforwardIso k f W
   let r := resolutionIso k X hB
-  let P := TopCat.Sheaf.pushforward Mod f
+  let P := TopologicalSheaf.pushforward Mod f
   let p := P.rightDerivedFunctorPlusUnit.app K
   have h := derivedSectionsPushforwardIso_inv_fac_app k f W K
   have hr := e.inv.naturality r.inv
@@ -385,17 +386,17 @@ private theorem corner_le_union : Q.ne.toOpens ≤ Q.left.toOpens ⊔ Q.right.to
   change (Q.ne : Set ℝ) ⊆ (Q.left : Set ℝ) ∪ Q.right
   rw [Q.union_eq]
 
-variable [HasDerivedCategory (realLine.Sheaf (ModuleCat.{0} k))]
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine)]
     [HasDerivedCategory (ModuleCat.{0} k)]
 
 /-- The cohomological boundary for an ordered interval square, expressed at its
 southwest and northeast corners. -/
-def intervalSectionsMVδ (F : Plus (realLine.Sheaf Mod)) (i : ℤ) :
+def intervalSectionsMVδ (F : Plus (TopologicalSheaf Mod realLine)) (i : ℤ) :
     (openCohomology k Q.sw.toOpens i).obj F ⟶ (openCohomology k Q.ne.toOpens (i + 1)).obj F :=
   openCohomologyRestr k (inter_le_corner Q) F i ≫ openMVδ k Q.left.toOpens Q.right.toOpens F i ≫
     openCohomologyRestr k (corner_le_union Q) F (i + 1)
 
-variable [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))] [R1Space X]
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)] [R1Space X]
     (hp : ∀ W : Opens X, ParacompactSpace W)
     (hB : Opens.IsBasis {W : Opens X | ContractibleSpace W})
     (f : X ⟶ realLine)
@@ -426,8 +427,9 @@ private def comparison :
   have := fun i => isFlasque_sheafComplex k hp i
   smallToSections k U V (left_le Q f) (right_le Q f)
 
-omit [HasDerivedCategory (ModuleCat.{0} k)] [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
-    [HasDerivedCategory (realLine.Sheaf (ModuleCat.{0} k))] [R1Space X] in
+omit [HasDerivedCategory (ModuleCat.{0} k)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine)] [R1Space X] in
 private theorem overlap_chains :
     ((singularChainComplexFunctor Mod).obj R).map ((Opens.toTopCat X).map
       (homOfLE ((Opens.map f).monotone (inter_le_corner Q)))) ≫ chainsSW k Q f =
@@ -493,8 +495,9 @@ private theorem union_fac (i : ℕ) :
   change homologyMap (A.map _) i ≫ homologyMap (A.map _) i ≫ _ = _
   rw [← homologyMap_comp_assoc, ← A.map_comp, eq, A.map_id, homologyMap_id, Category.id_comp]
 
-omit [HasDerivedCategory (ModuleCat.{0} k)] [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
-    [HasDerivedCategory (realLine.Sheaf (ModuleCat.{0} k))] [R1Space X] in
+omit [HasDerivedCategory (ModuleCat.{0} k)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine)] [R1Space X] in
 private theorem chain_boundary (i : ℕ) :
     homologyMap (inclusion k Q f) (i + 1) ≫ intervalMVδ f.hom Q k i ≫
         homologyMap (chainsSW k Q f) i = (exactChains k Q f).δ (i + 1) i rfl := by
@@ -623,7 +626,7 @@ theorem intervalSectionsDualIso_boundary_apply (i : ℕ)
     (ConcreteCategory.congr_hom (intervalSectionsDualIso_boundary k Q hp hB f i) ξ) z
 
 private theorem openRestr_comp {A B C : Opens realLine} (h : B ≤ A) (j : C ≤ B)
-    (F : Plus (realLine.Sheaf Mod)) (i : ℤ) :
+    (F : Plus (TopologicalSheaf Mod realLine)) (i : ℤ) :
     openCohomologyRestr k h F i ≫ openCohomologyRestr k j F i =
       openCohomologyRestr k (j.trans h) F i := by
   let H := Plus.homologyFunctor Mod i
@@ -632,7 +635,7 @@ private theorem openRestr_comp {A B C : Opens realLine} (h : B ≤ A) (j : C ≤
 
 /-- The swapped square has the same southwest and northeast corners, and its
 cohomological boundary is the negative of the original boundary. -/
-theorem intervalSectionsMVδ_swap (F : Plus (realLine.Sheaf Mod)) (i : ℤ) :
+theorem intervalSectionsMVδ_swap (F : Plus (TopologicalSheaf Mod realLine)) (i : ℤ) :
     intervalSectionsMVδ k Q.swap F i = -intervalSectionsMVδ k Q F i := by
   let L := Q.left.toOpens
   let R' := Q.right.toOpens
@@ -648,21 +651,21 @@ private abbrev opensLE {I J : OpenInterval} (h : I ≤ J) : I.toOpens ≤ J.toOp
   (OpenInterval.toOpensFunctor.map (homOfLE h)).le
 
 /-- The restriction pair from the northeast corner of an interval square. -/
-def intervalSectionsMVPair (F : Plus (realLine.Sheaf Mod)) (i : ℤ) :
+def intervalSectionsMVPair (F : Plus (TopologicalSheaf Mod realLine)) (i : ℤ) :
     (openCohomology k Q.ne.toOpens i).obj F ⟶
       (openCohomology k Q.left.toOpens i).obj F ⊞ (openCohomology k Q.right.toOpens i).obj F :=
   biprod.lift (openCohomologyRestr k (opensLE Q.left_le_ne) F i)
     (openCohomologyRestr k (opensLE Q.right_le_ne) F i)
 
 /-- The difference of restrictions to the southwest corner of an interval square. -/
-def intervalSectionsMVDifference (F : Plus (realLine.Sheaf Mod)) (i : ℤ) :
+def intervalSectionsMVDifference (F : Plus (TopologicalSheaf Mod realLine)) (i : ℤ) :
     (openCohomology k Q.left.toOpens i).obj F ⊞ (openCohomology k Q.right.toOpens i).obj F ⟶
       (openCohomology k Q.sw.toOpens i).obj F :=
   biprod.desc (openCohomologyRestr k (opensLE Q.sw_le_left) F i)
     (-openCohomologyRestr k (opensLE Q.sw_le_right) F i)
 
 /-- Restricting from the northeast corner to the union identifies the restriction pairs. -/
-theorem intervalSectionsMVPair_fac (F : Plus (realLine.Sheaf Mod)) (i : ℤ) :
+theorem intervalSectionsMVPair_fac (F : Plus (TopologicalSheaf Mod realLine)) (i : ℤ) :
     let r := openCohomologyRestr (X := realLine) k (sup_le
       (OpenInterval.toOpensFunctor.map (homOfLE Q.left_le_ne)).le
       (OpenInterval.toOpensFunctor.map (homOfLE Q.right_le_ne)).le) F i
@@ -672,7 +675,7 @@ theorem intervalSectionsMVPair_fac (F : Plus (realLine.Sheaf Mod)) (i : ℤ) :
     simp [intervalSectionsMVPair, openMVPair, openRestr_comp]
 
 /-- Restricting from the intersection to the southwest corner identifies the differences. -/
-theorem intervalSectionsMVDifference_fac (F : Plus (realLine.Sheaf Mod)) (i : ℤ) :
+theorem intervalSectionsMVDifference_fac (F : Plus (TopologicalSheaf Mod realLine)) (i : ℤ) :
     let g := openMVDifference (X := realLine) k Q.left.toOpens Q.right.toOpens F i
     let r := openCohomologyRestr (X := realLine) k (le_inf
       (OpenInterval.toOpensFunctor.map (homOfLE Q.sw_le_left)).le
@@ -789,8 +792,9 @@ section Realization
 open TDA.Simplicial TDA.Sheaf.BandConvolution
 
 variable {J : Type} [Fintype J] (K : PreAbstractSimplicialComplex J) (a : J → ℝ)
-    [HasDerivedCategory ((TopCat.of (Realization K)).Sheaf (ModuleCat.{0} k))]
-    [HasDerivedCategory (realLine.Sheaf (ModuleCat.{0} k))] [HasDerivedCategory (ModuleCat.{0} k)]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Realization K)))]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine)]
+      [HasDerivedCategory (ModuleCat.{0} k)]
 
 local notation "f" => realizationHeight K a
 set_option quotPrecheck false in

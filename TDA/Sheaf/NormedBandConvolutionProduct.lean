@@ -135,12 +135,12 @@ theorem shearChain_total :
 end Geometry
 
 variable (k : Type) [Field k] (E : Type) [NormedAddCommGroup E]
-  [HasDerivedCategory ((space E).Sheaf (ModuleCat.{0} k))]
-  [∀ a : ℝ, HasDerivedCategory ((additionCylinder E a).Sheaf (ModuleCat.{0} k))]
-  [∀ a b : ℝ, HasDerivedCategory ((Space E a b).Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (space E))]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (additionCylinder E a))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (Space E a b))]
 
 set_option quotPrecheck false in
-local notation "D₊" => DerivedCategory.Plus ((space E).Sheaf (ModuleCat.{0} k))
+local notation "D₊" => DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) (space E))
 
 set_option quotPrecheck false in
 local notation "C[" p ", " q "]" => pullbackPlus k p ⋙ pushforwardPlus k q
@@ -169,8 +169,8 @@ theorem isIso_toChain [ProperSpace E] (a b : ℝ) : IsIso (toChain k E a b) := b
   exact isIso_corrCompToChain k (cylinderInput E a) (cylinderOutput E a)
     (cylinderInput E b) (cylinderOutput E b) (first E a b) (second E a b) (first_output E a b)
 
-variable [∀ a : ℝ, HasDerivedCategory ((D E a).Sheaf (ModuleCat.{0} k))]
-  [∀ a b : ℝ, HasDerivedCategory ((Z E a b).Sheaf (ModuleCat.{0} k))]
+variable [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (D E a))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (Z E a b))]
 
 private theorem chainShearInput (a b : ℝ) :
     (TopCat.isoOfHomeo (shearChain E a b)).hom ≫ first E a b ≫ cylinderInput E a =
@@ -209,8 +209,8 @@ theorem shear_totalRestr (a b : ℝ) :
   exact (congrArg ((cylinderIsoBand k E (a + b)).hom ≫ ·) hr).symm.trans h
 
 variable [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
-  [∀ l r : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc l r)).Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
+  [∀ l r : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc l r)))]
 
 /-- The sum-radius restriction is invertible by the compact-convex fibre unit for the
 middle-point projection of the band chain. -/
@@ -255,10 +255,10 @@ private abbrev cylinderToBand (a : ℝ) :=
   corrRestrAlong k j(a) u(a) v(a)
     (shear_input E a) (shear_output E a)
 
-omit [∀ a b : ℝ, HasDerivedCategory ((Space E a b).Sheaf (ModuleCat.{0} k))]
-  [∀ a b : ℝ, HasDerivedCategory ((Z E a b).Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
-  [∀ l r : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc l r)).Sheaf (ModuleCat.{0} k))] in
+omit [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (Space E a b))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (Z E a b))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
+  [∀ l r : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc l r)))] in
 omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] in
 private theorem cylinderToBand_eq (a : ℝ) :
     (cylinderIsoBand k E a).hom = cylinderToBand k E a :=
@@ -267,8 +267,8 @@ private theorem cylinderToBand_eq (a : ℝ) :
 private abbrev bandToChain (a b : ℝ) :=
   corrCompToChain k (p E a) (q E a) (p E b) (q E b) (pr₁₂ E a b) (pr₂₃ E a b) (pr₁₂_q E a b)
 
-omit [∀ a : ℝ, HasDerivedCategory ((additionCylinder E a).Sheaf (ModuleCat.{0} k))]
-  [∀ a b : ℝ, HasDerivedCategory ((Space E a b).Sheaf (ModuleCat.{0} k))] in
+omit [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (additionCylinder E a))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (Space E a b))] in
 private theorem bandProductToChain {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
     (TComp k E ha hb).hom ≫ TCompRestr k E a b = bandToChain k E a b :=
   NatTrans.ext (funext fun M =>
@@ -276,8 +276,8 @@ private theorem bandProductToChain {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
       (corrCompToChain_app_whisker k (p E a) (q E a) (p E b) (q E b)
         (pr₁₂ E a b) (pr₂₃ E a b) (pr₁₂_q E a b) M).symm)
 
-omit [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
-  [∀ l r : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc l r)).Sheaf (ModuleCat.{0} k))] in
+omit [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
+  [∀ l r : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc l r)))] in
 omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] in
 private theorem shearToChainGeneric (a b : ℝ) :
     (cylinderToBand k E a ◫ cylinderToBand k E b) ≫ bandToChain k E a b =
@@ -318,14 +318,14 @@ end TDA.Sheaf.NormedBand.AdditionChain
 namespace TDA.Sheaf.NormedBand
 
 variable (k : Type) [Field k] (E : Type) [NormedAddCommGroup E] [NormedSpace ℝ E]
-  [FiniteDimensional ℝ E] [HasDerivedCategory ((space E).Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory ((TopCat.of (E × E)).Sheaf (ModuleCat.{0} k))]
-  [∀ a : ℝ, HasDerivedCategory ((additionCylinder E a).Sheaf (ModuleCat.{0} k))]
-  [∀ a b : ℝ, HasDerivedCategory ((AdditionChain.Space E a b).Sheaf (ModuleCat.{0} k))]
-  [∀ a : ℝ, HasDerivedCategory ((D E a).Sheaf (ModuleCat.{0} k))]
-  [∀ a b : ℝ, HasDerivedCategory ((Z E a b).Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
-  [∀ l r : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc l r)).Sheaf (ModuleCat.{0} k))]
+  [FiniteDimensional ℝ E] [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (space E))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (E × E)))]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (additionCylinder E a))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (AdditionChain.Space E a b))]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (D E a))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (Z E a b))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
+  [∀ l r : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc l r)))]
 
 /-- Convolution composition by base change on the cylinder chain and addition of increments. -/
 def convolutionCompPlus {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
@@ -358,15 +358,15 @@ private theorem compareProductPresentations {C : Type*} [Category* C]
     ← NatTrans.exchange]
   exact hp
 
-variable [HasDerivedCategory (realLine.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory ((TopCat.of (ℝ × ℝ)).Sheaf (ModuleCat.{0} k))]
-  [∀ A : Set ℝ, HasDerivedCategory ((closedCylinder (X := realLine) A
-    realLine).Sheaf (ModuleCat.{0} k))]
-  [∀ a b : ℝ, HasDerivedCategory ((AdditionChain.Space ℝ a b).Sheaf (ModuleCat.{0} k))]
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (ℝ × ℝ)))]
+  [∀ A : Set ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (closedCylinder (X := realLine) A
+    realLine))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (AdditionChain.Space ℝ a b))]
   [∀ a b : ℝ, HasDerivedCategory
-    ((BandConvolution.AdditionChain.Space a b).Sheaf (ModuleCat.{0} k))]
-  [∀ A : Set (ℝ × ℝ), HasDerivedCategory ((TopCat.of A).Sheaf (ModuleCat.{0} k))]
-  [∀ A : Set (ℝ × ℝ × ℝ), HasDerivedCategory ((TopCat.of A).Sheaf (ModuleCat.{0} k))]
+    (TopologicalSheaf (ModuleCat.{0} k) (BandConvolution.AdditionChain.Space a b))]
+  [∀ A : Set (ℝ × ℝ), HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of A))]
+  [∀ A : Set (ℝ × ℝ × ℝ), HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of A))]
 
 /-- The real-line specialization of the sum-radius product commutes with the canonical
 identifications of closed-ball and interval kernel functors. -/
