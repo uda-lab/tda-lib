@@ -20,9 +20,16 @@ example (G : line.Sheaf (ModuleCat.{0} ℚ)) :
       closedInterval.presheaf.stalk 1 ⊗ G.presheaf.stalk 2 :=
   stalkExternalTensorIso ℚ closedInterval G 1 2
 
+private local instance closedIntervalExternalTensorAdditive :
+    (externalTensorLeft ℚ line closedInterval).Additive :=
+  externalTensorLeft_additive ℚ (Y := line) closedInterval
+
 example (S : ShortComplex (line.Sheaf (ModuleCat.{0} ℚ))) (h : S.Exact) :
-    (S.map (externalTensorLeft ℚ line closedInterval)).Exact :=
-  h.map _
+    (S.map (externalTensorLeft ℚ line closedInterval)).Exact := by
+  have hExact := externalTensorLeft_exact ℚ (Y := line) closedInterval
+  letI := hExact.1
+  letI := hExact.2
+  exact h.map _
 
 example (G : line.Sheaf (ModuleCat.{0} ℚ)) (U : Opens line) (hx : (1 : line) ∈ U)
     (e : closedInterval.presheaf.obj (op U)) (g : G.presheaf.obj (op U)) :
