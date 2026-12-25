@@ -23,7 +23,7 @@ namespace TDA.Topology.DirectionalEulerInversionExamples
 /-! ### The unit segment on the real line -/
 
 /-- The faces of the unit segment: the two vertices and the edge. -/
-private def segmentAbstract : PreAbstractSimplicialComplex ℝ where
+private noncomputable def segmentAbstract : PreAbstractSimplicialComplex ℝ where
   faces := {{0}, {1}, {0, 1}}
   isRelLowerSet_faces := by
     intro s hs
