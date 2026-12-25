@@ -8,6 +8,17 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- Homology bases from simplicial column reductions in
+  `TDA.Persistence.Reduction.SimplicialReductionBasis`. `AliveFaceIndex` labels the live
+  pairs and essential births. `reductionCycleVector`, `prefixReductionCycle` and
+  `prefixReductionCycle_coordinates` give their cycles with the supplied reduction's
+  signed coefficients. `prefixReductionClass` and `sublevelReductionClass` give their
+  classes in actual prefix and closed sublevel homology over a field.
+  `exists_prefixHomologyBasis_of_isColumnReduction` and
+  `exists_sublevelHomologyBasis_of_isColumnReduction` identify these classes as bases.
+  `finrank_prefixHomology_of_isColumnReduction` and
+  `finrank_sublevelHomology_of_isColumnReduction` count their labels.
+
 - Live intervals of finite merge cosheaves in `TDA.Reeb.Complexity.MergeParts`.
   `Live` records intersection with the closed grid span, `le_iio_of_upper_eq` locates a finite
   upper-endpoint interval inside its lower ray, and `ray` identifies that ray's cosheaf fibre
@@ -31,6 +42,13 @@ cross-version compatibility promise.
   `IsColumnReduction.degreeRestricted` certifies the restricted reduction, and
   `IsColumnReduction.degreeRestricted_columnPivot` and
   `IsColumnReduction.degreeRestricted_isEssential_iff` preserve pivots and essential indices.
+
+- Equal continuous maps induce an isomorphism of derived inverse-image functors via
+  `pullbackPlusCongrIso`. The indexed transports `congrIsoOfEq` and `congrIsoOfEq₂` have
+  formulas for reflexivity (`congrIsoOfEq_refl`) and equality morphisms
+  (`congrIsoOfEq_hom`, `congrIsoOfEq_inv`, `congrIsoOfEq₂_hom`).
+  `T0Iso` and `corrUnitIso` use these transports, preserving all existing statements and
+  substantially reducing kernel type-checking time in the band modules.
 
 - Simplex persistence pairs in `TDA.Persistence.Reduction.PersistencePairs`.
   `IsPersistencePair` relates a degree-`p` birth face to a degree-`p + 1` death face.
@@ -112,6 +130,12 @@ cross-version compatibility promise.
   exactly those row-loop boundaries. `BoundaryExamples` checks duplicate ports, cyclic position
   `2`, pad support, empty columns, the padding-only patch and the concrete face counts.
 
+- Second homology and matrix rank for patch complexes, in `TDA.Simplicial.Patch.Rank`.
+  `kernelHomology` identifies `LinearMap.ker (Matrix.toLin' (mat P))` with the actual
+  `simplicialHomology (K P) F 2`, where `F = ZMod 2`. `beta2` is its finrank,
+  `rank_add_beta2` gives `(mat P).rank + beta2 P = c`, and `recover_rank` gives
+  `c - beta2 P = (mat P).rank`.
+
 - Integral edge costs transfer residual weight to row cycles in
   `TDA.Simplicial.Localization.Weighted`. `wt` is `hammingNorm`, and `residualLE P b k` records
   whether some column assignment leaves residual weight at most `k`. `reference P b` is the
@@ -151,6 +175,14 @@ cross-version compatibility promise.
   grades and coefficient rows. This is an independent construction with no paper-equivalence
   claim. `StaircaseExamples` checks births at both sides of a join, repeated grades, summand
   separation, ordered rows `00, 11, 11, 00`, diagonal rows, zero sizes and final indices.
+
+- Masked inverses of arbitrary interleavings of staircase presentations:
+  `InterleavingComplexity.allowed` requires each nonzero compressed entry to have a fitting
+  target occurrence for every source slot. `MatrixPair` requires both masks and two-sided
+  inverses, and `compress` proves it for every interleaving when the slot count is positive.
+  `CompressExamples` checks a non-permutation binary shear, a forbidden target slot, repeated
+  births, one-slot families and the empty-summand case. This is an independent construction
+  with no paper-equivalence claim.
 
 - Unit-edge subdivision with independent collars: `TDA.Simplicial.Localization.mesh` subdivides a
   `Plan` (a complex of dimension at most two with positive edge weights and a positive collar
@@ -200,6 +232,22 @@ cross-version compatibility promise.
   `TDA.Simplicial.Localization.round_cost` bounds the weighted residual of a base filling
   by the unit-weight residual of the fine filling. `collar_iff` equates attainability on the
   weighted base and unit-weight mesh at every threshold strictly below the collar depth.
+
+- Exact support-threshold transfer in `TDA.Simplicial.Localization.Transfer`. `plan P` uses
+  `Patch.complex P`, the `weights P` edge costs and collar depth `3*r+1`. `unit_iff` identifies
+  every fine unit threshold with residual support at three times the Hamming weight, and
+  `threshold_iff` gives the exact threshold transfer. For positive `d`, `gap_iff` preserves
+  multiplicative gap inequalities; `mesh_faces_card_le` bounds all stored faces, including
+  the pad. `TDA.Simplicial.Localization.TransferExamples` checks
+  `TDA.Simplicial.InternalTransferExamples.cyclic_successor_wraps`,
+  `TDA.Simplicial.InternalTransferExamples.empty_system_unit_zero`,
+  `TDA.Simplicial.InternalTransferExamples.one_occurrence_zero_class`,
+  `TDA.Simplicial.InternalTransferExamples.unsupported_row_unit_minimum`,
+  `TDA.Simplicial.InternalTransferExamples.repeated_occurrences_unit_minimum`,
+  `TDA.Simplicial.InternalTransferExamples.equal_factor_endpoints`,
+  `TDA.Simplicial.InternalTransferExamples.three_to_two_equality` and
+  `TDA.Simplicial.InternalTransferExamples.unsupported_mesh_faces_bound` for wraparound,
+  zero, threshold, equality and face-count cases.
 
 - Port complex face indices: `TDA.Simplicial.Patch.Edge P` tags the row edges, the shell and
   port edges of each column and the padding edges, and `edge P` gives their vertex pairs;
@@ -251,6 +299,17 @@ cross-version compatibility promise.
   `single_edge_right_vertex_hits`, `single_edge_right_other_vertex`,
   `single_edge_right_incidence_edge_hit` and `single_edge_vertex_row_edge_hit`; and
   `triangle_graph_shape` with mass 33.
+
+- Propagation through connected port triangle patches in
+  `TDA.Persistence.Morse.Optimal.Propagation`: `Spread` assigns depth zero to a first triangle
+  and gives every other triangle a private edge to a lower-depth triangle. `spread_exists`
+  proves a spread exists, and `peel_of_phases` propagates each first removal through a column patch
+  while ordering row-edge hits by phase and identifying exactly the skipped first triangles.
+  `PropagationExamples.emptyColumn_peel`, `singlePort_peel`, `singlePort_row_hits`,
+  `repeatedPort_row_faces`, `repeatedPort_no_start`, `repeatedPort_peel`, `twoColumns_peel`,
+  `twoColumns_row_hits`, `zeroByZero_pad_peel`, `positiveRowsZeroColumns_pad_peel` and
+  `positiveRowsZeroColumns_no_row_hits` cover empty and repeated row entries, two columns and
+  both pad-only zero-column cases.
 
 - Interval components as classes of active tokens, in `TDA.Reeb.Complexity.Tokens`.
   `support`, `Active`, `link` and `Parts` give, for each open interval, the incidence classes
@@ -417,6 +476,7 @@ retain their names. See the release notes for migration and review details.
   `rooted_emptyC_faces`, `rooted_emptyC_vertices`, `emptyPeel_lift`, `trianglePeel_lift`,
   `twoTri_no_shared_choice`, `rooted_twoTri_label_four`, `rooted_twoTri_triangles`,
   `twoPeel_skipped`, `twoPeel_lift` and `simplexPeel_lift`.
+
 - Rational common-grid Reeb layers: `Complexity.Grid` stores strictly increasing rational
   heights, `Complexity.Layers` stores finite vertex and arc labels with endpoint maps, and
   `Grid.real` and `Layers.data` construct the corresponding real critical values and finite

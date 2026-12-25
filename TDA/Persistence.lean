@@ -213,6 +213,7 @@ import TDA.Persistence.Reduction.SimplicialAdapterOrderFreeCrossUniverse
 import TDA.Persistence.Reduction.SimplicialAdapterTemplate
 import TDA.Persistence.Reduction.PersistencePairs
 import TDA.Persistence.Reduction.ReductionDegreeComponents
+import TDA.Persistence.Reduction.SimplicialReductionBasis
 import TDA.Persistence.Simplicial
 import TDA.Persistence.SublevelDiagram
 import TDA.Persistence.SublevelDiagramOrderFree
@@ -651,6 +652,7 @@ import TDA.Persistence.LogScaleDiagramOrderFree
 import TDA.Persistence.Morse.Optimal.Count
 import TDA.Persistence.Morse.Optimal.Spokes
 import TDA.Persistence.Morse.Optimal.PortGraph
+import TDA.Persistence.Morse.Optimal.Propagation
 import TDA.Persistence.UniverseDescent
 import TDA.Persistence.UniverseDescentInterleaving
 import TDA.Persistence.UniverseDescentBarcode
@@ -659,3 +661,4 @@ import TDA.Persistence.InterleavingComplexity.Completion
 import TDA.Persistence.InterleavingComplexity.Corner
 import TDA.Persistence.InterleavingComplexity.Slots
 import TDA.Persistence.InterleavingComplexity.Staircase
+import TDA.Persistence.InterleavingComplexity.Compress

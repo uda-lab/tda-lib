@@ -153,8 +153,7 @@ abbrev chainPlus (a b : ℝ) : D₊ ⥤ D₊ :=
 /-- Restriction from the sum-radius cylinder via the sum of increments. -/
 def totalRestr (a b : ℝ) : cylinderPlus k E (a + b) ⟶ chainPlus k E a b :=
   corrRestr k (total E a b) (cylinderInput E (a + b)) (cylinderOutput E (a + b)) ≫
-    eqToHom (congrArg₂ (fun l r => pullbackPlus k l ⋙ pushforwardPlus k r)
-      (total_input E a b) (total_output E a b))
+    corrCast k (total_input E a b) (total_output E a b)
 
 /-- The canonical base-change map from the twofold correspondence to the chain. -/
 abbrev toChain (a b : ℝ) :

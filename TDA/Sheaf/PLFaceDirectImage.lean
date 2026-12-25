@@ -229,7 +229,7 @@ def directImageConstantClosedFaceIso {V : Type} [Fintype V]
     rw [derivedUnit_comp_app', derivedUnit_comp_app']
     infer_instance
   have hi : IsClosedEmbedding i := isClosed_Icc.isClosedEmbedding_subtypeVal
-  exact (eqToIso (congrArg (pushforwardPlus k) hh)).app (constantCoefficients k X) ≪≫
+  exact (congrIsoOfEq (pushforwardPlus k) hh).app (constantCoefficients k X) ≪≫
     directImageConstantIsoOfFactor k f i hi
 
 /-- If a closed face has a single height, its derived direct image is the skyscraper
@@ -261,7 +261,7 @@ def directImageConstantClosedFaceSkyscraperIso {V : Type} [Fintype V]
     preservesFiniteColimits_pushforward_of_isClosedEmbedding k hq
   exact directImageConstantClosedFaceIso k hA h ≪≫
     (rightDerivedFunctorPlusSingleIso (TopCat.Sheaf.pushforward (ModuleCat k) i) 0 _).symm ≪≫
-    (eqToIso (congrArg (pushforwardPlus k) hi)).app (constantCoefficients k _) ≪≫
+    (congrIsoOfEq (pushforwardPlus k) hi).app (constantCoefficients k _) ≪≫
     directImageConstantCompIso k j.hom q ≪≫
     rightDerivedFunctorPlusSingleIso (TopCat.Sheaf.pushforward (ModuleCat k) q) 0 _ ≪≫
     (Plus.singleFunctor _ 0).mapIso

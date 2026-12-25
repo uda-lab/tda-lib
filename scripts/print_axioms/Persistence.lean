@@ -10853,6 +10853,19 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.Morse.Optimal.PortGraphExamples.single_edge_right_incidence_edge_hit
 #print axioms TDA.Persistence.Morse.Optimal.PortGraphExamples.single_edge_vertex_row_edge_hit
 #print axioms TDA.Persistence.Morse.Optimal.PortGraphExamples.triangle_graph_shape
+#print axioms TDA.Persistence.Morse.Optimal.spread_exists
+#print axioms TDA.Persistence.Morse.Optimal.peel_of_phases
+#print axioms TDA.Persistence.Morse.Optimal.PropagationExamples.emptyColumn_peel
+#print axioms TDA.Persistence.Morse.Optimal.PropagationExamples.singlePort_peel
+#print axioms TDA.Persistence.Morse.Optimal.PropagationExamples.singlePort_row_hits
+#print axioms TDA.Persistence.Morse.Optimal.PropagationExamples.repeatedPort_row_faces
+#print axioms TDA.Persistence.Morse.Optimal.PropagationExamples.repeatedPort_no_start
+#print axioms TDA.Persistence.Morse.Optimal.PropagationExamples.repeatedPort_peel
+#print axioms TDA.Persistence.Morse.Optimal.PropagationExamples.twoColumns_peel
+#print axioms TDA.Persistence.Morse.Optimal.PropagationExamples.twoColumns_row_hits
+#print axioms TDA.Persistence.Morse.Optimal.PropagationExamples.zeroByZero_pad_peel
+#print axioms TDA.Persistence.Morse.Optimal.PropagationExamples.positiveRowsZeroColumns_pad_peel
+#print axioms TDA.Persistence.Morse.Optimal.PropagationExamples.positiveRowsZeroColumns_no_row_hits
 #print axioms TDA.Persistence.PModule.finiteDimensional_comp_uliftFunctor_obj
 #print axioms TDA.Persistence.PModule.descendEquiv
 #print axioms TDA.Persistence.PModule.descend
@@ -10949,6 +10962,7 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.InterleavingComplexity.sumSlots_mul_D
 #print axioms TDA.Persistence.InterleavingComplexity.live_kernel
 #print axioms TDA.Persistence.InterleavingComplexity.cls_eq_iff_sumSlots_eq
+#print axioms TDA.Persistence.InterleavingComplexity.compress
 
 #print axioms TDA.Persistence.Reduction.faceDegreeComponent
 #print axioms TDA.Persistence.Reduction.degreeRestrictedReduction
@@ -10964,3 +10978,14 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.Reduction.IsColumnReduction.degreeRestricted
 #print axioms TDA.Persistence.Reduction.IsColumnReduction.degreeRestricted_columnPivot
 #print axioms TDA.Persistence.Reduction.IsColumnReduction.degreeRestricted_isEssential_iff
+
+#print axioms TDA.Persistence.Reduction.AliveFaceIndex
+#print axioms TDA.Persistence.Reduction.reductionCycleVector
+#print axioms TDA.Persistence.Reduction.prefixReductionCycle
+#print axioms TDA.Persistence.Reduction.prefixReductionCycle_coordinates
+#print axioms TDA.Persistence.Reduction.prefixReductionClass
+#print axioms TDA.Persistence.Reduction.sublevelReductionClass
+#print axioms TDA.Persistence.Reduction.exists_prefixHomologyBasis_of_isColumnReduction
+#print axioms TDA.Persistence.Reduction.exists_sublevelHomologyBasis_of_isColumnReduction
+#print axioms TDA.Persistence.Reduction.finrank_prefixHomology_of_isColumnReduction
+#print axioms TDA.Persistence.Reduction.finrank_sublevelHomology_of_isColumnReduction
