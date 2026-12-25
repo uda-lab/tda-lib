@@ -81,7 +81,7 @@ theorem finrank_pointSheaf_ioo_one_two :
 /-! ### The half-open interval sheaf of `[0, 1)` -/
 
 /-- The interval sheaf of `[0, 1)`. -/
-noncomputable abbrev sheafJco : TopCat.Sheaf (ModuleCat.{0} ℚ) realLine :=
+noncomputable abbrev sheafJco : TopologicalSheaf (ModuleCat.{0} ℚ) realLine :=
   (extension ℚ q2_strictMono).obj (interval (orient 2) Jco)
 
 /-- `[0, 1)` is relatively closed in `(-1, 1)`. -/
@@ -122,7 +122,7 @@ theorem isIso_Jco_restrict :
 /-! ### The open interval sheaf of `(0, 1)` -/
 
 /-- The interval sheaf of `(0, 1)`. -/
-noncomputable abbrev sheafJoo : TopCat.Sheaf (ModuleCat.{0} ℚ) realLine :=
+noncomputable abbrev sheafJoo : TopologicalSheaf (ModuleCat.{0} ℚ) realLine :=
   (extension ℚ q2_strictMono).obj (interval (orient 2) Joo)
 
 /-- An open inside `(0, 1)` meets `(0, 1)` in a relatively closed set. -/
@@ -171,7 +171,9 @@ theorem not_isIso_Joo_restrict :
 of the point sheaf over `(-1, 2) ∋ 0`. -/
 theorem finrank_thickening_pointSheaf_ioo :
     Module.finrank ℚ (((thickening ℚ 1).obj (pointSheaf ℚ)).presheaf.obj (op (ioo 0 1))) = 1 := by
-  rw [(thickeningSectionsIso ℚ 1 _ _ (ordConnected_ioo 0 1)).toLinearEquiv.finrank_eq,
+  let F := TopologicalSheaf.ofMathlib (pointSheaf ℚ)
+  change Module.finrank ℚ (((thickening ℚ 1).obj F).presheaf.obj (op (ioo 0 1))) = 1
+  rw [(thickeningSectionsIso ℚ 1 F _ (ordConnected_ioo 0 1)).toLinearEquiv.finrank_eq,
     bandOpen_one_ioo]
   exact finrank_sections_extension_interval_eq_one ℚ p₁_strictMono pointSegment
     (ordConnected_ioo _ _)
@@ -186,7 +188,9 @@ theorem bandOpen_one_ioo_two_three : bandOpen 1 (ioo 2 3) = ioo 1 4 :=
 `0`. -/
 theorem finrank_thickening_pointSheaf_ioo_two_three :
     Module.finrank ℚ (((thickening ℚ 1).obj (pointSheaf ℚ)).presheaf.obj (op (ioo 2 3))) = 0 := by
-  rw [(thickeningSectionsIso ℚ 1 _ _ (ordConnected_ioo 2 3)).toLinearEquiv.finrank_eq,
+  let F := TopologicalSheaf.ofMathlib (pointSheaf ℚ)
+  change Module.finrank ℚ (((thickening ℚ 1).obj F).presheaf.obj (op (ioo 2 3))) = 0
+  rw [(thickeningSectionsIso ℚ 1 F _ (ordConnected_ioo 2 3)).toLinearEquiv.finrank_eq,
     bandOpen_one_ioo_two_three]
   exact finrank_sections_extension_interval_eq_zero ℚ p₁_strictMono pointSegment
     (ordConnected_ioo _ _) fun h => by

@@ -33,21 +33,21 @@ attribute [local instance] HasDerivedCategory.standard Classical.propDecidable
 abbrev I01 : TopCat.{0} := TopCat.of (Set.Icc (0 : ℝ) 1)
 
 private local instance pushforwardIntervalToPointAdditive :
-    (TopCat.Sheaf.pushforward (ModuleCat.{0} ℚ) (toPt I01)).Additive :=
+    (TopologicalSheaf.pushforward (ModuleCat.{0} ℚ) (toPt I01)).Additive :=
   pushforward_additive ℚ (toPt I01)
 
 /-- The midpoint `1/2` of the unit interval. -/
 def mid : I01 := ⟨1 / 2, by norm_num, by norm_num⟩
 
 /-- The skyscraper sheaf at `1/2` with value `ℚ`. -/
-abbrev sky : I01.Sheaf (ModuleCat.{0} ℚ) := skyscraperSheaf mid (ModuleCat.of ℚ ℚ)
+abbrev sky : TopologicalSheaf (ModuleCat.{0} ℚ) I01 := skyscraperSheaf mid (ModuleCat.of ℚ ℚ)
 
 /-- The skyscraper sheaf `sky` is flasque (Mathlib). -/
 instance sky_isFlasque : TopCat.Sheaf.IsFlasque sky :=
   isFlasque_skyscraperSheaf_of_hasZeroObject mid _
 
 /-- The sequence `0 ⟶ sky ⟶ I ⟶ I / sky ⟶ 0` for the injective sheaf `I = Injective.under sky`. -/
-abbrev embSc : ShortComplex (I01.Sheaf (ModuleCat.{0} ℚ)) :=
+abbrev embSc : ShortComplex (TopologicalSheaf (ModuleCat.{0} ℚ) I01) :=
   ShortComplex.mk (Injective.ι sky) (cokernel.π (Injective.ι sky)) (cokernel.condition _)
 
 theorem embSc_shortExact : embSc.ShortExact :=
@@ -61,15 +61,17 @@ theorem surjective_cokernel_π (U : Opens I01) :
 
 /-- The cokernel `I / sky` is flasque (`isFlasque_of_shortExact`). -/
 theorem isFlasque_cokernel : TopCat.Sheaf.IsFlasque (cokernel (Injective.ι sky)) :=
-  @isFlasque_of_shortExact ℚ _ I01 embSc embSc_shortExact _ (isFlasque_of_injective ℚ _)
+  @isFlasque_of_shortExact ℚ _ I01 embSc embSc_shortExact _
+    (@isFlasque_of_injective ℚ _ I01 (Injective.under sky).toMathlib
+      (TopologicalSheaf.injectiveToMathlib (Injective.under sky)))
 
 /-- Global sections keep `embSc` short exact (`pushforward_shortExact_of_isFlasque`). -/
 theorem shortExact_pushforward_embSc :
-    (embSc.map (TopCat.Sheaf.pushforward (ModuleCat.{0} ℚ) (toPt I01))).ShortExact :=
+    (embSc.map (TopologicalSheaf.pushforward (ModuleCat.{0} ℚ) (toPt I01))).ShortExact :=
   pushforward_shortExact_of_isFlasque (toPt I01) embSc_shortExact
 
 /-- `sky` placed in degree `0`. -/
-abbrev skyPlus : CochainComplex.Plus (I01.Sheaf (ModuleCat.{0} ℚ)) := singlePlus 0 sky
+abbrev skyPlus : CochainComplex.Plus (TopologicalSheaf (ModuleCat.{0} ℚ) I01) := singlePlus 0 sky
 
 /-- Every term of `skyPlus` is flasque. -/
 instance isFlasque_skyPlus (n : ℤ) : TopCat.Sheaf.IsFlasque (skyPlus.obj.X n) := by
@@ -82,18 +84,18 @@ instance isFlasque_skyPlus (n : ℤ) : TopCat.Sheaf.IsFlasque (skyPlus.obj.X n) 
 def ι : I01 ⟶ TopCat.of ℝ := TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩
 
 private local instance pushforwardInclusionAdditive :
-    (TopCat.Sheaf.pushforward (ModuleCat.{0} ℚ) ι).Additive :=
+    (TopologicalSheaf.pushforward (ModuleCat.{0} ℚ) ι).Additive :=
   pushforward_additive ℚ ι
 
 /-- `ι_* skyPlus ⟶ Rι_* skyPlus` is an isomorphism. -/
 theorem isIso_unit_skyPlus_ι :
-    IsIso ((TopCat.Sheaf.pushforward (ModuleCat.{0} ℚ) ι).rightDerivedFunctorPlusUnit.app
+    IsIso ((TopologicalSheaf.pushforward (ModuleCat.{0} ℚ) ι).rightDerivedFunctorPlusUnit.app
       skyPlus) :=
   isIso_rightDerivedFunctorPlusUnit_app_of_isFlasque ι skyPlus
 
 /-- `Γ skyPlus ⟶ RΓ skyPlus` is an isomorphism. -/
 theorem isIso_unit_skyPlus_toPt :
-    IsIso ((TopCat.Sheaf.pushforward (ModuleCat.{0} ℚ) (toPt I01)).rightDerivedFunctorPlusUnit.app
+    IsIso ((TopologicalSheaf.pushforward (ModuleCat.{0} ℚ) (toPt I01)).rightDerivedFunctorPlusUnit.app
       skyPlus) :=
   isIso_rightDerivedFunctorPlusUnit_app_toPt_of_isFlasque skyPlus
 

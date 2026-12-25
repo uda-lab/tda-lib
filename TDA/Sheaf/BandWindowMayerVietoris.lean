@@ -61,13 +61,13 @@ variable (k : Type) [Ring k]
 
 set_option quotPrecheck false in
 local notation "Mod" => ModuleCat.{0} k
-local notation "Sh" => realLine.Sheaf Mod
+local notation "Sh" => TopologicalSheaf Mod realLine
 local notation "Γ" => derivedSections k
 local notation "ρ" => derivedSectionsRestr k
 local notation "η" => Functor.rightDerivedFunctorPlusUnit
 
-variable [HasDerivedCategory (realLine.Sheaf (ModuleCat.{0} k))]
-  [∀ r : ℝ, HasDerivedCategory ((D r).Sheaf (ModuleCat.{0} k))]
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine)]
+  [∀ r : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (D r))]
   [HasDerivedCategory (ModuleCat.{0} k)]
 
 /-- The window comparison in degree `i`, with the thickened open written as `A`. -/
@@ -78,7 +78,7 @@ def bandWindowCohomologyIso {r : ℝ} (hr : 0 ≤ r) (W : Opens realLine)
     (bandWindowSectionsIso k hr W hW ≪≫ eqToIso (congrArg Γ hA))
     (Plus.homologyFunctor Mod i)
 
-omit [∀ r : ℝ, HasDerivedCategory ((D r).Sheaf (ModuleCat.{0} k))]
+omit [∀ r : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (D r))]
   [HasDerivedCategory (ModuleCat.{0} k)] in
 private theorem exists_injectiveModel (F : Plus Sh) :
     ∃ K : CochainComplex.Plus Sh,
@@ -89,7 +89,7 @@ private theorem exists_injectiveModel (F : Plus Sh) :
   exact ⟨(InjectiveObject.ι Sh).mapCochainComplexPlus.obj L,
     fun n => (L.obj.X n).property, ⟨e⟩⟩
 
-omit [∀ r : ℝ, HasDerivedCategory ((D r).Sheaf (ModuleCat.{0} k))]
+omit [∀ r : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (D r))]
   [HasDerivedCategory (ModuleCat.{0} k)] in
 private theorem exists_lift {K M : CochainComplex.Plus Sh} (hM : ∀ i, Injective (M.obj.X i))
     (a : Plus.Q.obj K ⟶ Plus.Q.obj M) :
@@ -130,8 +130,8 @@ private def windowModelMap {r : ℝ} {K M : CochainComplex.Plus Sh}
       (H := openSections k (bandOpen r W)) (thickeningSectionsNatIso k r W hW)).inv.app K ≫
     (termSections k W).map a
 
-omit [HasDerivedCategory (realLine.Sheaf (ModuleCat.{0} k))]
-  [∀ r : ℝ, HasDerivedCategory ((D r).Sheaf (ModuleCat.{0} k))]
+omit [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine)]
+  [∀ r : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (D r))]
   [HasDerivedCategory (ModuleCat.{0} k)] in
 private theorem windowModelMap_restrict {r : ℝ} {K M : CochainComplex.Plus Sh}
     (a : (thickening k r).mapCochainComplexPlus.obj K ⟶ M)
@@ -242,11 +242,11 @@ private theorem windowBoundary_model (K : CochainComplex.Plus Sh)
   have ha : Plus.Q.map a ≫ e.hom = c := by
     rw [ha', Category.assoc, Iso.inv_hom_id, Category.comp_id]
   let (j : ℤ) : TopCat.Sheaf.IsFlasque (K.obj.X j) :=
-    haveI := hK j
-    isFlasque_of_injective k _
+    @isFlasque_of_injective k _ _ (K.obj.X j).toMathlib
+      (TopologicalSheaf.injectiveToMathlib (K.obj.X j) (h := hK j))
   let (j : ℤ) : TopCat.Sheaf.IsFlasque (M.obj.X j) :=
-    haveI := hM j
-    isFlasque_of_injective k _
+    @isFlasque_of_injective k _ _ (M.obj.X j).toMathlib
+      (TopologicalSheaf.injectiveToMathlib (M.obj.X j) (h := hM j))
   let σ := windowSequenceMap k a hU hV (bandOpen_inf (ε := ε) hU hV hN) hN
   have hbottom := (CommSq.mk (openMVδ_fac k U V M i)).flip
   have hmap := CommSq.mk
