@@ -1,7 +1,7 @@
-import TDA.Reeb
+import TDA.Reeb.InterleavingCardinality
+import TDA.Reeb.RGraphTranslation
 import TDA.Reeb.RGraphCosheafEquivalenceExamples
 import TDA.Reeb.InterleavingDistanceExamples
-import TDA.Reeb.IntervalTranslation
 
 /-!
 # Cardinality obstructions: fixtures

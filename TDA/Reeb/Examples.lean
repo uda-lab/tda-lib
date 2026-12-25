@@ -4,6 +4,7 @@ import TDA.Reeb.Complexity.SubdivisionExamples
 import TDA.Reeb.Complexity.FlagsExamples
 import TDA.Reeb.Complexity.LeavesExamples
 import TDA.Reeb.Complexity.TokensExamples
+import TDA.Reeb.Complexity.TokenEquivExamples
 import TDA.Reeb.Complexity.LeafAttachmentExamples
 import TDA.Reeb.Complexity.CutChangeExamples
 import TDA.Reeb.Complexity.MergeExamples

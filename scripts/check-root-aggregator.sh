@@ -4,6 +4,11 @@
 # options and any other command belong in the individual modules the root imports; content in
 # the root cannot be imported by a sibling module without an import cycle.
 #
+# Also fail when a module under a root's directory imports an area aggregator, other than the
+# root's `Library` entry module (<root>/Library.lean): a module imports the modules it uses.
+# An area aggregator gains a line whenever a module joins the area, and Lake would then rebuild
+# every module importing it.
+#
 # The roots are read at run time from lakefile.toml with a real TOML parser (python3 tomllib):
 # every `[[lean_lib]]` contributes its `roots` (default: its `name`), located under the package
 # and library `srcDir`. The guard therefore follows scripts/rename-project.sh without a
@@ -15,7 +20,8 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
-# Prints one `<lib><TAB><root file>` line per library root; exits non-zero on any problem.
+# Prints one `<lib><TAB><root file><TAB><root module>` line per library root; exits non-zero on
+# any problem.
 roots="$(python3 - <<'PY'
 import os, sys
 try:
@@ -40,7 +46,7 @@ for lib in libs:
     for r in roots:
         path = os.path.normpath(os.path.join(pkg_src, lib.get("srcDir", "."),
                                              *r.split("."))) + ".lean"
-        print(f"{name}\t{path}")
+        print(f"{name}\t{path}\t{r}")
 PY
 )"
 
@@ -62,14 +68,41 @@ check_aggregator() {
     echo "OK: $f is imports-only."
   fi
 }
-while IFS=$'\t' read -r lib f; do
+# check_area_imports <area root> <area module>...: no module under <area root> except
+# <area root>/Library.lean imports one of the area modules; prints `file:line: import <module>`.
+check_area_imports() {
+  local area_root="$1" offenders
+  shift
+  [ "$#" -gt 0 ] || return 0
+  offenders="$(find "$area_root" -type f -name '*.lean' ! -path "$area_root/Library.lean" -print0 \
+    | sort -z | LC_ALL=C xargs -0 -r awk -v mode=import-lines -f scripts/lean-code-scan.awk \
+    | LC_ALL=C awk -v areas="$*" '
+        BEGIN { n = split(areas, a, " "); for (i = 1; i <= n; i++) area[a[i]] = 1 }
+        match($0, /:[0-9]+:/) {
+          module = substr($0, RSTART + RLENGTH)
+          if (module in area)
+            printf "%s: import %s\n", substr($0, 1, RSTART + RLENGTH - 2), module
+        }')"
+  if [ -n "$offenders" ]; then
+    printf '%s\n' "$offenders" >&2
+    echo "ERROR: the modules above import an area aggregator of $area_root; import the modules they use instead. Only the root and $area_root/Library.lean may import an area aggregator." >&2
+    status=1
+  else
+    echo "OK: no module under $area_root/ other than Library.lean imports an area aggregator."
+  fi
+}
+while IFS=$'\t' read -r lib f root_module; do
   check_aggregator "$lib" "$f" root
   # Each immediate source area owns an imports-only sibling to its directory.
   area_root="${f%.lean}"
   if [ -d "$area_root" ]; then
+    area_modules=()
     while IFS= read -r -d '' area; do
       check_aggregator "$lib" "$area_root/$(basename "$area").lean" area
+      area_modules+=("$root_module.$(basename "$area")")
     done < <(find "$area_root" -mindepth 1 -maxdepth 1 -type d -print0 | sort -z)
+    # bash 3.2 treats the expansion of an empty array as unbound under `set -u`.
+    check_area_imports "$area_root" ${area_modules[@]+"${area_modules[@]}"}
   fi
 done <<< "$roots"
 exit "$status"

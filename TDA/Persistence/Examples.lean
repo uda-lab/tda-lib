@@ -65,6 +65,8 @@ import TDA.Persistence.Reduction.FilledTriangleReduction
 import TDA.Persistence.Reduction.HollowTriangleReduction
 import TDA.Persistence.Reduction.TriangleSublevelDiagrams
 import TDA.Persistence.Reduction.DelayedEdgeReduction
+import TDA.Persistence.Reduction.PersistencePairsExamples
+import TDA.Persistence.Reduction.ReductionDegreeComponentsExamples
 import TDA.Persistence.SimplicialExamples
 import TDA.Persistence.FiniteFilterStabilityExamples
 import TDA.Persistence.FiniteFilterStabilitySingletonExamples
@@ -393,3 +395,4 @@ import TDA.Persistence.UniverseDescentExamples
 import TDA.Persistence.InterleavingComplexity.CompletionExamples
 import TDA.Persistence.InterleavingComplexity.CornerExamples
 import TDA.Persistence.InterleavingComplexity.SlotsExamples
+import TDA.Persistence.InterleavingComplexity.StaircaseExamples

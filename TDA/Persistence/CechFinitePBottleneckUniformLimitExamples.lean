@@ -1,4 +1,5 @@
-import TDA.Persistence
+import TDA.Persistence.CechFinitePBottleneckUniformLimit
+import TDA.Persistence.FinitePBoundaryTransportLaws
 import TDA.Persistence.TriangleCechRipsExamples
 import TDA.Persistence.TotalPersistenceRipsCechExamples
 

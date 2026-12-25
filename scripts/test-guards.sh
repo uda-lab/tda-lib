@@ -375,6 +375,57 @@ rn=$((rn + 1))
 rm "$d/$root_lib/Zone.lean"
 if fenv bash "$d/scripts/check-root-aggregator.sh" >/dev/null 2>&1; then
   echo 'FAIL [root:missing-area]: missing area aggregator not rejected'; rfail=1; fi
+# A library whose directory holds modules but no area directory has no area aggregator to
+# check: the guard passes, also under bash 3.2, where expanding an empty array is an error
+# with `set -u`.
+d="$tmp/root-no-area"; rn=$((rn + 1)); fixture "$d"
+printf 'import %s.Basic\n' "$root_lib" > "$d/$root_lib.lean"
+out="$(fenv bash "$d/scripts/check-root-aggregator.sh" 2>&1)" && got=0 || got=1
+if [ "$got" -ne 0 ] || printf '%s' "$out" | grep -q 'unbound variable'; then
+  echo 'FAIL [root:no-area]: a library without area directories was rejected'; rfail=1; fi
+# Only the root and <root>/Library.lean may import an area aggregator; a module importing a
+# module inside an area passes, and any other import of an area aggregator fails with its file
+# and line, whatever its modifiers and trailing comment.
+d="$tmp/root-area-import"; rn=$((rn + 1)); fixture "$d"
+printf 'import %s.Library\nimport %s.Zone\n' "$root_lib" "$root_lib" > "$d/$root_lib.lean"
+mkdir -p "$d/$root_lib/Zone"
+printf 'import %s.Basic\n' "$root_lib" > "$d/$root_lib/Zone.lean"
+printf 'import %s.Zone\n' "$root_lib" > "$d/$root_lib/Library.lean"
+printf 'import %s.Zone.Part\n' "$root_lib" > "$d/$root_lib/Client.lean"
+printf 'import %s.Basic\n' "$root_lib" > "$d/$root_lib/Zone/Part.lean"
+if ! fenv bash "$d/scripts/check-root-aggregator.sh" >/dev/null 2>&1; then
+  echo 'FAIL [root:area-import-allowed]: root, Library or a module inside an area rejected'
+  rfail=1
+fi
+# Only the module header counts: `import` inside a command body (here a syntax quotation) is not
+# an import.
+rn=$((rn + 1))
+printf '%s\n' 'import Lean' 'syntax "c" "import" ident : term' \
+  "macro_rules | \`(c import $root_lib.Zone) => \`(0)" > "$d/$root_lib/Zone/Body.lean"
+if ! fenv bash "$d/scripts/check-root-aggregator.sh" >/dev/null 2>&1; then
+  echo 'FAIL [root:area-import-body]: an import inside a command body was reported'; rfail=1; fi
+rm "$d/$root_lib/Zone/Body.lean"
+# The line of an import is that of its own `import` keyword, also after an escaped name that
+# contains the word `import`.
+rn=$((rn + 1))
+printf 'import %s.«Zone import x»\nimport %s.Zone\n' "$root_lib" "$root_lib" \
+  > "$d/$root_lib/Zone/Escaped.lean"
+out="$(fenv bash "$d/scripts/check-root-aggregator.sh" 2>&1)" && got=0 || got=1
+if [ "$got" -ne 1 ] || [[ "$out" != *"$root_lib/Zone/Escaped.lean:2: import $root_lib.Zone"* ]]
+then
+  echo "FAIL [root:area-import-escaped-line]: want exit 1 naming line 2, got $got: $out"
+  rfail=1
+fi
+rm "$d/$root_lib/Zone/Escaped.lean"
+rn=$((rn + 1))
+printf '/- header -/\nimport %s.Basic\npublic import %s.Zone -- trailing comment\n' \
+  "$root_lib" "$root_lib" > "$d/$root_lib/Zone/Client.lean"
+out="$(fenv bash "$d/scripts/check-root-aggregator.sh" 2>&1)" && got=0 || got=1
+if [ "$got" -ne 1 ] || [[ "$out" != *"$root_lib/Zone/Client.lean:3: import $root_lib.Zone"* ]]
+then
+  echo "FAIL [root:area-import-violation]: want exit 1 naming file and line, got $got: $out"
+  rfail=1
+fi
 # Renamed project: rename the fixture with the real script; the guard must check the renamed
 # root and catch content in it, with no trace of the template name left to check.
 d="$tmp/root-renamed"; rn=$((rn + 1)); fixture "$d"

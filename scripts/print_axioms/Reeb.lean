@@ -4209,6 +4209,12 @@ import TDA
 #print axioms TDA.Reeb.Complexity.moveEq_symm_mk
 #print axioms TDA.Reeb.Complexity.moveEq_eq_push
 #print axioms TDA.Reeb.Complexity.link_iff
+#print axioms TDA.Reeb.Complexity.partsEquiv
+#print axioms TDA.Reeb.Complexity.partsEquiv_natural
+#print axioms TDA.Reeb.Complexity.partsEquiv_vertexLabel
+#print axioms TDA.Reeb.Complexity.partsEquiv_arcLabel
+#print axioms TDA.Reeb.Complexity.partsEquiv_symm_vertexLabel
+#print axioms TDA.Reeb.Complexity.partsEquiv_symm_arcLabel
 #print axioms TDA.Reeb.Complexity.activeBit_iff
 #print axioms TDA.Reeb.Complexity.activeBit_roundCell_iff
 #print axioms TDA.Reeb.Complexity.reachTable_zero

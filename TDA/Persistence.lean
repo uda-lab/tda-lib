@@ -211,6 +211,8 @@ import TDA.Persistence.Reduction.SimplicialAdapterBarcode
 import TDA.Persistence.Reduction.SimplicialAdapterOrderFree
 import TDA.Persistence.Reduction.SimplicialAdapterOrderFreeCrossUniverse
 import TDA.Persistence.Reduction.SimplicialAdapterTemplate
+import TDA.Persistence.Reduction.PersistencePairs
+import TDA.Persistence.Reduction.ReductionDegreeComponents
 import TDA.Persistence.Simplicial
 import TDA.Persistence.SublevelDiagram
 import TDA.Persistence.SublevelDiagramOrderFree
@@ -655,3 +657,4 @@ import TDA.Persistence.UniverseDescentStability
 import TDA.Persistence.InterleavingComplexity.Completion
 import TDA.Persistence.InterleavingComplexity.Corner
 import TDA.Persistence.InterleavingComplexity.Slots
+import TDA.Persistence.InterleavingComplexity.Staircase

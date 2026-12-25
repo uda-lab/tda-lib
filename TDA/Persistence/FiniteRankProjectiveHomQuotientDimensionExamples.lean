@@ -1,5 +1,8 @@
 import TDA.Persistence.FiniteRankProjectiveHomQuotientDimension
 import TDA.Persistence.TwoInjectiveHomDimensionExamples
+-- Supplies the `CategoryTheory.ReflQuiver.toQuiver` instance path to the types of the private
+-- `rationalHookMap` and `rationalHookMap_nonzero`.
+import Mathlib.Combinatorics.Quiver.ReflQuiver
 
 /-!
 # Examples for actual Hom-cokernel dimensions

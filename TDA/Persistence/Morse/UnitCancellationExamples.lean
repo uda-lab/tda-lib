@@ -1,4 +1,5 @@
-import TDA.Persistence
+import Mathlib.Algebra.Order.Ring.Star
+import TDA.Persistence.Morse.UnitCancellation
 
 /-!
 # Fixtures for one equal-grade unit cancellation
