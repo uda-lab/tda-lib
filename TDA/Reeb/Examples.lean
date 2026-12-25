@@ -3,6 +3,8 @@ import TDA.Reeb.Complexity.LayersExamples
 import TDA.Reeb.Complexity.SubdivisionExamples
 import TDA.Reeb.Complexity.FlagsExamples
 import TDA.Reeb.Complexity.LeavesExamples
+import TDA.Reeb.Complexity.TokensExamples
+import TDA.Reeb.Complexity.TokenEquivExamples
 import TDA.Reeb.Complexity.LeafAttachmentExamples
 import TDA.Reeb.Complexity.CutChangeExamples
 import TDA.Reeb.Complexity.MergeExamples
@@ -78,4 +80,7 @@ import TDA.Reeb.HeightMapPairFromGeometricInterleavingComponentExamples
 import TDA.Reeb.FiniteReebComponentFollowerExamples
 import TDA.Reeb.ConstructibleHeightExamples
 import TDA.Reeb.Complexity.CellsExamples
+import TDA.Reeb.Complexity.ReachExamples
+import TDA.Reeb.Complexity.ReachParallelExamples
+import TDA.Reeb.Complexity.ReachPathExamples
 import TDA.Reeb.Complexity.WireExamples

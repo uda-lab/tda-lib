@@ -99,7 +99,7 @@ private theorem bandComp_assoc_inv {a b c : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (
     bandComp k ha (add_nonneg hb hc)
   let rhs := Functor.isoWhiskerLeft (T k c) (bandComp k ha hb) ≪≫
     bandComp k (add_nonneg ha hb) hc
-  let transport := eqToIso (congrArg (T k) (add_assoc a b c).symm)
+  let transport := congrIsoOfEq (T k) (add_assoc a b c).symm
   let reassociate := (Functor.associator (T k c) (T k b) (T k a)).symm
   have he : rhs = reassociate ≪≫ lhs ≪≫ transport := by
     apply Iso.ext
@@ -109,7 +109,7 @@ private theorem bandComp_assoc_inv {a b c : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (
     simp only [TCompOfEq_hom] at h
     simp only [lhs, rhs, transport, reassociate, Iso.trans_hom, Iso.symm_hom,
       Functor.isoWhiskerLeft_hom, Functor.isoWhiskerRight_hom, bandComp, TCompOfEq_hom,
-      eqToIso.hom, Category.assoc, eqToHom_trans]
+      congrIsoOfEq_hom, Category.assoc, eqToHom_trans]
     refine NatTrans.ext (funext fun M => ?_)
     have hm := NatTrans.congr_app h M
     simpa only [NatTrans.comp_app, Functor.associator_hom_app, Functor.associator_inv_app,
@@ -119,19 +119,19 @@ private theorem bandComp_assoc_inv {a b c : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (
   simpa only [lhs, rhs, transport, reassociate, Iso.trans_inv, Iso.symm_inv,
     Functor.isoWhiskerLeft_inv, Functor.isoWhiskerRight_inv, NatTrans.comp_app,
     Functor.whiskerLeft_app, Functor.whiskerRight_app, Functor.associator_hom_app,
-    eqToIso.inv, Category.assoc, Category.comp_id] using hi
+    congrIsoOfEq_inv, Category.assoc, Category.comp_id] using hi
 
 private theorem bandComp_zero_left_inv {b : ℝ} (hb : 0 ≤ b) (F : D⁺[k]) :
     (restr k (zero_add b).le).app F ≫ (bandComp k (le_refl (0 : ℝ)) hb).inv.app F =
       (T0Iso k).inv.app ((T k b).obj F) := by
-  have e : bandComp k (le_refl (0 : ℝ)) hb ≪≫ eqToIso (congrArg (T k) (zero_add b)) =
+  have e : bandComp k (le_refl (0 : ℝ)) hb ≪≫ congrIsoOfEq (T k) (zero_add b) =
       Functor.isoWhiskerLeft (T k b) (T0Iso k) ≪≫ Functor.rightUnitor (T k b) := by
     apply Iso.ext
-    simpa only [bandComp, Iso.trans_hom, eqToIso.hom, TCompOfEq_hom,
+    simpa only [bandComp, Iso.trans_hom, congrIsoOfEq_hom, TCompOfEq_hom,
       Category.assoc, eqToHom_trans, Functor.isoWhiskerLeft_hom] using
       TCompOfEq_zero_right_hom k hb
   rw [restr_eqToHom_of_eq k (zero_add b).symm]
-  simpa only [Iso.trans_inv, eqToIso.inv,
+  simpa only [Iso.trans_inv, congrIsoOfEq_inv,
     NatTrans.comp_app, Functor.isoWhiskerLeft_inv, Functor.whiskerLeft_app,
     Functor.rightUnitor_inv_app, Category.id_comp] using
     NatTrans.congr_app (congrArg Iso.inv e) F
@@ -139,14 +139,14 @@ private theorem bandComp_zero_left_inv {b : ℝ} (hb : 0 ≤ b) (F : D⁺[k]) :
 private theorem bandComp_zero_right_inv {a : ℝ} (ha : 0 ≤ a) (F : D⁺[k]) :
     (restr k (add_zero a).le).app F ≫ (bandComp k ha (le_refl (0 : ℝ))).inv.app F =
       (T k a).map ((T0Iso k).inv.app F) := by
-  have e : bandComp k ha (le_refl (0 : ℝ)) ≪≫ eqToIso (congrArg (T k) (add_zero a)) =
+  have e : bandComp k ha (le_refl (0 : ℝ)) ≪≫ congrIsoOfEq (T k) (add_zero a) =
       Functor.isoWhiskerRight (T0Iso k) (T k a) ≪≫ Functor.leftUnitor (T k a) := by
     apply Iso.ext
-    simpa only [bandComp, Iso.trans_hom, eqToIso.hom, TCompOfEq_hom,
+    simpa only [bandComp, Iso.trans_hom, congrIsoOfEq_hom, TCompOfEq_hom,
       Category.assoc, eqToHom_trans, Functor.isoWhiskerRight_hom] using
       TCompOfEq_zero_left_hom k ha
   rw [restr_eqToHom_of_eq k (add_zero a).symm]
-  simpa only [Iso.trans_inv, eqToIso.inv,
+  simpa only [Iso.trans_inv, congrIsoOfEq_inv,
     NatTrans.comp_app, Functor.isoWhiskerRight_inv, Functor.whiskerRight_app,
     Functor.leftUnitor_inv_app, Category.id_comp] using
     NatTrans.congr_app (congrArg Iso.inv e) F

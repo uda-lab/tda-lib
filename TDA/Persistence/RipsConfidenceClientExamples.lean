@@ -1,5 +1,4 @@
-import TDA.Persistence
-import Mathlib.Analysis.InnerProductSpace.PiL2
+import TDA.Persistence.RipsSamplingConfidence
 import Mathlib.Analysis.Normed.Lp.MeasurableSpace
 
 /-!

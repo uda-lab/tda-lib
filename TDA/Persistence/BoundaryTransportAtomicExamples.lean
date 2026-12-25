@@ -1,4 +1,6 @@
-import TDA.Persistence
+import TDA.Persistence.BoundaryTransportApproximation
+import TDA.Persistence.BoundaryTransportMetric
+import TDA.Persistence.WeightedBoundaryTransportStability
 
 /-!
 # Atomic boundary transport consumers

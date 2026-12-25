@@ -3514,3 +3514,11 @@ import TDA
 #print axioms TDA.Sheaf.RationalPLPipeline.distance_axes
 #print axioms TDA.Sheaf.RationalPLPipeline.distance_clouds
 #print axioms TDA.Sheaf.RationalPLPipeline.distance_repeat
+
+#print axioms TDA.Sheaf.congrIsoOfEq
+#print axioms TDA.Sheaf.congrIsoOfEq_refl
+#print axioms TDA.Sheaf.congrIsoOfEq_hom
+#print axioms TDA.Sheaf.congrIsoOfEq_inv
+#print axioms TDA.Sheaf.congrIsoOfEq₂
+#print axioms TDA.Sheaf.congrIsoOfEq₂_hom
+#print axioms TDA.Sheaf.pullbackPlusCongrIso

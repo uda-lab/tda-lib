@@ -160,7 +160,7 @@ private theorem isLE_directImage_of_face_range {X : TopCat.{0}}
     let j : X ≅ Y := TopCat.isoOfHomeo (he.toHomeomorph.trans (Homeomorph.setCongr hr))
     have hcomp : e ≫ realizationHeight K h = j.hom ≫ closedFaceHeight K A h :=
       TopCat.ext fun _ => rfl
-    let I := (eqToIso (congrArg (pushforwardPlus k) hcomp)).app (constantCoefficients k X) ≪≫
+    let I := (congrIsoOfEq (pushforwardPlus k) hcomp).app (constantCoefficients k X) ≪≫
       directImageConstantCompIso k j.hom (closedFaceHeight K A h) ≪≫
       directImageConstantClosedFaceIso k hA h
     exact Plus.TStructure.t.isLE_of_iso I.symm 0

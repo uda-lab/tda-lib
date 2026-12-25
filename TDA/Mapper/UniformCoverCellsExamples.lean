@@ -1,4 +1,4 @@
-import TDA.Mapper
+import TDA.Mapper.UniformCoverCells
 import TDA.Mapper.UniformCoverExamples
 
 /-!

@@ -1,4 +1,5 @@
-import TDA.Sheaf
+import TDA.Sheaf.BandConvolutionWitness
+import TDA.Sheaf.PLDirectImageBounded
 
 /-!
 # Fixtures for real PL direct images

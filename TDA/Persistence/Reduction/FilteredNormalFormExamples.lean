@@ -1,4 +1,7 @@
-import TDA.Persistence
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.NumberTheory.NumberField.Basic
+import Mathlib.RingTheory.Flat.TorsionFree
+import TDA.Persistence.Reduction.FilteredNormalForm.OriginalHomology
 
 /-! Small boundary matrices exercising the filtered normal-form contract. -/
 

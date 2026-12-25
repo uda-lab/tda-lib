@@ -33,6 +33,7 @@ import TDA.Persistence.MatchingInterleavingDistanceExamples
 import TDA.Persistence.DiagramExamples
 import TDA.Persistence.DiagramBottleneckExamples
 import TDA.Persistence.DiagramBottleneckLawsExamples
+import TDA.Persistence.DiagramBottleneckIsolatedExamples
 import TDA.Persistence.DiagramCalculusExamples
 import TDA.Persistence.SublevelLossDerivativeExamples
 import TDA.Persistence.DiagramLawsExamples
@@ -64,6 +65,9 @@ import TDA.Persistence.Reduction.FilledTriangleReduction
 import TDA.Persistence.Reduction.HollowTriangleReduction
 import TDA.Persistence.Reduction.TriangleSublevelDiagrams
 import TDA.Persistence.Reduction.DelayedEdgeReduction
+import TDA.Persistence.Reduction.PersistencePairsExamples
+import TDA.Persistence.Reduction.ReductionDegreeComponentsExamples
+import TDA.Persistence.Reduction.SimplicialReductionBasisExamples
 import TDA.Persistence.SimplicialExamples
 import TDA.Persistence.FiniteFilterStabilityExamples
 import TDA.Persistence.FiniteFilterStabilitySingletonExamples
@@ -388,6 +392,11 @@ import TDA.Persistence.SublevelDiagramOrderFreeTypeOneHollowExamples
 import TDA.Persistence.SublevelDiagramOrderFreeExamples
 import TDA.Persistence.Morse.Optimal.CountExamples
 import TDA.Persistence.Morse.Optimal.SpokesExamples
+import TDA.Persistence.Morse.Optimal.PortGraphExamples
+import TDA.Persistence.Morse.Optimal.PropagationExamples
 import TDA.Persistence.UniverseDescentExamples
 import TDA.Persistence.InterleavingComplexity.CompletionExamples
 import TDA.Persistence.InterleavingComplexity.CornerExamples
+import TDA.Persistence.InterleavingComplexity.SlotsExamples
+import TDA.Persistence.InterleavingComplexity.StaircaseExamples
+import TDA.Persistence.InterleavingComplexity.CompressExamples

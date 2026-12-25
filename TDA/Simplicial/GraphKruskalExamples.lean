@@ -1,4 +1,4 @@
-import TDA.Simplicial
+import TDA.Simplicial.GraphKruskalMST
 
 set_option autoImplicit false
 

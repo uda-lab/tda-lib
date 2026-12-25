@@ -1,7 +1,7 @@
-import TDA.Persistence
-import Mathlib.LinearAlgebra.Prod
-import Mathlib.Data.Rat.Defs
-import Mathlib.Data.ZMod.Basic
+import Mathlib.Combinatorics.Quiver.ReflQuiver
+import Mathlib.RingTheory.Flat.FaithfullyFlat.Algebra
+import Mathlib.RingTheory.Flat.TorsionFree
+import TDA.Persistence.FiniteDecomposition
 
 universe u
 namespace TDA.Persistence

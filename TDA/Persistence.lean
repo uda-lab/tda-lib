@@ -154,6 +154,7 @@ import TDA.Persistence.PersistenceImage
 import TDA.Persistence.PersistenceImageMatching
 import TDA.Persistence.PersistenceImageDiagram
 import TDA.Persistence.DiagramBottleneckLaws
+import TDA.Persistence.DiagramBottleneckIsolated
 import TDA.Persistence.DiagramBottleneckTopology
 import TDA.Persistence.RipsSamplingMeasure
 import TDA.Persistence.CechSamplingMeasure
@@ -210,6 +211,9 @@ import TDA.Persistence.Reduction.SimplicialAdapterBarcode
 import TDA.Persistence.Reduction.SimplicialAdapterOrderFree
 import TDA.Persistence.Reduction.SimplicialAdapterOrderFreeCrossUniverse
 import TDA.Persistence.Reduction.SimplicialAdapterTemplate
+import TDA.Persistence.Reduction.PersistencePairs
+import TDA.Persistence.Reduction.ReductionDegreeComponents
+import TDA.Persistence.Reduction.SimplicialReductionBasis
 import TDA.Persistence.Simplicial
 import TDA.Persistence.SublevelDiagram
 import TDA.Persistence.SublevelDiagramOrderFree
@@ -647,9 +651,14 @@ import TDA.Persistence.SublevelDiagramLinearOrder
 import TDA.Persistence.LogScaleDiagramOrderFree
 import TDA.Persistence.Morse.Optimal.Count
 import TDA.Persistence.Morse.Optimal.Spokes
+import TDA.Persistence.Morse.Optimal.PortGraph
+import TDA.Persistence.Morse.Optimal.Propagation
 import TDA.Persistence.UniverseDescent
 import TDA.Persistence.UniverseDescentInterleaving
 import TDA.Persistence.UniverseDescentBarcode
 import TDA.Persistence.UniverseDescentStability
 import TDA.Persistence.InterleavingComplexity.Completion
 import TDA.Persistence.InterleavingComplexity.Corner
+import TDA.Persistence.InterleavingComplexity.Slots
+import TDA.Persistence.InterleavingComplexity.Staircase
+import TDA.Persistence.InterleavingComplexity.Compress

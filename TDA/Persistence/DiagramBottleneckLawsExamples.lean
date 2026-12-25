@@ -1,4 +1,5 @@
-import TDA.Persistence
+import Mathlib.Data.ZMod.Defs
+import TDA.Persistence.DiagramBottleneckLaws
 
 namespace TDA.Persistence
 

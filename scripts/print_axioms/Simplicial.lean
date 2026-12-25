@@ -924,3 +924,136 @@ import TDA
 #print axioms TDA.Simplicial.InternalSubdivisionFixtures.deep_edges
 #print axioms TDA.Simplicial.InternalSubdivisionFixtures.deep_triangles
 #print axioms TDA.Simplicial.InternalSubdivisionFixtures.deep_intermediate
+
+-- Edge and triangle labels of the port complex and its face counts by dimension.
+#print axioms TDA.Simplicial.Patch.edge_injective
+#print axioms TDA.Simplicial.Patch.tri_injective
+#print axioms TDA.Simplicial.Patch.edgeEquiv_val
+#print axioms TDA.Simplicial.Patch.triEquiv_val
+#print axioms TDA.Simplicial.Patch.card_face_zero
+#print axioms TDA.Simplicial.Patch.card_face_one
+#print axioms TDA.Simplicial.Patch.card_face_two
+#print axioms TDA.Simplicial.Patch.faces_card
+#print axioms TDA.Simplicial.Patch.edge_card
+#print axioms TDA.Simplicial.Patch.edge_mem
+
+-- Vertex rings of the port complex.
+#print axioms TDA.Simplicial.Patch.gapRing_injective
+#print axioms TDA.Simplicial.Patch.collarRing_injective
+#print axioms TDA.Simplicial.Patch.rowRing_injective
+#print axioms TDA.Simplicial.Patch.gapRing_disjoint_collarRing
+#print axioms TDA.Simplicial.Patch.collarRing_disjoint_rowRing
+#print axioms TDA.Simplicial.Patch.gapRing_ne_collarRing
+#print axioms TDA.Simplicial.Patch.gapRing_ne_rowRing
+#print axioms TDA.Simplicial.Patch.collarRing_ne_rowRing
+#print axioms TDA.Simplicial.Patch.cycNext_ne_self
+
+-- Edge stars and column connectivity of the port complex.
+#print axioms TDA.Simplicial.Patch.edge_row
+#print axioms TDA.Simplicial.Patch.rowEdge_eq_pair
+#print axioms TDA.Simplicial.Patch.stripEdge_inner_eq_rowEdge
+#print axioms TDA.Simplicial.Patch.tri_portFace
+#print axioms TDA.Simplicial.Patch.row_incident_iff
+#print axioms TDA.Simplicial.Patch.rowStarEquiv_val
+#print axioms TDA.Simplicial.Patch.pad_incident_iff
+#print axioms TDA.Simplicial.Patch.privateStar_incident_iff
+#print axioms TDA.Simplicial.Patch.private_incident_iff
+#print axioms TDA.Simplicial.Patch.connected
+
+-- Unit-edge lift and the boundary identities for each collar.
+#print axioms TDA.Simplicial.boundaryMatrix_binary
+#print axioms TDA.Simplicial.boundary_apply_binary
+#print axioms TDA.Simplicial.Localization.boundary_diagonal
+#print axioms TDA.Simplicial.Localization.boundary_radial
+#print axioms TDA.Simplicial.Localization.boundary_ring_of_lt
+#print axioms TDA.Simplicial.Localization.boundary_ring_last
+#print axioms TDA.Simplicial.Localization.boundary_spoke
+#print axioms TDA.Simplicial.Localization.perimSegment_val
+#print axioms TDA.Simplicial.Localization.existsUnique_perimSegment_eq
+#print axioms TDA.Simplicial.Localization.perimSegment_ne_segment
+#print axioms TDA.Simplicial.Localization.boundary_segment
+#print axioms TDA.Simplicial.Localization.card_segment_cofaces
+#print axioms TDA.Simplicial.Localization.liftChain_segment
+#print axioms TDA.Simplicial.Localization.liftChain_private
+#print axioms TDA.Simplicial.Localization.boundary_liftChain_oldVertex
+#print axioms TDA.Simplicial.Localization.boundary_liftChain_of_ne
+#print axioms TDA.Simplicial.Localization.oldVertex_not_mem_edge
+#print axioms TDA.Simplicial.Localization.sum_liftChain_unused
+#print axioms TDA.Simplicial.Localization.liftCycle_val
+#print axioms TDA.Simplicial.Localization.liftFaces_apply
+#print axioms TDA.Simplicial.Localization.lift_cost
+#print axioms TDA.Simplicial.Localization.lift_boundary
+#print axioms TDA.Simplicial.Localization.lift_add_boundary_segment
+#print axioms TDA.Simplicial.Localization.lift_add_boundary_diagonal
+#print axioms TDA.Simplicial.Localization.lift_add_boundary_radial
+#print axioms TDA.Simplicial.Localization.lift_add_boundary_ring_of_lt
+#print axioms TDA.Simplicial.Localization.lift_add_boundary_ring_last
+#print axioms TDA.Simplicial.Localization.lift_add_boundary_spoke
+#print axioms TDA.Simplicial.Localization.lift_attainable
+#print axioms TDA.Simplicial.InternalLiftFixtures.fan_perimeter
+#print axioms TDA.Simplicial.InternalLiftFixtures.fan_segment_orders
+#print axioms TDA.Simplicial.InternalLiftFixtures.fan_multiplicity
+#print axioms TDA.Simplicial.InternalLiftFixtures.fan_two_cancel
+#print axioms TDA.Simplicial.InternalLiftFixtures.fan_three_odd
+#print axioms TDA.Simplicial.InternalLiftFixtures.fan_outer_wraparound
+#print axioms TDA.Simplicial.InternalLiftFixtures.fan_cap_values
+#print axioms TDA.Simplicial.InternalLiftFixtures.fan_cap_cost
+#print axioms TDA.Simplicial.InternalLiftFixtures.fan_standalone
+#print axioms TDA.Simplicial.InternalLiftFixtures.fan_lift_cost
+#print axioms TDA.Simplicial.InternalLiftFixtures.empty_lift_cost
+#print axioms TDA.Simplicial.InternalLiftFixtures.unused_vertex
+#print axioms TDA.Simplicial.Localization.round_cost
+#print axioms TDA.Simplicial.Localization.collar_iff
+
+-- Integral edge costs transfer residual weight to row cycles.
+#print axioms TDA.Simplicial.Localization.reference_val
+#print axioms TDA.Simplicial.Localization.reference_cost
+#print axioms TDA.Simplicial.Localization.weights_bounds
+#print axioms TDA.Simplicial.Localization.weighted_iff
+#print axioms TDA.Simplicial.InternalWeightedLocalizationFixtures.noColumns_thresholds
+#print axioms TDA.Simplicial.InternalWeightedLocalizationFixtures.oneIncidence_thresholds
+#print axioms TDA.Simplicial.InternalWeightedLocalizationFixtures.repeatedIncidence_thresholds
+#print axioms TDA.Simplicial.InternalWeightedLocalizationFixtures.emptyColumn_thresholds
+#print axioms TDA.Simplicial.InternalWeightedLocalizationFixtures.zeroDimension_residual
+#print axioms TDA.Simplicial.InternalWeightedLocalizationFixtures.zeroDimension_pad_filling_cost
+
+-- Exact support-threshold transfer and multiplicative gaps.
+#print axioms TDA.Simplicial.Localization.unit_iff
+#print axioms TDA.Simplicial.Localization.threshold_iff
+#print axioms TDA.Simplicial.Localization.gap_iff
+#print axioms TDA.Simplicial.Localization.mesh_faces_card_le
+#print axioms TDA.Simplicial.InternalTransferExamples.cyclic_successor_wraps
+#print axioms TDA.Simplicial.InternalTransferExamples.empty_system_unit_zero
+#print axioms TDA.Simplicial.InternalTransferExamples.one_occurrence_zero_class
+#print axioms TDA.Simplicial.InternalTransferExamples.unsupported_row_unit_minimum
+#print axioms TDA.Simplicial.InternalTransferExamples.repeated_occurrences_unit_minimum
+#print axioms TDA.Simplicial.InternalTransferExamples.equal_factor_endpoints
+#print axioms TDA.Simplicial.InternalTransferExamples.three_to_two_equality
+#print axioms TDA.Simplicial.InternalTransferExamples.unsupported_mesh_faces_bound
+
+-- Binary boundary coordinates on patch labels.
+#print axioms TDA.Simplicial.Patch.incidentDecidable
+#print axioms TDA.Simplicial.Patch.fillLinear_apply
+#print axioms TDA.Simplicial.Patch.fill_injective
+#print axioms TDA.Simplicial.Patch.loop_injective
+#print axioms TDA.Simplicial.Patch.boundaryMatrix_entry_eq_incident
+#print axioms TDA.Simplicial.Patch.boundaryMatrix_mulVec_eq_delta
+#print axioms TDA.Simplicial.Patch.boundary_fill
+#print axioms TDA.Simplicial.Patch.supported_iff
+
+-- Second homology and matrix rank of the port complex.
+#print axioms TDA.Simplicial.Patch.kernelHomology
+#print axioms TDA.Simplicial.Patch.beta2
+#print axioms TDA.Simplicial.Patch.rank_add_beta2
+#print axioms TDA.Simplicial.Patch.recover_rank
+
+-- Explicit simplex stream for sparse port inputs.
+#print axioms TDA.Simplicial.Patch.emitColumnPorts_nil
+#print axioms TDA.Simplicial.Patch.emitColumnPorts_cons
+#print axioms TDA.Simplicial.Patch.emitColumns_nil
+#print axioms TDA.Simplicial.Patch.emitColumns_cons
+#print axioms TDA.Simplicial.Patch.emit_eq
+#print axioms TDA.Simplicial.Patch.emit_ids
+#print axioms TDA.Simplicial.Patch.decoded_nodup
+#print axioms TDA.Simplicial.Patch.decoded_faces
+#print axioms TDA.Simplicial.Patch.emit_length

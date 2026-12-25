@@ -1,4 +1,7 @@
-import TDA.Persistence
+import Mathlib.Analysis.Normed.Field.Basic
+import Mathlib.Data.ZMod.Defs
+import Mathlib.Tactic.NormNum.BigOperators
+import TDA.Persistence.AdditiveFeatures
 import Mathlib.Algebra.BigOperators.Fin
 
 /-! A nonzero scalar feature tests matched, unmatched, repeated and empty inputs. -/

@@ -1,4 +1,4 @@
-import TDA.Reeb
+import TDA.Reeb.ThickeningConstructible
 import TDA.Reeb.GeometricInterleavingExamples
 
 /-!

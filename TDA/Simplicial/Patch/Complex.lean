@@ -113,7 +113,8 @@ theorem mem_complex (P : Ports r c) (s : Finset (Fin (size P))) :
     · exact ⟨hne, Or.inl ⟨i, t, h⟩⟩
     · exact ⟨hne, Or.inr ⟨z, h⟩⟩
 
-private theorem cycNext_ne_self {n : ℕ} (g : Fin (n + 3)) : cycNext g ≠ g := by
+/-- The cyclic successor is not a fixed point on any `Fin (n + 3)`. -/
+theorem cycNext_ne_self {n : ℕ} (g : Fin (n + 3)) : cycNext g ≠ g := by
   intro h
   have hv := congrArg Fin.val h
   change (finRotate (n + 2).succ g).val = g.val at hv
@@ -123,30 +124,35 @@ private theorem cycNext_ne_self {n : ℕ} (g : Fin (n + 3)) : cycNext g ≠ g :=
     simp at hv
   · omega
 
-private theorem gapRing_injective (P : Ports r c) (j : Fin c) (s : Occ P j) :
+/-- The three vertices of the gap ring of a port are distinct. -/
+theorem gapRing_injective (P : Ports r c) (j : Fin c) (s : Occ P j) :
     Function.Injective (gapRing P j s) := by
   have hne := cycNext_ne_self (Fin.castAdd 3 s)
   intro x y hxy
   fin_cases x <;> fin_cases y <;>
     simp [gapRing, topPole, rimVertex, hne, hne.symm] at hxy ⊢
 
-private theorem collarRing_injective (P : Ports r c) (j : Fin c) (s : Occ P j) :
+/-- The three vertices of the private triple of a port are distinct. -/
+theorem collarRing_injective (P : Ports r c) (j : Fin c) (s : Occ P j) :
     Function.Injective (collarRing P j s) := by
   intro x y hxy
   simpa [collarRing] using hxy
 
-private theorem rowRing_injective (P : Ports r c) (i : Fin r) :
+/-- The three vertices of a row are distinct. -/
+theorem rowRing_injective (P : Ports r c) (i : Fin r) :
     Function.Injective (rowRing P i) := by
   intro x y hxy
   simpa [rowRing] using hxy
 
-private theorem gapRing_disjoint_collarRing (P : Ports r c) (j : Fin c) (s : Occ P j) :
+/-- The gap ring and the private triple of a port share no vertex. -/
+theorem gapRing_disjoint_collarRing (P : Ports r c) (j : Fin c) (s : Occ P j) :
     Disjoint (Set.range (gapRing P j s)) (Set.range (collarRing P j s)) := by
   rw [Set.disjoint_left]
   rintro _ ⟨x, rfl⟩ ⟨y, hy⟩
   fin_cases x <;> simp [gapRing, collarRing, topPole, rimVertex] at hy
 
-private theorem collarRing_disjoint_rowRing (P : Ports r c) (j : Fin c) (s : Occ P j)
+/-- The private triple of a port shares no vertex with the ring of any row. -/
+theorem collarRing_disjoint_rowRing (P : Ports r c) (j : Fin c) (s : Occ P j)
     (i : Fin r) : Disjoint (Set.range (collarRing P j s)) (Set.range (rowRing P i)) := by
   rw [Set.disjoint_left]
   rintro _ ⟨x, rfl⟩ ⟨y, hy⟩
