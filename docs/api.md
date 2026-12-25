@@ -1762,6 +1762,31 @@ filling cost `3`. The corresponding fixture theorems are `noColumns_thresholds`,
 `zeroDimension_residual` and `zeroDimension_pad_filling_cost` in
 `TDA.Simplicial.InternalWeightedLocalizationFixtures`.
 
+### Exact support-threshold transfer
+
+`TDA.Simplicial.Localization.Transfer` builds `plan P` with base
+`Patch.complex P`, edge costs `weights P` and depth `3*r+1`. `unitLE P b k` records
+attainability of the lifted reference cycle on the unit-weight mesh at threshold `k`.
+`unit_iff` proves the exact characterization
+`unitLE P b k ↔ ∃ x, 3 * wt (b + Patch.mat P *ᵥ x) ≤ k`, including thresholds at and
+above the collar depth. `threshold_iff` transfers thresholds `3*k` to `residualLE P b k`.
+For positive `d`, `gap_iff` transfers the multiplicative inequality
+`∃ t, unitLE P b t ∧ d*t ≤ a*(3*k)` exactly to
+`∃ x, d*wt (b + Patch.mat P *ᵥ x) ≤ a*k`. `mesh_faces_card_le` bounds the number of
+stored faces by `2500 * (r+c+Patch.mass P+1)^3`, including empty and pad-only cases.
+`TDA.Simplicial.InternalTransferExamples.cyclic_successor_wraps` checks cyclic wraparound.
+`TDA.Simplicial.InternalTransferExamples.empty_system_unit_zero` and
+`TDA.Simplicial.InternalTransferExamples.one_occurrence_zero_class` check the empty system and
+a cancellable single occurrence.
+`TDA.Simplicial.InternalTransferExamples.unsupported_row_unit_minimum` and
+`TDA.Simplicial.InternalTransferExamples.repeated_occurrences_unit_minimum` check the
+unsupported and repeated rows at thresholds `2` and `3`.
+`TDA.Simplicial.InternalTransferExamples.equal_factor_endpoints` checks the `a=d=1` endpoints;
+`TDA.Simplicial.InternalTransferExamples.three_to_two_equality` checks equality for three
+unsupported rows; and
+`TDA.Simplicial.InternalTransferExamples.unsupported_mesh_faces_bound` checks the mesh face
+bound, including the pad.
+
 ### Finite graph complexes and edge-weight filtrations
 
 For a finite simple graph `G` on a linearly ordered vertex type,
@@ -4181,6 +4206,31 @@ these matrices as a reduction of the same boundary. `IsColumnReduction.degreeRes
 and `IsColumnReduction.degreeRestricted_isEssential_iff` preserve every pivot option and
 essential index. A degree-`p + 1` column restricts to the degree-`p` reduced component and the
 degree-`p + 1` change component. A degree-zero reduced column of the restricted matrix is zero.
+
+`TDA.Persistence.Reduction.SimplicialReductionBasis` gives bases of actual simplicial homology
+over a field from a supplied column reduction. In degree `p`, `AliveFaceIndex` labels a prefix
+of length `t` by pairs with `birth index < t ≤ death index` and by essential faces with
+`birth index < t`. The full prefix and every larger prefix have only the essential labels.
+At a closed grade cut `a`, the prefix of length `e.sublevelCount a` includes the whole tied
+block. The endpoints there are `birth grade ≤ a < death grade` for pairs and
+`birth grade ≤ a` for essential faces.
+
+`reductionCycleVector` uses the degree components of the supplied reduction. A pair uses the
+degree-`p` component of its reduced death column with its original signed pivot coefficient.
+An essential face uses the degree-`p` component of its change column.
+`prefixReductionCycle` reads the corresponding simplicial cycle, and
+`prefixReductionCycle_coordinates` recovers its all-face coordinates. `prefixReductionClass`
+takes the homology class of that cycle. `sublevelReductionClass` carries the prefix class to
+the equal closed grade sublevel.
+
+`exists_prefixHomologyBasis_of_isColumnReduction` and
+`exists_sublevelHomologyBasis_of_isColumnReduction` give bases with exactly these class
+families as their basis functions. `finrank_prefixHomology_of_isColumnReduction` and
+`finrank_sublevelHomology_of_isColumnReduction` compute the corresponding dimensions as
+the cardinalities of the label types. For the library reduction over `ZMod 2`, the
+classes agree with the computed `FiniteInput.sublevelBasis` after matching the record
+births with the face labels. The filled-triangle examples check that comparison in
+degrees zero and one.
 
 `TDA.Persistence.Reduction.facePivotBarcode` and `facePrefixModule` take a linear order on the
 vertex type (the face boundary matrix has the signs of the ordered chain complex), a field in
