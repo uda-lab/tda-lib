@@ -245,7 +245,8 @@ theorem persistencePairDiagram_points_eq_finitePart_dgm
   congrArg (Multiset.map fun q : α × α => (q.1, (q.2 : WithTop α)))
     (increasingPairValues_eq_finitePart k e p)
 
-/-- A finite point of the sublevel diagram is realized by a simplex pair at its two grades. -/
+/-- A pair `(a, z)` is a finite point of the sublevel diagram exactly when `a < z` and some
+simplex pair has birth grade `a` and death grade `z`. -/
 theorem mem_finitePart_dgm_iff_exists_isPersistencePair
     (e : CompatibleOrder f) (p : ℕ) (a z : α) :
     (a, z) ∈ finitePart (dgm k f p).points ↔
@@ -270,7 +271,6 @@ private theorem finiteRestriction_cost_le {I J E F : Type*}
     (M : OccurrenceMatching I J E F) (x : I → ℝ × ℝ) (y : J → ℝ × ℝ)
     (b : E → ℝ) (c : F → ℝ) :
     M.finiteRestriction.cost x y PEmpty.elim PEmpty.elim ≤ M.cost x y b c := by
-  classical
   unfold OccurrenceMatching.cost
   simp only [OccurrenceMatching.finiteRestriction, Finset.univ_eq_empty, Finset.sup_empty,
     sup_bot_eq]
@@ -280,7 +280,6 @@ private theorem bottleneck_finite_le (D E D' E' : Diagram ℝ)
     (hD : D'.points = (finitePart D.points).map (fun q => (q.1, (q.2 : WithTop ℝ))))
     (hE : E'.points = (finitePart E.points).map (fun q => (q.1, (q.2 : WithTop ℝ)))) :
     bottleneck D' E' ≤ bottleneck D E := by
-  classical
   rw [bottleneck_eq_presentation D' E'
     (fun x : D.finiteOccurrences => x.1) (fun y : E.finiteOccurrences => y.1)
     (PEmpty.elim : PEmpty.{1} → ℝ) (PEmpty.elim : PEmpty.{1} → ℝ)]
