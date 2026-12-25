@@ -140,7 +140,7 @@ private noncomputable def edge (a b : ℝ) (hab : a < b) : Geometry.SimplicialCo
     { faces := {s | s ⊆ {a, b} ∧ s.Nonempty}
       isRelLowerSet_faces := fun _ hs => ⟨hs.2, fun _ ht hne => ⟨ht.trans hs.1, hne⟩⟩ }
   refine Geometry.SimplicialComplex.ofAffineIndependent faces
-    ((affineIndepOn_of_ne ℝ hab.ne).mono ?_)
+    ((affineIndepOn_pair ℝ a b).mono ?_)
   intro x hx
   obtain ⟨s, hs, hxs⟩ := Set.mem_iUnion₂.mp hx
   simpa only [Finset.coe_insert, Finset.coe_singleton] using Finset.coe_subset.mpr hs.1 hxs

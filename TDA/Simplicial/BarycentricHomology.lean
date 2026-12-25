@@ -1354,12 +1354,12 @@ private theorem scalar_eq_one_of_boundary_eq (n : ℕ) (s : Face K (n + 1))
         (Finsupp.single (deletedFace K n s i) ((-1 : R) ^ (i : ℕ)) : Chain K R n)) = 1
     rw [map_sum]
     rw [Finset.sum_eq_single i0]
-    · simp [i0, τ]
+    · simp [i0, τ, Finsupp.applyAddHom_apply]
     · intro i hi hne
       have hface : deletedFace K n s i ≠ τ := by
         intro h
         exact hne ((deletedFace_injective (K := K) n s) h)
-      simp [hface]
+      simp [Finsupp.applyAddHom_apply, hface, hface.symm]
     · intro hi
       exact (hi (Finset.mem_univ i0)).elim
   have hcoeff := congrArg (fun c : Chain K R n => c τ) hboundary

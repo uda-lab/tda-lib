@@ -222,7 +222,7 @@ private theorem isLE_directImage_of_facesUnion (L : List (Finset V)) (h : V → 
   classical
   generalize hN : L.length = N
   induction N using Nat.strong_induction_on generalizing L with
-  | h N ih =>
+  | ind N ih =>
     cases L with
     | nil =>
       intro X _ e _ _ hr

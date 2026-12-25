@@ -408,6 +408,9 @@ description = "Lean 4 formalizations of topological data analysis, with verified
 keywords = ["math", "topology", "topological-data-analysis", "persistent-homology", "software-verification"]
 license = "Apache-2.0"
 defaultTargets = ["TDA"]
+# mathlib is declared as designed for the module system; the library's files are ordinary
+# (non-`module`) Lean files, so Lake's per-import warning about that mixing is switched off.
+allowNonModules = true
 
 [leanOptions]
 autoImplicit = false   # an unbound variable must be an error, never a silent ∀

@@ -870,7 +870,8 @@ private theorem labelSubcomplex_mono (u : E) {s t : ℝ}
 
 private noncomputable def geometricSublevelInclusion (u : E) {s t : ℝ} (hst : s ≤ t) :
     C(GeometricSublevel (K := K) u s, GeometricSublevel (K := K) u t) :=
-  ContinuousMap.inclusion (fun x hx => ⟨hx.1, hx.2.trans hst⟩)
+  ContinuousMap.inclusion (s := {x : E | x ∈ K.space ∧ height u x ≤ s})
+    (t := {x : E | x ∈ K.space ∧ height u x ≤ t}) (fun x hx => ⟨hx.1, hx.2.trans hst⟩)
 
 /-- The closed lower-star realizations and their inclusion maps over the real threshold order. -/
 noncomputable def lowerStarRealizationFiltration (u : E) :

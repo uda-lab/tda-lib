@@ -46,7 +46,7 @@ theorem isIso_terminal_activeUnion (R : Type*) [Ring R] (seed : V) {η : ℝ}
       IsIso (simplicialHomologyIncl R (terminal_le_activeUnion seed η hrF) n) := by
     intro k
     induction k using Nat.strong_induction_on with
-    | h k ih =>
+    | ind k ih =>
       intro F hcard hrF hbound hcomplete
       let hF : F.Nonempty := ⟨r, hrF⟩
       let d := F.min' hF

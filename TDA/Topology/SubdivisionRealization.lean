@@ -234,7 +234,7 @@ theorem projection_incl {K L : PreAbstractSimplicialComplex V} (h : K ≤ L) :
 
 private theorem sum_centroidWeightsIndicator_smul (p : V → E) (A : Finset V) :
     (∑ i, A.centroidWeightsIndicator ℝ i • p i) = barycenter p A := by
-  simp [centroidWeight_apply, ite_smul, barycenter, Finset.smul_sum]
+  simp [centroidWeight_apply, ite_smul, barycenter, Finset.smul_sum, Finset.univ_inter]
 
 private theorem realize_succ (K : PreAbstractSimplicialComplex V) (p : V → E) (n : ℕ)
     (x : Realization (complex K (n + 1))) :

@@ -98,7 +98,7 @@ private theorem boundary_single_apply (hp : IsFreePair K σ τ) {n : ℕ} (ρ : 
     intro i _
     rw [Finsupp.single_apply, ite_eq_right]
     intro he
-    exact hρ (hp.eq_upper_of_deletedFace ρ i (by rw [he]; exact hs))
+    exact hρ (hp.eq_upper_of_deletedFace ρ i (by rw [← he]; exact hs))
 
 /-- The coefficient of the free face in the boundary of the coface is a sign. -/
 private theorem coeff_mul_self (hp : IsFreePair K σ τ) {n : ℕ} (s : Face K n) (hs : s.1 = σ) :
@@ -107,11 +107,11 @@ private theorem coeff_mul_self (hp : IsFreePair K σ τ) {n : ℕ} (s : Face K n
   have hc : coeff R hp s hs = (-1 : R) ^ (i : ℕ) := by
     rw [coeff, boundary_single, one_smul, Finsupp.finsetSum_apply,
       Finset.sum_eq_single i]
-    · rw [Finsupp.single_apply, ite_eq_left (Subtype.ext (hi.trans hs.symm))]
+    · rw [Finsupp.single_apply, ite_eq_left (Subtype.ext (hi.trans hs.symm)).symm]
     · intro j _ hj
       rw [Finsupp.single_apply, ite_eq_right]
       intro he
-      exact hj (huniq j ((congrArg Subtype.val he).trans hs))
+      exact hj (huniq j ((congrArg Subtype.val he.symm).trans hs))
     · intro h
       exact absurd (Finset.mem_univ i) h
   rw [hc, ← pow_add, ← two_mul, pow_mul, neg_one_sq, one_pow]

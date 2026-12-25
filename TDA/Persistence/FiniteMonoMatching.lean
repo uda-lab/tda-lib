@@ -205,7 +205,9 @@ private theorem groupEmbedding_rank (j : M ⟶ N)
     (x : DeathOccurrence (rankBarcode M) d) :
     ((deathEnumeration (rankBarcode N) d).symm (groupEmbedding j hj d x)).val =
       ((deathEnumeration (rankBarcode M) d).symm x).val := by
-  simp [groupEmbedding]
+  have h : groupEmbedding j hj d x = deathEnumeration (rankBarcode N) d
+      (Fin.castLE (death_card_le j hj d) ((deathEnumeration (rankBarcode M) d).symm x)) := rfl
+  rw [h, OrderIso.symm_apply_apply, Fin.val_castLE]
 
 private theorem ordinal_in_group (B : Multiset (FiniteInterval s)) (d : ℕ)
     (x : DeathOccurrence B d) :
