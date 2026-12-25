@@ -70,18 +70,20 @@ section taut
 `k`-modules over `W`, and `N ≤ i⁻¹ W` open. If the image of `s` in `i⁻¹ G` vanishes over `N`,
 then `s` vanishes over an open `O ≤ W` with `N ≤ i⁻¹ O`. -/
 theorem exists_le_eq_zero_of_pullback_eq_zero {K X : TopCat.{0}} (i : K ⟶ X)
-    (G : X.Sheaf (ModuleCat.{0} k)) {W : Opens X} (s : G.presheaf.obj (op W)) {N : Opens K}
+    (G : TopologicalSheaf (ModuleCat.{0} k) X) {W : Opens X} (s : G.presheaf.obj (op W)) {N : Opens K}
     (hN : N ≤ (Opens.map i).obj W)
-    (hs : ((TopCat.Sheaf.pullback (ModuleCat.{0} k) i).obj G).presheaf.map (homOfLE hN).op
-      (((TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) i).unit.app G).hom.app
+    (hs : ((TopologicalSheaf.pullback (ModuleCat.{0} k) i).obj G).presheaf.map (homOfLE hN).op
+      (((TopologicalSheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) i).unit.app G).hom.app
         (op W) s) = 0) :
     ∃ (O : Opens X) (hO : O ≤ W), N ≤ (Opens.map i).obj O ∧
       G.presheaf.map (homOfLE hO).op s = 0 := by
   have hgerm (x : K) (hx : x ∈ N) : ∃ (V : Opens X) (_ : i x ∈ V) (hVW : V ≤ W),
       G.presheaf.map (homOfLE hVW).op s = 0 := by
+    let P := ((TopologicalSheaf.pullback (ModuleCat.{0} k) i).obj G).presheaf
     have h1 : (stalkPullbackSheafIso k i G x).hom (G.presheaf.germ W (i x) (hN hx) s) = 0 :=
-      (stalkPullbackSheafIso_unit k i G W x (hN hx) s).trans
-        ((TopCat.Presheaf.germ_res_apply _ (homOfLE hN) x hx _).symm.trans (by rw [hs, map_zero]))
+      (stalkPullbackSheafIso_unit k i G.toMathlib W x (hN hx) s).trans
+        ((P.germ_res_apply (homOfLE hN) x hx _).symm.trans
+          ((congrArg (fun z => P.germ N x hx z) hs).trans (map_zero _)))
     have h2 : G.presheaf.germ W (i x) (hN hx) s = G.presheaf.germ W (i x) (hN hx) 0 := by
       rw [map_zero]
       have := congrArg (stalkPullbackSheafIso k i G x).inv h1
@@ -101,13 +103,13 @@ theorem exists_le_eq_zero_of_pullback_eq_zero {K X : TopCat.{0}} (i : K ⟶ X)
 /-- **Global sections of an inverse image to the point.** For `f : pt ⟶ Y` and a sheaf `M` of
 `k`-modules on `Y`, every global section of `f⁻¹ M` is the restriction of the image under the
 adjunction unit of a section of `M` over an open `U` containing the image point. -/
-theorem exists_unit_eq_of_pt {Y : TopCat.{0}} (f : pt ⟶ Y) (M : Y.Sheaf (ModuleCat.{0} k))
-    (x : ((TopCat.Sheaf.pullback (ModuleCat.{0} k) f).obj M).presheaf.obj (op ⊤)) :
+theorem exists_unit_eq_of_pt {Y : TopCat.{0}} (f : pt ⟶ Y) (M : TopologicalSheaf (ModuleCat.{0} k) Y)
+    (x : ((TopologicalSheaf.pullback (ModuleCat.{0} k) f).obj M).presheaf.obj (op ⊤)) :
     ∃ (U : Opens Y) (hU : ⊤ ≤ (Opens.map f).obj U) (s : M.presheaf.obj (op U)),
-      ((TopCat.Sheaf.pullback (ModuleCat.{0} k) f).obj M).presheaf.map (homOfLE hU).op
-        (((TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) f).unit.app M).hom.app
+      ((TopologicalSheaf.pullback (ModuleCat.{0} k) f).obj M).presheaf.map (homOfLE hU).op
+        (((TopologicalSheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) f).unit.app M).hom.app
           (op U) s) = x := by
-  let P := (TopCat.Sheaf.pullback (ModuleCat.{0} k) f).obj M
+  let P := (TopologicalSheaf.pullback (ModuleCat.{0} k) f).obj M
   let p : pt := PUnit.unit
   obtain ⟨U, hU, s, hs⟩ := TopCat.Presheaf.exists_germ_eq M.presheaf
     ((stalkPullbackSheafIso k f M p).inv (P.presheaf.germ ⊤ p trivial x))
@@ -115,8 +117,10 @@ theorem exists_unit_eq_of_pt {Y : TopCat.{0}} (f : pt ⟶ Y) (M : Y.Sheaf (Modul
     obtain rfl : q = p := Subsingleton.elim _ _
     exact hU
   refine ⟨U, hTop, s, (germ_top_bijective P p).1 ?_⟩
-  exact (TopCat.Presheaf.germ_res_apply P.presheaf (homOfLE hTop) p trivial _).trans
-    ((stalkPullbackSheafIso_unit k f M U p hU s).symm.trans (by rw [hs, Iso.inv_hom_id_apply]))
+  let e := stalkPullbackSheafIso k f M.toMathlib p
+  exact (P.presheaf.germ_res_apply (homOfLE hTop) p trivial _).trans
+    ((stalkPullbackSheafIso_unit k f M.toMathlib U p hU s).symm.trans
+      ((congrArg (fun z => e.hom z) hs).trans (Iso.inv_hom_id_apply e _)))
 
 /-- **Tubes around a fibre of a closed map are cofinal.** For a closed map `π : X ⟶ Y`, every
 open subset of `X` containing the fibre `π⁻¹ {y}` contains `π⁻¹ U` for an open `U ∋ y`. -/
@@ -212,19 +216,19 @@ theorem exists_preimage_le (W : Opens X) (hW : ⊤ ≤ (Opens.map ε).obj W) :
 omit hε in
 variable (k) in
 /-- The inverse image of `G` on the parametrised fibre (local shorthand). -/
-private abbrev fH (ε : TopCat.of (Set.Icc u v) ⟶ X) (G : X.Sheaf (ModuleCat.{0} k)) :
-    (TopCat.of (Set.Icc u v)).Sheaf (ModuleCat.{0} k) :=
-  (TopCat.Sheaf.pullback (ModuleCat.{0} k) ε).obj G
+private abbrev fH (ε : TopCat.of (Set.Icc u v) ⟶ X) (G : TopologicalSheaf (ModuleCat.{0} k) X) :
+    TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc u v)) :=
+  (TopologicalSheaf.pullback (ModuleCat.{0} k) ε).obj G
 
 omit hε in
 variable (k) in
 /-- The adjunction unit `G ⟶ ε_* ε⁻¹ G` (local shorthand). -/
-private abbrev fη (ε : TopCat.of (Set.Icc u v) ⟶ X) (G : X.Sheaf (ModuleCat.{0} k)) :=
-  ((TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) ε).unit.app G).hom
+private abbrev fη (ε : TopCat.of (Set.Icc u v) ⟶ X) (G : TopologicalSheaf (ModuleCat.{0} k) X) :=
+  ((TopologicalSheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) ε).unit.app G).hom
 
 omit hε
 
-variable (G : X.Sheaf (ModuleCat.{0} k))
+variable (G : TopologicalSheaf (ModuleCat.{0} k) X)
 
 local notation "H" => fH k ε G
 local notation "η" => fη k ε G
@@ -255,7 +259,10 @@ private theorem exists_good_local (t : (H).presheaf.obj (op ⊤))
     ((stalkPullbackSheafIso k ε G x).inv ((H).presheaf.germ ⊤ x trivial t))
   have h1 : (H).presheaf.germ ⊤ x trivial t =
       (H).presheaf.germ ((Opens.map ε).obj W₀) x hW₀ ((η).app _ s₀) := by
-    rw [← stalkPullbackSheafIso_unit, hs₀, Iso.inv_hom_id_apply]
+    let e := stalkPullbackSheafIso k ε G.toMathlib x
+    exact (Iso.inv_hom_id_apply e _).symm.trans
+      ((congrArg (fun z => e.hom z) hs₀.symm).trans
+        (stalkPullbackSheafIso_unit k ε G.toMathlib W₀ x hW₀ s₀))
   obtain ⟨N, hxN, i₁, i₂, he⟩ := TopCat.Presheaf.germ_eq (H).presheaf (U := ⊤)
     (V := (Opens.map ε).obj W₀) x trivial hW₀ t _ h1
   obtain ⟨δ, hδ, hδN⟩ := exists_openIoo_le hxN
@@ -279,10 +286,10 @@ include hε in
 section of `ε⁻¹ G` over `[u, v]` is the restriction of the image under the adjunction unit of a
 section of `G` over an open neighbourhood `W` of the fibre. -/
 theorem exists_unit_eq
-    (t : ((TopCat.Sheaf.pullback (ModuleCat.{0} k) ε).obj G).presheaf.obj (op ⊤)) :
+    (t : ((TopologicalSheaf.pullback (ModuleCat.{0} k) ε).obj G).presheaf.obj (op ⊤)) :
     ∃ (W : Opens X) (hW : ⊤ ≤ (Opens.map ε).obj W) (s : G.presheaf.obj (op W)),
-      ((TopCat.Sheaf.pullback (ModuleCat.{0} k) ε).obj G).presheaf.map (homOfLE hW).op
-        (((TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) ε).unit.app
+      ((TopologicalSheaf.pullback (ModuleCat.{0} k) ε).obj G).presheaf.map (homOfLE hW).op
+        (((TopologicalSheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) ε).unit.app
           G).hom.app (op W) s) = t := by
   rcases lt_or_ge v u with hlt | hle
   · -- The empty fibre: every section vanishes.
@@ -413,9 +420,9 @@ fibre). For a sheaf `G` of `k`-modules on `X`, the underived base change
 `(ptOf y)⁻¹ π_* G ⟶ Γ([u, v]; ε⁻¹ G)` of the fibre square `hε.comp_eq` is an isomorphism of sheaves
 on the point. -/
 theorem isIso_baseChangeSheaf_app : IsIso ((baseChangeSheaf k hε.comp_eq).app G) := by
-  let M := (TopCat.Sheaf.pushforward (ModuleCat.{0} k) π).obj G
-  let P := (TopCat.Sheaf.pullback (ModuleCat.{0} k) (ptOf y)).obj M
-  let ηp := ((TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) (ptOf y)).unit.app M).hom
+  let M := (TopologicalSheaf.pushforward (ModuleCat.{0} k) π).obj G
+  let P := (TopologicalSheaf.pullback (ModuleCat.{0} k) (ptOf y)).obj M
+  let ηp := ((TopologicalSheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) (ptOf y)).unit.app M).hom
   have hfib {U : Opens Y} (hyU : y ∈ U) : ⊤ ≤ (Opens.map ε).obj ((Opens.map π).obj U) :=
     fun x _ => by
       change π (ε x) ∈ U
@@ -450,13 +457,14 @@ theorem isIso_baseChangeSheaf_app : IsIso ((baseChangeSheaf k hε.comp_eq).app G
 variable (k) in
 include hε in
 /-- The termwise underived base change of a fibre square is an isomorphism of complexes. -/
-theorem isIso_baseChangeCochain_app (K : CochainComplex.Plus (X.Sheaf (ModuleCat.{0} k))) :
+theorem isIso_baseChangeCochain_app (K : CochainComplex.Plus (TopologicalSheaf (ModuleCat.{0} k) X)) :
     IsIso ((baseChangeCochain k hε.comp_eq).app K) :=
   TDA.Sheaf.isIso_baseChangeCochain_app k hε.comp_eq (fun G => hε.isIso_baseChangeSheaf_app G) K
 
-variable (k) [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} k))] [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat.{0} k))]
+variable (k) [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y)]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc u v)))]
 
 include hε in
 /-- **Proper base change on a fibre.** For a fibre parametrisation `ε : [u, v] ⟶ X` of `π` at `y`,
@@ -471,21 +479,24 @@ theorem isIso_baseChange : IsIso (baseChange k hε.comp_eq) := by
   obtain ⟨L, _, ⟨e⟩⟩ := DerivedCategory.Plus.exists_injective_nonempty_iso F n
   rw [← NatTrans.isIso_app_iff_of_iso (baseChange k hε.comp_eq) e]
   have hI (m : ℤ) : Injective
-      (((InjectiveObject.ι (X.Sheaf (ModuleCat.{0} k))).mapCochainComplexPlus.obj L).obj.X m) :=
+      (((InjectiveObject.ι (TopologicalSheaf (ModuleCat.{0} k) X)).mapCochainComplexPlus.obj L).obj.X m) :=
     (L.obj.X m).property
   have := isIso_rightDerivedFunctorPlusUnit_app_of_injective
-    (TopCat.Sheaf.pushforward (ModuleCat.{0} k) π)
-    ((InjectiveObject.ι (X.Sheaf (ModuleCat.{0} k))).mapCochainComplexPlus.obj L)
+    (TopologicalSheaf.pushforward (ModuleCat.{0} k) π)
+    ((InjectiveObject.ι (TopologicalSheaf (ModuleCat.{0} k) X)).mapCochainComplexPlus.obj L)
   have := isIso_rightDerivedFunctorPlusUnit_app_toPt_Icc_of_germSurjective
-    ((TopCat.Sheaf.pullback (ModuleCat.{0} k) ε).mapCochainComplexPlus.obj
-      ((InjectiveObject.ι (X.Sheaf (ModuleCat.{0} k))).mapCochainComplexPlus.obj L))
-    (fun m => @germSurjective_pullback_of_isFlasque k _ _ _ ε
-      (((InjectiveObject.ι (X.Sheaf (ModuleCat.{0} k))).mapCochainComplexPlus.obj L).obj.X m)
-      (isFlasque_of_injective k _))
+    ((TopologicalSheaf.pullback (ModuleCat.{0} k) ε).mapCochainComplexPlus.obj
+      ((InjectiveObject.ι (TopologicalSheaf (ModuleCat.{0} k) X)).mapCochainComplexPlus.obj L))
+    (fun m => by
+      let J := ((InjectiveObject.ι (TopologicalSheaf (ModuleCat.{0} k) X)).mapCochainComplexPlus.obj
+        L).obj.X m
+      haveI : Injective J := hI m
+      exact @germSurjective_pullback_of_isFlasque k _ _ _ ε J
+        (@isFlasque_of_injective k _ _ J.toMathlib (TopologicalSheaf.injectiveToMathlib J)))
   have := hε.isIso_baseChangeCochain_app k
-    ((InjectiveObject.ι (X.Sheaf (ModuleCat.{0} k))).mapCochainComplexPlus.obj L)
+    ((InjectiveObject.ι (TopologicalSheaf (ModuleCat.{0} k) X)).mapCochainComplexPlus.obj L)
   rw [← isIso_comp_left_iff ((pullbackPlus k (ptOf y)).map
-    ((TopCat.Sheaf.pushforward (ModuleCat.{0} k) π).rightDerivedFunctorPlusUnit.app _)),
+    ((TopologicalSheaf.pushforward (ModuleCat.{0} k) π).rightDerivedFunctorPlusUnit.app _)),
     baseChange_app_Q]
   infer_instance
 
@@ -493,21 +504,21 @@ include hε in
 /-- **Stalks of the derived direct image of a sheaf vanish above degree one.** If `π` has a fibre
 parametrisation at `y`, then for a sheaf `G` of `k`-modules on `X` placed in degree `0`, `Hⁱ` of
 the stalk at `y` of `Rπ_* G` vanishes for `2 ≤ i`. -/
-theorem isZero_H_stalk_pushforwardPlus (G : X.Sheaf (ModuleCat.{0} k)) {i : ℤ} (hi : 2 ≤ i) :
+theorem isZero_H_stalk_pushforwardPlus (G : TopologicalSheaf (ModuleCat.{0} k) X) {i : ℤ} (hi : 2 ≤ i) :
     IsZero ((DerivedCategory.Plus.homologyFunctor _ i).obj
       ((pullbackPlus k (ptOf y)).obj ((pushforwardPlus k π).obj
         ((DerivedCategory.Plus.singleFunctor _ 0).obj G)))) :=
   have := hε.isIso_baseChange k
   have := pullback_additive k ε
   have := pullback_preservesFiniteLimits k ε
-  have : PreservesColimits (TopCat.Sheaf.pullback (ModuleCat.{0} k) ε) :=
-    (TopCat.Sheaf.pullbackPushforwardAdjunction _ ε).leftAdjoint_preservesColimits
-  (isZero_H_Icc ((TopCat.Sheaf.pullback (ModuleCat.{0} k) ε).obj G) hi).of_iso
+  have : PreservesColimits (TopologicalSheaf.pullback (ModuleCat.{0} k) ε) :=
+    (TopologicalSheaf.pullbackPushforwardAdjunction _ ε).leftAdjoint_preservesColimits
+  (isZero_H_Icc ((TopologicalSheaf.pullback (ModuleCat.{0} k) ε).obj G) hi).of_iso
     ((DerivedCategory.Plus.homologyFunctor _ i).mapIso
         ((asIso (baseChange k hε.comp_eq)).app _) ≪≫
       (DerivedCategory.Plus.homologyFunctor _ i).mapIso
       ((pushforwardPlus k (toPt (TopCat.of (Set.Icc u v)))).mapIso
-        (rightDerivedFunctorPlusSingleIso (TopCat.Sheaf.pullback (ModuleCat.{0} k) ε) 0 G)))
+        (rightDerivedFunctorPlusSingleIso (TopologicalSheaf.pullback (ModuleCat.{0} k) ε) 0 G)))
 
 end IsFibreParam
 
@@ -550,13 +561,14 @@ theorem apply_e (x : TopCat.of (Set.Icc (hπ.lo y) (hπ.hi y))) : π (hπ.e y x)
 /-- **The stalk comparison of an interval fibration is an isomorphism.** For a sheaf `G` of
 `k`-modules on `X`, the underived base change `(ptOf y)⁻¹ π_* G ⟶ Γ([lo y, hi y]; (e y)⁻¹ G)` is
 an isomorphism. -/
-instance isIso_baseChangeSheaf_app (G : X.Sheaf (ModuleCat.{0} k)) :
+instance isIso_baseChangeSheaf_app (G : TopologicalSheaf (ModuleCat.{0} k) X) :
     IsIso ((baseChangeSheaf k (hπ.e_comp y)).app G) :=
   (hπ.isFibreParam y).isIso_baseChangeSheaf_app G
 
-variable (k) [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} k))] [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory ((TopCat.of (Set.Icc (hπ.lo y) (hπ.hi y))).Sheaf (ModuleCat.{0} k))]
+variable (k) [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y)]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc (hπ.lo y) (hπ.hi y))))]
 
 /-- **Proper base change on the fibres of an interval fibration.** At every point `y : Y`, the
 base-change morphism of the fibre square `e y ≫ π = toPt _ ≫ ptOf y`,
@@ -582,7 +594,7 @@ include hπ in
 /-- **Stalks of the derived direct image of a sheaf vanish above degree one.** For a sheaf `G` of
 `k`-modules on `X` placed in degree `0`, `Hⁱ` of the stalk at `y` of `Rπ_* G` vanishes for
 `2 ≤ i`. -/
-theorem isZero_H_stalk_pushforwardPlus (G : X.Sheaf (ModuleCat.{0} k)) {i : ℤ} (hi : 2 ≤ i) :
+theorem isZero_H_stalk_pushforwardPlus (G : TopologicalSheaf (ModuleCat.{0} k) X) {i : ℤ} (hi : 2 ≤ i) :
     IsZero ((DerivedCategory.Plus.homologyFunctor _ i).obj
       ((pullbackPlus k (ptOf y)).obj ((pushforwardPlus k π).obj
         ((DerivedCategory.Plus.singleFunctor _ 0).obj G)))) :=
@@ -593,10 +605,11 @@ end IntervalFibration
 section fibrewise
 
 variable (k) {X Y X' Y' : TopCat.{0}}
-  [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))] [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (X'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Y'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
   {f : X ⟶ Y} {g : Y' ⟶ Y} {f' : X' ⟶ Y'} {g' : X' ⟶ X}
 
 /-- **The fibrewise criterion for interval fibrations.** Let `w : g' ≫ f = f' ≫ g` be a
@@ -606,7 +619,7 @@ is a fibre parametrisation of `f` at `g z` in the coordinate `c`, then the base-
 `Rf_* ⋙ g⁻¹ ⟶ g'⁻¹ ⋙ Rf'_*` of `w` is an isomorphism. -/
 theorem isIso_baseChange_of_isFibreParam (w : g' ≫ f = f' ≫ g) (c : FibreCoordinate f)
     (hf' : IntervalFibration f')
-    [∀ z, HasDerivedCategory ((TopCat.of (Set.Icc (hf'.lo z) (hf'.hi z))).Sheaf (ModuleCat.{0} k))]
+    [∀ z, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc (hf'.lo z) (hf'.hi z))))]
     (h : ∀ z, c.IsFibreParam (g z) (hf'.e z ≫ g')) :
     IsIso (baseChange k w) :=
   isIso_baseChange_of_fibres k w (fun z => TopCat.of (Set.Icc (hf'.lo z) (hf'.hi z))) hf'.e
@@ -618,8 +631,9 @@ end fibrewise
 namespace IntervalFibration
 
 variable (k) {X Y : TopCat.{0}} {π : X ⟶ Y}
-  [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))] [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
 
 /-- **The derived unit of an interval fibration with nonempty fibres is an isomorphism.** If every
 fibre interval `[lo y, hi y]` of the interval fibration `π : X ⟶ Y` is nonempty, the derived unit
@@ -628,7 +642,7 @@ point `y`, `(ptOf y)⁻¹` of the unit followed by the invertible base change of
 the derived unit of the nonempty interval `[lo y, hi y]` (`derivedUnit_baseChange`,
 `isIso_derivedUnit_Icc`), and detection at points concludes. -/
 theorem isIso_derivedUnit (hπ : IntervalFibration π)
-    [∀ y, HasDerivedCategory ((TopCat.of (Set.Icc (hπ.lo y) (hπ.hi y))).Sheaf (ModuleCat.{0} k))]
+    [∀ y, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc (hπ.lo y) (hπ.hi y))))]
     (h : ∀ y, hπ.lo y ≤ hπ.hi y) : IsIso (derivedUnit k π) := by
   rw [NatTrans.isIso_iff_isIso_app]
   intro N
