@@ -8,6 +8,15 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- Partners of isolated diagram points, in `TDA.Persistence.DiagramBottleneckIsolated`. The
+  finite occurrence `x i` is isolated at `ρ` when `ρ ≤ diagonalCost (x i)` (`hdiag`) and
+  `ρ ≤ finitePairCost (x i) (x i')` for every `i' ≠ i` (`hsep`), equal pairs with different
+  labels included. For such an `i`, `OccurrenceMatching.exists_partner_of_isolated` (matching
+  cost at most `ε < ρ`) and `exists_partner_of_bottleneck_le` (`bottleneck D E ≤ ε < ρ`) give a
+  partner `j` within `ε` such that every `j' ≠ j` satisfies
+  `ρ ≤ finitePairCost (x i) (y j') + ε`, and `existsUnique_partner_of_bottleneck_le`
+  (`bottleneck D E ≤ ε`, `ε + ε < ρ`) gives exactly one target label within `ε`.
+
 - Specification of a column reduction and uniqueness of its pivots, in
   `TDA.Persistence.Reduction`: `IsColumnReduction D R V` states `R = D * V` with `V` upper
   triangular with ones on the diagonal and distinct pivots in the nonzero columns of `R`, for
@@ -59,6 +68,13 @@ cross-version compatibility promise.
   required and free cells, a feasible 2×2 partial product, repeated entries, and a two-sided
   slack regression.
 
+- Isolated births for directed zero constraints: `TDA.Persistence.InterleavingComplexity.Slots`
+  defines `width`, `Family`, `left`, `right` and `realBirth`, which turn a `Mask n` into two
+  families of `n` rational plane staircases with `2 + 2*n*n` births each. `forward_cost` and
+  `reverse_cost` prove that `directedFiniteUpsetCost` is `3` when `banF j i`, respectively
+  `banG i j`, holds and `1` otherwise. `SlotsExamples` checks the birth coordinates and both
+  directed costs for `n = 1` with both bits set and for a non-symmetric mask with `n = 2`.
+
 - Unit-edge subdivision with independent collars: `TDA.Simplicial.Localization.mesh` subdivides a
   `Plan` (a complex of dimension at most two with positive edge weights and a positive collar
   depth) by replacing each edge with a path of unit segments and each triangle with its own
@@ -80,6 +96,31 @@ cross-version compatibility promise.
   `kite_collars_disjoint`, `edgePlan_counts`, `emptyPlan_zero`, `emptyPlan_one`,
   `isolated_stays`, `deep_perimeter`, `deep_vertexFaces`, `deep_edges`, `deep_triangles` and
   `deep_intermediate`.
+
+- Port complex face indices: `TDA.Simplicial.Patch.Edge P` tags the row edges, the shell and
+  port edges of each column and the padding edges, and `edge P` gives their vertex pairs;
+  `edge_card` and `edge_mem` make each a two-vertex face. `edge_injective` and `tri_injective`
+  show that the tags are duplicate free; `edgeEquiv` and `triEquiv` enumerate the one- and
+  two-dimensional faces with forward equations `edgeEquiv_val` and `triEquiv_val`.
+  `card_face_zero`, `card_face_one`, `card_face_two` and `faces_card` count the faces by
+  dimension and in total. The ring lemmas `gapRing_injective`, `collarRing_injective`,
+  `rowRing_injective`, `gapRing_disjoint_collarRing` and `collarRing_disjoint_rowRing` of the
+  port complex are public.
+
+- Interval components as classes of active tokens, in `TDA.Reeb.Complexity.Tokens`.
+  `support`, `Active`, `link` and `Parts` give, for each open interval, the incidence classes
+  of the vertex and arc tokens whose support lies in its envelope.
+  `support_inl_le_envelope_iff` and `support_inr_le_envelope_iff` characterize active vertex and
+  arc tokens, `link_iff` characterizes `link` by incidence, `isEmpty_parts` covers empty
+  intervals, and `mk_eq_mk_iff` equates class equality with reachability through active tokens.
+  `push` with `push_mk`, `push_id` and `push_comp` gives the inclusion maps, and `moveEq` with
+  `moveEq_mk`, `moveEq_symm_mk` and `moveEq_eq_push` identifies the classes of intervals with
+  equal envelopes.
+
+- Volume sources (#1784): `docs/math/references.md` registers, as background and from
+  bibliographic metadata records only, `Obayashi18-VoR` (profile **U**),
+  `Obayashi17-1712.05103` (**AR**, exact arXiv version unresolved) and `Obayashi23-VoR`
+  (**CC4**).
 
 ## v0.7.1
 

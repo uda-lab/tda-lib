@@ -154,6 +154,7 @@ import TDA.Persistence.PersistenceImage
 import TDA.Persistence.PersistenceImageMatching
 import TDA.Persistence.PersistenceImageDiagram
 import TDA.Persistence.DiagramBottleneckLaws
+import TDA.Persistence.DiagramBottleneckIsolated
 import TDA.Persistence.DiagramBottleneckTopology
 import TDA.Persistence.RipsSamplingMeasure
 import TDA.Persistence.CechSamplingMeasure
@@ -653,3 +654,4 @@ import TDA.Persistence.UniverseDescentBarcode
 import TDA.Persistence.UniverseDescentStability
 import TDA.Persistence.InterleavingComplexity.Completion
 import TDA.Persistence.InterleavingComplexity.Corner
+import TDA.Persistence.InterleavingComplexity.Slots

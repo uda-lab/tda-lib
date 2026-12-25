@@ -33,6 +33,7 @@ import TDA.Persistence.MatchingInterleavingDistanceExamples
 import TDA.Persistence.DiagramExamples
 import TDA.Persistence.DiagramBottleneckExamples
 import TDA.Persistence.DiagramBottleneckLawsExamples
+import TDA.Persistence.DiagramBottleneckIsolatedExamples
 import TDA.Persistence.DiagramCalculusExamples
 import TDA.Persistence.SublevelLossDerivativeExamples
 import TDA.Persistence.DiagramLawsExamples
@@ -391,3 +392,4 @@ import TDA.Persistence.Morse.Optimal.SpokesExamples
 import TDA.Persistence.UniverseDescentExamples
 import TDA.Persistence.InterleavingComplexity.CompletionExamples
 import TDA.Persistence.InterleavingComplexity.CornerExamples
+import TDA.Persistence.InterleavingComplexity.SlotsExamples
