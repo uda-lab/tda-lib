@@ -1041,6 +1041,12 @@ import TDA
 #print axioms TDA.Simplicial.Patch.boundary_fill
 #print axioms TDA.Simplicial.Patch.supported_iff
 
+-- Second homology and matrix rank of the port complex.
+#print axioms TDA.Simplicial.Patch.kernelHomology
+#print axioms TDA.Simplicial.Patch.beta2
+#print axioms TDA.Simplicial.Patch.rank_add_beta2
+#print axioms TDA.Simplicial.Patch.recover_rank
+
 -- Explicit simplex stream for sparse port inputs.
 #print axioms TDA.Simplicial.Patch.emitColumnPorts_nil
 #print axioms TDA.Simplicial.Patch.emitColumnPorts_cons
