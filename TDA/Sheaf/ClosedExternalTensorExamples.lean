@@ -13,11 +13,11 @@ private theorem closed_supportInterval : IsClosed supportInterval := isClosed_Ic
 
 private def endpoint : supportInterval := ⟨1, by norm_num [supportInterval]⟩
 
-example (G : realLine.Sheaf (ModuleCat.{0} ℚ)) (v : G.presheaf.stalk (0 : realLine)) :
+example (G : TopologicalSheaf (ModuleCat.{0} ℚ) realLine) (v : G.presheaf.stalk (0 : realLine)) :
     let i := closedCylinderInclusion supportInterval realLine
     let z : closedCylinder supportInterval realLine := (endpoint, 0)
     let r := TopCat.prodSnd (X := TopCat.of supportInterval) (Y := realLine)
-    let F := (TopCat.Sheaf.pullback (ModuleCat.{0} ℚ) r).obj G
+    let F := (TopologicalSheaf.pullback (ModuleCat.{0} ℚ) r).obj G
     let K := locallyClosedConstant ℚ supportInterval closed_supportInterval.isLocallyClosed
     let e := closedKernelExternalTensorIso ℚ closed_supportInterval realLine
     let a := (closedKernelStalkIso ℚ closed_supportInterval endpoint).inv (2 : ℚ)
@@ -31,7 +31,7 @@ example (G : realLine.Sheaf (ModuleCat.{0} ℚ)) (v : G.presheaf.stalk (0 : real
     G endpoint 0 (e.inv (2 : ℚ)) v).trans ?_
   exact congrArg (· • v) (ConcreteCategory.congr_hom e.inv_hom_id (2 : ℚ))
 
-example (G : realLine.Sheaf (ModuleCat.{0} ℚ)) :
+example (G : TopologicalSheaf (ModuleCat.{0} ℚ) realLine) :
     IsZero (((externalTensor ℚ realLine realLine).obj
       (locallyClosedConstant ℚ supportInterval closed_supportInterval.isLocallyClosed, G)
         ).presheaf.stalk ((-1 : ℝ), (0 : ℝ))) :=
