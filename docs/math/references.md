@@ -432,8 +432,8 @@ Registered under #1170, parent #1166. The catalogue records below come from #117
 - **Manifestation/dates:** The Crossref record gives the print date (`published-print`,
   `issued`) 2018-01 and the online date (`published-online`) 2018-10-23; both are recorded as
   given, the year is 2018, and which date is the first public availability is unresolved.
-  Errata: the record has no `update-to` or `updated-by` field; no Crossref update record
-  found; not an exhaustive errata search.
+  Errata: the record has no `update-to` or `updated-by` field; no update is linked from the
+  record; not an exhaustive errata search.
 - **Use/classification:** **background**; no theorem, definition or proof of the library is
   attributed to it. No agent opens its text (profile **U**); a comparison that needs this
   manifestation stays digest-based with the primary-source comparison outstanding
@@ -441,13 +441,13 @@ Registered under #1170, parent #1166. The catalogue records below come from #117
 - **Rights/evidence:** **U**. The Crossref record has no `license` field; its only `link`
   entry, for the version of record, is marked for similarity checking. The
   [OpenAlex record](https://api.openalex.org/works/doi:10.1137/17m1159439) lists `cc-by` for
-  the published version; that field is derived by OpenAlex, not deposited by the publisher.
-  This conflict is unresolved and is not resolved by opening the article. Metadata records
-  inspected 2026-12-25 JST; no article text was opened, and no source prose or figures are
-  reproduced.
+  the published version. That value is OpenAlex's own; the publisher's Crossref deposit
+  carries no license field. This conflict is unresolved and is not resolved by opening the
+  article. Metadata records inspected 2026-12-25 JST; no article text was opened, and no
+  source prose or figures are reproduced.
 
 <a id="Obayashi17-1712.05103"></a>
-### Obayashi17-1712.05103 — volume-optimal cycles, arXiv preprint (background; metadata only)
+### Obayashi17-1712.05103 — volume optimal cycles, arXiv preprint (background; metadata only)
 
 - **Identity/version:** creator Obayashi, Ippei. *Volume Optimal Cycle: Tightest
   representative cycle of a generator on persistent homology*. arXiv 1712.05103, DOI
@@ -461,15 +461,17 @@ Registered under #1170, parent #1166. The catalogue records below come from #117
   Crossref record of [Obayashi18-VoR](#Obayashi18-VoR) (empty `relation`) nor the DataCite
   record (empty `relatedIdentifiers`) relates the two manifestations. The relation is
   recorded in the Crossref record of [Obayashi23-VoR](#Obayashi23-VoR): its reference
-  `119_CR26` reads "Preprint version of Obayashi (2018), arXiv:1712.05103" and is mapped to
-  DOI 10.1137/17M1159439. The OpenAlex record of Obayashi18-VoR also lists arXiv 1712.05103
+  `119_CR26` contains "Preprint version of Obayashi (2018), arXiv:1712.05103" and carries
+  DOI 10.1137/17M1159439 with `doi-asserted-by` `crossref` (a Crossref match, not a publisher
+  assertion). The OpenAlex record of Obayashi18-VoR also lists arXiv 1712.05103
   as a `submittedVersion` location. Statement alignment of the two manifestations is
-  unverified. Errata: the DataCite record lists no related identifier; no update record
-  found; not an exhaustive errata search.
+  unverified. Errata: the DataCite record lists no related identifier; later versions are
+  unresolved; not an exhaustive errata search.
 - **Use/classification:** **background**; no theorem, definition or proof of the library is
   attributed to it. No agent opens its text (profile **AR**).
-- **Rights/evidence:** **AR**, recorded as: DataCite version 1 (submitted 2017-12-14), rights
-  "arXiv.org perpetual, non-exclusive license" with URI
+- **Rights/evidence:** **AR** on DataCite metadata only, not on the exact version's license
+  link or banner that the profile table names. Recorded as: DataCite version 1 (submitted
+  2017-12-14), rights "arXiv.org perpetual, non-exclusive license" with URI
   `http://arxiv.org/licenses/nonexclusive-distrib/1.0/`, on the DOI without a version suffix;
   later versions and per-version grants unresolved; the arXiv license banner of an exact
   version was not inspected. The AR conditions of the profile table apply. Metadata record
@@ -477,7 +479,7 @@ Registered under #1170, parent #1166. The catalogue records below come from #117
   reproduced.
 
 <a id="Obayashi23-VoR"></a>
-### Obayashi23-VoR — stable volumes, journal version of record (background; may be opened)
+### Obayashi23-VoR — stable volumes, journal version of record (background; metadata only; profile CC4)
 
 - **Identity/version:** Ippei Obayashi (sole author in the record; ORCID
   [0000-0002-7207-7280](https://orcid.org/0000-0002-7207-7280), recorded as not
@@ -492,12 +494,13 @@ Registered under #1170, parent #1166. The catalogue records below come from #117
   [OpenAlex record](https://api.openalex.org/works/doi:10.1007/s41468-023-00119-8) lists a
   `submittedVersion` location at arXiv 2109.11711; that manifestation is not registered here,
   has no profile and is not opened. Errata: the record has no `update-to` or `updated-by`
-  field; no Crossref update record found; not an exhaustive errata search.
+  field; no update is linked from the record; not an exhaustive errata search.
 - **Use/classification:** **background**; no theorem, definition or proof of the library is
   attributed to it, and this entry contains no summary of the article. Of the three volume
   sources registered here, this is the manifestation that later comparisons may open, under
   `lean-review-routing` § Source beats digest and the CC4 conditions; no agent opens the text
-  of [Obayashi18-VoR](#Obayashi18-VoR) or [Obayashi17-1712.05103](#Obayashi17-1712.05103).
+  of [Obayashi18-VoR](#Obayashi18-VoR) (**U**) or
+  [Obayashi17-1712.05103](#Obayashi17-1712.05103) (**AR**) while those profiles stand.
   The mapping of declarations to these manifestations is added by the Lean units of
   [#1783](https://github.com/uda-lab/tda-lib/issues/1783).
 - **Rights/evidence:** **CC4**. The Crossref record has two `license` entries with the URL
