@@ -97,6 +97,28 @@ cross-version compatibility promise.
   `isolated_stays`, `deep_perimeter`, `deep_vertexFaces`, `deep_edges`, `deep_triangles` and
   `deep_intermediate`.
 
+- Unit-edge lift and the boundary identities for each collar, over `F = ZMod 2`:
+  `TDA.Simplicial.boundaryMatrix_binary` and `TDA.Simplicial.boundary_apply_binary` express the
+  binary boundary by incidence.
+  `TDA.Simplicial.Localization.liftChain`, `liftCycle` and `liftFaces` repeat old edge and
+  triangle coefficients on the segments and collar triangles of `mesh L`;
+  `boundary_liftChain_oldVertex` and `boundary_liftChain_of_ne` give the vertex boundary of a
+  lifted chain at vertex faces, `oldVertex_not_mem_edge` and `sum_liftChain_unused` show that an
+  unused old label lies in no edge of the mesh, so the incidence sum there is zero, `lift_cost`
+  preserves weighted support with unit weights, `lift_boundary` commutes with the boundary, and
+  `lift_attainable` transfers attainability at every threshold.
+  `boundary_segment`, `boundary_diagonal`, `boundary_radial`, `boundary_ring_of_lt`,
+  `boundary_ring_last` and `boundary_spoke` list the triangles containing each edge of the mesh,
+  with `perimSegment`, `perimSegment_val`, `existsUnique_perimSegment_eq`,
+  `perimSegment_ne_segment` and `card_segment_cofaces` for segments; `lift_add_boundary_segment`,
+  `lift_add_boundary_diagonal`, `lift_add_boundary_radial`, `lift_add_boundary_ring_of_lt`,
+  `lift_add_boundary_ring_last` and `lift_add_boundary_spoke` give the coefficients of a lifted
+  cycle plus the boundary of an arbitrary fine filling; `liftChain_segment`, `liftChain_private`,
+  `liftCycle_val` and `liftFaces_apply` evaluate the lifts. Public examples are `fan_perimeter`,
+  `fan_segment_orders`, `fan_multiplicity`, `fan_two_cancel`, `fan_three_odd`,
+  `fan_outer_wraparound`, `fan_cap_values`, `fan_cap_cost`, `fan_standalone`, `fan_lift_cost`,
+  `empty_lift_cost` and `unused_vertex`.
+
 - Port complex face indices: `TDA.Simplicial.Patch.Edge P` tags the row edges, the shell and
   port edges of each column and the padding edges, and `edge P` gives their vertex pairs;
   `edge_card` and `edge_mem` make each a two-vertex face. `edge_injective` and `tri_injective`

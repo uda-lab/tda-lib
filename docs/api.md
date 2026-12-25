@@ -1628,6 +1628,77 @@ unit triangle at depth `2` (`deep_perimeter`, `deep_vertexFaces`, `deep_edges`,
 `deep_triangles`: `10` vertices, `24` edges, `15` triangles), where each edge of the
 intermediate ring lies in a triangle of both adjacent bands (`deep_intermediate`).
 
+### Unit-edge lift and the boundary identities for each collar
+
+`TDA.Simplicial.Localization.Lift` works over `F = ZMod 2` with the face enumeration of
+`TDA.Simplicial.Localization.Basic`. For a complex `K` on a linearly ordered vertex type `V`,
+with `[Fintype (Face K (d + 1))]`, `[DecidableEq (Face K (d + 1))]` and `[Finite (Face K d)]`,
+`TDA.Simplicial.boundaryMatrix_binary` states
+`boundaryMatrix K F d τ σ = if τ.1 ⊆ σ.1 then 1 else 0`, and
+`TDA.Simplicial.boundary_apply_binary` gives
+`(coordinateBoundaryToCycles K F d x : Face K d → F) τ = ∑ σ, if τ.1 ⊆ σ.1 then x σ else 0`.
+
+For `L : Plan n`, `liftChain L : Chain1 L.base →ₗ[F] Chain1 (mesh L)` repeats the coefficient of
+each old edge on every segment of its path (`liftChain_segment`) and is zero on the private
+collar edges (`liftChain_private`). For vertex faces `u` of `mesh L` and `v` of `L.base` with
+`u.1 = {oldVertex L a}` and `v.1 = {a}`, `boundary_liftChain_oldVertex` equates the boundary of
+`liftChain L c` at `u` with the boundary of `c` at `v`; `boundary_liftChain_of_ne` makes it zero
+at every vertex face that is not `{oldVertex L a}` for any `a`, which covers the interior path
+vertices and the collar vertices. An old label `a` with `{a} ∉ L.base.faces` gives no vertex face
+of `mesh L`: `oldVertex_not_mem_edge` states `oldVertex L a ∉ e.1` for every
+`e : EdgeOf (mesh L)`, and `sum_liftChain_unused` states
+`∑ e : EdgeOf (mesh L), (if oldVertex L a ∈ e.1 then liftChain L c e else 0) = 0` for every
+`c : Chain1 L.base`. `liftCycle L : Cycle1 L.base →ₗ[F] Cycle1 (mesh L)` is the
+restriction to cycles (`liftCycle_val`), and
+`liftFaces L : (Face L.base.toPre 2 → F) →ₗ[F] (Face (mesh L).toPre 2 → F)` gives each triangle
+of the collar of `t` the coefficient of `t` (`liftFaces_apply`). `lift_cost` states
+`cost (mesh L) (fun _ => 1) (liftCycle L z).val = cost L.base L.weight z.val`, `lift_boundary`
+states `liftCycle L (coordinateBoundaryToCycles L.base.toPre F 1 x) =
+coordinateBoundaryToCycles (mesh L).toPre F 1 (liftFaces L x)`, and `lift_attainable` turns
+`attainable L.base L.weight z k` into `attainable (mesh L) (fun _ => 1) (liftCycle L z) k` for
+every threshold `k`.
+
+For an arbitrary fine filling `y : Face (mesh L).toPre 2 → F`, the boundary of `y` at each edge
+of `mesh L` is the sum of `y` over the triangles containing it. Positions around a ring are
+cyclic, `i - 1` being `(finRotate _).symm i`; `triEquiv L ⟨t, .band j false i⟩` and
+`triEquiv L ⟨t, .band j true i⟩` are the outer and inner triangles `(j, i)` of the collar of `t`.
+
+| Edge | Triangles containing it | Theorem |
+|---|---|---|
+| diagonal `(j, i)` | outer `(j, i)`, inner `(j, i)` | `boundary_diagonal` |
+| radial `(j, i)` | inner `(j, i)`, outer `(j, i - 1)` | `boundary_radial` |
+| ring `k + 1`, edge `i`, with `k + 1 < L.depth` | inner `(k, i)`, outer `(k + 1, i)` | `boundary_ring_of_lt` |
+| ring `k + 1`, edge `i`, with `k + 1 = L.depth` | inner `(k, i)`, cap `i` | `boundary_ring_last` |
+| spoke `i` | caps `i - 1` and `i` | `boundary_spoke` |
+
+`perimSegment L t p` is the segment at position `p` of the perimeter of `t`
+(`perimSegment_val`). `boundary_segment` sums `y` over the outer triangles `(0, p)` with
+`perimSegment L t p = segment L e j`; such a position exists exactly when `e.1 ⊆ t.1`, and it is
+then unique (`existsUnique_perimSegment_eq`, `perimSegment_ne_segment`), so
+`card_segment_cofaces` counts the mesh triangles containing `segment L e j` as the old triangles
+containing `e`. The coefficients of `liftCycle L z + coordinateBoundaryToCycles (mesh L).toPre F 1
+y` are `z.val e` plus that sum on `segment L e j` (`lift_add_boundary_segment`) and the sums of
+the table on the private edges (`lift_add_boundary_diagonal`, `lift_add_boundary_radial`,
+`lift_add_boundary_ring_of_lt`, `lift_add_boundary_ring_last`, `lift_add_boundary_spoke`).
+
+The fixtures in `TDA.Simplicial.Localization.LiftExamples` use `fan` on `Fin 7`, with the
+triangles `{0, 1, 2}`, `{0, 2, 3}`, `{0, 2, 4}` and the standalone edge `{5, 6}`, weight `2` on
+`{0, 2}`, `1` on the other edges and depth `2` (`fan_perimeter`). The first perimeter lists the
+segments of `{0, 2}` as `(1, 0)` and the second as `(0, 1)` (`fan_segment_orders`), and each
+segment lies in three mesh triangles (`fan_multiplicity`). Lifting the first two old triangles
+gives `0` on both segments and lifting all three gives `1` (`fan_two_cancel`,
+`fan_three_odd`). With only the outer triangle `(0, 3)` of the first collar selected, the
+wraparound diagonal `(0, 3)` and the radial edge `(0, 0)` get `1` (`fan_outer_wraparound`). The
+filling by cap `0` gets `1` on the last-ring edge `0` and the spokes `0` and `1`
+(`fan_cap_values`) and has three nonzero boundary edges (`fan_cap_cost`). The segment of
+`{5, 6}` lies in no triangle and gets `0` from every fine filling (`fan_standalone`).
+`lift_cost` gives `4` on the boundary of `{0, 1, 2}` (`fan_lift_cost`) and `0` on the empty
+complex on `Fin 0` (`empty_lift_cost`). On the down-closure of the edge `{1, 2}` on `Fin 3`, with
+unit weight and depth `1`, the label `0` is unused: `{oldVertex unusedPlan 0}` is not a face of
+the subdivision, `oldVertex unusedPlan 0` lies in no edge of the subdivision (which has the
+segment of `{1, 2}` as an edge), and the incidence sum of every lifted chain at it is `0`
+(`unused_vertex`).
+
 ### Finite graph complexes and edge-weight filtrations
 
 For a finite simple graph `G` on a linearly ordered vertex type,
