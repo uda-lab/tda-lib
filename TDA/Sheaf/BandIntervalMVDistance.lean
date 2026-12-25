@@ -25,18 +25,18 @@ variable (k : Type) [Field k]
 
 set_option quotPrecheck false in
 local notation "Mod" => ModuleCat.{0} k
-local notation "Sh" => realLine.Sheaf Mod
+local notation "Sh" => TopologicalSheaf Mod realLine
 local notation "Γ" => derivedSections (X := realLine) k
 local notation "Coh" => openCohomology (X := realLine) k
 local notation "ρ" => derivedSectionsRestr (X := realLine) k
 local notation "H" n => Plus.homologyFunctor Mod n
 
-variable [HasDerivedCategory (realLine.Sheaf (ModuleCat.{0} k))]
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine)]
   [HasDerivedCategory (ModuleCat.{0} k)]
-  [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat.{0} k))]
-  [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat.{0} k))]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (D a))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (Z a b))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc u v)))]
 
 variable {ε : ℝ≥0}
 
@@ -87,9 +87,9 @@ private def intervalDualInterleaving {F G : Plus Sh} (w : Witness k ε.coe_nonne
     (windowDualMap_comp k w.inv w.hom w.inv_hom n)
 
 
-omit [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat.{0} k))] in
+omit [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (Z a b))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc u v)))] in
 private theorem windowCohomologyBoundary_corners {U V S N A B S' N' : Opens realLine}
     (hU : (U : Set ℝ).OrdConnected) (hV : (V : Set ℝ).OrdConnected)
     (hs : S = U ⊓ V) (hn : N = U ⊔ V) (hs' : S' = A ⊓ B) (hn' : N' = A ⊔ B)
@@ -133,10 +133,10 @@ private theorem intervalCohomologyBoundary (Q : IntervalMVSquare) (F : Plus Sh) 
       (bandOpen_toOpens ε Q.left) (bandOpen_toOpens ε Q.right)
       (bandOpen_toOpens ε Q.sw) (bandOpen_toOpens ε Q.ne) F i
 
-omit [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat.{0} k))]
-  [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat.{0} k))] in
+omit [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (D a))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (Z a b))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc u v)))] in
 private theorem intervalSectionsMVδ_map {F G : Plus Sh} (Q : IntervalMVSquare) (a : F ⟶ G)
     (i : ℤ) :
     (Coh Q.sw.toOpens i).map a ≫ intervalSectionsMVδ k Q G i =
@@ -179,8 +179,8 @@ private theorem windowDualMap_boundary {F G : Plus Sh} (a : (T k ε).obj F ⟶ G
 section Heights
 
 variable {X Y : TopCat.{0}} [R1Space X] [R1Space Y]
-  [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y)]
   (hpX : ∀ U : Opens X, ParacompactSpace U)
   (hpY : ∀ U : Opens Y, ParacompactSpace U)
   (hBX : Opens.IsBasis {U : Opens X | ContractibleSpace U})
@@ -247,8 +247,8 @@ open TDA.Topology TDA.Simplicial in
 finite PL heights gives a signed interval Mayer–Vietoris interleaving at the same radius. -/
 def Witness.intervalMVInterleaving_realizationHeight {V W : Type} [Fintype V] [Fintype W]
     (K : PreAbstractSimplicialComplex V) (L : PreAbstractSimplicialComplex W)
-    [HasDerivedCategory ((TopCat.of (Realization K)).Sheaf (ModuleCat.{0} k))]
-    [HasDerivedCategory ((TopCat.of (Realization L)).Sheaf (ModuleCat.{0} k))]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Realization K)))]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Realization L)))]
     (h : V → ℝ) (j : W → ℝ)
     (w : Witness k ε.coe_nonneg
       ((pushforwardPlus k (realizationHeight K h)).obj (constantCoefficients k _))
@@ -273,8 +273,8 @@ open TDA.Topology TDA.Simplicial in
 band distance between their bounded constant-coefficient derived direct images. -/
 theorem intervalMVDistance_le_distanceB_realizationHeight {V W : Type} [Fintype V] [Fintype W]
     (K : PreAbstractSimplicialComplex V) (L : PreAbstractSimplicialComplex W)
-    [HasDerivedCategory ((TopCat.of (Realization K)).Sheaf (ModuleCat.{0} k))]
-    [HasDerivedCategory ((TopCat.of (Realization L)).Sheaf (ModuleCat.{0} k))]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Realization K)))]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Realization L)))]
     (h : V → ℝ) (j : W → ℝ) :
     intervalMVDistance k (realizationHeight K h).hom (realizationHeight L j).hom ≤
       distanceB (boundedDirectImageRealizationHeight k K h)
