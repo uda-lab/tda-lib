@@ -1749,6 +1749,31 @@ filling cost `3`. The corresponding fixture theorems are `noColumns_thresholds`,
 `zeroDimension_residual` and `zeroDimension_pad_filling_cost` in
 `TDA.Simplicial.InternalWeightedLocalizationFixtures`.
 
+### Exact support-threshold transfer
+
+`TDA.Simplicial.Localization.Transfer` builds `plan P` with base
+`Patch.complex P`, edge costs `weights P` and depth `3*r+1`. `unitLE P b k` records
+attainability of the lifted reference cycle on the unit-weight mesh at threshold `k`.
+`unit_iff` proves the exact characterization
+`unitLE P b k ↔ ∃ x, 3 * wt (b + Patch.mat P *ᵥ x) ≤ k`, including thresholds at and
+above the collar depth. `threshold_iff` transfers thresholds `3*k` to `residualLE P b k`.
+For positive `d`, `gap_iff` transfers the multiplicative inequality
+`∃ t, unitLE P b t ∧ d*t ≤ a*(3*k)` exactly to
+`∃ x, d*wt (b + Patch.mat P *ᵥ x) ≤ a*k`. `mesh_faces_card_le` bounds the number of
+stored faces by `2500 * (r+c+Patch.mass P+1)^3`, including empty and pad-only cases.
+`TDA.Simplicial.InternalTransferExamples.cyclic_successor_wraps` checks cyclic wraparound.
+`TDA.Simplicial.InternalTransferExamples.empty_system_unit_zero` and
+`TDA.Simplicial.InternalTransferExamples.one_occurrence_zero_class` check the empty system and
+a cancellable single occurrence.
+`TDA.Simplicial.InternalTransferExamples.unsupported_row_unit_minimum` and
+`TDA.Simplicial.InternalTransferExamples.repeated_occurrences_unit_minimum` check the
+unsupported and repeated rows at thresholds `2` and `3`.
+`TDA.Simplicial.InternalTransferExamples.equal_factor_endpoints` checks the `a=d=1` endpoints;
+`TDA.Simplicial.InternalTransferExamples.three_to_two_equality` checks equality for three
+unsupported rows; and
+`TDA.Simplicial.InternalTransferExamples.unsupported_mesh_faces_bound` checks the mesh face
+bound, including the pad.
+
 ### Finite graph complexes and edge-weight filtrations
 
 For a finite simple graph `G` on a linearly ordered vertex type,

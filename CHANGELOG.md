@@ -193,6 +193,22 @@ cross-version compatibility promise.
   by the unit-weight residual of the fine filling. `collar_iff` equates attainability on the
   weighted base and unit-weight mesh at every threshold strictly below the collar depth.
 
+- Exact support-threshold transfer in `TDA.Simplicial.Localization.Transfer`. `plan P` uses
+  `Patch.complex P`, the `weights P` edge costs and collar depth `3*r+1`. `unit_iff` identifies
+  every fine unit threshold with residual support at three times the Hamming weight, and
+  `threshold_iff` gives the exact threshold transfer. For positive `d`, `gap_iff` preserves
+  multiplicative gap inequalities; `mesh_faces_card_le` bounds all stored faces, including
+  the pad. `TDA.Simplicial.Localization.TransferExamples` checks
+  `TDA.Simplicial.InternalTransferExamples.cyclic_successor_wraps`,
+  `TDA.Simplicial.InternalTransferExamples.empty_system_unit_zero`,
+  `TDA.Simplicial.InternalTransferExamples.one_occurrence_zero_class`,
+  `TDA.Simplicial.InternalTransferExamples.unsupported_row_unit_minimum`,
+  `TDA.Simplicial.InternalTransferExamples.repeated_occurrences_unit_minimum`,
+  `TDA.Simplicial.InternalTransferExamples.equal_factor_endpoints`,
+  `TDA.Simplicial.InternalTransferExamples.three_to_two_equality` and
+  `TDA.Simplicial.InternalTransferExamples.unsupported_mesh_faces_bound` for wraparound,
+  zero, threshold, equality and face-count cases.
+
 - Port complex face indices: `TDA.Simplicial.Patch.Edge P` tags the row edges, the shell and
   port edges of each column and the padding edges, and `edge P` gives their vertex pairs;
   `edge_card` and `edge_mem` make each a two-vertex face. `edge_injective` and `tri_injective`
