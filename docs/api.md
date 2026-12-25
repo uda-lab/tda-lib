@@ -755,6 +755,17 @@ linear filling map, and `fillLinear_apply`, `fill_injective` and `loop_injective
 action and the injectivity of both maps. `boundary_fill` computes the filling boundary as
 `loop P (mat P *ᵥ v)`, while `supported_iff` characterizes exactly the boundaries of fillings.
 
+### Second homology and matrix rank of the port complex
+
+For `P : Ports r c`, with `F = ZMod 2`, `kernelHomology P` gives a linear equivalence from
+`LinearMap.ker (Matrix.toLin' (mat P))` to the actual degree-two `simplicialHomology (K P) F 2`.
+`beta2 P` is the finrank of that homology module. `rank_add_beta2` states
+`(mat P).rank + beta2 P = c`; `recover_rank` states the natural subtraction formula
+`c - beta2 P = (mat P).rank`.
+
+`RankExamples` applies these results to an empty input, a two-by-two identity, two empty
+columns, equal nonzero columns, a repeated row in one column and a three-port cyclic column.
+
 ### Explicit simplex stream
 
 `TDA.Simplicial.Patch.Sparse` stores a row count and `List (List (Fin r))`; repeated row

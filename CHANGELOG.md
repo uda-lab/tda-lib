@@ -115,6 +115,12 @@ cross-version compatibility promise.
   exactly those row-loop boundaries. `BoundaryExamples` checks duplicate ports, cyclic position
   `2`, pad support, empty columns, the padding-only patch and the concrete face counts.
 
+- Second homology and matrix rank for patch complexes, in `TDA.Simplicial.Patch.Rank`.
+  `kernelHomology` identifies `LinearMap.ker (Matrix.toLin' (mat P))` with the actual
+  `simplicialHomology (K P) F 2`, where `F = ZMod 2`. `beta2` is its finrank,
+  `rank_add_beta2` gives `(mat P).rank + beta2 P = c`, and `recover_rank` gives
+  `c - beta2 P = (mat P).rank`.
+
 - Integral edge costs transfer residual weight to row cycles in
   `TDA.Simplicial.Localization.Weighted`. `wt` is `hammingNorm`, and `residualLE P b k` records
   whether some column assignment leaves residual weight at most `k`. `reference P b` is the
