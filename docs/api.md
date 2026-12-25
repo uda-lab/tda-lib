@@ -883,6 +883,19 @@ equality on the sample. `OccurrenceMatching.cost_le_of_cases` accepts separate b
 matched and deleted finite source occurrences, with the target and essential cost premises
 and the target decidability of `cost_le_of_decidable`.
 
+Call the finite occurrence `x i` isolated at `ρ` when `ρ ≤ diagonalCost (x i)` (`hdiag`) and
+`ρ ≤ finitePairCost (x i) (x i')` for every other finite occurrence `i' ≠ i` of the same side
+(`hsep`). Labels are occurrences, so equal pairs with different labels count separately;
+essential births are matched among themselves and enter only through the matching cost or
+`bottleneck`. For such an `i`, `OccurrenceMatching.exists_partner_of_isolated` takes a matching
+of cost at most `ε` with `ε < ρ`. It gives `M.finite i = some j` with
+`finitePairCost (x i) (y j) ≤ ε`, and
+`ρ ≤ finitePairCost (x i) (y j') + ε` for every `j' ≠ j`. `exists_partner_of_bottleneck_le`
+gives the same two bounds under `bottleneck D E ≤ ε` and `ε < ρ`, where `x` and `y` list the
+finite parts of `D` and `E`. Under `bottleneck D E ≤ ε` and `ε + ε < ρ`,
+`existsUnique_partner_of_bottleneck_le` states that exactly one label `j` of `y` satisfies
+`finitePairCost (x i) (y j) ≤ ε`.
+
 For a finite coordinate grid, `CoordinateGrid.lan` is Mathlib's actual left
 Kan extension along the grid inclusion. At each real grade with a lower grid
 point, `floor` selects the greatest such point and `appIso` identifies the

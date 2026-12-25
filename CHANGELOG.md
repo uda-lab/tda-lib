@@ -8,6 +8,15 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- Partners of isolated diagram points, in `TDA.Persistence.DiagramBottleneckIsolated`. The
+  finite occurrence `x i` is isolated at `ρ` when `ρ ≤ diagonalCost (x i)` (`hdiag`) and
+  `ρ ≤ finitePairCost (x i) (x i')` for every `i' ≠ i` (`hsep`), equal pairs with different
+  labels included. For such an `i`, `OccurrenceMatching.exists_partner_of_isolated` (matching
+  cost at most `ε < ρ`) and `exists_partner_of_bottleneck_le` (`bottleneck D E ≤ ε < ρ`) give a
+  partner `j` within `ε` such that every `j' ≠ j` satisfies
+  `ρ ≤ finitePairCost (x i) (y j') + ε`, and `existsUnique_partner_of_bottleneck_le`
+  (`bottleneck D E ≤ ε`, `ε + ε < ρ`) gives exactly one target label within `ε`.
+
 - Specification of a column reduction and uniqueness of its pivots, in
   `TDA.Persistence.Reduction`: `IsColumnReduction D R V` states `R = D * V` with `V` upper
   triangular with ones on the diagonal and distinct pivots in the nonzero columns of `R`, for
