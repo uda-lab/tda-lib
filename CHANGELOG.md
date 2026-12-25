@@ -34,6 +34,7 @@ cross-version compatibility promise.
   `IsColumnReduction.degreeRestricted` certifies the restricted reduction, and
   `IsColumnReduction.degreeRestricted_columnPivot` and
   `IsColumnReduction.degreeRestricted_isEssential_iff` preserve pivots and essential indices.
+
 - Equal continuous maps induce an isomorphism of derived inverse-image functors via
   `pullbackPlusCongrIso`. The indexed transports `congrIsoOfEq` and `congrIsoOfEq₂` have
   formulas for reflexivity (`congrIsoOfEq_refl`) and equality morphisms
