@@ -3327,10 +3327,10 @@ Import `TDA.Persistence.InterleavingComplexity.Gap`. For a mask `M : Mask n`,
 `AtRadius M ε` means the validated presentations of `left M` and `right M` admit a
 real-coordinate interleaving at radius `ε`; `dist M` is their coordinate interleaving distance.
 For `0 < n`, `atRadius_iff` states that an interleaving exists exactly when
-`(1 ≤ ε ∧ InverseOK M) ∨ 3 ≤ ε`. `gap` proves the distance is `1` when `InverseOK M` holds
-and `3` otherwise.
+`(1 ≤ ε ∧ InverseOK M) ∨ 3 ≤ ε`. Under the same positive-size hypothesis, `gap` proves the
+distance is `1` when `InverseOK M` holds and `3` otherwise.
 
-`estimate_lt_three_iff` states that if `1 ≤ c`, `c < 3`, `dist M ≤ y` and
+For `0 < n`, `estimate_lt_three_iff` states that if `1 ≤ c`, `c < 3`, `dist M ≤ y` and
 `y ≤ c * dist M`, then `y < 3` exactly when `InverseOK M`. This is the one-sided estimate
 convention for these coordinate interleaving distances.
 
