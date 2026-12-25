@@ -4400,3 +4400,25 @@ import TDA
 #print axioms TDA.Reeb.Complexity.readPair_counts
 #print axioms TDA.Reeb.Complexity.readR_counts
 #print axioms TDA.Reeb.Complexity.readM_counts
+
+-- Natural tables on finite grids.
+#print axioms TDA.Reeb.Complexity.Adequate
+#print axioms TDA.Reeb.Complexity.Adequate.mk
+#print axioms TDA.Reeb.Complexity.Adequate.base
+#print axioms TDA.Reeb.Complexity.Adequate.shift
+#print axioms TDA.Reeb.Complexity.Table
+#print axioms TDA.Reeb.Complexity.Table.mk
+#print axioms TDA.Reeb.Complexity.Table.run
+#print axioms TDA.Reeb.Complexity.Table.natural
+#print axioms TDA.Reeb.Complexity.applyAt
+#print axioms TDA.Reeb.Complexity.applyAt_natural
+#print axioms TDA.Reeb.Complexity.applyAt_view
+#print axioms TDA.Reeb.Complexity.tableEquiv
+#print axioms TDA.Reeb.Complexity.tableEquiv_app
+#print axioms TDA.Reeb.Complexity.Live
+#print axioms TDA.Reeb.Complexity.le_iio_of_upper_eq
+#print axioms TDA.Reeb.Complexity.ray
+#print axioms TDA.Reeb.Complexity.dead_empty
+#print axioms TDA.Reeb.Complexity.live_top_unique
+#print axioms TDA.Reeb.Complexity.live_ray_bijective
+#print axioms TDA.Reeb.Complexity.ray_natural

@@ -1798,6 +1798,37 @@ unsupported rows; and
 `TDA.Simplicial.InternalTransferExamples.unsupported_mesh_faces_bound` checks the mesh face
 bound, including the pad.
 
+### Exact source gap for three-dimensional matching
+
+`TDA.Simplicial.Localization.ExactSource` constructs a binary port system for a list
+`T : List (Fin q × Fin q × Fin q)`. `rows q m` allocates `q + 1` replicated equations for
+each of the `3*q` coordinate values and one distinct selector equation for each occurrence.
+`system q T` places the three coordinate incidences and that occurrence's selector in each
+column; `rhs q m` assigns one to coordinate equations and zero to selector equations.
+`Perfect q T` means a subset of zero-based occurrence indices covers every coordinate value
+exactly once in all three positions. `perfect_iff q T` identifies this condition with
+`unitLE (system q T) (rhs q T.length) (3*q)`. If `Perfect q T` fails,
+`strict_no q T h` rules out threshold `3*q+2`.
+`TDA.Simplicial.Localization.ExactSourceExamples` checks the empty `q=0` instance, the empty
+and single-triple `q=1` cases, two identical occurrences with distinct selector rows and
+residual weight eight when both are selected, and a non-covering `q=2` instance.
+
+### Explicit equation and cycle wires
+
+`TDA.Simplicial.Localization.EquationWire` stores a row count, column occurrence lists, target
+bits and a residual threshold. `equationValid` checks the target length and each occurrence's
+row bound; `decodePorts` preserves occurrences in `Patch.Ports`, and `decodeTarget` maps the
+bits to `ZMod 2`. `equationYes` applies `residualLE` to those decoded values. `CycleWire` stores
+explicit face records, edge bits and a support threshold. `cycleValid` checks sorted distinct
+faces, closure, edge-bit count and even selected-edge incidence at each vertex. `cycleYes`
+asks for a homologous cycle within the stored unit-support threshold. `emitUnit` serializes
+the subdivision and lifted reference cycle in the base simplex stream’s encounter order. Malformed equation wires
+produce `([[]], [], 0)`. For a valid input, `emitUnit_decode` proves validity of the output,
+gives its tripled threshold, and identifies its unit-weight attainability at every replacement
+threshold with `unitLE`. `emitUnit_iff` identifies membership in `equationYes` with membership
+of the emitted instance in `cycleYes`. The fixtures in
+`TDA.Simplicial.Localization.WireExamples` exercise emitted edge bits and rejected records.
+
 ### Finite graph complexes and edge-weight filtrations
 
 For a finite simple graph `G` on a linearly ordered vertex type,
@@ -3255,6 +3286,21 @@ The fixtures in `TDA.Persistence.InterleavingComplexity.StaircaseExamples` check
 `(0,1)` and `(1,0)` before and at their join, a repeated grade, separation between summands,
 the ordered rows `00, 11, 11, 00`, diagonal rows, `n = 0`, `s = 0`, and the final row-major
 generator and relation indices for `n = 2`, `s = 2`.
+
+### Masked inverses from staircase interleavings
+
+Import `TDA.Persistence.InterleavingComplexity.Compress`. For `L N : Family n s`,
+`allowed ε L N a` says that if the entry `a j i` is nonzero, then for every source slot `t`
+in summand `i` there is a target slot `u` in summand `j` whose birth in `N` is at most the
+`ε`-translated birth in `L`. `MatrixPair ε L N` asks for matrices satisfying this mask in both
+directions and inverse equations in both orders. `compress` proves that an
+`ε`-interleaving of the validated presentations yields such a pair whenever `0 < s`, including
+families with repeated births and empty summand sets.
+
+The fixtures in `TDA.Persistence.InterleavingComplexity.CompressExamples` construct a
+zero-shift interleaving whose block lifts project to the non-permutation binary shear, test a
+missing-target-slot constraint, and exercise one-slot and zero-summand families. This is an
+independent construction and makes no paper-equivalence claim.
 
 ### Finite presentations of categorical colimits
 
@@ -7108,6 +7154,17 @@ to tree witnesses. `stayBornLate` is a radius-one interleaving of the trees with
 `0, 1` built by `ofPointwise`; `stayBornLate_toFun`, `stayBornLate_invFun` and
 `stay_bornLate_treeAt` record its components and the interleavings in both orders.
 
+### Live intervals of merge cosheaves
+
+`TDA.Reeb.Complexity.Live g I` means that the interval meets the closed height span of the grid.
+`le_iio_of_upper_eq` places any interval with finite upper endpoint `u` inside `iio u`, and
+`ray g X u` identifies the interval cosheaf at `iio u` with the strict merge tree at height `u`.
+For a live interval with finite upper endpoint `u`, `live_ray_bijective` proves that the
+cosheaf map along its inclusion into `iio u` is bijective. `ray_natural` identifies the
+inclusion maps of lower rays with the advancement maps of the strict merge tree.
+`dead_empty` proves that an interval disjoint from the closed height span has an empty cosheaf
+value. If a live interval has upper endpoint `⊤`, `live_top_unique` gives a unique component.
+
 ### Changing the cut of finite merge trees
 
 For `g : Grid n`, `t : ℝ` and `ε : ℝ≥0`, `TDA.Reeb.Complexity.stage_window` gives `δ > 0` such
@@ -7202,6 +7259,21 @@ inclusions. On rational grids,
 `roundCell` thickens a source code and scans the target levels using rational
 comparisons. `roundCell_spec` identifies its view with the envelope of the thickened
 source interval, including at radius zero.
+
+### Natural tables on finite grids
+
+In `TDA.Reeb.Complexity.ShiftTable`, `Adequate S T ε` requires the target grid `T` to contain
+the levels of `S` and the levels shifted by `±ε`. A `Table S T L N ε` assigns a map from the
+`L` components to the `N` components thickened by `ε` at each cell of `T`, and its `natural`
+field requires these maps to commute with every cell inclusion.
+
+`applyAt h a I` extends a table `a` to any open interval `I` by choosing a normal cell of `T`
+for the envelope of `I` and transporting the component classes across the equal-envelope
+intervals. `applyAt_natural` proves that these extended maps commute with every inclusion of
+open intervals, and `applyAt_view` identifies the extension on a target cell with its specified
+table entry. `tableEquiv h` identifies natural tables with natural transformations from the
+component cosheaf of `L` to the `ε`-smoothed component cosheaf of `N`; `tableEquiv_app` gives its
+pointwise evaluation formula.
 
 ### Common-grid wire for Reeb and merge problems
 
@@ -8602,6 +8674,13 @@ modules below use `u = 0`. Each derived category structure is an instance argume
   (`pullback_preservesFiniteLimits`, `pullback_additive`); its comparison maps are invertible
   (`isIso_rightDerivedFunctorPlusUnit_of_exact`, `isIso_rightDerivedFunctorPlusUnith_of_exact`).
   `pushforwardPlus k f` is the derived direct image `Rf_*`.
+- `pullbackPlusCongrIso k e` is the natural isomorphism of derived inverse-image functors
+  induced by an equality `e : f = g` of continuous maps. It specializes `congrIsoOfEq F e`,
+  the transport between objects of a category indexed by equal indices. The reflexivity law
+  is `congrIsoOfEq_refl`, and `congrIsoOfEq_hom` and `congrIsoOfEq_inv` identify the forward
+  and inverse morphisms with the equality morphisms of the indexed objects.
+  `congrIsoOfEq₂` transports a family in two indices, with forward morphism given by
+  `congrIsoOfEq₂_hom`.
 - `pushforwardPlusComp k f g : R(f ≫ g)_* ⟶ Rf_* ⋙ Rg_*` is invertible
   (`isIso_pushforwardPlusComp`, `pushforwardPlusCompIso`), and `pullbackPlusCompIso k f g :
   g⁻¹ ⋙ f⁻¹ ≅ (f ≫ g)⁻¹` comes from the underived `pullbackCompIso`. Both are associative

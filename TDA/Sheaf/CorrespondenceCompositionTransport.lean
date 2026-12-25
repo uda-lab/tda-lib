@@ -139,7 +139,8 @@ private theorem pullbackSquare_at_eq {i : A ⟶ B} {p : B ⟶ D} {j : A ⟶ C} {
     (h : i ≫ p = j ≫ q) :
     pullbackPlusSquare k h =
       (pullbackPlusCompIso k j q).hom ≫ eqToHom (congrArg (pullbackPlus k) h.symm) ≫
-        (pullbackPlusCompIso k i p).inv := rfl
+        (pullbackPlusCompIso k i p).inv := by
+  simp only [pullbackPlusSquare, congrIsoOfEq_hom]
 
 -- Both paths start at the triple inverse image. The cast identifies their composite indices.
 private theorem pullbackComp_assoc_cast (i : A ⟶ B) (j : B ⟶ C) (p : C ⟶ D)
@@ -395,7 +396,7 @@ private theorem chainCounitNat_along_second
   let incl := (pullbackPlusCompIso k β r).hom
   let out := (pullbackPlusCompIso k α q).inv
   let cast : pullbackPlus k (β ≫ r) ⟶ pullbackPlus k (α ≫ q) :=
-    eqToHom (congrArg (pullbackPlus k) w.symm)
+    (pullbackPlusCongrIso k w.symm).hom
   let mid := whiskerCounit (pullbackPlus k p) (pushforwardPlus k q)
     (pullbackPlus k q) (pullbackPlus k α) (derivedCounit k q)
   have hS : pullbackPlusSquare k w = incl ≫ cast ≫ out := rfl
@@ -408,7 +409,7 @@ private theorem chainCounitNat_along_second
   exact pasteCounit (Functor.whiskerLeft F incl) (Functor.whiskerLeft F cast)
     (Functor.whiskerLeft F out) mid (pullbackPlusCompIso k α p).hom (transportCounit k α p q)
     (chainCounitNat k p q α (β ≫ r) w) (Functor.whiskerLeft F (pullbackPlusSquare k w))
-    hB hθ (chainCounitNat_eq_whiskerLeft k p q α (β ≫ r) w)
+    hB hθ rfl
 
 omit [HasDerivedCategory (A'.Sheaf (ModuleCat.{0} k))]
   [HasDerivedCategory (B'.Sheaf (ModuleCat.{0} k))]
@@ -456,7 +457,7 @@ omit [HasDerivedCategory (A'.Sheaf (ModuleCat.{0} k))]
 /-- Transport of an ordinary derived correspondence along equalities of both legs. -/
 abbrev corrCast {p p' : A ⟶ X} {q q' : A ⟶ Y} (hp : p = p') (hq : q = q') :
     C[p, q] ⟶ C[p', q'] :=
-  eqToHom (congrArg₂ (fun l t => C[l, t]) hp hq)
+  (congrIsoOfEq₂ (fun l t => C[l, t]) hp hq).hom
 
 omit [HasDerivedCategory (A'.Sheaf (ModuleCat.{0} k))]
   [HasDerivedCategory (B.Sheaf (ModuleCat.{0} k))]
@@ -467,8 +468,10 @@ omit [HasDerivedCategory (A'.Sheaf (ModuleCat.{0} k))]
 /-- Consecutive identifications of the legs compose. -/
 theorem corrCast_trans {p p' p'' : A ⟶ X} {q q' q'' : A ⟶ Y}
     (hp : p = p') (hq : q = q') (hp' : p' = p'') (hq' : q' = q'') :
-    corrCast k hp hq ≫ corrCast k hp' hq' = corrCast k (hp.trans hp') (hq.trans hq') :=
-  eqToHom_trans _ _
+    corrCast k hp hq ≫ corrCast k hp' hq' = corrCast k (hp.trans hp') (hq.trans hq') := by
+  simpa only [corrCast, congrIsoOfEq₂_hom] using
+    (eqToHom_trans (congrArg₂ (fun l t => C[l, t]) hp hq)
+      (congrArg₂ (fun l t => C[l, t]) hp' hq'))
 
 omit [HasDerivedCategory (A'.Sheaf (ModuleCat.{0} k))]
   [HasDerivedCategory (B.Sheaf (ModuleCat.{0} k))]
@@ -480,8 +483,9 @@ omit [HasDerivedCategory (A'.Sheaf (ModuleCat.{0} k))]
 theorem corrCast_app {p p' : A ⟶ X} {q q' : A ⟶ Y}
     (hp : p = p') (hq : q = q') (M : D⁺[X]) :
     (corrCast k hp hq).app M =
-      eqToHom (congrArg₂ (fun l t => (C[l, t]).obj M) hp hq) :=
-  eqToHom_app _ _
+      eqToHom (congrArg₂ (fun l t => (C[l, t]).obj M) hp hq) := by
+  subst p' q'
+  rfl
 
 omit [HasDerivedCategory (B.Sheaf (ModuleCat.{0} k))]
   [HasDerivedCategory (B'.Sheaf (ModuleCat.{0} k))]
@@ -506,7 +510,7 @@ theorem corrCast_corrRestr (j : A' ⟶ A) {p p' : A ⟶ X} {q q' : A ⟶ Y}
       corrRestrAlong k j p q (congrArg (j ≫ ·) hp) (congrArg (j ≫ ·) hq) := by
   subst p'
   subst q'
-  simp only [corrCast, corrRestrAlong, eqToHom_refl, Category.id_comp, Category.comp_id]
+  simp only [corrCast, corrRestrAlong, congrIsoOfEq₂_hom, eqToHom_refl, Category.id_comp, Category.comp_id]
 
 omit [HasDerivedCategory (A'.Sheaf (ModuleCat.{0} k))]
   [HasDerivedCategory (B'.Sheaf (ModuleCat.{0} k))]
@@ -517,8 +521,7 @@ def correspondenceCompCast
     {p p' : A ⟶ X} {q q' : A ⟶ Y} {r r' : B ⟶ Y} {s s' : B ⟶ Z}
     (hp : p = p') (hq : q = q') (hr : r = r') (hs : s = s') :
     C[p, q] ⋙ C[r, s] ⟶ C[p', q'] ⋙ C[r', s'] :=
-  eqToHom (congrArg₂ (· ⋙ ·)
-    (congrArg₂ (fun l t => C[l, t]) hp hq) (congrArg₂ (fun l t => C[l, t]) hr hs))
+  corrCast k hp hq ◫ corrCast k hr hs
 
 omit [HasDerivedCategory (A'.Sheaf (ModuleCat.{0} k))]
   [HasDerivedCategory (B'.Sheaf (ModuleCat.{0} k))]
@@ -529,13 +532,7 @@ theorem corrCast_hcomp
     {p p' : A ⟶ X} {q q' : A ⟶ Y} {r r' : B ⟶ Y} {s s' : B ⟶ Z}
     (hp : p = p') (hq : q = q') (hr : r = r') (hs : s = s') :
     corrCast k hp hq ◫ corrCast k hr hs =
-      correspondenceCompCast k hp hq hr hs := by
-  subst p'
-  subst q'
-  subst r'
-  subst s'
-  ext M
-  simp [correspondenceCompCast, corrCast]
+      correspondenceCompCast k hp hq hr hs := rfl
 
 
 /-- Postcomposing the two paths in a commuting square gives equal composites. -/
@@ -616,7 +613,7 @@ private theorem transpose_corrRestrAlong (i : H' ⟶ B) (p : B ⟶ Y) (q : B ⟶
         (transportCounit k i p q).app M ≫
           eqToHom (congrArg (fun t => (pullbackPlus k t).obj M) hp) := by
   subst u v
-  simp only [corrRestrAlong, corrCast, eqToHom_refl, Category.comp_id, Category.id_comp,
+  simp only [corrRestrAlong, corrCast, congrIsoOfEq₂_hom, eqToHom_refl, Category.comp_id, Category.id_comp,
     Adjunction.homEquiv_counit, derivedAdjunction_counit, transportCounit_app]
   exact corrRestr_counit k i p q M
 
@@ -697,7 +694,7 @@ private theorem corrRestr_reindex_cast
       corrRestr k z' r s ≫ corrCast k a' b' := by
   subst z'
   exact (Category.assoc _ _ _).trans
-    (congrArg (corrRestr k z r s ≫ ·) (eqToHom_trans _ _))
+    (congrArg (corrRestr k z r s ≫ ·) (corrCast_trans k a b hu hv))
 
 omit [HasDerivedCategory (A'.Sheaf (ModuleCat.{0} k))]
   [HasDerivedCategory (B.Sheaf (ModuleCat.{0} k))]
@@ -757,9 +754,9 @@ private theorem pasteRestrictedCounit
     subst u'
     subst v'
     subst t'
-    simp only [corrCast, eqToHom_refl, Category.id_comp, Category.comp_id] at ha hc
+    simp only [corrCast, congrIsoOfEq₂_hom, eqToHom_refl, Category.id_comp, Category.comp_id] at ha hc
     subst a'
-    simp only [corrCast, eqToHom_refl, NatTrans.id_app, Functor.comp_obj, Category.comp_id]
+    simp only [corrCast, congrIsoOfEq₂_hom, eqToHom_refl, NatTrans.id_app, Functor.comp_obj, Category.comp_id]
     rw [← Functor.map_comp, hc]
   exact (postcomposeRestrictionTriangle _ _ _ _ _ _ lhs).trans (paste.trans hRhs.symm)
 
@@ -855,8 +852,8 @@ theorem corrCompToChain_congr
   subst q'
   subst r'
   subst s'
-  simp only [correspondenceCompCast, corrCast, eqToHom_refl, Category.id_comp,
-    Category.comp_id]
+  simp only [correspondenceCompCast, corrCast, congrIsoOfEq₂_hom, eqToHom_refl, Functor.id_hcomp,
+    Functor.whiskerLeft_id', Category.id_comp, Category.comp_id]
 
 /-- Restrictions of the factors commute with the chain base-change map, including the
 identifications of the source and target correspondence legs. -/
