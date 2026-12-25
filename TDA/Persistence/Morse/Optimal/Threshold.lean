@@ -15,10 +15,7 @@ private theorem pair_add_missed_le_capacity (G : Graph)
   let C := Patch.complex (ports G)
   have hdim : ∀ s ∈ C.faces, s.card ≤ 3 := by
     intro s hs
-    rcases (Patch.mem_complex (ports G) s).mp ((C.mem_toPre s).mpr hs) with
-      ⟨i, t, hne, hsub⟩ | ⟨z, hne, hsub⟩
-    · exact (Finset.card_le_card hsub).trans (by rw [Patch.rowEdge_card]; omega)
-    · exact (Finset.card_le_card hsub).trans (by rw [Patch.tri_card])
+    exact Patch.card_le_three_of_mem (ports G) ((C.mem_toPre s).mpr hs)
   have hdimRoot : ∀ s ∈ (rooted C).faces, s.card ≤ 3 := rooted_card_le C hdim
   have hverts : lowerCount (target G) R 0 ≤ Patch.size (ports G) := by
     have hnonempty : Nonempty (Face (target G).toPre 0) := by

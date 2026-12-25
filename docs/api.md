@@ -5269,8 +5269,8 @@ by `TDA.Persistence`) proves the exact cover threshold for every natural budget:
 `cover_iff_reaches` equates a cover of size at most `k` with an acyclic matching having at least
 `capacity G - k` pairs, including budgets greater than capacity. `exists_optimal_matching`
 proves that a global maximum-cardinality matching exists. `optimal_pair_count` uses any such
-maximum to return a minimum vertex cover with exact equality between its size, the pair count,
-and `capacity G`.
+maximum to prove the existence of a minimum vertex cover `S` with exact equality
+`pairs (target G) R + S.card = capacity G`.
 `TDA.Persistence.Morse.Optimal.ThresholdExamples` (imported by `TDA.Persistence.Examples`)
 checks the empty graph's four-pair optimum, capacities `4`, `253`, and `658`, the budget-zero
 boundary, the one-edge optimum `capacity - 1`, the triangle optimum `capacity - 2`, and capacity
