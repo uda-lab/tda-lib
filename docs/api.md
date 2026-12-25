@@ -5068,6 +5068,32 @@ sharing an edge on `Fin 5` (`twoTri_no_shared_choice`, `rooted_twoTri_label_four
 `rooted_twoTri_triangles`, `twoPeel_skipped`, `twoPeel_lift`), and the full simplex on `Fin 5`
 with every triangle skipped (`simplexPeel_lift`).
 
+`TDA.Persistence.Morse.Optimal.PortGraph` (imported by `TDA.Persistence`, same namespace)
+defines `Graph` with `n` vertex positions and a duplicate-free list `edges` whose endpoints are
+strictly increasing, and `covers G S` when `S` contains an endpoint of every edge. The
+equivalences `columnLabelEquiv` and `rowLabelEquiv` enumerate the disjoint vertex and edge
+columns, and vertex and endpoint-incidence rows. `vertexCol`, `edgeCol`, `vertexRow` and
+`incidenceRow` give their labels; `endVertex` selects side `0` or `1` of an edge. `ports G`
+records one occurrence of each vertex row in its vertex column, two occurrences of each endpoint
+incidence row there, and in each edge column its two incidence rows and two copies of each
+endpoint vertex row. `mass_ports` gives total mass `G.n + 10 * G.edges.length`;
+`vertexRow_count_vertexCol`, `vertexRow_count_edgeCol`, `incidenceRow_count_vertexCol` and
+`incidenceRow_count_edgeCol` give the exact natural occurrence counts. `rowHits_card` gives the
+cardinality of the triangles of a fixed column incident to a row edge as the occurrence count of
+that row in the column's port list. The value equations are `endVertex_zero`, `endVertex_one`,
+`vertexCol_val`, `edgeCol_val`, `vertexRow_val` and `incidenceRow_val`.
+`TDA.Persistence.Morse.Optimal.PortGraphExamples` (imported by `TDA.Persistence.Examples`)
+checks the empty graph, one isolated vertex, a single edge with port lists `[0, 2, 2]`,
+`[1, 3, 3]` and `[2, 3, 0, 0, 1, 1]`, and the three-edge triangle graph. It checks zero-size
+and mass formulas, the one-edge endpoint counts, and the isolated row and one-edge incidence
+triangle counts for each of the three boundary sides. Its fixtures are `empty_graph_shape`,
+`isolated_vertex_shape`, `isolated_vertex_boundary_hit`, `single_edge_shape`,
+`single_edge_vertex0_ports`, `single_edge_vertex1_ports`, `single_edge_edge_ports`,
+`single_edge_left_incidence_vertex_hits`, `single_edge_left_other_vertex`,
+`single_edge_left_incidence_edge_hit`, `single_edge_right_vertex_hits`,
+`single_edge_right_other_vertex`, `single_edge_right_incidence_edge_hit`,
+`single_edge_vertex_row_edge_hit` and `triangle_graph_shape`.
+
 ## Unit cancellation of filtered based complexes
 
 `TDA.Persistence.Morse.UnitCancellation` (imported by `TDA.Persistence`, namespace
