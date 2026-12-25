@@ -299,6 +299,13 @@ cross-version compatibility promise.
   face list has no duplicates, and `decoded_faces` equates its `toFinset` with the B3 face
   set after relabelling by `Fin.val`. `emit_length` gives the exact record count.
 
+- Tagged serialization and certified linear word work for sparse port streams in
+  `TDA.Simplicial.Patch.WordCost`. `parseWire_serialize` proves the wire roundtrip;
+  `run_wire_length` counts record tags and vertex words, and `run_work_exact` gives the
+  conservative charge for emission, serialization and envelope construction. `run_work_bound` and `run_word_bound`
+  give the linear operation and numeric-word bounds. `run_correctness` ties one ordinary F₂
+  `beta2` answer on that wire to the same duplicate-free emitted complex and its matrix rank.
+
 - Port incidence systems for finite vertex-cover instances:
   `TDA.Persistence.Morse.Optimal.PortGraph` defines `Graph` with vertex positions and a
   duplicate-free list of edges with strictly increasing endpoints; `covers` states that a vertex

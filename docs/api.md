@@ -779,6 +779,20 @@ proves the decoded face list has no duplicates; `decoded_faces` identifies its `
 with the `Fin.val`-relabelled faces of `complex s.ports`. `emit_length` gives the record count
 `6 * s.r + 35 * mass s.ports + 20 * s.cols.length + 7`.
 
+`TDA.Simplicial.Patch.WordCost` adds a tagged word encoding: `encodeRecord` writes the record
+tag and its vertex IDs, `serialize` concatenates those records, and `parseWire` reads a full
+stream. `runEval` returns the B7 stream, its wire, a conservative charge for the declared
+word-operation model, the retained column count and a numeric-word envelope. `run_fst` and
+`run_wire_roundtrip` identify the counted stream with `emit` and its parsed wire;
+`run_wire_length` gives `15 * s.r + 114 * mass s.ports + 61 * s.cols.length + 19`.
+`run_work_exact` gives the charge
+`203 * s.r + 2332 * s.cols.length + 2566 * mass s.ports + 241`, including envelope traversals
+and the one subtraction in `decodeRank`; `run_work_bound` bounds it by `4096 * scale s`, where
+`scale s = 2 + s.cols.length + mass s.ports + s.r`. `run_word_bound` bounds the envelope by
+the same linear expression. `decodeRank` subtracts the ordinary F₂ `beta2` answer from the
+retained column count; `oracle_decode` and `run_correctness` recover `mat s.ports`'s rank and
+connect that answer to the duplicate-free decoded face set of the serialized emitted complex.
+
 ## Interval supports, presentations and rank-exact lifting
 
 `SupportInterval.module` constructs a module on any order-convex subset of a
