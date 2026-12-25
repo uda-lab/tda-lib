@@ -19,10 +19,16 @@ variable (k : Type) [Field k]
 
 set_option quotPrecheck false in
 local notation "Mod" => ModuleCat.{0} k
-local notation "Sh[" X "]" => TopCat.Sheaf Mod X
+local notation "Sh[" X "]" => TopologicalSheaf Mod X
 local notation "single[" X "]" => DerivedCategory.Plus.singleFunctor Sh[X] 0
-local notation "PB[" f "]" => TopCat.Sheaf.pullback Mod f
-local notation "St[" X "," x "]" => TopCat.Sheaf.forget Mod X ⋙ stalkFunctor Mod x
+local notation "PB[" f "]" => TopologicalSheaf.pullback Mod f
+local notation "St[" X "," x "]" => TopologicalSheaf.forget Mod X ⋙ stalkFunctor Mod x
+
+private theorem stalkPreservesZeroMorphisms {X : TopCat.{0}} (x : X) :
+    (St[X,x]).PreservesZeroMorphisms := by
+  have : PreservesFiniteLimits St[X,x] := stalk_preservesFiniteLimits (X := X) k x
+  have : (St[X,x]).Additive := Functor.additive_of_preserves_binary_products _
+  exact Functor.preservesZeroMorphisms_of_additive _
 
 private def scalarFromPoint (X : TopCat.{0}) :
     (pullbackPlus k (toPt X)).obj ((single[pt]).obj (locallyConstantScalarSheaf k pt)) ≅
@@ -91,6 +97,8 @@ private theorem birthSequence_exact (a : Plane) : (birthSequence k a).ShortExact
 private theorem isZero_stalk_quotient (a x : Plane) (hx : x ∈ strictOpen a) :
     IsZero ((cokernel (intoScalar k a)).presheaf.stalk x) := by
   let S := St[space Plane,x]
+  letI : S.IsLeftAdjoint := stalk_isLeftAdjoint (X := space Plane) k x
+  letI : S.PreservesZeroMorphisms := stalkPreservesZeroMorphisms k (X := space Plane) x
   have : IsIso (S.map (intoScalar k a)) := isIso_stalk_intoScalar k a x hx
   exact (isZero_cokernel_of_epi (S.map (intoScalar k a))).of_iso
     (PreservesCokernel.iso S (intoScalar k a))
@@ -121,6 +129,7 @@ private theorem supported_quotient (r : ℝ≥0) (a y : Plane) :
   apply isIso_derivedUnit_of_closedSupport k _ (omitted_closedEmbedding r a y)
   intro n x hx
   let S := St[X,x]
+  letI : S.PreservesZeroMorphisms := stalkPreservesZeroMorphisms k (X := X) x
   by_cases hn : n = 0
   · subst n
     have hm : x.val ∈ strictOpen a := by
@@ -355,12 +364,12 @@ def boxBirthIso (r : ℝ≥0) (a : Plane) :
   let b : Plane := fun i => a i + r
   have : IsIso (cornerEvaluation k r a) := isIso_cornerEvaluation k r a
   let d := corner r ≫ q Plane r
-  have : PreservesFiniteColimits (TopCat.Sheaf.pushforward Mod d) :=
+  have : PreservesFiniteColimits (TopologicalSheaf.pushforward Mod d) :=
     preservesFiniteColimits_pushforward_of_isClosedEmbedding k (f := d) .id
   let c := rightDerivedFunctorPlusSingleIso (PB[corner r ≫ p Plane r]) 0 (openBirth k a) ≪≫
     (single[space Plane]).mapIso (cornerPullbackIso k r a)
   exact asIso (cornerEvaluation k r a) ≪≫ (pushforwardPlus k d).mapIso c ≪≫
-    rightDerivedFunctorPlusSingleIso (TopCat.Sheaf.pushforward Mod d) 0 (openBirth k b)
+    rightDerivedFunctorPlusSingleIso (TopologicalSheaf.pushforward Mod d) 0 (openBirth k b)
 
 /-- The forward map to the translated birth is the constant-generator arrow. -/
 theorem boxBirthIso_hom (r : ℝ≥0) (a : Plane) :
