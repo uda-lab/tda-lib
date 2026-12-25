@@ -4092,6 +4092,31 @@ existence of a simplex pair with the specified strictly increasing grades for me
 a finite point. For real grades, `bottleneck_persistencePairDiagram_le_of_abs_sub_le` bounds
 the bottleneck distance by any nonnegative uniform bound on the pointwise grade difference.
 
+`TDA.Persistence.Reduction.ReductionDegreeComponents` projects all-face vectors onto a
+homological degree using `faceDegreeComponent`. The lemmas `faceDegreeComponent_apply_same`
+and `faceDegreeComponent_zero` give the retained coordinate and the projection of zero.
+For any column reduction of `faceBoundaryMatrix k e`,
+`faceBoundaryMatrix_mulVec_faceDegreeComponent` identifies the boundary of the
+degree-`q + 1` change component with the degree-`q` reduced component.
+`faceBoundaryMatrix_mulVec_faceDegreeComponent_zero` gives zero boundary in degree zero.
+`faceDegreeComponent_changeColumn_diag` gives the unit coefficient at the column's own
+index, and `faceDegreeComponent_changeColumn_eq_zero` gives vanishing at later indices
+or at a different degree. At a zero reduced column,
+`faceBoundaryMatrix_mulVec_faceDegreeComponent_of_zero_reducedColumn` says that the
+change component in the column's own degree is a cycle.
+
+`IsColumnReduction.faceDegree_eq_succ_of_columnPivot_eq_some` places a pivot one degree
+below its column, and `faceDegreeComponent_reducedColumn_pivot` preserves the pivot
+upon projection to its degree. In particular, if a degree-`p` face is paired with a
+degree-`p + 1` face, projecting the death column to degree `p` keeps its original nonzero
+coefficient at the birth index and gives zero at every later index.
+`degreeRestrictedReduction` keeps the adjacent-degree entries of the reduced matrix and
+the equal-degree entries of the change matrix. `IsColumnReduction.degreeRestricted` certifies
+these matrices as a reduction of the same boundary. `IsColumnReduction.degreeRestricted_columnPivot`
+and `IsColumnReduction.degreeRestricted_isEssential_iff` preserve every pivot option and
+essential index. A degree-`p + 1` column restricts to the degree-`p` reduced component and the
+degree-`p + 1` change component. A degree-zero reduced column of the restricted matrix is zero.
+
 `TDA.Persistence.Reduction.facePivotBarcode` and `facePrefixModule` take a linear order on the
 vertex type (the face boundary matrix has the signs of the ordered chain complex), a field in
 the same universe, and a `CompatibleOrder`. The barcode also requires `[DecidableEq k]`,

@@ -8,6 +8,22 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- Degree components of a column reduction in `TDA.Persistence.Reduction.ReductionDegreeComponents`.
+  `faceDegreeComponent`, `faceDegreeComponent_apply_same` and `faceDegreeComponent_zero`
+  project to one degree, retain coordinates in that degree and preserve zero.
+  `faceBoundaryMatrix_mulVec_faceDegreeComponent` identifies the boundary of a degree-`q + 1`
+  change component with the degree-`q` reduced component.
+  `faceBoundaryMatrix_mulVec_faceDegreeComponent_zero` gives the zero boundary in degree zero.
+  `faceDegreeComponent_changeColumn_diag` and `faceDegreeComponent_changeColumn_eq_zero`
+  give the diagonal and support of the change component in the column's own degree.
+  `IsColumnReduction.faceDegree_eq_succ_of_columnPivot_eq_some` locates the pivot's degree,
+  and `faceDegreeComponent_reducedColumn_pivot` keeps the pivot in that component.
+  `faceBoundaryMatrix_mulVec_faceDegreeComponent_of_zero_reducedColumn` gives a cycle at a
+  zero reduced column. `degreeRestrictedReduction` restricts both matrices by degree,
+  `IsColumnReduction.degreeRestricted` certifies the restricted reduction, and
+  `IsColumnReduction.degreeRestricted_columnPivot` and
+  `IsColumnReduction.degreeRestricted_isEssential_iff` preserve pivots and essential indices.
+
 - Simplex persistence pairs in `TDA.Persistence.Reduction.PersistencePairs`.
   `IsPersistencePair` relates a degree-`p` birth face to a degree-`p + 1` death face.
   `isPersistencePair_iff_columnPivot_of_isColumnReduction` gives reduction independence
