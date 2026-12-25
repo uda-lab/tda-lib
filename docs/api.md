@@ -3271,6 +3271,20 @@ zero-shift interleaving whose block lifts project to the non-permutation binary 
 missing-target-slot constraint, and exercise one-slot and zero-summand families. This is an
 independent construction and makes no paper-equivalence claim.
 
+### Expanding masked inverses to certificates
+
+Import `TDA.Persistence.InterleavingComplexity.Expand`. For `L N : Family n s` and `0 < s`,
+`expand` turns a `MatrixPair ε L N` into a `CoordinateInterleaving ε` between the validated
+presentations. `family_iff` states both directions, with `compress` supplying the reverse
+direction. The construction lifts each nonzero compressed entry using a target slot chosen for
+that source slot, and obtains relation witnesses at the single and doubled shifts from the
+live-kernel property.
+
+`ExpandExamples` checks a non-permutation shear, zero and positive shifts, repeated slots, and
+source slots that need different target slots. `ExpandBoundaryExamples` checks the explicit
+composite equation at the doubled-shift grade boundary, alongside one-slot and zero-summand
+cases. This is an independent construction and makes no paper-equivalence claim.
+
 ### Finite presentations of categorical colimits
 
 `GradedFree.FinitelyPresented` remains the existence of a finite graded-free

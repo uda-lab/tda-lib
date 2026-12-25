@@ -400,3 +400,5 @@ import TDA.Persistence.InterleavingComplexity.CornerExamples
 import TDA.Persistence.InterleavingComplexity.SlotsExamples
 import TDA.Persistence.InterleavingComplexity.StaircaseExamples
 import TDA.Persistence.InterleavingComplexity.CompressExamples
+import TDA.Persistence.InterleavingComplexity.ExpandExamples
+import TDA.Persistence.InterleavingComplexity.ExpandBoundaryExamples

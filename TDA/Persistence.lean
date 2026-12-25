@@ -662,3 +662,4 @@ import TDA.Persistence.InterleavingComplexity.Corner
 import TDA.Persistence.InterleavingComplexity.Slots
 import TDA.Persistence.InterleavingComplexity.Staircase
 import TDA.Persistence.InterleavingComplexity.Compress
+import TDA.Persistence.InterleavingComplexity.Expand
