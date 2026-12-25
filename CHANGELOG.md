@@ -330,6 +330,21 @@ cross-version compatibility promise.
   `positiveRowsZeroColumns_no_row_hits` cover empty and repeated row entries, two columns and
   both pad-only zero-column cases.
 
+- Vertex covers from arbitrary acyclic matchings on rooted port complexes, in
+  `TDA.Persistence.Morse.Optimal.Reverse`: `chargeVertex` assigns each column triangle to its
+  vertex column or the first endpoint of its edge column, and `cover_of_matching` returns a
+  vertex cover whose size is at most the missed-triangle count. `ReverseExamples` checks the
+  two-hit middle incidence and the three-hit endpoint-incidence rows of a path, the two-miss
+  lower bound for the 3-cycle, the empty graph with its padding triangle and empty matching, and
+  the first-endpoint charge.
+  Fixtures: `TDA.Persistence.Morse.Optimal.ReverseExamples.path_middle_incidence_hits`,
+  `TDA.Persistence.Morse.Optimal.ReverseExamples.path_edge01_incidence_three_hits`,
+  `TDA.Persistence.Morse.Optimal.ReverseExamples.path_empty_matching_has_cover`,
+  `TDA.Persistence.Morse.Optimal.ReverseExamples.triangle_cycle_two_misses`,
+  `TDA.Persistence.Morse.Optimal.ReverseExamples.emptyGraph_only_pad_triangle`,
+  `TDA.Persistence.Morse.Optimal.ReverseExamples.emptyGraph_empty_matching_returns_empty_cover` and
+  `TDA.Persistence.Morse.Optimal.ReverseExamples.edgeColumn_charge_first_endpoint`.
+
 - Vertex covers give peeling orders and acyclic matchings in
   `TDA.Persistence.Morse.Optimal.Forward`. For each graph `G`, finite vertex set `S` and
   `h : covers G S`, `cover_peel G S h` produces a peel with exactly `S.card` skipped triangles,
@@ -511,7 +526,6 @@ retain their names. See the release notes for migration and review details.
   `rooted_emptyC_faces`, `rooted_emptyC_vertices`, `emptyPeel_lift`, `trianglePeel_lift`,
   `twoTri_no_shared_choice`, `rooted_twoTri_label_four`, `rooted_twoTri_triangles`,
   `twoPeel_skipped`, `twoPeel_lift` and `simplexPeel_lift`.
-
 - Rational common-grid Reeb layers: `Complexity.Grid` stores strictly increasing rational
   heights, `Complexity.Layers` stores finite vertex and arc labels with endpoint maps, and
   `Grid.real` and `Layers.data` construct the corresponding real critical values and finite
