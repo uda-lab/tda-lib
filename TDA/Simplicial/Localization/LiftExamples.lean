@@ -23,9 +23,13 @@ weight `2`, every other edge weight `1`, and depth `2`; every perimeter has leng
   (`fan_standalone`).
 * `lift_cost` gives `4` on the boundary of the first old triangle (`fan_lift_cost`) and `0` on
   the empty complex on `Fin 0` (`empty_lift_cost`).
+* On the empty complex on `Fin 1` the label `0` is unused: `oldVertex unusedPlan 0` is not a
+  vertex of the subdivision and the incidence sum of every lifted chain at it is `0`
+  (`unused_vertex`).
 -/
 
-open TDA.Simplicial TDA.Simplicial.Patch TDA.Simplicial.Localization
+open TDA.Simplicial TDA.Simplicial.Localization
+open TDA.Simplicial.Patch (cycNext cycNext_val cycNext_ne)
 
 namespace TDA.Simplicial.InternalLiftFixtures
 
@@ -255,8 +259,6 @@ private theorem single_tri {n : ℕ} {L : Plan n} (a b : TriLabel L) :
 
 private theorem one_ne_zero_F : (1 : F) ≠ 0 := by decide
 
-private theorem zero_ne_one_F : (0 : F) ≠ 1 := by decide
-
 private theorem band_ne_cap {n : ℕ} {L : Plan n} {t t' : Face L.base.toPre 2} {b : Fin L.depth}
     {s : Bool} {i' : Fin (perimeter L t')} {i : Fin (perimeter L t)} :
     (⟨t', .band b s i'⟩ : TriLabel L) ≠ ⟨t, .cap i⟩ := by
@@ -388,8 +390,8 @@ private theorem cap_boundary_ne_zero {n : ℕ} (L : Plan n) (t : Face L.base.toP
 noncomputable def cap0 : Face (mesh fanPlan).toPre 2 → F :=
   Pi.single (triEquiv fanPlan ⟨t012, .cap (p012 0 (by omega))⟩) 1
 
-/-- The boundary of `cap0` is `1` on the last-ring edge `0` and on the spokes `0` and `1`, for
-every reference cycle `z`. -/
+/-- For every reference cycle `z`, `liftCycle fanPlan z + ∂ cap0` is `1` on the last-ring edge `0`
+and on the spokes `0` and `1`; these private edges carry no coefficient of the lifted cycle. -/
 theorem fan_cap_values (z : Cycle1 fanPlan.base) :
     (liftCycle fanPlan z + coordinateBoundaryToCycles (mesh fanPlan).toPre F 1 cap0).val
         (edgeEquiv fanPlan (.inr ⟨t012, .ring band1 (p012 0 (by omega))⟩)) = 1 ∧
@@ -491,5 +493,30 @@ theorem empty_lift_cost (z : Cycle1 emptyPlan.base) :
   refine Finset.sum_eq_zero fun e _ => ?_
   have := e.2.1
   simp [emptyPlan, emptyComplex, FiniteComplex.mem_toPre] at this
+
+/-- The empty complex on `Fin 1`. -/
+def unusedComplex : FiniteComplex 1 where
+  faces := ∅
+  nonempty := by simp
+  downClosed := by simp
+
+/-- Unit weights and depth `1` on the empty complex on `Fin 1`. -/
+def unusedPlan : Plan 1 where
+  base := unusedComplex
+  dim := by simp [unusedComplex]
+  weight _ := 1
+  positive _ := Nat.one_pos
+  depth := 1
+  depth_pos := Nat.one_pos
+
+/-- The unused label `0` gives no vertex of the subdivision, and the incidence sum of every lifted
+chain at `oldVertex unusedPlan 0` is `0`. -/
+theorem unused_vertex (c : Chain1 unusedPlan.base) :
+    {oldVertex unusedPlan 0} ∉ (mesh unusedPlan).faces ∧
+      ∑ e : EdgeOf (mesh unusedPlan),
+        (if oldVertex unusedPlan 0 ∈ e.1 then liftChain unusedPlan c e else 0) = 0 := by
+  have ha : ({0} : Finset (Fin 1)) ∉ unusedPlan.base.faces := by
+    simp [unusedPlan, unusedComplex]
+  exact ⟨by rw [singleton_oldVertex_mem_iff]; exact ha, sum_liftChain_unused c ha⟩
 
 end TDA.Simplicial.InternalLiftFixtures

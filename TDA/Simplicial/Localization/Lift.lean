@@ -9,8 +9,11 @@ For a plan `L : Plan n`, `liftChain L` repeats the coefficient of each old edge 
 of its path and is zero on the private collar edges. Its boundary equals the old boundary at every
 old vertex (`boundary_liftChain_oldVertex`) and vanishes at every other vertex of `mesh L`
 (`boundary_liftChain_of_ne`): an interior path vertex receives the coefficient of its edge twice,
-and a collar vertex meets no segment. Hence `liftCycle L` maps binary 1-cycles to binary 1-cycles,
-and with unit weights it preserves the weighted support (`lift_cost`).
+and a collar vertex meets no segment. An old label `a` with `{a}` not a face of `L.base` is not a
+vertex of `mesh L`: `oldVertex L a` lies in no edge of `mesh L` (`oldVertex_not_mem_edge`), so the
+incidence sum of `liftChain L c` at it is zero (`sum_liftChain_unused`). Hence `liftCycle L` maps
+binary 1-cycles to binary 1-cycles, and with unit weights it preserves the weighted support
+(`lift_cost`).
 
 `liftFaces L` repeats the coefficient of each old triangle on every triangle of its collar, and
 `lift_boundary` states `liftCycle L ∘ ∂ = ∂ ∘ liftFaces L`. For an arbitrary fine filling `y`,
@@ -20,7 +23,7 @@ the coefficients of `liftCycle L z + ∂ y` on each family of edges, and `lift_a
 attainability at every threshold from the weighted base to the unit-weight subdivision.
 -/
 
-open TDA.Simplicial TDA.Simplicial.Patch
+open TDA.Simplicial
 open scoped Matrix
 
 namespace TDA.Simplicial.Localization
@@ -83,6 +86,10 @@ end Chain
 /-! ### The boundary of a lifted chain at the vertices -/
 
 section Vertices
+
+private theorem add_self_F (a : F) : a + a = 0 := by
+  have h : ∀ x : F, x + x = 0 := by decide
+  exact h a
 
 variable {L : Plan n}
 
@@ -210,8 +217,7 @@ theorem boundary_liftChain_of_ne (c : Chain1 L.base) {u : Face (mesh L).toPre 0}
         ext j
         simp
       rw [hfilt, Finset.sum_pair (by simp [Fin.ext_iff])]
-      have h2 : ∀ x : F, x + x = 0 := by decide
-      exact h2 _
+      exact add_self_F _
     · refine Finset.sum_eq_zero fun j _ => ite_eq_right ?_
       rintro (h | h) <;> rw [eq_comm, pathTag_eq_path_iff] at h <;> exact he' h.1
   | ring t k i =>
@@ -222,6 +228,21 @@ theorem boundary_liftChain_of_ne (c : Chain1 L.base) {u : Face (mesh L).toPre 0}
     exact Finset.sum_eq_zero fun e _ => Finset.sum_eq_zero fun j _ => ite_eq_right fun h =>
       h.elim (owner_ne_pathTag e j (by simp [Tag.owner]))
         (owner_ne_pathTag e _ (by simp [Tag.owner]))
+
+/-- If `{a}` is not a face of `L.base`, then `oldVertex L a` lies in no edge of `mesh L`. -/
+theorem oldVertex_not_mem_edge {a : Fin n} (ha : {a} ∉ L.base.faces) (e : EdgeOf (mesh L)) :
+    oldVertex L a ∉ e.1 := by
+  intro h
+  apply ha
+  rw [← singleton_oldVertex_mem_iff]
+  exact (mesh L).downClosed ((FiniteComplex.mem_toPre _ _).mp e.2.1)
+    (Finset.singleton_nonempty _) (Finset.singleton_subset_iff.mpr h)
+
+/-- If `{a}` is not a face of `L.base`, the sum of `liftChain L c` over the edges of `mesh L`
+containing the ambient vertex `oldVertex L a` is zero, because there are no such edges. -/
+theorem sum_liftChain_unused (c : Chain1 L.base) {a : Fin n} (ha : {a} ∉ L.base.faces) :
+    ∑ e : EdgeOf (mesh L), (if oldVertex L a ∈ e.1 then liftChain L c e else 0) = 0 :=
+  Finset.sum_eq_zero fun e _ => ite_eq_right (oldVertex_not_mem_edge ha e)
 
 end Vertices
 
@@ -271,10 +292,6 @@ original cycle. -/
 theorem lift_cost (z : Cycle1 L.base) :
     cost (mesh L) (fun _ => 1) (liftCycle L z).val = cost L.base L.weight z.val :=
   cost_liftChain z.val
-
-private theorem add_self_F (a : F) : a + a = 0 := by
-  have h : ∀ x : F, x + x = 0 := by decide
-  exact h a
 
 /-- Lifting commutes with the boundary of 2-chains. -/
 theorem lift_boundary (x : Face L.base.toPre 2 → F) :

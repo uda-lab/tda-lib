@@ -1584,8 +1584,11 @@ intermediate ring lies in a triangle of both adjacent bands (`deep_intermediate`
 ### Unit-edge lift and the boundary identities for each collar
 
 `TDA.Simplicial.Localization.Lift` works over `F = ZMod 2` with the face enumeration of
-`TDA.Simplicial.Localization.Basic`. For any finite face types, `boundaryMatrix_binary` states
-`boundaryMatrix K F d τ σ = if τ.1 ⊆ σ.1 then 1 else 0`, and `boundary_apply_binary` gives
+`TDA.Simplicial.Localization.Basic`. For a complex `K` on a linearly ordered vertex type `V`,
+with `[Fintype (Face K (d + 1))]`, `[DecidableEq (Face K (d + 1))]` and `[Finite (Face K d)]`,
+`TDA.Simplicial.boundaryMatrix_binary` states
+`boundaryMatrix K F d τ σ = if τ.1 ⊆ σ.1 then 1 else 0`, and
+`TDA.Simplicial.boundary_apply_binary` gives
 `(coordinateBoundaryToCycles K F d x : Face K d → F) τ = ∑ σ, if τ.1 ⊆ σ.1 then x σ else 0`.
 
 For `L : Plan n`, `liftChain L : Chain1 L.base →ₗ[F] Chain1 (mesh L)` repeats the coefficient of
@@ -1594,7 +1597,11 @@ collar edges (`liftChain_private`). For vertex faces `u` of `mesh L` and `v` of 
 `u.1 = {oldVertex L a}` and `v.1 = {a}`, `boundary_liftChain_oldVertex` equates the boundary of
 `liftChain L c` at `u` with the boundary of `c` at `v`; `boundary_liftChain_of_ne` makes it zero
 at every vertex face that is not `{oldVertex L a}` for any `a`, which covers the interior path
-vertices and the collar vertices. `liftCycle L : Cycle1 L.base →ₗ[F] Cycle1 (mesh L)` is the
+vertices and the collar vertices. An old label `a` with `{a} ∉ L.base.faces` gives no vertex face
+of `mesh L`: `oldVertex_not_mem_edge` states `oldVertex L a ∉ e.1` for every
+`e : EdgeOf (mesh L)`, and `sum_liftChain_unused` states
+`∑ e : EdgeOf (mesh L), (if oldVertex L a ∈ e.1 then liftChain L c e else 0) = 0` for every
+`c : Chain1 L.base`. `liftCycle L : Cycle1 L.base →ₗ[F] Cycle1 (mesh L)` is the
 restriction to cycles (`liftCycle_val`), and
 `liftFaces L : (Face L.base.toPre 2 → F) →ₗ[F] (Face (mesh L).toPre 2 → F)` gives each triangle
 of the collar of `t` the coefficient of `t` (`liftFaces_apply`). `lift_cost` states
@@ -1639,7 +1646,9 @@ filling by cap `0` gets `1` on the last-ring edge `0` and the spokes `0` and `1`
 (`fan_cap_values`) and has three nonzero boundary edges (`fan_cap_cost`). The segment of
 `{5, 6}` lies in no triangle and gets `0` from every fine filling (`fan_standalone`).
 `lift_cost` gives `4` on the boundary of `{0, 1, 2}` (`fan_lift_cost`) and `0` on the empty
-complex on `Fin 0` (`empty_lift_cost`).
+complex on `Fin 0` (`empty_lift_cost`). On the empty complex on `Fin 1`, `{oldVertex unusedPlan 0}`
+is not a face of the subdivision and the incidence sum of every lifted chain at
+`oldVertex unusedPlan 0` is `0` (`unused_vertex`).
 
 ### Finite graph complexes and edge-weight filtrations
 

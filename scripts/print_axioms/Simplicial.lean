@@ -945,8 +945,8 @@ import TDA
 #print axioms TDA.Simplicial.Patch.collarRing_disjoint_rowRing
 
 -- Unit-edge lift and the boundary identities for each collar.
-#print axioms TDA.Simplicial.Localization.boundaryMatrix_binary
-#print axioms TDA.Simplicial.Localization.boundary_apply_binary
+#print axioms TDA.Simplicial.boundaryMatrix_binary
+#print axioms TDA.Simplicial.boundary_apply_binary
 #print axioms TDA.Simplicial.Localization.boundary_diagonal
 #print axioms TDA.Simplicial.Localization.boundary_radial
 #print axioms TDA.Simplicial.Localization.boundary_ring_of_lt
@@ -961,6 +961,8 @@ import TDA
 #print axioms TDA.Simplicial.Localization.liftChain_private
 #print axioms TDA.Simplicial.Localization.boundary_liftChain_oldVertex
 #print axioms TDA.Simplicial.Localization.boundary_liftChain_of_ne
+#print axioms TDA.Simplicial.Localization.oldVertex_not_mem_edge
+#print axioms TDA.Simplicial.Localization.sum_liftChain_unused
 #print axioms TDA.Simplicial.Localization.liftCycle_val
 #print axioms TDA.Simplicial.Localization.liftFaces_apply
 #print axioms TDA.Simplicial.Localization.lift_cost
@@ -983,3 +985,4 @@ import TDA
 #print axioms TDA.Simplicial.InternalLiftFixtures.fan_standalone
 #print axioms TDA.Simplicial.InternalLiftFixtures.fan_lift_cost
 #print axioms TDA.Simplicial.InternalLiftFixtures.empty_lift_cost
+#print axioms TDA.Simplicial.InternalLiftFixtures.unused_vertex

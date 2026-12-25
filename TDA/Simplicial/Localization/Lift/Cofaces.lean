@@ -6,9 +6,9 @@ set_option autoImplicit false
 # Cofaces of the edges of the unit-edge subdivision
 
 Over `F = ZMod 2` the boundary matrix is the incidence matrix (`boundaryMatrix_binary`), so the
-boundary of a binary 2-chain `y` at an edge is the sum of `y` over the triangles containing that
-edge (`boundary_apply_binary`). For the subdivision `mesh L` these triangles are listed for every
-edge, for an arbitrary fine 2-chain `y`:
+boundary of a binary `(d + 1)`-chain at a `d`-face is the sum of its values over the
+`(d + 1)`-faces containing that face (`boundary_apply_binary`). For the subdivision `mesh L` the
+triangles containing each edge are listed, for an arbitrary fine 2-chain `y`:
 
 * segment `j` of the path of an old edge `e`: for each old triangle `t` containing `e`, the outer
   triangle of band `0` of the collar of `t` at the unique perimeter position `p` whose segment
@@ -26,10 +26,13 @@ edge, for an arbitrary fine 2-chain `y`:
 Positions around a ring are cyclic: `i - 1` is `(finRotate _).symm i`.
 -/
 
-open TDA.Simplicial TDA.Simplicial.Patch
+open TDA.Simplicial.Patch (cycNext cycNext_ne cycPair_injective diagonal_incident_iff inner
+  innerEdge_incident_iff outer outerEdge_incident_iff radial_incident_iff stripEdge stripTri)
 open scoped Matrix
 
-namespace TDA.Simplicial.Localization
+namespace TDA.Simplicial
+
+open TDA.Simplicial.Localization
 
 section Binary
 
@@ -65,7 +68,8 @@ theorem boundaryMatrix_binary (τ : Face K d) (σ : Face K (d + 1)) :
     rw [← hi]
     exact Finset.erase_subset _ _
 
-/-- Over `F` the boundary of a 2-chain at a face is the sum over the faces containing it. -/
+/-- Over `F` the boundary of a `(d + 1)`-chain at a `d`-face is the sum of its values over the
+`(d + 1)`-faces containing that face. -/
 theorem boundary_apply_binary (x : Face K (d + 1) → F) (τ : Face K d) :
     (coordinateBoundaryToCycles K F d x : Face K d → F) τ =
       ∑ σ, if τ.1 ⊆ σ.1 then x σ else 0 := by
@@ -76,6 +80,12 @@ theorem boundary_apply_binary (x : Face K (d + 1) → F) (τ : Face K d) :
   split_ifs <;> simp
 
 end Binary
+
+end TDA.Simplicial
+
+namespace TDA.Simplicial.Localization
+
+open TDA.Simplicial
 
 variable {n : ℕ} {L : Plan n}
 
@@ -125,9 +135,6 @@ private theorem owner_tri {t t' : Face L.base.toPre 2} {c : CollarTri L.depth (p
 
 private theorem ring_level (t : Face L.base.toPre 2) (k : Fin L.depth)
     (i : Fin (perimeter L t)) : (Tag.ring t k i : Tag L).level = k + 1 := rfl
-
-private theorem ring_owner (t : Face L.base.toPre 2) (k : Fin L.depth)
-    (i : Fin (perimeter L t)) : (Tag.ring t k i : Tag L).owner = some t := rfl
 
 /-! ### Cofaces of the private edges of a collar -/
 
