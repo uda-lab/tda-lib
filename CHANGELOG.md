@@ -349,7 +349,8 @@ cross-version compatibility promise.
   charge for emission, serialization and envelope construction; `run_work_bound`,
   `run_word_bound`, and `linear_work` certify the linear operation and numeric-word bounds.
   The evaluator retains column and occurrence counts for its linear envelope without a second
-  indexed mass traversal. `run_correctness` proves the face-set, parser and work facts
+  indexed mass traversal. `oracle_decode` applies B6's rank recovery to the retained count.
+  `run_correctness` proves the face-set, parser and work facts
   unconditionally, and uses the single ordinary F₂ `beta2` answer contract to decode the matrix
   rank for that same duplicate-free emitted complex.
 

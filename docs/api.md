@@ -796,9 +796,10 @@ the retained column and occurrence counts as `4096 * scale s - 1`; `run_word_bou
 linear bound, and the evaluator's intermediate invariant bounds helper indices, emitted IDs,
 wire positions, and counter prefixes. `linear_work` packages the operation bound with its
 explicit constant. `decodeRank` subtracts the ordinary F₂ `beta2` answer from the retained
-column count. In `run_correctness`, the face-set, parser and work facts are unconditional; when
-the single oracle answer on the wire is `beta2 s.ports`, it recovers `mat s.ports`'s rank for
-the same duplicate-free emitted complex identified by B7.
+column count. `oracle_decode` proves that this answer recovers `mat s.ports`'s rank. In
+`run_correctness`, the face-set, parser and work facts are unconditional; when the single oracle
+answer on the wire is `beta2 s.ports`, it recovers the rank for the same duplicate-free emitted
+complex identified by B7.
 
 ## Interval supports, presentations and rank-exact lifting
 
