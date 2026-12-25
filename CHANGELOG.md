@@ -8,6 +8,11 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- Exact threshold source gap for three-dimensional matching in
+  `TDA.Simplicial.Localization.ExactSource`: `perfect_iff` characterizes threshold `3*q`
+  by a perfect matching, and `strict_no` rules out threshold `3*q+2` when no matching exists.
+  `ExactSourceExamples` checks empty, single, repeated and non-covering occurrence inputs.
+
 - Homology bases from simplicial column reductions in
   `TDA.Persistence.Reduction.SimplicialReductionBasis`. `AliveFaceIndex` labels the live
   pairs and essential births. `reductionCycleVector`, `prefixReductionCycle` and
@@ -18,6 +23,12 @@ cross-version compatibility promise.
   `exists_sublevelHomologyBasis_of_isColumnReduction` identify these classes as bases.
   `finrank_prefixHomology_of_isColumnReduction` and
   `finrank_sublevelHomology_of_isColumnReduction` count their labels.
+
+- Natural finite-grid tables in `TDA.Reeb.Complexity.ShiftTable`. `Adequate` records the source
+  and shifted-level coverage, and `Table` stores component maps with inclusion naturality.
+  `applyAt` extends a table to arbitrary open intervals; `applyAt_natural` and `applyAt_view`
+  give its inclusion and cell equations. `tableEquiv` identifies such tables with natural
+  transformations to the smoothed component cosheaf, and `tableEquiv_app` gives the evaluation.
 
 - Degree components of a column reduction in `TDA.Persistence.Reduction.ReductionDegreeComponents`.
   `faceDegreeComponent`, `faceDegreeComponent_apply_same` and `faceDegreeComponent_zero`
@@ -34,6 +45,13 @@ cross-version compatibility promise.
   `IsColumnReduction.degreeRestricted` certifies the restricted reduction, and
   `IsColumnReduction.degreeRestricted_columnPivot` and
   `IsColumnReduction.degreeRestricted_isEssential_iff` preserve pivots and essential indices.
+
+- Equal continuous maps induce an isomorphism of derived inverse-image functors via
+  `pullbackPlusCongrIso`. The indexed transports `congrIsoOfEq` and `congrIsoOfEq₂` have
+  formulas for reflexivity (`congrIsoOfEq_refl`) and equality morphisms
+  (`congrIsoOfEq_hom`, `congrIsoOfEq_inv`, `congrIsoOfEq₂_hom`).
+  `T0Iso` and `corrUnitIso` use these transports, preserving all existing statements and
+  substantially reducing kernel type-checking time in the band modules.
 
 - Simplex persistence pairs in `TDA.Persistence.Reduction.PersistencePairs`.
   `IsPersistencePair` relates a degree-`p` birth face to a degree-`p + 1` death face.
@@ -160,6 +178,14 @@ cross-version compatibility promise.
   grades and coefficient rows. This is an independent construction with no paper-equivalence
   claim. `StaircaseExamples` checks births at both sides of a join, repeated grades, summand
   separation, ordered rows `00, 11, 11, 00`, diagonal rows, zero sizes and final indices.
+
+- Masked inverses of arbitrary interleavings of staircase presentations:
+  `InterleavingComplexity.allowed` requires each nonzero compressed entry to have a fitting
+  target occurrence for every source slot. `MatrixPair` requires both masks and two-sided
+  inverses, and `compress` proves it for every interleaving when the slot count is positive.
+  `CompressExamples` checks a non-permutation binary shear, a forbidden target slot, repeated
+  births, one-slot families and the empty-summand case. This is an independent construction
+  with no paper-equivalence claim.
 
 - Unit-edge subdivision with independent collars: `TDA.Simplicial.Localization.mesh` subdivides a
   `Plan` (a complex of dimension at most two with positive edge weights and a positive collar

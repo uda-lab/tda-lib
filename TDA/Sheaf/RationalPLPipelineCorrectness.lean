@@ -91,8 +91,8 @@ theorem row_ok (X : PL n) (Y : PL m) {v : Pt} (hv : v ≠ 0) :
 private def projectionIso (X : PL n) (v : Pt) (hv : v ≠ 0) :
     projectedB (ZMod 2) (K X) (castPoint ∘ X.1) (unit v hv) ≅ proj X v :=
   projectedIsoB (ZMod 2) (K X) (castPoint ∘ X.1) (unit v hv) ≪≫
-    eqToIso (congrArg (boundedDirectImageRealizationHeight (ZMod 2) (K X))
-      (unit_bridge X v hv))
+    congrIsoOfEq (boundedDirectImageRealizationHeight (ZMod 2) (K X))
+      (unit_bridge X v hv)
 
 /-- The height distance is the graded matching distance of the two planar derived images
 projected onto the Euclidean unit direction. -/

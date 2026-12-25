@@ -222,14 +222,16 @@ lemma restr_trans {a b c : ℝ} (hab : a ≤ b) (hbc : b ≤ c) :
 /-- `T_0 ≅ 𝟭`: on the zero band `p 0 = q 0` is a homeomorphism, and the derived unit of `q 0`
 is invertible. -/
 def T0Iso : T k 0 ≅ 𝟭 _ :=
-  Functor.isoWhiskerRight (eqToIso (congrArg (pullbackPlus k) p_zero_eq_q_zero))
+  Functor.isoWhiskerRight (pullbackPlusCongrIso k p_zero_eq_q_zero)
       (pushforwardPlus k (q 0)) ≪≫
     (asIso (derivedUnit k (q 0))).symm
 
 /-- The inverse of `T0Iso` is the derived unit of `q 0`, transported along `p 0 = q 0`. -/
 lemma T0Iso_inv : (T0Iso k).inv = derivedUnit k (q 0) ≫
     Functor.whiskerRight (eqToHom (congrArg (pullbackPlus k) p_zero_eq_q_zero.symm))
-      (pushforwardPlus k (q 0)) := rfl
+      (pushforwardPlus k (q 0)) := by
+  simp only [T0Iso, Iso.trans_inv, Functor.isoWhiskerRight_inv, congrIsoOfEq_inv,
+    Iso.symm_inv, asIso_hom]
 
 /-- The augmentation `T_a ⟶ 𝟭` for `0 ≤ a`: the radius map to `T_0` followed by `T0Iso`. -/
 def aug {a : ℝ} (h : 0 ≤ a) : T k a ⟶ 𝟭 _ :=

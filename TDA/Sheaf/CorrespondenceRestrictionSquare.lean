@@ -75,7 +75,7 @@ theorem corrRestrAlong_comp (i : A ⟶ B) (j : B ⟶ C)
   subst q'
   subst p''
   subst q''
-  simp only [corrRestrAlong, corrCast, eqToHom_refl, Category.comp_id]
+  simp only [corrRestrAlong, corrCast, congrIsoOfEq₂_hom, eqToHom_refl, Category.comp_id]
   exact corrRestr_comp k i j p q
 
 /-- Equal maps of correspondences induce equal restrictions after identifying the legs. -/
@@ -124,7 +124,7 @@ theorem corrUnitIso_inv_corrRestrAlong (j : A ⟶ B) (r t : B ⟶ X) (w : r = t)
   subst r
   subst hp
   subst hq
-  simp only [corrRestrAlong, corrCast, eqToHom_refl, Category.comp_id]
+  simp only [corrRestrAlong, corrCast, congrIsoOfEq₂_hom, eqToHom_refl, Category.comp_id]
   exact corrUnitIso_inv_corrRestr k j rfl
 
 end TDA.Sheaf

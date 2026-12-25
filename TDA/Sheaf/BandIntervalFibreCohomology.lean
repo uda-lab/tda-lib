@@ -207,7 +207,7 @@ theorem nonempty_iso_pullback_homology_T_fibre
     (((intervalFibration_q ε).stalkFormula k y).app G ≪≫
       (pushforwardPlus k (toPt K)).mapIso ?_)⟩
   exact ((pullbackPlusCompIso k (fibreEmb ε y) (p ε)).app A) ≪≫
-    (eqToIso (congrArg (pullbackPlus k) hcomp)).app A ≪≫
+    (pullbackPlusCongrIso k hcomp).app A ≪≫
     rightDerivedFunctorPlusSingleIso (TopCat.Sheaf.pullback (ModuleCat k)
       (windowInclusion ε y)) 0 F
 

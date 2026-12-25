@@ -32,8 +32,8 @@ abbrev chainPlus (a b : ℝ) : Dℝ ⥤ Dℝ :=
 /-- Restriction from the sum-radius cylinder via the sum of increments. -/
 def totalRestr (a b : ℝ) : additionCylinderCorrespondence k (a + b) ⟶ chainPlus k a b :=
   corrRestr k (total a b) (additionCylinderInput (a + b)) (additionCylinderOutput (a + b)) ≫
-    eqToHom (congrArg₂ (fun l r => pullbackPlus k l ⋙ pushforwardPlus k r)
-      (total_input a b) (total_output a b))
+    (congrIsoOfEq₂ (fun l r => pullbackPlus k l ⋙ pushforwardPlus k r)
+      (total_input a b) (total_output a b)).hom
 
 /-- The canonical base-change map from the twofold correspondence to the chain. -/
 abbrev toChain (a b : ℝ) :

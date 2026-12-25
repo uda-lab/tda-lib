@@ -1057,3 +1057,11 @@ import TDA
 #print axioms TDA.Simplicial.Patch.decoded_nodup
 #print axioms TDA.Simplicial.Patch.decoded_faces
 #print axioms TDA.Simplicial.Patch.emit_length
+
+-- Exact threshold source for three-dimensional matching.
+#print axioms TDA.Simplicial.Localization.rows
+#print axioms TDA.Simplicial.Localization.system
+#print axioms TDA.Simplicial.Localization.rhs
+#print axioms TDA.Simplicial.Localization.Perfect
+#print axioms TDA.Simplicial.Localization.perfect_iff
+#print axioms TDA.Simplicial.Localization.strict_no
