@@ -59,7 +59,7 @@ example :
     (pushforwardPlus ℚ (closedFaceHeight (full (Fin 2)) Finset.univ heights)).obj
         (constantCoefficients ℚ _) ≅
       (Plus.singleFunctor _ 0).obj
-        ((TopCat.Sheaf.pushforward (ModuleCat ℚ)
+        ((TopologicalSheaf.pushforward (ModuleCat ℚ)
           (subspaceInclusion (X := realLine) (Icc 0 1))).obj
           (constSh ℚ (TopCat.of (Icc (0 : ℝ) 1)) (pointCoefficients ℚ))) := by
   let H := range (closedFaceHeight (full (Fin 2)) Finset.univ heights)
@@ -67,7 +67,7 @@ example :
   have hI : Icc (sInf H) (sSup H) = Icc 0 1 := by
     rw [hH, csInf_Icc zero_le_one, csSup_Icc zero_le_one]
   let G (I : Set ℝ) := (Plus.singleFunctor _ 0).obj
-    ((TopCat.Sheaf.pushforward (ModuleCat ℚ) (subspaceInclusion (X := realLine) I)).obj
+    ((TopologicalSheaf.pushforward (ModuleCat ℚ) (subspaceInclusion (X := realLine) I)).obj
       (constSh ℚ (TopCat.of I) (pointCoefficients ℚ)))
   exact directImageConstantClosedFaceIso ℚ (univ_face (Fin 2)) heights ≪≫
     eqToIso (congrArg G hI)
