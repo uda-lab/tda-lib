@@ -389,6 +389,26 @@ if ! fenv bash "$d/scripts/check-root-aggregator.sh" >/dev/null 2>&1; then
   echo 'FAIL [root:area-import-allowed]: root, Library or a module inside an area rejected'
   rfail=1
 fi
+# Only the module header counts: `import` inside a command body (here a syntax quotation) is not
+# an import.
+rn=$((rn + 1))
+printf '%s\n' 'import Lean' 'syntax "c" "import" ident : term' \
+  "macro_rules | \`(c import $root_lib.Zone) => \`(0)" > "$d/$root_lib/Zone/Body.lean"
+if ! fenv bash "$d/scripts/check-root-aggregator.sh" >/dev/null 2>&1; then
+  echo 'FAIL [root:area-import-body]: an import inside a command body was reported'; rfail=1; fi
+rm "$d/$root_lib/Zone/Body.lean"
+# The line of an import is that of its own `import` keyword, also after an escaped name that
+# contains the word `import`.
+rn=$((rn + 1))
+printf 'import %s.«Zone import x»\nimport %s.Zone\n' "$root_lib" "$root_lib" \
+  > "$d/$root_lib/Zone/Escaped.lean"
+out="$(fenv bash "$d/scripts/check-root-aggregator.sh" 2>&1)" && got=0 || got=1
+if [ "$got" -ne 1 ] || [[ "$out" != *"$root_lib/Zone/Escaped.lean:2: import $root_lib.Zone"* ]]
+then
+  echo "FAIL [root:area-import-escaped-line]: want exit 1 naming line 2, got $got: $out"
+  rfail=1
+fi
+rm "$d/$root_lib/Zone/Escaped.lean"
 rn=$((rn + 1))
 printf '/- header -/\nimport %s.Basic\npublic import %s.Zone -- trailing comment\n' \
   "$root_lib" "$root_lib" > "$d/$root_lib/Zone/Client.lean"

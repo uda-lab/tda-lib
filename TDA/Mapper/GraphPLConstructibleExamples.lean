@@ -1,5 +1,7 @@
 import TDA.Mapper.GraphPLConstructible
 import TDA.Mapper.GraphPLReebQuotientExamples
+-- Supplies `TopologicalSpace.NoetherianSpace.compactSpace` to the type of
+-- `c4_quotientIsoOfIso_eq`.
 import Mathlib.Topology.NoetherianSpace
 
 /-!

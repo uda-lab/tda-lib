@@ -10,8 +10,11 @@
 # it (`<Name>.Sub`), honouring `module`/`public`/`meta`/`all` import modifiers. mode=imports
 # instead prints every direct imported module name, one per line, for project-local
 # dependency checks (transitive bridge detection). mode=import-lines prints
-# `file:line:module` for every direct import, using the line of its `import` keyword. Import
-# modes may be invoked on multiple files;
+# `file:line:module` for every import of the module header, with the line of its `import`
+# keyword: it reads tokens only up to the first one that cannot belong to the header (optional
+# `module` and `prelude`, then `[public|private] [meta] import [all] <module>` items), so an
+# `import` inside a command body is never reported, and takes each line number from the same
+# tokens it recognises imports in. mode=import and mode=imports may be invoked on multiple files;
 # state resets per file, and the accumulated per-file import list is only resolved once the
 # whole file has been scanned (at the next file's FNR==1, or at END for the last file), so a
 # block comment that falls between `import` and the module name on separate tokens is
@@ -53,7 +56,7 @@
 # never a byte range, so mawk, nawk and gawk in any locale agree).
 # The ALLOW_ markers are honoured ONLY in the trailing line comment of the violating line
 # (`… := sorry -- ALLOW_SORRY: #12 reason`), never inside a string or a block comment.
-BEGIN { q = "\047"; G = "«"; GC = "»"; LG = length(G); LGC = length(GC)
+BEGIN { q = "\047"; G = "«"; GC = "»"; LG = length(G); LGC = length(GC); SENTINEL = sprintf("%c", 1)
   # Byte mode (LG > 1): seqlen maps UTF-8 lead bytes to sequence lengths; character mode leaves it empty (substr() reads a whole character).
   if (LG > 1) {
     for (b = 192; b < 224; b++) seqlen[sprintf("%c", b)] = 2
@@ -65,7 +68,9 @@ BEGIN { q = "\047"; G = "«"; GC = "»"; LG = length(G); LGC = length(GC)
   }
 }
 FNR == 1 {
-  if ((mode == "import" || mode == "imports" || mode == "import-lines") && import_file != "") {
+  if (mode == "import-lines" && hstate == 3) emitHeaderImport()
+  if (mode == "import-lines") { hstate = 0; hdone = 0; import_file = FILENAME }
+  if ((mode == "import" || mode == "imports") && import_file != "") {
     if (mode == "import") {
       if (moduleHasImport(import_code, import_target))
         printf "%s: forbidden import of %s\n", import_file, import_target
@@ -73,12 +78,10 @@ FNR == 1 {
       emitImports(import_code)
     }
   }
-  if (mode == "import" || mode == "imports" || mode == "import-lines") {
-    import_file = FILENAME; import_code = ""; import_line_count = 0
-    delete import_lines
-  }
+  if (mode == "import" || mode == "imports") { import_file = FILENAME; import_code = "" }
   depth = 0; inStr = 0; rawHashes = -1; interp = 0; hole = 0; holeStr = 0; holeCmt = 0
 }
+mode == "import-lines" && hdone { next }
 {
   line = $0; code = ""; inLine = 0; trailing = ""
   n = length(line); i = 1
@@ -150,24 +153,20 @@ FNR == 1 {
       printf "%s:%d:%s\n", FILENAME, FNR, line
   } else if (mode == "root") {
     if (!rootLineOk(code)) printf "%s:%d:%s\n", FILENAME, FNR, line
-  } else if (mode == "import" || mode == "imports" || mode == "import-lines") {
+  } else if (mode == "import" || mode == "imports") {
     import_code = import_code " " code
-    if (mode == "import-lines") {
-      rest = code
-      while (match(rest, /(^|[[:space:]])import([[:space:]]|$)/)) {
-        import_line_count++
-        import_lines[import_line_count] = FNR
-        rest = substr(rest, RSTART + RLENGTH)
-      }
-    }
+  } else if (mode == "import-lines") {
+    nt = split(protectEscapes(code), toks, /[[:space:]]+/)
+    for (k = 1; k <= nt && !hdone; k++) if (toks[k] != "") headerToken(toks[k], FNR)
   } else {
     print "lean-code-scan.awk: unknown mode '" mode "'" > "/dev/stderr"; exit 2
   }
 }
 END {
+  if (mode == "import-lines" && hstate == 3) emitHeaderImport()
   if (mode == "import" && import_file != "" && moduleHasImport(import_code, import_target))
     printf "%s: forbidden import of %s\n", import_file, import_target
-  if ((mode == "imports" || mode == "import-lines") && import_file != "") emitImports(import_code)
+  if (mode == "imports" && import_file != "") emitImports(import_code)
 }
 function hashes(k,   s) { s = ""; while (k-- > 0) s = s "#"; return s }
 # Index just past the `»` closing the `«` at position i (end of line if unterminated).
@@ -218,25 +217,10 @@ function moduleHasImport(s, target,   toks, nt, i, k, module, escaped_target) {
 # with every `«…»` escape unescaped (normalizeEscapedModule) so a caller comparing against
 # plain dotted module names recognises `import «Foo».Bar` and `import Foo.«Bar»` the same as
 # `import Foo.Bar`.
-function emitImports(s,   protected, sentinel, i, n, j, escaped, toks, nt, k, module, seq, lineNo) {
-  # A `«…»` escape may itself contain whitespace (a legal Lean identifier character); protect
-  # it with a sentinel byte before splitting on whitespace, exactly as Lean's own lexer would
-  # still see one token, then restore the spaces once each import's module token is isolated.
-  sentinel = sprintf("%c", 1); protected = ""; n = length(s); i = 1
-  while (i <= n) {
-    if (substr(s, i, LG) == G) {
-      j = skipGuillemets(s, i)
-      escaped = substr(s, i, j - i); gsub(/[[:space:]]/, sentinel, escaped)
-      protected = protected escaped; i = j
-    } else {
-      protected = protected substr(s, i, 1); i++
-    }
-  }
-  nt = split(protected, toks, /[[:space:]]+/)
-  seq = 0
+function emitImports(s,   toks, nt, i, k, module) {
+  nt = split(protectEscapes(s), toks, /[[:space:]]+/)
   for (i = 1; i <= nt; i++) {
     if (toks[i] != "import") continue
-    seq++
     k = i + 1
     if (toks[k] == "all") k++
     if (k > nt || toks[k] == "") continue
@@ -244,15 +228,45 @@ function emitImports(s,   protected, sentinel, i, n, j, escaped, toks, nt, k, mo
     # A line comment can separate the components of a dotted module name on consecutive
     # non-comment tokens; rejoin spaces around a leading/trailing dot.
     while (k < nt && (module ~ /\.$/ || toks[k + 1] ~ /^\./)) { k++; module = module toks[k] }
-    gsub(sentinel, " ", module)
-    module = normalizeEscapedModule(module)
-    if (mode == "import-lines") {
-      lineNo = (seq in import_lines) ? import_lines[seq] : 1
-      printf "%s:%d:%s\n", import_file, lineNo, module
+    gsub(SENTINEL, " ", module)
+    print normalizeEscapedModule(module)
+  }
+}
+# A `«…»` escape may itself contain whitespace (a legal Lean identifier character); protect it
+# with a sentinel byte before splitting on whitespace, exactly as Lean's own lexer would still
+# see one token; callers restore the spaces once a module token is isolated.
+function protectEscapes(s,   protected, i, n, j, escaped) {
+  protected = ""; n = length(s); i = 1
+  while (i <= n) {
+    if (substr(s, i, LG) == G) {
+      j = skipGuillemets(s, i)
+      escaped = substr(s, i, j - i); gsub(/[[:space:]]/, SENTINEL, escaped)
+      protected = protected escaped; i = j
     } else {
-      print module
+      protected = protected substr(s, i, 1); i++
     }
   }
+  return protected
+}
+# mode=import-lines: feeds one code token of the module header with its line. hstate 0 expects
+# a header item, 1 a module name or `all` after `import`, 2 a module name after `import all`,
+# 3 has read a module name that a following `.Name` token (or its own trailing dot) may extend.
+# The first token that fits none of these ends the header (hdone).
+function headerToken(t, ln) {
+  if (hstate == 3) {
+    if (hmod ~ /\.$/ || t ~ /^\./) { hmod = hmod t; return }
+    emitHeaderImport()
+  }
+  if (hstate == 1 && t == "all") { hstate = 2; return }
+  if (hstate == 1 || hstate == 2) { hmod = t; hstate = 3; return }
+  if (t == "import") { hstate = 1; himpline = ln; return }
+  if (t == "module" || t == "prelude" || t == "public" || t == "private" || t == "meta") return
+  hdone = 1
+}
+function emitHeaderImport(   module) {
+  module = hmod; gsub(SENTINEL, " ", module)
+  printf "%s:%d:%s\n", import_file, himpline, normalizeEscapedModule(module)
+  hstate = 0
 }
 # Strips every `«…»` escape in a dotted module name down to its body (`«Foo».«Bar»` ->
 # `Foo.Bar`), matching Lean's own treatment of `«…»` as syntax for writing an identifier that
