@@ -6820,6 +6820,26 @@ two classes through `moveEq`, which agrees with `push`. With the single height `
 with no token have no class on `ℝ`, and one isolated vertex gives one class on an open
 interval containing `0` and none otherwise.
 
+### Natural identification with the component cosheaf
+
+Import `TDA.Reeb.Complexity.TokenEquiv`. For `S : CriticalValues n`, `L : Layers n` and an
+open interval `I`, `partsEquiv S L I` identifies the active-token quotient `Parts S L I` with
+`(L.data.toCosheaf S).obj I`. `partsEquiv_natural` commutes with every inclusion map. The
+representative equations `partsEquiv_vertexLabel` and `partsEquiv_arcLabel`, and their inverse
+forms `partsEquiv_symm_vertexLabel` and `partsEquiv_symm_arcLabel`, identify each vertex or arc
+class with its existing label. For an arbitrary interval, the label is first mapped into the
+envelope of that interval and then transported back along the isomorphism induced by the
+bijective envelope-unit map.
+
+The fixtures in `TDA.Reeb.Complexity.TokenEquivExamples` use levels `0, 1, 2`, vertex counts
+`(1, 2, 1)`, and two gap-0 arcs from vertex `0` to the two distinct level-1 labels. They check
+two classes on a strict subinterval of the gap, one on `J 0`, two on `J 1`, one on `J 0 ∪ J 1`,
+and two on `⊤`; both tails and `⊥` have zero classes. Since `OpenInterval` has no `Max`
+instance, the overlapping union `J 0 ∪ J 1` is represented by `iio 2`, with an explicit set
+equality fixture. Naturality identifies the two gap classes
+with vertex `0` on `J 0` and with distinct vertex labels on `J 1`. At `n = 0`, the fixtures
+check zero and two classes at `⊤` for zero and two isolated vertices, respectively.
+
 ### Finite merge trees as set-valued functors
 
 `TDA.Reeb.Complexity.Merge n` stores the number of labels `size i` at each of the `n + 1`
