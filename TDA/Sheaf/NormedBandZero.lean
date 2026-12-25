@@ -22,7 +22,7 @@ theorem p_eq_q_of_eq_zero (s : ℝ) (hs : s = 0) : p E s = q E s := by
 private theorem isIso_zeroUnit (s : ℝ) (hs : s = 0)
     [HasDerivedCategory ((D E s).Sheaf (ModuleCat.{0} k))] : IsIso (derivedUnit k (q E s)) := by
   subst s
-  infer_instance
+  exact isIso_derivedUnit k (q E 0)
 
 /-- At a radius equal to zero the band functor is isomorphic to the identity. -/
 def T0IsoOfEq (s : ℝ) (hs : s = 0) [HasDerivedCategory ((D E s).Sheaf (ModuleCat.{0} k))] :

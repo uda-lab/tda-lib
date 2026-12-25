@@ -84,8 +84,9 @@ lemma restr_trans {a b c : ℝ} (hab : a ≤ b) (hbc : b ≤ c) :
   corrRestr_comp k (incl E hab) (incl E hbc) (p E c) (q E c)
 
 /-- `T_0 ≅ 𝟭`: on the zero band `p E 0 = q E 0` is a homeomorphism. -/
-def T0Iso : T k E 0 ≅ 𝟭 _ :=
-  corrUnitIso k (p_zero_eq_q_zero E)
+def T0Iso : T k E 0 ≅ 𝟭 _ := by
+  letI := isIso_derivedUnit k (q E 0)
+  exact corrUnitIso k (p_zero_eq_q_zero E)
 
 /-- The augmentation `T_a ⟶ 𝟭` for `0 ≤ a`: the radius map to `T_0` followed by `T0Iso`. -/
 def aug {a : ℝ} (h : 0 ≤ a) : T k E a ⟶ 𝟭 _ :=
