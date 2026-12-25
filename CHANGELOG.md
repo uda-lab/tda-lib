@@ -350,6 +350,22 @@ cross-version compatibility promise.
   `TDA.Persistence.Morse.Optimal.ReverseExamples.emptyGraph_empty_matching_returns_empty_cover` and
   `TDA.Persistence.Morse.Optimal.ReverseExamples.edgeColumn_charge_first_endpoint`.
 
+- Vertex covers give peeling orders and acyclic matchings in
+  `TDA.Persistence.Morse.Optimal.Forward`. For each graph `G`, finite vertex set `S` and
+  `h : covers G S`, `cover_peel G S h` produces a peel with exactly `S.card` skipped triangles,
+  and `cover_matching G S h` provides an acyclic matching `R : Rel (target G)` with
+  `pairs (target G) R + S.card = capacity G`. The construction processes selected vertex
+  columns, edge columns and remaining vertex columns in three phases, including the padding
+  triangle in the capacity. The pinned fixtures
+  `TDA.Persistence.Morse.Optimal.ForwardExamples.empty_graph_case`,
+  `TDA.Persistence.Morse.Optimal.ForwardExamples.isolated_empty_cover_case`,
+  `TDA.Persistence.Morse.Optimal.ForwardExamples.isolated_singleton_cover_case`,
+  `TDA.Persistence.Morse.Optimal.ForwardExamples.single_edge_left_cover_case`,
+  `TDA.Persistence.Morse.Optimal.ForwardExamples.single_edge_right_cover_case`,
+  `TDA.Persistence.Morse.Optimal.ForwardExamples.single_edge_both_cover_case` and
+  `TDA.Persistence.Morse.Optimal.ForwardExamples.triangle_two_vertex_cover_case` exercise the
+  empty graph, isolated vertex, both endpoint choices, a nonminimum K₂ cover and the triangle.
+
 - Interval components as classes of active tokens, in `TDA.Reeb.Complexity.Tokens`.
   `support`, `Active`, `link` and `Parts` give, for each open interval, the incidence classes
   of the vertex and arc tokens whose support lies in its envelope.

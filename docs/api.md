@@ -5240,6 +5240,30 @@ The fixtures are `TDA.Persistence.Morse.Optimal.ReverseExamples.path_middle_inci
 `TDA.Persistence.Morse.Optimal.ReverseExamples.emptyGraph_empty_matching_returns_empty_cover` and
 `TDA.Persistence.Morse.Optimal.ReverseExamples.edgeColumn_charge_first_endpoint`.
 
+`TDA.Persistence.Morse.Optimal.Forward` (namespace `TDA.Persistence.Morse.Optimal`, imported by
+`TDA.Persistence`)
+sets `target G` to `rooted (Patch.complex (ports G))`. `capacity G` is the number of old
+port-complex vertices plus its triangles, including the padding triangle:
+`Patch.size (ports G) + (13 * Patch.mass (ports G) + 6 * (G.n + G.edges.length) + 1)`.
+For `S : Finset (Fin G.n)` with `h : covers G S`, `cover_peel G S h` gives a peel of
+`Patch.complex (ports G)` with exactly `S.card` skipped triangles. It skips bottom gap 0 in
+each selected vertex column, then processes the rest of those columns in phase 0; it processes
+edge columns in phase 1, starting on row-edge side 0 of the port for a covered endpoint
+(choosing endpoint 0 when both qualify); and processes remaining vertex columns in phase 2
+from side 0 of their vertex row. `cover_matching G S h` lifts this peel to an acyclic matching
+on `target G` with `pairs (target G) R + S.card = capacity G`; it requires no minimum-cover
+hypothesis.
+`TDA.Persistence.Morse.Optimal.ForwardExamples` (imported by `TDA.Persistence.Examples`)
+checks the empty graph, an isolated vertex with empty and singleton covers, both singleton
+covers and the two-vertex cover of the one-edge graph, and a two-vertex cover of the triangle
+graph. Its public fixtures are `TDA.Persistence.Morse.Optimal.ForwardExamples.empty_graph_case`,
+`TDA.Persistence.Morse.Optimal.ForwardExamples.isolated_empty_cover_case`,
+`TDA.Persistence.Morse.Optimal.ForwardExamples.isolated_singleton_cover_case`,
+`TDA.Persistence.Morse.Optimal.ForwardExamples.single_edge_left_cover_case`,
+`TDA.Persistence.Morse.Optimal.ForwardExamples.single_edge_right_cover_case`,
+`TDA.Persistence.Morse.Optimal.ForwardExamples.single_edge_both_cover_case` and
+`TDA.Persistence.Morse.Optimal.ForwardExamples.triangle_two_vertex_cover_case`.
+
 ## Unit cancellation of filtered based complexes
 
 `TDA.Persistence.Morse.UnitCancellation` (imported by `TDA.Persistence`, namespace
