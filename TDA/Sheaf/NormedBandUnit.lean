@@ -137,6 +137,8 @@ theorem isIso_derivedUnit_toPt_of_isCompact_convex {E : Type} [NormedAddCommGrou
   have hfac : toPt (TopCat.of K) =
       i ≫ CompactConvexProjection.project C ≫ toPt (TopCat.of S) := rfl
   rw [hfac]
+  have := isIso_derivedUnit k i
+  have := isIso_derivedUnit k (toPt (TopCat.of S))
   have := isIso_unit_comp k (CompactConvexProjection.project C) (toPt (TopCat.of S))
   exact isIso_unit_comp k i (CompactConvexProjection.project C ≫ toPt (TopCat.of S))
 
