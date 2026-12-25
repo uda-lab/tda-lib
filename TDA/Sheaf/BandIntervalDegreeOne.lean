@@ -305,8 +305,8 @@ end EndpointSequence
 
 section Triangle
 
-variable [HasDerivedCategory (realLine.Sheaf (ModuleCat k))]
-  [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat k))]
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat k) realLine)]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (D a))]
 
 local notation "H[" k "," ε "," i "]" =>
   (Plus.singleFunctor _ 0 ⋙ T k ε ⋙ Plus.homologyFunctor _ i)
@@ -341,11 +341,11 @@ theorem singleTrianglePlus_distinguished
     ((singleFunctor C 0).map S.g) d) hδ
 
 private theorem exists_H1T_isCokernel (ε : ℝ)
-    {S : ShortComplex (realLine.Sheaf (ModuleCat k))} (hS : S.ShortExact)
+    {S : ShortComplex (TopologicalSheaf (ModuleCat k) realLine)} (hS : S.ShortExact)
     (hzero : IsZero ((H[k,ε,1]).obj S.X₂)) :
     ∃ δ : (H[k,ε,0]).obj S.X₃ ⟶ (H[k,ε,1]).obj S.X₁,
       ∃ h : (H[k,ε,0]).map S.g ≫ δ = 0, Nonempty (IsColimit (CokernelCofork.ofπ δ h)) := by
-  let C := realLine.Sheaf (ModuleCat k)
+  let C := TopologicalSheaf (ModuleCat k) realLine
   let triangle := singleTrianglePlus hS
   have htriangle := singleTrianglePlus_distinguished hS
   let Q := (T k ε).mapTriangle.obj triangle
@@ -359,13 +359,13 @@ private theorem exists_H1T_isCokernel (ε : ℝ)
 
 private theorem isIso_H0T_map_app_of_mem (hp : StrictMono p)
     {A B : FiniteInterval (2 * m + 1)}
-    (φ : (extension k hp).obj (interval _ A) ⟶ (extension k hp).obj (interval _ B))
+    (φ : (TopologicalSheaf.asTarget (extension k hp)).obj (interval _ A) ⟶ (TopologicalSheaf.asTarget (extension k hp)).obj (interval _ B))
     [Epi φ] (hA : IsClosed (intervalSet p A)) (hB : IsClosed (intervalSet p B))
     {ε : ℝ} {U : Opens realLine} (hU : (U : Set ℝ).OrdConnected)
     {x : ℝ} (hx : x ∈ bandOpen ε U) (hxA : x ∈ intervalSet p A) (hxB : x ∈ intervalSet p B) :
     IsIso (((H[k,ε,0]).map φ).hom.app (op U)) := by
-  let F := (extension k hp).obj (interval _ A)
-  let G := (extension k hp).obj (interval _ B)
+  let F := (TopologicalSheaf.asTarget (extension k hp)).obj (interval _ A)
+  let G := (TopologicalSheaf.asTarget (extension k hp)).obj (interval _ B)
   let W := bandOpen ε U
   have hF : IsIso (F.presheaf.germ W x hx) :=
     isIso_germ_extension_interval k hp A (ordConnected_bandOpen ε hU)
@@ -373,8 +373,9 @@ private theorem isIso_H0T_map_app_of_mem (hp : StrictMono p)
   have hG : IsIso (G.presheaf.germ W x hx) :=
     isIso_germ_extension_interval k hp B (ordConnected_bandOpen ε hU)
     (fun _ hz => hB.closure_eq ▸ hz.1) hx hxB
-  let st := TopCat.Sheaf.forget (ModuleCat k) realLine ⋙
+  let st := TopologicalSheaf.forget (ModuleCat k) realLine ⋙
     TopCat.Presheaf.stalkFunctor (X := realLine) (ModuleCat k) x
+  letI : st.IsLeftAdjoint := stalk_isLeftAdjoint (X := realLine) k x
   obtain ⟨eF⟩ := nonempty_stalk_extension_interval_iso k hp hxA
   obtain ⟨eG⟩ := nonempty_stalk_extension_interval_iso k hp hxB
   have := eF.toLinearEquiv.symm.finiteDimensional
@@ -413,12 +414,12 @@ private theorem isIso_H0T_map_app_of_mem (hp : StrictMono p)
 private theorem isIso_germ_top_H0T_of_closed (hp : StrictMono p)
     (J : FiniteInterval (2 * m + 1)) {ε y : ℝ} (hε : 0 ≤ ε)
     (hc : IsClosed (outSet0 ε (intervalSet p J))) (hy : y ∈ outSet0 ε (intervalSet p J)) :
-    IsIso (((H[k,ε,0]).obj ((extension k hp).obj (interval _ J))).presheaf.germ
+    IsIso (((H[k,ε,0]).obj ((TopologicalSheaf.asTarget (extension k hp)).obj (interval _ J))).presheaf.germ
       ⊤ y trivial) := by
   obtain ⟨K, hK, ⟨e⟩⟩ := exists_intervalSheaf_H0T (k := k) hp J hε ⟨y, hy⟩
   let q := sortedBreakpoints (bandBreakpoints p ε)
   let hq : StrictMono q := strictMono_sortedBreakpoints _
-  let G := (extension k hq).obj (interval _ K)
+  let G := (TopologicalSheaf.asTarget (extension k hq)).obj (interval _ K)
   let U : Opens realLine := ⊤
   have hclosed : IsClosed (intervalSet q K) := hK.symm ▸ hc
   have hg : IsIso (G.presheaf.germ U y trivial) :=
@@ -429,20 +430,20 @@ private theorem isIso_germ_top_H0T_of_closed (hp : StrictMono p)
   let st := TopCat.Presheaf.stalkFunctor (X := realLine) (ModuleCat k) y
   have he : IsIso (e.hom.hom.app (op U)) := (ev.mapIso e).isIso_hom
   have hs : IsIso (st.map e.hom.hom) := (st.mapIso ((sheafToPresheaf _ _).mapIso e)).isIso_hom
-  let f := ((H[k,ε,0]).obj ((extension k hp).obj (interval _ J))).presheaf.germ U y trivial
+  let f := ((H[k,ε,0]).obj ((TopologicalSheaf.asTarget (extension k hp)).obj (interval _ J))).presheaf.germ U y trivial
   have hcomp : IsIso (f ≫ st.map e.hom.hom) :=
     (TopCat.Presheaf.stalkFunctor_map_germ U y trivial e.hom.hom).symm ▸
       IsIso.comp_isIso' he hg
   exact @IsIso.of_isIso_comp_right (ModuleCat k) _ _ _ _ f (st.map e.hom.hom) hs hcomp
 
-variable [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat k))]
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of (Set.Icc u v)))]
 
 /-- At a centre in the degree-one output set, the stalk of degree-one convolution has
 coefficient module `k`. It is the cokernel of the degree-zero endpoint restriction on stalks. -/
 theorem nonempty_iso_stalk_H1T_interval (hp : StrictMono p) (J : FiniteInterval (2 * m + 1))
     {ε y : ℝ} (hε : 0 ≤ ε) (hy : y ∈ outSet1 ε (intervalSet p J)) :
-    Nonempty (((H[k,ε,1]).obj ((extension k hp).obj (interval _ J))).presheaf.stalk y ≅
+    Nonempty (((H[k,ε,1]).obj ((TopologicalSheaf.asTarget (extension k hp)).obj (interval _ J))).presheaf.stalk y ≅
       ModuleCat.of k k) := by
   obtain ⟨i, j, hij, hJ⟩ := exists_open_endpoints hp J ⟨y, hy⟩
   have hJ' : J = openSegment hij := by
@@ -458,10 +459,13 @@ theorem nonempty_iso_stalk_H1T_interval (hp : StrictMono p) (J : FiniteInterval 
   let L := endpoint i
   let R := endpoint j
   let S := endpointSequence (k := k) hij
-  let E := extension k hp
+  let E := TopologicalSheaf.asTarget (extension k hp)
   let H₀ := H[k,ε,0]
-  let st := TopCat.Sheaf.forget (ModuleCat k) realLine ⋙
+  let st := TopologicalSheaf.forget (ModuleCat k) realLine ⋙
     TopCat.Presheaf.stalkFunctor (X := realLine) (ModuleCat k) y
+  letI : st.IsLeftAdjoint := stalk_isLeftAdjoint (X := realLine) k y
+  letI : PreservesFiniteLimits st := stalk_preservesFiniteLimits (X := realLine) k y
+  letI : st.Additive := Functor.additive_of_preserves_binary_products st
   have ha : intervalSet p A = Set.Icc (p i) (p j) := intervalSet_eq_Icc hp rfl rfl
   have hl : intervalSet p L = {p i} := intervalSet_eq_singleton hp rfl rfl
   have hr : intervalSet p R = {p j} := intervalSet_eq_singleton hp rfl rfl
@@ -542,23 +546,25 @@ theorem nonempty_iso_stalk_H1T_interval (hp : StrictMono p) (J : FiniteInterval 
     change Module.finrank k (st.obj (H₀.obj (S.map E).X₂)) = _ at hrank
     change _ + _ = Module.finrank k (st.obj (H₀.obj (S.map E).X₃)) at hd
     omega
-  let ec := ((CokernelCofork.ofπ δ hδ).mapIsColimit hC st).coconePointUniqueUpToIso
-    (cokernelIsCokernel f)
+  let c : CokernelCofork f := (CokernelCofork.ofπ δ hδ).map st
+  have hc : IsColimit c := CokernelCofork.mapIsColimit _ hC st
+  let ec := hc.coconePointUniqueUpToIso (cokernelIsCokernel f)
   let eq := ModuleCat.cokernelIsoRangeQuotient f
   let eQ : (↑(st.obj (H₀.obj (S.map E).X₃)) ⧸ f.hom.range) ≃ₗ[k] k :=
     LinearEquiv.ofFinrankEq _ _ (by simpa using hq)
   exact ⟨ec ≪≫ eq ≪≫ eQ.toModuleIso⟩
 
-omit [HasDerivedCategory (realLine.Sheaf (ModuleCat k))]
-  [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat k))] in
+omit [HasDerivedCategory (TopologicalSheaf (ModuleCat k) realLine)]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (D a))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of (Set.Icc u v)))] in
 private theorem isConstructible_biprod {n : ℕ} {q : Fin n → ℝ} (hq : StrictMono q)
-    {A B : realLine.Sheaf (ModuleCat k)} (hA : IsConstructible (breakpoints q) A)
-    (hB : IsConstructible (breakpoints q) B) : IsConstructible (breakpoints q) (A ⊞ B) := by
-  let E := extension k hq
-  let a := (sections k q).obj A
-  let b := (sections k q).obj B
+    {A B : TopologicalSheaf (ModuleCat k) realLine} (hA : IsConstructible (breakpoints q) A)
+    (hB : IsConstructible (breakpoints q) B) :
+    IsConstructible (breakpoints q) (A ⊞ B : TopologicalSheaf (ModuleCat k) realLine) := by
+  let E := TopologicalSheaf.asTarget (extension k hq)
+  let a := (TopologicalSheaf.asSource (sections k q)).obj A
+  let b := (TopologicalSheaf.asSource (sections k q)).obj B
   let eA : A ≅ E.obj a := (sectionsExtensionIso k hq).app ⟨A, hA⟩
   let eB : B ≅ E.obj b := (sectionsExtensionIso k hq).app ⟨B, hB⟩
   have := preservesBinaryBiproducts_of_preservesBiproducts E
@@ -571,16 +577,16 @@ private theorem isConstructible_biprod {n : ℕ} {q : Fin n → ℝ} (hq : Stric
   have : FiniteDimensional k ((ev.obj a) × (ev.obj b)) := inferInstance
   exact ((ev.mapBiprod a b) ≪≫ ModuleCat.biprodIsoProd _ _).toLinearEquiv.symm.finiteDimensional
 
-omit [HasDerivedCategory (realLine.Sheaf (ModuleCat k))]
-  [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat k))] in
+omit [HasDerivedCategory (TopologicalSheaf (ModuleCat k) realLine)]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (D a))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of (Set.Icc u v)))] in
 private theorem isConstructible_cokernel {n : ℕ} {q : Fin n → ℝ} (hq : StrictMono q)
-    {A B : realLine.Sheaf (ModuleCat k)} (f : A ⟶ B)
+    {A B : TopologicalSheaf (ModuleCat k) realLine} (f : A ⟶ B)
     (hA : IsConstructible (breakpoints q) A) (hB : IsConstructible (breakpoints q) B) :
     IsConstructible (breakpoints q) (cokernel f) := by
-  let E := extension k hq
-  let Γ := sections k q
+  let E := TopologicalSheaf.asTarget (extension k hq)
+  let Γ := TopologicalSheaf.asSource (sections k q)
   let eA : A ≅ E.obj (Γ.obj A) := (sectionsExtensionIso k hq).app ⟨A, hA⟩
   let eB : B ≅ E.obj (Γ.obj B) := (sectionsExtensionIso k hq).app ⟨B, hB⟩
   let g := Γ.map f
@@ -595,53 +601,53 @@ private theorem isConstructible_cokernel {n : ℕ} {q : Fin n → ℝ} (hq : Str
   exact ((PreservesCokernel.iso ev g) ≪≫
     ModuleCat.cokernelIsoRangeQuotient (ev.map g)).toLinearEquiv.symm.finiteDimensional
 
-omit [HasDerivedCategory (realLine.Sheaf (ModuleCat k))]
-  [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat k))] in
-private theorem isIso_section_restriction_biprod {A B : realLine.Sheaf (ModuleCat k)}
+omit [HasDerivedCategory (TopologicalSheaf (ModuleCat k) realLine)]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (D a))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of (Set.Icc u v)))] in
+private theorem isIso_section_restriction_biprod {A B : TopologicalSheaf (ModuleCat k) realLine}
     {V U : Opens realLine} (h : V ≤ U)
     [IsIso (A.presheaf.map (homOfLE h).op)] [IsIso (B.presheaf.map (homOfLE h).op)] :
-    IsIso ((A ⊞ B : realLine.Sheaf (ModuleCat k)).presheaf.map (homOfLE h).op) := by
-  let ev (W : Opens realLine) : realLine.Sheaf (ModuleCat k) ⥤ ModuleCat k :=
+    IsIso ((A ⊞ B : TopologicalSheaf (ModuleCat k) realLine).presheaf.map (homOfLE h).op) := by
+  let ev (W : Opens realLine) : TopologicalSheaf (ModuleCat k) realLine ⥤ ModuleCat k :=
     sheafToPresheaf (Opens.grothendieckTopology realLine) (ModuleCat k) ⋙
       (evaluation _ _).obj (op W)
   let e (W : Opens realLine) : (ev W).obj (A ⊞ B) ≅ (ev W).obj A ⊞ (ev W).obj B := by
     have : (ev W).Additive := ⟨fun {_ _} _ _ => rfl⟩
     letI := preservesBinaryBiproducts_of_preservesBiproducts (ev W)
     exact (ev W).mapBiprod A B
-  have he : (A ⊞ B : realLine.Sheaf (ModuleCat k)).presheaf.map (homOfLE h).op ≫ (e V).hom =
+  have he : (A ⊞ B : TopologicalSheaf (ModuleCat k) realLine).presheaf.map (homOfLE h).op ≫ (e V).hom =
       (e U).hom ≫ biprod.map (A.presheaf.map (homOfLE h).op) (B.presheaf.map (homOfLE h).op) := by
     apply biprod.hom_ext
     · simp only [e, Functor.mapBiprod_hom, Category.assoc, biprod.lift_fst]
       erw [biprod.map_fst, biprod.lift_fst_assoc]
       let π : A ⊞ B ⟶ A := biprod.fst
-      change (A ⊞ B : realLine.Sheaf (ModuleCat k)).presheaf.map (homOfLE h).op ≫
+      change (A ⊞ B : TopologicalSheaf (ModuleCat k) realLine).presheaf.map (homOfLE h).op ≫
         π.hom.app (op V) = π.hom.app (op U) ≫ A.presheaf.map (homOfLE h).op
       exact π.hom.naturality (homOfLE h).op
     · simp only [e, Functor.mapBiprod_hom, Category.assoc, biprod.lift_snd]
       erw [biprod.map_snd, biprod.lift_snd_assoc]
       let π : A ⊞ B ⟶ B := biprod.snd
-      change (A ⊞ B : realLine.Sheaf (ModuleCat k)).presheaf.map (homOfLE h).op ≫
+      change (A ⊞ B : TopologicalSheaf (ModuleCat k) realLine).presheaf.map (homOfLE h).op ≫
         π.hom.app (op V) = π.hom.app (op U) ≫ B.presheaf.map (homOfLE h).op
       exact π.hom.naturality (homOfLE h).op
-  have hi : IsIso ((A ⊞ B : realLine.Sheaf (ModuleCat k)).presheaf.map
+  have hi : IsIso ((A ⊞ B : TopologicalSheaf (ModuleCat k) realLine).presheaf.map
       (homOfLE h).op ≫ (e V).hom) := by
     rw [he]
     exact IsIso.comp_isIso' (e U).isIso_hom ((biprod.mapIso
       (asIso (A.presheaf.map (homOfLE h).op)) (asIso (B.presheaf.map (homOfLE h).op))).isIso_hom)
   exact IsIso.of_isIso_comp_right _ (e V).hom
 
-omit [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat k))] in
+omit [HasDerivedCategory (TopologicalSheaf (ModuleCat k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of (Set.Icc u v)))] in
 private theorem isIso_H0T_restriction_of_mem (hp : StrictMono p)
     (J : FiniteInterval (2 * m + 1)) {ε : ℝ}
     (hc : IsClosed (intervalSet p J)) {V U : Opens realLine}
     (h : V ≤ U) (hV : (V : Set ℝ).OrdConnected) (hU : (U : Set ℝ).OrdConnected)
     {x : ℝ} (hx : x ∈ (V : Set ℝ) ∩ outSet0 ε (intervalSet p J)) :
-    IsIso (((H[k,ε,0]).obj ((extension k hp).obj (interval _ J))).presheaf.map
+    IsIso (((H[k,ε,0]).obj ((TopologicalSheaf.asTarget (extension k hp)).obj (interval _ J))).presheaf.map
       (homOfLE h).op) := by
-  let F := (extension k hp).obj (interval _ J)
+  let F := (TopologicalSheaf.asTarget (extension k hp)).obj (interval _ J)
   obtain ⟨z, hzI, hz⟩ := hx.2.1
   have hzV : z ∈ bandOpen ε V := by
     refine ⟨x, hx.1, ?_⟩
@@ -649,12 +655,12 @@ private theorem isIso_H0T_restriction_of_mem (hp : StrictMono p)
     exact ⟨by linarith [hz.1], by linarith [hz.2]⟩
   have hclosed {W : Opens realLine} : closure (intervalSet p J) ∩ W ⊆ intervalSet p J :=
     fun _ hz => hc.closure_eq ▸ hz.1
-  have := isIso_map_extension_interval k hp J (bandOpen_mono_right ε h)
+  have hmap := isIso_map_extension_interval k hp J (bandOpen_mono_right ε h)
     (ordConnected_bandOpen ε hV) (ordConnected_bandOpen ε hU) hclosed hzV hzI
   have hi : IsIso (((H[k,ε,0]).obj F).presheaf.map (homOfLE h).op ≫
       (H0TSectionsIso k ε F V hV).hom) := by
     rw [H0TSectionsIso_hom_map F h hV hU]
-    infer_instance
+    exact IsIso.comp_isIso' (H0TSectionsIso k ε F U hU).isIso_hom hmap
   exact IsIso.of_isIso_comp_right _ (H0TSectionsIso k ε F V hV).hom
 
 private theorem nonempty_iso_H1T_interval_shifted (hp : StrictMono p)
@@ -663,7 +669,7 @@ private theorem nonempty_iso_H1T_interval_shifted (hp : StrictMono p)
     (K : FiniteInterval (2 * (bandBreakpoints p ε).card + 1))
     (hK : intervalSet (sortedBreakpoints (bandBreakpoints p ε)) K =
       outSet1 ε (intervalSet p J)) :
-    Nonempty ((H[k,ε,1]).obj ((extension k hp).obj (interval _ J)) ≅
+    Nonempty ((H[k,ε,1]).obj ((TopologicalSheaf.asTarget (extension k hp)).obj (interval _ J)) ≅
       (extension k (strictMono_sortedBreakpoints _)).obj (interval _ K)) := by
   obtain ⟨i, j, hij, hJ⟩ := exists_open_endpoints hp J hne
   have hJ' : J = openSegment hij := by
@@ -675,7 +681,7 @@ private theorem nonempty_iso_H1T_interval_shifted (hp : StrictMono p)
   subst J
   let q := sortedBreakpoints (bandBreakpoints p ε)
   let hq : StrictMono q := strictMono_sortedBreakpoints _
-  let E := extension k hp
+  let E := TopologicalSheaf.asTarget (extension k hp)
   let H₀ := H[k,ε,0]
   let H₁ := H[k,ε,1]
   let S := endpointSequence (k := k) hij
@@ -718,17 +724,21 @@ private theorem nonempty_iso_H1T_interval_shifted (hp : StrictMono p)
     refine ⟨x, hx, hg, ⟨fun hm => ?_, fun h => ⟨hrel, ⟨x, hx, h⟩⟩⟩, ?_⟩
     · by_contra hn
       obtain ⟨y, hy, hyK⟩ := hm.2
-      let G := (extension k hq).obj (interval _ K)
-      have := isIso_germ_of_isConstructible hG hU hx hxs
-      have := isIso_germ_extension_interval k hq K hU.2.1 hrel hy hyK
-      have hz' := (isZero_stalk_extension_interval k hq hn).of_iso
-        ((asIso (G.presheaf.germ U y hy)).symm ≪≫ asIso (G.presheaf.germ U x hx))
+      let G := (TopologicalSheaf.asTarget (extension k hq)).obj (interval _ K)
+      have hgx : IsIso (G.presheaf.germ U x hx) :=
+        isIso_germ_of_isConstructible hG hU hx hxs
+      have hgy : IsIso (G.presheaf.germ U y hy) :=
+        isIso_germ_extension_interval k hq K hU.2.1 hrel hy hyK
+      let ex := @asIso _ _ _ _ (G.presheaf.germ U x hx) hgx
+      let ey' := @asIso _ _ _ _ (G.presheaf.germ U y hy) hgy
+      have hz' := (isZero_stalk_extension_interval k hq hn).of_iso (ey'.symm ≪≫ ex)
       obtain ⟨ey⟩ := nonempty_stalk_extension_interval_iso k hq hyK
       exact zero_ne_one ((ModuleCat.isZero_iff_subsingleton.1 (hz'.of_iso ey.symm)).elim
         (0 : k) (1 : k))
-    · let st := TopCat.Sheaf.forget (ModuleCat k) realLine ⋙
+    · let st := TopologicalSheaf.forget (ModuleCat k) realLine ⋙
         TopCat.Presheaf.stalkFunctor (X := realLine) (ModuleCat k) x
       have hepi : Epi δ := ⟨fun _ _ he => Cofork.IsColimit.hom_ext hc he⟩
+      letI : st.IsLeftAdjoint := stalk_isLeftAdjoint (X := realLine) k x
       have hst : Epi (st.map δ) := st.map_epi δ
       have hBg : IsIso (B.presheaf.germ U x hx) :=
         isIso_germ_of_isConstructible hB hU hx hxs
@@ -765,7 +775,7 @@ private theorem nonempty_iso_H1T_interval_shifted (hp : StrictMono p)
     have hi := isIso_section_restriction_biprod (A := L) (B := R) h
     let f := F.presheaf.map (homOfLE h).op
     have hiB : IsIso (B.presheaf.map (homOfLE h).op) := by
-      let ev (W : Opens realLine) := TopCat.Sheaf.forget (ModuleCat k) realLine ⋙
+      let ev (W : Opens realLine) := TopologicalSheaf.forget (ModuleCat k) realLine ⋙
         (evaluation _ _).obj (op W)
       let eU := (ev U).mapIso e
       let eV := (ev V).mapIso e
@@ -796,7 +806,7 @@ theorem exists_intervalSheaf_H1T (hp : StrictMono p) (J : FiniteInterval (2 * m 
     {ε : ℝ} (hε : 0 ≤ ε) (hne : (outSet1 ε (intervalSet p J)).Nonempty) :
     ∃ K : FiniteInterval (2 * (bandBreakpoints p ε).card + 1),
       intervalSet (sortedBreakpoints (bandBreakpoints p ε)) K = outSet1 ε (intervalSet p J) ∧
-        Nonempty ((H[k,ε,1]).obj ((extension k hp).obj (interval _ J)) ≅
+        Nonempty ((H[k,ε,1]).obj ((TopologicalSheaf.asTarget (extension k hp)).obj (interval _ J)) ≅
           (extension k (strictMono_sortedBreakpoints _)).obj (interval _ K)) := by
   obtain ⟨K, hK⟩ := exists_intervalSet_outSet1 hp J hε hne
   exact ⟨K, hK, nonempty_iso_H1T_interval_shifted hp J hε hne K hK⟩
@@ -806,8 +816,8 @@ output set. -/
 theorem nonempty_iso_H1T_interval (hp : StrictMono p) (J : FiniteInterval (2 * m + 1))
     {ε : ℝ} (hε : 0 ≤ ε) {n : ℕ} {q : Fin n → ℝ} (hq : StrictMono q)
     (K : FiniteInterval (2 * n + 1)) (hK : intervalSet q K = outSet1 ε (intervalSet p J)) :
-    Nonempty ((H[k,ε,1]).obj ((extension k hp).obj (interval _ J)) ≅
-      (extension k hq).obj (interval _ K)) := by
+    Nonempty ((H[k,ε,1]).obj ((TopologicalSheaf.asTarget (extension k hp)).obj (interval _ J)) ≅
+      (TopologicalSheaf.asTarget (extension k hq)).obj (interval _ K)) := by
   have hn : (outSet1 ε (intervalSet p J)).Nonempty := by
     rw [← hK]
     let v : Fin (2 * n + 1) := ⟨K.birth, K.birth_lt_death.trans_le K.death_le_size⟩
@@ -817,13 +827,14 @@ theorem nonempty_iso_H1T_interval (hp : StrictMono p) (J : FiniteInterval (2 * m
   let r := sortedBreakpoints (bandBreakpoints p ε)
   let h := strictMono_sortedBreakpoints (bandBreakpoints p ε)
   have heq : intervalSet r L = intervalSet q K := hL.trans hK.symm
-  let G := (extension k h).obj (interval _ L)
+  let G := (TopologicalSheaf.asTarget (extension k h)).obj (interval _ L)
   have good {U : Opens realLine} :
       MeetsClosed (intervalSet q K) U ↔ MeetsClosed (intervalSet r L) U := by rw [heq]
   obtain ⟨e'⟩ := nonempty_iso_extension_interval_of_sections hq G K
     (fun U hU hs => by
       obtain ⟨x, hx, hxI⟩ := (good.mp hs).2
-      have := isIso_germ_extension_interval k h L hU.2.1 (good.mp hs).1 hx hxI
+      have : IsIso (G.presheaf.germ U x hx) :=
+        isIso_germ_extension_interval k h L hU.2.1 (good.mp hs).1 hx hxI
       exact ⟨asIso (G.presheaf.germ U x hx) ≪≫
         (nonempty_stalk_extension_interval_iso k h hxI).some⟩)
     (fun U hU hs => isZero_sections_extension_interval k h L hU.2.1 (mt good.mpr hs))
@@ -837,7 +848,7 @@ theorem nonempty_iso_H1T_interval (hp : StrictMono p) (J : FiniteInterval (2 * m
 theorem isConstructible_H1T_interval (hp : StrictMono p) (J : FiniteInterval (2 * m + 1))
     {ε : ℝ} (hε : 0 ≤ ε) :
     IsConstructible (bandBreakpoints p ε) ((H[k,ε,1]).obj
-      ((extension k hp).obj (interval _ J))) := by
+      ((TopologicalSheaf.asTarget (extension k hp)).obj (interval _ J))) := by
   rw [← breakpoints_sortedBreakpoints (bandBreakpoints p ε)]
   rcases (outSet1 ε (intervalSet p J)).eq_empty_or_nonempty with he | hn
   · exact isConstructible_of_isZero k (strictMono_sortedBreakpoints _)
@@ -851,7 +862,7 @@ theorem hasConstructibleCohomology_T_interval (hp : StrictMono p)
     (J : FiniteInterval (2 * m + 1)) {ε : ℝ} (hε : 0 ≤ ε) :
     HasConstructibleCohomology k (sortedBreakpoints (bandBreakpoints p ε))
       (Plus.ι.obj ((T k ε).obj ((Plus.singleFunctor _ 0).obj
-        ((extension k hp).obj (interval _ J))))) := by
+        ((TopologicalSheaf.asTarget (extension k hp)).obj (interval _ J))))) := by
   intro d
   rcases eq_or_ne d 0 with rfl | h₀
   · rw [breakpoints_sortedBreakpoints]
@@ -865,15 +876,16 @@ theorem hasConstructibleCohomology_T_interval (hp : StrictMono p)
 /-- Convolution of a constructible sheaf placed in degree zero has constructible cohomology
 for the shifted breakpoints. -/
 theorem hasConstructibleCohomology_T (hp : StrictMono p) {ε : ℝ} (hε : 0 ≤ ε)
-    {F : realLine.Sheaf (ModuleCat k)} (hF : IsConstructible (breakpoints p) F) :
+    {F : TopologicalSheaf (ModuleCat k) realLine} (hF : IsConstructible (breakpoints p) F) :
     HasConstructibleCohomology k (sortedBreakpoints (bandBreakpoints p ε))
       (Plus.ι.obj ((T k ε).obj ((Plus.singleFunctor _ 0).obj F))) := by
-  let M := (sections k p).obj F
-  have (v : Paths (Vertex (orient m))) := finiteDimensional_sections k hp hF v
+  let M := (TopologicalSheaf.asSource (sections k p)).obj F
+  have (v : Paths (Vertex (orient m))) : FiniteDimensional k (M.obj v) :=
+    finiteDimensional_sections (F := F.toMathlib) k hp hF v
   obtain ⟨xs, ⟨e⟩⟩ := exists_decomposition (orient m) M
   let eF : F ≅ intervalSheafSum k hp xs :=
     (sectionsExtensionIso k hp).app ⟨F, hF⟩ ≪≫
-      (extension k hp).mapIso e ≪≫ extensionIntervalSumIso k hp xs
+      (TopologicalSheaf.asTarget (extension k hp)).mapIso e ≪≫ extensionIntervalSumIso k hp xs
   intro d
   let G := H[k,ε,d]
   have := preservesBinaryBiproducts_of_preservesBiproducts G
@@ -893,29 +905,29 @@ degree-one output set. -/
 theorem nonempty_iso_fibreCohomology_one_interval (hp : StrictMono p)
     (J : FiniteInterval (2 * m + 1)) {ε y : ℝ} (hε : 0 ≤ ε)
     (hy : y ∈ outSet1 ε (intervalSet p J)) :
-    Nonempty ((fibreCohomology k ε y ((extension k hp).obj (interval _ J)) 1).presheaf.stalk
+    Nonempty ((fibreCohomology k ε y ((TopologicalSheaf.asTarget (extension k hp)).obj (interval _ J)) 1).presheaf.stalk
       (PUnit.unit : pt) ≅ ModuleCat.of k k) := by
   obtain ⟨e⟩ := nonempty_iso_stalk_H1T_interval (k := k) hp J hε hy
   obtain ⟨ey⟩ := nonempty_iso_stalk_T_fibre (y := y)
-    ((extension k hp).obj (interval _ J)) 1
+    ((TopologicalSheaf.asTarget (extension k hp)).obj (interval _ J)) 1
   exact ⟨ey.symm ≪≫ e⟩
 
 end Triangle
 
 section ThresholdAugmentation
 
-variable [HasDerivedCategory (realLine.Sheaf (ModuleCat k))]
-  [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat k))]
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat k) realLine)]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (D a))]
 
 private theorem endpoint_aug_comp_ne_zero
     (hp : StrictMono p) {i j : Fin m} (hij : i < j)
     {ε : ℝ} (hε : 0 ≤ ε) (h : 2 * ε = p j - p i) :
-    let S := (endpointSequence (k := k) hij).map (extension k hp)
-    let hS := (endpointSequence_shortExact (k := k) hij).map_of_exact (extension k hp)
+    let S := (endpointSequence (k := k) hij).map (TopologicalSheaf.asTarget (extension k hp))
+    let hS := (endpointSequence_shortExact (k := k) hij).map_of_exact (TopologicalSheaf.asTarget (extension k hp))
     (aug k hε).app ((Plus.singleFunctor _ 0).obj S.X₃) ≫
       (singleTrianglePlus hS).mor₃ ≠ 0 := by
-  let C := realLine.Sheaf (ModuleCat k)
-  let E := extension k hp
+  let C := TopologicalSheaf (ModuleCat k) realLine
+  let E := TopologicalSheaf.asTarget (extension k hp)
   let A := closedSegment hij
   let L := endpoint i
   let P := Plus.singleFunctor C 0
@@ -996,7 +1008,7 @@ private theorem app_ne_zero_of_comp_shift {C : Type*} [Category C] [Preadditive 
 theorem aug_interval_Ioo_threshold_ne_zero (hp : StrictMono p)
     (J : FiniteInterval (2 * m + 1)) {a b ε : ℝ} (hε : 0 ≤ ε)
     (hab : a < b) (h : 2 * ε = b - a) (hJ : intervalSet p J = Set.Ioo a b) :
-    (aug k hε).app ((Plus.singleFunctor _ 0).obj ((extension k hp).obj (interval _ J))) ≠ 0 := by
+    (aug k hε).app ((Plus.singleFunctor _ 0).obj ((TopologicalSheaf.asTarget (extension k hp)).obj (interval _ J))) ≠ 0 := by
   have hout : (outSet1 ε (intervalSet p J)).Nonempty := by
     rw [hJ, outSet1_Ioo_threshold hab h]
     exact Set.singleton_nonempty _
@@ -1013,7 +1025,7 @@ theorem aug_interval_Ioo_threshold_ne_zero (hp : StrictMono p)
     rw [← mem_intervalSet_iff_alive hx, ← mem_intervalSet_iff_alive hx, hends,
       intervalSet_eq_Ioo hp (J := openSegment hij) rfl rfl]
   subst J
-  let hS := (endpointSequence_shortExact (k := k) hij).map_of_exact (extension k hp)
+  let hS := (endpointSequence_shortExact (k := k) hij).map_of_exact (TopologicalSheaf.asTarget (extension k hp))
   let tr := singleTrianglePlus hS
   have hcomp : (aug k hε).app tr.obj₃ ≫ tr.mor₃ ≠ 0 :=
     endpoint_aug_comp_ne_zero (k := k) hp hij hε (by rw [ha, hb]; exact h)
@@ -1025,10 +1037,10 @@ theorem homologyFunctor_map_aug_interval_Ioo_threshold (hp : StrictMono p)
     (J : FiniteInterval (2 * m + 1)) {a b ε : ℝ} (hε : 0 ≤ ε)
     (hab : a < b) (h : 2 * ε = b - a) (hJ : intervalSet p J = Set.Ioo a b) (i : ℤ) :
     (Plus.homologyFunctor _ i).map
-      ((aug k hε).app ((Plus.singleFunctor _ 0).obj ((extension k hp).obj (interval _ J)))) =
+      ((aug k hε).app ((Plus.singleFunctor _ 0).obj ((TopologicalSheaf.asTarget (extension k hp)).obj (interval _ J)))) =
       0 := by
-  let F := (extension k hp).obj (interval _ J)
-  let X := (Plus.singleFunctor (realLine.Sheaf (ModuleCat k)) 0).obj F
+  let F := (TopologicalSheaf.asTarget (extension k hp)).obj (interval _ J)
+  let X := (Plus.singleFunctor (TopologicalSheaf (ModuleCat k) realLine) 0).obj F
   rcases lt_trichotomy i 0 with hi | rfl | hi
   · exact (Plus.isZero_homology_of_isGE X 0 i hi).eq_of_tgt _ _
   · have he : outSet0 ε (intervalSet p J) = ∅ := by
