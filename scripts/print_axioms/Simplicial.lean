@@ -943,6 +943,22 @@ import TDA
 #print axioms TDA.Simplicial.Patch.rowRing_injective
 #print axioms TDA.Simplicial.Patch.gapRing_disjoint_collarRing
 #print axioms TDA.Simplicial.Patch.collarRing_disjoint_rowRing
+#print axioms TDA.Simplicial.Patch.gapRing_ne_collarRing
+#print axioms TDA.Simplicial.Patch.gapRing_ne_rowRing
+#print axioms TDA.Simplicial.Patch.collarRing_ne_rowRing
+#print axioms TDA.Simplicial.Patch.cycNext_ne_self
+
+-- Edge stars and column connectivity of the port complex.
+#print axioms TDA.Simplicial.Patch.edge_row
+#print axioms TDA.Simplicial.Patch.rowEdge_eq_pair
+#print axioms TDA.Simplicial.Patch.stripEdge_inner_eq_rowEdge
+#print axioms TDA.Simplicial.Patch.tri_portFace
+#print axioms TDA.Simplicial.Patch.row_incident_iff
+#print axioms TDA.Simplicial.Patch.rowStarEquiv_val
+#print axioms TDA.Simplicial.Patch.pad_incident_iff
+#print axioms TDA.Simplicial.Patch.privateStar_incident_iff
+#print axioms TDA.Simplicial.Patch.private_incident_iff
+#print axioms TDA.Simplicial.Patch.connected
 
 -- Unit-edge lift and the boundary identities for each collar.
 #print axioms TDA.Simplicial.boundaryMatrix_binary
