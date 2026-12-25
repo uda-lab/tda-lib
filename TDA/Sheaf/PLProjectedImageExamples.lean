@@ -91,11 +91,12 @@ example (d : ℤ) : gradedBarcode ℚ q2_strictMono (imageB 2).obj edgeConstruct
   let i : (imageB 2).obj ≅ (DerivedCategory.singleFunctor _ 0).obj
       ((extension ℚ q2_strictMono).obj (interval (orient 2) Jc)) :=
     Plus.ι.mapIso (projectedFace 2 (axis 1) q2 vertical ≪≫ e) ≪≫
-      (Plus.singleFunctorιIso (realLine.Sheaf (ModuleCat ℚ)) 0).app
+      (Plus.singleFunctorιIso (TopologicalSheaf (ModuleCat ℚ) realLine) 0).app
         ((extension ℚ q2_strictMono).obj (interval (orient 2) Jc))
   rw [gradedBarcode_eq_of_iso ℚ q2_strictMono i _
     (hasConstructibleCohomology_singleFunctor ℚ q2_strictMono isConstructible_Jc 0) d,
-    gradedBarcode_singleFunctor ℚ q2_strictMono isConstructible_Jc, barcode_sections_extension_Jc]
+    gradedBarcode_singleFunctor ℚ q2_strictMono isConstructible_Jc]
+  exact congrArg (fun b => if d = 0 then b else 0) barcode_sections_extension_Jc
 
 example (u : UnitDir) : (projectedPlus ℚ (full 0) (placement 0) u).IsLE (-1) := by
   have empty : (full 0).faces.toFinite.toFinset = ∅ := by
