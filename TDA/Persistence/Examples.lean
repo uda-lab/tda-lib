@@ -396,6 +396,7 @@ import TDA.Persistence.Morse.Optimal.PortGraphExamples
 import TDA.Persistence.Morse.Optimal.PropagationExamples
 import TDA.Persistence.Morse.Optimal.ReverseExamples
 import TDA.Persistence.Morse.Optimal.ForwardExamples
+import TDA.Persistence.Morse.Optimal.ThresholdExamples
 import TDA.Persistence.UniverseDescentExamples
 import TDA.Persistence.InterleavingComplexity.CompletionExamples
 import TDA.Persistence.InterleavingComplexity.CornerExamples
