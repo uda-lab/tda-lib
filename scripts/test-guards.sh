@@ -375,6 +375,14 @@ rn=$((rn + 1))
 rm "$d/$root_lib/Zone.lean"
 if fenv bash "$d/scripts/check-root-aggregator.sh" >/dev/null 2>&1; then
   echo 'FAIL [root:missing-area]: missing area aggregator not rejected'; rfail=1; fi
+# A library whose directory holds modules but no area directory has no area aggregator to
+# check: the guard passes, also under bash 3.2, where expanding an empty array is an error
+# with `set -u`.
+d="$tmp/root-no-area"; rn=$((rn + 1)); fixture "$d"
+printf 'import %s.Basic\n' "$root_lib" > "$d/$root_lib.lean"
+out="$(fenv bash "$d/scripts/check-root-aggregator.sh" 2>&1)" && got=0 || got=1
+if [ "$got" -ne 0 ] || printf '%s' "$out" | grep -q 'unbound variable'; then
+  echo 'FAIL [root:no-area]: a library without area directories was rejected'; rfail=1; fi
 # Only the root and <root>/Library.lean may import an area aggregator; a module importing a
 # module inside an area passes, and any other import of an area aggregator fails with its file
 # and line, whatever its modifiers and trailing comment.
