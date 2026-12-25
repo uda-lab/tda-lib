@@ -16,19 +16,19 @@ open CategoryTheory
 
 namespace TDA.Sheaf.BandConvolution.AdditionChain
 
-variable (k : Type) [Field k] [HasDerivedCategory (realLine.Sheaf (ModuleCat.{0} k))]
+variable (k : Type) [Field k] [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine)]
 
 set_option quotPrecheck false in
 local notation "C[" p ", " q "]" => pullbackPlus k p ⋙ pushforwardPlus k q
 
 set_option quotPrecheck false in
-local notation "Dℝ" => DerivedCategory.Plus (realLine.Sheaf (ModuleCat.{0} k))
+local notation "Dℝ" => DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) realLine)
 
 private theorem restrictionAlongTwo
     {A B Z : TopCat.{0}}
-    [HasDerivedCategory (A.Sheaf (ModuleCat.{0} k))]
-    [HasDerivedCategory (B.Sheaf (ModuleCat.{0} k))]
-    [HasDerivedCategory (Z.Sheaf (ModuleCat.{0} k))]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) A)]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) B)]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Z)]
     (j : B ⟶ A) (i : Z ⟶ B) (u v : A ⟶ realLine)
     (uB vB : B ⟶ realLine) (uZ vZ : Z ⟶ realLine)
     (hju : j ≫ u = uB) (hjv : j ≫ v = vB) (hiu : i ≫ uB = uZ) (hiv : i ≫ vB = vZ) :
@@ -45,8 +45,8 @@ private theorem restrictionAlongTwo
 
 private theorem restrictionPathCast
     {A Z : TopCat.{0}}
-    [HasDerivedCategory (A.Sheaf (ModuleCat.{0} k))]
-    [HasDerivedCategory (Z.Sheaf (ModuleCat.{0} k))]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) A)]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Z)]
     {j j' : Z ⟶ A} (h : j = j') (u v : A ⟶ realLine) (uZ vZ : Z ⟶ realLine)
     (hju : j ≫ u = uZ) (hjv : j ≫ v = vZ) (hju' : j' ≫ u = uZ) (hjv' : j' ≫ v = vZ) :
     corrRestr k j u v ≫ eqToHom (congrArg₂ (fun l r => C[l, r]) hju hjv) =
@@ -56,10 +56,10 @@ private theorem restrictionPathCast
 
 private theorem restrictionSquare
     {A B H Z : TopCat.{0}}
-    [HasDerivedCategory (A.Sheaf (ModuleCat.{0} k))]
-    [HasDerivedCategory (B.Sheaf (ModuleCat.{0} k))]
-    [HasDerivedCategory (H.Sheaf (ModuleCat.{0} k))]
-    [HasDerivedCategory (Z.Sheaf (ModuleCat.{0} k))]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) A)]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) B)]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) H)]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Z)]
     (j : B ⟶ A) (i : Z ⟶ B) (t : H ⟶ A) (d : Z ⟶ H)
     (h : d ≫ t = i ≫ j)
     (u v : A ⟶ realLine) (uB vB : B ⟶ realLine) (uH vH : H ⟶ realLine)
@@ -79,10 +79,10 @@ private theorem restrictionSquare
       (restrictionAlongTwo k t d u v uH vH uZ vZ htu htv hdu hdv).symm)
 
 variable
-  [∀ a : ℝ, HasDerivedCategory ((additionCylinder a).Sheaf (ModuleCat.{0} k))]
-  [∀ a b : ℝ, HasDerivedCategory ((Space a b).Sheaf (ModuleCat.{0} k))]
-  [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat.{0} k))]
-  [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat.{0} k))]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (additionCylinder a))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (Space a b))]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (D a))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (Z a b))]
 
 private theorem chainShearInput (a b : ℝ) :
     (TopCat.isoOfHomeo (shearChain a b)).hom ≫ first a b ≫ additionCylinderInput a =
@@ -104,24 +104,24 @@ def shearChainPlus (a b : ℝ) :
     chainPlus k a b ≅ C[(pr₁₂ a b ≫ p a), (pr₂₃ a b ≫ q b)] :=
   asIso (chainShearRestriction k a b)
 
-omit [∀ a : ℝ, HasDerivedCategory ((additionCylinder a).Sheaf (ModuleCat.{0} k))]
-  [∀ a b : ℝ, HasDerivedCategory ((Space a b).Sheaf (ModuleCat.{0} k))] in
+omit [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (additionCylinder a))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (Space a b))] in
 private theorem bandSumRestr_expanded (a b : ℝ) :
     TCompRestr k a b =
       corrRestr k (pr₁₃ a b) (p (a + b)) (q (a + b)) ≫
         eqToHom (congrArg₂ (fun l r => C[l, r]) (pr₁₃_p a b) (pr₁₃_q a b)) :=
   (TCompRestr_eq k a b).trans (Category.comp_id _).symm
 
-omit [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat.{0} k))]
-  [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat.{0} k))] in
+omit [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (D a))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (Z a b))] in
 private theorem totalRestr_expanded (a b : ℝ) :
     totalRestr k a b =
       corrRestr k (total a b) (additionCylinderInput (a + b)) (additionCylinderOutput (a + b)) ≫
         eqToHom (congrArg₂ (fun l r => C[l, r]) (total_input a b) (total_output a b)) := by
   simp only [totalRestr, congrIsoOfEq₂_hom]
 
-omit [∀ a : ℝ, HasDerivedCategory ((additionCylinder a).Sheaf (ModuleCat.{0} k))]
-  [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat.{0} k))] in
+omit [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (additionCylinder a))]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (D a))] in
 private theorem shearChainPlus_hom (a b : ℝ) :
     (shearChainPlus k a b).hom =
       corrRestr k (TopCat.isoOfHomeo (shearChain a b)).hom
@@ -154,8 +154,8 @@ theorem shear_totalRestr (a b : ℝ) :
       ((NatTrans.congr_app h M).trans (NatTrans.congr_app right M).symm))
 
 variable
-  [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
-  [∀ l r : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc l r)).Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
+  [∀ l r : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc l r)))]
 
 set_option quotPrecheck false in
 local notation "j(" a ")" => (bandToAdditionCylinder a).hom
@@ -178,10 +178,10 @@ private abbrev cylinderToBand (a : ℝ) :=
   corrRestrAlong k j(a) u(a) v(a)
     (bandToAdditionCylinder_input a) (bandToAdditionCylinder_output a)
 
-omit [∀ a b : ℝ, HasDerivedCategory ((Space a b).Sheaf (ModuleCat.{0} k))]
-  [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
-  [∀ l r : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc l r)).Sheaf (ModuleCat.{0} k))] in
+omit [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (Space a b))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (Z a b))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
+  [∀ l r : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc l r)))] in
 private theorem cylinderToBand_eq (a : ℝ) :
     (additionCylinderIsoBand k a).hom = cylinderToBand k a := by
   simpa only [cylinderToBand, corrRestrAlong, corrCast, congrIsoOfEq₂_hom] using
@@ -190,8 +190,8 @@ private theorem cylinderToBand_eq (a : ℝ) :
 private abbrev bandToChain (a b : ℝ) :=
   corrCompToChain k (p a) (q a) (p b) (q b) (pr₁₂ a b) (pr₂₃ a b) (pr₁₂_q a b)
 
-omit [∀ a : ℝ, HasDerivedCategory ((additionCylinder a).Sheaf (ModuleCat.{0} k))]
-  [∀ a b : ℝ, HasDerivedCategory ((Space a b).Sheaf (ModuleCat.{0} k))] in
+omit [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (additionCylinder a))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (Space a b))] in
 private theorem bandProductToChain {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
     (TComp k ha hb).hom ≫ TCompRestr k a b = bandToChain k a b :=
   NatTrans.ext (funext fun M =>
@@ -199,8 +199,8 @@ private theorem bandProductToChain {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
       (corrCompToChain_app_whisker k (p a) (q a) (p b) (q b)
         (pr₁₂ a b) (pr₂₃ a b) (pr₁₂_q a b) M).symm)
 
-omit [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
-  [∀ l r : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc l r)).Sheaf (ModuleCat.{0} k))] in
+omit [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
+  [∀ l r : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc l r)))] in
 private theorem shearToChainGeneric (a b : ℝ) :
     (cylinderToBand k a ◫ cylinderToBand k b) ≫ bandToChain k a b =
       toChain k a b ≫ (shearChainPlus k a b).hom :=
@@ -263,12 +263,12 @@ theorem compareConvolutionProducts {C : Type*} [Category* C]
   rw [hex, Category.assoc, Iso.inv_hom_id_assoc, reassoc_of% h']
 
 variable (k : Type) [Field k]
-  [HasDerivedCategory (realLine.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory ((TopCat.of (ℝ × ℝ)).Sheaf (ModuleCat.{0} k))]
-  [∀ a : ℝ, HasDerivedCategory ((additionCylinder a).Sheaf (ModuleCat.{0} k))]
-  [∀ a b : ℝ, HasDerivedCategory ((AdditionChain.Space a b).Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
-  [∀ l r : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc l r)).Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (ℝ × ℝ)))]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (additionCylinder a))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (AdditionChain.Space a b))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
+  [∀ l r : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc l r)))]
 
 /-- The convolution product from proper base change of the closed chain in addition
 coordinates and the interval-fibre unit of the map adding its two increments. -/
@@ -279,8 +279,8 @@ def convolutionCompPlus {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
     AdditionChain.cylinderCompPlus k ha hb ≪≫
       (convolutionPlusIsoAdditionCylinder k (a + b)).symm
 
-variable [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat.{0} k))]
-  [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat.{0} k))]
+variable [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (D a))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (Z a b))]
 
 /-- The band-to-convolution comparison commutes with the independent product
 in addition coordinates. -/

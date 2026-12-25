@@ -23,7 +23,7 @@ example : restr k V (by norm_num : (1 : ℝ) ≤ 2) ≫ aug k V zero_le_one =
     aug k V zero_le_two :=
   restr_comp_aug k V (by norm_num) zero_le_one
 
-variable {F G : Plus ((space V).Sheaf (ModuleCat.{0} k))}
+variable {F G : Plus (TopologicalSheaf (ModuleCat.{0} k) (space V))}
   (w : Witness k V zero_le_one F G)
 
 example : (TComp k V zero_le_one zero_le_one).inv.app F ≫ (T k V 1).map w.hom ≫ w.inv =

@@ -87,17 +87,17 @@ theorem isProperMap_output (r : ℝ≥0) : IsProperMap (output n r) := by
   exact (isProperMap_q V r).comp (TopCat.homeoOfIso (shear n r).symm).isProperMap
 
 variable (k : Type) [Field k]
-  [HasDerivedCategory ((space (Fin n → ℝ)).Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory ((TopCat.of ((Fin n → ℝ) × (Fin n → ℝ))).Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (space (Fin n → ℝ)))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of ((Fin n → ℝ) × (Fin n → ℝ))))]
 
 /-- Convolution by the scalar sheaf of the closed box along ambient addition. -/
-def convolution (r : ℝ≥0) : DerivedCategory.Plus ((space V).Sheaf (ModuleCat.{0} k)) ⥤
-    DerivedCategory.Plus ((space V).Sheaf (ModuleCat.{0} k)) :=
+def convolution (r : ℝ≥0) : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) (space V)) ⥤
+    DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) (space V)) :=
   externalTensorLeftPlus k (Y := space V)
     (locallyClosedConstant k (X := space V) (box n r) isClosed_Icc.isLocallyClosed) ⋙
     pushforwardWithProperSupportPlus k (addition n)
 
-variable [∀ r : ℝ≥0, HasDerivedCategory ((cylinder n r).Sheaf (ModuleCat.{0} k))]
+variable [∀ r : ℝ≥0, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (cylinder n r))]
 
 /-- On the closed box, proper-support convolution is the correspondence with
 input the second projection and output addition. -/
@@ -120,7 +120,7 @@ def convolutionIsoCylinder (r : ℝ≥0) :
   exact @asIso _ _ _ _ (Functor.whiskerLeft K j) hj ≪≫ Functor.isoWhiskerRight e _ ≪≫
     Functor.associator _ _ _ ≪≫ Functor.isoWhiskerLeft _ (pushforwardPlusCompIso k i _).symm
 
-variable [∀ a : ℝ, HasDerivedCategory ((D (Fin n → ℝ) a).Sheaf (ModuleCat.{0} k))]
+variable [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (D (Fin n → ℝ) a))]
 
 /-- The sup-norm band functor is naturally isomorphic to convolution by the closed box. -/
 def bandIsoConvolution (r : ℝ≥0) : T k V r ≅ convolution n k r :=
