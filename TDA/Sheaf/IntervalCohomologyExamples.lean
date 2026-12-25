@@ -34,10 +34,10 @@ abbrev I01 : TopCat.{0} := TopCat.of (Set.Icc (0 : ℝ) 1)
 def mid : I01 := ⟨1 / 2, by norm_num, by norm_num⟩
 
 /-- The sheaf on the point with value `ℚ`. -/
-abbrev kpt : pt.Sheaf (ModuleCat.{0} ℚ) := skyscraperSheaf PUnit.unit (ModuleCat.of ℚ ℚ)
+abbrev kpt : TopologicalSheaf (ModuleCat.{0} ℚ) pt := skyscraperSheaf PUnit.unit (ModuleCat.of ℚ ℚ)
 
 /-- The skyscraper sheaf at `1/2` on `[0, 1]` with value `ℚ`. -/
-abbrev sky : I01.Sheaf (ModuleCat.{0} ℚ) := skyscraperSheaf mid (ModuleCat.of ℚ ℚ)
+abbrev sky : TopologicalSheaf (ModuleCat.{0} ℚ) I01 := skyscraperSheaf mid (ModuleCat.of ℚ ℚ)
 
 /-- The derived unit `kpt ⟶ RΓ([0, 1]; constSh kpt)` is an isomorphism. -/
 theorem isIso_derivedUnit_kpt :
@@ -76,7 +76,7 @@ theorem isZero_H2_sky :
   isZero_H_Icc sky le_rfl
 
 /-- `H²` of any sheaf on the empty interval `[1, 0]` vanishes. -/
-theorem isZero_H2_empty (G : (TopCat.of (Set.Icc (1 : ℝ) 0)).Sheaf (ModuleCat.{0} ℚ)) :
+theorem isZero_H2_empty (G : TopologicalSheaf (ModuleCat.{0} ℚ) (TopCat.of (Set.Icc (1 : ℝ) 0))) :
     IsZero ((DerivedCategory.Plus.homologyFunctor _ 2).obj
       ((pushforwardPlus ℚ (toPt (TopCat.of (Set.Icc (1 : ℝ) 0)))).obj
         ((DerivedCategory.Plus.singleFunctor _ 0).obj G))) :=

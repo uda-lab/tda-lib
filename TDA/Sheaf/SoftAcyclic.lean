@@ -21,23 +21,23 @@ variable {k : Type} [Ring k] {K X A : TopCat.{0}}
 /-- A sheaf is soft on compact subsets if its global sections surject onto the sections of
 its inverse image to every compact subset. On a compact Hausdorff space these are exactly
 the closed subsets. -/
-def IsSoft (F : X.Sheaf (ModuleCat.{0} k)) : Prop :=
+def IsSoft (F : TopologicalSheaf (ModuleCat.{0} k) X) : Prop :=
   ∀ C : Set X, IsCompact C →
     Function.Surjective (pullbackUnitRes k (subspaceInclusion C) F (W := ⊤) (B := ⊤) le_rfl)
 
-private theorem pullbackUnitRes_top (i : K ⟶ X) (F : X.Sheaf (ModuleCat.{0} k)) :
+private theorem pullbackUnitRes_top (i : K ⟶ X) (F : TopologicalSheaf (ModuleCat.{0} k) X) :
     pullbackUnitRes k i F (W := ⊤) (B := ⊤) le_rfl =
-      ((TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) i).unit.app F).hom.app
+      ((TopologicalSheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) i).unit.app F).hom.app
         (op ⊤) := by
-  let P := (TopCat.Sheaf.pullback (ModuleCat.{0} k) i).obj F
+  let P := (TopologicalSheaf.pullback (ModuleCat.{0} k) i).obj F
   let η : F.presheaf.obj (op ⊤) ⟶ P.presheaf.obj (op ⊤) :=
-    ((TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) i).unit.app F).hom.app (op ⊤)
+    ((TopologicalSheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) i).unit.app F).hom.app (op ⊤)
   let a : op (⊤ : Opens K) ⟶ op (⊤ : Opens K) := (homOfLE (le_refl (⊤ : Opens K))).op
   change η ≫ P.presheaf.map a = η
   have h := (presheaf_map_eq P.presheaf a (𝟙 _)).trans (P.presheaf.map_id _)
   exact (congrArg (η ≫ ·) h).trans (Category.comp_id η)
 
-private theorem pullbackUnitRes_restrict (i : K ⟶ X) (F : X.Sheaf (ModuleCat.{0} k))
+private theorem pullbackUnitRes_restrict (i : K ⟶ X) (F : TopologicalSheaf (ModuleCat.{0} k) X)
     {U V : Opens X} (hU : ⊤ ≤ (Opens.map i).obj U) (hV : ⊤ ≤ (Opens.map i).obj V)
     (h : V ≤ U) (s : F.presheaf.obj (op U)) :
     pullbackUnitRes k i F hV (F.presheaf.map (homOfLE h).op s) = pullbackUnitRes k i F hU s := by
@@ -45,22 +45,22 @@ private theorem pullbackUnitRes_restrict (i : K ⟶ X) (F : X.Sheaf (ModuleCat.{
   simpa using (congrArg (fun q => q s) eq).symm
 
 private theorem pullbackUnitRes_naturality_apply (i : K ⟶ X)
-    {F G : X.Sheaf (ModuleCat.{0} k)} (φ : F ⟶ G) {U : Opens X}
+    {F G : TopologicalSheaf (ModuleCat.{0} k) X} (φ : F ⟶ G) {U : Opens X}
     (hU : ⊤ ≤ (Opens.map i).obj U) (s : F.presheaf.obj (op U)) :
     pullbackUnitRes k i G hU (φ.hom.app (op U) s) =
-      ((TopCat.Sheaf.pullback (ModuleCat.{0} k) i).map φ).hom.app (op ⊤)
+      ((TopologicalSheaf.pullback (ModuleCat.{0} k) i).map φ).hom.app (op ⊤)
         (pullbackUnitRes k i F hU s) :=
   congrArg (fun q => q s) (pullbackUnitRes_naturality k i φ hU)
 
 /-- Inverse image along a map inducing the source topology from a regular space sends a
 flasque sheaf to a soft sheaf. -/
 theorem isSoft_pullback_of_isFlasque [RegularSpace A] (i : K ⟶ X) (r : X ⟶ A)
-    (hi : Topology.IsInducing (i ≫ r)) (F : X.Sheaf (ModuleCat.{0} k))
+    (hi : Topology.IsInducing (i ≫ r)) (F : TopologicalSheaf (ModuleCat.{0} k) X)
     [TopCat.Sheaf.IsFlasque F] :
-    IsSoft ((TopCat.Sheaf.pullback (ModuleCat.{0} k) i).obj F) := by
+    IsSoft ((TopologicalSheaf.pullback (ModuleCat.{0} k) i).obj F) := by
   intro C hC t
   let j := subspaceInclusion C
-  let P := (TopCat.Sheaf.pullback (ModuleCat.{0} k) i).obj F
+  let P := (TopologicalSheaf.pullback (ModuleCat.{0} k) i).obj F
   let e := (pullbackCompIso k j i).app F
   let := isCompact_iff_compactSpace.mp hC
   have hij : Topology.IsInducing ((j ≫ i) ≫ r) := hi.comp Topology.IsInducing.subtypeVal
@@ -70,7 +70,7 @@ theorem isSoft_pullback_of_isFlasque [RegularSpace A] (i : K ⟶ X) (r : X ⟶ A
     (F.presheaf.map (homOfLE (le_top : U ≤ ⊤)).op)).mp inferInstance s
   refine ⟨(pullbackUnitRes k i F (W := ⊤) (B := ⊤) le_rfl) s', ?_⟩
   change (pullbackUnitRes k j P (W := ⊤) (B := ⊤) le_rfl) _ = t
-  let Γ := TopCat.Sheaf.forget (ModuleCat.{0} k) (TopCat.of C) ⋙
+  let Γ := TopologicalSheaf.forget (ModuleCat.{0} k) (TopCat.of C) ⋙
     (evaluation (Opens (TopCat.of C))ᵒᵖ (ModuleCat.{0} k)).obj (op ⊤)
   apply (ConcreteCategory.bijective_of_isIso (Γ.map e.hom)).1
   change e.hom.hom.app (op ⊤) _ = _
@@ -85,7 +85,7 @@ theorem isSoft_pullback_of_isFlasque [RegularSpace A] (i : K ⟶ X) (r : X ⟶ A
   exact hs
 
 /-- A flasque sheaf on a regular space is soft. -/
-theorem isSoft_of_isFlasque [RegularSpace X] (F : X.Sheaf (ModuleCat.{0} k))
+theorem isSoft_of_isFlasque [RegularSpace X] (F : TopologicalSheaf (ModuleCat.{0} k) X)
     [TopCat.Sheaf.IsFlasque F] : IsSoft F := by
   intro C hC t
   let := isCompact_iff_compactSpace.mp hC
@@ -97,9 +97,15 @@ theorem isSoft_of_isFlasque [RegularSpace X] (F : X.Sheaf (ModuleCat.{0} k))
   change pullbackUnitRes k (subspaceInclusion C) F (W := ⊤) (B := ⊤) le_rfl s' = t
   rw [← pullbackUnitRes_restrict (subspaceInclusion C) F le_rfl hU le_top, hs', hs]
 
+private theorem naturality_apply {F G : TopologicalSheaf (ModuleCat.{0} k) X}
+    (φ : F ⟶ G) {U V : Opens X} (h : V ≤ U) (x : F.presheaf.obj (op U)) :
+    φ.hom.app (op V) (F.presheaf.map (homOfLE h).op x) =
+      G.presheaf.map (homOfLE h).op (φ.hom.app (op U) x) :=
+  sheafHom_naturality_apply (TopologicalSheaf.homToMathlib φ) h x
+
 section Lifting
 
-variable (S : ShortComplex (X.Sheaf (ModuleCat.{0} k))) {U : Opens X}
+variable (S : ShortComplex (TopologicalSheaf (ModuleCat.{0} k) X)) {U : Opens X}
   (t : S.X₃.presheaf.obj (op U))
 
 /-- The section admits a lift on an open neighbourhood of the given subset. -/
@@ -118,7 +124,7 @@ private theorem liftNear_union [NormalSpace X] (hS : S.ShortExact) (hsoft : IsSo
   let d := S.X₂.presheaf.map (homOfLE (inf_le_left : D ≤ V₁)).op s₁ -
     S.X₂.presheaf.map (homOfLE (inf_le_right : D ≤ V₂)).op s₂
   have hd : S.g.hom.app _ d = 0 := by
-    simp only [d, map_sub, sheafHom_naturality_apply, hs₁, hs₂,
+    simp only [d, map_sub, naturality_apply, hs₁, hs₂,
       presheaf_map_map_apply, sub_self]
   obtain ⟨a, ha⟩ := sections_exact_of_left_exact hS.exact d hd
   -- Extend the kernel section from the compact intersection.
@@ -163,17 +169,26 @@ private theorem liftNear_union [NormalSpace X] (hS : S.ShortExact) (hsoft : IsSo
   obtain ⟨s, hleft, hright⟩ := exists_glue₂ S.X₂ v₁ v₂ (by
     dsimp [v₁, v₂]
     rw [map_add, presheaf_map_map_apply, presheaf_map_map_apply,
-      ← sheafHom_naturality_apply, presheaf_map_map_apply, ← hab, sheafHom_naturality_apply,
+      ← naturality_apply, presheaf_map_map_apply, ← hab, naturality_apply,
       ha, map_sub, presheaf_map_map_apply, presheaf_map_map_apply]
     abel)
   refine ⟨W₁ ⊔ W₂, cover, sup_le (h₁'.trans hV₁) (h₂'.trans hV₂), s, ?_⟩
-  apply TopCat.Sheaf.eq_of_locally_eq₂ S.X₃ (homOfLE le_sup_left) (homOfLE le_sup_right) le_rfl
-  · rw [← sheafHom_naturality_apply, hleft]
+  have h₁U : W₁ ≤ W₁ ⊔ W₂ := le_sup_left
+  have h₂U : W₂ ≤ W₁ ⊔ W₂ := le_sup_right
+  let u : W₁ ⊔ W₂ ≤ U := sup_le (h₁'.trans hV₁) (h₂'.trans hV₂)
+  apply TopCat.Sheaf.eq_of_locally_eq₂ S.X₃.toMathlib (homOfLE h₁U) (homOfLE h₂U) le_rfl
+  · change S.X₃.presheaf.map (homOfLE h₁U).op (S.g.hom.app _ s) =
+      S.X₃.presheaf.map (homOfLE h₁U).op (S.X₃.presheaf.map (homOfLE u).op t)
+    rw [← naturality_apply S.g, hleft]
     dsimp [v₁]
-    rw [sheafHom_naturality_apply, hs₁, presheaf_map_map_apply, presheaf_map_map_apply]
-  · rw [← sheafHom_naturality_apply, hright]
+    rw [naturality_apply S.g, hs₁, presheaf_map_map_apply, presheaf_map_map_apply]
+  · change S.X₃.presheaf.map (homOfLE h₂U).op (S.g.hom.app _ s) =
+      S.X₃.presheaf.map (homOfLE h₂U).op (S.X₃.presheaf.map (homOfLE u).op t)
+    rw [← naturality_apply S.g, hright]
     dsimp [v₂]
-    rw [map_add, sheafHom_naturality_apply S.g, hs₂, shortComplex_g_f_apply, add_zero,
+    have hg (c : S.X₁.presheaf.obj (op W₂)) : S.g.hom.app _ (S.f.hom.app _ c) = 0 :=
+      shortComplex_g_f_apply (Sc := S) W₂ c
+    rw [map_add, naturality_apply S.g, hs₂, hg, add_zero,
       presheaf_map_map_apply, presheaf_map_map_apply]
 
 /-- On a compact Hausdorff space, a section of the quotient of a short exact sequence with
@@ -222,7 +237,7 @@ end Lifting
 /-- With a soft first term on a compact Hausdorff space, a short exact sequence is surjective
 on global sections at the quotient. -/
 theorem surjective_globalSections_of_isSoft [CompactSpace X] [T2Space X]
-    {S : ShortComplex (X.Sheaf (ModuleCat.{0} k))} (hS : S.ShortExact) (hsoft : IsSoft S.X₁) :
+    {S : ShortComplex (TopologicalSheaf (ModuleCat.{0} k) X)} (hS : S.ShortExact) (hsoft : IsSoft S.X₁) :
     Function.Surjective (S.g.hom.app (op ⊤)) := by
   intro t
   obtain ⟨W, htop, hW, s, hs⟩ :=
@@ -235,7 +250,7 @@ theorem surjective_globalSections_of_isSoft [CompactSpace X] [T2Space X]
 /-- The quotient in a short exact sequence of sheaves with soft first and middle terms
 on a compact Hausdorff space is soft. -/
 theorem isSoft_of_shortExact [CompactSpace X] [T2Space X]
-    {S : ShortComplex (X.Sheaf (ModuleCat.{0} k))} (hS : S.ShortExact)
+    {S : ShortComplex (TopologicalSheaf (ModuleCat.{0} k) X)} (hS : S.ShortExact)
     (h₁ : IsSoft S.X₁) (h₂ : IsSoft S.X₂) : IsSoft S.X₃ := by
   intro C hC a
   let i := subspaceInclusion C
@@ -257,19 +272,19 @@ theorem isSoft_of_shortExact [CompactSpace X] [T2Space X]
   exact ht
 
 private local instance pushforwardToPtAdditive :
-    (TopCat.Sheaf.pushforward (ModuleCat.{0} k) (toPt X)).Additive :=
+    (TopologicalSheaf.pushforward (ModuleCat.{0} k) (toPt X)).Additive :=
   pushforward_additive k (toPt X)
 
 /-- Soft sheaves form an acyclic class for the direct image to a point on a compact
 Hausdorff space. -/
 theorem acyclicClass_isSoft [CompactSpace X] [T2Space X] :
-    AcyclicClass (TopCat.Sheaf.pushforward (ModuleCat.{0} k) (toPt X)) IsSoft where
+    AcyclicClass (TopologicalSheaf.pushforward (ModuleCat.{0} k) (toPt X)) IsSoft where
   zero F hF := @isSoft_of_isFlasque k _ X inferInstance F (isFlasque_of_isZero hF)
   quot S hS h₁ h₂ := isSoft_of_shortExact hS h₁ h₂
   retract {F A₁ A₂} p₁ i₁ p₂ i₂ h₁ h₂ h := by
     intro C hC t
     let j := subspaceInclusion C
-    let P := TopCat.Sheaf.pullback (ModuleCat.{0} k) j
+    let P := TopologicalSheaf.pullback (ModuleCat.{0} k) j
     have htop : (⊤ : Opens (TopCat.of C)) ≤ (Opens.map j).obj ⊤ := le_rfl
     obtain ⟨a, ha⟩ := h₁ C hC ((P.map p₁).hom.app (op ⊤) t)
     obtain ⟨b, hb⟩ := h₂ C hC ((P.map p₂).hom.app (op ⊤) t)
@@ -284,38 +299,43 @@ theorem acyclicClass_isSoft [CompactSpace X] [T2Space X] :
     rw [P.map_add, P.map_comp, P.map_comp, P.map_id] at hP
     exact congrArg (fun φ : P.obj F ⟶ P.obj F => φ.hom.app (op ⊤) t) hP
   shortExact S hS hsoft := by
-    let F := TopCat.Sheaf.pushforward (ModuleCat.{0} k) (toPt X)
-    have key : PreservesFiniteLimits F → ∀ S : ShortComplex (X.Sheaf (ModuleCat.{0} k)),
+    let F := TopologicalSheaf.pushforward (ModuleCat.{0} k) (toPt X)
+    have key : PreservesFiniteLimits F → ∀ S : ShortComplex (TopologicalSheaf (ModuleCat.{0} k) X),
         S.ShortExact → (S.map F).Exact ∧ Mono (F.map S.f) :=
       ((Functor.preservesFiniteLimits_tfae F).out 4 1).1
     have h := key (preservesFiniteLimits_pushforward (toPt X)) S hS
     refine ShortComplex.ShortExact.mk' h.1 h.2 ?_
-    rw [← TopCat.Sheaf.isLocallySurjective_iff_epi, TopCat.Presheaf.isLocallySurjective_iff]
+    apply (TopCat.Sheaf.isLocallySurjective_iff_epi
+      (TopologicalSheaf.homToMathlib (S.map F).g)).mp
+    apply (TopCat.Presheaf.isLocallySurjective_iff _).mpr
     intro U s p hp
     obtain rfl := eq_top_of_mem_pt hp
     obtain ⟨t, ht⟩ := surjective_globalSections_of_isSoft hS hsoft s
     exact ⟨⊤, le_rfl, ⟨t, ht.trans (TopCat.Presheaf.restrict_self s).symm⟩, hp⟩
-  injective I _ := @isSoft_of_isFlasque k _ X inferInstance I (isFlasque_of_injective k I)
+  injective I h := by
+    letI : Injective I := h
+    exact @isSoft_of_isFlasque k _ X inferInstance I
+      (@isFlasque_of_injective k _ _ I.toMathlib (TopologicalSheaf.injectiveToMathlib I))
 
 /-- Bounded-below complexes of soft sheaves on a compact Hausdorff space compute their
 derived global sections. -/
 theorem isIso_rightDerivedFunctorPlusUnit_app_toPt_of_isSoft [CompactSpace X] [T2Space X]
-    [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
-    [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
-    (K : CochainComplex.Plus (X.Sheaf (ModuleCat.{0} k))) (hK : ∀ n, IsSoft (K.obj.X n)) :
-    IsIso ((TopCat.Sheaf.pushforward (ModuleCat.{0} k) (toPt X)).rightDerivedFunctorPlusUnit.app
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
+    (K : CochainComplex.Plus (TopologicalSheaf (ModuleCat.{0} k) X)) (hK : ∀ n, IsSoft (K.obj.X n)) :
+    IsIso ((TopologicalSheaf.pushforward (ModuleCat.{0} k) (toPt X)).rightDerivedFunctorPlusUnit.app
       K) :=
   have := preservesFiniteLimits_pushforward (k := k) (toPt X)
   isIso_rightDerivedFunctorPlusUnit_app_of_acyclicClass acyclicClass_isSoft K hK
 
 /-- A soft sheaf on a compact Hausdorff space has zero cohomology in positive degrees. -/
 theorem isZero_H_of_isSoft [CompactSpace X] [T2Space X]
-    [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
-    [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
-    (G : X.Sheaf (ModuleCat.{0} k)) (hG : IsSoft G) {n : ℤ} (hn : 0 < n) :
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
+    (G : TopologicalSheaf (ModuleCat.{0} k) X) (hG : IsSoft G) {n : ℤ} (hn : 0 < n) :
     IsZero ((DerivedCategory.Plus.homologyFunctor _ n).obj
       ((pushforwardPlus k (toPt X)).obj ((DerivedCategory.Plus.singleFunctor _ 0).obj G))) := by
-  let F := TopCat.Sheaf.pushforward (ModuleCat.{0} k) (toPt X)
+  let F := TopologicalSheaf.pushforward (ModuleCat.{0} k) (toPt X)
   have hterm (m : ℤ) : IsSoft ((singlePlus 0 G).obj.X m) := by
     change IsSoft (((CochainComplex.singleFunctor _ 0).obj G).X m)
     by_cases hm : m = 0
