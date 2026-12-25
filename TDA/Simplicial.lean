@@ -71,3 +71,4 @@ import TDA.Simplicial.Localization.Lift
 import TDA.Simplicial.Localization.Rounding
 import TDA.Simplicial.Localization.Weighted
 import TDA.Simplicial.Localization.Transfer
+import TDA.Simplicial.Localization.Wire

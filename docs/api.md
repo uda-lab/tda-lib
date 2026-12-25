@@ -1798,6 +1798,20 @@ unsupported rows; and
 `TDA.Simplicial.InternalTransferExamples.unsupported_mesh_faces_bound` checks the mesh face
 bound, including the pad.
 
+### Explicit equation and cycle wires
+
+`TDA.Simplicial.Localization.EquationWire` stores a row count, column occurrence lists, target
+bits and a residual threshold. `equationValid` checks the target length and each occurrence's
+row bound; `decodePorts` preserves occurrences in `Patch.Ports`, and `decodeTarget` maps the
+bits to `ZMod 2`. `equationYes` applies `residualLE` to those decoded values. `CycleWire` stores
+explicit face records, edge bits and a support threshold. `cycleValid` checks sorted distinct
+faces, closure, edge-bit count and the cycle condition; `cycleYes` asks for a homologous unit
+cycle within the stored threshold. `emitUnit` is the executable serializer and returns
+`([[]], [], 0)` for malformed equation wires. Its source-to-cycle correctness and exact
+threshold correspondence are not currently exported as theorems. The fixtures in
+`TDA.Simplicial.Localization.WireExamples` cover source validity, occurrence preservation,
+sentinel output and malformed cycle records.
+
 ### Finite graph complexes and edge-weight filtrations
 
 For a finite simple graph `G` on a linearly ordered vertex type,

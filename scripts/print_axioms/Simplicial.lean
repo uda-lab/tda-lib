@@ -1057,3 +1057,14 @@ import TDA
 #print axioms TDA.Simplicial.Patch.decoded_nodup
 #print axioms TDA.Simplicial.Patch.decoded_faces
 #print axioms TDA.Simplicial.Patch.emit_length
+
+-- Explicit equation and cycle wires.
+#print axioms TDA.Simplicial.Localization.EquationWire
+#print axioms TDA.Simplicial.Localization.CycleWire
+#print axioms TDA.Simplicial.Localization.equationValid
+#print axioms TDA.Simplicial.Localization.decodePorts
+#print axioms TDA.Simplicial.Localization.decodeTarget
+#print axioms TDA.Simplicial.Localization.equationYes
+#print axioms TDA.Simplicial.Localization.emitUnit
+#print axioms TDA.Simplicial.Localization.cycleValid
+#print axioms TDA.Simplicial.Localization.cycleYes

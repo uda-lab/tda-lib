@@ -8,6 +8,13 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- Initial equation and cycle wire declarations in `TDA.Simplicial.Localization.Wire`.
+  `equationValid`, `decodePorts` and `decodeTarget` validate and decode source wires;
+  `equationYes` expresses residual feasibility. `emitUnit` serializes valid inputs and
+  rejects malformed inputs with the empty-face sentinel. `cycleValid` checks explicit face
+  records and `cycleYes` states unit-weight attainability. The source-to-cycle correctness
+  theorem and its exact threshold characterization are not yet exported.
+
 - Homology bases from simplicial column reductions in
   `TDA.Persistence.Reduction.SimplicialReductionBasis`. `AliveFaceIndex` labels the live
   pairs and essential births. `reductionCycleVector`, `prefixReductionCycle` and
