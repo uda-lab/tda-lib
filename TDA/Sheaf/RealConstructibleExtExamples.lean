@@ -112,6 +112,8 @@ private theorem extClass_comp_edgeMap_ne_zero [HasExt.{0} (Diagram k (orient 1))
 
 end Diagram
 
+attribute [local instance] hasExt_diagram hasExt_sheaf_realLine
+
 /-- **A nonzero `Ext¹` of diagrams.** `Ext¹` from the point interval `[1, 1]` to the right cell
 interval `[2, 2]` of `0 ← 1 → 2` is nontrivial (the arrow `1 → 2`). -/
 theorem nontrivial_ext_one_point_rightCell [HasExt.{0} (Diagram ℚ (orient 1))] :
