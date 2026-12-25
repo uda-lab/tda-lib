@@ -4406,3 +4406,5 @@ import TDA
 #print axioms TDA.Reeb.Complexity.ray
 #print axioms TDA.Reeb.Complexity.dead_empty
 #print axioms TDA.Reeb.Complexity.live_top_unique
+#print axioms TDA.Reeb.Complexity.live_ray_bijective
+#print axioms TDA.Reeb.Complexity.ray_natural

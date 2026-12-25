@@ -118,9 +118,15 @@ private theorem advance_source_cast {p q r : Fin (n + 2)} (hpq : p = q) (hqr : q
   rw [← advance_of_eq X hpq x]
   exact advance_trans X hpq.le hqr x
 
-private def arcStageLabel (e : Fin n) (z : Fin (X.size e.castSucc)) :
-    Fin (width X e.succ.castSucc) :=
-  Fin.cast (congrArg (width X) (mergeArcStage_eq e)) z
+private theorem advance_step (e : Fin n) (z : Fin (X.size e.castSucc)) :
+    advance X (fin_succ_mono (Fin.castSucc_le_succ e)) z = X.step e z := by
+  let w : Fin (width X e.succ.castSucc) :=
+    Fin.cast (congrArg (width X) (mergeArcStage_eq e)) z
+  have he := advance_source_cast X (mergeArcStage_eq e) (Fin.castSucc_le_succ e.succ) z
+  refine he.symm.trans ?_
+  change advance X (Fin.castSucc_le_succ e.succ) w = (X.step e z : Fin (width X e.succ.succ))
+  rw [advance_hop, hop_succ]
+  exact Fin.ext rfl
 
 private def activeProjection {I : OpenInterval} {u : ℝ} (i : Fin (n + 1))
     (hI : I ≤ iio u)
@@ -132,12 +138,8 @@ private def activeProjection {I : OpenInterval} {u : ℝ} (i : Fin (n + 1))
     exact advance X (fin_succ_mono
       (active_vertex_level_le_of_stage g X hI i v.1 v.2 hmax ha)) v.2
   | inr e =>
-    have he : e.1.castSucc ≤ i :=
-      active_arc_level_le_of_stage g X hI i e.1 e.2 hmax ha
-    have hi : e.1.succ.castSucc ≤ i.succ := by
-      rw [← mergeArcStage_eq]
-      exact fin_succ_mono he
-    exact advance X hi (arcStageLabel X e.1 e.2)
+    exact advance X (fin_succ_mono
+      (active_arc_level_le_of_stage g X hI i e.1 e.2 hmax ha)) e.2
 
 private theorem activeProjection_vertex_arc {I : OpenInterval} {u : ℝ}
     (i : Fin (n + 1)) (hI : I ≤ iio u)
@@ -157,45 +159,18 @@ private theorem activeProjection_vertex_arc {I : OpenInterval} {u : ℝ}
     cases hp.1
     have hv : v = X.layers.left e z := eq_of_heq hp.2
     subst v
-    have hvertex : e.castSucc ≤ i :=
-      active_vertex_level_le_of_stage g X hI i e.castSucc (X.layers.left e z) hmax ha
-    have harc : e.castSucc ≤ i := active_arc_level_le_of_stage g X hI i e z hmax hb
-    have hstage : e.succ.castSucc ≤ i.succ := by
-      rw [← mergeArcStage_eq]
-      exact fin_succ_mono harc
-    change advance X (fin_succ_mono hvertex) (X.layers.left e z) =
-      advance X hstage (arcStageLabel X e z)
-    simp only [Merge.layers]
-    calc
-      advance X (fin_succ_mono hvertex) z = advance X
-          ((mergeArcStage_eq e).le.trans hstage) z := by rfl
-      _ = advance X hstage (arcStageLabel X e z) :=
-        (advance_source_cast X (mergeArcStage_eq e) hstage z).symm
+    rfl
   · have hp := (Sigma.mk.inj_iff).1 (decide_eq_true_eq.mp hright)
     cases hp.1
     have hv : v = X.layers.right e z := eq_of_heq hp.2
     subst v
     have hnext : e.succ ≤ i :=
       active_vertex_level_le_of_stage g X hI i e.succ (X.layers.right e z) hmax ha
-    have harc : e.castSucc ≤ i := active_arc_level_le_of_stage g X hI i e z hmax hb
-    have hstage : e.succ.castSucc ≤ i.succ := by
-      rw [← mergeArcStage_eq]
-      exact fin_succ_mono harc
-    have hnextStage : e.succ.succ ≤ i.succ := fin_succ_mono hnext
-    have hhop : advance X (Fin.castSucc_le_succ e.succ) (arcStageLabel X e z) = X.step e z := by
-      rw [advance_hop, hop_succ]
-      apply Fin.ext
-      rfl
-    change advance X hnextStage (X.layers.right e z) = advance X hstage (arcStageLabel X e z)
-    calc
-      advance X hnextStage (X.layers.right e z) =
-          advance X hnextStage (advance X (Fin.castSucc_le_succ e.succ) (arcStageLabel X e z)) := by
-            change advance X hnextStage (X.step e z) = _
-            rw [← hhop]
-      _ = advance X ((Fin.castSucc_le_succ e.succ).trans hnextStage) (arcStageLabel X e z) :=
-        advance_trans X (Fin.castSucc_le_succ e.succ) hnextStage (arcStageLabel X e z)
-      _ = advance X hstage (arcStageLabel X e z) := by
-        congr 1
+    have hstep := fin_succ_mono (Fin.castSucc_le_succ e)
+    change advance X (fin_succ_mono hnext) (X.step e z) =
+      advance X (hstep.trans (fin_succ_mono hnext)) z
+    exact (congrArg (advance X (fin_succ_mono hnext)) (advance_step X e z).symm).trans
+      (advance_trans X hstep (fin_succ_mono hnext) z)
 
 private theorem activeProjection_link {I : OpenInterval} {u : ℝ}
     (i : Fin (n + 1)) (hI : I ≤ iio u)
@@ -224,249 +199,220 @@ private def partsProjection {I : OpenInterval} {u : ℝ} (i : Fin (n + 1))
   Quot.lift (activeProjection g X i hI hmax)
     (fun _ _ hab => activeProjection_link g X i hI hmax hab)
 
-private theorem vertexPathAux {I : OpenInterval} (i : Fin (n + 1))
-    (hi : g.real.value i ∈ I) :
-    ∀ (d : ℕ) (j : Fin (n + 1)) (v : Fin (X.size j))
-      (_hval : i.val = j.val + d) (hji : j ≤ i) (hj : g.real.value j ∈ I),
-      Relation.ReflTransGen (link (S := g.real) (L := X.layers) (I := I))
-        ⟨.inl ⟨j, v⟩, (support_inl_le_envelope_iff g.real X.layers j v).2 hj⟩
-        ⟨.inl ⟨i, advance X (fin_succ_mono hji) v⟩,
-          (support_inl_le_envelope_iff g.real X.layers i
-            (advance X (fin_succ_mono hji) v)).2 hi⟩ := by
-  intro d
-  induction d with
-  | zero =>
-    intro j v hval hji hj
-    have hji' : j = i := Fin.ext (by omega)
-    subst j
-    have hp : fin_succ_mono hji = le_refl i.succ := Subsingleton.elim _ _
-    have hv : advance X (fin_succ_mono hji) v = v := by
-      rw [hp]
-      change advance X (le_refl i.succ)
-          (Fin.cast (width_succ X i).symm v) = Fin.cast (width_succ X i).symm v
-      exact advance_refl X _
-    rw [hv]
-  | succ d ih =>
-    intro j v hval hji hj
-    have hjlt : j.val < i.val := by omega
-    have hjne : j ≠ Fin.last n := by
-      intro hjlast
-      subst j
-      have hlast : (Fin.last n).val = n := rfl
-      simp only [Fin.val_last] at hval
-      omega
-    obtain ⟨e, he⟩ := Fin.exists_castSucc_eq.2 hjne
-    subst j
-    have hnext : e.succ ≤ i := by
-      have hval' : i.val = e.val + (d + 1) := by
-        simpa only [Fin.val_castSucc] using hval
-      apply Fin.le_iff_val_le_val.mpr
-      have hstep : e.val + 1 ≤ i.val := by omega
-      simpa only [Fin.val_succ] using hstep
-    have hjnext : g.real.value e.succ ∈ I :=
-      OpenInterval.mem_of_le_of_le hj hi
-        (g.real.strictMono (Fin.castSucc_lt_succ (i := e))).le
-        (g.real.strictMono.monotone hnext)
-    let t : ℝ := (g.real.value e.castSucc + g.real.value e.succ) / 2
-    have hgap : t ∈ g.real.K e := by
-      apply g.real.mem_K.mpr
-      dsimp [t]
-      constructor <;> linarith [g.real.strictMono (Fin.castSucc_lt_succ (i := e))]
-    have ht : t ∈ I := OpenInterval.mem_of_le_of_le hj hjnext hgap.1.le hgap.2.le
-    have ha : support g.real X.layers (.inl ⟨e.castSucc, v⟩) ≤ g.real.envelope I :=
-      (support_inl_le_envelope_iff g.real X.layers e.castSucc v).2 hj
-    have hb : support g.real X.layers (.inr ⟨e, v⟩) ≤ g.real.envelope I :=
-      (support_inr_le_envelope_iff g.real X.layers e v).2 ⟨t, ht, hgap⟩
-    have hc : support g.real X.layers (.inl ⟨e.succ, X.step e v⟩) ≤ g.real.envelope I :=
-      (support_inl_le_envelope_iff g.real X.layers e.succ (X.step e v)).2 hjnext
-    let a : Active g.real X.layers I := ⟨.inl ⟨e.castSucc, v⟩, ha⟩
-    let b : Active g.real X.layers I := ⟨.inr ⟨e, v⟩, hb⟩
-    let c : Active g.real X.layers I := ⟨.inl ⟨e.succ, X.step e v⟩, hc⟩
-    have hab : link a b := by
-      change incident X.layers (.inl ⟨e.castSucc, v⟩) (.inr ⟨e, v⟩) = true
-      simp [incident, Merge.layers]
-    have hbc : link b c := by
-      change incident X.layers (.inr ⟨e, v⟩) (.inl ⟨e.succ, X.step e v⟩) = true
-      simp [incident, Merge.layers]
-    have hpath : Relation.ReflTransGen (link (S := g.real) (L := X.layers) (I := I)) a c :=
-      Relation.ReflTransGen.head hab (.single hbc)
-    have htailval : i.val = e.succ.val + d := by
-      have hval' : i.val = e.val + (d + 1) := by
-        simpa only [Fin.val_castSucc] using hval
-      simp only [Fin.val_succ]
-      omega
-    have htail := ih e.succ (X.step e v) htailval hnext hjnext
-    have hhop : advance X (Fin.castSucc_le_succ e.succ) (arcStageLabel X e v) = X.step e v := by
-      rw [advance_hop, hop_succ]
-      apply Fin.ext
-      rfl
-    have hfinal :
-        advance X (fin_succ_mono hnext) (X.step e v) =
-          advance X (fin_succ_mono hji) v := by
-      calc
-        advance X (fin_succ_mono hnext) (X.step e v) =
-            advance X (fin_succ_mono hnext)
-              (advance X (Fin.castSucc_le_succ e.succ) (arcStageLabel X e v)) := by rw [hhop]
-        _ = advance X ((Fin.castSucc_le_succ e.succ).trans (fin_succ_mono hnext))
-              (arcStageLabel X e v) :=
-              advance_trans X (Fin.castSucc_le_succ e.succ) (fin_succ_mono hnext)
-                (arcStageLabel X e v)
-        _ = advance X ((mergeArcStage_eq e).le.trans
-              ((Fin.castSucc_le_succ e.succ).trans (fin_succ_mono hnext))) v :=
-              advance_source_cast X (mergeArcStage_eq e)
-                ((Fin.castSucc_le_succ e.succ).trans (fin_succ_mono hnext)) v
-        _ = advance X (fin_succ_mono hji) v := by congr 1
-    have htail' : Relation.ReflTransGen (link (S := g.real) (L := X.layers) (I := I)) c
-        ⟨.inl ⟨i, advance X (fin_succ_mono hji) v⟩,
-          (support_inl_le_envelope_iff g.real X.layers i
-            (advance X (fin_succ_mono hji) v)).2 hi⟩ := by
-      simpa [hfinal] using htail
-    exact hpath.trans htail'
-
 private def topVertexActive {I : OpenInterval} (i : Fin (n + 1))
     (hi : g.real.value i ∈ I) (v : Fin (X.size i)) : Active g.real X.layers I :=
   ⟨.inl ⟨i, v⟩, (support_inl_le_envelope_iff g.real X.layers i v).2 hi⟩
 
+private def gapArcActive {I : OpenInterval} (e : Fin n)
+    (hgap : ∃ x ∈ I, x ∈ g.real.K e) (z : Fin (X.size e.castSucc)) :
+    Active g.real X.layers I :=
+  ⟨.inr ⟨e, z⟩, (support_inr_le_envelope_iff g.real X.layers e z).2 hgap⟩
+
+private theorem left_link {I : OpenInterval} (e : Fin n) (z : Fin (X.size e.castSucc))
+    (hl : g.real.value e.castSucc ∈ I) (ha : ∃ x ∈ I, x ∈ g.real.K e) :
+    link (topVertexActive g X e.castSucc hl z) (gapArcActive g X e ha z) := by
+  change incident X.layers (.inl ⟨e.castSucc, z⟩) (.inr ⟨e, z⟩) = true
+  simp [incident, Merge.layers]
+
+private theorem right_link {I : OpenInterval} (e : Fin n) (z : Fin (X.size e.castSucc))
+    (hr : g.real.value e.succ ∈ I) (ha : ∃ x ∈ I, x ∈ g.real.K e) :
+    link (gapArcActive g X e ha z) (topVertexActive g X e.succ hr (X.step e z)) := by
+  change incident X.layers (.inr ⟨e, z⟩) (.inl ⟨e.succ, X.step e z⟩) = true
+  simp [incident, Merge.layers]
+
+private theorem next_le_of_lt {e : Fin n} {i : Fin (n + 1)} (h : e.castSucc < i) :
+    e.succ ≤ i := by
+  exact Fin.le_iff_val_le_val.2 (Nat.succ_le_of_lt (Fin.lt_def.mp h))
+
+private theorem vertexClass_reaches {I : OpenInterval} (i : Fin (n + 1))
+    (hi : g.real.value i ∈ I) :
+    ∀ (d : ℕ) (j : Fin (n + 1)) (hj : g.real.value j ∈ I) (v : Fin (X.size j)),
+      i.val = j.val + d → ∃ w : Fin (X.size i),
+        Quot.mk link (topVertexActive g X j hj v) = Quot.mk link (topVertexActive g X i hi w) := by
+  intro d
+  induction d with
+  | zero =>
+    intro j hj v hval
+    have he : j = i := Fin.ext (by omega)
+    subst j
+    exact ⟨v, rfl⟩
+  | succ d ih =>
+    intro j hj v hval
+    have hjlt : j < i := Fin.lt_def.2 (by omega)
+    obtain ⟨e, rfl⟩ := Fin.exists_castSucc_eq.2 (ne_of_lt (hjlt.trans_le (Fin.le_last i)))
+    have hnext := next_le_of_lt hjlt
+    have hr := mem_of_le_of_le hj hi
+      (g.real.strictMono Fin.castSucc_lt_succ).le (g.real.strictMono.monotone hnext)
+    obtain ⟨t, ht⟩ := g.real.K_nonempty e
+    have ht' := g.real.mem_K.1 ht
+    have ha : ∃ x ∈ I, x ∈ g.real.K e := ⟨t, mem_of_le_of_le hj hr ht'.1.le ht'.2.le, ht⟩
+    obtain ⟨w, hw⟩ := ih e.succ hr (X.step e v) (by
+      simp only [Fin.val_castSucc, Fin.val_succ] at *
+      omega)
+    exact ⟨w, (Quot.sound (left_link g X e v hj ha)).trans
+      ((Quot.sound (right_link g X e v hr ha)).trans hw)⟩
+
+private theorem activeClass_reaches {I : OpenInterval} (i : Fin (n + 1))
+    (hi : g.real.value i ∈ I)
+    (hv : ∀ j, g.real.value j ∈ I → j ≤ i)
+    (he : ∀ e, (∃ x ∈ I, x ∈ g.real.K e) → e.castSucc ≤ i)
+    (a : Active g.real X.layers I) :
+    ∃ w : Fin (X.size i), Quot.mk link a = Quot.mk link (topVertexActive g X i hi w) := by
+  obtain ⟨⟨j, v⟩ | ⟨e, z⟩, ha⟩ := a
+  · have hj := (support_inl_le_envelope_iff g.real X.layers j v).1 ha
+    have hji : j.val ≤ i.val := hv j hj
+    exact vertexClass_reaches g X i hi _ j hj v (Nat.add_sub_of_le hji).symm
+  · have hgap := (support_inr_le_envelope_iff g.real X.layers e z).1 ha
+    by_cases h : e.castSucc = i
+    · subst i
+      exact ⟨z, (Quot.sound (left_link g X e z hi hgap)).symm⟩
+    · have hnext := next_le_of_lt (lt_of_le_of_ne (he e hgap) h)
+      have hnext' : e.succ.val ≤ i.val := hnext
+      obtain ⟨t, ht, htK⟩ := hgap
+      have hr := mem_of_le_of_le ht hi (g.real.mem_K.1 htK).2.le
+        (g.real.strictMono.monotone hnext)
+      obtain ⟨w, hw⟩ := vertexClass_reaches g X i hi _ e.succ hr (X.step e z)
+        (Nat.add_sub_of_le hnext').symm
+      exact ⟨w, (Quot.sound (right_link g X e z hr ⟨t, ht, htK⟩)).trans hw⟩
+
 private theorem activeProjection_topVertex {I : OpenInterval} {u : ℝ}
     (i : Fin (n + 1)) (hI : I ≤ iio u)
-    (hmax : ∀ k : Fin (n + 1), (g.real.value k < u ↔ k ≤ i))
+    (hmax : ∀ k : Fin (n + 1), g.real.value k < u ↔ k ≤ i)
     (hi : g.real.value i ∈ I) (v : Fin (X.size i)) :
-    activeProjection g X i hI hmax (topVertexActive g X i hi v) = v := by
-  change advance X (fin_succ_mono
-      (active_vertex_level_le_of_stage g X hI i i v hmax
-        ((support_inl_le_envelope_iff g.real X.layers i v).2 hi))) v = v
-  have hp : fin_succ_mono
-      (active_vertex_level_le_of_stage g X hI i i v hmax
-        ((support_inl_le_envelope_iff g.real X.layers i v).2 hi)) = le_refl i.succ :=
-    Subsingleton.elim _ _
-  change advance X (le_refl i.succ)
-      (Fin.cast (width_succ X i).symm v) = Fin.cast (width_succ X i).symm v
-  exact advance_refl X _
-
-private theorem activeClass_eq_topVertex {I : OpenInterval} {u : ℝ}
-    (i : Fin (n + 1)) (hI : I ≤ iio u)
-    (hmax : ∀ k : Fin (n + 1), (g.real.value k < u ↔ k ≤ i))
-    (hi : g.real.value i ∈ I) (a : Active g.real X.layers I) :
-    Quot.mk (link (S := g.real) (L := X.layers) (I := I)) a =
-      Quot.mk (link (S := g.real) (L := X.layers) (I := I))
-        (topVertexActive g X i hi (activeProjection g X i hI hmax a)) := by
-  rcases a with ⟨a, ha⟩
-  cases a with
-  | inl v =>
-    have hji : v.1 ≤ i := active_vertex_level_le_of_stage g X hI i v.1 v.2 hmax ha
-    have hj : g.real.value v.1 ∈ I :=
-      (support_inl_le_envelope_iff g.real X.layers v.1 v.2).1 ha
-    have hpath := vertexPathAux g X i hi (i.val - v.1.val) v.1 v.2 (by omega) hji hj
-    have hproj : activeProjection g X i hI hmax ⟨.inl v, ha⟩ =
-        advance X (fin_succ_mono hji) v.2 := by
-      rfl
-    rw [hproj]
-    exact (mk_eq_mk_iff _ _).2 hpath
-  | inr e =>
-    obtain ⟨t, ht, hgap⟩ :=
-      (support_inr_le_envelope_iff g.real X.layers e.1 e.2).1 ha
-    have hele : e.1.castSucc ≤ i := active_arc_level_le_of_stage g X hI i e.1 e.2 hmax ha
-    by_cases heq : e.1.castSucc = i
-    · let v : Fin (X.size i) := Fin.cast (congrArg X.size heq) e.2
-      have hav : support g.real X.layers (.inl ⟨i, v⟩) ≤ g.real.envelope I :=
-        (support_inl_le_envelope_iff g.real X.layers i v).2 hi
-      have hinc : incident X.layers (.inl ⟨i, v⟩) (.inr e) = true := by
-        cases heq
-        simp [incident, Merge.layers, v]
-      have hproj := activeProjection_vertex_arc g X i hI hmax hav ha hinc
-      have hq : Quot.mk (link (S := g.real) (L := X.layers) (I := I))
-            (topVertexActive g X i hi v) =
-          Quot.mk (link (S := g.real) (L := X.layers) (I := I)) ⟨.inr e, ha⟩ :=
-        Quot.sound hinc
-      have htop := activeProjection_topVertex g X i hI hmax hi v
-      have hactive : (⟨.inl ⟨i, v⟩, hav⟩ : Active g.real X.layers I) =
-          topVertexActive g X i hi v := by
-        apply Subtype.ext
-        rfl
-      have htop' : activeProjection g X i hI hmax ⟨.inl ⟨i, v⟩, hav⟩ = v := by
-        rw [hactive]
-        exact htop
-      rw [← hproj, htop']
-      exact hq.symm
-    · have hstrict : e.1.castSucc < i := lt_of_le_of_ne hele heq
-      have hstrictVal : e.1.castSucc.val < i.val := Fin.lt_def.mp hstrict
-      have hnext : e.1.succ ≤ i := Fin.le_iff_val_le_val.mpr (by
-        have hstrictVal' : e.1.val < i.val := by
-          simpa only [Fin.val_castSucc] using hstrictVal
-        have hstep : e.1.val + 1 ≤ i.val := by omega
-        simpa only [Fin.val_succ] using hstep)
-      have hnextMem : g.real.value e.1.succ ∈ I :=
-        OpenInterval.mem_of_le_of_le ht hi hgap.2.le
-          (g.real.strictMono.monotone hnext)
-      have hnextActive : support g.real X.layers
-          (.inl ⟨e.1.succ, X.step e.1 e.2⟩) ≤ g.real.envelope I :=
-        (support_inl_le_envelope_iff g.real X.layers e.1.succ (X.step e.1 e.2)).2 hnextMem
-      have hinc : incident X.layers (.inl ⟨e.1.succ, X.step e.1 e.2⟩) (.inr e) = true := by
-        simp [incident, Merge.layers]
-      have hclass : Quot.mk (link (S := g.real) (L := X.layers) (I := I))
-            ⟨.inr e, ha⟩ =
-          Quot.mk (link (S := g.real) (L := X.layers) (I := I))
-            ⟨.inl ⟨e.1.succ, X.step e.1 e.2⟩, hnextActive⟩ := by
-        exact Quot.sound (link_symm hinc)
-      have hpath := vertexPathAux g X i hi (i.val - e.1.succ.val) e.1.succ
-        (X.step e.1 e.2) (by omega) hnext hnextMem
-      change link ⟨.inl ⟨e.1.succ, X.step e.1 e.2⟩, hnextActive⟩ ⟨.inr e, ha⟩ at hinc
-      have hproj := activeProjection_link g X i hI hmax (link_symm hinc)
-      have htailClass : Quot.mk (link (S := g.real) (L := X.layers) (I := I))
-          ⟨.inl ⟨e.1.succ, X.step e.1 e.2⟩, hnextActive⟩ =
-          Quot.mk (link (S := g.real) (L := X.layers) (I := I))
-            (topVertexActive g X i hi
-              (activeProjection g X i hI hmax
-                ⟨.inl ⟨e.1.succ, X.step e.1 e.2⟩, hnextActive⟩)) :=
-        (mk_eq_mk_iff _ _).2 hpath
-      have htailClass' : Quot.mk (link (S := g.real) (L := X.layers) (I := I))
-          ⟨.inl ⟨e.1.succ, X.step e.1 e.2⟩, hnextActive⟩ =
-          Quot.mk (link (S := g.real) (L := X.layers) (I := I))
-            (topVertexActive g X i hi
-              (activeProjection g X i hI hmax ⟨.inr e, ha⟩)) := by
-        rw [hproj]
-        exact htailClass
-      exact hclass.trans htailClass'
+    activeProjection g X i hI hmax (topVertexActive g X i hi v) = v :=
+  advance_refl X (i := i.succ) v
 
 private noncomputable def partsProjectionEquiv {I : OpenInterval} {u : ℝ}
     (i : Fin (n + 1)) (hI : I ≤ iio u)
     (hmax : ∀ k : Fin (n + 1), (g.real.value k < u ↔ k ≤ i))
     (hi : g.real.value i ∈ I) : Parts g.real X.layers I ≃ Fin (X.size i) where
   toFun := partsProjection g X i hI hmax
-  invFun := fun v => Quot.mk (link (S := g.real) (L := X.layers) (I := I))
-    (topVertexActive g X i hi v)
-  left_inv := by
-    intro q
+  invFun := fun v => Quot.mk link (topVertexActive g X i hi v)
+  left_inv q := by
     induction q using Quot.ind with
-    | _ a =>
-      exact (activeClass_eq_topVertex g X i hI hmax hi a).symm
-  right_inv := by
-    intro v
-    exact activeProjection_topVertex g X i hI hmax hi v
+    | mk a =>
+      obtain ⟨w, hw⟩ := activeClass_reaches g X i hi
+        (fun j hj => (hmax j).1 (mem_iio.1 (hI hj)))
+        (fun e ⟨t, ht, htK⟩ => (hmax e.castSucc).1
+          ((g.real.mem_K.1 htK).1.trans (mem_iio.1 (hI ht)))) a
+      have hp := congrArg (partsProjection g X i hI hmax) hw
+      change activeProjection g X i hI hmax a =
+        activeProjection g X i hI hmax (topVertexActive g X i hi w) at hp
+      rw [activeProjection_topVertex] at hp
+      change Quot.mk link (topVertexActive g X i hi (activeProjection g X i hI hmax a)) = _
+      rw [hp]
+      exact hw.symm
+  right_inv := activeProjection_topVertex g X i hI hmax hi
 
-private theorem parts_iio_empty {u : ℝ} (h0 : u ≤ g.real.value 0) :
-    IsEmpty (Parts g.real X.layers (iio u)) := by
+private theorem next_gap_of_missing_height {I : OpenInterval} {u : ℝ}
+    (hI : Live g I) (hu : I.upper = (u : EReal)) (i : Fin (n + 1))
+    (hmax : ∀ k : Fin (n + 1), g.real.value k < u ↔ k ≤ i)
+    (hi : g.real.value i ∉ I) :
+    ∃ e : Fin n, e.castSucc = i ∧ I ≤ g.real.K e := by
+  obtain ⟨y, hy, hiy⟩ := exists_mem_above_of_upper_eq hu ((hmax i).2 le_rfl)
+  have habove : ∀ x ∈ I, g.real.value i < x := by
+    intro x hx
+    exact lt_of_not_ge fun h => hi (mem_of_le_of_le hx hy h hiy.le)
+  obtain ⟨x, hx, _, hxlast⟩ := hI
+  have hne : i ≠ Fin.last n := fun he => (not_lt_of_ge hxlast) (he ▸ habove x hx)
+  obtain ⟨e, rfl⟩ := Fin.exists_castSucc_eq.2 hne
+  refine ⟨e, rfl, fun t ht => g.real.mem_K.mpr ⟨habove t ht, ?_⟩⟩
+  have hnext : u ≤ g.real.value e.succ :=
+    le_of_not_gt fun h => (not_le_of_gt Fin.castSucc_lt_succ) ((hmax e.succ).1 h)
+  exact (mem_iio.mp (le_iio_of_upper_eq hu ht)).trans_le hnext
+
+private theorem activeProjection_gapArc {I : OpenInterval} {u : ℝ} (e : Fin n)
+    (hI : I ≤ iio u) (hmax : ∀ k : Fin (n + 1), g.real.value k < u ↔ k ≤ e.castSucc)
+    (hgap : ∃ x ∈ I, x ∈ g.real.K e) (z : Fin (X.size e.castSucc)) :
+    activeProjection g X e.castSucc hI hmax (gapArcActive g X e hgap z) = z :=
+  advance_refl X (i := e.castSucc.succ) z
+
+private theorem partsProjection_bijective {I : OpenInterval} {u : ℝ}
+    (hI : Live g I) (hu : I.upper = (u : EReal)) (i : Fin (n + 1))
+    (hmax : ∀ k : Fin (n + 1), g.real.value k < u ↔ k ≤ i) :
+    Function.Bijective (partsProjection g X i (le_iio_of_upper_eq hu) hmax) := by
+  by_cases hi : g.real.value i ∈ I
+  · exact (partsProjectionEquiv g X i (le_iio_of_upper_eq hu) hmax hi).bijective
+  · obtain ⟨e, rfl, hK⟩ := next_gap_of_missing_height g hI hu i hmax hi
+    obtain ⟨x, hx, _, _⟩ := hI
+    let hgap : ∃ x ∈ I, x ∈ g.real.K e := ⟨x, hx, hK hx⟩
+    let inv (z : Fin (X.size e.castSucc)) : Parts g.real X.layers I :=
+      Quot.mk link (gapArcActive g X e hgap z)
+    have hright : Function.RightInverse inv
+        (partsProjection g X e.castSucc (le_iio_of_upper_eq hu) hmax) :=
+      activeProjection_gapArc g X e (le_iio_of_upper_eq hu) hmax hgap
+    refine ⟨?_, hright.surjective⟩
+    have hleft : Function.LeftInverse inv
+        (partsProjection g X e.castSucc (le_iio_of_upper_eq hu) hmax) := by
+      intro q
+      induction q using Quot.ind with
+      | mk a =>
+        obtain ⟨⟨j, v⟩ | ⟨f, z⟩, ha⟩ := a
+        · have hj := (support_inl_le_envelope_iff g.real X.layers j v).1 ha
+          have hj' := g.real.mem_K.1 (hK hj)
+          have hje : j ≤ e.castSucc :=
+            active_vertex_level_le_of_stage g X (le_iio_of_upper_eq hu) _ j v hmax ha
+          exact (hj'.1.not_ge (g.real.strictMono.monotone hje)).elim
+        · obtain ⟨t, ht, hft⟩ := (support_inr_le_envelope_iff g.real X.layers f z).1 ha
+          have hef : e ≤ f := by
+            by_contra h
+            have hfe : f.succ ≤ e.castSucc := by
+              simpa using (Fin.lt_def.mp (lt_of_not_ge h))
+            exact (g.real.mem_K.1 (hK ht)).1.not_ge
+              ((g.real.mem_K.1 hft).2.le.trans (g.real.strictMono.monotone hfe))
+          have hfe : f ≤ e :=
+            active_arc_level_le_of_stage g X (le_iio_of_upper_eq hu) _ f z hmax ha
+          obtain rfl : f = e := le_antisymm hfe hef
+          exact congrArg inv (hright z)
+    exact hleft.injective
+
+/-- A live interval and the lower ray with the same finite upper endpoint have the same
+components under inclusion. -/
+theorem live_ray_bijective (hI : Live g I) (hu : I.upper = (u : EReal))
+    (h : I ≤ iio u) :
+    Function.Bijective ((X.layers.data.toCosheaf g.real).map (homOfLE h)) := by
+  have hfirst : g.real.value 0 < u := by
+    obtain ⟨x, hx, hlow, _⟩ := hI
+    exact hlow.trans_lt (mem_iio.mp (h hx))
+  obtain ⟨i, _, hmax⟩ := strict_stage_eq_succ g hfirst
+  let P := partsProjection g X i (le_iio_of_upper_eq hu) hmax
+  let Q := partsProjectionEquiv g X i (le_refl (iio u)) hmax
+    (mem_iio.2 ((hmax i).2 le_rfl))
+  have hpush (a : Parts g.real X.layers I) : Q (push g.real X.layers h a) = P a := by
+    induction a using Quot.ind with
+    | mk a =>
+      rw [push_mk]
+      obtain ⟨tok, ha⟩ := a
+      cases tok <;> rfl
+  let E := partsEquiv g.real X.layers I
+  let F := partsEquiv g.real X.layers (iio u)
+  let e := E.symm.trans ((Equiv.ofBijective P
+    (partsProjection_bijective g X hI hu i hmax)).trans (Q.symm.trans F))
+  have he (x : (X.layers.data.toCosheaf g.real).obj I) :
+      e x = (X.layers.data.toCosheaf g.real).map (homOfLE h) x := by
+    change F (Q.symm (P (E.symm x))) = _
+    rw [← hpush, Q.symm_apply_apply, partsEquiv_natural, E.apply_symm_apply]
+  exact (show (e : _ → _) = _ from funext he) ▸ e.bijective
+
+private theorem parts_empty_of_dead {I : OpenInterval} (hI : ¬ Live g I) :
+    IsEmpty (Parts g.real X.layers I) := by
   refine ⟨fun q => ?_⟩
   induction q using Quot.ind with
-  | _ a =>
-    rcases a with ⟨tok, ha⟩
-    cases tok with
-    | inl v =>
-      have hv := (support_inl_le_envelope_iff g.real X.layers v.1 v.2).1 ha
-      have hlt : g.real.value v.1 < u := mem_iio.mp hv
-      exact (not_lt_of_ge (h0.trans (g.real.strictMono.monotone (Fin.zero_le v.1)))) hlt
-    | inr e =>
-      obtain ⟨t, ht, hgap⟩ := (support_inr_le_envelope_iff g.real X.layers e.1 e.2).1 ha
-      have hlt : t < u := mem_iio.mp ht
-      have hzero : g.real.value 0 ≤ g.real.value e.1.castSucc :=
-        g.real.strictMono.monotone (Fin.zero_le e.1.castSucc)
-      have hgap' := (g.real.mem_K.1 hgap).1
-      linarith
+  | mk a =>
+    obtain ⟨⟨j, v⟩ | ⟨e, z⟩, ha⟩ := a
+    · have hv := (support_inl_le_envelope_iff g.real X.layers j v).1 ha
+      exact hI ⟨_, hv, g.real.strictMono.monotone (Fin.zero_le j),
+        g.real.strictMono.monotone (Fin.le_last j)⟩
+    · obtain ⟨t, ht, htK⟩ := (support_inr_le_envelope_iff g.real X.layers e z).1 ha
+      have hg := g.real.mem_K.1 htK
+      exact hI ⟨t, ht, (g.real.strictMono.monotone (Fin.zero_le e.castSucc)).trans hg.1.le,
+        hg.2.le.trans (g.real.strictMono.monotone (Fin.le_last e.succ))⟩
 
 private theorem cosheaf_iio_empty {u : ℝ} (h0 : u ≤ g.real.value 0) :
     IsEmpty ((X.layers.data.toCosheaf g.real).obj (iio u)) := by
-  let e := partsEquiv g.real X.layers (iio u)
-  exact ⟨fun x => (parts_iio_empty g X h0).false (e.symm x)⟩
+  have hdead : ¬ Live g (iio u) := fun h => h0.not_gt ((live_iio_iff g u).1 h)
+  exact ⟨fun x => (parts_empty_of_dead g X hdead).false
+    ((partsEquiv g.real X.layers (iio u)).symm x)⟩
 
 /-- The strict merge tree at a real height is the fibre of its interval cosheaf below that height. -/
 noncomputable def ray (g : Grid n) (X : Merge n) (u : ℝ) :
@@ -495,37 +441,68 @@ noncomputable def ray (g : Grid n) (X : Merge n) (u : ℝ) :
         left_inv := fun x => False.elim (hsource.false x)
         right_inv := fun y => False.elim (htarget.false y) }
 
-end TDA.Reeb.Complexity
+private theorem ray_cast {u : ℝ} (i : Fin (n + 1)) (hs : stage g .strict u = i.succ)
+    (hm : ∀ k : Fin (n + 1), g.real.value k < u ↔ k ≤ i)
+    (x : (X.layers.data.toCosheaf g.real).obj (iio u)) :
+    Fin.cast (congrArg (width X) hs) (ray g X u x) =
+      partsProjection g X i le_rfl hm ((partsEquiv g.real X.layers (iio u)).symm x) := by
+  have hfirst := (hm 0).2 (Fin.zero_le i)
+  have hchosen := (Classical.choose_spec (strict_stage_eq_succ g hfirst)).1
+  have heq : i = Classical.choose (strict_stage_eq_succ g hfirst) := by
+    apply Fin.ext
+    have he := congrArg Fin.val (hs.symm.trans hchosen)
+    simpa only [Fin.val_succ, Nat.add_right_cancel_iff] using he
+  subst i
+  unfold ray
+  rw [dite_eq_left hfirst]
+  apply Fin.ext
+  rfl
 
-namespace TDA.Reeb.Complexity
-
-variable {n : ℕ} (g : Grid n) (X : Merge n)
-
-private theorem parts_empty_of_dead {I : OpenInterval} (hI : ¬ Live g I) :
-    IsEmpty (Parts g.real X.layers I) := by
-  refine ⟨fun q => ?_⟩
+private theorem partsProjection_ray_push {u v : ℝ} {i j : Fin (n + 1)}
+    (h : iio u ≤ iio v) (hij : i ≤ j)
+    (hu : ∀ k : Fin (n + 1), g.real.value k < u ↔ k ≤ i)
+    (hv : ∀ k : Fin (n + 1), g.real.value k < v ↔ k ≤ j)
+    (q : Parts g.real X.layers (iio u)) :
+    partsProjection g X j le_rfl hv (push g.real X.layers h q) =
+      advance X (fin_succ_mono hij) (partsProjection g X i le_rfl hu q) := by
   induction q using Quot.ind with
-  | _ a =>
-    rcases a with ⟨tok, ha⟩
+  | mk a =>
+    rw [push_mk]
+    obtain ⟨tok, ha⟩ := a
     cases tok with
-    | inl v =>
-      have hv := (support_inl_le_envelope_iff g.real X.layers v.1 v.2).1 ha
-      exact hI ⟨g.real.value v.1, hv,
-        g.real.strictMono.monotone (Fin.zero_le v.1),
-        g.real.strictMono.monotone (Fin.le_iff_val_le_val.mpr (by
-          have := v.1.isLt
-          simp only [Fin.val_last]
-          omega))⟩
+    | inl w =>
+      have hw := active_vertex_level_le_of_stage g X le_rfl i w.1 w.2 hu ha
+      exact (advance_trans X (fin_succ_mono hw) (fin_succ_mono hij) w.2).symm
     | inr e =>
-      obtain ⟨t, ht, hgap⟩ := (support_inr_le_envelope_iff g.real X.layers e.1 e.2).1 ha
-      have hlow := g.real.strictMono.monotone (Fin.zero_le e.1.castSucc)
-      have hhigh : e.1.succ ≤ Fin.last n := Fin.le_iff_val_le_val.mpr (by
-        have := e.1.isLt
-        simp only [Fin.val_succ, Fin.val_last]
-        omega)
-      have htop := g.real.strictMono.monotone hhigh
-      have hgap' := g.real.mem_K.1 hgap
-      exact hI ⟨t, ht, le_trans hlow hgap'.1.le, le_trans hgap'.2.le htop⟩
+      have he := active_arc_level_le_of_stage g X le_rfl i e.1 e.2 hu ha
+      exact (advance_trans X (fin_succ_mono he) (fin_succ_mono hij) e.2).symm
+
+/-- The lower-ray equivalences commute with inclusion of rays and advancement in the strict
+merge tree. -/
+theorem ray_natural (g : Grid n) (X : Merge n) {u v : ℝ}
+    (h : u ≤ v) (x : (X.layers.data.toCosheaf g.real).obj (iio u)) :
+    ray g X v ((X.layers.data.toCosheaf g.real).map
+      (homOfLE (show iio u ≤ iio v from fun _ hx =>
+        mem_iio.2 (lt_of_lt_of_le (mem_iio.1 hx) h))) x) =
+    (tree g X .strict).map (homOfLE h) (ray g X u x) := by
+  by_cases hu : g.real.value 0 < u
+  · obtain ⟨i, hsi, hi⟩ := strict_stage_eq_succ g hu
+    obtain ⟨j, hsj, hj⟩ := strict_stage_eq_succ g (hu.trans_le h)
+    have hij : i ≤ j := (hj i).1 (((hi i).2 le_rfl).trans_le h)
+    let hR : iio u ≤ iio v := fun _ hx => mem_iio.2 ((mem_iio.1 hx).trans_le h)
+    let q := (partsEquiv g.real X.layers (iio u)).symm x
+    have hx := partsEquiv_natural g.real X.layers hR q
+    rw [Equiv.apply_symm_apply] at hx
+    change ray g X v ((X.layers.data.toCosheaf g.real).map (homOfLE hR) x) = _
+    rw [← hx]
+    apply (finCongr (congrArg (width X) hsj)).injective
+    change Fin.cast (congrArg (width X) hsj)
+      (ray g X v (partsEquiv g.real X.layers (iio v) (push g.real X.layers hR q))) =
+      Fin.cast (congrArg (width X) hsj) ((tree g X .strict).map (homOfLE h) (ray g X u x))
+    rw [ray_cast g X j hsj hj, Equiv.symm_apply_apply,
+      tree_map_cast g X .strict h hsi hsj (fin_succ_mono hij), ray_cast g X i hsi hi]
+    exact partsProjection_ray_push g X hR hij hi hj q
+  · exact ((cosheaf_iio_empty g X (le_of_not_gt hu)).false x).elim
 
 /-- An interval outside the grid's closed height span has no components. -/
 theorem dead_empty {I : OpenInterval} (hI : ¬ Live g I) :
@@ -541,62 +518,19 @@ private theorem exists_mem_above_of_upper_top {I : OpenInterval}
 
 private def terminalVertexActive {I : OpenInterval} (hi : g.real.value (Fin.last n) ∈ I)
     (v : Fin (X.size (Fin.last n))) : Active g.real X.layers I :=
-  ⟨.inl ⟨Fin.last n, v⟩,
-    (support_inl_le_envelope_iff g.real X.layers (Fin.last n) v).2 hi⟩
-
-private theorem activeVertexClass_eq_terminal {I : OpenInterval}
-    (hi : g.real.value (Fin.last n) ∈ I) {j : Fin (n + 1)}
-    (v : Fin (X.size j)) (hj : g.real.value j ∈ I) :
-    Quot.mk (link (S := g.real) (L := X.layers) (I := I))
-        (⟨.inl ⟨j, v⟩, (support_inl_le_envelope_iff g.real X.layers j v).2 hj⟩) =
-      Quot.mk (link (S := g.real) (L := X.layers) (I := I))
-        (terminalVertexActive g X hi (Fin.cast X.root.symm (0 : Fin 1))) := by
-  have hji : j ≤ Fin.last n := Fin.le_iff_val_le_val.mpr (by
-    have := j.isLt
-    simp only [Fin.val_last]
-    omega)
-  have hpath := vertexPathAux g X (Fin.last n) hi (n - j.val) j v (by
-    simp only [Fin.val_last]
-    omega) hji hj
-  have hroot : Subsingleton (Fin (X.size (Fin.last n))) := by
-    rw [X.root]
-    infer_instance
-  have hv : advance X (fin_succ_mono hji) v = Fin.cast X.root.symm (0 : Fin 1) :=
-    hroot.elim _ _
-  rw [hv] at hpath
-  exact (mk_eq_mk_iff _ _).2 hpath
+  topVertexActive g X (Fin.last n) hi v
 
 private theorem activeClass_eq_terminal {I : OpenInterval}
-    (hu : I.upper = ⊤) (hi : g.real.value (Fin.last n) ∈ I)
+    (_hu : I.upper = ⊤) (hi : g.real.value (Fin.last n) ∈ I)
     (a : Active g.real X.layers I) :
-    Quot.mk (link (S := g.real) (L := X.layers) (I := I)) a =
-      Quot.mk (link (S := g.real) (L := X.layers) (I := I))
-        (terminalVertexActive g X hi (Fin.cast X.root.symm (0 : Fin 1))) := by
-  rcases a with ⟨tok, ha⟩
-  cases tok with
-  | inl v =>
-    exact activeVertexClass_eq_terminal g X hi v.2
-      ((support_inl_le_envelope_iff g.real X.layers v.1 v.2).1 ha)
-  | inr e =>
-    obtain ⟨t, ht, hgap⟩ :=
-      (support_inr_le_envelope_iff g.real X.layers e.1 e.2).1 ha
-    obtain ⟨y, hy, hlasty⟩ := exists_mem_above_of_upper_top hu (g.real.value (Fin.last n))
-    have hright : e.1.succ ≤ Fin.last n := Fin.le_iff_val_le_val.mpr (by
-      have := e.1.isLt
-      simp only [Fin.val_succ, Fin.val_last]
-      omega)
-    have hrightMem : g.real.value e.1.succ ∈ I :=
-      OpenInterval.mem_of_le_of_le ht hy hgap.2.le
-        ((g.real.strictMono.monotone hright).trans (le_of_lt hlasty))
-    have hrightActive : support g.real X.layers
-        (.inl ⟨e.1.succ, X.step e.1 e.2⟩) ≤ g.real.envelope I :=
-      (support_inl_le_envelope_iff g.real X.layers e.1.succ (X.step e.1 e.2)).2 hrightMem
-    have hinc : incident X.layers (.inl ⟨e.1.succ, X.step e.1 e.2⟩) (.inr e) = true := by
-      simp [incident, Merge.layers]
-    have hclass : Quot.mk (link (S := g.real) (L := X.layers) (I := I))
-        ⟨.inr e, ha⟩ = Quot.mk (link (S := g.real) (L := X.layers) (I := I))
-          ⟨.inl ⟨e.1.succ, X.step e.1 e.2⟩, hrightActive⟩ := Quot.sound (link_symm hinc)
-    exact hclass.trans (activeVertexClass_eq_terminal g X hi (X.step e.1 e.2) hrightMem)
+    Quot.mk link a =
+      Quot.mk link (terminalVertexActive g X hi (Fin.cast X.root.symm (0 : Fin 1))) := by
+  obtain ⟨v, hv⟩ := activeClass_reaches g X (Fin.last n) hi
+    (fun j _ => Fin.le_last j) (fun e _ => Fin.le_last e.castSucc) a
+  have hone : Subsingleton (Fin (X.size (Fin.last n))) := by
+    rw [X.root]
+    infer_instance
+  exact hv.trans (congrArg (fun w => Quot.mk link (terminalVertexActive g X hi w)) (hone.elim _ _))
 
 /-- Every live interval unbounded above has exactly one component. -/
 theorem live_top_unique {I : OpenInterval} (hI : Live g I) (hu : I.upper = ⊤) :

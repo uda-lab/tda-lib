@@ -7007,6 +7007,9 @@ to tree witnesses. `stayBornLate` is a radius-one interleaving of the trees with
 `TDA.Reeb.Complexity.Live g I` means that the interval meets the closed height span of the grid.
 `le_iio_of_upper_eq` places any interval with finite upper endpoint `u` inside `iio u`, and
 `ray g X u` identifies the interval cosheaf at `iio u` with the strict merge tree at height `u`.
+For a live interval with finite upper endpoint `u`, `live_ray_bijective` proves that the
+cosheaf map along its inclusion into `iio u` is bijective. `ray_natural` identifies the
+inclusion maps of lower rays with the advancement maps of the strict merge tree.
 `dead_empty` proves that an interval disjoint from the closed height span has an empty cosheaf
 value. If a live interval has upper endpoint `⊤`, `live_top_unique` gives a unique component.
 
