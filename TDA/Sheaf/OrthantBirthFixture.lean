@@ -74,24 +74,24 @@ set_option quotPrecheck false in
 local notation "Mod" => ModuleCat.{0} k
 
 /-- The actual inverse image of the orthant sheaf of a principal up-set module. -/
-def birthImage (a : Plane) : (TopCat.of Plane).Sheaf Mod :=
-  (TopCat.Sheaf.pullback Mod toOrthantSpace).obj
+def birthImage (a : Plane) : TopologicalSheaf Mod (TopCat.of Plane) :=
+  (TopologicalSheaf.pullback Mod toOrthantSpace).obj
     (((orthantBasis 2).Q Mod).obj (HookInfinity.module (R := k) a))
 
 /-- The birth generator represents sections over the strict Euclidean orthant. -/
-def birthHomEquiv (a : Plane) (F : (TopCat.of Plane).Sheaf Mod) :
+def birthHomEquiv (a : Plane) (F : TopologicalSheaf Mod (TopCat.of Plane)) :
     (birthImage k a ⟶ F) ≃ F.presheaf.obj (op (strictOpen a)) :=
-  ((TopCat.Sheaf.pullbackPushforwardAdjunction Mod toOrthantSpace).homEquiv _ _).trans
+  ((TopologicalSheaf.pullbackPushforwardAdjunction Mod toOrthantSpace).homEquiv _ _).trans
     ((((orthantBasis 2).adjunction Mod).homEquiv _ _).trans (HookInfinity.homEquivFiber a _))
 
 /-- Postcomposition acts by the map of sections over the birth orthant. -/
-theorem birthHomEquiv_comp (a : Plane) {F G : (TopCat.of Plane).Sheaf Mod}
+theorem birthHomEquiv_comp (a : Plane) {F G : TopologicalSheaf Mod (TopCat.of Plane)}
     (f : birthImage k a ⟶ F) (g : F ⟶ G) :
     birthHomEquiv k a G (f ≫ g) = g.hom.app (op (strictOpen a)) (birthHomEquiv k a F f) := by
   rfl
 
 /-- The strict orthant carries the constant scalar sheaf, extended by zero over the plane. -/
-def openBirth (a : Plane) : (TopCat.of Plane).Sheaf Mod :=
+def openBirth (a : Plane) : TopologicalSheaf Mod (TopCat.of Plane) :=
   extensionByZero k (strictOpen a).isOpenEmbedding
     (locallyConstantScalarSheaf k (TopCat.of (strictOpen a)))
 
@@ -156,9 +156,9 @@ def birthComparison (a : Plane) : birthImage k a ⟶ openBirth k a :=
 open scoped Classical
 open StalkSkyscraperPresheafAdjunctionAuxs
 
-private def skyHomEquiv (F : (TopCat.of Plane).Sheaf Mod) (x : Plane) (N : Mod) :
+private def skyHomEquiv (F : TopologicalSheaf Mod (TopCat.of Plane)) (x : Plane) (N : Mod) :
     (F.presheaf.stalk x ⟶ N) ≃
-      (F ⟶ (skyscraperSheafFunctor (X := TopCat.of Plane) x).obj N) where
+      (F ⟶ TopologicalSheaf.ofMathlib ((skyscraperSheafFunctor (X := TopCat.of Plane) x).obj N)) where
   toFun f := ObjectProperty.homMk
     (toSkyscraperPresheaf (X := TopCat.of Plane) (𝓕 := F.presheaf) x f)
   invFun g := fromStalk (X := TopCat.of Plane) (𝓕 := F.presheaf) (c := N) x g.hom
@@ -168,7 +168,7 @@ private def skyHomEquiv (F : (TopCat.of Plane).Sheaf Mod) (x : Plane) (N : Mod) 
     (c := N) x g.hom)
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem skyHomEquiv_natural {F G : (TopCat.of Plane).Sheaf Mod} (f : F ⟶ G)
+private theorem skyHomEquiv_natural {F G : TopologicalSheaf Mod (TopCat.of Plane)} (f : F ⟶ G)
     (x : Plane) {N : Mod} (g : G.presheaf.stalk x ⟶ N) :
     skyHomEquiv k F x N (((stalkFunctor Mod x).map f.hom) ≫ g) = f ≫ skyHomEquiv k G x N g := by
   apply CategoryTheory.Sheaf.hom_ext
@@ -257,7 +257,7 @@ theorem inclusionMap_generator {a b : Plane} (h : b ≤ a) :
   rw [← h₁, ← birthHomEquiv_comp, inclusionMap, Iso.hom_inv_id_assoc, Equiv.apply_symm_apply]
 
 /-- A morphism from the open birth is determined by the image of its generator. -/
-theorem openBirth_hom_ext (a : Plane) {F : (TopCat.of Plane).Sheaf Mod}
+theorem openBirth_hom_ext (a : Plane) {F : TopologicalSheaf Mod (TopCat.of Plane)}
     {f g : openBirth k a ⟶ F}
     (h : f.hom.app (op (strictOpen a)) (openGenerator k a) =
       g.hom.app (op (strictOpen a)) (openGenerator k a)) : f = g := by
