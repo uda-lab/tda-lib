@@ -362,7 +362,7 @@ omit [HasDerivedCategory (Sh k X')] [HasDerivedCategory (Sh k W)] in
 private def transportedDerivedUnit {p q : X ⟶ Z} (h : q = p) :
     𝟭 _ ⟶ pullbackPlus k p ⋙ pushforwardPlus k q :=
   derivedUnit k q ≫
-    Functor.whiskerRight (eqToHom (congrArg (pullbackPlus k) h)) (pushforwardPlus k q)
+    Functor.whiskerRight (pullbackPlusCongrIso k h).hom (pushforwardPlus k q)
 
 omit [HasDerivedCategory (Sh k X')] [HasDerivedCategory (Sh k W)] in
 private theorem transportedDerivedUnit_homology {p q : X ⟶ Z} (h : q = p) (F : Sh k Z) :
@@ -374,8 +374,8 @@ private theorem transportedDerivedUnit_homology {p q : X ⟶ Z} (h : q = p) (F :
         (Plus.homologyFunctor _ 0).map (corrSingleComparison k p q F)) := by
   subst p
   have hρ : transportedDerivedUnit k (rfl : q = q) = derivedUnit k q := by
-    rw [transportedDerivedUnit, eqToHom_refl, Functor.whiskerRight_id']
-    exact Category.comp_id _
+    simp only [transportedDerivedUnit, pullbackPlusCongrIso, congrIsoOfEq_refl,
+      Iso.refl_hom, Functor.whiskerRight_id', Category.comp_id]
   have hu : transportedUnit k (rfl : q = q) =
       (TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat k) q).unit := by
     rw [transportedUnit, eqToHom_refl, Functor.whiskerRight_id']
@@ -496,7 +496,8 @@ private theorem H0TIso_inv_app_zero (F : Sh k realLine) :
     (singleFunctorCompHomologyFunctorIsoPlus (Sh k realLine) 0).inv.app F ≫
       (H₀).map ((T0Iso k).inv.app ((S₀).obj F)) =
         thickeningZeroUnit k F ≫ (H0TIso k 0).inv.app F := by
-  have he : (T0Iso k).inv = transportedDerivedUnit k p_zero_eq_q_zero.symm := T0Iso_inv k
+  have he : (T0Iso k).inv = transportedDerivedUnit k p_zero_eq_q_zero.symm := by
+    simp only [T0Iso_inv, transportedDerivedUnit, congrIsoOfEq_hom]
   rw [he]
   exact H0TIso_inv_app_of_eq k p_zero_eq_q_zero.symm F
 

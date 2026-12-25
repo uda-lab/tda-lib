@@ -214,7 +214,7 @@ private theorem restrict_unit {U X : TopCat.{0}} (d : U ⟶ X) (t : X ⟶ pt)
     (derivedUnit k t).app N ≫ (corrRestr k d t t).app N = (derivedUnit k (d ≫ t)).app N := by
   have h := NatTrans.congr_app (corrUnitIso_inv_corrRestr k d (u := t) (v := t) rfl) N
   simpa only [corrUnitIso, NatTrans.comp_app, Iso.trans_inv, Iso.symm_inv, asIso_hom,
-    Functor.isoWhiskerRight_inv, eqToIso_refl, Iso.refl_inv, Functor.whiskerRight_id',
+    Functor.isoWhiskerRight_inv, congrIsoOfEq_refl, Iso.refl_inv, Functor.whiskerRight_id',
     Category.comp_id, NatTrans.id_app, eqToHom_refl] using h
 
 private theorem paste_section {C : Type*} [Category* C] {A B C₁ D E : C}

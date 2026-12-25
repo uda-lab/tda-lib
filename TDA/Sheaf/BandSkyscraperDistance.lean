@@ -380,6 +380,21 @@ theorem aug_skyscraper_ne_zero (a : ℝ) {ε : ℝ} (hε : 0 ≤ ε) :
 
 variable [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat k))]
 
+private theorem skyscraper_eq_of_sectionsH0 {a ε : ℝ} (hε : 0 ≤ ε)
+    {u v : (T k ε).obj (skyscraper k a) ⟶ skyscraper k a}
+    (he : (sectionsH0 k).map u ≫ (skyTopIso k a).hom =
+      (sectionsH0 k).map v ≫ (skyTopIso k a).hom) : u = v := by
+  apply (H0_map_bijective_to_skyscraper k hε).injective
+  let e := (singleH0Iso k).app (skyscraperSheaf k a)
+  apply (cancel_mono e.hom).mp
+  apply skyHom_ext k (isIso_germ_H0BandSky k hε (b := a) ⟨by linarith, by linarith⟩)
+  let e₀ := skySectionsIso k (U := ⊤) (Opens.mem_top a)
+  have compareTop (m : (T k ε).obj (skyscraper k a) ⟶ skyscraper k a) :
+      (evalTop k).map (H₀[k].map m ≫ e.hom) ≫ e₀.hom =
+        (sectionsH0 k).map m ≫ (skyTopIso k a).hom :=
+    (evalTop k).map_comp_assoc (H₀[k].map m) e.hom e₀.hom
+  exact (cancel_mono e₀.hom).mp ((compareTop u).trans (he.trans (compareTop v).symm))
+
 private theorem skyscraper_comparison_equation {a b ε : ℝ} (hε : 0 ≤ ε)
     (f : (T k ε).obj (skyscraper k a) ⟶ skyscraper k b)
     (g : (T k ε).obj (skyscraper k b) ⟶ skyscraper k a)
@@ -417,19 +432,7 @@ private theorem skyscraper_comparison_equation {a b ε : ℝ} (hε : 0 ≤ ε)
       L.map (η₂.app A) ≫ (skyTopIso k a).hom := by
     rw [L.map_comp, L.map_comp, Category.assoc, Category.assoc, hpre,
       ← L.map_comp_assoc, Iso.inv_hom_id_app, L.map_id, Category.id_comp]
-  let X := (T k (ε + ε)).obj A
-  let u : X ⟶ A := μ.inv.app A ≫ (T k ε).map f ≫ g
-  let v : X ⟶ A := η₂.app A
-  change u = v
-  apply (H0_map_bijective_to_skyscraper k (add_nonneg hε hε)).injective
-  let e := (singleH0Iso k).app (skyscraperSheaf k a)
-  apply (cancel_mono e.hom).mp
-  apply skyHom_ext k (isIso_germ_H0BandSky k (add_nonneg hε hε) (b := a)
-    ⟨by linarith, by linarith⟩)
-  let e₀ := skySectionsIso k (U := ⊤) (Opens.mem_top a)
-  change (evalTop k).map (H₀[k].map u ≫ e.hom) ≫ e₀.hom =
-    (evalTop k).map (H₀[k].map v ≫ e.hom) ≫ e₀.hom at he
-  exact (cancel_mono e₀.hom).mp he
+  exact skyscraper_eq_of_sectionsH0 k (a := a) (add_nonneg hε hε) he
 
 private theorem mem_skyscraper_band_iff {a b ε : ℝ} :
     b ∈ Set.Icc (a - ε) (a + ε) ↔ |a - b| ≤ ε := by

@@ -34,17 +34,17 @@ private abbrev correspondence (p : A ⟶ X) (q : A ⟶ Y) :=
 private def corrRestrTo (j : A ⟶ B) (p : B ⟶ X) (q : B ⟶ Y)
     (p' : A ⟶ X) (q' : A ⟶ Y) (hp : j ≫ p = p') (hq : j ≫ q = q') :
     correspondence k p q ⟶ correspondence k p' q' :=
-  corrRestr k j p q ≫ eqToHom (congrArg₂ (correspondence k) hp hq)
+  corrRestr k j p q ≫ (congrIsoOfEq₂ (correspondence k) hp hq).hom
 
 private def corrRestrToIso (j : A ⟶ B) [IsIso j] (p : B ⟶ X) (q : B ⟶ Y)
     (p' : A ⟶ X) (q' : A ⟶ Y) (hp : j ≫ p = p') (hq : j ≫ q = q') :
     correspondence k p q ≅ correspondence k p' q' :=
-  asIso (corrRestr k j p q) ≪≫ eqToIso (congrArg₂ (correspondence k) hp hq)
+  asIso (corrRestr k j p q) ≪≫ congrIsoOfEq₂ (correspondence k) hp hq
 
 private theorem corrRestrToIso_hom (j : A ⟶ B) [IsIso j] (p : B ⟶ X) (q : B ⟶ Y)
     (p' : A ⟶ X) (q' : A ⟶ Y) (hp : j ≫ p = p') (hq : j ≫ q = q') :
     (corrRestrToIso k j p q p' q' hp hq).hom = corrRestrTo k j p q p' q' hp hq := by
-  simp only [corrRestrToIso, Iso.trans_hom, asIso_hom, eqToIso.hom, corrRestrTo]
+  simp only [corrRestrToIso, Iso.trans_hom, asIso_hom, corrRestrTo]
 
 private theorem derivedUnit_comp_corrRestr (j : A ⟶ B) (r : B ⟶ X) :
     derivedUnit k r ≫ corrRestr k j r r = derivedUnit k (j ≫ r) := by
@@ -73,7 +73,7 @@ private theorem derivedUnit_corrRestrTo (j : A ⟶ B)
   subst t
   subst p
   subst q
-  simp only [corrRestrTo, eqToHom_refl, Category.comp_id, Category.id_comp]
+  simp only [corrRestrTo, congrIsoOfEq₂_hom, eqToHom_refl, Category.comp_id, Category.id_comp]
   erw [Functor.whiskerRight_id', Category.comp_id]
   exact derivedUnit_comp_corrRestr k j r
 
@@ -221,8 +221,8 @@ theorem additionCylinderIsoBand_hom_eq_corrRestr (a : ℝ) :
       corrRestr k (bandToAdditionCylinder a).hom (additionCylinderInput a)
         (additionCylinderOutput a) ≫
       eqToHom (congrArg₂ (fun l r => pullbackPlus k l ⋙ pushforwardPlus k r)
-        (bandToAdditionCylinder_input a) (bandToAdditionCylinder_output a)) :=
-  additionCylinderIsoBand_hom k a
+        (bandToAdditionCylinder_input a) (bandToAdditionCylinder_output a)) := by
+  simpa only [corrRestrTo, congrIsoOfEq₂_hom] using additionCylinderIsoBand_hom k a
 
 /-- The band correspondence agrees with the convolution by the closed-interval kernel. -/
 def bandIsoConvolutionPlus (a : ℝ) : T k a ≅ convolutionPlus k a :=
@@ -247,19 +247,19 @@ def convolutionPlusStalkIso [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
     Functor.associator F G H ≪≫ Functor.isoWhiskerLeft F (stalkFormula k a y) ≪≫
     (Functor.associator F J R).symm ≪≫
     Functor.isoWhiskerRight
-      (pullbackPlusCompIso k (fibreEmb a y) (p a) ≪≫ eqToIso (congrArg (pullbackPlus k) hp)) R
+      (pullbackPlusCompIso k (fibreEmb a y) (p a) ≪≫ pullbackPlusCongrIso k hp) R
 
 private def zeroCylinderIso : additionCylinderCorrespondence k 0 ≅ 𝟭 DLine := by
   let e : additionCylinder 0 ≅ realLine := TopCat.isoOfHomeo zeroCylinderInputHomeo
   have he : e.hom = additionCylinderInput 0 := TopCat.ext fun _ => rfl
   have : IsIso (additionCylinderInput 0) := he ▸ e.isIso_hom
   let f := derivedUnit k (additionCylinderInput 0) ≫
-    eqToHom (congrArg (correspondence k (additionCylinderInput 0))
-      additionCylinderOutput_zero.symm)
+    (congrIsoOfEq (correspondence k (additionCylinderInput 0))
+      additionCylinderOutput_zero.symm).hom
   have : IsIso f :=
     (asIso (derivedUnit k (additionCylinderInput 0)) ≪≫
-      eqToIso (congrArg (correspondence k (additionCylinderInput 0))
-        additionCylinderOutput_zero.symm)).isIso_hom
+      congrIsoOfEq (correspondence k (additionCylinderInput 0))
+        additionCylinderOutput_zero.symm).isIso_hom
   exact (asIso f).symm
 
 omit [HasDerivedCategory ((TopCat.of (ℝ × ℝ)).Sheaf (ModuleCat.{0} k))]
@@ -267,8 +267,8 @@ omit [HasDerivedCategory ((TopCat.of (ℝ × ℝ)).Sheaf (ModuleCat.{0} k))]
 private theorem zeroCylinderIso_inv : (zeroCylinderIso k).inv =
     derivedUnit k (additionCylinderInput 0) ≫
       eqToHom (congrArg (correspondence k (additionCylinderInput 0))
-        additionCylinderOutput_zero.symm) :=
-  rfl
+        additionCylinderOutput_zero.symm) := by
+  simp only [zeroCylinderIso, Iso.symm_inv, asIso_hom, congrIsoOfEq_hom]
 
 /-- At radius zero the convolution unit comes from the second-coordinate homeomorphism. -/
 def convolutionZeroIso : convolutionPlus k 0 ≅ 𝟭 DLine :=
