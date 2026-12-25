@@ -8,6 +8,15 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- Partners of isolated diagram points, in `TDA.Persistence.DiagramBottleneckIsolated`. The
+  finite occurrence `x i` is isolated at `ρ` when `ρ ≤ diagonalCost (x i)` (`hdiag`) and
+  `ρ ≤ finitePairCost (x i) (x i')` for every `i' ≠ i` (`hsep`), equal pairs with different
+  labels included. For such an `i`, `OccurrenceMatching.exists_partner_of_isolated` (matching
+  cost at most `ε < ρ`) and `exists_partner_of_bottleneck_le` (`bottleneck D E ≤ ε < ρ`) give a
+  partner `j` within `ε` such that every `j' ≠ j` satisfies
+  `ρ ≤ finitePairCost (x i) (y j') + ε`, and `existsUnique_partner_of_bottleneck_le`
+  (`bottleneck D E ≤ ε`, `ε + ε < ρ`) gives exactly one target label within `ε`.
+
 - Specification of a column reduction and uniqueness of its pivots, in
   `TDA.Persistence.Reduction`: `IsColumnReduction D R V` states `R = D * V` with `V` upper
   triangular with ones on the diagonal and distinct pivots in the nonzero columns of `R`, for
@@ -101,6 +110,28 @@ cross-version compatibility promise.
   `isolated_stays`, `deep_perimeter`, `deep_vertexFaces`, `deep_edges`, `deep_triangles` and
   `deep_intermediate`.
 
+- Unit-edge lift and the boundary identities for each collar, over `F = ZMod 2`:
+  `TDA.Simplicial.boundaryMatrix_binary` and `TDA.Simplicial.boundary_apply_binary` express the
+  binary boundary by incidence.
+  `TDA.Simplicial.Localization.liftChain`, `liftCycle` and `liftFaces` repeat old edge and
+  triangle coefficients on the segments and collar triangles of `mesh L`;
+  `boundary_liftChain_oldVertex` and `boundary_liftChain_of_ne` give the vertex boundary of a
+  lifted chain at vertex faces, `oldVertex_not_mem_edge` and `sum_liftChain_unused` show that an
+  unused old label lies in no edge of the mesh, so the incidence sum there is zero, `lift_cost`
+  preserves weighted support with unit weights, `lift_boundary` commutes with the boundary, and
+  `lift_attainable` transfers attainability at every threshold.
+  `boundary_segment`, `boundary_diagonal`, `boundary_radial`, `boundary_ring_of_lt`,
+  `boundary_ring_last` and `boundary_spoke` list the triangles containing each edge of the mesh,
+  with `perimSegment`, `perimSegment_val`, `existsUnique_perimSegment_eq`,
+  `perimSegment_ne_segment` and `card_segment_cofaces` for segments; `lift_add_boundary_segment`,
+  `lift_add_boundary_diagonal`, `lift_add_boundary_radial`, `lift_add_boundary_ring_of_lt`,
+  `lift_add_boundary_ring_last` and `lift_add_boundary_spoke` give the coefficients of a lifted
+  cycle plus the boundary of an arbitrary fine filling; `liftChain_segment`, `liftChain_private`,
+  `liftCycle_val` and `liftFaces_apply` evaluate the lifts. Public examples are `fan_perimeter`,
+  `fan_segment_orders`, `fan_multiplicity`, `fan_two_cancel`, `fan_three_odd`,
+  `fan_outer_wraparound`, `fan_cap_values`, `fan_cap_cost`, `fan_standalone`, `fan_lift_cost`,
+  `empty_lift_cost` and `unused_vertex`.
+
 - Port complex face indices: `TDA.Simplicial.Patch.Edge P` tags the row edges, the shell and
   port edges of each column and the padding edges, and `edge P` gives their vertex pairs;
   `edge_card` and `edge_mem` make each a two-vertex face. `edge_injective` and `tri_injective`
@@ -109,7 +140,20 @@ cross-version compatibility promise.
   `card_face_zero`, `card_face_one`, `card_face_two` and `faces_card` count the faces by
   dimension and in total. The ring lemmas `gapRing_injective`, `collarRing_injective`,
   `rowRing_injective`, `gapRing_disjoint_collarRing` and `collarRing_disjoint_rowRing` of the
-  port complex are public.
+  port complex are public. `cycNext_ne_self` states that cyclic successor has no fixed point on
+  any `Fin (n + 3)`.
+
+- Port complex edge stars: `TDA.Simplicial.Patch.incident P e t` holds when the vertex pair of
+  the edge label `e` lies in the triangle `t`. `row_incident_iff` places the row edge `(i, h)`
+  exactly in the port faces `portFace P j s h` of the list positions with
+  `(P.rows j).get s = i`, and `rowStarEquiv` with `rowStarEquiv_val` makes this a bijection;
+  `edge_row`, `rowEdge_eq_pair`, `stripEdge_inner_eq_rowEdge` and `tri_portFace` fix the vertex
+  order. `privateStar P j e` names the two triangles on an edge of column `j`;
+  `privateStar_incident_iff` and `private_incident_iff` classify these stars and
+  `pad_incident_iff` the padding stars. `adjacent P j` joins distinct triangles
+  of column `j` sharing an edge of that column, and `connected` joins any two of them. The ring
+  disequalities `gapRing_ne_collarRing`, `gapRing_ne_rowRing` and `collarRing_ne_rowRing` are
+  public.
 
 - Interval components as classes of active tokens, in `TDA.Reeb.Complexity.Tokens`.
   `support`, `Active`, `link` and `Parts` give, for each open interval, the incidence classes
@@ -120,6 +164,11 @@ cross-version compatibility promise.
   `push` with `push_mk`, `push_id` and `push_comp` gives the inclusion maps, and `moveEq` with
   `moveEq_mk`, `moveEq_symm_mk` and `moveEq_eq_push` identifies the classes of intervals with
   equal envelopes.
+
+- Volume sources (#1784): `docs/math/references.md` registers, as background and from
+  bibliographic metadata records only, `Obayashi18-VoR` (profile **U**),
+  `Obayashi17-1712.05103` (**AR**, exact arXiv version unresolved) and `Obayashi23-VoR`
+  (**CC4**).
 
 ## v0.7.1
 

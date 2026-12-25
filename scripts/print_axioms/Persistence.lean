@@ -10891,6 +10891,11 @@ set_option linter.auxLemma false
 
 #print axioms TDA.Persistence.InterleavingComplexity.forward_cost
 #print axioms TDA.Persistence.InterleavingComplexity.reverse_cost
+
+#print axioms TDA.Persistence.OccurrenceMatching.exists_partner_of_isolated
+#print axioms TDA.Persistence.exists_partner_of_bottleneck_le
+#print axioms TDA.Persistence.existsUnique_partner_of_bottleneck_le
+
 #print axioms TDA.Persistence.InterleavingComplexity.idx_value
 #print axioms TDA.Persistence.InterleavingComplexity.ridx_value
 #print axioms TDA.Persistence.InterleavingComplexity.presentation_generatorGrade_apply
