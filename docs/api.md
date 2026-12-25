@@ -682,6 +682,7 @@ for `s.card = 3`, `mem_iff_of_card_eq_three` gives `s ∈ K P ↔ ∃ z, s = tri
 second-strip triangle with tag `(s, true, true, h)`.
 `gapRing_injective`, `collarRing_injective` and `rowRing_injective` make each of the rings
 `gapRing P j s`, `collarRing P j s` and `rowRing P i` injective on `Fin 3`;
+`cycNext_ne_self` says that the cyclic successor is not fixed on any ring of length `n + 3`;
 `gapRing_disjoint_collarRing` and `collarRing_disjoint_rowRing` show that the ranges of
 `gapRing P j s` and `collarRing P j s`, and of `collarRing P j s` and `rowRing P i`, are
 disjoint. These are the ring hypotheses of `stripTri_card` and the strip classification.

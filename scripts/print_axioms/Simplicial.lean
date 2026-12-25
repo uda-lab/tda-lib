@@ -946,6 +946,7 @@ import TDA
 #print axioms TDA.Simplicial.Patch.gapRing_ne_collarRing
 #print axioms TDA.Simplicial.Patch.gapRing_ne_rowRing
 #print axioms TDA.Simplicial.Patch.collarRing_ne_rowRing
+#print axioms TDA.Simplicial.Patch.cycNext_ne_self
 
 -- Edge stars and column connectivity of the port complex.
 #print axioms TDA.Simplicial.Patch.edge_row

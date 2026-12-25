@@ -89,7 +89,8 @@ cross-version compatibility promise.
   `card_face_zero`, `card_face_one`, `card_face_two` and `faces_card` count the faces by
   dimension and in total. The ring lemmas `gapRing_injective`, `collarRing_injective`,
   `rowRing_injective`, `gapRing_disjoint_collarRing` and `collarRing_disjoint_rowRing` of the
-  port complex are public.
+  port complex are public. `cycNext_ne_self` states that cyclic successor has no fixed point on
+  any `Fin (n + 3)`.
 
 - Port complex edge stars: `TDA.Simplicial.Patch.incident P e t` holds when the vertex pair of
   the edge label `e` lies in the triangle `t`. `row_incident_iff` places the row edge `(i, h)`
