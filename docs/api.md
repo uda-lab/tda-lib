@@ -682,9 +682,12 @@ for `s.card = 3`, `mem_iff_of_card_eq_three` gives `s ∈ K P ↔ ∃ z, s = tri
 second-strip triangle with tag `(s, true, true, h)`.
 `gapRing_injective`, `collarRing_injective` and `rowRing_injective` make each of the rings
 `gapRing P j s`, `collarRing P j s` and `rowRing P i` injective on `Fin 3`;
+`cycNext_ne_self` says that the cyclic successor is not fixed on any ring of length `n + 3`;
 `gapRing_disjoint_collarRing` and `collarRing_disjoint_rowRing` show that the ranges of
 `gapRing P j s` and `collarRing P j s`, and of `collarRing P j s` and `rowRing P i`, are
 disjoint. These are the ring hypotheses of `stripTri_card` and the strip classification.
+`gapRing_ne_collarRing`, `gapRing_ne_rowRing` and `collarRing_ne_rowRing` separate the
+gap-ring, private-triple and row vertices of any two ports and rows.
 
 ### Port complex face indices
 
@@ -707,6 +710,37 @@ enumerate the one- and two-dimensional faces, with forward equations `edgeEquiv_
 `Nat.card (Face (K P) n)` as `size P = 3 * r + 4 * mass P + 5 * c + 3`,
 `3 * r + 18 * mass P + 9 * c + 3` and `13 * mass P + 6 * c + 1` for `n = 0, 1, 2`, and
 `faces_card` gives `(complex P).faces.card = 6 * r + 35 * mass P + 20 * c + 7`.
+
+### Port complex edge stars
+
+For `P : Ports r c`, `TDA.Simplicial.Patch.incident P e t` is `edge P e ⊆ tri P t`.
+`portFace P j s h` is the triangle tag `.inl ⟨j, .inr (.inr (s, true, true, h))⟩`, the inner
+second-strip triangle at `h` of the list position `s` of column `j`. `edge_row`,
+`rowEdge_eq_pair` and `stripEdge_inner_eq_rowEdge` show that the row edge label `(i, h)`, the
+pair `{rowRing P i h, rowRing P i (cycNext h)}` and the inner boundary edge at `h` of every
+second strip of row `i` coincide, and `tri_portFace` lists the port face as
+`{collarRing P j s h, rowRing P i h, rowRing P i (cycNext h)}` for `i = (P.rows j).get s`.
+`row_incident_iff` gives `incident P (.inl (i, h)) t ↔ ∃ j s, (P.rows j).get s = i ∧
+t = portFace P j s h`. `rowStarEquiv P i h` bijects the list positions `p : Σ j, Occ P j` with
+`(P.rows p.1).get p.2 = i` with the triangles on the row edge `(i, h)`, and `rowStarEquiv_val`
+gives its value `portFace P p.val.1 p.val.2 h`; repeated positions of one row in a column give
+distinct triangles, and a row that occurs in no column lies in no triangle.
+
+`privateStar P j e` is the pair of triangles of column `j` on the edge `e : LocalEdge P j`:
+for shell tags `(0, g)`, `(1, g)` and `(2, g)`, it pairs the bottom triangle at `g` with the
+triangle above that gap, the triangles above `g` and `(finRotate _).symm g`, and the bottom
+triangles at those two gaps, respectively. For a port tag `(s, q, h)`, the private ring edge
+(`q = 0`) lies in the inner first-strip and outer second-strip triangles at `h`; radial edges
+(`q = 1, 3`) lie in the inner triangle at `h` and outer triangle at the previous strip index;
+diagonals (`q = 2, 4`) lie in the outer and inner triangles at `h` of their strip.
+`privateStar_incident_iff` says a triangle tag `t : Tri P` contains the edge exactly when it is
+one of these two, and `private_incident_iff` states this as the existence of two distinct
+triangles of column `j`. `pad_incident_iff` places each padding edge in the padding triangle
+alone.
+
+`adjacent P j x y` holds for distinct `x y : PatchTri P j` that both contain one edge
+`e : LocalEdge P j`. `connected P j x y` gives `Relation.ReflTransGen (adjacent P j) x y` for
+any two triangles of column `j`, including columns with no ports.
 
 ## Interval supports, presentations and rank-exact lifting
 

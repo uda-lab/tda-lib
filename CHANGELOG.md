@@ -105,7 +105,20 @@ cross-version compatibility promise.
   `card_face_zero`, `card_face_one`, `card_face_two` and `faces_card` count the faces by
   dimension and in total. The ring lemmas `gapRing_injective`, `collarRing_injective`,
   `rowRing_injective`, `gapRing_disjoint_collarRing` and `collarRing_disjoint_rowRing` of the
-  port complex are public.
+  port complex are public. `cycNext_ne_self` states that cyclic successor has no fixed point on
+  any `Fin (n + 3)`.
+
+- Port complex edge stars: `TDA.Simplicial.Patch.incident P e t` holds when the vertex pair of
+  the edge label `e` lies in the triangle `t`. `row_incident_iff` places the row edge `(i, h)`
+  exactly in the port faces `portFace P j s h` of the list positions with
+  `(P.rows j).get s = i`, and `rowStarEquiv` with `rowStarEquiv_val` makes this a bijection;
+  `edge_row`, `rowEdge_eq_pair`, `stripEdge_inner_eq_rowEdge` and `tri_portFace` fix the vertex
+  order. `privateStar P j e` names the two triangles on an edge of column `j`;
+  `privateStar_incident_iff` and `private_incident_iff` classify these stars and
+  `pad_incident_iff` the padding stars. `adjacent P j` joins distinct triangles
+  of column `j` sharing an edge of that column, and `connected` joins any two of them. The ring
+  disequalities `gapRing_ne_collarRing`, `gapRing_ne_rowRing` and `collarRing_ne_rowRing` are
+  public.
 
 - Interval components as classes of active tokens, in `TDA.Reeb.Complexity.Tokens`.
   `support`, `Active`, `link` and `Parts` give, for each open interval, the incidence classes
