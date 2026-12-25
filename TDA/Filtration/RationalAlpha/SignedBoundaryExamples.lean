@@ -311,7 +311,7 @@ private theorem chain_apply_count {L : Type*} [DecidableEq L] (es : List (L × L
     have hs : a.swap = e ↔ a = e.swap := by
       constructor <;> intro h <;> simpa using congrArg Prod.swap h
     have he : signedEdge a e = (if a = e then 1 else 0) - (if a = e.swap then 1 else 0) := by
-      simp only [signedEdge, Finsupp.sub_apply, Finsupp.single_apply, hs]
+      simp only [signedEdge, Finsupp.sub_apply, Finsupp.single_apply, eq_comm (a := e), hs]
     rw [he]
     simp only [listCoeff, List.count_cons, beq_iff_eq]
     by_cases h : a = e <;> by_cases hr : a = e.swap <;> simp [h,hr] <;> omega
