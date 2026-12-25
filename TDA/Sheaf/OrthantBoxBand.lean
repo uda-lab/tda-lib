@@ -93,8 +93,10 @@ def cornerEvaluation (r : ℝ≥0) (a : Plane) :
 
 /-- Restriction at the lower corner is invertible at radius zero. -/
 theorem isIso_cornerEvaluation_zero (a : Plane) : IsIso (cornerEvaluation k 0 a) := by
-  have := isIso_corrRestr_of_isIso_derivedUnit k (corner 0) (p Plane 0) (q Plane 0)
-  exact NatIso.isIso_app_of_isIso _ _
+  have := isIso_derivedUnit k (corner 0)
+  exact (NatTrans.isIso_iff_isIso_app (corrRestr k (corner 0) (p Plane 0) (q Plane 0))).mp
+    (isIso_corrRestr_of_isIso_derivedUnit k (corner 0) (p Plane 0) (q Plane 0))
+    (derivedOpenBirth k a)
 
 /-- Evaluate the two consecutive boxes at their lower corners and compose the graph
 correspondences of the two translations. -/

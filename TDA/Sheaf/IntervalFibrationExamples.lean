@@ -81,7 +81,7 @@ section band
 /-- The band projection through the general theorem: the base change of the fibre square of
 `intervalFibration_q 1` at `0` is an isomorphism. -/
 theorem isIso_baseChange_q : IsIso (baseChange ℚ ((intervalFibration_q 1).e_comp 0)) :=
-  inferInstance
+  (intervalFibration_q 1).isIso_baseChange ℚ 0
 
 /-- `H⁰` of the stalk at `0` of `R(q 1)_*` of the constant sheaf is nonzero, through the stalk
 formula of the interval fibration `intervalFibration_q 1`. -/
