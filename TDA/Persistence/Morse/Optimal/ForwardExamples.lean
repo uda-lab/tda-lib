@@ -150,13 +150,9 @@ theorem triangle_two_vertex_cover_case :
           rfl
         · cases he
   have hcapacity : capacity triangleGraph = 658 := by
-    have hrows : triangleGraph.n + 2 * triangleGraph.edges.length = 9 := by decide
-    have hcolumns : triangleGraph.n + triangleGraph.edges.length = 6 := by decide
-    have hmass : Patch.mass (ports triangleGraph) = 33 := by
-      rw [mass_ports]
-      decide
+    have hshape := triangle_graph_shape
     unfold capacity Patch.size
-    simp only [hrows, hmass, hcolumns]
+    simp only [hshape.1, hshape.2.1, hshape.2.2]
   exact cover_case triangleGraph {v0, v1} hcover 2 656 (by simp [v0, v1]) (by omega)
 
 end TDA.Persistence.Morse.Optimal.ForwardExamples

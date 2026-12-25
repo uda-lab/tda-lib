@@ -5240,7 +5240,8 @@ The fixtures are `TDA.Persistence.Morse.Optimal.ReverseExamples.path_middle_inci
 `TDA.Persistence.Morse.Optimal.ReverseExamples.emptyGraph_empty_matching_returns_empty_cover` and
 `TDA.Persistence.Morse.Optimal.ReverseExamples.edgeColumn_charge_first_endpoint`.
 
-`TDA.Persistence.Morse.Optimal.Forward` (imported by `TDA.Persistence`, same namespace)
+`TDA.Persistence.Morse.Optimal.Forward` (namespace `TDA.Persistence.Morse.Optimal`, imported by
+`TDA.Persistence`)
 sets `target G` to `rooted (Patch.complex (ports G))`. `capacity G` is the number of old
 port-complex vertices plus its triangles, including the padding triangle:
 `Patch.size (ports G) + (13 * Patch.mass (ports G) + 6 * (G.n + G.edges.length) + 1)`.
