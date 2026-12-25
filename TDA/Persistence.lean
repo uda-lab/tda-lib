@@ -655,6 +655,7 @@ import TDA.Persistence.Morse.Optimal.PortGraph
 import TDA.Persistence.Morse.Optimal.Propagation
 import TDA.Persistence.Morse.Optimal.Reverse
 import TDA.Persistence.Morse.Optimal.Forward
+import TDA.Persistence.Morse.Optimal.Threshold
 import TDA.Persistence.UniverseDescent
 import TDA.Persistence.UniverseDescentInterleaving
 import TDA.Persistence.UniverseDescentBarcode
@@ -664,3 +665,4 @@ import TDA.Persistence.InterleavingComplexity.Corner
 import TDA.Persistence.InterleavingComplexity.Slots
 import TDA.Persistence.InterleavingComplexity.Staircase
 import TDA.Persistence.InterleavingComplexity.Compress
+import TDA.Persistence.InterleavingComplexity.Expand

@@ -3302,6 +3302,25 @@ zero-shift interleaving whose block lifts project to the non-permutation binary 
 missing-target-slot constraint, and exercise one-slot and zero-summand families. This is an
 independent construction and makes no paper-equivalence claim.
 
+### Expanding masked inverses to certificates
+
+Import `TDA.Persistence.InterleavingComplexity.Expand`. For `L N : Family n s` and `0 < s`,
+`expand` turns a `MatrixPair ε L N` into a `CoordinateInterleaving ε` between the validated
+presentations. `family_iff` states both directions, with `compress` supplying the reverse
+direction. The construction lifts each nonzero compressed entry using a target slot chosen for
+that source slot, and obtains relation witnesses at the single and doubled shifts from the
+live-kernel property.
+
+`ExpandShearExamples` checks a concrete non-permutation shear certificate at shift zero and all
+four equations as matrix equalities, then applies `expand` to its zero-shift pair.
+`ExpandShearPositiveExamples` checks the translated shear certificate at shift one and all four
+equations as matrix equalities, then applies `expand` to its positive-shift pair. `ExpandExamples`
+checks repeated slots, per-source target-slot choices, and one-slot and zero-summand families.
+`ExpandBoundaryExamples` checks the composite equation at the doubled-shift grade boundary and the
+vacuous slot masks and empty presentation matrices at `s = 0`, which is outside the theorem's
+positive-slot hypothesis. This is an independent construction and makes no paper-equivalence
+claim.
+
 ### Finite presentations of categorical colimits
 
 `GradedFree.FinitelyPresented` remains the existence of a finite graded-free
@@ -5263,6 +5282,27 @@ graph. Its public fixtures are `TDA.Persistence.Morse.Optimal.ForwardExamples.em
 `TDA.Persistence.Morse.Optimal.ForwardExamples.single_edge_right_cover_case`,
 `TDA.Persistence.Morse.Optimal.ForwardExamples.single_edge_both_cover_case` and
 `TDA.Persistence.Morse.Optimal.ForwardExamples.triangle_two_vertex_cover_case`.
+
+`TDA.Persistence.Morse.Optimal.Threshold` (namespace `TDA.Persistence.Morse.Optimal`, imported
+by `TDA.Persistence`) proves the exact cover threshold for every natural budget:
+`cover_iff_reaches` equates a cover of size at most `k` with an acyclic matching having at least
+`capacity G - k` pairs, including budgets greater than capacity. `exists_optimal_matching`
+proves that a global maximum-cardinality matching exists. `optimal_pair_count` uses any such
+maximum to prove the existence of a minimum vertex cover `S` with exact equality
+`pairs (target G) R + S.card = capacity G`.
+`TDA.Persistence.Morse.Optimal.ThresholdExamples` (imported by `TDA.Persistence.Examples`)
+checks the empty graph's four-pair optimum, capacities `4`, `253`, and `658`, the budget-zero
+boundary, the one-edge optimum `capacity - 1`, the triangle optimum `capacity - 2`, and capacity
+and above-capacity budgets. Its public fixtures are
+`TDA.Persistence.Morse.Optimal.ThresholdExamples.accepted_graph_capacities`,
+`TDA.Persistence.Morse.Optimal.ThresholdExamples.empty_graph_optimal_pair_count`,
+`TDA.Persistence.Morse.Optimal.ThresholdExamples.empty_graph_threshold_zero`,
+`TDA.Persistence.Morse.Optimal.ThresholdExamples.single_edge_threshold_zero`,
+`TDA.Persistence.Morse.Optimal.ThresholdExamples.single_edge_threshold_one`,
+`TDA.Persistence.Morse.Optimal.ThresholdExamples.triangle_threshold_zero`,
+`TDA.Persistence.Morse.Optimal.ThresholdExamples.triangle_threshold_one`,
+`TDA.Persistence.Morse.Optimal.ThresholdExamples.triangle_threshold_two` and
+`TDA.Persistence.Morse.Optimal.ThresholdExamples.named_graph_capacity_boundaries`.
 
 ## Unit cancellation of filtered based complexes
 

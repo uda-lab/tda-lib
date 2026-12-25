@@ -225,6 +225,18 @@ cross-version compatibility promise.
   births, one-slot families and the empty-summand case. This is an independent construction
   with no paper-equivalence claim.
 
+- Expanding masked inverses to certificates: `InterleavingComplexity.expand` constructs an
+  `ε`-interleaving from any `MatrixPair ε L N` when the slot count is positive, and
+  `family_iff` combines this with `compress`. `ExpandShearExamples` checks a concrete
+  non-permutation shear certificate at shift zero and all four equations as matrix equalities,
+  and applies `expand` to its zero-shift pair. `ExpandShearPositiveExamples` checks the translated
+  shear certificate at shift one and all four equations as matrix equalities, and applies `expand`
+  to its positive-shift pair. `ExpandExamples` checks repeated slots, per-source-slot choices, and
+  one-slot and zero-summand families.
+  `ExpandBoundaryExamples` checks the doubled-shift equation at the grade boundary and empty
+  presentation matrices at `s = 0`. This is an independent construction with no paper-equivalence
+  claim.
+
 - Unit-edge subdivision with independent collars: `TDA.Simplicial.Localization.mesh` subdivides a
   `Plan` (a complex of dimension at most two with positive edge weights and a positive collar
   depth) by replacing each edge with a path of unit segments and each triangle with its own
@@ -382,6 +394,24 @@ cross-version compatibility promise.
   `TDA.Persistence.Morse.Optimal.ForwardExamples.single_edge_both_cover_case` and
   `TDA.Persistence.Morse.Optimal.ForwardExamples.triangle_two_vertex_cover_case` exercise the
   empty graph, isolated vertex, both endpoint choices, a nonminimum K₂ cover and the triangle.
+
+- Exact pair thresholds and transfer optimality in `TDA.Persistence.Morse.Optimal.Threshold`.
+  `cover_iff_reaches` equates a cover of size at most `k` with reaching `capacity G - k` for every
+  natural budget, `exists_optimal_matching` proves global maximum attainment, and
+  `optimal_pair_count` proves the existence of a minimum cover with the exact equality
+  `pairs (target G) R + S.card = capacity G`. The fixtures
+  in `ThresholdExamples` check the four-pair empty graph, capacities `4`, `253`, and `658`, the
+  zero-budget cases, the K₂ optimum `capacity - 1`, the triangle optimum `capacity - 2`, and
+  capacity and above-capacity budgets. The pinned fixtures are
+  `TDA.Persistence.Morse.Optimal.ThresholdExamples.accepted_graph_capacities`,
+  `TDA.Persistence.Morse.Optimal.ThresholdExamples.empty_graph_optimal_pair_count`,
+  `TDA.Persistence.Morse.Optimal.ThresholdExamples.empty_graph_threshold_zero`,
+  `TDA.Persistence.Morse.Optimal.ThresholdExamples.single_edge_threshold_zero`,
+  `TDA.Persistence.Morse.Optimal.ThresholdExamples.single_edge_threshold_one`,
+  `TDA.Persistence.Morse.Optimal.ThresholdExamples.triangle_threshold_zero`,
+  `TDA.Persistence.Morse.Optimal.ThresholdExamples.triangle_threshold_one`,
+  `TDA.Persistence.Morse.Optimal.ThresholdExamples.triangle_threshold_two` and
+  `TDA.Persistence.Morse.Optimal.ThresholdExamples.named_graph_capacity_boundaries`.
 
 - Interval components as classes of active tokens, in `TDA.Reeb.Complexity.Tokens`.
   `support`, `Active`, `link` and `Parts` give, for each open interval, the incidence classes
