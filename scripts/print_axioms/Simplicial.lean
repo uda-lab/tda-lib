@@ -1026,3 +1026,14 @@ import TDA
 #print axioms TDA.Simplicial.Patch.boundaryMatrix_mulVec_eq_delta
 #print axioms TDA.Simplicial.Patch.boundary_fill
 #print axioms TDA.Simplicial.Patch.supported_iff
+
+-- Explicit simplex stream for sparse port inputs.
+#print axioms TDA.Simplicial.Patch.emitColumnPorts_nil
+#print axioms TDA.Simplicial.Patch.emitColumnPorts_cons
+#print axioms TDA.Simplicial.Patch.emitColumns_nil
+#print axioms TDA.Simplicial.Patch.emitColumns_cons
+#print axioms TDA.Simplicial.Patch.emit_eq
+#print axioms TDA.Simplicial.Patch.emit_ids
+#print axioms TDA.Simplicial.Patch.decoded_nodup
+#print axioms TDA.Simplicial.Patch.decoded_faces
+#print axioms TDA.Simplicial.Patch.emit_length
