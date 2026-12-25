@@ -52,7 +52,8 @@ private theorem scalarSection_apply {I : Set ℝ} (hI : IsLocallyClosed I) (U : 
 private def sectionValue {I : Set ℝ} (hI : IsLocallyClosed I) {U : Opens realLine}
     (x : locallyClosedConstantDomain I U) :
     (locallyClosedConstant k I hI).presheaf.obj (op U) →ₗ[k] k :=
-  (LocallyConstant.evalₗ k x).comp (locallyClosedConstantToFunction k hI U)
+  (FunLike.evalLinearMap k (LocallyConstant (locallyClosedConstantDomain I U) k) x).comp
+    (locallyClosedConstantToFunction k hI U)
 
 private theorem sectionValue_injective {I : Set ℝ} (hI : IsLocallyClosed I)
     (hc : I.OrdConnected) {U : Opens realLine} (hU : (U : Set ℝ).OrdConnected)

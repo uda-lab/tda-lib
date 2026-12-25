@@ -263,12 +263,13 @@ private def scalarStalkEval (x : X) :
   let F : (OpenNhds x)ᵒᵖ ⥤ Mod :=
     (OpenNhds.inclusion x).op ⋙ (locallyConstantScalarSheaf k X).presheaf
   exact colimit.desc F ⟨ModuleCat.of k k,
-    { app := fun U => ModuleCat.ofHom (LocallyConstant.evalₗ k ⟨x, U.unop.property⟩)
+    { app := fun U =>
+        ModuleCat.ofHom (FunLike.evalLinearMap k (LocallyConstant U.unop.1 k) ⟨x, U.unop.property⟩)
       naturality := by intro U V i; ext s; rfl }⟩
 
 private theorem germ_scalarStalkEval (U : Opens X) (x : X) (hx : x ∈ U) :
     (locallyConstantScalarSheaf k X).presheaf.germ U x hx ≫ scalarStalkEval k x =
-      ModuleCat.ofHom (LocallyConstant.evalₗ k ⟨x, hx⟩) := by
+      ModuleCat.ofHom (FunLike.evalLinearMap k (LocallyConstant U k) ⟨x, hx⟩) := by
   let F : (OpenNhds x)ᵒᵖ ⥤ Mod :=
     (OpenNhds.inclusion x).op ⋙ (locallyConstantScalarSheaf k X).presheaf
   exact colimit.ι_desc (F := F) _ (op (⟨U, hx⟩ : OpenNhds x))
@@ -305,7 +306,7 @@ def locallyConstantScalarStalkIso (x : X) :
 theorem germ_locallyConstantScalarStalkIso (U : Opens X) (x : X) (hx : x ∈ U) :
     (locallyConstantScalarSheaf k X).presheaf.germ U x hx ≫
       (locallyConstantScalarStalkIso k x).hom =
-    ModuleCat.ofHom (LocallyConstant.evalₗ k ⟨x, hx⟩) :=
+    ModuleCat.ofHom (FunLike.evalLinearMap k (LocallyConstant U k) ⟨x, hx⟩) :=
   germ_scalarStalkEval k U x hx
 
 end TDA.Sheaf
