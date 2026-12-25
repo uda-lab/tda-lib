@@ -42,6 +42,19 @@ cross-version compatibility promise.
   `T0Iso` and `corrUnitIso` use these transports, preserving all existing statements and
   substantially reducing kernel type-checking time in the band modules.
 
+- Lean 4.37.0 and mathlib v4.37.0 are the library pins. Explicit Lean terms preserve the
+  propositions of
+  `denseRange_compactlySupported`, `comp_realize`,
+  `quotientComponentGraphHomeomorph_comp_proj`, `height_comp_quotientComponentGraphHomeomorph`,
+  `intervalComponentComparison_ofFiniteData`, `parallel_comparison_eq_projHomeomorph`,
+  `zeroIso_hom_app_left_hom`, `addMap_zero_left`, `addMap_zero_right`, `perturbationTopHom_eq`,
+  `acyclic_augmentedStalk`, `acyclic_augmentedSheaf`, `quasiIso_augmentedMap`,
+  `germ_locallyConstantScalarStalkIso`, `germ_closedKernelStalkIso`,
+  `rational_scale41_magnitude_long_composite_nonzero`, and
+  `rational_scale14_magnitude_long_composite_nonzero`.
+- Changed derived sheaf signatures to use `TDA.Sheaf.TopologicalSheaf`, which is
+  definitionally equal to `TopCat.Sheaf` and supplies its own category and functor instances.
+
 - Simplex persistence pairs in `TDA.Persistence.Reduction.PersistencePairs`.
   `IsPersistencePair` relates a degree-`p` birth face to a degree-`p + 1` death face.
   `isPersistencePair_iff_columnPivot_of_isColumnReduction` gives reduction independence
