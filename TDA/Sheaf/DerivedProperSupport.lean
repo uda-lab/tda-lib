@@ -151,6 +151,55 @@ def pushforwardWithProperSupportPlusIsoPushforward (f : X ⟶ Y) (hf : IsProperM
     rw [← NatTrans.rightDerivedFunctorPlus_comp, Iso.inv_hom_id,
       NatTrans.rightDerivedFunctorPlus_id]
 
+section GenericComposition
+
+variable {C D E : Type*} [Category* C] [Category* D] [Category* E]
+  [Abelian C] [Abelian D] [Abelian E] [EnoughInjectives C] [EnoughInjectives D]
+  [HasDerivedCategory C] [HasDerivedCategory D] [HasDerivedCategory E]
+  {F : C ⥤ D} {G G' : D ⥤ E} {H H' : C ⥤ E}
+  [F.Additive] [G.Additive] [G'.Additive] [H.Additive] [H'.Additive]
+
+private abbrev derivedCompComparison (e : F ⋙ G ≅ H) :
+    H.rightDerivedFunctorPlus ⟶ F.rightDerivedFunctorPlus ⋙ G.rightDerivedFunctorPlus :=
+  Functor.natTransOfIsRightDerivedFunctorComp (mapCochainComplexPlusCompIso e)
+    DerivedCategory.Plus.Q DerivedCategory.Plus.Q DerivedCategory.Plus.Q
+    (CochainComplex.Plus.quasiIso _) F.rightDerivedFunctorPlusUnit
+    G.rightDerivedFunctorPlusUnit H.rightDerivedFunctorPlusUnit
+
+private theorem derivedCompComparison_naturality (e : F ⋙ G ≅ H) (d : F ⋙ G' ≅ H')
+    (a : G ⟶ G') (b : H ⟶ H')
+    (h : e.inv ≫ Functor.whiskerLeft F a = b ≫ d.inv) :
+    derivedCompComparison e ≫ Functor.whiskerLeft F.rightDerivedFunctorPlus
+      a.rightDerivedFunctorPlus =
+      b.rightDerivedFunctorPlus ≫ derivedCompComparison d := by
+  apply Functor.rightDerived_ext _ H.rightDerivedFunctorPlusUnit (CochainComplex.Plus.quasiIso _)
+  apply NatTrans.ext
+  funext K
+  let K' := F.mapCochainComplexPlus.obj K
+  let r := F.rightDerivedFunctorPlusUnit.app K
+  let ec := (mapCochainComplexPlusCompIso e).inv.app K
+  let dc := (mapCochainComplexPlusCompIso d).inv.app K
+  have hcomp : ec ≫ a.mapCochainComplexPlus.app K' = b.mapCochainComplexPlus.app K ≫ dc := by
+    apply (CochainComplex.Plus.ι _).map_injective
+    apply HomologicalComplex.hom_ext
+    intro n
+    exact congrArg (fun t => t.app (K.obj.X n)) h
+  change H.rightDerivedFunctorPlusUnit.app K ≫
+      (derivedCompComparison e).app (DerivedCategory.Plus.Q.obj K) ≫
+      a.rightDerivedFunctorPlus.app (F.rightDerivedFunctorPlus.obj (DerivedCategory.Plus.Q.obj K)) =
+    H.rightDerivedFunctorPlusUnit.app K ≫ b.rightDerivedFunctorPlus.app
+      (DerivedCategory.Plus.Q.obj K) ≫ (derivedCompComparison d).app (DerivedCategory.Plus.Q.obj K)
+  rw [Functor.comp_natTransOfIsRightDerivedFunctorComp_app_assoc,
+    b.rightDerivedFunctorPlus_fac_app_assoc, Functor.comp_natTransOfIsRightDerivedFunctorComp_app]
+  change DerivedCategory.Plus.Q.map ec ≫ G.rightDerivedFunctorPlusUnit.app K' ≫
+      G.rightDerivedFunctorPlus.map r ≫ a.rightDerivedFunctorPlus.app _ =
+    DerivedCategory.Plus.Q.map (b.mapCochainComplexPlus.app K) ≫ DerivedCategory.Plus.Q.map dc ≫
+      G'.rightDerivedFunctorPlusUnit.app K' ≫ G'.rightDerivedFunctorPlus.map r
+  rw [a.rightDerivedFunctorPlus.naturality, a.rightDerivedFunctorPlus_fac_app_assoc,
+    ← Functor.map_comp_assoc, ← Functor.map_comp_assoc, hcomp]
+
+end GenericComposition
+
 section Composition
 
 variable (i : S ⟶ X) (f : X ⟶ Y) (hi : IsClosedEmbedding i)
@@ -166,50 +215,56 @@ private def pushforwardWithProperSupportPlusCompClosedEmbedding :
     (pushforwardWithProperSupport k f).rightDerivedFunctorPlusUnit
     (pushforwardWithProperSupport k (i ≫ f)).rightDerivedFunctorPlusUnit
 
-private theorem isIso_pushforwardWithProperSupportPlusCompClosedEmbedding :
-    IsIso (pushforwardWithProperSupportPlusCompClosedEmbedding k i f hi) := by
+private theorem isIso_rightDerivedComp_of_preservesInjectives
+    {C D E : Type*} [Category* C] [Category* D] [Category* E]
+    [Abelian C] [Abelian D] [Abelian E] [EnoughInjectives C] [EnoughInjectives D]
+    [HasDerivedCategory C] [HasDerivedCategory D] [HasDerivedCategory E]
+    (F : C ⥤ D) (G : D ⥤ E) (H : C ⥤ E) [F.Additive] [G.Additive] [H.Additive]
+    (c : F ⋙ G ≅ H) (hF : ∀ J : C, Injective J → Injective (F.obj J)) :
+    IsIso (Functor.natTransOfIsRightDerivedFunctorComp
+      (mapCochainComplexPlusCompIso c)
+      DerivedCategory.Plus.Q DerivedCategory.Plus.Q DerivedCategory.Plus.Q
+      (CochainComplex.Plus.quasiIso _) F.rightDerivedFunctorPlusUnit
+      G.rightDerivedFunctorPlusUnit H.rightDerivedFunctorPlusUnit) := by
+  let t := Functor.natTransOfIsRightDerivedFunctorComp
+    (mapCochainComplexPlusCompIso c)
+    DerivedCategory.Plus.Q DerivedCategory.Plus.Q DerivedCategory.Plus.Q
+    (CochainComplex.Plus.quasiIso _) F.rightDerivedFunctorPlusUnit
+    G.rightDerivedFunctorPlusUnit H.rightDerivedFunctorPlusUnit
+  change IsIso t
   rw [NatTrans.isIso_iff_isIso_app]
-  intro G
-  obtain ⟨n, hn⟩ := G.property
-  have : G.IsGE n := (G.isGE_ι_obj_iff n).1 hn
-  obtain ⟨L, _, ⟨e⟩⟩ := DerivedCategory.Plus.exists_injective_nonempty_iso G n
-  rw [← NatTrans.isIso_app_iff_of_iso
-    (pushforwardWithProperSupportPlusCompClosedEmbedding k i f hi) e]
-  let K := (InjectiveObject.ι Sh[S]).mapCochainComplexPlus.obj L
-  have h₁ : ∀ n, Injective (K.obj.X n) := fun n => (L.obj.X n).property
-  have h₂ : ∀ n, Injective (((f₁[i]).mapCochainComplexPlus.obj K).obj.X n) :=
-    fun n => Injective.injective_of_adjoint (TopCat.Sheaf.pullbackPushforwardAdjunction _ i)
-      (L.obj.X n).obj
-  have := isIso_rightDerivedFunctorPlusUnit_app_of_injective
-    (pushforwardWithProperSupport k (i ≫ f)) K
-  have := isIso_rightDerivedFunctorPlusUnit_app_of_injective f₁[i] K
-  have := isIso_rightDerivedFunctorPlusUnit_app_of_injective
-    (pushforwardWithProperSupport k f) ((f₁[i]).mapCochainComplexPlus.obj K)
-  exact Functor.isIso_natTransOfIsRightDerivedFunctorComp_app _ _ _ _ _ _ _ _ _
+  intro A
+  obtain ⟨n, hn⟩ := A.property
+  have : A.IsGE n := (A.isGE_ι_obj_iff n).1 hn
+  obtain ⟨L, _, ⟨e⟩⟩ := DerivedCategory.Plus.exists_injective_nonempty_iso A n
+  refine (NatTrans.isIso_app_iff_of_iso t e).mp ?_
+  let K := (InjectiveObject.ι C).mapCochainComplexPlus.obj L
+  have h₁ : ∀ m, Injective (K.obj.X m) := fun m => (L.obj.X m).property
+  have h₂ : ∀ m, Injective ((F.mapCochainComplexPlus.obj K).obj.X m) :=
+    fun m => hF (K.obj.X m) (h₁ m)
+  exact Functor.isIso_natTransOfIsRightDerivedFunctorComp_app
+    (mapCochainComplexPlusCompIso c)
+    DerivedCategory.Plus.Q DerivedCategory.Plus.Q DerivedCategory.Plus.Q
+    (CochainComplex.Plus.quasiIso _) F.rightDerivedFunctorPlusUnit
+    G.rightDerivedFunctorPlusUnit H.rightDerivedFunctorPlusUnit K
+    (isIso_rightDerivedFunctorPlusUnit_app_of_injective H K)
+    (isIso_rightDerivedFunctorPlusUnit_app_of_injective F K)
+    (isIso_rightDerivedFunctorPlusUnit_app_of_injective G (F.mapCochainComplexPlus.obj K))
+
+private theorem isIso_pushforwardWithProperSupportPlusCompClosedEmbedding :
+    IsIso (pushforwardWithProperSupportPlusCompClosedEmbedding k i f hi) :=
+  isIso_rightDerivedComp_of_preservesInjectives f₁[i] (pushforwardWithProperSupport k f)
+    (pushforwardWithProperSupport k (i ≫ f))
+    (pushforwardWithProperSupportCompClosedEmbeddingIso k i f hi)
+    (fun J hJ => by
+      letI := hJ
+      exact Injective.injective_of_adjoint (TopCat.Sheaf.pullbackPushforwardAdjunction _ i) J)
 
 /-- The derived composition of proper-support direct image with closed direct image. -/
 def pushforwardWithProperSupportPlusCompClosedEmbeddingIso :
     pushforwardWithProperSupportPlus k (i ≫ f) ≅
       pushforwardPlus k i ⋙ pushforwardWithProperSupportPlus k f :=
   @asIso _ _ _ _ _ (isIso_pushforwardWithProperSupportPlusCompClosedEmbedding k i f hi)
-
-private theorem pushforwardWithProperSupportPlusCompClosedEmbedding_fac_app
-    (K : CochainComplex.Plus Sh[S]) :
-    (pushforwardWithProperSupport k (i ≫ f)).rightDerivedFunctorPlusUnit.app K ≫
-      (pushforwardWithProperSupportPlusCompClosedEmbeddingIso k i f hi).hom.app
-        (DerivedCategory.Plus.Q.obj K) =
-    DerivedCategory.Plus.Q.map
-        ((mapCochainComplexPlusCompIso
-          (pushforwardWithProperSupportCompClosedEmbeddingIso k i f hi)).inv.app K) ≫
-      (pushforwardWithProperSupport k f).rightDerivedFunctorPlusUnit.app
-        ((f₁[i]).mapCochainComplexPlus.obj K) ≫
-      (pushforwardWithProperSupportPlus k f).map ((f₁[i]).rightDerivedFunctorPlusUnit.app K) :=
-  Functor.comp_natTransOfIsRightDerivedFunctorComp_app
-    (mapCochainComplexPlusCompIso (pushforwardWithProperSupportCompClosedEmbeddingIso k i f hi))
-    DerivedCategory.Plus.Q DerivedCategory.Plus.Q DerivedCategory.Plus.Q
-    (CochainComplex.Plus.quasiIso _) (f₁[i]).rightDerivedFunctorPlusUnit
-    (pushforwardWithProperSupport k f).rightDerivedFunctorPlusUnit
-    (pushforwardWithProperSupport k (i ≫ f)).rightDerivedFunctorPlusUnit K
 
 /-- The closed-embedding composition commutes with the canonical derived inclusions. -/
 theorem pushforwardWithProperSupportPlusCompClosedEmbeddingIso_inclusion :
@@ -218,36 +273,9 @@ theorem pushforwardWithProperSupportPlusCompClosedEmbeddingIso_inclusion :
           (pushforwardWithProperSupportPlusToPushforward k f) =
       pushforwardWithProperSupportPlusToPushforward k (i ≫ f) ≫
         (pushforwardPlusCompIso k i f).hom := by
-  let P := pushforwardWithProperSupport k f
-  let A := pushforwardWithProperSupport k (i ≫ f)
-  let a := pushforwardWithProperSupportInclusion k f
-  let b := pushforwardWithProperSupportInclusion k (i ≫ f)
-  apply Functor.rightDerived_ext _ A.rightDerivedFunctorPlusUnit (CochainComplex.Plus.quasiIso _)
-  apply NatTrans.ext
-  funext K
-  change A.rightDerivedFunctorPlusUnit.app K ≫
-      (pushforwardWithProperSupportPlusCompClosedEmbeddingIso k i f hi).hom.app
-        (DerivedCategory.Plus.Q.obj K) ≫
-      a.rightDerivedFunctorPlus.app ((pushforwardPlus k i).obj (DerivedCategory.Plus.Q.obj K)) =
-    A.rightDerivedFunctorPlusUnit.app K ≫ b.rightDerivedFunctorPlus.app
-        (DerivedCategory.Plus.Q.obj K) ≫ (pushforwardPlusComp k i f).app
-        (DerivedCategory.Plus.Q.obj K)
-  let K' := (f₁[i]).mapCochainComplexPlus.obj K
-  let r := (f₁[i]).rightDerivedFunctorPlusUnit.app K
-  let e := (mapCochainComplexPlusCompIso
-    (pushforwardWithProperSupportCompClosedEmbeddingIso k i f hi)).inv.app K
-  have hcomp : e ≫ a.mapCochainComplexPlus.app K' = b.mapCochainComplexPlus.app K := by
-    ext n
-    exact congrArg (fun t => t.app (K.obj.X n))
-      (pushforwardWithProperSupportCompClosedEmbeddingIso_inclusion k i f hi)
-  rw [← Category.assoc, pushforwardWithProperSupportPlusCompClosedEmbedding_fac_app,
-    Category.assoc, Category.assoc]
-  change DerivedCategory.Plus.Q.map e ≫ P.rightDerivedFunctorPlusUnit.app K' ≫
-      P.rightDerivedFunctorPlus.map r ≫ a.rightDerivedFunctorPlus.app _ = _
-  rw [a.rightDerivedFunctorPlus.naturality, a.rightDerivedFunctorPlus_fac_app_assoc,
-    ← Functor.map_comp_assoc, hcomp, b.rightDerivedFunctorPlus_fac_app_assoc,
-    pushforwardPlusComp_fac_app]
-  rfl
+  apply derivedCompComparison_naturality
+    (pushforwardWithProperSupportCompClosedEmbeddingIso k i f hi) (pushforwardCompIso k i f)
+  exact pushforwardWithProperSupportCompClosedEmbeddingIso_inclusion k i f hi
 
 include hi in
 /-- When the composite with a closed embedding is proper, the derived inclusion is
