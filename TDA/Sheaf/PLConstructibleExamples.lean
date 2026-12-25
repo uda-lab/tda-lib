@@ -66,11 +66,12 @@ example (n : ℤ) : gradedBarcode ℚ q2_strictMono segment.obj
   let d : segment.obj ≅ (DerivedCategory.singleFunctor _ 0).obj
       ((extension ℚ q2_strictMono).obj (interval (orient 2) Jc)) :=
     Plus.ι.mapIso (boundedDirectImageRealizationHeightIso ℚ (full 2) q2 ≪≫ fullFaceIso 2 q2 ≪≫ e) ≪≫
-      (Plus.singleFunctorιIso (realLine.Sheaf (ModuleCat ℚ)) 0).app
+      (Plus.singleFunctorιIso (TopologicalSheaf (ModuleCat ℚ) realLine) 0).app
         ((extension ℚ q2_strictMono).obj (interval (orient 2) Jc))
   rw [gradedBarcode_eq_of_iso ℚ q2_strictMono d _
     (hasConstructibleCohomology_singleFunctor ℚ q2_strictMono isConstructible_Jc 0) n,
-    gradedBarcode_singleFunctor ℚ q2_strictMono isConstructible_Jc, barcode_sections_extension_Jc]
+    gradedBarcode_singleFunctor ℚ q2_strictMono isConstructible_Jc]
+  exact congrArg (fun b => if n = 0 then b else 0) barcode_sections_extension_Jc
 
 private def triangleHeight (v : Fin 3) : ℝ := v.val
 
