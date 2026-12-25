@@ -8,6 +8,13 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- One-hot finite-grid Reeb certificates in `TDA.Reeb.Complexity.Verifier`: `proofBits` gives the
+  exact two-table length, `checkReeb` checks activity, connectedness, naturality and both round
+  trips, and `checkReeb_length` fixes the length of every accepted certificate.
+  `checkReeb_iff` characterizes interleaving at the given radius by the existence of an accepted
+  certificate. `VerifierExamples` covers empty and identity tables, malformed rows, naturality
+  and triangle failures, and a 480-bit merge certificate.
+
 - Position-indexed packing in `TDA.Reeb.Complexity.Packing`: `Packs` is equivalent to the
   associated bucket fit, radius-one Reeb interleaving, and strict or closed merge-tree
   interleaving. `PackingExamples` checks feasible, infeasible, repeated-size, empty, and zero-size

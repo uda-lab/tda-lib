@@ -7370,6 +7370,28 @@ specified-radius interleavings by such table pairs in both directions. For table
 token selectors, `round_iff_selectedRunTokens` tests the composite by equality of its final
 component class with the starting token's class in the final cell.
 
+In `TDA.Reeb.Complexity.Verifier`, `proofBits g L N r` gives the exact length of the two Boolean
+tables. `checkReeb g L N r z` checks one-hot rows, activity, within-cell connectedness,
+naturality under cell inclusion, and both round trips. The first block maps `L` to `N`, and the
+second maps `N` to `L`. Each block follows the `cells` and `tokens` enumeration orders, with
+the first-grid cell outermost, the source token next, and the target token innermost. With
+source and target counts `p` and `d`, the zero-based entry `(ci, xi, yi)` sits at block offset
+plus `(ci * p + xi) * d + yi`. The first block starts at zero and the second at `q * a * b`,
+where `q` is the first-grid cell count and `a,b` are the token counts of `L,N`.
+`checkReeb_length` fixes the length of every accepted certificate, and `checkReeb_iff`
+characterizes `ReebAt g L N (eps r)` by the existence of an accepted certificate.
+
+The bounds are `q * (a + b)` row validity tests, `2 * q * a * b` certificate slots,
+`q * (a² + b²)` within-cell tests, `q² * (a + b)` naturality tests, and
+`v * (a + b)` round-trip tests, where `v` is the second-grid cell count. For `s = n + 1`,
+`q ≤ 1 + (3s + 2)²` and `v ≤ 1 + (5s + 2)²`. Each within-cell, naturality, or round-trip
+test reads at most two rows. After the length check, each row read scans at most `q` cells
+and `a` or `b` source tokens to find its indices. It reads `a` or `b` target bits, with
+each `getD` scanning up to `2 * q * a * b` entries. For a reachability table on `t` tokens
+(`t = a` or `t = b`), token lookups scan at most `t` entries, and each matrix read scans at
+most `t` entries at each of two list levels. The table takes at most `t` pivot passes with
+`t²` update slots per pass.
+
 ### Common-grid wire for Reeb and merge problems
 
 Import `TDA.Reeb.Complexity.Wire`. An `IsoCode` holds a raw list of heights and two
