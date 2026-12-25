@@ -265,7 +265,8 @@ private theorem intervalMVδ_comp_perturbation (h : ∀ x, |f x - g x| ≤ ε)
         intervalMVδ g (Q.thicken ε) k n := by
   simp only [intervalSingularHomologyPerturbation_app, perturbationTopHom_eq]
   exact intervalMVδ_comp_map k n (f := f) (g := g) (Q := Q) (Q' := Q.thicken ε)
-    (preimage_subset_preimage_thicken h Q.left) (preimage_subset_preimage_thicken h Q.right)
+    (fun _ hx => preimage_subset_preimage_thicken h Q.left hx)
+    (fun _ hx => preimage_subset_preimage_thicken h Q.right hx)
 
 /-- A uniform displacement bound produces one witness for all degrees and every interval cover. -/
 def intervalMVInterleavingOfPerturbation (h : ∀ x, |f x - g x| ≤ ε) :

@@ -491,7 +491,8 @@ theorem intervalPreimageTopCat_map_eq (f : C(X, ℝ)) {I J : OpenInterval} (i : 
 /-- E2's inclusions `perturbationTopHom` are instances of `intervalPreimageMap`. -/
 theorem perturbationTopHom_eq {f g : C(X, ℝ)} {ε : ℝ≥0} (h : ∀ x, |f x - g x| ≤ ε)
     (I : OpenInterval) :
-    perturbationTopHom h I = intervalPreimageMap (preimage_subset_preimage_thicken h I) :=
+    perturbationTopHom h I =
+      intervalPreimageMap (fun _ hx => preimage_subset_preimage_thicken h I hx) :=
   rfl
 
 variable (k : Type u) [Ring k] (n : ℕ) {f g : C(X, ℝ)} {Q Q' : IntervalMVSquare}
