@@ -6876,7 +6876,8 @@ predicate for a cell rounded from another grid and its thickened source view.
 `reachEntry` reads a row-major Boolean table. `reachSeed` records active token equality or
 incidence, and `reachStep` adds paths through one pivot. For `t = (tokens L).length`,
 `reachTable g L c k` applies the first `min k t` pivots in the duplicate-free R2 token order.
-`reachTable_zero` and `reachTable_succ` specify the fold, and `reachTable_shape` proves the
+`reachTable_seed_entry` specifies the seed values, `reachStep_entry` the one-pivot update,
+and `reachTable_zero` and `reachTable_succ` the fold equations. `reachTable_shape` proves the
 table has `t` rows and `t` entries in each row. `reachTable_inactive_entry` keeps every entry
 in an inactive row or column false at every prefix, and `reachTable_entry_symm` proves
 symmetry. `linkedBit` reads the final table; `linkedBit_iff` identifies true values with
