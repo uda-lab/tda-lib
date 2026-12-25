@@ -160,7 +160,7 @@ private noncomputable def rightRegraded : MatrixPresentation ℚ ℝ 1 1 :=
 
 private theorem strictRegraded_eq_shiftedInterval :
     strictRegraded = MatrixPresentationIntervalExamples.oneBarMatrix.regrade
-      (shiftOne : ℝ →o ℝ) shiftOne.monotone := by
+      shiftOne.toOrderEmbedding.toOrderHom shiftOne.monotone := by
   apply matrixPresentation_ext
   · funext j
     fin_cases j
@@ -177,7 +177,7 @@ private theorem strictRegraded_eq_shiftedInterval :
 
 private theorem wallRegraded_eq_shiftedTied :
     wallRegraded = MatrixPresentationRegradingExamples.tiedMatrix.regrade
-      (shiftOne : ℝ →o ℝ) shiftOne.monotone := by
+      shiftOne.toOrderEmbedding.toOrderHom shiftOne.monotone := by
   apply matrixPresentation_ext
   · funext j
     fin_cases j
@@ -193,7 +193,7 @@ private theorem wallRegraded_eq_shiftedTied :
 
 private theorem rightRegraded_eq_shiftedTied :
     rightRegraded = MatrixPresentationRegradingExamples.tiedMatrix.regrade
-      (shiftTwo : ℝ →o ℝ) shiftTwo.monotone := by
+      shiftTwo.toOrderEmbedding.toOrderHom shiftTwo.monotone := by
   apply matrixPresentation_ext
   · funext j
     fin_cases j
