@@ -103,6 +103,15 @@ private theorem quasiIsoAt_zero_map {C D : Type*} [Category* C] [Category* D] [A
   have : Mono (j.f 0) := hq.2
   exact ⟨hq.1.map_of_mono_of_preservesKernel F hq.2 inferInstance, F.map_mono _⟩
 
+private local instance intervalPushforwardAdditive (S : Set ℝ) :
+    (TopCat.Sheaf.pushforward (ModuleCat.{0} k) (toPt (TopCat.of S))).Additive :=
+  pushforward_additive k (toPt (TopCat.of S))
+
+private local instance intervalPushforwardPreservesZeroMorphisms (S : Set ℝ) :
+    (TopCat.Sheaf.pushforward (ModuleCat.{0} k) (toPt (TopCat.of S))).PreservesZeroMorphisms :=
+  letI := intervalPushforwardAdditive (k := k) S
+  Functor.preservesZeroMorphisms_of_additive _
+
 /-- On an order-connected `S ⊆ ℝ`, a complex `J` exact at `n` has exact global sections at
 `n` if `L₀ ⟶ Jᵐ ⟶ Jⁿ` is exact and germs of `L₀` lift on opens avoiding `c`. -/
 private theorem exactAt_pushforward_toPt {S : Set ℝ} (hS : S.OrdConnected) (c : ℝ)
@@ -128,18 +137,18 @@ germ-surjective on opens avoiding `c` when `n = 1`. -/
 private theorem exactAt_pushforward_of_quasiIso {S : Set ℝ} (hS : S.OrdConnected) (c : ℝ)
     {A J : CochainComplex ((TopCat.of S).Sheaf (ModuleCat.{0} k)) ℤ}
     (hA : ∀ m, m ≠ 0 → IsZero (A.X m)) [J.IsStrictlyGE 0] [∀ m, Injective (J.X m)]
-    (j : A ⟶ J) [QuasiIso j] {n : ℤ} (hn : 1 ≤ n)
+    (j : A ⟶ J) [hj : QuasiIso j] {n : ℤ} (hn : 1 ≤ n)
     (hg : n = 1 → ∀ (V : Opens (TopCat.of S)), (∀ y ∈ V, (y : ℝ) ≠ c) →
       ∀ (x : TopCat.of S) (hx : x ∈ V), Function.Surjective ((A.X 0).presheaf.germ V x hx)) :
     (((TopCat.Sheaf.pushforward (ModuleCat.{0} k)
       (toPt (TopCat.of S))).mapHomologicalComplex _).obj J).ExactAt n := by
   have hJ (m : ℤ) (hm : m ≠ 0) : J.ExactAt m :=
     (quasiIsoAt_iff_exactAt j m ((HomologicalComplex.exactAt_iff _ _).2
-      (ShortComplex.exact_of_isZero_X₂ _ (hA m hm)))).1 inferInstance
+      (ShortComplex.exact_of_isZero_X₂ _ (hA m hm)))).1 (hj.quasiIsoAt m)
   rcases eq_or_lt_of_le hn with rfl | hn2
   · have hq := (quasiIsoAt_iff' j (-1) 0 1
       ((ComplexShape.up ℤ).prev_eq' (by norm_num)) ((ComplexShape.up ℤ).next_eq' (by norm_num))).1
-      inferInstance
+      (hj.quasiIsoAt 0)
     rw [ShortComplex.quasiIso_iff_of_zeros _ ((hA (-1) (by norm_num)).eq_of_src _ _)
       ((hA 1 one_ne_zero).eq_of_tgt _ _) ((J.isZero_of_isStrictlyGE 0 (-1)).eq_of_src _ _)] at hq
     exact exactAt_pushforward_toPt hS c J (by norm_num) rfl (j.f 0)
@@ -165,6 +174,7 @@ private theorem isZero_H_aux {S : Set ℝ} (hS : S.OrdConnected) (c : ℝ)
     IsZero ((DerivedCategory.Plus.homologyFunctor _ i).obj
       ((pushforwardPlus k (toPt (TopCat.of S))).obj
         ((DerivedCategory.Plus.singleFunctor _ 0).obj G))) := by
+  letI := intervalPushforwardAdditive (k := k) S
   obtain ⟨L, _, j, hj⟩ := CochainComplex.Plus.exists_quasiIso_injective (singlePlus 0 G) 0
   have : QuasiIso j.hom := hj
   have (m : ℤ) : Injective (((InjectiveObject.ι _).mapCochainComplexPlus.obj L).obj.X m) :=
@@ -266,6 +276,35 @@ theorem isZero_H_constSh_Icc {u v : ℝ}
         ((DerivedCategory.Plus.singleFunctor _ 0).obj (constSh k (TopCat.of (Set.Icc u v)) N)))) :=
   isZero_H_constSh_ordConnected Set.ordConnected_Icc N hi
 
+private theorem quasiIso_pushforward_interval {S : Set ℝ} (hS : S.OrdConnected)
+    {A B : CochainComplex.Plus ((TopCat.of S).Sheaf (ModuleCat.{0} k))}
+    [B.obj.IsStrictlyGE 0] [∀ m, Injective (B.obj.X m)]
+    (j : A ⟶ B) (hj : CochainComplex.Plus.quasiIso _ j)
+    (hA : ∀ m, m ≠ 0 → IsZero (A.obj.X m)) (hg : GermSurjective k (A.obj.X 0)) :
+    CochainComplex.Plus.quasiIso _
+      ((TopCat.Sheaf.pushforward (ModuleCat.{0} k) (toPt (TopCat.of S))).mapCochainComplexPlus.map
+        j) := by
+  let f := toPt (TopCat.of S)
+  let F := TopCat.Sheaf.pushforward (ModuleCat.{0} k) f
+  have : F.Additive := pushforward_additive k f
+  have : PreservesLimits F :=
+    (TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) f).rightAdjoint_preservesLimits
+  have hj' : QuasiIso j.hom := hj
+  rw [CochainComplex.Plus.quasiIso_iff, quasiIso_iff]
+  intro n
+  have hFA (m : ℤ) (hm : m ≠ 0) : ((F.mapCochainComplexPlus.obj A).obj).ExactAt m :=
+    (HomologicalComplex.exactAt_iff _ _).2
+      (ShortComplex.exact_of_isZero_X₂ _ (Functor.map_isZero F (hA m hm)))
+  rcases lt_trichotomy n 0 with hn | rfl | hn
+  · rw [quasiIsoAt_iff_exactAt _ n (hFA n hn.ne)]
+    exact (HomologicalComplex.exactAt_iff _ _).2 (ShortComplex.exact_of_isZero_X₂ _
+      (Functor.map_isZero F (B.obj.isZero_of_isStrictlyGE 0 n)))
+  · have : QuasiIsoAt j.hom 0 := hj'.quasiIsoAt 0
+    exact quasiIsoAt_zero_map F j.hom (hA (-1) (by norm_num)) (hA 1 one_ne_zero)
+      (B.obj.isZero_of_isStrictlyGE 0 (-1))
+  · rw [quasiIsoAt_iff_exactAt _ n (hFA n hn.ne')]
+    exact exactAt_pushforward_of_quasiIso hS 0 hA j.hom (n := n) (by omega) (fun _ V _ => hg V)
+
 /-- **Constant coefficients, derived unit.** On a nonempty compact interval, the derived unit
 `N ⟶ R(toPt _)_* (toPt _)⁻¹ N` is an isomorphism for every sheaf `N` of `k`-modules on the
 point: `H⁰([u, v]; constSh N) = N` and `Hⁱ([u, v]; constSh N) = 0` for `i ≠ 0`. -/
@@ -276,23 +315,30 @@ theorem isIso_derivedUnit_toPt_Icc {u v : ℝ}
       ((DerivedCategory.Plus.singleFunctor _ 0).obj N)) := by
   let f := toPt (TopCat.of (Set.Icc u v))
   let F := TopCat.Sheaf.pushforward (ModuleCat.{0} k) f
+  have : F.Additive := pushforward_additive k f
   let K₀ : CochainComplex.Plus (pt.Sheaf (ModuleCat.{0} k)) := singlePlus 0 N
-  let A := (TopCat.Sheaf.pullback (ModuleCat.{0} k) f).mapCochainComplexPlus.obj K₀
+  let G := TopCat.Sheaf.pullback (ModuleCat.{0} k) f
+  have : G.Additive := pullback_additive k f
+  have : PreservesFiniteLimits G := pullback_preservesFiniteLimits k f
+  let A := G.mapCochainComplexPlus.obj K₀
   let adj := TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) f
   rw [NatTrans.isIso_app_iff_of_iso _ (singleFunctorIsoQ 0 N), derivedUnit_app_Q]
   suffices h : IsIso (DerivedCategory.Plus.Q.map ((unitCochain k f).app K₀) ≫
       F.rightDerivedFunctorPlusUnit.app A) by
     rw [← Category.assoc]
-    infer_instance
+    have : PreservesColimits G := adj.leftAdjoint_preservesColimits
+    have : IsIso G.rightDerivedFunctorPlusUnit := isIso_rightDerivedFunctorPlusUnit_of_exact G
+    have : IsIso (G.rightDerivedFunctorPlusUnit.app K₀) :=
+      NatIso.isIso_app_of_isIso G.rightDerivedFunctorPlusUnit K₀
+    exact IsIso.comp_isIso' h ((pushforwardPlus k f).map_isIso
+      (G.rightDerivedFunctorPlusUnit.app K₀))
   have : CochainComplex.IsStrictlyGE A.obj 0 := inferInstanceAs (CochainComplex.IsStrictlyGE
     (((TopCat.Sheaf.pullback (ModuleCat.{0} k) f).mapHomologicalComplex _).obj K₀.obj) 0)
   obtain ⟨L, _, j, hj⟩ := CochainComplex.Plus.exists_quasiIso_injective A 0
-  have : QuasiIso j.hom := hj
   let B := (InjectiveObject.ι _).mapCochainComplexPlus.obj L
   have : CochainComplex.IsStrictlyGE B.obj 0 := inferInstanceAs (CochainComplex.IsStrictlyGE
     (((InjectiveObject.ι _).mapHomologicalComplex _).obj L.obj) 0)
   have (m : ℤ) : Injective (B.obj.X m) := (L.obj.X m).property
-  have := adj.rightAdjoint_preservesLimits
   -- `A` is `(toPt _)⁻¹ N` in degree `0`.
   have hA (m : ℤ) (hm : m ≠ 0) : IsZero (A.obj.X m) :=
     Functor.map_isZero _ (HomologicalComplex.isZero_single_obj_X _ _ _ _ hm)
@@ -312,22 +358,10 @@ theorem isIso_derivedUnit_toPt_Icc {u v : ℝ}
       exact HomologicalComplex.Hom.isIso_of_components _
     infer_instance
   -- `f_* j : f_* f⁻¹ K₀ ⟶ f_* B` is a quasi-isomorphism.
-  have hFj : CochainComplex.Plus.quasiIso _ (F.mapCochainComplexPlus.map j) := by
-    rw [CochainComplex.Plus.quasiIso_iff, quasiIso_iff]
-    intro n
-    have hFA (m : ℤ) (hm : m ≠ 0) : ((F.mapCochainComplexPlus.obj A).obj).ExactAt m :=
-      (HomologicalComplex.exactAt_iff _ _).2
-        (ShortComplex.exact_of_isZero_X₂ _ (Functor.map_isZero F (hA m hm)))
-    rcases lt_trichotomy n 0 with hn | rfl | hn
-    · rw [quasiIsoAt_iff_exactAt _ n (hFA n hn.ne)]
-      exact (HomologicalComplex.exactAt_iff _ _).2 (ShortComplex.exact_of_isZero_X₂ _
-        (Functor.map_isZero F (B.obj.isZero_of_isStrictlyGE 0 n)))
-    · exact quasiIsoAt_zero_map F j.hom (hA (-1) (by norm_num)) (hA 1 one_ne_zero)
-        (B.obj.isZero_of_isStrictlyGE 0 (-1))
-    · rw [quasiIsoAt_iff_exactAt _ n (hFA n hn.ne')]
-      exact exactAt_pushforward_of_quasiIso Set.ordConnected_Icc 0 hA j.hom (by omega) (fun _ V _ =>
-        germSurjective_of_epi k ((TopCat.Sheaf.pullback (ModuleCat.{0} k) f).map
-          (HomologicalComplex.singleObjXSelf _ 0 N).inv) (germSurjective_constSh _ N) V)
+  have hFj : CochainComplex.Plus.quasiIso _ (F.mapCochainComplexPlus.map j) :=
+    quasiIso_pushforward_interval Set.ordConnected_Icc j hj hA
+      (germSurjective_of_epi k (G.map (HomologicalComplex.singleObjXSelf _ 0 N).inv)
+        (germSurjective_constSh _ N))
   -- The composite `K₀ ⟶ f_* f⁻¹ K₀ ⟶ f_* B` is a quasi-isomorphism.
   have hψ := (CochainComplex.Plus.quasiIso _).comp_mem _ _ hu hFj
   exact isIso_Q_map_comp_rightDerivedFunctorPlusUnit F ((unitCochain k f).app K₀) j hj hψ
