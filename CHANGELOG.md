@@ -59,6 +59,13 @@ cross-version compatibility promise.
   required and free cells, a feasible 2×2 partial product, repeated entries, and a two-sided
   slack regression.
 
+- Isolated births for directed zero constraints: `TDA.Persistence.InterleavingComplexity.Slots`
+  defines `width`, `Family`, `left`, `right` and `realBirth`, which turn a `Mask n` into two
+  families of `n` rational plane staircases with `2 + 2*n*n` births each. `forward_cost` and
+  `reverse_cost` prove that `directedFiniteUpsetCost` is `3` when `banF j i`, respectively
+  `banG i j`, holds and `1` otherwise. `SlotsExamples` checks the birth coordinates and both
+  directed costs for `n = 1` with both bits set and for a non-symmetric mask with `n = 2`.
+
 - Unit-edge subdivision with independent collars: `TDA.Simplicial.Localization.mesh` subdivides a
   `Plan` (a complex of dimension at most two with positive edge weights and a positive collar
   depth) by replacing each edge with a path of unit segments and each triangle with its own
@@ -90,6 +97,16 @@ cross-version compatibility promise.
   dimension and in total. The ring lemmas `gapRing_injective`, `collarRing_injective`,
   `rowRing_injective`, `gapRing_disjoint_collarRing` and `collarRing_disjoint_rowRing` of the
   port complex are public.
+
+- Interval components as classes of active tokens, in `TDA.Reeb.Complexity.Tokens`.
+  `support`, `Active`, `link` and `Parts` give, for each open interval, the incidence classes
+  of the vertex and arc tokens whose support lies in its envelope.
+  `support_inl_le_envelope_iff` and `support_inr_le_envelope_iff` characterize active vertex and
+  arc tokens, `link_iff` characterizes `link` by incidence, `isEmpty_parts` covers empty
+  intervals, and `mk_eq_mk_iff` equates class equality with reachability through active tokens.
+  `push` with `push_mk`, `push_id` and `push_comp` gives the inclusion maps, and `moveEq` with
+  `moveEq_mk`, `moveEq_symm_mk` and `moveEq_eq_push` identifies the classes of intervals with
+  equal envelopes.
 
 - Volume sources (#1784): `docs/math/references.md` registers, as background and from
   bibliographic metadata records only, `Obayashi18-VoR` (profile **U**),

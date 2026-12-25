@@ -2990,6 +2990,27 @@ The fixtures in `TDA.Persistence.InterleavingComplexity.CornerExamples` check ze
 zero data with a required or free cell, a feasible 2×2 partial product, repeated product
 entries, and a regression where a required-cell slack is allowed on both sides.
 
+### Isolated births for directed zero constraints
+
+Import `TDA.Persistence.InterleavingComplexity.Slots`. A `Family n s` is a family of `n`
+staircases with `s` rational births each in the plane, and `realBirth L i` reads the births of
+staircase `i` as real grades. For `M : Mask n`, the families `left M` and `right M` have
+`width n = 2 + 2*n*n` births per staircase. The birth in slot `t` is `(8 * t + offset, -(8 * t))`
+with an offset between `0` and `3`: two slots have constant offsets, and each entry of `banF` and
+of `banG` has its own slot. For all `i j : Fin n`:
+
+- `forward_cost M i j`: the `directedFiniteUpsetCost` from `realBirth (left M) i` to
+  `realBirth (right M) j` is `3` if `M.banF j i` holds and `1` otherwise;
+- `reverse_cost M i j`: the cost from `realBirth (right M) j` to `realBirth (left M) i` is `3` if
+  `M.banG i j` holds and `1` otherwise.
+
+These are directed costs between single staircases. The families may repeat a grade across
+staircases, and both are empty in the staircase index when `n = 0`.
+
+The fixtures in `TDA.Persistence.InterleavingComplexity.SlotsExamples` check every birth
+coordinate and both directed costs for `n = 1` with both bits set and for `n = 2` with only
+`banF 1 0` and `banG 1 0` set, and the case `n = 0`.
+
 ### Finite presentations of categorical colimits
 
 `GradedFree.FinitelyPresented` remains the existence of a finite graded-free
@@ -6575,6 +6596,36 @@ edges in upper-triangle order. `mem_plainEdges` equates membership of `(i, j)` w
 and the adjacency bit being true at `nodeEquiv L i` and `nodeEquiv L j`.
 `plainEdges_nodup` proves edge pairs occur once. `nodes_length_le` bounds the node count
 by `(2*n+3)` times the token count, including when the input has no tokens.
+
+### Interval components as classes of active tokens
+
+Import `TDA.Reeb.Complexity.Tokens`. For `S : CriticalValues n` and `L : Layers n`,
+`support S L` sends a vertex token at level `i` to the open star `S.J i` and an arc token in
+gap `e` to the open gap `S.K e`. For an open interval `I`, `Active S L I` is the subtype of
+tokens whose support lies in `S.envelope I`, `link` is incidence of active tokens, and
+`Parts S L I` is the quotient of `Active S L I` by `link`.
+`support_inl_le_envelope_iff` shows that a vertex token at level `i` is active exactly when
+`S.value i ∈ I`, and `support_inr_le_envelope_iff` shows that an arc token in gap `e` is active
+exactly when some `t ∈ I` lies in `S.K e`. `isEmpty_parts` shows that an empty interval has no
+classes. `link_iff` characterizes `link` by `incident`, `link_symm` states symmetry, and
+`mk_eq_mk_iff` identifies equality of the classes of two active tokens with
+`Relation.ReflTransGen link` between them.
+
+For `h : I ≤ J`, `push S L h : Parts S L I → Parts S L J` sends the class of a token to the
+class of the same token (`push_mk`); `push_id` and `push_comp` give the identity and
+composition laws. For `hE : S.envelope I = S.envelope J`, `moveEq S L hE` is an equivalence
+`Parts S L I ≃ Parts S L J` that keeps the token of a representative (`moveEq_mk`,
+`moveEq_symm_mk`), and `moveEq_eq_push` shows that it agrees with `push S L h` for every
+`h : I ≤ J`.
+
+The fixtures in `TDA.Reeb.Complexity.TokensExamples` use heights `0, 2` with one vertex at
+each level and two parallel arcs between them. The windows `(0, 2) ⊆ (-1, 2) ⊆ (-1, 3)` have
+`2`, `1` and `1` classes, both classes of `(0, 2)` are pushed to one class of `(-1, 2)`, and
+the direct push into `(-1, 3)` agrees with the composite push. The tails `(-∞, 0)` and
+`(2, ∞)` and the empty interval have no classes. The subinterval `(1/2, 3/2)` of the gap has
+two classes through `moveEq`, which agrees with `push`. With the single height `0`, layers
+with no token have no class on `ℝ`, and one isolated vertex gives one class on an open
+interval containing `0` and none otherwise.
 
 ### Finite merge trees as set-valued functors
 
