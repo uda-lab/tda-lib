@@ -234,6 +234,7 @@ private lemma directImageComparison_self {a : ℝ} (ha : 0 ≤ a) (f : X ⟶ rea
     (F : Plus (X.Sheaf (ModuleCat k))) :
     directImageComparison k f f (fun x => (dist_self (f x)).le.trans ha) F =
       (aug k ha).app ((R f).obj F) := by
+  letI := isIso_derivedUnit k (q 0)
   let M := (R f).obj F
   let s := directImageGraph f f (fun x => (dist_self (f x)).le)
   let d : T k 0 ⟶ P f ⋙ R f := corrRestr k s (p 0) (q 0)
