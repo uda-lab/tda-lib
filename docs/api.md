@@ -788,13 +788,16 @@ counted stream with `emit`, the retained count with `s.cols.length`, and the par
 the stream;
 `run_wire_length` gives `15 * s.r + 114 * mass s.ports + 61 * s.cols.length + 19`.
 `run_work_exact` gives the charge
-`233 * s.r + 2454 * s.cols.length + 2794 * mass s.ports + 279`, including the envelope passes,
-serialization temporary writes/length/append traversals, and the one subtraction in
-`decodeRank`; `run_work_bound` bounds it by `4096 * scale s`, where
+`374 * s.r + 2979 * s.cols.length + 3749 * mass s.ports + 467`, including recursive
+counter additions, both stream assembly appends, stream and wire length passes, serialization
+temporary writes, length successors, append branches and output writes, and the one subtraction
+in `decodeRank`; `run_work_bound` bounds it by `4096 * scale s`, where
 `scale s = 2 + s.cols.length + mass s.ports + s.r`. The returned `wordBound` is computed from
-the retained column and occurrence counts as `4096 * scale s - 1`; `run_word_bound` proves its
-linear bound, and the evaluator's intermediate invariant bounds helper indices, emitted IDs,
-wire positions, and counter prefixes. `linear_work` packages the operation bound with its
+the retained column and occurrence counts as `4096 * (2 + r + c + N) - 1`, using the equivalent
+construction `4096 * (1 + r + c + N) + 4095` so the multiplication intermediate also fits in
+the envelope. `run_word_bound` proves its linear bound, and the evaluator's intermediate
+invariant bounds helper indices, emitted IDs, wire positions, scaled lengths and counter
+prefixes. `linear_work` packages the operation bound with its
 explicit constant. `decodeRank` subtracts the ordinary F₂ `beta2` answer from the retained
 column count. `oracle_decode` proves that this answer recovers `mat s.ports`'s rank. In
 `run_correctness`, the face-set, parser and work facts are unconditional; when the single oracle

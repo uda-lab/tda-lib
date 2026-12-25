@@ -261,7 +261,7 @@ example (c : ℕ) : (run (emptyColumns c)).1.length = 20 * c + 7 := by
   rw [run_fst, emit_length]
   simp [emptyColumns, mass, Sparse.ports]
 
-example (c : ℕ) : (run (emptyColumns c)).2 = 2454 * c + 279 := by
+example (c : ℕ) : (run (emptyColumns c)).2 = 2979 * c + 467 := by
   rw [run_work_exact]
   simp [emptyColumns, mass, Sparse.ports]
 
@@ -344,7 +344,7 @@ example (k : ℕ) : (run (repeatedColumn k)).1.length = 35 * k + 33 := by
   simp [repeatedColumn]
   omega
 
-example (k : ℕ) : (run (repeatedColumn k)).2 = 2794 * k + 2966 := by
+example (k : ℕ) : (run (repeatedColumn k)).2 = 3749 * k + 3820 := by
   rw [run_work_exact, repeatedColumn_mass]
   simp [repeatedColumn]
   omega
