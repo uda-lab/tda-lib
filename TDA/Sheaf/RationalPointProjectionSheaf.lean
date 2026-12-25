@@ -77,11 +77,11 @@ private theorem unitHeight_gap (v : Pt) (A B : PointCloud) (hv : v ≠ 0)
   rfl
 
 variable (k : Type) [Field k]
-  [HasDerivedCategory (realLine.Sheaf (ModuleCat k))]
-  [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat k))]
-  [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat k) realLine)]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (D a))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (Z a b))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of (Set.Icc u v)))]
 
 private theorem exists_equiv_of_skyscraper_cost_lt_top {I J : Type}
     (x : I → ℝ) (y : J → ℝ) (M : GradedMatching I J)
@@ -188,10 +188,10 @@ private theorem pointGrid_strictMono (a : ℝ) : StrictMono (pointGrid a) :=
 
 private def pointBar : GradedInterval 1 := ⟨⟨1, 2, by decide, by decide⟩, 0⟩
 
-omit [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat k))]
-  [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat k))] in
+omit [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (D a))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (Z a b))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of (Set.Icc u v)))] in
 private def pointBarIso (a : ℝ) :
     pointBar.obj k (pointGrid_strictMono a) ≅ skyscraper k a :=
   (Plus.singleFunctor _ 0).mapIso
