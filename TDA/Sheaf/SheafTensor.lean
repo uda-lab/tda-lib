@@ -226,6 +226,7 @@ instance externalTensorLeft_additive (E : X.Sheaf Mod) :
     let P := TopCat.of (X × Y)
     let L := TopCat.Sheaf.pullback Mod (TopCat.prodFst : P ⟶ X)
     let R := TopCat.Sheaf.pullback Mod (TopCat.prodSnd : P ⟶ Y)
+    have : R.Additive := pullback_additive k (TopCat.prodSnd : P ⟶ Y)
     let I := (L.map (𝟙 E)).hom
     let S : ((Opens P)ᵒᵖ ⥤ Mod) ⥤ P.Sheaf Mod :=
       presheafToSheaf (Opens.grothendieckTopology P) Mod
@@ -278,8 +279,15 @@ theorem externalTensorLeft_exact (E : X.Sheaf Mod) :
   apply (TopCat.Sheaf.exact_iff_stalkFunctor_map_exact _).2
   rintro ⟨x, y⟩
   let L := externalTensorLeft k Y E
+  have : L.Additive := externalTensorLeft_additive k E
   let A := TopCat.Sheaf.forget Mod (TopCat.of (X × Y)) ⋙
     TopCat.Presheaf.stalkFunctor Mod (X := TopCat.of (X × Y)) (x, y)
+  classical
+  let adj := stalkSkyscraperSheafAdjunction (C := Mod) (X := TopCat.of (X × Y)) (x, y)
+  let sky := skyscraperSheafFunctor (C := Mod) (X := TopCat.of (X × Y)) (x, y)
+  have : PreservesLimits sky := adj.rightAdjoint_preservesLimits
+  have : sky.Additive := Functor.additive_of_preserves_binary_products sky
+  have : A.Additive := adj.left_adjoint_additive
   let B := TopCat.Sheaf.forget Mod Y ⋙ TopCat.Presheaf.stalkFunctor Mod y
   let T := tensorLeft (E.presheaf.stalk x)
   have h : (S.map (B ⋙ T)).Exact := hS.map (B ⋙ T)

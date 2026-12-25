@@ -187,9 +187,12 @@ sheaf functor is an equivalence. -/
 instance Q_preservesLimits : PreservesLimits (S.Q C) := by
   have : PreservesLimits (TopCat.Presheaf.pushforward C S.ι) :=
     inferInstanceAs (PreservesLimits ((Functor.whiskeringLeft _ _ C).obj (Opens.map S.ι).op))
+  have : PreservesLimits (TopCat.Sheaf.forget C (Alexandrov.upperSpace P)) :=
+    inferInstanceAs (PreservesLimits
+      (sheafToPresheaf (Opens.grothendieckTopology (Alexandrov.upperSpace P)) C))
   have : PreservesLimits (TopCat.Sheaf.pushforward C S.ι ⋙ TopCat.Sheaf.forget C X) :=
-    inferInstanceAs
-      (PreservesLimits (TopCat.Sheaf.forget C _ ⋙ TopCat.Presheaf.pushforward C S.ι))
+    comp_preservesLimits (TopCat.Sheaf.forget C (Alexandrov.upperSpace P))
+      (TopCat.Presheaf.pushforward C S.ι)
   have : PreservesLimits (TopCat.Sheaf.pushforward C S.ι) :=
     preservesLimits_of_reflects_of_preserves _ (TopCat.Sheaf.forget C X)
   unfold StrictBasis.Q
