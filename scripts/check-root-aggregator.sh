@@ -101,7 +101,8 @@ while IFS=$'\t' read -r lib f root_module; do
       check_aggregator "$lib" "$area_root/$(basename "$area").lean" area
       area_modules+=("$root_module.$(basename "$area")")
     done < <(find "$area_root" -mindepth 1 -maxdepth 1 -type d -print0 | sort -z)
-    check_area_imports "$area_root" "${area_modules[@]}"
+    # bash 3.2 treats the expansion of an empty array as unbound under `set -u`.
+    check_area_imports "$area_root" ${area_modules[@]+"${area_modules[@]}"}
   fi
 done <<< "$roots"
 exit "$status"
