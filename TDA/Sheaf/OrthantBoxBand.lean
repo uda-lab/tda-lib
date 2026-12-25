@@ -81,7 +81,7 @@ private instance : IsIso (corner 0) := by
 
 /-- The derived sheaf of the open birth, concentrated in degree zero. -/
 abbrev derivedOpenBirth (a : Plane) :=
-  (DerivedCategory.Plus.singleFunctor ((space Plane).Sheaf (ModuleCat.{0} k)) 0).obj
+  (DerivedCategory.Plus.singleFunctor (TopologicalSheaf (ModuleCat.{0} k) (space Plane)) 0).obj
     (openBirth k a)
 
 /-- Restrict the actual box correspondence to its lower-corner section on the open birth. -/

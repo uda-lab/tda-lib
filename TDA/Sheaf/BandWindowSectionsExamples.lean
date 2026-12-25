@@ -18,13 +18,13 @@ open TDA.Sheaf.BandThickeningExamples
 
 attribute [local instance] HasDerivedCategory.standard Classical.propDecidable
 
-private abbrev pointValue : pt.Sheaf (ModuleCat ℚ) :=
+private abbrev pointValue : TopologicalSheaf (ModuleCat ℚ) pt :=
   _root_.skyscraperSheaf (X := pt) PUnit.unit (ModuleCat.of ℚ ℚ)
 
-private abbrev sky : realLine.Sheaf (ModuleCat ℚ) :=
+private abbrev sky : TopologicalSheaf (ModuleCat ℚ) realLine :=
   _root_.skyscraperSheaf (X := realLine) (3 / 2 : ℝ) (ModuleCat.of ℚ ℚ)
 
-local notation "Single" => Plus.singleFunctor (realLine.Sheaf (ModuleCat ℚ)) 0
+local notation "Single" => Plus.singleFunctor (TopologicalSheaf (ModuleCat ℚ) realLine) 0
 private abbrev thickWindow : Opens realLine := bandOpen 1 (ioo 0 1)
 local notation "H₀" => Plus.homologyFunctor (ModuleCat ℚ) 0
 

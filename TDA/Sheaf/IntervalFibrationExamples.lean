@@ -45,7 +45,7 @@ open TDA.Sheaf.BandStalksExamples (not_isZero_kpt)
 attribute [local instance] HasDerivedCategory.standard
 
 /-- The constant sheaf on `X` with value `kpt`, in `D⁺(Sh X)`. -/
-abbrev constOn (X : TopCat.{0}) : DerivedCategory.Plus (X.Sheaf (ModuleCat.{0} ℚ)) :=
+abbrev constOn (X : TopCat.{0}) : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} ℚ) X) :=
   (pullbackPlus ℚ (toPt X)).obj ((DerivedCategory.Plus.singleFunctor _ 0).obj kpt)
 
 section general
@@ -152,7 +152,7 @@ theorem not_isZero_H0_stalk_wedge_zero :
   not_isZero_H0_stalk_const intervalFibration_wπ 0 le_rfl
 
 /-- At every point, `H²` of the stalk of `R(wπ)_*` of a sheaf placed in degree `0` vanishes. -/
-theorem isZero_H2_stalk_wedge (y : ℝ) (G : W.Sheaf (ModuleCat.{0} ℚ)) :
+theorem isZero_H2_stalk_wedge (y : ℝ) (G : TopologicalSheaf (ModuleCat.{0} ℚ) W) :
     IsZero ((DerivedCategory.Plus.homologyFunctor _ 2).obj
       ((pullbackPlus ℚ (ptOf y)).obj ((pushforwardPlus ℚ wπ).obj
         ((DerivedCategory.Plus.singleFunctor _ 0).obj G)))) :=

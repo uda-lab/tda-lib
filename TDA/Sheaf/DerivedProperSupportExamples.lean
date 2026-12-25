@@ -20,7 +20,7 @@ namespace TDA.Sheaf.DerivedProperSupportExamples
 
 attribute [local instance] HasDerivedCategory.standard Classical.propDecidable
 
-private abbrev C := realLine.Sheaf (ModuleCat.{0} ℚ)
+private abbrev C := TopologicalSheaf (ModuleCat.{0} ℚ) realLine
 private abbrev i : pt ⟶ realLine := ptOf (0 : ℝ)
 private abbrev f : realLine ⟶ pt := toPt realLine
 private abbrev F : C := skyscraperSheaf (0 : realLine) (ModuleCat.of ℚ ℚ)
@@ -36,7 +36,7 @@ example :
   apply isIso_pushforwardWithProperSupportPlusToPushforward_of_closedSupport ℚ i hi f
     ((i ≫ f).hom.continuous.isProperMap) K
   intro n x hx
-  let stalk := TopCat.Sheaf.forget (ModuleCat.{0} ℚ) realLine ⋙
+  let stalk := TopologicalSheaf.forget (ModuleCat.{0} ℚ) realLine ⋙
     TopCat.Presheaf.stalkFunctor (ModuleCat.{0} ℚ) x
   let sky := skyscraperSheafFunctor (X := realLine) (C := ModuleCat.{0} ℚ) x
   let adj := stalkSkyscraperSheafAdjunction (X := realLine) (C := ModuleCat.{0} ℚ) x
