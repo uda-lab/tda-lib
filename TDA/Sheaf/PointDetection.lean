@@ -92,6 +92,10 @@ theorem isIso_iff_forall_isIso_pullbackPlus_pt {X : TopCat.{0}}
   refine ⟨fun _ x => inferInstance, fun h => ?_⟩
   rw [isIso_iff_isIso_stalk_homology]
   intro i x
+  have := pullback_additive k (ptOf x)
+  have := pullback_preservesFiniteLimits k (ptOf x)
+  have : PreservesColimits (TopCat.Sheaf.pullback (ModuleCat.{0} k) (ptOf x)) :=
+    (TopCat.Sheaf.pullbackPushforwardAdjunction _ (ptOf x)).leftAdjoint_preservesColimits
   have h₁ : IsIso ((DerivedCategory.Plus.homologyFunctor _ i).map
       ((pullbackPlus k (ptOf x)).map φ)) := inferInstance
   have h₂ : IsIso ((TopCat.Sheaf.pullback (ModuleCat.{0} k) (ptOf x)).map

@@ -114,7 +114,10 @@ private theorem PartialLift.exists_ub (c : Set (PartialLift S U s))
     S.X₃.presheaf.map (homOfLE (le_iSup Uf a)).op (S.X₃.presheaf.map (homOfLE hle).op s)
   rw [← sheafHom_naturality_apply, presheaf_map_map_apply]
   change S.g.hom.app _ (S.X₂.presheaf.map (Opens.leSupr Uf a).op t) = _
-  rw [ht a, a.1.ht]
+  calc
+    _ = S.g.hom.app (op (Uf a)) a.1.t :=
+      congrArg (fun t => S.g.hom.app (op (Uf a)) t) (ht a)
+    _ = _ := a.1.ht
 
 end epi
 
@@ -304,6 +307,10 @@ theorem isIso_rightDerivedFunctorPlusUnit_app_of_isFlasque
   have := preservesFiniteLimits_pushforward (k := k) f
   isIso_rightDerivedFunctorPlusUnit_app_of_acyclicClass (acyclicClass_isFlasque f) K
     (fun _ => inferInstance)
+
+private local instance pushforwardToPtAdditive :
+    (TopCat.Sheaf.pushforward (ModuleCat.{0} k) (toPt X)).Additive :=
+  pushforward_additive k (toPt X)
 
 /-- **Flasque complexes compute derived global sections**: the case `f = toPt X` of
 `isIso_rightDerivedFunctorPlusUnit_app_of_isFlasque`. -/
