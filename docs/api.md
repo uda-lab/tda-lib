@@ -1744,7 +1744,10 @@ counted modulo two by `Patch.mat`. The construction is independent and makes no
 paper-equivalence claim. `TDA.Simplicial.Localization.WeightedExamples` checks the
 thresholds `2`, `3` and `4` for zero, one and repeated incidence, the zero-cost
 one-incidence case, an empty column, the zero-dimensional residual, and the pad-only
-filling cost `3`.
+filling cost `3`. The corresponding fixture theorems are `noColumns_thresholds`,
+`oneIncidence_thresholds`, `repeatedIncidence_thresholds`, `emptyColumn_thresholds`,
+`zeroDimension_residual` and `zeroDimension_pad_filling_cost` in
+`TDA.Simplicial.InternalWeightedLocalizationFixtures`.
 
 ### Finite graph complexes and edge-weight filtrations
 
