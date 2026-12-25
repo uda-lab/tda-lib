@@ -180,4 +180,131 @@ private noncomputable def point1_after_one :
     (point1.layers.data.toCosheaf grid0.real).obj (iio 1) ≃ Fin 1 :=
   (ray grid0 point1 1).trans (finCongr (congrArg (width point1) stage0_after))
 
+private def grid024 : Grid 2 where
+  q i := (2 * i.val : ℚ)
+  increasing a b hab := by
+    have h : (a.val : ℚ) < b.val := Nat.cast_lt.mpr hab
+    nlinarith
+
+private def fork_then_root : Merge 2 where
+  size i := if i.val = 0 then 1 else if i.val = 1 then 2 else 1
+  step := Fin.cases (motive := fun e : Fin 2 =>
+    Fin (if e.castSucc.val = 0 then 1 else if e.castSucc.val = 1 then 2 else 1) →
+      Fin (if e.succ.val = 0 then 1 else if e.succ.val = 1 then 2 else 1))
+    (fun _ => 0) (fun _ => 0)
+  root := by rfl
+
+private theorem grid024_stage_two : stage grid024 .strict 2 = (1 : Fin 4) := by
+  have hf :
+      (Finset.univ.filter fun j : Fin 3 => (grid024.q j : ℝ) < 2) = {0} := by
+    ext j
+    fin_cases j <;> norm_num [grid024]
+  apply Fin.ext
+  rw [stage_strict_val, hf, Finset.card_singleton]
+  rfl
+
+private theorem grid024_stage_four : stage grid024 .strict 4 = (2 : Fin 4) := by
+  have hf :
+      (Finset.univ.filter fun j : Fin 3 => (grid024.q j : ℝ) < 4) = {0, 1} := by
+    ext j
+    fin_cases j <;> norm_num [grid024]
+  apply Fin.ext
+  rw [stage_strict_val, hf]
+  norm_num
+
+private theorem fork_then_root_width_one : width fork_then_root (1 : Fin 4) = 1 := by
+  rfl
+
+private theorem fork_then_root_width_two : width fork_then_root (2 : Fin 4) = 2 := by
+  rfl
+
+private noncomputable def grid024_before_labels :
+    (fork_then_root.layers.data.toCosheaf grid024.real).obj (iio 2) ≃ Fin 1 :=
+  (ray grid024 fork_then_root 2).trans
+    (finCongr ((congrArg (width fork_then_root) grid024_stage_two).trans
+      fork_then_root_width_one))
+
+private noncomputable def grid024_after_labels :
+    (fork_then_root.layers.data.toCosheaf grid024.real).obj (iio 4) ≃ Fin 2 :=
+  (ray grid024 fork_then_root 4).trans
+    (finCongr ((congrArg (width fork_then_root) grid024_stage_four).trans
+      fork_then_root_width_two))
+
+/-- Across the first merge step, the sole lower class maps to label zero. -/
+private theorem grid024_map_to_zero
+    (x : (fork_then_root.layers.data.toCosheaf grid024.real).obj (iio 2)) :
+    grid024_after_labels ((fork_then_root.layers.data.toCosheaf grid024.real).map
+      (homOfLE (show iio 2 ≤ iio 4 from fun _ hx =>
+        mem_iio.2 ((mem_iio.1 hx).trans_le (by norm_num)))) x) = 0 := by
+  let t0 : (tree grid024 fork_then_root .strict).obj 2 := by
+    change Fin (width fork_then_root (stage grid024 .strict 2))
+    exact (finCongr ((congrArg (width fork_then_root) grid024_stage_two).trans
+      fork_then_root_width_one)).symm 0
+  have htree : Subsingleton ((tree grid024 fork_then_root .strict).obj 2) := by
+    rw [tree_obj, grid024_stage_two, fork_then_root_width_one]
+    infer_instance
+  have hsource : Subsingleton
+      ((fork_then_root.layers.data.toCosheaf grid024.real).obj (iio 2)) :=
+    ⟨fun a b => (ray grid024 fork_then_root 2).injective (htree.elim _ _)⟩
+  have hx : x = grid024_before_labels.symm 0 := hsource.elim _ _
+  subst x
+  have hx0 : grid024_before_labels.symm 0 = (ray grid024 fork_then_root 2).symm t0 := by
+    rfl
+  rw [hx0]
+  change Fin.cast ((congrArg (width fork_then_root) grid024_stage_four).trans
+      fork_then_root_width_two)
+      (ray grid024 fork_then_root 4
+        ((fork_then_root.layers.data.toCosheaf grid024.real).map
+          (homOfLE (show iio 2 ≤ iio 4 from fun _ hx =>
+            mem_iio.2 ((mem_iio.1 hx).trans_le (by norm_num))))
+          ((ray grid024 fork_then_root 2).symm t0))) = 0
+  rw [ray_natural grid024 fork_then_root (show (2 : ℝ) ≤ 4 by norm_num)]
+  simp only [Equiv.apply_symm_apply]
+  have hmap := tree_map_cast grid024 fork_then_root .strict
+    (show (2 : ℝ) ≤ 4 by norm_num) grid024_stage_two grid024_stage_four
+    (by norm_num : (1 : Fin 4) ≤ 2) t0
+  have hsource_zero :
+      Fin.cast (congrArg (width fork_then_root) grid024_stage_two) t0 =
+        Fin.cast fork_then_root_width_one.symm (0 : Fin 1) := by
+    apply Fin.ext
+    rfl
+  calc
+    Fin.cast ((congrArg (width fork_then_root) grid024_stage_four).trans
+        fork_then_root_width_two)
+        ((tree grid024 fork_then_root .strict).map
+          (homOfLE (show (2 : ℝ) ≤ 4 by norm_num)) t0) =
+      Fin.cast fork_then_root_width_two
+        (Fin.cast (congrArg (width fork_then_root) grid024_stage_four)
+          ((tree grid024 fork_then_root .strict).map
+            (homOfLE (show (2 : ℝ) ≤ 4 by norm_num)) t0)) := by
+          apply Fin.ext
+          rfl
+    _ = Fin.cast fork_then_root_width_two
+        (advance fork_then_root (by norm_num : (1 : Fin 4) ≤ 2)
+          (Fin.cast (congrArg (width fork_then_root) grid024_stage_two) t0)) :=
+          congrArg (Fin.cast fork_then_root_width_two) hmap
+    _ = 0 := by
+          rw [hsource_zero]
+          change Fin.cast fork_then_root_width_two
+            (advance fork_then_root (Fin.castSucc_le_succ (1 : Fin 3))
+              (Fin.cast fork_then_root_width_one.symm (0 : Fin 1))) = 0
+          rw [advance_hop fork_then_root (1 : Fin 3)]
+          change Fin.cast fork_then_root_width_two
+            (hop fork_then_root (Fin.succ (0 : Fin 2))
+              (Fin.cast fork_then_root_width_one.symm (0 : Fin 1))) = 0
+          rw [hop_succ]
+          apply Fin.ext
+          rfl
+
+/-- The label-one class at height four is not in the image of the map from height two. -/
+private theorem grid024_map_not_surjective :
+    ¬ Function.Surjective ((fork_then_root.layers.data.toCosheaf grid024.real).map
+      (homOfLE (show iio 2 ≤ iio 4 from fun _ hx =>
+        mem_iio.2 ((mem_iio.1 hx).trans_le (by norm_num))))) := by
+  intro hsurj
+  obtain ⟨x, hx⟩ := hsurj (grid024_after_labels.symm 1)
+  have hlabels := congrArg grid024_after_labels hx
+  rw [grid024_map_to_zero] at hlabels
+  simp at hlabels
+
 end TDA.Reeb.Complexity.Examples
