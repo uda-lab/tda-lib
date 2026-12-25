@@ -371,6 +371,23 @@ cross-version compatibility promise.
   `TDA.Persistence.Morse.Optimal.ForwardExamples.triangle_two_vertex_cover_case` exercise the
   empty graph, isolated vertex, both endpoint choices, a nonminimum K₂ cover and the triangle.
 
+- Exact pair thresholds and transfer optimality in `TDA.Persistence.Morse.Optimal.Threshold`.
+  `cover_iff_reaches` equates a cover of size at most `k` with reaching `capacity G - k` for every
+  natural budget, `exists_optimal_matching` proves global maximum attainment, and
+  `optimal_pair_count` returns a minimum cover with the exact pair-count equality. The fixtures
+  in `ThresholdExamples` check the four-pair empty graph, capacities `4`, `253`, and `658`, the
+  zero-budget cases, the K₂ optimum `capacity - 1`, the triangle optimum `capacity - 2`, and
+  capacity and above-capacity budgets. The pinned fixtures are
+  `TDA.Persistence.Morse.Optimal.ThresholdExamples.accepted_graph_capacities`,
+  `TDA.Persistence.Morse.Optimal.ThresholdExamples.empty_graph_optimal_pair_count`,
+  `TDA.Persistence.Morse.Optimal.ThresholdExamples.empty_graph_threshold_zero`,
+  `TDA.Persistence.Morse.Optimal.ThresholdExamples.single_edge_threshold_zero`,
+  `TDA.Persistence.Morse.Optimal.ThresholdExamples.single_edge_threshold_one`,
+  `TDA.Persistence.Morse.Optimal.ThresholdExamples.triangle_threshold_zero`,
+  `TDA.Persistence.Morse.Optimal.ThresholdExamples.triangle_threshold_one`,
+  `TDA.Persistence.Morse.Optimal.ThresholdExamples.triangle_threshold_two` and
+  `TDA.Persistence.Morse.Optimal.ThresholdExamples.named_graph_capacity_boundaries`.
+
 - Interval components as classes of active tokens, in `TDA.Reeb.Complexity.Tokens`.
   `support`, `Active`, `link` and `Parts` give, for each open interval, the incidence classes
   of the vertex and arc tokens whose support lies in its envelope.
