@@ -654,3 +654,4 @@ import TDA.Persistence.UniverseDescentBarcode
 import TDA.Persistence.UniverseDescentStability
 import TDA.Persistence.InterleavingComplexity.Completion
 import TDA.Persistence.InterleavingComplexity.Corner
+import TDA.Persistence.InterleavingComplexity.Slots

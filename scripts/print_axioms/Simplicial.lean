@@ -924,3 +924,22 @@ import TDA
 #print axioms TDA.Simplicial.InternalSubdivisionFixtures.deep_edges
 #print axioms TDA.Simplicial.InternalSubdivisionFixtures.deep_triangles
 #print axioms TDA.Simplicial.InternalSubdivisionFixtures.deep_intermediate
+
+-- Edge and triangle labels of the port complex and its face counts by dimension.
+#print axioms TDA.Simplicial.Patch.edge_injective
+#print axioms TDA.Simplicial.Patch.tri_injective
+#print axioms TDA.Simplicial.Patch.edgeEquiv_val
+#print axioms TDA.Simplicial.Patch.triEquiv_val
+#print axioms TDA.Simplicial.Patch.card_face_zero
+#print axioms TDA.Simplicial.Patch.card_face_one
+#print axioms TDA.Simplicial.Patch.card_face_two
+#print axioms TDA.Simplicial.Patch.faces_card
+#print axioms TDA.Simplicial.Patch.edge_card
+#print axioms TDA.Simplicial.Patch.edge_mem
+
+-- Vertex rings of the port complex.
+#print axioms TDA.Simplicial.Patch.gapRing_injective
+#print axioms TDA.Simplicial.Patch.collarRing_injective
+#print axioms TDA.Simplicial.Patch.rowRing_injective
+#print axioms TDA.Simplicial.Patch.gapRing_disjoint_collarRing
+#print axioms TDA.Simplicial.Patch.collarRing_disjoint_rowRing

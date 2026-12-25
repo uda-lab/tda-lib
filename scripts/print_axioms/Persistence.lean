@@ -10889,6 +10889,8 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.Reduction.IsColumnReduction.columnPivot_eq
 #print axioms TDA.Persistence.Reduction.IsColumnReduction.pivotPairs_eq
 
+#print axioms TDA.Persistence.InterleavingComplexity.forward_cost
+#print axioms TDA.Persistence.InterleavingComplexity.reverse_cost
 #print axioms TDA.Persistence.OccurrenceMatching.exists_partner_of_isolated
 #print axioms TDA.Persistence.exists_partner_of_bottleneck_le
 #print axioms TDA.Persistence.existsUnique_partner_of_bottleneck_le
