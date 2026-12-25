@@ -62,6 +62,7 @@ import TDA.Simplicial.Patch.Ports
 import TDA.Simplicial.Patch.Complex
 import TDA.Simplicial.Patch.Index
 import TDA.Simplicial.Patch.Incidence
+import TDA.Simplicial.Patch.Boundary
 import TDA.Simplicial.Localization.Basic
 import TDA.Simplicial.Localization.Subdivision
 import TDA.Simplicial.Localization.Lift

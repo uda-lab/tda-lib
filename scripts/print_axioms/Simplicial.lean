@@ -1004,3 +1004,13 @@ import TDA
 #print axioms TDA.Simplicial.InternalLiftFixtures.unused_vertex
 #print axioms TDA.Simplicial.Localization.round_cost
 #print axioms TDA.Simplicial.Localization.collar_iff
+
+-- Binary boundary coordinates on patch labels.
+#print axioms TDA.Simplicial.Patch.incidentDecidable
+#print axioms TDA.Simplicial.Patch.fillLinear_apply
+#print axioms TDA.Simplicial.Patch.fill_injective
+#print axioms TDA.Simplicial.Patch.loop_injective
+#print axioms TDA.Simplicial.Patch.boundaryMatrix_entry_eq_incident
+#print axioms TDA.Simplicial.Patch.boundaryMatrix_mulVec_eq_delta
+#print axioms TDA.Simplicial.Patch.boundary_fill
+#print axioms TDA.Simplicial.Patch.supported_iff
