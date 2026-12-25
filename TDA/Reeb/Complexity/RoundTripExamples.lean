@@ -67,6 +67,215 @@ private def pairToSingleton :
   left_comm i _ := Fin.elim0 i
   right_comm i _ := Fin.elim0 i
 
+private theorem zeroRadius_eps : eps zeroRadius = 0 := by
+  apply NNReal.eq
+  change ((0 : ℚ) : ℝ) = 0
+  norm_num [eps, zeroRadius]
+
+private theorem oneLevelAdequate :
+    Adequate Examples.oneLevelGrid.real Examples.oneLevelGrid.real (eps zeroRadius) := by
+  constructor
+  · exact Set.Subset.rfl
+  · rw [zeroRadius_eps, Examples.oneLevelGrid.real.range_shifted_zero]
+
+private theorem singleton_active_zero {I : OpenInterval}
+    (x : Active Examples.oneLevelGrid.real singletonLayers I) :
+    Examples.oneLevelGrid.real.J 0 ≤ Examples.oneLevelGrid.real.envelope I := by
+  rcases x with ⟨tok, hx⟩
+  cases tok with
+  | inl v =>
+    rcases v with ⟨i, z⟩
+    have hi : i = 0 := Fin.ext (by omega)
+    subst i
+    change Examples.oneLevelGrid.real.J 0 ≤ _ at hx
+    exact hx
+  | inr e => exact Fin.elim0 e.1
+
+private theorem pair_active_zero {I : OpenInterval}
+    (x : Active Examples.oneLevelGrid.real pairLayers I) :
+    Examples.oneLevelGrid.real.J 0 ≤ Examples.oneLevelGrid.real.envelope I := by
+  rcases x with ⟨tok, hx⟩
+  cases tok with
+  | inl v =>
+    rcases v with ⟨i, z⟩
+    have hi : i = 0 := Fin.ext (by omega)
+    subst i
+    change Examples.oneLevelGrid.real.J 0 ≤ _ at hx
+    exact hx
+  | inr e => exact Fin.elim0 e.1
+
+private def singletonToPairSelect (c : Cell 0)
+    (x : Active Examples.oneLevelGrid.real singletonLayers
+      (view Examples.oneLevelGrid.real c)) :
+    Active Examples.oneLevelGrid.real pairLayers
+      (thicken (eps zeroRadius) (view Examples.oneLevelGrid.real c)) :=
+  ⟨.inl ⟨(0 : Fin 1), (0 : Fin 2)⟩,
+    (singleton_active_zero x).trans
+      (Examples.oneLevelGrid.real.envelope_mono
+        (le_thicken (eps zeroRadius) (view Examples.oneLevelGrid.real c)))⟩
+
+private def pairToSingletonSelect (c : Cell 0)
+    (x : Active Examples.oneLevelGrid.real pairLayers
+      (view Examples.oneLevelGrid.real c)) :
+    Active Examples.oneLevelGrid.real singletonLayers
+      (thicken (eps zeroRadius) (view Examples.oneLevelGrid.real c)) :=
+  ⟨.inl ⟨(0 : Fin 1), (0 : Fin 1)⟩,
+    (pair_active_zero x).trans
+      (Examples.oneLevelGrid.real.envelope_mono
+        (le_thicken (eps zeroRadius) (view Examples.oneLevelGrid.real c)))⟩
+
+private noncomputable def singletonToPairRun (c : Cell 0)
+    (x : Parts Examples.oneLevelGrid.real singletonLayers
+      (view Examples.oneLevelGrid.real c)) :
+    Parts Examples.oneLevelGrid.real pairLayers
+      (thicken (eps zeroRadius) (view Examples.oneLevelGrid.real c)) := by
+  let I := view Examples.oneLevelGrid.real c
+  refine Quot.lift (fun a => Quot.mk link
+    (⟨.inl ⟨(0 : Fin 1), (0 : Fin 2)⟩,
+      (singleton_active_zero a).trans
+        (Examples.oneLevelGrid.real.envelope_mono
+          (le_thicken (eps zeroRadius) I))⟩)) ?_ x
+  intro a b _
+  rfl
+
+private noncomputable def pairToSingletonRun (c : Cell 0)
+    (x : Parts Examples.oneLevelGrid.real pairLayers
+      (view Examples.oneLevelGrid.real c)) :
+    Parts Examples.oneLevelGrid.real singletonLayers
+      (thicken (eps zeroRadius) (view Examples.oneLevelGrid.real c)) := by
+  let I := view Examples.oneLevelGrid.real c
+  refine Quot.lift (fun a => Quot.mk link
+    (⟨.inl ⟨(0 : Fin 1), (0 : Fin 1)⟩,
+      (pair_active_zero a).trans
+        (Examples.oneLevelGrid.real.envelope_mono
+          (le_thicken (eps zeroRadius) I))⟩)) ?_ x
+  intro a b _
+  rfl
+
+private noncomputable def singletonToPairTable :
+    Table Examples.oneLevelGrid.real Examples.oneLevelGrid.real
+      singletonLayers pairLayers (eps zeroRadius) where
+  run := singletonToPairRun
+  natural c d h x := by
+    induction x using Quot.ind with
+    | _ a =>
+      simp only [singletonToPairRun]
+      rw [push_mk]
+      rfl
+
+private noncomputable def pairToSingletonTable :
+    Table Examples.oneLevelGrid.real Examples.oneLevelGrid.real
+      pairLayers singletonLayers (eps zeroRadius) where
+  run := pairToSingletonRun
+  natural c d h x := by
+    induction x using Quot.ind with
+    | _ a =>
+      simp only [pairToSingletonRun]
+      rw [push_mk]
+      rfl
+
+private theorem singletonToPair_selectsRun (c : Cell 0)
+    (x : Active Examples.oneLevelGrid.real singletonLayers
+      (view Examples.oneLevelGrid.real c)) :
+    singletonToPairTable.run c (Quot.mk link x) =
+      Quot.mk link (singletonToPairSelect c x) := by
+  rfl
+
+private theorem pairToSingleton_selectsRun (c : Cell 0)
+    (x : Active Examples.oneLevelGrid.real pairLayers
+      (view Examples.oneLevelGrid.real c)) :
+    pairToSingletonTable.run c (Quot.mk link x) =
+      Quot.mk link (pairToSingletonSelect c x) := by
+  rfl
+
+private def oneLevelTopCell : Cell 0 :=
+  some ⟨(0, Fin.last 2), by decide⟩
+
+private theorem oneLevelTopCell_view :
+    view Examples.oneLevelGrid.real oneLevelTopCell = ⊤ := by
+  change ofEReal (cellEndpoint Examples.oneLevelGrid.real 0)
+      (cellEndpoint Examples.oneLevelGrid.real (Fin.last 2)) = ⊤
+  rw [cellEndpoint_zero, cellEndpoint_last]
+  ext x
+  simp [mem_ofEReal]
+  exact Set.mem_univ x
+
+private theorem oneLevelTopActive :
+    Examples.oneLevelGrid.real.J 0 ≤ Examples.oneLevelGrid.real.envelope ⊤ := by
+  calc
+    Examples.oneLevelGrid.real.J 0 = Examples.oneLevelGrid.real.envelope
+        (Examples.oneLevelGrid.real.J 0) :=
+      (Examples.oneLevelGrid.real.envelope_J 0).symm
+    _ ≤ Examples.oneLevelGrid.real.envelope ⊤ :=
+      Examples.oneLevelGrid.real.envelope_mono le_top
+
+private theorem pair_no_link {I : OpenInterval}
+    (x y : Active Examples.oneLevelGrid.real pairLayers I) : ¬ link x y := by
+  rcases x with ⟨x, hx⟩
+  rcases y with ⟨y, hy⟩
+  cases x with
+  | inl x => cases y with
+    | inl y => simp [link, incident]
+    | inr y => rcases y with ⟨e, z⟩; exact Fin.elim0 e
+  | inr x => rcases x with ⟨e, z⟩; exact Fin.elim0 e
+
+private theorem pair_path_tokens_eq {I : OpenInterval}
+    {x y : Active Examples.oneLevelGrid.real pairLayers I}
+    (hxy : Relation.ReflTransGen link x y) : x.val = y.val := by
+  induction hxy with
+  | refl => rfl
+  | tail hpath hlink ih => exact (pair_no_link _ _ hlink).elim
+
+private theorem pair_classes_distinct {I : OpenInterval}
+    (h0 h1 : Examples.oneLevelGrid.real.J 0 ≤ Examples.oneLevelGrid.real.envelope I) :
+    Quot.mk link (⟨.inl ⟨(0 : Fin 1), (0 : Fin 2)⟩, h0⟩ :
+      Active Examples.oneLevelGrid.real pairLayers I) ≠
+    Quot.mk link (⟨.inl ⟨(0 : Fin 1), (1 : Fin 2)⟩, h1⟩ :
+      Active Examples.oneLevelGrid.real pairLayers I) := by
+  intro heq
+  have hpath := (mk_eq_mk_iff _ _).1 heq
+  have htok := pair_path_tokens_eq hpath
+  have hz := congrArg (fun t : Token pairLayers =>
+    (match t with
+    | .inl ⟨_, z⟩ => z
+    | .inr e => Fin.elim0 e.1 : Fin 2)) htok
+  exact Fin.zero_ne_one hz
+
+private theorem singleton_tables_round :
+    Round oneLevelAdequate Examples.oneLevelGrid.real
+      singletonToPairTable pairToSingletonTable := by
+  exact (round_iff_selectedRunTokens Examples.oneLevelGrid Examples.oneLevelGrid
+    Examples.oneLevelGrid zeroRadius oneLevelAdequate singletonToPairTable
+    pairToSingletonTable singletonToPairSelect pairToSingletonSelect
+    singletonToPair_selectsRun pairToSingleton_selectsRun).2 (by
+      intro c x
+      rcases x with ⟨tok, hx⟩
+      cases tok with
+      | inl v =>
+        rcases v with ⟨i, z⟩
+        fin_cases i
+        fin_cases z
+        simp [singletonLayers, pairToSingletonSelect]
+      | inr e => exact Fin.elim0 e.1)
+
+private theorem pair_tables_round_fails :
+    ¬ Round oneLevelAdequate Examples.oneLevelGrid.real
+      pairToSingletonTable singletonToPairTable := by
+  intro hround
+  have htest := (round_iff_selectedRunTokens Examples.oneLevelGrid Examples.oneLevelGrid
+    Examples.oneLevelGrid zeroRadius oneLevelAdequate pairToSingletonTable
+    singletonToPairTable pairToSingletonSelect singletonToPairSelect
+    pairToSingleton_selectsRun singletonToPair_selectsRun).1 hround
+      oneLevelTopCell
+      (⟨.inl ⟨(0 : Fin 1), (1 : Fin 2)⟩, by
+        rw [oneLevelTopCell_view]
+        exact oneLevelTopActive⟩ :
+          Active Examples.oneLevelGrid.real pairLayers
+            (view Examples.oneLevelGrid.real oneLevelTopCell))
+  have htest' := by
+    simpa only [pairToSingletonSelect, singletonToPairSelect] using htest
+  exact (pair_classes_distinct _ _) htest'
+
 private theorem singleton_round_trip_is_identity :
     singletonToPair.comp pairToSingleton =
       FiniteReebData.Hom.id singletonLayers.data := by
@@ -93,6 +302,19 @@ private theorem singleton_pair_rejected_at_zero :
     simpa [singletonLayers, pairLayers, Examples.oneLevelLayers] using h
   have hEq := (Examples.oneLevel_reebAt_zero_iff_eq 1 2).1 h'
   exact (by decide : (1 : Fin 3) ≠ 2) hEq
+
+private theorem no_zero_radius_table_pair :
+    ¬ ∃ a : Table Examples.oneLevelGrid.real Examples.oneLevelGrid.real
+        singletonLayers pairLayers (eps zeroRadius),
+      ∃ b : Table Examples.oneLevelGrid.real Examples.oneLevelGrid.real
+          pairLayers singletonLayers (eps zeroRadius),
+        Round oneLevelAdequate Examples.oneLevelGrid.real a b ∧
+          Round oneLevelAdequate Examples.oneLevelGrid.real b a := by
+  intro h
+  apply singleton_pair_rejected_at_zero
+  change Nonempty (Interleaving 0 (singletonLayers.data.toCosheaf Examples.oneLevelGrid.real)
+    (pairLayers.data.toCosheaf Examples.oneLevelGrid.real))
+  exact zeroRadius_eps ▸ (tables_iff oneLevelAdequate oneLevelAdequate).2 h
 
 private def mergeGrid : Grid 1 where
   q i := 2 * (i.val : ℚ)
