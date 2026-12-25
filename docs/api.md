@@ -714,6 +714,8 @@ enumerate the one- and two-dimensional faces, with forward equations `edgeEquiv_
 ### Port complex edge stars
 
 For `P : Ports r c`, `TDA.Simplicial.Patch.incident P e t` is `edge P e ⊆ tri P t`.
+`incidentDecidable P e` supplies its decidable incidence predicate by reducing to finite-set
+subset decidability.
 `portFace P j s h` is the triangle tag `.inl ⟨j, .inr (.inr (s, true, true, h))⟩`, the inner
 second-strip triangle at `h` of the list position `s` of column `j`. `edge_row`,
 `rowEdge_eq_pair` and `stripEdge_inner_eq_rowEdge` show that the row edge label `(i, h)`, the
@@ -741,6 +743,17 @@ alone.
 `adjacent P j x y` holds for distinct `x y : PatchTri P j` that both contain one edge
 `e : LocalEdge P j`. `connected P j x y` gives `Relation.ReflTransGen (adjacent P j) x y` for
 any two triangles of column `j`, including columns with no ports.
+
+### Port boundary coordinates
+
+Over `F = ZMod 2`, `δ P x e` sums the coefficients of triangles incident to edge `e`.
+`boundaryMatrix_entry_eq_incident` gives each binary boundary-matrix entry, and
+`boundaryMatrix_mulVec_eq_delta` identifies the matrix action after `edgeEquiv` and `triEquiv`
+reindexing. `fill P v` extends column values across their patch triangles and vanishes on the
+padding triangle; `loop P b` places each row value on its three row edges. `fillLinear` is the
+linear filling map, and `fillLinear_apply`, `fill_injective` and `loop_injective` specify its
+action and the injectivity of both maps. `boundary_fill` computes the filling boundary as
+`loop P (mat P *ᵥ v)`, while `supported_iff` characterizes exactly the boundaries of fillings.
 
 ## Interval supports, presentations and rank-exact lifting
 
