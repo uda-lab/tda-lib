@@ -161,6 +161,14 @@ cross-version compatibility promise.
   claim. `StaircaseExamples` checks births at both sides of a join, repeated grades, summand
   separation, ordered rows `00, 11, 11, 00`, diagonal rows, zero sizes and final indices.
 
+- Masked inverses of arbitrary interleavings of staircase presentations:
+  `InterleavingComplexity.allowed` requires each nonzero compressed entry to have a fitting
+  target occurrence for every source slot. `MatrixPair` requires both masks and two-sided
+  inverses, and `compress` proves it for every interleaving when the slot count is positive.
+  `CompressExamples` checks a non-permutation binary shear, a forbidden target slot, repeated
+  births, one-slot families and the empty-summand case. This is an independent construction
+  with no paper-equivalence claim.
+
 - Unit-edge subdivision with independent collars: `TDA.Simplicial.Localization.mesh` subdivides a
   `Plan` (a complex of dimension at most two with positive edge weights and a positive collar
   depth) by replacing each edge with a path of unit segments and each triangle with its own

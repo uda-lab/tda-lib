@@ -3256,6 +3256,21 @@ The fixtures in `TDA.Persistence.InterleavingComplexity.StaircaseExamples` check
 the ordered rows `00, 11, 11, 00`, diagonal rows, `n = 0`, `s = 0`, and the final row-major
 generator and relation indices for `n = 2`, `s = 2`.
 
+### Masked inverses from staircase interleavings
+
+Import `TDA.Persistence.InterleavingComplexity.Compress`. For `L N : Family n s`,
+`allowed ε L N a` says that if the entry `a j i` is nonzero, then for every source slot `t`
+in summand `i` there is a target slot `u` in summand `j` whose birth in `N` is at most the
+`ε`-translated birth in `L`. `MatrixPair ε L N` asks for matrices satisfying this mask in both
+directions and inverse equations in both orders. `compress` proves that an
+`ε`-interleaving of the validated presentations yields such a pair whenever `0 < s`, including
+families with repeated births and empty summand sets.
+
+The fixtures in `TDA.Persistence.InterleavingComplexity.CompressExamples` construct a
+zero-shift interleaving whose block lifts project to the non-permutation binary shear, test a
+missing-target-slot constraint, and exercise one-slot and zero-summand families. This is an
+independent construction and makes no paper-equivalence claim.
+
 ### Finite presentations of categorical colimits
 
 `GradedFree.FinitelyPresented` remains the existence of a finite graded-free
