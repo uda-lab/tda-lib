@@ -1798,6 +1798,21 @@ unsupported rows; and
 `TDA.Simplicial.InternalTransferExamples.unsupported_mesh_faces_bound` checks the mesh face
 bound, including the pad.
 
+### Exact source gap for three-dimensional matching
+
+`TDA.Simplicial.Localization.ExactSource` constructs a binary port system for a list
+`T : List (Fin q × Fin q × Fin q)`. `rows q m` allocates `q + 1` replicated equations for
+each of the `3*q` coordinate values and one distinct selector equation for each occurrence.
+`system q T` places the three coordinate incidences and that occurrence's selector in each
+column; `rhs q m` assigns one to coordinate equations and zero to selector equations.
+`Perfect q T` means a subset of zero-based occurrence indices covers every coordinate value
+exactly once in all three positions. `perfect_iff q T` identifies this condition with
+`unitLE (system q T) (rhs q T.length) (3*q)`. If `Perfect q T` fails,
+`strict_no q T h` rules out threshold `3*q+2`.
+`TDA.Simplicial.Localization.ExactSourceExamples` checks the empty `q=0` instance, the empty
+and single-triple `q=1` cases, two identical occurrences with distinct selector rows and
+residual weight eight when both are selected, and a non-covering `q=2` instance.
+
 ### Finite graph complexes and edge-weight filtrations
 
 For a finite simple graph `G` on a linearly ordered vertex type,
