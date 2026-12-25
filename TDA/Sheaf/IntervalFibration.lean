@@ -95,7 +95,7 @@ theorem exists_le_eq_zero_of_pullback_eq_zero {K X : TopCat.{0}} (i : K ⟶ X)
   refine ⟨iSup U, hO, fun x hx => Opens.mem_iSup.2 ⟨⟨x, hx⟩, hxV x hx⟩, ?_⟩
   refine TopCat.Sheaf.eq_of_locally_eq G U _ _ fun x => ?_
   rw [map_zero, ← ConcreteCategory.comp_apply, ← G.presheaf.map_comp, ← op_comp,
-    Subsingleton.elim (Opens.leSupr U x ≫ homOfLE hO) (homOfLE (hVW x.1 x.2))]
+    Subsingleton.elim (Opens.leISup U x ≫ homOfLE hO) (homOfLE (hVW x.1 x.2))]
   exact hV x.1 x.2
 
 /-- **Global sections of an inverse image to the point.** For `f : pt ⟶ Y` and a sheaf `M` of
@@ -463,6 +463,7 @@ include hε in
 the base-change morphism of the fibre square `ε ≫ π = toPt _ ≫ ptOf y`,
 `Rπ_* ⋙ (ptOf y)⁻¹ ⟶ ε⁻¹ ⋙ RΓ([u, v]; -)`, is an isomorphism. -/
 theorem isIso_baseChange : IsIso (baseChange k hε.comp_eq) := by
+  have := pullback_additive k ε
   rw [NatTrans.isIso_iff_isIso_app]
   intro F
   obtain ⟨n, hn⟩ := F.property
@@ -497,6 +498,10 @@ theorem isZero_H_stalk_pushforwardPlus (G : X.Sheaf (ModuleCat.{0} k)) {i : ℤ}
       ((pullbackPlus k (ptOf y)).obj ((pushforwardPlus k π).obj
         ((DerivedCategory.Plus.singleFunctor _ 0).obj G)))) :=
   have := hε.isIso_baseChange k
+  have := pullback_additive k ε
+  have := pullback_preservesFiniteLimits k ε
+  have : PreservesColimits (TopCat.Sheaf.pullback (ModuleCat.{0} k) ε) :=
+    (TopCat.Sheaf.pullbackPushforwardAdjunction _ ε).leftAdjoint_preservesColimits
   (isZero_H_Icc ((TopCat.Sheaf.pullback (ModuleCat.{0} k) ε).obj G) hi).of_iso
     ((DerivedCategory.Plus.homologyFunctor _ i).mapIso
         ((asIso (baseChange k hε.comp_eq)).app _) ≪≫
@@ -633,7 +638,13 @@ theorem isIso_derivedUnit (hπ : IntervalFibration π)
   have h₁ : IsIso ((pullbackPlus k (ptOf y)).map ((derivedUnit k π).app N) ≫
       (baseChange k (hπ.e_comp y)).app ((pullbackPlus k π).obj N)) := by
     rw [derivedUnit_baseChange]
-    infer_instance
+    have : IsIso (pullbackPlusSquare k (hπ.e_comp y)) := isIso_pullbackPlusSquare k (hπ.e_comp y)
+    have : IsIso ((pullbackPlusSquare k (hπ.e_comp y)).app N) :=
+      NatIso.isIso_app_of_isIso (pullbackPlusSquare k (hπ.e_comp y)) N
+    exact IsIso.comp_isIso'
+      (NatIso.isIso_app_of_isIso (derivedUnit k (toPt (TopCat.of (Set.Icc (hπ.lo y) (hπ.hi y)))))
+        ((pullbackPlus k (ptOf y)).obj N))
+      ((pushforwardPlus k _).map_isIso ((pullbackPlusSquare k (hπ.e_comp y)).app N))
   exact IsIso.of_isIso_comp_right _ ((baseChange k (hπ.e_comp y)).app ((pullbackPlus k π).obj N))
 
 end IntervalFibration

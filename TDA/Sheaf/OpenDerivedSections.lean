@@ -53,19 +53,23 @@ def openSectionsRestr {U V : Opens X} (h : V ≤ U) : openSections k U ⟶ openS
 
 /-- Flasque sheaves form an acyclic class for taking sections over any open. -/
 theorem acyclicClass_openSections (U : Opens X) :
-    AcyclicClass (openSections k U) (fun F => TopCat.Sheaf.IsFlasque F) where
-  zero := (acyclicClass_isFlasque (k := k) (toPt X)).zero
-  quot := (acyclicClass_isFlasque (k := k) (toPt X)).quot
-  retract := (acyclicClass_isFlasque (k := k) (toPt X)).retract
-  injective := (acyclicClass_isFlasque (k := k) (toPt X)).injective
-  shortExact S hS hF := by
-    have : TopCat.Sheaf.IsFlasque S.X₁ := hF
-    have := hS.mono_f
-    refine ShortComplex.ShortExact.mk'
-      (hS.exact.map_of_mono_of_preservesKernel (openSections k U) inferInstance inferInstance) ?_ ?_
-    · change Mono ((openSections k U).map S.f)
-      infer_instance
-    · exact epi_of_shortExact hS U
+    AcyclicClass (openSections k U) (fun F => TopCat.Sheaf.IsFlasque F) := by
+  have := pushforward_additive k (toPt X)
+  let h := acyclicClass_isFlasque (k := k) (toPt X)
+  refine
+    { zero := h.zero
+      quot := h.quot
+      retract := h.retract
+      injective := h.injective
+      shortExact := ?_ }
+  intro S hS hF
+  have : TopCat.Sheaf.IsFlasque S.X₁ := hF
+  have := hS.mono_f
+  refine ShortComplex.ShortExact.mk'
+    (hS.exact.map_of_mono_of_preservesKernel (openSections k U) inferInstance inferInstance) ?_ ?_
+  · change Mono ((openSections k U).map S.f)
+    infer_instance
+  · exact epi_of_shortExact hS U
 
 section Open
 
@@ -390,7 +394,10 @@ end Subspace
 an isomorphism on global sections. -/
 instance openSections_point_preservesFiniteColimits :
     PreservesFiniteColimits (openSections k (⊤ : Opens pt)) := by
+  classical
   let S := TopCat.Sheaf.forget Mod pt ⋙ TopCat.Presheaf.stalkFunctor Mod PUnit.unit
+  let adj := stalkSkyscraperSheafAdjunction (X := pt) (C := Mod) PUnit.unit
+  have : PreservesColimits S := adj.leftAdjoint_preservesColimits
   let e : openSections k (⊤ : Opens pt) ≅ S :=
     NatIso.ofComponents (fun F => by
       let g := F.presheaf.germ ⊤ (PUnit.unit : pt) trivial

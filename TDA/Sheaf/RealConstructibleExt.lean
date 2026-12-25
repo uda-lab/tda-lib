@@ -206,6 +206,10 @@ theorem sections_exact_star (hp : StrictMono p) (N : Diagram k (orient m))
       (R.cocomplex.d q (q + 1)).hom.app _ t = s := by
   let U := star p v
   let P := TopCat.Sheaf.pullback (ModuleCat.{0} k) U.inclusion'
+  have : P.Additive := pullback_additive k U.inclusion'
+  have : PreservesFiniteLimits P := pullback_preservesFiniteLimits k U.inclusion'
+  let adj := TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) U.inclusion'
+  have : PreservesColimits P := adj.leftAdjoint_preservesColimits
   let e := TDA.Sheaf.pullbackOpenSectionsIso k U
   have nat : ∀ {F G : TopCat.Sheaf (ModuleCat.{0} k) realLine} (φ : F ⟶ G)
       (x : (P.obj F).presheaf.obj (op ⊤)),
