@@ -16,15 +16,15 @@ namespace TDA.Sheaf.NormedBand
 
 variable (k : Type) [Ring k] {E : Type} [NormedAddCommGroup E]
   (ℓ : space E ⟶ space ℝ) (h : ∀ x y : E, dist (ℓ x) (ℓ y) ≤ dist x y)
-  [HasDerivedCategory ((space E).Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (realLine.Sheaf (ModuleCat.{0} k))]
-  [∀ r : ℝ, HasDerivedCategory ((D E r).Sheaf (ModuleCat.{0} k))]
-  [∀ r : ℝ, HasDerivedCategory ((D ℝ r).Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (space E))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine)]
+  [∀ r : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (D E r))]
+  [∀ r : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (D ℝ r))]
   [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  [∀ a b : ℝ, HasDerivedCategory ((Z E a b).Sheaf (ModuleCat.{0} k))]
-  [∀ a b : ℝ, HasDerivedCategory ((Z ℝ a b).Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
-  [∀ l r : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc l r)).Sheaf (ModuleCat.{0} k))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (Z E a b))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (Z ℝ a b))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
+  [∀ l r : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc l r)))]
   {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
 
 local notation "P" => pushforwardPlus k ℓ
@@ -42,7 +42,7 @@ theorem comparison_comp :
   exact bandMate_injective k ℓ (pr₁₃ E a b) F (comparison_transposes k ℓ h ha hb F)
 
 /-- The composition square at a bounded-below complex of sheaves on `E`. -/
-theorem comparison_comp_app (F : Plus ((space E).Sheaf (ModuleCat k))) :
+theorem comparison_comp_app (F : Plus (TopologicalSheaf (ModuleCat k) (space E))) :
     (U b).map ((c a).app F) ≫ (c b).app ((V a).obj F) ≫ (P).map ((TComp k E ha hb).hom.app F) =
       (TComp k ℝ ha hb).hom.app ((P).obj F) ≫ (c (a + b)).app F := by
   simpa only [successive, total, NatTrans.comp_app, Functor.whiskerRight_app,
@@ -50,7 +50,7 @@ theorem comparison_comp_app (F : Plus ((space E).Sheaf (ModuleCat k))) :
     Category.id_comp] using NatTrans.congr_app (comparison_comp k ℓ h ha hb) F
 
 /-- Splitting the total band before or after projection gives the same component. -/
-theorem comparison_comp_inv_app (F : Plus ((space E).Sheaf (ModuleCat k))) :
+theorem comparison_comp_inv_app (F : Plus (TopologicalSheaf (ModuleCat k) (space E))) :
     (TComp k ℝ ha hb).inv.app ((P).obj F) ≫ (U b).map ((c a).app F) ≫
       (c b).app ((V a).obj F) =
     (c (a + b)).app F ≫ (P).map ((TComp k E ha hb).inv.app F) := by
@@ -62,14 +62,14 @@ theorem comparison_comp_inv_app (F : Plus ((space E).Sheaf (ModuleCat k))) :
   rw [Category.assoc]
   exact comparison_comp_app k ℓ h ha hb F
 
-example (F : Plus ((space E).Sheaf (ModuleCat k))) :
+example (F : Plus (TopologicalSheaf (ModuleCat k) (space E))) :
     (U 2).map ((c 1).app F) ≫ (c 2).app ((V 1).obj F) ≫
       (P).map ((TComp k E (a := 1) (b := 2) (by norm_num) (by norm_num)).hom.app F) =
     (TComp k ℝ (a := 1) (b := 2) (by norm_num) (by norm_num)).hom.app ((P).obj F) ≫
       (c (1 + 2)).app F :=
   comparison_comp_app k ℓ h (a := 1) (b := 2) (by norm_num) (by norm_num) F
 
-example (F : Plus ((space E).Sheaf (ModuleCat k))) :
+example (F : Plus (TopologicalSheaf (ModuleCat k) (space E))) :
     (U 1).map ((c 2).app F) ≫ (c 1).app ((V 2).obj F) ≫
       (P).map ((TComp k E (a := 2) (b := 1) (by norm_num) (by norm_num)).hom.app F) =
     (TComp k ℝ (a := 2) (b := 1) (by norm_num) (by norm_num)).hom.app ((P).obj F) ≫
