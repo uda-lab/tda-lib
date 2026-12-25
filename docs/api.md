@@ -7148,6 +7148,19 @@ to tree witnesses. `stayBornLate` is a radius-one interleaving of the trees with
 `0, 1` built by `ofPointwise`; `stayBornLate_toFun`, `stayBornLate_invFun` and
 `stay_bornLate_treeAt` record its components and the interleavings in both orders.
 
+### Common-grid merge interleavings
+
+`ray_upper_shift` gives the upper endpoint of a thickened live interval with finite upper endpoint.
+For merge trees over the same grid, `treeAt_strict_iff` identifies strict-tree interleavings with
+interleavings of the component cosheaves of their layer data at the same radius, and `treeAt_iff`
+extends that equivalence to either cut. `treeAt_geometric_iff` identifies the same witnesses with
+geometric interleavings of the realized graphs, without a connectedness condition. The private
+`MergeBridgeExamples` fixtures check the singleton root at radius zero and a pair of trees whose
+widths are `(0, 2, 1)` and `(0, 1, 1)`: they interleave at `1 / 2` but not at zero. The fixtures
+also compute counts `(0, 0)` in the live window `(0, 1)`, `(2, 1)` on `(7 / 4, 2)` and `(1, 1)`
+after its thickening `(5 / 4, 5 / 2)`, then `(0, 0)` on the above-cap window `(9 / 4, 5 / 2)` and
+`(1, 1)` after its thickening `(7 / 4, 3)`. Each tree continues as a singleton above the cap.
+
 ### Live intervals of merge cosheaves
 
 `TDA.Reeb.Complexity.Live g I` means that the interval meets the closed height span of the grid.

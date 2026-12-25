@@ -8,6 +8,11 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- Common-grid merge interleavings in `TDA.Reeb.Complexity.MergeBridge`: `ray_upper_shift`
+  computes the endpoint after thickening a live finite-upper interval, and
+  `treeAt_strict_iff`, `treeAt_iff` and `treeAt_geometric_iff` identify merge-tree, component
+  cosheaf and realized-graph interleavings at the same radius.
+
 - Exact threshold source gap for three-dimensional matching in
   `TDA.Simplicial.Localization.ExactSource`: `perfect_iff` characterizes threshold `3*q`
   by a perfect matching, and `strict_no` rules out threshold `3*q+2` when no matching exists.
