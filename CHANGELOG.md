@@ -8,6 +8,11 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- Exact threshold source gap for three-dimensional matching in
+  `TDA.Simplicial.Localization.ExactSource`: `perfect_iff` characterizes threshold `3*q`
+  by a perfect matching, and `strict_no` rules out threshold `3*q+2` when no matching exists.
+  `ExactSourceExamples` checks empty, single, repeated and non-covering occurrence inputs.
+
 - Homology bases from simplicial column reductions in
   `TDA.Persistence.Reduction.SimplicialReductionBasis`. `AliveFaceIndex` labels the live
   pairs and essential births. `reductionCycleVector`, `prefixReductionCycle` and
