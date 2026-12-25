@@ -173,8 +173,9 @@ cross-version compatibility promise.
   `ε`-interleaving from any `MatrixPair ε L N` when the slot count is positive, and
   `family_iff` combines this with `compress`. `ExpandExamples` checks non-permutation shears,
   zero and positive shifts, repeated slots and per-source-slot choices; `ExpandBoundaryExamples`
-  checks the doubled-shift matrix equation at the grade boundary and the one-slot and empty
-  summand cases. This is an independent construction with no paper-equivalence claim.
+  checks the doubled-shift matrix equation at the grade boundary, one-slot and empty-summand
+  cases, and empty presentation matrices at `s = 0`. This is an independent construction with
+  no paper-equivalence claim.
 
 - Unit-edge subdivision with independent collars: `TDA.Simplicial.Localization.mesh` subdivides a
   `Plan` (a complex of dimension at most two with positive edge weights and a positive collar

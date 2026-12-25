@@ -1,4 +1,5 @@
 import TDA.Persistence.InterleavingComplexity.Expand
+import TDA.Persistence.InterleavingComplexity.Equivalence
 import Mathlib.LinearAlgebra.Matrix.Notation
 
 set_option autoImplicit false
@@ -90,5 +91,54 @@ example : Nonempty (CoordinateInterleaving 1
     (presentation boundarySource).presentedModule
     (presentation boundaryTarget).presentedModule) :=
   expand 1 (by norm_num) boundaryPair
+
+private def zeroSlotFamily : Family 1 0 := fun _ t _ => Fin.elim0 t
+
+private theorem zeroSlotPair : MatrixPair 1 zeroSlotFamily zeroSlotFamily := by
+  refine ⟨1, 1, ?_, ?_, by simp, by simp⟩
+  · intro j i hij t
+    exact Fin.elim0 t
+  · intro j i hij t
+    exact Fin.elim0 t
+
+example : MatrixPair 1 zeroSlotFamily zeroSlotFamily := zeroSlotPair
+
+private def zeroSlotCert : Cert (presentation zeroSlotFamily) (presentation zeroSlotFamily) where
+  A := 1
+  B := 1
+  U := 1
+  V := 1
+  H := 0
+  K := 0
+
+private theorem zeroSlotCert_valid :
+    ValidAt 1 (presentation zeroSlotFamily) (presentation zeroSlotFamily) zeroSlotCert := by
+  refine ValidAt.intro ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
+  · intro i j hij d
+    exact Fin.elim0 i
+  · intro i j hij d
+    exact Fin.elim0 i
+  · intro i j hij d
+    exact Fin.elim0 i
+  · intro i j hij d
+    exact Fin.elim0 i
+  · intro i j hij d
+    exact Fin.elim0 i
+  · intro i j hij d
+    exact Fin.elim0 i
+  · ext i j
+    exact Fin.elim0 i
+  · ext i j
+    exact Fin.elim0 i
+  · ext i j
+    exact Fin.elim0 i
+  · ext i j
+    exact Fin.elim0 i
+
+example : Nonempty (CoordinateInterleaving 1
+    (presentation zeroSlotFamily).presentedModule
+    (presentation zeroSlotFamily).presentedModule) :=
+  (cert_iff 1 (presentation zeroSlotFamily) (presentation zeroSlotFamily)).mp
+    ⟨zeroSlotCert, zeroSlotCert_valid⟩
 
 end TDA.Persistence.InterleavingComplexity.Examples

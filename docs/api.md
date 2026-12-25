@@ -3283,7 +3283,9 @@ live-kernel property.
 `ExpandExamples` checks a non-permutation shear, zero and positive shifts, repeated slots, and
 source slots that need different target slots. `ExpandBoundaryExamples` checks the explicit
 composite equation at the doubled-shift grade boundary, alongside one-slot and zero-summand
-cases. This is an independent construction and makes no paper-equivalence claim.
+cases. It also checks vacuous slot masks and empty presentation matrices at `s = 0`, which is
+outside the theorem's positive-slot hypothesis. This is an independent construction and makes
+no paper-equivalence claim.
 
 ### Finite presentations of categorical colimits
 
