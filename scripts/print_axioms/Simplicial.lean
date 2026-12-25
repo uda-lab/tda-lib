@@ -1068,3 +1068,5 @@ import TDA
 #print axioms TDA.Simplicial.Localization.emitUnit
 #print axioms TDA.Simplicial.Localization.cycleValid
 #print axioms TDA.Simplicial.Localization.cycleYes
+#print axioms TDA.Simplicial.Localization.emitUnit_decode
+#print axioms TDA.Simplicial.Localization.emitUnit_iff
