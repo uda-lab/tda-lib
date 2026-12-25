@@ -4435,3 +4435,8 @@ import TDA
 #print axioms TDA.Reeb.Complexity.packing_reeb_iff
 #print axioms TDA.Reeb.Complexity.packing_tree_strict_iff
 #print axioms TDA.Reeb.Complexity.packing_tree_closed_iff
+
+-- Round-trip tests on a second finite grid.
+#print axioms TDA.Reeb.Complexity.Round
+#print axioms TDA.Reeb.Complexity.tables_iff
+#print axioms TDA.Reeb.Complexity.round_iff_selectedRunTokens
