@@ -39,11 +39,11 @@ instance isIso_shift : IsIso shift :=
     TopCat.ext fun x => show (x : ℝ) - 1 + 1 = x by ring⟩⟩
 
 /-- The skyscraper sheaf at `1` on the real line with value `ℚ`. -/
-abbrev skyR : realLine.Sheaf (ModuleCat.{0} ℚ) := skyscraperSheaf (1 : ℝ) (ModuleCat.of ℚ ℚ)
+abbrev skyR : TopologicalSheaf (ModuleCat.{0} ℚ) realLine := skyscraperSheaf (1 : ℝ) (ModuleCat.of ℚ ℚ)
 
 /-- The inverse image of `skyR` along the translation. -/
-abbrev skyShift : realLine.Sheaf (ModuleCat.{0} ℚ) :=
-  (TopCat.Sheaf.pullback (ModuleCat.{0} ℚ) shift).obj skyR
+abbrev skyShift : TopologicalSheaf (ModuleCat.{0} ℚ) realLine :=
+  (TopologicalSheaf.pullback (ModuleCat.{0} ℚ) shift).obj skyR
 
 /-- The stalk of `skyShift` at `0` is `ℚ`. -/
 def stalk_skyShift_zero : skyShift.presheaf.stalk (0 : ℝ) ≅ ModuleCat.of ℚ ℚ :=
@@ -67,7 +67,7 @@ theorem stalk_skyShift_naturality :
         (stalkPullbackSheafIso ℚ shift skyR (0 : ℝ)).hom =
       (stalkPullbackSheafIso ℚ shift skyR (0 : ℝ)).hom ≫
         (TopCat.Presheaf.stalkFunctor (ModuleCat.{0} ℚ) (0 : ℝ)).map
-          ((TopCat.Sheaf.pullback (ModuleCat.{0} ℚ) shift).map (2 • 𝟙 skyR)).hom :=
+          ((TopologicalSheaf.pullback (ModuleCat.{0} ℚ) shift).map (2 • 𝟙 skyR)).hom :=
   stalkPullbackSheafIso_hom_naturality ℚ shift (2 • 𝟙 skyR) (0 : ℝ)
 
 /-- The stalk maps of the homology sheaf maps of the derived unit of `shift` at `skyR` are

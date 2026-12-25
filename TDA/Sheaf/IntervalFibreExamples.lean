@@ -76,7 +76,7 @@ theorem isIso_derivedUnit_Icc_two :
   isIso_derivedUnit_toPt_Icc_self 2
 
 /-- The skyscraper sheaf at `half` on `(q 1)⁻¹ {0}` with value `ℚ`. -/
-abbrev skyHalf : (fibre 1 0).Sheaf (ModuleCat.{0} ℚ) := skyscraperSheaf half (ModuleCat.of ℚ ℚ)
+abbrev skyHalf : TopologicalSheaf (ModuleCat.{0} ℚ) (fibre 1 0) := skyscraperSheaf half (ModuleCat.of ℚ ℚ)
 
 /-- `H²((q 1)⁻¹ {0}; skyHalf) = 0`. -/
 theorem isZero_H2_skyHalf :
@@ -95,7 +95,7 @@ def H1_skyHalf_iso :
       (DerivedCategory.Plus.homologyFunctor _ 1).obj
         ((pushforwardPlus ℚ (toPt (TopCat.of (Set.Icc ((0 : ℝ) - 1) (0 + 1))))).obj
           ((DerivedCategory.Plus.singleFunctor _ 0).obj
-            ((TopCat.Sheaf.pushforward (ModuleCat.{0} ℚ) (fibreIso 1 0).hom).obj skyHalf))) :=
+            ((TopologicalSheaf.pushforward (ModuleCat.{0} ℚ) (fibreIso 1 0).hom).obj skyHalf))) :=
   H_iso_of_homeo (fibreIso 1 0).hom skyHalf 1
 
 end TDA.Sheaf.IntervalFibreExamples
