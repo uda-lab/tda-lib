@@ -1,5 +1,6 @@
 import TDA.Simplicial.Localization.Wire
 import TDA.Simplicial.Localization.TransferExamples
+import Batteries.Tactic.OpenPrivate
 
 set_option autoImplicit false
 
@@ -12,7 +13,7 @@ open private equationValidBits sparseColumns wireSyntax wireFaceSet wireComplex
 open private wireEdges wireRecords wireRecords_bits wireRecords_edges edgeRecords edgeRecords_asLists
   pathBits collarEdgeCount
   wireRecords_faces vertexCount triangleRecords edgeRecords_length_each triangleRecords_length_each
-  from TDA.Simplicial.Localization.Wire.Stream
+  from TDA.Simplicial.Localization.Wire
 open private unsupported repeatedZeroOccurrences bOne
   from TDA.Simplicial.Localization.TransferExamples
 
