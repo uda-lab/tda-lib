@@ -273,20 +273,72 @@ theorem thickeningSectionsIso_hom_map (ε : ℝ) (F : realLine.Sheaf (ModuleCat.
 variable [HasDerivedCategory (realLine.Sheaf (ModuleCat.{0} k))]
   [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat.{0} k))]
 
+private local instance bandPullbackAdditive (ε : ℝ) :
+    (TopCat.Sheaf.pullback (ModuleCat.{0} k) (p ε)).Additive :=
+  pullback_additive k (p ε)
+
+private local instance bandPushforwardAdditive (ε : ℝ) :
+    (TopCat.Sheaf.pushforward (ModuleCat.{0} k) (q ε)).Additive :=
+  pushforward_additive k (q ε)
+
+private local instance bandPullbackPreservesFiniteLimits (ε : ℝ) :
+    PreservesFiniteLimits (TopCat.Sheaf.pullback (ModuleCat.{0} k) (p ε)) :=
+  pullback_preservesFiniteLimits k (p ε)
+
+private local instance bandPullbackPreservesColimits (ε : ℝ) :
+    PreservesColimits (TopCat.Sheaf.pullback (ModuleCat.{0} k) (p ε)) :=
+  (TopCat.Sheaf.pullbackPushforwardAdjunction _ (p ε)).leftAdjoint_preservesColimits
+
+private local instance bandPushforwardPreservesFiniteLimits (ε : ℝ) :
+    PreservesFiniteLimits (TopCat.Sheaf.pushforward (ModuleCat.{0} k) (q ε)) :=
+  letI : PreservesLimits (TopCat.Sheaf.pushforward (ModuleCat.{0} k) (q ε)) :=
+    (TopCat.Sheaf.pullbackPushforwardAdjunction _ (q ε)).rightAdjoint_preservesLimits
+  inferInstance
+
+section DerivedComposition
+
+variable {C D E : Type*} [Category* C] [Category* D] [Category* E]
+  [Abelian C] [Abelian D] [Abelian E] [EnoughInjectives C] [EnoughInjectives D]
+  [HasDerivedCategory C] [HasDerivedCategory D] [HasDerivedCategory E]
+  (F : C ⥤ D) (G : D ⥤ E) [F.Additive] [G.Additive]
+  [PreservesFiniteLimits F] [PreservesFiniteColimits F] [PreservesFiniteLimits G]
+
+private def homologyZeroCompComparison :
+    DerivedCategory.Plus.singleFunctor C 0 ⋙
+      (F.rightDerivedFunctorPlus ⋙ G.rightDerivedFunctorPlus) ⋙
+      DerivedCategory.Plus.homologyFunctor E 0 ≅ F ⋙ G :=
+  Functor.isoWhiskerLeft (DerivedCategory.Plus.singleFunctor C 0)
+      (Functor.associator F.rightDerivedFunctorPlus G.rightDerivedFunctorPlus
+        (DerivedCategory.Plus.homologyFunctor E 0)) ≪≫
+    (Functor.associator _ _ _).symm ≪≫
+    Functor.isoWhiskerRight (singleRightDerivedFunctorPlusIso F 0).symm _ ≪≫
+    Functor.associator _ _ _ ≪≫
+    Functor.isoWhiskerLeft F (homologyZeroRightDerivedSingleIso G)
+
+private def homologyZeroCompIso :
+    DerivedCategory.Plus.singleFunctor C 0 ⋙
+      (F.rightDerivedFunctorPlus ⋙ G.rightDerivedFunctorPlus) ⋙
+      DerivedCategory.Plus.homologyFunctor E 0 ≅ F ⋙ G :=
+  asIso (homologyZeroCompComparison F G).hom
+
+private theorem homologyZeroCompIso_inv_app (X : C) :
+    (homologyZeroCompIso F G).inv.app X =
+      (toHomologyZeroRightDerivedSingle G).app (F.obj X) ≫
+        (DerivedCategory.Plus.homologyFunctor E 0).map
+          (G.rightDerivedFunctorPlus.map ((singleRightDerivedFunctorPlusComparison F 0).app X)) := by
+  rw [homologyZeroCompIso, asIso_inv,
+    IsIso.inv_eq_of_hom_inv_id (homologyZeroCompComparison F G).hom_inv_id]
+  simp [homologyZeroCompComparison, singleRightDerivedFunctorPlusIso]
+
+end DerivedComposition
+
 /-- **Degree zero of the band functor.** On a sheaf placed in degree `0`, `H⁰ (T k ε F)` is
 `thickening k ε F = (q ε)_* (p ε)⁻¹ F`, naturally in `F`. -/
 def H0TIso (ε : ℝ) :
     DerivedCategory.Plus.singleFunctor _ 0 ⋙ T k ε ⋙ DerivedCategory.Plus.homologyFunctor _ 0 ≅
       thickening k ε :=
-  Functor.isoWhiskerLeft (DerivedCategory.Plus.singleFunctor _ 0)
-      (Functor.associator (pullbackPlus k (p ε)) (pushforwardPlus k (q ε))
-        (DerivedCategory.Plus.homologyFunctor _ 0)) ≪≫
-    (Functor.associator _ _ _).symm ≪≫
-    Functor.isoWhiskerRight
-      (singleRightDerivedFunctorPlusIso (TopCat.Sheaf.pullback (ModuleCat.{0} k) (p ε)) 0).symm _ ≪≫
-    Functor.associator _ _ _ ≪≫
-    Functor.isoWhiskerLeft _
-      (homologyZeroRightDerivedSingleIso (TopCat.Sheaf.pushforward (ModuleCat.{0} k) (q ε)))
+  homologyZeroCompIso (TopCat.Sheaf.pullback (ModuleCat.{0} k) (p ε))
+    (TopCat.Sheaf.pushforward (ModuleCat.{0} k) (q ε))
 
 /-- The inverse of `H0TIso` at `F`: the comparison `(q ε)_* G ⟶ H⁰(R(q ε)_* (G[0]))` at
 `G = (p ε)⁻¹ F`, followed by `H⁰ R(q ε)_*` of the comparison `((p ε)⁻¹ F)[0] ⟶ R(p ε)⁻¹ (F[0])`. -/
@@ -296,8 +348,9 @@ theorem H0TIso_inv_app (ε : ℝ) (F : realLine.Sheaf (ModuleCat.{0} k)) :
           ((TopCat.Sheaf.pullback (ModuleCat.{0} k) (p ε)).obj F) ≫
         (DerivedCategory.Plus.homologyFunctor _ 0).map ((pushforwardPlus k (q ε)).map
           ((singleRightDerivedFunctorPlusComparison
-            (TopCat.Sheaf.pullback (ModuleCat.{0} k) (p ε)) 0).app F)) := by
-  simp [H0TIso, singleRightDerivedFunctorPlusIso]
+            (TopCat.Sheaf.pullback (ModuleCat.{0} k) (p ε)) 0).app F)) :=
+  homologyZeroCompIso_inv_app (TopCat.Sheaf.pullback (ModuleCat.{0} k) (p ε))
+    (TopCat.Sheaf.pushforward (ModuleCat.{0} k) (q ε)) F
 
 /-- **Degree zero of the band functor on sections.** For an order-connected open `U`, the
 sections of `H⁰ (T k ε (F[0]))` over `U` are the sections of `F` over `bandOpen ε U`:
