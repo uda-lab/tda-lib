@@ -51,7 +51,7 @@ variable (k : Type) [Ring k] {X : TopCat.{0}}
 set_option quotPrecheck false in
 local notation "Mod" => ModuleCat.{0} k
 set_option quotPrecheck false in
-local notation "Sh" => X.Sheaf (ModuleCat.{0} k)
+local notation "Sh" => TopologicalSheaf (ModuleCat.{0} k) X
 
 variable {ι : Type*} {c : ComplexShape ι} (U V : Opens X)
 
@@ -136,7 +136,8 @@ private theorem modelBoundary_naturality {K L : HomologicalComplex Sh c}
   HomologySequence.δ_naturality (kernelSequenceMap (sectionsSquareMap k U V a))
     (openMVSequence_shortExact k U V K) (openMVSequence_shortExact k U V L) i j hij
 
-variable [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))] [HasDerivedCategory (ModuleCat.{0} k)]
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+  [HasDerivedCategory (ModuleCat.{0} k)]
 
 /-- Cohomology in degree `i` of derived sections over `U`. -/
 abbrev openCohomology (U : Opens X) (i : ℤ) : Plus Sh ⥤ Mod :=
@@ -195,7 +196,7 @@ private abbrev modelComplex (F : Plus Sh) : CochainComplex.Plus Sh :=
 
 private instance (F : Plus Sh) (i : ℤ) : TopCat.Sheaf.IsFlasque ((modelComplex k F).obj.X i) :=
   have : Injective ((modelComplex k F).obj.X i) := ((model k F).complex.obj.X i).property
-  isFlasque_of_injective k _
+  isFlasque_of_injective k ((modelComplex k F).obj.X i).toMathlib
 
 omit [HasDerivedCategory (ModuleCat.{0} k)] in
 private theorem exists_model_lift (K : CochainComplex.Plus Sh) (F : Plus Sh)
