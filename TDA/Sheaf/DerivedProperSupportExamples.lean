@@ -36,10 +36,15 @@ example :
   apply isIso_pushforwardWithProperSupportPlusToPushforward_of_closedSupport ℚ i hi f
     ((i ≫ f).hom.continuous.isProperMap) K
   intro n x hx
+  let stalk := TopCat.Sheaf.forget (ModuleCat.{0} ℚ) realLine ⋙
+    TopCat.Presheaf.stalkFunctor (ModuleCat.{0} ℚ) x
+  let sky := skyscraperSheafFunctor (X := realLine) (C := ModuleCat.{0} ℚ) x
+  let adj := stalkSkyscraperSheafAdjunction (X := realLine) (C := ModuleCat.{0} ℚ) x
+  letI : PreservesLimits sky := adj.rightAdjoint_preservesLimits
+  letI : sky.Additive := Functor.additive_of_preserves_binary_products sky
+  letI : stalk.Additive := adj.left_adjoint_additive
   rcases lt_trichotomy n 0 with h | rfl | h
-  · exact Functor.map_isZero
-      (TopCat.Sheaf.forget (ModuleCat.{0} ℚ) realLine ⋙ TopCat.Presheaf.stalkFunctor _ x)
-      (isZero_homology_of_isGE K 0 n h)
+  · exact stalk.map_isZero (isZero_homology_of_isGE K 0 n h)
   · have hx' : ¬ (0 : realLine) ⤳ x := by
       rw [specializes_iff_eq]
       rintro rfl
@@ -47,11 +52,7 @@ example :
     let e := (singleFunctorCompHomologyFunctorIsoPlus C 0).app F
     have hz := (skyscraperPresheafStalkOfNotSpecializesIsTerminal
       (0 : realLine) (ModuleCat.of ℚ ℚ) hx').isZero
-    let stalk := TopCat.Sheaf.forget (ModuleCat.{0} ℚ) realLine ⋙
-      TopCat.Presheaf.stalkFunctor (ModuleCat.{0} ℚ) x
     exact hz.of_iso (stalk.mapIso e)
-  · exact Functor.map_isZero
-      (TopCat.Sheaf.forget (ModuleCat.{0} ℚ) realLine ⋙ TopCat.Presheaf.stalkFunctor _ x)
-      (isZero_homology_of_isLE K 0 n h)
+  · exact stalk.map_isZero (isZero_homology_of_isLE K 0 n h)
 
 end TDA.Sheaf.DerivedProperSupportExamples
