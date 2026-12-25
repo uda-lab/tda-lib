@@ -648,6 +648,7 @@ import TDA.Persistence.SublevelDiagramLinearOrder
 import TDA.Persistence.LogScaleDiagramOrderFree
 import TDA.Persistence.Morse.Optimal.Count
 import TDA.Persistence.Morse.Optimal.Spokes
+import TDA.Persistence.Morse.Optimal.PortGraph
 import TDA.Persistence.UniverseDescent
 import TDA.Persistence.UniverseDescentInterleaving
 import TDA.Persistence.UniverseDescentBarcode

@@ -120,6 +120,19 @@ cross-version compatibility promise.
   disequalities `gapRing_ne_collarRing`, `gapRing_ne_rowRing` and `collarRing_ne_rowRing` are
   public.
 
+- Port incidence systems for finite vertex-cover instances:
+  `TDA.Persistence.Morse.Optimal.PortGraph` defines `Graph` with vertex positions and a
+  duplicate-free list of edges with strictly increasing endpoints; `covers` states that a vertex
+  set meets every edge.
+  `columnLabelEquiv` and `rowLabelEquiv` enumerate vertex/edge columns and vertex/incidence rows.
+  `ports` records one vertex-row occurrence per vertex column, two incidence-row occurrences in
+  each endpoint vertex column, and the two incidence rows plus two copies of each endpoint vertex
+  row in each edge column. `mass_ports` gives total mass `n + 10 * edges.length`, the four
+  `*_count_*` theorems give exact occurrence counts, and `rowHits_card` counts the incident
+  triangles in a fixed column by row occurrences. `PortGraphExamples` checks the empty graph, an
+  isolated vertex, the exact lists and endpoint triangle counts for one edge, and a three-edge
+  triangle graph with mass 33.
+
 - Interval components as classes of active tokens, in `TDA.Reeb.Complexity.Tokens`.
   `support`, `Active`, `link` and `Parts` give, for each open interval, the incidence classes
   of the vertex and arc tokens whose support lies in its envelope.
