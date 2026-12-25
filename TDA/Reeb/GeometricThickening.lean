@@ -562,7 +562,7 @@ theorem zeroIso_inv : zeroIso.inv = zeroSectionNatTrans 0 := by
 /-- The components of `zeroIso` are the zero homeomorphisms, the first projections
 `A × [0, 0] → A`. -/
 theorem zeroIso_hom_app_left_hom (A : Over (TopCat.of ℝ)) :
-    (zeroIso.hom.app A).left.hom = (zeroHomeomorph A.left : C(A.left × Band 0, A.left)) := rfl
+    (zeroIso.hom.app A).left.hom = (zeroHomeomorph A.left).toContinuousMap := rfl
 
 /-- The components of the inverse of `zeroIso` are the zero sections. -/
 theorem zeroIso_inv_app_left_hom (A : Over (TopCat.of ℝ)) :
