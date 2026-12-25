@@ -275,8 +275,7 @@ private theorem isSheaf_properSupportPresheaf (F : Sh[X]) :
       ((continuous_restrictedMap f U).comp continuous_subtype_val) hcover
     intro j
     apply (isProperMap_support_res_iff k f F (Opens.leSupr V j) s).mp
-    rw [hs j]
-    exact (sf j).property
+    exact (hs j).symm ▸ (sf j).property
   exact ⟨⟨s, hp⟩, fun j => Subtype.ext (hs j),
     fun t ht => Subtype.ext (huniq t.val fun j => congrArg Subtype.val (ht j))⟩
 

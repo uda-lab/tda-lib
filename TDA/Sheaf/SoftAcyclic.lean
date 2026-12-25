@@ -256,6 +256,10 @@ theorem isSoft_of_shortExact [CompactSpace X] [T2Space X]
     pullbackUnitRes_restrict i S.X₃ hU hV' hV]
   exact ht
 
+private local instance pushforwardToPtAdditive :
+    (TopCat.Sheaf.pushforward (ModuleCat.{0} k) (toPt X)).Additive :=
+  pushforward_additive k (toPt X)
+
 /-- Soft sheaves form an acyclic class for the direct image to a point on a compact
 Hausdorff space. -/
 theorem acyclicClass_isSoft [CompactSpace X] [T2Space X] :
@@ -275,8 +279,7 @@ theorem acyclicClass_isSoft [CompactSpace X] [T2Space X] :
     change pullbackUnitRes k j F htop _ = t
     rw [map_add, pullbackUnitRes_naturality_apply j i₁ htop,
       pullbackUnitRes_naturality_apply j i₂ htop, ha, hb]
-    have : P.Additive := inferInstanceAs
-      ((TopCat.Sheaf.pullback (ModuleCat.{0} k) j).Additive)
+    have : P.Additive := pullback_additive k j
     have hP := congrArg P.map h
     rw [P.map_add, P.map_comp, P.map_comp, P.map_id] at hP
     exact congrArg (fun φ : P.obj F ⟶ P.obj F => φ.hom.app (op ⊤) t) hP

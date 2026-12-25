@@ -168,6 +168,8 @@ private theorem isIso_unit_project_of_factors
     TopCat.isoOfHomeo (Homeomorph.setCongr hS)
   have h : f = e.hom ≫ project C ≫ i.hom :=
     TopCat.ext fun x => Subtype.ext (hf x)
+  letI := isIso_derivedUnit k i.hom
+  letI := isIso_derivedUnit k e.hom
   rw [h]
   have := isIso_unit_comp k (project C) i.hom
   exact isIso_unit_comp k e.hom (project C ≫ i.hom)
@@ -214,7 +216,7 @@ theorem isIso_derivedUnit_project_pi {V : Type} [Finite V] {C : Set (E × (V →
     have : IsIso (project C) := by
       change IsIso (TopCat.isoOfHomeo h.homeomorph).hom
       infer_instance
-    infer_instance
+    exact isIso_derivedUnit k (project C)
   · intro U _ ih C hc hv _ _
     let a : (E × (Option U → ℝ)) ≃L[ℝ] (E × (U → ℝ)) × ℝ := splitOption U
     let D := a '' C
@@ -236,6 +238,8 @@ theorem isIso_derivedUnit_project_pi {V : Type} [Finite V] {C : Set (E × (V →
     let i : TopCat.of C ≅ TopCat.of D := TopCat.isoOfHomeo (a.toHomeomorph.image C)
     have h : project C = i.hom ≫ project D ≫ project B ≫ j.hom :=
       TopCat.ext fun _ => Subtype.ext rfl
+    letI := isIso_derivedUnit k j.hom
+    letI := isIso_derivedUnit k i.hom
     rw [h]
     have := isIso_unit_comp k (project B) j.hom
     have := isIso_unit_comp k (project D) (project B ≫ j.hom)
