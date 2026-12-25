@@ -638,4 +638,234 @@ private theorem merge_arc_tokens_differ :
   change (0 : Fin 2) = 1 at hz
   exact Fin.zero_ne_one hz
 
+private noncomputable def mergeSelectedRow : Cell (around mergeGrid unitRadius).1 :=
+  roundCell mergeT mergeU unitRadius mergeTestCell
+
+private theorem mergeEpsZero : eps ⟨0, le_rfl⟩ = 0 := by
+  apply NNReal.eq
+  change ((0 : ℚ) : ℝ) = 0
+  norm_num [eps]
+
+private theorem mergeSelectedTargetEnvelope :
+    mergeGrid.real.envelope
+        (thicken (eps unitRadius) (view mergeT.real mergeSelectedRow)) =
+      mergeGrid.real.envelope
+        (thicken (eps unitRadius)
+          (thicken (eps unitRadius) (view mergeU.real mergeTestCell))) := by
+  calc
+    mergeGrid.real.envelope
+        (thicken (eps unitRadius) (view mergeT.real mergeSelectedRow)) =
+      mergeGrid.real.envelope
+        (thicken (eps unitRadius)
+          (mergeT.real.envelope
+            (thicken (eps unitRadius) (view mergeU.real mergeTestCell)))) :=
+      congrArg (fun I => mergeGrid.real.envelope (thicken (eps unitRadius) I))
+        (roundCell_spec mergeT mergeU unitRadius mergeTestCell)
+    _ = mergeGrid.real.envelope
+        (thicken (eps unitRadius)
+          (thicken (eps unitRadius) (view mergeU.real mergeTestCell))) :=
+      envelope_shift mergeAdequate.shift
+        (thicken (eps unitRadius) (view mergeU.real mergeTestCell))
+
+private theorem mergeSelectedFinalGapActive :
+    mergeGrid.real.K 0 ≤ mergeGrid.real.envelope
+      (thicken (eps unitRadius) (view mergeT.real mergeSelectedRow)) := by
+  rw [mergeSelectedTargetEnvelope]
+  exact mergeTestCell_final_gap_active
+
+private theorem mergeSelectedArcClasses :
+    Quot.mk link (arcAt
+      (thicken (eps unitRadius) (view mergeT.real mergeSelectedRow))
+      mergeSelectedFinalGapActive 0) =
+    Quot.mk link (arcAt
+      (thicken (eps unitRadius) (view mergeT.real mergeSelectedRow))
+      mergeSelectedFinalGapActive 1) := by
+  let hE : mergeGrid.real.envelope
+      (thicken (eps unitRadius) (thicken (eps unitRadius) mergeTestInterval)) =
+      mergeGrid.real.envelope
+        (thicken (eps unitRadius) (view mergeT.real mergeSelectedRow)) := by
+    calc
+      mergeGrid.real.envelope
+          (thicken (eps unitRadius) (thicken (eps unitRadius) mergeTestInterval)) =
+        mergeGrid.real.envelope
+          (thicken (eps unitRadius)
+            (thicken (eps unitRadius) (view mergeU.real mergeTestCell))) := by
+              rw [mergeTestCell_view]
+      _ = mergeGrid.real.envelope
+          (thicken (eps unitRadius) (view mergeT.real mergeSelectedRow)) :=
+        mergeSelectedTargetEnvelope.symm
+  have h := congrArg (moveEq mergeGrid.real mergeLayers hE) merged_arc_classes
+  have h0 : moveEq mergeGrid.real mergeLayers hE
+      (Quot.mk link (arcAt
+        (thicken (eps unitRadius) (thicken (eps unitRadius) mergeTestInterval))
+        ((mergeGrid.real.K_le_J_castSucc 0).trans
+          (mergeGrid.real.J_le_envelope lowerLevel_mem_double_thickening)) 0)) =
+      Quot.mk link (arcAt
+        (thicken (eps unitRadius) (view mergeT.real mergeSelectedRow))
+        mergeSelectedFinalGapActive 0) := by
+    rw [moveEq_mk]
+    congr 1
+  have h1 : moveEq mergeGrid.real mergeLayers hE
+      (Quot.mk link (arcAt
+        (thicken (eps unitRadius) (thicken (eps unitRadius) mergeTestInterval))
+        ((mergeGrid.real.K_le_J_castSucc 0).trans
+          (mergeGrid.real.J_le_envelope lowerLevel_mem_double_thickening)) 1)) =
+      Quot.mk link (arcAt
+        (thicken (eps unitRadius) (view mergeT.real mergeSelectedRow))
+        mergeSelectedFinalGapActive 1) := by
+    rw [moveEq_mk]
+    congr 1
+  exact h0.symm.trans (h.trans h1)
+
+private def mergeInclusionSelect (d : Cell (around mergeGrid unitRadius).1)
+    (x : Active mergeGrid.real mergeLayers (view mergeT.real d)) :
+    Active mergeGrid.real mergeLayers
+      (thicken (eps unitRadius) (view mergeT.real d)) :=
+  ⟨x.val, x.property.trans
+    (mergeGrid.real.envelope_mono (le_thicken (eps unitRadius) (view mergeT.real d)))⟩
+
+private noncomputable def mergeSelectB (d : Cell (around mergeGrid unitRadius).1)
+    (x : Active mergeGrid.real mergeLayers (view mergeT.real d)) :
+    Active mergeGrid.real mergeLayers
+      (thicken (eps unitRadius) (view mergeT.real d)) := by
+  classical
+  exact if hd : d = mergeSelectedRow then
+    hd.symm ▸ if hx : (hd ▸ x).val = .inr ⟨(0 : Fin 1), (0 : Fin 2)⟩ then
+      arcAt (thicken (eps unitRadius) (view mergeT.real mergeSelectedRow))
+        mergeSelectedFinalGapActive 1
+    else mergeInclusionSelect mergeSelectedRow (hd ▸ x)
+  else mergeInclusionSelect d x
+
+private theorem merge_inclusion_run (d : Cell (around mergeGrid unitRadius).1)
+    (x : Active mergeGrid.real mergeLayers (view mergeT.real d)) :
+    (inclusionTable mergeT.real unitRadius).run d (Quot.mk link x) =
+      Quot.mk link (mergeInclusionSelect d x) := by
+  change push mergeGrid.real mergeLayers (le_thicken (eps unitRadius) (view mergeT.real d))
+    (Quot.mk link x) = Quot.mk link (mergeInclusionSelect d x)
+  rw [push_mk]
+  rfl
+
+private theorem merge_inclusion_selector_represents_run
+    (d : Cell (around mergeGrid unitRadius).1)
+    (x : Active mergeGrid.real mergeLayers (view mergeT.real d)) :
+    (inclusionTable mergeT.real unitRadius).run d (Quot.mk link x) =
+      Quot.mk link (mergeSelectB d x) := by
+  by_cases hd : d = mergeSelectedRow
+  · by_cases hx : x.val = .inr ⟨(0 : Fin 1), (0 : Fin 2)⟩
+    · subst d
+      have hin : mergeInclusionSelect mergeSelectedRow x =
+          arcAt (thicken (eps unitRadius) (view mergeT.real mergeSelectedRow))
+            mergeSelectedFinalGapActive 0 := by
+        apply Subtype.ext
+        exact hx
+      calc
+        (inclusionTable mergeT.real unitRadius).run mergeSelectedRow (Quot.mk link x) =
+            Quot.mk link (mergeInclusionSelect mergeSelectedRow x) :=
+          merge_inclusion_run mergeSelectedRow x
+        _ = Quot.mk link (arcAt
+              (thicken (eps unitRadius) (view mergeT.real mergeSelectedRow))
+              mergeSelectedFinalGapActive 0) := congrArg (Quot.mk link) hin
+        _ = Quot.mk link (arcAt
+              (thicken (eps unitRadius) (view mergeT.real mergeSelectedRow))
+              mergeSelectedFinalGapActive 1) := mergeSelectedArcClasses
+        _ = Quot.mk link (mergeSelectB mergeSelectedRow x) := by
+              simp [mergeSelectB, hx]
+    · subst d
+      simpa [mergeSelectB, hx] using merge_inclusion_run mergeSelectedRow x
+  · simpa [mergeSelectB, hd] using merge_inclusion_run d x
+
+private theorem merge_round_from_all_selectedTokens :
+    Round mergeAdequate mergeU.real (inclusionTable mergeT.real unitRadius)
+      (inclusionTable mergeT.real unitRadius) := by
+  exact (round_iff_selectedRunTokens mergeGrid mergeT mergeU unitRadius mergeAdequate
+    (inclusionTable mergeT.real unitRadius) (inclusionTable mergeT.real unitRadius)
+    mergeInclusionSelect mergeSelectB merge_inclusion_run
+    merge_inclusion_selector_represents_run).2
+      ((round_iff_selectedRunTokens mergeGrid mergeT mergeU unitRadius mergeAdequate
+        (inclusionTable mergeT.real unitRadius) (inclusionTable mergeT.real unitRadius)
+        mergeInclusionSelect mergeSelectB merge_inclusion_run
+        merge_inclusion_selector_represents_run).1 inclusionRound)
+
+private theorem merge_test_selected_final_token_differs :
+    let c := mergeTestCell
+    let x : Active mergeGrid.real mergeLayers (view mergeU.real c) :=
+      arcAt (view mergeU.real c) mergeTestCell_gap_active 0
+    let I := view mergeU.real c
+    let c₀ := roundCell mergeT mergeU ⟨0, le_rfl⟩ c
+    let c₁ := roundCell mergeT mergeU unitRadius c
+    let c₂ := roundCell mergeGrid mergeU
+      ⟨unitRadius.val + unitRadius.val,
+        add_nonneg unitRadius.property unitRadius.property⟩ c
+    let h₀ : mergeGrid.real.envelope I = mergeGrid.real.envelope (view mergeT.real c₀) := by
+      rw [roundCell_spec, mergeEpsZero, thicken_zero]
+      exact (envelope_refine mergeAdequate.base I).symm
+    let h₁ : mergeGrid.real.envelope (thicken (eps unitRadius) (view mergeT.real c₀)) =
+        mergeGrid.real.envelope (view mergeT.real c₁) := by
+      calc
+        mergeGrid.real.envelope (thicken (eps unitRadius) (view mergeT.real c₀)) =
+            mergeGrid.real.envelope (thicken (eps unitRadius) I) := by
+              rw [roundCell_spec, mergeEpsZero, thicken_zero]
+              exact envelope_shift mergeAdequate.shift I
+        _ = mergeGrid.real.envelope (view mergeT.real c₁) := by
+              rw [roundCell_spec]
+              exact (envelope_refine mergeAdequate.base
+                (thicken (eps unitRadius) I)).symm
+    let h₂ : mergeGrid.real.envelope
+        (thicken (eps unitRadius) (view mergeT.real c₁)) =
+          mergeGrid.real.envelope (view mergeGrid.real c₂) := by
+      have hdouble : thicken (eps unitRadius) (thicken (eps unitRadius) I) =
+          thicken (eps (doubleRadius unitRadius)) I := by
+        calc
+          thicken (eps unitRadius) (thicken (eps unitRadius) I) =
+              thicken (eps unitRadius + eps unitRadius) I := thicken_thicken' _ _ _
+          _ = thicken (eps (doubleRadius unitRadius)) I := by rw [← eps_doubleRadius]
+      calc
+        mergeGrid.real.envelope (thicken (eps unitRadius) (view mergeT.real c₁)) =
+            mergeGrid.real.envelope (thicken (eps unitRadius) (thicken (eps unitRadius) I)) := by
+              rw [roundCell_spec]
+              exact envelope_shift mergeAdequate.shift (thicken (eps unitRadius) I)
+        _ = mergeGrid.real.envelope (view mergeGrid.real c₂) := by
+              rw [roundCell_spec, hdouble, mergeGrid.real.envelope_envelope]
+              rfl
+    let x₀ : Active mergeGrid.real mergeLayers (view mergeT.real c₀) :=
+      ⟨x.val, x.property.trans h₀.le⟩
+    let y₀ := mergeInclusionSelect c₀ x₀
+    let y₁ : Active mergeGrid.real mergeLayers (view mergeT.real c₁) :=
+      ⟨y₀.val, y₀.property.trans h₁.le⟩
+    let z₀ := mergeSelectB c₁ y₁
+    let z₁ : Active mergeGrid.real mergeLayers (view mergeGrid.real c₂) :=
+      ⟨z₀.val, z₀.property.trans h₂.le⟩
+    let hI₂ : view mergeU.real c ≤
+        thicken (eps unitRadius) (thicken (eps unitRadius) (view mergeU.real c)) :=
+      (le_thicken (eps unitRadius) (view mergeU.real c)).trans
+        (le_thicken (eps unitRadius)
+          (thicken (eps unitRadius) (view mergeU.real c)))
+    let hF : view mergeU.real c ≤ view mergeGrid.real c₂ := by
+      have hdouble : thicken (eps unitRadius) (thicken (eps unitRadius) I) =
+          thicken (eps (doubleRadius unitRadius)) I := by
+        calc
+          thicken (eps unitRadius) (thicken (eps unitRadius) I) =
+              thicken (eps unitRadius + eps unitRadius) I := thicken_thicken' _ _ _
+          _ = thicken (eps (doubleRadius unitRadius)) I := by rw [← eps_doubleRadius]
+      calc
+        I ≤ thicken (eps unitRadius) (thicken (eps unitRadius) I) := hI₂
+        _ ≤ mergeGrid.real.envelope
+            (thicken (eps unitRadius) (thicken (eps unitRadius) I)) :=
+          mergeGrid.real.le_envelope _
+        _ = view mergeGrid.real c₂ := by rw [roundCell_spec, hdouble]; rfl
+    let x₂ : Active mergeGrid.real mergeLayers (view mergeGrid.real c₂) :=
+      ⟨x.val, x.property.trans (mergeGrid.real.envelope_mono hF)⟩
+    z₁.val ≠ x₂.val ∧ Quot.mk link z₁ = Quot.mk link x₂ := by
+  have htest := (round_iff_selectedRunTokens mergeGrid mergeT mergeU unitRadius mergeAdequate
+    (inclusionTable mergeT.real unitRadius) (inclusionTable mergeT.real unitRadius)
+    mergeInclusionSelect mergeSelectB merge_inclusion_run
+    merge_inclusion_selector_represents_run).1 inclusionRound mergeTestCell
+      (arcAt (view mergeU.real mergeTestCell) mergeTestCell_gap_active 0)
+  refine ⟨?_, htest⟩
+  simp [mergeSelectB, mergeSelectedRow, mergeInclusionSelect, arcAt]
+  intro heq
+  have hz : (1 : Fin 2) = 0 :=
+    congrArg (fun p : Σ e : Fin 1, Fin 2 => p.2) heq
+  exact Fin.zero_ne_one hz.symm
+
 end TDA.Reeb.Complexity

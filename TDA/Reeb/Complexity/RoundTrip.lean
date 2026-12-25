@@ -412,7 +412,7 @@ test is equality of their final component class with the starting token's class;
 selected representative leaves this class equality unchanged. -/
 theorem round_iff_selectedRunTokens
     (g : Grid n) (t : Grid m) (u : Grid k) (r : Radius)
-    (h : Adequate g.real t.real (eps r)) (q : Adequate t.real u.real (eps r))
+    (h : Adequate g.real t.real (eps r))
     (a : Table g.real t.real L N (eps r)) (b : Table g.real t.real N L (eps r))
     (selectA : ∀ d : Cell m, Active g.real L (view t.real d) →
       Active g.real N (thicken (eps r) (view t.real d)))
@@ -489,7 +489,6 @@ theorem round_iff_selectedRunTokens
         let x₂ : Active g.real L (view g.real c₂) :=
           ⟨x.val, x.property.trans (g.real.envelope_mono hF)⟩
         Quot.mk link z₁ = Quot.mk link x₂ := by
-          have _hq : Adequate t.real u.real (eps r) := q
           constructor
           · intro hround c x
             exact (selectedCell_iff g t u r h a b selectA selectB ha hb c x).1
