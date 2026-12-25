@@ -10891,3 +10891,15 @@ set_option linter.auxLemma false
 
 #print axioms TDA.Persistence.InterleavingComplexity.forward_cost
 #print axioms TDA.Persistence.InterleavingComplexity.reverse_cost
+#print axioms TDA.Persistence.InterleavingComplexity.idx_value
+#print axioms TDA.Persistence.InterleavingComplexity.ridx_value
+#print axioms TDA.Persistence.InterleavingComplexity.presentation_generatorGrade_apply
+#print axioms TDA.Persistence.InterleavingComplexity.presentation_relationGrade_apply
+#print axioms TDA.Persistence.InterleavingComplexity.presentation_coefficients_apply
+#print axioms TDA.Persistence.InterleavingComplexity.gen_presentation_idx
+#print axioms TDA.Persistence.InterleavingComplexity.rel_presentation_ridx
+#print axioms TDA.Persistence.InterleavingComplexity.D_presentation_apply
+#print axioms TDA.Persistence.InterleavingComplexity.sumSlots_apply
+#print axioms TDA.Persistence.InterleavingComplexity.sumSlots_mul_D
+#print axioms TDA.Persistence.InterleavingComplexity.live_kernel
+#print axioms TDA.Persistence.InterleavingComplexity.cls_eq_iff_sumSlots_eq
