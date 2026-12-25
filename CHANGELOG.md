@@ -108,6 +108,15 @@ cross-version compatibility promise.
   `moveEq_mk`, `moveEq_symm_mk` and `moveEq_eq_push` identifies the classes of intervals with
   equal envelopes.
 
+- Natural identification of active-token classes with the existing finite-data component
+  cosheaf, in `TDA.Reeb.Complexity.TokenEquiv`. `partsEquiv` identifies `Parts S L I` with
+  `(L.data.toCosheaf S).obj I` for every open interval, and `partsEquiv_natural` commutes with
+  every interval inclusion. `partsEquiv_vertexLabel`, `partsEquiv_arcLabel`,
+  `partsEquiv_symm_vertexLabel` and `partsEquiv_symm_arcLabel` give the representative equations
+  for the existing vertex and edge labels. The
+  `TokenEquivExamples` fixtures check gap, star, union, top, tail and bottom cases, including
+  `n = 0` with zero and two isolated vertices.
+
 ## v0.7.1
 
 Published 2026-12-25. [Release notes](https://github.com/uda-lab/tda-lib/releases/tag/v0.7.1)
