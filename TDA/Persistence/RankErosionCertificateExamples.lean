@@ -1,5 +1,8 @@
-import TDA.Persistence
+import Mathlib.Combinatorics.Quiver.ReflQuiver
+import TDA.Persistence.FinitePresentationIndexLift
 import TDA.Persistence.RankErosionAttainmentExamples
+import TDA.Persistence.RankErosionCertificate
+import TDA.Persistence.RankErosionWitness
 
 /-!
 # Erosion certificates: executed tests, the fixed-radius comparison and nonseparation

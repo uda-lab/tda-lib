@@ -1,4 +1,5 @@
-import TDA.Reeb
+import Mathlib.Topology.NoetherianSpace
+import TDA.Reeb.ThickeningCylinder
 import TDA.Reeb.ThickeningSliceExamples
 import TDA.Topology.QuotientProductExamples
 

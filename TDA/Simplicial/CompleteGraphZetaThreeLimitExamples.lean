@@ -1,4 +1,4 @@
-import TDA.Simplicial
+import TDA.Simplicial.CompleteGraphZetaThreeLimit
 import TDA.Simplicial.GraphUniformExpectationExamples
 
 set_option autoImplicit false

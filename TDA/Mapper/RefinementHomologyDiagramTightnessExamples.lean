@@ -1,4 +1,4 @@
-import TDA.Mapper
+import TDA.Mapper.RefinementHomologyDiagramTightness
 import TDA.Mapper.RefinementHomologyDiagramExamples
 
 /-!

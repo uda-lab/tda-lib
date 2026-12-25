@@ -1,5 +1,6 @@
-import TDA.Persistence
+import TDA.Persistence.FiniteFilterStability
 import TDA.Persistence.SublevelLossDerivativeExamples
+import TDA.Persistence.SublevelLossHessian
 
 /-! Nonlinear losses, persistent diagonal cancellation, and presentation changes. -/
 
