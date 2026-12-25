@@ -187,12 +187,12 @@ instance isIso_q_zero : IsIso (q 0) := by
     · simp [q, diagonalZero]
   · exact TopCat.ext fun x => by simp [q, diagonalZero]
 
-variable (k : Type) [Ring k] [HasDerivedCategory (realLine.Sheaf (ModuleCat.{0} k))]
-  [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat.{0} k))]
+variable (k : Type) [Ring k] [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine)]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (D a))]
 
 /-- The band functor `T_a F = R(q_a)_* p_a⁻¹ F` on `D⁺(Sh(ℝ; k))`. -/
-abbrev T (a : ℝ) : DerivedCategory.Plus (realLine.Sheaf (ModuleCat.{0} k)) ⥤
-    DerivedCategory.Plus (realLine.Sheaf (ModuleCat.{0} k)) :=
+abbrev T (a : ℝ) : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) realLine) ⥤
+    DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) realLine) :=
   pullbackPlus k (p a) ⋙ pushforwardPlus k (q a)
 
 /-- The radius map `T_b ⟶ T_a` for `a ≤ b`: the derived unit of the closed inclusion
@@ -202,7 +202,7 @@ def restr {a b : ℝ} (h : a ≤ b) : T k b ⟶ T k a :=
 
 /-- The components of the radius map. -/
 lemma restr_app {a b : ℝ} (h : a ≤ b)
-    (M : DerivedCategory.Plus (realLine.Sheaf (ModuleCat.{0} k))) :
+    (M : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) realLine)) :
     (restr k h).app M =
       (pushforwardPlus k (q b)).map ((derivedUnit k (incl h)).app ((pullbackPlus k (p b)).obj M)) ≫
         (pushforwardPlusCompIso k (incl h) (q b)).inv.app

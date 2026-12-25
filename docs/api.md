@@ -8583,11 +8583,16 @@ subcomplex to a complex with a homotopy `0 ≃ 𝟙`.
 
 ## Closed-band functors on `D⁺(Sh(ℝ; k))`
 
-`TDA.Sheaf.DerivedPlus` works with sheaves of modules `X.Sheaf (ModuleCat k)` over a ring `k` on
-`X : TopCat` and their bounded below derived categories `DerivedCategory.Plus`. Its sheaf statements
-use one universe `u`: `k : Type u`, values in `ModuleCat.{u} k` and spaces in `TopCat.{u}`; the band
-modules below use `u = 0`. Each derived category structure is an instance argument
-`[HasDerivedCategory (X.Sheaf (ModuleCat k))]`; the fixtures use Mathlib's
+`TDA.Sheaf.TopologicalSheaf C X` is the carrier for derived sheaf functors, definitionally equal
+to `TopCat.Sheaf C X`. An underived sheaf can be passed directly by definitional equality or
+written as `TopologicalSheaf.ofMathlib F`. Use the carrier's instances when forming derived
+functors and their categories.
+
+`TDA.Sheaf.DerivedPlus` uses `TopologicalSheaf (ModuleCat k) X` and its bounded below derived
+category `DerivedCategory.Plus`. Its sheaf statements use one universe `u`: `k : Type u`,
+values in `ModuleCat.{u} k` and spaces in `TopCat.{u}`. The band modules below use `u = 0`.
+Each derived category structure is an instance argument
+`[HasDerivedCategory (TopologicalSheaf (ModuleCat k) X)]`. The fixtures use Mathlib's
 `HasDerivedCategory.standard` as a local instance.
 
 - `pullbackPlus k f` is the right derived functor of the exact inverse image `f⁻¹`
