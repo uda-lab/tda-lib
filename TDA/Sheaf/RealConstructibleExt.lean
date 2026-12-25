@@ -21,7 +21,7 @@ on `ℝ` (`TDA.Sheaf.RealConstructible`).
 * `sections_exact_star`: for every injective resolution `R` of `Φ N` and every vertex `v`, the
   complex of sections of `R` over `star p v` is exact in every degree `q + 1`, that is
   `Hⁿ(star p v; Φ N) = 0` for `n ≥ 1`. The resolution restricted to the star is exact
-  (`TopCat.Sheaf.pullback` is exact), its sections over the star are those of `R`
+  (`TopologicalSheaf.pullback` is exact), its sections over the star are those of `R`
   (`pullbackOpenSectionsIso`), and `sections_exact_ordConnected` applies on the open interval
   `star p v`: in degree `1` with the germ-surjectivity of `ι⁻¹ (Φ N)` above, in degrees `≥ 2`
   with that of the inverse images of the injective terms.
@@ -113,8 +113,8 @@ private theorem exists_cell (hp : StrictMono p) {y : ℝ} (hy : y ∉ breakpoint
 section over `W`. -/
 theorem germ_extension_surjective (hp : StrictMono p) (N : Diagram k (orient m))
     {W : Opens realLine} (hW : ∀ y ∈ W, y ∉ breakpoints p) {y : ℝ} (hy : y ∈ W) :
-    Function.Surjective (((extension k hp).obj N).presheaf.germ W y hy) := by
-  let G := (extension k hp).obj N
+    Function.Surjective (((TopologicalSheaf.asTarget (extension k hp)).obj N).presheaf.germ W y hy) := by
+  let G := (TopologicalSheaf.asTarget (extension k hp)).obj N
   intro g
   obtain ⟨W₀, hyW₀, t, rfl⟩ := TopCat.Presheaf.exists_germ_eq G.presheaf g
   obtain ⟨v, hyv, hv⟩ := exists_cell hp (hW y hy)
@@ -181,8 +181,8 @@ theorem germ_pullback_extension_star_surjective (hp : StrictMono p) (N : Diagram
     (v : Fin (2 * m + 1)) {c : ℝ} (hc : ∀ y ∈ star p v, y ∈ breakpoints p → y = c)
     (V : Opens (TopCat.of (star p v : Set ℝ))) (hV : ∀ y ∈ V, (y : ℝ) ≠ c)
     (x : TopCat.of (star p v : Set ℝ)) (hx : x ∈ V) :
-    Function.Surjective (((TopCat.Sheaf.pullback (ModuleCat.{0} k) (star p v).inclusion').obj
-      ((extension k hp).obj N)).presheaf.germ V x hx) := by
+    Function.Surjective (((TopologicalSheaf.pullback (ModuleCat.{0} k) (star p v).inclusion').obj
+      ((TopologicalSheaf.asTarget (extension k hp)).obj N)).presheaf.germ V x hx) := by
   have hO : IsOpen ((breakpoints p : Set ℝ)ᶜ) :=
     (breakpoints p).finite_toSet.isClosed.isOpen_compl
   let W : Opens realLine := star p v ⊓ ⟨_, hO⟩
@@ -199,19 +199,19 @@ a section of `R^{q+1}` over `star p v` killed by the differential is the image o
 `R^q` over `star p v`: `H^{q+1}(star p v; Φ N) = 0`. This is the hypothesis of
 `ext_extension_representable_eq_zero` and `ext_extension_sumTensor_eq_zero`. -/
 theorem sections_exact_star (hp : StrictMono p) (N : Diagram k (orient m))
-    (R : InjectiveResolution ((extension k hp).obj N)) (v : Fin (2 * m + 1)) (q : ℕ)
+    (R : InjectiveResolution ((TopologicalSheaf.asTarget (extension k hp)).obj N)) (v : Fin (2 * m + 1)) (q : ℕ)
     (s : (R.cocomplex.X (q + 1)).presheaf.obj (op (star p v)))
     (hs : (R.cocomplex.d (q + 1) (q + 2)).hom.app _ s = 0) :
     ∃ t : (R.cocomplex.X q).presheaf.obj (op (star p v)),
       (R.cocomplex.d q (q + 1)).hom.app _ t = s := by
   let U := star p v
-  let P := TopCat.Sheaf.pullback (ModuleCat.{0} k) U.inclusion'
+  let P := TopologicalSheaf.pullback (ModuleCat.{0} k) U.inclusion'
   have : P.Additive := pullback_additive k U.inclusion'
   have : PreservesFiniteLimits P := pullback_preservesFiniteLimits k U.inclusion'
-  let adj := TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) U.inclusion'
+  let adj := TopologicalSheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) U.inclusion'
   have : PreservesColimits P := adj.leftAdjoint_preservesColimits
   let e := TDA.Sheaf.pullbackOpenSectionsIso k U
-  have nat : ∀ {F G : TopCat.Sheaf (ModuleCat.{0} k) realLine} (φ : F ⟶ G)
+  have nat : ∀ {F G : TopologicalSheaf (ModuleCat.{0} k) realLine} (φ : F ⟶ G)
       (x : (P.obj F).presheaf.obj (op ⊤)),
       (e.app G).hom ((P.map φ).hom.app (op ⊤) x) = φ.hom.app (op U) ((e.app F).hom x) :=
     fun φ x => ConcreteCategory.congr_hom (e.hom.naturality φ) x
@@ -220,9 +220,14 @@ theorem sections_exact_star (hp : StrictMono p) (N : Diagram k (orient m))
   let s' := (e.app _).inv s
   have hs' : (P.map (R.cocomplex.d (q + 1) (q + 2))).hom.app (op ⊤) s' = 0 := by
     apply (e.app _).toLinearEquiv.injective
-    change (e.app _).hom _ = (e.app _).hom 0
-    rw [nat, Iso.inv_hom_id_apply, map_zero]
-    exact hs
+    let d := R.cocomplex.d (q + 1) (q + 2)
+    change (e.app _).hom ((P.map d).hom.app (op ⊤) s') = (e.app _).hom 0
+    calc
+      _ = d.hom.app (op U) ((e.app (R.cocomplex.X (q + 1))).hom s') := nat d s'
+      _ = d.hom.app (op U) s := congrArg (fun t => d.hom.app (op U) t)
+        (Iso.inv_hom_id_apply (e.app (R.cocomplex.X (q + 1))) s)
+      _ = 0 := hs
+      _ = _ := (map_zero _).symm
   have key : ∃ t' : (P.obj (R.cocomplex.X q)).presheaf.obj (op ⊤),
       (P.map (R.cocomplex.d q (q + 1))).hom.app (op ⊤) t' = s' := by
     cases q with
@@ -231,11 +236,14 @@ theorem sections_exact_star (hp : StrictMono p) (N : Diagram k (orient m))
         (P.map (R.cocomplex.d 1 2)) _ _ (R.exact₀.map P) ((R.exact_succ 0).map P)
         (germ_pullback_extension_star_surjective k hp N v hc) s' hs'
     | succ q =>
-      have := isFlasque_of_injective k (R.cocomplex.X q)
+      have hF : TopCat.Sheaf.IsFlasque (R.cocomplex.X q) :=
+        @isFlasque_of_injective k _ _ (R.cocomplex.X q).toMathlib
+          (TopologicalSheaf.injectiveToMathlib (R.cocomplex.X q))
       exact sections_exact_ordConnected k hS c (P.map (R.cocomplex.d q (q + 1)))
         (P.map (R.cocomplex.d (q + 1) (q + 2))) (P.map (R.cocomplex.d (q + 2) (q + 3))) _ _
         ((R.exact_succ q).map P) ((R.exact_succ (q + 1)).map P)
-        (fun V _ => germSurjective_pullback_of_isFlasque _ _ V) s' hs'
+        (fun V _ => @germSurjective_pullback_of_isFlasque k _ _ _ U.inclusion'
+          (R.cocomplex.X q) hF V) s' hs'
   obtain ⟨t', ht'⟩ := key
   refine ⟨(e.app _).hom t', ?_⟩
   rw [← nat, ht', Iso.inv_hom_id_apply]
@@ -244,13 +252,13 @@ theorem sections_exact_star (hp : StrictMono p) (N : Diagram k (orient m))
 
 section Ext
 
-variable [HasExt.{0} (TopCat.Sheaf (ModuleCat.{0} k) realLine)]
+variable [HasExt.{0} (TopologicalSheaf (ModuleCat.{0} k) realLine)]
 
 /-- **`Ext` out of `Φ P_v` into `Φ N` vanishes in positive degrees**:
 `Ext^{q+1}(Φ P_v, Φ N) = 0` for every vertex `v` and every diagram `N`. -/
 theorem ext_representable_extension_eq_zero (hp : StrictMono p) (v : Fin (2 * m + 1))
     (N : Diagram k (orient m)) (q : ℕ)
-    (e : Ext ((extension k hp).obj (representable k (orient m) v)) ((extension k hp).obj N)
+    (e : Ext ((TopologicalSheaf.asTarget (extension k hp)).obj (representable k (orient m) v)) ((TopologicalSheaf.asTarget (extension k hp)).obj N)
       (q + 1)) : e = 0 :=
   ext_extension_representable_eq_zero k hp v _ (injectiveResolution _) q
     (sections_exact_star k hp N _ v q) e
@@ -259,7 +267,7 @@ theorem ext_representable_extension_eq_zero (hp : StrictMono p) (v : Fin (2 * m 
 degrees**: `Ext^{q+1}(Φ (⊕_j P_(σ j) ⊗ V_j), Φ N) = 0` for every diagram `N`. -/
 theorem ext_sumTensor_extension_eq_zero (hp : StrictMono p) {J : Type} [Fintype J]
     (σ : J → Fin (2 * m + 1)) (V : J → ModuleCat.{0} k) (N : Diagram k (orient m)) (q : ℕ)
-    (e : Ext ((extension k hp).obj (sumTensor (o := orient m) σ V)) ((extension k hp).obj N)
+    (e : Ext ((TopologicalSheaf.asTarget (extension k hp)).obj (sumTensor (o := orient m) σ V)) ((TopologicalSheaf.asTarget (extension k hp)).obj N)
       (q + 1)) : e = 0 :=
   ext_extension_sumTensor_eq_zero k hp σ V _ (injectiveResolution _) q
     (fun j => sections_exact_star k hp N _ (σ j) q) e
@@ -272,7 +280,7 @@ variable [HasExt.{0} (Diagram k (orient m))]
 the map `Ext^n(M, N) ⟶ Ext^n(Φ M, Φ N)` induced by the exact functor `Φ` is bijective:
 `Ext` of diagrams is `Ext` of the extended sheaves in all sheaves of `k`-modules on `ℝ`. -/
 theorem mapExt_bijective_extension (hp : StrictMono p) (M N : Diagram k (orient m)) (n : ℕ) :
-    Function.Bijective ((extension k hp).mapExtAddHom M N n) := by
+    Function.Bijective ((TopologicalSheaf.asTarget (extension k hp)).mapExtAddHom M N n) := by
   induction n generalizing M with
   | zero =>
     simpa [Ext.mapExactFunctor₀] using
@@ -282,12 +290,12 @@ theorem mapExt_bijective_extension (hp : StrictMono p) (M N : Diagram k (orient 
     have hS : S.ShortExact := resolution_shortExact M
     have h₂ : ∀ e : Ext S.X₂ N (n + 1), e = 0 := fun e =>
       Ext.eq_zero_of_projective (P := resolutionMiddle M) e
-    have h₂' : ∀ e : Ext ((extension k hp).obj S.X₂) ((extension k hp).obj N) (n + 1),
+    have h₂' : ∀ e : Ext ((TopologicalSheaf.asTarget (extension k hp)).obj S.X₂) ((TopologicalSheaf.asTarget (extension k hp)).obj N) (n + 1),
         e = 0 :=
       fun e => ext_sumTensor_extension_eq_zero k hp _ _ N n e
     exact AddMonoidHom.bijective_of_surjective_of_bijective_of_right_exact _ _ _ _
-      ((extension k hp).mapExtAddHom S.X₂ N n) ((extension k hp).mapExtAddHom S.X₁ N n)
-      ((extension k hp).mapExtAddHom S.X₃ N (n + 1))
+      ((TopologicalSheaf.asTarget (extension k hp)).mapExtAddHom S.X₂ N n) ((TopologicalSheaf.asTarget (extension k hp)).mapExtAddHom S.X₁ N n)
+      ((TopologicalSheaf.asTarget (extension k hp)).mapExtAddHom S.X₃ N (n + 1))
       (by
         ext x
         simp [Ext.mapExactFunctor_comp, Ext.mapExactFunctor_mk₀])
@@ -297,22 +305,22 @@ theorem mapExt_bijective_extension (hp : StrictMono p) (M N : Diagram k (orient 
       ((ShortComplex.ab_exact_iff_function_exact _).1
         (Ext.contravariant_sequence_exact₁' hS N n (n + 1) (add_comm 1 n)))
       ((ShortComplex.ab_exact_iff_function_exact _).1
-        (Ext.contravariant_sequence_exact₁' (hS.map_of_exact (extension k hp))
-          ((extension k hp).obj N) n (n + 1) (add_comm 1 n)))
+        (Ext.contravariant_sequence_exact₁' (hS.map_of_exact (TopologicalSheaf.asTarget (extension k hp)))
+          ((TopologicalSheaf.asTarget (extension k hp)).obj N) n (n + 1) (add_comm 1 n)))
       (hn _).surjective (hn _)
       (fun x₃ ↦ Ext.contravariant_sequence_exact₃ hS _ x₃ (h₂ _) (add_comm 1 n))
-      (fun y₃ ↦ Ext.contravariant_sequence_exact₃ (hS.map_of_exact (extension k hp)) _ y₃
+      (fun y₃ ↦ Ext.contravariant_sequence_exact₃ (hS.map_of_exact (TopologicalSheaf.asTarget (extension k hp))) _ y₃
         (h₂' _) (add_comm 1 n))
 
 /-- **The `Ext` comparison as an additive equivalence**
 `Ext^n(M, N) ≃+ Ext^n(Φ M, Φ N)`, given by `Φ` (`mapExt_bijective_extension`). -/
 noncomputable def extensionExtEquiv (hp : StrictMono p) (M N : Diagram k (orient m)) (n : ℕ) :
-    Ext M N n ≃+ Ext ((extension k hp).obj M) ((extension k hp).obj N) n :=
+    Ext M N n ≃+ Ext ((TopologicalSheaf.asTarget (extension k hp)).obj M) ((TopologicalSheaf.asTarget (extension k hp)).obj N) n :=
   AddEquiv.ofBijective _ (mapExt_bijective_extension k hp M N n)
 
 /-- `extensionExtEquiv` maps a class by the exact functor `Φ`. -/
 theorem extensionExtEquiv_apply (hp : StrictMono p) (M N : Diagram k (orient m)) (n : ℕ)
-    (e : Ext M N n) : extensionExtEquiv k hp M N n e = e.mapExactFunctor (extension k hp) :=
+    (e : Ext M N n) : extensionExtEquiv k hp M N n e = e.mapExactFunctor (TopologicalSheaf.asTarget (extension k hp)) :=
   rfl
 
 end Comparison
@@ -321,7 +329,7 @@ end Comparison
 `Ext^n(Φ M, Φ N) = 0` for all diagrams `M`, `N` and `n ≥ 2`, computed in all sheaves of
 `k`-modules on `ℝ`. -/
 theorem ext_extension_eq_zero_of_two_le (hp : StrictMono p) (M N : Diagram k (orient m))
-    {n : ℕ} (hn : 2 ≤ n) (e : Ext ((extension k hp).obj M) ((extension k hp).obj N) n) :
+    {n : ℕ} (hn : 2 ≤ n) (e : Ext ((TopologicalSheaf.asTarget (extension k hp)).obj M) ((TopologicalSheaf.asTarget (extension k hp)).obj N) n) :
     e = 0 := by
   have := hasExt_diagram k (orient m)
   obtain ⟨e', rfl⟩ := (mapExt_bijective_extension k hp M N n).2 e
@@ -329,7 +337,7 @@ theorem ext_extension_eq_zero_of_two_le (hp : StrictMono p) (M N : Diagram k (or
   exact map_zero _
 
 /-- `Ext` vanishes in degree `n` between objects isomorphic to objects with vanishing `Ext`. -/
-private theorem ext_eq_zero_of_iso {X X' Y Y' : TopCat.Sheaf (ModuleCat.{0} k) realLine}
+private theorem ext_eq_zero_of_iso {X X' Y Y' : TopologicalSheaf (ModuleCat.{0} k) realLine}
     (α : X ≅ X') (β : Y ≅ Y') {n : ℕ} (h : ∀ e' : Ext X' Y' n, e' = 0) (e : Ext X Y n) :
     e = 0 := by
   have h₁ : e = (Ext.mk₀ α.hom).comp ((((Ext.mk₀ α.inv).comp e (zero_add n)).comp
@@ -342,7 +350,8 @@ private theorem ext_eq_zero_of_iso {X X' Y Y' : TopCat.Sheaf (ModuleCat.{0} k) r
 sheaves `F` and `G` of `k`-modules on `ℝ` constructible for the breakpoints of `p`,
 `Ext^n(F, G) = 0` for `n ≥ 2`, computed in all sheaves of `k`-modules on `ℝ`. -/
 theorem ext_constructible_eq_zero_of_two_le (hp : StrictMono p) (F G : Constructible k p)
-    {n : ℕ} (hn : 2 ≤ n) (e : Ext F.obj G.obj n) : e = 0 :=
+    {n : ℕ} (hn : 2 ≤ n)
+    (e : Ext (TopologicalSheaf.ofMathlib F.obj) (TopologicalSheaf.ofMathlib G.obj) n) : e = 0 :=
   ext_eq_zero_of_iso k ((sectionsExtensionIso k hp).app F) ((sectionsExtensionIso k hp).app G)
     (ext_extension_eq_zero_of_two_le k hp _ _ hn) e
 
