@@ -39,8 +39,8 @@ private theorem hK : intervalSet q K = B.support := by
 
 variable (k : Type) [Field k]
 
-local notation "F" => Functor.obj (extension k hp) (interval (orient 2) J)
-local notation "G" => Functor.obj (extension k hq) (interval (orient 3) K)
+local notation "F" => Functor.obj (TopologicalSheaf.asTarget (extension k hp)) (interval (orient 2) J)
+local notation "G" => Functor.obj (TopologicalSheaf.asTarget (extension k hq)) (interval (orient 3) K)
 
 example (f : G ⟶ F) : f = 0 :=
   B.hom_eq_zero_of_not_homAllowed k hq hp A hK hJ (fun h => h.2.1) f
