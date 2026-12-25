@@ -7330,6 +7330,18 @@ specified-radius interleavings by such table pairs in both directions. For table
 token selectors, `round_iff_selectedRunTokens` tests the composite by equality of its final
 component class with the starting token's class in the final cell.
 
+In `TDA.Reeb.Complexity.Verifier`, `proofBits g L N r` is the exact certificate length for
+the two row-major Boolean tables. `checkReeb g L N r z` checks one-hot rows, activity,
+within-cell connectedness, naturality under cell inclusion and both round trips. Its first block
+maps `L` to `N`, and its second maps `N` to `L`; entries are ordered by rounded target cell,
+source token and target token. `checkReeb_length` states that every accepted certificate has
+exactly `proofBits g L N r` entries. For `q` rounded cells and token counts `a,b`, the checker
+scans `q(a+b)` rows, `2qab` certificate slots, `q(a²+b²)` within-cell tests, `q²(a+b)`
+naturality tests and `v(a+b)` round-trip tests, where `v` is the number of second-grid cells. For
+`s = n + 1`, `q ≤ 1 + (3s+2)²` and `v ≤ 1 + (5s+2)²`. Each reachability check has at most
+`t` pivot passes with `t²` update slots per pass for a token count `t`; each indexed list read
+scans at most `t` entries at each list level.
+
 ### Common-grid wire for Reeb and merge problems
 
 Import `TDA.Reeb.Complexity.Wire`. An `IsoCode` holds a raw list of heights and two

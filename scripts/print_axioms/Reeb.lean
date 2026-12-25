@@ -4440,3 +4440,7 @@ import TDA
 #print axioms TDA.Reeb.Complexity.Round
 #print axioms TDA.Reeb.Complexity.tables_iff
 #print axioms TDA.Reeb.Complexity.round_iff_selectedRunTokens
+
+#print axioms TDA.Reeb.Complexity.proofBits
+#print axioms TDA.Reeb.Complexity.checkReeb
+#print axioms TDA.Reeb.Complexity.checkReeb_length
