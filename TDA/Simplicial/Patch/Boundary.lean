@@ -1,4 +1,5 @@
 import TDA.Simplicial.FiniteCoordinates
+import TDA.Simplicial.FiniteCycles
 import TDA.Simplicial.Patch.Incidence
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.Data.Matrix.Mul

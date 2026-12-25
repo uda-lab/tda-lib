@@ -1,5 +1,6 @@
 import TDA.Simplicial.Patch.Boundary
 import TDA.Simplicial.FiniteCoordinates
+import TDA.Simplicial.FiniteCycles
 import Mathlib.Tactic.NormNum
 
 set_option autoImplicit false
@@ -60,6 +61,16 @@ private theorem p12_second_unit_boundary_matrix_wrap :
   letI := faceFintypeOfTotalFinite (K p12) 2
   classical
   rw [boundaryMatrix_mulVec_eq_delta, boundary_fill, p12_second_matrix]
+  rfl
+
+private theorem p12_second_unit_coordinate_boundary :
+    (coordinateBoundaryToCycles (K p12) F 1
+      ((fill p12 p12Unit1) ∘ (triEquiv p12).symm) : Face (K p12) 1 → F)
+      (edgeEquiv p12 (.inl (0, 2))) = 1 := by
+  letI := faceFintypeOfTotalFinite (K p12) 2
+  classical
+  rw [coordinateBoundaryToCycles_coe, boundaryMatrix_mulVec_eq_delta,
+    boundary_fill, p12_second_matrix]
   rfl
 
 private theorem p12_pad_edge_value : δ p12 p12Pad (.inr (.inr 0)) = 1 := by
