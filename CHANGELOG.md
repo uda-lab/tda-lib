@@ -90,6 +90,19 @@ cross-version compatibility promise.
   `banG i j`, holds and `1` otherwise. `SlotsExamples` checks the birth coordinates and both
   directed costs for `n = 1` with both bits set and for a non-symmetric mask with `n = 2`.
 
+- Finite presentations of staircase families: `TDA.Persistence.InterleavingComplexity.Staircase`
+  constructs an independent validated presentation with one generator per birth slot and one
+  relation for each ordered within-summand slot pair. The equivalences `idxEquiv` and `ridxEquiv`
+  and their zero-based applications `idx` and `ridx` retain repeated births as distinct
+  occurrences; `sumSlots` records one coefficient sum per summand. `sumSlots_mul_D`, `live_kernel`
+  and `cls_eq_iff_sumSlots_eq` characterize live boundaries and classes by these sums.
+  `idx_value`, `ridx_value`, `presentation_generatorGrade_apply`,
+  `presentation_relationGrade_apply`, `presentation_coefficients_apply`, `gen_presentation_idx`,
+  `rel_presentation_ridx`, `D_presentation_apply` and `sumSlots_apply` specify the flattened
+  grades and coefficient rows. This is an independent construction with no paper-equivalence
+  claim. `StaircaseExamples` checks births at both sides of a join, repeated grades, summand
+  separation, ordered rows `00, 11, 11, 00`, diagonal rows, zero sizes and final indices.
+
 - Unit-edge subdivision with independent collars: `TDA.Simplicial.Localization.mesh` subdivides a
   `Plan` (a complex of dimension at most two with positive edge weights and a positive collar
   depth) by replacing each edge with a path of unit segments and each triangle with its own
