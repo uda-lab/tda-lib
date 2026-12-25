@@ -10,6 +10,7 @@ import TDA.Reeb.Complexity.CutChangeExamples
 import TDA.Reeb.Complexity.MergeExamples
 import TDA.Reeb.Complexity.BucketsExamples
 import TDA.Reeb.Complexity.BucketMapsExamples
+import TDA.Reeb.Complexity.PackingExamples
 import TDA.Reeb.ComponentsCoverExamples
 import TDA.Reeb.ComponentsExamples
 import TDA.Reeb.ComponentsGluingExamples
@@ -81,8 +82,10 @@ import TDA.Reeb.FiniteReebComponentFollowerExamples
 import TDA.Reeb.ConstructibleHeightExamples
 import TDA.Reeb.Complexity.CellsExamples
 import TDA.Reeb.Complexity.ShiftTableExamples
+import TDA.Reeb.Complexity.RoundTripExamples
 import TDA.Reeb.Complexity.ReachExamples
 import TDA.Reeb.Complexity.ReachParallelExamples
 import TDA.Reeb.Complexity.ReachPathExamples
 import TDA.Reeb.Complexity.WireExamples
 import TDA.Reeb.Complexity.MergePartsExamples
+import TDA.Reeb.Complexity.MergeBridgeExamples

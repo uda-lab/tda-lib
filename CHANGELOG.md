@@ -8,6 +8,16 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- Position-indexed packing in `TDA.Reeb.Complexity.Packing`: `Packs` is equivalent to the
+  associated bucket fit, radius-one Reeb interleaving, and strict or closed merge-tree
+  interleaving. `PackingExamples` checks feasible, infeasible, repeated-size, empty, and zero-size
+  inputs.
+
+- Common-grid merge interleavings in `TDA.Reeb.Complexity.MergeBridge`: `ray_upper_shift`
+  computes the endpoint after thickening a live finite-upper interval, and
+  `treeAt_strict_iff`, `treeAt_iff` and `treeAt_geometric_iff` identify merge-tree, component
+  cosheaf and realized-graph interleavings at the same radius.
+
 - Exact threshold source gap for three-dimensional matching in
   `TDA.Simplicial.Localization.ExactSource`: `perfect_iff` characterizes threshold `3*q`
   by a perfect matching, and `strict_no` rules out threshold `3*q+2` when no matching exists.
@@ -20,6 +30,11 @@ cross-version compatibility promise.
   unit-weight attainability. `emitUnit_decode` establishes output validity, threshold scaling
   and exact cost correspondence at every replacement threshold. `emitUnit_iff` identifies
   the source and emitted YES predicates.
+
+- Finite-grid interleaving tests in `TDA.Reeb.Complexity.RoundTrip`: `Round` records the two
+  composite maps on a second grid, and `tables_iff` characterizes specified-radius interleavings
+  by natural table pairs. `round_iff_selectedRunTokens` expresses the lookup test through equality
+  of final component classes.
 
 - Homology bases from simplicial column reductions in
   `TDA.Persistence.Reduction.SimplicialReductionBasis`. `AliveFaceIndex` labels the live
@@ -203,6 +218,18 @@ cross-version compatibility promise.
   births, one-slot families and the empty-summand case. This is an independent construction
   with no paper-equivalence claim.
 
+- Expanding masked inverses to certificates: `InterleavingComplexity.expand` constructs an
+  `ε`-interleaving from any `MatrixPair ε L N` when the slot count is positive, and
+  `family_iff` combines this with `compress`. `ExpandShearExamples` checks a concrete
+  non-permutation shear certificate at shift zero and all four equations as matrix equalities,
+  and applies `expand` to its zero-shift pair. `ExpandShearPositiveExamples` checks the translated
+  shear certificate at shift one and all four equations as matrix equalities, and applies `expand`
+  to its positive-shift pair. `ExpandExamples` checks repeated slots, per-source-slot choices, and
+  one-slot and zero-summand families.
+  `ExpandBoundaryExamples` checks the doubled-shift equation at the grade boundary and empty
+  presentation matrices at `s = 0`. This is an independent construction with no paper-equivalence
+  claim.
+
 - Unit-edge subdivision with independent collars: `TDA.Simplicial.Localization.mesh` subdivides a
   `Plan` (a complex of dimension at most two with positive edge weights and a positive collar
   depth) by replacing each edge with a path of unit segments and each triangle with its own
@@ -351,6 +378,22 @@ cross-version compatibility promise.
   `TDA.Persistence.Morse.Optimal.ReverseExamples.emptyGraph_only_pad_triangle`,
   `TDA.Persistence.Morse.Optimal.ReverseExamples.emptyGraph_empty_matching_returns_empty_cover` and
   `TDA.Persistence.Morse.Optimal.ReverseExamples.edgeColumn_charge_first_endpoint`.
+
+- Vertex covers give peeling orders and acyclic matchings in
+  `TDA.Persistence.Morse.Optimal.Forward`. For each graph `G`, finite vertex set `S` and
+  `h : covers G S`, `cover_peel G S h` produces a peel with exactly `S.card` skipped triangles,
+  and `cover_matching G S h` provides an acyclic matching `R : Rel (target G)` with
+  `pairs (target G) R + S.card = capacity G`. The construction processes selected vertex
+  columns, edge columns and remaining vertex columns in three phases, including the padding
+  triangle in the capacity. The pinned fixtures
+  `TDA.Persistence.Morse.Optimal.ForwardExamples.empty_graph_case`,
+  `TDA.Persistence.Morse.Optimal.ForwardExamples.isolated_empty_cover_case`,
+  `TDA.Persistence.Morse.Optimal.ForwardExamples.isolated_singleton_cover_case`,
+  `TDA.Persistence.Morse.Optimal.ForwardExamples.single_edge_left_cover_case`,
+  `TDA.Persistence.Morse.Optimal.ForwardExamples.single_edge_right_cover_case`,
+  `TDA.Persistence.Morse.Optimal.ForwardExamples.single_edge_both_cover_case` and
+  `TDA.Persistence.Morse.Optimal.ForwardExamples.triangle_two_vertex_cover_case` exercise the
+  empty graph, isolated vertex, both endpoint choices, a nonminimum K₂ cover and the triangle.
 
 - Interval components as classes of active tokens, in `TDA.Reeb.Complexity.Tokens`.
   `support`, `Active`, `link` and `Parts` give, for each open interval, the incidence classes

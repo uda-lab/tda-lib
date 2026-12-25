@@ -4422,3 +4422,21 @@ import TDA
 #print axioms TDA.Reeb.Complexity.live_top_unique
 #print axioms TDA.Reeb.Complexity.live_ray_bijective
 #print axioms TDA.Reeb.Complexity.ray_natural
+
+#print axioms TDA.Reeb.Complexity.ray_upper_shift
+#print axioms TDA.Reeb.Complexity.treeAt_strict_iff
+#print axioms TDA.Reeb.Complexity.treeAt_iff
+#print axioms TDA.Reeb.Complexity.treeAt_geometric_iff
+
+#print axioms TDA.Reeb.Complexity.Packs
+#print axioms TDA.Reeb.Complexity.blocks
+#print axioms TDA.Reeb.Complexity.bins
+#print axioms TDA.Reeb.Complexity.packing_iff
+#print axioms TDA.Reeb.Complexity.packing_reeb_iff
+#print axioms TDA.Reeb.Complexity.packing_tree_strict_iff
+#print axioms TDA.Reeb.Complexity.packing_tree_closed_iff
+
+-- Round-trip tests on a second finite grid.
+#print axioms TDA.Reeb.Complexity.Round
+#print axioms TDA.Reeb.Complexity.tables_iff
+#print axioms TDA.Reeb.Complexity.round_iff_selectedRunTokens

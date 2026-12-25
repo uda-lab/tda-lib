@@ -10874,6 +10874,15 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.Morse.Optimal.ReverseExamples.emptyGraph_only_pad_triangle
 #print axioms TDA.Persistence.Morse.Optimal.ReverseExamples.emptyGraph_empty_matching_returns_empty_cover
 #print axioms TDA.Persistence.Morse.Optimal.ReverseExamples.edgeColumn_charge_first_endpoint
+#print axioms TDA.Persistence.Morse.Optimal.cover_peel
+#print axioms TDA.Persistence.Morse.Optimal.cover_matching
+#print axioms TDA.Persistence.Morse.Optimal.ForwardExamples.empty_graph_case
+#print axioms TDA.Persistence.Morse.Optimal.ForwardExamples.isolated_empty_cover_case
+#print axioms TDA.Persistence.Morse.Optimal.ForwardExamples.isolated_singleton_cover_case
+#print axioms TDA.Persistence.Morse.Optimal.ForwardExamples.single_edge_left_cover_case
+#print axioms TDA.Persistence.Morse.Optimal.ForwardExamples.single_edge_right_cover_case
+#print axioms TDA.Persistence.Morse.Optimal.ForwardExamples.single_edge_both_cover_case
+#print axioms TDA.Persistence.Morse.Optimal.ForwardExamples.triangle_two_vertex_cover_case
 #print axioms TDA.Persistence.PModule.finiteDimensional_comp_uliftFunctor_obj
 #print axioms TDA.Persistence.PModule.descendEquiv
 #print axioms TDA.Persistence.PModule.descend
@@ -10971,6 +10980,8 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.InterleavingComplexity.live_kernel
 #print axioms TDA.Persistence.InterleavingComplexity.cls_eq_iff_sumSlots_eq
 #print axioms TDA.Persistence.InterleavingComplexity.compress
+#print axioms TDA.Persistence.InterleavingComplexity.expand
+#print axioms TDA.Persistence.InterleavingComplexity.family_iff
 
 #print axioms TDA.Persistence.Reduction.faceDegreeComponent
 #print axioms TDA.Persistence.Reduction.degreeRestrictedReduction

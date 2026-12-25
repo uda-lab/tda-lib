@@ -15,9 +15,11 @@ import TDA.Reeb.Complexity.TokenEquiv
 import TDA.Reeb.Complexity.CutChange
 import TDA.Reeb.Complexity.Merge
 import TDA.Reeb.Complexity.MergeParts
+import TDA.Reeb.Complexity.MergeBridge
 import TDA.Reeb.Complexity.Buckets
 import TDA.Reeb.Complexity.BucketEvaluation
 import TDA.Reeb.Complexity.BucketMaps
+import TDA.Reeb.Complexity.Packing
 import TDA.Reeb.ConstructibleComparison
 import TDA.Reeb.ConstructibleCosheaf
 import TDA.Reeb.ConstructibleCylinder
@@ -104,6 +106,7 @@ import TDA.Reeb.ConstructibleHeight
 import TDA.Reeb.ConstructibleHeightDistance
 import TDA.Reeb.Complexity.Cells
 import TDA.Reeb.Complexity.ShiftTable
+import TDA.Reeb.Complexity.RoundTrip
 import TDA.Reeb.Complexity.Reach
 import TDA.Reeb.Complexity.WireFraction
 import TDA.Reeb.Complexity.WireDiagram
