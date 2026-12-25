@@ -51,7 +51,7 @@ theorem isClosedEmbedding_closedCylinderInclusion {A : Set X} (hA : IsClosed A) 
 
 private def closedKernelScalarHom {A : Set X} (hA : IsClosed A) :
     locallyClosedConstant k A hA.isLocallyClosed ⟶
-      (TopCat.Sheaf.pushforward Mod (subspaceInclusion A)).obj
+      (TopologicalSheaf.pushforward Mod (subspaceInclusion A)).obj
         (locallyConstantScalarSheaf k (TopCat.of A)) :=
   ObjectProperty.homMk
     { app := fun U => ModuleCat.ofHom (locallyClosedConstantToFunction k hA.isLocallyClosed U.unop)
@@ -66,27 +66,28 @@ private def closedKernelScalarHom {A : Set X} (hA : IsClosed A) :
 
 private def closedKernelScalarIso {A : Set X} (hA : IsClosed A) :
     locallyClosedConstant k A hA.isLocallyClosed ≅
-      (TopCat.Sheaf.pushforward Mod (subspaceInclusion A)).obj
+      (TopologicalSheaf.pushforward Mod (subspaceInclusion A)).obj
         (locallyConstantScalarSheaf k (TopCat.of A)) := by
   let φ := closedKernelScalarHom k hA
   have hφ : IsIso φ.hom := (NatTrans.isIso_iff_isIso_app _).2 fun U =>
     (ConcreteCategory.isIso_iff_bijective _).2
       ⟨locallyClosedConstantToFunction_injective k hA.isLocallyClosed U.unop, fun s =>
+        let hsubset : locallyClosedConstantSupport k s ⊆ A := fun _ hz => hz.choose
         let hs : closure (locallyClosedConstantSupport k s) ∩ (U.unop : Set X) ⊆ A :=
-          fun _ hx => closure_minimal (fun _ hz => hz.choose) hA hx.1
+          fun _ hx => closure_minimal hsubset hA hx.1
         ⟨locallyClosedConstantSection k hA.isLocallyClosed U.unop s hs,
           locallyClosedConstantToFunction_section k hA.isLocallyClosed U.unop s hs⟩⟩
-  have : IsIso ((TopCat.Sheaf.forget Mod X).map φ) := hφ
-  have : IsIso φ := isIso_of_reflects_iso φ (TopCat.Sheaf.forget Mod X)
+  have : IsIso ((TopologicalSheaf.forget Mod X).map φ) := hφ
+  have : IsIso φ := isIso_of_reflects_iso φ (TopologicalSheaf.forget Mod X)
   exact asIso φ
 
 /-- The closed kernel is the direct image of the constant sheaf on the subspace. -/
 def locallyClosedConstantIsoClosedPushforward {A : Set X} (hA : IsClosed A) :
     locallyClosedConstant k A hA.isLocallyClosed ≅
-      (TopCat.Sheaf.pushforward Mod (subspaceInclusion A)).obj
+      (TopologicalSheaf.pushforward Mod (subspaceInclusion A)).obj
         ((constantSheaf (Opens.grothendieckTopology (TopCat.of A)) Mod).obj (ModuleCat.of k k)) :=
   closedKernelScalarIso k hA ≪≫
-    (TopCat.Sheaf.pushforward Mod (subspaceInclusion A)).mapIso
+    (TopologicalSheaf.pushforward Mod (subspaceInclusion A)).mapIso
       (constantScalarSheafIso k (TopCat.of A)).symm
 
 private def cylinderFirstDomain {A : Set X} (U : Opens X) :
@@ -98,8 +99,8 @@ private def cylinderFirstDomain {A : Set X} (U : Opens X) :
 
 private def closedKernelToCylinder {A : Set X} (hA : IsClosed A) :
     locallyClosedConstant k A hA.isLocallyClosed ⟶
-      ((TopCat.Sheaf.pushforward Mod (closedCylinderInclusion A Y) ⋙
-        TopCat.Sheaf.pushforward Mod (TopCat.prodFst : TopCat.of (X × Y) ⟶ X)).obj
+      ((TopologicalSheaf.pushforward Mod (closedCylinderInclusion A Y) ⋙
+        TopologicalSheaf.pushforward Mod (TopCat.prodFst : TopCat.of (X × Y) ⟶ X)).obj
           (locallyConstantScalarSheaf k (closedCylinder A Y))) :=
   ObjectProperty.homMk
     { app := fun U => ModuleCat.ofHom
@@ -115,11 +116,11 @@ private def closedKernelToCylinder {A : Set X} (hA : IsClosed A) :
         rfl }
 
 private def closedKernelPullbackToCylinder {A : Set X} (hA : IsClosed A) :
-    (TopCat.Sheaf.pullback Mod (TopCat.prodFst : TopCat.of (X × Y) ⟶ X)).obj
+    (TopologicalSheaf.pullback Mod (TopCat.prodFst : TopCat.of (X × Y) ⟶ X)).obj
         (locallyClosedConstant k A hA.isLocallyClosed) ⟶
-      (TopCat.Sheaf.pushforward Mod (closedCylinderInclusion A Y)).obj
+      (TopologicalSheaf.pushforward Mod (closedCylinderInclusion A Y)).obj
         (locallyConstantScalarSheaf k (closedCylinder A Y)) :=
-  ((TopCat.Sheaf.pullbackPushforwardAdjunction Mod TopCat.prodFst).homEquiv _ _).symm
+  ((TopologicalSheaf.pullbackPushforwardAdjunction Mod TopCat.prodFst).homEquiv _ _).symm
     (closedKernelToCylinder k hA)
 
 private def transposeAlongAdjunction {C D E : Type*} [Category* C] [Category* D] [Category* E]
@@ -133,15 +134,15 @@ private def transposeAlongAdjunction {C D E : Type*} [Category* C] [Category* D]
     exact congrArg (adj.homEquiv (F.obj e) (G.obj e')).symm (u.naturality g)
 
 private def pullbackToCylinderNat (A : Set X) (Y : TopCat.{0}) :
-    TopCat.Sheaf.pullback Mod (TopCat.prodSnd (X := X) (Y := Y)) ⟶
-      TopCat.Sheaf.pullback Mod (cylinderSnd A Y) ⋙
-        TopCat.Sheaf.pushforward Mod (closedCylinderInclusion A Y) :=
-  transposeAlongAdjunction (TopCat.Sheaf.pullbackPushforwardAdjunction Mod TopCat.prodSnd)
-    (F := 𝟭 _) (G := TopCat.Sheaf.pullback Mod (cylinderSnd A Y) ⋙
-      TopCat.Sheaf.pushforward Mod (closedCylinderInclusion A Y))
-    (TopCat.Sheaf.pullbackPushforwardAdjunction Mod (cylinderSnd A Y)).unit
+    TopologicalSheaf.pullback Mod (TopCat.prodSnd (X := X) (Y := Y)) ⟶
+      TopologicalSheaf.pullback Mod (cylinderSnd A Y) ⋙
+        TopologicalSheaf.pushforward Mod (closedCylinderInclusion A Y) :=
+  transposeAlongAdjunction (TopologicalSheaf.pullbackPushforwardAdjunction Mod TopCat.prodSnd)
+    (F := 𝟭 _) (G := TopologicalSheaf.pullback Mod (cylinderSnd A Y) ⋙
+      TopologicalSheaf.pushforward Mod (closedCylinderInclusion A Y))
+    (TopologicalSheaf.pullbackPushforwardAdjunction Mod (cylinderSnd A Y)).unit
 
-private abbrev pullbackToCylinder {A : Set X} (G : Y.Sheaf Mod) :=
+private abbrev pullbackToCylinder {A : Set X} (G : TopologicalSheaf Mod Y) :=
   (pullbackToCylinderNat k A Y).app G
 
 private abbrev scalarStalkEval (x : X) :=
@@ -149,28 +150,28 @@ private abbrev scalarStalkEval (x : X) :=
 
 private theorem germ_scalarStalkEval (U : Opens X) (x : X) (hx : x ∈ U) :
     (locallyConstantScalarSheaf k X).presheaf.germ U x hx ≫ scalarStalkEval k x =
-      ModuleCat.ofHom (LocallyConstant.evalₗ k ⟨x, hx⟩) :=
+      ModuleCat.ofHom (FunLike.evalLinearMap k (LocallyConstant U k) ⟨x, hx⟩) :=
   germ_locallyConstantScalarStalkIso k U x hx
 
 private theorem isIso_scalarStalkEval (x : X) : IsIso (scalarStalkEval k x) :=
   (locallyConstantScalarStalkIso k x).isIso_hom
 
 private theorem germ_pullbackMate {Z : TopCat.{0}} (i : Z ⟶ X) (p : X ⟶ Y)
-    {F : Y.Sheaf Mod} {G : Z.Sheaf Mod}
-    (u : F ⟶ (TopCat.Sheaf.pushforward Mod (i ≫ p)).obj G)
+    {F : TopologicalSheaf Mod Y} {G : TopologicalSheaf Mod Z}
+    (u : F ⟶ (TopologicalSheaf.pushforward Mod (i ≫ p)).obj G)
     (U : Opens Y) (z : Z) (hz : p (i z) ∈ U) :
-    let φ := ((TopCat.Sheaf.pullbackPushforwardAdjunction Mod p).homEquiv
-      F ((TopCat.Sheaf.pushforward Mod i).obj G)).symm u
+    let φ := ((TopologicalSheaf.pullbackPushforwardAdjunction Mod p).homEquiv
+      F ((TopologicalSheaf.pushforward Mod i).obj G)).symm u
     F.presheaf.germ U (p (i z)) hz ≫ (stalkPullbackSheafIso k p F (i z)).hom ≫
       (stalkFunctor Mod (i z)).map φ.hom ≫ G.presheaf.stalkPushforward Mod i z =
     u.hom.app (op U) ≫ G.presheaf.germ ((Opens.map (i ≫ p)).obj U) z hz := by
   dsimp only
-  let adj := TopCat.Sheaf.pullbackPushforwardAdjunction Mod p
-  let H := (TopCat.Sheaf.pushforward Mod i).obj G
+  let adj := TopologicalSheaf.pullbackPushforwardAdjunction Mod p
+  let H := (TopologicalSheaf.pushforward Mod i).obj G
   let φ := (adj.homEquiv F H).symm u
   have h := (adj.homEquiv_apply_eq φ u).2 rfl
-  have hun : adj.unit.app F ≫ (TopCat.Sheaf.pushforward Mod p).map φ = u := h
-  have hh := congrArg (fun (f : F ⟶ (TopCat.Sheaf.pushforward Mod p).obj H) =>
+  have hun : adj.unit.app F ≫ (TopologicalSheaf.pushforward Mod p).map φ = u := h
+  have hh := congrArg (fun (f : F ⟶ (TopologicalSheaf.pushforward Mod p).obj H) =>
     f.hom.app (op U)) hun
   let a := (adj.unit.app F).hom.app (op U)
   let V := (Opens.map p).obj U
@@ -195,7 +196,7 @@ private theorem scalarOpen_mem {U : Opens X} (a : LocallyConstant U k) {z : X} (
     z ∈ scalarOpen k a (a ⟨z, hz⟩) :=
   ⟨⟨z, hz⟩, rfl, rfl⟩
 
-private theorem exists_smul_locallyConstant (F : X.Sheaf Mod) {U : Opens X}
+private theorem exists_smul_locallyConstant (F : TopologicalSheaf Mod X) {U : Opens X}
     (a : LocallyConstant U k) (s : F.presheaf.obj (op U)) :
     ∃ t : F.presheaf.obj (op U), ∀ x (hx : x ∈ U),
       F.presheaf.germ U x hx t = a ⟨x, hx⟩ • F.presheaf.germ U x hx s := by
@@ -231,18 +232,18 @@ private theorem exists_smul_locallyConstant (F : X.Sheaf Mod) {U : Opens X}
       rw [LinearMap.map_smul]
       exact congrArg (r • ·) (F.presheaf.germ_res_apply (inc r) x hr s)
 
-private def mulSection (F : X.Sheaf Mod) {U : Opens X}
+private def mulSection (F : TopologicalSheaf Mod X) {U : Opens X}
     (a : LocallyConstant U k) (s : F.presheaf.obj (op U)) :
     F.presheaf.obj (op U) :=
   (exists_smul_locallyConstant k F a s).choose
 
-private theorem germ_mulSection (F : X.Sheaf Mod) {U : Opens X}
+private theorem germ_mulSection (F : TopologicalSheaf Mod X) {U : Opens X}
     (a : LocallyConstant U k) (s : F.presheaf.obj (op U)) (x : X) (hx : x ∈ U) :
     F.presheaf.germ U x hx (mulSection k F a s) =
       a ⟨x, hx⟩ • F.presheaf.germ U x hx s :=
   (exists_smul_locallyConstant k F a s).choose_spec x hx
 
-private def mulSectionLinear (F : X.Sheaf Mod) (U : Opens X) :
+private def mulSectionLinear (F : TopologicalSheaf Mod X) (U : Opens X) :
     LocallyConstant U k →ₗ[k] (F.presheaf.obj (op U) →ₗ[k] F.presheaf.obj (op U)) where
   toFun a :=
     { toFun := mulSection k F a
@@ -271,7 +272,7 @@ private def mulSectionLinear (F : X.Sheaf Mod) (U : Opens X) :
     simp only [germ_mulSection, map_smul, LocallyConstant.smul_apply, smul_assoc]
 
 private theorem map_mulSection {Z : TopCat.{0}} (f : Z ⟶ X)
-    {F : X.Sheaf Mod} {G : Z.Sheaf Mod} (φ : F ⟶ (TopCat.Sheaf.pushforward Mod f).obj G)
+    {F : TopologicalSheaf Mod X} {G : TopologicalSheaf Mod Z} (φ : F ⟶ (TopologicalSheaf.pushforward Mod f).obj G)
     {U : Opens X} (a : LocallyConstant U k) (s : F.presheaf.obj (op U)) :
     φ.hom.app (op U) (mulSection k F a s) =
       mulSection k G
@@ -281,7 +282,7 @@ private theorem map_mulSection {Z : TopCat.{0}} (f : Z ⟶ X)
   let V := (Opens.map f).obj U
   apply section_ext G V _ _
   intro z hz
-  let P := (TopCat.Sheaf.pushforward Mod f).obj G
+  let P := (TopologicalSheaf.pushforward Mod f).obj G
   let S := stalkFunctor Mod (f z)
   let m := S.map φ.hom ≫ G.presheaf.stalkPushforward Mod f z
   have h (t : F.presheaf.obj (op U)) :
@@ -295,7 +296,7 @@ private theorem map_mulSection {Z : TopCat.{0}} (f : Z ⟶ X)
   erw [h, germ_mulSection k F a s (f z) hz, germ_mulSection, h]
   exact m.hom.map_smul _ _
 
-private theorem res_mulSection (F : X.Sheaf Mod) {U V : Opens X}
+private theorem res_mulSection (F : TopologicalSheaf Mod X) {U V : Opens X}
     (i : V ⟶ U) (a : LocallyConstant U k) (s : F.presheaf.obj (op U)) :
     F.presheaf.map i.op (mulSection k F a s) =
       mulSection k F (LocallyConstant.comap ((Opens.toTopCat X).map i).hom a)
@@ -307,18 +308,18 @@ private theorem res_mulSection (F : X.Sheaf Mod) {U V : Opens X}
   rfl
 
 private abbrev firstPull (X Y : TopCat.{0}) :=
-  TopCat.Sheaf.pullback Mod (TopCat.prodFst (X := X) (Y := Y))
+  TopologicalSheaf.pullback Mod (TopCat.prodFst (X := X) (Y := Y))
 
 private abbrev secondPull (X Y : TopCat.{0}) :=
-  TopCat.Sheaf.pullback Mod (TopCat.prodSnd (X := X) (Y := Y))
+  TopologicalSheaf.pullback Mod (TopCat.prodSnd (X := X) (Y := Y))
 
 private abbrev cylinderPull (A : Set X) (Y : TopCat.{0}) :=
-  TopCat.Sheaf.pullback Mod (cylinderSnd A Y)
+  TopologicalSheaf.pullback Mod (cylinderSnd A Y)
 
 private abbrev cylinderPush (A : Set X) (Y : TopCat.{0}) :=
-  TopCat.Sheaf.pushforward Mod (closedCylinderInclusion A Y)
+  TopologicalSheaf.pushforward Mod (closedCylinderInclusion A Y)
 
-private abbrev rawClosedTensor {A : Set X} (hA : IsClosed A) (G : Y.Sheaf Mod) :=
+private abbrev rawClosedTensor {A : Set X} (hA : IsClosed A) (G : TopologicalSheaf Mod Y) :=
   (presheafTensor k (TopCat.of (X × Y))).obj
     (((firstPull k X Y).obj (locallyClosedConstant k A hA.isLocallyClosed)).presheaf,
       ((secondPull k X Y).obj G).presheaf)
@@ -326,7 +327,7 @@ private abbrev rawClosedTensor {A : Set X} (hA : IsClosed A) (G : Y.Sheaf Mod) :
 private abbrev restrictedOpen (A : Set X) (U : Opens (TopCat.of (X × Y))) :=
   (Opens.map (closedCylinderInclusion A Y)).obj U
 
-private def closedPairingApp {A : Set X} (hA : IsClosed A) (G : Y.Sheaf Mod)
+private def closedPairingApp {A : Set X} (hA : IsClosed A) (G : TopologicalSheaf Mod Y)
     (U : Opens (TopCat.of (X × Y))) :
     (rawClosedTensor k hA G).obj (op U) ⟶
       (((cylinderPull k A Y ⋙ cylinderPush k A Y).obj G).presheaf.obj (op U)) :=
@@ -335,7 +336,7 @@ private def closedPairingApp {A : Set X} (hA : IsClosed A) (G : Y.Sheaf Mod)
     ModuleCat.ofHom (TensorProduct.lift
       (mulSectionLinear k ((cylinderPull k A Y).obj G) (restrictedOpen A U)))
 
-private theorem closedPairingApp_tmul {A : Set X} (hA : IsClosed A) (G : Y.Sheaf Mod)
+private theorem closedPairingApp_tmul {A : Set X} (hA : IsClosed A) (G : TopologicalSheaf Mod Y)
     (U : Opens (TopCat.of (X × Y)))
     (a : ((firstPull k X Y).obj (locallyClosedConstant k A hA.isLocallyClosed)).presheaf.obj (op U))
     (g : ((secondPull k X Y).obj G).presheaf.obj (op U)) :
@@ -345,7 +346,7 @@ private theorem closedPairingApp_tmul {A : Set X} (hA : IsClosed A) (G : Y.Sheaf
         ((pullbackToCylinder k (A := A) G).hom.app (op U) g) := by
   rfl
 
-private def closedPairing {A : Set X} (hA : IsClosed A) (G : Y.Sheaf Mod) :
+private def closedPairing {A : Set X} (hA : IsClosed A) (G : TopologicalSheaf Mod Y) :
     rawClosedTensor k hA G ⟶
       ((cylinderPush k A Y).obj ((cylinderPull k A Y).obj G)).presheaf := by
   let i := closedCylinderInclusion A Y
@@ -375,7 +376,7 @@ private def closedPairing {A : Set X} (hA : IsClosed A) (G : Y.Sheaf Mod) :
 /-- The stalk of the closed scalar kernel at a point of its closed support. -/
 def closedKernelStalkIso {A : Set X} (hA : IsClosed A) (x : A) :
     (locallyClosedConstant k A hA.isLocallyClosed).presheaf.stalk x.val ≅ ModuleCat.of k k :=
-  let S := TopCat.Sheaf.forget Mod X ⋙ stalkFunctor Mod x.val
+  let S := TopologicalSheaf.forget Mod X ⋙ stalkFunctor Mod x.val
   let e := stalkPushforwardNatIso k (f := subspaceInclusion A)
     hA.isClosedEmbedding_subtypeVal.isEmbedding x
   have h := isIso_scalarStalkEval k (X := TopCat.of A) x
@@ -388,7 +389,8 @@ theorem germ_closedKernelStalkIso {A : Set X} (hA : IsClosed A)
     (x : A) (U : Opens X) (hx : x.val ∈ U) :
     (locallyClosedConstant k A hA.isLocallyClosed).presheaf.germ U x.val hx ≫
         (closedKernelStalkIso k hA x).hom =
-      ModuleCat.ofHom ((LocallyConstant.evalₗ k ⟨x, hx⟩).comp
+      ModuleCat.ofHom ((FunLike.evalLinearMap k (LocallyConstant (locallyClosedConstantDomain A U) k)
+        ⟨x, hx⟩).comp
         (locallyClosedConstantToFunction k hA.isLocallyClosed U)) := by
   let i := subspaceInclusion A
   let F := locallyConstantScalarSheaf k (TopCat.of A)
@@ -436,14 +438,14 @@ private theorem isIso_scalarFactorStalkMap {A : Set X} (hA : IsClosed A)
   have : IsIso e.hom := e.isIso_hom
   exact IsIso.of_isIso_comp_left e.hom _
 
-private def secondFactorStalkMap {A : Set X} (G : Y.Sheaf Mod) (z : closedCylinder A Y) :
+private def secondFactorStalkMap {A : Set X} (G : TopologicalSheaf Mod Y) (z : closedCylinder A Y) :
     ((secondPull k X Y).obj G).presheaf.stalk (closedCylinderInclusion A Y z) ⟶
       ((cylinderPull k A Y).obj G).presheaf.stalk z :=
   let i := closedCylinderInclusion A Y
   (stalkFunctor Mod (i z)).map (pullbackToCylinder k (A := A) G).hom ≫
     ((cylinderPull k A Y).obj G).presheaf.stalkPushforward Mod i z
 
-private theorem secondFactorStalkMap_eq {A : Set X} (G : Y.Sheaf Mod)
+private theorem secondFactorStalkMap_eq {A : Set X} (G : TopologicalSheaf Mod Y)
     (z : closedCylinder A Y) :
     (stalkPullbackSheafIso k (TopCat.prodSnd (X := X) (Y := Y)) G
         (closedCylinderInclusion A Y z)).hom ≫ secondFactorStalkMap k G z =
@@ -454,13 +456,13 @@ private theorem secondFactorStalkMap_eq {A : Set X} (G : Y.Sheaf Mod)
   let e := stalkPullbackSheafIso k p G (i z)
   apply stalk_hom_ext G.presheaf
   intro U hz
-  let u := (TopCat.Sheaf.pullbackPushforwardAdjunction Mod r).unit.app G
+  let u := (TopologicalSheaf.pullbackPushforwardAdjunction Mod r).unit.app G
   change _ ≫ e.hom ≫ (stalkFunctor Mod (i z)).map (pullbackToCylinder k (A := A) G).hom ≫
     ((cylinderPull k A Y).obj G).presheaf.stalkPushforward Mod i z = _
   exact (germ_pullbackMate k i p u U z hz).trans
     (germ_stalkPullbackSheafIso_hom k r G U z hz).symm
 
-private theorem isIso_secondFactorStalkMap {A : Set X} (G : Y.Sheaf Mod)
+private theorem isIso_secondFactorStalkMap {A : Set X} (G : TopologicalSheaf Mod Y)
     (z : closedCylinder A Y) : IsIso (secondFactorStalkMap k G z) := by
   let e := stalkPullbackSheafIso k (TopCat.prodSnd (X := X) (Y := Y)) G
     (closedCylinderInclusion A Y z)
@@ -470,7 +472,7 @@ private theorem isIso_secondFactorStalkMap {A : Set X} (G : Y.Sheaf Mod)
   have : IsIso e.hom := e.isIso_hom
   exact IsIso.of_isIso_comp_left e.hom _
 
-private theorem pullbackToCylinder_natural {A : Set X} {G H : Y.Sheaf Mod}
+private theorem pullbackToCylinder_natural {A : Set X} {G H : TopologicalSheaf Mod Y}
     (f : G ⟶ H) :
     (secondPull k X Y).map f ≫ pullbackToCylinder k (A := A) H =
       pullbackToCylinder k (A := A) G ≫ (cylinderPull k A Y ⋙ cylinderPush k A Y).map f := by
@@ -479,7 +481,7 @@ private theorem pullbackToCylinder_natural {A : Set X} {G H : Y.Sheaf Mod}
 private abbrev kernelExt {A : Set X} (hA : IsClosed A) (Y : TopCat.{0}) :=
   externalTensorLeft k Y (locallyClosedConstant k A hA.isLocallyClosed)
 
-private theorem externalTensor_map_toSheafify {E E' : X.Sheaf Mod} {G G' : Y.Sheaf Mod}
+private theorem externalTensor_map_toSheafify {E E' : TopologicalSheaf Mod X} {G G' : TopologicalSheaf Mod Y}
     (f : E ⟶ E') (g : G ⟶ G') :
     let P := TopCat.of (X × Y)
     let p := firstPull k X Y
@@ -492,12 +494,12 @@ private theorem externalTensor_map_toSheafify {E E' : X.Sheaf Mod} {G G' : Y.She
       sheafifyMap (Opens.grothendieckTopology P) t :=
   rfl
 
-private def closedKernelTensorAt {A : Set X} (hA : IsClosed A) (G : Y.Sheaf Mod) :
+private def closedKernelTensorAt {A : Set X} (hA : IsClosed A) (G : TopologicalSheaf Mod Y) :
     (kernelExt k hA Y).obj G ⟶ (cylinderPull k A Y ⋙ cylinderPush k A Y).obj G :=
   ObjectProperty.homMk (sheafifyLift (Opens.grothendieckTopology (TopCat.of (X × Y)))
     (closedPairing k hA G) ((cylinderPull k A Y ⋙ cylinderPush k A Y).obj G).property)
 
-private theorem closedKernelTensorAt_fac {A : Set X} (hA : IsClosed A) (G : Y.Sheaf Mod) :
+private theorem closedKernelTensorAt_fac {A : Set X} (hA : IsClosed A) (G : TopologicalSheaf Mod Y) :
     toSheafTensor k
         ((firstPull k X Y).obj (locallyClosedConstant k A hA.isLocallyClosed))
         ((secondPull k X Y).obj G) ≫ (closedKernelTensorAt k hA G).hom =
@@ -505,7 +507,7 @@ private theorem closedKernelTensorAt_fac {A : Set X} (hA : IsClosed A) (G : Y.Sh
   toSheafify_sheafifyLift _ _ _
 
 private theorem closedKernelTensorAt_natural {A : Set X} (hA : IsClosed A)
-    {G H : Y.Sheaf Mod} (f : G ⟶ H) :
+    {G H : TopologicalSheaf Mod Y} (f : G ⟶ H) :
     (kernelExt k hA Y).map f ≫ closedKernelTensorAt k hA H =
       closedKernelTensorAt k hA G ≫ (cylinderPull k A Y ⋙ cylinderPush k A Y).map f := by
   let P := TopCat.of (X × Y)
@@ -521,7 +523,7 @@ private theorem closedKernelTensorAt_natural {A : Set X} (hA : IsClosed A)
     (presheafTensor k P).map (e.hom, (R.map f).hom)
   have hu : ((kernelExt k hA Y).map f).hom = sheafifyMap J u :=
     externalTensor_map_toSheafify k (𝟙 E₀) f
-  apply (TopCat.Sheaf.forget Mod P).map_injective
+  apply (TopologicalSheaf.faithful_forget Mod P).map_injective
   apply sheafify_hom_ext J _ _ (C.obj H).property
   change toSheafTensor k E (R.obj G) ≫ ((kernelExt k hA Y).map f).hom ≫
     (closedKernelTensorAt k hA H).hom =
@@ -538,7 +540,7 @@ private theorem closedKernelTensorAt_natural {A : Set X} (hA : IsClosed A)
     (S.map f).hom.app (op (restrictedOpen A U.unop))
       (closedPairingApp k hA G U.unop (TensorProduct.tmul k a g))
   let α := closedKernelPullbackToCylinder k (Y := Y) hA
-  let β (F : Y.Sheaf Mod) := pullbackToCylinder k (A := A) F
+  let β (F : TopologicalSheaf Mod Y) := pullbackToCylinder k (A := A) F
   let g' := β G
   have hb := congrArg (fun (φ : R.obj G ⟶ C.obj H) => φ.hom.app U)
     (pullbackToCylinder_natural k (A := A) f)
@@ -553,7 +555,7 @@ private theorem closedKernelTensorAt_natural {A : Set X} (hA : IsClosed A)
     (α.hom.app U a) (g'.hom.app U g)).symm
 
 private theorem germ_map_stalkPushforward {Z : TopCat.{0}} (i : Z ⟶ X)
-    {E : X.Sheaf Mod} {F : Z.Sheaf Mod} (f : E ⟶ (TopCat.Sheaf.pushforward Mod i).obj F)
+    {E : TopologicalSheaf Mod X} {F : TopologicalSheaf Mod Z} (f : E ⟶ (TopologicalSheaf.pushforward Mod i).obj F)
     (U : Opens X) (z : Z) (hz : i z ∈ U) :
     E.presheaf.germ U (i z) hz ≫ (stalkFunctor Mod (i z)).map f.hom ≫
       F.presheaf.stalkPushforward Mod i z =
@@ -562,7 +564,7 @@ private theorem germ_map_stalkPushforward {Z : TopCat.{0}} (i : Z ⟶ X)
     (congrArg (f.hom.app (op U) ≫ ·) (stalkPushforward_germ Mod i F.presheaf U z hz))
 
 private theorem closedPairing_germ_eq {A : Set X} (hA : IsClosed A)
-    (G : Y.Sheaf Mod) (U : Opens (TopCat.of (X × Y))) (z : closedCylinder A Y)
+    (G : TopologicalSheaf Mod Y) (U : Opens (TopCat.of (X × Y))) (z : closedCylinder A Y)
     (hz : closedCylinderInclusion A Y z ∈ U) :
     let i := closedCylinderInclusion A Y
     let F := (cylinderPull k A Y).obj G
@@ -607,7 +609,7 @@ private theorem closedPairing_germ_eq {A : Set X} (hA : IsClosed A)
     (ConcreteCategory.congr_hom hβ b).symm).trans hh.symm
 
 private theorem closedKernelTensorAt_stalk {A : Set X} (hA : IsClosed A)
-    (G : Y.Sheaf Mod) (z : closedCylinder A Y) :
+    (G : TopologicalSheaf Mod Y) (z : closedCylinder A Y) :
     let i := closedCylinderInclusion A Y
     let F := (cylinderPull k A Y).obj G
     (stalkFunctor Mod (i z)).map (closedKernelTensorAt k hA G).hom ≫
@@ -641,25 +643,25 @@ private theorem closedKernelTensorAt_stalk {A : Set X} (hA : IsClosed A)
       (stalkSheafTensorIso k E H (i z)).hom ≫ (m ⊗ₘ n) ≫ u
   erw [reassoc_of% hfac, stalkFunctor_map_germ_assoc U (i z) hz (closedPairing k hA G),
     stalkPushforward_germ]
-  erw [← Category.assoc (S.map η) (stalkSheafTensorIso k E H (i z)).hom, reassoc_of% hη]
-  exact closedPairing_germ_eq k hA G U z hz
+  refine (closedPairing_germ_eq k hA G U z hz).trans ?_
+  simpa only [Category.assoc] using (congrArg (fun g => g ≫ (m ⊗ₘ n) ≫ u) hη).symm
 
 /-- Outside the closed cylinder, the external tensor with the closed kernel has zero stalk. -/
 theorem isZero_stalk_externalTensor_closedKernel {A : Set X} (hA : IsClosed A)
-    (G : Y.Sheaf Mod) (x : X) (y : Y) (hx : x ∉ A) :
+    (G : TopologicalSheaf Mod Y) (x : X) (y : Y) (hx : x ∉ A) :
     IsZero (((externalTensor k X Y).obj
       (locallyClosedConstant k A hA.isLocallyClosed, G)).presheaf.stalk (x, y)) := by
   have hK : IsZero ((locallyClosedConstant k A hA.isLocallyClosed).presheaf.stalk x) := by
     have h₀ := isZero_stalk_pushforward_of_notMem_range k (f := subspaceInclusion A)
       hA.isClosedEmbedding_subtypeVal.isClosed_range (y := x)
       (fun ⟨z, hz⟩ => hx (hz ▸ z.property)) (locallyConstantScalarSheaf k (TopCat.of A))
-    exact h₀.of_iso ((TopCat.Sheaf.forget Mod X ⋙ stalkFunctor Mod x).mapIso
+    exact h₀.of_iso ((TopologicalSheaf.forget Mod X ⋙ stalkFunctor Mod x).mapIso
       (closedKernelScalarIso k hA))
   have hT := Functor.map_isZero (tensorRight (G.presheaf.stalk y)) hK
   exact hT.of_iso (stalkExternalTensorIso k (locallyClosedConstant k A hA.isLocallyClosed) G x y)
 
 private theorem isIso_closedKernelTensorAt {A : Set X} (hA : IsClosed A)
-    (G : Y.Sheaf Mod) : IsIso (closedKernelTensorAt k hA G) := by
+    (G : TopologicalSheaf Mod Y) : IsIso (closedKernelTensorAt k hA G) := by
   apply (isIso_iff_stalkFunctor_map_iso _).2
   intro x
   let i := closedCylinderInclusion A Y
@@ -692,8 +694,8 @@ private theorem isIso_closedKernelTensorAt {A : Set X} (hA : IsClosed A)
 of the inverse image under the second projection. -/
 def closedKernelExternalTensorIso {A : Set X} (hA : IsClosed A) (Y : TopCat.{0}) :
     externalTensorLeft k Y (locallyClosedConstant k A hA.isLocallyClosed) ≅
-      TopCat.Sheaf.pullback Mod (TopCat.prodSnd (X := TopCat.of A) (Y := Y)) ⋙
-        TopCat.Sheaf.pushforward Mod (closedCylinderInclusion A Y) :=
+      TopologicalSheaf.pullback Mod (TopCat.prodSnd (X := TopCat.of A) (Y := Y)) ⋙
+        TopologicalSheaf.pushforward Mod (closedCylinderInclusion A Y) :=
   NatIso.ofComponents (fun G =>
     @asIso _ _ _ _ (closedKernelTensorAt k hA G) (isIso_closedKernelTensorAt k hA G))
     (fun f => closedKernelTensorAt_natural k hA f)
@@ -701,13 +703,13 @@ def closedKernelExternalTensorIso {A : Set X} (hA : IsClosed A) (Y : TopCat.{0})
 /-- On the closed cylinder the comparison sends a pure tensor of stalk elements
 to multiplication by the scalar given by the first germ. -/
 theorem closedKernelExternalTensorIso_stalk_tmul {A : Set X} (hA : IsClosed A)
-    (G : Y.Sheaf Mod) (x : A) (y : Y)
+    (G : TopologicalSheaf Mod Y) (x : A) (y : Y)
     (a : (locallyClosedConstant k A hA.isLocallyClosed).presheaf.stalk x.val)
     (v : G.presheaf.stalk y) :
     let i := closedCylinderInclusion A Y
     let z : closedCylinder A Y := (x, y)
     let r := TopCat.prodSnd (X := TopCat.of A) (Y := Y)
-    let F := (TopCat.Sheaf.pullback Mod r).obj G
+    let F := (TopologicalSheaf.pullback Mod r).obj G
     let K := locallyClosedConstant k A hA.isLocallyClosed
     ((stalkExternalTensorIso k K G x.val y).inv ≫
         (stalkFunctor Mod (i z)).map ((closedKernelExternalTensorIso k hA Y).hom.app G).hom ≫
@@ -751,7 +753,7 @@ theorem closedKernelExternalTensorIso_stalk_tmul {A : Set X} (hA : IsClosed A)
 
 private def scalarRestrictAlong {Z : TopCat.{0}} (f : Z ⟶ X) :
     locallyConstantScalarSheaf k X ⟶
-      (TopCat.Sheaf.pushforward Mod f).obj (locallyConstantScalarSheaf k Z) :=
+      (TopologicalSheaf.pushforward Mod f).obj (locallyConstantScalarSheaf k Z) :=
   ObjectProperty.homMk
     { app := fun U => ModuleCat.ofHom (LocallyConstant.comapₗ k
         ⟨fun z : (Opens.map f).obj U.unop => ⟨f z.val, z.property⟩,
@@ -773,7 +775,7 @@ private theorem closedKernelPullbackToCylinder_restrict {A B : Set X}
     closedKernelPullbackToCylinder k hB ≫
       (cylinderPush k B Y).map (scalarRestrictAlong k (closedCylinderMap h Y)) := by
   let p := TopCat.prodFst (X := X) (Y := Y)
-  let adj := TopCat.Sheaf.pullbackPushforwardAdjunction Mod p
+  let adj := TopologicalSheaf.pullbackPushforwardAdjunction Mod p
   let E := locallyClosedConstant k B hB.isLocallyClosed
   let L := locallyConstantScalarSheaf k (closedCylinder A Y)
   let ι := closedCylinderMap h Y
@@ -784,7 +786,7 @@ private theorem closedKernelPullbackToCylinder_restrict {A B : Set X}
     adj.homEquiv _ _ ((adj.homEquiv _ _).symm (closedKernelToCylinder k hB) ≫ u)
   rw [adj.homEquiv_naturality_left, adj.homEquiv_naturality_right,
     Equiv.apply_symm_apply, Equiv.apply_symm_apply]
-  apply (TopCat.Sheaf.forget Mod X).map_injective
+  apply (TopologicalSheaf.forget Mod X).map_injective
   apply NatTrans.ext
   funext U
   apply ModuleCat.hom_ext
@@ -795,14 +797,14 @@ private theorem closedKernelPullbackToCylinder_restrict {A B : Set X}
   exact locallyClosedConstantRestrict_app_apply k hA.isLocallyClosed hB.isLocallyClosed h
     (hA.preimage continuous_subtype_val) U.unop s (cylinderFirstDomain (Y := Y) U.unop z)
 
-private def pullbackToSubCylinder {A B : Set X} (h : A ⊆ B) (G : Y.Sheaf Mod) :
+private def pullbackToSubCylinder {A B : Set X} (h : A ⊆ B) (G : TopologicalSheaf Mod Y) :
     (cylinderPull k B Y).obj G ⟶
-      (TopCat.Sheaf.pushforward Mod (closedCylinderMap h Y)).obj ((cylinderPull k A Y).obj G) :=
+      (TopologicalSheaf.pushforward Mod (closedCylinderMap h Y)).obj ((cylinderPull k A Y).obj G) :=
   let j := closedCylinderMap h Y
-  (TopCat.Sheaf.pullbackPushforwardAdjunction Mod j).unit.app ((cylinderPull k B Y).obj G) ≫
-    (TopCat.Sheaf.pushforward Mod j).map ((pullbackCompIso k j (cylinderSnd B Y)).hom.app G)
+  (TopologicalSheaf.pullbackPushforwardAdjunction Mod j).unit.app ((cylinderPull k B Y).obj G) ≫
+    (TopologicalSheaf.pushforward Mod j).map ((pullbackCompIso k j (cylinderSnd B Y)).hom.app G)
 
-private theorem pullbackToCylinder_restrict {A B : Set X} (h : A ⊆ B) (G : Y.Sheaf Mod) :
+private theorem pullbackToCylinder_restrict {A B : Set X} (h : A ⊆ B) (G : TopologicalSheaf Mod Y) :
     pullbackToCylinder k (A := A) G =
       pullbackToCylinder k (A := B) G ≫
         (cylinderPush k B Y).map (pullbackToSubCylinder k h G) := by
@@ -810,33 +812,33 @@ private theorem pullbackToCylinder_restrict {A B : Set X} (h : A ⊆ B) (G : Y.S
   let j := closedCylinderMap h Y
   let rB := cylinderSnd B Y
   let rA := cylinderSnd A Y
-  let adj := TopCat.Sheaf.pullbackPushforwardAdjunction Mod p
-  let adjA := TopCat.Sheaf.pullbackPushforwardAdjunction Mod rA
-  let adjB := TopCat.Sheaf.pullbackPushforwardAdjunction Mod rB
+  let adj := TopologicalSheaf.pullbackPushforwardAdjunction Mod p
+  let adjA := TopologicalSheaf.pullbackPushforwardAdjunction Mod rA
+  let adjB := TopologicalSheaf.pullbackPushforwardAdjunction Mod rB
   let u := (cylinderPush k B Y).map (pullbackToSubCylinder k h G)
   let C := cylinderPull k A Y ⋙ cylinderPush k A Y
   let D := cylinderPull k B Y ⋙ cylinderPush k B Y
-  let hA : G ⟶ (TopCat.Sheaf.pushforward Mod p).obj (C.obj G) := adjA.unit.app G
-  let hB : G ⟶ (TopCat.Sheaf.pushforward Mod p).obj (D.obj G) := adjB.unit.app G
+  let hA : G ⟶ (TopologicalSheaf.pushforward Mod p).obj (C.obj G) := adjA.unit.app G
+  let hB : G ⟶ (TopologicalSheaf.pushforward Mod p).obj (D.obj G) := adjB.unit.app G
   refine Eq.trans ?_ (adj.homEquiv_naturality_right_symm hB u)
   change (adj.homEquiv _ _).symm hA =
-    (adj.homEquiv _ _).symm (hB ≫ (TopCat.Sheaf.pushforward Mod p).map u)
+    (adj.homEquiv _ _).symm (hB ≫ (TopologicalSheaf.pushforward Mod p).map u)
   apply congrArg (adj.homEquiv G (C.obj G)).symm
   have he := unit_pullbackCompIso_hom_app k j rB G
-  change adjA.unit.app G = adjB.unit.app G ≫ (TopCat.Sheaf.pushforward Mod rB).map
+  change adjA.unit.app G = adjB.unit.app G ≫ (TopologicalSheaf.pushforward Mod rB).map
     (pullbackToSubCylinder k h G)
   rw [pullbackToSubCylinder, Functor.map_comp]
   exact he.symm
 
 /-- Restriction of the pushed-forward constant sheaves on two nested closed subsets. -/
 def closedConstantPushforwardRestrict {A B : Set X} (h : A ⊆ B) :
-    (TopCat.Sheaf.pushforward Mod (subspaceInclusion B)).obj
+    (TopologicalSheaf.pushforward Mod (subspaceInclusion B)).obj
         ((constantSheaf (Opens.grothendieckTopology (TopCat.of B)) Mod).obj (ModuleCat.of k k)) ⟶
-      (TopCat.Sheaf.pushforward Mod (subspaceInclusion A)).obj
+      (TopologicalSheaf.pushforward Mod (subspaceInclusion A)).obj
         ((constantSheaf (Opens.grothendieckTopology (TopCat.of A)) Mod).obj (ModuleCat.of k k)) :=
   let j : TopCat.of A ⟶ TopCat.of B := TopCat.ofHom (ContinuousMap.inclusion h)
-  let iB := TopCat.Sheaf.pushforward Mod (subspaceInclusion B)
-  let iA := TopCat.Sheaf.pushforward Mod (subspaceInclusion A)
+  let iB := TopologicalSheaf.pushforward Mod (subspaceInclusion B)
+  let iA := TopologicalSheaf.pushforward Mod (subspaceInclusion A)
   iB.map (constantScalarSheafIso k (TopCat.of B)).hom ≫
     iB.map (scalarRestrictAlong k j) ≫ iA.map (constantScalarSheafIso k (TopCat.of A)).inv
 
@@ -844,10 +846,10 @@ private theorem closedKernelScalarIso_restrict {A B : Set X}
     (hA : IsClosed A) (hB : IsClosed B) (h : A ⊆ B) :
     closedKernelRestrict k hA hB h ≫ (closedKernelScalarIso k hA).hom =
       (closedKernelScalarIso k hB).hom ≫
-        (TopCat.Sheaf.pushforward Mod (subspaceInclusion B)).map
+        (TopologicalSheaf.pushforward Mod (subspaceInclusion B)).map
           (scalarRestrictAlong k (TopCat.ofHom (ContinuousMap.inclusion h) :
             TopCat.of A ⟶ TopCat.of B)) := by
-  apply (TopCat.Sheaf.forget Mod X).map_injective
+  apply (TopologicalSheaf.forget Mod X).map_injective
   apply NatTrans.ext
   funext U
   apply ModuleCat.hom_ext
@@ -865,8 +867,8 @@ theorem locallyClosedConstantIsoClosedPushforward_restrict {A B : Set X}
     closedKernelRestrict k hA hB h ≫ (locallyClosedConstantIsoClosedPushforward k hA).hom =
       (locallyClosedConstantIsoClosedPushforward k hB).hom ≫
         closedConstantPushforwardRestrict k h := by
-  let iB := TopCat.Sheaf.pushforward Mod (subspaceInclusion B)
-  let iA := TopCat.Sheaf.pushforward Mod (subspaceInclusion A)
+  let iB := TopologicalSheaf.pushforward Mod (subspaceInclusion B)
+  let iA := TopologicalSheaf.pushforward Mod (subspaceInclusion A)
   let eB := iB.mapIso (constantScalarSheafIso k (TopCat.of B))
   let eA := iA.mapIso (constantScalarSheafIso k (TopCat.of A))
   let j : TopCat.of A ⟶ TopCat.of B := TopCat.ofHom (ContinuousMap.inclusion h)
@@ -907,16 +909,16 @@ theorem closedKernelExternalTensorIso_restrict {A B : Set X}
   have hφ : (BandConvolution.corrSheaf k j (cylinderSnd B Y)
       (closedCylinderInclusion B Y)).app G = φ := by
     change _ = (cylinderPush k B Y).map
-      ((TopCat.Sheaf.pullbackPushforwardAdjunction Mod j).unit.app
+      ((TopologicalSheaf.pullbackPushforwardAdjunction Mod j).unit.app
           ((cylinderPull k B Y).obj G) ≫
-        (TopCat.Sheaf.pushforward Mod j).map ((pullbackCompIso k j (cylinderSnd B Y)).hom.app G))
+        (TopologicalSheaf.pushforward Mod j).map ((pullbackCompIso k j (cylinderSnd B Y)).hom.app G))
     rw [Functor.map_comp]
     rfl
   change (externalTensorLeftMap k Y ρ).app G ≫ (closedKernelExternalTensorIso k hA Y).hom.app G =
     (closedKernelExternalTensorIso k hB Y).hom.app G ≫
       (BandConvolution.corrSheaf k j (cylinderSnd B Y) (closedCylinderInclusion B Y)).app G
   erw [hφ]
-  apply (TopCat.Sheaf.forget Mod P).map_injective
+  apply (TopologicalSheaf.faithful_forget Mod P).map_injective
   apply sheafify_hom_ext J _ _ (C.obj G).property
   change toSheafTensor k E H ≫ ((externalTensorLeftMap k Y ρ).app G).hom ≫
       (closedKernelTensorAt k hA G).hom =
@@ -953,10 +955,10 @@ theorem closedKernelExternalTensorIso_restrict {A B : Set X}
 section Derived
 
 variable {l : Type} [Field l] {X Y : TopCat.{0}} {A B : Set X}
-  [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} l))]
-  [HasDerivedCategory ((TopCat.of (X × Y)).Sheaf (ModuleCat.{0} l))]
-  [HasDerivedCategory ((closedCylinder A Y).Sheaf (ModuleCat.{0} l))]
-  [HasDerivedCategory ((closedCylinder B Y).Sheaf (ModuleCat.{0} l))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} l) Y)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} l) (TopCat.of (X × Y)))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} l) (closedCylinder A Y))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} l) (closedCylinder B Y))]
 
 private def closedTensorPlusComparison (hA : IsClosed A) :
     externalTensorLeftPlus l (Y := Y) (locallyClosedConstant l A hA.isLocallyClosed) ⟶
@@ -977,9 +979,9 @@ private theorem isIso_closedTensorPlusComparison (hA : IsClosed A) :
     preservesFiniteColimits_pushforward_of_isClosedEmbedding l
       (isClosedEmbedding_closedCylinderInclusion (Y := Y) hA)
   have : PreservesFiniteLimits F := by
-    change PreservesFiniteLimits (TopCat.Sheaf.pushforward _ (closedCylinderInclusion A Y))
+    change PreservesFiniteLimits (TopologicalSheaf.pushforward _ (closedCylinderInclusion A Y))
     infer_instance
-  have := Localization.essSurj (DerivedCategory.Plus.Q (C := Y.Sheaf (ModuleCat.{0} l)))
+  have := Localization.essSurj (DerivedCategory.Plus.Q (C := TopologicalSheaf (ModuleCat.{0} l) Y))
     (CochainComplex.Plus.quasiIso _)
   rw [NatTrans.isIso_iff_isIso_app]
   intro R
@@ -995,7 +997,7 @@ def closedKernelExternalTensorPlusIso (hA : IsClosed A) :
   @asIso _ _ _ _ (closedTensorPlusComparison hA) (isIso_closedTensorPlusComparison hA)
 
 private theorem closedKernelExternalTensorPlusIso_fac (hA : IsClosed A)
-    (K : CochainComplex.Plus (Y.Sheaf (ModuleCat.{0} l))) :
+    (K : CochainComplex.Plus (TopologicalSheaf (ModuleCat.{0} l) Y)) :
     (kernelExt l hA Y).rightDerivedFunctorPlusUnit.app K ≫
       (closedKernelExternalTensorPlusIso (l := l) hA).hom.app (DerivedCategory.Plus.Q.obj K) =
     DerivedCategory.Plus.Q.map ((NatTrans.mapCochainComplexPlus
@@ -1027,9 +1029,9 @@ theorem closedKernelExternalTensorPlusIso_restrict
   let σ := BandConvolution.corrSheaf l j p q
   let θA := (closedKernelExternalTensorIso l hA Y).hom
   let θB := (closedKernelExternalTensorIso l hB Y).hom
-  let Q := DerivedCategory.Plus.Q (C := Y.Sheaf (ModuleCat.{0} l))
-  let W := CochainComplex.Plus.quasiIso (Y.Sheaf (ModuleCat.{0} l))
-  let Q' := DerivedCategory.Plus.Q (C := (TopCat.of (X × Y)).Sheaf (ModuleCat.{0} l))
+  let Q := DerivedCategory.Plus.Q (C := TopologicalSheaf (ModuleCat.{0} l) Y)
+  let W := CochainComplex.Plus.quasiIso (TopologicalSheaf (ModuleCat.{0} l) Y)
+  let Q' := DerivedCategory.Plus.Q (C := TopologicalSheaf (ModuleCat.{0} l) (TopCat.of (X × Y)))
   apply Functor.rightDerived_ext _ η W _ _ _
   apply NatTrans.ext
   funext K

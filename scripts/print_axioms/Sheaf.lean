@@ -223,6 +223,7 @@ import TDA
 #print axioms TDA.Sheaf.pushforward_additive
 #print axioms TDA.Sheaf.pullback_additive
 #print axioms TDA.Sheaf.TopologicalSheaf.epiHomToMathlib
+#print axioms TDA.Sheaf.TopologicalSheaf.faithful_forget
 #print axioms TDA.Sheaf.TopologicalSheaf.injectiveToMathlib
 #print axioms TDA.Sheaf.TopologicalSheaf.instAdditivePresheafForget
 #print axioms TDA.Sheaf.TopologicalSheaf.instEnoughInjectivesOfSheaf

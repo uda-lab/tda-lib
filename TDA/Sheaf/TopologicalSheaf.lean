@@ -81,6 +81,9 @@ variable (C)
 def forget (X : TopCat.{w}) : TopologicalSheaf C X ⥤ TopCat.Presheaf C X :=
   TopCat.Sheaf.forget C X
 
+instance faithful_forget (X : TopCat.{w}) : (forget C X).Faithful :=
+  inferInstanceAs (TopCat.Sheaf.forget C X).Faithful
+
 instance reflectsIsomorphisms_forget (X : TopCat.{w}) : (forget C X).ReflectsIsomorphisms :=
   inferInstanceAs (TopCat.Sheaf.forget C X).ReflectsIsomorphisms
 
