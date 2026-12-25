@@ -24,7 +24,7 @@ namespace TDA.Sheaf
 variable (k : Type) [Ring k] {X : TopCat.{0}}
 
 set_option quotPrecheck false in
-local notation "Sh[" X "]" => TopCat.Sheaf (ModuleCat.{0} k) X
+local notation "Sh[" X "]" => TopologicalSheaf (ModuleCat.{0} k) X
 
 private def locallyConstantPresheaf (X : TopCat.{0}) : X.Presheaf (ModuleCat.{0} k) where
   obj U := ModuleCat.of k (LocallyConstant U.unop k)
@@ -140,19 +140,19 @@ theorem isOpenEmbedding_inclusionClosure {I : Set X} (hI : IsLocallyClosed I) :
 /-- The constant sheaf on a locally closed subset, extended by zero to its closure and
 pushed forward to the ambient space. -/
 def locallyClosedConstant (I : Set X) (hI : IsLocallyClosed I) : Sh[X] :=
-  (TopCat.Sheaf.pushforward (ModuleCat.{0} k) (subspaceInclusion (closure I))).obj
+  (TopologicalSheaf.pushforward (ModuleCat.{0} k) (subspaceInclusion (closure I))).obj
     (extensionByZero k (isOpenEmbedding_inclusionClosure hI)
       (locallyConstantScalarSheaf k (TopCat.of I)))
 
 /-- The locally constant scalar model agrees with extending Mathlib's constant sheaf by
 zero to the closure and pushing it forward along the closed inclusion. -/
 def locallyClosedConstantIso (I : Set X) (hI : IsLocallyClosed I) :
-    (TopCat.Sheaf.pushforward (ModuleCat.{0} k) (subspaceInclusion (closure I))).obj
+    (TopologicalSheaf.pushforward (ModuleCat.{0} k) (subspaceInclusion (closure I))).obj
       (extensionByZero k (isOpenEmbedding_inclusionClosure hI)
         ((constantSheaf (Opens.grothendieckTopology (TopCat.of I)) (ModuleCat.{0} k)).obj
           (ModuleCat.of k k))) ≅ locallyClosedConstant k I hI :=
   (extensionByZeroFunctor k (isOpenEmbedding_inclusionClosure hI) ⋙
-    TopCat.Sheaf.pushforward (ModuleCat.{0} k) (subspaceInclusion (closure I))).mapIso
+    TopologicalSheaf.pushforward (ModuleCat.{0} k) (subspaceInclusion (closure I))).mapIso
       (constantScalarSheafIso k (TopCat.of I))
 
 /-- The open in the subspace `I` obtained by taking the preimage of an ambient open. -/
