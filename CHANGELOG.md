@@ -130,6 +130,16 @@ cross-version compatibility promise.
   `moveEq_mk`, `moveEq_symm_mk` and `moveEq_eq_push` identifies the classes of intervals with
   equal envelopes.
 
+- Bounded Boolean reachability on active tokens, in `TDA.Reeb.Complexity.Reach`.
+  `activeBit` uses natural-number endpoint positions, with `activeBit_iff` and
+  `activeBit_roundCell_iff` connecting its result to token support and rounded cells.
+  `reachSeed` records active equality and incidence, `reachStep` adds one pivot, and
+  `reachTable` folds the first `min k (tokens L).length` pivots in the R2 token order.
+  `reachTable_shape`, `reachTable_inactive_entry` and `reachTable_entry_symm` specify
+  the table; `linkedBit` reads its final entry, with `linkedBit_iff` identifying true
+  entries with equality in `Parts` and `linkedBit_symm` proving symmetry. Fixtures cover
+  zero tokens, inactive vertices, an isolated vertex, parallel arcs and a multi-pivot path.
+
 - Volume sources (#1784): `docs/math/references.md` registers, as background and from
   bibliographic metadata records only, `Obayashi18-VoR` (profile **U**),
   `Obayashi17-1712.05103` (**AR**, exact arXiv version unresolved) and `Obayashi23-VoR`

@@ -6674,6 +6674,30 @@ two classes through `moveEq`, which agrees with `push`. With the single height `
 with no token have no class on `ℝ`, and one isolated vertex gives one class on an open
 interval containing `0` and none otherwise.
 
+### Bounded reachability on active tokens
+
+Import `TDA.Reeb.Complexity.Reach`. For `g : Grid n`, `L : Layers n`, `c : Cell n` and
+`x : Token L`, `activeBit g L c x` is the executable activity test using natural-number
+endpoint positions. `activeBit_iff` equates its true value with `support g.real L x` lying
+below the envelope of `view g.real c`; `activeBit_roundCell_iff` gives the corresponding
+predicate for a cell rounded from another grid and its thickened source view.
+
+`reachEntry` reads a row-major Boolean table. `reachSeed` records active token equality or
+incidence, and `reachStep` adds paths through one pivot. For `t = (tokens L).length`,
+`reachTable g L c k` applies the first `min k t` pivots in the duplicate-free R2 token order.
+`reachTable_zero` and `reachTable_succ` specify the fold, and `reachTable_shape` proves the
+table has `t` rows and `t` entries in each row. `reachTable_inactive_entry` keeps every entry
+in an inactive row or column false at every prefix, and `reachTable_entry_symm` proves
+symmetry. `linkedBit` reads the final table; `linkedBit_iff` identifies true values with
+equality in `Parts g.real L (view g.real c)`, while `linkedBit_symm` proves its symmetry.
+
+The seed forms `t²` Boolean entries and a full run has `t³` update slots. Each nested-list
+indexed read scans at most `t` entries in each accessed list; no additional running-time bound
+is claimed. Fixtures in `TDA.Reeb.Complexity.ReachExamples`, `ReachParallelExamples` and
+`ReachPathExamples` check zero tokens, inactive diagonals and rows, isolated vertices, two
+parallel arcs with inactive or active endpoints, a path requiring pivots at positions `1` and
+`3`, table symmetry, and cross-grid rounding.
+
 ### Finite merge trees as set-valued functors
 
 `TDA.Reeb.Complexity.Merge n` stores the number of labels `size i` at each of the `n + 1`
