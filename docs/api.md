@@ -4030,6 +4030,27 @@ zero columns, and `IsColumnReduction.pivotPairs_eq` gives equal sets of pivot pa
 The matrices `R` and `V` can differ between reductions. See
 [uniqueness of the pivots](math/persistence-reduction.md#specification-of-a-reduction-and-uniqueness-of-its-pivots).
 
+`TDA.Persistence.Reduction.IsPersistencePair k e b d` pairs a degree-`p` birth face `b`
+with a degree-`p + 1` death face `d` at a compatible order `e`.
+`isPersistencePair_iff_columnPivot_of_isColumnReduction` characterizes the relation by the
+pivot of the death column in any column reduction for that fixed order.
+`isPersistencePair_iff_columnPivot` specializes this test to `reducedFaceBoundary`.
+`degreewiseFaceIndex_eq_iff` identifies equality of zero-based positions across degrees
+with equality of vertex sets. `IsPersistencePair.birth_unique`,
+`IsPersistencePair.death_unique` and `IsPersistencePair.birth_ne_death` give uniqueness of
+partners and disjointness of the birth and death roles. `IsPersistencePair.index_lt` puts the
+birth face strictly before the death face, and `IsPersistencePair.value_le` gives the weak
+grade inequality, allowing pairs at equal grades.
+
+`persistencePairDiagram k e p` records one occurrence per degree-`p` pair with strictly
+increasing grades, with deaths included in `WithTop α`.
+`persistencePairDiagram_points_eq_finitePart_dgm` identifies the entire point multiset with
+the finite part of `dgm k f p`, preserving multiplicities and giving independence of the
+compatible order. `mem_finitePart_dgm_iff_exists_isPersistencePair` gives the equivalent
+existence of a simplex pair with the specified strictly increasing grades for membership of
+a finite point. For real grades, `bottleneck_persistencePairDiagram_le_of_abs_sub_le` bounds
+the bottleneck distance by any nonnegative uniform bound on the pointwise grade difference.
+
 `TDA.Persistence.Reduction.facePivotBarcode` and `facePrefixModule` take a linear order on the
 vertex type (the face boundary matrix has the signs of the ordered chain complex), a field in
 the same universe, and a `CompatibleOrder`. The barcode also requires `[DecidableEq k]`,

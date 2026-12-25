@@ -8,6 +8,21 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- Simplex persistence pairs in `TDA.Persistence.Reduction.PersistencePairs`.
+  `IsPersistencePair` relates a degree-`p` birth face to a degree-`p + 1` death face.
+  `isPersistencePair_iff_columnPivot_of_isColumnReduction` gives reduction independence
+  at a fixed compatible order, and `isPersistencePair_iff_columnPivot` reads the library
+  reduction. `degreewiseFaceIndex_eq_iff` compares positions across degrees.
+  `IsPersistencePair.birth_unique`, `IsPersistencePair.death_unique` and
+  `IsPersistencePair.birth_ne_death` give uniqueness and disjoint roles, while
+  `IsPersistencePair.index_lt` and `IsPersistencePair.value_le` order the positions and
+  grades. `persistencePairDiagram` collects the strictly increasing grade pairs.
+  `persistencePairDiagram_points_eq_finitePart_dgm` identifies their multiset with the
+  finite sublevel diagram, preserving multiplicities and giving independence of tie order.
+  `mem_finitePart_dgm_iff_exists_isPersistencePair` characterizes membership by a simplex
+  pair. `bottleneck_persistencePairDiagram_le_of_abs_sub_le` gives stability under uniform
+  changes in real grades.
+
 - Partners of isolated diagram points, in `TDA.Persistence.DiagramBottleneckIsolated`. The
   finite occurrence `x i` is isolated at `ρ` when `ρ ≤ diagonalCost (x i)` (`hdiag`) and
   `ρ ≤ finitePairCost (x i) (x i')` for every `i' ≠ i` (`hsep`), equal pairs with different
