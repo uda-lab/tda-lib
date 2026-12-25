@@ -103,6 +103,11 @@ def boxGenerator (r : ℝ≥0) {a b : Plane} (h : b ≤ fun i => a i + r) :
   let l := corner r ≫ p Plane r
   let idp := corner r ≫ q Plane r
   let single := DerivedCategory.Plus.singleFunctor ((space Plane).Sheaf Mod) 0
+  letI := pullback_additive k l
+  letI := pullback_preservesFiniteLimits k l
+  letI := (TopCat.Sheaf.pullbackPushforwardAdjunction Mod l).leftAdjoint_preservesColimits
+  letI := pushforward_additive k idp
+  letI := (TopCat.Sheaf.pullbackPushforwardAdjunction Mod idp).rightAdjoint_preservesLimits
   let g := (rightDerivedFunctorPlusSingleIso (TopCat.Sheaf.pullback Mod l) 0
     (openBirth k a)).hom ≫ single.map (cornerGenerator k r h)
   have : PreservesFiniteColimits (TopCat.Sheaf.pushforward Mod idp) :=
