@@ -183,7 +183,7 @@ private theorem constantHeight_one {n : ℕ} (K : PreAbstractSimplicialComplex (
 private theorem constantStarRank {n : ℕ} (K : PreAbstractSimplicialComplex (Fin n))
     (d : ℕ) (i : Fin 3) :
     Module.finrank ℚ
-      (((sections ℚ (oneCut 1)).obj
+      (((TopologicalSheaf.asSource (sections ℚ (oneCut 1))).obj
         ((DerivedCategory.homologyFunctor _ (d : ℤ)).obj (constantB K).obj)).obj
           (vtx (orient 1) i)) =
       if i = 1 then Module.finrank ℚ ((singularAt d).obj (TopCat.of (Realization K))) else 0 := by
@@ -233,9 +233,10 @@ private theorem constantBarcode {n : ℕ} (K : PreAbstractSimplicialComplex (Fin
       Multiset.replicate (Module.finrank ℚ ((singularAt d).obj (TopCat.of (Realization K))))
         pointBar := by
   let B := gradedBarcode ℚ (oneCut_strictMono 1) (constantB K).obj (constantConstructible K) d
-  let M := (sections ℚ (oneCut 1)).obj
+  let M := (TopologicalSheaf.asSource (sections ℚ (oneCut 1))).obj
     ((DerivedCategory.homologyFunctor _ (d : ℤ)).obj (constantB K).obj)
-  have := finiteDimensional_sections ℚ (oneCut_strictMono 1) (constantConstructible K (d : ℤ))
+  have : ∀ X, FiniteDimensional ℚ (M.obj X) :=
+    finiteDimensional_sections ℚ (oneCut_strictMono 1) (constantConstructible K (d : ℤ))
   have count (i : Fin 3) : B.countP (fun J => J.alive i) =
       if i = 1 then Module.finrank ℚ ((singularAt d).obj (TopCat.of (Realization K))) else 0 := by
     calc
@@ -618,7 +619,7 @@ theorem point_constantTriangleBoundary :
       (projectedB ℚ boundary levelOne vertical).obj) ∧
       projectedMatching ℚ point levelOne boundary levelOne vertical = ⊤ := by
   constructor
-  · let H := DerivedCategory.homologyFunctor (realLine.Sheaf (ModuleCat ℚ)) 0
+  · let H := DerivedCategory.homologyFunctor (TopologicalSheaf (ModuleCat ℚ) realLine) 0
     let e {n : ℕ} (K : PreAbstractSimplicialComplex (Fin n)) :=
       (boundedToPlus _ ⋙ Plus.ι ⋙ H).mapIso (constantProjectedIso K)
     obtain ⟨ep⟩ := nonempty_homology_iso_barcodeSheaf ℚ (oneCut_strictMono 1)
