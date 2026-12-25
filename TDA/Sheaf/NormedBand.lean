@@ -60,7 +60,16 @@ theorem isLE_pushforwardPlus_obj_of_compactFibres [RegularSpace A] {f : X ⟶ Y}
   intro j hj
   rw [TopCat.Sheaf.isZero_iff_stalkFunctor_obj_isZero]
   intro y
+  classical
   obtain ⟨K, _, _, i, hi, hrange, hK⟩ := hfib y
+  letI := pullback_additive k (ptOf y)
+  letI := pullback_preservesFiniteLimits k (ptOf y)
+  letI := (TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k)
+    (ptOf y)).leftAdjoint_preservesColimits
+  letI := pullback_additive k i
+  letI := pullback_preservesFiniteLimits k i
+  letI := (TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k)
+    i).leftAdjoint_preservesColimits
   let instK : HasDerivedCategory.{1} (K.Sheaf (ModuleCat.{0} k)) := .standard _
   have w : i ≫ f = toPt K ≫ ptOf y := TopCat.ext fun x => by
     have hx : i x ∈ f ⁻¹' {y} := hrange ▸ Set.mem_range_self x
@@ -77,8 +86,14 @@ theorem isLE_pushforwardPlus_obj_of_compactFibres [RegularSpace A] {f : X ⟶ Y}
     have : ((pullbackPlus k i ⋙ pushforwardPlus k (toPt K)).obj G).IsLE (n + d) :=
       hK ((pullbackPlus k i).obj G) n
     exact (DerivedCategory.Plus.isZero_homology_of_isLE _ (n + d) j hj).of_iso (e₁.symm ≪≫ e₂)
-  exact (Functor.map_isZero (TopCat.Sheaf.forget (ModuleCat.{0} k) pt ⋙
-    TopCat.Presheaf.stalkFunctor _ PUnit.unit) h).of_iso
+  let stalk := TopCat.Sheaf.forget (ModuleCat.{0} k) pt ⋙
+    TopCat.Presheaf.stalkFunctor (ModuleCat.{0} k) PUnit.unit
+  let sky := skyscraperSheafFunctor (X := pt) (C := ModuleCat.{0} k) PUnit.unit
+  let adj := stalkSkyscraperSheafAdjunction (X := pt) (C := ModuleCat.{0} k) PUnit.unit
+  letI : PreservesLimits sky := adj.rightAdjoint_preservesLimits
+  letI : sky.Additive := Functor.additive_of_preserves_binary_products sky
+  letI : stalk.Additive := adj.left_adjoint_additive
+  exact (Functor.map_isZero stalk h).of_iso
     (stalkPullbackSheafIso k (ptOf y) M PUnit.unit)
 
 end fibres
@@ -196,6 +211,8 @@ abbrev T (a : ℝ) : DerivedCategory.Plus ((space E).Sheaf (ModuleCat.{0} k)) �
 /-- **The band functors do not lower degrees.** -/
 theorem isGE_T_obj (a : ℝ) (K : DerivedCategory.Plus ((space E).Sheaf (ModuleCat.{0} k)))
     (m : ℤ) [K.IsGE m] : ((T k E a).obj K).IsGE m := by
+  have := pullback_additive k (p E a)
+  have := pushforward_additive k (q E a)
   have := isGE_rightDerivedFunctorPlus_obj (TopCat.Sheaf.pullback (ModuleCat.{0} k) (p E a)) K m
   exact isGE_rightDerivedFunctorPlus_obj (TopCat.Sheaf.pushforward (ModuleCat.{0} k) (q E a)) _ m
 
@@ -208,6 +225,10 @@ normed space `E`, if `K ∈ D⁺(Sh E)` lies in degrees `≤ n`, then `T k E a K
 `≤ n + finrank ℝ E`, for every `a : ℝ` and sheaves of modules over any ring. -/
 theorem isLE_T_obj (a : ℝ) (K : DerivedCategory.Plus ((space E).Sheaf (ModuleCat.{0} k)))
     (n : ℤ) [K.IsLE n] : ((T k E a).obj K).IsLE (n + Module.finrank ℝ E) := by
+  letI := pullback_additive k (p E a)
+  letI := pullback_preservesFiniteLimits k (p E a)
+  letI := (TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k)
+    (p E a)).leftAdjoint_preservesColimits
   have := isLE_rightDerivedFunctorPlus_obj_of_exact
     (TopCat.Sheaf.pullback (ModuleCat.{0} k) (p E a)) K n
   refine isLE_pushforwardPlus_obj_of_compactFibres (isProperMap_q E a).isClosedMap (toProd E a)
