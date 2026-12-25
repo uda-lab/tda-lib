@@ -4415,3 +4415,10 @@ import TDA
 #print axioms TDA.Reeb.Complexity.applyAt_view
 #print axioms TDA.Reeb.Complexity.tableEquiv
 #print axioms TDA.Reeb.Complexity.tableEquiv_app
+#print axioms TDA.Reeb.Complexity.Live
+#print axioms TDA.Reeb.Complexity.le_iio_of_upper_eq
+#print axioms TDA.Reeb.Complexity.ray
+#print axioms TDA.Reeb.Complexity.dead_empty
+#print axioms TDA.Reeb.Complexity.live_top_unique
+#print axioms TDA.Reeb.Complexity.live_ray_bijective
+#print axioms TDA.Reeb.Complexity.ray_natural

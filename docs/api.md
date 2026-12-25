@@ -1813,6 +1813,22 @@ exactly once in all three positions. `perfect_iff q T` identifies this condition
 and single-triple `q=1` cases, two identical occurrences with distinct selector rows and
 residual weight eight when both are selected, and a non-covering `q=2` instance.
 
+### Explicit equation and cycle wires
+
+`TDA.Simplicial.Localization.EquationWire` stores a row count, column occurrence lists, target
+bits and a residual threshold. `equationValid` checks the target length and each occurrence's
+row bound; `decodePorts` preserves occurrences in `Patch.Ports`, and `decodeTarget` maps the
+bits to `ZMod 2`. `equationYes` applies `residualLE` to those decoded values. `CycleWire` stores
+explicit face records, edge bits and a support threshold. `cycleValid` checks sorted distinct
+faces, closure, edge-bit count and even selected-edge incidence at each vertex. `cycleYes`
+asks for a homologous cycle within the stored unit-support threshold. `emitUnit` serializes
+the subdivision and lifted reference cycle in the base simplex stream’s encounter order. Malformed equation wires
+produce `([[]], [], 0)`. For a valid input, `emitUnit_decode` proves validity of the output,
+gives its tripled threshold, and identifies its unit-weight attainability at every replacement
+threshold with `unitLE`. `emitUnit_iff` identifies membership in `equationYes` with membership
+of the emitted instance in `cycleYes`. The fixtures in
+`TDA.Simplicial.Localization.WireExamples` exercise emitted edge bits and rejected records.
+
 ### Finite graph complexes and edge-weight filtrations
 
 For a finite simple graph `G` on a linearly ordered vertex type,
@@ -7131,6 +7147,17 @@ along `t = t + ↑(0 : ℝ≥0)`; `treeAt_zero_iff`, `treeAt_symm` and `treeAt_t
 to tree witnesses. `stayBornLate` is a radius-one interleaving of the trees with sizes `1, 1` and
 `0, 1` built by `ofPointwise`; `stayBornLate_toFun`, `stayBornLate_invFun` and
 `stay_bornLate_treeAt` record its components and the interleavings in both orders.
+
+### Live intervals of merge cosheaves
+
+`TDA.Reeb.Complexity.Live g I` means that the interval meets the closed height span of the grid.
+`le_iio_of_upper_eq` places any interval with finite upper endpoint `u` inside `iio u`, and
+`ray g X u` identifies the interval cosheaf at `iio u` with the strict merge tree at height `u`.
+For a live interval with finite upper endpoint `u`, `live_ray_bijective` proves that the
+cosheaf map along its inclusion into `iio u` is bijective. `ray_natural` identifies the
+inclusion maps of lower rays with the advancement maps of the strict merge tree.
+`dead_empty` proves that an interval disjoint from the closed height span has an empty cosheaf
+value. If a live interval has upper endpoint `⊤`, `live_top_unique` gives a unique component.
 
 ### Changing the cut of finite merge trees
 
