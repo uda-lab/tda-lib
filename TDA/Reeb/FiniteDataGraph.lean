@@ -311,7 +311,7 @@ def incidenceEdgeSet (p : D.IncidenceEdge) : D.incidenceGraph.edgeSet :=
 theorem incidenceEdgeSet_surjective : Function.Surjective D.incidenceEdgeSet := by
   rintro ⟨e, he⟩
   induction e using Sym2.ind with
-  | h x y =>
+  | mk x y =>
     rw [SimpleGraph.mem_edgeSet] at he
     rcases (D.incidenceGraph_adj_iff).mp he with hxy | hyx
     · obtain ⟨p⟩ := hxy
