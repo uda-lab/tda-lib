@@ -161,6 +161,7 @@ private theorem pullbackSpecializesPlus_comp_inv (i : W ⟶ X) {f g : X ⟶ Y} (
         pullbackPlusCompHom k i g =
       pullbackPlusCompHom k i f ≫ Functor.whiskerRight (pullbackSpecializesPlus k h)
         (pullbackPlus k i) := by
+  letI : UnivLE.{0, 0} := UnivLE.self
   apply Functor.rightDerived_ext (pullbackPlus k (i ≫ f))
     (TopCat.Sheaf.pullback (ModuleCat.{0} k) (i ≫ f)).rightDerivedFunctorPlusUnit
     (CochainComplex.Plus.quasiIso _)
@@ -173,18 +174,25 @@ private theorem pullbackSpecializesPlus_comp_inv (i : W ⟶ X) {f g : X ⟶ Y} (
   let g₀ := TopCat.Sheaf.pullback (ModuleCat.{0} k) g
   let τ := pullbackSpecializes k h
   let u := τ.mapCochainComplexPlus.app K
-  exact paste_comparison_units DerivedCategory.Plus.Q (pullbackPlus k i)
-    ((pullbackSpecializes k (f := i ≫ f) (g := i ≫ g)
-      (fun w => h (i w))).mapCochainComplexPlus.app K)
-    ((mapCochainComplexPlusCompIso (pullbackCompIso k i g)).inv.app K)
-    ((mapCochainComplexPlusCompIso (pullbackCompIso k i f)).inv.app K)
-    (p.mapCochainComplexPlus.map u)
-    (p.rightDerivedFunctorPlusUnit.app (f₀.mapCochainComplexPlus.obj K))
-    (p.rightDerivedFunctorPlusUnit.app (g₀.mapCochainComplexPlus.obj K))
-    (DerivedCategory.Plus.Q.map u) (f₀.rightDerivedFunctorPlusUnit.app K)
-    (g₀.rightDerivedFunctorPlusUnit.app K) (τ.rightDerivedFunctorPlus.app _)
-    (compIso_inv_specializes k i h K) (p.rightDerivedFunctorPlusUnit.naturality u)
-    (τ.rightDerivedFunctorPlus_fac_app K)
+  let a := ((pullbackSpecializes k (f := i ≫ f) (g := i ≫ g)
+    (fun w => h (i w))).mapCochainComplexPlus.app K)
+  let b := (mapCochainComplexPlusCompIso (pullbackCompIso k i g)).inv.app K
+  let c := (mapCochainComplexPlusCompIso (pullbackCompIso k i f)).inv.app K
+  let d := p.mapCochainComplexPlus.map u
+  let m := p.rightDerivedFunctorPlusUnit.app (f₀.mapCochainComplexPlus.obj K)
+  let m' := p.rightDerivedFunctorPlusUnit.app (g₀.mapCochainComplexPlus.obj K)
+  let r := DerivedCategory.Plus.Q.map u
+  let α := f₀.rightDerivedFunctorPlusUnit.app K
+  let β := g₀.rightDerivedFunctorPlusUnit.app K
+  let γ := τ.rightDerivedFunctorPlus.app (DerivedCategory.Plus.Q.obj K)
+  let Q := DerivedCategory.Plus.Q (C := W.Sheaf (ModuleCat.{0} k))
+  let R := pullbackPlus k i
+  have hComp : a ≫ b = c ≫ d := compIso_inv_specializes k i h K
+  have hUnit : Q.map d ≫ m' = m ≫ R.map r := p.rightDerivedFunctorPlusUnit.naturality u
+  have hNat : α ≫ γ = r ≫ β := τ.rightDerivedFunctorPlus_fac_app K
+  have hPaste := paste_comparison_units Q R a b c d m m' r α β γ hComp hUnit hNat
+  dsimp only [Q, R, a, b, c, m, m', α, β, γ, p, f₀, g₀, τ] at hPaste
+  exact hPaste
 
 /-- The derived inverse-image compositor commutes with specialization of maps. -/
 theorem pullbackSpecializesPlus_comp (i : W ⟶ X) {f g : X ⟶ Y} (h : ∀ x, g x ⤳ f x) :
