@@ -5068,6 +5068,32 @@ sharing an edge on `Fin 5` (`twoTri_no_shared_choice`, `rooted_twoTri_label_four
 `rooted_twoTri_triangles`, `twoPeel_skipped`, `twoPeel_lift`), and the full simplex on `Fin 5`
 with every triangle skipped (`simplexPeel_lift`).
 
+`TDA.Persistence.Morse.Optimal.PortGraph` (imported by `TDA.Persistence`, same namespace)
+defines `Graph` with `n` vertex positions and a duplicate-free list `edges` whose endpoints are
+strictly increasing, and `covers G S` when `S` contains an endpoint of every edge. The
+equivalences `columnLabelEquiv` and `rowLabelEquiv` enumerate the disjoint vertex and edge
+columns, and vertex and endpoint-incidence rows. `vertexCol`, `edgeCol`, `vertexRow` and
+`incidenceRow` give their labels; `endVertex` selects side `0` or `1` of an edge. `ports G`
+records one occurrence of each vertex row in its vertex column, two occurrences of each endpoint
+incidence row there, and in each edge column its two incidence rows and two copies of each
+endpoint vertex row. `mass_ports` gives total mass `G.n + 10 * G.edges.length`;
+`vertexRow_count_vertexCol`, `vertexRow_count_edgeCol`, `incidenceRow_count_vertexCol` and
+`incidenceRow_count_edgeCol` give the exact natural occurrence counts. `rowHits_card` gives the
+cardinality of the triangles of a fixed column incident to a row edge as the occurrence count of
+that row in the column's port list. The value equations are `endVertex_zero`, `endVertex_one`,
+`vertexCol_val`, `edgeCol_val`, `vertexRow_val` and `incidenceRow_val`.
+`TDA.Persistence.Morse.Optimal.PortGraphExamples` (imported by `TDA.Persistence.Examples`)
+checks the empty graph, one isolated vertex, a single edge with port lists `[0, 2, 2]`,
+`[1, 3, 3]` and `[2, 3, 0, 0, 1, 1]`, and the three-edge triangle graph. It checks zero-size
+and mass formulas, the one-edge endpoint counts, and the isolated row and one-edge incidence
+triangle counts for each of the three boundary sides. Its fixtures are `empty_graph_shape`,
+`isolated_vertex_shape`, `isolated_vertex_boundary_hit`, `single_edge_shape`,
+`single_edge_vertex0_ports`, `single_edge_vertex1_ports`, `single_edge_edge_ports`,
+`single_edge_left_incidence_vertex_hits`, `single_edge_left_other_vertex`,
+`single_edge_left_incidence_edge_hit`, `single_edge_right_vertex_hits`,
+`single_edge_right_other_vertex`, `single_edge_right_incidence_edge_hit`,
+`single_edge_vertex_row_edge_hit` and `triangle_graph_shape`.
+
 `TDA.Persistence.Morse.Optimal.Propagation` (imported by `TDA.Persistence`) defines
 `Spread P j a`, a natural depth on the tagged triangles of column `j` with depth zero exactly at
 `a`, and a private edge to a lower-depth triangle for every other triangle. `spread_exists`
@@ -6922,6 +6948,32 @@ instance, the overlapping union `J 0 ∪ J 1` is represented by `iio 2`, with an
 equality fixture. Naturality identifies the two gap classes
 with vertex `0` on `J 0` and with distinct vertex labels on `J 1`. At `n = 0`, the fixtures
 check zero and two classes at `⊤` for zero and two isolated vertices, respectively.
+
+### Bounded reachability on active tokens
+
+Import `TDA.Reeb.Complexity.Reach`. For `g : Grid n`, `L : Layers n`, `c : Cell n` and
+`x : Token L`, `activeBit g L c x` is the executable activity test using natural-number
+endpoint positions. `activeBit_iff` equates its true value with `support g.real L x` lying
+below the envelope of `view g.real c`; `activeBit_roundCell_iff` gives the corresponding
+predicate for a cell rounded from another grid and its thickened source view.
+
+`reachEntry` reads a row-major Boolean table. `reachSeed` records active token equality or
+incidence, and `reachStep` adds paths through one pivot. For `t = (tokens L).length`,
+`reachTable g L c k` applies the first `min k t` pivots in the duplicate-free R2 token order.
+`reachTable_seed_entry` specifies the seed values, `reachStep_entry` the one-pivot update,
+and `reachTable_zero` and `reachTable_succ` the fold equations. `reachTable_shape` proves the
+table has `t` rows and `t` entries in each row. `reachTable_inactive_entry` keeps every entry
+in an inactive row or column false at every prefix, and `reachTable_entry_symm` proves
+symmetry. `linkedBit` reads the final table; `linkedBit_iff` identifies true values with
+equality in `Parts g.real L (view g.real c)`, while `linkedBit_symm` proves its symmetry.
+
+The seed forms `t²` Boolean entries and a full run has `t³` update slots. Each nested-list
+indexed read scans at most `t` entries in each accessed list. Fixtures in
+`TDA.Reeb.Complexity.ReachExamples`, `ReachParallelExamples` and
+`ReachPathExamples` check zero tokens, inactive diagonals and rows, isolated vertices, two
+parallel arcs with inactive or active endpoints, false upper-vertex rows and columns on the
+lower window, a path requiring pivots at positions `1` and `3`, table symmetry, and cross-grid
+rounding.
 
 ### Finite merge trees as set-valued functors
 

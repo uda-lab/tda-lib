@@ -224,6 +224,26 @@ cross-version compatibility promise.
   face list has no duplicates, and `decoded_faces` equates its `toFinset` with the B3 face
   set after relabelling by `Fin.val`. `emit_length` gives the exact record count.
 
+- Port incidence systems for finite vertex-cover instances:
+  `TDA.Persistence.Morse.Optimal.PortGraph` defines `Graph` with vertex positions and a
+  duplicate-free list of edges with strictly increasing endpoints; `covers` states that a vertex
+  set meets every edge.
+  `columnLabelEquiv` and `rowLabelEquiv` enumerate vertex/edge columns and vertex/incidence rows.
+  `ports` records one vertex-row occurrence per vertex column, two incidence-row occurrences in
+  each endpoint vertex column, and the two incidence rows plus two copies of each endpoint vertex
+  row in each edge column. `vertexCol_val`, `edgeCol_val`, `vertexRow_val`, `incidenceRow_val`,
+  `endVertex_zero` and `endVertex_one` give the label values. `mass_ports` gives total mass
+  `n + 10 * edges.length`; `vertexRow_count_vertexCol`, `vertexRow_count_edgeCol`,
+  `incidenceRow_count_vertexCol` and `incidenceRow_count_edgeCol` give exact occurrence counts;
+  `rowHits_card` counts incident triangles in a fixed column by row occurrences.
+  `PortGraphExamples` checks `empty_graph_shape`, `isolated_vertex_shape` and
+  `isolated_vertex_boundary_hit`; `single_edge_shape`, `single_edge_vertex0_ports`,
+  `single_edge_vertex1_ports`, `single_edge_edge_ports`, `single_edge_left_incidence_vertex_hits`,
+  `single_edge_left_other_vertex`, `single_edge_left_incidence_edge_hit`,
+  `single_edge_right_vertex_hits`, `single_edge_right_other_vertex`,
+  `single_edge_right_incidence_edge_hit` and `single_edge_vertex_row_edge_hit`; and
+  `triangle_graph_shape` with mass 33.
+
 - Interval components as classes of active tokens, in `TDA.Reeb.Complexity.Tokens`.
   `support`, `Active`, `link` and `Parts` give, for each open interval, the incidence classes
   of the vertex and arc tokens whose support lies in its envelope.
@@ -233,6 +253,18 @@ cross-version compatibility promise.
   `push` with `push_mk`, `push_id` and `push_comp` gives the inclusion maps, and `moveEq` with
   `moveEq_mk`, `moveEq_symm_mk` and `moveEq_eq_push` identifies the classes of intervals with
   equal envelopes.
+
+- Bounded Boolean reachability on active tokens, in `TDA.Reeb.Complexity.Reach`.
+  `activeBit` uses natural-number endpoint positions, with `activeBit_iff` and
+  `activeBit_roundCell_iff` connecting its result to token support and rounded cells.
+  `reachSeed` records active equality and incidence, `reachStep` adds one pivot, and
+  `reachTable` folds the first `min k (tokens L).length` pivots in the R2 token order.
+  `reachTable_zero`, `reachTable_succ`, `reachTable_seed_entry` and `reachStep_entry`
+  specify the seed and one-pivot equations. `reachTable_shape`, `reachTable_inactive_entry`
+  and `reachTable_entry_symm` specify the table; `linkedBit` reads its final entry, with
+  `linkedBit_iff` identifying true entries with equality in `Parts` and `linkedBit_symm`
+  proving symmetry. Fixtures cover zero tokens, inactive vertices, an isolated vertex,
+  parallel arcs and a multi-pivot path.
 
 - Volume sources (#1784): `docs/math/references.md` registers, as background and from
   bibliographic metadata records only, `Obayashi18-VoR` (profile **U**),
