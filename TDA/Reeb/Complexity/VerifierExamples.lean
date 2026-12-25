@@ -221,4 +221,29 @@ example : mergeCertificate.length = 480 := by
 example : checkReeb mergeGrid mergeSource mergeTarget halfRadius mergeCertificate = true := by
   decide +kernel
 
+example : ReebAt oneGrid singletonLayers singletonLayers (eps radiusZero) :=
+  (checkReeb_iff oneGrid singletonLayers singletonLayers radiusZero).1
+    ⟨oneHotIdentity, by decide +kernel⟩
+
+-- The lower vertex on branch 1 returns to branch 0, which is connected to it after the double shift.
+example : ReebAt mergeGrid mergeSource mergeTarget (eps halfRadius) :=
+  (checkReeb_iff mergeGrid mergeSource mergeTarget halfRadius).1
+    ⟨mergeCertificate, by decide +kernel⟩
+
+private theorem noReebAt_of_rejected_empty (L N : Layers 0)
+    (hlen : proofBits oneGrid L N radiusZero = 0)
+    (hcheck : checkReeb oneGrid L N radiusZero [] = false) :
+    ¬ ReebAt oneGrid L N (eps radiusZero) := by
+  intro h
+  obtain ⟨z, hz⟩ := (checkReeb_iff oneGrid L N radiusZero).2 h
+  have hzlen := (checkReeb_length oneGrid L N radiusZero z hz).trans hlen
+  rw [List.length_eq_zero_iff.1 hzlen, hcheck] at hz
+  exact Bool.false_ne_true hz
+
+example : ¬ ReebAt oneGrid emptyLayers singletonLayers (eps radiusZero) :=
+  noReebAt_of_rejected_empty emptyLayers singletonLayers (by decide +kernel) (by decide +kernel)
+
+example : ¬ ReebAt oneGrid singletonLayers emptyLayers (eps radiusZero) :=
+  noReebAt_of_rejected_empty singletonLayers emptyLayers (by decide +kernel) (by decide +kernel)
+
 end TDA.Reeb.Complexity

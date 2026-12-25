@@ -4444,3 +4444,4 @@ import TDA
 #print axioms TDA.Reeb.Complexity.proofBits
 #print axioms TDA.Reeb.Complexity.checkReeb
 #print axioms TDA.Reeb.Complexity.checkReeb_length
+#print axioms TDA.Reeb.Complexity.checkReeb_iff
