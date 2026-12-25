@@ -149,14 +149,14 @@ theorem closure_formula {ι : Type*} (B : Box) (forms : ι → AffineForm)
   have hFseq : Tendsto (fun n => F (z n)) atTop (𝓝 (F x)) :=
     Filter.Tendsto.comp (hF x hx) hzWithin
   have hNseq : Tendsto (fun n => N.eval (z n)) atTop (𝓝 (N.eval x)) :=
-    Filter.Tendsto.comp (N.continuous_eval.continuousAt (x := x)) hz
+    (N.continuous_eval.tendsto x).comp hz
   have hDseq : Tendsto (fun n => D.eval (z n)) atTop (𝓝 (D.eval x)) :=
-    Filter.Tendsto.comp (D.continuous_eval.continuousAt (x := x)) hz
+    (D.continuous_eval.tendsto x).comp hz
   have hDx : 0 < D.eval x := hD x hx hc
   have hratio : Tendsto (fun n => |N.eval (z n)| / D.eval (z n)) atTop
       (𝓝 (|N.eval x| / D.eval x)) := by
     have hnum : Tendsto (fun n => |N.eval (z n)|) atTop (𝓝 |N.eval x|) :=
-      Filter.Tendsto.comp (continuous_abs.continuousAt (x := N.eval x)) hNseq
+      (continuous_abs.tendsto (N.eval x)).comp hNseq
     exact hnum.div hDseq (ne_of_gt hDx)
   have hformula (n : ℕ) : F (z n) = |N.eval (z n)| / D.eval (z n) := by
     have hseg := interpolate_openBox_and_sign B forms hx hw hc (hτpos n) (hτle n)

@@ -31,7 +31,7 @@ theorem preimage_rectangleCell (a b c d : ℝ) (hab : a < b) (hcd : c < d) :
     rectangleBox, Fin.forall_fin_two]
 
 /-- A box gives the decorated rectangle with the same endpoints. -/
-def boxRectangleCell (I : Box (Fin 2)) : Set (Cut ℝ × Cut ℝ) :=
+noncomputable def boxRectangleCell (I : Box (Fin 2)) : Set (Cut ℝ × Cut ℝ) :=
   rectangleCell (I.lower 0) (I.upper 0) (I.lower 1) (I.upper 1)
 
 /-- Box recovery from decorated-cell preimages needs no classification of arbitrary cuts. -/

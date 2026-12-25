@@ -1874,7 +1874,9 @@ noncomputable def interpolatingModuleInterleaving
         interpolatingMapReverse_forward_comp i r s hrs⟩
     have hd : d = nndist s.1 r.1 := by
       change interpolationDelta r s hrs = nndist s.1 r.1
-      rw [interpolationDelta_eq_nndist r s hrs, nndist_comm]
+      rw [interpolationDelta_eq_nndist r s hrs]
+      change nnDist r.1 s.1 = nnDist s.1 r.1
+      exact nnDist_comm _ _
     exact reparamInterleaving hd j.symm
 
 /-- The quotient family `interpolatingModule i` is a q-tame algebraic

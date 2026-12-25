@@ -540,7 +540,8 @@ theorem aliveSpace_eq_spanSubset (degree : Fin m → ℕ)
     aliveSpace degree R p t =
       Pi.spanSubset k {i | AliveCoordinate degree R p t i} := by
   ext x
-  exact (Pi.mem_spanSubset_iff (R := k)).symm
+  exact (Pi.mem_spanSubset_iff (R := k) (η := Fin m)
+    (s := {i : Fin m | AliveCoordinate degree R p t i}) (v := x)).symm
 
 theorem aliveSpace_prefix (degree : Fin m → ℕ)
     (R : Matrix (Fin m) (Fin m) k) (p t : ℕ)
