@@ -21,7 +21,7 @@ namespace TDA.Sheaf.BandConvolution
 
 variable (k : Type) [Field k] {m n : ℕ} {p : Fin m → ℝ} {q : Fin n → ℝ}
 
-local notation "Sh[" k "]" => realLine.Sheaf (ModuleCat k)
+local notation "Sh[" k "]" => TopologicalSheaf (ModuleCat k) realLine
 local notation "D⁺[" k "]" => DerivedCategory.Plus (Sh[k])
 local notation "Dᵇ[" k "]" => DerivedCategory.Bounded (Sh[k])
 
@@ -35,7 +35,7 @@ variable [HasDerivedCategory (Sh[k])]
 /-- Realize the interval sheaf in its given cohomological degree in the bounded category. -/
 def GradedInterval.objB (hp : StrictMono p) (J : GradedInterval m) : Dᵇ[k] :=
   ⟨(singleFunctor _ J.degree).obj
-      ((extension k hp).obj (AlternatingDiagram.interval (orient m) J.interval)),
+      ((TopologicalSheaf.asTarget (extension k hp)).obj (AlternatingDiagram.interval (orient m) J.interval)),
     ⟨⟨J.degree, inferInstance⟩, ⟨J.degree, inferInstance⟩⟩⟩
 
 /-- Realize the interval sheaf in its given cohomological degree in the bounded-below category. -/
@@ -80,14 +80,14 @@ private def biproductFinSuccIso {C : Type*} [Category C] [HasZeroMorphisms C]
 private def intervalSheafSumIsoBiproduct (hp : StrictMono p)
     (xs : List (FiniteInterval (2 * m + 1))) :
     intervalSheafSum k hp xs ≅
-      (⨁ fun j : Fin xs.length => (extension k hp).obj (interval (orient m) (xs.get j))) := by
+      (⨁ fun j : Fin xs.length => (TopologicalSheaf.asTarget (extension k hp)).obj (interval (orient m) (xs.get j))) := by
   induction xs with
   | nil =>
     change (0 : Sh[k]) ≅ _
     exact (isZero_zero _).iso (isZero_biproduct_of_isZero _ fun i => Fin.elim0 i)
   | cons J xs e =>
     let f (j : Fin (xs.length + 1)) :=
-      (extension k hp).obj (interval (orient m) ((J :: xs).get j))
+      (TopologicalSheaf.asTarget (extension k hp)).obj (interval (orient m) ((J :: xs).get j))
     exact biprod.mapIso (Iso.refl _) e ≪≫ (biproductFinSuccIso f).symm
 
 /-- The bounded complex is the biproduct of its individual graded barcode occurrences. -/
@@ -105,17 +105,17 @@ theorem nonempty_iso_biproduct_gradedBarcode (hp : StrictMono p) (K : Dᵇ[k]) (
         E.obj (X (⟨i, j⟩ : Σ d : S, Fin (B d).toList.length))) := by
     let f := singleFunctor (Sh[k]) (i : ℤ)
     let G (j : Fin (B i).toList.length) :=
-      (extension k hp).obj (interval (orient m) ((B i).toList.get j))
+      (TopologicalSheaf.asTarget (extension k hp)).obj (interval (orient m) ((B i).toList.get j))
     change f.obj (barcodeSheaf k hp (B i)) ≅ ⨁ f.obj ∘ G
     exact f.mapIso (intervalSheafSumIsoBiproduct k hp (B i).toList) ≪≫ f.mapBiproduct G
   exact ⟨E.preimageIso (e ≪≫ biproduct.mapIso h ≪≫ biproductBiproductIso _ _ ≪≫
     (E.mapBiproduct X).symm)⟩
 
 variable
-  [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat k))]
-  [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat k))]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (D a))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (Z a b))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of (Set.Icc u v)))]
 
 /-- Matching the graded barcode occurrences bounds the bounded band distance. -/
 theorem distanceB_le_gradedBarcodeMatchingDistance (hp : StrictMono p) (hq : StrictMono q)

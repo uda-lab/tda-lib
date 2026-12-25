@@ -27,38 +27,38 @@ theorem map_corner_p_strictOpen (r : ℝ≥0) (a : Plane) :
 /-- The map from the lower-corner pullback to a target birth is adjoint to the section one
 over the inverse image of the source birth open. -/
 def cornerGenerator (r : ℝ≥0) {a b : Plane} (h : b ≤ fun i => a i + r) :
-    (TopCat.Sheaf.pullback Mod (corner r ≫ p Plane r)).obj (openBirth k a) ⟶ openBirth k b :=
-  ((TopCat.Sheaf.pullbackPushforwardAdjunction Mod (corner r ≫ p Plane r)).homEquiv _ _).symm
+    (TopologicalSheaf.pullback Mod (corner r ≫ p Plane r)).obj (openBirth k a) ⟶ openBirth k b :=
+  ((TopologicalSheaf.pullbackPushforwardAdjunction Mod (corner r ≫ p Plane r)).homEquiv _ _).symm
     ((birthImageIsoOpenBirth k a).inv ≫ (birthHomEquiv k a _).symm
       ((openBirth k b).presheaf.map
         (homOfLE ((map_corner_p_strictOpen r a).le.trans (strictOpen_antitone h))).op
         (openGenerator k b)))
 
-private def fromCornerEquiv (r : ℝ≥0) (a : Plane) (F : (space Plane).Sheaf Mod) :
-    ((TopCat.Sheaf.pullback Mod (corner r ≫ p Plane r)).obj (openBirth k a) ⟶ F) ≃
+private def fromCornerEquiv (r : ℝ≥0) (a : Plane) (F : TopologicalSheaf Mod (space Plane)) :
+    ((TopologicalSheaf.pullback Mod (corner r ≫ p Plane r)).obj (openBirth k a) ⟶ F) ≃
       F.presheaf.obj (op ((Opens.map (corner r ≫ p Plane r)).obj (strictOpen a))) :=
-  ((TopCat.Sheaf.pullbackPushforwardAdjunction Mod (corner r ≫ p Plane r)).homEquiv _ _).trans
+  ((TopologicalSheaf.pullbackPushforwardAdjunction Mod (corner r ≫ p Plane r)).homEquiv _ _).trans
     (((birthImageIsoOpenBirth k a).symm.homCongr (Iso.refl _)).trans (birthHomEquiv k a _))
 
-private theorem fromCornerEquiv_comp (r : ℝ≥0) (a : Plane) {F G : (space Plane).Sheaf Mod}
-    (f : (TopCat.Sheaf.pullback Mod (corner r ≫ p Plane r)).obj (openBirth k a) ⟶ F)
+private theorem fromCornerEquiv_comp (r : ℝ≥0) (a : Plane) {F G : TopologicalSheaf Mod (space Plane)}
+    (f : (TopologicalSheaf.pullback Mod (corner r ≫ p Plane r)).obj (openBirth k a) ⟶ F)
     (g : F ⟶ G) :
     fromCornerEquiv k r a G (f ≫ g) =
       g.hom.app _ (fromCornerEquiv k r a F f) := by
-  let A := TopCat.Sheaf.pullbackPushforwardAdjunction Mod (corner r ≫ p Plane r)
+  let A := TopologicalSheaf.pullbackPushforwardAdjunction Mod (corner r ≫ p Plane r)
   change birthHomEquiv k a _ (((birthImageIsoOpenBirth k a).hom ≫
     A.homEquiv _ _ (f ≫ g)) ≫ 𝟙 _) =
-      ((TopCat.Sheaf.pushforward Mod (corner r ≫ p Plane r)).map g).hom.app _ (birthHomEquiv k a _
+      ((TopologicalSheaf.pushforward Mod (corner r ≫ p Plane r)).map g).hom.app _ (birthHomEquiv k a _
       (((birthImageIsoOpenBirth k a).hom ≫ A.homEquiv _ _ f) ≫ 𝟙 _))
   rw [Category.comp_id, Category.comp_id, Adjunction.homEquiv_naturality_right, ← Category.assoc]
-  exact birthHomEquiv_comp k a _ ((TopCat.Sheaf.pushforward Mod (corner r ≫ p Plane r)).map g)
+  exact birthHomEquiv_comp k a _ ((TopologicalSheaf.pushforward Mod (corner r ≫ p Plane r)).map g)
 
 private theorem fromCornerEquiv_generator (r : ℝ≥0) {a b : Plane} (h : b ≤ fun i => a i + r) :
     fromCornerEquiv k r a _ (cornerGenerator k r h) =
       (openBirth k b).presheaf.map
         (homOfLE ((map_corner_p_strictOpen r a).le.trans (strictOpen_antitone h))).op
         (openGenerator k b) := by
-  let A := TopCat.Sheaf.pullbackPushforwardAdjunction Mod (corner r ≫ p Plane r)
+  let A := TopologicalSheaf.pullbackPushforwardAdjunction Mod (corner r ≫ p Plane r)
   change birthHomEquiv k a _ (((birthImageIsoOpenBirth k a).hom ≫
     (A.homEquiv _ _) ((A.homEquiv _ _).symm _)) ≫ 𝟙 _) = _
   rw [Equiv.apply_symm_apply, Category.comp_id, Iso.hom_inv_id_assoc]
@@ -67,7 +67,7 @@ private theorem fromCornerEquiv_generator (r : ℝ≥0) {a b : Plane} (h : b ≤
 /-- On the translated birth itself the adjoint constant-generator map identifies the
 ordinary inverse image along the lower-corner translation with the shifted open extension. -/
 def cornerPullbackIso (r : ℝ≥0) (a : Plane) :
-    (TopCat.Sheaf.pullback Mod (corner r ≫ p Plane r)).obj (openBirth k a) ≅
+    (TopologicalSheaf.pullback Mod (corner r ≫ p Plane r)).obj (openBirth k a) ≅
       openBirth k (fun i => a i + r) := by
   let b : Plane := fun i => a i + r
   let f := cornerGenerator k r (a := a) (b := b) le_rfl
@@ -102,18 +102,18 @@ def boxGenerator (r : ℝ≥0) {a b : Plane} (h : b ≤ fun i => a i + r) :
     (T k Plane r).obj (derivedOpenBirth k a) ⟶ derivedOpenBirth k b := by
   let l := corner r ≫ p Plane r
   let idp := corner r ≫ q Plane r
-  let single := DerivedCategory.Plus.singleFunctor ((space Plane).Sheaf Mod) 0
+  let single := DerivedCategory.Plus.singleFunctor (TopologicalSheaf Mod (space Plane)) 0
   letI := pullback_additive k l
   letI := pullback_preservesFiniteLimits k l
-  letI := (TopCat.Sheaf.pullbackPushforwardAdjunction Mod l).leftAdjoint_preservesColimits
+  letI := (TopologicalSheaf.pullbackPushforwardAdjunction Mod l).leftAdjoint_preservesColimits
   letI := pushforward_additive k idp
-  letI := (TopCat.Sheaf.pullbackPushforwardAdjunction Mod idp).rightAdjoint_preservesLimits
-  let g := (rightDerivedFunctorPlusSingleIso (TopCat.Sheaf.pullback Mod l) 0
+  letI := (TopologicalSheaf.pullbackPushforwardAdjunction Mod idp).rightAdjoint_preservesLimits
+  let g := (rightDerivedFunctorPlusSingleIso (TopologicalSheaf.pullback Mod l) 0
     (openBirth k a)).hom ≫ single.map (cornerGenerator k r h)
-  have : PreservesFiniteColimits (TopCat.Sheaf.pushforward Mod idp) :=
+  have : PreservesFiniteColimits (TopologicalSheaf.pushforward Mod idp) :=
     preservesFiniteColimits_pushforward_of_isClosedEmbedding k (f := idp) .id
   exact cornerEvaluation k r a ≫ (pushforwardPlus k idp).map g ≫
-    (rightDerivedFunctorPlusSingleIso (TopCat.Sheaf.pushforward Mod idp) 0 (openBirth k b)).hom
+    (rightDerivedFunctorPlusSingleIso (TopologicalSheaf.pushforward Mod idp) 0 (openBirth k b)).hom
 
 /-- At the sup-norm bound the two component arrows exist in the bounded-below derived
 category of Euclidean sheaves. -/
