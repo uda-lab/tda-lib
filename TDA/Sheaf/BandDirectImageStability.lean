@@ -21,8 +21,8 @@ variable (k : Type) [Ring k]
 -- The inverse image of the identity is an equivalence with idempotent composition comparison.
 section Identity
 
-variable {X Y : TopCat.{0}} [HasDerivedCategory (X.Sheaf (ModuleCat k))]
-  [HasDerivedCategory (Y.Sheaf (ModuleCat k))]
+variable {X Y : TopCat.{0}} [HasDerivedCategory (TopologicalSheaf (ModuleCat k) X)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat k) Y)]
 
 local notation "L" => pullbackPlus k (𝟙 X)
 
@@ -45,7 +45,7 @@ private def idPullbackHom : L ⟶ 𝟭 _ := by
         simp only [Functor.map_comp, Functor.FullyFaithful.map_preimage, Functor.id_map]
         exact e.hom.naturality f }
 
-private lemma idPullbackHom_app_pullback (f : X ⟶ Y) (F : Plus (Y.Sheaf (ModuleCat k))) :
+private lemma idPullbackHom_app_pullback (f : X ⟶ Y) (F : Plus (TopologicalSheaf (ModuleCat k) Y)) :
     (idPullbackHom k).app ((pullbackPlus k f).obj F) =
       (pullbackPlusCompIso k (𝟙 X) f).hom.app F := by
   let e : pullbackPlus k f ⋙ L ≅ pullbackPlus k f := pullbackPlusCompIso k (𝟙 X) f
@@ -80,9 +80,9 @@ private def sectionGraph (h : ∀ x, dist (f x) (g x) ≤ a) : X ⟶ E f a :=
 def directImageGraph (h : ∀ x, dist (f x) (g x) ≤ a) : X ⟶ D a :=
   sectionGraph f g h ≫ toBand f
 
-variable [HasDerivedCategory (X.Sheaf (ModuleCat k))]
-  [HasDerivedCategory (realLine.Sheaf (ModuleCat k))]
-  [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat k))]
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat k) X)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat k) realLine)]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (D a))]
 
 local notation "Sh" => ModuleCat k
 local notation "R" => pushforwardPlus k
@@ -90,12 +90,12 @@ local notation "P" => pullbackPlus k
 local notation "π" => projection f (a := a)
 local notation "r" => toBand f (a := a)
 
-private instance : HasDerivedCategory ((E f a).Sheaf (ModuleCat k)) :=
+private instance : HasDerivedCategory (TopologicalSheaf (ModuleCat k) (E f a)) :=
   HasDerivedCategory.standard _
 
 /-- If `dist (f x) (g x) ≤ a` everywhere, the closed-band mate over `f` followed by restriction to
 the graph of `g` gives a map from the convolved direct image along `f` to the image along `g`. -/
-def directImageComparison (h : ∀ x, dist (f x) (g x) ≤ a) (F : Plus (X.Sheaf Sh)) :
+def directImageComparison (h : ∀ x, dist (f x) (g x) ≤ a) (F : Plus (TopologicalSheaf Sh X)) :
     (T k a).obj ((R f).obj F) ⟶ (R g).obj F :=
   (R (q a)).map
       ((baseChange k (show π ≫ f = r ≫ p a from rfl)).app F) ≫
@@ -114,12 +114,12 @@ private lemma map_unit_comp_comparison {C D E : Type*} [Category* C] [Category* 
   simp only [Functor.map_comp, Category.assoc] at n ⊢
   rw [n]
 
-private def bandMateCounit (F : Plus (X.Sheaf Sh)) :
+private def bandMateCounit (F : Plus (TopologicalSheaf Sh X)) :
     (P (r ≫ p a)).obj ((R f).obj F) ⟶ (P π).obj F :=
   (pullbackPlusCompIso k π f).inv.app ((R f).obj F) ≫
     (P π).map ((derivedCounit k f).app F)
 
-private lemma baseChange_bandMate_app (F : Plus (X.Sheaf Sh)) :
+private lemma baseChange_bandMate_app (F : Plus (TopologicalSheaf Sh X)) :
     (baseChange k (show π ≫ f = r ≫ p a from rfl)).app F =
       (derivedUnit k r).app ((P (p a)).obj ((R f).obj F)) ≫
         (R r).map ((pullbackPlusCompIso k r (p a)).hom.app ((R f).obj F) ≫
@@ -140,7 +140,7 @@ private lemma baseChange_bandMate_app (F : Plus (X.Sheaf Sh)) :
   simp only [Functor.map_comp, Category.assoc]
 
 -- The base-change mate over the band is restriction along r followed by the pullback counit.
-private lemma pushforward_bandMate (F : Plus (X.Sheaf Sh)) :
+private lemma pushforward_bandMate (F : Plus (TopologicalSheaf Sh X)) :
     (R (q a)).map ((baseChange k (show π ≫ f = r ≫ p a from rfl)).app F) ≫
       (pushforwardPlusCompIso k r (q a)).inv.app ((P π).obj F) =
     (corrRestr k r (p a) (q a)).app ((R f).obj F) ≫
@@ -148,7 +148,7 @@ private lemma pushforward_bandMate (F : Plus (X.Sheaf Sh)) :
   rw [baseChange_bandMate_app, corrRestr_app]
   exact map_unit_comp_comparison (pushforwardPlusCompIso k r (q a)) _ _ _
 
-private lemma graphCounit_paste (h : ∀ x, dist (f x) (g x) ≤ a) (F : Plus (X.Sheaf Sh)) :
+private lemma graphCounit_paste (h : ∀ x, dist (f x) (g x) ≤ a) (F : Plus (TopologicalSheaf Sh X)) :
     directImageComparison k f g h F =
       (corrRestr k (directImageGraph f g h) (p a) (q a)).app ((R f).obj F) ≫
         (R g).map ((derivedCounit k f).app F) := by
@@ -214,7 +214,7 @@ private lemma graphCounit_paste (h : ∀ x, dist (f x) (g x) ≤ a) (F : Plus (X
 
 /-- The adjoint of the comparison along `g` is the counit of the band output projection
 transported along `x ↦ (f x, g x)`, followed by the counit of `f`. -/
-lemma directImageComparison_adjoint (h : ∀ x, dist (f x) (g x) ≤ a) (F : Plus (X.Sheaf Sh)) :
+lemma directImageComparison_adjoint (h : ∀ x, dist (f x) (g x) ≤ a) (F : Plus (TopologicalSheaf Sh X)) :
     (P g).map (directImageComparison k f g h F) ≫ (derivedCounit k g).app F =
       (transportCounit k (directImageGraph f g h) (p a) (q a)).app ((R f).obj F) ≫
         (derivedCounit k f).app F := by
@@ -225,15 +225,15 @@ end Graph
 
 section Composition
 
-variable {X : TopCat.{0}} [HasDerivedCategory (X.Sheaf (ModuleCat k))]
-  [HasDerivedCategory (realLine.Sheaf (ModuleCat k))]
-  [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat k))]
+variable {X : TopCat.{0}} [HasDerivedCategory (TopologicalSheaf (ModuleCat k) X)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat k) realLine)]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (D a))]
 
 local notation "R" => pushforwardPlus k
 local notation "P" => pullbackPlus k
 
 private lemma directImageComparison_self {a : ℝ} (ha : 0 ≤ a) (f : X ⟶ realLine)
-    (F : Plus (X.Sheaf (ModuleCat k))) :
+    (F : Plus (TopologicalSheaf (ModuleCat k) X)) :
     directImageComparison k f f (fun x => (dist_self (f x)).le.trans ha) F =
       (aug k ha).app ((R f).obj F) := by
   letI := isIso_derivedUnit k (q 0)
@@ -260,9 +260,9 @@ private lemma directImageComparison_self {a : ℝ} (ha : 0 ≤ a) (f : X ⟶ rea
   simp only [NatTrans.comp_app, Category.assoc, tri]
   exact congrArg ((restr k ha).app M ≫ ·) (Category.comp_id ((T0Iso k).hom.app M))
 
-variable [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat k))]
+variable [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (Z a b))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of (Set.Icc u v)))]
 
 private def graphChain {a b : ℝ} (f g l : X ⟶ realLine)
     (hfg : ∀ x, dist (f x) (g x) ≤ a) (hgl : ∀ x, dist (g x) (l x) ≤ b) :
@@ -273,7 +273,7 @@ private def graphChain {a b : ℝ} (f g l : X ⟶ realLine)
 displacement budget obtained by adding the two radii. -/
 theorem directImageComparison_comp {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
     (f g l : X ⟶ realLine) (hfg : ∀ x, dist (f x) (g x) ≤ a)
-    (hgl : ∀ x, dist (g x) (l x) ≤ b) (F : Plus (X.Sheaf (ModuleCat k))) :
+    (hgl : ∀ x, dist (g x) (l x) ≤ b) (F : Plus (TopologicalSheaf (ModuleCat k) X)) :
     (TComp k ha hb).inv.app ((R f).obj F) ≫
         (T k b).map (directImageComparison k f g hfg F) ≫ directImageComparison k g l hgl F =
       directImageComparison k f l (fun x =>
@@ -314,7 +314,7 @@ theorem directImageComparison_comp {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
 /-- A pointwise displacement bound gives a closed-band witness between the derived direct images
 of the same coefficient complex. -/
 def directImageWitness {a : ℝ} (ha : 0 ≤ a) (f g : X ⟶ realLine)
-    (hfg : ∀ x, dist (f x) (g x) ≤ a) (F : Plus (X.Sheaf (ModuleCat k))) :
+    (hfg : ∀ x, dist (f x) (g x) ≤ a) (F : Plus (TopologicalSheaf (ModuleCat k) X)) :
     Witness k ha ((R f).obj F) ((R g).obj F) where
   hom := directImageComparison k f g hfg F
   inv := directImageComparison k g f (fun x => by simpa only [dist_comm (g x) (f x)] using hfg x) F
@@ -325,12 +325,12 @@ def directImageWitness {a : ℝ} (ha : 0 ≤ a) (f g : X ⟶ realLine)
 
 /-- A uniform real displacement budget bounds the extended distance of the direct images. -/
 theorem distance_directImage_le_of_dist_le {a : ℝ} (ha : 0 ≤ a) (f g : X ⟶ realLine)
-    (hfg : ∀ x, dist (f x) (g x) ≤ a) (F : Plus (X.Sheaf (ModuleCat k))) :
+    (hfg : ∀ x, dist (f x) (g x) ≤ a) (F : Plus (TopologicalSheaf (ModuleCat k) X)) :
     distance ((R f).obj F) ((R g).obj F) ≤ ENNReal.ofReal a :=
   (directImageWitness k ha f g hfg F).distance_le
 
 /-- Stability of derived direct images with the literal extended supremum of displacements. -/
-theorem distance_directImage_le (f g : X ⟶ realLine) (F : Plus (X.Sheaf (ModuleCat k))) :
+theorem distance_directImage_le (f g : X ⟶ realLine) (F : Plus (TopologicalSheaf (ModuleCat k) X)) :
     distance ((R f).obj F) ((R g).obj F) ≤ ⨆ x : X, edist (f x) (g x) := by
   let d := ⨆ x : X, edist (f x) (g x)
   change _ ≤ d
@@ -346,8 +346,8 @@ theorem distance_directImage_le (f g : X ⟶ realLine) (F : Plus (X.Sheaf (Modul
 
 /-- Stability for bounded representatives of the direct images, specified up to isomorphism in
 the bounded-below category. -/
-theorem distanceB_directImage_le (f g : X ⟶ realLine) (F : Plus (X.Sheaf (ModuleCat k)))
-    {A B : Bounded (realLine.Sheaf (ModuleCat k))}
+theorem distanceB_directImage_le (f g : X ⟶ realLine) (F : Plus (TopologicalSheaf (ModuleCat k) X))
+    {A B : Bounded (TopologicalSheaf (ModuleCat k) realLine)}
     (ef : (boundedToPlus _).obj A ≅ (R f).obj F)
     (eg : (boundedToPlus _).obj B ≅ (R g).obj F) :
     distanceB A B ≤ ⨆ x : X, edist (f x) (g x) := by
