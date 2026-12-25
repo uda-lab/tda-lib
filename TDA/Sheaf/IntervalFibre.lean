@@ -79,7 +79,7 @@ theorem isIso_derivedUnit_toPt_Icc_self (u : ℝ)
     [HasDerivedCategory ((TopCat.of (Set.Icc u u)).Sheaf (ModuleCat.{0} k))]
     [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))] :
     IsIso (derivedUnit k (toPt (TopCat.of (Set.Icc u u)))) :=
-  inferInstance
+  isIso_derivedUnit k (toPt (TopCat.of (Set.Icc u u)))
 
 namespace BandConvolution
 
