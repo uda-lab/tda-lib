@@ -682,9 +682,12 @@ for `s.card = 3`, `mem_iff_of_card_eq_three` gives `s ∈ K P ↔ ∃ z, s = tri
 second-strip triangle with tag `(s, true, true, h)`.
 `gapRing_injective`, `collarRing_injective` and `rowRing_injective` make each of the rings
 `gapRing P j s`, `collarRing P j s` and `rowRing P i` injective on `Fin 3`;
+`cycNext_ne_self` says that the cyclic successor is not fixed on any ring of length `n + 3`;
 `gapRing_disjoint_collarRing` and `collarRing_disjoint_rowRing` show that the ranges of
 `gapRing P j s` and `collarRing P j s`, and of `collarRing P j s` and `rowRing P i`, are
 disjoint. These are the ring hypotheses of `stripTri_card` and the strip classification.
+`gapRing_ne_collarRing`, `gapRing_ne_rowRing` and `collarRing_ne_rowRing` separate the
+gap-ring, private-triple and row vertices of any two ports and rows.
 
 ### Port complex face indices
 
@@ -708,14 +711,58 @@ enumerate the one- and two-dimensional faces, with forward equations `edgeEquiv_
 `3 * r + 18 * mass P + 9 * c + 3` and `13 * mass P + 6 * c + 1` for `n = 0, 1, 2`, and
 `faces_card` gives `(complex P).faces.card = 6 * r + 35 * mass P + 20 * c + 7`.
 
+### Port complex edge stars
+
+For `P : Ports r c`, `TDA.Simplicial.Patch.incident P e t` is `edge P e ⊆ tri P t`.
+`incidentDecidable P e` supplies its decidable incidence predicate by reducing to finite-set
+subset decidability.
+`portFace P j s h` is the triangle tag `.inl ⟨j, .inr (.inr (s, true, true, h))⟩`, the inner
+second-strip triangle at `h` of the list position `s` of column `j`. `edge_row`,
+`rowEdge_eq_pair` and `stripEdge_inner_eq_rowEdge` show that the row edge label `(i, h)`, the
+pair `{rowRing P i h, rowRing P i (cycNext h)}` and the inner boundary edge at `h` of every
+second strip of row `i` coincide, and `tri_portFace` lists the port face as
+`{collarRing P j s h, rowRing P i h, rowRing P i (cycNext h)}` for `i = (P.rows j).get s`.
+`row_incident_iff` gives `incident P (.inl (i, h)) t ↔ ∃ j s, (P.rows j).get s = i ∧
+t = portFace P j s h`. `rowStarEquiv P i h` bijects the list positions `p : Σ j, Occ P j` with
+`(P.rows p.1).get p.2 = i` with the triangles on the row edge `(i, h)`, and `rowStarEquiv_val`
+gives its value `portFace P p.val.1 p.val.2 h`; repeated positions of one row in a column give
+distinct triangles, and a row that occurs in no column lies in no triangle.
+
+`privateStar P j e` is the pair of triangles of column `j` on the edge `e : LocalEdge P j`:
+for shell tags `(0, g)`, `(1, g)` and `(2, g)`, it pairs the bottom triangle at `g` with the
+triangle above that gap, the triangles above `g` and `(finRotate _).symm g`, and the bottom
+triangles at those two gaps, respectively. For a port tag `(s, q, h)`, the private ring edge
+(`q = 0`) lies in the inner first-strip and outer second-strip triangles at `h`; radial edges
+(`q = 1, 3`) lie in the inner triangle at `h` and outer triangle at the previous strip index;
+diagonals (`q = 2, 4`) lie in the outer and inner triangles at `h` of their strip.
+`privateStar_incident_iff` says a triangle tag `t : Tri P` contains the edge exactly when it is
+one of these two, and `private_incident_iff` states this as the existence of two distinct
+triangles of column `j`. `pad_incident_iff` places each padding edge in the padding triangle
+alone.
+
+`adjacent P j x y` holds for distinct `x y : PatchTri P j` that both contain one edge
+`e : LocalEdge P j`. `connected P j x y` gives `Relation.ReflTransGen (adjacent P j) x y` for
+any two triangles of column `j`, including columns with no ports.
+
+### Port boundary coordinates
+
+Over `F = ZMod 2`, `δ P x e` sums the coefficients of triangles incident to edge `e`.
+`boundaryMatrix_entry_eq_incident` gives each binary boundary-matrix entry, and
+`boundaryMatrix_mulVec_eq_delta` identifies the matrix action after `edgeEquiv` and `triEquiv`
+reindexing. `fill P v` extends column values across their patch triangles and vanishes on the
+padding triangle; `loop P b` places each row value on its three row edges. `fillLinear` is the
+linear filling map, and `fillLinear_apply`, `fill_injective` and `loop_injective` specify its
+action and the injectivity of both maps. `boundary_fill` computes the filling boundary as
+`loop P (mat P *ᵥ v)`, while `supported_iff` characterizes exactly the boundaries of fillings.
+
 ### Explicit simplex stream
 
 `TDA.Simplicial.Patch.Sparse` stores a row count and `List (List (Fin r))`; repeated row
-entries remain separate occurrences. `Record.ids` gives each record's vertex IDs in wire order,
-and `vertices` decodes them to a finite set. `emit` outputs row blocks, one streamed block
-per column, and the pad. `emitColumnPorts_nil` and `emitColumnPorts_cons` expose the
-occurrence loop; `emitColumns_nil` and `emitColumns_cons` expose the column loop, including
-its one length pass and running base. `emit_eq` specifies the top-level order.
+entries remain separate occurrences. `TDA.Simplicial.Patch.Record.ids` gives each record's
+vertex IDs in wire order. `vertices` decodes them to a finite set. `emit` writes row blocks,
+one streamed block per column, and the pad. `emitColumnPorts_nil` and `emitColumnPorts_cons`
+expose the occurrence loop; `emitColumns_nil` and `emitColumns_cons` expose the column loop,
+including its one length pass and running base. `emit_eq` specifies the top-level order.
 `emit_ids` proves that each record is strictly sorted and in range. `decoded_nodup`
 proves the decoded face list has no duplicates; `decoded_faces` identifies its `toFinset`
 with the `Fin.val`-relabelled faces of `complex s.ports`. `emit_length` gives the record count
@@ -895,6 +942,19 @@ downstream regression fixture (#1286) for matchings between `Fin 2` indices and 
 equality on the sample. `OccurrenceMatching.cost_le_of_cases` accepts separate bounds for
 matched and deleted finite source occurrences, with the target and essential cost premises
 and the target decidability of `cost_le_of_decidable`.
+
+Call the finite occurrence `x i` isolated at `ρ` when `ρ ≤ diagonalCost (x i)` (`hdiag`) and
+`ρ ≤ finitePairCost (x i) (x i')` for every other finite occurrence `i' ≠ i` of the same side
+(`hsep`). Labels are occurrences, so equal pairs with different labels count separately;
+essential births are matched among themselves and enter only through the matching cost or
+`bottleneck`. For such an `i`, `OccurrenceMatching.exists_partner_of_isolated` takes a matching
+of cost at most `ε` with `ε < ρ`. It gives `M.finite i = some j` with
+`finitePairCost (x i) (y j) ≤ ε`, and
+`ρ ≤ finitePairCost (x i) (y j') + ε` for every `j' ≠ j`. `exists_partner_of_bottleneck_le`
+gives the same two bounds under `bottleneck D E ≤ ε` and `ε < ρ`, where `x` and `y` list the
+finite parts of `D` and `E`. Under `bottleneck D E ≤ ε` and `ε + ε < ρ`,
+`existsUnique_partner_of_bottleneck_le` states that exactly one label `j` of `y` satisfies
+`finitePairCost (x i) (y j) ≤ ε`.
 
 For a finite coordinate grid, `CoordinateGrid.lan` is Mathlib's actual left
 Kan extension along the grid inclusion. At each real grade with a lower grid
@@ -1593,6 +1653,90 @@ each collar from the other collar and the other perimeter); a standalone weight-
 unit triangle at depth `2` (`deep_perimeter`, `deep_vertexFaces`, `deep_edges`,
 `deep_triangles`: `10` vertices, `24` edges, `15` triangles), where each edge of the
 intermediate ring lies in a triangle of both adjacent bands (`deep_intermediate`).
+
+### Unit-edge lift and the boundary identities for each collar
+
+`TDA.Simplicial.Localization.Lift` works over `F = ZMod 2` with the face enumeration of
+`TDA.Simplicial.Localization.Basic`. For a complex `K` on a linearly ordered vertex type `V`,
+with `[Fintype (Face K (d + 1))]`, `[DecidableEq (Face K (d + 1))]` and `[Finite (Face K d)]`,
+`TDA.Simplicial.boundaryMatrix_binary` states
+`boundaryMatrix K F d τ σ = if τ.1 ⊆ σ.1 then 1 else 0`, and
+`TDA.Simplicial.boundary_apply_binary` gives
+`(coordinateBoundaryToCycles K F d x : Face K d → F) τ = ∑ σ, if τ.1 ⊆ σ.1 then x σ else 0`.
+
+For `L : Plan n`, `liftChain L : Chain1 L.base →ₗ[F] Chain1 (mesh L)` repeats the coefficient of
+each old edge on every segment of its path (`liftChain_segment`) and is zero on the private
+collar edges (`liftChain_private`). For vertex faces `u` of `mesh L` and `v` of `L.base` with
+`u.1 = {oldVertex L a}` and `v.1 = {a}`, `boundary_liftChain_oldVertex` equates the boundary of
+`liftChain L c` at `u` with the boundary of `c` at `v`; `boundary_liftChain_of_ne` makes it zero
+at every vertex face that is not `{oldVertex L a}` for any `a`, which covers the interior path
+vertices and the collar vertices. An old label `a` with `{a} ∉ L.base.faces` gives no vertex face
+of `mesh L`: `oldVertex_not_mem_edge` states `oldVertex L a ∉ e.1` for every
+`e : EdgeOf (mesh L)`, and `sum_liftChain_unused` states
+`∑ e : EdgeOf (mesh L), (if oldVertex L a ∈ e.1 then liftChain L c e else 0) = 0` for every
+`c : Chain1 L.base`. `liftCycle L : Cycle1 L.base →ₗ[F] Cycle1 (mesh L)` is the
+restriction to cycles (`liftCycle_val`), and
+`liftFaces L : (Face L.base.toPre 2 → F) →ₗ[F] (Face (mesh L).toPre 2 → F)` gives each triangle
+of the collar of `t` the coefficient of `t` (`liftFaces_apply`). `lift_cost` states
+`cost (mesh L) (fun _ => 1) (liftCycle L z).val = cost L.base L.weight z.val`, `lift_boundary`
+states `liftCycle L (coordinateBoundaryToCycles L.base.toPre F 1 x) =
+coordinateBoundaryToCycles (mesh L).toPre F 1 (liftFaces L x)`, and `lift_attainable` turns
+`attainable L.base L.weight z k` into `attainable (mesh L) (fun _ => 1) (liftCycle L z) k` for
+every threshold `k`.
+
+For an arbitrary fine filling `y : Face (mesh L).toPre 2 → F`, the boundary of `y` at each edge
+of `mesh L` is the sum of `y` over the triangles containing it. Positions around a ring are
+cyclic, `i - 1` being `(finRotate _).symm i`; `triEquiv L ⟨t, .band j false i⟩` and
+`triEquiv L ⟨t, .band j true i⟩` are the outer and inner triangles `(j, i)` of the collar of `t`.
+
+| Edge | Triangles containing it | Theorem |
+|---|---|---|
+| diagonal `(j, i)` | outer `(j, i)`, inner `(j, i)` | `boundary_diagonal` |
+| radial `(j, i)` | inner `(j, i)`, outer `(j, i - 1)` | `boundary_radial` |
+| ring `k + 1`, edge `i`, with `k + 1 < L.depth` | inner `(k, i)`, outer `(k + 1, i)` | `boundary_ring_of_lt` |
+| ring `k + 1`, edge `i`, with `k + 1 = L.depth` | inner `(k, i)`, cap `i` | `boundary_ring_last` |
+| spoke `i` | caps `i - 1` and `i` | `boundary_spoke` |
+
+`perimSegment L t p` is the segment at position `p` of the perimeter of `t`
+(`perimSegment_val`). `boundary_segment` sums `y` over the outer triangles `(0, p)` with
+`perimSegment L t p = segment L e j`; such a position exists exactly when `e.1 ⊆ t.1`, and it is
+then unique (`existsUnique_perimSegment_eq`, `perimSegment_ne_segment`), so
+`card_segment_cofaces` counts the mesh triangles containing `segment L e j` as the old triangles
+containing `e`. The coefficients of `liftCycle L z + coordinateBoundaryToCycles (mesh L).toPre F 1
+y` are `z.val e` plus that sum on `segment L e j` (`lift_add_boundary_segment`) and the sums of
+the table on the private edges (`lift_add_boundary_diagonal`, `lift_add_boundary_radial`,
+`lift_add_boundary_ring_of_lt`, `lift_add_boundary_ring_last`, `lift_add_boundary_spoke`).
+
+The fixtures in `TDA.Simplicial.Localization.LiftExamples` use `fan` on `Fin 7`, with the
+triangles `{0, 1, 2}`, `{0, 2, 3}`, `{0, 2, 4}` and the standalone edge `{5, 6}`, weight `2` on
+`{0, 2}`, `1` on the other edges and depth `2` (`fan_perimeter`). The first perimeter lists the
+segments of `{0, 2}` as `(1, 0)` and the second as `(0, 1)` (`fan_segment_orders`), and each
+segment lies in three mesh triangles (`fan_multiplicity`). Lifting the first two old triangles
+gives `0` on both segments and lifting all three gives `1` (`fan_two_cancel`,
+`fan_three_odd`). With only the outer triangle `(0, 3)` of the first collar selected, the
+wraparound diagonal `(0, 3)` and the radial edge `(0, 0)` get `1` (`fan_outer_wraparound`). The
+filling by cap `0` gets `1` on the last-ring edge `0` and the spokes `0` and `1`
+(`fan_cap_values`) and has three nonzero boundary edges (`fan_cap_cost`). The segment of
+`{5, 6}` lies in no triangle and gets `0` from every fine filling (`fan_standalone`).
+`lift_cost` gives `4` on the boundary of `{0, 1, 2}` (`fan_lift_cost`) and `0` on the empty
+complex on `Fin 0` (`empty_lift_cost`). On the down-closure of the edge `{1, 2}` on `Fin 3`, with
+unit weight and depth `1`, the label `0` is unused: `{oldVertex unusedPlan 0}` is not a face of
+the subdivision, `oldVertex unusedPlan 0` lies in no edge of the subdivision (which has the
+segment of `{1, 2}` as an edge), and the incidence sum of every lifted chain at it is `0`
+(`unused_vertex`).
+
+### Rounding a low-cost filling on the collar subdivision
+
+`TDA.Simplicial.Localization.Rounding` works over `F = ZMod 2` for a subdivision
+plan `L` and base reference cycle `z : Cycle1 L.base`.
+
+- `round_cost L z y` takes an arbitrary binary 2-chain `y` on `mesh L`. If adding
+  its boundary to `liftCycle L z` gives unit-weight support strictly below `L.depth`,
+  a binary 2-chain on the base gives weighted support at most that fine support.
+  A band of each collar supplies the old coefficient. Disjoint column crossings
+  bound the number of supported old segments by the number of supported fine edges.
+- `collar_iff L z k hk` identifies the attainability of threshold `k < L.depth`
+  for the lifted cycle on the unit-weight mesh and for the original cycle with `L.weight`.
 
 ### Finite graph complexes and edge-weight filtrations
 
@@ -3024,6 +3168,34 @@ The fixtures in `TDA.Persistence.InterleavingComplexity.SlotsExamples` check eve
 coordinate and both directed costs for `n = 1` with both bits set and for `n = 2` with only
 `banF 1 0` and `banG 1 0` set, and the case `n = 0`.
 
+### Finite staircase-family presentations
+
+Import `TDA.Persistence.InterleavingComplexity.Staircase`. For `L : Family n s`,
+`presentation L` has `n * s` generator occurrences, one for each pair `(i,t)`, and
+`n * (s * s)` relation occurrences, one for each ordered pair `(i,t,u)` within a summand.
+`idxEquiv` and `ridxEquiv` are the row-major equivalences, and `idx` and `ridx` apply them to
+these tuples with zero-based indices. A generator has grade
+`realBirth L i t`; the row `(i,t,u)` has grade the coordinatewise maximum of the two endpoint
+births and coefficient row `e(i,t) + e(i,u)` over `F₂`. Repeated births keep distinct generator
+indices, diagonal rows are zero, and no row joins different summands.
+
+`idx_value` and `ridx_value` give the flattened positions. `presentation_generatorGrade_apply`
+and `presentation_relationGrade_apply` specify the raw grades;
+`gen_presentation_idx` and `rel_presentation_ridx` give their real-valued forms.
+`presentation_coefficients_apply` and `D_presentation_apply` specify each relation row, and
+`sumSlots_apply` specifies the summand indicator matrix.
+
+`sumSlots L` records the coefficient sum of each summand. `sumSlots_mul_D` shows it annihilates
+the relation matrix. For a generator column live at `p`, `live_kernel` says that it is a
+boundary exactly when every summand's slot sum is zero. `cls_eq_iff_sumSlots_eq` says two live
+columns define the same class exactly when their slot sums agree. This presentation is an
+independent construction and makes no paper-equivalence claim.
+
+The fixtures in `TDA.Persistence.InterleavingComplexity.StaircaseExamples` check the births
+`(0,1)` and `(1,0)` before and at their join, a repeated grade, separation between summands,
+the ordered rows `00, 11, 11, 00`, diagonal rows, `n = 0`, `s = 0`, and the final row-major
+generator and relation indices for `n = 2`, `s = 2`.
+
 ### Finite presentations of categorical colimits
 
 `GradedFree.FinitelyPresented` remains the existence of a finite graded-free
@@ -3924,6 +4096,52 @@ different pivots. The rows are indexed by `Fin m` and the columns by any finite 
 zero columns, and `IsColumnReduction.pivotPairs_eq` gives equal sets of pivot pairs `(i, j)`.
 The matrices `R` and `V` can differ between reductions. See
 [uniqueness of the pivots](math/persistence-reduction.md#specification-of-a-reduction-and-uniqueness-of-its-pivots).
+
+`TDA.Persistence.Reduction.IsPersistencePair k e b d` pairs a degree-`p` birth face `b`
+with a degree-`p + 1` death face `d` at a compatible order `e`.
+`isPersistencePair_iff_columnPivot_of_isColumnReduction` characterizes the relation by the
+pivot of the death column in any column reduction for that fixed order.
+`isPersistencePair_iff_columnPivot` specializes this test to `reducedFaceBoundary`.
+`degreewiseFaceIndex_eq_iff` identifies equality of zero-based positions across degrees
+with equality of vertex sets. `IsPersistencePair.birth_unique`,
+`IsPersistencePair.death_unique` and `IsPersistencePair.birth_ne_death` give uniqueness of
+partners and disjointness of the birth and death roles. `IsPersistencePair.index_lt` puts the
+birth face strictly before the death face, and `IsPersistencePair.value_le` gives the weak
+grade inequality, allowing pairs at equal grades.
+
+`persistencePairDiagram k e p` records one occurrence per degree-`p` pair with strictly
+increasing grades, with deaths included in `WithTop α`.
+`persistencePairDiagram_points_eq_finitePart_dgm` identifies the entire point multiset with
+the finite part of `dgm k f p`, preserving multiplicities and giving independence of the
+compatible order. `mem_finitePart_dgm_iff_exists_isPersistencePair` gives the equivalent
+existence of a simplex pair with the specified strictly increasing grades for membership of
+a finite point. For real grades, `bottleneck_persistencePairDiagram_le_of_abs_sub_le` bounds
+the bottleneck distance by any nonnegative uniform bound on the pointwise grade difference.
+
+`TDA.Persistence.Reduction.ReductionDegreeComponents` projects all-face vectors onto a
+homological degree using `faceDegreeComponent`. The lemmas `faceDegreeComponent_apply_same`
+and `faceDegreeComponent_zero` give the retained coordinate and the projection of zero.
+For any column reduction of `faceBoundaryMatrix k e`,
+`faceBoundaryMatrix_mulVec_faceDegreeComponent` identifies the boundary of the
+degree-`q + 1` change component with the degree-`q` reduced component.
+`faceBoundaryMatrix_mulVec_faceDegreeComponent_zero` gives zero boundary in degree zero.
+`faceDegreeComponent_changeColumn_diag` gives the unit coefficient at the column's own
+index, and `faceDegreeComponent_changeColumn_eq_zero` gives vanishing at later indices
+or at a different degree. At a zero reduced column,
+`faceBoundaryMatrix_mulVec_faceDegreeComponent_of_zero_reducedColumn` says that the
+change component in the column's own degree is a cycle.
+
+`IsColumnReduction.faceDegree_eq_succ_of_columnPivot_eq_some` places a pivot one degree
+below its column, and `faceDegreeComponent_reducedColumn_pivot` preserves the pivot
+upon projection to its degree. In particular, if a degree-`p` face is paired with a
+degree-`p + 1` face, projecting the death column to degree `p` keeps its original nonzero
+coefficient at the birth index and gives zero at every later index.
+`degreeRestrictedReduction` keeps the adjacent-degree entries of the reduced matrix and
+the equal-degree entries of the change matrix. `IsColumnReduction.degreeRestricted` certifies
+these matrices as a reduction of the same boundary. `IsColumnReduction.degreeRestricted_columnPivot`
+and `IsColumnReduction.degreeRestricted_isEssential_iff` preserve every pivot option and
+essential index. A degree-`p + 1` column restricts to the degree-`p` reduced component and the
+degree-`p + 1` change component. A degree-zero reduced column of the restricted matrix is zero.
 
 `TDA.Persistence.Reduction.facePivotBarcode` and `facePrefixModule` take a linear order on the
 vertex type (the face boundary matrix has the signs of the ordered chain complex), a field in
@@ -6639,6 +6857,26 @@ the direct push into `(-1, 3)` agrees with the composite push. The tails `(-∞,
 two classes through `moveEq`, which agrees with `push`. With the single height `0`, layers
 with no token have no class on `ℝ`, and one isolated vertex gives one class on an open
 interval containing `0` and none otherwise.
+
+### Natural identification with the component cosheaf
+
+Import `TDA.Reeb.Complexity.TokenEquiv`. For `S : CriticalValues n`, `L : Layers n` and an
+open interval `I`, `partsEquiv S L I` identifies the active-token quotient `Parts S L I` with
+`(L.data.toCosheaf S).obj I`. `partsEquiv_natural` commutes with every inclusion map. The
+representative equations `partsEquiv_vertexLabel` and `partsEquiv_arcLabel`, and their inverse
+forms `partsEquiv_symm_vertexLabel` and `partsEquiv_symm_arcLabel`, identify each vertex or arc
+class with its existing label. For an arbitrary interval, the label is first mapped into the
+envelope of that interval and then transported back along the isomorphism induced by the
+bijective envelope-unit map.
+
+The fixtures in `TDA.Reeb.Complexity.TokenEquivExamples` use levels `0, 1, 2`, vertex counts
+`(1, 2, 1)`, and two gap-0 arcs from vertex `0` to the two distinct level-1 labels. They check
+two classes on a strict subinterval of the gap, one on `J 0`, two on `J 1`, one on `J 0 ∪ J 1`,
+and two on `⊤`; both tails and `⊥` have zero classes. Since `OpenInterval` has no `Max`
+instance, the overlapping union `J 0 ∪ J 1` is represented by `iio 2`, with an explicit set
+equality fixture. Naturality identifies the two gap classes
+with vertex `0` on `J 0` and with distinct vertex labels on `J 1`. At `n = 0`, the fixtures
+check zero and two classes at `⊤` for zero and two isolated vertices, respectively.
 
 ### Finite merge trees as set-valued functors
 
@@ -12695,7 +12933,8 @@ proves infinite interleaving distance for the one-versus-two essential-count fix
 `TDA.Persistence.QTameZeroExamples.endpointDecoration_qTame_isometry` gives zero distance for
 `[0,1]` and `(0,1]`, while `endpointDecoration_no_zero_interleaving` proves there is no
 zero-interleaving. `TDA.Persistence.LeftBoundedQTameIsometryPublicImportExamples` applies the
-theorem from a client that imports only `TDA.Persistence`. The whole-line regression
+theorem from a client that imports only `TDA.Persistence.LeftBoundedQTameIsometry`. The
+whole-line regression
 `WholeLineObstructionExamples.canonical_zero_but_module_distance_top` is why the theorem
 requires left-boundedness.
 

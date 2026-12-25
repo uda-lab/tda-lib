@@ -168,17 +168,20 @@ attribute [local simp] colOf_rowRing colOf_topPole colOf_bottomPole colOf_rimVer
   collarOf_bottomPole collarOf_rimVertex collarOf_collarRing collarOf_gapRing
   collarOf_padVertex
 
-private theorem gapRing_ne_collarRing (P : Ports r c) (j : Fin c) (s : Occ P j) (h : Fin 3)
+/-- A gap-ring vertex is never a private-triple vertex of any port. -/
+theorem gapRing_ne_collarRing (P : Ports r c) (j : Fin c) (s : Occ P j) (h : Fin 3)
     (j' : Fin c) (s' : Occ P j') (h' : Fin 3) : gapRing P j s h ≠ collarRing P j' s' h' := by
   intro heq
   have hc := congrArg (collarOf P) heq
   simp at hc
 
-private theorem gapRing_ne_rowRing (P : Ports r c) (j : Fin c) (s : Occ P j) (h : Fin 3)
+/-- A gap-ring vertex is never a row vertex. -/
+theorem gapRing_ne_rowRing (P : Ports r c) (j : Fin c) (s : Occ P j) (h : Fin 3)
     (i : Fin r) (h' : Fin 3) : gapRing P j s h ≠ rowRing P i h' := by
   fin_cases h <;> simp [gapRing, topPole, rimVertex, rowRing]
 
-private theorem collarRing_ne_rowRing (P : Ports r c) (j : Fin c) (s : Occ P j) (h : Fin 3)
+/-- A private-triple vertex is never a row vertex. -/
+theorem collarRing_ne_rowRing (P : Ports r c) (j : Fin c) (s : Occ P j) (h : Fin 3)
     (i : Fin r) (h' : Fin 3) : collarRing P j s h ≠ rowRing P i h' := by
   simp [collarRing, rowRing]
 

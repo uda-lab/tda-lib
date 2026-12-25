@@ -1,9 +1,8 @@
-import TDA.Persistence
+import TDA.Persistence.LogScaleDiagramComparison
+import TDA.Persistence.SublevelDiagramMonotone
 import TDA.Persistence.SublevelDiagramExamples
 import TDA.Persistence.CechSupNormDiagramExamples
 import TDA.Persistence.LogScaleDiagramExamples
-import TDA.Simplicial.Attachment
-import TDA.Persistence.DiagramBottleneckLaws
 
 set_option autoImplicit false
 

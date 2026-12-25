@@ -1,4 +1,5 @@
-import TDA.Persistence
+import TDA.Persistence.AffineSliceRank
+import TDA.Persistence.FinitePresentationHookKernel
 import TDA.Persistence.FinitePresentationKanExamples
 
 /-!

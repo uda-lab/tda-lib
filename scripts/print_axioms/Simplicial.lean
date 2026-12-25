@@ -943,6 +943,77 @@ import TDA
 #print axioms TDA.Simplicial.Patch.rowRing_injective
 #print axioms TDA.Simplicial.Patch.gapRing_disjoint_collarRing
 #print axioms TDA.Simplicial.Patch.collarRing_disjoint_rowRing
+#print axioms TDA.Simplicial.Patch.gapRing_ne_collarRing
+#print axioms TDA.Simplicial.Patch.gapRing_ne_rowRing
+#print axioms TDA.Simplicial.Patch.collarRing_ne_rowRing
+#print axioms TDA.Simplicial.Patch.cycNext_ne_self
+
+-- Edge stars and column connectivity of the port complex.
+#print axioms TDA.Simplicial.Patch.edge_row
+#print axioms TDA.Simplicial.Patch.rowEdge_eq_pair
+#print axioms TDA.Simplicial.Patch.stripEdge_inner_eq_rowEdge
+#print axioms TDA.Simplicial.Patch.tri_portFace
+#print axioms TDA.Simplicial.Patch.row_incident_iff
+#print axioms TDA.Simplicial.Patch.rowStarEquiv_val
+#print axioms TDA.Simplicial.Patch.pad_incident_iff
+#print axioms TDA.Simplicial.Patch.privateStar_incident_iff
+#print axioms TDA.Simplicial.Patch.private_incident_iff
+#print axioms TDA.Simplicial.Patch.connected
+
+-- Unit-edge lift and the boundary identities for each collar.
+#print axioms TDA.Simplicial.boundaryMatrix_binary
+#print axioms TDA.Simplicial.boundary_apply_binary
+#print axioms TDA.Simplicial.Localization.boundary_diagonal
+#print axioms TDA.Simplicial.Localization.boundary_radial
+#print axioms TDA.Simplicial.Localization.boundary_ring_of_lt
+#print axioms TDA.Simplicial.Localization.boundary_ring_last
+#print axioms TDA.Simplicial.Localization.boundary_spoke
+#print axioms TDA.Simplicial.Localization.perimSegment_val
+#print axioms TDA.Simplicial.Localization.existsUnique_perimSegment_eq
+#print axioms TDA.Simplicial.Localization.perimSegment_ne_segment
+#print axioms TDA.Simplicial.Localization.boundary_segment
+#print axioms TDA.Simplicial.Localization.card_segment_cofaces
+#print axioms TDA.Simplicial.Localization.liftChain_segment
+#print axioms TDA.Simplicial.Localization.liftChain_private
+#print axioms TDA.Simplicial.Localization.boundary_liftChain_oldVertex
+#print axioms TDA.Simplicial.Localization.boundary_liftChain_of_ne
+#print axioms TDA.Simplicial.Localization.oldVertex_not_mem_edge
+#print axioms TDA.Simplicial.Localization.sum_liftChain_unused
+#print axioms TDA.Simplicial.Localization.liftCycle_val
+#print axioms TDA.Simplicial.Localization.liftFaces_apply
+#print axioms TDA.Simplicial.Localization.lift_cost
+#print axioms TDA.Simplicial.Localization.lift_boundary
+#print axioms TDA.Simplicial.Localization.lift_add_boundary_segment
+#print axioms TDA.Simplicial.Localization.lift_add_boundary_diagonal
+#print axioms TDA.Simplicial.Localization.lift_add_boundary_radial
+#print axioms TDA.Simplicial.Localization.lift_add_boundary_ring_of_lt
+#print axioms TDA.Simplicial.Localization.lift_add_boundary_ring_last
+#print axioms TDA.Simplicial.Localization.lift_add_boundary_spoke
+#print axioms TDA.Simplicial.Localization.lift_attainable
+#print axioms TDA.Simplicial.InternalLiftFixtures.fan_perimeter
+#print axioms TDA.Simplicial.InternalLiftFixtures.fan_segment_orders
+#print axioms TDA.Simplicial.InternalLiftFixtures.fan_multiplicity
+#print axioms TDA.Simplicial.InternalLiftFixtures.fan_two_cancel
+#print axioms TDA.Simplicial.InternalLiftFixtures.fan_three_odd
+#print axioms TDA.Simplicial.InternalLiftFixtures.fan_outer_wraparound
+#print axioms TDA.Simplicial.InternalLiftFixtures.fan_cap_values
+#print axioms TDA.Simplicial.InternalLiftFixtures.fan_cap_cost
+#print axioms TDA.Simplicial.InternalLiftFixtures.fan_standalone
+#print axioms TDA.Simplicial.InternalLiftFixtures.fan_lift_cost
+#print axioms TDA.Simplicial.InternalLiftFixtures.empty_lift_cost
+#print axioms TDA.Simplicial.InternalLiftFixtures.unused_vertex
+#print axioms TDA.Simplicial.Localization.round_cost
+#print axioms TDA.Simplicial.Localization.collar_iff
+
+-- Binary boundary coordinates on patch labels.
+#print axioms TDA.Simplicial.Patch.incidentDecidable
+#print axioms TDA.Simplicial.Patch.fillLinear_apply
+#print axioms TDA.Simplicial.Patch.fill_injective
+#print axioms TDA.Simplicial.Patch.loop_injective
+#print axioms TDA.Simplicial.Patch.boundaryMatrix_entry_eq_incident
+#print axioms TDA.Simplicial.Patch.boundaryMatrix_mulVec_eq_delta
+#print axioms TDA.Simplicial.Patch.boundary_fill
+#print axioms TDA.Simplicial.Patch.supported_iff
 
 -- Explicit simplex stream for sparse port inputs.
 #print axioms TDA.Simplicial.Patch.emitColumnPorts_nil

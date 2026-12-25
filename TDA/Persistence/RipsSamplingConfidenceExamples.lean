@@ -1,7 +1,5 @@
-import TDA.Persistence
+import TDA.Persistence.RipsSamplingConfidence
 import Mathlib.MeasureTheory.Constructions.UnitInterval
-import Mathlib.MeasureTheory.Measure.Support
-import Mathlib.Order.Interval.Set.Infinite
 
 /-!
 # Examples of Rips sampling confidence

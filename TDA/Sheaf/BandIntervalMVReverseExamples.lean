@@ -1,5 +1,4 @@
-import TDA.Sheaf
-import TDA.Reeb
+import TDA.Sheaf.BandIntervalMVReverse
 import TDA.Sheaf.TriangleBarcodeExamples
 
 /-!

@@ -1,4 +1,4 @@
-import TDA.Sheaf
+import TDA.Sheaf.BandIntervalCostTable
 
 /-!
 # Numeric interval costs over the rationals

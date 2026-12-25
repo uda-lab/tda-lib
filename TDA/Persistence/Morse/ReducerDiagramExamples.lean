@@ -1,4 +1,4 @@
-import TDA.Persistence
+import TDA.Persistence.Morse.ReducerDiagram
 
 /-!
 # Fixtures for the graded reducer output

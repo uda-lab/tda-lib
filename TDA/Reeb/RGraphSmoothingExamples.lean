@@ -1,4 +1,5 @@
-import TDA.Reeb
+import Mathlib.CategoryTheory.EffectiveEpi.Basic
+import TDA.Reeb.RGraphSmoothing
 import TDA.Reeb.ConstructibleSmoothingExamples
 import TDA.Reeb.RGraphThickeningExamples
 

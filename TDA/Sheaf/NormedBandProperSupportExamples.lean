@@ -1,4 +1,5 @@
-import TDA.Sheaf
+import TDA.Sheaf.BandDirectImageApplications
+import TDA.Sheaf.NormedBandProperSupport
 
 /-! The proper-support round trips and a radius-one example supported at the origin. -/
 
