@@ -22,7 +22,7 @@ structure RunResult where
   work : ℕ
   /-- The column count retained from the outer traversal of `Sparse.cols`. -/
   columnCount : ℕ
-  /-- A verified envelope for all input, index, offset, wire-position and counter words. -/
+  /-- A verified input-derived envelope for all input, index, offset, wire-position and counters. -/
   wordBound : ℕ
 
 private structure ColumnRun where
@@ -32,48 +32,90 @@ private structure ColumnRun where
   nextBase : ℕ
   /-- Number of column cons cells consumed by this run. -/
   columnCount : ℕ
-  /-- Charge for header reads, column loops, emission, and local appends. -/
+  /-- Number of row occurrences counted while reading the columns. -/
+  occurrenceCount : ℕ
+  /-- Source-equation charge accumulated by the counted column binds. -/
   work : ℕ
 
-/-- Walk the row indices in order, charging a fixed block budget per row. The budget covers
-the loop test and advance, nine `rowId` expressions, three edge compare-and-branch steps,
-and the six-record block construction. The final stream serialization separately charges its
-tag and vertex writes. -/
+private structure Counted (α : Type) where
+  /-- The emitted value. -/
+  value : α
+  /-- Source-equation operation charge accumulated by counted binds. -/
+  work : ℕ
+
+private def Counted.pure {α : Type} (value : α) : Counted α := ⟨value, 0⟩
+
+private def Counted.bind {α β : Type} (run : Counted α)
+    (next : α → Counted β) : Counted β :=
+  let tail := next run.value
+  ⟨tail.value, run.work + tail.work⟩
+
+private def Counted.charge (work : ℕ) : Counted Unit := ⟨(), work⟩
+
+/-- Walk the row indices in order, charging a fixed block budget per row. The 128 units reserve
+32 for range/flatMap/row-loop reads, branches and index updates; 36 for the nine `rowId`
+multiply/add pairs and three edge compare/branch normalizations; and 60 for six record
+constructions, list-cell writes and the six-cell append into the suffix. The separate
+serialization pass charges its tag and vertex writes. -/
 private def rowRun (indices : List ℕ) : List Record × ℕ :=
   match indices with
-  | [] => ([], 1)
+  | [] =>
+      let counted := (Counted.charge 1).bind fun _ => Counted.pure []
+      (counted.value, counted.work)
   | i :: is =>
       let tail := rowRun is
-      (emitRowBlock i ++ tail.1, tail.2 + 128)
+      let accumulated : Counted (List Record) := ⟨tail.1, tail.2⟩
+      let counted := accumulated.bind fun records =>
+        (Counted.charge 128).bind fun _ =>
+          Counted.pure (emitRowBlock i ++ records)
+      (counted.value, counted.work)
 
 private theorem rowRun_tail_work_le (i : ℕ) (indices : List ℕ) :
     (rowRun indices).2 ≤ (rowRun (i :: indices)).2 := by
-  simp only [rowRun]
+  simp only [rowRun, Counted.bind, Counted.charge, Counted.pure]
   omega
 
-/-- Process the columns in the same recursion as `emitColumns`, retaining the count and
-charging their length traversals, shell and port loops, arithmetic, and appends. The
-`2048 + 2048*k` budget for a column of length `k` covers its fixed shell and loop setup, every
-one of the 30 records per occurrence, and the column-list traversals and appends. -/
+/-- Process the columns in the same recursion as `emitColumns`, retaining both counts while
+charging their length traversals, shell and port loops, arithmetic, and appends. For length
+`k`, 2048 units cover the column/header setup, the fixed cap loop, recursion and branch work.
+The 2048-per-occurrence portion covers one `rows.length` pass, the six `k+3` shell range/map
+families, the `emitColumnPorts` recursion and append, and each occurrence's nested port loops:
+3 private vertices, 5×3 port edges, and 2×2×3 strip triangles (41 loop-body visits, 30 port
+records). It also covers the five shell records contributed by each rim position, their
+`rowId`/`rimId`/`collarId`/`gapId` arithmetic, edge comparisons and triangle compare-swaps.
+Local appends are charged by the left-list lengths they traverse. -/
 private def columnRun {r : ℕ} (base : ℕ) : List (List (Fin r)) → ColumnRun
-  | [] => ⟨[], base, 0, 1⟩
+  | [] =>
+      let counted : Counted ColumnRun := (Counted.charge 1).bind fun _ =>
+        Counted.pure (⟨[], base, 0, 0, 0⟩ : ColumnRun)
+      { counted.value with work := counted.work }
   | rows :: cols =>
       let k := rows.length
       let tail := columnRun (base + 4 * k + 5) cols
-      ⟨emitColumn base k rows rfl ++ tail.stream,
-        tail.nextBase, tail.columnCount + 1,
-        tail.work + 2048 + 2048 * k⟩
+      let accumulated : Counted ColumnRun := ⟨tail, tail.work⟩
+      let counted : Counted ColumnRun := accumulated.bind fun tailRun =>
+        (Counted.charge (2048 + 2048 * k)).bind fun _ =>
+          Counted.pure (⟨emitColumn base k rows rfl ++ tailRun.stream,
+            tailRun.nextBase, tailRun.columnCount + 1,
+            tailRun.occurrenceCount + k, 0⟩ : ColumnRun)
+      { counted.value with work := counted.work }
 
 private theorem columnRun_tail_work_le {r : ℕ} (base : ℕ) (rows : List (Fin r))
     (cols : List (List (Fin r))) :
     (columnRun (base + 4 * rows.length + 5) cols).work ≤
       (columnRun base (rows :: cols)).work := by
-  simp only [columnRun]
+  simp only [columnRun, Counted.bind, Counted.charge, Counted.pure]
   omega
 
 private def columnBases {r : ℕ} (base : ℕ) : List (List (Fin r)) → List ℕ
   | [] => []
   | rows :: cols => base :: columnBases (base + 4 * rows.length + 5) cols
+
+private def columnSpans {r : ℕ} (base : ℕ) :
+    List (List (Fin r)) → List (ℕ × ℕ)
+  | [] => []
+  | rows :: cols => (base, rows.length) ::
+      columnSpans (base + 4 * rows.length + 5) cols
 
 private theorem columnRun_nextBase_formula {r : ℕ} (base : ℕ)
     (cols : List (List (Fin r))) :
@@ -82,7 +124,8 @@ private theorem columnRun_nextBase_formula {r : ℕ} (base : ℕ)
   induction cols generalizing base with
   | nil => rfl
   | cons rows cols ih =>
-      simp only [columnRun, List.map_cons, List.sum_cons, List.length_cons]
+      simp only [columnRun, Counted.bind, Counted.charge, Counted.pure,
+        List.map_cons, List.sum_cons, List.length_cons]
       rw [ih]
       omega
 
@@ -98,7 +141,24 @@ private theorem columnBases_le_nextBase {r : ℕ} (base : ℕ)
         simp only [List.map_cons, List.sum_cons, List.length_cons]
         omega
       · have ht := ih (base + 4 * rows.length + 5) hb
-        simpa [columnRun] using ht
+        simpa [columnRun, Counted.bind, Counted.charge, Counted.pure] using ht
+
+private theorem columnSpan_end_le_nextBase {r : ℕ} (base : ℕ)
+    (cols : List (List (Fin r))) {b k : ℕ}
+    (h : (b, k) ∈ columnSpans base cols) :
+    b + 4 * k + 5 ≤ (columnRun base cols).nextBase := by
+  induction cols generalizing base with
+  | nil => simp [columnSpans] at h
+  | cons rows cols ih =>
+      simp only [columnSpans, List.mem_cons] at h
+      rcases h with hhead | htail
+      · have hp := Prod.mk.inj hhead
+        rcases hp with ⟨rfl, rfl⟩
+        rw [columnRun_nextBase_formula]
+        simp only [List.map_cons, List.sum_cons, List.length_cons]
+        omega
+      · have ht := ih (base + 4 * rows.length + 5) htail
+        simpa [columnRun, Counted.bind, Counted.charge, Counted.pure] using ht
 
 private theorem mem_column_length_le_sum {r : ℕ} (cols : List (List (Fin r)))
     {rows : List (Fin r)} (hrows : rows ∈ cols) :
@@ -112,6 +172,65 @@ private theorem mem_column_length_le_sum {r : ℕ} (cols : List (List (Fin r)))
       · have ht := ih hrows
         simp only [List.map_cons, List.sum_cons]
         omega
+
+private theorem columnRun_terminal_size (s : Sparse) :
+    (columnRun (3 * s.r) s.cols).nextBase + 3 = size s.ports := by
+  have hm : (s.cols.map List.length).sum = mass s.ports := by
+    cases s with
+    | mk r cols => simp [mass, Sparse.ports]
+  rw [columnRun_nextBase_formula, hm]
+  simp only [size]
+
+private theorem row_helper_words_bound (s : Sparse) {i t : ℕ}
+    (hi : i < s.r) (ht : t < 3) :
+    3 * i ≤ size s.ports ∧ rowId i t ≤ size s.ports := by
+  simp only [rowId, size]
+  constructor <;> omega
+
+private theorem column_helper_words_bound (s : Sparse) {base k : ℕ}
+    (hspan : (base, k) ∈ columnSpans (3 * s.r) s.cols) :
+    base + 4 * k + 5 ≤ size s.ports ∧
+      base ≤ size s.ports ∧
+      k + 3 ≤ size s.ports ∧
+      base + 1 ≤ size s.ports ∧
+      base + 2 ≤ size s.ports ∧
+      4 * k + 5 ≤ size s.ports ∧
+      (∀ i, i < k + 3 → rimId base i ≤ size s.ports ∧
+        rimNext k i ≤ size s.ports) ∧
+      (∀ j, j < k → ∀ t, t < 3 →
+        3 * j ≤ size s.ports ∧
+          base + k + 5 + 3 * j ≤ size s.ports ∧
+          base + 2 + j ≤ size s.ports ∧
+          base + 3 + j ≤ size s.ports ∧
+          collarId base k j t ≤ size s.ports ∧ gapId base j t ≤ size s.ports) := by
+  have hend := columnSpan_end_le_nextBase (3 * s.r) s.cols hspan
+  have hendSize : base + 4 * k + 5 ≤ size s.ports := by
+    calc
+      base + 4 * k + 5 ≤ (columnRun (3 * s.r) s.cols).nextBase := hend
+      _ ≤ (columnRun (3 * s.r) s.cols).nextBase + 3 := by omega
+      _ = size s.ports := columnRun_terminal_size s
+  refine ⟨hendSize, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · omega
+  · omega
+  · omega
+  · omega
+  · omega
+  · intro i hi
+    constructor
+    · simp only [rimId]
+      omega
+    · unfold rimNext
+      split_ifs <;> omega
+  · intro j hj t ht
+    refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+    · omega
+    · omega
+    · omega
+    · omega
+    · simp only [collarId]
+      omega
+    · simp only [gapId]
+      split_ifs <;> omega
 
 private theorem run_loop_indices_bounded (s : Sparse) :
     s.r ≤ size s.ports ∧
@@ -127,9 +246,7 @@ private theorem run_loop_indices_bounded (s : Sparse) :
     intro rows hrows
     rw [← hm]
     exact mem_column_length_le_sum s.cols hrows
-  have hterminal : (columnRun (3 * s.r) s.cols).nextBase + 3 = size s.ports := by
-    rw [columnRun_nextBase_formula, hm]
-    simp only [size]
+  have hterminal := columnRun_terminal_size s
   have hbases : ∀ b ∈ columnBases (3 * s.r) s.cols, b ≤ size s.ports := by
     intro b hb
     have hle := columnBases_le_nextBase (3 * s.r) s.cols hb
@@ -144,38 +261,46 @@ private structure SerializationRun where
   wire : List ℕ
   work : ℕ
 
-/-- Serialize one record at a time. Each record step charges its read/branch, one write per
-tag or vertex word, and one traversal step per appended output word. -/
+/-- Serialize one record at a time. For encoded length `w`, the step charges three fixed record,
+case and counter operations, `w` temporary encoding writes, `w` length-traversal reads, `w`
+append reads, and `w` output writes. -/
 private def serializationRun : List Record → SerializationRun
-  | [] => ⟨[], 1⟩
+  | [] =>
+      let counted : Counted (List ℕ) :=
+        (Counted.charge 1).bind fun _ => Counted.pure []
+      ⟨counted.value, counted.work⟩
   | q :: qs =>
       let tail := serializationRun qs
       let recordWire := encodeRecord q
-      ⟨recordWire ++ tail.wire, tail.work + 3 + 2 * recordWire.length⟩
+      let accumulated : Counted (List ℕ) := ⟨tail.wire, tail.work⟩
+      let counted : Counted (List ℕ) := accumulated.bind fun wire =>
+        (Counted.charge (3 + 4 * recordWire.length)).bind fun _ =>
+          Counted.pure (recordWire ++ wire)
+      ⟨counted.value, counted.work⟩
 
 private theorem serializationRun_tail_work_le (record : Record) (records : List Record) :
     (serializationRun records).work ≤ (serializationRun (record :: records)).work := by
-  simp only [serializationRun]
+  simp only [serializationRun, Counted.bind, Counted.charge, Counted.pure]
   omega
 
 /-- Emit rows, the counted column recursion, the disjoint pad, and the serialized wire. The
-row and column charges are conservative operation budgets derived from B7's equations; the
-serialization charge is computed from each record's actual encoded length. The final envelope
-charge covers one occurrence-mass traversal, one wire-length traversal, and fixed size/max
-arithmetic. One operation is reserved for `decodeRank`'s subtraction after the oracle answer
-arrives. No reversal is used by this evaluator. -/
+source-equation tally counts B7's range/map/flatMap loops and append traversals; these equations
+use no explicit reversal. Serialization charges each record's actual encoded length, including
+the temporary encoding, length pass, append reads, and output writes. The envelope charges the
+stream and wire length passes and retained counts; one operation is reserved for `decodeRank`'s
+subtraction after the oracle answer arrives. Compiler substitutions and processor instructions
+are outside this source-equation model. -/
 def runEval (s : Sparse) : RunResult :=
   let rows := rowRun (List.range s.r)
   let cols := columnRun (3 * s.r) s.cols
   let pad := emitPad cols.nextBase
   let stream := rows.1 ++ cols.stream ++ pad
   let serialized := serializationRun stream
-  let occurrences := mass s.ports
-  let vertices := 3 * s.r + 4 * occurrences + 5 * s.cols.length + 3
-  let envelopeWork := 16 + s.cols.length + occurrences + serialized.wire.length
+  let occurrences := cols.occurrenceCount
+  let envelopeWork := 16 + cols.columnCount + occurrences + serialized.wire.length
   let work :=
     1 + rows.2 + cols.work + 128 + 2 * stream.length + serialized.work + envelopeWork + 1
-  let bound := max vertices (max serialized.wire.length work)
+  let bound := 4096 * (2 + s.r + cols.columnCount + occurrences) - 1
   ⟨stream, serialized.wire, work, cols.columnCount, bound⟩
 
 /-- The output stream and its charged work total. -/
@@ -190,54 +315,69 @@ private theorem rowRun_records (indices : List ℕ) :
     (rowRun indices).1 = indices.flatMap emitRowBlock := by
   induction indices with
   | nil => rfl
-  | cons i is ih => simp [rowRun, ih]
+  | cons i is ih =>
+      simp [rowRun, Counted.bind, Counted.charge, Counted.pure, ih]
 
 private theorem columnRun_records {r : ℕ} (base : ℕ)
     (cols : List (List (Fin r))) :
     (columnRun base cols).stream = (emitColumns base cols).1 ∧
       (columnRun base cols).nextBase = (emitColumns base cols).2 ∧
-      (columnRun base cols).columnCount = cols.length := by
+      (columnRun base cols).columnCount = cols.length ∧
+      (columnRun base cols).occurrenceCount = (cols.map List.length).sum := by
   induction cols generalizing base with
-  | nil => simp [columnRun, emitColumns]
+  | nil => simp [columnRun, Counted.bind, Counted.charge, Counted.pure, emitColumns]
   | cons rows cols ih =>
-      simp only [columnRun, emitColumns, List.length_cons]
-      obtain ⟨hstream, hbase, hcount⟩ := ih (base + 4 * rows.length + 5)
+      simp only [columnRun, Counted.bind, Counted.charge, Counted.pure,
+        emitColumns, List.length_cons]
+      obtain ⟨hstream, hbase, hcount, hocc⟩ := ih (base + 4 * rows.length + 5)
       rw [hstream, hbase]
       constructor
       · rfl
       constructor
       · rfl
+      constructor
       · simp [hcount]
+      · simp [hocc, Nat.add_comm]
+
+private theorem columnRun_occurrenceCount {r : ℕ} (base : ℕ)
+    (cols : List (List (Fin r))) :
+    (columnRun base cols).occurrenceCount = (cols.map List.length).sum :=
+  (columnRun_records base cols).2.2.2
 
 private theorem serializationRun_wire (records : List Record) :
     (serializationRun records).wire = serialize records := by
   induction records with
   | nil => rfl
-  | cons q qs ih => simp [serializationRun, serialize, ih]
+  | cons q qs ih =>
+      simp [serializationRun, Counted.bind, Counted.charge, Counted.pure, serialize, ih]
 
 private theorem rowRun_work (indices : List ℕ) :
     (rowRun indices).2 = 1 + 128 * indices.length := by
   induction indices with
   | nil => rfl
-  | cons i is ih => simp [rowRun, ih]; omega
+  | cons i is ih =>
+      simp [rowRun, Counted.bind, Counted.charge, Counted.pure, ih]
+      omega
 
 private theorem columnRun_work {r : ℕ} (base : ℕ)
     (cols : List (List (Fin r))) :
     (columnRun base cols).work =
       1 + 2048 * cols.length + 2048 * (cols.map List.length).sum := by
   induction cols generalizing base with
-  | nil => rfl
+  | nil => simp [columnRun, Counted.bind, Counted.charge, Counted.pure]
   | cons rows cols ih =>
-      simp [columnRun, ih, List.map_cons, List.length_cons, List.sum_cons]
+      simp [columnRun, Counted.bind, Counted.charge, Counted.pure, ih,
+        List.map_cons, List.length_cons, List.sum_cons]
       omega
 
 private theorem serializationRun_work (records : List Record) :
     (serializationRun records).work =
-      1 + 3 * records.length + 2 * (serializationRun records).wire.length := by
+      1 + 3 * records.length + 4 * (serializationRun records).wire.length := by
   induction records with
   | nil => rfl
   | cons q qs ih =>
-      simp [serializationRun, ih, List.length_append]
+      simp [serializationRun, Counted.bind, Counted.charge, Counted.pure,
+        ih, List.length_append]
       omega
 
 private def recordWireSize : Record → ℕ
@@ -390,7 +530,7 @@ theorem run_fst (s : Sparse) : (run s).1 = emit s := by
 /-- The column count retained by the evaluator is the length of the input column list. -/
 theorem run_columnCount (s : Sparse) :
     (runEval s).columnCount = s.cols.length := by
-  exact (columnRun_records (3 * s.r) s.cols).2.2
+  exact (columnRun_records (3 * s.r) s.cols).2.2.1
 
 /-- The serialization pass is a roundtrip for the exact counted stream. -/
 theorem run_wire_roundtrip (s : Sparse) :
@@ -427,19 +567,38 @@ theorem run_wire_length (s : Sparse) :
 /-- Exact value of the evaluator's conservative charge for its declared operation model. -/
 theorem run_work_exact (s : Sparse) :
     (run s).2 =
-    203 * s.r + 2332 * s.cols.length + 2566 * mass s.ports + 241 := by
+    233 * s.r + 2454 * s.cols.length + 2794 * mass s.ports + 279 := by
   have hs := runEval_stream s
   have hl := emit_length s
   have hm : (s.cols.map List.length).sum = mass s.ports := by
     cases s with
     | mk r cols => simp [mass, Sparse.ports]
+  have hcount : (columnRun (3 * s.r) s.cols).columnCount = s.cols.length :=
+    (columnRun_records (3 * s.r) s.cols).2.2.1
+  have hocc : (columnRun (3 * s.r) s.cols).occurrenceCount = mass s.ports := by
+    rw [columnRun_occurrenceCount, hm]
   change 1 + (rowRun (List.range s.r)).2 +
       (columnRun (3 * s.r) s.cols).work + 128 +
         2 * (runEval s).stream.length +
         (serializationRun (runEval s).stream).work +
-        (16 + s.cols.length + mass s.ports + (runEval s).wire.length) + 1 = _
-  rw [rowRun_work, columnRun_work, serializationRun_work, serializationRun_wire,
-    hs, hl, List.length_range, emit_wire_length, hm, run_wire_length]
+        (16 + (columnRun (3 * s.r) s.cols).columnCount +
+          (columnRun (3 * s.r) s.cols).occurrenceCount + (runEval s).wire.length) + 1 = _
+  rw [rowRun_work, columnRun_work, serializationRun_work, hs, hl,
+    List.length_range, hcount, hocc, run_wire_length, serializationRun_wire,
+    emit_wire_length]
+  omega
+
+private theorem runEval_wordBound_eq (s : Sparse) :
+    (runEval s).wordBound + 1 = 4096 * scale s := by
+  change (4096 * (2 + s.r + (columnRun (3 * s.r) s.cols).columnCount +
+      (columnRun (3 * s.r) s.cols).occurrenceCount) - 1) + 1 = _
+  rw [show (columnRun (3 * s.r) s.cols).columnCount = s.cols.length from
+    (columnRun_records (3 * s.r) s.cols).2.2.1]
+  have hm : (s.cols.map List.length).sum = mass s.ports := by
+    cases s with
+    | mk r cols => simp [mass, Sparse.ports]
+  rw [columnRun_occurrenceCount, hm]
+  simp [scale, inputWords]
   omega
 
 /-- The emission and serialization charge is linear in declared rows, columns and ports. -/
@@ -449,27 +608,10 @@ theorem run_work_bound (s : Sparse) :
   simp only [scale, inputWords, mass]
   omega
 
-/-- Every represented word is bounded by the same linear input-size envelope. -/
+/-- The input-derived envelope is bounded by the declared linear input size. -/
 theorem run_word_bound (s : Sparse) :
     (runEval s).wordBound + 1 ≤ 4096 * scale s := by
-  have hsize : size s.ports + 1 ≤ 4096 * scale s := by
-    simp only [size, scale, inputWords, mass, Sparse.ports]
-    omega
-  have hwire : (runEval s).wire.length + 1 ≤ 4096 * scale s := by
-    rw [run_wire_length]
-    simp only [scale, inputWords, mass, Sparse.ports]
-    omega
-  have hwork := run_work_bound s
-  have hmax : max (size s.ports)
-      (max (runEval s).wire.length (run s).2) ≤ 4096 * scale s - 1 := by
-    apply max_le
-    · omega
-    · apply max_le
-      · omega
-      · omega
-  change max (size s.ports)
-    (max (runEval s).wire.length (run s).2) + 1 ≤ 4096 * scale s
-  omega
+  rw [runEval_wordBound_eq]
 
 private theorem run_counter_components_bound (s : Sparse) :
     (rowRun (List.range s.r)).2 ≤ (runEval s).work ∧
@@ -479,18 +621,21 @@ private theorem run_counter_components_bound (s : Sparse) :
   · change (rowRun (List.range s.r)).2 ≤
       1 + (rowRun (List.range s.r)).2 + (columnRun (3 * s.r) s.cols).work + 128 +
         2 * (runEval s).stream.length + (serializationRun (runEval s).stream).work +
-        (16 + s.cols.length + mass s.ports + (runEval s).wire.length) + 1
+        (16 + (columnRun (3 * s.r) s.cols).columnCount +
+          (columnRun (3 * s.r) s.cols).occurrenceCount + (runEval s).wire.length) + 1
     omega
   constructor
   · change (columnRun (3 * s.r) s.cols).work ≤
       1 + (rowRun (List.range s.r)).2 + (columnRun (3 * s.r) s.cols).work + 128 +
         2 * (runEval s).stream.length + (serializationRun (runEval s).stream).work +
-        (16 + s.cols.length + mass s.ports + (runEval s).wire.length) + 1
+        (16 + (columnRun (3 * s.r) s.cols).columnCount +
+          (columnRun (3 * s.r) s.cols).occurrenceCount + (runEval s).wire.length) + 1
     omega
   · change (serializationRun (runEval s).stream).work ≤
       1 + (rowRun (List.range s.r)).2 + (columnRun (3 * s.r) s.cols).work + 128 +
         2 * (runEval s).stream.length + (serializationRun (runEval s).stream).work +
-        (16 + s.cols.length + mass s.ports + (runEval s).wire.length) + 1
+        (16 + (columnRun (3 * s.r) s.cols).columnCount +
+          (columnRun (3 * s.r) s.cols).occurrenceCount + (runEval s).wire.length) + 1
     omega
 
 /-- Row and column loop indices, shell/occurrence indices, running column bases and each
@@ -499,27 +644,120 @@ their totals because each recursion only adds nonnegative charges. -/
 private theorem run_word_intermediates_bound (s : Sparse) :
     s.r ≤ (runEval s).wordBound ∧
       s.cols.length ≤ (runEval s).wordBound ∧
+      mass s.ports ≤ (runEval s).wordBound ∧
+      (columnRun (3 * s.r) s.cols).occurrenceCount ≤ (runEval s).wordBound ∧
       (∀ rows ∈ s.cols, rows.length + 3 ≤ (runEval s).wordBound) ∧
       (∀ b ∈ columnBases (3 * s.r) s.cols, b ≤ (runEval s).wordBound) ∧
       (rowRun (List.range s.r)).2 ≤ (runEval s).wordBound ∧
       (columnRun (3 * s.r) s.cols).work ≤ (runEval s).wordBound ∧
-      (serializationRun (runEval s).stream).work ≤ (runEval s).wordBound := by
+      (serializationRun (runEval s).stream).work ≤ (runEval s).wordBound ∧
+      (runEval s).wire.length ≤ (runEval s).wordBound ∧
+      (runEval s).stream.length ≤ (runEval s).wordBound ∧
+      (columnRun (3 * s.r) s.cols).nextBase ≤ (runEval s).wordBound ∧
+      (∀ q ∈ (runEval s).stream, ∀ i ∈ q.ids,
+        i ≤ (runEval s).wordBound) ∧
+      (∀ i, i < s.r → ∀ t, t < 3 →
+        3 * i ≤ (runEval s).wordBound ∧ rowId i t ≤ (runEval s).wordBound) ∧
+      (∀ t, t < 3 → nextThree t ≤ (runEval s).wordBound) ∧
+      (∀ base k, (base, k) ∈ columnSpans (3 * s.r) s.cols →
+        base + 4 * k + 5 ≤ (runEval s).wordBound ∧
+          base + 1 ≤ (runEval s).wordBound ∧
+          base + 2 ≤ (runEval s).wordBound ∧
+          4 * k + 5 ≤ (runEval s).wordBound ∧
+          (∀ i, i < k + 3 → rimId base i ≤ (runEval s).wordBound ∧
+            rimNext k i ≤ (runEval s).wordBound) ∧
+          (∀ j, j < k → ∀ t, t < 3 →
+            3 * j ≤ (runEval s).wordBound ∧
+            base + k + 5 + 3 * j ≤ (runEval s).wordBound ∧
+            base + 2 + j ≤ (runEval s).wordBound ∧
+            base + 3 + j ≤ (runEval s).wordBound ∧
+            collarId base k j t ≤ (runEval s).wordBound ∧
+            gapId base j t ≤ (runEval s).wordBound)) := by
   obtain ⟨hr, hc, hocc, hbases⟩ := run_loop_indices_bounded s
   obtain ⟨hrow, hcol, hserialization⟩ := run_counter_components_bound s
   have hsize : size s.ports ≤ (runEval s).wordBound := by
-    change size s.ports ≤ max (size s.ports)
-      (max (runEval s).wire.length (run s).2)
-    exact le_max_left _ _
+    have hbound := runEval_wordBound_eq s
+    have hsize' : size s.ports + 1 ≤ 4096 * scale s := by
+      simp only [size, scale, inputWords, mass, Sparse.ports]
+      omega
+    omega
   have hwork : (runEval s).work ≤ (runEval s).wordBound := by
-    change (run s).2 ≤ max (size s.ports)
-      (max (runEval s).wire.length (run s).2)
-    exact (le_max_right _ _).trans (le_max_right _ _)
-  refine ⟨hr.trans hsize, hc.trans hsize, ?_, ?_, hrow.trans hwork,
-    hcol.trans hwork, hserialization.trans hwork⟩
+    have hbound := runEval_wordBound_eq s
+    have hwork' : (runEval s).work + 1 ≤ 4096 * scale s := by
+      simpa [run] using run_work_bound s
+    omega
+  have hwire : (runEval s).wire.length ≤ (runEval s).wordBound := by
+    have hbound := runEval_wordBound_eq s
+    have hwire' : (runEval s).wire.length + 1 ≤ 4096 * scale s := by
+      rw [run_wire_length]
+      simp only [scale, inputWords, mass, Sparse.ports]
+      omega
+    omega
+  have hstream : (runEval s).stream.length ≤ (runEval s).wordBound := by
+    have hstreamWork : (runEval s).stream.length ≤ (runEval s).work := by
+      change (runEval s).stream.length ≤
+        1 + (rowRun (List.range s.r)).2 + (columnRun (3 * s.r) s.cols).work + 128 +
+          2 * (runEval s).stream.length +
+          (serializationRun (runEval s).stream).work +
+          (16 + (columnRun (3 * s.r) s.cols).columnCount +
+            (columnRun (3 * s.r) s.cols).occurrenceCount + (runEval s).wire.length) + 1
+      omega
+    exact hstreamWork.trans hwork
+  have hnext : (columnRun (3 * s.r) s.cols).nextBase ≤ (runEval s).wordBound := by
+    have hterminal := columnRun_terminal_size s
+    omega
+  have hmass : mass s.ports ≤ (runEval s).wordBound := by
+    have hbound := runEval_wordBound_eq s
+    simp only [size] at hsize
+    omega
+  have hocccount : (columnRun (3 * s.r) s.cols).occurrenceCount ≤
+      (runEval s).wordBound := by
+    rw [columnRun_occurrenceCount]
+    have hm : (s.cols.map List.length).sum = mass s.ports := by
+      cases s with
+      | mk r cols => simp [mass, Sparse.ports]
+    rw [hm]
+    have hbound := runEval_wordBound_eq s
+    simp only [size] at hsize
+    omega
+  have hrecordIds : ∀ q ∈ (runEval s).stream, ∀ i ∈ q.ids,
+      i ≤ (runEval s).wordBound := by
+    intro q hq i hi
+    have hqEmit : q ∈ emit s := by
+      rw [← runEval_stream]
+      exact hq
+    exact (Nat.le_of_lt ((emit_ids s hqEmit).2 i hi)).trans hsize
+  refine ⟨hr.trans hsize, hc.trans hsize, hmass, hocccount, ?_, ?_,
+    hrow.trans hwork, hcol.trans hwork, hserialization.trans hwork,
+    hwire, hstream, hnext, hrecordIds, ?_, ?_, ?_⟩
   · intro rows hrows
     exact (hocc rows hrows).trans hsize
   · intro b hb
     exact (hbases b hb).trans hsize
+  · intro i hi t ht
+    exact ⟨(row_helper_words_bound s hi ht).1.trans hsize,
+      (row_helper_words_bound s hi ht).2.trans hsize⟩
+  · intro t ht
+    have hnextThree : nextThree t ≤ 3 := by
+      unfold nextThree
+      split_ifs <;> omega
+    have hthree : 3 ≤ (runEval s).wordBound := by
+      simp only [size] at hsize
+      omega
+    exact hnextThree.trans hthree
+  · intro base k hspan
+    obtain ⟨hend, _, _, hbase1, hbase2, hfourk, hrim, hcollar⟩ :=
+      column_helper_words_bound s hspan
+    refine ⟨hend.trans hsize, ?_, ?_, hfourk.trans hsize, ?_, ?_⟩
+    · exact hbase1.trans hsize
+    · exact hbase2.trans hsize
+    · intro i hi
+      exact ⟨(hrim i hi).1.trans hsize, (hrim i hi).2.trans hsize⟩
+    · intro j hj t ht
+      obtain ⟨h3j, hbaseJ, hgapLeft, hgapRight, hcollarBound, hgapBound⟩ :=
+        hcollar j hj t ht
+      exact ⟨h3j.trans hsize, hbaseJ.trans hsize, hgapLeft.trans hsize,
+        hgapRight.trans hsize, hcollarBound.trans hsize, hgapBound.trans hsize⟩
 
 /-- A uniform linear constant follows from the explicit evaluator bound. -/
 theorem linear_work : ∃ C : ℕ, ∀ s : Sparse, (run s).2 + 1 ≤ C * scale s := by

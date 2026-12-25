@@ -261,7 +261,7 @@ example (c : ℕ) : (run (emptyColumns c)).1.length = 20 * c + 7 := by
   rw [run_fst, emit_length]
   simp [emptyColumns, mass, Sparse.ports]
 
-example (c : ℕ) : (run (emptyColumns c)).2 = 2332 * c + 241 := by
+example (c : ℕ) : (run (emptyColumns c)).2 = 2454 * c + 279 := by
   rw [run_work_exact]
   simp [emptyColumns, mass, Sparse.ports]
 
@@ -344,7 +344,7 @@ example (k : ℕ) : (run (repeatedColumn k)).1.length = 35 * k + 33 := by
   simp [repeatedColumn]
   omega
 
-example (k : ℕ) : (run (repeatedColumn k)).2 = 2566 * k + 2776 := by
+example (k : ℕ) : (run (repeatedColumn k)).2 = 2794 * k + 2966 := by
   rw [run_work_exact, repeatedColumn_mass]
   simp [repeatedColumn]
   omega
@@ -427,13 +427,13 @@ example (ans : ℕ) (h : ans = beta2 twoEmptyColumns.ports) :
 example (oracle : List ℕ → ℕ) :
     let e := runEval mixedInput
     let ans := oracle e.wire
-    ans = beta2 mixedInput.ports →
-      (((run mixedInput).1.map vertices).Nodup) ∧
+    (((run mixedInput).1.map vertices).Nodup) ∧
       (((run mixedInput).1.map vertices).toFinset =
         (complex mixedInput.ports).faces.image (fun f => f.image Fin.val)) ∧
       (parseWire e.wire = some (run mixedInput).1) ∧
       ((run mixedInput).2 + 1 ≤ 4096 * scale mixedInput) ∧
-      (decodeRank e.columnCount ans = (mat mixedInput.ports).rank) :=
+      (ans = beta2 mixedInput.ports →
+        decodeRank e.columnCount ans = (mat mixedInput.ports).rank) :=
   run_correctness mixedInput oracle
 
 end TDA.Simplicial.Patch.WordCostExamples

@@ -332,8 +332,10 @@ cross-version compatibility promise.
   `run_wire_length` counts record tags and vertex words. `run_work_exact` gives the conservative
   charge for emission, serialization and envelope construction; `run_work_bound`,
   `run_word_bound`, and `linear_work` certify the linear operation and numeric-word bounds.
-  `oracle_decode` and `run_correctness` tie one ordinary F₂ `beta2` answer on that wire to the
-  same duplicate-free emitted complex and its matrix rank.
+  The evaluator retains column and occurrence counts for its linear envelope without a second
+  indexed mass traversal. `run_correctness` proves the face-set, parser and work facts
+  unconditionally, and uses the single ordinary F₂ `beta2` answer contract to decode the matrix
+  rank for that same duplicate-free emitted complex.
 
 - Port incidence systems for finite vertex-cover instances:
   `TDA.Persistence.Morse.Optimal.PortGraph` defines `Graph` with vertex positions and a
