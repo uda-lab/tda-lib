@@ -63,12 +63,12 @@ private lemma zero_coordinate {s : StdSimplex ℝ (Fin 3)} :
         (sub 0 1 2 (by decide) h₂) s.support_weights_nonempty
 
 private instance : CompactSpace (Realization K) := by
-  apply isCompact_iff_compactSpace.mp
-  exact (show IsClosed {s : StdSimplex ℝ (Fin 3) | s.weights.support ∈ K} from by
+  have hclosed : IsClosed {s : StdSimplex ℝ (Fin 3) | s.weights.support ∈ K} := by
     simp only [zero_coordinate, ofPred_or]
     exact (isClosed_eq (StdSimplex.continuous_weights_apply ℝ 0) continuous_const).union
       ((isClosed_eq (StdSimplex.continuous_weights_apply ℝ 1) continuous_const).union
-        (isClosed_eq (StdSimplex.continuous_weights_apply ℝ 2) continuous_const))).isCompact
+        (isClosed_eq (StdSimplex.continuous_weights_apply ℝ 2) continuous_const))
+  exact isCompact_iff_compactSpace.mp hclosed.isCompact
 
 private def longArc : Set X := closedFace K {0, 2}
 private def shortArc : Set X := closedFace K {0, 1} ∪ closedFace K {1, 2}
@@ -289,7 +289,7 @@ variable (k : Type) [Field k]
 attribute [local instance] Classical.propDecidable
 local notation "N" => pointCoefficients k
 local notation "F" => constSh k X N
-local notation "push[" t "]" => TopCat.Sheaf.pushforward (ModuleCat k) (f[t])
+local notation "push[" t "]" => TopologicalSheaf.pushforward (ModuleCat k) (f[t])
 set_option quotPrecheck false in
 local notation "G[" t ";" A "]" => (push[t]).obj ((subspaceRestriction k A).obj F)
 set_option quotPrecheck false in
@@ -322,8 +322,8 @@ private lemma isIso_pieceUnit (t : ℝ) (A : Set X) (U : Opens realLine)
       (coeffIso k).hom ≫ pullbackUnitRes k (toPt (TopCat.of A)) N (B := ⊤) (W := W) le_top := by
     unfold pieceUnit FiniteClosedResolution.pieceUnit pullbackUnitRes
     simp only [Category.assoc]
-    let u := (TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat k) i).unit.app F
-    let v := (TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat k) (toPt X)).unit.app N
+    let u := (TopologicalSheaf.pullbackPushforwardAdjunction (ModuleCat k) i).unit.app F
+    let v := (TopologicalSheaf.pullbackPushforwardAdjunction (ModuleCat k) (toPt X)).unit.app N
     let l : V[t; U] ⟶ (Opens.map (toPt X)).obj ⊤ := homOfLE le_top
     change (coeffIso k).hom ≫ v.hom.app (op ⊤) ≫ (F).presheaf.map l.op ≫
         u.hom.app (op (V[t; U])) ≫ e.hom.hom.app (op W) = _
@@ -332,7 +332,7 @@ private lemma isIso_pieceUnit (t : ℝ) (A : Set X) (U : Opens realLine)
     have hu := congrArg (fun φ => φ.hom.app (op (⊤ : Opens pt)))
       (unit_pullbackCompIso_hom_app k i (toPt X) N)
     change (v.hom.app (op ⊤) ≫ u.hom.app _ ≫ e.hom.hom.app _) = _ at hu
-    let q := ((TopCat.Sheaf.pullback (ModuleCat k) (i ≫ toPt X)).obj N).presheaf.map
+    let q := ((TopologicalSheaf.pullback (ModuleCat k) (i ≫ toPt X)).obj N).presheaf.map
       ((Opens.map i).map l).op
     have hq := congrArg (fun d => (coeffIso k).hom ≫ d ≫ q) hu
     simp only [Category.assoc] at hq
@@ -340,7 +340,7 @@ private lemma isIso_pieceUnit (t : ℝ) (A : Set X) (U : Opens realLine)
   have := isIso_constSh_unitRes k N (V := W) hne hc
   have : IsIso (pieceUnit k t A U ≫ e.hom.hom.app (op W)) := h.symm ▸ inferInstance
   have : IsIso e.hom.hom := by
-    let forget := TopCat.Sheaf.forget (ModuleCat k) (TopCat.of A)
+    let forget := TopologicalSheaf.forget (ModuleCat k) (TopCat.of A)
     exact Functor.map_isIso forget e.hom
   exact IsIso.of_isIso_comp_right _ (e.hom.hom.app (op W))
 
@@ -570,32 +570,47 @@ private abbrev coverSequence := closedCoverSequence k longArc shortArc F
 private lemma coverSequence_shortExact : (coverSequence k).ShortExact :=
   closedCoverSequence_shortExact k isClosed_longArc isClosed_shortArc arcCover F
 
-private abbrev sectionFunctor (t : ℝ) := push[t] ⋙ sections k (height t)
+private abbrev sectionFunctor (t : ℝ) :=
+  push[t] ⋙ TopologicalSheaf.asSource (sections k (height t))
 
 private instance sectionFunctor_leftExact (t : ℝ) :
     PreservesFiniteLimits (sectionFunctor k t) := by
-  let G := TopCat.Sheaf.forget (ModuleCat k) realLine
-  let W := (Functor.whiskeringLeft _ _ (ModuleCat k)).obj (starFunctor (height t))
-  have : PreservesFiniteLimits G := inferInstance
+  let G := TopologicalSheaf.forget (ModuleCat.{0} k) realLine
+  let W := (Functor.whiskeringLeft _ _ (ModuleCat.{0} k)).obj (starFunctor (height t))
+  have : PreservesFiniteLimits G :=
+    TopologicalSheaf.instPreservesFiniteLimitsPresheafForgetOfHasFiniteLimits
+      (ModuleCat.{0} k)
   have : PreservesFiniteLimits W := inferInstance
   have : PreservesFiniteLimits (G ⋙ W) := comp_preservesFiniteLimits G W
   exact comp_preservesFiniteLimits push[t] (G ⋙ W)
+
+private instance sectionFunctor_additive (t : ℝ) : (sectionFunctor k t).Additive := by
+  have : PreservesFiniteLimits (sectionFunctor k t) := sectionFunctor_leftExact k t
+  exact Functor.additive_of_preserves_binary_products _
 
 private def diagramCover (t : ℝ) : ShortComplex (Diagram k (orient 3)) :=
   let G := sectionFunctor k t
   let a := G.map ((subspaceRestrictionUnit k longArc).app F)
   let b := G.map ((subspaceRestrictionUnit k shortArc).app F)
-  .mk (biprod.lift a b) (biprod.desc (endsLeft k t) (-endsRight k t)) (by
-    rw [biprod.lift_desc, Preadditive.comp_neg, ← sub_eq_add_neg]
-    apply sub_eq_zero.mpr
-    change G.map _ ≫ G.map _ = G.map _ ≫ G.map _
-    rw [← G.map_comp, ← G.map_comp]
-    simp only [subspaceRestrictionUnit_comp_map])
+  let U := (subspaceRestrictionUnit k (longArc ∩ shortArc)).app F
+  have hl : a ≫ endsLeft k t = G.map U :=
+    (G.map_comp _ _).symm.trans (congrArg G.map
+      (subspaceRestrictionUnit_comp_map k
+        (show longArc ∩ shortArc ⊆ longArc from inter_subset_left) F))
+  have hr : b ≫ endsRight k t = G.map U :=
+    (G.map_comp _ _).symm.trans (congrArg G.map
+      (subspaceRestrictionUnit_comp_map k
+        (show longArc ∩ shortArc ⊆ shortArc from inter_subset_right) F))
+  .mk (biprod.lift a b) (biprod.desc (endsLeft k t) (-endsRight k t))
+    ((biprod.lift_desc (f := a) (g := b) (h := endsLeft k t) (i := -endsRight k t)).trans
+      ((congrArg (fun f => a ≫ endsLeft k t + f) (Preadditive.comp_neg b (endsRight k t))).trans
+        ((congrArg (fun f => f + -(b ≫ endsRight k t)) (hl.trans hr.symm)).trans (add_neg_cancel _))))
 
 set_option backward.isDefEq.respectTransparency false in
 private def diagramCoverIso (t : ℝ) :
     (coverSequence k).map (sectionFunctor k t) ≅ diagramCover k t := by
   let G := sectionFunctor k t
+  letI : G.Additive := sectionFunctor_additive k t
   have : PreservesFiniteProducts G := Functor.preservesFiniteProductsOfAdditive G
   have : PreservesBinaryBiproducts G := preservesBinaryBiproducts_of_preservesBinaryProducts G
   let B := G.mapBiprod ((subspaceRestriction k longArc).obj F)
@@ -612,6 +627,8 @@ private lemma diagramCover_leftExact (t : ℝ) :
     (diagramCover k t).Exact ∧ Mono (diagramCover k t).f := by
   let S := coverSequence k
   let G := sectionFunctor k t
+  have : G.Additive := sectionFunctor_additive k t
+  have : PreservesFiniteLimits G := sectionFunctor_leftExact k t
   have h := coverSequence_shortExact k
   have : Mono S.f := h.mono_f
   apply (ShortComplex.exact_and_mono_f_iff_of_iso (diagramCoverIso k t)).mp
@@ -742,9 +759,9 @@ private lemma isLE_push_piece (t : ℝ) (A : Set X) (hA : IsClosed A)
     ((pushforwardPlus k (f[t])).obj ((Plus.singleFunctor _ 0).obj
       ((subspaceRestriction k A).obj F))).IsLE 0 := by
   let i := subspaceInclusion A
-  let Gi := TopCat.Sheaf.pushforward (ModuleCat k) i
-  let Gf := TopCat.Sheaf.pushforward (ModuleCat k) (i ≫ f[t])
-  let C := (TopCat.Sheaf.pullback (ModuleCat k) i).obj F
+  let Gi := TopologicalSheaf.pushforward (ModuleCat k) i
+  let Gf := TopologicalSheaf.pushforward (ModuleCat k) (i ≫ f[t])
+  let C := (TopologicalSheaf.pullback (ModuleCat k) i).obj F
   have : PreservesFiniteColimits Gi :=
     preservesFiniteColimits_pushforward_of_isClosedEmbedding k hA.isClosedEmbedding_subtypeVal
   have : PreservesFiniteColimits Gf := preservesFiniteColimits_pushforward_of_isClosedEmbedding k hf
@@ -758,14 +775,14 @@ private lemma isLE_directImage (t : ℝ) : (directImage k t).obj.IsLE 0 := by
   let R := pushforwardPlus k (f[t])
   let T := R.mapTriangle.obj (singleTrianglePlus (coverSequence_shortExact k))
   have hT := R.map_distinguished _ (singleTrianglePlus_distinguished (coverSequence_shortExact k))
-  let H (n : ℤ) := Plus.homologyFunctor (realLine.Sheaf (ModuleCat k)) n
+  let H (n : ℤ) := Plus.homologyFunctor (TopologicalSheaf (ModuleCat k) realLine) n
   have ha := isLE_push_piece k t longArc isClosed_longArc (isClosedEmbedding_arc t).1
   have hb := isLE_push_piece k t shortArc isClosed_shortArc (isClosedEmbedding_arc t).2
   have hc := isLE_push_piece k t (longArc ∩ shortArc) (isClosed_longArc.inter isClosed_shortArc)
     (isClosedEmbedding_ends t)
   have : T.obj₃.IsLE 0 := hc
   have hz₂ (n : ℤ) (hn : 0 < n) : IsZero ((H n).obj T.obj₂) := by
-    let J := Plus.singleFunctor (TopCat.Sheaf (ModuleCat k) X) 0 ⋙ R ⋙ H n
+    let J := Plus.singleFunctor (TopologicalSheaf (ModuleCat k) X) 0 ⋙ R ⋙ H n
     have : PreservesFiniteProducts J := Functor.preservesFiniteProductsOfAdditive J
     have : PreservesBinaryBiproducts J := preservesBinaryBiproducts_of_preservesBinaryProducts J
     have h₁ : IsZero (J.obj ((subspaceRestriction k longArc).obj F)) :=
@@ -798,6 +815,9 @@ private lemma isLE_directImage (t : ℝ) : (directImage k t).obj.IsLE 0 := by
 
 private lemma isGE_directImage (t : ℝ) : (directImage k t).obj.IsGE 0 := by
   let e := boundedDirectImageRealizationHeightIso k K (height t)
+  let C := TopologicalSheaf.ofMathlib (constSh k X N)
+  have : (constantCoefficients k X).IsGE 0 :=
+    inferInstanceAs (((Plus.singleFunctor (TopologicalSheaf (ModuleCat k) X) 0).obj C).IsGE 0)
   have := isGE_rightDerivedFunctorPlus_obj (push[t]) (constantCoefficients k X) 0
   exact (Plus.isGE_ι_obj_iff _ 0).2 (Plus.TStructure.t.isGE_of_iso e.symm 0)
 
@@ -1107,7 +1127,9 @@ private theorem indicator_locallyConstant : IsLocallyConstant indicator := by
     filter_upwards [(isOpen_lt hcont continuous_const).mem_nhds hh] with q hq
     exact (ite_eq_right (not_lt_of_ge hq.le)).trans (ite_eq_right (not_lt_of_ge hh.le)).symm
   · have hh : (1 / 8 : ℝ) < edgeCoordinate p := by linarith
-    filter_upwards [(isOpen_lt continuous_const hcont).mem_nhds hh] with q hq
+    have ho : IsOpen {q | (1 / 8 : ℝ) < edgeCoordinate q} :=
+      isOpen_lt continuous_const hcont
+    filter_upwards [ho.mem_nhds hh] with q hq
     exact (ite_eq_left hq).trans (ite_eq_left hh).symm
 
 private def outerFunctional : (H 0).obj outer.sw ⟶ R :=
