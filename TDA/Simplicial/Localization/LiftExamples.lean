@@ -23,8 +23,9 @@ weight `2`, every other edge weight `1`, and depth `2`; every perimeter has leng
   (`fan_standalone`).
 * `lift_cost` gives `4` on the boundary of the first old triangle (`fan_lift_cost`) and `0` on
   the empty complex on `Fin 0` (`empty_lift_cost`).
-* On the empty complex on `Fin 1` the label `0` is unused: `oldVertex unusedPlan 0` is not a
-  vertex of the subdivision and the incidence sum of every lifted chain at it is `0`
+* On the down-closure of the edge `{1, 2}` on `Fin 3` the label `0` is unused:
+  `oldVertex unusedPlan 0` is not a vertex of the subdivision, lies in none of its edges (the
+  segment of `{1, 2}` is one), and the incidence sum of every lifted chain at it is `0`
   (`unused_vertex`).
 -/
 
@@ -494,29 +495,38 @@ theorem empty_lift_cost (z : Cycle1 emptyPlan.base) :
   have := e.2.1
   simp [emptyPlan, emptyComplex, FiniteComplex.mem_toPre] at this
 
-/-- The empty complex on `Fin 1`. -/
-def unusedComplex : FiniteComplex 1 where
-  faces := ∅
-  nonempty := by simp
-  downClosed := by simp
+/-- The down-closure of the edge `{1, 2}` on `Fin 3`; the label `0` is unused. -/
+def unusedComplex : FiniteComplex 3 where
+  faces := {{1}, {2}, {1, 2}}
+  nonempty := by decide
+  downClosed := by decide
 
-/-- Unit weights and depth `1` on the empty complex on `Fin 1`. -/
-def unusedPlan : Plan 1 where
+/-- Unit weights and depth `1` on `unusedComplex`. -/
+def unusedPlan : Plan 3 where
   base := unusedComplex
-  dim := by simp [unusedComplex]
+  dim := by decide
   weight _ := 1
   positive _ := Nat.one_pos
   depth := 1
   depth_pos := Nat.one_pos
 
-/-- The unused label `0` gives no vertex of the subdivision, and the incidence sum of every lifted
-chain at `oldVertex unusedPlan 0` is `0`. -/
+/-- The edge `{1, 2}`. -/
+def e12 : EdgeOf unusedPlan.base := ⟨{1, 2}, by decide, by decide⟩
+
+/-- The unused label `0` gives no vertex of the subdivision and lies in none of its edges, and
+the incidence sum of every lifted chain at `oldVertex unusedPlan 0` is `0`. The subdivision has
+an edge: the segment of `{1, 2}`. -/
 theorem unused_vertex (c : Chain1 unusedPlan.base) :
     {oldVertex unusedPlan 0} ∉ (mesh unusedPlan).faces ∧
+      (∀ e : EdgeOf (mesh unusedPlan), oldVertex unusedPlan 0 ∉ e.1) ∧
       ∑ e : EdgeOf (mesh unusedPlan),
         (if oldVertex unusedPlan 0 ∈ e.1 then liftChain unusedPlan c e else 0) = 0 := by
-  have ha : ({0} : Finset (Fin 1)) ∉ unusedPlan.base.faces := by
-    simp [unusedPlan, unusedComplex]
-  exact ⟨by rw [singleton_oldVertex_mem_iff]; exact ha, sum_liftChain_unused c ha⟩
+  have ha : ({0} : Finset (Fin 3)) ∉ unusedPlan.base.faces := by decide
+  exact ⟨by rw [singleton_oldVertex_mem_iff]; exact ha, oldVertex_not_mem_edge ha,
+    sum_liftChain_unused c ha⟩
+
+/- The subdivision of `unusedComplex` has an edge, the segment of `{1, 2}`. -/
+example : Nonempty (EdgeOf (mesh unusedPlan)) :=
+  ⟨segment unusedPlan e12 ⟨0, unusedPlan.positive e12⟩⟩
 
 end TDA.Simplicial.InternalLiftFixtures

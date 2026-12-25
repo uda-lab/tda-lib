@@ -1659,9 +1659,11 @@ filling by cap `0` gets `1` on the last-ring edge `0` and the spokes `0` and `1`
 (`fan_cap_values`) and has three nonzero boundary edges (`fan_cap_cost`). The segment of
 `{5, 6}` lies in no triangle and gets `0` from every fine filling (`fan_standalone`).
 `lift_cost` gives `4` on the boundary of `{0, 1, 2}` (`fan_lift_cost`) and `0` on the empty
-complex on `Fin 0` (`empty_lift_cost`). On the empty complex on `Fin 1`, `{oldVertex unusedPlan 0}`
-is not a face of the subdivision and the incidence sum of every lifted chain at
-`oldVertex unusedPlan 0` is `0` (`unused_vertex`).
+complex on `Fin 0` (`empty_lift_cost`). On the down-closure of the edge `{1, 2}` on `Fin 3`, with
+unit weight and depth `1`, the label `0` is unused: `{oldVertex unusedPlan 0}` is not a face of
+the subdivision, `oldVertex unusedPlan 0` lies in no edge of the subdivision (which has the
+segment of `{1, 2}` as an edge), and the incidence sum of every lifted chain at it is `0`
+(`unused_vertex`).
 
 ### Finite graph complexes and edge-weight filtrations
 
