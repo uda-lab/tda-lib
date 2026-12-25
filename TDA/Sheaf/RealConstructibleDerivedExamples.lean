@@ -33,7 +33,7 @@ open CategoryTheory Limits DerivedCategory TDA.Persistence TDA.Sheaf.Alternating
 
 section OneBreakpoint
 
-variable [HasDerivedCategory (TopCat.Sheaf (ModuleCat.{0} ℚ) realLine)]
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} ℚ) realLine)]
 
 /-- **A constructible sheaf placed in degree `1`.** The field at `0` placed in degree `1` has
 the barcode `{[1, 1]}` in degree `1` and the empty barcode in every other degree. -/
@@ -54,7 +54,7 @@ def twoDegreeBarcode (x : ℤ) : Multiset (FiniteInterval 3) :=
 
 /-- The field on `(-∞, 0]` in degree `0` plus the field at `0` in degree `1`:
 `⨁_{x ∈ [0, 1]} (barcodeSheaf (twoDegreeBarcode x))[-x]`. -/
-noncomputable def twoDegree : DerivedCategory (TopCat.Sheaf (ModuleCat.{0} ℚ) realLine) :=
+noncomputable def twoDegree : DerivedCategory (TopologicalSheaf (ModuleCat.{0} ℚ) realLine) :=
   ⨁ fun x : Finset.Icc (0 : ℤ) 1 =>
     (singleFunctor _ x).obj (barcodeSheaf ℚ p₁_strictMono (twoDegreeBarcode x))
 
@@ -90,7 +90,7 @@ noncomputable section
 open Opposite TopologicalSpace
 open scoped ZeroObject
 
-private abbrev Sh := TopCat.Sheaf (ModuleCat.{0} ℚ) realLine
+private abbrev Sh := TopologicalSheaf (ModuleCat.{0} ℚ) realLine
 private abbrev D := Diagram ℚ (orient 2)
 private abbrev bar (J : FiniteInterval 5) : D := interval (orient 2) J
 private abbrev vtx₂ (v : Fin 5) := vtx (orient 2) v
@@ -295,14 +295,14 @@ private def diagramCokernel :
     rw [← hm, ← Category.assoc, ht]
     exact (Category.id_comp _).symm
 
-private abbrev extend : D ⥤ Sh := extension ℚ gridMono
+private abbrev extend : D ⥤ Sh := TopologicalSheaf.asTarget (extension ℚ gridMono)
 private abbrev intervalSheaf (J : FiniteInterval 5) := extend.obj (bar J)
 
 private theorem intervalSheaf_not_isZero (J : FiniteInterval 5) (v : Fin 5)
     (hJ : J.alive v) : ¬ IsZero (intervalSheaf J) := by
   intro hz
   have hstar : IsZero ((intervalSheaf J).presheaf.obj (op (star grid v))) :=
-    Functor.map_isZero (TopCat.Sheaf.forget (ModuleCat ℚ) realLine ⋙
+    Functor.map_isZero (TopologicalSheaf.forget (ModuleCat ℚ) realLine ⋙
       (evaluation (Opens realLine)ᵒᵖ (ModuleCat ℚ)).obj (op (star grid v))) hz
   have hfiber : IsZero ((bar J).obj (vtx₂ v)) :=
     IsZero.of_iso hstar (extensionStarIso ℚ gridMono (bar J) v).symm
@@ -339,7 +339,7 @@ private def cochainMap (i j : ℤ) : cochainTerm i ⟶ cochainTerm j :=
 `[2, 5) → [1, 4)` (strata indices), with identity on strata `2, 3` and zero elsewhere.
 The derived splitting is tested on this presentation with a nonzero differential. -/
 noncomputable def nonSplitPresentation :
-    CochainComplex (TopCat.Sheaf (ModuleCat.{0} ℚ) realLine) ℤ where
+    CochainComplex (TopologicalSheaf (ModuleCat.{0} ℚ) realLine) ℤ where
   X := cochainTerm
   d := cochainMap
   shape i j h := by
@@ -416,10 +416,14 @@ private theorem boundedConstructible : HasConstructibleCohomology ℚ grid K := 
 private theorem gradedBarcode_of_cohomology {i : ℤ} {J : FiniteInterval 5}
     (e : (homologyFunctor Sh i).obj K ≅ intervalSheaf J) :
     gradedBarcode ℚ gridMono K boundedConstructible i = {J} := by
-  let := finiteDimensional_sections ℚ gridMono (boundedConstructible i)
-  change barcode ((sections ℚ grid).obj ((homologyFunctor Sh i).obj K)) = {J}
-  exact (barcode_eq_of_iso' ((sections ℚ grid).mapIso e)).trans
-    (barcode_sections_extension_interval ℚ gridMono J)
+  let Γ := TopologicalSheaf.asSource (sections ℚ grid)
+  let M := Γ.obj ((homologyFunctor Sh i).obj K)
+  let N := Γ.obj (intervalSheaf J)
+  have : ∀ v, FiniteDimensional ℚ (M.obj v) :=
+    finiteDimensional_sections ℚ gridMono (boundedConstructible i)
+  have : ∀ v, FiniteDimensional ℚ (N.obj v) :=
+    finiteDimensional_sections_extension ℚ gridMono (bar J)
+  exact (barcode_eq_of_iso' (Γ.mapIso e)).trans (barcode_sections_extension_interval ℚ gridMono J)
 
 /-- The graded barcodes of the non-split presentation are `{[4, 5)}` in degree `0`,
 `{[1, 2)}` in degree `1`, and empty in every other degree. The first two are its nonzero
