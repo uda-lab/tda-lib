@@ -10,8 +10,13 @@ import subprocess
 import sys
 import tempfile
 import time
+import tomllib
 
 source = Path(sys.argv[1])
+frontier_config = (source / 'frontier/lakefile.toml').read_bytes()
+frontier_manifest = json.loads((source / 'frontier/lake-manifest.json').read_bytes())
+assert tomllib.loads(frontier_config.decode()).get('packagesDir', '.lake/packages') == '.lake/packages'
+assert frontier_manifest['packagesDir'] == '.lake/packages'
 with tempfile.TemporaryDirectory(prefix='lean-resources-') as temporary:
     base = Path(temporary)
     def workspace(name):
@@ -21,7 +26,24 @@ with tempfile.TemporaryDirectory(prefix='lean-resources-') as temporary:
             (root / 'scripts/lib' / filename).write_bytes((source / 'scripts/lib' / filename).read_bytes())
         return root
     a, b = workspace('a space'), workspace('b')
-    def run(root, code, cache_dir=None, **kwargs):
+    test_bin = base / 'bin'
+    test_bin.mkdir()
+    flock = test_bin / 'flock'
+    flock.write_text(
+        f'#!{sys.executable}\n'
+        'import fcntl, os, sys\n'
+        '*options, descriptor = sys.argv[1:]\n'
+        'mode = fcntl.LOCK_SH if options == ["-s"] else fcntl.LOCK_EX\n'
+        'descriptor = int(descriptor)\n'
+        'try:\n'
+        '    fcntl.flock(descriptor, mode | fcntl.LOCK_NB)\n'
+        'except BlockingIOError:\n'
+        '    open(os.environ["TEST_LOCK_CONTENDED"], "a").close()\n'
+        '    fcntl.flock(descriptor, mode)\n'
+    )
+    flock.chmod(0o755)
+
+    def run(root, code, cache_dir=None, contention=None, **kwargs):
         env = dict(os.environ, ROOT=str(root))
         env.pop('LEAN_RESOURCE_LOCK_FDS', None)
         env.pop('LAKE_CACHE_DIR', None)
@@ -29,6 +51,9 @@ with tempfile.TemporaryDirectory(prefix='lean-resources-') as temporary:
         env.pop('LAKE_RESTORE_ARTIFACTS', None)
         if cache_dir is not None:
             env['LAKE_CACHE_DIR'] = str(cache_dir)
+        if contention is not None:
+            env['PATH'] = f"{test_bin}{os.pathsep}{env['PATH']}"
+            env['TEST_LOCK_CONTENDED'] = str(contention)
         return subprocess.Popen(['bash', '-c', '. "$ROOT/scripts/lib/build-lock.sh"; ' + code], env=env, **kwargs)
     def wait_file(path, process):
         end = time.monotonic() + 5
@@ -37,16 +62,16 @@ with tempfile.TemporaryDirectory(prefix='lean-resources-') as temporary:
             assert time.monotonic() < end, 'holder did not become ready'
             time.sleep(.01)
     def pair(shared, cache_dir=None):
-        ready, done, release = [base / name for name in ('ready', 'done', 'release')]
-        for p in (ready, done, release):
+        ready, done, release, contended = [base / name for name in ('ready', 'done', 'release', 'contended')]
+        for p in (ready, done, release, contended):
             p.unlink(missing_ok=True)
         first = run(a, f'touch "{ready}"; while [ ! -e "{release}" ]; do sleep .02; done', cache_dir)
         second = None
         try:
             wait_file(ready, first)
-            second = run(b, f'touch "{done}"', cache_dir)
+            second = run(b, f'touch "{done}"', cache_dir, contention=contended)
             if shared:
-                time.sleep(.2)
+                wait_file(contended, second)
                 assert not done.exists(), 'shared resource overlapped'
             else:
                 assert second.wait(timeout=5) == 0
@@ -59,11 +84,62 @@ with tempfile.TemporaryDirectory(prefix='lean-resources-') as temporary:
     pair(False)
     # A Lake artifact cache shared by separate worktrees is an exclusive resource too.
     pair(True, base / 'shared-artifact-cache')
+    # A nested Frontier package can share outputs even when the TDA roots are disjoint.
+    frontier_build = base / 'frontier-build'
+    frontier_build.mkdir()
+    for root in (a, b):
+        frontier = root / 'frontier'
+        (frontier / '.lake').mkdir(parents=True)
+        (frontier / 'lakefile.toml').write_bytes(frontier_config)
+        (frontier / '.lake/build').symlink_to(frontier_build, target_is_directory=True)
+    pair(True)
+    for root in (a, b):
+        (root / 'frontier/.lake/build').unlink()
+    frontier_packages = base / 'frontier-packages'
+    frontier_packages.mkdir()
+    for root in (a, b):
+        project = root / 'frontier'
+        (project / 'lake-manifest.json').write_text(json.dumps({'packagesDir': 'custom-packages'}))
+        (project / 'custom-packages').symlink_to(frontier_packages, target_is_directory=True)
+    pair(True)
+    for root in (a, b):
+        project = root / 'frontier'
+        (project / 'custom-packages').unlink()
+        (project / 'lake-manifest.json').unlink()
+        assert not (project / '.lake/packages').exists()
+    pair(False)
+    shared_config = base / 'shared-config'
+    shared_config.mkdir()
+    for project_a, project_b in ((a, b), (a / 'frontier', b / 'frontier')):
+        for project in (project_a, project_b):
+            (project / '.lake').mkdir(exist_ok=True)
+            (project / '.lake/config').symlink_to(shared_config, target_is_directory=True)
+        pair(True)
+        for project in (project_a, project_b):
+            (project / '.lake/config').unlink()
+        pair(False)
+    # Lock discovery and the wrapper use the same nested project config policy.
+    nested = a / 'frontier'
+    (nested / 'lakefile.toml').unlink()
+    (nested / 'lakefile.lean').touch()
+    helper = [sys.executable, str(a / 'scripts/lib/build-resources.py')]
+    for args in ([str(a)], ['--check-project', str(a), str(nested)]):
+        rejected = subprocess.run(helper + args, capture_output=True, text=True)
+        assert rejected.returncode != 0 and 'require lakefile.toml' in rejected.stderr
+    (nested / 'lakefile.lean').unlink()
+    (nested / 'lakefile.toml').touch()
+    subprocess.run(helper + ['--check-project', str(a), str(nested)], check=True)
+    manifest = nested / 'lake-manifest.json'
+    for contents in ('{', '{"packages": [null]}', '{"packages": [{"type": "other"}]}'):
+        manifest.write_text(contents)
+        rejected = subprocess.run(helper + [str(a)], capture_output=True, text=True)
+        assert rejected.returncode != 0 and str(manifest) in rejected.stderr
+    manifest.unlink()
     # Shared build target via two distinct .lake directories.
     shared = base / 'shared-build'
     shared.mkdir()
     for root in (a, b):
-        (root / '.lake').mkdir()
+        (root / '.lake').mkdir(exist_ok=True)
         (root / '.lake/build').symlink_to(shared, target_is_directory=True)
     pair(True)
     for root in (a, b):

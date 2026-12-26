@@ -1,6 +1,7 @@
 # Lake build output and fetched dependencies
 /.lake/
 /docbuild/.lake/
+/frontier/.lake/
 /build/
 
 # Lean compiled artefacts

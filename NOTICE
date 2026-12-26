@@ -2,3 +2,12 @@ Cayley’s Formula for Labeled Trees formalization package
 Copyright 2026 Advameg, Inc.
 
 This product includes software developed for ProofAtlas.
+
+Dependencies of the tda-frontier package
+
+cslib-frontier, f0eaf35eb76b91b54f5f62da8358e3f423a724d5 (v4.37.0), Apache-2.0
+https://github.com/cslib-community/cslib-frontier/blob/f0eaf35eb76b91b54f5f62da8358e3f423a724d5/LICENSE
+https://github.com/cslib-community/cslib-frontier/blob/f0eaf35eb76b91b54f5f62da8358e3f423a724d5/NOTICE
+
+cslib, 563b555c8d96cd552e9943adf7bf560801c12603, Apache-2.0
+https://github.com/leanprover/cslib/blob/563b555c8d96cd552e9943adf7bf560801c12603/LICENSE
