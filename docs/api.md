@@ -3279,7 +3279,8 @@ Import `TDA.Persistence.InterleavingComplexity.Corner`. A `Mask n` has two Boole
 square matrices `A` and `B` over `F = ZMod 2` with both `B * A = 1` and `A * B = 1`, while
 respecting the two masks. `dim a d b` is `(a + b) + 1 + d + (a + b) * (a + b)`, and executable
 `corner T` encodes a `OneTest a d b` at that size. `corner_iff T` proves
-`InverseOK (corner T) ↔ Feasible T`.
+`InverseOK (corner T) ↔ Feasible T`. `dim_pos a d b` gives positivity of every encoded
+dimension, including the zero outer-size and zero data-size cases.
 
 The fixtures in `TDA.Persistence.InterleavingComplexity.CornerExamples` check zero outer size,
 zero data with a required or free cell, a feasible 2×2 partial product, repeated product

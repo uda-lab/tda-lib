@@ -11045,6 +11045,7 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.InterleavingComplexity.atRadius_iff
 #print axioms TDA.Persistence.InterleavingComplexity.gap
 #print axioms TDA.Persistence.InterleavingComplexity.estimate_lt_three_iff
+#print axioms TDA.Persistence.InterleavingComplexity.dim_pos
 #print axioms TDA.Persistence.InterleavingComplexity.maskOf_none_iff
 #print axioms TDA.Persistence.InterleavingComplexity.maskOf_of_syntax
 #print axioms TDA.Persistence.InterleavingComplexity.maskOf_success_pos
