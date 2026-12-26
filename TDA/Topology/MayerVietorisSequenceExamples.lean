@@ -33,7 +33,7 @@ noncomputable section
 def lowerPath : TopCat.I ⟶ TopCat.of lowerRay :=
   TopCat.ofHom ⟨fun τ => ⟨1 / 4 + (TopCat.I.homeomorph τ : ℝ) / 2, by
       have := (TopCat.I.homeomorph τ).2.2
-      change _ < (1 : ℝ)
+      change 1 / 4 + (TopCat.I.homeomorph τ : ℝ) / 2 < 1
       linarith⟩,
     (continuous_const.add ((continuous_subtype_val.comp
       TopCat.I.homeomorph.continuous).div_const 2)).subtype_mk fun τ => by
@@ -48,7 +48,8 @@ def upperPath : TopCat.I ⟶ TopCat.of upperRay :=
       6 * (TopCat.I.homeomorph τ : ℝ) * (1 - (TopCat.I.homeomorph τ : ℝ)), by
       have h₀ := (TopCat.I.homeomorph τ).2.1
       have h₁ := (TopCat.I.homeomorph τ).2.2
-      change (0 : ℝ) < _
+      change (0 : ℝ) < 3 / 4 - (TopCat.I.homeomorph τ : ℝ) / 2 +
+        6 * (TopCat.I.homeomorph τ : ℝ) * (1 - (TopCat.I.homeomorph τ : ℝ))
       nlinarith⟩, by
     have hc : Continuous fun τ : TopCat.I => (TopCat.I.homeomorph τ : ℝ) :=
       continuous_subtype_val.comp TopCat.I.homeomorph.continuous

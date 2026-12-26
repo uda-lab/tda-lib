@@ -22,7 +22,7 @@ open SingularCochains (modelHomologyIso modelHomologyIso_naturality)
 
 variable {I : Type} [LinearOrder I] (J : Finset I)
   {X : TopCat.{0}} (A : I → Set X) {k : Type} [Ring k]
-  (F : X.Sheaf (ModuleCat.{0} k)) (hc : ∀ i ∈ J, IsClosed (A i))
+  (F : TopologicalSheaf (ModuleCat.{0} k) X) (hc : ∀ i ∈ J, IsClosed (A i))
   (f : X ⟶ realLine)
 
 /-- Ordinary sections of the closed resolution over the preimage of a real open. -/
@@ -36,8 +36,8 @@ def res {W U : Opens realLine} (i : W ≤ U) :
   ((openSectionsRestr k ((Opens.map f).monotone i)).mapHomologicalComplex _).app
     (C J A F hc)
 
-variable [HasDerivedCategory.{1} (X.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory.{1} (realLine.Sheaf (ModuleCat.{0} k))]
+variable [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) X)]
+  [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) realLine)]
   [HasDerivedCategory.{1} (ModuleCat.{0} k)]
 
 /-- On the preimage of the window each nonempty label set gives a piece whose
@@ -69,7 +69,7 @@ private def sectionsUnit (U : Opens realLine) (hU : adapted J A F f U) :
       intro n hn
       let T := Plus.singleFunctor _ 0 ⋙ G.rightDerivedFunctorPlus ⋙
         Plus.homologyFunctor (ModuleCat.{0} k) n
-      let : HasFiniteBiproducts (X.Sheaf (ModuleCat.{0} k)) := Abelian.hasFiniteBiproducts
+      let : HasFiniteBiproducts (TopologicalSheaf (ModuleCat.{0} k) X) := Abelian.hasFiniteBiproducts
       let := Fintype.ofFinite (Face (simplexOn J) r)
       have hz := isZero_biproduct_of_isZero (fun s => T.obj (family J A F r s))
         (fun s => hU s.1 s.2.1.1 s.2.1.2 n hn)

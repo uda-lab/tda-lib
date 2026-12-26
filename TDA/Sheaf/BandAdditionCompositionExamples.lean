@@ -30,7 +30,7 @@ example : (cylinderCompPlus ℚ (a := 0) (b := 2) (by norm_num) (by norm_num)).h
     totalRestr ℚ 0 2 = toChain ℚ 0 2 :=
   cylinderCompPlus_hom_totalRestr ℚ (by norm_num) (by norm_num)
 
-private def scalarComplex : DerivedCategory.Plus (realLine.Sheaf (ModuleCat.{0} ℚ)) :=
+private def scalarComplex : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} ℚ) realLine) :=
   (DerivedCategory.Plus.singleFunctor _ 0).obj (locallyConstantScalarSheaf ℚ realLine)
 
 example :=

@@ -105,35 +105,35 @@ private theorem radiusInf_congr {W V : ℝ≥0 → Type*}
   simp only [h]
 
 variable (k : Type) [Field k]
-  [HasDerivedCategory (realLine.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory ((TopCat.of (ℝ × ℝ)).Sheaf (ModuleCat.{0} k))]
-  [∀ a : ℝ, HasDerivedCategory ((additionCylinder a).Sheaf (ModuleCat.{0} k))]
-  [∀ a b : ℝ, HasDerivedCategory ((AdditionChain.Space a b).Sheaf (ModuleCat.{0} k))]
-  [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat.{0} k))]
-  [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
-  [∀ l r : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc l r)).Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (ℝ × ℝ)))]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (additionCylinder a))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (AdditionChain.Space a b))]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (D a))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (Z a b))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
+  [∀ l r : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc l r)))]
 
 set_option quotPrecheck false in
-local notation "D⁺[" k "]" => DerivedCategory.Plus (realLine.Sheaf (ModuleCat.{0} k))
+local notation "D⁺[" k "]" => DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) realLine)
 
 set_option quotPrecheck false in
-local notation "Dᵇ[" k "]" => DerivedCategory.Bounded (realLine.Sheaf (ModuleCat.{0} k))
+local notation "Dᵇ[" k "]" => DerivedCategory.Bounded (TopologicalSheaf (ModuleCat.{0} k) realLine)
 
 section Plus
 
-omit [∀ a b : ℝ, HasDerivedCategory ((AdditionChain.Space a b).Sheaf (ModuleCat.{0} k))]
-  [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
-  [∀ l r : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc l r)).Sheaf (ModuleCat.{0} k))] in
+omit [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (AdditionChain.Space a b))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (Z a b))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
+  [∀ l r : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc l r)))] in
 /-- The bounded-below augmentation by scalar restriction to radius zero and the unit. -/
 def convolutionAug {r : ℝ} (hr : 0 ≤ r) : convolutionPlus k r ⟶ 𝟭 _ :=
   convolutionRestr k hr ≫ (convolutionZeroIso k).hom
 
-omit [∀ a b : ℝ, HasDerivedCategory ((AdditionChain.Space a b).Sheaf (ModuleCat.{0} k))]
-  [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
-  [∀ l r : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc l r)).Sheaf (ModuleCat.{0} k))] in
+omit [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (AdditionChain.Space a b))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (Z a b))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
+  [∀ l r : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc l r)))] in
 /-- The comparison identifies the augmentation maps on bounded-below complexes. -/
 theorem bandIsoConvolutionPlus_aug {r : ℝ} (hr : 0 ≤ r) :
     (bandIsoConvolutionPlus k r).hom ≫ convolutionAug k hr = aug k hr :=
@@ -179,14 +179,14 @@ end Plus
 
 section Bounded
 
-omit [∀ a b : ℝ, HasDerivedCategory ((AdditionChain.Space a b).Sheaf (ModuleCat.{0} k))]
-  [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat.{0} k))] in
+omit [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (AdditionChain.Space a b))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (Z a b))] in
 /-- The augmentation on bounded complexes, by scalar restriction to radius zero and the unit. -/
 def convolutionAugBounded {r : ℝ} (hr : 0 ≤ r) : convolutionBounded k r ⟶ 𝟭 _ :=
   convolutionRestrBounded k hr ≫ (convolutionZeroIsoBounded k).hom
 
-omit [∀ a b : ℝ, HasDerivedCategory ((AdditionChain.Space a b).Sheaf (ModuleCat.{0} k))]
-  [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat.{0} k))] in
+omit [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (AdditionChain.Space a b))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (Z a b))] in
 /-- The comparison identifies the augmentation maps on bounded complexes. -/
 theorem bandIsoConvolutionBounded_aug {r : ℝ} (hr : 0 ≤ r) :
     (bandIsoConvolutionBounded k r).hom ≫ convolutionAugBounded k hr = augB k hr :=

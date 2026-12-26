@@ -328,7 +328,7 @@ noncomputable abbrev scalarFamily (j : ScalarIndex M) : PModule.{u,0,u} k ℝ :=
   cutIntervalModule (k := k) j.1
 
 
-def scalarSupport (j : ScalarIndex M) : Set ℝ :=
+noncomputable def scalarSupport (j : ScalarIndex M) : Set ℝ :=
   support j.1.val.1 j.1.val.2
 
 omit [∀ t, FiniteDimensional k (M.obj t)] in

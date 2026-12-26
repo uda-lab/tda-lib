@@ -14,7 +14,7 @@ namespace TDA.Simplicial.Patch.RankExamples
 private theorem rank_eq_one_of_columns_eq {m n : Type*} [Fintype m] [Fintype n]
     [Nonempty n] (A : Matrix m n F) (u : m → F) (hu : u ≠ 0)
     (hcol : ∀ j, A.col j = u) : A.rank = 1 := by
-  rw [Matrix.rank_eq_finrank_span_cols]
+  rw [← Matrix.finrank_span_range_col A]
   have hrange : Set.range A.col = {u} := by
     ext x
     simp only [Set.mem_range, Set.mem_singleton_iff]

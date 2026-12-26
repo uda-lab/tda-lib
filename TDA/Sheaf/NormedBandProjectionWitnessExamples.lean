@@ -16,7 +16,7 @@ attribute [local instance] HasDerivedCategory.standard
 local notation "S" => BandConvolution.skyscraper ℚ
 local notation "Q" => pushforwardPlus ℚ (𝟙 (space ℝ))
 
-example (A B : Plus (realLine.Sheaf (ModuleCat.{0} ℚ)))
+example (A B : Plus (TopologicalSheaf (ModuleCat.{0} ℚ) realLine))
     (hd : BandConvolution.distance A B < ⊤) :
     ∃ r : ℝ≥0, Nonempty (Witness ℚ ℝ r.coe_nonneg ((Q).obj A) ((Q).obj B)) := by
   obtain ⟨r, _, ⟨w⟩⟩ := BandConvolution.distance_lt_iff.mp hd

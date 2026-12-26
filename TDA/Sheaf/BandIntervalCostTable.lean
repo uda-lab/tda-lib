@@ -23,16 +23,16 @@ open scoped ENNReal NNReal ZeroObject
 namespace TDA.Sheaf.BandConvolution
 
 variable (k : Type) [Field k]
-  [HasDerivedCategory (realLine.Sheaf (ModuleCat k))]
-  [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat k))]
-  [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat k) realLine)]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (D a))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (Z a b))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of (Set.Icc u v)))]
 
-local notation "Sh" => realLine.Sheaf (ModuleCat k)
+local notation "Sh" => TopologicalSheaf (ModuleCat k) realLine
 local notation "D⁺" => DerivedCategory.Plus Sh
 local notation "Single" => Plus.singleFunctor Sh
-local notation "ISh[" hp "," J "]" => Functor.obj (extension k hp) (interval _ J)
+local notation "ISh[" hp "," J "]" => Functor.obj (TopologicalSheaf.asTarget (extension k hp)) (interval _ J)
 private abbrev presheaves := (TopologicalSpace.Opens realLine)ᵒᵖ ⥤ ModuleCat.{0} k
 
 local notation "Psh" => presheaves k
@@ -86,25 +86,25 @@ private theorem eq_zero_of_map_comp_eq_zero {C E : Type*} [Category C] [Category
   rw [H₁.map_zero]
   exact (cancel_mono g).mp (h.trans zero_comp.symm)
 
-omit [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat k))] in
+omit [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (Z a b))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of (Set.Icc u v)))] in
 private theorem aug_single_eq_zero_iff {r : ℝ} (hr : 0 ≤ r) (F : Sh) (d : ℤ) :
     (aug k hr).app ((Single d).obj F) = 0 ↔ (aug k hr).app ((Single 0).obj F) = 0 :=
   app_eq_zero_iff_of_shiftIso (aug k hr) (-d)
     (((Plus.singleFunctors Sh).shiftIso (-d) d 0 (by omega)).app F)
 
-omit [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat k))] in
+omit [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (Z a b))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of (Set.Icc u v)))] in
 private theorem aug_app_eq_zero_of_eq {r : ℝ} {hr : 0 ≤ r} {X Y : D⁺}
     (h : (aug k hr).app X = 0) (hXY : X = Y) : (aug k hr).app Y = 0 := by
   subst hXY
   exact h
 
-omit [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat k))] in
+omit [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (Z a b))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of (Set.Icc u v)))] in
 private theorem H0Aug_eq_zero_of_aug_eq_zero {r : ℝ} {hr : 0 ≤ r} {F : Sh}
     (h : (aug k hr).app ((Single 0).obj F) = 0) : H0Aug k hr F = 0 := by
   rw [H0Aug]
@@ -122,7 +122,7 @@ private theorem distance_zero_eq_of_witness_iff {F : D⁺} {t : ℝ≥0}
   exact le_antisymm (by simpa only [ENNReal.ofReal_coe_nnreal] using w.distance_le)
     (le_distance_iff.mpr fun r hw => ENNReal.coe_le_coe.mpr ((h r).1 hw))
 
-omit [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat k))] in
+omit [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (Z a b))] in
 private theorem aug_zero_single_of_outSet0_disjoint (hp : StrictMono p)
     (J : FiniteInterval (2 * m + 1)) {r : ℝ} (hr : 0 ≤ r)
     (hne : (outSet0 r (intervalSet p J)).Nonempty)
@@ -350,12 +350,12 @@ private def refineIntervalIso (hp : StrictMono p) (hq : StrictMono q)
   (sectionsExtensionIso k hq).app
     ⟨ISh[hp,J], (isConstructible_extension k hp
       (M := interval (orient m) J) fun _ => inferInstance).mono hpq⟩ ≪≫
-    (extension k hq).mapIso (sectionsExtensionIntervalIso k hp hq hpq J)
+    (TopologicalSheaf.asTarget (extension k hq)).mapIso (sectionsExtensionIntervalIso k hp hq hpq J)
 
-omit [HasDerivedCategory Sh] [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat k))]
-  [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat k))] in
+omit [HasDerivedCategory Sh] [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (D a))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (Z a b))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of (Set.Icc u v)))] in
 /-- Two interval sheaves with the same support are isomorphic across breakpoint families. -/
 theorem nonempty_iso_intervalSheaf_of_intervalSet_eq (hp : StrictMono p) (hq : StrictMono q)
     {J : FiniteInterval (2 * m + 1)} {K : FiniteInterval (2 * n + 1)}
@@ -372,7 +372,7 @@ theorem nonempty_iso_intervalSheaf_of_intervalSet_eq (hp : StrictMono p) (hq : S
     ((intervalSet_refineInterval hp hs hps J).trans
       (h.trans (intervalSet_refineInterval hq hs hqs K).symm))
   exact ⟨refineIntervalIso k hp hs hps J ≪≫
-    (extension k hs).mapIso (eqToIso (congrArg (interval (k := k) (orient B.card)) he)) ≪≫
+    (TopologicalSheaf.asTarget (extension k hs)).mapIso (eqToIso (congrArg (interval (k := k) (orient B.card)) he)) ≪≫
     (refineIntervalIso k hq hs hqs K).symm⟩
 
 private def intervalMove (a b c e x : ℝ) : ℝ :=
@@ -450,17 +450,17 @@ private theorem mem_star_orderIso (u : ℝ ≃o ℝ) (v : Fin (2 * m + 1)) (x : 
 private abbrev orderHomeoHom (u : ℝ ≃o ℝ) : realLine ⟶ realLine :=
   (TopCat.isoOfHomeo u.toHomeomorph).hom
 
-omit [HasDerivedCategory Sh] [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat k))]
-  [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
-  [∀ a b : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc a b)).Sheaf (ModuleCat k))] in
+omit [HasDerivedCategory Sh] [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (D a))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (Z a b))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat k) pt)]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of (Set.Icc a b)))] in
 private def pushforwardIntervalIso (u : ℝ ≃o ℝ) (hp : StrictMono p)
     (J : FiniteInterval (2 * m + 1)) :
-    (TopCat.Sheaf.pushforward (ModuleCat k) (orderHomeoHom u)).obj ISh[hp,J] ≅
+    (TopologicalSheaf.pushforward (ModuleCat k) (orderHomeoHom u)).obj ISh[hp,J] ≅
       ISh[u.strictMono.comp hp,J] := by
   let f := orderHomeoHom u
   let F := ISh[hp,J]
-  let G := (TopCat.Sheaf.pushforward (ModuleCat k) f).obj F
+  let G := (TopologicalSheaf.pushforward (ModuleCat k) f).obj F
   let q' := u ∘ p
   let hq' := u.strictMono.comp hp
   let pre := f.frameHom
@@ -490,16 +490,21 @@ private def pushforwardIntervalIso (u : ℝ ≃o ℝ) (hp : StrictMono p)
     ext x
     change x ∈ pre (star q' v) ↔ x ∈ star p v
     exact (hm _ _).trans (mem_star_orderIso u v x)
-  let secIso : (sections k q').obj G ≅ (sections k p).obj F :=
-    isoMk (fun v => F.presheaf.mapIso (eqToIso (congrArg Opposite.op (hstar v))))
-      (fun e => by
-        rw [sections_map_gen, sections_map_gen]
-        change F.presheaf.map (homOfLE (OrderHomClass.mono pre (star_le_star_of_arrow q' e))).op ≫
+  let component (v : Paths (Vertex (orient m))) :=
+    F.presheaf.mapIso (eqToIso (congrArg Opposite.op (hstar v)))
+  let secIso : (TopologicalSheaf.asSource (sections k q')).obj G ≅
+      (TopologicalSheaf.asSource (sections k p)).obj F :=
+    isoMk component (fun {i j} e => by
+      have hleft := sections_map_gen k q' G.toMathlib e
+      have hright := sections_map_gen k p F.toMathlib e
+      refine (congrArg (· ≫ (component (vtx _ j)).hom) hleft).trans ?_
+      refine Eq.trans ?_ (congrArg ((component (vtx _ i)).hom ≫ ·) hright.symm)
+      change F.presheaf.map (homOfLE (OrderHomClass.mono pre (star_le_star_of_arrow q' e))).op ≫
           F.presheaf.map _ = F.presheaf.map _ ≫
             F.presheaf.map (homOfLE (star_le_star_of_arrow p e)).op
-        exact (F.presheaf.map_comp _ _).symm.trans
-          ((congrArg F.presheaf.map (Subsingleton.elim _ _)).trans (F.presheaf.map_comp _ _)))
-  exact (sectionsExtensionIso k hq').app ⟨G, hG⟩ ≪≫ (extension k hq').mapIso
+      exact (F.presheaf.map_comp _ _).symm.trans
+        ((congrArg F.presheaf.map (Subsingleton.elim _ _)).trans (F.presheaf.map_comp _ _)))
+  exact (sectionsExtensionIso k hq').app ⟨G, hG⟩ ≪≫ (TopologicalSheaf.asTarget (extension k hq')).mapIso
     (secIso ≪≫ (extensionSectionsIso k hp).app _)
 
 private theorem intervalSet_orderIso (u : ℝ ≃o ℝ) (J : FiniteInterval (2 * m + 1)) :
@@ -530,8 +535,8 @@ private theorem nonempty_witness_of_orderIso (hp : StrictMono p) (hq : StrictMon
   obtain ⟨i⟩ := nonempty_iso_intervalSheaf_of_intervalSet_eq k (u.strictMono.comp hp) hq
     ((intervalSet_orderIso u J).trans h)
   let ex := rightDerivedFunctorPlusSingleIso
-    (TopCat.Sheaf.pushforward (ModuleCat k) (𝟙 realLine)) d ISh[hp,J]
-  let ey := rightDerivedFunctorPlusSingleIso (TopCat.Sheaf.pushforward (ModuleCat k) f)
+    (TopologicalSheaf.pushforward (ModuleCat k) (𝟙 realLine)) d ISh[hp,J]
+  let ey := rightDerivedFunctorPlusSingleIso (TopologicalSheaf.pushforward (ModuleCat k) f)
     d ISh[hp,J] ≪≫ (Single d).mapIso (pushforwardIntervalIso k u hp J ≪≫ i)
   exact ⟨(directImageWitness k hr (𝟙 realLine) f (fun x => by
       change dist x (u x) ≤ r
@@ -575,10 +580,10 @@ private def convGradedIso (hp : StrictMono p) (J : GradedInterval m)
   change (T k r).obj ((Single J.degree).obj ISh[hp,J.interval]) ≅ _
   exact convSingleIso k e J.degree
 
-omit [HasDerivedCategory Sh] [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat k))]
-  [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat k))] in
+omit [HasDerivedCategory Sh] [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (D a))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (Z a b))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of (Set.Icc u v)))] in
 private theorem hom_extension_eq_zero_of_stalk (hp : StrictMono p) (hq : StrictMono q)
     {J : FiniteInterval (2 * m + 1)} {K : FiniteInterval (2 * n + 1)}
     (f : ISh[hp,J] ⟶ ISh[hq,K])
@@ -607,10 +612,10 @@ private theorem hom_extension_eq_zero_of_stalk (hp : StrictMono p) (hq : StrictM
   rw [map_zero]
   rfl
 
-omit [HasDerivedCategory Sh] [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat k))]
-  [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat k))] in
+omit [HasDerivedCategory Sh] [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (D a))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (Z a b))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of (Set.Icc u v)))] in
 private theorem hom_extension_eq_zero_of_nonclosed (hp : StrictMono p) (hq : StrictMono q)
     {J : FiniteInterval (2 * m + 1)} {K : FiniteInterval (2 * n + 1)}
     (hj : IsClosed (intervalSet p J)) (hk : ¬ IsClosed (intervalSet q K))
@@ -624,19 +629,21 @@ private theorem hom_extension_eq_zero_of_nonclosed (hp : StrictMono p) (hq : Str
   have htop : f.hom.app (Opposite.op U) = 0 := hz.eq_of_tgt _ _
   apply hom_extension_eq_zero_of_stalk k hp hq f
   intro x hx _
-  have := isIso_germ_extension_interval k hp J (U := U) Set.ordConnected_univ
-    (by rw [hj.closure_eq]; exact Set.inter_subset_left) (TopologicalSpace.Opens.mem_top x) hx
-  change (st x).map f.hom = 0
   have hUx : x ∈ U := TopologicalSpace.Opens.mem_top x
+  have hgerm : IsIso (F.presheaf.germ U x hUx) :=
+    isIso_germ_extension_interval k hp J (U := U) Set.ordConnected_univ
+      (by rw [hj.closure_eq]; exact Set.inter_subset_left) hUx hx
+  have : Epi (F.presheaf.germ U x hUx) := @IsIso.epi_of_iso _ _ _ _ _ hgerm
+  change (st x).map f.hom = 0
   apply (cancel_epi (F.presheaf.germ U x hUx)).mp
   refine (TopCat.Presheaf.stalkFunctor_map_germ U x hUx f.hom).trans ?_
   rw [htop, zero_comp]
   exact (comp_zero (f := F.presheaf.germ U x hUx)).symm
 
-omit [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat k))]
-  [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat k))] in
+omit [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (D a))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (Z a b))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of (Set.Icc u v)))] in
 private theorem hom_eq_zero_of_interval_hom_eq_zero (hp : StrictMono p) (hq : StrictMono q)
     {J : FiniteInterval (2 * m + 1)} {K : FiniteInterval (2 * n + 1)} {d : ℤ} {X Y : D⁺}
     (e : X ≅ (Single d).obj ISh[hp,J]) (f : Y ≅ (Single d).obj ISh[hq,K])
@@ -756,7 +763,7 @@ theorem distance_interval_Icc_Icc (hp : StrictMono p) (hq : StrictMono q)
     exact ENNReal.ofReal_le_ofReal (max_le (abs_le.mpr ⟨by linarith, by linarith⟩)
       (abs_le.mpr ⟨by linarith, by linarith⟩))
 
-omit [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat k))] in
+omit [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (Z a b))] in
 private theorem closed_subset_of_nonzero_hom_T_Ioo_succ (hp : StrictMono p) (hq : StrictMono q)
     (J : FiniteInterval (2 * m + 1)) (K : FiniteInterval (2 * n + 1)) (d : ℤ)
     {a b r : ℝ} (hr : 0 ≤ r) (hab : a < b) (hJ : intervalSet p J = Set.Ioo a b)
@@ -1005,10 +1012,10 @@ private theorem IntervalEndpoints.mem_support_iff (E : IntervalEndpoints) (x : �
   cases E <;> simp [IntervalEndpoints.support, IntervalEndpoints.lower,
     IntervalEndpoints.upper, LowerCut.mem]
 
-omit [HasDerivedCategory Sh] [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat k))]
-  [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
-  [∀ a b : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc a b)).Sheaf (ModuleCat k))] in
+omit [HasDerivedCategory Sh] [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (D a))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (Z a b))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat k) pt)]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of (Set.Icc a b)))] in
 /-- On a window where the source is relatively closed, a zero source stalk at a target
 point or an excluded target boundary forces the morphism to vanish at a common point. -/
 private theorem stalk_hom_zero_of_window (hp : StrictMono p) (hq : StrictMono q)
@@ -1036,7 +1043,9 @@ private theorem stalk_hom_zero_of_window (hp : StrictMono p) (hq : StrictMono q)
       rw [hg]
       exact zero_comp
     · exact (isZero_sections_extension_interval_of_mem_closure k hq K hU hy hyK hnyK).eq_of_tgt _ _
-  have := isIso_germ_extension_interval k hp J hU hJ hx hxJ
+  have hgerm : IsIso (F.presheaf.germ U x hx) :=
+    isIso_germ_extension_interval k hp J hU hJ hx hxJ
+  have : Epi (F.presheaf.germ U x hx) := @IsIso.epi_of_iso _ _ _ _ _ hgerm
   change (st x).map f.hom = 0
   apply (cancel_epi (F.presheaf.germ U x hx)).mp
   refine (TopCat.Presheaf.stalkFunctor_map_germ U x hx f.hom).trans ?_
@@ -1078,10 +1087,10 @@ private theorem LowerCut.exists_left_obstruction (L M : LowerCut) {x : ℝ}
     exact ⟨a, b, lt_of_not_ge h, hy.le, fun _ hz _ => hz, Or.inr ⟨b, rfl, rfl, hy⟩⟩
   all_goals exact (h trivial).elim
 
-omit [HasDerivedCategory Sh] [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat k))]
-  [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
-  [∀ a b : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc a b)).Sheaf (ModuleCat k))] in
+omit [HasDerivedCategory Sh] [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (D a))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (Z a b))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat k) pt)]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of (Set.Icc a b)))] in
 private theorem hom_eq_zero_of_lowerCut (hp : StrictMono p) (hq : StrictMono q)
     {J : FiniteInterval (2 * m + 1)} {K : FiniteInterval (2 * n + 1)}
     (u : ℝ ≃ₜ ℝ) (hu : Monotone u ∨ Antitone u)
@@ -1133,10 +1142,10 @@ private theorem hom_eq_zero_of_lowerCut (hp : StrictMono p) (hq : StrictMono q)
     rw [hb, u.apply_symm_apply] at hz'
     exact lt_irrefl _ hz'
 
-omit [HasDerivedCategory Sh] [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat k))]
-  [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
-  [∀ a b : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc a b)).Sheaf (ModuleCat k))] in
+omit [HasDerivedCategory Sh] [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (D a))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (Z a b))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat k) pt)]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of (Set.Icc a b)))] in
 private theorem hom_eq_zero_of_cut_conflict (hp : StrictMono p) (hq : StrictMono q)
     {J : FiniteInterval (2 * m + 1)} {K : FiniteInterval (2 * n + 1)} (E F : IntervalEndpoints)
     (hJ : intervalSet p J = E.support) (hK : intervalSet q K = F.support)
@@ -1166,10 +1175,10 @@ The right cut uses the reflected endpoints. -/
 def IntervalEndpoints.homAllowed (E F : IntervalEndpoints) : Prop :=
   (E.support ∩ F.support).Nonempty ∧ E.lower.allows F.lower ∧ E.upper.allows F.upper
 
-omit [HasDerivedCategory Sh] [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat k))]
-  [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat k))] in
+omit [HasDerivedCategory Sh] [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (D a))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (Z a b))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of (Set.Icc u v)))] in
 /-- Every morphism between interval sheaves vanishes if the supports or cuts forbid it. -/
 theorem IntervalEndpoints.hom_eq_zero_of_not_homAllowed
     (hp : StrictMono p) (hq : StrictMono q)
@@ -1288,10 +1297,10 @@ private theorem IntervalEndpoints.allows_arrow (E F : IntervalEndpoints)
         ((E.mem_support_iff x).mp hmem) (fun _ hy => (F.mem_support_iff _).mp (hcell hy))
     exact ⟨(F.mem_support_iff x).mpr hx', y, hy, (E.mem_support_iff y).mpr hy'⟩
 
-omit [HasDerivedCategory Sh] [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat k))]
-  [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat k))] in
+omit [HasDerivedCategory Sh] [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (D a))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (Z a b))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of (Set.Icc u v)))] in
 /-- For allowed endpoint data, evaluation at any point of the overlap is a bijection
 onto the maps of the two rank-one stalks. Both interval diagrams are compared on
 the sorted union of the breakpoint sets. -/
@@ -1324,7 +1333,7 @@ theorem IntervalEndpoints.bijective_stalkMap_of_homAllowed
     (by
       intro u w hArrow hu hw
       exact E.allows_arrow F h.2.1 h.2.2 hs hJ' hK' hArrow hu hw)
-  let st := TopCat.Sheaf.forget (ModuleCat k) realLine ⋙
+  let st := TopologicalSheaf.forget (ModuleCat k) realLine ⋙
     TopCat.Presheaf.stalkFunctor (ModuleCat k) (X := realLine) x
   let e := (st.mapIso eJ).homCongr (st.mapIso eK)
   change Function.Bijective (fun f : ISh[hp,J] ⟶ ISh[hq,K] => st.map f)
@@ -1338,10 +1347,10 @@ theorem IntervalEndpoints.bijective_stalkMap_of_homAllowed
   rw [hc]
   exact heval.comp (eJ.homCongr eK).bijective
 
-omit [HasDerivedCategory Sh] [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat k))]
-  [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat k))] in
+omit [HasDerivedCategory Sh] [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (D a))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (Z a b))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of (Set.Icc u v)))] in
 /-- For allowed endpoint data, the space of sheaf morphisms has dimension one. -/
 theorem IntervalEndpoints.finrank_hom_of_homAllowed
     (hp : StrictMono p) (hq : StrictMono q)
@@ -1355,8 +1364,11 @@ theorem IntervalEndpoints.finrank_hom_of_homAllowed
   obtain ⟨x, hx⟩ := h.1
   let A := ISh[hp,J]
   let B := ISh[hq,K]
-  let st := TopCat.Presheaf.stalkFunctor (ModuleCat k) (X := realLine) x
-  let forget := TopCat.Sheaf.forget (ModuleCat k) realLine
+  let st := TopCat.Presheaf.stalkFunctor (ModuleCat.{0} k) (X := realLine) x
+  let forget := TopologicalSheaf.forget (ModuleCat.{0} k) realLine
+  have : forget.Faithful := TopologicalSheaf.faithful_forget (ModuleCat.{0} k) realLine
+  have : forget.Full := TopCat.Sheaf.forget_full (ModuleCat.{0} k) realLine
+  have : st.Additive := TopCat.instAdditivePresheafStalkFunctor (X := realLine) (C := ModuleCat.{0} k) x
   have hbij : Function.Bijective (fun g : A' ⟶ B' => st.map g) := by
     apply (Function.Bijective.of_comp_iff _ (g := fun g : A ⟶ B => forget.map g)
       ⟨forget.map_injective, forget.map_surjective⟩).mp
@@ -1445,7 +1457,7 @@ theorem IntervalEndpoints.support_nonempty (E : IntervalEndpoints) :
     | exact Set.nonempty_Iio
     | exact Set.univ_nonempty
 
-omit [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat k))] in
+omit [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (Z a b))] in
 /-- For a type that retains its degree, convolution realizes the convolved
 endpoints as a graded interval in the same degree. -/
 theorem exists_iso_convolved_endpoints (hp : StrictMono p)
@@ -1516,10 +1528,10 @@ private theorem distance_eq_sup_deletions_of_hom_eq_zero {X Y : D⁺}
   rintro r ⟨w⟩
   exact w.sup_deletions_le_of_hom_zero k (h r w.hom)
 
-omit [HasDerivedCategory Sh] [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat k))]
-  [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat k))] in
+omit [HasDerivedCategory Sh] [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (D a))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (Z a b))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of (Set.Icc u v)))] in
 private theorem hom_extension_eq_zero_Ico_Ioc (hp : StrictMono p) (hq : StrictMono q)
     {J : FiniteInterval (2 * m + 1)} {K : FiniteInterval (2 * n + 1)}
     {a b c e : ℝ} (hab : a < b) (hce : c < e)
@@ -1537,7 +1549,9 @@ private theorem hom_extension_eq_zero_Ico_Ioc (hp : StrictMono p) (hq : StrictMo
   have hcl : closure (intervalSet p J) ∩ (U : Set ℝ) ⊆ intervalSet p J := by
     rw [hJ, closure_Ico hab.ne]
     exact fun _ h => ⟨h.1.1, h.2.2⟩
-  have := isIso_germ_extension_interval k hp J Set.ordConnected_Ioo hcl hxU hx
+  have hgerm : IsIso (F.presheaf.germ U x hxU) :=
+    isIso_germ_extension_interval k hp J Set.ordConnected_Ioo hcl hxU hx
+  have : Epi (F.presheaf.germ U x hxU) := @IsIso.epi_of_iso _ _ _ _ _ hgerm
   have hzero := isZero_sections_extension_interval_of_mem_closure k hq K
     Set.ordConnected_Ioo hcU (by rw [hK, closure_Ioc hce.ne]; exact ⟨le_rfl, hce.le⟩)
     (by rw [hK]; exact fun h => lt_irrefl c h.1)
@@ -1567,7 +1581,7 @@ theorem distance_interval_Ico_Ioc (hp : StrictMono p) (hq : StrictMono q)
     (by simpa only [zero_add] using convGradedIso k hp ⟨J, d⟩ iso) (Iso.refl _)
     (hom_extension_eq_zero_Ico_Ioc k hl hq (by linarith) hce hL hK) f
 
-omit [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat k))] in
+omit [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (Z a b))] in
 private theorem isLE_T_interval_of_outSet1_eq_empty (hp : StrictMono p) (J : GradedInterval m)
     {r : ℝ} (hr : 0 ≤ r) (h : outSet1 r (intervalSet p J.interval) = ∅) :
     ((T k r).obj (J.obj k hp)).IsLE J.degree := by
@@ -1856,10 +1870,10 @@ private theorem LowerCut.sameType_of_chain {L M N : LowerCut}
     L.sameType M = true := by
   cases L <;> cases M <;> cases N <;> simp_all [LowerCut.sameType, LowerCut.allows]
 
-omit [HasDerivedCategory Sh] [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat k))]
-  [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat k))] in
+omit [HasDerivedCategory Sh] [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (D a))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (Z a b))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of (Set.Icc u v)))] in
 /-- A two-step morphism between interval sheaves of the same endpoint type vanishes
 if the intermediate sheaf has a different endpoint type. -/
 theorem IntervalEndpoints.hom_comp_eq_zero_of_different_type
@@ -1915,7 +1929,7 @@ private theorem LowerCut.coordinate_le_add_of_convolved_allows {L M : LowerCut} 
     LowerCut.allows, LowerCut.coordinate]
   linarith
 
-omit [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat k))] in
+omit [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (Z a b))] in
 /-- A nonzero radius-`r` morphism between same-type intervals in a common degree
 bounds each signed source coordinate by the corresponding target coordinate plus `r`.
 The source type must retain its degree under convolution. -/
@@ -2085,7 +2099,7 @@ theorem IntervalEndpoints.outer_overlap_of_score_le (E G : IntervalEndpoints) {r
   case univ.univ =>
     exact ⟨0, ⟨trivial, trivial⟩⟩
 
-omit [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat k))] in
+omit [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (Z a b))] in
 private theorem IntervalEndpoints.isIso_band_germ (hp : StrictMono p)
     (J : FiniteInterval (2 * m + 1)) (d : ℤ) (E : IntervalEndpoints)
     (hJ : intervalSet p J = E.support) (hE : E.hasDegreeOneOutput = false)
@@ -2098,7 +2112,7 @@ private theorem IntervalEndpoints.isIso_band_germ (hp : StrictMono p)
   let hs := strictMono_sortedBreakpoints (bandBreakpoints p r)
   let φ := (Plus.homologyFunctor Sh d).mapIso e ≪≫
     (singleFunctorCompHomologyFunctorIsoPlus Sh d).app ISh[hs,L]
-  let ev := TopCat.Sheaf.forget (ModuleCat k) realLine ⋙
+  let ev := TopologicalSheaf.forget (ModuleCat k) realLine ⋙
     (evaluation _ _).obj (Opposite.op U)
   let st := TopCat.Presheaf.stalkFunctor (ModuleCat k) (X := realLine) x
   have hG := isIso_germ_extension_interval k hs L hU
@@ -2107,7 +2121,7 @@ private theorem IntervalEndpoints.isIso_band_germ (hp : StrictMono p)
   have hn := TopCat.Presheaf.stalkFunctor_map_germ U x hxU φ.hom.hom
   let g := (((Plus.homologyFunctor Sh d).obj
     ((T k r).obj ((Single d).obj ISh[hp,J]))).presheaf.germ U x hxU)
-  let stSh := TopCat.Sheaf.forget (ModuleCat k) realLine ⋙ st
+  let stSh := TopologicalSheaf.forget (ModuleCat k) realLine ⋙ st
   have hc : IsIso (g ≫ stSh.map φ.hom) := by
     change IsIso (g ≫ st.map φ.hom.hom)
     erw [hn]
@@ -2116,7 +2130,7 @@ private theorem IntervalEndpoints.isIso_band_germ (hp : StrictMono p)
   have hst : IsIso (stSh.map φ.hom) := (stSh.mapIso φ).isIso_hom
   exact @IsIso.of_isIso_comp_right _ _ _ _ _ g (stSh.map φ.hom) hst hc
 
-omit [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat k))] in
+omit [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (Z a b))] in
 /-- A single order-connected open reads both convolution stalks at `x` and both
 original stalks at `y` when these points lie in the respective interval overlaps
 and their distance is bounded by the radius. All four germs are isomorphisms. -/
@@ -2573,7 +2587,7 @@ theorem normalized_deletionCost (E : IntervalEndpoints) {s : ℝ} (hs : 0 ≤ s)
     (E.normalized hs hE).deletionCost = E.deletionCost := by
   cases E <;> simp [normalized, convolved, deletionCost, sub_sub_sub_cancel_right]
 
-omit [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat k))] in
+omit [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (Z a b))] in
 /-- Convolution above the bounded-open threshold realizes the normalized support
 in the effective degree on the convolved breakpoint family. -/
 theorem exists_iso_normalized (hp : StrictMono p) (J : GradedInterval m)

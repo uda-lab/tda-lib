@@ -27,7 +27,7 @@ def ofIndexed (w : I → ℝ≥0) (x : I → Interior) : FiniteWeightedDiagram :
 @[simp] theorem ofIndexed_apply (w : I → ℝ≥0) (x : I → Interior) (q : Interior) :
     ofIndexed w x q = ∑ i, if x i = q then w i else 0 := by
   classical
-  simp [ofIndexed, Finsupp.finsetSum_apply, Finsupp.single_apply]
+  simp [ofIndexed, Finsupp.finsetSum_apply, Finsupp.single_apply, eq_comm]
 
 theorem ofIndexed_apply_real (w : I → ℝ≥0) (x : I → Interior) (q : Interior) :
     ((ofIndexed w x q : ℝ≥0) : ℝ) = ∑ i, if x i = q then (w i : ℝ) else 0 := by

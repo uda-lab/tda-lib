@@ -40,8 +40,9 @@ namespace TDA.Sheaf
 section fibres
 
 variable (k : Type) [Ring k] {X Y A : TopCat.{0}}
-  [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))] [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
 
 /-- **The derived unit of a closed map, detected on compact fibres.** Let `f : X ⟶ Y` be a
 closed map and `r : X ⟶ A` a map to a regular space. Suppose that every fibre `f ⁻¹' {y}` is the
@@ -51,7 +52,7 @@ theorem isIso_derivedUnit_of_compactFibres [RegularSpace A] {f : X ⟶ Y} (hf : 
     (r : X ⟶ A)
     (hfib : ∀ y : Y, ∃ (K : TopCat.{0}) (_ : CompactSpace K) (_ : T2Space K) (i : K ⟶ X),
       IsInducing (i ≫ r) ∧ Set.range i = f ⁻¹' {y} ∧
-        ∀ [HasDerivedCategory.{1} (K.Sheaf (ModuleCat.{0} k))],
+        ∀ [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) K)],
           IsIso (derivedUnit k (toPt K))) :
     IsIso (derivedUnit k f) := by
   rw [NatTrans.isIso_iff_isIso_app]
@@ -59,7 +60,7 @@ theorem isIso_derivedUnit_of_compactFibres [RegularSpace A] {f : X ⟶ Y} (hf : 
   rw [isIso_iff_forall_isIso_pullbackPlus_pt]
   intro y
   obtain ⟨K, _, _, i, hi, hrange, hK⟩ := hfib y
-  let instK : HasDerivedCategory.{1} (K.Sheaf (ModuleCat.{0} k)) := .standard _
+  let instK : HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) K) := .standard _
   have w : i ≫ f = toPt K ≫ ptOf y := TopCat.ext fun x => by
     have hx : i x ∈ f ⁻¹' {y} := hrange ▸ Set.mem_range_self x
     exact hx
@@ -75,15 +76,15 @@ end fibres
 
 section convex
 
-variable (k : Type) [Ring k] [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat.{0} k))]
+variable (k : Type) [Ring k] [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc u v)))]
 
-omit [(u v : ℝ) → HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))] in
+omit [(u v : ℝ) → HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc u v)))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)] in
 private theorem isIso_unit_comp {X Y Z : TopCat.{0}}
-    [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
-    [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} k))]
-    [HasDerivedCategory (Z.Sheaf (ModuleCat.{0} k))]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y)]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Z)]
     (f : X ⟶ Y) (g : Y ⟶ Z) [IsIso (derivedUnit k f)] [IsIso (derivedUnit k g)] :
     IsIso (derivedUnit k (f ≫ g)) := by
   rw [NatTrans.isIso_iff_isIso_app]
@@ -105,7 +106,7 @@ private theorem isIso_of_bijective {X Y : TopCat.{0}} [CompactSpace X] [T2Space 
 isomorphism: `RΓ(K; -)` of a constant complex is that complex. -/
 theorem isIso_derivedUnit_toPt_of_isCompact_convex {E : Type} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [FiniteDimensional ℝ E] {K : Set E} (hc : IsCompact K) (hv : Convex ℝ K)
-    (hne : K.Nonempty) [HasDerivedCategory.{1} ((TopCat.of K).Sheaf (ModuleCat.{0} k))] :
+    (hne : K.Nonempty) [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of K))] :
     IsIso (derivedUnit k (toPt (TopCat.of K))) := by
   let V := Fin (Module.finrank ℝ E)
   let a : E ≃L[ℝ] (V → ℝ) := (Module.finBasis ℝ E).equivFun.toContinuousLinearEquiv
@@ -117,8 +118,8 @@ theorem isIso_derivedUnit_toPt_of_isCompact_convex {E : Type} [NormedAddCommGrou
   let S : Set PUnit.{1} := Prod.fst '' C
   have hcC : IsCompact C := hc.image hL
   have hvC : Convex ℝ C := hv.linear_image L
-  let instC : HasDerivedCategory.{1} ((TopCat.of C).Sheaf (ModuleCat.{0} k)) := .standard _
-  let instS : HasDerivedCategory.{1} ((TopCat.of S).Sheaf (ModuleCat.{0} k)) := .standard _
+  let instC : HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of C)) := .standard _
+  let instS : HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of S)) := .standard _
   let : CompactSpace K := isCompact_iff_compactSpace.mp hc
   let : CompactSpace S := isCompact_iff_compactSpace.mp (hcC.image continuous_fst)
   let i : TopCat.of K ⟶ TopCat.of C :=
@@ -137,6 +138,8 @@ theorem isIso_derivedUnit_toPt_of_isCompact_convex {E : Type} [NormedAddCommGrou
   have hfac : toPt (TopCat.of K) =
       i ≫ CompactConvexProjection.project C ≫ toPt (TopCat.of S) := rfl
   rw [hfac]
+  have := isIso_derivedUnit k i
+  have := isIso_derivedUnit k (toPt (TopCat.of S))
   have := isIso_unit_comp k (CompactConvexProjection.project C) (toPt (TopCat.of S))
   exact isIso_unit_comp k i (CompactConvexProjection.project C ≫ toPt (TopCat.of S))
 
@@ -234,15 +237,15 @@ end spaces
 section unit
 
 variable (k : Type) [Ring k] (E : Type) [NormedAddCommGroup E] [NormedSpace ℝ E]
-  [FiniteDimensional ℝ E] [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat.{0} k))]
+  [FiniteDimensional ℝ E] [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc u v)))]
 
 /-- **The derived unit of `pr₁₃` is an isomorphism.** On a finite-dimensional real normed space,
 for `0 ≤ a` and `0 ≤ b`, the derived unit `𝟭 ⟶ pr₁₃⁻¹ ⋙ R(pr₁₃)_*` on `D⁺(Sh (D E (a + b)))` is
 an isomorphism: `pr₁₃` is proper with nonempty compact convex fibres. -/
 theorem isIso_derivedUnit_pr₁₃ {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
-    [HasDerivedCategory ((Z E a b).Sheaf (ModuleCat.{0} k))]
-    [HasDerivedCategory ((D E (a + b)).Sheaf (ModuleCat.{0} k))] :
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (Z E a b))]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (D E (a + b)))] :
     IsIso (derivedUnit k (pr₁₃ E a b)) := by
   refine isIso_derivedUnit_of_compactFibres k (isProperMap_pr₁₃ E a b).isClosedMap
     (toProd₃ E a b) (fun v => ?_)

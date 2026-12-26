@@ -33,7 +33,7 @@ def segment : Path (0 : ℝ) 1 where
   target' := rfl
 
 /-- Two overlapping opens `(-∞, 2/3)` and `(1/3, ∞)`. -/
-def twoOpens : Bool → Set ℝ
+noncomputable def twoOpens : Bool → Set ℝ
   | false => Iio (2 / 3)
   | true => Ioi (1 / 3)
 

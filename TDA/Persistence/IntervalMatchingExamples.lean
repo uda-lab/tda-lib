@@ -116,11 +116,11 @@ noncomputable def closed_open_endpoint_fixture :
     (fun _ => Set.ordConnected_Icc) (fun _ => Set.ordConnected_Ioc)
     closedOpenUnitDatum
 
-def boolLeftSupport : Bool → Set ℝ
+noncomputable def boolLeftSupport : Bool → Set ℝ
   | false => Set.Icc 0 1
   | true => Set.Icc 2 (9 / 4)
 
-def boolRightSupport : Bool → Set ℝ
+noncomputable def boolRightSupport : Bool → Set ℝ
   | false => Set.Ioc 0 1
   | true => Set.Icc 4 (17 / 4)
 
@@ -189,7 +189,7 @@ noncomputable def two_sided_unmatched_fixture :
 def infiniteLeftSupport (n : ℕ) : Set ℝ :=
   Set.Icc (2 * (n : ℝ)) (2 * (n : ℝ) + 1)
 
-def infiniteRightSupport (n : ℕ) : Set ℝ :=
+noncomputable def infiniteRightSupport (n : ℕ) : Set ℝ :=
   Set.Icc (2 * (n : ℝ) + 1 / 4) (2 * (n : ℝ) + 5 / 4)
 
 theorem infiniteLeftSupport_ordConnected (n : ℕ) :

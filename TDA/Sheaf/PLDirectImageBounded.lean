@@ -22,8 +22,8 @@ variable (k : Type) [Ring k]
 
 /-- The derived direct image of a constant sheaf on an empty source is zero. -/
 theorem isZero_directImageConstant_of_isEmpty {X Y : TopCat.{0}} [IsEmpty X]
-    [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
-    [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} k))]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y)]
     (f : X ⟶ Y) :
     IsZero ((pushforwardPlus k f).obj (constantCoefficients k X)) := by
   have h : IsZero (constSh k X (pointCoefficients k)) :=
@@ -31,19 +31,19 @@ theorem isZero_directImageConstant_of_isEmpty {X Y : TopCat.{0}} [IsEmpty X]
   exact (pushforwardPlus k f).map_isZero ((Plus.singleFunctor _ 0).map_isZero h)
 
 /-- The direct image of the constant sheaf on a subspace, with value a sheaf on the point. -/
-abbrev closedPieceConstant {X : TopCat.{0}} (A : Set X) (N : pt.Sheaf (ModuleCat.{0} k)) :
-    X.Sheaf (ModuleCat.{0} k) :=
-  (TopCat.Sheaf.pushforward (ModuleCat.{0} k) (subspaceInclusion A)).obj (constSh k (TopCat.of A) N)
+abbrev closedPieceConstant {X : TopCat.{0}} (A : Set X) (N : TopologicalSheaf (ModuleCat.{0} k) pt) :
+    TopologicalSheaf (ModuleCat.{0} k) X :=
+  (TopologicalSheaf.pushforward (ModuleCat.{0} k) (subspaceInclusion A)).obj (constSh k (TopCat.of A) N)
 
-private def closedPieceConstantIso {X : TopCat.{0}} (A : Set X) (N : pt.Sheaf (ModuleCat.{0} k)) :
+private def closedPieceConstantIso {X : TopCat.{0}} (A : Set X) (N : TopologicalSheaf (ModuleCat.{0} k) pt) :
     (subspaceRestriction k A).obj (constSh k X N) ≅ closedPieceConstant k A N :=
-  (TopCat.Sheaf.pushforward (ModuleCat.{0} k) (subspaceInclusion A)).mapIso
+  (TopologicalSheaf.pushforward (ModuleCat.{0} k) (subspaceInclusion A)).mapIso
     (constShPullbackIso k (subspaceInclusion A) N)
 
 /-- The constant-sheaf sequence for a two-piece cover, with the difference of the restrictions
 as the second arrow. -/
-def closedCoverConstantSequence {X : TopCat.{0}} (A B : Set X) (N : pt.Sheaf (ModuleCat.{0} k)) :
-    ShortComplex (X.Sheaf (ModuleCat.{0} k)) :=
+def closedCoverConstantSequence {X : TopCat.{0}} (A B : Set X) (N : TopologicalSheaf (ModuleCat.{0} k) pt) :
+    ShortComplex (TopologicalSheaf (ModuleCat.{0} k) X) :=
   let S := closedCoverSequence k A B (constSh k X N)
   let e := biprod.mapIso (closedPieceConstantIso k A N) (closedPieceConstantIso k B N)
   let d := closedPieceConstantIso k (A ∩ B) N
@@ -53,7 +53,7 @@ def closedCoverConstantSequence {X : TopCat.{0}} (A B : Set X) (N : pt.Sheaf (Mo
 /-- For a closed cover, the augmented sequence of constant sheaves on the two pieces
 and their intersection is short exact. -/
 theorem closedCoverConstantSequence_shortExact {X : TopCat.{0}} {A B : Set X}
-    (hA : IsClosed A) (hB : IsClosed B) (hAB : A ∪ B = univ) (N : pt.Sheaf (ModuleCat.{0} k)) :
+    (hA : IsClosed A) (hB : IsClosed B) (hAB : A ∪ B = univ) (N : TopologicalSheaf (ModuleCat.{0} k) pt) :
     (closedCoverConstantSequence k A B N).ShortExact := by
   let S := closedCoverSequence k A B (constSh k X N)
   let e := biprod.mapIso (closedPieceConstantIso k A N) (closedPieceConstantIso k B N)
@@ -68,19 +68,19 @@ theorem closedCoverConstantSequence_shortExact {X : TopCat.{0}} {A B : Set X}
 
 section Cover
 
-variable {X Y : TopCat.{0}} [HasDerivedCategory.{1} (X.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory.{1} (Y.Sheaf (ModuleCat.{0} k))]
+variable {X Y : TopCat.{0}} [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) X)]
+  [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) Y)]
 
 /-- The derived direct image of the constant sheaf restricted to a closed subspace and
 pushed back to the ambient space agrees with the image along the composite inclusion and map. -/
 def directImageRestrictionIso (f : X ⟶ Y) {A : Set X} (hA : IsClosed A)
-    [HasDerivedCategory.{1} ((TopCat.of A).Sheaf (ModuleCat.{0} k))] :
+    [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of A))] :
     (pushforwardPlus k f).obj ((Plus.singleFunctor _ 0).obj
       ((subspaceRestriction k A).obj (constSh k X (pointCoefficients k)))) ≅
     (pushforwardPlus k (subspaceInclusion A ≫ f)).obj (constantCoefficients k _) := by
   let i := subspaceInclusion A
-  let P := TopCat.Sheaf.pushforward (ModuleCat.{0} k) i
-  let G := (TopCat.Sheaf.pullback (ModuleCat.{0} k) i).obj (constSh k X (pointCoefficients k))
+  let P := TopologicalSheaf.pushforward (ModuleCat.{0} k) i
+  let G := (TopologicalSheaf.pullback (ModuleCat.{0} k) i).obj (constSh k X (pointCoefficients k))
   let : PreservesFiniteColimits P := preservesFiniteColimits_pushforward_of_isClosedEmbedding k
     (show IsClosedEmbedding i from hA.isClosedEmbedding_subtypeVal)
   exact (pushforwardPlus k f).mapIso (rightDerivedFunctorPlusSingleIso P 0 G).symm ≪≫
@@ -103,16 +103,16 @@ private theorem isLE_of_distinguished {C : Type*} [Category C] [Abelian C]
 
 private theorem isLE_directImage_of_closedCover (f : X ⟶ Y) {A B : Set X}
     (hA : IsClosed A) (hB : IsClosed B) (hAB : A ∪ B = univ) (n : ℤ)
-    [HasDerivedCategory.{1} ((TopCat.of A).Sheaf (ModuleCat.{0} k))]
-    [HasDerivedCategory.{1} ((TopCat.of B).Sheaf (ModuleCat.{0} k))]
-    [HasDerivedCategory.{1} ((TopCat.of (A ∩ B : Set X)).Sheaf (ModuleCat.{0} k))]
+    [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of A))]
+    [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of B))]
+    [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (A ∩ B : Set X)))]
     (ha : ((pushforwardPlus k (subspaceInclusion A ≫ f)).obj (constantCoefficients k _)).IsLE n)
     (hb : ((pushforwardPlus k (subspaceInclusion B ≫ f)).obj (constantCoefficients k _)).IsLE n)
     (hc : ((pushforwardPlus k (subspaceInclusion (A ∩ B) ≫ f)).obj
       (constantCoefficients k _)).IsLE n) :
     ((pushforwardPlus k f).obj (constantCoefficients k X)).IsLE (n + 1) := by
   let F := constSh k X (pointCoefficients k)
-  let D := Y.Sheaf (ModuleCat.{0} k)
+  let D := TopologicalSheaf (ModuleCat.{0} k) Y
   let hS := closedCoverSequence_shortExact k hA hB hAB F
   let R := pushforwardPlus k f
   let P := R.mapTriangle.obj (singleTrianglePlus hS)
@@ -120,7 +120,7 @@ private theorem isLE_directImage_of_closedCover (f : X ⟶ Y) {A B : Set X}
   change P.obj₁.IsLE (n + 1)
   refine isLE_of_distinguished P hP n ?_ ?_
   · intro i hi
-    let H := Plus.singleFunctor (X.Sheaf (ModuleCat.{0} k)) 0 ⋙ R ⋙ Plus.homologyFunctor D i
+    let H := Plus.singleFunctor (TopologicalSheaf (ModuleCat.{0} k) X) 0 ⋙ R ⋙ Plus.homologyFunctor D i
     let A' := (subspaceRestriction k A).obj F
     let B' := (subspaceRestriction k B).obj F
     have : PreservesFiniteProducts H := Functor.preservesFiniteProductsOfAdditive H
@@ -141,12 +141,12 @@ end Cover
 section Faces
 
 variable {V : Type} [Fintype V] {K : PreAbstractSimplicialComplex V}
-  [HasDerivedCategory.{1} (realLine.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory.{1} (pt.Sheaf (ModuleCat.{0} k))]
-  [∀ a b : ℝ, HasDerivedCategory.{1} ((TopCat.of (Icc a b)).Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) realLine)]
+  [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) pt)]
+  [∀ a b : ℝ, HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Icc a b)))]
 
 private theorem isLE_directImage_of_face_range {X : TopCat.{0}}
-    [HasDerivedCategory.{1} (X.Sheaf (ModuleCat.{0} k))]
+    [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) X)]
     (e : X ⟶ TopCat.of (Realization K)) (he : IsEmbedding e) {A : Finset V}
     (hA : A = ∅ ∨ A ∈ K) (hr : range e = closedFace K A) (h : V → ℝ) :
     ((pushforwardPlus k (e ≫ realizationHeight K h)).obj (constantCoefficients k X)).IsLE 0 := by
@@ -156,7 +156,7 @@ private theorem isLE_directImage_of_face_range {X : TopCat.{0}}
     exact Plus.TStructure.t.isLE_of_iso
       (isZero_directImageConstant_of_isEmpty k (e ≫ realizationHeight K h)).isoZero.symm 0
   · let Y := TopCat.of (closedFace K A)
-    let : HasDerivedCategory.{1} (Y.Sheaf (ModuleCat.{0} k)) := .standard _
+    let : HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) Y) := .standard _
     let j : X ≅ Y := TopCat.isoOfHomeo (he.toHomeomorph.trans (Homeomorph.setCongr hr))
     have hcomp : e ≫ realizationHeight K h = j.hom ≫ closedFaceHeight K A h :=
       TopCat.ext fun _ => rfl
@@ -214,7 +214,7 @@ private theorem range_subspaceInclusion_comp {X Y : TopCat.{0}} (e : X ⟶ Y) (S
     exact ⟨⟨x, hx⟩, rfl⟩
 
 private theorem isLE_directImage_of_facesUnion (L : List (Finset V)) (h : V → ℝ) :
-    ∀ {X : TopCat.{0}} [HasDerivedCategory.{1} (X.Sheaf (ModuleCat.{0} k))]
+    ∀ {X : TopCat.{0}} [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) X)]
       (e : X ⟶ TopCat.of (Realization K)), IsEmbedding e →
       (∀ A ∈ L, A = ∅ ∨ A ∈ K) → range e = facesUnion K L →
       ((pushforwardPlus k (e ≫ realizationHeight K h)).obj
@@ -222,7 +222,7 @@ private theorem isLE_directImage_of_facesUnion (L : List (Finset V)) (h : V → 
   classical
   generalize hN : L.length = N
   induction N using Nat.strong_induction_on generalizing L with
-  | h N ih =>
+  | ind N ih =>
     cases L with
     | nil =>
       intro X _ e _ _ hr
@@ -250,9 +250,9 @@ private theorem isLE_directImage_of_facesUnion (L : List (Finset V)) (h : V → 
         let iQ := subspaceInclusion Q
         let iPQ := subspaceInclusion (P ∩ Q)
         let f := e ≫ realizationHeight K h
-        let : HasDerivedCategory.{1} ((TopCat.of P).Sheaf (ModuleCat.{0} k)) := .standard _
-        let : HasDerivedCategory.{1} ((TopCat.of Q).Sheaf (ModuleCat.{0} k)) := .standard _
-        let : HasDerivedCategory.{1} ((TopCat.of (P ∩ Q : Set X)).Sheaf (ModuleCat.{0} k)) :=
+        let : HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of P)) := .standard _
+        let : HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of Q)) := .standard _
+        let : HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (P ∩ Q : Set X))) :=
           .standard _
         have hP := (isClosed_closedFace K A).preimage e.hom.continuous
         have hQ := (isClosed_facesUnion (K := K) M).preimage e.hom.continuous
@@ -306,7 +306,7 @@ private theorem isLE_directImage_of_facesUnion (L : List (Finset V)) (h : V → 
         rw [← hn]
         exact isLE_directImage_of_closedCover k f hP hQ hPQ n hPn hQn hPQn
 
-variable (K) [HasDerivedCategory.{1} ((TopCat.of (Realization K)).Sheaf (ModuleCat.{0} k))]
+variable (K) [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Realization K)))]
 
 /-- For a cover by `N` closed faces, the derived constant-coefficient direct image is
 in degrees `[0, N - 1]`. For an empty cover the realization is empty. -/
@@ -316,8 +316,11 @@ theorem isGE_isLE_directImage_realizationHeight (h : V → ℝ) (S : Finset (Fin
     let P := (pushforwardPlus k (realizationHeight K h)).obj (constantCoefficients k _)
     P.IsGE 0 ∧ P.IsLE ((S.card : ℤ) - 1) := by
   classical
-  refine ⟨isGE_rightDerivedFunctorPlus_obj _ _ 0, ?_⟩
   let X := TopCat.of (Realization K)
+  let F := TopologicalSheaf.ofMathlib (constSh k X (pointCoefficients k))
+  have : (constantCoefficients k X).IsGE 0 :=
+    inferInstanceAs (((Plus.singleFunctor (TopologicalSheaf (ModuleCat.{0} k) X) 0).obj F).IsGE 0)
+  refine ⟨isGE_rightDerivedFunctorPlus_obj _ _ 0, ?_⟩
   have hcover' : range (𝟙 X : X ⟶ X) = facesUnion K S.toList := by
     ext x
     refine ⟨fun _ => ?_, fun _ => mem_range_self x⟩
@@ -330,7 +333,7 @@ theorem isGE_isLE_directImage_realizationHeight (h : V → ℝ) (S : Finset (Fin
 /-- The bounded representative of the constant-coefficient derived direct image of an affine
 height on a finite realization. -/
 def boundedDirectImageRealizationHeight (h : V → ℝ) :
-    Bounded (realLine.Sheaf (ModuleCat.{0} k)) := by
+    Bounded (TopologicalSheaf (ModuleCat.{0} k) realLine) := by
   classical
   let S := K.faces.toFinite.toFinset
   have hS : ∀ A ∈ S, A ∈ K := fun _ hA => K.faces.toFinite.mem_toFinset.mp hA
@@ -347,8 +350,8 @@ def boundedDirectImageRealizationHeightIso (h : V → ℝ) :
       (pushforwardPlus k (realizationHeight K h)).obj (constantCoefficients k _) :=
   Iso.refl _
 
-variable [∀ a : ℝ, HasDerivedCategory.{1} ((D a).Sheaf (ModuleCat.{0} k))]
-  [∀ a b : ℝ, HasDerivedCategory.{1} ((Z a b).Sheaf (ModuleCat.{0} k))]
+variable [∀ a : ℝ, HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (D a))]
+  [∀ a b : ℝ, HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (Z a b))]
 
 /-- The band distance between the bounded direct images of two affine heights is at most
 the extended supremum of their displacement. -/

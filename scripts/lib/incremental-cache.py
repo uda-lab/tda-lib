@@ -4,7 +4,7 @@
 `scripts/check.sh`/`--stable` never imports or runs this file.
 
 Soundness argument (recorded here, not only in the PR, because the key formula is the
-part of this feature that must never regress silently): in Lean v4.35.0,
+part of this feature that must never regress silently): in Lean v4.37.0,
 `Lean.collectAxioms` (`Lean/Util/CollectAxioms.lean`) resolves a declaration's transitive
 axiom set either by (a) an O(1) lookup into the `exportedAxiomsExt` entries that an imported
 module serialized into its own `.olean` at export time, or (b) — when no such entry exists
@@ -106,7 +106,7 @@ def olean_path_for_module(module: str) -> Path:
 
 def hash_module_artifacts(module: str) -> bytes:
     """Hash every `<module>.olean*` artifact that exists on disk, sorted for determinism —
-    today that is always exactly `<module>.olean`, but Lean 4.35's module system can split a
+    today that is always exactly `<module>.olean`, but Lean's module system can split a
     module compiled with `module ... public section` across `.olean` (public interface),
     `.olean.private` and `.olean.server`; `collectAxioms`'s result for a declaration in such
     a module can depend on bytes outside the plain `.olean` file. Hashing only `.olean` would

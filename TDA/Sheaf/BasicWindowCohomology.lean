@@ -22,10 +22,10 @@ variable (k : Type) [Ring k]
 set_option quotPrecheck false in
 local notation "Mod" => ModuleCat.{0} k
 set_option quotPrecheck false in
-local notation "Sh" => realLine.Sheaf (ModuleCat.{0} k)
+local notation "Sh" => TopologicalSheaf (ModuleCat.{0} k) realLine
 
 variable [HasDerivedCategory.{1} (ModuleCat.{0} k)]
-  [HasDerivedCategory.{1} (realLine.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) realLine)]
 
 /-- The presheaf of derived sections on the basic windows of a finite stratification. -/
 def basicWindowSections (S : Finset ℝ) (P : Plus Sh) : (BasicCat S)ᵒᵖ ⥤ Plus Mod where

@@ -27,14 +27,14 @@ theorem isProperMap_of_dist_le {X V : Type*} [TopologicalSpace X] [MetricSpace V
   exact mem_cthickening_of_dist_le (f x) (g x) r K hx (h x)
 
 variable (k : Type) [Ring k] {S X Y : TopCat.{0}}
-  [HasDerivedCategory (S.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) S)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y)]
 
 /-- On a common closed support proper over the target, the proper-support image identifies with
 the ordinary image of the restriction. Its first arrow is the derived inclusion of sections. -/
 def properSupportImageIsoRestricted (i : S ⟶ X) (hi : IsClosedEmbedding i)
-    (f : X ⟶ Y) (hf : IsProperMap (i ≫ f)) (F : Plus (X.Sheaf (ModuleCat.{0} k)))
+    (f : X ⟶ Y) (hf : IsProperMap (i ≫ f)) (F : Plus (TopologicalSheaf (ModuleCat.{0} k) X))
     (hF : ∀ (n : ℤ) (x : X), x ∉ Set.range i →
       IsZero (((Plus.homologyFunctor _ n).obj F).presheaf.stalk x)) :
     (pushforwardWithProperSupportPlus k f).obj F ≅
@@ -60,15 +60,15 @@ private theorem transportRoundTrip {C : Type*} [Category* C] {U B : C ⥤ C}
   exact (a.naturality_assoc e.inv e.hom).trans (by simp)
 
 variable (V : Type) [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
-  [HasDerivedCategory ((space V).Sheaf (ModuleCat.{0} k))]
-  [∀ a : ℝ, HasDerivedCategory ((D V a).Sheaf (ModuleCat.{0} k))]
-  [∀ a b : ℝ, HasDerivedCategory ((Z V a b).Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (space V))]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (D V a))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (Z V a b))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc u v)))]
 
 variable {k V} in
 /-- Conjugate both band maps by isomorphisms of their endpoints at the same radius. -/
-def Witness.congr {r : ℝ} {hr : 0 ≤ r} {F G F' G' : Plus ((space V).Sheaf (ModuleCat.{0} k))}
+def Witness.congr {r : ℝ} {hr : 0 ≤ r} {F G F' G' : Plus (TopologicalSheaf (ModuleCat.{0} k) (space V))}
     (w : Witness k V hr F G) (e : F ≅ F') (d : G ≅ G') : Witness k V hr F' G' where
   hom := (T k V r).map e.inv ≫ w.hom ≫ d.hom
   inv := (T k V r).map d.inv ≫ w.inv ≫ e.hom
@@ -80,7 +80,7 @@ closed cohomological support. The restriction of the first map to that support i
 def properSupportDirectImageWitness {r : ℝ} (hr : 0 ≤ r) (i : S ⟶ X) (hi : IsClosedEmbedding i)
     (f g : X ⟶ space V)
     (hf : IsProperMap (i ≫ f)) (hfg : ∀ s : S, ‖f (i s) - g (i s)‖ ≤ r)
-    (F : Plus (X.Sheaf (ModuleCat.{0} k)))
+    (F : Plus (TopologicalSheaf (ModuleCat.{0} k) X))
     (hF : ∀ (n : ℤ) (x : X), x ∉ Set.range i →
       IsZero (((Plus.homologyFunctor _ n).obj F).presheaf.stalk x)) :
     Witness k V hr ((pushforwardWithProperSupportPlus k f).obj F)

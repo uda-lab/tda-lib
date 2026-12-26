@@ -5,7 +5,7 @@ import TDA.Sheaf.DerivedPlus
 /-!
 # The derived base-change morphism
 
-Let `k` be a ring and write `Sh(X) := X.Sheaf (ModuleCat k)`. For a continuous map `f : X ⟶ Y`,
+Let `k` be a ring and write `Sh(X) := TopologicalSheaf (ModuleCat k) X`. For a continuous map `f : X ⟶ Y`,
 `TDA.Sheaf.DerivedPlus` provides the derived inverse image `pullbackPlus k f`, the derived
 direct image `pushforwardPlus k f` and the derived unit `derivedUnit k f`. This file completes
 them to an adjunction and constructs the base-change morphism of a commutative square as a mate.
@@ -41,9 +41,9 @@ them to an adjunction and constructs the base-change morphism of a commutative s
   `f` and `f'`. Its components are the unit of `f'`, `pullbackPlusSquare` and the counit of `f`
   (`baseChange_app`); it is characterised by `derivedUnit_baseChange`, is natural
   (`baseChange_naturality`) and is invertible when `f` and `f'` are homeomorphisms
-  (`isIso_baseChange_of_isIso`, an instance), in particular for the identity square.
+  (`isIso_baseChange_of_isIso`), in particular for the identity square.
 
-Derived categories are instance arguments `[HasDerivedCategory (X.Sheaf (ModuleCat k))]`, one for
+Derived categories are instance arguments `[HasDerivedCategory (TopologicalSheaf (ModuleCat k) X)]`, one for
 each space a statement mentions, as in `TDA.Sheaf.DerivedPlus`.
 -/
 
@@ -91,19 +91,19 @@ variable {X Y : TopCat.{0}}
 
 /-- The sheaf adjunction `f⁻¹ ⊣ f_*`, applied termwise to bounded below cochain complexes. -/
 def pullbackPushforwardAdjunctionPlus (f : X ⟶ Y) :
-    (TopCat.Sheaf.pullback (ModuleCat.{0} k) f).mapCochainComplexPlus ⊣
-      (TopCat.Sheaf.pushforward (ModuleCat.{0} k) f).mapCochainComplexPlus :=
+    (TopologicalSheaf.pullback (ModuleCat.{0} k) f).mapCochainComplexPlus ⊣
+      (TopologicalSheaf.pushforward (ModuleCat.{0} k) f).mapCochainComplexPlus :=
   Adjunction.mkOfUnitCounit
     { unit := unitCochain k f
       counit := NatTrans.mapCochainComplexPlus
-        (TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) f).counit
+        (TopologicalSheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) f).counit
       left_triangle := by
         ext K n : 4
-        exact (TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) f).left_triangle_components
+        exact (TopologicalSheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) f).left_triangle_components
           (K.obj.X n)
       right_triangle := by
         ext K n : 4
-        exact (TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) f).right_triangle_components
+        exact (TopologicalSheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) f).right_triangle_components
           (K.obj.X n) }
 
 /-- The unit of `pullbackPushforwardAdjunctionPlus` is `unitCochain`. -/
@@ -114,45 +114,45 @@ lemma pullbackPushforwardAdjunctionPlus_unit (f : X ⟶ Y) :
 /-- In degree `n`, the counit of `pullbackPushforwardAdjunctionPlus` is the sheaf counit. -/
 @[simp]
 lemma pullbackPushforwardAdjunctionPlus_counit_app_hom_f (f : X ⟶ Y)
-    (K : CochainComplex.Plus (X.Sheaf (ModuleCat.{0} k))) (n : ℤ) :
+    (K : CochainComplex.Plus (TopologicalSheaf (ModuleCat.{0} k) X)) (n : ℤ) :
     ((pullbackPushforwardAdjunctionPlus k f).counit.app K).hom.f n =
-      (TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) f).counit.app (K.obj.X n) :=
+      (TopologicalSheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) f).counit.app (K.obj.X n) :=
   rfl
 
-variable [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} k))]
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y)]
 
 /-- The derived inverse image is also the *left* derived functor of the termwise inverse image:
 its derived-functor comparison is invertible (`f⁻¹` is exact). -/
 instance isLeftDerivedFunctor_pullbackPlus (f : X ⟶ Y) :
     (pullbackPlus k f).IsLeftDerivedFunctor
-      (inv (TopCat.Sheaf.pullback (ModuleCat.{0} k) f).rightDerivedFunctorPlusUnit)
+      (inv (TopologicalSheaf.pullback (ModuleCat.{0} k) f).rightDerivedFunctorPlusUnit)
       (CochainComplex.Plus.quasiIso _) :=
   Functor.isLeftDerivedFunctor_of_inverts _ _
-    (asIso (TopCat.Sheaf.pullback (ModuleCat.{0} k) f).rightDerivedFunctorPlusUnit).symm
+    (asIso (TopologicalSheaf.pullback (ModuleCat.{0} k) f).rightDerivedFunctorPlusUnit).symm
 
 /-- The derived counit `Rf_* ⋙ f⁻¹ ⟶ 𝟭` on `D⁺(Sh X)`, by the universal property of the absolute
 derived functor `Rf_* ⋙ f⁻¹` (`Adjunction.derivedε`); its value on `Q K` is
 `derivedCounit_fac_app`. -/
 def derivedCounit (f : X ⟶ Y) : pushforwardPlus k f ⋙ pullbackPlus k f ⟶ 𝟭 _ :=
   (pullbackPushforwardAdjunctionPlus k f).derivedε (CochainComplex.Plus.quasiIso _)
-    (inv (TopCat.Sheaf.pullback (ModuleCat.{0} k) f).rightDerivedFunctorPlusUnit)
-    (TopCat.Sheaf.pushforward (ModuleCat.{0} k) f).rightDerivedFunctorPlusUnit
+    (inv (TopologicalSheaf.pullback (ModuleCat.{0} k) f).rightDerivedFunctorPlusUnit)
+    (TopologicalSheaf.pushforward (ModuleCat.{0} k) f).rightDerivedFunctorPlusUnit
 
 /-- On `Q K`, after `f⁻¹` of the derived-functor comparison of `f_*`, the derived counit is the
 inverse comparison of `f⁻¹` followed by the termwise sheaf counit. -/
 @[reassoc]
-lemma derivedCounit_fac_app (f : X ⟶ Y) (K : CochainComplex.Plus (X.Sheaf (ModuleCat.{0} k))) :
+lemma derivedCounit_fac_app (f : X ⟶ Y) (K : CochainComplex.Plus (TopologicalSheaf (ModuleCat.{0} k) X)) :
     (pullbackPlus k f).map
-        ((TopCat.Sheaf.pushforward (ModuleCat.{0} k) f).rightDerivedFunctorPlusUnit.app K) ≫
+        ((TopologicalSheaf.pushforward (ModuleCat.{0} k) f).rightDerivedFunctorPlusUnit.app K) ≫
       (derivedCounit k f).app (DerivedCategory.Plus.Q.obj K) =
-    inv ((TopCat.Sheaf.pullback (ModuleCat.{0} k) f).rightDerivedFunctorPlusUnit.app
-        ((TopCat.Sheaf.pushforward (ModuleCat.{0} k) f).mapCochainComplexPlus.obj K)) ≫
+    inv ((TopologicalSheaf.pullback (ModuleCat.{0} k) f).rightDerivedFunctorPlusUnit.app
+        ((TopologicalSheaf.pushforward (ModuleCat.{0} k) f).mapCochainComplexPlus.obj K)) ≫
       DerivedCategory.Plus.Q.map ((pullbackPushforwardAdjunctionPlus k f).counit.app K) := by
   have := (pullbackPushforwardAdjunctionPlus k f).derivedε_fac_app
     (CochainComplex.Plus.quasiIso _)
-    (inv (TopCat.Sheaf.pullback (ModuleCat.{0} k) f).rightDerivedFunctorPlusUnit)
-    (TopCat.Sheaf.pushforward (ModuleCat.{0} k) f).rightDerivedFunctorPlusUnit K
+    (inv (TopologicalSheaf.pullback (ModuleCat.{0} k) f).rightDerivedFunctorPlusUnit)
+    (TopologicalSheaf.pushforward (ModuleCat.{0} k) f).rightDerivedFunctorPlusUnit K
   rw [NatIso.isIso_inv_app] at this
   exact this
 
@@ -161,8 +161,8 @@ is `derivedCounit k f`. -/
 def derivedAdjunction (f : X ⟶ Y) : pullbackPlus k f ⊣ pushforwardPlus k f :=
   (pullbackPushforwardAdjunctionPlus k f).derived' (CochainComplex.Plus.quasiIso _)
     (CochainComplex.Plus.quasiIso _)
-    (inv (TopCat.Sheaf.pullback (ModuleCat.{0} k) f).rightDerivedFunctorPlusUnit)
-    (TopCat.Sheaf.pushforward (ModuleCat.{0} k) f).rightDerivedFunctorPlusUnit
+    (inv (TopologicalSheaf.pullback (ModuleCat.{0} k) f).rightDerivedFunctorPlusUnit)
+    (TopologicalSheaf.pushforward (ModuleCat.{0} k) f).rightDerivedFunctorPlusUnit
     (derivedUnit k f) (derivedCounit k f)
     (fun K => by
       rw [derivedUnit_app_Q]
@@ -189,19 +189,19 @@ instance isIso_derivedCounit (f : X ⟶ Y) [IsIso f] : IsIso (derivedCounit k f)
   obtain ⟨L, _, ⟨e⟩⟩ := DerivedCategory.Plus.exists_injective_nonempty_iso M n
   rw [← NatTrans.isIso_app_iff_of_iso (derivedCounit k f) e]
   have hL : ∀ m : ℤ, Injective
-      (((InjectiveObject.ι (X.Sheaf (ModuleCat.{0} k))).mapCochainComplexPlus.obj L).obj.X m) :=
+      (((InjectiveObject.ι (TopologicalSheaf (ModuleCat.{0} k) X)).mapCochainComplexPlus.obj L).obj.X m) :=
     fun m => (L.obj.X m).property
   have := isIso_rightDerivedFunctorPlusUnit_app_of_injective
-    (TopCat.Sheaf.pushforward (ModuleCat.{0} k) f)
-    ((InjectiveObject.ι (X.Sheaf (ModuleCat.{0} k))).mapCochainComplexPlus.obj L)
+    (TopologicalSheaf.pushforward (ModuleCat.{0} k) f)
+    ((InjectiveObject.ι (TopologicalSheaf (ModuleCat.{0} k) X)).mapCochainComplexPlus.obj L)
   have : IsIso (pullbackPushforwardAdjunctionPlus k f).counit := by
     change IsIso (NatTrans.mapCochainComplexPlus
-      (TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) f).counit)
+      (TopologicalSheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) f).counit)
     infer_instance
   have h := derivedCounit_fac_app k f
-    ((InjectiveObject.ι (X.Sheaf (ModuleCat.{0} k))).mapCochainComplexPlus.obj L)
+    ((InjectiveObject.ι (TopologicalSheaf (ModuleCat.{0} k) X)).mapCochainComplexPlus.obj L)
   rw [← isIso_comp_left_iff ((pullbackPlus k f).map
-    ((TopCat.Sheaf.pushforward (ModuleCat.{0} k) f).rightDerivedFunctorPlusUnit.app _)), h]
+    ((TopologicalSheaf.pushforward (ModuleCat.{0} k) f).rightDerivedFunctorPlusUnit.app _)), h]
   infer_instance
 
 end adjunction
@@ -209,9 +209,10 @@ end adjunction
 section square
 
 variable {X Y X' Y' : TopCat.{0}}
-  [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))] [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (X'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Y'.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y')]
   {f : X ⟶ Y} {g : Y' ⟶ Y} {f' : X' ⟶ Y'} {g' : X' ⟶ X}
 
 /-- For a commutative square `w : g' ≫ f = f' ≫ g`, the isomorphism of derived inverse images
@@ -245,7 +246,7 @@ lemma baseChange_eq (w : g' ≫ f = f' ≫ g) :
 /-- `unit_mateEquiv` for the derived adjunctions and an arbitrary 2-cell. -/
 private lemma unit_mateEquiv_derived
     (α : pullbackPlus k g ⋙ pullbackPlus k f' ⟶ pullbackPlus k f ⋙ pullbackPlus k g')
-    (N : DerivedCategory.Plus (Y.Sheaf (ModuleCat.{0} k))) :
+    (N : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) Y)) :
     (pullbackPlus k g).map ((derivedAdjunction k f).unit.app N) ≫
         (mateEquiv (derivedAdjunction k f) (derivedAdjunction k f') α).app
           ((pullbackPlus k f).obj N) =
@@ -256,7 +257,7 @@ private lemma unit_mateEquiv_derived
 /-- The components of the mate of an arbitrary 2-cell for the derived adjunctions. -/
 private lemma mateEquiv_derived_app
     (α : pullbackPlus k g ⋙ pullbackPlus k f' ⟶ pullbackPlus k f ⋙ pullbackPlus k g')
-    (M : DerivedCategory.Plus (X.Sheaf (ModuleCat.{0} k))) :
+    (M : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) X)) :
     (mateEquiv (derivedAdjunction k f) (derivedAdjunction k f') α).app M =
       (derivedAdjunction k f').unit.app ((pullbackPlus k g).obj ((pushforwardPlus k f).obj M)) ≫
         (pushforwardPlus k f').map (α.app ((pushforwardPlus k f).obj M)) ≫
@@ -266,7 +267,7 @@ private lemma mateEquiv_derived_app
 
 /-- The components of `baseChange`: the derived unit of `f'`, then `pullbackPlusSquare`, then the
 derived counit of `f`. -/
-lemma baseChange_app (w : g' ≫ f = f' ≫ g) (M : DerivedCategory.Plus (X.Sheaf (ModuleCat.{0} k))) :
+lemma baseChange_app (w : g' ≫ f = f' ≫ g) (M : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) X)) :
     (baseChange k w).app M =
       (derivedUnit k f').app ((pullbackPlus k g).obj ((pushforwardPlus k f).obj M)) ≫
         (pushforwardPlus k f').map ((pullbackPlusSquare k w).app ((pushforwardPlus k f).obj M)) ≫
@@ -279,7 +280,7 @@ lemma baseChange_app (w : g' ≫ f = f' ≫ g) (M : DerivedCategory.Plus (X.Shea
 `pullbackPlusSquare`. By adjunction this determines `baseChange`. -/
 @[reassoc]
 lemma derivedUnit_baseChange (w : g' ≫ f = f' ≫ g)
-    (N : DerivedCategory.Plus (Y.Sheaf (ModuleCat.{0} k))) :
+    (N : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) Y)) :
     (pullbackPlus k g).map ((derivedUnit k f).app N) ≫
         (baseChange k w).app ((pullbackPlus k f).obj N) =
       (derivedUnit k f').app ((pullbackPlus k g).obj N) ≫
@@ -291,15 +292,14 @@ lemma derivedUnit_baseChange (w : g' ≫ f = f' ≫ g)
 `g⁻¹ Rf_* φ ≫ baseChange N = baseChange M ≫ Rf'_* g'⁻¹ φ`. -/
 @[reassoc]
 lemma baseChange_naturality (w : g' ≫ f = f' ≫ g)
-    {M N : DerivedCategory.Plus (X.Sheaf (ModuleCat.{0} k))} (φ : M ⟶ N) :
+    {M N : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) X)} (φ : M ⟶ N) :
     (pullbackPlus k g).map ((pushforwardPlus k f).map φ) ≫ (baseChange k w).app N =
       (baseChange k w).app M ≫ (pushforwardPlus k f').map ((pullbackPlus k g').map φ) :=
   (baseChange k w).naturality φ
 
 /-- **Base change along homeomorphic direct images.** If `f` and `f'` are homeomorphisms, the
-base-change morphism of any commutative square `w : g' ≫ f = f' ≫ g` is an isomorphism. This
-theorem is an instance, so `inferInstance` proves `IsIso (baseChange k w)` from `[IsIso f]` and
-`[IsIso f']`. -/
+base-change morphism of any commutative square `w : g' ≫ f = f' ≫ g` is an isomorphism.
+Typeclass search proves `IsIso (baseChange k w)` from `[IsIso f]` and `[IsIso f']`. -/
 theorem isIso_baseChange_of_isIso (w : g' ≫ f = f' ≫ g) [IsIso f] [IsIso f'] :
     IsIso (baseChange k w) := by
   rw [NatTrans.isIso_iff_isIso_app]
@@ -307,7 +307,11 @@ theorem isIso_baseChange_of_isIso (w : g' ≫ f = f' ≫ g) [IsIso f] [IsIso f']
   rw [baseChange_app]
   infer_instance
 
-attribute [instance] isIso_baseChange_of_isIso
+-- Index by the comparison itself so that concrete reductions of the functor types
+-- do not prevent the instance from being found.
+private instance baseChange_isIso_of_isIso (w : g' ≫ f = f' ≫ g) [IsIso f] [IsIso f'] :
+    @IsIso (no_index _) _ (no_index _) (no_index _) (baseChange k w) :=
+  isIso_baseChange_of_isIso k w
 
 end square
 

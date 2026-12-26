@@ -135,11 +135,11 @@ variable (k)
 /-- **Sections over the fibre come from a neighbourhood (degree-0 tautness, surjectivity).** Every
 section of `(fibreEmb a y)⁻¹ G` over `[y - a, y + a]` is the restriction of the image under the
 adjunction unit of a section of `G` over an open neighbourhood `W` of the fibre. -/
-theorem exists_unit_eq_fibreEmb {a y : ℝ} (G : (D a).Sheaf (ModuleCat.{0} k))
-    (t : ((TopCat.Sheaf.pullback (ModuleCat.{0} k) (fibreEmb a y)).obj G).presheaf.obj (op ⊤)) :
+theorem exists_unit_eq_fibreEmb {a y : ℝ} (G : TopologicalSheaf (ModuleCat.{0} k) (D a))
+    (t : ((TopologicalSheaf.pullback (ModuleCat.{0} k) (fibreEmb a y)).obj G).presheaf.obj (op ⊤)) :
     ∃ (W : Opens (D a)) (hW : ⊤ ≤ (Opens.map (fibreEmb a y)).obj W) (s : G.presheaf.obj (op W)),
-      ((TopCat.Sheaf.pullback (ModuleCat.{0} k) (fibreEmb a y)).obj G).presheaf.map (homOfLE hW).op
-        (((TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) (fibreEmb a y)).unit.app
+      ((TopologicalSheaf.pullback (ModuleCat.{0} k) (fibreEmb a y)).obj G).presheaf.map (homOfLE hW).op
+        (((TopologicalSheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) (fibreEmb a y)).unit.app
           G).hom.app (op W) s) = t :=
   (isFibreParam_fibreEmb a y).exists_unit_eq G t
 
@@ -151,21 +151,21 @@ variable (a y : ℝ)
 `(ptAt y)⁻¹ (q a)_* G ⟶ Γ([y - a, y + a]; (fibreEmb a y)⁻¹ G)` of sheaves on the point adjoint to
 `(q a)_*` applied to the unit `G ⟶ (fibreEmb a y)_* (fibreEmb a y)⁻¹ G`; the composite
 `fibreEmb a y ≫ q a` is `toPt _ ≫ ptAt y` (`fibreEmb_comp_q`). -/
-def stalkComparison (G : (D a).Sheaf (ModuleCat.{0} k)) :
-    (TopCat.Sheaf.pullback (ModuleCat.{0} k) (ptAt y)).obj
-        ((TopCat.Sheaf.pushforward (ModuleCat.{0} k) (q a)).obj G) ⟶
-      (TopCat.Sheaf.pushforward (ModuleCat.{0} k) (toPt (TopCat.of (Set.Icc (y - a) (y + a))))).obj
-        ((TopCat.Sheaf.pullback (ModuleCat.{0} k) (fibreEmb a y)).obj G) :=
-  ((TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) (ptAt y)).homEquiv _ _).symm
-    ((TopCat.Sheaf.pushforward (ModuleCat.{0} k) (q a)).map
-      ((TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) (fibreEmb a y)).unit.app G))
+def stalkComparison (G : TopologicalSheaf (ModuleCat.{0} k) (D a)) :
+    (TopologicalSheaf.pullback (ModuleCat.{0} k) (ptAt y)).obj
+        ((TopologicalSheaf.pushforward (ModuleCat.{0} k) (q a)).obj G) ⟶
+      (TopologicalSheaf.pushforward (ModuleCat.{0} k) (toPt (TopCat.of (Set.Icc (y - a) (y + a))))).obj
+        ((TopologicalSheaf.pullback (ModuleCat.{0} k) (fibreEmb a y)).obj G) :=
+  ((TopologicalSheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) (ptAt y)).homEquiv _ _).symm
+    ((TopologicalSheaf.pushforward (ModuleCat.{0} k) (q a)).map
+      ((TopologicalSheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) (fibreEmb a y)).unit.app G))
 
 /-- **The underived base change of the fibre square is the stalk comparison.** For a sheaf `G`
 of `k`-modules on `D a`, `baseChangeSheaf` of `fibreEmb a y ≫ q a = toPt _ ≫ ptAt y` at `G` is
 `stalkComparison k a y G`. -/
-theorem baseChangeSheaf_fibreEmb_app (G : (D a).Sheaf (ModuleCat.{0} k)) :
+theorem baseChangeSheaf_fibreEmb_app (G : TopologicalSheaf (ModuleCat.{0} k) (D a)) :
     (baseChangeSheaf k (fibreEmb_comp_q a y)).app G = stalkComparison k a y G := by
-  apply ((TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k)
+  apply ((TopologicalSheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k)
     (ptAt y)).homEquiv _ _).injective
   rw [Adjunction.homEquiv_unit, unit_baseChangeSheaf, stalkComparison]
   exact (Category.comp_id _).trans (Equiv.apply_symm_apply _ _).symm
@@ -173,35 +173,35 @@ theorem baseChangeSheaf_fibreEmb_app (G : (D a).Sheaf (ModuleCat.{0} k)) :
 /-- **The stalk comparison on sections.** For an open `U ∋ y` and a section `s` of `G` over
 `(q a)⁻¹ U`, the comparison sends the restriction to the point of the unit image of `s` to the
 restriction to `[y - a, y + a]` of the unit image of `s` in `(fibreEmb a y)⁻¹ G`. -/
-theorem stalkComparison_app_top (G : (D a).Sheaf (ModuleCat.{0} k)) {U : Opens realLine}
+theorem stalkComparison_app_top (G : TopologicalSheaf (ModuleCat.{0} k) (D a)) {U : Opens realLine}
     (hU : ⊤ ≤ (Opens.map (ptAt y)).obj U)
     (hU' : ⊤ ≤ (Opens.map (fibreEmb a y)).obj ((Opens.map (q a)).obj U))
     (s : G.presheaf.obj (op ((Opens.map (q a)).obj U))) :
     (stalkComparison k a y G).hom.app (op ⊤)
-        (((TopCat.Sheaf.pullback (ModuleCat.{0} k) (ptAt y)).obj
-            ((TopCat.Sheaf.pushforward (ModuleCat.{0} k) (q a)).obj G)).presheaf.map
+        (((TopologicalSheaf.pullback (ModuleCat.{0} k) (ptAt y)).obj
+            ((TopologicalSheaf.pushforward (ModuleCat.{0} k) (q a)).obj G)).presheaf.map
           (homOfLE hU).op
-          (((TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) (ptAt y)).unit.app
-            ((TopCat.Sheaf.pushforward (ModuleCat.{0} k) (q a)).obj G)).hom.app (op U) s)) =
-      ((TopCat.Sheaf.pullback (ModuleCat.{0} k) (fibreEmb a y)).obj G).presheaf.map
+          (((TopologicalSheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) (ptAt y)).unit.app
+            ((TopologicalSheaf.pushforward (ModuleCat.{0} k) (q a)).obj G)).hom.app (op U) s)) =
+      ((TopologicalSheaf.pullback (ModuleCat.{0} k) (fibreEmb a y)).obj G).presheaf.map
         (homOfLE hU').op
-        (((TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) (fibreEmb a y)).unit.app
+        (((TopologicalSheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) (fibreEmb a y)).unit.app
           G).hom.app (op ((Opens.map (q a)).obj U)) s) := by
   rw [← baseChangeSheaf_fibreEmb_app]
   exact baseChangeSheaf_app_hom_app_top k (fibreEmb_comp_q a y) G hU hU' s
 
 /-- The stalk comparison is natural in `G`. -/
-theorem stalkComparison_naturality {G G' : (D a).Sheaf (ModuleCat.{0} k)} (φ : G ⟶ G') :
-    (TopCat.Sheaf.pullback (ModuleCat.{0} k) (ptAt y)).map
-        ((TopCat.Sheaf.pushforward (ModuleCat.{0} k) (q a)).map φ) ≫ stalkComparison k a y G' =
+theorem stalkComparison_naturality {G G' : TopologicalSheaf (ModuleCat.{0} k) (D a)} (φ : G ⟶ G') :
+    (TopologicalSheaf.pullback (ModuleCat.{0} k) (ptAt y)).map
+        ((TopologicalSheaf.pushforward (ModuleCat.{0} k) (q a)).map φ) ≫ stalkComparison k a y G' =
       stalkComparison k a y G ≫
-        (TopCat.Sheaf.pushforward (ModuleCat.{0} k) (toPt _)).map
-          ((TopCat.Sheaf.pullback (ModuleCat.{0} k) (fibreEmb a y)).map φ) := by
+        (TopologicalSheaf.pushforward (ModuleCat.{0} k) (toPt _)).map
+          ((TopologicalSheaf.pullback (ModuleCat.{0} k) (fibreEmb a y)).map φ) := by
   rw [← baseChangeSheaf_fibreEmb_app, ← baseChangeSheaf_fibreEmb_app]
   exact (baseChangeSheaf k (fibreEmb_comp_q a y)).naturality φ
 
 /-- **The stalk comparison is an isomorphism** (degree-0 tautness of the fibre). -/
-instance isIso_stalkComparison (G : (D a).Sheaf (ModuleCat.{0} k)) :
+instance isIso_stalkComparison (G : TopologicalSheaf (ModuleCat.{0} k) (D a)) :
     IsIso (stalkComparison k a y G) := by
   rw [← baseChangeSheaf_fibreEmb_app]
   exact (isFibreParam_fibreEmb a y).isIso_baseChangeSheaf_app G
@@ -210,48 +210,48 @@ instance isIso_stalkComparison (G : (D a).Sheaf (ModuleCat.{0} k)) :
 comparison as a natural isomorphism `(q a)_* ⋙ (ptAt y)⁻¹ ≅ (fibreEmb a y)⁻¹ ⋙ Γ([y - a, y + a]; -)`
 of functors from sheaves of `k`-modules on `D a` to sheaves on the point. -/
 def stalkIso :
-    TopCat.Sheaf.pushforward (ModuleCat.{0} k) (q a) ⋙
-        TopCat.Sheaf.pullback (ModuleCat.{0} k) (ptAt y) ≅
-      TopCat.Sheaf.pullback (ModuleCat.{0} k) (fibreEmb a y) ⋙
-        TopCat.Sheaf.pushforward (ModuleCat.{0} k) (toPt (TopCat.of (Set.Icc (y - a) (y + a)))) :=
+    TopologicalSheaf.pushforward (ModuleCat.{0} k) (q a) ⋙
+        TopologicalSheaf.pullback (ModuleCat.{0} k) (ptAt y) ≅
+      TopologicalSheaf.pullback (ModuleCat.{0} k) (fibreEmb a y) ⋙
+        TopologicalSheaf.pushforward (ModuleCat.{0} k) (toPt (TopCat.of (Set.Icc (y - a) (y + a)))) :=
   NatIso.ofComponents (fun G => asIso (stalkComparison k a y G))
     (fun φ => stalkComparison_naturality k a y φ)
 
 /-- The components of `stalkIso` are the stalk comparisons. -/
 @[simp]
-theorem stalkIso_hom_app (G : (D a).Sheaf (ModuleCat.{0} k)) :
+theorem stalkIso_hom_app (G : TopologicalSheaf (ModuleCat.{0} k) (D a)) :
     (stalkIso k a y).hom.app G = stalkComparison k a y G := rfl
 
 /-- **The stalk of `(q a)_* G` at `y` as sections over the fibre.** The stalk at `y` of the direct
 image `(q a)_* G` is the module of sections of `(fibreEmb a y)⁻¹ G` over `[y - a, y + a]`
 (`stalkPullbackSheafIso`, `germ_top_bijective` and `stalkComparison` on global sections). -/
-def stalkSectionsIso (G : (D a).Sheaf (ModuleCat.{0} k)) :
-    ((TopCat.Sheaf.pushforward (ModuleCat.{0} k) (q a)).obj G).presheaf.stalk y ≅
-      ((TopCat.Sheaf.pullback (ModuleCat.{0} k) (fibreEmb a y)).obj G).presheaf.obj (op ⊤) :=
+def stalkSectionsIso (G : TopologicalSheaf (ModuleCat.{0} k) (D a)) :
+    ((TopologicalSheaf.pushforward (ModuleCat.{0} k) (q a)).obj G).presheaf.stalk y ≅
+      ((TopologicalSheaf.pullback (ModuleCat.{0} k) (fibreEmb a y)).obj G).presheaf.obj (op ⊤) :=
   have := (ConcreteCategory.isIso_iff_bijective _).2 (germ_top_bijective
-    ((TopCat.Sheaf.pullback (ModuleCat.{0} k) (ptAt y)).obj
-      ((TopCat.Sheaf.pushforward (ModuleCat.{0} k) (q a)).obj G)) PUnit.unit)
+    ((TopologicalSheaf.pullback (ModuleCat.{0} k) (ptAt y)).obj
+      ((TopologicalSheaf.pushforward (ModuleCat.{0} k) (q a)).obj G)) PUnit.unit)
   stalkPullbackSheafIso k (ptAt y) _ PUnit.unit ≪≫
-    (asIso (((TopCat.Sheaf.pullback (ModuleCat.{0} k) (ptAt y)).obj
-      ((TopCat.Sheaf.pushforward (ModuleCat.{0} k) (q a)).obj G)).presheaf.germ ⊤ PUnit.unit
+    (asIso (((TopologicalSheaf.pullback (ModuleCat.{0} k) (ptAt y)).obj
+      ((TopologicalSheaf.pushforward (ModuleCat.{0} k) (q a)).obj G)).presheaf.germ ⊤ PUnit.unit
         trivial)).symm ≪≫
-    ((TopCat.Sheaf.forget (ModuleCat.{0} k) pt).mapIso (asIso (stalkComparison k a y G))).app
+    ((TopologicalSheaf.forget (ModuleCat.{0} k) pt).mapIso (asIso (stalkComparison k a y G))).app
       (op ⊤)
 
 end stalk
 
 section formula
 
-variable (a y : ℝ) [HasDerivedCategory ((D a).Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (realLine.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory ((TopCat.of (Set.Icc (y - a) (y + a))).Sheaf (ModuleCat.{0} k))]
+variable (a y : ℝ) [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (D a))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc (y - a) (y + a))))]
 
 /-- **The stalk formula for the band projections exists.** For `F ∈ D⁺(Sh(D a))`, the stalk at
 `y` of `R(q a)_* F` (its inverse image `(ptAt y)⁻¹` to the point) is isomorphic in `D⁺(Sh pt)` to
 `RΓ` of the fibre `(q a)⁻¹ {y} ≅ [y - a, y + a]` with coefficients in `(fibreEmb a y)⁻¹ F`; in
 particular so are their `Hⁱ`. -/
-theorem nonempty_stalkFormula (F : DerivedCategory.Plus ((D a).Sheaf (ModuleCat.{0} k))) :
+theorem nonempty_stalkFormula (F : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) (D a))) :
     Nonempty ((pullbackPlus k (ptAt y)).obj ((pushforwardPlus k (q a)).obj F) ≅
       (pushforwardPlus k (toPt (TopCat.of (Set.Icc (y - a) (y + a))))).obj
         ((pullbackPlus k (fibreEmb a y)).obj F)) :=
@@ -263,7 +263,7 @@ every degree `i`, `Hⁱ` of the stalk at `y` of `R(q a)_* F` (read through `(ptA
 isomorphic to `Hⁱ((q a)⁻¹ {y}; (fibreEmb a y)⁻¹ F)`, the fibre parametrised by
 `[y - a, y + a]`. -/
 theorem nonempty_stalkFormula_homology
-    (F : DerivedCategory.Plus ((D a).Sheaf (ModuleCat.{0} k))) (i : ℤ) :
+    (F : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) (D a))) (i : ℤ) :
     Nonempty ((DerivedCategory.Plus.homologyFunctor _ i).obj
         ((pullbackPlus k (ptAt y)).obj ((pushforwardPlus k (q a)).obj F)) ≅
       (DerivedCategory.Plus.homologyFunctor _ i).obj
@@ -273,7 +273,7 @@ theorem nonempty_stalkFormula_homology
 
 /-- **Stalks of `R(q a)_*` of a sheaf vanish above degree one.** For a sheaf `G` of `k`-modules on
 `D a` placed in degree `0`, `Hⁱ` of the stalk at `y` of `R(q a)_* G` vanishes for `2 ≤ i`. -/
-theorem isZero_H_stalk_pushforwardPlus_q (G : (D a).Sheaf (ModuleCat.{0} k)) {i : ℤ}
+theorem isZero_H_stalk_pushforwardPlus_q (G : TopologicalSheaf (ModuleCat.{0} k) (D a)) {i : ℤ}
     (hi : 2 ≤ i) :
     IsZero ((DerivedCategory.Plus.homologyFunctor _ i).obj
       ((pullbackPlus k (ptAt y)).obj ((pushforwardPlus k (q a)).obj

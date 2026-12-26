@@ -3,7 +3,7 @@ import TDA.Sheaf.BaseChange
 /-!
 # The underived base change and pasting of base-change squares
 
-Let `k` be a ring and write `Sh(X) := X.Sheaf (ModuleCat k)`. For a commutative square
+Let `k` be a ring and write `Sh(X) := TopologicalSheaf (ModuleCat k) X`. For a commutative square
 `w : g' ≫ f = f' ≫ g` of continuous maps
 
 ```
@@ -153,10 +153,10 @@ variable {X Y X' Y' : TopCat.{0}} {f : X ⟶ Y} {g : Y' ⟶ Y} {f' : X' ⟶ Y'} 
 /-- For a commutative square `w : g' ≫ f = f' ≫ g`, the isomorphism of sheaf inverse images
 `g⁻¹ ⋙ f'⁻¹ ≅ (f' ≫ g)⁻¹ = (g' ≫ f)⁻¹ ≅ f⁻¹ ⋙ g'⁻¹` (through `pullbackCompIso` and `w`). -/
 def pullbackSquareSheaf (w : g' ≫ f = f' ≫ g) :
-    TopCat.Sheaf.pullback (ModuleCat.{0} k) g ⋙ TopCat.Sheaf.pullback (ModuleCat.{0} k) f' ⟶
-      TopCat.Sheaf.pullback (ModuleCat.{0} k) f ⋙ TopCat.Sheaf.pullback (ModuleCat.{0} k) g' :=
+    TopologicalSheaf.pullback (ModuleCat.{0} k) g ⋙ TopologicalSheaf.pullback (ModuleCat.{0} k) f' ⟶
+      TopologicalSheaf.pullback (ModuleCat.{0} k) f ⋙ TopologicalSheaf.pullback (ModuleCat.{0} k) g' :=
   (pullbackCompIso k f' g).hom ≫
-    eqToHom (congrArg (TopCat.Sheaf.pullback (ModuleCat.{0} k)) w.symm) ≫
+    eqToHom (congrArg (TopologicalSheaf.pullback (ModuleCat.{0} k)) w.symm) ≫
     (pullbackCompIso k g' f).inv
 
 /-- `pullbackSquareSheaf` is invertible. -/
@@ -168,83 +168,83 @@ instance isIso_pullbackSquareSheaf (w : g' ≫ f = f' ≫ g) : IsIso (pullbackSq
 `w : g' ≫ f = f' ≫ g`, that is `g⁻¹ ∘ f_* ⟶ f'_* ∘ g'⁻¹` on sheaves of `k`-modules: the mate of
 `pullbackSquareSheaf k w` for the sheaf adjunctions `f⁻¹ ⊣ f_*` and `f'⁻¹ ⊣ f'_*`. -/
 def baseChangeSheaf (w : g' ≫ f = f' ≫ g) :
-    TopCat.Sheaf.pushforward (ModuleCat.{0} k) f ⋙ TopCat.Sheaf.pullback (ModuleCat.{0} k) g ⟶
-      TopCat.Sheaf.pullback (ModuleCat.{0} k) g' ⋙ TopCat.Sheaf.pushforward (ModuleCat.{0} k) f' :=
-  mateEquiv (TopCat.Sheaf.pullbackPushforwardAdjunction _ f)
-    (TopCat.Sheaf.pullbackPushforwardAdjunction _ f') (pullbackSquareSheaf k w)
+    TopologicalSheaf.pushforward (ModuleCat.{0} k) f ⋙ TopologicalSheaf.pullback (ModuleCat.{0} k) g ⟶
+      TopologicalSheaf.pullback (ModuleCat.{0} k) g' ⋙ TopologicalSheaf.pushforward (ModuleCat.{0} k) f' :=
+  mateEquiv (TopologicalSheaf.pullbackPushforwardAdjunction _ f)
+    (TopologicalSheaf.pullbackPushforwardAdjunction _ f') (pullbackSquareSheaf k w)
 
 /-- The components of `baseChangeSheaf`: the unit of `f'`, then `pullbackSquareSheaf`, then the
 counit of `f`. -/
-lemma baseChangeSheaf_app (w : g' ≫ f = f' ≫ g) (G : X.Sheaf (ModuleCat.{0} k)) :
+lemma baseChangeSheaf_app (w : g' ≫ f = f' ≫ g) (G : TopologicalSheaf (ModuleCat.{0} k) X) :
     (baseChangeSheaf k w).app G =
-      (TopCat.Sheaf.pullbackPushforwardAdjunction _ f').unit.app
-          ((TopCat.Sheaf.pullback _ g).obj ((TopCat.Sheaf.pushforward _ f).obj G)) ≫
-        (TopCat.Sheaf.pushforward _ f').map
-          ((pullbackSquareSheaf k w).app ((TopCat.Sheaf.pushforward _ f).obj G)) ≫
-        (TopCat.Sheaf.pushforward _ f').map ((TopCat.Sheaf.pullback _ g').map
-          ((TopCat.Sheaf.pullbackPushforwardAdjunction _ f).counit.app G)) :=
+      (TopologicalSheaf.pullbackPushforwardAdjunction _ f').unit.app
+          ((TopologicalSheaf.pullback _ g).obj ((TopologicalSheaf.pushforward _ f).obj G)) ≫
+        (TopologicalSheaf.pushforward _ f').map
+          ((pullbackSquareSheaf k w).app ((TopologicalSheaf.pushforward _ f).obj G)) ≫
+        (TopologicalSheaf.pushforward _ f').map ((TopologicalSheaf.pullback _ g').map
+          ((TopologicalSheaf.pullbackPushforwardAdjunction _ f).counit.app G)) :=
   mateEquiv_app _ _ _ G
 
 /-- The unit of `a` followed by `a_*` of the identification `a⁻¹ = b⁻¹` and of `ψ`, for `a = b`,
 is the unit of `b` followed by `b_*` of `ψ`, up to the identification `b_* = a_*`. -/
 private lemma unit_eqToHom {a b : X' ⟶ Y} (e : a = b)
-    (h : TopCat.Sheaf.pullback (ModuleCat.{0} k) a = TopCat.Sheaf.pullback (ModuleCat.{0} k) b)
-    (F : Y.Sheaf (ModuleCat.{0} k)) {Z : X'.Sheaf (ModuleCat.{0} k)}
-    (ψ : (TopCat.Sheaf.pullback (ModuleCat.{0} k) b).obj F ⟶ Z) :
-    (TopCat.Sheaf.pullbackPushforwardAdjunction _ a).unit.app F ≫
-        (TopCat.Sheaf.pushforward _ a).map ((eqToHom h).app F) ≫
-        (TopCat.Sheaf.pushforward _ a).map ψ =
-      (TopCat.Sheaf.pullbackPushforwardAdjunction _ b).unit.app F ≫
-        (TopCat.Sheaf.pushforward _ b).map ψ ≫ eqToHom (by subst e; rfl) := by
+    (h : TopologicalSheaf.pullback (ModuleCat.{0} k) a = TopologicalSheaf.pullback (ModuleCat.{0} k) b)
+    (F : TopologicalSheaf (ModuleCat.{0} k) Y) {Z : TopologicalSheaf (ModuleCat.{0} k) X'}
+    (ψ : (TopologicalSheaf.pullback (ModuleCat.{0} k) b).obj F ⟶ Z) :
+    (TopologicalSheaf.pullbackPushforwardAdjunction _ a).unit.app F ≫
+        (TopologicalSheaf.pushforward _ a).map ((eqToHom h).app F) ≫
+        (TopologicalSheaf.pushforward _ a).map ψ =
+      (TopologicalSheaf.pullbackPushforwardAdjunction _ b).unit.app F ≫
+        (TopologicalSheaf.pushforward _ b).map ψ ≫ eqToHom (by subst e; rfl) := by
   subst e
   simp
 
 /-- **The adjoint of the underived base change.** For `g⁻¹ ⊣ g_*`, the adjoint of
 `baseChangeSheaf k w` at `G` is `f_*` of the unit `G ⟶ g'_* g'⁻¹ G`, read in
 `g_* f'_* g'⁻¹ G = (f' ≫ g)_* g'⁻¹ G = (g' ≫ f)_* g'⁻¹ G`. -/
-theorem unit_baseChangeSheaf (w : g' ≫ f = f' ≫ g) (G : X.Sheaf (ModuleCat.{0} k)) :
-    (TopCat.Sheaf.pullbackPushforwardAdjunction _ g).unit.app
-        ((TopCat.Sheaf.pushforward _ f).obj G) ≫
-      (TopCat.Sheaf.pushforward _ g).map ((baseChangeSheaf k w).app G) =
-    (TopCat.Sheaf.pushforward _ f).map
-        ((TopCat.Sheaf.pullbackPushforwardAdjunction _ g').unit.app G) ≫
+theorem unit_baseChangeSheaf (w : g' ≫ f = f' ≫ g) (G : TopologicalSheaf (ModuleCat.{0} k) X) :
+    (TopologicalSheaf.pullbackPushforwardAdjunction _ g).unit.app
+        ((TopologicalSheaf.pushforward _ f).obj G) ≫
+      (TopologicalSheaf.pushforward _ g).map ((baseChangeSheaf k w).app G) =
+    (TopologicalSheaf.pushforward _ f).map
+        ((TopologicalSheaf.pullbackPushforwardAdjunction _ g').unit.app G) ≫
       eqToHom (by
-        change (TopCat.Sheaf.pushforward (ModuleCat.{0} k) (g' ≫ f)).obj _ =
-          (TopCat.Sheaf.pushforward (ModuleCat.{0} k) (f' ≫ g)).obj _
+        change (TopologicalSheaf.pushforward (ModuleCat.{0} k) (g' ≫ f)).obj _ =
+          (TopologicalSheaf.pushforward (ModuleCat.{0} k) (f' ≫ g)).obj _
         rw [w]) := by
-  let F := (TopCat.Sheaf.pushforward (ModuleCat.{0} k) f).obj G
-  have e₁ : (TopCat.Sheaf.pullbackPushforwardAdjunction _ g).unit.app F ≫
-      (TopCat.Sheaf.pushforward _ g).map
-        ((TopCat.Sheaf.pullbackPushforwardAdjunction _ f').unit.app
-          ((TopCat.Sheaf.pullback _ g).obj F)) ≫
-      (TopCat.Sheaf.pushforward _ g).map ((TopCat.Sheaf.pushforward _ f').map
+  let F := (TopologicalSheaf.pushforward (ModuleCat.{0} k) f).obj G
+  have e₁ : (TopologicalSheaf.pullbackPushforwardAdjunction _ g).unit.app F ≫
+      (TopologicalSheaf.pushforward _ g).map
+        ((TopologicalSheaf.pullbackPushforwardAdjunction _ f').unit.app
+          ((TopologicalSheaf.pullback _ g).obj F)) ≫
+      (TopologicalSheaf.pushforward _ g).map ((TopologicalSheaf.pushforward _ f').map
         ((pullbackCompIso k f' g).hom.app F)) =
-      (TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) (f' ≫ g)).unit.app F :=
+      (TopologicalSheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) (f' ≫ g)).unit.app F :=
     unit_pullbackCompIso_hom_app k f' g F
-  have e₂ : (TopCat.Sheaf.pullbackPushforwardAdjunction _ (g' ≫ f)).unit.app F =
-      (TopCat.Sheaf.pullbackPushforwardAdjunction _ f).unit.app F ≫
-        (TopCat.Sheaf.pushforward _ f).map
-          ((TopCat.Sheaf.pullbackPushforwardAdjunction _ g').unit.app
-            ((TopCat.Sheaf.pullback _ f).obj F)) ≫
-        (TopCat.Sheaf.pushforward _ f).map ((TopCat.Sheaf.pushforward _ g').map
+  have e₂ : (TopologicalSheaf.pullbackPushforwardAdjunction _ (g' ≫ f)).unit.app F =
+      (TopologicalSheaf.pullbackPushforwardAdjunction _ f).unit.app F ≫
+        (TopologicalSheaf.pushforward _ f).map
+          ((TopologicalSheaf.pullbackPushforwardAdjunction _ g').unit.app
+            ((TopologicalSheaf.pullback _ f).obj F)) ≫
+        (TopologicalSheaf.pushforward _ f).map ((TopologicalSheaf.pushforward _ g').map
           ((pullbackCompIso k g' f).hom.app F)) :=
     (unit_pullbackCompIso_hom_app k g' f F).symm
-  have e₃ := (TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) g').unit.naturality
-    ((TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) f).counit.app G)
+  have e₃ := (TopologicalSheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) g').unit.naturality
+    ((TopologicalSheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) f).counit.app G)
   have e₄ := unit_eqToHom k w.symm (by rw [w]) F
-    ((pullbackCompIso k g' f).inv.app F ≫ (TopCat.Sheaf.pullback _ g').map
-      ((TopCat.Sheaf.pullbackPushforwardAdjunction _ f).counit.app G))
+    ((pullbackCompIso k g' f).inv.app F ≫ (TopologicalSheaf.pullback _ g').map
+      ((TopologicalSheaf.pullbackPushforwardAdjunction _ f).counit.app G))
   rw [baseChangeSheaf_app, pullbackSquareSheaf, NatTrans.comp_app, NatTrans.comp_app]
   simp only [Functor.map_comp, Category.assoc]
-  have e₅ : (TopCat.Sheaf.pullbackPushforwardAdjunction _ (g' ≫ f)).unit.app F ≫
-      (TopCat.Sheaf.pushforward _ (g' ≫ f)).map ((pullbackCompIso k g' f).inv.app F ≫
-        (TopCat.Sheaf.pullback _ g').map
-          ((TopCat.Sheaf.pullbackPushforwardAdjunction _ f).counit.app G)) =
-      (TopCat.Sheaf.pushforward _ f).map
-        ((TopCat.Sheaf.pullbackPushforwardAdjunction _ g').unit.app G) := by
-    change _ ≫ (TopCat.Sheaf.pushforward _ f).map ((TopCat.Sheaf.pushforward _ g').map
-      ((pullbackCompIso k g' f).inv.app F ≫ (TopCat.Sheaf.pullback _ g').map
-          ((TopCat.Sheaf.pullbackPushforwardAdjunction _ f).counit.app G))) = _
+  have e₅ : (TopologicalSheaf.pullbackPushforwardAdjunction _ (g' ≫ f)).unit.app F ≫
+      (TopologicalSheaf.pushforward _ (g' ≫ f)).map ((pullbackCompIso k g' f).inv.app F ≫
+        (TopologicalSheaf.pullback _ g').map
+          ((TopologicalSheaf.pullbackPushforwardAdjunction _ f).counit.app G)) =
+      (TopologicalSheaf.pushforward _ f).map
+        ((TopologicalSheaf.pullbackPushforwardAdjunction _ g').unit.app G) := by
+    change _ ≫ (TopologicalSheaf.pushforward _ f).map ((TopologicalSheaf.pushforward _ g').map
+      ((pullbackCompIso k g' f).inv.app F ≫ (TopologicalSheaf.pullback _ g').map
+          ((TopologicalSheaf.pullbackPushforwardAdjunction _ f).counit.app G))) = _
     rw [e₂]
     simp only [Category.assoc, ← Functor.map_comp, Iso.hom_inv_id_app_assoc]
     simp only [Functor.id_map, Functor.comp_map, Functor.id_obj, Functor.comp_obj] at e₃
@@ -263,9 +263,9 @@ open TopologicalSpace Opposite
 /-- The identification of the direct images along equal maps `a = b` acts on sections by
 restriction. -/
 private lemma pushforward_eqToHom_hom_app {a b : X' ⟶ Y} (e : a = b)
-    (H : X'.Sheaf (ModuleCat.{0} k))
-    (h : (TopCat.Sheaf.pushforward (ModuleCat.{0} k) a).obj H =
-      (TopCat.Sheaf.pushforward (ModuleCat.{0} k) b).obj H) (U : Opens Y)
+    (H : TopologicalSheaf (ModuleCat.{0} k) X')
+    (h : (TopologicalSheaf.pushforward (ModuleCat.{0} k) a).obj H =
+      (TopologicalSheaf.pushforward (ModuleCat.{0} k) b).obj H) (U : Opens Y)
     (x : H.presheaf.obj (op ((Opens.map a).obj U))) :
     (eqToHom h).hom.app (op U) x =
       H.presheaf.map
@@ -285,23 +285,23 @@ private lemma presheaf_map_map_apply' (P : (Opens X')ᵒᵖ ⥤ ModuleCat.{0} k)
 /-- **The underived base change on sections.** For an open `U` of `Y` with `⊤ ≤ g⁻¹ U` and a
 section `s` of `G` over `f⁻¹ U`, `baseChangeSheaf k w` sends the restriction to `Y'` of the unit
 image of `s` in `g⁻¹ f_* G` to the restriction to `X'` of the unit image of `s` in `g'⁻¹ G`. -/
-theorem baseChangeSheaf_app_hom_app_top (w : g' ≫ f = f' ≫ g) (G : X.Sheaf (ModuleCat.{0} k))
+theorem baseChangeSheaf_app_hom_app_top (w : g' ≫ f = f' ≫ g) (G : TopologicalSheaf (ModuleCat.{0} k) X)
     {U : Opens Y} (hU : ⊤ ≤ (Opens.map g).obj U)
     (hU' : ⊤ ≤ (Opens.map g').obj ((Opens.map f).obj U))
     (s : G.presheaf.obj (op ((Opens.map f).obj U))) :
     ((baseChangeSheaf k w).app G).hom.app (op ⊤)
-        (((TopCat.Sheaf.pullback (ModuleCat.{0} k) g).obj
-            ((TopCat.Sheaf.pushforward (ModuleCat.{0} k) f).obj G)).presheaf.map (homOfLE hU).op
-          (((TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) g).unit.app
-            ((TopCat.Sheaf.pushforward (ModuleCat.{0} k) f).obj G)).hom.app (op U) s)) =
-      ((TopCat.Sheaf.pullback (ModuleCat.{0} k) g').obj G).presheaf.map (homOfLE hU').op
-        (((TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) g').unit.app G).hom.app
+        (((TopologicalSheaf.pullback (ModuleCat.{0} k) g).obj
+            ((TopologicalSheaf.pushforward (ModuleCat.{0} k) f).obj G)).presheaf.map (homOfLE hU).op
+          (((TopologicalSheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) g).unit.app
+            ((TopologicalSheaf.pushforward (ModuleCat.{0} k) f).obj G)).hom.app (op U) s)) =
+      ((TopologicalSheaf.pullback (ModuleCat.{0} k) g').obj G).presheaf.map (homOfLE hU').op
+        (((TopologicalSheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) g').unit.app G).hom.app
           (op ((Opens.map f).obj U)) s) := by
-  let H := (TopCat.Sheaf.pullback (ModuleCat.{0} k) g').obj G
+  let H := (TopologicalSheaf.pullback (ModuleCat.{0} k) g').obj G
   have h1 := congrArg (fun φ => φ.hom.app (op U) s) (unit_baseChangeSheaf k w G)
   have h2 := pushforward_eqToHom_hom_app k w H
-    (congrArg (fun c => (TopCat.Sheaf.pushforward (ModuleCat.{0} k) c).obj H) w) U
-    (((TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) g').unit.app G).hom.app
+    (congrArg (fun c => (TopologicalSheaf.pushforward (ModuleCat.{0} k) c).obj H) w) U
+    (((TopologicalSheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) g').unit.app G).hom.app
       (op ((Opens.map f).obj U)) s)
   refine (NatTrans.naturality_apply ((baseChangeSheaf k w).app G).hom (homOfLE hU).op _).trans ?_
   exact (congrArg (H.presheaf.map ((Opens.map f').map (homOfLE hU)).op)
@@ -318,19 +318,19 @@ variable {X Y X' Y' : TopCat.{0}} {f : X ⟶ Y} {g : Y' ⟶ Y} {f' : X' ⟶ Y'} 
 /-- `pullbackSquareSheaf` applied termwise to bounded below cochain complexes:
 `g⁻¹ ⋙ f'⁻¹ ⟶ f⁻¹ ⋙ g'⁻¹` through `mapCochainComplexPlusCompIso` of `pullbackCompIso` and `w`. -/
 def pullbackSquareCochain (w : g' ≫ f = f' ≫ g) :
-    (TopCat.Sheaf.pullback (ModuleCat.{0} k) g).mapCochainComplexPlus ⋙
-        (TopCat.Sheaf.pullback (ModuleCat.{0} k) f').mapCochainComplexPlus ⟶
-      (TopCat.Sheaf.pullback (ModuleCat.{0} k) f).mapCochainComplexPlus ⋙
-        (TopCat.Sheaf.pullback (ModuleCat.{0} k) g').mapCochainComplexPlus :=
+    (TopologicalSheaf.pullback (ModuleCat.{0} k) g).mapCochainComplexPlus ⋙
+        (TopologicalSheaf.pullback (ModuleCat.{0} k) f').mapCochainComplexPlus ⟶
+      (TopologicalSheaf.pullback (ModuleCat.{0} k) f).mapCochainComplexPlus ⋙
+        (TopologicalSheaf.pullback (ModuleCat.{0} k) g').mapCochainComplexPlus :=
   (mapCochainComplexPlusCompIso (pullbackCompIso k f' g)).hom ≫
     NatTrans.mapCochainComplexPlus
-      (eqToHom (congrArg (TopCat.Sheaf.pullback (ModuleCat.{0} k)) w.symm)) ≫
+      (eqToHom (congrArg (TopologicalSheaf.pullback (ModuleCat.{0} k)) w.symm)) ≫
     (mapCochainComplexPlusCompIso (pullbackCompIso k g' f)).inv
 
 /-- In degree `n`, `pullbackSquareCochain` is `pullbackSquareSheaf` at the `n`-th term. -/
 @[simp]
 lemma pullbackSquareCochain_app_hom_f (w : g' ≫ f = f' ≫ g)
-    (M : CochainComplex.Plus (Y.Sheaf (ModuleCat.{0} k))) (n : ℤ) :
+    (M : CochainComplex.Plus (TopologicalSheaf (ModuleCat.{0} k) Y)) (n : ℤ) :
     ((pullbackSquareCochain k w).app M).hom.f n = (pullbackSquareSheaf k w).app (M.obj.X n) := by
   simp [pullbackSquareCochain, pullbackSquareSheaf]
 
@@ -338,32 +338,32 @@ lemma pullbackSquareCochain_app_hom_f (w : g' ≫ f = f' ≫ g)
 termwise adjunctions `pullbackPushforwardAdjunctionPlus` of `f` and `f'`. In degree `n` it is
 `baseChangeSheaf k w` at the `n`-th term (`baseChangeCochain_app_hom_f`). -/
 def baseChangeCochain (w : g' ≫ f = f' ≫ g) :
-    (TopCat.Sheaf.pushforward (ModuleCat.{0} k) f).mapCochainComplexPlus ⋙
-        (TopCat.Sheaf.pullback (ModuleCat.{0} k) g).mapCochainComplexPlus ⟶
-      (TopCat.Sheaf.pullback (ModuleCat.{0} k) g').mapCochainComplexPlus ⋙
-        (TopCat.Sheaf.pushforward (ModuleCat.{0} k) f').mapCochainComplexPlus :=
+    (TopologicalSheaf.pushforward (ModuleCat.{0} k) f).mapCochainComplexPlus ⋙
+        (TopologicalSheaf.pullback (ModuleCat.{0} k) g).mapCochainComplexPlus ⟶
+      (TopologicalSheaf.pullback (ModuleCat.{0} k) g').mapCochainComplexPlus ⋙
+        (TopologicalSheaf.pushforward (ModuleCat.{0} k) f').mapCochainComplexPlus :=
   mateEquiv (pullbackPushforwardAdjunctionPlus k f) (pullbackPushforwardAdjunctionPlus k f')
     (pullbackSquareCochain k w)
 
 /-- The components of `baseChangeCochain`: the termwise unit of `f'`, then
 `pullbackSquareCochain`, then the termwise counit of `f`. -/
 lemma baseChangeCochain_app (w : g' ≫ f = f' ≫ g)
-    (K : CochainComplex.Plus (X.Sheaf (ModuleCat.{0} k))) :
+    (K : CochainComplex.Plus (TopologicalSheaf (ModuleCat.{0} k) X)) :
     (baseChangeCochain k w).app K =
-      (unitCochain k f').app ((TopCat.Sheaf.pullback (ModuleCat.{0} k) g).mapCochainComplexPlus.obj
-          ((TopCat.Sheaf.pushforward (ModuleCat.{0} k) f).mapCochainComplexPlus.obj K)) ≫
-        (TopCat.Sheaf.pushforward (ModuleCat.{0} k) f').mapCochainComplexPlus.map
+      (unitCochain k f').app ((TopologicalSheaf.pullback (ModuleCat.{0} k) g).mapCochainComplexPlus.obj
+          ((TopologicalSheaf.pushforward (ModuleCat.{0} k) f).mapCochainComplexPlus.obj K)) ≫
+        (TopologicalSheaf.pushforward (ModuleCat.{0} k) f').mapCochainComplexPlus.map
           ((pullbackSquareCochain k w).app
-            ((TopCat.Sheaf.pushforward (ModuleCat.{0} k) f).mapCochainComplexPlus.obj K)) ≫
-        (TopCat.Sheaf.pushforward (ModuleCat.{0} k) f').mapCochainComplexPlus.map
-          ((TopCat.Sheaf.pullback (ModuleCat.{0} k) g').mapCochainComplexPlus.map
+            ((TopologicalSheaf.pushforward (ModuleCat.{0} k) f).mapCochainComplexPlus.obj K)) ≫
+        (TopologicalSheaf.pushforward (ModuleCat.{0} k) f').mapCochainComplexPlus.map
+          ((TopologicalSheaf.pullback (ModuleCat.{0} k) g').mapCochainComplexPlus.map
             ((pullbackPushforwardAdjunctionPlus k f).counit.app K)) :=
   mateEquiv_app _ _ _ K
 
 /-- In degree `n`, `baseChangeCochain` is `baseChangeSheaf` at the `n`-th term. -/
 @[simp]
 lemma baseChangeCochain_app_hom_f (w : g' ≫ f = f' ≫ g)
-    (K : CochainComplex.Plus (X.Sheaf (ModuleCat.{0} k))) (n : ℤ) :
+    (K : CochainComplex.Plus (TopologicalSheaf (ModuleCat.{0} k) X)) (n : ℤ) :
     ((baseChangeCochain k w).app K).hom.f n = (baseChangeSheaf k w).app (K.obj.X n) := by
   rw [baseChangeCochain_app, baseChangeSheaf_app]
   simp only [ObjectProperty.FullSubcategory.comp_hom, HomologicalComplex.comp_f,
@@ -375,8 +375,8 @@ lemma baseChangeCochain_app_hom_f (w : g' ≫ f = f' ≫ g)
 /-- If the underived base change of `w` is invertible at every sheaf, its termwise version is an
 isomorphism of complexes at every bounded below complex `K`. -/
 theorem isIso_baseChangeCochain_app (w : g' ≫ f = f' ≫ g)
-    (h : ∀ G : X.Sheaf (ModuleCat.{0} k), IsIso ((baseChangeSheaf k w).app G))
-    (K : CochainComplex.Plus (X.Sheaf (ModuleCat.{0} k))) :
+    (h : ∀ G : TopologicalSheaf (ModuleCat.{0} k) X, IsIso ((baseChangeSheaf k w).app G))
+    (K : CochainComplex.Plus (TopologicalSheaf (ModuleCat.{0} k) X)) :
     IsIso ((baseChangeCochain k w).app K) := by
   have : ∀ n, IsIso (((CochainComplex.Plus.ι _).map ((baseChangeCochain k w).app K)).f n) :=
     fun n => by
@@ -392,9 +392,10 @@ end cochain
 section derived
 
 variable {X Y X' Y' : TopCat.{0}}
-  [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))] [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (X'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Y'.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y')]
   {f : X ⟶ Y} {g : Y' ⟶ Y} {f' : X' ⟶ Y'} {g' : X' ⟶ X}
 
 /-- The derived inverse-image square with its middle map written as an equality morphism. -/
@@ -407,23 +408,23 @@ private lemma pullbackPlusSquare_eq (w : g' ≫ f = f' ≫ g) :
 termwise `A₀`; the identification along `f' ≫ g = ψ` is eliminated by `subst`. -/
 private lemma pullbackPlusSquare_fac_app_aux {ψ : X' ⟶ Y} (e : f' ≫ g = ψ)
     (p : pullbackPlus k (f' ≫ g) = pullbackPlus k ψ)
-    (p₀ : TopCat.Sheaf.pullback (ModuleCat.{0} k) (f' ≫ g) =
-      TopCat.Sheaf.pullback (ModuleCat.{0} k) ψ)
+    (p₀ : TopologicalSheaf.pullback (ModuleCat.{0} k) (f' ≫ g) =
+      TopologicalSheaf.pullback (ModuleCat.{0} k) ψ)
     (A : pullbackPlus k ψ ⟶ pullbackPlus k f ⋙ pullbackPlus k g')
-    (A₀ : (TopCat.Sheaf.pullback (ModuleCat.{0} k) ψ).mapCochainComplexPlus ⟶
-      (TopCat.Sheaf.pullback (ModuleCat.{0} k) f).mapCochainComplexPlus ⋙
-        (TopCat.Sheaf.pullback (ModuleCat.{0} k) g').mapCochainComplexPlus)
-    (M : CochainComplex.Plus (Y.Sheaf (ModuleCat.{0} k)))
-    (Γ : DerivedCategory.Plus.Q.obj ((TopCat.Sheaf.pullback (ModuleCat.{0} k) g').mapCochainComplexPlus.obj
-        ((TopCat.Sheaf.pullback (ModuleCat.{0} k) f).mapCochainComplexPlus.obj M)) ⟶
+    (A₀ : (TopologicalSheaf.pullback (ModuleCat.{0} k) ψ).mapCochainComplexPlus ⟶
+      (TopologicalSheaf.pullback (ModuleCat.{0} k) f).mapCochainComplexPlus ⋙
+        (TopologicalSheaf.pullback (ModuleCat.{0} k) g').mapCochainComplexPlus)
+    (M : CochainComplex.Plus (TopologicalSheaf (ModuleCat.{0} k) Y))
+    (Γ : DerivedCategory.Plus.Q.obj ((TopologicalSheaf.pullback (ModuleCat.{0} k) g').mapCochainComplexPlus.obj
+        ((TopologicalSheaf.pullback (ModuleCat.{0} k) f).mapCochainComplexPlus.obj M)) ⟶
       (pullbackPlus k f ⋙ pullbackPlus k g').obj (DerivedCategory.Plus.Q.obj M))
-    (hA : (TopCat.Sheaf.pullback (ModuleCat.{0} k) ψ).rightDerivedFunctorPlusUnit.app M ≫
+    (hA : (TopologicalSheaf.pullback (ModuleCat.{0} k) ψ).rightDerivedFunctorPlusUnit.app M ≫
         A.app (DerivedCategory.Plus.Q.obj M) =
       DerivedCategory.Plus.Q.map (A₀.app M) ≫ Γ) :
-    (TopCat.Sheaf.pullback (ModuleCat.{0} k) f').rightDerivedFunctorPlusUnit.app
-        ((TopCat.Sheaf.pullback (ModuleCat.{0} k) g).mapCochainComplexPlus.obj M) ≫
+    (TopologicalSheaf.pullback (ModuleCat.{0} k) f').rightDerivedFunctorPlusUnit.app
+        ((TopologicalSheaf.pullback (ModuleCat.{0} k) g).mapCochainComplexPlus.obj M) ≫
       (pullbackPlus k f').map
-        ((TopCat.Sheaf.pullback (ModuleCat.{0} k) g).rightDerivedFunctorPlusUnit.app M) ≫
+        ((TopologicalSheaf.pullback (ModuleCat.{0} k) g).rightDerivedFunctorPlusUnit.app M) ≫
       ((pullbackPlusCompIso k f' g).hom ≫ eqToHom p ≫ A).app (DerivedCategory.Plus.Q.obj M) =
     DerivedCategory.Plus.Q.map (((mapCochainComplexPlusCompIso (pullbackCompIso k f' g)).hom ≫
       NatTrans.mapCochainComplexPlus (eqToHom p₀) ≫ A₀).app M) ≫ Γ := by
@@ -437,17 +438,17 @@ private lemma pullbackPlusSquare_fac_app_aux {ψ : X' ⟶ Y} (e : f' ≫ g = ψ)
 followed by the comparisons of `g'⁻¹` and `f⁻¹`. -/
 @[reassoc]
 lemma pullbackPlusSquare_fac_app (w : g' ≫ f = f' ≫ g)
-    (M : CochainComplex.Plus (Y.Sheaf (ModuleCat.{0} k))) :
-    (TopCat.Sheaf.pullback (ModuleCat.{0} k) f').rightDerivedFunctorPlusUnit.app
-        ((TopCat.Sheaf.pullback (ModuleCat.{0} k) g).mapCochainComplexPlus.obj M) ≫
+    (M : CochainComplex.Plus (TopologicalSheaf (ModuleCat.{0} k) Y)) :
+    (TopologicalSheaf.pullback (ModuleCat.{0} k) f').rightDerivedFunctorPlusUnit.app
+        ((TopologicalSheaf.pullback (ModuleCat.{0} k) g).mapCochainComplexPlus.obj M) ≫
       (pullbackPlus k f').map
-        ((TopCat.Sheaf.pullback (ModuleCat.{0} k) g).rightDerivedFunctorPlusUnit.app M) ≫
+        ((TopologicalSheaf.pullback (ModuleCat.{0} k) g).rightDerivedFunctorPlusUnit.app M) ≫
       (pullbackPlusSquare k w).app (DerivedCategory.Plus.Q.obj M) =
     DerivedCategory.Plus.Q.map ((pullbackSquareCochain k w).app M) ≫
-      (TopCat.Sheaf.pullback (ModuleCat.{0} k) g').rightDerivedFunctorPlusUnit.app
-        ((TopCat.Sheaf.pullback (ModuleCat.{0} k) f).mapCochainComplexPlus.obj M) ≫
+      (TopologicalSheaf.pullback (ModuleCat.{0} k) g').rightDerivedFunctorPlusUnit.app
+        ((TopologicalSheaf.pullback (ModuleCat.{0} k) f).mapCochainComplexPlus.obj M) ≫
       (pullbackPlus k g').map
-        ((TopCat.Sheaf.pullback (ModuleCat.{0} k) f).rightDerivedFunctorPlusUnit.app M) := by
+        ((TopologicalSheaf.pullback (ModuleCat.{0} k) f).rightDerivedFunctorPlusUnit.app M) := by
   rw [pullbackPlusSquare_eq, pullbackSquareCochain, pullbackPlusCompIso_inv]
   exact pullbackPlusSquare_fac_app_aux k w.symm _ _ _ _ M _
     (pullbackPlusCompHom_fac_app k g' f M)
@@ -457,29 +458,29 @@ bounded below complex `K` of sheaves on `X`, `g⁻¹` of the comparison `f_* K �
 `baseChange k w` is the inverse comparison of `g⁻¹`, then `Q` of the termwise underived base change
 `baseChangeCochain k w`, then the comparisons of `f'_*` and `g'⁻¹`. -/
 theorem baseChange_app_Q (w : g' ≫ f = f' ≫ g)
-    (K : CochainComplex.Plus (X.Sheaf (ModuleCat.{0} k))) :
+    (K : CochainComplex.Plus (TopologicalSheaf (ModuleCat.{0} k) X)) :
     (pullbackPlus k g).map
-        ((TopCat.Sheaf.pushforward (ModuleCat.{0} k) f).rightDerivedFunctorPlusUnit.app K) ≫
+        ((TopologicalSheaf.pushforward (ModuleCat.{0} k) f).rightDerivedFunctorPlusUnit.app K) ≫
       (baseChange k w).app (DerivedCategory.Plus.Q.obj K) =
-    inv ((TopCat.Sheaf.pullback (ModuleCat.{0} k) g).rightDerivedFunctorPlusUnit.app
-        ((TopCat.Sheaf.pushforward (ModuleCat.{0} k) f).mapCochainComplexPlus.obj K)) ≫
+    inv ((TopologicalSheaf.pullback (ModuleCat.{0} k) g).rightDerivedFunctorPlusUnit.app
+        ((TopologicalSheaf.pushforward (ModuleCat.{0} k) f).mapCochainComplexPlus.obj K)) ≫
       DerivedCategory.Plus.Q.map ((baseChangeCochain k w).app K) ≫
-      (TopCat.Sheaf.pushforward (ModuleCat.{0} k) f').rightDerivedFunctorPlusUnit.app
-        ((TopCat.Sheaf.pullback (ModuleCat.{0} k) g').mapCochainComplexPlus.obj K) ≫
+      (TopologicalSheaf.pushforward (ModuleCat.{0} k) f').rightDerivedFunctorPlusUnit.app
+        ((TopologicalSheaf.pullback (ModuleCat.{0} k) g').mapCochainComplexPlus.obj K) ≫
       (pushforwardPlus k f').map
-        ((TopCat.Sheaf.pullback (ModuleCat.{0} k) g').rightDerivedFunctorPlusUnit.app K) := by
+        ((TopologicalSheaf.pullback (ModuleCat.{0} k) g').rightDerivedFunctorPlusUnit.app K) := by
   rw [baseChange_eq, baseChangeCochain]
   exact mateEquiv_app_Q (Rf := pushforwardPlus k f) (Lf := pullbackPlus k f)
     (Lg := pullbackPlus k g) (Rf' := pushforwardPlus k f') (Lf' := pullbackPlus k f')
     (Lg' := pullbackPlus k g') DerivedCategory.Plus.Q DerivedCategory.Plus.Q DerivedCategory.Plus.Q
     DerivedCategory.Plus.Q (pullbackPushforwardAdjunctionPlus k f)
     (pullbackPushforwardAdjunctionPlus k f') (derivedAdjunction k f) (derivedAdjunction k f')
-    (TopCat.Sheaf.pushforward (ModuleCat.{0} k) f).rightDerivedFunctorPlusUnit
-    (TopCat.Sheaf.pushforward (ModuleCat.{0} k) f').rightDerivedFunctorPlusUnit
-    (TopCat.Sheaf.pullback (ModuleCat.{0} k) f).rightDerivedFunctorPlusUnit
-    (TopCat.Sheaf.pullback (ModuleCat.{0} k) g).rightDerivedFunctorPlusUnit
-    (TopCat.Sheaf.pullback (ModuleCat.{0} k) f').rightDerivedFunctorPlusUnit
-    (TopCat.Sheaf.pullback (ModuleCat.{0} k) g').rightDerivedFunctorPlusUnit
+    (TopologicalSheaf.pushforward (ModuleCat.{0} k) f).rightDerivedFunctorPlusUnit
+    (TopologicalSheaf.pushforward (ModuleCat.{0} k) f').rightDerivedFunctorPlusUnit
+    (TopologicalSheaf.pullback (ModuleCat.{0} k) f).rightDerivedFunctorPlusUnit
+    (TopologicalSheaf.pullback (ModuleCat.{0} k) g).rightDerivedFunctorPlusUnit
+    (TopologicalSheaf.pullback (ModuleCat.{0} k) f').rightDerivedFunctorPlusUnit
+    (TopologicalSheaf.pullback (ModuleCat.{0} k) g').rightDerivedFunctorPlusUnit
     (pullbackSquareCochain k w) (pullbackPlusSquare k w)
     (fun L => by rw [derivedAdjunction_unit, pullbackPushforwardAdjunctionPlus_unit];
                  exact derivedUnit_app_Q k f' L)
@@ -491,21 +492,25 @@ end derived
 section paste
 
 variable {X Y X' Y' X'' Y'' V Z W : TopCat.{0}}
-  [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))] [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (X'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Y'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (X''.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Y''.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X'')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y'')]
 
-omit [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))] [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (X'.Sheaf (ModuleCat.{0} k))] [HasDerivedCategory (Y'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (X''.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Y''.Sheaf (ModuleCat.{0} k))] in
+omit [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X')]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X'')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y'')] in
 /-- `pullbackPlusCompIso k i p` against the identification along `p = p'`. -/
 private lemma pullbackPlusCompIso_hom_eqToHom_right
-    [HasDerivedCategory (V.Sheaf (ModuleCat.{0} k))] [HasDerivedCategory (Z.Sheaf (ModuleCat.{0} k))]
-    [HasDerivedCategory (W.Sheaf (ModuleCat.{0} k))] (i : V ⟶ Z) {p p' : Z ⟶ W} (e : p = p')
-    (N : DerivedCategory.Plus (W.Sheaf (ModuleCat.{0} k))) :
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) V)]
+      [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Z)]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) W)] (i : V ⟶ Z) {p p' : Z ⟶ W} (e : p = p')
+    (N : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) W)) :
     (pullbackPlusCompIso k i p).hom.app N ≫
         (eqToHom (congrArg (pullbackPlus k) (congrArg (i ≫ ·) e))).app N =
       (pullbackPlus k i).map ((eqToHom (congrArg (pullbackPlus k) e)).app N) ≫
@@ -513,15 +518,18 @@ private lemma pullbackPlusCompIso_hom_eqToHom_right
   subst e
   simp
 
-omit [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))] [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (X'.Sheaf (ModuleCat.{0} k))] [HasDerivedCategory (Y'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (X''.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Y''.Sheaf (ModuleCat.{0} k))] in
+omit [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X')]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X'')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y'')] in
 /-- `pullbackPlusCompIso k p j` against the identification along `p = p'`. -/
 private lemma pullbackPlusCompIso_hom_eqToHom_left
-    [HasDerivedCategory (V.Sheaf (ModuleCat.{0} k))] [HasDerivedCategory (Z.Sheaf (ModuleCat.{0} k))]
-    [HasDerivedCategory (W.Sheaf (ModuleCat.{0} k))] {p p' : V ⟶ Z} (e : p = p') (j : Z ⟶ W)
-    (N : DerivedCategory.Plus (W.Sheaf (ModuleCat.{0} k))) :
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) V)]
+      [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Z)]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) W)] {p p' : V ⟶ Z} (e : p = p') (j : Z ⟶ W)
+    (N : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) W)) :
     (pullbackPlusCompIso k p j).hom.app N ≫
         (eqToHom (congrArg (pullbackPlus k) (congrArg (· ≫ j) e))).app N =
       (eqToHom (congrArg (pullbackPlus k) e)).app ((pullbackPlus k j).obj N) ≫
@@ -535,7 +543,7 @@ variable {f : X ⟶ Y} {g : Y' ⟶ Y} {f' : X' ⟶ Y'} {g' : X' ⟶ X}
 /-- The pasted derived square: `pullbackPlusSquare` of the composite square is the square of
 `w₂` followed by `h'⁻¹` of the square of `w₁`, up to `pullbackPlusCompIso`. -/
 private lemma pullbackPlusSquare_comp_app (w₁ : g' ≫ f = f' ≫ g) (w₂ : h' ≫ f' = f'' ≫ h)
-    (w : (h' ≫ g') ≫ f = f'' ≫ h ≫ g) (N : DerivedCategory.Plus (Y.Sheaf (ModuleCat.{0} k))) :
+    (w : (h' ≫ g') ≫ f = f'' ≫ h ≫ g) (N : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) Y)) :
     (pullbackPlusSquare k w).app N =
       (pullbackPlus k f'').map ((pullbackPlusCompIso k h g).inv.app N) ≫
         (pullbackPlusSquare k w₂).app ((pullbackPlus k g).obj N) ≫
@@ -582,7 +590,7 @@ private lemma pullbackPlusSquare_comp_app (w₁ : g' ≫ f = f' ≫ g) (w₂ : h
 `w : (h' ≫ g') ≫ f = f'' ≫ h ≫ g` at `M` is `h⁻¹` of the base change of `w₁`, followed by the base
 change of `w₂` at `g'⁻¹ M`, conjugated by `pullbackPlusCompIso`. -/
 theorem baseChange_comp_app (w₁ : g' ≫ f = f' ≫ g) (w₂ : h' ≫ f' = f'' ≫ h)
-    (w : (h' ≫ g') ≫ f = f'' ≫ h ≫ g) (M : DerivedCategory.Plus (X.Sheaf (ModuleCat.{0} k))) :
+    (w : (h' ≫ g') ≫ f = f'' ≫ h ≫ g) (M : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) X)) :
     (baseChange k w).app M =
       (pullbackPlusCompIso k h g).inv.app ((pushforwardPlus k f).obj M) ≫
         (pullbackPlus k h).map ((baseChange k w₁).app M) ≫

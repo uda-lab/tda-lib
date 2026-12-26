@@ -71,7 +71,7 @@ example : (T k Plane 1).obj (derivedOpenBirth k 0) ≅ derivedOpenBirth k 1 := b
 example (a : Plane) (s : ℝ≥0) (h : 1 ≤ s) :
     (boxBirthIso k s a).inv ≫ (restr k Plane (show (1 : ℝ) ≤ s from h)).app
       (derivedOpenBirth k a) = (DerivedCategory.Plus.singleFunctor
-        ((space Plane).Sheaf (ModuleCat.{0} k)) 0).map (inclusionMap k
+        (TopologicalSheaf (ModuleCat.{0} k) (space Plane)) 0).map (inclusionMap k
           (a := fun i => a i + s) (b := fun i => a i + ((1 : ℝ≥0) : ℝ))
           (fun i => add_le_add_right (show ((1 : ℝ≥0) : ℝ) ≤ s from h) (a i))) ≫
             (boxBirthIso k 1 a).inv :=
@@ -100,16 +100,16 @@ example : (T k Plane 1 ⋙ T k Plane 1).obj (derivedOpenBirth k 0) ≅
 /-- At radius one the arrows into the two diagonal births agree in the scalar sheaf. -/
 example :
     boxGenerator k 1 (a := 0) (b := 1) (fun i => by norm_num) ≫
-      (DerivedCategory.Plus.singleFunctor ((space Plane).Sheaf (ModuleCat.{0} k)) 0).map
+      (DerivedCategory.Plus.singleFunctor (TopologicalSheaf (ModuleCat.{0} k) (space Plane)) 0).map
         (intoScalar k (1 : Plane)) =
     boxGenerator k 1 (a := 0) (b := 0) (fun i => by norm_num) ≫
-      (DerivedCategory.Plus.singleFunctor ((space Plane).Sheaf (ModuleCat.{0} k)) 0).map
+      (DerivedCategory.Plus.singleFunctor (TopologicalSheaf (ModuleCat.{0} k) (space Plane)) 0).map
         (intoScalar k (0 : Plane)) :=
   boxGenerator_intoScalar k 1 (a := 0) (b := 1) (fun i => by norm_num)
 
 /-- At radius one, the inclusion from birth one to birth zero translates both endpoints by one. -/
 example :
-    let S := DerivedCategory.Plus.singleFunctor ((space Plane).Sheaf (ModuleCat.{0} k)) 0
+    let S := DerivedCategory.Plus.singleFunctor (TopologicalSheaf (ModuleCat.{0} k) (space Plane)) 0
     let h : (0 : Plane) ≤ 1 := fun _ => zero_le_one
     (T k Plane 1).map (S.map (inclusionMap k h)) ≫ (boxBirthIso k 1 0).hom =
       (boxBirthIso k 1 1).hom ≫ S.map (inclusionMap k

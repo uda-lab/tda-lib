@@ -22,7 +22,7 @@ variable (k : Type) [Field k] {m : ℕ} {p : Fin m → ℝ}
 
 local notation "V" => Fin (2 * m + 1)
 local notation "D[" J "]" => interval (k := k) (orient m) J
-local notation "ISh[" hp "," J "]" => Functor.obj (extension k hp) D[J]
+local notation "ISh[" hp "," J "]" => Functor.obj (TopologicalSheaf.asTarget (extension k hp)) D[J]
 
 variable {J K : FiniteInterval (2 * m + 1)}
 
@@ -178,7 +178,7 @@ theorem bijective_stalkMap_interval_of_arrows (hp : StrictMono p)
   let e (L : FiniteInterval (2 * m + 1)) :=
     (asIso (germ L)).symm ≪≫ extensionStarIso k hp D[L] v
   let st := TopCat.Presheaf.stalkFunctor (ModuleCat k) (X := realLine) x
-  let Φ := extension k hp
+  let Φ := TopologicalSheaf.asTarget (extension k hp)
   have he (f : D[J] ⟶ D[K]) :
       (e J).homCongr (e K) (st.map (Φ.map f).hom) = f.app (vtx (orient m) v) := by
     have hn := congrArg (fun η => η.app (vtx (orient m) v))

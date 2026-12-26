@@ -60,11 +60,11 @@ theorem finite_only_translation_counterexample :
   have hx : (Finset.univ : Finset (Fin 1)).val.map x =
       finitePart (orderedQ 1 0 finiteSource).points := by
     rw [finitePart_orderedQ]
-    simp [finiteSource, x]
+    norm_num [finiteSource, x, Multiset.filter_singleton]
   have hy : (Finset.univ : Finset (Fin 1)).val.map y =
       finitePart (orderedQ 1 0 finiteTarget).points := by
     rw [finitePart_orderedQ]
-    simp [finiteTarget, y]
+    norm_num [finiteTarget, y, Multiset.filter_singleton]
   have hb : (Finset.univ : Finset (Fin 0)).val.map
       (Fin.elim0 : Fin 0 → ℝ) = essentialPart (orderedQ 1 0 finiteSource).points := by
     rw [essentialPart_orderedQ]
@@ -106,7 +106,8 @@ theorem finite_only_shift_three_distance :
   have hshift : translateDiagram (orderedQ 1 0 finiteSource) 3 =
       orderedQ 1 0 finiteTarget := by
     apply Diagram.ext
-    norm_num [translateDiagram, translateDiagramPoint, orderedQ, finiteSource, finiteTarget]
+    norm_num [translateDiagram, translateDiagramPoint, orderedQ, finiteSource, finiteTarget,
+      Multiset.filter_singleton]
   rw [hshift]
   exact finite_only_translation_counterexample
 

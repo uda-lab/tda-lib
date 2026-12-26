@@ -284,13 +284,13 @@ lemma lo_le_hi_pr₁₃ {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (v : D (a + b)
 
 end fibration
 
-variable (k : Type) [Ring k] [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat.{0} k))]
-  [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat.{0} k))]
+variable (k : Type) [Ring k] [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (D a))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (Z a b))]
 
 section unit
 
-variable [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat.{0} k))]
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc u v)))]
 
 /-- **The derived unit of `pr₁₃` is an isomorphism** for `0 ≤ a`, `0 ≤ b`:
 `R(pr₁₃)_* pr₁₃⁻¹ N ≅ N` for `N ∈ D⁺(Sh(D (a + b)))`, since the fibres of `pr₁₃` are nonempty
@@ -301,7 +301,7 @@ theorem isIso_derivedUnit_pr₁₃ {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
 
 end unit
 
-variable [HasDerivedCategory (realLine.Sheaf (ModuleCat.{0} k))]
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine)]
 
 /-- **Restriction along `pr₁₃`.** `corrRestr k (pr₁₃ a b) (p (a + b)) (q (a + b))`, the derived unit
 of `pr₁₃` followed by composition isomorphisms, `T_{a+b} ⟶ (pr₁₂ ≫ p a)⁻¹ ⋙ R(pr₂₃ ≫ q b)_*`. Its
@@ -319,7 +319,7 @@ lemma TCompRestr_eq (a b : ℝ) :
 /-- The components of `TCompRestr`: `R(q (a + b))_*` of the derived unit of `pr₁₃`, then
 `R(pr₁₃)_* ⋙ R(q (a + b))_* ≅ R(pr₁₃ ≫ q (a + b))_*`, then `R(pr₁₃ ≫ q (a + b))_*` of
 `pr₁₃⁻¹ (p (a + b))⁻¹ ≅ (pr₁₃ ≫ p (a + b))⁻¹`. -/
-lemma TCompRestr_app (a b : ℝ) (M : DerivedCategory.Plus (realLine.Sheaf (ModuleCat.{0} k))) :
+lemma TCompRestr_app (a b : ℝ) (M : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) realLine)) :
     (TCompRestr k a b).app M =
       (pushforwardPlus k (q (a + b))).map
           ((derivedUnit k (pr₁₃ a b)).app ((pullbackPlus k (p (a + b))).obj M)) ≫
@@ -329,8 +329,8 @@ lemma TCompRestr_app (a b : ℝ) (M : DerivedCategory.Plus (realLine.Sheaf (Modu
           ((pullbackPlusCompIso k (pr₁₃ a b) (p (a + b))).hom.app M) :=
   corrRestr_app k (pr₁₃ a b) (p (a + b)) (q (a + b)) M
 
-variable [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat.{0} k))]
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc u v)))]
 
 /-- **Base change on the central square.** The base-change morphism of
 `pr₁₂ ≫ q a = pr₂₃ ≫ p b`, `R(q a)_* ⋙ (p b)⁻¹ ⟶ pr₁₂⁻¹ ⋙ R(pr₂₃)_*`, is an isomorphism, for all
@@ -373,7 +373,7 @@ restriction `TCompRestr` along `pr₁₃` is `R(q b)_*` of the base change of th
 `R(pr₂₃)_* ⋙ R(q b)_* ≅ R(pr₂₃ ≫ q b)_*`, then `R(pr₂₃ ≫ q b)_*` of
 `pr₁₂⁻¹ (p a)⁻¹ ≅ (pr₁₂ ≫ p a)⁻¹`. -/
 lemma TComp_hom_app_TCompRestr {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
-    (M : DerivedCategory.Plus (realLine.Sheaf (ModuleCat.{0} k))) :
+    (M : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) realLine)) :
     (TComp k ha hb).hom.app M ≫ (TCompRestr k a b).app M =
       (pushforwardPlus k (q b)).map
           ((baseChange k (pr₁₂_q a b)).app ((pullbackPlus k (p a)).obj M)) ≫
@@ -389,7 +389,7 @@ isomorphisms, `TCompRestr_app`), then `R(pr₂₃ ≫ q b)_*` of `(pr₁₂ ≫ 
 `R(pr₂₃ ≫ q b)_* ⟶ R(pr₂₃)_* ⋙ R(q b)_*` (`pushforwardPlusComp`), then the inverse of `R(q b)_*` of
 the base change of the central square. -/
 lemma TComp_inv_app {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
-    (M : DerivedCategory.Plus (realLine.Sheaf (ModuleCat.{0} k))) :
+    (M : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) realLine)) :
     (TComp k ha hb).inv.app M =
       (TCompRestr k a b).app M ≫
         (pushforwardPlus k (pr₂₃ a b ≫ q b)).map

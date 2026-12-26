@@ -379,6 +379,7 @@ theorem rowHits_card (G : Graph) (i : Fin (G.n + 2 * G.edges.length)) (h : Fin 3
           (Finset.univ.filter fun s : Fin ((ports G).rows j).length => v.get s = i).card := by
             congr 1
         _ = ((ports G).rows j).count i := by
-          simpa only [List.Vector.toList] using h
+          change _ = v.toList.count i
+          exact h.symm
 
 end TDA.Persistence.Morse.Optimal

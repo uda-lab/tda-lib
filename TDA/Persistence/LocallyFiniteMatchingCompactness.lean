@@ -588,15 +588,16 @@ private theorem restrictLocalMatchingState_comp
     · rintro ⟨he, hI⟩
       exact ⟨⟨he, essentialCandidates_mono hIJ hI⟩, hI⟩
 
-private def encodeFinset {α : Type*} [DecidableEq α] (C : Set α) [DecidablePred C]
+private def encodeFinset {α : Type*} [DecidableEq α] (C : Set α)
+    [DecidablePred (fun a => a ∈ C)]
     (s : Finset α)
     (h : ∀ a ∈ s, a ∈ C) : Finset {a // a ∈ C} :=
-  s.subtype C
+  s.subtype (fun a => a ∈ C)
 
 private theorem map_encodeFinset {α : Type*} [DecidableEq α] (C : Set α)
-    [DecidablePred C]
+    [DecidablePred (fun a => a ∈ C)]
     (s : Finset α) (h : ∀ a ∈ s, a ∈ C) :
-    (encodeFinset C s h).map (Function.Embedding.subtype C) = s := by
+    (encodeFinset C s h).map (Function.Embedding.subtype (fun a => a ∈ C)) = s := by
   rw [encodeFinset]
   exact Finset.subtype_map_of_mem h
 
@@ -610,10 +611,10 @@ private theorem finite_localMatchingState
     e ∈ essentialCandidates D E ε I}
   letI : Fintype CF := (finiteCandidates_finite D E ε I).fintype
   letI : Fintype CG := (essentialCandidates_finite D E ε I).fintype
-  letI : DecidablePred (finiteCandidates D E ε I) :=
-    Classical.decPred (finiteCandidates D E ε I)
-  letI : DecidablePred (essentialCandidates D E ε I) :=
-    Classical.decPred (essentialCandidates D E ε I)
+  letI : DecidablePred (fun e => e ∈ finiteCandidates D E ε I) :=
+    Classical.decPred (fun e => e ∈ finiteCandidates D E ε I)
+  letI : DecidablePred (fun e => e ∈ essentialCandidates D E ε I) :=
+    Classical.decPred (fun e => e ∈ essentialCandidates D E ε I)
   let encode : LocalMatchingState D E ε I → Finset CF × Finset CG := fun s =>
     (encodeFinset _ s.1.1 s.2.finiteCandidates,
       encodeFinset _ s.1.2 s.2.essentialCandidates)
@@ -765,6 +766,25 @@ private def sectionEssentialEdge (D E : LocallyFiniteDecoratedDiagram) (ε : ℝ
     (x, y) ∈ (u.state I).1.2 ∧
       essentialPairCost (D.essentialBirth x) (E.essentialBirth y) ≤ ENNReal.ofReal (ε : ℝ)
 
+private theorem sectionFiniteEdge_of_state
+    {D E : LocallyFiniteDecoratedDiagram} {ε : ℝ≥0}
+    (u : CoherentMatchingStates D E ε) (I : MatchingIndex D E ε)
+    (x : D.finiteOccurrences) (y : E.finiteOccurrences)
+    (hmem : (x, y) ∈ (u.state I).1.1)
+    (hcost : finitePairCost (D.finitePoint x) (E.finitePoint y) ≤ ENNReal.ofReal (ε : ℝ)) :
+    sectionFiniteEdge D E ε u x y :=
+  ⟨I, hmem, hcost⟩
+
+private theorem sectionEssentialEdge_of_state
+    {D E : LocallyFiniteDecoratedDiagram} {ε : ℝ≥0}
+    (u : CoherentMatchingStates D E ε) (I : MatchingIndex D E ε)
+    (x : D.essentialOccurrences) (y : E.essentialOccurrences)
+    (hmem : (x, y) ∈ (u.state I).1.2)
+    (hcost : essentialPairCost (D.essentialBirth x) (E.essentialBirth y) ≤
+      ENNReal.ofReal (ε : ℝ)) :
+    sectionEssentialEdge D E ε u x y :=
+  ⟨I, hmem, hcost⟩
+
 private theorem section_finiteEdge_mono
     {D E : LocallyFiniteDecoratedDiagram} {ε : ℝ≥0}
     (u : CoherentMatchingStates D E ε)
@@ -868,10 +888,13 @@ private theorem sectionFiniteEdge_left_covered
     ∃ y : E.finiteOccurrences, sectionFiniteEdge D E ε u x.1 y := by
   classical
   let I : MatchingIndex D E ε := (({x}, ∅), (∅, ∅))
-  have hx : x ∈ I.1.1 := by simp [I]
-  obtain ⟨y, hxy⟩ := (u.state I).property.finiteLeftCovered x hx
-  refine ⟨y, I, hxy, ?_⟩
-  exact finiteCandidates_cost ((u.state I).property.finiteCandidates (x.1, y) hxy)
+  have hx : x ∈ I.1.1 := by
+    change x ∈ ({x} : Finset (LongFiniteOccurrence D ε))
+    exact Finset.mem_singleton_self x
+  let s : LocalMatchingState D E ε I := u.state I
+  obtain ⟨y, hxy⟩ := s.property.finiteLeftCovered x hx
+  have hcost := finiteCandidates_cost (s.property.finiteCandidates (x.1, y) hxy)
+  exact ⟨y, sectionFiniteEdge_of_state u I x.1 y hxy hcost⟩
 
 set_option maxHeartbeats 1500000 in
 private theorem sectionFiniteEdge_right_covered
@@ -880,10 +903,13 @@ private theorem sectionFiniteEdge_right_covered
     ∃ x : D.finiteOccurrences, sectionFiniteEdge D E ε u x y.1 := by
   classical
   let I : MatchingIndex D E ε := ((∅, {y}), (∅, ∅))
-  have hy : y ∈ I.1.2 := by simp [I]
-  obtain ⟨x, hxy⟩ := (u.state I).property.finiteRightCovered y hy
-  refine ⟨x, I, hxy, ?_⟩
-  exact finiteCandidates_cost ((u.state I).property.finiteCandidates (x, y.1) hxy)
+  have hy : y ∈ I.1.2 := by
+    change y ∈ ({y} : Finset (LongFiniteOccurrence E ε))
+    exact Finset.mem_singleton_self y
+  let s : LocalMatchingState D E ε I := u.state I
+  obtain ⟨x, hxy⟩ := s.property.finiteRightCovered y hy
+  have hcost := finiteCandidates_cost (s.property.finiteCandidates (x, y.1) hxy)
+  exact ⟨x, sectionFiniteEdge_of_state u I x y.1 hxy hcost⟩
 
 set_option maxHeartbeats 500000 in
 private theorem sectionEssentialEdge_left_covered
@@ -892,10 +918,13 @@ private theorem sectionEssentialEdge_left_covered
     ∃ y, sectionEssentialEdge D E ε u x y := by
   classical
   let I : MatchingIndex D E ε := ((∅, ∅), ({x}, ∅))
-  have hx : x ∈ I.2.1 := by simp [I]
-  obtain ⟨y, hxy⟩ := (u.state I).property.essentialLeftCovered x hx
-  refine ⟨y, I, hxy, ?_⟩
-  exact essentialCandidates_cost ((u.state I).property.essentialCandidates (x, y) hxy)
+  have hx : x ∈ I.2.1 := by
+    change x ∈ ({x} : Finset D.essentialOccurrences)
+    exact Finset.mem_singleton_self x
+  let s : LocalMatchingState D E ε I := u.state I
+  obtain ⟨y, hxy⟩ := s.property.essentialLeftCovered x hx
+  have hcost := essentialCandidates_cost (s.property.essentialCandidates (x, y) hxy)
+  exact ⟨y, sectionEssentialEdge_of_state u I x y hxy hcost⟩
 
 set_option maxHeartbeats 500000 in
 private theorem sectionEssentialEdge_right_covered
@@ -904,10 +933,13 @@ private theorem sectionEssentialEdge_right_covered
     ∃ x, sectionEssentialEdge D E ε u x y := by
   classical
   let I : MatchingIndex D E ε := ((∅, ∅), (∅, {y}))
-  have hy : y ∈ I.2.2 := by simp [I]
-  obtain ⟨x, hxy⟩ := (u.state I).property.essentialRightCovered y hy
-  refine ⟨x, I, hxy, ?_⟩
-  exact essentialCandidates_cost ((u.state I).property.essentialCandidates (x, y) hxy)
+  have hy : y ∈ I.2.2 := by
+    change y ∈ ({y} : Finset E.essentialOccurrences)
+    exact Finset.mem_singleton_self y
+  let s : LocalMatchingState D E ε I := u.state I
+  obtain ⟨x, hxy⟩ := s.property.essentialRightCovered y hy
+  have hcost := essentialCandidates_cost (s.property.essentialCandidates (x, y) hxy)
+  exact ⟨x, sectionEssentialEdge_of_state u I x y hxy hcost⟩
 
 private noncomputable def sectionFiniteMap
     {D E : LocallyFiniteDecoratedDiagram} {ε : ℝ≥0}

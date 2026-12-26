@@ -86,7 +86,7 @@ theorem representedOccurrences_forget (xs : Input) :
   unfold representedOccurrences occurrences finiteOccurrences essentialOccurrences
   rw [List.map_append, List.map_filterMap, List.map_map]
   congr 1
-  · apply List.filterMap_congr
+  · apply List.filterMap_congr rfl
     intro q _
     exact pairedRepresentative_forget xs q
 

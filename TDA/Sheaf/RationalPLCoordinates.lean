@@ -64,8 +64,8 @@ private def nerveHomologyIso (ha : 0 < a) (W : Win) (d : ℕ) :
         F d ≅ simplicialHomology (N X v a (Ω a W)) F d :=
   eqToIso (congrArg (fun T => simplicialHomology T F d) (encode_ok X v a ha W).choose_spec)
 
-variable [HasDerivedCategory.{1} ((TopCat.of (Realization (K X))).Sheaf (ModuleCat.{0} F))]
-  [HasDerivedCategory.{1} (realLine.Sheaf (ModuleCat.{0} F))]
+variable [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} F) (TopCat.of (Realization (K X))))]
+  [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} F) realLine)]
   [HasDerivedCategory.{1} (ModuleCat.{0} F)]
 
 set_option quotPrecheck false in

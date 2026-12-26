@@ -25,7 +25,7 @@ variable (k : Type) [Field k]
 
 open Classical in
 /-- Mathlib's skyscraper sheaf at `1` with value `k`. -/
-noncomputable def skyOne : TopCat.Sheaf (ModuleCat.{0} k) realLine :=
+noncomputable def skyOne : TopologicalSheaf (ModuleCat.{0} k) realLine :=
   skyscraperSheaf (1 : ℝ) (ModuleCat.of k k)
 
 open Classical in
@@ -35,8 +35,8 @@ noncomputable def skyOneObjIso {U : Opens realLine} (h : (1 : ℝ) ∈ U) :
   eqToIso (ite_eq_left h)
 
 noncomputable example :
-    ((extension k p₁_strictMono).obj (representable k (orient 1) 2) ⟶ skyOne k) ≃
-      (representable k (orient 1) 2 ⟶ (sections k p₁).obj (skyOne k)) :=
+    ((TopologicalSheaf.asTarget (extension k p₁_strictMono)).obj (representable k (orient 1) 2) ⟶ skyOne k) ≃
+      (representable k (orient 1) 2 ⟶ (TopologicalSheaf.asSource (sections k p₁)).obj (skyOne k)) :=
   (extensionAdjunction k p₁_strictMono).homEquiv (representable k (orient 1) 2) (skyOne k)
 
 example :
@@ -77,7 +77,7 @@ theorem not_isConstructible_skyOne : ¬ IsConstructible (breakpoints p₁) (skyO
 /-- **The universal property beyond constructible sheaves: a nonzero morphism.** The star
 `(0, ∞)` of the right cell contains `1`, so `Hom(Φ P_2, skyOne) ≃ skyOne((0, ∞)) = k`. -/
 theorem nontrivial_hom_extension_skyOne :
-    Nontrivial ((extension k p₁_strictMono).obj (representable k (orient 1) 2) ⟶ skyOne k) := by
+    Nontrivial ((TopologicalSheaf.asTarget (extension k p₁_strictMono)).obj (representable k (orient 1) 2) ⟶ skyOne k) := by
   have h1 : (1 : ℝ) ∈ star p₁ 2 := by
     change (1 : ℝ) ∈ (star p₁ 2 : Set ℝ)
     rw [coe_star_p₁_two]
@@ -89,7 +89,7 @@ theorem nontrivial_hom_extension_skyOne :
 /-- **The universal property beyond constructible sheaves: no nonzero morphism.** The star
 `(-∞, 0)` of the left cell misses `1`, so `Hom(Φ P_0, skyOne) ≃ skyOne((-∞, 0)) = 0`. -/
 theorem subsingleton_hom_extension_skyOne :
-    Subsingleton ((extension k p₁_strictMono).obj (representable k (orient 1) 0) ⟶ skyOne k) := by
+    Subsingleton ((TopologicalSheaf.asTarget (extension k p₁_strictMono)).obj (representable k (orient 1) 0) ⟶ skyOne k) := by
   have h1 : (1 : ℝ) ∉ star p₁ 0 := by
     change (1 : ℝ) ∉ (star p₁ 0 : Set ℝ)
     rw [coe_star_p₁_zero]

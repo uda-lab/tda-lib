@@ -25,16 +25,16 @@ variable (k : Type) [Field k]
 
 set_option quotPrecheck false in
 local notation "Mod" => ModuleCat.{0} k
-local notation "Sh" => realLine.Sheaf Mod
+local notation "Sh" => TopologicalSheaf Mod realLine
 local notation "Γ" => derivedSections (X := realLine) k
 local notation "ρ" => derivedSectionsRestr (X := realLine) k
 
-variable [HasDerivedCategory (realLine.Sheaf (ModuleCat.{0} k))]
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine)]
   [HasDerivedCategory (ModuleCat.{0} k)]
-  [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat.{0} k))]
-  [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat.{0} k))]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (D a))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (Z a b))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc u v)))]
 
 variable {ε : ℝ≥0}
 
@@ -42,9 +42,9 @@ private abbrev namedWindowIso (ε : ℝ≥0) (W : Opens realLine) (hW : (W : Set
     {A : Opens realLine} (hA : bandOpen ε W = A) : T k ε ⋙ Γ W ≅ Γ A :=
   bandWindowSectionsIso k ε.coe_nonneg W hW ≪≫ eqToIso (congrArg Γ hA)
 
-omit [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat.{0} k))] in
+omit [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (Z a b))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc u v)))] in
 private theorem namedWindowIso_inv_restrict (ε : ℝ≥0) {W Z A B : Opens realLine}
     (hW : (W : Set ℝ).OrdConnected) (hZ : (Z : Set ℝ).OrdConnected)
     (hA : bandOpen ε W = A) (hB : bandOpen ε Z = B) (j : Z ≤ W) (l : B ≤ A) :
@@ -72,9 +72,9 @@ private theorem namedWindowIso_comp (ε : ℝ≥0) (W : Opens realLine)
   simpa only [namedWindowIso, eqToIso_refl, Iso.trans_refl] using
     bandWindowSectionsIso_comp k ε.coe_nonneg ε.coe_nonneg W hW
 
-omit [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat.{0} k))] in
+omit [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (Z a b))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc u v)))] in
 private theorem namedWindowIso_aug (ε : ℝ≥0) (W : Opens realLine)
     (hW : (W : Set ℝ).OrdConnected) {A : Opens realLine} (hA : bandOpen ε W = A) (j : W ≤ A) :
     (namedWindowIso k ε W hW hA).inv ≫ Functor.whiskerRight (aug k ε.coe_nonneg) (Γ W) =
@@ -93,9 +93,9 @@ def windowPull {F G : Plus Sh} (a : (T k ε).obj F ⟶ G) (I : OpenInterval) :
     (Γ (thicken ε I).toOpens).obj F ⟶ (Γ I.toOpens).obj G :=
   (intervalBandWindowSectionsIso k ε I).inv.app F ≫ (Γ I.toOpens).map a
 
-omit [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat.{0} k))] in
+omit [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (Z a b))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc u v)))] in
 /-- The window action of a morphism from band convolution is natural in window inclusions. -/
 theorem windowPull_restrict {F G : Plus Sh} (a : (T k ε).obj F ⟶ G)
     {I J : OpenInterval} (j : J ≤ I) :
@@ -148,9 +148,9 @@ theorem windowPull_comp_map {F G L : Plus Sh} (a : (T k ε).obj F ⟶ G)
       simp only [windowPull, Category.assoc, t, Functor.mapIso_inv, Functor.map_comp]
       rfl
 
-omit [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat.{0} k))] in
+omit [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (Z a b))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc u v)))] in
 /-- The window action of a band augmentation is restriction from the thickened window. -/
 theorem windowPull_aug (F : Plus Sh) (I : OpenInterval) :
     windowPull k ((aug k ε.coe_nonneg).app F) I =

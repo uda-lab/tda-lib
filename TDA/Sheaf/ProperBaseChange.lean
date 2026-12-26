@@ -22,30 +22,34 @@ variable (k : Type) [Ring k]
 section Point
 
 variable {K X Y : TopCat.{0}}
-  [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (K.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) K)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
   {f : X ⟶ Y} {y : Y} {i : K ⟶ X}
+
+private local instance pushforwardToPtAdditive :
+    (TopologicalSheaf.pushforward (ModuleCat.{0} k) (toPt K)).Additive :=
+  pushforward_additive k (toPt K)
 
 /-- If both models compute the direct images, an invertible termwise mate gives an invertible
 derived mate on the localisation of the model. -/
 private theorem isIso_baseChange_app_Q_of_isIso (w : i ≫ f = toPt K ≫ ptOf y)
-    (J : CochainComplex.Plus (X.Sheaf (ModuleCat.{0} k)))
-    [IsIso ((TopCat.Sheaf.pushforward (ModuleCat.{0} k) f).rightDerivedFunctorPlusUnit.app J)]
-    [IsIso ((TopCat.Sheaf.pushforward (ModuleCat.{0} k) (toPt K)).rightDerivedFunctorPlusUnit.app
-      ((TopCat.Sheaf.pullback (ModuleCat.{0} k) i).mapCochainComplexPlus.obj J))]
+    (J : CochainComplex.Plus (TopologicalSheaf (ModuleCat.{0} k) X))
+    [IsIso ((TopologicalSheaf.pushforward (ModuleCat.{0} k) f).rightDerivedFunctorPlusUnit.app J)]
+    [IsIso ((TopologicalSheaf.pushforward (ModuleCat.{0} k) (toPt K)).rightDerivedFunctorPlusUnit.app
+      ((TopologicalSheaf.pullback (ModuleCat.{0} k) i).mapCochainComplexPlus.obj J))]
     [IsIso ((baseChangeCochain k w).app J)] :
     IsIso ((baseChange k w).app (DerivedCategory.Plus.Q.obj J)) := by
   rw [← isIso_comp_left_iff ((pullbackPlus k (ptOf y)).map
-    ((TopCat.Sheaf.pushforward (ModuleCat.{0} k) f).rightDerivedFunctorPlusUnit.app J)),
+    ((TopologicalSheaf.pushforward (ModuleCat.{0} k) f).rightDerivedFunctorPlusUnit.app J)),
     baseChange_app_Q]
   infer_instance
 
 /-- Every bounded-below derived object is isomorphic to the localisation of a bounded-below
 complex with injective terms. -/
 private theorem isIso_baseChange_of_injectiveModels (w : i ≫ f = toPt K ≫ ptOf y)
-    (h : ∀ (J : CochainComplex.Plus (X.Sheaf (ModuleCat.{0} k))),
+    (h : ∀ (J : CochainComplex.Plus (TopologicalSheaf (ModuleCat.{0} k) X)),
       (∀ m : ℤ, Injective (J.obj.X m)) →
       IsIso ((baseChange k w).app (DerivedCategory.Plus.Q.obj J))) :
     IsIso (baseChange k w) := by
@@ -61,16 +65,16 @@ private theorem isIso_baseChange_of_injectiveModels (w : i ≫ f = toPt K ≫ pt
 are soft and the underived point comparison is invertible termwise. -/
 private theorem isIso_baseChange_app_Q_of_injective_of_isSoft [CompactSpace K] [T2Space K]
     (w : i ≫ f = toPt K ≫ ptOf y)
-    (J : CochainComplex.Plus (X.Sheaf (ModuleCat.{0} k)))
+    (J : CochainComplex.Plus (TopologicalSheaf (ModuleCat.{0} k) X))
     (hJ : ∀ m : ℤ, Injective (J.obj.X m))
     (hsoft : ∀ m : ℤ, IsSoft
-      (((TopCat.Sheaf.pullback (ModuleCat.{0} k) i).mapCochainComplexPlus.obj J).obj.X m))
-    (hbc : ∀ F : X.Sheaf (ModuleCat.{0} k), IsIso ((baseChangeSheaf k w).app F)) :
+      (((TopologicalSheaf.pullback (ModuleCat.{0} k) i).mapCochainComplexPlus.obj J).obj.X m))
+    (hbc : ∀ F : TopologicalSheaf (ModuleCat.{0} k) X, IsIso ((baseChangeSheaf k w).app F)) :
     IsIso ((baseChange k w).app (DerivedCategory.Plus.Q.obj J)) := by
   have := isIso_rightDerivedFunctorPlusUnit_app_of_injective
-    (TopCat.Sheaf.pushforward (ModuleCat.{0} k) f) J
+    (TopologicalSheaf.pushforward (ModuleCat.{0} k) f) J
   have := isIso_rightDerivedFunctorPlusUnit_app_toPt_of_isSoft
-    ((TopCat.Sheaf.pullback (ModuleCat.{0} k) i).mapCochainComplexPlus.obj J) hsoft
+    ((TopologicalSheaf.pullback (ModuleCat.{0} k) i).mapCochainComplexPlus.obj J) hsoft
   have := isIso_baseChangeCochain_app k w hbc J
   exact isIso_baseChange_app_Q_of_isIso k w J
 
@@ -80,10 +84,10 @@ end Point
 fibre whose topology is induced by a map into a regular space. -/
 theorem isIso_baseChange_of_compactFibre {K X Y A : TopCat.{0}}
     [CompactSpace K] [T2Space K] [RegularSpace A]
-    [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
-    [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} k))]
-    [HasDerivedCategory (K.Sheaf (ModuleCat.{0} k))]
-    [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y)]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) K)]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
     {f : X ⟶ Y} (hf : IsClosedMap f) (y : Y) (i : K ⟶ X)
     (r : X ⟶ A) (hi : IsInducing (i ≫ r)) (hrange : Set.range i = f ⁻¹' {y})
     (w : i ≫ f = toPt K ≫ ptOf y) : IsIso (baseChange k w) := by
@@ -93,7 +97,7 @@ theorem isIso_baseChange_of_compactFibre {K X Y A : TopCat.{0}}
     (isIso_baseChangeSheaf_app_of_compactFibre hf y i r hi hrange w)
   intro m
   exact @isSoft_pullback_of_isFlasque k _ K X A _ i r hi (J.obj.X m)
-    (isFlasque_of_injective k _)
+    (isFlasque_of_injective k (J.obj.X m).toMathlib)
 
 section Pullback
 
@@ -161,10 +165,10 @@ private theorem range_fibreMap (h : IsPullback g' f' f g) (z : Y') :
     exact CategoryTheory.congr_fun he PUnit.unit
 
 variable [RegularSpace X] [T2Space X] [T2Space Y]
-  [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (X'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Y'.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y')]
 
 /-- For a proper map from a regular Hausdorff space to a Hausdorff space and a pullback square,
 the canonical base-change morphism `Rf_* ⋙ g⁻¹ ⟶ g'⁻¹ ⋙ Rf'_*` is an isomorphism on
@@ -173,8 +177,8 @@ theorem isIso_baseChange_of_isProperMap (hf : IsProperMap f) (h : IsPullback g' 
     IsIso (baseChange k h.w) := by
   let K (z : Y') := TopCat.of (f ⁻¹' {g z})
   let j (z : Y') : K z ⟶ X := subspaceInclusion (f ⁻¹' {g z})
-  let : HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k)) := HasDerivedCategory.standard _
-  let (z : Y') : HasDerivedCategory ((K z).Sheaf (ModuleCat.{0} k)) :=
+  let : HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt) := HasDerivedCategory.standard _
+  let (z : Y') : HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (K z)) :=
     HasDerivedCategory.standard _
   have (z : Y') : CompactSpace (K z) :=
     isCompact_iff_compactSpace.mp (hf.isCompact_preimage isCompact_singleton)

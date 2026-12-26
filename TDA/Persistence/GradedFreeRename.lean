@@ -151,12 +151,13 @@ theorem renameModuleIso_birth (W : GradedGenerators.{v,w} P) {β : Type w}
   change (Finsupp.single g (1 : R)) (e.symm j) =
     (Finsupp.single (e g) (1 : R)) j
   rw [Finsupp.single_apply, Finsupp.single_apply]
-  have hindices : g = e.symm j ↔ e g = j := by
+  have hindices : e.symm j = g ↔ j = e g := by
     constructor
     · intro h
-      rw [h, e.apply_symm_apply]
+      simpa using congrArg e h
     · intro h
-      exact e.injective (by simpa using h)
+      apply e.injective
+      simpa using h
   rw [hindices]
 
 end GradedFree

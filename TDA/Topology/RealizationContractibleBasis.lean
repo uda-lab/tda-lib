@@ -65,7 +65,7 @@ theorem isBasis_contractibleOpens [Finite V] (K : PreAbstractSimplicialComplex V
   have hB : w ⁻¹' B ⊆ (U : Set (Realization K)) ∩ S := hpre ▸ Set.preimage_mono hball
   refine ⟨⟨w ⁻¹' B, Metric.isOpen_ball.preimage isEmbedding_weights.continuous⟩,
     contractible_preimage_of_convex x B (convex_ball _ _) (Metric.mem_ball_self hr) ?_,
-    Metric.mem_ball_self hr, fun _ h => (hB h).1⟩
+    (show w x ∈ B from Metric.mem_ball_self hr), fun _ h => (hB h).1⟩
   intro y hy v hv
   exact (mem_coordinateStar_iff y v).1 ((mem_interMember_iff _).1 (hB hy).2 v hv)
 

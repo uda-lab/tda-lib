@@ -25,7 +25,7 @@ theorem twoBirths_directed_costs :
     apply Finset.inf'_eq_of_forall (Finset.univ_nonempty_iff.mpr ⟨0⟩)
     intro j hj
     fin_cases i <;> fin_cases j <;>
-      (apply Subtype.ext; norm_num [finiteUpsetPairCost, finitePositivePartMax, Finset.univ_fin2,
+      (apply NNReal.coe_injective; norm_num [finiteUpsetPairCost, finitePositivePartMax, Finset.univ_fin2,
         twoBirths, originBirth, NNReal.coe_max, Real.coe_toNNReal'])
   · unfold directedFiniteUpsetCost
     apply Finset.sup'_eq_of_forall (Finset.univ_nonempty_iff.mpr ⟨0⟩)
@@ -34,7 +34,7 @@ theorem twoBirths_directed_costs :
     intro j hj
     fin_cases i
     fin_cases j <;>
-      (apply Subtype.ext; norm_num [finiteUpsetPairCost, finitePositivePartMax, Finset.univ_fin2,
+      (apply NNReal.coe_injective; norm_num [finiteUpsetPairCost, finitePositivePartMax, Finset.univ_fin2,
         twoBirths, originBirth, NNReal.coe_max, Real.coe_toNNReal'])
 
 theorem twoBirths_interleave_at_two :

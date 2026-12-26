@@ -144,8 +144,9 @@ theorem isIso_locallyClosedConstantRestrict_app_of_closed {A B : Set realLine}
   · intro s
     let c := LocallyConstant.const (D[B, U]) (locallyClosedConstantToFunction k
       hA.isLocallyClosed U s xA)
+    have hc : locallyClosedConstantSupport k c ⊆ B := fun _ hc => hc.1
     have hs : closure (locallyClosedConstantSupport k c) ∩ (U : Set ℝ) ⊆ B :=
-      fun _ hz => hB.closure_eq ▸ closure_mono (fun _ hy => hy.1) hz.1
+      fun _ hz => hB.closure_eq ▸ closure_mono hc hz.1
     refine ⟨locallyClosedConstantSection k hB.isLocallyClosed U c hs, ?_⟩
     apply locallyClosedConstantToFunction_injective k hA.isLocallyClosed U
     apply LocallyConstant.ext

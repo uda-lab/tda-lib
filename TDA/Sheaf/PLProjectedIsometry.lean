@@ -19,26 +19,26 @@ open RealConstructible RealStratification
 local notation "Plane" => EuclideanSpace ℝ (Fin 2)
 
 variable (k : Type) [Field k] [HasDerivedCategory.{1} (ModuleCat.{0} k)]
-  [HasDerivedCategory.{1} (realLine.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory.{1} ((NormedBand.space Plane).Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory.{1} (pt.Sheaf (ModuleCat.{0} k))]
-  [∀ a b : ℝ, HasDerivedCategory.{1} ((TopCat.of (Set.Icc a b)).Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) realLine)]
+  [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (NormedBand.space Plane))]
+  [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) pt)]
+  [∀ a b : ℝ, HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc a b)))]
   {V : Type} [Fintype V] (K : PreAbstractSimplicialComplex V)
-  [HasDerivedCategory.{1} ((TopCat.of (Realization K)).Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Realization K)))]
   (p : V → Plane)
   {W : Type} [Fintype W] (L : PreAbstractSimplicialComplex W)
-  [HasDerivedCategory.{1} ((TopCat.of (Realization L)).Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Realization L)))]
   (q : W → Plane)
-  [∀ A : Set (ℝ × ℝ), HasDerivedCategory.{1} ((TopCat.of A).Sheaf (ModuleCat.{0} k))]
-  [∀ A : Set (ℝ × ℝ × ℝ), HasDerivedCategory.{1} ((TopCat.of A).Sheaf (ModuleCat.{0} k))]
+  [∀ A : Set (ℝ × ℝ), HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of A))]
+  [∀ A : Set (ℝ × ℝ × ℝ), HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of A))]
 
 local instance (r : ℝ) :
-    HasDerivedCategory.{1} ((D r).Sheaf (ModuleCat.{0} k)) :=
-  inferInstanceAs (HasDerivedCategory ((TopCat.of (band r)).Sheaf (ModuleCat.{0} k)))
+    HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (D r)) :=
+  inferInstanceAs (HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (band r))))
 
 local instance (a b : ℝ) :
-    HasDerivedCategory.{1} ((Z a b).Sheaf (ModuleCat.{0} k)) :=
-  inferInstanceAs (HasDerivedCategory ((TopCat.of (bandChain a b)).Sheaf (ModuleCat.{0} k)))
+    HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (Z a b)) :=
+  inferInstanceAs (HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (bandChain a b))))
 
 /-- Least graded matching cost of the projected barcodes, with each occurrence
 indexed in its own presentation's degree range and breakpoint grid. -/

@@ -25,7 +25,7 @@ local notation "V[" U "]" => (Opens.map f).obj U
 
 /-- Global sections of the point coefficients identify with the scalar module. -/
 def coeffIso : ModuleCat.of k k ≅ (N).presheaf.obj (op ⊤) :=
-  (eqToIso (ite_eq_left (Opens.mem_top PUnit.unit))).symm
+  (eqToIso (ite_eq_left (show PUnit.unit ∈ (⊤ : Opens pt) from trivial))).symm
 
 /-- The constant scalar section on a subspace over an open window. -/
 def pieceUnit (A : Set X) (U : Opens realLine) :

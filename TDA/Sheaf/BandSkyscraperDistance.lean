@@ -22,7 +22,7 @@ open TDA.Persistence AlternatingDiagram RealStratification RealConstructible
 
 variable (k : Type) [Field k]
 
-local notation "Sh[" k "]" => realLine.Sheaf (ModuleCat k)
+local notation "Sh[" k "]" => TopologicalSheaf (ModuleCat k) realLine
 local notation "D⁺[" k "]" => DerivedCategory.Plus (Sh[k])
 local notation "Single[" k "]" => Plus.singleFunctor (Sh[k]) 0
 local notation "H₀[" k "]" => Plus.homologyFunctor (Sh[k]) 0
@@ -59,7 +59,7 @@ private theorem isIso_sky_res {a : ℝ} {U V : Opens realLine}
 theorem nonempty_iso_skyscraperSheaf_interval {m : ℕ} {p : Fin m → ℝ}
     (hp : StrictMono p) (J : FiniteInterval (2 * m + 1)) {a : ℝ}
     (hJ : intervalSet p J = {a}) :
-    Nonempty (skyscraperSheaf k a ≅ (extension k hp).obj (interval (orient m) J)) := by
+    Nonempty (skyscraperSheaf k a ≅ (TopologicalSheaf.asTarget (extension k hp)).obj (interval (orient m) J)) := by
   have hm (U : Opens realLine) : MeetsClosed (intervalSet p J) U ↔ a ∈ U := by
     rw [hJ]
     exact ⟨fun h => by simpa using h.2,
@@ -105,9 +105,9 @@ private theorem skyHom_ext {F : Sh[k]} {b : ℝ}
   erw [germ_fromStalk, germ_fromStalk, he]
 
 variable [HasDerivedCategory (Sh[k])]
-  [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat k))]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (D a))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of (Set.Icc u v)))]
 
 /-- The skyscraper sheaf with value `k` at `a`, placed in degree zero. -/
 abbrev skyscraper (a : ℝ) : D⁺[k] := Single[k].obj (skyscraperSheaf k a)
@@ -117,7 +117,7 @@ theorem exists_iso_T_skyscraper (a : ℝ) {ε : ℝ} (hε : 0 ≤ ε) :
     ∃ (n : ℕ) (p : Fin n → ℝ) (hp : StrictMono p) (J : FiniteInterval (2 * n + 1)),
       intervalSet p J = Set.Icc (a - ε) (a + ε) ∧
       Nonempty ((T k ε).obj (skyscraper k a) ≅
-        Single[k].obj ((extension k hp).obj (interval (orient n) J))) := by
+        Single[k].obj ((TopologicalSheaf.asTarget (extension k hp)).obj (interval (orient n) J))) := by
   obtain ⟨J, hJ, ⟨e⟩⟩ := nonempty_iso_sky_interval k a
   obtain ⟨K, hK, ⟨i⟩⟩ := exists_intervalSheaf_T_singleton (k := k)
     (Subsingleton.strictMono (fun _ : Fin 1 => a)) J hε hJ
@@ -126,9 +126,9 @@ theorem exists_iso_T_skyscraper (a : ℝ) {ε : ℝ} (hε : 0 ≤ ε) :
 private def singleH0Iso : Single[k] ⋙ H₀[k] ≅ 𝟭 Sh[k] :=
   singleFunctorCompHomologyFunctorIsoPlus _ 0
 
-omit [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat k))] in
+omit [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (D a))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of (Set.Icc u v)))] in
 /-- Degree-`d` cohomology is bijective on morphisms between sheaves placed in degree `d`. -/
 theorem homology_map_bijective_of_iso_single {d : ℤ} {X Y : D⁺[k]} {F G : Sh[k]}
     (e : X ≅ (Plus.singleFunctor (Sh[k]) d).obj F) (i : Y ≅ (Plus.singleFunctor (Sh[k]) d).obj G) :
@@ -175,9 +175,9 @@ theorem homology_map_bijective_of_iso_single {d : ℤ} {X Y : D⁺[k]} {F G : Sh
     have hi : L.map i.hom ≫ L.map i.inv = 𝟙 (L.obj Y) := (L.mapIso i).hom_inv_id
     rw [hi, Category.comp_id]
 
-omit [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat k))] in
+omit [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (D a))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of (Set.Icc u v)))] in
 /-- Degree-zero homology is bijective on morphisms between objects in degree zero. -/
 theorem H0_map_bijective_of_iso_single {X Y : D⁺[k]} {F G : Sh[k]}
     (e : X ≅ Single[k].obj F) (i : Y ≅ Single[k].obj G) :
@@ -195,7 +195,7 @@ private abbrev H0BandSky (ε a : ℝ) : Sh[k] := H₀[k].obj ((T k ε).obj (skys
 private theorem nonempty_iso_H0BandSky {a ε : ℝ} (hε : 0 ≤ ε) :
     ∃ (n : ℕ) (p : Fin n → ℝ) (hp : StrictMono p) (J : FiniteInterval (2 * n + 1)),
       intervalSet p J = Set.Icc (a - ε) (a + ε) ∧
-      Nonempty (H0BandSky k ε a ≅ (extension k hp).obj (interval (orient n) J)) := by
+      Nonempty (H0BandSky k ε a ≅ (TopologicalSheaf.asTarget (extension k hp)).obj (interval (orient n) J)) := by
   obtain ⟨n, p, hp, J, hJ, ⟨e⟩⟩ := exists_iso_T_skyscraper k a hε
   exact ⟨n, p, hp, J, hJ, ⟨H₀[k].mapIso e ≪≫ (singleH0Iso k).app _⟩⟩
 
@@ -207,8 +207,8 @@ private theorem isIso_germ_H0BandSky {a b ε : ℝ} (hε : 0 ≤ ε)
   have h := isIso_germ_extension_interval k hp J (U := ⊤) Set.ordConnected_univ
     (by rw [hclosed.closure_eq]; exact Set.inter_subset_left) (x := b) trivial (by rwa [hJ])
   let F := (H0BandSky k ε a).presheaf
-  let G := ((extension k hp).obj (interval _ J)).presheaf
-  let E : F ≅ G := (TopCat.Sheaf.forget (ModuleCat k) realLine).mapIso e
+  let G := ((TopologicalSheaf.asTarget (extension k hp)).obj (interval _ J)).presheaf
+  let E : F ≅ G := (TopologicalSheaf.forget (ModuleCat k) realLine).mapIso e
   let s := TopCat.Presheaf.stalkFunctor (X := realLine) (ModuleCat k) b
   let m : F.stalk b ⟶ G.stalk b := (s.mapIso E).hom
   let φ := (E.app (op ⊤)).hom
@@ -225,7 +225,7 @@ private theorem isZero_stalk_H0BandSky {a b ε : ℝ} (hε : 0 ≤ ε)
     (hb : b ∉ Set.Icc (a - ε) (a + ε)) :
     IsZero ((H0BandSky k ε a).presheaf.stalk b) := by
   obtain ⟨_, _, hp, J, hJ, ⟨e⟩⟩ := nonempty_iso_H0BandSky k (a := a) hε
-  let s := TopCat.Sheaf.forget (ModuleCat k) realLine ⋙
+  let s := TopologicalSheaf.forget (ModuleCat k) realLine ⋙
     TopCat.Presheaf.stalkFunctor (X := realLine) (ModuleCat k) b
   exact (isZero_stalk_extension_interval k hp (J := J) (by rwa [hJ])).of_iso (s.mapIso e)
 
@@ -254,8 +254,8 @@ private theorem germ_top_bandStalkIso_hom {a b ε : ℝ} (hε : 0 ≤ ε)
   have := isIso_germ_H0BandSky k hε hb
   exact Iso.hom_inv_id_assoc (asIso ((H0BandSky k ε a).presheaf.germ ⊤ b (Opens.mem_top b))) _
 
-omit [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat k))] in
+omit [HasDerivedCategory (TopologicalSheaf (ModuleCat k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of (Set.Icc u v)))] in
 private theorem H0Aug_top_hom {a ε : ℝ} (hε : 0 ≤ ε) :
     (H0Aug k hε (skyscraperSheaf k a)).hom.app (op ⊤) ≫
         (skySectionsIso k (show a ∈ (⊤ : Opens realLine) from trivial)).hom =
@@ -303,7 +303,7 @@ theorem stalk_map_H0Restr_skyscraper {a b δ ε : ℝ} (hδ : 0 ≤ δ) (h : δ 
       (skyRes_hom k (bandOpen_mono h ⊤) (le_bandOpen hδ ⊤ (Opens.mem_top a)))
 
 private abbrev evalTop : Sh[k] ⥤ ModuleCat k :=
-  TopCat.Sheaf.forget (ModuleCat k) realLine ⋙
+  TopologicalSheaf.forget (ModuleCat k) realLine ⋙
     (evaluation _ _).obj (op (⊤ : Opens realLine))
 
 private abbrev sectionsH0 : D⁺[k] ⥤ ModuleCat k := H₀[k] ⋙ evalTop k
@@ -312,8 +312,8 @@ private def skyTopIso (a : ℝ) : (sectionsH0 k).obj (skyscraper k a) ≅ Module
   (evalTop k).mapIso ((singleH0Iso k).app (skyscraperSheaf k a)) ≪≫
     skySectionsIso k (U := ⊤) trivial
 
-omit [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat k))] in
+omit [HasDerivedCategory (TopologicalSheaf (ModuleCat k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of (Set.Icc u v)))] in
 private theorem sectionsH0_aug_normalized {a ε : ℝ} (hε : 0 ≤ ε) :
     (sectionsH0 k).map ((aug k hε).app (skyscraper k a)) ≫ (skyTopIso k a).hom =
       (skyWindowIso k hε).hom := by
@@ -359,8 +359,8 @@ theorem hom_T_skyscraper_eq_zero {a b ε : ℝ} (hε : 0 ≤ ε)
   apply skyHom_eq_of_fromStalk_eq k
   exact (isZero_stalk_H0BandSky k hε hb).eq_of_src _ _
 
-omit [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat k))] in
+omit [HasDerivedCategory (TopologicalSheaf (ModuleCat k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of (Set.Icc u v)))] in
 /-- The augmentation of a skyscraper is nonzero at every nonnegative radius. -/
 theorem aug_skyscraper_ne_zero (a : ℝ) {ε : ℝ} (hε : 0 ≤ ε) :
     (aug k hε).app (skyscraper k a) ≠ 0 := by
@@ -393,7 +393,7 @@ private theorem skyscraper_eq_of_sectionsH0 {a ε : ℝ} (hε : 0 ≤ ε)
     (evalTop k).map_comp_assoc (H₀[k].map m) e.hom e₀.hom
   exact (cancel_mono e₀.hom).mp ((compareTop u).trans (he.trans (compareTop v).symm))
 
-variable [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat k))]
+variable [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (Z a b))]
 
 private theorem skyscraper_comparison_equation {a b ε : ℝ} (hε : 0 ≤ ε)
     (f : (T k ε).obj (skyscraper k a) ⟶ skyscraper k b)

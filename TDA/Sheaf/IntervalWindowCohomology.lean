@@ -23,7 +23,7 @@ namespace TDA.Sheaf
 set_option quotPrecheck false in
 local notation "Mod[" k "]" => ModuleCat.{0} k
 set_option quotPrecheck false in
-local notation "Sh[" k "]" => realLine.Sheaf (ModuleCat.{0} k)
+local notation "Sh[" k "]" => TopologicalSheaf (ModuleCat.{0} k) realLine
 
 section Ring
 
@@ -222,7 +222,7 @@ namespace BandConvolution
 open RealConstructible RealStratification AlternatingDiagram
 
 variable {k : Type} [Field k] [HasDerivedCategory Sh[k]] [HasDerivedCategory Mod[k]]
-  [HasDerivedCategory (pt.Sheaf Mod[k])]
+  [HasDerivedCategory (TopologicalSheaf Mod[k] pt)]
 
 private theorem exists_omitted_endpoint (E : IntervalEndpoints)
     (hE : E.hasDegreeOneOutput = false) :
@@ -254,8 +254,8 @@ private theorem isZero_windowCohomology_interval_zero {m : ℕ} {p : Fin m → �
     (E : IntervalEndpoints) (hJ : intervalSet p J = E.support)
     (hE : E.hasDegreeOneOutput = false) (U : OpenInterval) {n : ℤ} (hn : n ≠ 0) :
     IsZero (((windowCohomology k n).obj ((Plus.singleFunctor Sh[k] 0).obj
-      ((extension k hp).obj (AlternatingDiagram.interval _ J)))).obj (op U)) := by
-  let F := (extension k hp).obj (AlternatingDiagram.interval _ J)
+      ((TopologicalSheaf.asTarget (extension k hp)).obj (AlternatingDiagram.interval _ J)))).obj (op U)) := by
+  let F := (TopologicalSheaf.asTarget (extension k hp)).obj (AlternatingDiagram.interval _ J)
   let A := (Plus.singleFunctor Sh[k] 0).obj F
   let W₀ : Opens realLine := U.toOpens
   change IsZero ((Plus.homologyFunctor Mod[k] n).obj ((derivedSections k W₀).obj A))
@@ -265,11 +265,11 @@ private theorem isZero_windowCohomology_interval_zero {m : ℕ} {p : Fin m → �
       isGE_rightDerivedFunctorPlus_obj (openSections k W₀) A 0
     exact Plus.isZero_homology_of_isGE _ 0 _ hn
   let X := (Opens.toTopCat realLine).obj W₀
-  let instX : HasDerivedCategory (((Opens.toTopCat realLine).obj W₀).Sheaf Mod[k]) :=
+  let instX : HasDerivedCategory (TopologicalSheaf Mod[k] ((Opens.toTopCat realLine).obj W₀)) :=
     HasDerivedCategory.standard _
-  let : HasDerivedCategory ((TopCat.of (U : Set ℝ)).Sheaf Mod[k]) := instX
-  let P := TopCat.Sheaf.pullback Mod[k] W₀.inclusion'
-  let B := (Plus.singleFunctor (X.Sheaf Mod[k]) 0).obj (P.obj F)
+  let : HasDerivedCategory (TopologicalSheaf Mod[k] (TopCat.of (U : Set ℝ))) := instX
+  let P := TopologicalSheaf.pullback Mod[k] W₀.inclusion'
+  let B := (Plus.singleFunctor (TopologicalSheaf Mod[k] X) 0).obj (P.obj F)
   let G := pushforwardPlus k (toPt X)
   let S := derivedSections k (⊤ : Opens pt)
   let e := ((derivedSectionsOpenIso k W₀).app A) ≪≫
@@ -308,7 +308,7 @@ theorem isZero_windowCohomology_gradedInterval {m : ℕ} {p : Fin m → ℝ}
     (E : IntervalEndpoints) (hJ : intervalSet p J.interval = E.support)
     (hE : E.hasDegreeOneOutput = false) (U : OpenInterval) {n : ℤ} (hn : n ≠ J.degree) :
     IsZero (((windowCohomology k n).obj (J.obj k hp)).obj (op U)) := by
-  let F := (extension k hp).obj (AlternatingDiagram.interval _ J.interval)
+  let F := (TopologicalSheaf.asTarget (extension k hp)).obj (AlternatingDiagram.interval _ J.interval)
   exact (isZero_windowCohomology_interval_zero hp J.interval E hJ hE U
     (show n - J.degree ≠ 0 by omega)).of_iso
     ((derivedSectionsSingleShiftIso k U.toOpens n J.degree (n - J.degree) (by omega)).app F)

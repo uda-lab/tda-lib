@@ -16,7 +16,7 @@ local notation "V" => Fin 2 → ℝ
 
 variable (k : Type) [Ring k] {X : TopCat.{0}} {a : ℝ} (ha : 0 ≤ a)
   (f g : X ⟶ space V) (h : ∀ x, dist (f x) (g x) ≤ a)
-  (F : Plus (X.Sheaf (ModuleCat.{0} k)))
+  (F : Plus (TopologicalSheaf (ModuleCat.{0} k) X))
 
 include h in
 private theorem reverseBound (x : X) : dist (g x) (f x) ≤ a :=
@@ -38,7 +38,7 @@ example :
 
 /-- In the plane, the augmentations at radii one and two compose to the augmentation at radius
 three. -/
-example (M : Plus ((space (Fin 2 → ℝ)).Sheaf (ModuleCat.{0} k))) :
+example (M : Plus (TopologicalSheaf (ModuleCat.{0} k) (space (Fin 2 → ℝ)))) :
     (TComp k (Fin 2 → ℝ) (NNReal.coe_nonneg 1) (NNReal.coe_nonneg 2)).inv.app M ≫
       (T k (Fin 2 → ℝ) 2).map
         ((aug k (Fin 2 → ℝ) (NNReal.coe_nonneg 1)).app M) ≫
@@ -48,7 +48,7 @@ example (M : Plus ((space (Fin 2 → ℝ)).Sheaf (ModuleCat.{0} k))) :
   TComp_inv_app_aug k (Fin 2 → ℝ) (NNReal.coe_nonneg 1) (NNReal.coe_nonneg 2) M
 
 /-- The points at the origin and at `(1, 0)` give a radius-one witness over any ring. -/
-example (M : Plus (pt.Sheaf (ModuleCat.{0} k))) :
+example (M : Plus (TopologicalSheaf (ModuleCat.{0} k) pt)) :
     Witness k V zero_le_one ((pushforwardPlus k (ptOf (X := space V) 0)).obj M)
       ((pushforwardPlus k (ptOf (X := space V) ![1, 0])).obj M) :=
   directImageWitness k V zero_le_one (ptOf 0) (ptOf ![1, 0]) (fun _ => by

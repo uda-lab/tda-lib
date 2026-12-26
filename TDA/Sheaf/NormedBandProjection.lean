@@ -31,9 +31,9 @@ lemma projectBand_p (r : ℝ) : projectBand ℓ h r ≫ p ℝ r = p E r ≫ ℓ 
 /-- Projection of the output coordinate. -/
 lemma projectBand_q (r : ℝ) : projectBand ℓ h r ≫ q ℝ r = q E r ≫ ℓ := rfl
 
-variable [HasDerivedCategory ((space E).Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (realLine.Sheaf (ModuleCat.{0} k))]
-  {W : TopCat.{0}} [HasDerivedCategory (W.Sheaf (ModuleCat.{0} k))]
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (space E))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine)]
+  {W : TopCat.{0}} [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) W)]
 
 local notation "L" => pullbackPlus k
 local notation "R" => pushforwardPlus k
@@ -46,14 +46,14 @@ def projectionCounit (u : W ⟶ space E) : (R ℓ) ⋙ L (u ≫ ℓ) ⟶ L u :=
     Functor.whiskerRight (derivedCounit k ℓ) (L u) ≫ (Functor.leftUnitor _).hom
 
 /-- Component of the pulled-back counit. -/
-lemma projectionCounit_app (u : W ⟶ space E) (F : Plus ((space E).Sheaf (ModuleCat k))) :
+lemma projectionCounit_app (u : W ⟶ space E) (F : Plus (TopologicalSheaf (ModuleCat k) (space E))) :
     (projectionCounit k ℓ u).app F =
       (I u ℓ).inv.app ((R ℓ).obj F) ≫ (L u).map ((derivedCounit k ℓ).app F) := by
   simp [projectionCounit]
 
 private lemma projectionCounit_comp {X : TopCat.{0}}
-    [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
-    (j : W ⟶ X) (u : X ⟶ space E) (F : Plus ((space E).Sheaf (ModuleCat k))) :
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+    (j : W ⟶ X) (u : X ⟶ space E) (F : Plus (TopologicalSheaf (ModuleCat k) (space E))) :
     (I j (u ≫ ℓ)).hom.app ((R ℓ).obj F) ≫ (projectionCounit k ℓ (j ≫ u)).app F =
       (L j).map ((projectionCounit k ℓ u).app F) ≫ (I j u).hom.app F := by
   rw [projectionCounit_app, projectionCounit_app,
@@ -62,8 +62,8 @@ private lemma projectionCounit_comp {X : TopCat.{0}}
   simp only [Iso.hom_inv_id_app_assoc, ← Functor.map_comp_assoc]
   exact ((I j u).hom.naturality ((derivedCounit k ℓ).app F)).symm
 
-variable [∀ r : ℝ, HasDerivedCategory ((D E r).Sheaf (ModuleCat.{0} k))]
-  [∀ r : ℝ, HasDerivedCategory ((D ℝ r).Sheaf (ModuleCat.{0} k))]
+variable [∀ r : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (D E r))]
+  [∀ r : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (D ℝ r))]
 
 /-- Restrict the real band to the projected pairs and apply the counit on the input leg. -/
 def projectionComparison (r : ℝ) : (R ℓ) ⋙ T k ℝ r ⟶ T k E r ⋙ (R ℓ) :=
@@ -74,7 +74,7 @@ def projectionComparison (r : ℝ) : (R ℓ) ⋙ T k ℝ r ⟶ T k E r ⋙ (R �
     (Functor.associator _ _ _).inv
 
 /-- Component formula with the direct image composition isomorphism on the output leg. -/
-lemma projectionComparison_app (r : ℝ) (F : Plus ((space E).Sheaf (ModuleCat k))) :
+lemma projectionComparison_app (r : ℝ) (F : Plus (TopologicalSheaf (ModuleCat k) (space E))) :
     (projectionComparison k ℓ h r).app F =
       (corrRestr k (projectBand ℓ h r) (p ℝ r) (q ℝ r)).app ((R ℓ).obj F) ≫
       (R (q E r ≫ ℓ)).map ((projectionCounit k ℓ (p E r)).app F) ≫
@@ -85,14 +85,14 @@ lemma projectionComparison_app (r : ℝ) (F : Plus ((space E).Sheaf (ModuleCat k
   rw [Category.id_comp, Category.comp_id]
 
 /-- Naturality in a bounded-below complex of sheaves on E. -/
-lemma projectionComparison_naturality (r : ℝ) {F G : Plus ((space E).Sheaf (ModuleCat k))}
+lemma projectionComparison_naturality (r : ℝ) {F G : Plus (TopologicalSheaf (ModuleCat k) (space E))}
     (f : F ⟶ G) :
     (T k ℝ r).map ((R ℓ).map f) ≫ (projectionComparison k ℓ h r).app G =
       (projectionComparison k ℓ h r).app F ≫ (R ℓ).map ((T k E r).map f) :=
   (projectionComparison k ℓ h r).naturality f
 
-variable {r : ℝ} (j : W ⟶ D E r) (F : Plus ((space E).Sheaf (ModuleCat k)))
-  {A : Plus (realLine.Sheaf (ModuleCat k))}
+variable {r : ℝ} (j : W ⟶ D E r) (F : Plus (TopologicalSheaf (ModuleCat k) (space E)))
+  {A : Plus (TopologicalSheaf (ModuleCat k) realLine)}
 
 /-- Restrict to j and transpose along the projected output leg. -/
 def bandMate (d : A ⟶ (R ℓ).obj ((T k E r).obj F)) :
@@ -101,7 +101,7 @@ def bandMate (d : A ⟶ (R ℓ).obj ((T k E r).obj F)) :
     (J (j ≫ q E r) ℓ).inv.app ((L (j ≫ p E r)).obj F)) ≫
     (derivedCounit k ((j ≫ q E r) ≫ ℓ)).app ((L (j ≫ p E r)).obj F)
 
-omit [∀ r : ℝ, HasDerivedCategory ((D ℝ r).Sheaf (ModuleCat.{0} k))] in
+omit [∀ r : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (D ℝ r))] in
 /-- The mate factors through the projection counit and the transported source band counit. -/
 theorem bandMate_eq (d : A ⟶ (R ℓ).obj ((T k E r).obj F)) :
     bandMate k ℓ j F d =
@@ -120,7 +120,7 @@ theorem bandMate_eq (d : A ⟶ (R ℓ).obj ((T k E r).obj F)) :
   rfl
 
 private lemma projectionComparison_app_inv (r : ℝ)
-    (F : Plus ((space E).Sheaf (ModuleCat k))) :
+    (F : Plus (TopologicalSheaf (ModuleCat k) (space E))) :
     (projectionComparison k ℓ h r).app F ≫
         (J (q E r) ℓ).inv.app ((L (p E r)).obj F) =
       (corrRestr k (projectBand ℓ h r) (p ℝ r) (q ℝ r)).app ((R ℓ).obj F) ≫
@@ -144,15 +144,15 @@ theorem bandMate_comparison :
   rw [bandMate, BandConvolution.corrRestr_postcompose_app,
     ← Category.assoc ((projectionComparison k ℓ h r).app F),
     projectionComparison_app_inv]
-  erw [Category.assoc (obj := Plus (realLine.Sheaf (ModuleCat k))),
+  erw [Category.assoc (obj := Plus (TopologicalSheaf (ModuleCat k) realLine)),
     ← e,
-    ← Category.assoc (obj := Plus (realLine.Sheaf (ModuleCat k))),
+    ← Category.assoc (obj := Plus (TopologicalSheaf (ModuleCat k) realLine)),
     c]
   exact BandConvolution.corrRestr_map_adjoint k (j ≫ projectBand ℓ h r) (p ℝ r) (q ℝ r)
     ((R ℓ).obj F) ((projectionCounit k ℓ (j ≫ p E r)).app F)
 
 /-- The transpose on the entire source band, with the identity restriction removed. -/
-theorem projectionComparison_adjoint (r : ℝ) (F : Plus ((space E).Sheaf (ModuleCat k))) :
+theorem projectionComparison_adjoint (r : ℝ) (F : Plus (TopologicalSheaf (ModuleCat k) (space E))) :
     (L (q E r ≫ ℓ)).map ((projectionComparison k ℓ h r).app F ≫
         (J (q E r) ℓ).inv.app ((L (p E r)).obj F)) ≫
         (derivedCounit k (q E r ≫ ℓ)).app ((L (p E r)).obj F) =
@@ -163,7 +163,7 @@ theorem projectionComparison_adjoint (r : ℝ) (F : Plus ((space E).Sheaf (Modul
     ((R ℓ).obj F) ((projectionCounit k ℓ (p E r)).app F)
 
 /-- The transpose on the entire band determines the comparison component uniquely. -/
-theorem projectionComparison_unique (r : ℝ) (F : Plus ((space E).Sheaf (ModuleCat k)))
+theorem projectionComparison_unique (r : ℝ) (F : Plus (TopologicalSheaf (ModuleCat k) (space E)))
     (d : (T k ℝ r).obj ((R ℓ).obj F) ⟶ (R ℓ).obj ((T k E r).obj F))
     (hd : (L (q E r ≫ ℓ)).map (d ≫ (J (q E r) ℓ).inv.app ((L (p E r)).obj F)) ≫
         (derivedCounit k (q E r ≫ ℓ)).app ((L (p E r)).obj F) =
@@ -191,9 +191,9 @@ def projectionComparisonUnit [InnerProductSpace ℝ E] (u : E) (hu : ‖u‖ = 1
 section Point
 
 variable (K : Type) [Field K]
-  [HasDerivedCategory ((space E).Sheaf (ModuleCat.{0} K))]
-  [HasDerivedCategory (realLine.Sheaf (ModuleCat.{0} K))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} K))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} K) (space E))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} K) realLine)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} K) pt)]
 
 /-- The iterated direct image of the constant sheaf on a point is the skyscraper at ℓ x. -/
 def projectionPointIso (x : E) :
@@ -202,8 +202,8 @@ def projectionPointIso (x : E) :
   (pushforwardPlusCompIso K (ptOf (X := space E) x) ℓ).symm.app _ ≪≫
     BandConvolution.directImageConstantPointIso K (ℓ x)
 
-variable [∀ a : ℝ, HasDerivedCategory ((D E a).Sheaf (ModuleCat.{0} K))]
-  [∀ a : ℝ, HasDerivedCategory ((D ℝ a).Sheaf (ModuleCat.{0} K))]
+variable [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} K) (D E a))]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} K) (D ℝ a))]
 
 example (x : E) :
     let F := (pushforwardPlus K (ptOf (X := space E) x)).obj

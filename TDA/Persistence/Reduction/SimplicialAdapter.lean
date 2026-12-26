@@ -234,11 +234,11 @@ theorem prefixChainEquiv_single_apply (e : CompatibleOrder f) (t p : ℕ)
         exact (prefixFaceEquiv e t p).right_inv s
     by_cases h : i = (prefixFaceIndex e t p s).1
     · have hf : s = prefixIndexedFace e t p ⟨i, hi⟩ := (he.mpr h).symm
-      simp only [Finsupp.single_apply, if_pos hf, if_pos h]
+      simp only [Finsupp.single_apply, if_pos hf.symm, if_pos h]
     · have hf : s ≠ prefixIndexedFace e t p ⟨i, hi⟩ := by
         intro heq
         exact h (he.mp heq.symm)
-      simp only [Finsupp.single_apply, if_neg hf, if_neg h]
+      simp only [Finsupp.single_apply, if_neg hf.symm, if_neg h]
   · rw [prefixChainEquiv_apply_zero k e t p _ i hi]
     have hne : i ≠ (prefixFaceIndex e t p s).1 := by
       intro h

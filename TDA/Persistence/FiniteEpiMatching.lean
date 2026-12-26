@@ -201,7 +201,9 @@ private theorem groupEmbedding_rank (p : M ⟶ N)
     (x : BirthOccurrence (rankBarcode N) b) :
     ((birthEnumeration (rankBarcode M) b).symm (groupEmbedding p hp b x)).val =
       ((birthEnumeration (rankBarcode N) b).symm x).val := by
-  simp [groupEmbedding]
+  have h : groupEmbedding p hp b x = birthEnumeration (rankBarcode M) b
+      (Fin.castLE (birth_card_le p hp b) ((birthEnumeration (rankBarcode N) b).symm x)) := rfl
+  rw [h, OrderIso.symm_apply_apply, Fin.val_castLE]
 
 private theorem ordinal_in_group (B : Multiset (FiniteInterval s)) (b : ℕ)
     (x : BirthOccurrence B b) :

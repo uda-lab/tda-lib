@@ -411,13 +411,13 @@ theorem height_quotientComponentGraphHomeomorph (q : ReebQuotient (P.height S)) 
 
 /-- Compatibility with the projection: `Θ ∘ ρ = Φ`. -/
 theorem quotientComponentGraphHomeomorph_comp_proj :
-    (P.quotientComponentGraphHomeomorph S : C(_, _)).comp (ReebQuotient.proj (P.height S)) =
+    (P.quotientComponentGraphHomeomorph S).toContinuousMap.comp (ReebQuotient.proj (P.height S)) =
       P.componentGraphMap S := rfl
 
 /-- Compatibility with height, as continuous maps: `height ∘ Θ = h̄`. -/
 theorem height_comp_quotientComponentGraphHomeomorph :
     ((ofFiniteData P.componentData).height S).comp
-        (P.quotientComponentGraphHomeomorph S : C(_, _)) =
+        (P.quotientComponentGraphHomeomorph S).toContinuousMap =
       ReebQuotient.height (P.height S) :=
   ContinuousMap.ext (P.height_quotientComponentGraphHomeomorph S)
 

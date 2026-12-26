@@ -1117,8 +1117,11 @@ private theorem exists_global_window_partial_matching
     have hle : s.1 ≤ b := by
       have hxle : x ≤ b := le_csSup hS_bdd hxMem
       simpa [hs] using hxle
+    have hdistN : (nndist b s.1 : ℝ) = dist b s.1 := by
+      change (nnDist b s.1 : ℝ) = dist b s.1
+      exact coe_nnDist _ _
     have hdist : (nndist b s.1 : ℝ) = b - s.1 := by
-      rw [coe_nndist, Real.dist_eq, abs_of_nonneg (sub_nonneg.mpr hle)]
+      rw [hdistN, Real.dist_eq, abs_of_nonneg (sub_nonneg.mpr hle)]
     have hsmall : (nndist b s.1 : ℝ) < ρ := by
       rw [hdist]
       linarith
@@ -1128,12 +1131,13 @@ private theorem exists_global_window_partial_matching
       rw [hdist]
       ring
     have hbudgetDist : s.1 + dist b s.1 = b := by
-      simpa only [coe_nndist] using hbudget
+      rw [Real.dist_eq, abs_of_nonneg (sub_nonneg.mpr hle)]
+      ring
     have hmatched := f.pullback g s.2.1
       (show 0 ≤ (nndist b s.1 : ℝ) from NNReal.coe_nonneg _)
       hExitLip
     refine ⟨?_⟩
-    simpa [Reach, bTime, hbudgetDist] using hmatched
+    simpa [Reach, bTime, hdistN, hbudgetDist] using hmatched
   have hPrefixB : Prefix bTime := by
     intro r hr
     by_cases hlt : r.1 < b
@@ -1165,8 +1169,11 @@ private theorem exists_global_window_partial_matching
       by_cases hle : r.1 ≤ b
       · exact hPrefixB r hle
       · have hbr : b < r.1 := lt_of_not_ge hle
+        have hdistN : (nndist bTime.1 r.1 : ℝ) = dist bTime.1 r.1 := by
+          change (nnDist b r.1 : ℝ) = dist b r.1
+          exact coe_nnDist _ _
         have hdist : (nndist bTime.1 r.1 : ℝ) = r.1 - b := by
-          rw [coe_nndist, Real.dist_eq, abs_of_nonpos (sub_nonpos.mpr (le_of_lt hbr))]
+          rw [hdistN, Real.dist_eq, abs_of_nonpos (sub_nonpos.mpr (le_of_lt hbr))]
           ring
         have hrs : (nndist bTime.1 r.1 : ℝ) < ρ := by
           rw [hdist]
@@ -1179,12 +1186,13 @@ private theorem exists_global_window_partial_matching
           rw [hdist]
           ring
         have hbudgetDist : b + dist b r.1 = r.1 := by
-          simpa only [coe_nndist] using hbudget
+          rw [Real.dist_eq, abs_of_nonpos (sub_nonpos.mpr (le_of_lt hbr))]
+          ring
         have hmatched := f.comp g hb0
           (show 0 ≤ (nndist bTime.1 r.1 : ℝ) from NNReal.coe_nonneg _)
           hExitLip
         refine ⟨?_⟩
-        simpa [Reach, bTime, hbudgetDist] using hmatched
+        simpa [Reach, bTime, hdistN, hbudgetDist] using hmatched
     have hmem : t.1 ∈ S := ⟨t, rfl, hpreT⟩
     have htle : t.1 ≤ b := le_csSup hS_bdd hmem
     linarith

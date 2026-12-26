@@ -13,7 +13,7 @@ namespace TDA.Sheaf.BandConvolutionComparisonExamples
 
 attribute [local instance] HasDerivedCategory.standard
 
-private def scalarComplex : DerivedCategory.Plus (realLine.Sheaf (ModuleCat.{0} ℚ)) :=
+private def scalarComplex : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} ℚ) realLine) :=
   (DerivedCategory.Plus.singleFunctor _ 0).obj (locallyConstantScalarSheaf ℚ realLine)
 
 example :
@@ -35,7 +35,7 @@ example :
 
 private abbrev window : Set realLine := Set.Icc 1 3
 
-private abbrev windowComplex : DerivedCategory.Plus (realLine.Sheaf (ModuleCat.{0} ℚ)) :=
+private abbrev windowComplex : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} ℚ) realLine) :=
   (DerivedCategory.Plus.singleFunctor _ 0).obj
     (locallyClosedConstant ℚ window isClosed_Icc.isLocallyClosed)
 

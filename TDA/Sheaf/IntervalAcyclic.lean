@@ -45,40 +45,40 @@ sheaf of `k`-modules on `X`, `V` an open of `K` containing `x`, and `W` an open 
 `i⁻¹ G` at `x` is the germ of a section over `V`: a germ of `i⁻¹ G` at `x` is a germ of `G` at
 `i x` (`stalkPullbackSheafIso`), and the adjunction unit carries a section over `W` to a section
 of `i⁻¹ G` over `i⁻¹ W ⊇ V`. -/
-theorem germ_pullback_surjective {K X : TopCat.{0}} (i : K ⟶ X) (G : X.Sheaf (ModuleCat.{0} k))
+theorem germ_pullback_surjective {K X : TopCat.{0}} (i : K ⟶ X) (G : TopologicalSheaf (ModuleCat.{0} k) X)
     {V : Opens K} {x : K} (hx : x ∈ V) {W : Opens X} (hVW : V ≤ (Opens.map i).obj W)
     (hW : Function.Surjective (G.presheaf.germ W (i x) (hVW hx))) :
     Function.Surjective
-      (((TopCat.Sheaf.pullback (ModuleCat.{0} k) i).obj G).presheaf.germ V x hx) := by
+      (((TopologicalSheaf.pullback (ModuleCat.{0} k) i).obj G).presheaf.germ V x hx) := by
   intro g
   obtain ⟨g₀, rfl⟩ : ∃ g₀, (stalkPullbackSheafIso k i G x).hom g₀ = g :=
-    ⟨(stalkPullbackSheafIso k i G x).inv g, by
-      rw [← ConcreteCategory.comp_apply, Iso.inv_hom_id, ConcreteCategory.id_apply]⟩
+    ⟨(stalkPullbackSheafIso k i G.toMathlib x).inv g,
+      Iso.inv_hom_id_apply (stalkPullbackSheafIso k i G.toMathlib x) g⟩
   obtain ⟨t, rfl⟩ := hW g₀
-  refine ⟨((TopCat.Sheaf.pullback (ModuleCat.{0} k) i).obj G).presheaf.map (homOfLE hVW).op
-    (((TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) i).unit.app G).hom.app
+  refine ⟨((TopologicalSheaf.pullback (ModuleCat.{0} k) i).obj G).presheaf.map (homOfLE hVW).op
+    (((TopologicalSheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) i).unit.app G).hom.app
       (op W) t), ?_⟩
-  rw [stalkPullbackSheafIso_unit k i G W x (hVW hx) t]
-  exact TopCat.Presheaf.germ_res_apply _ (homOfLE hVW) x hx _
+  exact (TopCat.Presheaf.germ_res_apply _ (homOfLE hVW) x hx _).trans
+    (stalkPullbackSheafIso_unit k i G.toMathlib W x (hVW hx) t).symm
 
 /-- **Inverse images of germ-surjective sheaves are germ-surjective.** For any continuous
 `i : K ⟶ X` and a germ-surjective sheaf `G` of `k`-modules on `X`, the inverse image `i⁻¹ G` is
 germ-surjective. -/
-theorem germSurjective_pullback {K X : TopCat.{0}} (i : K ⟶ X) {G : X.Sheaf (ModuleCat.{0} k)}
+theorem germSurjective_pullback {K X : TopCat.{0}} (i : K ⟶ X) {G : TopologicalSheaf (ModuleCat.{0} k) X}
     (hG : GermSurjective k G) :
-    GermSurjective k ((TopCat.Sheaf.pullback (ModuleCat.{0} k) i).obj G) :=
+    GermSurjective k ((TopologicalSheaf.pullback (ModuleCat.{0} k) i).obj G) :=
   fun _ x hx => germ_pullback_surjective i G hx (W := ⊤) (fun _ _ => trivial) (hG ⊤ (i x) trivial)
 
 /-- **Inverse images of flasque sheaves are germ-surjective.** For any continuous `i : K ⟶ X` and
 a flasque sheaf `I` of `k`-modules on `X`, the inverse image `i⁻¹ I` is germ-surjective. -/
 theorem germSurjective_pullback_of_isFlasque {K X : TopCat.{0}} (i : K ⟶ X)
-    (I : X.Sheaf (ModuleCat.{0} k)) [TopCat.Sheaf.IsFlasque I] :
-    GermSurjective k ((TopCat.Sheaf.pullback (ModuleCat.{0} k) i).obj I) :=
+    (I : TopologicalSheaf (ModuleCat.{0} k) X) [TopCat.Sheaf.IsFlasque I] :
+    GermSurjective k ((TopologicalSheaf.pullback (ModuleCat.{0} k) i).obj I) :=
   germSurjective_pullback i (germSurjective_of_isFlasque k I)
 
 /-- A sheaf `Z` with `𝟙 Z = p₁ ≫ i₁ + p₂ ≫ i₂` for maps through germ-surjective sheaves `A₁` and
 `A₂` is germ-surjective. -/
-theorem germSurjective_of_id_eq_add {X : TopCat.{0}} {Z A₁ A₂ : X.Sheaf (ModuleCat.{0} k)}
+theorem germSurjective_of_id_eq_add {X : TopCat.{0}} {Z A₁ A₂ : TopologicalSheaf (ModuleCat.{0} k) X}
     (p₁ : Z ⟶ A₁) (i₁ : A₁ ⟶ Z) (p₂ : Z ⟶ A₂) (i₂ : A₂ ⟶ Z) (h₁ : GermSurjective k A₁)
     (h₂ : GermSurjective k A₂) (h : p₁ ≫ i₁ + p₂ ≫ i₂ = 𝟙 Z) : GermSurjective k Z := by
   intro V x hx g
@@ -101,17 +101,29 @@ section Icc
 
 variable {u v : ℝ}
 
+private local instance iccPushforwardAdditive (u v : ℝ) :
+    (TopologicalSheaf.pushforward (ModuleCat.{0} k) (toPt (TopCat.of (Set.Icc u v)))).Additive :=
+  pushforward_additive k (toPt (TopCat.of (Set.Icc u v)))
+
+private local instance iccPushforwardPreservesZeroMorphisms (u v : ℝ) :
+    (TopologicalSheaf.pushforward (ModuleCat.{0} k)
+      (toPt (TopCat.of (Set.Icc u v)))).PreservesZeroMorphisms :=
+  letI := iccPushforwardAdditive (k := k) u v
+  Functor.preservesZeroMorphisms_of_additive _
+
 /-- **Global sections on a compact interval, germ-surjective kernel.** On `[u, v]`, the direct
 image to the point keeps a short exact sequence of sheaves of `k`-modules with germ-surjective
 first term short exact. -/
 theorem pushforward_toPt_shortExact_Icc
-    {S : ShortComplex ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat.{0} k))} (hS : S.ShortExact)
+    {S : ShortComplex (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc u v)))} (hS : S.ShortExact)
     (h₁ : GermSurjective k S.X₁) :
-    (S.map (TopCat.Sheaf.pushforward (ModuleCat.{0} k)
+    (S.map (TopologicalSheaf.pushforward (ModuleCat.{0} k)
       (toPt (TopCat.of (Set.Icc u v))))).ShortExact := by
-  let F := TopCat.Sheaf.pushforward (ModuleCat.{0} k) (toPt (TopCat.of (Set.Icc u v)))
+  let F := TopologicalSheaf.pushforward (ModuleCat.{0} k) (toPt (TopCat.of (Set.Icc u v)))
+  have : F.Additive := iccPushforwardAdditive (k := k) u v
+  have : F.PreservesZeroMorphisms := iccPushforwardPreservesZeroMorphisms (k := k) u v
   have key : PreservesFiniteLimits F → ∀ S : ShortComplex
-      ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat.{0} k)),
+      (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc u v))),
       S.ShortExact → (S.map F).Exact ∧ Mono (F.map S.f) :=
     ((Functor.preservesFiniteLimits_tfae F).out 4 1).1
   have h := key (preservesFiniteLimits_pushforward _) S hS
@@ -124,7 +136,9 @@ theorem pushforward_toPt_shortExact_Icc
       obtain ⟨W, hWU, ⟨t, ht⟩, hxW⟩ :=
         (TopCat.Presheaf.isLocallySurjective_iff S.g.hom).1 hloc ⊤ s x trivial
       exact ⟨W, hxW, t, ht⟩)
-  rw [← TopCat.Sheaf.isLocallySurjective_iff_epi, TopCat.Presheaf.isLocallySurjective_iff]
+  apply (TopCat.Sheaf.isLocallySurjective_iff_epi
+    (TopologicalSheaf.homToMathlib (S.map F).g)).mp
+  apply (TopCat.Presheaf.isLocallySurjective_iff _).mpr
   intro U s p hp
   obtain rfl := eq_top_of_mem_pt hp
   obtain ⟨t, ht⟩ := hsurj s
@@ -134,23 +148,29 @@ theorem pushforward_toPt_shortExact_Icc
 sheaves of `k`-modules on `[u, v]` form an acyclic class (`AcyclicClass`) for global sections,
 the direct image `(toPt [u, v])_*` to the point. -/
 theorem acyclicClass_germSurjective_Icc (u v : ℝ) :
-    AcyclicClass (TopCat.Sheaf.pushforward (ModuleCat.{0} k) (toPt (TopCat.of (Set.Icc u v))))
+    AcyclicClass (TopologicalSheaf.pushforward (ModuleCat.{0} k) (toPt (TopCat.of (Set.Icc u v))))
       (GermSurjective k) where
   zero G hG := @germSurjective_of_isFlasque k _ _ G (isFlasque_of_isZero hG)
-  quot S hS _ h₂ := have := hS.epi_g; germSurjective_of_epi k S.g h₂
+  quot S hS _ h₂ := by
+    letI := hS.epi_g
+    exact @germSurjective_of_epi k _ _ _ _ (TopologicalSheaf.homToMathlib S.g)
+      (TopologicalSheaf.epiHomToMathlib S.g) h₂
   retract p₁ i₁ p₂ i₂ h₁ h₂ h := germSurjective_of_id_eq_add p₁ i₁ p₂ i₂ h₁ h₂ h
   shortExact _ hS h₁ := pushforward_toPt_shortExact_Icc hS h₁
-  injective I _ := germSurjective_of_injective k I
+  injective I h := by
+    letI : Injective I := h
+    exact @germSurjective_of_injective k _ _ I.toMathlib
+      (TopologicalSheaf.injectiveToMathlib I)
 
 /-- **Germ-surjective complexes compute cohomology on a compact interval.** For a bounded below
 complex `K` of germ-surjective sheaves of `k`-modules on `[u, v]`, the comparison
 `Γ([u, v]; K) ⟶ RΓ([u, v]; K)` in `D⁺(Sh pt)` is an isomorphism. -/
 theorem isIso_rightDerivedFunctorPlusUnit_app_toPt_Icc_of_germSurjective
-    [HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat.{0} k))]
-    [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
-    (K : CochainComplex.Plus ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat.{0} k)))
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc u v)))]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
+    (K : CochainComplex.Plus (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc u v))))
     (hK : ∀ n, GermSurjective k (K.obj.X n)) :
-    IsIso ((TopCat.Sheaf.pushforward (ModuleCat.{0} k)
+    IsIso ((TopologicalSheaf.pushforward (ModuleCat.{0} k)
       (toPt (TopCat.of (Set.Icc u v)))).rightDerivedFunctorPlusUnit.app K) :=
   have := preservesFiniteLimits_pushforward (k := k) (toPt (TopCat.of (Set.Icc u v)))
   isIso_rightDerivedFunctorPlusUnit_app_of_acyclicClass (acyclicClass_germSurjective_Icc u v) K hK
@@ -159,14 +179,14 @@ theorem isIso_rightDerivedFunctorPlusUnit_app_toPt_Icc_of_germSurjective
 instance injective) sheaf `I` of `k`-modules on any `X` and a continuous `ι : [u, v] ⟶ X`,
 `Hⁱ([u, v]; ι⁻¹ I) = 0` for `1 ≤ i`. -/
 theorem isZero_H_Icc_pullback_of_isFlasque {X : TopCat.{0}}
-    [HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat.{0} k))]
-    [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
-    (ι : TopCat.of (Set.Icc u v) ⟶ X) (I : X.Sheaf (ModuleCat.{0} k))
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc u v)))]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
+    (ι : TopCat.of (Set.Icc u v) ⟶ X) (I : TopologicalSheaf (ModuleCat.{0} k) X)
     [TopCat.Sheaf.IsFlasque I] {i : ℤ} (hi : 1 ≤ i) :
     IsZero ((DerivedCategory.Plus.homologyFunctor _ i).obj
       ((pushforwardPlus k (toPt (TopCat.of (Set.Icc u v)))).obj
         ((DerivedCategory.Plus.singleFunctor _ 0).obj
-          ((TopCat.Sheaf.pullback (ModuleCat.{0} k) ι).obj I)))) :=
+          ((TopologicalSheaf.pullback (ModuleCat.{0} k) ι).obj I)))) :=
   isZero_H_Icc_of_germSurjective _ (germSurjective_pullback_of_isFlasque ι I) hi
 
 /-- **The derived unit of a nonempty compact interval is an isomorphism.** For `u ≤ v`, the
@@ -175,13 +195,18 @@ derived unit `𝟭 ⟶ (toPt [u, v])⁻¹ ⋙ RΓ([u, v]; -)` of `D⁺(Sh pt)` i
 the unit `K ⟶ Γ([u, v]; constSh K)` is a termwise isomorphism (`isIso_unit_constSh_Icc`), and the
 constant terms are germ-surjective, so they compute `RΓ([u, v]; -)`. -/
 theorem isIso_derivedUnit_Icc
-    [HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat.{0} k))]
-    [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))] (huv : u ≤ v) :
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc u v)))]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)] (huv : u ≤ v) :
     IsIso (derivedUnit k (toPt (TopCat.of (Set.Icc u v)))) := by
   let f := toPt (TopCat.of (Set.Icc u v))
-  have := Localization.essSurj (DerivedCategory.Plus.Q (C := pt.Sheaf (ModuleCat.{0} k)))
+  let G := TopologicalSheaf.pullback (ModuleCat.{0} k) f
+  have : G.Additive := pullback_additive k f
+  have : PreservesFiniteLimits G := pullback_preservesFiniteLimits k f
+  have : PreservesColimits G :=
+    (TopologicalSheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) f).leftAdjoint_preservesColimits
+  have := Localization.essSurj (DerivedCategory.Plus.Q (C := TopologicalSheaf (ModuleCat.{0} k) pt))
     (CochainComplex.Plus.quasiIso _)
-  have : IsIso (TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) f).unit :=
+  have : IsIso (TopologicalSheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) f).unit :=
     have := fun N => isIso_unit_constSh_Icc (k := k) huv N
     NatIso.isIso_of_isIso_app _
   have : IsIso (unitCochain k f) := by
@@ -191,11 +216,16 @@ theorem isIso_derivedUnit_Icc
   intro M
   rw [← NatTrans.isIso_app_iff_of_iso _ (DerivedCategory.Plus.Q.objObjPreimageIso M),
     derivedUnit_app_Q]
-  have := isIso_rightDerivedFunctorPlusUnit_app_toPt_Icc_of_germSurjective
-    ((TopCat.Sheaf.pullback (ModuleCat.{0} k) f).mapCochainComplexPlus.obj
-      (DerivedCategory.Plus.Q.objPreimage M))
-    (fun n => germSurjective_constSh _ ((DerivedCategory.Plus.Q.objPreimage M).obj.X n))
-  infer_instance
+  let K := DerivedCategory.Plus.Q.objPreimage M
+  have hPush := isIso_rightDerivedFunctorPlusUnit_app_toPt_Icc_of_germSurjective
+    (G.mapCochainComplexPlus.obj K) (fun n => germSurjective_constSh _ (K.obj.X n))
+  have : IsIso G.rightDerivedFunctorPlusUnit := isIso_rightDerivedFunctorPlusUnit_of_exact G
+  have : IsIso (G.rightDerivedFunctorPlusUnit.app K) :=
+    NatIso.isIso_app_of_isIso G.rightDerivedFunctorPlusUnit K
+  have : IsIso ((unitCochain k f).app K) := NatIso.isIso_app_of_isIso (unitCochain k f) K
+  exact IsIso.comp_isIso' (DerivedCategory.Plus.Q.map_isIso ((unitCochain k f).app K))
+    (IsIso.comp_isIso' hPush
+      ((pushforwardPlus k f).map_isIso (G.rightDerivedFunctorPlusUnit.app K)))
 
 end Icc
 

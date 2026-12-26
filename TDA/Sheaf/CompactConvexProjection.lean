@@ -117,9 +117,9 @@ private theorem project_surjective {F : Type} [TopologicalSpace F] (C : Set (E �
 variable (k : Type) [Ring k]
 
 private theorem isIso_unit_comp {X Y Z : TopCat.{0}}
-    [HasDerivedCategory (X.Sheaf (ModuleCat k))]
-    [HasDerivedCategory (Y.Sheaf (ModuleCat k))]
-    [HasDerivedCategory (Z.Sheaf (ModuleCat k))]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat k) X)]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat k) Y)]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat k) Z)]
     (f : X ⟶ Y) (g : Y ⟶ Z) [IsIso (derivedUnit k f)] [IsIso (derivedUnit k g)] :
     IsIso (derivedUnit k (f ≫ g)) := by
   rw [NatTrans.isIso_iff_isIso_app]
@@ -131,10 +131,10 @@ private theorem isIso_unit_comp {X Y Z : TopCat.{0}}
 convex subset of `E × ℝ` onto its first-coordinate image has invertible derived unit. -/
 theorem isIso_derivedUnit_project [T2Space E] [AddCommMonoid E] [Module ℝ E]
     {C : Set (E × ℝ)} (hc : IsCompact C) (hv : Convex ℝ C)
-    [HasDerivedCategory ((TopCat.of C).Sheaf (ModuleCat k))]
-    [HasDerivedCategory ((TopCat.of (Prod.fst '' C)).Sheaf (ModuleCat k))]
-    [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
-    [∀ a b : ℝ, HasDerivedCategory ((TopCat.of (Icc a b)).Sheaf (ModuleCat k))] :
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of C))]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of (Prod.fst '' C)))]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat k) pt)]
+    [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of (Icc a b)))] :
     IsIso (derivedUnit k (project C)) :=
   (intervalFibration hc hv).isIso_derivedUnit k (intervalFibration_lo_le_hi hc hv)
 
@@ -157,10 +157,10 @@ private theorem isIso_unit_project_of_factors
     {V : Type} [TopologicalSpace V] {C : Set (E × V)}
     {X : TopCat.{0}} {S : Set E} (e : X ≅ TopCat.of C) (f : X ⟶ TopCat.of S)
     (hS : Prod.fst '' C = S)
-    [HasDerivedCategory (X.Sheaf (ModuleCat k))]
-    [HasDerivedCategory ((TopCat.of C).Sheaf (ModuleCat k))]
-    [HasDerivedCategory ((TopCat.of S).Sheaf (ModuleCat k))]
-    [HasDerivedCategory ((TopCat.of (Prod.fst '' C)).Sheaf (ModuleCat k))]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat k) X)]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of C))]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of S))]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of (Prod.fst '' C)))]
     [IsIso (derivedUnit k (project C))]
     (hf : ∀ x, (f x).val = (e.hom x).val.1) :
     IsIso (derivedUnit k f) := by
@@ -168,25 +168,27 @@ private theorem isIso_unit_project_of_factors
     TopCat.isoOfHomeo (Homeomorph.setCongr hS)
   have h : f = e.hom ≫ project C ≫ i.hom :=
     TopCat.ext fun x => Subtype.ext (hf x)
+  letI := isIso_derivedUnit k i.hom
+  letI := isIso_derivedUnit k e.hom
   rw [h]
   have := isIso_unit_comp k (project C) i.hom
   exact isIso_unit_comp k e.hom (project C ≫ i.hom)
 
 variable [T2Space E] [AddCommMonoid E] [Module ℝ E]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
-  [∀ a b : ℝ, HasDerivedCategory ((TopCat.of (Icc a b)).Sheaf (ModuleCat k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat k) pt)]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of (Icc a b)))]
 
 /-- For Hausdorff `E` with `AddCommMonoid E` and `Module ℝ E` and a finite index type `V`,
 the projection of a compact convex subset of `E × (V → ℝ)` onto its first-coordinate image
 has invertible derived unit. -/
 theorem isIso_derivedUnit_project_pi {V : Type} [Finite V] {C : Set (E × (V → ℝ))}
     (hc : IsCompact C) (hv : Convex ℝ C)
-    [HasDerivedCategory.{1} ((TopCat.of C).Sheaf (ModuleCat k))]
-    [HasDerivedCategory.{1} ((TopCat.of (Prod.fst '' C)).Sheaf (ModuleCat k))] :
+    [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat k) (TopCat.of C))]
+    [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat k) (TopCat.of (Prod.fst '' C)))] :
     IsIso (derivedUnit k (project C)) := by
   let P (V : Type) := ∀ (C : Set (E × (V → ℝ))), IsCompact C → Convex ℝ C →
-    ∀ [HasDerivedCategory.{1} ((TopCat.of C).Sheaf (ModuleCat k))]
-      [HasDerivedCategory.{1} ((TopCat.of (Prod.fst '' C)).Sheaf (ModuleCat k))],
+    ∀ [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat k) (TopCat.of C))]
+      [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat k) (TopCat.of (Prod.fst '' C)))],
       IsIso (derivedUnit k (project C))
   suffices h : P V from h C hc hv
   apply Finite.induction_empty_option (P := P) _ _ _ V
@@ -194,8 +196,8 @@ theorem isIso_derivedUnit_project_pi {V : Type} [Finite V] {C : Set (E × (V →
     let a := (ContinuousLinearEquiv.refl ℝ E).prodCongr
       (ContinuousLinearEquiv.piCongrLeft ℝ (fun _ : U => ℝ) e.symm)
     let D := a '' C
-    let instD : HasDerivedCategory.{1} ((TopCat.of D).Sheaf (ModuleCat k)) := .standard _
-    let instS : HasDerivedCategory.{1} ((TopCat.of (Prod.fst '' D)).Sheaf (ModuleCat k)) :=
+    let instD : HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat k) (TopCat.of D)) := .standard _
+    let instS : HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat k) (TopCat.of (Prod.fst '' D))) :=
       .standard _
     have := @ih D (hc.image a.continuous) (hv.linear_image a.toLinearMap) instD instS
     let i : TopCat.of C ≅ TopCat.of D := TopCat.isoOfHomeo (a.toHomeomorph.image C)
@@ -214,15 +216,15 @@ theorem isIso_derivedUnit_project_pi {V : Type} [Finite V] {C : Set (E × (V →
     have : IsIso (project C) := by
       change IsIso (TopCat.isoOfHomeo h.homeomorph).hom
       infer_instance
-    infer_instance
+    exact isIso_derivedUnit k (project C)
   · intro U _ ih C hc hv _ _
     let a : (E × (Option U → ℝ)) ≃L[ℝ] (E × (U → ℝ)) × ℝ := splitOption U
     let D := a '' C
     let B := Prod.fst '' D
     let S := Prod.fst '' B
-    let instD : HasDerivedCategory.{1} ((TopCat.of D).Sheaf (ModuleCat k)) := .standard _
-    let instB : HasDerivedCategory.{1} ((TopCat.of B).Sheaf (ModuleCat k)) := .standard _
-    let instS : HasDerivedCategory.{1} ((TopCat.of S).Sheaf (ModuleCat k)) := .standard _
+    let instD : HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat k) (TopCat.of D)) := .standard _
+    let instB : HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat k) (TopCat.of B)) := .standard _
+    let instS : HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat k) (TopCat.of S)) := .standard _
     have hd : IsCompact D := hc.image a.continuous
     have hD : Convex ℝ D := hv.linear_image a.toLinearMap
     have := isIso_derivedUnit_project k hd hD
@@ -236,6 +238,8 @@ theorem isIso_derivedUnit_project_pi {V : Type} [Finite V] {C : Set (E × (V →
     let i : TopCat.of C ≅ TopCat.of D := TopCat.isoOfHomeo (a.toHomeomorph.image C)
     have h : project C = i.hom ≫ project D ≫ project B ≫ j.hom :=
       TopCat.ext fun _ => Subtype.ext rfl
+    letI := isIso_derivedUnit k j.hom
+    letI := isIso_derivedUnit k i.hom
     rw [h]
     have := isIso_unit_comp k (project B) j.hom
     have := isIso_unit_comp k (project D) (project B ≫ j.hom)

@@ -16,14 +16,14 @@ open scoped NNReal ENNReal
 namespace TDA.Sheaf.BandConvolution
 
 variable (k : Type) [Ring k]
-  [HasDerivedCategory (realLine.Sheaf (ModuleCat k))]
-  [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat k))]
-  [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat k) realLine)]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (D a))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (Z a b))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of (Set.Icc u v)))]
 
-local notation "Dᵇ[" k "]" => DerivedCategory.Bounded (realLine.Sheaf (ModuleCat k))
-local notation "ι[" k "]" => boundedToPlus (realLine.Sheaf (ModuleCat k))
+local notation "Dᵇ[" k "]" => DerivedCategory.Bounded (TopologicalSheaf (ModuleCat k) realLine)
+local notation "ι[" k "]" => boundedToPlus (TopologicalSheaf (ModuleCat k) realLine)
 
 /-- A witness between bounded objects, expressed using the bounded band functors. -/
 structure WitnessB {ε : ℝ} (hε : 0 ≤ ε) (F G : Dᵇ[k]) where

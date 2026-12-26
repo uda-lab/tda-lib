@@ -369,7 +369,7 @@ private theorem crossing_telescope (k : Type u) [Field k]
     exact h (C a b).card a b ha hab hb rfl
   intro q
   induction q using Nat.strong_induction_on with
-  | h q ih =>
+  | ind q ih =>
     intro x y hx hxy hy hcard
     by_cases heq : x = y
     · subst y

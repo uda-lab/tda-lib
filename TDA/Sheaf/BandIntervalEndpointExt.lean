@@ -291,7 +291,7 @@ variable {k : Type} [Field k] {m : ℕ} {p : Fin m → ℝ}
 
 attribute [local instance] hasExt_sheaf_realLine
 
-local notation "ISh[" hp "," J "]" => Functor.obj (extension k hp) (interval _ J)
+local notation "ISh[" hp "," J "]" => Functor.obj (TopologicalSheaf.asTarget (extension k hp)) (interval _ J)
 
 private theorem finrank_intervalExtOne_eq_of_injective
     (hp : StrictMono p) (J K : FiniteInterval (2 * m + 1))
@@ -856,8 +856,8 @@ variable {k : Type} [Field k] {m n : ℕ} {p : Fin m → ℝ} {q : Fin n → ℝ
 
 attribute [local instance] hasExt_sheaf_realLine
 
-local notation "Sh" => realLine.Sheaf (ModuleCat k)
-local notation "ISh[" hp "," J "]" => Functor.obj (extension k hp) (interval _ J)
+local notation "Sh" => TopologicalSheaf (ModuleCat k) realLine
+local notation "ISh[" hp "," J "]" => Functor.obj (TopologicalSheaf.asTarget (extension k hp)) (interval _ J)
 
 def extLinearCongr (i : ℕ) {A A' B B' : Sh} (a : A ≅ A') (b : B ≅ B') :
     Ext A B i ≃ₗ[k] Ext A' B' i :=
@@ -883,7 +883,7 @@ theorem IntervalEndpoints.finrank_intervalExtOne (E F : IntervalEndpoints)
     split_ifs <;> decide
   exact (extLinearCongr 1 a b).finrank_eq.trans (finrank_intervalExtOne_path hs _ _ hle)
 
-variable [HasDerivedCategory (realLine.Sheaf (ModuleCat.{0} k))]
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine)]
 
 /-- The endpoint test gives the dimension of raw derived morphisms when the source
 cohomological degree is one above the target degree. -/

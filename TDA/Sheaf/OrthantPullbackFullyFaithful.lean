@@ -15,22 +15,22 @@ namespace TDA.Sheaf
 open CategoryTheory TopCat TopologicalSpace Opposite Set
 
 variable {X Y : TopCat.{0}} (k : Type) [Ring k] (f : X ⟶ Y)
-  (F : Y.Sheaf (ModuleCat.{0} k))
+  (F : TopologicalSheaf (ModuleCat.{0} k) Y)
 
 /-- Transport the germ of a section of an inverse image to a fixed stalk
 that generalizes the images of all points in a parameter space. -/
 def germAtGeneralization {S : Type} (g : S → X) (z : Y) (h : ∀ t, z ⤳ f (g t))
     {U : Opens X} (hg : ∀ t, g t ∈ U)
-    (s : ((TopCat.Sheaf.pullback _ f).obj F).presheaf.obj (op U)) (t : S) :
+    (s : ((TopologicalSheaf.pullback _ f).obj F).presheaf.obj (op U)) (t : S) :
     F.presheaf.stalk z :=
   F.presheaf.stalkSpecializes (h t) ((stalkPullbackSheafIso k f F (g t)).inv
-    (((TopCat.Sheaf.pullback _ f).obj F).presheaf.germ U (g t) (hg t) s))
+    (((TopologicalSheaf.pullback _ f).obj F).presheaf.germ U (g t) (hg t) s))
 
 /-- Along a continuous family of points specializing from a fixed point,
 the germ of a section, transported to that point, is locally constant. -/
 theorem isLocallyConstant_germAtGeneralization {S : Type} [TopologicalSpace S]
     (g : S → X) (cg : Continuous g) (z : Y) (h : ∀ t, z ⤳ f (g t)) {U : Opens X}
-    (hg : ∀ t, g t ∈ U) (s : ((TopCat.Sheaf.pullback _ f).obj F).presheaf.obj (op U)) :
+    (hg : ∀ t, g t ∈ U) (s : ((TopologicalSheaf.pullback _ f).obj F).presheaf.obj (op U)) :
     IsLocallyConstant (germAtGeneralization k f F g z h hg s) := by
   rw [IsLocallyConstant.iff_exists_open]
   intro t
@@ -38,7 +38,7 @@ theorem isLocallyConstant_germAtGeneralization {S : Type} [TopologicalSpace S]
   have hOz := (h t).mem_open O.isOpen ho
   have he (u : S) (hu : g u ∈ N) :
       germAtGeneralization k f F g z h hg s u = F.presheaf.germ O z hOz σ := by
-    have eq := congrArg (((TopCat.Sheaf.pullback _ f).obj F).presheaf.germ N (g u) hu) e
+    have eq := congrArg (((TopologicalSheaf.pullback _ f).obj F).presheaf.germ N (g u) hu) e
     erw [TopCat.Presheaf.germ_res_apply, TopCat.Presheaf.germ_res_apply] at eq
     have rep := (stalkPullbackSheafIso_unit k f F O (g u) (hno hu) σ).trans eq
     unfold germAtGeneralization
@@ -57,14 +57,14 @@ open scoped Topology
 variable (n : ℕ) (k : Type) [Ring k]
 
 /-- A section of an inverse image on an upper open propagates zero germs upwards. -/
-theorem germ_eq_zero_of_le (F : (orthantSpace n).Sheaf (ModuleCat.{0} k))
+theorem germ_eq_zero_of_le (F : TopologicalSheaf (ModuleCat.{0} k) (orthantSpace n))
     (U : Opens (orthantSpace n))
-    (s : ((TopCat.Sheaf.pullback _ (toOrthant n)).obj F).presheaf.obj
+    (s : ((TopologicalSheaf.pullback _ (toOrthant n)).obj F).presheaf.obj
       (op ((Opens.map (toOrthant n)).obj U)))
     {x z : Fin n → ℝ} (h : x ≤ z) (hx : toOrthant n x ∈ U)
-    (hs : ((TopCat.Sheaf.pullback _ (toOrthant n)).obj F).presheaf.germ
+    (hs : ((TopologicalSheaf.pullback _ (toOrthant n)).obj F).presheaf.germ
       ((Opens.map (toOrthant n)).obj U) x hx s = 0) :
-    ((TopCat.Sheaf.pullback _ (toOrthant n)).obj F).presheaf.germ
+    ((TopologicalSheaf.pullback _ (toOrthant n)).obj F).presheaf.germ
       ((Opens.map (toOrthant n)).obj U) z (isUpperSet_opens U h hx) s = 0 := by
   let g : Icc x z → TopCat.of (Fin n → ℝ) := Subtype.val
   have hpre : PreconnectedSpace (Icc x z) :=
@@ -85,7 +85,13 @@ theorem germ_eq_zero_of_le (F : (orthantSpace n).Sheaf (ModuleCat.{0} k))
   rw [← e]
   change F.presheaf.stalkSpecializes _ ((stalkPullbackSheafIso k (toOrthant n) F x).inv _) = _
   rw [hs]
-  simp
+  let G := (TopologicalSheaf.pullback (ModuleCat.{0} k) (toOrthant n)).obj F
+  let ix : G.presheaf.stalk x ⟶ F.presheaf.stalk (toOrthant n x) :=
+    (stalkPullbackSheafIso k (toOrthant n) F x).inv
+  let iz : G.presheaf.stalk z ⟶ F.presheaf.stalk (toOrthant n z) := j.inv
+  let specialize := F.presheaf.stalkSpecializes (h' ⟨x, le_rfl, h⟩)
+  change specialize.hom (ix.hom 0) = iz.hom 0
+  rw [ix.hom.map_zero, iz.hom.map_zero, specialize.hom.map_zero]
 
 end TDA.Sheaf.EuclideanOrthantImage
 namespace TDA.Sheaf.EuclideanOrthantImage
@@ -105,13 +111,13 @@ theorem exists_lower_mem (U : Opens (TopCat.of (Fin n → ℝ))) {x : Fin n → 
     ∀ᶠ t in 𝓝[>] (0 : ℝ), t ∈ Ioi (0 : ℝ) ∧ (fun i => x i - t) ∈ U).exists
   exact ⟨_, hm, fun _ => sub_lt_self _ ht⟩
 
-private theorem stalkPushforward_injective (F : (orthantSpace n).Sheaf (ModuleCat.{0} k))
+private theorem stalkPushforward_injective (F : TopologicalSheaf (ModuleCat.{0} k) (orthantSpace n))
     (x : Fin n → ℝ) :
-    Function.Injective (((TopCat.Sheaf.pullback _ (toOrthant n)).obj F).presheaf.stalkPushforward
+    Function.Injective (((TopologicalSheaf.pullback _ (toOrthant n)).obj F).presheaf.stalkPushforward
       (ModuleCat.{0} k) (toOrthant n) x).hom := by
   let f := toOrthant n
-  let G := (TopCat.Sheaf.pullback _ f).obj F
-  let P := (TopCat.Sheaf.pushforward _ f).obj G
+  let G := (TopologicalSheaf.pullback _ f).obj F
+  let P := (TopologicalSheaf.pushforward _ f).obj G
   rw [injective_iff_map_eq_zero]
   intro a ha
   obtain ⟨U, hx, s, rfl⟩ := P.presheaf.exists_germ_eq a
@@ -139,10 +145,10 @@ private theorem stalkPushforward_injective (F : (orthantSpace n).Sheaf (ModuleCa
   rw [← TopCat.Presheaf.germ_res_apply P.presheaf j (f x) hvx, hrest, map_zero]
   rfl
 
-private theorem stalk_unit_comp (F : (orthantSpace n).Sheaf (ModuleCat.{0} k)) (x : Fin n → ℝ) :
+private theorem stalk_unit_comp (F : TopologicalSheaf (ModuleCat.{0} k) (orthantSpace n)) (x : Fin n → ℝ) :
     (TopCat.Presheaf.stalkFunctor _ (toOrthant n x)).map
-        (((TopCat.Sheaf.pullbackPushforwardAdjunction _ (toOrthant n)).unit.app F).hom) ≫
-      ((TopCat.Sheaf.pullback _ (toOrthant n)).obj F).presheaf.stalkPushforward _ (toOrthant n) x =
+        (((TopologicalSheaf.pullbackPushforwardAdjunction _ (toOrthant n)).unit.app F).hom) ≫
+      ((TopologicalSheaf.pullback _ (toOrthant n)).obj F).presheaf.stalkPushforward _ (toOrthant n) x =
         (stalkPullbackSheafIso k (toOrthant n) F x).hom := by
   apply TopCat.Presheaf.stalk_hom_ext
   intro U hU
@@ -159,15 +165,15 @@ private theorem isIso_of_factorization {C : Type*} [Category* C] [Balanced C] {A
 
 /-- Inverse image from the orthant topology to Euclidean space is fully faithful on sheaves. -/
 def fullyFaithfulPullback :
-    (TopCat.Sheaf.pullback (ModuleCat.{0} k) (toOrthant n)).FullyFaithful := by
+    (TopologicalSheaf.pullback (ModuleCat.{0} k) (toOrthant n)).FullyFaithful := by
   let f := toOrthant n
-  let A := TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) f
+  let A := TopologicalSheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) f
   have : IsIso A.unit := (NatTrans.isIso_iff_isIso_app _).2 fun F => by
     apply (TopCat.Presheaf.isIso_iff_stalkFunctor_map_iso _).2
     intro z
     let x := WithOrthant.ofOrthant z
     let u := (TopCat.Presheaf.stalkFunctor _ (f x)).map (A.unit.app F).hom
-    let v := ((TopCat.Sheaf.pullback _ f).obj F).presheaf.stalkPushforward _ f x
+    let v := ((TopologicalSheaf.pullback _ f).obj F).presheaf.stalkPushforward _ f x
     have h : u ≫ v = (stalkPullbackSheafIso k f F x).hom := stalk_unit_comp n k F x
     have hv : Mono v := (ModuleCat.mono_iff_injective v).mpr (stalkPushforward_injective n k F x)
     exact @isIso_of_factorization _ _ _ _ _ _ u v hv (stalkPullbackSheafIso k f F x) h
@@ -179,11 +185,11 @@ namespace TDA.Sheaf.EuclideanOrthantImage
 
 open CategoryTheory DerivedCategory TopCat
 variable (n : ℕ) (k : Type) [Ring k]
-  [HasDerivedCategory ((TopCat.of (Fin n → ℝ)).Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Fin n → ℝ)))]
 
 /-- Euclidean inverse image in degree zero recovers every morphism between orthant sheaves. -/
 def fullyFaithfulInverseImage : (inverseImage n k).FullyFaithful := by
-  let C := (TopCat.of (Fin n → ℝ)).Sheaf (ModuleCat.{0} k)
+  let C := TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Fin n → ℝ))
   let h := Functor.FullyFaithful.ofFullyFaithful (DerivedCategory.singleFunctor C 0)
   have hs : (Plus.singleFunctor C 0).FullyFaithful :=
     Functor.FullyFaithful.ofCompFaithful ((h.ofIso (Plus.singleFunctorιIso C 0).symm))

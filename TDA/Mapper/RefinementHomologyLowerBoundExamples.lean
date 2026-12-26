@@ -113,12 +113,16 @@ def earlyTower (t : ℝ) : Unit → Set Unit := fun _ => {_x | 0 < t}
 /-- The identity-selector refinements of the late tower. -/
 def lateRefinement {s t : ℝ} (h : s ≤ t) : Refinement (lateTower s) (lateTower t) where
   selector i := i
-  subset _ _ hx := lt_of_lt_of_le hx h
+  subset _ _ hx := by
+    change 1 < t
+    exact lt_of_lt_of_le (show 1 < s from hx) h
 
 /-- The identity-selector refinements of the early tower. -/
 def earlyRefinement {s t : ℝ} (h : s ≤ t) : Refinement (earlyTower s) (earlyTower t) where
   selector i := i
-  subset _ _ hx := lt_of_lt_of_le hx h
+  subset _ _ hx := by
+    change 0 < t
+    exact lt_of_lt_of_le (show 0 < s from hx) h
 
 /-- Identity-selector cover maps from the late tower into the early tower shifted by `η`. -/
 def lateToEarly (η : ℝ≥0) (t : ℝ) : Refinement (lateTower t) (earlyTower (t + η)) where

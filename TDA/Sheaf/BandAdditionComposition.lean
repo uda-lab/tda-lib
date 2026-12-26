@@ -17,12 +17,12 @@ open CategoryTheory Limits Topology
 
 namespace TDA.Sheaf.BandConvolution.AdditionChain
 
-variable (k : Type) [Field k] [HasDerivedCategory (realLine.Sheaf (ModuleCat.{0} k))]
-  [∀ a : ℝ, HasDerivedCategory ((additionCylinder a).Sheaf (ModuleCat.{0} k))]
-  [∀ a b : ℝ, HasDerivedCategory ((Space a b).Sheaf (ModuleCat.{0} k))]
+variable (k : Type) [Field k] [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine)]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (additionCylinder a))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (Space a b))]
 
 set_option quotPrecheck false in
-local notation "Dℝ" => DerivedCategory.Plus (realLine.Sheaf (ModuleCat.{0} k))
+local notation "Dℝ" => DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) realLine)
 
 /-- The ordinary derived correspondence on the addition chain. -/
 abbrev chainPlus (a b : ℝ) : Dℝ ⥤ Dℝ :=
@@ -62,8 +62,8 @@ theorem isIso_toChain (a b : ℝ) : IsIso (toChain k a b) := by
   exact isIso_corrCompToChain k (additionCylinderInput a) (additionCylinderOutput a)
     (additionCylinderInput b) (additionCylinderOutput b) (first a b) (second a b) (first_output a b)
 
-variable [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat.{0} k))]
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc u v)))]
 
 /-- The sum-radius restriction is invertible when the two increment bounds are nonnegative. -/
 theorem isIso_totalRestr {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :

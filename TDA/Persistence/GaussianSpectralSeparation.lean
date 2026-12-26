@@ -64,7 +64,12 @@ private theorem integral_phase (σ : ℝ) (p : Plane) :
     congr 1
     ring
   rw [hphase, h]
-  norm_cast
+  simp only [← Complex.ofReal_pow, ← Complex.ofReal_neg]
+  conv_lhs =>
+    rw [show (2 : ℂ) = (↑(2 : ℝ) : ℂ) by norm_num]
+  rw [← Complex.ofReal_div]
+  rw [← Complex.ofReal_exp]
+  rw [Complex.ofReal_inj]
   congr 1
   rw [norm_smul, Real.norm_eq_abs, mul_pow, sq_abs, inv_pow]
   by_cases hσ : σ = 0

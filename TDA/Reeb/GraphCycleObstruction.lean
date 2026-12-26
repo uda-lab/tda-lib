@@ -223,10 +223,10 @@ theorem returnLift_apply (s : unitInterval) : returnLift s = min (2 * (s : ℝ))
 
 theorem returnLift_of_le {s : unitInterval} (hs : (s : ℝ) ≤ 1 / 2) :
     returnLift s = 2 * (s : ℝ) :=
-  min_eq_left (by linarith)
+  min_eq_left (show 2 * (s : ℝ) ≤ 1 by linarith)
 
 theorem returnLift_of_ge {s : unitInterval} (hs : 1 / 2 ≤ (s : ℝ)) : returnLift s = 1 :=
-  min_eq_right (by linarith)
+  min_eq_right (show 1 ≤ 2 * (s : ℝ) by linarith)
 
 theorem returnLift_zero : returnLift 0 = 0 := by
   rw [returnLift_of_le (by norm_num)]

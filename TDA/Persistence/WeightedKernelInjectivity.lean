@@ -224,8 +224,6 @@ private theorem multiset_sum_single_apply {s : Multiset (ℝ × ℝ)}
       simp [ih]
       ring
     · simp [h, ih]
-      intro h'
-      exact absurd h'.symm h
 
 /-- Pointwise count formula for the weighted finitely supported measure. -/
 theorem weightedMeasure_apply {A B : ℝ} (w : PersistenceImage.Weight A B)

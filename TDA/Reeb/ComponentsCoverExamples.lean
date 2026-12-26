@@ -14,7 +14,7 @@ open Set
 namespace TDA.Reeb.Examples
 
 /-- `(-∞, 2/3)` and `(1/3, ∞)` as opens of `ℝ`. -/
-def twoOpens : Bool → TopologicalSpace.Opens ℝ
+noncomputable def twoOpens : Bool → TopologicalSpace.Opens ℝ
   | false => ⟨Iio (2 / 3), isOpen_Iio⟩
   | true => ⟨Ioi (1 / 3), isOpen_Ioi⟩
 

@@ -52,7 +52,8 @@ private theorem scalarSection_apply {I : Set ℝ} (hI : IsLocallyClosed I) (U : 
 private def sectionValue {I : Set ℝ} (hI : IsLocallyClosed I) {U : Opens realLine}
     (x : locallyClosedConstantDomain I U) :
     (locallyClosedConstant k I hI).presheaf.obj (op U) →ₗ[k] k :=
-  (LocallyConstant.evalₗ k x).comp (locallyClosedConstantToFunction k hI U)
+  (FunLike.evalLinearMap k (LocallyConstant (locallyClosedConstantDomain I U) k) x).comp
+    (locallyClosedConstantToFunction k hI U)
 
 private theorem sectionValue_injective {I : Set ℝ} (hI : IsLocallyClosed I)
     (hc : I.OrdConnected) {U : Opens realLine} (hU : (U : Set ℝ).OrdConnected)
@@ -184,7 +185,7 @@ private def intervalConstantGenerator (hp : StrictMono p) (J : FiniteInterval (2
     else 0
 
 private def intervalConstantDiagramIso (hp : StrictMono p) (J : FiniteInterval (2 * m + 1)) :
-    interval (k := k) (orient m) J ≅ (sections k p).obj (intervalConstant k hp J) := by
+    interval (k := k) (orient m) J ≅ (TopologicalSheaf.asSource (sections k p)).obj (intervalConstant k hp J) := by
   classical
   let I := intervalSet p J
   let hI := isLocallyClosed_intervalSet hp J
@@ -222,8 +223,9 @@ private def intervalConstantDiagramIso (hp : StrictMono p) (J : FiniteInterval (
     have h' : E (g v) = 1 := hn v hv ⟨⟨x, hxI⟩, hx⟩
     rw [h, E.map_zero] at h'
     exact zero_ne_one h'
-  · change (((sections k p).obj G).map (gen h)) (g v) = g w
-    rw [sections_map_gen]
+  · change (((TopologicalSheaf.asSource (sections k p)).obj G).map (gen h)) (g v) = g w
+    have hmap := sections_map_gen k p G.toMathlib h
+    refine (congrArg (fun f => f.hom (g v)) hmap).trans ?_
     let i : star p w ⟶ star p v := homOfLE (star_le_star_of_arrow p h)
     change G.presheaf.map i.op (g v) = g w
     apply locallyClosedConstantToFunction_injective k hI (star p w)
@@ -233,12 +235,12 @@ private def intervalConstantDiagramIso (hp : StrictMono p) (J : FiniteInterval (
       ((hn v hv _).trans (hn w hw x).symm)
 
 private def intervalConstantComparison (hp : StrictMono p) (J : FiniteInterval (2 * m + 1)) :
-    (extension k hp).obj (interval (orient m) J) ≅ intervalConstant k hp J := by
+    (TopologicalSheaf.asTarget (extension k hp)).obj (interval (orient m) J) ≅ intervalConstant k hp J := by
   let e := equivalence k hp
-  let A : Constructible k p := ⟨(extension k hp).obj (interval (orient m) J),
+  let A : Constructible k p := ⟨(TopologicalSheaf.asTarget (extension k hp)).obj (interval (orient m) J),
     isConstructible_extension k hp (fun _ => inferInstance)⟩
   let B : Constructible k p := ⟨intervalConstant k hp J, constructible_intervalConstant k hp J⟩
-  let d : (sections k p).obj A.obj ≅ (sections k p).obj B.obj :=
+  let d : (TopologicalSheaf.asSource (sections k p)).obj A.obj ≅ (TopologicalSheaf.asSource (sections k p)).obj B.obj :=
     (extensionSectionsIso k hp).app (interval (orient m) J) ≪≫ intervalConstantDiagramIso k hp J
   let d' : e.functor.obj A ≅ e.functor.obj B :=
     (ObjectProperty.fullyFaithfulι _).preimageIso d
@@ -247,20 +249,20 @@ private def intervalConstantComparison (hp : StrictMono p) (J : FiniteInterval (
 /-- Extending a strata interval diagram gives the locally closed constant sheaf on its interval
 set. The comparison uses the scalar `1` in each nonzero fibre. -/
 def extensionIntervalIsoLocallyClosedConstant (hp : StrictMono p) (J : FiniteInterval (2 * m + 1)) :
-    (extension k hp).obj (interval (orient m) J) ≅
+    (TopologicalSheaf.asTarget (extension k hp)).obj (interval (orient m) J) ≅
       locallyClosedConstant k (intervalSet p J) (isLocallyClosed_intervalSet hp J) :=
   intervalConstantComparison k hp J
 
 private theorem map_intervalConstantComparison_hom
     (hp : StrictMono p) (J : FiniteInterval (2 * m + 1)) :
-    (sections k p).map (extensionIntervalIsoLocallyClosedConstant k hp J).hom =
+    (TopologicalSheaf.asSource (sections k p)).map (extensionIntervalIsoLocallyClosedConstant k hp J).hom =
       ((extensionSectionsIso k hp).app (interval (orient m) J) ≪≫
         intervalConstantDiagramIso k hp J).hom := by
   let e := equivalence k hp
-  let A : Constructible k p := ⟨(extension k hp).obj (interval (orient m) J),
+  let A : Constructible k p := ⟨(TopologicalSheaf.asTarget (extension k hp)).obj (interval (orient m) J),
     isConstructible_extension k hp (fun _ => inferInstance)⟩
   let B : Constructible k p := ⟨intervalConstant k hp J, constructible_intervalConstant k hp J⟩
-  let d : (sections k p).obj A.obj ≅ (sections k p).obj B.obj :=
+  let d : (TopologicalSheaf.asSource (sections k p)).obj A.obj ≅ (TopologicalSheaf.asSource (sections k p)).obj B.obj :=
     (extensionSectionsIso k hp).app (interval (orient m) J) ≪≫ intervalConstantDiagramIso k hp J
   let ι := ObjectProperty.ι (fun M : Diagram k (orient m) => ∀ v, FiniteDimensional k (M.obj v))
   let fι := ObjectProperty.fullyFaithfulι
@@ -273,7 +275,7 @@ private theorem map_intervalConstantComparison_hom
 /-- On a star, the comparison sends a fibre element to the function with that scalar value. -/
 theorem extensionIntervalIsoLocallyClosedConstant_hom_app_star_apply
     (hp : StrictMono p) (J : FiniteInterval (2 * m + 1)) (v : Fin (2 * m + 1))
-    (s : ((extension k hp).obj (interval (orient m) J)).presheaf.obj (op (star p v)))
+    (s : ((TopologicalSheaf.asTarget (extension k hp)).obj (interval (orient m) J)).presheaf.obj (op (star p v)))
     (x : locallyClosedConstantDomain (intervalSet p J) (star p v)) :
     locallyClosedConstantToFunction k (isLocallyClosed_intervalSet hp J) (star p v)
       ((extensionIntervalIsoLocallyClosedConstant k hp J).hom.hom.app (op (star p v)) s) x =

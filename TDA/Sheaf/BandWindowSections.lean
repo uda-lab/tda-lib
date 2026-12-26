@@ -52,9 +52,11 @@ private def cylinderFibration (X : TopCat.{0}) : IntervalFibration (cylinderProj
 section Over
 
 variable {B X Y Z : TopCat.{0}}
-  [HasDerivedCategory (B.Sheaf (ModuleCat.{0} k))] [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} k))] [HasDerivedCategory (Z.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) B)]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y)]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Z)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
 
 private abbrev spanSections (a : X ⟶ B) := pullbackPlus k a ⋙ pushforwardPlus k (toPt X)
 
@@ -84,13 +86,13 @@ private theorem overRestr_congr {f g : X ⟶ Y} (e : f = g) (b : Y ⟶ B) (a : X
     (wf : f ≫ b = a) (wg : g ≫ b = a) :
     overRestr k f b a wf = overRestr k g b a wg := by subst g; rfl
 
-variable [HasDerivedCategory (TopCat.Sheaf (ModuleCat.{0} k) (cylinder X))]
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (cylinder X))]
 
 private theorem overRestr_endpoints (a : X ⟶ B) (s t : Set.Icc (0 : ℝ) 1) :
     overRestr k (atTime X s) (cylinderProj X ≫ a) a rfl =
       overRestr k (atTime X t) (cylinderProj X ≫ a) a rfl := by
-  let instFibres (y : X) : HasDerivedCategory ((TopCat.of (Set.Icc ((cylinderFibration X).lo y)
-      ((cylinderFibration X).hi y))).Sheaf (ModuleCat.{0} k)) := HasDerivedCategory.standard _
+  let instFibres (y : X) : HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc ((cylinderFibration X).lo y)
+      ((cylinderFibration X).hi y)))) := HasDerivedCategory.standard _
   have := (cylinderFibration X).isIso_derivedUnit k (fun _ => zero_le_one)
   have := isIso_corrRestr_of_isIso_derivedUnit k (cylinderProj X) a (toPt X)
   let u := overRestr k (cylinderProj X) a (cylinderProj X ≫ a) rfl
@@ -152,7 +154,7 @@ private def deformation {r : ℝ} (hr : 0 ≤ r) {I : Opens realLine}
     blend_mem hI z.2 (clamp_mem hI hc (tube_le_bandOpen r I z.2)) t⟩,
     by dsimp [p, q, clampTo]; fun_prop⟩
 
-variable [HasDerivedCategory (realLine.Sheaf (ModuleCat.{0} k))]
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine)]
 
 attribute [local instance] HasDerivedCategory.standard
 
@@ -199,7 +201,7 @@ private theorem isIso_windowProjection {r : ℝ} (hr : 0 ≤ r) {I : Opens realL
       _ = overRestr k (𝟙 X) a a rfl := overRestr_congr k e₀ a a rfl rfl
       _ = 𝟙 _ := overRestr_id k a
 
-variable [∀ r : ℝ, HasDerivedCategory ((D r).Sheaf (ModuleCat.{0} k))]
+variable [∀ r : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (D r))]
   [HasDerivedCategory (ModuleCat.{0} k)]
 
 /-- Derived sections of the radius-`r` convolution on an order-connected window are
@@ -282,7 +284,7 @@ theorem acyclicClass_positive (F : C ⥤ D') [F.Additive] [PreservesFiniteLimits
 
 end Acyclic
 
-private abbrev pull (r : ℝ) := TopCat.Sheaf.pullback (ModuleCat.{0} k) (p r)
+private abbrev pull (r : ℝ) := TopologicalSheaf.pullback (ModuleCat.{0} k) (p r)
 
 private local instance (r : ℝ) (I : Opens realLine) : (openSections k (tube r I)).Additive :=
   openSections_additive k _
@@ -295,9 +297,9 @@ private local instance (r : ℝ) (I : Opens realLine) :
   openSections_preservesFiniteLimits k _
 
 private theorem positiveAcyclic_pull {r : ℝ} (hr : 0 ≤ r) (I : Opens realLine)
-    (hI : (I : Set ℝ).OrdConnected) (A : realLine.Sheaf Mod) [Injective A] :
+    (hI : (I : Set ℝ).OrdConnected) (A : TopologicalSheaf Mod realLine) [Injective A] :
     positiveAcyclic (openSections k (tube r I)) ((pull k r).obj A) := by
-  let S := Plus.singleFunctor (realLine.Sheaf Mod) 0
+  let S := Plus.singleFunctor (TopologicalSheaf Mod realLine) 0
   let e := (derivedSections k (tube r I)).mapIso ((singleRightDerivedFunctorPlusIso
     (pull k r) 0).app A) ≪≫ ((derivedSectionsPushforwardIso k (q r) I).app
     ((pullbackPlus k (p r)).obj (S.obj A))).symm ≪≫ (geometryIso k hr I hI).app (S.obj A)
@@ -325,7 +327,7 @@ private theorem isIso_tubeComparison {r : ℝ} (hr : 0 ≤ r) (I : Opens realLin
   have : M.IsGE i := (M.isGE_ι_obj_iff i).1 hi
   obtain ⟨L, _, ⟨e⟩⟩ := Plus.exists_injective_nonempty_iso M i
   rw [← NatTrans.isIso_app_iff_of_iso _ e]
-  let K := (InjectiveObject.ι (realLine.Sheaf Mod)).mapCochainComplexPlus.obj L
+  let K := (InjectiveObject.ι (TopologicalSheaf Mod realLine)).mapCochainComplexPlus.obj L
   have (n : ℤ) : Injective (K.obj.X n) := (L.obj.X n).property
   have := isIso_rightDerivedFunctorPlusUnit_app_of_injective (openSections k (bandOpen r I)) K
   have := isIso_rightDerivedFunctorPlusUnit_app_of_acyclicClass
@@ -373,17 +375,17 @@ private theorem single_comp (P : A ⥤ B) (S : B ⥤ C) (F : A ⥤ C)
 
 end Single
 
-local notation "Single" => Plus.singleFunctor (realLine.Sheaf Mod) 0
+local notation "Single" => Plus.singleFunctor (TopologicalSheaf Mod realLine) 0
 local notation "H₀" => Plus.homologyFunctor Mod 0
 
-private abbrev push (r : ℝ) := TopCat.Sheaf.pushforward (ModuleCat.{0} k) (q r)
+private abbrev push (r : ℝ) := TopologicalSheaf.pushforward (ModuleCat.{0} k) (q r)
 
-private def singleThickeningMap (r : ℝ) (F : realLine.Sheaf Mod) :
+private def singleThickeningMap (r : ℝ) (F : TopologicalSheaf Mod realLine) :
     (Single).obj ((thickening k r).obj F) ⟶ (T k r).obj ((Single).obj F) :=
   σ(push k r).app ((pull k r).obj F) ≫ (pushforwardPlus k (q r)).map (σ(pull k r).app F)
 
 private theorem tubeComparison_fac (r : ℝ) (I : Opens realLine) (hI : (I : Set ℝ).OrdConnected)
-    (K : CochainComplex.Plus (realLine.Sheaf Mod)) :
+    (K : CochainComplex.Plus (TopologicalSheaf Mod realLine)) :
     (η (openSections k (bandOpen r I))).app K ≫ (tubeComparison k r I hI).app (Plus.Q.obj K) =
       Plus.Q.map ((mapCochainComplexPlusCompIso (F := thickening k r) (G := openSections k I)
         (H := openSections k (bandOpen r I)) (thickeningSectionsNatIso k r I hI)).inv.app K) ≫
@@ -392,7 +394,7 @@ private theorem tubeComparison_fac (r : ℝ) (I : Opens realLine) (hI : (I : Set
   Functor.comp_natTransOfIsRightDerivedFunctorComp_app _ _ _ _ _ _ _ _ K
 
 private theorem single_window {r : ℝ} (hr : 0 ≤ r) (I : Opens realLine)
-    (hI : (I : Set ℝ).OrdConnected) (F : realLine.Sheaf Mod) :
+    (hI : (I : Set ℝ).OrdConnected) (F : TopologicalSheaf Mod realLine) :
     σ(openSections k (bandOpen r I)).app F ≫
         (bandWindowSectionsIso k hr I hI).inv.app ((Single).obj F) =
       (Plus.singleFunctor Mod 0).map ((thickeningSectionsIso k r F I hI).inv) ≫
@@ -429,7 +431,7 @@ private theorem edge_cancel {C : Type*} [Category C] {X Y Z A B : C}
 
 /-- The edge map from sections of the degree-zero cohomology sheaf of a convolution
 to degree-zero derived sections, for a sheaf placed in degree zero. -/
-def bandWindowH0Edge (r : ℝ) (I : Opens realLine) (F : realLine.Sheaf Mod) :
+def bandWindowH0Edge (r : ℝ) (I : Opens realLine) (F : TopologicalSheaf Mod realLine) :
     (openSections k I).obj ((Plus.homologyFunctor _ 0).obj ((T k r).obj ((Single).obj F))) ⟶
       (H₀).obj ((derivedSections k I).obj ((T k r).obj ((Single).obj F))) :=
   (openSections k I).map ((H0TIso k r).hom.app F) ≫
@@ -439,7 +441,7 @@ def bandWindowH0Edge (r : ℝ) (I : Opens realLine) (F : realLine.Sheaf Mod) :
 /-- In degree zero on a single sheaf, the window comparison gives the thickening
 isomorphism on sections through the edge map. -/
 theorem bandWindowSectionsIso_homologyZero {r : ℝ} (hr : 0 ≤ r) (I : Opens realLine)
-    (hI : (I : Set ℝ).OrdConnected) (F : realLine.Sheaf Mod) :
+    (hI : (I : Set ℝ).OrdConnected) (F : TopologicalSheaf Mod realLine) :
     bandWindowH0Edge k r I F ≫
         (H₀).map ((bandWindowSectionsIso k hr I hI).hom.app ((Single).obj F)) ≫
         (derivedSectionsH0Iso k (bandOpen r I)).hom.app F =
@@ -474,7 +476,7 @@ private theorem factor_comparison {C : Type*} [Category C] {A B C' D E F G H : C
 /-- On cochain models, the inverse window comparison takes the underived thickening
 isomorphism into the section and correspondence comparisons. -/
 theorem bandWindowSectionsIso_inv_fac {r : ℝ} (hr : 0 ≤ r) (I : Opens realLine)
-    (hI : (I : Set ℝ).OrdConnected) (K : CochainComplex.Plus (realLine.Sheaf Mod)) :
+    (hI : (I : Set ℝ).OrdConnected) (K : CochainComplex.Plus (TopologicalSheaf Mod realLine)) :
     letI := openSections_additive k I
     letI := openSections_additive k (bandOpen r I)
     (η (openSections k (bandOpen r I))).app K ≫
@@ -495,7 +497,7 @@ theorem bandWindowSectionsIso_inv_fac {r : ℝ} (hr : 0 ≤ r) (I : Opens realLi
   exact fac.trans (congrArg (_ ≫ ·) (congrArg (_ ≫ ·) (R.map_comp _ _).symm))
 
 private abbrev thickeningModel (r : ℝ) (I : Opens realLine) (hI : (I : Set ℝ).OrdConnected)
-    (K : CochainComplex.Plus (realLine.Sheaf Mod)) :=
+    (K : CochainComplex.Plus (TopologicalSheaf Mod realLine)) :=
   (mapCochainComplexPlusCompIso (F := thickening k r) (G := openSections k I)
     (H := openSections k (bandOpen r I)) (thickeningSectionsNatIso k r I hI)).inv.app K
 
@@ -551,10 +553,10 @@ theorem bandWindowSectionsIso_restrict {r : ℝ} (hr : 0 ≤ r) {I J : Opens rea
   rw [← Category.assoc, inv_window_restrict k hr h hI hJ, Category.assoc,
     Iso.inv_hom_id, Category.comp_id]
 
-omit [HasDerivedCategory (realLine.Sheaf Mod)] [∀ r : ℝ, HasDerivedCategory ((D r).Sheaf Mod)]
+omit [HasDerivedCategory (TopologicalSheaf Mod realLine)] [∀ r : ℝ, HasDerivedCategory (TopologicalSheaf Mod (D r))]
   [HasDerivedCategory Mod] in
 private theorem thickening_radius {r s : ℝ} (h : r ≤ s) (I : Opens realLine)
-    (hI : (I : Set ℝ).OrdConnected) (F : realLine.Sheaf Mod) :
+    (hI : (I : Set ℝ).OrdConnected) (F : TopologicalSheaf Mod realLine) :
     (thickeningSectionsIso k s F I hI).inv ≫
         ((corrSheaf k (incl h) (p s) (q s)).app F).hom.app (op I) =
       F.presheaf.map (homOfLE (bandOpen_mono h I)).op ≫ (thickeningSectionsIso k r F I hI).inv := by
@@ -610,17 +612,17 @@ theorem bandWindowSectionsIso_radius {r s : ℝ} (hr : 0 ≤ r) (h : r ≤ s) (I
 
 section Zero
 
-variable {X : TopCat.{0}} [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
+variable {X : TopCat.{0}} [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
 
 private def equalLegUnit {f g : X ⟶ realLine} (w : g = f) :
-    𝟭 _ ⟶ TopCat.Sheaf.pullback Mod f ⋙ TopCat.Sheaf.pushforward Mod g :=
-  (TopCat.Sheaf.pullbackPushforwardAdjunction Mod g).unit ≫
-    Functor.whiskerRight (eqToHom (congrArg (TopCat.Sheaf.pullback Mod) w))
-      (TopCat.Sheaf.pushforward Mod g)
+    𝟭 _ ⟶ TopologicalSheaf.pullback Mod f ⋙ TopologicalSheaf.pushforward Mod g :=
+  (TopologicalSheaf.pullbackPushforwardAdjunction Mod g).unit ≫
+    Functor.whiskerRight (eqToHom (congrArg (TopologicalSheaf.pullback Mod) w))
+      (TopologicalSheaf.pushforward Mod g)
 
-omit [∀ r : ℝ, HasDerivedCategory ((D r).Sheaf Mod)] [HasDerivedCategory Mod] in
+omit [∀ r : ℝ, HasDerivedCategory (TopologicalSheaf Mod (D r))] [HasDerivedCategory Mod] in
 private theorem equalLegUnit_model {f g : X ⟶ realLine} (w : g = f)
-    (K : CochainComplex.Plus (realLine.Sheaf Mod)) :
+    (K : CochainComplex.Plus (TopologicalSheaf Mod realLine)) :
     (derivedUnit k g ≫ Functor.whiskerRight (eqToHom (congrArg (pullbackPlus k) w))
       (pushforwardPlus k g)).app (Plus.Q.obj K) =
       Plus.Q.map ((equalLegUnit k w).mapCochainComplexPlus.app K) ≫ corrComparison k f g K := by
@@ -629,24 +631,24 @@ private theorem equalLegUnit_model {f g : X ⟶ realLine} (w : g = f)
     derivedUnit_app_Q]
   rfl
 
-omit [∀ r : ℝ, HasDerivedCategory ((D r).Sheaf Mod)] [HasDerivedCategory Mod] in
+omit [∀ r : ℝ, HasDerivedCategory (TopologicalSheaf Mod (D r))] [HasDerivedCategory Mod] in
 private theorem equalLegUnit_model_inv {f g : X ⟶ realLine} (w : f = g)
-    (K : CochainComplex.Plus (realLine.Sheaf Mod)) :
+    (K : CochainComplex.Plus (TopologicalSheaf Mod realLine)) :
     (derivedUnit k g ≫ Functor.whiskerRight (pullbackPlusCongrIso k w).inv
       (pushforwardPlus k g)).app (Plus.Q.obj K) =
       Plus.Q.map ((equalLegUnit k w.symm).mapCochainComplexPlus.app K) ≫ corrComparison k f g K := by
   subst f
   exact equalLegUnit_model k rfl K
 
-omit [HasDerivedCategory (realLine.Sheaf Mod)] [∀ r : ℝ, HasDerivedCategory ((D r).Sheaf Mod)]
-  [HasDerivedCategory Mod] [HasDerivedCategory (X.Sheaf Mod)] in
-private theorem sections_equalLegUnit {f g : X ⟶ realLine} (w : g = f) (F : realLine.Sheaf Mod)
+omit [HasDerivedCategory (TopologicalSheaf Mod realLine)] [∀ r : ℝ, HasDerivedCategory (TopologicalSheaf Mod (D r))]
+  [HasDerivedCategory Mod] [HasDerivedCategory (TopologicalSheaf Mod X)] in
+private theorem sections_equalLegUnit {f g : X ⟶ realLine} (w : g = f) (F : TopologicalSheaf Mod realLine)
     {I W : Opens realLine} (h : I ≤ W) (h' : (Opens.map g).obj I ≤ (Opens.map f).obj W) :
     pullbackUnitRes k f F h' =
       F.presheaf.map (homOfLE h).op ≫ (openSections k I).map ((equalLegUnit k w).app F) := by
   subst f
   simp only [equalLegUnit, eqToHom_refl, Functor.whiskerRight_id', Category.comp_id]
-  exact ((TopCat.Sheaf.pullbackPushforwardAdjunction Mod g).unit.app F).hom.naturality
+  exact ((TopologicalSheaf.pullbackPushforwardAdjunction Mod g).unit.app F).hom.naturality
     (homOfLE h).op |>.symm
 
 end Zero

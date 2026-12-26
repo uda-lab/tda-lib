@@ -26,7 +26,7 @@ end Equations
 local notation "V" => (Fin 2 → ℝ)
 
 set_option quotPrecheck false in
-local notation "Sh(" X ")" => TopCat.Sheaf (ModuleCat.{0} ℚ) X
+local notation "Sh(" X ")" => TopologicalSheaf (ModuleCat.{0} ℚ) X
 
 variable {S X : TopCat.{0}} [HasDerivedCategory Sh(S)] [HasDerivedCategory Sh(X)]
   [HasDerivedCategory Sh(space V)] [HasDerivedCategory Sh(TopCat.of (V × V))]
@@ -36,7 +36,7 @@ variable {S X : TopCat.{0}} [HasDerivedCategory Sh(S)] [HasDerivedCategory Sh(X)
   [HasDerivedCategory Sh(pt)]
   [∀ l r : ℝ, HasDerivedCategory Sh(TopCat.of (Set.Icc l r))]
   (r : ℝ) (hr : 0 ≤ r) (f g : X ⟶ space V)
-  (F : Plus (X.Sheaf (ModuleCat.{0} ℚ)))
+  (F : Plus (TopologicalSheaf (ModuleCat.{0} ℚ) X))
 
 example (hfg : ∀ x, dist (f x) (g x) ≤ r) :
     ConvolutionWitness ℚ V hr ((pushforwardPlus ℚ f).obj F) ((pushforwardPlus ℚ g).obj F) :=

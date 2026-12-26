@@ -16,7 +16,7 @@ open CategoryTheory CategoryTheory.Limits DerivedCategory TopologicalSpace Oppos
 
 namespace TDA.Sheaf.BandConvolution
 
-private abbrev Sh (k : Type) [Ring k] (X : TopCat.{0}) := X.Sheaf (ModuleCat.{0} k)
+private abbrev Sh (k : Type) [Ring k] (X : TopCat.{0}) := TopologicalSheaf (ModuleCat.{0} k) X
 
 private theorem iso_hom_square {C : Type*} [Category* C] {A B A' B' : C}
     (e : A ≅ A') (d : B ≅ B') (f : A ⟶ B) (g : A' ⟶ B')
@@ -51,24 +51,24 @@ private theorem comparison_restr_paste {A B C : Type*} [Category* A] [Category* 
 section Comparison
 
 variable (k : Type) [Ring k] {X X' Z W : TopCat.{0}}
-  [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (X'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Z.Sheaf (ModuleCat.{0} k))] [HasDerivedCategory (W.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Z)] [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) W)]
 
-local notation "P" => TopCat.Sheaf.pullback (ModuleCat k)
-local notation "Qf" => TopCat.Sheaf.pushforward (ModuleCat k)
+local notation "P" => TopologicalSheaf.pullback (ModuleCat k)
+local notation "Qf" => TopologicalSheaf.pushforward (ModuleCat k)
 local notation "η" => Functor.rightDerivedFunctorPlusUnit
 
 /-- Restriction of the underived correspondence along a map of its middle space. -/
 def corrSheaf (j : X' ⟶ X) (p : X ⟶ Z) (q : X ⟶ W) :
     P p ⋙ Qf q ⟶ P (j ≫ p) ⋙ Qf (j ≫ q) :=
   Functor.whiskerLeft _ (Functor.whiskerRight
-    (TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) j).unit (Qf q)) ≫
+    (TopologicalSheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) j).unit (Qf q)) ≫
       Functor.whiskerRight (pullbackCompIso k j p).hom (Qf (j ≫ q))
 
 /-- The comparison from a termwise correspondence on a complex to its derived transform. -/
 def corrComparison (p : X ⟶ Z) (q : X ⟶ W)
-    (K : CochainComplex.Plus (Z.Sheaf (ModuleCat.{0} k))) :
+    (K : CochainComplex.Plus (TopologicalSheaf (ModuleCat.{0} k) Z)) :
     Plus.Q.obj (((P p ⋙ Qf q).mapCochainComplexPlus).obj K) ⟶
       (pushforwardPlus k q).obj ((pullbackPlus k p).obj (Plus.Q.obj K)) :=
   (η (Qf q)).app ((P p).mapCochainComplexPlus.obj K) ≫
@@ -76,7 +76,7 @@ def corrComparison (p : X ⟶ Z) (q : X ⟶ W)
 
 /-- The cochain comparison intertwines underived and derived correspondence restrictions. -/
 theorem corrComparison_restr (j : X' ⟶ X) (p : X ⟶ Z) (q : X ⟶ W)
-    (K : CochainComplex.Plus (Z.Sheaf (ModuleCat.{0} k))) :
+    (K : CochainComplex.Plus (TopologicalSheaf (ModuleCat.{0} k) Z)) :
     corrComparison k p q K ≫ (corrRestr k j p q).app (Plus.Q.obj K) =
       Plus.Q.map ((NatTrans.mapCochainComplexPlus (corrSheaf k j p q)).app K) ≫
         corrComparison k (j ≫ p) (j ≫ q) K := by
@@ -249,9 +249,9 @@ private theorem corrDerivedComparison_single (p : X ⟶ Z) (q : X ⟶ W) (F : Sh
 omit [HasDerivedCategory (Sh k X')] [HasDerivedCategory (Sh k W)] in
 private theorem derivedUnit_rightDerived (f : X ⟶ Z) :
     derivedIdentityComparison (Sh k Z) ≫ derivedUnit k f =
-      ((TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat k) f).unit).rightDerivedFunctorPlus ≫
+      ((TopologicalSheaf.pullbackPushforwardAdjunction (ModuleCat k) f).unit).rightDerivedFunctorPlus ≫
         corrDerivedComparison k f f := by
-  let u := (TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat k) f).unit
+  let u := (TopologicalSheaf.pullbackPushforwardAdjunction (ModuleCat k) f).unit
   apply Functor.rightDerived_ext _ ((𝟭 (Sh k Z)).rightDerivedFunctorPlusUnit)
     (CochainComplex.Plus.quasiIso _) _ _ _
   apply NatTrans.ext
@@ -285,19 +285,19 @@ omit [HasDerivedCategory (Sh k X)] [HasDerivedCategory (Sh k X')]
 /-- Restriction of a correspondence carries a section pulled back from the base to its
 pullback on the smaller correspondence. -/
 theorem corrSheaf_unitRes (j : X' ⟶ X) (p : X ⟶ Z) (q : X ⟶ W)
-    (F : Z.Sheaf (ModuleCat.{0} k)) (U : Opens W) (V : Opens Z)
+    (F : TopologicalSheaf (ModuleCat.{0} k) Z) (U : Opens W) (V : Opens Z)
     (h : (Opens.map q).obj U ≤ (Opens.map p).obj V)
     (h' : (Opens.map (j ≫ q)).obj U ≤ (Opens.map (j ≫ p)).obj V) :
     pullbackUnitRes k p F h ≫ ((corrSheaf k j p q).app F).hom.app (op U) =
       pullbackUnitRes k (j ≫ p) F h' := by
   let G := (P p).obj F
-  let u := ((TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat k) j).unit.app G).hom
+  let u := ((TopologicalSheaf.pullbackPushforwardAdjunction (ModuleCat k) j).unit.app G).hom
   let c := ((pullbackCompIso k j p).hom.app F).hom
   let W₀ := (Opens.map q).obj U
   let V₀ := (Opens.map p).obj V
   let f := (homOfLE h).op
   let f' := ((Opens.map j).map (homOfLE h)).op
-  let t := ((TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat k) p).unit.app F).hom
+  let t := ((TopologicalSheaf.pullbackPushforwardAdjunction (ModuleCat k) p).unit.app F).hom
   change (t.app (op V) ≫ G.presheaf.map f) ≫
     u.app (op W₀) ≫ c.app (op ((Opens.map j).obj W₀)) = _
   have hu : G.presheaf.map f ≫ u.app (op W₀) =
@@ -317,14 +317,14 @@ omit [HasDerivedCategory (Sh k X')] [HasDerivedCategory (Sh k W)] in
 private theorem derivedUnit_homology (q : X ⟶ Z) (F : Sh k Z) :
     (singleFunctorCompHomologyFunctorIsoPlus (Sh k Z) 0).inv.app F ≫
       (Plus.homologyFunctor _ 0).map ((derivedUnit k q).app ((Plus.singleFunctor _ 0).obj F)) =
-    (TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat k) q).unit.app F ≫
+    (TopologicalSheaf.pullbackPushforwardAdjunction (ModuleCat k) q).unit.app F ≫
       ((singleFunctorCompHomologyFunctorIsoPlus (Sh k Z) 0).inv.app ((P q ⋙ Qf q).obj F) ≫
         (Plus.homologyFunctor _ 0).map (corrSingleComparison k q q F)) := by
   let S := Plus.singleFunctor (Sh k Z) 0
   let H := Plus.homologyFunctor (Sh k Z) 0
   let c := corrDerivedComparison k q q
   let e := derivedIdentityComparison (Sh k Z)
-  let u := (TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat k) q).unit
+  let u := (TopologicalSheaf.pullbackPushforwardAdjunction (ModuleCat k) q).unit
   let v := (derivedUnit k q).app (S.obj F)
   let z := (singleFunctorCompHomologyFunctorIsoPlus (Sh k Z) 0).inv
   let α := (homologyZeroRightDerivedSingleIso (𝟭 (Sh k Z))).inv.app F
@@ -355,7 +355,7 @@ private theorem derivedUnit_homology (q : X ⟶ Z) (F : Sh k Z) :
 omit [HasDerivedCategory (Sh k X)] [HasDerivedCategory (Sh k X')]
   [HasDerivedCategory (Sh k Z)] [HasDerivedCategory (Sh k W)] in
 private def transportedUnit {p q : X ⟶ Z} (h : q = p) : 𝟭 _ ⟶ P p ⋙ Qf q :=
-  (TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat k) q).unit ≫
+  (TopologicalSheaf.pullbackPushforwardAdjunction (ModuleCat k) q).unit ≫
     Functor.whiskerRight (eqToHom (congrArg P h)) (Qf q)
 
 omit [HasDerivedCategory (Sh k X')] [HasDerivedCategory (Sh k W)] in
@@ -377,7 +377,7 @@ private theorem transportedDerivedUnit_homology {p q : X ⟶ Z} (h : q = p) (F :
     simp only [transportedDerivedUnit, pullbackPlusCongrIso, congrIsoOfEq_refl,
       Iso.refl_hom, Functor.whiskerRight_id', Category.comp_id]
   have hu : transportedUnit k (rfl : q = q) =
-      (TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat k) q).unit := by
+      (TopologicalSheaf.pullbackPushforwardAdjunction (ModuleCat k) q).unit := by
     rw [transportedUnit, eqToHom_refl, Functor.whiskerRight_id']
     exact Category.comp_id _
   rw [hρ, hu]
@@ -387,21 +387,21 @@ end Comparison
 
 section Maps
 
-variable (k : Type) [Ring k] [HasDerivedCategory (realLine.Sheaf (ModuleCat k))]
-  [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat k))]
+variable (k : Type) [Ring k] [HasDerivedCategory (TopologicalSheaf (ModuleCat k) realLine)]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (D a))]
 
-local notation "H₀" => Plus.homologyFunctor (realLine.Sheaf (ModuleCat k)) 0
-local notation "S₀" => Plus.singleFunctor (realLine.Sheaf (ModuleCat k)) 0
-local notation "P" => TopCat.Sheaf.pullback (ModuleCat k)
-local notation "Qf" => TopCat.Sheaf.pushforward (ModuleCat k)
+local notation "H₀" => Plus.homologyFunctor (TopologicalSheaf (ModuleCat k) realLine) 0
+local notation "S₀" => Plus.singleFunctor (TopologicalSheaf (ModuleCat k) realLine) 0
+local notation "P" => TopologicalSheaf.pullback (ModuleCat k)
+local notation "Qf" => TopologicalSheaf.pushforward (ModuleCat k)
 
 /-- The map on degree-zero convolution induced by a radius comparison. -/
-def H0Restr {δ ε : ℝ} (h : δ ≤ ε) (F : realLine.Sheaf (ModuleCat k)) :
+def H0Restr {δ ε : ℝ} (h : δ ≤ ε) (F : TopologicalSheaf (ModuleCat k) realLine) :
     (H₀).obj ((T k ε).obj ((S₀).obj F)) ⟶ (H₀).obj ((T k δ).obj ((S₀).obj F)) :=
   (H₀).map ((restr k h).app ((S₀).obj F))
 
 /-- The degree-zero augmentation to a sheaf, using the single-complex identification. -/
-def H0Aug {ε : ℝ} (h : 0 ≤ ε) (F : realLine.Sheaf (ModuleCat k)) :
+def H0Aug {ε : ℝ} (h : 0 ≤ ε) (F : TopologicalSheaf (ModuleCat k) realLine) :
     (H₀).obj ((T k ε).obj ((S₀).obj F)) ⟶ F :=
   (H₀).map ((aug k h).app ((S₀).obj F)) ≫
     (singleFunctorCompHomologyFunctorIsoPlus _ 0).hom.app F
@@ -445,7 +445,7 @@ private theorem H0TSectionsIso_inv_restr {δ ε : ℝ} (h : δ ≤ ε) (F : Sh k
     (U : Opens realLine) (hU : (U : Set ℝ).OrdConnected) :
     (H0TSectionsIso k ε F U hU).inv ≫ (H0Restr k h F).hom.app (op U) =
       F.presheaf.map (homOfLE (bandOpen_mono h U)).op ≫ (H0TSectionsIso k δ F U hU).inv := by
-  let ev : realLine.Sheaf (ModuleCat k) ⥤ ModuleCat k :=
+  let ev : TopologicalSheaf (ModuleCat k) realLine ⥤ ModuleCat k :=
     sheafToPresheaf (Opens.grothendieckTopology realLine) (ModuleCat k) ⋙
       (evaluation _ _).obj (op U)
   let a : (thickening k ε).obj F ⟶ (thickening k δ).obj F :=
@@ -475,7 +475,7 @@ private theorem H0TSectionsIso_inv_restr {δ ε : ℝ} (h : δ ≤ ε) (F : Sh k
 to the smaller one. -/
 @[reassoc]
 theorem H0TSectionsIso_hom_restr {δ ε : ℝ} (h : δ ≤ ε)
-    (F : realLine.Sheaf (ModuleCat k)) (U : Opens realLine) (hU : (U : Set ℝ).OrdConnected) :
+    (F : TopologicalSheaf (ModuleCat k) realLine) (U : Opens realLine) (hU : (U : Set ℝ).OrdConnected) :
     (H0Restr k h F).hom.app (op U) ≫ (H0TSectionsIso k δ F U hU).hom =
       (H0TSectionsIso k ε F U hU).hom ≫ F.presheaf.map (homOfLE (bandOpen_mono h U)).op := by
   exact iso_hom_square (H0TSectionsIso k ε F U hU) (H0TSectionsIso k δ F U hU)
@@ -505,7 +505,7 @@ private theorem H0TSectionsIso_inv_aug_zero (F : Sh k realLine) (U : Opens realL
     (hU : (U : Set ℝ).OrdConnected) :
     (H0TSectionsIso k 0 F U hU).inv ≫ (H0Aug k (le_refl (0 : ℝ)) F).hom.app (op U) =
       F.presheaf.map (homOfLE (le_bandOpen (le_refl (0 : ℝ)) U)).op := by
-  let ev : realLine.Sheaf (ModuleCat k) ⥤ ModuleCat k :=
+  let ev : TopologicalSheaf (ModuleCat k) realLine ⥤ ModuleCat k :=
     sheafToPresheaf (Opens.grothendieckTopology realLine) (ModuleCat k) ⋙
       (evaluation _ _).obj (op U)
   have hW : (Opens.map (q 0)).obj U ≤ (Opens.map (p 0)).obj U := by
@@ -518,13 +518,13 @@ private theorem H0TSectionsIso_inv_aug_zero (F : Sh k realLine) (U : Opens realL
       intro p₀ he hW'
       subst p₀
       have hu : transportedUnit k (rfl : q 0 = q 0) =
-          (TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat k) (q 0)).unit := by
+          (TopologicalSheaf.pullbackPushforwardAdjunction (ModuleCat k) (q 0)).unit := by
         rw [transportedUnit, eqToHom_refl, Functor.whiskerRight_id']
         exact Category.comp_id _
       rw [hu]
       let G := (P (q 0)).obj F
       let V := (Opens.map (q 0)).obj U
-      let u := (TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat k) (q 0)).unit.app F
+      let u := (TopologicalSheaf.pullbackPushforwardAdjunction (ModuleCat k) (q 0)).unit.app F
       change u.hom.app (op U) ≫ G.presheaf.map ((homOfLE hW' : V ⟶ V).op) =
         u.hom.app (op U)
       have hid : (homOfLE hW' : V ⟶ V).op = 𝟙 (op V) := Subsingleton.elim _ _
@@ -564,7 +564,7 @@ private theorem H0TSectionsIso_inv_aug_zero (F : Sh k realLine) (U : Opens realL
 /-- Under the section isomorphism, augmentation restricts from the thickened open to the open. -/
 @[reassoc]
 theorem H0TSectionsIso_hom_aug {ε : ℝ} (hε : 0 ≤ ε)
-    (F : realLine.Sheaf (ModuleCat k)) (U : Opens realLine) (hU : (U : Set ℝ).OrdConnected) :
+    (F : TopologicalSheaf (ModuleCat k) realLine) (U : Opens realLine) (hU : (U : Set ℝ).OrdConnected) :
     (H0Aug k hε F).hom.app (op U) =
       (H0TSectionsIso k ε F U hU).hom ≫ F.presheaf.map (homOfLE (le_bandOpen hε U)).op := by
   have haug : H0Restr k hε F ≫ H0Aug k (le_refl (0 : ℝ)) F = H0Aug k hε F := by
@@ -575,7 +575,7 @@ theorem H0TSectionsIso_hom_aug {ε : ℝ} (hε : 0 ≤ ε)
       _ = (H₀).map r ≫ (H₀).map t ≫ e := by rw [H0Aug, aug_zero]; rfl
       _ = (H₀).map (r ≫ t) ≫ e := (Functor.map_comp_assoc _ _ _ _).symm
       _ = H0Aug k hε F := rfl
-  let ev : realLine.Sheaf (ModuleCat k) ⥤ ModuleCat k :=
+  let ev : TopologicalSheaf (ModuleCat k) realLine ⥤ ModuleCat k :=
     sheafToPresheaf (Opens.grothendieckTopology realLine) (ModuleCat k) ⋙
       (evaluation _ _).obj (op U)
   have he : (H0Restr k hε F).hom.app (op U) ≫
@@ -597,7 +597,7 @@ open AlternatingDiagram RealConstructible RealStratification
 
 variable {k : Type} [Field k] {m : ℕ} {p : Fin m → ℝ}
 
-local notation "ISh[" k "," hp "," J "]" => Functor.obj (extension k hp) (interval _ J)
+local notation "ISh[" k "," hp "," J "]" => Functor.obj (TopologicalSheaf.asTarget (extension k hp)) (interval _ J)
 
 private theorem ne_zero_iff_of_interval_sections
     {n : ℕ} {q : Fin n → ℝ} (hp : StrictMono p) (hq : StrictMono q)
@@ -607,7 +607,7 @@ private theorem ne_zero_iff_of_interval_sections
       MeetsClosed (intervalSet p J) U → MeetsClosed (intervalSet q K) U →
       IsIso (f.hom.app (op U))) :
     f ≠ 0 ↔ (intervalSet p J ∩ intervalSet q K).Nonempty := by
-  let stalk (y : ℝ) := TopCat.Sheaf.forget (ModuleCat k) realLine ⋙
+  let stalk (y : ℝ) := TopologicalSheaf.forget (ModuleCat k) realLine ⋙
     TopCat.Presheaf.stalkFunctor (X := realLine) (ModuleCat k) y
   constructor
   · intro hf
@@ -658,7 +658,8 @@ private theorem ne_zero_iff_of_interval_sections
       ((isIsoZero_iff_source_target_isZero _ _).1 hi0).2
     have he := (sheafToPresheaf _ _ ⋙ (evaluation _ _).obj (op U)).mapIso eG
     have hz := hs.of_iso he.symm
-    have := isIso_germ_extension_interval k hq K hU hcK hy hyK
+    haveI : IsIso ((ISh[k,hq,K]).presheaf.germ U y hy) :=
+      isIso_germ_extension_interval k hq K hU hcK hy hyK
     have hz' := hz.of_iso (asIso ((ISh[k,hq,K]).presheaf.germ U y hy)).symm
     obtain ⟨ey⟩ := nonempty_stalk_extension_interval_iso k hq hyK
     exact zero_ne_one ((ModuleCat.isZero_iff_subsingleton.1 (hz'.of_iso ey.symm)).elim
@@ -672,8 +673,8 @@ private theorem meetsClosed_thickening {ε : ℝ}
   meetsClosed_outSet0_iff (ordConnected_intervalSet hp J)
     (isLocallyClosed_intervalSet hp J) hU
 
-variable [HasDerivedCategory (realLine.Sheaf (ModuleCat k))]
-  [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat k))]
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat k) realLine)]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (D a))]
 
 /-- The degree-zero radius map of an interval sheaf is nonzero exactly when its
 degree-zero output intervals intersect. -/

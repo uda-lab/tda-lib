@@ -39,7 +39,7 @@ private theorem line_support : intervalSet grid line = IntervalEndpoints.univ.su
   intervalSet_eq_univ grid_strictMono rfl rfl
 
 local notation "Sh[" J "]" =>
-  Functor.obj (extension ℚ grid_strictMono) (interval (orient 1) J)
+  Functor.obj (TopologicalSheaf.asTarget (extension ℚ grid_strictMono)) (interval (orient 1) J)
 
 example : Module.finrank ℚ (Ext Sh[point] Sh[line] 1) = 1 := by
   have h := finrank_intervalExtOne_add_card ℚ grid_strictMono point line
@@ -63,9 +63,11 @@ example : Module.finrank ℚ (Ext Sh[point] Sh[point] 1) = 0 := by
   omega
 
 local notation "P" => sortedBreakpoints (bandBreakpoints q2 (1 / 2))
-local notation "F" => Functor.obj (extension ℚ q2_strictMono) (interval (orient 2) Joo)
+local notation "F" =>
+  Functor.obj (TopologicalSheaf.asTarget (extension ℚ q2_strictMono)) (interval (orient 2) Joo)
 local notation "G[" K "]" =>
-  Functor.obj (extension ℚ (strictMono_sortedBreakpoints (bandBreakpoints q2 (1 / 2))))
+  Functor.obj (TopologicalSheaf.asTarget
+    (extension ℚ (strictMono_sortedBreakpoints (bandBreakpoints q2 (1 / 2)))))
     (interval _ K)
 
 example : ∃ K, intervalSet P K = {1 / 2} ∧ ∃ ξ : Ext G[K] F 1, ξ ≠ 0 := by

@@ -61,8 +61,8 @@ example modules and both old entrances.
 
 ## Compatible API boundary
 
-The library uses Lean **4.35.0** and mathlib
-[`56a005855ea17e0b0958f73ec801ae140b0a1679`](https://github.com/leanprover-community/mathlib4/tree/56a005855ea17e0b0958f73ec801ae140b0a1679).
+The library uses Lean **4.37.0** and mathlib
+[`b19a33db3379b26e9dd8e640ee93c4f0548fca0a`](https://github.com/leanprover-community/mathlib4/tree/b19a33db3379b26e9dd8e640ee93c4f0548fca0a).
 That source has no `IsCoupling`, `transportCost` or `wassersteinEDist`
 declarations. It does provide the following relevant ingredients:
 
@@ -74,10 +74,10 @@ declarations. It does provide the following relevant ingredients:
 | `FiniteMeasure.continuous_lintegral_boundedContinuousFunction` | The integral of each bounded continuous cost truncation is continuous under weak convergence. |
 | `lintegral_iSup`, `lowerSemicontinuous_iSup` and `LowerSemicontinuousOn.exists_isMinOn` | Increasing truncations give a lower semicontinuous full cost and an attained minimum on a nonempty compact feasible set. |
 
-Pinned sources: [probability maps](https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/MeasureTheory/Measure/ProbabilityMeasure.lean),
-[tightness](https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/MeasureTheory/Measure/Tight.lean),
-[Prokhorov](https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/MeasureTheory/Measure/Prokhorov.lean)
-and [weak integral continuity](https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/MeasureTheory/Measure/FiniteMeasure.lean).
+Pinned sources: [probability maps](https://github.com/leanprover-community/mathlib4/blob/b19a33db3379b26e9dd8e640ee93c4f0548fca0a/Mathlib/MeasureTheory/Measure/ProbabilityMeasure.lean),
+[tightness](https://github.com/leanprover-community/mathlib4/blob/b19a33db3379b26e9dd8e640ee93c4f0548fca0a/Mathlib/MeasureTheory/Measure/Tight.lean),
+[Prokhorov](https://github.com/leanprover-community/mathlib4/blob/b19a33db3379b26e9dd8e640ee93c4f0548fca0a/Mathlib/MeasureTheory/Measure/Prokhorov.lean)
+and [weak integral continuity](https://github.com/leanprover-community/mathlib4/blob/b19a33db3379b26e9dd8e640ee93c4f0548fca0a/Mathlib/MeasureTheory/Measure/FiniteMeasure.lean).
 These ingredients are not a packaged coupling minimizer or a Wasserstein
 triangle/separation theorem.
 

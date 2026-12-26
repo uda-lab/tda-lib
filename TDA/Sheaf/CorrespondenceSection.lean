@@ -13,11 +13,11 @@ open CategoryTheory TopCat
 
 variable (k : Type) [Ring k]
   {A A' A'' B X : TopCat.{0}}
-  [HasDerivedCategory (A.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (A'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (A''.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (B.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) A)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) A')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) A'')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) B)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
 
 /-- Specialize the input of a correspondence with fixed output. -/
 def specializeInput {p p' : A ⟶ X} (h : ∀ x, p' x ⤳ p x) (q : A ⟶ B) :
@@ -71,10 +71,10 @@ namespace TDA.Sheaf
 open CategoryTheory TopCat
 
 variable (k : Type) [Ring k] {A B D X : TopCat.{0}}
-  [HasDerivedCategory (A.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (B.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (D.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) A)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) B)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) D)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
 
 private theorem restrict_sections_eq (π : D ⟶ A) [IsIso (derivedUnit k π)]
     (i j : A ⟶ D) (hi : i ≫ π = 𝟙 A) (hj : j ≫ π = 𝟙 A) (p : A ⟶ X) (q : A ⟶ B) :
@@ -158,9 +158,9 @@ namespace TDA.Sheaf
 open CategoryTheory TopCat
 
 variable (k : Type) [Ring k] {A B X : TopCat.{0}}
-  [HasDerivedCategory (A.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (B.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) A)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) B)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
 
 /-- Extend a section over a lower graph to the full correspondence by input specialization. -/
 private def extendGraph {g : B ⟶ X} (q : A ⟶ B) {p : A ⟶ X} (leq : ∀ x, p x ⤳ (q ≫ g) x) :
@@ -212,11 +212,11 @@ namespace TDA.Sheaf
 open CategoryTheory TopCat
 
 variable (k : Type) [Ring k] {A B C X Y : TopCat.{0}}
-  [HasDerivedCategory (A.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (B.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (C.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) A)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) B)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) C)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y)]
 
 /-- Precomposing the input functor of a correspondence with inverse image composes its input leg. -/
 def corrPullbackInputIso (p : B ⟶ C) (φ : C ⟶ X) (q : B ⟶ Y) :
@@ -225,14 +225,14 @@ def corrPullbackInputIso (p : B ⟶ C) (φ : C ⟶ X) (q : B ⟶ Y) :
   (Functor.associator _ _ _).symm ≪≫ Functor.isoWhiskerRight (pullbackPlusCompIso k p φ) _
 
 private theorem corrPullbackInputIso_hom_app (p : B ⟶ C) (φ : C ⟶ X) (q : B ⟶ Y)
-    (F : Plus (X.Sheaf (ModuleCat.{0} k))) :
+    (F : Plus (TopologicalSheaf (ModuleCat.{0} k) X)) :
     (corrPullbackInputIso k p φ q).hom.app F =
       (pushforwardPlus k q).map ((pullbackPlusCompIso k p φ).hom.app F) := by
   exact Category.id_comp _
 
 /-- Restriction of a correspondence commutes with composing its input leg with a further map. -/
 theorem corrRestr_pullbackInput_app (j : A ⟶ B) (p : B ⟶ C) (q : B ⟶ Y) (φ : C ⟶ X)
-    (F : Plus (X.Sheaf (ModuleCat.{0} k))) :
+    (F : Plus (TopologicalSheaf (ModuleCat.{0} k) X)) :
     (corrRestr k j p q).app ((pullbackPlus k φ).obj F) ≫
         (corrPullbackInputIso k (j ≫ p) φ (j ≫ q)).hom.app F =
       (corrPullbackInputIso k p φ q).hom.app F ≫ (corrRestr k j (p ≫ φ) q).app F := by
@@ -244,7 +244,7 @@ theorem corrRestr_pullbackInput_app (j : A ⟶ B) (p : B ⟶ C) (q : B ⟶ Y) (�
 /-- Restriction with identified legs commutes with composing the input with a further map. -/
 theorem corrRestrAlong_pullbackInput_app (j : A ⟶ B) (p : B ⟶ C) (q : B ⟶ Y) (φ : C ⟶ X)
     {p' : A ⟶ C} {q' : A ⟶ Y} (hp : j ≫ p = p') (hq : j ≫ q = q')
-    (F : Plus (X.Sheaf (ModuleCat.{0} k))) :
+    (F : Plus (TopologicalSheaf (ModuleCat.{0} k) X)) :
     (corrRestrAlong k j p q hp hq).app ((pullbackPlus k φ).obj F) ≫
         (corrPullbackInputIso k p' φ q').hom.app F =
       (corrPullbackInputIso k p φ q).hom.app F ≫

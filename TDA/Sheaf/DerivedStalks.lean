@@ -1,11 +1,12 @@
 import Mathlib.Algebra.Homology.DerivedCategory.Plus
 import TDA.Sheaf.StalkPullback
+import TDA.Sheaf.TopologicalSheaf
 
 /-!
 # Isomorphisms in `D⁺(Sh X)` are detected on stalks of homology sheaves
 
 Let `k` be a ring and `X : TopCat.{0}`. A morphism `φ` of `DerivedCategory.Plus (Sh X)`, where
-`Sh X = X.Sheaf (ModuleCat k)`, is an isomorphism if and only if, for every degree `i` and every
+`Sh X = TopologicalSheaf (ModuleCat k) X`, is an isomorphism if and only if, for every degree `i` and every
 point `x`, the stalk at `x` of the `i`-th homology sheaf map `Hⁱ(φ)` is an isomorphism
 (`isIso_iff_isIso_stalk_homology`).
 
@@ -26,8 +27,8 @@ complexes of sheaves of `k`-modules in the derived category is an isomorphism if
 every degree `i` and at every point `x`, the stalk map of the homology sheaf map `Hⁱ(φ)` is an
 isomorphism. -/
 theorem isIso_iff_isIso_stalk_homology {X : TopCat.{0}}
-    [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
-    {K L : DerivedCategory.Plus (X.Sheaf (ModuleCat.{0} k))} (φ : K ⟶ L) :
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+    {K L : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) X)} (φ : K ⟶ L) :
     IsIso φ ↔ ∀ (i : ℤ) (x : X), IsIso ((TopCat.Presheaf.stalkFunctor (ModuleCat.{0} k) x).map
       ((DerivedCategory.Plus.homologyFunctor _ i).map φ).hom) := by
   rw [DerivedCategory.Plus.isIso_iff]

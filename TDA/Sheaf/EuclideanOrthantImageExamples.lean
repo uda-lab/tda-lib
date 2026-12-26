@@ -47,7 +47,7 @@ example : hasProperImagePresentation 2 k ((ofModule 2 k).obj (lineModule (k := k
       rw [(closedSupports_lineModule_zero k).2, Set.empty_inter]; exact isCompact_empty⟩
 
 private theorem exists_zeroWitness (r : ℝ≥0)
-    {F G : Plus ((space (Fin 2 → ℝ)).Sheaf (ModuleCat.{0} k))}
+    {F G : Plus (TopologicalSheaf (ModuleCat.{0} k) (space (Fin 2 → ℝ)))}
     (hF : IsZero F) (hG : IsZero G) :
     ∃ w : Witness k (Fin 2 → ℝ) r.coe_nonneg F G, w.hom = 0 ∧ w.inv = 0 :=
   ⟨⟨0, 0, hF.eq_of_tgt _ _, hG.eq_of_tgt _ _⟩, rfl, rfl⟩
