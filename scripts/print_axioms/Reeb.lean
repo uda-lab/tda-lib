@@ -4265,14 +4265,12 @@ import TDA
 #print axioms TDA.Reeb.RGraph.isoOfHomeomorph
 #print axioms TDA.Reeb.RGraph.reebGraphOfHeightIsoOfHomeomorph
 #print axioms TDA.Reeb.RGraph.reebGraphOfHeightIso
-#print axioms TDA.Reeb.RGraph.HeightPresentation.reebGraphOfHeightIso
 #print axioms TDA.Reeb.RGraph.HeightPresentation.intervalComponentsIso
 #print axioms TDA.Reeb.RGraph.constructibleHeightDistance
 #print axioms TDA.Reeb.RGraph.constructibleHeightDistance_congr
 #print axioms TDA.Reeb.RGraph.constructibleHeightDistance_eq_constructibleInterleavingDistance
 #print axioms TDA.Reeb.RGraph.constructibleHeightDistance_eq_interleavingDistance
 #print axioms TDA.Reeb.RGraph.constructibleHeightDistance_le_edist
-#print axioms TDA.Reeb.RGraph.HeightPresentation.geometricInterleavingDistance_eq_constructibleHeightDistance
 #print axioms TDA.Reeb.Examples.ConstructibleHeight.parallelHeight
 #print axioms TDA.Reeb.Examples.ConstructibleHeight.singleHeight
 #print axioms TDA.Reeb.Examples.ConstructibleHeight.parallelHeightUp
@@ -4282,16 +4280,6 @@ import TDA
 #print axioms TDA.Reeb.Examples.ConstructibleHeight.constructibleHeightDistance_parallel_single
 #print axioms TDA.Reeb.Examples.ConstructibleHeight.constructibleHeightDistance_parallelUp_single
 #print axioms TDA.Reeb.Examples.ConstructibleHeight.constructibleHeightDistance_empty
-
--- Geometric Reeb distances and carrier transport client examples (Issue #1848).
-#print axioms TDA.Reeb.GeometricReebClientExamples.line_path_distance_lt_two
-#print axioms TDA.Reeb.GeometricReebClientExamples.line_path_distance_eq_band_distance
-#print axioms TDA.Reeb.GeometricReebClientExamples.discrete_height_path_distance_eq_top
-#print axioms TDA.Reeb.GeometricReebClientExamples.supplied_witness_bounds_geometric_distance
-#print axioms TDA.Reeb.GeometricReebClientExamples.reverse_factor_three
-#print axioms TDA.Reeb.GeometricReebClientExamples.presented_height_distance_le_edist
-#print axioms TDA.Reeb.GeometricReebClientExamples.presented_distance_transport
-#print axioms TDA.Reeb.GeometricReebClientExamples.graphPL_lifted_presentation_bound
 
 -- Finite merge trees and set-valued interleavings over the real translation flow (Issue #1707).
 #print axioms TDA.Reeb.Complexity.width_zero
@@ -4457,3 +4445,15 @@ import TDA
 #print axioms TDA.Reeb.Complexity.checkReeb
 #print axioms TDA.Reeb.Complexity.checkReeb_length
 #print axioms TDA.Reeb.Complexity.checkReeb_iff
+
+-- Geometric Reeb distances and carrier transport client examples (Issue #1848).
+#print axioms TDA.Reeb.GeometricReebClientExamples.line_path_distance_lt_two
+#print axioms TDA.Reeb.GeometricReebClientExamples.line_path_distance_eq_band_distance
+#print axioms TDA.Reeb.GeometricReebClientExamples.discrete_height_path_distance_eq_top
+#print axioms TDA.Reeb.GeometricReebClientExamples.supplied_witness_bounds_geometric_distance
+#print axioms TDA.Reeb.GeometricReebClientExamples.reverse_factor_three
+#print axioms TDA.Reeb.GeometricReebClientExamples.presented_height_distance_le_edist
+#print axioms TDA.Reeb.GeometricReebClientExamples.presented_distance_transport
+#print axioms TDA.Reeb.GeometricReebClientExamples.graphPL_lifted_presentation_bound
+#print axioms TDA.Reeb.RGraph.HeightPresentation.reebGraphOfHeightIso
+#print axioms TDA.Reeb.RGraph.HeightPresentation.geometricInterleavingDistance_eq_constructibleHeightDistance
