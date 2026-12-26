@@ -516,6 +516,26 @@ for loc in en_US.UTF-8 C; do
 done
 if [ "$rfail" -eq 0 ]; then echo "root-aggregator guard self-test OK ($rn cases)"; else exit 1; fi
 
+# The repository-wide textual guards also cover sources in the isolated Frontier package.
+frontier_guard_case() {  # frontier_guard_case <name> <guard> <<'EOF' module source EOF
+  local name="$1" guard="$2" d="$tmp/frontier-guard-$1" got=0 out
+  mkdir -p "$d/frontier/TDAFrontier/Basic" "$d/scripts"
+  cp "scripts/$guard.sh" scripts/lean-code-scan.awk "$d/scripts/"
+  cat > "$d/frontier/TDAFrontier/Basic/Fixture.lean"
+  out="$(fenv bash "$d/scripts/$guard.sh" 2>&1)" || got=$?
+  if [ "$got" -eq 0 ] || [[ "$out" != *'frontier/TDAFrontier/Basic/Fixture.lean'* ]]; then
+    echo "FAIL [frontier-guard:$name]: expected rejection naming the source, got $got: $out"
+    exit 1
+  fi
+}
+frontier_guard_case sorry check-no-sorry <<'EOF'
+theorem unfinished : True := by sorry
+EOF
+frontier_guard_case custom_axiom check-no-custom-axiom <<'EOF'
+axiom forbidden : True
+EOF
+echo 'Frontier hole/custom-axiom guard self-tests OK (2 cases)'
+
 # --- merge-conflict marker guard (scripts/check-conflict-markers.sh) -----------------------
 # The real guard runs inside a fixture git repository. Marker lines are built with printf so this
 # file never contains one at the start of a line (the guard scans this file too).
@@ -822,6 +842,18 @@ out="$(fenv env PATH="$tmp/auditbin:$PATH" bash "$d/scripts/check-axioms.sh" 2>&
 }
 if [[ "$out" != *"no '#print axioms' output for TDA.Y (declaration missing or renamed?)."* ]]; then
   echo 'FAIL [audit:cross-area-missing]: missing diagnostic for the area file with the absent record'; afail=1; fi
+
+an=$((an + 1)); d="$tmp/audit-frontier-missing"; mkdir -p "$d/frontier/scripts/print_axioms" "$d/scripts"
+cp scripts/check-axioms.sh "$d/scripts/"
+printf 'import TDAFrontier\n#print axioms TDA.Simplicial.Localization.missing\n' \
+  > "$d/frontier/scripts/print_axioms/Simplicial.lean"
+: > "$d/lean-output.txt"
+printf '#!/bin/sh\ncat "%s/lean-output.txt"\n' "$d" > "$d/scripts/lean.sh"
+chmod +x "$d/scripts/lean.sh"
+out="$(fenv env PATH="$tmp/auditbin:$PATH" bash "$d/scripts/check-axioms.sh" --frontier 2>&1)" || :
+if [[ "$out" != *"no '#print axioms' output for TDA.Simplicial.Localization.missing"* ]]; then
+  echo "FAIL [audit:frontier-missing]: missing declaration pin was not rejected: $out"; afail=1
+fi
 
 if [ "$afail" -eq 0 ]; then echo "axiom-audit parser self-test OK ($an cases)"; else exit 1; fi
 

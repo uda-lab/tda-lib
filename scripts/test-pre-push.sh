@@ -167,6 +167,12 @@ if python3 "$classifier" < "$paths" > "$matches"; then
 else
   fail classifier_build_categories_and_quoted_paths "build-relevant paths were missed"
 fi
+printf '%s\0' 'frontier/scripts/print_axioms/Simplicial.lean' > "$paths"
+if python3 "$classifier" --frontier < "$paths" > "$matches"; then
+  pass frontier_pin_change_triggers_build
+else
+  fail frontier_pin_change_triggers_build "a Frontier pin file was missed"
+fi
 printf '%s\0' 'README.md' 'docs/guide.md' 'docbuild/lakefile.toml' 'src/comparator.json' > "$paths"
 if python3 "$classifier" < "$paths" > "$matches"; then
   fail classifier_prose_and_nested_config "non-build paths classified as build-relevant"
