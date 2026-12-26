@@ -477,6 +477,27 @@ run_line "refs/heads/topic $base refs/heads/topic $base"
 assert_status 1 skip_worktree_source_rejected
 assert_index_flag S skip_worktree_flag_preserved
 
+# In bash 3.2 (macOS /bin/bash) the range [a-z] matches H, the flag of an ordinary tracked file,
+# in UTF-8 language locales.
+collating_locale=en_US.UTF-8
+if [ "$(LC_ALL="$collating_locale" bash -c 'case H in [a-z]) echo yes ;; esac' 2>/dev/null)" = yes ]; then
+  pass collating_locale_range_contains_uppercase
+else
+  echo "SKIP [pre-push:collating_locale_range_contains_uppercase] bash $BASH_VERSION does not use the collation order of $collating_locale for ranges"
+fi
+make_repo collating_locale_index_flags
+run_line "refs/heads/topic $base refs/heads/topic $base" LC_ALL="$collating_locale"
+assert_status 0 collating_locale_ordinary_entries_accepted
+for flag in assume-unchanged skip-worktree; do
+  git -C "$repo" update-index "--$flag" TDA/Main.lean
+  run_line "refs/heads/topic $base refs/heads/topic $base" LC_ALL="$collating_locale"
+  case "$hook_status:$hook_output" in
+    1:*"tracked index entry has assume-unchanged or skip-worktree set"*) pass "collating_locale_${flag}_rejected" ;;
+    *) fail "collating_locale_${flag}_rejected" "expected exit 1 naming the index flag, got $hook_status: $hook_output" ;;
+  esac
+  git -C "$repo" update-index "--no-$flag" TDA/Main.lean
+done
+
 make_repo untracked_source
 printf 'def untracked : True := by trivial\n' > "$repo/Untracked.lean"
 run_line "refs/heads/topic $base refs/heads/topic $base"
