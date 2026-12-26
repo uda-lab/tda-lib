@@ -222,8 +222,9 @@ theorem fan_two_cancel (j : Fin (fanPlan.weight e02)) :
     (coordinateBoundaryToCycles (mesh fanPlan).toPre F 1 (liftFaces fanPlan sel2)).val
       (segment fanPlan e02 j) = 0 := by
   rw [lifted_segment]
-  refine (FiniteComplex.sum_face (M := F) (d := 2) fan fun s => if ({0, 2} : Finset (Fin 7)) ⊆ s then
-    (if s = {0, 1, 2} ∨ s = {0, 2, 3} then 1 else 0) else 0).trans ?_
+  refine (FiniteComplex.sum_face (M := F) (d := 2) fan fun s =>
+    if ({0, 2} : Finset (Fin 7)) ⊆ s then
+      (if s = {0, 1, 2} ∨ s = {0, 2, 3} then 1 else 0) else 0).trans ?_
   decide
 
 /-- Lifting all three old triangles leaves coefficient `1` on both segments of `{0, 2}`. -/

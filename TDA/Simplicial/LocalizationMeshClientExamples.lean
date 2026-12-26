@@ -102,9 +102,10 @@ private theorem boundary_both :
         if u ∈ quadEdges then 1 else 0 := by decide
   exact h e.1 e.2.1 e.2.2
 
-private theorem quad_mem : quad ∈ coordinateBoundaries strip.toPre F 1 := by
-  rw [← boundary_both]
-  exact LinearMap.mem_range_self _ _
+private theorem quad_mem : quad ∈ coordinateBoundaries strip.toPre F 1 :=
+  (mem_coordinateBoundaries_iff strip.toPre F 1 quad).mpr
+    ⟨fun _ => 1, (coordinateBoundaryToCycles_coe strip.toPre F 1 _).symm.trans
+      (congrArg Subtype.val boundary_both)⟩
 
 private theorem hollow_sub_pentagon : hollow - pentagon = quad := by
   apply Subtype.ext
@@ -131,15 +132,12 @@ private theorem pentagon_filling :
         (pentagon.val + (boundaryMatrix strip.toPre F 1).mulVec x) ≤ 3 :=
   (attainable_iff_filling strip _ pentagon 3).mp pentagon_three
 
-/-- A filling within a budget gives a homologous cycle within that budget. -/
+/-- A filling within a budget gives attainability back. -/
 private theorem pentagon_recover {k : ℕ} (x : Face strip.toPre 2 → F)
     (hx : cost strip (fun e => wt e.1)
       (pentagon.val + (boundaryMatrix strip.toPre F 1).mulVec x) ≤ k) :
-    ∃ y : Cycle1 strip, (coordinateBoundaries strip.toPre F 1).mkQ y =
-      (coordinateBoundaries strip.toPre F 1).mkQ pentagon ∧
-        cost strip (fun e => wt e.1) y.val ≤ k :=
-  (attainable_iff_quotient strip _ pentagon k).mp
-    ((attainable_iff_filling strip _ pentagon k).mpr ⟨x, hx⟩)
+    attainable strip (fun e => wt e.1) pentagon k :=
+  (attainable_iff_filling strip _ pentagon k).mpr ⟨x, hx⟩
 
 /-- The pentagon's own support is a budget, and so is every larger number. -/
 private theorem pentagon_ten : attainable strip (fun e => wt e.1) pentagon 10 :=
@@ -154,9 +152,10 @@ private theorem quad_zero : attainable strip (fun e => wt e.1) quad 0 :=
 meet the budget `0`. -/
 private theorem pentagon_not_zero : ¬ attainable strip (fun e => wt e.1) pentagon 0 := by
   rw [attainable_zero_iff_mem_boundaries strip _ fun e => wt_pos e.1]
-  rintro ⟨x, hx⟩
-  have h := congrFun (congrArg Subtype.val hx) ⟨{2, 4}, by decide, by decide⟩
-  rw [boundary_apply_binary strip.toPre 1 x] at h
+  intro hm
+  obtain ⟨x, hx⟩ := (mem_coordinateBoundaries_iff strip.toPre F 1 pentagon).mp hm
+  have h := congrFun hx ⟨{2, 4}, by decide, by decide⟩
+  rw [← coordinateBoundaryToCycles_coe, boundary_apply_binary strip.toPre 1 x] at h
   have hfree : ∀ s ∈ strip.faces, s.card = 3 → ¬ ({2, 4} : Finset (Fin 5)) ⊆ s := by decide
   rw [Finset.sum_eq_zero fun σ _ => ite_eq_right (hfree σ.1 σ.2.1 σ.2.2)] at h
   exact absurd h (by decide)
@@ -356,10 +355,13 @@ base. -/
 private theorem old_ends_mem {a b : Fin 5} (hab : a ≠ b)
     (h : ({oldVertex plan a, oldVertex plan b} : Finset (Fin (vertices plan))) ∈
       (mesh plan).faces) :
-    {a, b} ∈ plan.base.faces ∧ {a} ∈ plan.base.faces := by
+    {a, b} ∈ plan.base.faces ∧ {a} ∈ plan.base.faces ∧ {b} ∈ plan.base.faces := by
   obtain ⟨e, he, -⟩ := (pair_oldVertex_mem_iff plan hab).mp h
-  refine ⟨he ▸ e.2.1, (singleton_oldVertex_mem_iff plan a).mp ?_⟩
-  exact (mesh plan).downClosed h (Finset.singleton_nonempty _) (by simp)
+  exact ⟨he ▸ e.2.1,
+    (singleton_oldVertex_mem_iff plan a).mp
+      ((mesh plan).downClosed h (Finset.singleton_nonempty _) (by simp)),
+    (singleton_oldVertex_mem_iff plan b).mp
+      ((mesh plan).downClosed h (Finset.singleton_nonempty _) (by simp))⟩
 
 /-! ### The lift on the segment -/
 
@@ -381,13 +383,18 @@ private theorem lift_values :
   rw [lift_middle, lift_middle]
   exact ⟨by decide, by decide⟩
 
-/-- The mesh edge found through `mem_mesh` is the one on which the lift is evaluated. -/
-private theorem lift_at_labels (x : EdgeOf (mesh plan))
-    (hx : x.1 = {pathVertex plan shared middle.castSucc, pathVertex plan shared middle.succ}) :
-    (liftCycle plan baseEar).val x = 1 := by
-  obtain rfl : segment plan shared middle = x :=
-    Subtype.ext ((segment_val shared middle).trans hx.symm)
-  exact lift_values.1
+/-- The mesh edge found through `mem_mesh`. -/
+private def middleEdge : EdgeOf (mesh plan) :=
+  ⟨_, middle_mem, Finset.card_pair fun h => by
+    have h' := congrArg Fin.val h
+    rw [middle_labels.1, middle_labels.2] at h'
+    exact absurd h' (by decide)⟩
+
+/-- It is the segment on which the lift is evaluated. -/
+private theorem lift_middleEdge : (liftCycle plan baseEar).val middleEdge = 1 := by
+  obtain h : segment plan shared middle = middleEdge :=
+    Subtype.ext (segment_val shared middle)
+  exact h ▸ lift_values.1
 
 /-- The unit support of the lifted pentagon is its weighted support. -/
 private theorem lift_cost_pentagon :
