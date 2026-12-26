@@ -140,6 +140,8 @@ cross-version compatibility promise.
   `isPersistencePair_iff_columnPivot_of_isColumnReduction` gives reduction independence
   at a fixed compatible order, and `isPersistencePair_iff_columnPivot` reads the library
   reduction. `degreewiseFaceIndex_eq_iff` compares positions across degrees.
+  `enum_degreewiseFaceIndex` identifies the enumerated face at a degreewise face's zero-based
+  position.
   `IsPersistencePair.birth_unique`, `IsPersistencePair.death_unique` and
   `IsPersistencePair.birth_ne_death` give uniqueness and disjoint roles, while
   `IsPersistencePair.index_lt` and `IsPersistencePair.value_le` order the positions and

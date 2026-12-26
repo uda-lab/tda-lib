@@ -1,5 +1,6 @@
 import TDA.Persistence.Reduction.PersistencePairs
 import TDA.Persistence.Reduction.PresentationBarcodeCorrectness
+import TDA.Persistence.Reduction.SimplicialAdapter
 import TDA.Persistence.Reduction.SimplicialReductionBasis
 import TDA.Persistence.SublevelDiagramOrderFreeTransport
 
@@ -63,10 +64,10 @@ private noncomputable def clientAlivePairIndex
       (clientOrder.sublevelCount (3 / 2 : ℝ)) := by
   have hb' : clientFilter.value
       (clientOrder.enum (degreewiseFaceIndex clientOrder 0 b)) = 1 := by
-    simpa only [degreewiseFaceIndex, Function.comp_apply, Equiv.apply_symm_apply] using hb
+    simpa only [enum_degreewiseFaceIndex] using hb
   have hd' : clientFilter.value
       (clientOrder.enum (degreewiseFaceIndex clientOrder 1 d)) = 2 := by
-    simpa only [degreewiseFaceIndex, Function.comp_apply, Equiv.apply_symm_apply] using hd
+    simpa only [enum_degreewiseFaceIndex] using hd
   have hbLe : clientFilter.value
       (clientOrder.enum (degreewiseFaceIndex clientOrder 0 b)) ≤ (3 / 2 : ℝ) := by
     rw [hb']
@@ -140,6 +141,9 @@ private def clientGeneratorGrade : Fin 2 → ℚ :=
 private def clientRelationGrade : Fin 2 → ℚ :=
   fun i => if i.val = 0 then 0 else 3
 
+private def clientInvalidRelationGrade : Fin 2 → ℚ :=
+  fun i => if i.val = 0 then -1 else 3
+
 private def clientPresentation : MatrixPresentation (ZMod 2) ℚ 2 2 where
   generatorGrade := clientGeneratorGrade
   relationGrade := clientRelationGrade
@@ -170,5 +174,6 @@ private theorem clientBarcode_matchesRegradedOrdinary :
     clientPresentation.support
 
 #eval barcodeOutput clientCoefficients clientGeneratorGrade clientRelationGrade
+#eval barcodeOutput clientCoefficients clientGeneratorGrade clientInvalidRelationGrade
 
 end TDA.Persistence.ReductionClientExamples
