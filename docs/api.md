@@ -3446,6 +3446,19 @@ unreduced rational decoding, missing and ragged rows, support failure after pars
 raw presentation, zero generators with one empty row, and repeated generator grades. This is an
 independent construction and makes no paper-equivalence claim.
 
+`Wire/Format.lean` exposes `ratCodeValue`, `pointCodeValue` and `parsePresentation`.
+`parsePresentation_isSome_iff` gives the exact row-count, row-width and positive-denominator
+conditions. `parsePresentation_counts`, `parsePresentation_generatorGrade_eq`,
+`parsePresentation_relationGrade_eq`, `parsePresentation_coefficient_eq` and `parse_counts`
+state the raw list counts and the grade and coefficient access equations for successful parses.
+The separate `tda-frontier` package adds
+`TDAFrontier.Persistence.InterleavingComplexity.Encoding`, which defines `encRatCode`,
+`encPointCode`, `encPresCode` and `encPair`; `wireShapeOK` reuses `parse`, while
+`wireBits` equals the six-block checker length after parsing and validation. `wireLayout` splits
+raw certificate bits at that length, with polynomial-time certificates for both wire shape and
+layout. The square bound relates this exact prefix length to the encoded input size for every
+successfully parsed and validated pair.
+
 ### Finite presentations of categorical colimits
 
 `GradedFree.FinitelyPresented` remains the existence of a finite graded-free

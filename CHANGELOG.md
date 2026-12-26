@@ -412,6 +412,14 @@ cross-version compatibility promise.
   and repeated grades.
   This is an independent construction with no paper-equivalence claim.
 
+- The rational presentation wire parser exposes its rational and point decoders, exact
+  shape-and-denominator success condition, raw counts and grade/coefficient access equations.
+  Parser facts are `parsePresentation_isSome_iff`, `parsePresentation_counts`,
+  `parsePresentation_generatorGrade_eq`, `parsePresentation_relationGrade_eq`,
+  `parsePresentation_coefficient_eq`, and `parse_counts`. The separate Frontier package adds
+  matching pair-code encodings, the six-block certificate length and polynomial-time wire-shape
+  and layout certificates.
+
 - Unit-edge subdivision with independent collars: `TDA.Simplicial.Localization.mesh` subdivides a
   `Plan` (a complex of dimension at most two with positive edge weights and a positive collar
   depth) by replacing each edge with a path of unit segments and each triangle with its own
