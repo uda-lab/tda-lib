@@ -265,9 +265,9 @@ cross-version compatibility promise.
 
 - `TDA.Persistence.InterleavingComplexity.Mask` and `InverseOK` encode two-sided zero-pattern
   inverse problems over `F = ZMod 2`. `dim`, executable `corner`, and `corner_iff` embed partial
-  binary dot-product tests and characterize feasibility. `CornerExamples` checks zero-size,
-  required and free cells, a feasible 2×2 partial product, repeated entries, and a two-sided
-  slack regression.
+  binary dot-product tests and characterize feasibility; `dim_pos` gives positivity of every
+  encoded mask dimension. `CornerExamples` checks zero-size, required and free cells, a feasible
+  2×2 partial product, repeated entries, and a two-sided slack regression.
 
 - Isolated births for directed zero constraints: `TDA.Persistence.InterleavingComplexity.Slots`
   defines `width`, `Family`, `left`, `right` and `realBirth`, which turn a `Mask n` into two

@@ -22,6 +22,11 @@ def InverseOK {n : ℕ} (M : Mask n) : Prop :=
 /-- The square size for the two-sided zero-pattern encoding of a `OneTest`. -/
 def dim (a d b : ℕ) : ℕ := (a + b) + 1 + d + (a + b) * (a + b)
 
+/-- The encoded mask dimension is positive for every triple of natural test dimensions. -/
+@[simp] theorem dim_pos (a d b : ℕ) : 0 < dim a d b := by
+  unfold dim
+  omega
+
 private abbrev CoreSize (a d b : ℕ) := 1 + d + (a + b) * (a + b)
 private abbrev CoreCoord (a d b : ℕ) :=
   Fin 1 ⊕ (Fin d ⊕ (Fin (a + b) × Fin (a + b)))
