@@ -20,6 +20,76 @@ structure RationalDiagram where
 def RationalDiagram.offDiagonalBars (D : RationalDiagram) : List (ℚ × ℚ) :=
   D.finiteBars.filter fun p => p.1 ≠ p.2
 
+private theorem map_filter_factor {α β : Type*} (xs : List α) (f : α → β)
+    (p : β → Bool) :
+    (xs.filter fun x => p (f x)).map f = (xs.map f).filter p := by
+  induction xs with
+  | nil => rfl
+  | cons x xs ih =>
+      cases h : p (f x) <;> simp [h, ih]
+
+private def RationalDiagram.offDiagonalBarPositions (D : RationalDiagram) :
+    List (Fin D.finiteBars.length) :=
+  (List.finRange D.finiteBars.length).filter fun i =>
+    decide ((D.finiteBars.get i).1 ≠ (D.finiteBars.get i).2)
+
+private theorem RationalDiagram.offDiagonalBarPositions_map_get (D : RationalDiagram) :
+    D.offDiagonalBarPositions.map D.finiteBars.get = D.offDiagonalBars := by
+  have hbase : (List.finRange D.finiteBars.length).map D.finiteBars.get = D.finiteBars := by
+    rw [← List.ofFn_eq_map]
+    simp
+  calc
+    D.offDiagonalBarPositions.map D.finiteBars.get =
+        ((List.finRange D.finiteBars.length).map D.finiteBars.get).filter
+          (fun p => decide (p.1 ≠ p.2)) := by
+      exact map_filter_factor (List.finRange D.finiteBars.length) D.finiteBars.get
+        (fun p => decide (p.1 ≠ p.2))
+    _ = D.offDiagonalBars := by
+      rw [hbase, RationalDiagram.offDiagonalBars]
+
+private theorem RationalDiagram.offDiagonalBarPositions_length (D : RationalDiagram) :
+    D.offDiagonalBarPositions.length = D.offDiagonalBars.length := by
+  have h := congrArg List.length (D.offDiagonalBarPositions_map_get)
+  simpa using h
+
+/-- The position in the input `finiteBars` list of an off-diagonal occurrence. -/
+def RationalDiagram.offDiagonalBarPosition (D : RationalDiagram)
+    (i : Fin D.offDiagonalBars.length) : Fin D.finiteBars.length :=
+  D.offDiagonalBarPositions.get
+    ⟨i.val, by rw [D.offDiagonalBarPositions_length]; exact i.isLt⟩
+
+/-- The accessor preserves the bar at each filtered occurrence position. -/
+theorem RationalDiagram.offDiagonalBarPosition_get (D : RationalDiagram)
+    (i : Fin D.offDiagonalBars.length) :
+    D.finiteBars.get (D.offDiagonalBarPosition i) = D.offDiagonalBars.get i := by
+  have hiPositions : i.val < D.offDiagonalBarPositions.length := by
+    rw [D.offDiagonalBarPositions_length]
+    exact i.isLt
+  have h := congrArg (fun xs : List (ℚ × ℚ) => xs[i.val]?)
+    D.offDiagonalBarPositions_map_get
+  simpa [RationalDiagram.offDiagonalBarPosition, hiPositions, i.isLt] using h
+
+/-- Distinct off-diagonal occurrence positions remain distinct in the input list. -/
+theorem RationalDiagram.offDiagonalBarPosition_injective (D : RationalDiagram) :
+    Function.Injective D.offDiagonalBarPosition := by
+  intro i j hij
+  let iPos : Fin D.offDiagonalBarPositions.length :=
+    ⟨i.val, by rw [D.offDiagonalBarPositions_length]; exact i.isLt⟩
+  let jPos : Fin D.offDiagonalBarPositions.length :=
+    ⟨j.val, by rw [D.offDiagonalBarPositions_length]; exact j.isLt⟩
+  have hpositions :
+      D.offDiagonalBarPositions.get iPos = D.offDiagonalBarPositions.get jPos := by
+    simpa [RationalDiagram.offDiagonalBarPosition] using hij
+  have hnodup : D.offDiagonalBarPositions.Nodup := by
+    unfold RationalDiagram.offDiagonalBarPositions
+    exact (List.nodup_finRange _).filter _
+  have hval : i.val = j.val := by
+    have hposVal := congrArg
+      (fun k : Fin D.offDiagonalBarPositions.length => k.val)
+      (hnodup.get_inj_iff.mp hpositions)
+    simpa [iPos, jPos] using hposVal
+  exact Fin.ext hval
+
 /-- Rational finite bars have their usual real coordinates and essential deaths. -/
 noncomputable def RationalDiagram.toRealDiagram (D : RationalDiagram) : Diagram ℝ where
   points :=

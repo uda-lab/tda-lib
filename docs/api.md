@@ -6423,6 +6423,10 @@ lengths; `rationalFiniteAt_eq_offDiagonalBars_get` and
 `rationalEssentialAt_eq_essentialBirths_get` identify each rescaled witness coordinate with the
 original rational occurrence at the transported list index.
 
+`RationalDiagram.offDiagonalBarPosition` maps an off-diagonal occurrence index back to its
+position in the input `finiteBars` list. `offDiagonalBarPosition_get` identifies the bar at that
+position, and `offDiagonalBarPosition_injective` keeps repeated occurrences at distinct positions.
+
 `TDA.Persistence.ThresholdMatching` defines a finite `CostTable` on occurrence positions.
 `CostTable.edgeAt` connects pairs at their pair cost, connects each occurrence only to its
 own deletion dummy at its deletion cost, and connects every dummy pair. The perfect-matching

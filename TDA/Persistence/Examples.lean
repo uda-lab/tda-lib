@@ -370,6 +370,7 @@ import TDA.Persistence.ThresholdBottleneck.Examples.Ties
 import TDA.Persistence.ThresholdBottleneck.Examples.RepeatedZero
 import TDA.Persistence.ThresholdBottleneck.Examples.Deletions
 import TDA.Persistence.ThresholdBottleneck.Examples.EssentialMismatch
+import TDA.Persistence.ThresholdMatchingClientExamples
 import TDA.Persistence.RationalHeightExamples
 import TDA.Persistence.RationalHeightIntersectionExamples
 import TDA.Persistence.RationalSliceHeightExamples

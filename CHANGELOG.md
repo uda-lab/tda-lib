@@ -590,6 +590,12 @@ cross-version compatibility promise.
   from a fresh presentation, recover its validated pair and interleaving, and evaluate the
   Morse matching checker on valid and invalid fresh data.
 
+- `RationalDiagram.offDiagonalBarPosition` maps each filtered off-diagonal occurrence back to
+  its position in the input `finiteBars` list. `offDiagonalBarPosition_get` preserves the bar
+  value, and `offDiagonalBarPosition_injective` keeps repeated occurrences at distinct input
+  positions. `TDA.Persistence.ThresholdMatchingClientExamples` exercises this bridge with the
+  checked threshold-bottleneck witness.
+
 - Serialize rooted graph targets as natural-number face lists and pair-count thresholds in
   `TDA.Persistence.Morse.Optimal.Wire`. `decodeFaces` checks sortedness, face sizes and finite-input
   validity; `morseYes` is the exact finite-input matching checker predicate. `toWire_iff` equates
