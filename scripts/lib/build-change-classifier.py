@@ -35,10 +35,22 @@ def is_build_relevant(path: bytes) -> bool:
     return path.startswith(b"scripts/") or path.startswith(b".github/workflows/")
 
 
+def is_frontier_relevant(path: bytes) -> bool:
+    if path.endswith(b".lean"):
+        return True
+    return path in (
+        b"lean-toolchain", b"lakefile.toml", b"lakefile.lean", b"lake-manifest.json",
+        b"frontier/lean-toolchain", b"frontier/lakefile.toml", b"frontier/lake-manifest.json",
+        b"scripts/lean.sh", b"scripts/lib/build-lock.sh", b"scripts/lib/build-resources.py",
+        b"scripts/lib/lake-artifact-cache.sh", b"scripts/lib/resources.sh",
+        b"scripts/lib/build-change-classifier.py", b".github/workflows/ci.yml",
+    )
+
+
 def main() -> int:
     mode = sys.argv[1:]
-    if mode not in ([], ["--untracked"]):
-        print("usage: build-change-classifier.py [--untracked]", file=sys.stderr)
+    if mode not in ([], ["--untracked"], ["--frontier"]):
+        print("usage: build-change-classifier.py [--untracked|--frontier]", file=sys.stderr)
         return 2
     raw = sys.stdin.buffer.read()
     if raw and not raw.endswith(b"\0"):
@@ -55,7 +67,8 @@ def main() -> int:
             if not path.startswith(IGNORED_GENERATED_PREFIXES)
         ]
 
-    matches = [path for path in paths if is_build_relevant(path)]
+    relevant = is_frontier_relevant if mode == ["--frontier"] else is_build_relevant
+    matches = [path for path in paths if relevant(path)]
     for path in matches:
         print("  " + repr(path))
     return 0 if matches else 1

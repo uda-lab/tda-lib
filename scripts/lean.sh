@@ -13,9 +13,7 @@ if [ "$tool" = lake ]; then
     [ "$project" != / ] || { echo 'ERROR: no Lake project in cwd ancestry' >&2; exit 64; }
     project=${project%/*}; project=${project:-/}
   done
-  case "$project" in "$ROOT"|"$ROOT/docbuild"|"$ROOT/frontier") ;;
-    *) echo 'ERROR: run the Lean wrapper from its own checkout, docbuild, or frontier.' >&2; exit 64 ;;
-  esac
+  python3 "$ROOT/scripts/lib/build-resources.py" --check-project "$ROOT" "$project"
 fi
 for arg in "$@"; do
   if [ "$tool" = lake ]; then

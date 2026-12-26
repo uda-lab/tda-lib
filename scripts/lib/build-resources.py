@@ -44,6 +44,22 @@ def artifact_cache_dir(root):
     return path
 
 
+def nested_projects(root):
+    for name in ('docbuild', 'frontier'):
+        project = root / name
+        if (project / 'lakefile.lean').is_file():
+            raise ValueError(f'{project}: nested Lake projects require lakefile.toml')
+        if (project / 'lakefile.toml').is_file():
+            yield project
+
+
+def check_project(root, project):
+    root = Path(root).resolve()
+    projects = set(nested_projects(root))
+    if Path(project).resolve() not in projects | {root}:
+        raise ValueError(f'{project}: run the Lake wrapper from its own checkout, docbuild, or frontier')
+
+
 def resources(root):
     paths, seen, scanned = set(), set(), set()
     cache = artifact_cache_dir(root)
@@ -71,7 +87,12 @@ def resources(root):
         # Lock both the checkout and its outputs: either can be a shared symlink.
         paths.add(package)
         manifest = package / 'lake-manifest.json'
-        data = json.loads(manifest.read_text()) if manifest.exists() else {}
+        try:
+            data = json.loads(manifest.read_text()) if manifest.exists() else {}
+            if not isinstance(data, dict) or not isinstance(data.get('packages', []), list):
+                raise ValueError('expected an object with a package list')
+        except (OSError, ValueError) as error:
+            raise ValueError(f'{manifest}: {error}') from error
         lake = package / data.get('lakeDir', '.lake')
         paths.update((lake.resolve(), (lake / 'build').resolve()))
         build_links(lake / 'build')
@@ -90,9 +111,8 @@ def resources(root):
                     visit(dependency)
 
     visit(Path(root))
-    for subproject in ('docbuild', 'frontier'):
-        if (Path(root) / subproject / 'lakefile.toml').exists():
-            visit(Path(root) / subproject)
+    for project in nested_projects(Path(root)):
+        visit(project)
     return sorted(str(path) for path in paths)
 
 
@@ -146,7 +166,9 @@ def check_outputs(root, tool, args):
 
 if __name__ == '__main__':
     try:
-        if sys.argv[1] == '--check-outputs':
+        if sys.argv[1] == '--check-project':
+            check_project(sys.argv[2], sys.argv[3])
+        elif sys.argv[1] == '--check-outputs':
             check_outputs(sys.argv[2], sys.argv[3], sys.argv[4:])
         elif sys.argv[1] == '--inherited':
             for pair in os.environ.get('LEAN_RESOURCE_LOCK_FDS', '').split():

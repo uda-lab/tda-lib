@@ -110,7 +110,7 @@ cross-version compatibility promise.
 - Changed the generated reassociation lemmas
   `TDA.Sheaf.stalkPullbackSheafIso_hom_naturality_assoc` and
   `TDA.Sheaf.stalkExternalTensorIso_naturality_assoc` to state compositions with
-  right-associated parentheses.
+  right-associated parentheses, from `(a ≫ b) ≫ h = (c ≫ d) ≫ h` to `a ≫ b ≫ h = c ≫ d ≫ h`.
 - Changed these public definitions to `noncomputable`:
 
   - `TDA.Persistence.RectangleMeasure.boxRectangleCell`

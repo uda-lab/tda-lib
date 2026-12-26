@@ -1,7 +1,6 @@
 name = "tda-frontier"
 reservoir = false
 defaultTargets = ["TDAFrontier"]
-packagesDir = "../.lake/packages"
 allowNonModules = true
 
 [[require]]

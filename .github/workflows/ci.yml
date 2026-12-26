@@ -253,11 +253,50 @@ jobs:
         if: steps.changes.outputs.build != 'true'
         run: echo "No Lean sources, build config, scripts or workflows changed; textual guards passed."
 
+  frontier-changes:
+    runs-on: ubuntu-latest
+    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
+    outputs:
+      build: ${{ steps.changes.outputs.build }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Detect Frontier build changes
+        id: changes
+        shell: bash
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT" = pull_request ]; then
+            base="origin/$BASE_REF"
+            range="$base...HEAD"
+          elif [ "$EVENT" = push ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            range="$BEFORE..HEAD"
+          else
+            echo "build=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          paths="$(mktemp)"
+          trap 'rm -f "$paths"' EXIT
+          git diff --no-renames --name-only -z "$range" > "$paths"
+          status=0
+          python3 scripts/lib/build-change-classifier.py --frontier < "$paths" || status=$?
+          case "$status" in
+            0) echo "build=true" >> "$GITHUB_OUTPUT" ;;
+            1) echo "build=false" >> "$GITHUB_OUTPUT" ;;
+            *) exit "$status" ;;
+          esac
+
   frontier:
     name: frontier
+    needs: frontier-changes
+    if: ${{ needs.frontier-changes.outputs.build == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
     env:
       LEAN_NUM_THREADS: '2'
     defaults:
@@ -274,6 +313,12 @@ jobs:
           use-mathlib-cache: false
           use-github-cache: false
       - name: Fetch pinned mathlib cache
-        run: ../scripts/lean.sh lake exe cache get
+        run: |
+          set -eu
+          ../scripts/lean.sh lake exe cache get
+          if [ ! -s .lake/packages/mathlib/.lake/build/lib/lean/Mathlib.olean ]; then
+            echo "ERROR: mathlib cache did not provide Mathlib.olean" >&2
+            exit 1
+          fi
       - name: Build TDA Frontier
         run: ../scripts/lean.sh lake build
