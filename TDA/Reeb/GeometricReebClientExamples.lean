@@ -80,10 +80,9 @@ theorem presented_height_distance_le_edist {X : Type u} [TopologicalSpace X]
     RGraph.geometricInterleavingDistance Hf.graph Hg.graph =
         RGraph.constructibleHeightDistance
           ((RGraph.isConstructibleHeight_iff_nonempty f).2 ⟨Hf⟩)
-          ((RGraph.isConstructibleHeight_iff_nonempty g).2 ⟨Hg⟩) := by
-      simpa only [RGraph.constructibleHeightDistance] using
-        (RGraph.geometricInterleavingDistance_congr Hf.reebGraphOfHeightIso
-          Hg.reebGraphOfHeightIso).symm
+          ((RGraph.isConstructibleHeight_iff_nonempty g).2 ⟨Hg⟩) :=
+      RGraph.HeightPresentation.geometricInterleavingDistance_eq_constructibleHeightDistance
+        Hf Hg
     _ ≤ edist (UniformFun.ofFun ⇑f) (UniformFun.ofFun ⇑g) :=
       RGraph.constructibleHeightDistance_le_edist _ _
 
@@ -110,10 +109,9 @@ theorem presented_distance_transport {X : Type u} {Y : Type v} {X' : Type u₁} 
     RGraph.geometricInterleavingDistance Hf.graph Hg.graph =
         RGraph.constructibleHeightDistance
           ((RGraph.isConstructibleHeight_iff_nonempty f).2 ⟨Hf⟩)
-          ((RGraph.isConstructibleHeight_iff_nonempty g).2 ⟨Hg⟩) := by
-      simpa only [RGraph.constructibleHeightDistance] using
-        (RGraph.geometricInterleavingDistance_congr Hf.reebGraphOfHeightIso
-          Hg.reebGraphOfHeightIso).symm
+          ((RGraph.isConstructibleHeight_iff_nonempty g).2 ⟨Hg⟩) :=
+      RGraph.HeightPresentation.geometricInterleavingDistance_eq_constructibleHeightDistance
+        Hf Hg
     _ = RGraph.constructibleHeightDistance
           ((RGraph.isConstructibleHeight_iff_nonempty f').2 ⟨Hf'⟩)
           ((RGraph.isConstructibleHeight_iff_nonempty g').2 ⟨Hg'⟩) :=
@@ -123,9 +121,8 @@ theorem presented_distance_transport {X : Type u} {Y : Type v} {X' : Type u₁} 
         ((RGraph.isConstructibleHeight_iff_nonempty f').2 ⟨Hf'⟩)
         ((RGraph.isConstructibleHeight_iff_nonempty g').2 ⟨Hg'⟩) e hef e' heg
     _ = RGraph.geometricInterleavingDistance Hf'.graph Hg'.graph := by
-      simpa only [RGraph.constructibleHeightDistance] using
-        RGraph.geometricInterleavingDistance_congr Hf'.reebGraphOfHeightIso
-          Hg'.reebGraphOfHeightIso
+      exact (RGraph.HeightPresentation.geometricInterleavingDistance_eq_constructibleHeightDistance
+        Hf' Hg').symm
 
 theorem graphPL_lifted_presentation_bound {V : Type 1} [Finite V]
     (G : SimpleGraph V) (h g : V → ℝ) :

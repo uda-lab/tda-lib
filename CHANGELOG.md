@@ -10,7 +10,9 @@ cross-version compatibility promise.
 
 - Supplied constructible-height presentations now expose their graph comparison through
   `RGraph.HeightPresentation.reebGraphOfHeightIso`, identifying that presentation graph with
-  the graph selected by `RGraph.reebGraphOfHeight`.
+  the graph selected by `RGraph.reebGraphOfHeight`. The companion
+  `RGraph.HeightPresentation.geometricInterleavingDistance_eq_constructibleHeightDistance`
+  equates the distance of supplied presentation graphs with the constructible-height distance.
 
 - One-hot finite-grid Reeb certificates in `TDA.Reeb.Complexity.Verifier`: `proofBits` gives the
   exact two-table length, `checkReeb` checks activity, connectedness, naturality and both round

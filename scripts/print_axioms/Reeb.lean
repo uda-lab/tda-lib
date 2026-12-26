@@ -4272,6 +4272,7 @@ import TDA
 #print axioms TDA.Reeb.RGraph.constructibleHeightDistance_eq_constructibleInterleavingDistance
 #print axioms TDA.Reeb.RGraph.constructibleHeightDistance_eq_interleavingDistance
 #print axioms TDA.Reeb.RGraph.constructibleHeightDistance_le_edist
+#print axioms TDA.Reeb.RGraph.HeightPresentation.geometricInterleavingDistance_eq_constructibleHeightDistance
 #print axioms TDA.Reeb.Examples.ConstructibleHeight.parallelHeight
 #print axioms TDA.Reeb.Examples.ConstructibleHeight.singleHeight
 #print axioms TDA.Reeb.Examples.ConstructibleHeight.parallelHeightUp
