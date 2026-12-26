@@ -220,6 +220,27 @@ example :
 
 example := graphPL_lifted_presentation_bound clientGraph clientGraphHeight clientGraphHeight'
 
+private def clientGraphPresentation : RGraph.HeightPresentation
+    (TDA.Reeb.GraphPL.plHeight clientGraph clientGraphHeight) :=
+  (TDA.Mapper.GraphPL.isConstructibleHeight_plHeight clientGraph clientGraphHeight).presentation
+
+private def clientGraphReeb : RGraph.RGraphCat := clientGraphPresentation.graph
+
+private def clientGraphIdentityWitness :
+    FunctionalDistortionWitness (overBaseMap clientGraphReeb.obj)
+      (overBaseMap clientGraphReeb.obj) 0 :=
+  FunctionalDistortionWitness.ofHeightPreservingHomeomorph
+    (Homeomorph.refl clientGraphReeb.obj.left) (fun _ => rfl)
+
+example :
+    RGraph.geometricInterleavingDistance clientGraphReeb clientGraphReeb ≤ (0 : ℝ≥0∞) :=
+  supplied_witness_bounds_geometric_distance clientGraphIdentityWitness
+
+example :
+    RGraph.dFD clientGraphReeb clientGraphReeb ≤
+      (3 : ℝ≥0∞) * RGraph.geometricInterleavingDistance clientGraphReeb clientGraphReeb :=
+  reverse_factor_three clientGraphReeb clientGraphReeb
+
 example :
     let hf := TDA.Mapper.GraphPL.isConstructibleHeight_plHeight clientGraph clientGraphHeight
     RGraph.reebGraphOfHeight hf ≅ RGraph.reebGraphOfHeight hf.ulift := by
