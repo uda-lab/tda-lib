@@ -10997,6 +10997,17 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.InterleavingComplexity.atRadius_iff
 #print axioms TDA.Persistence.InterleavingComplexity.gap
 #print axioms TDA.Persistence.InterleavingComplexity.estimate_lt_three_iff
+#print axioms TDA.Persistence.InterleavingComplexity.maskOf_none_iff
+#print axioms TDA.Persistence.InterleavingComplexity.maskOf_of_syntax
+#print axioms TDA.Persistence.InterleavingComplexity.maskOf_success_pos
+#print axioms TDA.Persistence.InterleavingComplexity.maskOf_success_inverse_iff
+#print axioms TDA.Persistence.InterleavingComplexity.parse_encodePresentation
+#print axioms TDA.Persistence.InterleavingComplexity.parse_emitMask
+#print axioms TDA.Persistence.InterleavingComplexity.validate_emitMask
+#print axioms TDA.Persistence.InterleavingComplexity.wireSize_emitMask_bound
+#print axioms TDA.Persistence.InterleavingComplexity.wireSize_emit_none_le
+#print axioms TDA.Persistence.InterleavingComplexity.emit_iff
+#print axioms TDA.Persistence.InterleavingComplexity.wireSize_emit_bound
 
 #print axioms TDA.Persistence.Reduction.faceDegreeComponent
 #print axioms TDA.Persistence.Reduction.degreeRestrictedReduction

@@ -3339,6 +3339,32 @@ and `3`, their distances `1` and `3`, and the `c = 3, y = 3` interval endpoint f
 For `n = 0`, it checks `AtRadius M 0` and `dist M = 0`. This is an independent construction
 and makes no paper-equivalence claim.
 
+### Concrete presentation wire codes and SAT emission
+
+Import `TDA.Persistence.InterleavingComplexity.Wire`. `RatCode`, `PointCode`, `PresCode`
+and `PairCode` specify signed rational coordinates, grade pairs, presentation lists and pairs
+of presentations. `parse` rejects zero denominators and ragged relation rows, and returns raw
+input for the existing graded-support validator. `SyntaxOK` requires each CNF clause to have
+three occurrences with distinct variable names; `GoodSat` adds a satisfying Boolean assignment.
+`denseNames` preserves first-occurrence order while removing repeated names, and `maskOf`
+returns no value exactly when syntax is invalid.
+
+`emit` uses the merged corner and tests construction for valid syntax and a fixed rejected code
+otherwise. `emit_iff` identifies positive emitted instances with `GoodSat`;
+`maskOf_none_iff`, `maskOf_of_syntax`, `maskOf_success_pos` and
+`maskOf_success_inverse_iff` state its syntax, dimension and semantic contracts.
+`encodePresentation` and `parse_encodePresentation` serialize a raw presentation pair and
+recover it exactly; `parse_emitMask` and `validate_emitMask` recover the raw and validated
+staircase presentations.
+`wireSize_emitMask_bound` estimates coordinate codes and row framing,
+`wireSize_emit_none_le` bounds the fixed rejected code, and `wireSize_emit_bound` gives a fixed
+degree-sixteen polynomial bound in literal occurrences, including invalid syntax.
+`WireExamples` checks empty and sparse-name formulas, repeated names, malformed clause length,
+valid shared names across clauses, and that natural labels `0` and `2^64` stay distinct. It also
+checks zero denominators in both grade lists, missing and ragged rows, support failure after
+parsing an encoded raw presentation, zero generators with one empty row, and repeated generator
+grades. This is an independent construction and makes no paper-equivalence claim.
+
 ### Finite presentations of categorical colimits
 
 `GradedFree.FinitelyPresented` remains the existence of a finite graded-free
