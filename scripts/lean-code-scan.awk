@@ -1,6 +1,5 @@
 # Comment- and string-aware scanner over Lean sources, shared by scripts/check-no-sorry.sh
-# (mode=sorry or frontier_sorry), scripts/check-no-custom-axiom.sh
-# (mode=axiom or frontier_axiom),
+# (mode=sorry), scripts/check-no-custom-axiom.sh (mode=axiom),
 # scripts/check-root-aggregator.sh (mode=root, mode=import-lines) and the Comparator import
 # boundary (mode=import, mode=imports; scripts/check-comparator.sh). Invoke as
 #     awk -v mode=sorry -f scripts/lean-code-scan.awk FILE...
@@ -41,10 +40,9 @@
 #   * raw string literals `r"…"`, `r#"…"#`, `r##"…"##` … are opaque: no escapes, closed only
 #     by `"` followed by the same number of `#`; recognised where the `r` cannot be part of
 #     an identifier;
-#   * escaped identifiers `«…»` are opaque (a `--`, `/-` or `"` inside is part of the name) and
-#     appear in the code stream as `«x»`, except an exact `sorryAx` name in Frontier's
-#     hole-scan modes; length() and substr() agree on `«` whether the awk counts bytes or
-#     characters;
+#   * escaped identifiers `«…»` are opaque (a `--`, `/-`, `"` or `sorry` inside is part of the
+#     name) and appear in the code stream as `«x»`; length() and substr() agree on `«` whether
+#     the awk counts bytes or characters;
 #   * character literals `'x'` / `'\n'` are opaque, recognised only where a `'` cannot be part
 #     of an identifier (`h'` stays an identifier).
 # A declaration keyword may end its line (`axiom` ⏎ `bad : False`); the axiom rule therefore
@@ -81,7 +79,7 @@ FNR == 1 {
     }
   }
   if (mode == "import" || mode == "imports") { import_file = FILENAME; import_code = "" }
-  depth = 0; inStr = 0; rawHashes = -1; interp = 0; hole = 0; holeStr = 0; holeRawHashes = -1; holeCmt = 0
+  depth = 0; inStr = 0; rawHashes = -1; interp = 0; hole = 0; holeStr = 0; holeCmt = 0
 }
 mode == "import-lines" && hdone { next }
 {
@@ -96,29 +94,10 @@ mode == "import-lines" && hdone { next }
         i++; continue
       }
       if (inLine) { i++; continue }                # `--` inside a hole: rest of line is comment
-      if ((mode == "frontier_sorry" || mode == "frontier_stable_sorry") && holeRawHashes >= 0) {
-        if (c == "\"" && substr(line, i + 1, holeRawHashes) == hashes(holeRawHashes)) {
-          i += 1 + holeRawHashes; holeRawHashes = -1; continue
-        }
-        i++; continue
-      }
       if (holeStr) { if (c == "\\") { i += 2; continue } if (c == "\"") holeStr = 0; i++; continue }
-      if (substr(line, i, LG) == G) {
-        j = skipGuillemets(line, i)
-        if (mode == "frontier_sorry" || mode == "frontier_stable_sorry")
-          code = code sorryEscapedIdentifier(line, i, j)
-        else
-          code = code "«x»"
-        i = j; continue
-      }
+      if (substr(line, i, LG) == G) { i = skipGuillemets(line, i); code = code "«x»"; continue }
       if (two == "/-") { holeCmt = 1; i += 2; continue }
       if (two == "--") { inLine = 1; trailing = substr(line, i); i += 2; continue }
-      if ((mode == "frontier_sorry" || mode == "frontier_stable_sorry") && c == "r" &&
-          (code == "" || substr(code, length(code), 1) !~ /[A-Za-z0-9_.!?]/)) {
-        j = i + 1; h = 0
-        while (substr(line, j, 1) == "#") { h++; j++ }
-        if (substr(line, j, 1) == "\"") { holeRawHashes = h; code = code "\"\""; i = j + 1; continue }
-      }
       if (c == "\"") { holeStr = 1; code = code "\"\""; i++; continue }
       if (c == "{") { hole++ } else if (c == "}") { hole--; if (hole == 0) { code = code " "; i++; continue } }
       code = code c; i++; continue
@@ -144,12 +123,7 @@ mode == "import-lines" && hdone { next }
     if (substr(line, i, LG) == G) {
       j = skipGuillemets(line, i)
       keepEscapes = mode == "import" || mode == "imports" || mode == "import-lines"
-      if (keepEscapes)
-        code = code substr(line, i, j - i)
-      else if (mode == "frontier_sorry" || mode == "frontier_stable_sorry")
-        code = code sorryEscapedIdentifier(line, i, j)
-      else
-        code = code "«x»"
+      code = code (keepEscapes ? substr(line, i, j - i) : "«x»")
       i = j; continue
     }
     if (two == "--") { inLine = 1; trailing = substr(line, i); i += 2; continue }
@@ -171,20 +145,11 @@ mode == "import-lines" && hdone { next }
     }
     code = code c; i++
   }
-  if (mode == "frontier_sorry" || mode == "frontier_stable_sorry") {
-    if (frontierHasSorry(code) && (mode == "frontier_stable_sorry" || trailing !~ /ALLOW_SORRY: .*#[0-9]+/))
-      printf "%s:%d:%s\n", FILENAME, FNR, line
-  } else if ((mode == "sorry" || mode == "stable")) {
+  if ((mode == "sorry" || mode == "stable")) {
     if (code ~ /(^|[^A-Za-z0-9_])(sorry|admit)([^A-Za-z0-9_]|$)/ && (mode == "stable" || trailing !~ /ALLOW_SORRY: .*#[0-9]+/))
       printf "%s:%d:%s\n", FILENAME, FNR, line
   } else if ((mode == "axiom" || mode == "stable_axiom")) {
-    if (code ~ /^[[:space:]]*(@\[[^]]*\][[:space:]]*)*((private|protected|noncomputable|scoped|local)[[:space:]]+)*(axiom|constant|opaque|unsafe)([[:space:]]|$)/ &&
-        (mode == "stable_axiom" || trailing !~ /ALLOW_AXIOM: .*#[0-9]+/))
-      printf "%s:%d:%s\n", FILENAME, FNR, line
-  } else if ((mode == "frontier_axiom" || mode == "frontier_stable_axiom")) {
-    if ((code ~ /^[[:space:]]*(@\[[^]]*\][[:space:]]*)*((public|private|protected|noncomputable|scoped|local)[[:space:]]+)*(axiom|constant|opaque|unsafe)([[:space:]]|$)/ ||
-         code ~ /(^|;|[[:space:]]in[[:space:]])[[:space:]]*(@\[[^]]*\][[:space:]]*)*((public|private|protected|noncomputable|scoped|local)[[:space:]]+)*(axiom|constant|opaque|unsafe)([[:space:]]|$)/) &&
-        (mode == "stable_axiom" || mode == "frontier_stable_axiom" || trailing !~ /ALLOW_AXIOM: .*#[0-9]+/))
+    if (code ~ /^[[:space:]]*(@\[[^]]*\][[:space:]]*)*((private|protected|noncomputable|scoped|local)[[:space:]]+)*(axiom|constant|opaque|unsafe)([[:space:]]|$)/ && (mode == "stable_axiom" || trailing !~ /ALLOW_AXIOM: .*#[0-9]+/))
       printf "%s:%d:%s\n", FILENAME, FNR, line
   } else if (mode == "root") {
     if (!rootLineOk(code)) printf "%s:%d:%s\n", FILENAME, FNR, line
@@ -208,31 +173,6 @@ function hashes(k,   s) { s = ""; while (k-- > 0) s = s "#"; return s }
 function skipGuillemets(s, i,   k) {
   k = index(substr(s, i + LG), GC)
   return (k == 0) ? length(s) + 1 : i + LG + k - 1 + LGC
-}
-function sorryEscapedIdentifier(s, i, j,   name) {
-  name = substr(s, i + LG, j - i - LG - LGC)
-  return name == "sorryAx" ? name : "«x»"
-}
-function frontierHasSorry(s,   names, n, name, pos, hit, left, before, right, left_ok) {
-  names[1] = "sorryAx"; names[2] = "sorry"; names[3] = "admit"
-  for (n = 1; n <= 3; n++) {
-    name = names[n]; pos = 1
-    while (pos <= length(s)) {
-      hit = index(substr(s, pos), name)
-      if (hit == 0) break
-      hit += pos - 1
-      left = (hit == 1) ? "" : substr(s, hit - 1, 1)
-      right = substr(s, hit + length(name), 1)
-      left_ok = (left == "" || left !~ /[A-Za-z0-9_!?']/)
-      if (left == "!") {
-        before = (hit <= 2) ? "" : substr(s, hit - 2, 1)
-        left_ok = (before == "" || before !~ /[A-Za-z0-9_!?']/)
-      }
-      if (left_ok && right !~ /[A-Za-z0-9_!?']/) return 1
-      pos = hit + 1
-    }
-  }
-  return 0
 }
 function rootLineOk(s,   toks, nt, k, t) {
   nt = split(s, toks, /[[:space:]]+/); k = 1

@@ -6,6 +6,9 @@
 #   scripts/print_axioms/*.lean; uncovered private theorem roots obey the same allowlist) →
 #   Comparator agreement for the frozen bounded-pilot contract
 #   (docs/adr/0003-comparator-pilot-contract.md; measured ≤ 60s on this container).
+# `--frontier` checks the frontier/ package instead: the same textual guards, its imports-only
+# aggregators, a mathlib cache preflight, its lake build, then the live axiom audit and the
+# coverage guard over frontier/scripts/print_axioms/*.lean (no Comparator).
 # The whole gate holds canonical build/dependency path locks across its nested wrappers.
 # Independent workspaces may proceed when resources permit; shared mutable paths exclude.
 set -euo pipefail
@@ -27,12 +30,8 @@ unset TDA_COMPARATOR_SKIP_SANDBOXED_RUN
 
 step() { echo "==> $*"; }
 
-if [ "$#" -gt 1 ] || {
-  [ "$#" -eq 1 ] && [ "$1" != "--stable" ] && [ "$1" != "--incremental" ] &&
-    [ "$1" != "--frontier" ]
-}; then
-  echo "usage: scripts/check.sh [--stable|--incremental|--frontier]" >&2
-  exit 64
+if [ "$#" -gt 1 ] || { [ "$#" -eq 1 ] && [ "$1" != "--stable" ] && [ "$1" != "--incremental" ] && [ "$1" != "--frontier" ]; }; then
+  echo "usage: scripts/check.sh [--stable|--incremental|--frontier]" >&2; exit 64
 fi
 incremental=0
 if [ "${1:-}" = --incremental ]; then incremental=1; fi
@@ -45,13 +44,7 @@ if [ "$incremental" = 1 ] && [ "$stable" = 1 ]; then
   exit 64
 fi
 step "sorry/admit and custom axiom policy"
-if [ "$frontier" = 1 ] && [ "$stable" = 1 ]; then
-  bash scripts/check-no-sorry.sh --frontier --stable
-  bash scripts/check-no-custom-axiom.sh --frontier --stable
-elif [ "$frontier" = 1 ]; then
-  bash scripts/check-no-sorry.sh --frontier
-  bash scripts/check-no-custom-axiom.sh --frontier
-elif [ "$stable" = 1 ]; then
+if [ "$stable" = 1 ]; then
   bash scripts/check-no-sorry.sh --stable
   bash scripts/check-no-custom-axiom.sh --stable
 else

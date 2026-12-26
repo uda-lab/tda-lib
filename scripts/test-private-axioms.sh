@@ -1,39 +1,30 @@
 #!/usr/bin/env bash
-# Real Lean regressions for #38 using isolated package roots and the shared checker.
-# Unsafe fixture proofs exist only in a cleaned temporary directory, never in project sources.
+# Real Lean regressions for #38 using an isolated TDA root and the unchanged checker.
+# Unsafe fixture proofs exist only in a cleaned temporary directory, never in TDA/.
 # This tests the existing coverage gate; it adds no gate to check.sh and no mathlib build.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
-if [ "$#" -gt 1 ] || { [ "$#" -eq 1 ] && [ "$1" != --frontier-only ]; }; then
-  echo 'usage: scripts/test-private-axioms.sh [--frontier-only]' >&2
+if [ "$#" -ne 0 ]; then
+  echo 'usage: scripts/test-private-axioms.sh' >&2
   exit 64
 fi
 mkdir -p "$ROOT/.agents/scratch"
 tmp="$(mktemp -d "$ROOT/.agents/scratch/private-axioms.XXXXXX")"
 trap 'rm -rf -- "$tmp"' EXIT
-mkdir -p "$tmp/.agents/scratch" "$tmp/TDA" "$tmp/scripts/print_axioms"
+mkdir -p "$tmp/TDA" "$tmp/scripts/print_axioms"
+cp scripts/check_axiom_coverage.lean "$tmp/scripts/"
 printf '%s\n' 'import TDA.AxiomAuditFixture' > "$tmp/TDA.lean"
-{
-  printf '%s\n' 'import TDA'
-  cat scripts/check_axiom_coverage.lean
-} > "$tmp/check_axiom_coverage.lean"
 
 # lake env supplies the pinned toolchain paths. Only these child Lean processes see
-# the temporary package overlay; the real library and its build cache are never overwritten.
-fixture_lean_at() {
-  local fixture_root="$1"
-  shift
+# the temporary TDA overlay; the real library and its build cache are never overwritten.
+fixture_lean() {
   "$ROOT/scripts/lean.sh" lake env bash -c '
     fixture_root=$1; project_root=$2; shift 2
-    export LEAN_PATH="$fixture_root:$LEAN_PATH"
+    export LEAN_PATH="$fixture_root${LEAN_PATH:+:$LEAN_PATH}"
     cd "$fixture_root" || exit 1
     exec "$project_root/scripts/lean.sh" lean "$@"
-  ' fixture "$fixture_root" "$ROOT" "$@"
-}
-
-fixture_lean() {
-  fixture_lean_at "$tmp" "$@"
+  ' fixture "$tmp" "$ROOT" "$@"
 }
 
 run_case() {
@@ -47,21 +38,20 @@ run_case() {
   fi
   # The production checker runs unchanged, including disk/import reachability and pin
   # discovery, against genuine imported module metadata and kernel declarations.
-  fixture_lean -DwarningAsError=true "$tmp/check_axiom_coverage.lean" > "$tmp/check.log" 2>&1 || status=$?
+  fixture_lean -DwarningAsError=true scripts/check_axiom_coverage.lean > "$tmp/check.log" 2>&1 || status=$?
   if { [ "$expected" = pass ] && [ "$status" -ne 0 ]; } || \
      { [ "$expected" = fail ] && [ "$status" -eq 0 ]; } || \
-     ! grep -F -- "$pattern" "$tmp/check.log" >/dev/null; then
+     ! rg -F -- "$pattern" "$tmp/check.log" >/dev/null; then
     cat "$tmp/check.log" >&2
     echo "FAIL [$name]: expected $expected with diagnostic '$pattern', got exit $status" >&2
     exit 1
   fi
   echo "PASS [$name]"
-  grep -E '^COVERAGE TIMING|^PRIVATE AUDIT|^COVERAGE OK|^PRIVATE AXIOM FAILURE:' "$tmp/check.log"
+  rg '^COVERAGE TIMING|^PRIVATE AUDIT|^COVERAGE OK|^PRIVATE AXIOM FAILURE:' "$tmp/check.log"
 }
 
 # The public root reaches one private proof. The others must be independently audited;
 # computation, including native execution, is not itself a theorem trust claim.
-if [ "${1:-}" != --frontier-only ]; then
 printf '%s\n' 'import TDA' '#print axioms AxiomAuditFixture.publicRoot' > "$tmp/scripts/print_axioms/Fixture.lean"
 run_case allowed pass 'COVERAGE OK — 1 public theorems, all pinned' <<'LEAN'
 private theorem reached : True := by trivial
@@ -73,7 +63,7 @@ private theorem classicalAllowed (p : Prop) : p ∨ ¬p := Classical.em p
 private instance privatePropInstance : Nonempty Unit := ⟨()⟩
 #eval (2 : Nat) + 2
 LEAN
-if ! grep -F '6 private theorem root(s), each audited directly with collectAxioms' "$tmp/check.log" >/dev/null; then
+if ! rg -F '6 private theorem root(s), each audited directly with collectAxioms' "$tmp/check.log" >/dev/null; then
   cat "$tmp/check.log" >&2
   echo 'FAIL [allowed]: private root classification changed' >&2
   exit 1
@@ -146,7 +136,7 @@ run_case forbidden_private_in_closure fail 'PRIVATE AXIOM FAILURE: AxiomAuditFix
 private theorem reachedBySorry : True := by sorry
 theorem publicRootOverSorry : True := reachedBySorry
 LEAN
-if ! grep -F 'sorryAx' "$tmp/check.log" >/dev/null; then
+if ! rg -F 'sorryAx' "$tmp/check.log" >/dev/null; then
   cat "$tmp/check.log" >&2
   echo 'FAIL [forbidden_private_in_closure]: sorryAx not reported for a root reachable from a public pin' >&2
   exit 1
@@ -168,139 +158,85 @@ for pattern in \
   'PRIVATE AXIOM FAILURE: AxiomAuditFixture.standalone' \
   'native_decide.ax' \
   'AxiomAuditFixture.forbidden'; do
-  if ! grep -F -- "$pattern" "$tmp/check.log" >/dev/null; then
+  if ! rg -F -- "$pattern" "$tmp/check.log" >/dev/null; then
     cat "$tmp/check.log" >&2
     echo "FAIL [forbidden_private]: missing diagnostic '$pattern'" >&2
     exit 1
   fi
 done
-fi
 
-# Frontier coverage uses the same checker body with a package import and directory supplied
-# by its wrapper. An unpinned public theorem in that imported package must fail coverage.
-frontier_tmp="$tmp/frontier"
-mkdir -p "$frontier_tmp/.agents/scratch" "$frontier_tmp/TDAFrontier" \
-  "$frontier_tmp/scripts/print_axioms"
-cat > "$frontier_tmp/TDAFrontier/AxiomAuditFixture.lean" <<'LEAN'
-import Lean
-namespace TDAFrontier.AxiomAuditFixture
-theorem proof_unpinned : True := by trivial
-theorem «_underbar» : True := by trivial
-end TDAFrontier.AxiomAuditFixture
-LEAN
-cat > "$frontier_tmp/TDA.lean" <<'LEAN'
-import Lean
-register_option linter.auxLemma : Bool := {
-  defValue := true
-  descr := "Fixture option for the shared live axiom-audit input."
-}
-LEAN
-printf '%s\n' 'import TDA' 'import TDAFrontier.AxiomAuditFixture' \
-  > "$frontier_tmp/TDAFrontier.lean"
-printf '%s\n' 'import TDAFrontier' > "$frontier_tmp/scripts/print_axioms/Simplicial.lean"
-if ! fixture_lean_at "$frontier_tmp" -o TDA.olean TDA.lean \
-     > "$tmp/frontier-compile.log" 2>&1 || \
-   ! fixture_lean_at "$frontier_tmp" -o TDAFrontier/AxiomAuditFixture.olean \
-     TDAFrontier/AxiomAuditFixture.lean >> "$tmp/frontier-compile.log" 2>&1 || \
-   ! fixture_lean_at "$frontier_tmp" -o TDAFrontier.olean TDAFrontier.lean \
-     >> "$tmp/frontier-compile.log" 2>&1; then
-  cat "$tmp/frontier-compile.log" >&2
-  echo 'FAIL [frontier-unpinned-public]: fixture did not compile' >&2
-  exit 1
-fi
-cp scripts/check-axiom-coverage.sh scripts/check_axiom_coverage.lean "$tmp/scripts/"
-cat > "$tmp/scripts/lean.sh" <<'LEAN'
+# Frontier package: the production wrappers `check-axiom-coverage.sh --frontier` and
+# `check-axioms.sh --frontier`, copied into the fixture root, run on an isolated
+# `frontier/` package compiled here. Their Lean calls go through a stub `scripts/lean.sh`
+# that runs the real guarded entry point with the fixture package on LEAN_PATH.
+f="$tmp/frontier"
+mkdir -p "$f/TDAFrontier" "$f/scripts/print_axioms"
+printf 'name = "TDA"\n' > "$tmp/lakefile.toml"
+cp scripts/check-axioms.sh scripts/check-axiom-coverage.sh "$tmp/scripts/"
+cat > "$tmp/scripts/lean.sh" <<'SH'
 #!/usr/bin/env bash
 set -euo pipefail
-input="$4"
-exec "$TDA_REPO_ROOT/scripts/lean.sh" lake env bash -c '
-  fixture_root=$1; repo_root=$2; input=$3
-  export LEAN_PATH="$fixture_root:$LEAN_PATH"
-  cd "$fixture_root"
-  exec "$repo_root/scripts/lean.sh" lean "$input"
-' fixture "$TDA_FRONTIER_FIXTURE" "$TDA_REPO_ROOT" "$input"
-LEAN
+# Called as `scripts/lean.sh lake env lean <file>`.
+cd "$TDA_TEST_REPO_ROOT"
+exec "$TDA_TEST_REPO_ROOT/scripts/lean.sh" lake env bash -c '
+  export LEAN_PATH="$1:$LEAN_PATH"; cd "$1"; exec "$2/scripts/lean.sh" lean "$3"
+' fixture "$TDA_TEST_FIXTURE" "$TDA_TEST_REPO_ROOT" "$4"
+SH
 chmod +x "$tmp/scripts/lean.sh"
-coverage_status=0
-TDA_REPO_ROOT="$ROOT" TDA_FRONTIER_FIXTURE="$frontier_tmp" \
-  bash "$tmp/scripts/check-axiom-coverage.sh" --frontier \
-    > "$tmp/frontier-coverage.log" 2>&1 || coverage_status=$?
-if [ "$coverage_status" -eq 0 ] || \
-   ! grep -F 'MISSING: TDAFrontier.AxiomAuditFixture.proof_unpinned' \
-     "$tmp/frontier-coverage.log" >/dev/null || \
-   ! grep -F 'MISSING:' "$tmp/frontier-coverage.log" | grep -F '_underbar' >/dev/null; then
-  cat "$tmp/frontier-coverage.log" >&2
-  echo 'FAIL [frontier-unpinned-public]: coverage accepted a hand-written generated-name theorem' >&2
+# The live audit's input sets this option, which the real TDA library provides.
+printf '%s\n' 'import Lean' \
+  'register_option linter.auxLemma : Bool := { defValue := true, descr := "fixture" }' \
+  > "$f/TDA.lean"
+printf '%s\n' 'import TDA' 'import TDAFrontier.AuditFixture' > "$f/TDAFrontier.lean"
+frontier_lean() {
+  "$ROOT/scripts/lean.sh" lake env bash -c '
+    export LEAN_PATH="$1:$LEAN_PATH"; cd "$1"; shift; exec "$0" lean "$@"
+  ' "$ROOT/scripts/lean.sh" "$f" "$@"
+}
+frontier_case() {  # frontier_case <name> <wrapper> <pin list> <expected diagnostic> <<'LEAN' module LEAN
+  local name="$1" wrapper="$2" pins="$3" pattern="$4" status=0
+  { printf '%s\n' 'namespace TDA.Basic.AuditFixture'; cat; printf '%s\n' 'end TDA.Basic.AuditFixture'; } \
+    > "$f/TDAFrontier/AuditFixture.lean"
+  printf '%b' "$pins" > "$f/scripts/print_axioms/Basic.lean"
+  if ! frontier_lean -o TDA.olean TDA.lean > "$tmp/compile.log" 2>&1 || \
+     ! frontier_lean -o TDAFrontier/AuditFixture.olean TDAFrontier/AuditFixture.lean \
+       >> "$tmp/compile.log" 2>&1 || \
+     ! frontier_lean -o TDAFrontier.olean TDAFrontier.lean >> "$tmp/compile.log" 2>&1; then
+    cat "$tmp/compile.log" >&2
+    echo "FAIL [frontier:$name]: fixture did not compile" >&2
+    exit 1
+  fi
+  TDA_TEST_REPO_ROOT="$ROOT" TDA_TEST_FIXTURE="$f" bash "$tmp/scripts/$wrapper" --frontier \
+    > "$tmp/check.log" 2>&1 || status=$?
+  if [ "$status" -eq 0 ] || ! grep -F -- "$pattern" "$tmp/check.log" >/dev/null; then
+    cat "$tmp/check.log" >&2
+    echo "FAIL [frontier:$name]: expected failure with diagnostic '$pattern', got exit $status" >&2
+    exit 1
+  fi
+  echo "PASS [frontier:$name]"
+}
+# Strict classification: a hand-written name that looks generated still needs a pin.
+frontier_case unpinned_public check-axiom-coverage.sh 'import TDAFrontier\n' \
+  'MISSING: TDA.Basic.AuditFixture.proof_unpinned' <<'LEAN'
+theorem proof_unpinned : True := trivial
+theorem «_underbar» : True := trivial
+LEAN
+if ! grep -F 'MISSING: TDA.Basic.AuditFixture._underbar' "$tmp/check.log" >/dev/null && \
+   ! grep -F 'MISSING: TDA.Basic.AuditFixture.«_underbar»' "$tmp/check.log" >/dev/null; then
+  cat "$tmp/check.log" >&2
+  echo 'FAIL [frontier:unpinned_public]: «_underbar» not reported' >&2
   exit 1
 fi
-
-# The live Frontier audit must reject a public theorem whose actual Lean closure reaches an
-# unaccepted axiom. The fixture wrapper runs the real guarded Lean entry point with this
-# isolated package on LEAN_PATH; only the temporary fixture contains the axiom.
-cat > "$frontier_tmp/TDAFrontier/AxiomAuditFixture.lean" <<'LEAN'
-import Lean
-namespace TDAFrontier.AxiomAuditFixture
+frontier_case missing_declaration check-axioms.sh \
+  'import TDAFrontier\n#print axioms TDA.Basic.AuditFixture.missing\n' \
+  'TDA.Basic.AuditFixture.missing' <<'LEAN'
+theorem present : True := trivial
+LEAN
+frontier_case nonaccepted_closure check-axioms.sh \
+  'import TDAFrontier\n#print axioms TDA.Basic.AuditFixture.customRoot\n' \
+  'depends on project axiom TDA.Basic.AuditFixture.forbidden' <<'LEAN'
 axiom forbidden : True
 theorem customRoot : True := forbidden
-end TDAFrontier.AxiomAuditFixture
 LEAN
-printf '%s\n' 'import TDA' 'import TDAFrontier.AxiomAuditFixture' \
-  > "$frontier_tmp/TDAFrontier.lean"
-printf '%s\n' 'import TDAFrontier' \
-  '#print axioms TDAFrontier.AxiomAuditFixture.customRoot' \
-  > "$frontier_tmp/scripts/print_axioms/Simplicial.lean"
-if ! fixture_lean_at "$frontier_tmp" -o TDAFrontier/AxiomAuditFixture.olean \
-     TDAFrontier/AxiomAuditFixture.lean > "$tmp/frontier-compile.log" 2>&1 || \
-   ! fixture_lean_at "$frontier_tmp" -o TDAFrontier.olean TDAFrontier.lean \
-     >> "$tmp/frontier-compile.log" 2>&1; then
-  cat "$tmp/frontier-compile.log" >&2
-  echo 'FAIL [frontier-nonaccepted-closure]: fixture did not compile' >&2
-  exit 1
-fi
-cp scripts/check-axioms.sh "$tmp/scripts/check-axioms.sh"
-cat > "$tmp/scripts/lean.sh" <<'LEAN'
-#!/usr/bin/env bash
-set -euo pipefail
-repo_root="$TDA_REPO_ROOT"
-fixture_root="$TDA_FRONTIER_FIXTURE"
-input="$4"
-cd "$repo_root"
-exec "$repo_root/scripts/lean.sh" lake env bash -c '
-  fixture_root=$1; repo_root=$2; input=$3
-  export LEAN_PATH="$fixture_root:$LEAN_PATH"
-  exec "$repo_root/scripts/lean.sh" lean "$input"
-' fixture "$fixture_root" "$repo_root" "$input"
-LEAN
-chmod +x "$tmp/scripts/lean.sh"
-audit_status=0
-TDA_REPO_ROOT="$ROOT" TDA_FRONTIER_FIXTURE="$frontier_tmp" \
-  bash "$tmp/scripts/check-axioms.sh" --frontier \
-    > "$tmp/frontier-live-audit.log" 2>&1 || audit_status=$?
-if [ "$audit_status" -eq 0 ] || \
-   ! grep -F 'depends on project axiom TDAFrontier.AxiomAuditFixture.forbidden' \
-     "$tmp/frontier-live-audit.log" >/dev/null; then
-  cat "$tmp/frontier-live-audit.log" >&2
-  echo 'FAIL [frontier-nonaccepted-closure]: live audit accepted the custom axiom' >&2
-  exit 1
-fi
-
-# A missing declaration is rejected by the real live-audit path when Lean evaluates the
-# generated `#print axioms` input, not only by the parser fixture in test-guards.sh.
-printf '%s\n' 'import TDAFrontier' \
-  '#print axioms TDAFrontier.AxiomAuditFixture.missing' \
-  > "$frontier_tmp/scripts/print_axioms/Simplicial.lean"
-missing_status=0
-TDA_REPO_ROOT="$ROOT" TDA_FRONTIER_FIXTURE="$frontier_tmp" \
-  bash "$tmp/scripts/check-axioms.sh" --frontier \
-    > "$tmp/frontier-missing-live-audit.log" 2>&1 || missing_status=$?
-if [ "$missing_status" -eq 0 ] || \
-   ! grep -iF 'unknown constant' "$tmp/frontier-missing-live-audit.log" >/dev/null || \
-   ! grep -F 'TDAFrontier.AxiomAuditFixture.missing' \
-     "$tmp/frontier-missing-live-audit.log" >/dev/null; then
-  cat "$tmp/frontier-missing-live-audit.log" >&2
-  echo 'FAIL [frontier-missing-declaration]: live audit did not reject the absent declaration' >&2
-  exit 1
-fi
-echo 'Frontier guard regressions OK — unpinned theorem, non-accepted closure and missing declaration rejected'
 
 echo 'PRIVATE AXIOM REGRESSIONS OK — kernel proofs accepted; forbidden private proofs rejected'

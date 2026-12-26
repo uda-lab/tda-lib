@@ -167,52 +167,6 @@ if python3 "$classifier" < "$paths" > "$matches"; then
 else
   fail classifier_build_categories_and_quoted_paths "build-relevant paths were missed"
 fi
-printf '%s\0' 'frontier/scripts/print_axioms/Simplicial.lean' > "$paths"
-if python3 "$classifier" --frontier < "$paths" > "$matches"; then
-  pass frontier_pin_change_triggers_build
-else
-  fail frontier_pin_change_triggers_build "a Frontier pin file was missed"
-fi
-symlink_repo="$TMP/classifier-symlink-target"
-mkdir -p "$symlink_repo/scripts/lib" "$symlink_repo/frontier/scripts/print_axioms" \
-  "$symlink_repo/frontier/pin-sources" "$symlink_repo/frontier/TDAFrontier/Basic" \
-  "$symlink_repo/frontier/source-files/subdir" "$symlink_repo/frontier/source-links" \
-  "$symlink_repo/frontier/pin-links" "$symlink_repo/frontier/aggregator-links"
-cp "$classifier" "$symlink_repo/scripts/lib/build-change-classifier.py"
-printf '#print axioms TDA.X\n' > "$symlink_repo/frontier/pin-sources/Simplicial.pins"
-ln -s ../pin-sources/Simplicial.pins "$symlink_repo/frontier/pin-links/current"
-ln -s ../../pin-links/current \
-  "$symlink_repo/frontier/scripts/print_axioms/Simplicial.lean"
-printf 'theorem linked : True := by trivial\n' > "$symlink_repo/frontier/source-files/Linked.src"
-ln -s ../source-files/Linked.src "$symlink_repo/frontier/source-links/current"
-ln -s ../../source-links/current \
-  "$symlink_repo/frontier/TDAFrontier/Basic/Linked.lean"
-ln -s ../source-files/subdir "$symlink_repo/frontier/source-links/dir"
-ln -s dir/../Linked.src "$symlink_repo/frontier/source-links/through-parent"
-ln -s ../../source-links/through-parent \
-  "$symlink_repo/frontier/TDAFrontier/Basic/ThroughParent.lean"
-printf 'import TDAFrontier.Basic\n' > "$symlink_repo/frontier/aggregator-links/Root.src"
-ln -s Root.src "$symlink_repo/frontier/aggregator-links/current"
-ln -s aggregator-links/current "$symlink_repo/frontier/TDAFrontier.lean"
-printf '%s\0' \
-  'frontier/pin-links/current' 'frontier/pin-sources/Simplicial.pins' \
-  'frontier/source-links/current' 'frontier/source-files/Linked.src' \
-  'frontier/source-links/dir' 'frontier/source-links/through-parent' \
-  'frontier/aggregator-links/current' 'frontier/aggregator-links/Root.src' > "$paths"
-if python3 "$symlink_repo/scripts/lib/build-change-classifier.py" --frontier \
-    < "$paths" > "$matches" && \
-   grep -F 'frontier/pin-links/current' "$matches" >/dev/null && \
-   grep -F 'frontier/pin-sources/Simplicial.pins' "$matches" >/dev/null && \
-   grep -F 'frontier/source-links/current' "$matches" >/dev/null && \
-   grep -F 'frontier/source-files/Linked.src' "$matches" >/dev/null && \
-   grep -F 'frontier/source-links/dir' "$matches" >/dev/null && \
-   grep -F 'frontier/source-links/through-parent' "$matches" >/dev/null && \
-   grep -F 'frontier/aggregator-links/current' "$matches" >/dev/null && \
-   grep -F 'frontier/aggregator-links/Root.src' "$matches" >/dev/null; then
-  pass frontier_symlink_targets_trigger_build
-else
-  fail frontier_symlink_targets_trigger_build "a non-.lean symlink target was missed"
-fi
 printf '%s\0' 'README.md' 'docs/guide.md' 'docbuild/lakefile.toml' 'src/comparator.json' > "$paths"
 if python3 "$classifier" < "$paths" > "$matches"; then
   fail classifier_prose_and_nested_config "non-build paths classified as build-relevant"

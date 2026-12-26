@@ -6,43 +6,38 @@
 # transitive ones that the textual guards cannot see.
 #
 # All pins are checked in a single `lake env lean` process: a generated file with
-# the configured library import followed by every area file's `#print axioms` lines (the same
+# `import TDA` followed by every area file's `#print axioms` lines (the same
 # extraction rule used below to build the expected-name list) runs once, so the
 # whole audit costs one environment load instead of one per area file (#949). The
 # record parser and its decoy/duplicate/missing/malformed diagnostics and the
 # allowlist below are unchanged; only how the Lean input is assembled, and how many
 # processes produce records, changed.
 #
+# `--frontier` audits the pins in frontier/scripts/print_axioms/*.lean against
+# `import TDAFrontier`, from the frontier/ package root.
+#
 # Requires a completed `lake build` (scripts/check.sh orders this correctly).
 # Changing ALLOW is a `needs-decision` change.
 set -euo pipefail
 
+if [ "$#" -gt 1 ] || { [ "$#" -eq 1 ] && [ "$1" != --frontier ]; }; then
+  echo "usage: scripts/check-axioms.sh [--frontier]" >&2; exit 64
+fi
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-if [ "$#" -gt 1 ] || { [ "$#" -eq 1 ] && [ "$1" != "--frontier" ]; }; then
-  echo "usage: scripts/check-axioms.sh [--frontier]" >&2
-  exit 64
+LIB=TDA
+if [ "${1:-}" = --frontier ]; then
+  LIB=TDAFrontier
+  cd "$ROOT/frontier"
+else
+  cd "$ROOT"
 fi
-PROJECT_ROOT="$ROOT"
-IMPORT_ROOT="TDA"
-PIN_DIR="scripts/print_axioms"
-NAMESPACES=""
-FRONTIER=0
-if [ "${1:-}" = "--frontier" ]; then
-  FRONTIER=1
-  PROJECT_ROOT="$ROOT/frontier"
-  IMPORT_ROOT="TDAFrontier"
-  PIN_DIR="scripts/print_axioms"
-  NAMESPACES="TDA TDAFrontier"
-fi
-cd "$PROJECT_ROOT"
 export PATH="$HOME/.elan/bin:$PATH"
 
 ALLOW="propext Classical.choice Quot.sound"
 # Library (namespace) name, read from lakefile.toml so scripts/rename-project.sh has one
-# less site to patch.
-if [ -z "$NAMESPACES" ]; then
-  NAMESPACES="$(sed -n 's/^name = "\(.*\)"$/\1/p' lakefile.toml | head -1)"
-fi
+# less site to patch. Frontier declarations keep this namespace.
+NS="$(sed -n 's/^name = "\(.*\)"$/\1/p' "$ROOT/lakefile.toml" | head -1)"
+PIN_DIR="scripts/print_axioms"
 
 if ! command -v lake >/dev/null 2>&1; then
   echo "ERROR: 'lake' not found (install elan; see scripts/bootstrap.sh)." >&2
@@ -59,12 +54,7 @@ fi
 # would silently accept a partial list if `find` or `sort` failed after output.
 pin_paths_file="$(mktemp)"
 trap 'rm -f "$pin_paths_file"' EXIT
-if [ "$FRONTIER" = 1 ]; then
-  pin_find=(find "$PIN_DIR" -maxdepth 1 \( -type f -o -type l \) -name '*.lean' -print0)
-else
-  pin_find=(find "$PIN_DIR" -maxdepth 1 -type f -name '*.lean' -print0)
-fi
-if ! "${pin_find[@]}" | sort -z >"$pin_paths_file"; then
+if ! find "$PIN_DIR" -maxdepth 1 -type f -name '*.lean' -print0 | sort -z >"$pin_paths_file"; then
   echo "ERROR: failed to enumerate $PIN_DIR; axiom audit incomplete." >&2
   exit 1
 fi
@@ -96,7 +86,7 @@ if [ ! -s "$expected_file" ]; then
   exit 1
 fi
 
-# Build the single combined input: one configured library import, then every area's
+# Build the single combined input: one `import TDA`, then every area file's
 # `#print axioms` lines in the same order used to build $expected_file above, so a
 # pin appears in the environment exactly where it appeared in its own area file.
 #
@@ -110,7 +100,7 @@ fi
 # which axioms a declaration depends on.
 gen_start=$(date +%s.%N)
 {
-  printf 'import %s\n' "$IMPORT_ROOT"
+  printf 'import %s\n' "$LIB"
   printf 'set_option linter.auxLemma false\n'
   awk '/^#print axioms /' "${SCRIPTS[@]}"
 } >"$combined_file"
@@ -148,13 +138,8 @@ awk -v a="$gen_start" -v b="$gen_end" -v c="$load_start" -v d="$load_end" \
 # Join wrapped records and index them by their literal declaration names in one pass.
 # Quoted Lean names can themselves end in apostrophes, so the terminator is "' ",
 # not the first apostrophe after the opening one. Unpinned decoys are ignored.
-if ! LC_ALL=C awk -v allow="$ALLOW" -v namespaces="$NAMESPACES" -v pin_dir="$PIN_DIR" '
+if ! LC_ALL=C awk -v allow="$ALLOW" -v ns="$NS" -v pin_dir="$PIN_DIR" '
   function error(message) { print "ERROR: " message > "/dev/stderr"; failed = 1 }
-  function is_project_axiom(ax, i) {
-    for (i = 1; i <= namespace_count; i++)
-      if (index(ax, namespace_parts[i] ".") == 1) return 1
-    return 0
-  }
   function finish_record(   tail, end, name) {
     if (record == "") return
     tail = substr(record, 2)
@@ -166,7 +151,6 @@ if ! LC_ALL=C awk -v allow="$ALLOW" -v namespaces="$NAMESPACES" -v pin_dir="$PIN
       if (counts[name] == 1) records[name] = record
     }
   }
-  BEGIN { namespace_count = split(namespaces, namespace_parts, " ") }
   FNR == NR { pins[$0]++; order[++n] = $0; next }
   /^\047/ { finish_record(); record = $0; next }
   { if (record != "") record = record " " $0 }
@@ -222,7 +206,7 @@ if ! LC_ALL=C awk -v allow="$ALLOW" -v namespaces="$NAMESPACES" -v pin_dir="$PIN
         ax = parts[j]
         if (index(" " allow " ", " " ax " ")) continue
         if (ax == "sorryAx") error(decl " is incomplete (depends on sorryAx).")
-        else if (is_project_axiom(ax)) error(decl " depends on project axiom " ax ".")
+        else if (index(ax, ns ".") == 1) error(decl " depends on project axiom " ax ".")
         else error(decl " depends on unexpected trust " ax ".")
         bad = 1
       }

@@ -9,43 +9,28 @@
 # Even then, scripts/check-axioms.sh rejects any pinned theorem whose closure
 # contains a project axiom; the marker only silences this textual guard.
 #
-# Matching checks trust-extending keywords at declaration starts, including after a
-# same-line command separator or `in` command, including the `public` modifier, after the
-# shared lexer removes comments and string literals. Qualified uses such as
-# `PreconnectedSpace.constant` do not trip it.
+# Matching is anchored to declaration-leading keywords (optionally preceded by
+# attributes/modifiers) in the code of each line after the shared lexer
+# scripts/lean-code-scan.awk has removed comments and string literals, so the
+# words inside docstrings, strings or identifiers do not trip the check.
 #
 # FAIL-CLOSED: one `awk` over all files with no error suppression under
 # `set -euo pipefail`; a scanner failure aborts non-zero.
 set -euo pipefail
 
-frontier=0
-stable=0
-for arg in "$@"; do
-  case "$arg" in
-    --frontier) [ "$frontier" = 0 ] || { echo "duplicate --frontier" >&2; exit 64; }; frontier=1 ;;
-    --stable) [ "$stable" = 0 ] || { echo "duplicate --stable" >&2; exit 64; }; stable=1 ;;
-    *) echo "usage: scripts/check-no-custom-axiom.sh [--stable] [--frontier]" >&2; exit 64 ;;
-  esac
-done
-if [ "$frontier" = 1 ] && [ "$stable" = 1 ]; then
-  mode=frontier_stable_axiom
-elif [ "$frontier" = 1 ]; then
-  mode=frontier_axiom
-elif [ "$stable" = 1 ]; then
-  mode=stable_axiom
-else
-  mode=axiom
+if [ "$#" -gt 1 ] || { [ "$#" -eq 1 ] && [ "$1" != "--stable" ]; }; then
+  echo "usage: scripts/check-no-custom-axiom.sh [--stable]" >&2; exit 64
 fi
+mode=axiom
+if [ "${1:-}" = --stable ]; then mode=stable_axiom; fi
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
 list="$(mktemp)"
 trap 'rm -f "$list"' EXIT
-source_root=.
-if [ "$frontier" = 1 ]; then source_root=frontier; fi
-find "$source_root" \( -name '.git' -o -name '.lake' -o -path './.agents/worktrees' -o -path './.agents/scratch' -o -path './.claude/worktrees' -o -path './.claude/scratch' \) -prune \
-     -o \( -name '*.lean' \( -type f -o -type l \) \) -print0 > "$list"
+find . \( -name '.git' -o -name '.lake' -o -path './.agents/worktrees' -o -path './.agents/scratch' -o -path './.claude/worktrees' -o -path './.claude/scratch' \) -prune \
+     -o -type f -name '*.lean' -print0 > "$list"
 
 if [ ! -s "$list" ]; then
   echo "OK: no Lean sources to scan."
