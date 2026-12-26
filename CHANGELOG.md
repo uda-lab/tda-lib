@@ -15,6 +15,9 @@ cross-version compatibility promise.
   certificate. `VerifierExamples` covers empty and identity tables, malformed rows, naturality
   and triangle failures, and a 480-bit merge certificate.
 
+- Public zero-radius conversion in `TDA.Reeb.Complexity.CellShifts`: `eps_zero` identifies
+  `eps ⟨0, le_rfl⟩` with `0` for downstream verifier clients.
+
 - Position-indexed packing in `TDA.Reeb.Complexity.Packing`: `Packs` is equivalent to the
   associated bucket fit, radius-one Reeb interleaving, and strict or closed merge-tree
   interleaving. `PackingExamples` checks feasible, infeasible, repeated-size, empty, and zero-size
