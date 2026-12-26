@@ -504,9 +504,11 @@ example : fractionLE ((false, 1, 2), (false, 2, 4)) = true := by decide
 example : fractionEq ((false, 1, 2), (false, 2, 4)) = true := by decide
 example : shiftFraction ((true, 2, 4), ((false, 3, 2), false)) = (false, 8, 8) := by decide
 example : shiftFraction ((false, 1, 2), ((false, 2, 4), true)) = (false, 0, 8) := by decide
+example : shiftFraction ((false, 1, 2), ((false, 3, 2), true)) = (true, 4, 4) := by decide
 example : fractionValid (false, 1, 0) = false := by decide
 example : fractionValid (true, 0, 1) = false := by decide
 example : shiftFraction ((false, 1, 0), ((false, 1, 2), false)) = (false, 0, 1) := by decide
+example : shiftFraction ((false, 1, 2), ((true, 0, 1), false)) = (false, 0, 1) := by decide
 example : validGrid [] = false := by decide
 example : validGrid [(false, 1, 2), (false, 2, 4)] = false := by decide
 example : validGrid [(false, 1, 2), (false, 3, 2)] = true := by decide

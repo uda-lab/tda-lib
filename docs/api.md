@@ -7672,8 +7672,8 @@ validation, and `WireDiagram.asMerge_layers` recovers a merge tree from its laye
 
 #### Shared raw encodings and scans
 
-Import `TDA.Reeb.Complexity.Encoding` for the shared `encFraction`, `encDiagram`, `encIso` and
-`encDecision` encodings. `fractionValue` interprets a raw signed numerator magnitude and
+Import `TDAFrontier.Reeb.Complexity.Encoding` for the shared `encFraction`, `encDiagram`, `encIso`
+and `encDecision` encodings. `fractionValue` interprets a raw signed numerator magnitude and
 denominator, while `fractionValid` accepts exactly positive denominators without negative zero.
 `validRadius` agrees with `WireFraction.readRadius`; `validGrid` accepts a nonempty list of valid
 fractions with strictly increasing adjacent values and agrees with `WireFraction.readGrid` via

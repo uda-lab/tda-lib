@@ -8,7 +8,8 @@ cross-version compatibility promise.
 
 ## Unreleased
 
-- Shared Reeb wire encodings and raw arithmetic in `TDA.Reeb.Complexity.Encoding` provide
+- Shared Reeb wire encodings and raw arithmetic in
+  `TDAFrontier.Reeb.Complexity.Encoding` provide
   polynomial-time certificates for fraction, radius and strict-grid scans, signed fraction
   comparisons, and one add/subtract step. Their specifications agree with `WireFraction` reads,
   and occurrence counts for diagram and decision codes are bounded by their encoded lengths.
