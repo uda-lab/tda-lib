@@ -11083,3 +11083,4 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.Reduction.exists_sublevelHomologyBasis_of_isColumnReduction
 #print axioms TDA.Persistence.Reduction.finrank_prefixHomology_of_isColumnReduction
 #print axioms TDA.Persistence.Reduction.finrank_sublevelHomology_of_isColumnReduction
+#print axioms TDA.Persistence.Reduction.enum_degreewiseFaceIndex
