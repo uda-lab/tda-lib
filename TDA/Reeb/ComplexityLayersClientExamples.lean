@@ -11,8 +11,9 @@ import TDA.Reeb.IntervalTranslation
 # Using Reeb layers, flag graphs and reachability from outside the library
 
 One layer diagram, a circle with two arms, is placed on two rational grids that share only the
-height `1`, and its two versions are compared on the union grid. Simple graphs on a client vertex
-type are compared through their flag diagrams, and pendant-leaf graphs through `plain_iff`.
+height `1`, and its two versions are compared on the union grid. A second diagram on the upper grid
+is compared with the first one in the same way. Simple graphs on a client vertex type are compared
+through their flag diagrams, and pendant-leaf graphs through `plain_iff`.
 Reachability bits decide which points of the realization lie in one component of a window.
 -/
 
@@ -46,6 +47,17 @@ private def armed : Layers 2 where
     | ⟨0, _⟩ => fun _ => (0 : Fin 1)
     | ⟨1, _⟩ => fun z => z
 
+/-- The diagram `armed` with its two tops identified. -/
+private def closed : Layers 2 where
+  verts := ![1, 1, 1]
+  arcs := ![2, 2]
+  left := fun e => match e with
+    | ⟨0, _⟩ => fun _ => (0 : Fin 1)
+    | ⟨1, _⟩ => fun _ => (0 : Fin 1)
+  right := fun e => match e with
+    | ⟨0, _⟩ => fun _ => (0 : Fin 1)
+    | ⟨1, _⟩ => fun _ => (0 : Fin 1)
+
 private def common : Σ k, Grid k := unionGrid lowGrid highGrid
 
 private theorem low_extends : Extends lowGrid common.2 := unionGrid_extends_left _ _
@@ -55,6 +67,8 @@ private theorem high_extends : Extends highGrid common.2 := unionGrid_extends_ri
 private def lowSplit : Layers common.1 := splitLayers lowGrid common.2 low_extends armed
 
 private def highSplit : Layers common.1 := splitLayers highGrid common.2 high_extends armed
+
+private def closedSplit : Layers common.1 := splitLayers highGrid common.2 high_extends closed
 
 -- The height `1` occurs in both grids and once in the union: five levels, not six.
 example : List.ofFn common.2.q = [-(1 / 2), 0, 1, 3, 4] := by decide +kernel
@@ -108,15 +122,15 @@ private noncomputable def armedInterleaving {ε : ℝ≥0} (hε : 1 ≤ ε) :
     (intervalComponentsOver.mapIso
       ((ofFiniteData armed.data).levelOverIso lowGrid.real highGrid.real))
 
-private theorem high_nonempty {ε : ℝ≥0} (hε : ε < 1) :
-    Nonempty ((armed.data.toCosheaf highGrid.real).obj (ioi (3 + ε))) := by
+private theorem high_nonempty (L : Layers 2) (v : Fin (L.verts 2)) {ε : ℝ≥0} (hε : ε < 1) :
+    Nonempty ((L.data.toCosheaf highGrid.real).obj (ioi (3 + ε))) := by
   have h : highGrid.real.value 2 ∈ ioi (3 + ε) := by
     have : (ε : ℝ) < 1 := by exact_mod_cast hε
     rw [Grid.real_value, mem_ioi]
     norm_num [highGrid]
     linarith
   exact ⟨partsEquiv _ _ _
-    (Quot.mk link ⟨.inl ⟨2, (0 : Fin 2)⟩, (support_inl_le_envelope_iff _ _ 2 _).2 h⟩)⟩
+    (Quot.mk link ⟨.inl ⟨2, v⟩, (support_inl_le_envelope_iff _ _ 2 _).2 h⟩)⟩
 
 private theorem low_isEmpty (ε : ℝ≥0) :
     IsEmpty ((armed.data.toCosheaf lowGrid.real).obj (thicken ε (ioi (3 + ε)))) := by
@@ -137,10 +151,18 @@ private theorem split_reebAt_iff (ε : ℝ≥0) :
   · intro h
     obtain ⟨i⟩ := (splitReebAt_iff low_extends high_extends armed armed ε).1 h
     by_contra hε
-    exact (Interleaving.isEmpty_of_nonempty_of_isEmpty (high_nonempty (not_le.1 hε))
+    exact (Interleaving.isEmpty_of_nonempty_of_isEmpty (high_nonempty armed (0 : Fin 2) (not_le.1 hε))
       (low_isEmpty ε)).false i.symm
   · exact fun hε => (splitReebAt_iff low_extends high_extends armed armed ε).2
       ⟨armedInterleaving hε⟩
+
+/-- Two different diagrams on the two grids: no radius below `1` interleaves them, since only the
+upper one reaches the height `4`. -/
+private theorem two_diagrams {ε : ℝ≥0} (h : ReebAt common.2 lowSplit closedSplit ε) : 1 ≤ ε := by
+  obtain ⟨i⟩ := (splitReebAt_iff low_extends high_extends armed closed ε).1 h
+  by_contra hε
+  exact (Interleaving.isEmpty_of_nonempty_of_isEmpty
+    (high_nonempty closed (0 : Fin 1) (not_le.1 hε)) (low_isEmpty ε)).false i.symm
 
 /-- The predicate on the subdivisions bounds the distance of the original cosheaves. -/
 private theorem original_distance_le {ε : ℝ≥0}
@@ -174,18 +196,17 @@ example : ¬ IsoYes common.2 lowSplit highSplit := fun h =>
 
 /-! ### Simple graphs through their flag diagrams -/
 
-private inductive Stop
-  | centre | north | east | west
-  deriving DecidableEq, Fintype
+/-- The vertices of the first graph: `none` is its centre. -/
+private abbrev Stop := Option (Fin 3)
 
-/-- Three spokes at `centre`. -/
+/-- Three spokes at `none`. -/
 private abbrev star : SimpleGraph Stop where
-  Adj a b := (a = .centre ∧ b ≠ .centre) ∨ (b = .centre ∧ a ≠ .centre)
+  Adj a b := (a = none ∧ b ≠ none) ∨ (b = none ∧ a ≠ none)
   symm := ⟨by decide⟩
   loopless := ⟨by decide⟩
 
-/-- Three spokes at the position `2`. -/
-private abbrev wheel : SimpleGraph (Fin 4) where
+/-- The star with its centre at the position `2`. -/
+private abbrev shifted : SimpleGraph (Fin 4) where
   Adj a b := (a = 2 ∧ b ≠ 2) ∨ (b = 2 ∧ a ≠ 2)
   symm := ⟨by decide⟩
   loopless := ⟨by decide⟩
@@ -197,23 +218,19 @@ private abbrev line : SimpleGraph (Fin 4) where
   loopless := ⟨by decide⟩
 
 private def stopPosition : Stop ≃ Fin 4 where
-  toFun
-    | .centre => 0
-    | .north => 1
-    | .east => 2
-    | .west => 3
-  invFun := ![.centre, .north, .east, .west]
+  toFun a := a.elim 0 Fin.succ
+  invFun := ![none, some 0, some 1, some 2]
   left_inv := by decide
   right_inv := by decide
 
 private def starTable : Adj 4 := .ofSimpleGraph star stopPosition
 
-private def wheelTable : Adj 4 := .ofSimpleGraph wheel (.refl _)
+private def shiftedTable : Adj 4 := .ofSimpleGraph shifted (.refl _)
 
 private def lineTable : Adj 4 := .ofSimpleGraph line (.refl _)
 
 example : edgePairs starTable = [(0, 1), (0, 2), (0, 3)] ∧
-    edgePairs wheelTable = [(0, 2), (1, 2), (2, 3)] ∧
+    edgePairs shiftedTable = [(0, 2), (1, 2), (2, 3)] ∧
     edgePairs lineTable = [(0, 1), (1, 2), (2, 3)] := by decide
 
 -- All three flag diagrams have block sizes `4, 3` and `6`.
@@ -224,38 +241,34 @@ example : (flags starTable).verts 0 = 4 ∧ (flags starTable).verts 1 = 3 ∧
   decide
 
 /-- From a flag-diagram isomorphism to an adjacency-preserving bijection. -/
-private theorem same_adjacency (h : IsoYes levels01 (flags starTable) (flags wheelTable)) :
-    ∃ p : Stop ≃ Fin 4, ∀ a b, wheel.Adj (p a) (p b) ↔ star.Adj a b := by
-  obtain ⟨i⟩ := (flags_ofSimpleGraph_iff star wheel stopPosition (.refl _)).1 h
+private theorem same_adjacency (h : IsoYes levels01 (flags starTable) (flags shiftedTable)) :
+    ∃ p : Stop ≃ Fin 4, ∀ a b, shifted.Adj (p a) (p b) ↔ star.Adj a b := by
+  obtain ⟨i⟩ := (flags_ofSimpleGraph_iff star shifted stopPosition (.refl _)).1 h
   exact ⟨i.toEquiv, fun _ _ => i.map_rel_iff⟩
 
-private def starToWheel : star ≃g wheel where
-  toFun
-    | .centre => 2
-    | .north => 0
-    | .east => 1
-    | .west => 3
-  invFun := ![.north, .east, .centre, .west]
+private def starToShifted : star ≃g shifted where
+  toFun a := a.elim 2 ![0, 1, 3]
+  invFun := ![some 0, some 1, none, some 2]
   left_inv := by decide
   right_inv := by decide
   map_rel_iff' := by decide +revert
 
 /-- From a graph isomorphism to a flag-diagram isomorphism. -/
-private theorem star_wheel_flags : IsoYes levels01 (flags starTable) (flags wheelTable) :=
-  (flags_ofSimpleGraph_iff star wheel stopPosition (.refl _)).2 ⟨starToWheel⟩
+private theorem star_shifted_flags : IsoYes levels01 (flags starTable) (flags shiftedTable) :=
+  (flags_ofSimpleGraph_iff star shifted stopPosition (.refl _)).2 ⟨starToShifted⟩
 
-example : SameAdj starTable.bit wheelTable.bit := (flags_iff _ _).1 star_wheel_flags
+example : SameAdj starTable.bit shiftedTable.bit := (flags_iff _ _).1 star_shifted_flags
 
-example : ∃ p : Stop ≃ Fin 4, ∀ a b, wheel.Adj (p a) (p b) ↔ star.Adj a b :=
-  same_adjacency star_wheel_flags
+example : ∃ p : Stop ≃ Fin 4, ∀ a b, shifted.Adj (p a) (p b) ↔ star.Adj a b :=
+  same_adjacency star_shifted_flags
 
 /-- Equal block sizes do not make the diagrams isomorphic: no vertex of `line` has degree `3`. -/
 private theorem star_line_flags : ¬ IsoYes levels01 (flags starTable) (flags lineTable) := by
   rw [starTable, lineTable, flags_ofSimpleGraph_iff]
   rintro ⟨i⟩
-  have h3 : star.degree .centre = 3 := by decide
+  have h3 : star.degree none = 3 := by decide
   have hle : ∀ v, line.degree v ≤ 2 := by decide
-  exact absurd ((i.degree_eq .centre).trans h3) (by have := hle (i .centre); omega)
+  exact absurd ((i.degree_eq none).trans h3) (by have := hle (i none); omega)
 
 /-! ### Pendant-leaf graphs as simple graphs -/
 
@@ -268,17 +281,6 @@ private abbrev leafGraph {n : ℕ} (L : Layers n) : SimpleGraph (Node L) where
 private theorem leafGraph_iff {n : ℕ} (g : Grid n) (L N : Layers n) :
     Nonempty (leafGraph L ≃g leafGraph N) ↔ IsoYes g L N :=
   (sameAdj_iff_nonempty_iso (fun _ _ => Iff.rfl) (fun _ _ => Iff.rfl)).symm.trans (plain_iff g L N)
-
-/-- The diagram `armed` with its two tops identified. -/
-private def closed : Layers 2 where
-  verts := ![1, 1, 1]
-  arcs := ![2, 2]
-  left := fun e => match e with
-    | ⟨0, _⟩ => fun _ => (0 : Fin 1)
-    | ⟨1, _⟩ => fun _ => (0 : Fin 1)
-  right := fun e => match e with
-    | ⟨0, _⟩ => fun _ => (0 : Fin 1)
-    | ⟨1, _⟩ => fun _ => (0 : Fin 1)
 
 private theorem armed_closed : IsEmpty (leafGraph armed ≃g leafGraph closed) := by
   refine ⟨fun i => ?_⟩
@@ -442,7 +444,7 @@ The tops have height `3`, so they are inactive in `(0, 3)` and linked in `(0, �
 token is not linked even to itself. -/
 
 #eval common.2.q |> List.ofFn
-#eval edgePairs wheelTable
+#eval edgePairs shiftedTable
 #eval activeBit lowGrid armed starCell (loopArc 0)
 #eval activeBit lowGrid armed starCell (top 0)
 #eval linkedBit lowGrid armed upperCell (top 0) (top 1)
