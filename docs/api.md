@@ -8922,6 +8922,15 @@ written as `TopologicalSheaf.ofMathlib F`. Use `TopologicalSheaf.asSource` and
 `TopologicalSheaf.asTarget` to give an underived functor the carrier as its source or target.
 Use the carrier's instances when forming derived functors and their categories.
 
+The public adapter laws `TopologicalSheaf.toMathlib_ofMathlib`,
+`homToMathlib_ofMathlib`, `homToMathlib_id` and `homToMathlib_comp` state the object and map
+round trips, identity, and composition without requiring client proofs to unfold the adapters;
+the reassociated composition form is `homToMathlib_comp_assoc`.
+For pushforward, `toMathlib_pushforward_obj` and `homToMathlib_pushforward_map` give the
+corresponding object and map results. `asSource_preservesFiniteLimits` carries a finite-limit
+instance through the source adapter; `asSource_preservesFiniteLimits_of_rightAdjoint` obtains the
+instance directly from a Mathlib sheaf adjunction.
+
 `TDA.Sheaf.DerivedPlus` uses `TopologicalSheaf (ModuleCat k) X` and its bounded below derived
 category `DerivedCategory.Plus`. Its sheaf statements use one universe `u`: `k : Type u`,
 values in `ModuleCat.{u} k` and spaces in `TopCat.{u}`. The band modules below use `u = 0`.

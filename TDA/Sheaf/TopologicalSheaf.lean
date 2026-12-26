@@ -10,7 +10,7 @@ noncomputable section
 
 open CategoryTheory Limits TopologicalSpace
 
-universe u v w z
+universe u v w z uD vD
 
 namespace TDA.Sheaf
 
@@ -47,12 +47,28 @@ def ofMathlib (F : TopCat.Sheaf C X) : TopologicalSheaf C X := F
 /-- Regard an object of the carrier for derived functors as a Mathlib sheaf. -/
 def toMathlib (F : TopologicalSheaf C X) : TopCat.Sheaf C X := F
 
+/-- Returning a Mathlib sheaf to its original carrier is a public object round trip. -/
+@[simp] theorem toMathlib_ofMathlib (F : TopCat.Sheaf C X) :
+    toMathlib (ofMathlib F) = F := rfl
+
 instance [Abelian (TopCat.Sheaf C X)] (F G : TopologicalSheaf C X) : HasBinaryBiproduct F G :=
   inferInstanceAs (HasBinaryBiproduct F.toMathlib G.toMathlib)
 
 /-- Regard a morphism on the carrier for derived functors as a morphism of Mathlib sheaves. -/
 def homToMathlib {F G : TopologicalSheaf C X} (f : F ⟶ G) :
     F.toMathlib ⟶ G.toMathlib := f
+
+/-- `homToMathlib` returns a morphism that entered through `ofMathlib`. -/
+@[simp] theorem homToMathlib_ofMathlib {F G : TopCat.Sheaf C X} (f : F ⟶ G) :
+    homToMathlib (f : ofMathlib F ⟶ ofMathlib G) = f := rfl
+
+/-- `homToMathlib` preserves identity morphisms. -/
+@[simp] theorem homToMathlib_id (F : TopologicalSheaf C X) :
+    homToMathlib (𝟙 F) = 𝟙 F.toMathlib := rfl
+
+/-- `homToMathlib` preserves composition. -/
+@[simp, reassoc] theorem homToMathlib_comp {F G H : TopologicalSheaf C X}
+    (f : F ⟶ G) (g : G ⟶ H) : homToMathlib (f ≫ g) = homToMathlib f ≫ homToMathlib g := rfl
 
 instance injectiveToMathlib (F : TopologicalSheaf C X) [h : Injective F] :
     Injective F.toMathlib := h
@@ -74,6 +90,27 @@ def asTarget (F : D ⥤ TopCat.Sheaf C X) : D ⥤ TopologicalSheaf C X := F
 def asSource (F : TopCat.Sheaf C X ⥤ D) : TopologicalSheaf C X ⥤ D := F
 
 end Functors
+
+section FunctorLimits
+
+variable {D : Type uD} [Category.{vD} D]
+
+/-- A finite-limit-preserving functor out of Mathlib sheaves still preserves finite limits
+when viewed as a functor out of the derived sheaf carrier. -/
+instance asSource_preservesFiniteLimits (F : TopCat.Sheaf C X ⥤ D) [PreservesFiniteLimits F] :
+    PreservesFiniteLimits (asSource F) where
+  preservesFiniteLimits J _ _ := inferInstanceAs (PreservesLimitsOfShape J F)
+
+/-- A right adjoint out of Mathlib sheaves preserves finite limits after it is viewed as a
+functor out of the carrier used for derived functors. -/
+theorem asSource_preservesFiniteLimits_of_rightAdjoint
+    {F : D ⥤ TopCat.Sheaf C X} {G : TopCat.Sheaf C X ⥤ D} (adj : F ⊣ G) :
+    PreservesFiniteLimits (asSource G) := by
+  letI : PreservesLimitsOfSize.{0, 0} G := adj.rightAdjoint_preservesLimits
+  letI : PreservesFiniteLimits G := PreservesLimitsOfSize.preservesFiniteLimits.{0, 0} G
+  exact asSource_preservesFiniteLimits G
+
+end FunctorLimits
 
 variable (C)
 
@@ -102,6 +139,17 @@ instance [HasFiniteLimits C] : PreservesFiniteLimits (forget C X) where
 /-- Direct image along a continuous map. -/
 def pushforward (f : X ⟶ Y) : TopologicalSheaf C X ⥤ TopologicalSheaf C Y :=
   TopCat.Sheaf.pushforward C f
+
+/-- The carrier pushforward returns the Mathlib pushforward object through `toMathlib`. -/
+@[simp] theorem toMathlib_pushforward_obj (f : X ⟶ Y) (F : TopCat.Sheaf C X) :
+    toMathlib ((pushforward C f).obj (ofMathlib F)) =
+      (TopCat.Sheaf.pushforward C f).obj F := rfl
+
+/-- The carrier pushforward map returns the Mathlib pushforward map through `homToMathlib`. -/
+@[simp] theorem homToMathlib_pushforward_map (f : X ⟶ Y)
+    {F G : TopCat.Sheaf C X} (g : F ⟶ G) :
+    homToMathlib ((pushforward C f).map (g : ofMathlib F ⟶ ofMathlib G)) =
+      (TopCat.Sheaf.pushforward C f).map g := rfl
 
 variable (A : Type*) [Category.{w} A] {FA : A → A → Type*} {CA : A → Type w}
 variable [∀ U V, FunLike (FA U V) (CA U) (CA V)] [ConcreteCategory.{w} A FA]

@@ -135,6 +135,9 @@ cross-version compatibility promise.
 
 - Changed derived sheaf signatures to use `TDA.Sheaf.TopologicalSheaf`, which is
   definitionally equal to `TopCat.Sheaf` and supplies its own category and functor instances.
+- Added public round-trip laws for the `TopologicalSheaf` Mathlib carrier and pushforward adapters,
+  plus finite-limit preservation bridges for `asSource` and right adjoints. The client examples
+  compile degree-zero counit naturality and both PL restriction comparison squares.
 - Changed `isIso_baseChange_of_isIso` to a theorem, with the same `IsIso` instance supplied
   by a registration indexed by the base-change morphism.
 
