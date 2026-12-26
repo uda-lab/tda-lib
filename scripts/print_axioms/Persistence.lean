@@ -10914,6 +10914,15 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.Morse.Optimal.CheckerExamples.empty_graph_checker_accepts_four
 #print axioms TDA.Persistence.Morse.Optimal.CheckerExamples.empty_graph_checker_rejects_five
 #print axioms TDA.Persistence.RationalPresentationInput.validateInput_eq_ok_of_support
+#print axioms TDA.Persistence.AlgebraicCertificatesClientExamples.selfCertificate_valid
+#print axioms TDA.Persistence.AlgebraicCertificatesClientExamples.certificate_gives_interleaving
+#print axioms TDA.Persistence.AlgebraicCertificatesClientExamples.supplied_interleaving_gives_certificate
+#print axioms TDA.Persistence.AlgebraicCertificatesClientExamples.rawPair_validated
+#print axioms TDA.Persistence.AlgebraicCertificatesClientExamples.encoded_certificate_accepted
+#print axioms TDA.Persistence.AlgebraicCertificatesClientExamples.encoder_recovers_acceptance_from_interleaving
+#print axioms TDA.Persistence.AlgebraicCertificatesClientExamples.pathGraph_cover
+#print axioms TDA.Persistence.AlgebraicCertificatesClientExamples.pathGraph_reaches_threshold
+#print axioms TDA.Persistence.AlgebraicCertificatesClientExamples.pathGraph_has_checked_pairs
 #print axioms TDA.Persistence.Morse.Optimal.decodeFaces_toWire
 #print axioms TDA.Persistence.Morse.Optimal.toWire_faces
 #print axioms TDA.Persistence.Morse.Optimal.toWire_threshold
