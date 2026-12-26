@@ -4445,6 +4445,8 @@ import TDA
 #print axioms TDA.Reeb.Complexity.checkReeb
 #print axioms TDA.Reeb.Complexity.checkReeb_length
 #print axioms TDA.Reeb.Complexity.checkReeb_iff
+#print axioms TDA.Reeb.Complexity.eps_zero
+#print axioms TDA.Reeb.RGraph.constructibleHeightDistance_eq_geometricInterleavingDistance
 
 -- Geometric Reeb distances and carrier transport client examples (Issue #1848).
 #print axioms TDA.Reeb.GeometricReebClientExamples.line_path_distance_lt_two

@@ -972,3 +972,4 @@ import TDA
 #print axioms TDA.Topology.MultiNerveMapDecidableEqExamples.mergedCell_formula
 #print axioms TDA.Topology.MultiNerveMapDecidableEqExamples.mergedCell_support_is_singleton
 #print axioms TDA.Topology.MultiNerveMapDecidableEqExamples.mergedCell_has_nonempty_support
+#print axioms TDA.Topology.multiNerveMapWithDecidableEq_eq_multiNerveMap

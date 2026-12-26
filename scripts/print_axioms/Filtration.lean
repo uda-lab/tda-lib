@@ -1268,3 +1268,7 @@ import TDA
 #print axioms TDA.Filtration.SparseRips.OrderFreeUniverseExamples.TriPtOne
 #print axioms TDA.Filtration.SparseRips.OrderFreeUniverseExamples.triSeedOne
 #print axioms TDA.Filtration.SparseRips.OrderFreeUniverseExamples.triPtOne_sparseLogDiagramOrderFree_bottleneck_le_zmod2
+#print axioms TDA.Filtration.mem_usedVertices_of_face
+#print axioms TDA.Filtration.mem_usedVertices_iff
+#print axioms TDA.Filtration.supportLabel_injOn
+#print axioms TDA.Filtration.supportLabel_mem_totalFaceRelabelEquiv_iff

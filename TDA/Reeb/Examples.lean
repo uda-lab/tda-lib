@@ -91,3 +91,4 @@ import TDA.Reeb.Complexity.ReachPathExamples
 import TDA.Reeb.Complexity.WireExamples
 import TDA.Reeb.Complexity.MergePartsExamples
 import TDA.Reeb.Complexity.MergeBridgeExamples
+import TDA.Reeb.ComplexityVerifierClientExamples
