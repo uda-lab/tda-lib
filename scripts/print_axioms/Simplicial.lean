@@ -1108,3 +1108,4 @@ import TDA
 #print axioms TDA.Simplicial.Patch.decoded_downClosed
 #print axioms TDA.Simplicial.Patch.decodedHomologyIso
 #print axioms TDA.Simplicial.Patch.finrank_homology_eq_beta2
+#print axioms TDA.Simplicial.Patch.decodedHomologyIso_hom

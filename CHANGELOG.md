@@ -17,8 +17,8 @@ cross-version compatibility promise.
 - Downstream interface lemmas for the port complex and its simplex stream, exercised by
   `TDA.Simplicial.PatchClientExamples`:
   - `TDA.Simplicial.Patch.DecodedHomology` adds `mem_decoded_iff`, `decoded_downClosed`,
-    `decodedHomologyIso` and `finrank_homology_eq_beta2`, which identify the homology of a complex
-    built from the decoded stream with that of the port complex.
+    `decodedHomologyIso`, `decodedHomologyIso_hom` and `finrank_homology_eq_beta2`, which identify
+    the homology of a complex built from the decoded stream with that of the port complex.
   - `mat_apply`, `fill_patch` and `loop_row` evaluate a matrix entry, a constant patch filling and a
     row loop.
 

@@ -156,7 +156,8 @@ private noncomputable def oracle (w : List ℕ) : ℕ :=
 /-- On the wire of any input the oracle answers the second Betti number of the port complex. -/
 private theorem oracle_wire (s : Sparse) : oracle (runEval s).wire = beta2 s.ports := by
   have hq : ∀ t, t ∈ (run s).1.map vertices ↔ t ∈ decoded s := fun t => by
-    rw [run_fst, decoded]
+    rw [← List.mem_toFinset, (run_correctness s oracle).2.1, mem_decoded_iff, Finset.mem_image]
+    rfl
   have h : (∀ t ∈ (run s).1.map vertices, t.Nonempty) ∧
       ∀ t ∈ (run s).1.map vertices, ∀ u ⊆ t, u.Nonempty → u ∈ (run s).1.map vertices :=
     ⟨fun t ht => by
@@ -182,9 +183,7 @@ private theorem parsed_faces : ∃ q, parseWire (runEval input).wire = some q �
   ⟨(run input).1, (run_correctness input oracle).2.2.1, (run_correctness input oracle).1,
     (run_correctness input oracle).2.1⟩
 
-private theorem scale_input : scale input = 19 := by
-  rw [scale, inputWords, mass_input]
-  rfl
+private theorem scale_input : scale input = 19 := by decide
 
 /-- The charged work is within the linear bound. -/
 private theorem work_input : (run input).2 + 1 ≤ 4096 * 19 :=

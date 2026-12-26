@@ -9,7 +9,9 @@ A consumer of the emitted stream sees simplices as finite sets of natural number
 `beta2 s.ports` is stated on the port complex, whose vertices are `Fin (size s.ports)`. This
 module compares the two. `mem_decoded_iff` identifies the decoded simplices, `decoded_downClosed`
 makes them the faces of a complex on `ℕ`, and `decodedHomologyIso` identifies the homology of any
-such complex with that of the port complex, in every degree and over every ring.
+such complex with that of the port complex, in every degree and over every ring;
+`decodedHomologyIso_hom` computes its map. One such complex is mathlib's image complex
+`(K s.ports).map Fin.val`.
 `finrank_homology_eq_beta2` is the degree-two binary case, which supplies the oracle hypothesis of
 `run_correctness`.
 -/
@@ -70,6 +72,15 @@ noncomputable def decodedHomologyIso (s : Sparse) (L : PreAbstractSimplicialComp
       inv_hom_id := by
         rw [← simplicialHomologyMap_comp, h₂.simplicialHomologyMap_eq R n,
           simplicialHomologyMap_id] }
+
+/-- The isomorphism to the homology of the decoded complex is induced by the vertex map that sends
+each vertex to its number. -/
+theorem decodedHomologyIso_hom (s : Sparse) (L : PreAbstractSimplicialComplex ℕ)
+    (hL : ∀ t, t ∈ L ↔ t ∈ decoded s) (R : Type*) [Ring R] (n : ℕ)
+    (φ : VertexMap (K s.ports) L) (hφ : ∀ i, φ i = i.val) :
+    (decodedHomologyIso s L hL R n).hom = simplicialHomologyMap R φ n := by
+  refine congrArg (fun ψ => simplicialHomologyMap R ψ n) (VertexMap.ext fun i => ?_)
+  exact (hφ i).symm
 
 /-- The binary second Betti number of a complex on `ℕ` whose faces are the decoded simplices is
 `beta2 s.ports`. -/

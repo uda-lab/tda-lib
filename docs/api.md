@@ -755,10 +755,9 @@ any two triangles of column `j`, including columns with no ports.
 Over `F = ZMod 2`, `δ P x e` sums the coefficients of triangles incident to edge `e`.
 `boundaryMatrix_entry_eq_incident` gives each binary boundary-matrix entry, and
 `boundaryMatrix_mulVec_eq_delta` identifies the matrix action after `edgeEquiv` and `triEquiv`
-reindexing. `fill P v` extends column values across their patch triangles and vanishes on the
-padding triangle (`fill_patch`); `loop P b` places each row value on its three row edges
-(`loop_row`). `fillLinear` is the
-linear filling map, and `fillLinear_apply`, `fill_injective` and `loop_injective` specify its
+reindexing. `fill P v` extends column values across their patch triangles (`fill_patch`) and
+vanishes on the padding triangle; `loop P b` places each row value on its three row edges
+(`loop_row`). `fillLinear` is the linear filling map, and `fillLinear_apply`, `fill_injective` and `loop_injective` specify its
 action and the injectivity of both maps. `boundary_fill` computes the filling boundary as
 `loop P (mat P *ᵥ v)`, while `supported_iff` characterizes exactly the boundaries of fillings.
 
@@ -817,7 +816,8 @@ says that a finite set of natural numbers is decoded exactly when it is the imag
 of a face of `complex s.ports`, and `decoded_downClosed` that the decoded simplices are closed
 under nonempty subsets. For a complex `L` on `ℕ` whose faces are the decoded simplices,
 `decodedHomologyIso` identifies the homology of the port complex with that of `L`, over every ring
-and in every degree. `finrank_homology_eq_beta2` states that the binary second homology of `L` has
+and in every degree, and `decodedHomologyIso_hom` computes it as the map induced by `Fin.val`. One
+such complex is mathlib's `(K s.ports).map Fin.val`. `finrank_homology_eq_beta2` states that the binary second homology of `L` has
 dimension `beta2 s.ports`, which is the oracle hypothesis of `run_correctness`.
 
 `TDA.Simplicial.PatchClientExamples` (imported by `TDA.Simplicial.Examples`) uses the port complex
