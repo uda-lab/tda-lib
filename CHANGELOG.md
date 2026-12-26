@@ -8,6 +8,12 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- Supplied constructible-height presentations now expose their graph comparison through
+  `RGraph.HeightPresentation.reebGraphOfHeightIso`, identifying that presentation graph with
+  the graph selected by `RGraph.reebGraphOfHeight`. The companion
+  `RGraph.HeightPresentation.geometricInterleavingDistance_eq_constructibleHeightDistance`
+  equates the distance of supplied presentation graphs with the constructible-height distance.
+
 - Downstream interface lemmas for support thresholds and the unit-edge subdivision, exercised by
   `TDA.Simplicial.LocalizationMeshClientExamples`:
   - `FiniteComplex.sum_face` and `FiniteComplex.card_face` evaluate sums over the faces of one
