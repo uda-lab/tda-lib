@@ -41,7 +41,7 @@
 #     by `"` followed by the same number of `#`; recognised where the `r` cannot be part of
 #     an identifier;
 #   * escaped identifiers `«…»` are opaque (a `--`, `/-` or `"` inside is part of the name) and
-#     appear in the code stream as `«x»`, except exact `sorry`, `admit` and `sorryAx` names in
+#     appear in the code stream as `«x»`, except an exact `sorryAx` name in
 #     hole-scan modes; length() and substr() agree on `«` whether the awk counts bytes or
 #     characters;
 #   * character literals `'x'` / `'\n'` are opaque, recognised only where a `'` cannot be part
@@ -191,7 +191,7 @@ function skipGuillemets(s, i,   k) {
 }
 function sorryEscapedIdentifier(s, i, j,   name) {
   name = substr(s, i + LG, j - i - LG - LGC)
-  return (name == "sorry" || name == "admit" || name == "sorryAx") ? name : "«x»"
+  return name == "sorryAx" ? name : "«x»"
 }
 function rootLineOk(s,   toks, nt, k, t) {
   nt = split(s, toks, /[[:space:]]+/); k = 1
