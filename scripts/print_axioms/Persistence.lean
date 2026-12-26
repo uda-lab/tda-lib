@@ -348,6 +348,8 @@ import TDA
 #print axioms TDA.Persistence.structureMapRank_rankBarcode
 #print axioms TDA.Persistence.rankBarcode_barcodeModule
 #print axioms TDA.Persistence.rankBarcode_eq_iff
+
+-- TDA.Persistence.Interval: direct structure-map rank interface for Issue #1836.
 #print axioms TDA.Persistence.structureMapRank_eq_finrank_range
 
 -- TDA.Persistence.RankBarcodeIso: transition-map rank and canonical barcode invariance.

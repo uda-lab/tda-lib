@@ -58,28 +58,38 @@ private theorem clientConstantFilter_ordered_bound (k : Type) [Field k] (n : ℕ
     ← dgmOrderFree_eq_dgm k (clientConstantFilter 1) n]
   exact clientConstantFilter_orderfree_bound k n
 
-private abbrev clientSourceComplex : PreAbstractSimplicialComplex (Fin 2) := ⊤
+private def clientFullComplex (α : Type u) : PreAbstractSimplicialComplex α where
+  faces := {s | s.Nonempty}
+  isRelLowerSet_faces := fun {_} hs => ⟨hs, fun _ _ ht => ht⟩
+
+private theorem clientFullComplex_mem_iff (α : Type u) (s : Finset α) :
+    s ∈ clientFullComplex α ↔ s.Nonempty := Iff.rfl
+
+private abbrev clientSourceComplex : PreAbstractSimplicialComplex (Fin 2) :=
+  clientFullComplex (Fin 2)
 
 private abbrev clientMiddleComplex :
-    PreAbstractSimplicialComplex (ULift.{1} (Fin 3)) := ⊤
+    PreAbstractSimplicialComplex (ULift.{1} (Fin 3)) :=
+  clientFullComplex (ULift.{1} (Fin 3))
 
 private abbrev clientTargetComplex :
-    PreAbstractSimplicialComplex (ULift.{2} (Fin 4)) := ⊤
+    PreAbstractSimplicialComplex (ULift.{2} (Fin 4)) :=
+  clientFullComplex (ULift.{2} (Fin 4))
 
 private def clientFirstVertexMap : VertexMap clientSourceComplex clientMiddleComplex :=
   VertexMap.ofFaceImage (fun _ => ULift.up (0 : Fin 3)) (by
     intro s hs
-    change (s.image (fun _ => ULift.up (0 : Fin 3))).Nonempty
-    exact hs.image _)
+    apply (clientFullComplex_mem_iff (ULift.{1} (Fin 3)) _).mpr
+    exact ((clientFullComplex_mem_iff (Fin 2) s).mp hs).image _)
 
 private def clientSecondVertexMap : VertexMap clientMiddleComplex clientTargetComplex :=
   VertexMap.ofFaceImage (fun _ => ULift.up (0 : Fin 4)) (by
     intro s hs
-    change (s.image (fun _ => ULift.up (0 : Fin 4))).Nonempty
-    exact hs.image _)
+    apply (clientFullComplex_mem_iff (ULift.{2} (Fin 4)) _).mpr
+    exact ((clientFullComplex_mem_iff (ULift.{1} (Fin 3)) s).mp hs).image _)
 
 private def clientSourceVertex : Face clientSourceComplex 0 :=
-  ⟨{0}, by change ({0} : Finset (Fin 2)).Nonempty; decide, by decide⟩
+  ⟨{0}, (clientFullComplex_mem_iff (Fin 2) {0}).mpr (by simp), by decide⟩
 
 private noncomputable def clientSourceCycle (R : Type) [Ring R] :
     simplicialCycles clientSourceComplex R 0 :=
