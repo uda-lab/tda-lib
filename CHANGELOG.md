@@ -8,6 +8,12 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- Shared Reeb wire encodings and raw arithmetic in
+  `TDAFrontier.Reeb.Complexity.Encoding` provide
+  polynomial-time certificates for fraction, radius and strict-grid scans, signed fraction
+  comparisons, and one add/subtract step. Their specifications agree with `WireFraction` reads,
+  and occurrence counts for diagram and decision codes are bounded by their encoded lengths.
+
 - `TDA.Persistence.CompactSliceMaximizationClientExamples` supplies generic theorems for
   candidatewise bounds, unequal cokernel ranks, strict thresholds at a maximizing left-axis
   point, and interior slice evaluation. Its fresh client presentations exercise the equal-rank
