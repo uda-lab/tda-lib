@@ -10699,9 +10699,6 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.RationalBottleneck.integerPresentation_finite_length
 #print axioms TDA.Persistence.RationalBottleneck.rationalFiniteAt_eq_offDiagonalBars_get
 #print axioms TDA.Persistence.RationalBottleneck.rationalEssentialAt_eq_essentialBirths_get
-#print axioms TDA.Persistence.RationalBottleneck.RationalDiagram.mem_offDiagonalBars
-#print axioms TDA.Persistence.RationalBottleneck.denominator_mem_common_dvd
-#print axioms TDA.Persistence.RationalBottleneck.denominator_mem_common_dvd_right
 #print axioms TDA.Persistence.Reduction.Counted.PresentationBarcode.Examples.nonunitCancellationFixture_evaluates
 #print axioms TDA.Persistence.InterleavingComplexity.ValidAt.intro
 #print axioms TDA.Persistence.InterleavingComplexity.ValidAt.fits_A
@@ -11107,3 +11104,9 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.AlgebraicCertificatesClientExamples.pathGraph_cover
 #print axioms TDA.Persistence.AlgebraicCertificatesClientExamples.pathGraph_reaches_threshold
 #print axioms TDA.Persistence.AlgebraicCertificatesClientExamples.pathGraph_has_checked_pairs
+#print axioms TDA.Persistence.RationalBottleneck.RationalDiagram.offDiagonalBarPosition
+#print axioms TDA.Persistence.RationalBottleneck.RationalDiagram.offDiagonalBarPosition_get
+#print axioms TDA.Persistence.RationalBottleneck.RationalDiagram.offDiagonalBarPosition_injective
+#print axioms TDA.Persistence.RationalBottleneck.denominator_mem_common_dvd
+#print axioms TDA.Persistence.RationalBottleneck.denominator_mem_common_dvd_right
+#print axioms TDA.Persistence.ThresholdMatching.thresholdBottleneck_value_eq_max_of_len_eq

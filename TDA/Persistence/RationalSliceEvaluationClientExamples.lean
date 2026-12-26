@@ -190,13 +190,13 @@ private theorem clientFiniteChartEndpoints
         (chartDiagram X z).offDiagonalBars.get i =
           (generatorHeights X z j, relationHeights X z k) := by
   let D := chartDiagram X z
-  have hi := List.get_mem D.offDiagonalBars i
-  have hi' : D.offDiagonalBars.get i ∈ D.finiteBars :=
-    (RationalBottleneck.RationalDiagram.mem_offDiagonalBars D _).mp hi |>.1
   have hfinite : D.offDiagonalBars.get i ∈
       TDA.Persistence.Reduction.PresentationBarcode.finiteBars
         X.coefficients (generatorHeights X z) (relationHeights X z) := by
-    simpa only [D, chartDiagram_finiteBars_eq] using hi'
+    rw [← RationalBottleneck.RationalDiagram.offDiagonalBarPosition_get D i]
+    have hbar : D.finiteBars.get (D.offDiagonalBarPosition i) ∈ D.finiteBars :=
+      List.get_mem D.finiteBars _
+    simpa only [D, chartDiagram_finiteBars_eq] using hbar
   rw [TDA.Persistence.Reduction.PresentationBarcode.finiteBars_eq_pivotPairs] at hfinite
   rcases List.mem_filterMap.mp hfinite with ⟨p, hp, hpair⟩
   let E := TDA.Persistence.Reduction.PresentationBarcode.eventPositionEquiv

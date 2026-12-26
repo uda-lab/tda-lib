@@ -28,7 +28,7 @@ cross-version compatibility promise.
   evaluation from fresh validated and invalid raw presentations, permutation invariance, finite
   winner classification and witness cost, and indexed chart-bar provenance through public imports.
   The API adds `computeStored_of_validateInput_eq_ok`, `chartDiagram_finiteBars_eq`,
-  `chartDiagram_essentialBirths_eq`, `RationalDiagram.mem_offDiagonalBars`,
+  `chartDiagram_essentialBirths_eq`,
   `denominator_mem_common_dvd` and `denominator_mem_common_dvd_right` to expose the validation
   branch and endpoint-index bridges used by those clients.
 - Supplied constructible-height presentations now expose their graph comparison through
@@ -617,6 +617,14 @@ cross-version compatibility promise.
   algebraic-certificate client uses this bridge to construct an accepted shift-one bit list
   from a fresh presentation, recover its validated pair and interleaving, and evaluate the
   Morse matching checker on valid and invalid fresh data.
+
+- `RationalDiagram.offDiagonalBarPosition` maps each filtered off-diagonal occurrence back to
+  its position in the input `finiteBars` list. `offDiagonalBarPosition_get` preserves the bar
+  value, and `offDiagonalBarPosition_injective` keeps repeated occurrences at distinct input
+  positions. `TDA.Persistence.ThresholdMatchingClientExamples` exercises this bridge with the
+  checked threshold-bottleneck witness. The component-value bridge is
+  `thresholdBottleneck_value_eq_max_of_len_eq`. It identifies the
+  reported value with the checked witness threshold when essential-list lengths are equal.
 
 - Serialize rooted graph targets as natural-number face lists and pair-count thresholds in
   `TDA.Persistence.Morse.Optimal.Wire`. `decodeFaces` checks sortedness, face sizes and finite-input
