@@ -105,6 +105,27 @@ cross-version compatibility promise.
   `diagonalIdeal_le_incidenceToEndAlgHom_ker`, `incidenceToEndAlgHom_ker_le_diagonalIdeal`,
   `diagram_eq_map_of_realize_reindex_orderIso`, `rank_realize_map_orderIso`, and
   `ordinaryBarcode_regrade_orderIso`.
+
+- Added the `frontier/` Lake package, which builds with TDA and cslib-frontier v4.37.0.
+- Changed the generated reassociation lemmas
+  `TDA.Sheaf.stalkPullbackSheafIso_hom_naturality_assoc` and
+  `TDA.Sheaf.stalkExternalTensorIso_naturality_assoc` to state compositions with
+  right-associated parentheses.
+- Changed these public definitions to `noncomputable`:
+
+  - `TDA.Persistence.RectangleMeasure.boxRectangleCell`
+  - `TDA.Persistence.FiniteBarcode.inducedDomain`
+  - `TDA.Persistence.IntervalMatching.boolLeftSupport`
+  - `TDA.Persistence.IntervalMatching.boolRightSupport`
+  - `TDA.Persistence.IntervalMatching.infiniteRightSupport`
+  - `TDA.Persistence.RealIntervalDecomposition.scalarSupport`
+  - `TDA.Persistence.RealIntervalExamples.accumulatingInterval`
+  - `TDA.Reeb.Examples.twoOpens`
+  - `TDA.Topology.ConvexNerveInclusionExamples.Annulus.boxes`
+  - `TDA.Topology.ConvexNerveInclusionExamples.Annulus.enlargedBoxes`
+  - `TDA.Topology.ConvexNerveInclusionExamples.triangleIntervals`
+  - `TDA.Topology.Examples.twoOpens`
+
 - Changed derived sheaf signatures to use `TDA.Sheaf.TopologicalSheaf`, which is
   definitionally equal to `TopCat.Sheaf` and supplies its own category and functor instances.
 - Changed `isIso_baseChange_of_isIso` to a theorem, with the same `IsIso` instance supplied

@@ -12,6 +12,7 @@ import sys
 IGNORED_GENERATED_PREFIXES = (
     b".lake/",
     b"docbuild/.lake/",
+    b"frontier/.lake/",
     b"build/",
     b"docs/note/build/",
     b".agents/scratch/",
@@ -27,6 +28,9 @@ def is_build_relevant(path: bytes) -> bool:
     if path.startswith(b"lakefile"):
         return True
     if path in (b"lean-toolchain", b"lake-manifest.json", b"comparator.json"):
+        return True
+    if path in (b"frontier/lean-toolchain", b"frontier/lakefile.toml",
+                b"frontier/lake-manifest.json"):
         return True
     return path.startswith(b"scripts/") or path.startswith(b".github/workflows/")
 

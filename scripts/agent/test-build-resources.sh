@@ -59,6 +59,18 @@ with tempfile.TemporaryDirectory(prefix='lean-resources-') as temporary:
     pair(False)
     # A Lake artifact cache shared by separate worktrees is an exclusive resource too.
     pair(True, base / 'shared-artifact-cache')
+    # A nested Frontier package can share outputs even when the TDA roots are disjoint.
+    frontier_build = base / 'frontier-build'
+    frontier_build.mkdir()
+    for root in (a, b):
+        frontier = root / 'frontier'
+        (frontier / '.lake').mkdir(parents=True)
+        (frontier / 'lakefile.toml').write_text('name = "fixture"\n')
+        (frontier / '.lake/build').symlink_to(frontier_build, target_is_directory=True)
+    pair(True)
+    for root in (a, b):
+        (root / 'frontier/.lake/build').unlink()
+    pair(False)
     # Shared build target via two distinct .lake directories.
     shared = base / 'shared-build'
     shared.mkdir()

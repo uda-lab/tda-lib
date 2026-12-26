@@ -13,8 +13,8 @@ if [ "$tool" = lake ]; then
     [ "$project" != / ] || { echo 'ERROR: no Lake project in cwd ancestry' >&2; exit 64; }
     project=${project%/*}; project=${project:-/}
   done
-  case "$project" in "$ROOT"|"$ROOT/docbuild") ;;
-    *) echo 'ERROR: run the Lean wrapper from its own checkout or docbuild project.' >&2; exit 64 ;;
+  case "$project" in "$ROOT"|"$ROOT/docbuild"|"$ROOT/frontier") ;;
+    *) echo 'ERROR: run the Lean wrapper from its own checkout, docbuild, or frontier.' >&2; exit 64 ;;
   esac
 fi
 for arg in "$@"; do

@@ -252,3 +252,28 @@ jobs:
       - name: Build skipped (no build-relevant changes)
         if: steps.changes.outputs.build != 'true'
         run: echo "No Lean sources, build config, scripts or workflows changed; textual guards passed."
+
+  frontier:
+    name: frontier
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
+    env:
+      LEAN_NUM_THREADS: '2'
+    defaults:
+      run:
+        working-directory: frontier
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+          build: false
+          test: false
+          lint: false
+          use-mathlib-cache: false
+          use-github-cache: false
+      - name: Fetch pinned mathlib cache
+        run: ../scripts/lean.sh lake exe cache get
+      - name: Build TDA Frontier
+        run: ../scripts/lean.sh lake build

@@ -1,0 +1,17 @@
+name = "tda-frontier"
+reservoir = false
+defaultTargets = ["TDAFrontier"]
+packagesDir = "../.lake/packages"
+allowNonModules = true
+
+[[require]]
+name = "TDA"
+path = ".."
+
+[[require]]
+name = "cslib-frontier"
+git = "https://github.com/cslib-community/cslib-frontier"
+rev = "v4.37.0"
+
+[[lean_lib]]
+name = "TDAFrontier"

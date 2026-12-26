@@ -90,8 +90,9 @@ def resources(root):
                     visit(dependency)
 
     visit(Path(root))
-    if (Path(root) / 'docbuild/lakefile.toml').exists():
-        visit(Path(root) / 'docbuild')
+    for subproject in ('docbuild', 'frontier'):
+        if (Path(root) / subproject / 'lakefile.toml').exists():
+            visit(Path(root) / subproject)
     return sorted(str(path) for path in paths)
 
 
