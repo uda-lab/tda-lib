@@ -1,6 +1,8 @@
 import TDA.Reeb.ConstructibleHeightDistance
+import TDA.Reeb.ComponentsDiscrete
 import TDA.Reeb.FunctionalDistortionBand
 import TDA.Reeb.FunctionalDistortionComparison
+import TDA.Mapper.GraphPLConstructibleHeight
 
 open Set
 open scoped NNReal ENNReal
@@ -53,11 +55,7 @@ theorem discrete_height_path_distance_eq_top {X : Type u} [TopologicalSpace X]
     heightPathDistance f x x' = ⊤ := by
   have noPath : IsEmpty (Path x x') := by
     refine ⟨fun γ => ?_⟩
-    have hconst : Function.IsConst γ.extend :=
-      γ.extend.continuous.isConst_of_preconnectedSpace
-    have hEnds : γ.extend 0 = γ.extend 1 := hconst 0 1
-    rw [Path.extend_zero, Path.extend_one] at hEnds
-    exact hxx' hEnds
+    exact hxx' (TDA.Reeb.joined_eq_of_discrete (A := X) ⟨γ⟩)
   exact heightPathDistance_eq_top_of_noPath f noPath
 
 example :
@@ -109,6 +107,54 @@ theorem presented_distance_transport {X : Type u} {Y : Type v} {X' : Type u₁} 
     ((RGraph.isConstructibleHeight_iff_nonempty g).2 ⟨Hg⟩)
     ((RGraph.isConstructibleHeight_iff_nonempty f').2 ⟨Hf'⟩)
     ((RGraph.isConstructibleHeight_iff_nonempty g').2 ⟨Hg'⟩) e hef e' heg
+
+theorem graphPL_lifted_presentation_bound {V : Type 1} [Finite V]
+    (G : SimpleGraph V) (h g : V → ℝ) :
+    let f := TDA.Reeb.GraphPL.plHeight G h
+    let g' := TDA.Reeb.GraphPL.plHeight G g
+    let fUp := f.comp ⟨ULift.down.{2}, continuous_uliftDown⟩
+    let gUp := g'.comp ⟨ULift.down.{2}, continuous_uliftDown⟩
+    let hf : RGraph.IsConstructibleHeight f :=
+      TDA.Mapper.GraphPL.isConstructibleHeight_plHeight G h
+    let hg : RGraph.IsConstructibleHeight g' :=
+      TDA.Mapper.GraphPL.isConstructibleHeight_plHeight G g
+    let hfUp : RGraph.IsConstructibleHeight fUp := hf.ulift
+    let hgUp : RGraph.IsConstructibleHeight gUp := hg.ulift
+    RGraph.constructibleHeightDistance
+        ((RGraph.isConstructibleHeight_iff_nonempty fUp).2 ⟨hfUp.presentation⟩)
+        ((RGraph.isConstructibleHeight_iff_nonempty gUp).2 ⟨hgUp.presentation⟩) ≤
+      edist (UniformFun.ofFun h) (UniformFun.ofFun g) := by
+  dsimp only
+  let hf := TDA.Mapper.GraphPL.isConstructibleHeight_plHeight G h
+  let hg := TDA.Mapper.GraphPL.isConstructibleHeight_plHeight G g
+  let hfUp : RGraph.IsConstructibleHeight
+      ((TDA.Reeb.GraphPL.plHeight G h).comp ⟨ULift.down.{2}, continuous_uliftDown⟩) := hf.ulift
+  let hgUp : RGraph.IsConstructibleHeight
+      ((TDA.Reeb.GraphPL.plHeight G g).comp ⟨ULift.down.{2}, continuous_uliftDown⟩) := hg.ulift
+  have htransport := presented_distance_transport
+    hf.presentation hg.presentation hfUp.presentation hgUp.presentation
+    (Homeomorph.ulift.symm) (by intro x; rfl) (Homeomorph.ulift.symm) (by intro x; rfl)
+  rw [← htransport]
+  exact TDA.Mapper.GraphPL.constructibleHeightDistance_plHeight_le_edist G h g
+
+private def clientGraph : SimpleGraph (ULift.{1} (Fin 4)) := ⊤
+
+private def clientGraphHeight (v : ULift.{1} (Fin 4)) : ℝ :=
+  ((v.down.val : ℕ) : ℝ) ^ 2
+
+private def clientGraphHeight' (v : ULift.{1} (Fin 4)) : ℝ :=
+  3 - ((v.down.val : ℕ) : ℝ)
+
+example := graphPL_lifted_presentation_bound clientGraph clientGraphHeight clientGraphHeight'
+
+example :
+    let hf := TDA.Mapper.GraphPL.isConstructibleHeight_plHeight clientGraph clientGraphHeight
+    RGraph.reebGraphOfHeight hf ≅ RGraph.reebGraphOfHeight hf.ulift := by
+  dsimp only
+  exact RGraph.reebGraphOfHeightIsoOfHomeomorph
+    (TDA.Mapper.GraphPL.isConstructibleHeight_plHeight clientGraph clientGraphHeight)
+    (TDA.Mapper.GraphPL.isConstructibleHeight_plHeight clientGraph clientGraphHeight).ulift
+    Homeomorph.ulift.symm (by intro x; rfl)
 
 end
 
