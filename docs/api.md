@@ -7649,6 +7649,31 @@ The component APIs are `WireFraction.write`, `readGrid` and `readRadius`, with
 counts. `WireDiagram.layers_of_asMerge` recovers the layer diagram after successful merge
 validation, and `WireDiagram.asMerge_layers` recovers a merge tree from its layer diagram.
 
+#### Shared raw encodings and scans
+
+Import `TDA.Reeb.Complexity.Encoding` for the shared `encFraction`, `encDiagram`, `encIso` and
+`encDecision` encodings. `fractionValue` interprets a raw signed numerator magnitude and
+denominator, while `fractionValid` accepts exactly positive denominators without negative zero.
+`validRadius` agrees with `WireFraction.readRadius`; `validGrid` accepts a nonempty list of valid
+fractions with strictly increasing adjacent values and agrees with `WireFraction.readGrid` via
+`GridRead`.
+
+`fractionLT`, `fractionLE` and `fractionEq` compare valid raw tuples by signed cross
+multiplication, return false if either tuple is invalid, and agree with the corresponding rational
+comparison. This keeps unreduced inputs such as `1/2` and `2/4` equal without normalizing them.
+`shiftFraction (a, (b, subtract))` returns the explicit product-denominator sum or difference;
+invalid inputs produce `(false, 0, 1)`, and a zero result has a positive sign. Its value and
+validity are specified by `shiftFraction_value` and `shiftFraction_valid`.
+
+`fractionValid_poly`, `validRadius_poly`, `validGrid_poly`, the three comparison cost theorems,
+and `shiftFraction_poly` certify these operations under the shared encodings. The occurrence
+bounds `diagramOccurrenceCount_le_encDiagram_length`,
+`isoOccurrenceCount_le_encIso_length` and `decisionOccurrenceCount_le_encDecision_length` count
+the height, vertex-marker and arc occurrences against encoded size. Module fixtures check signed
+comparison, equality of `1/2` and `2/4`, addition to `8/8`, subtraction to positive `0/8`, invalid
+zero-denominator and negative-zero inputs, invalid-shift fallback, and empty, equal-height and
+increasing-grid scans.
+
 ### Geometric smoothing and distance formulas
 
 For every finite real graph `A` and every radius `ε ≥ 0`,
