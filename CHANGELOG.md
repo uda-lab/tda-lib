@@ -8,6 +8,12 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- Supplied constructible-height presentations now expose their graph comparison through
+  `RGraph.HeightPresentation.reebGraphOfHeightIso`, identifying that presentation graph with
+  the graph selected by `RGraph.reebGraphOfHeight`. The companion
+  `RGraph.HeightPresentation.geometricInterleavingDistance_eq_constructibleHeightDistance`
+  equates the distance of supplied presentation graphs with the constructible-height distance.
+
 - Downstream interface lemmas for support relabelling, cover refinement and order-free Mapper
   modules, exercised by `TDA.Mapper.RelabelRefinementClientExamples`:
   - `mem_usedVertices_of_face`, `mem_usedVertices_iff`, `supportLabel_injOn` and

@@ -4447,6 +4447,18 @@ import TDA
 #print axioms TDA.Reeb.Complexity.checkReeb_iff
 #print axioms TDA.Reeb.Complexity.eps_zero
 #print axioms TDA.Reeb.RGraph.constructibleHeightDistance_eq_geometricInterleavingDistance
+
+-- Geometric Reeb distances and carrier transport client examples (Issue #1848).
+#print axioms TDA.Reeb.GeometricReebClientExamples.line_path_distance_lt_two
+#print axioms TDA.Reeb.GeometricReebClientExamples.line_path_distance_eq_band_distance
+#print axioms TDA.Reeb.GeometricReebClientExamples.discrete_height_path_distance_eq_top
+#print axioms TDA.Reeb.GeometricReebClientExamples.supplied_witness_bounds_geometric_distance
+#print axioms TDA.Reeb.GeometricReebClientExamples.reverse_factor_three
+#print axioms TDA.Reeb.GeometricReebClientExamples.presented_height_distance_le_edist
+#print axioms TDA.Reeb.GeometricReebClientExamples.presented_distance_transport
+#print axioms TDA.Reeb.GeometricReebClientExamples.graphPL_lifted_presentation_bound
+#print axioms TDA.Reeb.RGraph.HeightPresentation.reebGraphOfHeightIso
+#print axioms TDA.Reeb.RGraph.HeightPresentation.geometricInterleavingDistance_eq_constructibleHeightDistance
 #print axioms TDA.Reeb.Complexity.Grid.real_value
 #print axioms TDA.Reeb.Complexity.view_level
 #print axioms TDA.Reeb.Complexity.splitLayers_verts_of_eq
