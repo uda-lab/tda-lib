@@ -36,6 +36,16 @@ example : Sat clientFormula := by
   · refine ⟨1, ?_⟩
     simp [clientFormula]
 
+example {n m : ℕ} (φ : Formula n m) (c y : ℝ≥0∞) (hc₁ : 1 ≤ c)
+    (hc₃ : c < 3) (hlo : dist (corner (tests φ)) ≤ y)
+    (hhi : y ≤ c * dist (corner (tests φ))) :
+    y < 3 ↔ Sat φ := by
+  calc
+    y < 3 ↔ InverseOK (corner (tests φ)) :=
+      estimate_lt_three_iff (corner (tests φ))
+        (dim_pos (n + 2) (2 * n + 1) (1 + 3 * n + m)) c y hc₁ hc₃ hlo hhi
+    _ ↔ Sat φ := (corner_iff (tests φ)).trans (tests_iff φ)
+
 example (c y : ℝ≥0∞) (hc₁ : 1 ≤ c) (hc₃ : c < 3)
     (hlo : dist (corner (tests clientFormula)) ≤ y)
     (hhi : y ≤ c * dist (corner (tests clientFormula))) :
@@ -56,7 +66,7 @@ private def clientCycle : Graph where
 private def clientCycleCover : Finset (Fin 5) := {0, 2, 4}
 
 private theorem clientCycle_covered : covers clientCycle clientCycleCover := by
-  unfold covers clientCycle
+  unfold clientCycle
   intro e he
   change e ∈ [(0, 1), (0, 4), (1, 2), (2, 3), (3, 4)] at he
   simp only [List.mem_cons, List.not_mem_nil, or_false] at he
@@ -107,6 +117,21 @@ example :
       0 ≤ ps.length ∧
         ∃ rank : Fin (input isolatedClientGraph).length → ℕ,
           TDA.Persistence.Morse.MatchingInput.check (input isolatedClientGraph) ps rank = true := by
-  apply (TDA.Persistence.Morse.Optimal.reaches_iff_checked isolatedClientGraph 0).mp
-  apply (cover_iff_reaches isolatedClientGraph (capacity isolatedClientGraph)).mp
-  exact ⟨∅, isolatedClient_covered, Nat.zero_le _⟩
+  have hreach := (cover_iff_reaches isolatedClientGraph (capacity isolatedClientGraph)).mp
+    ⟨∅, isolatedClient_covered, Nat.zero_le _⟩
+  have hsub : capacity isolatedClientGraph - capacity isolatedClientGraph = 0 :=
+    Nat.sub_self _
+  rw [hsub] at hreach
+  exact (TDA.Persistence.Morse.Optimal.reaches_iff_checked isolatedClientGraph 0).mp hreach
+
+private def isolatedClientRank : Fin (input isolatedClientGraph).length → ℕ :=
+  fun i => (input isolatedClientGraph).length - i.val
+
+-- The same empty pair list is accepted with the reverse position rank and rejected with a
+-- constant rank on this fresh nontrivial input.
+#eval TDA.Persistence.Morse.MatchingInput.check (input isolatedClientGraph)
+  ([] : TDA.Persistence.Morse.MatchingInput.Pairs (input isolatedClientGraph))
+  isolatedClientRank
+
+#eval TDA.Persistence.Morse.MatchingInput.check (input isolatedClientGraph)
+  ([] : TDA.Persistence.Morse.MatchingInput.Pairs (input isolatedClientGraph)) (fun _ => 0)
