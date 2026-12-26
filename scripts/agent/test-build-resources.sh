@@ -10,8 +10,13 @@ import subprocess
 import sys
 import tempfile
 import time
+import tomllib
 
 source = Path(sys.argv[1])
+frontier_config = (source / 'frontier/lakefile.toml').read_bytes()
+frontier_manifest = json.loads((source / 'frontier/lake-manifest.json').read_bytes())
+assert tomllib.loads(frontier_config.decode()).get('packagesDir', '.lake/packages') == '.lake/packages'
+assert frontier_manifest['packagesDir'] == '.lake/packages'
 with tempfile.TemporaryDirectory(prefix='lean-resources-') as temporary:
     base = Path(temporary)
     def workspace(name):
@@ -85,7 +90,7 @@ with tempfile.TemporaryDirectory(prefix='lean-resources-') as temporary:
     for root in (a, b):
         frontier = root / 'frontier'
         (frontier / '.lake').mkdir(parents=True)
-        (frontier / 'lakefile.toml').write_text('name = "fixture"\n')
+        (frontier / 'lakefile.toml').write_bytes(frontier_config)
         (frontier / '.lake/build').symlink_to(frontier_build, target_is_directory=True)
     pair(True)
     for root in (a, b):
@@ -93,11 +98,26 @@ with tempfile.TemporaryDirectory(prefix='lean-resources-') as temporary:
     frontier_packages = base / 'frontier-packages'
     frontier_packages.mkdir()
     for root in (a, b):
-        (root / 'frontier/.lake/packages').symlink_to(frontier_packages, target_is_directory=True)
+        project = root / 'frontier'
+        (project / 'lake-manifest.json').write_text(json.dumps({'packagesDir': 'custom-packages'}))
+        (project / 'custom-packages').symlink_to(frontier_packages, target_is_directory=True)
     pair(True)
     for root in (a, b):
-        (root / 'frontier/.lake/packages').unlink()
+        project = root / 'frontier'
+        (project / 'custom-packages').unlink()
+        (project / 'lake-manifest.json').unlink()
+        assert not (project / '.lake/packages').exists()
     pair(False)
+    shared_config = base / 'shared-config'
+    shared_config.mkdir()
+    for project_a, project_b in ((a, b), (a / 'frontier', b / 'frontier')):
+        for project in (project_a, project_b):
+            (project / '.lake').mkdir(exist_ok=True)
+            (project / '.lake/config').symlink_to(shared_config, target_is_directory=True)
+        pair(True)
+        for project in (project_a, project_b):
+            (project / '.lake/config').unlink()
+        pair(False)
     # Lock discovery and the wrapper use the same nested project config policy.
     nested = a / 'frontier'
     (nested / 'lakefile.toml').unlink()
@@ -110,15 +130,16 @@ with tempfile.TemporaryDirectory(prefix='lean-resources-') as temporary:
     (nested / 'lakefile.toml').touch()
     subprocess.run(helper + ['--check-project', str(a), str(nested)], check=True)
     manifest = nested / 'lake-manifest.json'
-    manifest.write_text('{')
-    rejected = subprocess.run(helper + [str(a)], capture_output=True, text=True)
-    assert rejected.returncode != 0 and str(manifest) in rejected.stderr
+    for contents in ('{', '{"packages": [null]}', '{"packages": [{"type": "other"}]}'):
+        manifest.write_text(contents)
+        rejected = subprocess.run(helper + [str(a)], capture_output=True, text=True)
+        assert rejected.returncode != 0 and str(manifest) in rejected.stderr
     manifest.unlink()
     # Shared build target via two distinct .lake directories.
     shared = base / 'shared-build'
     shared.mkdir()
     for root in (a, b):
-        (root / '.lake').mkdir()
+        (root / '.lake').mkdir(exist_ok=True)
         (root / '.lake/build').symlink_to(shared, target_is_directory=True)
     pair(True)
     for root in (a, b):

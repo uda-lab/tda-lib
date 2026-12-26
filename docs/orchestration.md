@@ -206,7 +206,8 @@ are included before creation. The wrappers acquire locks in a common order
 and retain them across nested checks and documentation generation. Independent worktrees
 with separate mutable dependencies do not share a host-wide build lock. The Lake wrapper
 accepts this checkout and the TOML projects `docbuild/` and `frontier/`.
-Resource discovery covers their build and dependency directories during root operations too.
+Resource discovery covers their build, configuration and dependency directories during root
+operations too.
 Project and configuration redirection outside that set is rejected. Manifest `lakeDir`
 and `packagesDir` select the discovered paths. Explicit Lean outputs (`-o`, `-i`, `-c`, `-b`
 and snapshot output options) must stay within these protected resources; temporary fixture

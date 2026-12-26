@@ -94,15 +94,22 @@ def resources(root):
         except (OSError, ValueError) as error:
             raise ValueError(f'{manifest}: {error}') from error
         lake = package / data.get('lakeDir', '.lake')
-        paths.update((lake.resolve(), (lake / 'build').resolve()))
-        build_links(lake / 'build')
+        paths.add(lake.resolve())
+        for output in (lake / 'build', lake / 'config'):
+            paths.add(output.resolve())
+            build_links(output)
         packages = package / data.get('packagesDir', str(lake / 'packages'))
         paths.add(packages.resolve())
         for entry in data.get('packages', []):
-            dependency = (package / entry['dir'] if entry.get('type') == 'path'
-                          else packages / entry['name'])
-            if entry.get('subDir'):
-                dependency /= entry['subDir']
+            if not isinstance(entry, dict) or entry.get('type') not in ('path', 'git'):
+                raise ValueError(f'{manifest}: expected a path or git dependency entry')
+            location = entry.get('dir' if entry['type'] == 'path' else 'name')
+            subdir = entry.get('subDir')
+            if not isinstance(location, str) or (subdir is not None and not isinstance(subdir, str)):
+                raise ValueError(f'{manifest}: invalid dependency path or name')
+            dependency = (package if entry['type'] == 'path' else packages) / location
+            if subdir:
+                dependency /= subdir
             visit(dependency)
         # Also cover materialized dependencies before/without a manifest.
         if packages.is_dir():

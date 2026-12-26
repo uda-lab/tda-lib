@@ -316,8 +316,8 @@ jobs:
         run: |
           set -eu
           ../scripts/lean.sh lake exe cache get
-          if [ ! -s .lake/packages/mathlib/.lake/build/lib/lean/Mathlib.olean ]; then
-            echo "ERROR: mathlib cache did not provide Mathlib.olean" >&2
+          if ! ../scripts/lean.sh lake build --no-build +Mathlib; then
+            echo "ERROR: mathlib cache is incomplete; Frontier build requires prebuilt mathlib" >&2
             exit 1
           fi
       - name: Build TDA Frontier
