@@ -12,8 +12,8 @@ import TDA.Reeb.IntervalTranslation
 
 One layer diagram, a circle with two arms, is placed on two rational grids that share only the
 height `1`, and its two versions are compared on the union grid. A second diagram on the upper grid
-is compared with the first one in the same way. Simple graphs on a client vertex type are compared
-through their flag diagrams, and pendant-leaf graphs through `plain_iff`.
+is shown not to be interleaved with the first one below radius `1`. Simple graphs on a client vertex
+type are compared through their flag diagrams, and pendant-leaf graphs through `plain_iff`.
 Reachability bits decide which points of the realization lie in one component of a window.
 -/
 
@@ -151,7 +151,8 @@ private theorem split_reebAt_iff (ε : ℝ≥0) :
   · intro h
     obtain ⟨i⟩ := (splitReebAt_iff low_extends high_extends armed armed ε).1 h
     by_contra hε
-    exact (Interleaving.isEmpty_of_nonempty_of_isEmpty (high_nonempty armed (0 : Fin 2) (not_le.1 hε))
+    exact (Interleaving.isEmpty_of_nonempty_of_isEmpty
+      (high_nonempty armed (0 : Fin 2) (not_le.1 hε))
       (low_isEmpty ε)).false i.symm
   · exact fun hε => (splitReebAt_iff low_extends high_extends armed armed ε).2
       ⟨armedInterleaving hε⟩
