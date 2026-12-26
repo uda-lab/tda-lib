@@ -24,6 +24,8 @@ example : (run emptyInput).1 =
     [.v 0, .v 1, .v 2, .e 0 1, .e 0 2, .e 1 2, .t 0 1 2] := by
   decide
 
+example : (run emptyInput).1 = emit emptyInput := run_fst emptyInput
+
 example : (runEval emptyInput).columnCount = 0 := by
   simpa [emptyInput] using run_columnCount emptyInput
 
@@ -261,7 +263,7 @@ example (c : ℕ) : (run (emptyColumns c)).1.length = 20 * c + 7 := by
   rw [run_fst, emit_length]
   simp [emptyColumns, mass, Sparse.ports]
 
-example (c : ℕ) : (run (emptyColumns c)).2 = 2979 * c + 467 := by
+example (c : ℕ) : (run (emptyColumns c)).2 = 3121 * c + 515 := by
   rw [run_work_exact]
   simp [emptyColumns, mass, Sparse.ports]
 
@@ -344,7 +346,7 @@ example (k : ℕ) : (run (repeatedColumn k)).1.length = 35 * k + 33 := by
   simp [repeatedColumn]
   omega
 
-example (k : ℕ) : (run (repeatedColumn k)).2 = 3749 * k + 3820 := by
+example (k : ℕ) : (run (repeatedColumn k)).2 = 4012 * k + 4046 := by
   rw [run_work_exact, repeatedColumn_mass]
   simp [repeatedColumn]
   omega

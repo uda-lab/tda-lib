@@ -344,11 +344,12 @@ cross-version compatibility promise.
 
 - Tagged serialization and certified linear word work for sparse port streams in
   `TDA.Simplicial.Patch.WordCost`. `parseWire_serialize`, `run_fst`, `run_columnCount`, and
-  `run_wire_roundtrip` connect the parser and counted stream to B7 emission;
+  `run_wire_roundtrip` connect the parser and counted stream to B7 emission, with recursive
+  base projections and bind additions and per-record serialization operations charged;
   `run_wire_length` counts record tags and vertex words. `run_work_exact` gives the conservative
-  charge for emission, serialization and envelope construction, including traversal successors,
-  append branches and recursive counter additions; `run_work_bound`, `run_word_bound`, and
-  `linear_work` certify the linear operation and numeric-word bounds.
+  charge `410 * r + 3121 * c + 4012 * N + 515` for declared rows `r`, columns `c`, and
+  occurrences `N`; `run_work_bound`, `run_word_bound`, and `linear_work` certify the linear
+  operation and numeric-word bounds.
   The evaluator retains column and occurrence counts for its linear envelope without a second
   indexed mass traversal. `oracle_decode` applies B6's rank recovery to the retained count.
   `run_correctness` proves the face-set, parser and work facts
