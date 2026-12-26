@@ -66,6 +66,7 @@ import TDA.Persistence.Reduction.HollowTriangleReduction
 import TDA.Persistence.Reduction.TriangleSublevelDiagrams
 import TDA.Persistence.Reduction.DelayedEdgeReduction
 import TDA.Persistence.Reduction.PersistencePairsExamples
+import TDA.Persistence.ReductionClientExamples
 import TDA.Persistence.Reduction.ReductionDegreeComponentsExamples
 import TDA.Persistence.Reduction.SimplicialReductionBasisExamples
 import TDA.Persistence.SimplicialExamples
@@ -341,6 +342,7 @@ import TDA.Persistence.CompactSliceChartBoundaryExamples
 import TDA.Persistence.CompactSliceChartDegenerateExamples
 import TDA.Persistence.CompactSliceCandidateFixtureBounds
 import TDA.Persistence.CompactSliceCandidateExamples
+import TDA.Persistence.SliceRegradingClientExamples
 import TDA.Persistence.RationalSliceMatchingDistanceExamples
 import TDA.Persistence.RationalSliceMatchingDistanceSemanticMaximumExamples
 import TDA.Persistence.RationalSliceMatchingDistanceBoundaryCandidateExample
@@ -398,9 +400,11 @@ import TDA.Persistence.Morse.Optimal.ReverseExamples
 import TDA.Persistence.Morse.Optimal.ForwardExamples
 import TDA.Persistence.Morse.Optimal.ThresholdExamples
 import TDA.Persistence.Morse.Optimal.CheckerExamples
+import TDA.Persistence.AlgebraicCertificatesClientExamples
 import TDA.Persistence.Morse.Optimal.WireParserExamples
 import TDA.Persistence.Morse.Optimal.WireGraphExamples
 import TDA.Persistence.UniverseDescentExamples
+import TDA.Persistence.OrderFreeDownstreamClientExamples
 import TDA.Persistence.InterleavingComplexity.CompletionExamples
 import TDA.Persistence.InterleavingComplexity.CornerExamples
 import TDA.Persistence.InterleavingComplexity.SlotsExamples
@@ -420,3 +424,4 @@ import TDA.Persistence.InterleavingComplexity.ExpandShearPositiveExamples
 import TDA.Persistence.InterleavingComplexity.ExpandBoundaryExamples
 import TDA.Persistence.InterleavingComplexity.GapExamples
 import TDA.Persistence.InterleavingComplexity.WireExamples
+import TDA.Persistence.InterleavingComplexityWireClientExamples

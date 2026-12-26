@@ -8,12 +8,32 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- Downstream interface lemmas for support relabelling, cover refinement and order-free Mapper
+  modules, exercised by `TDA.Mapper.RelabelRefinementClientExamples`:
+  - `mem_usedVertices_of_face`, `mem_usedVertices_iff`, `supportLabel_injOn` and
+    `supportLabel_mem_totalFaceRelabelEquiv_iff` describe the used vertices of a finite-face
+    complex and their labels.
+  - `multiNerveMapWithDecidableEq_eq_multiNerveMap` equates the multinerve cell map for the
+    caller's decidable equality with `multiNerveMap`.
+  - `mapperHomologyPModuleOrderFree_obj`, `structureMap_mapperHomologyPModuleOrderFree`,
+    `finrank_range_mapperMap_orderFree` and `mapperBarcodeOrderFree_eq_iff` describe the values,
+    structure maps, ranks and barcode of the order-free Mapper module through order-free
+    simplicial homology.
+  - `GraphPL.constructibleHeightDistance_plHeight_of_equiv` identifies the distance of graph-PL
+    heights on a vertex type in any universe with the distance of the graph-PL Reeb graphs
+    transported to `Type`.
+  - `RGraph.constructibleHeightDistance_eq_geometricInterleavingDistance` states the distance of
+    constructible heights through their selected Reeb graphs.
+
 - One-hot finite-grid Reeb certificates in `TDA.Reeb.Complexity.Verifier`: `proofBits` gives the
   exact two-table length, `checkReeb` checks activity, connectedness, naturality and both round
   trips, and `checkReeb_length` fixes the length of every accepted certificate.
   `checkReeb_iff` characterizes interleaving at the given radius by the existence of an accepted
   certificate. `VerifierExamples` covers empty and identity tables, malformed rows, naturality
   and triangle failures, and a 480-bit merge certificate.
+
+- Public zero-radius conversion in `TDA.Reeb.Complexity.CellShifts`: `eps_zero` identifies
+  `eps ⟨0, le_rfl⟩` with `0` for downstream verifier clients.
 
 - Position-indexed packing in `TDA.Reeb.Complexity.Packing`: `Packs` is equivalent to the
   associated bucket fit, radius-one Reeb interleaving, and strict or closed merge-tree
@@ -58,6 +78,10 @@ cross-version compatibility promise.
   `exists_sublevelHomologyBasis_of_isColumnReduction` identify these classes as bases.
   `finrank_prefixHomology_of_isColumnReduction` and
   `finrank_sublevelHomology_of_isColumnReduction` count their labels.
+
+- The public persistence-rank bridge `structureMapRank_eq_finrank_range` rewrites
+  `structureMapRank` as the `Module.finrank` of the structure-map range, so clients can state
+  original-rank equations without unfolding the rank definition.
 
 - Natural finite-grid tables in `TDA.Reeb.Complexity.ShiftTable`. `Adequate` records the source
   and shifted-level coverage, and `Table` stores component maps with inclusion naturality.
@@ -133,6 +157,12 @@ cross-version compatibility promise.
 
 - Changed derived sheaf signatures to use `TDA.Sheaf.TopologicalSheaf`, which is
   definitionally equal to `TopCat.Sheaf` and supplies its own category and functor instances.
+- Added public round-trip laws for the `TopologicalSheaf` Mathlib carrier and pushforward adapters,
+  plus finite-limit preservation bridges for `asSource` and right adjoints. The client examples
+  compile degree-zero counit naturality and both PL restriction comparison squares.
+- Added `TDA.Sheaf.BandProjectionClientExamples` with
+  `clientLinearProjection_nonexpanding`, plus downstream clients for projected convolution
+  witnesses, finite direction bounds, and normalized rational point-cloud matching.
 - Changed `isIso_baseChange_of_isIso` to a theorem, with the same `IsIso` instance supplied
   by a registration indexed by the base-change morphism.
 
@@ -141,6 +171,8 @@ cross-version compatibility promise.
   `isPersistencePair_iff_columnPivot_of_isColumnReduction` gives reduction independence
   at a fixed compatible order, and `isPersistencePair_iff_columnPivot` reads the library
   reduction. `degreewiseFaceIndex_eq_iff` compares positions across degrees.
+  `enum_degreewiseFaceIndex` identifies the enumerated face at a degreewise face's zero-based
+  position.
   `IsPersistencePair.birth_unique`, `IsPersistencePair.death_unique` and
   `IsPersistencePair.birth_ne_death` give uniqueness and disjoint roles, while
   `IsPersistencePair.index_lt` and `IsPersistencePair.value_le` order the positions and
@@ -303,7 +335,8 @@ cross-version compatibility promise.
   positive emitted instances with satisfiable valid syntax. `parse_emitMask` and
   `validate_emitMask` certify the decoded staircase pair. `wireSize_emitMask_bound`,
   `wireSize_emit_none_le` and `wireSize_emit_bound` bound valid and malformed output by a fixed
-  degree-sixteen polynomial. `WireExamples` checks empty and sparse-name formulas, repeated and
+  degree-sixteen polynomial; `wireSize_emit_bound_explicit` exposes coefficient `10^18` for
+  direct client use. `WireExamples` checks empty and sparse-name formulas, repeated and
   shared names, malformed clause lengths including four occurrences, both grade-list denominators,
   unreduced coordinates, missing and ragged rows, support failure after parsing, zero generators
   and repeated grades.
@@ -507,6 +540,12 @@ cross-version compatibility promise.
   `CheckerExamples` checks the K₂ threshold boundary 252/253, a 588-critical-position one-spoke
   certificate, reversed and duplicate pairs, an invalid rank, and the empty-graph thresholds
   0/4/5. Public theorem statements and checked fixtures are listed in `docs/api.md`.
+
+- `RationalPresentationInput.validateInput_eq_ok_of_support` proves that support conditions for
+  both raw matrices make `validateInput` return their corresponding validated pair. The
+  algebraic-certificate client uses this bridge to construct an accepted shift-one bit list
+  from a fresh presentation, recover its validated pair and interleaving, and evaluate the
+  Morse matching checker on valid and invalid fresh data.
 
 - Serialize rooted graph targets as natural-number face lists and pair-count thresholds in
   `TDA.Persistence.Morse.Optimal.Wire`. `decodeFaces` checks sortedness, face sizes and finite-input

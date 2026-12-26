@@ -145,12 +145,11 @@ private theorem mask_emission_size_le {n t : ℕ} (ht : 1 ≤ t)
           10944000000 * 1824002 + 1) * t^16 := by ring
     _ ≤ 10^18 * t^16 := Nat.mul_le_mul_right (t^16) hcoeff
 
-/-- The emitted code length is bounded by a fixed degree-sixteen polynomial. -/
-theorem wireSize_emit_bound :
-    ∃ C : ℕ, ∀ φ : CNFCode,
-      wireSize (emit φ) ≤ C * (literalCount φ + 1)^16 := by
-  refine ⟨10^18, ?_⟩
-  intro φ
+/- The explicit coefficient below lets clients use a concrete resource bound without
+unpacking the existential theorem. -/
+/-- The emitted code has the explicit degree-sixteen bound with coefficient `10^18`. -/
+theorem wireSize_emit_bound_explicit (φ : CNFCode) :
+    wireSize (emit φ) ≤ 10^18 * (literalCount φ + 1)^16 := by
   let L := literalCount φ
   let t := L + 1
   have ht : 1 ≤ t := by omega
@@ -177,5 +176,11 @@ theorem wireSize_emit_bound :
     calc
       wireSize (emit φ) ≤ 100 := hfixed
       _ ≤ 10^18 * t^16 := by nlinarith
+
+/-- The emitted code length is bounded by a fixed degree-sixteen polynomial. -/
+theorem wireSize_emit_bound :
+    ∃ C : ℕ, ∀ φ : CNFCode,
+      wireSize (emit φ) ≤ C * (literalCount φ + 1)^16 :=
+  ⟨10^18, wireSize_emit_bound_explicit⟩
 
 end TDA.Persistence.InterleavingComplexity

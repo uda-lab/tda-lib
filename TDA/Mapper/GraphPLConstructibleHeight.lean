@@ -1,5 +1,6 @@
 import TDA.Reeb.ConstructibleHeightDistance
 import TDA.Mapper.GraphPLConstructible
+import TDA.Mapper.RefinementHomologyDomainMap
 import TDA.Reeb.GraphPLVertexPerturbation
 
 /-!
@@ -17,6 +18,8 @@ list covering the vertex heights. No equivalence of `V` with a type in universe 
 * For `V : Type`, the Reeb graph is isomorphic to `graphPLReebGraph G h`
   (`reebGraphOfHeightPlHeightIso`), and the distance is the geometric interleaving distance of the
   graph-PL Reeb graphs (`constructibleHeightDistance_plHeight`).
+* For `V : Type u` and an equivalence `e : V ≃ W` with `W : Type`, the distance is that of the
+  graph-PL Reeb graphs transported to `W` (`constructibleHeightDistance_plHeight_of_equiv`).
 -/
 
 open CategoryTheory
@@ -79,6 +82,21 @@ theorem constructibleHeightDistance_plHeight (h g : V → ℝ) :
       geometricInterleavingDistance (graphPLReebGraph G h) (graphPLReebGraph G g) :=
   geometricInterleavingDistance_congr (reebGraphOfHeightPlHeightIso G h)
     (reebGraphOfHeightPlHeightIso G g)
+
+/-- For a vertex type `V` in any universe and an equivalence `e : V ≃ W` with `W : Type`, the
+distance is the geometric interleaving distance of the graph-PL Reeb graphs of the graph and
+heights transported to `W`. -/
+theorem constructibleHeightDistance_plHeight_of_equiv {V : Type u} [Finite V] {W : Type}
+    [Finite W] (e : V ≃ W) (G : SimpleGraph V) (h g : V → ℝ) :
+    constructibleHeightDistance (isConstructibleHeight_plHeight G h)
+        (isConstructibleHeight_plHeight G g) =
+      geometricInterleavingDistance (graphPLReebGraph (G.comap e.symm) (h ∘ e.symm))
+        (graphPLReebGraph (G.comap e.symm) (g ∘ e.symm)) := by
+  let φ := SimpleGraph.Iso.comap e.symm G
+  rw [← constructibleHeightDistance_plHeight]
+  exact (constructibleHeightDistance_congr _ _ _ _
+    (realizationHomeomorph φ) (plHeight_realizationHomeomorph φ fun _ => rfl)
+    (realizationHomeomorph φ) (plHeight_realizationHomeomorph φ fun _ => rfl)).symm
 
 end slice
 

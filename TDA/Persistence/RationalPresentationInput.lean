@@ -91,6 +91,25 @@ def validateInput (X : RawInput) : Except ValidationError ValidatedInput := do
   let right ← validate X.right
   pure ⟨left, right⟩
 
+/-- Two raw presentations with graded support pass validation with the supplied support proofs. -/
+theorem validateInput_eq_ok_of_support (X : RawInput)
+    (hleft : ∀ i j, X.left.coefficients i j ≠ 0 →
+      ∀ c, X.left.generatorGrade j c ≤ X.left.relationGrade i c)
+    (hright : ∀ i j, X.right.coefficients i j ≠ 0 →
+      ∀ c, X.right.generatorGrade j c ≤ X.right.relationGrade i c) :
+    validateInput X = .ok ⟨⟨X.left, hleft⟩, ⟨X.right, hright⟩⟩ := by
+  have hleftCheck : supportCheck X.left = true :=
+    (supportCheck_eq_true_iff X.left).mpr hleft
+  have hrightCheck : supportCheck X.right = true :=
+    (supportCheck_eq_true_iff X.right).mpr hright
+  have hleftValid : validate X.left = .ok ⟨X.left, hleft⟩ := by
+    simp [validate, hleftCheck]
+  have hrightValid : validate X.right = .ok ⟨X.right, hright⟩ := by
+    simp [validate, hrightCheck]
+  unfold validateInput
+  rw [hleftValid, hrightValid]
+  rfl
+
 /-- Interpret a validated matrix as a two-coordinate real matrix presentation. -/
 def ValidatedPresentation.toMatrixPresentation (X : ValidatedPresentation) :
     MatrixPresentation (ZMod 2) (Fin 2 → ℝ)
