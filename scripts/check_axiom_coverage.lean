@@ -17,10 +17,10 @@ generated-name heuristics, so a hand-written theorem named `proof_foo` still nee
 
   * In the default TDA mode, `Lean.isAutoDeclOrPrivate_Internal` retains the existing
     generated-name policy, including Lean's `match_`/`proof_`/`eq_` auxiliary conventions.
-    Frontier uses strict mode instead: it filters actual internal/private names and
-    projections, so a public theorem whose name happens to start with `proof_` is pinned.
-    This may include more generated theorems in Frontier, but cannot hide a user claim by
-    its spelling.
+    Frontier uses strict mode instead: it filters Lean-reserved declarations, private names
+    and projections. It does not classify by name spelling, so a public theorem named
+    `proof_foo` or `«_foo»` still needs a pin. This may include more generated theorems in
+    Frontier, but cannot hide a user claim by its spelling.
   * `structure`/`class` field projections — a `Prop`-valued field elaborates as a
     `theorem`-kind projection function; these are mechanical accessors, not claimed
     results, and Lean does not classify them as auto-generated — `Environment.isProjectionFn`.
@@ -87,7 +87,7 @@ private def isPublicProjectTheorem (strictPublic : Bool) (env : Environment) (n 
   match info with
   | .thmInfo _ =>
     if strictPublic then
-      if n.isInternal || (privateToUserName? n).isSome then return false
+      if isReservedName env n || (privateToUserName? n).isSome then return false
     else if (← isAutoDeclOrPrivate_Internal n) then
       return false
     if env.isProjectionFn n then return false

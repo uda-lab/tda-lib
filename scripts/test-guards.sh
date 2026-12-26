@@ -113,6 +113,16 @@ EOF
 case_ direct_sorry_ax 1 0 <<'EOF'
 def hidden : True := sorryAx
 EOF
+case_ direct_sorry_ax_escaped 1 0 <<'EOF'
+def hidden : True := «sorryAx»
+EOF
+case_ direct_sorry_ax_interpolation 1 0 <<'EOF'
+def hidden : String := s!"{«sorryAx»}"
+EOF
+case_ primed_sorry_ax_identifier 0 0 <<'EOF'
+def sorryAx' : Nat := 0
+def prose : String := "sorryAx in a string"
+EOF
 case_ axiom_marked_and_prose 0 0 <<'EOF'
 axiom a : True -- ALLOW_AXIOM: #3 owner-authorised
 /-- axiom of choice is used via Classical -/
@@ -563,6 +573,9 @@ set_option linter.auxLemma false in public axiom forbidden : True
 EOF
 frontier_guard_case direct_sorryAx check-no-sorry <<'EOF'
 def hidden : True := sorryAx
+EOF
+frontier_guard_case direct_sorryAx_escaped check-no-sorry <<'EOF'
+def hidden : True := «sorryAx»
 EOF
 frontier_symlink_guard_case() {  # frontier_symlink_guard_case <name> <guard>
   local name="$1" guard="$2" d="$tmp/frontier-symlink-guard-$1" got=0 out

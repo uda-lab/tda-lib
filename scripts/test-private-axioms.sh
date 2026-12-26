@@ -185,6 +185,7 @@ cat > "$frontier_tmp/TDAFrontier/AxiomAuditFixture.lean" <<'LEAN'
 import Lean
 namespace TDAFrontier.AxiomAuditFixture
 theorem proof_unpinned : True := by trivial
+theorem «_underbar» : True := by trivial
 end TDAFrontier.AxiomAuditFixture
 LEAN
 cat > "$frontier_tmp/TDA.lean" <<'LEAN'
@@ -226,9 +227,10 @@ TDA_REPO_ROOT="$ROOT" TDA_FRONTIER_FIXTURE="$frontier_tmp" \
     > "$tmp/frontier-coverage.log" 2>&1 || coverage_status=$?
 if [ "$coverage_status" -eq 0 ] || \
    ! grep -F 'MISSING: TDAFrontier.AxiomAuditFixture.proof_unpinned' \
-     "$tmp/frontier-coverage.log" >/dev/null; then
+     "$tmp/frontier-coverage.log" >/dev/null || \
+   ! grep -F 'MISSING:' "$tmp/frontier-coverage.log" | grep -F '_underbar' >/dev/null; then
   cat "$tmp/frontier-coverage.log" >&2
-  echo 'FAIL [frontier-unpinned-public]: coverage accepted an unpinned theorem' >&2
+  echo 'FAIL [frontier-unpinned-public]: coverage accepted a hand-written generated-name theorem' >&2
   exit 1
 fi
 

@@ -37,33 +37,54 @@ def is_build_relevant(path: bytes) -> bool:
 
 
 def frontier_lean_symlink_targets(root: bytes) -> set[bytes]:
-    """Tracked files whose contents can supply a Frontier Lean source or pin."""
+    """Tracked symlink paths and targets that can supply a Frontier Lean source or pin."""
     targets: set[bytes] = set()
+    sep = os.fsencode(os.sep)
+
+    def add_link_chain(path: bytes) -> None:
+        current_path = os.path.normpath(path)
+        seen: set[bytes] = set()
+        while current_path not in seen:
+            seen.add(current_path)
+            try:
+                relative = os.path.relpath(current_path, root)
+            except ValueError:
+                return
+            if relative == b".." or relative.startswith(b".." + sep):
+                return
+            targets.add(os.path.normpath(relative))
+            components = relative.split(sep)
+            component_path = root
+            for index, component in enumerate(components):
+                component_path = os.path.join(component_path, component)
+                if not os.path.islink(component_path):
+                    continue
+                targets.add(os.path.normpath(os.path.relpath(component_path, root)))
+                raw_target = os.readlink(component_path)
+                next_path = raw_target if os.path.isabs(raw_target) else os.path.join(
+                    os.path.dirname(component_path), raw_target
+                )
+                if index + 1 < len(components):
+                    next_path = os.path.join(next_path, *components[index + 1 :])
+                current_path = os.path.normpath(next_path)
+                break
+            else:
+                return
+
     trees = (
         os.path.join(root, b"frontier", b"TDAFrontier"),
         os.path.join(root, b"frontier", b"scripts", b"print_axioms"),
     )
+    links = [os.path.join(root, b"frontier", b"TDAFrontier.lean")]
     for tree in trees:
         for directory, _, files in os.walk(tree, followlinks=False):
             for name in files:
                 if not name.endswith(b".lean"):
                     continue
-                link = os.path.join(directory, name)
-                if not os.path.islink(link):
-                    continue
-                raw_target = os.readlink(link)
-                target = raw_target if os.path.isabs(raw_target) else os.path.normpath(
-                    os.path.join(directory, raw_target)
-                )
-                resolved = os.path.realpath(link)
-                for candidate in (target, resolved):
-                    if os.path.isabs(candidate):
-                        try:
-                            candidate = os.path.relpath(candidate, root)
-                        except ValueError:
-                            continue
-                    if candidate != b".." and not candidate.startswith(b"../"):
-                        targets.add(os.path.normpath(candidate))
+                links.append(os.path.join(directory, name))
+    for link in links:
+        if os.path.islink(link):
+            add_link_chain(link)
     return targets
 
 

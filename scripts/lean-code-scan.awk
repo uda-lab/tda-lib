@@ -40,9 +40,10 @@
 #   * raw string literals `r"…"`, `r#"…"#`, `r##"…"##` … are opaque: no escapes, closed only
 #     by `"` followed by the same number of `#`; recognised where the `r` cannot be part of
 #     an identifier;
-#   * escaped identifiers `«…»` are opaque (a `--`, `/-`, `"` or `sorry` inside is part of the
-#     name) and appear in the code stream as `«x»`; length() and substr() agree on `«` whether
-#     the awk counts bytes or characters;
+#   * escaped identifiers `«…»` are opaque (a `--`, `/-` or `"` inside is part of the name) and
+#     appear in the code stream as `«x»`, except exact `sorry`, `admit` and `sorryAx` names in
+#     hole-scan modes; length() and substr() agree on `«` whether the awk counts bytes or
+#     characters;
 #   * character literals `'x'` / `'\n'` are opaque, recognised only where a `'` cannot be part
 #     of an identifier (`h'` stays an identifier).
 # A declaration keyword may end its line (`axiom` ⏎ `bad : False`); the axiom rule therefore
@@ -95,7 +96,14 @@ mode == "import-lines" && hdone { next }
       }
       if (inLine) { i++; continue }                # `--` inside a hole: rest of line is comment
       if (holeStr) { if (c == "\\") { i += 2; continue } if (c == "\"") holeStr = 0; i++; continue }
-      if (substr(line, i, LG) == G) { i = skipGuillemets(line, i); code = code "«x»"; continue }
+      if (substr(line, i, LG) == G) {
+        j = skipGuillemets(line, i)
+        if (mode == "sorry" || mode == "stable")
+          code = code sorryEscapedIdentifier(line, i, j)
+        else
+          code = code "«x»"
+        i = j; continue
+      }
       if (two == "/-") { holeCmt = 1; i += 2; continue }
       if (two == "--") { inLine = 1; trailing = substr(line, i); i += 2; continue }
       if (c == "\"") { holeStr = 1; code = code "\"\""; i++; continue }
@@ -123,7 +131,12 @@ mode == "import-lines" && hdone { next }
     if (substr(line, i, LG) == G) {
       j = skipGuillemets(line, i)
       keepEscapes = mode == "import" || mode == "imports" || mode == "import-lines"
-      code = code (keepEscapes ? substr(line, i, j - i) : "«x»")
+      if (keepEscapes)
+        code = code substr(line, i, j - i)
+      else if (mode == "sorry" || mode == "stable")
+        code = code sorryEscapedIdentifier(line, i, j)
+      else
+        code = code "«x»"
       i = j; continue
     }
     if (two == "--") { inLine = 1; trailing = substr(line, i); i += 2; continue }
@@ -146,7 +159,7 @@ mode == "import-lines" && hdone { next }
     code = code c; i++
   }
   if ((mode == "sorry" || mode == "stable")) {
-    if (code ~ /(^|[^A-Za-z0-9_])(sorry|admit|sorryAx)([^A-Za-z0-9_]|$)/ && (mode == "stable" || trailing !~ /ALLOW_SORRY: .*#[0-9]+/))
+    if (code ~ /(^|[^A-Za-z0-9_!?'])(sorry|admit|sorryAx)([^A-Za-z0-9_!?']|$)/ && (mode == "stable" || trailing !~ /ALLOW_SORRY: .*#[0-9]+/))
       printf "%s:%d:%s\n", FILENAME, FNR, line
   } else if ((mode == "axiom" || mode == "stable_axiom")) {
     if ((code ~ /^[[:space:]]*(@\[[^]]*\][[:space:]]*)*((public|private|protected|noncomputable|scoped|local)[[:space:]]+)*(axiom|constant|opaque|unsafe)([[:space:]]|$)/ ||
@@ -175,6 +188,10 @@ function hashes(k,   s) { s = ""; while (k-- > 0) s = s "#"; return s }
 function skipGuillemets(s, i,   k) {
   k = index(substr(s, i + LG), GC)
   return (k == 0) ? length(s) + 1 : i + LG + k - 1 + LGC
+}
+function sorryEscapedIdentifier(s, i, j,   name) {
+  name = substr(s, i + LG, j - i - LG - LGC)
+  return (name == "sorry" || name == "admit" || name == "sorryAx") ? name : "«x»"
 }
 function rootLineOk(s,   toks, nt, k, t) {
   nt = split(s, toks, /[[:space:]]+/); k = 1
