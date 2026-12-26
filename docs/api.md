@@ -4307,7 +4307,8 @@ with a degree-`p + 1` death face `d` at a compatible order `e`.
 pivot of the death column in any column reduction for that fixed order.
 `isPersistencePair_iff_columnPivot` specializes this test to `reducedFaceBoundary`.
 `degreewiseFaceIndex_eq_iff` identifies equality of zero-based positions across degrees
-with equality of vertex sets. `IsPersistencePair.birth_unique`,
+with equality of vertex sets. `enum_degreewiseFaceIndex` identifies the face at a degreewise
+zero-based position in its compatible enumeration. `IsPersistencePair.birth_unique`,
 `IsPersistencePair.death_unique` and `IsPersistencePair.birth_ne_death` give uniqueness of
 partners and disjointness of the birth and death roles. `IsPersistencePair.index_lt` puts the
 birth face strictly before the death face, and `IsPersistencePair.value_le` gives the weak

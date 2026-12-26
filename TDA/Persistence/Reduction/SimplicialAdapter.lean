@@ -50,6 +50,12 @@ def degreewiseFaceIndex (e : CompatibleOrder f) (p : ℕ) (s : Face K p) :
     Fin (faceCount K) :=
   e.enum.symm ⟨s.1, s.2.1⟩
 
+omit [LinearOrder V] in
+/-- The enumerated face at a degreewise face's zero-based position is that face. -/
+theorem enum_degreewiseFaceIndex (e : CompatibleOrder f) (p : ℕ) (s : Face K p) :
+    e.enum (degreewiseFaceIndex e p s) = (⟨s.1, s.2.1⟩ : TotalFace K) :=
+  e.enum.apply_symm_apply _
+
 theorem degreewiseFaceIndex_degree (e : CompatibleOrder f) (p : ℕ)
     (s : Face K p) : faceDegree e (degreewiseFaceIndex e p s) = p := by
   have he : e.enum (degreewiseFaceIndex e p s) = (⟨s.1, s.2.1⟩ : TotalFace K) :=

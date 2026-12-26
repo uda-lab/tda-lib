@@ -66,6 +66,7 @@ import TDA.Persistence.Reduction.HollowTriangleReduction
 import TDA.Persistence.Reduction.TriangleSublevelDiagrams
 import TDA.Persistence.Reduction.DelayedEdgeReduction
 import TDA.Persistence.Reduction.PersistencePairsExamples
+import TDA.Persistence.ReductionClientExamples
 import TDA.Persistence.Reduction.ReductionDegreeComponentsExamples
 import TDA.Persistence.Reduction.SimplicialReductionBasisExamples
 import TDA.Persistence.SimplicialExamples
