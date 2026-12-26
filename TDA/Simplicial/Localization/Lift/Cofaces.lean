@@ -79,11 +79,13 @@ theorem boundary_apply_binary (x : Face K (d + 1) → F) (τ : Face K d) :
   rw [boundaryMatrix_binary]
   split_ifs <;> simp
 
+omit [DecidableEq (Face K (d + 1))] in
 /-- Over `F` a `(d + 1)`-chain is a cycle exactly when, at each `d`-face, its values over the
 `(d + 1)`-faces containing that face sum to zero. -/
 theorem mem_coordinateCycles_binary (x : Face K (d + 1) → F) :
     x ∈ coordinateCycles K F (d + 1) ↔
       ∀ τ : Face K d, ∑ σ : Face K (d + 1), (if τ.1 ⊆ σ.1 then x σ else 0) = 0 := by
+  classical
   rw [mem_coordinateCycles_succ_iff, funext_iff]
   refine forall_congr' fun τ => ?_
   rw [← boundary_apply_binary, coordinateBoundaryToCycles_coe, Pi.zero_apply]

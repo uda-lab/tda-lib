@@ -1678,7 +1678,8 @@ triangles `t` and `t'`: `ringVertex_succ_ne` (rings of distinct triangles),
 separates the old vertices. `mem_mesh` states membership of a face through its tags under
 `(numEquiv L).symm`; `numEquiv_symm_oldVertex`, `numEquiv_symm_pathVertex`,
 `numEquiv_symm_perimVertex`, `numEquiv_symm_ringVertex` and `numEquiv_symm_centerVertex` give the
-tag of each vertex map. The remaining lemmas on the tagged vertex type `Tag L`
+tag of each vertex map, and `edgeTags_segment` with `edgeTags_mem` gives the tags of a path segment
+and their membership. The remaining lemmas on the tagged vertex type `Tag L`
 (`pathTag_*`, `perimTag_*`, `ringTag_*`, `edgeTags_*`, `tagFaces_*`) serve these proofs; the
 vertex maps with their value and separation lemmas are the interface.
 

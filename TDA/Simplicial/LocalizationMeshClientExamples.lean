@@ -227,7 +227,17 @@ private theorem middle_mem :
       Finset (Fin (vertices plan))) ∈ (mesh plan).faces := by
   rw [mem_mesh, Finset.map_insert, Finset.map_singleton]
   simp only [Equiv.coe_toEmbedding, numEquiv_symm_pathVertex]
-  exact edgeTags_mem plan (.inl ⟨shared, middle⟩)
+  rw [← edgeTags_segment]
+  exact edgeTags_mem plan _
+
+/-- The tags behind the other vertex maps, read off their numbers. -/
+private theorem decoded_tags (v : Fin 5) (p : Fin (perimeter plan left)) (k : Fin 3) :
+    (numEquiv plan).symm (oldVertex plan v) = .old v ∧
+      (numEquiv plan).symm (perimVertex plan left p) = perimTag plan left p ∧
+      (numEquiv plan).symm (ringVertex plan left k p) = ringTag plan left k p ∧
+      (numEquiv plan).symm (centerVertex plan left) = .center left :=
+  ⟨numEquiv_symm_oldVertex v, numEquiv_symm_perimVertex left p, numEquiv_symm_ringVertex left k p,
+    numEquiv_symm_centerVertex left⟩
 
 /-- The two ends of the middle segment have the labels `7` and `8`: five old labels, one
 private vertex on each of the two earlier edges `{0, 1}` and `{0, 3}`, then the path. -/
@@ -258,21 +268,46 @@ private theorem segment_of_side {t : Face plan.base.toPre 2} {p : Fin (perimeter
   obtain rfl : q = i := Fin.ext hi
   rw [← segment_perimEquiv, hp]
 
-/-- The first triangle meets the middle segment at position `3`, forwards. -/
+/-- On the second side of a triangle the perimeter runs along the path of that side. -/
+private theorem perim_forwards {t : Face plan.base.toPre 2} {e : EdgeOf plan.base}
+    (he : side plan t 1 = e) (i : Fin (plan.weight e)) {p : Fin (perimeter plan t)}
+    (hp : (p : ℕ) = plan.weight (side plan t 0) + i) :
+    perimVertex plan t p = pathVertex plan e i.castSucc := by
+  subst he
+  rw [← perimVertex_side_one t i.castSucc]
+  exact congrArg _ (Fin.ext hp)
+
+/-- On the third side it runs against that path. -/
+private theorem perim_backwards {t : Face plan.base.toPre 2} {e : EdgeOf plan.base}
+    (he : side plan t 2 = e) (i : Fin (plan.weight e)) {p : Fin (perimeter plan t)}
+    (hp : (p : ℕ) = plan.weight (side plan t 0) + plan.weight (side plan t 1) + i.rev) :
+    perimVertex plan t p = pathVertex plan e i.succ := by
+  subst he
+  rw [← Fin.rev_rev i, ← perimVertex_side_two t i.rev]
+  exact congrArg _ (Fin.ext hp)
+
+/-- The first triangle meets the middle segment at position `3`, forwards: its perimeter has
+there the first end of the segment. -/
 private theorem middle_left : ∃ p : Fin (perimeter plan left), (p : ℕ) = 3 ∧
+    perimVertex plan left p = pathVertex plan shared middle.castSucc ∧
     (segment plan shared middle).1 =
       {perimVertex plan left p, perimVertex plan left (Patch.cycNext p)} := by
   obtain ⟨l0, l1, -⟩ := left_weights
-  refine ⟨_, ?_, segment_of_side (perimEquiv_side_one ⟨1, by omega⟩) left_sides.2.1 rfl⟩
+  refine ⟨_, ?_, perim_forwards left_sides.2.1 middle rfl,
+    segment_of_side (perimEquiv_side_one ⟨1, by omega⟩) left_sides.2.1 rfl⟩
   simp only [l0]
 
-/-- The second triangle meets the same segment at position `3`, backwards. -/
+/-- The second triangle meets the same segment at position `3`, backwards: its perimeter has
+there the second end of the segment. -/
 private theorem middle_right : ∃ p : Fin (perimeter plan right), (p : ℕ) = 3 ∧
+    perimVertex plan right p = pathVertex plan shared middle.succ ∧
     (segment plan shared middle).1 =
       {perimVertex plan right p, perimVertex plan right (Patch.cycNext p)} := by
   obtain ⟨r0, r1, r2⟩ := right_weights
-  refine ⟨_, ?_, segment_of_side (perimEquiv_side_two ⟨1, by omega⟩) right_sides.2.2 ?_⟩
+  refine ⟨_, ?_, perim_backwards right_sides.2.2 middle ?_,
+    segment_of_side (perimEquiv_side_two ⟨1, by omega⟩) right_sides.2.2 ?_⟩
   · simp only [r0, r1]
+  · rfl
   · simp only [Fin.val_rev, r2]
     rfl
 

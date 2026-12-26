@@ -1100,3 +1100,4 @@ import TDA
 #print axioms TDA.Simplicial.Localization.numEquiv_symm_perimVertex
 #print axioms TDA.Simplicial.Localization.numEquiv_symm_ringVertex
 #print axioms TDA.Simplicial.Localization.numEquiv_symm_centerVertex
+#print axioms TDA.Simplicial.Localization.edgeTags_segment

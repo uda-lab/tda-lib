@@ -17,7 +17,8 @@ cross-version compatibility promise.
   - `Localization.triangle_vertices` gives the enumerated vertices of a triangle `{a, b, c}`.
   - `Localization.numEquiv_symm_oldVertex`, `numEquiv_symm_pathVertex`,
     `numEquiv_symm_perimVertex`, `numEquiv_symm_ringVertex` and `numEquiv_symm_centerVertex` give
-    the tag behind each vertex map of the subdivision.
+    the tag behind each vertex map of the subdivision, and `Localization.edgeTags_segment` gives
+    the tags of a path segment.
 
 - Downstream interface lemmas for support relabelling, cover refinement and order-free Mapper
   modules, exercised by `TDA.Mapper.RelabelRefinementClientExamples`:

@@ -168,6 +168,10 @@ private theorem ring_ne_next (t : Face L.base.toPre 2) (k : Fin L.depth)
   simp only [Tag.ring.injEq, heq_eq_eq, true_and] at h
   exact cycNext_ne (by have := three_le_perimeter L t; omega) i h.symm
 
+/-- The tags of segment `i` of the path of `e` are those of its two path vertices. -/
+theorem edgeTags_segment (e : EdgeOf L.base) (i : Fin (L.weight e)) :
+    edgeTags L (.inl ⟨e, i⟩) = {pathTag L e i.castSucc, pathTag L e i.succ} := rfl
+
 theorem edgeTags_card (x : EdgeLabel L) : (edgeTags L x).card = 2 := by
   rcases x with ⟨e, i⟩ | ⟨t, c⟩
   · exact segTags_card i.isLt
