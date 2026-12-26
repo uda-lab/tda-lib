@@ -57,7 +57,10 @@ private theorem decision_gives_bound_or_obstruction
 private theorem combinedWitness_and_exactValue
     (D E : RationalDiagram)
     (hlen : D.essentialBirths.length = E.essentialBirths.length) :
-    (thresholdBottleneck D E).value = RationalBottleneck.exactBottleneck D E ∧
+    (thresholdBottleneck D E).value =
+        ((max (thresholdBottleneck D E).finite.value
+          (thresholdBottleneck D E).essentialValue : ℚ) : WithTop ℚ) ∧
+      (thresholdBottleneck D E).value = RationalBottleneck.exactBottleneck D E ∧
       treeGrowthMatchingCheck (rationalFiniteCostTable D E)
         (max (thresholdBottleneck D E).finite.value
           (thresholdBottleneck D E).essentialValue)
@@ -74,32 +77,42 @@ private theorem combinedWitness_and_exactValue
       (∀ i, D.finiteBars.get (D.offDiagonalBarPosition i) = D.offDiagonalBars.get i) ∧
       Function.Injective E.offDiagonalBarPosition ∧
       (∀ i, E.finiteBars.get (E.offDiagonalBarPosition i) = E.offDiagonalBars.get i) := by
-  exact ⟨thresholdBottleneck_value_eq_exactBottleneck D E,
+  exact ⟨thresholdBottleneck_value_eq_max_of_len_eq D E hlen,
+    thresholdBottleneck_value_eq_exactBottleneck D E,
     (thresholdBottleneck_witness_cost D E hlen).1,
     (thresholdBottleneck_witness_cost D E hlen).2,
     D.offDiagonalBarPosition_injective, D.offDiagonalBarPosition_get,
     E.offDiagonalBarPosition_injective, E.offDiagonalBarPosition_get⟩
 
-def hallLeft : RationalDiagram := ⟨[(0, 2)], []⟩
-def hallRight : RationalDiagram := ⟨[], []⟩
-def emptyFiniteLeft : RationalDiagram := ⟨[], []⟩
-def emptyFiniteRight : RationalDiagram := ⟨[(0, 2)], []⟩
-def unequalEssentialLeft : RationalDiagram := ⟨[], [0]⟩
-def unequalEssentialRight : RationalDiagram := ⟨[], []⟩
-def repeatedPositionedLeft : RationalDiagram := ⟨[(4, 4), (0, 2), (0, 2)], [1, 1]⟩
-def repeatedPositionedRight : RationalDiagram := ⟨[(5, 5), (0, 2), (0, 2)], [1, 1]⟩
+private def hallLeft : RationalDiagram := ⟨[(0, 2)], []⟩
+private def hallRight : RationalDiagram := ⟨[], []⟩
+private def emptyFiniteLeft : RationalDiagram := ⟨[], []⟩
+private def emptyFiniteRight : RationalDiagram := ⟨[(0, 2)], []⟩
+private def unequalEssentialLeft : RationalDiagram := ⟨[], [0]⟩
+private def unequalEssentialRight : RationalDiagram := ⟨[], []⟩
+private def repeatedPositionedLeft : RationalDiagram := ⟨[(4, 4), (0, 2), (0, 2)], [1, 1]⟩
+private def repeatedPositionedRight : RationalDiagram := ⟨[(5, 5), (0, 2), (0, 2)], [1, 1]⟩
 
-def clientCosts : CostTable 1 1 ℚ where
+private def clientCosts : CostTable 1 1 ℚ where
   pairCost _ _ := 0
   leftDeletionCost _ := 1
   rightDeletionCost _ := 1
 
-def acceptedCandidate : (Fin 1 ⊕ Fin 1) → Option (Fin 1 ⊕ Fin 1)
+private def acceptedCandidate : (Fin 1 ⊕ Fin 1) → Option (Fin 1 ⊕ Fin 1)
   | .inl _ => some (.inl 0)
   | .inr _ => some (.inr 0)
 
-def rejectedCandidate (_ : Fin 1 ⊕ Fin 1) : Option (Fin 1 ⊕ Fin 1) :=
+private def rejectedCandidate (_ : Fin 1 ⊕ Fin 1) : Option (Fin 1 ⊕ Fin 1) :=
   some (.inl 0)
+
+private def validTreeGrowthResult : TreeGrowthResult 1 1 ℚ :=
+  ⟨#[some (.inl 0), some (.inr 0)], 0⟩
+
+private def invalidTreeGrowthResult : TreeGrowthResult 1 1 ℚ :=
+  ⟨#[], 0⟩
+
+private def invalidHallCertificate : HallCertificate 1 0 :=
+  ⟨#[false], #[false]⟩
 
 example : perfectMatchingCheck clientCosts 0 acceptedCandidate = true := by
   decide
@@ -133,5 +146,15 @@ example :
   (0 : WithTop ℚ))
 #eval perfectMatchingCheck clientCosts 0 acceptedCandidate
 #eval perfectMatchingCheck clientCosts 0 rejectedCandidate
+#eval treeGrowthMatchingCheck clientCosts 0 validTreeGrowthResult
+#eval treeGrowthMatchingCheck clientCosts 0 invalidTreeGrowthResult
+#eval match treeGrowthDecision (rationalFiniteCostTable hallLeft hallRight) (0 : ℚ) with
+  | .perfect _ => false
+  | .hall H => hallCertificateCheck (rationalFiniteCostTable hallLeft hallRight) 0 H
+#eval hallCertificateCheck (rationalFiniteCostTable hallLeft hallRight) 0 invalidHallCertificate
+#eval (repeatedPositionedLeft.offDiagonalBarPosition ⟨0, by decide⟩).val
+#eval (repeatedPositionedLeft.offDiagonalBarPosition ⟨1, by decide⟩).val
+#eval (repeatedPositionedRight.offDiagonalBarPosition ⟨0, by decide⟩).val
+#eval (repeatedPositionedRight.offDiagonalBarPosition ⟨1, by decide⟩).val
 
 end TDA.Persistence.ThresholdMatchingClientExamples

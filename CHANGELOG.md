@@ -594,7 +594,9 @@ cross-version compatibility promise.
   its position in the input `finiteBars` list. `offDiagonalBarPosition_get` preserves the bar
   value, and `offDiagonalBarPosition_injective` keeps repeated occurrences at distinct input
   positions. `TDA.Persistence.ThresholdMatchingClientExamples` exercises this bridge with the
-  checked threshold-bottleneck witness.
+  checked threshold-bottleneck witness. The component-value bridge is
+  `thresholdBottleneck_value_eq_max_of_len_eq`. It identifies the
+  reported value with the checked witness threshold when essential-list lengths are equal.
 
 - Serialize rooted graph targets as natural-number face lists and pair-count thresholds in
   `TDA.Persistence.Morse.Optimal.Wire`. `decodeFaces` checks sortedness, face sizes and finite-input

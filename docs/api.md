@@ -6426,6 +6426,9 @@ original rational occurrence at the transported list index.
 `RationalDiagram.offDiagonalBarPosition` maps an off-diagonal occurrence index back to its
 position in the input `finiteBars` list. `offDiagonalBarPosition_get` identifies the bar at that
 position, and `offDiagonalBarPosition_injective` keeps repeated occurrences at distinct positions.
+`thresholdBottleneck_value_eq_max_of_len_eq` identifies the reported
+value with the maximum threshold used by the checked finite and essential witnesses when the
+essential-list lengths are equal.
 
 `TDA.Persistence.ThresholdMatching` defines a finite `CostTable` on occurrence positions.
 `CostTable.edgeAt` connects pairs at their pair cost, connects each occurrence only to its

@@ -151,6 +151,16 @@ theorem thresholdBottleneck_value_eq_exactBottleneck
       (RationalBottleneck.exactBottleneck_top_iff D E).2 hlen
     simp [thresholdBottleneck, thresholdBottleneckCounted, hlen, hexactTop]
 
+/-- At equal essential lengths, the reported value is the threshold used by the checked
+finite and essential witnesses. -/
+theorem thresholdBottleneck_value_eq_max_of_len_eq
+    (D E : RationalDiagram)
+    (hlen : D.essentialBirths.length = E.essentialBirths.length) :
+    (thresholdBottleneck D E).value =
+      ((max (thresholdBottleneck D E).finite.value
+        (thresholdBottleneck D E).essentialValue : ℚ) : WithTop ℚ) := by
+  simp [thresholdBottleneck, thresholdBottleneckCounted, hlen]
+
 /-- The rational backend returns `⊤` exactly when essential occurrence counts differ. -/
 theorem thresholdBottleneck_top_iff
     (D E : RationalDiagram) :

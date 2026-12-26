@@ -20,14 +20,6 @@ structure RationalDiagram where
 def RationalDiagram.offDiagonalBars (D : RationalDiagram) : List (ℚ × ℚ) :=
   D.finiteBars.filter fun p => p.1 ≠ p.2
 
-private theorem map_filter_factor {α β : Type*} (xs : List α) (f : α → β)
-    (p : β → Bool) :
-    (xs.filter fun x => p (f x)).map f = (xs.map f).filter p := by
-  induction xs with
-  | nil => rfl
-  | cons x xs ih =>
-      cases h : p (f x) <;> simp [h, ih]
-
 private def RationalDiagram.offDiagonalBarPositions (D : RationalDiagram) :
     List (Fin D.finiteBars.length) :=
   (List.finRange D.finiteBars.length).filter fun i =>
@@ -42,8 +34,10 @@ private theorem RationalDiagram.offDiagonalBarPositions_map_get (D : RationalDia
     D.offDiagonalBarPositions.map D.finiteBars.get =
         ((List.finRange D.finiteBars.length).map D.finiteBars.get).filter
           (fun p => decide (p.1 ≠ p.2)) := by
-      exact map_filter_factor (List.finRange D.finiteBars.length) D.finiteBars.get
-        (fun p => decide (p.1 ≠ p.2))
+      simpa only [RationalDiagram.offDiagonalBarPositions, Function.comp_def] using
+        (List.filter_map (f := D.finiteBars.get)
+          (p := fun p => decide (p.1 ≠ p.2))
+          (l := List.finRange D.finiteBars.length)).symm
     _ = D.offDiagonalBars := by
       rw [hbase, RationalDiagram.offDiagonalBars]
 
