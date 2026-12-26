@@ -3369,9 +3369,12 @@ and makes no paper-equivalence claim.
 
 Import `TDA.Persistence.InterleavingComplexity.Wire`. `RatCode`, `PointCode`, `PresCode`
 and `PairCode` specify signed rational coordinates, grade pairs, presentation lists and pairs
-of presentations. `parse` rejects zero denominators and ragged relation rows, and returns raw
-input for the existing graded-support validator. `SyntaxOK` requires each CNF clause to have
-three occurrences with distinct variable names; `GoodSat` adds a satisfying Boolean assignment.
+of presentations. Each presentation stores generator grades, relation grades and relation-by-
+generator Boolean rows. `parse` rejects zero denominators and mismatched row counts or lengths,
+and returns raw input for the existing graded-support validator. `problem` is the set of pairs
+that parse to an input satisfying `oneYes`. `SyntaxOK` requires each CNF clause to
+have three occurrences with distinct variable names; `GoodSat` adds a satisfying Boolean
+assignment.
 `denseNames` preserves first-occurrence order while removing repeated names, and `maskOf`
 returns no value exactly when syntax is invalid.
 
@@ -3379,12 +3382,14 @@ returns no value exactly when syntax is invalid.
 otherwise. `emit_iff` identifies positive emitted instances with `GoodSat`;
 `maskOf_none_iff`, `maskOf_of_syntax`, `maskOf_success_pos` and
 `maskOf_success_inverse_iff` state its syntax, dimension and semantic contracts.
-`encodePresentation` serializes one raw presentation; `parse_encodePresentation` proves that
-two encoded copies recover the raw pair exactly. `parse_emitMask` and `validate_emitMask` recover
-the raw and validated staircase presentations.
-`wireSize_emitMask_bound` estimates coordinate codes and row framing,
-`wireSize_emit_none_le` bounds the fixed rejected code, and `wireSize_emit_bound` gives a fixed
-degree-sixteen polynomial bound in literal occurrences, including invalid syntax.
+`emitMask` serializes a concrete mask. `encodePresentation` serializes one raw presentation;
+`parse_encodePresentation` proves two encoded copies recover the raw pair exactly.
+`parse_emitMask` and `validate_emitMask` recover the raw and validated staircase presentations.
+`wireSize` counts one bit per Boolean, `2 * Nat.size k + 1` bits per natural `k`, one framing
+bit per list entry and one terminator per list; product sizes add. `wireSize_emitMask_bound`
+estimates coordinate codes and row framing, `wireSize_emit_none_le` bounds the fixed rejected
+code, and `wireSize_emit_bound` gives a fixed degree-sixteen polynomial bound in literal
+occurrences, including invalid syntax.
 `WireExamples` checks empty and sparse-name formulas, repeated names, malformed clause length,
 valid shared names across clauses, and that natural labels `0` and `2^64` stay distinct. It also
 checks zero denominators in both grade lists, missing and ragged rows, support failure after
