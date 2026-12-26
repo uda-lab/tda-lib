@@ -517,7 +517,8 @@ cross-version compatibility promise.
 - `RationalPresentationInput.validateInput_eq_ok_of_support` proves that support conditions for
   both raw matrices make `validateInput` return their corresponding validated pair. The
   algebraic-certificate client uses this bridge to construct an accepted shift-one bit list
-  from a fresh presentation.
+  from a fresh presentation, recover its validated pair and interleaving, and evaluate the
+  Morse matching checker on valid and invalid fresh data.
 
 - Serialize rooted graph targets as natural-number face lists and pair-count thresholds in
   `TDA.Persistence.Morse.Optimal.Wire`. `decodeFaces` checks sortedness, face sizes and finite-input

@@ -2,6 +2,7 @@ import TDA.Persistence.InterleavingComplexity.Equivalence
 import TDA.Persistence.InterleavingComplexity.Check
 import TDA.Persistence.Morse.Optimal.Checker
 import TDA.Persistence.Morse.Optimal.Threshold
+import TDA.Persistence.Reduction.FiniteInput
 
 set_option autoImplicit false
 
@@ -40,7 +41,8 @@ private theorem shift_one_mono (a : Grade) : a ≤ translation 1 a := by
   rw [CoordinateShift.translation_apply]
   exact le_add_of_nonneg_right (by norm_num)
 
-theorem selfCertificate_valid : ValidAt 1 clientPresentation clientPresentation selfCertificate := by
+theorem selfCertificate_valid :
+    ValidAt 1 clientPresentation clientPresentation selfCertificate := by
   apply ValidAt.intro
   · intro i j hij
     have hEq : i = j := by
@@ -105,6 +107,23 @@ theorem encoded_certificate_accepted :
     clientPresentation selfCertificate, ?_⟩
   simpa only [validatedPair, decode_encode] using selfCertificate_valid
 
+theorem accepted_bits_recover_interleaving (w : List Bool)
+    (hAccepted : checkOne rawPair w = true) :
+    ∃ J : ValidatedInput, validateInput rawPair = .ok J ∧
+      Nonempty (CoordinateInterleaving 1 J.left.presentedModule J.right.presentedModule) := by
+  rcases (checkOne_witness_iff rawPair w).mp hAccepted with
+    ⟨J, hValidated, hLength, hCertificate⟩
+  exact ⟨J, hValidated,
+    (cert_iff 1 J.left J.right).mp
+      ⟨decode J.left J.right w hLength, hCertificate⟩⟩
+
+example :
+    ∃ J : ValidatedInput, validateInput rawPair = .ok J ∧
+      Nonempty (CoordinateInterleaving 1 J.left.presentedModule J.right.presentedModule) :=
+  accepted_bits_recover_interleaving
+    (encode clientPresentation clientPresentation selfCertificate)
+    encoded_certificate_accepted
+
 theorem encoder_recovers_acceptance_from_interleaving :
     ∃ w, checkOne rawPair w = true := by
   apply (checkOne_iff rawPair).mpr
@@ -152,5 +171,26 @@ theorem pathGraph_has_checked_pairs :
         ∃ rank : Fin (input pathGraph).length → ℕ,
           TDA.Persistence.Morse.MatchingInput.check (input pathGraph) ps rank = true :=
   (reaches_iff_checked pathGraph (capacity pathGraph - 1)).mp pathGraph_reaches_threshold
+
+private def matchingCheckInput : TDA.Persistence.Reduction.FiniteInput.Input :=
+  [(({0} : Finset ℕ), (0 : ℤ)), (({1} : Finset ℕ), 0), (({0, 1} : Finset ℕ), 0)]
+
+private def matchingCheckPairs : TDA.Persistence.Morse.MatchingInput.Pairs matchingCheckInput :=
+  [((⟨0, by decide⟩ : Fin matchingCheckInput.length),
+    (⟨2, by decide⟩ : Fin matchingCheckInput.length))]
+
+private def matchingCheckInvalidPairs :
+    TDA.Persistence.Morse.MatchingInput.Pairs matchingCheckInput :=
+  [((⟨2, by decide⟩ : Fin matchingCheckInput.length),
+    (⟨0, by decide⟩ : Fin matchingCheckInput.length))]
+
+private def matchingCheckRank (i : Fin matchingCheckInput.length) : ℕ :=
+  if i.val = 0 then 0 else if i.val = 2 then 1 else 2
+
+#eval TDA.Persistence.Reduction.FiniteInput.validBool matchingCheckInput
+#eval TDA.Persistence.Morse.MatchingInput.check
+  matchingCheckInput matchingCheckPairs matchingCheckRank
+#eval TDA.Persistence.Morse.MatchingInput.check
+  matchingCheckInput matchingCheckInvalidPairs matchingCheckRank
 
 end TDA.Persistence.AlgebraicCertificatesClientExamples
