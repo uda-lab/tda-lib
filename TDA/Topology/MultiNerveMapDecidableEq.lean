@@ -4,7 +4,8 @@ import TDA.Topology.MultiNerveMap
 # Multinerve refinement maps with caller-supplied decidable equality
 
 These companions form finite images with the caller's `DecidableEq` instance. Their
-component maps are induced by the same intersection inclusions as the classical API.
+component maps are induced by the same intersection inclusions as the classical API, and the cell
+map equals `multiNerveMap` (`multiNerveMapWithDecidableEq_eq_multiNerveMap`).
 -/
 
 namespace TDA.Topology
@@ -143,6 +144,17 @@ theorem multiNerveMapWithDecidableEq_mk_classical [DecidableEq J]
   · intro j
     simp only [Finset.mem_image]
   · exact congrFun (refinementFaceMapWithDecidableEq_classical R σ) c
+
+/-- The cell map for the caller's decidable equality is `multiNerveMap`, which forms the image
+supports classically. The face-order, identity, composition and projection laws of `multiNerveMap`
+transfer by rewriting with this equality. -/
+theorem multiNerveMapWithDecidableEq_eq_multiNerveMap [DecidableEq J] (R : Refinement U V) :
+    multiNerveMapWithDecidableEq R = multiNerveMap R := by
+  funext a
+  refine MultiNerveCell.ext_of_support_eq (support_multiNerveMap_eq_image R a).symm ?_
+  rcases a with ⟨⟨σ, hσ⟩, c⟩
+  induction c using ZerothHomotopy.rec with
+  | mk x => rfl
 
 end classicalCompatibility
 

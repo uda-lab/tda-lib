@@ -21,13 +21,6 @@ private noncomputable def supportUnlabel {V : Type u} (K : PreAbstractSimplicial
   | ⟨none⟩ => Classical.choice hV
   | ⟨some i⟩ => (Fintype.equivFin (usedVertexType K)).symm i
 
-private theorem mem_usedVertices_of_face {V : Type u} {K : PreAbstractSimplicialComplex V}
-    [Fintype (TotalFace K)] {s : Finset V} (hs : s ∈ K) {x : V} (hx : x ∈ s) :
-    x ∈ usedVertices K := by
-  unfold usedVertices
-  simp only [Finset.mem_biUnion, Finset.mem_univ, true_and]
-  exact ⟨⟨s, hs⟩, hx⟩
-
 private theorem supportUnlabel_supportLabel {V : Type u} (K : PreAbstractSimplicialComplex V)
     [Fintype (TotalFace K)] (hV : Nonempty V) {x : V} (hx : x ∈ usedVertices K) :
     supportUnlabel.{u, v} K hV (supportLabel.{u, v} K x) = x := by

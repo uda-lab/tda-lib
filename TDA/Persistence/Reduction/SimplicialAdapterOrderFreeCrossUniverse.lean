@@ -33,10 +33,8 @@ private noncomputable def usedVertexOrderIso (K : PreAbstractSimplicialComplex V
   exact (Fintype.orderIsoFinOfCardEq (usedVertexType K) rfl).symm
 
 private theorem mem_usedVertices_of_face {s : Finset V} (hs : s ∈ K) {x : V}
-    (hx : x ∈ s) : x ∈ usedVertices K := by
-  unfold usedVertices TDA.Filtration.usedVertices
-  simp only [Finset.mem_biUnion, Finset.mem_univ, true_and]
-  exact ⟨⟨s, hs⟩, hx⟩
+    (hx : x ∈ s) : x ∈ usedVertices K :=
+  TDA.Filtration.mem_usedVertices_of_face hs hx
 
 private def supportLabel (K : PreAbstractSimplicialComplex V) [Fintype (TotalFace K)]
     (x : V) : ULift.{v} (Option (Fin (Fintype.card (usedVertexType K)))) :=
