@@ -202,6 +202,26 @@ theorem stage_closed_val (g : Grid n) (t : ℝ) :
     (stage g .closed t).val = (Finset.univ.filter fun i : Fin (n + 1) => (g.q i : ℝ) ≤ t).card :=
   rfl
 
+/-- More than `i` levels count at time `t` exactly when the level `i` counts. -/
+theorem succ_le_stage_iff (g : Grid n) (b : Cut) (t : ℝ) (i : Fin (n + 1)) :
+    i.succ ≤ stage g b t ↔ b.Below (g.q i : ℝ) t := by
+  have hdown {j k : Fin (n + 1)} (hjk : j ≤ k) (hk : b.Below (g.q k : ℝ) t) :
+      b.Below (g.q j : ℝ) t := by
+    have h : (g.q j : ℝ) ≤ g.q k := Rat.cast_le.2 (g.increasing.monotone hjk)
+    cases b
+    · exact h.trans_lt hk
+    · exact h.trans hk
+  rw [Fin.le_def, stage_val, Fin.val_succ, Nat.succ_le_iff]
+  constructor
+  · intro h
+    by_contra hi
+    refine h.not_ge ((Finset.card_le_card fun j hj => ?_).trans (Fin.card_Iio i).le)
+    exact Finset.mem_Iio.2 (lt_of_not_ge fun hij => hi (hdown hij (Finset.mem_filter.1 hj).2))
+  · intro hi
+    refine lt_of_lt_of_le (Nat.lt_succ_self _) ((Fin.card_Iic i).ge.trans
+      (Finset.card_le_card fun j hj => ?_))
+    exact Finset.mem_filter.2 ⟨Finset.mem_univ _, hdown (Finset.mem_Iic.1 hj) hi⟩
+
 /-- More levels count at later times. -/
 theorem stage_mono (g : Grid n) (b : Cut) : Monotone (stage g b) := by
   intro s t h

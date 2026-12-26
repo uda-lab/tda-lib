@@ -57,6 +57,22 @@ cross-version compatibility promise.
   - `linkedBit_iff_of_view_eq` reads a reachability bit for any open interval, and
     `activeBit_of_linkedBit` recovers activity from a true bit.
 
+- Downstream interface lemmas for merge trees, packing and natural tables, exercised by
+  `TDA.Reeb.ComplexityPackingClientExamples`:
+  - `Packs.instDecidable` decides packings; `card_blocks_group_eq`, `filled_blocks` and
+    `filled_bins` give the group sizes and the `Filled` hypotheses of `ofFits`.
+  - `succ_le_stage_iff` compares the stage of a time with a level, and `OpenInterval.upper_ioo` and
+    `OpenInterval.upper_iio` compute upper endpoints.
+  - `SetInterleaving.cosheaf` turns an interleaving of strict merge trees into one of component
+    cosheaves, with its maps given by `SetInterleaving.ray_cosheaf_φ` and
+    `SetInterleaving.ray_cosheaf_ψ` and its symmetry by `SetInterleaving.cosheaf_symm`;
+    `ray_mk_vertex` evaluates `ray` on vertex tokens.
+  - `coe_eps`, `adequate_around`, `push_applyAt`, `applyAt_eq_iff` and `applyAt_tableEquiv_symm`
+    build tables on the critical grids and read their rows at arbitrary open intervals.
+  - `tablesEquiv` is the equivalence between interleavings and pairs of natural tables behind
+    `tables_iff`, with `tablesEquiv_apply`, `tablesEquiv_symm_φ`, `tablesEquiv_symm_ψ` and
+    `Round.applyAt_applyAt`.
+
 - One-hot finite-grid Reeb certificates in `TDA.Reeb.Complexity.Verifier`: `proofBits` gives the
   exact two-table length, `checkReeb` checks activity, connectedness, naturality and both round
   trips, and `checkReeb_length` fixes the length of every accepted certificate.

@@ -504,6 +504,20 @@ theorem ray_natural (g : Grid n) (X : Merge n) {u v : ℝ}
     exact partsProjection_ray_push g X hR hij hi hj q
   · exact ((cosheaf_iio_empty g X (le_of_not_gt hu)).false x).elim
 
+/-- The component of a vertex token below `u` is read in the merge tree at `u` as the label
+advanced from its own level. -/
+theorem ray_mk_vertex (g : Grid n) (X : Merge n) {u : ℝ} (i : Fin (n + 1)) (v : Fin (X.size i))
+    (h : g.real.value i < u) :
+    ray g X u (partsEquiv g.real X.layers (iio u) (Quot.mk link
+        ⟨.inl ⟨i, v⟩, (support_inl_le_envelope_iff g.real X.layers i v).2 (mem_iio.2 h)⟩)) =
+      advance X ((succ_le_stage_iff g .strict u i).2 h) v := by
+  obtain ⟨j, hs, hm⟩ := strict_stage_eq_succ g
+    ((g.real.strictMono.monotone (Fin.zero_le i)).trans_lt h)
+  apply (finCongr (congrArg (width X) hs)).injective
+  refine (ray_cast g X j hs hm _).trans ?_
+  rw [Equiv.symm_apply_apply]
+  exact (advance_trans X (i := i.succ) _ hs.le v).symm.trans (advance_of_eq X hs _)
+
 /-- An interval outside the grid's closed height span has no components. -/
 theorem dead_empty {I : OpenInterval} (hI : ¬ Live g I) :
     IsEmpty ((X.layers.data.toCosheaf g.real).obj I) := by

@@ -192,11 +192,6 @@ theorem checkReeb_length (g : Grid n) (L N : Layers n) (r : Radius)
   · exact hlen
   · simp [checkReeb, hlen] at h
 
-private theorem aroundAdequate (g : Grid n) (r : Radius) :
-    Adequate g.real (around g r).2.real (eps r) where
-  base := by rw [around_range]; exact Set.subset_union_left
-  shift := by rw [around_range]; exact Set.subset_union_right
-
 private theorem eps_zeroRadius : eps zeroRadius = 0 := by
   simpa [zeroRadius] using eps_zero
 
@@ -536,8 +531,8 @@ theorem checkReeb_iff (g : Grid n) (L N : Layers n) (r : Radius) :
     (∃ z, checkReeb g L N r z = true) ↔ ReebAt g L N (eps r) := by
   let t := (around g r).2
   let u := (around t r).2
-  have ht : Adequate g.real t.real (eps r) := aroundAdequate g r
-  have hu : Adequate t.real u.real (eps r) := aroundAdequate t r
+  have ht : Adequate g.real t.real (eps r) := adequate_around g r
+  have hu : Adequate t.real u.real (eps r) := adequate_around t r
   rw [ReebAt, tables_iff ht hu, ← checkRows_iff g t u r L N ht]
   let block := (cells (around g r).1).length * (tokens L).length * (tokens N).length
   constructor

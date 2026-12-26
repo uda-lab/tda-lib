@@ -15,6 +15,12 @@ structure Adequate (S : CriticalValues n) (T : CriticalValues m) (ε : ℝ≥0) 
   /-- Every shifted source level occurs in the target grid. -/
   shift : Set.range (S.shifted ε).value ⊆ Set.range T.value
 
+/-- The expanded grid `around g r` contains the levels of `g` and their shifts by `±r`. -/
+theorem adequate_around (g : Grid n) (r : Radius) :
+    Adequate g.real (around g r).2.real (eps r) where
+  base := by rw [around_range]; exact Set.subset_union_left
+  shift := by rw [around_range]; exact Set.subset_union_right
+
 /-- A natural table assigns component maps to target cells and commutes with every inclusion. -/
 structure Table (S : CriticalValues n) (T : CriticalValues m)
     (L N : Layers n) (ε : ℝ≥0) where
@@ -143,6 +149,27 @@ theorem applyAt_view {S : CriticalValues n} {T : CriticalValues m}
   rw [hsrc, htgt]
   rw [moveEq_self, moveEq_self]
   rfl
+
+/-- For an interval `I` inside a target cell, the extension at `I` followed by the inclusion is
+the table entry of the cell on the included class. -/
+theorem push_applyAt {S : CriticalValues n} {T : CriticalValues m}
+    {L N : Layers n} {ε : ℝ≥0} (h : Adequate S T ε) (a : Table S T L N ε)
+    {I : OpenInterval} {c : Cell m} (hI : I ≤ view T c) (x : Parts S L I) :
+    push S N (thicken_mono hI) (applyAt h a I x) = a.run c (push S L hI x) := by
+  rw [applyAt_natural, applyAt_view]
+
+/-- When a target cell represents the envelope of `I`, the extension at `I` takes the value `y`
+exactly when the table entry of the cell takes the included value. -/
+theorem applyAt_eq_iff {S : CriticalValues n} {T : CriticalValues m}
+    {L N : Layers n} {ε : ℝ≥0} (h : Adequate S T ε) (a : Table S T L N ε)
+    {I : OpenInterval} {c : Cell m} (hc : view T c = T.envelope I)
+    (x : Parts S L I) (y : Parts S N (thicken ε I)) :
+    applyAt h a I x = y ↔
+      a.run c (push S L ((T.le_envelope I).trans hc.ge) x) =
+        push S N (thicken_mono ((T.le_envelope I).trans hc.ge)) y := by
+  have hE := targetEnvelopeEq h I c hc
+  rw [← push_applyAt h, ← moveEq_eq_push S N hE, ← moveEq_eq_push S N hE,
+    (moveEq S N hE).injective.eq_iff]
 
 private noncomputable def tableForward {S : CriticalValues n} {T : CriticalValues m}
     {L N : Layers n} {ε : ℝ≥0} (h : Adequate S T ε) (a : Table S T L N ε) :
@@ -317,5 +344,15 @@ theorem tableEquiv_app {S : CriticalValues n} {T : CriticalValues m}
   change partsEquiv S N (thicken ε I)
       (applyAt h a I ((partsEquiv S L I).symm (partsEquiv S L I x))) = _
   rw [Equiv.symm_apply_apply]
+
+/-- The table of a natural transformation extends to the given component map at every open
+interval. -/
+theorem applyAt_tableEquiv_symm {S : CriticalValues n} {T : CriticalValues m}
+    {L N : Layers n} {ε : ℝ≥0} (h : Adequate S T ε)
+    (α : L.data.toCosheaf S ⟶ (smoothing ε).obj (N.data.toCosheaf S))
+    (I : OpenInterval) (x : Parts S L I) :
+    partsEquiv S N (thicken ε I) (applyAt h ((tableEquiv h).symm α) I x) =
+      α.app I (partsEquiv S L I x) := by
+  rw [← tableEquiv_app, Equiv.apply_symm_apply]
 
 end TDA.Reeb.Complexity

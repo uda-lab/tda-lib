@@ -7360,8 +7360,9 @@ an equality of indices), `advance_hop`, `advance_trans` and `advance_succ`.
 For `g : Grid n`, the cut `b : Cut` is `Cut.strict` or `Cut.closed`; `Cut.Below b x t` states
 `x < t`, respectively `x ≤ t` (`Cut.below_strict`, `Cut.below_closed`), and is monotone in `t`
 (`Cut.Below.mono`). `stage g b t` counts the grid heights `x` with `Cut.Below b x t`
-(`stage_val`, `stage_strict_val`, `stage_closed_val`); `stage_mono` states that it is monotone
-in `t`. `tree g X b : ℝ ⥤ Type` has
+(`stage_val`, `stage_strict_val`, `stage_closed_val`), and `succ_le_stage_iff` compares the count
+with a level: `i.succ ≤ stage g b t` holds exactly when `Cut.Below b` holds between the height of
+level `i` and `t`. `stage_mono` states that `stage` is monotone in `t`. `tree g X b : ℝ ⥤ Type` has
 the fibre `Fin (width X (stage g b t))` at `t` (`tree_obj`, definitionally) and
 `(tree g X b).map (homOfLE h) x = advance X (stage_mono g b h) x` (`tree_map`); `tree_map_cast`
 expresses the maps through given stage indices.
@@ -7400,7 +7401,13 @@ to tree witnesses. `stayBornLate` is a radius-one interleaving of the trees with
 For merge trees over the same grid, `treeAt_strict_iff` identifies strict-tree interleavings with
 interleavings of the component cosheaves of their layer data at the same radius, and `treeAt_iff`
 extends that equivalence to either cut. `treeAt_geometric_iff` identifies the same witnesses with
-geometric interleavings of the realized graphs, without a connectedness condition. The private
+geometric interleavings of the realized graphs, without a connectedness condition.
+
+For an interleaving `i` of strict trees, `SetInterleaving.cosheaf i` is an interleaving of the
+component cosheaves at the same radius. On an interval with finite upper endpoint `u`, its two maps
+are `i.toFun u` and `i.invFun u` when components are read in the trees at `u` and `u + ε`
+(`SetInterleaving.ray_cosheaf_φ`, `SetInterleaving.ray_cosheaf_ψ`), and exchanging the two trees
+exchanges the two cosheaves (`SetInterleaving.cosheaf_symm`). The private
 `MergeBridgeExamples` fixtures check the singleton root at radius zero and a pair of trees whose
 widths are `(0, 2, 1)` and `(0, 1, 1)`: they interleave at `1 / 2` but not at zero. The fixtures
 also compute counts `(0, 0)` in the live window `(0, 1)`, `(2, 1)` on `(7 / 4, 2)` and `(1, 1)`
@@ -7419,11 +7426,19 @@ radius-one interleaving of the corresponding early and late layer diagrams. The 
 give `packing_tree_strict_iff` and `packing_tree_closed_iff` for the strict and closed merge-tree
 cuts.
 
+`Packs xs m B` is decidable (`Packs.instDecidable`), by a search over all assignments of the
+positions. The position `i` of `blocks xs` has exactly `xs.get i` atoms (`card_blocks_group_eq`).
+`filled_blocks` and `filled_bins` give the hypothesis `Filled` of `ofFits` for a nonempty list of
+positive sizes and for a positive number of bins of positive size.
+
 If `k = xs.length`, `S = xs.sum`, and `T = m * B`, the total number of vertex and arc positions
 in those two merge trees is exactly `2*S + 4*k + 4*T + 2*m + 2`, counting one position per
 vertex or arc. `TDA.Reeb.Complexity.PackingExamples` checks six items of size two in two bins of
 six, the infeasible `[3, 1]` instance for two bins of two, repeated sizes at separate positions,
-and the empty and zero-size constructor cases.
+and the empty and zero-size constructor cases. `TDA.Reeb.ComplexityPackingClientExamples` packs
+the sizes `2, 1, 5, 2, 4` into two bins of size `7`, follows the two items of size `2` through an
+explicit interleaving into different bins, and excludes every radius-one interleaving for the
+sizes `5, 5, 4`.
 
 ### Live intervals of merge cosheaves
 
@@ -7432,7 +7447,10 @@ and the empty and zero-size constructor cases.
 `ray g X u` identifies the interval cosheaf at `iio u` with the strict merge tree at height `u`.
 For a live interval with finite upper endpoint `u`, `live_ray_bijective` proves that the
 cosheaf map along its inclusion into `iio u` is bijective. `ray_natural` identifies the
-inclusion maps of lower rays with the advancement maps of the strict merge tree.
+inclusion maps of lower rays with the advancement maps of the strict merge tree. `ray_mk_vertex`
+evaluates `ray g X u` on the class of a vertex token at a level below `u`: the result is the vertex
+label advanced to the stage of `u`. The upper endpoints of `ioo a b` with `a < b` and of `iio b` are
+`b` (`OpenInterval.upper_ioo`, `OpenInterval.upper_iio`).
 `dead_empty` proves that an interval disjoint from the closed height span has an empty cosheaf
 value. If a live interval has upper endpoint `⊤`, `live_top_unique` gives a unique component.
 
@@ -7521,8 +7539,8 @@ levels. Its real range is their union (`around_range`). On an original grid of
 `n + 1` levels, one and two applications at the same radius have at most `3 * (n + 1)`
 and `5 * (n + 1)` levels (`around_count_le`, `around_around_count_le`).
 `eps_doubleRadius` identifies the real cast via `eps` of the rational `doubleRadius`
-with the sum of two copies of the cast radius, and `eps_zero` identifies the zero rational
-radius with `0`.
+with the sum of two copies of the cast radius, `eps_zero` identifies the zero rational
+radius with `0`, and `coe_eps` gives the real value of `eps r`.
 
 `envelope_refine` absorbs the envelope on a grid containing the original levels.
 `envelope_shift` absorbs the inner envelope before thickening at radius `ε` when the
@@ -7536,7 +7554,8 @@ source interval, including at radius zero.
 ### Natural tables on finite grids
 
 In `TDA.Reeb.Complexity.ShiftTable`, `Adequate S T ε` requires the target grid `T` to contain
-the levels of `S` and the levels shifted by `±ε`. A `Table S T L N ε` assigns a map from the
+the levels of `S` and the levels shifted by `±ε`; `adequate_around` proves this for the grid
+`around g r` at the radius `eps r`. A `Table S T L N ε` assigns a map from the
 `L` components to the `N` components thickened by `ε` at each cell of `T`, and its `natural`
 field requires these maps to commute with every cell inclusion.
 
@@ -7546,13 +7565,28 @@ intervals. `applyAt_natural` proves that these extended maps commute with every 
 open intervals, and `applyAt_view` identifies the extension on a target cell with its specified
 table entry. `tableEquiv h` identifies natural tables with natural transformations from the
 component cosheaf of `L` to the `ε`-smoothed component cosheaf of `N`; `tableEquiv_app` gives its
-pointwise evaluation formula.
+pointwise evaluation formula, and `applyAt_tableEquiv_symm` evaluates the table of a given natural
+transformation at any open interval.
+
+For an interval `I` inside the view of a cell `c`, `push_applyAt` states that `applyAt h a I`
+followed by the inclusion is the table entry of `c` on the included class. When `c` represents the
+envelope of `I`, `applyAt_eq_iff` states that `applyAt h a I x = y` holds exactly when the table
+entry of `c` takes the included class of `x` to that of `y`.
 
 In `TDA.Reeb.Complexity.RoundTrip`, `Round h U a b` requires the composites of two natural
 tables to agree with the double-thickening maps at every cell of `U`. `tables_iff` characterizes
-specified-radius interleavings by such table pairs in both directions. For tables represented by
+specified-radius interleavings by such table pairs in both directions. `tablesEquiv` is the
+corresponding equivalence between interleavings and table pairs with both round trips: the tables of
+an interleaving are those of its two maps (`tablesEquiv_apply`), and the maps rebuilt from a pair
+are those of its tables (`tablesEquiv_symm_φ`, `tablesEquiv_symm_ψ`). `Round.applyAt_applyAt`
+extends a round trip from the cells of `U` to every open interval. For tables represented by
 token selectors, `round_iff_selectedRunTokens` tests the composite by equality of its final
 component class with the starting token's class in the final cell.
+
+`TDA.Reeb.ComplexityPackingClientExamples` applies these tables to merge trees on the grid
+`0, 1/2, 3/2`. Two trees that are interleaved exactly at the radii of at least `3/4` give tables on
+the critical grids of `around`, whose rows are read at the window `(1/8, 5/8)`, and no tables at the
+radius `1/2`. Two trees that differ by a relabelling give injective rows at the radius `0`.
 
 In `TDA.Reeb.Complexity.Verifier`, `proofBits g L N r` gives the exact length of the two Boolean
 tables. `checkReeb g L N r z` checks one-hot rows, activity, within-cell connectedness,
