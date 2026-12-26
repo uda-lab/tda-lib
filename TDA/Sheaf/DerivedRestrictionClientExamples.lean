@@ -115,7 +115,10 @@ private abbrev largeOpen : Opens realLine := RationalPLStars.Ω 1 largeWindow
 private theorem small_le_large : smallOpen ≤ largeOpen := by
   intro x hx
   have hx' : (1 / 2 : ℝ) < x ∧ x < 2 := by
-    simpa [smallOpen, smallWindow, RationalPLStars.Ω] using hx
+    have h := (RationalPLStars.mem_Ω (a := 1) (W := smallWindow) (x := x)).1 hx
+    constructor
+    · simpa using h.1 (1 / 2) (by simp [smallWindow])
+    · simpa using h.2 2 (by simp [smallWindow])
   apply (RationalPLStars.mem_Ω (a := 1) (W := largeWindow) (x := x)).2
   norm_num [largeWindow]
   exact ⟨by linarith [hx'.1], hx'.2⟩
