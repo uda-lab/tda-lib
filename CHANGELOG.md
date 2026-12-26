@@ -8,6 +8,20 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- Downstream interface lemmas for Reeb layers, flag graphs and reachability, exercised by
+  `TDA.Reeb.ComplexityLayersClientExamples`:
+  - `Grid.real_value`, `view_level` and the five lemmas `splitLayers_verts_of_eq`,
+    `splitLayers_verts_of_mem_gap`, `splitLayers_verts_of_outside`,
+    `splitLayers_arcs_of_subset_gap` and `splitLayers_arcs_of_outside` state level heights, the
+    interval of a bounded cell and the exact block sizes of a subdivision.
+  - `TDA.Reeb.Complexity.FlagsSimpleGraph` adds `Adj.ofSimpleGraph`, `Adj.ofSimpleGraph_bit`,
+    `sameAdj_iff_nonempty_iso` and `flags_ofSimpleGraph_iff`, which express Boolean adjacency
+    tables and flag-diagram isomorphism through mathlib simple graphs.
+  - `partsEquiv_mk_vertex` and `partsEquiv_mk_arc` identify token classes with components of
+    points of the realization.
+  - `linkedBit_iff_of_view_eq` reads a reachability bit for any open interval, and
+    `activeBit_of_linkedBit` recovers activity from a true bit.
+
 - Downstream interface lemmas for support relabelling, cover refinement and order-free Mapper
   modules, exercised by `TDA.Mapper.RelabelRefinementClientExamples`:
   - `mem_usedVertices_of_face`, `mem_usedVertices_iff`, `supportLabel_injOn` and

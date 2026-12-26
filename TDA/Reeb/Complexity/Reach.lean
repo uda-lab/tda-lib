@@ -213,7 +213,6 @@ theorem reachTable_seed_entry (g : Grid n) (L : Layers n) (c : Cell n) (x y : To
   rw [reachTable_zero]
   simp [reachSeed, reachEntry, List.getD_eq_getElem, List.getElem_map, hx, hy]
 
-/-- A pivot entry is the old entry or a route through that pivot. -/
 private theorem getD_range_map {α : Type} (f : ℕ → α) {n i : ℕ} (d : α)
     (hi : i < n) : ((List.range n).map f).getD i d = f i := by
   have hi' : i < ((List.range n).map f).length := by
@@ -222,6 +221,7 @@ private theorem getD_range_map {α : Type} (f : ℕ → α) {n i : ℕ} (d : α)
   rw [List.getD_eq_getElem _ d hi']
   simp
 
+/-- A pivot entry is the old entry or a route through that pivot. -/
 theorem reachStep_entry (M : List (List Bool)) (p i j : ℕ)
     (hi : i < M.length) (hj : j < M.length) :
     reachEntry (reachStep M p) i j =
@@ -510,6 +510,28 @@ theorem linkedBit_iff (g : Grid n) (L : Layers n) (c : Cell n)
       ((activeBit_iff g L c x.val).2 x.property)
       ((activeBit_iff g L c y.val).2 y.property)
   · exact link_closure_boundedWalk g L c
+
+/-- A true reachability bit has both of its tokens active in the cell. -/
+theorem activeBit_of_linkedBit (g : Grid n) (L : Layers n) (c : Cell n) {x y : Token L}
+    (h : linkedBit g L c x y = true) :
+    activeBit g L c x = true ∧ activeBit g L c y = true := by
+  constructor
+  · by_contra hx
+    exact Bool.false_ne_true ((reachTable_inactive_entry g L c _ x y
+      (.inl (Bool.eq_false_iff.2 hx))).symm.trans h)
+  · by_contra hy
+    exact Bool.false_ne_true ((reachTable_inactive_entry g L c _ x y
+      (.inr (Bool.eq_false_iff.2 hy))).symm.trans h)
+
+/-- `linkedBit_iff` for an arbitrary open interval `I`: the bit is read at a cell representing
+the envelope of `I`, which exists by `envelope_cell`. -/
+theorem linkedBit_iff_of_view_eq (g : Grid n) (L : Layers n) {c : Cell n} {I : OpenInterval}
+    (h : view g.real c = g.real.envelope I) (x y : Active g.real L I) :
+    linkedBit g L c x.val y.val = true ↔ Quot.mk link x = Quot.mk link y := by
+  have hE : g.real.envelope I = g.real.envelope (view g.real c) := by
+    rw [h, g.real.envelope_envelope]
+  rw [← (moveEq g.real L hE).injective.eq_iff, moveEq_mk, moveEq_mk]
+  exact linkedBit_iff g L c ⟨x.val, _⟩ ⟨y.val, _⟩
 
 /-- The computed reachability table is symmetric in its two token arguments. -/
 theorem linkedBit_symm (g : Grid n) (L : Layers n) (c : Cell n) (x y : Token L) :

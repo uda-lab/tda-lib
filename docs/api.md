@@ -7133,7 +7133,8 @@ pairwise disjoint pixels. The line has the bottleneck form
 ### Rational finite layers on a common grid
 
 `TDA.Reeb.Complexity.Grid n` stores a strictly increasing list of `n + 1` rational heights;
-`Grid.real` casts those heights to `ℝ` as `CriticalValues n`. `Layers n` stores the finite number
+`Grid.real` casts those heights to `ℝ` as `CriticalValues n`, and `Grid.real_value` states the
+value at each level. `Layers n` stores the finite number
 of vertex labels at each level, the finite number of arc labels in each gap, and the left and
 right endpoint maps. `Layers.data` represents each label block by `Fin` and preserves the
 endpoint maps definitionally.
@@ -7168,7 +7169,11 @@ inclusion of the real ranges.
 `splitLayers g t h L` copies old vertex blocks, inserts one vertex per old arc at each
 new interior level, and copies each arc occurrence across its refined gaps. The exterior
 blocks are empty. `splitLayers_verts_le` and `splitLayers_arcs_le` bound each output block
-by the original total vertex and arc count. `splitDataIso h L` compares the computed finite
+by the original total vertex and arc count. The exact block sizes follow from rational
+comparisons with the old grid: `splitLayers_verts_of_eq` at an old level,
+`splitLayers_verts_of_mem_gap` inside an old gap, `splitLayers_verts_of_outside` beyond the old
+grid, and `splitLayers_arcs_of_subset_gap` and `splitLayers_arcs_of_outside` for the refined
+gaps. `splitDataIso h L` compares the computed finite
 data with `RGraph.refineData h.real L.data`, and `splitIso h L` compares the computed and
 original realizations over the real line.
 
@@ -7197,6 +7202,15 @@ bijective. `edgeIndexEquiv` transports the enumerated edge indices, while `sideE
 for a transported pair whose endpoint order reverses; `flagsHomOfEquiv_flagIndex` states the
 resulting action on each encoded flag. `flags_iff` identifies isomorphism of the two-level
 realizations with `SameAdj A.bit B.bit`.
+
+Import `TDA.Reeb.Complexity.FlagsSimpleGraph` to start from mathlib simple graphs. For
+`G : SimpleGraph V` with decidable adjacency and an enumeration `e : V ≃ Fin n`,
+`Adj.ofSimpleGraph G e` is the table of `G` at the enumerated positions
+(`Adj.ofSimpleGraph_bit`). `sameAdj_iff_nonempty_iso` identifies `SameAdj a b` with
+`Nonempty (G ≃g H)` whenever the Boolean relations `a` and `b` decide the adjacency of `G` and
+`H`; it applies to tables and to `plain`. `flags_ofSimpleGraph_iff` identifies isomorphism of
+the flag diagrams of two enumerated graphs with `Nonempty (G ≃g H)`, for vertex types in any
+universes and any enumerations.
 
 The fixtures in `TDA.Reeb.Complexity.FlagsExamples` check the empty and singleton graphs, the
 three-vertex edge reversal with exact sizes and both endpoint commutations, and the path versus
@@ -7268,7 +7282,10 @@ representative equations `partsEquiv_vertexLabel` and `partsEquiv_arcLabel`, and
 forms `partsEquiv_symm_vertexLabel` and `partsEquiv_symm_arcLabel`, identify each vertex or arc
 class with its existing label. For an arbitrary interval, the label is first mapped into the
 envelope of that interval and then transported back along the isomorphism induced by the
-bijective envelope-unit map.
+bijective envelope-unit map. In terms of points, `partsEquiv_mk_vertex` sends the class of a
+vertex token at a height in `I` to the component of that vertex point, and `partsEquiv_mk_arc`
+sends the class of an arc token to the component of the point of the arc at any height of `I` in
+its gap.
 
 The fixtures in `TDA.Reeb.Complexity.TokenEquivExamples` use levels `0, 1, 2`, vertex counts
 `(1, 2, 1)`, and two gap-0 arcs from vertex `0` to the two distinct level-1 labels. They check
@@ -7296,6 +7313,14 @@ table has `t` rows and `t` entries in each row. `reachTable_inactive_entry` keep
 in an inactive row or column false at every prefix, and `reachTable_entry_symm` proves
 symmetry. `linkedBit` reads the final table; `linkedBit_iff` identifies true values with
 equality in `Parts g.real L (view g.real c)`, while `linkedBit_symm` proves its symmetry.
+`linkedBit_iff_of_view_eq` reads the same bit for any open interval `I` with
+`view g.real c = g.real.envelope I`, and `activeBit_of_linkedBit` shows that a true bit has both
+tokens active.
+
+`TDA.Reeb.ComplexityLayersClientExamples` uses subdivision, flag diagrams, pendant-leaf graphs
+and reachability bits on client data: one diagram on two grids with a common height,
+interleaved after subdivision exactly from radius `1` on; star and path graphs; and two points
+of a circle that lie in different components of `(0, 1)` and in one component of `(1/3, 2)`.
 
 The seed forms `t²` Boolean entries and a full run has `t³` update slots. Each nested-list
 indexed read scans at most `t` entries in each accessed list. Fixtures in
@@ -7467,7 +7492,8 @@ In `TDA.Reeb.Complexity.Cells`, `Cell n` codes the empty interval and open inter
 between distinct positions on a grid of `n + 1` levels. `cellEndpoint_zero`,
 `cellEndpoint_level`, and `cellEndpoint_last` describe the negative-infinity sentinel,
 the finite levels, and the positive-infinity sentinel of `cellEndpoint`.
-`cellEndpoint_strictMono` orders these positions. The semantic map `view` is injective
+`cellEndpoint_strictMono` orders these positions. The cell between two levels represents the
+open interval between their heights (`view_level`). The semantic map `view` is injective
 (`view_injective`), its intervals are fixed by the envelope (`view_normal`), and every
 envelope has a representative (`envelope_cell`). `cellLE_spec` identifies the Boolean
 test `cellLE` with inclusion on any fixed semantic grid. `cells` enumerates bottom
