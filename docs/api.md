@@ -7750,10 +7750,7 @@ the distance is that of `graphPLReebGraph G h` and `graphPLReebGraph G g`
 (`GraphPL.constructibleHeightDistance_plHeight`, `GraphPL.reebGraphOfHeightPlHeightIso`), and for
 `V : Type u` and `e : V ≃ W` with `W : Type` it is that of the graph-PL Reeb graphs of `G.comap e.symm`
 with heights `h ∘ e.symm` and `g ∘ e.symm`
-(`GraphPL.constructibleHeightDistance_plHeight_of_equiv`). The latter uses the homeomorphism of
-realizations induced by a graph isomorphism (`GraphRealization.realizationHomeomorph`,
-`GraphRealization.realizationHomeomorph_apply`) and `GraphPL.plHeight_realizationMap`, which pulls
-the height back along the map of realizations of a graph homomorphism.
+(`GraphPL.constructibleHeightDistance_plHeight_of_equiv`).
 `RGraph.constructibleHeightDistance_eq_geometricInterleavingDistance` states
 `RGraph.constructibleHeightDistance` as the geometric interleaving distance of the selected graphs
 `RGraph.reebGraphOfHeight`. `TDA.Mapper.RelabelRefinementClientExamples` combines these statements

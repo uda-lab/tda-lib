@@ -21,8 +21,7 @@ cross-version compatibility promise.
     simplicial homology.
   - `GraphPL.constructibleHeightDistance_plHeight_of_equiv` identifies the distance of graph-PL
     heights on a vertex type in any universe with the distance of the graph-PL Reeb graphs
-    transported to `Type`. It uses `GraphRealization.realizationHomeomorph` (with
-    `realizationHomeomorph_apply`) and `GraphPL.plHeight_realizationMap`.
+    transported to `Type`.
   - `RGraph.constructibleHeightDistance_eq_geometricInterleavingDistance` states the distance of
     constructible heights through their selected Reeb graphs.
 

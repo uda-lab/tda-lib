@@ -89,7 +89,6 @@ variable (R : Type c) [Ring R] (f : C(X, Y)) {Index : P → Type w}
 
 /-- The value of the order-free Mapper homology module at a parameter is the order-free homology
 of the Mapper complex of its family. -/
-@[simp]
 theorem mapperHomologyPModuleOrderFree_obj (q : P) :
     (mapperHomologyPModuleOrderFree R f cover r n).obj q =
       simplicialHomologyOrderFree (mapper f (cover q)) R n :=

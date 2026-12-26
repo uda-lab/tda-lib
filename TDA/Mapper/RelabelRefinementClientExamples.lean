@@ -21,7 +21,8 @@ Each section is written as a downstream file: it owns its data and uses public d
   support complex, and its order-free and ordered diagrams.
 * **Cover refinement.** Three intervals refined by two, with derived `DecidableEq` instances on
   the labels. The image of a cell over two labels, the face order through `multiNerveMap`, and
-  injectivity of the map from component intersections to a preimage of a squared height.
+  injectivity of the map from the intersection of two components to a preimage of a squared
+  height, at two concrete points.
 * **Order-free Mapper modules.** A tower of intervals over the line and a one-label tower over a
   two-point space have the same degree-zero barcode, so their order-free modules are isomorphic.
 * **Graph heights.** A path graph on `ULift.{1} (Fin 3)` with a vertexwise height error of `2`:
@@ -202,25 +203,72 @@ private theorem image_face_le :
 
 private def squareHeight : C(ℝ, ℝ) := ⟨fun x => x ^ 2, by fun_prop⟩
 
-/-- Two points of a component intersection that are joined in the preimage selected by the
-client's labels represent the same component of the intersection. -/
-private theorem component_eq_of_preimage_eq
-    (s : Finset (ComponentIndex squareHeight coarseCover))
-    {x y : interMember (componentCover squareHeight coarseCover) s}
-    (hxy : interMemberPreimageMapWithDecidableEq squareHeight coarseCover s
-        (ZerothHomotopy.mk x) =
-      interMemberPreimageMapWithDecidableEq squareHeight coarseCover s (ZerothHomotopy.mk y)) :
-    ZerothHomotopy.mk x = ZerothHomotopy.mk y :=
-  interMemberPreimageMapWithDecidableEq_injective squareHeight coarseCover s hxy
+/-- The two points `5 / 4` and `3 / 2` are joined in every set containing the interval between
+them. -/
+private theorem mk_eq_mk {S : Set ℝ} (hS : Icc (5 / 4) (3 / 2) ⊆ S)
+    (hp : (5 / 4 : ℝ) ∈ S) (hq : (3 / 2 : ℝ) ∈ S) :
+    (ZerothHomotopy.mk ⟨5 / 4, hp⟩ : ZerothHomotopy S) = ZerothHomotopy.mk ⟨3 / 2, hq⟩ :=
+  have h : JoinedIn (Icc (5 / 4 : ℝ) (3 / 2)) (5 / 4) (3 / 2) :=
+    ((convex_Icc _ _).isPathConnected ⟨5 / 4, by norm_num⟩).joinedIn
+      _ (by norm_num) _ (by norm_num)
+  ZerothHomotopy.sound (h.mono hS).joined_subtype.somePath
 
-/-- The same conclusion from an equality for the classical map. -/
-private theorem preimage_eq_of_classical_eq
-    (s : Finset (ComponentIndex squareHeight coarseCover)) (c d)
-    (h : interMemberPreimageMap squareHeight coarseCover s c =
-      interMemberPreimageMap squareHeight coarseCover s d) :
-    interMemberPreimageMapWithDecidableEq squareHeight coarseCover s c =
-      interMemberPreimageMapWithDecidableEq squareHeight coarseCover s d := by
-  rw [interMemberPreimageMap_injective squareHeight coarseCover s h]
+private theorem Icc_subset_preimage (i : Coarse) :
+    Icc (5 / 4 : ℝ) (3 / 2) ⊆ squareHeight ⁻¹' coarseCover i := by
+  rintro x ⟨h₁, h₂⟩
+  cases i <;> simp only [squareHeight, coarseCover, mem_preimage, ContinuousMap.coe_mk, mem_Ioo] <;>
+    constructor <;> nlinarith
+
+/-- The component of `5 / 4` in the preimage of the member labelled `i`. The preimage has a second
+component, on the negative numbers. -/
+private noncomputable def positivePart (i : Coarse) : ComponentIndex squareHeight coarseCover :=
+  ⟨i, ZerothHomotopy.mk ⟨5 / 4, Icc_subset_preimage i (by norm_num)⟩⟩
+
+/-- The two positive components, over the labels `l` and `r`. -/
+private noncomputable def positiveParts : Finset (ComponentIndex squareHeight coarseCover) := by
+  classical exact {positivePart .l, positivePart .r}
+
+private theorem mem_positiveParts {x : ℝ} (hx : x = 5 / 4 ∨ x = 3 / 2) :
+    x ∈ interMember (componentCover squareHeight coarseCover) positiveParts := by
+  have key (i : Coarse) : x ∈ componentCover squareHeight coarseCover (positivePart i) := by
+    have hxi : squareHeight x ∈ coarseCover i :=
+      Icc_subset_preimage i (by rcases hx with rfl | rfl <;> norm_num)
+    refine (mem_componentCover_iff squareHeight coarseCover _ hxi).2 ?_
+    rcases hx with rfl | rfl
+    · rfl
+    · exact (mk_eq_mk (Icc_subset_preimage i) _ _).symm
+  rw [mem_interMember_iff]
+  intro a ha
+  simp only [positiveParts, Finset.mem_insert, Finset.mem_singleton] at ha
+  rcases ha with rfl | rfl
+  · exact key .l
+  · exact key .r
+
+/-- The points `5 / 4` and `3 / 2` have the same image under the map for the client's labels. -/
+private theorem preimage_eq :
+    interMemberPreimageMapWithDecidableEq squareHeight coarseCover positiveParts
+        (ZerothHomotopy.mk ⟨5 / 4, mem_positiveParts (.inl rfl)⟩) =
+      interMemberPreimageMapWithDecidableEq squareHeight coarseCover positiveParts
+        (ZerothHomotopy.mk ⟨3 / 2, mem_positiveParts (.inr rfl)⟩) := by
+  rw [interMemberPreimageMapWithDecidableEq_mk, interMemberPreimageMapWithDecidableEq_mk]
+  refine mk_eq_mk (fun x hx => ?_) _ _
+  exact mem_iInter₂.2 fun i _ => Icc_subset_preimage i hx
+
+/-- Injectivity lifts the equality in the preimage to the intersection of the two components. -/
+private theorem component_eq :
+    (ZerothHomotopy.mk ⟨5 / 4, mem_positiveParts (.inl rfl)⟩ : ZerothHomotopy
+        (interMember (componentCover squareHeight coarseCover) positiveParts)) =
+      ZerothHomotopy.mk ⟨3 / 2, mem_positiveParts (.inr rfl)⟩ :=
+  interMemberPreimageMapWithDecidableEq_injective squareHeight coarseCover positiveParts preimage_eq
+
+/-- The transport to the classical image of labels carries the equality to the classical map. -/
+private theorem classical_preimage_eq :
+    interMemberPreimageMap squareHeight coarseCover positiveParts
+        (ZerothHomotopy.mk ⟨5 / 4, mem_positiveParts (.inl rfl)⟩) =
+      interMemberPreimageMap squareHeight coarseCover positiveParts
+        (ZerothHomotopy.mk ⟨3 / 2, mem_positiveParts (.inr rfl)⟩) := by
+  rw [← interMemberPreimageMapWithDecidableEq_classical_mk,
+    ← interMemberPreimageMapWithDecidableEq_classical_mk, preimage_eq]
 
 end Refinement
 

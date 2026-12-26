@@ -35,8 +35,7 @@ endpoint of its dart. A graph homomorphism
 `φ : G →g H` induces `realizationMap φ : C(Realization G, Realization H)` with
 `vertex v ↦ vertex (φ v)` and `edgePoint d t ↦ edgePoint (φ.mapDart d) t`, and with identity and
 composition laws as equalities of continuous maps; the vertex types may live in independent
-universes. A graph isomorphism induces the homeomorphism `realizationHomeomorph`. A graph
-homomorphism preserves adjacency, so edges go to edges and no edge is collapsed
+universes. A graph homomorphism preserves adjacency, so edges go to edges and no edge is collapsed
 to a vertex; nonadjacent vertices and distinct edges may be identified.
 
 ## Path components
@@ -362,25 +361,6 @@ theorem realizationMap_id : realizationMap (Hom.id : G →g G) = ContinuousMap.i
 theorem realizationMap_comp (ψ : H →g K) (φ : G →g H) :
     realizationMap (ψ.comp φ) = (realizationMap ψ).comp (realizationMap φ) :=
   hom_ext G (fun _ => rfl) fun _ _ => rfl
-
-/-- A graph isomorphism induces a homeomorphism of realizations. The vertex types may lie in
-different universes. -/
-def realizationHomeomorph (φ : G ≃g H) : Realization G ≃ₜ Realization H where
-  toFun := realizationMap φ.toHom
-  invFun := realizationMap φ.symm.toHom
-  left_inv x := by
-    have h : φ.symm.toHom.comp φ.toHom = Hom.id := RelHom.ext φ.symm_apply_apply
-    rw [← ContinuousMap.comp_apply, ← realizationMap_comp, h, realizationMap_id]
-    rfl
-  right_inv x := by
-    have h : φ.toHom.comp φ.symm.toHom = Hom.id := RelHom.ext φ.apply_symm_apply
-    rw [← ContinuousMap.comp_apply, ← realizationMap_comp, h, realizationMap_id]
-    rfl
-  continuous_toFun := (realizationMap φ.toHom).continuous
-  continuous_invFun := (realizationMap φ.symm.toHom).continuous
-
-@[simp] theorem realizationHomeomorph_apply (φ : G ≃g H) (x : Realization G) :
-    realizationHomeomorph φ x = realizationMap φ.toHom x := rfl
 
 end map
 

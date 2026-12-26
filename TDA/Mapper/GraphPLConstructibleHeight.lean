@@ -1,5 +1,6 @@
 import TDA.Reeb.ConstructibleHeightDistance
 import TDA.Mapper.GraphPLConstructible
+import TDA.Mapper.RefinementHomologyDomainMap
 import TDA.Reeb.GraphPLVertexPerturbation
 
 /-!
@@ -94,8 +95,8 @@ theorem constructibleHeightDistance_plHeight_of_equiv {V : Type u} [Finite V] {W
   let φ := SimpleGraph.Iso.comap e.symm G
   rw [← constructibleHeightDistance_plHeight]
   exact (constructibleHeightDistance_congr _ _ _ _
-    (realizationHomeomorph φ) (plHeight_realizationMap _ φ.toHom h)
-    (realizationHomeomorph φ) (plHeight_realizationMap _ φ.toHom g)).symm
+    (realizationHomeomorph φ) (plHeight_realizationHomeomorph φ fun _ => rfl)
+    (realizationHomeomorph φ) (plHeight_realizationHomeomorph φ fun _ => rfl)).symm
 
 end slice
 
