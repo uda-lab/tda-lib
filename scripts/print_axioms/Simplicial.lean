@@ -1101,3 +1101,10 @@ import TDA
 #print axioms TDA.Simplicial.Localization.numEquiv_symm_ringVertex
 #print axioms TDA.Simplicial.Localization.numEquiv_symm_centerVertex
 #print axioms TDA.Simplicial.Localization.edgeTags_segment
+#print axioms TDA.Simplicial.Patch.mat_apply
+#print axioms TDA.Simplicial.Patch.fill_patch
+#print axioms TDA.Simplicial.Patch.loop_row
+#print axioms TDA.Simplicial.Patch.mem_decoded_iff
+#print axioms TDA.Simplicial.Patch.decoded_downClosed
+#print axioms TDA.Simplicial.Patch.decodedHomologyIso
+#print axioms TDA.Simplicial.Patch.finrank_homology_eq_beta2

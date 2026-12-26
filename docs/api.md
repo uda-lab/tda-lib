@@ -644,6 +644,7 @@ Repeated row indices are retained, and `mass P` counts all list positions.
 `code_collar` and `code_pad` give their natural-number labels. `mat P` stores each row count
 modulo two.
 For a duplicate-free column, `mat_apply_eq_ite_of_nodup` gives its membership indicator.
+`mat_apply` gives an entry as a number of occurrences, and
 `mat_mulVec_eq_sum_occurrences` sums each matching list position separately.
 
 ### Cyclic strip triangulation
@@ -755,7 +756,8 @@ Over `F = ZMod 2`, `δ P x e` sums the coefficients of triangles incident to edg
 `boundaryMatrix_entry_eq_incident` gives each binary boundary-matrix entry, and
 `boundaryMatrix_mulVec_eq_delta` identifies the matrix action after `edgeEquiv` and `triEquiv`
 reindexing. `fill P v` extends column values across their patch triangles and vanishes on the
-padding triangle; `loop P b` places each row value on its three row edges. `fillLinear` is the
+padding triangle (`fill_patch`); `loop P b` places each row value on its three row edges
+(`loop_row`). `fillLinear` is the
 linear filling map, and `fillLinear_apply`, `fill_injective` and `loop_injective` specify its
 action and the injectivity of both maps. `boundary_fill` computes the filling boundary as
 `loop P (mat P *ᵥ v)`, while `supported_iff` characterizes exactly the boundaries of fillings.
@@ -809,6 +811,17 @@ column count. `oracle_decode` proves that this answer recovers `mat s.ports`'s r
 `run_correctness`, the face-set, parser and work facts are unconditional; when the single oracle
 answer on the wire is `beta2 s.ports`, it recovers the rank for the same duplicate-free emitted
 complex identified by B7.
+
+`TDA.Simplicial.Patch.DecodedHomology` reads homology off the decoded stream. `mem_decoded_iff`
+says that a finite set of natural numbers is decoded exactly when it is the image under `Fin.val`
+of a face of `complex s.ports`, and `decoded_downClosed` that the decoded simplices are closed
+under nonempty subsets. For a complex `L` on `ℕ` whose faces are the decoded simplices,
+`decodedHomologyIso` identifies the homology of the port complex with that of `L`, over every ring
+and in every degree. `finrank_homology_eq_beta2` states that the binary second homology of `L` has
+dimension `beta2 s.ports`, which is the oracle hypothesis of `run_correctness`.
+
+`TDA.Simplicial.PatchClientExamples` (imported by `TDA.Simplicial.Examples`) uses the port complex
+as a client would.
 
 ## Interval supports, presentations and rank-exact lifting
 

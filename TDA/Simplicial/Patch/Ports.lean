@@ -101,6 +101,11 @@ private theorem code_column_val {r c : ℕ} (P : Ports r c) (j : Fin c)
 def mat {r c : ℕ} (P : Ports r c) : Matrix (Fin r) (Fin c) (ZMod 2) :=
   Matrix.of fun i j => ((P.rows j).count i : ZMod 2)
 
+/-- A matrix entry counts the occurrences of the row in the column, modulo two. -/
+theorem mat_apply {r c : ℕ} (P : Ports r c) (i : Fin r) (j : Fin c) :
+    mat P i j = ((P.rows j).count i : ZMod 2) :=
+  rfl
+
 /-- The vertex encoding is injective. -/
 theorem code_injective {r c : ℕ} (P : Ports r c) :
     Function.Injective (code P) :=
