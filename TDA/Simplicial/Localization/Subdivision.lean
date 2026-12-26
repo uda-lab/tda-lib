@@ -58,6 +58,32 @@ noncomputable def centerVertex (t : Face L.base.toPre 2) : Fin (vertices L) :=
 
 variable {L}
 
+/-- The tag numbered by an old vertex. -/
+theorem numEquiv_symm_oldVertex (v : Fin n) :
+    (numEquiv L).symm (oldVertex L v) = .old v :=
+  (numEquiv L).symm_apply_apply _
+
+/-- The tag numbered by a path vertex. -/
+theorem numEquiv_symm_pathVertex (e : EdgeOf L.base) (i : Fin (L.weight e + 1)) :
+    (numEquiv L).symm (pathVertex L e i) = pathTag L e i :=
+  (numEquiv L).symm_apply_apply _
+
+/-- The tag numbered by a perimeter vertex. -/
+theorem numEquiv_symm_perimVertex (t : Face L.base.toPre 2) (p : Fin (perimeter L t)) :
+    (numEquiv L).symm (perimVertex L t p) = perimTag L t p :=
+  (numEquiv L).symm_apply_apply _
+
+/-- The tag numbered by a ring vertex. -/
+theorem numEquiv_symm_ringVertex (t : Face L.base.toPre 2) (k : Fin (L.depth + 1))
+    (i : Fin (perimeter L t)) :
+    (numEquiv L).symm (ringVertex L t k i) = ringTag L t k i :=
+  (numEquiv L).symm_apply_apply _
+
+/-- The tag numbered by a centre. -/
+theorem numEquiv_symm_centerVertex (t : Face L.base.toPre 2) :
+    (numEquiv L).symm (centerVertex L t) = .center t :=
+  (numEquiv L).symm_apply_apply _
+
 theorem oldVertex_val (v : Fin n) : (oldVertex L v : ℕ) = v := rfl
 
 theorem pathVertex_zero (e : EdgeOf L.base) : pathVertex L e 0 = oldVertex L (edgeLo e) := by

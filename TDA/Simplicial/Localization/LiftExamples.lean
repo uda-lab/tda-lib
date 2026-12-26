@@ -34,13 +34,6 @@ open TDA.Simplicial.Patch (cycNext cycNext_val cycNext_ne)
 
 namespace TDA.Simplicial.InternalLiftFixtures
 
-/-! ### Sums over the faces of a fixture complex -/
-
-private theorem sum_faces {M : Type*} [AddCommMonoid M] {n d : ℕ} (C : FiniteComplex n)
-    {inst : Fintype (Face C.toPre d)} (g : Finset (Fin n) → M) :
-    ∑ e : Face C.toPre d, g e.1 = ∑ s ∈ C.faces with s.card = d + 1, g s :=
-  (Finset.sum_subtype _ (fun s => by rw [Finset.mem_filter, FiniteComplex.mem_toPre]) g).symm
-
 /-! ### The complex and the plan -/
 
 /-- The faces of `fan`. -/
@@ -198,7 +191,7 @@ private theorem card_tri_filter (P : Finset (Fin 7) → Prop) [DecidablePred P] 
     (Finset.univ.filter fun t : Face fanPlan.base.toPre 2 => P t.1).card =
       (fan.faces.filter fun s => s.card = 3 ∧ P s).card := by
   rw [Finset.card_filter, Finset.card_filter]
-  refine (sum_faces (M := ℕ) (d := 2) fan fun s => if P s then 1 else 0).trans ?_
+  refine (FiniteComplex.sum_face (M := ℕ) (d := 2) fan fun s => if P s then 1 else 0).trans ?_
   rw [Finset.sum_filter]
   refine Finset.sum_congr rfl fun s _ => ?_
   by_cases h1 : s.card = 3 <;> by_cases h2 : P s <;> simp [h1, h2]
@@ -229,7 +222,7 @@ theorem fan_two_cancel (j : Fin (fanPlan.weight e02)) :
     (coordinateBoundaryToCycles (mesh fanPlan).toPre F 1 (liftFaces fanPlan sel2)).val
       (segment fanPlan e02 j) = 0 := by
   rw [lifted_segment]
-  refine (sum_faces (M := F) (d := 2) fan fun s => if ({0, 2} : Finset (Fin 7)) ⊆ s then
+  refine (FiniteComplex.sum_face (M := F) (d := 2) fan fun s => if ({0, 2} : Finset (Fin 7)) ⊆ s then
     (if s = {0, 1, 2} ∨ s = {0, 2, 3} then 1 else 0) else 0).trans ?_
   decide
 
@@ -238,7 +231,7 @@ theorem fan_three_odd (j : Fin (fanPlan.weight e02)) :
     (coordinateBoundaryToCycles (mesh fanPlan).toPre F 1 (liftFaces fanPlan fun _ => 1)).val
       (segment fanPlan e02 j) = 1 := by
   rw [lifted_segment]
-  refine (sum_faces (M := F) (d := 2) fan fun s =>
+  refine (FiniteComplex.sum_face (M := F) (d := 2) fan fun s =>
     if ({0, 2} : Finset (Fin 7)) ⊆ s then 1 else 0).trans ?_
   decide
 
@@ -467,7 +460,7 @@ theorem fan_lift_cost :
     rfl
   unfold cost
   simp only [hz]
-  refine (sum_faces (M := ℕ) (d := 1) fan fun s =>
+  refine (FiniteComplex.sum_face (M := ℕ) (d := 1) fan fun s =>
     if (if s ⊆ ({0, 1, 2} : Finset (Fin 7)) then (1 : F) else 0) = 0 then 0
     else if s = {0, 2} then 2 else 1).trans ?_
   decide
