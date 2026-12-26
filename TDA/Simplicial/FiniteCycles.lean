@@ -114,6 +114,15 @@ theorem coordinateCycles_succ (n : ℕ)
   · intro h; rw [h, map_zero]
   · intro h; exact (chainCoordinates K R n).injective (by simpa using h)
 
+/-- A coordinate vector in positive degree is a cycle exactly when the boundary matrix sends it to
+zero. -/
+theorem mem_coordinateCycles_succ_iff (n : ℕ)
+    [Fintype (Face K (n + 1))] [DecidableEq (Face K (n + 1))]
+    [Finite (Face K n)] (x : Face K (n + 1) → R) :
+    x ∈ coordinateCycles K R (n + 1) ↔ boundaryMatrix K R n *ᵥ x = 0 := by
+  rw [coordinateCycles_succ, LinearMap.mem_ker]
+  exact Iff.rfl
+
 theorem cycleCoordinates_coe (n : ℕ) [Finite (Face K n)]
     (z : simplicialCycles K R n) :
     (cycleCoordinates K R n z : Face K n → R) =
