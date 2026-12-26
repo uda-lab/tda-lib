@@ -210,7 +210,7 @@ private theorem oracle_rejected : oracle [0, 7, 3, 1] = 0 := by
 #guard (runEval input).wire.length = 1448
 #guard (parseWire (runEval input).wire).map List.length = some 455
 #guard (runEval input).columnCount = 4
--- Invalid input: a truncated wire and a wire with a trailing incomplete record.
+-- Invalid input: a truncated wire and a wire followed by an unknown tag.
 #guard parseWire (runEval input).wire.dropLast = none
 #guard parseWire ((runEval input).wire ++ [3]) = none
 
