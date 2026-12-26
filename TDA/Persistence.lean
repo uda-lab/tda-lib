@@ -668,3 +668,4 @@ import TDA.Persistence.InterleavingComplexity.Staircase
 import TDA.Persistence.InterleavingComplexity.Compress
 import TDA.Persistence.InterleavingComplexity.Expand
 import TDA.Persistence.InterleavingComplexity.Gap
+import TDA.Persistence.InterleavingComplexity.Wire

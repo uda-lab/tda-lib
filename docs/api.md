@@ -3365,6 +3365,38 @@ and `3`, their distances `1` and `3`, and the `c = 3, y = 3` interval endpoint f
 For `n = 0`, it checks `AtRadius M 0` and `dist M = 0`. This is an independent construction
 and makes no paper-equivalence claim.
 
+### Concrete presentation wire codes and SAT emission
+
+Import `TDA.Persistence.InterleavingComplexity.Wire`. `RatCode`, `PointCode`, `PresCode`
+and `PairCode` specify signed rational coordinates, grade pairs, presentation lists and pairs
+of presentations. Each presentation stores generator grades, relation grades and relation-by-
+generator Boolean rows. `parse` rejects zero denominators and mismatched row counts or lengths,
+accepts unreduced rational coordinates, and returns raw input for the existing graded-support
+validator. `problem` is the set of pairs that parse to an input satisfying `oneYes`. `SyntaxOK`
+requires each CNF clause to have exactly three occurrences with distinct variable names;
+`GoodSat` adds a satisfying Boolean assignment.
+`denseNames` preserves first-occurrence order while removing repeated names, and `maskOf`
+returns no value exactly when syntax is invalid.
+
+`emit` uses the merged corner and tests construction for valid syntax and a fixed rejected code
+otherwise. `emit_iff` identifies positive emitted instances with `GoodSat`;
+`maskOf_none_iff`, `maskOf_of_syntax`, `maskOf_success_pos` and
+`maskOf_success_inverse_iff` state its syntax, dimension and semantic contracts.
+`emitMask` serializes a concrete mask. `encodePresentation` serializes one raw presentation;
+`parse_encodePresentation` proves two encoded copies recover the raw pair exactly.
+`parse_emitMask` and `validate_emitMask` recover the raw and validated staircase presentations.
+`wireSize` counts one bit per Boolean, `2 * Nat.size k + 1` bits per natural `k`, one framing
+bit per list entry and one terminator per list; product sizes add. `wireSize_emitMask_bound`
+estimates coordinate codes and row framing, `wireSize_emit_none_le` bounds the fixed rejected
+code, and `wireSize_emit_bound` gives a fixed degree-sixteen polynomial bound in literal
+occurrences, including invalid syntax.
+`WireExamples` checks empty and sparse-name formulas, repeated names, malformed clause lengths
+including four occurrences, valid shared names across clauses, and that natural labels `0` and
+`2^64` stay distinct. It checks zero denominators in both grade lists with valid row shape,
+unreduced rational decoding, missing and ragged rows, support failure after parsing an encoded
+raw presentation, zero generators with one empty row, and repeated generator grades. This is an
+independent construction and makes no paper-equivalence claim.
+
 ### Finite presentations of categorical colimits
 
 `GradedFree.FinitelyPresented` remains the existence of a finite graded-free
