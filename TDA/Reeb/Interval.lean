@@ -115,6 +115,16 @@ noncomputable def lower (I : OpenInterval) : EReal := sInf ((↑) '' (I : Set �
 /-- Upper endpoint in `EReal` (`⊥` for the empty set). -/
 noncomputable def upper (I : OpenInterval) : EReal := sSup ((↑) '' (I : Set ℝ))
 
+/-- The upper endpoint of a nonempty bounded interval. -/
+theorem upper_ioo {a b : ℝ} (h : a < b) : (ioo a b).upper = (b : EReal) := by
+  rw [upper, coe_ioo, EReal.image_coe_Ioo]
+  exact csSup_Ioo (EReal.coe_lt_coe_iff.2 h)
+
+/-- The upper endpoint of an open lower ray. -/
+theorem upper_iio (b : ℝ) : (iio b).upper = (b : EReal) := by
+  rw [upper, coe_iio, EReal.image_coe_Iio]
+  exact csSup_Ioo (EReal.bot_lt_coe b)
+
 /-- Every object is recovered from its `EReal` endpoints (including `∅`, rays and `ℝ`). -/
 theorem ofEReal_lower_upper (I : OpenInterval) : ofEReal I.lower I.upper = I := by
   ext x

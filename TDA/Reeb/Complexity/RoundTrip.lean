@@ -18,10 +18,9 @@ def Round (h : Adequate S T ε) (U : CriticalValues k)
     applyAt h b (thicken ε (view U c)) (applyAt h a (view U c) x) =
       push S L ((le_thicken ε (view U c)).trans (le_thicken ε _)) x
 
-private theorem round_allIntervals
-    (h : Adequate S T ε) {U : CriticalValues k} (q : Adequate T U ε)
-    (a : Table S T L N ε) (b : Table S T N L ε) (hr : Round h U a b)
-    (I : OpenInterval) (x : Parts S L I) :
+/-- A round trip that holds on every cell of the second grid holds on every open interval. -/
+theorem Round.applyAt_applyAt {h : Adequate S T ε} {a : Table S T L N ε} {b : Table S T N L ε}
+    (hr : Round h U a b) (q : Adequate T U ε) (I : OpenInterval) (x : Parts S L I) :
     applyAt h b (thicken ε I) (applyAt h a I x) =
       push S L ((le_thicken ε I).trans (le_thicken ε _)) x := by
   obtain ⟨c, hc⟩ := envelope_cell (S := U) I
@@ -77,75 +76,65 @@ private theorem round_allIntervals
     _ = push S L hJ2 (push S L hIJ x) := hr c (push S L hIJ x)
     _ = e (push S L hI2 x) := hright.symm
 
+/-- The tables of the two maps of an interleaving compose to the double-thickening maps. -/
+private theorem round_of_interleaving (h : Adequate S T ε)
+    (i : Interleaving ε (L.data.toCosheaf S) (N.data.toCosheaf S)) :
+    Round h U ((tableEquiv h).symm i.φ) ((tableEquiv h).symm i.ψ) := by
+  intro c x
+  apply (partsEquiv S L _).injective
+  rw [applyAt_tableEquiv_symm, applyAt_tableEquiv_symm, partsEquiv_natural]
+  exact types_congr_hom (i.φ_ψ_app (view U c)) (partsEquiv S L _ x)
+
+private theorem triangle_of_round (h : Adequate S T ε) (q : Adequate T U ε)
+    {a : Table S T L N ε} {b : Table S T N L ε} (hr : Round h U a b) (I : OpenInterval) :
+    (tableEquiv h a).app I ≫ (tableEquiv h b).app (thicken ε I) =
+      (L.data.toCosheaf S).map (homOfLE ((le_thicken ε I).trans (le_thicken ε _))) := by
+  ext z
+  change (tableEquiv h b).app (thicken ε I) ((tableEquiv h a).app I z) = _
+  obtain ⟨x, rfl⟩ := (partsEquiv S L I).surjective z
+  rw [tableEquiv_app, tableEquiv_app]
+  exact (congrArg (partsEquiv S L (thicken ε (thicken ε I)))
+    (hr.applyAt_applyAt q I x)).trans (partsEquiv_natural S L _ x)
+
+/-- Interleavings of two component cosheaves at the radius `ε` correspond to the pairs of natural
+tables whose composites agree with the double-thickening maps on the second grid. -/
+noncomputable def tablesEquiv (h : Adequate S T ε) (q : Adequate T U ε) :
+    Interleaving ε (L.data.toCosheaf S) (N.data.toCosheaf S) ≃
+      {p : Table S T L N ε × Table S T N L ε // Round h U p.1 p.2 ∧ Round h U p.2 p.1} where
+  toFun i := ⟨((tableEquiv h).symm i.φ, (tableEquiv h).symm i.ψ),
+    round_of_interleaving h i, round_of_interleaving h i.symm⟩
+  invFun p := Interleaving.ofApp (tableEquiv h p.1.1) (tableEquiv h p.1.2)
+    (triangle_of_round h q p.2.1) (triangle_of_round h q p.2.2)
+  left_inv _ := Interleaving.ext (Equiv.apply_symm_apply _ _) (Equiv.apply_symm_apply _ _)
+  right_inv _ := Subtype.ext
+    (Prod.ext (Equiv.symm_apply_apply _ _) (Equiv.symm_apply_apply _ _))
+
+/-- The tables of an interleaving are the tables of its two maps. -/
+theorem tablesEquiv_apply (h : Adequate S T ε) (q : Adequate T U ε)
+    (i : Interleaving ε (L.data.toCosheaf S) (N.data.toCosheaf S)) :
+    (tablesEquiv h q i).1 = ((tableEquiv h).symm i.φ, (tableEquiv h).symm i.ψ) :=
+  rfl
+
+/-- The first map of the interleaving given by two tables is the map of the first table. -/
+theorem tablesEquiv_symm_φ (h : Adequate S T ε) (q : Adequate T U ε)
+    (p : {p : Table S T L N ε × Table S T N L ε // Round h U p.1 p.2 ∧ Round h U p.2 p.1}) :
+    ((tablesEquiv h q).symm p).φ = tableEquiv h p.1.1 :=
+  rfl
+
+/-- The second map of the interleaving given by two tables is the map of the second table. -/
+theorem tablesEquiv_symm_ψ (h : Adequate S T ε) (q : Adequate T U ε)
+    (p : {p : Table S T L N ε × Table S T N L ε // Round h U p.1 p.2 ∧ Round h U p.2 p.1}) :
+    ((tablesEquiv h q).symm p).ψ = tableEquiv h p.1.2 :=
+  rfl
+
 /-- A specified-radius interleaving is equivalent to a pair of natural tables whose composites
 agree with the double-thickening maps on the second finite grid. -/
 theorem tables_iff (h : Adequate S T ε) (q : Adequate T U ε) :
     Nonempty (Interleaving ε (L.data.toCosheaf S) (N.data.toCosheaf S)) ↔
       ∃ a : Table S T L N ε, ∃ b : Table S T N L ε,
-        Round h U a b ∧ Round h U b a := by
-  constructor
-  · rintro ⟨i⟩
-    let a : Table S T L N ε := (tableEquiv h).symm i.φ
-    let b : Table S T N L ε := (tableEquiv h).symm i.ψ
-    have ha : tableEquiv h a = i.φ := Equiv.apply_symm_apply _ _
-    have hb : tableEquiv h b = i.ψ := Equiv.apply_symm_apply _ _
-    refine ⟨a, b, ?_, ?_⟩
-    · intro c x
-      let I := view U c
-      apply (partsEquiv S L (thicken ε (thicken ε I))).injective
-      calc
-        partsEquiv S L (thicken ε (thicken ε I))
-            (applyAt h b (thicken ε I) (applyAt h a I x)) =
-          ((tableEquiv h b).app (thicken ε I))
-            (((tableEquiv h a).app I) (partsEquiv S L I x)) := by
-              rw [tableEquiv_app, tableEquiv_app]
-        _ = (L.data.toCosheaf S).map
-              (homOfLE ((le_thicken ε I).trans (le_thicken ε _)))
-              (partsEquiv S L I x) := by
-                rw [ha, hb]
-                exact types_congr_hom (i.φ_ψ_app I) (partsEquiv S L I x)
-        _ = partsEquiv S L (thicken ε (thicken ε I))
-              (push S L ((le_thicken ε I).trans (le_thicken ε _)) x) :=
-                (partsEquiv_natural S L _ x).symm
-    · intro c x
-      let I := view U c
-      apply (partsEquiv S N (thicken ε (thicken ε I))).injective
-      calc
-        partsEquiv S N (thicken ε (thicken ε I))
-            (applyAt h a (thicken ε I) (applyAt h b I x)) =
-          ((tableEquiv h a).app (thicken ε I))
-            (((tableEquiv h b).app I) (partsEquiv S N I x)) := by
-              rw [tableEquiv_app, tableEquiv_app]
-        _ = (N.data.toCosheaf S).map
-              (homOfLE ((le_thicken ε I).trans (le_thicken ε _)))
-              (partsEquiv S N I x) := by
-                rw [hb, ha]
-                exact types_congr_hom (i.ψ_φ_app I) (partsEquiv S N I x)
-        _ = partsEquiv S N (thicken ε (thicken ε I))
-              (push S N ((le_thicken ε I).trans (le_thicken ε _)) x) :=
-                (partsEquiv_natural S N _ x).symm
-  · rintro ⟨a, b, hab, hba⟩
-    refine ⟨Interleaving.ofApp (tableEquiv h a) (tableEquiv h b) ?_ ?_⟩
-    · intro I
-      ext z
-      change ((tableEquiv h b).app (thicken ε I))
-          (((tableEquiv h a).app I) z) = _
-      let x := (partsEquiv S L I).symm z
-      have hz : partsEquiv S L I x = z := Equiv.apply_symm_apply _ _
-      rw [← hz, tableEquiv_app, tableEquiv_app]
-      exact (congrArg (partsEquiv S L (thicken ε (thicken ε I)))
-          (round_allIntervals h q a b hab I x)).trans
-        (partsEquiv_natural S L _ x)
-    · intro I
-      ext z
-      change ((tableEquiv h a).app (thicken ε I))
-          (((tableEquiv h b).app I) z) = _
-      let x := (partsEquiv S N I).symm z
-      have hz : partsEquiv S N I x = z := Equiv.apply_symm_apply _ _
-      rw [← hz, tableEquiv_app, tableEquiv_app]
-      exact (congrArg (partsEquiv S N (thicken ε (thicken ε I)))
-          (round_allIntervals h q b a hba I x)).trans
-        (partsEquiv_natural S N _ x)
+        Round h U a b ∧ Round h U b a :=
+  ⟨fun ⟨i⟩ => ⟨_, _, (tablesEquiv h q i).2⟩,
+    fun ⟨a, b, hr⟩ => ⟨(tablesEquiv h q).symm ⟨(a, b), hr⟩⟩⟩
 
 private theorem applyAt_on_cell {S : CriticalValues n} {T : CriticalValues m}
     {L N : Layers n} {ε : ℝ≥0} (h : Adequate S T ε) (a : Table S T L N ε)

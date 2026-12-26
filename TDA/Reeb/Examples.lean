@@ -93,3 +93,4 @@ import TDA.Reeb.Complexity.MergePartsExamples
 import TDA.Reeb.Complexity.MergeBridgeExamples
 import TDA.Reeb.ComplexityVerifierClientExamples
 import TDA.Reeb.ComplexityLayersClientExamples
+import TDA.Reeb.ComplexityPackingClientExamples

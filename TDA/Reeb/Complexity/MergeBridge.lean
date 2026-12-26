@@ -8,14 +8,6 @@ namespace TDA.Reeb.Complexity
 
 variable {n : ℕ}
 
-private theorem upper_iio (u : ℝ) : (iio u).upper = (u : EReal) := by
-  rw [OpenInterval.upper, coe_iio, EReal.image_coe_Iio]
-  exact csSup_Ioo (EReal.bot_lt_coe u)
-
-private theorem upper_ioo {a b : ℝ} (h : a < b) : (ioo a b).upper = (b : EReal) := by
-  rw [OpenInterval.upper, coe_ioo, EReal.image_coe_Ioo]
-  exact csSup_Ioo (EReal.coe_lt_coe_iff.2 h)
-
 /-- Thickening a live interval with finite upper endpoint moves that endpoint by the radius. -/
 theorem ray_upper_shift {n : ℕ} {g : Grid n} {I : OpenInterval} {u : ℝ} {ε : ℝ≥0}
     (h : Live g I) (hu : I.upper = (u : EReal)) :
@@ -366,7 +358,10 @@ private theorem extendBackward_forward (g : Grid n) (X Y : Merge n) (ε : ℝ≥
       extendForward g X Y ε i (thicken ε I) (extendBackward g X Y ε i I x) := by
   exact extendForward_backward g Y X ε i.symm I x
 
-private noncomputable def extendInterleaving (g : Grid n) (X Y : Merge n) (ε : ℝ≥0)
+/-- The interleaving of component cosheaves given by an interleaving of strict merge trees over
+the same grid. Its values are determined by `SetInterleaving.ray_cosheaf_φ` and
+`SetInterleaving.ray_cosheaf_ψ`. -/
+noncomputable def SetInterleaving.cosheaf {g : Grid n} {X Y : Merge n} {ε : ℝ≥0}
     (i : SetInterleaving ε (tree g X .strict) (tree g Y .strict)) :
     Interleaving ε (X.layers.data.toCosheaf g.real) (Y.layers.data.toCosheaf g.real) :=
   Interleaving.ofApp (extendNat g X Y ε i) (extendBackwardNat g X Y ε i)
@@ -376,6 +371,40 @@ private noncomputable def extendInterleaving (g : Grid n) (X Y : Merge n) (ε : 
     (fun I => by
       ext x
       exact (extendBackward_forward g X Y ε i I x).symm)
+
+/-- Exchanging the two trees exchanges the two cosheaves. -/
+theorem SetInterleaving.cosheaf_symm {g : Grid n} {X Y : Merge n} {ε : ℝ≥0}
+    (i : SetInterleaving ε (tree g X .strict) (tree g Y .strict)) :
+    SetInterleaving.cosheaf (TDA.Stability.Flow.Interleaving.symm i) = i.cosheaf.symm :=
+  rfl
+
+/-- On an interval with upper endpoint `u`, the first map of `i.cosheaf` is `i.toFun u` when
+components are read in the merge trees at `u` and `u + ε`. -/
+theorem SetInterleaving.ray_cosheaf_φ {g : Grid n} {X Y : Merge n} {ε : ℝ≥0}
+    (i : SetInterleaving ε (tree g X .strict) (tree g Y .strict)) {I : OpenInterval} {u : ℝ}
+    (hu : I.upper = (u : EReal)) (x : (X.layers.data.toCosheaf g.real).obj I) :
+    ray g Y (u + ε) ((Y.layers.data.toCosheaf g.real).map
+        (homOfLE ((thicken_mono (le_iio_of_upper_eq hu)).trans (thicken_iio u ε).le))
+        (i.cosheaf.φ.app I x)) =
+      i.toFun u (ray g X u ((X.layers.data.toCosheaf g.real).map
+        (homOfLE (le_iio_of_upper_eq hu)) x)) := by
+  by_cases hI : Live g I
+  · have h := extendForward_finite g X Y ε i hI hu x
+    rw [Equiv.eq_symm_apply] at h
+    exact h
+  · exact ((dead_empty g X hI).false x).elim
+
+/-- On an interval with upper endpoint `u`, the second map of `i.cosheaf` is `i.invFun u` when
+components are read in the merge trees at `u` and `u + ε`. -/
+theorem SetInterleaving.ray_cosheaf_ψ {g : Grid n} {X Y : Merge n} {ε : ℝ≥0}
+    (i : SetInterleaving ε (tree g X .strict) (tree g Y .strict)) {I : OpenInterval} {u : ℝ}
+    (hu : I.upper = (u : EReal)) (y : (Y.layers.data.toCosheaf g.real).obj I) :
+    ray g X (u + ε) ((X.layers.data.toCosheaf g.real).map
+        (homOfLE ((thicken_mono (le_iio_of_upper_eq hu)).trans (thicken_iio u ε).le))
+        (i.cosheaf.ψ.app I y)) =
+      i.invFun u (ray g Y u ((Y.layers.data.toCosheaf g.real).map
+        (homOfLE (le_iio_of_upper_eq hu)) y)) :=
+  SetInterleaving.ray_cosheaf_φ (X := Y) (Y := X) i.symm hu y
 
 private noncomputable def thickRay (g : Grid n) (X : Merge n) (ε : ℝ≥0) (t : ℝ) :
     (X.layers.data.toCosheaf g.real).obj (thicken ε (iio t)) ≃
@@ -554,7 +583,7 @@ theorem treeAt_strict_iff (g : Grid n) (X Y : Merge n) (ε : ℝ≥0) :
     Nonempty (Interleaving ε (X.layers.data.toCosheaf g.real) (Y.layers.data.toCosheaf g.real))
   constructor
   · rintro ⟨i⟩
-    exact ⟨extendInterleaving g X Y ε i⟩
+    exact ⟨SetInterleaving.cosheaf i⟩
   · rintro ⟨i⟩
     exact ⟨restrictInterleaving g X Y ε i⟩
 

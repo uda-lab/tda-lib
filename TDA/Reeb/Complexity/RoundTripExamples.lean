@@ -411,20 +411,11 @@ private theorem mergeTestCell_view :
 
 variable {n m : ℕ}
 
-private theorem aroundAdequate (g : Grid n) (r : Radius) :
-    Adequate g.real (around g r).2.real (eps r) where
-  base := by
-    rw [around_range]
-    exact Set.subset_union_left
-  shift := by
-    rw [around_range]
-    exact Set.subset_union_right
-
 private theorem mergeAdequate : Adequate mergeGrid.real mergeT.real (eps unitRadius) :=
-  aroundAdequate mergeGrid unitRadius
+  adequate_around mergeGrid unitRadius
 
 private theorem mergeSecondAdequate :
-    Adequate mergeT.real mergeU.real (eps unitRadius) := aroundAdequate mergeT unitRadius
+    Adequate mergeT.real mergeU.real (eps unitRadius) := adequate_around mergeT unitRadius
 
 private def emptyLayers : Layers 1 where
   verts _ := 0

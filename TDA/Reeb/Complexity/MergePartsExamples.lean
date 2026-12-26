@@ -26,12 +26,8 @@ private def born01 : Merge 1 where
     omega
   root := rfl
 
-private theorem ioo_upper {a b : ℝ} (h : a < b) : (ioo a b).upper = (b : EReal) := by
-  rw [OpenInterval.upper, coe_ioo, EReal.image_coe_Ioo]
-  exact csSup_Ioo (EReal.coe_lt_coe_iff.2 h)
-
 private theorem upper_gap02 : (ioo 0 2).upper = ((2 : ℝ) : EReal) :=
-  ioo_upper (by norm_num)
+  upper_ioo (by norm_num)
 
 /-- The open gap between the two grid heights meets the closed grid span. -/
 private theorem gap02_live : Live grid02 (ioo 0 2) := by
@@ -96,8 +92,8 @@ private theorem above_grid02_comparison :
 
 private theorem merged_window_inclusion :
     Function.Bijective ((pair21.layers.data.toCosheaf grid02.real).map
-      (homOfLE (le_iio_of_upper_eq (ioo_upper (show (1 : ℝ) < 3 by norm_num))))) := by
-  have hu := ioo_upper (show (1 : ℝ) < 3 by norm_num)
+      (homOfLE (le_iio_of_upper_eq (upper_ioo (show (1 : ℝ) < 3 by norm_num))))) := by
+  have hu := upper_ioo (show (1 : ℝ) < 3 by norm_num)
   refine live_ray_bijective grid02 pair21 ?_ hu (le_iio_of_upper_eq hu)
   exact ⟨2, by norm_num [mem_ioo], by simp [grid02, Grid.real], by simp [grid02, Grid.real]⟩
 

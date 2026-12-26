@@ -334,17 +334,12 @@ private theorem bridgePair_not_rebAt_zero :
   intro h
   exact bridgePair_not_treeAt_zero ((treeAt_strict_iff bridgeGrid bridgeX bridgeY 0).2 h)
 
-private theorem bridge_ioo_upper {a b : ℝ} (hab : a < b) :
-    (ioo a b).upper = (b : EReal) := by
-  rw [OpenInterval.upper, coe_ioo, EReal.image_coe_Ioo]
-  exact csSup_Ioo (EReal.coe_lt_coe_iff.2 hab)
-
 private noncomputable def bridgeIntervalEquiv (X : Merge 2) {a b : ℝ} (hab : a < b)
     (hI : Live bridgeGrid (ioo a b)) :
     (X.layers.data.toCosheaf bridgeGrid.real).obj (ioo a b) ≃
       Fin (width X (stage bridgeGrid .strict b)) :=
-  (Equiv.ofBijective _ (live_ray_bijective bridgeGrid X hI (bridge_ioo_upper hab)
-      (le_iio_of_upper_eq (bridge_ioo_upper hab)))).trans (ray bridgeGrid X b)
+  (Equiv.ofBijective _ (live_ray_bijective bridgeGrid X hI (upper_ioo hab)
+      (le_iio_of_upper_eq (upper_ioo hab)))).trans (ray bridgeGrid X b)
 
 private theorem bridgeInterval_natCard (X : Merge 2) {a b : ℝ} (hab : a < b)
     (hI : Live bridgeGrid (ioo a b)) :

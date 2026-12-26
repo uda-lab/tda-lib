@@ -18,6 +18,9 @@ noncomputable def eps (r : Radius) : ℝ≥0 :=
 def doubleRadius (r : Radius) : Radius :=
   ⟨r.val + r.val, add_nonneg r.property r.property⟩
 
+/-- The real value of the represented radius is the rational radius. -/
+@[simp] theorem coe_eps (r : Radius) : (eps r : ℝ) = (r.val : ℝ) := rfl
+
 /-- Doubling the radius commutes with casting to a nonnegative real. -/
 theorem eps_doubleRadius (r : Radius) : eps (doubleRadius r) = eps r + eps r := by
   apply NNReal.eq

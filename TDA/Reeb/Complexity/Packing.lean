@@ -9,6 +9,11 @@ def Packs (xs : List ℕ) (m B : ℕ) : Prop :=
   ∃ f : Fin xs.length → Fin m, ∀ j : Fin m,
     (Finset.univ.filter (fun i => f i = j)).sum (fun i => xs.get i) = B
 
+/-- A packing is decidable, by trying every assignment of the positions. -/
+instance Packs.instDecidable (xs : List ℕ) (m B : ℕ) : Decidable (Packs xs m B) :=
+  inferInstanceAs (Decidable (∃ f : Fin xs.length → Fin m, ∀ j : Fin m,
+    (Finset.univ.filter (fun i => f i = j)).sum (fun i => xs.get i) = B))
+
 private def itemTokenList (xs : List ℕ) : List (Fin xs.length) :=
   (List.finRange xs.length).flatMap fun i => List.replicate (xs.get i) i
 
@@ -51,7 +56,8 @@ def blocks (xs : List ℕ) : Buckets where
 @[reducible]
 def bins (m B : ℕ) : Buckets := blocks (List.replicate m B)
 
-private theorem block_fiber_card (xs : List ℕ) (i : Fin xs.length) :
+/-- The group position of the item `i` has as many atoms as the size of the item. -/
+theorem card_blocks_group_eq (xs : List ℕ) (i : Fin xs.length) :
     (Finset.univ.filter (fun a : Fin (blocks xs).atoms => (blocks xs).group a = i)).card =
       xs.get i := by
   classical
@@ -93,7 +99,7 @@ private theorem assigned_block_fiber_card {xs : List ℕ} {m : ℕ}
           simp [s, h, hassign]
       rw [hs]
       let i' : Fin xs.length := Fin.cast (by rfl) i
-      simpa [i'] using block_fiber_card xs i'
+      simpa [i'] using card_blocks_group_eq xs i'
 
 private def binGroupEquiv (m B : ℕ) : Fin (bins m B).groups ≃ Fin m :=
   finCongr (List.length_replicate (n := m) (a := B))
@@ -124,35 +130,30 @@ private theorem bin_fiber_card (m B : ℕ) (j : Fin m)
   have hget : (List.replicate m B).get i = B := by
     simp
   rw [hfilter]
-  simpa [e, i, bins, binGroupEquiv, hget] using block_fiber_card (List.replicate m B) i
+  simpa [e, i, bins, binGroupEquiv, hget] using card_blocks_group_eq (List.replicate m B) i
 
-private theorem blocks_filled {xs : List ℕ} {m B : ℕ}
-    (hx : ∀ s ∈ xs, 0 < s) (hm : 0 < m) (hb : 0 < B) (ht : xs.sum = m * B) :
+/-- A nonempty list of positive sizes has filled bucket data. -/
+theorem filled_blocks {xs : List ℕ} (hx : ∀ s ∈ xs, 0 < s) (hne : xs ≠ []) :
     Filled (blocks xs) := by
   constructor
-  · change 0 < xs.sum
-    rw [ht]
-    exact Nat.mul_pos hm hb
+  · obtain ⟨s, hs⟩ := List.exists_mem_of_ne_nil xs hne
+    exact (hx s hs).trans_le (List.le_sum_of_mem hs)
   · intro i
     have hc : 0 < Fintype.card {a : Fin (blocks xs).atoms // (blocks xs).group a = i} := by
-      rw [Fintype.card_subtype, block_fiber_card]
+      rw [Fintype.card_subtype, card_blocks_group_eq]
       exact hx (xs.get i) (List.get_mem xs i)
     rcases Fintype.card_pos_iff.mp hc with ⟨⟨a, ha⟩⟩
     exact ⟨a, ha⟩
 
-private theorem bins_filled {m B : ℕ} (hm : 0 < m) (hb : 0 < B) : Filled (bins m B) := by
-  constructor
-  · change 0 < (List.replicate m B).sum
-    rw [List.sum_replicate]
-    exact Nat.mul_pos hm hb
-  · intro i
-    let e := binGroupEquiv m B
-    have hc : 0 < Fintype.card {a : Fin (bins m B).atoms //
-        e ((bins m B).group a) = e i} := by
-      rw [Fintype.card_subtype, bin_fiber_card]
-      exact hb
-    rcases Fintype.card_pos_iff.mp hc with ⟨a, ha⟩
-    exact ⟨a, e.injective ha⟩
+/-- A positive number of bins of positive size has filled bucket data. -/
+theorem filled_bins {m B : ℕ} (hm : 0 < m) (hb : 0 < B) : Filled (bins m B) :=
+  filled_blocks (fun _ hs => (List.eq_of_mem_replicate hs).symm ▸ hb)
+    (fun h => hm.ne' ((List.replicate_eq_nil_iff _).1 h))
+
+private theorem ne_nil_of_sum {xs : List ℕ} {m B : ℕ} (hm : 0 < m) (hb : 0 < B)
+    (ht : xs.sum = m * B) : xs ≠ [] := by
+  rintro rfl
+  exact (Nat.mul_pos hm hb).ne ht
 
 private theorem packing_fits {xs : List ℕ} {m B : ℕ} :
     Packs xs m B ↔ Fits (blocks xs) (bins m B) := by
@@ -208,8 +209,8 @@ theorem packing_iff {xs : List ℕ} {m B : ℕ}
     (hx : ∀ s ∈ xs, 0 < s) (hm : 0 < m) (hb : 0 < B)
     (ht : xs.sum = m * B) :
     Packs xs m B ↔ Fits (blocks xs) (bins m B) := by
-  have _ha : Filled (blocks xs) := blocks_filled hx hm hb ht
-  have _hb : Filled (bins m B) := bins_filled hm hb
+  have _ha : Filled (blocks xs) := filled_blocks hx (ne_nil_of_sum hm hb ht)
+  have _hb : Filled (bins m B) := filled_bins hm hb
   exact packing_fits
 
 /-- A positive-size packing is equivalent to a radius-one interleaving of its early and late
@@ -219,8 +220,8 @@ theorem packing_reeb_iff {xs : List ℕ} {m B : ℕ}
     (ht : xs.sum = m * B) :
     Packs xs m B ↔ ReebAt levels0345 (early (blocks xs)).layers
       (late (bins m B)).layers 1 := by
-  let a := blocks_filled hx hm hb ht
-  let b := bins_filled hm hb
+  let a := filled_blocks hx (ne_nil_of_sum hm hb ht)
+  let b := filled_bins hm hb
   calc
     Packs xs m B ↔ Fits (blocks xs) (bins m B) := packing_iff hx hm hb ht
     _ ↔ TreeAt levels0345 (early (blocks xs)) (late (bins m B)) .strict 1 :=
@@ -234,7 +235,8 @@ theorem packing_tree_strict_iff {xs : List ℕ} {m B : ℕ}
     (hx : ∀ s ∈ xs, 0 < s) (hm : 0 < m) (hb : 0 < B)
     (ht : xs.sum = m * B) :
     Packs xs m B ↔ TreeAt levels0345 (early (blocks xs)) (late (bins m B)) .strict 1 := by
-  exact (packing_iff hx hm hb ht).trans (bucket_iff (blocks_filled hx hm hb ht) (bins_filled hm hb)).symm
+  exact (packing_iff hx hm hb ht).trans
+    (bucket_iff (filled_blocks hx (ne_nil_of_sum hm hb ht)) (filled_bins hm hb)).symm
 
 /-- A positive-size packing is equivalent to a radius-one interleaving of its closed merge
 trees. -/
