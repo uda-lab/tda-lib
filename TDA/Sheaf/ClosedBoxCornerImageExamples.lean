@@ -19,7 +19,7 @@ variable (k : Type) [Field k]
 example (r : ℝ≥0) (y : Fin 0 → ℝ) : lower 0 r y = y := Subsingleton.elim _ _
 
 /-- Evaluation at positive radius in dimension three is invertible on any inverse image. -/
-example (F : (orthantSpace 3).Sheaf (ModuleCat.{0} k)) :
+example (F : TopologicalSheaf (ModuleCat.{0} k) (orthantSpace 3)) :
     IsIso ((cornerEvaluation 3 k 2).app ((inverseImage 3 k).obj F)) :=
   isIso_cornerEvaluation_inverseImage 3 k 2 F
 

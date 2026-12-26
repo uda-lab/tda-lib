@@ -20,6 +20,9 @@ def unitBars (n : ℕ) : Diagram ℝ :=
 private theorem unitBars_finitePart (n : ℕ) :
     finitePart (unitBars n).points = Multiset.replicate n ((0, 2) : ℝ × ℝ) := by
   simp [unitBars, finitePart_orderedQ, List.ofFn_const, Multiset.coe_replicate]
+  intro a b hab
+  obtain ⟨ha, hb⟩ := Prod.mk.inj (Multiset.eq_of_mem_replicate hab)
+  norm_num [ha, hb]
 
 private theorem unitBars_essentialPart (n : ℕ) : essentialPart (unitBars n).points = 0 := by
   simp [unitBars, essentialPart_orderedQ]

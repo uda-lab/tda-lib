@@ -73,6 +73,9 @@ private theorem scaledBars_finitePart (n : ℕ) {a : ℝ} (ha : 0 < a) :
     finitePart (scaledBars n a).points = Multiset.replicate n ((0, 2 * a) : ℝ × ℝ) := by
   have hne : (0 : ℝ) ≠ 2 * a := by linarith
   simp [scaledBars, finitePart_orderedQ, List.ofFn_const, Multiset.coe_replicate, hne]
+  intro x y hxy
+  obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Multiset.eq_of_mem_replicate hxy)
+  exact hne
 
 private theorem scaledBars_essentialPart (n : ℕ) (a : ℝ) :
     essentialPart (scaledBars n a).points = 0 := by

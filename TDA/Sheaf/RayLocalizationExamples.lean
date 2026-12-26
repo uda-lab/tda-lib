@@ -177,7 +177,9 @@ theorem rayEphemeral_cokernel_alteration :
         rw [← cancel_epi ((alteration (k := k)).app t), comp_zero]
         exact congrArg (fun φ => φ.app t) (cokernel.condition (alteration (k := k)))
       rw [hz, comp_zero]
-    · rw [setModule_map_eq_zero _ _ fun h => ht ⟨h.1.1.trans_lt hst, h.2.2⟩, zero_comp]
+    · have hout : ¬ (s ∈ Set.Ico (0 : ℝ) 1 ∧ t ∈ Set.Ico (0 : ℝ) 1) :=
+        fun h => ht ⟨h.1.1.trans_lt hst, h.2.2⟩
+      rw [setModule_map_eq_zero _ _ hout, zero_comp]
   rw [← cancel_epi ((cokernel.π (alteration (k := k))).app s), comp_zero,
     ← (cokernel.π (alteration (k := k))).naturality]
   exact key

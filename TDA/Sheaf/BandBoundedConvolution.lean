@@ -51,15 +51,15 @@ private theorem restrictUnitSquare {F G : DPlus ⥤ DPlus}
 end RestrictSquares
 
 variable (k : Type) [Field k]
-  [HasDerivedCategory (realLine.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory ((TopCat.of (ℝ × ℝ)).Sheaf (ModuleCat.{0} k))]
-  [∀ a : ℝ, HasDerivedCategory ((additionCylinder a).Sheaf (ModuleCat.{0} k))]
-  [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
-  [∀ l r : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc l r)).Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (ℝ × ℝ)))]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (additionCylinder a))]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (D a))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
+  [∀ l r : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc l r)))]
 
 set_option quotPrecheck false in
-local notation "Sh" => realLine.Sheaf (ModuleCat.{0} k)
+local notation "Sh" => TopologicalSheaf (ModuleCat.{0} k) realLine
 
 local notation "Dℝ" => DerivedCategory.Plus Sh
 local notation "Dᵇℝ" => DerivedCategory.Bounded Sh

@@ -19,13 +19,16 @@ namespace FunctionalDistortionExamples
 /-- The tent height has equal low endpoints and a unit peak along a path from `-1` to `1`. -/
 def peakHeight : C(ℝ, ℝ) := ⟨fun x => 1 - |x|, continuous_const.sub continuous_abs⟩
 
+private theorem peakHeight_apply (x : ℝ) : peakHeight x = 1 - |x| :=
+  rfl
+
 /-- The line path from `-1` to `1`. -/
 def peakPath : Path (-1 : ℝ) 1 :=
   Path.ofLine (f := fun t : ℝ => 2 * t - 1) (by fun_prop) (by norm_num) (by norm_num)
 
 theorem peak_endpoint_height_difference :
     |peakHeight (-1) - peakHeight 1| = 0 := by
-  norm_num [peakHeight]
+  norm_num [peakHeight_apply]
 
 private theorem peakPath_height_mem_Icc (t : unitInterval) :
     peakHeight (peakPath t) ∈ Set.Icc (0 : ℝ) 1 := by
@@ -56,7 +59,7 @@ theorem peakPath_heightPathOscillation :
     norm_num [peakPath, Path.ofLine, t]
   have hosc_lower : 1 ≤ heightPathOscillation peakHeight peakPath := by
     have h := heightPathOscillation_abs_sub_le peakHeight peakPath t
-    simpa [peakHeight, hmid] using h
+    simpa [peakHeight_apply, hmid] using h
   apply le_antisymm
   · unfold heightPathOscillation
     linarith
@@ -85,7 +88,7 @@ theorem heightPathDistance_peakEndpoints :
     obtain ⟨t, hγt⟩ := exists_zero_of_path_peak_endpoints γ
     have h := heightPathOscillation_abs_sub_le peakHeight γ t
     have hosc : 1 ≤ heightPathOscillation peakHeight γ := by
-      simpa [peakHeight, hγt] using h
+      simpa [peakHeight_apply, hγt] using h
     exact ENNReal.ofReal_le_ofReal hosc
 
 /-- A two-point discrete space used to exhibit an absent path. -/

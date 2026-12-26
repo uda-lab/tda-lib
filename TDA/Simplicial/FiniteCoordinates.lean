@@ -61,6 +61,7 @@ theorem boundaryMatrix_apply (n : ℕ)
   rw [boundaryMatrix, LinearMap.toMatrix_apply]
   simp only [faceBasis, Finsupp.coe_basisSingleOne, boundary_single, one_smul]
   simp [Finsupp.basisSingleOne_repr, Finsupp.single_apply]
+  simp only [@eq_comm _ τ]
 
 private theorem deletedFace_injective (n : ℕ) (σ : Face K (n + 1)) :
     Function.Injective (deletedFace K n σ) := by
@@ -142,6 +143,7 @@ theorem chainInclusionMatrix_apply (R : Type v) [CommRing R] (h : K ≤ L) (n : 
   rw [chainInclusionMatrix, LinearMap.toMatrix_apply]
   simp only [faceBasis, Finsupp.coe_basisSingleOne, chainIncl_single]
   simp [Finsupp.basisSingleOne_repr, Finsupp.single_apply]
+  simp only [@eq_comm _ τ]
 
 theorem chainInclusionMatrix_mulVec (R : Type v) [CommRing R] (h : K ≤ L) (n : ℕ)
     [Fintype (Face K n)] [DecidableEq (Face K n)] [Finite (Face L n)]

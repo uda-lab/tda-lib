@@ -18,7 +18,7 @@ section Equations
 variable (k : Type) [Ring k] {S X : TopCat.{0}} {r : ℝ} (hr : 0 ≤ r)
   (i : S ⟶ X) (hi : IsClosedEmbedding i) (f g : X ⟶ space ℝ)
   (hf : IsProperMap (i ≫ f)) (hfg : ∀ s : S, ‖f (i s) - g (i s)‖ ≤ r)
-  (F : Plus (X.Sheaf (ModuleCat.{0} k)))
+  (F : Plus (TopologicalSheaf (ModuleCat.{0} k) X))
   (hF : ∀ (n : ℤ) (x : X), x ∉ Set.range i →
     IsZero (((Plus.homologyFunctor _ n).obj F).presheaf.stalk x))
 
@@ -42,7 +42,7 @@ private abbrev shift : space ℝ ⟶ space ℝ := TopCat.ofHom ⟨fun x => x + 1
 
 /-- The constant zero map and translation by one have unbounded displacement on the line.
 At the origin their distance is one. -/
-example (M : Plus (pt.Sheaf (ModuleCat.{0} ℚ))) :
+example (M : Plus (TopologicalSheaf (ModuleCat.{0} ℚ) pt)) :
     let F := (pushforwardPlus ℚ origin).obj M
     Witness ℚ ℝ zero_le_one ((pushforwardWithProperSupportPlus ℚ zeroMap).obj F)
       ((pushforwardWithProperSupportPlus ℚ shift).obj F) := by

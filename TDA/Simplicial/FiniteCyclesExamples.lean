@@ -827,8 +827,8 @@ theorem signedUnfilled_included_ne_zero :
   -- The same signed chain has coefficient one at e01 after inclusion.
   simp [triangleFace_boundary_signed, Finsupp.single_apply,
     triangleEdge01, triangleEdge02, triangleEdge12] at h
-  have hneq1 : ({0, 2} : Finset (Fin 3)) ≠ {0, 1} := by decide
-  have hneq2 : ({1, 2} : Finset (Fin 3)) ≠ {0, 1} := by decide
+  have hneq1 : ({0, 1} : Finset (Fin 3)) ≠ {0, 2} := by decide
+  have hneq2 : ({0, 1} : Finset (Fin 3)) ≠ {1, 2} := by decide
   simp [hneq1, hneq2] at h
 
 theorem bottom_cycles_zero (n : ℕ) (z :

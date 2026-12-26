@@ -498,7 +498,7 @@ theorem epsilonTwoPoint_bottleneck_singleton :
   have hD : diagram (ZMod 2) Bool 0 = D := by
     apply Diagram.ext
     rw [epsilonTwoPoint_fullH0_points]
-    simp [D, x, b, orderedQ, List.ofFn_succ]
+    simp [D, x, b, orderedQ, List.ofFn_succ, Multiset.filter_singleton]
     change ((0 : ℝ), (⊤ : WithTop ℝ)) ::ₘ
         (((0 : ℝ), ((1 : ℝ) : WithTop ℝ)) ::ₘ 0) =
       ((0 : ℝ), ((1 : ℝ) : WithTop ℝ)) ::ₘ
@@ -512,7 +512,7 @@ theorem epsilonTwoPoint_bottleneck_singleton :
     change (Finset.univ : Finset (Fin 1)).val.map x =
       finitePart (orderedQ 1 1 (x, b)).points
     rw [finitePart_orderedQ]
-    simp [x]
+    simp [x, Multiset.filter_singleton]
   have hfE : (Finset.univ : Finset (Fin 0)).val.map y = finitePart E.points := by
     change (Finset.univ : Finset (Fin 0)).val.map y =
       finitePart (orderedQ 0 1 (y, b)).points

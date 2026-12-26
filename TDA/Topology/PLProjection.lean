@@ -19,8 +19,8 @@ theorem comp_realize {V E F : Type*} [Fintype V]
     [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F]
     (L : E →L[ℝ] F) (p : V → E) (K : PreAbstractSimplicialComplex V) (n : ℕ) :
-    (L : C(E, F)).comp (realize p K n) = realize (L ∘ p) K n := by
-  have h : (L : C(E, F)).comp (realize p K 0) = realize (L ∘ p) K 0 := by
+    L.toContinuousMap.comp (realize p K n) = realize (L ∘ p) K n := by
+  have h : L.toContinuousMap.comp (realize p K 0) = realize (L ∘ p) K 0 := by
     ext x
     change L (∑ v, x.val.weights v • p v) = ∑ v, x.val.weights v • L (p v)
     simp [map_sum]

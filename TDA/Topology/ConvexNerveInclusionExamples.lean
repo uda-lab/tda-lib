@@ -25,7 +25,7 @@ def pathIntervals (i : Fin 3) : Set ℝ :=
   if i = 0 then Ioo (-2) 0 else if i = 1 then Ioo (-1) 1 else Ioo 0 2
 
 /-- Extend only the left interval, creating a triple intersection. -/
-def triangleIntervals (i : Fin 3) : Set ℝ :=
+noncomputable def triangleIntervals (i : Fin 3) : Set ℝ :=
   if i = 0 then Ioo (-2) (1 / 2) else pathIntervals i
 
 /-- The path family is contained label by label in the triangle family. -/
@@ -89,13 +89,14 @@ open scoped Matrix
 private def box (a b c d : ℝ) : Set (ℝ × ℝ) := Ioo a b ×ˢ Ioo c d
 
 /-- The eight open boxes around the square hole, in clockwise order starting at top left. -/
-def boxes : Fin 8 → Set (ℝ × ℝ) :=
+noncomputable def boxes : Fin 8 → Set (ℝ × ℝ) :=
   ![box (-3) (-1) 1 3, box (-3/2) (3/2) 1 3, box 1 3 1 3, box 1 3 (-3/2) (3/2),
     box 1 3 (-3) (-1), box (-3/2) (3/2) (-3) (-1), box (-3) (-1) (-3) (-1),
     box (-3) (-1) (-3/2) (3/2)]
 
 /-- Enlarge the top-left corner box to the entire open left column. -/
-def enlargedBoxes : Fin 8 → Set (ℝ × ℝ) := Function.update boxes 0 (box (-3) (-1) (-3) 3)
+noncomputable def enlargedBoxes : Fin 8 → Set (ℝ × ℝ) :=
+  Function.update boxes 0 (box (-3) (-1) (-3) 3)
 
 private def facets : Fin 4 → Finset (Fin 8) := ![{0,1,7}, {1,2,3}, {3,4,5}, {5,6,7}]
 

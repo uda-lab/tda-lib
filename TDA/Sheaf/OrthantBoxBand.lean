@@ -81,7 +81,7 @@ private instance : IsIso (corner 0) := by
 
 /-- The derived sheaf of the open birth, concentrated in degree zero. -/
 abbrev derivedOpenBirth (a : Plane) :=
-  (DerivedCategory.Plus.singleFunctor ((space Plane).Sheaf (ModuleCat.{0} k)) 0).obj
+  (DerivedCategory.Plus.singleFunctor (TopologicalSheaf (ModuleCat.{0} k) (space Plane)) 0).obj
     (openBirth k a)
 
 /-- Restrict the actual box correspondence to its lower-corner section on the open birth. -/
@@ -93,8 +93,10 @@ def cornerEvaluation (r : ℝ≥0) (a : Plane) :
 
 /-- Restriction at the lower corner is invertible at radius zero. -/
 theorem isIso_cornerEvaluation_zero (a : Plane) : IsIso (cornerEvaluation k 0 a) := by
-  have := isIso_corrRestr_of_isIso_derivedUnit k (corner 0) (p Plane 0) (q Plane 0)
-  exact NatIso.isIso_app_of_isIso _ _
+  have := isIso_derivedUnit k (corner 0)
+  exact (NatTrans.isIso_iff_isIso_app (corrRestr k (corner 0) (p Plane 0) (q Plane 0))).mp
+    (isIso_corrRestr_of_isIso_derivedUnit k (corner 0) (p Plane 0) (q Plane 0))
+    (derivedOpenBirth k a)
 
 /-- Evaluate the two consecutive boxes at their lower corners and compose the graph
 correspondences of the two translations. -/

@@ -21,10 +21,10 @@ variable {k : Type} [Ring k] {K X A : TopCat.{0}}
 
 section Representatives
 
-variable (i : K ⟶ X) (G : X.Sheaf (ModuleCat.{0} k))
+variable (i : K ⟶ X) (G : TopologicalSheaf (ModuleCat.{0} k) X)
 
 set_option quotPrecheck false in
-local notation "P" => (TopCat.Sheaf.pullback (ModuleCat.{0} k) i).obj G
+local notation "P" => (TopologicalSheaf.pullback (ModuleCat.{0} k) i).obj G
 
 /-- A global section on an inverse image is represented near a given point by a section on the
 ambient space, restricted to an open of the source. -/
@@ -38,20 +38,19 @@ private theorem localRepresentative (t : (P).presheaf.obj (op ⊤)) (x : K) :
   have hxU' : x ∈ (Opens.map i).obj U := hxU
   have he : (P).presheaf.germ ((Opens.map i).obj U) x hxU'
       ((pullbackUnitRes k i G (le_refl _)).hom s) =
-      (P).presheaf.germ ⊤ x trivial t := by
-    rw [germ_pullbackUnitRes k i G (le_refl ((Opens.map i).obj U)) s x hxU']
-    change e.hom (G.presheaf.germ U (i x) hxU s) = _
-    rw [hs, Iso.inv_hom_id_apply]
+      (P).presheaf.germ ⊤ x trivial t :=
+    (germ_pullbackUnitRes k i G.toMathlib (le_refl ((Opens.map i).obj U)) s x hxU').trans
+      ((congrArg (fun z => e.hom z) hs).trans (Iso.inv_hom_id_apply e _))
   obtain ⟨N, hxN, a, b, hab⟩ := (P).presheaf.germ_eq (V := ⊤) x hxU' trivial _ _ he
   refine ⟨U, s, N, hxN, leOfHom a, ?_⟩
   have hr : pullbackUnitRes k i G (le_refl ((Opens.map i).obj U)) ≫ (P).presheaf.map a.op =
       pullbackUnitRes k i G (leOfHom a) := by
     rw [show a = homOfLE (leOfHom a) from Subsingleton.elim _ _]
-    simpa using pullbackUnitRes_map k i G (le_refl ((Opens.map i).obj U))
+    have hmap := pullbackUnitRes_map k i G.toMathlib (le_refl ((Opens.map i).obj U))
       (leOfHom a) (leOfHom a) (le_refl U)
-  change (P).presheaf.map a.op ((pullbackUnitRes k i G (le_refl _)).hom s) = _ at hab
-  rw [← ConcreteCategory.comp_apply, hr] at hab
-  exact hab
+    simp at hmap
+    exact hmap
+  exact (ConcreteCategory.congr_hom hr s).symm.trans hab
 
 /-- If two ambient sections represent a section on the preimages of their domains, they agree
 on an open of their intersection containing the preimage of that intersection. -/
@@ -77,7 +76,8 @@ private theorem exists_agreement {U V : Opens X} (s : G.presheaf.obj (op U))
     change (P).presheaf.map _ ((pullbackUnitRes k i G (le_refl _)).hom b) = _
     rw [hb, presheaf_map_map_apply]
   have hz : (pullbackUnitRes k i G (le_refl ((Opens.map i).obj B))).hom (s' - t') = 0 := by
-    rw [map_sub, restrict inf_le_left s hs, restrict inf_le_right t ht, sub_self]
+    rw [map_sub, restrict inf_le_left s hs, restrict inf_le_right t ht]
+    exact sub_self _
   obtain ⟨W, hW, hpre, he⟩ := exists_le_eq_zero_of_pullback_eq_zero i G (s' - t') le_rfl hz
   refine ⟨W, hW, hpre, ?_⟩
   simpa [s', t', map_sub, presheaf_map_map_apply, sub_eq_zero] using he
@@ -167,11 +167,7 @@ theorem exists_pullbackUnitRes_eq_of_compactSpace [CompactSpace K] [RegularSpace
   refine ⟨iSup V, hW, q, TopCat.Presheaf.section_ext (P) _ _ _ fun x hx => ?_⟩
   obtain ⟨a, hxa⟩ := hxV x
   have hres : G.presheaf.map (homOfLE (le_iSup V a)).op q = v a := hq a
-  rw [germ_pullbackUnitRes, ← G.presheaf.germ_res_apply (homOfLE (le_iSup V a)) _ hxa, hres]
-  change (stalkPullbackSheafIso k i G x).hom
-    (G.presheaf.germ (V a) (i x) hxa (v a)) = _
   have hxa' : x ∈ (Opens.map i).obj (V a) := hxa
-  rw [← germ_pullbackUnitRes k i G (le_refl ((Opens.map i).obj (V a))) (v a) x hxa']
   have hq' : (pullbackUnitRes k i G (le_refl ((Opens.map i).obj (V a)))).hom (v a) =
       (P).presheaf.map (homOfLE le_top).op t := by
     dsimp [v]
@@ -180,7 +176,15 @@ theorem exists_pullbackUnitRes_eq_of_compactSpace [CompactSpace K] [RegularSpace
       ConcreteCategory.comp_apply]
     change (P).presheaf.map _ ((pullbackUnitRes k i G (le_refl _)).hom (s a.1)) = _
     rw [hs, presheaf_map_map_apply]
-  rw [hq', (P).presheaf.germ_res_apply]
+  let e := stalkPullbackSheafIso k i G.toMathlib x
+  have hg := (G.presheaf.germ_res_apply (homOfLE (le_iSup V a)) (i x) hxa q).symm.trans
+    (congrArg (fun z => G.presheaf.germ (V a) (i x) hxa z) hres)
+  have hη := germ_pullbackUnitRes k i G.toMathlib (le_refl ((Opens.map i).obj (V a)))
+    (v a) x hxa'
+  have hqg := congrArg (fun z => (P).presheaf.germ ((Opens.map i).obj (V a)) x hxa' z) hq'
+  exact (germ_pullbackUnitRes k i G.toMathlib hW q x hx).trans
+    ((congrArg (fun z => e.hom z) hg).trans
+      (hη.symm.trans (hqg.trans ((P).presheaf.germ_res_apply (homOfLE le_top) x hxa' t))))
 
 end Representatives
 
@@ -197,15 +201,15 @@ instance (i : K ⟶ X) : Nonempty (OpenNhdsOfImage i) := ⟨⟨⊤, le_rfl⟩⟩
 
 /-- The diagram of sections on open neighbourhoods of the image of `i`, with transition maps
 given by restriction. -/
-def openNhdsSections (i : K ⟶ X) (G : X.Sheaf (ModuleCat.{0} k)) :
+def openNhdsSections (i : K ⟶ X) (G : TopologicalSheaf (ModuleCat.{0} k) X) :
     (OpenNhdsOfImage i)ᵒᵖ ⥤ ModuleCat.{0} k :=
   ((Subtype.mono_coe _).functor : OpenNhdsOfImage i ⥤ Opens X).op ⋙ G.presheaf
 
 /-- The canonical cocone from neighbourhood sections to global sections of the inverse image
 along `i`. Its legs are the maps `pullbackUnitRes`. -/
-def compactSectionsCocone (i : K ⟶ X) (G : X.Sheaf (ModuleCat.{0} k)) :
+def compactSectionsCocone (i : K ⟶ X) (G : TopologicalSheaf (ModuleCat.{0} k) X) :
     Cocone (openNhdsSections i G) where
-  pt := ((TopCat.Sheaf.pullback (ModuleCat.{0} k) i).obj G).presheaf.obj (op ⊤)
+  pt := ((TopologicalSheaf.pullback (ModuleCat.{0} k) i).obj G).presheaf.obj (op ⊤)
   ι.app U := pullbackUnitRes k i G U.unop.2
   ι.naturality U V f := by
     change G.presheaf.map (homOfLE (leOfHom f.unop : V.unop.1 ≤ U.unop.1)).op ≫
@@ -217,7 +221,7 @@ def compactSectionsCocone (i : K ⟶ X) (G : X.Sheaf (ModuleCat.{0} k)) :
 /-- The canonical cocone of neighbourhood sections is colimiting for a compact source
 when its topology is induced by a continuous map from the ambient space to a regular space. -/
 def isColimit_compactSectionsCocone [CompactSpace K] [RegularSpace A] (i : K ⟶ X)
-    (r : X ⟶ A) (hi : Topology.IsInducing (i ≫ r)) (G : X.Sheaf (ModuleCat.{0} k)) :
+    (r : X ⟶ A) (hi : Topology.IsInducing (i ≫ r)) (G : TopologicalSheaf (ModuleCat.{0} k) X) :
     IsColimit (compactSectionsCocone i G) := by
   let D := openNhdsSections i G
   let c := compactSectionsCocone i G
@@ -254,7 +258,7 @@ def isColimit_compactSectionsCocone [CompactSpace K] [RegularSpace A] (i : K ⟶
 /-- For a compact subset of a regular space, the canonical map from neighbourhood sections
 exhibits the sections of the inverse image to the subset as their filtered colimit. -/
 def isColimit_compactSubsetSectionsCocone [RegularSpace X] (C : Set X) (hC : IsCompact C)
-    (G : X.Sheaf (ModuleCat.{0} k)) :
+    (G : TopologicalSheaf (ModuleCat.{0} k) X) :
     IsColimit (compactSectionsCocone (subspaceInclusion C) G) := by
   letI := isCompact_iff_compactSpace.mp hC
   exact isColimit_compactSectionsCocone _ (𝟙 X) Topology.IsInducing.subtypeVal G
@@ -265,9 +269,9 @@ parametrises the fibre, and `r` supplies the regular space used to shrink neighb
 theorem isIso_baseChangeSheaf_app_of_compactFibre [CompactSpace K] [RegularSpace A]
     {Y : TopCat.{0}} {f : X ⟶ Y} (hf : IsClosedMap f) (y : Y) (i : K ⟶ X)
     (r : X ⟶ A) (hi : Topology.IsInducing (i ≫ r)) (hrange : Set.range i = f ⁻¹' {y})
-    (w : i ≫ f = toPt K ≫ ptOf y) (G : X.Sheaf (ModuleCat.{0} k)) :
+    (w : i ≫ f = toPt K ≫ ptOf y) (G : TopologicalSheaf (ModuleCat.{0} k) X) :
     IsIso ((baseChangeSheaf k w).app G) := by
-  let M := (TopCat.Sheaf.pushforward (ModuleCat.{0} k) f).obj G
+  let M := (TopologicalSheaf.pushforward (ModuleCat.{0} k) f).obj G
   have hfib {U : Opens Y} (hyU : y ∈ U) : ⊤ ≤ (Opens.map i).obj ((Opens.map f).obj U) :=
     fun x _ => by
       have hx : i x ∈ f ⁻¹' {y} := hrange ▸ Set.mem_range_self x

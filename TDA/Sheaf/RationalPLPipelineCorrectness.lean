@@ -46,7 +46,7 @@ def unit (v : Pt) (hv : v ≠ 0) : UnitDir :=
   ⟨unitDirection v, unitDirection_norm hv⟩
 
 /-- Bounded derived image of constant F₂ coefficients along the scaled PL height. -/
-def proj (X : PL n) (v : Pt) : Bounded (realLine.Sheaf (ModuleCat.{0} (ZMod 2))) :=
+def proj (X : PL n) (v : Pt) : Bounded (TopologicalSheaf (ModuleCat.{0} (ZMod 2)) realLine) :=
   boundedDirectImageRealizationHeight (ZMod 2) (K X) (hReal X v (s v))
 
 /-- Extended convolution distance of the two planar PL derived direct images over F₂. -/
@@ -116,7 +116,7 @@ def projectedSets (X : PL n) (v : Pt) (hv : v ≠ 0) (z : ℤ) : Multiset (Set �
 in every integer degree, with their multiplicities. -/
 theorem projected_bars_ok (X : PL n) {v : Pt} (hv : v ≠ 0) (z : ℤ) :
     supports (s v) (s_pos hv) (bars X v) z = projectedSets X v hv z := by
-  let e := (Bounded.ι (C := realLine.Sheaf (ModuleCat.{0} (ZMod 2)))).mapIso
+  let e := (Bounded.ι (C := TopologicalSheaf (ModuleCat.{0} (ZMod 2)) realLine)).mapIso
     (projectionIso X v hv).symm
   have h := gridConstructible X v (s_pos hv)
   have h' := HasConstructibleCohomology.of_iso e h

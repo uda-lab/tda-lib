@@ -25,11 +25,11 @@ lemma projectBand_incl (hrs : r ≤ s) :
 
 section Comparison
 
-variable [HasDerivedCategory ((space E).Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (realLine.Sheaf (ModuleCat.{0} k))]
-  {W : TopCat.{0}} [HasDerivedCategory (W.Sheaf (ModuleCat.{0} k))]
-  [∀ r : ℝ, HasDerivedCategory ((D E r).Sheaf (ModuleCat.{0} k))]
-  [∀ r : ℝ, HasDerivedCategory ((D ℝ r).Sheaf (ModuleCat.{0} k))]
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (space E))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine)]
+  {W : TopCat.{0}} [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) W)]
+  [∀ r : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (D E r))]
+  [∀ r : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (D ℝ r))]
 
 local notation "L" => pullbackPlus k
 local notation "R" => pushforwardPlus k
@@ -39,7 +39,7 @@ local notation "δ" => projectionCounit k ℓ
 
 /-- Transport along any map to the band exchanges the comparison with the two counits. -/
 lemma projectionComparison_transport (j : W ⟶ D E r)
-    (F : Plus ((space E).Sheaf (ModuleCat k))) :
+    (F : Plus (TopologicalSheaf (ModuleCat k) (space E))) :
     (L ((j ≫ q E r) ≫ ℓ)).map ((c r).app F) ≫
       (δ (j ≫ q E r)).app ((V r).obj F) ≫
       (transportCounit k j (p E r) (q E r)).app F =
@@ -48,11 +48,11 @@ lemma projectionComparison_transport (j : W ⟶ D E r)
   (bandMate_eq k ℓ j F ((c r).app F)).symm.trans
     (bandMate_comparison k ℓ h j F)
 
-omit [∀ r : ℝ, HasDerivedCategory ((D ℝ r).Sheaf (ModuleCat.{0} k))] in
+omit [∀ r : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (D ℝ r))] in
 /-- The mate detects equality when the direct image of the restriction component is mono. -/
 lemma bandMate_injective (j : W ⟶ D E r)
-    (F : Plus ((space E).Sheaf (ModuleCat k)))
-    {A : Plus (realLine.Sheaf (ModuleCat k))}
+    (F : Plus (TopologicalSheaf (ModuleCat k) (space E)))
+    {A : Plus (TopologicalSheaf (ModuleCat k) realLine)}
     [Mono ((R ℓ).map ((corrRestr k j (p E r) (q E r)).app F))]
     {d e : A ⟶ (R ℓ).obj ((V r).obj F)}
     (he : bandMate k ℓ j F d = bandMate k ℓ j F e) : d = e := by
@@ -64,19 +64,19 @@ lemma bandMate_injective (j : W ⟶ D E r)
   simp only [Adjunction.homEquiv_counit, derivedAdjunction_counit]
   exact he
 
-omit [∀ r : ℝ, HasDerivedCategory ((D ℝ r).Sheaf (ModuleCat.{0} k))] in
+omit [∀ r : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (D ℝ r))] in
 private lemma bandMate_precomp (j : W ⟶ D E r)
-    (F : Plus ((space E).Sheaf (ModuleCat k)))
-    {A A' : Plus (realLine.Sheaf (ModuleCat k))}
+    (F : Plus (TopologicalSheaf (ModuleCat k) (space E)))
+    {A A' : Plus (TopologicalSheaf (ModuleCat k) realLine)}
     (a : A ⟶ A') (b : A' ⟶ (R ℓ).obj ((V r).obj F)) :
     bandMate k ℓ j F (a ≫ b) =
       (L ((j ≫ q E r) ≫ ℓ)).map a ≫ bandMate k ℓ j F b := by
   rw [bandMate_eq, bandMate_eq, Functor.map_comp_assoc]
 
-omit [∀ r : ℝ, HasDerivedCategory ((D ℝ r).Sheaf (ModuleCat.{0} k))] in
+omit [∀ r : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (D ℝ r))] in
 private lemma bandMate_map (j : W ⟶ D E r)
-    (F : Plus ((space E).Sheaf (ModuleCat k)))
-    {G : Plus ((space E).Sheaf (ModuleCat k))}
+    (F : Plus (TopologicalSheaf (ModuleCat k) (space E)))
+    {G : Plus (TopologicalSheaf (ModuleCat k) (space E))}
     (f : G ⟶ (V r).obj F) :
     bandMate k ℓ j F ((R ℓ).map f) =
       (δ (j ≫ q E r)).app G ≫
@@ -87,7 +87,7 @@ private lemma bandMate_map (j : W ⟶ D E r)
       ((transportCounit k j (p E r) (q E r)).app F))
 
 /-- The two orders of projection and restriction from radius s to r agree. -/
-theorem comparison_restr (hrs : r ≤ s) (F : Plus ((space E).Sheaf (ModuleCat k))) :
+theorem comparison_restr (hrs : r ≤ s) (F : Plus (TopologicalSheaf (ModuleCat k) (space E))) :
     (c s).app F ≫ (R ℓ).map ((restr k E hrs).app F) =
       (restr k ℝ hrs).app ((R ℓ).obj F) ≫ (c r).app F := by
   let i := 𝟙 (D E r)
@@ -107,9 +107,9 @@ theorem comparison_restr (hrs : r ≤ s) (F : Plus ((space E).Sheaf (ModuleCat k
   exact (eq_whisker u.symm ((δ (i ≫ p E r)).app F)).trans
     (Category.assoc _ _ _)
 
-omit [HasDerivedCategory (realLine.Sheaf (ModuleCat.{0} k))]
-  [∀ r : ℝ, HasDerivedCategory ((D ℝ r).Sheaf (ModuleCat.{0} k))] in
-private lemma diagonal_unit (u : W ⟶ space E) (F : Plus ((space E).Sheaf (ModuleCat k))) :
+omit [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine)]
+  [∀ r : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (D ℝ r))] in
+private lemma diagonal_unit (u : W ⟶ space E) (F : Plus (TopologicalSheaf (ModuleCat k) (space E))) :
     (L u).map ((T0Iso k E).inv.app F) ≫
       (transportCounit k (u ≫ diagonalZero E) (p E 0) (q E 0)).app F =
     𝟙 ((L u).obj F) := by
@@ -121,7 +121,7 @@ private lemma diagonal_unit (u : W ⟶ space E) (F : Plus ((space E).Sheaf (Modu
   rfl
 
 private lemma comparison_zero_inv
-    (F : Plus ((space E).Sheaf (ModuleCat k))) :
+    (F : Plus (TopologicalSheaf (ModuleCat k) (space E))) :
     (T0Iso k ℝ).inv.app ((R ℓ).obj F) ≫ (c 0).app F =
       (R ℓ).map ((T0Iso k E).inv.app F) := by
   let d := diagonalZero E
@@ -146,7 +146,7 @@ private lemma comparison_zero_inv
     ((Category.id_comp ε).trans (Category.comp_id ε).symm)
 
 /-- At radius zero the comparison identifies the two band units. -/
-theorem comparison_zero (F : Plus ((space E).Sheaf (ModuleCat k))) :
+theorem comparison_zero (F : Plus (TopologicalSheaf (ModuleCat k) (space E))) :
     (c 0).app F ≫ (R ℓ).map ((T0Iso k E).hom.app F) =
       (T0Iso k ℝ).hom.app ((R ℓ).obj F) := by
   let a := (T0Iso k ℝ).app ((R ℓ).obj F)
@@ -155,18 +155,18 @@ theorem comparison_zero (F : Plus ((space E).Sheaf (ModuleCat k))) :
     (a.inv_comp_eq.mp (comparison_zero_inv k ℓ h F))
 
 /-- Projection commutes with augmentation at every nonnegative radius. -/
-theorem comparison_aug (hr : 0 ≤ r) (F : Plus ((space E).Sheaf (ModuleCat k))) :
+theorem comparison_aug (hr : 0 ≤ r) (F : Plus (TopologicalSheaf (ModuleCat k) (space E))) :
     (c r).app F ≫ (R ℓ).map ((aug k E hr).app F) =
       (aug k ℝ hr).app ((R ℓ).obj F) := by
   rw [aug, aug, NatTrans.comp_app, NatTrans.comp_app, Functor.map_comp,
     ← Category.assoc, comparison_restr, Category.assoc, comparison_zero]
 
-example (F : Plus ((space E).Sheaf (ModuleCat k))) :
+example (F : Plus (TopologicalSheaf (ModuleCat k) (space E))) :
     (c 2).app F ≫ (R ℓ).map ((restr k E (show (1 : ℝ) ≤ 2 by norm_num)).app F) =
       (restr k ℝ (show (1 : ℝ) ≤ 2 by norm_num)).app ((R ℓ).obj F) ≫ (c 1).app F :=
   comparison_restr k ℓ h (by norm_num) F
 
-example (F : Plus ((space E).Sheaf (ModuleCat k))) :
+example (F : Plus (TopologicalSheaf (ModuleCat k) (space E))) :
     (c 2).app F ≫ (R ℓ).map ((restr k E (show (0 : ℝ) ≤ 2 by norm_num)).app F) =
       (restr k ℝ (show (0 : ℝ) ≤ 2 by norm_num)).app ((R ℓ).obj F) ≫ (c 0).app F :=
   comparison_restr k ℓ h (by norm_num) F
@@ -196,17 +196,17 @@ private lemma app_ne_zero_of_heq {C : Type*} [Category* C] [HasZeroMorphisms C]
   exact hne
 
 variable (K : Type) [Field K]
-  [HasDerivedCategory (realLine.Sheaf (ModuleCat.{0} K))]
-  [∀ A : Set (ℝ × ℝ), HasDerivedCategory ((TopCat.of A).Sheaf (ModuleCat.{0} K))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} K) realLine)]
+  [∀ A : Set (ℝ × ℝ), HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} K) (TopCat.of A))]
 
 private lemma real_aug_skyscraper_ne_zero (hr : 0 ≤ r) (y : ℝ) :
     (aug K ℝ hr).app (BandConvolution.skyscraper K y) ≠ 0 :=
   app_ne_zero_of_heq (aug K ℝ hr) (BandConvolution.aug K hr) rfl (by rfl)
     (BandConvolution.skyscraper K y) (BandConvolution.aug_skyscraper_ne_zero K y hr)
 
-variable [HasDerivedCategory ((space E).Sheaf (ModuleCat.{0} K))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} K))]
-  [∀ a : ℝ, HasDerivedCategory ((D E a).Sheaf (ModuleCat.{0} K))]
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} K) (space E))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} K) pt)]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} K) (D E a))]
 
 /-- The comparison is nonzero on the direct image of the constant sheaf on a point. -/
 theorem projectionComparison_point_ne_zero (hr : 0 ≤ r) (x : E) :

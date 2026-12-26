@@ -71,7 +71,8 @@ private theorem boundaryDeletion_axisBarcode
   have hpoints : B.points = {(0, ((2 : ℝ) : WithTop ℝ))} := by
     rw [hw, hwval]
   apply Diagram.ext
-  simpa [boundaryDeletionIntervalDiagram, B, orderedQ] using hpoints
+  rw [hpoints]
+  simp [boundaryDeletionIntervalDiagram, B, orderedQ, Multiset.filter_singleton]
 
 /-- The left-axis regrading of the deletion fixture has interval barcode `[0,2)`. -/
 theorem boundaryDeletion_leftAxisBarcode :

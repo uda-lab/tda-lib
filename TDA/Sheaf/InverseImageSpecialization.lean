@@ -17,8 +17,8 @@ private theorem inverseOpen_le {f g : X ⟶ Y} (h : ∀ x, g x ⤳ f x) (U : Ope
 
 /-- Restriction of sections along a pointwise specialization of maps to a space. -/
 def pushforwardSpecializes {f g : X ⟶ Y} (h : ∀ x, g x ⤳ f x) :
-    TopCat.Sheaf.pushforward (ModuleCat.{0} k) g ⟶
-      TopCat.Sheaf.pushforward (ModuleCat.{0} k) f where
+    TopologicalSheaf.pushforward (ModuleCat.{0} k) g ⟶
+      TopologicalSheaf.pushforward (ModuleCat.{0} k) f where
   app F := ObjectProperty.homMk {
     app := fun U => F.presheaf.map (homOfLE (inverseOpen_le h U.unop)).op
     naturality := fun _ _ _ => by
@@ -52,9 +52,9 @@ theorem pushforwardSpecializes_trans {f g l : X ⟶ Y}
 
 /-- Specialization of ordinary inverse images, the left mate of restriction of sections. -/
 def pullbackSpecializes {f g : X ⟶ Y} (h : ∀ x, g x ⤳ f x) :
-    TopCat.Sheaf.pullback (ModuleCat.{0} k) f ⟶ TopCat.Sheaf.pullback (ModuleCat.{0} k) g :=
-  (conjugateEquiv (TopCat.Sheaf.pullbackPushforwardAdjunction _ g)
-    (TopCat.Sheaf.pullbackPushforwardAdjunction _ f)).symm (pushforwardSpecializes k h)
+    TopologicalSheaf.pullback (ModuleCat.{0} k) f ⟶ TopologicalSheaf.pullback (ModuleCat.{0} k) g :=
+  (conjugateEquiv (TopologicalSheaf.pullbackPushforwardAdjunction _ g)
+    (TopologicalSheaf.pullbackPushforwardAdjunction _ f)).symm (pushforwardSpecializes k h)
 
 /-- The mate of reflexive specialization is the identity on inverse image. -/
 theorem pullbackSpecializes_refl (f : X ⟶ Y) :
@@ -78,15 +78,15 @@ variable {W : TopCat.{0}}
 
 /-- Inverse image along a further map commutes with specialization of maps. -/
 theorem pullbackSpecializes_comp (i : W ⟶ X) {f g : X ⟶ Y} (h : ∀ x, g x ⤳ f x) :
-    Functor.whiskerRight (pullbackSpecializes k h) (TopCat.Sheaf.pullback _ i) ≫
+    Functor.whiskerRight (pullbackSpecializes k h) (TopologicalSheaf.pullback _ i) ≫
         (pullbackCompIso k i g).hom =
       (pullbackCompIso k i f).hom ≫ pullbackSpecializes k
         (f := i ≫ f) (g := i ≫ g) (fun w => h (i w)) := by
-  let ai := TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) i
-  let af := TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) f
-  let ag := TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) g
-  let aif := TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) (i ≫ f)
-  let aig := TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) (i ≫ g)
+  let ai := TopologicalSheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) i
+  let af := TopologicalSheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) f
+  let ag := TopologicalSheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) g
+  let aif := TopologicalSheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) (i ≫ f)
+  let aig := TopologicalSheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) (i ≫ g)
   apply (conjugateEquiv aig (af.comp ai)).injective
   rw [← conjugateEquiv_comp aig (ag.comp ai) (af.comp ai),
     ← conjugateEquiv_comp aig aif (af.comp ai)]
@@ -101,8 +101,8 @@ theorem pullbackSpecializes_comp (i : W ⟶ X) {f g : X ⟶ Y} (h : ∀ x, g x �
   ext U : 2
   rfl
 
-variable [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} k))]
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y)]
 
 /-- The specialization of inverse images on bounded-below complexes. -/
 def pullbackSpecializesPlus {f g : X ⟶ Y} (h : ∀ x, g x ⤳ f x) :
@@ -122,23 +122,23 @@ theorem pullbackSpecializesPlus_trans {f g l : X ⟶ Y}
   simp only [pullbackSpecializesPlus, ← NatTrans.rightDerivedFunctorPlus_comp,
     pullbackSpecializes_trans]
 
-variable [HasDerivedCategory (W.Sheaf (ModuleCat.{0} k))]
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) W)]
 
-omit [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
-    [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} k))]
-    [HasDerivedCategory (W.Sheaf (ModuleCat.{0} k))] in
+omit [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y)]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) W)] in
 private theorem compIso_inv_specializes (i : W ⟶ X) {f g : X ⟶ Y} (h : ∀ x, g x ⤳ f x)
-    (K : CochainComplex.Plus (Y.Sheaf (ModuleCat.{0} k))) :
+    (K : CochainComplex.Plus (TopologicalSheaf (ModuleCat.{0} k) Y)) :
     (pullbackSpecializes k (f := i ≫ f) (g := i ≫ g)
       (fun w => h (i w))).mapCochainComplexPlus.app K ≫
         (mapCochainComplexPlusCompIso (pullbackCompIso k i g)).inv.app K =
       (mapCochainComplexPlusCompIso (pullbackCompIso k i f)).inv.app K ≫
-        (TopCat.Sheaf.pullback (ModuleCat.{0} k) i).mapCochainComplexPlus.map
+        (TopologicalSheaf.pullback (ModuleCat.{0} k) i).mapCochainComplexPlus.map
           ((pullbackSpecializes k h).mapCochainComplexPlus.app K) := by
   ext a : 2
   let d := (pullbackCompIso k i f).app (K.obj.X a)
   let e := (pullbackCompIso k i g).app (K.obj.X a)
-  let l := (TopCat.Sheaf.pullback _ i).map ((pullbackSpecializes k h).app (K.obj.X a))
+  let l := (TopologicalSheaf.pullback _ i).map ((pullbackSpecializes k h).app (K.obj.X a))
   let m := (pullbackSpecializes k (f := i ≫ f) (g := i ≫ g) (fun w => h (i w))).app (K.obj.X a)
   change m ≫ e.inv = d.inv ≫ l
   have H : l ≫ e.hom = d.hom ≫ m := NatTrans.congr_app (pullbackSpecializes_comp k i h) (K.obj.X a)
@@ -161,30 +161,38 @@ private theorem pullbackSpecializesPlus_comp_inv (i : W ⟶ X) {f g : X ⟶ Y} (
         pullbackPlusCompHom k i g =
       pullbackPlusCompHom k i f ≫ Functor.whiskerRight (pullbackSpecializesPlus k h)
         (pullbackPlus k i) := by
+  letI : UnivLE.{0, 0} := UnivLE.self
   apply Functor.rightDerived_ext (pullbackPlus k (i ≫ f))
-    (TopCat.Sheaf.pullback (ModuleCat.{0} k) (i ≫ f)).rightDerivedFunctorPlusUnit
+    (TopologicalSheaf.pullback (ModuleCat.{0} k) (i ≫ f)).rightDerivedFunctorPlusUnit
     (CochainComplex.Plus.quasiIso _)
   refine NatTrans.ext (funext fun K => ?_)
   simp only [NatTrans.comp_app, Functor.whiskerLeft_app, Functor.whiskerRight_app,
     pullbackSpecializesPlus, NatTrans.rightDerivedFunctorPlus_fac_app_assoc,
     pullbackPlusCompHom_fac_app_assoc, pullbackPlusCompHom_fac_app]
-  let p := TopCat.Sheaf.pullback (ModuleCat.{0} k) i
-  let f₀ := TopCat.Sheaf.pullback (ModuleCat.{0} k) f
-  let g₀ := TopCat.Sheaf.pullback (ModuleCat.{0} k) g
+  let p := TopologicalSheaf.pullback (ModuleCat.{0} k) i
+  let f₀ := TopologicalSheaf.pullback (ModuleCat.{0} k) f
+  let g₀ := TopologicalSheaf.pullback (ModuleCat.{0} k) g
   let τ := pullbackSpecializes k h
   let u := τ.mapCochainComplexPlus.app K
-  exact paste_comparison_units DerivedCategory.Plus.Q (pullbackPlus k i)
-    ((pullbackSpecializes k (f := i ≫ f) (g := i ≫ g)
-      (fun w => h (i w))).mapCochainComplexPlus.app K)
-    ((mapCochainComplexPlusCompIso (pullbackCompIso k i g)).inv.app K)
-    ((mapCochainComplexPlusCompIso (pullbackCompIso k i f)).inv.app K)
-    (p.mapCochainComplexPlus.map u)
-    (p.rightDerivedFunctorPlusUnit.app (f₀.mapCochainComplexPlus.obj K))
-    (p.rightDerivedFunctorPlusUnit.app (g₀.mapCochainComplexPlus.obj K))
-    (DerivedCategory.Plus.Q.map u) (f₀.rightDerivedFunctorPlusUnit.app K)
-    (g₀.rightDerivedFunctorPlusUnit.app K) (τ.rightDerivedFunctorPlus.app _)
-    (compIso_inv_specializes k i h K) (p.rightDerivedFunctorPlusUnit.naturality u)
-    (τ.rightDerivedFunctorPlus_fac_app K)
+  let a := ((pullbackSpecializes k (f := i ≫ f) (g := i ≫ g)
+    (fun w => h (i w))).mapCochainComplexPlus.app K)
+  let b := (mapCochainComplexPlusCompIso (pullbackCompIso k i g)).inv.app K
+  let c := (mapCochainComplexPlusCompIso (pullbackCompIso k i f)).inv.app K
+  let d := p.mapCochainComplexPlus.map u
+  let m := p.rightDerivedFunctorPlusUnit.app (f₀.mapCochainComplexPlus.obj K)
+  let m' := p.rightDerivedFunctorPlusUnit.app (g₀.mapCochainComplexPlus.obj K)
+  let r := DerivedCategory.Plus.Q.map u
+  let α := f₀.rightDerivedFunctorPlusUnit.app K
+  let β := g₀.rightDerivedFunctorPlusUnit.app K
+  let γ := τ.rightDerivedFunctorPlus.app (DerivedCategory.Plus.Q.obj K)
+  let Q := DerivedCategory.Plus.Q (C := TopologicalSheaf (ModuleCat.{0} k) W)
+  let R := pullbackPlus k i
+  have hComp : a ≫ b = c ≫ d := compIso_inv_specializes k i h K
+  have hUnit : Q.map d ≫ m' = m ≫ R.map r := p.rightDerivedFunctorPlusUnit.naturality u
+  have hNat : α ≫ γ = r ≫ β := τ.rightDerivedFunctorPlus_fac_app K
+  have hPaste := paste_comparison_units Q R a b c d m m' r α β γ hComp hUnit hNat
+  dsimp only [Q, R, a, b, c, m, m', α, β, γ, p, f₀, g₀, τ] at hPaste
+  exact hPaste
 
 /-- The derived inverse-image compositor commutes with specialization of maps. -/
 theorem pullbackSpecializesPlus_comp (i : W ⟶ X) {f g : X ⟶ Y} (h : ∀ x, g x ⤳ f x) :

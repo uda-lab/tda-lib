@@ -41,16 +41,16 @@ example :=
       Set.Ioo_subset_Ioo (by norm_num) (by norm_num))
     Set.ordConnected_Ioo Set.ordConnected_Ioo
 
-example (F : realLine.Sheaf (ModuleCat ℤ)) {V U : TopologicalSpace.Opens realLine}
+example (F : TopologicalSheaf (ModuleCat ℤ) realLine) {V U : TopologicalSpace.Opens realLine}
     (h : V ≤ U) (hV : (V : Set ℝ).OrdConnected) (hU : (U : Set ℝ).OrdConnected) :=
   H0TSectionsIso_hom_map (ε := -1) F h hV hU
 
-example (F : realLine.Sheaf (ModuleCat ℤ)) {V U : TopologicalSpace.Opens realLine}
+example (F : TopologicalSheaf (ModuleCat ℤ) realLine) {V U : TopologicalSpace.Opens realLine}
     (h : V ≤ U) (hV : (V : Set ℝ).OrdConnected) (hU : (U : Set ℝ).OrdConnected)
     {M : ModuleCat ℤ} (g : F.presheaf.obj (Opposite.op (bandOpen (-1) V)) ⟶ M) :=
   H0TSectionsIso_hom_map_assoc (ε := -1) F h hV hU g
 
-example (F : realLine.Sheaf (ModuleCat ℤ)) (U : TopologicalSpace.Opens realLine)
+example (F : TopologicalSheaf (ModuleCat ℤ) realLine) (U : TopologicalSpace.Opens realLine)
     (hU : (U : Set ℝ).OrdConnected)
     {M : ModuleCat ℤ} (g : F.presheaf.obj (Opposite.op (bandOpen (-1) U)) ⟶ M) :=
   H0TSectionsIso_hom_restr_assoc ℤ (show (-1 : ℝ) ≤ 1 by norm_num) F U hU g

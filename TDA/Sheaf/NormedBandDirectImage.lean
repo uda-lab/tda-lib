@@ -35,10 +35,10 @@ variable (k : Type) [Ring k]
 section Restriction
 
 variable {X A B Y : TopCat.{0}}
-  [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (A.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (B.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) A)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) B)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y)]
 
 -- Keep the endpoints as named maps when applying the restriction under derived functors.
 private def restrictToLegs (i : X ⟶ A) (p q : A ⟶ Y) (f g : X ⟶ Y)
@@ -105,9 +105,9 @@ lemma directImageGraph_q (h : ∀ x, dist (f x) (g x) ≤ a) :
     directImageGraph f g h ≫ q E a = g := rfl
 
 variable (E)
-variable [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory ((space E).Sheaf (ModuleCat.{0} k))]
-  [∀ a : ℝ, HasDerivedCategory ((D E a).Sheaf (ModuleCat.{0} k))]
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (space E))]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (D E a))]
 
 local notation "R" => pushforwardPlus k
 local notation "P" => pullbackPlus k
@@ -116,7 +116,7 @@ local notation "P" => pullbackPlus k
 of `(f, g)`, followed by `Rg_*` of the counit of `f`, is a map from the thickened direct image
 along `f` to the direct image along `g`. -/
 def directImageComparison (h : ∀ x, dist (f x) (g x) ≤ a)
-    (F : Plus (X.Sheaf (ModuleCat.{0} k))) :
+    (F : Plus (TopologicalSheaf (ModuleCat.{0} k) X)) :
     (T k E a).obj ((R f).obj F) ⟶ (R g).obj F :=
   (restrictToLegs k (directImageGraph f g h) (p E a) (q E a) f g rfl rfl).app ((R f).obj F) ≫
     (R g).map ((derivedCounit k f).app F)
@@ -124,7 +124,7 @@ def directImageComparison (h : ∀ x, dist (f x) (g x) ≤ a)
 /-- The adjoint of the comparison along `g` is the counit of the band output projection
 transported along `x ↦ (f x, g x)`, followed by the counit of `f`. -/
 lemma directImageComparison_adjoint (h : ∀ x, dist (f x) (g x) ≤ a)
-    (F : Plus (X.Sheaf (ModuleCat.{0} k))) :
+    (F : Plus (TopologicalSheaf (ModuleCat.{0} k) X)) :
     (P g).map (directImageComparison k E f g h F) ≫ (derivedCounit k g).app F =
       (transportCounit k (directImageGraph f g h) (p E a) (q E a)).app ((R f).obj F) ≫
         (derivedCounit k f).app F :=
@@ -135,18 +135,19 @@ end Graph
 section Composition
 
 variable (E : Type) [NormedAddCommGroup E] {X : TopCat.{0}}
-  [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory ((space E).Sheaf (ModuleCat.{0} k))]
-  [∀ a : ℝ, HasDerivedCategory ((D E a).Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (space E))]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (D E a))]
 
 local notation "R" => pushforwardPlus k
 local notation "P" => pullbackPlus k
 
 /-- The comparison of a map with itself is the augmentation. -/
 theorem directImageComparison_self {a : ℝ} (ha : 0 ≤ a) (f : X ⟶ space E)
-    (F : Plus (X.Sheaf (ModuleCat.{0} k))) :
+    (F : Plus (TopologicalSheaf (ModuleCat.{0} k) X)) :
     directImageComparison k E f f (fun x => (dist_self (f x)).le.trans ha) F =
       (aug k E ha).app ((R f).obj F) := by
+  letI := isIso_derivedUnit k (q E 0)
   let s := directImageGraph f f (fun x => (dist_self (f x)).le)
   let t := directImageGraph f f (fun x => (dist_self (f x)).le.trans ha)
   exact compareSelfOfRestriction (derivedAdjunction k f) (T0Iso k E) (restr k E ha)
@@ -157,9 +158,9 @@ theorem directImageComparison_self {a : ℝ} (ha : 0 ≤ a) (f : X ⟶ space E)
       rfl rfl rfl rfl rfl rfl rfl) F
 
 variable [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  [∀ a b : ℝ, HasDerivedCategory ((Z E a b).Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat.{0} k))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (Z E a b))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc u v)))]
 
 /-- The triples `x ↦ (f x, g x, l x)` of three maps with bounded successive displacements. -/
 def graphChain {a b : ℝ} (f g l : X ⟶ space E) (hfg : ∀ x, dist (f x) (g x) ≤ a)
@@ -170,7 +171,7 @@ def graphChain {a b : ℝ} (f g l : X ⟶ space E) (hfg : ∀ x, dist (f x) (g x
 budget obtained by adding the two radii. -/
 theorem directImageComparison_comp {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
     (f g l : X ⟶ space E) (hfg : ∀ x, dist (f x) (g x) ≤ a)
-    (hgl : ∀ x, dist (g x) (l x) ≤ b) (F : Plus (X.Sheaf (ModuleCat.{0} k))) :
+    (hgl : ∀ x, dist (g x) (l x) ≤ b) (F : Plus (TopologicalSheaf (ModuleCat.{0} k) X)) :
     (TComp k E ha hb).inv.app ((R f).obj F) ≫
         (T k E b).map (directImageComparison k E f g hfg F) ≫
           directImageComparison k E g l hgl F =
@@ -208,7 +209,7 @@ theorem directImageComparison_comp {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
   rw [reassoc_of% n, hA, reassoc_of% pasting]
 
 private def witnessOfAugmentedComposites {a : ℝ} (ha : 0 ≤ a)
-    {M N : Plus ((space E).Sheaf (ModuleCat.{0} k))}
+    {M N : Plus (TopologicalSheaf (ModuleCat.{0} k) (space E))}
     (u : (T k E a).obj M ⟶ N) (v : (T k E a).obj N ⟶ M)
     (hu : isAugmentedComposite (TComp k E ha ha).inv (aug k E (add_nonneg ha ha)) u v)
     (hv : isAugmentedComposite (TComp k E ha ha).inv (aug k E (add_nonneg ha ha)) v u) :
@@ -218,7 +219,7 @@ private def witnessOfAugmentedComposites {a : ℝ} (ha : 0 ≤ a)
 -- Compose the graph comparison with the return comparison before packaging the two directions.
 private theorem directImageRoundTrip {a : ℝ} (ha : 0 ≤ a) (f g : X ⟶ space E)
     (hfg : ∀ x, dist (f x) (g x) ≤ a) (hgf : ∀ x, dist (g x) (f x) ≤ a)
-    (F : Plus (X.Sheaf (ModuleCat.{0} k))) :
+    (F : Plus (TopologicalSheaf (ModuleCat.{0} k) X)) :
     isAugmentedComposite (TComp k E ha ha).inv (aug k E (add_nonneg ha ha))
       (directImageComparison k E f g hfg F) (directImageComparison k E g f hgf F) :=
   (directImageComparison_comp k E ha ha f g f hfg hgf F).trans
@@ -228,7 +229,7 @@ private theorem directImageRoundTrip {a : ℝ} (ha : 0 ≤ a) (f g : X ⟶ space
 gives a band witness of radius `a` between `Rf_* F` and `Rg_* F`: the two comparisons compose,
 in both orders, to the augmentations at radius `a + a`. -/
 def directImageWitness {a : ℝ} (ha : 0 ≤ a) (f g : X ⟶ space E)
-    (hfg : ∀ x, dist (f x) (g x) ≤ a) (F : Plus (X.Sheaf (ModuleCat.{0} k))) :
+    (hfg : ∀ x, dist (f x) (g x) ≤ a) (F : Plus (TopologicalSheaf (ModuleCat.{0} k) X)) :
     Witness k E ha ((R f).obj F) ((R g).obj F) := by
   have hgf (x : X) : dist (g x) (f x) ≤ a := (dist_comm (g x) (f x)).le.trans (hfg x)
   exact witnessOfAugmentedComposites k E ha
@@ -259,19 +260,20 @@ private theorem composite_app_of_iso {C : Type*} [Category* C] {Q A B : C ⥤ C}
 /-- The augmentations at radii `a` and `b` compose through the inverse of `TComp` to the
 augmentation at radius `a + b`. -/
 theorem TComp_inv_app_aug {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
-    (M : Plus ((space E).Sheaf (ModuleCat.{0} k))) :
+    (M : Plus (TopologicalSheaf (ModuleCat.{0} k) (space E))) :
     (TComp k E ha hb).inv.app M ≫ (T k E b).map ((aug k E ha).app M) ≫
-      (aug k E hb).app M = (aug k E (add_nonneg ha hb)).app M :=
-  composite_app_of_iso (TComp k E ha hb).inv (aug k E ha) (aug k E hb)
-    (aug k E (add_nonneg ha hb)) ((asIso (derivedUnit k (𝟙 (space E)))).app M)
-    (Functor.id_obj M)
-    (Functor.comp_obj (pullbackPlus k (𝟙 (space E))) (pushforwardPlus k (𝟙 (space E))) M)
-    (directImageComparison_comp k E ha hb (𝟙 (space E)) (𝟙 (space E)) (𝟙 (space E))
-      (fun _ => (dist_self _).le.trans ha) (fun _ => (dist_self _).le.trans hb)
-      ((pullbackPlus k (𝟙 (space E))).obj M))
-    (directImageComparison_self k E ha (𝟙 (space E)) _)
-    (directImageComparison_self k E hb (𝟙 (space E)) _)
-    (directImageComparison_self k E (add_nonneg ha hb) (𝟙 (space E)) _)
+      (aug k E hb).app M = (aug k E (add_nonneg ha hb)).app M := by
+  letI := isIso_derivedUnit k (𝟙 (space E))
+  exact composite_app_of_iso (TComp k E ha hb).inv (aug k E ha) (aug k E hb)
+      (aug k E (add_nonneg ha hb)) ((asIso (derivedUnit k (𝟙 (space E)))).app M)
+      (Functor.id_obj M)
+      (Functor.comp_obj (pullbackPlus k (𝟙 (space E))) (pushforwardPlus k (𝟙 (space E))) M)
+      (directImageComparison_comp k E ha hb (𝟙 (space E)) (𝟙 (space E)) (𝟙 (space E))
+        (fun _ => (dist_self _).le.trans ha) (fun _ => (dist_self _).le.trans hb)
+        ((pullbackPlus k (𝟙 (space E))).obj M))
+      (directImageComparison_self k E ha (𝟙 (space E)) _)
+      (directImageComparison_self k E hb (𝟙 (space E)) _)
+      (directImageComparison_self k E (add_nonneg ha hb) (𝟙 (space E)) _)
 
 end Composition
 

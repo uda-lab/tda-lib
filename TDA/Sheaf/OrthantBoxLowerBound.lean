@@ -24,11 +24,11 @@ private theorem comp_iso_nonzero {C : Type*} [Category* C] [HasZeroMorphisms C]
   exact h ((cancel_mono t.hom).mp (z.trans zero_comp.symm))
 
 variable (k : Type) [Ring k] (E : Type) [NormedAddCommGroup E]
-  [HasDerivedCategory ((space E).Sheaf (ModuleCat.{0} k))]
-  [∀ t : ℝ, HasDerivedCategory ((D E t).Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (space E))]
+  [∀ t : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (D E t))]
 
 private theorem nonzero_aug_of_restr {r : ℝ} (hr : 0 ≤ r)
-    (M : DerivedCategory.Plus ((space E).Sheaf (ModuleCat.{0} k)))
+    (M : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) (space E)))
     (h : (restr k E hr).app M ≠ 0) : (aug k E hr).app M ≠ 0 :=
   comp_iso_nonzero ((restr k E hr).app M) ((T0Iso k E).app M) h
 
@@ -40,14 +40,14 @@ variable (k : Type) [Field k]
 
 set_option quotPrecheck false in
 local notation "Mod" => ModuleCat.{0} k
-local notation "single[" X "]" => DerivedCategory.Plus.singleFunctor (TopCat.Sheaf Mod X) 0
+local notation "single[" X "]" => DerivedCategory.Plus.singleFunctor (TopologicalSheaf Mod X) 0
 
 private theorem nonzero_convolved_bound (r : ℝ≥0) {a b : Plane}
     (f : (T k Plane r).obj (derivedOpenBirth k a) ⟶ derivedOpenBirth k b) (hf : f ≠ 0) :
     b ≤ fun i => a i + r := by
   let e := boxBirthIso k r a
   let m := e.inv ≫ f
-  let S := DerivedCategory.singleFunctor ((space Plane).Sheaf (ModuleCat.{0} k)) 0
+  let S := DerivedCategory.singleFunctor (TopologicalSheaf (ModuleCat.{0} k) (space Plane)) 0
   let g := S.preimage (DerivedCategory.Plus.ι.map m)
   apply (exists_nonzero_hom_iff k _ b).1
   refine ⟨g, fun h => hf ?_⟩
@@ -79,7 +79,7 @@ private theorem nonzero_components (r : ℝ≥0) (a b : Plane)
 
 private theorem single_inclusion_ne_zero {a b : Plane} (h : b ≤ a) :
     (single[space Plane]).map (inclusionMap k h) ≠ 0 := by
-  let S := DerivedCategory.singleFunctor ((space Plane).Sheaf (ModuleCat.{0} k)) 0
+  let S := DerivedCategory.singleFunctor (TopologicalSheaf (ModuleCat.{0} k) (space Plane)) 0
   intro z
   have n : S.map (inclusionMap k h) = 0 :=
     (congrArg DerivedCategory.Plus.ι.map z).trans (DerivedCategory.Plus.ι.map_zero _ _)

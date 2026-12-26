@@ -19,7 +19,7 @@ open TopCat.Presheaf
 
 namespace TDA.Sheaf.ProperSupportExamples
 
-private abbrev F : realLine.Sheaf (ModuleCat.{0} ℚ) :=
+private abbrev F : TopologicalSheaf (ModuleCat.{0} ℚ) realLine :=
   locallyClosedConstant ℚ Set.univ isClosed_univ.isLocallyClosed
 
 private def oneSection : F.presheaf.obj (op (⊤ : Opens realLine)) :=
@@ -38,7 +38,7 @@ private theorem germ_oneSection_ne_zero (x : realLine) :
   rw [hw, (locallyClosedConstantToFunction ℚ isClosed_univ.isLocallyClosed W).map_zero] at e
   exact one_ne_zero e
 
-example : (oneSection : ((TopCat.Sheaf.pushforward (ModuleCat.{0} ℚ)
+example : (oneSection : ((TopologicalSheaf.pushforward (ModuleCat.{0} ℚ)
     (toPt realLine)).obj F).presheaf.obj (op (⊤ : Opens pt))) ∉
     properSupportSections ℚ (toPt realLine) F ⊤ := by
   intro h

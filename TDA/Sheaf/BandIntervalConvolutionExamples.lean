@@ -19,13 +19,13 @@ open TDA.Sheaf.ClientExamples (q2 q2_strictMono Jc Jco intervalSet_q2_Jc)
 attribute [local instance] HasDerivedCategory.standard
 
 local notation "QInterval[" J "]" =>
-  Functor.obj (extension ℚ q2_strictMono) (interval (orient 2) J)
+  Functor.obj (TopologicalSheaf.asTarget (extension ℚ q2_strictMono)) (interval (orient 2) J)
 local notation "Conv[" ε "," J "]" =>
   Functor.obj (T ℚ ε) (Functor.obj (Plus.singleFunctor _ 0) QInterval[J])
 local notation "Output[" ε "," i "," K "]" =>
   Functor.obj (Plus.singleFunctor _ i)
-    (Functor.obj (extension ℚ (strictMono_sortedBreakpoints (bandBreakpoints q2 ε)))
-      (interval _ K))
+    (Functor.obj (TopologicalSheaf.asTarget
+      (extension ℚ (strictMono_sortedBreakpoints (bandBreakpoints q2 ε)))) (interval _ K))
 local notation "Breaks[" ε "]" => sortedBreakpoints (bandBreakpoints q2 ε)
 
 example : ∃ K, intervalSet Breaks[1 / 4] K = Set.Ioo (1 / 4) (3 / 4) ∧
@@ -75,7 +75,7 @@ example : (outSet1 (1 / 2) (intervalSet q2 Joo)).Nonempty := by
     linarith
   · exact h
 
-example : H0Aug ℚ zero_le_one (pointSheaf ℚ) ≠ 0 := by
+example : H0Aug ℚ zero_le_one (TopologicalSheaf.ofMathlib (pointSheaf ℚ)) ≠ 0 := by
   apply (H0Aug_interval_ne_zero_iff (k := ℚ) zero_le_one p₁_strictMono pointSegment).2
   rw [intervalSet_pointSegment, outSet0_singleton zero_le_one]
   exact ⟨0, ⟨by norm_num, by norm_num⟩, rfl⟩

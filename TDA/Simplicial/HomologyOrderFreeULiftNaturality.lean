@@ -79,7 +79,7 @@ private theorem tupleSort_ulift {V : Type u} [LinearOrder V] {n : ℕ} (x : Fin 
   · intro i j hij heq
     have hval : x (Tuple.sort x i) = x (Tuple.sort x j) := uliftUp_injective heq
     have hidx : Tuple.sort x i = Tuple.sort x j := hx hval
-    exact False.elim ((ne_of_lt hij) ((Tuple.sort x).injective hidx))
+    exact hidx.le
 
 private theorem chainULiftLinearMap_orientedTuple {V : Type u} [LinearOrder V]
     (K : PreAbstractSimplicialComplex V) (k : Type v) [Ring k] {n : ℕ}

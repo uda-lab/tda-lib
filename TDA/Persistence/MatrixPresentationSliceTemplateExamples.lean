@@ -127,18 +127,19 @@ private theorem matrixPresentation_ext {k : Type u} [Field k]
 
 private theorem ordinaryBarcode_regrade_orderIso
     {g r : ℕ} (X : MatrixPresentation ℚ ℝ g r) (φ : ℝ ≃o ℝ) :
-    (X.regrade (φ : ℝ →o ℝ) φ.monotone).ordinaryBarcode =
+    (X.regrade φ.toOrderEmbedding.toOrderHom φ.monotone).ordinaryBarcode =
       X.ordinaryBarcode.map φ.toOrderEmbedding := by
-  let X' := X.regrade (φ : ℝ →o ℝ) φ.monotone
+  let X' := X.regrade φ.toOrderEmbedding.toOrderHom φ.monotone
   have hgc : GaloisConnection (φ : ℝ → ℝ) (φ.symm : ℝ → ℝ) :=
     fun a b => (φ.le_symm_apply).symm
   have ePresent : X'.toPresentation.presented ≅
-      reindex (φ.symm : ℝ →o ℝ) X.toPresentation.presented := by
-    exact X.presented_regrade_iso (φ : ℝ →o ℝ) (φ.symm : ℝ →o ℝ) hgc
-  have eReal : reindex (φ.symm : ℝ →o ℝ)
+      reindex φ.symm.toOrderEmbedding.toOrderHom X.toPresentation.presented := by
+    exact X.presented_regrade_iso φ.toOrderEmbedding.toOrderHom
+      φ.symm.toOrderEmbedding.toOrderHom hgc
+  have eReal : reindex φ.symm.toOrderEmbedding.toOrderHom
       (RealBarcode.realize (k := ℚ) X.ordinaryBarcode) ≅
         RealBarcode.realize (k := ℚ) X'.ordinaryBarcode := by
-    exact Functor.isoWhiskerLeft (φ.symm : ℝ →o ℝ).toFunctor
+    exact Functor.isoWhiskerLeft φ.symm.toOrderEmbedding.toOrderHom.toFunctor
         X.ordinaryBarcode_realizationIso.symm ≪≫
       ePresent.symm ≪≫ X'.ordinaryBarcode_realizationIso
   exact MatrixPresentation.Internal.diagram_eq_map_of_realize_reindex_orderIso
@@ -159,7 +160,7 @@ private noncomputable def rightRegraded : MatrixPresentation ℚ ℝ 1 1 :=
 
 private theorem strictRegraded_eq_shiftedInterval :
     strictRegraded = MatrixPresentationIntervalExamples.oneBarMatrix.regrade
-      (shiftOne : ℝ →o ℝ) shiftOne.monotone := by
+      shiftOne.toOrderEmbedding.toOrderHom shiftOne.monotone := by
   apply matrixPresentation_ext
   · funext j
     fin_cases j
@@ -176,7 +177,7 @@ private theorem strictRegraded_eq_shiftedInterval :
 
 private theorem wallRegraded_eq_shiftedTied :
     wallRegraded = MatrixPresentationRegradingExamples.tiedMatrix.regrade
-      (shiftOne : ℝ →o ℝ) shiftOne.monotone := by
+      shiftOne.toOrderEmbedding.toOrderHom shiftOne.monotone := by
   apply matrixPresentation_ext
   · funext j
     fin_cases j
@@ -192,7 +193,7 @@ private theorem wallRegraded_eq_shiftedTied :
 
 private theorem rightRegraded_eq_shiftedTied :
     rightRegraded = MatrixPresentationRegradingExamples.tiedMatrix.regrade
-      (shiftTwo : ℝ →o ℝ) shiftTwo.monotone := by
+      shiftTwo.toOrderEmbedding.toOrderHom shiftTwo.monotone := by
   apply matrixPresentation_ext
   · funext j
     fin_cases j

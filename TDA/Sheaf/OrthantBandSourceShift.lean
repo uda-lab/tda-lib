@@ -15,49 +15,49 @@ namespace TDA.Sheaf
 open CategoryTheory TopCat DerivedCategory
 
 variable (k : Type) [Ring k] {X Y B : TopCat.{0}}
-  [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (B.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) B)]
 
 private theorem singleComparison_specializes {f g : X ⟶ Y} (h : ∀ x, g x ⤳ f x)
-    (F : Y.Sheaf (ModuleCat.{0} k)) :
-    (singleRightDerivedFunctorPlusComparison (TopCat.Sheaf.pullback _ f) 0).app F ≫
+    (F : TopologicalSheaf (ModuleCat.{0} k) Y) :
+    (singleRightDerivedFunctorPlusComparison (TopologicalSheaf.pullback _ f) 0).app F ≫
         (pullbackSpecializesPlus k h).app ((Plus.singleFunctor _ 0).obj F) =
       (Plus.singleFunctor _ 0).map ((pullbackSpecializes k h).app F) ≫
-        (singleRightDerivedFunctorPlusComparison (TopCat.Sheaf.pullback _ g) 0).app F := by
+        (singleRightDerivedFunctorPlusComparison (TopologicalSheaf.pullback _ g) 0).app F := by
   rw [singleRightDerivedFunctorPlusComparison_app, singleRightDerivedFunctorPlusComparison_app]
   let τ := pullbackSpecializes k h
   exact singleRightDerivedComparison_naturality τ τ.rightDerivedFunctorPlus F _ _
     (τ.rightDerivedFunctorPlus_fac_app (singlePlus 0 F))
 
 private def singleGraph (q : X ⟶ B) (p : X ⟶ Y) :
-    Y.Sheaf (ModuleCat.{0} k) ⥤ Plus (B.Sheaf (ModuleCat.{0} k)) :=
-  TopCat.Sheaf.pullback _ p ⋙ Plus.singleFunctor _ 0 ⋙ pushforwardPlus k q
+    TopologicalSheaf (ModuleCat.{0} k) Y ⥤ Plus (TopologicalSheaf (ModuleCat.{0} k) B) :=
+  TopologicalSheaf.pullback _ p ⋙ Plus.singleFunctor _ 0 ⋙ pushforwardPlus k q
 
 /-- Write a derived input graph on degree-zero objects as the graph of ordinary inverse image. -/
 private def singleGraphIso (q : X ⟶ B) (p : X ⟶ Y) :
     Plus.singleFunctor _ 0 ⋙ (pullbackPlus k p ⋙ pushforwardPlus k q) ≅ singleGraph k q p :=
   (Functor.associator _ _ _).symm ≪≫
     Functor.isoWhiskerRight (asIso (singleRightDerivedFunctorPlusComparison
-      (TopCat.Sheaf.pullback (ModuleCat.{0} k) p) 0)).symm _ ≪≫ Functor.associator _ _ _
+      (TopologicalSheaf.pullback (ModuleCat.{0} k) p) 0)).symm _ ≪≫ Functor.associator _ _ _
 
 /-- The input specialization of a graph on single objects is the ordinary inverse-image map. -/
-private theorem singleGraphIso_hom_app (q : X ⟶ B) (p : X ⟶ Y) (F : Y.Sheaf (ModuleCat.{0} k)) :
+private theorem singleGraphIso_hom_app (q : X ⟶ B) (p : X ⟶ Y) (F : TopologicalSheaf (ModuleCat.{0} k) Y) :
     (singleGraphIso k q p).hom.app F =
       (pushforwardPlus k q).map ((asIso (singleRightDerivedFunctorPlusComparison
-        (TopCat.Sheaf.pullback (ModuleCat.{0} k) p) 0)).inv.app F) := by
+        (TopologicalSheaf.pullback (ModuleCat.{0} k) p) 0)).inv.app F) := by
   change 𝟙 _ ≫ _ ≫ 𝟙 _ = _
   rw [Category.id_comp]
   exact Category.comp_id _
 
 private theorem singleGraphIso_specializes {f g : X ⟶ Y} (h : ∀ x, g x ⤳ f x) (q : X ⟶ B)
-    (F : Y.Sheaf (ModuleCat.{0} k)) :
+    (F : TopologicalSheaf (ModuleCat.{0} k) Y) :
     (singleGraphIso k q f).hom.app F ≫ (pushforwardPlus k q).map
         ((Plus.singleFunctor _ 0).map ((pullbackSpecializes k h).app F)) =
       (specializeInput k h q).app ((Plus.singleFunctor _ 0).obj F) ≫
         (singleGraphIso k q g).hom.app F := by
   let z (p : X ⟶ Y) := asIso (singleRightDerivedFunctorPlusComparison
-    (TopCat.Sheaf.pullback (ModuleCat.{0} k) p) 0)
+    (TopologicalSheaf.pullback (ModuleCat.{0} k) p) 0)
   let τ := (pullbackSpecializesPlus k h).app ((Plus.singleFunctor _ 0).obj F)
   let a := (Plus.singleFunctor _ 0).map ((pullbackSpecializes k h).app F)
   have H : (z f).hom.app F ≫ τ = a ≫ (z g).hom.app F := singleComparison_specializes k h F
@@ -88,7 +88,15 @@ private theorem sourceTarget {r : ℝ≥0} (x : orthantSpace n) : x ⤳ orthantT
     (show (fun i => WithOrthant.ofOrthant x i - (r : ℝ)) ≤ WithOrthant.ofOrthant x
       from fun i => sub_le_self _ r.coe_nonneg) hx
 
-private def sourceRestriction (r : ℝ≥0) : sourceShift (n := n) Mod r ⟶ 𝟭 _ where
+private abbrev sourceShiftOnCarrier (r : ℝ≥0) :=
+  TopologicalSheaf.asSource (TopologicalSheaf.asTarget (sourceShift (n := n) Mod r))
+
+private def sourceShiftAdjunction (r : ℝ≥0) :
+    sourceShiftOnCarrier n k r ⊣
+      TopologicalSheaf.asSource (TopologicalSheaf.asTarget ((orthantTranslation n).shift Mod r)) :=
+  inverseTranslationAdjunction Mod r
+
+private def sourceRestriction (r : ℝ≥0) : sourceShiftOnCarrier n k r ⟶ 𝟭 _ where
   app := sourceTransition r
   naturality {F G} f := by
     apply CategoryTheory.Sheaf.hom_ext
@@ -96,32 +104,32 @@ private def sourceRestriction (r : ℝ≥0) : sourceShift (n := n) Mod r ⟶ �
     exact (f.hom.naturality _).symm
 
 private theorem conjugate_sourceRestriction (r : ℝ≥0) :
-    conjugateEquiv Adjunction.id (inverseTranslationAdjunction (n := n) Mod r) (sourceRestriction n k r) =
+    conjugateEquiv Adjunction.id (sourceShiftAdjunction n k r) (sourceRestriction n k r) =
       (orthantTranslation n).transition Mod r := by
   apply NatTrans.ext
   funext F
-  have h := unit_conjugateEquiv Adjunction.id (inverseTranslationAdjunction (n := n) Mod r)
+  have h := unit_conjugateEquiv Adjunction.id (sourceShiftAdjunction n k r)
     (sourceRestriction n k r) F
-  change 𝟙 _ ≫ _ = (inverseTranslationAdjunction Mod r).unit.app F ≫ _ at h
+  change 𝟙 _ ≫ _ = (sourceShiftAdjunction n k r).unit.app F ≫ _ at h
   rw [Category.id_comp] at h
   exact h.trans (homEquiv_sourceTransition r F)
 
-private abbrev PB (f : TopCat.of (Fin n → ℝ) ⟶ orthantSpace n) := TopCat.Sheaf.pullback Mod f
+private abbrev PB (f : TopCat.of (Fin n → ℝ) ⟶ orthantSpace n) := TopologicalSheaf.pullback Mod f
 
 /-- The translated input graph is the Euclidean inverse image of the ordinary source shift. -/
 private def graphShift (r : ℝ≥0) :
-    PB n k (toOrthant n ≫ orthantTranslate r) ≅ sourceShift Mod r ⋙ PB n k (toOrthant n) :=
-  (TopCat.Sheaf.pullbackPushforwardAdjunction Mod (toOrthant n ≫ orthantTranslate r)).leftAdjointUniq
-    ((inverseTranslationAdjunction (n := n) Mod r).comp
-      (TopCat.Sheaf.pullbackPushforwardAdjunction Mod (toOrthant n)))
+    PB n k (toOrthant n ≫ orthantTranslate r) ≅ sourceShiftOnCarrier n k r ⋙ PB n k (toOrthant n) :=
+  (TopologicalSheaf.pullbackPushforwardAdjunction Mod (toOrthant n ≫ orthantTranslate r)).leftAdjointUniq
+    ((sourceShiftAdjunction n k r).comp
+      (TopologicalSheaf.pullbackPushforwardAdjunction Mod (toOrthant n)))
 
 private theorem ordinary_shift_normalization (r : ℝ≥0) :
     (graphShift n k r).hom ≫ Functor.whiskerRight (sourceRestriction n k r) (PB n k (toOrthant n)) =
       pullbackSpecializes k (f := toOrthant n ≫ orthantTranslate r) (g := toOrthant n)
         (fun x => sourceTarget n (r := r) (toOrthant n x)) := by
-  let A := TopCat.Sheaf.pullbackPushforwardAdjunction Mod (toOrthant n)
-  let S := inverseTranslationAdjunction (n := n) Mod r
-  let B := TopCat.Sheaf.pullbackPushforwardAdjunction Mod (toOrthant n ≫ orthantTranslate r)
+  let A := TopologicalSheaf.pullbackPushforwardAdjunction Mod (toOrthant n)
+  let S := sourceShiftAdjunction n k r
+  let B := TopologicalSheaf.pullbackPushforwardAdjunction Mod (toOrthant n ≫ orthantTranslate r)
   let l := (PB n k (toOrthant n)).leftUnitor
   have hleft : conjugateEquiv A (Adjunction.id.comp A) l.hom = 𝟙 _ := by
     exact (conjugateEquiv_leftUnitor_hom A).trans (by ext F : 2; rfl)
@@ -156,17 +164,17 @@ local notation "Mod" => (ModuleCat.{0} k)
 
 private def imageGraphShift (r : ℝ≥0) :
     singleGraph k (𝟙 E) (toOrthant n ≫ orthantTranslate r) ≅
-      sourceShift Mod r ⋙ singleGraph k (𝟙 E) (toOrthant n) :=
+      sourceShiftOnCarrier n k r ⋙ singleGraph k (𝟙 E) (toOrthant n) :=
   Functor.isoWhiskerRight (graphShift n k r) (Plus.singleFunctor _ 0 ⋙ pushforwardPlus k (𝟙 E)) ≪≫
     Functor.associator _ _ _
 
-private theorem imageGraphShift_app (r : ℝ≥0) (F : (Γ).Sheaf Mod) :
+private theorem imageGraphShift_app (r : ℝ≥0) (F : TopologicalSheaf Mod (Γ)) :
     (imageGraphShift n k r).hom.app F ≫ (singleGraph k (𝟙 E) (toOrthant n)).map
         (sourceTransition r F) =
       (pushforwardPlus k (𝟙 E)).map ((Plus.singleFunctor _ 0).map
         ((pullbackSpecializes k (f := toOrthant n ≫ orthantTranslate r) (g := toOrthant n)
           (fun x => sourceTarget n (r := r) (toOrthant n x))).app F)) := by
-  let L := Plus.singleFunctor ((E).Sheaf Mod) 0 ⋙ pushforwardPlus k (𝟙 E)
+  let L := Plus.singleFunctor (TopologicalSheaf Mod (E)) 0 ⋙ pushforwardPlus k (𝟙 E)
   have H := NatTrans.congr_app (ordinary_shift_normalization n k r) F
   change (graphShift n k r).hom.app F ≫ (PB n k (toOrthant n)).map (sourceTransition r F) = _ at H
   change (L.map ((graphShift n k r).hom.app F) ≫ 𝟙 _) ≫ L.map _ = L.map _
@@ -219,12 +227,12 @@ variable (n : ℕ) (k : Type) [Field k]
 local notation "V" => (Fin n → ℝ)
 local notation "E" => (TopCat.of (Fin n → ℝ))
 set_option quotPrecheck false in
-local notation "S₀" => (Plus.singleFunctor ((orthantSpace n).Sheaf (ModuleCat.{0} k)) 0)
+local notation "S₀" => (Plus.singleFunctor (TopologicalSheaf (ModuleCat.{0} k) (orthantSpace n)) 0)
 local notation "φ" => (toOrthant n)
 
 /-- The degree-zero derived inverse image, as one shared elaboration of `S₀ ⋙ pullbackPlus k φ`. -/
-private abbrev singleImage : (orthantSpace n).Sheaf (ModuleCat.{0} k) ⥤
-    Plus ((TopCat.of V).Sheaf (ModuleCat.{0} k)) :=
+private abbrev singleImage : TopologicalSheaf (ModuleCat.{0} k) (orthantSpace n) ⥤
+    Plus (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of V)) :=
   S₀ ⋙ pullbackPlus k φ
 
 set_option quotPrecheck false in
@@ -318,13 +326,13 @@ variable (n : ℕ) (k : Type) [Field k]
 local notation "V" => (Fin n → ℝ)
 local notation "E" => (TopCat.of (Fin n → ℝ))
 set_option quotPrecheck false in
-local notation "S₀" => (Plus.singleFunctor ((orthantSpace n).Sheaf (ModuleCat.{0} k)) 0)
+local notation "S₀" => (Plus.singleFunctor (TopologicalSheaf (ModuleCat.{0} k) (orthantSpace n)) 0)
 local notation "φ" => (toOrthant n)
 set_option quotPrecheck false in
 local notation "J" => (singleImage n k)
 local notation "R" => (pushforwardPlus k (𝟙 E))
 
-private theorem bandUpperInput_hom_app (r : ℝ≥0) (F : (orthantSpace n).Sheaf (ModuleCat.{0} k)) :
+private theorem bandUpperInput_hom_app (r : ℝ≥0) (F : TopologicalSheaf (ModuleCat.{0} k) (orthantSpace n)) :
     (bandUpperInput n k r).hom.app F =
       (corrPullbackInputIso k (p V r) φ (q V r)).hom.app ((S₀).obj F) :=
   Category.id_comp _
@@ -338,7 +346,7 @@ private theorem replaceSquare {C : Type*} [Category* C] {A B D Q : C}
   cases he
   exact v
 
-private theorem bandUpperInput_restr (r : ℝ≥0) (F : (orthantSpace n).Sheaf (ModuleCat.{0} k)) :
+private theorem bandUpperInput_restr (r : ℝ≥0) (F : TopologicalSheaf (ModuleCat.{0} k) (orthantSpace n)) :
     (restr k V r.coe_nonneg).app ((J).obj F) ≫ (bandUpperInput n k 0).hom.app F =
       (bandUpperInput n k r).hom.app F ≫
         (corrRestrAlong k (incl V r.coe_nonneg) (p V r ≫ φ) (q V r) (rfl : _ = upperInput n 0)
@@ -360,7 +368,7 @@ private theorem pasteGraphRestriction {C : Type*} [Category* C]
   rw [Category.assoc, Category.assoc, h₁, ← Category.assoc a u, h₂, Category.assoc j z,
     ← Category.assoc e j, ← h₃, Category.assoc]
 
-private theorem bandGraph_restrict (r : ℝ≥0) (F : (orthantSpace n).Sheaf (ModuleCat.{0} k)) :
+private theorem bandGraph_restrict (r : ℝ≥0) (F : TopologicalSheaf (ModuleCat.{0} k) (orthantSpace n)) :
     (lowerGraph n k r).hom.app F ≫ (imageGraphShift n k r).hom.app F ≫
         (singleGraph k (𝟙 E) φ).map (sourceTransition r F) =
       (restr k V r.coe_nonneg).app ((J).obj F) ≫ (zeroGraph n k).hom.app F := by
@@ -391,7 +399,7 @@ private def bandOnJ (r : ℝ≥0) : J ⋙ T k V r ≅ sourceShift (ModuleCat.{0}
 
 /-- The source transition commutes with the band comparison. -/
 private theorem bandOnJ_aug (r : ℝ≥0)
-    (F : (orthantSpace n).Sheaf (ModuleCat.{0} k)) :
+    (F : TopologicalSheaf (ModuleCat.{0} k) (orthantSpace n)) :
     (bandOnJ n k r).hom.app F ≫ (J).map (sourceTransition r F) =
       (aug k V r.coe_nonneg).app ((J).obj F) :=
   normalizedGraphComparison_aug J _ _ _ _ _ (zeroGraph n k) (lowerGraph n k r)
@@ -434,10 +442,10 @@ variable (n : ℕ) (k : Type) [Field k]
 /-- The canonical identification of the Euclidean inverse image with the degree-zero derived
 inverse image. -/
 private def imageSingleIso : inverseImage n k ≅ singleImage n k :=
-  singleRightDerivedFunctorPlusIso (TopCat.Sheaf.pullback (ModuleCat.{0} k) (toOrthant n)) 0
+  singleRightDerivedFunctorPlusIso (TopologicalSheaf.pullback (ModuleCat.{0} k) (toOrthant n)) 0
 
 set_option quotPrecheck false in
-local notation "C₀" => (orthantSpace n).Sheaf (ModuleCat.{0} k)
+local notation "C₀" => TopologicalSheaf (ModuleCat.{0} k) (orthantSpace n)
 local notation "V" => (Fin n → ℝ)
 
 /-- Transport a band comparison along an isomorphism of image functors. Binding `I` and `J`
@@ -446,7 +454,7 @@ declarations elaborate with, so the conclusion matches the type of `bandSourceSh
 without unfolding during kernel checking. -/
 private theorem transportImageAug
     (I : type_of% (inverseImage n k)) (J : type_of% (singleImage n k))
-    (B : Plus ((space V).Sheaf (ModuleCat.{0} k)) ⥤ Plus ((space V).Sheaf (ModuleCat.{0} k)))
+    (B : Plus (TopologicalSheaf (ModuleCat.{0} k) (space V)) ⥤ Plus (TopologicalSheaf (ModuleCat.{0} k) (space V)))
     (S : C₀ ⥤ C₀) (d : I ≅ J) (b : J ⋙ B ≅ S ⋙ J) (α : B ⟶ 𝟭 _)
     (e : I ⋙ B ≅ S ⋙ I) (he : shiftAlongIso d b = e) (F : C₀) (f : S.obj F ⟶ F)
     (h : b.hom.app F ≫ J.map f = α.app (J.obj F)) :
@@ -459,7 +467,7 @@ def bandSourceShiftIso (r : ℝ≥0) :
   shiftAlongIso (imageSingleIso n k) (bandOnJ n k r)
 
 /-- The source transition corresponds to the band augmentation. -/
-theorem bandSourceShiftIso_aug (r : ℝ≥0) (F : (orthantSpace n).Sheaf (ModuleCat.{0} k)) :
+theorem bandSourceShiftIso_aug (r : ℝ≥0) (F : TopologicalSheaf (ModuleCat.{0} k) (orthantSpace n)) :
     (bandSourceShiftIso n k r).hom.app F ≫ (inverseImage n k).map (sourceTransition r F) =
       (aug k (Fin n → ℝ) r.coe_nonneg).app ((inverseImage n k).obj F) :=
   transportImageAug n k (inverseImage n k) (singleImage n k)
@@ -468,7 +476,7 @@ theorem bandSourceShiftIso_aug (r : ℝ≥0) (F : (orthantSpace n).Sheaf (Module
     (sourceTransition r F) (bandOnJ_aug n k r F)
 
 /-- The source transition at zero corresponds to the diagonal band unit. -/
-theorem bandSourceShiftIso_zero (F : (orthantSpace n).Sheaf (ModuleCat.{0} k)) :
+theorem bandSourceShiftIso_zero (F : TopologicalSheaf (ModuleCat.{0} k) (orthantSpace n)) :
     (bandSourceShiftIso n k 0).hom.app F ≫ (inverseImage n k).map (sourceTransition 0 F) =
       (T0Iso k (Fin n → ℝ)).hom.app ((inverseImage n k).obj F) :=
   (bandSourceShiftIso_aug n k 0 F).trans (NatTrans.congr_app (aug_zero k _) _)

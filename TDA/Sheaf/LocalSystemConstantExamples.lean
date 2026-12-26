@@ -40,7 +40,7 @@ example : ¬ _root_.IsPreconnected (puncturedLine : Set ℝ) := by
 example (x : ℝ) (hx : x ∈ puncturedLine) :
     ∃ N : Opens realLine, x ∈ N ∧ N ≤ puncturedLine ∧
       ∃ M : ModuleCat.{0} ℚ,
-        Nonempty ((TopCat.Sheaf.pullback (ModuleCat.{0} ℚ) N.inclusion').obj (leftClosed ℚ) ≅
+        Nonempty ((TopologicalSheaf.pullback (ModuleCat.{0} ℚ) N.inclusion').obj (leftClosed ℚ) ≅
           (constantSheaf (Opens.grothendieckTopology ((Opens.toTopCat realLine).obj N))
             (ModuleCat.{0} ℚ)).obj M) := by
   have h := (isConstructible_intervalSheaf ℚ segLeft).1
@@ -49,19 +49,19 @@ example (x : ℝ) (hx : x ∈ puncturedLine) :
 
 example :
     ¬ ∃ M : ModuleCat.{0} ℚ,
-      Nonempty ((TopCat.Sheaf.pullback (ModuleCat.{0} ℚ) puncturedLine.inclusion').obj
+      Nonempty ((TopologicalSheaf.pullback (ModuleCat.{0} ℚ) puncturedLine.inclusion').obj
         (leftClosed ℚ) ≅ (constantSheaf
           (Opens.grothendieckTopology ((Opens.toTopCat realLine).obj puncturedLine))
           (ModuleCat.{0} ℚ)).obj M) := by
   rintro ⟨M, ⟨e⟩⟩
   let X := (Opens.toTopCat realLine).obj puncturedLine
-  let N : pt.Sheaf (ModuleCat.{0} ℚ) :=
+  let N : TopologicalSheaf (ModuleCat.{0} ℚ) pt :=
     (constantSheaf (Opens.grothendieckTopology pt) (ModuleCat.{0} ℚ)).obj M
   let e' := e ≪≫ ((pullbackConstantSheafIso ℚ (toPt X)).app M).symm
   let stalkIso (x : X) : (leftClosed ℚ).presheaf.stalk x.val ≅ N.presheaf.stalk PUnit.unit :=
     stalkPullbackSheafIso ℚ puncturedLine.inclusion' (leftClosed ℚ) x ≪≫
       (TopCat.Presheaf.stalkFunctor (ModuleCat.{0} ℚ) x).mapIso
-        ((TopCat.Sheaf.forget (ModuleCat.{0} ℚ) X).mapIso e') ≪≫
+        ((TopologicalSheaf.forget (ModuleCat.{0} ℚ) X).mapIso e') ≪≫
       (stalkPullbackSheafIso ℚ (toPt X) N x).symm
   let negativePoint : X := ⟨-1, by norm_num [puncturedLine]⟩
   let positivePoint : X := ⟨1, by norm_num [puncturedLine]⟩

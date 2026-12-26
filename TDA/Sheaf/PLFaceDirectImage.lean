@@ -26,27 +26,27 @@ attribute [local instance] Classical.propDecidable
 variable (k : Type) [Ring k]
 
 /-- Pulling back a constant sheaf gives the constant sheaf with the same value. -/
-def constShPullbackIso {X Y : TopCat.{0}} (f : X ⟶ Y) (N : pt.Sheaf (ModuleCat.{0} k)) :
-    (TopCat.Sheaf.pullback (ModuleCat.{0} k) f).obj (constSh k Y N) ≅ constSh k X N := by
+def constShPullbackIso {X Y : TopCat.{0}} (f : X ⟶ Y) (N : TopologicalSheaf (ModuleCat.{0} k) pt) :
+    (TopologicalSheaf.pullback (ModuleCat.{0} k) f).obj (constSh k Y N) ≅ constSh k X N := by
   have h : f ≫ toPt Y = toPt X := TopCat.ext fun _ => rfl
   exact (pullbackCompIso k f (toPt Y)).app N ≪≫
-    (eqToIso (congrArg (fun g : X ⟶ pt => TopCat.Sheaf.pullback (ModuleCat.{0} k) g) h)).app N
+    (eqToIso (congrArg (fun g : X ⟶ pt => TopologicalSheaf.pullback (ModuleCat.{0} k) g) h)).app N
 
 /-- Pullback of a degree-zero constant sheaf identifies with the degree-zero constant
 sheaf on the source. -/
 def constantCoefficientsPullbackIso {X Y : TopCat.{0}} (f : X ⟶ Y)
-    [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
-    [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} k))] :
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y)] :
     (pullbackPlus k f).obj (constantCoefficients k Y) ≅ constantCoefficients k X :=
-  rightDerivedFunctorPlusSingleIso (TopCat.Sheaf.pullback (ModuleCat k) f) 0 _ ≪≫
+  rightDerivedFunctorPlusSingleIso (TopologicalSheaf.pullback (ModuleCat k) f) 0 _ ≪≫
     (Plus.singleFunctor _ 0).mapIso (constShPullbackIso k f (pointCoefficients k))
 
 /-- A map with invertible derived unit carries constant coefficients to constant coefficients
 before the remaining direct image. -/
 def directImageConstantCompIso {X Y Z : TopCat.{0}}
-    [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
-    [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} k))]
-    [HasDerivedCategory (Z.Sheaf (ModuleCat.{0} k))]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y)]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Z)]
     (f : X ⟶ Y) (g : Y ⟶ Z) [IsIso (derivedUnit k f)] :
     (pushforwardPlus k (f ≫ g)).obj (constantCoefficients k X) ≅
       (pushforwardPlus k g).obj (constantCoefficients k Y) :=
@@ -55,22 +55,22 @@ def directImageConstantCompIso {X Y Z : TopCat.{0}}
       ((pushforwardPlus k f).mapIso (constantCoefficientsPullbackIso k f).symm ≪≫
         (asIso ((derivedUnit k f).app (constantCoefficients k Y))).symm)
 
-variable [HasDerivedCategory.{1} (realLine.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory.{1} (pt.Sheaf (ModuleCat.{0} k))]
-  [∀ a b : ℝ, HasDerivedCategory.{1} ((TopCat.of (Icc a b)).Sheaf (ModuleCat.{0} k))]
+variable [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) realLine)]
+  [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) pt)]
+  [∀ a b : ℝ, HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Icc a b)))]
 
 private def directImageConstantIsoOfFactor {X Y : TopCat.{0}}
-    [HasDerivedCategory.{1} (X.Sheaf (ModuleCat.{0} k))]
-    [HasDerivedCategory.{1} (Y.Sheaf (ModuleCat.{0} k))]
+    [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) X)]
+    [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) Y)]
     (f : X ⟶ Y) (i : Y ⟶ realLine) (hi : IsClosedEmbedding i)
     [IsIso (derivedUnit k f)] :
     (pushforwardPlus k (f ≫ i)).obj (constantCoefficients k X) ≅
       (Plus.singleFunctor _ 0).obj
-        ((TopCat.Sheaf.pushforward (ModuleCat k) i).obj (constSh k Y (pointCoefficients k))) := by
-  let : PreservesFiniteColimits (TopCat.Sheaf.pushforward (ModuleCat k) i) :=
+        ((TopologicalSheaf.pushforward (ModuleCat k) i).obj (constSh k Y (pointCoefficients k))) := by
+  let : PreservesFiniteColimits (TopologicalSheaf.pushforward (ModuleCat k) i) :=
     preservesFiniteColimits_pushforward_of_isClosedEmbedding k hi
   exact directImageConstantCompIso k f i ≪≫
-    rightDerivedFunctorPlusSingleIso (TopCat.Sheaf.pushforward (ModuleCat k) i) 0 _
+    rightDerivedFunctorPlusSingleIso (TopologicalSheaf.pushforward (ModuleCat k) i) 0 _
 
 /-- The closed face in a realization consists of the points supported on the given vertex set. -/
 def closedFace {V : Type} (K : PreAbstractSimplicialComplex V) (A : Finset V) :
@@ -183,12 +183,12 @@ theorem range_closedFaceHeight {V : Type} [Fintype V]
 height interval, pushed forward along the interval inclusion and placed in degree zero. -/
 def directImageConstantClosedFaceIso {V : Type} [Fintype V]
     {K : PreAbstractSimplicialComplex V} {A : Finset V} (hA : A ∈ K) (h : V → ℝ)
-    [HasDerivedCategory.{1} ((TopCat.of (closedFace K A)).Sheaf (ModuleCat.{0} k))] :
+    [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (closedFace K A)))] :
     let H := range (closedFaceHeight K A h)
     let I : Set ℝ := Icc (sInf H) (sSup H)
     (pushforwardPlus k (closedFaceHeight K A h)).obj (constantCoefficients k _) ≅
       (Plus.singleFunctor _ 0).obj
-        ((TopCat.Sheaf.pushforward (ModuleCat k) (subspaceInclusion (X := realLine) I)).obj
+        ((TopologicalSheaf.pushforward (ModuleCat k) (subspaceInclusion (X := realLine) I)).obj
           (constSh k (TopCat.of I) (pointCoefficients k))) := by
   dsimp only
   let X := TopCat.of (closedFace K A)
@@ -206,8 +206,8 @@ def directImageConstantClosedFaceIso {V : Type} [Fintype V]
     exact ⟨IsInducing.of_comp (hl.comp hw.continuous) continuous_snd hw.isInducing,
       fun a b hab => hw.injective (congrArg Prod.snd hab)⟩
   let e : X ≅ TopCat.of G := TopCat.isoOfHomeo he.toHomeomorph
-  let : HasDerivedCategory.{1} ((TopCat.of G).Sheaf (ModuleCat.{0} k)) := .standard _
-  let : HasDerivedCategory.{1} ((TopCat.of (Prod.fst '' G)).Sheaf (ModuleCat.{0} k)) :=
+  let : HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of G)) := .standard _
+  let : HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Prod.fst '' G))) :=
     .standard _
   have hg : IsCompact G := hG.symm ▸
     (isCompact_weightFace A).image l.continuous_of_finiteDimensional
@@ -236,7 +236,7 @@ def directImageConstantClosedFaceIso {V : Type} [Fintype V]
 at that height in degree zero. -/
 def directImageConstantClosedFaceSkyscraperIso {V : Type} [Fintype V]
     {K : PreAbstractSimplicialComplex V} {A : Finset V} (hA : A ∈ K) (h : V → ℝ)
-    [HasDerivedCategory.{1} ((TopCat.of (closedFace K A)).Sheaf (ModuleCat.{0} k))]
+    [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (closedFace K A)))]
     {a : ℝ} (ha : range (closedFaceHeight K A h) = {a}) :
     (pushforwardPlus k (closedFaceHeight K A h)).obj (constantCoefficients k _) ≅
       (Plus.singleFunctor _ 0).obj (_root_.skyscraperSheaf a (ModuleCat.of k k)) := by
@@ -251,21 +251,21 @@ def directImageConstantClosedFaceSkyscraperIso {V : Type} [Fintype V]
   let q := ptOf (X := realLine) a
   have hi : i = j.hom ≫ q := TopCat.ext fun x =>
     mem_singleton_iff.mp (hI ▸ x.property)
-  let : PreservesFiniteColimits (TopCat.Sheaf.pushforward (ModuleCat k) i) :=
+  let : PreservesFiniteColimits (TopologicalSheaf.pushforward (ModuleCat k) i) :=
     preservesFiniteColimits_pushforward_of_isClosedEmbedding k
       (show IsClosedEmbedding i from isClosed_Icc.isClosedEmbedding_subtypeVal)
   have hq : IsClosedEmbedding q :=
     IsClosedEmbedding.of_continuous_injective_isClosedMap q.hom.continuous
       (fun _ _ _ => Subsingleton.elim _ _) q.hom.continuous.isClosedMap
-  let : PreservesFiniteColimits (TopCat.Sheaf.pushforward (ModuleCat k) q) :=
+  let : PreservesFiniteColimits (TopologicalSheaf.pushforward (ModuleCat k) q) :=
     preservesFiniteColimits_pushforward_of_isClosedEmbedding k hq
   exact directImageConstantClosedFaceIso k hA h ≪≫
-    (rightDerivedFunctorPlusSingleIso (TopCat.Sheaf.pushforward (ModuleCat k) i) 0 _).symm ≪≫
+    (rightDerivedFunctorPlusSingleIso (TopologicalSheaf.pushforward (ModuleCat k) i) 0 _).symm ≪≫
     (congrIsoOfEq (pushforwardPlus k) hi).app (constantCoefficients k _) ≪≫
     directImageConstantCompIso k j.hom q ≪≫
-    rightDerivedFunctorPlusSingleIso (TopCat.Sheaf.pushforward (ModuleCat k) q) 0 _ ≪≫
+    rightDerivedFunctorPlusSingleIso (TopologicalSheaf.pushforward (ModuleCat k) q) 0 _ ≪≫
     (Plus.singleFunctor _ 0).mapIso
-      ((TopCat.Sheaf.pushforward (ModuleCat k) q).mapIso
+      ((TopologicalSheaf.pushforward (ModuleCat k) q).mapIso
         (constSh_pt_iso (pointCoefficients k)) ≪≫
         pushforward_ptOf_pointCoefficients_iso k a)
 

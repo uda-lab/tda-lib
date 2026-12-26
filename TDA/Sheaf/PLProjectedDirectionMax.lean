@@ -26,18 +26,18 @@ theorem axisMap_nonexpanding (u : UnitDir) (x y : Plane) :
     PLProjection.abs_inner_sub_le_of_norm_eq_one u.val u.property x y
 
 variable (k : Type) [Field k] [HasDerivedCategory.{1} (ModuleCat.{0} k)]
-  [HasDerivedCategory.{1} (realLine.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory.{1} ((NormedBand.space Plane).Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory.{1} (pt.Sheaf (ModuleCat.{0} k))]
-  [∀ a b : ℝ, HasDerivedCategory.{1} ((TopCat.of (Set.Icc a b)).Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) realLine)]
+  [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (NormedBand.space Plane))]
+  [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) pt)]
+  [∀ a b : ℝ, HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc a b)))]
   {V : Type} [Fintype V] (K : PreAbstractSimplicialComplex V)
-  [HasDerivedCategory.{1} ((TopCat.of (Realization K)).Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Realization K)))]
   (p : V → Plane)
   {W : Type} [Fintype W] (L : PreAbstractSimplicialComplex W)
-  [HasDerivedCategory.{1} ((TopCat.of (Realization L)).Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Realization L)))]
   (q : W → Plane)
-  [∀ A : Set (ℝ × ℝ), HasDerivedCategory.{1} ((TopCat.of A).Sheaf (ModuleCat.{0} k))]
-  [∀ A : Set (ℝ × ℝ × ℝ), HasDerivedCategory.{1} ((TopCat.of A).Sheaf (ModuleCat.{0} k))]
+  [∀ A : Set (ℝ × ℝ), HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of A))]
+  [∀ A : Set (ℝ × ℝ × ℝ), HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of A))]
 
 /-- Maximum graded-barcode matching distance of the projected derived images over
 a nonempty finite set of Euclidean unit directions. -/
@@ -50,12 +50,12 @@ theorem directionMax_mono {U T : Finset UnitDir}
     directionMax k K p L q U hU ≤ directionMax k K p L q T hT :=
   Finset.sup'_mono _ h hU
 
-variable [HasDerivedCategory.{1} ((TopCat.of (Plane × Plane)).Sheaf (ModuleCat.{0} k))]
-  [∀ r : ℝ, HasDerivedCategory.{1} ((NormedBand.additionCylinder Plane r).Sheaf (ModuleCat.{0} k))]
+variable [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Plane × Plane)))]
+  [∀ r : ℝ, HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (NormedBand.additionCylinder Plane r))]
   [∀ a b : ℝ, HasDerivedCategory.{1}
-    ((NormedBand.AdditionChain.Space Plane a b).Sheaf (ModuleCat.{0} k))]
-  [∀ r : ℝ, HasDerivedCategory.{1} ((NormedBand.D Plane r).Sheaf (ModuleCat.{0} k))]
-  [∀ a b : ℝ, HasDerivedCategory.{1} ((NormedBand.Z Plane a b).Sheaf (ModuleCat.{0} k))]
+    (TopologicalSheaf (ModuleCat.{0} k) (NormedBand.AdditionChain.Space Plane a b))]
+  [∀ r : ℝ, HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (NormedBand.D Plane r))]
+  [∀ a b : ℝ, HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (NormedBand.Z Plane a b))]
 
 /-- The maximum projected matching distance is a lower bound for the extended
 convolution distance of the two planar PL derived images. -/

@@ -78,11 +78,11 @@ private theorem scale_score_le_iff {a : ℝ} (ha : 0 < a) (xs ys : List Bar)
 
 attribute [local irreducible] score best
 
-variable [HasDerivedCategory (realLine.Sheaf (ModuleCat (ZMod 2)))]
-  [∀ r : ℝ, HasDerivedCategory ((D r).Sheaf (ModuleCat (ZMod 2)))]
-  [∀ r s : ℝ, HasDerivedCategory ((Z r s).Sheaf (ModuleCat (ZMod 2)))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat (ZMod 2)))]
-  [∀ l r : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc l r)).Sheaf (ModuleCat (ZMod 2)))]
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat (ZMod 2)) realLine)]
+  [∀ r : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat (ZMod 2)) (D r))]
+  [∀ r s : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat (ZMod 2)) (Z r s))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat (ZMod 2)) pt)]
+  [∀ l r : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat (ZMod 2)) (TopCat.of (Set.Icc l r)))]
 
 private theorem scale_score_eq_cost {m n : ℕ} {p : Fin m → ℝ} {q : Fin n → ℝ}
     (hp : StrictMono p) (hq : StrictMono q) {I J : Type}

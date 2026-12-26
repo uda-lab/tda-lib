@@ -25,7 +25,7 @@ namespace TDA.Sheaf
 variable (k : Type) [Ring k]
 
 set_option quotPrecheck false in
-local notation "Sh[" X "]" => TopCat.Sheaf (ModuleCat.{0} k) X
+local notation "Sh[" X "]" => TopologicalSheaf (ModuleCat.{0} k) X
 
 /-- A global section over a point has proper support exactly when its germs vanish off a
 compact subset of the source. -/
@@ -72,7 +72,7 @@ private theorem germ_zero_of_restrict {X : TopCat.{0}} {F : Sh[X]}
 
 private theorem isZero_onPoint_of_top {F : Sh[pt]} (h : ∀ s : F.presheaf.obj (op ⊤), s = 0) :
     IsZero F := by
-  rw [TopCat.Sheaf.isZero_iff_stalkFunctor_obj_isZero]
+  refine (TopCat.Sheaf.isZero_iff_stalkFunctor_obj_isZero F.toMathlib).2 ?_
   intro x
   have hs (t : F.presheaf.stalk x) : t = 0 := by
     obtain ⟨s, rfl⟩ := (germ_top_bijective F x).surjective t
@@ -127,16 +127,23 @@ private theorem hasConnectedTails_of_range_Ici {X : TopCat.{0}} (v : X → ℝ)
   intro x hx hxK
   exact (not_lt_of_ge ((hb (mem_image_of_mem v hxK)).trans (le_max_left b 0))) hx
 
+private theorem naturality_apply {X : TopCat.{0}} {F G : Sh[X]}
+    (φ : F ⟶ G) {U V : Opens X} (h : V ≤ U) (x : F.presheaf.obj (op U)) :
+    φ.hom.app (op V) (F.presheaf.map (homOfLE h).op x) =
+      G.presheaf.map (homOfLE h).op (φ.hom.app (op U) x) :=
+  sheafHom_naturality_apply (TopologicalSheaf.homToMathlib φ) h x
+
 private theorem surjective_shriek_of_connectedTails {S : Set ℝ} (hS : S.OrdConnected)
     (tail : HasConnectedTails (TopCat.of S)) (N : Sh[pt])
-    {I Q : Sh[TopCat.of S]} (ι : constSh k (TopCat.of S) N ⟶ I) (q : I ⟶ Q)
+    {I Q : Sh[TopCat.of S]} (ι : TopologicalSheaf.ofMathlib (constSh k (TopCat.of S) N) ⟶ I)
+    (q : I ⟶ Q)
     (w : ι ≫ q = 0) (h : (ShortComplex.mk ι q w).ShortExact) :
     Function.Surjective (((pushforwardWithProperSupport k (toPt (TopCat.of S))).map q).hom.app
       (op ⊤)) := by
   let X := TopCat.of S
-  let C := constSh k X N
-  have : Mono ι := h.mono_f
-  have : Epi q := h.epi_g
+  let C : Sh[X] := TopologicalSheaf.ofMathlib (constSh k X N)
+  have hιmono : Mono (ShortComplex.mk ι q w).f := h.mono_f
+  have hqepi : Epi q := h.epi_g
   intro s
   change properSupportSections k (toPt X) Q ⊤ at s
   obtain ⟨K, hK, hz⟩ := (mem_properSupportSections_toPt_iff k Q s.val).mp s.property
@@ -144,15 +151,20 @@ private theorem surjective_shriek_of_connectedTails {S : Set ℝ} (hS : S.OrdCon
   have hzero : Q.presheaf.map (homOfLE (show U ≤ ⊤ from le_top)).op s.val = 0 :=
     restrict_eq_zero_of_germs k (fun x hx => hz x (hUK x hx))
   let d : Q ⟶ Q := 0
-  let sc := ShortComplex.mk q d (by simp [d])
-  have he : sc.Exact := (sc.exact_iff_epi rfl).2 inferInstanceAs (Epi q)
-  obtain ⟨t, ht⟩ := sections_exact_ordConnected k hS 0 ι q d w (by simp [d]) h.exact he
-    (fun V _ => germSurjective_constSh X N V) s.val (by rfl)
+  have wd : q ≫ d = 0 := comp_zero
+  let sc := ShortComplex.mk q d wd
+  have he : sc.Exact := (sc.exact_iff_epi rfl).2 hqepi
+  let ι' := TopologicalSheaf.homToMathlib ι
+  let q' := TopologicalSheaf.homToMathlib q
+  let d' := TopologicalSheaf.homToMathlib d
+  obtain ⟨t₀, ht'⟩ := sections_exact_ordConnected k hS 0 ι' q' d' w wd h.exact he
+    (fun V _ => germSurjective_constSh X N V) s.val rfl
+  let t : I.presheaf.obj (op ⊤) := t₀
+  have ht : q.hom.app (op ⊤) t = s.val := ht'
   -- On the tail, the lift comes from the kernel, whose constant value extends globally.
   let res (A : Sh[X]) := A.presheaf.map (homOfLE (show U ≤ ⊤ from le_top)).op
   have hu : q.hom.app (op U) (res I t) = 0 := by
-    rw [sheafHom_naturality_apply q, ht]
-    exact hzero
+    exact ((naturality_apply k q le_top t).trans (congrArg (res Q) ht)).trans hzero
   obtain ⟨c, hι⟩ := sections_exact_of_left_exact h.exact (res I t) hu
   have hiso : IsIso (res C) := isIso_restrict_constSh k N le_top hU hc
     (by let _ := Subtype.preconnectedSpace hS.isPreconnected; exact isPreconnected_univ)
@@ -160,7 +172,7 @@ private theorem surjective_shriek_of_connectedTails {S : Set ℝ} (hS : S.OrdCon
   let t' := t - ι.hom.app (op ⊤) a
   have hres : res I t' = 0 := by
     change (res I) (t - ι.hom.app (op ⊤) a) = 0
-    rw [map_sub, ← sheafHom_naturality_apply ι, ha, hι, sub_self]
+    rw [map_sub, ← naturality_apply k ι le_top a, ha, hι, sub_self]
   have ht' : t' ∈ properSupportSections k (toPt X) I ⊤ :=
     (mem_properSupportSections_toPt_iff k I t').mpr
       ⟨(U : Set X)ᶜ, hcomp, fun x hx => germ_zero_of_restrict k hres x (not_not.mp hx)⟩
@@ -209,11 +221,11 @@ private theorem isZero_H1_of_epi {C D : Type*} [Category C] [Category D] [Abelia
 
 private theorem isZero_H1_shriek_of_connectedTails {S : Set ℝ} (hS : S.OrdConnected)
     (tail : HasConnectedTails (TopCat.of S)) (N : Sh[pt])
-    [HasDerivedCategory ((TopCat.of S).Sheaf (ModuleCat.{0} k))]
-    [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))] :
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of S))]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)] :
     IsZero ((Plus.homologyFunctor _ 1).obj ((pushforwardWithProperSupportPlus k
       (toPt (TopCat.of S))).obj ((Plus.singleFunctor _ 0).obj (constSh k (TopCat.of S) N)))) := by
-  let F := constSh k (TopCat.of S) N
+  let F := TopologicalSheaf.ofMathlib (constSh k (TopCat.of S) N)
   let ι := Injective.ι F
   let sc := ShortComplex.cokernelSequence ι
   have hsc : sc.ShortExact := ShortComplex.ShortExact.mk' (ShortComplex.cokernelSequence_exact ι)
@@ -240,11 +252,11 @@ private theorem leftRayTails : HasConnectedTails (TopCat.of (Iic (0 : ℝ))) := 
     exact ⟨⟨-t, show -t ≤ (0 : ℝ) from neg_nonpos.mpr (show 0 ≤ t from ht)⟩, neg_neg t⟩
 
 private def ordinaryH0Iso {X : TopCat.{0}} [ConnectedSpace X]
-    [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
-    [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
     (N : Sh[pt]) : (Plus.homologyFunctor _ 0).obj
       ((pushforwardPlus k (toPt X)).obj ((Plus.singleFunctor _ 0).obj (constSh k X N))) ≅ N := by
-  let η := (TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat k) (toPt X)).unit.app N
+  let η := (TopologicalSheaf.pullbackPushforwardAdjunction (ModuleCat k) (toPt X)).unit.app N
   have hu := isIso_constSh_unitRes k N (V := (⊤ : Opens X)) univ_nonempty isPreconnected_univ
   have ha : IsIso (η.hom.app (op ⊤)) := by
     have eq : pullbackUnitRes k (toPt X) N (B := ⊤) (W := ⊤) le_top = η.hom.app (op ⊤) := by
@@ -252,12 +264,13 @@ private def ordinaryH0Iso {X : TopCat.{0}} [ConnectedSpace X]
       exact (congrArg (η.hom.app (op ⊤) ≫ ·) ((constSh k X N).presheaf.map_id (op ⊤))).trans
         (Category.comp_id _)
     exact eq ▸ hu
-  have := isIso_of_bijective_app_top η ((ConcreteCategory.isIso_iff_bijective _).mp ha)
-  exact (homologyZeroRightDerivedSingleIso (TopCat.Sheaf.pushforward (ModuleCat k)
-    (toPt X))).app (constSh k X N) ≪≫ (asIso η).symm
+  have hη : IsIso η := isIso_of_bijective_app_top (TopologicalSheaf.homToMathlib η)
+    ((ConcreteCategory.isIso_iff_bijective _).mp ha)
+  exact (homologyZeroRightDerivedSingleIso (TopologicalSheaf.pushforward (ModuleCat k)
+    (toPt X))).app (constSh k X N) ≪≫ (@asIso _ _ _ _ η hη).symm
 
-variable [HasDerivedCategory.{1} (realLine.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory.{1} (pt.Sheaf (ModuleCat.{0} k))]
+variable [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) realLine)]
+  [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) pt)]
 
 /-- Ordinary degree-zero cohomology of the constant sheaf on the real line. -/
 def ordinaryH0RealLineIso (N : Sh[pt]) :
@@ -278,13 +291,13 @@ theorem isZero_compactSupportH0RealLine (N : Sh[pt]) :
     fun x hx hxK => (not_lt_of_ge (hb hxK)) hx⟩
 
 private def closedPieceImageIso {S : Set ℝ} (hc : IsClosed S)
-    [HasDerivedCategory.{1} ((TopCat.of S).Sheaf (ModuleCat.{0} k))] (N : Sh[pt]) :
+    [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of S))] (N : Sh[pt]) :
     (pushforwardWithProperSupportPlus k (toPt realLine)).obj
         ((Plus.singleFunctor _ 0).obj (closedPieceConstant k S N)) ≅
       (pushforwardWithProperSupportPlus k (toPt (TopCat.of S))).obj
         ((Plus.singleFunctor _ 0).obj (constSh k (TopCat.of S) N)) := by
   let i := subspaceInclusion (X := realLine) S
-  let R := TopCat.Sheaf.pushforward (ModuleCat k) i
+  let R := TopologicalSheaf.pushforward (ModuleCat k) i
   let c := constSh k (TopCat.of S) N
   have : PreservesFiniteColimits R :=
     preservesFiniteColimits_pushforward_of_isClosedEmbedding k hc.isClosedEmbedding_subtypeVal
@@ -299,8 +312,7 @@ private def closedPieceImageIso {S : Set ℝ} (hc : IsClosed S)
       ((Plus.singleFunctor _ 0).obj c)) w
 
 private theorem isZero_ray_piece {S : Set ℝ} (hc : IsClosed S) (hS : S.OrdConnected)
-    (tail : HasConnectedTails (TopCat.of S)) [HasDerivedCategory.{1} ((TopCat.of S).Sheaf
-      (ModuleCat.{0} k))] (N : Sh[pt]) (n : ℤ) (hn : n = 0 ∨ n = 1) :
+    (tail : HasConnectedTails (TopCat.of S)) [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of S))] (N : Sh[pt]) (n : ℤ) (hn : n = 0 ∨ n = 1) :
     IsZero ((Plus.singleFunctor _ 0 ⋙ pushforwardWithProperSupportPlus k (toPt realLine) ⋙
       Plus.homologyFunctor _ n).obj (closedPieceConstant k S N)) := by
   refine IsZero.of_iso ?_ ((Plus.homologyFunctor _ n).mapIso (closedPieceImageIso k hc N))
@@ -321,10 +333,11 @@ private def intersectionH0Iso (N : Sh[pt]) :
   have he : S = {0} := Icc_self (0 : ℝ)
   haveI : CompactSpace S := isCompact_iff_compactSpace.mp (he ▸ isCompact_singleton)
   haveI : ConnectedSpace S := isConnected_iff_connectedSpace.mp (he ▸ isConnected_singleton)
-  letI : HasDerivedCategory.{1} ((TopCat.of S).Sheaf (ModuleCat.{0} k)) := .standard _
+  letI : HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of S)) := .standard _
   let e := closedPieceImageIso k (S := S) (isClosed_Ici.inter isClosed_Iic) N
   let p := toPt (TopCat.of S)
-  let J := (Plus.singleFunctor _ 0).obj (constSh k (TopCat.of S) N)
+  let J := (Plus.singleFunctor Sh[TopCat.of S] 0).obj
+    (TopologicalSheaf.ofMathlib (constSh k (TopCat.of S) N))
   let proper := pushforwardWithProperSupportPlusIsoPushforward k p p.hom.continuous.isProperMap
   exact (Plus.homologyFunctor _ 0).mapIso (e ≪≫ proper.app J) ≪≫
       ordinaryH0Iso k N
@@ -336,8 +349,8 @@ def compactSupportH1RealLineIso (N : Sh[pt]) :
       ((Plus.singleFunctor _ 0).obj (constSh k realLine N))) ≅ N := by
   let A := Ici (0 : ℝ)
   let B := Iic (0 : ℝ)
-  letI : HasDerivedCategory.{1} ((TopCat.of A).Sheaf (ModuleCat.{0} k)) := .standard _
-  letI : HasDerivedCategory.{1} ((TopCat.of B).Sheaf (ModuleCat.{0} k)) := .standard _
+  letI : HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of A)) := .standard _
+  letI : HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of B)) := .standard _
   have cover : A ∪ B = univ := eq_univ_iff_forall.mpr fun x => le_total 0 x
   let c := closedCoverConstantSequence k (X := realLine) A B N
   have hc : c.ShortExact := closedCoverConstantSequence_shortExact k (X := realLine)
@@ -345,7 +358,7 @@ def compactSupportH1RealLineIso (N : Sh[pt]) :
   let R := pushforwardWithProperSupportPlus k (toPt realLine)
   let T := R.mapTriangle.obj (singleTrianglePlus hc)
   have hT := R.map_distinguished _ (singleTrianglePlus_distinguished hc)
-  let H := Plus.homologyFunctor (pt.Sheaf (ModuleCat k)) 0
+  let H := Plus.homologyFunctor (TopologicalSheaf (ModuleCat k) pt) 0
   have hz (n : ℤ) (hn : n = 0 ∨ n = 1) : IsZero ((Plus.homologyFunctor _ n).obj T.obj₂) := by
     let J := Plus.singleFunctor _ 0 ⋙ R ⋙ Plus.homologyFunctor _ n
     have : PreservesFiniteProducts J := Functor.preservesFiniteProductsOfAdditive J

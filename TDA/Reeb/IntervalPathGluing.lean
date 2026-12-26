@@ -107,7 +107,7 @@ public theorem exists_continuousMap_of_paths
     exact aux m hm hab cut hcut hfirst hlast p γ
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
       intro hn a b hab cut hcut hfirst hlast p γ
       cases n with
       | zero => omega

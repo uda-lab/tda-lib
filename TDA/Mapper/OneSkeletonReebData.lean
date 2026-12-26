@@ -69,7 +69,7 @@ theorem support_eq_singleton_of_vertexCell (k : Fin (n + 1))
       exact (mem_interMember_iff _).1 (c.1.carrier_subset hx) ⟨k, b⟩ hb
     rcases hxb with ⟨hxU, hxb⟩
     refine hxb.symm.trans ?_
-    exact (congrArg (zerothHomotopySetCongr (by rw [Finset.set_biInter_singleton]; rfl))
+    exact (congrArg (zerothHomotopySetCongr (by rw [Finset.set_biInter_singleton]))
       (cellsOverLabelsEquiv_apply_of_mem (plHeight G h)
         (uniformMapperCover a r g n) {k} (Finset.singleton_nonempty k) c hx)).symm
   rw [hsupport, hclass]

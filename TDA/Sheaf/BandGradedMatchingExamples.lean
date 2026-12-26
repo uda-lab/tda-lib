@@ -104,7 +104,7 @@ example : ¬ Nonempty (Witness ℚ (show (0 : ℝ) ≤ 1 / 2 by norm_num) openOb
   rw [pair_distance] at h
   norm_num at h
 
-example {I : Type} (F : I → DerivedCategory.Plus (realLine.Sheaf (ModuleCat ℚ)))
+example {I : Type} (F : I → DerivedCategory.Plus (TopologicalSheaf (ModuleCat ℚ) realLine))
     (M : GradedMatching I Unit) (h : M.cost F (fun _ => pointObj) < ⊤) :
     ∃ i, M.finite i = some () := by
   apply M.exists_source_of_cost_lt_top () _ h
@@ -197,11 +197,11 @@ example : halfOpenLeft.totalPairCost halfOpenRight 0 0 ≤ 1 ∧
 section Projection
 
 variable {k : Type} [Field k]
-  [HasDerivedCategory (realLine.Sheaf (ModuleCat k))]
-  [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat k))]
-  [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat k) realLine)]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (D a))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (Z a b))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of (Set.Icc u v)))]
 
 private def closedInterval : FiniteInterval 5 := ⟨1, 4, by decide, by decide⟩
 
@@ -243,7 +243,7 @@ private theorem mixedBlock_eq :
   decide
 
 local notation "H₀" =>
-  Plus.homologyFunctor (realLine.Sheaf (ModuleCat k)) (GradedInterval.degree (mixedGraded 0))
+  Plus.homologyFunctor (TopologicalSheaf (ModuleCat k) realLine) (GradedInterval.degree (mixedGraded 0))
 
 /-- With identical interval supports on distinct outer labels, the projected
 equation has zero off the occurrence diagonal. The mixed family admits a witness

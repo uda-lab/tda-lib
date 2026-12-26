@@ -73,11 +73,11 @@ private theorem supports_degree (ha : 0 < a) (d : ℕ) (hd : d < (facets X).leng
     degreeBars, ← Multiset.map_coe, Multiset.map_map]
   exact Multiset.map_congr rfl fun J _ => decorate_ok _ (strictCuts X v) J ha
 
-variable [HasDerivedCategory.{1} ((TopCat.of (Realization (K X))).Sheaf (ModuleCat.{0} F))]
-  [HasDerivedCategory.{1} (realLine.Sheaf (ModuleCat.{0} F))]
+variable [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} F) (TopCat.of (Realization (K X))))]
+  [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} F) realLine)]
   [HasDerivedCategory.{1} (ModuleCat.{0} F)]
-  [HasDerivedCategory.{1} (pt.Sheaf (ModuleCat.{0} F))]
-  [∀ l r : ℝ, HasDerivedCategory.{1} ((TopCat.of (Set.Icc l r)).Sheaf (ModuleCat.{0} F))]
+  [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} F) pt)]
+  [∀ l r : ℝ, HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} F) (TopCat.of (Set.Icc l r)))]
 
 /-- In every integer degree the scaled output supports, with multiplicity, are the graded
 barcode sets of the bounded direct image of the scaled height. -/

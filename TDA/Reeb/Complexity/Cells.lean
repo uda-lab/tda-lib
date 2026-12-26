@@ -24,7 +24,10 @@ private def heightAt (t : Grid m) : Fin (m + 3) → Option ℚ :=
 
 private def lowerPosition (g : Grid n) : Option ℚ → Fin (n + 3)
   | none => 0
-  | some a => (Finset.univ.filter fun i => g.q i ≤ a).sup fun i => i.castSucc.succ
+  | some a =>
+    letI : SemilatticeSup (Fin (n + 3)) := Fin.instLattice.toSemilatticeSup
+    letI : OrderBot (Fin (n + 3)) := Fin.instBoundedOrder.toOrderBot
+    (Finset.univ.filter fun i => g.q i ≤ a).sup fun i => i.castSucc.succ
 
 private def upperPosition (g : Grid n) : Option ℚ → Fin (n + 3)
   | none => Fin.last (n + 2)

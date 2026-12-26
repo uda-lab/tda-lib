@@ -24,8 +24,8 @@ variable (k : Type) [Field k] {I : Type} [LinearOrder I] (J : Finset I)
   (N : Opens realLine → PreAbstractSimplicialComplex I)
   (memN : ∀ (S : Finset I) (U : Opens realLine), S ∈ N U ↔
     S.Nonempty ∧ S ⊆ J ∧ hit (faces K τ) (realizationHeight K h) S U)
-  [HasDerivedCategory.{1} ((TopCat.of (Realization K)).Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory.{1} (realLine.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Realization K)))]
+  [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) realLine)]
   [HasDerivedCategory.{1} (ModuleCat.{0} k)]
 
 local notation "F₀" => constSh k (TopCat.of (Realization K)) (pointCoefficients k)
@@ -33,7 +33,7 @@ set_option quotPrecheck false in
 local notation "P" => (pushforwardPlus k (realizationHeight K h)).obj (constantCoefficients k _)
 local notation "hc" => (fun (i : I) (_ : i ∈ J) => isClosed_closedFace K (τ i))
 
-omit [LinearOrder I] [HasDerivedCategory.{1} (realLine.Sheaf (ModuleCat.{0} k))] in
+omit [LinearOrder I] [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) realLine)] in
 include valid memN in
 private theorem face_coordinates (U : Opens realLine) (hU : (U : Set ℝ).OrdConnected) :
     coordinates k J (faces K τ) (realizationHeight K h) U (N U) := by

@@ -40,7 +40,7 @@ example (a : ℝ) : Witness ℚ (le_refl (0 : ℝ))
     ((pushforwardPlus ℚ (ptOf (X := realLine) a)).obj (constantCoefficients ℚ pt)) :=
   directImageWitness ℚ le_rfl (ptOf a) (ptOf a) (fun _ => by simp) (constantCoefficients ℚ pt)
 
-private def boundedPoint (a : ℝ) : Bounded (realLine.Sheaf (ModuleCat ℚ)) :=
+private def boundedPoint (a : ℝ) : Bounded (TopologicalSheaf (ModuleCat ℚ) realLine) :=
   ⟨(singleFunctor _ 0).obj (skyscraperSheaf ℚ a),
     ⟨⟨0, inferInstance⟩, ⟨0, inferInstance⟩⟩⟩
 

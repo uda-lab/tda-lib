@@ -314,7 +314,7 @@ theorem pinchI_quotient_branch_not_injective :
 
 theorem parallel_comparison_eq_projHomeomorph :
     ReebQuotient.intervalComponentComparison ((ofFiniteData parallelData).height S01) =
-      intervalComponentNatTrans (RGraph.projHomeomorph S01 parallelData : C(_, _))
+      intervalComponentNatTrans (RGraph.projHomeomorph S01 parallelData).toContinuousMap
         (RGraph.height_projHomeomorph S01 parallelData) :=
   intervalComponentComparison_ofFiniteData S01 parallelData
 

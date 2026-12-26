@@ -126,7 +126,7 @@ private theorem stalk_exact_of_basis (k : Type) [Ring k] (X : TopCat.{0})
   rw [ht, S.X₂.germ_res_apply]
 
 /-- On a basis of contractible opens, the augmented presheaf complex is exact on every stalk. -/
-theorem acyclic_augmentedStalk (h : Opens.IsBasis (fun U : Opens X => ContractibleSpace U))
+theorem acyclic_augmentedStalk (h : Opens.IsBasis {U | ContractibleSpace (U : Opens X)})
     (x : X) :
     (((TopCat.Presheaf.stalkFunctor _ x).mapHomologicalComplex (ComplexShape.up ℕ)).obj
       (augmentedPresheaf k X)).Acyclic :=
@@ -144,7 +144,7 @@ private def stalkSheafificationIso (k : Type) [Ring k] (X : TopCat.{0}) (x : X) 
         ((congrArg G.map (toSheafify_naturality _ f)).trans (G.map_comp _ _))
 
 /-- Degreewise sheafification gives an exact augmented complex of sheaves. -/
-theorem acyclic_augmentedSheaf (h : Opens.IsBasis (fun U : Opens X => ContractibleSpace U)) :
+theorem acyclic_augmentedSheaf (h : Opens.IsBasis {U | ContractibleSpace (U : Opens X)}) :
     (((presheafToSheaf (Opens.grothendieckTopology X) (ModuleCat.{0} k)).mapHomologicalComplex
       (ComplexShape.up ℕ)).obj (augmentedPresheaf k X)).Acyclic := by
   intro n
@@ -158,7 +158,7 @@ theorem acyclic_augmentedSheaf (h : Opens.IsBasis (fun U : Opens X => Contractib
 
 /-- The augmented singular cochain sheaves resolve the constant sheaf on a space with a
 basis of contractible opens. -/
-theorem quasiIso_augmentedMap (h : Opens.IsBasis (fun U : Opens X => ContractibleSpace U)) :
+theorem quasiIso_augmentedMap (h : Opens.IsBasis {U | ContractibleSpace (U : Opens X)}) :
     QuasiIso (augmentedMap k X) := by
   let A := ((presheafToSheaf (Opens.grothendieckTopology X) (ModuleCat.{0} k)).mapHomologicalComplex
     (ComplexShape.up ℕ)).obj (augmentedPresheaf k X)

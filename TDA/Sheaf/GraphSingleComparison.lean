@@ -22,15 +22,15 @@ attribute [local instance 2000] UnivLE.self
 variable (k : Type) [Ring k]
 set_option quotPrecheck false in
 local notation "Mod" => ModuleCat.{0} k
-local notation "Sh[" X "]" => TopCat.Sheaf Mod X
-local notation "P[" f "]" => TopCat.Sheaf.pullback Mod f
-local notation "R[" f "]" => TopCat.Sheaf.pushforward Mod f
+local notation "Sh[" X "]" => TopologicalSheaf Mod X
+local notation "P[" f "]" => TopologicalSheaf.pullback Mod f
+local notation "R[" f "]" => TopologicalSheaf.pushforward Mod f
 
 variable {X Y : TopCat.{0}}
 
 private theorem graphBaseChange (g : X ⟶ Y) (M : Sh[Y]) :
     (baseChangeSheaf k (show g ≫ 𝟙 Y = 𝟙 X ≫ g from rfl)).app M = 𝟙 ((P[g]).obj M) := by
-  let A := TopCat.Sheaf.pullbackPushforwardAdjunction Mod g
+  let A := TopologicalSheaf.pullbackPushforwardAdjunction Mod g
   let f : (P[g]).obj M ⟶ (P[g]).obj M :=
     (baseChangeSheaf k (show g ≫ 𝟙 Y = 𝟙 X ≫ g from rfl)).app M
   change f = 𝟙 _
@@ -181,9 +181,9 @@ end
 section
 
 variable {X Y Z : TopCat.{0}}
-  [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Z.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Z)]
 
 private theorem pull_single (f : X ⟶ Y) (g : Y ⟶ Z) (M : Sh[Z]) :
     pairedSingleComparison (P[g]) (P[f]) M ≫
@@ -341,7 +341,7 @@ private theorem pasteGraphComparisons {D : Type*} [Category* D] (J Y : D ⥤ D)
 
 section
 
-variable {X : TopCat.{0}} [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
+variable {X : TopCat.{0}} [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
 
 private theorem cancelMappedId {C D : Type*} [Category* C] [Category* D] (F : C ⥤ D)
     {U : C} {X : D} {m : U ⟶ U} (hm : m = 𝟙 U) {x y : F.obj U ⟶ X}
@@ -353,14 +353,14 @@ private theorem useChain {D : Type*} [Category* D] {A B C E : D}
     (p : A ⟶ B) (q : B ⟶ C) {v w : C ⟶ E} (hv : v = w) {t : A ⟶ E}
     (h : p ≫ q ≫ w = t) : p ≫ q ≫ v = t := by rw [hv, h]
 
-private theorem graphBaseChange_single (g : X ⟶ X) (N : X.Sheaf Mod) :
+private theorem graphBaseChange_single (g : X ⟶ X) (N : TopologicalSheaf Mod X) :
     pairedSingleComparison (R[𝟙 X]) (P[g]) N ≫
         (baseChange k (show g ≫ 𝟙 X = 𝟙 X ≫ g from rfl)).app ((Plus.singleFunctor _ 0).obj N) =
       pairedSingleComparison (P[g]) (R[𝟙 X]) N := by
   have e := baseChange_single k (𝟙 X) g g (𝟙 X) (show g ≫ 𝟙 X = 𝟙 X ≫ g from rfl) N
   exact cancelMappedId (Plus.singleFunctor _ 0) (graphBaseChange k g N) e
 
-private theorem graphPushforward_single (N : X.Sheaf Mod) :
+private theorem graphPushforward_single (N : TopologicalSheaf Mod X) :
     pairedSingleComparison (R[𝟙 X]) (R[𝟙 X]) N ≫
         (pushforwardPlusCompIso k (𝟙 X) (𝟙 X)).inv.app ((Plus.singleFunctor _ 0).obj N) =
       singleComparisonAt (R[𝟙 X]) N := by
@@ -370,13 +370,13 @@ private theorem graphPushforward_single (N : X.Sheaf Mod) :
 
 /-- On a sheaf in degree zero, the composition map for two graphs intertwines the paired
 comparisons with the ordinary inverse-image composition isomorphism. -/
-theorem corrCompToChain_graph_singleComparison (f g : X ⟶ X) (M : X.Sheaf Mod) :
+theorem corrCompToChain_graph_singleComparison (f g : X ⟶ X) (M : TopologicalSheaf Mod X) :
     pairedSingleComparison (P[g]) (R[𝟙 X]) ((P[f]).obj M) ≫
       (pullbackPlus k g ⋙ pushforwardPlus k (𝟙 X)).map (pairedSingleComparison (P[f]) (R[𝟙 X]) M) ≫
       (corrCompToChain k f (𝟙 X) g (𝟙 X) g (𝟙 X) rfl).app ((Plus.singleFunctor _ 0).obj M) =
     (Plus.singleFunctor _ 0).map ((pullbackCompIso k g f).hom.app M) ≫
       pairedSingleComparison (P[g ≫ f]) (R[𝟙 X]) M := by
-  let S := Plus.singleFunctor (X.Sheaf Mod) 0
+  let S := Plus.singleFunctor (TopologicalSheaf Mod X) 0
   let J := pushforwardPlus k (𝟙 X)
   let Y := pullbackPlus k g
   let A := (P[f]).obj M

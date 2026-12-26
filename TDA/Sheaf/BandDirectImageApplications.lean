@@ -24,19 +24,19 @@ attribute [local instance] Classical.propDecidable
 variable (k : Type) [Ring k]
 
 /-- The sheaf with value `k` on the one-point space. -/
-abbrev pointCoefficients : pt.Sheaf (ModuleCat k) :=
+abbrev pointCoefficients : TopologicalSheaf (ModuleCat k) pt :=
   _root_.skyscraperSheaf PUnit.unit (ModuleCat.of k k)
 
 /-- The constant sheaf with value `k` in degree zero on the source space. -/
-abbrev constantCoefficients (X : TopCat.{0}) [HasDerivedCategory (X.Sheaf (ModuleCat k))] :
-    Plus (X.Sheaf (ModuleCat k)) :=
+abbrev constantCoefficients (X : TopCat.{0}) [HasDerivedCategory (TopologicalSheaf (ModuleCat k) X)] :
+    Plus (TopologicalSheaf (ModuleCat k) X) :=
   (Plus.singleFunctor _ 0).obj (constSh k X (pointCoefficients k))
 
-variable [HasDerivedCategory (realLine.Sheaf (ModuleCat k))]
-  [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat k))]
-  [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat k))]
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat k) realLine)]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (D a))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (Z a b))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of (Set.Icc u v)))]
 
 /-- The real PL height given by affine interpolation of vertex values on a finite realization. -/
 abbrev realizationHeight {V : Type} [Fintype V] (K : PreAbstractSimplicialComplex V)
@@ -69,7 +69,7 @@ theorem dist_realizationHeight_le_of_vertex_bound {V : Type} [Fintype V]
 realization. The displacements are evaluated at all points of the realization. -/
 theorem distance_directImage_realizationHeight_le {V : Type} [Fintype V]
     (K : PreAbstractSimplicialComplex V)
-    [HasDerivedCategory ((TopCat.of (Realization K)).Sheaf (ModuleCat k))] (h j : V → ℝ) :
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of (Realization K)))] (h j : V → ℝ) :
     distance ((pushforwardPlus k (realizationHeight K h)).obj (constantCoefficients k _))
       ((pushforwardPlus k (realizationHeight K j)).obj (constantCoefficients k _)) ≤
         ⨆ x : Realization K, edist (realizationHeight K h x) (realizationHeight K j x) :=
@@ -80,8 +80,8 @@ theorem distance_directImage_realizationHeight_le {V : Type} [Fintype V]
 direct images of real PL heights. -/
 theorem distanceB_directImage_realizationHeight_le {V : Type} [Fintype V]
     (K : PreAbstractSimplicialComplex V)
-    [HasDerivedCategory ((TopCat.of (Realization K)).Sheaf (ModuleCat k))] (h j : V → ℝ)
-    {A B : Bounded (realLine.Sheaf (ModuleCat k))}
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of (Realization K)))] (h j : V → ℝ)
+    {A B : Bounded (TopologicalSheaf (ModuleCat k) realLine)}
     (eh : (boundedToPlus _).obj A ≅
       (pushforwardPlus k (realizationHeight K h)).obj (constantCoefficients k _))
     (ej : (boundedToPlus _).obj B ≅
@@ -94,17 +94,17 @@ section Point
 
 variable {k} in
 /-- The constant sheaf on the point identifies with its coefficient sheaf. -/
-def constSh_pt_iso (N : pt.Sheaf (ModuleCat k)) : constSh k pt N ≅ N := by
+def constSh_pt_iso (N : TopologicalSheaf (ModuleCat k) pt) : constSh k pt N ≅ N := by
   have hi : toPt pt = 𝟙 pt := TopCat.ext fun x => Subsingleton.elim _ _
-  let adj : TopCat.Sheaf.pullback (ModuleCat k) (toPt pt) ⊣ 𝟭 _ := by
-    have ha := TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat k) (toPt pt)
-    rw [show TopCat.Sheaf.pushforward (ModuleCat k) (toPt pt) = 𝟭 _ by rw [hi]; rfl] at ha
+  let adj : TopologicalSheaf.pullback (ModuleCat k) (toPt pt) ⊣ 𝟭 _ := by
+    have ha := TopologicalSheaf.pullbackPushforwardAdjunction (ModuleCat k) (toPt pt)
+    rw [show TopologicalSheaf.pushforward (ModuleCat k) (toPt pt) = 𝟭 _ by rw [hi]; rfl] at ha
     exact ha
   exact (adj.leftAdjointUniq Adjunction.id).app N
 
 /-- The direct image of the coefficient sheaf along a point inclusion is a skyscraper. -/
 def pushforward_ptOf_pointCoefficients_iso (a : ℝ) :
-    (TopCat.Sheaf.pushforward (ModuleCat k) (ptOf (X := realLine) a)).obj (pointCoefficients k) ≅
+    (TopologicalSheaf.pushforward (ModuleCat k) (ptOf (X := realLine) a)).obj (pointCoefficients k) ≅
       _root_.skyscraperSheaf a (ModuleCat.of k k) := by
   apply eqToIso
   apply ObjectProperty.FullSubcategory.ext
@@ -115,8 +115,8 @@ end Point
 section Sharpness
 
 variable (K : Type) [Field K]
-  [HasDerivedCategory (realLine.Sheaf (ModuleCat K))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat K))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat K) realLine)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat K) pt)]
 
 /-- The derived direct image of the degree-zero constant sheaf from the point is the
 degree-zero skyscraper at its image. -/
@@ -125,7 +125,7 @@ def directImageConstantPointIso (a : ℝ) :
       skyscraper K a := by
   let N := pointCoefficients K
   let f := ptOf (X := realLine) a
-  let G := TopCat.Sheaf.pushforward (ModuleCat K) f
+  let G := TopologicalSheaf.pushforward (ModuleCat K) f
   let I := singlePlus 0 N
   haveI : ∀ n, TopCat.Sheaf.IsFlasque (I.obj.X n) := by
     intro n
@@ -144,9 +144,9 @@ def directImageConstantPointIso (a : ℝ) :
     (asIso ((singleRightDerivedFunctorPlusComparison G 0).app N)).symm ≪≫
     (Plus.singleFunctor _ 0).mapIso (pushforward_ptOf_pointCoefficients_iso K a)
 
-variable [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat K))]
-  [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat K))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat K))]
+variable [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat K) (D a))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat K) (Z a b))]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat K) (TopCat.of (Set.Icc u v)))]
 
 /-- Two point maps attain the extended sup bound. Their direct images have distance
 `edist a b = ENNReal.ofReal |a - b|`. -/

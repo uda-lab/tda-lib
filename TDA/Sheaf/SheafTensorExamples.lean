@@ -12,19 +12,26 @@ namespace TDA.Sheaf
 
 private abbrev line : TopCat.{0} := realLine
 
-private def closedInterval : line.Sheaf (ModuleCat.{0} ℚ) :=
+private def closedInterval : TopologicalSheaf (ModuleCat.{0} ℚ) line :=
   locallyClosedConstant ℚ (Set.Icc (0 : ℝ) 1) isClosed_Icc.isLocallyClosed
 
-example (G : line.Sheaf (ModuleCat.{0} ℚ)) :
+example (G : TopologicalSheaf (ModuleCat.{0} ℚ) line) :
     ((externalTensor ℚ line line).obj (closedInterval, G)).presheaf.stalk (1, 2) ≅
       closedInterval.presheaf.stalk 1 ⊗ G.presheaf.stalk 2 :=
   stalkExternalTensorIso ℚ closedInterval G 1 2
 
-example (S : ShortComplex (line.Sheaf (ModuleCat.{0} ℚ))) (h : S.Exact) :
-    (S.map (externalTensorLeft ℚ line closedInterval)).Exact :=
-  h.map _
+private local instance closedIntervalExternalTensorAdditive :
+    (externalTensorLeft ℚ line closedInterval).Additive :=
+  externalTensorLeft_additive ℚ (Y := line) closedInterval
 
-example (G : line.Sheaf (ModuleCat.{0} ℚ)) (U : Opens line) (hx : (1 : line) ∈ U)
+example (S : ShortComplex (TopologicalSheaf (ModuleCat.{0} ℚ) line)) (h : S.Exact) :
+    (S.map (externalTensorLeft ℚ line closedInterval)).Exact := by
+  have hExact := externalTensorLeft_exact ℚ (Y := line) closedInterval
+  letI := hExact.1
+  letI := hExact.2
+  exact h.map _
+
+example (G : TopologicalSheaf (ModuleCat.{0} ℚ) line) (U : Opens line) (hx : (1 : line) ∈ U)
     (e : closedInterval.presheaf.obj (op U)) (g : G.presheaf.obj (op U)) :
     (stalkSheafTensorIso ℚ closedInterval G (1 : line)).hom
       (((sheafTensor ℚ line).obj (closedInterval, G)).presheaf.germ U (1 : line) hx

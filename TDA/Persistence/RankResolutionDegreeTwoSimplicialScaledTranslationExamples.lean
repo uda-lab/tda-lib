@@ -168,13 +168,12 @@ theorem rational_asymmetric_distance_cases :
 /-- The rational magnitude witness at gap 3/4 has a nonzero long-arm composite at 3/2. -/
 theorem rational_scale41_magnitude_long_composite_nonzero :
     let ε : ℝ≥0 := Real.toNNReal |(0 : ℝ) - 3 / 4|
-    let I := scaledTranslatedHomologyMagnitudeInterleaving ℚ scale41 scale41_pos 0 (3 / 4)
+    let I : CoordinateInterleaving ε (scaledTranslatedHomology ℚ scale41 scale41_pos 0)
+        (scaledTranslatedHomology ℚ scale41 scale41_pos (3 / 4)) :=
+      scaledTranslatedHomologyMagnitudeInterleaving ℚ scale41 scale41_pos 0 (3 / 4)
     let p := scaledTranslatedBirthB scale41 0
     I.φ.app p ≫ I.ψ.app (CoordinateShift.translation ε p) ≠ 0 := by
-  dsimp only
-  let ε : ℝ≥0 := Real.toNNReal |(0 : ℝ) - 3 / 4|
-  let I := scaledTranslatedHomologyMagnitudeInterleaving ℚ scale41 scale41_pos 0 (3 / 4)
-  let p := scaledTranslatedBirthB scale41 0
+  intro ε I p
   rw [I.φ_ψ_structureMap p]
   apply (scaledTranslatedHomology_structureMap_ne_zero_iff ℚ scale41 scale41_pos 0
     (CoordinateInterleaving.twice_le ε p)).2
@@ -184,13 +183,12 @@ theorem rational_scale41_magnitude_long_composite_nonzero :
 /-- Reversing the skew scale uses the other actual long arm at the same gap. -/
 theorem rational_scale14_magnitude_long_composite_nonzero :
     let ε : ℝ≥0 := Real.toNNReal |(0 : ℝ) - 3 / 4|
-    let I := scaledTranslatedHomologyMagnitudeInterleaving ℚ scale14 scale14_pos 0 (3 / 4)
+    let I : CoordinateInterleaving ε (scaledTranslatedHomology ℚ scale14 scale14_pos 0)
+        (scaledTranslatedHomology ℚ scale14 scale14_pos (3 / 4)) :=
+      scaledTranslatedHomologyMagnitudeInterleaving ℚ scale14 scale14_pos 0 (3 / 4)
     let p := scaledTranslatedBirthA scale14 0
     I.φ.app p ≫ I.ψ.app (CoordinateShift.translation ε p) ≠ 0 := by
-  dsimp only
-  let ε : ℝ≥0 := Real.toNNReal |(0 : ℝ) - 3 / 4|
-  let I := scaledTranslatedHomologyMagnitudeInterleaving ℚ scale14 scale14_pos 0 (3 / 4)
-  let p := scaledTranslatedBirthA scale14 0
+  intro ε I p
   rw [I.φ_ψ_structureMap p]
   apply (scaledTranslatedHomology_structureMap_ne_zero_iff ℚ scale14 scale14_pos 0
     (CoordinateInterleaving.twice_le ε p)).2

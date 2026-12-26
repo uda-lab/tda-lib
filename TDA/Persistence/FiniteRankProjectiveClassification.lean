@@ -793,7 +793,7 @@ private theorem exists_finite_indecomposable_decomposition
           (∀ i, Indecomposable (F i)) ∧ Nonempty (X ≅ ⨁ F) := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       intro X hdim hfd
       letI : ∀ p, FiniteDimensional k (X.obj p) := hfd
       by_cases hXzero : IsZero X
@@ -1152,7 +1152,7 @@ private theorem hookTag_sum_multiplicity_unique [DecidableEq P] :
           Fintype.card {j : Fin m // G j = c} := by
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro m F G he c
     classical
     rcases he with ⟨e⟩

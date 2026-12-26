@@ -58,7 +58,7 @@ private theorem block_fiber_card (xs : List ℕ) (i : Fin xs.length) :
   change (Finset.univ.filter (fun a : Fin xs.sum => (itemTokens xs).get a = i)).card = xs.get i
   calc
     _ = (itemTokens xs).toList.count i :=
-      Fin.card_filter_univ_eq_vector_get_eq_count i (itemTokens xs)
+      (Fin.card_filter_univ_eq_vector_get_eq_count i (itemTokens xs)).symm
     _ = xs.get i := by simpa [itemTokens] using itemTokenList_count xs i
 
 private theorem assigned_block_fiber_card {xs : List ℕ} {m : ℕ}

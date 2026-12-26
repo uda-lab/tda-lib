@@ -16,11 +16,11 @@ open RationalPointProjection (Pt)
 attribute [local irreducible] bars RationalPLStars.cuts RationalPLNerve.facets gradedBarcode
 
 variable {n : ℕ} (X : PL n) (v : Pt) {a : ℝ}
-  [HasDerivedCategory.{1} ((TopCat.of (Realization (K X))).Sheaf (ModuleCat.{0} F))]
-  [HasDerivedCategory.{1} (realLine.Sheaf (ModuleCat.{0} F))]
+  [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} F) (TopCat.of (Realization (K X))))]
+  [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} F) realLine)]
   [HasDerivedCategory.{1} (ModuleCat.{0} F)]
-  [HasDerivedCategory.{1} (pt.Sheaf (ModuleCat.{0} F))]
-  [∀ l r : ℝ, HasDerivedCategory.{1} ((TopCat.of (Set.Icc l r)).Sheaf (ModuleCat.{0} F))]
+  [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} F) pt)]
+  [∀ l r : ℝ, HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} F) (TopCat.of (Set.Icc l r)))]
 
 /-- At a positive scale, the output positions present the graded barcode occurrences
 of the bounded direct image of the scaled projected height. -/
@@ -68,9 +68,9 @@ theorem bars_present (ha : 0 < a) :
     fun i => ⟨rfl, (e (degree i)).2 ⟨i, rfl⟩⟩⟩
 
 variable {m : ℕ} (Y : PL m)
-  [HasDerivedCategory.{1} ((TopCat.of (Realization (K Y))).Sheaf (ModuleCat.{0} F))]
-  [∀ r : ℝ, HasDerivedCategory.{1} ((D r).Sheaf (ModuleCat.{0} F))]
-  [∀ r s : ℝ, HasDerivedCategory.{1} ((Z r s).Sheaf (ModuleCat.{0} F))]
+  [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} F) (TopCat.of (Realization (K Y))))]
+  [∀ r : ℝ, HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} F) (D r))]
+  [∀ r s : ℝ, HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} F) (Z r s))]
 
 /-- At one positive scale, the rational optimum realizes the graded matching distance
 of the two bounded derived height images' barcode occurrence families. -/

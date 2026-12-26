@@ -1259,7 +1259,7 @@ theorem incidenceToEndAlgHom_diagonalIdempotent_eq_zero :
 
 theorem diagonalIdeal_le_incidenceToEndAlgHom_ker :
     diagonalIdeal (k := k) (S := S) ≤
-      RingHom.ker (incidenceToEndAlgHom (k := k) (S := S)) := by
+      RingHom.ker (incidenceToEndAlgHom (k := k) (S := S)).toRingHom := by
   apply Ideal.span_le.2
   rintro _ ⟨z, rfl⟩
   change incidenceToEndAlgHom (k := k) (S := S)
@@ -1431,7 +1431,7 @@ theorem mem_diagonalIdeal_iff_mem_crossingDeltaSpan
     crossingDeltaSpan_le_diagonalIdeal (k := k) (S := S) f⟩
 
 theorem incidenceToEndAlgHom_ker_le_diagonalIdeal :
-    RingHom.ker (incidenceToEndAlgHom (k := k) (S := S)) ≤
+      RingHom.ker (incidenceToEndAlgHom (k := k) (S := S)).toRingHom ≤
       diagonalIdeal (k := k) (S := S) := by
   classical
   intro f hf
@@ -1454,7 +1454,7 @@ theorem incidenceToEndAlgHom_ker_le_diagonalIdeal :
 
 theorem diagonalIdeal_eq_incidenceToEndAlgHom_ker :
     diagonalIdeal (k := k) (S := S) =
-      RingHom.ker (incidenceToEndAlgHom (k := k) (S := S)) := by
+      RingHom.ker (incidenceToEndAlgHom (k := k) (S := S)).toRingHom := by
   apply le_antisymm
   · exact diagonalIdeal_le_incidenceToEndAlgHom_ker (k := k) (S := S)
   · exact incidenceToEndAlgHom_ker_le_diagonalIdeal (k := k) (S := S)

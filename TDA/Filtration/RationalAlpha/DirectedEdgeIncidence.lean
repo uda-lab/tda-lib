@@ -204,7 +204,8 @@ theorem chain_coefficient_eq_directed_counts {I L : Type*} [Fintype I] [Decidabl
   have hs (v : L × L) : v.swap = e ↔ v = e.swap := by
     constructor <;> intro h <;> simpa using congrArg Prod.swap h
   simp only [Finsupp.coe_finsetSum, Finset.sum_apply, signedEdge, Finsupp.sub_apply,
-    Finsupp.single_apply, hs, Finset.sum_sub_distrib, directedMultiplicity]
+    Finsupp.single_apply, Finset.sum_sub_distrib, directedMultiplicity]
+  simp only [@eq_comm _ e, hs]
 
 /-- Equal net directed counts at every ordered pair give equal signed chains. This reduces a
 chain equality between finite label families to a finite decidable check. -/

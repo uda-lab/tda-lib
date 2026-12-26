@@ -428,8 +428,6 @@ theorem evaluateFaceTemplate_constant_points {β : Type*} [LinearOrder β]
       (faceTemplateEssential k e n).map
         (fun _ => (c, (⊤ : WithTop β))) := by
   simp [evaluateFaceTemplate, pairValues, birthValue, hc]
-  intro a b x y _ hca hcb
-  exact hca.symm.trans hcb
 
 /-- Evaluation equals the image under `orderedQ` in `Diagram β` of the finite and essential
 enumerations supplied by `Multiset.toList`. -/

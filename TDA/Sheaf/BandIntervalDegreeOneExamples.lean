@@ -48,8 +48,11 @@ example : ¬ IsZero (fibreCohomology ℚ (1 / 2) (1 / 2) OpenUnit 1) := by
     (ε := 1 / 2) (y := 1 / 2) (by norm_num) (by
       rw [intervalSet_q2_Joo, outSet1_Ioo_threshold zero_lt_one (by norm_num)]
       norm_num)
-  have hst := (TopCat.Sheaf.forget (ModuleCat ℚ) pt ⋙
-    TopCat.Presheaf.stalkFunctor (X := pt) (ModuleCat ℚ) PUnit.unit).map_isZero hz
+  let st := TopologicalSheaf.forget (ModuleCat ℚ) pt ⋙
+    TopCat.Presheaf.stalkFunctor (X := pt) (ModuleCat ℚ) PUnit.unit
+  have : PreservesFiniteLimits st := stalk_preservesFiniteLimits (X := pt) ℚ PUnit.unit
+  have : st.Additive := Functor.additive_of_preserves_binary_products st
+  have hst := st.map_isZero hz
   exact zero_ne_one ((ModuleCat.isZero_iff_subsingleton.1 (hst.of_iso e.symm)).elim
     (0 : ℚ) (1 : ℚ))
 
@@ -76,13 +79,13 @@ example : HasConstructibleCohomology ℚ (sortedBreakpoints (bandBreakpoints q2 
 example : outSet1 (-1) (intervalSet q2 Joo) = Set.Icc 2 (-1) := by
   norm_num [intervalSet_q2_Joo, outSet1_Ioo zero_lt_one]
 
-example (F : realLine.Sheaf (ModuleCat ℚ)) (y : ℝ) (i : ℤ) :
-    Nonempty ((TopCat.Sheaf.pullback (ModuleCat ℚ) (ptOf (X := realLine) y)).obj
+example (F : TopologicalSheaf (ModuleCat ℚ) realLine) (y : ℝ) (i : ℤ) :
+    Nonempty ((TopologicalSheaf.pullback (ModuleCat ℚ) (ptOf (X := realLine) y)).obj
       ((Plus.singleFunctor _ 0 ⋙ T ℚ (-1) ⋙ Plus.homologyFunctor _ i).obj F) ≅
         fibreCohomology ℚ (-1) y F i) :=
   nonempty_iso_pullback_homology_T_fibre (ε := -1) (y := y) F i
 
-example (F : realLine.Sheaf (ModuleCat ℚ)) (y : ℝ) (i : ℤ) :
+example (F : TopologicalSheaf (ModuleCat ℚ) realLine) (y : ℝ) (i : ℤ) :
     Nonempty (((Plus.singleFunctor _ 0 ⋙ T ℚ (-1) ⋙ Plus.homologyFunctor _ i).obj
         F).presheaf.stalk y ≅
       (fibreCohomology ℚ (-1) y F i).presheaf.stalk (PUnit.unit : pt)) :=

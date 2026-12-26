@@ -120,12 +120,12 @@ section Universes
 /- A strict basis on a join-semilattice in `Type 1` and its sheaf functor `Q`, with values in a
 category with morphisms in `Type 1`. -/
 noncomputable example (P : Type 1) [SemilatticeSup P] (X : TopCat.{1}) (S : StrictBasis P X)
-    (C : Type 2) [Category.{1} C] [HasLimits C] : (P ⥤ C) ⥤ X.Sheaf C :=
+    (C : Type 2) [Category.{1} C] [HasLimits C] : (P ⥤ C) ⥤ TopologicalSheaf C X :=
   S.Q C
 
 /- A space translation of a space in `TopCat.{1}` and its sheaf shift. -/
 noncomputable example (X : TopCat.{1}) (τ : SpaceTranslation X) (C : Type 2) [Category.{1} C] :
-    X.Sheaf C ⥤ X.Sheaf C :=
+    TopologicalSheaf C X ⥤ TopologicalSheaf C X :=
   τ.shift C 1
 
 end Universes
@@ -218,7 +218,7 @@ theorem finrank_stalk_extension_interval_isTrue {m : ℕ} {p : Fin m → ℝ} (h
 `Classical.propDecidable` supplied as an argument. -/
 theorem finrank_stalk_extension_interval_classical (k : Type) [Field k] {m : ℕ}
     {p : Fin m → ℝ} (hp : StrictMono p) (J : TDA.Persistence.FiniteInterval (2 * m + 1)) (x : ℝ) :
-    Module.finrank k (((extension k hp).obj (interval (orient m) J)).presheaf.stalk x) =
+    Module.finrank k (((TopologicalSheaf.asTarget (extension k hp)).obj (interval (orient m) J)).presheaf.stalk x) =
       @ite ℕ (x ∈ intervalSet p J) (Classical.propDecidable _) 1 0 :=
   by classical exact finrank_stalk_extension_interval k hp J x
 
@@ -230,7 +230,8 @@ theorem barcode_sections_extension_Jc :
 
 /-- `barcode_sections_barcodeSheaf` stated without a local instance. -/
 theorem barcode_sections_barcodeSheaf_Jc_Jco :
-    barcode ((sections ℚ q2).obj (barcodeSheaf ℚ q2_strictMono {Jc, Jco})) = {Jc, Jco} :=
+    barcode ((TopologicalSheaf.asSource (sections ℚ q2)).obj
+      (barcodeSheaf ℚ q2_strictMono {Jc, Jco})) = {Jc, Jco} :=
   barcode_sections_barcodeSheaf ℚ q2_strictMono _
 
 section Derived
@@ -246,11 +247,16 @@ theorem isConstructible_Jc :
 theorem gradedBarcode_singleFunctor_Jc :
     gradedBarcode ℚ q2_strictMono
         ((DerivedCategory.singleFunctor _ 1).obj
-          ((extension ℚ q2_strictMono).obj (interval (orient 2) Jc)))
-        (hasConstructibleCohomology_singleFunctor ℚ q2_strictMono isConstructible_Jc 1) 1 =
+          ((TopologicalSheaf.asTarget (extension ℚ q2_strictMono)).obj
+            (interval (orient 2) Jc)))
+        (hasConstructibleCohomology_singleFunctor ℚ q2_strictMono
+          (F := (TopologicalSheaf.asTarget (extension ℚ q2_strictMono)).obj
+            (interval (orient 2) Jc)) isConstructible_Jc 1) 1 =
       {Jc} := by
-  rw [gradedBarcode_singleFunctor ℚ q2_strictMono isConstructible_Jc]
-  simpa using barcode_sections_extension_Jc
+  refine (gradedBarcode_singleFunctor ℚ q2_strictMono
+    (F := (TopologicalSheaf.asTarget (extension ℚ q2_strictMono)).obj
+      (interval (orient 2) Jc)) isConstructible_Jc 1 1).trans ?_
+  exact barcode_sections_extension_Jc
 
 end Derived
 
@@ -261,8 +267,10 @@ attribute [local instance] hasExt_sheaf_realLine hasExt_diagram
 /-- With `hasExt_sheaf_realLine` and `hasExt_diagram` installed as local instances, `Ext¹` from
 `Φ P_1` to the interval sheaf of `[0, 1]` vanishes. -/
 theorem ext_representable_extension_Jc
-    (e : Abelian.Ext ((extension ℚ q2_strictMono).obj (representable ℚ (orient 2) 1))
-      ((extension ℚ q2_strictMono).obj (interval (orient 2) Jc)) (0 + 1)) :
+    (e : Abelian.Ext
+      (TopologicalSheaf.ofMathlib ((extension ℚ q2_strictMono).obj (representable ℚ (orient 2) 1)))
+      (TopologicalSheaf.ofMathlib ((extension ℚ q2_strictMono).obj (interval (orient 2) Jc)))
+      (0 + 1)) :
     e = 0 :=
   ext_representable_extension_eq_zero ℚ q2_strictMono 1 _ 0 e
 
@@ -290,7 +298,7 @@ theorem realLine_eq : realLine = TopCat.of ℝ :=
 
 /-- A band statement on `realLine` with both namespaces open: `T ℚ 1` raises the upper degree
 bound by one. -/
-theorem isGE_isLE_T_one (M : DerivedCategory.Plus (realLine.Sheaf (ModuleCat.{0} ℚ)))
+theorem isGE_isLE_T_one (M : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} ℚ) realLine))
     [M.IsGE 0] [M.IsLE 0] :
     ((T ℚ 1).obj M).IsGE 0 ∧ ((T ℚ 1).obj M).IsLE (0 + 1) :=
   isGE_isLE_T_obj ℚ 1 M 0 0

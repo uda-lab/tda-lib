@@ -45,7 +45,7 @@ abbrev A : Fin 3 → Set X := faces tripod armVertices
 abbrev f : X ⟶ realLine := realizationHeight tripod height
 
 /-- The constant rational sheaf on the three arms. -/
-abbrev F : X.Sheaf (ModuleCat.{0} ℚ) :=
+abbrev F : TopologicalSheaf (ModuleCat.{0} ℚ) X :=
   constSh ℚ X (pointCoefficients ℚ)
 
 /-- The open window `(l, 2)` used by the three-arm regressions. -/
@@ -183,7 +183,7 @@ theorem triple_restrict :
 
 /-- The degree-two restriction has a nonzero kernel when the center drops out. -/
 theorem triple_cochain_loss : ¬ Mono ((res J A F arms_closed f nested.1).f 2) := by
-  let : HasFiniteBiproducts (X.Sheaf (ModuleCat.{0} ℚ)) := Abelian.hasFiniteBiproducts
+  let : HasFiniteBiproducts (TopologicalSheaf (ModuleCat.{0} ℚ) X) := Abelian.hasFiniteBiproducts
   let s : Face (simplexOn J) 2 := ⟨J, ⟨by simp [J], Finset.Subset.rfl⟩, by decide⟩
   let G := openSections ℚ ((Opens.map f).obj (O (-1)))
   let τ := openSectionsRestr ℚ ((Opens.map f).monotone nested.1)

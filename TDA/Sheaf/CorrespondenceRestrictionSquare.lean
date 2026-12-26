@@ -15,15 +15,15 @@ namespace BandConvolution
 section Composition
 
 variable (k : Type) [Ring k] {S T X Y Z : TopCat.{0}}
-  [HasDerivedCategory (S.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (T.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Z.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) S)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) T)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Z)]
 
 /-- Postcomposing the output leg commutes with restriction of a correspondence. -/
 theorem corrRestr_postcompose_app (j : S ⟶ T) (p : T ⟶ X) (q : T ⟶ Y)
-    (s : Y ⟶ Z) (F : DerivedCategory.Plus (X.Sheaf (ModuleCat.{0} k))) :
+    (s : Y ⟶ Z) (F : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) X)) :
     (pushforwardPlus k s).map ((corrRestr k j p q).app F) ≫
         (pushforwardPlusCompIso k (j ≫ q) s).inv.app ((pullbackPlus k (j ≫ p)).obj F) =
       (pushforwardPlusCompIso k q s).inv.app ((pullbackPlus k p).obj F) ≫
@@ -56,11 +56,11 @@ theorem corrRestr_postcompose_app (j : S ⟶ T) (p : T ⟶ X) (q : T ⟶ Y)
 end Composition
 
 variable (k : Type) [Ring k] {A B C X Y : TopCat.{0}}
-  [HasDerivedCategory (A.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (B.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (C.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) A)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) B)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) C)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y)]
 
 /-- Two successive restrictions with identified legs equal restriction along the composite. -/
 theorem corrRestrAlong_comp (i : A ⟶ B) (j : B ⟶ C)
@@ -88,7 +88,7 @@ theorem corrRestrAlong_congr {i j : A ⟶ B} (h : i = j)
 
 /-- A commuting square of maps of correspondences gives equal composites of restrictions. -/
 theorem corrRestrAlong_comp_eq {D : TopCat.{0}}
-    [HasDerivedCategory (D.Sheaf (ModuleCat.{0} k))]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) D)]
     (i : A ⟶ B) (j : B ⟶ D) (i' : A ⟶ C) (j' : C ⟶ D)
     (h : i ≫ j = i' ≫ j') (r : D ⟶ X) (t : D ⟶ Y)
     (p : B ⟶ X) (q : B ⟶ Y) (p' : C ⟶ X) (q' : C ⟶ Y)
@@ -109,11 +109,11 @@ theorem corrRestrAlong_comp_eq {D : TopCat.{0}}
 end BandConvolution
 
 variable (k : Type) [Ring k] {A B C X Y : TopCat.{0}}
-  [HasDerivedCategory (A.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (B.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (C.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) A)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) B)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) C)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y)]
 
 /-- The derived unit for an invertible pair of equal legs agrees with restriction along a
 map of correspondences whose two target legs also agree. -/

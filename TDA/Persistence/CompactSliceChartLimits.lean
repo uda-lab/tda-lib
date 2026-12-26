@@ -212,7 +212,7 @@ private theorem compactSliceRegrade_eq_of_heights_translate
     (hr : ∀ i, compactSliceHeight (X.relationGrade i) p.1 q =
       compactSliceHeight (X.relationGrade i) p.1 q' + d) :
     (compactSliceRegrade X p q').regrade
-        (compactChartAffineOrderIso 1 d zero_lt_one : ℝ →o ℝ)
+        (compactChartAffineOrderIso 1 d zero_lt_one).toOrderEmbedding.toOrderHom
         (compactChartAffineOrderIso 1 d zero_lt_one).monotone =
       compactSliceRegrade X p q := by
   cases X
@@ -238,11 +238,11 @@ private theorem compactSliceChartValue_eq_of_commonTranslation
     (Y : MatrixPresentation k (Fin 2 → ℝ) g' r') (p : CompactSliceParameter)
     (q q' d : ℝ)
     (hX : (compactSliceRegrade X p q').regrade
-        (compactChartAffineOrderIso 1 d zero_lt_one : ℝ →o ℝ)
+        (compactChartAffineOrderIso 1 d zero_lt_one).toOrderEmbedding.toOrderHom
         (compactChartAffineOrderIso 1 d zero_lt_one).monotone =
       compactSliceRegrade X p q)
     (hY : (compactSliceRegrade Y p q').regrade
-        (compactChartAffineOrderIso 1 d zero_lt_one : ℝ →o ℝ)
+        (compactChartAffineOrderIso 1 d zero_lt_one).toOrderEmbedding.toOrderHom
         (compactChartAffineOrderIso 1 d zero_lt_one).monotone =
       compactSliceRegrade Y p q) :
     compactSliceChartValue X Y p q = compactSliceChartValue X Y p q' := by

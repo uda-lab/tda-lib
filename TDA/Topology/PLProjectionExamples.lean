@@ -94,7 +94,7 @@ private def vertex0 : Realization edge := vertexPoint edge 0 (Finset.singleton_n
 private def vertex1 : Realization edge := vertexPoint edge 1 (Finset.singleton_nonempty _)
 
 private def projectedHeight (u : Plane) : C(Realization edge, ℝ) :=
-  (innerSL ℝ u : C(Plane, ℝ)).comp (realize placement edge 0)
+  (innerSL ℝ u).toContinuousMap.comp (realize placement edge 0)
 
 private theorem projectedHeight_vertex (u : Plane) (i : Fin 2)
     (hi : ({i} : Finset (Fin 2)) ∈ edge) :

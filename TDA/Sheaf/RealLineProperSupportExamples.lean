@@ -21,7 +21,7 @@ private abbrev p := toPt realLine
 private def coefficientIso : sections.obj (pointCoefficients ℚ) ≅ ModuleCat.of ℚ ℚ :=
   eqToIso (ite_eq_left (show PUnit.unit ∈ (⊤ : Opens pt) from trivial))
 
-example {X Y : TopCat.{0}} (f : X ⟶ Y) (F : Plus (X.Sheaf (ModuleCat ℚ))) (n : ℤ)
+example {X Y : TopCat.{0}} (f : X ⟶ Y) (F : Plus (TopologicalSheaf (ModuleCat ℚ) X)) (n : ℤ)
     [F.IsGE n] : ((pushforwardWithProperSupportPlus ℚ f).obj F).IsGE n :=
   isGE_rightDerivedFunctorPlus_obj (pushforwardWithProperSupport ℚ f) F n
 
@@ -40,7 +40,7 @@ example :
 
 example : ¬IsIso ((pushforwardWithProperSupportPlusToPushforward ℚ p).app K) := by
   intro h
-  let H := Plus.homologyFunctor (pt.Sheaf (ModuleCat ℚ)) 0
+  let H := Plus.homologyFunctor (TopologicalSheaf (ModuleCat ℚ) pt) 0
   let e := H.mapIso (asIso ((pushforwardWithProperSupportPlusToPushforward ℚ p).app K)) ≪≫
     ordinaryH0RealLineIso ℚ (pointCoefficients ℚ)
   have hz := (sections.map_isZero (isZero_compactSupportH0RealLine ℚ (pointCoefficients ℚ))).of_iso

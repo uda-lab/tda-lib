@@ -59,9 +59,14 @@ theorem barcode_sections_p₁_constSheaf₀ :
     haveI := finiteDimensional_sections ℚ p₁_strictMono
       ((isConstructible_constSheaf₀ ℚ).mono breakpoints_p₀_subset_p₁)
     barcode ((sections ℚ p₁).obj (constSheaf₀ ℚ)) = {wholeLine} := by
-  rw [barcode_sections_eq_map_refineInterval ℚ p₀_strictMono p₁_strictMono
-    breakpoints_p₀_subset_p₁ (isConstructible_constSheaf₀ ℚ), barcode_sections_p₀_constSheaf₀,
-    Multiset.map_singleton, refineInterval_p₀_p₁]
+  let F := TopologicalSheaf.ofMathlib (constSheaf₀ ℚ)
+  have h := barcode_sections_eq_map_refineInterval ℚ p₀_strictMono p₁_strictMono
+    breakpoints_p₀_subset_p₁ (F := F) (isConstructible_constSheaf₀ ℚ)
+  refine h.trans ?_
+  have := finiteDimensional_sections ℚ p₀_strictMono (isConstructible_constSheaf₀ ℚ)
+  change (barcode ((sections ℚ p₀).obj (constSheaf₀ ℚ))).map
+    (refineInterval p₀_strictMono p₁_strictMono breakpoints_p₀_subset_p₁) = _
+  rw [barcode_sections_p₀_constSheaf₀, Multiset.map_singleton, refineInterval_p₀_p₁]
 
 /-- **Bisecting a constant cell, as subsets of `ℝ`.** For the breakpoint `0`, the single bar of the
 constant sheaf is still `ℝ`. -/
@@ -69,9 +74,10 @@ theorem map_intervalSet_barcode_sections_p₁_constSheaf₀ :
     haveI := finiteDimensional_sections ℚ p₁_strictMono
       ((isConstructible_constSheaf₀ ℚ).mono breakpoints_p₀_subset_p₁)
     (barcode ((sections ℚ p₁).obj (constSheaf₀ ℚ))).map (intervalSet p₁) = {Set.univ} := by
-  rw [barcode_sections_map_intervalSet_refine ℚ p₀_strictMono p₁_strictMono
-    breakpoints_p₀_subset_p₁ (isConstructible_constSheaf₀ ℚ)]
-  exact map_intervalSet_barcode_sections_p₀_constSheaf₀
+  let F := TopologicalSheaf.ofMathlib (constSheaf₀ ℚ)
+  exact (barcode_sections_map_intervalSet_refine ℚ p₀_strictMono p₁_strictMono
+    breakpoints_p₀_subset_p₁ (F := F) (isConstructible_constSheaf₀ ℚ)).trans
+      map_intervalSet_barcode_sections_p₀_constSheaf₀
 
 private def p₂ : Fin 2 → ℝ := fun i => i.val
 
@@ -98,7 +104,7 @@ private theorem refineInterval_p₁_p₂_ray :
     _ = intervalSet p₂ fineRay := by
       simpa [p₂] using (intervalSet_eq_Ici p₂_strictMono (J := fineRay) (i := 0) rfl rfl).symm
 
-variable [HasDerivedCategory (TopCat.Sheaf (ModuleCat.{0} ℚ) realLine)]
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} ℚ) realLine)]
 
 /-- The constant sheaf placed in degree `n` has constructible cohomology without breakpoints. -/
 theorem hasConstructibleCohomology_constSheaf₀ (n : ℤ) :
@@ -115,7 +121,10 @@ theorem gradedBarcode_p₁_constSheaf₀ (n i : ℤ) :
     _ (hasConstructibleCohomology_constSheaf₀ n),
     gradedBarcode_singleFunctor ℚ p₀_strictMono (isConstructible_constSheaf₀ ℚ)]
   split_ifs
-  · rw [barcode_sections_p₀_constSheaf₀, Multiset.map_singleton, refineInterval_p₀_p₁]
+  · have := finiteDimensional_sections ℚ p₀_strictMono (isConstructible_constSheaf₀ ℚ)
+    change (barcode ((sections ℚ p₀).obj (constSheaf₀ ℚ))).map
+      (refineInterval p₀_strictMono p₁_strictMono breakpoints_p₀_subset_p₁) = {wholeLine}
+    rw [barcode_sections_p₀_constSheaf₀, Multiset.map_singleton, refineInterval_p₀_p₁]
   · rfl
 
 /-- **Bisecting a constant cell, graded, as subsets of `ℝ`.** For the breakpoint `0`, the constant
@@ -133,7 +142,7 @@ private def rayBarcode (i : ℤ) : Multiset (FiniteInterval 3) :=
   if i = 0 then {coarseRay, coarseRay} else {⟨1, 2, by decide, by decide⟩}
 
 private noncomputable abbrev rayComplex :
-    DerivedCategory (realLine.Sheaf (ModuleCat.{0} ℚ)) :=
+    DerivedCategory (TopologicalSheaf (ModuleCat.{0} ℚ) realLine) :=
   ⨁ fun i : ({0, 1} : Finset ℤ) =>
     (singleFunctor _ i).obj (barcodeSheaf ℚ p₁_strictMono (rayBarcode i))
 

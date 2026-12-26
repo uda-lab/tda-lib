@@ -118,7 +118,7 @@ theorem rank_add_beta2 (P : Ports r c) :
     (mat P).rank + beta2 P =
         Module.finrank F (LinearMap.range (Matrix.toLin' (mat P))) +
           Module.finrank F (LinearMap.ker (Matrix.toLin' (mat P))) := by
-        rw [Matrix.rank, ← Matrix.toLin'_apply', beta2,
+        rw [← Matrix.finrank_range_mulVecLin (mat P), ← Matrix.toLin'_apply', beta2,
           ← (kernelHomology P).finrank_eq]
     _ = Module.finrank F (Fin c → F) :=
       LinearMap.finrank_range_add_finrank_ker (Matrix.toLin' (mat P))

@@ -85,13 +85,13 @@ private theorem weak_separation_of_disjoint_interiors {A B : Set Plane}
     linarith
   refine ⟨f,c,hne,?_,?_⟩
   · intro x hx
-    have h := closure_minimal (fun z hz => (hlo z hz).le :
-        interior A ⊆ f ⁻¹' Iic c) (isClosed_Iic.preimage f.continuous)
+    have h := closure_minimal (show interior A ⊆ f ⁻¹' Iic c from
+        fun z hz => (hlo z hz).le) (isClosed_Iic.preimage f.continuous)
     exact h (by simpa [hA.closure_interior_eq_closure_of_nonempty_interior hneA] using
       (subset_closure hx : x ∈ closure A))
   · intro x hx
-    have h := closure_minimal (fun z hz => (hhi z hz).le :
-        interior B ⊆ f ⁻¹' Ici c) (isClosed_Ici.preimage f.continuous)
+    have h := closure_minimal (show interior B ⊆ f ⁻¹' Ici c from
+        fun z hz => (hhi z hz).le) (isClosed_Ici.preimage f.continuous)
     exact h (by simpa [hB.closure_interior_eq_closure_of_nonempty_interior hneB] using
       (subset_closure hx : x ∈ closure B))
 
@@ -176,7 +176,7 @@ private theorem affineIndepOn_of_at_most_two (S : Set Plane)
   classical
   by_cases hpair : ∃ a ∈ S, ∃ b ∈ S, a ≠ b
   · obtain ⟨a,ha,b,hb,hab⟩ := hpair
-    apply (affineIndepOn_of_ne ℝ hab).mono
+    apply (affineIndepOn_pair ℝ a b).mono
     intro c hc
     by_cases hac : a = c
     · exact Or.inl hac.symm

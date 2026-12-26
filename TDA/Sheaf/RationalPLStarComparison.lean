@@ -52,22 +52,22 @@ private theorem heights_mem (ha : 0 < a) (i : Fin n) :
   rw [(cuts_ok X v ha).2]
   exact Finset.mem_image_of_mem _ (Finset.mem_univ i)
 
-private noncomputable def transport (G : realLine.Sheaf (ModuleCat.{0} F)) {U U' : Opens realLine}
+private noncomputable def transport (G : TopologicalSheaf (ModuleCat.{0} F) realLine) {U U' : Opens realLine}
     (e : U = U') : G.presheaf.obj (op U) ≅ G.presheaf.obj (op U') :=
   G.presheaf.mapIso (eqToIso e).op.symm
 
-private theorem transport_restrict (G : realLine.Sheaf (ModuleCat.{0} F))
+private theorem transport_restrict (G : TopologicalSheaf (ModuleCat.{0} F) realLine)
     {U W U' W' : Opens realLine} (eU : U = U') (eW : W = W') (i : W ≤ U) (i' : W' ≤ U') :
     G.presheaf.map (homOfLE i).op ≫ (transport G eW).hom =
       (transport G eU).hom ≫ G.presheaf.map (homOfLE i').op := by
   subst U' W'
   simp [transport]
 
-variable [HasDerivedCategory.{1} (realLine.Sheaf (ModuleCat.{0} F))]
+variable [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} F) realLine)]
   [HasDerivedCategory.{1} (ModuleCat.{0} F)]
 
 private theorem model_of_windows {m : ℕ} {p : Fin m → ℝ} (hp : StrictMono p)
-    (P : Plus (realLine.Sheaf (ModuleCat.{0} F))) (d : ℤ)
+    (P : Plus (TopologicalSheaf (ModuleCat.{0} F) realLine)) (d : ℤ)
     (E : basicWindowSections F (breakpoints p) P ⋙ Plus.homologyFunctor _ d ≅
       (basicIncl (breakpoints p)).op ⋙ ((Plus.homologyFunctor _ d).obj P).presheaf)
     (M : Diagram F (orient m)) (U : Fin (2 * m + 1) → Opens realLine)
@@ -78,14 +78,15 @@ private theorem model_of_windows {m : ℕ} {p : Fin m → ℝ} (hp : StrictMono 
     (hc : ∀ {i j} (e : Arrow (orient m) i j),
       (Plus.homologyFunctor _ d).map ((derivedSectionsRestr F (le e)).app P) ≫ (c j).hom =
         (c i).hom ≫ M.map (gen e)) :
-    Nonempty ((sections F p).obj ((Plus.homologyFunctor _ d).obj P) ≅ M) := by
+    Nonempty ((TopologicalSheaf.asSource (sections F p)).obj
+      ((Plus.homologyFunctor _ d).obj P) ≅ M) := by
   let G := (Plus.homologyFunctor _ d).obj P
   let H := Plus.homologyFunctor (ModuleCat.{0} F) d
   let A (i : Fin (2 * m + 1)) : BasicCat (breakpoints p) :=
     ⟨U i, by rw [hu i]; exact isBasicOpen_star hp i⟩
   let t (i) := transport G (hu i).symm
   let b (i) := (E.app (op (A i))).symm
-  refine ⟨AlternatingDiagram.isoMk (F := (sections F p).obj G) (G := M)
+  refine ⟨AlternatingDiagram.isoMk (F := (TopologicalSheaf.asSource (sections F p)).obj G) (G := M)
     (fun i => t i ≪≫ b i ≪≫ c i) ?_⟩
   intro i j e
   let f : A j ⟶ A i := InducedCategory.homMk (homOfLE (le e))
@@ -96,7 +97,7 @@ private theorem model_of_windows {m : ℕ} {p : Fin m → ℝ} (hp : StrictMono 
     ((CommSq.mk hb).vert_comp (CommSq.mk (hc e)))).w
   exact (eq_whisker (sections_map_gen F p G e) (t j ≪≫ b j ≪≫ c j).hom).trans hw
 
-variable [HasDerivedCategory.{1} ((TopCat.of (Realization (K X))).Sheaf (ModuleCat.{0} F))]
+variable [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} F) (TopCat.of (Realization (K X))))]
 
 private theorem coord_getD (ha : 0 < a) {W U : Win} (i : Ω a W ≤ Ω a U) (d : ℕ) :
     (Plus.homologyFunctor (ModuleCat.{0} F) d).map
@@ -142,15 +143,15 @@ private theorem basic_comparison (ha : 0 < a) (d : ℕ) :
   exact nonempty_basicWindowCohomologyIso F (breakpoints p) P d @hr
 
 private theorem sections_model (ha : 0 < a) (d : ℕ) :
-    Nonempty ((sections F (pReal X v a)).obj
+    Nonempty ((TopologicalSheaf.asSource (sections F (pReal X v a))).obj
       ((Plus.homologyFunctor _ d).obj (imagePlus F X v a)) ≅ (stars X v d).model) := by
   obtain ⟨E⟩ := basic_comparison X v ha d
   exact model_of_windows (cuts_ok X v ha).1 (imagePlus F X v a) d E (stars X v d).model
     (fun i => Ω a (win (cuts X v) i)) (win_ok X v ha) (win_le_win X v ha)
     (starCoord X v ha d) (starCoord_res X v ha d)
 
-variable [HasDerivedCategory.{1} (pt.Sheaf (ModuleCat.{0} F))]
-  [∀ l r : ℝ, HasDerivedCategory.{1} ((TopCat.of (Set.Icc l r)).Sheaf (ModuleCat.{0} F))]
+variable [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} F) pt)]
+  [∀ l r : ℝ, HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} F) (TopCat.of (Set.Icc l r)))]
 
 /-- The projected direct image is constructible on the computed grid at every positive scale. -/
 theorem gridConstructible (ha : 0 < a) :

@@ -46,8 +46,9 @@ private theorem lift_overlap :
   (ShortComplex.moduleCat_exact_iff _).mp (intervalMV_exact_inter circleHeight circleSquare ℚ 0)
     _ (ConcreteCategory.congr_hom overlapClassDiff_comp_intervalMVInterMap 1)
 
-variable [HasDerivedCategory ((TopCat.of Circle).Sheaf (ModuleCat.{0} ℚ))]
-  [HasDerivedCategory (realLine.Sheaf (ModuleCat.{0} ℚ))] [HasDerivedCategory (ModuleCat.{0} ℚ)]
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} ℚ) (TopCat.of Circle))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} ℚ) realLine)]
+    [HasDerivedCategory (ModuleCat.{0} ℚ)]
 
 set_option quotPrecheck false in
 local notation "P" => (pushforwardPlus ℚ f).obj (constantCoefficients ℚ X)

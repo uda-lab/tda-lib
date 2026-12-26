@@ -22,10 +22,10 @@ attribute [local instance] HasDerivedCategory.standard
 variable (k : Type) [Field k]
 set_option quotPrecheck false in
 local notation "Mod" => ModuleCat.{0} k
-local notation "Sh[" X "]" => TopCat.Sheaf Mod X
+local notation "Sh[" X "]" => TopologicalSheaf Mod X
 local notation "single[" X "]" => DerivedCategory.Plus.singleFunctor Sh[X] 0
-local notation "PB[" f "]" => TopCat.Sheaf.pullback Mod f
-local notation "PF[" f "]" => TopCat.Sheaf.pushforward Mod f
+local notation "PB[" f "]" => TopologicalSheaf.pullback Mod f
+local notation "PF[" f "]" => TopologicalSheaf.pushforward Mod f
 
 private abbrev shiftBirth (r : ℝ≥0) (a : Plane) : Plane := fun i => a i + r
 
@@ -60,11 +60,11 @@ private theorem adj_res {X Y : TopCat.{0}} (l : X ⟶ Y) {G : Sh[Y]} {F : Sh[X]}
     (i : U ≤ (Opens.map l).obj V) (v : G.presheaf.obj (op V)) :
     f.hom.app (op U) (pullbackUnitRes k l G i v) =
       F.presheaf.map (homOfLE i).op
-        ((((TopCat.Sheaf.pullbackPushforwardAdjunction Mod l).homEquiv _ _) f).hom.app
+        ((((TopologicalSheaf.pullbackPushforwardAdjunction Mod l).homEquiv _ _) f).hom.app
           (op V) v) := by
   rw [Adjunction.homEquiv_unit]
   exact ConcreteCategory.congr_hom (f.hom.naturality (homOfLE i).op)
-    (((TopCat.Sheaf.pullbackPushforwardAdjunction Mod l).unit.app G).hom.app (op V) v)
+    (((TopologicalSheaf.pullbackPushforwardAdjunction Mod l).unit.app G).hom.app (op V) v)
 
 private theorem restrict_twice {X : TopCat.{0}} (F : Sh[X]) {U V W : Opens X}
     (i : U ≤ V) (j : V ≤ W) (v : F.presheaf.obj (op W)) :
@@ -73,7 +73,7 @@ private theorem restrict_twice {X : TopCat.{0}} (F : Sh[X]) {U V W : Opens X}
   (ConcreteCategory.congr_hom (F.presheaf.map_comp (homOfLE j).op (homOfLE i).op) v).symm
 
 private theorem corner_adjoint_generator (r : ℝ≥0) {a b : Plane} (h : b ≤ shiftBirth r a) :
-    ((((TopCat.Sheaf.pullbackPushforwardAdjunction Mod (corner r ≫ p Plane r)).homEquiv _ _)
+    ((((TopologicalSheaf.pullbackPushforwardAdjunction Mod (corner r ≫ p Plane r)).homEquiv _ _)
       (cornerGenerator k r h)).hom.app (op (strictOpen a))) (openGenerator k a) =
       (openBirth k b).presheaf.map
         (homOfLE ((map_corner_p_strictOpen r a).le.trans (strictOpen_antitone h))).op
@@ -365,9 +365,9 @@ private theorem id_single_comparison {C : Type*} [Category* C] [Abelian C]
 
 private theorem unit_single {X Y : TopCat.{0}} (q : X ⟶ Y) (F : Sh[Y]) :
     (derivedUnit k q).app ((single[Y]).obj F) =
-      (single[Y]).map ((TopCat.Sheaf.pullbackPushforwardAdjunction Mod q).unit.app F) ≫
+      (single[Y]).map ((TopologicalSheaf.pullbackPushforwardAdjunction Mod q).unit.app F) ≫
         boxLiftDerived k q q F := by
-  let u := (TopCat.Sheaf.pullbackPushforwardAdjunction Mod q).unit
+  let u := (TopologicalSheaf.pullbackPushforwardAdjunction Mod q).unit
   let K := singlePlus 0 F
   let C := BandConvolution.corrComparison k q q K
   have h : 𝟙 _ ≫ (derivedUnit k q).app (DerivedCategory.Plus.Q.obj K) =
@@ -381,8 +381,8 @@ private theorem unit_single {X Y : TopCat.{0}} (q : X ⟶ Y) (F : Sh[Y]) :
 
 section
 variable (K : Type) [Ring K] {X Y : TopCat.{0}}
-  [HasDerivedCategory (X.Sheaf (ModuleCat.{0} K))]
-  [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} K))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} K) X)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} K) Y)]
 
 private def alignedUnit {p q : X ⟶ Y} (e : p = q) :
     𝟭 _ ⟶ pullbackPlus K p ⋙ pushforwardPlus K q :=
@@ -404,11 +404,11 @@ private theorem normalize_iso {C D₀ : Type*} [Category* C] [Category* D₀] {F
 
 section
 variable (K : Type) [Ring K] (E : Type) [NormedAddCommGroup E]
-  [HasDerivedCategory ((space E).Sheaf (ModuleCat.{0} K))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} K) (space E))]
 
-private theorem normalize_radius {A : DerivedCategory.Plus ((space E).Sheaf (ModuleCat.{0} K))}
-    (s : ℝ) (hs : s = 0) [HasDerivedCategory ((D E s).Sheaf (ModuleCat.{0} K))]
-    (M : DerivedCategory.Plus ((space E).Sheaf (ModuleCat.{0} K)))
+private theorem normalize_radius {A : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} K) (space E))}
+    (s : ℝ) (hs : s = 0) [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} K) (D E s))]
+    (M : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} K) (space E)))
     (i : A ⟶ M) (l : A ⟶ (pullbackPlus K (p E s) ⋙ pushforwardPlus K (q E s)).obj M)
     (h : l = i ≫ (alignedUnit K (p_eq_q_of_eq_zero E s hs)).app M) :
     l ≫ (T0IsoOfEq K E s hs).hom.app M = i :=
@@ -426,7 +426,7 @@ private theorem fixtureSheafify (X : TopCat.{0}) :
 attribute [local instance 2200] fixtureSheafify
 
 @[instance_reducible] private noncomputable def fixtureDerived (X : TopCat.{0}) :
-    HasDerivedCategory (X.Sheaf Mod) := HasDerivedCategory.standard _
+    HasDerivedCategory (TopologicalSheaf Mod X) := HasDerivedCategory.standard _
 
 attribute [local instance 2200] fixtureDerived
 
@@ -434,9 +434,9 @@ private theorem diagonal_lift_ord {X : TopCat.{0}} (q : X ⟶ space Plane) {a d 
     (h : a ≤ d) (i : (Opens.map q).obj (strictOpen d) ≤ (Opens.map q).obj (strictOpen a)) :
     classify k d (F := (PB[q] ⋙ PF[q]).obj (openBirth k a))
       (pullbackUnitRes k q (openBirth k a) i (openGenerator k a)) =
-      inclusionMap k h ≫ (TopCat.Sheaf.pullbackPushforwardAdjunction Mod q).unit.app
+      inclusionMap k h ≫ (TopologicalSheaf.pullbackPushforwardAdjunction Mod q).unit.app
         (openBirth k a) := by
-  let u := (TopCat.Sheaf.pullbackPushforwardAdjunction Mod q).unit.app (openBirth k a)
+  let u := (TopologicalSheaf.pullbackPushforwardAdjunction Mod q).unit.app (openBirth k a)
   apply openBirth_hom_ext
   refine (classify_generator k d (F := (PB[q] ⋙ PF[q]).obj (openBirth k a)) _).trans ?_
   change pullbackUnitRes k q _ i _ = u.hom.app _ ((inclusionMap k h).hom.app _ _)
@@ -474,7 +474,7 @@ private theorem liftAlong_unit_refl {X : TopCat.{0}} (q : X ⟶ space Plane) {a 
   let B := openBirth k a
   let l := classify k d (F := (PB[q] ⋙ PF[q]).obj B)
     (pullbackUnitRes k q B i (openGenerator k a))
-  let u := (TopCat.Sheaf.pullbackPushforwardAdjunction Mod q).unit.app B
+  let u := (TopologicalSheaf.pullbackPushforwardAdjunction Mod q).unit.app B
   exact paste_unit (single[space Plane]) l (inclusionMap k h) u (boxLiftDerived k q q B)
     (unitAlong k (rfl : q = q) (derivedOpenBirth k a)) (diagonal_lift_ord k q h i)
     ((unitAlong_refl k q _).trans (unit_single k q B))

@@ -26,7 +26,7 @@ theorem exists_list_interval_decomposition (M : PModule.{u,0,u} k (Fin N))
   classical
   generalize hd : totalDimension M = d
   induction d using Nat.strong_induction_on generalizing M with
-  | h d ih =>
+  | ind d ih =>
     by_cases hzero : d = 0
     · exact ⟨[], ⟨zeroDimensionIso M (hd.trans hzero)⟩⟩
     · have hpos : 0 < totalDimension M := by omega

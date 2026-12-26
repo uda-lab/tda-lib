@@ -49,17 +49,18 @@ variable {k : Type} [Ring k]
 
 section transport
 
-variable {X Y : TopCat.{0}} [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))] [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
+variable {X Y : TopCat.{0}} [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
 
 /-- **Transport of cohomology along a homeomorphism.** For a homeomorphism `h : X ⟶ Y` and a
 sheaf `G` of `k`-modules on `X`, `Hⁱ(X; G) ≅ Hⁱ(Y; h_* G)`. -/
-def H_iso_of_homeo (h : X ⟶ Y) [IsIso h] (G : X.Sheaf (ModuleCat.{0} k)) (i : ℤ) :
+def H_iso_of_homeo (h : X ⟶ Y) [IsIso h] (G : TopologicalSheaf (ModuleCat.{0} k) X) (i : ℤ) :
     (DerivedCategory.Plus.homologyFunctor _ i).obj
         ((pushforwardPlus k (toPt X)).obj ((DerivedCategory.Plus.singleFunctor _ 0).obj G)) ≅
       (DerivedCategory.Plus.homologyFunctor _ i).obj
         ((pushforwardPlus k (toPt Y)).obj ((DerivedCategory.Plus.singleFunctor _ 0).obj
-          ((TopCat.Sheaf.pushforward (ModuleCat.{0} k) h).obj G))) :=
+          ((TopologicalSheaf.pushforward (ModuleCat.{0} k) h).obj G))) :=
   (DerivedCategory.Plus.homologyFunctor _ i).mapIso
     ((pushforwardPlusCompIso k h (toPt Y)).app _ ≪≫
       (pushforwardPlus k (toPt Y)).mapIso (rightDerivedFunctorPlusSingleIso _ 0 G))
@@ -67,7 +68,7 @@ def H_iso_of_homeo (h : X ⟶ Y) [IsIso h] (G : X.Sheaf (ModuleCat.{0} k)) (i : 
 /-- Along a homeomorphism `h : X ⟶ Y`, the derived unit `M ⟶ R(toPt X)_* (toPt X)⁻¹ M` is an
 isomorphism when the derived unit of `toPt Y` is one at `M`. -/
 theorem isIso_derivedUnit_toPt_app_of_homeo (h : X ⟶ Y) [IsIso h]
-    (M : DerivedCategory.Plus (pt.Sheaf (ModuleCat.{0} k)))
+    (M : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) pt))
     (hM : IsIso ((derivedUnit k (toPt Y)).app M)) : IsIso ((derivedUnit k (toPt X)).app M) := by
   rw [← comp_toPt h, derivedUnit_comp_app']
   infer_instance
@@ -76,10 +77,10 @@ end transport
 
 /-- On a singleton interval the derived unit `𝟭 ⟶ (toPt _)⁻¹ ⋙ R(toPt _)_*` is invertible. -/
 theorem isIso_derivedUnit_toPt_Icc_self (u : ℝ)
-    [HasDerivedCategory ((TopCat.of (Set.Icc u u)).Sheaf (ModuleCat.{0} k))]
-    [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))] :
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc u u)))]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)] :
     IsIso (derivedUnit k (toPt (TopCat.of (Set.Icc u u)))) :=
-  inferInstance
+  isIso_derivedUnit k (toPt (TopCat.of (Set.Icc u u)))
 
 namespace BandConvolution
 
@@ -122,10 +123,10 @@ theorem fibreIso_toPt (a y : ℝ) : (fibreIso a y).hom ≫ toPt _ = toPt (fibre 
 
 /-- **Fibres of `q a` have cohomological dimension at most one.** For every sheaf `G` of
 `k`-modules on the fibre `(q a)⁻¹ {y}`, `Hⁱ((q a)⁻¹ {y}; G) = 0` for `2 ≤ i`. -/
-theorem isZero_H_fibre {a y : ℝ} [HasDerivedCategory ((fibre a y).Sheaf (ModuleCat.{0} k))]
-    [HasDerivedCategory ((TopCat.of (Set.Icc (y - a) (y + a))).Sheaf (ModuleCat.{0} k))]
-    [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
-    (G : (fibre a y).Sheaf (ModuleCat.{0} k)) {i : ℤ} (hi : 2 ≤ i) :
+theorem isZero_H_fibre {a y : ℝ} [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (fibre a y))]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc (y - a) (y + a))))]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
+    (G : TopologicalSheaf (ModuleCat.{0} k) (fibre a y)) {i : ℤ} (hi : 2 ≤ i) :
     IsZero ((DerivedCategory.Plus.homologyFunctor _ i).obj
       ((pushforwardPlus k (toPt (fibre a y))).obj
         ((DerivedCategory.Plus.singleFunctor _ 0).obj G))) :=
@@ -135,9 +136,9 @@ theorem isZero_H_fibre {a y : ℝ} [HasDerivedCategory ((fibre a y).Sheaf (Modul
 `N ⟶ R(toPt _)_* (toPt _)⁻¹ N` on the fibre `(q a)⁻¹ {y}` is an isomorphism for every sheaf `N`
 of `k`-modules on the point. -/
 theorem isIso_derivedUnit_toPt_fibre {a : ℝ} (ha : 0 ≤ a) (y : ℝ)
-    [HasDerivedCategory ((fibre a y).Sheaf (ModuleCat.{0} k))]
-    [HasDerivedCategory ((TopCat.of (Set.Icc (y - a) (y + a))).Sheaf (ModuleCat.{0} k))]
-    [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))] (N : pt.Sheaf (ModuleCat.{0} k)) :
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (fibre a y))]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc (y - a) (y + a))))]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)] (N : TopologicalSheaf (ModuleCat.{0} k) pt) :
     IsIso ((derivedUnit k (toPt (fibre a y))).app
       ((DerivedCategory.Plus.singleFunctor _ 0).obj N)) :=
   isIso_derivedUnit_toPt_app_of_homeo (fibreIso a y).hom _

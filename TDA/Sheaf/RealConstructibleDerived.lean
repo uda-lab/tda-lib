@@ -7,7 +7,7 @@ import TDA.Sheaf.HereditarySplitting
 
 Fix strictly increasing breakpoints `p : Fin m → ℝ` (`hp : StrictMono p`) and a field `k`; write
 `Φ = extension k hp` and `Γ = sections k p` (`TDA.Sheaf.RealConstructible`). Objects `K` live in
-Mathlib's derived category `DerivedCategory (TopCat.Sheaf (ModuleCat.{0} k) realLine)` of all
+Mathlib's derived category `DerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine)` of all
 sheaves of `k`-modules on `ℝ`, for an instance `HasDerivedCategory`, with `Hⁱ K` its cohomology
 sheaves and `F[-i] = (singleFunctor _ i).obj F`. Boundedness is that of the canonical
 t-structure (`K.IsGE a`, `K.IsLE b`).
@@ -49,14 +49,27 @@ universe w
 
 variable (k : Type) [Field k] {m : ℕ} {p : Fin m → ℝ}
 
+private theorem finiteDimensional_carrierSections (hp : StrictMono p)
+    {F : TopologicalSheaf (ModuleCat.{0} k) realLine} (hF : IsConstructible (breakpoints p) F)
+    (X : Paths (Vertex (orient m))) :
+    FiniteDimensional k (((TopologicalSheaf.asSource (sections k p)).obj F).obj X) :=
+  finiteDimensional_sections k hp hF X
+
+private local instance (hp : StrictMono p) (M : Diagram k (orient m))
+    [∀ X, FiniteDimensional k (M.obj X)] (X : Paths (Vertex (orient m))) :
+    FiniteDimensional k
+      (((TopologicalSheaf.asSource (sections k p)).obj
+        ((TopologicalSheaf.asTarget (extension k hp)).obj M)).obj X) :=
+  finiteDimensional_sections_extension k hp M X
+
 /-! ### Interval sheaves of a barcode -/
 
 /-- The sheaf of a list `xs` of intervals of the strata path: the iterated biproduct
 `⊞_{J ∈ xs} Φ (interval J)` of the interval sheaves, `0` for the empty list. -/
 noncomputable def intervalSheafSum (hp : StrictMono p) :
-    List (FiniteInterval (2 * m + 1)) → TopCat.Sheaf (ModuleCat.{0} k) realLine
+    List (FiniteInterval (2 * m + 1)) → TopologicalSheaf (ModuleCat.{0} k) realLine
   | [] => 0
-  | J :: xs => (extension k hp).obj (interval (orient m) J) ⊞ intervalSheafSum hp xs
+  | J :: xs => (TopologicalSheaf.asTarget (extension k hp)).obj (interval (orient m) J) ⊞ intervalSheafSum hp xs
 
 @[simp]
 theorem intervalSheafSum_nil (hp : StrictMono p) : intervalSheafSum k hp [] = 0 := rfl
@@ -65,28 +78,28 @@ theorem intervalSheafSum_nil (hp : StrictMono p) : intervalSheafSum k hp [] = 0 
 theorem intervalSheafSum_cons (hp : StrictMono p) (J : FiniteInterval (2 * m + 1))
     (xs : List (FiniteInterval (2 * m + 1))) :
     intervalSheafSum k hp (J :: xs) =
-      ((extension k hp).obj (interval (orient m) J) ⊞ intervalSheafSum k hp xs) := rfl
+      ((TopologicalSheaf.asTarget (extension k hp)).obj (interval (orient m) J) ⊞ intervalSheafSum k hp xs) := rfl
 
 /-- `Φ` of an interval sum of diagrams is the interval sum of the interval sheaves: `Φ` is
 additive. -/
 noncomputable def extensionIntervalSumIso (hp : StrictMono p)
     (xs : List (FiniteInterval (2 * m + 1))) :
-    (extension k hp).obj (intervalSum (orient m) xs) ≅ intervalSheafSum k hp xs := by
-  haveI := preservesBinaryBiproducts_of_preservesBiproducts (extension k hp)
+    (TopologicalSheaf.asTarget (extension k hp)).obj (intervalSum (orient m) xs) ≅ intervalSheafSum k hp xs := by
+  haveI := preservesBinaryBiproducts_of_preservesBiproducts (TopologicalSheaf.asTarget (extension k hp))
   induction xs with
-  | nil => exact (extension k hp).mapZeroObject
-  | cons J xs ih => exact (extension k hp).mapBiprod _ _ ≪≫ biprod.mapIso (Iso.refl _) ih
+  | nil => exact (TopologicalSheaf.asTarget (extension k hp)).mapZeroObject
+  | cons J xs ih => exact (TopologicalSheaf.asTarget (extension k hp)).mapBiprod _ _ ≪≫ biprod.mapIso (Iso.refl _) ih
 
 /-- The sheaf of a barcode `B`: the interval sum `⊞_{J ∈ B} Φ (interval J)` over the list
 representative of `B` used by D2's `barcodeDiagram`. -/
 noncomputable def barcodeSheaf (hp : StrictMono p) (B : Multiset (FiniteInterval (2 * m + 1))) :
-    TopCat.Sheaf (ModuleCat.{0} k) realLine :=
+    TopologicalSheaf (ModuleCat.{0} k) realLine :=
   intervalSheafSum k hp B.toList
 
 /-- `Φ (barcodeDiagram B) ≅ barcodeSheaf B`. -/
 noncomputable def extensionBarcodeDiagramIso (hp : StrictMono p)
     (B : Multiset (FiniteInterval (2 * m + 1))) :
-    (extension k hp).obj (barcodeDiagram (orient m) B) ≅ barcodeSheaf k hp B :=
+    (TopologicalSheaf.asTarget (extension k hp)).obj (barcodeDiagram (orient m) B) ≅ barcodeSheaf k hp B :=
   extensionIntervalSumIso k hp B.toList
 
 /-- The sheaf of a barcode is constructible. -/
@@ -97,57 +110,59 @@ theorem isConstructible_barcodeSheaf (hp : StrictMono p)
     (isConstructible_extension k hp fun _ => inferInstance)
 
 /-- The sections of the sheaf of a barcode over the stars are finite-dimensional, so
-`barcode ((sections k p).obj (barcodeSheaf k hp B))` elaborates without a local instance. -/
+`barcode ((TopologicalSheaf.asSource (sections k p)).obj (barcodeSheaf k hp B))` elaborates without a local instance. -/
 instance finiteDimensional_sections_barcodeSheaf (hp : StrictMono p)
     (B : Multiset (FiniteInterval (2 * m + 1))) (X : Paths (Vertex (orient m))) :
-    FiniteDimensional k (((sections k p).obj (barcodeSheaf k hp B)).obj X) :=
-  finiteDimensional_sections k hp (isConstructible_barcodeSheaf k hp B) X
+    FiniteDimensional k (((TopologicalSheaf.asSource (sections k p)).obj (barcodeSheaf k hp B)).obj X) :=
+  finiteDimensional_carrierSections k hp (isConstructible_barcodeSheaf k hp B) X
 
 /-- **The barcode of the sheaf of a barcode** `B` is `B`: `Γ (barcodeSheaf B) ≅ barcodeDiagram B`
 through D1's counit. -/
 theorem barcode_sections_barcodeSheaf (hp : StrictMono p)
     (B : Multiset (FiniteInterval (2 * m + 1))) :
-    barcode ((sections k p).obj (barcodeSheaf k hp B)) = B :=
-  barcode_eq_of_iso _ ((sections k p).mapIso (extensionBarcodeDiagramIso k hp B).symm ≪≫
+    barcode ((TopologicalSheaf.asSource (sections k p)).obj (barcodeSheaf k hp B)) = B :=
+  barcode_eq_of_iso _ ((TopologicalSheaf.asSource (sections k p)).mapIso (extensionBarcodeDiagramIso k hp B).symm ≪≫
     (extensionSectionsIso k hp).app _)
 
 /-- A sheaf with a single interval sheaf: `barcode (Γ (Φ (interval J))) = {J}`. -/
 theorem barcode_sections_extension_interval (hp : StrictMono p) (J : FiniteInterval (2 * m + 1)) :
-    barcode ((sections k p).obj ((extension k hp).obj (interval (orient m) J))) = {J} :=
+    barcode ((TopologicalSheaf.asSource (sections k p)).obj ((TopologicalSheaf.asTarget (extension k hp)).obj (interval (orient m) J))) = {J} :=
   barcode_eq_of_iso_intervalSum _ (xs := [J])
     ((extensionSectionsIso k hp).app (interval (orient m) J) ≪≫ isoBiprodZero (isZero_zero _))
 
 /-- A zero sheaf is constructible. -/
 theorem isConstructible_of_isZero (hp : StrictMono p)
-    {F : TopCat.Sheaf (ModuleCat.{0} k) realLine} (hF : IsZero F) :
+    {F : TopologicalSheaf (ModuleCat.{0} k) realLine} (hF : IsZero F) :
     IsConstructible (breakpoints p) F :=
-  isConstructible_of_iso (((extension k hp).map_isZero (isZero_zero _)).iso hF)
+  isConstructible_of_iso (((TopologicalSheaf.asTarget (extension k hp)).map_isZero (isZero_zero _)).iso hF)
     (isConstructible_extension k hp fun _ => inferInstance)
 
 /-! ### Constructible cohomology -/
 
-variable [HasDerivedCategory.{w} (TopCat.Sheaf (ModuleCat.{0} k) realLine)]
+variable [HasDerivedCategory.{w} (TopologicalSheaf (ModuleCat.{0} k) realLine)]
 
 /-- An object `K` of the derived category of sheaves of `k`-modules on `ℝ` **has constructible
 cohomology** for the breakpoints of `p` when every cohomology sheaf `Hⁱ K` is constructible for
 them. -/
 def HasConstructibleCohomology (p : Fin m → ℝ)
-    (K : DerivedCategory (TopCat.Sheaf (ModuleCat.{0} k) realLine)) : Prop :=
-  ∀ i : ℤ, IsConstructible (breakpoints p) ((homologyFunctor _ i).obj K)
+    (K : DerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine)) : Prop :=
+  ∀ i : ℤ, IsConstructible (breakpoints p)
+    ((homologyFunctor (TopologicalSheaf (ModuleCat.{0} k) realLine) i).obj K)
 
 variable {k}
 
 /-- Constructible cohomology is invariant under isomorphism. -/
 theorem HasConstructibleCohomology.of_iso
-    {K L : DerivedCategory (TopCat.Sheaf (ModuleCat.{0} k) realLine)} (e : K ≅ L)
+    {K L : DerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine)} (e : K ≅ L)
     (hK : HasConstructibleCohomology k p K) : HasConstructibleCohomology k p L :=
-  fun i => isConstructible_of_iso ((homologyFunctor _ i).mapIso e) (hK i)
+  fun i => isConstructible_of_iso
+    ((homologyFunctor (TopologicalSheaf (ModuleCat.{0} k) realLine) i).mapIso e) (hK i)
 
 /-- **Constructible cohomology is monotone in the breakpoints**: if the breakpoints of `p` are
 among those of `q`, cohomology constructible for `p` is constructible for `q`. -/
 theorem HasConstructibleCohomology.mono {m' : ℕ} {q : Fin m' → ℝ}
     (hpq : breakpoints p ⊆ breakpoints q)
-    {K : DerivedCategory (TopCat.Sheaf (ModuleCat.{0} k) realLine)}
+    {K : DerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine)}
     (hK : HasConstructibleCohomology k p K) : HasConstructibleCohomology k q K :=
   fun i => (hK i).mono hpq
 
@@ -155,7 +170,7 @@ variable (k)
 
 /-- A constructible sheaf placed in one degree has constructible cohomology. -/
 theorem hasConstructibleCohomology_singleFunctor (hp : StrictMono p)
-    {F : TopCat.Sheaf (ModuleCat.{0} k) realLine} (hF : IsConstructible (breakpoints p) F)
+    {F : TopologicalSheaf (ModuleCat.{0} k) realLine} (hF : IsConstructible (breakpoints p) F)
     (n : ℤ) : HasConstructibleCohomology k p ((singleFunctor _ n).obj F) := fun i => by
   by_cases h : i = n
   · subst h
@@ -178,9 +193,10 @@ theorem hasConstructibleCohomology_biproduct (hp : StrictMono p) (S : Finset ℤ
 degrees and every `Hⁱ K` with `i ∈ T` is constructible for its own finite set `S i`, contained in
 the breakpoints of `p`, then `K` has constructible cohomology for the breakpoints of `p`. -/
 theorem hasConstructibleCohomology_of_isConstructible (hp : StrictMono p)
-    {K : DerivedCategory (TopCat.Sheaf (ModuleCat.{0} k) realLine)} (T : Finset ℤ)
+    {K : DerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine)} (T : Finset ℤ)
     (S : ℤ → Finset ℝ) (hS : ∀ i ∈ T, S i ⊆ breakpoints p)
-    (hK : ∀ i ∈ T, IsConstructible (S i) ((homologyFunctor _ i).obj K))
+    (hK : ∀ i ∈ T, IsConstructible (S i)
+      ((homologyFunctor (TopologicalSheaf (ModuleCat.{0} k) realLine) i).obj K))
     (hz : ∀ i ∉ T, IsZero ((homologyFunctor _ i).obj K)) : HasConstructibleCohomology k p K :=
   fun i => by
     by_cases hi : i ∈ T
@@ -191,7 +207,7 @@ theorem hasConstructibleCohomology_of_isConstructible (hp : StrictMono p)
 cohomology in `[a, b]`, all constructible for the breakpoints of `p`, is the direct sum
 `⨁_{i ∈ [a, b]} (Hⁱ K)[-i]` of its shifted cohomology sheaves. -/
 theorem exists_iso_biproduct_homology_of_constructible (hp : StrictMono p)
-    (K : DerivedCategory (TopCat.Sheaf (ModuleCat.{0} k) realLine)) (a b : ℤ) [K.IsGE a]
+    (K : DerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine)) (a b : ℤ) [K.IsGE a]
     [K.IsLE b] (hK : HasConstructibleCohomology k p K) :
     Nonempty (K ≅ ⨁ fun i : Finset.Icc a b =>
       (singleFunctor _ i).obj ((homologyFunctor _ i).obj K)) := by
@@ -205,47 +221,47 @@ theorem exists_iso_biproduct_homology_of_constructible (hp : StrictMono p)
 (D2) of the diagram `Γ (Hⁱ K)` of sections of the cohomology sheaf `Hⁱ K` over the stars: a
 multiset of intervals of the strata path `orient m`. -/
 noncomputable def gradedBarcode (hp : StrictMono p)
-    (K : DerivedCategory (TopCat.Sheaf (ModuleCat.{0} k) realLine))
+    (K : DerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine))
     (hK : HasConstructibleCohomology k p K) (i : ℤ) : Multiset (FiniteInterval (2 * m + 1)) :=
-  haveI := finiteDimensional_sections k hp (hK i)
-  barcode ((sections k p).obj ((homologyFunctor _ i).obj K))
+  haveI := finiteDimensional_carrierSections k hp (hK i)
+  barcode ((TopologicalSheaf.asSource (sections k p)).obj ((homologyFunctor _ i).obj K))
 
 /-- The graded barcode in degree `i` is the multiset of any decomposition of `Γ (Hⁱ K)`. -/
 theorem gradedBarcode_eq_of_iso_barcodeDiagram (hp : StrictMono p)
-    {K : DerivedCategory (TopCat.Sheaf (ModuleCat.{0} k) realLine)}
+    {K : DerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine)}
     (hK : HasConstructibleCohomology k p K) {i : ℤ} {B : Multiset (FiniteInterval (2 * m + 1))}
-    (e : (sections k p).obj ((homologyFunctor _ i).obj K) ≅ barcodeDiagram (orient m) B) :
+    (e : (TopologicalSheaf.asSource (sections k p)).obj ((homologyFunctor _ i).obj K) ≅ barcodeDiagram (orient m) B) :
     gradedBarcode k hp K hK i = B :=
-  haveI := finiteDimensional_sections k hp (hK i)
+  haveI := finiteDimensional_carrierSections k hp (hK i)
   barcode_eq_of_iso _ e
 
 /-- **Invariance.** Isomorphic objects have equal graded barcodes in every degree. -/
 theorem gradedBarcode_eq_of_iso (hp : StrictMono p)
-    {K L : DerivedCategory (TopCat.Sheaf (ModuleCat.{0} k) realLine)} (e : K ≅ L)
+    {K L : DerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine)} (e : K ≅ L)
     (hK : HasConstructibleCohomology k p K) (hL : HasConstructibleCohomology k p L) (i : ℤ) :
     gradedBarcode k hp K hK i = gradedBarcode k hp L hL i :=
-  haveI := finiteDimensional_sections k hp (hK i)
-  haveI := finiteDimensional_sections k hp (hL i)
-  barcode_eq_of_iso' ((sections k p).mapIso ((homologyFunctor _ i).mapIso e))
+  haveI := finiteDimensional_carrierSections k hp (hK i)
+  haveI := finiteDimensional_carrierSections k hp (hL i)
+  barcode_eq_of_iso' ((TopologicalSheaf.asSource (sections k p)).mapIso ((homologyFunctor _ i).mapIso e))
 
 /-- The graded barcode vanishes in a degree where the cohomology sheaf is zero. -/
 theorem gradedBarcode_eq_zero_of_isZero (hp : StrictMono p)
-    {K : DerivedCategory (TopCat.Sheaf (ModuleCat.{0} k) realLine)}
+    {K : DerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine)}
     (hK : HasConstructibleCohomology k p K) {i : ℤ} (h : IsZero ((homologyFunctor _ i).obj K)) :
     gradedBarcode k hp K hK i = 0 :=
-  haveI := finiteDimensional_sections k hp (hK i)
-  barcode_eq_zero_of_isZero _ ((sections k p).map_isZero h)
+  haveI := finiteDimensional_carrierSections k hp (hK i)
+  barcode_eq_zero_of_isZero _ ((TopologicalSheaf.asSource (sections k p)).map_isZero h)
 
 /-- The graded barcode vanishes below the degrees of `K`. -/
 theorem gradedBarcode_eq_zero_of_lt (hp : StrictMono p)
-    {K : DerivedCategory (TopCat.Sheaf (ModuleCat.{0} k) realLine)}
+    {K : DerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine)}
     (hK : HasConstructibleCohomology k p K) {a i : ℤ} [K.IsGE a] (h : i < a) :
     gradedBarcode k hp K hK i = 0 :=
   gradedBarcode_eq_zero_of_isZero k hp hK (isZero_of_isGE K a i h)
 
 /-- The graded barcode vanishes above the degrees of `K`. -/
 theorem gradedBarcode_eq_zero_of_gt (hp : StrictMono p)
-    {K : DerivedCategory (TopCat.Sheaf (ModuleCat.{0} k) realLine)}
+    {K : DerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine)}
     (hK : HasConstructibleCohomology k p K) {b i : ℤ} [K.IsLE b] (h : b < i) :
     gradedBarcode k hp K hK i = 0 :=
   gradedBarcode_eq_zero_of_isZero k hp hK (isZero_of_isLE K b i h)
@@ -253,30 +269,30 @@ theorem gradedBarcode_eq_zero_of_gt (hp : StrictMono p)
 /-- **A constructible sheaf placed in degree `n`** has the barcode of `Γ F` in degree `n` and the
 empty barcode in every other degree. -/
 theorem gradedBarcode_singleFunctor (hp : StrictMono p)
-    {F : TopCat.Sheaf (ModuleCat.{0} k) realLine} (hF : IsConstructible (breakpoints p) F)
+    {F : TopologicalSheaf (ModuleCat.{0} k) realLine} (hF : IsConstructible (breakpoints p) F)
     (n i : ℤ) :
     gradedBarcode k hp ((singleFunctor _ n).obj F)
         (hasConstructibleCohomology_singleFunctor k hp hF n) i =
       if i = n then
-        (haveI := finiteDimensional_sections k hp hF; barcode ((sections k p).obj F))
+        (haveI := finiteDimensional_carrierSections k hp hF; barcode ((TopologicalSheaf.asSource (sections k p)).obj F))
       else 0 := by
-  have := finiteDimensional_sections k hp hF
+  have := finiteDimensional_carrierSections k hp hF
   split_ifs with h
   · subst h
-    have := finiteDimensional_sections k hp
+    have := finiteDimensional_carrierSections k hp
       (hasConstructibleCohomology_singleFunctor k hp hF i i)
-    exact barcode_eq_of_iso' ((sections k p).mapIso
+    exact barcode_eq_of_iso' ((TopologicalSheaf.asSource (sections k p)).mapIso
       ((singleFunctorCompHomologyFunctorIso _ i).app F))
   · exact gradedBarcode_eq_zero_of_isZero k hp _ (isZero_homology_singleFunctor_obj F h)
 
 /-- The cohomology sheaf in degree `i` is the sheaf of the degree-`i` graded barcode. -/
 theorem nonempty_homology_iso_barcodeSheaf (hp : StrictMono p)
-    (K : DerivedCategory (TopCat.Sheaf (ModuleCat.{0} k) realLine))
+    (K : DerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine))
     (hK : HasConstructibleCohomology k p K) (i : ℤ) :
     Nonempty ((homologyFunctor _ i).obj K ≅ barcodeSheaf k hp (gradedBarcode k hp K hK i)) := by
-  have := finiteDimensional_sections k hp (hK i)
+  have := finiteDimensional_carrierSections k hp (hK i)
   exact ⟨(sectionsExtensionIso k hp).app ⟨_, hK i⟩ ≪≫
-    (extension k hp).mapIso (barcodeIso ((sections k p).obj ((homologyFunctor _ i).obj K))) ≪≫
+    (TopologicalSheaf.asTarget (extension k hp)).mapIso (barcodeIso ((TopologicalSheaf.asSource (sections k p)).obj ((homologyFunctor _ i).obj K))) ≪≫
     extensionBarcodeDiagramIso k hp _⟩
 
 /-- **The decomposition.** An object `K` of the derived category of sheaves of `k`-modules on `ℝ`
@@ -285,7 +301,7 @@ shifted interval sheaves given by its graded barcode:
 `K ≅ ⨁_{i ∈ [a, b]} ⨁_{J ∈ gradedBarcode K i} (Φ (interval J))[-i]`, the inner sum being
 `barcodeSheaf k hp (gradedBarcode k hp K hK i)`. -/
 theorem exists_iso_biproduct_barcodeSheaf (hp : StrictMono p)
-    (K : DerivedCategory (TopCat.Sheaf (ModuleCat.{0} k) realLine)) (a b : ℤ) [K.IsGE a]
+    (K : DerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine)) (a b : ℤ) [K.IsGE a]
     [K.IsLE b] (hK : HasConstructibleCohomology k p K) :
     Nonempty (K ≅ ⨁ fun i : Finset.Icc a b =>
       (singleFunctor _ i).obj (barcodeSheaf k hp (gradedBarcode k hp K hK i))) := by
@@ -297,7 +313,7 @@ theorem exists_iso_biproduct_barcodeSheaf (hp : StrictMono p)
 finite set `S` of degrees and multisets `B x` of intervals, then the graded barcode of `K` in
 every degree `i ∈ S` is `B i`. -/
 theorem gradedBarcode_eq_of_iso_biproduct (hp : StrictMono p)
-    {K : DerivedCategory (TopCat.Sheaf (ModuleCat.{0} k) realLine)}
+    {K : DerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine)}
     (hK : HasConstructibleCohomology k p K) {S : Finset ℤ}
     {B : ℤ → Multiset (FiniteInterval (2 * m + 1))}
     (e : K ≅ ⨁ fun x : S => (singleFunctor _ x).obj (barcodeSheaf k hp (B x))) {i : ℤ}
@@ -305,13 +321,13 @@ theorem gradedBarcode_eq_of_iso_biproduct (hp : StrictMono p)
   obtain ⟨f⟩ := nonempty_iso_homology_of_iso_biproduct_single
     (X := fun x => barcodeSheaf k hp (B x)) e hi
   exact gradedBarcode_eq_of_iso_barcodeDiagram k hp hK
-    ((sections k p).mapIso (f.symm ≪≫ (extensionBarcodeDiagramIso k hp (B i)).symm) ≪≫
+    ((TopologicalSheaf.asSource (sections k p)).mapIso (f.symm ≪≫ (extensionBarcodeDiagramIso k hp (B i)).symm) ≪≫
       (extensionSectionsIso k hp).app _)
 
 /-- Outside the degrees of a decomposition `K ≅ ⨁_{x ∈ S} (barcodeSheaf k hp (B x))[-x]` the
 graded barcode is empty. -/
 theorem gradedBarcode_eq_zero_of_iso_biproduct (hp : StrictMono p)
-    {K : DerivedCategory (TopCat.Sheaf (ModuleCat.{0} k) realLine)}
+    {K : DerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine)}
     (hK : HasConstructibleCohomology k p K) {S : Finset ℤ}
     {B : ℤ → Multiset (FiniteInterval (2 * m + 1))}
     (e : K ≅ ⨁ fun x : S => (singleFunctor _ x).obj (barcodeSheaf k hp (B x))) {i : ℤ}

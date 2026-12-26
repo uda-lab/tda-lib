@@ -34,7 +34,7 @@ def coordinates (U : Opens realLine) (L : PreAbstractSimplicialComplex I) : Prop
 
 section Read
 
-private theorem cochainBiproducts : HasFiniteBiproducts (X.Sheaf (ModuleCat.{0} k)) :=
+private theorem cochainBiproducts : HasFiniteBiproducts (TopologicalSheaf (ModuleCat.{0} k) X) :=
   Abelian.hasFiniteBiproducts
 
 attribute [local instance] cochainBiproducts
@@ -106,11 +106,12 @@ private theorem row_scalar (r : ℕ) (v : (G[U]).obj (term J A F₀ r))
     (G[U]).map (row J A F₀ r (faceIncl h.1 (r + 1) t) j) v =
       u k A f t.1 U (readScalar k J A f h r v (deletedFace L r t j)) := by
   have hs : (deletedFace L r t j).1 ⊆ t.1 := Finset.erase_subset _ _
-  rewrite [row, Functor.map_comp, ModuleCat.comp_apply, ← u_face k A f hs U,
+  delta row
+  rewrite [Functor.map_comp, ModuleCat.comp_apply, ← u_face k A f hs U,
     ModuleCat.comp_apply, readScalar_proj]
   rfl
 
-private def evalSection {D D' : X.Sheaf (ModuleCat.{0} k)} (U : Opens realLine)
+private def evalSection {D D' : TopologicalSheaf (ModuleCat.{0} k) X} (U : Opens realLine)
     (v : (G[U]).obj D) : (D ⟶ D') →+ (G[U]).obj D' where
   toFun g := (G[U]).map g v
   map_zero' := by rw [Functor.map_zero]; rfl
@@ -123,7 +124,9 @@ private theorem readScalar_delta (r : ℕ) (v : (G[U]).obj (term J A F₀ r))
         readScalar k J A f h r v (deletedFace L r t j) := by
   have := scalar_iso k J A f h t
   apply (ModuleCat.mono_iff_injective (u k A f t.1 U)).mp inferInstance
-  rw [readScalar_proj, ← ModuleCat.comp_apply, ← Functor.map_comp, delta, biproduct.lift_π]
+  rw [readScalar_proj, ← ModuleCat.comp_apply, ← Functor.map_comp]
+  delta FiniteClosedResolution.delta
+  rw [biproduct.lift_π]
   change evalSection k f U v (∑ j : Fin (r + 2), (-1 : ℤ) ^ j.val •
     row J A F₀ r (faceIncl h.1 (r + 1) t) j) = _
   rw [map_sum, map_sum]

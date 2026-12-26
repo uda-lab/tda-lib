@@ -114,22 +114,22 @@ private theorem contract_diagonal (m : M) : (fun _ : Face K 0 => m) H.apexFace =
 end Cochains
 
 variable (J : Finset I) {X : TopCat.{0}} (A : I → Set X) {k : Type} [Ring k]
-  (F : X.Sheaf (ModuleCat.{0} k))
+  (F : TopologicalSheaf (ModuleCat.{0} k) X)
 
 /-- The face set of the simplex is finite even for an infinite ambient label type. -/
 instance finiteSimplexFaces : Finite (TotalFace (simplexOn J)) :=
   Finite.of_injective (fun s => (⟨s.1, Finset.mem_powerset.mpr s.2.2⟩ : ↥J.powerset))
     (fun _ _ h => Subtype.ext (congrArg (fun t : ↥J.powerset => t.val) h))
 
-private theorem sheafBiproducts : HasFiniteBiproducts (X.Sheaf (ModuleCat.{0} k)) :=
+private theorem sheafBiproducts : HasFiniteBiproducts (TopologicalSheaf (ModuleCat.{0} k) X) :=
   Abelian.hasFiniteBiproducts
 
 attribute [local instance] sheafBiproducts
 
 section Product
 
-variable {D : Type} [Finite D] (G : X.Sheaf (ModuleCat.{0} k) ⥤ ModuleCat.{0} k)
-  [G.Additive] (B : D → X.Sheaf (ModuleCat.{0} k))
+variable {D : Type} [Finite D] (G : TopologicalSheaf (ModuleCat.{0} k) X ⥤ ModuleCat.{0} k)
+  [G.Additive] (B : D → TopologicalSheaf (ModuleCat.{0} k) X)
 
 /-- Apply an additive functor to a finite biproduct and read its module coordinates. -/
 def productIso : G.obj (⨁ B) ≅ ModuleCat.of k (∀ i, G.obj (B i)) :=
@@ -202,7 +202,7 @@ theorem diagonal_proj (s : Face (simplexOn J) 0) :
   biproduct.lift_π _ s
 
 /-- Stalks of sheaves of modules on the ambient space. -/
-abbrev st (x : X) := TopCat.Sheaf.forget (ModuleCat.{0} k) X ⋙
+abbrev st (x : X) := TopologicalSheaf.forget (ModuleCat.{0} k) X ⋙
   TopCat.Presheaf.stalkFunctor (ModuleCat.{0} k) x
 
 /-- Labels whose subspaces contain the point. -/
@@ -314,7 +314,7 @@ theorem stalkEquiv_proj (x : X) (r : ℕ) (v : (st x).obj (term J A F r))
         (faceIncl (simplexOn_mono (survivors_subset J A x)) r s)) v :=
   read_proj J A F x r v s
 
-private theorem map_comp_apply {U V W : X.Sheaf (ModuleCat.{0} k)} (x : X)
+private theorem map_comp_apply {U V W : TopologicalSheaf (ModuleCat.{0} k) X} (x : X)
     (f : U ⟶ V) (g : V ⟶ W) (v : (st x).obj U) :
     (st x).map g ((st x).map f v) = (st x).map (f ≫ g) v := by
   rw [Functor.map_comp]
@@ -343,7 +343,7 @@ private theorem row_apply (x : X) (r : ℕ) (v : (st x).obj (term J A F r))
     ← map_comp_apply, stalkEquiv_proj]
   rfl
 
-private def evalStalk {U V : X.Sheaf (ModuleCat.{0} k)} (x : X) (v : (st x).obj U) :
+private def evalStalk {U V : TopologicalSheaf (ModuleCat.{0} k) X} (x : X) (v : (st x).obj U) :
     (U ⟶ V) →+ (st x).obj V where
   toFun f := (st x).map f v
   map_zero' := by rw [Functor.map_zero]; rfl
@@ -372,7 +372,7 @@ private theorem stalk_cob (x : X) (r : ℕ) (v : (st x).obj (term J A F r)) :
       cob r (stalkEquiv J A F hc x r v) :=
   funext (stalkEquiv_delta J A F hc x r v)
 
-private theorem zero_of_stalk {U V : X.Sheaf (ModuleCat.{0} k)} (f : U ⟶ V)
+private theorem zero_of_stalk {U V : TopologicalSheaf (ModuleCat.{0} k) X} (f : U ⟶ V)
     (h : ∀ (x : X) (v : (st x).obj U), (st x).map f v = 0) : f = 0 := by
   apply Sheaf.hom_ext
   apply NatTrans.ext
@@ -393,7 +393,7 @@ theorem delta_sq (r : ℕ) : delta J A F r ≫ delta J A F (r + 1) = 0 := by
   rw [← map_comp_apply, stalk_cob, stalk_cob, cob_sq, map_zero]
 
 /-- The complex of restrictions to finite intersections of closed subspaces. -/
-abbrev C : CochainComplex (X.Sheaf (ModuleCat.{0} k)) ℕ :=
+abbrev C : CochainComplex (TopologicalSheaf (ModuleCat.{0} k) X) ℕ :=
   CochainComplex.of (term J A F) (delta J A F) (delta_sq J A F hc)
 
 /-- The consecutive differential is the alternating restriction map. -/
@@ -520,7 +520,7 @@ theorem quasi_a : QuasiIso (a J A F hc) := by
 local notation "e" => ComplexShape.embeddingUpNat
 
 /-- The resolution extended by zero to negative integer degrees. -/
-abbrev R : CochainComplex.Plus (X.Sheaf (ModuleCat.{0} k)) :=
+abbrev R : CochainComplex.Plus (TopologicalSheaf (ModuleCat.{0} k) X) :=
   ⟨(C J A F hc).extend e, 0, inferInstance⟩
 
 /-- The diagonal from the degree-zero single complex in the bounded below category. -/

@@ -294,7 +294,8 @@ private theorem isLocallyConstant_posIndicator (k : Type) [Ring k] :
   · filter_upwards [(isOpen_lt continuous_re continuous_const).mem_nhds h] with y hy
     have hy' : (y.1 : ℂ).re < 0 := hy
     simp [posIndicator, not_lt.2 hy'.le, not_lt.2 h.le]
-  · filter_upwards [(isOpen_lt continuous_const continuous_re).mem_nhds h] with y hy
+  · have hx : x ∈ {y : Overlap | (0 : ℝ) < (y.1 : ℂ).re} := h
+    filter_upwards [(isOpen_lt continuous_const continuous_re).mem_nhds hx] with y hy
     have hy' : 0 < (y.1 : ℂ).re := hy
     simp [posIndicator, hy', h]
 

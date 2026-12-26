@@ -17,18 +17,19 @@ namespace MatrixPresentation
 /-- The actual ordinary barcode transports along an order-isomorphism regrading. -/
 theorem ordinaryBarcode_regrade_orderIso
     (X : MatrixPresentation k ℝ g r) (φ : ℝ ≃o ℝ) :
-    (X.regrade (φ : ℝ →o ℝ) φ.monotone).ordinaryBarcode =
+    (X.regrade φ.toOrderEmbedding.toOrderHom φ.monotone).ordinaryBarcode =
       X.ordinaryBarcode.map φ.toOrderEmbedding := by
-  let X' := X.regrade (φ : ℝ →o ℝ) φ.monotone
+  let X' := X.regrade φ.toOrderEmbedding.toOrderHom φ.monotone
   have hgc : GaloisConnection (φ : ℝ → ℝ) (φ.symm : ℝ → ℝ) :=
     fun a b => (φ.le_symm_apply).symm
   have ePresent : X'.toPresentation.presented ≅
-      reindex (φ.symm : ℝ →o ℝ) X.toPresentation.presented := by
-    exact X.presented_regrade_iso (φ : ℝ →o ℝ) (φ.symm : ℝ →o ℝ) hgc
-  have eReal : reindex (φ.symm : ℝ →o ℝ)
+      reindex φ.symm.toOrderEmbedding.toOrderHom X.toPresentation.presented := by
+    exact X.presented_regrade_iso φ.toOrderEmbedding.toOrderHom
+      φ.symm.toOrderEmbedding.toOrderHom hgc
+  have eReal : reindex φ.symm.toOrderEmbedding.toOrderHom
       (RealBarcode.realize (k := k) X.ordinaryBarcode) ≅
         RealBarcode.realize (k := k) X'.ordinaryBarcode := by
-    exact Functor.isoWhiskerLeft (φ.symm : ℝ →o ℝ).toFunctor
+    exact Functor.isoWhiskerLeft φ.symm.toOrderEmbedding.toOrderHom.toFunctor
         X.ordinaryBarcode_realizationIso.symm ≪≫
       ePresent.symm ≪≫ X'.ordinaryBarcode_realizationIso
   exact Internal.diagram_eq_map_of_realize_reindex_orderIso

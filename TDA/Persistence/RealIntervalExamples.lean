@@ -122,7 +122,7 @@ theorem endpoint_antitone {m n : ℕ} (h : m ≤ n) : endpoint n ≤ endpoint m 
   simpa [endpoint] using (Nat.one_div_le_one_div (α := ℝ) h)
 
 /-- Pairwise disjoint positive intervals with endpoints converging to zero. -/
-def accumulatingInterval (n : ℕ) : Set ℝ := Set.Ioc (endpoint (n + 1)) (endpoint n)
+noncomputable def accumulatingInterval (n : ℕ) : Set ℝ := Set.Ioc (endpoint (n + 1)) (endpoint n)
 
 theorem accumulatingInterval_nonempty (n : ℕ) : (accumulatingInterval n).Nonempty := by
   refine ⟨endpoint n, ?_⟩

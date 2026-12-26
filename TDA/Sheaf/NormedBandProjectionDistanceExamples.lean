@@ -18,21 +18,21 @@ variable (k : Type) [Field k] {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ
   [FiniteDimensional ℝ E]
   (ℓ : space E ⟶ realLine) (h : ∀ x y : E, dist (ℓ x) (ℓ y) ≤ dist x y)
 
-variable [HasDerivedCategory ((space E).Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory ((TopCat.of (E × E)).Sheaf (ModuleCat.{0} k))]
-  [∀ a : ℝ, HasDerivedCategory ((additionCylinder E a).Sheaf (ModuleCat.{0} k))]
-  [∀ a b : ℝ, HasDerivedCategory ((AdditionChain.Space E a b).Sheaf (ModuleCat.{0} k))]
-  [∀ a : ℝ, HasDerivedCategory ((D E a).Sheaf (ModuleCat.{0} k))]
-  [∀ a b : ℝ, HasDerivedCategory ((Z E a b).Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
-  [∀ a b : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc a b)).Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (realLine.Sheaf (ModuleCat.{0} k))]
-  [∀ A : Set (ℝ × ℝ), HasDerivedCategory ((TopCat.of A).Sheaf (ModuleCat.{0} k))]
-  [∀ A : Set (ℝ × ℝ × ℝ), HasDerivedCategory ((TopCat.of A).Sheaf (ModuleCat.{0} k))]
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (space E))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (E × E)))]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (additionCylinder E a))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (AdditionChain.Space E a b))]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (D E a))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (Z E a b))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc a b)))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine)]
+  [∀ A : Set (ℝ × ℝ), HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of A))]
+  [∀ A : Set (ℝ × ℝ × ℝ), HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of A))]
 
 local notation "P" => pushforwardPlus k ℓ
 
-example (F G : Plus ((space E).Sheaf (ModuleCat.{0} k)))
+example (F G : Plus (TopologicalSheaf (ModuleCat.{0} k) (space E)))
     (hempty : ∀ r : ℝ≥0, IsEmpty (ConvolutionWitness k E r.coe_nonneg F G)) :
     convolutionDistance k E F G = ⊤ ∧
       BandConvolution.distance ((P).obj F) ((P).obj G) ≤ convolutionDistance k E F G := by
@@ -40,7 +40,7 @@ example (F G : Plus ((space E).Sheaf (ModuleCat.{0} k)))
   exact ⟨ht, ht ▸ le_top⟩
 
 include h in
-example (F G : Plus ((space E).Sheaf (ModuleCat.{0} k)))
+example (F G : Plus (TopologicalSheaf (ModuleCat.{0} k) (space E)))
     (_ : IsEmpty (ConvolutionWitness k E (le_refl (0 : ℝ)) F G))
     (hzero : convolutionDistance k E F G = 0) :
     BandConvolution.distance ((P).obj F) ((P).obj G) = 0 := by

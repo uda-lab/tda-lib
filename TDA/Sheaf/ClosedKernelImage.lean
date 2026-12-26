@@ -21,12 +21,12 @@ namespace TDA.Sheaf.ClosedKernelImage
 
 variable (k : Type) [Field k] {X Y Z : TopCat.{0}} (f : TopCat.of (X × Y) ⟶ Z)
   {A B : Set X}
-  [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory ((TopCat.of (X × Y)).Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Z.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (X × Y)))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Z)]
 
 set_option quotPrecheck false in
-local notation "D[" W "]" => DerivedCategory.Plus (TopCat.Sheaf (ModuleCat.{0} k) W)
+local notation "D[" W "]" => DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) W)
 
 local notation "π₂(" A ")" => TopCat.prodSnd (X := TopCat.of A) (Y := Y)
 local notation "ι(" A ")" => closedCylinderInclusion A Y
@@ -42,7 +42,7 @@ def restrict (hA : IsClosed A) (hB : IsClosed B) (h : A ⊆ B) :
   Functor.whiskerRight (externalTensorLeftPlusMap k (Y := Y) (closedKernelRestrict k hA hB h))
     (pushforwardWithProperSupportPlus k f)
 
-variable [HasDerivedCategory ((closedCylinder A Y).Sheaf (ModuleCat.{0} k))]
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (closedCylinder A Y))]
 
 private abbrev inclusion (hA : IsClosed A) :=
   Functor.whiskerLeft (externalTensorLeftPlus k (Y := Y) (locallyClosedConstant k A
@@ -79,7 +79,7 @@ private theorem ordinaryIso_hom_app (hA : IsClosed A) (F : D[Y]) :
   change x ≫ 𝟙 _ ≫ y = x ≫ y
   exact congrArg (x ≫ ·) (Category.id_comp y)
 
-variable [HasDerivedCategory ((closedCylinder B Y).Sheaf (ModuleCat.{0} k))]
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (closedCylinder B Y))]
 
 /-- The cylinder comparison carries scalar restriction to restriction of correspondences. -/
 theorem isoCylinder_restrict (hA : IsClosed A) (hB : IsClosed B) (h : A ⊆ B)

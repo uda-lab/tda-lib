@@ -20,10 +20,10 @@ namespace TDA.Sheaf
 variable (k : Type) [Ring k] {X Y : TopCat.{0}} {j : X ⟶ Y}
 
 set_option quotPrecheck false in
-local notation "Sh[" X "]" => TopCat.Sheaf (ModuleCat.{0} k) X
+local notation "Sh[" X "]" => TopologicalSheaf (ModuleCat.{0} k) X
 
 set_option quotPrecheck false in
-local notation "j₁" => TopCat.Sheaf.pushforward (ModuleCat.{0} k) j
+local notation "j₁" => TopologicalSheaf.pushforward (ModuleCat.{0} k) j
 
 /-- Sections of the direct image whose germs vanish outside the image. -/
 def extensionByZeroSections (F : Sh[X]) (U : Opens Y) :
@@ -90,7 +90,7 @@ private theorem isSheaf_extensionByZeroPresheaf (F : Sh[X]) :
     intro x hx hj
     obtain ⟨i, hi⟩ := Opens.mem_iSup.mp hx
     have he := congrArg (G.presheaf.germ (U i) x hi) (hs i)
-    rw [G.presheaf.germ_res_apply (Opens.leSupr U i) x hi] at he
+    rw [G.presheaf.germ_res_apply (Opens.leISup U i) x hi] at he
     exact he.trans ((sf i).property x hi hj)
   exact ⟨⟨s, hj⟩, fun i => Subtype.ext (hs i),
     fun t ht => Subtype.ext (huniq t.val fun i => congrArg Subtype.val (ht i))⟩

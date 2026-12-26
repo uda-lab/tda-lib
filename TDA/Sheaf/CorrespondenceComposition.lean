@@ -20,7 +20,7 @@ namespace TDA.Sheaf
 variable (k : Type) [Ring k]
 
 set_option quotPrecheck false in
-local notation "D⁺[" X "]" => DerivedCategory.Plus (TopCat.Sheaf (ModuleCat.{0} k) X)
+local notation "D⁺[" X "]" => DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) X)
 
 set_option quotPrecheck false in
 local notation "C[" p ", " q "]" => pullbackPlus k p ⋙ pushforwardPlus k q
@@ -28,11 +28,11 @@ local notation "C[" p ", " q "]" => pullbackPlus k p ⋙ pushforwardPlus k q
 section Restriction
 
 variable {H A' A X Y : TopCat.{0}}
-  [HasDerivedCategory (H.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (A'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (A.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) H)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) A')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) A)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y)]
 
 /-- Pulling back a correspondence restriction before applying the transported counit
 gives transport of the original counit along the composite chain projection. -/
@@ -50,7 +50,7 @@ theorem transportCounit_corrRestr (α : H ⟶ A') (j : A' ⟶ A) (p : A ⟶ X) (
     (pullbackPlusCompIso_transport k α j q p F M
       ((derivedCounit k q).app ((pullbackPlus k p).obj M))).symm
 
-variable {H' : TopCat.{0}} [HasDerivedCategory (H'.Sheaf (ModuleCat.{0} k))]
+variable {H' : TopCat.{0}} [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) H')]
 
 /-- The counit transported to a chain can be pulled back along a map of chains. -/
 theorem transportCounit_comp (α : H ⟶ A) (d : H' ⟶ H) (p : A ⟶ X) (q : A ⟶ Y)
@@ -65,8 +65,8 @@ theorem transportCounit_comp (α : H ⟶ A) (d : H' ⟶ H) (p : A ⟶ X) (q : A 
     (pullbackPlusCompIso_transport k d α q p F M
       ((derivedCounit k q).app ((pullbackPlus k p).obj M)))
 
-omit [HasDerivedCategory (A'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (H'.Sheaf (ModuleCat.{0} k))] in
+omit [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) A')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) H')] in
 /-- Transports along equal chain projections agree after identifying the two inverse images. -/
 theorem transportCounit_eq {τ π : H ⟶ A} (h : τ = π)
     (p : A ⟶ X) (q : A ⟶ Y) (M : D⁺[X]) :
@@ -82,10 +82,10 @@ end Restriction
 section Counit
 
 variable {A H X Y : TopCat.{0}}
-  [HasDerivedCategory (A.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (H.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) A)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) H)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y)]
   (p : A ⟶ X) (q : A ⟶ Y)
 
 private theorem whiskerLeft_comp_app {C D E : Type*}
@@ -153,12 +153,12 @@ private theorem composeBaseChange_app {X A Y B H Z : Type*}
 section Composition
 
 variable {A B H X Y Z : TopCat.{0}}
-  [HasDerivedCategory (A.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (B.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (H.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Z.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) A)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) B)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) H)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Z)]
   (p : A ⟶ X) (q : A ⟶ Y) (r : B ⟶ Y) (s : B ⟶ Z)
   (α : H ⟶ A) (β : H ⟶ B) (w : α ≫ q = β ≫ r)
 
@@ -204,12 +204,12 @@ end Composition
 section ChainTransport
 
 variable {A A' H H' X Y : TopCat.{0}}
-  [HasDerivedCategory (A.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (A'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (H.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (H'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) A)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) A')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) H)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) H')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y)]
 
 /-- Pullback of the first restriction intertwines the chain counits of two
 central squares. The equality of the second legs identifies their sources,
