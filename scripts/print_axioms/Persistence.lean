@@ -10687,6 +10687,7 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.CompactSliceMaximizationClientExamples.unequal_finrank_distance_eq_top
 #print axioms TDA.Persistence.CompactSliceMaximizationClientExamples.left_axis_threshold_line
 #print axioms TDA.Persistence.CompactSliceMaximizationClientExamples.interior_candidate_slice_value
+#print axioms TDA.Persistence.MatrixPresentation.coefficientCokernel_finrank_eq_of_coefficients_eq
 #print axioms TDA.Persistence.matrixGeneratorShiftInterleaving_of_one_sided_bound
 #print axioms TDA.Persistence.Reduction.Counted.vector_get_ofFn
 #print axioms TDA.Persistence.rationalHeight_cast_eq_mulHeight₁

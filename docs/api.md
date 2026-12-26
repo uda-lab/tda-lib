@@ -2852,10 +2852,15 @@ have chart point `(p_n, q)` with `p_n = 1 / (n + 2)` and `p_n = 1 - 1 / (n + 2)`
 `compactSliceCandidateRightApproachParameter_tendsto`), and
 `compactSliceCandidateValue_leftAxis_tendsto_approachLine` and
 `compactSliceCandidateValue_rightAxis_tendsto_approachLine` give the limits along them.
-`TDA.Persistence.CompactSliceMaximizationClientExamples` uses fresh presentations through the
-public `TDA.Persistence.CompactSliceCandidateSemantics` import to derive a global bound from
-candidate bounds, handle unequal cokernel ranks, find an actual positive line above a strict
-left-axis threshold, evaluate an interior candidate, and check the empty-grade self-distance.
+`TDA.Persistence.CompactSliceMaximizationClientExamples` provides generic downstream theorems
+for candidatewise bounds, unequal cokernel ranks, strict thresholds at a maximizing left-axis
+point, and interior slice evaluation. Its fresh client presentations exercise the equal-rank
+candidate bound and the empty-grade self-distance through the public leaf imports
+`TDA.Persistence.CompactSliceCandidateSemantics` and
+`TDA.Persistence.MatrixPresentationEssentialCount`.
+`TDA.Persistence.MatrixPresentation.coefficientCokernel_finrank_eq_of_coefficients_eq`
+gives equal coefficient-cokernel finranks for same-shape presentations with equal coefficient
+matrices, independent of their grades; it establishes the fresh pair's rank equality.
 `TDA.Persistence.CompactSliceMaximizationClientExamples.distance_le_of_candidate_bounds`
 transfers a bound on every generated candidate to the full
 slice matching distance when the coefficient-cokernel finranks agree.
@@ -2863,7 +2868,8 @@ slice matching distance when the coefficient-cokernel finranks agree.
 returns `⊤` when those finranks differ.
 `TDA.Persistence.CompactSliceMaximizationClientExamples.left_axis_threshold_line`
 turns a left-axis point whose candidate value is the supremum and a strict lower threshold
-into an actual positive line above that threshold.
+into an actual positive line above that threshold, for equal or unequal coefficient-cokernel
+finranks.
 `TDA.Persistence.CompactSliceMaximizationClientExamples.interior_candidate_slice_value`
 evaluates any interior candidate as the weighted
 bottleneck of its corresponding positive line.

@@ -1,4 +1,5 @@
 import TDA.Persistence.CompactSliceCandidateSemantics
+import TDA.Persistence.MatrixPresentationEssentialCount
 
 set_option autoImplicit false
 
@@ -39,8 +40,6 @@ theorem unequal_finrank_distance_eq_top
 theorem left_axis_threshold_line
     (X : MatrixPresentation k (Fin 2 → ℝ) g r)
     (Y : MatrixPresentation k (Fin 2 → ℝ) g' r')
-    (hEss : Module.finrank k X.coefficientCokernel =
-      Module.finrank k Y.coefficientCokernel)
     (c : ℝ × ℝ)
     (hAxis : c.1 = 0)
     (hWin : compactSliceCandidateValue X Y c = (compactSliceCandidatePoints X Y).sup'
@@ -53,23 +52,41 @@ theorem left_axis_threshold_line
       threshold < (L n).val.weightedSliceBottleneck
         X.toPresentation.presented Y.toPresentation.presented
         X.finitelyPresented Y.finitelyPresented := by
-  obtain ⟨L, hL⟩ :=
-    compactSliceCandidateValue_leftAxis_is_limit_of_weightedSliceBottleneck
-      X Y hEss c.2
-  have hAtCandidate : threshold < compactSliceCandidateValue X Y c := by
-    rw [hWin]
-    exact hThreshold
-  have hc : c = (0, c.2) := Prod.ext hAxis rfl
-  have hAtAxis : threshold < compactSliceCandidateValue X Y (0, c.2) := by
-    rw [← hc]
-    exact hAtCandidate
-  have hEventually : ∀ᶠ n : ℕ in atTop, threshold <
-      (L n).val.weightedSliceBottleneck
+  by_cases hEss : Module.finrank k X.coefficientCokernel =
+      Module.finrank k Y.coefficientCokernel
+  · obtain ⟨L, hL⟩ :=
+      compactSliceCandidateValue_leftAxis_is_limit_of_weightedSliceBottleneck
+        X Y hEss c.2
+    have hAtCandidate : threshold < compactSliceCandidateValue X Y c := by
+      rw [hWin]
+      exact hThreshold
+    have hc : c = (0, c.2) := Prod.ext hAxis rfl
+    have hAtAxis : threshold < compactSliceCandidateValue X Y (0, c.2) := by
+      rw [← hc]
+      exact hAtCandidate
+    have hEventually : ∀ᶠ n : ℕ in atTop, threshold <
+        (L n).val.weightedSliceBottleneck
+          X.toPresentation.presented Y.toPresentation.presented
+          X.finitelyPresented Y.finitelyPresented :=
+      hL.eventually (isOpen_Ioi.mem_nhds hAtAxis)
+    obtain ⟨n, hn⟩ := hEventually.exists
+    exact ⟨L, n, hn⟩
+  · have hSup : (compactSliceCandidatePoints X Y).sup'
+        (compactSliceCandidatePoints_nonempty X Y) (compactSliceCandidateValue X Y) = ⊤ := by
+      rw [← sliceMatchingDistance_eq_compactSliceCandidateSup' X Y]
+      exact sliceMatchingDistance_eq_top_of_coefficientCokernel_finrank_ne X Y hEss
+    have hThresholdTop : threshold < ⊤ := by
+      simpa [hSup] using hThreshold
+    let L₀ : NormalizedAffineLine 2 := NormalizedAffineLine.diagonal 2
+    have hLine :=
+      PositiveAffineLine.weightedSliceBottleneck_eq_top_of_coefficientCokernel_finrank_ne
+        L₀.val X Y hEss
+    have hAbove : threshold < L₀.val.weightedSliceBottleneck
         X.toPresentation.presented Y.toPresentation.presented
-        X.finitelyPresented Y.finitelyPresented :=
-    hL.eventually (isOpen_Ioi.mem_nhds hAtAxis)
-  obtain ⟨n, hn⟩ := hEventually.exists
-  exact ⟨L, n, hn⟩
+        X.finitelyPresented Y.finitelyPresented := by
+      rw [hLine]
+      exact hThresholdTop
+    exact ⟨fun _ => L₀, 0, by simpa using hAbove⟩
 
 theorem interior_candidate_slice_value
     (X : MatrixPresentation k (Fin 2 → ℝ) g r)
@@ -106,7 +123,9 @@ private def clientRightPresentation : MatrixPresentation (ZMod 2) (Fin 2 → ℝ
 
 private theorem client_pair_has_equal_cokernel_finrank :
     Module.finrank (ZMod 2) clientLeftPresentation.coefficientCokernel =
-      Module.finrank (ZMod 2) clientRightPresentation.coefficientCokernel := rfl
+      Module.finrank (ZMod 2) clientRightPresentation.coefficientCokernel :=
+  MatrixPresentation.coefficientCokernel_finrank_eq_of_coefficients_eq
+    clientLeftPresentation clientRightPresentation rfl
 
 private theorem client_pair_bound_uses_generated_candidates
     (B : ℝ≥0∞)
