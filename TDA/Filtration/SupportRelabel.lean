@@ -30,12 +30,20 @@ private noncomputable def usedVertexEquiv (K : PreAbstractSimplicialComplex V)
     [Fintype (TotalFace K)] : usedVertexType K ≃ Fin (Fintype.card (usedVertexType K)) :=
   Fintype.equivFin (usedVertexType K)
 
-private theorem mem_usedVertices_of_face {K : PreAbstractSimplicialComplex V}
+/-- A vertex of a face is a used vertex. -/
+theorem mem_usedVertices_of_face {K : PreAbstractSimplicialComplex V}
     [Fintype (TotalFace K)] {s : Finset V} (hs : s ∈ K) {x : V} (hx : x ∈ s) :
     x ∈ usedVertices K := by
   unfold usedVertices
   simp only [Finset.mem_biUnion, Finset.mem_univ, true_and]
   exact ⟨⟨s, hs⟩, hx⟩
+
+/-- The used vertices are exactly the vertices of the faces. -/
+theorem mem_usedVertices_iff {K : PreAbstractSimplicialComplex V} [Fintype (TotalFace K)]
+    {x : V} : x ∈ usedVertices K ↔ ∃ s ∈ K, x ∈ s := by
+  refine ⟨fun hx => ?_, fun ⟨_, hs, hx⟩ => mem_usedVertices_of_face hs hx⟩
+  obtain ⟨s, _, hxs⟩ := Finset.mem_biUnion.mp hx
+  exact ⟨s.val, s.property, hxs⟩
 
 /-- Label used vertices by a finite ordered support in the requested universe.
 Vertices outside the support are sent to the extra bottom label. -/
@@ -44,7 +52,8 @@ noncomputable def supportLabel (K : PreAbstractSimplicialComplex V) [Fintype (To
   ULift.up <|
     if hx : x ∈ usedVertices K then (usedVertexEquiv K ⟨x, hx⟩ : WithBot _) else ⊥
 
-private theorem supportLabel_injectiveOn (K : PreAbstractSimplicialComplex V)
+/-- Distinct used vertices have distinct labels. -/
+theorem supportLabel_injOn (K : PreAbstractSimplicialComplex V)
     [Fintype (TotalFace K)] : Set.InjOn (supportLabel.{u, v} K) (↑(usedVertices K)) := by
   intro x hx y hy hxy
   have hx' : x ∈ usedVertices K := by simpa using hx
@@ -77,7 +86,7 @@ private theorem supportLabel_image_injective {K : PreAbstractSimplicialComplex V
       rw [← h]
       exact Finset.mem_image.mpr ⟨x, hx, rfl⟩
     obtain ⟨y, hy, hxy⟩ := Finset.mem_image.mp hmem
-    have hxy' := supportLabel_injectiveOn (K := K) hxs
+    have hxy' := supportLabel_injOn (K := K) hxs
       (mem_usedVertices_of_face t.property hy) hxy.symm
     simpa [hxy'] using hy
   · intro hx
@@ -86,7 +95,7 @@ private theorem supportLabel_image_injective {K : PreAbstractSimplicialComplex V
       rw [h]
       exact Finset.mem_image.mpr ⟨x, hx, rfl⟩
     obtain ⟨y, hy, hxy⟩ := Finset.mem_image.mp hmem
-    have hxy' := supportLabel_injectiveOn (K := K)
+    have hxy' := supportLabel_injOn (K := K)
       (mem_usedVertices_of_face s.property hy) htx hxy
     simpa [hxy'] using hy
 
@@ -114,6 +123,19 @@ noncomputable def totalFaceRelabelEquiv (K : PreAbstractSimplicialComplex V)
     [Fintype (TotalFace K)] (s : TotalFace K) :
     (totalFaceRelabelEquiv.{u, v} K s).val = s.val.image (supportLabel.{u, v} K) := rfl
 
+/-- A vertex lies in a face exactly when its label lies in the relabelled face. A vertex outside
+the support has the bottom label, which occurs in no relabelled face. -/
+theorem supportLabel_mem_totalFaceRelabelEquiv_iff {K : PreAbstractSimplicialComplex V}
+    [Fintype (TotalFace K)] {s : TotalFace K} {x : V} :
+    supportLabel.{u, v} K x ∈ (totalFaceRelabelEquiv.{u, v} K s).val ↔ x ∈ s.val := by
+  rw [totalFaceRelabelEquiv_val, Finset.mem_image]
+  refine ⟨fun ⟨y, hy, hyx⟩ => ?_, fun hx => ⟨x, hx, rfl⟩⟩
+  have hyK := mem_usedVertices_of_face s.property hy
+  by_cases hx : x ∈ usedVertices K
+  · exact supportLabel_injOn K hyK hx hyx ▸ hy
+  · have hdown := congrArg ULift.down hyx
+    simp [supportLabel, hyK, hx] at hdown
+
 /-- The support complex has a finite total face type, enumerated by the original faces. -/
 noncomputable instance instFintypeTotalFaceSupportComplex (K : PreAbstractSimplicialComplex V)
     [Fintype (TotalFace K)] : Fintype (TotalFace (supportComplex.{u, v} K)) :=
@@ -125,7 +147,7 @@ theorem totalFaceRelabel_card {K : PreAbstractSimplicialComplex V} [Fintype (Tot
   change (s.val.image (supportLabel.{u, v} K)).card = s.val.card
   apply Finset.card_image_of_injOn
   intro x hx y hy hxy
-  exact supportLabel_injectiveOn (K := K)
+  exact supportLabel_injOn (K := K)
     (mem_usedVertices_of_face s.property hx) (mem_usedVertices_of_face s.property hy) hxy
 
 private theorem totalFaceRelabel_subset_reflect {K : PreAbstractSimplicialComplex V}
@@ -138,7 +160,7 @@ private theorem totalFaceRelabel_subset_reflect {K : PreAbstractSimplicialComple
   have hmem : supportLabel.{u, v} K x ∈ (totalFaceRelabelEquiv.{u, v} K t).val :=
     h (Finset.mem_image.mpr ⟨x, hx, rfl⟩)
   obtain ⟨y, hy, hxy⟩ := Finset.mem_image.mp hmem
-  have hxy' := supportLabel_injectiveOn (K := K) hxused
+  have hxy' := supportLabel_injOn (K := K) hxused
     (mem_usedVertices_of_face t.property hy) hxy.symm
   simpa [hxy'] using hy
 

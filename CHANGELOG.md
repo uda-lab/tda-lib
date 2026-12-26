@@ -8,6 +8,24 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- Downstream interface lemmas for support relabelling, cover refinement and order-free Mapper
+  modules, exercised by `TDA.Mapper.RelabelRefinementClientExamples`:
+  - `mem_usedVertices_of_face`, `mem_usedVertices_iff`, `supportLabel_injOn` and
+    `supportLabel_mem_totalFaceRelabelEquiv_iff` describe the used vertices of a finite-face
+    complex and their labels.
+  - `multiNerveMapWithDecidableEq_eq_multiNerveMap` equates the multinerve cell map for the
+    caller's decidable equality with `multiNerveMap`.
+  - `mapperHomologyPModuleOrderFree_obj`, `structureMap_mapperHomologyPModuleOrderFree`,
+    `finrank_range_mapperMap_orderFree` and `mapperBarcodeOrderFree_eq_iff` describe the values,
+    structure maps, ranks and barcode of the order-free Mapper module through order-free
+    simplicial homology.
+  - `GraphPL.constructibleHeightDistance_plHeight_of_equiv` identifies the distance of graph-PL
+    heights on a vertex type in any universe with the distance of the graph-PL Reeb graphs
+    transported to `Type`. It uses `GraphRealization.realizationHomeomorph` (with
+    `realizationHomeomorph_apply`) and `GraphPL.plHeight_realizationMap`.
+  - `RGraph.constructibleHeightDistance_eq_geometricInterleavingDistance` states the distance of
+    constructible heights through their selected Reeb graphs.
+
 - One-hot finite-grid Reeb certificates in `TDA.Reeb.Complexity.Verifier`: `proofBits` gives the
   exact two-table length, `checkReeb` checks activity, connectedness, naturality and both round
   trips, and `checkReeb_length` fixes the length of every accepted certificate.

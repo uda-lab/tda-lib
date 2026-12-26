@@ -4446,3 +4446,7 @@ import TDA
 #print axioms TDA.Reeb.Complexity.checkReeb_length
 #print axioms TDA.Reeb.Complexity.checkReeb_iff
 #print axioms TDA.Reeb.Complexity.eps_zero
+#print axioms TDA.Reeb.GraphRealization.realizationHomeomorph
+#print axioms TDA.Reeb.GraphRealization.realizationHomeomorph_apply
+#print axioms TDA.Reeb.GraphPL.plHeight_realizationMap
+#print axioms TDA.Reeb.RGraph.constructibleHeightDistance_eq_geometricInterleavingDistance

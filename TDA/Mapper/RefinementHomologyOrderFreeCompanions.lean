@@ -1,6 +1,7 @@
 import TDA.Mapper.RefinementHomologyOrderFree
 import TDA.Mapper.RefinementHomologyLowerBound
 import TDA.Mapper.RefinementHomologyEssential
+import TDA.Simplicial.HomologyOrderFree
 
 set_option autoImplicit false
 
@@ -17,6 +18,10 @@ well-ordering `WellOrderingRel`) inside its definition, as `cappedCentredDiagram
 
 * `mapperHomologyPModuleOrderFree` is isomorphic to `mapperHomologyPModule` for every supplied
   family of orders (`mapperHomologyPModuleOrderFreeIso`);
+* the values and structure maps of `mapperHomologyPModuleOrderFree` are the order-free homology
+  of the Mapper complexes and the order-free homology maps of the Mapper vertex maps
+  (`mapperHomologyPModuleOrderFree_obj`, `structureMap_mapperHomologyPModuleOrderFree`), and the
+  ranks of these maps characterize the barcode (`mapperBarcodeOrderFree_eq_iff`);
 * `stepMapperDiagramOrderFree` and `mapperBarcodeOrderFree` equal the ordered diagram and
   barcode for every supplied family of orders (`stepMapperDiagramOrderFree_eq`,
   `mapperBarcodeOrderFree_eq`), and two order-free modules on `Fin N` are isomorphic exactly
@@ -75,6 +80,29 @@ def mapperHomologyPModuleOrderFreeIso (R : Type c) [Ring R] (f : C(X, Y)) {Index
     mapperHomologyPModuleOrderFree R f cover r n ≅ mapperHomologyPModule R f cover r n :=
   @mapperHomologyPModuleIso X X Y P _ _ _ _ R _ f f (Homeomorph.refl X) (fun _ => rfl) Index
     cover (fun _ => IsWellOrder.linearOrder WellOrderingRel) o r n
+
+section Values
+
+variable (R : Type c) [Ring R] (f : C(X, Y)) {Index : P → Type w}
+  (cover : (q : P) → Index q → Set Y)
+  (r : ∀ {q t : P}, q ≤ t → Refinement (cover q) (cover t)) (n : ℕ)
+
+/-- The value of the order-free Mapper homology module at a parameter is the order-free homology
+of the Mapper complex of its family. -/
+@[simp]
+theorem mapperHomologyPModuleOrderFree_obj (q : P) :
+    (mapperHomologyPModuleOrderFree R f cover r n).obj q =
+      simplicialHomologyOrderFree (mapper f (cover q)) R n :=
+  rfl
+
+/-- The structure map of a comparison is the order-free homology map of the Mapper vertex map of
+its selected refinement. -/
+theorem structureMap_mapperHomologyPModuleOrderFree {q t : P} (h : q ≤ t) :
+    structureMap (mapperHomologyPModuleOrderFree R f cover r n) h =
+      simplicialHomologyMapOrderFree R n (mapperMap f (r h)) :=
+  rfl
+
+end Values
 
 end Module
 
@@ -173,6 +201,29 @@ theorem nonempty_mapperBarcodeOrderFreeIso :
     Nonempty (mapperHomologyPModuleOrderFree k f cover r n ≅
       barcodeModule (k := k) (mapperBarcodeOrderFree k f cover r n)) :=
   nonempty_rankBarcodeIso _
+
+/-- The rank of the order-free homology map of a selected refinement between stages `q ≤ t` is
+the number of bars of the order-free Mapper barcode alive at both stages. -/
+theorem finrank_range_mapperMap_orderFree {q t : Fin N} (h : q ≤ t) :
+    Module.finrank k (LinearMap.range
+        (simplicialHomologyMapOrderFree k n (mapperMap f (r h))).hom) =
+      (mapperBarcodeOrderFree k f cover r n).countP
+        (fun I => I.birth ≤ q.val ∧ t.val < I.death) :=
+  letI : ∀ q, LinearOrder (ComponentIndex f (cover q)) :=
+    fun _ => IsWellOrder.linearOrder WellOrderingRel
+  finrank_range_mapperHomologyMap k f cover r n h
+
+/-- A multiset of intervals is the order-free Mapper barcode exactly when it counts the rank of
+the order-free homology map of every selected refinement. No component order is supplied. -/
+theorem mapperBarcodeOrderFree_eq_iff (B : Multiset (FiniteInterval N)) :
+    mapperBarcodeOrderFree k f cover r n = B ↔
+      ∀ (q t : Fin N) (h : q ≤ t),
+        Module.finrank k (LinearMap.range
+            (simplicialHomologyMapOrderFree k n (mapperMap f (r h))).hom) =
+          B.countP (fun I => I.birth ≤ q.val ∧ t.val < I.death) :=
+  letI : ∀ q, LinearOrder (ComponentIndex f (cover q)) :=
+    fun _ => IsWellOrder.linearOrder WellOrderingRel
+  mapperBarcode_eq_iff k f cover r n B
 
 variable {X' : Type u} {Y' : Type w} [TopologicalSpace X'] [TopologicalSpace Y']
   (f' : C(X', Y')) {Index' : Fin N → Type u} (cover' : (q : Fin N) → Index' q → Set Y')

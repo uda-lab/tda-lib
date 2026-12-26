@@ -10,6 +10,7 @@ For constructible heights `f : C(X, ℝ)` and `g : C(Y, ℝ)` on carriers `X : T
 their Reeb graphs `RGraph.reebGraphOfHeight hf` and `RGraph.reebGraphOfHeight hg`, which are graph
 objects in universe `0`.
 
+* `constructibleHeightDistance_eq_geometricInterleavingDistance`: the defining equation.
 * `constructibleHeightDistance_congr`: the distance is invariant under height-compatible
   homeomorphisms of both carriers, in any universes.
 * `constructibleHeightDistance_eq_constructibleInterleavingDistance`: for carriers in `Type` it is
@@ -59,6 +60,12 @@ geometric interleaving distance of their Reeb graphs. -/
 def constructibleHeightDistance {f : C(X, ℝ)} {g : C(Y, ℝ)} (hf : IsConstructibleHeight f)
     (hg : IsConstructibleHeight g) : ℝ≥0∞ :=
   geometricInterleavingDistance (reebGraphOfHeight hf) (reebGraphOfHeight hg)
+
+/-- The distance is the geometric interleaving distance of the selected Reeb graphs. -/
+theorem constructibleHeightDistance_eq_geometricInterleavingDistance {f : C(X, ℝ)} {g : C(Y, ℝ)}
+    (hf : IsConstructibleHeight f) (hg : IsConstructibleHeight g) :
+    constructibleHeightDistance hf hg =
+      geometricInterleavingDistance (reebGraphOfHeight hf) (reebGraphOfHeight hg) := rfl
 
 /-- The distance is invariant under height-compatible homeomorphisms of both carriers. -/
 theorem constructibleHeightDistance_congr {X' : Type u₁} {Y' : Type u₂} [TopologicalSpace X']

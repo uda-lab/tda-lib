@@ -51,7 +51,7 @@ open SimpleGraph Topology Set CategoryTheory
 /-- The reversal of the unit interval; `open unitInterval` would make `I` a token. -/
 local notation "σ" => unitInterval.symm
 
-universe u
+universe u w
 
 namespace TDA.Reeb.GraphPL
 
@@ -164,6 +164,13 @@ theorem plHeight_edgeSegment_bounds (d : G.Dart) (s t r : unitInterval) :
 theorem plHeight_unique (g : C(Realization G, ℝ)) (hv : ∀ v, g (vertex G v) = h v)
     (he : ∀ d t, g (edgePoint G d t) = dartHeight h d t) : g = plHeight G h :=
   continuousLift_unique G _ _ _ _ g hv he
+
+/-- Pulling the vertex heights back along a graph homomorphism pulls the piecewise-linear height
+back along the induced map of realizations. -/
+theorem plHeight_realizationMap {W : Type w} {H : SimpleGraph W} (φ : G →g H) (g : W → ℝ)
+    (x : Realization G) : plHeight H g (realizationMap φ x) = plHeight G (g ∘ φ) x :=
+  DFunLike.congr_fun (plHeight_unique G (g ∘ φ) ((plHeight H g).comp (realizationMap φ))
+    (fun _ => rfl) fun _ _ => rfl) x
 
 /-- Translating every vertex height by `c` translates the piecewise-linear height by `c`. -/
 theorem plHeight_add_const (c : ℝ) :

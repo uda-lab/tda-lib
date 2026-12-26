@@ -1635,3 +1635,8 @@ import TDA
 #print axioms TDA.Mapper.GraphPLConstructibleHeightExamples.highHeights
 #print axioms TDA.Mapper.GraphPLConstructibleHeightExamples.pathUp_le_one
 #print axioms TDA.Mapper.GraphPLConstructibleHeightExamples.pathUp_le_edist
+#print axioms TDA.Mapper.mapperHomologyPModuleOrderFree_obj
+#print axioms TDA.Mapper.structureMap_mapperHomologyPModuleOrderFree
+#print axioms TDA.Mapper.finrank_range_mapperMap_orderFree
+#print axioms TDA.Mapper.mapperBarcodeOrderFree_eq_iff
+#print axioms TDA.Mapper.GraphPL.constructibleHeightDistance_plHeight_of_equiv
