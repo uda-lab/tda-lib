@@ -24,11 +24,13 @@ abbrev PairCode := PresCode × PresCode
 /-- A list of signed three-literal clauses, with natural variable names. -/
 abbrev CNFCode := List (List (ℕ × Bool))
 
-private def ratValue (r : RatCode) : ℚ :=
+/-- Decode the sign, numerator magnitude and denominator of one rational code. -/
+def ratCodeValue (r : RatCode) : ℚ :=
   if r.1 then -((r.2.1 : ℚ) / r.2.2) else (r.2.1 : ℚ) / r.2.2
 
-private def pointValue (p : PointCode) : Fin 2 → ℚ := fun c =>
-  if c.val = 0 then ratValue p.1 else ratValue p.2
+/-- Decode the two rational coordinates of a point code. -/
+def pointCodeValue (p : PointCode) : Fin 2 → ℚ := fun c =>
+  if c.val = 0 then ratCodeValue p.1 else ratCodeValue p.2
 
 private def pointShape (p : PointCode) : Bool :=
   decide (0 < p.1.2.2) && decide (0 < p.2.2.2)
@@ -40,25 +42,110 @@ private def presentationShape (p : PresCode) : Bool :=
 private def presentationDenominators (p : PresCode) : Bool :=
   p.1.all pointShape && p.2.1.all pointShape
 
-private def parsePresentation (p : PresCode) : Option RawPresentation :=
+def parsePresentation (p : PresCode) : Option RawPresentation :=
   if presentationShape p && presentationDenominators p then
     some
       { generatorCount := p.1.length
         relationCount := p.2.1.length
         generatorGrade := fun j c =>
-          pointValue (p.1.getD j.val ((false, 0, 1), (false, 0, 1))) c
+          pointCodeValue (p.1.getD j.val ((false, 0, 1), (false, 0, 1))) c
         relationGrade := fun i c =>
-          pointValue (p.2.1.getD i.val ((false, 0, 1), (false, 0, 1))) c
+          pointCodeValue (p.2.1.getD i.val ((false, 0, 1), (false, 0, 1))) c
         coefficients := fun i j =>
           if (p.2.2.getD i.val []).getD j.val false then (1 : ZMod 2) else 0 }
   else
     none
+
+/-- Parsing succeeds exactly for rectangular coefficient rows and positive denominators. -/
+theorem parsePresentation_isSome_iff (p : PresCode) :
+    (parsePresentation p).isSome = true ↔
+      p.2.2.length = p.2.1.length ∧
+        (∀ row ∈ p.2.2, row.length = p.1.length) ∧
+        (∀ point ∈ p.1, 0 < point.1.2.2 ∧ 0 < point.2.2.2) ∧
+        (∀ point ∈ p.2.1, 0 < point.1.2.2 ∧ 0 < point.2.2.2) := by
+  have hsome : (parsePresentation p).isSome = true ↔
+      (presentationShape p && presentationDenominators p) = true := by
+    simp [parsePresentation]
+  rw [hsome]
+  unfold presentationShape presentationDenominators pointShape
+  simp only [Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq]
+  constructor
+  · rintro ⟨⟨hrows, hwidths⟩, hgenerators, hrelations⟩
+    exact ⟨hrows, hwidths, hgenerators, hrelations⟩
+  · rintro ⟨hrows, hwidths, hgenerators, hrelations⟩
+    exact ⟨⟨hrows, hwidths⟩, hgenerators, hrelations⟩
+
+/-- A successful parser preserves the generator and relation list counts. -/
+theorem parsePresentation_counts {p : PresCode} {X : RawPresentation}
+    (h : parsePresentation p = some X) :
+    X.generatorCount = p.1.length ∧ X.relationCount = p.2.1.length := by
+  unfold parsePresentation at h
+  split at h
+  · injection h with hX
+    cases hX
+    exact ⟨rfl, rfl⟩
+  · contradiction
+
+/-- A successful parser reads each generator grade from its corresponding point code. -/
+theorem parsePresentation_generatorGrade_eq {p : PresCode} {X : RawPresentation}
+    (h : parsePresentation p = some X) (j : Fin X.generatorCount) (c : Fin 2) :
+    X.generatorGrade j c =
+      pointCodeValue (p.1.getD j.val ((false, 0, 1), (false, 0, 1))) c := by
+  unfold parsePresentation at h
+  split at h
+  · injection h with hX
+    cases hX
+    rfl
+  · contradiction
+
+/-- A successful parser reads each relation grade from its corresponding point code. -/
+theorem parsePresentation_relationGrade_eq {p : PresCode} {X : RawPresentation}
+    (h : parsePresentation p = some X) (i : Fin X.relationCount) (c : Fin 2) :
+    X.relationGrade i c =
+      pointCodeValue (p.2.1.getD i.val ((false, 0, 1), (false, 0, 1))) c := by
+  unfold parsePresentation at h
+  split at h
+  · injection h with hX
+    cases hX
+    rfl
+  · contradiction
+
+/-- A successful parser reads each coefficient from its relation-by-generator Boolean row. -/
+theorem parsePresentation_coefficient_eq {p : PresCode} {X : RawPresentation}
+    (h : parsePresentation p = some X) (i : Fin X.relationCount)
+    (j : Fin X.generatorCount) :
+    X.coefficients i j =
+      (if (p.2.2.getD i.val []).getD j.val false then (1 : ZMod 2) else 0) := by
+  unfold parsePresentation at h
+  split at h
+  · injection h with hX
+    cases hX
+    rfl
+  · contradiction
 
 /-- Decode both coded presentations after their list shapes and denominators pass. -/
 def parse (z : PairCode) : Option RawInput := do
   let left ← parsePresentation z.1
   let right ← parsePresentation z.2
   pure ⟨left, right⟩
+
+/-- A successful pair parse preserves all four occurrence counts. -/
+theorem parse_counts {z : PairCode} {I : RawInput} (h : parse z = some I) :
+    I.left.generatorCount = z.1.1.length ∧
+      I.left.relationCount = z.1.2.1.length ∧
+      I.right.generatorCount = z.2.1.length ∧
+      I.right.relationCount = z.2.2.1.length := by
+  cases hp : parsePresentation z.1 with
+  | none => simp [parse, hp] at h
+  | some left =>
+    cases hq : parsePresentation z.2 with
+    | none => simp [parse, hp, hq] at h
+    | some right =>
+      have hpair : RawInput.mk left right = I := by
+        simpa [parse, hp, hq] using h
+      cases hpair
+      exact ⟨(parsePresentation_counts hp).1, (parsePresentation_counts hp).2,
+        (parsePresentation_counts hq).1, (parsePresentation_counts hq).2⟩
 
 private def natWireSize (k : ℕ) : ℕ := 2 * Nat.size k + 1
 
@@ -86,19 +173,19 @@ def literalCount (φ : CNFCode) : ℕ :=
 private def encodeRat (q : ℚ) : RatCode :=
   (decide (q.num < 0), q.num.natAbs, q.den)
 
-private theorem ratValue_encodeRat (q : ℚ) : ratValue (encodeRat q) = q := by
+private theorem ratCodeValue_encodeRat (q : ℚ) : ratCodeValue (encodeRat q) = q := by
   by_cases h : q.num < 0
   · have hq : (q.num : ℚ) < 0 := by exact_mod_cast h
     have hnum : (q.num.natAbs : ℚ) = -(q.num : ℚ) := by
       rw [Nat.cast_natAbs, Int.cast_abs, abs_of_neg hq]
-    simp only [ratValue, encodeRat, h, decide_true, ite_true]
+    simp only [ratCodeValue, encodeRat, h, decide_true, ite_true]
     calc
       -((q.num.natAbs : ℚ) / q.den) = (q.num : ℚ) / q.den := by rw [hnum]; ring
       _ = q := Rat.num_div_den q
   · have hq : 0 ≤ (q.num : ℚ) := by exact_mod_cast (le_of_not_gt h)
     have hnum : (q.num.natAbs : ℚ) = (q.num : ℚ) := by
       rw [Nat.cast_natAbs, Int.cast_abs, abs_of_nonneg hq]
-    simp only [ratValue, encodeRat, h, decide_false]
+    simp only [ratCodeValue, encodeRat, h, decide_false]
     calc
       (q.num.natAbs : ℚ) / q.den = (q.num : ℚ) / q.den := by rw [hnum]
       _ = q := Rat.num_div_den q
@@ -106,9 +193,9 @@ private theorem ratValue_encodeRat (q : ℚ) : ratValue (encodeRat q) = q := by
 private def encodePoint (p : Fin 2 → ℚ) : PointCode :=
   (encodeRat (p 0), encodeRat (p 1))
 
-private theorem pointValue_encodePoint (p : Fin 2 → ℚ) (c : Fin 2) :
-    pointValue (encodePoint p) c = p c := by
-  fin_cases c <;> simp [pointValue, encodePoint, ratValue_encodeRat]
+private theorem pointCodeValue_encodePoint (p : Fin 2 → ℚ) (c : Fin 2) :
+    pointCodeValue (encodePoint p) c = p c := by
+  fin_cases c <;> simp [pointCodeValue, encodePoint, ratCodeValue_encodeRat]
 
 /-- Encode one raw rationally graded presentation with positive rational denominators. -/
 def encodePresentation (X : RawPresentation) : PresCode :=
@@ -181,19 +268,19 @@ private theorem parsePresentation_encodePresentation (X : RawPresentation) :
     simp [encodePresentation]
   refine rawPresentation_ext_cast hgen hrel ?_ ?_ ?_
   · intro j c
-    change pointValue
+    change pointCodeValue
       ((List.ofFn (fun k : Fin X.generatorCount => encodePoint (X.generatorGrade k))).getD
         j.val ((false, 0, 1), (false, 0, 1))) c =
       X.generatorGrade (Fin.cast hgen j) c
     rw [getD_ofFn_cast hgen]
-    exact pointValue_encodePoint _ _
+    exact pointCodeValue_encodePoint _ _
   · intro i c
-    change pointValue
+    change pointCodeValue
       ((List.ofFn (fun k : Fin X.relationCount => encodePoint (X.relationGrade k))).getD
         i.val ((false, 0, 1), (false, 0, 1))) c =
       X.relationGrade (Fin.cast hrel i) c
     rw [getD_ofFn_cast hrel]
-    exact pointValue_encodePoint _ _
+    exact pointCodeValue_encodePoint _ _
   · intro i j
     change (if List.getD
       (List.getD (List.ofFn (fun r : Fin X.relationCount =>
