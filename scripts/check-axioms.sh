@@ -57,7 +57,7 @@ fi
 # would silently accept a partial list if `find` or `sort` failed after output.
 pin_paths_file="$(mktemp)"
 trap 'rm -f "$pin_paths_file"' EXIT
-if ! find "$PIN_DIR" -maxdepth 1 -type f -name '*.lean' -print0 | sort -z >"$pin_paths_file"; then
+if ! find "$PIN_DIR" -maxdepth 1 \( -type f -o -type l \) -name '*.lean' -print0 | sort -z >"$pin_paths_file"; then
   echo "ERROR: failed to enumerate $PIN_DIR; axiom audit incomplete." >&2
   exit 1
 fi

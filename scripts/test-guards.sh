@@ -101,6 +101,12 @@ axiom a : True
 noncomputable opaque c : Nat
 unsafe def d : Nat := 0
 EOF
+case_ axiom_inline_command 0 1 <<'EOF'
+set_option linter.auxLemma false in axiom forbidden : True
+EOF
+case_ qualified_constant_member 0 0 <<'EOF'
+have hc := PreconnectedSpace.constant inferInstance γ.continuous
+EOF
 case_ axiom_marked_and_prose 0 0 <<'EOF'
 axiom a : True -- ALLOW_AXIOM: #3 owner-authorised
 /-- axiom of choice is used via Classical -/
@@ -383,6 +389,18 @@ printf 'import %s.Basic\n' "$root_lib" > "$d/$root_lib.lean"
 out="$(fenv bash "$d/scripts/check-root-aggregator.sh" 2>&1)" && got=0 || got=1
 if [ "$got" -ne 0 ] || printf '%s' "$out" | grep -q 'unbound variable'; then
   echo 'FAIL [root:no-area]: a library without area directories was rejected'; rfail=1; fi
+# Frontier's Persistence and Reeb area aggregators exist before their source directories.
+d="$tmp/frontier-standalone-area"; rn=$((rn + 1)); mkdir -p "$d/frontier/TDAFrontier" "$d/scripts"
+cp frontier/lakefile.toml "$d/frontier/"
+cp scripts/check-root-aggregator.sh scripts/lean-code-scan.awk "$d/scripts/"
+printf 'import TDAFrontier.Persistence\nimport TDAFrontier.Reeb\n' > "$d/frontier/TDAFrontier.lean"
+printf 'def leaked : Nat := 0\n' > "$d/frontier/TDAFrontier/Persistence.lean"
+printf 'import TDA\n' > "$d/frontier/TDAFrontier/Reeb.lean"
+out="$(fenv bash "$d/scripts/check-root-aggregator.sh" --frontier 2>&1)" && got=0 || got=1
+if [ "$got" -ne 1 ] || [[ "$out" != *'TDAFrontier/Persistence.lean is the area aggregator'* ]]; then
+  echo "FAIL [root:frontier-standalone-area]: expected the empty area's aggregator to be checked: $out"
+  rfail=1
+fi
 # Only the root and <root>/Library.lean may import an area aggregator; a module importing a
 # module inside an area passes, and any other import of an area aggregator fails with its file
 # and line, whatever its modifiers and trailing comment.
@@ -534,7 +552,24 @@ EOF
 frontier_guard_case custom_axiom check-no-custom-axiom <<'EOF'
 axiom forbidden : True
 EOF
-echo 'Frontier hole/custom-axiom guard self-tests OK (2 cases)'
+frontier_guard_case custom_axiom_wrapped check-no-custom-axiom <<'EOF'
+set_option linter.auxLemma false in axiom forbidden : True
+EOF
+frontier_symlink_guard_case() {  # frontier_symlink_guard_case <name> <guard>
+  local name="$1" guard="$2" d="$tmp/frontier-symlink-guard-$1" got=0 out
+  mkdir -p "$d/frontier/TDAFrontier/Basic" "$d/scripts"
+  cp "scripts/$guard.sh" scripts/lean-code-scan.awk "$d/scripts/"
+  printf 'theorem unfinished : True := by sorry\naxiom forbidden : True\n' > "$d/hidden-source"
+  ln -s ../../../hidden-source "$d/frontier/TDAFrontier/Basic/Fixture.lean"
+  out="$(fenv bash "$d/scripts/$guard.sh" 2>&1)" || got=$?
+  if [ "$got" -eq 0 ] || [[ "$out" != *'frontier/TDAFrontier/Basic/Fixture.lean'* ]]; then
+    echo "FAIL [frontier-symlink-guard:$name]: expected rejection naming the symlink, got $got: $out"
+    exit 1
+  fi
+}
+frontier_symlink_guard_case sorry check-no-sorry
+frontier_symlink_guard_case custom_axiom check-no-custom-axiom
+echo 'Frontier hole/custom-axiom guard self-tests OK (5 cases)'
 
 # --- merge-conflict marker guard (scripts/check-conflict-markers.sh) -----------------------
 # The real guard runs inside a fixture git repository. Marker lines are built with printf so this
@@ -850,9 +885,37 @@ printf 'import TDAFrontier\n#print axioms TDA.Simplicial.Localization.missing\n'
 : > "$d/lean-output.txt"
 printf '#!/bin/sh\ncat "%s/lean-output.txt"\n' "$d" > "$d/scripts/lean.sh"
 chmod +x "$d/scripts/lean.sh"
-out="$(fenv env PATH="$tmp/auditbin:$PATH" bash "$d/scripts/check-axioms.sh" --frontier 2>&1)" || :
-if [[ "$out" != *"no '#print axioms' output for TDA.Simplicial.Localization.missing"* ]]; then
+audit_status=0
+if out="$(fenv env PATH="$tmp/auditbin:$PATH" bash "$d/scripts/check-axioms.sh" --frontier 2>&1)"; then
+  audit_status=0
+else
+  audit_status=$?
+fi
+if [ "$audit_status" -eq 0 ] || \
+   [[ "$out" != *"no '#print axioms' output for TDA.Simplicial.Localization.missing"* ]]; then
   echo "FAIL [audit:frontier-missing]: missing declaration pin was not rejected: $out"; afail=1
+fi
+
+an=$((an + 1)); d="$tmp/audit-frontier-symlink-pin"
+mkdir -p "$d/frontier/scripts/print_axioms" "$d/frontier/pin-sources" "$d/scripts"
+cp scripts/check-axioms.sh "$d/scripts/"
+printf 'import TDAFrontier\n#print axioms TDA.Core.present\n' \
+  > "$d/frontier/scripts/print_axioms/Core.lean"
+printf 'import TDAFrontier\n#print axioms TDA.Simplicial.Localization.symlinked\n' \
+  > "$d/frontier/pin-sources/Simplicial.lean"
+ln -s ../../pin-sources/Simplicial.lean "$d/frontier/scripts/print_axioms/Simplicial.lean"
+printf '%s\n' "'TDA.Core.present' does not depend on any axioms" > "$d/lean-output.txt"
+printf '#!/bin/sh\ncat "%s/lean-output.txt"\n' "$d" > "$d/scripts/lean.sh"
+chmod +x "$d/scripts/lean.sh"
+audit_status=0
+if out="$(fenv env PATH="$tmp/auditbin:$PATH" bash "$d/scripts/check-axioms.sh" --frontier 2>&1)"; then
+  audit_status=0
+else
+  audit_status=$?
+fi
+if [ "$audit_status" -eq 0 ] || \
+   [[ "$out" != *"no '#print axioms' output for TDA.Simplicial.Localization.symlinked"* ]]; then
+  echo "FAIL [audit:frontier-symlink-pin]: live audit ignored the symlinked pin: $out"; afail=1
 fi
 
 if [ "$afail" -eq 0 ]; then echo "axiom-audit parser self-test OK ($an cases)"; else exit 1; fi

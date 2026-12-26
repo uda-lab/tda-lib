@@ -115,4 +115,13 @@ while IFS=$'\t' read -r lib f root_module; do
     check_area_imports "$area_root" ${area_modules[@]+"${area_modules[@]}"}
   fi
 done <<< "$roots"
+
+# The Frontier package has two declared area aggregators that do not yet have source
+# directories. Check them explicitly: a flat module such as TDA.Basic.lean is not, by itself,
+# evidence that it is an area aggregator.
+if [ "${1:-}" = "--frontier" ]; then
+  for area in Persistence Reeb; do
+    check_aggregator TDAFrontier "TDAFrontier/$area.lean" area
+  done
+fi
 exit "$status"

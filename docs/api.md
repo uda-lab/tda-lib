@@ -1858,7 +1858,7 @@ The separate `frontier/` package exposes
 `TDA.Simplicial.Localization.equationYes_polyTimeReducible_refl`: for any embedding
 `enc : EquationWire ↪ List Bool`, the equation-wire YES problem reduces to itself in
 polynomial time with respect to `enc`. Import
-`TDAFrontier.Simplicial.ReductionSmoke` from that package.
+`TDAFrontier.Simplicial.Examples` from that package.
 
 ### Finite graph complexes and edge-weight filtrations
 

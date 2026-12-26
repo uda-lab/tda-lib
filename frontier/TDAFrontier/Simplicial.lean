@@ -1,1 +1,1 @@
-import TDAFrontier.Simplicial.ReductionSmoke
+import TDAFrontier.Simplicial.Examples

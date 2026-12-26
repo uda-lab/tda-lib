@@ -9,10 +9,9 @@
 # Even then, scripts/check-axioms.sh rejects any pinned theorem whose closure
 # contains a project axiom; the marker only silences this textual guard.
 #
-# Matching is anchored to declaration-leading keywords (optionally preceded by
-# attributes/modifiers) in the code of each line after the shared lexer
-# scripts/lean-code-scan.awk has removed comments and string literals, so the
-# words inside docstrings, strings or identifiers do not trip the check.
+# Matching checks trust-extending keywords at declaration starts, including after a
+# same-line command separator or `in` command, after the shared lexer removes comments
+# and string literals. Qualified uses such as `PreconnectedSpace.constant` do not trip it.
 #
 # FAIL-CLOSED: one `awk` over all files with no error suppression under
 # `set -euo pipefail`; a scanner failure aborts non-zero.
@@ -30,7 +29,7 @@ cd "$ROOT"
 list="$(mktemp)"
 trap 'rm -f "$list"' EXIT
 find . \( -name '.git' -o -name '.lake' -o -path './.agents/worktrees' -o -path './.agents/scratch' -o -path './.claude/worktrees' -o -path './.claude/scratch' \) -prune \
-     -o -type f -name '*.lean' -print0 > "$list"
+     -o \( -name '*.lean' \( -type f -o -type l \) \) -print0 > "$list"
 
 if [ ! -s "$list" ]; then
   echo "OK: no Lean sources to scan."

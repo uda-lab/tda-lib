@@ -281,6 +281,24 @@ if [ "$audit_status" -eq 0 ] || \
   echo 'FAIL [frontier-nonaccepted-closure]: live audit accepted the custom axiom' >&2
   exit 1
 fi
-echo 'Frontier guard regressions OK — unpinned theorem and non-accepted closure rejected'
+
+# A missing declaration is rejected by the real live-audit path when Lean evaluates the
+# generated `#print axioms` input, not only by the parser fixture in test-guards.sh.
+printf '%s\n' 'import TDAFrontier' \
+  '#print axioms TDAFrontier.AxiomAuditFixture.missing' \
+  > "$frontier_tmp/scripts/print_axioms/Simplicial.lean"
+missing_status=0
+TDA_REPO_ROOT="$ROOT" TDA_FRONTIER_FIXTURE="$frontier_tmp" \
+  bash "$tmp/scripts/check-axioms.sh" --frontier \
+    > "$tmp/frontier-missing-live-audit.log" 2>&1 || missing_status=$?
+if [ "$missing_status" -eq 0 ] || \
+   ! grep -iF 'unknown constant' "$tmp/frontier-missing-live-audit.log" >/dev/null || \
+   ! grep -F 'TDAFrontier.AxiomAuditFixture.missing' \
+     "$tmp/frontier-missing-live-audit.log" >/dev/null; then
+  cat "$tmp/frontier-missing-live-audit.log" >&2
+  echo 'FAIL [frontier-missing-declaration]: live audit did not reject the absent declaration' >&2
+  exit 1
+fi
+echo 'Frontier guard regressions OK — unpinned theorem, non-accepted closure and missing declaration rejected'
 
 echo 'PRIVATE AXIOM REGRESSIONS OK — kernel proofs accepted; forbidden private proofs rejected'

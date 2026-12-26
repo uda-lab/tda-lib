@@ -38,7 +38,7 @@ cd "$ROOT"
 list="$(mktemp)"
 trap 'rm -f "$list"' EXIT
 find . \( -name '.git' -o -name '.lake' -o -path './.agents/worktrees' -o -path './.agents/scratch' -o -path './.claude/worktrees' -o -path './.claude/scratch' \) -prune \
-     -o -type f -name '*.lean' -print0 > "$list"
+     -o \( -name '*.lean' \( -type f -o -type l \) \) -print0 > "$list"
 
 if [ ! -s "$list" ]; then
   echo "OK: no Lean sources to scan."
