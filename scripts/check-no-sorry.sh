@@ -20,12 +20,24 @@
 # `set -euo pipefail`, so a scanner or portability failure aborts non-zero.
 set -euo pipefail
 
-if [ "$#" -gt 1 ] || { [ "$#" -eq 1 ] && [ "$1" != "--stable" ]; }; then
-  echo "usage: scripts/check-no-sorry.sh [--stable]" >&2
-  exit 64
+frontier=0
+stable=0
+for arg in "$@"; do
+  case "$arg" in
+    --frontier) [ "$frontier" = 0 ] || { echo "duplicate --frontier" >&2; exit 64; }; frontier=1 ;;
+    --stable) [ "$stable" = 0 ] || { echo "duplicate --stable" >&2; exit 64; }; stable=1 ;;
+    *) echo "usage: scripts/check-no-sorry.sh [--stable] [--frontier]" >&2; exit 64 ;;
+  esac
+done
+if [ "$frontier" = 1 ] && [ "$stable" = 1 ]; then
+  mode=frontier_stable_sorry
+elif [ "$frontier" = 1 ]; then
+  mode=frontier_sorry
+elif [ "$stable" = 1 ]; then
+  mode=stable
+else
+  mode=sorry
 fi
-mode=sorry
-if [ "${1:-}" = "--stable" ]; then mode=stable; fi
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
@@ -38,7 +50,9 @@ cd "$ROOT"
 # proof experiments and is never a source.
 list="$(mktemp)"
 trap 'rm -f "$list"' EXIT
-find . \( -name '.git' -o -name '.lake' -o -path './.agents/worktrees' -o -path './.agents/scratch' -o -path './.claude/worktrees' -o -path './.claude/scratch' \) -prune \
+source_root=.
+if [ "$frontier" = 1 ]; then source_root=frontier; fi
+find "$source_root" \( -name '.git' -o -name '.lake' -o -path './.agents/worktrees' -o -path './.agents/scratch' -o -path './.claude/worktrees' -o -path './.claude/scratch' \) -prune \
      -o \( -name '*.lean' \( -type f -o -type l \) \) -print0 > "$list"
 
 if [ ! -s "$list" ]; then
@@ -54,7 +68,7 @@ violations="$(LC_ALL=C xargs -0 awk -v mode="$mode" -f scripts/lean-code-scan.aw
 if [ -n "$violations" ]; then
   printf '%s\n' "$violations" >&2
   echo "ERROR ($mode): disallowed 'sorry'/'admit'/'sorryAx' found above." >&2
-  if [ "$mode" = stable ]; then
+  if [ "$mode" = stable ] || [ "$mode" = frontier_stable_sorry ]; then
     echo "Stable releases require every staging hole to be discharged." >&2
     exit 1
   fi

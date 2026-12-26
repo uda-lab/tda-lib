@@ -18,18 +18,33 @@
 # `set -euo pipefail`; a scanner failure aborts non-zero.
 set -euo pipefail
 
-if [ "$#" -gt 1 ] || { [ "$#" -eq 1 ] && [ "$1" != "--stable" ]; }; then
-  echo "usage: scripts/check-no-custom-axiom.sh [--stable]" >&2; exit 64
+frontier=0
+stable=0
+for arg in "$@"; do
+  case "$arg" in
+    --frontier) [ "$frontier" = 0 ] || { echo "duplicate --frontier" >&2; exit 64; }; frontier=1 ;;
+    --stable) [ "$stable" = 0 ] || { echo "duplicate --stable" >&2; exit 64; }; stable=1 ;;
+    *) echo "usage: scripts/check-no-custom-axiom.sh [--stable] [--frontier]" >&2; exit 64 ;;
+  esac
+done
+if [ "$frontier" = 1 ] && [ "$stable" = 1 ]; then
+  mode=frontier_stable_axiom
+elif [ "$frontier" = 1 ]; then
+  mode=frontier_axiom
+elif [ "$stable" = 1 ]; then
+  mode=stable_axiom
+else
+  mode=axiom
 fi
-mode=axiom
-if [ "${1:-}" = --stable ]; then mode=stable_axiom; fi
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
 list="$(mktemp)"
 trap 'rm -f "$list"' EXIT
-find . \( -name '.git' -o -name '.lake' -o -path './.agents/worktrees' -o -path './.agents/scratch' -o -path './.claude/worktrees' -o -path './.claude/scratch' \) -prune \
+source_root=.
+if [ "$frontier" = 1 ]; then source_root=frontier; fi
+find "$source_root" \( -name '.git' -o -name '.lake' -o -path './.agents/worktrees' -o -path './.agents/scratch' -o -path './.claude/worktrees' -o -path './.claude/scratch' \) -prune \
      -o \( -name '*.lean' \( -type f -o -type l \) \) -print0 > "$list"
 
 if [ ! -s "$list" ]; then

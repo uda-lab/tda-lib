@@ -45,7 +45,13 @@ if [ "$incremental" = 1 ] && [ "$stable" = 1 ]; then
   exit 64
 fi
 step "sorry/admit and custom axiom policy"
-if [ "$stable" = 1 ]; then
+if [ "$frontier" = 1 ] && [ "$stable" = 1 ]; then
+  bash scripts/check-no-sorry.sh --frontier --stable
+  bash scripts/check-no-custom-axiom.sh --frontier --stable
+elif [ "$frontier" = 1 ]; then
+  bash scripts/check-no-sorry.sh --frontier
+  bash scripts/check-no-custom-axiom.sh --frontier
+elif [ "$stable" = 1 ]; then
   bash scripts/check-no-sorry.sh --stable
   bash scripts/check-no-custom-axiom.sh --stable
 else

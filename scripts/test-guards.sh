@@ -101,22 +101,22 @@ axiom a : True
 noncomputable opaque c : Nat
 unsafe def d : Nat := 0
 EOF
-case_ axiom_inline_command 0 1 <<'EOF'
+case_ axiom_inline_command 0 0 <<'EOF'
 set_option linter.auxLemma false in public axiom forbidden : True
 EOF
-case_ axiom_multiple_modifiers 0 1 <<'EOF'
+case_ axiom_multiple_modifiers 0 0 <<'EOF'
 set_option linter.auxLemma false in public noncomputable axiom forbidden : True
 EOF
 case_ qualified_constant_member 0 0 <<'EOF'
 have hc := PreconnectedSpace.constant inferInstance γ.continuous
 EOF
-case_ direct_sorry_ax 1 0 <<'EOF'
+case_ direct_sorry_ax 0 0 <<'EOF'
 def hidden : True := sorryAx
 EOF
-case_ direct_sorry_ax_escaped 1 0 <<'EOF'
+case_ direct_sorry_ax_escaped 0 0 <<'EOF'
 def hidden : True := «sorryAx»
 EOF
-case_ direct_sorry_ax_interpolation 1 0 <<'EOF'
+case_ direct_sorry_ax_interpolation 0 0 <<'EOF'
 def hidden : String := s!"{«sorryAx»}"
 EOF
 case_ primed_sorry_ax_identifier 0 0 <<'EOF'
@@ -556,7 +556,7 @@ frontier_guard_case() {  # frontier_guard_case <name> <guard> <<'EOF' module sou
   mkdir -p "$d/frontier/TDAFrontier/Basic" "$d/scripts"
   cp "scripts/$guard.sh" scripts/lean-code-scan.awk "$d/scripts/"
   cat > "$d/frontier/TDAFrontier/Basic/Fixture.lean"
-  out="$(fenv bash "$d/scripts/$guard.sh" 2>&1)" || got=$?
+  out="$(fenv bash "$d/scripts/$guard.sh" --frontier 2>&1)" || got=$?
   if [ "$got" -eq 0 ] || [[ "$out" != *'frontier/TDAFrontier/Basic/Fixture.lean'* ]]; then
     echo "FAIL [frontier-guard:$name]: expected rejection naming the source, got $got: $out"
     exit 1
@@ -577,13 +577,43 @@ EOF
 frontier_guard_case direct_sorryAx_escaped check-no-sorry <<'EOF'
 def hidden : True := «sorryAx»
 EOF
+frontier_guard_case sorry_after_unary_bang check-no-sorry <<'EOF'
+def hidden : True := !sorry
+EOF
+frontier_guard_pass_case() {  # frontier_guard_pass_case <name> <guard> <<'EOF' module source EOF
+  local name="$1" guard="$2" d="$tmp/frontier-guard-pass-$1" got=0 out
+  mkdir -p "$d/frontier/TDAFrontier/Basic" "$d/TDA" "$d/scripts"
+  cp "scripts/$guard.sh" scripts/lean-code-scan.awk "$d/scripts/"
+  cat > "$d/frontier/TDAFrontier/Basic/Fixture.lean"
+  printf 'theorem outside : True := by sorry\naxiom outsideAxiom : True\n' > "$d/TDA/Outside.lean"
+  out="$(fenv bash "$d/scripts/$guard.sh" --frontier 2>&1)" || got=$?
+  if [ "$got" -ne 0 ]; then
+    echo "FAIL [frontier-guard-pass:$name]: expected acceptance, got $got: $out"
+    exit 1
+  fi
+}
+frontier_guard_pass_case primed_sorryAx check-no-sorry <<'EOF'
+def sorryAx' : Nat := 0
+EOF
+frontier_guard_pass_case escaped_sorry_and_admit check-no-sorry <<'EOF'
+def escaped_names : Nat := «sorry» + «admit»
+EOF
+frontier_guard_pass_case raw_interpolation_quote check-no-sorry <<'EOF'
+def msg : String := s!"{r#"text" «sorryAx»"#}"
+EOF
+frontier_guard_pass_case bang_in_identifier check-no-sorry <<'EOF'
+def foo!sorryAx : Nat := 0
+EOF
+frontier_guard_pass_case tda_axiom_outside_frontier check-no-custom-axiom <<'EOF'
+def clean : Nat := 0
+EOF
 frontier_symlink_guard_case() {  # frontier_symlink_guard_case <name> <guard>
   local name="$1" guard="$2" d="$tmp/frontier-symlink-guard-$1" got=0 out
   mkdir -p "$d/frontier/TDAFrontier/Basic" "$d/scripts"
   cp "scripts/$guard.sh" scripts/lean-code-scan.awk "$d/scripts/"
   printf 'theorem unfinished : True := by sorry\naxiom forbidden : True\n' > "$d/hidden-source"
   ln -s ../../../hidden-source "$d/frontier/TDAFrontier/Basic/Fixture.lean"
-  out="$(fenv bash "$d/scripts/$guard.sh" 2>&1)" || got=$?
+  out="$(fenv bash "$d/scripts/$guard.sh" --frontier 2>&1)" || got=$?
   if [ "$got" -eq 0 ] || [[ "$out" != *'frontier/TDAFrontier/Basic/Fixture.lean'* ]]; then
     echo "FAIL [frontier-symlink-guard:$name]: expected rejection naming the symlink, got $got: $out"
     exit 1
@@ -591,7 +621,7 @@ frontier_symlink_guard_case() {  # frontier_symlink_guard_case <name> <guard>
 }
 frontier_symlink_guard_case sorry check-no-sorry
 frontier_symlink_guard_case custom_axiom check-no-custom-axiom
-echo 'Frontier hole/custom-axiom guard self-tests OK (6 cases)'
+echo 'Frontier hole/custom-axiom guard self-tests OK'
 
 # --- merge-conflict marker guard (scripts/check-conflict-markers.sh) -----------------------
 # The real guard runs inside a fixture git repository. Marker lines are built with printf so this

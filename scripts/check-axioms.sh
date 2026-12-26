@@ -26,7 +26,9 @@ PROJECT_ROOT="$ROOT"
 IMPORT_ROOT="TDA"
 PIN_DIR="scripts/print_axioms"
 NAMESPACES=""
+FRONTIER=0
 if [ "${1:-}" = "--frontier" ]; then
+  FRONTIER=1
   PROJECT_ROOT="$ROOT/frontier"
   IMPORT_ROOT="TDAFrontier"
   PIN_DIR="scripts/print_axioms"
@@ -57,7 +59,12 @@ fi
 # would silently accept a partial list if `find` or `sort` failed after output.
 pin_paths_file="$(mktemp)"
 trap 'rm -f "$pin_paths_file"' EXIT
-if ! find "$PIN_DIR" -maxdepth 1 \( -type f -o -type l \) -name '*.lean' -print0 | sort -z >"$pin_paths_file"; then
+if [ "$FRONTIER" = 1 ]; then
+  pin_find=(find "$PIN_DIR" -maxdepth 1 \( -type f -o -type l \) -name '*.lean' -print0)
+else
+  pin_find=(find "$PIN_DIR" -maxdepth 1 -type f -name '*.lean' -print0)
+fi
+if ! "${pin_find[@]}" | sort -z >"$pin_paths_file"; then
   echo "ERROR: failed to enumerate $PIN_DIR; axiom audit incomplete." >&2
   exit 1
 fi

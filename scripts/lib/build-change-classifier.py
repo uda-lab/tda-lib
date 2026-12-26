@@ -40,36 +40,57 @@ def frontier_lean_symlink_targets(root: bytes) -> set[bytes]:
     """Tracked symlink paths and targets that can supply a Frontier Lean source or pin."""
     targets: set[bytes] = set()
     sep = os.fsencode(os.sep)
+    root = os.path.realpath(os.path.abspath(root))
+
+    def relative_to_root(path: bytes) -> bytes | None:
+        try:
+            relative = os.path.relpath(path, root)
+        except ValueError:
+            return None
+        if relative == b".." or relative.startswith(b".." + sep):
+            return None
+        return relative
 
     def add_link_chain(path: bytes) -> None:
-        current_path = os.path.normpath(path)
-        seen: set[bytes] = set()
-        while current_path not in seen:
-            seen.add(current_path)
-            try:
-                relative = os.path.relpath(current_path, root)
-            except ValueError:
+        pending = os.path.abspath(path).split(sep)
+        resolved: list[bytes] = []
+        seen: set[tuple[bytes, tuple[bytes, ...]]] = set()
+        expansions = 0
+        while pending:
+            component = pending.pop(0)
+            if component in (b"", b"."):
+                continue
+            if component == b"..":
+                if resolved:
+                    resolved.pop()
+                else:
+                    return
+                continue
+            resolved.append(component)
+            candidate = os.path.join(sep, *resolved)
+            if not os.path.islink(candidate):
+                continue
+
+            relative = relative_to_root(candidate)
+            if relative is not None:
+                targets.add(relative)
+            state = (candidate, tuple(pending))
+            if state in seen:
                 return
-            if relative == b".." or relative.startswith(b".." + sep):
+            seen.add(state)
+            expansions += 1
+            if expansions > 40:
                 return
-            targets.add(os.path.normpath(relative))
-            components = relative.split(sep)
-            component_path = root
-            for index, component in enumerate(components):
-                component_path = os.path.join(component_path, component)
-                if not os.path.islink(component_path):
-                    continue
-                targets.add(os.path.normpath(os.path.relpath(component_path, root)))
-                raw_target = os.readlink(component_path)
-                next_path = raw_target if os.path.isabs(raw_target) else os.path.join(
-                    os.path.dirname(component_path), raw_target
-                )
-                if index + 1 < len(components):
-                    next_path = os.path.join(next_path, *components[index + 1 :])
-                current_path = os.path.normpath(next_path)
-                break
-            else:
-                return
+            raw_target = os.readlink(candidate)
+            resolved.pop()
+            if os.path.isabs(raw_target):
+                resolved = []
+            pending = raw_target.split(sep) + pending
+
+        final_path = os.path.join(sep, *resolved)
+        relative = relative_to_root(final_path)
+        if relative is not None:
+            targets.add(relative)
 
     trees = (
         os.path.join(root, b"frontier", b"TDAFrontier"),
