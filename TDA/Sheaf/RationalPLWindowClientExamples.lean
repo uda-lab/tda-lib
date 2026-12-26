@@ -41,7 +41,13 @@ private theorem middle_le_large : Ω (1 : ℝ) middle ≤ Ω 1 large := by
   exact (mem_Ω (a := 1) (W := large) (x := x)).2 (by simpa [large] using hxl)
 
 #eval res (encode clientPL direction small) (encode clientPL direction middle) 0
+#eval res (encode clientPL direction middle) (encode clientPL direction large) 0
 #eval res (encode clientPL direction middle) (encode clientPL direction small) 0
+
+#eval (res (encode clientPL direction small) (encode clientPL direction middle) 0).bind
+  fun M =>
+    (res (encode clientPL direction middle) (encode clientPL direction large) 0).map
+      fun Q => M * Q
 
 set_option quotPrecheck false in
 local notation "H" d => Plus.homologyFunctor (ModuleCat.{0} F) (d : ℤ)

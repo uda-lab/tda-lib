@@ -9,8 +9,9 @@ noncomputable section
 namespace TDA.Sheaf.RationalPLPipeline.ClientExamples
 
 open CategoryTheory DerivedCategory
-open RationalPLStars BandConvolution
+open RationalPLStars BandConvolution RationalGraded
 open RationalPointProjection (Pt)
+open TDA.Filtration.RationalAlpha (castPoint)
 
 attribute [local instance] HasDerivedCategory.standard
 
@@ -22,7 +23,10 @@ private def clientB : PL 2 :=
 
 private def directions : List Pt := [(1, 0), (0, 1)]
 
-#eval (run clientA clientB directions).map (fun result => result.1.length)
+#eval (run clientA clientB directions).map (fun result =>
+  (result.1.map (fun row =>
+    (row.1, row.2.1.length, row.2.2.1.length, decide (row.2.2.2 = (1 : Cost)))),
+   decide (result.2 = (1 : Cost))))
 #eval (run clientA clientB [(1, 0), 0]).isNone
 
 example :
@@ -44,6 +48,30 @@ example :
       rcases result with ⟨rs, c⟩
       obtain ⟨hrows, hcost, hbound⟩ := run_ok clientA clientB h
       exact ⟨rs, c, rfl, hrows, hcost, hbound⟩
+
+private def horizontal : Pt := (1, 0)
+private def vertical : Pt := (0, 1)
+
+private theorem horizontal_ne_zero : horizontal ≠ 0 := by
+  norm_num [horizontal]
+
+private theorem vertical_ne_zero : vertical ≠ 0 := by
+  norm_num [vertical]
+
+private def horizontalUnit : UnitDir := unit horizontal horizontal_ne_zero
+private def verticalUnit : UnitDir := unit vertical vertical_ne_zero
+private def clientUnitDirections : Finset UnitDir := {horizontalUnit, verticalUnit}
+
+private theorem clientUnitDirections_nonempty : clientUnitDirections.Nonempty := by
+  simp [clientUnitDirections]
+
+example :
+    directionMax (ZMod 2) (K clientA) (castPoint ∘ clientA.1)
+      (K clientB) (castPoint ∘ clientB.1) clientUnitDirections
+      clientUnitDirections_nonempty ≤ planeDistance clientA clientB := by
+  exact directionMax_le_convolutionDistance (ZMod 2) (K clientA)
+    (castPoint ∘ clientA.1) (K clientB) (castPoint ∘ clientB.1)
+    clientUnitDirections clientUnitDirections_nonempty
 
 example : run clientA clientB [(1, 0), 0] = none := by
   apply (invalid clientA clientB [(1, 0), 0]).2
