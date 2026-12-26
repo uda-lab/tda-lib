@@ -182,12 +182,12 @@ variable (k : Type) [Ring k]
 
 /-- **The thickening functor** `F ↦ (q ε)_* (p ε)⁻¹ F`, the underived degree-zero part of the band
 functor `T k ε`. -/
-abbrev thickening (ε : ℝ) : realLine.Sheaf (ModuleCat.{0} k) ⥤ realLine.Sheaf (ModuleCat.{0} k) :=
-  TopCat.Sheaf.pullback (ModuleCat.{0} k) (p ε) ⋙ TopCat.Sheaf.pushforward (ModuleCat.{0} k) (q ε)
+abbrev thickening (ε : ℝ) : TopologicalSheaf (ModuleCat.{0} k) realLine ⥤ TopologicalSheaf (ModuleCat.{0} k) realLine :=
+  TopologicalSheaf.pullback (ModuleCat.{0} k) (p ε) ⋙ TopologicalSheaf.pushforward (ModuleCat.{0} k) (q ε)
 
 /-- The unit map over the tube, `F(bandOpen ε U) ⟶ (thickening k ε F)(U)`, is invertible for an
 order-connected open `U`. -/
-private theorem isIso_unitRes_tube (ε : ℝ) (F : realLine.Sheaf (ModuleCat.{0} k))
+private theorem isIso_unitRes_tube (ε : ℝ) (F : TopologicalSheaf (ModuleCat.{0} k) realLine)
     {U : Opens realLine} (hU : (U : Set ℝ).OrdConnected) :
     IsIso (pullbackUnitRes k (p ε) F (tube_le_bandOpen ε U)) :=
   isIso_pullbackUnitRes k (p ε) F (tube_le_bandOpen ε U) (exists_mem_tube ε U)
@@ -197,35 +197,42 @@ private theorem isIso_unitRes_tube (ε : ℝ) (F : realLine.Sheaf (ModuleCat.{0}
 `(q ε)_* (p ε)⁻¹ F` over `U` are the sections of `F` over `bandOpen ε U`. The inverse is the
 unit of `(p ε)⁻¹ ⊣ (p ε)_*` over `bandOpen ε U` followed by restriction to the tube
 `(q ε)⁻¹ U` (`thickeningSectionsIso_inv`). -/
-def thickeningSectionsIso (ε : ℝ) (F : realLine.Sheaf (ModuleCat.{0} k)) (U : Opens realLine)
+def thickeningSectionsIso (ε : ℝ) (F : TopologicalSheaf (ModuleCat.{0} k) realLine) (U : Opens realLine)
     (hU : (U : Set ℝ).OrdConnected) :
     ((thickening k ε).obj F).presheaf.obj (op U) ≅ F.presheaf.obj (op (bandOpen ε U)) :=
   have := isIso_unitRes_tube k ε F hU
   (asIso (pullbackUnitRes k (p ε) F (tube_le_bandOpen ε U))).symm
 
 /-- The inverse of `thickeningSectionsIso` is the unit followed by restriction to the tube. -/
-theorem thickeningSectionsIso_inv (ε : ℝ) (F : realLine.Sheaf (ModuleCat.{0} k))
+theorem thickeningSectionsIso_inv (ε : ℝ) (F : TopologicalSheaf (ModuleCat.{0} k) realLine)
     (U : Opens realLine) (hU : (U : Set ℝ).OrdConnected) :
     (thickeningSectionsIso k ε F U hU).inv = pullbackUnitRes k (p ε) F (tube_le_bandOpen ε U) :=
   rfl
 
 /-- `thickeningSectionsIso` is natural in the sheaf (inverse form). -/
 @[reassoc]
-theorem thickeningSectionsIso_inv_naturality (ε : ℝ) {F G : realLine.Sheaf (ModuleCat.{0} k)}
+theorem thickeningSectionsIso_inv_naturality (ε : ℝ) {F G : TopologicalSheaf (ModuleCat.{0} k) realLine}
     (φ : F ⟶ G) (U : Opens realLine) (hU : (U : Set ℝ).OrdConnected) :
     φ.hom.app (op (bandOpen ε U)) ≫ (thickeningSectionsIso k ε G U hU).inv =
       (thickeningSectionsIso k ε F U hU).inv ≫ ((thickening k ε).map φ).hom.app (op U) :=
   pullbackUnitRes_naturality k (p ε) φ (tube_le_bandOpen ε U)
 
+private theorem iso_hom_naturality {C : Type*} [Category* C] {A B A' B' : C}
+    (e : A ≅ A') (d : B ≅ B') (f : A ⟶ B) (g : A' ⟶ B')
+    (h : g ≫ d.inv = e.inv ≫ f) : f ≫ d.hom = e.hom ≫ g := by
+  apply (cancel_epi e.inv).1
+  rw [← Category.assoc, ← h, Category.assoc, d.inv_hom_id, Category.comp_id,
+    Iso.inv_hom_id_assoc]
+
 /-- **Naturality of the thickening formula in the sheaf.** -/
 @[reassoc]
-theorem thickeningSectionsIso_hom_naturality (ε : ℝ) {F G : realLine.Sheaf (ModuleCat.{0} k)}
+theorem thickeningSectionsIso_hom_naturality (ε : ℝ) {F G : TopologicalSheaf (ModuleCat.{0} k) realLine}
     (φ : F ⟶ G) (U : Opens realLine) (hU : (U : Set ℝ).OrdConnected) :
     ((thickening k ε).map φ).hom.app (op U) ≫ (thickeningSectionsIso k ε G U hU).hom =
       (thickeningSectionsIso k ε F U hU).hom ≫ φ.hom.app (op (bandOpen ε U)) := by
-  rw [← cancel_epi (thickeningSectionsIso k ε F U hU).inv, Iso.inv_hom_id_assoc,
-    ← Category.assoc, ← thickeningSectionsIso_inv_naturality, Category.assoc, Iso.inv_hom_id,
-    Category.comp_id]
+  exact iso_hom_naturality (thickeningSectionsIso k ε F U hU)
+    (thickeningSectionsIso k ε G U hU) _ _
+    (thickeningSectionsIso_inv_naturality k ε φ U hU)
 
 /-- The thickening formula as a natural isomorphism of functors to `ModuleCat k`. -/
 def thickeningSectionsNatIso (ε : ℝ) (U : Opens realLine) (hU : (U : Set ℝ).OrdConnected) :
@@ -237,13 +244,13 @@ def thickeningSectionsNatIso (ε : ℝ) (U : Opens realLine) (hU : (U : Set ℝ)
 /-- The components of `thickeningSectionsNatIso` are `thickeningSectionsIso`. -/
 @[simp]
 theorem thickeningSectionsNatIso_app (ε : ℝ) (U : Opens realLine)
-    (hU : (U : Set ℝ).OrdConnected) (F : realLine.Sheaf (ModuleCat.{0} k)) :
+    (hU : (U : Set ℝ).OrdConnected) (F : TopologicalSheaf (ModuleCat.{0} k) realLine) :
     (thickeningSectionsNatIso k ε U hU).app F = thickeningSectionsIso k ε F U hU :=
   rfl
 
 /-- `thickeningSectionsIso` is compatible with restriction along `V ≤ U` (inverse form). -/
 @[reassoc]
-theorem thickeningSectionsIso_inv_map (ε : ℝ) (F : realLine.Sheaf (ModuleCat.{0} k))
+theorem thickeningSectionsIso_inv_map (ε : ℝ) (F : TopologicalSheaf (ModuleCat.{0} k) realLine)
     {V U : Opens realLine} (hVU : V ≤ U) (hV : (V : Set ℝ).OrdConnected)
     (hU : (U : Set ℝ).OrdConnected) :
     (thickeningSectionsIso k ε F U hU).inv ≫
@@ -257,7 +264,7 @@ theorem thickeningSectionsIso_inv_map (ε : ℝ) (F : realLine.Sheaf (ModuleCat.
 `V ≤ U`, restriction `(thickening k ε F)(U) ⟶ (thickening k ε F)(V)` is the restriction
 `F(bandOpen ε U) ⟶ F(bandOpen ε V)`. -/
 @[reassoc]
-theorem thickeningSectionsIso_hom_map (ε : ℝ) (F : realLine.Sheaf (ModuleCat.{0} k))
+theorem thickeningSectionsIso_hom_map (ε : ℝ) (F : TopologicalSheaf (ModuleCat.{0} k) realLine)
     {V U : Opens realLine} (hVU : V ≤ U) (hV : (V : Set ℝ).OrdConnected)
     (hU : (U : Set ℝ).OrdConnected) :
     ((thickening k ε).obj F).presheaf.map (homOfLE hVU).op ≫
@@ -270,8 +277,8 @@ theorem thickeningSectionsIso_hom_map (ε : ℝ) (F : realLine.Sheaf (ModuleCat.
 
 /-! ### Degree zero of the band functor -/
 
-variable [HasDerivedCategory (realLine.Sheaf (ModuleCat.{0} k))]
-  [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat.{0} k))]
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine)]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (D a))]
 
 /-- **Degree zero of the band functor.** On a sheaf placed in degree `0`, `H⁰ (T k ε F)` is
 `thickening k ε F = (q ε)_* (p ε)⁻¹ F`, naturally in `F`. -/
@@ -283,26 +290,26 @@ def H0TIso (ε : ℝ) :
         (DerivedCategory.Plus.homologyFunctor _ 0)) ≪≫
     (Functor.associator _ _ _).symm ≪≫
     Functor.isoWhiskerRight
-      (singleRightDerivedFunctorPlusIso (TopCat.Sheaf.pullback (ModuleCat.{0} k) (p ε)) 0).symm _ ≪≫
+      (singleRightDerivedFunctorPlusIso (TopologicalSheaf.pullback (ModuleCat.{0} k) (p ε)) 0).symm _ ≪≫
     Functor.associator _ _ _ ≪≫
     Functor.isoWhiskerLeft _
-      (homologyZeroRightDerivedSingleIso (TopCat.Sheaf.pushforward (ModuleCat.{0} k) (q ε)))
+      (homologyZeroRightDerivedSingleIso (TopologicalSheaf.pushforward (ModuleCat.{0} k) (q ε)))
 
 /-- The inverse of `H0TIso` at `F`: the comparison `(q ε)_* G ⟶ H⁰(R(q ε)_* (G[0]))` at
 `G = (p ε)⁻¹ F`, followed by `H⁰ R(q ε)_*` of the comparison `((p ε)⁻¹ F)[0] ⟶ R(p ε)⁻¹ (F[0])`. -/
-theorem H0TIso_inv_app (ε : ℝ) (F : realLine.Sheaf (ModuleCat.{0} k)) :
+theorem H0TIso_inv_app (ε : ℝ) (F : TopologicalSheaf (ModuleCat.{0} k) realLine) :
     (H0TIso k ε).inv.app F =
-      (toHomologyZeroRightDerivedSingle (TopCat.Sheaf.pushforward (ModuleCat.{0} k) (q ε))).app
-          ((TopCat.Sheaf.pullback (ModuleCat.{0} k) (p ε)).obj F) ≫
+      (toHomologyZeroRightDerivedSingle (TopologicalSheaf.pushforward (ModuleCat.{0} k) (q ε))).app
+          ((TopologicalSheaf.pullback (ModuleCat.{0} k) (p ε)).obj F) ≫
         (DerivedCategory.Plus.homologyFunctor _ 0).map ((pushforwardPlus k (q ε)).map
           ((singleRightDerivedFunctorPlusComparison
-            (TopCat.Sheaf.pullback (ModuleCat.{0} k) (p ε)) 0).app F)) := by
+            (TopologicalSheaf.pullback (ModuleCat.{0} k) (p ε)) 0).app F)) := by
   simp [H0TIso, singleRightDerivedFunctorPlusIso]
 
 /-- **Degree zero of the band functor on sections.** For an order-connected open `U`, the
 sections of `H⁰ (T k ε (F[0]))` over `U` are the sections of `F` over `bandOpen ε U`:
 `H0TIso` followed by `thickeningSectionsIso`. -/
-def H0TSectionsIso (ε : ℝ) (F : realLine.Sheaf (ModuleCat.{0} k)) (U : Opens realLine)
+def H0TSectionsIso (ε : ℝ) (F : TopologicalSheaf (ModuleCat.{0} k) realLine) (U : Opens realLine)
     (hU : (U : Set ℝ).OrdConnected) :
     ((DerivedCategory.Plus.homologyFunctor _ 0).obj
         ((T k ε).obj ((DerivedCategory.Plus.singleFunctor _ 0).obj F))).presheaf.obj (op U) ≅

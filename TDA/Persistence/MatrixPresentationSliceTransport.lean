@@ -16,7 +16,7 @@ by applying the inverse map to the two query parameters. -/
 theorem rank_realize_map_orderIso (φ : ℝ ≃o ℝ) (D : Diagram ℝ)
     (s t : ℝ) (hst : s ≤ t) :
     rankOfStructureMap (RealBarcode.realize (k := k) (D.map φ.toOrderEmbedding)) hst =
-      rankOfStructureMap (reindex (φ.symm : ℝ →o ℝ)
+      rankOfStructureMap (reindex φ.symm.toOrderEmbedding.toOrderHom
         (RealBarcode.realize (k := k) D)) hst := by
   calc
     _ = (D.map φ.toOrderEmbedding).points.countP
@@ -45,7 +45,7 @@ theorem rank_realize_map_orderIso (φ : ℝ ≃o ℝ) (D : Diagram ℝ)
         (φ.symm.monotone hst) :=
       (RealBarcode.rank_realize (k := k) D (φ.symm s) (φ.symm t)
         (φ.symm.monotone hst)).symm
-    _ = rankOfStructureMap (reindex (φ.symm : ℝ →o ℝ)
+    _ = rankOfStructureMap (reindex φ.symm.toOrderEmbedding.toOrderHom
         (RealBarcode.realize (k := k) D)) hst := rfl
 
 /-- Positive barcode diagrams whose realizations are related by inverse reindexing
@@ -53,7 +53,7 @@ have diagrams related by the corresponding order-isomorphism map. The proof uses
 structure-map ranks, retaining every occurrence and both finite and essential deaths. -/
 theorem diagram_eq_map_of_realize_reindex_orderIso (φ : ℝ ≃o ℝ)
     (D E : Diagram ℝ) (hD : D.IsPositive) (hE : E.IsPositive)
-    (e : reindex (φ.symm : ℝ →o ℝ) (RealBarcode.realize (k := k) D) ≅
+    (e : reindex φ.symm.toOrderEmbedding.toOrderHom (RealBarcode.realize (k := k) D) ≅
       RealBarcode.realize (k := k) E) :
     E = D.map φ.toOrderEmbedding := by
   apply RealBarcode.diagram_eq_of_rank_eq (k := k) E
@@ -62,7 +62,7 @@ theorem diagram_eq_map_of_realize_reindex_orderIso (φ : ℝ ≃o ℝ)
   calc
     rankOfStructureMap (RealBarcode.realize (k := k) E) hst =
         rankOfStructureMap
-          (reindex (φ.symm : ℝ →o ℝ) (RealBarcode.realize (k := k) D)) hst :=
+          (reindex φ.symm.toOrderEmbedding.toOrderHom (RealBarcode.realize (k := k) D)) hst :=
       rankOfStructureMap_iso hst e.symm
     _ = rankOfStructureMap
         (RealBarcode.realize (k := k) (D.map φ.toOrderEmbedding)) hst :=

@@ -214,14 +214,14 @@ theorem snd_mem_dartEdge (d : G.Dart) : d.snd ∈ (dartEdge d : Sym2 V) := Sym2.
 theorem exists_dartEdge_eq (e : G.edgeSet) : ∃ d : G.Dart, dartEdge d = e := by
   obtain ⟨e, he⟩ := e
   induction e using Sym2.ind with
-  | h a b => exact ⟨⟨(a, b), he⟩, rfl⟩
+  | mk a b => exact ⟨⟨(a, b), he⟩, rfl⟩
 
 /-- Every endpoint of an edge is the start of a representing dart. -/
 theorem exists_dartEdge_eq_fst {e : G.edgeSet} {v : V} (hv : v ∈ (e : Sym2 V)) :
     ∃ d : G.Dart, dartEdge d = e ∧ d.fst = v := by
   obtain ⟨e, he⟩ := e
   induction e using Sym2.ind with
-  | h a b =>
+  | mk a b =>
     rcases Sym2.mem_iff.1 hv with rfl | rfl
     · exact ⟨⟨(v, b), he⟩, rfl, rfl⟩
     · exact ⟨⟨(v, a), (G.mem_edgeSet.1 he).symm⟩, Subtype.ext Sym2.eq_swap, rfl⟩

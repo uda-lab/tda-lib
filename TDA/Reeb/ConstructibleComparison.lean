@@ -378,7 +378,7 @@ theorem height_projInv (D : FiniteReebData.{u} n)
 `RGraph.projHomeomorph`. -/
 theorem intervalComponentComparison_ofFiniteData (D : FiniteReebData.{u} n) :
     ReebQuotient.intervalComponentComparison ((ofFiniteData D).height S) =
-      intervalComponentNatTrans (RGraph.projHomeomorph S D : C(_, _))
+      intervalComponentNatTrans (RGraph.projHomeomorph S D).toContinuousMap
         (RGraph.height_projHomeomorph S D) := rfl
 
 /-- Its inverse is the path-component map of the inverse projection `RGraph.projInv`. -/

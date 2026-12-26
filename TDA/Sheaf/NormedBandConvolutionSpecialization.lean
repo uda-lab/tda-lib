@@ -22,8 +22,8 @@ namespace TDA.Sheaf.NormedBand
 section Presentation
 
 variable (k : Type) [Field k] (E : Type) [NormedAddCommGroup E]
-  [HasDerivedCategory ((space E).Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory ((TopCat.of (E × E)).Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (space E))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (E × E)))]
 
 local notation "imageOf" => ClosedKernelImage.imagePlus k (X := space E) (Y := space E)
   (additionMap E)
@@ -33,9 +33,9 @@ private theorem imagePlus_congr {A B : Set E} (h : A = B) (hA : IsClosed A) (hB 
   subst B
   rfl
 
-variable [∀ A : Set E, HasDerivedCategory ((closedCylinder (X := space E) A
-    (space E)).Sheaf (ModuleCat.{0} k))]
-  [∀ a : ℝ, HasDerivedCategory ((D E a).Sheaf (ModuleCat.{0} k))]
+variable [∀ A : Set E, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (closedCylinder (X := space E) A
+    (space E)))]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (D E a))]
 
 local notation "π₂(" A ")" => TopCat.prodSnd (X := TopCat.of A) (Y := space E)
 local notation "σ(" A ")" =>
@@ -73,8 +73,8 @@ end Presentation
 
 section RealLine
 
-variable (k : Type) [Field k] [HasDerivedCategory (realLine.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory ((TopCat.of (ℝ × ℝ)).Sheaf (ModuleCat.{0} k))]
+variable (k : Type) [Field k] [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (ℝ × ℝ)))]
 
 private theorem radiusInterval (a : ℝ) : closedBall (0 : ℝ) a = Set.Icc (-a) a := by
   simp only [Real.closedBall_eq_Icc, zero_sub, zero_add]
@@ -84,9 +84,9 @@ theorem convolutionPlus_real (a : ℝ) :
     convolutionPlus k ℝ a = BandConvolution.convolutionPlus k a :=
   imagePlus_congr k ℝ (radiusInterval a) isClosed_closedBall isClosed_Icc
 
-variable [∀ A : Set ℝ, HasDerivedCategory ((closedCylinder (X := realLine) A
-    realLine).Sheaf (ModuleCat.{0} k))]
-  [∀ B : Set (ℝ × ℝ), HasDerivedCategory ((TopCat.of B).Sheaf (ModuleCat.{0} k))]
+variable [∀ A : Set ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (closedCylinder (X := realLine) A
+    realLine))]
+  [∀ B : Set (ℝ × ℝ), HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of B))]
 
 /-- After identifying the kernels, the real-line comparison is the interval comparison. -/
 theorem bandIsoConvolutionPlus_real (a : ℝ) :
@@ -154,17 +154,17 @@ theorem closedBall_eq_box (r : ℝ≥0) :
     OrthantSheaf.gauge_diagonal_cube]
 
 variable (k : Type) [Field k]
-  [HasDerivedCategory ((space (Fin n → ℝ)).Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory ((TopCat.of ((Fin n → ℝ) × (Fin n → ℝ))).Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (space (Fin n → ℝ)))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of ((Fin n → ℝ) × (Fin n → ℝ))))]
 
 /-- At nonnegative radii, closed-ball convolution for the Pi sup norm equals box convolution. -/
 theorem convolutionPlus_eq_box (r : ℝ≥0) :
     convolutionPlus k V r = ClosedBoxConvolution.convolution n k r :=
   imagePlus_congr k V (closedBall_eq_box n r) isClosed_closedBall isClosed_Icc
 
-variable [∀ A : Set (Fin n → ℝ), HasDerivedCategory ((closedCylinder
-    (X := space (Fin n → ℝ)) A (space (Fin n → ℝ))).Sheaf (ModuleCat.{0} k))]
-  [∀ a : ℝ, HasDerivedCategory ((D (Fin n → ℝ) a).Sheaf (ModuleCat.{0} k))]
+variable [∀ A : Set (Fin n → ℝ), HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (closedCylinder
+    (X := space (Fin n → ℝ)) A (space (Fin n → ℝ))))]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (D (Fin n → ℝ) a))]
 
 private theorem boxComparison_inv (r : ℝ≥0) :
     (ClosedBoxConvolution.bandIsoConvolution n k r).inv =

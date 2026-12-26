@@ -97,7 +97,7 @@ exit \"${GATE_EXIT:-0}\"
     (repo / "TDA.lean").write_text("import TDA.Main\n")
     (repo / "lakefile.toml").write_text('name = "fixture"\n')
     (repo / "lake-manifest.json").write_text("{}\n")
-    (repo / "lean-toolchain").write_text("leanprover/lean4:v4.35.0\n")
+    (repo / "lean-toolchain").write_text("leanprover/lean4:v4.37.0\n")
     (repo / "ComparatorChallenge").mkdir()
     (repo / "ComparatorChallenge.lean").write_text("import ComparatorChallenge.Main\n")
     (repo / "ComparatorChallenge/Main.lean").write_text("def comparatorFixture : True := by trivial\n")

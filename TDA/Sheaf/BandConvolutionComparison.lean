@@ -22,11 +22,11 @@ namespace TDA.Sheaf.BandConvolution
 
 section Transport
 variable (k : Type) [Ring k] {A B C X Y : TopCat.{0}}
-  [HasDerivedCategory (A.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (B.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (C.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) A)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) B)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) C)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y)]
 
 private abbrev correspondence (p : A ⟶ X) (q : A ⟶ Y) :=
   pullbackPlus k p ⋙ pushforwardPlus k q
@@ -154,13 +154,13 @@ private def zeroCylinderInputHomeo : (Set.Icc (-(0 : ℝ)) 0 × ℝ) ≃ₜ ℝ 
   continuous_invFun := continuous_const.prodMk continuous_id
 
 variable (k : Type) [Field k]
-  [HasDerivedCategory (realLine.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory ((TopCat.of (ℝ × ℝ)).Sheaf (ModuleCat.{0} k))]
-  [∀ a : ℝ, HasDerivedCategory ((additionCylinder a).Sheaf (ModuleCat.{0} k))]
-  [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (ℝ × ℝ)))]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (additionCylinder a))]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (D a))]
 
 set_option quotPrecheck false in
-local notation "DLine" => DerivedCategory.Plus (realLine.Sheaf (ModuleCat.{0} k))
+local notation "DLine" => DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) realLine)
 
 private abbrev kernelSheaf (a : ℝ) :=
   locallyClosedConstant k (X := realLine) (Set.Icc (-a) a) isClosed_Icc.isLocallyClosed
@@ -204,7 +204,7 @@ def additionCylinderIsoBand (a : ℝ) : additionCylinderCorrespondence k a ≅ T
     (additionCylinderOutput a) (p a) (q a)
     (bandToAdditionCylinder_input a) (bandToAdditionCylinder_output a)
 
-omit [HasDerivedCategory ((TopCat.of (ℝ × ℝ)).Sheaf (ModuleCat.{0} k))] in
+omit [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (ℝ × ℝ)))] in
 private theorem additionCylinderIsoBand_hom (a : ℝ) :
     (additionCylinderIsoBand k a).hom =
       corrRestrTo k (bandToAdditionCylinder a).hom (additionCylinderInput a)
@@ -214,7 +214,7 @@ private theorem additionCylinderIsoBand_hom (a : ℝ) :
     (additionCylinderOutput a) (p a) (q a)
     (bandToAdditionCylinder_input a) (bandToAdditionCylinder_output a)
 
-omit [HasDerivedCategory ((TopCat.of (ℝ × ℝ)).Sheaf (ModuleCat.{0} k))] in
+omit [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (ℝ × ℝ)))] in
 /-- The shear isomorphism is restriction along the shear with the identified endpoint maps. -/
 theorem additionCylinderIsoBand_hom_eq_corrRestr (a : ℝ) :
     (additionCylinderIsoBand k a).hom =
@@ -230,9 +230,9 @@ def bandIsoConvolutionPlus (a : ℝ) : T k a ≅ convolutionPlus k a :=
 
 /-- The derived stalk at `y` of radius-`a` convolution is derived sections of the input
 restricted to the closed interval `[y - a, y + a]`, naturally in the input. -/
-def convolutionPlusStalkIso [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
+def convolutionPlusStalkIso [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
     (a y : ℝ)
-    [HasDerivedCategory ((TopCat.of (Set.Icc (y - a) (y + a))).Sheaf (ModuleCat.{0} k))] :
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc (y - a) (y + a))))] :
     convolutionPlus k a ⋙ pullbackPlus k (ptAt y) ≅
       pullbackPlus k (subspaceInclusion (X := realLine) (Set.Icc (y - a) (y + a))) ⋙
         pushforwardPlus k (toPt (TopCat.of (Set.Icc (y - a) (y + a)))) := by
@@ -262,8 +262,8 @@ private def zeroCylinderIso : additionCylinderCorrespondence k 0 ≅ 𝟭 DLine 
         additionCylinderOutput_zero.symm).isIso_hom
   exact (asIso f).symm
 
-omit [HasDerivedCategory ((TopCat.of (ℝ × ℝ)).Sheaf (ModuleCat.{0} k))]
-  [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat.{0} k))] in
+omit [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (ℝ × ℝ)))]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (D a))] in
 private theorem zeroCylinderIso_inv : (zeroCylinderIso k).inv =
     derivedUnit k (additionCylinderInput 0) ≫
       eqToHom (congrArg (correspondence k (additionCylinderInput 0))
@@ -274,7 +274,7 @@ private theorem zeroCylinderIso_inv : (zeroCylinderIso k).inv =
 def convolutionZeroIso : convolutionPlus k 0 ≅ 𝟭 DLine :=
   convolutionPlusIsoAdditionCylinder k 0 ≪≫ zeroCylinderIso k
 
-omit [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat.{0} k))] in
+omit [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (D a))] in
 /-- The comparison with the addition-coordinate correspondence respects scalar restriction. -/
 theorem convolutionPlusIsoAdditionCylinder_restrict {a b : ℝ} (h : a ≤ b) :
     convolutionRestr k h ≫ (convolutionPlusIsoAdditionCylinder k a).hom =
@@ -284,7 +284,7 @@ theorem convolutionPlusIsoAdditionCylinder_restrict {a b : ℝ} (h : a ≤ b) :
     (Set.Icc_subset_Icc (neg_le_neg h) h)
     (isProperMap_additionCylinderOutput a) (isProperMap_additionCylinderOutput b)
 
-omit [HasDerivedCategory ((TopCat.of (ℝ × ℝ)).Sheaf (ModuleCat.{0} k))] in
+omit [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (ℝ × ℝ)))] in
 /-- Shearing commutes with inclusion of nested radius cylinders. -/
 theorem additionCylinderIsoBand_restrict {a b : ℝ} (h : a ≤ b) :
     additionCylinderRestr k h ≫ (additionCylinderIsoBand k a).hom =
@@ -330,7 +330,7 @@ theorem bandIsoConvolutionPlus_restr {a b : ℝ} (h : a ≤ b) :
   simp only [bandIsoConvolutionPlus, Iso.trans_hom, Iso.symm_hom, Category.assoc]
   rw [reassoc_of% hb, hc]
 
-omit [HasDerivedCategory ((TopCat.of (ℝ × ℝ)).Sheaf (ModuleCat.{0} k))] in
+omit [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (ℝ × ℝ)))] in
 private theorem zeroCylinderIso_inv_comp_band :
     (zeroCylinderIso k).inv ≫ (additionCylinderIsoBand k 0).hom = (T0Iso k).inv := by
   let r := additionCylinderInput 0

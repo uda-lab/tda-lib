@@ -11,20 +11,20 @@ namespace TDA.Sheaf.CompactSectionsExamples
 
 /-- Sections on the closed unit interval are the colimit of sections on its open
 neighbourhoods in the real line. -/
-def isColimit_unitInterval (G : (TopCat.of ℝ).Sheaf (ModuleCat.{0} ℚ)) :
+def isColimit_unitInterval (G : TopologicalSheaf (ModuleCat.{0} ℚ) (TopCat.of ℝ)) :
     IsColimit (compactSectionsCocone
       (subspaceInclusion (X := TopCat.of ℝ) (Set.Icc 0 1)) G) :=
   isColimit_compactSubsetSectionsCocone (X := TopCat.of ℝ) (Set.Icc 0 1) isCompact_Icc G
 
 /-- The same comparison applies to the empty subspace of the real line. -/
-def isColimit_empty (G : (TopCat.of ℝ).Sheaf (ModuleCat.{0} ℚ)) :
+def isColimit_empty (G : TopologicalSheaf (ModuleCat.{0} ℚ) (TopCat.of ℝ)) :
     IsColimit (compactSectionsCocone (subspaceInclusion (X := TopCat.of ℝ) ∅) G) :=
   isColimit_compactSubsetSectionsCocone ∅ isCompact_empty G
 
 /-- The underived point mate for projection from the product of the real line and the
 closed unit interval is invertible at every point of the real line. -/
 theorem isIso_baseChangeSheaf_app_projection (x : ℝ)
-    (G : (TopCat.of (ℝ × Set.Icc (0 : ℝ) 1)).Sheaf (ModuleCat.{0} ℚ)) :
+    (G : TopologicalSheaf (ModuleCat.{0} ℚ) (TopCat.of (ℝ × Set.Icc (0 : ℝ) 1))) :
     let K := TopCat.of (Set.Icc (0 : ℝ) 1)
     let p : TopCat.of (ℝ × K) ⟶ TopCat.of ℝ := TopCat.ofHom ⟨Prod.fst, continuous_fst⟩
     let i : K ⟶ TopCat.of (ℝ × K) :=

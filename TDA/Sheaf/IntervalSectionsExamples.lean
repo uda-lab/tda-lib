@@ -42,10 +42,10 @@ abbrev I01 : TopCat.{0} := TopCat.of (Set.Icc (0 : ℝ) 1)
 def mid : I01 := ⟨1 / 2, by norm_num, by norm_num⟩
 
 /-- The skyscraper sheaf at `1/2` with value `ℚ`. -/
-abbrev sky : I01.Sheaf (ModuleCat.{0} ℚ) := skyscraperSheaf mid (ModuleCat.of ℚ ℚ)
+abbrev sky : TopologicalSheaf (ModuleCat.{0} ℚ) I01 := skyscraperSheaf mid (ModuleCat.of ℚ ℚ)
 
 /-- The constant sheaf on `[0, 1]` with value `ℚ`. -/
-abbrev K : I01.Sheaf (ModuleCat.{0} ℚ) :=
+abbrev K : TopologicalSheaf (ModuleCat.{0} ℚ) I01 :=
   (constantSheaf (Opens.grothendieckTopology I01) (ModuleCat.{0} ℚ)).obj (ModuleCat.of ℚ ℚ)
 
 theorem sky_isFlasque : TopCat.Sheaf.IsFlasque sky :=
@@ -55,21 +55,28 @@ theorem germSurjective_sky : GermSurjective ℚ sky :=
   @germSurjective_of_isFlasque ℚ _ I01 sky sky_isFlasque
 
 /-- An injective sheaf containing `F` is flasque. -/
-theorem isFlasque_under (F : I01.Sheaf (ModuleCat.{0} ℚ)) :
+theorem isFlasque_under (F : TopologicalSheaf (ModuleCat.{0} ℚ) I01) :
     TopCat.Sheaf.IsFlasque (Injective.under F) :=
-  isFlasque_of_injective ℚ _
+  @isFlasque_of_injective ℚ _ I01 (Injective.under F).toMathlib
+    (TopologicalSheaf.injectiveToMathlib (Injective.under F))
 
 /-- The cokernel of an embedding of `F` into an injective sheaf is germ-surjective. -/
-theorem germSurjective_cokernel_ι (F : I01.Sheaf (ModuleCat.{0} ℚ)) :
-    GermSurjective ℚ (cokernel (Injective.ι F)) :=
-  germSurjective_of_epi ℚ (cokernel.π (Injective.ι F)) (germSurjective_of_injective ℚ _)
+theorem germSurjective_cokernel_ι (F : TopologicalSheaf (ModuleCat.{0} ℚ) I01) :
+    GermSurjective ℚ (cokernel (Injective.ι F)) := by
+  let π := cokernel.π (Injective.ι F)
+  exact @germSurjective_of_epi ℚ _ I01 _ _ (TopologicalSheaf.homToMathlib π)
+    (TopologicalSheaf.epiHomToMathlib π)
+    (@germSurjective_of_isFlasque ℚ _ I01 (Injective.under F).toMathlib (isFlasque_under F))
 
 /-- Every global section of the constant sheaf `K` comes from `sky ⊞ K`, by exactness of global
 sections on `[0, 1]`. -/
 theorem constant_section_lift (s : K.presheaf.obj (op ⊤)) :
-    ∃ t : (sky ⊞ K).presheaf.obj (op ⊤), (biprod.snd : sky ⊞ K ⟶ K).hom.app _ t = s :=
-  sections_exact_Icc ℚ biprod.inl biprod.snd (0 : K ⟶ K) biprod.inl_snd (by simp)
-    (ShortComplex.Splitting.ofHasBinaryBiproduct sky K).exact
+    ∃ t : (sky ⊞ K).presheaf.obj (op ⊤), (biprod.snd : sky ⊞ K ⟶ K).hom.app _ t = s := by
+  let A := sky.toMathlib
+  let B := K.toMathlib
+  exact sections_exact_Icc ℚ (L₀ := A) (L₁ := A ⊞ B) (L₂ := B)
+    biprod.inl biprod.snd (0 : B ⟶ B) biprod.inl_snd comp_zero
+    (ShortComplex.Splitting.ofHasBinaryBiproduct A B).exact
     ((ShortComplex.exact_iff_epi _ rfl).2 inferInstance) germSurjective_sky s rfl
 
 /-- Every global section of `K` comes from `sky ⊞ K`, from its local lifts along the section
@@ -85,7 +92,7 @@ theorem constant_section_lift_of_local (s : K.presheaf.obj (op ⊤)) :
 
 /-- On the empty interval `[1, 0]` every global section lifts (there are no points). -/
 theorem empty_section_lift
-    (Sc : ShortComplex ((TopCat.of (Set.Icc (1 : ℝ) 0)).Sheaf (ModuleCat.{0} ℚ)))
+    (Sc : ShortComplex (TopologicalSheaf (ModuleCat.{0} ℚ) (TopCat.of (Set.Icc (1 : ℝ) 0))))
     (hSc : Sc.Exact) (s : Sc.X₃.presheaf.obj (op ⊤)) :
     ∃ t : Sc.X₂.presheaf.obj (op ⊤), Sc.g.hom.app _ t = s :=
   exists_section_lift_Icc ℚ Sc hSc (fun _ x => absurd (x.2.1.trans x.2.2) (by norm_num)) s
@@ -98,12 +105,12 @@ section OrdConnected
 variable {S : Set ℝ}
 
 /-- The skyscraper sheaf at a point `x` of `S` with value `ℚ`. -/
-abbrev skyAt (x : TopCat.of S) : (TopCat.of S).Sheaf (ModuleCat.{0} ℚ) :=
+abbrev skyAt (x : TopCat.of S) : TopologicalSheaf (ModuleCat.{0} ℚ) (TopCat.of S) :=
   skyscraperSheaf x (ModuleCat.of ℚ ℚ)
 
 variable (S) in
 /-- The constant sheaf on `S` with value `ℚ`. -/
-abbrev KS : (TopCat.of S).Sheaf (ModuleCat.{0} ℚ) :=
+abbrev KS : TopologicalSheaf (ModuleCat.{0} ℚ) (TopCat.of S) :=
   (constantSheaf (Opens.grothendieckTopology (TopCat.of S)) (ModuleCat.{0} ℚ)).obj
     (ModuleCat.of ℚ ℚ)
 
@@ -131,11 +138,13 @@ exactness of global sections. -/
 theorem section_lift_of_exact (hS : S.OrdConnected) (x : TopCat.of S)
     (s : (KS S).presheaf.obj (op ⊤)) :
     ∃ t : (skyAt x ⊞ KS S).presheaf.obj (op ⊤),
-      (biprod.snd : skyAt x ⊞ KS S ⟶ KS S).hom.app _ t = s :=
-  sections_exact_ordConnected ℚ hS (x : ℝ) biprod.inl biprod.snd (0 : KS S ⟶ KS S) biprod.inl_snd
-    (by simp) (ShortComplex.Splitting.ofHasBinaryBiproduct (skyAt x) (KS S)).exact
-    ((ShortComplex.exact_iff_epi _ rfl).2 inferInstance) (fun V _ => germSurjective_skyAt x V) s
-    rfl
+      (biprod.snd : skyAt x ⊞ KS S ⟶ KS S).hom.app _ t = s := by
+  let A := (skyAt x).toMathlib
+  let B := (KS S).toMathlib
+  exact sections_exact_ordConnected ℚ hS (x : ℝ) (L₀ := A) (L₁ := A ⊞ B) (L₂ := B)
+    biprod.inl biprod.snd (0 : B ⟶ B) biprod.inl_snd comp_zero
+    (ShortComplex.Splitting.ofHasBinaryBiproduct A B).exact
+    ((ShortComplex.exact_iff_epi _ rfl).2 inferInstance) (fun V _ => germSurjective_skyAt x V) s rfl
 
 end OrdConnected
 

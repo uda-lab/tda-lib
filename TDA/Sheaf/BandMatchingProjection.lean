@@ -17,17 +17,17 @@ open scoped BigOperators ENNReal ZeroObject
 namespace TDA.Sheaf.BandConvolution
 
 variable {k : Type} [Field k]
-  [HasDerivedCategory (realLine.Sheaf (ModuleCat k))]
-  [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat k))]
-  [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat k) realLine)]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (D a))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (Z a b))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of (Set.Icc u v)))]
 
-local notation "Sh" => realLine.Sheaf (ModuleCat k)
+local notation "Sh" => TopologicalSheaf (ModuleCat k) realLine
 local notation "D⁺" => Plus Sh
 local notation "Single" => Plus.singleFunctor Sh
 local notation "H[" d "]" => Plus.homologyFunctor Sh d
-local notation "ISh[" hp "," J "]" => Functor.obj (extension k hp) (interval _ J)
+local notation "ISh[" hp "," J "]" => Functor.obj (TopologicalSheaf.asTarget (extension k hp)) (interval _ J)
 
 section Biproduct
 
@@ -74,7 +74,7 @@ section Projection
 variable {m n l : ℕ} {p : Fin m → ℝ} {q : Fin n → ℝ} {s : Fin l → ℝ}
   {ε : ℝ}
 
-omit [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat k))] in
+omit [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (Z a b))] in
 private theorem homology_map_comp_eq_zero_of_ne_degree (hε : 0 ≤ ε)
     (hq : StrictMono q) (K : GradedInterval n) (F : IntervalEndpoints)
     (hK : intervalSet q K.interval = F.support)

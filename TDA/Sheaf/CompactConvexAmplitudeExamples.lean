@@ -19,7 +19,7 @@ variable (k : Type) [Ring k]
 /-- Derived sections on a lens of the plane raise degrees by at most two, for every pair of
 centres and radii; the lens may be empty or a point. -/
 example (x z : Fin 2 → ℝ) (a b : ℝ)
-    (G : DerivedCategory.Plus ((TopCat.of (lens x z a b)).Sheaf (ModuleCat.{0} k))) (n : ℤ)
+    (G : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (lens x z a b)))) (n : ℤ)
     [G.IsLE n] : ((pushforwardPlus k (toPt (TopCat.of (lens x z a b)))).obj G).IsLE (n + 2) := by
   have := isLE_pushforwardPlus_toPt_of_isCompact_convex_finrank k (isCompact_lens x z a b)
     (convex_lens x z a b) G n
@@ -27,7 +27,7 @@ example (x z : Fin 2 → ℝ) (a b : ℝ)
 
 /-- Derived sections on a closed ball of `Fin 3 → ℝ` have amplitude `[0, 3]`. -/
 example (x : Fin 3 → ℝ) (a : ℝ)
-    (G : DerivedCategory.Plus ((TopCat.of (closedBall x a)).Sheaf (ModuleCat.{0} k))) (m n : ℤ)
+    (G : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (closedBall x a)))) (m n : ℤ)
     [G.IsGE m] [G.IsLE n] :
     ((pushforwardPlus k (toPt (TopCat.of (closedBall x a)))).obj G).IsGE m ∧
       ((pushforwardPlus k (toPt (TopCat.of (closedBall x a)))).obj G).IsLE (n + 3) := by
@@ -37,7 +37,7 @@ example (x : Fin 3 → ℝ) (a : ℝ)
 
 /-- On a compact interval the bound is the bound `n + 1` of `isLE_pushforwardPlus_toPt_Icc`. -/
 example (u v : ℝ)
-    (G : DerivedCategory.Plus ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat.{0} k))) (n : ℤ)
+    (G : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc u v)))) (n : ℤ)
     [G.IsLE n] : ((pushforwardPlus k (toPt (TopCat.of (Set.Icc u v)))).obj G).IsLE (n + 1) := by
   have := isLE_pushforwardPlus_toPt_of_isCompact_convex_finrank k (isCompact_Icc (a := u) (b := v))
     (convex_Icc u v) G n

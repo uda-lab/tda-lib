@@ -301,43 +301,42 @@ section IntervalExt
 
 variable {m : ℕ} {p : Fin m → ℝ}
 
-local notation "Sh" => realLine.Sheaf (ModuleCat k)
+local notation "Sh" => TopologicalSheaf (ModuleCat k) realLine
 local notation "D[" J "]" => interval (k := k) (orient m) J
-local notation "ISh[" hp "," J "]" => Functor.obj (extension k hp) D[J]
+local notation "ISh[" hp "," J "]" => Functor.obj (TopologicalSheaf.asTarget (extension k hp)) D[J]
 
 attribute [local instance] hasExt_diagram hasExt_sheaf_realLine
 
-instance realLineSheafLinear : CategoryTheory.Linear k (realLine.Sheaf (ModuleCat.{0} k)) :=
+instance realLineSheafLinear : CategoryTheory.Linear k (TopologicalSheaf (ModuleCat.{0} k) realLine) :=
   inferInstanceAs (CategoryTheory.Linear k
     (CategoryTheory.Sheaf (Opens.grothendieckTopology realLine) (ModuleCat.{0} k)))
 
 private theorem extension_map_smul (hp : StrictMono p) {M N : Diagram k (orient m)}
-    (f : M ⟶ N) (c : k) : (extension k hp).map (c • f) = c • (extension k hp).map f := by
-  obtain ⟨g, hg⟩ := (extension k hp).map_surjective (c • (extension k hp).map f)
+    (f : M ⟶ N) (c : k) : (TopologicalSheaf.asTarget (extension k hp)).map (c • f) = c • (TopologicalSheaf.asTarget (extension k hp)).map f := by
+  let E := TopologicalSheaf.asTarget (extension k hp)
+  let S := TopologicalSheaf.asSource (sections k p)
+  change E.map (c • f) = c • E.map f
+  have hfull : E.Full := inferInstanceAs (TopologicalSheaf.asTarget (extension k hp)).Full
+  obtain ⟨g, hg⟩ := E.map_surjective (c • E.map f)
   rw [← hg]
   congr 1
-  let e := (extensionSectionsIso k hp).symm
+  let e : 𝟭 (Diagram k (orient m)) ≅ E ⋙ S := (extensionSectionsIso k hp).symm
+  have hf : f ≫ e.hom.app N = e.hom.app M ≫ S.map (E.map f) := e.hom.naturality f
+  have hg' : g ≫ e.hom.app N = e.hom.app M ≫ S.map (E.map g) := e.hom.naturality g
+  have hmap : S.map (c • E.map f) = c • S.map (E.map f) := rfl
   apply (cancel_mono (e.hom.app N)).mp
-  calc
-    (c • f) ≫ e.hom.app N = c • (f ≫ e.hom.app N) := by simp
-    _ = c • (e.hom.app M ≫ (sections k p).map ((extension k hp).map f)) :=
-      congrArg (c • ·) (e.hom.naturality f)
-    _ = e.hom.app M ≫ (sections k p).map ((extension k hp).map g) := by
-      have hmap : (sections k p).map (c • (extension k hp).map f) =
-          c • (sections k p).map ((extension k hp).map f) := rfl
-      rw [hg, hmap, Linear.comp_smul]
-    _ = g ≫ e.hom.app N := (e.hom.naturality g).symm
+  rw [Linear.smul_comp, hf, hg', hg, hmap, Linear.comp_smul]
 
 private def intervalExtensionLinearEquiv (hp : StrictMono p)
     (M N : Diagram k (orient m)) (i : ℕ) :
-    Ext M N i ≃ₗ[k] Ext ((extension k hp).obj M) ((extension k hp).obj N) i where
+    Ext M N i ≃ₗ[k] Ext ((TopologicalSheaf.asTarget (extension k hp)).obj M) ((TopologicalSheaf.asTarget (extension k hp)).obj N) i where
   __ := extensionExtEquiv k hp M N i
   map_smul' c x := by
     change extensionExtEquiv k hp M N i (c • x) = c • extensionExtEquiv k hp M N i x
     simp only [extensionExtEquiv_apply]
-    rw [Ext.smul_eq_comp_mk₀ x c, Ext.smul_eq_comp_mk₀ (x.mapExactFunctor (extension k hp)) c,
+    rw [Ext.smul_eq_comp_mk₀ x c, Ext.smul_eq_comp_mk₀ (x.mapExactFunctor (TopologicalSheaf.asTarget (extension k hp))) c,
       Ext.mapExactFunctor_comp, Ext.mapExactFunctor_mk₀, extension_map_smul,
-      (extension k hp).map_id]
+      (TopologicalSheaf.asTarget (extension k hp)).map_id]
 
 variable (k) in
 /-- The first extension group of two interval sheaves on a common stratification
@@ -382,7 +381,7 @@ theorem finrank_intervalExtOne_add_card (hp : StrictMono p)
   have hker : Module.finrank k (LinearMap.ker d) =
       Module.finrank k (ISh[hp,J] ⟶ ISh[hp,K]) := by
     let e : (D[J] ⟶ D[K]) ≃ₗ[k] (ISh[hp,J] ⟶ ISh[hp,K]) :=
-      { __ := (Functor.FullyFaithful.ofFullyFaithful (extension k hp)).homEquiv
+      { __ := (Functor.FullyFaithful.ofFullyFaithful (TopologicalSheaf.asTarget (extension k hp))).homEquiv
         map_add' := by simp
         map_smul' := fun c f => extension_map_smul hp f c }
     let f : LinearMap.ker (resolutionPrecomp D[J] D[K]) ≃ₗ[k] LinearMap.ker d :=
@@ -400,7 +399,7 @@ section Hom
 
 variable {m n : ℕ} {p : Fin m → ℝ} {q : Fin n → ℝ}
 
-local notation "ISh[" hp "," J "]" => Functor.obj (extension k hp) (interval _ J)
+local notation "ISh[" hp "," J "]" => Functor.obj (TopologicalSheaf.asTarget (extension k hp)) (interval _ J)
 
 local instance : Linear k (TopCat.Presheaf (ModuleCat.{0} k) realLine) :=
   inferInstanceAs (Linear k ((TopologicalSpace.Opens realLine)ᵒᵖ ⥤ ModuleCat.{0} k))
@@ -417,7 +416,10 @@ theorem IntervalEndpoints.finrank_intervalSheaf_hom (E F : IntervalEndpoints)
   · rw [ite_eq_left h]
     let A := ISh[hp,J]
     let B := ISh[hq,K]
-    let Fg := TopCat.Sheaf.forget (ModuleCat.{0} k) realLine
+    let Fg := TopologicalSheaf.forget (ModuleCat.{0} k) realLine
+    have : Fg.Additive := ⟨fun {_ _} _ _ => rfl⟩
+    have : Fg.Faithful := TopologicalSheaf.faithful_forget (ModuleCat.{0} k) realLine
+    have : Fg.Full := TopCat.Sheaf.forget_full (ModuleCat.{0} k) realLine
     have : Fg.Linear k := ⟨fun _ _ => rfl⟩
     let e : (A ⟶ B) ≃ₗ[k] (A.presheaf ⟶ B.presheaf) :=
       LinearEquiv.ofBijective (Fg.mapLinearMap k) ⟨Fg.map_injective, Fg.map_surjective⟩
@@ -431,13 +433,13 @@ end Hom
 
 section Graded
 
-local notation "Sh" => realLine.Sheaf (ModuleCat k)
+local notation "Sh" => TopologicalSheaf (ModuleCat k) realLine
 local notation "D⁺" => Plus Sh
 local notation "Single" => Plus.singleFunctor Sh
 
 attribute [local instance] hasExt_sheaf_realLine
 
-variable [HasDerivedCategory (realLine.Sheaf (ModuleCat.{0} k))]
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine)]
 
 variable (k) in
 /-- A morphism between singles in degrees `a` and `b`, with `a - b = i ≥ 0`,
@@ -469,8 +471,8 @@ theorem IntervalEndpoints.finrank_gradedInterval_hom_same_degree (E F : Interval
     (hJ : intervalSet p J.interval = E.support) (hK : intervalSet q K.interval = F.support) :
     Module.finrank k (J.obj k hp ⟶ K.obj k hq) = if E.homAllowed F then 1 else 0 := by
   let e := singleHomExtLinearEquiv k
-    ((extension k hp).obj (interval _ J.interval))
-    ((extension k hq).obj (interval _ K.interval))
+    ((TopologicalSheaf.asTarget (extension k hp)).obj (interval _ J.interval))
+    ((TopologicalSheaf.asTarget (extension k hq)).obj (interval _ K.interval))
     J.degree K.degree 0 (by omega)
   exact (e.trans (Ext.linearEquiv₀ (R := k))).finrank_eq.trans
     (E.finrank_intervalSheaf_hom F hp hq hJ hK)
@@ -483,15 +485,15 @@ theorem finrank_gradedInterval_hom_adjacent_add_card (hp : StrictMono p)
     Module.finrank k (J.obj k hp ⟶ K.obj k hp) +
         Fintype.card (intervalCommonVertices J.interval K.interval) =
       Fintype.card (intervalExtArrows J.interval K.interval) +
-        Module.finrank k ((extension k hp).obj (interval _ J.interval) ⟶
-          (extension k hp).obj (interval _ K.interval)) := by
+        Module.finrank k ((TopologicalSheaf.asTarget (extension k hp)).obj (interval _ J.interval) ⟶
+          (TopologicalSheaf.asTarget (extension k hp)).obj (interval _ K.interval)) := by
   let e := singleHomExtLinearEquiv k
-    ((extension k hp).obj (interval _ J.interval))
-    ((extension k hp).obj (interval _ K.interval))
+    ((TopologicalSheaf.asTarget (extension k hp)).obj (interval _ J.interval))
+    ((TopologicalSheaf.asTarget (extension k hp)).obj (interval _ K.interval))
     J.degree K.degree 1 (by omega)
   have hrank : Module.finrank k (J.obj k hp ⟶ K.obj k hp) = Module.finrank k
-      (Ext ((extension k hp).obj (interval _ J.interval))
-        ((extension k hp).obj (interval _ K.interval)) 1) := e.finrank_eq
+      (Ext ((TopologicalSheaf.asTarget (extension k hp)).obj (interval _ J.interval))
+        ((TopologicalSheaf.asTarget (extension k hp)).obj (interval _ K.interval)) 1) := e.finrank_eq
   rw [hrank]
   exact finrank_intervalExtOne_add_card k hp J.interval K.interval
 

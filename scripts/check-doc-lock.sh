@@ -26,11 +26,11 @@ def normalize(url):
 
 expected = {normalize(pkg["url"]): pkg["rev"] for pkg in parent["packages"]}
 docgen_expected = {
-    "https://github.com/leanprover/doc-gen4": "0e1ffe2e4ba5ecfdfaf15c65b8d3805dbb7134ae",
-    "https://github.com/leanprover/leansqlite": "4ed2f27ecf81792abc8ff848670ac4356d0c4794",
-    "https://github.com/fgdorais/lean4-unicode-basic": "6e48acac3a91665fcdc4a20d50b7ce6b7b41711f",
-    "https://github.com/dupuisf/BibtexQuery": "876b844aa52183cbcc0d82fdd4d1fc349f0dac34",
-    "https://github.com/acmepjz/md4lean": "31907cc18f48a95384f99cee5582c00fb39e0f67",
+    "https://github.com/leanprover/doc-gen4": "550c927b5a24a4dc90b3d9e496132fd92986ccf8",
+    "https://github.com/leanprover/leansqlite": "fe21fb8a3baa933605fbf827719237b7ab8191dc",
+    "https://github.com/fgdorais/lean4-unicode-basic": "101d02cd841273aa3eb0103e9507813a7c99a0ab",
+    "https://github.com/dupuisf/BibtexQuery": "f58251eee72364516c2aaae837beefced1efd360",
+    "https://github.com/acmepjz/md4lean": "1651a1ae9f51979811c934203503a2c383c79d3e",
 }
 for url, rev in docgen_expected.items():
     key = normalize(url)

@@ -90,9 +90,12 @@ private lemma hcomp_leftUnitor {C : Type*} [Category* C] {F G : C ⥤ C}
 lemma pr₁₂_q_add_zero (a : ℝ) : pr₁₂ a 0 ≫ q a = pr₂₃ a 0 ≫ q 0 :=
   TopCat.ext fun w => dist_le_zero.1 w.2.2
 
-variable (k : Type) [Ring k] [HasDerivedCategory (realLine.Sheaf (ModuleCat.{0} k))]
-  [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat.{0} k))]
-  [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat.{0} k))]
+variable (k : Type) [Ring k] [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine)]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (D a))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (Z a b))]
+
+private local instance zeroBandDerivedUnitIsIso : IsIso (derivedUnit k (q 0)) :=
+  isIso_derivedUnit k (q 0)
 
 /-- **The transported counit as a natural transformation**
 `T k a ⋙ (pr₂₃ ≫ p b)⁻¹ ⟶ (pr₁₂ ≫ p a)⁻¹`: `transportCounit` along `pr₁₂` of the counit of
@@ -103,7 +106,7 @@ def TCompCounitNT (a b : ℝ) :
   transportCounit k (pr₁₂ a b) (p a) (q a)
 
 /-- The components of `TCompCounitNT` are the transported counits `TCompCounit`. -/
-lemma TCompCounitNT_app (a b : ℝ) (M : DerivedCategory.Plus (realLine.Sheaf (ModuleCat.{0} k))) :
+lemma TCompCounitNT_app (a b : ℝ) (M : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) realLine)) :
     (TCompCounitNT k a b).app M = TCompCounit k a b M := by
   rw [TCompCounitNT, transportCounit_app, TCompCounit_eq]
 
@@ -126,8 +129,8 @@ lemma whiskerRight_T0Iso_inv_TCompCounitNT (b : ℝ) :
   rw [T0Iso_eq_corrUnitIso, TCompCounitNT]
   exact whiskerRight_corrUnitIso_inv_transportCounit k (pr₁₂ 0 b) p_zero_eq_q_zero
 
-variable [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat.{0} k))]
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc u v)))]
 
 /-- **The composition isomorphism through a restriction and a counit**, as natural
 transformations: `TComp` followed by `TCompRestr` is the restriction along `pr₂₃` whiskered by
@@ -164,9 +167,9 @@ theorem TCompOfEq_zero_left_hom {b : ℝ} (hb : 0 ≤ b) :
   rw [TCompOfEq_hom, e, Category.assoc, Category.assoc, eqToHom_trans, eqToHom_refl,
     Category.comp_id]
 
-omit [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat.{0} k))] in
+omit [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (D a))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc u v)))] in
 /-- The identifications along `pr₁₃Of (add_zero a) = pr₁₂ a 0` after the restriction along
 `pr₁₂ a 0`: the identification `R(pr₁₂ ≫ q a)_* = R(pr₂₃ ≫ q 0)_*`. -/
 private lemma eqToHom_pr₁₃Of_add_zero (a : ℝ) :
@@ -205,9 +208,9 @@ theorem TCompOfEq_zero_right_hom {a : ℝ} (ha : 0 ≤ a) :
   rw [TCompOfEq_hom, e, Category.assoc, Category.assoc, eqToHom_trans, eqToHom_refl,
     Category.comp_id]
 
-omit [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat.{0} k))] in
+omit [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (Z a b))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc u v)))] in
 /-- The radius map `T_d ⟶ T_c` followed by `T k c = T k c'` is the radius map of `c' ≤ d`. -/
 lemma restr_eqToHom {c c' d : ℝ} (h : c ≤ d) (e : c = c') :
     restr k h ≫ eqToHom (congrArg (T k) e) = restr k (e ▸ h) := by

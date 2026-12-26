@@ -21,7 +21,7 @@ variable (k : Type) [Field k]
 
 set_option quotPrecheck false in
 local notation "Mod" => ModuleCat.{0} k
-local notation "single[" X "]" => DerivedCategory.Plus.singleFunctor (TopCat.Sheaf Mod X) 0
+local notation "single[" X "]" => DerivedCategory.Plus.singleFunctor (TopologicalSheaf Mod X) 0
 
 /-- Inclusions between birth opens commute with inclusion into the scalar sheaf. -/
 theorem inclusionMap_intoScalar {a b : Plane} (h : b ≤ a) :
@@ -146,14 +146,14 @@ private def graphComponent (r : ℝ≥0) (a : Plane) :
     (Gr k r).obj (derivedOpenBirth k a) ⟶ derivedOpenBirth k (shift r a) := by
   let d := corner r ≫ q Plane r
   let l := corner r ≫ p Plane r
-  let S := DerivedCategory.Plus.singleFunctor ((space Plane).Sheaf (ModuleCat.{0} k)) 0
-  have : PreservesFiniteColimits (TopCat.Sheaf.pushforward (ModuleCat.{0} k) d) :=
+  let S := DerivedCategory.Plus.singleFunctor (TopologicalSheaf (ModuleCat.{0} k) (space Plane)) 0
+  have : PreservesFiniteColimits (TopologicalSheaf.pushforward (ModuleCat.{0} k) d) :=
     preservesFiniteColimits_pushforward_of_isClosedEmbedding k (f := d) .id
-  let e := rightDerivedFunctorPlusSingleIso (TopCat.Sheaf.pullback (ModuleCat.{0} k) l) 0
+  let e := rightDerivedFunctorPlusSingleIso (TopologicalSheaf.pullback (ModuleCat.{0} k) l) 0
     (openBirth k a)
   let f := (cornerPullbackIso k r a).hom
   exact (pushforwardPlus k d).map (e.hom ≫ S.map f) ≫
-    (rightDerivedFunctorPlusSingleIso (TopCat.Sheaf.pushforward (ModuleCat.{0} k) d) 0
+    (rightDerivedFunctorPlusSingleIso (TopologicalSheaf.pushforward (ModuleCat.{0} k) d) 0
       (openBirth k (shift r a))).hom
 
 private theorem splitBirth (r : ℝ≥0) (a : Plane) :
@@ -239,9 +239,9 @@ private theorem iterated_graph (r s : ℝ≥0) (a : Plane) :
     (endpointGraph_along k (r + s) a _ (cornerChain_forgetMiddle r s)))
 
 open TopologicalSpace DerivedCategory
-local notation "P[" f "]" => TopCat.Sheaf.pullback Mod f
-local notation "R[" f "]" => TopCat.Sheaf.pushforward Mod f
-local notation "A[" f "]" => TopCat.Sheaf.pullbackPushforwardAdjunction Mod f
+local notation "P[" f "]" => TopologicalSheaf.pullback Mod f
+local notation "R[" f "]" => TopologicalSheaf.pushforward Mod f
+local notation "A[" f "]" => TopologicalSheaf.pullbackPushforwardAdjunction Mod f
 local notation "E" => space Plane
 
 /-! ## The generator over a composite inverse image -/

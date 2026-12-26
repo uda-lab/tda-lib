@@ -37,11 +37,11 @@ example (U : Opens realLine) (hne : (U : Set ℝ).Nonempty) (hU : (U : Set ℝ).
 example (U : Opens realLine) (hU : (U : Set ℝ).OrdConnected) {i : ℤ} (hi : 1 ≤ i) :
     IsZero ((Plus.homologyFunctor QMod i).obj ((derivedSections ℚ U).obj K)) := by
   let Y := (Opens.toTopCat realLine).obj U
-  let pull := TopCat.Sheaf.pullback QMod U.inclusion'
+  let pull := TopologicalSheaf.pullback QMod U.inclusion'
   have w : U.inclusion' ≫ toPt realLine = toPt Y := TopCat.ext fun _ => Subsingleton.elim _ _
   let e₁ : pull.obj (constSh ℚ realLine N) ≅ constSh ℚ Y N :=
     (pullbackCompIso ℚ U.inclusion' (toPt realLine)).app N ≪≫
-      (eqToIso (congrArg (TopCat.Sheaf.pullback QMod) w)).app N
+      (eqToIso (congrArg (TopologicalSheaf.pullback QMod) w)).app N
   let e₂ := rightDerivedFunctorPlusSingleIso pull 0 (constSh ℚ realLine N) ≪≫
     (Plus.singleFunctor _ 0).mapIso e₁
   let P := pushforwardPlus ℚ (toPt Y)
@@ -51,7 +51,7 @@ example (U : Opens realLine) (hU : (U : Set ℝ).OrdConnected) {i : ℤ} (hi : 1
   have : PreservesFiniteLimits F := openSections_preservesFiniteLimits ℚ _
   have : PreservesFiniteColimits F := openSections_point_preservesFiniteColimits ℚ
   let H := Plus.homologyFunctor QMod i
-  let C := Plus.homologyFunctor (pt.Sheaf QMod) i
+  let C := Plus.homologyFunctor (TopologicalSheaf QMod pt) i
   let e : H.obj ((derivedSections ℚ U).obj K) ≅ F.obj (C.obj (P.obj
       ((Plus.singleFunctor _ 0).obj (constSh ℚ Y N)))) :=
     H.mapIso ((derivedSectionsOpenIso ℚ U).app K) ≪≫
@@ -62,10 +62,15 @@ example (U : Opens realLine) (hU : (U : Set ℝ).OrdConnected) {i : ℤ} (hi : 1
 example {U V : Opens realLine} (h : V ≤ U) (hne : (V : Set ℝ).Nonempty)
     (hU : (U : Set ℝ).OrdConnected) (hV : (V : Set ℝ).OrdConnected) :
     IsIso ((Plus.homologyFunctor QMod 0).map ((derivedSectionsRestr ℚ h).app K)) := by
-  have hres := derivedSectionsH0Iso_restrict ℚ h (constSh ℚ realLine N)
-  have : IsIso ((openSectionsRestr ℚ h).app (constSh ℚ realLine N)) :=
-    isIso_restrict_constSh ℚ N h hne hV.isPreconnected hU.isPreconnected
-  exact IsIso.of_isIso_fac_right hres
+  let F := TopologicalSheaf.ofMathlib (constSh ℚ realLine N)
+  let eU := (derivedSectionsH0Iso ℚ U).app F
+  let eV := (derivedSectionsH0Iso ℚ V).app F
+  let f := (Plus.homologyFunctor QMod 0).map ((derivedSectionsRestr ℚ h).app K)
+  let r := (openSectionsRestr ℚ h).app F
+  have hres : f ≫ eV.hom = eU.hom ≫ r := derivedSectionsH0Iso_restrict ℚ h F
+  have hr : IsIso r := isIso_restrict_constSh ℚ N h hne hV.isPreconnected hU.isPreconnected
+  have hcomp : IsIso (f ≫ eV.hom) := hres.symm ▸ IsIso.comp_isIso' eU.isIso_hom hr
+  exact @IsIso.of_isIso_comp_right QMod _ _ _ _ f eV.hom eV.isIso_hom hcomp
 
 private abbrev segmentHeight : TopCat.of (TDA.Topology.Realization
     (⊤ : PreAbstractSimplicialComplex (Fin 2))) ⟶ realLine :=

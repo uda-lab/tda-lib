@@ -268,15 +268,15 @@ section DerivedSections
 open DerivedCategory TDA.Topology
 
 variable (k : Type) [Ring k] (X : PL n) (v : Pt)
-  [HasDerivedCategory ((TopCat.of (Realization (K X))).Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (realLine.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Realization (K X))))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine)]
   [HasDerivedCategory (ModuleCat.{0} k)] {a : ℝ}
 
 local notation "fₐ" => realizationHeight (K X) (hReal X v a)
 local notation "f₁" => realizationHeight (K X) (hReal X v 1)
 local notation "RΓ" => derivedSections (X := TopCat.of (Realization (K X))) k
 
-omit [HasDerivedCategory (realLine.Sheaf (ModuleCat.{0} k))] in
+omit [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine)] in
 private theorem derivedSectionsRestr_transport
     {U W U' W' : Opens (TopCat.of (Realization (K X)))}
     (eU : U = U') (eW : W = W') (h : W ≤ U) (h' : W' ≤ U') :

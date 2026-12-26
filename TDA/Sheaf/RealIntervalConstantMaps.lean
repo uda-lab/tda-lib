@@ -28,9 +28,9 @@ local notation "G[" hp ", " J "]" =>
   locallyClosedConstant k (X := realLine) (intervalSet p J) (isLocallyClosed_intervalSet hp J)
 
 private def diagramToConstantStars (hp : StrictMono p) (J : FiniteInterval (2 * m + 1)) :
-    M[J] ≅ (sections k p).obj G[hp, J] :=
+    M[J] ≅ (TopologicalSheaf.asSource (sections k p)).obj G[hp, J] :=
   ((extensionSectionsIso k hp).app M[J]).symm ≪≫
-    (sections k p).mapIso (extensionIntervalIsoLocallyClosedConstant k hp J)
+    (TopologicalSheaf.asSource (sections k p)).mapIso (extensionIntervalIsoLocallyClosedConstant k hp J)
 
 private theorem diagramToConstantStars_app_apply (hp : StrictMono p)
     (J : FiniteInterval (2 * m + 1))
@@ -46,7 +46,7 @@ private theorem diagramToConstantStars_app_apply (hp : StrictMono p)
 
 private def constantMapDiagram (hp : StrictMono p) {A B : FiniteInterval (2 * m + 1)}
     (f : G[hp, A] ⟶ G[hp, B]) : M[A] ⟶ M[B] :=
-  (diagramToConstantStars k hp A).hom ≫ (sections k p).map f ≫
+  (diagramToConstantStars k hp A).hom ≫ (TopologicalSheaf.asSource (sections k p)).map f ≫
     (diagramToConstantStars k hp B).inv
 
 private theorem constantMapDiagram_app_val (hp : StrictMono p) {A B : FiniteInterval (2 * m + 1)}
@@ -59,7 +59,7 @@ private theorem constantMapDiagram_app_val (hp : StrictMono p) {A B : FiniteInte
   let e := diagramToConstantStars k hp B
   let b : B.fiber (k := k) v := (constantMapDiagram k hp f).app (vtx (orient m) v) a
   have h : constantMapDiagram k hp f ≫ e.hom =
-      (diagramToConstantStars k hp A).hom ≫ (sections k p).map f := by
+      (diagramToConstantStars k hp A).hom ≫ (TopologicalSheaf.asSource (sections k p)).map f := by
     simp [constantMapDiagram, e, Category.assoc]
   have ha := ConcreteCategory.congr_hom (NatTrans.congr_app h (vtx (orient m) v)) a
   change e.hom.app (vtx (orient m) v) b =
@@ -68,9 +68,9 @@ private theorem constantMapDiagram_app_val (hp : StrictMono p) {A B : FiniteInte
   exact (diagramToConstantStars_app_apply k hp B v b x).symm
 
 private theorem sections_map_injective_of_constructible (hp : StrictMono p)
-    {F G : TopCat.Sheaf (ModuleCat.{0} k) realLine}
+    {F G : TopologicalSheaf (ModuleCat.{0} k) realLine}
     (hF : IsConstructible (breakpoints p) F) (hG : IsConstructible (breakpoints p) G)
-    {f g : F ⟶ G} (h : (sections k p).map f = (sections k p).map g) : f = g := by
+    {f g : F ⟶ G} (h : (TopologicalSheaf.asSource (sections k p)).map f = (TopologicalSheaf.asSource (sections k p)).map g) : f = g := by
   let E := (equivalence k hp).functor
   let F' : Constructible k p := ⟨F, hF⟩
   let G' : Constructible k p := ⟨G, hG⟩
@@ -81,29 +81,36 @@ private theorem sections_map_injective_of_constructible (hp : StrictMono p)
 
 private theorem extensionIntervalIso_comp_constantMapDiagram (hp : StrictMono p)
     {A B : FiniteInterval (2 * m + 1)} (f : G[hp, A] ⟶ G[hp, B]) :
-    (extension k hp).map (constantMapDiagram k hp f) ≫
+    (TopologicalSheaf.asTarget (extension k hp)).map (constantMapDiagram k hp f) ≫
         (extensionIntervalIsoLocallyClosedConstant k hp B).hom =
       (extensionIntervalIsoLocallyClosedConstant k hp A).hom ≫ f := by
   let eA := extensionIntervalIsoLocallyClosedConstant k hp A
   let eB := extensionIntervalIsoLocallyClosedConstant k hp B
-  let S := sections k p
-  let η := extensionSectionsIso k hp
+  let E := TopologicalSheaf.asTarget (extension k hp)
+  let S := TopologicalSheaf.asSource (sections k p)
+  let η : E ⋙ S ≅ 𝟭 _ := extensionSectionsIso k hp
   let d := constantMapDiagram k hp f
+  let a := diagramToConstantStars k hp A
+  let b := diagramToConstantStars k hp B
   have hA := isConstructible_extension k hp (M := M[A]) (fun _ => inferInstance)
   have hB := isConstructible_of_iso eB
     (isConstructible_extension k hp (M := M[B]) (fun _ => inferInstance))
   apply sections_map_injective_of_constructible k hp hA hB
-  change S.map ((extension k hp).map d ≫ eB.hom) = S.map (eA.hom ≫ f)
+  change S.map (E.map d ≫ eB.hom) = S.map (eA.hom ≫ f)
   rw [S.map_comp, S.map_comp]
-  have hn : S.map ((extension k hp).map d) ≫ (η.app M[B]).hom =
+  have hn : S.map (E.map d) ≫ (η.app M[B]).hom =
       (η.app M[A]).hom ≫ d := η.hom.naturality d
-  have hA' : (η.app M[A]).hom ≫ (diagramToConstantStars k hp A).hom = S.map eA.hom := by
-    simp [diagramToConstantStars, η, eA, S]
-  have hB' : (η.app M[B]).hom ≫ (diagramToConstantStars k hp B).hom = S.map eB.hom := by
-    simp [diagramToConstantStars, η, eB, S]
-  rw [← hB', ← Category.assoc, hn]
-  simp [d, constantMapDiagram, Category.assoc, ← hA']
-  rfl
+  have h (J : FiniteInterval (2 * m + 1)) :
+      (η.app M[J]).hom ≫ (diagramToConstantStars k hp J).hom =
+        S.map (extensionIntervalIsoLocallyClosedConstant k hp J).hom := by
+    let e := extensionIntervalIsoLocallyClosedConstant k hp J
+    let z := η.app M[J]
+    change z.hom ≫ z.inv ≫ S.map e.hom = S.map e.hom
+    exact z.hom_inv_id_assoc _
+  have hd : d ≫ b.hom = a.hom ≫ S.map f := by
+    change (a.hom ≫ S.map f ≫ b.inv) ≫ b.hom = a.hom ≫ S.map f
+    simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
+  rw [← h B, ← Category.assoc, hn, Category.assoc, hd, ← Category.assoc, h A]
 
 variable {A B : FiniteInterval (2 * m + 1)}
 
@@ -139,7 +146,7 @@ theorem intervalDiagramRestrict_app_val (hp : StrictMono p) (hAB : I[A] ⊆ I[B]
 /-- The interval comparison intertwines the relative closed restriction maps. -/
 theorem extensionIntervalIsoLocallyClosedConstant_restrict (hp : StrictMono p)
     (hAB : I[A] ⊆ I[B]) (hclosed : IsClosed ((Subtype.val : I[B] → ℝ) ⁻¹' I[A])) :
-    (extension k hp).map (intervalDiagramRestrict k hp hAB hclosed) ≫
+    (TopologicalSheaf.asTarget (extension k hp)).map (intervalDiagramRestrict k hp hAB hclosed) ≫
         (extensionIntervalIsoLocallyClosedConstant k hp A).hom =
       (extensionIntervalIsoLocallyClosedConstant k hp B).hom ≫
         locallyClosedConstantRestrict k (isLocallyClosed_intervalSet hp A)
@@ -181,7 +188,7 @@ theorem intervalDiagramExtend_app_val (hp : StrictMono p) (hAB : I[A] ⊆ I[B])
 /-- The interval comparison intertwines the relative open extension maps. -/
 theorem extensionIntervalIsoLocallyClosedConstant_extend (hp : StrictMono p)
     (hAB : I[A] ⊆ I[B]) (hopen : IsOpen ((Subtype.val : I[B] → ℝ) ⁻¹' I[A])) :
-    (extension k hp).map (intervalDiagramExtend k hp hAB hopen) ≫
+    (TopologicalSheaf.asTarget (extension k hp)).map (intervalDiagramExtend k hp hAB hopen) ≫
         (extensionIntervalIsoLocallyClosedConstant k hp B).hom =
       (extensionIntervalIsoLocallyClosedConstant k hp A).hom ≫
         locallyClosedConstantExtend k (isLocallyClosed_intervalSet hp A)

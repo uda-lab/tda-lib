@@ -74,7 +74,7 @@ theorem pastedSquare :
 /-- **Pasting on band squares.** The base change of the composite square is `(ptAt 0)⁻¹` of the
 base change of the inclusion square, followed by the base change of the fibre square, conjugated
 by `pullbackPlusCompIso`. -/
-theorem baseChange_pastedSquare_app (M : DerivedCategory.Plus ((D 2).Sheaf (ModuleCat.{0} ℚ))) :
+theorem baseChange_pastedSquare_app (M : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} ℚ) (D 2))) :
     (baseChange ℚ pastedSquare).app M =
       (pullbackPlusCompIso ℚ (ptAt 0) (𝟙 realLine)).inv.app ((pushforwardPlus ℚ (q 2)).obj M) ≫
         (pullbackPlus ℚ (ptAt 0)).map ((baseChange ℚ inclSquare).app M) ≫
@@ -87,7 +87,7 @@ theorem baseChange_pastedSquare_app (M : DerivedCategory.Plus ((D 2).Sheaf (Modu
 
 /-- The base change of the fibre square is invertible, at every object. -/
 theorem isIso_baseChange_fibreSquare_app
-    (M : DerivedCategory.Plus ((D 1).Sheaf (ModuleCat.{0} ℚ))) :
+    (M : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} ℚ) (D 1))) :
     IsIso ((baseChange ℚ fibreSquare).app M) :=
   inferInstance
 

@@ -457,7 +457,8 @@ private theorem hookMap_val {x y z t p : grid.Point} (hxy : x < y) (hzt : z < t)
     simp only [show x ∈ Hook.support z t from ⟨hzx, htx⟩, if_true,
       SupportInterval.one, mul_one]
     split_ifs <;> simp_all [Hook.support]
-  · have hv : v = 0 := Subtype.ext (SupportInterval.val_eq_zero _ (fun h => hp h.1) v)
+  · have hv : v = 0 := Subtype.ext (SupportInterval.val_eq_zero
+      (Hook.support x y) (fun h => hp h.1) v)
     simp [hv]
 
 private def coords0 {p : grid.Point} (v : (P0 (k := k)).obj p) (i : Fin 4) : k :=
@@ -589,7 +590,8 @@ private theorem augmentation_val {x y p : grid.Point} (hxy : x < y)
       (SupportInterval.one support hx) : k) = _
     rw [SupportInterval.structureMap_val]
     simp [SupportInterval.one]
-  · have hv : v = 0 := Subtype.ext (SupportInterval.val_eq_zero _ (fun h => hp h.1) v)
+  · have hv : v = 0 := Subtype.ext (SupportInterval.val_eq_zero
+      (Hook.support x y) (fun h => hp h.1) v)
     simp [hv]
 
 private theorem q0_val {p : grid.Point} (v : (P0 (k := k)).obj p) :

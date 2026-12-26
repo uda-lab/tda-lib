@@ -28,7 +28,8 @@ private theorem open_interval : intervalSet breaks Joo = Set.Ioo 0 2 := by
   rw [intervalSet_eq_Ioo strictMono_breaks (i := 0) (j := 1) rfl rfl]
   simp [breaks]
 
-local notation "F" => Functor.obj (extension ℚ strictMono_breaks) (interval (orient 2) Joo)
+local notation "F" =>
+  Functor.obj (TopologicalSheaf.asTarget (extension ℚ strictMono_breaks)) (interval (orient 2) Joo)
 
 example :=
   aug_interval_Ioo_threshold_ne_zero (k := ℚ) strictMono_breaks Joo
@@ -42,7 +43,8 @@ example :
     ∃ K : FiniteInterval (2 * (bandBreakpoints breaks 1).card + 1),
       intervalSet (sortedBreakpoints (bandBreakpoints breaks 1)) K = {1} ∧
       ∃ ξ : Abelian.Ext
-          ((extension ℚ (strictMono_sortedBreakpoints (bandBreakpoints breaks 1))).obj
+          ((TopologicalSheaf.asTarget
+            (extension ℚ (strictMono_sortedBreakpoints (bandBreakpoints breaks 1)))).obj
             (interval _ K)) F 1, ξ ≠ 0 := by
   obtain ⟨K, hK, _, ξ, hξ, _⟩ :=
     exists_ext_one_aug_interval_Ioo_threshold (k := ℚ) strictMono_breaks Joo

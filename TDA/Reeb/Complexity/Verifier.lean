@@ -452,7 +452,7 @@ private theorem filterMap_zipIdx {α : Type} [BEq α] [LawfulBEq α] (xs : List 
   calc
     _ = (xs.zipIdx.map Prod.fst).filter (fun x => bit (xs.idxOf x)) := by
       rw [← List.filterMap_eq_filter, List.filterMap_map]
-      apply List.filterMap_congr
+      apply List.filterMap_congr rfl
       rintro ⟨x, i⟩ hxi
       obtain ⟨_, he⟩ := List.getElem?_eq_some_iff.1 (List.mk_mem_zipIdx_iff_getElem?.1 hxi)
       have hindex : xs.idxOf x = i := by rw [← he, hxs.idxOf_getElem]

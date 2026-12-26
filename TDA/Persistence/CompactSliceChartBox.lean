@@ -81,7 +81,7 @@ private theorem compactSliceChartValue_sup_shear
     intro q
     exact le_iSup (fun q : ℝ => compactSliceChartValue X Y p q) q.1
 
-private def compactSliceBoxInteriorEquiv
+private noncomputable def compactSliceBoxInteriorEquiv
     (X : MatrixPresentation k (Fin 2 → ℝ) g r)
     (Y : MatrixPresentation k (Fin 2 → ℝ) g' r') :
     (Set.Ioo (0 : ℝ) 1 ×

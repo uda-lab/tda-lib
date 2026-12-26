@@ -253,7 +253,7 @@ after owned jobs finish. Shared disposable paths are `.agents/scratch/` and
 The repository holds no scheduler and no operator configuration. Runtime scheduling and
 available models are the responsibility of whoever operates the sessions.
 
-Lake 4.35 artifact caching and full artifact restoration default on in guarded entry points;
+Lake artifact caching and full artifact restoration default on in guarded entry points;
 explicit environment values, including `false`, are preserved. The cache defaults to the
 main checkout's sibling `.cache/<repo>/lake-artifacts`, outside its linked worktrees, and the
 resource plan locks it as a shared writable path. To warm a new worktree, run

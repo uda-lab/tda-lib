@@ -157,8 +157,8 @@ private theorem supportFiber_subsingleton {P : Type v} [Preorder P]
 
 private theorem hookSupport_floor_iff (i d : G.Point) {a : Fin n → ℝ}
     (ha : G.HasLowerPoint a) :
-    Hook.support i d (G.floor a ha) ↔
-      Hook.support (G.embedding i) (G.embedding d) a := by
+    G.floor a ha ∈ Hook.support i d ↔
+      a ∈ Hook.support (G.embedding i) (G.embedding d) := by
   change (i ≤ G.floor a ha ∧ ¬ d ≤ G.floor a ha) ↔
     (G.embedding i ≤ a ∧ ¬ G.embedding d ≤ a)
   exact and_congr (Iff.symm (G.le_floor_iff a ha i))
@@ -176,8 +176,8 @@ private noncomputable def hookFiberIso (i d : G.Point) (a : Fin n → ℝ) :
             (Hook.support (G.embedding i) (G.embedding d)) a := by
       have hmem : p ∈ Hook.support i d ↔
           a ∈ Hook.support (G.embedding i) (G.embedding d) := by
-        change Hook.support i d (G.floor a ha) ↔
-          Hook.support (G.embedding i) (G.embedding d) a
+        change G.floor a ha ∈ Hook.support i d ↔
+          a ∈ Hook.support (G.embedding i) (G.embedding d)
         exact G.hookSupport_floor_iff i d ha
       unfold SupportInterval.fiber
       exact congrArg (fun s : Prop => if s then (⊤ : Submodule k k) else ⊥)

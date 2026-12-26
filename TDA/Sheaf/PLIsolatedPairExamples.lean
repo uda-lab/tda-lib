@@ -31,7 +31,7 @@ def closedPieceImage {X : TopCat.{0}} (f : X ⟶ realLine) {A : Set X} (hA : IsC
       ((Plus.singleFunctor _ 0).obj (closedPieceConstant ℚ A (pointCoefficients ℚ))) ≅
       (pushforwardPlus ℚ (subspaceInclusion A ≫ f)).obj (constantCoefficients ℚ _) := by
   let i := subspaceInclusion A
-  let P := TopCat.Sheaf.pushforward (ModuleCat ℚ) i
+  let P := TopologicalSheaf.pushforward (ModuleCat ℚ) i
   let H := Plus.singleFunctor _ 0 ⋙ pushforwardPlus ℚ f
   exact H.mapIso (P.mapIso (constShPullbackIso ℚ i (pointCoefficients ℚ))).symm ≪≫
     directImageRestrictionIso ℚ f hA
@@ -47,7 +47,7 @@ private def pairToFin : WalkingPair ≃ Fin 2 where
 /-- Given the derived direct image of each vertex piece along the projected height, the
 projected image of the two isolated vertices is their sum. -/
 def isolatedImage (p : Fin 2 → Plane) (u : UnitDir)
-    (J : Fin 2 → Plus (realLine.Sheaf (ModuleCat.{0} ℚ)))
+    (J : Fin 2 → Plus (TopologicalSheaf (ModuleCat.{0} ℚ) realLine))
     (piece : ∀ i : Fin 2,
       (pushforwardPlus ℚ (subspaceInclusion (X := TopCat.of (Realization isolated))
         (closedFace isolated {i}) ≫ realizationHeight isolated (heights p u))).obj
@@ -75,7 +75,7 @@ def isolatedImage (p : Fin 2 → Plane) (u : UnitDir)
   have zero : IsZero S.X₃ := by
     change IsZero (closedPieceConstant ℚ (X := X) (A ∩ B) N)
     let incl := subspaceInclusion (X := X) (A ∩ B)
-    exact (TopCat.Sheaf.pushforward (ModuleCat ℚ) incl).map_isZero
+    exact (TopologicalSheaf.pushforward (ModuleCat ℚ) incl).map_isZero
       ((TopCat.Sheaf.isZero_iff_stalkFunctor_obj_isZero _).2 fun x => isEmptyElim x)
   letI : IsIso S.f :=
     (closedCoverConstantSequence_shortExact ℚ (X := X) hA hB cover N).isIso_f_iff.2 zero

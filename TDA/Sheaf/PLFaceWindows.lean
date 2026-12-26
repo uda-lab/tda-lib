@@ -93,22 +93,22 @@ variable (k : Type) [Ring k]
 set_option quotPrecheck false in
 local notation "Mod" => ModuleCat.{0} k
 
-variable [HasDerivedCategory.{1} (realLine.Sheaf (ModuleCat.{0} k))]
+variable [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) realLine)]
   [HasDerivedCategory.{1} (ModuleCat.{0} k)]
-variable [HasDerivedCategory.{1} ((TopCat.of (closedFace K A)).Sheaf (ModuleCat.{0} k))]
+variable [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (closedFace K A)))]
 
 set_option quotPrecheck false in
 local notation "P[" h "]" =>
   (pushforwardPlus k (closedFaceHeight K A h)).obj (constantCoefficients k _)
 
-private abbrev rangeSheaf (C : Set ℝ) : realLine.Sheaf Mod :=
-  (TopCat.Sheaf.pushforward Mod (subspaceInclusion (X := realLine) C)).obj
+private abbrev rangeSheaf (C : Set ℝ) : TopologicalSheaf Mod realLine :=
+  (TopologicalSheaf.pushforward Mod (subspaceInclusion (X := realLine) C)).obj
     (constSh k (TopCat.of C) (pointCoefficients k))
 
 private def faceRangeIso (hA : A ∈ K) (h : V → ℝ) :
     P[h] ≅ (Plus.singleFunctor _ 0).obj (rangeSheaf k (range (closedFaceHeight K A h))) := by
-  let : HasDerivedCategory.{1} (pt.Sheaf Mod) := .standard _
-  letI (a b : ℝ) : HasDerivedCategory.{1} ((TopCat.of (Icc a b)).Sheaf Mod) := .standard _
+  let : HasDerivedCategory.{1} (TopologicalSheaf Mod pt) := .standard _
+  letI (a b : ℝ) : HasDerivedCategory.{1} (TopologicalSheaf Mod (TopCat.of (Icc a b))) := .standard _
   exact directImageConstantClosedFaceIso k hA h ≪≫
     eqToIso (congrArg (fun C => (Plus.singleFunctor _ 0).obj (rangeSheaf k C))
       (range_closedFaceHeight hA h).symm)
@@ -253,17 +253,17 @@ theorem isZero_closedFaceWindow_of_ne (hA : A ∈ K) (h : V → ℝ) (U : Opens 
   let Y := (Opens.toTopCat X).obj W
   let Z := TopCat.of ↥((U : Set ℝ) ∩ C)
   let j : Y ≅ Z := TopCat.isoOfHomeo (relativeWindowHomeo C U)
-  let : HasDerivedCategory.{1} (X.Sheaf Mod) := .standard _
-  let : HasDerivedCategory.{1} (Y.Sheaf Mod) := .standard _
-  let : HasDerivedCategory.{1} (Z.Sheaf Mod) := .standard _
-  let : HasDerivedCategory.{1} (pt.Sheaf Mod) := .standard _
+  let : HasDerivedCategory.{1} (TopologicalSheaf Mod X) := .standard _
+  let : HasDerivedCategory.{1} (TopologicalSheaf Mod Y) := .standard _
+  let : HasDerivedCategory.{1} (TopologicalSheaf Mod Z) := .standard _
+  let : HasDerivedCategory.{1} (TopologicalSheaf Mod pt) := .standard _
   have hclosed : IsClosed C := by
     rw [show C = _ from range_closedFaceHeight hA h]
     exact isClosed_Icc
-  let : PreservesFiniteColimits (TopCat.Sheaf.pushforward Mod i) :=
+  let : PreservesFiniteColimits (TopologicalSheaf.pushforward Mod i) :=
     preservesFiniteColimits_pushforward_of_isClosedEmbedding k hclosed.isClosedEmbedding_subtypeVal
   let e₁ := (E ⋙ H).mapIso
-    (rightDerivedFunctorPlusSingleIso (TopCat.Sheaf.pushforward Mod i) 0
+    (rightDerivedFunctorPlusSingleIso (TopologicalSheaf.pushforward Mod i) 0
       (constSh k X (pointCoefficients k))).symm
   let Q := pushforwardPlus k (toPt Y)
   let G := derivedSections k (⊤ : Opens pt)
@@ -289,8 +289,8 @@ namespace TDA.Sheaf.BandConvolution
 open TDA.Sheaf.RealConstructible TDA.Sheaf.AlternatingDiagram TDA.Persistence
 
 variable (k : Type) [Field k] {V : Type} [Fintype V] {K : PreAbstractSimplicialComplex V}
-  {A : Finset V} [HasDerivedCategory.{1} (realLine.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory.{1} ((TopCat.of (closedFace K A)).Sheaf (ModuleCat.{0} k))]
+  {A : Finset V} [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) realLine)]
+  [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (closedFace K A)))]
   [HasDerivedCategory.{1} (ModuleCat.{0} k)]
 
 /-- If a strata-path interval represents the height range of a closed face, the direct image
@@ -299,7 +299,7 @@ theorem nonempty_closedFaceIntervalIso (hA : A ∈ K) (h : V → ℝ) {m : ℕ} 
     (hp : StrictMono p) (J : FiniteInterval (2 * m + 1))
     (hJ : intervalSet p J = range (closedFaceHeight K A h)) :
     Nonempty ((pushforwardPlus k (closedFaceHeight K A h)).obj (constantCoefficients k _) ≅
-      (Plus.singleFunctor _ 0).obj ((extension k hp).obj (interval (orient m) J))) := by
+      (Plus.singleFunctor _ 0).obj ((TopologicalSheaf.asTarget (extension k hp)).obj (interval (orient m) J))) := by
   let C := range (closedFaceHeight K A h)
   have hcl : IsClosed C := by rw [show C = _ from range_closedFaceHeight hA h]; exact isClosed_Icc
   have meets (U : Opens realLine) :

@@ -36,7 +36,12 @@ private theorem cover (n : ℕ) (hn : n = 2 ∨ n = 3) (x : X) :
   · exact ⟨0, Finset.mem_range.mpr (by omega), h⟩
   · exact ⟨1, Finset.mem_range.mpr (by omega), h⟩
 
-private abbrev F := constSh ℚ X (pointCoefficients ℚ)
+private abbrev F : TopologicalSheaf (ModuleCat.{0} ℚ) X :=
+  TopologicalSheaf.ofMathlib (constSh ℚ X (pointCoefficients ℚ))
+
+private local instance stalkAdditive (x : X) : (st (k := ℚ) x).Additive := by
+  have : PreservesFiniteLimits (st (k := ℚ) x) := stalk_preservesFiniteLimits (X := X) ℚ x
+  exact Functor.additive_of_preserves_binary_products _
 private abbrev L (n : ℕ) (x : X) := survivors (Finset.range n) A x
 private abbrev S (n : ℕ) (x : X) := Face (simplexOn (L n x))
 

@@ -88,14 +88,14 @@ private theorem barcode_biprod {r : ℕ} {o : Fin r → Bool} (M N : Diagram k o
   simpa only [← Multiset.coe_add, xs, ys, Multiset.coe_toList] using
     barcode_eq_of_iso_intervalSum (M ⊞ N) e
 
-variable [HasDerivedCategory (realLine.Sheaf (ModuleCat k))]
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat k) realLine)]
 
-local notation "ISh[" k "," hp "," J "]" => Functor.obj (extension k hp) (interval _ J)
+local notation "ISh[" k "," hp "," J "]" => Functor.obj (TopologicalSheaf.asTarget (extension k hp)) (interval _ J)
 local notation "Conv[" ε "," F "]" => Functor.obj (T k ε) (Functor.obj (Plus.singleFunctor _ 0) F)
 local notation "H[" ε "," F "," i "]" => Functor.obj (Plus.homologyFunctor _ i) (Conv[ε,F])
 
 private theorem nonempty_iso_single_of_homology
-    {X : Plus (realLine.Sheaf (ModuleCat k))} {i : ℤ}
+    {X : Plus (TopologicalSheaf (ModuleCat k) realLine)} {i : ℤ}
     (hz : ∀ j : ℤ, j ≠ i → IsZero ((Plus.homologyFunctor _ j).obj X)) :
     Nonempty (X ≅ (Plus.singleFunctor _ i).obj ((Plus.homologyFunctor _ i).obj X)) := by
   let : (Plus.ι.obj X).IsGE i := (DerivedCategory.isGE_iff _ _).2
@@ -107,19 +107,24 @@ private theorem nonempty_iso_single_of_homology
 
 private theorem gradedBarcodeSets_eq_singleton_of_homology {n : ℕ} {q : Fin n → ℝ}
     (hq : StrictMono q) (K : FiniteInterval (2 * n + 1))
-    {L : DerivedCategory (realLine.Sheaf (ModuleCat k))}
+    {L : DerivedCategory (TopologicalSheaf (ModuleCat k) realLine)}
     (hL : HasConstructibleCohomology k q L) (i : ℤ)
     (e : (homologyFunctor _ i).obj L ≅ ISh[k,hq,K]) :
     gradedBarcodeSets k hq L hL i = {intervalSet q K} := by
-  have := finiteDimensional_sections k hq (hL i)
+  let M := (TopologicalSheaf.asSource (sections k q)).obj ((homologyFunctor _ i).obj L)
+  have (v : Paths (Vertex (orient n))) : FiniteDimensional k (M.obj v) :=
+    finiteDimensional_sections k hq (hL i) v
+  let N := (TopologicalSheaf.asSource (sections k q)).obj ISh[k,hq,K]
+  have (v : Paths (Vertex (orient n))) : FiniteDimensional k (N.obj v) :=
+    finiteDimensional_sections_extension k hq (interval _ K) v
   have hb : gradedBarcode k hq L hL i = {K} :=
-    (barcode_eq_of_iso' ((sections k q).mapIso e)).trans
+    (barcode_eq_of_iso' ((TopologicalSheaf.asSource (sections k q)).mapIso e)).trans
       (barcode_sections_extension_interval k hq K)
   simp [gradedBarcodeSets, hb]
 
-variable [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat k))]
+variable [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (D a))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of (Set.Icc u v)))]
 
 variable (hp : StrictMono p) (J : FiniteInterval (2 * m + 1)) {ε : ℝ} (hε : 0 ≤ ε)
 
@@ -235,14 +240,14 @@ section Decomposition
 
 /-- For a finite interval decomposition, the barcode after convolution is the multiset sum
 of the convolved bars in each degree. Repeated input or output bars retain multiplicity. -/
-theorem gradedBarcodeSets_T_decomposition {F : realLine.Sheaf (ModuleCat k)}
+theorem gradedBarcodeSets_T_decomposition {F : TopologicalSheaf (ModuleCat k) realLine}
     (hF : IsConstructible (breakpoints p) F)
     (xs : List (FiniteInterval (2 * m + 1))) (e : F ≅ intervalSheafSum k hp xs) (i : ℤ) :
     Bar[ε,F,hasConstructibleCohomology_T hp hε hF,i] =
       (xs : Multiset _).bind (fun K =>
         Bar[ε,ISh[k,hp,K],hasConstructibleCohomology_T_interval hp K hε,i]) := by
-  let G := Plus.singleFunctor (realLine.Sheaf (ModuleCat k)) 0 ⋙ T k ε ⋙ Plus.ι
-  let B := G ⋙ homologyFunctor _ i ⋙ sections k pε
+  let G := Plus.singleFunctor (TopologicalSheaf (ModuleCat k) realLine) 0 ⋙ T k ε ⋙ Plus.ι
+  let B := G ⋙ homologyFunctor _ i ⋙ TopologicalSheaf.asSource (sections k pε)
   have := preservesBinaryBiproducts_of_preservesBiproducts B
   have hsum (ys : List (FiniteInterval (2 * m + 1))) :
       HasConstructibleCohomology k pε (G.obj (intervalSheafSum k hp ys)) :=
@@ -340,7 +345,7 @@ theorem exists_intervalSheaf_T_Ioo_threshold {a b : ℝ} (hab : a < b) (h : 2 * 
 /-- At the open-interval threshold the shifted augmentation represents a nonzero
 `Ext¹` class from the midpoint sheaf to the open interval sheaf. -/
 theorem exists_ext_one_aug_interval_Ioo_threshold
-    [HasExt.{0} (realLine.Sheaf (ModuleCat k))]
+    [HasExt.{0} (TopologicalSheaf (ModuleCat k) realLine)]
     {a b : ℝ} (hab : a < b) (h : 2 * ε = b - a) (hJ : intervalSet p J = Set.Ioo a b) :
     ∃ K : FiniteInterval (2 * (bandBreakpoints p ε).card + 1),
       intervalSet pε K = {(a + b) / 2} ∧
@@ -351,7 +356,7 @@ theorem exists_ext_one_aug_interval_Ioo_threshold
               (shiftFunctor _ (1 : ℤ)).map (Plus.ι.map
                 (e.inv ≫ (aug k hε).app ((Plus.singleFunctor _ 0).obj ISh[k,hp,J]))) := by
   obtain ⟨K, hK, ⟨e⟩⟩ := exists_intervalSheaf_T_Ioo_threshold (k := k) hp J hε hab h hJ
-  let C := realLine.Sheaf (ModuleCat k)
+  let C := TopologicalSheaf (ModuleCat k) realLine
   let F := ISh[k,hp,J]
   let G := ISh[k,hpε,K]
   let e₁ := ((singleFunctors C).shiftIso 1 0 1 (add_zero 1)).app G

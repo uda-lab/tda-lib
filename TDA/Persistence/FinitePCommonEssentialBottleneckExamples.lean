@@ -159,6 +159,9 @@ private theorem scaled_finite (n : ℕ) {R : ℝ} (hR : 0 < R) :
     finitePart (scaledBars n R).points = Multiset.replicate n ((0, 2 * R) : ℝ × ℝ) := by
   have hne : (0 : ℝ) ≠ 2 * R := by linarith
   simp [scaledBars, finitePart_orderedQ, List.ofFn_const, Multiset.coe_replicate, hne]
+  intro x y hxy
+  obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Multiset.eq_of_mem_replicate hxy)
+  exact hne
 
 private theorem scaled_card (n : ℕ) {R : ℝ} (hR : 0 < R) :
     Fintype.card (scaledBars n R).finiteOccurrences = n := by
@@ -560,8 +563,8 @@ private theorem essential_free_examples {p : ℝ} (hp : 1 ≤ p) :
   have hB := FinitePBottleneckLimitExamples.singleton_empty_bottleneck
   have hc : Fintype.card (FinitePBottleneckLimitExamples.unitBars 1).finiteOccurrences = 1 := by
     rw [finite_card]
-    simp [FinitePBottleneckLimitExamples.unitBars, finitePart_orderedQ,
-      List.ofFn_succ]
+    norm_num [FinitePBottleneckLimitExamples.unitBars, finitePart_orderedQ,
+      List.ofFn_succ, Multiset.filter_singleton]
   have hess : essentialPart (FinitePBottleneckLimitExamples.unitBars 1).points = 0 := by
     simp [FinitePBottleneckLimitExamples.unitBars, essentialPart_orderedQ]
   refine ⟨⟨?_, ?_, by simp, by simp [bottleneck_self]⟩, ?_,

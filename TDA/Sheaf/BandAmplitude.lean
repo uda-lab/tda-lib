@@ -123,14 +123,15 @@ end general
 
 section interval
 
-variable {k : Type} [Ring k] [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
-  {u v : ℝ} [HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat.{0} k))]
+variable {k : Type} [Ring k] [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
+  {u v : ℝ} [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc u v)))]
 
 /-- **Cohomological dimension one of a compact interval, for complexes.** If
 `G ∈ D⁺(Sh [u, v])` lies in degrees `≤ n`, then `RΓ([u, v]; G)` lies in degrees `≤ n + 1`. -/
 theorem isLE_pushforwardPlus_toPt_Icc
-    (G : DerivedCategory.Plus ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat.{0} k))) (n : ℤ)
+    (G : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc u v)))) (n : ℤ)
     [G.IsLE n] : ((pushforwardPlus k (toPt (TopCat.of (Set.Icc u v)))).obj G).IsLE (n + 1) := by
+  have := pushforward_additive k (toPt (TopCat.of (Set.Icc u v)))
   obtain ⟨m, hm⟩ := G.property
   have : G.IsGE m := (G.isGE_ι_obj_iff m).1 hm
   obtain ⟨L, _, ⟨e⟩⟩ := DerivedCategory.Plus.exists_injective_nonempty_iso G m
@@ -159,16 +160,20 @@ theorem isLE_pushforwardPlus_toPt_Icc
     ((ComplexShape.up ℤ).next_eq' rfl)]
   apply exact_of_sections_top
   intro s hs
+  let J := I.obj.X (i - 2)
+  have hJ := @germSurjective_of_injective k _ _ J.toMathlib
+    (TopologicalSheaf.injectiveToMathlib J)
   exact sections_exact_Icc k (I.obj.d (i - 2) (i - 1)) (I.obj.d (i - 1) i) (I.obj.d i (i + 1))
-    (I.obj.d_comp_d _ _ _) (I.obj.d_comp_d _ _ _) h₀ h₁ (germSurjective_of_injective k _) s hs
+    (I.obj.d_comp_d _ _ _) (I.obj.d_comp_d _ _ _) h₀ h₁ hJ s hs
 
 /-- **Amplitude `[0, 1]` of `RΓ` on a compact interval.** If `G ∈ D⁺(Sh [u, v])` lies in degrees
 `[m, n]`, then `RΓ([u, v]; G)` lies in degrees `[m, n + 1]`. -/
 theorem isGE_isLE_pushforwardPlus_toPt_Icc
-    (G : DerivedCategory.Plus ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat.{0} k))) (m n : ℤ)
+    (G : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc u v)))) (m n : ℤ)
     [G.IsGE m] [G.IsLE n] :
     ((pushforwardPlus k (toPt (TopCat.of (Set.Icc u v)))).obj G).IsGE m ∧
       ((pushforwardPlus k (toPt (TopCat.of (Set.Icc u v)))).obj G).IsLE (n + 1) :=
+  have := pushforward_additive k (toPt (TopCat.of (Set.Icc u v)))
   ⟨isGE_rightDerivedFunctorPlus_obj _ G m, isLE_pushforwardPlus_toPt_Icc G n⟩
 
 end interval
@@ -177,47 +182,68 @@ namespace BandConvolution
 
 section amplitude
 
-variable (k : Type) [Ring k] [HasDerivedCategory (realLine.Sheaf (ModuleCat.{0} k))]
-  [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat.{0} k))]
+variable (k : Type) [Ring k] [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine)]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (D a))]
 
 /-- **The band functors do not lower degrees.** If `K ∈ D⁺(Sh ℝ)` lies in degrees `≥ m`, so does
 `T k a K`. -/
-theorem isGE_T_obj (a : ℝ) (K : DerivedCategory.Plus (realLine.Sheaf (ModuleCat.{0} k))) (m : ℤ)
+theorem isGE_T_obj (a : ℝ) (K : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) realLine)) (m : ℤ)
     [K.IsGE m] : ((T k a).obj K).IsGE m := by
-  have := isGE_rightDerivedFunctorPlus_obj (TopCat.Sheaf.pullback (ModuleCat.{0} k) (p a)) K m
-  exact isGE_rightDerivedFunctorPlus_obj (TopCat.Sheaf.pushforward (ModuleCat.{0} k) (q a)) _ m
+  have := pullback_additive k (p a)
+  have := pushforward_additive k (q a)
+  have := isGE_rightDerivedFunctorPlus_obj (TopologicalSheaf.pullback (ModuleCat.{0} k) (p a)) K m
+  exact isGE_rightDerivedFunctorPlus_obj (TopologicalSheaf.pushforward (ModuleCat.{0} k) (q a)) _ m
 
-variable [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat.{0} k))]
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc u v)))]
 
 /-- **The band functors raise degrees by at most one.** If `K ∈ D⁺(Sh ℝ)` lies in degrees `≤ n`,
 then `T k a K` lies in degrees `≤ n + 1`, for every sheaf-valued `K` and every `a`: the fibres of
 `q a` are the compact intervals `[y - a, y + a]`. -/
-theorem isLE_T_obj (a : ℝ) (K : DerivedCategory.Plus (realLine.Sheaf (ModuleCat.{0} k))) (n : ℤ)
+theorem isLE_T_obj (a : ℝ) (K : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) realLine)) (n : ℤ)
     [K.IsLE n] : ((T k a).obj K).IsLE (n + 1) := by
   rw [plus_isLE_iff]
   intro i hi
-  rw [TopCat.Sheaf.isZero_iff_stalkFunctor_obj_isZero]
-  intro y
   let M := (DerivedCategory.Plus.homologyFunctor _ i).obj ((T k a).obj K)
-  have h : IsZero ((TopCat.Sheaf.pullback (ModuleCat.{0} k) (ptAt y)).obj M) := by
+  refine (TopCat.Sheaf.isZero_iff_stalkFunctor_obj_isZero M.toMathlib).2 ?_
+  intro y
+  classical
+  have := pullback_additive k (ptAt y)
+  have := pullback_preservesFiniteLimits k (ptAt y)
+  have := (TopologicalSheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k)
+    (ptAt y)).leftAdjoint_preservesColimits
+  have := pullback_additive k (p a)
+  have := pullback_preservesFiniteLimits k (p a)
+  have := (TopologicalSheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k)
+    (p a)).leftAdjoint_preservesColimits
+  have := pullback_additive k (fibreEmb a y)
+  have := pullback_preservesFiniteLimits k (fibreEmb a y)
+  have := (TopologicalSheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k)
+    (fibreEmb a y)).leftAdjoint_preservesColimits
+  have h : IsZero ((TopologicalSheaf.pullback (ModuleCat.{0} k) (ptAt y)).obj M) := by
     obtain ⟨e₁⟩ := nonempty_homology_rightDerivedFunctorPlus_of_exact
-      (TopCat.Sheaf.pullback (ModuleCat.{0} k) (ptAt y)) ((T k a).obj K) i
+      (TopologicalSheaf.pullback (ModuleCat.{0} k) (ptAt y)) ((T k a).obj K) i
     obtain ⟨e₂⟩ := nonempty_stalkFormula_homology k a y ((pullbackPlus k (p a)).obj K) i
     have := isLE_rightDerivedFunctorPlus_obj_of_exact
-      (TopCat.Sheaf.pullback (ModuleCat.{0} k) (p a)) K n
+      (TopologicalSheaf.pullback (ModuleCat.{0} k) (p a)) K n
     have := isLE_rightDerivedFunctorPlus_obj_of_exact
-      (TopCat.Sheaf.pullback (ModuleCat.{0} k) (fibreEmb a y)) ((pullbackPlus k (p a)).obj K) n
+      (TopologicalSheaf.pullback (ModuleCat.{0} k) (fibreEmb a y)) ((pullbackPlus k (p a)).obj K) n
     have := isLE_pushforwardPlus_toPt_Icc
       ((pullbackPlus k (fibreEmb a y)).obj ((pullbackPlus k (p a)).obj K)) n
     exact (DerivedCategory.Plus.isZero_homology_of_isLE _ (n + 1) i hi).of_iso (e₁.symm ≪≫ e₂)
-  exact (Functor.map_isZero (TopCat.Sheaf.forget (ModuleCat.{0} k) pt ⋙
-    TopCat.Presheaf.stalkFunctor _ PUnit.unit) h).of_iso
+  let stalk := TopologicalSheaf.forget (ModuleCat.{0} k) pt ⋙
+    TopCat.Presheaf.stalkFunctor (ModuleCat.{0} k) PUnit.unit
+  let sky := skyscraperSheafFunctor (X := pt) (C := ModuleCat.{0} k) PUnit.unit
+  let adj := stalkSkyscraperSheafAdjunction (X := pt) (C := ModuleCat.{0} k) PUnit.unit
+  have : PreservesLimits sky := adj.rightAdjoint_preservesLimits
+  have : sky.Additive := Functor.additive_of_preserves_binary_products sky
+  have : stalk.Additive := adj.left_adjoint_additive
+  exact (Functor.map_isZero stalk h).of_iso
     (stalkPullbackSheafIso k (ptAt y) M PUnit.unit)
 
 /-- **Amplitude `[0, 1]` of the band functors.** If `K ∈ D⁺(Sh ℝ)` lies in degrees `[m, n]`, then
 `T k a K` lies in degrees `[m, n + 1]`. -/
-theorem isGE_isLE_T_obj (a : ℝ) (K : DerivedCategory.Plus (realLine.Sheaf (ModuleCat.{0} k)))
+theorem isGE_isLE_T_obj (a : ℝ) (K : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) realLine))
     (m n : ℤ) [K.IsGE m] [K.IsLE n] :
     ((T k a).obj K).IsGE m ∧ ((T k a).obj K).IsLE (n + 1) :=
   ⟨isGE_T_obj k a K m, isLE_T_obj k a K n⟩
@@ -375,10 +401,10 @@ namespace BandConvolution
 
 section bounded
 
-variable (k : Type) [Ring k] [HasDerivedCategory (realLine.Sheaf (ModuleCat.{0} k))]
-  [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat.{0} k))]
+variable (k : Type) [Ring k] [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine)]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (D a))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc u v)))]
 
 /-- **The band functors preserve the bounded derived category.** -/
 theorem preservesBounded_T (a : ℝ) : PreservesBounded (T k a) := fun K n h => by
@@ -386,8 +412,8 @@ theorem preservesBounded_T (a : ℝ) : PreservesBounded (T k a) := fun K n h => 
   exact ⟨n + 1, isLE_T_obj k a K n⟩
 
 /-- The band functor `T k a` on the bounded derived category `Dᵇ(Sh(ℝ; k))`. -/
-abbrev TB (a : ℝ) : DerivedCategory.Bounded (realLine.Sheaf (ModuleCat.{0} k)) ⥤
-    DerivedCategory.Bounded (realLine.Sheaf (ModuleCat.{0} k)) :=
+abbrev TB (a : ℝ) : DerivedCategory.Bounded (TopologicalSheaf (ModuleCat.{0} k) realLine) ⥤
+    DerivedCategory.Bounded (TopologicalSheaf (ModuleCat.{0} k) realLine) :=
   restrictBounded (T k a) (preservesBounded_T k a)
 
 /-- `TB k a` followed by the inclusion into `D⁺` is the inclusion followed by `T k a`. -/
@@ -455,7 +481,7 @@ theorem restrB_comp_augB {a b : ℝ} (hab : a ≤ b) (ha : 0 ≤ a) :
 
 /-- At a bounded complex, the radius restriction followed by augmentation is augmentation. -/
 theorem restrB_comp_augB_app {a b : ℝ} (hab : a ≤ b) (ha : 0 ≤ a)
-    (M : DerivedCategory.Bounded (realLine.Sheaf (ModuleCat.{0} k))) :
+    (M : DerivedCategory.Bounded (TopologicalSheaf (ModuleCat.{0} k) realLine)) :
     (restrB k hab).app M ≫ (augB k ha).app M = (augB k (ha.trans hab)).app M :=
   NatTrans.congr_app (restrB_comp_augB k hab ha) M
 

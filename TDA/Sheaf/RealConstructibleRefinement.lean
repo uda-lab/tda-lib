@@ -225,12 +225,12 @@ those of `q`, the sections over the stars of `q` of the interval sheaf `Φ_p (in
 interval diagram of the refined interval `refineInterval hp hq hpq J`. -/
 noncomputable def sectionsExtensionIntervalIso (hp : StrictMono p) (hq : StrictMono q)
     (hpq : breakpoints p ⊆ breakpoints q) (J : FiniteInterval (2 * m + 1)) :
-    (sections k q).obj ((extension k hp).obj (interval (orient m) J)) ≅
+    (TopologicalSheaf.asSource (sections k q)).obj ((TopologicalSheaf.asTarget (extension k hp)).obj (interval (orient m) J)) ≅
       interval (orient m') (refineInterval hp hq hpq J) := by
   let M : Diagram k (orient m) := interval (orient m) J
   let U : Fin (2 * m' + 1) → BasicCat (breakpoints p) := fun w =>
     ⟨star q w, (isBasicOpen_star hq w).anti hpq⟩
-  let ε : ∀ w, ((extension k hp).obj M).presheaf.obj (op (star q w)) ≃ₗ[k]
+  let ε : ∀ w, ((TopologicalSheaf.asTarget (extension k hp)).obj M).presheaf.obj (op (star q w)) ≃ₗ[k]
       J.fiber (k := k) (refinementVertex hq hpq w) := fun w =>
     (extensionBasicIso k hp M (U w)).toLinearEquiv
   refine (intervalIso _ (refineInterval hp hq hpq J)
@@ -274,63 +274,70 @@ noncomputable def sectionsExtensionIntervalIso (hp : StrictMono p) (hq : StrictM
       exact (interval_map_val k J ((tauFunctor hp).map f.op) _).trans
         (by simp [unitVec, ha, hb, hv, hv'])
     rw [hu] at h1
-    rw [sections_map_gen]
-    exact h1.symm
+    have hmap := sections_map_gen k q ((TopologicalSheaf.asTarget (extension k hp)).obj M).toMathlib h
+    let z := (ε w).symm (unitVec k J (refinementVertex hq hpq w))
+    exact (congrArg (fun φ => φ.hom z) hmap).trans h1.symm
 
 /-- The sections over the stars of `q` of the interval sum `⊞_{J ∈ xs} Φ_p (interval J)` form the
 interval sum of the refined intervals. -/
 noncomputable def sectionsIntervalSheafSumIso (hp : StrictMono p) (hq : StrictMono q)
     (hpq : breakpoints p ⊆ breakpoints q) (xs : List (FiniteInterval (2 * m + 1))) :
-    (sections k q).obj (intervalSheafSum k hp xs) ≅
+    (TopologicalSheaf.asSource (sections k q)).obj (intervalSheafSum k hp xs) ≅
       intervalSum (orient m') (xs.map (refineInterval hp hq hpq)) := by
-  haveI := preservesBinaryBiproducts_of_preservesBiproducts (sections k q)
+  haveI := preservesBinaryBiproducts_of_preservesBiproducts (TopologicalSheaf.asSource (sections k q))
   induction xs with
-  | nil => exact ((sections k q).map_isZero (isZero_zero _)).iso (isZero_zero _)
+  | nil => exact ((TopologicalSheaf.asSource (sections k q)).map_isZero (isZero_zero _)).iso (isZero_zero _)
   | cons J xs ih =>
-    exact (sections k q).mapBiprod _ _ ≪≫
+    exact (TopologicalSheaf.asSource (sections k q)).mapBiprod _ _ ≪≫
       biprod.mapIso (sectionsExtensionIntervalIso k hp hq hpq J) ih
+
+private theorem finiteDimensional_carrierSections {r : ℕ} {b : Fin r → ℝ} (hb : StrictMono b)
+    {F : TopologicalSheaf (ModuleCat.{0} k) realLine} (hF : IsConstructible (breakpoints b) F)
+    (X : Paths (Vertex (orient r))) :
+    FiniteDimensional k (((TopologicalSheaf.asSource (sections k b)).obj F).obj X) :=
+  finiteDimensional_sections k hb hF X
 
 /-- **Refinement of the barcode of a constructible sheaf.** For breakpoints of `p` among those
 of `q` and a sheaf `F` constructible for `p`, the barcode of `Γ_q F` is the image of the barcode
 of `Γ_p F` under `refineInterval`. -/
 theorem barcode_sections_eq_map_refineInterval (hp : StrictMono p) (hq : StrictMono q)
-    (hpq : breakpoints p ⊆ breakpoints q) {F : TopCat.Sheaf (ModuleCat.{0} k) realLine}
+    (hpq : breakpoints p ⊆ breakpoints q) {F : TopologicalSheaf (ModuleCat.{0} k) realLine}
     (hF : IsConstructible (breakpoints p) F) :
-    haveI := finiteDimensional_sections k hq (hF.mono hpq)
-    haveI := finiteDimensional_sections k hp hF
-    barcode ((sections k q).obj F) =
-      (barcode ((sections k p).obj F)).map (refineInterval hp hq hpq) := by
-  have := finiteDimensional_sections k hq (hF.mono hpq)
-  have := finiteDimensional_sections k hp hF
-  let B := barcode ((sections k p).obj F)
+    haveI := finiteDimensional_carrierSections k hq (hF.mono hpq)
+    haveI := finiteDimensional_carrierSections k hp hF
+    barcode ((TopologicalSheaf.asSource (sections k q)).obj F) =
+      (barcode ((TopologicalSheaf.asSource (sections k p)).obj F)).map (refineInterval hp hq hpq) := by
+  have := finiteDimensional_carrierSections k hq (hF.mono hpq)
+  have := finiteDimensional_carrierSections k hp hF
+  let B := barcode ((TopologicalSheaf.asSource (sections k p)).obj F)
   let e : F ≅ intervalSheafSum k hp B.toList :=
     (sectionsExtensionIso k hp).app ⟨F, hF⟩ ≪≫
-      (extension k hp).mapIso (barcodeIso ((sections k p).obj F)) ≪≫
+      (TopologicalSheaf.asTarget (extension k hp)).mapIso (barcodeIso ((TopologicalSheaf.asSource (sections k p)).obj F)) ≪≫
       extensionBarcodeDiagramIso k hp B
-  rw [barcode_eq_of_iso_intervalSum _ ((sections k q).mapIso e ≪≫
+  rw [barcode_eq_of_iso_intervalSum _ ((TopologicalSheaf.asSource (sections k q)).mapIso e ≪≫
     sectionsIntervalSheafSumIso k hp hq hpq B.toList), ← Multiset.map_coe, Multiset.coe_toList]
 
 /-- **Refinement invariance, sheaf level.** For breakpoints of `p` among those of `q` and a sheaf
 `F` constructible for `p`, the bars of `Γ_q F` and of `Γ_p F` have the same multiset of interval
 sets. -/
 theorem barcode_sections_map_intervalSet_refine (hp : StrictMono p) (hq : StrictMono q)
-    (hpq : breakpoints p ⊆ breakpoints q) {F : TopCat.Sheaf (ModuleCat.{0} k) realLine}
+    (hpq : breakpoints p ⊆ breakpoints q) {F : TopologicalSheaf (ModuleCat.{0} k) realLine}
     (hF : IsConstructible (breakpoints p) F) :
-    haveI := finiteDimensional_sections k hq (hF.mono hpq)
-    haveI := finiteDimensional_sections k hp hF
-    (barcode ((sections k q).obj F)).map (intervalSet q) =
-      (barcode ((sections k p).obj F)).map (intervalSet p) := by
+    haveI := finiteDimensional_carrierSections k hq (hF.mono hpq)
+    haveI := finiteDimensional_carrierSections k hp hF
+    (barcode ((TopologicalSheaf.asSource (sections k q)).obj F)).map (intervalSet q) =
+      (barcode ((TopologicalSheaf.asSource (sections k p)).obj F)).map (intervalSet p) := by
   rw [barcode_sections_eq_map_refineInterval k hp hq hpq hF, Multiset.map_map]
   exact Multiset.map_congr rfl fun J _ => intervalSet_refineInterval hp hq hpq J
 
-variable [HasDerivedCategory (TopCat.Sheaf (ModuleCat.{0} k) realLine)]
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine)]
 
 /-- **Refinement of the graded barcode.** For breakpoints of `p` among those of `q`, the graded
 barcode of `K` for `q` is the image under `refineInterval` of its graded barcode for `p`, in every
 degree. -/
 theorem gradedBarcode_eq_map_refineInterval (hp : StrictMono p) (hq : StrictMono q)
     (hpq : breakpoints p ⊆ breakpoints q)
-    (K : DerivedCategory (TopCat.Sheaf (ModuleCat.{0} k) realLine))
+    (K : DerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine))
     (hK : HasConstructibleCohomology k p K) (hK' : HasConstructibleCohomology k q K) (i : ℤ) :
     gradedBarcode k hq K hK' i = (gradedBarcode k hp K hK i).map (refineInterval hp hq hpq) :=
   barcode_sections_eq_map_refineInterval k hp hq hpq (hK i)
@@ -340,7 +347,7 @@ theorem gradedBarcode_eq_map_refineInterval (hp : StrictMono p) (hq : StrictMono
 for `q` have the same multiset of interval sets in every degree. -/
 theorem gradedBarcode_map_intervalSet_refine (hp : StrictMono p) (hq : StrictMono q)
     (hpq : breakpoints p ⊆ breakpoints q)
-    (K : DerivedCategory (TopCat.Sheaf (ModuleCat.{0} k) realLine))
+    (K : DerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine))
     (hK : HasConstructibleCohomology k p K) (hK' : HasConstructibleCohomology k q K) (i : ℤ) :
     (gradedBarcode k hq K hK' i).map (intervalSet q) =
       (gradedBarcode k hp K hK i).map (intervalSet p) :=
@@ -349,21 +356,21 @@ theorem gradedBarcode_map_intervalSet_refine (hp : StrictMono p) (hq : StrictMon
 /-- **The graded barcode as subsets of `ℝ`.** The multiset of interval sets of the degree-`i`
 graded barcode. -/
 noncomputable def gradedBarcodeSets (hp : StrictMono p)
-    (K : DerivedCategory (TopCat.Sheaf (ModuleCat.{0} k) realLine))
+    (K : DerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine))
     (hK : HasConstructibleCohomology k p K) (i : ℤ) : Multiset (Set ℝ) :=
   (gradedBarcode k hp K hK i).map (intervalSet p)
 
 /-- The graded barcode as subsets of `ℝ` is invariant under refinement of the breakpoints. -/
 theorem gradedBarcodeSets_refine (hp : StrictMono p) (hq : StrictMono q)
     (hpq : breakpoints p ⊆ breakpoints q)
-    (K : DerivedCategory (TopCat.Sheaf (ModuleCat.{0} k) realLine))
+    (K : DerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine))
     (hK : HasConstructibleCohomology k p K) (hK' : HasConstructibleCohomology k q K) (i : ℤ) :
     gradedBarcodeSets k hq K hK' i = gradedBarcodeSets k hp K hK i :=
   gradedBarcode_map_intervalSet_refine k hp hq hpq K hK hK' i
 
 /-- Isomorphic objects have the same graded barcode as subsets of `ℝ` in every degree. -/
 theorem gradedBarcodeSets_eq_of_iso (hp : StrictMono p)
-    {K L : DerivedCategory (TopCat.Sheaf (ModuleCat.{0} k) realLine)} (e : K ≅ L)
+    {K L : DerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine)} (e : K ≅ L)
     (hK : HasConstructibleCohomology k p K) (hL : HasConstructibleCohomology k p L) (i : ℤ) :
     gradedBarcodeSets k hp K hK i = gradedBarcodeSets k hp L hL i := by
   rw [gradedBarcodeSets, gradedBarcodeSets, gradedBarcode_eq_of_iso k hp e hK hL]
@@ -372,7 +379,7 @@ theorem gradedBarcodeSets_eq_of_iso (hp : StrictMono p)
 which `K` has constructible cohomology, the graded barcodes of `K` as subsets of `ℝ` agree in every
 degree; both agree with that of the sorted union of the two breakpoint sets. -/
 theorem gradedBarcodeSets_eq (hp : StrictMono p) (hq : StrictMono q)
-    (K : DerivedCategory (TopCat.Sheaf (ModuleCat.{0} k) realLine))
+    (K : DerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine))
     (hK : HasConstructibleCohomology k p K) (hK' : HasConstructibleCohomology k q K) (i : ℤ) :
     gradedBarcodeSets k hp K hK i = gradedBarcodeSets k hq K hK' i := by
   let S := breakpoints p ∪ breakpoints q
@@ -391,9 +398,10 @@ theorem gradedBarcodeSets_eq (hp : StrictMono p) (hq : StrictMono q)
 `T` of degrees and every `Hⁱ K` with `i ∈ T` is constructible for its own finite set `S i`, then
 `K` has constructible cohomology for the sorted union of the sets `S i`. -/
 theorem hasConstructibleCohomology_sortedBreakpoints
-    {K : DerivedCategory (TopCat.Sheaf (ModuleCat.{0} k) realLine)} (T : Finset ℤ)
+    {K : DerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine)} (T : Finset ℤ)
     (S : ℤ → Finset ℝ)
-    (hK : ∀ i ∈ T, IsConstructible (S i) ((DerivedCategory.homologyFunctor _ i).obj K))
+    (hK : ∀ i ∈ T, IsConstructible (S i)
+      ((DerivedCategory.homologyFunctor (TopologicalSheaf (ModuleCat.{0} k) realLine) i).obj K))
     (hz : ∀ i ∉ T, IsZero ((DerivedCategory.homologyFunctor _ i).obj K)) :
     HasConstructibleCohomology k (sortedBreakpoints (T.biUnion S)) K :=
   hasConstructibleCohomology_of_isConstructible k (strictMono_sortedBreakpoints _) T S

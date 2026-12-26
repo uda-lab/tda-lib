@@ -28,18 +28,18 @@ variable (k : Type) [Field k] {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ
   [FiniteDimensional ℝ E]
   (ℓ : space E ⟶ realLine) (h : ∀ x y : E, dist (ℓ x) (ℓ y) ≤ dist x y)
 
-variable [HasDerivedCategory ((space E).Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory ((TopCat.of (E × E)).Sheaf (ModuleCat.{0} k))]
-  [∀ a : ℝ, HasDerivedCategory ((additionCylinder E a).Sheaf (ModuleCat.{0} k))]
-  [∀ a b : ℝ, HasDerivedCategory ((AdditionChain.Space E a b).Sheaf (ModuleCat.{0} k))]
-  [∀ a : ℝ, HasDerivedCategory ((D E a).Sheaf (ModuleCat.{0} k))]
-  [∀ a b : ℝ, HasDerivedCategory ((Z E a b).Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
-  [∀ a b : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc a b)).Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (realLine.Sheaf (ModuleCat.{0} k))]
-  [∀ A : Set (ℝ × ℝ), HasDerivedCategory ((TopCat.of A).Sheaf (ModuleCat.{0} k))]
-  [∀ A : Set (ℝ × ℝ × ℝ), HasDerivedCategory ((TopCat.of A).Sheaf (ModuleCat.{0} k))]
-  {r : ℝ} {hr : 0 ≤ r} {F G : Plus ((space E).Sheaf (ModuleCat.{0} k))}
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (space E))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (E × E)))]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (additionCylinder E a))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (AdditionChain.Space E a b))]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (D E a))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (Z E a b))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc a b)))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine)]
+  [∀ A : Set (ℝ × ℝ), HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of A))]
+  [∀ A : Set (ℝ × ℝ × ℝ), HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of A))]
+  {r : ℝ} {hr : 0 ≤ r} {F G : Plus (TopologicalSheaf (ModuleCat.{0} k) (space E))}
 
 local notation "P" => pushforwardPlus k ℓ
 
@@ -50,12 +50,12 @@ def projectIntervalBand (w : ConvolutionWitness k E hr F G) :
   realBandWitnessEquiv k hr _ _
     (projectWitness k ℓ h ((convolutionWitnessEquiv k E hr F G).symm w))
 
-variable [HasDerivedCategory ((TopCat.of (ℝ × ℝ)).Sheaf (ModuleCat.{0} k))]
-  [∀ A : Set ℝ, HasDerivedCategory ((closedCylinder (X := realLine) A
-    realLine).Sheaf (ModuleCat.{0} k))]
-  [∀ a b : ℝ, HasDerivedCategory ((AdditionChain.Space ℝ a b).Sheaf (ModuleCat.{0} k))]
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (ℝ × ℝ)))]
+  [∀ A : Set ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (closedCylinder (X := realLine) A
+    realLine))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (AdditionChain.Space ℝ a b))]
   [∀ a b : ℝ, HasDerivedCategory
-    ((BandConvolution.AdditionChain.Space a b).Sheaf (ModuleCat.{0} k))]
+    (TopologicalSheaf (ModuleCat.{0} k) (BandConvolution.AdditionChain.Space a b))]
 
 /-- Transport a closed-ball convolution witness along a 1-Lipschitz map to the real line,
 as an interval convolution witness at the original radius. -/
@@ -82,7 +82,7 @@ theorem projectConvolutionWitness_maps (w : ConvolutionWitness k E hr F G) :
   rw [realConvolutionWitnessEquiv_apply] at hm
   exact hm
 
-omit [∀ a b : ℝ, HasDerivedCategory ((AdditionChain.Space ℝ a b).Sheaf (ModuleCat.{0} k))] in
+omit [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (AdditionChain.Space ℝ a b))] in
 /-- Both composites of the projected witness are the interval convolution augmentations
 at twice the radius. -/
 theorem projectConvolutionWitness_composites (w : ConvolutionWitness k E hr F G) :

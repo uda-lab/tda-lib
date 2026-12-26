@@ -128,14 +128,14 @@ theorem addMap_assoc (ε δ γ : ℝ≥0) :
 /-- Left unit law: `μ_(0,δ)` followed by `0 + δ ≤ δ` is `zeroHomeomorph`. -/
 theorem addMap_zero_left (δ : ℝ≥0) :
     (bandInclusion X (zero_add δ).le).comp (addMap X 0 δ) =
-      (zeroHomeomorph (X × Band δ) : C((X × Band δ) × Band 0, X × Band δ)) :=
+      (zeroHomeomorph (X × Band δ)).toContinuousMap :=
   ContinuousMap.ext fun z => Prod.ext rfl (Subtype.ext
     (show (z.1.2 : ℝ) + z.2 = z.1.2 by rw [eq_zero_of_mem_band_zero z.2.2, add_zero]))
 
 /-- Right unit law: `μ_(δ,0)` followed by `δ + 0 ≤ δ` is `T_δ` of `zeroHomeomorph`. -/
 theorem addMap_zero_right (δ : ℝ≥0) :
     (bandInclusion X (add_zero δ).le).comp (addMap X δ 0) =
-      map (zeroHomeomorph X : C(X × Band 0, X)) δ :=
+      map (zeroHomeomorph X).toContinuousMap δ :=
   ContinuousMap.ext fun z => Prod.ext rfl (Subtype.ext
     (show (z.1.2 : ℝ) + z.2 = z.2 by rw [eq_zero_of_mem_band_zero z.1.2.2, zero_add]))
 

@@ -77,9 +77,9 @@ end fibres
 section composition
 
 variable (k : Type) [Ring k] (E : Type) [NormedAddCommGroup E]
-  [HasDerivedCategory ((space E).Sheaf (ModuleCat.{0} k))]
-  [∀ a : ℝ, HasDerivedCategory ((D E a).Sheaf (ModuleCat.{0} k))]
-  [∀ a b : ℝ, HasDerivedCategory ((Z E a b).Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (space E))]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (D E a))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (Z E a b))]
 
 /-- **Restriction along `pr₁₃`.** `corrRestr k (pr₁₃ E a b) (p E (a + b)) (q E (a + b))`, with
 its target written through `pr₁₃_p` and `pr₁₃_q`. -/
@@ -92,7 +92,7 @@ def TCompRestr (a b : ℝ) :
 lemma TCompRestr_eq (a b : ℝ) :
     TCompRestr k E a b = corrRestr k (pr₁₃ E a b) (p E (a + b)) (q E (a + b)) := rfl
 
-variable [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
 
 /-- **Base change on the central square.** In a proper space, the base-change morphism of
 `pr₁₂ ≫ q a = pr₂₃ ≫ p b`, `R(q a)_* ⋙ (p b)⁻¹ ⟶ pr₁₂⁻¹ ⋙ R(pr₂₃)_*`, is an isomorphism, for all
@@ -100,7 +100,7 @@ variable [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
 theorem isIso_baseChange_pr₁₂_q [ProperSpace E] (a b : ℝ) :
     IsIso (baseChange k (pr₁₂_q E a b)) := by
   let F (v : D E b) : TopCat.{0} := TopCat.of (closedBall v.1.1 a)
-  let instF (v : D E b) : HasDerivedCategory.{1} ((F v).Sheaf (ModuleCat.{0} k)) := .standard _
+  let instF (v : D E b) : HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (F v)) := .standard _
   have hcompact (v : D E b) : CompactSpace (F v) :=
     isCompact_iff_compactSpace.mp (isCompact_closedBall v.1.1 a)
   refine isIso_baseChange_of_fibres k (pr₁₂_q E a b) F (chainBallEmb E a b)
@@ -114,7 +114,7 @@ theorem isIso_baseChange_pr₁₂_q [ProperSpace E] (a b : ℝ) :
     exact (isIso_baseChange_congr k (fibreEmb_comp_q a v.1.1) wz rfl rfl).1 h
 
 variable [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat.{0} k))]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc u v)))]
 
 /-- `TCompRestr` is invertible for `0 ≤ a`, `0 ≤ b` (`isIso_derivedUnit_pr₁₃`). -/
 theorem isIso_TCompRestr {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) : IsIso (TCompRestr k E a b) :=
@@ -147,7 +147,7 @@ restriction `TCompRestr` along `pr₁₃` is `R(q b)_*` of the base change of th
 then `R(pr₂₃)_* ⋙ R(q b)_* ≅ R(pr₂₃ ≫ q b)_*`, then `R(pr₂₃ ≫ q b)_*` of
 `pr₁₂⁻¹ (p a)⁻¹ ≅ (pr₁₂ ≫ p a)⁻¹`. -/
 lemma TComp_hom_app_TCompRestr {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
-    (M : DerivedCategory.Plus ((space E).Sheaf (ModuleCat.{0} k))) :
+    (M : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) (space E))) :
     (TComp k E ha hb).hom.app M ≫ (TCompRestr k E a b).app M =
       (pushforwardPlus k (q E b)).map
           ((baseChange k (pr₁₂_q E a b)).app ((pullbackPlus k (p E a)).obj M)) ≫

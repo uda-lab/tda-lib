@@ -405,12 +405,12 @@ local notation "H₀[" k "," ε "]" =>
 
 section SectionMaps
 
-variable {k : Type} [Ring k] [HasDerivedCategory (realLine.Sheaf (ModuleCat k))]
-  [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat k))]
+variable {k : Type} [Ring k] [HasDerivedCategory (TopologicalSheaf (ModuleCat k) realLine)]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (D a))]
 
 /-- The degree-zero section isomorphisms commute with restriction of order-connected opens. -/
 @[reassoc]
-theorem H0TSectionsIso_hom_map {ε : ℝ} (F : realLine.Sheaf (ModuleCat k))
+theorem H0TSectionsIso_hom_map {ε : ℝ} (F : TopologicalSheaf (ModuleCat k) realLine)
     {V U : Opens realLine} (h : V ≤ U) (hV : (V : Set ℝ).OrdConnected)
     (hU : (U : Set ℝ).OrdConnected) :
     ((H₀[k, ε]).obj F).presheaf.map (homOfLE h).op ≫ (H0TSectionsIso k ε F V hV).hom =
@@ -427,13 +427,13 @@ theorem H0TSectionsIso_hom_map {ε : ℝ} (F : realLine.Sheaf (ModuleCat k))
 
 end SectionMaps
 
-variable {k : Type} [Field k] [HasDerivedCategory (realLine.Sheaf (ModuleCat k))]
-  [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat k))]
+variable {k : Type} [Field k] [HasDerivedCategory (TopologicalSheaf (ModuleCat k) realLine)]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (D a))]
 
 variable {m : ℕ} {p : Fin m → ℝ} (hp : StrictMono p) (J : FiniteInterval (2 * m + 1))
   {ε : ℝ} (hε : 0 ≤ ε)
 
-local notation "ISh[" k "," hp "," J "]" => Functor.obj (extension k hp) (interval _ J)
+local notation "ISh[" k "," hp "," J "]" => Functor.obj (TopologicalSheaf.asTarget (extension k hp)) (interval _ J)
 
 include hε
 
@@ -442,7 +442,7 @@ is isomorphic to the interval sheaf of that interval. -/
 theorem nonempty_iso_H0T_interval {n : ℕ} {q : Fin n → ℝ} (hq : StrictMono q)
     (K : FiniteInterval (2 * n + 1)) (hK : intervalSet q K = outSet0 ε (intervalSet p J)) :
     Nonempty ((H₀[k, ε]).obj (ISh[k, hp, J]) ≅
-      (extension k hq).obj (interval (orient n) K)) := by
+      (TopologicalSheaf.asTarget (extension k hq)).obj (interval (orient n) K)) := by
   have good {U : Opens realLine} (hU : (U : Set ℝ).OrdConnected) :
       MeetsClosed (intervalSet q K) U ↔ MeetsClosed (intervalSet p J) (bandOpen ε U) :=
     hK.symm ▸ meetsClosed_outSet0_iff (ordConnected_intervalSet hp J)
@@ -450,8 +450,9 @@ theorem nonempty_iso_H0T_interval {n : ℕ} {q : Fin n → ℝ} (hq : StrictMono
   refine nonempty_iso_extension_interval_of_sections hq _ K ?_ ?_ ?_
   · intro U hU h
     obtain ⟨x, hx, hxI⟩ := ((good hU.2.1).1 h).2
-    have hg := isIso_germ_extension_interval k hp J (ordConnected_bandOpen ε hU.2.1)
-      ((good hU.2.1).1 h).1 hx hxI
+    haveI : IsIso ((ISh[k, hp, J]).presheaf.germ (bandOpen ε U) x hx) :=
+      isIso_germ_extension_interval k hp J (ordConnected_bandOpen ε hU.2.1)
+        ((good hU.2.1).1 h).1 hx hxI
     exact ⟨H0TSectionsIso k ε (ISh[k, hp, J]) U hU.2.1 ≪≫
       asIso ((ISh[k, hp, J]).presheaf.germ (bandOpen ε U) x hx) ≪≫
       (nonempty_stalk_extension_interval_iso k hp hxI).some⟩
@@ -462,8 +463,9 @@ theorem nonempty_iso_H0T_interval {n : ℕ} {q : Fin n → ℝ} (hq : StrictMono
     have hv' := (good hV.2.1).1 hv
     have hu' := (good hU.2.1).1 hu
     obtain ⟨x, hx, hxI⟩ := hv'.2
-    have := isIso_map_extension_interval k hp J (bandOpen_mono_right ε h)
-      (ordConnected_bandOpen ε hV.2.1) (ordConnected_bandOpen ε hU.2.1) hu'.1 hx hxI
+    haveI : IsIso ((ISh[k, hp, J]).presheaf.map (homOfLE (bandOpen_mono_right ε h)).op) :=
+      isIso_map_extension_interval k hp J (bandOpen_mono_right ε h)
+        (ordConnected_bandOpen ε hV.2.1) (ordConnected_bandOpen ε hU.2.1) hu'.1 hx hxI
     have hcomp : IsIso (((H₀[k, ε]).obj (ISh[k, hp, J])).presheaf.map (homOfLE h).op ≫
         (H0TSectionsIso k ε (ISh[k, hp, J]) V hV.2.1).hom) := by
       rw [H0TSectionsIso_hom_map (ISh[k, hp, J]) h hV.2.1 hU.2.1]
@@ -475,7 +477,7 @@ theorem exists_intervalSheaf_H0T (hne : (outSet0 ε (intervalSet p J)).Nonempty)
     ∃ K : FiniteInterval (2 * (bandBreakpoints p ε).card + 1),
       intervalSet (sortedBreakpoints (bandBreakpoints p ε)) K = outSet0 ε (intervalSet p J) ∧
         Nonempty (((H₀[k, ε]).obj (ISh[k, hp, J])) ≅
-          (extension k (strictMono_sortedBreakpoints _)).obj
+          (TopologicalSheaf.asTarget (extension k (strictMono_sortedBreakpoints _))).obj
             (interval (orient (bandBreakpoints p ε).card) K)) := by
   obtain ⟨K, hK⟩ := exists_intervalSet_outSet0 hp J hε hne
   exact ⟨K, hK, nonempty_iso_H0T_interval hp J hε (strictMono_sortedBreakpoints _) K hK⟩

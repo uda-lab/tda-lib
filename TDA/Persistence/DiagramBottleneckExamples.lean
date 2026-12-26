@@ -100,7 +100,7 @@ theorem bottleneck_repeated_pair_detected :
   have hf₂ : (Finset.univ : Finset (Fin 1)).val.map (fun _ => ((0 : ℝ), (2 : ℝ))) =
       finitePart (orderedQ 1 0 singleInput).points := by
     rw [finitePart_orderedQ]
-    simp [singleInput, List.ofFn_eq_map, ← Finset.val_univ_fin]
+    norm_num [singleInput, List.ofFn_eq_map, ← Finset.val_univ_fin, Multiset.filter_singleton]
   have he₁ : (Finset.univ : Finset (Fin 0)).val.map
       (Fin.elim0 : Fin 0 → ℝ) = essentialPart (orderedQ 2 0 duplicatedInput).points := by
     simp [essentialPart_orderedQ]

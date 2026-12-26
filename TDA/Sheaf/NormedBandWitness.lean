@@ -67,8 +67,8 @@ end spaces
 section functor
 
 variable (k : Type) [Ring k] (E : Type) [NormedAddCommGroup E]
-  [HasDerivedCategory ((space E).Sheaf (ModuleCat.{0} k))]
-  [∀ a : ℝ, HasDerivedCategory ((D E a).Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (space E))]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (D E a))]
 
 /-- The radius map `T_b ⟶ T_a` for `a ≤ b`: restriction along the closed inclusion of bands. -/
 def restr {a b : ℝ} (h : a ≤ b) : T k E b ⟶ T k E a :=
@@ -84,8 +84,9 @@ lemma restr_trans {a b c : ℝ} (hab : a ≤ b) (hbc : b ≤ c) :
   corrRestr_comp k (incl E hab) (incl E hbc) (p E c) (q E c)
 
 /-- `T_0 ≅ 𝟭`: on the zero band `p E 0 = q E 0` is a homeomorphism. -/
-def T0Iso : T k E 0 ≅ 𝟭 _ :=
-  corrUnitIso k (p_zero_eq_q_zero E)
+def T0Iso : T k E 0 ≅ 𝟭 _ := by
+  letI := isIso_derivedUnit k (q E 0)
+  exact corrUnitIso k (p_zero_eq_q_zero E)
 
 /-- The augmentation `T_a ⟶ 𝟭` for `0 ≤ a`: the radius map to `T_0` followed by `T0Iso`. -/
 def aug {a : ℝ} (h : 0 ≤ a) : T k E a ⟶ 𝟭 _ :=
@@ -100,11 +101,11 @@ lemma restr_comp_aug {a b : ℝ} (hab : a ≤ b) (ha : 0 ≤ a) :
     restr k E hab ≫ aug k E ha = aug k E (ha.trans hab) := by
   rw [aug, ← Category.assoc, restr_trans, aug]
 
-variable [∀ a b : ℝ, HasDerivedCategory ((Z E a b).Sheaf (ModuleCat.{0} k))]
+variable [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (Z E a b))]
 
 /-- **The transported counit of the central square.** `pr₂₃⁻¹` of `(p b)⁻¹ T_a M`, rewritten
 through the central square, followed by `pr₁₂⁻¹` of the counit of `q a`. -/
-def TCompCounit (a b : ℝ) (M : DerivedCategory.Plus ((space E).Sheaf (ModuleCat.{0} k))) :
+def TCompCounit (a b : ℝ) (M : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) (space E))) :
     (pullbackPlus k (pr₂₃ E a b ≫ p E b)).obj ((T k E a).obj M) ⟶
       (pullbackPlus k (pr₁₂ E a b ≫ p E a)).obj M :=
   (pullbackPlusCompIso k (pr₂₃ E a b) (p E b)).inv.app ((T k E a).obj M) ≫
@@ -115,7 +116,7 @@ def TCompCounit (a b : ℝ) (M : DerivedCategory.Plus ((space E).Sheaf (ModuleCa
 
 /-- `TCompCounit` is the component of `transportCounit` along `pr₁₂`. -/
 lemma transportCounit_pr₁₂_app (a b : ℝ)
-    (M : DerivedCategory.Plus ((space E).Sheaf (ModuleCat.{0} k))) :
+    (M : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) (space E))) :
     (transportCounit k (pr₁₂ E a b) (p E a) (q E a)).app M = TCompCounit k E a b M := by
   have e₁ : TCompCounit k E a b M =
       (pullbackPlusCongrIso k (pr₁₂_q E a b).symm).hom.app ((T k E a).obj M) ≫
@@ -129,12 +130,12 @@ lemma transportCounit_pr₁₂_app (a b : ℝ)
   exact (e₁.trans (Category.id_comp _)).symm
 
 variable [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc u v)))]
 
 /-- The two maps of a band witness compose to the augmentations at twice the radius. -/
 structure Witness {ε : ℝ} (hε : 0 ≤ ε)
-    (F G : DerivedCategory.Plus ((space E).Sheaf (ModuleCat.{0} k))) where
+    (F G : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) (space E))) where
   /-- The map from the thickening of `F` to `G`. -/
   hom : (T k E ε).obj F ⟶ G
   /-- The map from the thickening of `G` to `F`. -/
@@ -149,7 +150,7 @@ structure Witness {ε : ℝ} (hε : 0 ≤ ε)
 variable {k E} in
 /-- Exchange the two objects of a witness. -/
 def Witness.symm {ε : ℝ} {hε : 0 ≤ ε}
-    {F G : DerivedCategory.Plus ((space E).Sheaf (ModuleCat.{0} k))} (w : Witness k E hε F G) :
+    {F G : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) (space E))} (w : Witness k E hε F G) :
     Witness k E hε G F :=
   ⟨w.inv, w.hom, w.inv_hom, w.hom_inv⟩
 
@@ -158,7 +159,7 @@ by the restriction `TCompRestr` along `pr₁₃` is the restriction along `pr₂
 followed by `R(pr₂₃ ≫ q b)_*` of the transported counit `TCompCounit`. -/
 @[reassoc]
 lemma TComp_hom_app_TCompRestr_eq {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
-    (M : DerivedCategory.Plus ((space E).Sheaf (ModuleCat.{0} k))) :
+    (M : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) (space E))) :
     (TComp k E ha hb).hom.app M ≫ (TCompRestr k E a b).app M =
       (corrRestr k (pr₂₃ E a b) (p E b) (q E b)).app ((T k E a).obj M) ≫
         (pushforwardPlus k (pr₂₃ E a b ≫ q E b)).map (TCompCounit k E a b M) := by
@@ -175,7 +176,7 @@ lemma TComp_hom_app_TCompRestr_eq {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
 /-- **Pasting on the chains.** The adjoint of the composition isomorphism along the output map of
 `pr₁₃` is the composite of the transported counits along `pr₂₃` and `pr₁₂`. -/
 lemma TComp_transportCounit {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
-    (M : DerivedCategory.Plus ((space E).Sheaf (ModuleCat.{0} k))) :
+    (M : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) (space E))) :
     (pullbackPlus k (pr₁₃ E a b ≫ q E (a + b))).map ((TComp k E ha hb).hom.app M) ≫
         (transportCounit k (pr₁₃ E a b) (p E (a + b)) (q E (a + b))).app M =
       (transportCounit k (pr₂₃ E a b) (p E b) (q E b)).app ((T k E a).obj M) ≫
@@ -202,13 +203,13 @@ end functor
 section pullback
 
 variable (k : Type) [Ring k] {W : TopCat.{0}}
-  [HasDerivedCategory (W.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) W)]
   (E : Type) [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  [HasDerivedCategory ((space E).Sheaf (ModuleCat.{0} k))]
-  [∀ a : ℝ, HasDerivedCategory ((D E a).Sheaf (ModuleCat.{0} k))]
-  [∀ a b : ℝ, HasDerivedCategory ((Z E a b).Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (space E))]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (D E a))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (Z E a b))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc u v)))]
 
 -- Transport a commuting square along a functor and the endpoint identifications.
 private theorem pastePulledBackCounits {C D : Type*} [Category* C] [Category* D] (P : C ⥤ D)
@@ -223,7 +224,7 @@ private theorem pastePulledBackCounits {C D : Type*} [Category* C] [Category* D]
 /-- Pulling the chain counit identity back along `i` composes the transported counits of the two
 adjacent pairs. -/
 lemma transportCounit_TComp {a b : ℝ} (i : W ⟶ Z E a b) (ha : 0 ≤ a) (hb : 0 ≤ b)
-    (M : DerivedCategory.Plus ((space E).Sheaf (ModuleCat.{0} k))) :
+    (M : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) (space E))) :
     (pullbackPlus k ((i ≫ pr₁₃ E a b) ≫ q E (a + b))).map ((TComp k E ha hb).hom.app M) ≫
         (transportCounit k (i ≫ pr₁₃ E a b) (p E (a + b)) (q E (a + b))).app M =
       (transportCounit k (i ≫ pr₂₃ E a b) (p E b) (q E b)).app ((T k E a).obj M) ≫

@@ -17,8 +17,8 @@ open RationalPointProjection (Pt)
 open BandConvolution (constantCoefficients)
 
 variable (k : Type) [Field k] {n : ℕ} (X : PL n) (v : Pt) (a : ℝ)
-  [HasDerivedCategory.{1} ((TopCat.of (Realization (K X))).Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory.{1} (realLine.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Realization (K X))))]
+  [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) realLine)]
   [HasDerivedCategory.{1} (ModuleCat.{0} k)]
 
 /-- Derived direct image of the constant coefficients under the scaled PL height. -/

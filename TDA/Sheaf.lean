@@ -11,6 +11,7 @@ import TDA.Sheaf.AlternatingReflection
 import TDA.Sheaf.AlternatingSourceReflection
 import TDA.Sheaf.AlternatingDecomposition
 import TDA.Sheaf.RealLine
+import TDA.Sheaf.TopologicalSheaf
 import TDA.Sheaf.DerivedPlus
 import TDA.Sheaf.SheafTensor
 import TDA.Sheaf.ClosedExternalTensor

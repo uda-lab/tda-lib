@@ -60,10 +60,10 @@ private theorem section_comp (s : ∀ {A B : C}, Function.Surjective (S.map : (A
 end Composition
 
 variable (k : Type) [Field k]
-  [HasDerivedCategory (realLine.Sheaf (ModuleCat k))]
-  [∀ r : ℝ, HasDerivedCategory ((D r).Sheaf (ModuleCat k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat k) realLine)]
+  [∀ r : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (D r))]
 
-local notation "Sh" => realLine.Sheaf (ModuleCat k)
+local notation "Sh" => TopologicalSheaf (ModuleCat k) realLine
 local notation "Single" => Plus.singleFunctor Sh
 local notation "H[" d "]" => Plus.homologyFunctor Sh d
 
@@ -82,7 +82,7 @@ private def singleSectionsIso (d : ℤ) (U : Opens realLine) :
     Functor.isoWhiskerRight (singleFunctorCompHomologyFunctorIsoPlus Sh d) (sections k U) ≪≫
     Functor.leftUnitor _
 
-omit [∀ r : ℝ, HasDerivedCategory ((D r).Sheaf (ModuleCat k))] in
+omit [∀ r : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (D r))] in
 private theorem single_map_surjective (d : ℤ) {F G : Sh} :
     Function.Surjective ((Single d).map : (F ⟶ G) → _) := by
   intro f
@@ -169,7 +169,7 @@ private abbrev IntervalModel.sheaf (A : IntervalModel) : Sh :=
 
 local notation "ISh[" A "]" => IntervalModel.sheaf (k := k) A
 
-omit [HasDerivedCategory Sh] [∀ r : ℝ, HasDerivedCategory ((D r).Sheaf (ModuleCat k))] in
+omit [HasDerivedCategory Sh] [∀ r : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (D r))] in
 private theorem IntervalModel.finrank_sections (A : IntervalModel) {U : Opens realLine}
     (hU : (U : Set ℝ).OrdConnected) (hwin : U ≤ A.endpoints.openWindow)
     (hne : ((U : Set ℝ) ∩ A.endpoints.support).Nonempty) :
@@ -190,7 +190,7 @@ private def IntervalModel.generator (A : IntervalModel) {U : Opens realLine}
     (h : U ≤ A.endpoints.openWindow) : (sections k U).obj ISh[A] :=
   ISh[A].presheaf.map (homOfLE h).op (A.windowGenerator (k := k)).val
 
-omit [HasDerivedCategory Sh] [∀ r : ℝ, HasDerivedCategory ((D r).Sheaf (ModuleCat k))] in
+omit [HasDerivedCategory Sh] [∀ r : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (D r))] in
 private theorem IntervalModel.map_generator (A : IntervalModel) {V U : Opens realLine}
     (h : V ≤ U) (hU : U ≤ A.endpoints.openWindow) :
     ISh[A].presheaf.map (homOfLE h).op (A.generator (k := k) hU) =
@@ -198,7 +198,7 @@ private theorem IntervalModel.map_generator (A : IntervalModel) {V U : Opens rea
   have he := ISh[A].presheaf.map_comp (homOfLE hU).op (homOfLE h).op
   exact (ConcreteCategory.congr_hom he A.windowGenerator.val).symm
 
-omit [HasDerivedCategory Sh] [∀ r : ℝ, HasDerivedCategory ((D r).Sheaf (ModuleCat k))] in
+omit [HasDerivedCategory Sh] [∀ r : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (D r))] in
 private theorem IntervalModel.generator_ne_zero (A : IntervalModel) {U : Opens realLine}
     (hU : (U : Set ℝ).OrdConnected) (hwin : U ≤ A.endpoints.openWindow)
     {x : ℝ} (hx : x ∈ U) (hA : x ∈ A.endpoints.support) :
@@ -212,8 +212,8 @@ private theorem IntervalModel.generator_ne_zero (A : IntervalModel) {U : Opens r
   exact fun hz => A.windowGenerator.property
     ((asIso (ISh[A].presheaf.map (homOfLE hwin).op)).toLinearEquiv.map_eq_zero_iff.mp hz)
 
-variable [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat k))]
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of (Set.Icc u v)))]
 
 private def IntervalModel.convolution {r : ℝ} (hr : 0 ≤ r) (d : ℤ)
     (A : IntervalModel) (hA : A.endpoints.hasDegreeOneOutput = false) :
@@ -248,8 +248,10 @@ private theorem IntervalModel.allowed (A B : IntervalModel) {r : ℝ}
   have hz := C.endpoints.hom_eq_zero_of_not_homAllowed k C.hp B.hp B.endpoints
     C.support_eq B.support_eq h (a.inv ≫ H[d].map f ≫ b.hom)
   apply A.homologyMap_ne_zero B hr hA hf
-  exact (cancel_epi a.inv).mp ((cancel_mono b.hom).mp (by simpa only
-    [Category.assoc, zero_comp, comp_zero] using hz))
+  have hzero : a.inv ≫ H[d].map f ≫ b.hom = (0 : ISh[C] ⟶ ISh[B]) := hz
+  apply (cancel_epi a.inv).mp
+  apply (cancel_mono b.hom).mp
+  simpa only [Category.assoc, comp_zero, zero_comp] using hzero
 
 private theorem IntervalModel.sectionsMap_ne_zero (A B : IntervalModel) {r : ℝ}
     (hr : 0 ≤ r) (hA : A.endpoints.hasDegreeOneOutput = false) {d : ℤ}
@@ -269,6 +271,8 @@ private theorem IntervalModel.sectionsMap_ne_zero (A B : IntervalModel) {r : ℝ
     ((cancel_epi a.inv).mp ((cancel_mono b.hom).mp (by simpa only
       [u, Category.assoc, zero_comp, comp_zero] using h)))
   let stalk := TopCat.Presheaf.stalkFunctor (ModuleCat k) (X := realLine) x
+  letI : stalk.Additive :=
+    TopCat.instAdditivePresheafStalkFunctor (X := realLine) (C := ModuleCat k) x
   have hst : stalk.map u.hom ≠ 0 := by
     intro hz
     apply hu
@@ -344,9 +348,9 @@ private theorem IntervalEndpoints.input_meets (E : IntervalEndpoints) {r : ℝ} 
       by rw [Real.dist_eq, add_sub_cancel_left, abs_of_nonneg hr]⟩
   | univ => exact ⟨x, trivial, by simpa⟩
 
-omit [HasDerivedCategory Sh] [∀ r : ℝ, HasDerivedCategory ((D r).Sheaf (ModuleCat k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat k))] in
+omit [HasDerivedCategory Sh] [∀ r : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (D r))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of (Set.Icc u v)))] in
 private theorem eq_zero_of_apply_generator {V W : ModuleCat k} (hV : Module.finrank k V = 1)
     {v : V} (hv : v ≠ 0) (f : V ⟶ W) (h : f v = 0) : f = 0 := by
   apply ModuleCat.hom_ext
@@ -355,9 +359,9 @@ private theorem eq_zero_of_apply_generator {V W : ModuleCat k} (hV : Module.finr
   change f (c • v) = 0
   rw [map_smul, h, smul_zero]
 
-omit [HasDerivedCategory Sh] [∀ r : ℝ, HasDerivedCategory ((D r).Sheaf (ModuleCat k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat k))] in
+omit [HasDerivedCategory Sh] [∀ r : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (D r))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of (Set.Icc u v)))] in
 private theorem eval_eq_zero_iff {V V' W W' : ModuleCat k}
     (e : V' ≅ V) (i : W' ≅ W) (u : V' ⟶ W') (v : V)
     (h : Module.finrank k V = 1) (hv : v ≠ 0) :
@@ -462,7 +466,7 @@ private theorem convolved_stable (E : IntervalEndpoints) {r : ℝ} (hr : 0 ≤ r
     (hE : E.hasDegreeOneOutput = false) :
     (E.convolved r hr).hasDegreeOneOutput = false := by cases E <;> exact hE
 
-variable [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat k))]
+variable [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (Z a b))]
 
 private theorem IntervalModel.iteratedMap_ne_zero (A B : IntervalModel) {r : ℝ}
     (hr : 0 ≤ r) (hA : A.endpoints.hasDegreeOneOutput = false) {d : ℤ}
@@ -498,10 +502,10 @@ private theorem IntervalModel.iteratedMap_sections_eq_zero_iff (A B : IntervalMo
   · intro h
     exact (congrArg (sections k U).map h).trans ((sections k U).map_zero _ _)
 
-omit [HasDerivedCategory Sh] [∀ r : ℝ, HasDerivedCategory ((D r).Sheaf (ModuleCat k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
-  [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat k))] in
+omit [HasDerivedCategory Sh] [∀ r : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (D r))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat k) pt)]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (Z a b))]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of (Set.Icc u v)))] in
 private theorem eval_map_sum {D : Type*} [Category D] [Preadditive D]
     (Q : D ⥤ ModuleCat k) [Q.Additive] {J : Type} [Fintype J] {A B : D}
     {V W : ModuleCat k} (a : V ⟶ Q.obj A) (b : Q.obj B ⟶ W) (c : J → (A ⟶ B))
@@ -619,9 +623,9 @@ end Interval
 section Hall
 
 variable {k}
-  [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat k))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (Z a b))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of (Set.Icc u v)))]
 
 local notation "ISh[" A "]" => IntervalModel.sheaf (k := k) A
 
@@ -639,17 +643,17 @@ private def alignHom {r : ℝ} {d e d' e' : ℤ} {A B : Sh}
     (T k r).obj ((Single d').obj A) ⟶ (Single e').obj B :=
   (T k r).map (degreeIso hd A).inv ≫ f ≫ (degreeIso he B).hom
 
-omit [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat k))] in
+omit [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (Z a b))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of (Set.Icc u v)))] in
 private theorem alignHom_rfl {r : ℝ} {d e : ℤ} {A B : Sh}
     (f : (T k r).obj ((Single d).obj A) ⟶ (Single e).obj B) :
     alignHom rfl rfl f = f := by
   simp [alignHom, degreeIso]
 
-omit [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat k))] in
+omit [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (Z a b))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of (Set.Icc u v)))] in
 private theorem alignHom_comp {r : ℝ} {d e t : ℤ} {A B C : Sh} (h : e = d) (h' : t = d)
     (f : (T k r).obj ((Single d).obj A) ⟶ (Single e).obj B)
     (g : (T k r).obj ((Single e).obj B) ⟶ (Single t).obj C) :
@@ -658,7 +662,7 @@ private theorem alignHom_comp {r : ℝ} {d e t : ℤ} {A B C : Sh} (h : e = d) (
   subst e t
   simp [alignHom_rfl, degreeIso]
 
-omit [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat k))] in
+omit [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (Z a b))] in
 private theorem IntervalModel.coefficient_align {r : ℝ} (hr : 0 ≤ r) (B C : IntervalModel)
     (hs : B.endpoints.hasDegreeOneOutput = false)
     {d e t : ℤ} (h : e = d) (h' : t = d)
@@ -929,9 +933,9 @@ end Hall
 section Bounded
 
 variable {k}
-  [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat k))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (Z a b))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of (Set.Icc u v)))]
   {m n : ℕ} {p : Fin m → ℝ} {q : Fin n → ℝ}
 
 /-- For bounded objects with constructible cohomology, band distance is the

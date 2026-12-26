@@ -37,13 +37,13 @@ variable (k : Type) [Ring k]
 
 set_option quotPrecheck false in
 local notation "Mod" => ModuleCat.{0} k
-local notation "Sh" => realLine.Sheaf Mod
+local notation "Sh" => TopologicalSheaf Mod realLine
 local notation "Γ" => derivedSections k
 local notation "ρ" => derivedSectionsRestr k
 local notation "η" => Functor.rightDerivedFunctorPlusUnit
 
 private abbrev onWindow (U : Opens realLine) : Sh ⥤ Sh :=
-  U.isOpenEmbedding.sheafPullback Mod ⋙ TopCat.Sheaf.pushforward Mod U.inclusion'
+  U.isOpenEmbedding.sheafPullback Mod ⋙ TopologicalSheaf.pushforward Mod U.inclusion'
 
 private instance (U : Opens realLine) : (onWindow k U).Additive where map_add := rfl
 
@@ -63,7 +63,7 @@ private theorem isIso_complex {C : Type*} [Category C] [Abelian C]
   have : IsIso ((CochainComplex.Plus.ι _).map f) := HomologicalComplex.Hom.isIso_of_components _
   exact isIso_of_fully_faithful (CochainComplex.Plus.ι _) _
 
-variable [HasDerivedCategory (realLine.Sheaf (ModuleCat.{0} k))]
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine)]
   [HasDerivedCategory (ModuleCat.{0} k)]
 
 private theorem extendWindow (U : Opens realLine) (L : Plus Sh) :
@@ -76,8 +76,10 @@ private theorem extendWindow (U : Opens realLine) (L : Plus Sh) :
   let K := (InjectiveObject.ι Sh).mapCochainComplexPlus.obj B
   let K' := (onWindow k U).mapCochainComplexPlus.obj K
   let m := (toWindow k U).mapCochainComplexPlus.app K
-  have (i : ℤ) : Injective (K.obj.X i) := (B.obj.X i).property
-  have (i : ℤ) : TopCat.Sheaf.IsFlasque (K.obj.X i) := isFlasque_of_injective k _
+  have hInjective (i : ℤ) : Injective (K.obj.X i) := (B.obj.X i).property
+  have (i : ℤ) : TopCat.Sheaf.IsFlasque (K.obj.X i) :=
+    @isFlasque_of_injective k _ _ (K.obj.X i).toMathlib
+      (TopologicalSheaf.injectiveToMathlib (K.obj.X i) (h := hInjective i))
   have (i : ℤ) : TopCat.Sheaf.IsFlasque (K'.obj.X i) := by
     constructor
     intro V W j
@@ -111,7 +113,7 @@ private theorem extendWindow (U : Opens realLine) (L : Plus Sh) :
       exact inferInstanceAs (IsIso ((K.obj.X i).presheaf.map (homOfLE h).op))
     exact IsIso.of_isIso_fac_left (derivedSectionsRestr_fac_app k (le_top : U ≤ ⊤) K')
 
-variable [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat.{0} k))]
+variable [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (D a))]
   {r s : ℝ} (hr : 0 ≤ r) (hs : 0 ≤ s)
 
 private def successive (I : Opens realLine) (hI : (I : Set ℝ).OrdConnected) :
@@ -151,9 +153,9 @@ private theorem compose_restrictions {C : Type*} [Category C] {X Y Z A B C' D : 
     (u ≫ v ≫ e) ≫ t = m ≫ a := by
   simp only [Category.assoc, he, reassoc_of% hr, reassoc_of% hn, hs]
 
-variable [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
-  [∀ a b : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc a b)).Sheaf (ModuleCat.{0} k))]
+variable [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (Z a b))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc a b)))]
 
 private def combined (I : Opens realLine) (hI : (I : Set ℝ).OrdConnected) :
     (T k r ⋙ T k s) ⋙ Γ I ≅ Γ (bandOpen (r + s) I) :=

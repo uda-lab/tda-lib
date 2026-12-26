@@ -107,16 +107,16 @@ private theorem cancel_target_cast {D : Type*} [Category* D] {L R X Y : D} (a : 
 
 variable (k : Type) [Ring k]
 variable {A B C D X Y : TopCat.{0}}
-  [HasDerivedCategory (A.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (B.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (C.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (D.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) A)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) B)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) C)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) D)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y)]
 
 -- Paste the two reflexive squares; the outer square carries the associativity equation.
 private theorem pullbackSquare_assoc (i : A ⟶ B) (j : B ⟶ C) (p : C ⟶ D)
-    (M : DerivedCategory.Plus (D.Sheaf (ModuleCat.{0} k))) :
+    (M : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) D)) :
     (pullbackPlusSquare k (Category.assoc i j p)).app M =
       (pullbackPlus k i).map ((pullbackPlusCompIso k j p).inv.app M) ≫
         (pullbackPlusSquare k (rfl : i ≫ j = i ≫ j)).app ((pullbackPlus k p).obj M) ≫
@@ -144,7 +144,7 @@ private theorem pullbackSquare_at_eq {i : A ⟶ B} {p : B ⟶ D} {j : A ⟶ C} {
 
 -- Both paths start at the triple inverse image. The cast identifies their composite indices.
 private theorem pullbackComp_assoc_cast (i : A ⟶ B) (j : B ⟶ C) (p : C ⟶ D)
-    (M : DerivedCategory.Plus (D.Sheaf (ModuleCat.{0} k))) :
+    (M : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) D)) :
     (pullbackPlus k i).map ((pullbackPlusCompIso k j p).hom.app M) ≫
       (pullbackPlusCompIso k i (j ≫ p)).hom.app M ≫
       (eqToHom (congrArg (pullbackPlus k) (Category.assoc i j p).symm)).app M =
@@ -159,8 +159,8 @@ private theorem pullbackComp_assoc_cast (i : A ⟶ B) (j : B ⟶ C) (p : C ⟶ D
 
 private theorem pullbackTransport_cast (i : A ⟶ B) (j : B ⟶ C) (w : A ⟶ C) (hw : w = i ≫ j)
     (q : C ⟶ Y) (p : C ⟶ X)
-    (N : DerivedCategory.Plus (Y.Sheaf (ModuleCat.{0} k)))
-    (M : DerivedCategory.Plus (X.Sheaf (ModuleCat.{0} k)))
+    (N : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) Y))
+    (M : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) X))
     (φ : (pullbackPlus k q).obj N ⟶ (pullbackPlus k p).obj M) :
     ((pullbackPlusCompIso k w q).inv.app N ≫ (pullbackPlus k w).map φ ≫
         (pullbackPlusCompIso k w p).hom.app M) ≫
@@ -190,14 +190,14 @@ private theorem pullbackTransport_cast (i : A ⟶ B) (j : B ⟶ C) (w : A ⟶ C)
     ((pullbackPlus k (i ≫ j)).map φ) x y ((pullbackPlusCompIso k i j).hom.naturality φ)
 
 private theorem transpose_corrRestr (j : B ⟶ C) (p : C ⟶ X) (q : C ⟶ Y)
-    (M : DerivedCategory.Plus (X.Sheaf (ModuleCat.{0} k))) :
+    (M : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) X)) :
     (pullbackPlus k (j ≫ q)).map ((corrRestr k j p q).app M) ≫
       (derivedCounit k (j ≫ q)).app ((pullbackPlus k (j ≫ p)).obj M) =
       (transportCounit k j p q).app M :=
   (corrRestr_counit k j p q M).trans (transportCounit_app k j p q M).symm
 
 private theorem counit_after_restrictions (i : A ⟶ B) (j : B ⟶ C) (p : C ⟶ X) (q : C ⟶ Y)
-    (M : DerivedCategory.Plus (X.Sheaf (ModuleCat.{0} k))) :
+    (M : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) X)) :
     let F := (pullbackPlus k p ⋙ pushforwardPlus k q).obj M
     (pullbackPlus k (i ≫ j ≫ q)).map ((corrRestr k j p q).app M) ≫
         (transportCounit k i (j ≫ p) (j ≫ q)).app M =
@@ -349,7 +349,7 @@ private theorem mateSquareOfCounitComponents
 variable (k : Type) [Ring k]
 
 set_option quotPrecheck false in
-local notation "D⁺[" X "]" => DerivedCategory.Plus (TopCat.Sheaf (ModuleCat.{0} k) X)
+local notation "D⁺[" X "]" => DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) X)
 
 set_option quotPrecheck false in
 local notation "C[" p ", " q "]" => pullbackPlus k p ⋙ pushforwardPlus k q
@@ -357,19 +357,19 @@ local notation "C[" p ", " q "]" => pullbackPlus k p ⋙ pushforwardPlus k q
 section CompositionTransport
 
 variable {A A' B B' H H' X Y Z : TopCat.{0}}
-  [HasDerivedCategory (A.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (A'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (B.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (B'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (H.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (H'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Z.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) A)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) A')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) B)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) B')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) H)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) H')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Z)]
 
-omit [HasDerivedCategory (A'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (B'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (H'.Sheaf (ModuleCat.{0} k))] in
+omit [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) A')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) B')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) H')] in
 /-- The chain map at an object, written as restriction along the second projection
 followed by direct image of the transported first counit. -/
 def chainMapByCounit (p : A ⟶ X) (q : A ⟶ Y) (r : B ⟶ Y) (s : B ⟶ Z)
@@ -379,10 +379,10 @@ def chainMapByCounit (p : A ⟶ X) (q : A ⟶ Y) (r : B ⟶ Y) (s : B ⟶ Z)
     (pushforwardPlus k (β ≫ s)).map (chainCounit k p q α (β ≫ r) w M)
 
 
-omit [HasDerivedCategory (A'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (B'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (H'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Z.Sheaf (ModuleCat.{0} k))] in
+omit [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) A')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) B')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) H')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Z)] in
 private theorem chainCounitNat_along_second
     (p : A ⟶ X) (q : A ⟶ Y) (r : B ⟶ Y)
     (α : H ⟶ A) (β : H ⟶ B) (w : α ≫ q = β ≫ r) :
@@ -411,10 +411,10 @@ private theorem chainCounitNat_along_second
     (chainCounitNat k p q α (β ≫ r) w) (Functor.whiskerLeft F (pullbackPlusSquare k w))
     hB hθ rfl
 
-omit [HasDerivedCategory (A'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (B'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (H'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Z.Sheaf (ModuleCat.{0} k))] in
+omit [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) A')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) B')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) H')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Z)] in
 private theorem chainCounit_along_second
     (p : A ⟶ X) (q : A ⟶ Y) (r : B ⟶ Y)
     (α : H ⟶ A) (β : H ⟶ B) (w : α ≫ q = β ≫ r) (M : D⁺[X]) :
@@ -425,9 +425,9 @@ private theorem chainCounit_along_second
   have h := NatTrans.congr_app (chainCounitNat_along_second k p q r α β w) M
   simpa only [NatTrans.comp_app, Functor.whiskerLeft_app, whiskerCounit_app] using h
 
-omit [HasDerivedCategory (A'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (B'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (H'.Sheaf (ModuleCat.{0} k))] in
+omit [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) A')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) B')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) H')] in
 /-- The central mate is restriction along the second projection followed by
 direct image of the transported first counit. -/
 theorem corrCompToChain_app
@@ -448,23 +448,23 @@ theorem corrCompToChain_app
     (baseChange_app k w ((pullbackPlus k p).obj M))
     (corrRestr_app k β r s ((C[p, q]).obj M)) (chainCounit_along_second k p q r α β w M)
 
-omit [HasDerivedCategory (A'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (B.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (B'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (H.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (H'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Z.Sheaf (ModuleCat.{0} k))] in
+omit [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) A')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) B)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) B')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) H)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) H')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Z)] in
 /-- Transport of an ordinary derived correspondence along equalities of both legs. -/
 abbrev corrCast {p p' : A ⟶ X} {q q' : A ⟶ Y} (hp : p = p') (hq : q = q') :
     C[p, q] ⟶ C[p', q'] :=
   (congrIsoOfEq₂ (fun l t => C[l, t]) hp hq).hom
 
-omit [HasDerivedCategory (A'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (B.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (B'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (H.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (H'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Z.Sheaf (ModuleCat.{0} k))] in
+omit [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) A')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) B)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) B')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) H)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) H')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Z)] in
 /-- Consecutive identifications of the legs compose. -/
 theorem corrCast_trans {p p' p'' : A ⟶ X} {q q' q'' : A ⟶ Y}
     (hp : p = p') (hq : q = q') (hp' : p' = p'') (hq' : q' = q'') :
@@ -473,12 +473,12 @@ theorem corrCast_trans {p p' p'' : A ⟶ X} {q q' q'' : A ⟶ Y}
     (eqToHom_trans (congrArg₂ (fun l t => C[l, t]) hp hq)
       (congrArg₂ (fun l t => C[l, t]) hp' hq'))
 
-omit [HasDerivedCategory (A'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (B.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (B'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (H.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (H'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Z.Sheaf (ModuleCat.{0} k))] in
+omit [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) A')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) B)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) B')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) H)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) H')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Z)] in
 /-- Evaluating a leg identification identifies the two correspondence objects. -/
 theorem corrCast_app {p p' : A ⟶ X} {q q' : A ⟶ Y}
     (hp : p = p') (hq : q = q') (M : D⁺[X]) :
@@ -487,22 +487,22 @@ theorem corrCast_app {p p' : A ⟶ X} {q q' : A ⟶ Y}
   subst p' q'
   rfl
 
-omit [HasDerivedCategory (B.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (B'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (H.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (H'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Z.Sheaf (ModuleCat.{0} k))] in
+omit [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) B)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) B')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) H)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) H')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Z)] in
 /-- Restriction of a correspondence to a new source with specified equalities of the legs. -/
 abbrev corrRestrAlong (j : A' ⟶ A) (p : A ⟶ X) (q : A ⟶ Y)
     {p' : A' ⟶ X} {q' : A' ⟶ Y} (hp : j ≫ p = p') (hq : j ≫ q = q') :
     C[p, q] ⟶ C[p', q'] :=
   corrRestr k j p q ≫ corrCast k hp hq
 
-omit [HasDerivedCategory (B.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (B'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (H.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (H'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Z.Sheaf (ModuleCat.{0} k))] in
+omit [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) B)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) B')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) H)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) H')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Z)] in
 /-- Identifying legs commutes with restriction along a fixed map. -/
 theorem corrCast_corrRestr (j : A' ⟶ A) {p p' : A ⟶ X} {q q' : A ⟶ Y}
     (hp : p = p') (hq : q = q') :
@@ -512,10 +512,10 @@ theorem corrCast_corrRestr (j : A' ⟶ A) {p p' : A ⟶ X} {q q' : A ⟶ Y}
   subst q'
   simp only [corrCast, corrRestrAlong, congrIsoOfEq₂_hom, eqToHom_refl, Category.id_comp, Category.comp_id]
 
-omit [HasDerivedCategory (A'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (B'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (H.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (H'.Sheaf (ModuleCat.{0} k))] in
+omit [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) A')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) B')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) H)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) H')] in
 /-- Transport of a composite correspondence along equalities of its four legs. -/
 def correspondenceCompCast
     {p p' : A ⟶ X} {q q' : A ⟶ Y} {r r' : B ⟶ Y} {s s' : B ⟶ Z}
@@ -523,10 +523,10 @@ def correspondenceCompCast
     C[p, q] ⋙ C[r, s] ⟶ C[p', q'] ⋙ C[r', s'] :=
   corrCast k hp hq ◫ corrCast k hr hs
 
-omit [HasDerivedCategory (A'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (B'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (H.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (H'.Sheaf (ModuleCat.{0} k))] in
+omit [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) A')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) B')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) H)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) H')] in
 /-- The horizontal composition of the two leg transports is the composite transport. -/
 theorem corrCast_hcomp
     {p p' : A ⟶ X} {q q' : A ⟶ Y} {r r' : B ⟶ Y} {s s' : B ⟶ Z}
@@ -551,9 +551,9 @@ abbrev chainEndpointCast (p : A ⟶ X) (s : B ⟶ Z)
     C[(α' ≫ j ≫ p), (β' ≫ j' ≫ s)] ⟶ C[(d ≫ α ≫ p), (d ≫ β ≫ s)] :=
   corrCast k (assocWhisker ha p) (assocWhisker hb s)
 
-omit [HasDerivedCategory (A'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (B'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (H'.Sheaf (ModuleCat.{0} k))] in
+omit [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) A')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) B')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) H')] in
 private theorem corrCompToChain_counitComponent
     (p : A ⟶ X) (q : A ⟶ Y) (r : B ⟶ Y) (s : B ⟶ Z)
     (α : H ⟶ A) (β : H ⟶ B) (w : α ≫ q = β ≫ r) (M : D⁺[X]) :
@@ -562,10 +562,10 @@ private theorem corrCompToChain_counitComponent
         (pushforwardPlus k (β ≫ s)).map ((chainCounitNat k p q α (β ≫ r) w).app M) :=
   corrCompToChain_app k p q r s α β w M
 
-omit [HasDerivedCategory (A'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (B.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (B'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Z.Sheaf (ModuleCat.{0} k))] in
+omit [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) A')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) B)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) B')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Z)] in
 private theorem transportCounit_composition_cast
     (p : A ⟶ X) (q : A ⟶ Y) (α : H ⟶ A) (d : H' ⟶ H) (M : D⁺[X]) :
     let F := (C[p, q]).obj M
@@ -580,10 +580,10 @@ private theorem transportCounit_composition_cast
   exact pullbackTransport_cast k d α (d ≫ α) rfl q p _ M
     ((derivedCounit k q).app ((pullbackPlus k p).obj M))
 
-omit [HasDerivedCategory (B.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (B'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (H.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Z.Sheaf (ModuleCat.{0} k))] in
+omit [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) B)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) B')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) H)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Z)] in
 private theorem transportCounit_restriction_cast
     (p : A ⟶ X) (q : A ⟶ Y) (α' : H' ⟶ A') (j : A' ⟶ A) (M : D⁺[X]) :
     let F := (C[p, q]).obj M
@@ -599,10 +599,10 @@ private theorem transportCounit_restriction_cast
   exact reverse_cast_square L R _ _ ((transportCounit_composition_cast k p q j α' M).trans
     (congrArg (L.hom ≫ ·) (counit_after_restrictions k α' j p q M)).symm)
 
-omit [HasDerivedCategory (A.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (A'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (H.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))] in
+omit [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) A)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) A')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) H)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)] in
 private theorem transpose_corrRestrAlong (i : H' ⟶ B) (p : B ⟶ Y) (q : B ⟶ Z)
     {u : H' ⟶ Y} {v : H' ⟶ Z} (hp : i ≫ p = u) (hq : i ≫ q = v)
     (M : D⁺[Y]) :
@@ -617,10 +617,10 @@ private theorem transpose_corrRestrAlong (i : H' ⟶ B) (p : B ⟶ Y) (q : B ⟶
     Adjunction.homEquiv_counit, derivedAdjunction_counit, transportCounit_app]
   exact corrRestr_counit k i p q M
 
-omit [HasDerivedCategory (A.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (A'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (H.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))] in
+omit [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) A)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) A')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) H)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)] in
 private theorem corrRestr_comp_cast (r : B ⟶ Y) (s : B ⟶ Z) (j : B' ⟶ B)
     (i : H' ⟶ B') :
     corrRestr k (i ≫ j) r s ≫
@@ -642,10 +642,10 @@ private theorem corrRestr_comp_cast (r : B ⟶ Y) (s : B ⟶ Z) (j : B' ⟶ B)
     (eqToIso (congrArg (fun t => (pullbackPlus k t).obj M) (Category.assoc i j r).symm))
   exact transportCounit_restriction_cast k r s i j M
 
-omit [HasDerivedCategory (A.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (A'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (H.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))] in
+omit [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) A)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) A')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) H)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)] in
 private theorem corrRestr_comp_map_assoc (r : B ⟶ Y) (s : B ⟶ Z) (j : B' ⟶ B)
     (i : H' ⟶ B') {F F' : D⁺[Y]} (φ : F ⟶ F') :
     (corrRestr k j r s).app F ≫ (C[(j ≫ r), (j ≫ s)]).map φ ≫
@@ -657,9 +657,9 @@ private theorem corrRestr_comp_map_assoc (r : B ⟶ Y) (s : B ⟶ Z) (j : B' ⟶
   rw [corrRestr_comp_cast k r s j i, NatTrans.comp_app, Category.assoc]
   exact congrArg ((corrRestr k j r s).app F ≫ ·) n
 
-omit [HasDerivedCategory (A.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (A'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (B'.Sheaf (ModuleCat.{0} k))] in
+omit [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) A)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) A')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) B')] in
 private theorem corrRestr_pullback_counit_assoc (r : B ⟶ Y) (s : B ⟶ Z) (β : H ⟶ B)
     (d : H' ⟶ H) (t : H ⟶ X) (F : D⁺[Y]) (M : D⁺[X])
     (ψ : (pullbackPlus k (β ≫ r)).obj F ⟶ (pullbackPlus k t).obj M) :
@@ -679,11 +679,11 @@ private theorem corrRestr_pullback_counit_assoc (r : B ⟶ Y) (s : B ⟶ Z) (β 
   rw [corrRestr_comp_cast k r s β d, NatTrans.comp_app, Category.assoc]
   exact congrArg ((corrRestr k β r s).app F ≫ ·) n.symm
 
-omit [HasDerivedCategory (A.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (A'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (H.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (B'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))] in
+omit [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) A)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) A')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) H)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) B')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)] in
 private theorem corrRestr_reindex_cast
     {z z' : H' ⟶ B} (h : z = z') (r : B ⟶ Y) (s : B ⟶ Z)
     {u u' : H' ⟶ Y} {v v' : H' ⟶ Z}
@@ -696,18 +696,18 @@ private theorem corrRestr_reindex_cast
   exact (Category.assoc _ _ _).trans
     (congrArg (corrRestr k z r s ≫ ·) (corrCast_trans k a b hu hv))
 
-omit [HasDerivedCategory (A'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (B.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (B'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (H'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Z.Sheaf (ModuleCat.{0} k))] in
+omit [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) A')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) B)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) B')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) H')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Z)] in
 private theorem chainCounitNat_self (p : A ⟶ X) (q : A ⟶ Y) (α : H ⟶ A) (M : D⁺[X]) :
     (chainCounitNat k p q α (α ≫ q) rfl).app M = (transportCounit k α p q).app M :=
   (chainCounit_app k p q α (α ≫ q) rfl M).trans (Category.id_comp _)
 
-omit [HasDerivedCategory (B.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (B'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Z.Sheaf (ModuleCat.{0} k))] in
+omit [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) B)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) B')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Z)] in
 private theorem chainCounit_restriction_assoc
     (p : A ⟶ X) (q : A ⟶ Y)
     (α : H ⟶ A) (α' : H' ⟶ A') (j : A' ⟶ A) (d : H' ⟶ H)
@@ -837,9 +837,9 @@ theorem corrCompToChain_corrRestr
     (corrCompToChain_counitComponent k (j ≫ p) (j ≫ q) (j' ≫ r) (j' ≫ s) α' β' w')
     (counitComponentRestriction k p q r s α β α' β' j j' d ha hb w w')
 
-omit [HasDerivedCategory (A'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (B'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (H'.Sheaf (ModuleCat.{0} k))] in
+omit [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) A')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) B')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) H')] in
 /-- Equal legs of the factors induce equal natural base-change maps after transport. -/
 theorem corrCompToChain_congr
     {p p' : A ⟶ X} {q q' : A ⟶ Y} {r r' : B ⟶ Y} {s s' : B ⟶ Z}

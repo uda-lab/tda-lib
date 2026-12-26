@@ -19,13 +19,13 @@ variable (k : Type) [Ring k] {X Y : TopCat.{0}}
 
 set_option quotPrecheck false in
 local notation "St[" x "]" =>
-  TopCat.Sheaf.forget (ModuleCat.{0} k) _ ⋙ TopCat.Presheaf.stalkFunctor (ModuleCat.{0} k) x
+  TopologicalSheaf.forget (ModuleCat.{0} k) _ ⋙ TopCat.Presheaf.stalkFunctor (ModuleCat.{0} k) x
 
 /-- For an embedding, the direct-image stalk at an image point is the original stalk,
 naturally in the sheaf. -/
 def stalkPushforwardNatIso {f : X ⟶ Y} (hf : IsEmbedding f) (x : X) :
-    TopCat.Sheaf.pushforward (ModuleCat.{0} k) f ⋙ St[f x] ≅ St[x] := by
-  let τ : TopCat.Sheaf.pushforward (ModuleCat.{0} k) f ⋙ St[f x] ⟶ St[x] :=
+    TopologicalSheaf.pushforward (ModuleCat.{0} k) f ⋙ St[f x] ≅ St[x] := by
+  let τ : TopologicalSheaf.pushforward (ModuleCat.{0} k) f ⋙ St[f x] ⟶ St[x] :=
     { app := fun F => F.presheaf.stalkPushforward (ModuleCat.{0} k) f x
       naturality := by
         intro F G u
@@ -47,9 +47,9 @@ def stalkPushforwardNatIso {f : X ⟶ Y} (hf : IsEmbedding f) (x : X) :
 
 /-- Off the closed image of a map, the direct-image stalk is zero. -/
 theorem isZero_stalk_pushforward_of_notMem_range {f : X ⟶ Y} (hf : IsClosed (Set.range f))
-    {y : Y} (hy : y ∉ Set.range f) (F : X.Sheaf (ModuleCat.{0} k)) :
-    IsZero ((St[y]).obj ((TopCat.Sheaf.pushforward (ModuleCat.{0} k) f).obj F)) := by
-  let P := ((TopCat.Sheaf.pushforward (ModuleCat.{0} k) f).obj F).presheaf
+    {y : Y} (hy : y ∉ Set.range f) (F : TopologicalSheaf (ModuleCat.{0} k) X) :
+    IsZero ((St[y]).obj ((TopologicalSheaf.pushforward (ModuleCat.{0} k) f).obj F)) := by
+  let P := ((TopologicalSheaf.pushforward (ModuleCat.{0} k) f).obj F).presheaf
   change IsZero (P.stalk y)
   have hs : ∀ a : P.stalk y, a = 0 := by
     intro a
@@ -69,12 +69,14 @@ theorem isZero_stalk_pushforward_of_notMem_range {f : X ⟶ Y} (hf : IsClosed (S
 /-- Direct image along a closed embedding preserves finite colimits as well as finite limits. -/
 theorem preservesFiniteColimits_pushforward_of_isClosedEmbedding {f : X ⟶ Y}
     (hf : IsClosedEmbedding f) :
-    PreservesFiniteColimits (TopCat.Sheaf.pushforward (ModuleCat.{0} k) f) := by
-  let F := TopCat.Sheaf.pushforward (ModuleCat.{0} k) f
-  have he : ∀ S : ShortComplex (X.Sheaf (ModuleCat.{0} k)), S.Exact → (S.map F).Exact := by
+    PreservesFiniteColimits (TopologicalSheaf.pushforward (ModuleCat.{0} k) f) := by
+  let F := TopologicalSheaf.pushforward (ModuleCat.{0} k) f
+  have he : ∀ S : ShortComplex (TopologicalSheaf (ModuleCat.{0} k) X), S.Exact → (S.map F).Exact := by
     intro S hS
-    rw [TopCat.Sheaf.exact_iff_stalkFunctor_map_exact]
+    let T := S.map F
+    refine (TopCat.Sheaf.exact_iff_stalkFunctor_map_exact T).2 ?_
     intro y
+    change (T.map (TopologicalSheaf.forget (ModuleCat.{0} k) Y ⋙ stalkFunctor (ModuleCat.{0} k) y)).Exact
     by_cases hy : y ∈ Set.range f
     · obtain ⟨x, rfl⟩ := hy
       exact ShortComplex.exact_of_iso (S.mapNatIso (stalkPushforwardNatIso k hf.isEmbedding x)).symm

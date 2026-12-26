@@ -17,16 +17,16 @@ open CategoryTheory DerivedCategory Opposite TopologicalSpace
 namespace TDA.Sheaf.BandConvolution
 
 variable (k : Type) [Field k]
-  [HasDerivedCategory (realLine.Sheaf (ModuleCat k))]
-  [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat k) realLine)]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (D a))]
 
-local notation "Sh" => realLine.Sheaf (ModuleCat k)
+local notation "Sh" => TopologicalSheaf (ModuleCat k) realLine
 local notation "D⁺" => Plus Sh
 local notation "Single" => Plus.singleFunctor Sh
 local notation "H[" d "]" => Plus.homologyFunctor Sh d
 local notation "Coh[" r "," d "]" => Single d ⋙ T k r ⋙ H[d]
 local notation "Sect[" U "]" =>
-  TopCat.Sheaf.forget (ModuleCat k) realLine ⋙
+  TopologicalSheaf.forget (ModuleCat k) realLine ⋙
     Functor.obj (evaluation (Opens realLine)ᵒᵖ (ModuleCat k)) (op U)
 
 private def bandCohomologyShiftIso (r : ℝ) (d : ℤ) : Coh[r,d] ≅ Coh[r,0] := by

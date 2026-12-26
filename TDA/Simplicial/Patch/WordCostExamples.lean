@@ -130,7 +130,7 @@ private def mixedColumnVector : Fin 2 → ZMod 2 :=
 private def mixedMatrix : Matrix (Fin 2) (Fin 3) (ZMod 2) := mat mixedPorts
 
 private theorem mixedPorts_rank : (mat mixedPorts).rank = 1 := by
-  rw [Matrix.rank_eq_finrank_span_cols]
+  rw [← Matrix.finrank_span_range_col]
   have hcol0 : mixedMatrix.col 0 = 0 := by
     ext i
     fin_cases i <;> norm_num [mixedMatrix, mat, mixedPorts]

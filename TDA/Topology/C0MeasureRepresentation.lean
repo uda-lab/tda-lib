@@ -234,13 +234,16 @@ open scoped CompactlySupported ZeroAtInfty
 
 variable {X : Type*} [TopologicalSpace X]
 
+/-- The inclusion of compactly supported functions into C₀. -/
+private abbrev toC0 (f : C_c(X, ℝ)) : C₀(X, ℝ) := ZeroAtInftyContinuousMap.ofClass f
+
 private def ccInclusion : C_c(X, ℝ) →ₗ[ℝ] C₀(X, ℝ) where
-  toFun f := f
+  toFun f := toC0 f
   map_add' f g := by ext x; rfl
   map_smul' c f := by ext x; rfl
 
 private theorem cc_norm_le {f : C_c(X, ℝ)} {C : ℝ} (hC : 0 ≤ C)
-    (hf : ∀ x, ‖f x‖ ≤ C) : ‖(f : C₀(X, ℝ))‖ ≤ C :=
+    (hf : ∀ x, ‖f x‖ ≤ C) : ‖(toC0 f)‖ ≤ C :=
   (BoundedContinuousFunction.norm_le hC).2 hf
 
 private def restrictFunctional (L : C₀(X, ℝ) →L[ℝ] ℝ) : C_c(X, ℝ) →ₗ[ℝ] ℝ :=
@@ -248,15 +251,15 @@ private def restrictFunctional (L : C₀(X, ℝ) →L[ℝ] ℝ) : C_c(X, ℝ) �
 
 private theorem restrictFunctional_orderBounded (L : C₀(X, ℝ) →L[ℝ] ℝ)
     (f : C_c(X, ℝ)) : BddAbove (restrictFunctional L '' Icc 0 f) := by
-  refine ⟨‖L‖ * ‖(f : C₀(X, ℝ))‖, ?_⟩
+  refine ⟨‖L‖ * ‖(toC0 f)‖, ?_⟩
   rintro _ ⟨g, ⟨hg, hgf⟩, rfl⟩
-  have hgn : ‖(g : C₀(X, ℝ))‖ ≤ ‖(f : C₀(X, ℝ))‖ := by
+  have hgn : ‖(toC0 g)‖ ≤ ‖(toC0 f)‖ := by
     apply cc_norm_le (norm_nonneg _)
     intro x
     rw [Real.norm_eq_abs, abs_of_nonneg (hg x)]
-    exact (hgf x).trans ((f : C₀(X, ℝ)).toBCF.apply_le_norm x)
-  exact (le_abs_self (L (g : C₀(X, ℝ)))).trans <|
-    (L.le_opNorm (g : C₀(X, ℝ))).trans <|
+    exact (hgf x).trans ((toC0 f).toBCF.apply_le_norm x)
+  exact (le_abs_self (L (toC0 g))).trans <|
+    (L.le_opNorm (toC0 g)).trans <|
       mul_le_mul_of_nonneg_left hgn (norm_nonneg _)
 
 variable [T2Space X] [LocallyCompactSpace X] [MeasurableSpace X] [BorelSpace X]
@@ -285,13 +288,13 @@ private theorem finite_posPart_measure (L : C₀(X, ℝ) →L[ℝ] ℝ) :
   apply Internal.posPart_apply_le (restrictFunctional_orderBounded L)
     (fun x => (hf x).1)
   intro g hg hgf
-  have hgn : ‖(g : C₀(X, ℝ))‖ ≤ 1 := by
+  have hgn : ‖(toC0 g)‖ ≤ 1 := by
     apply cc_norm_le zero_le_one
     intro x
     rw [Real.norm_eq_abs, abs_of_nonneg (hg x)]
     exact (hgf x).trans (hf x).2
-  exact (le_abs_self (L (g : C₀(X, ℝ)))).trans <|
-    (L.le_opNorm (g : C₀(X, ℝ))).trans <| by nlinarith [norm_nonneg L]
+  exact (le_abs_self (L (toC0 g))).trans <|
+    (L.le_opNorm (toC0 g)).trans <| by nlinarith [norm_nonneg L]
 
 private theorem finite_negPart_measure (L : C₀(X, ℝ) →L[ℝ] ℝ) :
     IsFiniteMeasure (_root_.RealRMK.rieszMeasure
@@ -301,18 +304,20 @@ private theorem finite_negPart_measure (L : C₀(X, ℝ) →L[ℝ] ℝ) :
   apply Internal.negPart_apply_le (restrictFunctional_orderBounded L)
     (fun x => (hf x).1)
   intro g hg hgf
-  have hgn : ‖(g : C₀(X, ℝ))‖ ≤ 1 := by
+  have hgn : ‖(toC0 g)‖ ≤ 1 := by
     apply cc_norm_le zero_le_one
     intro x
     rw [Real.norm_eq_abs, abs_of_nonneg (hg x)]
     exact (hgf x).trans (hf x).2
-  exact (neg_le_abs (L (g : C₀(X, ℝ)))).trans <|
-    (L.le_opNorm (g : C₀(X, ℝ))).trans <| by nlinarith [norm_nonneg L]
+  exact (neg_le_abs (L (toC0 g))).trans <|
+    (L.le_opNorm (toC0 g)).trans <| by nlinarith [norm_nonneg L]
 
 omit [MeasurableSpace X] [BorelSpace X] in
 /-- Compactly supported continuous functions are uniformly dense in C₀. -/
 theorem denseRange_compactlySupported :
-    DenseRange (fun f : C_c(X, ℝ) => (f : C₀(X, ℝ))) := by
+    DenseRange (fun f : C_c(X, ℝ) =>
+      ({ toFun := f, continuous_toFun := map_continuous f, zero_at_infty' := zero_at_infty f } :
+        C₀(X, ℝ))) := by
   intro f
   apply Metric.mem_closure_iff.2
   intro ε hε

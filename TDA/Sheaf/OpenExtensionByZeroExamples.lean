@@ -21,7 +21,7 @@ private def U : Set realLine := Set.Ioi 0
 
 private theorem hU : IsOpen U := isOpen_Ioi
 
-private abbrev F : (TopCat.of U).Sheaf (ModuleCat ℚ) :=
+private abbrev F : TopologicalSheaf (ModuleCat ℚ) (TopCat.of U) :=
   (constantSheaf (Opens.grothendieckTopology (TopCat.of U)) (ModuleCat ℚ)).obj
     (ModuleCat.of ℚ ℚ)
 

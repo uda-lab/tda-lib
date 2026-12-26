@@ -19,15 +19,15 @@ section pasting
 
 variable (k : Type) [Ring k]
 variable {X Y W R : TopCat.{0}}
-  [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (W.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (R.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) W)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) R)]
 
 /-- The adjoint of a correspondence restriction followed by a derived direct image. -/
 lemma corrRestr_map_adjoint (j : X ⟶ Y) (p q : Y ⟶ R)
-    (M : DerivedCategory.Plus (R.Sheaf (ModuleCat.{0} k)))
-    {N : DerivedCategory.Plus (X.Sheaf (ModuleCat.{0} k))}
+    (M : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) R))
+    {N : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) X)}
     (φ : (pullbackPlus k (j ≫ p)).obj M ⟶ N) :
     (pullbackPlus k (j ≫ q)).map ((corrRestr k j p q).app M ≫
           (pushforwardPlus k (j ≫ q)).map φ) ≫
@@ -41,21 +41,21 @@ lemma corrRestr_map_adjoint (j : X ⟶ Y) (p q : Y ⟶ R)
 
 -- Transport in the inverse images of the two legs of a correspondence.
 private def pullbackHom (i : W ⟶ X) (p q : X ⟶ R)
-    {M N : DerivedCategory.Plus (R.Sheaf (ModuleCat.{0} k))}
+    {M N : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) R)}
     (φ : (pullbackPlus k q).obj M ⟶ (pullbackPlus k p).obj N) :
     (pullbackPlus k (i ≫ q)).obj M ⟶ (pullbackPlus k (i ≫ p)).obj N :=
   (pullbackPlusCompIso k i q).inv.app M ≫
     (pullbackPlus k i).map φ ≫ (pullbackPlusCompIso k i p).hom.app N
 
 private lemma pullbackHom_comp (i : W ⟶ X) (p q u : X ⟶ R)
-    {M N L : DerivedCategory.Plus (R.Sheaf (ModuleCat.{0} k))}
+    {M N L : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) R)}
     (φ : (pullbackPlus k q).obj M ⟶ (pullbackPlus k p).obj N)
     (ψ : (pullbackPlus k p).obj N ⟶ (pullbackPlus k u).obj L) :
     pullbackHom k i u q (φ ≫ ψ) = pullbackHom k i p q φ ≫ pullbackHom k i u p ψ := by
   simp only [pullbackHom, Functor.map_comp, Category.assoc, Iso.hom_inv_id_app_assoc]
 
 private lemma pullbackHom_map (i : W ⟶ X) (p : X ⟶ R)
-    {M N : DerivedCategory.Plus (R.Sheaf (ModuleCat.{0} k))} (f : M ⟶ N) :
+    {M N : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) R)} (f : M ⟶ N) :
     pullbackHom k i p p ((pullbackPlus k p).map f) =
       (pullbackPlus k (i ≫ p)).map f := by
   have n := (pullbackPlusCompIso k i p).hom.naturality f
@@ -63,7 +63,7 @@ private lemma pullbackHom_map (i : W ⟶ X) (p : X ⟶ R)
   simp only [pullbackHom, n, Iso.inv_hom_id_app_assoc]
 
 private lemma pullbackHom_transportCounit (i : W ⟶ X) (j : X ⟶ Y) (p q : Y ⟶ R)
-    (M : DerivedCategory.Plus (R.Sheaf (ModuleCat.{0} k))) :
+    (M : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) R)) :
     pullbackHom k i (j ≫ p) (j ≫ q) ((transportCounit k j p q).app M) =
       (transportCounit k (i ≫ j) p q).app M := by
   rw [pullbackHom, transportCounit_app, transportCounit_app, ← cancel_epi
@@ -76,9 +76,9 @@ private lemma pullbackHom_transportCounit (i : W ⟶ X) (j : X ⟶ Y) (p q : Y �
 
 -- A split projection detects equality of adjoints along the output map.
 private lemma eq_of_transportCounit_eq (i : W ⟶ X) (s : X ⟶ W) (hs : s ≫ i = 𝟙 X)
-    (j : X ⟶ Y) (p q : Y ⟶ R) (M : DerivedCategory.Plus (R.Sheaf (ModuleCat.{0} k)))
+    (j : X ⟶ Y) (p q : Y ⟶ R) (M : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) R))
     [Mono ((corrRestr k j p q).app M)]
-    {N : DerivedCategory.Plus (R.Sheaf (ModuleCat.{0} k))}
+    {N : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) R)}
     {f g : N ⟶ (pullbackPlus k p ⋙ pushforwardPlus k q).obj M}
     (h : (pullbackPlus k ((i ≫ j) ≫ q)).map f ≫ (transportCounit k (i ≫ j) p q).app M =
       (pullbackPlus k ((i ≫ j) ≫ q)).map g ≫ (transportCounit k (i ≫ j) p q).app M) :
@@ -137,15 +137,15 @@ private theorem insertSecond_forgetSecond {a b c : ℝ} (ha : 0 ≤ a) (hb : 0 �
 
 end fourPoints
 
-variable (k : Type) [Ring k] [HasDerivedCategory (realLine.Sheaf (ModuleCat.{0} k))]
-  [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat.{0} k))]
-  [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat.{0} k))]
+variable (k : Type) [Ring k] [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine)]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (D a))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (Z a b))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc u v)))]
 
 -- Pasting on the two-band correspondence, after taking the adjoint along its output map.
 private lemma TCompOfEq_transportCounit {a b d : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
-    (e : a + b = d) (M : DerivedCategory.Plus (realLine.Sheaf (ModuleCat.{0} k))) :
+    (e : a + b = d) (M : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) realLine)) :
     (pullbackPlus k (pr₁₃Of e ≫ q d)).map ((TCompOfEq k ha hb e).hom.app M) ≫
         (transportCounit k (pr₁₃Of e) (p d) (q d)).app M =
       (transportCounit k (pr₂₃ a b) (p b) (q b)).app ((T k a).obj M) ≫
@@ -172,9 +172,9 @@ private lemma TCompOfEq_transportCounit {a b d : ℝ} (ha : 0 ≤ a) (hb : 0 ≤
 /-- After inverse image along a map into the two-band correspondence, the adjoint of
 composition is the composite of the two transported counits. -/
 lemma transportCounit_TCompOfEq {a b d : ℝ} {V : TopCat.{0}}
-    [HasDerivedCategory (V.Sheaf (ModuleCat.{0} k))]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) V)]
     (i : V ⟶ Z a b) (ha : 0 ≤ a) (hb : 0 ≤ b) (e : a + b = d)
-    (M : DerivedCategory.Plus (realLine.Sheaf (ModuleCat.{0} k))) :
+    (M : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) realLine)) :
     (pullbackPlus k ((i ≫ pr₁₃Of e) ≫ q d)).map ((TCompOfEq k ha hb e).hom.app M) ≫
         (transportCounit k (i ≫ pr₁₃Of e) (p d) (q d)).app M =
       (transportCounit k (i ≫ pr₂₃ a b) (p b) (q b)).app ((T k a).obj M) ≫
@@ -200,7 +200,7 @@ theorem TComp_assoc_hom {a b c : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ 
   refine NatTrans.ext (funext fun M => ?_)
   simp only [NatTrans.comp_app, Functor.whiskerRight_app, Functor.whiskerLeft_app,
     Functor.associator_hom_app, Category.id_comp]
-  let : HasDerivedCategory ((FourChain a b c).Sheaf (ModuleCat.{0} k)) :=
+  let : HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (FourChain a b c)) :=
     HasDerivedCategory.standard _
   have := isIso_TCompRestr k (add_nonneg ha hb) hc
   have : Mono ((corrRestr k (pr₁₃ (a + b) c) (p (a + b + c)) (q (a + b + c))).app M) :=

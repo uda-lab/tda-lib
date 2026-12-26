@@ -24,7 +24,7 @@ namespace TDA.Sheaf
 variable (k : Type) [Ring k] {X : TopCat.{0}}
 
 set_option quotPrecheck false in
-local notation "Sh[" X "]" => TopCat.Sheaf (ModuleCat.{0} k) X
+local notation "Sh[" X "]" => TopologicalSheaf (ModuleCat.{0} k) X
 
 private def locallyConstantPresheaf (X : TopCat.{0}) : X.Presheaf (ModuleCat.{0} k) where
   obj U := ModuleCat.of k (LocallyConstant U.unop k)
@@ -140,19 +140,19 @@ theorem isOpenEmbedding_inclusionClosure {I : Set X} (hI : IsLocallyClosed I) :
 /-- The constant sheaf on a locally closed subset, extended by zero to its closure and
 pushed forward to the ambient space. -/
 def locallyClosedConstant (I : Set X) (hI : IsLocallyClosed I) : Sh[X] :=
-  (TopCat.Sheaf.pushforward (ModuleCat.{0} k) (subspaceInclusion (closure I))).obj
+  (TopologicalSheaf.pushforward (ModuleCat.{0} k) (subspaceInclusion (closure I))).obj
     (extensionByZero k (isOpenEmbedding_inclusionClosure hI)
       (locallyConstantScalarSheaf k (TopCat.of I)))
 
 /-- The locally constant scalar model agrees with extending Mathlib's constant sheaf by
 zero to the closure and pushing it forward along the closed inclusion. -/
 def locallyClosedConstantIso (I : Set X) (hI : IsLocallyClosed I) :
-    (TopCat.Sheaf.pushforward (ModuleCat.{0} k) (subspaceInclusion (closure I))).obj
+    (TopologicalSheaf.pushforward (ModuleCat.{0} k) (subspaceInclusion (closure I))).obj
       (extensionByZero k (isOpenEmbedding_inclusionClosure hI)
         ((constantSheaf (Opens.grothendieckTopology (TopCat.of I)) (ModuleCat.{0} k)).obj
           (ModuleCat.of k k))) ≅ locallyClosedConstant k I hI :=
   (extensionByZeroFunctor k (isOpenEmbedding_inclusionClosure hI) ⋙
-    TopCat.Sheaf.pushforward (ModuleCat.{0} k) (subspaceInclusion (closure I))).mapIso
+    TopologicalSheaf.pushforward (ModuleCat.{0} k) (subspaceInclusion (closure I))).mapIso
       (constantScalarSheafIso k (TopCat.of I))
 
 /-- The open in the subspace `I` obtained by taking the preimage of an ambient open. -/
@@ -263,12 +263,13 @@ private def scalarStalkEval (x : X) :
   let F : (OpenNhds x)ᵒᵖ ⥤ Mod :=
     (OpenNhds.inclusion x).op ⋙ (locallyConstantScalarSheaf k X).presheaf
   exact colimit.desc F ⟨ModuleCat.of k k,
-    { app := fun U => ModuleCat.ofHom (LocallyConstant.evalₗ k ⟨x, U.unop.property⟩)
+    { app := fun U =>
+        ModuleCat.ofHom (FunLike.evalLinearMap k (LocallyConstant U.unop.1 k) ⟨x, U.unop.property⟩)
       naturality := by intro U V i; ext s; rfl }⟩
 
 private theorem germ_scalarStalkEval (U : Opens X) (x : X) (hx : x ∈ U) :
     (locallyConstantScalarSheaf k X).presheaf.germ U x hx ≫ scalarStalkEval k x =
-      ModuleCat.ofHom (LocallyConstant.evalₗ k ⟨x, hx⟩) := by
+      ModuleCat.ofHom (FunLike.evalLinearMap k (LocallyConstant U k) ⟨x, hx⟩) := by
   let F : (OpenNhds x)ᵒᵖ ⥤ Mod :=
     (OpenNhds.inclusion x).op ⋙ (locallyConstantScalarSheaf k X).presheaf
   exact colimit.ι_desc (F := F) _ (op (⟨U, hx⟩ : OpenNhds x))
@@ -305,7 +306,7 @@ def locallyConstantScalarStalkIso (x : X) :
 theorem germ_locallyConstantScalarStalkIso (U : Opens X) (x : X) (hx : x ∈ U) :
     (locallyConstantScalarSheaf k X).presheaf.germ U x hx ≫
       (locallyConstantScalarStalkIso k x).hom =
-    ModuleCat.ofHom (LocallyConstant.evalₗ k ⟨x, hx⟩) :=
+    ModuleCat.ofHom (FunLike.evalLinearMap k (LocallyConstant U k) ⟨x, hx⟩) :=
   germ_scalarStalkEval k U x hx
 
 end TDA.Sheaf

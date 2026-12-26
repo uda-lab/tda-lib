@@ -85,7 +85,10 @@ theorem tau_ioo_eq {a b : ℝ} (h : a < b) {v : Fin 3} (hle : Set.Ioo a b ⊆ st
 
 /-- `(-2, -1)` lies in the left cell. -/
 theorem tau_left : tau p₁ ⟨ioo (-2) (-1), isBasicOpen_ioo (by norm_num)⟩ = 0 :=
-  tau_ioo_eq (by norm_num) (by rw [coe_star_p₁_zero]; exact fun x hx => hx.2.trans (by norm_num))
+  tau_ioo_eq (by norm_num)
+    (by
+      rw [coe_star_p₁_zero]
+      exact fun x hx => hx.2.trans (show (-1 : ℝ) < 0 by norm_num))
     (by rw [coe_star_p₁_zero]; norm_num)
 
 /-- `(-1, 1)` contains the breakpoint. -/

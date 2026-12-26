@@ -39,7 +39,7 @@ private theorem lineMatrixRegrade_regrade_eq
       K.entrance (X.generatorGrade j))
     (hr : ∀ i, φ (L.entrance (X.relationGrade i)) =
       K.entrance (X.relationGrade i)) :
-    (lineMatrixRegrade X L).regrade (φ : ℝ →o ℝ) φ.monotone =
+    (lineMatrixRegrade X L).regrade φ.toOrderEmbedding.toOrderHom φ.monotone =
       lineMatrixRegrade X K := by
   cases X
   simp [lineMatrixRegrade, MatrixPresentation.regradeLabels,
@@ -109,26 +109,27 @@ theorem exists_sliceBarcodeTemplate_on_cell
       _ < φ (Xp.relationGrade e.2) := φ.strictMono hsource
       _ = Lq.entrance (X.relationGrade e.2) := (hrel e.2).symm
   have hEq :
-      Xp.regrade (φ : ℝ →o ℝ) φ.monotone = lineMatrixRegrade X Lq :=
+      Xp.regrade φ.toOrderEmbedding.toOrderHom φ.monotone = lineMatrixRegrade X Lq :=
     lineMatrixRegrade_regrade_eq X Lp Lq φ hφg' hφr'
   have hgc : GaloisConnection (φ : ℝ → ℝ) (φ.symm : ℝ → ℝ) :=
     fun a b => (φ.le_symm_apply).symm
   have ePres :
       (lineMatrixRegrade X Lq).toPresentation.presented ≅
-        reindex (φ.symm : ℝ →o ℝ) Xp.toPresentation.presented := by
+        reindex φ.symm.toOrderEmbedding.toOrderHom Xp.toPresentation.presented := by
     exact (eqToIso (congrArg
       (fun Z : MatrixPresentation k ℝ g r => Z.toPresentation.presented) hEq)).symm ≪≫
-        Xp.presented_regrade_iso (φ : ℝ →o ℝ) (φ.symm : ℝ →o ℝ) hgc
+        Xp.presented_regrade_iso φ.toOrderEmbedding.toOrderHom
+          φ.symm.toOrderEmbedding.toOrderHom hgc
   have eSource : Xp.toPresentation.presented ≅
       RealBarcode.realize (k := k) Xp.ordinaryBarcode :=
     Xp.ordinaryBarcode_realizationIso
   have eTarget : (lineMatrixRegrade X Lq).toPresentation.presented ≅
       RealBarcode.realize (k := k) (lineMatrixRegrade X Lq).ordinaryBarcode :=
     (lineMatrixRegrade X Lq).ordinaryBarcode_realizationIso
-  have eReal : reindex (φ.symm : ℝ →o ℝ)
+  have eReal : reindex φ.symm.toOrderEmbedding.toOrderHom
       (RealBarcode.realize (k := k) Xp.ordinaryBarcode) ≅
         RealBarcode.realize (k := k) (lineMatrixRegrade X Lq).ordinaryBarcode :=
-    Functor.isoWhiskerLeft (φ.symm : ℝ →o ℝ).toFunctor eSource.symm ≪≫
+    Functor.isoWhiskerLeft φ.symm.toOrderEmbedding.toOrderHom.toFunctor eSource.symm ≪≫
       ePres.symm ≪≫ eTarget
   have hDq : (lineMatrixRegrade X Lq).ordinaryBarcode =
       Xp.ordinaryBarcode.map φ.toOrderEmbedding :=

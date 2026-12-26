@@ -55,15 +55,15 @@ private theorem restrictProductSquare
 end RestrictProduct
 
 variable (k : Type) [Field k]
-  [HasDerivedCategory (realLine.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory ((TopCat.of (ℝ × ℝ)).Sheaf (ModuleCat.{0} k))]
-  [∀ a : ℝ, HasDerivedCategory ((additionCylinder a).Sheaf (ModuleCat.{0} k))]
-  [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
-  [∀ l r : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc l r)).Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (ℝ × ℝ)))]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (additionCylinder a))]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (D a))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
+  [∀ l r : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc l r)))]
 
 variable
-  [∀ a b : ℝ, HasDerivedCategory ((AdditionChain.Space a b).Sheaf (ModuleCat.{0} k))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (AdditionChain.Space a b))]
 
 /-- The addition-coordinate product restricted to bounded complexes. -/
 abbrev convolutionCompBounded {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
@@ -78,7 +78,7 @@ theorem whiskerRight_convolutionCompBounded_hom {a b : ℝ} (ha : 0 ≤ a) (hb :
       Functor.whiskerLeft (boundedToPlus _) (convolutionCompPlus k ha hb).hom :=
   whiskerRight_restrictBoundedCompMap _ _ _ (convolutionCompPlus k ha hb).hom
 
-variable [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat.{0} k))]
+variable [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (Z a b))]
 
 /-- The bounded band-to-convolution comparison respects the addition-coordinate product. -/
 theorem bandIsoConvolutionBounded_comp {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :

@@ -117,11 +117,11 @@ variable (k : Type) [Field k] (X : TopCat.{0})
 set_option quotPrecheck false in
 local notation "Mod" => ModuleCat.{0} k
 set_option quotPrecheck false in
-local notation "Sh" => TopCat.Sheaf (ModuleCat.{0} k) X
+local notation "Sh" => TopologicalSheaf (ModuleCat.{0} k) X
 
 /-- The sheaf complex of singular cochains, extended by zero in negative degrees. -/
 abbrev resolutionPlus : CochainComplex.Plus Sh :=
-  ⟨(sheafComplex k X).extend e, 0, inferInstance⟩
+  extendPlus (C := Sh) (sheafComplex k X)
 
 /-- The singular cochain resolution is termwise flasque, including its negative degrees. -/
 theorem flasque_resolutionPlus [R1Space X] (hp : ∀ U : Opens X, ParacompactSpace U)
@@ -131,9 +131,10 @@ theorem flasque_resolutionPlus [R1Space X] (hp : ∀ U : Opens X, ParacompactSpa
     have := isFlasque_sheafComplex k hp n
     exact isFlasque_of_iso ((sheafComplex k X).extendXIso e (i := n) rfl).symm
   | negSucc n =>
-    exact isFlasque_of_isZero ((resolutionPlus k X).obj.isZero_of_isStrictlyGE 0 _ (by omega))
+    let K : CochainComplex Sh ℕ := sheafComplex k X
+    exact isFlasque_of_isZero (zero_neg K n)
 
-private abbrev augmentationPlus : singlePlus 0 (scalarSheaf k X) ⟶ resolutionPlus k X :=
+private abbrev augmentationPlus : singlePlus (C := Sh) 0 (scalarSheaf k X) ⟶ resolutionPlus k X :=
   ObjectProperty.homMk ((extendSingleIso e (scalarSheaf k X) 0 0 rfl).inv ≫
     extendMap (augmentedMap k X) e)
 
@@ -154,23 +155,25 @@ theorem sectionsCohomologyIso_hom (U : Opens X) [R1Space U] [ParacompactSpace U]
 
 end
 
-variable [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))] [HasDerivedCategory (ModuleCat.{0} k)]
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+  [HasDerivedCategory (ModuleCat.{0} k)]
 
 /-- The augmentation identifies the degree-zero constant sheaf with its localized
 singular cochain resolution. -/
 def resolutionIso (hB : Opens.IsBasis {U : Opens X | ContractibleSpace U}) :
     constantCoefficients k X ≅ Plus.Q.obj (resolutionPlus k X) := by
   let a := augmentationPlus k X
+  let Q := Plus.Q (C := Sh)
   have := quasiIso_augmentedMap k X hB
   have hq : CochainComplex.Plus.quasiIso Sh a := by
     change QuasiIso ((extendSingleIso e (scalarSheaf k X) 0 0 rfl).inv ≫
       extendMap (augmentedMap k X) e)
     infer_instance
-  have : IsIso (Plus.Q.map a) := Localization.inverts _ (CochainComplex.Plus.quasiIso Sh) a hq
-  let c : constSh k X (pointCoefficients k) ≅ scalarSheaf k X :=
+  have : IsIso (Q.map a) := Localization.inverts Q (CochainComplex.Plus.quasiIso Sh) a hq
+  let c : (constSh k X (pointCoefficients k) : Sh) ≅ (scalarSheaf k X : Sh) :=
     constShIsoConstantSheaf k X _ ≪≫ (constantSheaf _ _).mapIso
       (eqToIso (ite_eq_left (show PUnit.unit ∈ (⊤ : Opens pt) from trivial)))
-  exact (Plus.singleFunctor Sh 0).mapIso c ≪≫ singleFunctorIsoQ 0 _ ≪≫ asIso (Plus.Q.map a)
+  exact (Plus.singleFunctor Sh 0).mapIso c ≪≫ singleFunctorIsoQ (C := Sh) 0 _ ≪≫ asIso (Q.map a)
 
 variable {X} [R1Space X] (hp : ∀ U : Opens X, ParacompactSpace U)
     (hB : Opens.IsBasis {U : Opens X | ContractibleSpace U})
@@ -237,7 +240,8 @@ theorem derivedSectionsCochainIso_restrict {U V : Opens X} (h : V ≤ U) (n : �
   have := hp V
   have sq₁ := (Plus.homologyFunctor Mod n).map_commSq
     (CommSq.mk (flasqueSectionsIso_restrict k hp hB h)).vert_inv
-  have sq₂ := CommSq.mk (modelHomologyIso_naturality (sheafComplex k X) (openSectionsRestr k h) n)
+  let K : CochainComplex Sh ℕ := sheafComplex k X
+  have sq₂ := CommSq.mk (modelHomologyIso_naturality K (openSectionsRestr k h) n)
   have sq₃ : CommSq (homologyMap ((presheafComplex k X).asFunctor.map (homOfLE h).op) n)
       (sectionsCohomologyIso k U n).hom (sectionsCohomologyIso k V n).hom
       (homologyMap (((openSectionsRestr k h).mapHomologicalComplex _).app (sheafComplex k X)) n) :=

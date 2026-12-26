@@ -85,32 +85,38 @@ variable {k : Type} [Ring k]
 `k`-modules on `X`, is an isomorphism if and only if, for every point `x : X`, its derived inverse
 image `(ptOf x)⁻¹ φ` along the inclusion of the point is an isomorphism of `D⁺(Sh pt)`. -/
 theorem isIso_iff_forall_isIso_pullbackPlus_pt {X : TopCat.{0}}
-    [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
-    [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
-    {K L : DerivedCategory.Plus (X.Sheaf (ModuleCat.{0} k))} (φ : K ⟶ L) :
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
+    {K L : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) X)} (φ : K ⟶ L) :
     IsIso φ ↔ ∀ x : X, IsIso ((pullbackPlus k (ptOf x)).map φ) := by
   refine ⟨fun _ x => inferInstance, fun h => ?_⟩
   rw [isIso_iff_isIso_stalk_homology]
   intro i x
+  have := pullback_additive k (ptOf x)
+  have := pullback_preservesFiniteLimits k (ptOf x)
+  have : PreservesColimits (TopologicalSheaf.pullback (ModuleCat.{0} k) (ptOf x)) :=
+    (TopologicalSheaf.pullbackPushforwardAdjunction _ (ptOf x)).leftAdjoint_preservesColimits
   have h₁ : IsIso ((DerivedCategory.Plus.homologyFunctor _ i).map
       ((pullbackPlus k (ptOf x)).map φ)) := inferInstance
-  have h₂ : IsIso ((TopCat.Sheaf.pullback (ModuleCat.{0} k) (ptOf x)).map
+  have h₂ : IsIso ((TopologicalSheaf.pullback (ModuleCat.{0} k) (ptOf x)).map
       ((DerivedCategory.Plus.homologyFunctor _ i).map φ)) :=
     (NatIso.isIso_map_iff (rightDerivedFunctorPlusCompHomologyIso
-      (TopCat.Sheaf.pullback (ModuleCat.{0} k) (ptOf x)) i) φ).1 h₁
+      (TopologicalSheaf.pullback (ModuleCat.{0} k) (ptOf x)) i) φ).1 h₁
+  let φi := (DerivedCategory.Plus.homologyFunctor (TopologicalSheaf (ModuleCat.{0} k) X) i).map φ
   exact (NatIso.isIso_map_iff (stalkPullbackSheafNatIso k (ptOf x) PUnit.unit)
-    ((DerivedCategory.Plus.homologyFunctor _ i).map φ)).2
-    (Functor.map_isIso (TopCat.Sheaf.forget (ModuleCat.{0} k) pt ⋙
-      TopCat.Presheaf.stalkFunctor _ PUnit.unit) ((TopCat.Sheaf.pullback (ModuleCat.{0} k)
-        (ptOf x)).map ((DerivedCategory.Plus.homologyFunctor _ i).map φ)))
+    (TopologicalSheaf.homToMathlib φi)).2
+    (Functor.map_isIso (TopologicalSheaf.forget (ModuleCat.{0} k) pt ⋙
+      TopCat.Presheaf.stalkFunctor _ PUnit.unit)
+      ((TopologicalSheaf.pullback (ModuleCat.{0} k) (ptOf x)).map φi))
 
 section fibrewise
 
 variable (k)
 variable {X Y X' Y' : TopCat.{0}}
-  [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))] [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (X'.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Y'.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X')]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y')]
   {f : X ⟶ Y} {g : Y' ⟶ Y} {f' : X' ⟶ Y'} {g' : X' ⟶ X}
 
 /-- **Base change along equal maps.** For two commutative squares with the same vertical maps
@@ -122,7 +128,7 @@ theorem isIso_baseChange_congr {g₁ g₂ : Y' ⟶ Y} {h₁ h₂ : X' ⟶ X} (w�
   subst hg hh
   rfl
 
-variable [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
 
 /-- **The fibrewise criterion for base change.** Let `w : g' ≫ f = f' ≫ g` be a commutative
 square. Suppose that for every point `z : Y'` a square `e z ≫ f' = toPt (F z) ≫ ptOf z` over the
@@ -130,7 +136,7 @@ point `z` has invertible base change, and that the pasted square
 `(e z ≫ g') ≫ f = toPt (F z) ≫ ptOf z ≫ g` has invertible base change. Then the base-change
 morphism `Rf_* ⋙ g⁻¹ ⟶ g'⁻¹ ⋙ Rf'_*` of `w` is an isomorphism. -/
 theorem isIso_baseChange_of_fibres (w : g' ≫ f = f' ≫ g) (F : Y' → TopCat.{0})
-    [∀ z, HasDerivedCategory ((F z).Sheaf (ModuleCat.{0} k))] (e : ∀ z, F z ⟶ X')
+    [∀ z, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (F z))] (e : ∀ z, F z ⟶ X')
     (we : ∀ z, e z ≫ f' = toPt (F z) ≫ ptOf z) (h₁ : ∀ z, IsIso (baseChange k (we z)))
     (h₂ : ∀ z (wz : (e z ≫ g') ≫ f = toPt (F z) ≫ ptOf z ≫ g), IsIso (baseChange k wz)) :
     IsIso (baseChange k w) := by

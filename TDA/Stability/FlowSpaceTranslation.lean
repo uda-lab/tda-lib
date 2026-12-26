@@ -59,7 +59,8 @@ noncomputable def toFlow (h0 : ∀ V : Opens X, (Opens.map (τ.T 0)).obj V = V) 
   obj := τ.shift C
   le := shiftLe τ C
   le_id a := by
-    ext F
+    apply NatTrans.ext
+    funext F
     apply CategoryTheory.Sheaf.hom_ext
     ext V
     rw [shiftLe_app_hom_app]
@@ -69,7 +70,8 @@ noncomputable def toFlow (h0 : ∀ V : Opens X, (Opens.map (τ.T 0)).obj V = V) 
         TDA.Sheaf.presheaf_map_eq F.presheaf _ _
       _ = 𝟙 _ := F.presheaf.map_id _
   le_comp h h' := by
-    ext F
+    apply NatTrans.ext
+    funext F
     apply CategoryTheory.Sheaf.hom_ext
     ext V
     exact TDA.Sheaf.presheaf_map_comp_map F.presheaf _ _ _
@@ -116,7 +118,8 @@ noncomputable def toFlow (h0 : ∀ V : Opens X, (Opens.map (τ.T 0)).obj V = V) 
 private theorem toFlow_unit_eq_transition
     (h0 : ∀ V : Opens X, (Opens.map (τ.T 0)).obj V = V) (ε : ℝ≥0) :
     (τ.toFlow C h0).unit ε = τ.transition C ε := by
-  ext F
+  apply NatTrans.ext
+  funext F
   apply CategoryTheory.Sheaf.hom_ext
   ext V
   change F.presheaf.map _ ≫ F.presheaf.map _ = F.presheaf.map _

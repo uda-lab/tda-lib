@@ -38,7 +38,7 @@ example : IsZero (((windowCohomology ℚ (-3)).obj (bar.obj ℚ mono_breaks)).ob
   isZero_windowCohomology_gradedInterval mono_breaks bar (.ico 0 2 (by norm_num))
     support_bar rfl _ (by decide)
 
-example {F G : realLine.Sheaf (ModuleCat ℚ)} (f : F ⟶ G) :
+example {F G : TopologicalSheaf (ModuleCat ℚ) realLine} (f : F ⟶ G) :
     windowSectionsHomEquiv ℚ F G
       ((windowCohomologySingleIso ℚ (-2) F).inv ≫
         (windowCohomology ℚ (-2)).map ((Plus.singleFunctor _ (-2)).map f) ≫

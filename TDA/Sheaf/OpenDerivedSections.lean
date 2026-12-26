@@ -25,14 +25,14 @@ variable (k : Type) [Ring k]
 set_option quotPrecheck false in
 local notation "Mod" => ModuleCat.{0} k
 set_option quotPrecheck false in
-local notation "Sh[" X "]" => TopCat.Sheaf (ModuleCat.{0} k) X
+local notation "Sh[" X "]" => TopologicalSheaf (ModuleCat.{0} k) X
 local notation "η" => Functor.rightDerivedFunctorPlusUnit
 
 variable {X Y Z : TopCat.{0}}
 
 /-- Sections of a sheaf of modules over the open `U`. -/
 abbrev openSections (U : Opens X) : Sh[X] ⥤ Mod :=
-  TopCat.Sheaf.forget Mod X ⋙ (evaluation (Opens X)ᵒᵖ Mod).obj (op U)
+  TopologicalSheaf.forget Mod X ⋙ (evaluation (Opens X)ᵒᵖ Mod).obj (op U)
 
 /-- Taking sections over an open is additive. -/
 instance openSections_additive (U : Opens X) : (openSections k U).Additive where
@@ -41,7 +41,7 @@ instance openSections_additive (U : Opens X) : (openSections k U).Additive where
 /-- Evaluation of sheaves over an open preserves finite limits. -/
 instance openSections_preservesFiniteLimits (U : Opens X) :
     PreservesFiniteLimits (openSections k U) := by
-  let F := TopCat.Sheaf.forget Mod X
+  let F := TopologicalSheaf.forget Mod X
   let E := (evaluation (Opens X)ᵒᵖ Mod).obj (op U)
   have : PreservesFiniteLimits E := inferInstance
   exact comp_preservesFiniteLimits F E
@@ -53,23 +53,27 @@ def openSectionsRestr {U V : Opens X} (h : V ≤ U) : openSections k U ⟶ openS
 
 /-- Flasque sheaves form an acyclic class for taking sections over any open. -/
 theorem acyclicClass_openSections (U : Opens X) :
-    AcyclicClass (openSections k U) (fun F => TopCat.Sheaf.IsFlasque F) where
-  zero := (acyclicClass_isFlasque (k := k) (toPt X)).zero
-  quot := (acyclicClass_isFlasque (k := k) (toPt X)).quot
-  retract := (acyclicClass_isFlasque (k := k) (toPt X)).retract
-  injective := (acyclicClass_isFlasque (k := k) (toPt X)).injective
-  shortExact S hS hF := by
-    have : TopCat.Sheaf.IsFlasque S.X₁ := hF
-    have := hS.mono_f
-    refine ShortComplex.ShortExact.mk'
-      (hS.exact.map_of_mono_of_preservesKernel (openSections k U) inferInstance inferInstance) ?_ ?_
-    · change Mono ((openSections k U).map S.f)
-      infer_instance
-    · exact epi_of_shortExact hS U
+    AcyclicClass (openSections k U) (fun F => TopCat.Sheaf.IsFlasque F) := by
+  have := pushforward_additive k (toPt X)
+  let h := acyclicClass_isFlasque (k := k) (toPt X)
+  refine
+    { zero := h.zero
+      quot := h.quot
+      retract := h.retract
+      injective := h.injective
+      shortExact := ?_ }
+  intro S hS hF
+  have : TopCat.Sheaf.IsFlasque S.X₁ := hF
+  have := hS.mono_f
+  refine ShortComplex.ShortExact.mk'
+    (hS.exact.map_of_mono_of_preservesKernel (openSections k U) inferInstance inferInstance) ?_ ?_
+  · change Mono ((openSections k U).map S.f)
+    infer_instance
+  · exact epi_of_shortExact hS U
 
 section Open
 
-variable [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
   [HasDerivedCategory (ModuleCat.{0} k)]
 
 /-- The right derived functor of sections over `U` on the bounded below derived category. -/
@@ -144,8 +148,8 @@ end Open
 
 section Comparison
 
-variable [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} k))]
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y)]
   [HasDerivedCategory (ModuleCat.{0} k)]
 
 private def sectionsCompComparison (F : Sh[X] ⥤ Sh[Y]) [F.Additive]
@@ -167,7 +171,8 @@ private theorem isIso_sectionsCompComparison (F : Sh[X] ⥤ Sh[Y]) [F.Additive]
   rw [← NatTrans.isIso_app_iff_of_iso _ a]
   let K := (InjectiveObject.ι (Sh[X])).mapCochainComplexPlus.obj L
   have (n : ℤ) : Injective (K.obj.X n) := (L.obj.X n).property
-  have (n : ℤ) : TopCat.Sheaf.IsFlasque (K.obj.X n) := isFlasque_of_injective k _
+  have (n : ℤ) : TopCat.Sheaf.IsFlasque (K.obj.X n) :=
+    isFlasque_of_injective k (K.obj.X n).toMathlib
   have (n : ℤ) : TopCat.Sheaf.IsFlasque ((F.mapCochainComplexPlus.obj K).obj.X n) :=
     hF (K.obj.X n)
   have := isIso_rightDerivedFunctorPlusUnit_app_of_injective F K
@@ -177,15 +182,16 @@ private theorem isIso_sectionsCompComparison (F : Sh[X] ⥤ Sh[Y]) [F.Additive]
 
 private def pushforwardSectionsComparison (f : X ⟶ Y) (I : Opens Y) :
     derivedSections k ((Opens.map f).obj I) ⟶ pushforwardPlus k f ⋙ derivedSections k I :=
-  sectionsCompComparison k (TopCat.Sheaf.pushforward Mod f) _ I (Iso.refl _)
+  sectionsCompComparison k (TopologicalSheaf.pushforward Mod f) _ I (Iso.refl _)
 
 /-- Derived sections of a direct image are naturally the derived sections on the preimage. -/
 def derivedSectionsPushforwardIso (f : X ⟶ Y) (I : Opens Y) :
     pushforwardPlus k f ⋙ derivedSections k I ≅ derivedSections k ((Opens.map f).obj I) := by
   haveI : IsIso (pushforwardSectionsComparison k f I) :=
-    isIso_sectionsCompComparison k (TopCat.Sheaf.pushforward Mod f) _ I (Iso.refl _)
-      (fun A _ =>
-        haveI := isFlasque_of_injective k A
+    isIso_sectionsCompComparison k (TopologicalSheaf.pushforward Mod f) _ I (Iso.refl _)
+      (fun A hA =>
+        letI : Injective A := hA
+        haveI : TopCat.Sheaf.IsFlasque A := isFlasque_of_injective k A.toMathlib
         TopCat.Sheaf.IsFlasque.pushforward_isFlasque A f)
   exact (asIso (pushforwardSectionsComparison k f I)).symm
 
@@ -195,13 +201,13 @@ theorem derivedSectionsPushforwardIso_inv_fac_app (f : X ⟶ Y) (I : Opens Y)
     (K : CochainComplex.Plus (Sh[X])) :
     (η (openSections k ((Opens.map f).obj I))).app K ≫
         (derivedSectionsPushforwardIso k f I).inv.app (Plus.Q.obj K) =
-      (η (openSections k I)).app ((TopCat.Sheaf.pushforward Mod f).mapCochainComplexPlus.obj K) ≫
-        (derivedSections k I).map ((η (TopCat.Sheaf.pushforward Mod f)).app K) := by
-  let e : TopCat.Sheaf.pushforward Mod f ⋙ openSections k I ≅
+      (η (openSections k I)).app ((TopologicalSheaf.pushforward Mod f).mapCochainComplexPlus.obj K) ≫
+        (derivedSections k I).map ((η (TopologicalSheaf.pushforward Mod f)).app K) := by
+  let e : TopologicalSheaf.pushforward Mod f ⋙ openSections k I ≅
       openSections k ((Opens.map f).obj I) := Iso.refl _
   have h := Functor.comp_natTransOfIsRightDerivedFunctorComp_app (mapCochainComplexPlusCompIso e)
     Plus.Q Plus.Q Plus.Q (CochainComplex.Plus.quasiIso _)
-    (η (TopCat.Sheaf.pushforward Mod f)) (η (openSections k I))
+    (η (TopologicalSheaf.pushforward Mod f)) (η (openSections k I))
     (η (openSections k ((Opens.map f).obj I))) K
   change _ ≫ (pushforwardSectionsComparison k f I).app _ = _
   have he : (mapCochainComplexPlusCompIso e).inv.app K = 𝟙 _ := rfl
@@ -221,7 +227,7 @@ private theorem restrict_pushforward (f : X ⟶ Y) {I J : Opens Y} (h : J ≤ I)
     (CochainComplex.Plus.quasiIso _) _ _ _
   apply NatTrans.ext
   funext K
-  let F := TopCat.Sheaf.pushforward Mod f
+  let F := TopologicalSheaf.pushforward Mod f
   let B := F.mapCochainComplexPlus.obj K
   let m := (η F).app K
   let δ := derivedSectionsRestr k h
@@ -268,9 +274,9 @@ end Comparison
 
 section Composition
 
-variable [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Y.Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (Z.Sheaf (ModuleCat.{0} k))]
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Y)]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) Z)]
   [HasDerivedCategory (ModuleCat.{0} k)]
 
 private theorem pushforward_iso_inv_comp (f : X ⟶ Y) (g : Y ⟶ Z) (I : Opens Z) :
@@ -283,15 +289,15 @@ private theorem pushforward_iso_inv_comp (f : X ⟶ Y) (g : Y ⟶ Z) (I : Opens 
     (CochainComplex.Plus.quasiIso _) _ _ _
   apply NatTrans.ext
   funext K
-  let F := TopCat.Sheaf.pushforward Mod f
-  let G := TopCat.Sheaf.pushforward Mod g
+  let F := TopologicalSheaf.pushforward Mod f
+  let G := TopologicalSheaf.pushforward Mod g
   let B := F.mapCochainComplexPlus.obj K
   let I' := (Opens.map g).obj I
   let R := derivedSections k I
   let S := derivedSections k I'
   let m := (η F).app K
   let n := (η G).app B
-  let p := (η (TopCat.Sheaf.pushforward Mod (f ≫ g))).app K
+  let p := (η (TopologicalSheaf.pushforward Mod (f ≫ g))).app K
   let c := (pushforwardPlusComp k f g).app (Plus.Q.obj K)
   let u := (η (openSections k I)).app (G.mapCochainComplexPlus.obj B)
   let v := (η (openSections k I')).app B
@@ -344,7 +350,7 @@ theorem derivedSectionsPushforwardIso_comp (f : X ⟶ Y) (g : Y ⟶ Z) (I : Open
 end Composition
 
 private theorem isFlasque_restrict_open (U : Opens X) (F : Sh[X]) [TopCat.Sheaf.IsFlasque F] :
-    TopCat.Sheaf.IsFlasque ((TopCat.Sheaf.pullback Mod U.inclusion').obj F) := by
+    TopCat.Sheaf.IsFlasque ((TopologicalSheaf.pullback Mod U.inclusion').obj F) := by
   let F' := (U.isOpenEmbedding.sheafPullback Mod).obj F
   have : TopCat.Sheaf.IsFlasque F' := by
     constructor
@@ -355,7 +361,7 @@ private theorem isFlasque_restrict_open (U : Opens X) (F : Sh[X]) [TopCat.Sheaf.
 
 section Subspace
 
-variable [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
   [HasDerivedCategory (ModuleCat.{0} k)]
 
 /-- Derived sections on a whole space are the derived direct image to the point followed by
@@ -365,7 +371,7 @@ def derivedGlobalSectionsIso (X : TopCat.{0}) [HasDerivedCategory (Sh[X])] :
       pushforwardPlus k (toPt X) ⋙ derivedSections k (⊤ : Opens pt) :=
   (derivedSectionsPushforwardIso k (toPt X) ⊤).symm
 
-variable [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))]
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)]
 
 /-- Derived sections over an open are derived global sections of the derived restriction to
 its open subspace. -/
@@ -374,12 +380,13 @@ def derivedSectionsOpenIso (U : Opens X)
     derivedSections k U ≅ pullbackPlus k U.inclusion' ⋙
       (pushforwardPlus k (toPt ((Opens.toTopCat X).obj U)) ⋙
         derivedSections k (⊤ : Opens pt)) := by
-  let F := TopCat.Sheaf.pullback Mod U.inclusion'
+  let F := TopologicalSheaf.pullback Mod U.inclusion'
   let e := pullbackOpenSectionsIso k U
   haveI : IsIso (sectionsCompComparison k F U ⊤ e) :=
     isIso_sectionsCompComparison k F U ⊤ e
-      (fun A _ =>
-        haveI := isFlasque_of_injective k A
+      (fun A hA =>
+        letI : Injective A := hA
+        haveI : TopCat.Sheaf.IsFlasque A := isFlasque_of_injective k A.toMathlib
         isFlasque_restrict_open k U A)
   exact asIso (sectionsCompComparison k F U ⊤ e) ≪≫
     Functor.isoWhiskerLeft (pullbackPlus k U.inclusion') (derivedGlobalSectionsIso k _)
@@ -390,7 +397,10 @@ end Subspace
 an isomorphism on global sections. -/
 instance openSections_point_preservesFiniteColimits :
     PreservesFiniteColimits (openSections k (⊤ : Opens pt)) := by
-  let S := TopCat.Sheaf.forget Mod pt ⋙ TopCat.Presheaf.stalkFunctor Mod PUnit.unit
+  classical
+  let S := TopologicalSheaf.forget Mod pt ⋙ TopCat.Presheaf.stalkFunctor Mod PUnit.unit
+  let adj := stalkSkyscraperSheafAdjunction (X := pt) (C := Mod) PUnit.unit
+  have : PreservesColimits S := adj.leftAdjoint_preservesColimits
   let e : openSections k (⊤ : Opens pt) ≅ S :=
     NatIso.ofComponents (fun F => by
       let g := F.presheaf.germ ⊤ (PUnit.unit : pt) trivial

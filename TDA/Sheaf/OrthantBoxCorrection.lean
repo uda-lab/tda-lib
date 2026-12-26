@@ -23,7 +23,7 @@ variable (k : Type) [Field k]
 
 set_option quotPrecheck false in
 local notation "Mod" => ModuleCat.{0} k
-local notation "S" => DerivedCategory.Plus.singleFunctor (TopCat.Sheaf Mod (space Plane)) 0
+local notation "S" => DerivedCategory.Plus.singleFunctor (TopologicalSheaf Mod (space Plane)) 0
 
 private abbrev shifted (r : ℝ≥0) (x : Plane) : Plane := fun i => x i + r
 
@@ -202,7 +202,7 @@ private theorem cancel_birth_inclusion {x y z : Plane} (h : z ≤ y)
     (e : f ≫ (S).map (inclusionMap k h) = g ≫ (S).map (inclusionMap k h)) : f = g := by
   let : Mono (inclusionMap k h) := mono_of_mono_fac (inclusionMap_intoScalar k h)
   apply DerivedCategory.Plus.ι.map_injective
-  apply cancel_full_map (DerivedCategory.singleFunctor (TopCat.Sheaf Mod (space Plane)) 0)
+  apply cancel_full_map (DerivedCategory.singleFunctor (TopologicalSheaf Mod (space Plane)) 0)
     (inclusionMap k h)
   exact ((DerivedCategory.Plus.ι.map_comp _ _).symm.trans
     (congrArg DerivedCategory.Plus.ι.map e)).trans (DerivedCategory.Plus.ι.map_comp _ _)

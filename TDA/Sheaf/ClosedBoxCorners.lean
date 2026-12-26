@@ -101,7 +101,7 @@ private theorem pasteEvaluation {C : Type*} [Category* C] {A B C₁ D : C}
 
 /-- Two lower-corner evaluations factor through band composition at the sum radius. -/
 theorem iteratedCornerEvaluation_eq (r s : ℝ≥0)
-    (F : DerivedCategory.Plus ((space V).Sheaf (ModuleCat.{0} k))) :
+    (F : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) (space V))) :
     (iteratedCornerEvaluation n k r s).app F =
       (TComp k V r.coe_nonneg s.coe_nonneg).hom.app F ≫
         (corrRestr k (cornerChain n r s ≫ pr₁₃ V r s) (p V ((r : ℝ) + s))

@@ -236,16 +236,16 @@ private theorem homAllowed_ioo_iff {a b c d : ℝ} (hab : a < b) (hcd : c < d) :
 section Derived
 
 variable {k : Type} [Field k]
-  [HasDerivedCategory (realLine.Sheaf (ModuleCat k))]
-  [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat k))]
-  [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat k) realLine)]
+  [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (D a))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (Z a b))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of (Set.Icc u v)))]
 
-local notation "Sh" => realLine.Sheaf (ModuleCat k)
+local notation "Sh" => TopologicalSheaf (ModuleCat k) realLine
 local notation "D⁺" => Plus Sh
 local notation "Single" => Plus.singleFunctor Sh
-local notation "ISh[" hp "," J "]" => Functor.obj (extension k hp) (interval _ J)
+local notation "ISh[" hp "," J "]" => Functor.obj (TopologicalSheaf.asTarget (extension k hp)) (interval _ J)
 
 attribute [local instance] hasExt_sheaf_realLine
 
@@ -278,7 +278,7 @@ private theorem finiteDimensional_gradedInterval_hom_adjacent
         LinearMap.range (intervalExtDifferential k J' K')) := inferInstance
   exact e.symm.finiteDimensional
 
-omit [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat k))] in
+omit [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (Z a b))] in
 private theorem exists_iso_rawOutput (hp : StrictMono p) (J : GradedInterval m)
     (E : IntervalEndpoints) (hJ : intervalSet p J.interval = E.support)
     {r : ℝ} (hr : 0 ≤ r) :
@@ -321,10 +321,10 @@ private theorem exists_iso_rawOutput (hp : StrictMono p) (J : GradedInterval m)
     all_goals simpa only [rawOutput, degreeJump, add_zero] using
       (exists_iso_convolved_endpoints k hp J d hr _ rfl hJ)
 
-omit [∀ a : ℝ, HasDerivedCategory ((D a).Sheaf (ModuleCat k))]
-  [∀ a b : ℝ, HasDerivedCategory ((Z a b).Sheaf (ModuleCat k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat k))]
-  [∀ u v : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat k))] in
+omit [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (D a))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (Z a b))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat k) (TopCat.of (Set.Icc u v)))] in
 private theorem nonzero_factor (hp : StrictMono p) (hq : StrictMono q)
     (J : GradedInterval m) (K : GradedInterval n) (E F : IntervalEndpoints)
     (hJ : intervalSet p J.interval = E.support) (hK : intervalSet q K.interval = F.support)
@@ -507,7 +507,7 @@ private theorem rankOne_map_ne_zero {k C D : Type*} [Field k] [Category C]
   apply hg
   rw [← hcomp, F.map_comp, h, comp_zero]
 
-private theorem nonzero_forward {X Y : Plus (realLine.Sheaf (ModuleCat k))}
+private theorem nonzero_forward {X Y : Plus (TopologicalSheaf (ModuleCat k) realLine)}
     {r : ℝ} {hr : 0 ≤ r} (w : Witness k hr X Y)
     (hy : distance Y 0 = ⊤) : w.hom ≠ 0 := by
   intro h
@@ -518,7 +518,7 @@ private theorem nonzero_forward {X Y : Plus (realLine.Sheaf (ModuleCat k))}
 
 /-- Convolution by a band keeps the forward map of a witness nonzero when its
 target has infinite distance from zero. -/
-theorem map_forward_ne_zero {X Y : Plus (realLine.Sheaf (ModuleCat k))}
+theorem map_forward_ne_zero {X Y : Plus (TopologicalSheaf (ModuleCat k) realLine)}
     {r s : ℝ} {hr : 0 ≤ r} (hs : 0 ≤ s) (w : Witness k hr X Y)
     (hy : distance ((T k s).obj Y) 0 = ⊤) : (T k s).map w.hom ≠ 0 := by
   intro h
@@ -890,8 +890,11 @@ private theorem thickening_map_ne_zero_of_stable_hom (hp : StrictMono p) (hq : S
       rw [hsec, comp_zero]
     exact (cancel_epi isoF.hom).mp hsec0
   have hordB : (bandOpen r U : Set ℝ).OrdConnected := ordConnected_bandOpen r hUord
-  have := isIso_germ_extension_interval k hp J hordB hcl hyB hyI
+  have : IsIso (src.presheaf.germ (bandOpen r U) y hyB) :=
+    isIso_germ_extension_interval k hp J hordB hcl hyB hyI
   let st := TopCat.Presheaf.stalkFunctor (ModuleCat k) (X := realLine) y
+  letI : st.Additive :=
+    TopCat.instAdditivePresheafStalkFunctor (X := realLine) (C := ModuleCat k) y
   have hgerm : src.presheaf.germ (bandOpen r U) y hyB ≫ st.map φ.hom =
       φ.hom.app (Opposite.op (bandOpen r U)) ≫
         tgt.presheaf.germ (bandOpen r U) y hyB :=

@@ -41,11 +41,11 @@ private theorem transpose_square {A B A' B' : Mod}
   exact LinearMap.ext fun z => LinearMap.ext fun ξ =>
     (DFunLike.congr_fun (ConcreteCategory.congr_hom w ξ) z).symm
 
-variable [HasDerivedCategory (realLine.Sheaf (ModuleCat.{0} k))]
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine)]
     [HasDerivedCategory (ModuleCat.{0} k)]
 
 /-- Derived sections on the interval category, with restriction along inclusions. -/
-def intervalDerivedSections (F : Plus (realLine.Sheaf Mod)) : OpenIntervalᵒᵖ ⥤ Plus Mod where
+def intervalDerivedSections (F : Plus (TopologicalSheaf Mod realLine)) : OpenIntervalᵒᵖ ⥤ Plus Mod where
   obj I := (derivedSections (X := realLine) k I.unop.toOpens).obj F
   map i := (derivedSectionsRestr (X := realLine) k
     (OpenInterval.toOpens_monotone i.unop.le)).app F
@@ -59,12 +59,12 @@ def intervalDerivedSections (F : Plus (realLine.Sheaf Mod)) : OpenIntervalᵒᵖ
     exact eqn.symm
 
 /-- The covariant dual of the degree-`n` cohomology of interval derived sections. -/
-abbrev intervalSectionDual (F : Plus (realLine.Sheaf Mod)) (n : ℤ) : OpenInterval ⥤ Mod :=
+abbrev intervalSectionDual (F : Plus (TopologicalSheaf Mod realLine)) (n : ℤ) : OpenInterval ⥤ Mod :=
   (intervalDerivedSections k F ⋙ Plus.homologyFunctor Mod n).rightOp ⋙ moduleDual k
 
 section Height
 
-variable {X : TopCat.{0}} [HasDerivedCategory (X.Sheaf (ModuleCat.{0} k))] [R1Space X]
+variable {X : TopCat.{0}} [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) X)] [R1Space X]
     (hp : ∀ W : Opens X, ParacompactSpace W)
     (hB : Opens.IsBasis {W : Opens X | ContractibleSpace W}) (f : X ⟶ realLine)
 
@@ -202,21 +202,22 @@ end Height
 section Realization
 
 variable {V : Type} [Fintype V] (K : PreAbstractSimplicialComplex V) (h : V → ℝ)
-variable [HasDerivedCategory ((TopCat.of (Realization K)).Sheaf (ModuleCat.{0} k))]
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Realization K)))]
 
 local notation "f" => realizationHeight K h
 local notation "X" => TopCat.of (Realization K)
 set_option quotPrecheck false in
 local notation "P" => (pushforwardPlus k f).obj (constantCoefficients k X)
 
-omit [HasDerivedCategory (realLine.Sheaf (ModuleCat.{0} k))] [HasDerivedCategory (ModuleCat.{0} k)]
-    [HasDerivedCategory ((TopCat.of (Realization K)).Sheaf (ModuleCat.{0} k))] in
+omit [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine)]
+  [HasDerivedCategory (ModuleCat.{0} k)]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Realization K)))] in
 /-- All interval preimages of a finite PL height have finite-dimensional singular homology. -/
 theorem finite_intervalSingularHomology_realizationHeight (I : OpenInterval) (n : ℕ) :
     Module.Finite k ((intervalSingularHomology k n (realizationHeight K h).hom).obj I) := by
   let : HasDerivedCategory.{1} (ModuleCat.{0} k) := .standard _
-  let : HasDerivedCategory.{1} (realLine.Sheaf (ModuleCat.{0} k)) := .standard _
-  let : HasDerivedCategory.{1} ((TopCat.of (Realization K)).Sheaf (ModuleCat.{0} k)) := .standard _
+  let : HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) realLine) := .standard _
+  let : HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Realization K))) := .standard _
   have := finiteDimensional_realizationHeight_window k K h (U := I.toOpens) I.ordConnected n
   exact (Module.finite_dual_iff k).mp
     (Module.Finite.equiv (heightIntervalDualIso k K h I n).toLinearEquiv)

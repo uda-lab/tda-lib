@@ -16,10 +16,10 @@ namespace TDA.Sheaf.NormedBand
 
 variable (k : Type) [Ring k] {E : Type} [NormedAddCommGroup E]
   (ℓ : space E ⟶ space ℝ) (h : ∀ x y : E, dist (ℓ x) (ℓ y) ≤ dist x y)
-  [HasDerivedCategory ((space E).Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (realLine.Sheaf (ModuleCat.{0} k))]
-  [∀ r : ℝ, HasDerivedCategory ((D E r).Sheaf (ModuleCat.{0} k))]
-  [∀ r : ℝ, HasDerivedCategory ((D ℝ r).Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (space E))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine)]
+  [∀ r : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (D E r))]
+  [∀ r : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (D ℝ r))]
 
 local notation "L" => pullbackPlus k
 local notation "P" => pushforwardPlus k ℓ
@@ -29,10 +29,10 @@ local notation "c" => projectionComparison k ℓ h
 local notation "δ" => projectionCounit k ℓ
 
 variable [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  [∀ a b : ℝ, HasDerivedCategory ((Z E a b).Sheaf (ModuleCat.{0} k))]
-  [∀ a b : ℝ, HasDerivedCategory ((Z ℝ a b).Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
-  [∀ l r : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc l r)).Sheaf (ModuleCat.{0} k))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (Z E a b))]
+  [∀ a b : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (Z ℝ a b))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
+  [∀ l r : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc l r)))]
   {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
 
 /-- Compare at radius `a` under the outer real band of radius `b`, compare at `b`,
@@ -50,7 +50,7 @@ def total : P ⋙ (U a ⋙ U b) ⟶ V (a + b) ⋙ P :=
   Functor.whiskerLeft P (TComp k ℝ ha hb).hom ≫ c (a + b)
 
 /-- The two comparisons have equal transposes along the projected output of the chain. -/
-theorem comparison_transposes (F : Plus ((space E).Sheaf (ModuleCat k))) :
+theorem comparison_transposes (F : Plus (TopologicalSheaf (ModuleCat k) (space E))) :
     bandMate k ℓ (pr₁₃ E a b) F ((successive k ℓ h ha hb).app F) =
     bandMate k ℓ (pr₁₃ E a b) F ((total k ℓ h ha hb).app F) := by
   let i := pr₁₃ E a b
@@ -103,7 +103,7 @@ theorem comparison_transposes (F : Plus ((space E).Sheaf (ModuleCat k))) :
     ((CommSq.mk paste).w_assoc ((δ (i ≫ p E (a + b))).app F))
   exact viaSuccessive.trans viaTotal.symm
 
-example (F : Plus ((space E).Sheaf (ModuleCat k))) :
+example (F : Plus (TopologicalSheaf (ModuleCat k) (space E))) :
     bandMate k ℓ (pr₁₃ E 1 2) F
       ((successive k ℓ h (a := 1) (b := 2) (by norm_num) (by norm_num)).app F) =
     bandMate k ℓ (pr₁₃ E 1 2) F

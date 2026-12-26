@@ -51,7 +51,7 @@ example : Nonempty (((Plus.homologyFunctor _ 0).obj
     zero_le_one ⟨1, hx⟩
   obtain ⟨s⟩ := nonempty_stalk_extension_interval_iso ℚ (strictMono_sortedBreakpoints _)
     (J := K) (hK.symm ▸ hx)
-  exact ⟨(TopCat.Sheaf.forget _ _ ⋙ TopCat.Presheaf.stalkFunctor _ (1 : realLine)).mapIso e ≪≫ s⟩
+  exact ⟨(TopologicalSheaf.forget _ _ ⋙ TopCat.Presheaf.stalkFunctor _ (1 : realLine)).mapIso e ≪≫ s⟩
 
 example : IsZero ((Plus.homologyFunctor _ 0).obj ((T ℚ (1 / 2)).obj
     ((Plus.singleFunctor _ 0).obj

@@ -25,8 +25,8 @@ local notation "Mod" => ModuleCat.{0} k
 local notation "X" => TopCat.of (Realization K)
 local notation "f" => realizationHeight K a
 
-variable [HasDerivedCategory (realLine.Sheaf (ModuleCat.{0} k))]
-    [HasDerivedCategory ((TopCat.of (Realization K)).Sheaf (ModuleCat.{0} k))]
+variable [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine)]
+    [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Realization K)))]
     [HasDerivedCategory (ModuleCat.{0} k)]
 
 private theorem opens_paracompact (U : Opens X) : ParacompactSpace U :=

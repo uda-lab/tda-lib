@@ -353,7 +353,7 @@ value of a transcendental number:
 ## Source scope
 
 These are elementary library results. The scalar enclosure is derived from the
-pinned [mathlib](references.md#mathlib-56a0058) remainder bound for the
+pinned [mathlib](references.md#mathlib-b19a33d) remainder bound for the
 exponential series. The Gram and distance parts rest in addition on the library
 definitions of the weight, the kernel, `linearKernel` and the embedding, and on
 the library identity `norm_embedding_sub_sq`. They are not attributed to a

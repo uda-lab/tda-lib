@@ -157,7 +157,7 @@ private theorem compactSliceRegrade_affine_eq
       (PositiveAffineLine.slopeIntercept m c hm).val.entrance z =
         a * compactSliceHeight z p q + b) :
     (compactSliceRegrade X p q).regrade
-        (compactChartAffineOrderIso a b ha : ℝ →o ℝ)
+        (compactChartAffineOrderIso a b ha).toOrderEmbedding.toOrderHom
         (compactChartAffineOrderIso a b ha).monotone =
       X.regrade
         (PositiveAffineLine.slopeIntercept m c hm).val.entranceOrderHom

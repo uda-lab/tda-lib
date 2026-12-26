@@ -31,11 +31,11 @@ private theorem IntervalEndpoints.sameType_comm (E F : IntervalEndpoints) :
 
 section Matching
 
-variable {k : Type} [Field k] [HasDerivedCategory.{1} (realLine.Sheaf (ModuleCat.{0} k))]
-  [∀ a : ℝ, HasDerivedCategory.{1} ((D a).Sheaf (ModuleCat.{0} k))]
-  [∀ a b : ℝ, HasDerivedCategory.{1} ((Z a b).Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory.{1} (pt.Sheaf (ModuleCat.{0} k))]
-  [∀ u v : ℝ, HasDerivedCategory.{1} ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat.{0} k))]
+variable {k : Type} [Field k] [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) realLine)]
+  [∀ a : ℝ, HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (D a))]
+  [∀ a b : ℝ, HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (Z a b))]
+  [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc u v)))]
 
 variable {I J : Type} [Fintype I] [Fintype J]
   {mi : I → ℕ} {nj : J → ℕ} {pi : (i : I) → Fin (mi i) → ℝ} {qj : (j : J) → Fin (nj j) → ℝ}
@@ -144,15 +144,15 @@ section FinitePL
 open TDA.Topology TDA.Simplicial TDA.Sheaf.SingularCochains TDA.Topology.DualCochains
 
 variable (k : Type) [Field k] [HasDerivedCategory.{1} (ModuleCat.{0} k)]
-  [HasDerivedCategory.{1} (realLine.Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) realLine)]
   {V W : Type} [Fintype V] [Fintype W]
   (K : PreAbstractSimplicialComplex V) (L : PreAbstractSimplicialComplex W)
-  [HasDerivedCategory.{1} ((TopCat.of (Realization K)).Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory.{1} ((TopCat.of (Realization L)).Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Realization K)))]
+  [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Realization L)))]
   (h : V → ℝ) (j : W → ℝ)
 
 set_option quotPrecheck false in
-local notation "Sh" => realLine.Sheaf (ModuleCat.{0} k)
+local notation "Sh" => TopologicalSheaf (ModuleCat.{0} k) realLine
 local notation "Coh" => windowCohomology k
 local notation "P[" K "," h "]" => boundedDirectImageRealizationHeight k K h
 set_option quotPrecheck false in
@@ -216,14 +216,14 @@ def windowCohomologyInterleaving_of_realizationHeight {ε : ℝ≥0}
     simpa only [zero_add, add_zero] using
       (((Interleaving.ofIso a).trans z).trans (Interleaving.ofIso b.symm))
 
-variable [∀ a : ℝ, HasDerivedCategory.{1} ((D a).Sheaf (ModuleCat.{0} k))]
-  [∀ a b : ℝ, HasDerivedCategory.{1} ((Z a b).Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory.{1} (pt.Sheaf (ModuleCat.{0} k))]
-  [∀ u v : ℝ, HasDerivedCategory.{1} ((TopCat.of (Set.Icc u v)).Sheaf (ModuleCat.{0} k))]
+variable [∀ a : ℝ, HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (D a))]
+  [∀ a b : ℝ, HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (Z a b))]
+  [HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) pt)]
+  [∀ u v : ℝ, HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc u v)))]
 
 omit [HasDerivedCategory.{1} (ModuleCat.{0} k)]
-  [∀ a : ℝ, HasDerivedCategory.{1} ((D a).Sheaf (ModuleCat.{0} k))]
-  [∀ a b : ℝ, HasDerivedCategory.{1} ((Z a b).Sheaf (ModuleCat.{0} k))] in
+  [∀ a : ℝ, HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (D a))]
+  [∀ a b : ℝ, HasDerivedCategory.{1} (TopologicalSheaf (ModuleCat.{0} k) (Z a b))] in
 private theorem boundedHeightDirectImage_isGE : P[K,h].obj.IsGE 0 :=
   (Plus.isGE_ι_obj_iff P₀[K,h] 0).2 (heightDirectImage_isGE k K h)
 

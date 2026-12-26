@@ -32,7 +32,7 @@ noncomputable def imageTargetEmbedding (f : M ⟶ N) :
   monoEmbedding (fromFiniteImage f) (fromFiniteImage_injective f)
 
 /-- Precisely those source occurrences selected by the epi part of the factorization. -/
-def inducedDomain (f : M ⟶ N) : Set (BarcodeOccurrence s (rankBarcode M)) :=
+noncomputable def inducedDomain (f : M ⟶ N) : Set (BarcodeOccurrence s (rankBarcode M)) :=
   Set.range (imageSourceEmbedding f)
 
 /-- Image occurrences identify the exact domain, including all multiplicity labels. -/

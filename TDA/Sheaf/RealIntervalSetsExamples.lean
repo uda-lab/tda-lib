@@ -71,11 +71,11 @@ theorem intervalSet_p₀ : intervalSet p₀ ⟨0, 1, by decide, by decide⟩ = S
 /-! ### Stalks -/
 
 /-- The interval sheaf of the left cell `[0, 0]`, with stalk `ℚ` exactly on `(-∞, 0)`. -/
-noncomputable abbrev leftOpen : TopCat.Sheaf (ModuleCat.{0} ℚ) realLine :=
+noncomputable abbrev leftOpen : TopologicalSheaf (ModuleCat.{0} ℚ) realLine :=
   intervalSheaf ℚ leftCell
 
 /-- The interval sheaf of the whole path `[0, 2]`, with stalk `ℚ` on all of `ℝ`. -/
-noncomputable abbrev wholeLineSheaf : TopCat.Sheaf (ModuleCat.{0} ℚ) realLine :=
+noncomputable abbrev wholeLineSheaf : TopologicalSheaf (ModuleCat.{0} ℚ) realLine :=
   intervalSheaf ℚ wholeLine
 
 /-- The interval sheaf of `[1, 1]` has a one-dimensional stalk at `0` and a zero stalk at `1`. -/

@@ -91,11 +91,11 @@ private instance isIso_zeroOutput : IsIso (cylinderOutput E 0) := by
 end Geometry
 
 variable (k : Type) [Field k] (E : Type) [NormedAddCommGroup E]
-  [HasDerivedCategory ((space E).Sheaf (ModuleCat.{0} k))]
-  [HasDerivedCategory ((TopCat.of (E × E)).Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (space E))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (E × E)))]
 
 set_option quotPrecheck false in
-local notation "D₊" => DerivedCategory.Plus ((space E).Sheaf (ModuleCat.{0} k))
+local notation "D₊" => DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) (space E))
 
 /-- Convolution on `D⁺` with the constant scalar sheaf on the closed ball. -/
 def convolutionPlus (a : ℝ) : D₊ ⥤ D₊ :=
@@ -108,7 +108,7 @@ def convolutionRestr {a b : ℝ} (h : a ≤ b) : convolutionPlus k E b ⟶ convo
     (A := closedBall (0 : E) a) (B := closedBall (0 : E) b) isClosed_closedBall isClosed_closedBall
     (closedBall_subset_closedBall h)
 
-variable [∀ a : ℝ, HasDerivedCategory ((additionCylinder E a).Sheaf (ModuleCat.{0} k))]
+variable [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (additionCylinder E a))]
 
 /-- The push-pull correspondence on the closed kernel cylinder. -/
 abbrev cylinderPlus (a : ℝ) : D₊ ⥤ D₊ :=
@@ -132,7 +132,7 @@ def convolutionZeroIso [ProperSpace E] : convolutionPlus k E 0 ≅ 𝟭 D₊ :=
 def convolutionAug [ProperSpace E] {a : ℝ} (h : 0 ≤ a) : convolutionPlus k E a ⟶ 𝟭 D₊ :=
   convolutionRestr k E h ≫ (convolutionZeroIso k E).hom
 
-variable [∀ a : ℝ, HasDerivedCategory ((D E a).Sheaf (ModuleCat.{0} k))]
+variable [∀ a : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (D E a))]
 
 /-- Restriction along the shear identifies the cylinder and band correspondences. -/
 def cylinderIsoBand (a : ℝ) : cylinderPlus k E a ≅ T k E a :=
@@ -143,7 +143,7 @@ def cylinderIsoBand (a : ℝ) : cylinderPlus k E a ≅ T k E a :=
 def bandIsoConvolutionPlus [ProperSpace E] (a : ℝ) : T k E a ≅ convolutionPlus k E a :=
   (cylinderIsoBand k E a).symm ≪≫ (convolutionIsoCylinder k E a).symm
 
-omit [HasDerivedCategory ((TopCat.of (E × E)).Sheaf (ModuleCat.{0} k))] in
+omit [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (E × E)))] in
 private theorem cylinderIsoBand_restrict {a b : ℝ} (h : a ≤ b) :
     corrRestr k (cylinderMap E h) (cylinderInput E b) (cylinderOutput E b) ≫
       (cylinderIsoBand k E a).hom = (cylinderIsoBand k E b).hom ≫ restr k E h := by
@@ -207,8 +207,8 @@ theorem bandIsoConvolutionPlus_aug {a : ℝ} (h : 0 ≤ a) :
     bandIsoConvolutionPlus_unit, aug]
 
 variable [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  [HasDerivedCategory (pt.Sheaf (ModuleCat.{0} k))]
-  [∀ l r : ℝ, HasDerivedCategory ((TopCat.of (Set.Icc l r)).Sheaf (ModuleCat.{0} k))]
+  [HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) pt)]
+  [∀ l r : ℝ, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (TopCat.of (Set.Icc l r)))]
 
 /-- An input supported in degrees `[m,n]` has convolution in degrees `[m,n+finrank ℝ E]`. -/
 theorem isGE_isLE_convolutionPlus_obj (a : ℝ) (F : D₊) (m n : ℤ) [F.IsGE m] [F.IsLE n] :

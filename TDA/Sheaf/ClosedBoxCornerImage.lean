@@ -140,7 +140,7 @@ private theorem isIso_of_square {C : Type*} [Category* C] {A B D E : C}
     (w : f ≫ e.hom = d.hom ≫ g.hom) : IsIso f := IsIso.of_isIso_fac_right w
 
 private theorem isIso_cornerEvaluation_pullback (r : ℝ≥0)
-    (F : DerivedCategory.Plus ((OrthantSheaf.orthantSpace n).Sheaf (ModuleCat.{0} k))) :
+    (F : DerivedCategory.Plus (TopologicalSheaf (ModuleCat.{0} k) (OrthantSheaf.orthantSpace n))) :
     IsIso ((cornerEvaluation n k r).app ((pullbackPlus k (toOrthant n)).obj F)) := by
   have := isIso_lower_restriction n k r
   have h : IsIso (corrRestr k (corner n r) (upperInput n r) (q V r)) := by
@@ -165,9 +165,9 @@ local notation "V" => (Fin n → ℝ)
 
 /-- Evaluation at the lower corner is invertible on the degree-zero Euclidean inverse image. -/
 theorem isIso_cornerEvaluation_inverseImage (r : ℝ≥0)
-    (F : (orthantSpace n).Sheaf (ModuleCat.{0} k)) :
+    (F : TopologicalSheaf (ModuleCat.{0} k) (orthantSpace n)) :
     IsIso ((cornerEvaluation n k r).app ((inverseImage n k).obj F)) := by
-  let e := (singleRightDerivedFunctorPlusIso (TopCat.Sheaf.pullback (ModuleCat.{0} k)
+  let e := (singleRightDerivedFunctorPlusIso (TopologicalSheaf.pullback (ModuleCat.{0} k)
     (toOrthant n)) 0).app F
   exact ((cornerEvaluation n k r).isIso_app_iff_of_iso e).mpr
     (isIso_cornerEvaluation_pullback n k r ((Plus.singleFunctor _ 0).obj F))
@@ -175,7 +175,7 @@ theorem isIso_cornerEvaluation_inverseImage (r : ℝ≥0)
 /-- Evaluation at the lower corner is invertible on objects isomorphic to the inverse image
 of an orthant quotient. -/
 theorem isIso_cornerEvaluation_of_mem_essImage (r : ℝ≥0)
-    {X : Plus ((space V).Sheaf (ModuleCat.{0} k))} (h : (ofModule n k).essImage X) :
+    {X : Plus (TopologicalSheaf (ModuleCat.{0} k) (space V))} (h : (ofModule n k).essImage X) :
     IsIso ((cornerEvaluation n k r).app X) := by
   obtain ⟨M, ⟨e⟩⟩ := h
   exact ((cornerEvaluation n k r).isIso_app_iff_of_iso e).mp

@@ -634,13 +634,10 @@ private theorem triangle_side_endpoints {p q r : Plane} (hccw : 0 < edgeSide (p,
   have hR : 0 < edgeSide (r,p) q := edgeSide_cyclic q r p ▸ hQ
   intro y hy
   simp only [mem_insert_iff, mem_singleton_iff] at hy
-  rcases hy with rfl | rfl | rfl <;> fin_cases i <;>
-    first
-    | exact hccw.le
-    | exact hQ.le
-    | exact hR.le
-    | exact (edgeSide_first _ _).ge
-    | exact (edgeSide_second _ _).ge
+  rcases hy with rfl | rfl | rfl <;> fin_cases i
+  exacts [(edgeSide_first _ _).ge, hQ.le, (edgeSide_second _ _).ge,
+    (edgeSide_second _ _).ge, (edgeSide_first _ _).ge, hR.le,
+    hccw.le, (edgeSide_second _ _).ge, (edgeSide_first _ _).ge]
 
 private theorem triangle_combination (p q r y : Plane) (h : edgeSide (p,q) r ≠ 0) :
     let a := edgeSide (q,r) y / edgeSide (p,q) r
@@ -672,7 +669,8 @@ theorem triangle_mem_iff (p q r y : Plane) (hccw : 0 < edgeSide (p,q) r) :
       change 0 ≤ edgeSide (triangleEdges p q r i) (s • a + t • b)
       rw [edgeSide_combination _ _ _ _ _ hst]
       exact add_nonneg (mul_nonneg hs ha) (mul_nonneg ht hb)
-    exact convexHull_min (triangle_side_endpoints hccw i) hcvx hy
+    exact convexHull_min (s := V) (t := {z | 0 ≤ edgeSide (triangleEdges p q r i) z})
+      (fun y hy => triangle_side_endpoints hccw i y hy) hcvx hy
   · intro hy
     let w : Fin 3 → ℝ :=
       ![edgeSide (q,r) y / edgeSide (p,q) r, edgeSide (r,p) y / edgeSide (p,q) r,

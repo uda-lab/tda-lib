@@ -21,19 +21,19 @@ namespace TDA.Sheaf
 variable (k : Type) [Ring k] {X : TopCat.{0}}
 
 set_option quotPrecheck false in
-local notation "Sh" => X.Sheaf (ModuleCat.{0} k)
+local notation "Sh" => TopologicalSheaf (ModuleCat.{0} k) X
 set_option quotPrecheck false in
 local notation "St[" x "]" =>
-  TopCat.Sheaf.forget (ModuleCat.{0} k) X ⋙ stalkFunctor (ModuleCat.{0} k) x
+  TopologicalSheaf.forget (ModuleCat.{0} k) X ⋙ stalkFunctor (ModuleCat.{0} k) x
 
 /-- Restrict a sheaf to a subspace and take its direct image on the ambient space. -/
 abbrev subspaceRestriction (A : Set X) : Sh ⥤ Sh :=
-  TopCat.Sheaf.pullback (ModuleCat.{0} k) (subspaceInclusion A) ⋙
-    TopCat.Sheaf.pushforward (ModuleCat.{0} k) (subspaceInclusion A)
+  TopologicalSheaf.pullback (ModuleCat.{0} k) (subspaceInclusion A) ⋙
+    TopologicalSheaf.pushforward (ModuleCat.{0} k) (subspaceInclusion A)
 
 /-- The adjunction unit of restriction to a subspace. -/
 abbrev subspaceRestrictionUnit (A : Set X) : 𝟭 Sh ⟶ subspaceRestriction k A :=
-  (TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) (subspaceInclusion A)).unit
+  (TopologicalSheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) (subspaceInclusion A)).unit
 
 /-- Restriction from a subspace to a smaller subspace, as a morphism of sheaves on the
 ambient space. -/
@@ -42,10 +42,10 @@ def subspaceRestrictionMap {A B : Set X} (h : B ⊆ A) :
   let j : TopCat.of B ⟶ TopCat.of A := TopCat.ofHom (ContinuousMap.inclusion h)
   let i := subspaceInclusion A
   let l := subspaceInclusion B
-  whiskerRight (whiskerLeft (TopCat.Sheaf.pullback (ModuleCat.{0} k) i)
-    (TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) j).unit)
-      (TopCat.Sheaf.pushforward (ModuleCat.{0} k) i) ≫
-    whiskerRight (pullbackCompIso k j i).hom (TopCat.Sheaf.pushforward (ModuleCat.{0} k) l)
+  whiskerRight (whiskerLeft (TopologicalSheaf.pullback (ModuleCat.{0} k) i)
+    (TopologicalSheaf.pullbackPushforwardAdjunction (ModuleCat.{0} k) j).unit)
+      (TopologicalSheaf.pushforward (ModuleCat.{0} k) i) ≫
+    whiskerRight (pullbackCompIso k j i).hom (TopologicalSheaf.pushforward (ModuleCat.{0} k) l)
 
 @[reassoc (attr := simp)]
 theorem subspaceRestrictionUnit_comp_map {A B : Set X} (h : B ⊆ A) (F : Sh) :
@@ -59,7 +59,7 @@ theorem isIso_stalk_subspaceRestrictionUnit (A : Set X) (F : Sh)
     {x : X} (hx : x ∈ A) : IsIso ((St[x]).map ((subspaceRestrictionUnit k A).app F)) := by
   let i := subspaceInclusion A
   let z : TopCat.of A := ⟨x, hx⟩
-  let G := (TopCat.Sheaf.pullback (ModuleCat.{0} k) i).obj F
+  let G := (TopologicalSheaf.pullback (ModuleCat.{0} k) i).obj F
   let e := (stalkPushforwardNatIso k (f := i) IsEmbedding.subtypeVal z).app G
   have h : (St[x]).map ((subspaceRestrictionUnit k A).app F) ≫ e.hom =
       (stalkPullbackSheafIso k i F z).hom := by
@@ -139,14 +139,14 @@ private theorem shortExact_of_stalkwise (S : ShortComplex Sh)
   mono_f := by
     let T := ShortComplex.mk (0 : 0 ⟶ S.X₁) S.f (by simp)
     apply (T.exact_iff_mono rfl).1
-    rw [TopCat.Sheaf.exact_iff_stalkFunctor_map_exact]
+    refine (TopCat.Sheaf.exact_iff_stalkFunctor_map_exact T).2 ?_
     intro x
     have hT : (T.map (St[x])).f = 0 := (St[x]).map_zero _ _
     exact ((T.map (St[x])).exact_iff_mono hT).2 (h x).mono_f
   epi_g := by
     let T := ShortComplex.mk S.g (0 : S.X₃ ⟶ 0) (by simp)
     apply (T.exact_iff_epi rfl).1
-    rw [TopCat.Sheaf.exact_iff_stalkFunctor_map_exact]
+    refine (TopCat.Sheaf.exact_iff_stalkFunctor_map_exact T).2 ?_
     intro x
     have hT : (T.map (St[x])).g = 0 := (St[x]).map_zero _ _
     exact ((T.map (St[x])).exact_iff_epi hT).2 (h x).epi_g
