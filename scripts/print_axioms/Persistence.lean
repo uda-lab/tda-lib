@@ -10699,7 +10699,7 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.RationalBottleneck.integerPresentation_finite_length
 #print axioms TDA.Persistence.RationalBottleneck.rationalFiniteAt_eq_offDiagonalBars_get
 #print axioms TDA.Persistence.RationalBottleneck.rationalEssentialAt_eq_essentialBirths_get
-#print axioms TDA.Persistence.RationalBottleneck.mem_offDiagonalBars
+#print axioms TDA.Persistence.RationalBottleneck.RationalDiagram.mem_offDiagonalBars
 #print axioms TDA.Persistence.RationalBottleneck.denominator_mem_common_dvd
 #print axioms TDA.Persistence.RationalBottleneck.denominator_mem_common_dvd_right
 #print axioms TDA.Persistence.Reduction.Counted.PresentationBarcode.Examples.nonunitCancellationFixture_evaluates
