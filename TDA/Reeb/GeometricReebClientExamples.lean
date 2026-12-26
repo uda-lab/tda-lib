@@ -74,11 +74,18 @@ theorem reverse_factor_three (A B : RGraph.RGraphCat) :
 
 theorem presented_height_distance_le_edist {X : Type u} [TopologicalSpace X]
     {f g : C(X, ℝ)} (Hf : RGraph.HeightPresentation f) (Hg : RGraph.HeightPresentation g) :
-    RGraph.constructibleHeightDistance
-        ((RGraph.isConstructibleHeight_iff_nonempty f).2 ⟨Hf⟩)
-        ((RGraph.isConstructibleHeight_iff_nonempty g).2 ⟨Hg⟩) ≤
-      edist (UniformFun.ofFun ⇑f) (UniformFun.ofFun ⇑g) :=
-  RGraph.constructibleHeightDistance_le_edist _ _
+    RGraph.geometricInterleavingDistance Hf.graph Hg.graph ≤
+      edist (UniformFun.ofFun ⇑f) (UniformFun.ofFun ⇑g) := by
+  calc
+    RGraph.geometricInterleavingDistance Hf.graph Hg.graph =
+        RGraph.constructibleHeightDistance
+          ((RGraph.isConstructibleHeight_iff_nonempty f).2 ⟨Hf⟩)
+          ((RGraph.isConstructibleHeight_iff_nonempty g).2 ⟨Hg⟩) := by
+      simpa only [RGraph.constructibleHeightDistance] using
+        (RGraph.geometricInterleavingDistance_congr Hf.reebGraphOfHeightIso
+          Hg.reebGraphOfHeightIso).symm
+    _ ≤ edist (UniformFun.ofFun ⇑f) (UniformFun.ofFun ⇑g) :=
+      RGraph.constructibleHeightDistance_le_edist _ _
 
 def presented_reeb_graphs_iso {X : Type u} {Y : Type v} [TopologicalSpace X]
     [TopologicalSpace Y] {f : C(X, ℝ)} {g : C(Y, ℝ)}
@@ -97,17 +104,28 @@ theorem presented_distance_transport {X : Type u} {Y : Type v} {X' : Type u₁} 
     (Hf' : RGraph.HeightPresentation f') (Hg' : RGraph.HeightPresentation g')
     (e : X ≃ₜ X') (hef : ∀ x, f' (e x) = f x)
     (e' : Y ≃ₜ Y') (heg : ∀ y, g' (e' y) = g y) :
-    RGraph.constructibleHeightDistance
+    RGraph.geometricInterleavingDistance Hf.graph Hg.graph =
+      RGraph.geometricInterleavingDistance Hf'.graph Hg'.graph := by
+  calc
+    RGraph.geometricInterleavingDistance Hf.graph Hg.graph =
+        RGraph.constructibleHeightDistance
+          ((RGraph.isConstructibleHeight_iff_nonempty f).2 ⟨Hf⟩)
+          ((RGraph.isConstructibleHeight_iff_nonempty g).2 ⟨Hg⟩) := by
+      simpa only [RGraph.constructibleHeightDistance] using
+        (RGraph.geometricInterleavingDistance_congr Hf.reebGraphOfHeightIso
+          Hg.reebGraphOfHeightIso).symm
+    _ = RGraph.constructibleHeightDistance
+          ((RGraph.isConstructibleHeight_iff_nonempty f').2 ⟨Hf'⟩)
+          ((RGraph.isConstructibleHeight_iff_nonempty g').2 ⟨Hg'⟩) :=
+      RGraph.constructibleHeightDistance_congr
         ((RGraph.isConstructibleHeight_iff_nonempty f).2 ⟨Hf⟩)
-        ((RGraph.isConstructibleHeight_iff_nonempty g).2 ⟨Hg⟩) =
-      RGraph.constructibleHeightDistance
+        ((RGraph.isConstructibleHeight_iff_nonempty g).2 ⟨Hg⟩)
         ((RGraph.isConstructibleHeight_iff_nonempty f').2 ⟨Hf'⟩)
-        ((RGraph.isConstructibleHeight_iff_nonempty g').2 ⟨Hg'⟩) :=
-  RGraph.constructibleHeightDistance_congr
-    ((RGraph.isConstructibleHeight_iff_nonempty f).2 ⟨Hf⟩)
-    ((RGraph.isConstructibleHeight_iff_nonempty g).2 ⟨Hg⟩)
-    ((RGraph.isConstructibleHeight_iff_nonempty f').2 ⟨Hf'⟩)
-    ((RGraph.isConstructibleHeight_iff_nonempty g').2 ⟨Hg'⟩) e hef e' heg
+        ((RGraph.isConstructibleHeight_iff_nonempty g').2 ⟨Hg'⟩) e hef e' heg
+    _ = RGraph.geometricInterleavingDistance Hf'.graph Hg'.graph := by
+      simpa only [RGraph.constructibleHeightDistance] using
+        RGraph.geometricInterleavingDistance_congr Hf'.reebGraphOfHeightIso
+          Hg'.reebGraphOfHeightIso
 
 theorem graphPL_lifted_presentation_bound {V : Type 1} [Finite V]
     (G : SimpleGraph V) (h g : V → ℝ) :
@@ -121,22 +139,30 @@ theorem graphPL_lifted_presentation_bound {V : Type 1} [Finite V]
       TDA.Mapper.GraphPL.isConstructibleHeight_plHeight G g
     let hfUp : RGraph.IsConstructibleHeight fUp := hf.ulift
     let hgUp : RGraph.IsConstructibleHeight gUp := hg.ulift
-    RGraph.constructibleHeightDistance
-        ((RGraph.isConstructibleHeight_iff_nonempty fUp).2 ⟨hfUp.presentation⟩)
-        ((RGraph.isConstructibleHeight_iff_nonempty gUp).2 ⟨hgUp.presentation⟩) ≤
+    let HfUp : RGraph.HeightPresentation fUp := hfUp.presentation
+    let HgUp : RGraph.HeightPresentation gUp := hgUp.presentation
+    RGraph.geometricInterleavingDistance HfUp.graph HgUp.graph ≤
       edist (UniformFun.ofFun h) (UniformFun.ofFun g) := by
   dsimp only
   let hf := TDA.Mapper.GraphPL.isConstructibleHeight_plHeight G h
   let hg := TDA.Mapper.GraphPL.isConstructibleHeight_plHeight G g
-  let hfUp : RGraph.IsConstructibleHeight
-      ((TDA.Reeb.GraphPL.plHeight G h).comp ⟨ULift.down.{2}, continuous_uliftDown⟩) := hf.ulift
-  let hgUp : RGraph.IsConstructibleHeight
-      ((TDA.Reeb.GraphPL.plHeight G g).comp ⟨ULift.down.{2}, continuous_uliftDown⟩) := hg.ulift
+  let hfUp := hf.ulift
+  let hgUp := hg.ulift
+  let Hf := hf.presentation
+  let Hg := hg.presentation
+  let HfUp := hfUp.presentation
+  let HgUp := hgUp.presentation
   have htransport := presented_distance_transport
-    hf.presentation hg.presentation hfUp.presentation hgUp.presentation
+    Hf Hg HfUp HgUp
     (Homeomorph.ulift.symm) (by intro x; rfl) (Homeomorph.ulift.symm) (by intro x; rfl)
-  rw [← htransport]
-  exact TDA.Mapper.GraphPL.constructibleHeightDistance_plHeight_le_edist G h g
+  calc
+    RGraph.geometricInterleavingDistance HfUp.graph HgUp.graph ≤
+        edist (UniformFun.ofFun (TDA.Reeb.GraphPL.plHeight G h))
+          (UniformFun.ofFun (TDA.Reeb.GraphPL.plHeight G g)) := by
+      rw [← htransport]
+      exact presented_height_distance_le_edist Hf Hg
+    _ = edist (UniformFun.ofFun h) (UniformFun.ofFun g) :=
+      TDA.Reeb.GraphPL.edist_ofFun_plHeight G h g
 
 private def clientGraph : SimpleGraph (ULift.{1} (Fin 4)) := ⊤
 
@@ -163,11 +189,21 @@ example :
     path := TDA.Reeb.GraphRealization.edgePath clientGraph d
     height_mem := by
       intro t
-      change 0 ≤ TDA.Reeb.GraphPL.dartHeight clientGraphHeight d t ∧
-        TDA.Reeb.GraphPL.dartHeight clientGraphHeight d t ≤ 1
-      rcases t.property with ⟨ht0, ht1⟩
-      constructor <;>
-        norm_num [TDA.Reeb.GraphPL.dartHeight, clientGraphHeight, d, v0, v1] <;> linarith
+      change 0 ≤ TDA.Reeb.GraphPL.plHeight clientGraph clientGraphHeight
+          (TDA.Reeb.GraphRealization.edgePath clientGraph d t) ∧
+        TDA.Reeb.GraphPL.plHeight clientGraph clientGraphHeight
+          (TDA.Reeb.GraphRealization.edgePath clientGraph d t) ≤ 1
+      have hpath :
+          TDA.Reeb.GraphRealization.edgePath clientGraph d t =
+            TDA.Reeb.GraphRealization.edgeSegment clientGraph d 0 1 t := by
+        rw [TDA.Reeb.GraphRealization.edgePath_apply,
+          TDA.Reeb.GraphRealization.edgeSegment_apply, Set.Icc.convexComb_zero_one]
+      rw [hpath]
+      have hbounds :=
+        TDA.Reeb.GraphPL.plHeight_edgeSegment_bounds clientGraph clientGraphHeight d 0 1 t
+      simpa [TDA.Reeb.GraphRealization.edgePoint_zero,
+        TDA.Reeb.GraphRealization.edgePoint_one,
+        clientGraphHeight, d, v0, v1] using hbounds
   }
   apply (heightPathBandDistance_lt_iff
     (f := TDA.Reeb.GraphPL.plHeight clientGraph clientGraphHeight)

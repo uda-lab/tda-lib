@@ -4265,6 +4265,7 @@ import TDA
 #print axioms TDA.Reeb.RGraph.isoOfHomeomorph
 #print axioms TDA.Reeb.RGraph.reebGraphOfHeightIsoOfHomeomorph
 #print axioms TDA.Reeb.RGraph.reebGraphOfHeightIso
+#print axioms TDA.Reeb.RGraph.HeightPresentation.reebGraphOfHeightIso
 #print axioms TDA.Reeb.RGraph.HeightPresentation.intervalComponentsIso
 #print axioms TDA.Reeb.RGraph.constructibleHeightDistance
 #print axioms TDA.Reeb.RGraph.constructibleHeightDistance_congr

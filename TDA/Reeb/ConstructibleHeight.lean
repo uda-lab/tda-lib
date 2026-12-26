@@ -270,6 +270,33 @@ def reebGraphOfHeightIsoOfHomeomorph {X : Type u} {Y : Type v} [TopologicalSpace
       exact (height_reebQuotientHomeomorphReebGraphOfHeight hg
         (ReebQuotient.mapHomeomorph e he q')).trans (ReebQuotient.height_mapHomeomorph e he q')
 
+/-- The graph of a supplied height presentation is isomorphic to the graph of the constructible
+height obtained from that presentation. -/
+def HeightPresentation.reebGraphOfHeightIso {X : Type u} [TopologicalSpace X] {f : C(X, ℝ)}
+    (H : HeightPresentation f) :
+    reebGraphOfHeight ((isConstructibleHeight_iff_nonempty f).2 ⟨H⟩) ≅ H.graph := by
+  let hf : IsConstructibleHeight f := (isConstructibleHeight_iff_nonempty f).2 ⟨H⟩
+  let H' : HeightPresentation f := hf.presentation
+  let e : (reebGraphOfHeight hf).obj.left ≃ₜ H.graph.obj.left :=
+    H'.quotientHomeomorph.symm.trans H.quotientHomeomorph
+  refine isoOfHomeomorph e ?_
+  intro x
+  let q : ReebQuotient f := H'.quotientHomeomorph.symm x
+  have hsource : overBaseMap (reebGraphOfHeight hf).obj x = ReebQuotient.height f q := by
+    change (height H'.S (ofFiniteData H'.data)) x = ReebQuotient.height f q
+    have h := H'.height_quotientHomeomorph q
+    have hq : H'.quotientHomeomorph q = x := by
+      change H'.quotientHomeomorph (H'.quotientHomeomorph.symm x) = x
+      exact H'.quotientHomeomorph.apply_symm_apply x
+    rw [hq] at h
+    exact h
+  have htarget : overBaseMap H.graph.obj (H.quotientHomeomorph q) = ReebQuotient.height f q := by
+    change (height H.S (ofFiniteData H.data)) (H.quotientHomeomorph q) = _
+    exact H.height_quotientHomeomorph q
+  change overBaseMap H.graph.obj (H.quotientHomeomorph q) =
+    overBaseMap (reebGraphOfHeight hf).obj x
+  exact htarget.trans hsource.symm
+
 /-- For a carrier `Z : Type`, the Reeb graph of a constructible height is the image of the
 constructible ℝ-space under `quotientRGraphFunctor`. -/
 def reebGraphOfHeightIso {Z : Type} [TopologicalSpace Z] {f : C(Z, ℝ)}
