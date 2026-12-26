@@ -349,9 +349,6 @@ import TDA
 #print axioms TDA.Persistence.rankBarcode_barcodeModule
 #print axioms TDA.Persistence.rankBarcode_eq_iff
 
--- TDA.Persistence.Interval: direct structure-map rank interface for Issue #1836.
-#print axioms TDA.Persistence.structureMapRank_eq_finrank_range
-
 -- TDA.Persistence.RankBarcodeIso: transition-map rank and canonical barcode invariance.
 #print axioms TDA.Persistence.structureMapRank_eq_of_iso
 #print axioms TDA.Persistence.rankBarcode_eq_of_iso
@@ -9445,6 +9442,8 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.FiniteInterval.fiber_eq_classical
 #print axioms TDA.Persistence.intervalMap_eq_classical
 #print axioms TDA.Persistence.intervalModule_obj_eq_classical
+-- TDA.Persistence.Interval: direct structure-map rank interface for Issue #1836.
+#print axioms TDA.Persistence.structureMapRank_eq_finrank_range
 #print axioms TDA.Persistence.IntegerBottleneck.Examples.empty
 #print axioms TDA.Persistence.IntegerBottleneck.Examples.halfBar
 #print axioms TDA.Persistence.IntegerBottleneck.Examples.twoCopies
