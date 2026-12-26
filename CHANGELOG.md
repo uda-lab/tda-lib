@@ -248,18 +248,20 @@ cross-version compatibility promise.
 
 - Concrete presentation wire codes and polynomial-size SAT emission:
   `TDA.Persistence.InterleavingComplexity.Wire` parses rational presentation pairs, rejects
-  zero denominators and ragged relation rows, and validates graded support through the existing
-  validator. `encodePresentation` and `parse_encodePresentation` serialize and recover raw
-  presentations exactly. `SyntaxOK` checks three distinct variable names per clause; `maskOf`
-  densely indexes arbitrary natural names, including distinct labels `0` and `2^64`, and
+  zero denominators and ragged relation rows, accepts unreduced rational coordinates, and
+  validates graded support through the existing validator. `encodePresentation` and
+  `parse_encodePresentation` serialize and recover raw presentations exactly. `SyntaxOK` checks
+  exactly three occurrences with distinct names; `maskOf` densely indexes arbitrary natural names,
+  including distinct labels `0` and `2^64`, and
   `maskOf_none_iff`, `maskOf_of_syntax`, `maskOf_success_pos` and
   `maskOf_success_inverse_iff` certify the source syntax and reduction; `emit_iff` identifies
   positive emitted instances with satisfiable valid syntax. `parse_emitMask` and
   `validate_emitMask` certify the decoded staircase pair. `wireSize_emitMask_bound`,
   `wireSize_emit_none_le` and `wireSize_emit_bound` bound valid and malformed output by a fixed
   degree-sixteen polynomial. `WireExamples` checks empty and sparse-name formulas, repeated and
-  shared names, malformed clause length and denominators, missing and ragged rows, support failure
-  after parsing, zero generators and repeated grades.
+  shared names, malformed clause lengths including four occurrences, both grade-list denominators,
+  unreduced coordinates, missing and ragged rows, support failure after parsing, zero generators
+  and repeated grades.
   This is an independent construction with no paper-equivalence claim.
 
 - Unit-edge subdivision with independent collars: `TDA.Simplicial.Localization.mesh` subdivides a

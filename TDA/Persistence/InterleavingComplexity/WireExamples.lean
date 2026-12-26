@@ -29,7 +29,7 @@ private def missingRows : PresCode :=
   ([], [((false, 0, 1), (false, 0, 1))], [])
 
 private def zeroRelationDenominator : PresCode :=
-  ([], [((false, 0, 0), (false, 0, 1))], [])
+  ([], [((false, 0, 0), (false, 0, 1))], [[]])
 
 private def supportViolationRaw : RawPresentation where
   generatorCount := 1
@@ -69,6 +69,16 @@ private def repeatedGeneratorGrades : PresCode :=
 
 private def sharedNamesFormula : CNFCode :=
   [[(0, true), (1, false), (2, true)], [(0, false), (3, true), (4, false)]]
+
+private def fourOccurrencesThreeNames : CNFCode :=
+  [[(4, true), (7, false), (9, false), (4, false)]]
+
+private def fourDistinctNames : CNFCode :=
+  [[(4, true), (7, false), (9, false), (12, true)]]
+
+private def unreducedRationalPresentation : PresCode :=
+  ([((true, 2, 4), (false, 0, 1))],
+    [((false, 0, 1), (false, 0, 1))], [[false]])
 
 example : GoodSat [] := by
   refine ⟨by simp [SyntaxOK], fun _ => false, ?_⟩
@@ -114,6 +124,15 @@ example : ¬ SyntaxOK [[(4, false), (4, true), (9, false)]] := by
 example : ¬ SyntaxOK [[(4, false), (9, true)]] := by
   decide
 
+example : ¬ SyntaxOK fourOccurrencesThreeNames := by
+  decide
+
+example : ¬ SyntaxOK fourDistinctNames := by
+  decide
+
+example : maskOf fourDistinctNames = none :=
+  (maskOf_none_iff _).2 (by decide)
+
 example : (parse (zeroDenominator, zeroDenominator)).isNone := by
   rfl
 
@@ -124,6 +143,11 @@ example : (parse (missingRows, missingRows)).isNone := by
   rfl
 
 example : (parse (zeroRelationDenominator, zeroRelationDenominator)).isNone := by
+  rfl
+
+example : (parse (unreducedRationalPresentation, unreducedRationalPresentation)).map
+    (fun I => if h : 0 < I.left.generatorCount then
+      I.left.generatorGrade ⟨0, h⟩ 0 else 0) = some (-((2 : ℚ) / 4)) := by
   rfl
 
 example : (parse (supportViolation, supportViolation)).map validateInput =

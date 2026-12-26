@@ -3371,10 +3371,10 @@ Import `TDA.Persistence.InterleavingComplexity.Wire`. `RatCode`, `PointCode`, `P
 and `PairCode` specify signed rational coordinates, grade pairs, presentation lists and pairs
 of presentations. Each presentation stores generator grades, relation grades and relation-by-
 generator Boolean rows. `parse` rejects zero denominators and mismatched row counts or lengths,
-and returns raw input for the existing graded-support validator. `problem` is the set of pairs
-that parse to an input satisfying `oneYes`. `SyntaxOK` requires each CNF clause to
-have three occurrences with distinct variable names; `GoodSat` adds a satisfying Boolean
-assignment.
+accepts unreduced rational coordinates, and returns raw input for the existing graded-support
+validator. `problem` is the set of pairs that parse to an input satisfying `oneYes`. `SyntaxOK`
+requires each CNF clause to have exactly three occurrences with distinct variable names;
+`GoodSat` adds a satisfying Boolean assignment.
 `denseNames` preserves first-occurrence order while removing repeated names, and `maskOf`
 returns no value exactly when syntax is invalid.
 
@@ -3390,11 +3390,12 @@ bit per list entry and one terminator per list; product sizes add. `wireSize_emi
 estimates coordinate codes and row framing, `wireSize_emit_none_le` bounds the fixed rejected
 code, and `wireSize_emit_bound` gives a fixed degree-sixteen polynomial bound in literal
 occurrences, including invalid syntax.
-`WireExamples` checks empty and sparse-name formulas, repeated names, malformed clause length,
-valid shared names across clauses, and that natural labels `0` and `2^64` stay distinct. It also
-checks zero denominators in both grade lists, missing and ragged rows, support failure after
-parsing an encoded raw presentation, zero generators with one empty row, and repeated generator
-grades. This is an independent construction and makes no paper-equivalence claim.
+`WireExamples` checks empty and sparse-name formulas, repeated names, malformed clause lengths
+including four occurrences, valid shared names across clauses, and that natural labels `0` and
+`2^64` stay distinct. It checks zero denominators in both grade lists with valid row shape,
+unreduced rational decoding, missing and ragged rows, support failure after parsing an encoded
+raw presentation, zero generators with one empty row, and repeated generator grades. This is an
+independent construction and makes no paper-equivalence claim.
 
 ### Finite presentations of categorical colimits
 
