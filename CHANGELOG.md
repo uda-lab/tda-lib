@@ -298,7 +298,8 @@ cross-version compatibility promise.
   positive emitted instances with satisfiable valid syntax. `parse_emitMask` and
   `validate_emitMask` certify the decoded staircase pair. `wireSize_emitMask_bound`,
   `wireSize_emit_none_le` and `wireSize_emit_bound` bound valid and malformed output by a fixed
-  degree-sixteen polynomial. `WireExamples` checks empty and sparse-name formulas, repeated and
+  degree-sixteen polynomial; `wireSize_emit_bound_explicit` exposes coefficient `10^18` for
+  direct client use. `WireExamples` checks empty and sparse-name formulas, repeated and
   shared names, malformed clause lengths including four occurrences, both grade-list denominators,
   unreduced coordinates, missing and ragged rows, support failure after parsing, zero generators
   and repeated grades.

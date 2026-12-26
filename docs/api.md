@@ -3389,7 +3389,8 @@ otherwise. `emit_iff` identifies positive emitted instances with `GoodSat`;
 bit per list entry and one terminator per list; product sizes add. `wireSize_emitMask_bound`
 estimates coordinate codes and row framing, `wireSize_emit_none_le` bounds the fixed rejected
 code, and `wireSize_emit_bound` gives a fixed degree-sixteen polynomial bound in literal
-occurrences, including invalid syntax.
+occurrences, including invalid syntax. `wireSize_emit_bound_explicit` exposes coefficient
+`10^18` for clients that need a concrete bound.
 `WireExamples` checks empty and sparse-name formulas, repeated names, malformed clause lengths
 including four occurrences, valid shared names across clauses, and that natural labels `0` and
 `2^64` stay distinct. It checks zero denominators in both grade lists with valid row shape,

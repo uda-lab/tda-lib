@@ -418,3 +418,4 @@ import TDA.Persistence.InterleavingComplexity.ExpandShearPositiveExamples
 import TDA.Persistence.InterleavingComplexity.ExpandBoundaryExamples
 import TDA.Persistence.InterleavingComplexity.GapExamples
 import TDA.Persistence.InterleavingComplexity.WireExamples
+import TDA.Persistence.InterleavingComplexityWireClientExamples

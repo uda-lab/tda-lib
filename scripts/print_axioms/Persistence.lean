@@ -11023,6 +11023,7 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.InterleavingComplexity.wireSize_emit_none_le
 #print axioms TDA.Persistence.InterleavingComplexity.emit_iff
 #print axioms TDA.Persistence.InterleavingComplexity.wireSize_emit_bound
+#print axioms TDA.Persistence.InterleavingComplexity.wireSize_emit_bound_explicit
 
 #print axioms TDA.Persistence.Reduction.faceDegreeComponent
 #print axioms TDA.Persistence.Reduction.degreeRestrictedReduction
