@@ -4,7 +4,7 @@ import TDA.Persistence.Morse.FiniteInputMatching
 
 set_option autoImplicit false
 
-open TDA.Simplicial
+open TDA.Persistence.Reduction.FiniteInput TDA.Simplicial
 
 namespace TDA.Persistence.Morse.Optimal
 

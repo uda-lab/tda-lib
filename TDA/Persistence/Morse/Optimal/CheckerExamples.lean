@@ -28,13 +28,13 @@ private def k2SpokePosition : Fin (input singleEdgeGraph).length :=
   ⟨337, by rw [single_edge_input_length]; omega⟩
 
 private theorem k2RootPosition_cast :
-    (Fin.cast single_edge_input_length.symm (⟨78, by omega⟩ : Fin 590)) =
+    (Fin.cast single_edge_input_length.symm ((78 : Fin 590))) =
       k2RootPosition := by
   apply Fin.ext
   rfl
 
 private theorem k2SpokePosition_cast :
-    (Fin.cast single_edge_input_length.symm (⟨337, by omega⟩ : Fin 590)) =
+    (Fin.cast single_edge_input_length.symm ((337 : Fin 590))) =
       k2SpokePosition := by
   apply Fin.ext
   rfl
@@ -251,8 +251,8 @@ theorem single_edge_one_spoke_certificate :
 theorem single_edge_reversed_pair_rejected :
     ∀ rank : Fin (input singleEdgeGraph).length → ℕ,
       MatchingInput.check (input singleEdgeGraph)
-        [(Fin.cast single_edge_input_length.symm (⟨337, by omega⟩ : Fin 590),
-          Fin.cast single_edge_input_length.symm (⟨78, by omega⟩ : Fin 590))] rank = false := by
+        [(Fin.cast single_edge_input_length.symm ((337 : Fin 590)),
+          Fin.cast single_edge_input_length.symm ((78 : Fin 590)))] rank = false := by
   intro rank
   rw [k2SpokePosition_cast, k2RootPosition_cast]
   apply k2Spoke_check_false_of_not_matching
@@ -269,10 +269,10 @@ theorem single_edge_reversed_pair_rejected :
 theorem single_edge_duplicate_endpoint_rejected :
     ∀ rank : Fin (input singleEdgeGraph).length → ℕ,
       MatchingInput.check (input singleEdgeGraph)
-        [(Fin.cast single_edge_input_length.symm (⟨78, by omega⟩ : Fin 590),
-          Fin.cast single_edge_input_length.symm (⟨337, by omega⟩ : Fin 590)),
-         (Fin.cast single_edge_input_length.symm (⟨78, by omega⟩ : Fin 590),
-          Fin.cast single_edge_input_length.symm (⟨337, by omega⟩ : Fin 590))] rank = false := by
+        [(Fin.cast single_edge_input_length.symm ((78 : Fin 590)),
+          Fin.cast single_edge_input_length.symm ((337 : Fin 590))),
+         (Fin.cast single_edge_input_length.symm ((78 : Fin 590)),
+          Fin.cast single_edge_input_length.symm ((337 : Fin 590)))] rank = false := by
   intro rank
   simp only [k2RootPosition_cast, k2SpokePosition_cast]
   apply k2Spoke_check_false_of_not_matching
@@ -287,11 +287,11 @@ theorem single_edge_duplicate_endpoint_rejected :
 /-- Lowering the spoke rank to two violates the strict inequality on its matched arrow. -/
 theorem single_edge_bad_spoke_rank_rejected :
     ∃ rank : Fin (input singleEdgeGraph).length → ℕ,
-      rank (Fin.cast single_edge_input_length.symm (⟨78, by omega⟩ : Fin 590)) =
-        rank (Fin.cast single_edge_input_length.symm (⟨337, by omega⟩ : Fin 590)) ∧
+      rank (Fin.cast single_edge_input_length.symm ((78 : Fin 590))) =
+        rank (Fin.cast single_edge_input_length.symm ((337 : Fin 590))) ∧
       MatchingInput.check (input singleEdgeGraph)
-        [(Fin.cast single_edge_input_length.symm (⟨78, by omega⟩ : Fin 590),
-          Fin.cast single_edge_input_length.symm (⟨337, by omega⟩ : Fin 590))] rank = false := by
+        [(Fin.cast single_edge_input_length.symm ((78 : Fin 590)),
+          Fin.cast single_edge_input_length.symm ((337 : Fin 590)))] rank = false := by
   refine ⟨k2BadRank, ?_, ?_⟩
   · rw [k2RootPosition_cast, k2SpokePosition_cast]
     simp [k2BadRank, k2GoodRank, k2RootPosition, k2SpokePosition]
