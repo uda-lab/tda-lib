@@ -1,8 +1,10 @@
 import TDA.Stability.FlowContractionIntervalPrecosheaf
 import TDA.Stability.FlowContractionRealModule
+import TDA.Stability.FlowTranslation
 import TDA.Stability.FlowSpaceTranslationOrthant
 import TDA.Stability.FlowSpaceTranslationRay
 import TDA.Stability.FlowBandOppositeDistance
+import Mathlib.LinearAlgebra.Prod
 
 open CategoryTheory
 open scoped NNReal
@@ -53,24 +55,35 @@ example {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
 example :
     ∃ (M Z : TDA.Persistence.PModule.{0, 0, 0} (ZMod 2) ℝ)
       (G : ModuleCat.{0} (ZMod 2) ⥤ ModuleCat.{0} (ZMod 2)),
-      TDA.Persistence.realInterleavingDistance (M ⋙ G) (M ⋙ G) ≤
+      TDA.Persistence.realInterleavingDistance (M ⋙ G) (Z ⋙ G) ≤
         TDA.Persistence.realInterleavingDistance M Z +
-          TDA.Persistence.realInterleavingDistance Z M := by
+          TDA.Persistence.realInterleavingDistance Z Z := by
   let M : TDA.Persistence.PModule.{0, 0, 0} (ZMod 2) ℝ :=
     (Functor.const ℝ).obj (ModuleCat.of (ZMod 2) (ZMod 2))
   let Z : TDA.Persistence.PModule.{0, 0, 0} (ZMod 2) ℝ :=
     (Functor.const ℝ).obj (ModuleCat.of (ZMod 2) (ZMod 2 × ZMod 2))
-  let G : ModuleCat.{0} (ZMod 2) ⥤ ModuleCat.{0} (ZMod 2) := 𝟭 _
+  let G : ModuleCat.{0} (ZMod 2) ⥤ ModuleCat.{0} (ZMod 2) := {
+    obj := fun V => ModuleCat.of (ZMod 2) (V × ZMod 2)
+    map := fun f => ModuleCat.ofHom (f.hom.prodMap LinearMap.id)
+    map_id := by
+      intro V
+      apply ModuleCat.hom_ext
+      ext x <;> simp [LinearMap.prodMap]
+    map_comp := by
+      intro V W X f g
+      apply ModuleCat.hom_ext
+      ext x <;> simp [LinearMap.prodMap]
+  }
   refine ⟨M, Z, G, ?_⟩
   calc
-    TDA.Persistence.realInterleavingDistance (M ⋙ G) (M ⋙ G) ≤
+    TDA.Persistence.realInterleavingDistance (M ⋙ G) (Z ⋙ G) ≤
         TDA.Persistence.realInterleavingDistance (M ⋙ G) (Z ⋙ G) +
-          TDA.Persistence.realInterleavingDistance (Z ⋙ G) (M ⋙ G) :=
+          TDA.Persistence.realInterleavingDistance (Z ⋙ G) (Z ⋙ G) :=
       TDA.Persistence.realInterleavingDistance_triangle _ _ _
     _ ≤ TDA.Persistence.realInterleavingDistance M Z +
-        TDA.Persistence.realInterleavingDistance Z M :=
+        TDA.Persistence.realInterleavingDistance Z Z :=
       add_le_add (realInterleavingDistance_postcomp M Z G)
-        (realInterleavingDistance_postcomp Z M G)
+        (realInterleavingDistance_postcomp Z Z G)
 
 example {R : Type u} [Ring R] {S : Type u'} [Ring S] {U : Type u''} [Ring U]
     (M N P : TDA.Persistence.PModule.{u, 0, w} R ℝ)
@@ -79,9 +92,34 @@ example {R : Type u} [Ring R] {S : Type u'} [Ring S] {U : Type u''} [Ring U]
     (i : (realShift R).Interleaving ε M N)
     (j : (realShift R).Interleaving δ N P) :
     (realShift U).Interleaving (ε + δ) ((M ⋙ G) ⋙ H) ((P ⋙ G) ⋙ H) := by
+  let hId : (realShift R).Compatible (realShift R) (𝟭 _) := {
+    comm := fun a => 𝟙 ((realShift R).obj a)
+    comm_le := by
+      intro a b h M
+      simp
+    comm_zero := by
+      intro M
+      simp
+    comm_comp := by
+      intro a b M
+      simp
+  }
   let hG := Translation.compatibleWhiskeringRight realTranslation G
   let hH := Translation.compatibleWhiskeringRight realTranslation H
-  exact (hG.comp hH).mapInterleaving (i.trans j)
+  let k := ((hId.comp hG).comp hH).mapInterleaving (i.trans j)
+  exact k
+
+example {R : Type u} [Ring R] {S : Type u'} [Ring S] {U : Type u''} [Ring U]
+    (M N P : TDA.Persistence.PModule.{u, 0, w} R ℝ)
+    (G : ModuleCat.{w} R ⥤ ModuleCat.{w'} S)
+    (H : ModuleCat.{w'} S ⥤ ModuleCat.{w''} U) {ε δ : ℝ≥0}
+    (i : (realShift R).Interleaving ε M N)
+    (j : (realShift R).Interleaving δ N P) :
+    (realShift U).interleavingDist ((M ⋙ G) ⋙ H) ((P ⋙ G) ⋙ H) ≤ ε + δ := by
+  let hG := Translation.compatibleWhiskeringRight realTranslation G
+  let hH := Translation.compatibleWhiskeringRight realTranslation H
+  let k := (hG.comp hH).mapInterleaving (i.trans j)
+  exact k.interleavingDist_le
 
 example {R : Type u} [Ring R] {S : Type u'} [Ring S] {U : Type u''} [Ring U]
     (M N : TDA.Persistence.PModule.{u, 0, w} R ℝ)
