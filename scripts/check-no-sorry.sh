@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Fail if an unmarked `sorry` (or `admit`, which is `sorry` under another name)
-# appears in *code* in Lean sources.
+# Fail if an unmarked `sorry`, `admit`, or a direct `sorryAx` reference appears
+# in *code* in Lean sources.
 #
-# A `sorry` is permitted only when its OWN line carries a marker citing the Issue
-# that explicitly authorises the work to land incomplete:
+# A staging hole (`sorry`, `admit`, or a direct `sorryAx` reference) is permitted
+# only when its OWN line carries a marker citing the Issue that explicitly
+# authorises the work to land incomplete:
 #     theorem foo : P := by sorry  -- ALLOW_SORRY: #<n> <reason>
 #
 # Per-line markers with an Issue number are deliberate: every incomplete proof is
@@ -52,7 +53,7 @@ violations="$(LC_ALL=C xargs -0 awk -v mode="$mode" -f scripts/lean-code-scan.aw
 
 if [ -n "$violations" ]; then
   printf '%s\n' "$violations" >&2
-  echo "ERROR ($mode): disallowed 'sorry'/'admit' found above." >&2
+  echo "ERROR ($mode): disallowed 'sorry'/'admit'/'sorryAx' found above." >&2
   if [ "$mode" = stable ]; then
     echo "Stable releases require every staging hole to be discharged." >&2
     exit 1

@@ -102,10 +102,16 @@ noncomputable opaque c : Nat
 unsafe def d : Nat := 0
 EOF
 case_ axiom_inline_command 0 1 <<'EOF'
-set_option linter.auxLemma false in axiom forbidden : True
+set_option linter.auxLemma false in public axiom forbidden : True
+EOF
+case_ axiom_multiple_modifiers 0 1 <<'EOF'
+set_option linter.auxLemma false in public noncomputable axiom forbidden : True
 EOF
 case_ qualified_constant_member 0 0 <<'EOF'
 have hc := PreconnectedSpace.constant inferInstance γ.continuous
+EOF
+case_ direct_sorry_ax 1 0 <<'EOF'
+def hidden : True := sorryAx
 EOF
 case_ axiom_marked_and_prose 0 0 <<'EOF'
 axiom a : True -- ALLOW_AXIOM: #3 owner-authorised
@@ -553,7 +559,10 @@ frontier_guard_case custom_axiom check-no-custom-axiom <<'EOF'
 axiom forbidden : True
 EOF
 frontier_guard_case custom_axiom_wrapped check-no-custom-axiom <<'EOF'
-set_option linter.auxLemma false in axiom forbidden : True
+set_option linter.auxLemma false in public axiom forbidden : True
+EOF
+frontier_guard_case direct_sorryAx check-no-sorry <<'EOF'
+def hidden : True := sorryAx
 EOF
 frontier_symlink_guard_case() {  # frontier_symlink_guard_case <name> <guard>
   local name="$1" guard="$2" d="$tmp/frontier-symlink-guard-$1" got=0 out
@@ -569,7 +578,7 @@ frontier_symlink_guard_case() {  # frontier_symlink_guard_case <name> <guard>
 }
 frontier_symlink_guard_case sorry check-no-sorry
 frontier_symlink_guard_case custom_axiom check-no-custom-axiom
-echo 'Frontier hole/custom-axiom guard self-tests OK (5 cases)'
+echo 'Frontier hole/custom-axiom guard self-tests OK (6 cases)'
 
 # --- merge-conflict marker guard (scripts/check-conflict-markers.sh) -----------------------
 # The real guard runs inside a fixture git repository. Marker lines are built with printf so this

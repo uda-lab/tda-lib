@@ -10,8 +10,9 @@
 # contains a project axiom; the marker only silences this textual guard.
 #
 # Matching checks trust-extending keywords at declaration starts, including after a
-# same-line command separator or `in` command, after the shared lexer removes comments
-# and string literals. Qualified uses such as `PreconnectedSpace.constant` do not trip it.
+# same-line command separator or `in` command, including the `public` modifier, after the
+# shared lexer removes comments and string literals. Qualified uses such as
+# `PreconnectedSpace.constant` do not trip it.
 #
 # FAIL-CLOSED: one `awk` over all files with no error suppression under
 # `set -euo pipefail`; a scanner failure aborts non-zero.

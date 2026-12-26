@@ -11,19 +11,16 @@ exclusion as the rest of the gate.
 No Lean statement in the configured source directory is read or altered here; only
 `ConstantInfo` metadata already produced by `lake build` is inspected.
 
-"Public theorem" excludes exactly the following kinds — each a legitimate, non-claimed
-`.thmInfo` declaration that Lean/Mathlib elaboration produces, not a mathematical result
-a PR is claiming:
+"Public theorem" excludes the following kinds. TDA keeps its existing classifier for
+compatibility; Frontier sets `TDA_COVERAGE_STRICT_PUBLIC=true` and does not use lexical
+generated-name heuristics, so a hand-written theorem named `proof_foo` still needs a pin:
 
-  * anything Lean's own kernel/elaborator considers automatically generated or private —
-    `Lean.isAutoDeclOrPrivate_Internal`, the canonical Lean-core provenance check. It
-    consults the `Environment`'s reserved-name registry and Lean's internal/auxiliary-name
-    conventions, so it covers `.injEq`, `.mk.inj`, `.mk.sizeOf_spec`, `.noConfusion`,
-    `recOn`/`casesOn`/`brecOn` auxiliaries, `.congr_simp`, `match_`/`proof_`/`eq_`
-    equation-compiler auxiliaries and `private` declarations without ever catching a
-    hand-written theorem that happens to be named `.ext` or nested under a namespace
-    component called `mk`. Name-suffix heuristics were tried on the source project and
-    hid hand-proved `@[ext]` lemmas; do not reintroduce them.
+  * In the default TDA mode, `Lean.isAutoDeclOrPrivate_Internal` retains the existing
+    generated-name policy, including Lean's `match_`/`proof_`/`eq_` auxiliary conventions.
+    Frontier uses strict mode instead: it filters actual internal/private names and
+    projections, so a public theorem whose name happens to start with `proof_` is pinned.
+    This may include more generated theorems in Frontier, but cannot hide a user claim by
+    its spelling.
   * `structure`/`class` field projections — a `Prop`-valued field elaborates as a
     `theorem`-kind projection function; these are mechanical accessors, not claimed
     results, and Lean does not classify them as auto-generated — `Environment.isProjectionFn`.
@@ -84,11 +81,15 @@ open Lean System
     `scripts/print_axioms/*.lean`. Callers already restrict to names declared in a library
 module — by iterating that module's own `ModuleData` (see the scan below) rather than
 every constant in the environment — so no module-membership check is repeated here. -/
-private def isPublicProjectTheorem (env : Environment) (n : Name) (info : ConstantInfo) :
+private def isPublicProjectTheorem (strictPublic : Bool) (env : Environment) (n : Name)
+    (info : ConstantInfo) :
     CoreM Bool := do
   match info with
   | .thmInfo _ =>
-    if (← isAutoDeclOrPrivate_Internal n) then return false
+    if strictPublic then
+      if n.isInternal || (privateToUserName? n).isSome then return false
+    else if (← isAutoDeclOrPrivate_Internal n) then
+      return false
     if env.isProjectionFn n then return false
     return true
   | _ => return false
@@ -278,6 +279,7 @@ private def reportPrivatePinTypes (env : Environment) (pinned : Std.HashSet Stri
   let sourceDir := (← IO.getEnv "TDA_COVERAGE_SOURCE_DIR").getD "TDA"
   let pinDir := (← IO.getEnv "TDA_COVERAGE_PIN_DIR").getD "scripts/print_axioms"
   let pinGitDir := (← IO.getEnv "TDA_COVERAGE_PIN_GIT_DIR").getD "scripts/print_axioms"
+  let strictPublic := (← IO.getEnv "TDA_COVERAGE_STRICT_PUBLIC").getD "false" == "true"
   let docsRoot := (← IO.getEnv "TDA_COVERAGE_DOCS_ROOT").getD "."
   let auditOutput := (← IO.getEnv "TDA_COVERAGE_AUDIT_OUTPUT").getD
     ".agents/scratch/full-gate-module-audit.json"
@@ -326,7 +328,7 @@ private def reportPrivatePinTypes (env : Environment) (pinned : Std.HashSet Stri
             privateClaims := privateClaims.push n
             perModuleDeclared := perModuleDeclared.insert modStr
               ((perModuleDeclared.getD modStr #[]).push name)
-          if (← isPublicProjectTheorem env n info) then
+          if (← isPublicProjectTheorem strictPublic env n info) then
             total := total + 1
             unless pinned.contains name do
               missing := missing.push name

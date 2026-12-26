@@ -184,7 +184,7 @@ mkdir -p "$frontier_tmp/.agents/scratch" "$frontier_tmp/TDAFrontier" \
 cat > "$frontier_tmp/TDAFrontier/AxiomAuditFixture.lean" <<'LEAN'
 import Lean
 namespace TDAFrontier.AxiomAuditFixture
-theorem uncovered : True := by trivial
+theorem proof_unpinned : True := by trivial
 end TDAFrontier.AxiomAuditFixture
 LEAN
 cat > "$frontier_tmp/TDA.lean" <<'LEAN'
@@ -225,7 +225,7 @@ TDA_REPO_ROOT="$ROOT" TDA_FRONTIER_FIXTURE="$frontier_tmp" \
   bash "$tmp/scripts/check-axiom-coverage.sh" --frontier \
     > "$tmp/frontier-coverage.log" 2>&1 || coverage_status=$?
 if [ "$coverage_status" -eq 0 ] || \
-   ! grep -F 'MISSING: TDAFrontier.AxiomAuditFixture.uncovered' \
+   ! grep -F 'MISSING: TDAFrontier.AxiomAuditFixture.proof_unpinned' \
      "$tmp/frontier-coverage.log" >/dev/null; then
   cat "$tmp/frontier-coverage.log" >&2
   echo 'FAIL [frontier-unpinned-public]: coverage accepted an unpinned theorem' >&2

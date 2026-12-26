@@ -21,12 +21,14 @@ PROJECT_ROOT="$ROOT"
 IMPORT_ROOT="TDA"
 SOURCE_DIR="TDA"
 PIN_GIT_DIR="scripts/print_axioms"
+STRICT_PUBLIC=false
 AUDIT_OUTPUT="$ROOT/.agents/scratch/full-gate-module-audit.json"
 if [ "${1:-}" = "--frontier" ]; then
   PROJECT_ROOT="$ROOT/frontier"
   IMPORT_ROOT="TDAFrontier"
   SOURCE_DIR="TDAFrontier"
   PIN_GIT_DIR="frontier/scripts/print_axioms"
+  STRICT_PUBLIC=true
   AUDIT_OUTPUT="$ROOT/.agents/scratch/frontier-full-gate-module-audit.json"
 fi
 cd "$PROJECT_ROOT"
@@ -50,6 +52,7 @@ export TDA_COVERAGE_NAMESPACE="$IMPORT_ROOT"
 export TDA_COVERAGE_SOURCE_DIR="$SOURCE_DIR"
 export TDA_COVERAGE_PIN_DIR="scripts/print_axioms"
 export TDA_COVERAGE_PIN_GIT_DIR="$PIN_GIT_DIR"
+export TDA_COVERAGE_STRICT_PUBLIC="$STRICT_PUBLIC"
 export TDA_COVERAGE_DOCS_ROOT="$ROOT"
 export TDA_COVERAGE_AUDIT_OUTPUT="$AUDIT_OUTPUT"
 

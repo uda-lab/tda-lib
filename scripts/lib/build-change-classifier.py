@@ -7,6 +7,7 @@ newlines, and non-UTF-8 names are never split or normalized.
 """
 
 import sys
+import os
 
 
 IGNORED_GENERATED_PREFIXES = (
@@ -35,8 +36,41 @@ def is_build_relevant(path: bytes) -> bool:
     return path.startswith(b"scripts/") or path.startswith(b".github/workflows/")
 
 
-def is_frontier_relevant(path: bytes) -> bool:
+def frontier_lean_symlink_targets(root: bytes) -> set[bytes]:
+    """Tracked files whose contents can supply a Frontier Lean source or pin."""
+    targets: set[bytes] = set()
+    trees = (
+        os.path.join(root, b"frontier", b"TDAFrontier"),
+        os.path.join(root, b"frontier", b"scripts", b"print_axioms"),
+    )
+    for tree in trees:
+        for directory, _, files in os.walk(tree, followlinks=False):
+            for name in files:
+                if not name.endswith(b".lean"):
+                    continue
+                link = os.path.join(directory, name)
+                if not os.path.islink(link):
+                    continue
+                raw_target = os.readlink(link)
+                target = raw_target if os.path.isabs(raw_target) else os.path.normpath(
+                    os.path.join(directory, raw_target)
+                )
+                resolved = os.path.realpath(link)
+                for candidate in (target, resolved):
+                    if os.path.isabs(candidate):
+                        try:
+                            candidate = os.path.relpath(candidate, root)
+                        except ValueError:
+                            continue
+                    if candidate != b".." and not candidate.startswith(b"../"):
+                        targets.add(os.path.normpath(candidate))
+    return targets
+
+
+def is_frontier_relevant(path: bytes, symlink_targets: set[bytes] | None = None) -> bool:
     if path.endswith(b".lean"):
+        return True
+    if symlink_targets is not None and path in symlink_targets:
         return True
     return path in (
         b"lean-toolchain", b"lakefile.toml", b"lakefile.lean", b"lake-manifest.json",
@@ -67,7 +101,12 @@ def main() -> int:
             if not path.startswith(IGNORED_GENERATED_PREFIXES)
         ]
 
-    relevant = is_frontier_relevant if mode == ["--frontier"] else is_build_relevant
+    if mode == ["--frontier"]:
+        root = os.fsencode(os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
+        symlink_targets = frontier_lean_symlink_targets(root)
+        relevant = lambda path: is_frontier_relevant(path, symlink_targets)
+    else:
+        relevant = is_build_relevant
     matches = [path for path in paths if relevant(path)]
     for path in matches:
         print("  " + repr(path))
