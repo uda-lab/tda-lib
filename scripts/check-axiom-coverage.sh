@@ -30,7 +30,10 @@ if [ "${1:-}" = --frontier ]; then
   trap 'rm -rf "$frontier_dir"' EXIT
   SCRIPT="$frontier_dir/check_axiom_coverage.lean"
   sed 's/^import TDA$/import TDAFrontier/' scripts/check_axiom_coverage.lean > "$SCRIPT"
-  grep -qx 'import TDAFrontier' "$SCRIPT"
+  if ! grep -qx 'import TDAFrontier' "$SCRIPT"; then
+    echo "ERROR: no line 'import TDA' in scripts/check_axiom_coverage.lean to rewrite." >&2
+    exit 1
+  fi
   export TDA_COVERAGE_LIBRARY=TDAFrontier
   # The pin advisories compare against the TDA pin list of a merge base.
   unset TDA_PIN_ADVISORY_BASE

@@ -6,7 +6,7 @@
 # transitive ones that the textual guards cannot see.
 #
 # All pins are checked in a single `lake env lean` process: a generated file with
-# `import TDA` followed by every area file's `#print axioms` lines (the same
+# the library import (`import TDA`, or `import TDAFrontier` with `--frontier`) followed by every area file's `#print axioms` lines (the same
 # extraction rule used below to build the expected-name list) runs once, so the
 # whole audit costs one environment load instead of one per area file (#949). The
 # record parser and its decoy/duplicate/missing/malformed diagnostics and the

@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
-# Real Lean regressions for #38 using an isolated TDA root and the unchanged checker.
-# Unsafe fixture proofs exist only in a cleaned temporary directory, never in TDA/.
-# This tests the existing coverage gate; it adds no gate to check.sh and no mathlib build.
+# Real Lean regressions for #38 using an isolated TDA root and the unchanged checker, then
+# for the Frontier package's `--frontier` audit and coverage wrappers on an isolated package.
+# Unsafe fixture proofs exist only in a cleaned temporary directory, never in TDA/ or frontier/.
+# This tests the existing gates; it adds no gate to check.sh and no mathlib build.
 set -euo pipefail
+# The TDA cases run the coverage file directly; this variable would make it strict.
+unset TDA_COVERAGE_LIBRARY
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 if [ "$#" -ne 0 ]; then
