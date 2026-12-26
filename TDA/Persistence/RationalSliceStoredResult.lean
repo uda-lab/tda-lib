@@ -58,6 +58,23 @@ theorem runStored_winner_spec (X : ValidatedInput) :
   exact ⟨z, (candidatePointsStored_perm _).mem_iff.mp hz,
     h.symm.trans (evaluateCandidateStored_eq _ _)⟩
 
+/-- The stored winner's diagrams are the chart diagrams at its selected point. -/
+theorem runStored_winner_chartDiagrams_eq (X : ValidatedInput) :
+    (runStored X).winner.leftDiagram =
+        chartDiagram X.left.raw (runStored X).chartPoint ∧
+      (runStored X).winner.rightDiagram =
+        chartDiagram X.right.raw (runStored X).chartPoint := by
+  obtain ⟨z, _, hwinner⟩ := runStored_winner_spec X
+  constructor
+  · change (runStored X).winner.leftDiagram =
+      chartDiagram X.left.raw (runStored X).winner.chartPoint
+    rw [hwinner]
+    rfl
+  · change (runStored X).winner.rightDiagram =
+      chartDiagram X.right.raw (runStored X).winner.chartPoint
+    rw [hwinner]
+    rfl
+
 /-- The validated stored winner's chart point belongs to the reference candidate list. -/
 theorem runStored_winner_mem (X : ValidatedInput) :
     (runStored X).chartPoint ∈ candidatePoints ⟨X.left.raw, X.right.raw⟩ := by

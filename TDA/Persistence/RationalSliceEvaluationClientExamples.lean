@@ -390,19 +390,7 @@ private theorem clientMatchingFinitePairGradeEndpoints
             (runStored X).winner.rightDiagram j =
           ((generatorHeights X.right.raw (runStored X).chartPoint rightGenerator : ℝ),
             (relationHeights X.right.raw (runStored X).chartPoint rightRelation : ℝ)) := by
-  obtain ⟨z, _, hwinner⟩ := runStored_winner_spec X
-  have hpoint : (runStored X).chartPoint = z := by
-    change (runStored X).winner.chartPoint = z
-    rw [hwinner]
-    rfl
-  have hleft : (runStored X).winner.leftDiagram =
-      chartDiagram X.left.raw (runStored X).chartPoint := by
-    rw [hpoint, hwinner]
-    rfl
-  have hright : (runStored X).winner.rightDiagram =
-      chartDiagram X.right.raw (runStored X).chartPoint := by
-    rw [hpoint, hwinner]
-    rfl
+  obtain ⟨hleft, hright⟩ := runStored_winner_chartDiagrams_eq X
   obtain ⟨leftGenerator, leftRelation, hleft⟩ :=
     clientLeftFiniteIndexGradeEndpoints X.left.raw
       (runStored X).chartPoint

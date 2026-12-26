@@ -28,7 +28,7 @@ cross-version compatibility promise.
   evaluation from fresh validated and invalid raw presentations, permutation invariance, finite
   winner classification and witness cost, and indexed chart-bar provenance through public imports.
   The API adds `computeStored_of_validateInput_eq_ok`, `chartDiagram_finiteBars_eq`,
-  `chartDiagram_essentialBirths_eq`,
+  `chartDiagram_essentialBirths_eq`, and `runStored_winner_chartDiagrams_eq`,
   `denominator_mem_common_dvd` and `denominator_mem_common_dvd_right` to expose the validation
   branch and endpoint-index bridges used by those clients.
 - Supplied constructible-height presentations now expose their graph comparison through

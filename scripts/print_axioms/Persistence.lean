@@ -10260,6 +10260,7 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.RationalSliceMatching.runStored_value_eq
 #print axioms TDA.Persistence.RationalSliceMatching.computeStored_value_eq
 #print axioms TDA.Persistence.RationalSliceMatching.computeStored_of_validateInput_eq_ok
+#print axioms TDA.Persistence.RationalSliceMatching.runStored_winner_chartDiagrams_eq
 #print axioms TDA.Persistence.RationalSliceMatching.runStored_chartPoint_classification
 #print axioms TDA.Persistence.RationalSliceMatching.runStored_witness_cost
 #print axioms TDA.Persistence.RationalSliceMatching.runStored_value_top_iff

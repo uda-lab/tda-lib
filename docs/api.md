@@ -2979,7 +2979,8 @@ the presented modules.
 `computeStored_of_validateInput_eq_ok` exposes the `runStored` result from successful raw-input
 validation. `chartDiagram_finiteBars_eq` and `chartDiagram_essentialBirths_eq` expose the ordinary
 barcode lists used by each rational chart diagram, so clients can follow indexed occurrences
-through the public `PresentationBarcode` output equations.
+through the public `PresentationBarcode` output equations. `runStored_winner_chartDiagrams_eq`
+identifies both diagrams in the selected winner with the chart diagrams at its winning point.
 
 For computation without the module semantics, import
 `TDA.Persistence.RationalSliceStoredKernel`. In `RationalSliceMatching.Stored`, `compute`
