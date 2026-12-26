@@ -2836,6 +2836,21 @@ have chart point `(p_n, q)` with `p_n = 1 / (n + 2)` and `p_n = 1 - 1 / (n + 2)`
 `compactSliceCandidateRightApproachParameter_tendsto`), and
 `compactSliceCandidateValue_leftAxis_tendsto_approachLine` and
 `compactSliceCandidateValue_rightAxis_tendsto_approachLine` give the limits along them.
+`TDA.Persistence.CompactSliceMaximizationClientExamples` uses fresh presentations through the
+public `TDA.Persistence.CompactSliceCandidateSemantics` import to derive a global bound from
+candidate bounds, handle unequal cokernel ranks, find an actual positive line above a strict
+left-axis threshold, evaluate an interior candidate, and check the empty-grade self-distance.
+`TDA.Persistence.CompactSliceMaximizationClientExamples.distance_le_of_candidate_bounds`
+transfers a bound on every generated candidate to the full
+slice matching distance when the coefficient-cokernel finranks agree.
+`TDA.Persistence.CompactSliceMaximizationClientExamples.unequal_finrank_distance_eq_top`
+returns `⊤` when those finranks differ.
+`TDA.Persistence.CompactSliceMaximizationClientExamples.left_axis_threshold_line`
+turns a left-axis point whose candidate value is the supremum and a strict lower threshold
+into an actual positive line above that threshold.
+`TDA.Persistence.CompactSliceMaximizationClientExamples.interior_candidate_slice_value`
+evaluates any interior candidate as the weighted
+bottleneck of its corresponding positive line.
 
 `f2SharedRelation_sliceMatchingDistance_eq_half` and
 `f2SharedRelation_candidateMaximum_eq_half` verify the full supremum and finite maximum for

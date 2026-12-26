@@ -8,6 +8,19 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `TDA.Persistence.CompactSliceMaximizationClientExamples` exercises finite candidate bounds,
+  unequal cokernel ranks, strict approximation from a maximizing left-axis point, direct
+  interior-slice evaluation, and the empty-grade self-distance using fresh client presentations
+  through the public `TDA.Persistence.CompactSliceCandidateSemantics` import.
+  `TDA.Persistence.CompactSliceMaximizationClientExamples.distance_le_of_candidate_bounds`
+  transfers candidatewise bounds to the full distance;
+  `TDA.Persistence.CompactSliceMaximizationClientExamples.unequal_finrank_distance_eq_top`
+  handles unequal cokernel finranks;
+  `TDA.Persistence.CompactSliceMaximizationClientExamples.left_axis_threshold_line`
+  extracts a positive line above a strict threshold; and
+  `TDA.Persistence.CompactSliceMaximizationClientExamples.interior_candidate_slice_value`
+  identifies an interior candidate's actual slice.
+
 - Downstream interface lemmas for support relabelling, cover refinement and order-free Mapper
   modules, exercised by `TDA.Mapper.RelabelRefinementClientExamples`:
   - `mem_usedVertices_of_face`, `mem_usedVertices_iff`, `supportLabel_injOn` and
