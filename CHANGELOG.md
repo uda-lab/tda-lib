@@ -252,12 +252,11 @@ cross-version compatibility promise.
   validator. `encodePresentation` and `parse_encodePresentation` serialize and recover raw
   presentations exactly. `SyntaxOK` checks three distinct variable names per clause; `maskOf`
   densely indexes arbitrary natural names, including distinct labels `0` and `2^64`, and
-  `emit_iff` identifies positive emitted instances with
-  satisfiable valid syntax. `parse_emitMask` and `validate_emitMask` certify the decoded
-  staircase pair, and `wireSize_emit_bound` proves a degree-sixteen polynomial bound for valid
-  and invalid input. `WireExamples` checks empty and sparse-name formulas, repeated and shared
-  names, malformed clause length and denominators, missing and ragged rows, support failure, zero
-  generators and repeated grades.
+  `emit_iff` identifies positive emitted instances with satisfiable valid syntax. `parse_emitMask`
+  and `validate_emitMask` certify the decoded staircase pair, and `wireSize_emit_bound` proves a
+  degree-sixteen polynomial bound for valid and invalid input. `WireExamples` checks empty and
+  sparse-name formulas, repeated and shared names, malformed clause length and denominators,
+  missing and ragged rows, support failure after parsing, zero generators and repeated grades.
   This is an independent construction with no paper-equivalence claim.
 
 - Unit-edge subdivision with independent collars: `TDA.Simplicial.Localization.mesh` subdivides a

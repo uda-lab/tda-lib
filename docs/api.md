@@ -3379,9 +3379,9 @@ returns no value exactly when syntax is invalid.
 otherwise. `emit_iff` identifies positive emitted instances with `GoodSat`;
 `maskOf_none_iff`, `maskOf_of_syntax`, `maskOf_success_pos` and
 `maskOf_success_inverse_iff` state its syntax, dimension and semantic contracts.
-`encodePresentation` and `parse_encodePresentation` serialize a raw presentation pair and
-recover it exactly; `parse_emitMask` and `validate_emitMask` recover the raw and validated
-staircase presentations.
+`encodePresentation` serializes one raw presentation; `parse_encodePresentation` proves that
+two encoded copies recover the raw pair exactly. `parse_emitMask` and `validate_emitMask` recover
+the raw and validated staircase presentations.
 `wireSize_emitMask_bound` estimates coordinate codes and row framing,
 `wireSize_emit_none_le` bounds the fixed rejected code, and `wireSize_emit_bound` gives a fixed
 degree-sixteen polynomial bound in literal occurrences, including invalid syntax.
