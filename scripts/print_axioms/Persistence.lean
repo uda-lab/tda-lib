@@ -10913,6 +10913,7 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.Morse.Optimal.CheckerExamples.empty_graph_checker_accepts_zero
 #print axioms TDA.Persistence.Morse.Optimal.CheckerExamples.empty_graph_checker_accepts_four
 #print axioms TDA.Persistence.Morse.Optimal.CheckerExamples.empty_graph_checker_rejects_five
+#print axioms TDA.Persistence.RationalPresentationInput.validateInput_eq_ok_of_support
 #print axioms TDA.Persistence.Morse.Optimal.decodeFaces_toWire
 #print axioms TDA.Persistence.Morse.Optimal.toWire_faces
 #print axioms TDA.Persistence.Morse.Optimal.toWire_threshold

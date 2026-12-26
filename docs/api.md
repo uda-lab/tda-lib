@@ -6382,7 +6382,9 @@ three such distances by kernel evaluation (#1268).
 generator and relation grades in two coordinates; their `Fin` indices preserve repeated
 occurrences. `validateInput` checks every raw nonzero entry against both grade coordinates
 and returns a validation error before any module semantics are constructed when support
-fails. Each `ValidatedPresentation` converts to
+fails. `validateInput_eq_ok_of_support` proves that supplied support conditions for the left
+and right matrices make `validateInput` return the corresponding `ValidatedPresentation` pair.
+Each `ValidatedPresentation` converts to
 `MatrixPresentation (ZMod 2) (Fin 2 → ℝ) g r` and its presented module. Reindexing its rows
 and columns gives an isomorphic module and preserves each positive-slice barcode and the
 matching distance.

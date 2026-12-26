@@ -398,6 +398,7 @@ import TDA.Persistence.Morse.Optimal.ReverseExamples
 import TDA.Persistence.Morse.Optimal.ForwardExamples
 import TDA.Persistence.Morse.Optimal.ThresholdExamples
 import TDA.Persistence.Morse.Optimal.CheckerExamples
+import TDA.Persistence.AlgebraicCertificatesClientExamples
 import TDA.Persistence.Morse.Optimal.WireParserExamples
 import TDA.Persistence.Morse.Optimal.WireGraphExamples
 import TDA.Persistence.UniverseDescentExamples
