@@ -648,7 +648,7 @@ retain their names. See the release notes for migration and review details.
   `around_range` and one- and two-step height bounds `around_count_le` and
   `around_around_count_le`. The envelope identities `envelope_refine`, `envelope_shift`
   and `envelope_shift_twice` handle refinement and one or two shifts. The rational
-  radius conversion satisfies `eps_doubleRadius` and `eps_zero`, and `roundCell_spec` identifies
+  radius conversion satisfies `eps_doubleRadius`, and `roundCell_spec` identifies
   rational cell rounding with the envelope of the thickened real interval.
 
 - Common-grid Reeb and merge input in `TDA.Reeb.Complexity.Wire` adds `FractionCode`,

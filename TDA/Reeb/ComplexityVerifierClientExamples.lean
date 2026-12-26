@@ -5,13 +5,13 @@ import TDA.Reeb.Complexity.MergeBridge
 namespace TDA.Reeb.Complexity
 
 private def clientGrid : Grid 1 where
-  q := fun i => if i.val = 0 then 0 else 2
+  q := fun i => (i.val : ℚ) + 1 / 7
   increasing := by
     intro i j hij
-    have hi : i.val = 0 ∨ i.val = 1 := by omega
-    have hj : j.val = 0 ∨ j.val = 1 := by omega
-    rcases hi with hi | hi <;> rcases hj with hj | hj <;>
-      simp [hi, hj] at hij ⊢ <;> omega
+    have hval : i.val < j.val := by omega
+    have hcast : (i.val : ℚ) < (j.val : ℚ) := by exact_mod_cast hval
+    change (i.val : ℚ) + (1 / 7 : ℚ) < (j.val : ℚ) + (1 / 7 : ℚ)
+    exact add_lt_add_left hcast _
 
 private def clientMerge : Merge 1 where
   size := fun i => if i.val = 0 then 3 else 1
