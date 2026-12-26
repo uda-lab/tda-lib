@@ -5348,6 +5348,31 @@ and above-capacity budgets. Its public fixtures are
 `TDA.Persistence.Morse.Optimal.ThresholdExamples.triangle_threshold_two` and
 `TDA.Persistence.Morse.Optimal.ThresholdExamples.named_graph_capacity_boundaries`.
 
+`TDA.Persistence.Morse.Optimal.Checker` defines `input G`, a constant-grade finite input for
+the rooted target `target G`. `input_valid` proves that the input lists each target face once,
+with the empty face omitted and faces ordered by cardinality. `reaches_iff_checked` identifies
+an acyclic matching with at least `b` pairs on `target G` with a position-pair list of length at
+least `b` accepted by `MatchingInput.check` on `input G`. `reaches_iff_critical_bound` gives the
+equivalent statement using a `CertifiedMatching` whose number of critical positions plus `2*b`
+is at most the input length. `input_face_card_bounds` records that each input face has cardinality
+from one through three.
+`TDA.Persistence.Morse.Optimal.CheckerExamples` checks 590 positions for the one-edge graph,
+its accepted threshold 252 and rejected threshold 253, a one-pair spoke certificate with 588
+critical positions and the exact 588 + 2 = 590 count, and rejection of a reversed pair, duplicate
+endpoints and an invalid spoke rank. It also checks 11 positions for the empty graph, accepted
+thresholds 0 and 4, and rejected threshold 5. Its public fixtures are
+`TDA.Persistence.Morse.Optimal.CheckerExamples.single_edge_one_spoke_certificate`,
+`TDA.Persistence.Morse.Optimal.CheckerExamples.single_edge_reversed_pair_rejected`,
+`TDA.Persistence.Morse.Optimal.CheckerExamples.single_edge_duplicate_endpoint_rejected`,
+`TDA.Persistence.Morse.Optimal.CheckerExamples.single_edge_bad_spoke_rank_rejected`,
+`TDA.Persistence.Morse.Optimal.CheckerExamples.empty_graph_input_length`,
+`TDA.Persistence.Morse.Optimal.CheckerExamples.single_edge_input_length`,
+`TDA.Persistence.Morse.Optimal.CheckerExamples.single_edge_checker_accepts_252`,
+`TDA.Persistence.Morse.Optimal.CheckerExamples.single_edge_checker_rejects_253`,
+`TDA.Persistence.Morse.Optimal.CheckerExamples.empty_graph_checker_accepts_zero`,
+`TDA.Persistence.Morse.Optimal.CheckerExamples.empty_graph_checker_accepts_four` and
+`TDA.Persistence.Morse.Optimal.CheckerExamples.empty_graph_checker_rejects_five`.
+
 ## Unit cancellation of filtered based complexes
 
 `TDA.Persistence.Morse.UnitCancellation` (imported by `TDA.Persistence`, namespace
