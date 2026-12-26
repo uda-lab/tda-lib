@@ -34,6 +34,14 @@ def loop (P : Ports r c) (b : Fin r → F) : Edge P → F
   | .inr (.inl _) => 0
   | .inr (.inr _) => 0
 
+/-- A filling takes the value of column `j` on every triangle of the patch of `j`. -/
+@[simp] theorem fill_patch (P : Ports r c) (v : Fin c → F) (j : Fin c) (t : PatchTri P j) :
+    fill P v (.inl ⟨j, t⟩) = v j := rfl
+
+/-- A row loop takes the value of row `i` on each of its three row edges. -/
+@[simp] theorem loop_row (P : Ports r c) (b : Fin r → F) (i : Fin r) (h : Fin 3) :
+    loop P b (.inl (i, h)) = b i := rfl
+
 /-- The linear map that extends column coordinates to constant patch fillings. -/
 def fillLinear (P : Ports r c) : (Fin c → F) →ₗ[F] (Tri P → F) where
   toFun := fill P

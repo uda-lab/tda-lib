@@ -14,6 +14,14 @@ cross-version compatibility promise.
   `RGraph.HeightPresentation.geometricInterleavingDistance_eq_constructibleHeightDistance`
   equates the distance of supplied presentation graphs with the constructible-height distance.
 
+- Downstream interface lemmas for the port complex and its simplex stream, exercised by
+  `TDA.Simplicial.PatchClientExamples`:
+  - `TDA.Simplicial.Patch.DecodedHomology` adds `mem_decoded_iff`, `decoded_downClosed`,
+    `decodedHomologyIso`, `decodedHomologyIso_hom` and `finrank_homology_eq_beta2`, which identify
+    the homology of a complex built from the decoded stream with that of the port complex.
+  - `mat_apply`, `fill_patch` and `loop_row` evaluate a matrix entry, a constant patch filling and a
+    row loop.
+
 - Downstream interface lemmas for support thresholds and the unit-edge subdivision, exercised by
   `TDA.Simplicial.LocalizationMeshClientExamples`:
   - `FiniteComplex.sum_face` and `FiniteComplex.card_face` evaluate sums over the faces of one
