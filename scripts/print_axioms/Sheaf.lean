@@ -222,19 +222,6 @@ import TDA
 #print axioms TDA.Sheaf.pullback_preservesFiniteLimits
 #print axioms TDA.Sheaf.pushforward_additive
 #print axioms TDA.Sheaf.pullback_additive
-#print axioms TDA.Sheaf.TopologicalSheaf.epiHomToMathlib
-#print axioms TDA.Sheaf.TopologicalSheaf.faithful_forget
-#print axioms TDA.Sheaf.TopologicalSheaf.injectiveToMathlib
-#print axioms TDA.Sheaf.TopologicalSheaf.instAdditivePresheafForget
-#print axioms TDA.Sheaf.TopologicalSheaf.instEnoughInjectivesOfSheaf
-#print axioms TDA.Sheaf.TopologicalSheaf.instHasBinaryBiproduct
-#print axioms TDA.Sheaf.TopologicalSheaf.instHasLimitsOfShape
-#print axioms TDA.Sheaf.TopologicalSheaf.instIsLeftAdjointPullback
-#print axioms TDA.Sheaf.TopologicalSheaf.instIsRightAdjointPushforward
-#print axioms TDA.Sheaf.TopologicalSheaf.instPreservesFiniteLimitsPresheafForgetOfHasFiniteLimits
-#print axioms TDA.Sheaf.TopologicalSheaf.reflectsIsomorphisms_forget
-#print axioms TDA.Sheaf.stalk_isLeftAdjoint
-#print axioms TDA.Sheaf.stalk_preservesFiniteLimits
 #print axioms TDA.Sheaf.isIso_rightDerivedFunctorPlusUnit_of_exact
 #print axioms TDA.Sheaf.isIso_rightDerivedFunctorPlusUnith_of_exact
 #print axioms TDA.Sheaf.mapCochainComplexPlusCompIso
@@ -3535,3 +3522,17 @@ import TDA
 #print axioms TDA.Sheaf.congrIsoOfEq₂
 #print axioms TDA.Sheaf.congrIsoOfEq₂_hom
 #print axioms TDA.Sheaf.pullbackPlusCongrIso
+
+#print axioms TDA.Sheaf.TopologicalSheaf.epiHomToMathlib
+#print axioms TDA.Sheaf.TopologicalSheaf.faithful_forget
+#print axioms TDA.Sheaf.TopologicalSheaf.injectiveToMathlib
+#print axioms TDA.Sheaf.TopologicalSheaf.instAdditivePresheafForget
+#print axioms TDA.Sheaf.TopologicalSheaf.instEnoughInjectivesOfSheaf
+#print axioms TDA.Sheaf.TopologicalSheaf.instHasBinaryBiproduct
+#print axioms TDA.Sheaf.TopologicalSheaf.instHasLimitsOfShape
+#print axioms TDA.Sheaf.TopologicalSheaf.instIsLeftAdjointPullback
+#print axioms TDA.Sheaf.TopologicalSheaf.instIsRightAdjointPushforward
+#print axioms TDA.Sheaf.TopologicalSheaf.instPreservesFiniteLimitsPresheafForgetOfHasFiniteLimits
+#print axioms TDA.Sheaf.TopologicalSheaf.reflectsIsomorphisms_forget
+#print axioms TDA.Sheaf.stalk_isLeftAdjoint
+#print axioms TDA.Sheaf.stalk_preservesFiniteLimits

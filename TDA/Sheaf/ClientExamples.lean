@@ -247,10 +247,15 @@ theorem isConstructible_Jc :
 theorem gradedBarcode_singleFunctor_Jc :
     gradedBarcode ℚ q2_strictMono
         ((DerivedCategory.singleFunctor _ 1).obj
-          ((extension ℚ q2_strictMono).obj (interval (orient 2) Jc)))
-        (hasConstructibleCohomology_singleFunctor ℚ q2_strictMono isConstructible_Jc 1) 1 =
+          ((TopologicalSheaf.asTarget (extension ℚ q2_strictMono)).obj
+            (interval (orient 2) Jc)))
+        (hasConstructibleCohomology_singleFunctor ℚ q2_strictMono
+          (F := (TopologicalSheaf.asTarget (extension ℚ q2_strictMono)).obj
+            (interval (orient 2) Jc)) isConstructible_Jc 1) 1 =
       {Jc} := by
-  rw [gradedBarcode_singleFunctor ℚ q2_strictMono isConstructible_Jc]
+  refine (gradedBarcode_singleFunctor ℚ q2_strictMono
+    (F := (TopologicalSheaf.asTarget (extension ℚ q2_strictMono)).obj
+      (interval (orient 2) Jc)) isConstructible_Jc 1 1).trans ?_
   exact barcode_sections_extension_Jc
 
 end Derived

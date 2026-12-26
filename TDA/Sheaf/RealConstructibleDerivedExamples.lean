@@ -475,7 +475,7 @@ private def twoCohomologySummands :
 /-- In the derived category, the presentation is isomorphic to `[4, 5)` in degree `0` plus
 `[1, 2)` in degree `1`. -/
 theorem nonSplitPresentation_derivedSplitting :
-    let Φ := extension ℚ ClientExamples.q2_strictMono
+    let Φ := TopologicalSheaf.asTarget (extension ℚ ClientExamples.q2_strictMono)
     Nonempty (Q.obj nonSplitPresentation ≅
       ((singleFunctor _ 0).obj (Φ.obj (interval (orient 2) ⟨4, 5, by decide, by decide⟩)) ⊞
        (singleFunctor _ 1).obj

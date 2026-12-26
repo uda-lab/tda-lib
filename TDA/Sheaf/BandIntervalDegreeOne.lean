@@ -670,7 +670,8 @@ private theorem nonempty_iso_H1T_interval_shifted (hp : StrictMono p)
     (hK : intervalSet (sortedBreakpoints (bandBreakpoints p ε)) K =
       outSet1 ε (intervalSet p J)) :
     Nonempty ((H[k,ε,1]).obj ((TopologicalSheaf.asTarget (extension k hp)).obj (interval _ J)) ≅
-      (extension k (strictMono_sortedBreakpoints _)).obj (interval _ K)) := by
+      (TopologicalSheaf.asTarget (extension k (strictMono_sortedBreakpoints _))).obj
+        (interval _ K)) := by
   obtain ⟨i, j, hij, hJ⟩ := exists_open_endpoints hp J hne
   have hJ' : J = openSegment hij := by
     apply eq_of_alive_iff
@@ -807,7 +808,8 @@ theorem exists_intervalSheaf_H1T (hp : StrictMono p) (J : FiniteInterval (2 * m 
     ∃ K : FiniteInterval (2 * (bandBreakpoints p ε).card + 1),
       intervalSet (sortedBreakpoints (bandBreakpoints p ε)) K = outSet1 ε (intervalSet p J) ∧
         Nonempty ((H[k,ε,1]).obj ((TopologicalSheaf.asTarget (extension k hp)).obj (interval _ J)) ≅
-          (extension k (strictMono_sortedBreakpoints _)).obj (interval _ K)) := by
+          (TopologicalSheaf.asTarget (extension k (strictMono_sortedBreakpoints _))).obj
+            (interval _ K)) := by
   obtain ⟨K, hK⟩ := exists_intervalSet_outSet1 hp J hε hne
   exact ⟨K, hK, nonempty_iso_H1T_interval_shifted hp J hε hne K hK⟩
 
