@@ -26,6 +26,7 @@ import TDA.Reeb.ConstructibleThickeningQuotientExamples
 import TDA.Reeb.FiniteDataGraphExamples
 import TDA.Reeb.GeometricComponentObstructionExamples
 import TDA.Reeb.GeometricDistanceBoundsExamples
+import TDA.Reeb.GeometricReebClientExamples
 import TDA.Reeb.GeometricEnlargementExamples
 import TDA.Reeb.GeometricInterleavingEquivalenceExamples
 import TDA.Reeb.GeometricInterleavingExamples
