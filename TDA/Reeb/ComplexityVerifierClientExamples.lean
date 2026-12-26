@@ -4,20 +4,20 @@ import TDA.Reeb.Complexity.MergeBridge
 
 namespace TDA.Reeb.Complexity
 
-def clientGrid : Grid 0 where
+private def clientGrid : Grid 0 where
   q := fun _ => 0
   increasing := by intro i j hij; omega
 
-def clientMerge : Merge 0 where
+private def clientMerge : Merge 0 where
   size := fun _ => 1
   step := fun e => Fin.elim0 e
   root := rfl
 
-def clientLayers : Layers 0 := clientMerge.layers
+private def clientLayers : Layers 0 := clientMerge.layers
 
-def clientRadius : Radius := ⟨0, le_rfl⟩
+private def clientRadius : Radius := ⟨0, le_rfl⟩
 
-def clientDecision : DecisionCode :=
+private def clientDecision : DecisionCode :=
   writeDecision clientGrid clientLayers clientLayers clientRadius
 
 private theorem clientDecision_decodes :
@@ -75,7 +75,7 @@ private theorem acceptedCertificate_gives_wire_and_geometry (z : List Bool)
     exact hreeb
   · exact (reebAt_iff clientGrid clientLayers clientLayers (eps clientRadius)).1 hreeb
 
-def clientMergeDecision : DecisionCode :=
+private def clientMergeDecision : DecisionCode :=
   writeDecision clientGrid clientMerge.layers clientMerge.layers clientRadius
 
 private theorem clientMergeDecision_decodes :
@@ -132,16 +132,16 @@ private theorem oneAcceptedCertificate_reaches_both_routes :
   obtain ⟨hmerge, hmergeGeom⟩ := acceptedCertificate_gives_merge_wire_and_geometry z hz
   exact ⟨z, hz, hlen, hreeb, hmerge, hreebGeom, hmergeGeom⟩
 
-def emptyClientLayers : Layers 0 where
+private def emptyClientLayers : Layers 0 where
   verts := fun _ => 0
   arcs := fun e => Fin.elim0 e
   left := fun e => Fin.elim0 e
   right := fun e => Fin.elim0 e
 
-def malformedRadiusDecision : DecisionCode :=
+private def malformedRadiusDecision : DecisionCode :=
   ((false, 0, 0), writePair clientGrid clientLayers clientLayers)
 
-def wrongLengthCertificate : List Bool :=
+private def wrongLengthCertificate : List Bool :=
   List.replicate (proofBits clientGrid clientLayers clientLayers clientRadius + 1) false
 
 private theorem wrongLengthCertificate_rejected :
