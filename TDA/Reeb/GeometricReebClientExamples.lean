@@ -2,6 +2,7 @@ import TDA.Reeb.ConstructibleHeightDistance
 import TDA.Reeb.ComponentsDiscrete
 import TDA.Reeb.FunctionalDistortionBand
 import TDA.Reeb.FunctionalDistortionComparison
+import TDA.Reeb.GraphRealization
 import TDA.Mapper.GraphPLConstructibleHeight
 
 open Set
@@ -144,6 +145,45 @@ private def clientGraphHeight (v : ULift.{1} (Fin 4)) : ℝ :=
 
 private def clientGraphHeight' (v : ULift.{1} (Fin 4)) : ℝ :=
   3 - ((v.down.val : ℕ) : ℝ)
+
+example :
+    heightPathDistance (TDA.Reeb.GraphPL.plHeight clientGraph clientGraphHeight)
+      (TDA.Reeb.GraphRealization.vertex clientGraph (ULift.up (0 : Fin 4)))
+      (TDA.Reeb.GraphRealization.vertex clientGraph (ULift.up (1 : Fin 4))) <
+        (2 : ℝ≥0∞) := by
+  let v0 : ULift.{1} (Fin 4) := ULift.up 0
+  let v1 : ULift.{1} (Fin 4) := ULift.up 1
+  let d : clientGraph.Dart := ⟨(v0, v1), by simp [clientGraph, v0, v1]⟩
+  let graphBand : HeightBandPath (TDA.Reeb.GraphPL.plHeight clientGraph clientGraphHeight)
+      (TDA.Reeb.GraphRealization.vertex clientGraph v0)
+      (TDA.Reeb.GraphRealization.vertex clientGraph v1) := {
+    lower := 0
+    upper := 1
+    lower_le_upper := by norm_num
+    path := TDA.Reeb.GraphRealization.edgePath clientGraph d
+    height_mem := by
+      intro t
+      change 0 ≤ TDA.Reeb.GraphPL.dartHeight clientGraphHeight d t ∧
+        TDA.Reeb.GraphPL.dartHeight clientGraphHeight d t ≤ 1
+      rcases t.property with ⟨ht0, ht1⟩
+      constructor <;>
+        norm_num [TDA.Reeb.GraphPL.dartHeight, clientGraphHeight, d, v0, v1] <;> linarith
+  }
+  apply (heightPathBandDistance_lt_iff
+    (f := TDA.Reeb.GraphPL.plHeight clientGraph clientGraphHeight)
+    (x := TDA.Reeb.GraphRealization.vertex clientGraph v0)
+    (x' := TDA.Reeb.GraphRealization.vertex clientGraph v1) (c := 2)).2
+  refine ⟨graphBand, ?_⟩
+  norm_num [graphBand]
+
+example :
+    heightPathDistance (TDA.Reeb.GraphPL.plHeight clientGraph clientGraphHeight)
+      (TDA.Reeb.GraphRealization.vertex clientGraph (ULift.up (0 : Fin 4)))
+      (TDA.Reeb.GraphRealization.vertex clientGraph (ULift.up (1 : Fin 4))) =
+    heightPathBandDistance (TDA.Reeb.GraphPL.plHeight clientGraph clientGraphHeight)
+      (TDA.Reeb.GraphRealization.vertex clientGraph (ULift.up (0 : Fin 4)))
+      (TDA.Reeb.GraphRealization.vertex clientGraph (ULift.up (1 : Fin 4))) :=
+  heightPathDistance_eq_heightPathBandDistance _ _ _
 
 example := graphPL_lifted_presentation_bound clientGraph clientGraphHeight clientGraphHeight'
 
