@@ -180,6 +180,23 @@ theorem triangle_eq (t : Face C.toPre 2) :
     rcases hx with rfl | rfl | rfl <;> exact triVertex_mem t _
   · rw [t.2.2, Finset.card_eq_three.mpr ⟨_, _, _, h01, h02, h12, rfl⟩]
 
+/-- The enumerated vertices of a triangle `{a, b, c}` with `a < b < c`. -/
+theorem triangle_vertices (t : Face C.toPre 2) {a b c : Fin n} (hab : a < b) (hbc : b < c)
+    (ht : t.1 = {a, b, c}) :
+    triVertex t 0 = a ∧ triVertex t 1 = b ∧ triVertex t 2 = c := by
+  have hmono : StrictMono ![a, b, c] := by
+    rw [Fin.strictMono_iff_lt_succ]
+    intro i
+    fin_cases i
+    · exact hab
+    · exact hbc
+  have h : triVertex t = OrderEmbedding.ofStrictMono ![a, b, c] hmono :=
+    (Finset.orderEmbOfFin_unique' t.2.2 fun i => by
+      rw [ht]
+      fin_cases i <;> simp).symm
+  rw [h]
+  exact ⟨rfl, rfl, rfl⟩
+
 theorem edgeLo_mem (e : EdgeOf C) : edgeLo e ∈ e.1 := Finset.orderEmbOfFin_mem _ _ _
 
 theorem edgeHi_mem (e : EdgeOf C) : edgeHi e ∈ e.1 := Finset.orderEmbOfFin_mem _ _ _

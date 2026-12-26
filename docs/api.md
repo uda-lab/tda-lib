@@ -1616,7 +1616,12 @@ under `(coordinateBoundaries C.toPre F 1).mkQ`, and `attainable_iff_filling` by 
 `cost_eq_zero_iff` says that only the zero chain has cost `0`; with the same hypothesis
 `attainable_zero_iff_mem_boundaries` identifies threshold `0` with `z` being a boundary.
 `cost_one` counts the support for unit weights. `attainable_self` and `attainable_mono`
-give the reference cycle's own cost as a threshold and monotonicity in `k`. The fixtures
+give the reference cycle's own cost as a threshold and monotonicity in `k`.
+For a concrete complex, `FiniteComplex.sum_face` rewrites a sum `∑ s : Face C.toPre d, g s.1`,
+for any enumeration of the faces, as the sum of `g` over the stored faces with `d + 1`
+vertices, which `decide` can evaluate; `FiniteComplex.card_face` counts the faces in the same way.
+`TDA.Simplicial.mem_coordinateCycles_succ_iff` says that `x ∈ coordinateCycles K R (n + 1)`
+exactly when `boundaryMatrix K R n *ᵥ x = 0`. The fixtures
 in `TDA.Simplicial.Localization.BasicExamples` use unit weights and the three-edge cycle
 on `Fin 3`: with its filling triangle it attains `0` and `3` (`filled_zero`,
 `filled_three`, `filled_mem_boundaries`); without it, it attains `3` but not `2` or `0`
@@ -1631,7 +1636,9 @@ faces have at most three vertices (`dim`), a weight `weight : EdgeOf base → �
 `positive : ∀ e, 0 < weight e`, and a collar depth `depth` with `depth_pos : 0 < depth`. The
 sides of a triangle `t` with vertices `v₀ < v₁ < v₂` are `side L t 0 = {v₀, v₁}`,
 `side L t 1 = {v₁, v₂}` and `side L t 2 = {v₀, v₂}` (`side_zero_val`, `side_one_val`,
-`side_two_val`), and `perimeter L t` is the sum of their three weights.
+`side_two_val`), and `perimeter L t` is the sum of their three weights. For a triangle
+`{a, b, c}` with `a < b < c`, `triangle_vertices` gives `v₀ = a`, `v₁ = b` and `v₂ = c`; for an
+edge `{a, b}` with `a < b`, `edge_ends` gives its smaller and larger endpoint.
 
 `mesh L : FiniteComplex (vertices L)` replaces each old edge `e` by a path of `L.weight e` unit
 segments and each old triangle `t` by its own collar: ring `0` is the perimeter, traversed
@@ -1668,7 +1675,11 @@ triangles `t` and `t'`: `ringVertex_succ_ne` (rings of distinct triangles),
 `centerVertex_injective`, `ringVertex_succ_ne_centerVertex`, `ringVertex_succ_ne_pathVertex`,
 `centerVertex_ne_pathVertex`, `ringVertex_succ_ne_oldVertex`, `centerVertex_ne_oldVertex`,
 `ringVertex_succ_ne_perimVertex` and `centerVertex_ne_perimVertex`; `oldVertex_injective`
-separates the old vertices. The remaining lemmas on the tagged vertex type `Tag L`
+separates the old vertices. `mem_mesh` states membership of a face through its tags under
+`(numEquiv L).symm`; `numEquiv_symm_oldVertex`, `numEquiv_symm_pathVertex`,
+`numEquiv_symm_perimVertex`, `numEquiv_symm_ringVertex` and `numEquiv_symm_centerVertex` give the
+tag of each vertex map, and `edgeTags_segment` with `edgeTags_mem` gives the tags of a path segment
+and their membership. The remaining lemmas on the tagged vertex type `Tag L`
 (`pathTag_*`, `perimTag_*`, `ringTag_*`, `edgeTags_*`, `tagFaces_*`) serve these proofs; the
 vertex maps with their value and separation lemmas are the interface.
 
@@ -1695,6 +1706,9 @@ each collar from the other collar and the other perimeter); a standalone weight-
 unit triangle at depth `2` (`deep_perimeter`, `deep_vertexFaces`, `deep_edges`,
 `deep_triangles`: `10` vertices, `24` edges, `15` triangles), where each edge of the
 intermediate ring lies in a triangle of both adjacent bands (`deep_intermediate`).
+`TDA.Simplicial.LocalizationMeshClientExamples` (imported by `TDA.Simplicial.Examples`) uses the
+thresholds, the subdivision and its lift on a complex on `Fin 5` with two triangles sharing an
+edge of weight three.
 
 ### Unit-edge lift and the boundary identities for each collar
 
@@ -1705,6 +1719,8 @@ with `[Fintype (Face K (d + 1))]`, `[DecidableEq (Face K (d + 1))]` and `[Finite
 `boundaryMatrix K F d τ σ = if τ.1 ⊆ σ.1 then 1 else 0`, and
 `TDA.Simplicial.boundary_apply_binary` gives
 `(coordinateBoundaryToCycles K F d x : Face K d → F) τ = ∑ σ, if τ.1 ⊆ σ.1 then x σ else 0`.
+`TDA.Simplicial.mem_coordinateCycles_binary` says that `x` is a cycle in degree `d + 1` exactly
+when `∑ σ, if τ.1 ⊆ σ.1 then x σ else 0` is zero for every `d`-face `τ`.
 
 For `L : Plan n`, `liftChain L : Chain1 L.base →ₗ[F] Chain1 (mesh L)` repeats the coefficient of
 each old edge on every segment of its path (`liftChain_segment`) and is zero on the private

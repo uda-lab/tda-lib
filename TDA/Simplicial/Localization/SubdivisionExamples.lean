@@ -22,16 +22,6 @@ open TDA.Simplicial TDA.Simplicial.Patch TDA.Simplicial.Localization
 
 namespace TDA.Simplicial.InternalSubdivisionFixtures
 
-/-! ### Sums over the faces of a fixture complex -/
-
-private theorem sum_faces {n d : ℕ} (C : FiniteComplex n) (g : Finset (Fin n) → ℕ) :
-    ∑ e : Face C.toPre d, g e.1 = ∑ s ∈ C.faces with s.card = d + 1, g s :=
-  (Finset.sum_subtype _ (fun s => by rw [Finset.mem_filter, FiniteComplex.mem_toPre]) g).symm
-
-private theorem card_faces {n d : ℕ} (C : FiniteComplex n) :
-    Fintype.card (Face C.toPre d) = (C.faces.filter fun s => s.card = d + 1).card := by
-  rw [Fintype.card_eq_sum_ones, sum_faces C (fun _ => 1), Finset.card_eq_sum_ones]
-
 /-! ### One triangle with weight `2` on `{0, 2}` at depth `1` -/
 
 /-- The filled triangle on `Fin 3`. -/
@@ -85,7 +75,7 @@ theorem heavy_perimeter : perimeter heavy (tri3Face heavy rfl) = 4 := by
 /-- Three old vertices, one path vertex and five collar vertices. -/
 theorem heavy_vertices : vertices heavy = 9 := by
   rw [vertices_eq, tri3_sum heavy rfl, heavy_perimeter]
-  have := sum_faces (d := 1) tri3 fun s => (if s = {0, 2} then 2 else 1) - 1
+  have := FiniteComplex.sum_face (d := 1) tri3 fun s => (if s = {0, 2} then 2 else 1) - 1
   change ∑ e : EdgeOf tri3, ((if e.1 = {0, 2} then 2 else 1) - 1) = _ at this
   change 3 + ∑ e : EdgeOf tri3, ((if e.1 = {0, 2} then 2 else 1) - 1) + _ = 9
   rw [this]
@@ -94,17 +84,17 @@ theorem heavy_vertices : vertices heavy = 9 := by
 /-- All nine vertex labels are vertices of the subdivision. -/
 theorem heavy_vertexFaces : Fintype.card (Face (mesh heavy).toPre 0) = 9 := by
   rw [card_vertexFaces, tri3_sum heavy rfl, heavy_perimeter]
-  have := sum_faces (d := 1) tri3 fun s => (if s = {0, 2} then 2 else 1) - 1
+  have := FiniteComplex.sum_face (d := 1) tri3 fun s => (if s = {0, 2} then 2 else 1) - 1
   change ∑ e : EdgeOf tri3, ((if e.1 = {0, 2} then 2 else 1) - 1) = _ at this
   change Fintype.card (Face tri3.toPre 0) +
     ∑ e : EdgeOf tri3, ((if e.1 = {0, 2} then 2 else 1) - 1) + _ = 9
-  rw [this, card_faces]
+  rw [this, FiniteComplex.card_face]
   decide
 
 /-- Four segments and sixteen collar edges. -/
 theorem heavy_edges : Fintype.card (EdgeOf (mesh heavy)) = 20 := by
   rw [card_edges, tri3_sum heavy rfl, heavy_perimeter]
-  have := sum_faces (d := 1) tri3 fun s => if s = {0, 2} then 2 else 1
+  have := FiniteComplex.sum_face (d := 1) tri3 fun s => if s = {0, 2} then 2 else 1
   change ∑ e : EdgeOf tri3, (if e.1 = {0, 2} then 2 else 1) = _ at this
   change ∑ e : EdgeOf tri3, (if e.1 = {0, 2} then 2 else 1) + _ = 20
   rw [this]
@@ -374,13 +364,13 @@ theorem edgePlan_counts :
       Fintype.card (Face (mesh edgePlan).toPre 2) = 0 := by
   refine ⟨?_, ?_, ?_⟩
   · rw [card_vertexFaces, segment2_noTri]
-    have := sum_faces (d := 1) segment2 fun _ => 2 - 1
+    have := FiniteComplex.sum_face (d := 1) segment2 fun _ => 2 - 1
     change ∑ e : EdgeOf segment2, (2 - 1) = _ at this
     change Fintype.card (Face segment2.toPre 0) + ∑ e : EdgeOf segment2, (2 - 1) + 0 = 3
-    rw [this, card_faces]
+    rw [this, FiniteComplex.card_face]
     decide
   · rw [card_edges, segment2_noTri]
-    have := sum_faces (d := 1) segment2 fun _ => 2
+    have := FiniteComplex.sum_face (d := 1) segment2 fun _ => 2
     change ∑ e : EdgeOf segment2, 2 = _ at this
     change ∑ e : EdgeOf segment2, 2 + 0 = 2
     rw [this]
@@ -462,7 +452,7 @@ theorem deep_perimeter : perimeter deep (tri3Face deep rfl) = 3 := rfl
 /-- Three old vertices and seven collar vertices. -/
 theorem deep_vertexFaces :
     vertices deep = 10 ∧ Fintype.card (Face (mesh deep).toPre 0) = 10 := by
-  have h0 := sum_faces (d := 1) tri3 fun _ => 1 - 1
+  have h0 := FiniteComplex.sum_face (d := 1) tri3 fun _ => 1 - 1
   change ∑ e : EdgeOf tri3, (1 - 1) = _ at h0
   constructor
   · rw [vertices_eq, tri3_sum deep rfl, deep_perimeter]
@@ -471,13 +461,13 @@ theorem deep_vertexFaces :
     decide
   · rw [card_vertexFaces, tri3_sum deep rfl, deep_perimeter]
     change Fintype.card (Face tri3.toPre 0) + ∑ e : EdgeOf tri3, (1 - 1) + _ = 10
-    rw [h0, card_faces]
+    rw [h0, FiniteComplex.card_face]
     decide
 
 /-- Three segments and twenty-one collar edges. -/
 theorem deep_edges : Fintype.card (EdgeOf (mesh deep)) = 24 := by
   rw [card_edges, tri3_sum deep rfl, deep_perimeter]
-  have := sum_faces (d := 1) tri3 fun _ => 1
+  have := FiniteComplex.sum_face (d := 1) tri3 fun _ => 1
   change ∑ e : EdgeOf tri3, 1 = _ at this
   change ∑ e : EdgeOf tri3, 1 + _ = 24
   rw [this]

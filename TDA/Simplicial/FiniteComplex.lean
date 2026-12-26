@@ -67,6 +67,18 @@ theorem card_totalFace (C : FiniteComplex n) :
     Fintype.card (TDA.Simplicial.TotalFace C.toPre) = C.faces.card := by
   exact Fintype.subtype_card C.faces (fun _ => Iff.rfl)
 
+/-- A sum over the faces of one dimension is a sum over the stored faces of that size. The
+enumeration of the faces is arbitrary, so the right-hand side can be evaluated. -/
+theorem sum_face {M : Type*} [AddCommMonoid M] (C : FiniteComplex n) {d : ℕ}
+    [Fintype (Face C.toPre d)] (g : Finset (Fin n) → M) :
+    ∑ s : Face C.toPre d, g s.1 = ∑ s ∈ C.faces with s.card = d + 1, g s :=
+  (Finset.sum_subtype _ (fun s => by rw [Finset.mem_filter, mem_toPre]) g).symm
+
+/-- The number of faces of one dimension is the number of stored faces of that size. -/
+theorem card_face (C : FiniteComplex n) {d : ℕ} [Fintype (Face C.toPre d)] :
+    Fintype.card (Face C.toPre d) = (C.faces.filter fun s => s.card = d + 1).card := by
+  rw [Fintype.card_eq_sum_ones, C.sum_face fun _ => 1, Finset.card_eq_sum_ones]
+
 /-- Conversion to the preabstract complex faithfully determines the presentation. -/
 theorem toPre_injective :
     Function.Injective (toPre : FiniteComplex n →

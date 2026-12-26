@@ -1090,3 +1090,14 @@ import TDA
 #print axioms TDA.Simplicial.Localization.cycleYes
 #print axioms TDA.Simplicial.Localization.emitUnit_decode
 #print axioms TDA.Simplicial.Localization.emitUnit_iff
+#print axioms TDA.Simplicial.FiniteComplex.sum_face
+#print axioms TDA.Simplicial.FiniteComplex.card_face
+#print axioms TDA.Simplicial.mem_coordinateCycles_succ_iff
+#print axioms TDA.Simplicial.mem_coordinateCycles_binary
+#print axioms TDA.Simplicial.Localization.triangle_vertices
+#print axioms TDA.Simplicial.Localization.numEquiv_symm_oldVertex
+#print axioms TDA.Simplicial.Localization.numEquiv_symm_pathVertex
+#print axioms TDA.Simplicial.Localization.numEquiv_symm_perimVertex
+#print axioms TDA.Simplicial.Localization.numEquiv_symm_ringVertex
+#print axioms TDA.Simplicial.Localization.numEquiv_symm_centerVertex
+#print axioms TDA.Simplicial.Localization.edgeTags_segment

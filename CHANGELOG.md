@@ -14,6 +14,18 @@ cross-version compatibility promise.
   `RGraph.HeightPresentation.geometricInterleavingDistance_eq_constructibleHeightDistance`
   equates the distance of supplied presentation graphs with the constructible-height distance.
 
+- Downstream interface lemmas for support thresholds and the unit-edge subdivision, exercised by
+  `TDA.Simplicial.LocalizationMeshClientExamples`:
+  - `FiniteComplex.sum_face` and `FiniteComplex.card_face` evaluate sums over the faces of one
+    dimension, and their number, on the stored faces.
+  - `mem_coordinateCycles_succ_iff` describes coordinate cycles by the boundary matrix, and
+    `mem_coordinateCycles_binary` describes binary cycles by sums over cofaces.
+  - `Localization.triangle_vertices` gives the enumerated vertices of a triangle `{a, b, c}`.
+  - `Localization.numEquiv_symm_oldVertex`, `numEquiv_symm_pathVertex`,
+    `numEquiv_symm_perimVertex`, `numEquiv_symm_ringVertex` and `numEquiv_symm_centerVertex` give
+    the tag behind each vertex map of the subdivision, and `Localization.edgeTags_segment` gives
+    the tags of a path segment.
+
 - Downstream interface lemmas for support relabelling, cover refinement and order-free Mapper
   modules, exercised by `TDA.Mapper.RelabelRefinementClientExamples`:
   - `mem_usedVertices_of_face`, `mem_usedVertices_iff`, `supportLabel_injOn` and
