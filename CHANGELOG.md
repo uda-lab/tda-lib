@@ -138,6 +138,9 @@ cross-version compatibility promise.
 - Added public round-trip laws for the `TopologicalSheaf` Mathlib carrier and pushforward adapters,
   plus finite-limit preservation bridges for `asSource` and right adjoints. The client examples
   compile degree-zero counit naturality and both PL restriction comparison squares.
+- Added `TDA.Sheaf.BandProjectionClientExamples` with
+  `clientLinearProjection_nonexpanding`, plus downstream clients for projected convolution
+  witnesses, finite direction bounds, and normalized rational point-cloud matching.
 - Changed `isIso_baseChange_of_isIso` to a theorem, with the same `IsIso` instance supplied
   by a registration indexed by the base-change morphism.
 

@@ -11363,6 +11363,17 @@ For a nonzero real pair, `squaredDistance_eq` gives
 `min (u²) (v²) / (u² + v²)`. `squaredDistance_le_half` bounds it by one half and
 `squaredDistance_half_iff` characterizes equality by `|u| = |v|`.
 
+### Band projection downstream client
+
+`TDA.Sheaf.BandProjectionClientExamples` imports the public projection, direction-bound,
+and rational-point modules. It applies the
+closed-ball witness projection and non-expansion bound to a client continuous linear
+functional with operator norm at most one; `clientLinearProjection_nonexpanding` derives the
+distance inequality used by the projection lemmas. The module checks naturality and the
+zero-radius unit, applies the projected graded isometry and finite-direction convolution
+bound, and uses fresh rational point clouds for normalized real-height matching, the
+unequal-cardinality infinite case, and rejection of the zero direction.
+
 ### Exact rational graded interval matching
 
 `TDA.Sheaf.RationalGraded.QE` covers the four bounded nonempty interval shapes, four
