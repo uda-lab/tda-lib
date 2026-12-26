@@ -67,23 +67,22 @@ private def Counted.bind {α β : Type} (run : Counted α)
 
 private def Counted.charge (work : ℕ) : Counted Unit := ⟨(), work⟩
 
-/-- Walk the row indices in order. The empty case charges its constructor branch and bind
-addition. The fixed 128-unit block per row reserves
-32 for range/flatMap/row-loop reads, branches and index updates; 36 for the nine `rowId`
-multiply/add pairs and three edge compare/branch normalizations; and 60 for six record
-constructions, list-cell writes, the two counted-bind work additions, and the six-cell append
-into the suffix. The separate
-serialization pass charges its tag and vertex writes. -/
+/-- Walk the row indices in order. The empty case charges its constructor branch, bind
+addition, and result projections. A direct source-equation tally for a nonempty row step is at
+most 65 units for its range/flatMap and recursive-list work, `rowId` arithmetic, edge
+normalization, six record constructions, counted-bind additions, and append traversal. The
+83-unit budget leaves 18 units of reserve. The separate serialization pass charges its tag and
+vertex writes. -/
 private def rowRun (indices : List ℕ) : List Record × ℕ :=
   match indices with
   | [] =>
-      let counted := (Counted.charge 2).bind fun _ => Counted.pure []
+      let counted := (Counted.charge 7).bind fun _ => Counted.pure []
       (counted.value, counted.work)
   | i :: is =>
       let tail := rowRun is
       let accumulated : Counted (List Record) := ⟨tail.1, tail.2⟩
       let counted := accumulated.bind fun records =>
-        (Counted.charge 128).bind fun _ =>
+        (Counted.charge 83).bind fun _ =>
           Counted.pure (emitRowBlock i ++ records)
       (counted.value, counted.work)
 
@@ -94,19 +93,18 @@ private theorem rowRun_tail_work_le (i : ℕ) (indices : List ℕ) :
 
 /-- Process the columns in the same recursion as `emitColumns`, retaining both counts while
 charging their length traversals, shell and port loops, arithmetic, and appends. The empty
-case charges its constructor branch and bind addition. For length
-`k`, 2048 units cover the column/header setup, the fixed cap loop, recursion and branch work.
-They also cover retained-count updates and the two counted-bind work additions. The
-2048-per-occurrence portion covers one `rows.length` pass, the five `k+3` shell range/map
-families, the `emitColumnPorts` recursion and append, and each occurrence's nested port loops:
-3 private vertices, 5×3 port edges, and 2×2×3 strip triangles (41 loop-body visits, 30 port
-records). It also covers the five shell records contributed by each rim position, their
-`rowId`/`rimId`/`collarId`/`gapId` arithmetic, edge comparisons and triangle compare-swaps.
-It includes occurrence-count accumulation and charges local appends by the left-list lengths
-they traverse. -/
+case charges its constructor branch, bind addition, projections, and copied structure fields.
+For a column with `k` occurrences, a direct source-equation tally is at most `613 + 1760*k`.
+The `1909 + 1812*k` budget leaves 1296 fixed units and 52 units per occurrence in reserve.
+The tally includes the column/header setup, cap loop, recursive and branch work, retained-count
+updates, `rows.length`, five shell range/map families, `emitColumnPorts` recursion and appends,
+and each occurrence's nested port loops: 3 private vertices, 5×3 port edges, and 2×2×3 strip
+triangles (41 loop-body visits, 30 port records). It includes shell records, `rowId`/`rimId`/
+`collarId`/`gapId` arithmetic, edge comparisons, triangle compare-swaps, occurrence-count
+accumulation, counted-bind additions, and local appends by their left-list lengths. -/
 private def columnRun {r : ℕ} (base : ℕ) : List (List (Fin r)) → ColumnRun
   | [] =>
-      let counted : Counted ColumnRun := (Counted.charge 2).bind fun _ =>
+      let counted : Counted ColumnRun := (Counted.charge 11).bind fun _ =>
         Counted.pure (⟨[], base, 0, 0, 0⟩ : ColumnRun)
       { counted.value with work := counted.work }
   | rows :: cols =>
@@ -114,7 +112,7 @@ private def columnRun {r : ℕ} (base : ℕ) : List (List (Fin r)) → ColumnRun
       let tail := columnRun (base + 4 * k + 5) cols
       let accumulated : Counted ColumnRun := ⟨tail, tail.work⟩
       let counted : Counted ColumnRun := accumulated.bind fun tailRun =>
-        (Counted.charge (2048 + 2048 * k)).bind fun _ =>
+        (Counted.charge (1909 + 1812 * k)).bind fun _ =>
           Counted.pure (⟨emitColumn base k rows rfl ++ tailRun.stream,
             tailRun.nextBase, tailRun.columnCount + 1,
             tailRun.occurrenceCount + k, 0⟩ : ColumnRun)
@@ -281,23 +279,21 @@ private structure SerializationRun where
   wire : List ℕ
   work : ℕ
 
-/-- Serialize one record at a time. The fixed eight units cover its input case/read, the two
-charge-expression arithmetic operations, both counted-bind work additions, and the terminal
-branches of the encoded-word length and append traversals. For encoded length `w`, the `9*w`
-charge covers temporary encoding cell writes, each length-pass read/branch/successor, each
-append branch/read/output-cell step, and two units of reserve per word for local position and
-copy work. The empty case charges its constructor branch and bind addition. -/
+/-- Serialize one record at a time. The empty case charges its constructor branch, bind addition,
+and result projections. For encoded length `w`, the `18 + 8*w` charge covers tag selection,
+vertex reads, temporary encoding writes, both length and append traversals, the input case/read,
+tail projections, counted-bind additions, charge arithmetic, and result projections. -/
 private def serializationRun : List Record → SerializationRun
   | [] =>
       let counted : Counted (List ℕ) :=
-        (Counted.charge 2).bind fun _ => Counted.pure []
+        (Counted.charge 7).bind fun _ => Counted.pure []
       ⟨counted.value, counted.work⟩
   | q :: qs =>
       let tail := serializationRun qs
       let recordWire := encodeRecord q
       let accumulated : Counted (List ℕ) := ⟨tail.wire, tail.work⟩
       let counted : Counted (List ℕ) := accumulated.bind fun wire =>
-        (Counted.charge (8 + 9 * recordWire.length)).bind fun _ =>
+        (Counted.charge (18 + 8 * recordWire.length)).bind fun _ =>
           Counted.pure (recordWire ++ wire)
       ⟨counted.value, counted.work⟩
 
@@ -312,13 +308,13 @@ use no explicit reversal. Per record, serialization charges its temporary encodi
 pass including its branch and successor, and append branches, reads and output writes. The `9*R`
 stream charge covers both top-level appends (at most `6*R` for branch/read/cell-write steps) and
 the separate `stream.length` pass (`3*R` for read/branch/successor). The `3*W` envelope charge
-covers the `wire.length` pass. Its fixed 32 units include the terminal branches of both top-level
-appends and length passes, plus envelope field reads and arithmetic forming the bound and
-combined work total. The leading fixed unit charges the terminal branch of `List.range s.r`; the
-trailing fixed unit charges the one subtraction in `decodeRank` after the oracle answer arrives.
-The separate fixed 128 charge covers the seven
-records in `emitPad` and their bounded identifier arithmetic. Compiler substitutions and
-processor instructions are outside this source-equation model. -/
+covers the `wire.length` pass. Its fixed 38 units cover 16 field reads, 18 arithmetic operations,
+and the four terminal branches of both top-level appends and length passes. The leading fixed
+unit charges the terminal branch of `List.range s.r`; the trailing fixed unit charges the one
+subtraction in `decodeRank` after the oracle answer arrives. The separate fixed 52 charge covers
+the seven records in `emitPad` and their bounded identifier arithmetic, whose source-equation
+tally is at most 43. Compiler substitutions and processor instructions are outside this
+source-equation model. -/
 def runEval (s : Sparse) : RunResult :=
   let rows := rowRun (List.range s.r)
   let cols := columnRun (3 * s.r) s.cols
@@ -326,9 +322,9 @@ def runEval (s : Sparse) : RunResult :=
   let stream := rows.1 ++ cols.stream ++ pad
   let serialized := serializationRun stream
   let occurrences := cols.occurrenceCount
-  let envelopeWork := 32 + cols.columnCount + occurrences + 3 * serialized.wire.length
+  let envelopeWork := 38 + cols.columnCount + occurrences + 3 * serialized.wire.length
   let work :=
-    1 + rows.2 + cols.work + 128 + 9 * stream.length + serialized.work + envelopeWork + 1
+    1 + rows.2 + cols.work + 52 + 9 * stream.length + serialized.work + envelopeWork + 1
   let bound := 4096 * (1 + s.r + cols.columnCount + occurrences) + 4095
   ⟨stream, serialized.wire, work, cols.columnCount, bound⟩
 
@@ -381,7 +377,7 @@ private theorem serializationRun_wire (records : List Record) :
       simp [serializationRun, Counted.bind, Counted.charge, Counted.pure, serialize, ih]
 
 private theorem rowRun_work (indices : List ℕ) :
-    (rowRun indices).2 = 2 + 128 * indices.length := by
+    (rowRun indices).2 = 7 + 83 * indices.length := by
   induction indices with
   | nil => rfl
   | cons i is ih =>
@@ -391,7 +387,7 @@ private theorem rowRun_work (indices : List ℕ) :
 private theorem columnRun_work {r : ℕ} (base : ℕ)
     (cols : List (List (Fin r))) :
     (columnRun base cols).work =
-      2 + 2048 * cols.length + 2048 * (cols.map List.length).sum := by
+      11 + 1909 * cols.length + 1812 * (cols.map List.length).sum := by
   induction cols generalizing base with
   | nil => simp [columnRun, Counted.bind, Counted.charge, Counted.pure]
   | cons rows cols ih =>
@@ -401,7 +397,7 @@ private theorem columnRun_work {r : ℕ} (base : ℕ)
 
 private theorem serializationRun_work (records : List Record) :
     (serializationRun records).work =
-      2 + 8 * records.length + 9 * (serializationRun records).wire.length := by
+      7 + 18 * records.length + 8 * (serializationRun records).wire.length := by
   induction records with
   | nil => rfl
   | cons q qs ih =>
@@ -607,10 +603,10 @@ theorem run_work_exact (s : Sparse) :
   have hocc : (columnRun (3 * s.r) s.cols).occurrenceCount = mass s.ports := by
     rw [columnRun_occurrenceCount, hm]
   change 1 + (rowRun (List.range s.r)).2 +
-      (columnRun (3 * s.r) s.cols).work + 128 +
+      (columnRun (3 * s.r) s.cols).work + 52 +
         9 * (runEval s).stream.length +
         (serializationRun (runEval s).stream).work +
-        (32 + (columnRun (3 * s.r) s.cols).columnCount +
+        (38 + (columnRun (3 * s.r) s.cols).columnCount +
           (columnRun (3 * s.r) s.cols).occurrenceCount +
           3 * (runEval s).wire.length) + 1 = _
   rw [rowRun_work, columnRun_work, serializationRun_work, hs, hl,
@@ -649,22 +645,22 @@ private theorem run_counter_components_bound (s : Sparse) :
       (serializationRun (runEval s).stream).work ≤ (runEval s).work := by
   constructor
   · change (rowRun (List.range s.r)).2 ≤
-      1 + (rowRun (List.range s.r)).2 + (columnRun (3 * s.r) s.cols).work + 128 +
+      1 + (rowRun (List.range s.r)).2 + (columnRun (3 * s.r) s.cols).work + 52 +
         9 * (runEval s).stream.length + (serializationRun (runEval s).stream).work +
-        (32 + (columnRun (3 * s.r) s.cols).columnCount +
+        (38 + (columnRun (3 * s.r) s.cols).columnCount +
           (columnRun (3 * s.r) s.cols).occurrenceCount + 3 * (runEval s).wire.length) + 1
     omega
   constructor
   · change (columnRun (3 * s.r) s.cols).work ≤
-      1 + (rowRun (List.range s.r)).2 + (columnRun (3 * s.r) s.cols).work + 128 +
+      1 + (rowRun (List.range s.r)).2 + (columnRun (3 * s.r) s.cols).work + 52 +
         9 * (runEval s).stream.length + (serializationRun (runEval s).stream).work +
-        (32 + (columnRun (3 * s.r) s.cols).columnCount +
+        (38 + (columnRun (3 * s.r) s.cols).columnCount +
           (columnRun (3 * s.r) s.cols).occurrenceCount + 3 * (runEval s).wire.length) + 1
     omega
   · change (serializationRun (runEval s).stream).work ≤
-      1 + (rowRun (List.range s.r)).2 + (columnRun (3 * s.r) s.cols).work + 128 +
+      1 + (rowRun (List.range s.r)).2 + (columnRun (3 * s.r) s.cols).work + 52 +
         9 * (runEval s).stream.length + (serializationRun (runEval s).stream).work +
-        (32 + (columnRun (3 * s.r) s.cols).columnCount +
+        (38 + (columnRun (3 * s.r) s.cols).columnCount +
           (columnRun (3 * s.r) s.cols).occurrenceCount + 3 * (runEval s).wire.length) + 1
     omega
 
@@ -731,10 +727,10 @@ private theorem run_word_intermediates_bound (s : Sparse) :
   have hstream : (runEval s).stream.length ≤ (runEval s).wordBound := by
     have hstreamWork : (runEval s).stream.length ≤ (runEval s).work := by
       change (runEval s).stream.length ≤
-        1 + (rowRun (List.range s.r)).2 + (columnRun (3 * s.r) s.cols).work + 128 +
+        1 + (rowRun (List.range s.r)).2 + (columnRun (3 * s.r) s.cols).work + 52 +
           9 * (runEval s).stream.length +
           (serializationRun (runEval s).stream).work +
-          (32 + (columnRun (3 * s.r) s.cols).columnCount +
+          (38 + (columnRun (3 * s.r) s.cols).columnCount +
             (columnRun (3 * s.r) s.cols).occurrenceCount +
             3 * (runEval s).wire.length) + 1
       omega

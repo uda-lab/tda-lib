@@ -789,9 +789,10 @@ the stream;
 `run_wire_length` gives `15 * s.r + 114 * mass s.ports + 61 * s.cols.length + 19`.
 `run_work_exact` gives the charge
 `410 * s.r + 3121 * s.cols.length + 4012 * mass s.ports + 515`, including recursive
-counter additions, both stream assembly appends, stream and wire length passes, serialization
-temporary writes, length branches and successors, append branches and output writes, and the one
-subtraction in `decodeRank`; `run_work_bound` bounds it by `4096 * scale s`, where
+base-case projections and bind additions, per-record reads and writes, both stream assembly
+appends, stream and wire length passes, serialization temporary writes, length branches and
+successors, append branches and output writes, and the one subtraction in `decodeRank`;
+`run_work_bound` bounds it by `4096 * scale s`, where
 `scale s = 2 + s.cols.length + mass s.ports + s.r`. The returned `wordBound` is computed from
 the retained column and occurrence counts as `4096 * (2 + r + c + N) - 1`, using the equivalent
 construction `4096 * (1 + r + c + N) + 4095` so the multiplication intermediate also fits in

@@ -24,6 +24,8 @@ example : (run emptyInput).1 =
     [.v 0, .v 1, .v 2, .e 0 1, .e 0 2, .e 1 2, .t 0 1 2] := by
   decide
 
+example : (run emptyInput).1 = emit emptyInput := run_fst emptyInput
+
 example : (runEval emptyInput).columnCount = 0 := by
   simpa [emptyInput] using run_columnCount emptyInput
 
