@@ -3391,7 +3391,8 @@ otherwise. `emit_iff` identifies positive emitted instances with `GoodSat`;
 bit per list entry and one terminator per list; product sizes add. `wireSize_emitMask_bound`
 estimates coordinate codes and row framing, `wireSize_emit_none_le` bounds the fixed rejected
 code, and `wireSize_emit_bound` gives a fixed degree-sixteen polynomial bound in literal
-occurrences, including invalid syntax.
+occurrences, including invalid syntax. `wireSize_emit_bound_explicit` exposes coefficient
+`10^18` for clients that need a concrete bound.
 `WireExamples` checks empty and sparse-name formulas, repeated names, malformed clause lengths
 including four occurrences, valid shared names across clauses, and that natural labels `0` and
 `2^64` stay distinct. It checks zero denominators in both grade lists with valid row shape,
@@ -7472,7 +7473,8 @@ levels. Its real range is their union (`around_range`). On an original grid of
 `n + 1` levels, one and two applications at the same radius have at most `3 * (n + 1)`
 and `5 * (n + 1)` levels (`around_count_le`, `around_around_count_le`).
 `eps_doubleRadius` identifies the real cast via `eps` of the rational `doubleRadius`
-with the sum of two copies of the cast radius.
+with the sum of two copies of the cast radius, and `eps_zero` identifies the zero rational
+radius with `0`.
 
 `envelope_refine` absorbs the envelope on a grid containing the original levels.
 `envelope_shift` absorbs the inner envelope before thickening at radius `ε` when the

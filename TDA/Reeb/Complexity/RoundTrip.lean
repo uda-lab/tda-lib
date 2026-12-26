@@ -10,11 +10,6 @@ variable {S : CriticalValues n} {T : CriticalValues m} {U : CriticalValues k}
 variable {L N : Layers n}
 variable {ε : ℝ≥0}
 
-private theorem eps_zero_radius : eps ⟨0, le_rfl⟩ = 0 := by
-  apply NNReal.eq
-  change ((0 : ℚ) : ℝ) = 0
-  norm_num
-
 /-- The two composites of natural tables agree with the double-thickening maps on every cell
 of the test grid. -/
 def Round (h : Adequate S T ε) (U : CriticalValues k)
@@ -184,14 +179,14 @@ private theorem selectedCell_iff
       let c₁ := roundCell t u r c
       let c₂ := roundCell g u ⟨r.val + r.val, add_nonneg r.property r.property⟩ c
       let h₀ : g.real.envelope I = g.real.envelope (view t.real c₀) := by
-        rw [roundCell_spec, eps_zero_radius, thicken_zero]
+        rw [roundCell_spec, eps_zero, thicken_zero]
         exact (envelope_refine h.base I).symm
       let h₁ : g.real.envelope (thicken (eps r) (view t.real c₀)) =
           g.real.envelope (view t.real c₁) := by
         calc
           g.real.envelope (thicken (eps r) (view t.real c₀)) =
               g.real.envelope (thicken (eps r) I) := by
-                rw [roundCell_spec, eps_zero_radius, thicken_zero]
+                rw [roundCell_spec, eps_zero, thicken_zero]
                 exact envelope_shift h.shift I
           _ = g.real.envelope (view t.real c₁) := by
                 rw [roundCell_spec]
@@ -249,14 +244,14 @@ private theorem selectedCell_iff
         let c₁ := roundCell t u r c
         let c₂ := roundCell g u ⟨r.val + r.val, add_nonneg r.property r.property⟩ c
         let h₀ : g.real.envelope I = g.real.envelope (view t.real c₀) := by
-          rw [roundCell_spec, eps_zero_radius, thicken_zero]
+          rw [roundCell_spec, eps_zero, thicken_zero]
           exact (envelope_refine h.base I).symm
         let h₁ : g.real.envelope (thicken (eps r) (view t.real c₀)) =
             g.real.envelope (view t.real c₁) := by
           calc
             g.real.envelope (thicken (eps r) (view t.real c₀)) =
                 g.real.envelope (thicken (eps r) I) := by
-                  rw [roundCell_spec, eps_zero_radius, thicken_zero]
+                  rw [roundCell_spec, eps_zero, thicken_zero]
                   exact envelope_shift h.shift I
             _ = g.real.envelope (view t.real c₁) := by
                   rw [roundCell_spec]
@@ -309,7 +304,7 @@ private theorem selectedCell_iff
               (le_thicken (eps r) (thicken (eps r) I))) (Quot.mk link x)) ↔
           Quot.mk link z₁ = Quot.mk link x₂
         have hc₀ : view t.real c₀ = t.real.envelope I := by
-          rw [roundCell_spec, eps_zero_radius, thicken_zero]
+          rw [roundCell_spec, eps_zero, thicken_zero]
         have hc₁ : view t.real c₁ = t.real.envelope (thicken (eps r) I) :=
           roundCell_spec _ _ _ _
         have htgtA : g.real.envelope (thicken (eps r) I) =
@@ -402,14 +397,14 @@ theorem round_iff_selectedRunTokens
         let c₁ := roundCell t u r c
         let c₂ := roundCell g u ⟨r.val + r.val, add_nonneg r.property r.property⟩ c
         let h₀ : g.real.envelope I = g.real.envelope (view t.real c₀) := by
-          rw [roundCell_spec, eps_zero_radius, thicken_zero]
+          rw [roundCell_spec, eps_zero, thicken_zero]
           exact (envelope_refine h.base I).symm
         let h₁ : g.real.envelope (thicken (eps r) (view t.real c₀)) =
             g.real.envelope (view t.real c₁) := by
           calc
             g.real.envelope (thicken (eps r) (view t.real c₀)) =
                 g.real.envelope (thicken (eps r) I) := by
-                  rw [roundCell_spec, eps_zero_radius, thicken_zero]
+                  rw [roundCell_spec, eps_zero, thicken_zero]
                   exact envelope_shift h.shift I
             _ = g.real.envelope (view t.real c₁) := by
                   rw [roundCell_spec]
