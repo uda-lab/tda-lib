@@ -8,6 +8,22 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `TDA.Persistence.CompactSliceMaximizationClientExamples` supplies generic theorems for
+  candidatewise bounds, unequal cokernel ranks, strict thresholds at a maximizing left-axis
+  point, and interior slice evaluation. Its fresh client presentations exercise the equal-rank
+  candidate bound and empty-grade self-distance through public leaf imports.
+  `TDA.Persistence.MatrixPresentation.coefficientCokernel_finrank_eq_of_coefficients_eq`
+  gives equal coefficient-cokernel finranks for same-shape presentations with equal coefficient
+  matrices, independent of their generator and relation grades.
+  `TDA.Persistence.CompactSliceMaximizationClientExamples.distance_le_of_candidate_bounds`
+  transfers candidatewise bounds to the full distance;
+  `TDA.Persistence.CompactSliceMaximizationClientExamples.unequal_finrank_distance_eq_top`
+  handles unequal cokernel finranks;
+  `TDA.Persistence.CompactSliceMaximizationClientExamples.left_axis_threshold_line`
+  extracts a positive line above a strict threshold for equal or unequal coefficient-cokernel
+  finranks; and
+  `TDA.Persistence.CompactSliceMaximizationClientExamples.interior_candidate_slice_value`
+  identifies an interior candidate's actual slice.
 - Supplied constructible-height presentations now expose their graph comparison through
   `RGraph.HeightPresentation.reebGraphOfHeightIso`, identifying that presentation graph with
   the graph selected by `RGraph.reebGraphOfHeight`. The companion
