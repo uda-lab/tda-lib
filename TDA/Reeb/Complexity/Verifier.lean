@@ -206,32 +206,10 @@ private theorem active_source (g : Grid n) (t : Grid m) (L : Layers n)
       support g.real L x ≤ g.real.envelope (view t.real c) := by
   rw [activeBit_roundCell_iff, eps_zeroRadius, thicken_zero]
 
-private theorem linked_interval (g : Grid n) (L : Layers n) {I : OpenInterval}
-    (c : Cell n) (h : g.real.envelope I = g.real.envelope (view g.real c))
-    (x y : Active g.real L I) :
-    linkedBit g L c x.val y.val = true ↔ Quot.mk link x = Quot.mk link y := by
-  let e := moveEq g.real L h
-  let x' : Active g.real L (view g.real c) := ⟨x.val, x.property.trans h.le⟩
-  let y' : Active g.real L (view g.real c) := ⟨y.val, y.property.trans h.le⟩
-  have he : Quot.mk link x' = Quot.mk link y' ↔ Quot.mk link x = Quot.mk link y :=
-    @Function.Injective.eq_iff _ _ e e.injective (Quot.mk link x) (Quot.mk link y)
-  exact (linkedBit_iff g L c x' y').trans he
-
 private theorem linked_rounded (g : Grid n) (t : Grid m) (r : Radius) (L : Layers n)
     (c : Cell m) (x y : Active g.real L (thicken (eps r) (view t.real c))) :
     linkedBit g L (roundCell g t r c) x.val y.val = true ↔ Quot.mk link x = Quot.mk link y :=
-  linked_interval g L _ (by rw [roundCell_spec, g.real.envelope_envelope]) x y
-
-private theorem linked_active (g : Grid n) (L : Layers n) (c : Cell n) (x y : Token L)
-    (h : linkedBit g L c x y = true) :
-    activeBit g L c x = true ∧ activeBit g L c y = true := by
-  constructor
-  · cases hx : activeBit g L c x
-    · exact False.elim (Bool.false_ne_true ((reachTable_inactive_entry g L c _ x y (.inl hx)).symm.trans h))
-    · rfl
-  · cases hy : activeBit g L c y
-    · exact False.elim (Bool.false_ne_true ((reachTable_inactive_entry g L c _ x y (.inr hy)).symm.trans h))
-    · rfl
+  linkedBit_iff_of_view_eq g L (roundCell_spec g t r c) x y
 
 private theorem allCells {f : Cell m → Bool} : (cells m).all f = true ↔ ∀ c, f c = true :=
   List.all_eq_true.trans ⟨fun h c => h c (mem_cells c), fun h c _ => h c⟩
@@ -294,15 +272,14 @@ private theorem withinValid_iff (g : Grid n) (t : Grid m) (r : Radius) (L N : La
   have source c (x y : Active g.real L (view t.real c)) :
       linkedBit g L (roundCell g t zeroRadius c) x.val y.val = true ↔
         Quot.mk link x = Quot.mk link y :=
-    linked_interval g L _ (by rw [roundCell_spec, eps_zeroRadius, thicken_zero,
-      g.real.envelope_envelope]) x y
+    linkedBit_iff_of_view_eq g L (by rw [roundCell_spec, eps_zeroRadius, thicken_zero]) x y
   constructor
   · intro h c x y e
     apply (linked_rounded g t r N c _ _).1
     simpa only [hf c x, hf c y, List.head?_cons, selectedLinked] using
       h c x.val y.val ((source c x y).2 e)
   · intro h c x y e
-    obtain ⟨hx, hy⟩ := linked_active g L _ x y e
+    obtain ⟨hx, hy⟩ := activeBit_of_linkedBit g L _ e
     let a : Active g.real L (view t.real c) := ⟨x, (active_source g t L c x).1 hx⟩
     let b : Active g.real L (view t.real c) := ⟨y, (active_source g t L c y).1 hy⟩
     have hra : row c x = [(f c a).val] := hf c a

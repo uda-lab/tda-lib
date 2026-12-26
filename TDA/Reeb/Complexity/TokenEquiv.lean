@@ -455,6 +455,8 @@ private theorem partsEquiv_arc_rep (S : CriticalValues n) (L : Layers n)
       (homOfLE ((x.property.trans hU.symm.le).trans hU.le))
       (homOfLE (by simpa [support] using h)) ((L.data.edgeLabel S e) z))
 
+/-- The class of an active vertex token, through the vertex label mapped into the envelope and
+back along the envelope unit. `partsEquiv_mk_vertex` names the component by a point. -/
 theorem partsEquiv_vertexLabel (S : CriticalValues n) (L : Layers n)
     {I : OpenInterval} (i : Fin (n + 1)) (v : Fin (L.verts i))
     (h : S.J i ≤ S.envelope I) :
@@ -466,6 +468,8 @@ theorem partsEquiv_vertexLabel (S : CriticalValues n) (L : Layers n)
         ((L.data.toCosheaf S).map (homOfLE h) ((L.data.vertexLabel S i) v)) := by
   exact partsEquiv_vertex_rep S L i v h
 
+/-- The class of an active arc token, through the arc label mapped into the envelope and back
+along the envelope unit. `partsEquiv_mk_arc` names the component by a point. -/
 theorem partsEquiv_arcLabel (S : CriticalValues n) (L : Layers n)
     {I : OpenInterval} (e : Fin n) (z : Fin (L.arcs e))
     (h : S.K e ≤ S.envelope I) :
@@ -477,6 +481,7 @@ theorem partsEquiv_arcLabel (S : CriticalValues n) (L : Layers n)
         ((L.data.toCosheaf S).map (homOfLE h) ((L.data.edgeLabel S e) z)) := by
   exact partsEquiv_arc_rep S L e z h
 
+/-- The inverse form of `partsEquiv_vertexLabel`. -/
 theorem partsEquiv_symm_vertexLabel (S : CriticalValues n) (L : Layers n)
     {I : OpenInterval} (i : Fin (n + 1)) (v : Fin (L.verts i))
     (h : S.J i ≤ S.envelope I) :
@@ -505,6 +510,7 @@ theorem partsEquiv_symm_vertexLabel (S : CriticalValues n) (L : Layers n)
       (homOfLE (by simpa [support] using h)) ((L.data.vertexLabel S i) v)
   rw [← hnormal, Equiv.symm_apply_apply, moveEq_symm_mk S L hU.symm x']
 
+/-- The inverse form of `partsEquiv_arcLabel`. -/
 theorem partsEquiv_symm_arcLabel (S : CriticalValues n) (L : Layers n)
     {I : OpenInterval} (e : Fin n) (z : Fin (L.arcs e))
     (h : S.K e ≤ S.envelope I) :
@@ -533,6 +539,7 @@ theorem partsEquiv_symm_arcLabel (S : CriticalValues n) (L : Layers n)
       (homOfLE (by simpa [support] using h)) ((L.data.edgeLabel S e) z)
   rw [← hnormal, Equiv.symm_apply_apply, moveEq_symm_mk S L hU.symm x']
 
+/-- `partsEquiv` carries `push` along `I ≤ J` to the map of the component cosheaf. -/
 theorem partsEquiv_natural (S : CriticalValues n) (L : Layers n)
     {I J : OpenInterval} (h : I ≤ J) (x : Parts S L I) :
     partsEquiv S L J (push S L h x) =
@@ -579,5 +586,28 @@ theorem partsEquiv_natural (S : CriticalValues n) (L : Layers n)
     (TDA.Topology.map_map_apply_of_thin (L.data.toCosheaf S)
       (homOfLE h) (S.envelopeUnit.app J) (homOfLE h ≫ S.envelopeUnit.app J) (eI z)).symm
   exact hA.trans (hB.trans (hC.trans hD))
+
+/-- The class of a vertex token active in `I` is the path component, in the part of the realization
+with height in `I`, of the vertex point. -/
+theorem partsEquiv_mk_vertex (S : CriticalValues n) (L : Layers n) {I : OpenInterval}
+    (i : Fin (n + 1)) (v : Fin (L.verts i)) (h : S.value i ∈ I) :
+    partsEquiv S L I
+        (Quot.mk link ⟨.inl ⟨i, v⟩, (support_inl_le_envelope_iff S L i v).2 h⟩) =
+      ZerothHomotopy.mk (⟨(CylinderPresentation.ofFiniteData L.data).ofVertex S i v, h⟩ :
+        (CylinderPresentation.ofFiniteData L.data).heightPreimage S I) :=
+  (partsEquiv_vertexLabel S L i v (S.J_le_envelope h)).trans <| (Equiv.symm_apply_eq _).2 rfl
+
+/-- The class of an arc token active in `I` is the path component, in the part of the realization
+with height in `I`, of the point of that arc at any height `t ∈ I` in the gap. -/
+theorem partsEquiv_mk_arc (S : CriticalValues n) (L : Layers n) {I : OpenInterval}
+    (e : Fin n) (z : Fin (L.arcs e)) (t : (S.K e : Set ℝ)) (h : (t : ℝ) ∈ I) :
+    partsEquiv S L I
+        (Quot.mk link ⟨.inr ⟨e, z⟩, (support_inr_le_envelope_iff S L e z).2 ⟨t, h, t.2⟩⟩) =
+      ZerothHomotopy.mk
+        (⟨(CylinderPresentation.ofFiniteData L.data).ofStrip S e (z, t), h⟩ :
+          (CylinderPresentation.ofFiniteData L.data).heightPreimage S I) :=
+  have hK : S.K e ≤ S.envelope I := (support_inr_le_envelope_iff S L e z).2 ⟨t, h, t.2⟩
+  (partsEquiv_arcLabel S L e z hK).trans <| (Equiv.symm_apply_eq _).2 <|
+    congrArg ((L.data.toCosheaf S).map (homOfLE hK)) (L.data.edgeLabel_apply S e t z)
 
 end TDA.Reeb.Complexity
