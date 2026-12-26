@@ -5387,7 +5387,8 @@ an acyclic matching with at least `b` pairs on `target G` with a position-pair l
 least `b` accepted by `MatchingInput.check` on `input G`. `reaches_iff_critical_bound` gives the
 equivalent statement using a `CertifiedMatching` whose number of critical positions plus `2*b`
 is at most the input length. `input_face_card_bounds` records that each input face has cardinality
-from one through three.
+from one through three. `input_faces_targetImage` identifies the complete finite-input face set
+with the rooted target faces under their natural-number labels.
 `TDA.Persistence.Morse.Optimal.CheckerExamples` checks 590 positions for the one-edge graph,
 its accepted threshold 252 and rejected threshold 253, a one-pair spoke certificate with 588
 critical positions and the exact 588 + 2 = 590 count, and rejection of a reversed pair, duplicate
@@ -5404,6 +5405,36 @@ thresholds 0 and 4, and rejected threshold 5. Its public fixtures are
 `TDA.Persistence.Morse.Optimal.CheckerExamples.empty_graph_checker_accepts_zero`,
 `TDA.Persistence.Morse.Optimal.CheckerExamples.empty_graph_checker_accepts_four` and
 `TDA.Persistence.Morse.Optimal.CheckerExamples.empty_graph_checker_rejects_five`.
+
+`TDA.Persistence.Morse.Optimal.Wire` serializes a rooted graph target as natural-number face
+lists and the remaining matching-pair threshold. `decodeFaces` accepts only sorted, nonempty faces
+of size at most three whose mapped constant-grade finite input is valid; `morseYes` asks for an
+exact `MatchingInput.check` certificate meeting the wire threshold. `toWire` preserves the finite
+input order and uses `capacity G - k`, including natural subtraction when `k` exceeds capacity.
+`decodeFaces_toWire`, `toWire_faces`, `toWire_threshold` and `toWire_iff` state decoding, output
+order, threshold and the vertex-cover equivalence. `toWireRaw` accepts a natural-number vertex
+count and edge list; `toWireRaw_eq_toWire`, `toWireRaw_faces` and `toWireRaw_threshold` identify its output
+on graph data. `rootId_eq`, `capacity_eq`, `toWire_ids_le_root` and `toWire_face_length_bounds`
+give label and face-size bounds. `toWire_vertices_count`, `toWire_edges_count`,
+`toWire_triangles_count`, `toWire_record_count` and `toWire_id_count` give exact output counts.
+`input_pad_is_triangle` and `input_spoke_is_maximal` certify the padding triangle and maximal root
+spokes. `WireParserExamples` checks empty input, threshold rejection, duplicate labels, duplicate
+faces, empty simplex, missing closure faces, reversed face order and malformed-wire rejection.
+`WireGraphExamples` checks exact counts and thresholds for the empty, isolated-vertex and one-edge
+graphs, zero-budget acceptance for edgeless graphs, the one-edge cover decision at budgets 0, 1
+and 3, the raw input bridge, and the rooted padding and spoke facts. Public fixtures are
+`TDA.Persistence.Morse.Optimal.WireParserExamples.empty_list_parses_and_accepts_zero`,
+`TDA.Persistence.Morse.Optimal.WireParserExamples.empty_list_threshold_one_rejected`,
+`TDA.Persistence.Morse.Optimal.WireParserExamples.malformed_faces_rejected`,
+`TDA.Persistence.Morse.Optimal.WireParserExamples.closure_and_order_failures_rejected`,
+`TDA.Persistence.Morse.Optimal.WireParserExamples.fixed_malformed_wire_not_yes`,
+`TDA.Persistence.Morse.Optimal.WireGraphExamples.empty_graph_wire_sizes`,
+`TDA.Persistence.Morse.Optimal.WireGraphExamples.isolated_vertex_wire_sizes`,
+`TDA.Persistence.Morse.Optimal.WireGraphExamples.edgeless_graphs_accept_zero`,
+`TDA.Persistence.Morse.Optimal.WireGraphExamples.single_edge_wire_sizes`,
+`TDA.Persistence.Morse.Optimal.WireGraphExamples.single_edge_thresholds_and_answers`,
+`TDA.Persistence.Morse.Optimal.WireGraphExamples.single_edge_raw_wire_bridge` and
+`TDA.Persistence.Morse.Optimal.WireGraphExamples.single_edge_rooted_face_facts`.
 
 ## Unit cancellation of filtered based complexes
 

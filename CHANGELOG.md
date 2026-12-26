@@ -497,10 +497,50 @@ cross-version compatibility promise.
 - Bridge ordinary acyclic matchings on each rooted graph target to the constant-grade finite
   input checker in `TDA.Persistence.Morse.Optimal.Checker`. The equivalence covers arbitrary
   matchings, a second statement characterizes checker certificates by their critical-position
-  count, and `input_face_card_bounds` exposes the input's face-card range.
+  count, `input_face_card_bounds` exposes the input's face-card range, and
+  `input_faces_targetImage` identifies the emitted face set with the rooted target.
   `CheckerExamples` checks the K₂ threshold boundary 252/253, a 588-critical-position one-spoke
   certificate, reversed and duplicate pairs, an invalid rank, and the empty-graph thresholds
   0/4/5. Public theorem statements and checked fixtures are listed in `docs/api.md`.
+
+- Serialize rooted graph targets as natural-number face lists and pair-count thresholds in
+  `TDA.Persistence.Morse.Optimal.Wire`. `decodeFaces` checks sortedness, face sizes and finite-input
+  validity; `morseYes` is the exact finite-input matching checker predicate. `toWire_iff` equates
+  acceptance with a vertex cover of size at most the requested budget, and `toWireRaw` bridges
+  natural-number graph data to the indexed graph emitter. Exact face-count theorems and fixtures
+  cover empty, isolated-vertex and one-edge graphs, malformed face lists, threshold boundaries,
+  the padding triangle and maximal root spokes. Pinned declarations are
+  `TDA.Persistence.Morse.Optimal.decodeFaces_toWire`,
+  `TDA.Persistence.Morse.Optimal.toWire_faces`,
+  `TDA.Persistence.Morse.Optimal.toWire_threshold`,
+  `TDA.Persistence.Morse.Optimal.toWire_iff`,
+  `TDA.Persistence.Morse.Optimal.toWireRaw_eq_toWire`,
+  `TDA.Persistence.Morse.Optimal.toWireRaw_faces`,
+  `TDA.Persistence.Morse.Optimal.toWireRaw_threshold`,
+  `TDA.Persistence.Morse.Optimal.rootId_eq`,
+  `TDA.Persistence.Morse.Optimal.capacity_eq`,
+  `TDA.Persistence.Morse.Optimal.toWire_ids_le_root`,
+  `TDA.Persistence.Morse.Optimal.toWire_face_length_bounds`,
+  `TDA.Persistence.Morse.Optimal.toWire_vertices_count`,
+  `TDA.Persistence.Morse.Optimal.toWire_edges_count`,
+  `TDA.Persistence.Morse.Optimal.toWire_triangles_count`,
+  `TDA.Persistence.Morse.Optimal.toWire_record_count`,
+  `TDA.Persistence.Morse.Optimal.toWire_id_count`,
+  `TDA.Persistence.Morse.Optimal.input_pad_is_triangle` and
+  `TDA.Persistence.Morse.Optimal.input_spoke_is_maximal`. Fixtures are
+  `TDA.Persistence.Morse.Optimal.WireParserExamples.empty_list_parses_and_accepts_zero`,
+  `TDA.Persistence.Morse.Optimal.WireParserExamples.empty_list_threshold_one_rejected`,
+  `TDA.Persistence.Morse.Optimal.WireParserExamples.malformed_faces_rejected`,
+  `TDA.Persistence.Morse.Optimal.WireParserExamples.closure_and_order_failures_rejected`,
+  `TDA.Persistence.Morse.Optimal.WireParserExamples.fixed_malformed_wire_not_yes`,
+  `TDA.Persistence.Morse.Optimal.WireGraphExamples.empty_graph_wire_sizes`,
+  `TDA.Persistence.Morse.Optimal.WireGraphExamples.isolated_vertex_wire_sizes`,
+  `TDA.Persistence.Morse.Optimal.WireGraphExamples.edgeless_graphs_accept_zero`,
+  `TDA.Persistence.Morse.Optimal.WireGraphExamples.single_edge_wire_sizes`,
+  `TDA.Persistence.Morse.Optimal.WireGraphExamples.single_edge_thresholds_and_answers`,
+  `TDA.Persistence.Morse.Optimal.WireGraphExamples.single_edge_raw_wire_bridge` and
+  `TDA.Persistence.Morse.Optimal.WireGraphExamples.single_edge_rooted_face_facts`; statements
+  and fixtures are also listed in `docs/api.md`.
 
 - Interval components as classes of active tokens, in `TDA.Reeb.Complexity.Tokens`.
   `support`, `Active`, `link` and `Parts` give, for each open interval, the incidence classes
