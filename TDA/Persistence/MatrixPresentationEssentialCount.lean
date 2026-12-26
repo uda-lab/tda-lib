@@ -20,6 +20,18 @@ def coefficientMap (X : MatrixPresentation k P g r) :
 abbrev coefficientCokernel (X : MatrixPresentation k P g r) : Type u :=
   (Fin g → k) ⧸ LinearMap.range X.coefficientMap
 
+/-- Equal coefficient matrices have coefficient cokernels of the same dimension, independent
+of the generator and relation grades. -/
+theorem coefficientCokernel_finrank_eq_of_coefficients_eq
+    (X Y : MatrixPresentation k P g r)
+    (h : X.coefficients = Y.coefficients) :
+    Module.finrank k X.coefficientCokernel = Module.finrank k Y.coefficientCokernel := by
+  have hMap : X.coefficientMap = Y.coefficientMap := by
+    simp [coefficientMap, h]
+  change Module.finrank k ((Fin g → k) ⧸ LinearMap.range X.coefficientMap) =
+    Module.finrank k ((Fin g → k) ⧸ LinearMap.range Y.coefficientMap)
+  rw [hMap]
+
 end MatrixPresentation
 
 end TDA.Persistence
