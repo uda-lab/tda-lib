@@ -779,6 +779,32 @@ proves the decoded face list has no duplicates; `decoded_faces` identifies its `
 with the `Fin.val`-relabelled faces of `complex s.ports`. `emit_length` gives the record count
 `6 * s.r + 35 * mass s.ports + 20 * s.cols.length + 7`.
 
+`TDA.Simplicial.Patch.WordCost` adds a tagged word encoding: `encodeRecord` writes the record
+tag and its vertex IDs, `serialize` concatenates those records, and `parseWire` reads a full
+stream; `parseWire_serialize` proves the parser roundtrip. `runEval` returns the B7 stream, its
+wire, a conservative charge for the declared word-operation model, the retained column count
+and a numeric-word envelope. `run_fst`, `run_columnCount`, and `run_wire_roundtrip` identify the
+counted stream with `emit`, the retained count with `s.cols.length`, and the parser result with
+the stream;
+`run_wire_length` gives `15 * s.r + 114 * mass s.ports + 61 * s.cols.length + 19`.
+`run_work_exact` gives the charge
+`410 * s.r + 3121 * s.cols.length + 4012 * mass s.ports + 515`, including recursive
+base-case projections and bind additions, per-record reads and writes, both stream assembly
+appends, stream and wire length passes, serialization temporary writes, length branches and
+successors, append branches and output writes, and the one subtraction in `decodeRank`;
+`run_work_bound` bounds it by `4096 * scale s`, where
+`scale s = 2 + s.cols.length + mass s.ports + s.r`. The returned `wordBound` is computed from
+the retained column and occurrence counts as `4096 * (2 + r + c + N) - 1`, using the equivalent
+construction `4096 * (1 + r + c + N) + 4095` so the multiplication intermediate also fits in
+the envelope. `run_word_bound` proves its linear bound, and the evaluator's intermediate
+invariant bounds helper indices, emitted IDs, wire positions, scaled lengths and counter
+prefixes. `linear_work` packages the operation bound with its
+explicit constant. `decodeRank` subtracts the ordinary F₂ `beta2` answer from the retained
+column count. `oracle_decode` proves that this answer recovers `mat s.ports`'s rank. In
+`run_correctness`, the face-set, parser and work facts are unconditional; when the single oracle
+answer on the wire is `beta2 s.ports`, it recovers the rank for the same duplicate-free emitted
+complex identified by B7.
+
 ## Interval supports, presentations and rank-exact lifting
 
 `SupportInterval.module` constructs a module on any order-convex subset of a
@@ -3320,6 +3346,24 @@ checks repeated slots, per-source target-slot choices, and one-slot and zero-sum
 vacuous slot masks and empty presentation matrices at `s = 0`, which is outside the theorem's
 positive-slot hypothesis. This is an independent construction and makes no paper-equivalence
 claim.
+
+### Witnessed threshold and one-sided distance gap
+
+Import `TDA.Persistence.InterleavingComplexity.Gap`. For a mask `M : Mask n`,
+`AtRadius M ε` means the validated presentations of `left M` and `right M` admit a
+real-coordinate interleaving at radius `ε`; `dist M` is their coordinate interleaving distance.
+For `0 < n`, `atRadius_iff` states that an interleaving exists exactly when
+`(1 ≤ ε ∧ InverseOK M) ∨ 3 ≤ ε`. Under the same positive-size hypothesis, `gap` proves the
+distance is `1` when `InverseOK M` holds and `3` otherwise.
+
+For `0 < n`, `estimate_lt_three_iff` states that if `1 ≤ c`, `c < 3`, `dist M ≤ y` and
+`y ≤ c * dist M`, then `y < 3` exactly when `InverseOK M`. This is the one-sided estimate
+convention for these coordinate interleaving distances.
+
+`GapExamples` checks the `n = 1` no-ban and single-forward-ban masks at radii `0`, `1`, `2`
+and `3`, their distances `1` and `3`, and the `c = 3, y = 3` interval endpoint for both masks.
+For `n = 0`, it checks `AtRadius M 0` and `dist M = 0`. This is an independent construction
+and makes no paper-equivalence claim.
 
 ### Finite presentations of categorical colimits
 
@@ -7394,6 +7438,28 @@ tables to agree with the double-thickening maps at every cell of `U`. `tables_if
 specified-radius interleavings by such table pairs in both directions. For tables represented by
 token selectors, `round_iff_selectedRunTokens` tests the composite by equality of its final
 component class with the starting token's class in the final cell.
+
+In `TDA.Reeb.Complexity.Verifier`, `proofBits g L N r` gives the exact length of the two Boolean
+tables. `checkReeb g L N r z` checks one-hot rows, activity, within-cell connectedness,
+naturality under cell inclusion, and both round trips. The first block maps `L` to `N`, and the
+second maps `N` to `L`. Each block follows the `cells` and `tokens` enumeration orders, with
+the first-grid cell outermost, the source token next, and the target token innermost. With
+source and target counts `p` and `d`, the zero-based entry `(ci, xi, yi)` sits at block offset
+plus `(ci * p + xi) * d + yi`. The first block starts at zero and the second at `q * a * b`,
+where `q` is the first-grid cell count and `a,b` are the token counts of `L,N`.
+`checkReeb_length` fixes the length of every accepted certificate, and `checkReeb_iff`
+characterizes `ReebAt g L N (eps r)` by the existence of an accepted certificate.
+
+The bounds are `q * (a + b)` row validity tests, `2 * q * a * b` certificate slots,
+`q * (a² + b²)` within-cell tests, `q² * (a + b)` naturality tests, and
+`v * (a + b)` round-trip tests, where `v` is the second-grid cell count. For `s = n + 1`,
+`q ≤ 1 + (3s + 2)²` and `v ≤ 1 + (5s + 2)²`. Each within-cell, naturality, or round-trip
+test reads at most two rows. After the length check, each row read scans at most `q` cells
+and `a` or `b` source tokens to find its indices. It reads `a` or `b` target bits, with
+each `getD` scanning up to `2 * q * a * b` entries. For a reachability table on `t` tokens
+(`t = a` or `t = b`), token lookups scan at most `t` entries, and each matrix read scans at
+most `t` entries at each of two list levels. The table takes at most `t` pivot passes with
+`t²` update slots per pass.
 
 ### Common-grid wire for Reeb and merge problems
 

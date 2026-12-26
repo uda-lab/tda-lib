@@ -83,6 +83,7 @@ import TDA.Reeb.ConstructibleHeightExamples
 import TDA.Reeb.Complexity.CellsExamples
 import TDA.Reeb.Complexity.ShiftTableExamples
 import TDA.Reeb.Complexity.RoundTripExamples
+import TDA.Reeb.Complexity.VerifierExamples
 import TDA.Reeb.Complexity.ReachExamples
 import TDA.Reeb.Complexity.ReachParallelExamples
 import TDA.Reeb.Complexity.ReachPathExamples

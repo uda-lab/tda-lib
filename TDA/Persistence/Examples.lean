@@ -416,3 +416,4 @@ import TDA.Persistence.InterleavingComplexity.ExpandShearPositiveFitsExamples
 import TDA.Persistence.InterleavingComplexity.ExpandShearPositiveEquationsExamples
 import TDA.Persistence.InterleavingComplexity.ExpandShearPositiveExamples
 import TDA.Persistence.InterleavingComplexity.ExpandBoundaryExamples
+import TDA.Persistence.InterleavingComplexity.GapExamples

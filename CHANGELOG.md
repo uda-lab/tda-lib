@@ -8,6 +8,13 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- One-hot finite-grid Reeb certificates in `TDA.Reeb.Complexity.Verifier`: `proofBits` gives the
+  exact two-table length, `checkReeb` checks activity, connectedness, naturality and both round
+  trips, and `checkReeb_length` fixes the length of every accepted certificate.
+  `checkReeb_iff` characterizes interleaving at the given radius by the existence of an accepted
+  certificate. `VerifierExamples` covers empty and identity tables, malformed rows, naturality
+  and triangle failures, and a 480-bit merge certificate.
+
 - Position-indexed packing in `TDA.Reeb.Complexity.Packing`: `Packs` is equivalent to the
   associated bucket fit, radius-one Reeb interleaving, and strict or closed merge-tree
   interleaving. `PackingExamples` checks feasible, infeasible, repeated-size, empty, and zero-size
@@ -230,6 +237,15 @@ cross-version compatibility promise.
   presentation matrices at `s = 0`. This is an independent construction with no paper-equivalence
   claim.
 
+- Witnessed threshold and one-sided distance gap:
+  `TDA.Persistence.InterleavingComplexity.Gap` defines `AtRadius` and `dist` for the real-coordinate
+  interleaving of the validated staircase presentations. For `0 < n`, `atRadius_iff` gives the
+  exact threshold, `gap` proves the distance is `1` or `3` according to `InverseOK`, and
+  `estimate_lt_three_iff` proves the one-sided estimate cutoff for `1 ≤ c < 3`. `GapExamples` checks
+  the `n = 1` no-ban and single-forward-ban masks at radii `0`, `1`, `2` and `3`, both distances,
+  the `c = 3, y = 3` interval endpoint, and the empty `n = 0` witness and zero distance. This is an
+  independent construction with no paper-equivalence claim.
+
 - Unit-edge subdivision with independent collars: `TDA.Simplicial.Localization.mesh` subdivides a
   `Plan` (a complex of dimension at most two with positive edge weights and a positive collar
   depth) by replacing each edge with a path of unit segments and each triangle with its own
@@ -325,6 +341,20 @@ cross-version compatibility promise.
   recursion. `emit_ids` bounds each record's sorted IDs; `decoded_nodup` proves the decoded
   face list has no duplicates, and `decoded_faces` equates its `toFinset` with the B3 face
   set after relabelling by `Fin.val`. `emit_length` gives the exact record count.
+
+- Tagged serialization and certified linear word work for sparse port streams in
+  `TDA.Simplicial.Patch.WordCost`. `parseWire_serialize`, `run_fst`, `run_columnCount`, and
+  `run_wire_roundtrip` connect the parser and counted stream to B7 emission, with recursive
+  base projections and bind additions and per-record serialization operations charged;
+  `run_wire_length` counts record tags and vertex words. `run_work_exact` gives the conservative
+  charge `410 * r + 3121 * c + 4012 * N + 515` for declared rows `r`, columns `c`, and
+  occurrences `N`; `run_work_bound`, `run_word_bound`, and `linear_work` certify the linear
+  operation and numeric-word bounds.
+  The evaluator retains column and occurrence counts for its linear envelope without a second
+  indexed mass traversal. `oracle_decode` applies B6's rank recovery to the retained count.
+  `run_correctness` proves the face-set, parser and work facts
+  unconditionally, and uses the single ordinary F₂ `beta2` answer contract to decode the matrix
+  rank for that same duplicate-free emitted complex.
 
 - Port incidence systems for finite vertex-cover instances:
   `TDA.Persistence.Morse.Optimal.PortGraph` defines `Graph` with vertex positions and a
