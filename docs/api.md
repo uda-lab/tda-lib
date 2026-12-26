@@ -5355,7 +5355,8 @@ an acyclic matching with at least `b` pairs on `target G` with a position-pair l
 least `b` accepted by `MatchingInput.check` on `input G`. `reaches_iff_critical_bound` gives the
 equivalent statement using a `CertifiedMatching` whose number of critical positions plus `2*b`
 is at most the input length. `input_face_card_bounds` records that each input face has cardinality
-from one through three.
+from one through three. `input_faces_targetImage` identifies the complete finite-input face set
+with the rooted target faces under their natural-number labels.
 `TDA.Persistence.Morse.Optimal.CheckerExamples` checks 590 positions for the one-edge graph,
 its accepted threshold 252 and rejected threshold 253, a one-pair spoke certificate with 588
 critical positions and the exact 588 + 2 = 590 count, and rejection of a reversed pair, duplicate

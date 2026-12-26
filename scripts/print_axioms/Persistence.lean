@@ -10897,6 +10897,7 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.Morse.Optimal.ThresholdExamples.named_graph_capacity_boundaries
 #print axioms TDA.Persistence.Morse.Optimal.input_valid
 #print axioms TDA.Persistence.Morse.Optimal.input_face_card_bounds
+#print axioms TDA.Persistence.Morse.Optimal.input_faces_targetImage
 #print axioms TDA.Persistence.Morse.Optimal.reaches_iff_checked
 #print axioms TDA.Persistence.Morse.Optimal.reaches_iff_critical_bound
 #print axioms TDA.Persistence.Morse.Optimal.CheckerExamples.single_edge_one_spoke_certificate

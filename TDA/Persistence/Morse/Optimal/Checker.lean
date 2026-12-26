@@ -423,7 +423,8 @@ theorem input_valid (G : Graph) :
     TDA.Persistence.Reduction.FiniteInput.Valid (input G) := by
   exact valid_of_mappedInput G (input G) rfl
 
-private theorem input_faces_targetImage (G : Graph) :
+/-- The finite-input faces are exactly the rooted target faces under natural-number labels. -/
+theorem input_faces_targetImage (G : Graph) :
     (TDA.Persistence.Reduction.FiniteInput.faces (input G)).toFinset =
       (target G).faces.image (fun s => s.map Fin.valEmbedding) := by
   calc

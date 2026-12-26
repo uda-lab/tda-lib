@@ -458,7 +458,8 @@ cross-version compatibility promise.
 - Bridge ordinary acyclic matchings on each rooted graph target to the constant-grade finite
   input checker in `TDA.Persistence.Morse.Optimal.Checker`. The equivalence covers arbitrary
   matchings, a second statement characterizes checker certificates by their critical-position
-  count, and `input_face_card_bounds` exposes the input's face-card range.
+  count, `input_face_card_bounds` exposes the input's face-card range, and
+  `input_faces_targetImage` identifies the emitted face set with the rooted target.
   `CheckerExamples` checks the K₂ threshold boundary 252/253, a 588-critical-position one-spoke
   certificate, reversed and duplicate pairs, an invalid rank, and the empty-graph thresholds
   0/4/5. Public theorem statements and checked fixtures are listed in `docs/api.md`.
