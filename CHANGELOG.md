@@ -106,6 +106,11 @@ cross-version compatibility promise.
   and exact cost correspondence at every replacement threshold. `emitUnit_iff` identifies
   the source and emitted YES predicates.
 
+- Add a guarded Frontier package check with module aggregators, theorem pins, live axiom audit
+  and public-theorem coverage. Its smoke theorem
+  `TDA.Simplicial.Localization.equationYes_polyTimeReducible_refl` applies polynomial-time
+  reduction reflexivity to the equation-wire YES problem for any binary encoding.
+
 - Finite-grid interleaving tests in `TDA.Reeb.Complexity.RoundTrip`: `Round` records the two
   composite maps on a second grid, and `tables_iff` characterizes specified-radius interleavings
   by natural table pairs. `round_iff_selectedRunTokens` expresses the lookup test through equality

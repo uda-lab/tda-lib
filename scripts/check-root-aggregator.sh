@@ -18,7 +18,15 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-cd "$ROOT"
+if [ "$#" -gt 1 ] || { [ "$#" -eq 1 ] && [ "$1" != "--frontier" ]; }; then
+  echo "usage: scripts/check-root-aggregator.sh [--frontier]" >&2
+  exit 64
+fi
+PROJECT_ROOT="$ROOT"
+if [ "${1:-}" = "--frontier" ]; then
+  PROJECT_ROOT="$ROOT/frontier"
+fi
+cd "$PROJECT_ROOT"
 
 # Prints one `<lib><TAB><root file><TAB><root module>` line per library root; exits non-zero on
 # any problem.
@@ -59,7 +67,7 @@ check_aggregator() {
     return
   fi
   # The lexer splits multibyte characters byte-wise; BSD/macOS awk aborts on the fragments in a UTF-8 locale, so run it in C.
-  violations="$(LC_ALL=C awk -v mode=root -f scripts/lean-code-scan.awk "$f")"
+  violations="$(LC_ALL=C awk -v mode=root -f "$ROOT/scripts/lean-code-scan.awk" "$f")"
   if [ -n "$violations" ]; then
     printf '%s\n' "$violations" >&2
     echo "ERROR: $f is the $kind aggregator: one 'import <Module>' per line, comments and blank lines only. Move the lines above into a module of lean_lib '$lib' and import it here." >&2
@@ -75,7 +83,9 @@ check_area_imports() {
   shift
   [ "$#" -gt 0 ] || return 0
   offenders="$(find "$area_root" -type f -name '*.lean' ! -path "$area_root/Library.lean" -print0 \
-    | sort -z | LC_ALL=C xargs -0 -r awk -v mode=import-lines -f scripts/lean-code-scan.awk \
+    | sort -z \
+    | LC_ALL=C xargs -0 -r awk -v mode=import-lines \
+        -f "$ROOT/scripts/lean-code-scan.awk" \
     | LC_ALL=C awk -v areas="$*" '
         BEGIN { n = split(areas, a, " "); for (i = 1; i <= n; i++) area[a[i]] = 1 }
         match($0, /:[0-9]+:/) {
@@ -105,4 +115,12 @@ while IFS=$'\t' read -r lib f root_module; do
     check_area_imports "$area_root" ${area_modules[@]+"${area_modules[@]}"}
   fi
 done <<< "$roots"
+
+# The Frontier package declares the Persistence and Reeb area aggregators; check each one that
+# the directory loop above has not checked already.
+if [ "${1:-}" = "--frontier" ]; then
+  for area in Persistence Reeb; do
+    [ -d "TDAFrontier/$area" ] || check_aggregator TDAFrontier "TDAFrontier/$area.lean" area
+  done
+fi
 exit "$status"

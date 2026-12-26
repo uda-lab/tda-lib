@@ -1875,6 +1875,11 @@ gives its tripled threshold, and identifies its unit-weight attainability at eve
 threshold with `unitLE`. `emitUnit_iff` identifies membership in `equationYes` with membership
 of the emitted instance in `cycleYes`. The fixtures in
 `TDA.Simplicial.Localization.WireExamples` exercise emitted edge bits and rejected records.
+The separate `frontier/` package exposes
+`TDA.Simplicial.Localization.equationYes_polyTimeReducible_refl`: for any embedding
+`enc : EquationWire ↪ List Bool`, the equation-wire YES problem reduces to itself in
+polynomial time with respect to `enc`. Import
+`TDAFrontier.Simplicial.Examples` from that package.
 
 ### Finite graph complexes and edge-weight filtrations
 

@@ -77,6 +77,14 @@ the whole-library guarantee this file and that script already establish is known
 refresh per-module incremental-audit records without a second environment load. Plain
 `scripts/check.sh` (no flag) and `--stable` never read it.
 
+Frontier package (`scripts/check-axiom-coverage.sh --frontier`): the wrapper runs a copy of
+this file whose `import TDA` reads `import TDAFrontier`, from `frontier/`, with
+`TDA_COVERAGE_LIBRARY=TDAFrontier`. The library name then replaces `TDA` as the module prefix
+and source directory, the pins are the package's own `scripts/print_axioms/*.lean`, no
+side-car is written, and public theorems are classified strictly: only Lean-reserved names,
+private names and projections are excluded, never a name by its spelling, so a hand-written
+public theorem named `proof_foo` still needs a pin.
+
 `scripts/rename-project.sh` rewrites every `TDA` occurrence in this file.
 -/
 import TDA
@@ -89,11 +97,13 @@ open Lean System
 `scripts/print_axioms/*.lean`. Callers already restrict to names declared in a `TDA`
 module — by iterating that module's own `ModuleData` (see the scan below) rather than
 every constant in the environment — so no module-membership check is repeated here. -/
-private def isPublicProjectTheorem (env : Environment) (n : Name) (info : ConstantInfo) :
-    CoreM Bool := do
+private def isPublicProjectTheorem (strict : Bool) (env : Environment) (n : Name)
+    (info : ConstantInfo) : CoreM Bool := do
   match info with
   | .thmInfo _ =>
-    if (← isAutoDeclOrPrivate_Internal n) then return false
+    if strict then
+      if isReservedName env n || isPrivateName n then return false
+    else if (← isAutoDeclOrPrivate_Internal n) then return false
     if env.isProjectionFn n then return false
     return true
   | _ => return false
@@ -154,9 +164,9 @@ private def moduleStringOfPath (path : System.FilePath) : String :=
 /-- Every `.lean` file under `TDA/` whose module is not among `loadedModules` — i.e. a
 file `import TDA` never reached, directly or transitively, so its declarations are
 invisible to every check above. -/
-private def findUnloadedFiles (loadedModules : Std.HashSet String) :
+private def findUnloadedFiles (lib : String) (loadedModules : Std.HashSet String) :
     IO (Array System.FilePath) := do
-  let files ← collectLeanFiles "TDA"
+  let files ← collectLeanFiles lib
   return files.filter fun f => !loadedModules.contains (moduleStringOfPath f)
 
 /-- The declaration names pinned by `#print axioms <name>` lines, under the exact
@@ -280,8 +290,11 @@ private def reportPrivatePinTypes (env : Environment) (pinned : Std.HashSet Stri
 #eval show CoreM Unit from do
   let t0 ← IO.monoMsNow
   let env := (← getEnv).setExporting false
+  let configured ← IO.getEnv "TDA_COVERAGE_LIBRARY"
+  let lib := configured.getD "TDA"
+  let strict := configured.isSome
   let loadedModules : Std.HashSet String := Std.HashSet.ofList (env.header.moduleNames.toList.map (·.toString))
-  let unloaded ← findUnloadedFiles loadedModules
+  let unloaded ← findUnloadedFiles lib loadedModules
   let pinned ← readAllPinnedNames "scripts/print_axioms"
   if let some base ← IO.getEnv "TDA_PIN_ADVISORY_BASE" then
     reportPrivatePinTypes env pinned base
@@ -310,7 +323,7 @@ private def reportPrivatePinTypes (env : Environment) (pinned : Std.HashSet Stri
   -- and `.constants` are parallel arrays already populated by `import TDA`; no
   -- separate environment lookup is needed per declaration.
   for modIdx in [0:env.header.moduleData.size] do
-    if (`TDA).isPrefixOf env.header.moduleNames[modIdx]! then
+    if lib.toName.isPrefixOf env.header.moduleNames[modIdx]! then
       let modStr := env.header.moduleNames[modIdx]!.toString  -- §#951: already known, no lookup
       let data := env.header.moduleData[modIdx]!
       for i in [0:data.constNames.size] do
@@ -325,7 +338,7 @@ private def reportPrivatePinTypes (env : Environment) (pinned : Std.HashSet Stri
             privateClaims := privateClaims.push n
             perModuleDeclared := perModuleDeclared.insert modStr
               ((perModuleDeclared.getD modStr #[]).push name)
-          if (← isPublicProjectTheorem env n info) then
+          if (← isPublicProjectTheorem strict env n info) then
             total := total + 1
             unless pinned.contains name do
               missing := missing.push name
@@ -351,12 +364,13 @@ private def reportPrivatePinTypes (env : Environment) (pinned : Std.HashSet Stri
       ("declared", Json.arr ((perModuleDeclared.getD modStr #[]).map Json.str)),
       ("clean", Json.arr ((perModuleClean.getD modStr #[]).map Json.str))
     ]))
-  IO.FS.createDirAll ".agents/scratch"
-  IO.FS.writeFile ".agents/scratch/full-gate-module-audit.json" (Json.mkObj [("modules", modulesJson)]).compress
+  unless strict do
+    IO.FS.createDirAll ".agents/scratch"
+    IO.FS.writeFile ".agents/scratch/full-gate-module-audit.json" (Json.mkObj [("modules", modulesJson)]).compress
   IO.println s!"COVERAGE TIMING — setup (unloaded files + pins): {t1 - t0} ms, scan constants: {t2 - t1} ms, private audit: {t3 - t2} ms, total: {t3 - t0} ms"
   IO.println s!"PRIVATE AUDIT — {privateClaims.size} private theorem root(s), each audited directly with collectAxioms"
   for f in unloaded do
-    IO.println s!"UNLOADED: {f} (module {moduleStringOfPath f} is not reachable from 'import TDA' — its declarations were never checked)"
+    IO.println s!"UNLOADED: {f} (module {moduleStringOfPath f} is not reachable from 'import {lib}' — its declarations were never checked)"
   for name in missing.qsort (· < ·) do
     IO.println s!"MISSING: {name}"
   if unloaded.isEmpty && missing.isEmpty && privateFailures == 0 then
@@ -366,4 +380,4 @@ private def reportPrivatePinTypes (env : Environment) (pinned : Std.HashSet Stri
     -- discards the `MISSING:`/`UNLOADED:` lines printed above when stdout is not a terminal.
     -- `throwError` reports through Lean's own elaboration-error channel, which both prints
     -- reliably and gives the wrapper a nonzero exit code.
-    throwError s!"{unloaded.size} TDA file(s) not reachable from 'import TDA' and {missing.size} public theorem(s) not pinned in scripts/print_axioms/, {privateFailures} private theorem(s) with forbidden axioms (see lines above)"
+    throwError s!"{unloaded.size} {lib} file(s) not reachable from 'import {lib}' and {missing.size} public theorem(s) not pinned in scripts/print_axioms/, {privateFailures} private theorem(s) with forbidden axioms (see lines above)"

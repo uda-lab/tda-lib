@@ -3,15 +3,20 @@
 This Lake package provides a workspace for Lean modules that import both TDA and
 cslib-frontier. It uses the repository's Lean and mathlib versions.
 
-Run from this directory to fetch the pinned mathlib cache and build the default target.
+After running `scripts/bootstrap.sh` from the repository root, run these commands from
+this directory to fetch the pinned mathlib cache and check the package:
 
 ```sh
 ../scripts/lean.sh lake exe cache get
-../scripts/lean.sh lake build
+../scripts/check.sh --frontier
 ```
 
-A frontier build writes its dependencies and outputs under `.lake/` in this directory and may
-also populate the root `.lake/build/` for its local TDA dependency.
+The check fails before compilation if the mathlib cache is incomplete. It runs the
+package build, hole and custom-axiom guards, live pin audit, and theorem coverage check
+through the repository's guarded Lean wrapper and build exclusion.
+
+The Frontier build writes its dependencies and outputs under `.lake/` in this directory
+and may also populate the root `.lake/build/` for its local TDA dependency.
 
 The root Lake package builds TDA independently. Dependency licences are listed in
 [NOTICE](../NOTICE).

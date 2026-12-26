@@ -6,25 +6,37 @@
 # transitive ones that the textual guards cannot see.
 #
 # All pins are checked in a single `lake env lean` process: a generated file with
-# `import TDA` followed by every area file's `#print axioms` lines (the same
+# the library import (`import TDA`, or `import TDAFrontier` with `--frontier`) followed by every area file's `#print axioms` lines (the same
 # extraction rule used below to build the expected-name list) runs once, so the
 # whole audit costs one environment load instead of one per area file (#949). The
 # record parser and its decoy/duplicate/missing/malformed diagnostics and the
 # allowlist below are unchanged; only how the Lean input is assembled, and how many
 # processes produce records, changed.
 #
+# `--frontier` audits the pins in frontier/scripts/print_axioms/*.lean against
+# `import TDAFrontier`, from the frontier/ package root.
+#
 # Requires a completed `lake build` (scripts/check.sh orders this correctly).
 # Changing ALLOW is a `needs-decision` change.
 set -euo pipefail
 
+if [ "$#" -gt 1 ] || { [ "$#" -eq 1 ] && [ "$1" != --frontier ]; }; then
+  echo "usage: scripts/check-axioms.sh [--frontier]" >&2; exit 64
+fi
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-cd "$ROOT"
+LIB=TDA
+if [ "${1:-}" = --frontier ]; then
+  LIB=TDAFrontier
+  cd "$ROOT/frontier"
+else
+  cd "$ROOT"
+fi
 export PATH="$HOME/.elan/bin:$PATH"
 
 ALLOW="propext Classical.choice Quot.sound"
 # Library (namespace) name, read from lakefile.toml so scripts/rename-project.sh has one
-# less site to patch.
-NS="$(sed -n 's/^name = "\(.*\)"$/\1/p' lakefile.toml | head -1)"
+# less site to patch. Frontier declarations keep this namespace.
+NS="$(sed -n 's/^name = "\(.*\)"$/\1/p' "$ROOT/lakefile.toml" | head -1)"
 PIN_DIR="scripts/print_axioms"
 
 if ! command -v lake >/dev/null 2>&1; then
@@ -88,7 +100,7 @@ fi
 # which axioms a declaration depends on.
 gen_start=$(date +%s.%N)
 {
-  printf 'import TDA\n'
+  printf 'import %s\n' "$LIB"
   printf 'set_option linter.auxLemma false\n'
   awk '/^#print axioms /' "${SCRIPTS[@]}"
 } >"$combined_file"

@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
-# Real Lean regressions for #38 using an isolated TDA root and the unchanged checker.
-# Unsafe fixture proofs exist only in a cleaned temporary directory, never in TDA/.
-# This tests the existing coverage gate; it adds no gate to check.sh and no mathlib build.
+# Real Lean regressions for #38 using an isolated TDA root and the unchanged checker, then
+# for the Frontier package's `--frontier` audit and coverage wrappers on an isolated package.
+# Unsafe fixture proofs exist only in a cleaned temporary directory, never in TDA/ or frontier/.
+# This tests the existing gates; it adds no gate to check.sh and no mathlib build.
 set -euo pipefail
+# The TDA cases run the coverage file directly; this variable would make it strict.
+unset TDA_COVERAGE_LIBRARY
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 if [ "$#" -ne 0 ]; then
@@ -164,5 +167,79 @@ for pattern in \
     exit 1
   fi
 done
+
+# Frontier package: the production wrappers `check-axiom-coverage.sh --frontier` and
+# `check-axioms.sh --frontier`, copied into the fixture root, run on an isolated
+# `frontier/` package compiled here. Their Lean calls go through a stub `scripts/lean.sh`
+# that runs the real guarded entry point with the fixture package on LEAN_PATH.
+f="$tmp/frontier"
+mkdir -p "$f/TDAFrontier" "$f/scripts/print_axioms"
+printf 'name = "TDA"\n' > "$tmp/lakefile.toml"
+cp scripts/check-axioms.sh scripts/check-axiom-coverage.sh "$tmp/scripts/"
+cat > "$tmp/scripts/lean.sh" <<'SH'
+#!/usr/bin/env bash
+set -euo pipefail
+# Called as `scripts/lean.sh lake env lean <file>`.
+cd "$TDA_TEST_REPO_ROOT"
+exec "$TDA_TEST_REPO_ROOT/scripts/lean.sh" lake env bash -c '
+  export LEAN_PATH="$1:$LEAN_PATH"; cd "$1"; exec "$2/scripts/lean.sh" lean "$3"
+' fixture "$TDA_TEST_FIXTURE" "$TDA_TEST_REPO_ROOT" "$4"
+SH
+chmod +x "$tmp/scripts/lean.sh"
+# The live audit's input sets this option, which the real TDA library provides.
+printf '%s\n' 'import Lean' \
+  'register_option linter.auxLemma : Bool := { defValue := true, descr := "fixture" }' \
+  > "$f/TDA.lean"
+printf '%s\n' 'import TDA' 'import TDAFrontier.AuditFixture' > "$f/TDAFrontier.lean"
+frontier_lean() {
+  "$ROOT/scripts/lean.sh" lake env bash -c '
+    export LEAN_PATH="$1:$LEAN_PATH"; cd "$1"; shift; exec "$0" lean "$@"
+  ' "$ROOT/scripts/lean.sh" "$f" "$@"
+}
+frontier_case() {  # frontier_case <name> <wrapper> <pin list> <expected diagnostic> <<'LEAN' module LEAN
+  local name="$1" wrapper="$2" pins="$3" pattern="$4" status=0
+  { printf '%s\n' 'namespace TDA.Basic.AuditFixture'; cat; printf '%s\n' 'end TDA.Basic.AuditFixture'; } \
+    > "$f/TDAFrontier/AuditFixture.lean"
+  printf '%b' "$pins" > "$f/scripts/print_axioms/Basic.lean"
+  if ! frontier_lean -o TDA.olean TDA.lean > "$tmp/compile.log" 2>&1 || \
+     ! frontier_lean -o TDAFrontier/AuditFixture.olean TDAFrontier/AuditFixture.lean \
+       >> "$tmp/compile.log" 2>&1 || \
+     ! frontier_lean -o TDAFrontier.olean TDAFrontier.lean >> "$tmp/compile.log" 2>&1; then
+    cat "$tmp/compile.log" >&2
+    echo "FAIL [frontier:$name]: fixture did not compile" >&2
+    exit 1
+  fi
+  TDA_TEST_REPO_ROOT="$ROOT" TDA_TEST_FIXTURE="$f" bash "$tmp/scripts/$wrapper" --frontier \
+    > "$tmp/check.log" 2>&1 || status=$?
+  if [ "$status" -eq 0 ] || ! grep -F -- "$pattern" "$tmp/check.log" >/dev/null; then
+    cat "$tmp/check.log" >&2
+    echo "FAIL [frontier:$name]: expected failure with diagnostic '$pattern', got exit $status" >&2
+    exit 1
+  fi
+  echo "PASS [frontier:$name]"
+}
+# Strict classification: a hand-written name that looks generated still needs a pin.
+frontier_case unpinned_public check-axiom-coverage.sh 'import TDAFrontier\n' \
+  'MISSING: TDA.Basic.AuditFixture.proof_unpinned' <<'LEAN'
+theorem proof_unpinned : True := trivial
+theorem «_underbar» : True := trivial
+LEAN
+if ! grep -F 'MISSING: TDA.Basic.AuditFixture._underbar' "$tmp/check.log" >/dev/null && \
+   ! grep -F 'MISSING: TDA.Basic.AuditFixture.«_underbar»' "$tmp/check.log" >/dev/null; then
+  cat "$tmp/check.log" >&2
+  echo 'FAIL [frontier:unpinned_public]: «_underbar» not reported' >&2
+  exit 1
+fi
+frontier_case missing_declaration check-axioms.sh \
+  'import TDAFrontier\n#print axioms TDA.Basic.AuditFixture.missing\n' \
+  'TDA.Basic.AuditFixture.missing' <<'LEAN'
+theorem present : True := trivial
+LEAN
+frontier_case nonaccepted_closure check-axioms.sh \
+  'import TDAFrontier\n#print axioms TDA.Basic.AuditFixture.customRoot\n' \
+  'depends on project axiom TDA.Basic.AuditFixture.forbidden' <<'LEAN'
+axiom forbidden : True
+theorem customRoot : True := forbidden
+LEAN
 
 echo 'PRIVATE AXIOM REGRESSIONS OK — kernel proofs accepted; forbidden private proofs rejected'

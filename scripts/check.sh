@@ -6,6 +6,9 @@
 #   scripts/print_axioms/*.lean; uncovered private theorem roots obey the same allowlist) →
 #   Comparator agreement for the frozen bounded-pilot contract
 #   (docs/adr/0003-comparator-pilot-contract.md; measured ≤ 60s on this container).
+# `--frontier` checks the frontier/ package instead: the same textual guards, its imports-only
+# aggregators, a mathlib cache preflight, its lake build, then the live axiom audit and the
+# coverage guard over frontier/scripts/print_axioms/*.lean (no Comparator).
 # The whole gate holds canonical build/dependency path locks across its nested wrappers.
 # Independent workspaces may proceed when resources permit; shared mutable paths exclude.
 set -euo pipefail
@@ -27,11 +30,13 @@ unset TDA_COMPARATOR_SKIP_SANDBOXED_RUN
 
 step() { echo "==> $*"; }
 
-if [ "$#" -gt 1 ] || { [ "$#" -eq 1 ] && [ "$1" != "--stable" ] && [ "$1" != "--incremental" ]; }; then
-  echo "usage: scripts/check.sh [--stable|--incremental]" >&2; exit 64
+if [ "$#" -gt 1 ] || { [ "$#" -eq 1 ] && [ "$1" != "--stable" ] && [ "$1" != "--incremental" ] && [ "$1" != "--frontier" ]; }; then
+  echo "usage: scripts/check.sh [--stable|--incremental|--frontier]" >&2; exit 64
 fi
 incremental=0
 if [ "${1:-}" = --incremental ]; then incremental=1; fi
+frontier=0
+if [ "${1:-}" = --frontier ]; then frontier=1; fi
 stable=0
 if [ "${1:-}" = --stable ] || [ "${TDA_STABLE_RELEASE:-0}" = 1 ] || [ "$(git branch --show-current)" = main ]; then stable=1; fi
 if [ "$incremental" = 1 ] && [ "$stable" = 1 ]; then
@@ -49,13 +54,32 @@ fi
 step "no transient artefacts tracked"; bash scripts/check-transient-artifacts.sh
 step "no merge-conflict markers tracked"; bash scripts/check-conflict-markers.sh
 step "no bare 'import Mathlib'"; bash scripts/check-no-bare-mathlib-import.sh
-step "root/area aggregators imports-only"; bash scripts/check-root-aggregator.sh
+if [ "$frontier" = 1 ]; then
+  step "Frontier root/area aggregators imports-only"
+  bash scripts/check-root-aggregator.sh --frontier
+else
+  step "root/area aggregators imports-only"; bash scripts/check-root-aggregator.sh
+fi
 
 # From here only lake runs. Inside a linked git worktree the caller's GIT_DIR & co. would make
 # lake's git subprocesses inside .lake/packages/* resolve THIS repository instead of their own;
 # clear them now (not earlier: the transient guard above needs the caller's git object access).
 # shellcheck disable=SC2046
 unset $(git rev-parse --local-env-vars)
+
+if [ "$frontier" = 1 ]; then
+  step "Frontier mathlib cache completeness"
+  if ! (cd "$ROOT/frontier" && "$ROOT/scripts/lean.sh" lake build --no-build +Mathlib); then
+    echo "ERROR: mathlib cache is incomplete; Frontier build requires prebuilt mathlib" >&2
+    exit 1
+  fi
+  step "lake build (Frontier)"
+  (cd "$ROOT/frontier" && "$ROOT/scripts/lean.sh" lake build)
+  step "live axiom audit (Frontier)"; bash "$ROOT/scripts/check-axioms.sh" --frontier
+  step "axiom coverage (Frontier)"; bash "$ROOT/scripts/check-axiom-coverage.sh" --frontier
+  echo "CHECK OK (frontier)"
+  exit 0
+fi
 
 if [ "$incremental" = 1 ]; then
   # From here on, scripts/check-incremental.sh (Issue #951) is the local pre-PR gate: it

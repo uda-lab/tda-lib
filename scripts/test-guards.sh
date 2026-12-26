@@ -383,6 +383,18 @@ printf 'import %s.Basic\n' "$root_lib" > "$d/$root_lib.lean"
 out="$(fenv bash "$d/scripts/check-root-aggregator.sh" 2>&1)" && got=0 || got=1
 if [ "$got" -ne 0 ] || printf '%s' "$out" | grep -q 'unbound variable'; then
   echo 'FAIL [root:no-area]: a library without area directories was rejected'; rfail=1; fi
+# Frontier's Persistence and Reeb area aggregators exist before their source directories.
+d="$tmp/frontier-standalone-area"; rn=$((rn + 1)); mkdir -p "$d/frontier/TDAFrontier" "$d/scripts"
+cp frontier/lakefile.toml "$d/frontier/"
+cp scripts/check-root-aggregator.sh scripts/lean-code-scan.awk "$d/scripts/"
+printf 'import TDAFrontier.Persistence\nimport TDAFrontier.Reeb\n' > "$d/frontier/TDAFrontier.lean"
+printf 'def leaked : Nat := 0\n' > "$d/frontier/TDAFrontier/Persistence.lean"
+: > "$d/frontier/TDAFrontier/Reeb.lean"
+out="$(fenv bash "$d/scripts/check-root-aggregator.sh" --frontier 2>&1)" && got=0 || got=1
+if [ "$got" -ne 1 ] || [[ "$out" != *'TDAFrontier/Persistence.lean is the area aggregator'* ]]; then
+  echo "FAIL [root:frontier-standalone-area]: expected the empty area's aggregator to be checked: $out"
+  rfail=1
+fi
 # Only the root and <root>/Library.lean may import an area aggregator; a module importing a
 # module inside an area passes, and any other import of an area aggregator fails with its file
 # and line, whatever its modifiers and trailing comment.
@@ -515,6 +527,27 @@ for loc in en_US.UTF-8 C; do
   done
 done
 if [ "$rfail" -eq 0 ]; then echo "root-aggregator guard self-test OK ($rn cases)"; else exit 1; fi
+
+# The textual guards that scripts/check.sh --frontier runs also reject a hole or a custom axiom
+# in a module of the Frontier package.
+frontier_guard_case() {  # frontier_guard_case <name> <guard> <<'EOF' module source EOF
+  local name="$1" guard="$2" d="$tmp/frontier-guard-$1" got=0 out
+  mkdir -p "$d/frontier/TDAFrontier/Basic" "$d/scripts"
+  cp "scripts/$guard.sh" scripts/lean-code-scan.awk "$d/scripts/"
+  cat > "$d/frontier/TDAFrontier/Basic/Fixture.lean"
+  out="$(fenv bash "$d/scripts/$guard.sh" 2>&1)" || got=$?
+  if [ "$got" -eq 0 ] || [[ "$out" != *'frontier/TDAFrontier/Basic/Fixture.lean'* ]]; then
+    echo "FAIL [frontier-guard:$name]: expected rejection naming the source, got $got: $out"
+    exit 1
+  fi
+}
+frontier_guard_case sorry check-no-sorry <<'EOF'
+theorem unfinished : True := by sorry
+EOF
+frontier_guard_case custom_axiom check-no-custom-axiom <<'EOF'
+axiom forbidden : True
+EOF
+echo 'Frontier hole/custom-axiom guard self-tests OK'
 
 # --- merge-conflict marker guard (scripts/check-conflict-markers.sh) -----------------------
 # The real guard runs inside a fixture git repository. Marker lines are built with printf so this
