@@ -3536,3 +3536,12 @@ import TDA
 #print axioms TDA.Sheaf.TopologicalSheaf.reflectsIsomorphisms_forget
 #print axioms TDA.Sheaf.stalk_isLeftAdjoint
 #print axioms TDA.Sheaf.stalk_preservesFiniteLimits
+#print axioms TDA.Sheaf.TopologicalSheaf.toMathlib_ofMathlib
+#print axioms TDA.Sheaf.TopologicalSheaf.homToMathlib_ofMathlib
+#print axioms TDA.Sheaf.TopologicalSheaf.homToMathlib_id
+#print axioms TDA.Sheaf.TopologicalSheaf.homToMathlib_comp
+#print axioms TDA.Sheaf.TopologicalSheaf.asSource_preservesFiniteLimits
+#print axioms TDA.Sheaf.TopologicalSheaf.asSource_preservesFiniteLimits_of_rightAdjoint
+#print axioms TDA.Sheaf.TopologicalSheaf.toMathlib_pushforward_obj
+#print axioms TDA.Sheaf.TopologicalSheaf.homToMathlib_pushforward_map
+#print axioms TDA.Sheaf.TopologicalSheaf.homToMathlib_comp_assoc
