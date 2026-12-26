@@ -349,14 +349,6 @@ import TDA
 #print axioms TDA.Persistence.rankBarcode_barcodeModule
 #print axioms TDA.Persistence.rankBarcode_eq_iff
 #print axioms TDA.Persistence.structureMapRank_eq_finrank_range
-#print axioms TDA.Persistence.OrderFreeDownstreamClientExamples.face_error_gives_orderfree_bound
-#print axioms TDA.Persistence.OrderFreeDownstreamClientExamples.face_error_gives_ordered_bound
-#print axioms TDA.Persistence.OrderFreeDownstreamClientExamples.clientConstantFilter_orderfree_bound
-#print axioms TDA.Persistence.OrderFreeDownstreamClientExamples.clientConstantFilter_ordered_bound
-#print axioms TDA.Persistence.OrderFreeDownstreamClientExamples.cross_universe_composition_on_client_class
-#print axioms TDA.Persistence.OrderFreeDownstreamClientExamples.descended_barcode_of_client_ranks
-#print axioms TDA.Persistence.OrderFreeDownstreamClientExamples.clientBarcode_descends_from_ranks
-#print axioms TDA.Persistence.OrderFreeDownstreamClientExamples.client_sparse_to_full_log_rips
 
 -- TDA.Persistence.RankBarcodeIso: transition-map rank and canonical barcode invariance.
 #print axioms TDA.Persistence.structureMapRank_eq_of_iso

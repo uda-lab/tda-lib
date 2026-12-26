@@ -15,14 +15,14 @@ open CategoryTheory TDA.Simplicial TDA.Filtration TDA.Persistence TDA.Filtration
 variable {V : Type u} {K : PreAbstractSimplicialComplex V} [Fintype (TotalFace K)]
 
 /-- A facewise error bound is directly usable for order-free diagrams. -/
-theorem face_error_gives_orderfree_bound (k : Type v) [Field k]
+private theorem face_error_gives_orderfree_bound (k : Type v) [Field k]
     (f g : FilterFunction K ℝ) {ε : ℝ} (hε : 0 ≤ ε)
     (h : ∀ s : TotalFace K, |f.value s - g.value s| ≤ ε) (n : ℕ) :
     bottleneck (dgmOrderFree k f n) (dgmOrderFree k g n) ≤ ENNReal.ofReal ε :=
   bottleneck_dgmOrderFree_le_of_abs_sub_le k f g hε h n
 
 /-- The same facewise bound rewrites to the released ordered diagram interface. -/
-theorem face_error_gives_ordered_bound [LinearOrder V] (k : Type u) [Field k]
+private theorem face_error_gives_ordered_bound [LinearOrder V] (k : Type u) [Field k]
     (f g : FilterFunction K ℝ) {ε : ℝ} (hε : 0 ≤ ε)
     (h : ∀ s : TotalFace K, |f.value s - g.value s| ≤ ε) (n : ℕ) :
     bottleneck (dgm k f n) (dgm k g n) ≤ ENNReal.ofReal ε := by
@@ -42,7 +42,7 @@ private def clientConstantFilter (c : ℝ) : FilterFunction clientComplex ℝ wh
     exact le_rfl
 
 /-- A fresh three-vertex complex exercises both diagram entry points. -/
-theorem clientConstantFilter_orderfree_bound (k : Type v) [Field k] (n : ℕ) :
+private theorem clientConstantFilter_orderfree_bound (k : Type v) [Field k] (n : ℕ) :
     bottleneck (dgmOrderFree k (clientConstantFilter 0) n)
       (dgmOrderFree k (clientConstantFilter 1) n) ≤ ENNReal.ofReal 1 := by
   apply face_error_gives_orderfree_bound k (clientConstantFilter 0) (clientConstantFilter 1)
@@ -51,7 +51,7 @@ theorem clientConstantFilter_orderfree_bound (k : Type v) [Field k] (n : ℕ) :
     simp [clientConstantFilter]
 
 /-- The client-owned ordered specialization uses the same fresh finite complex. -/
-theorem clientConstantFilter_ordered_bound (k : Type) [Field k] (n : ℕ) :
+private theorem clientConstantFilter_ordered_bound (k : Type) [Field k] (n : ℕ) :
     bottleneck (dgm k (clientConstantFilter 0) n) (dgm k (clientConstantFilter 1) n) ≤
       ENNReal.ofReal 1 := by
   rw [← dgmOrderFree_eq_dgm k (clientConstantFilter 0) n,
@@ -86,7 +86,7 @@ private noncomputable def clientSourceCycle (R : Type) [Ring R] :
   ⟨Finsupp.single clientSourceVertex 1, by rw [simplicialCycles_zero]; trivial⟩
 
 /-- The cross-universe composition law evaluates on a client cycle class. -/
-theorem cross_universe_composition_on_client_class (R : Type) [Ring R] :
+private theorem cross_universe_composition_on_client_class (R : Type) [Ring R] :
     let Ff := ModuleCat.uliftFunctor.{2,1} R
     let Fg := ModuleCat.uliftFunctor.{0,2} R
     let Ffg := ModuleCat.uliftFunctor.{1,2} R
@@ -124,7 +124,7 @@ theorem cross_universe_composition_on_client_class (R : Type) [Ring R] :
       (R := R) (n := 0) clientFirstVertexMap clientSecondVertexMap)
 
 /-- Original structure-map ranks characterize the barcode after universe descent. -/
-theorem descended_barcode_of_client_ranks {N : ℕ} {k : Type u} [Field k]
+private theorem descended_barcode_of_client_ranks {N : ℕ} {k : Type u} [Field k]
     (M : PModule.{u,0,w} k (Fin N)) [∀ i, FiniteDimensional k (M.obj i)]
     (B : Multiset (FiniteInterval N))
     (hrank : ∀ (i j : Fin N) (hij : i ≤ j),
@@ -151,7 +151,7 @@ private noncomputable abbrev clientBarcodeModule (k : Type u) [Field k] :
     PModule.{u,0,u} k (Fin 4) := barcodeModule (k := k) clientBarcode
 
 /-- A fresh overlapping two-bar client barcode is recovered from the module's original ranks. -/
-theorem clientBarcode_descends_from_ranks (k : Type u) [Field k] :
+private theorem clientBarcode_descends_from_ranks (k : Type u) [Field k] :
     rankBarcode (PModule.descend (clientBarcodeModule k)) = clientBarcode := by
   apply descended_barcode_of_client_ranks (clientBarcodeModule k) clientBarcode
   intro i j hij
@@ -172,7 +172,7 @@ private def clientSeed : ClientPoint :=
   ⟨(0, 0), by classical simp [clientPoints]⟩
 
 /-- A fresh four-point metric space exercises the independent-field sparse-to-full bound. -/
-theorem client_sparse_to_full_log_rips (k : Type v) [Field k] :
+private theorem client_sparse_to_full_log_rips (k : Type v) [Field k] :
     bottleneck (logDgmOrderFree k (sparseFilter clientSeed (1 / 4)) 1)
       (logDgmOrderFree k (Rips.filter (V := ClientPoint) inferInstance) 1) ≤
         ENNReal.ofReal (Real.log (approximationFactor (1 / 4))) :=
