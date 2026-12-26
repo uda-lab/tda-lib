@@ -120,6 +120,22 @@ theorem constructibleHeightDistance_le_edist {X : Type u} [TopologicalSpace X] {
   rw [constructibleHeightDistance_eq_interleavingDistance]
   exact interleavingDistance_intervalComponents_le_edist f g
 
+/-- The distance of two supplied presentation graphs is the constructible-height distance of
+their heights. -/
+theorem HeightPresentation.geometricInterleavingDistance_eq_constructibleHeightDistance
+    {X : Type u} {Y : Type u'} [TopologicalSpace X] [TopologicalSpace Y]
+    {f : C(X, ℝ)} {g : C(Y, ℝ)} (Hf : HeightPresentation f) (Hg : HeightPresentation g) :
+    geometricInterleavingDistance Hf.graph Hg.graph =
+      constructibleHeightDistance
+        ((isConstructibleHeight_iff_nonempty f).2 ⟨Hf⟩)
+        ((isConstructibleHeight_iff_nonempty g).2 ⟨Hg⟩) := by
+  change geometricInterleavingDistance Hf.graph Hg.graph =
+    geometricInterleavingDistance
+      (reebGraphOfHeight ((isConstructibleHeight_iff_nonempty f).2 ⟨Hf⟩))
+      (reebGraphOfHeight ((isConstructibleHeight_iff_nonempty g).2 ⟨Hg⟩))
+  exact (geometricInterleavingDistance_congr Hf.reebGraphOfHeightIso
+    Hg.reebGraphOfHeightIso).symm
+
 end RGraph
 
 end
