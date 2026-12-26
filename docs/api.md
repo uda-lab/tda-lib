@@ -155,7 +155,9 @@ structure map of `M` from `i` to `j` for every `i ≤ j`. For `M` in the field's
 `structureMapRank_descend_self` and `rankBarcode_descend` give the ranks and the barcode of `M`;
 `rankBarcode_descend_congr` equates the barcodes of the descents of isomorphic modules, and
 `rankBarcode_descend_uliftFunctor` gives the barcode of `A` for the descent of
-`A ⋙ ModuleCat.uliftFunctor.{w, u} k`.
+`A ⋙ ModuleCat.uliftFunctor.{w, u} k`. For modules in the field's universe, the public theorem
+`structureMapRank_eq_finrank_range` rewrites the named rank to `Module.finrank` of the
+structure-map range.
 
 For real modules over a ring, `RealInterleaving.mapFunctor` carries an interleaving of `M` and
 `N` to `M ⋙ G` and `N ⋙ G` for every functor `G` between module categories, and

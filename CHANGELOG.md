@@ -54,6 +54,10 @@ cross-version compatibility promise.
   `finrank_prefixHomology_of_isColumnReduction` and
   `finrank_sublevelHomology_of_isColumnReduction` count their labels.
 
+- The public persistence-rank bridge `structureMapRank_eq_finrank_range` rewrites
+  `structureMapRank` as the `Module.finrank` of the structure-map range, so clients can state
+  original-rank equations without unfolding the rank definition.
+
 - Natural finite-grid tables in `TDA.Reeb.Complexity.ShiftTable`. `Adequate` records the source
   and shifted-level coverage, and `Table` stores component maps with inclusion naturality.
   `applyAt` extends a table to arbitrary open intervals; `applyAt_natural` and `applyAt_view`

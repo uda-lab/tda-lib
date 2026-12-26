@@ -348,6 +348,7 @@ import TDA
 #print axioms TDA.Persistence.structureMapRank_rankBarcode
 #print axioms TDA.Persistence.rankBarcode_barcodeModule
 #print axioms TDA.Persistence.rankBarcode_eq_iff
+#print axioms TDA.Persistence.structureMapRank_eq_finrank_range
 
 -- TDA.Persistence.RankBarcodeIso: transition-map rank and canonical barcode invariance.
 #print axioms TDA.Persistence.structureMapRank_eq_of_iso
