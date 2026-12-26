@@ -230,7 +230,9 @@ assert_no_hidden_index_entries() {
   while IFS= read -r -d '' entry; do
     flag="$(printf '%s' "$entry" | LC_ALL=C cut -c1)"
     case "$flag" in
-      [a-z]|S)
+      # Not [a-z]: in bash 3.2 (macOS /bin/bash) that range follows the locale's collation
+      # order and can contain H, the flag of an ordinary tracked file.
+      [[:lower:]]|S)
         block "tracked index entry has assume-unchanged or skip-worktree set $phase"
         printf '  %s\n' "$entry" >&2
         return 1 ;;

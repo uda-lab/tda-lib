@@ -32,6 +32,9 @@ noncomputable def Grid.real (g : Grid n) : CriticalValues n where
   value i := (g.q i : ℝ)
   strictMono := Rat.cast_strictMono.comp g.increasing
 
+/-- The `i`th critical value of `g.real` is the rational level `g.q i`. -/
+theorem Grid.real_value (g : Grid n) (i : Fin (n + 1)) : g.real.value i = (g.q i : ℝ) := rfl
+
 /-- The finite incidence data of `Layers`, with `Fin` as the vertex and arc label types. -/
 @[reducible] def Layers.data (L : Layers n) : FiniteReebData.{0} n where
   V i := Fin (L.verts i)

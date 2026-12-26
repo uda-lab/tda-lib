@@ -8,6 +8,24 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- Supplied constructible-height presentations now expose their graph comparison through
+  `RGraph.HeightPresentation.reebGraphOfHeightIso`, identifying that presentation graph with
+  the graph selected by `RGraph.reebGraphOfHeight`. The companion
+  `RGraph.HeightPresentation.geometricInterleavingDistance_eq_constructibleHeightDistance`
+  equates the distance of supplied presentation graphs with the constructible-height distance.
+
+- Downstream interface lemmas for support thresholds and the unit-edge subdivision, exercised by
+  `TDA.Simplicial.LocalizationMeshClientExamples`:
+  - `FiniteComplex.sum_face` and `FiniteComplex.card_face` evaluate sums over the faces of one
+    dimension, and their number, on the stored faces.
+  - `mem_coordinateCycles_succ_iff` describes coordinate cycles by the boundary matrix, and
+    `mem_coordinateCycles_binary` describes binary cycles by sums over cofaces.
+  - `Localization.triangle_vertices` gives the enumerated vertices of a triangle `{a, b, c}`.
+  - `Localization.numEquiv_symm_oldVertex`, `numEquiv_symm_pathVertex`,
+    `numEquiv_symm_perimVertex`, `numEquiv_symm_ringVertex` and `numEquiv_symm_centerVertex` give
+    the tag behind each vertex map of the subdivision, and `Localization.edgeTags_segment` gives
+    the tags of a path segment.
+
 - Downstream interface lemmas for support relabelling, cover refinement and order-free Mapper
   modules, exercised by `TDA.Mapper.RelabelRefinementClientExamples`:
   - `mem_usedVertices_of_face`, `mem_usedVertices_iff`, `supportLabel_injOn` and
@@ -24,6 +42,20 @@ cross-version compatibility promise.
     transported to `Type`.
   - `RGraph.constructibleHeightDistance_eq_geometricInterleavingDistance` states the distance of
     constructible heights through their selected Reeb graphs.
+
+- Downstream interface lemmas for Reeb layers, flag graphs and reachability, exercised by
+  `TDA.Reeb.ComplexityLayersClientExamples`:
+  - `Grid.real_value`, `view_level` and the five lemmas `splitLayers_verts_of_eq`,
+    `splitLayers_verts_of_mem_gap`, `splitLayers_verts_of_outside`,
+    `splitLayers_arcs_of_subset_gap` and `splitLayers_arcs_of_outside` state level heights, the
+    interval of a bounded cell and the exact block sizes of a subdivision.
+  - `TDA.Reeb.Complexity.FlagsSimpleGraph` adds `Adj.ofSimpleGraph`, `Adj.ofSimpleGraph_bit`,
+    `sameAdj_iff_nonempty_iso` and `flags_ofSimpleGraph_iff`, which express Boolean adjacency
+    tables and flag-diagram isomorphism through mathlib simple graphs.
+  - `partsEquiv_mk_vertex` and `partsEquiv_mk_arc` identify token classes with components of
+    points of the realization.
+  - `linkedBit_iff_of_view_eq` reads a reachability bit for any open interval, and
+    `activeBit_of_linkedBit` recovers activity from a true bit.
 
 - One-hot finite-grid Reeb certificates in `TDA.Reeb.Complexity.Verifier`: `proofBits` gives the
   exact two-table length, `checkReeb` checks activity, connectedness, naturality and both round

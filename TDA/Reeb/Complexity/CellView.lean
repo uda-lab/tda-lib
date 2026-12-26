@@ -62,6 +62,15 @@ noncomputable def view (S : CriticalValues n) : Cell n → OpenInterval
   | none => ⊥
   | some p => ofEReal (cellEndpoint S p.1.1) (cellEndpoint S p.1.2)
 
+/-- The cell between the positions of levels `i < j` represents the open interval between the
+two level heights. -/
+theorem view_level (S : CriticalValues n) {i j : Fin (n + 1)} (h : i < j) :
+    view S (some ⟨(i.castSucc.succ, j.castSucc.succ),
+      Fin.succ_lt_succ_iff.2 (Fin.castSucc_lt_castSucc_iff.2 h)⟩) =
+      ioo (S.value i) (S.value j) := by
+  ext x
+  simp [view, mem_ofEReal, mem_ioo]
+
 private theorem left_endpoint (S : CriticalValues n) {p q : Fin (n + 3)} (h : p < q) :
     cellEndpoint S p = ⊥ ∨ ∃ i, cellEndpoint S p = S.value i := by
   cases p using Fin.cases with

@@ -154,6 +154,75 @@ def splitLayers (g : Grid n) (t : Grid m) (h : Extends g t) (L : Layers n) : Lay
   left j := leftToken h L j (vertexBlock g (t.q j.castSucc)) (arcBlock g t h j)
   right j := rightToken h L j (vertexBlock g (t.q j.succ)) (arcBlock g t h j)
 
+/-- A refined level at an old level `i` carries the vertex labels of level `i`. -/
+theorem splitLayers_verts_of_eq (g : Grid n) (t : Grid m) (h : Extends g t) (L : Layers n)
+    {i : Fin (n + 1)} {j : Fin (m + 1)} (hij : t.q j = g.q i) :
+    (splitLayers g t h L).verts j = L.verts i := by
+  change (vertexBlock g (t.q j)).width L = _
+  cases vertexBlock g (t.q j) with
+  | old k hk =>
+    rw [hij] at hk
+    exact congrArg L.verts (g.real.strictMono.injective hk).symm
+  | inside e he =>
+    rw [hij] at he
+    exact (g.real.value_notMem_K e i he).elim
+  | outside hx =>
+    rw [hij] at hx
+    exact (hx ⟨g.real.strictMono.monotone (Fin.zero_le i),
+      g.real.strictMono.monotone (Fin.le_last i)⟩).elim
+
+/-- A refined level inside an old gap `e` carries one vertex label for each arc of gap `e`. -/
+theorem splitLayers_verts_of_mem_gap (g : Grid n) (t : Grid m) (h : Extends g t) (L : Layers n)
+    {e : Fin n} {j : Fin (m + 1)} (hl : g.q e.castSucc < t.q j) (hr : t.q j < g.q e.succ) :
+    (splitLayers g t h L).verts j = L.arcs e := by
+  have hx : ((t.q j : ℚ) : ℝ) ∈ g.real.K e := g.real.mem_K.2 ⟨Rat.cast_lt.2 hl, Rat.cast_lt.2 hr⟩
+  change (vertexBlock g (t.q j)).width L = _
+  cases vertexBlock g (t.q j) with
+  | old k hk =>
+    rw [hk] at hx
+    exact (g.real.value_notMem_K e k hx).elim
+  | inside f hf => exact congrArg L.arcs (g.real.eq_of_mem_K_of_mem_Icc hf (Ioo_subset_Icc_self hx))
+  | outside hout => exact (hout (endpoint_in_span (Ioo_subset_Icc_self hx))).elim
+
+/-- A refined level below or above the old grid carries no vertex label. -/
+theorem splitLayers_verts_of_outside (g : Grid n) (t : Grid m) (h : Extends g t) (L : Layers n)
+    {j : Fin (m + 1)} (hj : t.q j < g.q 0 ∨ g.q (Fin.last n) < t.q j) :
+    (splitLayers g t h L).verts j = 0 := by
+  have hx : ((t.q j : ℚ) : ℝ) ∉ Icc (g.real.value 0) (g.real.value (Fin.last n)) := fun hx =>
+    hj.elim (fun hj => (Rat.cast_lt.2 hj).not_ge hx.1) (fun hj => (Rat.cast_lt.2 hj).not_ge hx.2)
+  change (vertexBlock g (t.q j)).width L = _
+  cases vertexBlock g (t.q j) with
+  | old k hk =>
+    exact (hx (hk ▸ ⟨g.real.strictMono.monotone (Fin.zero_le k),
+      g.real.strictMono.monotone (Fin.le_last k)⟩)).elim
+  | inside e he => exact (hx (endpoint_in_span (Ioo_subset_Icc_self he))).elim
+  | outside _ => rfl
+
+/-- A refined gap within an old gap `e` carries the arc labels of gap `e`. -/
+theorem splitLayers_arcs_of_subset_gap (g : Grid n) (t : Grid m) (h : Extends g t) (L : Layers n)
+    {e : Fin n} {j : Fin m} (hl : g.q e.castSucc ≤ t.q j.castSucc)
+    (hr : t.q j.succ ≤ g.q e.succ) : (splitLayers g t h L).arcs j = L.arcs e := by
+  have hb := t.real.mem_K.1 (RGraph.basePt t.real j).2
+  have hx : (RGraph.basePt t.real j : ℝ) ∈ g.real.K e :=
+    g.real.mem_K.2 ⟨(Rat.cast_le.2 hl).trans_lt hb.1, hb.2.trans_le (Rat.cast_le.2 hr)⟩
+  change (arcBlock g t h j).width L = _
+  cases arcBlock g t h j with
+  | inside f hf => exact congrArg L.arcs (g.real.eq_of_mem_K_of_mem_Icc hf (Ioo_subset_Icc_self hx))
+  | outside hout => exact (hout (endpoint_in_span (Ioo_subset_Icc_self hx))).elim
+
+/-- A refined gap below or above the old grid carries no arc label. -/
+theorem splitLayers_arcs_of_outside (g : Grid n) (t : Grid m) (h : Extends g t) (L : Layers n)
+    {j : Fin m} (hj : t.q j.succ ≤ g.q 0 ∨ g.q (Fin.last n) ≤ t.q j.castSucc) :
+    (splitLayers g t h L).arcs j = 0 := by
+  have hb := t.real.mem_K.1 (RGraph.basePt t.real j).2
+  change (arcBlock g t h j).width L = _
+  cases arcBlock g t h j with
+  | inside f hf =>
+    have hx := endpoint_in_span (Ioo_subset_Icc_self hf)
+    exact (hj.elim (fun hj => (hb.2.trans_le (Rat.cast_le.2 hj)).not_ge hx.1)
+      (fun hj => ((Rat.cast_le.2 hj).trans_lt hb.1).not_ge hx.2)).elim
+  | outside _ => rfl
+
 /-- Each refined vertex block is bounded by the total number of original labels. -/
 theorem splitLayers_verts_le (g : Grid n) (t : Grid m) (h : Extends g t)
     (L : Layers n) (j : Fin (m + 1)) :
