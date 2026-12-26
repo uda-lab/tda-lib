@@ -7440,7 +7440,8 @@ levels. Its real range is their union (`around_range`). On an original grid of
 `n + 1` levels, one and two applications at the same radius have at most `3 * (n + 1)`
 and `5 * (n + 1)` levels (`around_count_le`, `around_around_count_le`).
 `eps_doubleRadius` identifies the real cast via `eps` of the rational `doubleRadius`
-with the sum of two copies of the cast radius.
+with the sum of two copies of the cast radius, and `eps_zero` identifies the zero rational
+radius with `0`.
 
 `envelope_refine` absorbs the envelope on a grid containing the original levels.
 `envelope_shift` absorbs the inner envelope before thickening at radius `ε` when the

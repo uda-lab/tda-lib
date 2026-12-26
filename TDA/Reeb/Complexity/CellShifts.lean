@@ -23,6 +23,12 @@ theorem eps_doubleRadius (r : Radius) : eps (doubleRadius r) = eps r + eps r := 
   apply NNReal.eq
   exact Rat.cast_add _ _
 
+/-- The zero rational radius is represented by the zero nonnegative real radius. -/
+theorem eps_zero : eps ⟨0, le_rfl⟩ = 0 := by
+  apply NNReal.eq
+  change ((0 : ℚ) : ℝ) = 0
+  norm_num
+
 variable {n m k : ℕ}
 
 private def levels (g : Grid n) : Finset ℚ := Finset.univ.image g.q

@@ -198,9 +198,7 @@ private theorem aroundAdequate (g : Grid n) (r : Radius) :
   shift := by rw [around_range]; exact Set.subset_union_right
 
 private theorem eps_zeroRadius : eps zeroRadius = 0 := by
-  apply NNReal.eq
-  change ((0 : ℚ) : ℝ) = 0
-  norm_num
+  simpa [zeroRadius] using eps_zero
 
 private theorem active_source (g : Grid n) (t : Grid m) (L : Layers n)
     (c : Cell m) (x : Token L) :

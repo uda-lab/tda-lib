@@ -1,6 +1,7 @@
 import TDA.Reeb.Complexity.Wire
 import TDA.Reeb.Complexity.Verifier
 import TDA.Reeb.Complexity.MergeBridge
+import TDA.Reeb.Complexity.CellShifts
 
 namespace TDA.Reeb.Complexity
 
@@ -37,12 +38,11 @@ private theorem clientDecision_decoded_counts :
   readR_counts clientDecision_decodes
 
 private theorem clientReebAt : ReebAt clientGrid clientLayers clientLayers (eps clientRadius) := by
-  have hradius : eps clientRadius = 0 := by
-    apply NNReal.eq
-    change ((0 : ℚ) : ℝ) = 0
-    norm_num
+  apply (reebAt_iff clientGrid clientLayers clientLayers (eps clientRadius)).2
+  have hradius : eps clientRadius = 0 := by simpa [clientRadius] using eps_zero
   rw [hradius]
-  exact ⟨TDA.Reeb.Interleaving.refl 0 _⟩
+  exact ⟨TDA.Reeb.RGraph.GeometricInterleaving.refl 0
+    ((TDA.Reeb.RGraph.toRGraph clientGrid.real).obj clientLayers.data)⟩
 
 private theorem clientDecision_is_reebProblem : clientDecision ∈ reebProblem := by
   apply (mem_reebProblem_iff clientDecision).2
