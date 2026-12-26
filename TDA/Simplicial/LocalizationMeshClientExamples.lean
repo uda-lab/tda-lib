@@ -384,7 +384,7 @@ private theorem lift_values :
   exact ⟨by decide, by decide⟩
 
 /-- The mesh edge found through `mem_mesh`. -/
-private def middleEdge : EdgeOf (mesh plan) :=
+private noncomputable def middleEdge : EdgeOf (mesh plan) :=
   ⟨_, middle_mem, Finset.card_pair fun h => by
     have h' := congrArg Fin.val h
     rw [middle_labels.1, middle_labels.2] at h'
