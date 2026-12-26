@@ -55,41 +55,54 @@ private theorem second_birth_at_join :
 /-- At the lower corner neither staircase generator has been born. -/
 private theorem twoBirths_live_at_origin_eq_zero
     (v : G (presentation twoBirths) → F)
-    (hv : live (gen (presentation twoBirths)) origin v) : v = 0 := by
-  funext j
-  let q := (idxEquiv 1 2).symm j
-  have hj : j = idx q.1 q.2 := by
-    change j = idxEquiv 1 2 q
-    exact (idxEquiv 1 2).apply_symm_apply j |>.symm
-  rw [hj]
-  by_cases hzero : v (idx q.1 q.2) = 0
-  · exact hzero
-  · have hle := hv (idx q.1 q.2) hzero
-    rw [Fin.eq_zero q.1] at hle
-    by_cases ht : q.2 = 0
-    · rw [ht] at hle
-      have hc := hle (1 : Fin 2)
-      norm_num [gen_presentation_idx, realBirth, twoBirths, origin, grade] at hc
-    · have ht1 : q.2 = 1 := by
-        apply Fin.ext
-        have hne : q.2.val ≠ 0 := by
-          intro hval
-          apply ht
-          exact Fin.ext hval
-        omega
-      rw [ht1] at hle
-      have hc := hle (0 : Fin 2)
-      norm_num [gen_presentation_idx, realBirth, twoBirths, origin, grade] at hc
+    (hv : live (gen (presentation twoBirths)) origin v) :
+    cls (presentation twoBirths) origin v hv = 0 := by
+  have hv0 : v = 0 := by
+    funext j
+    let q := (idxEquiv 1 2).symm j
+    have hj : j = idx q.1 q.2 := by
+      change j = idxEquiv 1 2 q
+      exact (idxEquiv 1 2).apply_symm_apply j |>.symm
+    rw [hj]
+    by_cases hzero : v (idx q.1 q.2) = 0
+    · exact hzero
+    · have hle := hv (idx q.1 q.2) hzero
+      rw [Fin.eq_zero q.1] at hle
+      by_cases ht : q.2 = 0
+      · rw [ht] at hle
+        have hc := hle (1 : Fin 2)
+        norm_num [gen_presentation_idx, realBirth, twoBirths, origin, grade] at hc
+      · have ht1 : q.2 = 1 := by
+          apply Fin.ext
+          have hne : q.2.val ≠ 0 := by
+            intro hval
+            apply ht
+            exact Fin.ext hval
+          omega
+        rw [ht1] at hle
+        have hc := hle (0 : Fin 2)
+        norm_num [gen_presentation_idx, realBirth, twoBirths, origin, grade] at hc
+  have hsum : sumSlots twoBirths *ᵥ v = 0 := by
+    rw [hv0]
+    exact Matrix.mulVec_zero _
+  have hzeroLive :
+      live (gen (presentation twoBirths)) origin (0 : G (presentation twoBirths) → F) := by
+    intro j hj
+    exact (hj rfl).elim
+  have hzeroClass : cls (presentation twoBirths) origin 0 hzeroLive = 0 := by
+    apply (cls_zero_iff (X := presentation twoBirths) (p := origin)
+      (v := 0) hzeroLive).2
+    refine ⟨fun _ => 0, ?_, by exact Matrix.mulVec_zero _⟩
+    intro r hr
+    exact (hr rfl).elim
+  have hclassEq :=
+    (cls_eq_iff_sumSlots_eq twoBirths origin v 0 hv hzeroLive).2 (by simpa using hsum)
+  simpa [hzeroClass] using hclassEq
 
 example (v : G (presentation twoBirths) → F)
     (hv : live (gen (presentation twoBirths)) origin v) :
     cls (presentation twoBirths) origin v hv = 0 := by
-  have hv0 := twoBirths_live_at_origin_eq_zero v hv
-  subst v
-  apply (cls_zero_iff (X := presentation twoBirths) (p := origin) (v := 0) hv).2
-  refine ⟨fun _ => 0, ?_, by exact Matrix.mulVec_zero _⟩
-  intro r hr
-  exact (hr rfl).elim
+  exact twoBirths_live_at_origin_eq_zero v hv
 
 private theorem first_unit_live :
     live (gen (presentation twoBirths)) firstBirth
@@ -179,6 +192,12 @@ example : D (presentation repeatedBirth)
 example (i j : Fin 2) (hij : i ≠ j) :
     D (presentation twoSummands) (idx j (0 : Fin 1)) (ridx i 0 0) = 0 := by
   simp [D_presentation_apply, hij]
+
+/-- An off-diagonal relation has no coefficient in another summand at `s = 2`. -/
+example (L : Family 2 2) :
+    D (presentation L) (idx (1 : Fin 2) (0 : Fin 2))
+      (ridx (0 : Fin 2) (0 : Fin 2) (1 : Fin 2)) = 0 := by
+  simp [D_presentation_apply]
 
 example :
     cls (presentation twoSummands) origin
