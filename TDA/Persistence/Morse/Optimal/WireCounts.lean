@@ -8,22 +8,6 @@ namespace TDA.Persistence.Morse.Optimal
 
 variable {n : ℕ}
 
-private theorem toWire_faces_nodup (G : Graph) (k : ℕ) :
-    ((toWire G k).1).Nodup := by
-  rw [toWire_faces]
-  have hmap :
-      ((input G).map Prod.fst).map Finset.sort =
-        (input G).map (fun p => p.1.sort) := by
-    simp [List.map_map, Function.comp_apply]
-  have hinj : Function.Injective (fun s : Finset ℕ => s.sort) := by
-    intro s t h
-    calc
-      s = s.sort.toFinset := by simp
-      _ = t.sort.toFinset := by simpa using congrArg List.toFinset h
-      _ = t := by simp
-  rw [← hmap]
-  simpa [TDA.Persistence.Reduction.FiniteInput.faces] using (input_valid G).2.1.map hinj
-
 private theorem face_filter_card (C : FiniteComplex n) (d : ℕ) :
     (C.faces.filter (fun s => decide (s.card = d + 1))).card =
       Nat.card (Face C.toPre d) := by
