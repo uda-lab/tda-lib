@@ -55,54 +55,85 @@ private theorem second_birth_at_join :
 /-- At the lower corner neither staircase generator has been born. -/
 private theorem twoBirths_live_at_origin_eq_zero
     (v : G (presentation twoBirths) → F)
-    (hv : live (gen (presentation twoBirths)) origin v) :
-    cls (presentation twoBirths) origin v hv = 0 := by
-  have hv0 : v = 0 := by
-    funext j
-    let q := (idxEquiv 1 2).symm j
-    have hj : j = idx q.1 q.2 := by
-      change j = idxEquiv 1 2 q
-      exact (idxEquiv 1 2).apply_symm_apply j |>.symm
-    rw [hj]
-    by_cases hzero : v (idx q.1 q.2) = 0
-    · exact hzero
-    · have hle := hv (idx q.1 q.2) hzero
-      rw [Fin.eq_zero q.1] at hle
-      by_cases ht : q.2 = 0
-      · rw [ht] at hle
-        have hc := hle (1 : Fin 2)
-        norm_num [gen_presentation_idx, realBirth, twoBirths, origin, grade] at hc
-      · have ht1 : q.2 = 1 := by
-          apply Fin.ext
-          have hne : q.2.val ≠ 0 := by
-            intro hval
-            apply ht
-            exact Fin.ext hval
-          omega
-        rw [ht1] at hle
-        have hc := hle (0 : Fin 2)
-        norm_num [gen_presentation_idx, realBirth, twoBirths, origin, grade] at hc
+    (hv : live (gen (presentation twoBirths)) origin v) : v = 0 := by
+  have hfirst : v (idx (0 : Fin 1) (0 : Fin 2)) = 0 := by
+    by_contra hzero
+    have hle := hv _ hzero
+    have hc := hle (1 : Fin 2)
+    norm_num [gen_presentation_idx, realBirth, twoBirths, origin, grade] at hc
+  have hsecond : v (idx (0 : Fin 1) (1 : Fin 2)) = 0 := by
+    by_contra hzero
+    have hle := hv _ hzero
+    have hc := hle (0 : Fin 2)
+    norm_num [gen_presentation_idx, realBirth, twoBirths, origin, grade] at hc
+  have hidx0 : idx (0 : Fin 1) (0 : Fin 2) = 0 := by
+    apply Fin.ext
+    simp [idx_value]
+  have hidx1 : idx (0 : Fin 1) (1 : Fin 2) = 1 := by
+    apply Fin.ext
+    simp [idx_value]
+  have hfirst0 : v (0 : Fin 2) = 0 := by simpa [hidx0] using hfirst
+  have hsecond1 : v (1 : Fin 2) = 0 := by simpa [hidx1] using hsecond
+  have hslot0 : sumSlots twoBirths (0 : Fin 1) (0 : Fin 2) = 1 := by
+    rw [← hidx0]
+    simp
+  have hslot1 : sumSlots twoBirths (0 : Fin 1) (1 : Fin 2) = 1 := by
+    rw [← hidx1]
+    simp
   have hsum : sumSlots twoBirths *ᵥ v = 0 := by
-    rw [hv0]
-    exact Matrix.mulVec_zero _
-  have hzeroLive :
-      live (gen (presentation twoBirths)) origin (0 : G (presentation twoBirths) → F) := by
-    intro j hj
-    exact (hj rfl).elim
-  have hzeroClass : cls (presentation twoBirths) origin 0 hzeroLive = 0 := by
-    apply (cls_zero_iff (X := presentation twoBirths) (p := origin)
-      (v := 0) hzeroLive).2
-    refine ⟨fun _ => 0, ?_, by exact Matrix.mulVec_zero _⟩
-    intro r hr
-    exact (hr rfl).elim
-  have hclassEq :=
-    (cls_eq_iff_sumSlots_eq twoBirths origin v 0 hv hzeroLive).2 (by simpa using hsum)
-  simpa [hzeroClass] using hclassEq
+    ext i
+    fin_cases i
+    change (∑ j : Fin 2, sumSlots twoBirths (0 : Fin 1) j * v j) = 0
+    rw [Fin.sum_univ_succ]
+    simp [hslot0, hslot1, hfirst0, hsecond1]
+  obtain ⟨w, hw, hD⟩ :=
+    (live_kernel twoBirths origin v hv).mp hsum
+  have hw0 : w = 0 := by
+    funext r
+    by_cases hzero : w r = 0
+    · exact hzero
+    · have hle := hw r hzero
+      fin_cases r
+      · change rel (presentation twoBirths) (0 : Fin 4) ≤ origin at hle
+        have hr : (0 : Fin 4) = ridx (n := 1) (s := 2) 0 0 0 := by
+          apply Fin.ext
+          simp [ridx_value]
+        rw [hr, rel_presentation_ridx] at hle
+        have hc := hle (1 : Fin 2)
+        norm_num [realBirth, twoBirths, origin, grade] at hc
+      · change rel (presentation twoBirths) (1 : Fin 4) ≤ origin at hle
+        have hr : (1 : Fin 4) = ridx (n := 1) (s := 2) 0 0 1 := by
+          apply Fin.ext
+          simp [ridx_value]
+        rw [hr, rel_presentation_ridx] at hle
+        have hc := hle (1 : Fin 2)
+        norm_num [realBirth, twoBirths, origin, grade] at hc
+      · change rel (presentation twoBirths) (2 : Fin 4) ≤ origin at hle
+        have hr : (2 : Fin 4) = ridx (n := 1) (s := 2) 0 1 0 := by
+          apply Fin.ext
+          simp [ridx_value]
+        rw [hr, rel_presentation_ridx] at hle
+        have hc := hle (1 : Fin 2)
+        norm_num [realBirth, twoBirths, origin, grade] at hc
+      · change rel (presentation twoBirths) (3 : Fin 4) ≤ origin at hle
+        have hr : (3 : Fin 4) = ridx (n := 1) (s := 2) 0 1 1 := by
+          apply Fin.ext
+          simp [ridx_value]
+        rw [hr, rel_presentation_ridx] at hle
+        have hc := hle (0 : Fin 2)
+        norm_num [realBirth, twoBirths, origin, grade] at hc
+  rw [hw0] at hD
+  simpa using hD.symm
 
 example (v : G (presentation twoBirths) → F)
     (hv : live (gen (presentation twoBirths)) origin v) :
     cls (presentation twoBirths) origin v hv = 0 := by
-  exact twoBirths_live_at_origin_eq_zero v hv
+  have hv0 := twoBirths_live_at_origin_eq_zero v hv
+  subst v
+  apply (cls_zero_iff (X := presentation twoBirths) (p := origin) (v := 0) hv).2
+  refine ⟨fun _ => 0, ?_, by exact Matrix.mulVec_zero _⟩
+  intro r hr
+  exact (hr rfl).elim
 
 private theorem first_unit_live :
     live (gen (presentation twoBirths)) firstBirth
