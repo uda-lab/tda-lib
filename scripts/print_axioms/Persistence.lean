@@ -10212,6 +10212,8 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.RationalSliceMatching.barcodeOutput_toRealDiagram
 #print axioms TDA.Persistence.RationalSliceMatching.chartDiagram_to_ordinaryBarcode
 #print axioms TDA.Persistence.RationalSliceMatching.chartDiagram_essentialBirths_length
+#print axioms TDA.Persistence.RationalSliceMatching.chartDiagram_finiteBars_eq
+#print axioms TDA.Persistence.RationalSliceMatching.chartDiagram_essentialBirths_eq
 #print axioms TDA.Persistence.RationalSliceMatching.embedValue_div
 #print axioms TDA.Persistence.RationalSliceMatching.candidateValue_correct
 #print axioms TDA.Persistence.RationalSliceMatching.compute_validated
@@ -10257,6 +10259,7 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.RationalSliceMatching.runStored_maximal
 #print axioms TDA.Persistence.RationalSliceMatching.runStored_value_eq
 #print axioms TDA.Persistence.RationalSliceMatching.computeStored_value_eq
+#print axioms TDA.Persistence.RationalSliceMatching.computeStored_of_validateInput_eq_ok
 #print axioms TDA.Persistence.RationalSliceMatching.runStored_chartPoint_classification
 #print axioms TDA.Persistence.RationalSliceMatching.runStored_witness_cost
 #print axioms TDA.Persistence.RationalSliceMatching.runStored_value_top_iff
@@ -10696,6 +10699,9 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.RationalBottleneck.integerPresentation_finite_length
 #print axioms TDA.Persistence.RationalBottleneck.rationalFiniteAt_eq_offDiagonalBars_get
 #print axioms TDA.Persistence.RationalBottleneck.rationalEssentialAt_eq_essentialBirths_get
+#print axioms TDA.Persistence.RationalBottleneck.mem_offDiagonalBars
+#print axioms TDA.Persistence.RationalBottleneck.denominator_mem_common_dvd
+#print axioms TDA.Persistence.RationalBottleneck.denominator_mem_common_dvd_right
 #print axioms TDA.Persistence.Reduction.Counted.PresentationBarcode.Examples.nonunitCancellationFixture_evaluates
 #print axioms TDA.Persistence.InterleavingComplexity.ValidAt.intro
 #print axioms TDA.Persistence.InterleavingComplexity.ValidAt.fits_A

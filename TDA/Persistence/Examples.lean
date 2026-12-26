@@ -360,6 +360,7 @@ import TDA.Persistence.RationalSliceStoredBoundaryExample
 import TDA.Persistence.RationalSliceStoredSwappedExample
 import TDA.Persistence.RationalSliceStoredTwoGeneratorExample
 import TDA.Persistence.RationalSliceStoredExamples
+import TDA.Persistence.RationalSliceEvaluationClientExamples
 import TDA.Persistence.ThresholdMatching.Examples
 import TDA.Persistence.ThresholdMatching.RationalExamples
 import TDA.Persistence.ThresholdMatching.TreeGrowth.DecisionExamples

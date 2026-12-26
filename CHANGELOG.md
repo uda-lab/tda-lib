@@ -24,6 +24,13 @@ cross-version compatibility promise.
   finranks; and
   `TDA.Persistence.CompactSliceMaximizationClientExamples.interior_candidate_slice_value`
   identifies an interior candidate's actual slice.
+- `TDA.Persistence.RationalSliceEvaluationClientExamples` exercises exact rational stored
+  evaluation from fresh validated and invalid raw presentations, permutation invariance, finite
+  winner classification and witness cost, and indexed chart-bar provenance through public imports.
+  The API adds `computeStored_of_validateInput_eq_ok`, `chartDiagram_finiteBars_eq`,
+  `chartDiagram_essentialBirths_eq`, `RationalDiagram.mem_offDiagonalBars`,
+  `denominator_mem_common_dvd` and `denominator_mem_common_dvd_right` to expose the validation
+  branch and endpoint-index bridges used by those clients.
 - Supplied constructible-height presentations now expose their graph comparison through
   `RGraph.HeightPresentation.reebGraphOfHeightIso`, identifying that presentation graph with
   the graph selected by `RGraph.reebGraphOfHeight`. The companion

@@ -20,6 +20,11 @@ structure RationalDiagram where
 def RationalDiagram.offDiagonalBars (D : RationalDiagram) : List (ℚ × ℚ) :=
   D.finiteBars.filter fun p => p.1 ≠ p.2
 
+/-- A rational bar occurs in `offDiagonalBars` exactly when it is finite and off diagonal. -/
+@[simp] theorem RationalDiagram.mem_offDiagonalBars (D : RationalDiagram) (p : ℚ × ℚ) :
+    p ∈ D.offDiagonalBars ↔ p ∈ D.finiteBars ∧ p.1 ≠ p.2 := by
+  simp [RationalDiagram.offDiagonalBars]
+
 /-- Rational finite bars have their usual real coordinates and essential deaths. -/
 noncomputable def RationalDiagram.toRealDiagram (D : RationalDiagram) : Diagram ℝ where
   points :=
@@ -115,12 +120,14 @@ private theorem essentialDenominator_mem (D : RationalDiagram) (q : ℚ)
   exact List.mem_append_right _ <| List.mem_append_right _ <|
     List.mem_map.mpr ⟨q, hq, rfl⟩
 
-private theorem denominator_mem_common_dvd (D E : RationalDiagram)
+/-- Every denominator from `D` divides the common denominator of `D` and `E`. -/
+theorem denominator_mem_common_dvd (D E : RationalDiagram)
     (d : ℕ) (hD : d ∈ D.denominators) : d ∣ commonDenominator D E := by
   unfold commonDenominator
   exact mem_denominatorProduct_dvd d _ (List.mem_append_left _ hD)
 
-private theorem denominator_mem_common_dvd_right (D E : RationalDiagram)
+/-- Every denominator from `E` divides the common denominator of `D` and `E`. -/
+theorem denominator_mem_common_dvd_right (D E : RationalDiagram)
     (d : ℕ) (hE : d ∈ E.denominators) : d ∣ commonDenominator D E := by
   unfold commonDenominator
   exact mem_denominatorProduct_dvd d _ (List.mem_append_right _ hE)

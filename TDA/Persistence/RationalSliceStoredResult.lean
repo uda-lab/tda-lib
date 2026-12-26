@@ -20,6 +20,13 @@ def runStored (X : ValidatedInput) : Result :=
 def computeStored (I : RawInput) : Except ValidationError Result :=
   (validateInput I).map runStored
 
+/-- A successful public validation exposes the result returned by the stored computation. -/
+theorem computeStored_of_validateInput_eq_ok {I : RawInput} {X : ValidatedInput}
+    (h : validateInput I = .ok X) :
+    computeStored I = .ok (runStored X) := by
+  rw [computeStored, h]
+  rfl
+
 private theorem argmax_getD (l : List CandidateEvaluation) (hne : l ≠ [])
     (d : CandidateEvaluation) :
     l.argmax CandidateEvaluation.value = some (selectStored l d).winner := by
