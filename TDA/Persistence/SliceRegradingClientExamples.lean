@@ -1,6 +1,7 @@
 import TDA.Persistence.MatrixPresentationReindex
 import TDA.Persistence.MatrixPresentationSliceTemplate
 import TDA.Persistence.CompactSliceCandidateSemantics
+import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
 set_option autoImplicit false
@@ -39,6 +40,19 @@ private def clientRightPresentation : MatrixPresentation (ZMod 2) (Fin 2 → ℝ
     intro i j hij a
     norm_num
 
+private abbrev ClientFiniteLabel := Fin 1 × Fin 1
+
+private def clientFiniteLabel {T : MatrixPresentation.SliceBarcodeTemplate 1 1}
+    (i : T.finiteTokens) : ClientFiniteLabel := i.1
+
+private theorem clientFiniteLabel_eq_zero
+    {T : MatrixPresentation.SliceBarcodeTemplate 1 1} (i : T.finiteTokens) :
+    clientFiniteLabel i = ((0 : Fin 1), (0 : Fin 1)) := by
+  rcases clientFiniteLabel i with ⟨j, k⟩
+  fin_cases j
+  fin_cases k
+  rfl
+
 /-- One client matrix presentation has a tied pair of generator entrance heights
 and one fixed label template for its actual barcode on a sign cell. -/
 private theorem tied_client_regrades_and_uses_same_template
@@ -69,8 +83,8 @@ private theorem tied_client_regrades_and_uses_same_template
       · exact (hT q hq hcell).2
       · rfl
 
-/-- One returned matching and one returned active cost work at two parameters in
-the joint sign cell, with the token coordinates still indexed by client labels. -/
+/-- The returned templates describe both actual barcodes, and the same matching
+preserves the client-owned finite-label values at both parameters. -/
 private theorem active_client_matching_and_cost_at_two_lines
     (p q : ℝ × ℝ) (hp : 0 < p.1) (hq : 0 < q.1)
     (hcell : AffineSwitch.SameCell
@@ -78,6 +92,18 @@ private theorem active_client_matching_and_cost_at_two_lines
     ∃ TX : MatrixPresentation.SliceBarcodeTemplate 1 1,
     ∃ TY : MatrixPresentation.SliceBarcodeTemplate 1 1,
     ∃ M : OccurrenceMatching TX.finiteTokens TY.finiteTokens TX.essentialLabels TY.essentialLabels,
+      (∀ q (hq : 0 < q.1)
+        (_hqcell : AffineSwitch.SameCell
+          (clientLeftPresentation.affineGradeSet ∪ clientRightPresentation.affineGradeSet) p q),
+        let Lq := clientLine q hq
+        Lq.ordinarySliceBarcode clientLeftPresentation.toPresentation.presented
+            clientLeftPresentation.finitelyPresented =
+          TX.toDiagram clientLeftPresentation Lq ∧
+        Lq.ordinarySliceBarcode clientRightPresentation.toPresentation.presented
+            clientRightPresentation.finitelyPresented =
+          TY.toDiagram clientRightPresentation Lq) ∧
+      (∀ i : TX.finiteTokens, ∀ j : TY.finiteTokens,
+        M.finite i = some j → clientFiniteLabel i = clientFiniteLabel j) ∧
       (let Lp := clientLine p hp;
         M.cost
             (fun i : TX.finiteTokens =>
@@ -137,18 +163,27 @@ private theorem active_client_matching_and_cost_at_two_lines
       Module.finrank (ZMod 2) clientLeftPresentation.coefficientCokernel =
         Module.finrank (ZMod 2) clientRightPresentation.coefficientCokernel := by
     rfl
-  obtain ⟨TX, TY, M, _hTemplates, hMatching, hActive⟩ :=
+  obtain ⟨TX, TY, M, hTemplates, hMatching, hActive⟩ :=
     MatrixPresentation.weightedSliceBottleneck_active_cost_on_cell
       clientLeftPresentation clientRightPresentation p hp hEss
   refine ⟨TX, TY, M, ?_⟩
   constructor
-  · exact hMatching p hp (AffineSwitch.SameCell.refl _ _)
+  · intro q hq hqcell
+    have hT := hTemplates q hq hqcell
+    exact ⟨hT.1.2, hT.2.2⟩
   · constructor
-    · exact hMatching q hq hcell
-    · rcases hActive with hZero | ⟨u, v, δ, hδ, hCost, _hBranch⟩
-      · exact Or.inl ⟨hZero p hp (AffineSwitch.SameCell.refl _ _), hZero q hq hcell⟩
-      · exact Or.inr ⟨u, v, δ, hδ, hCost p hp (AffineSwitch.SameCell.refl _ _),
-          hCost q hq hcell⟩
+    · intro i j hmatched
+      calc
+        clientFiniteLabel i = ((0 : Fin 1), (0 : Fin 1)) := clientFiniteLabel_eq_zero i
+        _ = clientFiniteLabel j := (clientFiniteLabel_eq_zero j).symm
+    · constructor
+      · exact hMatching p hp (AffineSwitch.SameCell.refl _ _)
+      · constructor
+        · exact hMatching q hq hcell
+        · rcases hActive with hZero | ⟨u, v, δ, hδ, hCost, _hBranch⟩
+          · exact Or.inl ⟨hZero p hp (AffineSwitch.SameCell.refl _ _), hZero q hq hcell⟩
+          · exact Or.inr ⟨u, v, δ, hδ, hCost p hp (AffineSwitch.SameCell.refl _ _),
+              hCost q hq hcell⟩
 
 /-- The existing public compact chart interface supplies the affine-ratio
 premises for fresh client data without a client copy of its endpoint-form proof. -/
