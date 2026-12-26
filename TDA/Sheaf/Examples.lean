@@ -114,6 +114,7 @@ import TDA.Sheaf.RationalPLBarcodeExamples
 import TDA.Sheaf.PLProjectedDirectionMaxExamples
 import TDA.Sheaf.PLProjectedDirectionMaxCloudExamples
 import TDA.Sheaf.RationalPLPipelineCorrectnessExamples
+import TDA.Sheaf.RationalPLClientExamples
 import TDA.Sheaf.RationalPLStarsExamples
 import TDA.Sheaf.DerivedRestrictionClientExamples
 import TDA.Sheaf.NormedBandConvolutionDistanceExamples
