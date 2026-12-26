@@ -656,6 +656,7 @@ import TDA.Persistence.Morse.Optimal.Propagation
 import TDA.Persistence.Morse.Optimal.Reverse
 import TDA.Persistence.Morse.Optimal.Forward
 import TDA.Persistence.Morse.Optimal.Threshold
+import TDA.Persistence.Morse.Optimal.Checker
 import TDA.Persistence.UniverseDescent
 import TDA.Persistence.UniverseDescentInterleaving
 import TDA.Persistence.UniverseDescentBarcode
