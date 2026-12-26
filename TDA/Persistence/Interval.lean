@@ -150,6 +150,13 @@ noncomputable def structureMapRank {N : ℕ} {k : Type u} [Field k]
     [FiniteDimensional k (M.obj i)] : ℕ :=
   Module.finrank k (LinearMap.range (structureMapLinear M hij))
 
+/-- The named rank of a structure map is the dimension of its linear-map range. -/
+theorem structureMapRank_eq_finrank_range {N : ℕ} {k : Type u} [Field k]
+    (M : PModule.{u,0,u} k (Fin N)) (i j : Fin N) (hij : i ≤ j)
+    [FiniteDimensional k (M.obj i)] :
+    structureMapRank M i j hij =
+      Module.finrank k (LinearMap.range (structureMapLinear M hij)) := rfl
+
 /-- The interval transition has rank one exactly when both endpoints are alive. -/
 theorem intervalMap_finrank_range {N : ℕ} {k : Type u} [Field k]
     (I : FiniteInterval N) {i j : Fin N} (hij : i ≤ j)

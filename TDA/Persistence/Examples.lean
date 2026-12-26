@@ -401,6 +401,7 @@ import TDA.Persistence.Morse.Optimal.CheckerExamples
 import TDA.Persistence.Morse.Optimal.WireParserExamples
 import TDA.Persistence.Morse.Optimal.WireGraphExamples
 import TDA.Persistence.UniverseDescentExamples
+import TDA.Persistence.OrderFreeDownstreamClientExamples
 import TDA.Persistence.InterleavingComplexity.CompletionExamples
 import TDA.Persistence.InterleavingComplexity.CornerExamples
 import TDA.Persistence.InterleavingComplexity.SlotsExamples
