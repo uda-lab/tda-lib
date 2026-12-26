@@ -10212,10 +10212,10 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.RationalSliceMatching.barcodeOutput_toRealDiagram
 #print axioms TDA.Persistence.RationalSliceMatching.chartDiagram_to_ordinaryBarcode
 #print axioms TDA.Persistence.RationalSliceMatching.chartDiagram_essentialBirths_length
-#print axioms TDA.Persistence.RationalSliceMatching.chartDiagram_finiteBars_eq
-#print axioms TDA.Persistence.RationalSliceMatching.chartDiagram_essentialBirths_eq
 #print axioms TDA.Persistence.RationalSliceMatching.embedValue_div
 #print axioms TDA.Persistence.RationalSliceMatching.candidateValue_correct
+#print axioms TDA.Persistence.RationalSliceMatching.chartDiagram_finiteBars_eq
+#print axioms TDA.Persistence.RationalSliceMatching.chartDiagram_essentialBirths_eq
 #print axioms TDA.Persistence.RationalSliceMatching.compute_validated
 #print axioms TDA.Persistence.RationalSliceMatching.run_winner_spec
 #print axioms TDA.Persistence.RationalSliceMatching.run_winner_mem

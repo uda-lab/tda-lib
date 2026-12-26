@@ -14,11 +14,13 @@ private def clientLeft : RationalPresentationInput.RawPresentation :=
     coefficients := fun _ j => if j.val = 0 then 1 else 0 }
 
 private def clientRight : RationalPresentationInput.RawPresentation :=
-  { generatorCount := 1
-    relationCount := 0
-    generatorGrade := fun _ c => if c.val = 0 then 0 else 3
-    relationGrade := fun i _ => Fin.elim0 i
-    coefficients := fun i _ => Fin.elim0 i }
+  { generatorCount := 2
+    relationCount := 1
+    generatorGrade := fun j c =>
+      if j.val = 0 then if c.val = 0 then 0 else 1
+      else if c.val = 0 then 2 else 3
+    relationGrade := fun _ c => if c.val = 0 then 5 else 6
+    coefficients := fun _ j => if j.val = 0 then 1 else 0 }
 
 private theorem clientLeft_support :
     ∀ i j, clientLeft.coefficients i j ≠ 0 →
@@ -32,7 +34,9 @@ private theorem clientRight_support :
     ∀ i j, clientRight.coefficients i j ≠ 0 →
       ∀ c, clientRight.generatorGrade j c ≤ clientRight.relationGrade i c := by
   intro i j _ c
-  exact Fin.elim0 i
+  change (if j.val = 0 then if c.val = 0 then (0 : ℚ) else 1
+    else if c.val = 0 then 2 else 3) ≤ (if c.val = 0 then 5 else 6)
+  fin_cases j <;> fin_cases c <;> norm_num
 
 private def clientInput : RationalPresentationInput.RawInput :=
   ⟨clientLeft, clientRight⟩
@@ -102,9 +106,11 @@ private def clientInvalidLeft : RationalPresentationInput.RawPresentation :=
 private def clientInvalidInput : RationalPresentationInput.RawInput :=
   ⟨clientInvalidLeft, clientRight⟩
 
-private def clientWinner : Result := runStored clientValidated
+private abbrev clientWinner : Result := runStored clientValidated
 
-#eval (computeStored clientInput).map Result.value
+#eval (computeStored clientInput).map fun r =>
+  (r.value, r.chartPoint, r.chartKind,
+    r.matching.map fun a => IntegerBottleneck.Candidate.finitePairs a)
 #eval (computeStored clientInvalidInput).map Result.value
 
 example :
@@ -176,28 +182,25 @@ example (X : RationalPresentationInput.ValidatedInput)
       RationalBottleneck.embedValue (runStored X).value :=
   runStored_witness_cost X a h
 
-example (z : ℚ × ℚ)
-    (i : Fin (chartDiagram clientValidated.left.raw z).offDiagonalBars.length) :
-    ∃ j : Fin clientValidated.left.raw.generatorCount,
-      ∃ k : Fin clientValidated.left.raw.relationCount,
-        (chartDiagram clientValidated.left.raw z).offDiagonalBars.get i =
-          (generatorHeights clientValidated.left.raw z j,
-            relationHeights clientValidated.left.raw z k) := by
-  let D := chartDiagram clientValidated.left.raw z
+private theorem clientFiniteChartEndpoints
+    (X : RationalPresentationInput.RawPresentation) (z : ℚ × ℚ)
+    (i : Fin (chartDiagram X z).offDiagonalBars.length) :
+    ∃ j : Fin X.generatorCount,
+      ∃ k : Fin X.relationCount,
+        (chartDiagram X z).offDiagonalBars.get i =
+          (generatorHeights X z j, relationHeights X z k) := by
+  let D := chartDiagram X z
   have hi := List.get_mem D.offDiagonalBars i
   have hi' : D.offDiagonalBars.get i ∈ D.finiteBars :=
     (RationalBottleneck.RationalDiagram.mem_offDiagonalBars D _).mp hi |>.1
   have hfinite : D.offDiagonalBars.get i ∈
       TDA.Persistence.Reduction.PresentationBarcode.finiteBars
-        clientValidated.left.raw.coefficients
-        (generatorHeights clientValidated.left.raw z)
-        (relationHeights clientValidated.left.raw z) := by
+        X.coefficients (generatorHeights X z) (relationHeights X z) := by
     simpa only [D, chartDiagram_finiteBars_eq] using hi'
   rw [TDA.Persistence.Reduction.PresentationBarcode.finiteBars_eq_pivotPairs] at hfinite
   rcases List.mem_filterMap.mp hfinite with ⟨p, hp, hpair⟩
   let E := TDA.Persistence.Reduction.PresentationBarcode.eventPositionEquiv
-    (generatorHeights clientValidated.left.raw z)
-    (relationHeights clientValidated.left.raw z)
+    (generatorHeights X z) (relationHeights X z)
   cases hleft : E.symm p.1 with
   | inl j =>
       cases hright : E.symm p.2 with
@@ -208,25 +211,22 @@ example (z : ℚ × ℚ)
           · exact ⟨j, k, (Option.some.inj hpair).symm⟩
   | inr _ => simp [E, hleft] at hpair
 
-example (z : ℚ × ℚ)
-    (i : Fin (chartDiagram clientValidated.left.raw z).essentialBirths.length) :
-    ∃ j : Fin clientValidated.left.raw.generatorCount,
-      (chartDiagram clientValidated.left.raw z).essentialBirths.get i =
-        generatorHeights clientValidated.left.raw z j := by
-  let D := chartDiagram clientValidated.left.raw z
+private theorem clientEssentialChartEndpoints
+    (X : RationalPresentationInput.RawPresentation) (z : ℚ × ℚ)
+    (i : Fin (chartDiagram X z).essentialBirths.length) :
+    ∃ j : Fin X.generatorCount,
+      (chartDiagram X z).essentialBirths.get i = generatorHeights X z j := by
+  let D := chartDiagram X z
   have hb := List.get_mem D.essentialBirths i
   have hbirth : D.essentialBirths.get i ∈
       TDA.Persistence.Reduction.PresentationBarcode.essentialBirths
-        clientValidated.left.raw.coefficients
-        (generatorHeights clientValidated.left.raw z)
-        (relationHeights clientValidated.left.raw z) := by
+        X.coefficients (generatorHeights X z) (relationHeights X z) := by
     simpa only [D, chartDiagram_essentialBirths_eq] using hb
   rw [TDA.Persistence.Reduction.PresentationBarcode.essentialBirths_eq_essentialIndices]
     at hbirth
   rcases List.mem_filterMap.mp hbirth with ⟨p, hp, hvalue⟩
   let E := TDA.Persistence.Reduction.PresentationBarcode.eventPositionEquiv
-    (generatorHeights clientValidated.left.raw z)
-    (relationHeights clientValidated.left.raw z)
+    (generatorHeights X z) (relationHeights X z)
   cases hindex : E.symm p with
   | inl j =>
       simp only [E, hindex] at hvalue
@@ -307,5 +307,148 @@ private theorem clientRightEssentialIndexEndpoints
     (RationalBottleneck.commonDenominator D E) E
     (RationalBottleneck.commonDenominator_pos D E)
     (fun d hd => RationalBottleneck.denominator_mem_common_dvd_right D E d hd) i
+
+private theorem clientLeftFiniteIndexGradeEndpoints
+    (X : RationalPresentationInput.RawPresentation) (z : ℚ × ℚ)
+    (D E : RationalBottleneck.RationalDiagram) (hD : D = chartDiagram X z)
+    (i : IntegerBottleneck.FiniteIndex
+      (RationalBottleneck.integerPresentation
+        (RationalBottleneck.commonDenominator D E) D)) :
+    ∃ j : Fin X.generatorCount, ∃ k : Fin X.relationCount,
+      RationalBottleneck.rationalFiniteAt
+        (RationalBottleneck.commonDenominator D E) D i =
+          ((generatorHeights X z j : ℝ), (relationHeights X z k : ℝ)) := by
+  cases hD
+  let iChart : Fin (chartDiagram X z).offDiagonalBars.length :=
+    Fin.cast
+      (RationalBottleneck.integerPresentation_finite_length
+        (RationalBottleneck.commonDenominator (chartDiagram X z) E) (chartDiagram X z)) i.1
+  obtain ⟨j, k, hbar⟩ := clientFiniteChartEndpoints X z iChart
+  have hrat := clientLeftFiniteIndexEndpoints (chartDiagram X z) E i
+  refine ⟨j, k, ?_⟩
+  calc
+    RationalBottleneck.rationalFiniteAt
+        (RationalBottleneck.commonDenominator (chartDiagram X z) E)
+        (chartDiagram X z) i = _ := hrat
+    _ = ((generatorHeights X z j : ℝ), (relationHeights X z k : ℝ)) := by
+      simpa [iChart] using
+        congrArg (fun p : ℚ × ℚ => ((p.1 : ℝ), (p.2 : ℝ))) hbar
+
+private theorem clientRightFiniteIndexGradeEndpoints
+    (X : RationalPresentationInput.RawPresentation) (z : ℚ × ℚ)
+    (D E : RationalBottleneck.RationalDiagram) (hE : E = chartDiagram X z)
+    (i : IntegerBottleneck.FiniteIndex
+      (RationalBottleneck.integerPresentation
+        (RationalBottleneck.commonDenominator D E) E)) :
+    ∃ j : Fin X.generatorCount, ∃ k : Fin X.relationCount,
+      RationalBottleneck.rationalFiniteAt
+        (RationalBottleneck.commonDenominator D E) E i =
+          ((generatorHeights X z j : ℝ), (relationHeights X z k : ℝ)) := by
+  cases hE
+  let iChart : Fin (chartDiagram X z).offDiagonalBars.length :=
+    Fin.cast
+      (RationalBottleneck.integerPresentation_finite_length
+        (RationalBottleneck.commonDenominator D (chartDiagram X z)) (chartDiagram X z)) i.1
+  obtain ⟨j, k, hbar⟩ := clientFiniteChartEndpoints X z iChart
+  have hrat := clientRightFiniteIndexEndpoints D (chartDiagram X z) i
+  refine ⟨j, k, ?_⟩
+  calc
+    RationalBottleneck.rationalFiniteAt
+        (RationalBottleneck.commonDenominator D (chartDiagram X z))
+        (chartDiagram X z) i = _ := hrat
+    _ = ((generatorHeights X z j : ℝ), (relationHeights X z k : ℝ)) := by
+      simpa [iChart] using
+        congrArg (fun p : ℚ × ℚ => ((p.1 : ℝ), (p.2 : ℝ))) hbar
+
+private theorem clientMatchingFinitePairGradeEndpoints
+    (X : RationalPresentationInput.ValidatedInput)
+    (a : RationalBottleneck.Candidate
+      (runStored X).winner.leftDiagram (runStored X).winner.rightDiagram)
+    (hmatching : (runStored X).matching = some a)
+    (i : IntegerBottleneck.FiniteIndex
+      (RationalBottleneck.integerPresentation
+        (RationalBottleneck.commonDenominator
+          (runStored X).winner.leftDiagram (runStored X).winner.rightDiagram)
+        (runStored X).winner.leftDiagram))
+    (j : IntegerBottleneck.FiniteIndex
+      (RationalBottleneck.integerPresentation
+        (RationalBottleneck.commonDenominator
+          (runStored X).winner.leftDiagram (runStored X).winner.rightDiagram)
+        (runStored X).winner.rightDiagram))
+    (hpair : a.finiteMap i = some j) :
+    (runStored X).matching = some a ∧ a.finiteMap i = some j ∧
+      ∃ leftGenerator leftRelation rightGenerator rightRelation,
+        RationalBottleneck.rationalFiniteAt
+            (RationalBottleneck.commonDenominator
+              (runStored X).winner.leftDiagram (runStored X).winner.rightDiagram)
+            (runStored X).winner.leftDiagram i =
+          ((generatorHeights X.left.raw (runStored X).chartPoint leftGenerator : ℝ),
+            (relationHeights X.left.raw (runStored X).chartPoint leftRelation : ℝ)) ∧
+        RationalBottleneck.rationalFiniteAt
+            (RationalBottleneck.commonDenominator
+              (runStored X).winner.leftDiagram (runStored X).winner.rightDiagram)
+            (runStored X).winner.rightDiagram j =
+          ((generatorHeights X.right.raw (runStored X).chartPoint rightGenerator : ℝ),
+            (relationHeights X.right.raw (runStored X).chartPoint rightRelation : ℝ)) := by
+  obtain ⟨z, _, hwinner⟩ := runStored_winner_spec X
+  have hpoint : (runStored X).chartPoint = z := by
+    change (runStored X).winner.chartPoint = z
+    rw [hwinner]
+    rfl
+  have hleft : (runStored X).winner.leftDiagram =
+      chartDiagram X.left.raw (runStored X).chartPoint := by
+    rw [hpoint, hwinner]
+    rfl
+  have hright : (runStored X).winner.rightDiagram =
+      chartDiagram X.right.raw (runStored X).chartPoint := by
+    rw [hpoint, hwinner]
+    rfl
+  obtain ⟨leftGenerator, leftRelation, hleft⟩ :=
+    clientLeftFiniteIndexGradeEndpoints X.left.raw
+      (runStored X).chartPoint
+      (runStored X).winner.leftDiagram
+      (runStored X).winner.rightDiagram hleft i
+  obtain ⟨rightGenerator, rightRelation, hright⟩ :=
+    clientRightFiniteIndexGradeEndpoints X.right.raw
+      (runStored X).chartPoint
+      (runStored X).winner.leftDiagram
+      (runStored X).winner.rightDiagram hright j
+  exact ⟨hmatching, hpair, leftGenerator, leftRelation, rightGenerator, rightRelation,
+    hleft, hright⟩
+
+example
+    (a : RationalBottleneck.Candidate
+      clientWinner.winner.leftDiagram clientWinner.winner.rightDiagram)
+    (hmatching : clientWinner.matching = some a)
+    (i : IntegerBottleneck.FiniteIndex
+      (RationalBottleneck.integerPresentation
+        (RationalBottleneck.commonDenominator
+          clientWinner.winner.leftDiagram clientWinner.winner.rightDiagram)
+        clientWinner.winner.leftDiagram))
+    (j : IntegerBottleneck.FiniteIndex
+      (RationalBottleneck.integerPresentation
+        (RationalBottleneck.commonDenominator
+          clientWinner.winner.leftDiagram clientWinner.winner.rightDiagram)
+        clientWinner.winner.rightDiagram))
+    (hpair : a.finiteMap i = some j) :
+    clientWinner.matching = some a ∧ a.finiteMap i = some j ∧
+      ∃ leftGenerator leftRelation rightGenerator rightRelation,
+        RationalBottleneck.rationalFiniteAt
+            (RationalBottleneck.commonDenominator
+              clientWinner.winner.leftDiagram clientWinner.winner.rightDiagram)
+            clientWinner.winner.leftDiagram i =
+          ((generatorHeights clientValidated.left.raw clientWinner.chartPoint
+              leftGenerator : ℝ),
+            (relationHeights clientValidated.left.raw clientWinner.chartPoint
+              leftRelation : ℝ)) ∧
+        RationalBottleneck.rationalFiniteAt
+            (RationalBottleneck.commonDenominator
+              clientWinner.winner.leftDiagram clientWinner.winner.rightDiagram)
+            clientWinner.winner.rightDiagram j =
+          ((generatorHeights clientValidated.right.raw clientWinner.chartPoint
+              rightGenerator : ℝ),
+            (relationHeights clientValidated.right.raw clientWinner.chartPoint
+              rightRelation : ℝ)) := by
+  exact clientMatchingFinitePairGradeEndpoints clientValidated a hmatching i j hpair
 
 end TDA.Persistence.RationalSliceMatching.ClientExamples
