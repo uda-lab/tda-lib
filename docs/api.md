@@ -3464,6 +3464,16 @@ raw certificate bits at that length, with polynomial-time certificates for both 
 layout. The square bound relates this exact prefix length to the encoded input size for every
 successfully parsed and validated pair.
 
+`TDAFrontier.Persistence.InterleavingComplexity.Support` keeps `gradedSupportOK` equal to the
+parser followed by `validateInput`: malformed wire shapes return false, and parsed pairs pass
+exactly when both raw presentations pass `supportCheck`. Its polynomial-time certificate scans
+relation and generator positions using their encoded list lengths, so empty dimensions need no
+special case. `ratCodeNumerator` interprets the sign and magnitude fields, and
+`shiftedRatCodeLE` compares shifted wire rationals by signed denominator cross-products without
+decoding magnitudes into loop bounds. `shiftedRatCodeLE_correct` states the rational-order
+equivalence under positive denominators; `shiftedRatCodeLE_poly` and `gradedSupportOK_poly`
+certify the exact functions under their specified encodings.
+
 ### Finite presentations of categorical colimits
 
 `GradedFree.FinitelyPresented` remains the existence of a finite graded-free
