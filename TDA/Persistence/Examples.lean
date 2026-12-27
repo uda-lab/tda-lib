@@ -34,6 +34,7 @@ import TDA.Persistence.DiagramExamples
 import TDA.Persistence.DiagramBottleneckExamples
 import TDA.Persistence.DiagramBottleneckLawsExamples
 import TDA.Persistence.DiagramBottleneckIsolatedExamples
+import TDA.Persistence.InterleavingsClientExamples
 import TDA.Persistence.DiagramCalculusExamples
 import TDA.Persistence.SublevelLossDerivativeExamples
 import TDA.Persistence.DiagramLawsExamples
@@ -361,6 +362,11 @@ import TDA.Persistence.RationalSliceStoredSwappedExample
 import TDA.Persistence.RationalSliceStoredTwoGeneratorExample
 import TDA.Persistence.RationalSliceStoredExamples
 import TDA.Persistence.RationalSliceEvaluationClientExamples
+import TDA.Persistence.CountedResourceClientExamples
+import TDA.Persistence.CountedResourcePathClientExamples
+import TDA.Persistence.CountedPathBitsClientExamples
+import TDA.Persistence.CountedResourceStorageClientExamples
+import TDA.Persistence.CountedResourceBarcodeClientExamples
 import TDA.Persistence.ThresholdMatching.Examples
 import TDA.Persistence.ThresholdMatching.RationalExamples
 import TDA.Persistence.ThresholdMatching.TreeGrowth.DecisionExamples

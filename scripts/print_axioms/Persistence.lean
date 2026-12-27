@@ -10172,6 +10172,7 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.Reduction.PresentationBarcode.zero_rectangular_output
 #print axioms TDA.Persistence.Reduction.PresentationBarcode.no_generator_output
 #print axioms TDA.Persistence.Reduction.PresentationBarcode.no_relation_output
+#print axioms TDA.Persistence.Reduction.PresentationBarcode.barcodeOutputListsDiagram_eq_of_eq
 
 -- Validated rational matrix presentations and permutation invariance.
 #print axioms TDA.Persistence.RationalPresentationInput.ValidationError.ofNat_ctorIdx
@@ -10806,6 +10807,7 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.InterleavingComplexity.parsePresentation_relationGrade_eq
 #print axioms TDA.Persistence.InterleavingComplexity.parsePresentation_coefficient_eq
 #print axioms TDA.Persistence.InterleavingComplexity.parse_counts
+#print axioms TDA.Persistence.InterleavingComplexity.decode_rowMajor_reads
 
 -- Pair counts of acyclic matchings on finite complexes.
 #print axioms TDA.Persistence.Morse.Optimal.pairs_eq_lowerCount
@@ -11117,3 +11119,22 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.RationalBottleneck.denominator_mem_common_dvd
 #print axioms TDA.Persistence.RationalBottleneck.denominator_mem_common_dvd_right
 #print axioms TDA.Persistence.ThresholdMatching.thresholdBottleneck_value_eq_max_of_len_eq
+#print axioms TDA.Persistence.InterleavingsClientExamples.clientLeftQTame
+#print axioms TDA.Persistence.InterleavingsClientExamples.clientLeft_finiteDimensional
+#print axioms TDA.Persistence.InterleavingsClientExamples.clientLeft_isLeftBounded
+#print axioms TDA.Persistence.InterleavingsClientExamples.clientRightQTame
+#print axioms TDA.Persistence.InterleavingsClientExamples.clientRight_finiteDimensional
+#print axioms TDA.Persistence.InterleavingsClientExamples.clientRight_isLeftBounded
+#print axioms TDA.Persistence.InterleavingsClientExamples.isolatedClientEnumeration_spec
+#print axioms TDA.Persistence.InterleavingsClientExamples.isolatedClient_uniquePartner
+#print axioms TDA.Persistence.InterleavingsClientExamples.partnerClientFiniteMatching_cost_lt
+#print axioms TDA.Persistence.InterleavingsClientExamples.partnerClientLeftSupport_ordConnected
+#print axioms TDA.Persistence.InterleavingsClientExamples.partnerClientLeft_finiteDimensional
+#print axioms TDA.Persistence.InterleavingsClientExamples.partnerClientLeft_isLeftBounded
+#print axioms TDA.Persistence.InterleavingsClientExamples.partnerClientRightSupport_ordConnected
+#print axioms TDA.Persistence.InterleavingsClientExamples.partnerClientRight_finiteDimensional
+#print axioms TDA.Persistence.InterleavingsClientExamples.partnerClientRight_isLeftBounded
+#print axioms TDA.Persistence.InterleavingsClientExamples.smoothing_and_distance_bound
+#print axioms TDA.Persistence.finitePart_singleton
+#print axioms TDA.Persistence.FiniteObservation.supportInterval_module_finiteDimensional
+#print axioms TDA.Persistence.supportInterval_module_isLeftBounded_of_lowerBound

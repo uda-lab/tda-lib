@@ -8,11 +8,32 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `TDAFrontier.Persistence.Morse.Optimal.HardnessEmit` adds natural-number emitters for the
+  B7 patch stream and the rooted, size-bucketed face list of `toWire`, with polynomial-time
+  certificates under unary IDs. `rawEmit_eq` identifies the raw stream with
+  `(Patch.emit s).map Patch.Record.ids`, and `toWire_faces_eq_rawRootedFaces` identifies the
+  rooted bucket list with the faces of `toWire`.
+
+- `TDAFrontier.Persistence.Morse.Optimal.Hardness` defines the vertex-cover reduction `reduceVC`
+  to rooted Morse wires through the dense graph of a source graph, proves that it preserves
+  membership (`reduceVC_iff`), that every output decodes to a connected rooted complex of
+  dimension two (`reduceVC_decodes`), and that comparing the threshold with the pair count or the
+  critical count of a maximum certified matching decides the source instance
+  (`reduceVC_optimal_threshold`, `reduceVC_optimal_critical_threshold`).
+
 - Shared Reeb wire encodings and raw arithmetic in
   `TDAFrontier.Reeb.Complexity.Encoding` provide
   polynomial-time certificates for fraction, radius and strict-grid scans, signed fraction
   comparisons, and one add/subtract step. Their specifications agree with `WireFraction` reads,
   and occurrence counts for diagram and decision codes are bounded by their encoded lengths.
+
+- `TDAFrontier.Reeb.Complexity.Encoding` adds total raw scans for common-grid pairs and Reeb
+  inputs, with parser-success equations and polynomial-time certificates under the shared
+  encodings. It also certifies the existing merge validator; Reeb scans preserve parallel arc
+  occurrences, while merge syntax requires a singleton terminal level and ascending left indices.
+  The TDA wire bridges `TDA.Reeb.Complexity.readPair_isSome_eq`,
+  `TDA.Reeb.Complexity.readR_layer_reads` and
+  `TDA.Reeb.Complexity.WireDiagram.read_asMerge_isSome_eq` expose the raw parser boundaries.
 
 - `TDA.Persistence.CompactSliceMaximizationClientExamples` supplies generic theorems for
   candidatewise bounds, unequal cokernel ranks, strict thresholds at a maximizing left-axis
@@ -30,6 +51,14 @@ cross-version compatibility promise.
   finranks; and
   `TDA.Persistence.CompactSliceMaximizationClientExamples.interior_candidate_slice_value`
   identifies an interior candidate's actual slice.
+- Downstream interleaving and partner clients in
+  `TDA.Persistence.InterleavingsClientExamples` use fresh modules and diagrams through public
+  imports. `FiniteObservation.supportInterval_module_finiteDimensional` gives pointwise
+  finite-dimensionality of a support module, and
+  `supportInterval_module_isLeftBounded_of_lowerBound` gives left boundedness from a support lower
+  bound. `TDA.Persistence.finitePart_add` and `TDA.Persistence.finitePart_singleton` expose
+  finite-part multiset laws used to enumerate a two-point diagram and verify its unique partner.
+
 - `TDA.Persistence.RationalSliceEvaluationClientExamples` exercises exact rational stored
   evaluation from fresh validated and invalid raw presentations, permutation invariance, finite
   winner classification and witness cost, and indexed chart-bar provenance through public imports.
@@ -37,11 +66,25 @@ cross-version compatibility promise.
   `chartDiagram_essentialBirths_eq`, and `runStored_winner_chartDiagrams_eq`,
   `denominator_mem_common_dvd` and `denominator_mem_common_dvd_right` to expose the validation
   branch and endpoint-index bridges used by those clients.
+- `TDA.Persistence.CountedResourceBarcodeClientExamples` chains counted barcode output through
+  the semantic ordinary-barcode result. `barcodeOutputListsDiagram` constructs a real diagram from
+  supplied output lists, and `barcodeOutputListsDiagram_eq_of_eq` identifies it with
+  `barcodeOutputDiagram` when those lists equal the executable output.
 - Supplied constructible-height presentations now expose their graph comparison through
   `RGraph.HeightPresentation.reebGraphOfHeightIso`, identifying that presentation graph with
   the graph selected by `RGraph.reebGraphOfHeight`. The companion
   `RGraph.HeightPresentation.geometricInterleavingDistance_eq_constructibleHeightDistance`
   equates the distance of supplied presentation graphs with the constructible-height distance.
+
+- Downstream interface lemmas for rounding, support transfer and equation wires, exercised by
+  `TDA.Simplicial.LocalizationTransferClientExamples`:
+  - `Localization.exists_band_round_cost` refines `round_cost` with the coefficients of the rounded
+    filling.
+  - `Localization.residualLE_iff` states a residual bound as the existence of an assignment.
+  - `Localization.equationValid_iff`, the instance `Localization.decidableEquationValid`,
+    `Localization.mat_decodePorts_apply`, `Localization.decodeTarget_apply`,
+    `Localization.mem_equationYes_iff` and `Localization.emitUnit_of_not_valid` describe an
+    equation wire, its decoding and its emission in terms of the wire.
 
 - Downstream interface lemmas for the port complex and its simplex stream, exercised by
   `TDA.Simplicial.PatchClientExamples`:
@@ -155,6 +198,8 @@ cross-version compatibility promise.
   computability under unary 3DM and right-nested equation-wire encodings. The correspondence
   theorem identifies equation feasibility with perfect three-dimensional matching. Reusable
   list/count certificates are exposed from `TDAFrontier.Basic.ListCounts`.
+- `TDA.Simplicial.Localization.encCycle` defines the right-nested Boolean-list encoding
+  of an explicit cycle wire, with unary face entries and a binary support threshold.
 
 - Finite-grid interleaving tests in `TDA.Reeb.Complexity.RoundTrip`: `Round` records the two
   composite maps on a second grid, and `tables_iff` characterizes specified-radius interleavings
@@ -448,6 +493,13 @@ cross-version compatibility promise.
   support checks, and certifies its list-length-bounded wire scan as polynomial-time. The raw
   signed cross-product comparison `shiftedRatCodeLE` is correct for positive denominators and is
   certified under the nested rational-code encoding.
+
+- `TDAFrontier.Persistence.InterleavingComplexity.Certificate` implements the exact-length
+  `wireCertificateCheck`. The TDA bridge `TDA.Persistence.InterleavingComplexity.decode_rowMajor_reads`
+  records all six row-major wire offsets. `wireCertificateCheck_iff` identifies accepted wires
+  with the six support and four matrix conditions of `ValidAt 1` on the decoded matrices, and
+  `wireCertificateCheck_poly` certifies this exact checker under `encProd encPair encBits` to
+  `encBool`.
 
 - Unit-edge subdivision with independent collars: `TDA.Simplicial.Localization.mesh` subdivides a
   `Plan` (a complex of dimension at most two with positive edge weights and a positive collar

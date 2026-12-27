@@ -831,6 +831,10 @@ as a client would.
 preorder over a ring, including the empty support. A structure map with an
 endpoint outside the support is zero over any ring; the converse requires a
 nontrivial ring. The comparison and morphism lemmas remain over fields.
+`FiniteObservation.supportInterval_module_finiteDimensional` gives pointwise finite-dimensionality
+of the module on an order-connected real support `S : Set ℝ` over a field;
+`supportInterval_module_isLeftBounded_of_lowerBound` shows that a lower bound for `S` makes its
+module left bounded.
 `IntervalMatching.MatchingDatum` describes a partial bijection between arbitrary
 families of order-connected real supports. Its `forward`, `backward` and `matches_iff`
 fields give the partial bijection; `close_of_forward`, `thin_of_forward_none` and
@@ -1808,19 +1812,20 @@ plan `L` and base reference cycle `z : Cycle1 L.base`.
   a binary 2-chain on the base gives weighted support at most that fine support.
   A band of each collar supplies the old coefficient. Disjoint column crossings
   bound the number of supported old segments by the number of supported fine edges.
+- `exists_band_round_cost L z y` gives the same filling with its coefficients: the value on an old
+  triangle `t` is the common value of `y` on all triangles of one band of the collar of `t`.
 - `collar_iff L z k hk` identifies the attainability of threshold `k < L.depth`
   for the lifted cycle on the unit-weight mesh and for the original cycle with `L.weight`.
 
 ### Integral edge costs for binary row cycles
 
-`TDA.Simplicial.Localization.Weighted` works over `F = ZMod 2` for
-`P : Patch.Ports r c` and `b : Fin r → F`. `wt` is `hammingNorm`, and
-`residualLE P b k` states that some assignment `x : Fin c → F` leaves residual
-weight at most `k`. `reference P b` reindexes `Patch.loop P b` as a cycle on
-`Patch.complex P`; `reference_val` gives its edge coefficients and `reference_cost`
-gives cost `3 * wt b`. `weights P` assigns weight `1` to each row edge and
-`3*r+1` to every other edge, including the padding edges; `weights_bounds` proves
-all weights positive and at most that value.
+`TDA.Simplicial.Localization.Weighted` works over `F = ZMod 2` for `P : Patch.Ports r c` and
+`b : Fin r → F`. `wt` is `hammingNorm`, and `residualLE P b k` states that some assignment
+`x : Fin c → F` leaves residual weight at most `k`, as `residualLE_iff` spells out.
+`reference P b` reindexes `Patch.loop P b` as a cycle on `Patch.complex P`; `reference_val` gives
+its edge coefficients and `reference_cost` gives cost `3 * wt b`. `weights P` assigns weight `1`
+to each row edge and `3*r+1` to every other edge, including the padding edges; `weights_bounds`
+proves all weights positive and at most that value.
 
 For every threshold `k`, `weighted_iff` states
 `attainable (Patch.complex P) (weights P) (reference P b) k ↔
@@ -1879,18 +1884,20 @@ residual weight eight when both are selected, and a non-covering `q=2` instance.
 ### Explicit equation and cycle wires
 
 `TDA.Simplicial.Localization.EquationWire` stores a row count, column occurrence lists, target
-bits and a residual threshold. `equationValid` checks the target length and each occurrence's
-row bound; `decodePorts` preserves occurrences in `Patch.Ports`, and `decodePorts_row_values`
-states that erasing the decoded Fin wrappers recovers each serialized row list. `decodeTarget`
-maps the bits to `ZMod 2`. `equationYes` applies `residualLE` to those decoded values. `CycleWire` stores
-explicit face records, edge bits and a support threshold. `cycleValid` checks sorted distinct
-faces, closure, edge-bit count and even selected-edge incidence at each vertex. `cycleYes`
-asks for a homologous cycle within the stored unit-support threshold. `emitUnit` serializes
-the subdivision and lifted reference cycle in the base simplex stream’s encounter order. Malformed equation wires
-produce `([[]], [], 0)`. For a valid input, `emitUnit_decode` proves validity of the output,
-gives its tripled threshold, and identifies its unit-weight attainability at every replacement
-threshold with `unitLE`. `emitUnit_iff` identifies membership in `equationYes` with membership
-of the emitted instance in `cycleYes`. The fixtures in
+bits and a residual threshold. `equationValid` checks the target length and each occurrence's row
+bound; `decodePorts` preserves occurrences in `Patch.Ports`, and `decodeTarget` maps the bits to
+`ZMod 2`. `equationValid_iff` states validity in terms of the wire, and `decidableEquationValid`
+decides it. `decodePorts_row_values` gives each decoded column, `mat_decodePorts_apply` each entry
+of the decoded matrix as an occurrence count, and `decodeTarget_apply` each target bit. `equationYes`
+applies `residualLE` to those decoded values (`mem_equationYes_iff`). `CycleWire` stores explicit
+face records, edge bits and a support threshold. `cycleValid` checks sorted distinct faces,
+closure, edge-bit count and even selected-edge incidence at each vertex. `cycleYes` asks for a
+homologous cycle within the stored unit-support threshold. `emitUnit` serializes the subdivision
+and lifted reference cycle in the base simplex stream’s encounter order. Malformed equation wires
+produce `([[]], [], 0)` (`emitUnit_of_not_valid`). For a valid input, `emitUnit_decode` proves
+validity of the output, gives its tripled threshold, and identifies its unit-weight attainability
+at every replacement threshold with `unitLE`. `emitUnit_iff` identifies membership in
+`equationYes` with membership of the emitted instance in `cycleYes`. The fixtures in
 `TDA.Simplicial.Localization.WireExamples` exercise emitted edge bits and rejected records.
 The separate `frontier/` package exposes
 `TDA.Simplicial.Localization.equationYes_polyTimeReducible_refl`: for any embedding
@@ -1905,6 +1912,11 @@ is the matching instance size, encoded in binary. `dm_poly` proves polynomial-ti
 computability, and `systemOfDM_iff` gives exact YES-membership correspondence.
 `TDAFrontier.Basic.ListCounts` provides general list count and finite-index certificates used
 by the reduction and available to the other Frontier families.
+`TDA.Simplicial.Localization.encCycle` encodes explicit face-record lists and edge-bit
+lists with unary entries and a binary support threshold.
+
+`TDA.Simplicial.LocalizationTransferClientExamples` (imported by `TDA.Simplicial.Examples`) uses the
+rounding, the transfer and the wires as a client would.
 
 ### Finite graph complexes and edge-weight filtrations
 
@@ -2636,6 +2648,13 @@ obtained when that factor is omitted.
 `MatrixPresentationSliceActiveCostExamples.ordinaryBarcode_transport_addRight_one` applies the
 transport theorem to translation by one.
 
+### Finite parts of diagrams
+
+`TDA.Persistence.finitePart_add` states that extracting finite diagram points preserves multiset
+addition. `TDA.Persistence.finitePart_singleton` identifies the finite part of one point with a
+finite death as its endpoint pair. `TDA.Persistence.InterleavingsClientExamples` uses these laws
+to enumerate fresh finite diagram data through the public interface.
+
 ### Rational-height executable barcodes
 
 `TDA.Persistence.Reduction.PresentationBarcode` orders generator and relation
@@ -2648,6 +2667,10 @@ casts those heights to `ℝ`. For every `MatrixPresentation k P g r` and rationa
 height assignments satisfying the coefficient-support condition,
 `barcodeOutputDiagram_eq_ordinaryBarcode` identifies that diagram with the actual
 ordinary barcode after `regradeLabels`.
+`barcodeOutputListsDiagram` constructs the corresponding real diagram from explicit finite-bar
+and essential-birth lists when every finite bar has increasing endpoints.
+`barcodeOutputListsDiagram_eq_of_eq` identifies that diagram with `barcodeOutputDiagram` when
+the supplied lists equal `barcodeOutput` for the same coefficient matrix and rational grades.
 
 ### Finite token diagrams and active bottleneck costs
 
@@ -3481,6 +3504,8 @@ independent construction and makes no paper-equivalence claim.
 conditions. `parsePresentation_counts`, `parsePresentation_generatorGrade_eq`,
 `parsePresentation_relationGrade_eq`, `parsePresentation_coefficient_eq` and `parse_counts`
 state the raw list counts and the grade and coefficient access equations for successful parses.
+`TDA.Persistence.InterleavingComplexity.decode_rowMajor_reads` states the six certificate block
+read offsets used by the Frontier wire checker.
 The separate `tda-frontier` package adds
 `TDAFrontier.Persistence.InterleavingComplexity.Encoding`, which defines `encRatCode`,
 `encPointCode`, `encPresCode` and `encPair`; `wireShapeOK` reuses `parse`, while
@@ -3498,6 +3523,14 @@ special case. `ratCodeNumerator` interprets the sign and magnitude fields, and
 decoding magnitudes into loop bounds. `shiftedRatCodeLE_correct` states the rational-order
 equivalence under positive denominators; `shiftedRatCodeLE_poly` and `gradedSupportOK_poly`
 certify the exact functions under their specified encodings.
+`TDAFrontier.Persistence.InterleavingComplexity.Certificate` defines
+`TDA.Persistence.InterleavingComplexity.wireCertificateCheck` on `PairCode × List Bool`. It
+checks the parser, support and exact-length guard before running the indexed scans.
+`TDA.Persistence.InterleavingComplexity.wireCertificateCheck_iff` states that, for parsed and
+validated input with an exact `wireBits` length, acceptance is equivalent to validity of the
+decoded certificate at unit shift, including its six support masks and four matrix equations.
+`TDA.Persistence.InterleavingComplexity.wireCertificateCheck_poly` certifies that exact checker
+under `encProd encPair encBits` to `encBool`.
 
 ### Finite presentations of categorical colimits
 
@@ -5538,6 +5571,64 @@ and 3, the raw input bridge, and the rooted padding and spoke facts. Public fixt
 `TDA.Persistence.Morse.Optimal.WireGraphExamples.single_edge_thresholds_and_answers`,
 `TDA.Persistence.Morse.Optimal.WireGraphExamples.single_edge_raw_wire_bridge` and
 `TDA.Persistence.Morse.Optimal.WireGraphExamples.single_edge_rooted_face_facts`.
+
+The separate `tda-frontier` package adds `TDAFrontier.Persistence.Morse.Optimal.Hardness`, in the
+same namespace, which reduces `Cslib.Complexity.VertexCover` to `morseYes`. `denseEdges G` lists
+the pairs `(i, j)` with `i < j < G.distinctVertices.length` whose declared vertices are adjacent,
+in lexicographic order; positions count from `0`. `mem_denseEdges` and `denseEdges_nodup`
+characterize the list, and `denseGraph G` is the local `Graph` with these edges
+(`denseGraph_n`, `denseGraph_edges`, `denseGraph_edges_length`, `mem_denseGraph_edges`).
+`exists_cover_denseGraph_iff` matches covers of at most `k` declared vertices with covers of at
+most `k` positions. `reduceVC x` is `toWireRaw` of the dense graph with budget `x.k` when
+`x.k ≤ x.graph.vertices.toFinset.card`, and otherwise `toWireRaw 2 [(0, 1)] 0`, the valid wire
+of `singleEdge` with budget zero, which is rejected; it is not the malformed-wire fallback.
+`reduceVC_of_le`, `reduceVC_of_lt` and `reduceVC_threshold` state the two branches and the
+threshold, and `reduceVC_iff` preserves membership.
+
+`targetOneSkeleton G` is the graph of edges of `target G`, and `rootedTwoDimensional G` asks
+that it be connected, that every face have at most three vertices and that some face have
+exactly three; `rootedTwoDimensional_target` proves it for every local graph. `reduceVC_decodes`
+decodes every output to `input G` of such a graph, with threshold `capacity G - k`. For a decoded
+input with a maximum certified matching `c`, `mem_morseYes_iff_le_of_max` compares a wire
+threshold with the pair count of `c`; `reduceVC_optimal_threshold` decides the source instance by
+that comparison and `reduceVC_optimal_critical_threshold` by the critical count, using
+`reduceVC_two_mul_threshold_le` and `CertifiedMatching.critical_length_add`.
+`exists_max_certifiedMatching` and `reduceVC_exists_optimal` supply a maximum. The results concern
+deciding the threshold on the emitted connected, possibly non-pure, dimension-two family, not
+checking a supplied matching. `TDAFrontier.Persistence.Examples` checks a sparse source graph
+whose declarations `[1000000, 9, 1000000]` and five edges normalize to two positions and one
+edge, with thresholds `253`, `252`, `251` and `253` at the budgets `0` to `3` (the last one from
+the fixed branch), and the empty source graph: at budget `0` it gives the eleven faces of the
+rooted padding triangle, threshold `4` and maximum pair count `4`; at budget `1` it gives the
+fixed branch.
+
+In the same package, `TDAFrontier.Persistence.Morse.Optimal.HardnessEmit` is the raw emitter for
+the Morse hardness reduction. Its functions take a row count `r` and natural row lists `cols : List (List ℕ)` and
+return faces as ID lists. `rawRows`, `rawColumn` (from `rawShellVertices`, `rawShellEdges`,
+`rawShellTriangles` and `rawPorts`, which numbers occurrences from 0) and `rawPad` mirror the
+B7 record templates. `rawColumns` places column `j` at `rawColumnBases r cols`, namely
+`3*r` plus the prefix sum (`List.partialSums`) of the earlier widths `4*rows.length + 5`; the
+final prefix, `rawPadBase r cols`, is the pad base. `rawEmit_eq` proves
+`rawEmit s.r (rawCols s) = (Patch.emit s).map Patch.Record.ids` for every `Patch.Sparse`, with
+`rawCols s` the rows mapped by `Fin.val`; `rawEdge_eq`, `rawTriangle_eq`, `rawRows_eq`,
+`rawColumn_eq`, `rawColumns_eq`, `rawPadBase_eq` and `rawPad_eq` give the corresponding equations
+per template. `rawColumnBases_length`, `rawColumnBases_bounds` and `rawColumnBases_getLast` bound
+the prefix offsets between `3*r` and the pad base; `rawPadBase_add_three`, `rawEmit_ids` and
+`rawEmit_length` give the patch size, sorted faces with IDs below it, and the stream length.
+`rawRootedStream` appends the root singleton `[N]`, with `N = rawPadBase r cols + 3`, and the
+spokes `[i, N]` for `i < N`; `rawRootedFaces` concatenates its stable `rawBucket` filters for
+sizes 1, 2 and 3. `toWire_faces_eq_rawRootedFaces` proves
+`(toWire G k).1 = rawRootedFaces (G.n + 2 * G.edges.length) (graphCols G)`, where `graphCols G`
+lists the row values of `ports G` column by column. Each of the following templates and streams
+has a compositional polynomial-time certificate (`rawEdge_poly`, `rawTriangle_poly`, `rawRows_poly`,
+`rawShellVertices_poly`, `rawShellEdges_poly`, `rawShellTriangles_poly`, `rawPort_poly`,
+`rawPorts_poly`, `rawColumn_poly`, `rawPad_poly`, `rawColumnWidths_poly`, `rawColumnBases_poly`,
+`rawPadBase_poly`, `rawColumns_poly`, `rawEmit_poly`, `rawRootedStream_poly`, `rawBucket_poly`
+and `rawRootedFaces_poly`) with unary IDs and counts and faces under `encRawFaces`, that is
+`encList (encList encUnary)`. `rawEmit_patch_poly` and `rawRootedFaces_patch_poly` are the
+closed forms on `encRawPatch`, that is `encProd encUnary (encList (encList encUnary))`. The
+certificates compose prefix sums, zips, indexed flat maps and stable filters; `rawCols` and
+`graphCols` are the specification maps used by the correspondence theorems.
 
 ## Unit cancellation of filtered based complexes
 
@@ -7756,6 +7847,17 @@ the height, vertex-marker and arc occurrences against encoded size. Module fixtu
 comparison, equality of `1/2` and `2/4`, addition to `8/8`, subtraction to positive `0/8`, invalid
 zero-denominator and negative-zero inputs, invalid-shift fallback, and empty, equal-height and
 increasing-grid scans.
+
+Import `TDAFrontier.Reeb.Complexity.Encoding` for the total raw scans `validPair` and `validReeb`.
+`validPair_eq_readPair_isSome` and `validReeb_eq_readR_isSome` identify them with parser success
+on every raw code. Both scans check exact block counts, false vertex markers and binary endpoints
+against adjacent widths. The TDA wire bridges `TDA.Reeb.Complexity.readPair_isSome_eq` and
+`TDA.Reeb.Complexity.readR_layer_reads` expose the raw diagram reads;
+`TDA.Reeb.Complexity.WireDiagram.read_asMerge_isSome_eq` identifies merge acceptance with a
+singleton terminal level and ascending left indices in every gap. `validMerge_poly` certifies the
+existing `validMerge` validator, alongside `validPair_poly` and `validReeb_poly`: the pair scan
+uses `encIso`, and the Reeb and merge certificates use `encDecision`. Reeb syntax preserves
+parallel arc occurrences; merge syntax rejects repeated left indices.
 
 ### Geometric smoothing and distance formulas
 
