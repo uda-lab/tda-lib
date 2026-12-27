@@ -7959,6 +7959,30 @@ existing `validMerge` validator, alongside `validPair_poly` and `validReeb_poly`
 uses `encIso`, and the Reeb and merge certificates use `encDecision`. Reeb syntax preserves
 parallel arc occurrences; merge syntax rejects repeated left indices.
 
+#### Tagged cells and ordered grid expansion
+
+Import `TDAFrontier.Reeb.Complexity.Encoding` for `CellCode := Option (ℕ × ℕ)` and
+`encCellCode`, whose explicit tag encodes bottom as `[false]` and an endpoint pair as `true`
+followed by its framed pair encoding. `cellCode_none_poly`, `cellCode_some_poly` and
+`cellCodeElim_poly` certify construction and elimination under that encoding.
+
+`cellCodes` returns bottom followed by every increasing endpoint pair in lexicographic order on
+a valid grid, and returns `[]` on empty or invalid input. `cellCodes_poly` certifies the exact
+function. `cellCodes_gridRead` identifies its output position-for-position with `cells`, through
+`cellToCode`; `cellCodes_length_le` gives the stated quadratic bound. The TDA bridge
+`TDA.Reeb.Complexity.cells_map_code` gives the same correspondence for core cells.
+
+`aroundCode` accepts a valid strictly increasing grid and nonnegative radius, shifts every height
+by the radius in both directions, sorts by `fractionLE`, and removes equal rational values with
+`fractionEq`. It returns `[]` on malformed inputs. `aroundCode_poly` certifies this raw-code
+function, while `aroundCode_gridRead` proves ordered agreement with the core `around` grid.
+`shiftFraction_encFraction_length_le` bounds one shifted fraction's encoded length linearly in
+the two input encodings. Each output of one expansion is an input height or one shift; for two
+nested expansions, each output denominator contains the original height denominator and at most
+two radius-denominator factors. The module fixtures state the ordered values
+`[-3/2, -1/2, 1/2, 3/2, 5/2]` and
+`[-5/2, -3/2, -1/2, 1/2, 3/2, 5/2, 7/2]`, with cell counts 7, 22 and 37.
+
 ### Geometric smoothing and distance formulas
 
 For every finite real graph `A` and every radius `ε ≥ 0`,
