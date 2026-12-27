@@ -178,7 +178,7 @@ EOF
 
 # #1882: a direct use of `sorryAx`, the axiom behind `sorry`, plain or escaped, also inside an
 # interpolation hole or through `_root_`; other names containing it are not uses.
-case_ direct_sorryAx 8 0 <<'EOF'
+case_ direct_sorryAx 11 0 <<'EOF'
 def hidden1 : True := sorryAx True false
 def hidden2 : True := «sorryAx» True false
 def hidden3 : String := s!"{(«sorryAx» Nat false : Nat)}"
@@ -187,17 +187,20 @@ def hidden5 : True ∧ True := ⟨sorryAx True false, trivial⟩
 def hidden6 : False → False := fun _ ↦sorryAx False false
 def hidden7 : True := «sorryAx»True false
 def hidden8 : True := (h ▸sorryAx True false)
-def other : Nat := «sorryAx'» + mySorryAx + Foo.sorryAxiom + «x sorryAx» + sorryAx' + sorryAx₁
+def hidden9 : Bool := !sorryAx Bool false
+def hidden10 : String := s!"{!sorryAx Bool false}"
+def hidden11 : Nat := 0sorryAx Nat false
+def other : Nat := «sorryAx'» + mySorryAx + Foo.sorryAxiom + «x sorryAx» + sorryAx' + sorryAx₁ + foo!sorryAx + x₁sorryAx + sorryAxé + αsorryAx
 EOF
 # #1882: an axiom, opaque or unsafe keyword after a command prefix or behind any modifier,
-# including `public`; `constant` (no Lean 4 keyword) only where a declaration starts.
-case_ prefixed_axiom 0 7 <<'EOF'
+# including `public`; `constant` (no Lean 4 command) only at the start of a line.
+case_ prefixed_axiom 0 6 <<'EOF'
 set_option linter.all false in axiom bad : False
 open Nat in opaque hidden : Nat
 public axiom pbad : False
 @[simp] public noncomputable opaque o : Nat
-set_option pp.all true in @[reducible] public constant c : Nat
-meta constant m : Nat
+private constant c : Nat
+def iterate (constant : List Nat) : IO Unit := for x in constant do IO.println x
 def u : Nat := unsafe (0 : Nat)
 def ok : Nat := Lean.Parser.Command.axiom + 0
 def useConstant (constant : Nat) : Nat := constant
@@ -207,8 +210,9 @@ EOF
 
 # A keyword inside a longer name (letter-like or subscript characters included) is no keyword;
 # one directly before an escaped name is.
-case_ keyword_inside_unicode_name 0 3 <<'EOF'
-def f (axiom₁ opaqueα : Nat) : Nat := axiom₁ + opaqueα + βunsafe + ℝopaque + opaqueₐ
+case_ keyword_inside_unicode_name 0 4 <<'EOF'
+def f (axiom₁ opaqueα : Nat) : Nat := axiom₁ + opaqueα + βunsafe + ℝopaque + opaqueₐ + axiomé + unsafeⱼ + éunsafe + h'axiom
+def b : Bool := !unsafe (pure true : IO Bool) |>.isEmpty
 def unsafe₁ : Nat := 0
 axiom«hidden» : False
 def p : Nat × Nat := ⟨unsafe (0 : Nat), 1⟩

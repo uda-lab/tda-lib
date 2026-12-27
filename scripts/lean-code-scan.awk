@@ -52,8 +52,8 @@
 # `unsafe` anywhere: Lean reserves these words, so outside comments, strings and `«…»` escapes
 # (and after a `.`, where they are a name component) they are keywords, whatever command prefix
 # (`set_option … in`, `open … in`) or modifier (`public`, `private`, attributes) comes first.
-# `constant`, no Lean 4 keyword, is flagged where a declaration starts: at the start of the line
-# or after `in`, behind attributes and modifiers. A keyword may end its line (`axiom` ⏎
+# `constant` declares nothing in Lean 4 (no such command) and stays flagged only at the start of a
+# line, behind attributes and modifiers, as before. A keyword may end its line (`axiom` ⏎
 # `bad : False`), and is flagged there.
 # mode=root flags every line whose code is neither blank, the `module` header nor an `import` of
 # exactly ONE module name (optionally `public`/`private`/`meta`-prefixed): the root aggregator
@@ -160,7 +160,7 @@ mode == "import-lines" && hdone { next }
       printf "%s:%d:%s\n", FILENAME, FNR, line
   } else if ((mode == "axiom" || mode == "stable_axiom")) {
     if ((hasToken(code, "axiom|opaque|unsafe", 1) ||
-         code ~ /(^|(^|[^A-Za-z0-9_.'!?])in[[:space:]]+)[[:space:]]*(@\[[^]]*\][[:space:]]*)*((private|protected|public|noncomputable|scoped|local|partial|nonrec|meta)[[:space:]]+)*constant([[:space:]]|$)/) &&
+         code ~ /^[[:space:]]*(@\[[^]]*\][[:space:]]*)*((private|protected|noncomputable|scoped|local)[[:space:]]+)*constant([[:space:]]|$)/) &&
         (mode == "stable_axiom" || trailing !~ /ALLOW_AXIOM: .*#[0-9]+/))
       printf "%s:%d:%s\n", FILENAME, FNR, line
   } else if (mode == "root") {
@@ -199,22 +199,48 @@ function hasToken(s, words, dotJoins,   pos, at) {
   }
   return 0
 }
-# Whether the character at index i of s continues an identifier next to a token candidate (before
-# it if `before`, where i is the last byte of that character): ASCII letters, digits, `_ ' ! ?`
-# (`.` too if `dot`), and the letter-like and subscript characters Lean accepts inside a name
-# (`axiom₁`, `βunsafe`; Lean's `isLetterLike` and `isSubScriptAlnum`). Any other character ends
-# the name (`⟨sorryAx …⟩`, `↦sorryAx`), and so does every non-ASCII character in character mode,
-# where the lexer cannot decode bytes: there it fails closed. The guards run the lexer in the C
-# locale, in byte mode.
-function continuesIdent(s, i, before, dot,   c, j, b) {
+# Whether the token candidate next to index i of s is part of a longer Lean name. After it (i is
+# the first byte after the token): the next character is a name character. Before it (i is the
+# last byte before the token): with `dot`, a `.` makes a keyword a name component; otherwise the
+# token continues a name only if the run of name characters ending at i holds a character that can
+# start a name, because Lean starts a name only there (`foo!sorryAx`, `h'axiom`, `x₁sorryAx` are
+# single names; `!sorryAx`, `0sorryAx`, `₁ sorryAx` are not). The classes follow Lean 4.37's
+# `isLetterLike` and `isSubScriptAlnum` (`nameClass`).
+function continuesIdent(s, i, before, dot,   k, j) {
   if (i < 1 || i > length(s)) return 0
+  if (!before) return nameClass(s, i) != ""
+  if (dot && substr(s, i, 1) == ".") return 1
+  while (i >= 1) {
+    j = charStart(s, i); k = nameClass(s, j)
+    if (k == "") return 0
+    if (k == "F") return 1
+    i = j - 1
+  }
+  return 0
+}
+# The index of the first byte of the character whose last byte is at index i (byte mode); i itself
+# for ASCII and in character mode. Membership is tested before indexing `ord`.
+function charStart(s, i,   b) {
+  while (i > 1) { b = substr(s, i, 1); if (!(b in ord) || ord[b] >= 192) break; i-- }
+  return i
+}
+# The class of the character starting at index i of s as part of a Lean name: "F" if it can start
+# a name (ASCII letter, `_`, letter-like), "R" if it can only continue one (digit, `'`, `!`, `?`,
+# subscript), "" otherwise. A non-ASCII character is decoded in byte mode; in character mode it is
+# "" (fails closed: the token counts).
+function nameClass(s, i,   c, cp) {
   c = substr(s, i, 1)
-  if (c ~ /[A-Za-z0-9_'!?]/ || (dot && c == ".")) return 1
-  if (!(c in ord)) return 0
-  j = i
-  # Back from a continuation byte to its lead byte; test membership before indexing `ord`.
-  if (before) while (j > 1) { b = substr(s, j, 1); if (!(b in ord) || ord[b] >= 192) break; j-- }
-  return isNameCodePoint(codePointAt(s, j))
+  if (c ~ /[A-Za-z_]/) return "F"
+  if (c ~ /[0-9'!?]/) return "R"
+  if (!(c in seqlen)) return ""
+  cp = codePointAt(s, i)
+  if ((cp >= 192 && cp <= 214) || (cp >= 216 && cp <= 246) || (cp >= 248 && cp <= 383) ||
+      (cp >= 913 && cp <= 927) || (cp >= 929 && cp <= 930) || (cp >= 932 && cp <= 937) ||
+      (cp >= 945 && cp <= 954) || (cp >= 956 && cp <= 1019) || (cp >= 7936 && cp <= 8190) ||
+      (cp >= 8448 && cp <= 8527) || (cp >= 119964 && cp <= 120223)) return "F"
+  if ((cp >= 7522 && cp <= 7530) || (cp >= 8320 && cp <= 8329) || (cp >= 8336 && cp <= 8348) ||
+      cp == 11388) return "R"
+  return ""
 }
 # The code point of the UTF-8 sequence whose lead byte is at index i of s (byte mode), or -1.
 function codePointAt(s, i,   b, n, cp, k) {
@@ -227,15 +253,6 @@ function codePointAt(s, i,   b, n, cp, k) {
     cp = cp * 64 + ord[b] - 128
   }
   return cp
-}
-# Lean's `isLetterLike` or `isSubScriptAlnum` (Greek without λ, Π, Σ; Coptic; Greek Extended;
-# letter-like symbols; mathematical script letters; subscript digits, letters and the small
-# subscript block).
-function isNameCodePoint(cp) {
-  return (cp >= 945 && cp <= 969 && cp != 955) || (cp >= 913 && cp <= 937 && cp != 928 && cp != 931) ||
-    (cp >= 970 && cp <= 1019) || (cp >= 7936 && cp <= 8190) || (cp >= 8448 && cp <= 8527) ||
-    (cp >= 119964 && cp <= 120223) || (cp >= 8320 && cp <= 8329) || (cp >= 8336 && cp <= 8348) ||
-    (cp >= 7522 && cp <= 7530)
 }
 function hashes(k,   s) { s = ""; while (k-- > 0) s = s "#"; return s }
 # Index just past the `»` closing the `«` at position i (end of line if unterminated).

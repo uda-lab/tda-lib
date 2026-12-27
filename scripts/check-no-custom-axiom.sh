@@ -14,7 +14,7 @@
 # words inside docstrings, strings or identifiers do not trip the check. The
 # reserved keywords `axiom`, `opaque` and `unsafe` are flagged anywhere in that
 # code, whatever command prefix (`set_option … in`) or modifier (`public`) comes
-# first; `constant`, no Lean 4 keyword, only where a declaration starts.
+# first; `constant`, which declares nothing in Lean 4, only at the start of a line.
 #
 # FAIL-CLOSED: one `awk` over all files with no error suppression under
 # `set -euo pipefail`; a scanner failure aborts non-zero.
