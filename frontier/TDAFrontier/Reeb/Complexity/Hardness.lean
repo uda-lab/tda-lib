@@ -8,15 +8,21 @@ import CslibFrontier.Computability.Machines.Turing.MultiTape.Internal.PolyTimePr
 import TDA.Reeb.Complexity.Packing
 import TDA.Reeb.Complexity.Wire
 import TDAFrontier.Reeb.Complexity.Encoding
+import TDAFrontier.Reeb.Complexity.Membership
 
-/-! # From unary 3-Partition to merge trees
+/-! # NP-completeness of Reeb and merge interleavings
 
-`toTrees` maps a 3-Partition instance to a decision code with radius one and the heights
-`0, 3, 4, 5`. For a valid instance the first diagram is the merge tree of the items, written by
-`emitEarly`, and the second is the merge tree of the bins, written by `emitLate`. An invalid
-instance, detected by `valid3`, gives the constant `fixedNoCode`. The atoms of the item `i` have
-consecutive ranks from `prefixOffset`, which adds the sizes of the items before `i`. The map runs
-in polynomial time on unary numbers. -/
+Deciding a Reeb interleaving or a strict-cut merge interleaving at a given rational radius is
+NP-complete, and NP-hard already for the heights `0, 3, 4, 5` and radius one. The hardness comes
+from 3-Partition with unary numbers.
+
+`toTrees` maps a 3-Partition instance to a decision code with that radius and these heights. For a
+valid instance the first diagram is the merge tree of the items, written by `emitEarly`, and the
+second is the merge tree of the bins, written by `emitLate`. An invalid instance, detected by
+`valid3`, gives the constant `fixedNoCode`. The atoms of the item `i` have consecutive ranks from
+`prefixOffset`, which adds the sizes of the items before `i`. The map runs in polynomial time on
+unary numbers, and `toTrees_reeb` and `toTrees_merge` show that it is a reduction to each of the two
+languages. -/
 
 set_option autoImplicit false
 
@@ -267,7 +273,7 @@ private theorem emitLate_poly :
         (rootArcs_poly.comp numGroups_poly) (ComputableInPolyTime.const []))))
   exact (funext emitLate_eq_raw : emitLate = emitLateRaw) ▸ h
 
-/-! ## The map to decision codes -/
+/-! ## The reduction -/
 
 /-- The radius one. -/
 def unitRadius : Radius := ⟨1, by norm_num⟩
@@ -289,7 +295,8 @@ private theorem decisionFromDiagrams_poly :
         ((ComputableInPolyTime.fst encDiagram encDiagram).prod
           (ComputableInPolyTime.snd encDiagram encDiagram)))
 
-/-- The decision code of one item of size two and two bins of size one. -/
+/-- The decision code of one item of size two and two bins of size one. It is in neither of the
+languages `reebProblem` and `mergeProblem`. -/
 def fixedNoCode : DecisionCode :=
   decisionFromDiagrams (WireDiagram.write (early (blocks [2])).layers,
     WireDiagram.write (late (bins 2 1)).layers)
@@ -333,5 +340,110 @@ private theorem toTrees_readM (x : ThreePartitionInstance)
     readM (toTrees x) = some ⟨3, levels0345, early (blocks x.numbers),
       late (bins x.numGroups x.target), unitRadius⟩ := by
   rw [toTrees_of_valid x h, readM_writeDecision]
+
+/-! ## Correctness -/
+
+private theorem threePartition_assignment_iff_packs (x : ThreePartitionInstance) :
+    (∃ assign, IsThreePartition x assign) ↔ Packs x.numbers x.numGroups x.target := by
+  simp only [IsThreePartition, Packs, List.get_eq_getElem, Fin.getElem_fin]
+
+private theorem mem_threePartition_iff_packs {x : ThreePartitionInstance}
+    (h : ThreePartitionInstance.Valid x) :
+    x ∈ ThreePartition ↔ Packs x.numbers x.numGroups x.target :=
+  (and_iff_right h).trans (threePartition_assignment_iff_packs x)
+
+private theorem numbers_pos {x : ThreePartitionInstance} (h : ThreePartitionInstance.Valid x) :
+    ∀ s ∈ x.numbers, 0 < s := fun s hs => by
+  have := (h.bounds s hs).1
+  omega
+
+private theorem target_pos {x : ThreePartitionInstance} (h : ThreePartitionInstance.Valid x) :
+    0 < x.target := by
+  have hm := h.numGroups_pos
+  have hl := h.length_eq
+  obtain ⟨s, hs⟩ := List.exists_mem_of_length_pos (l := x.numbers) (by omega)
+  have := (h.bounds s hs).2
+  omega
+
+private theorem not_packs_fixed : ¬ Packs [2] 2 1 := by decide
+
+private theorem eps_unitRadius : eps unitRadius = 1 :=
+  NNReal.eq Rat.cast_one
+
+private theorem toTrees_of_not_valid {x : ThreePartitionInstance}
+    (h : ¬ ThreePartitionInstance.Valid x) : toTrees x = fixedNoCode :=
+  ite_eq_right fun hv => h ((valid3_iff x).1 hv)
+
+/-- An instance is in `ThreePartition`, that is, valid with a solution, exactly when the two
+diagrams of `toTrees` have a Reeb interleaving at radius one. -/
+theorem toTrees_reeb (x : ThreePartitionInstance) :
+    x ∈ ThreePartition ↔ toTrees x ∈ reebProblem := by
+  by_cases h : ThreePartitionInstance.Valid x
+  · rw [mem_reebProblem_iff, toTrees_readR x h]
+    change _ ↔ ReebAt _ _ _ (eps unitRadius)
+    rw [eps_unitRadius, mem_threePartition_iff_packs h]
+    exact packing_reeb_iff (numbers_pos h) h.numGroups_pos (target_pos h) h.sum_eq
+  · rw [toTrees_of_not_valid h, mem_reebProblem_iff, fixedNoCode_readR]
+    change _ ↔ ReebAt _ _ _ (eps unitRadius)
+    rw [eps_unitRadius, ← packing_reeb_iff (by decide) (by decide) (by decide) (by decide)]
+    exact iff_of_false (fun hx => h hx.1) not_packs_fixed
+
+/-- An instance is in `ThreePartition`, that is, valid with a solution, exactly when the two merge
+trees of `toTrees` have a strict-cut interleaving at radius one. -/
+theorem toTrees_merge (x : ThreePartitionInstance) :
+    x ∈ ThreePartition ↔ toTrees x ∈ mergeProblem := by
+  by_cases h : ThreePartitionInstance.Valid x
+  · rw [mem_mergeProblem_iff, toTrees_readM x h]
+    change _ ↔ TreeAt _ _ _ .strict (eps unitRadius)
+    rw [eps_unitRadius, mem_threePartition_iff_packs h]
+    exact packing_tree_strict_iff (numbers_pos h) h.numGroups_pos (target_pos h) h.sum_eq
+  · rw [toTrees_of_not_valid h, mem_mergeProblem_iff, fixedNoCode_readM]
+    change _ ↔ TreeAt _ _ _ .strict (eps unitRadius)
+    rw [eps_unitRadius, ← packing_tree_strict_iff (by decide) (by decide) (by decide) (by decide)]
+    exact iff_of_false (fun hx => h hx.1) not_packs_fixed
+
+/-! ## Hardness and completeness -/
+
+/-- The code has the heights `0, 3, 4, 5` and radius one. -/
+def fourHeightUnitRadius (x : DecisionCode) : Prop :=
+  ∃ L N : Layers 3, readR x = some ⟨3, levels0345, L, N, unitRadius⟩
+
+private theorem toTrees_fourHeightUnitRadius (x : ThreePartitionInstance) :
+    fourHeightUnitRadius (toTrees x) := by
+  by_cases h : ThreePartitionInstance.Valid x
+  · exact ⟨_, _, toTrees_readR x h⟩
+  · rw [toTrees_of_not_valid h]
+    exact ⟨_, _, fixedNoCode_readR⟩
+
+private theorem toTrees_reeb_slice (x : ThreePartitionInstance) :
+    x ∈ ThreePartition ↔
+      toTrees x ∈ {y : DecisionCode | y ∈ reebProblem ∧ fourHeightUnitRadius y} :=
+  (toTrees_reeb x).trans (and_iff_left (toTrees_fourHeightUnitRadius x)).symm
+
+private theorem toTrees_merge_slice (x : ThreePartitionInstance) :
+    x ∈ ThreePartition ↔
+      toTrees x ∈ {y : DecisionCode | y ∈ mergeProblem ∧ fourHeightUnitRadius y} :=
+  (toTrees_merge x).trans (and_iff_left (toTrees_fourHeightUnitRadius x)).symm
+
+/-- Deciding a Reeb interleaving is NP-hard already for the heights `0, 3, 4, 5` and radius one. -/
+theorem reeb_fourHeightUnitRadius_npHard :
+    NPHard encDecision {x : DecisionCode | x ∈ reebProblem ∧ fourHeightUnitRadius x} :=
+  ThreePartition_npHard_unary.trans ⟨toTrees, toTrees_poly, toTrees_reeb_slice⟩
+
+/-- Deciding a strict-cut merge interleaving is NP-hard already for the heights `0, 3, 4, 5` and
+radius one. -/
+theorem merge_fourHeightUnitRadius_npHard :
+    NPHard encDecision {x : DecisionCode | x ∈ mergeProblem ∧ fourHeightUnitRadius x} :=
+  ThreePartition_npHard_unary.trans ⟨toTrees, toTrees_poly, toTrees_merge_slice⟩
+
+/-- Deciding whether two diagrams have a Reeb interleaving at a given rational radius is
+NP-complete. -/
+theorem reeb_npComplete : NPComplete encDecision reebProblem :=
+  ⟨reeb_mem_NP, ThreePartition_npHard_unary.trans ⟨toTrees, toTrees_poly, toTrees_reeb⟩⟩
+
+/-- Deciding whether two merge trees have a strict-cut interleaving at a given rational radius is
+NP-complete. -/
+theorem merge_npComplete : NPComplete encDecision mergeProblem :=
+  ⟨merge_mem_NP, ThreePartition_npHard_unary.trans ⟨toTrees, toTrees_poly, toTrees_merge⟩⟩
 
 end TDA.Reeb.Complexity
