@@ -55,3 +55,11 @@ import TDAFrontier
 #print axioms TDA.Reeb.Complexity.cellCodes_gridRead
 #print axioms TDA.Reeb.Complexity.cellCodes_length_le
 #print axioms TDA.Reeb.Complexity.aroundCode_gridRead
+#print axioms TDA.Reeb.Complexity.aroundCode_gridRead._proof_1_2
+#print axioms TDA.Reeb.Complexity.aroundCode_gridRead._proof_1_3
+#print axioms TDA.Reeb.Complexity.aroundCode_gridRead._proof_1_4
+#print axioms TDA.Reeb.Complexity.aroundCode_gridRead._proof_1_5
+#print axioms TDA.Reeb.Complexity.aroundCode_gridRead._simp_1_1
+#print axioms TDA.Reeb.Complexity.cellCodes_gridRead._proof_1_1
+#print axioms TDA.Reeb.Complexity.shiftFraction_encFraction_length_le._proof_1_2
+#print axioms TDA.Reeb.Complexity.shiftFraction_encFraction_length_le._proof_1_3
