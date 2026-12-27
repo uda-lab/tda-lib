@@ -11140,3 +11140,4 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.MatrixPresentation.SliceBarcodeTemplate.finiteTokens_eq_of_finitePart
 #print axioms TDA.Persistence.MatrixPresentation.SliceBarcodeTemplate.finiteTokenEquiv
 #print axioms TDA.Persistence.MatrixPresentation.SliceBarcodeTemplate.finiteTokenEquiv_label
+#print axioms TDA.Persistence.MatrixPresentation.Internal.filterMap_dite_some_eq_map

@@ -59,21 +59,6 @@ private theorem filterMap_sum_map {α β γ : Type*}
   | @cons z s ih =>
       cases z <;> simp [ih, add_assoc, add_comm, add_left_comm]
 
-private theorem filterMap_ite_eq_map {α β : Type*} (s : Multiset α)
-    (p : α → Prop) [DecidablePred p] (f : α → β)
-    (hp : ∀ x ∈ s, p x) :
-    s.filterMap (fun x => if h : p x then some (f x) else none) = s.map f := by
-  induction s using Multiset.induction_on with
-  | empty => simp
-  | @cons x s ih =>
-      have hx : p x := hp x (by simp)
-      have hs : ∀ y ∈ s, p y := fun y hy => hp y (by simp [hy])
-      have hfx : (if h : p x then some (f x) else none) = some (f x) := by
-        simp [hx]
-      rw [Multiset.filterMap_cons_some
-        (fun y => if h : p y then some (f y) else none) x s hfx]
-      rw [Multiset.map_cons, ih hs]
-
 /-- Choose one label tag for each barcode occurrence, keeping repeated endpoints
 as distinct multiset occurrences. -/
 noncomputable def sliceTemplateOfOrdinaryBarcode (X : MatrixPresentation k ℝ g r) :
@@ -141,7 +126,7 @@ theorem sliceTemplateOfOrdinaryBarcode_points
   have hfinite : T.finiteTokens.filterMap (fun e =>
       if h : L.entrance (Y.generatorGrade e.1) < L.entrance (Y.relationGrade e.2)
       then some (finitePoint e) else none) = T.finiteTokens.map finitePoint := by
-    apply filterMap_ite_eq_map
+    apply MatrixPresentation.Internal.filterMap_dite_some_eq_map
     exact hstrict
   have htagEndpoint (z : {z // z ∈ X.ordinaryBarcode.points}) :
       Sum.elim finitePoint essentialPoint (barcodePointTag X z) =
