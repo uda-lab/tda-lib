@@ -2650,10 +2650,10 @@ transport theorem to translation by one.
 evaluated template with the generator and relation entrance heights of its finite tokens when every
 token is strictly ordered on the line.
 `MatrixPresentation.SliceBarcodeTemplate.finiteTokens_eq_of_finitePart` recovers the finite token
-multiset from that finite part: if a client occurrence type labels strictly ordered pairs with the
-same multiset of entrance heights, and the entrance-height map is injective on strictly ordered
-label pairs, its labels list exactly the template's finite tokens. Without injectivity the public
-output does not determine which of two label pairs with equal heights a token carries.
+multiset from that finite part: if every template token is strictly ordered on the line, a client
+occurrence type labels strictly ordered pairs with the same multiset of entrance heights, and the
+entrance-height map is injective on strictly ordered label pairs, then the client labels list
+exactly the template's finite tokens.
 `MatrixPresentation.SliceBarcodeTemplate.finiteTokenEquiv` turns such a listing into an
 equivalence from the client type onto the template's finite occurrence type, and
 `MatrixPresentation.SliceBarcodeTemplate.finiteTokenEquiv_label` states that it preserves each

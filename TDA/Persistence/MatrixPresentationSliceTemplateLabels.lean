@@ -49,7 +49,7 @@ theorem finitePart_toDiagram (T : SliceBarcodeTemplate g r)
       then some (L.entrance (X.generatorGrade e.1),
         (L.entrance (X.relationGrade e.2) : WithTop ℝ)) else none) +
       T.essentialLabels.map (fun j => (L.entrance (X.generatorGrade j), ⊤))) = _
-  rw [hfinite, Internal.finitePart_add]
+  rw [hfinite, finitePart_add]
   have h1 : finitePart (T.finiteTokens.map (fun e => (L.entrance (X.generatorGrade e.1),
       (L.entrance (X.relationGrade e.2) : WithTop ℝ)))) =
       T.finiteTokens.map (fun e =>

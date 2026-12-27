@@ -11,7 +11,8 @@ cross-version compatibility promise.
 - `TDA.Persistence.MatrixPresentationSliceTemplateLabels` reindexes slice templates to client
   occurrence labels. `MatrixPresentation.SliceBarcodeTemplate.finitePart_toDiagram` gives the
   finite part of an evaluated template; `finiteTokens_eq_of_finitePart` recovers the finite
-  tokens from it when the entrance-height map is injective on strictly ordered label pairs; and
+  tokens from it when every token is strictly ordered on the line and the entrance-height map is
+  injective on strictly ordered label pairs; and
   `finiteTokenEquiv` with `finiteTokenEquiv_label` gives a label-preserving equivalence onto the
   template's finite occurrences from a client occurrence type whose labels list the finite tokens
   with multiplicity.
