@@ -18,6 +18,23 @@ namespace TDA.Persistence
 
 open CategoryTheory RectangleMeasure
 
+/-- A support interval module is left bounded when its support has a lower bound. -/
+theorem supportInterval_module_isLeftBounded_of_lowerBound {k : Type u} [Field k]
+    (S : Set ℝ) (hS : S.OrdConnected) (a : ℝ)
+    (hlower : ∀ x ∈ S, a ≤ x) :
+    (SupportInterval.module (k := k) S hS).IsLeftBounded := by
+  refine ⟨a, fun t ht => ?_⟩
+  have hnot : t ∉ S := by
+    intro hmem
+    exact (not_le_of_gt ht) (hlower t hmem)
+  refine ModuleCat.isZero_iff_subsingleton.mpr ?_
+  change Subsingleton (SupportInterval.fiber (k := k) S t)
+  refine ⟨fun x y => ?_⟩
+  apply Subtype.ext
+  calc
+    (x : k) = 0 := SupportInterval.val_eq_zero S hnot x
+    _ = (y : k) := (SupportInterval.val_eq_zero S hnot y).symm
+
 /-- An algebraic family of support interval modules whose supports all lie in `[a, ∞)` is
 left bounded. The family index type can be infinite. -/
 theorem familyModule_isLeftBounded {k : Type u} [Field k] {J : Type}

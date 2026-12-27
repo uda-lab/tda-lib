@@ -30,6 +30,14 @@ cross-version compatibility promise.
   finranks; and
   `TDA.Persistence.CompactSliceMaximizationClientExamples.interior_candidate_slice_value`
   identifies an interior candidate's actual slice.
+- Downstream interleaving and partner clients in
+  `TDA.Persistence.InterleavingsClientExamples` use fresh modules and diagrams through public
+  imports. `FiniteObservation.supportInterval_module_finiteDimensional` gives pointwise
+  finite-dimensionality of a support module, and
+  `supportInterval_module_isLeftBounded_of_lowerBound` gives left boundedness from a support lower
+  bound. `TDA.Persistence.finitePart_add` and `TDA.Persistence.finitePart_singleton` expose
+  finite-part multiset laws used to enumerate a two-point diagram and verify its unique partner.
+
 - `TDA.Persistence.RationalSliceEvaluationClientExamples` exercises exact rational stored
   evaluation from fresh validated and invalid raw presentations, permutation invariance, finite
   winner classification and witness cost, and indexed chart-bar provenance through public imports.

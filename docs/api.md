@@ -831,6 +831,10 @@ as a client would.
 preorder over a ring, including the empty support. A structure map with an
 endpoint outside the support is zero over any ring; the converse requires a
 nontrivial ring. The comparison and morphism lemmas remain over fields.
+`FiniteObservation.supportInterval_module_finiteDimensional` gives pointwise finite-dimensionality
+of the module on an order-connected real support `S : Set ℝ` over a field;
+`supportInterval_module_isLeftBounded_of_lowerBound` shows that a lower bound for `S` makes its
+module left bounded.
 `IntervalMatching.MatchingDatum` describes a partial bijection between arbitrary
 families of order-connected real supports. Its `forward`, `backward` and `matches_iff`
 fields give the partial bijection; `close_of_forward`, `thin_of_forward_none` and
@@ -2641,6 +2645,13 @@ interval against the empty presentation and distinguishes the half-length cost f
 obtained when that factor is omitted.
 `MatrixPresentationSliceActiveCostExamples.ordinaryBarcode_transport_addRight_one` applies the
 transport theorem to translation by one.
+
+### Finite parts of diagrams
+
+`TDA.Persistence.finitePart_add` states that extracting finite diagram points preserves multiset
+addition. `TDA.Persistence.finitePart_singleton` identifies the finite part of one point with a
+finite death as its endpoint pair. `TDA.Persistence.InterleavingsClientExamples` uses these laws
+to enumerate fresh finite diagram data through the public interface.
 
 ### Rational-height executable barcodes
 
