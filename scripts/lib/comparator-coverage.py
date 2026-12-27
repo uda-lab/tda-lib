@@ -38,8 +38,9 @@ Every problem is reported in the rendered `inputErrors`; the Lean step prints ea
 `COMPARATOR COVERAGE INPUT ERROR: <message>` and fails. `--out-json` writes the same data as
 canonical JSON; `scripts/lib/incremental-cache.py coverage-key` keys a recorded pass on it.
 `same` reads the inputs again; it fails with the input-error lines when they can no longer be
-read or validated, and with `COMPARATOR COVERAGE INPUT CHANGED DURING THE RUN` when they differ
-from a snapshot. `verify-ok` fails unless the last two lines of a step's output
+read or validated, with `COMPARATOR COVERAGE SNAPSHOT UNREADABLE` when the saved snapshot cannot
+be read, and with `COMPARATOR COVERAGE INPUT CHANGED DURING THE RUN` when they differ from it.
+`verify-ok` fails unless the last two lines of a step's output
 are its backlog line and an OK line whose n is the snapshot's number of marked names (at least
 one) and equals c + e. Any failure to read or validate an input, a deeply nested JSON document
 included, is an input error.
@@ -411,7 +412,10 @@ def main(argv: list[str]) -> int:
             before = json.loads(Path(args.snapshot).read_text(encoding="utf-8"))
         except (OSError, UnicodeError, ValueError):
             before = None
-        if not isinstance(before, dict) or canonical(before) != canonical(snap):
+        if not isinstance(before, dict):
+            print(f"COMPARATOR COVERAGE SNAPSHOT UNREADABLE: {args.snapshot}")
+            return 1
+        if canonical(before) != canonical(snap):
             print("COMPARATOR COVERAGE INPUT CHANGED DURING THE RUN")
             return 1
         return 0

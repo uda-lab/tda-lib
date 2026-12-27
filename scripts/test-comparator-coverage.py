@@ -291,7 +291,8 @@ def main() -> int:
             check(label, same(out / "root.json"), (1, changed))
             (repo / rel).write_bytes(saved)
         (tmp / "bad.json").write_text("{", encoding="utf-8")
-        check("same_unreadable_snapshot", same(tmp / "bad.json"), (1, changed))
+        check("same_unreadable_snapshot", same(tmp / "bad.json"),
+              (1, f"COMPARATOR COVERAGE SNAPSHOT UNREADABLE: {tmp / 'bad.json'}"))
         saved = (repo / EX).read_bytes()
         (repo / EX).write_text("[NaN]", encoding="utf-8")
         check("same_input_invalid", same(out / "root.json"),

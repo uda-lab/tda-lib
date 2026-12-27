@@ -19,8 +19,8 @@
 # or Frontier with `--frontier`) and writes them in front of
 # scripts/lib/comparator-coverage-body.lean. The run fails unless the output ends with the
 # step's backlog and OK lines. `--snapshot-out FILE` also writes the inputs Lean saw to FILE, an
-# absolute path to a private file of the caller, which compares them with the files after its
-# Comparator run.
+# absolute path to a private file of the caller, which compares them with the files again before
+# it reports success (the root gate after its Comparator run).
 set -euo pipefail
 
 usage() {
