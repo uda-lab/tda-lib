@@ -119,3 +119,7 @@ import TDAFrontier
 #print axioms TDA.Reeb.Complexity.payload_le._proof_1_3
 #print axioms TDA.Reeb.Complexity.payload_le._proof_1_4
 #print axioms TDA.Reeb.Complexity.payload_le._proof_1_5
+#print axioms TDA.Reeb.Complexity.verifyExact_eq
+#print axioms TDA.Reeb.Complexity.verifyExact_length
+#print axioms TDA.Reeb.Complexity.verifyExact_iff
+#print axioms TDA.Reeb.Complexity.verifyExact_poly

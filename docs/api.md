@@ -7937,6 +7937,9 @@ the first-grid cell outermost, the source token next, and the target token inner
 source and target counts `p` and `d`, the zero-based entry `(ci, xi, yi)` sits at block offset
 plus `(ci * p + xi) * d + yi`. The first block starts at zero and the second at `q * a * b`,
 where `q` is the first-grid cell count and `a,b` are the token counts of `L,N`.
+The component checks
+`rowsValid`, `withinValid`, `naturalValid` and `roundTripValid` act on the rows read by `readRows`,
+and `readRows_map_idxOf` gives the selected positions of one row as the positions of its true bits.
 `checkReeb_length` fixes the length of every accepted certificate, and `checkReeb_iff`
 characterizes `ReebAt g L N (eps r)` by the existence of an accepted certificate.
 
@@ -8115,6 +8118,19 @@ same shape and at most `t * (6 * t + 1)` encoded bits. `warshallPivot_poly`, `wa
 and `warshall_poly` certify the three functions on every input matrix, with pivots in unary.
 `warshallPrefix_eq_reachTable` and `warshall_reachTable` identify the iteration on `reachSeed` with
 the core `reachTable`, whose last table defines `linkedBit`.
+
+#### The verifier on raw codes
+
+Import `TDAFrontier.Reeb.Complexity.CheckCost` for `verifyExact (x, z)`, the Reeb verifier on a
+decision code `x` and a bit string `z`. `verifyExact_eq` identifies it with `checkReeb` on the
+decoded input, and with `false` if `readR` rejects `x`. Hence `verifyExact_length` gives every
+accepted witness the length `payload x`, and `verifyExact_iff` states that a code has an accepted
+witness exactly when it is in `reebProblem`. `verifyExact_poly` certifies that the verifier runs in
+polynomial time in `x` and `z`, on every input.
+
+The fixtures accept a 44-bit witness for one shifted vertex at radius `1` and a 224-bit witness for
+two parallel arcs at radius `0`. They reject wrong lengths, single changed bits, and the empty
+witness when only one diagram has tokens.
 
 #### Witness length and token records
 

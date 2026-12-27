@@ -10,8 +10,8 @@ import CslibFrontier.Computability.Machines.Turing.MultiTape.Internal.PolyTimeLo
 reachability table. The size of every intermediate matrix is bounded by the input, so the whole
 iteration has a polynomial-time machine certificate. `reachInit` writes the initial matrices of
 both diagrams of a raw code on one cell, and `payload` is the number of table bits that the verifier
-expects. `rowTest` and `pairTest` run the row, linkage and naturality checks of the core verifier
-on the raw code and witness. -/
+expects. `verifyExact` runs the table verifier `checkReeb` on the raw code and witness, through
+`rowTest`, `pairTest` and `compositeTest`. -/
 
 set_option autoImplicit false
 
@@ -899,6 +899,211 @@ private theorem pairTest_poly :
     ComputableInPolyTime pairTest (encProd encDecision encBits) encBool :=
   valid_and_poly (ComputableInPolyTime.bool_and' (bothSides_poly withinAt_poly)
     (bothSides_poly naturalAt_poly))
+
+end Certificates
+
+/-! ## Round trips and the whole verifier -/
+
+private def secondGridCode (x : DecisionCode) : List FractionCode := aroundCode (gridCode x) x.1
+
+private def doubleCode (rc : FractionCode) : FractionCode := (rc.1, rc.2.1 + rc.2.1, rc.2.2)
+
+/-- Follow the source position `i` through both blocks on the cell `c` of the second grid and
+compare the result with `i` at twice the radius. -/
+private def returnOn (v : DirCode) (c : CellCode) (i : ℕ) : Bool :=
+  if activeAt v false (roundCellCode v.1.1.2.1 (secondGridCode v.1.1) zeroCode c) i then
+    decide (0 < (rowCode v
+        (roundCellCode (gridCode v.1.1) (secondGridCode v.1.1) zeroCode c) i).length) &&
+      selectedAt v false
+        (roundCellCode v.1.1.2.1 (secondGridCode v.1.1) (doubleCode v.1.1.1) c)
+        (rowCode (v.1, !v.2) (roundCellCode (gridCode v.1.1) (secondGridCode v.1.1) v.1.1.1 c)
+          ((rowCode v
+            (roundCellCode (gridCode v.1.1) (secondGridCode v.1.1) zeroCode c) i).getD 0 0)) [i]
+  else true
+
+private def returnsAt (v : DirCode) : Bool :=
+  (cellCodes (secondGridCode v.1.1)).all fun c =>
+    (List.range (countAt v false)).all fun i => returnOn v c i
+
+/-- Following both blocks in either order returns every active source to a token linked to it. It
+is `false` on an invalid code. -/
+private def compositeTest (p : DecisionCode × List Bool) : Bool :=
+  validReeb p.1 && (returnsAt (p, false) && returnsAt (p, true))
+
+/-- The verifier on a raw code and a raw witness: the witness has length `payload`, and its two
+blocks pass the row, linkage, naturality and round-trip checks. An invalid code is rejected with
+every witness. -/
+def verifyExact (p : DecisionCode × List Bool) : Bool :=
+  decide (p.2.length = payload p.1) && (rowTest p && (pairTest p && compositeTest p))
+
+section Agreement
+
+variable {n : ℕ} {v : DirCode} {g : Grid n} {A B : Layers n} {r : Radius}
+
+private theorem doubleCode_read {rc : FractionCode} (h : WireFraction.readRadius rc = some r) :
+    WireFraction.readRadius (doubleCode rc) = some (doubleRadius r) := by
+  have hvalue := readRadius_value h
+  unfold WireFraction.readRadius at h ⊢
+  split at h
+  next hc =>
+    rw [dite_eq_left (show (doubleCode rc).1 = false ∧ (doubleCode rc).2.2 ≠ 0 from hc)]
+    refine congrArg some (Subtype.ext ?_)
+    change fractionValue (doubleCode rc) = r.val + r.val
+    obtain ⟨s, a, b⟩ := rc
+    obtain rfl : s = false := hc.1
+    rw [← hvalue, doubleCode, fractionValue_positive, fractionValue_positive, Nat.cast_add, add_div]
+  · contradiction
+
+private theorem DirRead.flip (h : DirRead v g A B r) : DirRead (v.1, !v.2) g B A r := by
+  obtain ⟨p, side⟩ := v
+  cases side <;> exact h
+
+private theorem DirRead.secondGrid (h : DirRead v g A B r) :
+    GridRead (secondGridCode v.1.1) (around (around g r).2 r).2 :=
+  aroundCode_gridRead h.grid h.radius
+
+private theorem returnsAt_eq (h : DirRead v g A B r) :
+    returnsAt v = roundTripValid g (around g r).2 (around (around g r).2 r).2 r A B
+      (dirRows v g A B r) (dirRows (v.1, !v.2) g B A r) := by
+  rw [returnsAt, all_cellCodes h.secondGrid, h.count.1]
+  refine congrArg (List.all _) (funext fun c => ?_)
+  rw [all_positions]
+  refine congrArg (List.all _) (funext fun t => ?_)
+  rw [returnOn, roundCellCode_gridRead c h.heights h.secondGrid zeroCode_read,
+    roundCellCode_gridRead c h.grid h.secondGrid zeroCode_read,
+    roundCellCode_gridRead c h.grid h.secondGrid h.radius,
+    roundCellCode_gridRead c h.heights h.secondGrid (doubleCode_read h.radius),
+    activeAt_eq (h.seed _).1, h.row]
+  refine congrArg (fun b => if activeBit g A _ t then b else true) ?_
+  dsimp only
+  cases dirRows v g A B r
+    (roundCell (around g r).2 (around (around g r).2 r).2 ⟨0, le_rfl⟩ c) t with
+  | nil => rfl
+  | cons y l =>
+    have hy : ((y :: l).map (tokens B).idxOf).getD 0 0 = (tokens B).idxOf y := rfl
+    rw [hy, h.flip.row, show [(tokens A).idxOf t] = [t].map (tokens A).idxOf from rfl,
+      selectedAt_eq (h.seed _).1]
+    simp
+
+private theorem compositeTest_eq {x : DecisionCode} (z : List Bool) {L N : Layers n}
+    (h : readR x = some ⟨n, g, L, N, r⟩) :
+    compositeTest (x, z) =
+      (roundTripValid g (around g r).2 (around (around g r).2 r).2 r L N (readRows L N z 0)
+          (readRows N L z
+            ((cells (around g r).1).length * (tokens L).length * (tokens N).length)) &&
+        roundTripValid g (around g r).2 (around (around g r).2 r).2 r N L
+          (readRows N L z ((cells (around g r).1).length * (tokens L).length * (tokens N).length))
+          (readRows L N z 0)) := by
+  rw [compositeTest, validReeb_of_read h, returnsAt_eq (dirRead_forward h),
+    returnsAt_eq (dirRead_backward h)]
+  simp only [dirRows, Bool.not_false, Bool.not_true, blockStart_backward h]
+  rfl
+
+/-- On a decoded input the raw verifier is the table verifier `checkReeb`, and it rejects every
+witness for an invalid code. -/
+theorem verifyExact_eq (x : DecisionCode) (z : List Bool) :
+    verifyExact (x, z) =
+      match readR x with
+      | none => false
+      | some ⟨_, g, L, N, r⟩ => checkReeb g L N r z := by
+  cases h : readR x with
+  | none => simp [verifyExact, rowTest, validReeb_eq_readR_isSome, h]
+  | some s =>
+    obtain ⟨n, g, L, N, r⟩ := s
+    have hp : payload x = proofBits g L N r := by simp [payload, h]
+    simp only [verifyExact, hp, rowTest_eq z h, pairTest_eq z h, compositeTest_eq z h, checkReeb,
+      checkRows]
+    by_cases hz : z.length = proofBits g L N r <;> simp [hz, Bool.and_assoc]
+
+/-- An accepted witness has the expected length. -/
+theorem verifyExact_length (x : DecisionCode) (z : List Bool) :
+    verifyExact (x, z) = true → z.length = payload x := by
+  intro h
+  simp only [verifyExact, Bool.and_eq_true, decide_eq_true_eq] at h
+  exact h.1
+
+/-- A code has an accepted witness exactly when it is in the Reeb interleaving language. -/
+theorem verifyExact_iff (x : DecisionCode) :
+    (∃ z, verifyExact (x, z) = true) ↔ x ∈ reebProblem := by
+  rw [mem_reebProblem_iff]
+  simp only [verifyExact_eq]
+  cases readR x with
+  | none => simp
+  | some s =>
+    obtain ⟨n, g, L, N, r⟩ := s
+    exact checkReeb_iff g L N r
+
+end Agreement
+
+section Certificates
+
+variable {γ : Type} {enc : γ ↪ List Bool} {v : γ → DirCode} {c : γ → CellCode} {i : γ → ℕ}
+
+private theorem secondGridCode_poly :
+    ComputableInPolyTime secondGridCode encDecision (encList encFraction) :=
+  aroundCode_poly.comp (gridCode_poly.prod (ComputableInPolyTime.fst encFraction encIso))
+
+private theorem doubleCode_poly : ComputableInPolyTime doubleCode encFraction encFraction := by
+  have hrest := ComputableInPolyTime.snd encBool (encProd encNat encNat)
+  have hnum := (ComputableInPolyTime.fst encNat encNat).comp hrest
+  exact (ComputableInPolyTime.fst encBool (encProd encNat encNat)).prod
+    ((ComputableInPolyTime.binary_add' hnum hnum).prod
+      ((ComputableInPolyTime.snd encNat encNat).comp hrest))
+
+private theorem returnOn_poly (hv : ComputableInPolyTime v enc encDir)
+    (hc : ComputableInPolyTime c enc encCellCode) (hi : ComputableInPolyTime i enc encUnary) :
+    ComputableInPolyTime (fun x => returnOn (v x) (c x) (i x)) enc encBool := by
+  have hx := dirCode_poly hv
+  have hheights := heights_poly.comp hx
+  have hfirst := gridCode_poly.comp hx
+  have hsecond := secondGridCode_poly.comp hx
+  have hr := dirRadius_poly hv
+  have hzero : ComputableInPolyTime (fun _ : γ => zeroCode) enc encFraction :=
+    ComputableInPolyTime.const zeroCode
+  have hflip : ComputableInPolyTime (fun x => ((v x).1, !(v x).2)) enc encDir :=
+    ((ComputableInPolyTime.fst _ _).comp hv).prod
+      (ComputableInPolyTime.bool_not.comp ((ComputableInPolyTime.snd _ _).comp hv))
+  have hrow := rowCode_poly hv
+    (roundCellCode_poly.comp (hfirst.prod (hsecond.prod (hzero.prod hc)))) hi
+  exact ComputableInPolyTime.ite
+    (activeAt_poly false hv
+      (roundCellCode_poly.comp (hheights.prod (hsecond.prod (hzero.prod hc)))) hi)
+    (ComputableInPolyTime.bool_and'
+      (ComputableInPolyTime.unary_lt' (ComputableInPolyTime.const 0)
+        (ComputableInPolyTime.length_list' hrow))
+      (selectedAt_poly false hv
+        (roundCellCode_poly.comp
+          (hheights.prod (hsecond.prod ((doubleCode_poly.comp hr).prod hc))))
+        (rowCode_poly hflip (roundCellCode_poly.comp (hfirst.prod (hsecond.prod (hr.prod hc))))
+          (firstPosition_poly hrow))
+        (ComputableInPolyTime.cons' hi (ComputableInPolyTime.const []))))
+    (ComputableInPolyTime.const true)
+
+private theorem returnsAt_poly : ComputableInPolyTime returnsAt encDir encBool := by
+  refine ComputableInPolyTime.allWithInput (encA := encCellCode)
+    (test := fun v c => (List.range (countAt v false)).all fun i => returnOn v c i)
+    (cellCodes_poly.comp (secondGridCode_poly.comp (dirCode_poly ComputableInPolyTime.id'))) ?_
+  have hv := ComputableInPolyTime.fst encDir encCellCode
+  refine ComputableInPolyTime.allWithInput (encA := encUnary)
+    (test := fun (y : DirCode × CellCode) i => returnOn y.1 y.2 i)
+    (ComputableInPolyTime.range.comp (countAt_poly false hv)) ?_
+  have hy := ComputableInPolyTime.fst (encProd encDir encCellCode) encUnary
+  exact returnOn_poly (hv.comp hy) ((ComputableInPolyTime.snd encDir encCellCode).comp hy)
+    (ComputableInPolyTime.snd (encProd encDir encCellCode) encUnary)
+
+private theorem compositeTest_poly :
+    ComputableInPolyTime compositeTest (encProd encDecision encBits) encBool :=
+  valid_and_poly (bothSides_poly returnsAt_poly)
+
+/-- The raw verifier runs in polynomial time in the encoded input and witness. -/
+theorem verifyExact_poly :
+    ComputableInPolyTime verifyExact (encProd encDecision encBits) encBool :=
+  ComputableInPolyTime.bool_and'
+    ((ComputableInPolyTime.length_bits_comp
+        (ComputableInPolyTime.snd encDecision encBits)).decide_eq'
+      (payload_poly.comp (ComputableInPolyTime.fst encDecision encBits)))
+    (ComputableInPolyTime.bool_and' rowTest_poly
+      (ComputableInPolyTime.bool_and' pairTest_poly compositeTest_poly))
 
 end Certificates
 

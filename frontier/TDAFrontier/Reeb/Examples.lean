@@ -336,4 +336,49 @@ example : tokenCodes twoArcs =
 example : (tokenCodes twoArcs).map (incidentCode (true, 0, 0, 0, 0)) =
     [true, true, false, false] := by decide
 
+/-! ## The verifier on raw codes -/
+
+private def bitsAt (length : ℕ) (positions : List ℕ) : List Bool :=
+  (List.range length).map fun i => decide (i ∈ positions)
+
+/-- In the grid `[-1/2, 3/2]` at radius 1, exactly these cells round to a window of the lower
+vertex, in both blocks. -/
+private def shiftedPositions : List ℕ :=
+  [3, 4, 5, 6, 8, 9, 10, 11, 25, 26, 27, 28, 30, 31, 32, 33]
+
+private theorem shifted_accepted : verifyExact (shifted, bitsAt 44 shiftedPositions) = true := by
+  decide +kernel
+
+example : shifted ∈ reebProblem := (verifyExact_iff shifted).1 ⟨_, shifted_accepted⟩
+
+/-- The same bits are rejected at the lengths 43 and 45. -/
+example : (verifyExact (shifted, bitsAt 43 shiftedPositions),
+    verifyExact (shifted, bitsAt 45 shiftedPositions)) = (false, false) := by decide +kernel
+
+/-- A missing bit of an active source and an extra bit of an inactive source are rejected. -/
+example : (verifyExact (shifted, bitsAt 44 (shiftedPositions.erase 3)),
+    verifyExact (shifted, bitsAt 44 (0 :: shiftedPositions))) = (false, false) := by
+  decide +kernel
+
+private def parallelPositions : List ℕ := [32, 42, 47, 48, 53, 58, 63, 74, 79, 85, 90, 95]
+
+/-- The identity witness on two parallel arcs: a row is zero when its source token is inactive. -/
+example : verifyExact (parallel,
+    bitsAt 224 (parallelPositions ++ parallelPositions.map (112 + ·))) = true := by decide +kernel
+
+/-- On the cell `(0, 2)` the parallel arcs 2 and 3 have no direct entry. The pivot 0, their common
+lower vertex, links them. -/
+example : (match readPair parallel.2 with
+    | some ⟨1, g, L, _⟩ => [0, 1].map fun k =>
+        reachEntry (warshallPrefix (reachSeed g L (some ⟨(0, 2), by decide⟩)) k) 2 3
+    | _ => []) = [false, true] := by decide +kernel
+
+/-- Two diagrams without tokens are accepted with the empty witness. A token on one side only gives
+the expected length zero as well, but the empty witness is rejected. So is a code without
+heights. -/
+example : (verifyExact ((zeroRadius, noTokens), []),
+    verifyExact ((unitRadius, twoHeights, lowerVertex, ([[], []], [[]])), []),
+    verifyExact ((zeroRadius, [], ([[]], []), ([[]], [])), [])) = (true, false, false) := by
+  decide +kernel
+
 end TDAFrontier.Reeb.Examples

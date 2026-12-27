@@ -8,8 +8,11 @@ cross-version compatibility promise.
 
 ## Unreleased
 
-- `TDAFrontier.Reeb.Complexity.CheckCost` certifies the reachability iteration of the Reeb
-  verifier on encoded Boolean matrices. `warshallPivot_poly`, `warshallPrefix_poly` and
+- `TDAFrontier.Reeb.Complexity.CheckCost` runs the Reeb verifier on raw codes and bit strings in
+  polynomial time. `verifyExact_eq` identifies `verifyExact` with the core `checkReeb`,
+  `verifyExact_poly` is its machine certificate, and `verifyExact_iff` characterizes `reebProblem`
+  by an accepted witness of length `payload`. The reachability iteration is certified on encoded
+  Boolean matrices: `warshallPivot_poly`, `warshallPrefix_poly` and
   `warshall_poly` are the machine certificates, `warshallPrefix_size` bounds every intermediate
   matrix of a square input, and `warshallPrefix_eq_reachTable` and `warshall_reachTable` identify
   the iteration with the core `reachTable`. `payload` is the witness length of an encoded input,
