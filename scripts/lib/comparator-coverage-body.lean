@@ -20,30 +20,33 @@ Failure lines:
   `private-closure` or `auto-universe` does not hold.
 * `NOT A THEOREM: <name>`: a contract target is not a theorem.
 * `UNLISTED CONTRACT TARGET: <name>`: a contract target is not listed.
-Success prints `COMPARATOR COVERAGE OK — n headline: c covered, e exempt`.
+An empty headline list is an input error. Success prints
+`COMPARATOR COVERAGE BACKLOG — k not-yet-authored` and then, as the last line,
+`COMPARATOR COVERAGE OK — n headline: c covered, e exempt`; the callers require both lines
+(`scripts/lib/comparator-coverage.py verify-ok`).
 
-The checked reasons follow the constants Comparator compares for a theorem target, as
-`Lake.Check.compareAt` and `Lake.Check.Compare.loop` (`Lake/Check/Compare.lean` of the pinned
-toolchain) collect them: the constants of the target's type, then, for every constant reached,
-all constants that `Lake.Check.runForUsedConsts` (`Lake/Check/Util.lean`) lists — those of its
-type, its value (theorem proofs and opaque values included), and for an inductive type its
-constructors and the other types of its mutual block, for a constructor its inductive type, for
-a recursor the constructors and right-hand sides of its rules. The walk expands only constants
-declared in a project module (`TDA…` or the package): a constant of a dependency cannot mention
-a project constant, so no project constant is missed.
+The closure walk of the checked reasons starts from the constants of the exempted theorem's type,
+as `Lake.Check.compareAt` (`Lake/Check/Compare.lean` of the pinned toolchain) does for a theorem
+target, and expands every constant it reaches by the constants `Lake.Check.runForUsedConsts`
+(`Lake/Check/Util.lean`) lists: those of its type, its value (theorem proofs and opaque values
+included), and for an inductive type its constructors and the other types of its mutual block,
+for a constructor its inductive type, for a recursor the constructors and right-hand sides of its
+rules. It expands only constants declared in a module of `TDA…` or of the package.
 
+* `definition-not-theorem` holds when the name is not a theorem; every other reason requires a
+  theorem.
 * `private-closure` holds when a project constant reached is private. (A private constant of a
   dependency is present in the reference's environment as well, so it does not count.)
 * `auto-universe` holds when a project constant reached has a universe parameter named
   `u_<digits>`. Lean gives these names to the universes of `Type*` and `Sort*`, but an explicit
   `universe u_1` has the same name; the check sees the name, not where it came from.
-The other reasons cannot be checked mechanically and name the Issue that tracks them.
+`no-runner` (allowed only in a package without a Comparator run) and `not-yet-authored` (the
+backlog) have no further check.
 
 With `Snapshot.partialScope` (set by `scripts/check-incremental.sh`, whose environment loads
 only some modules) a name absent from the environment is not a failure: it is printed as
-`COMPARATOR COVERAGE UNRESOLVED: <name>` and written to
-`.agents/scratch/comparator-coverage-unresolved.txt`, and the caller falls back to the full
-gate.
+`COMPARATOR COVERAGE UNRESOLVED: <name>`, no OK line follows, and the caller falls back to the
+full gate.
 -/
 
 open Lean
@@ -154,6 +157,10 @@ open ComparatorCoverage ComparatorCoverage.Snapshot in
     if (env.find? name.toName).isSome && !isTheorem name.toName then
       lines := lines.push s!"NOT A THEOREM: {name}"
     unless headlines.contains name do lines := lines.push s!"UNLISTED CONTRACT TARGET: {name}"
+  let inputErrors :=
+    if headlines.isEmpty && inputErrors.isEmpty then
+      inputErrors.push s!"{listDoc}: the headline list is empty"
+    else inputErrors
   -- Without complete inputs the comparison lines would only repeat the input error.
   let shown := if inputErrors.isEmpty then lines else #[]
   for e in inputErrors do
@@ -164,12 +171,11 @@ open ComparatorCoverage ComparatorCoverage.Snapshot in
     let names := unresolved.toList.eraseDups
     for name in names do
       IO.println s!"COMPARATOR COVERAGE UNRESOLVED: {name}"
-    IO.FS.createDirAll ".agents/scratch"
-    IO.FS.writeFile ".agents/scratch/comparator-coverage-unresolved.txt"
-      (String.join (names.map (· ++ "\n")))
   let failures := inputErrors.size + (shown.filter (!·.startsWith " ")).size
   if failures == 0 then
     if unresolved.isEmpty then
+      let backlog := (exemptions.filter (·.2 == "not-yet-authored")).size
+      IO.println s!"COMPARATOR COVERAGE BACKLOG — {backlog} not-yet-authored"
       IO.println
         s!"COMPARATOR COVERAGE OK — {headlines.size} headline: {covered} covered, {exempt} exempt"
   else

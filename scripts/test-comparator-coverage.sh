@@ -60,9 +60,9 @@ if ! fixture_lean -o TDA/CoverageFixture.olean TDA/CoverageFixture.lean \
 fi
 
 list() {  # list <name>...: docs/api.md with a headline section naming the arguments
-  { printf '%s\n' '# Fixture' '' '## Headline results' ''
+  { printf '%s\n' '# Fixture' '' '## Headline results' '' '<!-- headline-results:begin -->'
     for n in "$@"; do printf -- '- `TDA.CoverageFixture.%s`\n' "$n"; done
-    printf '%s\n' '' '## Elsewhere' '' '- `TDA.CoverageFixture.plain` is outside the section.'
+    printf '%s\n' '<!-- headline-results:end -->' '' '- `TDA.CoverageFixture.plain` is outside.'
   } > "$tmp/docs/api.md"
 }
 exemptions() {  # exemptions <name:reason>...
@@ -96,14 +96,17 @@ reset() {
 coverage_lines='UNCOVERED|STALE EXEMPTION|UNLISTED CONTRACT TARGET|UNKNOWN HEADLINE'
 coverage_lines+='|NOT A THEOREM|COMPARATOR COVERAGE'
 fail=0
-# run_case <name> <pass|fail> [--partial] <line>...: the run must pass or fail, and its coverage
-# lines must be exactly the given lines, in order.
+# run_case <name> <pass|fail> [--partial] [--edit <sed script>] <line>...: the run must pass or
+# fail, and its coverage lines must be exactly the given lines, in order. `--edit` changes the
+# rendered step before Lean runs it.
 run_case() {
-  local name="$1" expected="$2" status=0 partial=()
+  local name="$1" expected="$2" status=0 partial=() edit=""
   shift 2
   if [ "${1:-}" = --partial ]; then partial=(--partial); shift; fi
+  if [ "${1:-}" = --edit ]; then edit="$2"; shift 2; fi
   python3 -I "$ROOT/scripts/lib/comparator-coverage.py" step --package root --repo "$tmp" \
     "${partial[@]}" --out-lean "$tmp/step.lean"
+  if [ -n "$edit" ]; then sed -i "$edit" "$tmp/step.lean"; fi
   cat "$ROOT/scripts/check_axiom_coverage.lean" "$tmp/step.lean" > "$tmp/scripts/check.lean"
   fixture_lean -DwarningAsError=true scripts/check.lean > "$tmp/check.log" 2>&1 || status=$?
   grep -E "^($coverage_lines)|^  [a-z]" "$tmp/check.log" > "$tmp/got" || true
@@ -121,7 +124,8 @@ run_case() {
 F=TDA.CoverageFixture
 
 reset
-run_case accepted pass 'COMPARATOR COVERAGE OK — 7 headline: 1 covered, 6 exempt'
+run_case accepted pass 'COMPARATOR COVERAGE BACKLOG — 1 not-yet-authored' \
+  'COMPARATOR COVERAGE OK — 7 headline: 1 covered, 6 exempt'
 
 list "${headlines[@]}" plain
 run_case uncovered fail "UNCOVERED: $F.plain"
@@ -155,10 +159,6 @@ run_case stale_absent fail "UNKNOWN HEADLINE: $F.absent" "STALE EXEMPTION: $F.ab
   '  not in the environment'
 # With a partial environment an absent name is left to the full gate.
 run_case partial_unresolved pass --partial "COMPARATOR COVERAGE UNRESOLVED: $F.absent"
-if [ "$(cat "$tmp/.agents/scratch/comparator-coverage-unresolved.txt")" != "$F.absent" ]; then
-  echo 'FAIL [partial_unresolved]: the unresolved name is not recorded'
-  fail=1
-fi
 reset
 
 exemptions "${exempt[@]}" covered:not-yet-authored
@@ -184,6 +184,11 @@ rm "$tmp/comparator.json"
 run_case input_error fail \
   "COMPARATOR COVERAGE INPUT ERROR: comparator.json: cannot read: No such file or directory"
 reset
+
+# A snapshot without names, as only a damaged step could hand over, fails in Lean as well.
+no_names='s/^def headlines : Array String := .*/def headlines : Array String := #[]/'
+run_case empty_snapshot fail --edit "$no_names" \
+  'COMPARATOR COVERAGE INPUT ERROR: docs/api.md: the headline list is empty'
 
 if [ "$fail" -ne 0 ]; then exit 1; fi
 echo 'Comparator coverage self-test OK'

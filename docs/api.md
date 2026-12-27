@@ -42,6 +42,7 @@ Mapper's `coverResolution` and Persistence's `finiteUpsetPairCost` use this maxi
 
 ## Headline results
 
+<!-- headline-results:begin -->
 - `TDA.Filtration.exists_compatibleOrder`
 - `TDA.Simplicial.finrank_simplicialHomologyOrderFree_eq`
 - `TDA.Simplicial.barycentricHomologyIso_naturality`
@@ -81,6 +82,7 @@ Mapper's `coverResolution` and Persistence's `finiteUpsetPairCost` use this maxi
 - `TDA.Sheaf.BandConvolution.distance_directImage_le`
 - `TDA.Sheaf.BandConvolution.distance_eq_bandOpFlow`
 - `TDA.Stability.Flow.interleavingDist_triangle`
+<!-- headline-results:end -->
 
 ## Areas and intended use
 

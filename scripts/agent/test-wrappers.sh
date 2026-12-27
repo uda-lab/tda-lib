@@ -54,13 +54,13 @@ export PATH="$test_dir/bin:$PATH" ARGV_OUT="$test_dir/args" LEAN_GUARD_MIN_AVAIL
   LEAN_CGROUP_SELF_PATH='' STUB_NPROC=6
 unset LAKE_ARTIFACT_CACHE LAKE_RESTORE_ARTIFACTS LAKE_CACHE_DIR
 "$ROOT/scripts/lean.sh" lake env lean 'space name.lean' '' '*'
-python3 - "$ARGV_OUT" <<'PY'
+python3 -I - "$ARGV_OUT" <<'PY'
 import sys
 assert open(sys.argv[1], 'rb').read().split(b'\0')[:-1] == [b'env', b'lean', b'space name.lean', b'', b'*']
 PY
 [ "$(cat "$ARGV_OUT.artifact-cache")" = true ]
 [ "$(cat "$ARGV_OUT.restore-artifacts")" = true ]
-python3 - "$ROOT" "$(cat "$ARGV_OUT.cache-dir")" <<'PY'
+python3 -I - "$ROOT" "$(cat "$ARGV_OUT.cache-dir")" <<'PY'
 from pathlib import Path
 import sys
 root, cache = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve()
@@ -85,7 +85,7 @@ LAKE_ARTIFACT_CACHE=true LAKE_RESTORE_ARTIFACTS=false "$ROOT/scripts/lean.sh" la
 [ "$(cat "$ARGV_OUT.artifact-cache")" = true ]
 [ "$(cat "$ARGV_OUT.restore-artifacts")" = false ]
 env -u LAKE_ARTIFACT_CACHE -u LAKE_RESTORE_ARTIFACTS -u LAKE_CACHE_DIR "$ROOT/scripts/bootstrap.sh"
-python3 - "$ARGV_OUT" <<'PY'
+python3 -I - "$ARGV_OUT" <<'PY'
 import sys
 args = open(sys.argv[1], 'rb').read().split(b'\0')[:-1]
 assert args == [b'exe', b'cache', b'get']
@@ -171,7 +171,7 @@ rejected 'foreign project alias' 'run the Lake wrapper from its own checkout' in
 rm "$ROOT/frontier" "$ROOT/foreign-alias"
 # A parent guard starts at the repository root, then its nested Lake wrapper runs in docbuild.
 # An explicit relative cache path must be normalized once so the nested lock set matches.
-python3 - "$ROOT" "$ARGV_OUT" <<'PY'
+python3 -I - "$ROOT" "$ARGV_OUT" <<'PY'
 import os, subprocess, sys
 from pathlib import Path
 root, argv_out = Path(sys.argv[1]), sys.argv[2]
@@ -205,7 +205,7 @@ if "$ROOT/scripts/lean.sh" lean --run -o "$test_dir/shared.olean" fixture.lean >
 fi
 # A parent gate and its nested wrapper share the inherited descriptor.
 # Watchdog makes a regression fail instead of hanging CI forever.
-python3 - "$ROOT" <<'PY_NESTED'
+python3 -I - "$ROOT" <<'PY_NESTED'
 import os, signal, subprocess, sys
 process = subprocess.Popen(['bash', '-c',
     'ROOT="$1"; . "$1/scripts/lib/build-lock.sh"; "$1/scripts/lean.sh" lake build',
@@ -225,7 +225,7 @@ wait "$first"; wait "$second"
 unset SERIAL_OUT
 export CODEX_STOP_FILE="$test_dir/stop" LOOP_JOB_ID=TDA/issue-3/worker
 "$ROOT/scripts/codex.sh" exec 'space prompt' ''
-python3 - "$ARGV_OUT" <<'PY'
+python3 -I - "$ARGV_OUT" <<'PY'
 import sys
 assert open(sys.argv[1], 'rb').read().split(b'\0')[:-1] == [b'exec', b'space prompt', b'']
 PY

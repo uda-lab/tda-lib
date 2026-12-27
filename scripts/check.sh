@@ -102,6 +102,15 @@ if [ -z "${TDA_PIN_ADVISORY_BASE+x}" ]; then
   TDA_PIN_ADVISORY_BASE="$(git merge-base HEAD "$integration" 2>/dev/null || true)"
   export TDA_PIN_ADVISORY_BASE
 fi
-step "axiom coverage";                 bash scripts/check-axiom-coverage.sh
+# The coverage step's inputs go to a private file and are read again after the Comparator run,
+# so the contract Comparator ran is the one coverage read.
+mkdir -p "$ROOT/.agents/scratch"
+coverage_dir="$(mktemp -d "$ROOT/.agents/scratch/check-coverage.XXXXXX")"
+trap 'rm -rf "$coverage_dir"' EXIT
+step "axiom coverage"
+bash scripts/check-axiom-coverage.sh --snapshot-out "$coverage_dir/snapshot.json"
 step "Comparator agreement";          bash scripts/check-comparator.sh
+step "Comparator coverage inputs unchanged"
+python3 -I scripts/lib/comparator-coverage.py same --package root --repo "$ROOT" \
+  --snapshot "$coverage_dir/snapshot.json"
 echo "CHECK OK"

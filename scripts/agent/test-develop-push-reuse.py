@@ -599,7 +599,7 @@ class WorkflowWiringTests(unittest.TestCase):
 
     def test_guard_suite_runs_these_tests(self):
         guards = (SOURCE / "scripts/test-guards.sh").read_text(encoding="utf-8")
-        self.assertIn("fenv python3 scripts/agent/test-develop-push-reuse.py", guards)
+        self.assertIn("fenv python3 -I scripts/agent/test-develop-push-reuse.py", guards)
 
 
 if __name__ == "__main__":

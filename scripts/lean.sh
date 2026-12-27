@@ -13,7 +13,7 @@ if [ "$tool" = lake ]; then
     [ "$project" != / ] || { echo 'ERROR: no Lake project in cwd ancestry' >&2; exit 64; }
     project=${project%/*}; project=${project:-/}
   done
-  python3 "$ROOT/scripts/lib/build-resources.py" --check-project "$ROOT" "$project"
+  python3 -I "$ROOT/scripts/lib/build-resources.py" --check-project "$ROOT" "$project"
 fi
 for arg in "$@"; do
   if [ "$tool" = lake ]; then
@@ -30,7 +30,7 @@ done
 lean_resolve_num_threads
 printf 'Lean threads: %s\n' "$(lean_num_threads_summary)" >&2
 if [ -e "${CODEX_STOP_FILE:-/tmp/codex-stop}" ]; then echo "ERROR: stopped by ${CODEX_STOP_FILE:-/tmp/codex-stop}" >&2; exit 2; fi
-python3 "$ROOT/scripts/lib/build-resources.py" --check-outputs "$ROOT" "$tool" "$@"
+python3 -I "$ROOT/scripts/lib/build-resources.py" --check-outputs "$ROOT" "$tool" "$@"
 . "$ROOT/scripts/lib/build-lock.sh"
 if [ -e "${CODEX_STOP_FILE:-/tmp/codex-stop}" ]; then echo "ERROR: stopped by ${CODEX_STOP_FILE:-/tmp/codex-stop}" >&2; exit 2; fi
 lean_check_headroom

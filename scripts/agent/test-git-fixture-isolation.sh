@@ -52,7 +52,7 @@ hostile_git() {
 [[ "$(hostile_git config --get init.defaultBranch)" == system-poisoned ]]
 
 snapshot() {
-  python3 - "$1" "$2" <<'PY'
+  python3 -I - "$1" "$2" <<'PY'
 import hashlib, json, os, pathlib, stat, subprocess, sys
 
 root = pathlib.Path(sys.argv[1]).resolve()
@@ -139,8 +139,8 @@ stale_index="$stale_probe/.git/index"
 stale_index_before="$(sha256sum "$stale_index" | cut -d' ' -f1)"
 snapshot "$stale_probe" "$tmp/stale-index.snapshot.json"
 stale_index_after="$(sha256sum "$stale_index" | cut -d' ' -f1)"
-stale_snapshot_index="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["index_sha256"])' "$tmp/stale-index.snapshot.json")"
-stale_status="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["tracked_status_hex"])' "$tmp/stale-index.snapshot.json")"
+stale_snapshot_index="$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["index_sha256"])' "$tmp/stale-index.snapshot.json")"
+stale_status="$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["tracked_status_hex"])' "$tmp/stale-index.snapshot.json")"
 if [ "$stale_index_before" != "$stale_index_after" ] || [ "$stale_index_before" != "$stale_snapshot_index" ] || [ -n "$stale_status" ]; then
   echo 'FAIL snapshot changed a stale index or marked clean content as modified' >&2
   exit 1

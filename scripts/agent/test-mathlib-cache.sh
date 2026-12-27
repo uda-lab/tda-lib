@@ -16,6 +16,7 @@ for stub in check-no-sorry check-no-custom-axiom check-transient-artifacts check
     check-no-bare-mathlib-import check-root-aggregator check-axioms check-axiom-coverage check-comparator; do
   printf '#!/usr/bin/env bash\n' > "$root/scripts/$stub.sh"
 done
+printf 'raise SystemExit(0)\n' > "$root/scripts/lib/comparator-coverage.py"
 printf '#!/usr/bin/env bash\n"$(dirname "$0")/lean.sh" lake build\n' > "$root/scripts/check-incremental.sh"
 git init -q "$root"
 git -C "$root" symbolic-ref HEAD refs/heads/topic

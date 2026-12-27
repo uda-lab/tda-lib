@@ -2,12 +2,11 @@
 """Self-test of the Comparator coverage inputs, without a toolchain (run by scripts/test-guards.sh):
 the reader scripts/lib/comparator-coverage.py, the record key of scripts/lib/incremental-cache.py
 and the routing of the inputs in scripts/lib/build-change-classifier.py. Each case runs the
-scripts as the gate does, on a copy of this checkout's inputs with one seeded change, and
-compares the whole result. scripts/test-comparator-coverage.sh tests the Lean step."""
+scripts as the gate does, on a fixture checkout with one seeded change, and compares the whole
+result. scripts/test-comparator-coverage.sh tests the Lean step."""
 
 import json
 import os
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -17,10 +16,27 @@ ROOT = Path(__file__).resolve().parents[1]
 EXTRACT = ROOT / "scripts/lib/comparator-coverage.py"
 CACHE = ROOT / "scripts/lib/incremental-cache.py"
 CLASSIFIER = ROOT / "scripts/lib/build-change-classifier.py"
-INPUTS = ("docs/api.md", "scripts/comparator/exemptions.json", "comparator.json",
-          "frontier/README.md", "frontier/scripts/comparator/exemptions.json")
-TARGET = "TDA.Probability.measure_missedCover_le_card_mul"
-HEADING = "## Headline results"
+BEGIN = "<!-- headline-results:begin -->"
+END = "<!-- headline-results:end -->"
+DOC = "docs/api.md"
+EX = "scripts/comparator/exemptions.json"
+NAMES = ["TDA.Fixture.covered", "TDA.Fixture.pending", "TDA.Fixture.hidden"]
+EXEMPTIONS = [
+    {"name": "TDA.Fixture.pending", "reason": "not-yet-authored", "detail": "d", "issue": 1},
+    {"name": "TDA.Fixture.hidden", "reason": "private-closure", "detail": "d", "issue": 1},
+]
+CONTRACT = {
+    "challenge_module": "ComparatorChallenge.Reference",
+    "solution_module": "TDA.Probability.SamplingCoverage",
+    "definition_names": [],
+    "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"],
+    "theorem_names": ["TDA.Fixture.covered"],
+}
+FRONTIER_NAMES = ["TDA.Frontier.hard"]
+FRONTIER_EXEMPTIONS = [
+    {"name": "TDA.Frontier.hard", "reason": "no-runner", "detail": "d", "issue": 1}]
+REASONS = ("private-closure, auto-universe, definition-not-theorem, no-runner, "
+           "not-yet-authored")
 
 failures = 0
 cases = 0
@@ -34,45 +50,57 @@ def check(name: str, got, want) -> None:
         print(f"FAIL [{name}]:\n  want {want!r}\n  got  {got!r}")
 
 
-def copy_repo(dest: Path) -> None:
-    for rel in INPUTS:
-        (dest / rel).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(ROOT / rel, dest / rel)
-    shutil.copytree(ROOT / "scripts/print_axioms", dest / "scripts/print_axioms")
+def listing(names, before="# Fixture\n\n## Headline results\n\n", after="\n## Next\n") -> str:
+    return before + BEGIN + "\n" + "".join(f"- `{n}`\n" for n in names) + END + "\n" + after
 
 
-def env_without_inputs() -> dict:
+def make_repo(repo: Path) -> None:
+    files = {
+        DOC: listing(NAMES),
+        EX: json.dumps(EXEMPTIONS),
+        "comparator.json": json.dumps(CONTRACT),
+        "scripts/print_axioms/Fixture.lean":
+            "import TDA\n" + "".join(f"#print axioms {n}\n" for n in NAMES),
+        "frontier/README.md": listing(FRONTIER_NAMES),
+        "frontier/scripts/comparator/exemptions.json": json.dumps(FRONTIER_EXEMPTIONS),
+    }
+    for rel, text in files.items():
+        (repo / rel).parent.mkdir(parents=True, exist_ok=True)
+        (repo / rel).write_text(text, encoding="utf-8")
+
+
+def clean_env() -> dict:
     env = dict(os.environ)
     env.pop("TDA_COVERAGE_LIBRARY", None)
     env.pop("TDA_COMPARATOR_COVERAGE_SCOPE", None)
     return env
 
 
+def run(*args, env=None):
+    return subprocess.run([sys.executable, "-I", str(EXTRACT), *map(str, args)],
+                          capture_output=True, text=True, env=env or clean_env())
+
+
 def step(repo: Path, package: str, out: Path, extra=(), env=None) -> dict:
-    subprocess.run(
-        [sys.executable, "-I", str(EXTRACT), "step", "--package", package, "--repo", str(repo),
-         "--out-lean", str(out / f"{package}.lean"), "--out-json", str(out / f"{package}.json"),
-         *extra],
-        check=True, env=env or env_without_inputs())
+    res = run("step", "--package", package, "--repo", repo, "--out-lean",
+              out / f"{package}.lean", "--out-json", out / f"{package}.json", *extra, env=env)
+    if res.returncode != 0:
+        raise SystemExit(f"extractor failed: {res.stderr}")
     return json.loads((out / f"{package}.json").read_text(encoding="utf-8"))
 
 
-def errors_after(repo: Path, out: Path, rel: str, text: str, package: str = "root") -> list:
-    """The input errors once `rel` holds `text`; the file is restored afterwards."""
+def errors_after(repo: Path, out: Path, rel: str, data, package: str = "root") -> list:
+    """The input errors once `rel` holds `data` (text or bytes); the file is restored after."""
     path = repo / rel
-    saved = path.read_bytes()
-    path.write_text(text, encoding="utf-8")
+    saved = path.read_bytes() if path.exists() else None
+    path.write_bytes(data if isinstance(data, bytes) else data.encode("utf-8"))
     try:
         return step(repo, package, out)["input_errors"]
     finally:
-        path.write_bytes(saved)
-
-
-def with_section(doc: str, lines: list[str]) -> str:
-    """`doc` with the body of its headline section replaced by `lines`."""
-    head, rest = doc.split(HEADING + "\n", 1)
-    tail = rest[rest.index("\n#") + 1:] if "\n#" in rest else ""
-    return head + HEADING + "\n\n" + "".join(line + "\n" for line in lines) + "\n" + tail
+        if saved is None:
+            path.unlink()
+        else:
+            path.write_bytes(saved)
 
 
 def main() -> int:
@@ -80,113 +108,118 @@ def main() -> int:
         tmp = Path(tmp_name)
         repo, out = tmp / "repo", tmp / "out"
         out.mkdir()
-        copy_repo(repo)
+        make_repo(repo)
         root = step(repo, "root", out)
         frontier = step(repo, "frontier", out)
-
-        # The checked-in inputs.
-        check("root_inputs", (root["input_errors"], len(root["headlines"]),
-                              len(root["exemptions"]), root["targets"]),
-              ([], 39, 38, [TARGET]))
-        check("frontier_no_runner", (frontier["input_errors"], len(frontier["headlines"]),
-                                     len(frontier["exemptions"]), frontier["targets"],
-                                     sorted({r for _, r in frontier["exemptions"]})),
-              ([], 5, 5, [], ["no-runner"]))
+        check("root_fixture", (root["input_errors"], root["headlines"], root["exemptions"],
+                               root["targets"]),
+              ([], NAMES, [["TDA.Fixture.pending", "not-yet-authored"],
+                           ["TDA.Fixture.hidden", "private-closure"]], ["TDA.Fixture.covered"]))
+        check("frontier_no_runner", (frontier["input_errors"], frontier["headlines"],
+                                     frontier["targets"]),
+              ([], FRONTIER_NAMES, []))
 
         # The files read are chosen by --package alone.
-        hostile = env_without_inputs() | {"TDA_COVERAGE_LIBRARY": "TDA",
-                                          "TDA_COMPARATOR_COVERAGE_SCOPE": "partial"}
+        hostile = clean_env() | {"TDA_COVERAGE_LIBRARY": "TDA",
+                                 "TDA_COMPARATOR_COVERAGE_SCOPE": "partial"}
         step(repo, "root", tmp, env=hostile)
         check("environment_ignored", (tmp / "root.lean").read_bytes(),
               (out / "root.lean").read_bytes())
 
-        api = (repo / "docs/api.md").read_text(encoding="utf-8")
-        names = root["headlines"]
-        first = f"- `{names[0]}`"
-        doc = "docs/api.md"
+        # The headline block.
+        def doc_errors(text):
+            return errors_after(repo, out, DOC, text)
 
-        def section(lines, text=None):
-            return errors_after(repo, out, doc, with_section(text or api, lines))
-
-        def entry_error(line):
-            return [f"{doc}: malformed headline entry: {line!r}"]
-
+        rows = [f"- `{n}`" for n in NAMES]
+        body = "\n".join(rows)
         for label, line in [
-            ("tab_after_dash", f"-\t`{names[0]}`"),
-            ("nbsp_after_dash", f"-\u00a0`{names[0]}`"),
-            ("star_bullet", f"* `{names[0]}`"),
-            ("indented_bullet", f"  - `{names[0]}`"),
-            ("trailing_text", f"- `{names[0]}` — headline"),
-            ("trailing_space", f"- `{names[0]}` "),
+            ("tab_after_dash", f"-\t`{NAMES[0]}`"),
+            ("nbsp_after_dash", f"-\u00a0`{NAMES[0]}`"),
+            ("star_bullet", f"* `{NAMES[0]}`"),
+            ("indented_bullet", f"  - `{NAMES[0]}`"),
+            ("trailing_text", f"- `{NAMES[0]}` — headline"),
+            ("heading_line", "## Headline results"),
             ("prose_line", "The gate reads this list."),
             ("guillemet_component", "- `TDA.«a.b»`"),
             ("package_only", "- `TDA`"),
             ("foreign_prefix", "- `Mathlib.foo`"),
             ("empty_component", "- `TDA..foo`"),
-            ("unqualified", "- `foo`"),
         ]:
-            check(label, section([line] + [f"- `{n}`" for n in names[1:]]), entry_error(line))
-        check("valid_section", section([first] + [f"- `{n}`" for n in names[1:]]), [])
-        check("duplicate_entry", section([first, first]),
-              [f"{doc}: headline {names[0]} is listed twice"])
-        check("empty_list", section([]), [f"{doc}: the headline list is empty"])
-        nbsp_heading = api.replace(HEADING, "##\u00a0Headline results")
-        check("nbsp_heading", errors_after(repo, out, doc, nbsp_heading),
-              [f"{doc}: the heading must read exactly '{HEADING}': "
-               f"{'##' + chr(0xa0) + 'Headline results'!r}"])
-        for label, shadow in [("second_heading", HEADING),
-                              ("shadow_heading", "### Headline Results"),
-                              ("spaced_heading", "##  Headline  results")]:
-            check(label, errors_after(repo, out, doc, f"{shadow}\n\n{first}\n\n{api}"),
-                  [f"{doc}: more than one heading '{HEADING}'"])
-        check("no_heading", errors_after(repo, out, doc, api.replace(HEADING, "## Results")),
-              [f"{doc}: no line '{HEADING}'"])
+            check(label, doc_errors(f"{BEGIN}\n{line}\n{body}\n{END}\n"),
+                  [f"{DOC}: malformed headline entry: {line!r}"])
+        check("duplicate_entry", doc_errors(f"{BEGIN}\n{rows[0]}\n{rows[0]}\n{END}\n"),
+              [f"{DOC}: headline {NAMES[0]} is listed twice"])
+        check("zero_rows", doc_errors(f"# F\n{BEGIN}\n\n{END}\n"),
+              [f"{DOC}: the headline list is empty"])
+        check("missing_begin", doc_errors(f"{body}\n{END}\n"),
+              [f"{DOC}: the marker {BEGIN} occurs 0 times, not once"])
+        check("missing_end", doc_errors(f"{BEGIN}\n{body}\n"),
+              [f"{DOC}: the marker {END} occurs 0 times, not once"])
+        check("repeated_begin", doc_errors(f"{BEGIN}\n{body}\n{END}\n{BEGIN}\n"),
+              [f"{DOC}: the marker {BEGIN} occurs 2 times, not once"])
+        check("marker_inside_line", doc_errors(f"{BEGIN}\n{body}\n{END}\nsee {BEGIN}\n"),
+              [f"{DOC}: the marker {BEGIN} occurs 2 times, not once"])
+        check("marker_not_own_line", doc_errors(f"x {BEGIN}\n{body}\n{END}\n"),
+              [f"{DOC}: the marker {BEGIN} is not a line of its own"])
+        check("reversed_markers", doc_errors(f"{END}\n{body}\n{BEGIN}\n"),
+              [f"{DOC}: the marker {END} comes before {BEGIN}"])
+        check("byte_order_mark", doc_errors("\ufeff" + listing(NAMES)),
+              [f"{DOC}: contains a byte order mark"])
+        check("crlf", doc_errors(listing(NAMES).replace("\n", "\r\n")),
+              [f"{DOC}: contains a carriage return"])
+        check("not_utf8", doc_errors(b"\xff" + listing(NAMES).encode()),
+              [f"{DOC}: not UTF-8"])
+        fenced = "```\n" + listing(NAMES) + "```\n"
+        check("block_inside_fence", step_names(repo, out, DOC, fenced), NAMES)
 
         # Exemptions.
-        ex_rel = "scripts/comparator/exemptions.json"
-        exemptions = json.loads((repo / ex_rel).read_text(encoding="utf-8"))
-        e0 = exemptions[0]
+        def ex_errors(entries=None, text=None, package="root", rel=EX):
+            return errors_after(repo, out, rel, text if text is not None else
+                                json.dumps(entries, ensure_ascii=False), package)
 
-        def ex_errors(entries=None, text=None):
-            return errors_after(repo, out, ex_rel, text if text is not None else
-                                json.dumps(entries, ensure_ascii=False))
-
-        keys_error = (f"{ex_rel}: an entry must have exactly the keys detail, issue, name, "
+        e0 = EXEMPTIONS[0]
+        keys_error = (f"{EX}: an entry must have exactly the keys detail, issue, name, "
                       "reason: ")
         extra = dict(e0, note="x")
-        check("exemption_extra_key", ex_errors([extra] + exemptions[1:]),
+        check("exemption_extra_key", ex_errors([extra]),
               [keys_error + json.dumps(extra, ensure_ascii=False)])
         missing = {k: v for k, v in e0.items() if k != "issue"}
-        check("exemption_missing_key", ex_errors([missing] + exemptions[1:]),
+        check("exemption_missing_key", ex_errors([missing]),
               [keys_error + json.dumps(missing, ensure_ascii=False)])
         check("exemption_repeated_key",
-              ex_errors(text='[{"name": "TDA.a.b", "name": "TDA.a.c", "reason": "no-digest", '
-                             '"detail": "d", "issue": 1}]'),
-              [f"{ex_rel}: an object repeats a key"])
-        check("exemption_unknown_reason", ex_errors([dict(e0, reason="other")] + exemptions[1:]),
-              [f"{ex_rel}: {e0['name']}: reason \"other\" is not one of private-closure, "
-               "auto-universe, definition-not-theorem, no-digest, closure-too-large, no-runner, "
-               "not-yet-authored"])
-        check("exemption_blank_detail", ex_errors([dict(e0, detail=" ")] + exemptions[1:]),
-              [f"{ex_rel}: {e0['name']}: detail must be a non-empty string"])
-        for label, issue in [("issue_zero", 0), ("issue_string", "1931"), ("issue_bool", True),
-                             ("issue_float", 1931.0)]:
-            check(label, ex_errors([dict(e0, issue=issue)] + exemptions[1:]),
-                  [f"{ex_rel}: {e0['name']}: issue must be a positive integer"])
-        check("exemption_twice", ex_errors(exemptions + [e0]),
-              [f"{ex_rel}: {e0['name']} is exempted twice"])
-        check("exemption_guillemet", ex_errors([dict(e0, name="TDA.«a.b»")] + exemptions[1:]),
-              [f"{ex_rel}: malformed name \"TDA.«a.b»\""])
-        check("exemption_object", ex_errors(text="{}"), [f"{ex_rel}: not a JSON array"])
-        check("exemption_nan", ex_errors(text="[NaN]"), [f"{ex_rel}: NaN is not JSON"])
-        (repo / ex_rel).rename(tmp / "saved.json")
+              ex_errors(text='[{"name": "TDA.a.b", "name": "TDA.a.c", '
+                             '"reason": "not-yet-authored", "detail": "d", "issue": 1}]'),
+              [f"{EX}: an object repeats a key"])
+        for reason in ("other", "no-digest", "closure-too-large"):
+            check(f"exemption_reason_{reason}", ex_errors([dict(e0, reason=reason)]),
+                  [f"{EX}: {e0['name']}: reason \"{reason}\" is not one of {REASONS}"])
+        check("no_runner_in_root", ex_errors([dict(e0, reason="no-runner")]),
+              [f"{EX}: {e0['name']}: reason no-runner is only for a package that has no "
+               "Comparator run"])
+        check("exemption_blank_detail", ex_errors([dict(e0, detail=" ")]),
+              [f"{EX}: {e0['name']}: detail must be a non-empty string"])
+        for label, issue in [("issue_zero", 0), ("issue_string", "1"), ("issue_bool", True),
+                             ("issue_float", 1.0)]:
+            check(label, ex_errors([dict(e0, issue=issue)]),
+                  [f"{EX}: {e0['name']}: issue must be a positive integer"])
+        check("exemption_twice", ex_errors([e0, e0]), [f"{EX}: {e0['name']} is exempted twice"])
+        check("exemption_guillemet", ex_errors([dict(e0, name="TDA.«a.b»")]),
+              [f"{EX}: malformed name \"TDA.«a.b»\""])
+        check("exemption_object", ex_errors(text="{}"), [f"{EX}: not a JSON array"])
+        check("exemption_nan", ex_errors(text="[NaN]"), [f"{EX}: NaN is not JSON"])
+        surrogate = ('[{"name": "TDA.Fixture.pending", "reason": "\\ud800", "detail": "d", '
+                     '"issue": 1}]')
+        check("lone_surrogate", ex_errors(text=surrogate),
+              [f"{EX}: a string is not valid Unicode: \"\\ud800\""])
+        lean = (out / "root.lean").read_text(encoding="utf-8")
+        check("lone_surrogate_rendered", '\\\\ud800' in lean, True)
+        (repo / EX).rename(tmp / "saved.json")
         missing_file = step(repo, "root", out)["input_errors"]
-        (tmp / "saved.json").rename(repo / ex_rel)
-        check("exemption_file_missing",
-              [e.split(": cannot read")[0] for e in missing_file], [ex_rel])
+        (tmp / "saved.json").rename(repo / EX)
+        check("exemption_file_missing", missing_file,
+              [f"{EX}: cannot read: No such file or directory"])
 
         # The root contract: exactly what scripts/check-comparator.sh accepts.
-        contract = json.loads((repo / "comparator.json").read_text(encoding="utf-8"))
         shape = ("comparator.json: the keys must be exactly challenge_module, definition_names, "
                  "permitted_axioms, solution_module, theorem_names")
 
@@ -194,51 +227,95 @@ def main() -> int:
             return errors_after(repo, out, "comparator.json", json.dumps(value))
 
         check("contract_empty_object", contract_errors({}), [shape])
-        check("contract_extra_key", contract_errors(dict(contract, extra=1)), [shape])
+        check("contract_extra_key", contract_errors(dict(CONTRACT, extra=1)), [shape])
         check("contract_definition_hole",
-              contract_errors(dict(contract, definition_names=["TDA.x.y"])),
-              ['comparator.json: definition_names must be []'])
-        check("contract_axioms",
-              contract_errors(dict(contract, permitted_axioms=["propext"])),
+              contract_errors(dict(CONTRACT, definition_names=["TDA.x.y"])),
+              ["comparator.json: definition_names must be []"])
+        check("contract_axioms", contract_errors(dict(CONTRACT, permitted_axioms=["propext"])),
               ['comparator.json: permitted_axioms must be ["propext", "Classical.choice", '
                '"Quot.sound"]'])
-        check("contract_no_targets", contract_errors(dict(contract, theorem_names=[])),
+        check("contract_no_targets", contract_errors(dict(CONTRACT, theorem_names=[])),
               ["comparator.json: theorem_names must be a non-empty array of strings"])
+        target = CONTRACT["theorem_names"][0]
         check("contract_repeated_target",
-              contract_errors(dict(contract, theorem_names=[TARGET, TARGET])),
+              contract_errors(dict(CONTRACT, theorem_names=[target, target])),
               ["comparator.json: theorem_names repeats a name"])
         check("contract_unpinned_target",
-              contract_errors(dict(contract, theorem_names=[TARGET, "TDA.Not.pinned"])),
+              contract_errors(dict(CONTRACT, theorem_names=[target, "TDA.Not.pinned"])),
               ["comparator.json: target TDA.Not.pinned is not pinned in scripts/print_axioms/"])
-        second = root["headlines"][0]
-        check("contract_second_pinned_target",
-              step_targets(repo, out, dict(contract, theorem_names=[TARGET, second])),
-              ([], [TARGET, second]))
+        two = dict(CONTRACT, theorem_names=[target, NAMES[1]])
+        (repo / "comparator.json").write_text(json.dumps(two), encoding="utf-8")
+        snap = step(repo, "root", out)
+        (repo / "comparator.json").write_text(json.dumps(CONTRACT), encoding="utf-8")
+        check("contract_second_pinned_target", (snap["input_errors"], snap["targets"]),
+              ([], [target, NAMES[1]]))
 
         # Frontier: no Comparator run, so a contract file is an input error.
-        (repo / "frontier/comparator.json").write_text(json.dumps(contract), encoding="utf-8")
-        check("frontier_contract", step(repo, "frontier", out)["input_errors"],
+        check("frontier_contract",
+              errors_after(repo, out, "frontier/comparator.json", json.dumps(CONTRACT),
+                           "frontier"),
               ["frontier/comparator.json: this package has no Comparator run, so it has no "
                "contract"])
-        (repo / "frontier/comparator.json").unlink()
 
         # The rendered Lean strings.
-        errors_after(repo, out, doc, with_section(api, ['- `TDA.a"b\\c`']))
+        errors_after(repo, out, DOC, f'{BEGIN}\n- `TDA.a"b\\c`\n{END}\n')
         rendered = [line for line in (out / "root.lean").read_text(encoding="utf-8").splitlines()
                     if line.startswith("def inputErrors")]
         check("render_escapes", rendered, [
             'def inputErrors : Array String := #["docs/api.md: malformed headline entry: '
             '\'- `TDA.a\\"b\\\\\\\\c`\'"]'])
 
+        # `same`: the inputs read again after the Comparator run.
+        step(repo, "root", out)
+        partial = tmp / "partial"
+        partial.mkdir()
+        step(repo, "root", partial, extra=("--partial",))
+
+        def same(snapshot: Path):
+            res = run("same", "--package", "root", "--repo", repo, "--snapshot", snapshot)
+            return res.returncode, res.stdout.strip()
+
+        check("same_unchanged", same(out / "root.json"), (0, ""))
+        check("same_partial_snapshot", same(partial / "root.json"), (0, ""))
+        changed = "COMPARATOR COVERAGE INPUT CHANGED DURING THE RUN"
+        for label, rel, text in [
+            ("same_list_changed", DOC, listing(NAMES[:2])),
+            ("same_contract_changed", "comparator.json",
+             json.dumps(dict(CONTRACT, theorem_names=[target, NAMES[1]]))),
+            ("same_exemption_changed", EX, json.dumps(EXEMPTIONS[:1])),
+        ]:
+            saved = (repo / rel).read_bytes()
+            (repo / rel).write_text(text, encoding="utf-8")
+            check(label, same(out / "root.json"), (1, changed))
+            (repo / rel).write_bytes(saved)
+        (tmp / "bad.json").write_text("{", encoding="utf-8")
+        check("same_unreadable_snapshot", same(tmp / "bad.json"), (1, changed))
+
+        # `verify-ok`: the step's output must end with its backlog and OK lines.
+        def verify(text: str) -> int:
+            (tmp / "out.log").write_text(text, encoding="utf-8")
+            return run("verify-ok", tmp / "out.log").returncode
+
+        backlog = "COMPARATOR COVERAGE BACKLOG \u2014 1 not-yet-authored\n"
+        ok = "COMPARATOR COVERAGE OK \u2014 3 headline: 1 covered, 2 exempt\n"
+        check("verify_ok", verify("COVERAGE OK\n" + backlog + ok), 0)
+        check("verify_no_output", verify(""), 1)
+        check("verify_truncated", verify("COVERAGE OK\n" + backlog), 1)
+        check("verify_no_backlog", verify(ok), 1)
+        check("verify_not_last", verify(backlog + ok + "more\n"), 1)
+        check("verify_zero", verify(backlog.replace("1 not", "0 not")
+                                    + "COMPARATOR COVERAGE OK \u2014 0 headline: 0 covered, "
+                                    "0 exempt\n"), 1)
+        check("verify_sum", verify(backlog + ok.replace("2 exempt", "1 exempt")), 1)
+        check("verify_backlog_too_large", verify(backlog.replace("1 not", "3 not") + ok), 1)
+
         # The record key: formed from the snapshot Lean ran on, never from the live files.
         keys = tmp / "keys.tsv"
         modules = tmp / "modules.json"
-        located = {}
-        for i, name in enumerate(names + [n for n, _ in root["exemptions"]] + root["targets"]):
-            located.setdefault(f"TDA.M{i % 3}", []).append(name)
+        located = {"TDA.M0": NAMES[:2], "TDA.M1": NAMES[2:]}
         modules.write_text(json.dumps({"modules": {m: {"public": n, "declared": n, "clean": n}
                                                    for m, n in located.items()}}))
-        keys.write_text("".join(f"TDA.M{i}\t{'%064x' % i}\n" for i in range(3)))
+        keys.write_text("".join(f"TDA.M{i}\t{'%064x' % i}\n" for i in range(2)))
 
         def key(snapshot: Path, *sources: str):
             res = subprocess.run([sys.executable, "-I", str(CACHE), "coverage-key", str(keys),
@@ -246,25 +323,23 @@ def main() -> int:
                                  capture_output=True, text=True)
             return res.returncode, res.stdout.strip()
 
-        step(repo, "root", out)
         status, before = key(out / "root.json")
         check("key_formed", (status, len(before)), (0, 64))
-        partial = tmp / "partial"
-        partial.mkdir()
-        step(repo, "root", partial, extra=("--partial",))
         check("key_ignores_partial", key(partial / "root.json"), (0, before))
-        edited = api.replace(first + "\n", "")
-        (repo / doc).write_text(edited, encoding="utf-8")
+        (repo / DOC).write_text(listing(NAMES[:2]), encoding="utf-8")
         check("key_after_live_edit", key(out / "root.json"), (0, before))
-        changed = tmp / "changed"
-        changed.mkdir()
-        step(repo, "root", changed)
-        (repo / doc).write_text(api, encoding="utf-8")
-        check("key_follows_inputs", key(changed / "root.json")[1] != before, True)
-        keys.write_text("".join(f"TDA.M{i}\t{'%064x' % (i + 1)}\n" for i in range(3)))
+        changed_dir = tmp / "changed"
+        changed_dir.mkdir()
+        step(repo, "root", changed_dir)
+        (repo / DOC).write_text(listing(NAMES), encoding="utf-8")
+        check("key_follows_inputs", key(changed_dir / "root.json")[1] != before, True)
+        keys.write_text("".join(f"TDA.M{i}\t{'%064x' % (i + 1)}\n" for i in range(2)))
         check("key_follows_modules", key(out / "root.json")[1] != before, True)
-        errors_after(repo, out, doc, api.replace(HEADING, "## Results"))
+        errors_after(repo, out, DOC, "no markers\n")
         check("key_refuses_input_errors", key(out / "root.json")[0], 1)
+        empty = dict(json.loads((partial / "root.json").read_text()), headlines=[])
+        (tmp / "empty.json").write_text(json.dumps(empty))
+        check("key_refuses_empty", key(tmp / "empty.json")[0], 1)
         step(repo, "root", out)
         lone = tmp / "lone.json"
         lone.write_text(json.dumps({"modules": {"TDA.M0": {"public": [], "declared": [],
@@ -278,8 +353,7 @@ def main() -> int:
                                  capture_output=True)
             return res.returncode
 
-        for path in ("docs/api.md", "comparator.json", "scripts/comparator/exemptions.json",
-                     "scripts/lib/comparator-coverage.py"):
+        for path in ("docs/api.md", "comparator.json", EX, "scripts/lib/comparator-coverage.py"):
             check(f"root_routes {path}", routed(paths=[path]), 0)
         for path in ("frontier/README.md", "frontier/comparator.json",
                      "frontier/scripts/comparator/exemptions.json",
@@ -293,13 +367,13 @@ def main() -> int:
     return 0
 
 
-def step_targets(repo: Path, out: Path, contract) -> tuple:
-    path = repo / "comparator.json"
+def step_names(repo: Path, out: Path, rel: str, text: str) -> list:
+    path = repo / rel
     saved = path.read_bytes()
-    path.write_text(json.dumps(contract), encoding="utf-8")
+    path.write_text(text, encoding="utf-8")
     try:
         snap = step(repo, "root", out)
-        return snap["input_errors"], snap["targets"]
+        return snap["headlines"] if not snap["input_errors"] else snap["input_errors"]
     finally:
         path.write_bytes(saved)
 

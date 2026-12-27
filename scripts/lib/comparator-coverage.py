@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The only reader of the Comparator coverage inputs.
+"""The reader of the Comparator coverage inputs.
 
 `scripts/lib/comparator-coverage-body.lean` checks that every headline result is a target of a
 Comparator contract that the same gate runs, or carries an exemption whose reason holds. It
@@ -8,6 +8,8 @@ and renders them as Lean definitions that are placed in front of that body.
 
     comparator-coverage.py step --package root|frontier [--repo DIR] [--partial]
                                 --out-lean FILE [--out-json FILE]
+    comparator-coverage.py same --package root|frontier [--repo DIR] --snapshot FILE
+    comparator-coverage.py verify-ok FILE
 
 Inputs, relative to the repository root DIR (default: this checkout):
 
@@ -15,15 +17,16 @@ Inputs, relative to the repository root DIR (default: this checkout):
   root      docs/api.md            scripts/comparator/exemptions.json           comparator.json
   frontier  frontier/README.md     frontier/scripts/comparator/exemptions.json  (none)
 
-The headline list is the section of the list document that starts at the one line
-`## Headline results` and ends before the next line that starts with `#`. Every line in it is
-empty or exactly ``- `<name>` `` with nothing before, between or after. A second line that
-reads as the same heading once whitespace and case are ignored, a line of any other form, an
-empty list or a repeated name is an input error. A name is `TDA` followed by one or more
-components of identifier characters (no `«»` quoting).
+The headline list is the lines between the marker lines BEGIN and END of the list document.
+Each marker occurs exactly once in the file, as a whole line, BEGIN first. Every line between
+them is empty or exactly ``- `<name>` `` with nothing before, between or after; there is at
+least one; no name repeats. A name is `TDA` followed by one or more components of identifier
+characters (no `«»` quoting). A document with a byte order mark or a carriage return is an
+input error. Whether the block renders is not checked: the gate checks exactly the names in it.
 
 The exemption file is a JSON array of objects with exactly the keys `name`, `reason` (one of
-REASONS), `detail` (non-empty) and `issue` (a positive integer), one per name.
+REASONS), `detail` (non-empty) and `issue` (a positive integer), one per name. `no-runner` is
+a reason only in the Frontier package. `not-yet-authored` is the backlog.
 
 The root contract is valid only if `scripts/check-comparator.sh` would accept its shape: the
 same five keys, the same fixed modules and axiom list, no definition holes, and non-empty,
@@ -33,24 +36,25 @@ is an input error and nothing is covered there.
 
 Every problem is reported in the rendered `inputErrors`; the Lean step prints each as
 `COMPARATOR COVERAGE INPUT ERROR: <message>` and fails. `--out-json` writes the same data as
-canonical JSON for `scripts/check-incremental.sh`, which keys a recorded pass on the bytes of the
-rendered step (see `scripts/lib/incremental-cache.py coverage-key`).
+canonical JSON; `scripts/lib/incremental-cache.py coverage-key` keys a recorded pass on it.
+`same` reads the inputs again and fails with `COMPARATOR COVERAGE INPUT CHANGED DURING THE RUN`
+when they differ from a snapshot. `verify-ok` fails unless the last two lines of a step's output
+are its backlog line and an OK line with at least one name, n = c + e.
 """
 
 import argparse
 import json
 import re
 import sys
-import unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 
 REASONS = (
-    "private-closure", "auto-universe", "definition-not-theorem", "no-digest",
-    "closure-too-large", "no-runner", "not-yet-authored",
+    "private-closure", "auto-universe", "definition-not-theorem", "no-runner", "not-yet-authored",
 )
-HEADING = "## Headline results"
+BEGIN = "<!-- headline-results:begin -->"
+END = "<!-- headline-results:end -->"
 PACKAGES = {
     "root": {
         "list": "docs/api.md",
@@ -64,6 +68,7 @@ PACKAGES = {
         "exemptions": "frontier/scripts/comparator/exemptions.json",
         "no_contract": "frontier/comparator.json",
         "module_prefix": "TDAFrontier",
+        "no_runner": True,
     },
 }
 # The fields scripts/check-comparator.sh requires of comparator.json, apart from theorem_names.
@@ -105,12 +110,9 @@ def valid_name(name: str) -> bool:
                for p in parts[1:])
 
 
-def heading_key(line: str) -> str:
-    """A line as a reader sees a heading: without `#`s, whitespace and case."""
-    text = unicodedata.normalize("NFKC", line).lstrip()
-    if not text.startswith("#"):
-        return ""
-    return "".join(text.lstrip("#").split()).casefold()
+def clean(text: str) -> str:
+    """`text` with anything UTF-8 cannot hold (a lone surrogate) written as an escape."""
+    return text.encode("utf-8", "backslashreplace").decode("utf-8")
 
 
 def parse_headlines(doc: str, data: bytes) -> list[str]:
@@ -118,19 +120,23 @@ def parse_headlines(doc: str, data: bytes) -> list[str]:
         text = data.decode("utf-8")
     except UnicodeDecodeError:
         raise InputError(f"{doc}: not UTF-8") from None
+    if "\ufeff" in text:
+        raise InputError(f"{doc}: contains a byte order mark")
+    if "\r" in text:
+        raise InputError(f"{doc}: contains a carriage return")
+    for marker in (BEGIN, END):
+        count = text.count(marker)
+        if count != 1:
+            raise InputError(f"{doc}: the marker {marker} occurs {count} times, not once")
     lines = text.split("\n")
-    wanted = heading_key(HEADING)
-    heads = [i for i, line in enumerate(lines) if heading_key(line) == wanted]
-    if not heads:
-        raise InputError(f"{doc}: no line '{HEADING}'")
-    if len(heads) > 1:
-        raise InputError(f"{doc}: more than one heading '{HEADING}'")
-    if lines[heads[0]] != HEADING:
-        raise InputError(f"{doc}: the heading must read exactly '{HEADING}': {lines[heads[0]]!r}")
+    for marker in (BEGIN, END):
+        if marker not in lines:
+            raise InputError(f"{doc}: the marker {marker} is not a line of its own")
+    begin, end = lines.index(BEGIN), lines.index(END)
+    if end < begin:
+        raise InputError(f"{doc}: the marker {END} comes before {BEGIN}")
     names: list[str] = []
-    for line in lines[heads[0] + 1:]:
-        if line.startswith("#"):
-            break
+    for line in lines[begin + 1:end]:
         if line == "":
             continue
         match = re.fullmatch(r"- `([^`]*)`", line)
@@ -155,16 +161,34 @@ def strict_json(path: str, data: bytes):
     def reject_constant(value):
         raise InputError(f"{path}: {value} is not JSON")
 
+    def strings(node):
+        if isinstance(node, str):
+            yield node
+        elif isinstance(node, dict):
+            for key, value in node.items():
+                yield key
+                yield from strings(value)
+        elif isinstance(node, list):
+            for value in node:
+                yield from strings(value)
+
     try:
-        return json.loads(data.decode("utf-8"), object_pairs_hook=no_duplicates,
-                          parse_constant=reject_constant)
+        value = json.loads(data.decode("utf-8"), object_pairs_hook=no_duplicates,
+                           parse_constant=reject_constant)
     except UnicodeDecodeError:
         raise InputError(f"{path}: not UTF-8") from None
     except ValueError as error:
         raise InputError(f"{path}: {error}") from None
+    for text in strings(value):
+        try:
+            text.encode("utf-8")
+        except UnicodeEncodeError:
+            raise InputError(f"{path}: a string is not valid Unicode: "
+                             f"{json.dumps(text)}") from None
+    return value
 
 
-def parse_exemptions(path: str, data: bytes) -> list[tuple[str, str]]:
+def parse_exemptions(path: str, data: bytes, no_runner: bool) -> list[tuple[str, str]]:
     entries = strict_json(path, data)
     if not isinstance(entries, list):
         raise InputError(f"{path}: not a JSON array")
@@ -180,6 +204,9 @@ def parse_exemptions(path: str, data: bytes) -> list[tuple[str, str]]:
         if reason not in REASONS:
             raise InputError(f"{path}: {name}: reason {json.dumps(reason, ensure_ascii=False)} "
                              f"is not one of {', '.join(REASONS)}")
+        if reason == "no-runner" and not no_runner:
+            raise InputError(f"{path}: {name}: reason no-runner is only for a package that has "
+                             "no Comparator run")
         if not isinstance(detail, str) or not detail.strip():
             raise InputError(f"{path}: {name}: detail must be a non-empty string")
         if type(issue) is not int or issue <= 0:
@@ -240,11 +267,12 @@ def snapshot(package: str, repo: Path, partial: bool) -> dict:
     try:
         headlines = parse_headlines(spec["list"], read(repo, spec["list"]))
     except InputError as error:
-        errors.append(str(error))
+        errors.append(clean(str(error)))
     try:
-        exemptions = parse_exemptions(spec["exemptions"], read(repo, spec["exemptions"]))
+        exemptions = parse_exemptions(spec["exemptions"], read(repo, spec["exemptions"]),
+                                      spec.get("no_runner", False))
     except InputError as error:
-        errors.append(str(error))
+        errors.append(clean(str(error)))
     try:
         if "contract" in spec:
             targets = parse_contract(spec["contract"], read(repo, spec["contract"]),
@@ -253,7 +281,7 @@ def snapshot(package: str, repo: Path, partial: bool) -> dict:
             raise InputError(f"{spec['no_contract']}: this package has no Comparator run, so it "
                              "has no contract")
     except InputError as error:
-        errors.append(str(error))
+        errors.append(clean(str(error)))
     return {
         "package": package,
         "list": spec["list"],
@@ -305,6 +333,33 @@ def render(snap: dict) -> str:
     ])
 
 
+def canonical(snap: dict) -> str:
+    """The snapshot as compared and keyed: without `partial`, which only names the environment."""
+    return json.dumps({k: v for k, v in snap.items() if k != "partial"}, ensure_ascii=False,
+                      sort_keys=True, separators=(",", ":"))
+
+
+OK_LINE = re.compile(r"COMPARATOR COVERAGE OK \u2014 ([0-9]+) headline: ([0-9]+) covered, "
+                     r"([0-9]+) exempt")
+BACKLOG_LINE = re.compile(r"COMPARATOR COVERAGE BACKLOG \u2014 ([0-9]+) not-yet-authored")
+
+
+def verify_ok(log: Path) -> str:
+    """An error message unless the last two non-empty lines of `log` are the backlog line and
+    the OK line of the coverage step, with n >= 1, n = c + e and the backlog at most e."""
+    lines = [line for line in log.read_bytes().decode("utf-8", "replace").split("\n")
+             if line.strip()]
+    ok = OK_LINE.fullmatch(lines[-1]) if lines else None
+    backlog = BACKLOG_LINE.fullmatch(lines[-2]) if len(lines) > 1 else None
+    if ok is None or backlog is None:
+        last = lines[-1] if lines else "(no output)"
+        return f"the Comparator coverage step did not end with its OK line (last line: {last})"
+    n, c, e = (int(x) for x in ok.groups())
+    if n < 1 or n != c + e or int(backlog.group(1)) > e:
+        return f"inconsistent Comparator coverage counts: {lines[-2]} / {lines[-1]}"
+    return ""
+
+
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(prog="comparator-coverage.py")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -314,7 +369,29 @@ def main(argv: list[str]) -> int:
     step.add_argument("--partial", action="store_true")
     step.add_argument("--out-lean", required=True)
     step.add_argument("--out-json")
+    same = sub.add_parser("same")
+    same.add_argument("--package", required=True, choices=sorted(PACKAGES))
+    same.add_argument("--repo", default=str(ROOT))
+    same.add_argument("--snapshot", required=True)
+    verify = sub.add_parser("verify-ok")
+    verify.add_argument("log")
     args = parser.parse_args(argv)
+    if args.command == "verify-ok":
+        message = verify_ok(Path(args.log))
+        if message:
+            print(f"ERROR: {message}", file=sys.stderr)
+            return 1
+        return 0
+    if args.command == "same":
+        snap = snapshot(args.package, Path(args.repo), False)
+        try:
+            before = json.loads(Path(args.snapshot).read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, ValueError):
+            before = None
+        if not isinstance(before, dict) or canonical(before) != canonical(snap):
+            print("COMPARATOR COVERAGE INPUT CHANGED DURING THE RUN")
+            return 1
+        return 0
     snap = snapshot(args.package, Path(args.repo), args.partial)
     body = (ROOT / "scripts/lib/comparator-coverage-body.lean").read_text(encoding="utf-8")
     Path(args.out_lean).write_text(render(snap) + "\n" + body, encoding="utf-8")

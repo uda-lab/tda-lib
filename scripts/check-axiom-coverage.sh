@@ -9,7 +9,7 @@
 # Requires a completed `lake build` (scripts/check.sh orders this correctly). The pass/fail
 # decision and the `MISSING: <name>` diagnostics are produced entirely by the Lean file
 # itself (via `throwError`, which gives `lake env lean` a nonzero exit code); this wrapper
-# only runs it and propagates that exit code.
+# propagates that exit code.
 #
 # `--frontier` runs the same file for the TDAFrontier library from frontier/ (see the
 # file's header comment), against frontier/scripts/print_axioms/*.lean.
@@ -17,12 +17,24 @@
 # The Comparator coverage step is appended to the file and runs in the same environment:
 # scripts/lib/comparator-coverage.py reads the inputs of the package this wrapper checks (root,
 # or Frontier with `--frontier`) and writes them in front of
-# scripts/lib/comparator-coverage-body.lean.
+# scripts/lib/comparator-coverage-body.lean. The run fails unless the output ends with the
+# step's backlog and OK lines. `--snapshot-out FILE` also writes the inputs Lean saw to FILE, a
+# private file of the caller, which compares them with the files after its Comparator run.
 set -euo pipefail
 
-if [ "$#" -gt 1 ] || { [ "$#" -eq 1 ] && [ "$1" != --frontier ]; }; then
-  echo "usage: scripts/check-axiom-coverage.sh [--frontier]" >&2; exit 64
-fi
+usage() {
+  echo "usage: scripts/check-axiom-coverage.sh [--frontier] [--snapshot-out FILE]" >&2
+  exit 64
+}
+package=root
+snapshot_out=""
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --frontier) package=frontier; shift ;;
+    --snapshot-out) [ "$#" -ge 2 ] && [ -n "$2" ] || usage; snapshot_out="$2"; shift 2 ;;
+    *) usage ;;
+  esac
+done
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 export PATH="$HOME/.elan/bin:$PATH"
@@ -32,7 +44,7 @@ mkdir -p "$ROOT/.agents/scratch"
 work_dir="$(mktemp -d "$ROOT/.agents/scratch/coverage.XXXXXX")"
 trap 'rm -rf "$work_dir"' EXIT
 SCRIPT="$work_dir/check_axiom_coverage.lean"
-if [ "${1:-}" = --frontier ]; then
+if [ "$package" = frontier ]; then
   sed 's/^import TDA$/import TDAFrontier/' scripts/check_axiom_coverage.lean > "$SCRIPT"
   if ! grep -qx 'import TDAFrontier' "$SCRIPT"; then
     echo "ERROR: no line 'import TDA' in scripts/check_axiom_coverage.lean to rewrite." >&2
@@ -41,20 +53,11 @@ if [ "${1:-}" = --frontier ]; then
 else
   cp scripts/check_axiom_coverage.lean "$SCRIPT"
 fi
-# The root step also leaves its inputs, as Lean sees them, in
-# .agents/scratch/comparator-coverage-snapshot.json for scripts/check-incremental.sh.
-if [ "${1:-}" = --frontier ]; then
-  snapshot="$work_dir/comparator-coverage-snapshot.json"
-  python3 -I scripts/lib/comparator-coverage.py step --package frontier --repo "$ROOT" \
-    --out-lean "$work_dir/comparator-coverage.lean" --out-json "$snapshot"
-else
-  snapshot="$ROOT/.agents/scratch/comparator-coverage-snapshot.json"
-  rm -f "$snapshot"
-  python3 -I scripts/lib/comparator-coverage.py step --package root --repo "$ROOT" \
-    --out-lean "$work_dir/comparator-coverage.lean" --out-json "$snapshot"
-fi
+python3 -I scripts/lib/comparator-coverage.py step --package "$package" --repo "$ROOT" \
+  --out-lean "$work_dir/comparator-coverage.lean" \
+  --out-json "${snapshot_out:-$work_dir/comparator-coverage-snapshot.json}"
 cat "$work_dir/comparator-coverage.lean" >> "$SCRIPT"
-if [ "${1:-}" = --frontier ]; then
+if [ "$package" = frontier ]; then
   export TDA_COVERAGE_LIBRARY=TDAFrontier
   # The pin advisories compare against the TDA pin list of a merge base.
   unset TDA_PIN_ADVISORY_BASE
@@ -67,4 +70,5 @@ if ! command -v lake >/dev/null 2>&1; then
 fi
 
 echo "==> lake env lean $SCRIPT"
-"$ROOT/scripts/lean.sh" lake env lean "$SCRIPT"
+"$ROOT/scripts/lean.sh" lake env lean "$SCRIPT" | tee "$work_dir/lean.out"
+python3 -I "$ROOT/scripts/lib/comparator-coverage.py" verify-ok "$work_dir/lean.out"

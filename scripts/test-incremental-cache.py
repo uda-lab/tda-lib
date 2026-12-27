@@ -24,7 +24,7 @@ SOLUTION = "TDA.Probability.SamplingCoverage"
 
 
 def run_helper(root, *args, **kwargs):
-    return subprocess.run([sys.executable, str(root / CACHE), *args], cwd=root,
+    return subprocess.run([sys.executable, "-I", str(root / CACHE), *args], cwd=root,
                           text=True, check=True, capture_output=True, **kwargs).stdout
 
 
@@ -38,7 +38,7 @@ while IFS=$'\t' read -r module key; do
      | {schema: 1, kind: "audit", module: $m,
         public: .public, declared: .declared, clean: .clean}' \
     "$2")"
-  printf '%s' "$record" | "$3" "$1" write-record "$key" audit
+  printf '%s' "$record" | "$3" -I "$1" write-record "$key" audit
 done
 '''
     legacy = directory / "legacy"

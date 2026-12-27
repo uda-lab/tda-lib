@@ -138,24 +138,33 @@ declarations whose elaborated type changed since the last tag, or that disappear
 whether the changelog "Unreleased" section names them. It always exits 0 after a comparison.
 
 The coverage pass also checks Comparator coverage in the same environment. Each headline
-result listed under "Headline results" in `docs/api.md` (in `frontier/README.md` for
-`--frontier`) must be a target of a Comparator contract that the same gate runs, or have an
-entry in `scripts/comparator/exemptions.json` (`frontier/scripts/comparator/exemptions.json`)
-with a `reason`, a `detail` and the tracking `issue`. The root contract is `comparator.json`,
-in the shape `scripts/check-comparator.sh` accepts; Frontier has no Comparator run, so it has no
-contract and covers nothing. The reasons are `private-closure`, `auto-universe`,
-`definition-not-theorem`, `no-digest`, `closure-too-large`, `no-runner` and
-`not-yet-authored`; the gate checks the declaration kind of every listed name and recomputes
-the first two on the constants Comparator would compare for the result. It fails with
-`COMPARATOR COVERAGE INPUT ERROR: <message>` for an input it cannot read exactly,
-`UNCOVERED: <name>` for a listed result with neither, `STALE EXEMPTION: <name>` for an
-exemption whose name is absent, unlisted or already a target, or whose reason does not hold,
-`NOT A THEOREM: <name>` for a target that is not a theorem and `UNLISTED CONTRACT TARGET:
-<name>` for a target that is not listed; otherwise it prints `COMPARATOR COVERAGE OK`.
-`scripts/lib/comparator-coverage.py` is the only reader of these files: it renders them as Lean
-definitions in front of `scripts/lib/comparator-coverage-body.lean`, and its header states the
-input rules. The incremental gate reuses a recorded pass while the rendered inputs and the
-modules declaring their names are unchanged. `scripts/test-comparator-coverage.py` (run by
+result listed between the lines `<!-- headline-results:begin -->` and
+`<!-- headline-results:end -->` of `docs/api.md` (of `frontier/README.md` for `--frontier`) must
+be a target of a Comparator contract that the same gate runs, or have an entry in
+`scripts/comparator/exemptions.json` (`frontier/scripts/comparator/exemptions.json`) with a
+`reason`, a `detail` and the tracking `issue`. The root contract is `comparator.json`, in the
+shape `scripts/check-comparator.sh` accepts; Frontier has no Comparator run, so it has no
+contract and covers nothing. The reasons are `definition-not-theorem`, `private-closure` and
+`auto-universe`, which the gate checks; `no-runner`, allowed only for Frontier; and
+`not-yet-authored`, the backlog. The gate checks the declaration kind of every exempted name
+and recomputes `private-closure` and `auto-universe` on a closure walk that starts from the
+constants of the theorem's type, as `Lake.Check.compareAt` does for a theorem target, and
+expands each constant it reaches by `Lake.Check.runForUsedConsts`, following project constants
+only. It fails with `COMPARATOR COVERAGE INPUT ERROR: <message>` for an input it cannot read
+exactly or an empty list, `UNCOVERED: <name>` for a listed result with neither,
+`STALE EXEMPTION: <name>` for an exemption whose name is absent, unlisted or already a target,
+or whose reason does not hold, `NOT A THEOREM: <name>` for a target that is not a theorem and
+`UNLISTED CONTRACT TARGET: <name>` for a target that is not listed; otherwise it prints
+`COMPARATOR COVERAGE BACKLOG — <k> not-yet-authored` and, last,
+`COMPARATOR COVERAGE OK — <n> headline: <c> covered, <e> exempt`, and the gate fails without
+these two lines. `scripts/lib/comparator-coverage.py` reads the list, the exemptions and the
+contract for the coverage step and renders them as Lean definitions in front of
+`scripts/lib/comparator-coverage-body.lean`; its header states the input rules.
+`scripts/check-comparator.sh` and Lake's Comparator read `comparator.json` again for their run,
+so after that run the gate reads the coverage inputs once more and fails with
+`COMPARATOR COVERAGE INPUT CHANGED DURING THE RUN` if they differ from what the coverage step
+checked. The incremental gate reuses a recorded pass while the rendered inputs and the modules
+declaring their names are unchanged. `scripts/test-comparator-coverage.py` (run by
 `scripts/test-guards.sh`) tests the reader, the record key and the CI routing;
 `scripts/test-comparator-coverage.sh` (on request; it needs the toolchain, not a library build)
 runs the step on a fixture package and requires its exact output lines.

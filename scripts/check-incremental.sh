@@ -29,7 +29,7 @@ CACHE_PY="$ROOT/scripts/lib/incremental-cache.py"
 SCRATCH="$ROOT/.agents/scratch"
 mkdir -p "$SCRATCH"
 WORK="$(mktemp -d "$SCRATCH/incremental.XXXXXX")"
-trap 'rm -rf "$WORK" "$SCRATCH/incremental-audit-scope.txt" "$SCRATCH/incremental-audit-output.json" "$SCRATCH/comparator-coverage-unresolved.txt"' EXIT
+trap 'rm -rf "$WORK" "$SCRATCH/incremental-audit-scope.txt" "$SCRATCH/incremental-audit-output.json"' EXIT
 
 step() { echo "==> $*"; }
 
@@ -156,6 +156,15 @@ write_coverage_record() {
     || echo "WARNING: could not write the Comparator coverage record." >&2
 }
 
+# coverage_inputs_unchanged <snapshot.json>: after the Comparator run and before any record is
+# written, the coverage inputs are read again; the run fails if they differ from what the
+# coverage step checked.
+coverage_inputs_unchanged() {
+  step "Comparator coverage inputs unchanged"
+  python3 -I "$ROOT/scripts/lib/comparator-coverage.py" same --package root --repo "$ROOT" \
+    --snapshot "$1" || exit 1
+}
+
 pin_names() {
   find "$ROOT/scripts/print_axioms" -maxdepth 1 -type f -name '*.lean' -print0 \
     | xargs -0 awk '/^#print axioms /{print $3}' | sort -u
@@ -177,9 +186,12 @@ run_full_mode() {
   step "live axiom audit (full mode)"
   bash scripts/check-axioms.sh || { echo "ERROR: live axiom audit failed." >&2; exit 1; }
   step "axiom coverage (full mode)"
-  TDA_PIN_ADVISORY_BASE="$merge_base" bash scripts/check-axiom-coverage.sh || { echo "ERROR: axiom coverage failed." >&2; exit 1; }
+  TDA_PIN_ADVISORY_BASE="$merge_base" bash scripts/check-axiom-coverage.sh \
+    --snapshot-out "$WORK/coverage-full-snapshot.json" \
+    || { echo "ERROR: axiom coverage failed." >&2; exit 1; }
   step "Comparator agreement (full mode)"
   bash scripts/check-comparator.sh || { echo "ERROR: Comparator agreement failed." >&2; exit 1; }
+  coverage_inputs_unchanged "$WORK/coverage-full-snapshot.json"
 
   if [ -n "$keys_output" ] && [ -s "$SCRATCH/full-gate-module-audit.json" ]; then
     step "refreshing incremental-audit records from this full-gate run"
@@ -191,7 +203,7 @@ run_full_mode() {
       printf '{"schema":1,"kind":"comparator"}' | python3 -I "$CACHE_PY" write-record "$refreshed_comparator_key" comparator \
         || echo "WARNING: could not refresh the Comparator record." >&2
     fi
-    write_coverage_record "$SCRATCH/comparator-coverage-snapshot.json" \
+    write_coverage_record "$WORK/coverage-full-snapshot.json" \
       "modules:$SCRATCH/full-gate-module-audit.json"
   fi
 
@@ -302,7 +314,6 @@ step "incremental audit: ${#need_audit[@]} module(s) need auditing, $reused_coun
 fresh_json="$WORK/incremental-audit-output.json"
 if [ "${#need_audit[@]}" -gt 0 ] || [ "$coverage_run" = 1 ]; then
   : >"$SCRATCH/incremental-audit-scope.txt"
-  rm -f "$SCRATCH/comparator-coverage-unresolved.txt"
   generated="$WORK/incremental-audit-generated.lean"
   : >"$generated"
   for m in "${need_audit[@]}"; do
@@ -320,31 +331,21 @@ if [ "${#need_audit[@]}" -gt 0 ] || [ "$coverage_run" = 1 ]; then
   if [ "$coverage_run" = 1 ]; then
     cat "$coverage_step" >>"$generated"
   fi
-  if ! "$ROOT/scripts/lean.sh" lake env lean "$generated"; then
+  if ! "$ROOT/scripts/lean.sh" lake env lean "$generated" | tee "$WORK/selective.out"; then
     echo "ERROR: incremental audit or Comparator coverage failed (modules audited: ${need_audit[*]-none})" >&2
     exit 1
   fi
   if [ "$coverage_run" = 1 ]; then
-    [ -f "$SCRATCH/comparator-coverage-unresolved.txt" ] \
-      || { echo "ERROR: the Comparator coverage step produced no output." >&2; exit 1; }
-    if [ -s "$SCRATCH/comparator-coverage-unresolved.txt" ]; then
-      run_full_mode "Comparator coverage name not in the selective environment: $(head -1 "$SCRATCH/comparator-coverage-unresolved.txt")"
+    unresolved="$(grep -m1 '^COMPARATOR COVERAGE UNRESOLVED: ' "$WORK/selective.out")"
+    if [ -n "$unresolved" ]; then
+      run_full_mode "Comparator coverage name not in the selective environment: ${unresolved#COMPARATOR COVERAGE UNRESOLVED: }"
     fi
+    python3 -I "$ROOT/scripts/lib/comparator-coverage.py" verify-ok "$WORK/selective.out" || exit 1
   fi
 fi
 if [ "${#need_audit[@]}" -gt 0 ]; then
   mv -f "$SCRATCH/incremental-audit-output.json" "$fresh_json" 2>/dev/null \
     || { echo "ERROR: incremental audit produced no output." >&2; exit 1; }
-
-  for m in "${need_audit[@]}"; do
-    key="$(module_key "$m")" || { echo "ERROR: no key computed for audited module $m." >&2; exit 1; }
-    record="$(jq -c --arg m "$m" \
-      '.modules[$m] // {"public":[],"declared":[],"clean":[]}
-       | {schema: 1, kind: "audit", module: $m, public: .public, declared: .declared, clean: .clean}' \
-      "$fresh_json")" || { echo "ERROR: could not read fresh audit output for $m." >&2; exit 1; }
-    printf '%s' "$record" | python3 -I "$CACHE_PY" write-record "$key" audit \
-      || { echo "ERROR: could not write incremental-audit record for $m." >&2; exit 1; }
-  done
 fi
 
 # --- Pin cross-check -------------------------------------------------------------------------
@@ -404,8 +405,6 @@ case "$comparator_cache_status" in
     ;;
   miss)
     bash scripts/check-comparator.sh || { echo "ERROR: Comparator agreement failed." >&2; exit 1; }
-    printf '{"schema":1,"kind":"comparator"}' | python3 -I "$CACHE_PY" write-record "$comparator_key" comparator \
-      || echo "WARNING: could not write the Comparator record." >&2
     ;;
   *)
     echo "ERROR: internal error — Comparator cache status was never decided." >&2
@@ -413,6 +412,24 @@ case "$comparator_cache_status" in
     ;;
 esac
 
+coverage_inputs_unchanged "$coverage_snapshot"
+
+# --- Records, only now that every step passed on unchanged coverage inputs -------------------
+if [ "${#need_audit[@]}" -gt 0 ]; then
+  for m in "${need_audit[@]}"; do
+    key="$(module_key "$m")" || { echo "ERROR: no key computed for audited module $m." >&2; exit 1; }
+    record="$(jq -c --arg m "$m" \
+      '.modules[$m] // {"public":[],"declared":[],"clean":[]}
+       | {schema: 1, kind: "audit", module: $m, public: .public, declared: .declared, clean: .clean}' \
+      "$fresh_json")" || { echo "ERROR: could not read fresh audit output for $m." >&2; exit 1; }
+    printf '%s' "$record" | python3 -I "$CACHE_PY" write-record "$key" audit \
+      || { echo "ERROR: could not write incremental-audit record for $m." >&2; exit 1; }
+  done
+fi
+if [ "$comparator_cache_status" = miss ]; then
+  printf '{"schema":1,"kind":"comparator"}' | python3 -I "$CACHE_PY" write-record "$comparator_key" comparator \
+    || echo "WARNING: could not write the Comparator record." >&2
+fi
 if [ "$coverage_run" = 1 ]; then
   if [ -s "$fresh_json" ]; then
     write_coverage_record "$coverage_snapshot" "jsonl:$reused_record_file" "modules:$fresh_json"

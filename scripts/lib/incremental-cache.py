@@ -508,6 +508,8 @@ def cmd_coverage_key(args: list[str]) -> int:
         snap = json.loads(read_nonempty(Path(args[1]), "the coverage snapshot"))
         if not isinstance(snap, dict) or snap.get("input_errors"):
             raise KeyError_("the coverage snapshot has input errors")
+        if not snap.get("headlines"):
+            raise KeyError_("the coverage snapshot has no headline names")
         snap.pop("partial", None)
         located, unlocated = coverage_locate(args[1], args[2:])
         if unlocated:

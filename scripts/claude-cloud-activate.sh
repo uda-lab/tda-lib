@@ -18,7 +18,7 @@ status_value() {
 }
 
 verify_prepared_packages() {
-  python3 - "$PROJECT_DIR/lake-manifest.json" "$PROJECT_DIR/.lake/packages" <<'PY'
+  python3 -I - "$PROJECT_DIR/lake-manifest.json" "$PROJECT_DIR/.lake/packages" <<'PY'
 import json
 import subprocess
 import sys

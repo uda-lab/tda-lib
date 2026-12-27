@@ -2,7 +2,7 @@
 # Real lock descriptors, fake workloads; no Lean execution or cache writes.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-python3 - "$ROOT" <<'PY'
+python3 -I - "$ROOT" <<'PY'
 import json
 import os
 from pathlib import Path
