@@ -205,7 +205,7 @@ push and never falls back to a local pass.
 
 The adapter receives four argv values in order: request JSON, Git source bundle, result JSON
 and gate log. It must supervise transport and invoke
-`python3 -I <exact-checkout>/scripts/lib/remote-gate.py receive --checkout <dedicated-clean-checkout> --request <request> --bundle <bundle> --result <result> --log <log>`.
+`python3 -I -B <exact-checkout>/scripts/lib/remote-gate.py receive --checkout <dedicated-clean-checkout> --request <request> --bundle <bundle> --result <result> --log <log>`.
 The receiver requires the requested exact commit in that already-prepared checkout and never
 resets it. It verifies raw tracked bytes, index entries/modes/flags, branch identity, bundle
 digest, gate-source identity and a fresh one-use request ID; it holds the canonical resource

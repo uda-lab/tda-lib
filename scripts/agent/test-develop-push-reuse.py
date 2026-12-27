@@ -561,12 +561,16 @@ def run_body(step):
 
 
 def python_calls_are_isolated(workflow):
-    calls = [
-        line.strip()
-        for line in workflow.splitlines()
-        if "python3" in line and not line.lstrip().startswith("#")
-    ]
-    return bool(calls) and all(re.search(r"\bpython3\s+-I\s+-B(?:\s|$)", line) for line in calls)
+    interpreter = re.compile(r"(?<![\w.-])python(?:\d+(?:\.\d+)*)?(?![\w./-])")
+    found = False
+    for line in workflow.splitlines():
+        if line.lstrip().startswith("#"):
+            continue
+        for call in interpreter.finditer(line):
+            found = True
+            if call[0] != "python3" or not re.match(r"\s+-I\s+-B(?=\s|$)", line[call.end():]):
+                return False
+    return found
 
 
 class WorkflowWiringTests(unittest.TestCase):
@@ -672,18 +676,16 @@ class WorkflowWiringTests(unittest.TestCase):
 
     def test_workflow_python_calls_require_isolated_no_bytecode_mode(self):
         self.assertTrue(python_calls_are_isolated(self.workflow))
-        unisolated = self.workflow.replace(
-            "python3 -I -B scripts/lib/build-change-classifier.py",
-            "python3 scripts/lib/build-change-classifier.py",
-            1,
-        )
-        self.assertFalse(python_calls_are_isolated(unisolated))
-        bytecode_writing = self.workflow.replace(
-            "python3 -I -B scripts/lib/build-change-classifier.py",
-            "python3 -I scripts/lib/build-change-classifier.py",
-            1,
-        )
-        self.assertFalse(python_calls_are_isolated(bytecode_writing))
+        original = "python3 -I -B scripts/lib/develop-push-reuse.py evaluate"
+        self.assertIn(original, self.workflow)
+        for line in (
+            original.replace("-I ", ""),
+            original.replace("-B ", ""),
+            original.replace("python3", "python"),
+            original + "; python3 -I scripts/lib/tda-cache.py key",
+        ):
+            with self.subTest(line=line):
+                self.assertFalse(python_calls_are_isolated(self.workflow.replace(original, line)))
 
     def test_guard_suite_runs_these_tests(self):
         guards = (SOURCE / "scripts/test-guards.sh").read_text(encoding="utf-8")

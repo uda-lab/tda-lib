@@ -18,9 +18,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Job name `check` is the required status-check context in the develop/main rulesets. It
-  # aggregates `check-work` and `frontier`, which start independently. The toolchain/build/audit
-  # steps run only when build-relevant files changed (same pattern as scripts/hooks/pre-push).
+  # The `check` status aggregates `check-work` and `frontier`, which start independently.
+  # The toolchain/build/audit steps run only when build-relevant files changed
+  # (same pattern as scripts/hooks/pre-push).
   check-work:
     name: check-work
     runs-on: ubuntu-latest

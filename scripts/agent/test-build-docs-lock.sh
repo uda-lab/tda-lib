@@ -40,7 +40,7 @@ mkdir -p "$fixture/scripts/lib" "$fixture/docbuild/.lake/build/doc-data" \
   "$tmp/bin"
 # Portable fixture-only flock adapter; production supports flock or Perl.
 cat > "$tmp/bin/flock" <<'EOF'
-#!/usr/bin/env python3
+#!/usr/bin/env -S python3 -I -B
 import fcntl, os, subprocess, sys, time
 args = sys.argv[1:]
 nonblock = False

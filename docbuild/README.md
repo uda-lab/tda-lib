@@ -55,7 +55,7 @@ extracts an archive, and it does not update the generator, cache or source stamp
 
 ```sh
 python3 docbuild/inspect_snapshot.py docbuild/.lake/build/doc
-python3 docbuild/test_snapshot.py -v
+python3 -B docbuild/test_snapshot.py -v
 ```
 
 The site must have a regular `index.html`. All files, including hidden assets,

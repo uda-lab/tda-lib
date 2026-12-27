@@ -118,7 +118,7 @@ exit \"${GATE_EXIT:-0}\"
 
 
 def write_adapter(path: Path) -> None:
-    write_executable(path, r'''#!/usr/bin/env python3
+    write_executable(path, r'''#!/usr/bin/env -S python3 -I -B
 import fcntl, json, os, signal, subprocess, sys, time
 from pathlib import Path
 request, bundle, result, log = sys.argv[1:]
