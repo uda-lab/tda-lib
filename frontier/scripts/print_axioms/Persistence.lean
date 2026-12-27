@@ -201,3 +201,6 @@ import TDAFrontier.Persistence
 #print axioms TDA.Persistence.InterleavingComplexity.maskZero_emit_fixture._proof_1_5
 #print axioms TDA.Persistence.InterleavingComplexity.maskZero_emit_fixture._proof_1_6
 #print axioms TDA.Persistence.InterleavingComplexity.maskZero_emit_fixture._proof_1_7
+#print axioms TDA.Persistence.InterleavingComplexity.maskToBirthLists_length_bound
+#print axioms TDA.Persistence.InterleavingComplexity.relationRows_length_bound
+#print axioms TDA.Persistence.InterleavingComplexity.emitMaskLists_length_bound

@@ -3623,7 +3623,10 @@ presentations of `emitMask` off a dimension-tagged mask, and `emitMaskLists` rea
 `emitMask_eq_emitMaskLists` states `emitMask M = emitMaskLists (maskToBirthLists ⟨n, M⟩,
 relationRows ⟨n, M⟩)`. `maskToBirthLists_poly`, `relationRows_poly` and `emitMaskLists_poly`
 certify the three stages from `encMask` to `encPairGradeLists`, from `encMask` to `encPairRows`
-and from `encProd encPairGradeLists encPairRows` to `encPair`. The machine recovers the unary
+and from `encProd encPairGradeLists encPairRows` to `encPair`; `maskToBirthLists_length_bound`,
+`relationRows_length_bound` and `emitMaskLists_length_bound` derive from them, with
+`ComputableInPolyTime.polyBounded_length`, that each encoded stage output has length polynomial in
+its encoded input. The machine recovers the unary
 size `n` from the number of forward rows, computes `width n`, and tabulates every generator grade
 `(8 t + offset, -(8 t))`, every relation grade as the coordinatewise maximum of its two slot
 grades, all with denominator `1`, and every coefficient as the same-summand test together with

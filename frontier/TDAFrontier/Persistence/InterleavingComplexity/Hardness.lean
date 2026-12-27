@@ -1070,4 +1070,23 @@ theorem emitMaskLists_poly :
     (ComputableInPolyTime.prod hGLg (ComputableInPolyTime.prod hGLr hRL))
     (ComputableInPolyTime.prod hGRg (ComputableInPolyTime.prod hGRr hRR))
 
+/-- The encoded grade lists have length polynomial in the encoded mask. -/
+theorem maskToBirthLists_length_bound :
+    PolyBounded (fun x : MaskInput => (encMask x).length)
+      (fun x => (encPairGradeLists (maskToBirthLists x)).length) :=
+  ComputableInPolyTime.polyBounded_length maskToBirthLists_poly
+
+/-- The encoded coefficient rows have length polynomial in the encoded mask. -/
+theorem relationRows_length_bound :
+    PolyBounded (fun x : MaskInput => (encMask x).length)
+      (fun x => (encPairRows (relationRows x)).length) :=
+  ComputableInPolyTime.polyBounded_length relationRows_poly
+
+/-- The encoded pair code has length polynomial in the encoded grade lists and rows. -/
+theorem emitMaskLists_length_bound :
+    PolyBounded
+      (fun x : PairGradeLists × PairRows => (encProd encPairGradeLists encPairRows x).length)
+      (fun x => (encPair (emitMaskLists x)).length) :=
+  ComputableInPolyTime.polyBounded_length emitMaskLists_poly
+
 end TDA.Persistence.InterleavingComplexity
