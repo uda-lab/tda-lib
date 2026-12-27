@@ -278,9 +278,10 @@ def testsAllowANat (n i k : ℕ) : Bool :=
   else if i = n then true else decide (k = 2 * n)
 
 /-- `(tests φ).allowB` at natural coordinate `k` and column `j`, for a formula on `n`
-variables whose literal at position `p` of clause `c` is `lit c p`. Column `0` is the guard
-test, column `1 + 3 v + s` is the test of variable `v` at slot `s < 3`, and column
-`1 + 3 n + c` is the test of clause `c`. -/
+variables and `m` clauses whose literal at position `p` of clause `c` is `lit c p`. Column `0`
+is the guard test, column `1 + 3 v + s` is the test of variable `v` at slot `s < 3`, and column
+`1 + 3 n + c` is the test of clause `c`. The value describes `tests φ` only on the columns
+`j < 1 + 3 n + m`; a larger column reads `lit` at a clause index `c ≥ m`. -/
 def testsAllowBNat (n : ℕ) (lit : ℕ → ℕ → ℕ × Bool) (k j : ℕ) : Bool :=
   if j = 0 then decide (k = 2 * n)
   else if j ≤ 3 * n then

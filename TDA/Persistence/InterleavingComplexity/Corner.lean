@@ -597,8 +597,10 @@ theorem corner_iff {a d b : ℕ} (T : OneTest a d b) :
 
 /-! ### Natural-number indices of the masks -/
 
-/-- Whether the ordered pair `(p, q)` of outer indices of `corner` has a slack coordinate:
-`p ≠ q`, and `(p, q)` is not a prescribed entry `must p (q - a)` with `p < a ≤ q`. -/
+/-- Whether `corner` permits the use of the slack coordinate of the ordered pair `(p, q)` of
+outer indices. Every ordered pair, including a diagonal pair `(p, p)`, has a slack coordinate;
+its use is permitted when `p ≠ q` and `(p, q)` is not a prescribed entry `must p (q - a)` with
+`p < a ≤ q`. -/
 def cornerSlackNat (a : ℕ) (must : ℕ → ℕ → Bool) (p q : ℕ) : Bool :=
   decide (p ≠ q) && !(decide (p < a) && decide (a ≤ q) && must p (q - a))
 

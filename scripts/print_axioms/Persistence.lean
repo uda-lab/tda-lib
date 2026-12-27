@@ -11017,11 +11017,6 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.InterleavingComplexity.complete_corner
 #print axioms TDA.Persistence.InterleavingComplexity.tests_iff
 #print axioms TDA.Persistence.InterleavingComplexity.corner_iff
-#print axioms TDA.Persistence.InterleavingComplexity.tests_allowA_eq
-#print axioms TDA.Persistence.InterleavingComplexity.tests_allowB_eq
-#print axioms TDA.Persistence.InterleavingComplexity.tests_must_eq
-#print axioms TDA.Persistence.InterleavingComplexity.corner_banF_eq
-#print axioms TDA.Persistence.InterleavingComplexity.corner_banG_eq
 
 #print axioms TDA.Persistence.Reduction.IsColumnReduction
 #print axioms TDA.Persistence.Reduction.matrixReductionTrace_isColumnReduction
@@ -11191,3 +11186,8 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.sameCell_of_positiveSlopeForms_signVector_eq
 #print axioms TDA.Persistence.positiveSlopeRealValue_hasOpenCellFormula
 #print axioms TDA.Persistence.exists_positiveSlope_candidate_dominating
+#print axioms TDA.Persistence.InterleavingComplexity.tests_allowA_eq
+#print axioms TDA.Persistence.InterleavingComplexity.tests_allowB_eq
+#print axioms TDA.Persistence.InterleavingComplexity.tests_must_eq
+#print axioms TDA.Persistence.InterleavingComplexity.corner_banF_eq
+#print axioms TDA.Persistence.InterleavingComplexity.corner_banG_eq
