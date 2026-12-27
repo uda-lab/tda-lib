@@ -3645,6 +3645,23 @@ both birth lists, the row `ridx 0 0 2` with grade `(16, 0)` and coefficients
 `[true, false, true, false]`, `64` coefficient bits per side, zero diagonal rows, and the
 directed costs `3` and `1`.
 
+`reduceSAT` is the total ordinary reduction `emit`; its certificate `reduceSAT_poly` covers the
+malformed zero-denominator output as well as valid syntax. `reduceSAT_iff` identifies exact-three
+SAT with membership in `problem`, and `one_npComplete` proves NP-completeness under `encPair`.
+`pairHasDistance z d` requires that `z` parse and validate to a pair whose coordinate interleaving
+distance is exactly `d`. `distancePromise` separates exact distances `1` and `3`.
+`reduceSATPromise` uses the ordinary emitted pair on valid syntax and the validated one-entry mask
+with a forward ban and no reverse ban on invalid syntax. `reduceSATPromise_poly` certifies its
+total computation, and `reduceSATPromise_yes_distance` and `reduceSATPromise_no_distance` state
+the exact distance of each language side. `reduceSATPromise_reduces` and `distancePromise_npHard`
+give its promise reduction and the resulting hardness.
+`estimateCutoff_poly` certifies the rational test `e z < 3`. Under the stated one-sided estimator
+bounds on every promised pair, `estimator_separates` puts `distancePromise` in `PromiseP encPair`,
+and `estimator_implies_P_eq_NP` concludes `P enc = NP enc` for every source encoding.
+`HardnessExamples` checks the invalid repeated-variable clause, all eight sign vectors, the empty
+CNF, sparse labels above `2^100`, the producer equations for the two nontrivial masks, the fixed
+NO wire shape, and strict rejection of equality at `3`.
+
 ### Finite presentations of categorical colimits
 
 `GradedFree.FinitelyPresented` remains the existence of a finite graded-free

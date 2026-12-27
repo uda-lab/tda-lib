@@ -633,6 +633,15 @@ cross-version compatibility promise.
   `emitMaskLists_length_bound` and fixtures in `MaskEmitterExamples`. The TDA equations `left_apply_nat` and `right_apply_nat` state the births
   of `left` and `right` at natural indices through `leftOffsetNat` and `rightOffsetNat`.
 
+- `TDAFrontier.Persistence.InterleavingComplexity.Hardness` adds the total ordinary reduction
+  `reduceSAT` with its polynomial certificate and exact membership equivalence, and proves
+  `one_npComplete` for the validated-pair wire problem. The exact-distance promise `distancePromise`
+  uses the total map `reduceSATPromise`; its two distance lemmas, polynomial certificate and
+  reduction prove `distancePromise_npHard`. `estimateCutoff_poly` certifies the strict rational
+  cutoff, and `estimator_separates` and `estimator_implies_P_eq_NP` give the stated conditional
+  consequences. `HardnessExamples` checks malformed syntax, the eight-sign UNSAT formula, empty
+  and sparse-label YES formulas, both producer equations, the fixed NO wire, and the cutoff.
+
 - Unit-edge subdivision with independent collars: `TDA.Simplicial.Localization.mesh` subdivides a
   `Plan` (a complex of dimension at most two with positive edge weights and a positive collar
   depth) by replacing each edge with a path of unit segments and each triangle with its own
