@@ -19,3 +19,11 @@ import TDAFrontier
 #print axioms TDA.Simplicial.Localization.parityWire_iff._proof_1_7
 #print axioms TDA.Simplicial.Localization.parityWire_valid._simp_1_2
 #print axioms TDA.Simplicial.Localization.parityWire_poly
+#print axioms TDA.Simplicial.Localization.parity_reduction
+#print axioms TDA.Simplicial.Localization.parityGap._proof_1
+#print axioms TDA.Simplicial.Localization.parityGap._proof_2
+#print axioms TDA.Simplicial.Localization.parityGap._proof_3
+#print axioms TDA.Simplicial.Localization.parity_reduction._proof_1_1
+#print axioms TDA.Simplicial.Localization.parity_reduction._proof_1_2
+#print axioms TDA.Simplicial.Localization.residual_gap_hard
+#print axioms TDA.Simplicial.Localization.cycle_gap_hard

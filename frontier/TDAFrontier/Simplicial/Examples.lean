@@ -2,12 +2,16 @@ import TDAFrontier.Simplicial.Localization.ExactHardnessExamples
 import TDA.Simplicial.Localization.Wire
 import TDAFrontier.Simplicial.Localization.Gap
 import TDAFrontier.Simplicial.Localization.ParityWire
+import TDAFrontier.Simplicial.Localization.GapSource
 import CslibFrontier.Computability.Complexity.Reduction
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Linarith
 import Batteries.Tactic.OpenPrivate
 
 namespace TDA.Simplicial.Localization
+
+open Cslib.Complexity Turing.MultiTapeTM
 
 /-- The polynomial-time reduction on the equation-wire problem is reflexive. -/
 theorem equationYes_polyTimeReducible_refl (enc : EquationWire ↪ List Bool) :
@@ -273,9 +277,9 @@ example : parityWire 2 parityEncounterOrder =
 
 example : parityWire 0 parityZeroFactor = (0, [[]], [], 1) := rfl
 
-private theorem parityOneBad_min (t : ℕ) :
-    withEqBound (parityWire 2 parityOneBad) t ∈ equationYes ↔ 16 ≤ t := by
-  rw [parityWire_iff (a := 2) (by norm_num) parityOneBad (by simp [parityOneBad]) t]
+private theorem parityOneBad_min (a : ℕ) (ha : 0 < a) (t : ℕ) :
+    withEqBound (parityWire a parityOneBad) t ∈ equationYes ↔ 8 * a ≤ t := by
+  rw [parityWire_iff (a := a) ha parityOneBad (by simp [parityOneBad]) t]
   constructor
   · rintro ⟨σ, hσ⟩
     simpa [parityOneBad, Cslib.Logic.PL.AffineSystem.countSat,
@@ -326,7 +330,7 @@ private theorem parityEncounterOrder_min :
     Cslib.Logic.PL.AffineEquation.Holds]
 
 example (t : ℕ) : withEqBound (parityWire 2 parityOneBad) t ∈ equationYes ↔ 16 ≤ t :=
-  parityOneBad_min t
+  parityOneBad_min 2 (by norm_num) t
 
 example : withEqBound (parityWire 2 parityTwoBad) 32 ∈ equationYes :=
   (parityTwoBad_min 32).2 le_rfl
@@ -361,11 +365,11 @@ example : withEqBound (parityWire 0 parityZeroFactor) 0 ∈ equationYes := by
 
 example : withEqBound (parityWire 2 parityOneBad) 15 ∉ equationYes := by
   intro h
-  have hmin := (parityOneBad_min 15).mp h
+  have hmin := (parityOneBad_min 2 (by norm_num) 15).mp h
   omega
 
 example : withEqBound (parityWire 2 parityOneBad) 16 ∈ equationYes :=
-  (parityOneBad_min 16).2 le_rfl
+  (parityOneBad_min 2 (by norm_num) 16).2 le_rfl
 
 example : withEqBound (parityWire 2 []) 0 ∉ equationYes := by
   intro h
@@ -374,5 +378,288 @@ example : withEqBound (parityWire 2 []) 0 ∉ equationYes := by
 
 example : withEqBound (parityWire 2 []) 1 ∈ equationYes :=
   (parityWire_empty_iff 2 1).2 le_rfl
+
+/-! ### Fixed-factor GapLin fixtures -/
+
+private abbrev gapTautology : Cslib.Logic.PL.AffineEquation ℕ := ⟨[], false⟩
+private abbrev gapContradiction : Cslib.Logic.PL.AffineEquation ℕ := ⟨[], true⟩
+
+private def exactYesSystem (a : ℕ) : XORSAT.System :=
+  List.replicate (8 * a - 1) gapTautology ++ [gapContradiction]
+
+private theorem exactYesSystem_count (a : ℕ) (σ : ℕ → Bool) :
+    (exactYesSystem a).countSat σ = 8 * a - 1 := by
+  have hgood : decide (gapTautology.Holds σ) = true := by rfl
+  have hbad : decide (gapContradiction.Holds σ) = false := by rfl
+  simp [Cslib.Logic.PL.AffineSystem.countSat, exactYesSystem, List.countP_append,
+    List.countP_replicate, hgood, hbad]
+
+private theorem exactYesSystem_length (a : ℕ) (ha : 0 < a) :
+    (exactYesSystem a).length = 8 * a := by
+  simp only [exactYesSystem, List.length_append, List.length_replicate, List.length_singleton]
+  exact Nat.sub_add_cancel (by omega : 1 ≤ 8 * a)
+
+private theorem gapThresholdsSeparatedExample (a : ℕ) (ha : 0 < a) :
+    1 / 2 + 1 / 4 ≤ 1 - 1 / (8 * (a : ℝ)) := by
+  have ha' : 1 ≤ a := by omega
+  have haR : (1 : ℝ) ≤ (a : ℝ) := by exact_mod_cast ha'
+  have hden : (0 : ℝ) < 8 * (a : ℝ) := by positivity
+  have hδ : (1 : ℝ) / (8 * (a : ℝ)) ≤ 1 / 8 := by
+    apply (div_le_iff₀ hden).2
+    nlinarith
+  linarith
+
+private theorem exactYesSystem_mem (a : ℕ) (ha : 0 < a) :
+    exactYesSystem a ∈ (parityGap a).yes := by
+  change exactYesSystem a ∈
+    (GapLin (1 - 1 / (8 * (a : ℝ))) (1 / 2 + 1 / 4)).yes
+  rw [Cslib.Complexity.mem_yes_GapLin]
+  refine ⟨fun _ => false, ?_⟩
+  rw [exactYesSystem_count, exactYesSystem_length a ha]
+  push_cast
+  have hden : (0 : ℝ) < 8 * (a : ℝ) := by positivity
+  have hcast : ((8 * a - 1 : ℕ) : ℝ) = 8 * (a : ℝ) - 1 := by
+    rw [Nat.cast_sub (by omega : 1 ≤ 8 * a)]
+    push_cast
+    rfl
+  have hboundary : ((8 * a - 1 : ℕ) : ℝ) / (8 * (a : ℝ)) =
+      1 - 1 / (8 * (a : ℝ)) := by
+    rw [hcast]
+    field_simp [ne_of_gt hden]
+  rw [hboundary]
+
+private theorem exactYesWire_mem (a : ℕ) (ha : 0 < a) :
+    parityWire a (exactYesSystem a) ∈ equationYes := by
+  have hm : 0 < (exactYesSystem a).length := by
+    rw [exactYesSystem_length a ha]
+    omega
+  have hyes : withEqBound (parityWire a (exactYesSystem a))
+      (exactYesSystem a).length ∈ equationYes := by
+    rw [parityWire_iff (a := a) ha (exactYesSystem a) hm
+      (exactYesSystem a).length]
+    refine ⟨fun _ => false, ?_⟩
+    rw [exactYesSystem_length a ha, exactYesSystem_count]
+    have hdiff : 8 * a - (8 * a - 1) = 1 := by omega
+    rw [hdiff]
+    omega
+  have hself : withEqBound (parityWire a (exactYesSystem a))
+      (exactYesSystem a).length = parityWire a (exactYesSystem a) := by
+    rw [← parityWire_bound a (exactYesSystem a)]
+    rfl
+  rw [← hself]
+  exact hyes
+
+private theorem exactYesWire_min (a : ℕ) (ha : 0 < a) (t : ℕ) :
+    withEqBound (parityWire a (exactYesSystem a)) t ∈ equationYes ↔ 8 * a ≤ t := by
+  rw [parityWire_iff (a := a) ha (exactYesSystem a)
+    (by rw [exactYesSystem_length a ha]; omega) t]
+  constructor
+  · rintro ⟨σ, hσ⟩
+    rw [exactYesSystem_length a ha, exactYesSystem_count] at hσ
+    have hdiff : 8 * a - (8 * a - 1) = 1 := by omega
+    simpa [hdiff] using hσ
+  · intro ht
+    refine ⟨fun _ => false, ?_⟩
+    rw [exactYesSystem_length a ha, exactYesSystem_count]
+    have hdiff : 8 * a - (8 * a - 1) = 1 := by omega
+    simpa [hdiff] using ht
+
+private abbrev oneInconsistent : XORSAT.System := [gapContradiction]
+
+private theorem oneInconsistent_min (a : ℕ) (ha : 0 < a) (t : ℕ) :
+    withEqBound (parityWire a oneInconsistent) t ∈ equationYes ↔ 8 * a ≤ t := by
+  simpa [oneInconsistent, parityOneBad] using parityOneBad_min a ha t
+
+private theorem emitUnit_min {s : EquationWire} (hs : equationValid s) (k : ℕ)
+    (hmin : ∀ u, withEqBound s u ∈ equationYes ↔ k ≤ u) (t : ℕ) :
+    withCycleBound (emitUnit s) t ∈ cycleYes ↔ 3 * k ≤ t := by
+  rw [emitUnit_bound_iff s hs t]
+  constructor
+  · rintro ⟨u, hu, hut⟩
+    have hku := (hmin u).mp hu
+    omega
+  · intro ht
+    refine ⟨k, (hmin k).mpr le_rfl, ?_⟩
+    omega
+
+private theorem oneInconsistent_source_no (a : ℕ) (ha : 0 < a) :
+    oneInconsistent ∈ (parityGap a).no := by
+  change oneInconsistent ∈
+    (GapLin (1 - 1 / (8 * (a : ℝ))) (1 / 2 + 1 / 4)).no
+  rw [Cslib.Complexity.mem_no_GapLin]
+  constructor
+  · exact gapThresholdsSeparatedExample a ha
+  · intro σ
+    norm_num [oneInconsistent, Cslib.Logic.PL.AffineSystem.countSat,
+      Cslib.Logic.PL.AffineEquation.Holds, gapContradiction]
+
+private theorem oneInconsistent_wire_no (a d : ℕ) (hd : 0 < d) (ha : d ≤ a) :
+    parityWire a oneInconsistent ∈ equationNo a d := by
+  have haPos : 0 < a := lt_of_lt_of_le hd ha
+  refine ⟨parityWire_valid a oneInconsistent, ?_⟩
+  intro t ht
+  have hmin := (oneInconsistent_min a haPos t).mp ht
+  have hstored : (parityWire a oneInconsistent).2.2.2 = 1 := by
+    simpa [oneInconsistent] using parityWire_bound a oneInconsistent
+  have hdOne : 1 ≤ d := by omega
+  have hdt : t ≤ d * t := by
+    calc
+      t = 1 * t := by simp
+      _ ≤ d * t := Nat.mul_le_mul_right t hdOne
+  calc
+    a * (parityWire a oneInconsistent).2.2.2 = a * 1 := by rw [hstored]
+    _ = a := by simp
+    _ < 8 * a := by omega
+    _ ≤ t := hmin
+    _ ≤ d * t := hdt
+
+private abbrev threeTautologiesOneInconsistent : XORSAT.System :=
+  [gapTautology, gapTautology, gapTautology, gapContradiction]
+
+private theorem threeTautologiesOneInconsistent_count (σ : ℕ → Bool) :
+    threeTautologiesOneInconsistent.countSat σ = 3 := by
+  change List.countP (fun e => decide (e.Holds σ))
+    [gapTautology, gapTautology, gapTautology, gapContradiction] = 3
+  simp only [List.countP_cons]
+  have hgood : decide (gapTautology.Holds σ) = true := by rfl
+  have hbad : decide (gapContradiction.Holds σ) = false := by rfl
+  simp [hgood, hbad]
+
+example : PromiseProblem.PolyTimeReducible XORSAT.encoding encEq (parityGap 1)
+    (equationGap 1 1 (by norm_num) (by norm_num)) :=
+  parity_reduction 1 1 (by norm_num) (by norm_num)
+
+example : PromiseProblem.PolyTimeReducible XORSAT.encoding encEq (parityGap 3)
+    (equationGap 3 2 (by norm_num) (by norm_num)) :=
+  parity_reduction 3 2 (by norm_num) (by norm_num)
+
+example : PromiseProblem.PolyTimeReducible XORSAT.encoding encEq (parityGap 10)
+    (equationGap 10 1 (by norm_num) (by norm_num)) :=
+  parity_reduction 10 1 (by norm_num) (by norm_num)
+
+example : exactYesSystem 1 ∈ (parityGap 1).yes := exactYesSystem_mem 1 (by norm_num)
+example : exactYesSystem 3 ∈ (parityGap 3).yes := exactYesSystem_mem 3 (by norm_num)
+example : exactYesSystem 10 ∈ (parityGap 10).yes := exactYesSystem_mem 10 (by norm_num)
+
+example : parityWire 1 (exactYesSystem 1) ∈ equationYes := exactYesWire_mem 1 (by norm_num)
+example : parityWire 3 (exactYesSystem 3) ∈ equationYes := exactYesWire_mem 3 (by norm_num)
+example : parityWire 10 (exactYesSystem 10) ∈ equationYes := exactYesWire_mem 10 (by norm_num)
+
+example (t : ℕ) : withEqBound (parityWire 1 (exactYesSystem 1)) t ∈ equationYes ↔ 8 ≤ t := by
+  simpa using exactYesWire_min 1 (by norm_num) t
+example (t : ℕ) : withEqBound (parityWire 3 (exactYesSystem 3)) t ∈ equationYes ↔ 24 ≤ t := by
+  simpa using exactYesWire_min 3 (by norm_num) t
+example (t : ℕ) : withEqBound (parityWire 10 (exactYesSystem 10)) t ∈ equationYes ↔ 80 ≤ t := by
+  simpa using exactYesWire_min 10 (by norm_num) t
+
+example : oneInconsistent ∈ (parityGap 1).no := oneInconsistent_source_no 1 (by norm_num)
+example : oneInconsistent ∈ (parityGap 3).no := oneInconsistent_source_no 3 (by norm_num)
+example : oneInconsistent ∈ (parityGap 10).no := oneInconsistent_source_no 10 (by norm_num)
+example : parityWire 1 oneInconsistent ∈ (equationGap 1 1 (by norm_num) (by norm_num)).no :=
+  oneInconsistent_wire_no 1 1 (by norm_num) (by norm_num)
+example : parityWire 3 oneInconsistent ∈ (equationGap 3 2 (by norm_num) (by norm_num)).no :=
+  oneInconsistent_wire_no 3 2 (by norm_num) (by norm_num)
+example : parityWire 10 oneInconsistent ∈ (equationGap 10 1 (by norm_num) (by norm_num)).no :=
+  oneInconsistent_wire_no 10 1 (by norm_num) (by norm_num)
+
+example (t : ℕ) :
+    withCycleBound (emitUnit (parityWire 1 (exactYesSystem 1))) t ∈ cycleYes ↔ 24 ≤ t := by
+  simpa using emitUnit_min (s := parityWire 1 (exactYesSystem 1))
+    (parityWire_valid 1 (exactYesSystem 1)) 8 (exactYesWire_min 1 (by norm_num)) t
+example (t : ℕ) :
+    withCycleBound (emitUnit (parityWire 3 (exactYesSystem 3))) t ∈ cycleYes ↔ 72 ≤ t := by
+  simpa using emitUnit_min (s := parityWire 3 (exactYesSystem 3))
+    (parityWire_valid 3 (exactYesSystem 3)) 24 (exactYesWire_min 3 (by norm_num)) t
+example (t : ℕ) :
+    withCycleBound (emitUnit (parityWire 10 (exactYesSystem 10))) t ∈ cycleYes ↔ 240 ≤ t := by
+  simpa using emitUnit_min (s := parityWire 10 (exactYesSystem 10))
+    (parityWire_valid 10 (exactYesSystem 10)) 80 (exactYesWire_min 10 (by norm_num)) t
+
+example (t : ℕ) :
+    withCycleBound (emitUnit (parityWire 1 oneInconsistent)) t ∈ cycleYes ↔ 24 ≤ t := by
+  simpa using emitUnit_min (s := parityWire 1 oneInconsistent)
+    (parityWire_valid 1 oneInconsistent) 8 (oneInconsistent_min 1 (by norm_num)) t
+example (t : ℕ) :
+    withCycleBound (emitUnit (parityWire 3 oneInconsistent)) t ∈ cycleYes ↔ 72 ≤ t := by
+  simpa using emitUnit_min (s := parityWire 3 oneInconsistent)
+    (parityWire_valid 3 oneInconsistent) 24 (oneInconsistent_min 3 (by norm_num)) t
+example (t : ℕ) :
+    withCycleBound (emitUnit (parityWire 10 oneInconsistent)) t ∈ cycleYes ↔ 240 ≤ t := by
+  simpa using emitUnit_min (s := parityWire 10 oneInconsistent)
+    (parityWire_valid 10 oneInconsistent) 80 (oneInconsistent_min 10 (by norm_num)) t
+
+example (t : ℕ) : withEqBound (parityWire 1 oneInconsistent) t ∈ equationYes ↔ 8 ≤ t :=
+  oneInconsistent_min 1 (by norm_num) t
+example (t : ℕ) : withEqBound (parityWire 3 oneInconsistent) t ∈ equationYes ↔ 24 ≤ t := by
+  simpa using oneInconsistent_min 3 (by norm_num) t
+example (t : ℕ) : withEqBound (parityWire 10 oneInconsistent) t ∈ equationYes ↔ 80 ≤ t := by
+  simpa using oneInconsistent_min 10 (by norm_num) t
+
+example (σ : ℕ → Bool) : threeTautologiesOneInconsistent.countSat σ = 3 :=
+  threeTautologiesOneInconsistent_count σ
+
+example : threeTautologiesOneInconsistent ∉ (parityGap 1).yes := by
+  intro h
+  change threeTautologiesOneInconsistent ∈
+    (GapLin (1 - 1 / (8 * (1 : ℝ))) (1 / 2 + 1 / 4)).yes at h
+  rw [Cslib.Complexity.mem_yes_GapLin] at h
+  rcases h with ⟨σ, hσ⟩
+  norm_num [threeTautologiesOneInconsistent_count] at hσ
+
+example : threeTautologiesOneInconsistent ∉ (parityGap 1).no := by
+  intro h
+  change threeTautologiesOneInconsistent ∈
+    (GapLin (1 - 1 / (8 * (1 : ℝ))) (1 / 2 + 1 / 4)).no at h
+  rw [Cslib.Complexity.mem_no_GapLin] at h
+  rcases h with ⟨_, hno⟩
+  have h := hno (fun _ => false)
+  norm_num [threeTautologiesOneInconsistent_count] at h
+
+example : ([] : XORSAT.System) ∉ (parityGap 1).yes := by
+  intro h
+  change ([] : XORSAT.System) ∈
+    (GapLin (1 - 1 / (8 * (1 : ℝ))) (1 / 2 + 1 / 4)).yes at h
+  rw [Cslib.Complexity.mem_yes_GapLin] at h
+  rcases h with ⟨σ, hσ⟩
+  norm_num [Cslib.Logic.PL.AffineSystem.countSat] at hσ
+
+example : ([] : XORSAT.System) ∈ (parityGap 1).no := by
+  change ([] : XORSAT.System) ∈
+    (GapLin (1 - 1 / (8 * (1 : ℝ))) (1 / 2 + 1 / 4)).no
+  rw [Cslib.Complexity.mem_no_GapLin]
+  constructor <;> norm_num [Cslib.Logic.PL.AffineSystem.countSat]
+
+example : ([] : XORSAT.System) ∉ (parityGap 10).yes := by
+  intro h
+  change ([] : XORSAT.System) ∈
+    (GapLin (1 - 1 / (8 * (10 : ℝ))) (1 / 2 + 1 / 4)).yes at h
+  rw [Cslib.Complexity.mem_yes_GapLin] at h
+  rcases h with ⟨σ, hσ⟩
+  norm_num [Cslib.Logic.PL.AffineSystem.countSat] at hσ
+
+example : ([] : XORSAT.System) ∈ (parityGap 10).no := by
+  change ([] : XORSAT.System) ∈
+    (GapLin (1 - 1 / (8 * (10 : ℝ))) (1 / 2 + 1 / 4)).no
+  rw [Cslib.Complexity.mem_no_GapLin]
+  constructor <;> norm_num [Cslib.Logic.PL.AffineSystem.countSat]
+
+example : parityWire 10 [] = (1, [], [true], 0) := parityWire_empty 10
+
+example : (parityWire 10 []).2.2.2 = 0 := by rw [parityWire_empty]
+
+example : parityWire 10 [] ∈ (equationGap 10 1 (by norm_num) (by norm_num)).no := by
+  refine ⟨parityWire_valid 10 [], ?_⟩
+  intro t ht
+  have htOne := (parityWire_empty_iff 10 t).mp ht
+  have htPos : 0 < t := by omega
+  rw [parityWire_empty]
+  simpa using htPos
+
+example (t : ℕ) : withEqBound (parityWire 10 []) t ∈ equationYes ↔ 1 ≤ t :=
+  parityWire_empty_iff 10 t
+
+example (t : ℕ) : withCycleBound (emitUnit (parityWire 10 [])) t ∈ cycleYes ↔ 3 ≤ t :=
+  emitUnit_min (s := parityWire 10 []) (parityWire_valid 10 []) 1
+    (fun u => parityWire_empty_iff 10 u) t
 
 end TDA.Simplicial.Localization
