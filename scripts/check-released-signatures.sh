@@ -20,6 +20,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 export PATH="$HOME/.elan/bin:$PATH"
+. "$ROOT/scripts/lib/pin-signatures.sh"
 
 # compare <base.tsv> <head.tsv> <label>: dump files are `name<TAB>hash<TAB>type` lines.
 compare_dumps() {
@@ -88,21 +89,12 @@ cleanup() {
 trap cleanup EXIT
 
 echo "==> dump of the current checkout"
-"$ROOT/scripts/lean.sh" lake env lean scripts/dump_pin_signatures.lean > "$tmp/head.tsv"
+signatures_of_checkout "$tmp/head.tsv"
 if [ -n "${TDA_SIG_BASE_DUMP:-}" ]; then
   cp "$TDA_SIG_BASE_DUMP" "$tmp/base.tsv"
 else
   echo "==> dump of $ref (temporary worktree)"
   wt="$tmp/base"
-  git worktree add --detach "$wt" "$ref" >/dev/null
-  (
-    cd "$wt"
-    # The worktree's own git-local variables must not redirect lake's package clones.
-    # shellcheck disable=SC2046
-    unset $(git rev-parse --local-env-vars)
-    bash scripts/bootstrap.sh >/dev/null
-    ./scripts/lean.sh lake build >/dev/null
-    ./scripts/lean.sh lake env lean "$ROOT/scripts/dump_pin_signatures.lean"
-  ) > "$tmp/base.tsv"
+  signatures_of_commit "$ref" "$wt" "$tmp/base.tsv" 2>/dev/null
 fi
 compare_dumps "$tmp/base.tsv" "$tmp/head.tsv" "$ref"

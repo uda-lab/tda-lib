@@ -1021,6 +1021,69 @@ sstatus=0; sout="$(TDA_SIG_CHANGELOG="$sg/empty-changelog.md" bash scripts/check
   || { echo "FAIL [sig:empty-changelog]: an empty Unreleased section shifted the inputs: $sout"; sfail=1; }
 if [ "$sfail" -eq 0 ]; then echo "released-signature advisory OK ($sn cases)"; else exit 1; fi
 
+# #1791: the pin type comparison. No Lean runs here: scripts/test-pin-types.sh holds the seeded
+# elaborations. Fixture repositories decide when the comparison is strict.
+tn=0; tfail=0
+types_case() {  # types_case <name> <want exit> <want text> <mode> <base.tsv> <head.tsv>
+  local name="$1" want="$2" text="$3" got=0 out
+  shift 3; tn=$((tn + 1))
+  out="$(bash scripts/check-pin-types.sh --compare "$@" 2>&1)" || got=$?
+  if [ "$got" -ne "$want" ] || ! grep -Fq "$text" <<<"$out"; then
+    echo "FAIL [types:$name]: want exit $want and '$text', got $got: $out"; tfail=1
+  fi
+}
+ty="$tmp/types"; mkdir -p "$ty"
+printf 'A.kept\t1\tNat\nA.inst\t2\tEq Rat Rat.instDivisionRing\nA.gone\t3\tNat\n' > "$ty/base.tsv"
+printf 'A.kept\t1\tNat\nA.inst\t2\tEq Rat Rat.instDivisionRing\nA.gone\t3\tNat\nA.new\t9\tNat\n' > "$ty/added.tsv"
+printf 'A.kept\t1\tNat\nA.inst\t7\tEq Field.toDivisionRing Rat\nA.gone\t3\tNat\n' > "$ty/instance.tsv"
+printf 'A.kept\t1\tNat\nA.inst\t2\tEq Rat Rat.instDivisionRing\n' > "$ty/removed.tsv"
+: > "$ty/empty.tsv"
+types_case same 0 '0 of 3 base declaration(s) differ' strict "$ty/base.tsv" "$ty/base.tsv"
+types_case added 0 '0 of 3 base declaration(s) differ' strict "$ty/base.tsv" "$ty/added.tsv"
+types_case instance_strict 1 'PIN TYPE ERROR: A.inst: type changed' strict "$ty/base.tsv" "$ty/instance.tsv"
+types_case instance_named 1 'only in the new type: Field.toDivisionRing' strict "$ty/base.tsv" "$ty/instance.tsv"
+types_case instance_advisory 0 'PIN TYPE CHANGE: A.inst: type changed' advisory "$ty/base.tsv" "$ty/instance.tsv"
+types_case removed_strict 1 'PIN TYPE ERROR: A.gone: missing' strict "$ty/base.tsv" "$ty/removed.tsv"
+# The type changes that removing two repair imports of #1789 made with mathlib v4.35.0, cut to the
+# constants that differ. With v4.37.0 these removals change no type, so scripts/test-pin-types.sh
+# cannot seed them.
+printf 'C.empty_coincide\t2866519840\tChainCompletePartialOrder.instOfCompleteLattice ChainCompletePartialOrder.toPartialOrder Disjoint\n' > "$ty/cech-base.tsv"
+printf 'C.empty_coincide\t1907154922\tCompleteLattice.toConditionallyCompleteLattice ConditionallyCompletePartialOrderSup.toPartialOrder Disjoint\n' > "$ty/cech-head.tsv"
+printf 'R.nonSplitPresentation_gradedBarcode\t946669546\tField.toDivisionRing Rat.instDivisionRing Rat.instField\n' > "$ty/real-base.tsv"
+printf 'R.nonSplitPresentation_gradedBarcode\t3568370074\tField.toDivisionRing Rat.instDivisionRing Rat.instField\n' > "$ty/real-head.tsv"
+types_case cech_import 1 'only in the base type: ChainCompletePartialOrder.instOfCompleteLattice' strict "$ty/cech-base.tsv" "$ty/cech-head.tsv"
+types_case real_import 1 'same constants, combined differently' strict "$ty/real-base.tsv" "$ty/real-head.tsv"
+types_case empty_head 2 'empty signature dump' strict "$ty/base.tsv" "$ty/empty.tsv"
+types_case empty_base 2 'empty signature dump' advisory "$ty/empty.tsv" "$ty/base.tsv"
+
+mr="$ty/repo"; mkdir -p "$mr/scripts/lib" "$mr/TDA"
+cp scripts/check-pin-types.sh scripts/lean-code-scan.awk "$mr/scripts/"; cp scripts/lib/pin-signatures.sh "$mr/scripts/lib/"
+printf 'import TDA.A\n' > "$mr/TDA.lean"; printf 'v4\n' > "$mr/lean-toolchain"
+printf 'import Mathlib.Order.Basic\n-- first note\nimport Mathlib.Data.Set.Basic\n\n/-- Doc. -/\ntheorem a : "-- x" = "-- x" := by -- why\n  rfl\n' > "$mr/TDA/A.lean"
+cp "$mr/TDA/A.lean" "$ty/A.lean"
+fgit -C "$mr" init -q && fgit -C "$mr" config user.email t@example.invalid && fgit -C "$mr" config user.name t
+fgit -C "$mr" add -A && fgit -C "$mr" commit -q -m fixture
+mode_case() {  # mode_case <name> <want mode>: classify the edited fixture, then restore it
+  local got; tn=$((tn + 1))
+  got="$(fenv bash "$mr/scripts/check-pin-types.sh" --mode HEAD 2>&1)" || got="$got (failed)"
+  [ "$got" = "$2" ] || { echo "FAIL [types:mode:$1]: want $2 got $got"; tfail=1; }
+  rm -f "$mr/TDA/B.lean"; cp "$ty/A.lean" "$mr/TDA/A.lean"
+  printf 'v4\n' > "$mr/lean-toolchain"; printf 'import TDA.A\n' > "$mr/TDA.lean"
+}
+edit_a() { sed "$1" "$ty/A.lean" > "$mr/TDA/A.lean"; }
+mode_case untouched unchanged
+edit_a '/Data.Set.Basic/d';                          mode_case import_removed strict
+edit_a 's/^import Mathlib.Order.Basic$/public import Mathlib.Order.Lattice/'; mode_case import_changed strict
+edit_a 's/first note/another note/; s/Doc\./Other doc./; s/ -- why//'; mode_case comments strict
+edit_a 's/ := by/ \/- inline -\/ := by/';            mode_case inline_comment strict
+edit_a 's/  rfl/  exact rfl/';                       mode_case proof advisory
+edit_a 's/"-- x"/"-- y"/g';                          mode_case string_that_looks_like_a_comment advisory
+printf 'theorem b : True := trivial\n' > "$mr/TDA/B.lean"; mode_case new_file advisory
+rm "$mr/TDA/A.lean";                                 mode_case deleted_file advisory
+printf 'import TDA.A\nimport TDA.C\n' > "$mr/TDA.lean"; mode_case root_import strict
+edit_a '/Data.Set.Basic/d'; printf 'v5\n' > "$mr/lean-toolchain"; mode_case import_and_toolchain advisory
+if [ "$tfail" -eq 0 ]; then echo "pin type comparison OK ($tn cases)"; else exit 1; fi
+
 # #1207: the public-theorem inventory is an advisory audit aid. No Lean runs here; this only
 # keeps it out of the gate and its documented column list equal to the header it prints.
 inv=scripts/public_theorem_inventory.lean
