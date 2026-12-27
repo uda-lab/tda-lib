@@ -5604,6 +5604,34 @@ the fixed branch), and the empty source graph: at budget `0` it gives the eleven
 rooted padding triangle, threshold `4` and maximum pair count `4`; at budget `1` it gives the
 fixed branch.
 
+In the same package, `TDAFrontier.Persistence.Morse.Optimal.HardnessEmit` is the raw emitter for
+the Morse hardness reduction. Its functions take a row count `r` and natural row lists `cols : List (List ℕ)` and
+return faces as ID lists. `rawRows`, `rawColumn` (from `rawShellVertices`, `rawShellEdges`,
+`rawShellTriangles` and `rawPorts`, which numbers occurrences from 0) and `rawPad` mirror the
+B7 record templates. `rawColumns` places column `j` at `rawColumnBases r cols`, namely
+`3*r` plus the prefix sum (`List.partialSums`) of the earlier widths `4*rows.length + 5`; the
+final prefix, `rawPadBase r cols`, is the pad base. `rawEmit_eq` proves
+`rawEmit s.r (rawCols s) = (Patch.emit s).map Patch.Record.ids` for every `Patch.Sparse`, with
+`rawCols s` the rows mapped by `Fin.val`; `rawEdge_eq`, `rawTriangle_eq`, `rawRows_eq`,
+`rawColumn_eq`, `rawColumns_eq`, `rawPadBase_eq` and `rawPad_eq` give the corresponding equations
+per template. `rawColumnBases_length`, `rawColumnBases_bounds` and `rawColumnBases_getLast` bound
+the prefix offsets between `3*r` and the pad base; `rawPadBase_add_three`, `rawEmit_ids` and
+`rawEmit_length` give the patch size, sorted faces with IDs below it, and the stream length.
+`rawRootedStream` appends the root singleton `[N]`, with `N = rawPadBase r cols + 3`, and the
+spokes `[i, N]` for `i < N`; `rawRootedFaces` concatenates its stable `rawBucket` filters for
+sizes 1, 2 and 3. `toWire_faces_eq_rawRootedFaces` proves
+`(toWire G k).1 = rawRootedFaces (G.n + 2 * G.edges.length) (graphCols G)`, where `graphCols G`
+lists the row values of `ports G` column by column. Each of the following templates and streams
+has a compositional polynomial-time certificate (`rawEdge_poly`, `rawTriangle_poly`, `rawRows_poly`,
+`rawShellVertices_poly`, `rawShellEdges_poly`, `rawShellTriangles_poly`, `rawPort_poly`,
+`rawPorts_poly`, `rawColumn_poly`, `rawPad_poly`, `rawColumnWidths_poly`, `rawColumnBases_poly`,
+`rawPadBase_poly`, `rawColumns_poly`, `rawEmit_poly`, `rawRootedStream_poly`, `rawBucket_poly`
+and `rawRootedFaces_poly`) with unary IDs and counts and faces under `encRawFaces`, that is
+`encList (encList encUnary)`. `rawEmit_patch_poly` and `rawRootedFaces_patch_poly` are the
+closed forms on `encRawPatch`, that is `encProd encUnary (encList (encList encUnary))`. The
+certificates compose prefix sums, zips, indexed flat maps and stable filters; `rawCols` and
+`graphCols` are the specification maps used by the correspondence theorems.
+
 ## Unit cancellation of filtered based complexes
 
 `TDA.Persistence.Morse.UnitCancellation` (imported by `TDA.Persistence`, namespace
@@ -7821,6 +7849,17 @@ the height, vertex-marker and arc occurrences against encoded size. Module fixtu
 comparison, equality of `1/2` and `2/4`, addition to `8/8`, subtraction to positive `0/8`, invalid
 zero-denominator and negative-zero inputs, invalid-shift fallback, and empty, equal-height and
 increasing-grid scans.
+
+Import `TDAFrontier.Reeb.Complexity.Encoding` for the total raw scans `validPair` and `validReeb`.
+`validPair_eq_readPair_isSome` and `validReeb_eq_readR_isSome` identify them with parser success
+on every raw code. Both scans check exact block counts, false vertex markers and binary endpoints
+against adjacent widths. The TDA wire bridges `TDA.Reeb.Complexity.readPair_isSome_eq` and
+`TDA.Reeb.Complexity.readR_layer_reads` expose the raw diagram reads;
+`TDA.Reeb.Complexity.WireDiagram.read_asMerge_isSome_eq` identifies merge acceptance with a
+singleton terminal level and ascending left indices in every gap. `validMerge_poly` certifies the
+existing `validMerge` validator, alongside `validPair_poly` and `validReeb_poly`: the pair scan
+uses `encIso`, and the Reeb and merge certificates use `encDecision`. Reeb syntax preserves
+parallel arc occurrences; merge syntax rejects repeated left indices.
 
 ### Geometric smoothing and distance formulas
 
