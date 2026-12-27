@@ -1,5 +1,4 @@
-import TDA.Reeb.Complexity.LeafEnumeration
-import TDAFrontier.Reeb.Complexity.Encoding
+import TDAFrontier.Reeb.Complexity.TokenEncoding
 import CslibFrontier.Computability.Complexity.Problems.GraphIsomorphism
 
 /-! # Occurrence graphs of raw diagrams
@@ -8,9 +7,8 @@ import CslibFrontier.Computability.Complexity.Problems.GraphIsomorphism
 pair, on the vertices `0, …, k - 1` numbered in the order of `nodes`. `side` is `false` for the
 first diagram and `true` for the second. An invalid pair gives the empty graph.
 
-The emitter scans flat records of the raw code. A token record holds the arc tag, the level or
-gap, the position in its block, and the two endpoint positions of an arc (`0, 0` for a vertex).
-A node record adds the leaf tag and the leaf position. -/
+The emitter scans flat records of the raw code. A node record holds the token record of its
+center, the leaf tag and the leaf position. -/
 
 set_option autoImplicit false
 
@@ -18,36 +16,20 @@ open Cslib.Complexity Turing.MultiTapeTM
 
 namespace TDA.Reeb.Complexity
 
-private abbrev RawToken := Bool × (ℕ × (ℕ × (ℕ × ℕ)))
-
-private abbrev RawNode := RawToken × (Bool × ℕ)
-
-private abbrev encRawToken : RawToken ↪ List Bool :=
-  encProd encBool (encProd encUnary (encProd encUnary (encProd encNat encNat)))
+private abbrev RawNode := TokenCode × (Bool × ℕ)
 
 private abbrev encRawNode : RawNode ↪ List Bool :=
-  encProd encRawToken (encProd encBool encUnary)
+  encProd encTokenCode (encProd encBool encUnary)
 
-private def rawTokens (d : DiagramCode) : List RawToken :=
-  (d.1.zipIdx.flatMap fun p => (List.range p.1.length).map fun v => (false, p.2, v, 0, 0)) ++
-    d.2.zipIdx.flatMap fun p => p.1.zipIdx.map fun a => (true, p.2, a.2, a.1.1, a.1.2)
-
-private def rawColor (t : RawToken) : ℕ :=
+private def rawColor (t : TokenCode) : ℕ :=
   if t.1 then t.2.1 + t.2.1 + 1 else t.2.1 + t.2.1
 
 private def rawNodes (d : DiagramCode) : List RawNode :=
-  ((rawTokens d).map fun t => (t, false, 0)) ++
-    (rawTokens d).flatMap fun t => (List.range (rawColor t + 2)).map fun j => (t, true, j)
-
-private def rawEndpoint (v a : RawToken) : Bool :=
-  (decide (v.2.1 = a.2.1) && decide (v.2.2.1 = a.2.2.2.1)) ||
-    (decide (v.2.1 = a.2.1 + 1) && decide (v.2.2.1 = a.2.2.2.2))
-
-private def rawIncident (s t : RawToken) : Bool :=
-  (!s.1 && t.1 && rawEndpoint s t) || (s.1 && !t.1 && rawEndpoint t s)
+  ((tokenCodes d).map fun t => (t, false, 0)) ++
+    (tokenCodes d).flatMap fun t => (List.range (rawColor t + 2)).map fun j => (t, true, j)
 
 private def rawPlain (a b : RawNode) : Bool :=
-  (!a.2.1 && !b.2.1 && rawIncident a.1 b.1) || ((a.2.1 ^^ b.2.1) && decide (a.1 = b.1))
+  (!a.2.1 && !b.2.1 && incidentCode a.1 b.1) || ((a.2.1 ^^ b.2.1) && decide (a.1 = b.1))
 
 private def sideNodes (p : IsoCode × Bool) : List RawNode :=
   if validPair p.1 then rawNodes (if p.2 then p.1.2.2 else p.1.2.1) else []
@@ -77,88 +59,25 @@ section Agreement
 
 variable {n : ℕ}
 
-private def tokenCode (L : Layers n) : Token L → RawToken
-  | .inl ⟨i, v⟩ => (false, i.val, v.val, 0, 0)
-  | .inr ⟨e, a⟩ => (true, e.val, a.val, (L.left e a).val, (L.right e a).val)
-
 private def nodeCode (L : Layers n) : Node L → RawNode
-  | .inl t => (tokenCode L t, false, 0)
-  | .inr ⟨t, j⟩ => (tokenCode L t, true, j.val)
+  | .inl t => (tokenToCode L t, false, 0)
+  | .inr ⟨t, j⟩ => (tokenToCode L t, true, j.val)
 
-private theorem zipIdx_ofFn {α : Type} {k : ℕ} (f : Fin k → α) :
-    (List.ofFn f).zipIdx = (List.finRange k).map fun i => (f i, i.val) := by
-  apply List.ext_getElem (by simp)
-  intro i hi hj
-  simp
-
-private theorem map_range_eq {α : Type} (k : ℕ) (f : ℕ → α) :
-    (List.range k).map f = (List.finRange k).map fun i => f i.val := by
-  rw [← List.map_coe_finRange_eq_range, List.map_map]
-  rfl
-
-private theorem rawTokens_write (L : Layers n) :
-    rawTokens (WireDiagram.write L) = (tokens L).map (tokenCode L) := by
-  simp only [rawTokens, WireDiagram.write, zipIdx_ofFn, tokens, List.sigma, List.map_append,
-    List.flatMap_map, List.map_flatMap, List.map_map, List.length_replicate]
-  simp only [map_range_eq]
-  rfl
-
-private theorem rawColor_tokenCode (L : Layers n) (t : Token L) :
-    rawColor (tokenCode L t) = color L t := by
-  rcases t with ⟨i, v⟩ | ⟨e, a⟩ <;> simp [rawColor, tokenCode, color] <;> omega
+private theorem rawColor_tokenToCode (L : Layers n) (t : Token L) :
+    rawColor (tokenToCode L t) = color L t := by
+  rcases t with ⟨i, v⟩ | ⟨e, a⟩ <;> simp [rawColor, tokenToCode, color] <;> omega
 
 private theorem rawNodes_write (L : Layers n) :
     rawNodes (WireDiagram.write L) = (nodes L).map (nodeCode L) := by
-  simp only [rawNodes, rawTokens_write, nodes, List.sigma, List.map_append, List.flatMap_map,
-    List.map_flatMap, List.map_map, rawColor_tokenCode]
-  simp only [map_range_eq]
+  simp only [rawNodes, tokenCodes_write, nodes, List.sigma, List.map_append, List.flatMap_map,
+    List.map_flatMap, List.map_map, rawColor_tokenToCode]
+  simp only [← List.map_coe_finRange_eq_range, List.map_map]
   rfl
-
-private theorem sigma_fin_eq_iff {m : ℕ} {f : Fin m → ℕ} {i j : Fin m} {a : Fin (f i)}
-    {b : Fin (f j)} :
-    (⟨i, a⟩ : Σ i, Fin (f i)) = ⟨j, b⟩ ↔ i.val = j.val ∧ a.val = b.val := by
-  constructor
-  · intro h
-    cases h
-    exact ⟨rfl, rfl⟩
-  · rintro ⟨hi, ha⟩
-    obtain rfl := Fin.ext hi
-    obtain rfl := Fin.ext ha
-    rfl
-
-private theorem tokenCode_injective (L : Layers n) : Function.Injective (tokenCode L) := by
-  rintro (⟨i, v⟩ | ⟨e, a⟩) (⟨j, w⟩ | ⟨e', b⟩) h
-  · simp only [tokenCode, Prod.mk.injEq] at h
-    exact congrArg Sum.inl (sigma_fin_eq_iff.mpr ⟨h.2.1, h.2.2.1⟩)
-  · simp [tokenCode] at h
-  · simp [tokenCode] at h
-  · simp only [tokenCode, Prod.mk.injEq] at h
-    exact congrArg Sum.inr (sigma_fin_eq_iff.mpr ⟨h.2.1, h.2.2.1⟩)
-
-private theorem rawEndpoint_tokenCode (L : Layers n) (v : Σ i : Fin (n + 1), Fin (L.verts i))
-    (e : Fin n) (a : Fin (L.arcs e)) :
-    rawEndpoint (tokenCode L (.inl v)) (tokenCode L (.inr ⟨e, a⟩)) =
-      incident L (.inl v) (.inr ⟨e, a⟩) := by
-  have key (m : ℕ) (j : Fin (n + 1)) (w : Fin (L.verts j)) (hm : m = j.val) :
-      (decide (v.1.val = m) && decide (v.2.val = w.val)) = decide (v = ⟨j, w⟩) := by
-    rw [hm, ← Bool.decide_and]
-    exact decide_eq_decide.mpr sigma_fin_eq_iff.symm
-  exact congrArg₂ or (key e.val e.castSucc (L.left e a) rfl)
-    (key (e.val + 1) e.succ (L.right e a) rfl)
-
-private theorem rawIncident_tokenCode (L : Layers n) (s t : Token L) :
-    rawIncident (tokenCode L s) (tokenCode L t) = incident L s t := by
-  rcases s with v | ⟨e, a⟩ <;> rcases t with w | ⟨e', b⟩
-  · rfl
-  · simpa [rawIncident, tokenCode] using rawEndpoint_tokenCode L v e' b
-  · rw [incident_symm]
-    simpa [rawIncident, tokenCode] using rawEndpoint_tokenCode L w e a
-  · rfl
 
 private theorem rawPlain_nodeCode (L : Layers n) (x y : Node L) :
     rawPlain (nodeCode L x) (nodeCode L y) = plain L x y := by
   rcases x with s | ⟨s, i⟩ <;> rcases y with t | ⟨t, j⟩ <;>
-    simp [rawPlain, nodeCode, plain, rawIncident_tokenCode, (tokenCode_injective L).eq_iff,
+    simp [rawPlain, nodeCode, plain, incidentCode_tokenToCode, (tokenToCode_injective L).eq_iff,
       eq_comm]
 
 private theorem sideNodes_eq {x : IsoCode} {g : Grid n} {L N : Layers n}
@@ -243,120 +162,43 @@ end Agreement
 
 /-! ## Machine certificates -/
 
-private theorem rawTokens_poly :
-    ComputableInPolyTime rawTokens encDiagram (encList encRawToken) := by
-  have hverts : ComputableInPolyTime
-      (fun d : DiagramCode => d.1.zipIdx.flatMap fun p =>
-        (List.range p.1.length).map fun v => ((false, p.2, v, 0, 0) : RawToken))
-      encDiagram (encList encRawToken) := by
-    refine ComputableInPolyTime.flatMapWithInput (encA := encProd (encList encBool) encUnary)
-      (f := fun _ p => (List.range p.1.length).map fun v => (false, p.2, v, 0, 0))
-      ((ComputableInPolyTime.zipIdx (encList encBool)).comp
-        (ComputableInPolyTime.fst (encList (encList encBool)) _)) ?_
-    have hp := ComputableInPolyTime.snd encDiagram (encProd (encList encBool) encUnary)
-    refine ComputableInPolyTime.mapWithInput (encA := encUnary)
-      (f := fun (q : DiagramCode × (List Bool × ℕ)) v => (false, q.2.2, v, 0, 0))
-      (ComputableInPolyTime.range.comp (ComputableInPolyTime.length_list'
-        ((ComputableInPolyTime.fst _ _).comp hp))) ?_
-    exact (ComputableInPolyTime.const false).prod
-      (((ComputableInPolyTime.snd _ _).comp (hp.comp (ComputableInPolyTime.fst _ _))).prod
-        ((ComputableInPolyTime.snd _ _).prod (ComputableInPolyTime.const (0, 0))))
-  have harcs : ComputableInPolyTime
-      (fun d : DiagramCode => d.2.zipIdx.flatMap fun p =>
-        p.1.zipIdx.map fun a => ((true, p.2, a.2, a.1.1, a.1.2) : RawToken))
-      encDiagram (encList encRawToken) := by
-    refine ComputableInPolyTime.flatMapWithInput
-      (encA := encProd (encList (encProd encNat encNat)) encUnary)
-      (f := fun _ p => p.1.zipIdx.map fun a => (true, p.2, a.2, a.1.1, a.1.2))
-      ((ComputableInPolyTime.zipIdx (encList (encProd encNat encNat))).comp
-        (ComputableInPolyTime.snd _ (encList (encList (encProd encNat encNat))))) ?_
-    have hp := ComputableInPolyTime.snd encDiagram
-      (encProd (encList (encProd encNat encNat)) encUnary)
-    refine ComputableInPolyTime.mapWithInput (encA := encProd (encProd encNat encNat) encUnary)
-      (f := fun (q : DiagramCode × (List (ℕ × ℕ) × ℕ)) a => (true, q.2.2, a.2, a.1.1, a.1.2))
-      ((ComputableInPolyTime.zipIdx (encProd encNat encNat)).comp
-        ((ComputableInPolyTime.fst _ _).comp hp)) ?_
-    have ha := ComputableInPolyTime.snd
-      (encProd encDiagram (encProd (encList (encProd encNat encNat)) encUnary))
-      (encProd (encProd encNat encNat) encUnary)
-    exact (ComputableInPolyTime.const true).prod
-      (((ComputableInPolyTime.snd _ _).comp (hp.comp (ComputableInPolyTime.fst _ _))).prod
-        (((ComputableInPolyTime.snd _ _).comp ha).prod ((ComputableInPolyTime.fst _ _).comp ha)))
-  exact (ComputableInPolyTime.listAppend encRawToken).comp (hverts.prod harcs)
-
-private theorem rawLevel_poly :
-    ComputableInPolyTime (fun t : RawToken => t.2.1) encRawToken encUnary :=
-  (ComputableInPolyTime.fst _ _).comp (ComputableInPolyTime.snd encBool _)
-
-private theorem rawColor_poly : ComputableInPolyTime rawColor encRawToken encUnary := by
-  have hdouble := ComputableInPolyTime.unary_add' rawLevel_poly rawLevel_poly
+private theorem rawColor_poly : ComputableInPolyTime rawColor encTokenCode encUnary := by
+  have hdouble := ComputableInPolyTime.unary_add' tokenCode_level_poly tokenCode_level_poly
   exact ComputableInPolyTime.ite (ComputableInPolyTime.fst encBool _)
     (ComputableInPolyTime.unary_add' hdouble (ComputableInPolyTime.const 1)) hdouble
 
 private theorem rawNodes_poly :
     ComputableInPolyTime rawNodes encDiagram (encList encRawNode) := by
   have hcenter : ComputableInPolyTime
-      (fun q : DiagramCode × RawToken => ((q.2, false, 0) : RawNode))
-      (encProd encDiagram encRawToken) encRawNode :=
+      (fun q : DiagramCode × TokenCode => ((q.2, false, 0) : RawNode))
+      (encProd encDiagram encTokenCode) encRawNode :=
     (ComputableInPolyTime.snd _ _).prod (ComputableInPolyTime.const (false, 0))
   have hleaves : ComputableInPolyTime
-      (fun q : DiagramCode × RawToken =>
+      (fun q : DiagramCode × TokenCode =>
         (List.range (rawColor q.2 + 2)).map fun j => ((q.2, true, j) : RawNode))
-      (encProd encDiagram encRawToken) (encList encRawNode) := by
+      (encProd encDiagram encTokenCode) (encList encRawNode) := by
     refine ComputableInPolyTime.mapWithInput (encA := encUnary)
-      (f := fun (q : DiagramCode × RawToken) j => (q.2, true, j))
+      (f := fun (q : DiagramCode × TokenCode) j => (q.2, true, j))
       (ComputableInPolyTime.range.comp (ComputableInPolyTime.unary_add'
         (rawColor_poly.comp (ComputableInPolyTime.snd _ _)) (ComputableInPolyTime.const 2))) ?_
     exact ((ComputableInPolyTime.snd _ _).comp (ComputableInPolyTime.fst _ _)).prod
       ((ComputableInPolyTime.const true).prod (ComputableInPolyTime.snd _ _))
   exact (ComputableInPolyTime.listAppend encRawNode).comp
-    ((ComputableInPolyTime.mapWithInput (f := fun _ t => (t, false, 0)) rawTokens_poly
+    ((ComputableInPolyTime.mapWithInput (f := fun _ t => (t, false, 0)) tokenCodes_poly
       hcenter).prod
       (ComputableInPolyTime.flatMapWithInput
         (f := fun _ t => (List.range (rawColor t + 2)).map fun j => (t, true, j))
-        rawTokens_poly hleaves))
-
-private theorem rawEndpoint_poly :
-    ComputableInPolyTime (fun p : RawToken × RawToken => rawEndpoint p.1 p.2)
-      (encProd encRawToken encRawToken) encBool := by
-  have htail := ComputableInPolyTime.snd encBool
-    (encProd encUnary (encProd encUnary (encProd encNat encNat)))
-  have hrest := (ComputableInPolyTime.snd encUnary
-    (encProd encUnary (encProd encNat encNat))).comp htail
-  have hpos := ComputableInPolyTime.unary_to_binary.comp
-    ((ComputableInPolyTime.fst encUnary (encProd encNat encNat)).comp hrest)
-  have hends := (ComputableInPolyTime.snd encUnary (encProd encNat encNat)).comp hrest
-  have hv := ComputableInPolyTime.fst encRawToken encRawToken
-  have ha := ComputableInPolyTime.snd encRawToken encRawToken
-  have hlevel := rawLevel_poly.comp hv
-  have hgap := rawLevel_poly.comp ha
-  exact ComputableInPolyTime.bool_or'
-    (ComputableInPolyTime.bool_and' (hlevel.decide_eq' hgap)
-      ((hpos.comp hv).decide_eq' ((ComputableInPolyTime.fst _ _).comp (hends.comp ha))))
-    (ComputableInPolyTime.bool_and'
-      (hlevel.decide_eq'
-        (ComputableInPolyTime.unary_add' hgap (ComputableInPolyTime.const 1)))
-      ((hpos.comp hv).decide_eq' ((ComputableInPolyTime.snd _ _).comp (hends.comp ha))))
+        tokenCodes_poly hleaves))
 
 private theorem rawPlain_poly :
     ComputableInPolyTime (fun p : RawNode × RawNode => rawPlain p.1 p.2)
       (encProd encRawNode encRawNode) encBool := by
   have ha := ComputableInPolyTime.fst encRawNode encRawNode
   have hb := ComputableInPolyTime.snd encRawNode encRawNode
-  have htoken := ComputableInPolyTime.fst encRawToken (encProd encBool encUnary)
+  have htoken := ComputableInPolyTime.fst encTokenCode (encProd encBool encUnary)
   have hleaf := (ComputableInPolyTime.fst encBool encUnary).comp
-    (ComputableInPolyTime.snd encRawToken (encProd encBool encUnary))
-  have harc := (ComputableInPolyTime.fst encBool
-    (encProd encUnary (encProd encUnary (encProd encNat encNat)))).comp htoken
-  have hforward := rawEndpoint_poly.comp ((htoken.comp ha).prod (htoken.comp hb))
-  have hbackward := rawEndpoint_poly.comp ((htoken.comp hb).prod (htoken.comp ha))
-  have hincident := ComputableInPolyTime.bool_or'
-    (ComputableInPolyTime.bool_and'
-      (ComputableInPolyTime.bool_and' (ComputableInPolyTime.bool_not.comp (harc.comp ha))
-        (harc.comp hb)) hforward)
-    (ComputableInPolyTime.bool_and'
-      (ComputableInPolyTime.bool_and' (harc.comp ha)
-        (ComputableInPolyTime.bool_not.comp (harc.comp hb))) hbackward)
+    (ComputableInPolyTime.snd encTokenCode (encProd encBool encUnary))
+  have hincident := incidentCode_poly.comp ((htoken.comp ha).prod (htoken.comp hb))
   exact ComputableInPolyTime.bool_or'
     (ComputableInPolyTime.bool_and'
       (ComputableInPolyTime.bool_and' (ComputableInPolyTime.bool_not.comp (hleaf.comp ha))

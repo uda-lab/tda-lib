@@ -303,4 +303,34 @@ example : warshallPrefix chain 9 = warshall chain := by decide
 /-- The size bound is attained: a square matrix of side 4 has `4 * (6 * 4 + 1)` encoded bits. -/
 example : (encSquare (warshall chain)).length = 100 := by decide
 
+/-! ## Witness length -/
+
+private def lowerVertex : DiagramCode := ([[false], []], [[]])
+private def shifted : DecisionCode := (unitRadius, twoHeights, lowerVertex, lowerVertex)
+private def parallel : DecisionCode := (zeroRadius, twoLevels, twoArcs, twoArcs)
+
+/-- Two blocks over the 22 cells of the expanded grid, with one token per side. -/
+example : payload shifted = 44 := by decide +kernel
+
+/-- Two blocks over 7 cells, with four tokens per side: parallel arcs are counted separately. -/
+example : payload parallel = 224 := by decide +kernel
+
+/-- A valid code has an empty witness if one of its diagrams has no tokens. -/
+example : (payload (zeroRadius, noTokens),
+    payload (unitRadius, twoHeights, lowerVertex, ([[], []], [[]]))) = (0, 0) := by
+  decide +kernel
+
+/-- An invalid height list or radius gives length zero, whatever the diagrams. -/
+example : (payload (zeroRadius, noHeights),
+    payload ((true, 1, 1), twoHeights, lowerVertex, lowerVertex)) = (0, 0) := by decide +kernel
+
+/-- The parallel arcs of `twoArcs` are listed after both vertices, with separate positions. -/
+example : tokenCodes twoArcs =
+    [(false, 0, 0, 0, 0), (false, 1, 0, 0, 0), (true, 0, 0, 0, 0), (true, 0, 1, 0, 0)] := by
+  decide
+
+/-- An arc is incident to its two endpoints and not to a parallel arc. -/
+example : (tokenCodes twoArcs).map (incidentCode (true, 0, 0, 0, 0)) =
+    [true, true, false, false] := by decide
+
 end TDAFrontier.Reeb.Examples
