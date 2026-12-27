@@ -5634,7 +5634,8 @@ lists with `(List.ofFn (ports H).rows).map (List.map Fin.val)` for every local g
 columns from the unary vertex count and the edge list with unary endpoints, and
 `portColumnsVC_poly` from the encoded instance. `TDAFrontier.Persistence.Examples` checks the
 columns of the sparse source graph against `ports singleEdge`, the empty columns of the empty
-source graph and the columns of a path with a shared first endpoint.
+source graph, a path with a shared first endpoint, and a path whose middle vertex lists its
+first-endpoint rows before its second-endpoint rows.
 
 ## Unit cancellation of filtered based complexes
 
