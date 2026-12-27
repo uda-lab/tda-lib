@@ -14,10 +14,10 @@
 # `--frontier` runs the same file for the TDAFrontier library from frontier/ (see the
 # file's header comment), against frontier/scripts/print_axioms/*.lean.
 #
-# The Comparator coverage step, scripts/lib/comparator-coverage-body.lean, is appended to the
-# file and runs in the same environment: every headline result listed in docs/api.md
-# (frontier/README.md) is a Comparator contract target or carries a valid exemption in
-# scripts/comparator/exemptions.json (frontier/scripts/comparator/exemptions.json).
+# The Comparator coverage step is appended to the file and runs in the same environment:
+# scripts/lib/comparator-coverage.py reads the inputs of the package this wrapper checks (root,
+# or Frontier with `--frontier`) and writes them in front of
+# scripts/lib/comparator-coverage-body.lean.
 set -euo pipefail
 
 if [ "$#" -gt 1 ] || { [ "$#" -eq 1 ] && [ "$1" != --frontier ]; }; then
@@ -27,7 +27,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 export PATH="$HOME/.elan/bin:$PATH"
 
-unset TDA_COVERAGE_LIBRARY TDA_COMPARATOR_COVERAGE_SCOPE
+unset TDA_COVERAGE_LIBRARY
 mkdir -p "$ROOT/.agents/scratch"
 work_dir="$(mktemp -d "$ROOT/.agents/scratch/coverage.XXXXXX")"
 trap 'rm -rf "$work_dir"' EXIT
@@ -41,7 +41,19 @@ if [ "${1:-}" = --frontier ]; then
 else
   cp scripts/check_axiom_coverage.lean "$SCRIPT"
 fi
-cat scripts/lib/comparator-coverage-body.lean >> "$SCRIPT"
+# The root step also leaves its inputs, as Lean sees them, in
+# .agents/scratch/comparator-coverage-snapshot.json for scripts/check-incremental.sh.
+if [ "${1:-}" = --frontier ]; then
+  snapshot="$work_dir/comparator-coverage-snapshot.json"
+  python3 scripts/lib/comparator-coverage.py step --package frontier --repo "$ROOT" \
+    --out-lean "$work_dir/comparator-coverage.lean" --out-json "$snapshot"
+else
+  snapshot="$ROOT/.agents/scratch/comparator-coverage-snapshot.json"
+  rm -f "$snapshot"
+  python3 scripts/lib/comparator-coverage.py step --package root --repo "$ROOT" \
+    --out-lean "$work_dir/comparator-coverage.lean" --out-json "$snapshot"
+fi
+cat "$work_dir/comparator-coverage.lean" >> "$SCRIPT"
 if [ "${1:-}" = --frontier ]; then
   export TDA_COVERAGE_LIBRARY=TDAFrontier
   # The pin advisories compare against the TDA pin list of a merge base.

@@ -42,10 +42,6 @@ Mapper's `coverResolution` and Persistence's `finiteUpsetPairCost` use this maxi
 
 ## Headline results
 
-`scripts/check.sh` reads this list. Each entry is a target of a Comparator contract in
-`comparator.json` or has an exemption, with its reason and tracking Issue, in
-`scripts/comparator/exemptions.json`.
-
 - `TDA.Filtration.exists_compatibleOrder`
 - `TDA.Simplicial.finrank_simplicialHomologyOrderFree_eq`
 - `TDA.Simplicial.barycentricHomologyIso_naturality`

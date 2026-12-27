@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Seeded self-test of the Comparator coverage step (scripts/lib/comparator-coverage-body.lean),
-# run on request: it needs the pinned toolchain, not a library build. Each case runs the gate's
-# own pair of files, scripts/check_axiom_coverage.lean followed by the coverage body, unchanged
-# against a fixture package in a scratch directory: one fixture module, its pins, a headline
-# list, an exemption file and a contract file. A failing case must exit nonzero and print the
-# exact line it seeds; the unchanged fixture must pass.
+# run on request: it needs the pinned toolchain, not a library build. Each case renders the step
+# with scripts/lib/comparator-coverage.py from a fixture checkout in a scratch directory (one
+# fixture module, its pins, a headline list, an exemption file and a contract) and runs it after
+# scripts/check_axiom_coverage.lean, as the gate does. The coverage lines of each run must be
+# exactly the expected ones. scripts/test-comparator-coverage.py tests the reader.
 set -euo pipefail
-unset TDA_COVERAGE_LIBRARY TDA_COMPARATOR_COVERAGE_SCOPE TDA_PIN_ADVISORY_BASE
+unset TDA_COVERAGE_LIBRARY TDA_PIN_ADVISORY_BASE
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 if [ "$#" -ne 0 ]; then
@@ -17,47 +17,53 @@ mkdir -p "$ROOT/.agents/scratch"
 tmp="$(mktemp -d "$ROOT/.agents/scratch/comparator-coverage.XXXXXX")"
 trap 'rm -rf -- "$tmp"' EXIT
 mkdir -p "$tmp/TDA" "$tmp/scripts/print_axioms" "$tmp/scripts/comparator" "$tmp/docs"
-cat scripts/check_axiom_coverage.lean scripts/lib/comparator-coverage-body.lean \
-  > "$tmp/scripts/check.lean"
 printf '%s\n' 'import TDA.CoverageFixture' > "$tmp/TDA.lean"
+# viaTheorem and viaOpaque reach a private constant only through the proof of a theorem or the
+# value of an opaque constant, which Comparator compares in full.
 cat > "$tmp/TDA/CoverageFixture.lean" <<'LEAN'
 import Lean
-namespace CoverageFixture
+namespace TDA.CoverageFixture
 theorem covered : True := trivial
 theorem pending : True := trivial
 private def hidden : Nat := 1
 def usesHidden : Nat := hidden
 theorem privateClosure : usesHidden = 1 := rfl
+private def hiddenProof : True := trivial
+theorem witness : True := hiddenProof
+theorem viaTheorem : witness = True.intro := rfl
+private def secret : Nat := 3
+opaque sealed : Nat := secret
+theorem viaOpaque : sealed = sealed := rfl
 theorem autoUniverse (α : Sort _) (a : α) : a = a := rfl
 def notTheorem : Nat := 2
 theorem plain : (1 : Nat) = 1 := rfl
-end CoverageFixture
+end TDA.CoverageFixture
 LEAN
 { echo 'import TDA'
-  for n in covered pending privateClosure autoUniverse plain; do
-    echo "#print axioms CoverageFixture.$n"
+  for n in covered pending privateClosure witness viaTheorem viaOpaque autoUniverse plain; do
+    echo "#print axioms TDA.CoverageFixture.$n"
   done; } > "$tmp/scripts/print_axioms/Fixture.lean"
 
 # See scripts/test-private-axioms.sh: the guarded entry point runs the child Lean processes with
 # the fixture root first on LEAN_PATH.
 base_lean_path="$("$ROOT/scripts/lean.sh" lake env printenv LEAN_PATH)"
 fixture_lean() {
-  (cd "$tmp" && LEAN_PATH="$tmp${base_lean_path:+:$base_lean_path}" "$ROOT/scripts/lean.sh" lean "$@")
+  (cd "$tmp" &&
+    LEAN_PATH="$tmp${base_lean_path:+:$base_lean_path}" "$ROOT/scripts/lean.sh" lean "$@")
 }
-if ! fixture_lean -o TDA/CoverageFixture.olean TDA/CoverageFixture.lean > "$tmp/compile.log" 2>&1 || \
+if ! fixture_lean -o TDA/CoverageFixture.olean TDA/CoverageFixture.lean \
+     > "$tmp/compile.log" 2>&1 || \
    ! fixture_lean -o TDA.olean TDA.lean >> "$tmp/compile.log" 2>&1; then
   cat "$tmp/compile.log" >&2
   echo 'FAIL: fixture did not compile' >&2
   exit 1
 fi
 
-list() {  # list <doc> <name>...: a headline section naming the arguments
-  { printf '%s\n' '# Fixture' '' 'Prose before the list.' '' '## Headline results' '' 'Read by the gate.' ''
-    for n in "${@:2}"; do printf -- '- `CoverageFixture.%s` — fixture\n' "$n"; done
-    printf '%s\n' '' '## Elsewhere' '' '- `CoverageFixture.plain` is outside the section.'; } > "$tmp/$1"
-}
-exemption() {  # exemption <name> <reason>
-  printf '{"name": "CoverageFixture.%s", "reason": "%s", "detail": "fixture", "issue": 1931}' "$1" "$2"
+list() {  # list <name>...: docs/api.md with a headline section naming the arguments
+  { printf '%s\n' '# Fixture' '' '## Headline results' ''
+    for n in "$@"; do printf -- '- `TDA.CoverageFixture.%s`\n' "$n"; done
+    printf '%s\n' '' '## Elsewhere' '' '- `TDA.CoverageFixture.plain` is outside the section.'
+  } > "$tmp/docs/api.md"
 }
 exemptions() {  # exemptions <name:reason>...
   local first=1 pair
@@ -65,130 +71,119 @@ exemptions() {  # exemptions <name:reason>...
     for pair in "$@"; do
       [ "$first" = 1 ] || printf ','
       first=0
-      exemption "${pair%%:*}" "${pair#*:}"
+      printf '{"name": "TDA.CoverageFixture.%s", "reason": "%s", "detail": "fixture", "issue": 1}' \
+        "${pair%%:*}" "${pair#*:}"
     done
     printf ']\n'; } > "$tmp/scripts/comparator/exemptions.json"
 }
-contract() {  # contract <name>...
+contract() {  # contract <name>...: a contract of the shape scripts/check-comparator.sh accepts
   local names
-  names="$(printf '"CoverageFixture.%s",' "$@")"
-  printf '{"theorem_names": [%s], "definition_names": []}\n' "${names%,}" > "$tmp/comparator.json"
+  names="$(printf '"TDA.CoverageFixture.%s",' "$@")"
+  printf '%s\n' '{"challenge_module": "ComparatorChallenge.Reference",' \
+    '"solution_module": "TDA.Probability.SamplingCoverage", "definition_names": [],' \
+    '"permitted_axioms": ["propext", "Classical.choice", "Quot.sound"],' \
+    "\"theorem_names\": [${names%,}]}" > "$tmp/comparator.json"
 }
+headlines=(covered pending privateClosure viaTheorem viaOpaque autoUniverse notTheorem)
+exempt=(pending:not-yet-authored privateClosure:private-closure viaTheorem:private-closure
+  viaOpaque:private-closure autoUniverse:auto-universe notTheorem:definition-not-theorem)
 reset() {
-  list docs/api.md covered pending privateClosure autoUniverse notTheorem
-  exemptions pending:not-yet-authored privateClosure:private-closure \
-    autoUniverse:auto-universe notTheorem:definition-not-theorem
+  list "${headlines[@]}"
+  exemptions "${exempt[@]}"
   contract covered
-  rm -f "$tmp/README.md"
 }
 
+coverage_lines='UNCOVERED|STALE EXEMPTION|UNLISTED CONTRACT TARGET|UNKNOWN HEADLINE'
+coverage_lines+='|NOT A THEOREM|COMPARATOR COVERAGE'
 fail=0
-# run_case <name> <pass|fail> <exact line>...: every given line must occur as a whole line.
+# run_case <name> <pass|fail> [--partial] <line>...: the run must pass or fail, and its coverage
+# lines must be exactly the given lines, in order.
 run_case() {
-  local name="$1" expected="$2" status=0 line
+  local name="$1" expected="$2" status=0 partial=()
   shift 2
+  if [ "${1:-}" = --partial ]; then partial=(--partial); shift; fi
+  python3 "$ROOT/scripts/lib/comparator-coverage.py" step --package root --repo "$tmp" \
+    "${partial[@]}" --out-lean "$tmp/step.lean"
+  cat "$ROOT/scripts/check_axiom_coverage.lean" "$tmp/step.lean" > "$tmp/scripts/check.lean"
   fixture_lean -DwarningAsError=true scripts/check.lean > "$tmp/check.log" 2>&1 || status=$?
+  grep -E "^($coverage_lines)|^  [a-z]" "$tmp/check.log" > "$tmp/got" || true
+  if [ "$#" -gt 0 ]; then printf '%s\n' "$@"; fi > "$tmp/want"
   if { [ "$expected" = pass ] && [ "$status" -ne 0 ]; } || \
-     { [ "$expected" = fail ] && [ "$status" -eq 0 ]; }; then
+     { [ "$expected" = fail ] && [ "$status" -eq 0 ]; } || ! cmp -s "$tmp/want" "$tmp/got"; then
     cat "$tmp/check.log"
-    echo "FAIL [$name]: expected $expected, got exit $status"
+    echo "FAIL [$name]: expected $expected, got exit $status; coverage lines differ:"
+    diff "$tmp/want" "$tmp/got" || true
     fail=1
     return
   fi
-  for line in "$@"; do
-    if ! grep -Fxq -- "$line" "$tmp/check.log"; then
-      cat "$tmp/check.log"
-      echo "FAIL [$name]: missing line '$line'"
-      fail=1
-      return
-    fi
-  done
   echo "PASS [$name]"
-  grep -E '^(UNCOVERED|STALE EXEMPTION|UNLISTED CONTRACT TARGET|UNKNOWN HEADLINE|COMPARATOR COVERAGE)|^  ' \
-    "$tmp/check.log" | sed 's/^/    /' || true
 }
+F=TDA.CoverageFixture
 
 reset
-run_case accepted pass 'COMPARATOR COVERAGE OK — 5 headline: 1 covered, 4 exempt' \
-  'COVERAGE OK — 5 public theorems, all pinned'
+run_case accepted pass 'COMPARATOR COVERAGE OK — 7 headline: 1 covered, 6 exempt'
 
-list docs/api.md covered pending privateClosure autoUniverse notTheorem plain
-run_case uncovered fail 'UNCOVERED: CoverageFixture.plain'
+list "${headlines[@]}" plain
+run_case uncovered fail "UNCOVERED: $F.plain"
 
+list "${headlines[@]}" plain
 for reason in private-closure auto-universe definition-not-theorem; do
-  exemptions pending:not-yet-authored privateClosure:private-closure \
-    autoUniverse:auto-universe notTheorem:definition-not-theorem "plain:$reason"
+  exemptions "${exempt[@]}" "plain:$reason"
   case "$reason" in
-    private-closure) why='reason private-closure, but its statement closure has no private constant' ;;
-    auto-universe) why='reason auto-universe, but no universe parameter u_N in its statement closure' ;;
+    private-closure)
+      why='reason private-closure, but Comparator would compare no private constant for it' ;;
+    auto-universe)
+      why='reason auto-universe, but no project constant it reaches has a universe parameter u_N' ;;
     definition-not-theorem) why='reason definition-not-theorem, but it is a theorem' ;;
   esac
-  run_case "stale_$reason" fail 'STALE EXEMPTION: CoverageFixture.plain' "  $why"
+  run_case "stale_$reason" fail "STALE EXEMPTION: $F.plain" "  $why"
 done
 reset
 
-exemptions pending:not-yet-authored privateClosure:private-closure \
-  autoUniverse:auto-universe notTheorem:definition-not-theorem plain:not-yet-authored
-run_case stale_unlisted fail 'STALE EXEMPTION: CoverageFixture.plain' '  not a listed headline result'
+exemptions pending:not-yet-authored privateClosure:private-closure viaTheorem:private-closure \
+  viaOpaque:private-closure autoUniverse:auto-universe notTheorem:not-yet-authored
+run_case kind_not_theorem fail "STALE EXEMPTION: $F.notTheorem" \
+  '  not a theorem, so its reason must be definition-not-theorem, not not-yet-authored'
+reset
 
-list docs/api.md covered pending privateClosure autoUniverse notTheorem absent
-exemptions pending:not-yet-authored privateClosure:private-closure \
-  autoUniverse:auto-universe notTheorem:definition-not-theorem absent:not-yet-authored
-run_case stale_absent fail 'STALE EXEMPTION: CoverageFixture.absent' '  not in the environment' \
-  'UNKNOWN HEADLINE: CoverageFixture.absent'
+exemptions "${exempt[@]}" plain:not-yet-authored
+run_case stale_unlisted fail "STALE EXEMPTION: $F.plain" '  not a listed headline result'
+
+list "${headlines[@]}" absent
+exemptions "${exempt[@]}" absent:not-yet-authored
+run_case stale_absent fail "UNKNOWN HEADLINE: $F.absent" "STALE EXEMPTION: $F.absent" \
+  '  not in the environment'
 # With a partial environment an absent name is left to the full gate.
-TDA_COMPARATOR_COVERAGE_SCOPE=partial run_case partial_unresolved pass \
-  'COMPARATOR COVERAGE UNRESOLVED: CoverageFixture.absent'
-if [ "$(cat "$tmp/.agents/scratch/comparator-coverage-unresolved.txt")" != CoverageFixture.absent ] || \
-   grep -q '^COMPARATOR COVERAGE OK' "$tmp/check.log"; then
-  echo 'FAIL [partial_unresolved]: unresolved name not recorded, or reported as covered'
+run_case partial_unresolved pass --partial "COMPARATOR COVERAGE UNRESOLVED: $F.absent"
+if [ "$(cat "$tmp/.agents/scratch/comparator-coverage-unresolved.txt")" != "$F.absent" ]; then
+  echo 'FAIL [partial_unresolved]: the unresolved name is not recorded'
   fail=1
 fi
 reset
 
-exemptions pending:not-yet-authored privateClosure:private-closure \
-  autoUniverse:auto-universe notTheorem:definition-not-theorem covered:not-yet-authored
-run_case stale_target fail 'STALE EXEMPTION: CoverageFixture.covered' \
-  '  already a Comparator contract target'
+exemptions "${exempt[@]}" covered:not-yet-authored
+run_case stale_target fail "STALE EXEMPTION: $F.covered" '  already a Comparator contract target'
 reset
 
 contract covered plain
-run_case unlisted_target fail 'UNLISTED CONTRACT TARGET: CoverageFixture.plain'
+run_case unlisted_target fail "UNLISTED CONTRACT TARGET: $F.plain"
 reset
 
-list docs/api.md covered pending privateClosure autoUniverse notTheorem
-printf '%s\n' '## Headline results' >> "$tmp/docs/api.md"
-run_case two_headings fail \
-  "COMPARATOR COVERAGE INPUT ERROR: docs/api.md: more than one line '## Headline results'"
-list docs/api.md
-run_case empty_list fail 'COMPARATOR COVERAGE INPUT ERROR: docs/api.md: the headline list is empty'
-printf '%s\n' '# Fixture' > "$tmp/docs/api.md"
-run_case no_list fail "COMPARATOR COVERAGE INPUT ERROR: docs/api.md: no line '## Headline results'"
-list docs/api.md covered pending privateClosure autoUniverse notTheorem
-sed -i 's/^- `CoverageFixture.pending` — fixture$/* `CoverageFixture.pending`/' "$tmp/docs/api.md"
-run_case malformed_entry fail \
-  'COMPARATOR COVERAGE INPUT ERROR: docs/api.md: malformed headline entry: * `CoverageFixture.pending`'
-list docs/api.md covered pending privateClosure autoUniverse notTheorem
-sed -i 's/^- `CoverageFixture.pending` — fixture$/- `pending`/' "$tmp/docs/api.md"
-run_case unqualified_entry fail \
-  'COMPARATOR COVERAGE INPUT ERROR: docs/api.md: malformed headline entry: - `pending`'
+# A definition as a contract target (its pin makes the contract one the wrapper accepts).
+echo "#print axioms $F.notTheorem" > "$tmp/scripts/print_axioms/Target.lean"
+contract covered notTheorem
+exemptions pending:not-yet-authored privateClosure:private-closure viaTheorem:private-closure \
+  viaOpaque:private-closure autoUniverse:auto-universe
+run_case target_not_theorem fail "NOT A THEOREM: $F.notTheorem"
+rm "$tmp/scripts/print_axioms/Target.lean"
 reset
 
-exemptions pending:unknown-reason privateClosure:private-closure \
-  autoUniverse:auto-universe notTheorem:definition-not-theorem
-run_case unknown_reason fail "COMPARATOR COVERAGE INPUT ERROR: scripts/comparator/exemptions.json: CoverageFixture.pending: reason unknown-reason is not one of private-closure, auto-universe, definition-not-theorem, no-digest, closure-too-large, no-runner, not-yet-authored"
-rm "$tmp/scripts/comparator/exemptions.json"
-run_case no_exemption_file fail
-if ! grep -q '^COMPARATOR COVERAGE INPUT ERROR: scripts/comparator/exemptions.json: cannot read' "$tmp/check.log"; then
-  echo 'FAIL [no_exemption_file]: no input error for the missing exemption file'
-  fail=1
-fi
+# An input error suppresses the comparison lines (here: UNCOVERED for plain).
+list "${headlines[@]}" plain
+rm "$tmp/comparator.json"
+run_case input_error fail \
+  "COMPARATOR COVERAGE INPUT ERROR: comparator.json: cannot read: No such file or directory"
 reset
-
-# The Frontier package reads its list from README.md.
-mv "$tmp/docs/api.md" "$tmp/README.md"
-TDA_COVERAGE_LIBRARY=TDA run_case frontier_readme pass \
-  'COMPARATOR COVERAGE OK — 5 headline: 1 covered, 4 exempt'
 
 if [ "$fail" -ne 0 ]; then exit 1; fi
 echo 'Comparator coverage self-test OK'

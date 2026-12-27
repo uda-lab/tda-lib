@@ -6,8 +6,8 @@ public `theorem` declared inside a `TDA…` module has a `#print axioms` line in
 the live trust-footprint audit).
 
 Run via `lake env lean scripts/check_axiom_coverage.lean` from the repository root
-(`scripts/check-axiom-coverage.sh` wraps this and appends the Comparator coverage step
-`scripts/lib/comparator-coverage-body.lean`; `scripts/check.sh` runs it immediately
+(`scripts/check-axiom-coverage.sh` wraps this and appends the Comparator coverage step, which
+`scripts/lib/comparator-coverage.py` renders; `scripts/check.sh` runs it immediately
 after the live axiom audit, under the same `/tmp/lean-build.lock` as the rest of the
 gate — this walk costs roughly the same memory as that audit run).
 

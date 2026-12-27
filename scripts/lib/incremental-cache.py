@@ -68,6 +68,7 @@ AUDIT_TOOL_SOURCES = (
     "scripts/check-axiom-coverage.sh",
     "scripts/check_axiom_coverage.lean",
     "scripts/lib/comparator-coverage-body.lean",
+    "scripts/lib/comparator-coverage.py",
     "scripts/check.sh",
 )
 
@@ -417,71 +418,21 @@ def cmd_comparator_key(args: list[str]) -> int:
         return 1
 
 
-# Inputs of the Comparator coverage step (scripts/lib/comparator-coverage-body.lean) for the
-# root package, besides the environment.
-HEADLINE_DOC = "docs/api.md"
-HEADLINE_HEADING = "## Headline results"
-COVERAGE_EXEMPTIONS = "scripts/comparator/exemptions.json"
-COVERAGE_CONTRACT = "comparator.json"
-
-
-def headline_section(text: str) -> tuple[int, list[str]]:
-    """The number of heading lines and the lines after the first one, up to the next line that
-    starts with `# ` or `## `. Lines are split on `\n` only, as the Lean step splits them; the
-    Lean step reads exactly these lines when the heading occurs once, and fails otherwise."""
-    lines = text.split("\n")
-    heads = [i for i, line in enumerate(lines) if line.rstrip() == HEADLINE_HEADING]
-    if not heads:
-        return 0, []
-    section = []
-    for line in lines[heads[0] + 1:]:
-        stripped = line.rstrip()
-        if stripped.startswith("# ") or stripped.startswith("## "):
-            break
-        section.append(line)
-    return len(heads), section
-
-
-def read_optional(path: Path) -> bytes:
+def snapshot_names(snapshot_path: str) -> list[str]:
+    """Every name the coverage step looks up, from the snapshot that
+    `scripts/lib/comparator-coverage.py step --out-json` wrote together with the step itself."""
     try:
-        return path.read_bytes()
-    except FileNotFoundError:
-        return b"\0missing"
-    except OSError as error:
-        raise KeyError_(f"cannot read {path}: {error.strerror or error}") from None
-
-
-def coverage_names() -> list[str]:
-    """Every name the coverage step can look up: the names of the headline entries (read as the
-    Lean step reads them), the exemption names and the contract targets. Unreadable input gives
-    fewer names; the Lean step itself reports malformed input."""
-    names: set[str] = set()
-    try:
-        _, section = headline_section((ROOT / HEADLINE_DOC).read_text(encoding="utf-8"))
-        for line in section:
-            parts = line.rstrip().split("`")
-            if line.startswith("- ") and len(parts) > 1:
-                names.add(parts[1])
-    except (OSError, UnicodeError):
-        pass
-    try:
-        for entry in json.loads((ROOT / COVERAGE_EXEMPTIONS).read_text(encoding="utf-8")):
-            if isinstance(entry, dict) and isinstance(entry.get("name"), str):
-                names.add(entry["name"])
-    except (OSError, UnicodeError, ValueError, TypeError):
-        pass
-    try:
-        contract = json.loads((ROOT / COVERAGE_CONTRACT).read_text(encoding="utf-8"))
-        for field in ("theorem_names", "definition_names"):
-            for name in contract.get(field) or []:
-                if isinstance(name, str):
-                    names.add(name)
-    except (OSError, UnicodeError, ValueError, TypeError, AttributeError):
-        pass
+        snap = json.loads(Path(snapshot_path).read_text(encoding="utf-8"))
+        names = set(snap["headlines"]) | set(snap["targets"])
+        names |= {name for name, _ in snap["exemptions"]}
+    except (OSError, UnicodeError, ValueError, KeyError, TypeError) as error:
+        raise KeyError_(f"cannot read the coverage snapshot {snapshot_path}: {error}") from None
+    if not all(isinstance(n, str) for n in names):
+        raise KeyError_(f"malformed coverage snapshot {snapshot_path}")
     return sorted(names)
 
 
-def coverage_locate(sources: list[str]) -> tuple[dict[str, str], list[str]]:
+def coverage_locate(snapshot_path: str, sources: list[str]) -> tuple[dict[str, str], list[str]]:
     """Map each coverage name to the module whose `clean` list (pinned names) contains it.
     A source is `jsonl:<file>` (one audit record per line) or `modules:<file>` (the
     `{"modules": {...}}` output of an audit run)."""
@@ -503,7 +454,7 @@ def coverage_locate(sources: list[str]) -> tuple[dict[str, str], list[str]]:
             for name in names:
                 clean[name] = module
     located, unlocated = {}, []
-    for name in coverage_names():
+    for name in snapshot_names(snapshot_path):
         if name in clean:
             located[name] = clean[name]
         else:
@@ -520,10 +471,15 @@ def read_keys(path: str) -> dict[str, str]:
 
 
 def cmd_coverage_modules(args: list[str]) -> int:
-    """`coverage-modules <source>...`: the modules declaring the coverage names, one per line.
-    Exit 3 (after printing them) when some name is in no source; the names go to stderr."""
+    """`coverage-modules <snapshot.json> <source>...`: the modules declaring the names of the
+    snapshot, one per line. Exit 3 (after printing them) when some name is in no source; those
+    names go to stderr."""
+    if not args:
+        print("usage: incremental-cache.py coverage-modules <snapshot.json> <source>...",
+              file=sys.stderr)
+        return 64
     try:
-        located, unlocated = coverage_locate(args)
+        located, unlocated = coverage_locate(args[0], args[1:])
     except KeyError_ as error:
         print(f"ERROR: {error}", file=sys.stderr)
         return 1
@@ -535,38 +491,40 @@ def cmd_coverage_modules(args: list[str]) -> int:
 
 
 def cmd_coverage_key(args: list[str]) -> int:
-    """`coverage-key <keys.tsv> <source>...`: the key of a Comparator coverage pass. It hashes
-    the coverage step, the headline section, the exemption and contract files and the audit
-    key of every module that declares a coverage name; a module key covers that module's whole
-    import closure, so the facts the step reads about the name are unchanged while it is.
-    Exit 3 when some name is in no source (no key can be formed)."""
+    """`coverage-key <keys.tsv> <snapshot.json> <source>...`: the key of a pass of the
+    Comparator coverage step. The snapshot is the one `scripts/lib/comparator-coverage.py step
+    --out-json` wrote together with the step that Lean ran, so the key describes the inputs Lean
+    saw, whenever it is formed and whatever the live files hold by then. It hashes that snapshot
+    (without its `partial` flag, which only says which environment ran it) and the audit key of
+    every module that declares one of its names; a module key covers that module's import
+    closure and the step's own code (AUDIT_TOOL_SOURCES). Exit 3 when some name is in no source
+    (no key can be formed)."""
     if len(args) < 2:
-        print("usage: incremental-cache.py coverage-key <keys.tsv> <source>...", file=sys.stderr)
+        print("usage: incremental-cache.py coverage-key <keys.tsv> <snapshot.json> <source>...",
+              file=sys.stderr)
         return 64
     try:
         keys = read_keys(args[0])
-        located, unlocated = coverage_locate(args[1:])
+        snap = json.loads(read_nonempty(Path(args[1]), "the coverage snapshot"))
+        if not isinstance(snap, dict) or snap.get("input_errors"):
+            raise KeyError_("the coverage snapshot has input errors")
+        snap.pop("partial", None)
+        located, unlocated = coverage_locate(args[1], args[2:])
         if unlocated:
             for name in unlocated:
                 print(f"UNLOCATED {name}", file=sys.stderr)
             return 3
         digest = hashlib.sha256()
         digest.update(DOMAIN_COMPARATOR_COVERAGE)
-        body = "scripts/lib/comparator-coverage-body.lean"
-        framed(digest, body, read_nonempty(ROOT / body, body))
-        count, section = headline_section(
-            read_nonempty(ROOT / HEADLINE_DOC, HEADLINE_DOC).decode("utf-8"))
-        framed(digest, "headline-section",
-               f"{count}\n".encode("ascii") + "\n".join(section).encode("utf-8"))
-        for name in (COVERAGE_EXEMPTIONS, COVERAGE_CONTRACT):
-            framed(digest, name, read_optional(ROOT / name))
+        canonical = json.dumps(snap, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+        framed(digest, "snapshot", canonical.encode("utf-8"))
         for module in sorted(set(located.values())):
             if module not in keys:
                 raise KeyError_(f"no audit key for module {module}")
             framed(digest, module, keys[module].encode("ascii"))
         sys.stdout.write(digest.hexdigest() + "\n")
         return 0
-    except (KeyError_, OSError, UnicodeError) as error:
+    except (KeyError_, OSError, UnicodeError, ValueError) as error:
         print(f"ERROR: {error}", file=sys.stderr)
         return 1
 

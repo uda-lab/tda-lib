@@ -1096,6 +1096,9 @@ doc="$(awk '/^Columns/{on=1;next} on && /^  [a-z_]+ /{printf "%s%s", (n++ ? "\\t
   || { echo "FAIL [inventory:columns]: header '$cols' differs from documented '$doc'"; exit 1; }
 echo "public-theorem inventory columns OK"
 
+# The Comparator coverage inputs: reader, record key and CI routing (no Lean).
+fenv python3 scripts/test-comparator-coverage.py
+
 # Resource locking is tested in isolated fake workspaces, without the host's active locks.
 fenv bash scripts/agent/test-build-resources.sh
 fenv bash scripts/agent/test-build-docs-lock.sh

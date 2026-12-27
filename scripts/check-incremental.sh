@@ -143,11 +143,13 @@ module_key() {
   printf '%s\n' "$keys_output" | awk -F'\t' -v m="$1" '$1 == m { print $2; found=1 } END { exit !found }'
 }
 
-# write_coverage_record <source>...: record a passed Comparator coverage step under the key of
-# its inputs (scripts/lib/incremental-cache.py coverage-key); the sources locate the modules
-# that declare the headline, exemption and target names. No key, no record.
+# write_coverage_record <snapshot.json> <source>...: record a passed Comparator coverage step
+# under the key of the inputs it ran on (scripts/lib/incremental-cache.py coverage-key); the
+# sources locate the modules that declare the headline, exemption and target names. No key, no
+# record.
 write_coverage_record() {
   local key
+  [ -s "$1" ] || return 0
   key="$(python3 "$CACHE_PY" coverage-key "$keys_file" "$@" 2>/dev/null)" || return 0
   printf '{"schema":1,"kind":"comparator-coverage"}' \
     | python3 "$CACHE_PY" write-record "$key" comparator-coverage \
@@ -189,7 +191,8 @@ run_full_mode() {
       printf '{"schema":1,"kind":"comparator"}' | python3 "$CACHE_PY" write-record "$refreshed_comparator_key" comparator \
         || echo "WARNING: could not refresh the Comparator record." >&2
     fi
-    write_coverage_record "modules:$SCRATCH/full-gate-module-audit.json"
+    write_coverage_record "$SCRATCH/comparator-coverage-snapshot.json" \
+      "modules:$SCRATCH/full-gate-module-audit.json"
   fi
 
   echo "INCREMENTAL CHECK OK (fell back to full: $reason)"
@@ -251,16 +254,22 @@ fi
 # sandboxed run is skipped independently of the audit/coverage decision, on its own key.
 # ------------------------------------------------------------------------------------------- #
 
-# Comparator coverage (scripts/lib/comparator-coverage-body.lean): a recorded pass is reused
-# when its key matches, i.e. the coverage inputs and every module declaring one of its names
-# are unchanged. Otherwise the step runs in the selective Lean file below, which then also
-# imports the reused modules that declare those names; a name no loaded module declares is
-# left to the full gate.
+# Comparator coverage (scripts/lib/comparator-coverage-body.lean): the inputs are read once,
+# here, into the step that Lean runs and the snapshot its record key is formed from. A recorded
+# pass is reused when that key matches, i.e. the inputs and every module declaring one of their
+# names are unchanged. Otherwise the step runs in the selective Lean file below, which then also
+# imports the reused modules that declare those names; a name no loaded module declares is left
+# to the full gate.
+coverage_step="$WORK/comparator-coverage.lean"
+coverage_snapshot="$WORK/comparator-coverage-snapshot.json"
+python3 "$ROOT/scripts/lib/comparator-coverage.py" step --package root --repo "$ROOT" --partial \
+  --out-lean "$coverage_step" --out-json "$coverage_snapshot" \
+  || run_full_mode "the Comparator coverage inputs could not be read"
 coverage_run=1
 coverage_imports=()
 coverage_key_status=0
-coverage_key="$(python3 "$CACHE_PY" coverage-key "$keys_file" "jsonl:$reused_record_file" 2>/dev/null)" \
-  || coverage_key_status=$?
+coverage_key="$(python3 "$CACHE_PY" coverage-key "$keys_file" "$coverage_snapshot" \
+  "jsonl:$reused_record_file" 2>/dev/null)" || coverage_key_status=$?
 if [ "$coverage_key_status" -eq 0 ]; then
   coverage_record_status=0
   python3 "$CACHE_PY" read-record "$coverage_key" comparator-coverage >/dev/null || coverage_record_status=$?
@@ -272,8 +281,8 @@ if [ "$coverage_key_status" -eq 0 ]; then
 fi
 if [ "$coverage_run" = 1 ]; then
   located_status=0
-  located="$(python3 "$CACHE_PY" coverage-modules "jsonl:$reused_record_file" 2>"$WORK/coverage-unlocated")" \
-    || located_status=$?
+  located="$(python3 "$CACHE_PY" coverage-modules "$coverage_snapshot" "jsonl:$reused_record_file" \
+    2>"$WORK/coverage-unlocated")" || located_status=$?
   case "$located_status" in
     0|3) ;;
     *) run_full_mode "the modules declaring the Comparator coverage names could not be determined" ;;
@@ -308,12 +317,10 @@ if [ "${#need_audit[@]}" -gt 0 ] || [ "$coverage_run" = 1 ]; then
   else
     printf 'import Lean.Data.Json\n' >>"$generated"
   fi
-  coverage_scope=""
   if [ "$coverage_run" = 1 ]; then
-    cat "$ROOT/scripts/lib/comparator-coverage-body.lean" >>"$generated"
-    coverage_scope=partial
+    cat "$coverage_step" >>"$generated"
   fi
-  if ! TDA_COMPARATOR_COVERAGE_SCOPE="$coverage_scope" "$ROOT/scripts/lean.sh" lake env lean "$generated"; then
+  if ! "$ROOT/scripts/lean.sh" lake env lean "$generated"; then
     echo "ERROR: incremental audit or Comparator coverage failed (modules audited: ${need_audit[*]-none})" >&2
     exit 1
   fi
@@ -408,9 +415,9 @@ esac
 
 if [ "$coverage_run" = 1 ]; then
   if [ -s "$fresh_json" ]; then
-    write_coverage_record "jsonl:$reused_record_file" "modules:$fresh_json"
+    write_coverage_record "$coverage_snapshot" "jsonl:$reused_record_file" "modules:$fresh_json"
   else
-    write_coverage_record "jsonl:$reused_record_file"
+    write_coverage_record "$coverage_snapshot" "jsonl:$reused_record_file"
   fi
 fi
 
