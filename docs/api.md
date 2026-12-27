@@ -7939,7 +7939,8 @@ plus `(ci * p + xi) * d + yi`. The first block starts at zero and the second at 
 where `q` is the first-grid cell count and `a,b` are the token counts of `L,N`.
 The component checks
 `rowsValid`, `withinValid`, `naturalValid` and `roundTripValid` act on the rows read by `readRows`,
-and `readRows_map_idxOf` gives the selected positions of one row as the positions of its true bits.
+and `checkRows` combines them. `readRows_map_idxOf` gives the selected positions of one row as the
+positions of its true bits, since `tokens_map_idxOf` numbers the tokens by position.
 `checkReeb_length` fixes the length of every accepted certificate, and `checkReeb_iff`
 characterizes `ReebAt g L N (eps r)` by the existence of an accepted certificate.
 
