@@ -1,3 +1,4 @@
+import TDA.Simplicial.BinaryCoordinates
 import TDA.Simplicial.FiniteComplex
 import TDA.Simplicial.FiniteHomology
 
@@ -19,9 +20,6 @@ open scoped BigOperators Matrix
 namespace TDA.Simplicial.Localization
 
 variable {n : ℕ}
-
-/-- The binary coefficient field. -/
-abbrev F : Type := ZMod 2
 
 /-- The degreewise face enumeration of a finite complex. The sum in `cost`, the boundaries in
 `attainable` and the statements of this namespace that sum over faces use it. -/
