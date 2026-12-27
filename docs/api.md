@@ -5556,6 +5556,36 @@ and 3, the raw input bridge, and the rooted padding and spoke facts. Public fixt
 `TDA.Persistence.Morse.Optimal.WireGraphExamples.single_edge_raw_wire_bridge` and
 `TDA.Persistence.Morse.Optimal.WireGraphExamples.single_edge_rooted_face_facts`.
 
+The separate `tda-frontier` package adds `TDAFrontier.Persistence.Morse.Optimal.Hardness`, in the
+same namespace, which reduces `Cslib.Complexity.VertexCover` to `morseYes`. `denseEdges G` lists
+the pairs `(i, j)` with `i < j < G.distinctVertices.length` whose declared vertices are adjacent,
+in lexicographic order; positions count from `0`. `mem_denseEdges` and `denseEdges_nodup`
+characterize the list, and `denseGraph G` is the local `Graph` with these edges
+(`denseGraph_n`, `denseGraph_edges`, `denseGraph_edges_length`, `mem_denseGraph_edges`).
+`exists_cover_denseGraph_iff` matches covers of at most `k` declared vertices with covers of at
+most `k` positions. `reduceVC x` is `toWireRaw` of the dense graph with budget `x.k` when
+`x.k ≤ x.graph.vertices.toFinset.card`, and otherwise `toWireRaw 2 [(0, 1)] 0`, the valid wire
+of `singleEdge` with budget zero, which is rejected; it is not the malformed-wire fallback.
+`reduceVC_of_le`, `reduceVC_of_lt` and `reduceVC_threshold` state the two branches and the
+threshold, and `reduceVC_iff` preserves membership.
+
+`targetOneSkeleton G` is the graph of edges of `target G`, and `rootedTwoDimensional G` asks
+that it be connected, that every face have at most three vertices and that some face have
+exactly three; `rootedTwoDimensional_target` proves it for every local graph. `reduceVC_decodes`
+decodes every output to `input G` of such a graph, with threshold `capacity G - k`. For a decoded
+input with a maximum certified matching `c`, `mem_morseYes_iff_le_of_max` compares a wire
+threshold with the pair count of `c`; `reduceVC_optimal_threshold` decides the source instance by
+that comparison and `reduceVC_optimal_critical_threshold` by the critical count, using
+`reduceVC_two_mul_threshold_le` and `CertifiedMatching.critical_length_add`.
+`exists_max_certifiedMatching` and `reduceVC_exists_optimal` supply a maximum. The results concern
+deciding the threshold on the emitted connected, possibly non-pure, dimension-two family, not
+checking a supplied matching. `TDAFrontier.Persistence.Examples` checks a sparse source graph
+whose declarations `[1000000, 9, 1000000]` and five edges normalize to two positions and one
+edge, with thresholds `253`, `252`, `251` and `253` at the budgets `0` to `3` (the last one from
+the fixed branch), and the empty source graph: at budget `0` it gives the eleven faces of the
+rooted padding triangle, threshold `4` and maximum pair count `4`; at budget `1` it gives the
+fixed branch.
+
 ## Unit cancellation of filtered based complexes
 
 `TDA.Persistence.Morse.UnitCancellation` (imported by `TDA.Persistence`, namespace
