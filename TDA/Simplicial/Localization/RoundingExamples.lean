@@ -63,14 +63,8 @@ private noncomputable abbrev loopReference : Cycle1 loop.base :=
   InternalLocalizationFixtures.onesCycle loop.base InternalLocalizationFixtures.unfilled_skel
 
 private theorem loop_reference_cost : cost loop.base loop.weight loopReference.val = 4 := by
-  let g (s : Finset (Fin 3)) : ℕ :=
-    if (1 : F) = 0 then 0 else if s = {0, 2} then 2 else 1
-  have h (s : Finset (Fin 3)) :
-      s ∈ loop.base.faces.filter (fun s => s.card = 2) ↔
-        s ∈ loop.base.toPre ∧ s.card = 2 := by
-    rw [Finset.mem_filter, FiniteComplex.mem_toPre]
-  change (∑ e : EdgeOf loop.base, g e.val) = 4
-  rw [← Finset.sum_subtype _ h g]
+  refine (loop.base.sum_face (d := 1) fun s =>
+    if (1 : F) = 0 then 0 else if s = {0, 2} then 2 else 1).trans ?_
   decide
 
 private theorem loop_no_triangles (t : Face loop.base.toPre 2) : False := by
