@@ -1,6 +1,7 @@
 import TDAFrontier.Reeb.Complexity.CheckCost
 import TDAFrontier.Reeb.Complexity.Encoding
 import TDAFrontier.Reeb.Complexity.GraphReductions
+import TDAFrontier.Reeb.Complexity.Hardness
 import TDAFrontier.Reeb.Complexity.Membership
 
 namespace TDAFrontier.Reeb.Examples
@@ -461,5 +462,99 @@ example : (singletonWitness ++ List.replicate 860934412 false).length =
     (b := 860934412) (by decide +kernel) (by norm_num [singletonWitness]) singleton_accepted
   refine ⟨h.1, h.2, ?_⟩
   rw [verifyM, h.2, show validMerge singletonPair = true by decide +kernel, Bool.true_and]
+
+/-! ### The reduction from 3-Partition -/
+
+open Cslib.Complexity
+
+/-- Six items of size two in two groups with target six. -/
+private def equalItems : ThreePartitionInstance := ⟨[2, 2, 2, 2, 2, 2], 2, 6⟩
+
+/-- Three items always have the sum twelve or fourteen, and never the target thirteen. -/
+private def unsolvable : ThreePartitionInstance := ⟨[4, 4, 4, 4, 4, 6], 2, 13⟩
+
+private theorem equalItems_mem : equalItems ∈ ThreePartition :=
+  ⟨⟨by decide, by decide, by decide, by decide⟩, fun i => ⟨i.val / 3, by
+    have : i.val < 6 := i.isLt
+    change i.val / 3 < 2
+    omega⟩, by unfold IsThreePartition; decide⟩
+
+private theorem unsolvable_valid : ThreePartitionInstance.Valid unsolvable :=
+  ⟨by decide, by decide, by decide, by decide⟩
+
+private theorem unsolvable_size (i : Fin unsolvable.numbers.length) :
+    unsolvable.numbers[i] = 4 + if i.val = 5 then 2 else 0 := by
+  revert i
+  decide
+
+private theorem unsolvable_not_mem : unsolvable ∉ ThreePartition := by
+  rintro ⟨h, assign, hassign⟩
+  have hsum : _ = 13 := hassign ⟨0, h.numGroups_pos⟩
+  have hcard := fiber_card_eq_three h hassign ⟨0, h.numGroups_pos⟩
+  simp only [unsolvable_size, Finset.sum_add_distrib, Finset.sum_const, hcard, Finset.sum_ite,
+    smul_eq_mul] at hsum
+  omega
+
+private theorem toTrees_equalItems :
+    toTrees equalItems = writeDecision levels0345 (early (blocks equalItems.numbers)).layers
+      (late (bins 2 6)).layers TDA.Reeb.Complexity.unitRadius := rfl
+
+private theorem toTrees_unsolvable :
+    toTrees unsolvable = writeDecision levels0345 (early (blocks unsolvable.numbers)).layers
+      (late (bins 2 13)).layers TDA.Reeb.Complexity.unitRadius := rfl
+
+/-- The solvable instance gives an accepted pair in both languages. -/
+example : toTrees equalItems ∈ reebProblem ∧ toTrees equalItems ∈ mergeProblem :=
+  ⟨(toTrees_reeb _).1 equalItems_mem, (toTrees_merge _).1 equalItems_mem⟩
+
+/-- Both readers recover the trees of the items and the bins, the four heights and radius one. -/
+example :
+    readR (toTrees equalItems) = some ⟨3, levels0345, (early (blocks equalItems.numbers)).layers,
+      (late (bins 2 6)).layers, TDA.Reeb.Complexity.unitRadius⟩ ∧
+    readM (toTrees equalItems) = some ⟨3, levels0345, early (blocks equalItems.numbers),
+      late (bins 2 6), TDA.Reeb.Complexity.unitRadius⟩ ∧
+    fourHeightUnitRadius (toTrees equalItems) := by
+  rw [toTrees_equalItems]
+  exact ⟨readR_writeDecision _ _ _ _, readM_writeDecision _ _ _ _, _, _,
+    readR_writeDecision _ _ _ _⟩
+
+/-- The valid instance without a solution gives a rejected pair in both languages. The pair is the
+one of its own items and bins. -/
+example :
+    toTrees unsolvable ∉ reebProblem ∧ toTrees unsolvable ∉ mergeProblem ∧
+    readM (toTrees unsolvable) = some ⟨3, levels0345, early (blocks unsolvable.numbers),
+      late (bins 2 13), TDA.Reeb.Complexity.unitRadius⟩ :=
+  ⟨fun h => unsolvable_not_mem ((toTrees_reeb _).2 h),
+    fun h => unsolvable_not_mem ((toTrees_merge _).2 h),
+    toTrees_unsolvable ▸ readM_writeDecision _ _ _ _⟩
+
+private theorem fixedNoCode_eq_write :
+    fixedNoCode = writeDecision levels0345 (early (blocks [2])).layers (late (bins 2 1)).layers
+      TDA.Reeb.Complexity.unitRadius := rfl
+
+/-- Both readers accept the fixed code of the invalid instances. -/
+example :
+    readR fixedNoCode = some ⟨3, levels0345, (early (blocks [2])).layers,
+      (late (bins 2 1)).layers, TDA.Reeb.Complexity.unitRadius⟩ ∧
+    readM fixedNoCode = some ⟨3, levels0345, early (blocks [2]), late (bins 2 1),
+      TDA.Reeb.Complexity.unitRadius⟩ := by
+  rw [fixedNoCode_eq_write]
+  exact ⟨readR_writeDecision _ _ _ _, readM_writeDecision _ _ _ _⟩
+
+/-- No items and no groups, an item of size zero, an item at the lower bound, and an item at the
+upper bound: each instance is invalid and gives the fixed code, which both languages reject. -/
+example : ∀ x ∈ ([⟨[], 0, 0⟩, ⟨[0, 1, 2], 1, 3⟩, ⟨[2, 3, 3], 1, 8⟩, ⟨[3, 3, 3, 3, 3, 5], 2, 10⟩] :
+      List ThreePartitionInstance),
+    toTrees x = fixedNoCode ∧ toTrees x ∉ reebProblem ∧ toTrees x ∉ mergeProblem := by
+  have hmem : (⟨[], 0, 0⟩ : ThreePartitionInstance) ∉ ThreePartition :=
+    fun h => absurd h.1.numGroups_pos (by decide)
+  have hcode : toTrees ⟨[], 0, 0⟩ = fixedNoCode := rfl
+  have hreeb : fixedNoCode ∉ reebProblem := fun h => hmem ((toTrees_reeb _).2 (hcode ▸ h))
+  have hmerge : fixedNoCode ∉ mergeProblem := fun h => hmem ((toTrees_merge _).2 (hcode ▸ h))
+  have hall {x : ThreePartitionInstance} (h : toTrees x = fixedNoCode) :
+      toTrees x = fixedNoCode ∧ toTrees x ∉ reebProblem ∧ toTrees x ∉ mergeProblem :=
+    ⟨h, h ▸ hreeb, h ▸ hmerge⟩
+  simp only [List.forall_mem_cons, List.not_mem_nil, false_imp_iff, implies_true, and_true]
+  exact ⟨hall rfl, hall rfl, hall rfl, hall rfl⟩
 
 end TDAFrontier.Reeb.Examples

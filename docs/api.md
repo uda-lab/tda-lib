@@ -8206,14 +8206,26 @@ A certificate for `x` has the length `membershipBound.eval (encDecision x).lengt
 also requires `validMerge x`. Both verifiers accept a shorter padding when they are applied
 directly. `verifyR_poly` and `verifyM_poly` are the machine certificates.
 
-### From 3-Partition to merge trees
+### NP-completeness of Reeb and merge interleavings
 
-Import `TDAFrontier.Reeb.Complexity.Hardness` for `toTrees`, a map from 3-Partition instances to
-decision codes with the radius `unitRadius` and the heights `0, 3, 4, 5`. A valid instance with
-the sizes `xs`, `m` groups and the target `B` gives the merge trees `early (blocks xs)` and
-`late (bins m B)`. An invalid instance gives `fixedNoCode`, the code of `early (blocks [2])` and
-`late (bins 2 1)`. `toTrees_poly` is the machine certificate, with all numbers of the instance
-written in unary.
+Import `TDAFrontier.Reeb.Complexity.Hardness` for `reeb_npComplete` and `merge_npComplete`:
+deciding a Reeb interleaving at a given rational radius, and deciding a strict-cut merge
+interleaving, are NP-complete under the encoding `encDecision`.
+`reeb_fourHeightUnitRadius_npHard` and `merge_fourHeightUnitRadius_npHard` state that both
+problems are NP-hard already for the codes with the heights `0, 3, 4, 5` and radius one, which
+`fourHeightUnitRadius` describes.
+
+The reduction is `toTrees`, a map from 3-Partition instances to decision codes with the radius
+`unitRadius` and the heights `0, 3, 4, 5`. A valid instance with the sizes `xs`, `m` groups and
+the target `B` gives the merge trees `early (blocks xs)` and `late (bins m B)`. An invalid
+instance gives `fixedNoCode`, the code of `early (blocks [2])` and `late (bins 2 1)`.
+`toTrees_poly` is the machine certificate, with all numbers of the instance written in unary.
+`toTrees_reeb` and `toTrees_merge` have no hypothesis on the instance. They state that it is in
+`ThreePartition`, that is, valid with a solution, exactly when its code is in `reebProblem`, and
+exactly when its code is in `mergeProblem`. An invalid instance is outside `ThreePartition` even
+if its items can be grouped. The two trees have one atom for every unit of the items and of the
+bins, so the size of the code is polynomial in the values of the numbers and not in their binary
+length.
 
 ### Geometric smoothing and distance formulas
 
