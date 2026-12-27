@@ -18,3 +18,4 @@ import TDAFrontier
 #print axioms TDA.Simplicial.Localization.parityWire_iff._proof_1_5
 #print axioms TDA.Simplicial.Localization.parityWire_iff._proof_1_7
 #print axioms TDA.Simplicial.Localization.parityWire_valid._simp_1_2
+#print axioms TDA.Simplicial.Localization.parityWire_poly

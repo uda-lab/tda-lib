@@ -1962,6 +1962,14 @@ one-row wire. `parityWire_valid` and `parityWire_bound` give validity and the st
 `parityWire_empty_iff` gives the empty override's minimum threshold. For `0 < a` and nonempty
 `S`, `parityWire_iff` identifies feasibility at threshold `t` with the existence of a Boolean
 assignment whose unsatisfied equation occurrence count, multiplied by `8 * a`, is at most `t`.
+The private `replicatedColumn_poly` implementation lemma certifies the exact function
+`fun p : Dense.Input × ℕ => replicatedColumn b p.1 p.2` on every typed input pair under
+`encProd Dense.encInput encUnary → encList encUnary`; each row uses `getD j false`, including
+ragged rows. The private `denseToEquationWire_poly` implementation lemma certifies the exact
+`denseToEquationWire a` from `Dense.encInput` to `encEq` on every typed `Dense.Input`, including
+`a = 0`. `parityWire_poly` is the public certificate for the exact `parityWire a` from
+`XORSAT.encoding` to H8's right-nested output encoding `encEq` on every typed `XORSAT.System`,
+for each fixed `a`.
 
 `TDA.Simplicial.LocalizationTransferClientExamples` (imported by `TDA.Simplicial.Examples`) uses the
 rounding, the transfer and the wires as a client would.
