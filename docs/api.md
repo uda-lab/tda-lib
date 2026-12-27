@@ -3659,8 +3659,8 @@ give its promise reduction and the resulting hardness.
 bounds on every promised pair, `estimator_separates` puts `distancePromise` in `PromiseP encPair`,
 and `estimator_implies_P_eq_NP` concludes `P enc = NP enc` for every source encoding.
 `HardnessExamples` checks the invalid repeated-variable clause, all eight sign vectors, the empty
-CNF, sparse labels above `2^100`, the producer equations for the two nontrivial masks, the fixed
-NO wire shape, and strict rejection of equality at `3`.
+CNF, sparse labels at and above `2^100`, the producer equations for the two nontrivial masks, the
+fixed NO wire shape, and strict rejection of equality at `3`.
 
 ### Finite presentations of categorical colimits
 

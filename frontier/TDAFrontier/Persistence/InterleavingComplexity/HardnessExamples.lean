@@ -108,11 +108,17 @@ theorem allEightSignsPromiseReductionFixture :
     pairHasDistance (reduceSATPromise allEightSignVectors) 3 :=
   reduceSATPromise_no_distance allEightSignVectors allEightSignVectors_notEUThreeSAT
 
-/-- The all-eight-sign mask is emitted by the certified grade and row producers. -/
+/-- The all-eight-sign CNF is emitted through the certified mask, grade and row producers. -/
 theorem allEightSignsProducerFixture :
-    emitMask allEightMask = emitMaskLists
+    reduceSAT allEightSignVectors = emitMaskLists
       (maskToBirthLists allEightMaskInput, relationRows allEightMaskInput) := by
-  simpa [allEightMaskInput] using emitMask_eq_emitMaskLists allEightMask
+  calc
+    reduceSAT allEightSignVectors = emitMask allEightMask := by
+      simpa [reduceSAT, allEightMask] using
+        emit_eq_emitMask_of_syntax allEightSignVectors allEightSignVectors_valid
+    _ = emitMaskLists
+        (maskToBirthLists allEightMaskInput, relationRows allEightMaskInput) := by
+      simpa [allEightMaskInput] using emitMask_eq_emitMaskLists allEightMask
 
 /-- The empty CNF is a YES instance for both reductions, with exact promised distance `1`. -/
 theorem emptyCNFReductionFixture :
@@ -122,7 +128,7 @@ theorem emptyCNFReductionFixture :
   · exact (reduceSAT_iff ([] : CNF ℕ)).mp emptyCNF_memEUThreeSAT
   · exact reduceSATPromise_yes_distance ([] : CNF ℕ) emptyCNF_memEUThreeSAT
 
-/-- Sparse labels above `2^100` are densely relabeled, and both reductions preserve the YES
+/-- Sparse labels at `2^100` and above are densely relabeled, and both reductions preserve the YES
 answer. -/
 theorem sparseLargeLabelReductionFixture :
     sparseLargeLabelFormula ∈ EUThreeSAT ∧
@@ -132,12 +138,18 @@ theorem sparseLargeLabelReductionFixture :
   · exact (reduceSAT_iff sparseLargeLabelFormula).mp sparseLabels_memEUThreeSAT
   · exact reduceSATPromise_yes_distance sparseLargeLabelFormula sparseLabels_memEUThreeSAT
 
-/-- The sparse-label mask is emitted by the certified grade and row producers without
+/-- The sparse-label CNF is emitted through the certified mask, grade and row producers without
 constructing its matrices. -/
 theorem sparseLargeLabelProducerFixture :
-    emitMask sparseLabelsMask = emitMaskLists
+    reduceSAT sparseLargeLabelFormula = emitMaskLists
       (maskToBirthLists sparseLabelsMaskInput, relationRows sparseLabelsMaskInput) := by
-  simpa [sparseLabelsMaskInput] using emitMask_eq_emitMaskLists sparseLabelsMask
+  calc
+    reduceSAT sparseLargeLabelFormula = emitMask sparseLabelsMask := by
+      simpa [reduceSAT, sparseLabelsMask] using
+        emit_eq_emitMask_of_syntax sparseLargeLabelFormula (by decide)
+    _ = emitMaskLists
+        (maskToBirthLists sparseLabelsMaskInput, relationRows sparseLabelsMaskInput) := by
+      simpa [sparseLabelsMaskInput] using emitMask_eq_emitMaskLists sparseLabelsMask
 
 /-- The strict estimator cutoff rejects equality at the gap threshold. -/
 theorem strictCutoffAtThree : decide ((3 : ℚ) < 3) = false := by
