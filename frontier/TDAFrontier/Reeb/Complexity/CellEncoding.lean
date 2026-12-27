@@ -2,7 +2,7 @@ import TDA.Reeb.Complexity.Wire
 import TDA.Reeb.Complexity.Cells
 import TDA.Reeb.Complexity.CellShifts
 import TDA.Reeb.Complexity.CellEnumeration
-import TDAFrontier.Reeb.Complexity.Encoding
+import TDAFrontier.Reeb.Complexity.EncodingBase
 import Cslib.Computability.Encoding.Basic
 import CslibFrontier.Tactic.PolyTime
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Sum
@@ -401,10 +401,6 @@ theorem aroundCode_gridRead {n : ℕ} {hs : List FractionCode} {g : Grid n}
     let e : Fin m := ⟨i, hi'⟩
     have hleft := hpoint e.castSucc
     have hright := hpoint e.succ
-    have hleft' : fractionValue (output.getD i (false, 0, 1)) = target.q e.castSucc := by
-      simpa [e] using hleft
-    have hright' : fractionValue (output.getD (i + 1) (false, 0, 1)) = target.q e.succ := by
-      simpa [e] using hright
     have hargs : (output.getD i (false, 0, 1), output.getD (i + 1) (false, 0, 1)) =
         (output.getD e.castSucc.val (false, 0, 1),
           output.getD e.succ.val (false, 0, 1)) := by
@@ -703,7 +699,7 @@ theorem cellCodes_gridRead {n : ℕ} {hs : List FractionCode} {g : Grid n}
     omega
   simp [cellCodes, hvalid, hlen, cellPairsAt_cells]
 
-/-- The output cell-code count is bounded quadratically by the encoded grid length. -/
+/-- The output cell-code count is bounded quadratically by the height-list length. -/
 theorem cellCodes_length_le {n : ℕ} {hs : List FractionCode} {g : Grid n}
     (hg : GridRead hs g) :
     (cellCodes hs).length ≤ 1 + (hs.length + 2)^2 := by

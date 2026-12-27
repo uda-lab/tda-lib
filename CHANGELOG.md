@@ -46,7 +46,7 @@ cross-version compatibility promise.
   `TDA.Reeb.Complexity.readR_layer_reads` and
   `TDA.Reeb.Complexity.WireDiagram.read_asMerge_isSome_eq` expose the raw parser boundaries.
 
-- `TDAFrontier.Reeb.Complexity.CellEncoding` adds the explicitly tagged finite-cell encoding,
+- `TDAFrontier.Reeb.Complexity.Encoding` exposes the explicitly tagged finite-cell encoding,
   polynomial-time constructors and eliminator, exact rational grid expansion and bottom-first
   lexicographic cell enumeration, with ordered bridges to `around` and `cells`. The raw fraction
   value equations and one-shift encoded-length bound support linear bit bounds through two

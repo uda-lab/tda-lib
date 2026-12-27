@@ -7879,7 +7879,7 @@ parallel arc occurrences; merge syntax rejects repeated left indices.
 
 #### Tagged cells and ordered grid expansion
 
-Import `TDAFrontier.Reeb.Complexity.CellEncoding` for `CellCode := Option (ℕ × ℕ)` and
+Import `TDAFrontier.Reeb.Complexity.Encoding` for `CellCode := Option (ℕ × ℕ)` and
 `encCellCode`, whose explicit tag encodes bottom as `[false]` and an endpoint pair as `true`
 followed by its framed pair encoding. `cellCode_none_poly`, `cellCode_some_poly` and
 `cellCodeElim_poly` certify construction and elimination under that encoding.

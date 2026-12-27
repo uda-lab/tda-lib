@@ -1,4 +1,4 @@
-import TDAFrontier.Reeb.Complexity.CellEncoding
+import TDAFrontier.Reeb.Complexity.Encoding
 
 namespace TDAFrontier.Reeb.Examples
 
@@ -47,8 +47,22 @@ example : aroundCode [(false, 1, 0)] unitRadius = [] := by decide
 
 example : cellCodes [(false, 1, 0)] = [] := by decide
 
+example : aroundCode [(true, 0, 1)] unitRadius = [] := by decide
+
+example : cellCodes [(true, 0, 1)] = [] := by decide
+
 example : aroundCode [(false, 1, 2), (false, 2, 4)] unitRadius = [] := by decide
 
+example : cellCodes [(false, 1, 2), (false, 2, 4)] = [] := by decide
+
+example : aroundCode [(false, 2, 4), (false, 1, 2)] unitRadius = [] := by decide
+
+example : cellCodes [(false, 2, 4), (false, 1, 2)] = [] := by decide
+
 example : aroundCode twoHeights (false, 0, 0) = [] := by decide
+
+example : aroundCode twoHeights (true, 1, 1) = [] := by decide
+
+example : aroundCode twoHeights (true, 0, 1) = [] := by decide
 
 end TDAFrontier.Reeb.Examples
