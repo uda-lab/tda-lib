@@ -8,6 +8,13 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `TDAFrontier.Persistence.Morse.Optimal.Hardness` defines the vertex-cover reduction `reduceVC`
+  to rooted Morse wires through the dense graph of a source graph, proves that it preserves
+  membership (`reduceVC_iff`), that every output decodes to a connected rooted complex of
+  dimension two (`reduceVC_decodes`), and that comparing the threshold with the pair count or the
+  critical count of a maximum certified matching decides the source instance
+  (`reduceVC_optimal_threshold`, `reduceVC_optimal_critical_threshold`).
+
 - Shared Reeb wire encodings and raw arithmetic in
   `TDAFrontier.Reeb.Complexity.Encoding` provide
   polynomial-time certificates for fraction, radius and strict-grid scans, signed fraction
@@ -30,6 +37,14 @@ cross-version compatibility promise.
   finranks; and
   `TDA.Persistence.CompactSliceMaximizationClientExamples.interior_candidate_slice_value`
   identifies an interior candidate's actual slice.
+- Downstream interleaving and partner clients in
+  `TDA.Persistence.InterleavingsClientExamples` use fresh modules and diagrams through public
+  imports. `FiniteObservation.supportInterval_module_finiteDimensional` gives pointwise
+  finite-dimensionality of a support module, and
+  `supportInterval_module_isLeftBounded_of_lowerBound` gives left boundedness from a support lower
+  bound. `TDA.Persistence.finitePart_add` and `TDA.Persistence.finitePart_singleton` expose
+  finite-part multiset laws used to enumerate a two-point diagram and verify its unique partner.
+
 - `TDA.Persistence.RationalSliceEvaluationClientExamples` exercises exact rational stored
   evaluation from fresh validated and invalid raw presentations, permutation invariance, finite
   winner classification and witness cost, and indexed chart-bar provenance through public imports.
@@ -42,6 +57,24 @@ cross-version compatibility promise.
   the graph selected by `RGraph.reebGraphOfHeight`. The companion
   `RGraph.HeightPresentation.geometricInterleavingDistance_eq_constructibleHeightDistance`
   equates the distance of supplied presentation graphs with the constructible-height distance.
+
+- Downstream interface lemmas for rounding, support transfer and equation wires, exercised by
+  `TDA.Simplicial.LocalizationTransferClientExamples`:
+  - `Localization.exists_band_round_cost` refines `round_cost` with the coefficients of the rounded
+    filling.
+  - `Localization.residualLE_iff` states a residual bound as the existence of an assignment.
+  - `Localization.equationValid_iff`, the instance `Localization.decidableEquationValid`,
+    `Localization.mat_decodePorts_apply`, `Localization.decodeTarget_apply`,
+    `Localization.mem_equationYes_iff` and `Localization.emitUnit_of_not_valid` describe an
+    equation wire, its decoding and its emission in terms of the wire.
+
+- Downstream interface lemmas for the port complex and its simplex stream, exercised by
+  `TDA.Simplicial.PatchClientExamples`:
+  - `TDA.Simplicial.Patch.DecodedHomology` adds `mem_decoded_iff`, `decoded_downClosed`,
+    `decodedHomologyIso`, `decodedHomologyIso_hom` and `finrank_homology_eq_beta2`, which identify
+    the homology of a complex built from the decoded stream with that of the port complex.
+  - `mat_apply`, `fill_patch` and `loop_row` evaluate a matrix entry, a constant patch filling and a
+    row loop.
 
 - Downstream interface lemmas for support thresholds and the unit-edge subdivision, exercised by
   `TDA.Simplicial.LocalizationMeshClientExamples`:
@@ -125,10 +158,12 @@ cross-version compatibility promise.
 - Exact threshold source gap for three-dimensional matching in
   `TDA.Simplicial.Localization.ExactSource`: `perfect_iff` characterizes threshold `3*q`
   by a perfect matching, and `strict_no` rules out threshold `3*q+2` when no matching exists.
+  `binary_eq_zero_or_one` exposes the two-value coefficient fact used by residual proofs.
   `ExactSourceExamples` checks empty, single, repeated and non-covering occurrence inputs.
 
 - Equation and cycle wires in `TDA.Simplicial.Localization.Wire`. `equationValid`,
-  `decodePorts` and `decodeTarget` validate and decode sources. `equationYes` expresses
+  `decodePorts` and `decodeTarget` validate and decode sources; `decodePorts_row_values`
+  recovers the exact serialized row lists from the decoded columns. `equationYes` expresses
   residual feasibility. `emitUnit` serializes the subdivided complex and its lifted cycle.
   `cycleValid` checks the face records and selected-edge parity, and `cycleYes` expresses
   unit-weight attainability. `emitUnit_decode` establishes output validity, threshold scaling
@@ -139,6 +174,12 @@ cross-version compatibility promise.
   and public-theorem coverage. Its smoke theorem
   `TDA.Simplicial.Localization.equationYes_polyTimeReducible_refl` applies polynomial-time
   reduction reflexivity to the equation-wire YES problem for any binary encoding.
+
+- In the Frontier Simplicial package, `systemOfDM` serializes the exact 3DM equation system
+  with a global candidate-coordinate range check, and `dm_poly` proves polynomial-time
+  computability under unary 3DM and right-nested equation-wire encodings. The correspondence
+  theorem identifies equation feasibility with perfect three-dimensional matching. Reusable
+  list/count certificates are exposed from `TDAFrontier.Basic.ListCounts`.
 
 - Finite-grid interleaving tests in `TDA.Reeb.Complexity.RoundTrip`: `Round` records the two
   composite maps on a second grid, and `tables_iff` characterizes specified-radius interleavings

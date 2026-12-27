@@ -139,7 +139,7 @@ private theorem pentagon_recover {k : ℕ} (x : Face strip.toPre 2 → F)
     attainable strip (fun e => wt e.1) pentagon k :=
   (attainable_iff_filling strip _ pentagon k).mpr ⟨x, hx⟩
 
-/-- The pentagon's own support is a budget, and so is every larger number. -/
+/-- The pentagon's own support is a budget, and so is the larger number `10`. -/
 private theorem pentagon_ten : attainable strip (fun e => wt e.1) pentagon 10 :=
   attainable_mono strip _ (by omega)
     (cost_pentagon ▸ attainable_self strip (fun e => wt e.1) pentagon)
@@ -365,10 +365,10 @@ private theorem old_ends_mem {a b : Fin 5} (hab : a ≠ b)
 
 /-! ### The lift on the segment -/
 
-/-- The boundary of the first triangle, as a cycle of the subdivided complex. -/
+/-- The boundary of the first triangle, as a cycle of the base complex of the plan. -/
 private def baseEar : Cycle1 plan.base := ear
 
-/-- The pentagon, as a cycle of the subdivided complex. -/
+/-- The pentagon, as a cycle of the base complex of the plan. -/
 private def basePentagon : Cycle1 plan.base := pentagon
 
 /-- The lift of a cycle takes on the middle segment the coefficient of the shared edge. -/
