@@ -457,7 +457,7 @@ private theorem selected_coordinate_perm {q m : ℕ} (S : Finset (Fin m))
         _ = ((S.toList.map f).map Fin.val).count a.val := by
           rw [← hmap]
         _ = 1 := by
-          rw [← count_fin_val (S.toList.map f) a]
+          rw [List.count_map_of_injective (S.toList.map f) Fin.val Fin.val_injective a]
           exact hfin
     simpa [List.count_range, hn] using hnat
   · have hq : q ≤ n := Nat.le_of_not_gt hn
@@ -642,7 +642,7 @@ private theorem perfect_iff_matching (inst : ThreeDMInstance)
         _ = (M.map ThreeDMTriple.w).count a.val := by
               calc
                 _ = ((I.map fun i => ((finiteTriples inst hbound).get i).1).map Fin.val).count a.val :=
-                  count_fin_val _ a
+                  (List.count_map_of_injective _ Fin.val Fin.val_injective a).symm
                 _ = (M.map ThreeDMTriple.w).count a.val := by
                   apply congrArg (fun xs : List ℕ => xs.count a.val)
                   calc
@@ -663,7 +663,7 @@ private theorem perfect_iff_matching (inst : ThreeDMInstance)
         _ = (M.map ThreeDMTriple.x).count a.val := by
               calc
                 _ = ((I.map fun i => ((finiteTriples inst hbound).get i).2.1).map Fin.val).count a.val :=
-                  count_fin_val _ a
+                  (List.count_map_of_injective _ Fin.val Fin.val_injective a).symm
                 _ = (M.map ThreeDMTriple.x).count a.val := by
                   apply congrArg (fun xs : List ℕ => xs.count a.val)
                   calc
@@ -684,7 +684,7 @@ private theorem perfect_iff_matching (inst : ThreeDMInstance)
         _ = (M.map ThreeDMTriple.y).count a.val := by
               calc
                 _ = ((I.map fun i => ((finiteTriples inst hbound).get i).2.2).map Fin.val).count a.val :=
-                  count_fin_val _ a
+                  (List.count_map_of_injective _ Fin.val Fin.val_injective a).symm
                 _ = (M.map ThreeDMTriple.y).count a.val := by
                   apply congrArg (fun xs : List ℕ => xs.count a.val)
                   calc
