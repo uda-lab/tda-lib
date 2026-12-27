@@ -1,4 +1,5 @@
 import TDA.Reeb.Complexity.Flags
+import TDA.Reeb.Complexity.Leaves
 import TDAFrontier.Reeb.Complexity.OccurrenceGraph
 import CslibFrontier.Computability.Complexity.Problems.GraphIsomorphism
 
@@ -177,7 +178,7 @@ and a graph with one vertex, which are not isomorphic. -/
 def toGI (x : IsoCode) : GraphIsomorphismInstance :=
   if validPair x then ⟨emitGraph (x, false), emitGraph (x, true)⟩ else ⟨⟨[], []⟩, ⟨[0], []⟩⟩
 
-/-- A code is a valid pair of isomorphic diagrams exactly when its occurrence graphs are
+/-- A code is a valid pair of isomorphic diagrams exactly when the two graphs of `toGI` are
 isomorphic. -/
 theorem toGI_mem_iff (x : IsoCode) : x ∈ isoProblem ↔ toGI x ∈ GraphIsomorphism := by
   rw [mem_isoProblem_iff]

@@ -209,9 +209,9 @@ private def arcCounts : IsoCode := (twoLevels, twoArcs, oneVertexEach)
 private def orientations : IsoCode := (twoLevels, twoBelow, twoAbove)
 private def reattachment : IsoCode := (twoLevels, repeatedEnds, splitEnds)
 private def noTokens : IsoCode := ([(false, 0, 1)], ([[]], []), ([[]], []))
-private def noHeights : IsoCode := ([], ([], []), ([], []))
+private def noHeights : IsoCode := ([], oneVertexEach, oneVertexEach)
 
-/-- An empty height list is invalid and gives graphs with 0 and 1 vertices. -/
+/-- Without heights the code is invalid, whatever its diagrams, and gives 0 and 1 vertices. -/
 example : toGI noHeights = ⟨⟨[], []⟩, ⟨[0], []⟩⟩ := by decide
 
 example : noHeights ∉ isoProblem := by
@@ -265,8 +265,8 @@ example : ([false, true].map fun side =>
     [(24, 22, true, false), (24, 22, false, true)] := by decide +kernel
 
 /-- A position out of range is adjacent to nothing, also when its binary value is large. -/
-example : (nodeAdj (arcCounts, (false, (0, 2))), nodeAdj (arcCounts, (false, (0, 16))),
-    nodeAdj (arcCounts, (false, (2 ^ 64, 0)))) = (true, false, false) := by decide +kernel
+example : (nodeAdj (arcCounts, (false, (0, 2))), nodeAdj (arcCounts, (false, (2, 16))),
+    nodeAdj (arcCounts, (false, (2 ^ 64, 4)))) = (true, false, false) := by decide +kernel
 
 /-- The composite of both reductions keeps the isomorphism of the relabeled graphs. -/
 example : toGI (ofGI ⟨noisyGraph, cleanGraph⟩) ∈ Cslib.Complexity.GraphIsomorphism := by
