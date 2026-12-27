@@ -154,6 +154,22 @@ private theorem layer_reads_of_readPairAt {x : IsoCode} {hl : x.1.length = n + 1
   cases h
   exact ⟨hA, hB⟩
 
+/-- A successful Reeb read exposes the two raw diagrams it decoded. -/
+theorem readR_layer_reads {x : DecisionCode} {g : Grid n} {L N : Layers n} {r : Radius}
+    (h : readR x = some ⟨n, g, L, N, r⟩) :
+    WireDiagram.read x.2.2.1 = some L ∧ WireDiagram.read x.2.2.2 = some N := by
+  unfold readR at h
+  obtain ⟨s, _, h⟩ := Option.bind_eq_some_iff.mp h
+  obtain ⟨⟨m, t, A, B⟩, hp, h⟩ := Option.bind_eq_some_iff.mp h
+  cases h
+  unfold readPair at hp
+  split at hp
+  · contradiction
+  next k hk =>
+    obtain ⟨data, hd, hs⟩ := Option.map_eq_some_iff.mp hp
+    cases hs
+    exact layer_reads_of_readPairAt hd
+
 /-- Both diagrams of a decoded pair have exactly the vertex and arc totals supplied by their
 blocks, and their common level count is the number of supplied heights. -/
 theorem readPair_counts {x : IsoCode} {g : Grid n} {L N : Layers n}
@@ -195,5 +211,65 @@ theorem readM_counts {x : DecisionCode} {g : Grid n} {X Y : Merge n} {r : Radius
     ((List.ofFn Y.layers.verts).sum = (x.2.2.2.1.map List.length).sum ∧
       (List.ofFn Y.layers.arcs).sum = (x.2.2.2.2.map List.length).sum) :=
   readR_counts (readR_of_readM h)
+
+/-- Pair decoding succeeds exactly when its raw grid and both diagram blocks decode. -/
+private theorem list_getD_eq_getElem {α : Type} (xs : List α) (fallback : α)
+    (i : ℕ) (hi : i < xs.length) : xs.getD i fallback = xs[i]'hi := by
+  induction xs generalizing i with
+  | nil => simp at hi
+  | cons head tail ih =>
+    cases i with
+    | zero => rfl
+    | succ i =>
+      have hi' : i < tail.length := by simpa using hi
+      simpa using ih i hi'
+
+/-- Reading one fixed-length pair succeeds exactly when its three readers succeed. -/
+private theorem readPairAt_isSome_eq (x : IsoCode) (h : x.1.length = n + 1) :
+    (readPairAt x h).isSome =
+      (((WireFraction.readGrid (height x h)).isSome &&
+        (WireDiagram.read (n := n) x.2.1).isSome) &&
+        (WireDiagram.read (n := n) x.2.2).isSome) := by
+  unfold readPairAt
+  cases hgrid : WireFraction.readGrid (height x h) with
+  | none => rfl
+  | some g =>
+    cases hleft : WireDiagram.read (n := n) x.2.1 with
+    | none => rfl
+    | some L =>
+      cases hright : WireDiagram.read (n := n) x.2.2 with
+      | none => rfl
+      | some N => rfl
+
+/-- Pair decoding succeeds exactly when its raw grid and both diagram blocks decode. -/
+theorem readPair_isSome_eq (x : IsoCode) :
+    (readPair x).isSome =
+      match x.1 with
+      | [] => false
+      | _ :: rest =>
+        (WireFraction.readGrid
+          (fun i : Fin (rest.length + 1) => x.1.getD i.val (false, 0, 1))).isSome &&
+          (WireDiagram.read (n := rest.length) x.2.1).isSome &&
+          (WireDiagram.read (n := rest.length) x.2.2).isSome := by
+  rcases x with ⟨hs, dL, dR⟩
+  cases hs with
+  | nil => rfl
+  | cons first rest =>
+    let n := rest.length
+    have hlen : (first :: rest).length = n + 1 := by simp [n]
+    have hheight : height (first :: rest, dL, dR) hlen =
+        (fun i : Fin (n + 1) => (first :: rest).getD i.val (false, 0, 1)) := by
+      funext i
+      have hi : i.val < (first :: rest).length := by rw [hlen]; exact i.isLt
+      exact (list_getD_eq_getElem _ _ _ hi).symm
+    have hgridEq := congrArg WireFraction.readGrid hheight
+    rw [readPair_at_length _ hlen]
+    have hmap :
+        ((readPairAt (n := n) (first :: rest, dL, dR) hlen).map
+          (fun p : Grid n × Layers n × Layers n =>
+            (⟨n, p⟩ : Σ m : ℕ, Grid m × Layers m × Layers m))).isSome =
+          (readPairAt (n := n) (first :: rest, dL, dR) hlen).isSome := by
+      cases readPairAt (n := n) (first :: rest, dL, dR) hlen <;> rfl
+    rw [hmap, readPairAt_isSome_eq, hgridEq]
 
 end TDA.Reeb.Complexity

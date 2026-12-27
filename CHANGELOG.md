@@ -14,6 +14,14 @@ cross-version compatibility promise.
   comparisons, and one add/subtract step. Their specifications agree with `WireFraction` reads,
   and occurrence counts for diagram and decision codes are bounded by their encoded lengths.
 
+- `TDAFrontier.Reeb.Complexity.Syntax` adds total raw scans for common-grid pairs and Reeb
+  inputs, with parser-success equations and polynomial-time certificates under the shared
+  encodings. It also certifies the existing merge validator; Reeb scans preserve parallel arc
+  occurrences, while merge syntax requires a singleton terminal level and ascending left indices.
+  The TDA wire bridges `TDA.Reeb.Complexity.readPair_isSome_eq`,
+  `TDA.Reeb.Complexity.readR_layer_reads` and
+  `TDA.Reeb.Complexity.WireDiagram.read_asMerge_isSome_eq` expose the raw parser boundaries.
+
 - `TDA.Persistence.CompactSliceMaximizationClientExamples` supplies generic theorems for
   candidatewise bounds, unequal cokernel ranks, strict thresholds at a maximizing left-axis
   point, and interior slice evaluation. Its fresh client presentations exercise the equal-rank
