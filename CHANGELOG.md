@@ -50,8 +50,8 @@ cross-version compatibility promise.
   - `Localization.residualLE_iff` states a residual bound as the existence of an assignment.
   - `Localization.equationValid_iff`, the instance `Localization.decidableEquationValid`,
     `Localization.mat_decodePorts_apply`, `Localization.decodeTarget_apply`,
-    `Localization.mem_equationYes_iff` and `Localization.emitUnit_of_not_valid` describe an equation wire, its decoding and its emission
-    in terms of the wire.
+    `Localization.mem_equationYes_iff` and `Localization.emitUnit_of_not_valid` describe an
+    equation wire, its decoding and its emission in terms of the wire.
 
 - Downstream interface lemmas for the port complex and its simplex stream, exercised by
   `TDA.Simplicial.PatchClientExamples`:
