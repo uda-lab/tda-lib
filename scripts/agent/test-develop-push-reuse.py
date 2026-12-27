@@ -72,7 +72,7 @@ def base_facts():
         ],
         "evidence_run_id": RUN,
         "jobs_attempt": 1,
-        "jobs": [{"id": JOB, "name": "check", "conclusion": "success", "steps": [
+        "jobs": [{"id": JOB, "name": "check-work", "conclusion": "success", "steps": [
             {"name": "Run actions/checkout@v4", "conclusion": "success"},
             {"name": "Full gate (scripts/check.sh)", "conclusion": "success"},
             {"name": "Save TDA build cache", "conclusion": "skipped"},
@@ -210,10 +210,10 @@ class DecisionTests(unittest.TestCase):
         self.assertIneligible(facts, "job conclusion is failure")
         facts = base_facts()
         facts["jobs"] = []
-        self.assertIneligible(facts, "0 'check' jobs")
+        self.assertIneligible(facts, "0 'check-work' jobs")
         facts = base_facts()
         facts["jobs"].append(dict(facts["jobs"][0], id=JOB + 1))
-        self.assertIneligible(facts, "2 'check' jobs")
+        self.assertIneligible(facts, "2 'check-work' jobs")
         facts = base_facts()
         evidence_run(facts)["run_attempt"] = 2
         self.assertIneligible(facts, "latest attempt")
@@ -539,6 +539,36 @@ def step_block(workflow, name):
     return workflow[start:] if end < 0 else workflow[start:end]
 
 
+def job_block(workflow, name):
+    jobs_start = workflow.index("jobs:\n")
+    marker = f"  {name}:\n"
+    start = workflow.index(marker, jobs_start)
+    end = re.search(r"(?m)^  [A-Za-z0-9_-]+:\n", workflow[start + len(marker):])
+    return workflow[start:] if end is None else workflow[start:start + len(marker) + end.start()]
+
+
+def run_body(step):
+    lines = step.splitlines()
+    for index, line in enumerate(lines):
+        if line == "        run: |":
+            body = []
+            for candidate in lines[index + 1:]:
+                if not candidate.startswith("          "):
+                    break
+                body.append(candidate[10:])
+            return "\n".join(body) + "\n"
+    raise ValueError("workflow step has no block run body")
+
+
+def python_calls_are_isolated(workflow):
+    calls = [
+        line.strip()
+        for line in workflow.splitlines()
+        if "python3" in line and not line.lstrip().startswith("#")
+    ]
+    return bool(calls) and all(re.search(r"\bpython3\s+-I(?:\s|$)", line) for line in calls)
+
+
 class WorkflowWiringTests(unittest.TestCase):
     SKIPPABLE = (
         "Transient-artefact guard",
@@ -562,7 +592,7 @@ class WorkflowWiringTests(unittest.TestCase):
         self.assertIn("id: reuse", self.reuse)
         self.assertIn("if: github.event_name == 'push' && github.ref == 'refs/heads/develop'", self.reuse)
         self.assertIn("continue-on-error: true", self.reuse)
-        self.assertIn("run: python3 scripts/lib/develop-push-reuse.py evaluate", self.reuse)
+        self.assertIn("run: python3 -I scripts/lib/develop-push-reuse.py evaluate", self.reuse)
         self.assertIn("GITHUB_TOKEN: ${{ github.token }}", self.reuse)
         self.assertIn("BEFORE: ${{ github.event.before }}", self.reuse)
         mode = re.search(r"TDA_REUSE_MODE: (\w+)", self.reuse)
@@ -596,6 +626,61 @@ class WorkflowWiringTests(unittest.TestCase):
         self.assertIn(f"      - name: {reuse.GATE_STEP}\n", self.workflow)
         self.assertIn(f"  {reuse.JOB_NAME}:\n", self.workflow)
         self.assertIn(f"    name: {reuse.JOB_NAME}\n", self.workflow)
+
+    def test_check_rejects_failed_frontier_and_preserves_legitimate_skip(self):
+        check = job_block(self.workflow, "check")
+        self.assertIn("needs: [check-work, frontier-changes, frontier]", check)
+        expected_if = (
+            "if: ${{ always() && "
+            "(github.event_name != 'pull_request' || !github.event.pull_request.draft) }}"
+        )
+        self.assertIn(expected_if, check)
+        result_step = step_block(check, "Require check and Frontier results")
+        for binding in (
+            "CHECK_WORK_RESULT: ${{ needs.check-work.result }}",
+            "FRONTIER_CHANGES_RESULT: ${{ needs.frontier-changes.result }}",
+            "FRONTIER_BUILD: ${{ needs.frontier-changes.outputs.build }}",
+            "FRONTIER_RESULT: ${{ needs.frontier.result }}",
+        ):
+            self.assertIn(binding, result_step)
+
+        cases = []
+        for build in ("true", "false", ""):
+            cases.append(("success", "success", build, "success", 0))
+            cases.append(("success", "success", build, "skipped", int(build != "false")))
+            for frontier in ("failure", "cancelled", "timed_out"):
+                cases.append(("success", "success", build, frontier, 1))
+        for changes in ("failure", "cancelled", "skipped"):
+            for build in ("true", "false", ""):
+                cases.append(("success", changes, build, "skipped", 1))
+        for check_work in ("failure", "cancelled", "skipped"):
+            cases.append((check_work, "success", "true", "success", 1))
+        script = run_body(result_step)
+        for check_work, changes, build, frontier, expected in cases:
+            with self.subTest(
+                check_work=check_work, changes=changes, build=build, frontier=frontier
+            ):
+                env = os.environ.copy()
+                env.update({
+                    "CHECK_WORK_RESULT": check_work,
+                    "FRONTIER_CHANGES_RESULT": changes,
+                    "FRONTIER_BUILD": build,
+                    "FRONTIER_RESULT": frontier,
+                })
+                result = subprocess.run(
+                    ["bash", "-euo", "pipefail", "-c", script],
+                    env=env, text=True, capture_output=True,
+                )
+                self.assertEqual(expected, result.returncode, result.stderr or result.stdout)
+
+    def test_workflow_python_calls_require_isolated_mode(self):
+        self.assertTrue(python_calls_are_isolated(self.workflow))
+        unisolated = self.workflow.replace(
+            "python3 -I scripts/lib/build-change-classifier.py",
+            "python3 scripts/lib/build-change-classifier.py",
+            1,
+        )
+        self.assertFalse(python_calls_are_isolated(unisolated))
 
     def test_guard_suite_runs_these_tests(self):
         guards = (SOURCE / "scripts/test-guards.sh").read_text(encoding="utf-8")

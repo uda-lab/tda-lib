@@ -99,11 +99,12 @@ hashes match and checks pin coverage across all modules. A recorded Comparator p
 with matching inputs lets it skip the sandboxed run. The incremental gate falls back
 to the full gate when it cannot determine which results are reusable.
 
-Hosted CI's `check` job runs the full gate (`scripts/check.sh`) for build-relevant PRs.
-Require `check` success on the evaluated head for every PR. Record the hosted run URL
-and evaluated head in the PR, including `CHECK OK` and the audit and coverage summaries
-when the full gate runs. Stable promotions and release audits also run the full local
-gate (`scripts/check.sh --stable`).
+Hosted CI's `check-work` job runs the full gate (`scripts/check.sh`) for build-relevant
+PRs; the `check` job aggregates that result with Frontier. Require `check` success on the
+evaluated head for every PR.
+Record the hosted run URL and evaluated head in the PR, including `CHECK OK` and
+the audit and coverage summaries when the full gate runs. Stable promotions and release
+audits also run the full local gate (`scripts/check.sh --stable`).
 
 For prose-only changes, use focused patch, link, consistency and whitespace checks plus the
 existing textual guards; let workflow change detection select the hosted build steps. Do not

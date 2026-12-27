@@ -31,7 +31,7 @@ import urllib.request
 
 
 WORKFLOW_PATH = ".github/workflows/ci.yml"
-JOB_NAME = "check"
+JOB_NAME = "check-work"
 GATE_STEP = "Full gate (scripts/check.sh)"
 DEVELOP_REF = "refs/heads/develop"
 MAX_EVIDENCE_AGE = datetime.timedelta(hours=24)

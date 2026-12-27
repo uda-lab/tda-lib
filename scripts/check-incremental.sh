@@ -439,4 +439,6 @@ if [ "$coverage_run" = 1 ]; then
   fi
 fi
 
-echo "INCREMENTAL CHECK OK — audited ${#need_audit[@]}/${total_modules} modules ($reused_count reused); full gate is hosted CI job \"check\""
+printf 'INCREMENTAL CHECK OK — audited %s/%s modules (%s reused).\n' \
+  "${#need_audit[@]}" "$total_modules" "$reused_count"
+echo 'Hosted full-gate job: "check-work"; aggregate status job: "check".'

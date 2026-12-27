@@ -383,7 +383,7 @@ class WorkflowWiringTests(unittest.TestCase):
         self.assertIn("id: tda-key", self.compatibility)
         self.assertIn("shell: bash", self.compatibility)
         self.assertIn("set -euo pipefail", self.compatibility)
-        self.assertIn('output="$(python3 scripts/lib/tda-cache.py key)"', self.compatibility)
+        self.assertIn('output="$(python3 -I scripts/lib/tda-cache.py key)"', self.compatibility)
         self.assertIn('compat="$(sed -n \'s/^compat=//p\' <<< "$output")"', self.compatibility)
         self.assertIn('full="$(sed -n \'s/^full=//p\' <<< "$output")"', self.compatibility)
         self.assertIn(
