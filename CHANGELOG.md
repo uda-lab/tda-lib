@@ -475,8 +475,9 @@ cross-version compatibility promise.
   certified under the nested rational-code encoding.
 
 - `TDAFrontier.Persistence.InterleavingComplexity.Certificate` implements the exact-length
-  `wireCertificateCheck`. `wireCertificateCheck_iff` identifies accepted wires with the six
-  support and four matrix conditions of `ValidAt 1` on the decoded matrices, and
+  `wireCertificateCheck`. The TDA bridge `TDA.Persistence.InterleavingComplexity.decode_rowMajor_reads`
+  records all six row-major wire offsets. `wireCertificateCheck_iff` identifies accepted wires
+  with the six support and four matrix conditions of `ValidAt 1` on the decoded matrices, and
   `wireCertificateCheck_poly` certifies this exact checker under `encProd encPair encBits` to
   `encBool`.
 
