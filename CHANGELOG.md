@@ -8,6 +8,11 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `TDAFrontier.Reeb.Complexity.CheckCost` certifies the reachability iteration of the Reeb
+  verifier on encoded Boolean matrices. `warshallPivot_poly`, `warshallPrefix_poly` and
+  `warshall_poly` are the machine certificates, `warshallPrefix_size` bounds every intermediate
+  matrix of a square input, and `warshallPrefix_eq_reachTable` and `warshall_reachTable` identify
+  the iteration with the core `reachTable`.
 - `TDAFrontier.Reeb.Complexity.GraphReductions` reduces graph isomorphism and height-preserving
   Reeb isomorphism to each other in polynomial time (`gi_to_reeb`, `reeb_to_gi`). `emitFlags`
   writes the two-level flag diagram of a raw graph and `ofGI` pairs two of them over the heights

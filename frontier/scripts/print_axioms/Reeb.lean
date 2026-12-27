@@ -101,3 +101,9 @@ import TDAFrontier
 #print axioms TDA.Reeb.Complexity.toGI_mem_iff
 #print axioms TDA.Reeb.Complexity.toGI_poly
 #print axioms TDA.Reeb.Complexity.reeb_to_gi
+#print axioms TDA.Reeb.Complexity.warshallPrefix_size
+#print axioms TDA.Reeb.Complexity.warshallPrefix_eq_reachTable
+#print axioms TDA.Reeb.Complexity.warshall_reachTable
+#print axioms TDA.Reeb.Complexity.warshallPivot_poly
+#print axioms TDA.Reeb.Complexity.warshallPrefix_poly
+#print axioms TDA.Reeb.Complexity.warshall_poly

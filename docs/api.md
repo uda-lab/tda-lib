@@ -8101,6 +8101,20 @@ for an invalid one; `toGI_mem_iff` states that it preserves and reflects members
 The reductions compare the two problems; they give neither NP-hardness nor a polynomial-time
 algorithm for either one.
 
+#### Reachability on Boolean matrices
+
+Import `TDAFrontier.Reeb.Complexity.CheckCost` for the certified form of the reachability table.
+A `BoolSquare` is a list of Boolean rows, encoded by `encSquare`. `warshallPivot M p` is the core
+update `reachStep`; `warshallPrefix M k` applies the pivots `0, …, min k M.length - 1` in order,
+and `warshall M` applies all of them, or returns `[]` if some row length differs from the number of
+rows.
+
+`warshallPrefix_size` states that every prefix of a matrix with `t` rows and `t` columns has the
+same shape and at most `t * (6 * t + 1)` encoded bits. `warshallPivot_poly`, `warshallPrefix_poly`
+and `warshall_poly` certify the three functions on every input matrix, with pivots in unary.
+`warshallPrefix_eq_reachTable` and `warshall_reachTable` identify the iteration on `reachSeed` with
+the core `reachTable`, whose last table defines `linkedBit`.
+
 ### Geometric smoothing and distance formulas
 
 For every finite real graph `A` and every radius `ε ≥ 0`,
