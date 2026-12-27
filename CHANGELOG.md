@@ -96,6 +96,7 @@ cross-version compatibility promise.
 - Exact threshold source gap for three-dimensional matching in
   `TDA.Simplicial.Localization.ExactSource`: `perfect_iff` characterizes threshold `3*q`
   by a perfect matching, and `strict_no` rules out threshold `3*q+2` when no matching exists.
+  `binary_eq_zero_or_one` exposes the two-value coefficient fact used by residual proofs.
   `ExactSourceExamples` checks empty, single, repeated and non-covering occurrence inputs.
 
 - Equation and cycle wires in `TDA.Simplicial.Localization.Wire`. `equationValid`,

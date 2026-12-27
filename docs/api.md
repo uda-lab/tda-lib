@@ -1856,6 +1856,7 @@ column; `rhs q m` assigns one to coordinate equations and zero to selector equat
 exactly once in all three positions. `perfect_iff q T` identifies this condition with
 `unitLE (system q T) (rhs q T.length) (3*q)`. If `Perfect q T` fails,
 `strict_no q T h` rules out threshold `3*q+2`.
+`binary_eq_zero_or_one` states that every coefficient in `F = ZMod 2` is zero or one.
 `TDA.Simplicial.Localization.ExactSourceExamples` checks the empty `q=0` instance, the empty
 and single-triple `q=1` cases, two identical occurrences with distinct selector rows and
 residual weight eight when both are selected, and a non-covering `q=2` instance.
@@ -1885,7 +1886,7 @@ polynomial time with respect to `enc`. Import
 `TDAFrontier.Simplicial.Localization.ExactHardness` adds `encEq` and `systemOfDM` for the
 three-dimensional matching source. The reduction checks every coordinate of every candidate
 before preserving its occurrence in the serialized H6 equation system; its equation threshold
-is the binary encoding of the matching instance size. `dm_poly` proves polynomial-time
+is the matching instance size, encoded in binary. `dm_poly` proves polynomial-time
 computability, and `systemOfDM_iff` gives exact YES-membership correspondence.
 `TDAFrontier.Basic.ListCounts` provides general list count and finite-index certificates used
 by the reduction and available to the other Frontier families.

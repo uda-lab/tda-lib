@@ -337,16 +337,9 @@ private theorem residualLE_cast
       subst qRows
       rfl
 
-private theorem binaryField_eq_zero_or_one (a : F) : a = 0 ∨ a = 1 := by
-  have hv := a.val_lt
-  have hval : a.val = 0 ∨ a.val = 1 := by omega
-  rcases hval with h0 | h1
-  · exact Or.inl ((ZMod.val_eq_zero a).mp h0)
-  · exact Or.inr ((ZMod.val_eq_one (by norm_num) a).mp h1)
-
 private theorem decodeEquationBit (a : F) :
     (if decide (a = 1) then (1 : F) else 0) = a := by
-  rcases binaryField_eq_zero_or_one a with h0 | h1
+  rcases binary_eq_zero_or_one a with h0 | h1
   · simp [h0]
   · simp [h1]
 

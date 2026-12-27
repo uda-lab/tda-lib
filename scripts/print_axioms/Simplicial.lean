@@ -1078,6 +1078,7 @@ import TDA
 #print axioms TDA.Simplicial.Localization.Perfect
 #print axioms TDA.Simplicial.Localization.perfect_iff
 #print axioms TDA.Simplicial.Localization.strict_no
+#print axioms TDA.Simplicial.Localization.binary_eq_zero_or_one
 -- Explicit equation and cycle wires.
 #print axioms TDA.Simplicial.Localization.EquationWire
 #print axioms TDA.Simplicial.Localization.CycleWire

@@ -26,7 +26,7 @@ example : systemOfDM oneRepeated =
 example : systemOfDM oneEmpty =
     (6, [], [true, true, true, true, true, true], 1) := by rfl
 
-example : zeroEmpty ∈ ThreeDM := by
+private theorem zeroEmpty_threeDM : zeroEmpty ∈ ThreeDM := by
   change (∀ t ∈ zeroEmpty.triples,
       t.w < zeroEmpty.size ∧ t.x < zeroEmpty.size ∧ t.y < zeroEmpty.size) ∧
     (∃ M, IsThreeDM zeroEmpty M)
@@ -34,7 +34,10 @@ example : zeroEmpty ∈ ThreeDM := by
   refine ⟨[], ?_⟩
   refine ⟨?_, ?_, ?_, ?_⟩ <;> simp [zeroEmpty]
 
-example : oneRepeated ∈ ThreeDM := by
+example : systemOfDM zeroEmpty ∈ equationYes :=
+  (systemOfDM_iff zeroEmpty).mp zeroEmpty_threeDM
+
+private theorem oneRepeated_threeDM : oneRepeated ∈ ThreeDM := by
   change (∀ t ∈ oneRepeated.triples,
       t.w < oneRepeated.size ∧ t.x < oneRepeated.size ∧ t.y < oneRepeated.size) ∧
     (∃ M, IsThreeDM oneRepeated M)
@@ -48,6 +51,9 @@ example : oneRepeated ∈ ThreeDM := by
   · simp [oneRepeated]
   · simp [oneRepeated]
   · simp [oneRepeated]
+
+example : systemOfDM oneRepeated ∈ equationYes :=
+  (systemOfDM_iff oneRepeated).mp oneRepeated_threeDM
 
 private theorem zeroBad_not_threeDM : zeroBad ∉ ThreeDM := by
   change ¬ ((∀ t ∈ zeroBad.triples,
