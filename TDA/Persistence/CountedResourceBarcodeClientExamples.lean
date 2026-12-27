@@ -26,7 +26,7 @@ def clientPresentation : MatrixPresentation ℚ ℚ 2 1 where
     intro i j hij
     exact le_of_eq rfl
 
-theorem client_counted_output_eq_reference :
+private theorem client_counted_output_eq_reference :
     (Counted.PresentationBarcode.countedBarcodeOutput
       (Counted.PresentationBarcode.storeRectColumns clientCoefficients)
       clientGeneratorGrade clientRelationGrade).1 =
@@ -35,7 +35,7 @@ theorem client_counted_output_eq_reference :
   exact Counted.PresentationBarcode.countedBarcodeOutput_eq clientCoefficients
     clientGeneratorGrade clientRelationGrade
 
-theorem client_count_bound :
+private theorem client_count_bound :
     (Counted.PresentationBarcode.countedBarcodeOutput
       (Counted.PresentationBarcode.storeRectColumns clientCoefficients)
       clientGeneratorGrade clientRelationGrade).2 ≤
@@ -44,7 +44,7 @@ theorem client_count_bound :
     (Counted.PresentationBarcode.storeRectColumns clientCoefficients)
     clientGeneratorGrade clientRelationGrade
 
-theorem client_output_matches_ordinary_barcode :
+private theorem client_output_matches_ordinary_barcode :
     PresentationBarcode.barcodeOutputDiagram clientCoefficients
       clientGeneratorGrade clientRelationGrade =
       (clientPresentation.regradeLabels (fun j => (clientGeneratorGrade j : ℝ))
@@ -53,7 +53,7 @@ theorem client_output_matches_ordinary_barcode :
   exact PresentationBarcode.barcodeOutputDiagram_eq_ordinaryBarcode clientPresentation
     clientGeneratorGrade clientRelationGrade clientPresentation.support
 
-theorem client_counted_output_has_ordinary_barcode :
+private theorem client_counted_output_has_ordinary_barcode :
     (Counted.PresentationBarcode.countedBarcodeOutput
       (Counted.PresentationBarcode.storeRectColumns clientCoefficients)
       clientGeneratorGrade clientRelationGrade).1 =

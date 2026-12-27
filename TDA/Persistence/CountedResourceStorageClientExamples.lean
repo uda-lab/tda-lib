@@ -24,7 +24,7 @@ private def storageRightRaw : RawPresentation where
 
 private def storageRaw : RawInput := ⟨storageLeftRaw, storageRightRaw⟩
 
-theorem client_storage_bound_at_reached_candidate :
+private theorem client_storage_bound_at_reached_candidate :
     ∃ z : Stored.Point, polynomialCandidatePointOnPath (encode storageRaw) z ∧
       ∀ k : ℕ, k ∈ polynomialRunStoredLengths (encode storageRaw) z →
         k ≤ 4096 * (polynomialInputSize (encode storageRaw) + 1) ^ 4 := by

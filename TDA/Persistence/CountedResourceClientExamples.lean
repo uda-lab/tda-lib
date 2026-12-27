@@ -1,4 +1,7 @@
-import TDA.Persistence
+import TDA.Persistence.RationalPresentationInput
+import TDA.Persistence.RationalSlicePolynomialBounds
+import TDA.Persistence.RationalSlicePolynomialCorrectness
+import TDA.Persistence.RationalSlicePolynomialStream
 
 set_option autoImplicit false
 

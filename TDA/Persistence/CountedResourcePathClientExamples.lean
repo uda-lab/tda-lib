@@ -24,7 +24,7 @@ private def pathRightRaw : RawPresentation where
 
 private def pathRaw : RawInput := ⟨pathLeftRaw, pathRightRaw⟩
 
-theorem client_reached_candidate_exists :
+private theorem client_reached_candidate_exists :
     ∃ z : Stored.Point, polynomialCandidatePointOnPath (encode pathRaw) z := by
   obtain ⟨z, hz⟩ := List.exists_mem_of_ne_nil (candidatePoints pathRaw)
     (candidatePoints_nonempty pathRaw)
