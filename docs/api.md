@@ -5679,10 +5679,12 @@ vertex count and edges of a local graph `G`. `emitVC` applies it to the dense gr
 vertex-cover instance, with the fixed single-edge wire when the budget exceeds the number of
 distinct declared vertices, and `emitVC_eq_reduceVC` proves that it is `reduceVC`, including the
 face order. `emitWire_poly` and `emitVC_poly` are the machine certificates; the budget stays
-binary, and vertex positions, rows and face IDs are unary. `reduceVC_poly` transfers the
-certificate to `reduceVC`, `reduceVC_reducible` is the polynomial-time reduction from
-`Cslib.Complexity.VertexCover`, and `morse_hard : Cslib.Complexity.NPHard encMorse morseYes`
-states that deciding whether the decoded input of a wire has a certified matching with at least
+binary, and vertex positions, rows and face IDs are unary. `denseEdges_length_le` bounds the dense
+edge count by `n * (n - 1) / 2`, and `budget_le_capacity` shows that the threshold subtraction does
+not truncate within the budget guard. `reduceVC_poly` transfers the certificate to `reduceVC`,
+`reduceVC_length_le` bounds the encoded output by a polynomial in the encoded source length,
+`reduceVC_reducible` is the polynomial-time reduction from `Cslib.Complexity.VertexCover`, and
+`morse_hard : Cslib.Complexity.NPHard encMorse morseYes` states that deciding whether the decoded input of a wire has a certified matching with at least
 the threshold number of pairs is NP-hard. Together with `reduceVC_decodes` and
 `reduceVC_optimal_threshold`, a maximum certified matching, or only its pair count, on the emitted
 connected inputs of dimension two decides vertex cover. Membership in NP and the difficulty of

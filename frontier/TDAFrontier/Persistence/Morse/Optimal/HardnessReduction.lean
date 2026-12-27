@@ -1,5 +1,6 @@
 import TDAFrontier.Persistence.Morse.Optimal.HardnessEmit
 import TDAFrontier.Persistence.Morse.Optimal.HardnessEncoding
+import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.OutputLength
 
 /-!
 # NP-hardness of the Morse pair threshold
@@ -57,6 +58,45 @@ theorem emitVC_eq_reduceVC (x : Cslib.Complexity.VertexCoverInstance) :
   · rw [reduceVC_of_lt x (by omega), ← emitWire_eq_toWire]
     rfl
 
+/-! ### Size bounds -/
+
+/-- The dense graph on `n` positions has at most `n * (n - 1) / 2` edges. -/
+theorem denseEdges_length_le (G : Cslib.Complexity.Graph) :
+    (denseEdges G).length ≤ G.distinctVertices.length * (G.distinctVertices.length - 1) / 2 := by
+  have hlt : ∀ e ∈ (denseEdges G).toFinset, e.1 < e.2 ∧ e.2 < G.distinctVertices.length := by
+    rintro ⟨i, j⟩ he
+    have h := (mem_denseEdges G i j).mp (List.mem_toFinset.mp he)
+    exact ⟨h.1, h.2.1⟩
+  have hdisj : Disjoint (denseEdges G).toFinset ((denseEdges G).toFinset.image Prod.swap) := by
+    refine Finset.disjoint_left.mpr fun e he he' => ?_
+    obtain ⟨d, hd, rfl⟩ := Finset.mem_image.mp he'
+    exact lt_asymm (hlt _ hd).1 (hlt _ he).1
+  have hsub : (denseEdges G).toFinset ∪ (denseEdges G).toFinset.image Prod.swap ⊆
+      (Finset.range G.distinctVertices.length).offDiag := by
+    refine Finset.union_subset (fun e he => ?_) (fun e he => ?_)
+    · have h := hlt e he
+      exact Finset.mem_offDiag.mpr
+        ⟨Finset.mem_range.mpr (h.1.trans h.2), Finset.mem_range.mpr h.2, h.1.ne⟩
+    · obtain ⟨d, hd, rfl⟩ := Finset.mem_image.mp he
+      have h := hlt d hd
+      exact Finset.mem_offDiag.mpr
+        ⟨Finset.mem_range.mpr h.2, Finset.mem_range.mpr (h.1.trans h.2), h.1.ne'⟩
+  have hcard := Finset.card_le_card hsub
+  rw [Finset.card_union_of_disjoint hdisj,
+    Finset.card_image_of_injective _ Prod.swap_injective,
+    List.toFinset_card_of_nodup (denseEdges_nodup G), Finset.offDiag_card,
+    Finset.card_range, ← Nat.mul_sub_one] at hcard
+  omega
+
+/-- Within the budget guard, `k` is at most the capacity of the dense graph, so the threshold
+subtraction does not truncate. -/
+theorem budget_le_capacity (x : Cslib.Complexity.VertexCoverInstance)
+    (h : x.k ≤ x.graph.vertices.toFinset.card) : x.k ≤ capacity (denseGraph x.graph) := by
+  have hn : (denseGraph x.graph).n = x.graph.vertices.toFinset.card :=
+    (denseGraph_n x.graph).trans (Cslib.Complexity.Graph.length_distinctVertices x.graph)
+  rw [capacity_eq]
+  omega
+
 /-! ### Certificates -/
 
 /-- `emitWire` is polynomial time from a unary vertex count, an edge list with unary endpoints and
@@ -104,6 +144,11 @@ theorem emitVC_poly :
 theorem reduceVC_poly :
     ComputableInPolyTime reduceVC Cslib.Complexity.encVertexCoverInstance encMorse :=
   emitVC_poly.of_enc_eq fun x => congrArg encMorse (emitVC_eq_reduceVC x).symm
+
+/-- The encoded output of the reduction is bounded by a polynomial in the encoded source length. -/
+theorem reduceVC_length_le : ∃ P : Polynomial ℕ, ∀ x : Cslib.Complexity.VertexCoverInstance,
+    (encMorse (reduceVC x)).length ≤ P.eval (Cslib.Complexity.encVertexCoverInstance x).length := by
+  simpa using reduceVC_poly.exists_polynomial_eval_length_le Polynomial.X
 
 /-! ### Hardness -/
 
