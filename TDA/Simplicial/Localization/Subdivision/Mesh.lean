@@ -139,28 +139,13 @@ private theorem gen_mem_tagFaces {g : Finset (Tag L)} (hg : g ∈ generators L)
     (hne : g.Nonempty) : g ∈ tagFaces L :=
   mem_tagFaces.mpr ⟨hne, g, hg, subset_rfl⟩
 
-private theorem strip_hyps (t : Face L.base.toPre 2) (j : Fin L.depth) :
+/-- Rings `j` and `j + 1` of the collar of `t` satisfy the hypotheses of the cyclic strip lemmas of
+`TDA.Simplicial.Patch`: length at least three, injective vertex maps and disjoint ranges. -/
+theorem strip_hyps (t : Face L.base.toPre 2) (j : Fin L.depth) :
     3 ≤ perimeter L t ∧ Function.Injective (ringTag L t j.castSucc) ∧
       Function.Injective (ringTag L t j.succ) ∧
       Disjoint (Set.range (ringTag L t j.castSucc)) (Set.range (ringTag L t j.succ)) :=
   ⟨three_le_perimeter L t, ringTag_injective _, ringTag_injective _, ringTag_disjoint j⟩
-
-private theorem pair_of_subset_triple {α : Type*} [DecidableEq α] {u : Finset α}
-    {x y z : α} (hc : u.card = 2) (hsub : u ⊆ {x, y, z}) :
-    u = {x, y} ∨ u = {x, z} ∨ u = {y, z} := by
-  obtain ⟨a, b, hab, rfl⟩ := Finset.card_eq_two.mp hc
-  have ha : a ∈ ({x, y, z} : Finset α) := hsub (by simp)
-  have hb : b ∈ ({x, y, z} : Finset α) := hsub (by simp)
-  simp only [Finset.mem_insert, Finset.mem_singleton] at ha hb
-  rcases ha with rfl | rfl | rfl <;> rcases hb with rfl | rfl | rfl
-  all_goals first
-    | exact absurd rfl hab
-    | (left; rfl)
-    | (right; left; rfl)
-    | (right; right; rfl)
-    | (left; exact Finset.pair_comm _ _)
-    | (right; left; exact Finset.pair_comm _ _)
-    | (right; right; exact Finset.pair_comm _ _)
 
 private theorem ring_ne_next (t : Face L.base.toPre 2) (k : Fin L.depth)
     (i : Fin (perimeter L t)) : (Tag.ring t k i : Tag L) ≠ .ring t k (cycNext i) := by
@@ -542,7 +527,7 @@ private theorem edgeTags_surj {u : Finset (Tag L)} (hu : u ∈ tagFaces L) (hc :
       · exact ⟨.inr ⟨t, .diagonal j i'⟩, rfl⟩
       · exact ⟨.inr ⟨t, .radial j i'⟩, rfl⟩
     · simp only [triTags] at hsub
-      rcases pair_of_subset_triple hc hsub with rfl | rfl | rfl
+      rcases pair_of_card_two_subset_triple hc hsub with rfl | rfl | rfl
       · exact ⟨.inr ⟨t, .spoke i⟩, Finset.pair_comm _ _⟩
       · exact ⟨.inr ⟨t, .spoke (cycNext i)⟩, Finset.pair_comm _ _⟩
       · exact ⟨.inr ⟨t, .ring (lastBand L) i⟩, rfl⟩

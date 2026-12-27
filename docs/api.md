@@ -649,7 +649,8 @@ For a duplicate-free column, `mat_apply_eq_ite_of_nodup` gives its membership in
 
 ### Cyclic strip triangulation
 
-`TDA.Simplicial.Patch.cycNext` is `finRotate m`. The maps `outer` and `inner` define the two
+`TDA.Simplicial.Patch.cycNext` is `finRotate m`. `cycNext_val` computes it modulo `m`, and
+`cycNext_ne` says that it fixes no index when `2 ≤ m`. The maps `outer` and `inner` define the two
 triangles at each cyclic position, and `stripTri` labels the `2m` triangles by `Bool × Fin m`.
 Under injective, disjoint ring maps and `3 ≤ m`, `stripTri_card` gives three vertices per
 triangle and `stripTri_injective` distinguishes all labels. `cycPair_injective` records the
@@ -657,7 +658,8 @@ uniqueness of each ring's cyclic boundary pair.
 
 `stripEdge` labels the outer boundary, inner boundary, diagonal and radial pairs in `Fin 4 × Fin m`.
 `stripEdge_injective` and `stripEdge_exhaustive` give the distinct labels and characterize every
-two-vertex face of a strip triangle. `outerEdge_incident_iff`, `innerEdge_incident_iff`,
+two-vertex face of a strip triangle; `pair_of_card_two_subset_triple` lists the two-element
+subsets of `{x, y, z}`. `outerEdge_incident_iff`, `innerEdge_incident_iff`,
 `diagonal_incident_iff` and `radial_incident_iff` state the incident triangle labels exactly; a
 radial edge at `i` belongs to the inner triangle at `i` and the outer triangle at
 `(finRotate m).symm i`. `stripAdjacent` uses shared diagonal or radial edges, and
@@ -1699,8 +1701,8 @@ separates the old vertices. `mem_mesh` states membership of a face through its t
 `numEquiv_symm_perimVertex`, `numEquiv_symm_ringVertex` and `numEquiv_symm_centerVertex` give the
 tag of each vertex map, and `edgeTags_segment` with `edgeTags_mem` gives the tags of a path segment
 and their membership. The remaining lemmas on the tagged vertex type `Tag L`
-(`pathTag_*`, `perimTag_*`, `ringTag_*`, `edgeTags_*`, `tagFaces_*`) serve these proofs; the
-vertex maps with their value and separation lemmas are the interface.
+(`strip_hyps`, `pathTag_*`, `perimTag_*`, `ringTag_*`, `edgeTags_*`, `tagFaces_*`) serve these
+proofs; the vertex maps with their value and separation lemmas are the interface.
 
 `card_vertexFaces`, `card_edges` and `card_triangles` count the vertices, the
 `∑ e, L.weight e + ∑ t, (3 * L.depth + 1) * perimeter L t` edges and the
@@ -1732,7 +1734,8 @@ edge of weight three.
 ### Unit-edge lift and the boundary identities for each collar
 
 `TDA.Simplicial.Localization.Lift` works over `F = ZMod 2` with the face enumeration of
-`TDA.Simplicial.Localization.Basic`. For a complex `K` on a linearly ordered vertex type `V`,
+`TDA.Simplicial.Localization.Basic`. The binary form of the boundary coordinates is in
+`TDA.Simplicial.BinaryCoordinates`. For a complex `K` on a linearly ordered vertex type `V`,
 with `[Fintype (Face K (d + 1))]`, `[DecidableEq (Face K (d + 1))]` and `[Finite (Face K d)]`,
 `TDA.Simplicial.boundaryMatrix_binary` states
 `boundaryMatrix K F d τ σ = if τ.1 ⊆ σ.1 then 1 else 0`, and

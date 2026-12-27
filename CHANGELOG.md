@@ -59,6 +59,10 @@ cross-version compatibility promise.
   `emitVC_poly`, `reduceVC_poly`), and concludes that deciding the pair threshold `morseYes` is
   NP-hard under `encMorse` (`reduceVC_reducible`, `morse_hard`).
 
+- `TDA.Simplicial.BinaryCoordinates` holds the binary boundary formulas `boundaryMatrix_binary`,
+  `boundary_apply_binary` and `mem_coordinateCycles_binary`, with unchanged names and statements.
+  `TDA.Simplicial.Patch.pair_of_card_two_subset_triple` and
+  `TDA.Simplicial.Localization.strip_hyps` are public.
 - `LabeledSupportIntervalPresentation` in `TDA.Persistence.LabeledOccurrencePresentation` lets
   a client present a left-bounded pointwise finite-dimensional module by finite and essential
   occurrence labels. Its `finiteOccurrenceEquiv` and `essentialOccurrenceEquiv` identify the

@@ -27,72 +27,8 @@ Positions around a ring are cyclic: `i - 1` is `(finRotate _).symm i`.
 -/
 
 open TDA.Simplicial.Patch (cycNext cycNext_ne cycPair_injective diagonal_incident_iff inner
-  innerEdge_incident_iff outer outerEdge_incident_iff radial_incident_iff stripEdge stripTri)
-open scoped Matrix
-
-namespace TDA.Simplicial
-
-open TDA.Simplicial.Localization
-
-section Binary
-
-variable {V : Type*} [LinearOrder V] (K : PreAbstractSimplicialComplex V) (d : ℕ)
-  [Fintype (Face K (d + 1))] [DecidableEq (Face K (d + 1))] [Finite (Face K d)]
-
-/-- Over `F` the boundary matrix is the incidence matrix of faces. -/
-theorem boundaryMatrix_binary (τ : Face K d) (σ : Face K (d + 1)) :
-    boundaryMatrix K F d τ σ = if τ.1 ⊆ σ.1 then 1 else 0 := by
-  split_ifs with h
-  · obtain ⟨v, hvσ, hvτ⟩ := Finset.exists_mem_notMem_of_card_lt_card
-      (s := τ.1) (t := σ.1) (by rw [τ.2.2, σ.2.2]; omega)
-    have hv : v ∈ Set.range (σ.1.orderEmbOfFin σ.2.2) := by
-      rw [Finset.range_orderEmbOfFin]
-      exact hvσ
-    obtain ⟨i, hi⟩ := hv
-    have hdel : deletedFace K d σ i = τ := by
-      apply Subtype.ext
-      change σ.1.erase (σ.1.orderEmbOfFin σ.2.2 i) = τ.1
-      rw [hi]
-      symm
-      apply Finset.eq_of_subset_of_card_le
-      · intro a ha
-        exact Finset.mem_erase.mpr ⟨fun hav => hvτ (hav ▸ ha), h ha⟩
-      · rw [Finset.card_erase_of_mem hvσ, τ.2.2, σ.2.2]
-        omega
-    rw [← hdel, boundaryMatrix_deletedFace]
-    have hneg : (-1 : F) = 1 := rfl
-    rw [hneg, one_pow]
-  · apply boundaryMatrix_eq_zero_of_not_deletedFace
-    intro i hi
-    apply h
-    rw [← hi]
-    exact Finset.erase_subset _ _
-
-/-- Over `F` the boundary of a `(d + 1)`-chain at a `d`-face is the sum of its values over the
-`(d + 1)`-faces containing that face. -/
-theorem boundary_apply_binary (x : Face K (d + 1) → F) (τ : Face K d) :
-    (coordinateBoundaryToCycles K F d x : Face K d → F) τ =
-      ∑ σ, if τ.1 ⊆ σ.1 then x σ else 0 := by
-  rw [coordinateBoundaryToCycles_coe]
-  simp only [Matrix.mulVec, dotProduct]
-  refine Finset.sum_congr rfl fun σ _ => ?_
-  rw [boundaryMatrix_binary]
-  split_ifs <;> simp
-
-omit [DecidableEq (Face K (d + 1))] in
-/-- Over `F` a `(d + 1)`-chain is a cycle exactly when, at each `d`-face, its values over the
-`(d + 1)`-faces containing that face sum to zero. -/
-theorem mem_coordinateCycles_binary (x : Face K (d + 1) → F) :
-    x ∈ coordinateCycles K F (d + 1) ↔
-      ∀ τ : Face K d, ∑ σ : Face K (d + 1), (if τ.1 ⊆ σ.1 then x σ else 0) = 0 := by
-  classical
-  rw [mem_coordinateCycles_succ_iff, funext_iff]
-  refine forall_congr' fun τ => ?_
-  rw [← boundary_apply_binary, coordinateBoundaryToCycles_coe, Pi.zero_apply]
-
-end Binary
-
-end TDA.Simplicial
+  innerEdge_incident_iff outer outerEdge_incident_iff pair_of_card_two_subset_triple
+  radial_incident_iff stripEdge stripTri)
 
 namespace TDA.Simplicial.Localization
 
@@ -101,12 +37,6 @@ open TDA.Simplicial
 variable {n : ℕ} {L : Plan n}
 
 /-! ### Owners and levels of the tags of a collar triangle -/
-
-private theorem strip_hyps' (t : Face L.base.toPre 2) (j : Fin L.depth) :
-    3 ≤ perimeter L t ∧ Function.Injective (ringTag L t j.castSucc) ∧
-      Function.Injective (ringTag L t j.succ) ∧
-      Disjoint (Set.range (ringTag L t j.castSucc)) (Set.range (ringTag L t j.succ)) :=
-  ⟨three_le_perimeter L t, ringTag_injective _, ringTag_injective _, ringTag_disjoint j⟩
 
 private theorem band_mem {t : Face L.base.toPre 2} {j : Fin L.depth} {s : Bool}
     {i : Fin (perimeter L t)} {a : Tag L} (ha : a ∈ triTags L ⟨t, .band j s i⟩) :
@@ -157,7 +87,7 @@ private theorem diagonal_subset_iff (j : Fin L.depth) (i : Fin (perimeter L t))
     (τ : TriLabel L) :
     edgeTags L (.inr ⟨t, .diagonal j i⟩) ⊆ triTags L τ ↔
       τ = ⟨t, .band j false i⟩ ∨ τ = ⟨t, .band j true i⟩ := by
-  obtain ⟨hm, ha, hb, hab⟩ := strip_hyps' t j
+  obtain ⟨hm, ha, hb, hab⟩ := strip_hyps L t j
   have key := diagonal_incident_iff _ _ hm ha hb hab i
   constructor
   · rcases τ with ⟨t', c⟩
@@ -189,7 +119,7 @@ private theorem radial_subset_iff (j : Fin L.depth) (i : Fin (perimeter L t))
     (τ : TriLabel L) :
     edgeTags L (.inr ⟨t, .radial j i⟩) ⊆ triTags L τ ↔
       τ = ⟨t, .band j true i⟩ ∨ τ = ⟨t, .band j false ((finRotate _).symm i)⟩ := by
-  obtain ⟨hm, ha, hb, hab⟩ := strip_hyps' t j
+  obtain ⟨hm, ha, hb, hab⟩ := strip_hyps L t j
   have key := radial_incident_iff _ _ hm ha hb hab i
   constructor
   · rcases τ with ⟨t', c⟩
@@ -245,7 +175,7 @@ private theorem ring_subset_iff (k : Fin L.depth) (i : Fin (perimeter L t)) (τ 
       have h2 := (band_mem hin).2
       rw [ring_level] at h2
       rcases h2 with h2 | h2
-      · obtain ⟨-, ha, hb, hab⟩ := strip_hyps' t' j'
+      · obtain ⟨-, ha, hb, hab⟩ := strip_hyps L t' j'
         rw [ring_eq_outer t' k i j' h2.symm] at h
         have := (outerEdge_incident_iff _ _ hm ha hb hab i (s, i')).mp h
         simp only [Prod.mk.injEq] at this
@@ -255,7 +185,7 @@ private theorem ring_subset_iff (k : Fin L.depth) (i : Fin (perimeter L t)) (τ 
         have hj : j' = ⟨k + 1, hk'⟩ := Fin.ext h2.symm
         rw [hj]
       · obtain rfl : j' = k := Fin.ext (by omega)
-        obtain ⟨-, ha, hb, hab⟩ := strip_hyps' t' j'
+        obtain ⟨-, ha, hb, hab⟩ := strip_hyps L t' j'
         rw [ring_eq_inner t' j' i] at h
         have := (innerEdge_incident_iff _ _ hm ha hb hab i (s, i')).mp h
         simp only [Prod.mk.injEq] at this
@@ -280,10 +210,10 @@ private theorem ring_subset_iff (k : Fin L.depth) (i : Fin (perimeter L t)) (τ 
         (fun a b h => by simpa using h) (a₁ := i) (a₂ := i') (by simpa [edgeTags] using heq)
       rw [hii]
   · rintro (rfl | ⟨hk, rfl⟩ | ⟨hk, rfl⟩)
-    · obtain ⟨-, ha, hb, hab⟩ := strip_hyps' t k
+    · obtain ⟨-, ha, hb, hab⟩ := strip_hyps L t k
       rw [ring_eq_inner t k i]
       exact (innerEdge_incident_iff _ _ hm ha hb hab i (true, i)).mpr rfl
-    · obtain ⟨-, ha, hb, hab⟩ := strip_hyps' t ⟨k + 1, hk⟩
+    · obtain ⟨-, ha, hb, hab⟩ := strip_hyps L t ⟨k + 1, hk⟩
       rw [ring_eq_outer t k i ⟨k + 1, hk⟩ rfl]
       exact (outerEdge_incident_iff _ _ hm ha hb hab i (false, i)).mpr rfl
     · obtain rfl : k = lastBand L := Fin.ext (by simp only [lastBand]; omega)
@@ -431,28 +361,11 @@ theorem perimSegment_val (t : Face L.base.toPre 2) (p : Fin (perimeter L t)) :
     (perimSegment L t p).1 = {perimVertex L t p, perimVertex L t (cycNext p)} :=
   segment_perimEquiv t p
 
-private theorem pair_of_subset_triple' {α : Type*} [DecidableEq α] {u : Finset α}
-    {x y z : α} (hc : u.card = 2) (hsub : u ⊆ {x, y, z}) :
-    u = {x, y} ∨ u = {x, z} ∨ u = {y, z} := by
-  obtain ⟨a, b, hab, rfl⟩ := Finset.card_eq_two.mp hc
-  have ha : a ∈ ({x, y, z} : Finset α) := hsub (by simp)
-  have hb : b ∈ ({x, y, z} : Finset α) := hsub (by simp)
-  simp only [Finset.mem_insert, Finset.mem_singleton] at ha hb
-  rcases ha with rfl | rfl | rfl <;> rcases hb with rfl | rfl | rfl
-  all_goals first
-    | exact absurd rfl hab
-    | (left; rfl)
-    | (right; left; rfl)
-    | (right; right; rfl)
-    | (left; exact Finset.pair_comm _ _)
-    | (right; left; exact Finset.pair_comm _ _)
-    | (right; right; exact Finset.pair_comm _ _)
-
 /-- An old edge contained in an old triangle is one of its sides. -/
 private theorem exists_side {e : EdgeOf L.base} {t : Face L.base.toPre 2} (h : e.1 ⊆ t.1) :
     ∃ s, side L t s = e := by
   rw [triangle_eq t] at h
-  rcases pair_of_subset_triple' e.2.2 h with h' | h' | h'
+  rcases pair_of_card_two_subset_triple e.2.2 h with h' | h' | h'
   · exact ⟨0, Subtype.ext (by rw [side_zero_val, h'])⟩
   · exact ⟨2, Subtype.ext (by rw [side_two_val, h'])⟩
   · exact ⟨1, Subtype.ext (by rw [side_one_val, h'])⟩
