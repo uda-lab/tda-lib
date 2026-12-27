@@ -315,14 +315,17 @@ example : payload shifted = 44 := by decide +kernel
 /-- Two blocks over 7 cells, with four tokens per side: parallel arcs are counted separately. -/
 example : payload parallel = 224 := by decide +kernel
 
-/-- A valid code has an empty witness if one of its diagrams has no tokens. -/
+/-- The expected length of a valid code is zero if one of its diagrams has no tokens. -/
 example : (payload (zeroRadius, noTokens),
     payload (unitRadius, twoHeights, lowerVertex, ([[], []], [[]]))) = (0, 0) := by
   decide +kernel
 
-/-- An invalid height list or radius gives length zero, whatever the diagrams. -/
+/-- An invalid code has expected length zero: here the heights are missing, the radius is negative,
+or an arc ends at the absent upper vertex 1 of a valid grid. -/
 example : (payload (zeroRadius, noHeights),
-    payload ((true, 1, 1), twoHeights, lowerVertex, lowerVertex)) = (0, 0) := by decide +kernel
+    payload ((true, 1, 1), twoHeights, lowerVertex, lowerVertex),
+    payload (zeroRadius, twoLevels, ([[false], [false]], [[(0, 1)]]), oneVertexEach)) =
+      (0, 0, 0) := by decide +kernel
 
 /-- The parallel arcs of `twoArcs` are listed after both vertices, with separate positions. -/
 example : tokenCodes twoArcs =

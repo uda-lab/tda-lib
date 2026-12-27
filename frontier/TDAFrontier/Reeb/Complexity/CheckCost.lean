@@ -4,11 +4,13 @@ import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Encodings.List.Bool
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Internal.PolyTimeLoops
 
-/-! # Polynomial-time reachability on Boolean matrices
+/-! # Machine cost of the Reeb verifier
 
 `warshall` closes a square Boolean matrix under the pivots `0, …, t - 1` of the core
 reachability table. The size of every intermediate matrix is bounded by the input, so the whole
-iteration has a polynomial-time machine certificate. -/
+iteration has a polynomial-time machine certificate. `reachInit` writes the initial matrices of
+both diagrams of a raw code on one cell, and `payload` is the number of table bits that the verifier
+expects. -/
 
 set_option autoImplicit false
 

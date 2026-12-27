@@ -7,7 +7,8 @@ namespace TDA.Simplicial.Localization
 open Cslib.Complexity
 
 open private sparseColumns from TDA.Simplicial.Localization.Wire
-open private rawValidCycle rawValidCycle_eq_wireRecords
+open private rawValidCycle rawValidCycle_eq_wireRecords emitted_valid emitted_yes
+  emitted_strict_no
   from TDAFrontier.Simplicial.Localization.ExactHardness
 open private repeatedSource recordsOfLength emit_valid repeatedSource_reversed_perimeters
   from TDA.Simplicial.Localization.WireExamples
@@ -115,6 +116,38 @@ example : systemOfDM oneMixed ∉ equationYes := by
 example : systemOfDM oneEmpty ∉ equationYes := by
   intro h
   exact oneEmpty_not_threeDM ((systemOfDM_iff oneEmpty).mpr h)
+
+example : cycleValid (emitUnit (systemOfDM zeroBad)) ∧
+    (emitUnit (systemOfDM zeroBad)).2.2 = 3 * 0 :=
+  emitted_valid zeroBad
+
+example : cycleValid (emitUnit (systemOfDM oneEmpty)) ∧
+    (emitUnit (systemOfDM oneEmpty)).2.2 = 3 * 1 :=
+  emitted_valid oneEmpty
+
+example : ((emitUnit (systemOfDM zeroEmpty)).1, (emitUnit (systemOfDM zeroEmpty)).2.1,
+    3 * 0) ∈ cycleYes :=
+  emitted_yes zeroEmpty zeroEmpty_threeDM
+
+example : ((emitUnit (systemOfDM oneRepeated)).1, (emitUnit (systemOfDM oneRepeated)).2.1,
+    3 * 1) ∈ cycleYes :=
+  emitted_yes oneRepeated oneRepeated_threeDM
+
+example : ((emitUnit (systemOfDM zeroBad)).1, (emitUnit (systemOfDM zeroBad)).2.1,
+    3 * 0 + 2) ∉ cycleYes :=
+  emitted_strict_no zeroBad zeroBad_not_threeDM
+
+example : ((emitUnit (systemOfDM oneBadOnly)).1, (emitUnit (systemOfDM oneBadOnly)).2.1,
+    3 * 1 + 2) ∉ cycleYes :=
+  emitted_strict_no oneBadOnly oneBadOnly_not_threeDM
+
+example : ((emitUnit (systemOfDM oneMixed)).1, (emitUnit (systemOfDM oneMixed)).2.1,
+    3 * 1 + 2) ∉ cycleYes :=
+  emitted_strict_no oneMixed oneMixed_not_threeDM
+
+example : ((emitUnit (systemOfDM oneEmpty)).1, (emitUnit (systemOfDM oneEmpty)).2.1,
+    3 * 1 + 2) ∉ cycleYes :=
+  emitted_strict_no oneEmpty oneEmpty_not_threeDM
 
 private abbrev largeThresholdSource : EquationWire := (0, [], [], 2 ^ 64)
 private abbrev zeroThresholdSource : EquationWire := (0, [], [], 0)
