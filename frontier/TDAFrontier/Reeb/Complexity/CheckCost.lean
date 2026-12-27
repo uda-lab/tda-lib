@@ -10,7 +10,8 @@ import CslibFrontier.Computability.Machines.Turing.MultiTape.Internal.PolyTimeLo
 reachability table. The size of every intermediate matrix is bounded by the input, so the whole
 iteration has a polynomial-time machine certificate. `reachInit` writes the initial matrices of
 both diagrams of a raw code on one cell, and `payload` is the number of table bits that the verifier
-expects. -/
+expects. `rowTest` and `pairTest` run the row, linkage and naturality checks of the core verifier
+on the raw code and witness. -/
 
 set_option autoImplicit false
 
@@ -611,6 +612,48 @@ private theorem naturalAt_eq (h : DirRead v g A B r) :
     (congrArg (List.all _) (funext fun t => ?_))
   rw [h.shift zeroCode_read, h.shift h.radius, activeAt_eq (h.seed _).1, h.row, h.row,
     selectedAt_eq (h.seed _).2]
+
+private theorem dirRead_forward {x : DecisionCode} {z : List Bool} {L N : Layers n}
+    (h : readR x = some ⟨n, g, L, N, r⟩) : DirRead ((x, z), false) g L N r := h
+
+private theorem dirRead_backward {x : DecisionCode} {z : List Bool} {L N : Layers n}
+    (h : readR x = some ⟨n, g, L, N, r⟩) : DirRead ((x, z), true) g N L r := h
+
+private theorem blockStart_backward {x : DecisionCode} {z : List Bool} {L N : Layers n}
+    (h : readR x = some ⟨n, g, L, N, r⟩) :
+    blockStart ((x, z), true) =
+      (cells (around g r).1).length * (tokens L).length * (tokens N).length := by
+  have hd := dirRead_backward (z := z) h
+  rw [blockStart, hd.count.1, hd.count.2, cellCodes_gridRead hd.grid, List.length_map]
+  rfl
+
+private theorem validReeb_of_read {x : DecisionCode} {L N : Layers n}
+    (h : readR x = some ⟨n, g, L, N, r⟩) : validReeb x = true := by
+  simp [validReeb_eq_readR_isSome, h]
+
+private theorem rowTest_eq {x : DecisionCode} (z : List Bool) {L N : Layers n}
+    (h : readR x = some ⟨n, g, L, N, r⟩) :
+    rowTest (x, z) =
+      (rowsValid g (around g r).2 r L N (readRows L N z 0) &&
+        rowsValid g (around g r).2 r N L (readRows N L z
+          ((cells (around g r).1).length * (tokens L).length * (tokens N).length))) := by
+  rw [rowTest, validReeb_of_read h, rowsAt_eq (dirRead_forward h), rowsAt_eq (dirRead_backward h),
+    dirRows, dirRows, blockStart_backward h]
+  rfl
+
+private theorem pairTest_eq {x : DecisionCode} (z : List Bool) {L N : Layers n}
+    (h : readR x = some ⟨n, g, L, N, r⟩) :
+    pairTest (x, z) =
+      ((withinValid g (around g r).2 r L N (readRows L N z 0) &&
+          withinValid g (around g r).2 r N L (readRows N L z
+            ((cells (around g r).1).length * (tokens L).length * (tokens N).length))) &&
+        (naturalValid g (around g r).2 r L N (readRows L N z 0) &&
+          naturalValid g (around g r).2 r N L (readRows N L z
+            ((cells (around g r).1).length * (tokens L).length * (tokens N).length)))) := by
+  rw [pairTest, validReeb_of_read h, withinAt_eq (dirRead_forward h),
+    withinAt_eq (dirRead_backward h), naturalAt_eq (dirRead_forward h),
+    naturalAt_eq (dirRead_backward h), dirRows, dirRows, blockStart_backward h]
+  rfl
 
 end Agreement
 
