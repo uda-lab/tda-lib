@@ -184,10 +184,28 @@ theorem partnerClientFiniteMatching_cost_lt :
     partnerClientFiniteMatching.cost partnerClientFiniteLeftPoints
       partnerClientFiniteRightPoints partnerClientEssentialLeftBirths
       partnerClientEssentialRightBirths < 1 := by
-  norm_num [OccurrenceMatching.cost, partnerClientFiniteMatching,
-    partnerClientFiniteMap, partnerClientFiniteLeftPoints, partnerClientFiniteRightPoints,
-    partnerClientEssentialLeftBirths, partnerClientEssentialRightBirths,
-    finitePairCost, diagonalCost, essentialPairCost]
+  calc
+    partnerClientFiniteMatching.cost partnerClientFiniteLeftPoints
+        partnerClientFiniteRightPoints partnerClientEssentialLeftBirths
+        partnerClientEssentialRightBirths ≤ ENNReal.ofReal (1 / 4 : ℝ) := by
+      apply partnerClientFiniteMatching.cost_le_of_cases
+      · intro i j h
+        fin_cases i <;> fin_cases j <;>
+          norm_num [partnerClientFiniteMatching, partnerClientFiniteMap] at h
+        norm_num [finitePairCost, partnerClientFiniteLeftPoints,
+          partnerClientFiniteRightPoints]
+      · intro i h
+        fin_cases i <;>
+          norm_num [partnerClientFiniteMatching, partnerClientFiniteMap] at h
+        norm_num [diagonalCost, partnerClientFiniteLeftPoints]
+      · intro j
+        fin_cases j
+        norm_num [partnerClientFiniteMatching, partnerClientFiniteMap]
+      · intro k
+        fin_cases k
+        norm_num [essentialPairCost, partnerClientEssentialLeftBirths,
+          partnerClientEssentialRightBirths, partnerClientFiniteMatching]
+    _ < 1 := by norm_num
 
 def isolatedClientDiagram : Diagram ℝ where
   points := {((2 : ℝ), ((8 : ℝ) : WithTop ℝ))} +
