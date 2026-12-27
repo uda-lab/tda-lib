@@ -278,6 +278,9 @@ cross-version compatibility promise.
   threshold `3 * k` computed in binary. `TDAFrontier.Basic.ListPrefixes` provides
   exclusive prefix-sum lookup and ordered offset-zip certificates for the other Frontier
   families.
+- `TDA.Simplicial.Localization.unit_hard` proves that the exact unit-weight cycle language
+  `cycleYes` is NP-hard under `encCycle`, composing the reductions `systemOfDM` and `emitUnit`
+  with the NP-hardness of three-dimensional matching.
 
 - Finite-grid interleaving tests in `TDA.Reeb.Complexity.RoundTrip`: `Round` records the two
   composite maps on a second grid, and `tables_iff` characterizes specified-radius interleavings

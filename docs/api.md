@@ -1924,6 +1924,14 @@ on an invalid wire it returns `([[]], [], 0)`. `TDAFrontier.Basic.ListPrefixes` 
 `partialSums_dropLast_getD`, the exclusive prefix sum stored at an index of
 `xs.partialSums.dropLast`, and `zip_map_partialSums_dropLast_eq_prefix`, which pairs each entry
 of a duplicate-free list with the sum of the widths of the entries before it.
+`unit_hard : NPHard encCycle cycleYes` composes `⟨systemOfDM, dm_poly, systemOfDM_iff⟩` and
+`⟨emitUnit, unit_poly, emitUnit_iff⟩` with `Cslib.Complexity.ThreeDM_npHard`; it is a
+language-hardness result for exact membership in `cycleYes`. The fixtures in
+`TDAFrontier.Simplicial.Localization.ExactHardnessExamples` check six instances of size `q = 0`
+or `q = 1`: the two YES wires lie in `cycleYes` at threshold `3 * q`, and the four NO wires,
+three of them range-rejected, fail at threshold `3 * q + 2`. For one range-rejected and one
+in-range instance they also check that the emitted wire satisfies `cycleValid` and has
+threshold `3 * q`.
 
 `TDA.Simplicial.LocalizationTransferClientExamples` (imported by `TDA.Simplicial.Examples`) uses the
 rounding, the transfer and the wires as a client would.
