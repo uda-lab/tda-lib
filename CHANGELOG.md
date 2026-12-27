@@ -8,6 +8,17 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `LabeledSupportIntervalPresentation` in `TDA.Persistence.LabeledOccurrencePresentation` lets
+  a client present a left-bounded pointwise finite-dimensional module by finite and essential
+  occurrence labels. Its `finiteOccurrenceEquiv` and `essentialOccurrenceEquiv` identify the
+  labels with the canonical diagram's tokens, `finiteOccurrenceEquiv_cut` and
+  `essentialOccurrenceEquiv_birth` keep their exact decorated cuts, and
+  `multiplicity_eq_card_finite` and `multiplicity_eq_card_essential` count multiplicity by
+  labels. `matchingCost_canonicalMatching_le` bounds the canonical `matchingCost` of a label matching
+  relabeled by `canonicalMatching` by its finite cost on the label endpoints `finitePoint` and
+  `essentialPoint`, and `realInterleaving` gives `RealInterleaving ε M N`
+  from a labeled cost below `ε`. `TDA.Persistence.LabeledOccurrenceInterleavingExamples` applies
+  it to fresh interval families, with `clientInterleaving` a `1`-interleaving.
 - Shared Reeb wire encodings and raw arithmetic in
   `TDAFrontier.Reeb.Complexity.Encoding` provide
   polynomial-time certificates for fraction, radius and strict-grid scans, signed fraction
