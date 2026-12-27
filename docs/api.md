@@ -2647,9 +2647,10 @@ output does not determine which of two label pairs with equal heights a token ca
 `MatrixPresentation.SliceBarcodeTemplate.finiteTokenEquiv` turns such a listing into an
 equivalence from the client type onto the template's finite occurrence type, and
 `MatrixPresentation.SliceBarcodeTemplate.finiteTokenEquiv_label` states that it preserves each
-label. With `OccurrenceMatching.cost_relabel`, a client reindexes the matching returned by
-`MatrixPresentation.weightedSliceBottleneck_active_cost_on_cell` to its own active labels and
-keeps its cost equal to the ordinary bottleneck throughout the cell.
+label. When a client knows the finite part of the actual slice barcode at the sample line and
+the injectivity condition holds there, these bridges and `OccurrenceMatching.cost_relabel` reindex
+the matching returned by `MatrixPresentation.weightedSliceBottleneck_active_cost_on_cell` to the
+client's own active labels and keep its cost equal to the ordinary bottleneck throughout the cell.
 `SliceOccurrenceLabelClientExamples` does this for two one-generator, one-relation presentations
 with different relation grades, at two parameters of one joint sign cell.
 
