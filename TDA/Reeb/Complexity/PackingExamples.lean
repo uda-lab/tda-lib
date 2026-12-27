@@ -95,4 +95,9 @@ private theorem zeroSize_blocks_shape :
       (blocks [0, 2, 0]).group (1 : Fin 2) = (1 : Fin 3) := by
   decide
 
+private theorem unequal_blocks_order :
+    List.ofFn (fun a => ((blocks [2, 0, 1]).group a).val) = [0, 0, 2] := by
+  rw [ofFn_blocks_group]
+  decide
+
 end TDA.Reeb.Complexity

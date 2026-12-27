@@ -4506,3 +4506,4 @@ import TDA
 #print axioms TDA.Reeb.Complexity.readR_pair_read
 #print axioms TDA.Reeb.Complexity.tokens_map_idxOf
 #print axioms TDA.Reeb.Complexity.readRows_map_idxOf
+#print axioms TDA.Reeb.Complexity.ofFn_blocks_group

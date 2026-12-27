@@ -52,6 +52,20 @@ def blocks (xs : List ℕ) : Buckets where
   groups := xs.length
   group := fun a => (itemTokens xs).get a
 
+/-- The group positions of the atoms in order: the item position `i` repeated once for every unit
+of its size, for `i = 0, 1, …`. -/
+theorem ofFn_blocks_group (xs : List ℕ) :
+    List.ofFn (fun a => ((blocks xs).group a).val) =
+      (List.range xs.length).flatMap fun i => List.replicate (xs.getD i 0) i := by
+  have hlist : List.ofFn (blocks xs).group = itemTokenList xs :=
+    (List.Vector.toList_ofFn _).symm.trans
+      (congrArg List.Vector.toList (List.Vector.ofFn_get (itemTokens xs)))
+  have hrange : List.range xs.length = (List.finRange xs.length).map Fin.val := by
+    apply List.ext_getElem <;> simp
+  rw [List.ofFn_comp' (blocks xs).group Fin.val, hlist, itemTokenList, List.map_flatMap, hrange,
+    List.flatMap_map]
+  simp
+
 /-- The bucket data with `m` distinct group positions, each containing `B` atom positions. -/
 @[reducible]
 def bins (m B : ℕ) : Buckets := blocks (List.replicate m B)

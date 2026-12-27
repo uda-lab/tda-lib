@@ -7814,7 +7814,8 @@ give `packing_tree_strict_iff` and `packing_tree_closed_iff` for the strict and 
 cuts.
 
 `Packs xs m B` is decidable (`Packs.instDecidable`), by a search over all assignments of the
-positions. The position `i` of `blocks xs` has exactly `xs.get i` atoms (`card_blocks_group_eq`).
+positions. The position `i` of `blocks xs` has exactly `xs.get i` atoms (`card_blocks_group_eq`),
+and the atoms are listed item by item (`ofFn_blocks_group`).
 `filled_blocks` and `filled_bins` give the hypothesis `Filled` of `ofFits` for a nonempty list of
 positive sizes and for a positive number of bins of positive size.
 
@@ -7822,7 +7823,8 @@ If `k = xs.length`, `S = xs.sum`, and `T = m * B`, the total number of vertex an
 in those two merge trees is exactly `2*S + 4*k + 4*T + 2*m + 2`, counting one position per
 vertex or arc. `TDA.Reeb.Complexity.PackingExamples` checks six items of size two in two bins of
 six, the infeasible `[3, 1]` instance for two bins of two, repeated sizes at separate positions,
-and the empty and zero-size constructor cases. `TDA.Reeb.ComplexityPackingClientExamples` packs
+the empty and zero-size constructor cases, and the order of the atoms for the sizes `2, 0, 1`.
+`TDA.Reeb.ComplexityPackingClientExamples` packs
 the sizes `2, 1, 5, 2, 4` into two bins of size `7`, follows the two items of size `2` through an
 explicit interleaving into different bins, and excludes every radius-one interleaving for the
 sizes `5, 5, 4`.
