@@ -292,6 +292,18 @@ def main() -> int:
             (repo / rel).write_bytes(saved)
         (tmp / "bad.json").write_text("{", encoding="utf-8")
         check("same_unreadable_snapshot", same(tmp / "bad.json"), (1, changed))
+        saved = (repo / EX).read_bytes()
+        (repo / EX).write_text("[NaN]", encoding="utf-8")
+        check("same_input_invalid", same(out / "root.json"),
+              (1, f"COMPARATOR COVERAGE INPUT ERROR: {EX}: NaN is not JSON"))
+        (repo / EX).unlink()
+        (repo / EX).mkdir()
+        res_code, res_out = same(out / "root.json")
+        (repo / EX).rmdir()
+        (repo / EX).write_bytes(saved)
+        check("same_input_unreadable",
+              (res_code, res_out.startswith(f"COMPARATOR COVERAGE INPUT ERROR: {EX}: "),
+               changed in res_out), (1, True, False))
         step(repo, "frontier", out)
         frontier_readme = (repo / "frontier/README.md").read_bytes()
         (repo / "frontier/README.md").write_text(listing(FRONTIER_NAMES + ["TDA.Frontier.dm"]))
@@ -299,6 +311,14 @@ def main() -> int:
                   out / "frontier.json")
         (repo / "frontier/README.md").write_bytes(frontier_readme)
         check("same_frontier_list_changed", (res.returncode, res.stdout.strip()), (1, changed))
+
+        # The wrapper takes `--snapshot-out` only as an absolute path, so the file it writes is
+        # the file it verifies, under `--frontier` too; the usage error comes before any build.
+        res = subprocess.run(["bash", str(ROOT / "scripts/check-axiom-coverage.sh"), "--frontier",
+                              "--snapshot-out", "snapshot.json"],
+                             capture_output=True, text=True, env=clean_env(), cwd=tmp)
+        check("snapshot_out_relative_rejected",
+              (res.returncode, "needs an absolute path" in res.stderr), (64, True))
 
         # `verify-ok`: the step's output must end with its backlog and OK lines.
         def verify(text: str) -> int:

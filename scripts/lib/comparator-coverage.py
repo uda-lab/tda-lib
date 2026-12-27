@@ -37,8 +37,9 @@ is an input error and nothing is covered there.
 Every problem is reported in the rendered `inputErrors`; the Lean step prints each as
 `COMPARATOR COVERAGE INPUT ERROR: <message>` and fails. `--out-json` writes the same data as
 canonical JSON; `scripts/lib/incremental-cache.py coverage-key` keys a recorded pass on it.
-`same` reads the inputs again and fails with `COMPARATOR COVERAGE INPUT CHANGED DURING THE RUN`
-when they differ from a snapshot. `verify-ok` fails unless the last two lines of a step's output
+`same` reads the inputs again; it fails with the input-error lines when they can no longer be
+read or validated, and with `COMPARATOR COVERAGE INPUT CHANGED DURING THE RUN` when they differ
+from a snapshot. `verify-ok` fails unless the last two lines of a step's output
 are its backlog line and an OK line whose n is the snapshot's number of marked names (at least
 one) and equals c + e. Any failure to read or validate an input, a deeply nested JSON document
 included, is an input error.
@@ -402,6 +403,10 @@ def main(argv: list[str]) -> int:
         return 0
     if args.command == "same":
         snap = snapshot(args.package, Path(args.repo), False)
+        if snap["input_errors"]:
+            for error in snap["input_errors"]:
+                print(f"COMPARATOR COVERAGE INPUT ERROR: {error}")
+            return 1
         try:
             before = json.loads(Path(args.snapshot).read_text(encoding="utf-8"))
         except (OSError, UnicodeError, ValueError):

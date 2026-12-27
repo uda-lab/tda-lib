@@ -18,12 +18,13 @@
 # scripts/lib/comparator-coverage.py reads the inputs of the package this wrapper checks (root,
 # or Frontier with `--frontier`) and writes them in front of
 # scripts/lib/comparator-coverage-body.lean. The run fails unless the output ends with the
-# step's backlog and OK lines. `--snapshot-out FILE` also writes the inputs Lean saw to FILE, a
-# private file of the caller, which compares them with the files after its Comparator run.
+# step's backlog and OK lines. `--snapshot-out FILE` also writes the inputs Lean saw to FILE, an
+# absolute path to a private file of the caller, which compares them with the files after its
+# Comparator run.
 set -euo pipefail
 
 usage() {
-  echo "usage: scripts/check-axiom-coverage.sh [--frontier] [--snapshot-out FILE]" >&2
+  echo "usage: scripts/check-axiom-coverage.sh [--frontier] [--snapshot-out ABSOLUTE-FILE]" >&2
   exit 64
 }
 package=root
@@ -31,7 +32,12 @@ snapshot_out=""
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --frontier) package=frontier; shift ;;
-    --snapshot-out) [ "$#" -ge 2 ] && [ -n "$2" ] || usage; snapshot_out="$2"; shift 2 ;;
+    --snapshot-out)
+      [ "$#" -ge 2 ] && [ -n "$2" ] || usage
+      case "$2" in
+        /*) snapshot_out="$2"; shift 2 ;;
+        *) echo "ERROR: --snapshot-out needs an absolute path: $2" >&2; usage ;;
+      esac ;;
     *) usage ;;
   esac
 done
