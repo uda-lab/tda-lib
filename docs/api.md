@@ -5589,8 +5589,8 @@ fixed branch.
 `TDAFrontier.Persistence.Morse.Optimal.HardnessEncoding`, in the same namespace, fixes the wire
 encoding and certifies the first machine stages of the reduction. `encLengthFramedList E` encodes
 `xs` as `encProd encNat (encList E) (xs.length, xs)` (`encLengthFramedList_apply`), through the
-embedding `lengthPair`. `encFace` frames a list of unary vertex IDs, `encFaces` frames a list of
-faces, and `encMorse` is `encProd encFaces encNat`, so the threshold is binary.
+embedding `listLengthPair`. `encFace` frames a list of unary vertex IDs, `encFaces` frames a
+list of faces, and `encMorse` is `encProd encFaces encNat`, so the threshold is binary.
 `lengthFramed_id_poly` certifies `id` from `encList E` to `encLengthFramedList E`, and
 `lengthFramed_poly` applies it to a computed list; `faces_id_poly` and `morse_id_poly` convert plain
 nested unary lists to `encFaces` and, with a binary threshold, to `encMorse`. `denseEdges_poly`

@@ -39,12 +39,12 @@ namespace TDA.Persistence.Morse.Optimal
 /-! ### Length-framed encodings -/
 
 /-- The embedding of a list as the pair of its length and the list. -/
-def lengthPair {α : Type*} : List α ↪ ℕ × List α :=
+def listLengthPair {α : Type*} : List α ↪ ℕ × List α :=
   ⟨fun xs => (xs.length, xs), fun _ _ h => (Prod.mk.inj h).2⟩
 
 /-- Encode a list as its binary length followed by the list encoded with `E`. -/
 def encLengthFramedList {α : Type*} (E : α ↪ List Bool) : List α ↪ List Bool :=
-  lengthPair.trans (encProd encNat (encList E))
+  listLengthPair.trans (encProd encNat (encList E))
 
 /-- The length-framed encoding of `xs` is the pair encoding of `(xs.length, xs)`. -/
 theorem encLengthFramedList_apply {α : Type*} (E : α ↪ List Bool) (xs : List α) :

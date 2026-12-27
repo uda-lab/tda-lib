@@ -70,7 +70,7 @@ import TDAFrontier.Persistence
 #print axioms TDA.Persistence.Morse.Optimal.rawPortColumns_denseGraph
 #print axioms TDA.Persistence.Morse.Optimal.rawPortColumns_poly
 #print axioms TDA.Persistence.Morse.Optimal.portColumnsVC_poly
-#print axioms TDA.Persistence.Morse.Optimal.lengthPair._proof_1
+#print axioms TDA.Persistence.Morse.Optimal.listLengthPair._proof_1
 #print axioms TDA.Persistence.Morse.Optimal.rawPortColumns_eq._proof_1_1
 #print axioms TDA.Persistence.Morse.Optimal.rawPortColumns_eq._proof_1_2
 #print axioms TDA.Persistence.Morse.Optimal.rawPortColumns_eq._proof_1_3

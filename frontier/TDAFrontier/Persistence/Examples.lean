@@ -258,4 +258,9 @@ example : rawPortColumns empty.distinctVertices.length (denseEdges empty) = [] :
 example : rawPortColumns 3 [(0, 1), (0, 2)] =
     [[0, 3, 3, 5, 5], [1, 4, 4], [2, 6, 6], [3, 4, 0, 0, 1, 1], [5, 6, 0, 0, 2, 2]] := by decide
 
+/-- A path `0 - 1 - 2`: vertex `1` is the second endpoint of edge `0` and the first endpoint of
+edge `1`, and its column lists the first-endpoint rows before the second-endpoint rows. -/
+example : rawPortColumns 3 [(0, 1), (1, 2)] =
+    [[0, 3, 3], [1, 5, 5, 4, 4], [2, 6, 6], [3, 4, 0, 0, 1, 1], [5, 6, 1, 1, 2, 2]] := by decide
+
 end TDA.Persistence.Morse.Optimal
