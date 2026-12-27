@@ -50,6 +50,16 @@ cross-version compatibility promise.
   `RGraph.HeightPresentation.geometricInterleavingDistance_eq_constructibleHeightDistance`
   equates the distance of supplied presentation graphs with the constructible-height distance.
 
+- Downstream interface lemmas for rounding, support transfer and equation wires, exercised by
+  `TDA.Simplicial.LocalizationTransferClientExamples`:
+  - `Localization.exists_band_round_cost` refines `round_cost` with the coefficients of the rounded
+    filling.
+  - `Localization.residualLE_iff` states a residual bound as the existence of an assignment.
+  - `Localization.equationValid_iff`, the instance `Localization.decidableEquationValid`,
+    `Localization.mat_decodePorts_apply`, `Localization.decodeTarget_apply`,
+    `Localization.mem_equationYes_iff` and `Localization.emitUnit_of_not_valid` describe an
+    equation wire, its decoding and its emission in terms of the wire.
+
 - Downstream interface lemmas for the port complex and its simplex stream, exercised by
   `TDA.Simplicial.PatchClientExamples`:
   - `TDA.Simplicial.Patch.DecodedHomology` adds `mem_decoded_iff`, `decoded_downClosed`,

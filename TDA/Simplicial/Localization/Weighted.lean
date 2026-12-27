@@ -19,6 +19,11 @@ def wt (z : Fin r → F) : ℕ := hammingNorm z
 def residualLE (P : Patch.Ports r c) (b : Fin r → F) (k : ℕ) : Prop :=
   ∃ x : Fin c → F, wt (b + Patch.mat P *ᵥ x) ≤ k
 
+/-- `residualLE` as the existence of an assignment. -/
+theorem residualLE_iff (P : Patch.Ports r c) (b : Fin r → F) (k : ℕ) :
+    residualLE P b k ↔ ∃ x : Fin c → F, wt (b + Patch.mat P *ᵥ x) ≤ k :=
+  Iff.rfl
+
 private theorem rowRing_eq_iff (P : Patch.Ports r c) {i j : Fin r} {s t : Fin 3} :
     Patch.rowRing P i s = Patch.rowRing P j t ↔ i = j ∧ s = t := by
   constructor
