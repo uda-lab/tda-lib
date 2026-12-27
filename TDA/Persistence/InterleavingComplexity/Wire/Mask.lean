@@ -70,6 +70,14 @@ def denseFormula (φ : CNFCode) (h : SyntaxOK φ) :
   (denseIndex φ literal.1
     (literalName_mem_denseNames φ (List.get_mem clause (Fin.cast hc.symm j))), literal.2)
 
+/-- The first component of `denseFormula` is the index of its source name in `denseNames`. -/
+theorem denseFormula_index_eq_idxOf (φ : CNFCode) (h : SyntaxOK φ)
+    (c : Fin φ.length) (j : Fin 3) :
+    (denseFormula φ h c j).1.val =
+      (denseNames φ).idxOf
+        ((φ.get c).get (Fin.cast ((h (φ.get c) (List.get_mem φ c)).1).symm j)).1 := by
+  rfl
+
 private theorem denseFormula_sat_iff (φ : CNFCode) (h : SyntaxOK φ) :
     Sat (denseFormula φ h) ↔
       ∃ σ : ℕ → Bool, ∀ c ∈ φ, ∃ l ∈ c, σ l.1 = l.2 := by

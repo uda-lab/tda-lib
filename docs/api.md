@@ -3576,6 +3576,13 @@ fixtures check the empty, one-generator, repeated-generator, boundary-short-pref
 zero-denominator and unsupported-coefficient cases. Their accepted input/witness lengths are
 7/128, 349/245000 and 691/957728, with prefix lengths 0, 2 and 8.
 
+`TDAFrontier.Persistence.InterleavingComplexity.Hardness` defines the injective `encMask`
+encoding for dimension-tagged inverse masks and the exact carrier encodings for producer stages.
+`TDA.Persistence.InterleavingComplexity.denseFormula_index_eq_idxOf` gives the source-index
+equation. `denseNames_eq_distinctVars` and `denseFormula_matches_denseRelabel` establish
+agreement between I11's first-occurrence variable numbering and Frontier's dense relabeling, while
+`emit_eq_emitMask_of_syntax` identifies the valid-CNF wire with the concrete mask emitter.
+
 ### Finite presentations of categorical colimits
 
 `GradedFree.FinitelyPresented` remains the existence of a finite graded-free

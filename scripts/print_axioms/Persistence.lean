@@ -11073,6 +11073,7 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.InterleavingComplexity.wireSize_emitMask_bound
 #print axioms TDA.Persistence.InterleavingComplexity.wireSize_emit_none_le
 #print axioms TDA.Persistence.InterleavingComplexity.emit_iff
+#print axioms TDA.Persistence.InterleavingComplexity.denseFormula_index_eq_idxOf
 #print axioms TDA.Persistence.InterleavingComplexity.wireSize_emit_bound
 #print axioms TDA.Persistence.InterleavingComplexity.wireSize_emit_bound_explicit
 
