@@ -6,8 +6,8 @@ import TDA.Persistence.FiniteObservation
 
 The left module has summands `[2,7)`, `[20,20.5)` and `[12,∞)`; the right module has
 `(2,7]` and `[12,∞)`. The client matches `[2,7)` with `(2,7]`, leaves `[20,20.5)` on the
-diagonal and matches the two rays. Its labeled cost is `1/4`, so the presentation bridge gives
-`RealInterleaving 1` between the modules.
+diagonal and matches the two rays. Its labeled cost is at most `1/4`, so the presentation bridge
+gives `RealInterleaving 1` between the modules.
 -/
 
 set_option autoImplicit false

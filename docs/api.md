@@ -6389,7 +6389,8 @@ decorated pair of either kind of label and `support_eq_cutPair` its support. For
 finite-dimensional `M`, `finiteOccurrenceEquiv` and `essentialOccurrenceEquiv` identify the
 finite and essential tokens of `canonicalLeftBoundedPfdDiagram M` with `F` and `E`, and
 `finiteOccurrenceEquiv_cut` and `essentialOccurrenceEquiv_birth` keep the exact decorated cut
-pair or birth cut of each token. `multiplicity_eq_card_finite` and
+pair or birth cut of each token; among labels with the same decorated data, the token-to-label
+assignment is a chosen bijection. `multiplicity_eq_card_finite` and
 `multiplicity_eq_card_essential` count canonical multiplicity by the labels with that decorated
 pair or birth, so repeated summands give repeated tokens. For a second presentation of `N` and
 `A : OccurrenceMatching F G E E'` on finite label types, `canonicalMatching` relabels `A` to the

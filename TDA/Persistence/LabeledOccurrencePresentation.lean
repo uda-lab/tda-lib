@@ -145,7 +145,9 @@ private noncomputable def essentialScalarEquiv : E ≃ EssentialScalarOccurrence
         | inr b =>
           exact ⟨b, Subtype.ext (by simp [← hj])⟩⟩
 
-/-- The canonical finite occurrence tokens are equivalent to the finite labels. -/
+/-- The canonical finite occurrence tokens are equivalent to the finite labels. Only the
+decorated cut pair of each token is determined (`finiteOccurrenceEquiv_cut`); among labels with
+the same pair, the assignment is a chosen bijection. -/
 noncomputable def finiteOccurrenceEquiv (hL : M.IsLeftBounded) :
     (canonicalLeftBoundedPfdDiagram M).finiteOccurrences ≃ F :=
   (finiteOccurrenceScalarEquiv M hL).trans P.finiteScalarEquiv.symm
@@ -158,7 +160,9 @@ theorem finiteOccurrenceEquiv_cut (hL : M.IsLeftBounded)
   rw [← h, ← P.finiteScalarEquiv.apply_symm_apply (finiteOccurrenceScalarEquiv M hL o)]
   exact P.scalarEquiv_cut _
 
-/-- The canonical essential occurrence tokens are equivalent to the essential labels. -/
+/-- The canonical essential occurrence tokens are equivalent to the essential labels. Only the
+decorated birth cut of each token is determined (`essentialOccurrenceEquiv_birth`); among labels
+with the same birth, the assignment is a chosen bijection. -/
 noncomputable def essentialOccurrenceEquiv (hL : M.IsLeftBounded) :
     (canonicalLeftBoundedPfdDiagram M).essentialOccurrences ≃ E :=
   (essentialOccurrenceScalarEquiv M hL).trans P.essentialScalarEquiv.symm
