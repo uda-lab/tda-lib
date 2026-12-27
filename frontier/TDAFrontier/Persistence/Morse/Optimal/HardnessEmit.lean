@@ -23,9 +23,9 @@ rooted, size-bucketed face list of `toWire`. They take a row count `r` and the r
   `encRawFaces = encList (encList encUnary)`; the closed forms on
   `encRawPatch = encProd encUnary (encList (encList encUnary))` are `rawEmit_patch_poly` and
   `rawRootedFaces_patch_poly`. The helpers `rawRowBlock`, `rawPortEdge`, `rawStripInner`,
-  `rawStripOuter` and `rawStripTriangle` have no public certificate of their own; they are
-  covered inside `rawRows_poly` and `rawPort_poly`. The specification maps `rawCols` and
-  `graphCols` are not certified.
+  `rawStripOuter` and `rawStripTriangle` are certified inside `rawRows_poly` and
+  `rawPort_poly`; `rawCols` and `graphCols` are the specification maps used by the
+  correspondence theorems.
 
 The declarations live in `TDA.Persistence.Morse.Optimal`, beside `toWire`, because the rooted
 list and its certificates serve the Morse hardness reduction.

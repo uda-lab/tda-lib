@@ -5611,9 +5611,8 @@ has a compositional polynomial-time certificate (`rawEdge_poly`, `rawTriangle_po
 and `rawRootedFaces_poly`) with unary IDs and counts and faces under `encRawFaces`, that is
 `encList (encList encUnary)`. `rawEmit_patch_poly` and `rawRootedFaces_patch_poly` are the
 closed forms on `encRawPatch`, that is `encProd encUnary (encList (encList encUnary))`. The
-specification maps `rawCols` and `graphCols` have no certificate. No certificate uses a stateful
-loop. The length-framed output encoding, the dense source scan and
-the final threshold belong to the remaining parts of the reduction.
+certificates compose prefix sums, zips, indexed flat maps and stable filters; `rawCols` and
+`graphCols` are the specification maps used by the correspondence theorems.
 
 ## Unit cancellation of filtered based complexes
 
