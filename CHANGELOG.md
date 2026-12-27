@@ -284,10 +284,12 @@ cross-version compatibility promise.
 - In `TDAFrontier.Simplicial.Localization.Gap`, `equationGap a d hd ha` and
   `cycleGap a d hd ha` are the fixed-ratio gap promise problems on equation and cycle wires
   for `0 < d ≤ a`, with threshold setters `withEqBound` and `withCycleBound` and NO sets
-  `equationNo` and `cycleNo`. `emitUnit_bound_iff` relates emitted cycle membership at every
-  replacement threshold to equation membership at a third of it, `gap_reduction` proves that
-  `emitUnit` is a polynomial-time promise reduction between the two gaps, and `transfer_gap`
-  transports a supplied NP-hardness of the equation gap to the cycle gap with the same ratio.
+  `equationNo` and `cycleNo`. For a valid equation wire `s`, `emitUnit_bound_iff` states that
+  the emitted cycle wire is in `cycleYes` at a replacement threshold `t` exactly when `s` is in
+  `equationYes` at some natural replacement threshold `u` with `3 * u ≤ t`; `gap_reduction`
+  proves that `emitUnit` is a polynomial-time promise reduction between the two gaps, and
+  `transfer_gap` transports a supplied NP-hardness of the equation gap to the cycle gap with
+  the same ratio.
 
 - Finite-grid interleaving tests in `TDA.Reeb.Complexity.RoundTrip`: `Round` records the two
   composite maps on a second grid, and `tables_iff` characterizes specified-radius interleavings

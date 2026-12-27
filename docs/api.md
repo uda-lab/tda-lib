@@ -1946,12 +1946,13 @@ and every natural `t`, that `withCycleBound (emitUnit s) t ∈ cycleYes` holds e
 `PromiseProblem.PolyTimeReducible encEq encCycle (equationGap a d hd ha) (cycleGap a d hd ha)`
 with the map `emitUnit`, and `transfer_gap` turns
 `PromiseProblem.NPHard encEq (equationGap a d hd ha)` into
-`PromiseProblem.NPHard encCycle (cycleGap a d hd ha)`; no hardness of the equation gap is
-proved. The fixtures in `TDAFrontier.Simplicial.Examples` check both promise sets and the
-emitted threshold `3 * k` for an off-promise wire at the equality boundary, two YES wires
-(including the empty system), a strict NO wire whose two occurrences of one row cancel (its
-emitted wire fails at the replacement threshold `2` and holds at `4`), and an invalid wire
-whose source and emitted sentinel lie in neither promise set.
+`PromiseProblem.NPHard encCycle (cycleGap a d hd ha)`. The fixtures in
+`TDAFrontier.Simplicial.Examples` check, for each source wire and its emitted wire, membership
+in both promise sets, and the emitted threshold `3 * k` on the valid sources: an off-promise
+pair at the equality boundary, two pairs in YES and not in NO (one of them the empty system), a
+strict NO pair whose source has two cancelling occurrences of one row (the emitted wire fails
+at the replacement threshold `2` and holds at `4`), and an invalid source whose emitted
+sentinel, like the source, lies in neither promise set.
 
 `TDA.Simplicial.LocalizationTransferClientExamples` (imported by `TDA.Simplicial.Examples`) uses the
 rounding, the transfer and the wires as a client would.

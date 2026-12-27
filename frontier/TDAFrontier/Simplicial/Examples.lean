@@ -17,8 +17,6 @@ theorem equationYes_polyTimeReducible_refl (enc : EquationWire ↪ List Bool) :
 
 open scoped Matrix
 
-open private withEqBound_mem_iff from TDAFrontier.Simplicial.Localization.Gap
-
 private abbrev gapTriple (k : ℕ) : EquationWire := (3, [], [true, true, true], k)
 private abbrev gapEmpty : EquationWire := (0, [], [], 0)
 private abbrev gapRepeated : EquationWire := (1, [[0, 0]], [true], 0)
@@ -28,12 +26,12 @@ private abbrev gapMalformed : EquationWire := (0, [], [true], 0)
 private theorem yes_iff_of_weight (s : EquationWire) (hs : equationValid s) (m : ℕ)
     (h : ∀ x, wt (decodeTarget s hs + Patch.mat (decodePorts s hs) *ᵥ x) = m) (u : ℕ) :
     withEqBound s u ∈ equationYes ↔ m ≤ u := by
-  rw [withEqBound_mem_iff s hs u]
+  rw [mem_equationYes_iff]
   constructor
-  · rintro ⟨x, hx⟩
+  · rintro ⟨_, x, hx⟩
     exact (h x).symm.trans_le hx
   · intro hu
-    exact ⟨0, (h 0).trans_le hu⟩
+    exact ⟨hs, 0, (h 0).trans_le hu⟩
 
 private theorem emitted_iff_of_weight (s : EquationWire) (hs : equationValid s) (m : ℕ)
     (h : ∀ x, wt (decodeTarget s hs + Patch.mat (decodePorts s hs) *ᵥ x) = m) (t : ℕ) :
@@ -147,28 +145,42 @@ example : emitUnit (gapTriple 2) ∉ (cycleGap 3 2 (by norm_num) (by norm_num)).
 example : emitUnit (gapTriple 2) ∉ (cycleGap 3 2 (by norm_num) (by norm_num)).no := fun h =>
   absurd ((emitted_no_iff_of_weight _ _ 3 (gapTriple_weight 2) 3 2).mp h 9 le_rfl) (by decide)
 
-/-! Fixture 1: the same rows at threshold `3`, factor `1`: YES on both sides. -/
+/-! Fixture 1: the same rows at threshold `3`, factor `1`: YES and not NO on both sides. -/
 
 example : (emitUnit (gapTriple 3)).2.2 = 9 :=
   (emitUnit_decode (gapTriple 3) (gapTriple_valid 3)).2.1
 
-example : gapTriple 3 ∈ (equationGap 1 1 (by norm_num) le_rfl).yes :=
+private theorem gapTriple_yes : gapTriple 3 ∈ (equationGap 1 1 (by norm_num) le_rfl).yes :=
   (yes_iff_of_weight _ _ 3 (gapTriple_weight 3) 3).mpr le_rfl
 
-example : emitUnit (gapTriple 3) ∈ (cycleGap 1 1 (by norm_num) le_rfl).yes :=
-  (emitUnit_iff (gapTriple 3)).mp ((yes_iff_of_weight _ _ 3 (gapTriple_weight 3) 3).mpr le_rfl)
+private theorem gapTriple_emitted_yes :
+    emitUnit (gapTriple 3) ∈ (cycleGap 1 1 (by norm_num) le_rfl).yes :=
+  (emitUnit_iff (gapTriple 3)).mp gapTriple_yes
+
+example : gapTriple 3 ∉ (equationGap 1 1 (by norm_num) le_rfl).no :=
+  Set.disjoint_left.mp (equationGap 1 1 (by norm_num) le_rfl).disjoint gapTriple_yes
+
+example : emitUnit (gapTriple 3) ∉ (cycleGap 1 1 (by norm_num) le_rfl).no :=
+  Set.disjoint_left.mp (cycleGap 1 1 (by norm_num) le_rfl).disjoint gapTriple_emitted_yes
 
 /-! Fixture 2: the empty system at threshold `0`, factor `1`: both optima are zero and both
-wires are YES. -/
+wires are YES and not NO. -/
 
 example : (emitUnit gapEmpty).2.2 = 0 :=
   (emitUnit_decode gapEmpty gapEmpty_valid).2.1
 
-example : gapEmpty ∈ (equationGap 1 1 (by norm_num) le_rfl).yes :=
+private theorem gapEmpty_yes : gapEmpty ∈ (equationGap 1 1 (by norm_num) le_rfl).yes :=
   (yes_iff_of_weight _ _ 0 gapEmpty_weight 0).mpr le_rfl
 
-example : emitUnit gapEmpty ∈ (cycleGap 1 1 (by norm_num) le_rfl).yes :=
-  (emitUnit_iff gapEmpty).mp ((yes_iff_of_weight _ _ 0 gapEmpty_weight 0).mpr le_rfl)
+private theorem gapEmpty_emitted_yes :
+    emitUnit gapEmpty ∈ (cycleGap 1 1 (by norm_num) le_rfl).yes :=
+  (emitUnit_iff gapEmpty).mp gapEmpty_yes
+
+example : gapEmpty ∉ (equationGap 1 1 (by norm_num) le_rfl).no :=
+  Set.disjoint_left.mp (equationGap 1 1 (by norm_num) le_rfl).disjoint gapEmpty_yes
+
+example : emitUnit gapEmpty ∉ (cycleGap 1 1 (by norm_num) le_rfl).no :=
+  Set.disjoint_left.mp (cycleGap 1 1 (by norm_num) le_rfl).disjoint gapEmpty_emitted_yes
 
 /-! Fixture 3: one row with a repeated occurrence in one column, threshold `0`, factor `3 / 2`.
 The occurrences cancel, the optima are `1` and `3`, and both wires are strict NO instances.
