@@ -8191,6 +8191,19 @@ The fixtures accept a 44-bit witness for one shifted vertex at radius `1` and a 
 two parallel arcs at radius `0`. They reject wrong lengths, single changed bits, and the empty
 witness when only one diagram has tokens.
 
+#### Membership in NP
+
+Import `TDAFrontier.Reeb.Complexity.Membership` for `reeb_mem_NP` and `merge_mem_NP`: deciding
+whether two diagrams on a common grid have a Reeb interleaving at a given rational radius, and
+deciding the strict-cut merge interleaving, are in NP under the encoding `encDecision`. Both
+languages contain valid codes only.
+
+A certificate for `x` has the length `membershipBound.eval (encDecision x).length`, which is
+`20 * (L + 1) ^ 4` for a code of `L` bits. Its first `payload x` bits are a witness for
+`verifyExact`, and all later bits are false. `verifyR` checks these two conditions, and `verifyM`
+also requires `validMerge x`. Both verifiers accept a shorter padding when they are applied
+directly. `verifyR_poly` and `verifyM_poly` are the machine certificates.
+
 ### Geometric smoothing and distance formulas
 
 For every finite real graph `A` and every radius `ε ≥ 0`,
