@@ -8,6 +8,15 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `TDA.Persistence.MatrixPresentationSliceTemplateLabels` reindexes slice templates to client
+  occurrence labels. `MatrixPresentation.SliceBarcodeTemplate.finitePart_toDiagram` gives the
+  finite part of an evaluated template; `finiteTokens_eq_of_finitePart` recovers the finite
+  tokens from it when the entrance-height map is injective on strictly ordered label pairs; and
+  `finiteTokenEquiv` with `finiteTokenEquiv_label` gives a label-preserving equivalence from a
+  client occurrence type onto the template's finite occurrences.
+  `TDA.Persistence.SliceOccurrenceLabelClientExamples` reindexes the matching returned by
+  `weightedSliceBottleneck_active_cost_on_cell` to fresh client labels and keeps its cost equal
+  to the actual ordinary bottleneck at two parameters of one joint sign cell.
 - Shared Reeb wire encodings and raw arithmetic in
   `TDAFrontier.Reeb.Complexity.Encoding` provide
   polynomial-time certificates for fraction, radius and strict-grid scans, signed fraction

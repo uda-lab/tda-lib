@@ -2636,6 +2636,23 @@ obtained when that factor is omitted.
 `MatrixPresentationSliceActiveCostExamples.ordinaryBarcode_transport_addRight_one` applies the
 transport theorem to translation by one.
 
+`MatrixPresentation.SliceBarcodeTemplate.finitePart_toDiagram` identifies the finite part of an
+evaluated template with the generator and relation entrance heights of its finite tokens when every
+token is strictly ordered on the line.
+`MatrixPresentation.SliceBarcodeTemplate.finiteTokens_eq_of_finitePart` recovers the finite token
+multiset from that finite part: if a client occurrence type labels strictly ordered pairs with the
+same multiset of entrance heights, and the entrance-height map is injective on strictly ordered
+label pairs, its labels list exactly the template's finite tokens. Without injectivity the public
+output does not determine which of two label pairs with equal heights a token carries.
+`MatrixPresentation.SliceBarcodeTemplate.finiteTokenEquiv` turns such a listing into an
+equivalence from the client type onto the template's finite occurrence type, and
+`MatrixPresentation.SliceBarcodeTemplate.finiteTokenEquiv_label` states that it preserves each
+label. With `OccurrenceMatching.cost_relabel`, a client reindexes the matching returned by
+`MatrixPresentation.weightedSliceBottleneck_active_cost_on_cell` to its own active labels and
+keeps its cost equal to the ordinary bottleneck throughout the cell.
+`SliceOccurrenceLabelClientExamples` does this for two one-generator, one-relation presentations
+with different relation grades, at two parameters of one joint sign cell.
+
 ### Rational-height executable barcodes
 
 `TDA.Persistence.Reduction.PresentationBarcode` orders generator and relation

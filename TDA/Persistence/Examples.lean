@@ -429,3 +429,4 @@ import TDA.Persistence.InterleavingComplexity.GapExamples
 import TDA.Persistence.ReductionsHardnessClientExamples
 import TDA.Persistence.InterleavingComplexity.WireExamples
 import TDA.Persistence.InterleavingComplexityWireClientExamples
+import TDA.Persistence.SliceOccurrenceLabelClientExamples
