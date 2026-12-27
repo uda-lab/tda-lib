@@ -216,12 +216,15 @@ private theorem seedCode_eq (g : Grid n) {d : DiagramCode} {L : Layers n}
   simp only [seedCode, reachSeed, tokenCodes_write, List.map_map, Function.comp_def,
     activeCode_eq g, incidentCode_tokenToCode, (tokenToCode_injective L).eq_iff]
 
+private theorem validReeb_of_read {x : DecisionCode} {g : Grid n} {L N : Layers n}
+    {r : Radius} (h : readR x = some ⟨n, g, L, N, r⟩) : validReeb x = true := by
+  simp [validReeb_eq_readR_isSome, h]
+
 private theorem reachInit_eq {x : DecisionCode} {g : Grid n} {L N : Layers n} {r : Radius}
     (h : readR x = some ⟨n, g, L, N, r⟩) (c : Cell n) :
     reachInit (x, cellToCode c) = (reachSeed g L c, reachSeed g N c) := by
-  have hv : validReeb x = true := by simp [validReeb_eq_readR_isSome, h]
   obtain ⟨hL, hN⟩ := readR_layer_reads h
-  simp [reachInit, hv, ← (readR_counts h).1, validCell_cellToCode, seedCode_eq g hL,
+  simp [reachInit, validReeb_of_read h, ← (readR_counts h).1, validCell_cellToCode, seedCode_eq g hL,
     seedCode_eq g hN]
 
 end Agreement
@@ -317,9 +320,11 @@ def payload (x : DecisionCode) : ℕ :=
   | none => 0
   | some ⟨_, g, L, N, r⟩ => proofBits g L N r
 
+private def gridCode (x : DecisionCode) : List FractionCode := aroundCode x.2.1 x.1
+
 private def payloadCode (x : DecisionCode) : ℕ :=
   if validReeb x then
-    2 * (cellCodes (aroundCode x.2.1 x.1)).length * (tokenCodes x.2.2.1).length *
+    2 * (cellCodes (gridCode x)).length * (tokenCodes x.2.2.1).length *
       (tokenCodes x.2.2.2).length
   else 0
 
@@ -346,13 +351,16 @@ private theorem payload_eq_payloadCode (x : DecisionCode) : payload x = payloadC
     obtain ⟨hr, hp⟩ := readR_pair_read h
     have hg := gridRead_of_readPair hp
     obtain ⟨hL, hN⟩ := readR_layer_reads h
-    simp [proofBits, cellCodes_gridRead (aroundCode_gridRead hg hr), tokenCodes_length_of_read hL,
+    simp [proofBits, gridCode, cellCodes_gridRead (aroundCode_gridRead hg hr), tokenCodes_length_of_read hL,
       tokenCodes_length_of_read hN]
+
+private theorem gridCode_poly :
+    ComputableInPolyTime gridCode encDecision (encList encFraction) :=
+  aroundCode_poly.comp (heights_poly.prod (ComputableInPolyTime.fst encFraction encIso))
 
 /-- The expected witness length is computable in unary in polynomial time. -/
 theorem payload_poly : ComputableInPolyTime payload encDecision encUnary := by
-  have hcells := ComputableInPolyTime.length_list' (cellCodes_poly.comp
-    (aroundCode_poly.comp (heights_poly.prod (ComputableInPolyTime.fst encFraction encIso))))
+  have hcells := ComputableInPolyTime.length_list' (cellCodes_poly.comp gridCode_poly)
   have hleft := ComputableInPolyTime.length_list' (tokenCodes_poly.comp
     ((ComputableInPolyTime.fst encDiagram encDiagram).comp diagrams_poly))
   have hright := ComputableInPolyTime.length_list' (tokenCodes_poly.comp
@@ -390,7 +398,8 @@ theorem payload_le (x : DecisionCode) : payload x ≤ 20 * ((encDecision x).leng
 /-! ## Checks on table rows
 
 The two blocks of a witness are read in the two directions between the diagrams. Tokens are given
-by their positions, so activity and linkage are entries of the matrices of `reachInit`. -/
+by their positions, so activity is an entry of a matrix of `reachInit`, and linkage is an entry of
+its closure under `warshall`. -/
 
 /-- An input of the verifier with a direction: `false` maps the first diagram to the second. -/
 private abbrev DirCode := (DecisionCode × List Bool) × Bool
@@ -398,8 +407,6 @@ private abbrev DirCode := (DecisionCode × List Bool) × Bool
 private abbrev encDir : DirCode ↪ List Bool := encProd (encProd encDecision encBits) encBool
 
 private def zeroCode : FractionCode := (false, 0, 1)
-
-private def gridCode (x : DecisionCode) : List FractionCode := aroundCode x.2.1 x.1
 
 /-- The initial matrix of the source diagram, or of the target diagram if `far`. -/
 private def seedAt (v : DirCode) (far : Bool) (c : CellCode) : BoolSquare :=
@@ -627,10 +634,6 @@ private theorem blockStart_backward {x : DecisionCode} {z : List Bool} {L N : La
   rw [blockStart, hd.count.1, hd.count.2, cellCodes_gridRead hd.grid, List.length_map]
   rfl
 
-private theorem validReeb_of_read {x : DecisionCode} {L N : Layers n}
-    (h : readR x = some ⟨n, g, L, N, r⟩) : validReeb x = true := by
-  simp [validReeb_eq_readR_isSome, h]
-
 private theorem rowTest_eq {x : DecisionCode} (z : List Bool) {L N : Layers n}
     (h : readR x = some ⟨n, g, L, N, r⟩) :
     rowTest (x, z) =
@@ -660,10 +663,6 @@ end Agreement
 section Certificates
 
 variable {γ : Type} {enc : γ ↪ List Bool} {v : γ → DirCode} {c d : γ → CellCode} {i j : γ → ℕ}
-
-private theorem gridCode_poly :
-    ComputableInPolyTime gridCode encDecision (encList encFraction) :=
-  aroundCode_poly.comp (heights_poly.prod (ComputableInPolyTime.fst encFraction encIso))
 
 private theorem dirCode_poly (hv : ComputableInPolyTime v enc encDir) :
     ComputableInPolyTime (fun x => (v x).1.1) enc encDecision :=

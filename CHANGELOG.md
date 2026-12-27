@@ -17,8 +17,9 @@ cross-version compatibility promise.
   `TDAFrontier.Reeb.Complexity.TokenEncoding` provides the token records `tokenCodes` of a raw
   diagram and their agreement with the core enumeration. In TDA, `readPair_grid_read` and
   `readR_pair_read` recover the raw grid, radius and pair of a decoded input. The component checks
-  of `checkReeb` are public definitions, and `readRows_map_idxOf` describes a table row by the
-  positions of its true bits.
+  `readRows`, `rowsValid`, `withinValid`, `naturalValid`, `roundTripValid` and `checkRows` of
+  `checkReeb` are public definitions. `tokens_map_idxOf` and `readRows_map_idxOf` describe a table
+  row by the positions of its true bits.
 - `TDAFrontier.Reeb.Complexity.GraphReductions` reduces graph isomorphism and height-preserving
   Reeb isomorphism to each other in polynomial time (`gi_to_reeb`, `reeb_to_gi`). `emitFlags`
   writes the two-level flag diagram of a raw graph and `ofGI` pairs two of them over the heights
