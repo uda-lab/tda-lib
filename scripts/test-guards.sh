@@ -233,6 +233,34 @@ printf 'private axiom staging : True -- ALLOW_AXIOM: #1 staging\n' > "$tmp/stabl
 hits="$(LC_ALL=C awk -v mode=stable_axiom -f scripts/lean-code-scan.awk "$tmp/stable-axiom.lean" | wc -l)"
 if [ "$hits" -ne 1 ]; then echo "FAIL [stable:marked_axiom]: expected one declaration"; fail=1; fi
 
+# Interpolated strings and character literals inside interpolation holes.
+case_ interpolation_string_in_hole_sorryAx 1 0 <<'EOF'
+def d := s!"{s!"{sorryAx Nat false}"}"
+EOF
+case_ interpolation_string_in_hole_sorry 3 0 <<'EOF'
+def d := s!"{({ field := s!"admit \{ sorry /- {
+  /- } -/ (by sorry : Nat)}"
+  }, (by sorry : Nat))} and
+  {(by sorry : Nat)}"
+EOF
+case_ interpolation_char_in_hole_brace 1 0 <<'EOF'
+def d := s!"{(g '}', sorryAx Nat false)}"
+EOF
+case_ interpolation_char_in_hole_quote 1 0 <<'EOF'
+def d := s!"{('"', (by sorry : Nat))}"
+EOF
+printf '%s\n' 'def d := s!"{s!"unfinished' > "$tmp/unfinished-interpolation.lean"
+for following in "" "$tmp/interpolated_string.lean"; do
+  n=$((n + 1))
+  files=("$tmp/unfinished-interpolation.lean")
+  if [ -n "$following" ]; then files+=("$following"); fi
+  status=0
+  out="$(LC_ALL=C awk -v mode=sorry -f scripts/lean-code-scan.awk "${files[@]}" 2>&1)" || status=$?
+  if [ "$status" -ne 2 ] || [[ "$out" != *"unterminated nested interpolation"* ]]; then
+    echo "FAIL [interpolation_unfinished]: want scanner error, got $status: $out"; fail=1
+  fi
+done
+
 if [ "$fail" -eq 0 ]; then echo "guard lexer self-test OK ($n cases)"; else exit 1; fi
 
 # --- no-bare-Mathlib-import guard (scripts/check-no-bare-mathlib-import.sh) -----------------

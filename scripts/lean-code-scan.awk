@@ -80,6 +80,7 @@ BEGIN { q = "\047"; G = "«"; GC = "»"; LG = length(G); LGC = length(GC); SENTI
   }
 }
 FNR == 1 {
+  checkNestedInterpolation()
   if (mode == "import-lines" && hstate == 3) emitHeaderImport()
   if (mode == "import-lines" || mode == "body") { hstate = 0; hdone = 0; import_file = FILENAME }
   if ((mode == "import" || mode == "imports") && import_file != "") {
@@ -92,6 +93,7 @@ FNR == 1 {
   }
   if (mode == "import" || mode == "imports") { import_file = FILENAME; import_code = "" }
   depth = 0; inStr = 0; rawHashes = -1; interp = 0; hole = 0; holeStr = 0; holeCmt = 0
+  interpDepth = 0; nestedFile = ""
 }
 mode == "import-lines" && hdone { next }
 {
@@ -117,7 +119,16 @@ mode == "import-lines" && hdone { next }
       if (substr(line, i, LG) == G) { j = skipGuillemets(line, i); code = code opaqueEscape(line, i, j); i = j; continue }
       if (two == "/-") { holeCmt = 1; i += 2; continue }
       if (two == "--") { inLine = 1; trailing = substr(line, i); i += 2; continue }
-      if (c == "\"") { holeStr = 1; code = code "\"\""; i++; continue }
+      if (c == "\"") {
+        if (interpolationStart(code)) {
+          outerHole[++interpDepth] = hole
+          hole = 0; nestedFile = FILENAME
+        } else holeStr = 1
+        code = code "\"\""; i++; continue
+      }
+      if (c == q && (j = charLiteralEnd(line, i, code)) > i) {
+        code = code "''"; i = j; continue
+      }
       if (c == "{") { hole++ } else if (c == "}") { hole--; if (hole == 0) { code = code " "; i++; continue } }
       code = code c; i++; continue
     }
@@ -130,7 +141,15 @@ mode == "import-lines" && hdone { next }
       }
       if (c == "\\") { i += 2; continue }
       if (interp && c == "{") { hole = 1; code = code " "; i++; continue }
-      if (c == "\"") { inStr = 0; interp = 0; code = code "\"\"" }
+      if (c == "\"") {
+        if (interpDepth > 0) {
+          hole = outerHole[interpDepth]
+          delete outerHole[interpDepth]
+          interpDepth--
+        } else {
+          inStr = 0; interp = 0; nestedFile = ""; code = code "\"\""
+        }
+      }
       i++; continue
     }
     if (depth > 0) {
@@ -147,20 +166,14 @@ mode == "import-lines" && hdone { next }
     }
     if (two == "--") { inLine = 1; trailing = substr(line, i); i += 2; continue }
     if (two == "/-") { depth++; code = code " "; i += 2; continue }   # a comment separates tokens
-    if (c == "\"") { inStr = 1; rawHashes = -1; interp = (code ~ /[A-Za-z0-9_]![[:space:]]*$/) ? 1 : 0; i++; continue }
+    if (c == "\"") { inStr = 1; rawHashes = -1; interp = interpolationStart(code); i++; continue }
     if (c == "r" && (code == "" || substr(code, length(code), 1) !~ /[A-Za-z0-9_.!?]/)) {
       j = i + 1; h = 0
       while (substr(line, j, 1) == "#") { h++; j++ }
       if (substr(line, j, 1) == "\"") { inStr = 1; rawHashes = h; interp = 0; i = j + 1; continue }
     }
-    if (c == q) {
-      prev = (code == "") ? "" : substr(code, length(code), 1)
-      if (prev == "" || (prev !~ /[A-Za-z0-9_.!?]/ && prev != q)) {
-        c1 = substr(line, i + 1, 1)
-        if ((c1 in seqlen) && substr(line, i + 1 + seqlen[c1], 1) == q) { code = code "''"; i += 2 + seqlen[c1]; continue }
-        if (substr(line, i + 1, 1) == "\\" && substr(line, i + 3, 1) == q) { code = code "''"; i += 4; continue }
-        if (substr(line, i + 1, 1) != q && substr(line, i + 2, 1) == q) { code = code "''"; i += 3; continue }
-      }
+    if (c == q && (j = charLiteralEnd(line, i, code)) > i) {
+      code = code "''"; i = j; continue
     }
     code = code c; i++
   }
@@ -193,10 +206,28 @@ mode == "import-lines" && hdone { next }
   }
 }
 END {
+  checkNestedInterpolation()
   if (mode == "import-lines" && hstate == 3) emitHeaderImport()
   if (mode == "import" && import_file != "" && moduleHasImport(import_code, import_target))
     printf "%s: forbidden import of %s\n", import_file, import_target
   if (mode == "imports" && import_file != "") emitImports(import_code)
+  if (lexicalError) exit 2
+}
+function interpolationStart(code) { return code ~ /[A-Za-z0-9_]![[:space:]]*$/ }
+# Index past a character literal, or i if this apostrophe does not open one.
+function charLiteralEnd(s, i, code,   prev, c) {
+  prev = (code == "") ? "" : substr(code, length(code), 1)
+  if (prev ~ /[A-Za-z0-9_.!?]/ || prev == q) return i
+  c = substr(s, i + 1, 1)
+  if ((c in seqlen) && substr(s, i + 1 + seqlen[c], 1) == q) return i + 2 + seqlen[c]
+  if (c == "\\" && substr(s, i + 3, 1) == q) return i + 4
+  if (c != q && substr(s, i + 2, 1) == q) return i + 3
+  return i
+}
+function checkNestedInterpolation() {
+  if (nestedFile == "" || mode == "import-lines") return
+  printf "%s: unterminated nested interpolation\n", nestedFile > "/dev/stderr"
+  lexicalError = 1
 }
 # The code-stream token for the escaped identifier `«…»` spanning [i, j): the opaque `«x»`, except
 # that in the sorry modes `«sorryAx»` names the axiom behind `sorry` and appears as ` sorryAx `, a
