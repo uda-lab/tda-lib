@@ -8088,9 +8088,9 @@ the core `reachTable`, whose last table defines `linkedBit`.
 
 #### Witness length and token records
 
-`payload x` is the length of the witness that the verifier expects for a decision code `x`: `proofBits` of the decoded input,
-and zero if `readR` rejects `x`. `payload_poly` computes it in unary, and `payload_le` bounds it by
-`20 * ((encDecision x).length + 1) ^ 4`.
+`payload x` is the length of the witness that the verifier expects for a decision code `x`:
+`proofBits` of the decoded input, and zero if `readR` rejects `x`. `payload_poly` computes it in
+unary, and `payload_le` bounds it by `20 * ((encDecision x).length + 1) ^ 4`.
 
 `TDAFrontier.Reeb.Complexity.TokenEncoding` lists the tokens of a raw diagram as the flat records
 `tokenCodes`, encoded by `encTokenCode`. `tokenCodes_write` identifies them with the core `tokens`
