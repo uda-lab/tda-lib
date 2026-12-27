@@ -3563,3 +3563,7 @@ import TDA
 #print axioms TDA.Sheaf.BandProjectionClientExamples.client_direction_normalizes_to_unit_norm
 #print axioms TDA.Sheaf.BandProjectionClientExamples.client_zero_direction_is_rejected
 #print axioms TDA.Sheaf.BandProjectionClientExamples.client_unit_heights_are_inner_product_projections
+#print axioms TDA.Sheaf.RationalPLPipeline.nerveRows_eq
+#print axioms TDA.Sheaf.RationalPLPipeline.restrictions_stars
+#print axioms TDA.Sheaf.RationalPLPipeline.bars_eq_barsOfRanks
+#print axioms TDA.Sheaf.RationalPLPipeline.bars_eq_of_restrictions

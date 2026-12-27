@@ -17,8 +17,11 @@ if [ "$tool" = lake ]; then
 fi
 for arg in "$@"; do
   if [ "$tool" = lake ]; then
-    case "$arg" in -d|--dir|--dir=*|-d?*|-f|--file|--file=*|-f?*|-K*)
+    # Lake also accepts an option and its value joined by a space in one argument.
+    case "$arg" in -d*|--dir|--dir[=\ ]*|-f*|--file|--file[=\ ]*|-K*)
       echo 'ERROR: Lake project/config redirection is outside this wrapper resource set.' >&2; exit 64 ;;
+    --packages|--packages[=\ ]*)
+      echo 'ERROR: Lake package overrides can add dependency paths outside this wrapper resource set.' >&2; exit 64 ;;
     esac
   fi
   case "$arg" in -M*|-j*|--memory=*|--memory|--threads=*|--threads) echo 'ERROR: manual -M/-j/memory/thread CLI limits are forbidden; use LEAN_NUM_THREADS.' >&2; exit 64 ;; esac

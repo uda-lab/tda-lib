@@ -15,6 +15,11 @@ cross-version compatibility promise.
   `polynomialRun_value_num_den_log2_le` gives its numerator and denominator bounds.
   `TDA.Persistence.CountedPathScoreClientExamples` applies them to a fresh input with one
   generator and one relation on each side.
+- `TDA.Persistence.InterleavingComplexity.checkAt` checks an encoded interleaving certificate at
+  a caller-supplied natural shift. `checkAt_witness_iff` and `checkAt_eq_true_iff` identify
+  acceptance with `ValidAt` of the decoded certificate, `checkAt_iff` identifies existence of an
+  accepted list with a coordinate interleaving at that shift, and `checkAt_one` recovers
+  `checkOne`.
 - `TDA.Persistence.PositiveSlopeBoxCandidates` connects the active slice costs to the affine-ratio
   candidate theorem on a closed slope/intercept box with positive slopes. For presentations with
   equal essential counts, `positiveSlopeRealValue_continuousOn`,
@@ -78,6 +83,14 @@ cross-version compatibility promise.
   The TDA wire bridges `TDA.Reeb.Complexity.readPair_isSome_eq`,
   `TDA.Reeb.Complexity.readR_layer_reads` and
   `TDA.Reeb.Complexity.WireDiagram.read_asMerge_isSome_eq` expose the raw parser boundaries.
+
+- `TDAFrontier.Reeb.Complexity.Encoding` exposes the explicitly tagged finite-cell encoding,
+  polynomial-time constructors and eliminator, exact rational grid expansion and bottom-first
+  lexicographic cell enumeration, with ordered bridges to `around` and `cells`. The raw fraction
+  value equations and one-shift encoded-length bound support linear bit bounds through two
+  expansions. Module examples prove both requested expansions, semantic deduplication, cell
+  counts 7, 22 and 37, radius-zero preservation, and malformed-grid and radius rejection.
+  `TDA.Reeb.Complexity.cells_map_code` exposes the core cell enumeration correspondence.
 
 - `TDA.Persistence.CompactSliceMaximizationClientExamples` supplies generic theorems for
   candidatewise bounds, unequal cokernel ranks, strict thresholds at a maximizing left-axis
@@ -342,6 +355,12 @@ cross-version compatibility promise.
 - Added public round-trip laws for the `TopologicalSheaf` Mathlib carrier and pushforward adapters,
   plus finite-limit preservation bridges for `asSource` and right adjoints. The client examples
   compile degree-zero counit naturality and both PL restriction comparison squares.
+- `TDA.Sheaf.RationalPLRestrictionBarcode` derives the bars of a rational PL projection from its
+  restriction data. `restrictions_stars` reads the dimensions and matrices of a star path from
+  the encoded nerves, `bars_eq_barsOfRanks` assembles `bars X v` from the rank tables of those
+  paths for every input, and `bars_eq_of_restrictions` uses checked rank tables when the
+  restriction data is that of standard paths. `RationalPLPipeline.nerves` moves to this module
+  from `TDA.Sheaf.RationalPLPipelineExamples` with the same name.
 - Added `TDA.Sheaf.BandProjectionClientExamples` with
   `clientLinearProjection_nonexpanding`, plus downstream clients for projected convolution
   witnesses, finite direction bounds, and normalized rational point-cloud matching.
