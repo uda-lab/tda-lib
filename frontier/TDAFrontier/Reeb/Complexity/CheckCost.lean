@@ -10,7 +10,8 @@ import CslibFrontier.Computability.Machines.Turing.MultiTape.Internal.PolyTimeLo
 reachability table. The size of every intermediate matrix is bounded by the input, so the whole
 iteration has a polynomial-time machine certificate. `reachInit` writes the initial matrices of
 both diagrams of a raw code on one cell, and `payload` is the number of table bits that the verifier
-expects. -/
+expects. `rowTest` and `pairTest` run the row, linkage and naturality checks of the core verifier
+on the raw code and witness. -/
 
 set_option autoImplicit false
 
@@ -215,13 +216,16 @@ private theorem seedCode_eq (g : Grid n) {d : DiagramCode} {L : Layers n}
   simp only [seedCode, reachSeed, tokenCodes_write, List.map_map, Function.comp_def,
     activeCode_eq g, incidentCode_tokenToCode, (tokenToCode_injective L).eq_iff]
 
+private theorem validReeb_of_read {x : DecisionCode} {g : Grid n} {L N : Layers n}
+    {r : Radius} (h : readR x = some ⟨n, g, L, N, r⟩) : validReeb x = true := by
+  simp [validReeb_eq_readR_isSome, h]
+
 private theorem reachInit_eq {x : DecisionCode} {g : Grid n} {L N : Layers n} {r : Radius}
     (h : readR x = some ⟨n, g, L, N, r⟩) (c : Cell n) :
     reachInit (x, cellToCode c) = (reachSeed g L c, reachSeed g N c) := by
-  have hv : validReeb x = true := by simp [validReeb_eq_readR_isSome, h]
   obtain ⟨hL, hN⟩ := readR_layer_reads h
-  simp [reachInit, hv, ← (readR_counts h).1, validCell_cellToCode, seedCode_eq g hL,
-    seedCode_eq g hN]
+  simp [reachInit, validReeb_of_read h, ← (readR_counts h).1, validCell_cellToCode,
+    seedCode_eq g hL, seedCode_eq g hN]
 
 end Agreement
 
@@ -316,9 +320,11 @@ def payload (x : DecisionCode) : ℕ :=
   | none => 0
   | some ⟨_, g, L, N, r⟩ => proofBits g L N r
 
+private def gridCode (x : DecisionCode) : List FractionCode := aroundCode x.2.1 x.1
+
 private def payloadCode (x : DecisionCode) : ℕ :=
   if validReeb x then
-    2 * (cellCodes (aroundCode x.2.1 x.1)).length * (tokenCodes x.2.2.1).length *
+    2 * (cellCodes (gridCode x)).length * (tokenCodes x.2.2.1).length *
       (tokenCodes x.2.2.2).length
   else 0
 
@@ -345,13 +351,16 @@ private theorem payload_eq_payloadCode (x : DecisionCode) : payload x = payloadC
     obtain ⟨hr, hp⟩ := readR_pair_read h
     have hg := gridRead_of_readPair hp
     obtain ⟨hL, hN⟩ := readR_layer_reads h
-    simp [proofBits, cellCodes_gridRead (aroundCode_gridRead hg hr), tokenCodes_length_of_read hL,
-      tokenCodes_length_of_read hN]
+    simp [proofBits, gridCode, cellCodes_gridRead (aroundCode_gridRead hg hr),
+      tokenCodes_length_of_read hL, tokenCodes_length_of_read hN]
+
+private theorem gridCode_poly :
+    ComputableInPolyTime gridCode encDecision (encList encFraction) :=
+  aroundCode_poly.comp (heights_poly.prod (ComputableInPolyTime.fst encFraction encIso))
 
 /-- The expected witness length is computable in unary in polynomial time. -/
 theorem payload_poly : ComputableInPolyTime payload encDecision encUnary := by
-  have hcells := ComputableInPolyTime.length_list' (cellCodes_poly.comp
-    (aroundCode_poly.comp (heights_poly.prod (ComputableInPolyTime.fst encFraction encIso))))
+  have hcells := ComputableInPolyTime.length_list' (cellCodes_poly.comp gridCode_poly)
   have hleft := ComputableInPolyTime.length_list' (tokenCodes_poly.comp
     ((ComputableInPolyTime.fst encDiagram encDiagram).comp diagrams_poly))
   have hright := ComputableInPolyTime.length_list' (tokenCodes_poly.comp
@@ -385,5 +394,511 @@ theorem payload_le (x : DecisionCode) : payload x ≤ 20 * ((encDecision x).leng
       _ ≤ 20 * (l + 1) ^ 4 := by
           ring_nf
           nlinarith [Nat.zero_le l, Nat.zero_le (l ^ 2), Nat.zero_le (l ^ 3), Nat.zero_le (l ^ 4)]
+
+/-! ## Checks on table rows
+
+The two blocks of a witness are read in the two directions between the diagrams. Tokens are given
+by their positions, so activity is an entry of a matrix of `reachInit`, and linkage is an entry of
+its closure under `warshall`. -/
+
+/-- An input of the verifier with a direction: `false` maps the first diagram to the second. -/
+private abbrev DirCode := (DecisionCode × List Bool) × Bool
+
+private abbrev encDir : DirCode ↪ List Bool := encProd (encProd encDecision encBits) encBool
+
+private def zeroCode : FractionCode := (false, 0, 1)
+
+/-- The initial matrix of the source diagram, or of the target diagram if `far`. -/
+private def seedAt (v : DirCode) (far : Bool) (c : CellCode) : BoolSquare :=
+  if v.2 ^^ far then (reachInit (v.1.1, c)).2 else (reachInit (v.1.1, c)).1
+
+private def countAt (v : DirCode) (far : Bool) : ℕ :=
+  (tokenCodes (if v.2 ^^ far then v.1.1.2.2.2 else v.1.1.2.2.1)).length
+
+private def activeAt (v : DirCode) (far : Bool) (c : CellCode) (i : ℕ) : Bool :=
+  reachEntry (seedAt v far c) i i
+
+private def linkedAt (v : DirCode) (far : Bool) (c : CellCode) (i j : ℕ) : Bool :=
+  reachEntry (warshall (seedAt v far c)) i j
+
+private def cellPosition (cs : List CellCode) (c : CellCode) : ℕ :=
+  letI : BEq CellCode := instBEqOfDecidableEq
+  cs.idxOf c
+
+private def blockStart (v : DirCode) : ℕ :=
+  if v.2 then (cellCodes (gridCode v.1.1)).length * countAt v true * countAt v false else 0
+
+/-- The target positions selected for the source position `i` on the cell `c`. -/
+private def rowCode (v : DirCode) (c : CellCode) (i : ℕ) : List ℕ :=
+  (List.range (countAt v true)).filter fun j =>
+    v.1.2.getD (blockStart v + (cellPosition (cellCodes (gridCode v.1.1)) c * countAt v false + i) *
+      countAt v true + j) false
+
+private def selectedAt (v : DirCode) (far : Bool) (c : CellCode) (s t : List ℕ) : Bool :=
+  (decide (0 < s.length) && decide (0 < t.length)) && linkedAt v far c (s.getD 0 0) (t.getD 0 0)
+
+private def shiftCell (v : DirCode) (rc : FractionCode) (c : CellCode) : CellCode :=
+  roundCellCode v.1.1.2.1 (gridCode v.1.1) rc c
+
+private def containedCode (c d : CellCode) : Bool :=
+  c.elim true fun p => d.elim false fun q => decide (q.1 ≤ p.1) && decide (p.2 ≤ q.2)
+
+private def rowsAt (v : DirCode) : Bool :=
+  (cellCodes (gridCode v.1.1)).all fun c =>
+    (List.range (countAt v false)).all fun i =>
+      if activeAt v false (shiftCell v zeroCode c) i then
+        decide ((rowCode v c i).length = 1) &&
+          activeAt v true (shiftCell v v.1.1.1 c) ((rowCode v c i).getD 0 0)
+      else decide ((rowCode v c i).length = 0)
+
+private def withinAt (v : DirCode) : Bool :=
+  (cellCodes (gridCode v.1.1)).all fun c =>
+    (List.range (countAt v false)).all fun i =>
+      (List.range (countAt v false)).all fun j =>
+        if linkedAt v false (shiftCell v zeroCode c) i j then
+          selectedAt v true (shiftCell v v.1.1.1 c) (rowCode v c i) (rowCode v c j)
+        else true
+
+private def naturalOn (v : DirCode) (c d : CellCode) : Bool :=
+  if containedCode c d then
+    (List.range (countAt v false)).all fun i =>
+      if activeAt v false (shiftCell v zeroCode c) i then
+        selectedAt v true (shiftCell v v.1.1.1 d) (rowCode v c i) (rowCode v d i)
+      else true
+  else true
+
+private def naturalFrom (v : DirCode) (c : CellCode) : Bool :=
+  (cellCodes (gridCode v.1.1)).all (naturalOn v c)
+
+private def naturalAt (v : DirCode) : Bool :=
+  (cellCodes (gridCode v.1.1)).all (naturalFrom v)
+
+/-- Every row of both blocks selects one active target for an active source and none for an
+inactive one. It is `false` on an invalid code. -/
+private def rowTest (p : DecisionCode × List Bool) : Bool :=
+  validReeb p.1 && (rowsAt (p, false) && rowsAt (p, true))
+
+/-- Both blocks respect linkage within each cell and along containment of cells. It is `false` on
+an invalid code. -/
+private def pairTest (p : DecisionCode × List Bool) : Bool :=
+  validReeb p.1 &&
+    ((withinAt (p, false) && withinAt (p, true)) && (naturalAt (p, false) && naturalAt (p, true)))
+
+section Agreement
+
+variable {n : ℕ} {v : DirCode} {g : Grid n} {A B : Layers n} {r : Radius}
+
+/-- `A` and `B` are the decoded source and target diagrams of a directed input. -/
+private def DirRead (v : DirCode) (g : Grid n) (A B : Layers n) (r : Radius) : Prop :=
+  readR v.1.1 = some (if v.2 then ⟨n, g, B, A, r⟩ else ⟨n, g, A, B, r⟩)
+
+private theorem DirRead.radius (h : DirRead v g A B r) :
+    WireFraction.readRadius v.1.1.1 = some r := by
+  obtain ⟨p, side⟩ := v
+  cases side <;> exact (readR_pair_read h).1
+
+private theorem DirRead.heights (h : DirRead v g A B r) : GridRead v.1.1.2.1 g := by
+  obtain ⟨p, side⟩ := v
+  cases side <;> exact gridRead_of_readPair (readR_pair_read h).2
+
+private theorem DirRead.grid (h : DirRead v g A B r) :
+    GridRead (gridCode v.1.1) (around g r).2 :=
+  aroundCode_gridRead h.heights h.radius
+
+private theorem DirRead.seed (h : DirRead v g A B r) (c : Cell n) :
+    seedAt v false (cellToCode c) = reachSeed g A c ∧
+      seedAt v true (cellToCode c) = reachSeed g B c := by
+  obtain ⟨p, side⟩ := v
+  cases side <;> simp [seedAt, reachInit_eq h c]
+
+private theorem DirRead.count (h : DirRead v g A B r) :
+    countAt v false = (tokens A).length ∧ countAt v true = (tokens B).length := by
+  obtain ⟨p, side⟩ := v
+  cases side <;> obtain ⟨h₁, h₂⟩ := readR_layer_reads h <;>
+    exact ⟨tokenCodes_length_of_read (by assumption), tokenCodes_length_of_read (by assumption)⟩
+
+private theorem zeroCode_read : WireFraction.readRadius zeroCode = some ⟨0, le_rfl⟩ := by
+  decide +kernel
+
+private theorem DirRead.shift (h : DirRead v g A B r) {rc : FractionCode} {s : Radius}
+    (hs : WireFraction.readRadius rc = some s) (c : Cell (around g r).1) :
+    shiftCell v rc (cellToCode c) = cellToCode (roundCell g (around g r).2 s c) :=
+  roundCellCode_gridRead c h.heights h.grid hs
+
+private theorem activeAt_eq {far : Bool} {L : Layers n} {c : Cell n}
+    (h : seedAt v far (cellToCode c) = reachSeed g L c) (t : Token L) :
+    activeAt v far (cellToCode c) ((tokens L).idxOf t) = activeBit g L c t := by
+  rw [activeAt, h, ← reachTable_zero, reachTable_seed_entry]
+  simp
+
+private theorem linkedAt_eq {far : Bool} {L : Layers n} {c : Cell n}
+    (h : seedAt v far (cellToCode c) = reachSeed g L c) (s t : Token L) :
+    linkedAt v far (cellToCode c) ((tokens L).idxOf s) ((tokens L).idxOf t) =
+      linkedBit g L c s t := by
+  rw [linkedAt, h, warshall_reachTable, linkedBit]
+
+private theorem selectedAt_eq {far : Bool} {L : Layers n} {c : Cell n}
+    (h : seedAt v far (cellToCode c) = reachSeed g L c) (s t : List (Token L)) :
+    selectedAt v far (cellToCode c) (s.map (tokens L).idxOf) (t.map (tokens L).idxOf) =
+      selectedLinked g L c s.head? t.head? := by
+  cases s <;> cases t <;> simp [selectedAt, selectedLinked, linkedAt_eq h]
+
+private theorem all_cellCodes {m : ℕ} {hs : List FractionCode} {t : Grid m} (h : GridRead hs t)
+    (f : CellCode → Bool) : (cellCodes hs).all f = (cells m).all fun c => f (cellToCode c) := by
+  rw [cellCodes_gridRead h, List.all_map]
+  rfl
+
+private theorem all_positions (L : Layers n) (f : ℕ → Bool) :
+    (List.range (tokens L).length).all f = (tokens L).all fun t => f ((tokens L).idxOf t) := by
+  rw [← tokens_map_idxOf, List.all_map]
+  rfl
+
+private theorem cellToCode_injective {m : ℕ} : Function.Injective (cellToCode (n := m)) :=
+  Option.map_injective fun _ _ h => Subtype.ext (Prod.ext
+    (Fin.ext (congrArg Prod.fst h)) (Fin.ext (congrArg Prod.snd h)))
+
+private theorem cellPosition_cellToCode {m : ℕ} (l : List (Cell m)) (c : Cell m) :
+    cellPosition (l.map cellToCode) (cellToCode c) = l.idxOf c := by
+  let : BEq CellCode := instBEqOfDecidableEq
+  change (l.map cellToCode).idxOf (cellToCode c) = l.idxOf c
+  induction l with
+  | nil => rfl
+  | cons d l ih =>
+    by_cases hd : d = c
+    · simp [hd]
+    · rw [List.map_cons, List.idxOf_cons_ne _ (cellToCode_injective.ne hd),
+        List.idxOf_cons_ne _ hd, ih]
+
+/-- The row block that a directed input reads. -/
+private abbrev dirRows (v : DirCode) (g : Grid n) (A B : Layers n) (r : Radius) :
+    Rows (around g r).1 A B :=
+  readRows A B v.1.2 (blockStart v)
+
+private theorem DirRead.row (h : DirRead v g A B r) (c : Cell (around g r).1) (t : Token A) :
+    rowCode v (cellToCode c) ((tokens A).idxOf t) =
+      (dirRows v g A B r c t).map (tokens B).idxOf := by
+  rw [readRows_map_idxOf, rowCode, h.count.1, h.count.2, cellCodes_gridRead h.grid,
+    cellPosition_cellToCode]
+
+private theorem containedCode_eq {m : ℕ} (c d : Cell m) :
+    containedCode (cellToCode c) (cellToCode d) = cellContained c d := by
+  rcases c with _ | c <;> rcases d with _ | d
+  · rfl
+  · rfl
+  · rfl
+  · exact (Bool.decide_and _ _).symm
+
+private theorem rowsAt_eq (h : DirRead v g A B r) :
+    rowsAt v = rowsValid g (around g r).2 r A B (dirRows v g A B r) := by
+  rw [rowsAt, all_cellCodes h.grid, h.count.1]
+  refine congrArg (List.all _) (funext fun c => ?_)
+  rw [all_positions]
+  refine congrArg (List.all _) (funext fun t => ?_)
+  rw [h.shift zeroCode_read, h.shift h.radius, activeAt_eq (h.seed _).1, h.row, rowValid]
+  rcases dirRows v g A B r c t with _ | ⟨y, _ | ⟨w, l⟩⟩ <;> simp [activeAt_eq (h.seed _).2]
+
+private theorem withinAt_eq (h : DirRead v g A B r) :
+    withinAt v = withinValid g (around g r).2 r A B (dirRows v g A B r) := by
+  rw [withinAt, all_cellCodes h.grid, h.count.1]
+  refine congrArg (List.all _) (funext fun c => ?_)
+  rw [all_positions]
+  refine congrArg (List.all _) (funext fun s => ?_)
+  rw [all_positions]
+  refine congrArg (List.all _) (funext fun t => ?_)
+  rw [h.shift zeroCode_read, h.shift h.radius, linkedAt_eq (h.seed _).1, h.row, h.row,
+    selectedAt_eq (h.seed _).2]
+
+private theorem naturalAt_eq (h : DirRead v g A B r) :
+    naturalAt v = naturalValid g (around g r).2 r A B (dirRows v g A B r) := by
+  rw [naturalAt, all_cellCodes h.grid]
+  refine congrArg (List.all _) (funext fun c => ?_)
+  rw [naturalFrom, all_cellCodes h.grid]
+  refine congrArg (List.all _) (funext fun d => ?_)
+  rw [naturalOn, containedCode_eq, h.count.1, all_positions]
+  refine congrArg (fun b => if cellContained c d then b else true)
+    (congrArg (List.all _) (funext fun t => ?_))
+  rw [h.shift zeroCode_read, h.shift h.radius, activeAt_eq (h.seed _).1, h.row, h.row,
+    selectedAt_eq (h.seed _).2]
+
+private theorem dirRead_forward {x : DecisionCode} {z : List Bool} {L N : Layers n}
+    (h : readR x = some ⟨n, g, L, N, r⟩) : DirRead ((x, z), false) g L N r := h
+
+private theorem dirRead_backward {x : DecisionCode} {z : List Bool} {L N : Layers n}
+    (h : readR x = some ⟨n, g, L, N, r⟩) : DirRead ((x, z), true) g N L r := h
+
+private theorem blockStart_backward {x : DecisionCode} {z : List Bool} {L N : Layers n}
+    (h : readR x = some ⟨n, g, L, N, r⟩) :
+    blockStart ((x, z), true) =
+      (cells (around g r).1).length * (tokens L).length * (tokens N).length := by
+  have hd := dirRead_backward (z := z) h
+  rw [blockStart, hd.count.1, hd.count.2, cellCodes_gridRead hd.grid, List.length_map]
+  rfl
+
+private theorem rowTest_eq {x : DecisionCode} (z : List Bool) {L N : Layers n}
+    (h : readR x = some ⟨n, g, L, N, r⟩) :
+    rowTest (x, z) =
+      (rowsValid g (around g r).2 r L N (readRows L N z 0) &&
+        rowsValid g (around g r).2 r N L (readRows N L z
+          ((cells (around g r).1).length * (tokens L).length * (tokens N).length))) := by
+  rw [rowTest, validReeb_of_read h, rowsAt_eq (dirRead_forward h), rowsAt_eq (dirRead_backward h),
+    dirRows, dirRows, blockStart_backward h]
+  rfl
+
+private theorem pairTest_eq {x : DecisionCode} (z : List Bool) {L N : Layers n}
+    (h : readR x = some ⟨n, g, L, N, r⟩) :
+    pairTest (x, z) =
+      ((withinValid g (around g r).2 r L N (readRows L N z 0) &&
+          withinValid g (around g r).2 r N L (readRows N L z
+            ((cells (around g r).1).length * (tokens L).length * (tokens N).length))) &&
+        (naturalValid g (around g r).2 r L N (readRows L N z 0) &&
+          naturalValid g (around g r).2 r N L (readRows N L z
+            ((cells (around g r).1).length * (tokens L).length * (tokens N).length)))) := by
+  rw [pairTest, validReeb_of_read h, withinAt_eq (dirRead_forward h),
+    withinAt_eq (dirRead_backward h), naturalAt_eq (dirRead_forward h),
+    naturalAt_eq (dirRead_backward h), dirRows, dirRows, blockStart_backward h]
+  rfl
+
+end Agreement
+
+section Certificates
+
+variable {γ : Type} {enc : γ ↪ List Bool} {v : γ → DirCode} {c d : γ → CellCode} {i j : γ → ℕ}
+
+private theorem dirCode_poly (hv : ComputableInPolyTime v enc encDir) :
+    ComputableInPolyTime (fun x => (v x).1.1) enc encDecision :=
+  (ComputableInPolyTime.fst encDecision encBits).comp
+    ((ComputableInPolyTime.fst (encProd encDecision encBits) encBool).comp hv)
+
+private theorem dirCells_poly (hv : ComputableInPolyTime v enc encDir) :
+    ComputableInPolyTime (fun x => cellCodes (gridCode (v x).1.1)) enc (encList encCellCode) :=
+  cellCodes_poly.comp (gridCode_poly.comp (dirCode_poly hv))
+
+private theorem dirSide_poly (far : Bool) (hv : ComputableInPolyTime v enc encDir) :
+    ComputableInPolyTime (fun x => (v x).2 ^^ far) enc encBool :=
+  ComputableInPolyTime.bool_xor.comp
+    (((ComputableInPolyTime.snd (encProd encDecision encBits) encBool).comp hv).prod
+      (ComputableInPolyTime.const far))
+
+private theorem seedAt_poly (far : Bool) (hv : ComputableInPolyTime v enc encDir)
+    (hc : ComputableInPolyTime c enc encCellCode) :
+    ComputableInPolyTime (fun x => seedAt (v x) far (c x)) enc encSquare := by
+  have h := reachInit_poly.comp ((dirCode_poly hv).prod hc)
+  exact ComputableInPolyTime.ite (dirSide_poly far hv)
+    ((ComputableInPolyTime.snd encSquare encSquare).comp h)
+    ((ComputableInPolyTime.fst encSquare encSquare).comp h)
+
+private theorem countAt_poly (far : Bool) (hv : ComputableInPolyTime v enc encDir) :
+    ComputableInPolyTime (fun x => countAt (v x) far) enc encUnary := by
+  have h := diagrams_poly.comp (dirCode_poly hv)
+  exact ComputableInPolyTime.length_list' (tokenCodes_poly.comp
+    (ComputableInPolyTime.ite (dirSide_poly far hv)
+      ((ComputableInPolyTime.snd encDiagram encDiagram).comp h)
+      ((ComputableInPolyTime.fst encDiagram encDiagram).comp h)))
+
+private theorem activeAt_poly (far : Bool) (hv : ComputableInPolyTime v enc encDir)
+    (hc : ComputableInPolyTime c enc encCellCode) (hi : ComputableInPolyTime i enc encUnary) :
+    ComputableInPolyTime (fun x => activeAt (v x) far (c x) (i x)) enc encBool :=
+  reachEntry_poly (seedAt_poly far hv hc) hi hi
+
+private theorem linkedAt_poly (far : Bool) (hv : ComputableInPolyTime v enc encDir)
+    (hc : ComputableInPolyTime c enc encCellCode) (hi : ComputableInPolyTime i enc encUnary)
+    (hj : ComputableInPolyTime j enc encUnary) :
+    ComputableInPolyTime (fun x => linkedAt (v x) far (c x) (i x) (j x)) enc encBool :=
+  reachEntry_poly (warshall_poly.comp (seedAt_poly far hv hc)) hi hj
+
+private theorem blockStart_poly (hv : ComputableInPolyTime v enc encDir) :
+    ComputableInPolyTime (fun x => blockStart (v x)) enc encUnary :=
+  ComputableInPolyTime.ite
+    ((ComputableInPolyTime.snd (encProd encDecision encBits) encBool).comp hv)
+    (ComputableInPolyTime.unary_mul' (ComputableInPolyTime.unary_mul'
+      (ComputableInPolyTime.length_list' (dirCells_poly hv)) (countAt_poly true hv))
+      (countAt_poly false hv))
+    (ComputableInPolyTime.const 0)
+
+private theorem rowCode_poly (hv : ComputableInPolyTime v enc encDir)
+    (hc : ComputableInPolyTime c enc encCellCode) (hi : ComputableInPolyTime i enc encUnary) :
+    ComputableInPolyTime (fun x => rowCode (v x) (c x) (i x)) enc (encList encUnary) := by
+  have hx := ComputableInPolyTime.fst enc encUnary
+  have hbits := (ComputableInPolyTime.snd encDecision encBits).comp
+    ((ComputableInPolyTime.fst (encProd encDecision encBits) encBool).comp hv)
+  have hcell : ComputableInPolyTime
+      (fun x => cellPosition (cellCodes (gridCode (v x).1.1)) (c x)) enc encUnary :=
+    ComputableInPolyTime.idxOfWithInput (dirCells_poly hv) hc
+  have hposition := ComputableInPolyTime.unary_add' (blockStart_poly hv)
+    (ComputableInPolyTime.unary_mul' (ComputableInPolyTime.unary_add'
+      (ComputableInPolyTime.unary_mul' hcell (countAt_poly false hv)) hi) (countAt_poly true hv))
+  exact ComputableInPolyTime.filterWithInput (encA := encUnary)
+    (test := fun x k => (v x).1.2.getD (blockStart (v x) +
+      (cellPosition (cellCodes (gridCode (v x).1.1)) (c x) * countAt (v x) false + i x) *
+        countAt (v x) true + k) false)
+    (ComputableInPolyTime.range.comp (countAt_poly true hv))
+    (ComputableInPolyTime.bitsGetDWithInput (hbits.comp hx)
+      (ComputableInPolyTime.unary_add' (hposition.comp hx)
+        (ComputableInPolyTime.snd enc encUnary)) false)
+
+private theorem firstPosition_poly {s : γ → List ℕ}
+    (hs : ComputableInPolyTime s enc (encList encUnary)) :
+    ComputableInPolyTime (fun x => (s x).getD 0 0) enc encUnary :=
+  ComputableInPolyTime.listGetDWithInput hs (ComputableInPolyTime.const 0) 0
+
+private theorem selectedAt_poly (far : Bool) {s t : γ → List ℕ}
+    (hv : ComputableInPolyTime v enc encDir) (hc : ComputableInPolyTime c enc encCellCode)
+    (hs : ComputableInPolyTime s enc (encList encUnary))
+    (ht : ComputableInPolyTime t enc (encList encUnary)) :
+    ComputableInPolyTime (fun x => selectedAt (v x) far (c x) (s x) (t x)) enc encBool :=
+  ComputableInPolyTime.bool_and'
+    (ComputableInPolyTime.bool_and'
+      (ComputableInPolyTime.unary_lt' (ComputableInPolyTime.const 0)
+        (ComputableInPolyTime.length_list' hs))
+      (ComputableInPolyTime.unary_lt' (ComputableInPolyTime.const 0)
+        (ComputableInPolyTime.length_list' ht)))
+    (linkedAt_poly far hv hc (firstPosition_poly hs) (firstPosition_poly ht))
+
+private theorem shiftCell_poly {rc : γ → FractionCode} (hv : ComputableInPolyTime v enc encDir)
+    (hr : ComputableInPolyTime rc enc encFraction) (hc : ComputableInPolyTime c enc encCellCode) :
+    ComputableInPolyTime (fun x => shiftCell (v x) (rc x) (c x)) enc encCellCode :=
+  roundCellCode_poly.comp ((heights_poly.comp (dirCode_poly hv)).prod
+    ((gridCode_poly.comp (dirCode_poly hv)).prod (hr.prod hc)))
+
+private theorem containedCode_poly (hc : ComputableInPolyTime c enc encCellCode)
+    (hd : ComputableInPolyTime d enc encCellCode) :
+    ComputableInPolyTime (fun x => containedCode (c x) (d x)) enc encBool := by
+  refine cellCodeElimWithInput_poly (left := fun _ => true)
+    (right := fun x p => (d x).elim false fun q => decide (q.1 ≤ p.1) && decide (p.2 ≤ q.2))
+    hc (ComputableInPolyTime.const true) ?_
+  refine cellCodeElimWithInput_poly (value := fun y : γ × (ℕ × ℕ) => d y.1)
+    (left := fun _ => false)
+    (right := fun y q => decide (q.1 ≤ y.2.1) && decide (y.2.2 ≤ q.2))
+    (hd.comp (ComputableInPolyTime.fst enc _)) (ComputableInPolyTime.const false) ?_
+  have hp := (ComputableInPolyTime.snd enc (encProd encNat encNat)).comp
+    (ComputableInPolyTime.fst (encProd enc (encProd encNat encNat)) (encProd encNat encNat))
+  have hq := ComputableInPolyTime.snd (encProd enc (encProd encNat encNat)) (encProd encNat encNat)
+  exact ComputableInPolyTime.bool_and'
+    (ComputableInPolyTime.binary_le' ((ComputableInPolyTime.fst _ _).comp hq)
+      ((ComputableInPolyTime.fst _ _).comp hp))
+    (ComputableInPolyTime.binary_le' ((ComputableInPolyTime.snd _ _).comp hp)
+      ((ComputableInPolyTime.snd _ _).comp hq))
+
+private theorem dirRadius_poly (hv : ComputableInPolyTime v enc encDir) :
+    ComputableInPolyTime (fun x => (v x).1.1.1) enc encFraction :=
+  (ComputableInPolyTime.fst encFraction encIso).comp (dirCode_poly hv)
+
+private theorem rowsAt_poly : ComputableInPolyTime rowsAt encDir encBool := by
+  refine ComputableInPolyTime.allWithInput (encA := encCellCode)
+    (test := fun v c => (List.range (countAt v false)).all fun i =>
+      if activeAt v false (shiftCell v zeroCode c) i then
+        decide ((rowCode v c i).length = 1) &&
+          activeAt v true (shiftCell v v.1.1.1 c) ((rowCode v c i).getD 0 0)
+      else decide ((rowCode v c i).length = 0))
+    (dirCells_poly ComputableInPolyTime.id') ?_
+  refine ComputableInPolyTime.allWithInput (encA := encUnary)
+    (test := fun (y : DirCode × CellCode) i =>
+      if activeAt y.1 false (shiftCell y.1 zeroCode y.2) i then
+        decide ((rowCode y.1 y.2 i).length = 1) &&
+          activeAt y.1 true (shiftCell y.1 y.1.1.1.1 y.2) ((rowCode y.1 y.2 i).getD 0 0)
+      else decide ((rowCode y.1 y.2 i).length = 0))
+    (ComputableInPolyTime.range.comp
+      (countAt_poly false (ComputableInPolyTime.fst encDir encCellCode))) ?_
+  have hy := ComputableInPolyTime.fst (encProd encDir encCellCode) encUnary
+  have hv := (ComputableInPolyTime.fst encDir encCellCode).comp hy
+  have hc := (ComputableInPolyTime.snd encDir encCellCode).comp hy
+  have hi := ComputableInPolyTime.snd (encProd encDir encCellCode) encUnary
+  have hrow := rowCode_poly hv hc hi
+  have hlength := ComputableInPolyTime.length_list' hrow
+  exact ComputableInPolyTime.ite
+    (activeAt_poly false hv (shiftCell_poly hv (ComputableInPolyTime.const zeroCode) hc) hi)
+    (ComputableInPolyTime.bool_and' (hlength.decide_eq' (ComputableInPolyTime.const 1))
+      (activeAt_poly true hv (shiftCell_poly hv (dirRadius_poly hv) hc) (firstPosition_poly hrow)))
+    (hlength.decide_eq' (ComputableInPolyTime.const 0))
+
+private theorem withinAt_poly : ComputableInPolyTime withinAt encDir encBool := by
+  refine ComputableInPolyTime.allWithInput (encA := encCellCode)
+    (test := fun v c => (List.range (countAt v false)).all fun i =>
+      (List.range (countAt v false)).all fun j =>
+        if linkedAt v false (shiftCell v zeroCode c) i j then
+          selectedAt v true (shiftCell v v.1.1.1 c) (rowCode v c i) (rowCode v c j)
+        else true)
+    (dirCells_poly ComputableInPolyTime.id') ?_
+  have hrange := ComputableInPolyTime.range.comp
+    (countAt_poly false (ComputableInPolyTime.fst encDir encCellCode))
+  refine ComputableInPolyTime.allWithInput (encA := encUnary)
+    (test := fun (y : DirCode × CellCode) i => (List.range (countAt y.1 false)).all fun j =>
+      if linkedAt y.1 false (shiftCell y.1 zeroCode y.2) i j then
+        selectedAt y.1 true (shiftCell y.1 y.1.1.1.1 y.2) (rowCode y.1 y.2 i) (rowCode y.1 y.2 j)
+      else true) hrange ?_
+  have hy := ComputableInPolyTime.fst (encProd encDir encCellCode) encUnary
+  refine ComputableInPolyTime.allWithInput (encA := encUnary)
+    (test := fun (w : (DirCode × CellCode) × ℕ) j =>
+      if linkedAt w.1.1 false (shiftCell w.1.1 zeroCode w.1.2) w.2 j then
+        selectedAt w.1.1 true (shiftCell w.1.1 w.1.1.1.1.1 w.1.2) (rowCode w.1.1 w.1.2 w.2)
+          (rowCode w.1.1 w.1.2 j)
+      else true) (hrange.comp hy) ?_
+  have hw := ComputableInPolyTime.fst (encProd (encProd encDir encCellCode) encUnary) encUnary
+  have hv := ((ComputableInPolyTime.fst encDir encCellCode).comp hy).comp hw
+  have hc := ((ComputableInPolyTime.snd encDir encCellCode).comp hy).comp hw
+  have hi := (ComputableInPolyTime.snd (encProd encDir encCellCode) encUnary).comp hw
+  have hj := ComputableInPolyTime.snd (encProd (encProd encDir encCellCode) encUnary) encUnary
+  exact ComputableInPolyTime.ite
+    (linkedAt_poly false hv (shiftCell_poly hv (ComputableInPolyTime.const zeroCode) hc) hi hj)
+    (selectedAt_poly true hv (shiftCell_poly hv (dirRadius_poly hv) hc) (rowCode_poly hv hc hi)
+      (rowCode_poly hv hc hj))
+    (ComputableInPolyTime.const true)
+
+private theorem naturalOn_poly (hv : ComputableInPolyTime v enc encDir)
+    (hc : ComputableInPolyTime c enc encCellCode) (hd : ComputableInPolyTime d enc encCellCode) :
+    ComputableInPolyTime (fun x => naturalOn (v x) (c x) (d x)) enc encBool := by
+  refine ComputableInPolyTime.ite (containedCode_poly hc hd) ?_ (ComputableInPolyTime.const true)
+  refine ComputableInPolyTime.allWithInput (encA := encUnary)
+    (test := fun x i => if activeAt (v x) false (shiftCell (v x) zeroCode (c x)) i then
+      selectedAt (v x) true (shiftCell (v x) (v x).1.1.1 (d x)) (rowCode (v x) (c x) i)
+        (rowCode (v x) (d x) i) else true)
+    (ComputableInPolyTime.range.comp (countAt_poly false hv)) ?_
+  have hx := ComputableInPolyTime.fst enc encUnary
+  have hi := ComputableInPolyTime.snd enc encUnary
+  have hv' := hv.comp hx
+  exact ComputableInPolyTime.ite
+    (activeAt_poly false hv' (shiftCell_poly hv' (ComputableInPolyTime.const zeroCode)
+      (hc.comp hx)) hi)
+    (selectedAt_poly true hv' (shiftCell_poly hv' (dirRadius_poly hv') (hd.comp hx))
+      (rowCode_poly hv' (hc.comp hx) hi) (rowCode_poly hv' (hd.comp hx) hi))
+    (ComputableInPolyTime.const true)
+
+private theorem naturalFrom_poly :
+    ComputableInPolyTime (fun y : DirCode × CellCode => naturalFrom y.1 y.2)
+      (encProd encDir encCellCode) encBool := by
+  have hv := ComputableInPolyTime.fst encDir encCellCode
+  have hy := ComputableInPolyTime.fst (encProd encDir encCellCode) encCellCode
+  exact ComputableInPolyTime.allWithInput (encA := encCellCode)
+    (test := fun (y : DirCode × CellCode) d => naturalOn y.1 y.2 d) (dirCells_poly hv)
+    (naturalOn_poly (hv.comp hy) ((ComputableInPolyTime.snd encDir encCellCode).comp hy)
+      (ComputableInPolyTime.snd (encProd encDir encCellCode) encCellCode))
+
+private theorem naturalAt_poly : ComputableInPolyTime naturalAt encDir encBool :=
+  ComputableInPolyTime.allWithInput (test := naturalFrom) (dirCells_poly ComputableInPolyTime.id')
+    naturalFrom_poly
+
+private theorem valid_and_poly {f : DecisionCode × List Bool → Bool}
+    (hf : ComputableInPolyTime f (encProd encDecision encBits) encBool) :
+    ComputableInPolyTime (fun p => validReeb p.1 && f p) (encProd encDecision encBits) encBool :=
+  ComputableInPolyTime.bool_and'
+    (validReeb_poly.comp (ComputableInPolyTime.fst encDecision encBits)) hf
+
+private theorem bothSides_poly {f : DirCode → Bool} (hf : ComputableInPolyTime f encDir encBool) :
+    ComputableInPolyTime (fun p => f (p, false) && f (p, true)) (encProd encDecision encBits)
+      encBool :=
+  ComputableInPolyTime.bool_and'
+    (hf.comp (ComputableInPolyTime.id'.prod (ComputableInPolyTime.const false)))
+    (hf.comp (ComputableInPolyTime.id'.prod (ComputableInPolyTime.const true)))
+
+private theorem rowTest_poly :
+    ComputableInPolyTime rowTest (encProd encDecision encBits) encBool :=
+  valid_and_poly (bothSides_poly rowsAt_poly)
+
+private theorem pairTest_poly :
+    ComputableInPolyTime pairTest (encProd encDecision encBits) encBool :=
+  valid_and_poly (ComputableInPolyTime.bool_and' (bothSides_poly withinAt_poly)
+    (bothSides_poly naturalAt_poly))
+
+end Certificates
 
 end TDA.Reeb.Complexity
