@@ -9,7 +9,7 @@ git diff --quiet HEAD -- lean-toolchain lakefile.toml lake-manifest.json || {
   exit 1
 }
 
-python3 - "$ROOT" <<'PY'
+python3 -I - "$ROOT" <<'PY'
 import json
 import pathlib
 import subprocess

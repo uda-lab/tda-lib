@@ -207,7 +207,7 @@ assert_no_relevant_untracked() {
     return 1
   fi
   status=0
-  python3 "$CLASSIFIER" --untracked < "$paths" > "$matches" || status=$?
+  python3 -I "$CLASSIFIER" --untracked < "$paths" > "$matches" || status=$?
   case "$status" in
     0)
       block "build-relevant untracked source exists $phase"
@@ -365,7 +365,7 @@ if [ "$stable_push" = 1 ]; then
   need_gate=1
 elif [ "$force_full" = 0 ]; then
   classification_status=0
-  python3 "$CLASSIFIER" < "$changed_paths" > "$WORK/build-relevant-paths" || classification_status=$?
+  python3 -I "$CLASSIFIER" < "$changed_paths" > "$WORK/build-relevant-paths" || classification_status=$?
   case "$classification_status" in
     0)
       need_gate=1 ;;

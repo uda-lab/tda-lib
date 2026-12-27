@@ -200,7 +200,7 @@ fi
 orphan_file="TDA/_SelfTestOrphanProbe951.lean"
 CREATED+=("$orphan_file")
 printf -- '-- test-incremental.sh: self-test orphan-module probe, deleted immediately\ntheorem _selfTestOrphanProbe951Thm : True := trivial\n' >"$orphan_file"
-out="$(python3 "$CACHE_PY" keys 2>&1)"; status=$?
+out="$(python3 -I "$CACHE_PY" keys 2>&1)"; status=$?
 rm -f "$orphan_file"
 if [ "$status" -ne 0 ] && printf '%s' "$out" | grep -q 'not reachable from TDA.lean'; then
   pass orphan_module_not_reachable
@@ -285,7 +285,7 @@ fi
 # reverse closure (itself plus every transitive importer — the Issue acceptance test's
 # "that module and its reverse dependencies") is smallest, so the edits below stay fast and
 # the audited-count assertion below can be exact rather than merely "more than zero".
-leaf_line="$(python3 "$CACHE_PY" smallest-leaf)"
+leaf_line="$(python3 -I "$CACHE_PY" smallest-leaf)"
 leaf="${leaf_line%%$'\t'*}"
 expected_audited="${leaf_line##*$'\t'}"
 if [ -z "$leaf" ] || [ -z "$expected_audited" ]; then
@@ -298,7 +298,7 @@ else
     echo "==> test-incremental.sh: using $leaf ($leaf_path), reverse-closure size $expected_audited, as the test leaf"
 
     # --- corrupted record forces the full gate (checked via dry run; restored after) -----
-    corrupt_key_line="$(python3 "$CACHE_PY" keys | awk -F'\t' -v m="$leaf" '$1 == m')"
+    corrupt_key_line="$(python3 -I "$CACHE_PY" keys | awk -F'\t' -v m="$leaf" '$1 == m')"
     corrupt_key="${corrupt_key_line#*$'\t'}"
     corrupt_record="$STORE/$corrupt_key.json"
     cp "$corrupt_record" "$corrupt_record.bak"

@@ -6,7 +6,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 avail=$(lean_available_kib)
 if [ -n "$avail" ]; then memory="$((avail / 1024)) MiB"; else memory=unknown; fi
 lean_resolve_num_threads 2>/dev/null
-cache_dir=$(python3 "$ROOT/scripts/lib/build-resources.py" --artifact-cache-dir "$ROOT" 2>/dev/null) || cache_dir=unknown
+cache_dir=$(python3 -I "$ROOT/scripts/lib/build-resources.py" --artifact-cache-dir "$ROOT" 2>/dev/null) || cache_dir=unknown
 if [ -n "$cache_dir" ]; then
   cache_status="$cache_dir"
 else

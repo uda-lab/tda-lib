@@ -43,6 +43,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SCAN_AWK = ROOT / "scripts" / "lean-code-scan.awk"
 DOMAIN_AUDIT = b"tda-incremental-audit-v1\0"
 DOMAIN_COMPARATOR = b"tda-incremental-comparator-v1\0"
+DOMAIN_COMPARATOR_COVERAGE = b"tda-incremental-comparator-coverage-v1\0"
 
 # Every source that defines *how* the incremental audit computes a result, directly or by
 # producing the records the store shares across every worktree. Changing any of these must
@@ -66,6 +67,8 @@ AUDIT_TOOL_SOURCES = (
     "scripts/check-axioms.sh",
     "scripts/check-axiom-coverage.sh",
     "scripts/check_axiom_coverage.lean",
+    "scripts/lib/comparator-coverage-body.lean",
+    "scripts/lib/comparator-coverage.py",
     "scripts/check.sh",
 )
 
@@ -415,6 +418,119 @@ def cmd_comparator_key(args: list[str]) -> int:
         return 1
 
 
+def snapshot_names(snapshot_path: str) -> list[str]:
+    """Every name the coverage step looks up, from the snapshot that
+    `scripts/lib/comparator-coverage.py step --out-json` wrote together with the step itself."""
+    try:
+        snap = json.loads(Path(snapshot_path).read_text(encoding="utf-8"))
+        names = set(snap["headlines"]) | set(snap["targets"])
+        names |= {name for name, _ in snap["exemptions"]}
+    except (OSError, UnicodeError, ValueError, KeyError, TypeError) as error:
+        raise KeyError_(f"cannot read the coverage snapshot {snapshot_path}: {error}") from None
+    if not all(isinstance(n, str) for n in names):
+        raise KeyError_(f"malformed coverage snapshot {snapshot_path}")
+    return sorted(names)
+
+
+def coverage_locate(snapshot_path: str, sources: list[str]) -> tuple[dict[str, str], list[str]]:
+    """Map each coverage name to the module whose `clean` list (pinned names) contains it.
+    A source is `jsonl:<file>` (one audit record per line) or `modules:<file>` (the
+    `{"modules": {...}}` output of an audit run)."""
+    clean: dict[str, str] = {}
+    for source in sources:
+        kind, _, path = source.partition(":")
+        try:
+            text = Path(path).read_text(encoding="utf-8")
+            if kind == "jsonl":
+                entries = [json.loads(line) for line in text.splitlines() if line.strip()]
+                pairs = [(e["module"], e["clean"]) for e in entries]
+            elif kind == "modules":
+                pairs = [(m, e["clean"]) for m, e in json.loads(text)["modules"].items()]
+            else:
+                raise KeyError_(f"unknown source kind {kind!r}")
+        except (OSError, UnicodeError, ValueError, KeyError, TypeError, AttributeError) as error:
+            raise KeyError_(f"cannot read audit records from {source}: {error}") from None
+        for module, names in pairs:
+            for name in names:
+                clean[name] = module
+    located, unlocated = {}, []
+    for name in snapshot_names(snapshot_path):
+        if name in clean:
+            located[name] = clean[name]
+        else:
+            unlocated.append(name)
+    return located, unlocated
+
+
+def read_keys(path: str) -> dict[str, str]:
+    keys = {}
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        module, _, key = line.partition("\t")
+        keys[module] = key
+    return keys
+
+
+def cmd_coverage_modules(args: list[str]) -> int:
+    """`coverage-modules <snapshot.json> <source>...`: the modules declaring the names of the
+    snapshot, one per line. Exit 3 (after printing them) when some name is in no source; those
+    names go to stderr."""
+    if not args:
+        print("usage: incremental-cache.py coverage-modules <snapshot.json> <source>...",
+              file=sys.stderr)
+        return 64
+    try:
+        located, unlocated = coverage_locate(args[0], args[1:])
+    except KeyError_ as error:
+        print(f"ERROR: {error}", file=sys.stderr)
+        return 1
+    for module in sorted(set(located.values())):
+        print(module)
+    for name in unlocated:
+        print(f"UNLOCATED {name}", file=sys.stderr)
+    return 3 if unlocated else 0
+
+
+def cmd_coverage_key(args: list[str]) -> int:
+    """`coverage-key <keys.tsv> <snapshot.json> <source>...`: the key of a pass of the
+    Comparator coverage step. The snapshot is the one `scripts/lib/comparator-coverage.py step
+    --out-json` wrote together with the step that Lean ran, so the key describes the inputs Lean
+    saw, whenever it is formed and whatever the live files hold by then. It hashes that snapshot
+    (without its `partial` flag, which only says which environment ran it) and the audit key of
+    every module that declares one of its names; a module key covers that module's import
+    closure and the step's own code (AUDIT_TOOL_SOURCES). Exit 3 when some name is in no source
+    (no key can be formed)."""
+    if len(args) < 2:
+        print("usage: incremental-cache.py coverage-key <keys.tsv> <snapshot.json> <source>...",
+              file=sys.stderr)
+        return 64
+    try:
+        keys = read_keys(args[0])
+        snap = json.loads(read_nonempty(Path(args[1]), "the coverage snapshot"))
+        if not isinstance(snap, dict) or snap.get("input_errors"):
+            raise KeyError_("the coverage snapshot has input errors")
+        if not snap.get("headlines"):
+            raise KeyError_("the coverage snapshot has no headline names")
+        snap.pop("partial", None)
+        located, unlocated = coverage_locate(args[1], args[2:])
+        if unlocated:
+            for name in unlocated:
+                print(f"UNLOCATED {name}", file=sys.stderr)
+            return 3
+        digest = hashlib.sha256()
+        digest.update(DOMAIN_COMPARATOR_COVERAGE)
+        canonical = json.dumps(snap, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+        framed(digest, "snapshot", canonical.encode("utf-8"))
+        for module in sorted(set(located.values())):
+            if module not in keys:
+                raise KeyError_(f"no audit key for module {module}")
+            framed(digest, module, keys[module].encode("ascii"))
+        sys.stdout.write(digest.hexdigest() + "\n")
+        return 0
+    except (KeyError_, OSError, UnicodeError, ValueError) as error:
+        print(f"ERROR: {error}", file=sys.stderr)
+        return 1
+
+
 def store_dir() -> Path:
     override = os.environ.get("TDA_AUDIT_RECORDS")
     if override:
@@ -564,8 +680,8 @@ def main(argv: list[str]) -> int:
     if not argv:
         print(
             "usage: incremental-cache.py "
-            "{keys|graph|reverse-closure|smallest-leaf|comparator-key|store-dir|read-record|"
-            "write-record|refresh-audit-records} ...",
+            "{keys|graph|reverse-closure|smallest-leaf|comparator-key|coverage-modules|"
+            "coverage-key|store-dir|read-record|write-record|refresh-audit-records} ...",
             file=sys.stderr,
         )
         return 64
@@ -583,6 +699,10 @@ def main(argv: list[str]) -> int:
         return cmd_smallest_leaf(rest)
     if command == "comparator-key":
         return cmd_comparator_key(rest)
+    if command == "coverage-modules":
+        return cmd_coverage_modules(rest)
+    if command == "coverage-key":
+        return cmd_coverage_key(rest)
     if command == "store-dir":
         return cmd_store_dir(rest)
     if command == "read-record":

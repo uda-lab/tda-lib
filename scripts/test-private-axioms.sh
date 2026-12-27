@@ -231,6 +231,8 @@ f="$tmp/frontier"
 mkdir -p "$f/TDAFrontier" "$f/scripts/print_axioms"
 printf 'name = "TDA"\n' > "$tmp/lakefile.toml"
 cp scripts/check-axioms.sh scripts/check-axiom-coverage.sh "$tmp/scripts/"
+mkdir -p "$tmp/scripts/lib"
+cp scripts/lib/comparator-coverage.py scripts/lib/comparator-coverage-body.lean "$tmp/scripts/lib/"
 cat > "$tmp/scripts/lean.sh" <<'SH'
 #!/usr/bin/env bash
 set -euo pipefail

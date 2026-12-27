@@ -15,7 +15,7 @@ scripts/bootstrap.sh   # cached mathlib + git hooks; never cold-build mathlib
 scripts/check.sh       # guarded build, live axiom audit, coverage and Comparator agreement
 scripts/check.sh --incremental # local pre-PR gate; content-hash incremental audit, fail-closed to full; not merge evidence
 scripts/check.sh --frontier # Frontier build, audit and coverage; first `lake exe cache get` (frontier/README.md)
-scripts/check-comparator.sh # standalone Comparator run for the frozen bounded-pilot contract
+scripts/check-comparator.sh # standalone Comparator run for the contract in comparator.json
 scripts/lean.sh lake <args> # mandatory for direct Lean/Lake commands
 scripts/lean.sh lean <args> # mandatory for direct Lean invocation
 scripts/agent/session-brief.sh # reports Lake cache location and warm-build probe

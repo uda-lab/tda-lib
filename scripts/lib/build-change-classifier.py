@@ -27,7 +27,8 @@ def is_build_relevant(path: bytes) -> bool:
         return True
     if path.startswith(b"lakefile"):
         return True
-    if path in (b"lean-toolchain", b"lake-manifest.json", b"comparator.json"):
+    # docs/api.md holds the headline list of the Comparator coverage step.
+    if path in (b"lean-toolchain", b"lake-manifest.json", b"comparator.json", b"docs/api.md"):
         return True
     if path in (b"frontier/lean-toolchain", b"frontier/lakefile.toml",
                 b"frontier/lake-manifest.json"):
@@ -45,6 +46,7 @@ FRONTIER_GATE_SCRIPTS = (
     b"scripts/lean-code-scan.awk", b"scripts/check-axioms.sh", b"scripts/check-axiom-coverage.sh",
     b"scripts/lean.sh", b"scripts/lib/build-lock.sh", b"scripts/lib/build-resources.py",
     b"scripts/lib/lake-artifact-cache.sh", b"scripts/lib/resources.sh",
+    b"scripts/lib/comparator-coverage.py",
 )
 
 
@@ -55,6 +57,9 @@ def is_frontier_relevant(path: bytes) -> bool:
         b"lean-toolchain", b"lakefile.toml", b"lakefile.lean", b"lake-manifest.json",
         b"frontier/lean-toolchain", b"frontier/lakefile.toml", b"frontier/lake-manifest.json",
         b"scripts/lib/build-change-classifier.py", b".github/workflows/ci.yml",
+        # Inputs of the Comparator coverage step.
+        b"frontier/README.md", b"frontier/comparator.json",
+        b"frontier/scripts/comparator/exemptions.json",
     )
 
 

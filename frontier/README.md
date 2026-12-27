@@ -20,3 +20,13 @@ and may also populate the root `.lake/build/` for its local TDA dependency.
 
 The root Lake package builds TDA independently. Dependency licences are listed in
 [NOTICE](../NOTICE).
+
+## Headline results
+
+<!-- headline-results:begin -->
+- `TDA.Simplicial.Localization.unit_hard`
+- `TDA.Persistence.Morse.Optimal.morse_hard`
+- `TDA.Persistence.InterleavingComplexity.one_mem_NP`
+- `TDA.Reeb.Complexity.gi_to_reeb`
+- `TDA.Reeb.Complexity.reeb_to_gi`
+<!-- headline-results:end -->

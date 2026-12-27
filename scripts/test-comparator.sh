@@ -208,6 +208,13 @@ name = "ComparatorBridge"
 srcDir = "bridge"
 EOF
 run_case target_source_dir_rejected 2 'configures a srcDir' no "$all_bin"
+# A tomllib.py in the checkout root, or on PYTHONPATH, must not replace the TOML parser.
+printf 'def load(f):\n    return {}\n' > "$repo/tomllib.py"
+run_case planted_tomllib_rejected 2 'configures a srcDir' no "$all_bin"
+mkdir -p "$tmp/pythonpath"
+mv "$repo/tomllib.py" "$tmp/pythonpath/tomllib.py"
+PYTHONPATH="$tmp/pythonpath" run_case pythonpath_tomllib_rejected 2 'configures a srcDir' no "$all_bin"
+rm -r "$tmp/pythonpath"
 cp lakefile.toml "$repo/lakefile.toml"
 
 printf 'public meta import all ComparatorChallenge.Reference\n' > "$tmp/symlink-source.lean"
@@ -235,7 +242,7 @@ cp "$repo/comparator.json" "$tmp/comparator.json.saved"
 : > "$repo/comparator.json"
 run_case empty_config 2 'comparator.json is missing or empty' no "$all_bin"
 printf '{\n' > "$repo/comparator.json"
-run_case malformed_config 2 'differs from the reviewed bounded-pilot contract' no "$all_bin"
+run_case malformed_config 2 'differs from the reviewed contract shape' no "$all_bin"
 cp "$tmp/comparator.json.saved" "$repo/comparator.json"
 
 mv "$repo/lake-manifest.json" "$tmp/lake-manifest.json.saved"
@@ -253,34 +260,38 @@ mv "$tmp/print_axioms.saved" "$repo/scripts/print_axioms"
 
 jq '.definition_names = ["TDA.Probability.someDefinition"]' "$repo/comparator.json" > "$tmp/config.json"
 mv "$tmp/config.json" "$repo/comparator.json"
-run_case definition_hole_rejected 2 'differs from the reviewed bounded-pilot contract' no "$all_bin"
+run_case definition_hole_rejected 2 'differs from the reviewed contract shape' no "$all_bin"
 cp "$tmp/comparator.json.saved" "$repo/comparator.json"
 jq '.permitted_axioms += ["Fake.CustomAxiom"]' "$repo/comparator.json" > "$tmp/config.json"
 mv "$tmp/config.json" "$repo/comparator.json"
-run_case axiom_allowlist_expansion_rejected 2 'differs from the reviewed bounded-pilot contract' no "$all_bin"
+run_case axiom_allowlist_expansion_rejected 2 'differs from the reviewed contract shape' no "$all_bin"
 cp "$tmp/comparator.json.saved" "$repo/comparator.json"
 
 # A grown pinned inventory (another area file, or another pin in an existing one) is accepted
-# as long as the frozen config's theorem_names stays a (not necessarily proper) subset of the
-# union of scripts/print_axioms/*.lean: this pilot freezes a reference for its own one target
-# theorem, not for every public lemma the repository has ever pinned.
+# as long as theorem_names stays a (not necessarily proper) subset of the union of
+# scripts/print_axioms/*.lean. A further pinned target is accepted here; that every target is a
+# listed headline result is the coverage step's rule (scripts/test-comparator-coverage.sh).
 printf '\n#print axioms TDA.Probability.unlisted\n' >> "$repo/scripts/print_axioms/Probability.lean"
 run_case pinned_subset_accepted 0 'stub Comparator result' yes "$all_bin"
+jq '.theorem_names += ["TDA.Probability.unlisted"]' "$repo/comparator.json" > "$tmp/config.json"
+mv "$tmp/config.json" "$repo/comparator.json"
+run_case second_pinned_target_accepted 0 'stub Comparator result' yes "$all_bin"
+cp "$tmp/comparator.json.saved" "$repo/comparator.json"
 cp scripts/print_axioms/Probability.lean "$repo/scripts/print_axioms/Probability.lean"
 
 jq '.theorem_names += ["TDA.Probability.not_pinned"]' "$repo/comparator.json" > "$tmp/config.json"
 mv "$tmp/config.json" "$repo/comparator.json"
-run_case theorem_name_not_pinned_rejected 2 'differs from the reviewed bounded-pilot contract' no "$all_bin"
+run_case theorem_name_not_pinned_rejected 2 'differs from the reviewed contract shape' no "$all_bin"
 cp "$tmp/comparator.json.saved" "$repo/comparator.json"
 
 jq '.theorem_names += .theorem_names' "$repo/comparator.json" > "$tmp/config.json"
 mv "$tmp/config.json" "$repo/comparator.json"
-run_case duplicate_theorem_name_rejected 2 'differs from the reviewed bounded-pilot contract' no "$all_bin"
+run_case duplicate_theorem_name_rejected 2 'differs from the reviewed contract shape' no "$all_bin"
 cp "$tmp/comparator.json.saved" "$repo/comparator.json"
 
 jq '.theorem_names = []' "$repo/comparator.json" > "$tmp/config.json"
 mv "$tmp/config.json" "$repo/comparator.json"
-run_case empty_theorem_names_rejected 2 'differs from the reviewed bounded-pilot contract' no "$all_bin"
+run_case empty_theorem_names_rejected 2 'differs from the reviewed contract shape' no "$all_bin"
 cp "$tmp/comparator.json.saved" "$repo/comparator.json"
 
 if [ "$failures" -eq 0 ]; then

@@ -102,7 +102,7 @@ fi
 # somewhere new) is its own explicit trigger, distinct from an ordinary per-module cache miss:
 # run the proven full-gate code path rather than exercising the selective path's "nothing is
 # cached yet" degenerate case, which provides no incremental benefit anyway.
-store_path="$(python3 "$CACHE_PY" store-dir)"
+store_path="$(python3 -I "$CACHE_PY" store-dir)"
 if [ -z "$fallback_reason" ] && [ ! -d "$store_path" ]; then
   fallback_reason="the incremental-audit record store does not exist yet ($store_path)"
 fi
@@ -128,17 +128,41 @@ fi
 # --- Compute every module's current key (needed in both modes, to refresh records) --------
 keys_output=""
 keys_status=0
-keys_output="$(python3 "$CACHE_PY" keys)" || keys_status=$?
+keys_output="$(python3 -I "$CACHE_PY" keys)" || keys_status=$?
 if [ "$keys_status" -ne 0 ]; then
   [ -n "$fallback_reason" ] || fallback_reason="module key computation failed (see stderr above)"
   keys_output=""
 fi
 total_modules=0
 [ -z "$keys_output" ] || total_modules="$(printf '%s\n' "$keys_output" | wc -l | tr -d ' ')"
+keys_file="$WORK/keys.tsv"
+printf '%s\n' "$keys_output" >"$keys_file"
 
 # A module's key, from this run's `keys` output. Empty (and nonzero exit) if not found.
 module_key() {
   printf '%s\n' "$keys_output" | awk -F'\t' -v m="$1" '$1 == m { print $2; found=1 } END { exit !found }'
+}
+
+# write_coverage_record <snapshot.json> <source>...: record a passed Comparator coverage step
+# under the key of the inputs it ran on (scripts/lib/incremental-cache.py coverage-key); the
+# sources locate the modules that declare the headline, exemption and target names. No key, no
+# record.
+write_coverage_record() {
+  local key
+  [ -s "$1" ] || return 0
+  key="$(python3 -I "$CACHE_PY" coverage-key "$keys_file" "$@" 2>/dev/null)" || return 0
+  printf '{"schema":1,"kind":"comparator-coverage"}' \
+    | python3 -I "$CACHE_PY" write-record "$key" comparator-coverage \
+    || echo "WARNING: could not write the Comparator coverage record." >&2
+}
+
+# coverage_inputs_unchanged <snapshot.json>: after the Comparator run and before any record is
+# written, the coverage inputs are read again; the run fails if they differ from what the
+# coverage step checked.
+coverage_inputs_unchanged() {
+  step "Comparator coverage inputs unchanged"
+  python3 -I "$ROOT/scripts/lib/comparator-coverage.py" same --package root --repo "$ROOT" \
+    --snapshot "$1" || exit 1
 }
 
 pin_names() {
@@ -162,20 +186,25 @@ run_full_mode() {
   step "live axiom audit (full mode)"
   bash scripts/check-axioms.sh || { echo "ERROR: live axiom audit failed." >&2; exit 1; }
   step "axiom coverage (full mode)"
-  TDA_PIN_ADVISORY_BASE="$merge_base" bash scripts/check-axiom-coverage.sh || { echo "ERROR: axiom coverage failed." >&2; exit 1; }
+  TDA_PIN_ADVISORY_BASE="$merge_base" bash scripts/check-axiom-coverage.sh \
+    --snapshot-out "$WORK/coverage-full-snapshot.json" \
+    || { echo "ERROR: axiom coverage failed." >&2; exit 1; }
   step "Comparator agreement (full mode)"
   bash scripts/check-comparator.sh || { echo "ERROR: Comparator agreement failed." >&2; exit 1; }
+  coverage_inputs_unchanged "$WORK/coverage-full-snapshot.json"
 
   if [ -n "$keys_output" ] && [ -s "$SCRATCH/full-gate-module-audit.json" ]; then
     step "refreshing incremental-audit records from this full-gate run"
     printf '%s\n' "$keys_output" \
-      | python3 "$CACHE_PY" refresh-audit-records "$SCRATCH/full-gate-module-audit.json" \
+      | python3 -I "$CACHE_PY" refresh-audit-records "$SCRATCH/full-gate-module-audit.json" \
       || echo "WARNING: the incremental-audit record refresh was incomplete." >&2
     if solution_key="$(module_key "$solution_module")" \
-       && refreshed_comparator_key="$(python3 "$CACHE_PY" comparator-key "$solution_key")"; then
-      printf '{"schema":1,"kind":"comparator"}' | python3 "$CACHE_PY" write-record "$refreshed_comparator_key" comparator \
+       && refreshed_comparator_key="$(python3 -I "$CACHE_PY" comparator-key "$solution_key")"; then
+      printf '{"schema":1,"kind":"comparator"}' | python3 -I "$CACHE_PY" write-record "$refreshed_comparator_key" comparator \
         || echo "WARNING: could not refresh the Comparator record." >&2
     fi
+    write_coverage_record "$WORK/coverage-full-snapshot.json" \
+      "modules:$SCRATCH/full-gate-module-audit.json"
   fi
 
   echo "INCREMENTAL CHECK OK (fell back to full: $reason)"
@@ -193,7 +222,7 @@ if [ -z "$fallback_reason" ]; then
   while IFS=$'\t' read -r module key; do
     [ -n "$module" ] || continue
     record_status=0
-    record_json="$(python3 "$CACHE_PY" read-record "$key" audit)" || record_status=$?
+    record_json="$(python3 -I "$CACHE_PY" read-record "$key" audit)" || record_status=$?
     case "$record_status" in
       0) reused_count=$((reused_count + 1)); printf '%s\n' "$record_json" >>"$reused_record_file" ;;
       2) need_audit+=("$module") ;;
@@ -204,14 +233,14 @@ if [ -z "$fallback_reason" ]; then
 fi
 if [ -z "$fallback_reason" ]; then
   if solution_key="$(module_key "$solution_module")"; then
-    comparator_key="$(python3 "$CACHE_PY" comparator-key "$solution_key")" || fallback_reason="Comparator key computation failed"
+    comparator_key="$(python3 -I "$CACHE_PY" comparator-key "$solution_key")" || fallback_reason="Comparator key computation failed"
   else
     fallback_reason="no incremental-audit key for the Comparator solution module $solution_module"
   fi
 fi
 if [ -z "$fallback_reason" ]; then
   comparator_status=0
-  python3 "$CACHE_PY" read-record "$comparator_key" comparator >/dev/null 2>"$WORK/comparator-read-err" || comparator_status=$?
+  python3 -I "$CACHE_PY" read-record "$comparator_key" comparator >/dev/null 2>"$WORK/comparator-read-err" || comparator_status=$?
   case "$comparator_status" in
     0) comparator_cache_status=hit ;;
     2) comparator_cache_status=miss ;;
@@ -236,9 +265,54 @@ fi
 # Selective mode: every module keeps or loses its cached pass independently; Comparator's
 # sandboxed run is skipped independently of the audit/coverage decision, on its own key.
 # ------------------------------------------------------------------------------------------- #
+
+# Comparator coverage (scripts/lib/comparator-coverage-body.lean): the inputs are read once,
+# here, into the step that Lean runs and the snapshot its record key is formed from. A recorded
+# pass is reused when that key matches, i.e. the inputs and every module declaring one of their
+# names are unchanged. Otherwise the step runs in the selective Lean file below, which then also
+# imports the reused modules that declare those names; a name no loaded module declares is left
+# to the full gate.
+coverage_step="$WORK/comparator-coverage.lean"
+coverage_snapshot="$WORK/comparator-coverage-snapshot.json"
+python3 -I "$ROOT/scripts/lib/comparator-coverage.py" step --package root --repo "$ROOT" --partial \
+  --out-lean "$coverage_step" --out-json "$coverage_snapshot" \
+  || run_full_mode "the Comparator coverage inputs could not be read"
+coverage_run=1
+coverage_imports=()
+coverage_key_status=0
+coverage_key="$(python3 -I "$CACHE_PY" coverage-key "$keys_file" "$coverage_snapshot" \
+  "jsonl:$reused_record_file" 2>/dev/null)" || coverage_key_status=$?
+if [ "$coverage_key_status" -eq 0 ]; then
+  coverage_record_status=0
+  python3 -I "$CACHE_PY" read-record "$coverage_key" comparator-coverage >/dev/null || coverage_record_status=$?
+  case "$coverage_record_status" in
+    0) coverage_run=0 ;;
+    2) ;;
+    *) run_full_mode "corrupt or invalid Comparator coverage record" ;;
+  esac
+fi
+if [ "$coverage_run" = 1 ]; then
+  located_status=0
+  located="$(python3 -I "$CACHE_PY" coverage-modules "$coverage_snapshot" "jsonl:$reused_record_file" \
+    2>"$WORK/coverage-unlocated")" || located_status=$?
+  case "$located_status" in
+    0|3) ;;
+    *) run_full_mode "the modules declaring the Comparator coverage names could not be determined" ;;
+  esac
+  if [ "$located_status" -eq 3 ] && [ "${#need_audit[@]}" -eq 0 ]; then
+    run_full_mode "a Comparator coverage name is declared in no reused module: $(head -1 "$WORK/coverage-unlocated")"
+  fi
+  while IFS= read -r m; do
+    [ -n "$m" ] && coverage_imports+=("$m")
+  done <<<"$located"
+  step "Comparator coverage: checked in the selective environment (${#coverage_imports[@]} reused module(s) imported)"
+else
+  step "Comparator coverage: recorded pass reused"
+fi
+
 step "incremental audit: ${#need_audit[@]} module(s) need auditing, $reused_count reused"
 fresh_json="$WORK/incremental-audit-output.json"
-if [ "${#need_audit[@]}" -gt 0 ]; then
+if [ "${#need_audit[@]}" -gt 0 ] || [ "$coverage_run" = 1 ]; then
   : >"$SCRATCH/incremental-audit-scope.txt"
   generated="$WORK/incremental-audit-generated.lean"
   : >"$generated"
@@ -246,23 +320,33 @@ if [ "${#need_audit[@]}" -gt 0 ]; then
     printf 'import %s\n' "$m" >>"$generated"
     printf '%s\n' "$m" >>"$SCRATCH/incremental-audit-scope.txt"
   done
-  cat "$ROOT/scripts/lib/incremental-audit-body.lean" >>"$generated"
-  if ! "$ROOT/scripts/lean.sh" lake env lean "$generated"; then
-    echo "ERROR: incremental audit failed for: ${need_audit[*]}" >&2
+  for m in "${coverage_imports[@]}"; do
+    grep -qxF "import $m" "$generated" || printf 'import %s\n' "$m" >>"$generated"
+  done
+  if [ "${#need_audit[@]}" -gt 0 ]; then
+    cat "$ROOT/scripts/lib/incremental-audit-body.lean" >>"$generated"
+  else
+    printf 'import Lean.Data.Json\n' >>"$generated"
+  fi
+  if [ "$coverage_run" = 1 ]; then
+    cat "$coverage_step" >>"$generated"
+  fi
+  if ! "$ROOT/scripts/lean.sh" lake env lean "$generated" | tee "$WORK/selective.out"; then
+    echo "ERROR: incremental audit or Comparator coverage failed (modules audited: ${need_audit[*]-none})" >&2
     exit 1
   fi
+  if [ "$coverage_run" = 1 ]; then
+    unresolved="$(grep -m1 '^COMPARATOR COVERAGE UNRESOLVED: ' "$WORK/selective.out")"
+    if [ -n "$unresolved" ]; then
+      run_full_mode "Comparator coverage name not in the selective environment: ${unresolved#COMPARATOR COVERAGE UNRESOLVED: }"
+    fi
+    python3 -I "$ROOT/scripts/lib/comparator-coverage.py" verify-ok "$WORK/selective.out" \
+      --snapshot "$coverage_snapshot" || exit 1
+  fi
+fi
+if [ "${#need_audit[@]}" -gt 0 ]; then
   mv -f "$SCRATCH/incremental-audit-output.json" "$fresh_json" 2>/dev/null \
     || { echo "ERROR: incremental audit produced no output." >&2; exit 1; }
-
-  for m in "${need_audit[@]}"; do
-    key="$(module_key "$m")" || { echo "ERROR: no key computed for audited module $m." >&2; exit 1; }
-    record="$(jq -c --arg m "$m" \
-      '.modules[$m] // {"public":[],"declared":[],"clean":[]}
-       | {schema: 1, kind: "audit", module: $m, public: .public, declared: .declared, clean: .clean}' \
-      "$fresh_json")" || { echo "ERROR: could not read fresh audit output for $m." >&2; exit 1; }
-    printf '%s' "$record" | python3 "$CACHE_PY" write-record "$key" audit \
-      || { echo "ERROR: could not write incremental-audit record for $m." >&2; exit 1; }
-  done
 fi
 
 # --- Pin cross-check -------------------------------------------------------------------------
@@ -322,13 +406,37 @@ case "$comparator_cache_status" in
     ;;
   miss)
     bash scripts/check-comparator.sh || { echo "ERROR: Comparator agreement failed." >&2; exit 1; }
-    printf '{"schema":1,"kind":"comparator"}' | python3 "$CACHE_PY" write-record "$comparator_key" comparator \
-      || echo "WARNING: could not write the Comparator record." >&2
     ;;
   *)
     echo "ERROR: internal error — Comparator cache status was never decided." >&2
     exit 1
     ;;
 esac
+
+coverage_inputs_unchanged "$coverage_snapshot"
+
+# --- Records, only now that every step passed on unchanged coverage inputs -------------------
+if [ "${#need_audit[@]}" -gt 0 ]; then
+  for m in "${need_audit[@]}"; do
+    key="$(module_key "$m")" || { echo "ERROR: no key computed for audited module $m." >&2; exit 1; }
+    record="$(jq -c --arg m "$m" \
+      '.modules[$m] // {"public":[],"declared":[],"clean":[]}
+       | {schema: 1, kind: "audit", module: $m, public: .public, declared: .declared, clean: .clean}' \
+      "$fresh_json")" || { echo "ERROR: could not read fresh audit output for $m." >&2; exit 1; }
+    printf '%s' "$record" | python3 -I "$CACHE_PY" write-record "$key" audit \
+      || { echo "ERROR: could not write incremental-audit record for $m." >&2; exit 1; }
+  done
+fi
+if [ "$comparator_cache_status" = miss ]; then
+  printf '{"schema":1,"kind":"comparator"}' | python3 -I "$CACHE_PY" write-record "$comparator_key" comparator \
+    || echo "WARNING: could not write the Comparator record." >&2
+fi
+if [ "$coverage_run" = 1 ]; then
+  if [ -s "$fresh_json" ]; then
+    write_coverage_record "$coverage_snapshot" "jsonl:$reused_record_file" "modules:$fresh_json"
+  else
+    write_coverage_record "$coverage_snapshot" "jsonl:$reused_record_file"
+  fi
+fi
 
 echo "INCREMENTAL CHECK OK — audited ${#need_audit[@]}/${total_modules} modules ($reused_count reused); full gate is hosted CI job \"check\""

@@ -1,0 +1,7 @@
+[
+  {"name": "TDA.Simplicial.Localization.unit_hard", "reason": "no-runner", "detail": "The Frontier package has no Comparator contract or challenge library, and there is no source digest under docs/math/.", "issue": 1931},
+  {"name": "TDA.Persistence.Morse.Optimal.morse_hard", "reason": "no-runner", "detail": "The Frontier package has no Comparator contract or challenge library, and there is no source digest under docs/math/.", "issue": 1931},
+  {"name": "TDA.Persistence.InterleavingComplexity.one_mem_NP", "reason": "no-runner", "detail": "The Frontier package has no Comparator contract or challenge library, and there is no source digest under docs/math/.", "issue": 1931},
+  {"name": "TDA.Reeb.Complexity.gi_to_reeb", "reason": "no-runner", "detail": "The Frontier package has no Comparator contract or challenge library, and there is no source digest under docs/math/.", "issue": 1931},
+  {"name": "TDA.Reeb.Complexity.reeb_to_gi", "reason": "no-runner", "detail": "The Frontier package has no Comparator contract or challenge library, and there is no source digest under docs/math/.", "issue": 1931}
+]

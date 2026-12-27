@@ -206,7 +206,7 @@ def gate_code_digest(root: Path, commit: str) -> str:
     selected: list[tuple[bytes, bytes, bytes]] = []
     fixed = {
         b"TDA.lean", b"ComparatorChallenge.lean", b"lakefile.toml", b"lakefile.lean",
-        b"lake-manifest.json", b"lean-toolchain", b"comparator.json",
+        b"lake-manifest.json", b"lean-toolchain", b"comparator.json", b"docs/api.md",
         b"docs/adr/0003-comparator-pilot-contract.md",
     }
     for entry in raw.split(b"\0"):

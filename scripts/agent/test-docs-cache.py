@@ -54,7 +54,7 @@ class DocumentationCacheTests(unittest.TestCase):
 
     def run_helper(self, *args, env=None):
         return subprocess.check_output(
-            ["python3", str(self.root / "scripts/lib/docs-cache.py"), *args],
+            ["python3", "-I", str(self.root / "scripts/lib/docs-cache.py"), *args],
             env=env, text=True,
         ).strip()
 

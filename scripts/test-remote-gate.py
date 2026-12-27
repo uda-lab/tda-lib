@@ -126,7 +126,7 @@ helper = os.environ["TEST_RECEIVER_HELPER"]
 checkout = os.environ.get("TEST_EXECUTOR", os.getcwd())
 action = os.environ.get("TEST_ADAPTER_ACTION", "")
 if action == "adapter-timeout":
-    child = subprocess.Popen([sys.executable, "-c", "import signal,time; signal.signal(signal.SIGTERM, signal.SIG_IGN); time.sleep(30)"])
+    child = subprocess.Popen([sys.executable, "-I", "-c", "import signal,time; signal.signal(signal.SIGTERM, signal.SIG_IGN); time.sleep(30)"])
     Path(os.environ["TEST_CHILD_PID"]).write_text(str(child.pid))
     while True: time.sleep(1)
 if action == "receiver-lock-timeout":

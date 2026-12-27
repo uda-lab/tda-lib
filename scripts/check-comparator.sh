@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
-# Fail-closed standalone Comparator wrapper for the frozen bounded-pilot contract (Issue
-# #855). Called standalone and, if wired per the measured runtime recorded on the PR, as the
-# last step of scripts/check.sh (inside the same build lock) and from scripts/hooks/pre-push;
-# not wired into CI (any `.github/workflows/` change remains an owner decision).
+# Fail-closed Comparator wrapper for the contract in comparator.json. Called standalone and by
+# scripts/check.sh after its coverage step (inside the same build lock); the gate then reads the
+# coverage inputs, this contract included, again. That coverage step
+# (scripts/lib/comparator-coverage-body.lean) requires every contract target to be a listed
+# headline result of docs/api.md.
 #
 # Comparator checks agreement between the production solution and the already-reviewed
-# ComparatorChallenge reference; it does not itself establish fidelity to
-# docs/math/rips-sampling-confidence.md (docs/adr/0003-comparator-pilot-contract.md).
+# ComparatorChallenge reference; it does not itself establish fidelity to a source digest
+# under docs/math/ (docs/adr/0003-comparator-pilot-contract.md).
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -34,7 +35,7 @@ CONFIG="$ROOT/comparator.json"
 [ -s "$ROOT/lake-manifest.json" ] || die "lake-manifest.json is missing or empty; run the existing pinned build first."
 [ -d "$ROOT/scripts/print_axioms" ] || die "scripts/print_axioms/ is missing or unreadable."
 [ -s "$CONFIG" ] || die "comparator.json is missing or empty."
-command -v jq >/dev/null 2>&1 || die "jq is required to validate the frozen Comparator config."
+command -v jq >/dev/null 2>&1 || die "jq is required to validate the Comparator config."
 command -v awk >/dev/null 2>&1 || die "awk is required to verify the production/reference import boundary."
 command -v find >/dev/null 2>&1 || die "find is required to enumerate project Lean modules."
 command -v xargs >/dev/null 2>&1 || die "xargs is required to read pinned theorem names from scripts/print_axioms/*.lean."
@@ -43,8 +44,8 @@ command -v python3 >/dev/null 2>&1 || die "python3 (with the standard tomllib mo
 # Keep the Comparator target inventory aligned with the current pinned-theorem inventory
 # rather than maintaining a second target list in this wrapper. comparator.json's
 # theorem_names must be a duplicate-free, non-empty, pinned SUBSET of that inventory, not
-# equal to it: this pilot freezes a reference for its own one target theorem, not for every
-# public theorem the repository has ever pinned across scripts/print_axioms/*.lean.
+# equal to it: a reference exists for each target, not for every public theorem the
+# repository has pinned across scripts/print_axioms/*.lean.
 if ! find "$ROOT/scripts/print_axioms" -maxdepth 1 -type f -name '*.lean' -print0 \
     | xargs -0 sed -nE 's/^[[:space:]]*#print[[:space:]]+axioms[[:space:]]+([^[:space:]]+).*$/\1/p' \
     | jq -R . | jq -s 'unique' > "$pinned_targets_file"; then
@@ -52,12 +53,11 @@ if ! find "$ROOT/scripts/print_axioms" -maxdepth 1 -type f -name '*.lean' -print
 fi
 [ "$(cat "$pinned_targets_file")" != "[]" ] || die "scripts/print_axioms/*.lean has no pinned theorem targets."
 
-# These fields are part of the reviewed contract (Issue #855, "Ruled design for the bounded
-# pilot"). An unexpected field, a theorem_names entry outside the pinned inventory or outside
-# the one frozen target, a duplicate or empty theorem_names, an added definition hole, or an
-# axiom expansion is a configuration error, not a request to proceed. The pinned inventory
-# (several thousand entries) is read via --slurpfile, not --argjson: passing it as a
-# command-line argument would exceed ARG_MAX.
+# These fields are part of the reviewed contract shape (Issue #855). An unexpected field, a
+# theorem_names entry outside the pinned inventory, a duplicate or empty theorem_names, an
+# added definition hole, or an axiom expansion is a configuration error, not a request to
+# proceed. The pinned inventory (several thousand entries) is read via --slurpfile, not
+# --argjson: passing it as a command-line argument would exceed ARG_MAX.
 if ! jq -e --slurpfile pinned_targets_wrapped "$pinned_targets_file" '
   ($pinned_targets_wrapped[0]) as $pinned_targets |
   type == "object" and
@@ -69,18 +69,17 @@ if ! jq -e --slurpfile pinned_targets_wrapped "$pinned_targets_file" '
   (.theorem_names | all(type == "string")) and
   (.theorem_names | unique | length) == (.theorem_names | length) and
   (.theorem_names - $pinned_targets) == [] and
-  (.theorem_names - ["TDA.Probability.measure_missedCover_le_card_mul"]) == [] and
   .definition_names == [] and
   .permitted_axioms == ["propext", "Classical.choice", "Quot.sound"]
 ' "$CONFIG" >/dev/null 2>&1; then
-  die "comparator.json is malformed or differs from the reviewed bounded-pilot contract, pinned targets, or exact axiom allowlist."
+  die "comparator.json is malformed or differs from the reviewed contract shape, pinned targets, or exact axiom allowlist."
 fi
 
 # Keep the independently authored challenge and the production library on separate import
 # boundaries in both directions. The production boundary is every project Lean source outside
 # ComparatorChallenge (the same scope scripts/check-no-sorry.sh and
 # scripts/check-no-custom-axiom.sh already use), not just comparator.json's solution_module:
-# the contract freezes one target theorem, but the import-boundary guarantee covers the whole
+# the contract names its targets, but the import-boundary guarantee covers the whole
 # production tree. Challenge sources may import other challenge modules or package
 # dependencies, but not any project-local module: that rule closes transitive bridges through
 # auxiliary source files as well as direct imports.
@@ -122,7 +121,7 @@ esac
   || die "lakefile.lean exists; this wrapper only supports lakefile.toml and cannot scan a Lean build config for a programmatic srcDir override."
 # No `set -e` is active in this script, so this assignment does not abort on a nonzero exit
 # and `$?` right after it still reflects python3's own exit status.
-srcdir_check_output="$(python3 -c '
+srcdir_check_output="$(python3 -I -c '
 import sys, tomllib
 
 def has_src_dir(node):

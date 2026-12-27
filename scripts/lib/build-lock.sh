@@ -6,9 +6,9 @@ lean_lock_root=${ROOT:?ROOT must name the repository}
 lean_lock_helper="$lean_lock_root/scripts/lib/build-resources.py"
 . "$lean_lock_root/scripts/lib/lake-artifact-cache.sh"
 lake_artifact_cache_init "$lean_lock_root" || exit 1
-lean_lock_files=$(python3 "$lean_lock_helper" "$lean_lock_root") || exit 1
+lean_lock_files=$(python3 -I "$lean_lock_helper" "$lean_lock_root") || exit 1
 lean_had_inherited_locks=${LEAN_RESOURCE_LOCK_FDS:-}
-lean_inherited_locks=$(python3 "$lean_lock_helper" --inherited) || exit 1
+lean_inherited_locks=$(python3 -I "$lean_lock_helper" --inherited) || exit 1
 LEAN_RESOURCE_LOCK_FDS=
 lean_next_fd=9
 for lean_lock_record in $lean_lock_files; do
@@ -56,7 +56,7 @@ for lean_lock_record in $lean_lock_files; do
 done
 export LEAN_RESOURCE_LOCK_FDS
 # Refuse to run if symlink/dependency topology changed while waiting for the locks.
-[ "$(python3 "$lean_lock_helper" "$lean_lock_root")" = "$lean_lock_files" ] || {
+[ "$(python3 -I "$lean_lock_helper" "$lean_lock_root")" = "$lean_lock_files" ] || {
   echo 'ERROR: Lake resource topology changed while waiting; restart the guarded operation.' >&2
   exit 1
 }

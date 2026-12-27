@@ -50,7 +50,7 @@ git mv "$OLD" "$NEW" 2>/dev/null || mv "$OLD" "$NEW"
 # 2. Rewrite the whole-word occurrences in every tracked text file that carries the name.
 #    Whole-word: `LeanScaffold` but not `LeanScaffoldX`. The build directory is untracked.
 #    The three sentinel files (see the header) keep the template literal.
-python3 - "$OLD" "$NEW" <<'PY_RENAME'
+python3 -I - "$OLD" "$NEW" <<'PY_RENAME'
 import pathlib
 import re
 import subprocess

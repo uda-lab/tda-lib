@@ -112,7 +112,7 @@ class TdaCacheTests(unittest.TestCase):
 
     def run_key(self, *args, cwd=None):
         return subprocess.run(
-            ["python3", str(self.helper), *args],
+            ["python3", "-I", str(self.helper), *args],
             cwd=cwd or self.root,
             capture_output=True,
             text=True,
@@ -422,9 +422,9 @@ class WorkflowWiringTests(unittest.TestCase):
         self.assertIn("steps.tda-cache.outputs.cache-hit != 'true'", self.save)
 
         guards = (SOURCE / "scripts/test-guards.sh").read_text(encoding="utf-8")
-        self.assertIn("python3 scripts/agent/test-tda-cache.py", guards)
+        self.assertIn("python3 -I scripts/agent/test-tda-cache.py", guards)
         self.assertLess(
-            guards.index("python3 scripts/agent/test-tda-cache.py"),
+            guards.index("python3 -I scripts/agent/test-tda-cache.py"),
             guards.index("scripts/agent/test-docs-cache.py"),
         )
 

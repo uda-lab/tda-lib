@@ -324,7 +324,7 @@ fixture() {  # fixture <dir>: a minimal repository with the current library layo
     mkdir -p "$1/$extra_lib"
     printf 'namespace %s\ntheorem basic_ok : True := trivial\nend %s\n' "$extra_lib" "$extra_lib" > "$1/$extra_lib/Basic.lean"
     printf 'import %s.Basic\n' "$extra_lib" > "$1/$extra_lib.lean"
-  done < <(python3 -c '
+  done < <(python3 -I -c '
 import tomllib
 with open("lakefile.toml", "rb") as f:
     cfg = tomllib.load(f)
@@ -514,7 +514,7 @@ for key in 'roots' '"roots"' "'roots'" '"roots"'; do
     echo "FAIL [root:roots $key]: declared root Other/Top.lean not scanned"; rfail=1; fi
 done
 d="$tmp/root-srcdir"; rn=$((rn + 1)); fixture "$d"; printf 'import %s.Basic\n' "$root_lib" > "$d/$root_lib.lean"
-python3 - "$d/lakefile.toml" <<'PY_FIXTURE'
+python3 -I - "$d/lakefile.toml" <<'PY_FIXTURE'
 import pathlib, sys
 p = pathlib.Path(sys.argv[1])
 p.write_text('srcDir = "src"\n' + p.read_text())
@@ -529,7 +529,7 @@ if fenv bash "$d/scripts/check-root-aggregator.sh" >/dev/null 2>&1; then echo "F
 # TOML-permitted header spellings still locate the library (and so still scan its root).
 for hdr in '[[lean_lib]] # primary library' '[[ lean_lib ]]' '[["lean_lib"]]'; do
   d="$tmp/root-header-$rn"; rn=$((rn + 1)); fixture "$d"; printf 'import %s.Basic\ndef x := 0\n' "$root_lib" > "$d/$root_lib.lean"
-  python3 - "$d/lakefile.toml" "$hdr" <<'PY_FIXTURE'
+  python3 -I - "$d/lakefile.toml" "$hdr" <<'PY_FIXTURE'
 import pathlib, sys
 p = pathlib.Path(sys.argv[1])
 p.write_text(p.read_text().replace('[[lean_lib]]', sys.argv[2]))
@@ -1096,13 +1096,16 @@ doc="$(awk '/^Columns/{on=1;next} on && /^  [a-z_]+ /{printf "%s%s", (n++ ? "\\t
   || { echo "FAIL [inventory:columns]: header '$cols' differs from documented '$doc'"; exit 1; }
 echo "public-theorem inventory columns OK"
 
+# The Comparator coverage inputs: reader, record key and CI routing (no Lean).
+fenv python3 -I scripts/test-comparator-coverage.py
+
 # Resource locking is tested in isolated fake workspaces, without the host's active locks.
 fenv bash scripts/agent/test-build-resources.sh
 fenv bash scripts/agent/test-build-docs-lock.sh
 fenv bash scripts/agent/test-mathlib-cache.sh
-fenv python3 scripts/agent/test-tda-cache.py
-fenv python3 scripts/agent/test-develop-push-reuse.py
-fenv python3 scripts/agent/test-docs-cache.py
+fenv python3 -I scripts/agent/test-tda-cache.py
+fenv python3 -I scripts/agent/test-develop-push-reuse.py
+fenv python3 -I scripts/agent/test-docs-cache.py
 fenv bash scripts/test-pre-push.sh
 
 # Re-run the Git-sensitive suites with GIT_DIR and hostile caller configuration. The runner

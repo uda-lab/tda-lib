@@ -40,6 +40,50 @@ by the corresponding inequalities on every coordinate, and
 `finitePositivePartMax_eq_zero_of_isEmpty` gives zero for an empty index type.
 Mapper's `coverResolution` and Persistence's `finiteUpsetPairCost` use this maximum.
 
+## Headline results
+
+<!-- headline-results:begin -->
+- `TDA.Filtration.exists_compatibleOrder`
+- `TDA.Simplicial.finrank_simplicialHomologyOrderFree_eq`
+- `TDA.Simplicial.barycentricHomologyIso_naturality`
+- `TDA.Persistence.nonempty_iso_iff_structureMapRank_eq`
+- `TDA.Persistence.exists_barcode_decomposition`
+- `TDA.Persistence.RealIntervalDecomposition.exists_interval_decomposition`
+- `TDA.Persistence.bottleneck_dgm_le_faceSupDifference`
+- `TDA.Persistence.Reduction.FiniteInput.outputDiagram_eq_dgm`
+- `TDA.Persistence.sublevelDiagramScalarLoss_hasFDerivAt`
+- `TDA.Persistence.FiniteConstructible.bottleneck_eq_distance`
+- `TDA.Persistence.qTame_bottleneck_le_of_realInterleaving`
+- `TDA.Persistence.finitelyPresented_signedHookBottleneckDistance_le`
+- `TDA.Persistence.sliceMatchingDistance_le_coordinateInterleavingDistance`
+- `TDA.Persistence.rankErosionDistance_le_coordinateInterleavingDistance`
+- `TDA.Persistence.F2GridRep.runErosion_eq_pass_iff_rankErosionDistance_le`
+- `TDA.Persistence.BoundaryTransport.boundaryTransportDistance_triangle`
+- `TDA.Persistence.PersistenceImage.norm_image_sub_le_matching`
+- `TDA.Persistence.Morse.MatchingInput.CertifiedMatching.morseSublevelModuleIso`
+- `TDA.Persistence.Rips.bottleneck_diagram_le_two_mul_hausdorffDist`
+- `TDA.Persistence.Rips.qTame_of_totallyBounded`
+- `TDA.Persistence.Cech.bottleneck_dgm_le_hausdorffDist`
+- `TDA.Persistence.Rips.wasserstein_sampleLaw_le_gromovWasserstein_allDegrees`
+- `TDA.Persistence.Rips.measure_bottleneck_qTameSampleDiagram_support_gt_le`
+- `TDA.Topology.ConvexNerve.isIso_simplicialHomologyIncl`
+- `TDA.Topology.sum_finrank_singularHomology_realization`
+- `TDA.Probability.measure_missedCover_le_card_mul`
+- `TDA.Reeb.RGraph.geometricInterleavingDistance_eq_interleavingDistance`
+- `TDA.Reeb.RGraph.constructibleInterleavingDistance_eq_interleavingDistance`
+- `TDA.Reeb.GraphTreeContraction.isTree_iff_simplyConnectedSpace_realization`
+- `TDA.Reeb.GraphPL.interleavingDistance_intervalComponents_plHeight_le_edist_ofFun`
+- `TDA.Reeb.isConstructibleSpace_thickening_of_isConstructibleSpace`
+- `TDA.Reeb.RGraph.constructibleHeightDistance_le_edist`
+- `TDA.Mapper.geometricInterleavingDistance_mapperReeb_le`
+- `TDA.Mapper.tendsto_geometricInterleavingDistance_mapperReeb`
+- `TDA.Sheaf.Alexandrov.upperSetEquivalence`
+- `TDA.Sheaf.BandConvolution.distance_eq_matchingDistance_of_iso`
+- `TDA.Sheaf.BandConvolution.distance_directImage_le`
+- `TDA.Sheaf.BandConvolution.distance_eq_bandOpFlow`
+- `TDA.Stability.Flow.interleavingDist_triangle`
+<!-- headline-results:end -->
+
 ## Areas and intended use
 
 | Import and namespace | Main definitions and theorem families | Requirements and scope |
