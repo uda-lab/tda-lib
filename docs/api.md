@@ -8036,6 +8036,26 @@ The module fixtures round the first expansion of `[-1/2, 3/2]` at radius `1` bac
 grid: `(2, 3)` goes to `(0, 2)` and `(3, 4)` to `(1, 3)`. They also show Reeb yes-instances that
 merge syntax rejects, one with an empty level and one with a repeated arc.
 
+#### Reduction from graph isomorphism
+
+Import `TDAFrontier.Reeb.Complexity.GraphReductions` for the polynomial-time reduction of graph
+isomorphism to height-preserving Reeb isomorphism, `gi_to_reeb`. Its source is
+`Cslib.Complexity.GraphIsomorphism` under `encGraphIsomorphism` and its target is `isoProblem`
+under `encIso`.
+
+`graphAdj G` is the adjacency of `G` on the positions of its distinct declared vertices, in
+first-occurrence order. `emitFlags G` writes the two-level flag diagram of `graphAdj G` directly
+from the raw graph: one low vertex for each position, one high vertex for each edge in
+lexicographic order of its positions `i < j`, and one arc from each endpoint to the edge.
+`emitFlags_eq_write` identifies the output with `WireDiagram.write (flags (graphAdj G))`.
+`ofGI` puts the two flag diagrams of an instance over the common heights `0/1` and `1/1`;
+`emitIso_eq_writePair` identifies it with `writePair`, and `ofGI_mem_iff` states that it preserves
+and reflects membership. `emitFlags_poly` and `ofGI_poly` are the machine certificates.
+
+Repeated vertex labels, repeated edges, loops and edges with an undeclared endpoint do not affect
+the output. The reduction compares the two problems; it gives neither NP-hardness nor a
+polynomial-time algorithm for either one.
+
 ### Geometric smoothing and distance formulas
 
 For every finite real graph `A` and every radius `ε ≥ 0`,

@@ -83,3 +83,12 @@ import TDAFrontier
 #print axioms TDA.Reeb.Complexity.aroundCode_twice_denominator_form
 #print axioms TDA.Reeb.Complexity.aroundCode_twice_denominator_form._proof_1_1
 #print axioms TDA.Reeb.Complexity.aroundCode_twice_output_fraction_length._proof_1_1
+#print axioms TDA.Reeb.Complexity.emitFlags_eq_write
+#print axioms TDA.Reeb.Complexity.emitIso_eq_writePair
+#print axioms TDA.Reeb.Complexity.ofGI_mem_iff
+#print axioms TDA.Reeb.Complexity.emitFlags_poly
+#print axioms TDA.Reeb.Complexity.ofGI_poly
+#print axioms TDA.Reeb.Complexity.gi_to_reeb
+#print axioms TDA.Reeb.Complexity.graphAdj._proof_1
+#print axioms TDA.Reeb.Complexity.graphAdj._proof_2
+#print axioms TDA.Reeb.Complexity.graphAdj._simp_1
