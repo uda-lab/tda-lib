@@ -420,6 +420,12 @@ cross-version compatibility promise.
   matching pair-code encodings, the six-block certificate length and polynomial-time wire-shape
   and layout certificates.
 
+- `TDAFrontier.Persistence.InterleavingComplexity.Support` implements the exact
+  validator-backed `gradedSupportOK` predicate, characterizes it by successful parsing and both
+  support checks, and certifies its list-length-bounded wire scan as polynomial-time. The raw
+  signed cross-product comparison `shiftedRatCodeLE` is correct for positive denominators and is
+  certified under the nested rational-code encoding.
+
 - Unit-edge subdivision with independent collars: `TDA.Simplicial.Localization.mesh` subdivides a
   `Plan` (a complex of dimension at most two with positive edge weights and a positive collar
   depth) by replacing each edge with a path of unit segments and each triangle with its own
