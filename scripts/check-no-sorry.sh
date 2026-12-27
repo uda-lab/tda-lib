@@ -52,7 +52,7 @@ violations="$(LC_ALL=C xargs -0 awk -v mode="$mode" -f scripts/lean-code-scan.aw
 
 if [ -n "$violations" ]; then
   printf '%s\n' "$violations" >&2
-  echo "ERROR ($mode): disallowed 'sorry'/'admit' found above." >&2
+  echo "ERROR ($mode): disallowed 'sorry'/'admit'/'sorryAx' found above." >&2
   if [ "$mode" = stable ]; then
     echo "Stable releases require every staging hole to be discharged." >&2
     exit 1
@@ -60,4 +60,4 @@ if [ -n "$violations" ]; then
   echo "Add '-- ALLOW_SORRY: #<issue> <reason>' on the same line (only for work an Issue explicitly authorises to land incomplete), or finish the proof." >&2
   exit 1
 fi
-echo "OK ($mode): no disallowed 'sorry'/'admit' in Lean sources."
+echo "OK ($mode): no disallowed 'sorry'/'admit'/'sorryAx' in Lean sources."

@@ -177,12 +177,13 @@ axiom «c--» : False
 EOF
 
 # #1882: a direct use of `sorryAx`, the axiom behind `sorry`, plain or escaped, also inside an
-# interpolation hole; other names containing it are not uses.
-case_ direct_sorryAx 3 0 <<'EOF'
+# interpolation hole or through `_root_`; other names containing it are not uses.
+case_ direct_sorryAx 4 0 <<'EOF'
 def hidden1 : True := sorryAx True false
 def hidden2 : True := «sorryAx» True false
 def hidden3 : String := s!"{(«sorryAx» Nat false : Nat)}"
-def other : Nat := «sorryAx'» + mySorryAx + Foo.sorryAxiom + «x sorryAx»
+def hidden4 : True := _root_.sorryAx True false
+def other : Nat := «sorryAx'» + mySorryAx + Foo.sorryAxiom + «x sorryAx» + sorryAx' + sorryAx₁
 EOF
 # #1882: an axiom, opaque or unsafe keyword after a command prefix or behind any modifier,
 # including `public`; `constant` (no Lean 4 keyword) only where a declaration starts.
@@ -198,6 +199,14 @@ def ok : Nat := Lean.Parser.Command.axiom + 0
 def useConstant (constant : Nat) : Nat := constant
 theorem axioms_ok : True := trivial
 #print axioms axioms_ok
+EOF
+
+# A keyword inside a longer name (letter-like or subscript characters included) is no keyword;
+# one directly before an escaped name is.
+case_ keyword_inside_unicode_name 0 1 <<'EOF'
+def f (axiom₁ opaqueα : Nat) : Nat := axiom₁ + opaqueα + βunsafe
+def unsafe₁ : Nat := 0
+axiom«hidden» : False
 EOF
 
 # Stable releases reject Issue-authorized holes too; comments remain harmless.

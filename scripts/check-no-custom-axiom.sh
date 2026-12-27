@@ -9,10 +9,12 @@
 # Even then, scripts/check-axioms.sh rejects any pinned theorem whose closure
 # contains a project axiom; the marker only silences this textual guard.
 #
-# Matching is anchored to declaration-leading keywords (optionally preceded by
-# attributes/modifiers) in the code of each line after the shared lexer
+# Matching runs on the code of each line after the shared lexer
 # scripts/lean-code-scan.awk has removed comments and string literals, so the
-# words inside docstrings, strings or identifiers do not trip the check.
+# words inside docstrings, strings or identifiers do not trip the check. The
+# reserved keywords `axiom`, `opaque` and `unsafe` are flagged anywhere in that
+# code, whatever command prefix (`set_option … in`) or modifier (`public`) comes
+# first; `constant`, no Lean 4 keyword, only where a declaration starts.
 #
 # FAIL-CLOSED: one `awk` over all files with no error suppression under
 # `set -euo pipefail`; a scanner failure aborts non-zero.

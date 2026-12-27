@@ -154,10 +154,11 @@ mode == "import-lines" && hdone { next }
     code = code c; i++
   }
   if ((mode == "sorry" || mode == "stable")) {
-    if (code ~ /(^|[^A-Za-z0-9_])(sorry|admit|sorryAx)([^A-Za-z0-9_]|$)/ && (mode == "stable" || trailing !~ /ALLOW_SORRY: .*#[0-9]+/))
+    if ((code ~ /(^|[^A-Za-z0-9_])(sorry|admit)([^A-Za-z0-9_]|$)/ || hasToken(code, "sorryAx", 0)) &&
+        (mode == "stable" || trailing !~ /ALLOW_SORRY: .*#[0-9]+/))
       printf "%s:%d:%s\n", FILENAME, FNR, line
   } else if ((mode == "axiom" || mode == "stable_axiom")) {
-    if ((code ~ /(^|[^A-Za-z0-9_.'!?])(axiom|opaque|unsafe)([^A-Za-z0-9_'!?]|$)/ ||
+    if ((hasToken(code, "axiom|opaque|unsafe", 1) ||
          code ~ /(^|(^|[^A-Za-z0-9_.'!?])in[[:space:]]+)[[:space:]]*(@\[[^]]*\][[:space:]]*)*((private|protected|public|noncomputable|scoped|local|partial|nonrec|meta)[[:space:]]+)*constant([[:space:]]|$)/) &&
         (mode == "stable_axiom" || trailing !~ /ALLOW_AXIOM: .*#[0-9]+/))
       printf "%s:%d:%s\n", FILENAME, FNR, line
@@ -181,6 +182,32 @@ END {
 # The code-stream token for the escaped identifier `«…»` spanning [i, j): the opaque `«x»`, except
 # that `«sorryAx»` names the axiom behind `sorry` and stays `sorryAx`, visible to the sorry rule.
 function opaqueEscape(s, i, j) { return (substr(s, i + LG, j - i - LG - LGC) == "sorryAx") ? "sorryAx" : "«x»" }
+# True if `s` (a line's code stream) holds one of `words` (an alternation of names) as a whole
+# token: neither the character before it nor the one after it continues an identifier. With
+# `dotJoins`, a `.` before it also makes it a name component: a keyword after `.` is part of a
+# longer name, whereas `_root_.sorryAx` still names the axiom.
+function hasToken(s, words, dotJoins,   pos, at) {
+  pos = 1
+  while (match(substr(s, pos), words)) {
+    at = pos + RSTART - 1
+    if (!continuesIdent(s, at - 1, 1, dotJoins) && !continuesIdent(s, at + RLENGTH, 0, 0)) return 1
+    pos = at + 1
+  }
+  return 0
+}
+# Whether the character at index i of s continues an identifier next to a token candidate (before
+# it if `before`): ASCII letters, digits, `_ ' ! ?` (`.` too if `dot`), and every non-ASCII byte
+# (Lean names take letter-like and subscript characters: `axiom₁`, `βunsafe`, `sorryAx'`), except
+# the guillemets of an escaped name (`axiom«x»`). The guards run this lexer in the C locale,
+# where a byte outside ASCII is neither printable nor a control character.
+function continuesIdent(s, i, before, dot,   c) {
+  if (i < 1 || i > length(s)) return 0
+  if (before && i >= LGC && substr(s, i - LGC + 1, LGC) == GC) return 0
+  if (!before && substr(s, i, LG) == G) return 0
+  c = substr(s, i, 1)
+  if (c ~ /[A-Za-z0-9_'!?]/ || (dot && c == ".")) return 1
+  return c !~ /[[:print:][:cntrl:]]/
+}
 function hashes(k,   s) { s = ""; while (k-- > 0) s = s "#"; return s }
 # Index just past the `»` closing the `«` at position i (end of line if unterminated).
 function skipGuillemets(s, i,   k) {
