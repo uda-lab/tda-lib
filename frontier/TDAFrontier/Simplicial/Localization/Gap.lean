@@ -37,29 +37,34 @@ private theorem withEqBound_self (s : EquationWire) : withEqBound s s.2.2.2 = s 
 /-- Replacing the threshold of a cycle wire by its own threshold returns the wire. -/
 private theorem withCycleBound_self (w : CycleWire) : withCycleBound w w.2.2 = w := rfl
 
+/-- A wire in `equationYes` is not in `equationNo a d` when `d ≤ a`: it is feasible at its own
+threshold `k`, and `a * k < d * k` is impossible. -/
+private theorem equationNo_disjoint (a d : ℕ) (ha : d ≤ a) :
+    Disjoint equationYes (equationNo a d) := by
+  refine Set.disjoint_left.mpr fun s hyes hno => ?_
+  have h := hno.2 s.2.2.2 (by rw [withEqBound_self]; exact hyes)
+  exact Nat.lt_irrefl _ (lt_of_lt_of_le h (Nat.mul_le_mul_right s.2.2.2 ha))
+
+/-- A wire in `cycleYes` is not in `cycleNo a d` when `d ≤ a`. -/
+private theorem cycleNo_disjoint (a d : ℕ) (ha : d ≤ a) :
+    Disjoint cycleYes (cycleNo a d) := by
+  refine Set.disjoint_left.mpr fun w hyes hno => ?_
+  have h := hno.2 w.2.2 (by rw [withCycleBound_self]; exact hyes)
+  exact Nat.lt_irrefl _ (lt_of_lt_of_le h (Nat.mul_le_mul_right w.2.2 ha))
+
 /-- The binary equation gap with factor `a / d`, where `0 < d ≤ a`: YES instances are
 `equationYes` and NO instances are `equationNo a d`. -/
 def equationGap (a d : ℕ) (hd : 0 < d) (ha : d ≤ a) :
-    PromiseProblem EquationWire where
-  yes := equationYes
-  no := equationNo a d
-  disjoint := by
-    have _hpositive := hd
-    refine Set.disjoint_left.mpr fun s hyes hno => ?_
-    have h := hno.2 s.2.2.2 (by rw [withEqBound_self]; exact hyes)
-    exact Nat.lt_irrefl _ (lt_of_lt_of_le h (Nat.mul_le_mul_right s.2.2.2 ha))
+    PromiseProblem EquationWire :=
+  have _hpositive := hd
+  ⟨equationYes, equationNo a d, equationNo_disjoint a d ha⟩
 
 /-- The unit-weight cycle gap with factor `a / d`, where `0 < d ≤ a`: YES instances are
 `cycleYes` and NO instances are `cycleNo a d`. -/
 def cycleGap (a d : ℕ) (hd : 0 < d) (ha : d ≤ a) :
-    PromiseProblem CycleWire where
-  yes := cycleYes
-  no := cycleNo a d
-  disjoint := by
-    have _hpositive := hd
-    refine Set.disjoint_left.mpr fun w hyes hno => ?_
-    have h := hno.2 w.2.2 (by rw [withCycleBound_self]; exact hyes)
-    exact Nat.lt_irrefl _ (lt_of_lt_of_le h (Nat.mul_le_mul_right w.2.2 ha))
+    PromiseProblem CycleWire :=
+  have _hpositive := hd
+  ⟨cycleYes, cycleNo a d, cycleNo_disjoint a d ha⟩
 
 /-- For a valid wire, membership in `equationYes` at a replacement threshold is the decoded
 residual bound at that threshold. -/
@@ -88,7 +93,7 @@ theorem emitUnit_bound_iff (s : EquationWire) (hs : equationValid s) (t : ℕ) :
     exact (withEqBound_mem_iff s hs _).mpr ⟨x, le_rfl⟩
   · rintro ⟨u, hu, hut⟩
     obtain ⟨x, hx⟩ := (withEqBound_mem_iff s hs u).mp hu
-    exact ⟨x, by omega⟩
+    exact ⟨x, le_trans (Nat.mul_le_mul_left 3 hx) hut⟩
 
 /-- `emitUnit` reduces the equation gap with factor `a / d` to the cycle gap with the same
 factor in polynomial time under `encEq` and `encCycle`. -/
