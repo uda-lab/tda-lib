@@ -387,8 +387,6 @@ example : (verifyExact ((zeroRadius, noTokens), []),
 
 /-! ## Padded certificates -/
 
-private def emptyPair : DecisionCode := (zeroRadius, noTokens)
-private def emptyGrid : DecisionCode := (zeroRadius, [], ([], []), ([], []))
 private def singletonPair : DecisionCode :=
   (zeroRadius, [(false, 0, 1)], ([[false]], []), ([[false]], []))
 private def singletonWitness : List Bool :=
@@ -399,19 +397,20 @@ private theorem verifyR_append {x : DecisionCode} {z : List Bool} (s : List Bool
   simp [verifyR, ← verifyExact_length x z h, h]
 
 /-- Without tokens the whole certificate is padding. -/
-example : (verifyR (emptyPair, []), verifyR (emptyPair, [false, false, false]),
-    verifyR (emptyPair, [true]), verifyR (emptyPair, [false, false, true])) =
+example : (verifyR (zeroWidth, []), verifyR (zeroWidth, [false, false, false]),
+    verifyR (zeroWidth, [true]), verifyR (zeroWidth, [false, false, true])) =
       (true, true, false, false) := by decide +kernel
 
 /-- A merge tree has exactly one vertex at the last height, so the merge verifier rejects diagrams
 without tokens. -/
-example (w : List Bool) : verifyM (emptyPair, w) = false := by
-  rw [verifyM, show validMerge emptyPair = false by decide +kernel, Bool.false_and]
+example (w : List Bool) : verifyM (zeroWidth, w) = false := by
+  rw [verifyM, show validMerge zeroWidth = false by decide +kernel, Bool.false_and]
 
 /-- An empty height list is rejected with every certificate. -/
-example (w : List Bool) : verifyR (emptyGrid, w) = false ∧ verifyM (emptyGrid, w) = false := by
-  have h : verifyR (emptyGrid, w) = false := by
-    rw [verifyR, verifyExact_eq, show readR emptyGrid = none by rfl, Bool.false_and]
+example (w : List Bool) :
+    verifyR (emptyHeights, w) = false ∧ verifyM (emptyHeights, w) = false := by
+  have h : verifyR (emptyHeights, w) = false := by
+    rw [verifyR, verifyExact_eq, show readR emptyHeights = none by rfl, Bool.false_and]
   exact ⟨h, by rw [verifyM, h, Bool.and_false]⟩
 
 private theorem singleton_accepted : verifyExact (singletonPair, singletonWitness) = true := by
@@ -425,12 +424,14 @@ example : payload singletonPair = 8 ∧
         (verifyR (singletonPair, w), verifyM (singletonPair, w))) =
       [(true, true), (true, true), (false, false), (false, false)] := by decide +kernel
 
-/-- Two parallel arcs pass the Reeb verifier with false padding only. They are not a merge tree,
+/-- Two parallel arcs pass the Reeb verifier, with false padding only. They are not a merge tree,
 because their lower endpoints `[0, 0]` are not the list `[0]` of all lower vertices. -/
-example : verifyR (parallel, parallelWitness ++ [false, false]) = true ∧
+example : verifyR (parallel, parallelWitness) = true ∧
+    verifyR (parallel, parallelWitness ++ [false, false]) = true ∧
     verifyR (parallel, parallelWitness ++ [false, true]) = false ∧
     ∀ w, verifyM (parallel, w) = false := by
-  refine ⟨verifyR_append _ parallel_accepted, verifyR_append _ parallel_accepted, fun w => ?_⟩
+  refine ⟨by simpa using verifyR_append [] parallel_accepted,
+    verifyR_append _ parallel_accepted, verifyR_append _ parallel_accepted, fun w => ?_⟩
   rw [verifyM, show validMerge parallel = false by decide +kernel, Bool.false_and]
 
 private theorem exact_certificate {x : DecisionCode} {z : List Bool} {l b : ℕ}
@@ -444,9 +445,9 @@ private theorem exact_certificate {x : DecisionCode} {z : List Bool} {l b : ℕ}
 
 /-- Without tokens the certificate of the exact length consists of 82012500 false bits. -/
 example : (List.replicate 82012500 false).length =
-      membershipBound.eval (encDecision emptyPair).length ∧
-    verifyR (emptyPair, List.replicate 82012500 false) = true := by
-  have h := exact_certificate (x := emptyPair) (z := []) (l := 44) (b := 82012500)
+      membershipBound.eval (encDecision zeroWidth).length ∧
+    verifyR (zeroWidth, List.replicate 82012500 false) = true := by
+  have h := exact_certificate (x := zeroWidth) (z := []) (l := 44) (b := 82012500)
     (by decide +kernel) (by norm_num) (by decide +kernel)
   rwa [List.nil_append] at h
 

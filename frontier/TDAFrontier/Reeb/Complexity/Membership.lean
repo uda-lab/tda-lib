@@ -12,7 +12,7 @@ import TDAFrontier.Reeb.Complexity.Encoding
 A certificate for a decision code `x` is a witness of `verifyExact` of length `payload x`, padded
 by false bits to the length `membershipBound.eval (encDecision x).length`. `verifyR` splits a
 certificate at `payload x` and checks both parts. `verifyM` also requires the syntax of merge
-trees, for which the strict-cut merge interleavings are the Reeb interleavings. -/
+trees, for which a strict-cut merge interleaving exists exactly when a Reeb interleaving does. -/
 
 set_option autoImplicit false
 
