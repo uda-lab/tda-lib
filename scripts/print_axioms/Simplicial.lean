@@ -1119,3 +1119,5 @@ import TDA
 #print axioms TDA.Simplicial.Localization.decodeTarget_apply
 #print axioms TDA.Simplicial.Localization.mem_equationYes_iff
 #print axioms TDA.Simplicial.Localization.emitUnit_of_not_valid
+#print axioms TDA.Simplicial.Patch.pair_of_card_two_subset_triple
+#print axioms TDA.Simplicial.Localization.strip_hyps

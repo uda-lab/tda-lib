@@ -30,6 +30,10 @@ Produces three per-module name lists, not two:
     PR found the earlier, declared-only cross-check failed on every genuinely fresh run,
     because most of this project's pins are not theorems).
 
+A hand-written theorem that neither classifier selects (`isHandWrittenUnclassifiedTheorem`, the
+rule of `scripts/check_axiom_coverage.lean`'s header) is audited here as well when unpinned,
+and enters none of the three lists.
+
 Calls `Lean.collectAxioms` directly on every selected declaration (the full gate's
 `check-axioms.sh` instead parses `#print axioms` text output; this file calls the same
 underlying Lean API directly, which is simpler to scope per module and avoids a second text
@@ -71,6 +75,19 @@ private def isPrivateScopedTheorem (env : Environment) (n : Name) (info : Consta
     if isReservedName env n then return false
     if env.isProjectionFn n then return false
     return true
+  | _ => return false
+
+/-- A hand-written theorem that neither predicate above selects, by the same rule as
+`scripts/check_axiom_coverage.lean`'s `isHandWrittenUnclassifiedTheorem` (non-strict): it has
+its own declaration range, which Lean does not record for the theorems it generates. -/
+private def isHandWrittenUnclassifiedTheorem (env : Environment) (n : Name) (info : ConstantInfo) :
+    CoreM Bool := do
+  match info with
+  | .thmInfo _ =>
+    if env.isProjectionFn n then return false
+    if (← isPublicScopedTheorem env n info) then return false
+    if (← isPrivateScopedTheorem env n info) then return false
+    return (← findDeclarationRanges? n).isSome
   | _ => return false
 
 private def allowedAxiom (n : Name) : Bool :=
@@ -142,6 +159,15 @@ private def readAllPinnedNames (dir : System.FilePath) : IO (Std.HashSet String)
         if let .thmInfo _ := info then
           let isPub ← isPublicScopedTheorem env n info
           let isPriv ← isPrivateScopedTheorem env n info
+          let isHandWritten ← isHandWrittenUnclassifiedTheorem env n info
+          if isHandWritten then
+            unless pinned.contains name do
+              auditedCount := auditedCount + 1
+              let forbidden := (← collectAxioms n).filter (!allowedAxiom ·)
+              unless forbidden.isEmpty do
+                let message := s!"{n} depends on forbidden axioms {forbidden}"
+                IO.println s!"INCREMENTAL AXIOM FAILURE: {message}"
+                failures := failures.push message
           if isPub || isPriv then
             -- A pinned theorem was already audited above (and is in `clean`); an unpinned
             -- theorem still needs its own axiom check here — soundness cannot wait for the

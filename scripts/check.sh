@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Canonical local/CI integrity gate, in this order:
 #   textual guards (sorry/admit, custom axioms, transient artefacts, merge-conflict markers,
-#   imports-only root/area aggregator, no bare `import Mathlib`) → lake build →
+#   imports-only root/area aggregator, no bare `import Mathlib`) → mathlib cache preflight →
+#   lake build →
 #   live axiom audit → axiom-coverage guard (every public theorem is pinned in
 #   scripts/print_axioms/*.lean; uncovered private theorem roots obey the same allowlist) →
 #   Comparator agreement for the frozen bounded-pilot contract
@@ -68,11 +69,7 @@ fi
 unset $(git rev-parse --local-env-vars)
 
 if [ "$frontier" = 1 ]; then
-  step "Frontier mathlib cache completeness"
-  if ! (cd "$ROOT/frontier" && "$ROOT/scripts/lean.sh" lake build --no-build +Mathlib); then
-    echo "ERROR: mathlib cache is incomplete; Frontier build requires prebuilt mathlib" >&2
-    exit 1
-  fi
+  step "Frontier mathlib cache completeness"; bash "$ROOT/scripts/check-mathlib-cache.sh" --frontier
   step "lake build (Frontier)"
   (cd "$ROOT/frontier" && "$ROOT/scripts/lean.sh" lake build)
   step "live axiom audit (Frontier)"; bash "$ROOT/scripts/check-axioms.sh" --frontier
@@ -80,6 +77,8 @@ if [ "$frontier" = 1 ]; then
   echo "CHECK OK (frontier)"
   exit 0
 fi
+
+step "mathlib cache completeness"; bash "$ROOT/scripts/check-mathlib-cache.sh"
 
 if [ "$incremental" = 1 ]; then
   # From here on, scripts/check-incremental.sh (Issue #951) is the local pre-PR gate: it

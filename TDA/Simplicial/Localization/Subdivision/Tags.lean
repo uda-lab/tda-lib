@@ -115,37 +115,6 @@ private theorem mul_add_lt {m k D i : ℕ} (hk : k < D) (hi : i < m) :
   generalize k * m = a at *
   omega
 
-end TDA.Simplicial.Localization
-
-namespace TDA.Simplicial.Patch
-
-/-- The next index in the cyclic order is the successor modulo the length. -/
-theorem cycNext_val {m : ℕ} (i : Fin m) : (cycNext i).val = (i.val + 1) % m := by
-  cases m with
-  | zero => exact i.elim0
-  | succ m =>
-    rw [cycNext, coe_finRotate]
-    split_ifs with h
-    · rw [h, Fin.val_last, Nat.mod_self]
-    · have hne : i.val ≠ m := fun h' => h (Fin.ext h')
-      rw [Nat.mod_eq_of_lt (by omega)]
-
-/-- On a cycle of length at least two, the next index differs from the index. -/
-theorem cycNext_ne {m : ℕ} (hm : 2 ≤ m) (i : Fin m) : cycNext i ≠ i := by
-  intro h
-  have hv := congrArg Fin.val h
-  rw [cycNext_val] at hv
-  have hi := i.isLt
-  by_cases hlast : i.val + 1 = m
-  · rw [hlast, Nat.mod_self] at hv
-    omega
-  · rw [Nat.mod_eq_of_lt (by omega)] at hv
-    omega
-
-end TDA.Simplicial.Patch
-
-namespace TDA.Simplicial.Localization
-
 variable {n : ℕ}
 
 section Sides

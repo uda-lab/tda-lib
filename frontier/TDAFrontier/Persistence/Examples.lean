@@ -1,11 +1,15 @@
 import TDAFrontier.Persistence.Morse.Optimal.Hardness
+import TDAFrontier.Persistence.Morse.Optimal.HardnessEncoding
+import TDAFrontier.Persistence.Morse.Optimal.HardnessReduction
 
 /-!
 # Fixtures for the vertex-cover reduction
 
 A sparse source graph with repeated declarations, a reversed duplicate edge, a repeated edge, a
 loop and an edge to an undeclared vertex normalizes to two positions and one edge. At budget `0`
-the empty source graph gives the rooted padding triangle alone.
+the empty source graph gives the rooted padding triangle alone. The raw port columns of the sparse
+graph agree with the columns of `ports singleEdge`. The certified emitter `emitVC` is evaluated on
+both graphs.
 -/
 
 set_option autoImplicit false
@@ -232,5 +236,65 @@ example (c : CertifiedMatching (input (denseGraph sparse)))
       exact (List.mem_singleton.mp he).trans (List.mem_singleton.mp hedge).symm
     subst he'
     simp
+
+end TDA.Persistence.Morse.Optimal
+
+namespace TDA.Persistence.Morse.Optimal
+
+/-! ### Raw port columns -/
+
+/-- The sparse graph's dense port columns: the vertex columns of positions `0` and `1`, then the
+column of its one edge, whose endpoint rows are `2` and `3`. -/
+example : rawPortColumns sparse.distinctVertices.length (denseEdges sparse) =
+    [[0, 2, 2], [1, 3, 3], [2, 3, 0, 0, 1, 1]] := by decide
+
+/-- The same columns, read from `ports` of the single-edge graph. -/
+example : (List.ofFn (ports singleEdge).rows).map (List.map Fin.val) =
+    [[0, 2, 2], [1, 3, 3], [2, 3, 0, 0, 1, 1]] := by decide
+
+/-- The empty source graph has no port columns. -/
+example : rawPortColumns empty.distinctVertices.length (denseEdges empty) = [] := by decide
+
+/-- A path `1 - 0 - 2`: vertex `0` is the first endpoint of both edges, so its column lists rows
+`3` and `5`, each twice, in edge order. -/
+example : rawPortColumns 3 [(0, 1), (0, 2)] =
+    [[0, 3, 3, 5, 5], [1, 4, 4], [2, 6, 6], [3, 4, 0, 0, 1, 1], [5, 6, 0, 0, 2, 2]] := by decide
+
+/-- A path `0 - 1 - 2`: vertex `1` is the second endpoint of edge `0` and the first endpoint of
+edge `1`, and its column lists the first-endpoint rows before the second-endpoint rows. -/
+example : rawPortColumns 3 [(0, 1), (1, 2)] =
+    [[0, 3, 3], [1, 5, 5, 4, 4], [2, 6, 6], [3, 4, 0, 0, 1, 1], [5, 6, 1, 1, 2, 2]] := by decide
+
+/-! ### The certified emitter -/
+
+/-- The emitter evaluated on the sparse graph: thresholds at the budgets `0` to `3`, the last one
+from the fixed branch. -/
+example : (emitVC ⟨sparse, 0⟩).2 = 253 ∧ (emitVC ⟨sparse, 1⟩).2 = 252 ∧
+    (emitVC ⟨sparse, 2⟩).2 = 251 ∧ (emitVC ⟨sparse, 3⟩).2 = 253 := by decide
+
+/-- The emitted faces of the sparse graph at budget `2`: `79` vertices, `336` edges and `175`
+triangles. -/
+example : (emitVC ⟨sparse, 2⟩).1.length = 590 ∧
+    (rawBucket (emitVC ⟨sparse, 2⟩).1 1).length = 79 ∧
+    (rawBucket (emitVC ⟨sparse, 2⟩).1 2).length = 336 ∧
+    (rawBucket (emitVC ⟨sparse, 2⟩).1 3).length = 175 := by decide +kernel
+
+/-- Beyond the budget guard the emitter returns the fixed single-edge wire, for the sparse graph at
+budget `3` and for the empty graph at budget `1`. -/
+example : emitVC ⟨sparse, 3⟩ = toWire singleEdge 0 ∧ emitVC ⟨empty, 1⟩ = toWire singleEdge 0 := by
+  rw [emitVC_eq_reduceVC, emitVC_eq_reduceVC]
+  exact ⟨reduceVC_of_lt _ (by decide), reduceVC_of_lt _ (by decide)⟩
+
+/-- The complete wire of the empty graph at budget `0`: the padding triangle on `0`, `1`, `2`, the
+root `3` with its three spokes, and threshold `4`. -/
+example : emitVC ⟨empty, 0⟩ =
+    ([[0], [1], [2], [3], [0, 1], [0, 2], [1, 2], [0, 3], [1, 3], [2, 3], [0, 1, 2]], 4) := by
+  decide
+
+/-- The emitted wires are accepted exactly on the source instances with a vertex cover, so the
+decisions above hold for the emitter. -/
+example (x : Cslib.Complexity.VertexCoverInstance) :
+    x ∈ Cslib.Complexity.VertexCover ↔ emitVC x ∈ morseYes := by
+  rw [emitVC_eq_reduceVC, reduceVC_iff]
 
 end TDA.Persistence.Morse.Optimal

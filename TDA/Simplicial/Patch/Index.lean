@@ -55,16 +55,6 @@ def edge (P : Ports r c) : Edge P → Finset (Fin (size P))
 
 /-! ## Vertex bookkeeping -/
 
-private theorem cycNext_ne_aux {n : ℕ} (g : Fin (n + 3)) : cycNext g ≠ g := by
-  intro h
-  have hv := congrArg Fin.val h
-  change (finRotate (n + 2).succ g).val = g.val at hv
-  rw [coe_finRotate] at hv
-  split_ifs at hv with hl
-  · subst hl
-    simp at hv
-  · omega
-
 private theorem cycNext_zero : cycNext (0 : Fin 3) = 1 := by decide
 
 private theorem cycNext_one : cycNext (1 : Fin 3) = 2 := by decide
@@ -74,18 +64,6 @@ private theorem cycNext_two : cycNext (2 : Fin 3) = 0 := by decide
 private theorem pair_eq_pair_iff {α : Type*} [DecidableEq α] {x y z w : α} :
     ({x, y} : Finset α) = {z, w} ↔ x = z ∧ y = w ∨ x = w ∧ y = z := by
   rw [← Finset.coe_inj, Finset.coe_pair, Finset.coe_pair, Set.pair_eq_pair_iff]
-
-private theorem pair_of_card_two_subset_triple {α : Type*} [DecidableEq α]
-    {e : Finset α} {x y z : α} (hcard : e.card = 2) (hsub : e ⊆ ({x, y, z} : Finset α)) :
-    e = {x, y} ∨ e = {x, z} ∨ e = {y, z} := by
-  obtain ⟨u, v, huv, rfl⟩ := Finset.card_eq_two.mp hcard
-  have hu : u ∈ ({x, y, z} : Finset α) := hsub (by simp)
-  have hv : v ∈ ({x, y, z} : Finset α) := hsub (by simp)
-  simp only [Finset.mem_insert, Finset.mem_singleton] at hu hv
-  rcases hu with rfl | rfl | rfl <;> rcases hv with rfl | rfl | rfl <;>
-    first
-    | exact absurd rfl huv
-    | simp [Finset.pair_comm]
 
 private theorem rimVertex_injective (P : Ports r c) (j : Fin c) :
     Function.Injective (rimVertex P j) := by
@@ -388,7 +366,7 @@ private theorem edge_card_and_sub (P : Ports r c) (e : Edge P) :
   rcases e with ⟨i, h⟩ | ⟨j, ⟨f, g⟩ | ⟨s, q, h⟩⟩ | h
   · exact ⟨rowEdge_card P i h, Or.inl ⟨i, h, rfl⟩⟩
   · fin_cases f
-    · refine ⟨Finset.card_pair ((rimVertex_injective P j).ne (cycNext_ne_aux g).symm),
+    · refine ⟨Finset.card_pair ((rimVertex_injective P j).ne (cycNext_ne_self g).symm),
         Or.inr ⟨Sum.inl ⟨j, Sum.inl g⟩, ?_⟩⟩
       simp [edge, tri]
     · refine ⟨Finset.card_pair (by simp [topPole, rimVertex]), Or.inr ?_⟩
@@ -412,7 +390,7 @@ private theorem edge_card_and_sub (P : Ports r c) (e : Edge P) :
         (rowRing P ((P.rows j).get s)) le_rfl (collarRing_injective P j s)
         (rowRing_injective P _) (collarRing_disjoint_rowRing P j s _) _).2 ⟨(x, h), rfl⟩
       exact ⟨hcard, Or.inr ⟨Sum.inl ⟨j, Sum.inr (Sum.inr (s, true, hh, t))⟩, hz⟩⟩
-  · refine ⟨Finset.card_pair ((padVertex_injective P).ne (cycNext_ne_aux (n := 0) h).symm),
+  · refine ⟨Finset.card_pair ((padVertex_injective P).ne (cycNext_ne_self (n := 0) h).symm),
       Or.inr ⟨Sum.inr (), ?_⟩⟩
     simp [edge, Finset.insert_subset_iff, padVertex_mem_tri]
 

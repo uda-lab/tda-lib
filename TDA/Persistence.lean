@@ -583,6 +583,7 @@ import TDA.Persistence.CompactSliceCandidateArrangement
 import TDA.Persistence.CompactSliceCandidateValue
 import TDA.Persistence.CompactSliceCandidateCellFormula
 import TDA.Persistence.CompactSliceCandidateSemantics
+import TDA.Persistence.PositiveSlopeBoxCandidates
 import TDA.Persistence.RationalSliceCandidateIntersection
 import TDA.Persistence.RationalSliceCandidateGeometry
 import TDA.Persistence.RationalSliceCandidateBarcode
@@ -645,6 +646,7 @@ import TDA.Persistence.RationalSlicePolynomialMemory
 import TDA.Persistence.RationalSlicePolynomialMemoryRun
 import TDA.Persistence.RationalSlicePolynomialBits
 import TDA.Persistence.RationalSlicePolynomialMatchingBits
+import TDA.Persistence.RationalSlicePolynomialWinnerPath
 import TDA.Persistence.RationalSlicePolynomialFamily
 import TDA.Persistence.SimplicialOrderFree
 import TDA.Persistence.SublevelDiagramLinearOrder
@@ -670,3 +672,5 @@ import TDA.Persistence.InterleavingComplexity.Compress
 import TDA.Persistence.InterleavingComplexity.Expand
 import TDA.Persistence.InterleavingComplexity.Gap
 import TDA.Persistence.InterleavingComplexity.Wire
+import TDA.Persistence.MatrixPresentationSliceTemplateLabels
+import TDA.Persistence.LabeledOccurrencePresentation

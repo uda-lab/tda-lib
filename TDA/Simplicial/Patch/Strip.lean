@@ -52,6 +52,42 @@ def stripAdjacent {m : ℕ} {V : Type u} [DecidableEq V] (a b : Fin m → V)
       (stripEdge a b (3, i) ⊆ stripTri a b x ∧
         stripEdge a b (3, i) ⊆ stripTri a b y)
 
+/-- The next index in the cyclic order is the successor modulo the length. -/
+theorem cycNext_val {m : ℕ} (i : Fin m) : (cycNext i).val = (i.val + 1) % m := by
+  cases m with
+  | zero => exact i.elim0
+  | succ m =>
+    rw [cycNext, coe_finRotate]
+    split_ifs with h
+    · rw [h, Fin.val_last, Nat.mod_self]
+    · have hne : i.val ≠ m := fun h' => h (Fin.ext h')
+      rw [Nat.mod_eq_of_lt (by omega)]
+
+/-- On a cycle of length at least two, the next index differs from the index. -/
+theorem cycNext_ne {m : ℕ} (hm : 2 ≤ m) (i : Fin m) : cycNext i ≠ i := by
+  intro h
+  have hv := congrArg Fin.val h
+  rw [cycNext_val] at hv
+  have hi := i.isLt
+  by_cases hlast : i.val + 1 = m
+  · rw [hlast, Nat.mod_self] at hv
+    omega
+  · rw [Nat.mod_eq_of_lt (by omega)] at hv
+    omega
+
+/-- A two-element subset of `{x, y, z}` is one of its three pairs. -/
+theorem pair_of_card_two_subset_triple {α : Type*} [DecidableEq α]
+    {e : Finset α} {x y z : α} (hcard : e.card = 2) (hsub : e ⊆ ({x, y, z} : Finset α)) :
+    e = {x, y} ∨ e = {x, z} ∨ e = {y, z} := by
+  obtain ⟨u, v, huv, rfl⟩ := Finset.card_eq_two.mp hcard
+  have hu : u ∈ ({x, y, z} : Finset α) := hsub (by simp)
+  have hv : v ∈ ({x, y, z} : Finset α) := hsub (by simp)
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hu hv
+  rcases hu with rfl | rfl | rfl <;> rcases hv with rfl | rfl | rfl <;>
+    first
+    | exact absurd rfl huv
+    | simp [Finset.pair_comm]
+
 private theorem cycNext_no_two_cycle {m : ℕ} (hm : 3 ≤ m) (i j : Fin m)
     (hij : cycNext i = j) (hji : cycNext j = i) : False := by
   have hm0 : m ≠ 0 := by omega
@@ -91,11 +127,6 @@ private theorem cycNext_no_two_cycle {m : ℕ} (hm : 3 ≤ m) (i j : Fin m)
         omega
       omega
 
-private theorem cycNext_ne_self {m : ℕ} (hm : 3 ≤ m) (i : Fin m) :
-    cycNext i ≠ i := by
-  intro h
-  exact cycNext_no_two_cycle hm i i h h
-
 private theorem a_ne_b {m : ℕ} {V : Type u} [DecidableEq V]
     (a b : Fin m → V) (hab : Disjoint (Set.range a) (Set.range b))
     (i j : Fin m) : a i ≠ b j := by
@@ -126,7 +157,7 @@ theorem cycPair_injective {m : ℕ} {V : Type u} [DecidableEq V]
   · have hij' : i = j := ha hij
     subst j
     rcases hnext with hnext | hnext
-    · exact False.elim (cycNext_ne_self hm i (ha hnext))
+    · exact False.elim (cycNext_ne (by omega) i (ha hnext))
     · rfl
   · have hij' : i = cycNext j := ha hij
     rcases hnext with hji | hji
@@ -194,7 +225,7 @@ private theorem outer_ne_inner {m : ℕ} {V : Type u} [DecidableEq V]
   simp [inner] at hi hnext
   rcases hi with hij | hbi | hbnext
   · rcases hnext with hnext | hbi | hbnext
-    · exact cycNext_ne_self hm i (ha (hnext.trans hij.symm))
+    · exact cycNext_ne (by omega) i (ha (hnext.trans hij.symm))
     · exact (a_ne_b a b hab (cycNext i) j hbi)
     · exact (a_ne_b a b hab (cycNext i) (cycNext j) hbnext)
   · exact (a_ne_b a b hab i j hbi)
@@ -209,12 +240,12 @@ theorem stripTri_card {m : ℕ} {V : Type u} [DecidableEq V]
   cases side
   · have haa : a i ≠ a (cycNext i) := by
       intro h
-      exact cycNext_ne_self hm i (ha h.symm)
+      exact cycNext_ne (by omega) i (ha h.symm)
     simp [stripTri, outer, haa, a_ne_b a b hab i (cycNext i),
       a_ne_b a b hab (cycNext i) (cycNext i)]
   · have hbb : b i ≠ b (cycNext i) := by
       intro h
-      exact cycNext_ne_self hm i (hb h.symm)
+      exact cycNext_ne (by omega) i (hb h.symm)
     simp [stripTri, inner, hbb, a_ne_b a b hab i i,
       a_ne_b a b hab i (cycNext i)]
 
@@ -270,10 +301,10 @@ private theorem aPair_index_of_subset_outer {m : ℕ} {V : Type u}
       · exact False.elim (a_ne_b a b hab (cycNext i) (cycNext j) h3)
   have hAi : a i ≠ a (cycNext i) := by
     intro h
-    exact cycNext_ne_self hm i (ha h.symm)
+    exact cycNext_ne (by omega) i (ha h.symm)
   have hAj : a j ≠ a (cycNext j) := by
     intro h
-    exact cycNext_ne_self hm j (ha h.symm)
+    exact cycNext_ne (by omega) j (ha h.symm)
   have hcardi : ({a i, a (cycNext i)} : Finset V).card = 2 :=
     Finset.card_pair hAi
   have hcardj : ({a j, a (cycNext j)} : Finset V).card = 2 :=
@@ -307,10 +338,10 @@ private theorem bPair_index_of_subset_inner {m : ℕ} {V : Type u}
       · simp [h3, hvi]
   have hBi : b i ≠ b (cycNext i) := by
     intro h
-    exact cycNext_ne_self hm i (hb h.symm)
+    exact cycNext_ne (by omega) i (hb h.symm)
   have hBj : b j ≠ b (cycNext j) := by
     intro h
-    exact cycNext_ne_self hm j (hb h.symm)
+    exact cycNext_ne (by omega) j (hb h.symm)
   have hcardi : ({b i, b (cycNext i)} : Finset V).card = 2 :=
     Finset.card_pair hBi
   have hcardj : ({b j, b (cycNext j)} : Finset V).card = 2 :=
@@ -330,7 +361,7 @@ private theorem aPair_not_subset_inner {m : ℕ} {V : Type u}
   simp [inner] at hi hnext
   rcases hi with hij | hbi | hbnext
   · rcases hnext with hnext | hbi | hbnext
-    · exact cycNext_ne_self hm i (ha (hnext.trans hij.symm))
+    · exact cycNext_ne (by omega) i (ha (hnext.trans hij.symm))
     · exact a_ne_b a b hab (cycNext i) j hbi
     · exact a_ne_b a b hab (cycNext i) (cycNext j) hbnext
   · exact a_ne_b a b hab i j hbi
@@ -350,7 +381,7 @@ private theorem bPair_not_subset_outer {m : ℕ} {V : Type u}
   · rcases hnext with hainext | hainext' | hnext
     · exact b_ne_a a b hab (cycNext i) j hainext
     · exact b_ne_a a b hab (cycNext i) (cycNext j) hainext'
-    · exact cycNext_ne_self hm i (hb (hnext.trans hbij.symm))
+    · exact cycNext_ne (by omega) i (hb (hnext.trans hbij.symm))
 
 private theorem a_mem_inner_index {m : ℕ} {V : Type u}
     [DecidableEq V] (a b : Fin m → V)
@@ -562,43 +593,19 @@ theorem stripEdge_injective {m : ℕ} {V : Type u} [DecidableEq V]
     · exact hidx.1
   · have hidx := mixedPair_indices a b ha hb hab i (cycNext i) j j
       (by simpa only [stripEdge] using h)
-    exact False.elim (cycNext_ne_self hm i (hidx.2.trans hidx.1.symm))
+    exact False.elim (cycNext_ne (by omega) i (hidx.2.trans hidx.1.symm))
   · exact False.elim <| aPair_ne_mixedPair a b hab j (cycNext j) i i
       (by simpa only [stripEdge] using h.symm)
   · exact False.elim <| bPair_ne_mixedPair a b hab j (cycNext j) i i
       (by simpa only [stripEdge] using h.symm)
   · have hidx := mixedPair_indices a b ha hb hab i i j (cycNext j)
       (by simpa only [stripEdge] using h)
-    exact False.elim (cycNext_ne_self hm j (hidx.2.symm.trans hidx.1))
+    exact False.elim (cycNext_ne (by omega) j (hidx.2.symm.trans hidx.1))
   · have hidx := mixedPair_indices a b ha hb hab i i j j
       (by simpa only [stripEdge] using h)
     apply Prod.ext
     · rfl
     · exact hidx.1
-
-private theorem pair_of_card_two_subset_triple {V : Type u} [DecidableEq V]
-    {e : Finset V} {x y z : V} (hcard : e.card = 2)
-    (hsub : e ⊆ ({x, y, z} : Finset V)) :
-    e = {x, y} ∨ e = {x, z} ∨ e = {y, z} := by
-  obtain ⟨u, v, huv, hpair⟩ := Finset.card_eq_two.mp hcard
-  have hu : u ∈ ({x, y, z} : Finset V) := by
-    apply hsub
-    rw [hpair]
-    simp
-  have hv : v ∈ ({x, y, z} : Finset V) := by
-    apply hsub
-    rw [hpair]
-    simp
-  simp only [Finset.mem_insert, Finset.mem_singleton] at hu hv
-  rcases hu with hux | huy | huz <;> rcases hv with hvx | hvy | hvz
-  all_goals
-    first
-    | (subst u; subst v; exact False.elim (huv rfl))
-    | (subst u; subst v; exact Or.inl (by simpa [Finset.pair_comm] using hpair))
-    | (subst u; subst v;
-        exact Or.inr (Or.inl (by simpa [Finset.pair_comm] using hpair)))
-    | (subst u; subst v;
-        exact Or.inr (Or.inr (by simpa [Finset.pair_comm] using hpair)))
 
 /-- Every two-vertex face of a strip triangle is one of the four labelled edge rows. -/
 theorem stripEdge_exhaustive {m : ℕ} {V : Type u} [DecidableEq V]
@@ -629,11 +636,11 @@ theorem stripEdge_exhaustive {m : ℕ} {V : Type u} [DecidableEq V]
       fin_cases r
       · have hne : a i ≠ a (cycNext i) := by
           intro h
-          exact cycNext_ne_self hm i (ha h.symm)
+          exact cycNext_ne (by omega) i (ha h.symm)
         simp [stripEdge, hne]
       · have hne : b i ≠ b (cycNext i) := by
           intro h
-          exact cycNext_ne_self hm i (hb h.symm)
+          exact cycNext_ne (by omega) i (hb h.symm)
         simp [stripEdge, hne]
       · simp [stripEdge, a_ne_b a b hab i (cycNext i)]
       · simp [stripEdge, a_ne_b a b hab i i]

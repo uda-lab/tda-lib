@@ -10172,6 +10172,7 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.Reduction.PresentationBarcode.zero_rectangular_output
 #print axioms TDA.Persistence.Reduction.PresentationBarcode.no_generator_output
 #print axioms TDA.Persistence.Reduction.PresentationBarcode.no_relation_output
+#print axioms TDA.Persistence.Reduction.PresentationBarcode.barcodeOutputListsDiagram_eq_of_eq
 
 -- Validated rational matrix presentations and permutation invariance.
 #print axioms TDA.Persistence.RationalPresentationInput.ValidationError.ofNat_ctorIdx
@@ -10806,6 +10807,7 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.InterleavingComplexity.parsePresentation_relationGrade_eq
 #print axioms TDA.Persistence.InterleavingComplexity.parsePresentation_coefficient_eq
 #print axioms TDA.Persistence.InterleavingComplexity.parse_counts
+#print axioms TDA.Persistence.InterleavingComplexity.decode_rowMajor_reads
 
 -- Pair counts of acyclic matchings on finite complexes.
 #print axioms TDA.Persistence.Morse.Optimal.pairs_eq_lowerCount
@@ -11071,6 +11073,7 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.InterleavingComplexity.wireSize_emitMask_bound
 #print axioms TDA.Persistence.InterleavingComplexity.wireSize_emit_none_le
 #print axioms TDA.Persistence.InterleavingComplexity.emit_iff
+#print axioms TDA.Persistence.InterleavingComplexity.denseFormula_index_eq_idxOf
 #print axioms TDA.Persistence.InterleavingComplexity.wireSize_emit_bound
 #print axioms TDA.Persistence.InterleavingComplexity.wireSize_emit_bound_explicit
 
@@ -11136,3 +11139,50 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.finitePart_singleton
 #print axioms TDA.Persistence.FiniteObservation.supportInterval_module_finiteDimensional
 #print axioms TDA.Persistence.supportInterval_module_isLeftBounded_of_lowerBound
+#print axioms TDA.Persistence.MatrixPresentation.SliceBarcodeTemplate.finitePart_toDiagram
+#print axioms TDA.Persistence.MatrixPresentation.SliceBarcodeTemplate.finiteTokens_eq_of_finitePart
+#print axioms TDA.Persistence.MatrixPresentation.SliceBarcodeTemplate.finiteTokenEquiv
+#print axioms TDA.Persistence.MatrixPresentation.SliceBarcodeTemplate.finiteTokenEquiv_label
+#print axioms TDA.Persistence.MatrixPresentation.Internal.filterMap_dite_some_eq_map
+#print axioms TDA.Persistence.LabeledSupportIntervalPresentation.cutPair
+#print axioms TDA.Persistence.LabeledSupportIntervalPresentation.support_eq_cutPair
+#print axioms TDA.Persistence.LabeledSupportIntervalPresentation.finitePoint
+#print axioms TDA.Persistence.LabeledSupportIntervalPresentation.essentialPoint
+#print axioms TDA.Persistence.LabeledSupportIntervalPresentation.finiteOccurrenceEquiv
+#print axioms TDA.Persistence.LabeledSupportIntervalPresentation.finiteOccurrenceEquiv_cut
+#print axioms TDA.Persistence.LabeledSupportIntervalPresentation.essentialOccurrenceEquiv
+#print axioms TDA.Persistence.LabeledSupportIntervalPresentation.essentialOccurrenceEquiv_birth
+#print axioms TDA.Persistence.LabeledSupportIntervalPresentation.multiplicity_eq_card_finite
+#print axioms TDA.Persistence.LabeledSupportIntervalPresentation.multiplicity_eq_card_essential
+#print axioms TDA.Persistence.LabeledSupportIntervalPresentation.canonicalMatching
+#print axioms TDA.Persistence.LabeledSupportIntervalPresentation.matchingCost_canonicalMatching_le
+#print axioms TDA.Persistence.LabeledSupportIntervalPresentation.realInterleaving
+#print axioms TDA.Persistence.LabeledOccurrenceInterleavingExamples.labeledSupport_ordConnected
+#print axioms TDA.Persistence.LabeledOccurrenceInterleavingExamples.leftModule_finiteDimensional
+#print axioms TDA.Persistence.LabeledOccurrenceInterleavingExamples.rightModule_finiteDimensional
+#print axioms TDA.Persistence.LabeledOccurrenceInterleavingExamples.leftModule_isLeftBounded
+#print axioms TDA.Persistence.LabeledOccurrenceInterleavingExamples.rightModule_isLeftBounded
+#print axioms TDA.Persistence.LabeledOccurrenceInterleavingExamples.leftPresentation
+#print axioms TDA.Persistence.LabeledOccurrenceInterleavingExamples.rightPresentation
+#print axioms TDA.Persistence.LabeledOccurrenceInterleavingExamples.clientMatching
+#print axioms TDA.Persistence.LabeledOccurrenceInterleavingExamples.clientMatching_cost_le
+#print axioms TDA.Persistence.LabeledOccurrenceInterleavingExamples.clientMatching_cost_lt_one
+#print axioms TDA.Persistence.LabeledOccurrenceInterleavingExamples.clientInterleaving
+#print axioms TDA.Persistence.LabeledOccurrenceInterleavingExamples.nonempty_realInterleaving_one
+#print axioms TDA.Persistence.LabeledOccurrenceInterleavingExamples.canonical_multiplicities
+#print axioms TDA.Persistence.RationalSliceMatching.polynomialRun_winner_onPath
+#print axioms TDA.Persistence.RationalSliceMatching.polynomialRationalOnPath_covers_runValue
+#print axioms TDA.Persistence.RationalSliceMatching.polynomialRun_value_num_den_log2_le
+#print axioms TDA.Persistence.InterleavingComplexity.checkAt_one
+#print axioms TDA.Persistence.InterleavingComplexity.checkAt_witness_iff
+#print axioms TDA.Persistence.InterleavingComplexity.checkAt_eq_true_iff
+#print axioms TDA.Persistence.InterleavingComplexity.checkAt_length
+#print axioms TDA.Persistence.InterleavingComplexity.checkAt_iff
+#print axioms TDA.Persistence.ofReal_positiveSlopeRealValue
+#print axioms TDA.Persistence.positiveSlopeRealValue_continuousOn
+#print axioms TDA.Persistence.switchAffineForm_eval
+#print axioms TDA.Persistence.mem_positiveSlopeForms_iff
+#print axioms TDA.Persistence.positiveSlopeForms_hasSideForms
+#print axioms TDA.Persistence.sameCell_of_positiveSlopeForms_signVector_eq
+#print axioms TDA.Persistence.positiveSlopeRealValue_hasOpenCellFormula
+#print axioms TDA.Persistence.exists_positiveSlope_candidate_dominating

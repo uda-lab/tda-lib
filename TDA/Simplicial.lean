@@ -5,6 +5,7 @@ import TDA.Simplicial.ChainComplex
 import TDA.Simplicial.FiniteComplex
 import TDA.Simplicial.FiniteCoordinates
 import TDA.Simplicial.FiniteCycles
+import TDA.Simplicial.BinaryCoordinates
 import TDA.Simplicial.FiniteHomology
 import TDA.Simplicial.FiniteDimensionalHomology
 import TDA.Simplicial.Attachment

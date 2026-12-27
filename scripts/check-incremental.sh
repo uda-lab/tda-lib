@@ -92,7 +92,7 @@ fi
 # audit/coverage/comparator scripts, this incremental gate's own scripts (so a change to the
 # mechanism itself is never trusted against records it predates), scripts/lean.sh and the
 # shared lexer.
-sensitive_regex='^(lakefile\.toml|lake-manifest\.json|lean-toolchain|scripts/check-axioms\.sh|scripts/check-axiom-coverage\.sh|scripts/check_axiom_coverage\.lean|scripts/check\.sh|scripts/check-incremental\.sh|scripts/check-comparator\.sh|scripts/lean\.sh|scripts/lean-code-scan\.awk|scripts/lib/.*)$'
+sensitive_regex='^(lakefile\.toml|lake-manifest\.json|lean-toolchain|scripts/check-axioms\.sh|scripts/check-axiom-coverage\.sh|scripts/check_axiom_coverage\.lean|scripts/check\.sh|scripts/check-mathlib-cache\.sh|scripts/check-incremental\.sh|scripts/check-comparator\.sh|scripts/lean\.sh|scripts/lean-code-scan\.awk|scripts/lib/.*)$'
 if [ -z "$fallback_reason" ] && printf '%s\n' "$changed_files" | grep -qE "$sensitive_regex"; then
   hit="$(printf '%s\n' "$changed_files" | grep -E "$sensitive_regex" | head -1)"
   fallback_reason="a build/toolchain/guard input changed: $hit"

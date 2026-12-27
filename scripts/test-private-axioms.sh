@@ -19,20 +19,20 @@ mkdir -p "$tmp/TDA" "$tmp/scripts/print_axioms"
 cp scripts/check_axiom_coverage.lean "$tmp/scripts/"
 printf '%s\n' 'import TDA.AxiomAuditFixture' > "$tmp/TDA.lean"
 
-# lake env supplies the pinned toolchain paths. Only these child Lean processes see
-# the temporary TDA overlay; the real library and its build cache are never overwritten.
+# lake env supplies the pinned toolchain's search path, read once here. The guarded entry point
+# is not nested inside `lake env`: a process Lake spawns need not inherit the outer resource
+# locks (it does not on macOS), and the nested lock check then refuses to run. Only these child
+# Lean processes see the temporary TDA overlay; the real library and its build cache are never
+# overwritten.
+base_lean_path="$("$ROOT/scripts/lean.sh" lake env printenv LEAN_PATH)"
 fixture_lean() {
-  "$ROOT/scripts/lean.sh" lake env bash -c '
-    fixture_root=$1; project_root=$2; shift 2
-    export LEAN_PATH="$fixture_root${LEAN_PATH:+:$LEAN_PATH}"
-    cd "$fixture_root" || exit 1
-    exec "$project_root/scripts/lean.sh" lean "$@"
-  ' fixture "$tmp" "$ROOT" "$@"
+  (cd "$tmp" && LEAN_PATH="$tmp${base_lean_path:+:$base_lean_path}" "$ROOT/scripts/lean.sh" lean "$@")
 }
 
 run_case() {
   local name="$1" expected="$2" pattern="$3" status=0
-  { printf '%s\n' 'import Lean' 'namespace AxiomAuditFixture'; cat; printf '%s\n' 'end AxiomAuditFixture'; } > "$tmp/TDA/AxiomAuditFixture.lean"
+  { if [ -n "${fixture_module:-}" ]; then printf '%s\n' 'module'; fi
+    printf '%s\n' 'import Lean' 'namespace AxiomAuditFixture'; cat; printf '%s\n' 'end AxiomAuditFixture'; } > "$tmp/TDA/AxiomAuditFixture.lean"
   if ! fixture_lean -o TDA/AxiomAuditFixture.olean TDA/AxiomAuditFixture.lean > "$tmp/compile.log" 2>&1 || \
      ! fixture_lean -o TDA.olean TDA.lean >> "$tmp/compile.log" 2>&1; then
     cat "$tmp/compile.log" >&2
@@ -168,10 +168,65 @@ for pattern in \
   fi
 done
 
+# Lean accepts a hand-written theorem whose name Lean reserves or treats as generated: an
+# equation lemma `f.eq_2` written before a `def f` with two equations, private or public, and a
+# public `g.proof_1`. Neither classifier selects them, so they must be audited directly; a
+# generated equation lemma of the same shape (no declaration range) stays out of the audit.
+hand_written_generated_names='theorem recursive.eq_2 : (2 : Nat) + 2 = 4 := by native_decide
+def recursive : Nat → Nat | 0 => 0 | n + 1 => recursive n
+private theorem privateRecursive.eq_2 : (2 : Nat) + 2 = 4 := by native_decide
+private def privateRecursive : Nat → Nat | 0 => 0 | n + 1 => privateRecursive n
+theorem helper.proof_1 : (2 : Nat) + 2 = 4 := by native_decide
+def generated : Nat → Nat | 0 => 0 | n + 1 => generated n
+theorem usesGenerated : generated 0 = 0 := by rw [generated.eq_1]'
+printf '%s\n' 'import TDA' '#print axioms AxiomAuditFixture.usesGenerated' > "$tmp/scripts/print_axioms/Fixture.lean"
+for fixture_module in '' module; do
+  # In a module, declarations are private unless public: keep the public ones public.
+  if [ -n "$fixture_module" ]; then
+    fixture_source="$(printf 'public section\n%s\nend\n' "$hand_written_generated_names")"
+  else
+    fixture_source="$hand_written_generated_names"
+  fi
+  run_case "hand_written_generated_names${fixture_module:+_$fixture_module}" fail \
+    'HAND-WRITTEN GENERATED-NAME AXIOM FAILURE: AxiomAuditFixture.recursive.eq_2' \
+    <<<"$fixture_source"
+  for pattern in \
+    'HAND-WRITTEN GENERATED-NAME AXIOM FAILURE: AxiomAuditFixture.privateRecursive.eq_2' \
+    'HAND-WRITTEN GENERATED-NAME AXIOM FAILURE: AxiomAuditFixture.helper.proof_1' \
+    'HAND-WRITTEN GENERATED-NAME AUDIT — 3 theorem(s)'; do
+    if ! rg -F -- "$pattern" "$tmp/check.log" >/dev/null; then
+      cat "$tmp/check.log" >&2
+      echo "FAIL [hand_written_generated_names${fixture_module:+_$fixture_module}]: missing '$pattern'" >&2
+      exit 1
+    fi
+  done
+  # The incremental gate's audit body (scripts/check-incremental.sh) applies the same rule.
+  mkdir -p "$tmp/.agents/scratch"
+  printf '%s\n' TDA.AxiomAuditFixture > "$tmp/.agents/scratch/incremental-audit-scope.txt"
+  { printf '%s\n' 'import TDA.AxiomAuditFixture'; cat scripts/lib/incremental-audit-body.lean; } \
+    > "$tmp/IncrementalAudit.lean"
+  status=0; fixture_lean IncrementalAudit.lean > "$tmp/check.log" 2>&1 || status=$?
+  for pattern in recursive.eq_2 privateRecursive.eq_2 helper.proof_1; do
+    if [ "$status" -eq 0 ] || ! grep -E "^INCREMENTAL AXIOM FAILURE: .*AxiomAuditFixture\.$pattern depends" "$tmp/check.log" >/dev/null; then
+      cat "$tmp/check.log" >&2
+      echo "FAIL [incremental_hand_written_generated_names${fixture_module:+_$fixture_module}]: $pattern not rejected (exit $status)" >&2
+      exit 1
+    fi
+  done
+  if grep -F 'generated.eq_' "$tmp/check.log" >/dev/null; then
+    cat "$tmp/check.log" >&2
+    echo 'FAIL [incremental_hand_written_generated_names]: a generated equation lemma was audited as hand-written' >&2
+    exit 1
+  fi
+  echo "PASS [incremental_hand_written_generated_names${fixture_module:+_$fixture_module}]"
+done
+fixture_module=''
+printf '%s\n' 'import TDA' > "$tmp/scripts/print_axioms/Fixture.lean"
+
 # Frontier package: the production wrappers `check-axiom-coverage.sh --frontier` and
 # `check-axioms.sh --frontier`, copied into the fixture root, run on an isolated
 # `frontier/` package compiled here. Their Lean calls go through a stub `scripts/lean.sh`
-# that runs the real guarded entry point with the fixture package on LEAN_PATH.
+# that runs the real guarded entry point with the fixture package first on LEAN_PATH.
 f="$tmp/frontier"
 mkdir -p "$f/TDAFrontier" "$f/scripts/print_axioms"
 printf 'name = "TDA"\n' > "$tmp/lakefile.toml"
@@ -180,10 +235,8 @@ cat > "$tmp/scripts/lean.sh" <<'SH'
 #!/usr/bin/env bash
 set -euo pipefail
 # Called as `scripts/lean.sh lake env lean <file>`.
-cd "$TDA_TEST_REPO_ROOT"
-exec "$TDA_TEST_REPO_ROOT/scripts/lean.sh" lake env bash -c '
-  export LEAN_PATH="$1:$LEAN_PATH"; cd "$1"; exec "$2/scripts/lean.sh" lean "$3"
-' fixture "$TDA_TEST_FIXTURE" "$TDA_TEST_REPO_ROOT" "$4"
+cd "$TDA_TEST_FIXTURE"
+LEAN_PATH="$TDA_TEST_FIXTURE:$TDA_TEST_LEAN_PATH" exec "$TDA_TEST_REPO_ROOT/scripts/lean.sh" lean "$4"
 SH
 chmod +x "$tmp/scripts/lean.sh"
 # The live audit's input sets this option, which the real TDA library provides.
@@ -192,9 +245,7 @@ printf '%s\n' 'import Lean' \
   > "$f/TDA.lean"
 printf '%s\n' 'import TDA' 'import TDAFrontier.AuditFixture' > "$f/TDAFrontier.lean"
 frontier_lean() {
-  "$ROOT/scripts/lean.sh" lake env bash -c '
-    export LEAN_PATH="$1:$LEAN_PATH"; cd "$1"; shift; exec "$0" lean "$@"
-  ' "$ROOT/scripts/lean.sh" "$f" "$@"
+  (cd "$f" && LEAN_PATH="$f${base_lean_path:+:$base_lean_path}" "$ROOT/scripts/lean.sh" lean "$@")
 }
 frontier_case() {  # frontier_case <name> <wrapper> <pin list> <expected diagnostic> <<'LEAN' module LEAN
   local name="$1" wrapper="$2" pins="$3" pattern="$4" status=0
@@ -209,7 +260,8 @@ frontier_case() {  # frontier_case <name> <wrapper> <pin list> <expected diagnos
     echo "FAIL [frontier:$name]: fixture did not compile" >&2
     exit 1
   fi
-  TDA_TEST_REPO_ROOT="$ROOT" TDA_TEST_FIXTURE="$f" bash "$tmp/scripts/$wrapper" --frontier \
+  TDA_TEST_REPO_ROOT="$ROOT" TDA_TEST_FIXTURE="$f" TDA_TEST_LEAN_PATH="$base_lean_path" \
+    bash "$tmp/scripts/$wrapper" --frontier \
     > "$tmp/check.log" 2>&1 || status=$?
   if [ "$status" -eq 0 ] || ! grep -F -- "$pattern" "$tmp/check.log" >/dev/null; then
     cat "$tmp/check.log" >&2
@@ -230,6 +282,12 @@ if ! grep -F 'MISSING: TDA.Basic.AuditFixture._underbar' "$tmp/check.log" >/dev/
   echo 'FAIL [frontier:unpinned_public]: «_underbar» not reported' >&2
   exit 1
 fi
+# Strict classification skips reserved names; a hand-written one is audited directly.
+frontier_case hand_written_reserved_name check-axiom-coverage.sh 'import TDAFrontier\n' \
+  'HAND-WRITTEN GENERATED-NAME AXIOM FAILURE: TDA.Basic.AuditFixture.recursive.eq_2' <<'LEAN'
+theorem recursive.eq_2 : (2 : Nat) + 2 = 4 := by native_decide
+def recursive : Nat → Nat | 0 => 0 | n + 1 => recursive n
+LEAN
 frontier_case missing_declaration check-axioms.sh \
   'import TDAFrontier\n#print axioms TDA.Basic.AuditFixture.missing\n' \
   'TDA.Basic.AuditFixture.missing' <<'LEAN'

@@ -649,7 +649,8 @@ For a duplicate-free column, `mat_apply_eq_ite_of_nodup` gives its membership in
 
 ### Cyclic strip triangulation
 
-`TDA.Simplicial.Patch.cycNext` is `finRotate m`. The maps `outer` and `inner` define the two
+`TDA.Simplicial.Patch.cycNext` is `finRotate m`. `cycNext_val` computes it modulo `m`, and
+`cycNext_ne` says that it fixes no index when `2 ≤ m`. The maps `outer` and `inner` define the two
 triangles at each cyclic position, and `stripTri` labels the `2m` triangles by `Bool × Fin m`.
 Under injective, disjoint ring maps and `3 ≤ m`, `stripTri_card` gives three vertices per
 triangle and `stripTri_injective` distinguishes all labels. `cycPair_injective` records the
@@ -657,7 +658,8 @@ uniqueness of each ring's cyclic boundary pair.
 
 `stripEdge` labels the outer boundary, inner boundary, diagonal and radial pairs in `Fin 4 × Fin m`.
 `stripEdge_injective` and `stripEdge_exhaustive` give the distinct labels and characterize every
-two-vertex face of a strip triangle. `outerEdge_incident_iff`, `innerEdge_incident_iff`,
+two-vertex face of a strip triangle; `pair_of_card_two_subset_triple` lists the two-element
+subsets of `{x, y, z}`. `outerEdge_incident_iff`, `innerEdge_incident_iff`,
 `diagonal_incident_iff` and `radial_incident_iff` state the incident triangle labels exactly; a
 radial edge at `i` belongs to the inner triangle at `i` and the outer triangle at
 `(finRotate m).symm i`. `stripAdjacent` uses shared diagonal or radial edges, and
@@ -1699,8 +1701,8 @@ separates the old vertices. `mem_mesh` states membership of a face through its t
 `numEquiv_symm_perimVertex`, `numEquiv_symm_ringVertex` and `numEquiv_symm_centerVertex` give the
 tag of each vertex map, and `edgeTags_segment` with `edgeTags_mem` gives the tags of a path segment
 and their membership. The remaining lemmas on the tagged vertex type `Tag L`
-(`pathTag_*`, `perimTag_*`, `ringTag_*`, `edgeTags_*`, `tagFaces_*`) serve these proofs; the
-vertex maps with their value and separation lemmas are the interface.
+(`strip_hyps`, `pathTag_*`, `perimTag_*`, `ringTag_*`, `edgeTags_*`, `tagFaces_*`) serve these
+proofs; the vertex maps with their value and separation lemmas are the interface.
 
 `card_vertexFaces`, `card_edges` and `card_triangles` count the vertices, the
 `∑ e, L.weight e + ∑ t, (3 * L.depth + 1) * perimeter L t` edges and the
@@ -1732,7 +1734,8 @@ edge of weight three.
 ### Unit-edge lift and the boundary identities for each collar
 
 `TDA.Simplicial.Localization.Lift` works over `F = ZMod 2` with the face enumeration of
-`TDA.Simplicial.Localization.Basic`. For a complex `K` on a linearly ordered vertex type `V`,
+`TDA.Simplicial.Localization.Basic`. The binary form of the boundary coordinates is in
+`TDA.Simplicial.BinaryCoordinates`. For a complex `K` on a linearly ordered vertex type `V`,
 with `[Fintype (Face K (d + 1))]`, `[DecidableEq (Face K (d + 1))]` and `[Finite (Face K d)]`,
 `TDA.Simplicial.boundaryMatrix_binary` states
 `boundaryMatrix K F d τ σ = if τ.1 ⊆ σ.1 then 1 else 0`, and
@@ -2655,6 +2658,24 @@ obtained when that factor is omitted.
 `MatrixPresentationSliceActiveCostExamples.ordinaryBarcode_transport_addRight_one` applies the
 transport theorem to translation by one.
 
+`MatrixPresentation.SliceBarcodeTemplate.finitePart_toDiagram` identifies the finite part of an
+evaluated template with the generator and relation entrance heights of its finite tokens when every
+token is strictly ordered on the line.
+`MatrixPresentation.SliceBarcodeTemplate.finiteTokens_eq_of_finitePart` recovers the finite token
+multiset from that finite part: if every template token is strictly ordered on the line, a client
+occurrence type labels strictly ordered pairs with the same multiset of entrance heights, and the
+entrance-height map is injective on strictly ordered label pairs, then the client labels list
+exactly the template's finite tokens.
+`MatrixPresentation.SliceBarcodeTemplate.finiteTokenEquiv` turns such a listing into an
+equivalence from the client type onto the template's finite occurrence type, and
+`MatrixPresentation.SliceBarcodeTemplate.finiteTokenEquiv_label` states that it preserves each
+label. When a client knows the finite part of the actual slice barcode at the sample line and
+the injectivity condition holds there, these bridges and `OccurrenceMatching.cost_relabel` reindex
+the matching returned by `MatrixPresentation.weightedSliceBottleneck_active_cost_on_cell` to the
+client's own active labels and keep its cost equal to the ordinary bottleneck throughout the cell.
+`SliceOccurrenceLabelClientExamples` does this for two one-generator, one-relation presentations
+with different relation grades, at two parameters of one joint sign cell.
+
 ### Finite parts of diagrams
 
 `TDA.Persistence.finitePart_add` states that extracting finite diagram points preserves multiset
@@ -2674,6 +2695,10 @@ casts those heights to `ℝ`. For every `MatrixPresentation k P g r` and rationa
 height assignments satisfying the coefficient-support condition,
 `barcodeOutputDiagram_eq_ordinaryBarcode` identifies that diagram with the actual
 ordinary barcode after `regradeLabels`.
+`barcodeOutputListsDiagram` constructs the corresponding real diagram from explicit finite-bar
+and essential-birth lists when every finite bar has increasing endpoints.
+`barcodeOutputListsDiagram_eq_of_eq` identifies that diagram with `barcodeOutputDiagram` when
+the supplied lists equal `barcodeOutput` for the same coefficient matrix and rational grades.
 
 ### Finite token diagrams and active bottleneck costs
 
@@ -3141,7 +3166,12 @@ cost, score and running comparison values are covered by
 `polynomialRationalOnPath_covers_candidateChart`,
 `polynomialRationalOnPath_covers_candidateCosts`,
 `polynomialRationalOnPath_covers_candidateScore`, and
-`polynomialPath_covers_runningComparisonScore`. Rational costs in best slots, update
+`polynomialPath_covers_runningComparisonScore`. For every raw input,
+`polynomialRun_winner_onPath` identifies the returned chart point as a candidate point on the
+path and the returned value as the counted candidate score there.
+`polynomialRationalOnPath_covers_runValue` places a finite returned value on the path, and
+`polynomialRun_value_num_den_log2_le` returns that value as a rational number together with
+the numerator and denominator bounds above. Rational costs in best slots, update
 and scan prefixes, and the final matching scan come from table edges. The matching
 value is zero when the final scan returns no rational cost. The essential paired suffix
 maximum is zero or a cost of two original birth occurrences. For equal essential birth
@@ -3345,6 +3375,16 @@ length of any accepted list for those validated inputs. `checkOne_iff` character
 of an accepted list by `oneYes I`, meaning successful validation and existence of a coordinate
 one-interleaving of the resulting presented modules.
 
+`checkAt δ I w` is the same check at a caller-supplied natural shift `δ`: support is tested at
+`δ` and `δ + δ`, and `checkAt_one` states `checkAt 1 I w = checkOne I w`.
+`checkAt_witness_iff` characterizes acceptance by successful validation and `ValidAt δ` of the
+decoded certificate, with `δ` read in `ℝ≥0`; `checkAt_eq_true_iff` is the same equivalence for a
+given validated pair and a list of the exact length. `checkAt_length` gives the length of any
+accepted list, and `checkAt_iff` characterizes existence of an accepted list by successful
+validation and a coordinate `δ`-interleaving of the presented modules.
+`TDA.Persistence.InterleavingCheckAtClientExamples` evaluates one certificate that is accepted
+at shift three and rejected at shift two.
+
 ### Rectangular inverse completion
 
 Import `TDA.Persistence.InterleavingComplexity.Completion`. Given
@@ -3507,6 +3547,8 @@ independent construction and makes no paper-equivalence claim.
 conditions. `parsePresentation_counts`, `parsePresentation_generatorGrade_eq`,
 `parsePresentation_relationGrade_eq`, `parsePresentation_coefficient_eq` and `parse_counts`
 state the raw list counts and the grade and coefficient access equations for successful parses.
+`TDA.Persistence.InterleavingComplexity.decode_rowMajor_reads` states the six certificate block
+read offsets used by the Frontier wire checker.
 The separate `tda-frontier` package adds
 `TDAFrontier.Persistence.InterleavingComplexity.Encoding`, which defines `encRatCode`,
 `encPointCode`, `encPresCode` and `encPair`; `wireShapeOK` reuses `parse`, while
@@ -3524,6 +3566,29 @@ special case. `ratCodeNumerator` interprets the sign and magnitude fields, and
 decoding magnitudes into loop bounds. `shiftedRatCodeLE_correct` states the rational-order
 equivalence under positive denominators; `shiftedRatCodeLE_poly` and `gradedSupportOK_poly`
 certify the exact functions under their specified encodings.
+`TDAFrontier.Persistence.InterleavingComplexity.Certificate` defines
+`TDA.Persistence.InterleavingComplexity.wireCertificateCheck` on `PairCode × List Bool`. It
+checks the parser, support and exact-length guard before running the indexed scans.
+`TDA.Persistence.InterleavingComplexity.wireCertificateCheck_iff` states that, for parsed and
+validated input with an exact `wireBits` length, acceptance is equivalent to validity of the
+decoded certificate at unit shift, including its six support masks and four matrix equations.
+`TDA.Persistence.InterleavingComplexity.wireCertificateCheck_poly` certifies that exact checker
+under `encProd encPair encBits` to `encBool`.
+`TDAFrontier.Persistence.InterleavingComplexity.Membership` adds the total `verify` wrapper,
+which checks the exact certificate prefix and requires a false suffix. `verify_iff` states its
+parser, prefix and checker semantics; `verify_exactLength_iff` gives the exact witness length
+`2 * (n + 1)^2` for encoded input length `n`; `verify_poly` certifies the full wrapper and
+`one_mem_NP` proves membership of the validated rational input problem in NP. The proof-level
+fixtures check the empty, one-generator, repeated-generator, boundary-short-prefix, ragged-row,
+zero-denominator and unsupported-coefficient cases. Their accepted input/witness lengths are
+7/128, 349/245000 and 691/957728, with prefix lengths 0, 2 and 8.
+
+`TDAFrontier.Persistence.InterleavingComplexity.Hardness` defines the injective `encMask`
+encoding for dimension-tagged inverse masks and the exact carrier encodings for producer stages.
+`TDA.Persistence.InterleavingComplexity.denseFormula_index_eq_idxOf` gives the source-index
+equation. `denseNames_eq_distinctVars` and `denseFormula_matches_denseRelabel` establish
+agreement between I11's first-occurrence variable numbering and Frontier's dense relabeling, while
+`emit_eq_emitMask_of_syntax` identifies the valid-CNF wire with the concrete mask emitter.
 
 ### Finite presentations of categorical colimits
 
@@ -5623,6 +5688,54 @@ closed forms on `encRawPatch`, that is `encProd encUnary (encList (encList encUn
 certificates compose prefix sums, zips, indexed flat maps and stable filters; `rawCols` and
 `graphCols` are the specification maps used by the correspondence theorems.
 
+`TDAFrontier.Persistence.Morse.Optimal.HardnessEncoding`, in the same namespace, fixes the wire
+encoding and certifies the first machine stages of the reduction. `encLengthFramedList E` encodes
+`xs` as `encProd encNat (encList E) (xs.length, xs)` (`encLengthFramedList_apply`), through the
+embedding `listLengthPair`. `encFace` frames a list of unary vertex IDs, `encFaces` frames a
+list of faces, and `encMorse` is `encProd encFaces encNat`, so the threshold is binary.
+`lengthFramed_id_poly` certifies `id` from `encList E` to `encLengthFramedList E`, and
+`lengthFramed_poly` applies it to a computed list; `faces_id_poly` and `morse_id_poly` convert plain
+nested unary lists to `encFaces` and, with a binary threshold, to `encMorse`. `denseEdges_poly`
+certifies `denseEdges` from `Cslib.Complexity.encGraph` to a list of unary pairs, and
+`denseEdgesVC_poly` from `Cslib.Complexity.encVertexCoverInstance`. `rawPortColumns n es` lists the
+port columns of the graph with `n` vertices and edge list `es` as natural row lists: first the
+column of each vertex `v` (its row `v`, then both copies of row `n + 2 * e` for each edge position
+`e` whose first endpoint is `v`, then both copies of row `n + 2 * e + 1` for each edge position `e`
+whose second endpoint is `v`), then the column of each edge (its rows `n + 2 * e` and
+`n + 2 * e + 1`, then two copies of each endpoint's vertex row). `rawPortColumns_eq` identifies these
+lists with `(List.ofFn (ports H).rows).map (List.map Fin.val)` for every local graph `H`, and
+`rawPortColumns_denseGraph` specializes it to `denseGraph G`. `rawPortColumns_poly` certifies the
+columns from the unary vertex count and the edge list with unary endpoints, and
+`portColumnsVC_poly` from the encoded instance. `TDAFrontier.Persistence.Examples` checks the
+columns of the sparse source graph against `ports singleEdge`, the empty column list of the empty
+source graph, a path with a shared first endpoint, and a path whose middle vertex lists its
+first-endpoint rows before its second-endpoint rows.
+
+`TDAFrontier.Persistence.Morse.Optimal.HardnessReduction`, in the same namespace, composes these
+stages into the hardness theorem. `emitWire n es k` is the wire with faces
+`rawRootedFaces (n + 2 * es.length) (rawPortColumns n es)` and threshold
+`31 * n + 187 * es.length + 4 - k`; `emitWire_eq_toWire` identifies it with `toWire G k` on the
+vertex count and edges of a local graph `G`. `emitVC` applies it to the dense graph of a
+vertex-cover instance, with the fixed single-edge wire when the budget exceeds the number of
+distinct declared vertices, and `emitVC_eq_reduceVC` proves that it is `reduceVC`, including the
+face order. `emitWire_poly` and `emitVC_poly` are the machine certificates; the budget stays
+binary, and vertex positions, rows and face IDs are unary. `denseEdges_length_le` bounds the dense
+edge count by `n * (n - 1) / 2`, and `budget_le_capacity` shows that the threshold subtraction does
+not truncate within the budget guard. `reduceVC_poly` transfers the certificate to `reduceVC`,
+`reduceVC_length_le` bounds the encoded output by a polynomial in the encoded source length,
+`reduceVC_reducible` is the polynomial-time reduction from `Cslib.Complexity.VertexCover`, and
+`morse_hard : Cslib.Complexity.NPHard encMorse morseYes` states that deciding whether the decoded input of a wire has a certified matching with at least
+the threshold number of pairs is NP-hard. Together with `reduceVC_decodes` and
+`reduceVC_optimal_threshold`, a maximum certified matching, or only its pair count, on the emitted
+connected inputs of dimension two decides vertex cover. Membership in NP and the difficulty of
+checking a supplied matching are not addressed.
+`TDAFrontier.Persistence.HardnessClientExamples` starts from a path on four vertices with source
+labels `10, 20, 30, 40`: it identifies `reduceVC` with `toWire` at each budget up to `4`, decides the
+budgets `2` and `1` through `toWire_iff`, and restates the time and output-length bounds and the
+transfer of hardness along a further reduction. `TDAFrontier.Persistence.Examples` evaluates
+`emitVC` on the sparse source graph (thresholds at the budgets `0` to `3`, and `590` faces at
+budget `2`) and lists the complete wire of the empty source graph at budget `0`.
+
 ## Unit cancellation of filtered based complexes
 
 `TDA.Persistence.Morse.UnitCancellation` (imported by `TDA.Persistence`, namespace
@@ -6415,6 +6528,31 @@ that the algebraic family of `SupportInterval.module`s over a field whose suppor
 `LocallyFiniteDecoratedDiagram.matchingCost_le_of_pointwise_bounds`
 combines upper bounds on every source, target and essential term of one occurrence matching into
 an upper bound on that matching's cost.
+
+Clients whose matching is indexed by their own occurrence labels use
+`LabeledSupportIntervalPresentation M F E` (module `TDA.Persistence.LabeledOccurrencePresentation`).
+It presents `M` as an algebraic family of `SupportInterval.module`s indexed by `F ⊕ E`, with
+supports `Cut.support (finiteCut i).1 (finiteCut i).2` for finite labels `i : F`, where
+`(finiteCut i).2 ≠ infinityCut`, and `Cut.support (essentialBirth b) infinityCut` for essential
+labels `b : E`; every summand contains two strictly ordered points. `cutPair` gives the
+decorated pair of either kind of label and `support_eq_cutPair` its support. For left-bounded pointwise
+finite-dimensional `M`, `finiteOccurrenceEquiv` and `essentialOccurrenceEquiv` identify the
+finite and essential tokens of `canonicalLeftBoundedPfdDiagram M` with `F` and `E`, and
+`finiteOccurrenceEquiv_cut` and `essentialOccurrenceEquiv_birth` keep the exact decorated cut
+pair or birth cut of each token; among labels with the same decorated data, the token-to-label
+assignment is a chosen bijection. `multiplicity_eq_card_finite` and
+`multiplicity_eq_card_essential` count canonical multiplicity by the labels with that decorated
+pair or birth, so repeated summands give repeated tokens. For a second presentation of `N` and
+`A : OccurrenceMatching F G E E'` on finite label types, `canonicalMatching` relabels `A` to the
+canonical tokens and `matchingCost_canonicalMatching_le` bounds its `matchingCost` by the finite
+`A.cost` on the label endpoints `finitePoint` and `essentialPoint`. `realInterleaving` turns a
+labeled cost strictly below `(ε : ℝ≥0∞)` into `RealInterleaving ε M N` through
+`realInterleaving_of_occurrenceMatching`. `LabeledOccurrenceInterleavingExamples` presents
+`[2,7)`, `[20,20.5)` and `[12,∞)` against `(2,7]` and `[12,∞)` (`leftPresentation`,
+`rightPresentation`), checks their canonical multiplicities (`canonical_multiplicities`), bounds
+the cost of `clientMatching`, which leaves `[20,20.5)` unmatched, by `1/4`
+(`clientMatching_cost_le`), and builds `clientInterleaving : RealInterleaving 1 leftModule
+rightModule`.
 
 The checked examples in `LeftBoundedPfdInterleavingAcceptanceExamples`,
 `LeftBoundedPfdInterleavingInfiniteExamples`,
@@ -7851,6 +7989,30 @@ singleton terminal level and ascending left indices in every gap. `validMerge_po
 existing `validMerge` validator, alongside `validPair_poly` and `validReeb_poly`: the pair scan
 uses `encIso`, and the Reeb and merge certificates use `encDecision`. Reeb syntax preserves
 parallel arc occurrences; merge syntax rejects repeated left indices.
+
+#### Tagged cells and ordered grid expansion
+
+Import `TDAFrontier.Reeb.Complexity.Encoding` for `CellCode := Option (ℕ × ℕ)` and
+`encCellCode`, whose explicit tag encodes bottom as `[false]` and an endpoint pair as `true`
+followed by its framed pair encoding. `cellCode_none_poly`, `cellCode_some_poly` and
+`cellCodeElim_poly` certify construction and elimination under that encoding.
+
+`cellCodes` returns bottom followed by every increasing endpoint pair in lexicographic order on
+a valid grid, and returns `[]` on empty or invalid input. `cellCodes_poly` certifies the exact
+function. `cellCodes_gridRead` identifies its output position-for-position with `cells`, through
+`cellToCode`; `cellCodes_length_le` gives the stated quadratic bound. The TDA bridge
+`TDA.Reeb.Complexity.cells_map_code` gives the same correspondence for core cells.
+
+`aroundCode` accepts a valid strictly increasing grid and nonnegative radius, shifts every height
+by the radius in both directions, sorts by `fractionLE`, and removes equal rational values with
+`fractionEq`. It returns `[]` on malformed inputs. `aroundCode_poly` certifies this raw-code
+function, while `aroundCode_gridRead` proves ordered agreement with the core `around` grid.
+`shiftFraction_encFraction_length_le` bounds one shifted fraction's encoded length linearly in
+the two input encodings. Each output of one expansion is an input height or one shift; for two
+nested expansions, each output denominator contains the original height denominator and at most
+two radius-denominator factors. The module fixtures state the ordered values
+`[-3/2, -1/2, 1/2, 3/2, 5/2]` and
+`[-5/2, -3/2, -1/2, 1/2, 3/2, 5/2, 7/2]`, with cell counts 7, 22 and 37.
 
 ### Geometric smoothing and distance formulas
 
@@ -12375,6 +12537,17 @@ For paths with dimensions at most two, `ranks_of_restrictions` certifies a table
 minima when every matrix agrees with `standard` and `checks` verifies the table.
 Here the maps between dimensions one and two are the diagonal and first projection.
 
+Import `TDA.Sheaf.RationalPLRestrictionBarcode` for the route from restriction data to bars on
+any rational PL input. `restrictions_stars` reads the restriction data of `stars X v d` from
+`nerves X v` as `nerveRestrictions`, and `nerveRows_eq` spells its matrix rows through the
+computed homology maps. `barsOfRanks p d ts` lists the degree-`d` bars of a rank table over the
+stars of the cut list `p`. `bars_eq_barsOfRanks` assembles `bars X v` from the rank tables of
+the star paths in every degree below the facet count, without a condition on dimensions or
+arrows. `bars_eq_of_restrictions` replaces those tables by checked tables of span minima, under
+the hypothesis that the restriction data in each such degree is that of a `standard` path.
+`TDA.Sheaf.RationalPLRestrictionBarcodeClientExamples` applies it to a filled triangle and an
+edge and compares the two graded barcode families at scale two.
+
 The two clouds `A` and `B` use opposite diagonals of the unit square. Theorems
 `bars_Ax`, `bars_Ay`, `bars_Bx`, `bars_By`, `bars_Ag` and `bars_Bg` give the bar lists for
 the two axes and the diagonal `g = (1, 1)`. The squared maximum goes from zero in
@@ -14014,6 +14187,22 @@ The helper theorems include `AffineForm.eval_interpolate`,
 `TDA.Persistence.AffineRatioArrangementExamples` applies these results to a side-only
 corner maximum, a diagonal with different formulas on its two sides, concurrent and
 degenerate cuts, and a maximum attained on a box side.
+
+Import `TDA.Persistence.PositiveSlopeBoxCandidates` to apply these results to slice costs on a
+closed slope/intercept box `B` with `0 < B.pLo`. `positiveSlopeRealValue X Y (m, b)` is the real
+value of the weighted slice bottleneck on the line of slope `m > 0` and intercept `b`, and zero at
+nonpositive slopes. With equal essential counts the bottleneck is finite
+(`ofReal_positiveSlopeRealValue`) and `positiveSlopeRealValue_continuousOn` gives continuity at
+positive slopes. `positiveSlopeForms X Y B` consists of the affine-switch cuts of the two grade
+sets, which include the cut at slope one, and the four box sides
+(`mem_positiveSlopeForms_iff`, `positiveSlopeForms_hasSideForms`); points with equal sign vectors
+lie in one `AffineSwitch.SameCell` (`sameCell_of_positiveSlopeForms_signVector_eq`).
+`positiveSlopeRealValue_hasOpenCellFormula` turns
+`MatrixPresentation.weightedSliceBottleneck_active_cost_on_cell` into the formula required on
+every open sign class: the value zero, or an absolute affine numerator over `δ` at slopes at most
+one and over `δ` times the slope at larger slopes. `exists_positiveSlope_candidate_dominating`
+is the resulting bound of every value on `B` by the value at a candidate point.
+`TDA.Persistence.PositiveSlopeBoxClientExamples` uses these premises on `[1, 2] × [-1, 1]`.
 
 ## Finite affine endpoint-cost arrangement
 

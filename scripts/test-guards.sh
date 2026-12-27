@@ -176,6 +176,49 @@ def «say "hi"» : Nat := 0
 axiom «c--» : False
 EOF
 
+# #1882: a direct use of `sorryAx`, the axiom behind `sorry`, plain or escaped, also inside an
+# interpolation hole or through `_root_`; other names containing it are not uses.
+case_ direct_sorryAx 11 0 <<'EOF'
+def hidden1 : True := sorryAx True false
+def hidden2 : True := «sorryAx» True false
+def hidden3 : String := s!"{(«sorryAx» Nat false : Nat)}"
+def hidden4 : True := _root_.sorryAx True false
+def hidden5 : True ∧ True := ⟨sorryAx True false, trivial⟩
+def hidden6 : False → False := fun _ ↦sorryAx False false
+def hidden7 : True := «sorryAx»True false
+def hidden8 : True := (h ▸sorryAx True false)
+def hidden9 : Bool := !sorryAx Bool false
+def hidden10 : String := s!"{!sorryAx Bool false}"
+def hidden11 : Nat := 0sorryAx Nat false
+def other : Nat := «sorryAx'» + mySorryAx + Foo.sorryAxiom + «x sorryAx» + sorryAx' + sorryAx₁ + foo!sorryAx + x₁sorryAx + sorryAxé + αsorryAx
+EOF
+# #1882: an axiom, opaque or unsafe keyword after a command prefix or behind any modifier,
+# including `public`; `constant` (no Lean 4 command) only at the start of a line.
+case_ prefixed_axiom 0 6 <<'EOF'
+set_option linter.all false in axiom bad : False
+open Nat in opaque hidden : Nat
+public axiom pbad : False
+@[simp] public noncomputable opaque o : Nat
+private constant c : Nat
+def iterate (constant : List Nat) : IO Unit := for x in constant do IO.println x
+def u : Nat := unsafe (0 : Nat)
+def ok : Nat := Lean.Parser.Command.axiom + 0
+def useConstant (constant : Nat) : Nat := constant
+theorem axioms_ok : True := trivial
+#print axioms axioms_ok
+EOF
+
+# A keyword inside a longer name (letter-like or subscript characters included) is no keyword;
+# one directly before an escaped name is.
+case_ keyword_inside_unicode_name 0 4 <<'EOF'
+def f (axiom₁ opaqueα : Nat) : Nat := axiom₁ + opaqueα + βunsafe + ℝopaque + opaqueₐ + axiomé + unsafeⱼ + éunsafe + h'axiom
+def b : Bool := !unsafe (pure true : IO Bool) |>.isEmpty
+def unsafe₁ : Nat := 0
+axiom«hidden» : False
+def p : Nat × Nat := ⟨unsafe (0 : Nat), 1⟩
+def q : Unit := ⟨⟩axiom bad : False
+EOF
+
 # Stable releases reject Issue-authorized holes too; comments remain harmless.
 for fixture in marked_sorry plain_sorry; do
   hits="$(LC_ALL=C awk -v mode=stable -f scripts/lean-code-scan.awk "$tmp/$fixture.lean" | wc -l)"
@@ -604,6 +647,43 @@ if [[ "$out" != *'doc.md:2:'* ]]; then echo "FAIL [marker:report]: missing path:
 cn=$((cn + 1)); fenv bash scripts/check-conflict-markers.sh >/dev/null || { echo 'FAIL [marker:self]: repository index rejected'; cfail=1; }
 if [ "$cfail" -eq 0 ]; then echo "merge-conflict marker guard self-test OK ($cn fixtures)"; else exit 1; fi
 
+# --- tracked symlinks (scripts/check-transient-artifacts.sh) -------------------------------
+# #1882: a tracked symlink may exist only under a top-level dot-directory other than .github/,
+# or as a top-level Markdown file, and never with a .lean name. Each case commits one symlink in
+# a fixture repository and runs the real guard on the index and on HEAD.
+lfail=0; lnk=0
+link_case() {  # link_case <name> <want: 0 pass | 1 fail> <link path> <target>
+  local name="$1" want="$2" link="$3" target="$4" d="$tmp/link-$1" got mode
+  lnk=$((lnk + 1)); mkdir -p "$d/scripts" "$(dirname "$d/$link")"
+  cp scripts/check-transient-artifacts.sh "$d/scripts/"
+  fgit -C "$d" init -q && fgit -C "$d" config user.email t@example.invalid && fgit -C "$d" config user.name t
+  printf 'theorem t : True := sorry\naxiom bad : False\n' > "$d/hidden.txt"
+  ln -s "$target" "$d/$link"
+  fgit -C "$d" add -A && fgit -C "$d" commit -q -m fixture
+  for mode in index HEAD; do
+    got=0
+    if [ "$mode" = index ]; then
+      fenv bash "$d/scripts/check-transient-artifacts.sh" >/dev/null 2>&1 || got=$?
+    else
+      fenv bash "$d/scripts/check-transient-artifacts.sh" HEAD >/dev/null 2>&1 || got=$?
+    fi
+    if [ "$got" -ne "$want" ]; then echo "FAIL [symlink:$name $mode]: want exit $want got $got"; lfail=1; fi
+  done
+}
+link_case lean_source 1 TDA/Link.lean ../hidden.txt                            # unscanned source
+link_case pin_file 1 scripts/print_axioms/Extra.lean ../../hidden.txt          # unaudited pins
+link_case frontier_source 1 frontier/TDAFrontier/X.lean ../sources/X.src       # unseen target
+link_case source_directory 1 frontier/TDAFrontier/Data ../sources               # `..` through it
+link_case area_directory 1 TDA/Area ../elsewhere                               # unchecked aggregator
+link_case frontier_area_directory 1 frontier/TDAFrontier/Persistence ../elsewhere
+link_case lean_name_in_dot_directory 1 .claude/Hidden.lean ../hidden.txt
+link_case top_level_lean 1 Hidden.lean hidden.txt
+link_case github_directory 1 .github/workflows/ci.yml ../../hidden.txt
+link_case nested_markdown 1 docs/guide.md ../hidden.txt
+link_case skill_compatibility 0 .claude/skills/x ../../.agents/skills/x
+link_case agents_markdown 0 CLAUDE.md AGENTS.md
+if [ "$lfail" -eq 0 ]; then echo "tracked-symlink rule self-test OK ($lnk fixtures)"; else exit 1; fi
+
 # --- exposition note check (scripts/check-note.sh) ----------------------------------------
 # Fixture repositories with a fake latexmk (deterministic) and, when TeX is installed, one real
 # build. Asserts the four outcomes stay distinct: NOT CONFIGURED / NOT RUN / FAILED / PASSED.
@@ -941,6 +1021,69 @@ sstatus=0; sout="$(TDA_SIG_CHANGELOG="$sg/empty-changelog.md" bash scripts/check
   || { echo "FAIL [sig:empty-changelog]: an empty Unreleased section shifted the inputs: $sout"; sfail=1; }
 if [ "$sfail" -eq 0 ]; then echo "released-signature advisory OK ($sn cases)"; else exit 1; fi
 
+# #1791: the pin type comparison. No Lean runs here: scripts/test-pin-types.sh holds the seeded
+# elaborations. Fixture repositories decide when the comparison is strict.
+tn=0; tfail=0
+types_case() {  # types_case <name> <want exit> <want text> <mode> <base.tsv> <head.tsv>
+  local name="$1" want="$2" text="$3" got=0 out
+  shift 3; tn=$((tn + 1))
+  out="$(bash scripts/check-pin-types.sh --compare "$@" 2>&1)" || got=$?
+  if [ "$got" -ne "$want" ] || ! grep -Fq "$text" <<<"$out"; then
+    echo "FAIL [types:$name]: want exit $want and '$text', got $got: $out"; tfail=1
+  fi
+}
+ty="$tmp/types"; mkdir -p "$ty"
+printf 'A.kept\t1\tNat\nA.inst\t2\tEq Rat Rat.instDivisionRing\nA.gone\t3\tNat\n' > "$ty/base.tsv"
+printf 'A.kept\t1\tNat\nA.inst\t2\tEq Rat Rat.instDivisionRing\nA.gone\t3\tNat\nA.new\t9\tNat\n' > "$ty/added.tsv"
+printf 'A.kept\t1\tNat\nA.inst\t7\tEq Field.toDivisionRing Rat\nA.gone\t3\tNat\n' > "$ty/instance.tsv"
+printf 'A.kept\t1\tNat\nA.inst\t2\tEq Rat Rat.instDivisionRing\n' > "$ty/removed.tsv"
+: > "$ty/empty.tsv"
+types_case same 0 '0 of 3 base declaration(s) differ' strict "$ty/base.tsv" "$ty/base.tsv"
+types_case added 0 '0 of 3 base declaration(s) differ' strict "$ty/base.tsv" "$ty/added.tsv"
+types_case instance_strict 1 'PIN TYPE ERROR: A.inst: type changed' strict "$ty/base.tsv" "$ty/instance.tsv"
+types_case instance_named 1 'only in the new type: Field.toDivisionRing' strict "$ty/base.tsv" "$ty/instance.tsv"
+types_case instance_advisory 0 'PIN TYPE CHANGE: A.inst: type changed' advisory "$ty/base.tsv" "$ty/instance.tsv"
+types_case removed_strict 1 'PIN TYPE ERROR: A.gone: missing' strict "$ty/base.tsv" "$ty/removed.tsv"
+# The type changes that removing two repair imports of #1789 made with mathlib v4.35.0, cut to the
+# constants that differ. With v4.37.0 these removals change no type, so scripts/test-pin-types.sh
+# cannot seed them.
+printf 'C.empty_coincide\t2866519840\tChainCompletePartialOrder.instOfCompleteLattice ChainCompletePartialOrder.toPartialOrder Disjoint\n' > "$ty/cech-base.tsv"
+printf 'C.empty_coincide\t1907154922\tCompleteLattice.toConditionallyCompleteLattice ConditionallyCompletePartialOrderSup.toPartialOrder Disjoint\n' > "$ty/cech-head.tsv"
+printf 'R.nonSplitPresentation_gradedBarcode\t946669546\tField.toDivisionRing Rat.instDivisionRing Rat.instField\n' > "$ty/real-base.tsv"
+printf 'R.nonSplitPresentation_gradedBarcode\t3568370074\tField.toDivisionRing Rat.instDivisionRing Rat.instField\n' > "$ty/real-head.tsv"
+types_case cech_import 1 'only in the base type: ChainCompletePartialOrder.instOfCompleteLattice' strict "$ty/cech-base.tsv" "$ty/cech-head.tsv"
+types_case real_import 1 'same constants, combined differently' strict "$ty/real-base.tsv" "$ty/real-head.tsv"
+types_case empty_head 2 'empty signature dump' strict "$ty/base.tsv" "$ty/empty.tsv"
+types_case empty_base 2 'empty signature dump' advisory "$ty/empty.tsv" "$ty/base.tsv"
+
+mr="$ty/repo"; mkdir -p "$mr/scripts/lib" "$mr/TDA"
+cp scripts/check-pin-types.sh scripts/lean-code-scan.awk "$mr/scripts/"; cp scripts/lib/pin-signatures.sh "$mr/scripts/lib/"
+printf 'import TDA.A\n' > "$mr/TDA.lean"; printf 'v4\n' > "$mr/lean-toolchain"
+printf 'import Mathlib.Order.Basic\n-- first note\nimport Mathlib.Data.Set.Basic\n\n/-- Doc. -/\ntheorem a : "-- x" = "-- x" := by -- why\n  rfl\n' > "$mr/TDA/A.lean"
+cp "$mr/TDA/A.lean" "$ty/A.lean"
+fgit -C "$mr" init -q && fgit -C "$mr" config user.email t@example.invalid && fgit -C "$mr" config user.name t
+fgit -C "$mr" add -A && fgit -C "$mr" commit -q -m fixture
+mode_case() {  # mode_case <name> <want mode>: classify the edited fixture, then restore it
+  local got; tn=$((tn + 1))
+  got="$(fenv bash "$mr/scripts/check-pin-types.sh" --mode HEAD 2>&1)" || got="$got (failed)"
+  [ "$got" = "$2" ] || { echo "FAIL [types:mode:$1]: want $2 got $got"; tfail=1; }
+  rm -f "$mr/TDA/B.lean"; cp "$ty/A.lean" "$mr/TDA/A.lean"
+  printf 'v4\n' > "$mr/lean-toolchain"; printf 'import TDA.A\n' > "$mr/TDA.lean"
+}
+edit_a() { sed "$1" "$ty/A.lean" > "$mr/TDA/A.lean"; }
+mode_case untouched unchanged
+edit_a '/Data.Set.Basic/d';                          mode_case import_removed strict
+edit_a 's/^import Mathlib.Order.Basic$/public import Mathlib.Order.Lattice/'; mode_case import_changed strict
+edit_a 's/first note/another note/; s/Doc\./Other doc./; s/ -- why//'; mode_case comments strict
+edit_a 's/ := by/ \/- inline -\/ := by/';            mode_case inline_comment strict
+edit_a 's/  rfl/  exact rfl/';                       mode_case proof advisory
+edit_a 's/"-- x"/"-- y"/g';                          mode_case string_that_looks_like_a_comment advisory
+printf 'theorem b : True := trivial\n' > "$mr/TDA/B.lean"; mode_case new_file advisory
+rm "$mr/TDA/A.lean";                                 mode_case deleted_file advisory
+printf 'import TDA.A\nimport TDA.C\n' > "$mr/TDA.lean"; mode_case root_import strict
+edit_a '/Data.Set.Basic/d'; printf 'v5\n' > "$mr/lean-toolchain"; mode_case import_and_toolchain advisory
+if [ "$tfail" -eq 0 ]; then echo "pin type comparison OK ($tn cases)"; else exit 1; fi
+
 # #1207: the public-theorem inventory is an advisory audit aid. No Lean runs here; this only
 # keeps it out of the gate and its documented column list equal to the header it prints.
 inv=scripts/public_theorem_inventory.lean
@@ -956,6 +1099,7 @@ echo "public-theorem inventory columns OK"
 # Resource locking is tested in isolated fake workspaces, without the host's active locks.
 fenv bash scripts/agent/test-build-resources.sh
 fenv bash scripts/agent/test-build-docs-lock.sh
+fenv bash scripts/agent/test-mathlib-cache.sh
 fenv python3 scripts/agent/test-tda-cache.py
 fenv python3 scripts/agent/test-develop-push-reuse.py
 fenv python3 scripts/agent/test-docs-cache.py

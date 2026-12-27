@@ -136,6 +136,27 @@ gate. `scripts/check-released-signatures.sh [<tag>]` (manual, before a release, 
 any gate; it builds the tag in a temporary worktree from the shared Lake cache) lists pinned
 declarations whose elaborated type changed since the last tag, or that disappeared, and says
 whether the changelog "Unreleased" section names them. It always exits 0 after a comparison.
+
+`scripts/check-pin-types.sh [<base-ref>]` (on request, not part of any gate) compares elaborated
+types with the merge base (default: with `origin/develop`). An edit to `import` lines can change
+which instance a statement elaborates to while its source and printed form stay the same. The
+check compares, by name, the structural hash of the type of every pinned declaration and of every
+declaration written in a `TDA` source file, private ones included.
+
+- Strict: only `import` lines and comments of existing files under `TDA/` or of `TDA.lean`
+  differ. A changed type or a missing declaration fails the check, and the message lists the
+  constants that differ.
+- Advisory: anything else under `TDA/` differs, or `lakefile.toml`, `lake-manifest.json` or
+  `lean-toolchain` does. Differences are listed and the exit status is 0.
+
+Run it before opening a PR that changes only imports, and record the result there. It builds both
+trees; the base is built in a temporary worktree that links to this checkout's packages when both
+pin the same dependencies. With both builds in the shared Lake cache it takes about one minute;
+modules missing from the cache are compiled first. It stays outside the gates because most PRs
+change `TDA/` code and would get only an advisory. After a change to the check or to the mathlib
+pin, run `scripts/test-pin-types.sh`: it removes, in scratch copies, two imports whose removal
+changes a type, and requires the strict comparison to fail.
+
 `scripts/lean.sh lake env lean scripts/public_theorem_inventory.lean` (manual, outside every
 gate) prints a TSV of all public declarations with theorem, pinned, `*Examples`, alias,
 first-pass family and reference-count columns for the downstream-use audit.
@@ -208,7 +229,12 @@ with separate mutable dependencies do not share a host-wide build lock. The Lake
 accepts this checkout and the TOML projects `docbuild/` and `frontier/`.
 Resource discovery covers their build, configuration and dependency directories during root
 operations too.
-Project and configuration redirection outside that set is rejected. Manifest `lakeDir`
+A symlink to this checkout or to one of these projects, including a nested project directory
+that is itself a symlink, names the same workspace: the wrapper compares resolved directories
+and locks the resolved targets.
+Project and configuration redirection outside that set is rejected. Lake package overrides
+(`--packages` and a workspace's `.lake/package-overrides.json`) are rejected too, because their
+entries can point at dependency directories that no lock covers. Manifest `lakeDir`
 and `packagesDir` select the discovered paths. Explicit Lean outputs (`-o`, `-i`, `-c`, `-b`
 and snapshot output options) must stay within these protected resources; temporary fixture
 outputs belong under the checkout's ignored scratch directory. Output-shaped arguments
@@ -235,6 +261,8 @@ Cross-account jobs need external coordination; these locks are account-scoped.
 `LEAN_GUARD_MIN_AVAIL_MIB` defaults to 1536 and remains configurable. Unavailable
 platform metrics are reported as unknown, never as measured spare capacity.
 `scripts/bootstrap.sh`, `scripts/check.sh` and axiom audits use the same guarded wrappers.
+Every mode of `scripts/check.sh` first runs `scripts/check-mathlib-cache.sh`, which fails before
+Lean compiles anything when a prebuilt mathlib artifact is missing or stale.
 The stop file (`/tmp/codex-stop`, or the path in `CODEX_STOP_FILE`) blocks guarded Lean work
 and new delegated job launches; remove it only when the stopping condition has been resolved. It does not terminate existing jobs automatically.
 
