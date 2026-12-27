@@ -1,11 +1,13 @@
 import TDAFrontier.Persistence.Morse.Optimal.Hardness
+import TDAFrontier.Persistence.Morse.Optimal.HardnessEncoding
 
 /-!
 # Fixtures for the vertex-cover reduction
 
 A sparse source graph with repeated declarations, a reversed duplicate edge, a repeated edge, a
 loop and an edge to an undeclared vertex normalizes to two positions and one edge. The empty
-source graph gives the rooted padding triangle alone.
+source graph gives the rooted padding triangle alone. The raw port columns of the sparse graph
+agree with the columns of `ports singleEdge`.
 -/
 
 set_option autoImplicit false
@@ -128,5 +130,28 @@ example : reduceVC ⟨empty, 1⟩ = toWire singleEdge 0 ∧ (reduceVC ⟨empty, 
   rw [← reduceVC_iff, mem_VertexCover_iff_exists_card_le]
   rintro ⟨h, -⟩
   exact absurd h (by decide)
+
+end TDA.Persistence.Morse.Optimal
+
+/-! ### Raw port columns -/
+
+namespace TDA.Persistence.Morse.Optimal
+
+/-- The sparse graph's dense port columns: the vertex columns of positions `0` and `1`, then the
+column of its one edge, whose endpoint rows are `2` and `3`. -/
+example : rawPortColumns sparse.distinctVertices.length (denseEdges sparse) =
+    [[0, 2, 2], [1, 3, 3], [2, 3, 0, 0, 1, 1]] := by decide
+
+/-- The same columns, read from `ports` of the single-edge graph. -/
+example : (List.ofFn (ports singleEdge).rows).map (List.map Fin.val) =
+    [[0, 2, 2], [1, 3, 3], [2, 3, 0, 0, 1, 1]] := by decide
+
+/-- The empty source graph has no port columns. -/
+example : rawPortColumns empty.distinctVertices.length (denseEdges empty) = [] := by decide
+
+/-- A path `1 - 0 - 2`: vertex `0` is the first endpoint of both edges, so its column lists rows
+`3` and `5`, each twice, in edge order. -/
+example : rawPortColumns 3 [(0, 1), (0, 2)] =
+    [[0, 3, 3, 5, 5], [1, 4, 4], [2, 6, 6], [3, 4, 0, 0, 1, 1], [5, 6, 0, 0, 2, 2]] := by decide
 
 end TDA.Persistence.Morse.Optimal

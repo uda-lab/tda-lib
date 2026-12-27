@@ -5569,6 +5569,28 @@ the fixed branch), and the empty source graph: at budget `0` it gives the eleven
 rooted padding triangle, threshold `4` and maximum pair count `4`; at budget `1` it gives the
 fixed branch.
 
+`TDAFrontier.Persistence.Morse.Optimal.HardnessEncoding`, in the same namespace, fixes the wire
+encoding and certifies the first machine stages of the reduction. `encLengthFramedList E` encodes
+`xs` as `encProd encNat (encList E) (xs.length, xs)` (`encLengthFramedList_apply`), through the
+embedding `lengthPair`. `encFace` frames a list of unary vertex IDs, `encFaces` frames a list of
+faces, and `encMorse` is `encProd encFaces encNat`, so the threshold is binary.
+`lengthFramed_id_poly` certifies `id` from `encList E` to `encLengthFramedList E`, and
+`lengthFramed_poly` applies it to a computed list; `faces_id_poly` and `morse_id_poly` convert plain
+nested unary lists to `encFaces` and, with a binary threshold, to `encMorse`. `denseEdges_poly`
+certifies `denseEdges` from `Cslib.Complexity.encGraph` to a list of unary pairs, and
+`denseEdgesVC_poly` from `Cslib.Complexity.encVertexCoverInstance`. `rawPortColumns n es` lists the
+port columns of the graph with `n` vertices and edge list `es` as natural row lists: first the
+column of each vertex `v` (its row `v`, then both copies of row `n + 2 * e` for each edge position
+`e` whose first endpoint is `v`, then both copies of row `n + 2 * e + 1` for each edge position `e`
+whose second endpoint is `v`), then the column of each edge (its rows `n + 2 * e` and
+`n + 2 * e + 1`, then two copies of each endpoint's vertex row). `rawPortColumns_eq` identifies these
+lists with `(List.ofFn (ports H).rows).map (List.map Fin.val)` for every local graph `H`, and
+`rawPortColumns_denseGraph` specializes it to `denseGraph G`. `rawPortColumns_poly` certifies the
+columns from the unary vertex count and the edge list with unary endpoints, and
+`portColumnsVC_poly` from the encoded instance. `TDAFrontier.Persistence.Examples` checks the
+columns of the sparse source graph against `ports singleEdge`, the empty columns of the empty
+source graph and the columns of a path with a shared first endpoint.
+
 ## Unit cancellation of filtered based complexes
 
 `TDA.Persistence.Morse.UnitCancellation` (imported by `TDA.Persistence`, namespace
