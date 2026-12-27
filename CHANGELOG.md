@@ -8,10 +8,15 @@ cross-version compatibility promise.
 
 ## Unreleased
 
-- `TDAFrontier.Reeb.Complexity.GraphReductions` reduces graph isomorphism to height-preserving
-  Reeb isomorphism in polynomial time (`gi_to_reeb`). `emitFlags` writes the two-level flag
-  diagram of a raw graph and `ofGI` pairs two of them over the heights `0/1` and `1/1`, with
-  `emitFlags_eq_write`, `emitIso_eq_writePair`, `ofGI_mem_iff`, `emitFlags_poly` and `ofGI_poly`.
+- `TDAFrontier.Reeb.Complexity.GraphReductions` reduces graph isomorphism and height-preserving
+  Reeb isomorphism to each other in polynomial time (`gi_to_reeb`, `reeb_to_gi`). `emitFlags`
+  writes the two-level flag diagram of a raw graph and `ofGI` pairs two of them over the heights
+  `0/1` and `1/1`, with `emitFlags_eq_write`, `emitIso_eq_writePair`, `ofGI_mem_iff`,
+  `emitFlags_poly` and `ofGI_poly`. `toGI` maps an encoded pair to its two occurrence graphs, with
+  `toGI_mem_iff` and `toGI_poly`. `TDAFrontier.Reeb.Complexity.OccurrenceGraph` provides their
+  emitter `emitGraph` with `emitNodes`, `nodeAdj`, `emitGraph_adjIndex_eq_plain` and the machine
+  certificates. In TDA, `WireDiagram.write_of_read` and `readPair_layer_reads` recover the raw
+  diagrams of a decoded pair.
 - `TDA.Persistence.RationalSlicePolynomialWinnerPath` places the winning score of the polynomial
   slice evaluator on its rational path for every raw input. `polynomialRun_winner_onPath`
   identifies the returned value with the counted candidate score at the returned chart point,

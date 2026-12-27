@@ -1,12 +1,15 @@
 import TDA.Reeb.Complexity.Flags
-import TDAFrontier.Reeb.Complexity.Encoding
+import TDAFrontier.Reeb.Complexity.OccurrenceGraph
 import CslibFrontier.Computability.Complexity.Problems.GraphIsomorphism
 
-/-! # Graph isomorphism as height-preserving Reeb isomorphism
+/-! # Graph isomorphism and height-preserving Reeb isomorphism
 
 `ofGI` sends a pair of graphs to the pair of their two-level flag diagrams on the grid `0 < 1`.
 The low vertices are the distinct declared vertices in first-occurrence order, the high vertices
-are the edges in lexicographic order of positions, and each edge gives one arc to each endpoint. -/
+are the edges in lexicographic order of positions, and each edge gives one arc to each endpoint.
+
+`toGI` sends an encoded pair of diagrams to the pair of their occurrence graphs, and an invalid
+code to a fixed pair of non-isomorphic graphs. -/
 
 set_option autoImplicit false
 
@@ -53,7 +56,7 @@ private theorem flag_arcs_eq {n : ℕ} (A : Adj n) :
       (((flags A).left 0 a).val, ((flags A).right 0 a).val)) =
       ((edgePairs A).map fun e => (e.1.val, e.2.val)).zipIdx.flatMap
         fun p => [(p.1.1, p.2), (p.1.2, p.2)] := by
-  have harc (k : Fin (edgePairs A).length) (s : Fin 2) 
+  have harc (k : Fin (edgePairs A).length) (s : Fin 2)
       (h : 2 * k.val + s.val < 2 * (edgePairs A).length) :
       (((flags A).left 0 ⟨2 * k.val + s.val, h⟩).val,
         ((flags A).right 0 ⟨2 * k.val + s.val, h⟩).val) =
@@ -168,5 +171,61 @@ theorem ofGI_poly : ComputableInPolyTime ofGI encGraphIsomorphism encIso :=
 theorem gi_to_reeb :
     PolyTimeReducible encGraphIsomorphism encIso GraphIsomorphism isoProblem :=
   ⟨ofGI, ofGI_poly, ofGI_mem_iff⟩
+
+/-- The occurrence graphs of both diagrams of a valid pair. An invalid code gives the empty graph
+and a graph with one vertex, which are not isomorphic. -/
+def toGI (x : IsoCode) : GraphIsomorphismInstance :=
+  if validPair x then ⟨emitGraph (x, false), emitGraph (x, true)⟩ else ⟨⟨[], []⟩, ⟨[0], []⟩⟩
+
+/-- A code is a valid pair of isomorphic diagrams exactly when its occurrence graphs are
+isomorphic. -/
+theorem toGI_mem_iff (x : IsoCode) : x ∈ isoProblem ↔ toGI x ∈ GraphIsomorphism := by
+  rw [mem_isoProblem_iff]
+  cases h : readPair x with
+  | none =>
+    have hv : validPair x = false := by simp [validPair_eq_readPair_isSome, h]
+    simp only [toGI, hv, false_iff]
+    intro hmem
+    exact absurd (length_distinctVertices_eq_of_mem_GraphIsomorphism hmem) (by decide)
+  | some data =>
+    obtain ⟨n, g, L, N⟩ := data
+    have hv : validPair x = true := by simp [validPair_eq_readPair_isSome, h]
+    have hL : (emitGraph (x, false)).distinctVertices.length = (nodes L).length := by
+      rw [emitGraph_distinctVertices, emitNodes_length h]
+      rfl
+    have hN : (emitGraph (x, true)).distinctVertices.length = (nodes N).length := by
+      rw [emitGraph_distinctVertices, emitNodes_length h]
+      rfl
+    let a := (finCongr hL).trans (nodeEquiv L)
+    let b := (finCongr hN).trans (nodeEquiv N)
+    have ha (i j) : (emitGraph (x, false)).adjIndex i.val j.val = plain L (a i) (a j) :=
+      emitGraph_adjIndex_eq_plain x n g L N h false (i.cast hL) (j.cast hL)
+    have hb (i j) : (emitGraph (x, true)).adjIndex i.val j.val = plain N (b i) (b j) :=
+      emitGraph_adjIndex_eq_plain x n g L N h true (i.cast hN) (j.cast hN)
+    simp only [toGI, hv, ite_true]
+    rw [← plain_iff, mem_GraphIsomorphism_iff]
+    constructor
+    · rintro ⟨p, hp⟩
+      refine ⟨a.trans (p.trans b.symm), fun i j => ?_⟩
+      rw [hb, ha]
+      simpa using hp (a i) (a j)
+    · rintro ⟨σ, hσ⟩
+      refine ⟨a.symm.trans (σ.trans b), fun u v => ?_⟩
+      have h := hσ (a.symm u) (a.symm v)
+      rw [hb, ha] at h
+      simpa using h
+
+/-- The map from common-grid Reeb pairs to graph pairs is polynomial-time. -/
+theorem toGI_poly : ComputableInPolyTime toGI encIso encGraphIsomorphism := by
+  have hside (side : Bool) :
+      ComputableInPolyTime (fun x : IsoCode => emitGraph (x, side)) encIso encGraph :=
+    emitGraph_poly.comp (ComputableInPolyTime.id'.prod (ComputableInPolyTime.const side))
+  exact ComputableInPolyTime.ite validPair_poly
+    (encGraphIsomorphism_mk_polyTime (hside false) (hside true)) (ComputableInPolyTime.const _)
+
+/-- Height-preserving Reeb isomorphism reduces in polynomial time to graph isomorphism. -/
+theorem reeb_to_gi :
+    PolyTimeReducible encIso encGraphIsomorphism isoProblem GraphIsomorphism :=
+  ⟨toGI, toGI_poly, toGI_mem_iff⟩
 
 end TDA.Reeb.Complexity
