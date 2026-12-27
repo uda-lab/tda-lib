@@ -816,6 +816,9 @@ complex identified by B7.
 preorder over a ring, including the empty support. A structure map with an
 endpoint outside the support is zero over any ring; the converse requires a
 nontrivial ring. The comparison and morphism lemmas remain over fields.
+`FiniteObservation.supportInterval_module_finiteDimensional` gives pointwise finite-dimensionality
+for a support module over a field, and `supportInterval_module_isLeftBounded_of_lowerBound` shows
+that a support lower bound makes its module left bounded.
 `IntervalMatching.MatchingDatum` describes a partial bijection between arbitrary
 families of order-connected real supports. Its `forward`, `backward` and `matches_iff`
 fields give the partial bijection; `close_of_forward`, `thin_of_forward_none` and

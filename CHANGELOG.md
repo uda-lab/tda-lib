@@ -26,7 +26,10 @@ cross-version compatibility promise.
   identifies an interior candidate's actual slice.
 - Downstream interleaving and partner clients in
   `TDA.Persistence.InterleavingsClientExamples` use fresh modules and diagrams through public
-  imports. `TDA.Persistence.finitePart_add` and `TDA.Persistence.finitePart_singleton` expose
+  imports. `FiniteObservation.supportInterval_module_finiteDimensional` gives pointwise
+  finite-dimensionality of a support module, and
+  `supportInterval_module_isLeftBounded_of_lowerBound` gives left boundedness from a support lower
+  bound. `TDA.Persistence.finitePart_add` and `TDA.Persistence.finitePart_singleton` expose
   finite-part multiset laws used to enumerate a two-point diagram and verify its unique partner.
 - Supplied constructible-height presentations now expose their graph comparison through
   `RGraph.HeightPresentation.reebGraphOfHeightIso`, identifying that presentation graph with

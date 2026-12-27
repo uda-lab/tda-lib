@@ -29,44 +29,22 @@ noncomputable def clientRightModule : PModule ℚ ℝ :=
   SupportInterval.module (k := ℚ) clientRightSupport Set.ordConnected_Ioc
 
 instance clientLeft_finiteDimensional (t : ℝ) :
-    FiniteDimensional ℚ (clientLeftModule.obj t) := by
-  change FiniteDimensional ℚ (SupportInterval.fiber (k := ℚ) clientLeftSupport t)
-  infer_instance
+    FiniteDimensional ℚ (clientLeftModule.obj t) :=
+  FiniteObservation.supportInterval_module_finiteDimensional
+    clientLeftSupport Set.ordConnected_Ico t
 
 instance clientRight_finiteDimensional (t : ℝ) :
-    FiniteDimensional ℚ (clientRightModule.obj t) := by
-  change FiniteDimensional ℚ (SupportInterval.fiber (k := ℚ) clientRightSupport t)
-  infer_instance
+    FiniteDimensional ℚ (clientRightModule.obj t) :=
+  FiniteObservation.supportInterval_module_finiteDimensional
+    clientRightSupport Set.ordConnected_Ioc t
 
-theorem clientLeft_isLeftBounded : clientLeftModule.IsLeftBounded := by
-  change (SupportInterval.module (k := ℚ) clientLeftSupport Set.ordConnected_Ico).IsLeftBounded
-  refine ⟨0, fun t ht => ?_⟩
-  have hnot : t ∉ clientLeftSupport := by
-    intro hmem
-    have hlow : (2 : ℝ) ≤ t := (Set.mem_Ico.mp hmem).1
-    linarith
-  refine ModuleCat.isZero_iff_subsingleton.mpr ?_
-  change Subsingleton (SupportInterval.fiber (k := ℚ) clientLeftSupport t)
-  refine ⟨fun x y => ?_⟩
-  apply Subtype.ext
-  calc
-    (x : ℚ) = 0 := SupportInterval.val_eq_zero clientLeftSupport hnot x
-    _ = (y : ℚ) := (SupportInterval.val_eq_zero clientLeftSupport hnot y).symm
+theorem clientLeft_isLeftBounded : clientLeftModule.IsLeftBounded :=
+  supportInterval_module_isLeftBounded_of_lowerBound clientLeftSupport
+    Set.ordConnected_Ico 2 (by intro t ht; exact (Set.mem_Ico.mp ht).1)
 
-theorem clientRight_isLeftBounded : clientRightModule.IsLeftBounded := by
-  change (SupportInterval.module (k := ℚ) clientRightSupport Set.ordConnected_Ioc).IsLeftBounded
-  refine ⟨0, fun t ht => ?_⟩
-  have hnot : t ∉ clientRightSupport := by
-    intro hmem
-    have hlow : (3 : ℝ) < t := (Set.mem_Ioc.mp hmem).1
-    linarith
-  refine ModuleCat.isZero_iff_subsingleton.mpr ?_
-  change Subsingleton (SupportInterval.fiber (k := ℚ) clientRightSupport t)
-  refine ⟨fun x y => ?_⟩
-  apply Subtype.ext
-  calc
-    (x : ℚ) = 0 := SupportInterval.val_eq_zero clientRightSupport hnot x
-    _ = (y : ℚ) := (SupportInterval.val_eq_zero clientRightSupport hnot y).symm
+theorem clientRight_isLeftBounded : clientRightModule.IsLeftBounded :=
+  supportInterval_module_isLeftBounded_of_lowerBound clientRightSupport
+    Set.ordConnected_Ioc 3 (by intro t ht; exact le_of_lt (Set.mem_Ioc.mp ht).1)
 
 theorem clientLeftQTame : clientLeftModule.QTame :=
   PModule.qTame_of_finiteDimensional clientLeftModule (fun _ => inferInstance)

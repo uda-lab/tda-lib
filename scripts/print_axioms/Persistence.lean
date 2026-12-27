@@ -11123,3 +11123,5 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.InterleavingsClientExamples.smoothing_and_distance_bound
 #print axioms TDA.Persistence.finitePart_add
 #print axioms TDA.Persistence.finitePart_singleton
+#print axioms TDA.Persistence.FiniteObservation.supportInterval_module_finiteDimensional
+#print axioms TDA.Persistence.supportInterval_module_isLeftBounded_of_lowerBound
