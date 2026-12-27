@@ -49,12 +49,13 @@ theorem zero_denominator_membership_fixture :
   · norm_num [wireBits, zeroDenominatorMembershipCode, emptyPresentationCode]
   · decide +kernel
 
-/-- A nonzero coefficient whose generator is born after its relation fails support validation. -/
+/-- An unsupported nonzero coefficient fails support validation for either one-bit witness. -/
 theorem unsupported_membership_fixture :
     wireBits unsupportedMembershipCode = 1 ∧
-      verify (unsupportedMembershipCode, [false]) = false := by
+      verify (unsupportedMembershipCode, [false]) = false ∧
+      verify (unsupportedMembershipCode, [true]) = false := by
   constructor
   · norm_num [wireBits, unsupportedMembershipCode, emptyPresentationCode]
-  · decide +kernel
+  constructor <;> decide +kernel
 
 end TDA.Persistence.InterleavingComplexity

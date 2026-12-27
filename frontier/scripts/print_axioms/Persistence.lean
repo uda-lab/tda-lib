@@ -57,6 +57,7 @@ import TDAFrontier.Persistence
 #print axioms TDA.Persistence.InterleavingComplexity.boundary_against_empty_membership_fixture._proof_1_5
 #print axioms TDA.Persistence.InterleavingComplexity.ragged_membership_fixture._proof_1_3
 #print axioms TDA.Persistence.InterleavingComplexity.unsupported_membership_fixture._proof_1_3
+#print axioms TDA.Persistence.InterleavingComplexity.unsupported_membership_fixture._proof_1_4
 #print axioms TDA.Persistence.InterleavingComplexity.zero_denominator_membership_fixture._proof_1_3
 #print axioms TDA.Persistence.Morse.Optimal.mem_denseEdges
 #print axioms TDA.Persistence.Morse.Optimal.denseEdges_nodup

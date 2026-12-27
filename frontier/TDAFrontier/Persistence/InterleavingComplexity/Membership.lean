@@ -1,5 +1,7 @@
 import TDAFrontier.Persistence.InterleavingComplexity.Certificate
 import TDA.Persistence.InterleavingComplexity.Wire.Emitter
+import TDA.Persistence.InterleavingComplexity.Check
+import TDA.Persistence.InterleavingComplexity.CheckEncoding
 import CslibFrontier.Computability.Complexity.Classes.NP
 
 set_option autoImplicit false
