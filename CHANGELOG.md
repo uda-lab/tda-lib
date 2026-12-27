@@ -8,6 +8,13 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `TDA.Persistence.RationalSlicePolynomialWinnerPath` places the winning score of the polynomial
+  slice evaluator on its rational path for every raw input. `polynomialRun_winner_onPath`
+  identifies the returned value with the counted candidate score at the returned chart point,
+  `polynomialRationalOnPath_covers_runValue` gives path membership of a finite value, and
+  `polynomialRun_value_num_den_log2_le` gives its numerator and denominator bounds.
+  `TDA.Persistence.CountedPathScoreClientExamples` applies them to a fresh input with one
+  generator and one relation on each side.
 - `TDA.Persistence.PositiveSlopeBoxCandidates` connects the active slice costs to the affine-ratio
   candidate theorem on a closed slope/intercept box with positive slopes. For presentations with
   equal essential counts, `positiveSlopeRealValue_continuousOn`,
@@ -537,6 +544,12 @@ cross-version compatibility promise.
   with the six support and four matrix conditions of `ValidAt 1` on the decoded matrices, and
   `wireCertificateCheck_poly` certifies this exact checker under `encProd encPair encBits` to
   `encBool`.
+
+- Part 3 of Issue #1694 defines the total `verify` wrapper, proves its parser/checker/padding
+  characterization and exact quadratic witness-length characterization, and establishes
+  `problem ∈ NP encPair`. Proof-level fixtures cover empty, one-generator, repeated-generator,
+  short-prefix, malformed-row, zero-denominator and unsupported-coefficient cases, including the
+  corrected exact input/witness lengths 7/128, 349/245000 and 691/957728.
 
 - Unit-edge subdivision with independent collars: `TDA.Simplicial.Localization.mesh` subdivides a
   `Plan` (a complex of dimension at most two with positive edge weights and a positive collar

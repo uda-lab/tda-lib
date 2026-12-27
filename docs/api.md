@@ -3156,7 +3156,12 @@ cost, score and running comparison values are covered by
 `polynomialRationalOnPath_covers_candidateChart`,
 `polynomialRationalOnPath_covers_candidateCosts`,
 `polynomialRationalOnPath_covers_candidateScore`, and
-`polynomialPath_covers_runningComparisonScore`. Rational costs in best slots, update
+`polynomialPath_covers_runningComparisonScore`. For every raw input,
+`polynomialRun_winner_onPath` identifies the returned chart point as a candidate point on the
+path and the returned value as the counted candidate score there.
+`polynomialRationalOnPath_covers_runValue` places a finite returned value on the path, and
+`polynomialRun_value_num_den_log2_le` returns that value as a rational number together with
+the numerator and denominator bounds above. Rational costs in best slots, update
 and scan prefixes, and the final matching scan come from table edges. The matching
 value is zero when the final scan returns no rational cost. The essential paired suffix
 maximum is zero or a cost of two original birth occurrences. For equal essential birth
@@ -3549,6 +3554,14 @@ validated input with an exact `wireBits` length, acceptance is equivalent to val
 decoded certificate at unit shift, including its six support masks and four matrix equations.
 `TDA.Persistence.InterleavingComplexity.wireCertificateCheck_poly` certifies that exact checker
 under `encProd encPair encBits` to `encBool`.
+`TDAFrontier.Persistence.InterleavingComplexity.Membership` adds the total `verify` wrapper,
+which checks the exact certificate prefix and requires a false suffix. `verify_iff` states its
+parser, prefix and checker semantics; `verify_exactLength_iff` gives the exact witness length
+`2 * (n + 1)^2` for encoded input length `n`; `verify_poly` certifies the full wrapper and
+`one_mem_NP` proves membership of the validated rational input problem in NP. The proof-level
+fixtures check the empty, one-generator, repeated-generator, boundary-short-prefix, ragged-row,
+zero-denominator and unsupported-coefficient cases. Their accepted input/witness lengths are
+7/128, 349/245000 and 691/957728, with prefix lengths 0, 2 and 8.
 
 ### Finite presentations of categorical colimits
 

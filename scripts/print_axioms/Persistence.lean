@@ -11169,6 +11169,9 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.LabeledOccurrenceInterleavingExamples.clientInterleaving
 #print axioms TDA.Persistence.LabeledOccurrenceInterleavingExamples.nonempty_realInterleaving_one
 #print axioms TDA.Persistence.LabeledOccurrenceInterleavingExamples.canonical_multiplicities
+#print axioms TDA.Persistence.RationalSliceMatching.polynomialRun_winner_onPath
+#print axioms TDA.Persistence.RationalSliceMatching.polynomialRationalOnPath_covers_runValue
+#print axioms TDA.Persistence.RationalSliceMatching.polynomialRun_value_num_den_log2_le
 #print axioms TDA.Persistence.ofReal_positiveSlopeRealValue
 #print axioms TDA.Persistence.positiveSlopeRealValue_continuousOn
 #print axioms TDA.Persistence.switchAffineForm_eval
