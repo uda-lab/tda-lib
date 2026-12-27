@@ -907,17 +907,19 @@ private def secondGridCode (x : DecisionCode) : List FractionCode := aroundCode 
 
 private def doubleCode (rc : FractionCode) : FractionCode := (rc.1, rc.2.1 + rc.2.1, rc.2.2)
 
+/-- The targets of the source position `i` on the cell `c` of the second grid. -/
+private def firstRow (v : DirCode) (c : CellCode) (i : ℕ) : List ℕ :=
+  rowCode v (roundCellCode (gridCode v.1.1) (secondGridCode v.1.1) zeroCode c) i
+
 /-- Follow the source position `i` through both blocks on the cell `c` of the second grid and
 compare the result with `i` at twice the radius. -/
 private def returnOn (v : DirCode) (c : CellCode) (i : ℕ) : Bool :=
   if activeAt v false (roundCellCode v.1.1.2.1 (secondGridCode v.1.1) zeroCode c) i then
-    decide (0 < (rowCode v
-        (roundCellCode (gridCode v.1.1) (secondGridCode v.1.1) zeroCode c) i).length) &&
+    decide (0 < (firstRow v c i).length) &&
       selectedAt v false
         (roundCellCode v.1.1.2.1 (secondGridCode v.1.1) (doubleCode v.1.1.1) c)
         (rowCode (v.1, !v.2) (roundCellCode (gridCode v.1.1) (secondGridCode v.1.1) v.1.1.1 c)
-          ((rowCode v
-            (roundCellCode (gridCode v.1.1) (secondGridCode v.1.1) zeroCode c) i).getD 0 0)) [i]
+          ((firstRow v c i).getD 0 0)) [i]
   else true
 
 private def returnsAt (v : DirCode) : Bool :=
@@ -968,7 +970,7 @@ private theorem returnsAt_eq (h : DirRead v g A B r) :
   refine congrArg (List.all _) (funext fun c => ?_)
   rw [all_positions]
   refine congrArg (List.all _) (funext fun t => ?_)
-  rw [returnOn, roundCellCode_gridRead c h.heights h.secondGrid zeroCode_read,
+  rw [returnOn, firstRow, roundCellCode_gridRead c h.heights h.secondGrid zeroCode_read,
     roundCellCode_gridRead c h.grid h.secondGrid zeroCode_read,
     roundCellCode_gridRead c h.grid h.secondGrid h.radius,
     roundCellCode_gridRead c h.heights h.secondGrid (doubleCode_read h.radius),
@@ -1062,8 +1064,9 @@ private theorem returnOn_poly (hv : ComputableInPolyTime v enc encDir)
   have hflip : ComputableInPolyTime (fun x => ((v x).1, !(v x).2)) enc encDir :=
     ((ComputableInPolyTime.fst _ _).comp hv).prod
       (ComputableInPolyTime.bool_not.comp ((ComputableInPolyTime.snd _ _).comp hv))
-  have hrow := rowCode_poly hv
-    (roundCellCode_poly.comp (hfirst.prod (hsecond.prod (hzero.prod hc)))) hi
+  have hrow : ComputableInPolyTime (fun x => firstRow (v x) (c x) (i x)) enc (encList encUnary) :=
+    rowCode_poly hv
+      (roundCellCode_poly.comp (hfirst.prod (hsecond.prod (hzero.prod hc)))) hi
   exact ComputableInPolyTime.ite
     (activeAt_poly false hv
       (roundCellCode_poly.comp (hheights.prod (hsecond.prod (hzero.prod hc)))) hi)

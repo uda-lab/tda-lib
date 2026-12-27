@@ -341,8 +341,8 @@ example : (tokenCodes twoArcs).map (incidentCode (true, 0, 0, 0, 0)) =
 private def bitsAt (length : ℕ) (positions : List ℕ) : List Bool :=
   (List.range length).map fun i => decide (i ∈ positions)
 
-/-- In the grid `[-1/2, 3/2]` at radius 1, exactly these cells round to a window of the lower
-vertex, in both blocks. -/
+/-- The true positions of the identity witness. In each block of 22 cells of the expanded grid,
+these are the cells that contain the lower vertex. -/
 private def shiftedPositions : List ℕ :=
   [3, 4, 5, 6, 8, 9, 10, 11, 25, 26, 27, 28, 30, 31, 32, 33]
 

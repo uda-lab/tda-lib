@@ -8120,6 +8120,18 @@ and `warshall_poly` certify the three functions on every input matrix, with pivo
 `warshallPrefix_eq_reachTable` and `warshall_reachTable` identify the iteration on `reachSeed` with
 the core `reachTable`, whose last table defines `linkedBit`.
 
+#### Witness length and token records
+
+`payload x` is the length of the witness that the verifier expects for a decision code `x`:
+`proofBits` of the decoded input, and zero if `readR` rejects `x`. `payload_poly` computes it in
+unary, and `payload_le` bounds it by `20 * ((encDecision x).length + 1) ^ 4`.
+
+`TDAFrontier.Reeb.Complexity.TokenEncoding` lists the tokens of a raw diagram as the flat records
+`tokenCodes`, encoded by `encTokenCode`. `tokenCodes_write` identifies them with the core `tokens`
+in order, through the injective map `tokenToCode`, and `tokenCodes_length` counts them.
+`incidentCode_tokenToCode` identifies the incidence test on records with `incident`.
+`tokenCodes_poly`, `tokenCode_level_poly` and `incidentCode_poly` are the machine certificates.
+
 #### The verifier on raw codes
 
 Import `TDAFrontier.Reeb.Complexity.CheckCost` for `verifyExact (x, z)`, the Reeb verifier on a
@@ -8132,18 +8144,6 @@ polynomial time in `x` and `z`, on every input.
 The fixtures accept a 44-bit witness for one shifted vertex at radius `1` and a 224-bit witness for
 two parallel arcs at radius `0`. They reject wrong lengths, single changed bits, and the empty
 witness when only one diagram has tokens.
-
-#### Witness length and token records
-
-`payload x` is the length of the witness that the verifier expects for a decision code `x`:
-`proofBits` of the decoded input, and zero if `readR` rejects `x`. `payload_poly` computes it in
-unary, and `payload_le` bounds it by `20 * ((encDecision x).length + 1) ^ 4`.
-
-`TDAFrontier.Reeb.Complexity.TokenEncoding` lists the tokens of a raw diagram as the flat records
-`tokenCodes`, encoded by `encTokenCode`. `tokenCodes_write` identifies them with the core `tokens`
-in order, through the injective map `tokenToCode`, and `tokenCodes_length` counts them.
-`incidentCode_tokenToCode` identifies the incidence test on records with `incident`.
-`tokenCodes_poly`, `tokenCode_level_poly` and `incidentCode_poly` are the machine certificates.
 
 ### Geometric smoothing and distance formulas
 
