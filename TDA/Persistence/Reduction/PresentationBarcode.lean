@@ -113,6 +113,26 @@ theorem barcodeOutput_birth_lt_death (A : Matrix (Fin r) (Fin g) k)
   rw [barcodeOutput_fst] at hq
   exact finiteBars_birth_lt_death A hg hr q hq
 
+/-- The real diagram represented by finite bars and essential births whose finite bars
+have strictly increasing endpoints. -/
+def barcodeOutputListsDiagram (output : List (ℚ × ℚ) × List ℚ)
+    (hfinite : ∀ q ∈ output.1, q.1 < q.2) : Diagram ℝ := by
+  refine
+    { points :=
+        ((Multiset.ofList output.1).map
+            (fun q => ((q.1 : ℝ), ((q.2 : ℝ) : WithTop ℝ)))) +
+          ((Multiset.ofList output.2).map
+            (fun b : ℚ => ((b : ℝ), (⊤ : WithTop ℝ))))
+      offDiagonal := ?_ }
+  · intro p hp
+    rcases Multiset.mem_add.mp hp with hp | hp
+    · obtain ⟨q, hq, rfl⟩ := Multiset.mem_map.mp hp
+      have hlt := hfinite q (Multiset.mem_coe.mp hq)
+      have hcast : (q.1 : ℝ) < (q.2 : ℝ) := by exact_mod_cast hlt
+      exact ne_of_lt (WithTop.coe_lt_coe.mpr hcast)
+    · obtain ⟨b, _, rfl⟩ := Multiset.mem_map.mp hp
+      simp
+
 /-- The real diagram represented by the two executable output lists. -/
 def barcodeOutputDiagram (A : Matrix (Fin r) (Fin g) k)
     (hg : Fin g → ℚ) (hr : Fin r → ℚ) : Diagram ℝ := by
@@ -132,5 +152,17 @@ def barcodeOutputDiagram (A : Matrix (Fin r) (Fin g) k)
       exact ne_of_lt (WithTop.coe_lt_coe.mpr hcast)
     · obtain ⟨b, _, rfl⟩ := Multiset.mem_map.mp hp
       simp
+
+/-- If a pair of finite-bar and essential-birth lists equals `barcodeOutput`, its real diagram
+is the real diagram represented by that executable barcode output. -/
+theorem barcodeOutputListsDiagram_eq_of_eq
+    (A : Matrix (Fin r) (Fin g) k) (hg : Fin g → ℚ) (hr : Fin r → ℚ)
+    (output : List (ℚ × ℚ) × List ℚ)
+    (houtput : output = barcodeOutput A hg hr)
+    (hfinite : ∀ q ∈ output.1, q.1 < q.2) :
+    barcodeOutputListsDiagram output hfinite = barcodeOutputDiagram A hg hr := by
+  subst output
+  apply Diagram.ext
+  rfl
 
 end TDA.Persistence.Reduction.PresentationBarcode

@@ -66,6 +66,10 @@ cross-version compatibility promise.
   `chartDiagram_essentialBirths_eq`, and `runStored_winner_chartDiagrams_eq`,
   `denominator_mem_common_dvd` and `denominator_mem_common_dvd_right` to expose the validation
   branch and endpoint-index bridges used by those clients.
+- `TDA.Persistence.CountedResourceBarcodeClientExamples` chains counted barcode output through
+  the semantic ordinary-barcode result. `barcodeOutputListsDiagram` constructs a real diagram from
+  supplied output lists, and `barcodeOutputListsDiagram_eq_of_eq` identifies it with
+  `barcodeOutputDiagram` when those lists equal the executable output.
 - Supplied constructible-height presentations now expose their graph comparison through
   `RGraph.HeightPresentation.reebGraphOfHeightIso`, identifying that presentation graph with
   the graph selected by `RGraph.reebGraphOfHeight`. The companion

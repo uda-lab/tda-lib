@@ -2667,6 +2667,10 @@ casts those heights to `ℝ`. For every `MatrixPresentation k P g r` and rationa
 height assignments satisfying the coefficient-support condition,
 `barcodeOutputDiagram_eq_ordinaryBarcode` identifies that diagram with the actual
 ordinary barcode after `regradeLabels`.
+`barcodeOutputListsDiagram` constructs the corresponding real diagram from explicit finite-bar
+and essential-birth lists when every finite bar has increasing endpoints.
+`barcodeOutputListsDiagram_eq_of_eq` identifies that diagram with `barcodeOutputDiagram` when
+the supplied lists equal `barcodeOutput` for the same coefficient matrix and rational grades.
 
 ### Finite token diagrams and active bottleneck costs
 
