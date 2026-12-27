@@ -671,3 +671,4 @@ import TDA.Persistence.InterleavingComplexity.Expand
 import TDA.Persistence.InterleavingComplexity.Gap
 import TDA.Persistence.InterleavingComplexity.Wire
 import TDA.Persistence.MatrixPresentationSliceTemplateLabels
+import TDA.Persistence.LabeledOccurrencePresentation

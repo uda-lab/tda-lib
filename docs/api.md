@@ -6485,6 +6485,31 @@ that the algebraic family of `SupportInterval.module`s over a field whose suppor
 combines upper bounds on every source, target and essential term of one occurrence matching into
 an upper bound on that matching's cost.
 
+Clients whose matching is indexed by their own occurrence labels use
+`LabeledSupportIntervalPresentation M F E` (module `TDA.Persistence.LabeledOccurrencePresentation`).
+It presents `M` as an algebraic family of `SupportInterval.module`s indexed by `F ⊕ E`, with
+supports `Cut.support (finiteCut i).1 (finiteCut i).2` for finite labels `i : F`, where
+`(finiteCut i).2 ≠ infinityCut`, and `Cut.support (essentialBirth b) infinityCut` for essential
+labels `b : E`; every summand contains two strictly ordered points. `cutPair` gives the
+decorated pair of either kind of label and `support_eq_cutPair` its support. For left-bounded pointwise
+finite-dimensional `M`, `finiteOccurrenceEquiv` and `essentialOccurrenceEquiv` identify the
+finite and essential tokens of `canonicalLeftBoundedPfdDiagram M` with `F` and `E`, and
+`finiteOccurrenceEquiv_cut` and `essentialOccurrenceEquiv_birth` keep the exact decorated cut
+pair or birth cut of each token; among labels with the same decorated data, the token-to-label
+assignment is a chosen bijection. `multiplicity_eq_card_finite` and
+`multiplicity_eq_card_essential` count canonical multiplicity by the labels with that decorated
+pair or birth, so repeated summands give repeated tokens. For a second presentation of `N` and
+`A : OccurrenceMatching F G E E'` on finite label types, `canonicalMatching` relabels `A` to the
+canonical tokens and `matchingCost_canonicalMatching_le` bounds its `matchingCost` by the finite
+`A.cost` on the label endpoints `finitePoint` and `essentialPoint`. `realInterleaving` turns a
+labeled cost strictly below `(ε : ℝ≥0∞)` into `RealInterleaving ε M N` through
+`realInterleaving_of_occurrenceMatching`. `LabeledOccurrenceInterleavingExamples` presents
+`[2,7)`, `[20,20.5)` and `[12,∞)` against `(2,7]` and `[12,∞)` (`leftPresentation`,
+`rightPresentation`), checks their canonical multiplicities (`canonical_multiplicities`), bounds
+the cost of `clientMatching`, which leaves `[20,20.5)` unmatched, by `1/4`
+(`clientMatching_cost_le`), and builds `clientInterleaving : RealInterleaving 1 leftModule
+rightModule`.
+
 The checked examples in `LeftBoundedPfdInterleavingAcceptanceExamples`,
 `LeftBoundedPfdInterleavingInfiniteExamples`,
 `LeftBoundedPfdInterleavingEndpointExamples` and
