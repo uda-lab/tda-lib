@@ -1929,7 +1929,9 @@ of a duplicate-free list with the sum of the widths of the entries before it.
 language-hardness result for exact membership in `cycleYes`. The fixtures in
 `TDAFrontier.Simplicial.Localization.ExactHardnessExamples` check six instances of size `q = 0`
 or `q = 1`: the two YES wires lie in `cycleYes` at threshold `3 * q`, and the four NO wires,
-three of them range-rejected, fail at threshold `3 * q + 2`.
+three of them range-rejected, fail at threshold `3 * q + 2`. For one range-rejected and one
+in-range instance they also check that the emitted wire satisfies `cycleValid` and has
+threshold `3 * q`.
 
 `TDA.Simplicial.LocalizationTransferClientExamples` (imported by `TDA.Simplicial.Examples`) uses the
 rounding, the transfer and the wires as a client would.

@@ -2971,14 +2971,19 @@ private theorem emitted_strict_no (inst : ThreeDMInstance) (h : inst ∉ ThreeDM
   exact key _ rfl hs
     (((emitUnit_decode (systemOfDM inst) hs).2.2 (3 * inst.size + 2)).mp hmem)
 
+/-- Every 3DM instance emits a valid cycle wire whose threshold is `3q`. -/
+private theorem emitted_valid (inst : ThreeDMInstance) :
+    cycleValid (emitUnit (systemOfDM inst)) ∧
+      (emitUnit (systemOfDM inst)).2.2 = 3 * inst.size := by
+  have h := emitUnit_decode (systemOfDM inst) (systemOfDM_valid inst)
+  refine ⟨h.1, ?_⟩
+  rw [h.2.1, systemOfDM_threshold]
+
 /-- A YES instance of 3DM emits a cycle wire in `cycleYes` at its emitted threshold `3q`. -/
 private theorem emitted_yes (inst : ThreeDMInstance) (h : inst ∈ ThreeDM) :
     ((emitUnit (systemOfDM inst)).1, (emitUnit (systemOfDM inst)).2.1,
       3 * inst.size) ∈ cycleYes := by
-  have hs := systemOfDM_valid inst
-  have hk : (emitUnit (systemOfDM inst)).2.2 = 3 * inst.size := by
-    rw [(emitUnit_decode (systemOfDM inst) hs).2.1, systemOfDM_threshold]
-  rw [← hk]
+  rw [← (emitted_valid inst).2]
   exact (emitUnit_iff (systemOfDM inst)).mp ((systemOfDM_iff inst).mp h)
 
 /-- The exact unit-weight cycle language is NP-hard under `encCycle`, by the polynomial-time
