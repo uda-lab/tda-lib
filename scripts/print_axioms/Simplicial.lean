@@ -1083,6 +1083,7 @@ import TDA
 #print axioms TDA.Simplicial.Localization.CycleWire
 #print axioms TDA.Simplicial.Localization.equationValid
 #print axioms TDA.Simplicial.Localization.decodePorts
+#print axioms TDA.Simplicial.Localization.decodePorts_row_values
 #print axioms TDA.Simplicial.Localization.decodeTarget
 #print axioms TDA.Simplicial.Localization.equationYes
 #print axioms TDA.Simplicial.Localization.emitUnit

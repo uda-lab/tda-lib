@@ -99,7 +99,8 @@ cross-version compatibility promise.
   `ExactSourceExamples` checks empty, single, repeated and non-covering occurrence inputs.
 
 - Equation and cycle wires in `TDA.Simplicial.Localization.Wire`. `equationValid`,
-  `decodePorts` and `decodeTarget` validate and decode sources. `equationYes` expresses
+  `decodePorts` and `decodeTarget` validate and decode sources; `decodePorts_row_values`
+  recovers the exact serialized row lists from the decoded columns. `equationYes` expresses
   residual feasibility. `emitUnit` serializes the subdivided complex and its lifted cycle.
   `cycleValid` checks the face records and selected-edge parity, and `cycleYes` expresses
   unit-weight attainability. `emitUnit_decode` establishes output validity, threshold scaling
@@ -110,6 +111,12 @@ cross-version compatibility promise.
   and public-theorem coverage. Its smoke theorem
   `TDA.Simplicial.Localization.equationYes_polyTimeReducible_refl` applies polynomial-time
   reduction reflexivity to the equation-wire YES problem for any binary encoding.
+
+- In the Frontier Simplicial package, `systemOfDM` serializes the exact 3DM equation system
+  with a global candidate-coordinate range check, and `dm_poly` proves polynomial-time
+  computability under unary 3DM and right-nested equation-wire encodings. The correspondence
+  theorem identifies equation feasibility with perfect three-dimensional matching. Reusable
+  list/count certificates are exposed from `TDAFrontier.Basic.ListCounts`.
 
 - Finite-grid interleaving tests in `TDA.Reeb.Complexity.RoundTrip`: `Round` records the two
   composite maps on a second grid, and `tables_iff` characterizes specified-radius interleavings
