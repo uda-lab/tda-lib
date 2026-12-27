@@ -490,6 +490,13 @@ cross-version compatibility promise.
   signed cross-product comparison `shiftedRatCodeLE` is correct for positive denominators and is
   certified under the nested rational-code encoding.
 
+- `TDAFrontier.Persistence.InterleavingComplexity.Certificate` implements the exact-length
+  `wireCertificateCheck`. The TDA bridge `TDA.Persistence.InterleavingComplexity.decode_rowMajor_reads`
+  records all six row-major wire offsets. `wireCertificateCheck_iff` identifies accepted wires
+  with the six support and four matrix conditions of `ValidAt 1` on the decoded matrices, and
+  `wireCertificateCheck_poly` certifies this exact checker under `encProd encPair encBits` to
+  `encBool`.
+
 - Unit-edge subdivision with independent collars: `TDA.Simplicial.Localization.mesh` subdivides a
   `Plan` (a complex of dimension at most two with positive edge weights and a positive collar
   depth) by replacing each edge with a path of unit segments and each triangle with its own
