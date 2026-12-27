@@ -10806,6 +10806,7 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.InterleavingComplexity.parsePresentation_relationGrade_eq
 #print axioms TDA.Persistence.InterleavingComplexity.parsePresentation_coefficient_eq
 #print axioms TDA.Persistence.InterleavingComplexity.parse_counts
+#print axioms TDA.Persistence.InterleavingComplexity.decode_rowMajor_reads
 
 -- Pair counts of acyclic matchings on finite complexes.
 #print axioms TDA.Persistence.Morse.Optimal.pairs_eq_lowerCount
