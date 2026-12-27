@@ -137,6 +137,22 @@ any gate; it builds the tag in a temporary worktree from the shared Lake cache) 
 declarations whose elaborated type changed since the last tag, or that disappeared, and says
 whether the changelog "Unreleased" section names them. It always exits 0 after a comparison.
 
+The coverage pass also checks Comparator coverage in the same environment. Each headline
+result listed under "Headline results" in `docs/api.md` (in `frontier/README.md` for
+`--frontier`) must be a target of `comparator.json` or have an entry in
+`scripts/comparator/exemptions.json` (`frontier/scripts/comparator/exemptions.json`) with a
+`reason`, a `detail` and the tracking `issue`. The reasons are `private-closure`,
+`auto-universe`, `definition-not-theorem`, `no-digest`, `closure-too-large`, `no-runner` and
+`not-yet-authored`; the gate recomputes the first three on the statement closure. It fails
+with `UNCOVERED: <name>` for a listed result with neither, `STALE EXEMPTION: <name>` for an
+exemption whose name is absent, unlisted or already a target, or whose checked reason no
+longer holds, and `UNLISTED CONTRACT TARGET: <name>` for a target that is not listed;
+otherwise it prints `COMPARATOR COVERAGE OK`. The parse rules are in the header of
+`scripts/lib/comparator-coverage-body.lean`. The incremental gate reuses a recorded pass while
+the list, the exemption and contract files and the modules declaring their names are
+unchanged. `scripts/test-comparator-coverage.sh` (on request; it needs the toolchain, not a
+library build) seeds each failure in a fixture package and requires its exact line.
+
 `scripts/check-pin-types.sh [<base-ref>]` (on request, not part of any gate) compares elaborated
 types with the merge base (default: with `origin/develop`). An edit to `import` lines can change
 which instance a statement elaborates to while its source and printed form stay the same. The

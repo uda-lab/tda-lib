@@ -43,6 +43,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SCAN_AWK = ROOT / "scripts" / "lean-code-scan.awk"
 DOMAIN_AUDIT = b"tda-incremental-audit-v1\0"
 DOMAIN_COMPARATOR = b"tda-incremental-comparator-v1\0"
+DOMAIN_COMPARATOR_COVERAGE = b"tda-incremental-comparator-coverage-v1\0"
 
 # Every source that defines *how* the incremental audit computes a result, directly or by
 # producing the records the store shares across every worktree. Changing any of these must
@@ -66,6 +67,7 @@ AUDIT_TOOL_SOURCES = (
     "scripts/check-axioms.sh",
     "scripts/check-axiom-coverage.sh",
     "scripts/check_axiom_coverage.lean",
+    "scripts/lib/comparator-coverage-body.lean",
     "scripts/check.sh",
 )
 
@@ -415,6 +417,160 @@ def cmd_comparator_key(args: list[str]) -> int:
         return 1
 
 
+# Inputs of the Comparator coverage step (scripts/lib/comparator-coverage-body.lean) for the
+# root package, besides the environment.
+HEADLINE_DOC = "docs/api.md"
+HEADLINE_HEADING = "## Headline results"
+COVERAGE_EXEMPTIONS = "scripts/comparator/exemptions.json"
+COVERAGE_CONTRACT = "comparator.json"
+
+
+def headline_section(text: str) -> tuple[int, list[str]]:
+    """The number of heading lines and the lines after the first one, up to the next line that
+    starts with `# ` or `## `. Lines are split on `\n` only, as the Lean step splits them; the
+    Lean step reads exactly these lines when the heading occurs once, and fails otherwise."""
+    lines = text.split("\n")
+    heads = [i for i, line in enumerate(lines) if line.rstrip() == HEADLINE_HEADING]
+    if not heads:
+        return 0, []
+    section = []
+    for line in lines[heads[0] + 1:]:
+        stripped = line.rstrip()
+        if stripped.startswith("# ") or stripped.startswith("## "):
+            break
+        section.append(line)
+    return len(heads), section
+
+
+def read_optional(path: Path) -> bytes:
+    try:
+        return path.read_bytes()
+    except FileNotFoundError:
+        return b"\0missing"
+    except OSError as error:
+        raise KeyError_(f"cannot read {path}: {error.strerror or error}") from None
+
+
+def coverage_names() -> list[str]:
+    """Every name the coverage step can look up: the names of the headline entries (read as the
+    Lean step reads them), the exemption names and the contract targets. Unreadable input gives
+    fewer names; the Lean step itself reports malformed input."""
+    names: set[str] = set()
+    try:
+        _, section = headline_section((ROOT / HEADLINE_DOC).read_text(encoding="utf-8"))
+        for line in section:
+            parts = line.rstrip().split("`")
+            if line.startswith("- ") and len(parts) > 1:
+                names.add(parts[1])
+    except (OSError, UnicodeError):
+        pass
+    try:
+        for entry in json.loads((ROOT / COVERAGE_EXEMPTIONS).read_text(encoding="utf-8")):
+            if isinstance(entry, dict) and isinstance(entry.get("name"), str):
+                names.add(entry["name"])
+    except (OSError, UnicodeError, ValueError, TypeError):
+        pass
+    try:
+        contract = json.loads((ROOT / COVERAGE_CONTRACT).read_text(encoding="utf-8"))
+        for field in ("theorem_names", "definition_names"):
+            for name in contract.get(field) or []:
+                if isinstance(name, str):
+                    names.add(name)
+    except (OSError, UnicodeError, ValueError, TypeError, AttributeError):
+        pass
+    return sorted(names)
+
+
+def coverage_locate(sources: list[str]) -> tuple[dict[str, str], list[str]]:
+    """Map each coverage name to the module whose `clean` list (pinned names) contains it.
+    A source is `jsonl:<file>` (one audit record per line) or `modules:<file>` (the
+    `{"modules": {...}}` output of an audit run)."""
+    clean: dict[str, str] = {}
+    for source in sources:
+        kind, _, path = source.partition(":")
+        try:
+            text = Path(path).read_text(encoding="utf-8")
+            if kind == "jsonl":
+                entries = [json.loads(line) for line in text.splitlines() if line.strip()]
+                pairs = [(e["module"], e["clean"]) for e in entries]
+            elif kind == "modules":
+                pairs = [(m, e["clean"]) for m, e in json.loads(text)["modules"].items()]
+            else:
+                raise KeyError_(f"unknown source kind {kind!r}")
+        except (OSError, UnicodeError, ValueError, KeyError, TypeError, AttributeError) as error:
+            raise KeyError_(f"cannot read audit records from {source}: {error}") from None
+        for module, names in pairs:
+            for name in names:
+                clean[name] = module
+    located, unlocated = {}, []
+    for name in coverage_names():
+        if name in clean:
+            located[name] = clean[name]
+        else:
+            unlocated.append(name)
+    return located, unlocated
+
+
+def read_keys(path: str) -> dict[str, str]:
+    keys = {}
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        module, _, key = line.partition("\t")
+        keys[module] = key
+    return keys
+
+
+def cmd_coverage_modules(args: list[str]) -> int:
+    """`coverage-modules <source>...`: the modules declaring the coverage names, one per line.
+    Exit 3 (after printing them) when some name is in no source; the names go to stderr."""
+    try:
+        located, unlocated = coverage_locate(args)
+    except KeyError_ as error:
+        print(f"ERROR: {error}", file=sys.stderr)
+        return 1
+    for module in sorted(set(located.values())):
+        print(module)
+    for name in unlocated:
+        print(f"UNLOCATED {name}", file=sys.stderr)
+    return 3 if unlocated else 0
+
+
+def cmd_coverage_key(args: list[str]) -> int:
+    """`coverage-key <keys.tsv> <source>...`: the key of a Comparator coverage pass. It hashes
+    the coverage step, the headline section, the exemption and contract files and the audit
+    key of every module that declares a coverage name; a module key covers that module's whole
+    import closure, so the facts the step reads about the name are unchanged while it is.
+    Exit 3 when some name is in no source (no key can be formed)."""
+    if len(args) < 2:
+        print("usage: incremental-cache.py coverage-key <keys.tsv> <source>...", file=sys.stderr)
+        return 64
+    try:
+        keys = read_keys(args[0])
+        located, unlocated = coverage_locate(args[1:])
+        if unlocated:
+            for name in unlocated:
+                print(f"UNLOCATED {name}", file=sys.stderr)
+            return 3
+        digest = hashlib.sha256()
+        digest.update(DOMAIN_COMPARATOR_COVERAGE)
+        body = "scripts/lib/comparator-coverage-body.lean"
+        framed(digest, body, read_nonempty(ROOT / body, body))
+        count, section = headline_section(
+            read_nonempty(ROOT / HEADLINE_DOC, HEADLINE_DOC).decode("utf-8"))
+        framed(digest, "headline-section",
+               f"{count}\n".encode("ascii") + "\n".join(section).encode("utf-8"))
+        for name in (COVERAGE_EXEMPTIONS, COVERAGE_CONTRACT):
+            framed(digest, name, read_optional(ROOT / name))
+        for module in sorted(set(located.values())):
+            if module not in keys:
+                raise KeyError_(f"no audit key for module {module}")
+            framed(digest, module, keys[module].encode("ascii"))
+        sys.stdout.write(digest.hexdigest() + "\n")
+        return 0
+    except (KeyError_, OSError, UnicodeError) as error:
+        print(f"ERROR: {error}", file=sys.stderr)
+        return 1
+
+
 def store_dir() -> Path:
     override = os.environ.get("TDA_AUDIT_RECORDS")
     if override:
@@ -564,8 +720,8 @@ def main(argv: list[str]) -> int:
     if not argv:
         print(
             "usage: incremental-cache.py "
-            "{keys|graph|reverse-closure|smallest-leaf|comparator-key|store-dir|read-record|"
-            "write-record|refresh-audit-records} ...",
+            "{keys|graph|reverse-closure|smallest-leaf|comparator-key|coverage-modules|"
+            "coverage-key|store-dir|read-record|write-record|refresh-audit-records} ...",
             file=sys.stderr,
         )
         return 64
@@ -583,6 +739,10 @@ def main(argv: list[str]) -> int:
         return cmd_smallest_leaf(rest)
     if command == "comparator-key":
         return cmd_comparator_key(rest)
+    if command == "coverage-modules":
+        return cmd_coverage_modules(rest)
+    if command == "coverage-key":
+        return cmd_coverage_key(rest)
     if command == "store-dir":
         return cmd_store_dir(rest)
     if command == "read-record":

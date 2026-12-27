@@ -13,6 +13,11 @@
 #
 # `--frontier` runs the same file for the TDAFrontier library from frontier/ (see the
 # file's header comment), against frontier/scripts/print_axioms/*.lean.
+#
+# The Comparator coverage step, scripts/lib/comparator-coverage-body.lean, is appended to the
+# file and runs in the same environment: every headline result listed in docs/api.md
+# (frontier/README.md) is a Comparator contract target or carries a valid exemption in
+# scripts/comparator/exemptions.json (frontier/scripts/comparator/exemptions.json).
 set -euo pipefail
 
 if [ "$#" -gt 1 ] || { [ "$#" -eq 1 ] && [ "$1" != --frontier ]; }; then
@@ -22,18 +27,22 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 export PATH="$HOME/.elan/bin:$PATH"
 
-SCRIPT="scripts/check_axiom_coverage.lean"
-unset TDA_COVERAGE_LIBRARY
+unset TDA_COVERAGE_LIBRARY TDA_COMPARATOR_COVERAGE_SCOPE
+mkdir -p "$ROOT/.agents/scratch"
+work_dir="$(mktemp -d "$ROOT/.agents/scratch/coverage.XXXXXX")"
+trap 'rm -rf "$work_dir"' EXIT
+SCRIPT="$work_dir/check_axiom_coverage.lean"
 if [ "${1:-}" = --frontier ]; then
-  mkdir -p "$ROOT/.agents/scratch"
-  frontier_dir="$(mktemp -d "$ROOT/.agents/scratch/frontier-coverage.XXXXXX")"
-  trap 'rm -rf "$frontier_dir"' EXIT
-  SCRIPT="$frontier_dir/check_axiom_coverage.lean"
   sed 's/^import TDA$/import TDAFrontier/' scripts/check_axiom_coverage.lean > "$SCRIPT"
   if ! grep -qx 'import TDAFrontier' "$SCRIPT"; then
     echo "ERROR: no line 'import TDA' in scripts/check_axiom_coverage.lean to rewrite." >&2
     exit 1
   fi
+else
+  cp scripts/check_axiom_coverage.lean "$SCRIPT"
+fi
+cat scripts/lib/comparator-coverage-body.lean >> "$SCRIPT"
+if [ "${1:-}" = --frontier ]; then
   export TDA_COVERAGE_LIBRARY=TDAFrontier
   # The pin advisories compare against the TDA pin list of a merge base.
   unset TDA_PIN_ADVISORY_BASE

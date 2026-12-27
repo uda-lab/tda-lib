@@ -4,12 +4,14 @@
 #   imports-only root/area aggregator, no bare `import Mathlib`) → mathlib cache preflight →
 #   lake build →
 #   live axiom audit → axiom-coverage guard (every public theorem is pinned in
-#   scripts/print_axioms/*.lean; uncovered private theorem roots obey the same allowlist) →
-#   Comparator agreement for the frozen bounded-pilot contract
+#   scripts/print_axioms/*.lean; uncovered private theorem roots obey the same allowlist; every
+#   headline result of docs/api.md is a Comparator contract target or validly exempt) →
+#   Comparator agreement for the contract in comparator.json
 #   (docs/adr/0003-comparator-pilot-contract.md; measured ≤ 60s on this container).
 # `--frontier` checks the frontier/ package instead: the same textual guards, its imports-only
 # aggregators, a mathlib cache preflight, its lake build, then the live axiom audit and the
-# coverage guard over frontier/scripts/print_axioms/*.lean (no Comparator).
+# coverage guard over frontier/scripts/print_axioms/*.lean and the headline results of
+# frontier/README.md (no Comparator run).
 # The whole gate holds canonical build/dependency path locks across its nested wrappers.
 # Independent workspaces may proceed when resources permit; shared mutable paths exclude.
 set -euo pipefail
@@ -101,5 +103,5 @@ if [ -z "${TDA_PIN_ADVISORY_BASE+x}" ]; then
   export TDA_PIN_ADVISORY_BASE
 fi
 step "axiom coverage";                 bash scripts/check-axiom-coverage.sh
-step "Comparator agreement (bounded pilot)"; bash scripts/check-comparator.sh
+step "Comparator agreement";          bash scripts/check-comparator.sh
 echo "CHECK OK"
