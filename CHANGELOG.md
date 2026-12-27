@@ -8,6 +8,15 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `TDAFrontier.Persistence.InterleavingComplexity.Hardness` adds the injective
+  `encMask` serialization for dimension-tagged Boolean masks and the stage
+  carrier encodings. `denseNames_eq_distinctVars` and
+  `denseFormula_matches_denseRelabel` identify I11's numbering with Frontier's
+  first-occurrence relabeling; `emit_eq_emitMask_of_syntax` identifies I11's
+  valid-CNF emitter with the concrete mask emitter. The TDA bridge
+  `denseFormula_index_eq_idxOf` exposes the index equation needed for that
+  comparison.
+
 - `TDA.Persistence.MatrixPresentationSliceTemplateLabels` reindexes slice templates to client
   occurrence labels. `MatrixPresentation.SliceBarcodeTemplate.finitePart_toDiagram` gives the
   finite part of an evaluated template; `finiteTokens_eq_of_finitePart` recovers the finite
