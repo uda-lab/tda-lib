@@ -1,3 +1,4 @@
+import TDAFrontier.Simplicial.Localization.ExactHardnessExamples
 import TDA.Simplicial.Localization.Wire
 import CslibFrontier.Computability.Complexity.Reduction
 

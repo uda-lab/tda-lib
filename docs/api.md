@@ -1856,6 +1856,7 @@ column; `rhs q m` assigns one to coordinate equations and zero to selector equat
 exactly once in all three positions. `perfect_iff q T` identifies this condition with
 `unitLE (system q T) (rhs q T.length) (3*q)`. If `Perfect q T` fails,
 `strict_no q T h` rules out threshold `3*q+2`.
+`binary_eq_zero_or_one` states that every coefficient in `F = ZMod 2` is zero or one.
 `TDA.Simplicial.Localization.ExactSourceExamples` checks the empty `q=0` instance, the empty
 and single-triple `q=1` cases, two identical occurrences with distinct selector rows and
 residual weight eight when both are selected, and a non-covering `q=2` instance.
@@ -1864,8 +1865,9 @@ residual weight eight when both are selected, and a non-covering `q=2` instance.
 
 `TDA.Simplicial.Localization.EquationWire` stores a row count, column occurrence lists, target
 bits and a residual threshold. `equationValid` checks the target length and each occurrence's
-row bound; `decodePorts` preserves occurrences in `Patch.Ports`, and `decodeTarget` maps the
-bits to `ZMod 2`. `equationYes` applies `residualLE` to those decoded values. `CycleWire` stores
+row bound; `decodePorts` preserves occurrences in `Patch.Ports`, and `decodePorts_row_values`
+states that erasing the decoded Fin wrappers recovers each serialized row list. `decodeTarget`
+maps the bits to `ZMod 2`. `equationYes` applies `residualLE` to those decoded values. `CycleWire` stores
 explicit face records, edge bits and a support threshold. `cycleValid` checks sorted distinct
 faces, closure, edge-bit count and even selected-edge incidence at each vertex. `cycleYes`
 asks for a homologous cycle within the stored unit-support threshold. `emitUnit` serializes
@@ -1880,6 +1882,14 @@ The separate `frontier/` package exposes
 `enc : EquationWire ↪ List Bool`, the equation-wire YES problem reduces to itself in
 polynomial time with respect to `enc`. Import
 `TDAFrontier.Simplicial.Examples` from that package.
+
+`TDAFrontier.Simplicial.Localization.ExactHardness` adds `encEq` and `systemOfDM` for the
+three-dimensional matching source. The reduction checks every coordinate of every candidate
+before preserving its occurrence in the serialized H6 equation system; its equation threshold
+is the matching instance size, encoded in binary. `dm_poly` proves polynomial-time
+computability, and `systemOfDM_iff` gives exact YES-membership correspondence.
+`TDAFrontier.Basic.ListCounts` provides general list count and finite-index certificates used
+by the reduction and available to the other Frontier families.
 
 ### Finite graph complexes and edge-weight filtrations
 
