@@ -329,12 +329,15 @@ cross-version compatibility promise.
   into a valid equation wire. `parityWire_empty`, `parityWire_valid`, `parityWire_bound`,
   `parityWire_empty_iff` and `parityWire_iff` state its empty override, validity, stored threshold
   and exact residual-count feasibility contract; the Simplicial examples check the concrete wire
-  fields and threshold boundaries. `replicatedColumn_poly` certifies the exact
+  fields and threshold boundaries. The private `replicatedColumn_poly` implementation lemma
+  certifies the exact
   `fun p : Dense.Input × ℕ => replicatedColumn b p.1 p.2` on every typed pair under
   `encProd Dense.encInput encUnary → encList encUnary`. `denseToEquationWire_poly` certifies the
-  exact `denseToEquationWire a` from `Dense.encInput` to `encEq` on every typed `Dense.Input`,
+  exact `denseToEquationWire a` from `Dense.encInput` to `encEq` on every typed `Dense.Input` as a
+  private implementation lemma,
   including ragged rows and `a = 0`; `replicatedColumn` retains its row-local `getD j false`
-  lookup. `parityWire_poly` certifies the exact `parityWire a` from `XORSAT.encoding` to H8's
+  lookup. The public `parityWire_poly` theorem certifies the exact `parityWire a` from
+  `XORSAT.encoding` to H8's
   right-nested output encoding `encEq` on every typed `XORSAT.System`, for each fixed `a`.
 
 - Finite-grid interleaving tests in `TDA.Reeb.Complexity.RoundTrip`: `Round` records the two

@@ -567,7 +567,7 @@ theorem parityWire_iff {a : ℕ} (ha : 0 < a) (S : XORSAT.System)
     rw [hweight σ x hxbit]
     simpa [b, m] using hbound
 
-/-- The row-local default in `replicatedColumn` is used even on ragged dense inputs. -/
+/-- A ragged row can contribute a present coefficient beyond the declared width. -/
 private theorem replicatedColumn_ragged_fixture :
     replicatedColumn 1 (⟨0, [⟨[true], false⟩]⟩ : XORSAT.Dense.Input) 0 = [0] := by
   simp [replicatedColumn]
