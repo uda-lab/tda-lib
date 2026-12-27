@@ -8,6 +8,12 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `TDAFrontier.Persistence.Morse.Optimal.HardnessEmit` adds natural-number emitters for the
+  B7 patch stream and the rooted, size-bucketed face list of `toWire`, with polynomial-time
+  certificates under unary IDs. `rawEmit_eq` identifies the raw stream with
+  `(Patch.emit s).map Patch.Record.ids`, and `toWire_faces_eq_rawRootedFaces` identifies the
+  rooted bucket list with the faces of `toWire`.
+
 - Shared Reeb wire encodings and raw arithmetic in
   `TDAFrontier.Reeb.Complexity.Encoding` provide
   polynomial-time certificates for fraction, radius and strict-grid scans, signed fraction
