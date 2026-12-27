@@ -8,6 +8,10 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `TDAFrontier.Reeb.Complexity.GraphReductions` reduces graph isomorphism to height-preserving
+  Reeb isomorphism in polynomial time (`gi_to_reeb`). `emitFlags` writes the two-level flag
+  diagram of a raw graph and `ofGI` pairs two of them over the heights `0/1` and `1/1`, with
+  `emitFlags_eq_write`, `emitIso_eq_writePair`, `ofGI_mem_iff`, `emitFlags_poly` and `ofGI_poly`.
 - `TDA.Persistence.RationalSlicePolynomialWinnerPath` places the winning score of the polynomial
   slice evaluator on its rational path for every raw input. `polynomialRun_winner_onPath`
   identifies the returned value with the counted candidate score at the returned chart point,

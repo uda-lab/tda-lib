@@ -1,4 +1,5 @@
 import TDAFrontier.Reeb.Complexity.Encoding
+import TDAFrontier.Reeb.Complexity.GraphReductions
 
 namespace TDAFrontier.Reeb.Examples
 
@@ -148,5 +149,49 @@ example : validPair (twoLevels, oneVertexEach, ([[false], [false]], [[(0, 2 ^ 64
 
 /-- The rejected endpoint is encoded by `65` binary digits. -/
 example : (encNat (2 ^ 64)).length = 65 := by decide
+
+private def noisyGraph : Cslib.Complexity.Graph :=
+  ⟨[7, 7, 2, 9], [(7, 2), (2, 7), (7, 7), (9, 42)]⟩
+private def cleanGraph : Cslib.Complexity.Graph := ⟨[5, 0, 1], [(0, 1)]⟩
+private def twoIsolates : Cslib.Complexity.Graph := ⟨[3, 8], []⟩
+private def emptyGraph : Cslib.Complexity.Graph := ⟨[], []⟩
+private def pathGraph : Cslib.Complexity.Graph := ⟨[4, 6, 5], [(6, 5), (4, 6)]⟩
+
+example : noisyGraph.distinctVertices = [7, 2, 9] := by decide
+
+/-- Repeated labels, the loop and the undeclared endpoint leave one edge; position 2 is isolated. -/
+example : emitFlags noisyGraph = ([[false, false, false], [false]], [[(0, 0), (1, 0)]]) := by
+  decide
+
+example : emitFlags twoIsolates = ([[false, false], []], [[]]) := by decide
+
+example : emitFlags emptyGraph = ([[], []], [[]]) := by decide
+
+/-- Edges are numbered by position pairs, and the endpoint pair is ordered by position. -/
+example : emitFlags pathGraph =
+    ([[false, false, false], [false, false]], [[(0, 0), (1, 0), (1, 1), (2, 1)]]) := by decide
+
+example : ofGI ⟨twoIsolates, emptyGraph⟩ =
+    ([(false, 0, 1), (false, 1, 1)], ([[false, false], []], [[]]), ([[], []], [[]])) := by decide
+
+example : validPair (ofGI ⟨noisyGraph, pathGraph⟩) = true := by decide
+
+/-- The labels differ and the isolated vertex moves from position 2 to position 0. -/
+example : ofGI ⟨noisyGraph, cleanGraph⟩ ∈ isoProblem := by
+  rw [← ofGI_mem_iff, Cslib.Complexity.mem_GraphIsomorphism_iff]
+  exact ⟨(finRotate 3 : Equiv.Perm (Fin 3)), by decide⟩
+
+example : ofGI ⟨noisyGraph, pathGraph⟩ ∉ isoProblem := by
+  rw [← ofGI_mem_iff, Cslib.Complexity.mem_GraphIsomorphism_iff]
+  rintro ⟨σ, h⟩
+  have hno : ∀ a b c : Fin 3, ¬(pathGraph.adjIndex a b = noisyGraph.adjIndex 0 1 ∧
+      pathGraph.adjIndex a c = noisyGraph.adjIndex 0 2 ∧
+      pathGraph.adjIndex b c = noisyGraph.adjIndex 1 2) := by decide
+  exact hno (σ (0 : Fin 3)) (σ (1 : Fin 3)) (σ (2 : Fin 3)) ⟨h _ _, h _ _, h _ _⟩
+
+example : ofGI ⟨twoIsolates, emptyGraph⟩ ∉ isoProblem := by
+  rw [← ofGI_mem_iff]
+  intro h
+  exact absurd (Cslib.Complexity.length_distinctVertices_eq_of_mem_GraphIsomorphism h) (by decide)
 
 end TDAFrontier.Reeb.Examples
