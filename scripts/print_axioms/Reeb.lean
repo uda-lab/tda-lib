@@ -4500,3 +4500,5 @@ import TDA
 #print axioms TDA.Reeb.Complexity.readR_layer_reads
 #print axioms TDA.Reeb.Complexity.WireDiagram.read_asMerge_isSome_eq
 #print axioms TDA.Reeb.Complexity.cells_map_code
+#print axioms TDA.Reeb.Complexity.WireDiagram.write_of_read
+#print axioms TDA.Reeb.Complexity.readPair_layer_reads

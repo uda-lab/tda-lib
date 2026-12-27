@@ -92,3 +92,12 @@ import TDAFrontier
 #print axioms TDA.Reeb.Complexity.graphAdj._proof_1
 #print axioms TDA.Reeb.Complexity.graphAdj._proof_2
 #print axioms TDA.Reeb.Complexity.graphAdj._simp_1
+#print axioms TDA.Reeb.Complexity.emitGraph_distinctVertices
+#print axioms TDA.Reeb.Complexity.emitNodes_length
+#print axioms TDA.Reeb.Complexity.emitGraph_adjIndex_eq_plain
+#print axioms TDA.Reeb.Complexity.emitNodes_poly
+#print axioms TDA.Reeb.Complexity.nodeAdj_poly
+#print axioms TDA.Reeb.Complexity.emitGraph_poly
+#print axioms TDA.Reeb.Complexity.toGI_mem_iff
+#print axioms TDA.Reeb.Complexity.toGI_poly
+#print axioms TDA.Reeb.Complexity.reeb_to_gi

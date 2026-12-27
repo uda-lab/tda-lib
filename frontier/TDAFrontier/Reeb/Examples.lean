@@ -150,12 +150,15 @@ example : validPair (twoLevels, oneVertexEach, ([[false], [false]], [[(0, 2 ^ 64
 /-- The rejected endpoint is encoded by `65` binary digits. -/
 example : (encNat (2 ^ 64)).length = 65 := by decide
 
+/-! ## Reductions between graph and Reeb isomorphism -/
+
 private def noisyGraph : Cslib.Complexity.Graph :=
   ⟨[7, 7, 2, 9], [(7, 2), (2, 7), (7, 7), (9, 42)]⟩
 private def cleanGraph : Cslib.Complexity.Graph := ⟨[5, 0, 1], [(0, 1)]⟩
 private def twoIsolates : Cslib.Complexity.Graph := ⟨[3, 8], []⟩
 private def emptyGraph : Cslib.Complexity.Graph := ⟨[], []⟩
-private def pathGraph : Cslib.Complexity.Graph := ⟨[4, 6, 5], [(6, 5), (4, 6)]⟩
+private def pathGraph : Cslib.Complexity.Graph := ⟨[4, 6, 5], [(5, 6), (4, 6)]⟩
+private def crossedPairs : Cslib.Complexity.Graph := ⟨[0, 1, 2, 3], [(1, 2), (0, 3)]⟩
 
 example : noisyGraph.distinctVertices = [7, 2, 9] := by decide
 
@@ -170,6 +173,9 @@ example : emitFlags emptyGraph = ([[], []], [[]]) := by decide
 /-- Edges are numbered by position pairs, and the endpoint pair is ordered by position. -/
 example : emitFlags pathGraph =
     ([[false, false, false], [false, false]], [[(0, 0), (1, 0), (1, 1), (2, 1)]]) := by decide
+
+/-- The edge `(0, 3)` precedes `(1, 2)`: the first position is compared before the second. -/
+example : (emitFlags crossedPairs).2 = [[(0, 0), (3, 0), (1, 1), (2, 1)]] := by decide
 
 example : ofGI ⟨twoIsolates, emptyGraph⟩ =
     ([(false, 0, 1), (false, 1, 1)], ([[false, false], []], [[]]), ([[], []], [[]])) := by decide
@@ -193,5 +199,78 @@ example : ofGI ⟨twoIsolates, emptyGraph⟩ ∉ isoProblem := by
   rw [← ofGI_mem_iff]
   intro h
   exact absurd (Cslib.Complexity.length_distinctVertices_eq_of_mem_GraphIsomorphism h) (by decide)
+
+private def twoArcs : DiagramCode := ([[false], [false]], [[(0, 0), (0, 0)]])
+private def twoBelow : DiagramCode := ([[false, false], [false]], [[(0, 0)]])
+private def twoAbove : DiagramCode := ([[false], [false, false]], [[(0, 0)]])
+private def repeatedEnds : DiagramCode := ([[false, false], [false, false]], [[(0, 0), (0, 0)]])
+private def splitEnds : DiagramCode := ([[false, false], [false, false]], [[(0, 0), (1, 0)]])
+private def arcCounts : IsoCode := (twoLevels, twoArcs, oneVertexEach)
+private def orientations : IsoCode := (twoLevels, twoBelow, twoAbove)
+private def reattachment : IsoCode := (twoLevels, repeatedEnds, splitEnds)
+private def noTokens : IsoCode := ([(false, 0, 1)], ([[]], []), ([[]], []))
+private def noHeights : IsoCode := ([], oneVertexEach, oneVertexEach)
+
+/-- Without heights the code is invalid, whatever its diagrams, and gives 0 and 1 vertices. -/
+example : toGI noHeights = ⟨⟨[], []⟩, ⟨[0], []⟩⟩ := by decide
+
+example : noHeights ∉ isoProblem := by
+  rw [toGI_mem_iff]
+  intro h
+  exact absurd (Cslib.Complexity.length_distinctVertices_eq_of_mem_GraphIsomorphism h) (by decide)
+
+example : emitGraph (noHeights, true) = ⟨[], []⟩ := by decide
+
+/-- One level without vertices is a valid diagram, and its occurrence graph is empty. -/
+example : toGI noTokens = ⟨⟨[], []⟩, ⟨[], []⟩⟩ := by decide
+
+example : noTokens ∈ isoProblem := by
+  rw [toGI_mem_iff, show toGI noTokens = ⟨⟨[], []⟩, ⟨[], []⟩⟩ by decide]
+  exact ⟨.refl⟩
+
+/-- Parallel arcs stay distinct: 4 centers and 12 leaves, against 3 centers and 9 leaves. -/
+example : (emitNodes (arcCounts, false), emitNodes (arcCounts, true)) =
+    (List.range 16, List.range 12) := by decide
+
+/-- The centers are 0 and 1 for the vertices and 2 and 3 for the arcs; the leaves follow. -/
+example : (emitGraph (arcCounts, false)).edges =
+    [(0, 2), (0, 3), (0, 4), (0, 5), (1, 2), (1, 3), (1, 6), (1, 7), (1, 8), (1, 9),
+      (2, 10), (2, 11), (2, 12), (3, 13), (3, 14), (3, 15)] := by decide +kernel
+
+example : (emitGraph (arcCounts, true)).edges =
+    [(0, 2), (0, 3), (0, 4), (1, 2), (1, 5), (1, 6), (1, 7), (1, 8), (2, 9), (2, 10),
+      (2, 11)] := by decide +kernel
+
+example : arcCounts ∉ isoProblem := by
+  rw [toGI_mem_iff]
+  intro h
+  exact absurd (Cslib.Complexity.length_distinctVertices_eq_of_mem_GraphIsomorphism h)
+    (by decide +kernel)
+
+/-- Leaf counts depend on the level, so turning a diagram upside down changes the graph. -/
+example : (emitNodes (orientations, false), emitNodes (orientations, true)) =
+    (List.range 15, List.range 17) := by decide
+
+example : orientations ∉ isoProblem := by
+  rw [toGI_mem_iff]
+  intro h
+  exact absurd (Cslib.Complexity.length_distinctVertices_eq_of_mem_GraphIsomorphism h)
+    (by decide +kernel)
+
+/-- Moving one lower endpoint keeps 24 nodes and 22 edges but changes the incidences: the arc
+center 5 is adjacent to the vertex 0 or to the vertex 1. -/
+example : ([false, true].map fun side =>
+    ((emitNodes (reattachment, side)).length, (emitGraph (reattachment, side)).edges.length,
+      nodeAdj (reattachment, (side, (0, 5))), nodeAdj (reattachment, (side, (1, 5))))) =
+    [(24, 22, true, false), (24, 22, false, true)] := by decide +kernel
+
+/-- A position out of range is adjacent to nothing, also when its binary value is large. -/
+example : (nodeAdj (arcCounts, (false, (0, 2))), nodeAdj (arcCounts, (false, (2, 16))),
+    nodeAdj (arcCounts, (false, (2 ^ 64, 4)))) = (true, false, false) := by decide +kernel
+
+/-- The composite of both reductions keeps the isomorphism of the relabeled graphs. -/
+example : toGI (ofGI ⟨noisyGraph, cleanGraph⟩) ∈ Cslib.Complexity.GraphIsomorphism := by
+  rw [← toGI_mem_iff, ← ofGI_mem_iff, Cslib.Complexity.mem_GraphIsomorphism_iff]
+  exact ⟨(finRotate 3 : Equiv.Perm (Fin 3)), by decide⟩
 
 end TDAFrontier.Reeb.Examples
