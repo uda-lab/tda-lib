@@ -100,7 +100,8 @@ private def cellPairsAt (m : ℕ) : List CellCode :=
   (List.range m).flatMap fun i =>
     ((List.range m).filter (fun j => decide (i < j))).map (fun j => some (i, j))
 
-private theorem GridRead.value_at {n : ℕ} {hs : List FractionCode} {g : Grid n}
+/-- A read grid level is the rational value of its raw height. -/
+theorem GridRead.value_at {n : ℕ} {hs : List FractionCode} {g : Grid n}
     (hg : GridRead hs g) (i : Fin (n + 1)) :
     fractionValue (hs.getD i.val (false, 0, 1)) = g.q i := by
   have hread := hg.2
@@ -112,7 +113,8 @@ private theorem GridRead.value_at {n : ℕ} {hs : List FractionCode} {g : Grid n
     exact hi
   · simp at hread
 
-private theorem readRadius_value {rc : FractionCode} {r : Radius}
+/-- A read radius is the rational value of its raw code. -/
+theorem readRadius_value {rc : FractionCode} {r : Radius}
     (hr : WireFraction.readRadius rc = some r) : fractionValue rc = r.val := by
   unfold WireFraction.readRadius at hr
   split at hr

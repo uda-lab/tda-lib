@@ -8000,6 +8000,25 @@ two radius-denominator factors. The module fixtures state the ordered values
 `[-3/2, -1/2, 1/2, 3/2, 5/2]` and
 `[-5/2, -3/2, -1/2, 1/2, 3/2, 5/2, 7/2]`, with cell counts 7, 22 and 37.
 
+#### Outward rounding of raw cells
+
+Import `TDAFrontier.Reeb.Complexity.Encoding` for `roundCellCode target source rc c`. It takes the
+target grid first, subtracts the radius from the lower endpoint of the source cell `c`, adds it to
+the upper endpoint, and returns the smallest target cell containing the result. Sentinel endpoints
+stay infinite and bottom stays bottom. Invalid grids, radii and cell positions return `none`.
+`roundCellCode_poly` certifies the function on the encoded grids, radius and cell.
+
+If the grids and the radius are read by `GridRead` and `WireFraction.readRadius`,
+`roundCellCode_gridRead` identifies the output with the exact endpoint positions of the core
+`roundCell`, including equality at excluded endpoints. `roundCellCode_encCellCode_length_le`
+bounds the encoded output by `2 + 3 * (target.length + 1).size` on every raw input.
+`GridRead.value_at` and `readRadius_value` give the rational values of a read grid level and of a
+read radius.
+
+The module fixtures round the first expansion of `[-1/2, 3/2]` at radius `1` back to the original
+grid: `(2, 3)` goes to `(0, 2)` and `(3, 4)` to `(1, 3)`. They also show Reeb yes-instances that
+merge syntax rejects, one with an empty level and one with a repeated arc.
+
 ### Geometric smoothing and distance formulas
 
 For every finite real graph `A` and every radius `ε ≥ 0`,

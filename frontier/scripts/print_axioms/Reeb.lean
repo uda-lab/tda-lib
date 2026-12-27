@@ -63,3 +63,15 @@ import TDAFrontier
 #print axioms TDA.Reeb.Complexity.cellCodes_gridRead._proof_1_1
 #print axioms TDA.Reeb.Complexity.shiftFraction_encFraction_length_le._proof_1_2
 #print axioms TDA.Reeb.Complexity.shiftFraction_encFraction_length_le._proof_1_3
+#print axioms TDA.Reeb.Complexity.GridRead.value_at
+#print axioms TDA.Reeb.Complexity.readRadius_value
+#print axioms TDA.Reeb.Complexity.roundCellCode_gridRead
+#print axioms TDA.Reeb.Complexity.roundCellCode_encCellCode_length_le
+#print axioms TDA.Reeb.Complexity.roundCellCode_poly
+#print axioms TDA.Reeb.Complexity.roundCellCode_encCellCode_length_le._proof_1_2
+#print axioms TDA.Reeb.Complexity.roundCellCode_encCellCode_length_le._proof_1_3
+#print axioms TDA.Reeb.Complexity.roundCellCode_encCellCode_length_le._proof_1_5
+#print axioms TDA.Reeb.Complexity.roundCellCode_encCellCode_length_le._proof_1_6
+#print axioms TDA.Reeb.Complexity.roundCellCode_gridRead._proof_1_1
+#print axioms TDA.Reeb.Complexity.roundCellCode_gridRead._proof_1_2
+#print axioms TDA.Reeb.Complexity.roundCellCode_gridRead._simp_1_4
