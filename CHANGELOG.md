@@ -36,6 +36,10 @@ cross-version compatibility promise.
   conversions, and certifies the dense edge scan (`denseEdges_poly`) and the raw port columns
   (`rawPortColumns_poly`, and `portColumnsVC_poly` for the dense graph of the encoded instance),
   which agree with `ports` (`rawPortColumns_eq`, `rawPortColumns_denseGraph`).
+  `TDAFrontier.Persistence.Morse.Optimal.HardnessReduction` composes the stages into the direct
+  emitter `emitVC`, proves it equal to `reduceVC` and polynomial time (`emitVC_eq_reduceVC`,
+  `emitVC_poly`, `reduceVC_poly`), and concludes that deciding the pair threshold `morseYes` is
+  NP-hard under `encMorse` (`reduceVC_reducible`, `morse_hard`).
 
 - Shared Reeb wire encodings and raw arithmetic in
   `TDAFrontier.Reeb.Complexity.Encoding` provide
