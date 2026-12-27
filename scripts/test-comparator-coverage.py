@@ -77,7 +77,7 @@ def clean_env() -> dict:
 
 
 def run(*args, env=None):
-    return subprocess.run([sys.executable, "-I", str(EXTRACT), *map(str, args)],
+    return subprocess.run([sys.executable, "-I", "-B", str(EXTRACT), *map(str, args)],
                           capture_output=True, text=True, env=env or clean_env())
 
 
@@ -354,7 +354,7 @@ def main() -> int:
         keys.write_text("".join(f"TDA.M{i}\t{'%064x' % i}\n" for i in range(2)))
 
         def key(snapshot: Path, *sources: str):
-            res = subprocess.run([sys.executable, "-I", str(CACHE), "coverage-key", str(keys),
+            res = subprocess.run([sys.executable, "-I", "-B", str(CACHE), "coverage-key", str(keys),
                                   str(snapshot), *(sources or (f"modules:{modules}",))],
                                  capture_output=True, text=True)
             return res.returncode, res.stdout.strip()
@@ -384,7 +384,7 @@ def main() -> int:
 
         # Routing of the inputs to the hosted jobs.
         def routed(*args, paths):
-            res = subprocess.run([sys.executable, "-I", str(CLASSIFIER), *args],
+            res = subprocess.run([sys.executable, "-I", "-B", str(CLASSIFIER), *args],
                                  input=b"".join(p.encode() + b"\0" for p in paths),
                                  capture_output=True)
             return res.returncode

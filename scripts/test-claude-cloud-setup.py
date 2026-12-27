@@ -102,7 +102,7 @@ set -e
 printf '%s\n' "$*" >> "${MOCK_LAKE_CALLS:?}"
 [[ "${MOCK_LAKE_FAIL:-0}" == 1 ]] && exit 42
 [[ "$*" == 'exe cache get' ]]
-python3 - <<'PY'
+python3 -I -B - <<'PY'
 import json, os
 from pathlib import Path
 project = Path.cwd()
@@ -130,7 +130,7 @@ if [[ "$1" == -C && "$3" == rev-parse && "$4" == HEAD && "$2" == */skills-src &&
 fi
 if [[ "$1" == -C && "$3" == rev-parse && "$4" == HEAD && "$2" == */.lake/packages/* ]]; then
   [[ -d "$2" ]] || exit 128
-  python3 - "$MOCK_PROJECT/lake-manifest.json" "$(basename "$2")" <<'PY'
+  python3 -I -B - "$MOCK_PROJECT/lake-manifest.json" "$(basename "$2")" <<'PY'
 import json, sys
 from pathlib import Path
 manifest = json.loads(Path(sys.argv[1]).read_text())

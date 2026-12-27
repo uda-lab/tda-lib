@@ -112,7 +112,7 @@ class TdaCacheTests(unittest.TestCase):
 
     def run_key(self, *args, cwd=None):
         return subprocess.run(
-            ["python3", "-I", str(self.helper), *args],
+            ["python3", "-I", "-B", str(self.helper), *args],
             cwd=cwd or self.root,
             capture_output=True,
             text=True,
@@ -383,7 +383,7 @@ class WorkflowWiringTests(unittest.TestCase):
         self.assertIn("id: tda-key", self.compatibility)
         self.assertIn("shell: bash", self.compatibility)
         self.assertIn("set -euo pipefail", self.compatibility)
-        self.assertIn('output="$(python3 -I scripts/lib/tda-cache.py key)"', self.compatibility)
+        self.assertIn('output="$(python3 -I -B scripts/lib/tda-cache.py key)"', self.compatibility)
         self.assertIn('compat="$(sed -n \'s/^compat=//p\' <<< "$output")"', self.compatibility)
         self.assertIn('full="$(sed -n \'s/^full=//p\' <<< "$output")"', self.compatibility)
         self.assertIn(
@@ -422,9 +422,9 @@ class WorkflowWiringTests(unittest.TestCase):
         self.assertIn("steps.tda-cache.outputs.cache-hit != 'true'", self.save)
 
         guards = (SOURCE / "scripts/test-guards.sh").read_text(encoding="utf-8")
-        self.assertIn("python3 -I scripts/agent/test-tda-cache.py", guards)
+        self.assertIn("python3 -I -B scripts/agent/test-tda-cache.py", guards)
         self.assertLess(
-            guards.index("python3 -I scripts/agent/test-tda-cache.py"),
+            guards.index("python3 -I -B scripts/agent/test-tda-cache.py"),
             guards.index("scripts/agent/test-docs-cache.py"),
         )
 

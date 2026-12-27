@@ -60,7 +60,7 @@ else
   cp scripts/check_axiom_coverage.lean "$SCRIPT"
 fi
 snapshot="${snapshot_out:-$work_dir/comparator-coverage-snapshot.json}"
-python3 -I scripts/lib/comparator-coverage.py step --package "$package" --repo "$ROOT" \
+python3 -I -B scripts/lib/comparator-coverage.py step --package "$package" --repo "$ROOT" \
   --out-lean "$work_dir/comparator-coverage.lean" --out-json "$snapshot"
 cat "$work_dir/comparator-coverage.lean" >> "$SCRIPT"
 if [ "$package" = frontier ]; then
@@ -77,5 +77,5 @@ fi
 
 echo "==> lake env lean $SCRIPT"
 "$ROOT/scripts/lean.sh" lake env lean "$SCRIPT" | tee "$work_dir/lean.out"
-python3 -I "$ROOT/scripts/lib/comparator-coverage.py" verify-ok "$work_dir/lean.out" \
+python3 -I -B "$ROOT/scripts/lib/comparator-coverage.py" verify-ok "$work_dir/lean.out" \
   --snapshot "$snapshot"

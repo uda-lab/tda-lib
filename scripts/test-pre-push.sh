@@ -162,13 +162,13 @@ paths="$TMP/classifier.paths"
 matches="$TMP/classifier.matches"
 printf '%s\0' 'TDA/Basic.lean' 'TDA/with space.lean' 'scripts/check-note.txt' '.github/workflows/ci.yml' 'lakefile.toml' 'lake-manifest.json' 'lean-toolchain' 'comparator.json' > "$paths"
 printf '%s\0' $'TDA/tab\tname.lean' $'TDA/line\nname.lean' 'TDA/数学.lean' >> "$paths"
-if python3 -I "$classifier" < "$paths" > "$matches"; then
+if python3 -I -B "$classifier" < "$paths" > "$matches"; then
   pass classifier_build_categories_and_quoted_paths
 else
   fail classifier_build_categories_and_quoted_paths "build-relevant paths were missed"
 fi
 printf '%s\0' 'README.md' 'docs/guide.md' 'docbuild/lakefile.toml' 'src/comparator.json' > "$paths"
-if python3 -I "$classifier" < "$paths" > "$matches"; then
+if python3 -I -B "$classifier" < "$paths" > "$matches"; then
   fail classifier_prose_and_nested_config "non-build paths classified as build-relevant"
 else
   status=$?
@@ -188,7 +188,7 @@ frontier_gate_scripts="$(
 missed=""
 while IFS= read -r script; do
   printf '%s\0' "$script" > "$paths"
-  python3 -I "$classifier" --frontier < "$paths" > "$matches" || missed="$missed $script"
+  python3 -I -B "$classifier" --frontier < "$paths" > "$matches" || missed="$missed $script"
 done <<< "$frontier_gate_scripts"
 if [ -z "$missed" ]; then
   pass classifier_frontier_gate_scripts
@@ -196,20 +196,20 @@ else
   fail classifier_frontier_gate_scripts "not frontier-relevant:$missed"
 fi
 printf 'TDA/Main.lean' > "$paths"
-if python3 -I "$classifier" < "$paths" > "$matches"; then
+if python3 -I -B "$classifier" < "$paths" > "$matches"; then
   fail classifier_malformed_input "malformed input accepted"
 else
   status=$?
   if [ "$status" -eq 2 ]; then pass classifier_malformed_input; else fail classifier_malformed_input "expected error 2, got $status"; fi
 fi
-python3 -I - "$paths" <<'PY'
+python3 -I -B - "$paths" <<'PY'
 import sys
 with open(sys.argv[1], "wb") as output:
     for index in range(18000):
         output.write(("docs/" + str(index).zfill(6) + "x" * 120 + ".txt").encode() + b"\0")
     output.write(b"TDA/last-in-large-list.lean\0")
 PY
-if python3 -I "$classifier" < "$paths" > "$matches"; then
+if python3 -I -B "$classifier" < "$paths" > "$matches"; then
   pass classifier_large_list_no_sigpipe
 else
   fail classifier_large_list_no_sigpipe "large NUL list failed classification"
@@ -690,7 +690,7 @@ run_line "refs/heads/topic $base refs/heads/topic $base" TDA_STABLE_RELEASE=1
 assert_status 0 explicit_stable_passes
 assert_call 'check.sh --stable' explicit_stable_uses_stable_gate
 
-if python3 -I "$ROOT/scripts/test-remote-gate.py"; then
+if python3 -I -B "$ROOT/scripts/test-remote-gate.py"; then
   pass remote_gate_real_git_protocol_suite
 else
   fail remote_gate_real_git_protocol_suite "real-Git remote-gate protocol fixtures failed"

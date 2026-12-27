@@ -73,7 +73,7 @@ jobs:
           build=true
           if [ "$decided" = true ]; then
             classification_status=0
-            python3 -I scripts/lib/build-change-classifier.py \
+            python3 -I -B scripts/lib/build-change-classifier.py \
               < "$list" > "$matches" || classification_status=$?
             if [ "$classification_status" -eq 1 ]; then
               build=false
@@ -98,7 +98,7 @@ jobs:
           TDA_REUSE_MODE: enforce
           GITHUB_TOKEN: ${{ github.token }}
           BEFORE: ${{ github.event.before }}
-        run: python3 -I scripts/lib/develop-push-reuse.py evaluate
+        run: python3 -I -B scripts/lib/develop-push-reuse.py evaluate
 
       # Textual guards first: they fail in seconds, before any toolchain download.
       - name: Transient-artefact guard
@@ -191,7 +191,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          output="$(python3 -I scripts/lib/tda-cache.py key)"
+          output="$(python3 -I -B scripts/lib/tda-cache.py key)"
           compat="$(sed -n 's/^compat=//p' <<< "$output")"
           full="$(sed -n 's/^full=//p' <<< "$output")"
           if [[ ! "$compat" =~ ^[0-9a-f]{64}$ ]] || [[ ! "$full" =~ ^[0-9a-f]{64}$ ]]; then
@@ -285,7 +285,7 @@ jobs:
           trap 'rm -f "$paths"' EXIT
           git diff --no-renames --name-only -z "$range" > "$paths"
           status=0
-          python3 -I scripts/lib/build-change-classifier.py --frontier < "$paths" || status=$?
+          python3 -I -B scripts/lib/build-change-classifier.py --frontier < "$paths" || status=$?
           case "$status" in
             0) echo "build=true" >> "$GITHUB_OUTPUT" ;;
             1) echo "build=false" >> "$GITHUB_OUTPUT" ;;
