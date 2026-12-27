@@ -261,6 +261,11 @@ cross-version compatibility promise.
   list/count certificates are exposed from `TDAFrontier.Basic.ListCounts`.
 - `TDA.Simplicial.Localization.encCycle` defines the right-nested Boolean-list encoding
   of an explicit cycle wire, with unary face entries and a binary support threshold.
+- `TDA.Simplicial.Localization.unit_poly` proves that the exact equation-to-cycle emitter
+  `emitUnit` is polynomial-time computable from `encEq` to `encCycle`, with the emitted
+  threshold `3 * k` computed in binary. `TDAFrontier.Basic.ListPrefixes` provides
+  exclusive prefix-sum lookup and ordered offset-zip certificates for the other Frontier
+  families.
 
 - Finite-grid interleaving tests in `TDA.Reeb.Complexity.RoundTrip`: `Round` records the two
   composite maps on a second grid, and `tables_iff` characterizes specified-radius interleavings

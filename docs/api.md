@@ -1917,6 +1917,13 @@ computability, and `systemOfDM_iff` gives exact YES-membership correspondence.
 by the reduction and available to the other Frontier families.
 `TDA.Simplicial.Localization.encCycle` encodes explicit face-record lists and edge-bit
 lists with unary entries and a binary support threshold.
+`unit_poly` proves `ComputableInPolyTime emitUnit encEq encCycle` for the exact emitter
+`TDA.Simplicial.Localization.emitUnit`: on a valid equation wire it computes every vertex, edge
+and triangle record and the paired edge bits in emitted order, with threshold `3 * k` in binary;
+on an invalid wire it returns `([[]], [], 0)`. `TDAFrontier.Basic.ListPrefixes` provides
+`partialSums_dropLast_getD`, the exclusive prefix sum stored at an index of
+`xs.partialSums.dropLast`, and `zip_map_partialSums_dropLast_eq_prefix`, which pairs each entry
+of a duplicate-free list with the sum of the widths of the entries before it.
 
 `TDA.Simplicial.LocalizationTransferClientExamples` (imported by `TDA.Simplicial.Examples`) uses the
 rounding, the transfer and the wires as a client would.
