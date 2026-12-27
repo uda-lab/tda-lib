@@ -14109,6 +14109,22 @@ The helper theorems include `AffineForm.eval_interpolate`,
 corner maximum, a diagonal with different formulas on its two sides, concurrent and
 degenerate cuts, and a maximum attained on a box side.
 
+Import `TDA.Persistence.PositiveSlopeBoxCandidates` to apply these results to slice costs on a
+closed slope/intercept box `B` with `0 < B.pLo`. `positiveSlopeRealValue X Y (m, b)` is the real
+value of the weighted slice bottleneck on the line of slope `m > 0` and intercept `b`, and zero at
+nonpositive slopes. With equal essential counts the bottleneck is finite
+(`ofReal_positiveSlopeRealValue`) and `positiveSlopeRealValue_continuousOn` gives continuity at
+positive slopes. `positiveSlopeForms X Y B` consists of the affine-switch cuts of the two grade
+sets, which include the cut at slope one, and the four box sides
+(`mem_positiveSlopeForms_iff`, `positiveSlopeForms_hasSideForms`); points with equal sign vectors
+lie in one `AffineSwitch.SameCell` (`sameCell_of_positiveSlopeForms_signVector_eq`).
+`positiveSlopeRealValue_hasOpenCellFormula` turns
+`MatrixPresentation.weightedSliceBottleneck_active_cost_on_cell` into the formula required on
+every open sign class: the value zero, or an absolute affine numerator over `δ` at slopes at most
+one and over `δ` times the slope at larger slopes. `exists_positiveSlope_candidate_dominating`
+is the resulting bound of every value on `B` by the value at a candidate point.
+`TDA.Persistence.PositiveSlopeBoxClientExamples` uses these premises on `[1, 2] × [-1, 1]`.
+
 ## Finite affine endpoint-cost arrangement
 
 `TDA.Persistence.EndpointCostSign` proves the two-factor sign identity for

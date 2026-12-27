@@ -437,3 +437,4 @@ import TDA.Persistence.InterleavingComplexity.WireExamples
 import TDA.Persistence.InterleavingComplexityWireClientExamples
 import TDA.Persistence.SliceOccurrenceLabelClientExamples
 import TDA.Persistence.LabeledOccurrenceInterleavingExamples
+import TDA.Persistence.PositiveSlopeBoxClientExamples
