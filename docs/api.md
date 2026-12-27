@@ -7702,7 +7702,7 @@ comparison, equality of `1/2` and `2/4`, addition to `8/8`, subtraction to posit
 zero-denominator and negative-zero inputs, invalid-shift fallback, and empty, equal-height and
 increasing-grid scans.
 
-Import `TDAFrontier.Reeb.Complexity.Syntax` for the total raw scans `validPair` and `validReeb`.
+Import `TDAFrontier.Reeb.Complexity.Encoding` for the total raw scans `validPair` and `validReeb`.
 `validPair_eq_readPair_isSome` and `validReeb_eq_readR_isSome` identify them with parser success
 on every raw code. Both scans check exact block counts, false vertex markers and binary endpoints
 against adjacent widths. The TDA wire bridges `TDA.Reeb.Complexity.readPair_isSome_eq` and

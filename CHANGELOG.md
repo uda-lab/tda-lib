@@ -14,7 +14,7 @@ cross-version compatibility promise.
   comparisons, and one add/subtract step. Their specifications agree with `WireFraction` reads,
   and occurrence counts for diagram and decision codes are bounded by their encoded lengths.
 
-- `TDAFrontier.Reeb.Complexity.Syntax` adds total raw scans for common-grid pairs and Reeb
+- `TDAFrontier.Reeb.Complexity.Encoding` adds total raw scans for common-grid pairs and Reeb
   inputs, with parser-success equations and polynomial-time certificates under the shared
   encodings. It also certifies the existing merge validator; Reeb scans preserve parallel arc
   occurrences, while merge syntax requires a singleton terminal level and ascending left indices.

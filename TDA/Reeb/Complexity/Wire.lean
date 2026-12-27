@@ -1,3 +1,4 @@
+import Mathlib.Data.List.GetD
 import TDA.Reeb.Complexity.Cells
 import TDA.Reeb.Complexity.Merge
 import TDA.Reeb.Complexity.WireFraction
@@ -212,18 +213,6 @@ theorem readM_counts {x : DecisionCode} {g : Grid n} {X Y : Merge n} {r : Radius
       (List.ofFn Y.layers.arcs).sum = (x.2.2.2.2.map List.length).sum) :=
   readR_counts (readR_of_readM h)
 
-/-- Pair decoding succeeds exactly when its raw grid and both diagram blocks decode. -/
-private theorem list_getD_eq_getElem {α : Type} (xs : List α) (fallback : α)
-    (i : ℕ) (hi : i < xs.length) : xs.getD i fallback = xs[i]'hi := by
-  induction xs generalizing i with
-  | nil => simp at hi
-  | cons head tail ih =>
-    cases i with
-    | zero => rfl
-    | succ i =>
-      have hi' : i < tail.length := by simpa using hi
-      simpa using ih i hi'
-
 /-- Reading one fixed-length pair succeeds exactly when its three readers succeed. -/
 private theorem readPairAt_isSome_eq (x : IsoCode) (h : x.1.length = n + 1) :
     (readPairAt x h).isSome =
@@ -261,7 +250,7 @@ theorem readPair_isSome_eq (x : IsoCode) :
         (fun i : Fin (n + 1) => (first :: rest).getD i.val (false, 0, 1)) := by
       funext i
       have hi : i.val < (first :: rest).length := by rw [hlen]; exact i.isLt
-      exact (list_getD_eq_getElem _ _ _ hi).symm
+      exact (List.getD_eq_getElem (first :: rest) (false, 0, 1) hi).symm
     have hgridEq := congrArg WireFraction.readGrid hheight
     rw [readPair_at_length _ hlen]
     have hmap :

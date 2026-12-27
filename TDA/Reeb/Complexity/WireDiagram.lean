@@ -1,3 +1,4 @@
+import Mathlib.Data.List.GetD
 import TDA.Reeb.Complexity.Merge
 
 namespace TDA.Reeb.Complexity
@@ -11,17 +12,6 @@ variable {n : ℕ}
 
 private def block {α : Type} {k : ℕ} (xs : List α) (h : xs.length = k) (i : Fin k) : α :=
   xs[i.val]'(h.symm ▸ i.isLt)
-
-private theorem list_getD_eq_getElem {α : Type} (xs : List α) (fallback : α)
-    (i : ℕ) (hi : i < xs.length) : xs.getD i fallback = xs[i]'hi := by
-  induction xs generalizing i with
-  | nil => simp at hi
-  | cons head tail ih =>
-    cases i with
-    | zero => rfl
-    | succ i =>
-      have hi' : i < tail.length := by simpa using hi
-      simpa using ih i hi'
 
 @[simp] private theorem block_ofFn {α : Type} {k : ℕ} (f : Fin k → α) (i : Fin k)
     (h : (List.ofFn f).length = k) : block (List.ofFn f) h i = f i := by
@@ -159,7 +149,7 @@ private theorem layers_left_map_eq (d : DiagramCode) (hv : d.1.length = n + 1)
     (d.2.getD e.val []).map Prod.fst =
       List.ofFn (fun a : Fin (arcBlock d he e).length => ((layers d hv he hb).left e a).val) := by
   have hi : e.val < d.2.length := by omega
-  have hget := list_getD_eq_getElem d.2 [] e.val hi
+  have hget := List.getD_eq_getElem d.2 [] hi
   apply List.ext_getElem
   · simp only [List.length_map, List.length_ofFn]
     change (d.2.getD e.val []).length = (d.2[e.val]'(he.symm ▸ e.isLt)).length
@@ -189,12 +179,12 @@ private theorem asMerge_layers_raw_eq (d : DiagramCode) (hv : d.1.length = n + 1
   let L := layers d hv he hb
   have hwidth (e : Fin n) : L.verts e.castSucc = (d.1.getD e.val []).length := by
     have hi : e.val < d.1.length := by omega
-    have hget := list_getD_eq_getElem d.1 [] e.val hi
+    have hget := List.getD_eq_getElem d.1 [] hi
     dsimp [L, layers, widths, block]
     exact congrArg List.length hget.symm
   have hterminal : L.verts (Fin.last n) = (d.1.getD n []).length := by
     have hi : n < d.1.length := by omega
-    have hget := list_getD_eq_getElem d.1 [] n hi
+    have hget := List.getD_eq_getElem d.1 [] hi
     dsimp [L, layers, widths, block]
     exact congrArg List.length hget.symm
   have hleft (e : Fin n) :
