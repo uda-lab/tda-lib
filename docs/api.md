@@ -3527,6 +3527,14 @@ validated input with an exact `wireBits` length, acceptance is equivalent to val
 decoded certificate at unit shift, including its six support masks and four matrix equations.
 `TDA.Persistence.InterleavingComplexity.wireCertificateCheck_poly` certifies that exact checker
 under `encProd encPair encBits` to `encBool`.
+`TDAFrontier.Persistence.InterleavingComplexity.Membership` adds the total `verify` wrapper,
+which checks the exact certificate prefix and requires a false suffix. `verify_iff` states its
+parser, prefix and checker semantics; `verify_exactLength_iff` gives the exact witness length
+`2 * (n + 1)^2` for encoded input length `n`; `verify_poly` certifies the full wrapper and
+`one_mem_NP` proves membership of the validated rational input problem in NP. The proof-level
+fixtures check the empty, one-generator, repeated-generator, boundary-short-prefix, ragged-row,
+zero-denominator and unsupported-coefficient cases. Their accepted input/witness lengths are
+7/128, 349/245000 and 691/957728, with prefix lengths 0, 2 and 8.
 
 ### Finite presentations of categorical colimits
 

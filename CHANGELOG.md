@@ -497,6 +497,12 @@ cross-version compatibility promise.
   `wireCertificateCheck_poly` certifies this exact checker under `encProd encPair encBits` to
   `encBool`.
 
+- Part 3 of Issue #1694 defines the total `verify` wrapper, proves its parser/checker/padding
+  characterization and exact quadratic witness-length characterization, and establishes
+  `problem ∈ NP encPair`. Proof-level fixtures cover empty, one-generator, repeated-generator,
+  short-prefix, malformed-row, zero-denominator and unsupported-coefficient cases, including the
+  corrected exact input/witness lengths 7/128, 349/245000 and 691/957728.
+
 - Unit-edge subdivision with independent collars: `TDA.Simplicial.Localization.mesh` subdivides a
   `Plan` (a complex of dimension at most two with positive edge weights and a positive collar
   depth) by replacing each edge with a path of unit segments and each triangle with its own
