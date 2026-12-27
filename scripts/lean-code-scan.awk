@@ -14,7 +14,10 @@
 # keyword: it reads tokens only up to the first one that cannot belong to the header (optional
 # `module` and `prelude`, then `[public|private] [meta] import [all] <module>` items), so an
 # `import` inside a command body is never reported, and takes each line number from the same
-# tokens it recognises imports in. mode=import and mode=imports may be invoked on multiple files;
+# tokens it recognises imports in. mode=body prints what is left of a file without its comments
+# and header imports: the text of every non-blank line, literals included, with each comment
+# replaced by a space (scripts/check-pin-types.sh compares two versions of a file by it). A line
+# holding both an import and a later command is printed whole. mode=import and mode=imports may be invoked on multiple files;
 # state resets per file, and the accumulated per-file import list is only resolved once the
 # whole file has been scanned (at the next file's FNR==1, or at END for the last file), so a
 # block comment that falls between `import` and the module name on separate tokens is
@@ -78,7 +81,7 @@ BEGIN { q = "\047"; G = "«"; GC = "»"; LG = length(G); LGC = length(GC); SENTI
 }
 FNR == 1 {
   if (mode == "import-lines" && hstate == 3) emitHeaderImport()
-  if (mode == "import-lines") { hstate = 0; hdone = 0; import_file = FILENAME }
+  if (mode == "import-lines" || mode == "body") { hstate = 0; hdone = 0; import_file = FILENAME }
   if ((mode == "import" || mode == "imports") && import_file != "") {
     if (mode == "import") {
       if (moduleHasImport(import_code, import_target))
@@ -93,9 +96,16 @@ FNR == 1 {
 mode == "import-lines" && hdone { next }
 {
   line = $0; code = ""; inLine = 0; trailing = ""
-  n = length(line); i = 1
+  n = length(line); i = 1; text = ""; joined = 0; last = 1; skipping = 0
   while (i <= n) {
     c = substr(line, i, 1); two = substr(line, i, 2)
+    if (mode == "body") {                          # copy what the previous step consumed
+      if (skipping) joinAtComment()
+      else copyText(substr(line, last, i - last))
+      last = i
+      if (inStr) skipping = hole > 0 && (holeCmt > 0 || inLine || (!holeStr && (two == "/-" || two == "--")))
+      else skipping = depth > 0 || inLine || two == "/-" || two == "--"
+    }
     if (inStr && hole > 0) {                       # inside an interpolation hole: Lean code
       if (holeCmt > 0) {                            # block comment inside the hole
         if (two == "-/") { holeCmt--; i += 2; continue }
@@ -131,7 +141,7 @@ mode == "import-lines" && hdone { next }
     if (inLine) { i++; continue }
     if (substr(line, i, LG) == G) {
       j = skipGuillemets(line, i)
-      keepEscapes = mode == "import" || mode == "imports" || mode == "import-lines"
+      keepEscapes = mode == "import" || mode == "imports" || mode == "import-lines" || mode == "body"
       code = code (keepEscapes ? substr(line, i, j - i) : opaqueEscape(line, i, j))
       i = j; continue
     }
@@ -170,6 +180,14 @@ mode == "import-lines" && hdone { next }
   } else if (mode == "import-lines") {
     nt = split(protectEscapes(code), toks, /[[:space:]]+/)
     for (k = 1; k <= nt && !hdone; k++) if (toks[k] != "") headerToken(toks[k], FNR)
+  } else if (mode == "body") {
+    if (!skipping) copyText(substr(line, last))
+    if (!hdone) {
+      nt = split(protectEscapes(code), toks, /[[:space:]]+/)
+      for (k = 1; k <= nt && !hdone; k++) if (toks[k] != "") headerToken(toks[k], FNR)
+    }
+    sub(/[[:space:]]+$/, "", text)
+    if (hdone && text != "") print text
   } else {
     print "lean-code-scan.awk: unknown mode '" mode "'" > "/dev/stderr"; exit 2
   }
@@ -334,6 +352,17 @@ function protectEscapes(s,   protected, i, n, j, escaped) {
   }
   return protected
 }
+# mode=body: a comment and the blanks around it count as one space, so that adding, editing or
+# removing a comment inside a line leaves the printed text unchanged. Indentation is kept.
+function joinAtComment() {
+  if (joined || text !~ /[^[:space:]]/) return
+  sub(/[[:space:]]+$/, "", text); text = text " "; joined = 1
+}
+function copyText(s) {
+  if (joined) sub(/^[[:space:]]+/, "", s)
+  if (s == "") return
+  text = text s; joined = 0
+}
 # mode=import-lines: feeds one code token of the module header with its line. hstate 0 expects
 # a header item, 1 a module name or `all` after `import`, 2 a module name after `import all`,
 # 3 has read a module name that a following `.Name` token (or its own trailing dot) may extend.
@@ -346,13 +375,15 @@ function headerToken(t, ln) {
   if (hstate == 1 && t == "all") { hstate = 2; return }
   if (hstate == 1 || hstate == 2) { hmod = t; hstate = 3; return }
   if (t == "import") { hstate = 1; himpline = ln; return }
+  if (mode == "body" && (t == "module" || t == "prelude")) print t
   if (t == "module" || t == "prelude" || t == "public" || t == "private" || t == "meta") return
   hdone = 1
 }
 function emitHeaderImport(   module) {
+  hstate = 0
+  if (mode == "body") return
   module = hmod; gsub(SENTINEL, " ", module)
   printf "%s:%d:%s\n", import_file, himpline, normalizeEscapedModule(module)
-  hstate = 0
 }
 # Strips every `«…»` escape in a dotted module name down to its body (`«Foo».«Bar»` ->
 # `Foo.Bar`), matching Lean's own treatment of `«…»` as syntax for writing an identifier that
