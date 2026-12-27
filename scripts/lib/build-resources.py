@@ -54,10 +54,22 @@ def nested_projects(root):
 
 
 def check_project(root, project):
+    """Accept a workspace of this checkout under any alias; compare resolved directories.
+
+    resources() resolves the same directories, so an accepted alias is always locked.
+    """
     root = Path(root).resolve()
-    projects = set(nested_projects(root))
+    projects = {nested.resolve() for nested in nested_projects(root)}
     if Path(project).resolve() not in projects | {root}:
         raise ValueError(f'{project}: run the Lake wrapper from its own checkout, docbuild, or frontier')
+
+
+def check_no_overrides(workspace):
+    """Lake reads this file only from the workspace root; its entries replace the manifest's."""
+    overrides = workspace / '.lake/package-overrides.json'
+    if os.path.lexists(overrides):
+        raise ValueError(f'{overrides}: Lake package overrides can add unguarded dependency '
+                         'paths; remove this file')
 
 
 def resources(root):
@@ -117,9 +129,9 @@ def resources(root):
                 if dependency.is_dir():
                     visit(dependency)
 
-    visit(Path(root))
-    for project in nested_projects(Path(root)):
-        visit(project)
+    for workspace in (Path(root), *nested_projects(Path(root))):
+        check_no_overrides(workspace)
+        visit(workspace)
     return sorted(str(path) for path in paths)
 
 

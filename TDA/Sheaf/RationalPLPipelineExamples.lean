@@ -1,6 +1,5 @@
 import TDA.Persistence.Morse.MatchingSchedule
-import TDA.Sheaf.RationalPLPipeline
-import TDA.Sheaf.RationalPLPipelineCertificates
+import TDA.Sheaf.RationalPLRestrictionBarcode
 import TDA.Sheaf.RationalPointProjectionExamples
 
 /-!
@@ -21,60 +20,6 @@ open RationalPLStars RationalPointProjection RationalGraded RationalPLBarcode
 open RationalPLNerve (facets encode res F)
 
 variable {n : ℕ}
-
-/-- Grade-zero nerve inputs in order of stars, including the two exterior windows
-when there is at least one cut. -/
-def nerves (X : PL n) (v : Pt) : List Input :=
-  List.ofFn fun i => encode X v (win (cuts X v) i)
-
-private def size (xs : Input) (d : ℕ) := (activeRepresentatives xs d 0).length
-
-private def rows (small large : Input) (d : ℕ) : List (List F) :=
-  List.ofFn fun i => List.ofFn fun j => (res small large d).getD 0 i j
-
-private theorem rows_eq (xs ys : Input) (d : ℕ) :
-    rows xs ys d =
-      List.ofFn fun i : Fin (size xs d) => List.ofFn fun j : Fin (size ys d) =>
-        match runHomologyMap xs ys d 0 0 id with
-        | none => (0 : F)
-        | some rs => ((rs[j.val]?).bind fun r => r[i.val]?).getD 0 := by
-  unfold rows res
-  cases runHomologyMap xs ys d 0 0 id <;> rfl
-
-private def readNerves (m : ℕ) (ns : List Input) (d : ℕ) :=
-  let U := fun i : Fin (2 * m + 1) => ns[i.val]?.getD []
-  (List.ofFn fun i => size (U i) d,
-    List.ofFn fun a => rows (U (tgt (orient m) a)) (U (src (orient m) a)) d)
-
-private theorem read_stars (X : PL n) (v : Pt) (d : ℕ) :
-    restrictions (stars X v d) = readNerves (cuts X v).length (nerves X v) d := by
-  simp only [readNerves, nerves, List.getElem?_ofFn, Fin.isLt, dite_true, Option.getD_some]
-  rfl
-
-private def fromRows (N : ℕ) (ts : List (List ℕ)) : ImageRankTable N :=
-  Vector.ofFn fun i => Vector.ofFn fun j => ((ts[i.val]?.getD [])[j.val]?).getD 0
-
-private theorem fromRows_ranks {m : ℕ} {o : Fin m → Bool} (A : PathData o) :
-    fromRows (m + 1) (ranks A) = Recovery.rankTable A := by
-  apply Vector.ext
-  intro i hi
-  apply Vector.ext
-  intro j hj
-  simp only [fromRows, Vector.getElem_ofFn, ranks, List.getElem?_ofFn, hi, hj,
-    dite_true, Option.getD_some, imageRank]
-
-private def fromRanks (p : List ℚ) (d : ℕ) (ts : List (List ℕ)) : List Bar :=
-  if h : p.Pairwise (· < ·) then
-    let hp : StrictMono p.get := fun _ _ hij => List.pairwise_iff_get.1 h _ _ hij
-    (imageBarcodeOfTable (fromRows (2 * p.length + 1) ts)).map fun J =>
-      (decorate p.get hp J, (d : ℤ))
-  else []
-
-private theorem assemble (X : PL n) (v : Pt) :
-    bars X v = (List.range (facets X).length).flatMap fun d =>
-      fromRanks (cuts X v) d (ranks (stars X v d)) := by
-  simp only [fromRanks, dite_eq_left (cuts_pairwise X v), fromRows_ranks]
-  rfl
 
 /-- Horizontal direction. -/
 def x : Pt := (1, 0)
@@ -97,7 +42,7 @@ theorem nerves_Ax : nerves A x = [[], [({0}, 0)], [], [({1}, 0)], []] := by
   decide +kernel
 
 theorem restrictions_Ax_0 : restrictions (stars A x 0) = ([0, 1, 0, 1, 0], [[], [], [], []]) := by
-  rw [read_stars, cuts_Ax, nerves_Ax]
+  rw [restrictions_stars, cuts_Ax, nerves_Ax]
   decide +kernel
 
 theorem ranks_Ax_0 :
@@ -110,7 +55,7 @@ theorem ranks_Ax_0 :
     decide +kernel
 
 theorem restrictions_Ax_1 : restrictions (stars A x 1) = ([0, 0, 0, 0, 0], [[], [], [], []]) := by
-  rw [read_stars, cuts_Ax, nerves_Ax]
+  rw [restrictions_stars, cuts_Ax, nerves_Ax]
   decide +kernel
 
 theorem ranks_Ax_1 :
@@ -124,7 +69,7 @@ theorem ranks_Ax_1 :
 
 theorem bars_Ax : bars A x = [(.icc 0 0 le_rfl, 0), (.icc 1 1 le_rfl, 0)] := by
   have hf : List.range (facets A).length = [0, 1] := by decide +kernel
-  rw [assemble, hf]
+  rw [bars_eq_barsOfRanks, hf]
   simp only [List.flatMap_cons, List.flatMap_nil, ranks_Ax_0, ranks_Ax_1, cuts_Ax]
   decide +kernel
 
@@ -134,7 +79,7 @@ theorem nerves_Ay : nerves A y = [[], [({0}, 0)], [], [({1}, 0)], []] := by
   decide +kernel
 
 theorem restrictions_Ay_0 : restrictions (stars A y 0) = ([0, 1, 0, 1, 0], [[], [], [], []]) := by
-  rw [read_stars, cuts_Ay, nerves_Ay]
+  rw [restrictions_stars, cuts_Ay, nerves_Ay]
   decide +kernel
 
 theorem ranks_Ay_0 :
@@ -147,7 +92,7 @@ theorem ranks_Ay_0 :
     decide +kernel
 
 theorem restrictions_Ay_1 : restrictions (stars A y 1) = ([0, 0, 0, 0, 0], [[], [], [], []]) := by
-  rw [read_stars, cuts_Ay, nerves_Ay]
+  rw [restrictions_stars, cuts_Ay, nerves_Ay]
   decide +kernel
 
 theorem ranks_Ay_1 :
@@ -161,7 +106,7 @@ theorem ranks_Ay_1 :
 
 theorem bars_Ay : bars A y = [(.icc 0 0 le_rfl, 0), (.icc 1 1 le_rfl, 0)] := by
   have hf : List.range (facets A).length = [0, 1] := by decide +kernel
-  rw [assemble, hf]
+  rw [bars_eq_barsOfRanks, hf]
   simp only [List.flatMap_cons, List.flatMap_nil, ranks_Ay_0, ranks_Ay_1, cuts_Ay]
   decide +kernel
 
@@ -171,7 +116,7 @@ theorem nerves_Bx : nerves B x = [[], [({0}, 0)], [], [({1}, 0)], []] := by
   decide +kernel
 
 theorem restrictions_Bx_0 : restrictions (stars B x 0) = ([0, 1, 0, 1, 0], [[], [], [], []]) := by
-  rw [read_stars, cuts_Bx, nerves_Bx]
+  rw [restrictions_stars, cuts_Bx, nerves_Bx]
   decide +kernel
 
 theorem ranks_Bx_0 :
@@ -184,7 +129,7 @@ theorem ranks_Bx_0 :
     decide +kernel
 
 theorem restrictions_Bx_1 : restrictions (stars B x 1) = ([0, 0, 0, 0, 0], [[], [], [], []]) := by
-  rw [read_stars, cuts_Bx, nerves_Bx]
+  rw [restrictions_stars, cuts_Bx, nerves_Bx]
   decide +kernel
 
 theorem ranks_Bx_1 :
@@ -198,7 +143,7 @@ theorem ranks_Bx_1 :
 
 theorem bars_Bx : bars B x = [(.icc 0 0 le_rfl, 0), (.icc 1 1 le_rfl, 0)] := by
   have hf : List.range (facets B).length = [0, 1] := by decide +kernel
-  rw [assemble, hf]
+  rw [bars_eq_barsOfRanks, hf]
   simp only [List.flatMap_cons, List.flatMap_nil, ranks_Bx_0, ranks_Bx_1, cuts_Bx]
   decide +kernel
 
@@ -208,7 +153,7 @@ theorem nerves_By : nerves B y = [[], [({1}, 0)], [], [({0}, 0)], []] := by
   decide +kernel
 
 theorem restrictions_By_0 : restrictions (stars B y 0) = ([0, 1, 0, 1, 0], [[], [], [], []]) := by
-  rw [read_stars, cuts_By, nerves_By]
+  rw [restrictions_stars, cuts_By, nerves_By]
   decide +kernel
 
 theorem ranks_By_0 :
@@ -221,7 +166,7 @@ theorem ranks_By_0 :
     decide +kernel
 
 theorem restrictions_By_1 : restrictions (stars B y 1) = ([0, 0, 0, 0, 0], [[], [], [], []]) := by
-  rw [read_stars, cuts_By, nerves_By]
+  rw [restrictions_stars, cuts_By, nerves_By]
   decide +kernel
 
 theorem ranks_By_1 :
@@ -235,7 +180,7 @@ theorem ranks_By_1 :
 
 theorem bars_By : bars B y = [(.icc 0 0 le_rfl, 0), (.icc 1 1 le_rfl, 0)] := by
   have hf : List.range (facets B).length = [0, 1] := by decide +kernel
-  rw [assemble, hf]
+  rw [bars_eq_barsOfRanks, hf]
   simp only [List.flatMap_cons, List.flatMap_nil, ranks_By_0, ranks_By_1, cuts_By]
   decide +kernel
 
@@ -245,7 +190,7 @@ theorem nerves_Ag : nerves A g = [[], [({0}, 0)], [], [({1}, 0)], []] := by
   decide +kernel
 
 theorem restrictions_Ag_0 : restrictions (stars A g 0) = ([0, 1, 0, 1, 0], [[], [], [], []]) := by
-  rw [read_stars, cuts_Ag, nerves_Ag]
+  rw [restrictions_stars, cuts_Ag, nerves_Ag]
   decide +kernel
 
 theorem ranks_Ag_0 :
@@ -258,7 +203,7 @@ theorem ranks_Ag_0 :
     decide +kernel
 
 theorem restrictions_Ag_1 : restrictions (stars A g 1) = ([0, 0, 0, 0, 0], [[], [], [], []]) := by
-  rw [read_stars, cuts_Ag, nerves_Ag]
+  rw [restrictions_stars, cuts_Ag, nerves_Ag]
   decide +kernel
 
 theorem ranks_Ag_1 :
@@ -272,7 +217,7 @@ theorem ranks_Ag_1 :
 
 theorem bars_Ag : bars A g = [(.icc 0 0 le_rfl, 0), (.icc 2 2 le_rfl, 0)] := by
   have hf : List.range (facets A).length = [0, 1] := by decide +kernel
-  rw [assemble, hf]
+  rw [bars_eq_barsOfRanks, hf]
   simp only [List.flatMap_cons, List.flatMap_nil, ranks_Ag_0, ranks_Ag_1, cuts_Ag]
   decide +kernel
 
@@ -282,7 +227,7 @@ theorem nerves_Bg : nerves B g = [[], [({0}, 0), ({1}, 0)], []] := by
   decide +kernel
 
 theorem restrictions_Bg_0 : restrictions (stars B g 0) = ([0, 2, 0], [[], []]) := by
-  rw [read_stars, cuts_Bg, nerves_Bg]
+  rw [restrictions_stars, cuts_Bg, nerves_Bg]
   decide +kernel
 
 theorem ranks_Bg_0 : ranks (stars B g 0) = [[0, 0, 0], [0, 2, 0], [0, 0, 0]] := by
@@ -293,7 +238,7 @@ theorem ranks_Bg_0 : ranks (stars B g 0) = [[0, 0, 0], [0, 2, 0], [0, 0, 0]] := 
     decide +kernel
 
 theorem restrictions_Bg_1 : restrictions (stars B g 1) = ([0, 0, 0], [[], []]) := by
-  rw [read_stars, cuts_Bg, nerves_Bg]
+  rw [restrictions_stars, cuts_Bg, nerves_Bg]
   decide +kernel
 
 theorem ranks_Bg_1 : ranks (stars B g 1) = [[0, 0, 0], [0, 0, 0], [0, 0, 0]] := by
@@ -305,7 +250,7 @@ theorem ranks_Bg_1 : ranks (stars B g 1) = [[0, 0, 0], [0, 0, 0], [0, 0, 0]] := 
 
 theorem bars_Bg : bars B g = [(.icc 1 1 le_rfl, 0), (.icc 1 1 le_rfl, 0)] := by
   have hf : List.range (facets B).length = [0, 1] := by decide +kernel
-  rw [assemble, hf]
+  rw [bars_eq_barsOfRanks, hf]
   simp only [List.flatMap_cons, List.flatMap_nil, ranks_Bg_0, ranks_Bg_1, cuts_Bg]
   decide +kernel
 
@@ -379,7 +324,7 @@ theorem nerves_emptyPL : nerves emptyPL x = [[]] := by
 
 theorem bars_emptyPL : bars emptyPL x = [] := by
   have hf : List.range (facets emptyPL).length = [] := by decide +kernel
-  rw [assemble, hf]
+  rw [bars_eq_barsOfRanks, hf]
   rfl
 
 theorem run_emptyPL_emptyPL : run emptyPL emptyPL [x] = some ([(x, [], [], 0)], 0) := by
@@ -403,7 +348,7 @@ theorem nerves_point : nerves point x = [[], [({0}, 0)], []] := by
   decide +kernel
 
 theorem restrictions_point_0 : restrictions (stars point x 0) = ([0, 1, 0], [[], []]) := by
-  rw [read_stars, cuts_point, nerves_point]
+  rw [restrictions_stars, cuts_point, nerves_point]
   decide +kernel
 
 theorem ranks_point_0 : ranks (stars point x 0) = [[0, 0, 0], [0, 1, 0], [0, 0, 0]] := by
@@ -415,7 +360,7 @@ theorem ranks_point_0 : ranks (stars point x 0) = [[0, 0, 0], [0, 1, 0], [0, 0, 
 
 theorem bars_point : bars point x = [(.icc 1 1 le_rfl, 0)] := by
   have hf : List.range (facets point).length = [0] := by decide +kernel
-  rw [assemble, hf]
+  rw [bars_eq_barsOfRanks, hf]
   simp only [List.flatMap_cons, List.flatMap_nil, ranks_point_0, cuts_point]
   decide +kernel
 
@@ -429,7 +374,7 @@ theorem nerves_doublePoint : nerves doublePoint x = [[], [({0}, 0), ({1}, 0)], [
 
 theorem restrictions_doublePoint_0 :
     restrictions (stars doublePoint x 0) = ([0, 2, 0], [[], []]) := by
-  rw [read_stars, cuts_doublePoint, nerves_doublePoint]
+  rw [restrictions_stars, cuts_doublePoint, nerves_doublePoint]
   decide +kernel
 
 theorem ranks_doublePoint_0 :
@@ -442,7 +387,7 @@ theorem ranks_doublePoint_0 :
 
 theorem restrictions_doublePoint_1 :
     restrictions (stars doublePoint x 1) = ([0, 0, 0], [[], []]) := by
-  rw [read_stars, cuts_doublePoint, nerves_doublePoint]
+  rw [restrictions_stars, cuts_doublePoint, nerves_doublePoint]
   decide +kernel
 
 theorem ranks_doublePoint_1 :
@@ -455,7 +400,7 @@ theorem ranks_doublePoint_1 :
 
 theorem bars_doublePoint : bars doublePoint x = [(.icc 1 1 le_rfl, 0), (.icc 1 1 le_rfl, 0)] := by
   have hf : List.range (facets doublePoint).length = [0, 1] := by decide +kernel
-  rw [assemble, hf]
+  rw [bars_eq_barsOfRanks, hf]
   simp only [List.flatMap_cons, List.flatMap_nil, ranks_doublePoint_0,
     ranks_doublePoint_1, cuts_doublePoint]
   decide +kernel
@@ -486,8 +431,8 @@ theorem nerves_Q :
 
 theorem restrictions_Q_0 :
     restrictions (stars Q x 0) = ([0, 1, 1, 1, 0], [[], [[1]], [[1]], []]) := by
-  rw [read_stars, cuts_Q, nerves_Q]
-  simp only [readNerves, rows_eq, size, runHomologyMap, homologyMapRows_eq_map,
+  rw [restrictions_stars, cuts_Q, nerves_Q]
+  simp only [nerveRestrictions, nerveRows_eq, nerveDim, runHomologyMap, homologyMapRows_eq_map,
     normalCoordinateVector, activeRepresentatives, representedOccurrences,
     pairedRepresentative, pairedVector, change,
     essentialIndices, pivotPairs, reduced, trace, boundary_eq_coverIncidence]
@@ -503,8 +448,8 @@ theorem ranks_Q_0 :
     decide +kernel
 
 theorem restrictions_Q_1 : restrictions (stars Q x 1) = ([0, 0, 0, 0, 0], [[], [], [], []]) := by
-  rw [read_stars, cuts_Q, nerves_Q]
-  simp only [readNerves, rows_eq, size, runHomologyMap, homologyMapRows_eq_map,
+  rw [restrictions_stars, cuts_Q, nerves_Q]
+  simp only [nerveRestrictions, nerveRows_eq, nerveDim, runHomologyMap, homologyMapRows_eq_map,
     normalCoordinateVector, activeRepresentatives, representedOccurrences,
     pairedRepresentative, pairedVector, change,
     essentialIndices, pivotPairs, reduced, trace, boundary_eq_coverIncidence]
@@ -521,7 +466,7 @@ theorem ranks_Q_1 :
 
 theorem bars_Q : bars Q x = [(.icc 0 2 (by decide), 0)] := by
   have hf : List.range (facets Q).length = [0, 1] := by decide +kernel
-  rw [assemble, hf]
+  rw [bars_eq_barsOfRanks, hf]
   simp only [List.flatMap_cons, List.flatMap_nil, ranks_Q_0, ranks_Q_1, cuts_Q]
   decide +kernel
 
@@ -544,7 +489,7 @@ theorem nerves_D :
 theorem restrictions_D_0 :
     restrictions (stars D x 0) =
       ([0, 1, 1, 1, 1, 1, 0], [[], [[1]], [[1]], [[1]], [[1]], []]) := by
-  rw [read_stars, cuts_D, nerves_D]
+  rw [restrictions_stars, cuts_D, nerves_D]
   decide +kernel
 
 theorem ranks_D_0 :
@@ -560,7 +505,7 @@ theorem ranks_D_0 :
 
 theorem bars_D : bars D x = [(.icc 0 2 (by decide), 0)] := by
   have hf : List.range (facets D).length = [0] := by decide +kernel
-  rw [assemble, hf]
+  rw [bars_eq_barsOfRanks, hf]
   simp only [List.flatMap_cons, List.flatMap_nil, ranks_D_0, cuts_D]
   decide +kernel
 
@@ -577,8 +522,8 @@ theorem nerves_C :
   decide +kernel
 
 theorem restrictions_C_0 : restrictions (stars C x 0) = ([0, 1, 0], [[], []]) := by
-  rw [read_stars, cuts_C, nerves_C]
-  simp only [readNerves, rows_eq, size, runHomologyMap, homologyMapRows_eq_map,
+  rw [restrictions_stars, cuts_C, nerves_C]
+  simp only [nerveRestrictions, nerveRows_eq, nerveDim, runHomologyMap, homologyMapRows_eq_map,
     normalCoordinateVector, activeRepresentatives, representedOccurrences,
     pairedRepresentative, pairedVector, change,
     essentialIndices, pivotPairs, reduced, trace, boundary_eq_coverIncidence]
@@ -592,8 +537,8 @@ theorem ranks_C_0 : ranks (stars C x 0) = [[0, 0, 0], [0, 1, 0], [0, 0, 0]] := b
     decide +kernel
 
 theorem restrictions_C_1 : restrictions (stars C x 1) = ([0, 1, 0], [[], []]) := by
-  rw [read_stars, cuts_C, nerves_C]
-  simp only [readNerves, rows_eq, size, runHomologyMap, homologyMapRows_eq_map,
+  rw [restrictions_stars, cuts_C, nerves_C]
+  simp only [nerveRestrictions, nerveRows_eq, nerveDim, runHomologyMap, homologyMapRows_eq_map,
     normalCoordinateVector, activeRepresentatives, representedOccurrences,
     pairedRepresentative, pairedVector, change,
     essentialIndices, pivotPairs, reduced, trace, boundary_eq_coverIncidence]
@@ -607,8 +552,8 @@ theorem ranks_C_1 : ranks (stars C x 1) = [[0, 0, 0], [0, 1, 0], [0, 0, 0]] := b
     decide +kernel
 
 theorem restrictions_C_2 : restrictions (stars C x 2) = ([0, 0, 0], [[], []]) := by
-  rw [read_stars, cuts_C, nerves_C]
-  simp only [readNerves, rows_eq, size, runHomologyMap, homologyMapRows_eq_map,
+  rw [restrictions_stars, cuts_C, nerves_C]
+  simp only [nerveRestrictions, nerveRows_eq, nerveDim, runHomologyMap, homologyMapRows_eq_map,
     normalCoordinateVector, activeRepresentatives, representedOccurrences,
     pairedRepresentative, pairedVector, change,
     essentialIndices, pivotPairs, reduced, trace, boundary_eq_coverIncidence]
@@ -623,7 +568,7 @@ theorem ranks_C_2 : ranks (stars C x 2) = [[0, 0, 0], [0, 0, 0], [0, 0, 0]] := b
 
 theorem bars_C : bars C x = [(.icc 1 1 le_rfl, 0), (.icc 1 1 le_rfl, 1)] := by
   have hf : List.range (facets C).length = [0, 1, 2] := by decide +kernel
-  rw [assemble, hf]
+  rw [bars_eq_barsOfRanks, hf]
   simp only [List.flatMap_cons, List.flatMap_nil, ranks_C_0, ranks_C_1, ranks_C_2, cuts_C]
   decide +kernel
 
@@ -667,8 +612,8 @@ theorem nerves_P :
 theorem restrictions_P_0 :
     restrictions (stars P x 0) =
       ([0, 1, 1, 2, 2, 1, 0], [[], [[1]], [[1, 0]], [[1, 0], [0, 1]], [[1], [1]], []]) := by
-  rw [read_stars, cuts_P, nerves_P]
-  simp only [readNerves, rows_eq, size, runHomologyMap, homologyMapRows_eq_map,
+  rw [restrictions_stars, cuts_P, nerves_P]
+  simp only [nerveRestrictions, nerveRows_eq, nerveDim, runHomologyMap, homologyMapRows_eq_map,
     normalCoordinateVector, activeRepresentatives, representedOccurrences,
     pairedRepresentative, pairedVector, change,
     essentialIndices, pivotPairs, reduced, trace, boundary_eq_coverIncidence]
@@ -687,8 +632,8 @@ theorem ranks_P_0 :
 
 theorem restrictions_P_1 :
     restrictions (stars P x 1) = ([0, 0, 0, 0, 0, 0, 0], [[], [], [], [], [], []]) := by
-  rw [read_stars, cuts_P, nerves_P]
-  simp only [readNerves, rows_eq, size, runHomologyMap, homologyMapRows_eq_map,
+  rw [restrictions_stars, cuts_P, nerves_P]
+  simp only [nerveRestrictions, nerveRows_eq, nerveDim, runHomologyMap, homologyMapRows_eq_map,
     normalCoordinateVector, activeRepresentatives, representedOccurrences,
     pairedRepresentative, pairedVector, change,
     essentialIndices, pivotPairs, reduced, trace, boundary_eq_coverIncidence]
@@ -707,7 +652,7 @@ theorem ranks_P_1 :
 
 theorem bars_P : bars P x = [(.icc 0 2 (by decide), 0), (.ico 1 2 (by decide), 0)] := by
   have hf : List.range (facets P).length = [0, 1] := by decide +kernel
-  rw [assemble, hf]
+  rw [bars_eq_barsOfRanks, hf]
   simp only [List.flatMap_cons, List.flatMap_nil, ranks_P_0, ranks_P_1, cuts_P]
   decide +kernel
 
@@ -752,8 +697,8 @@ theorem nerves_R :
 theorem restrictions_R_0 :
     restrictions (stars R x 0) =
       ([0, 1, 2, 2, 1, 1, 0], [[], [[1], [1]], [[1, 0], [0, 1]], [[1, 0]], [[1]], []]) := by
-  rw [read_stars, cuts_R, nerves_R]
-  simp only [readNerves, rows_eq, size, runHomologyMap, homologyMapRows_eq_map,
+  rw [restrictions_stars, cuts_R, nerves_R]
+  simp only [nerveRestrictions, nerveRows_eq, nerveDim, runHomologyMap, homologyMapRows_eq_map,
     normalCoordinateVector, activeRepresentatives, representedOccurrences,
     pairedRepresentative, pairedVector, change,
     essentialIndices, pivotPairs, reduced, trace, boundary_eq_coverIncidence]
@@ -772,8 +717,8 @@ theorem ranks_R_0 :
 
 theorem restrictions_R_1 :
     restrictions (stars R x 1) = ([0, 0, 0, 0, 0, 0, 0], [[], [], [], [], [], []]) := by
-  rw [read_stars, cuts_R, nerves_R]
-  simp only [readNerves, rows_eq, size, runHomologyMap, homologyMapRows_eq_map,
+  rw [restrictions_stars, cuts_R, nerves_R]
+  simp only [nerveRestrictions, nerveRows_eq, nerveDim, runHomologyMap, homologyMapRows_eq_map,
     normalCoordinateVector, activeRepresentatives, representedOccurrences,
     pairedRepresentative, pairedVector, change,
     essentialIndices, pivotPairs, reduced, trace, boundary_eq_coverIncidence]
@@ -792,7 +737,7 @@ theorem ranks_R_1 :
 
 theorem bars_R : bars R x = [(.icc (-2) 0 (by decide), 0), (.ioc (-2) (-1) (by decide), 0)] := by
   have hf : List.range (facets R).length = [0, 1] := by decide +kernel
-  rw [assemble, hf]
+  rw [bars_eq_barsOfRanks, hf]
   simp only [List.flatMap_cons, List.flatMap_nil, ranks_R_0, ranks_R_1, cuts_R]
   decide +kernel
 
@@ -838,8 +783,8 @@ theorem restrictions_T_0 :
     restrictions (stars T x 0) =
       ([0, 1, 2, 2, 2, 1, 0],
         [[], [[1], [1]], [[1, 0], [0, 1]], [[1, 0], [0, 1]], [[1], [1]], []]) := by
-  rw [read_stars, cuts_T, nerves_T]
-  simp only [readNerves, rows_eq, size, runHomologyMap, homologyMapRows_eq_map,
+  rw [restrictions_stars, cuts_T, nerves_T]
+  simp only [nerveRestrictions, nerveRows_eq, nerveDim, runHomologyMap, homologyMapRows_eq_map,
     normalCoordinateVector, activeRepresentatives, representedOccurrences,
     pairedRepresentative, pairedVector, change,
     essentialIndices, pivotPairs, reduced, trace, boundary_eq_coverIncidence]
@@ -858,8 +803,8 @@ theorem ranks_T_0 :
 
 theorem restrictions_T_1 :
     restrictions (stars T x 1) = ([0, 0, 0, 0, 0, 0, 0], [[], [], [], [], [], []]) := by
-  rw [read_stars, cuts_T, nerves_T]
-  simp only [readNerves, rows_eq, size, runHomologyMap, homologyMapRows_eq_map,
+  rw [restrictions_stars, cuts_T, nerves_T]
+  simp only [nerveRestrictions, nerveRows_eq, nerveDim, runHomologyMap, homologyMapRows_eq_map,
     normalCoordinateVector, activeRepresentatives, representedOccurrences,
     pairedRepresentative, pairedVector, change,
     essentialIndices, pivotPairs, reduced, trace, boundary_eq_coverIncidence]
@@ -878,8 +823,8 @@ theorem ranks_T_1 :
 
 theorem restrictions_T_2 :
     restrictions (stars T x 2) = ([0, 0, 0, 0, 0, 0, 0], [[], [], [], [], [], []]) := by
-  rw [read_stars, cuts_T, nerves_T]
-  simp only [readNerves, rows_eq, size, runHomologyMap, homologyMapRows_eq_map,
+  rw [restrictions_stars, cuts_T, nerves_T]
+  simp only [nerveRestrictions, nerveRows_eq, nerveDim, runHomologyMap, homologyMapRows_eq_map,
     normalCoordinateVector, activeRepresentatives, representedOccurrences,
     pairedRepresentative, pairedVector, change,
     essentialIndices, pivotPairs, reduced, trace, boundary_eq_coverIncidence]
@@ -898,7 +843,7 @@ theorem ranks_T_2 :
 
 theorem bars_T : bars T x = [(.icc 0 2 (by decide), 0), (.ioo 0 2 (by decide), 0)] := by
   have hf : List.range (facets T).length = [0, 1, 2] := by decide +kernel
-  rw [assemble, hf]
+  rw [bars_eq_barsOfRanks, hf]
   simp only [List.flatMap_cons, List.flatMap_nil, ranks_T_0, ranks_T_1, ranks_T_2, cuts_T]
   decide +kernel
 

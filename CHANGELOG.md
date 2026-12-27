@@ -8,15 +8,18 @@ cross-version compatibility promise.
 
 ## Unreleased
 
-- `TDAFrontier.Persistence.InterleavingComplexity.Hardness` adds the injective
-  `encMask` serialization for dimension-tagged Boolean masks and the stage
-  carrier encodings. `denseNames_eq_distinctVars` and
-  `denseFormula_matches_denseRelabel` identify I11's numbering with Frontier's
-  first-occurrence relabeling; `emit_eq_emitMask_of_syntax` identifies I11's
-  valid-CNF emitter with the concrete mask emitter. The TDA bridge
-  `denseFormula_index_eq_idxOf` exposes the index equation needed for that
-  comparison.
-
+- `TDA.Persistence.RationalSlicePolynomialWinnerPath` places the winning score of the polynomial
+  slice evaluator on its rational path for every raw input. `polynomialRun_winner_onPath`
+  identifies the returned value with the counted candidate score at the returned chart point,
+  `polynomialRationalOnPath_covers_runValue` gives path membership of a finite value, and
+  `polynomialRun_value_num_den_log2_le` gives its numerator and denominator bounds.
+  `TDA.Persistence.CountedPathScoreClientExamples` applies them to a fresh input with one
+  generator and one relation on each side.
+- `TDA.Persistence.InterleavingComplexity.checkAt` checks an encoded interleaving certificate at
+  a caller-supplied natural shift. `checkAt_witness_iff` and `checkAt_eq_true_iff` identify
+  acceptance with `ValidAt` of the decoded certificate, `checkAt_iff` identifies existence of an
+  accepted list with a coordinate interleaving at that shift, and `checkAt_one` recovers
+  `checkOne`.
 - `TDA.Persistence.MatrixPresentationSliceTemplateLabels` reindexes slice templates to client
   occurrence labels. `MatrixPresentation.SliceBarcodeTemplate.finitePart_toDiagram` gives the
   finite part of an evaluated template; `finiteTokens_eq_of_finitePart` recovers the finite
@@ -74,6 +77,14 @@ cross-version compatibility promise.
   The TDA wire bridges `TDA.Reeb.Complexity.readPair_isSome_eq`,
   `TDA.Reeb.Complexity.readR_layer_reads` and
   `TDA.Reeb.Complexity.WireDiagram.read_asMerge_isSome_eq` expose the raw parser boundaries.
+
+- `TDAFrontier.Reeb.Complexity.Encoding` exposes the explicitly tagged finite-cell encoding,
+  polynomial-time constructors and eliminator, exact rational grid expansion and bottom-first
+  lexicographic cell enumeration, with ordered bridges to `around` and `cells`. The raw fraction
+  value equations and one-shift encoded-length bound support linear bit bounds through two
+  expansions. Module examples prove both requested expansions, semantic deduplication, cell
+  counts 7, 22 and 37, radius-zero preservation, and malformed-grid and radius rejection.
+  `TDA.Reeb.Complexity.cells_map_code` exposes the core cell enumeration correspondence.
 
 - `TDA.Persistence.CompactSliceMaximizationClientExamples` supplies generic theorems for
   candidatewise bounds, unequal cokernel ranks, strict thresholds at a maximizing left-axis
@@ -338,6 +349,12 @@ cross-version compatibility promise.
 - Added public round-trip laws for the `TopologicalSheaf` Mathlib carrier and pushforward adapters,
   plus finite-limit preservation bridges for `asSource` and right adjoints. The client examples
   compile degree-zero counit naturality and both PL restriction comparison squares.
+- `TDA.Sheaf.RationalPLRestrictionBarcode` derives the bars of a rational PL projection from its
+  restriction data. `restrictions_stars` reads the dimensions and matrices of a star path from
+  the encoded nerves, `bars_eq_barsOfRanks` assembles `bars X v` from the rank tables of those
+  paths for every input, and `bars_eq_of_restrictions` uses checked rank tables when the
+  restriction data is that of standard paths. `RationalPLPipeline.nerves` moves to this module
+  from `TDA.Sheaf.RationalPLPipelineExamples` with the same name.
 - Added `TDA.Sheaf.BandProjectionClientExamples` with
   `clientLinearProjection_nonexpanding`, plus downstream clients for projected convolution
   witnesses, finite direction bounds, and normalized rational point-cloud matching.
@@ -546,6 +563,13 @@ cross-version compatibility promise.
   `problem ∈ NP encPair`. Proof-level fixtures cover empty, one-generator, repeated-generator,
   short-prefix, malformed-row, zero-denominator and unsupported-coefficient cases, including the
   corrected exact input/witness lengths 7/128, 349/245000 and 691/957728.
+
+- `TDAFrontier.Persistence.InterleavingComplexity.Hardness` adds the injective
+  `encMask` serialization for dimension-tagged Boolean masks and the stage carrier encodings.
+  `denseNames_eq_distinctVars` and `denseFormula_matches_denseRelabel` identify I11's numbering
+  with Frontier's first-occurrence relabeling; `emit_eq_emitMask_of_syntax` identifies I11's
+  valid-CNF emitter with the concrete mask emitter. The TDA bridge `denseFormula_index_eq_idxOf`
+  exposes the index equation needed for that comparison.
 
 - Unit-edge subdivision with independent collars: `TDA.Simplicial.Localization.mesh` subdivides a
   `Plan` (a complex of dimension at most two with positive edge weights and a positive collar

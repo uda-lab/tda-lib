@@ -118,6 +118,18 @@ with tempfile.TemporaryDirectory(prefix='lean-resources-') as temporary:
         for project in (project_a, project_b):
             (project / '.lake/config').unlink()
         pair(False)
+    # Checkouts whose nested project is one shared directory exclude each other.
+    aliased = base / 'aliased-project'
+    aliased.mkdir()
+    (aliased / 'lakefile.toml').write_bytes(frontier_config)
+    for root in (a, b):
+        (root / 'docbuild').symlink_to(aliased, target_is_directory=True)
+        subprocess.run([sys.executable, str(root / 'scripts/lib/build-resources.py'),
+                        '--check-project', str(root), str(aliased)], check=True)
+    pair(True)
+    for root in (a, b):
+        (root / 'docbuild').unlink()
+    pair(False)
     # Lock discovery and the wrapper use the same nested project config policy.
     nested = a / 'frontier'
     (nested / 'lakefile.toml').unlink()
@@ -135,6 +147,14 @@ with tempfile.TemporaryDirectory(prefix='lean-resources-') as temporary:
         rejected = subprocess.run(helper + [str(a)], capture_output=True, text=True)
         assert rejected.returncode != 0 and str(manifest) in rejected.stderr
     manifest.unlink()
+    # A workspace override file, even a dangling link, stops lock discovery.
+    for project in (a, nested):
+        overrides = project / '.lake/package-overrides.json'
+        overrides.symlink_to(base / 'absent-overrides.json')
+        rejected = subprocess.run(helper + [str(a)], capture_output=True, text=True)
+        assert rejected.returncode != 0 and str(overrides) in rejected.stderr
+        overrides.unlink()
+    subprocess.run(helper + [str(a)], check=True, stdout=subprocess.DEVNULL)
     # Shared build target via two distinct .lake directories.
     shared = base / 'shared-build'
     shared.mkdir()
