@@ -8178,6 +8178,19 @@ in order, through the injective map `tokenToCode`, and `tokenCodes_length` count
 `incidentCode_tokenToCode` identifies the incidence test on records with `incident`.
 `tokenCodes_poly`, `tokenCode_level_poly` and `incidentCode_poly` are the machine certificates.
 
+#### The verifier on raw codes
+
+Import `TDAFrontier.Reeb.Complexity.CheckCost` for `verifyExact (x, z)`, the Reeb verifier on a
+decision code `x` and a bit string `z`. `verifyExact_eq` identifies it with `checkReeb` on the
+decoded input, and with `false` if `readR` rejects `x`. Hence `verifyExact_length` gives every
+accepted witness the length `payload x`, and `verifyExact_iff` states that a code has an accepted
+witness exactly when it is in `reebProblem`. `verifyExact_poly` certifies that the verifier runs in
+polynomial time in `x` and `z`, on every input.
+
+The fixtures accept a 44-bit witness for one shifted vertex at radius `1` and a 224-bit witness for
+two parallel arcs at radius `0`. They reject wrong lengths, single changed bits, and the empty
+witness when only one diagram has tokens.
+
 ### Geometric smoothing and distance formulas
 
 For every finite real graph `A` and every radius `ε ≥ 0`,
