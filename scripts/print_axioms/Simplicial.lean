@@ -1078,11 +1078,13 @@ import TDA
 #print axioms TDA.Simplicial.Localization.Perfect
 #print axioms TDA.Simplicial.Localization.perfect_iff
 #print axioms TDA.Simplicial.Localization.strict_no
+#print axioms TDA.Simplicial.Localization.binary_eq_zero_or_one
 -- Explicit equation and cycle wires.
 #print axioms TDA.Simplicial.Localization.EquationWire
 #print axioms TDA.Simplicial.Localization.CycleWire
 #print axioms TDA.Simplicial.Localization.equationValid
 #print axioms TDA.Simplicial.Localization.decodePorts
+#print axioms TDA.Simplicial.Localization.decodePorts_row_values
 #print axioms TDA.Simplicial.Localization.decodeTarget
 #print axioms TDA.Simplicial.Localization.equationYes
 #print axioms TDA.Simplicial.Localization.emitUnit
@@ -1101,3 +1103,19 @@ import TDA
 #print axioms TDA.Simplicial.Localization.numEquiv_symm_ringVertex
 #print axioms TDA.Simplicial.Localization.numEquiv_symm_centerVertex
 #print axioms TDA.Simplicial.Localization.edgeTags_segment
+#print axioms TDA.Simplicial.Patch.mat_apply
+#print axioms TDA.Simplicial.Patch.fill_patch
+#print axioms TDA.Simplicial.Patch.loop_row
+#print axioms TDA.Simplicial.Patch.mem_decoded_iff
+#print axioms TDA.Simplicial.Patch.decoded_downClosed
+#print axioms TDA.Simplicial.Patch.decodedHomologyIso
+#print axioms TDA.Simplicial.Patch.finrank_homology_eq_beta2
+#print axioms TDA.Simplicial.Patch.decodedHomologyIso_hom
+#print axioms TDA.Simplicial.Localization.exists_band_round_cost
+#print axioms TDA.Simplicial.Localization.residualLE_iff
+#print axioms TDA.Simplicial.Localization.equationValid_iff
+#print axioms TDA.Simplicial.Localization.decidableEquationValid
+#print axioms TDA.Simplicial.Localization.mat_decodePorts_apply
+#print axioms TDA.Simplicial.Localization.decodeTarget_apply
+#print axioms TDA.Simplicial.Localization.mem_equationYes_iff
+#print axioms TDA.Simplicial.Localization.emitUnit_of_not_valid

@@ -422,6 +422,13 @@ noncomputable def visibleFamilyIso {k : Type*} [Field k] {J : Type}
 private noncomputable def oneSample (t : ℝ) : Fin 1 ↪o ℝ :=
   OrderEmbedding.ofStrictMono (fun _ => t) (Subsingleton.strictMono _)
 
+/-- A support interval module has finite-dimensional fibers. -/
+theorem supportInterval_module_finiteDimensional {k : Type*} [Field k] (S : Set ℝ)
+    (hS : S.OrdConnected) (t : ℝ) :
+    FiniteDimensional k ((SupportInterval.module (k := k) S hS).obj t) := by
+  change FiniteDimensional k (SupportInterval.fiber (k := k) S t)
+  infer_instance
+
 /-- Pointwise finite overlap of convex real supports gives finite-dimensional
 fibers of their algebraic family, with no finiteness condition on the
 occurrence type. -/

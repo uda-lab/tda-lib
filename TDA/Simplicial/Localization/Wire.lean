@@ -863,6 +863,15 @@ private def equationValidBits (s : EquationWire) : Bool :=
 /-- An equation wire has one target bit per row and every occurrence names a row in range. -/
 def equationValid (s : EquationWire) : Prop := equationValidBits s = true
 
+/-- Validity in terms of the wire: as many target bits as rows, and every listed row in range. -/
+theorem equationValid_iff (s : EquationWire) :
+    equationValid s ↔ s.2.2.1.length = s.1 ∧ ∀ col ∈ s.2.1, ∀ row ∈ col, row < s.1 := by
+  simp [equationValid, equationValidBits]
+
+/-- Validity of an equation wire is decided by the Boolean check. -/
+instance decidableEquationValid : DecidablePred equationValid := fun s =>
+  inferInstanceAs (Decidable (equationValidBits s = true))
+
 private theorem equationRowLt (s : EquationWire) (hs : equationValid s)
     (col : List ℕ) (hcol : col ∈ s.2.1) (row : ℕ) (hrow : row ∈ col) : row < s.1 := by
   have hbits : (s.2.2.1.length == s.1) = true ∧
@@ -885,14 +894,39 @@ def decodePorts (s : EquationWire) (hs : equationValid s) :
     Patch.Ports s.1 s.2.1.length :=
   ⟨fun j => (sparseColumns s hs).get (j.cast (sparseColumns_length s hs).symm)⟩
 
+/-- Decoding preserves each serialized column as a list of its row values. -/
+theorem decodePorts_row_values (s : EquationWire) (hs : equationValid s)
+    (j : Fin s.2.1.length) :
+    ((decodePorts s hs).rows j).map Fin.val = s.2.1.get j := by
+  simp [decodePorts, sparseColumns, List.map_map]
+  rfl
+
+/-- An entry of the decoded matrix counts the occurrences of the row in the wire column. -/
+theorem mat_decodePorts_apply (s : EquationWire) (hs : equationValid s) (i : Fin s.1)
+    (j : Fin s.2.1.length) :
+    Patch.mat (decodePorts s hs) i j = ((s.2.1.get j).count i.val : ZMod 2) := by
+  rw [Patch.mat_apply, ← decodePorts_row_values s hs j,
+    List.count_map_of_injective _ _ Fin.val_injective]
+
 /-- Decode the target bits as a binary vector, with `false` represented by zero. -/
 def decodeTarget (s : EquationWire) (_hs : equationValid s) :
     Fin s.1 → ZMod 2 := fun i => if s.2.2.1.getD i.val false then 1 else 0
+
+/-- A decoded target bit is the wire bit of its row. -/
+theorem decodeTarget_apply (s : EquationWire) (hs : equationValid s) (i : Fin s.1) :
+    decodeTarget s hs i = if s.2.2.1.getD i.val false then 1 else 0 :=
+  rfl
 
 /-- A valid source belongs to `equationYes` when its decoded residual has the stated weight. -/
 def equationYes : Set EquationWire :=
   {s | ∃ hs : equationValid s,
     residualLE (decodePorts s hs) (decodeTarget s hs) s.2.2.2}
+
+/-- Membership in `equationYes` is validity together with the decoded residual bound. -/
+theorem mem_equationYes_iff (s : EquationWire) :
+    s ∈ equationYes ↔ ∃ hs : equationValid s,
+      residualLE (decodePorts s hs) (decodeTarget s hs) s.2.2.2 :=
+  Iff.rfl
 
 /-- Serialize the subdivision of a valid binary equation system to its explicit simplex stream.
 Invalid dimensions or row indices produce the empty-face sentinel. -/
@@ -901,6 +935,11 @@ def emitUnit (s : EquationWire) : CycleWire :=
   if hs : equationValid s then
     wireRecords ⟨s.1, sparseColumns s hs⟩ s.2.2.1 s.2.2.2
   else ([[]], [], 0)
+
+/-- An invalid equation wire emits the empty-face sentinel. -/
+theorem emitUnit_of_not_valid (s : EquationWire) (hs : ¬ equationValid s) :
+    emitUnit s = ([[]], [], 0) :=
+  dite_eq_right hs
 
 private def wireSize (faces : List (List ℕ)) : ℕ :=
   if faces.flatten = [] then 0 else faces.flatten.foldr max 0 + 1
