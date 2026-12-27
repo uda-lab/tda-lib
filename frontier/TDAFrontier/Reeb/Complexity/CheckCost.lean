@@ -224,8 +224,8 @@ private theorem reachInit_eq {x : DecisionCode} {g : Grid n} {L N : Layers n} {r
     (h : readR x = some ⟨n, g, L, N, r⟩) (c : Cell n) :
     reachInit (x, cellToCode c) = (reachSeed g L c, reachSeed g N c) := by
   obtain ⟨hL, hN⟩ := readR_layer_reads h
-  simp [reachInit, validReeb_of_read h, ← (readR_counts h).1, validCell_cellToCode, seedCode_eq g hL,
-    seedCode_eq g hN]
+  simp [reachInit, validReeb_of_read h, ← (readR_counts h).1, validCell_cellToCode,
+    seedCode_eq g hL, seedCode_eq g hN]
 
 end Agreement
 
@@ -351,8 +351,8 @@ private theorem payload_eq_payloadCode (x : DecisionCode) : payload x = payloadC
     obtain ⟨hr, hp⟩ := readR_pair_read h
     have hg := gridRead_of_readPair hp
     obtain ⟨hL, hN⟩ := readR_layer_reads h
-    simp [proofBits, gridCode, cellCodes_gridRead (aroundCode_gridRead hg hr), tokenCodes_length_of_read hL,
-      tokenCodes_length_of_read hN]
+    simp [proofBits, gridCode, cellCodes_gridRead (aroundCode_gridRead hg hr),
+      tokenCodes_length_of_read hL, tokenCodes_length_of_read hN]
 
 private theorem gridCode_poly :
     ComputableInPolyTime gridCode encDecision (encList encFraction) :=
