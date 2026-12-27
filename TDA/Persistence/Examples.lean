@@ -438,3 +438,4 @@ import TDA.Persistence.InterleavingComplexityWireClientExamples
 import TDA.Persistence.SliceOccurrenceLabelClientExamples
 import TDA.Persistence.LabeledOccurrenceInterleavingExamples
 import TDA.Persistence.CountedPathScoreClientExamples
+import TDA.Persistence.InterleavingCheckAtClientExamples
