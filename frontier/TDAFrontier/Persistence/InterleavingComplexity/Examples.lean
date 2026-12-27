@@ -2,3 +2,4 @@ import TDAFrontier.Persistence.InterleavingComplexity.MembershipEmptyExample
 import TDAFrontier.Persistence.InterleavingComplexity.MembershipOneExample
 import TDAFrontier.Persistence.InterleavingComplexity.MembershipRepeatedExample
 import TDAFrontier.Persistence.InterleavingComplexity.MembershipEdgeExamples
+import TDAFrontier.Persistence.InterleavingComplexity.MaskEmitterExamples

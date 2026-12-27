@@ -3442,6 +3442,12 @@ of `banG` has its own slot. For all `i j : Fin n`:
 These are directed costs between single staircases. The families may repeat a grade across
 staircases, and both are empty in the staircase index when `n = 0`.
 
+`left_apply_nat` and `right_apply_nat` give every birth at natural indices: slot `t` of summand
+`i` is `(8 * t + leftOffsetNat n banG i t, -(8 * t))` in `left M` and
+`(8 * t + rightOffsetNat n banF i t, -(8 * t))` in `right M`, for any natural-index readings
+`banG` of `M.banG` and `banF` of `M.banF`. Slot `2 + (q + n * p)` is the forward slot and slot
+`2 + n * n + (q + n * p)` the reverse slot of the pair `(p, q)`.
+
 The fixtures in `TDA.Persistence.InterleavingComplexity.SlotsExamples` check every birth
 coordinate and both directed costs for `n = 1` with both bits set and for `n = 2` with only
 `banF 1 0` and `banG 1 0` set, and the case `n = 0`.
@@ -3611,6 +3617,22 @@ encoder `maskOf`: the machine checks Frontier's exact-three syntax, relabels den
 computes the unary variable and clause counts and the mask dimension, and tabulates both masks
 row by row from `cornerBanFNat` and `cornerBanGNat`; its output equals `encOption encMask (maskOf φ)`
 on every input, including the empty word on invalid syntax.
+
+`maskToBirthLists` and `relationRows` read the grade lists and the coefficient rows of both
+presentations of `emitMask` off a dimension-tagged mask, and `emitMaskLists` reassembles them;
+`emitMask_eq_emitMaskLists` states `emitMask M = emitMaskLists (maskToBirthLists ⟨n, M⟩,
+relationRows ⟨n, M⟩)`. `maskToBirthLists_poly`, `relationRows_poly` and `emitMaskLists_poly`
+certify the three stages from `encMask` to `encPairGradeLists`, from `encMask` to `encPairRows`
+and from `encProd encPairGradeLists encPairRows` to `encPair`. The machine recovers the unary
+size `n` from the number of forward rows, computes `width n`, and tabulates every generator grade
+`(8 t + offset, -(8 t))`, every relation grade as the coordinatewise maximum of its two slot
+grades, all with denominator `1`, and every coefficient as the same-summand test together with
+the exclusive or of the two endpoint tests. The fixtures in
+`TDAFrontier.Persistence.InterleavingComplexity.MaskEmitterExamples` check the size-`0` mask
+(empty lists, seven-bit `encPair`) and the size-`1` mask with only the forward entry banned:
+both birth lists, the row `ridx 0 0 2` with grade `(16, 0)` and coefficients
+`[true, false, true, false]`, `64` coefficient bits per side, zero diagonal rows, and the
+directed costs `3` and `1`.
 
 ### Finite presentations of categorical colimits
 

@@ -178,3 +178,10 @@ import TDAFrontier.Persistence
 #print axioms TDA.Persistence.Morse.Optimal.budget_le_capacity._proof_1_1
 #print axioms TDA.Persistence.Morse.Optimal.denseEdges_length_le._proof_1_1
 #print axioms TDA.Persistence.InterleavingComplexity.cnfToMask_poly
+#print axioms TDA.Persistence.InterleavingComplexity.emitMask_eq_emitMaskLists
+#print axioms TDA.Persistence.InterleavingComplexity.maskToBirthLists_poly
+#print axioms TDA.Persistence.InterleavingComplexity.relationRows_poly
+#print axioms TDA.Persistence.InterleavingComplexity.emitMaskLists_poly
+#print axioms TDA.Persistence.InterleavingComplexity.maskZero_emit_fixture
+#print axioms TDA.Persistence.InterleavingComplexity.fixedForwardBanRowFixture
+#print axioms TDA.Persistence.InterleavingComplexity.fixedForwardBanShapeFixture
