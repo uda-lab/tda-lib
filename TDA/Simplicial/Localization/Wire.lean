@@ -973,9 +973,12 @@ private def wireSyntax (w : CycleWire) : Prop :=
       ∃ q' ∈ w.1, q'.toFinset = u) ∧
     w.2.1.length = (wireEdges w).length
 
-private def wireSelectedDegree (w : CycleWire) (v : ℕ) : ℕ :=
+private def wireSelectedDegreeBits (w : CycleWire) (bits : List Bool) (v : ℕ) : ℕ :=
   ∑ i : Fin (wireEdges w).length,
-    if w.2.1.getD i.val false && v ∈ (wireEdges w).get i then 1 else 0
+    if bits.getD i.val false && v ∈ (wireEdges w).get i then 1 else 0
+
+private def wireSelectedDegree (w : CycleWire) (v : ℕ) : ℕ :=
+  wireSelectedDegreeBits w w.2.1 v
 
 /-- A cycle wire has sorted nonempty faces of dimensions zero through two, includes every
 nonempty subface, assigns one bit to each edge in encounter order, and has even selected-edge
@@ -1028,9 +1031,13 @@ private def wireComplex (w : CycleWire) (hw : wireSyntax w) :
 
 private def bitValue (b : Bool) : F := if b then 1 else 0
 
-private def wireChain (w : CycleWire) (hw : wireSyntax w) :
+private def wireChainBits (w : CycleWire) (bits : List Bool) (hw : wireSyntax w) :
     Chain1 (wireComplex w hw) := fun e =>
-  bitValue (w.2.1.getD ((wireEdges w).idxOf (e.1.image Fin.val).sort) false)
+  bitValue (bits.getD ((wireEdges w).idxOf (e.1.image Fin.val).sort) false)
+
+private def wireChain (w : CycleWire) (hw : wireSyntax w) :
+    Chain1 (wireComplex w hw) :=
+  wireChainBits w w.2.1 hw
 
 private theorem sortedRecord_eq {a b : List ℕ} (ha : a.Pairwise (· < ·))
     (hb : b.Pairwise (· < ·)) (he : a.toFinset = b.toFinset) : a = b :=
@@ -1084,22 +1091,28 @@ private noncomputable def wireEdgeEquiv (w : CycleWire) (hw : wireSyntax w) :
     rw [hs]
     simpa only [List.get_eq_getElem, List.getElem_idxOf] using he
 
-private theorem wireChain_at (w : CycleWire) (hw : wireSyntax w)
+private theorem wireChainBits_at (w : CycleWire) (bits : List Bool) (hw : wireSyntax w)
     (i : Fin (wireEdges w).length) :
-    wireChain w hw (wireEdgeEquiv w hw i) = bitValue (w.2.1.getD i.val false) := by
+    wireChainBits w bits hw (wireEdgeEquiv w hw i) = bitValue (bits.getD i.val false) := by
   have hn : (wireEdges w).Nodup := hw.2.1.filter _
-  change bitValue (w.2.1.getD ((wireEdges w).idxOf
+  change bitValue (bits.getD ((wireEdges w).idxOf
     ((wireEdgeAt w hw i).1.image Fin.val).sort) false) = _
   simp only [wireEdgeAt_sort, List.get_eq_getElem, hn.idxOf_getElem]
 
-private theorem wireBoundary (w : CycleWire) (hw : wireSyntax w)
+private theorem wireChain_at (w : CycleWire) (hw : wireSyntax w)
+    (i : Fin (wireEdges w).length) :
+    wireChain w hw (wireEdgeEquiv w hw i) = bitValue (w.2.1.getD i.val false) := by
+  exact wireChainBits_at w w.2.1 hw i
+
+private theorem wireBoundaryBits (w : CycleWire) (hw : wireSyntax w) (bits : List Bool)
     (v : Face (wireComplex w hw).toPre 0) {x : Fin (wireSize w.1)}
     (hx : v.1 = {x}) :
-    (coordinateBoundaryToCycles (wireComplex w hw).toPre F 0 (wireChain w hw) :
-      Face (wireComplex w hw).toPre 0 → F) v = (wireSelectedDegree w x.val : F) := by
+    (coordinateBoundaryToCycles (wireComplex w hw).toPre F 0
+      (wireChainBits w bits hw) : Face (wireComplex w hw).toPre 0 → F) v =
+        (wireSelectedDegreeBits w bits x.val : F) := by
   classical
   rw [boundary_apply_binary, ← (wireEdgeEquiv w hw).sum_comp]
-  unfold wireSelectedDegree
+  unfold wireSelectedDegreeBits
   rw [Nat.cast_sum]
   apply Finset.sum_congr rfl
   intro i _
@@ -1108,17 +1121,17 @@ private theorem wireBoundary (w : CycleWire) (hw : wireSyntax w)
     change x ∈ (wireEdgeAt w hw i).1 ↔ x.val ∈ ((wireEdgeAt w hw i).1.image Fin.val)
     simp only [Finset.mem_image]
     exact ⟨fun h => ⟨x, h, rfl⟩, fun ⟨u, hu, he⟩ => Fin.val_injective he ▸ hu⟩
-  simp only [hx, Finset.singleton_subset_iff, wireChain_at, hmem]
-  cases hb : w.2.1.getD i.val false <;>
+  simp only [hx, Finset.singleton_subset_iff, wireChainBits_at, hmem]
+  cases hb : bits.getD i.val false <;>
     by_cases hi : x.val ∈ (wireEdges w).get i <;> simp [bitValue, *]
 
-private theorem wireCycle_iff (w : CycleWire) (hw : wireSyntax w) :
-    wireChain w hw ∈ coordinateCycles (wireComplex w hw).toPre F 1 ↔
-      ∀ v ∈ w.1.flatten, wireSelectedDegree w v % 2 = 0 := by
+private theorem wireCycleBits_iff (w : CycleWire) (hw : wireSyntax w) (bits : List Bool) :
+    wireChainBits w bits hw ∈ coordinateCycles (wireComplex w hw).toPre F 1 ↔
+      ∀ v ∈ w.1.flatten, wireSelectedDegreeBits w bits v % 2 = 0 := by
   classical
   rw [coordinateCycles_succ (wireComplex w hw).toPre F 0, LinearMap.mem_ker]
-  change (coordinateBoundaryToCycles (wireComplex w hw).toPre F 0 (wireChain w hw) :
-    Face (wireComplex w hw).toPre 0 → F) = 0 ↔ _
+  change (coordinateBoundaryToCycles (wireComplex w hw).toPre F 0
+    (wireChainBits w bits hw) : Face (wireComplex w hw).toPre 0 → F) = 0 ↔ _
   constructor
   · intro h v hv
     let x := wireFin w v hv
@@ -1130,7 +1143,7 @@ private theorem wireCycle_iff (w : CycleWire) (hw : wireSyntax w) :
     let u : Face (wireComplex w hw).toPre 0 :=
       ⟨{x}, (FiniteComplex.mem_toPre _ _).mpr hm, Finset.card_singleton _⟩
     have hzero := congrFun h u
-    rw [wireBoundary w hw u (x := x) rfl] at hzero
+    rw [wireBoundaryBits w hw bits u (x := x) rfl] at hzero
     exact Nat.dvd_iff_mod_eq_zero.mp ((ZMod.natCast_eq_zero_iff _ _).mp hzero)
   · intro h
     funext u
@@ -1138,15 +1151,162 @@ private theorem wireCycle_iff (w : CycleWire) (hw : wireSyntax w) :
     obtain ⟨q, hq, he⟩ := (mem_wireFaceSet _ _).mp ((FiniteComplex.mem_toPre _ _).mp u.2.1)
     have hmem : x.val ∈ q := by rw [← List.mem_toFinset, he, hx]; simp
     have hmod := h x.val (List.mem_flatten.mpr ⟨q, hq, hmem⟩)
-    rw [wireBoundary w hw u hx]
+    rw [wireBoundaryBits w hw bits u hx]
     exact (ZMod.natCast_eq_zero_iff _ _).mpr (Nat.dvd_iff_mod_eq_zero.mpr hmod)
+
+private theorem wireCycle_iff (w : CycleWire) (hw : wireSyntax w) :
+    wireChain w hw ∈ coordinateCycles (wireComplex w hw).toPre F 1 ↔
+      ∀ v ∈ w.1.flatten, wireSelectedDegree w v % 2 = 0 :=
+  wireCycleBits_iff w hw w.2.1
+
+private theorem wireSelectedDegreeBits_eq (x y : CycleWire) (v : ℕ)
+    (hfaces : x.1 = y.1) :
+    wireSelectedDegreeBits x y.2.1 v = wireSelectedDegree y v := by
+  cases x with
+  | mk xfaces xtail =>
+    rcases xtail with ⟨xbits, xthreshold⟩
+    cases y with
+    | mk yfaces ytail =>
+      rcases ytail with ⟨ybits, ythreshold⟩
+      change xfaces = yfaces at hfaces
+      cases hfaces
+      rfl
+
+private theorem wireSelectedDegreeBits_valid (x y : CycleWire) (hy : cycleValid y)
+    (hfaces : x.1 = y.1) :
+    ∀ v ∈ x.1.flatten, wireSelectedDegreeBits x y.2.1 v % 2 = 0 := by
+  intro v hv
+  have hv' : v ∈ y.1.flatten := hfaces ▸ hv
+  rw [wireSelectedDegreeBits_eq x y v hfaces]
+  exact hy.2 v hv'
+
+private theorem bitList_count_true_eq_fin_sum (bits : List Bool) :
+    bits.count true =
+      ∑ i : Fin bits.length, if bits.getD i.val false then 1 else 0 := by
+  induction bits with
+  | nil => simp
+  | cons b bits ih =>
+    calc
+      (b :: bits).count true = (if b then 1 else 0) + bits.count true := by
+        rw [List.count_cons]
+        cases b with
+        | false => simp
+        | true => simp [Nat.add_comm]
+      _ = (if b then 1 else 0) +
+          ∑ i : Fin bits.length, if bits.getD i.val false then 1 else 0 := by rw [ih]
+      _ = ∑ i : Fin (b :: bits).length, if (b :: bits).getD i.val false then 1 else 0 := by
+        rw [List.length_cons, Fin.sum_univ_succ]
+        simp
+
+private theorem bitList_count_true_eq_fin_sum_of_length (bits : List Bool) (n : ℕ)
+    (hlen : bits.length = n) :
+    bits.count true =
+      ∑ i : Fin n, if bits.getD i.val false then 1 else 0 := by
+  cases hlen
+  exact bitList_count_true_eq_fin_sum bits
+
+private theorem cycleValid_retarget (w : CycleWire) (t : ℕ) :
+    cycleValid (w.1, w.2.1, t) ↔ cycleValid w := by
+  cases w with
+  | mk faces tail =>
+    rcases tail with ⟨bits, threshold⟩
+    rfl
+
+private theorem wireChainBits_cost_eq_count (w : CycleWire) (bits : List Bool)
+    (hw : wireSyntax w) (hlen : bits.length = (wireEdges w).length) :
+    cost (wireComplex w hw) (fun _ => 1) (wireChainBits w bits hw) = bits.count true := by
+  classical
+  rw [cost_one, Finset.card_filter]
+  rw [← (wireEdgeEquiv w hw).sum_comp]
+  have hcount := bitList_count_true_eq_fin_sum_of_length bits (wireEdges w).length hlen
+  simpa only [wireChainBits_at] using (by simpa [bitValue] using hcount.symm)
+
+private def castCycle {n : ℕ} {C D : FiniteComplex n} (h : C = D)
+    (z : Cycle1 C) : Cycle1 D := h ▸ z
+
+private theorem castCycle_boundary_iff {n : ℕ} {C D : FiniteComplex n} (h : C = D)
+    (z y : Cycle1 C) :
+    castCycle h z - castCycle h y ∈ coordinateBoundaries D.toPre F 1 ↔
+      z - y ∈ coordinateBoundaries C.toPre F 1 := by
+  cases h
+  rfl
+
+private theorem castCycle_cost {n : ℕ} {C D : FiniteComplex n} (h : C = D)
+    (z : Cycle1 C) :
+    cost D (fun _ => 1) (castCycle h z).val = cost C (fun _ => 1) z.val := by
+  cases h
+  rfl
+
+private def decodedCycle (w : CycleWire) (hw : cycleValid w) :
+    Cycle1 (wireComplex w hw.1) :=
+  ⟨wireChain w hw.1, (wireCycle_iff w hw.1).mpr hw.2⟩
+
+private def decodedCycleBits (w : CycleWire) (bits : List Bool) (hw : wireSyntax w)
+    (hparity : ∀ v ∈ w.1.flatten, wireSelectedDegreeBits w bits v % 2 = 0) :
+    Cycle1 (wireComplex w hw) :=
+  ⟨wireChainBits w bits hw, (wireCycleBits_iff w hw bits).mpr hparity⟩
 
 /-- A valid cycle wire belongs to `cycleYes` when its unit-weight homology class has a
 representative with support at most its stored threshold. -/
 def cycleYes : Set CycleWire :=
   {w | ∃ hw : cycleValid w,
     attainable (wireComplex w hw.1) (fun _ => 1)
-      ⟨wireChain w hw.1, (wireCycle_iff w hw.1).mpr hw.2⟩ w.2.2}
+      (decodedCycle w hw) w.2.2}
+
+/-- Two valid cycle wires are homologous when their face lists agree and their decoded
+selected-edge cycles differ by a boundary in the shared decoded complex. -/
+def cycleHomologous (x y : CycleWire) : Prop :=
+  ∃ hx : cycleValid x, ∃ hy : cycleValid y, ∃ hfaces : x.1 = y.1,
+    decodedCycle x hx -
+        decodedCycleBits x y.2.1 hx.1 (wireSelectedDegreeBits_valid x y hy hfaces) ∈
+      coordinateBoundaries (wireComplex x hx.1).toPre F 1
+
+/-- Every valid cycle wire is homologous to itself. -/
+theorem cycleHomologous_refl (x : CycleWire) (hx : cycleValid x) :
+    cycleHomologous x x := by
+  refine ⟨hx, hx, rfl, ?_⟩
+  have hcycle : decodedCycle x hx = decodedCycleBits x x.2.1 hx.1
+      (wireSelectedDegreeBits_valid x x hx rfl) := by
+    apply Subtype.ext
+    rfl
+  rw [hcycle, sub_self]
+  exact (coordinateBoundaries (wireComplex x hx.1).toPre F 1).zero_mem
+
+/-- A homologous output cycle makes its true-bit support a feasible threshold for the input. -/
+theorem cycleHomologous_support_feasible (x y : CycleWire)
+    (hxy : cycleHomologous x y) :
+    (x.1, x.2.1, y.2.1.count true) ∈ cycleYes := by
+  rcases hxy with ⟨hx, hy, hfaces, hboundary⟩
+  let z : CycleWire := (x.1, x.2.1, y.2.1.count true)
+  have hz : cycleValid z := (cycleValid_retarget x (y.2.1.count true)).mpr hx
+  let hparity := wireSelectedDegreeBits_valid x y hy hfaces
+  let witness := decodedCycleBits x y.2.1 hx.1 hparity
+  have hlen : y.2.1.length = (wireEdges x).length := by
+    have hylen := hy.1.2.2.2
+    simpa [wireEdges, hfaces] using hylen
+  have hcost := wireChainBits_cost_eq_count x y.2.1 hx.1 hlen
+  have hcomplex : wireComplex x hx.1 = wireComplex z hz.1 := by
+    rfl
+  let witnessZ := castCycle hcomplex witness
+  let inputZ := castCycle hcomplex (decodedCycle x hx)
+  have hcycle : decodedCycle z hz = inputZ := by
+    apply Subtype.ext
+    rfl
+  refine ⟨hz, ?_⟩
+  refine ⟨witnessZ, ?_, ?_⟩
+  · have hboundaryCast := (castCycle_boundary_iff hcomplex (decodedCycle x hx) witness).mpr
+      hboundary
+    have hneg := (coordinateBoundaries (wireComplex z hz.1).toPre F 1).neg_mem hboundaryCast
+    have hdiff : witnessZ - decodedCycle z hz = -(inputZ - witnessZ) := by
+      rw [hcycle]
+      abel
+    rw [hdiff]
+    exact hneg
+  · have hcostZ := castCycle_cost hcomplex witness
+    have hcostFinal :
+        cost (wireComplex z hz.1) (fun _ => 1) witnessZ.val = y.2.1.count true :=
+      hcostZ.trans hcost
+    simpa [z] using hcostFinal.le
 
 private theorem attainable_rename {n m : ℕ} {C : FiniteComplex n} {D : FiniteComplex m}
     (edges : EdgeOf C ≃ EdgeOf D) (triangles : Face C.toPre 2 ≃ Face D.toPre 2)
@@ -1303,7 +1463,7 @@ private theorem wireChain_matches (P : Patch.Sparse) (target : List Bool) (k : �
     rw [Finset.sort_toFinset]
     rfl
   rw [← segmentBit_matches]
-  unfold wireChain
+  unfold wireChain wireChainBits
   rw [he, wireRecords_edges]
   have hmem := mem_wireEdgeLabels P label
   have hi := List.idxOf_lt_length_of_mem hmem
