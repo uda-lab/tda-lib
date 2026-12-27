@@ -43,3 +43,4 @@ import TDA.Simplicial.Localization.TransferExamples
 import TDA.Simplicial.Localization.ExactSourceExamples
 import TDA.Simplicial.Localization.WireExamples
 import TDA.Simplicial.LocalizationMeshClientExamples
+import TDA.Simplicial.PatchClientExamples
