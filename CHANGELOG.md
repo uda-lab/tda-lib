@@ -8,6 +8,13 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `TDA.Persistence.RationalSlicePolynomialWinnerPath` places the winning score of the polynomial
+  slice evaluator on its rational path for every raw input. `polynomialRun_winner_onPath`
+  identifies the returned value with the counted candidate score at the returned chart point,
+  `polynomialRationalOnPath_covers_runValue` gives path membership of a finite value, and
+  `polynomialRun_value_num_den_log2_le` gives its numerator and denominator bounds.
+  `TDA.Persistence.CountedPathScoreClientExamples` applies them to a fresh input with one
+  generator and one relation on each side.
 - `TDA.Persistence.MatrixPresentationSliceTemplateLabels` reindexes slice templates to client
   occurrence labels. `MatrixPresentation.SliceBarcodeTemplate.finitePart_toDiagram` gives the
   finite part of an evaluated template; `finiteTokens_eq_of_finitePart` recovers the finite

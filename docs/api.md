@@ -3156,7 +3156,12 @@ cost, score and running comparison values are covered by
 `polynomialRationalOnPath_covers_candidateChart`,
 `polynomialRationalOnPath_covers_candidateCosts`,
 `polynomialRationalOnPath_covers_candidateScore`, and
-`polynomialPath_covers_runningComparisonScore`. Rational costs in best slots, update
+`polynomialPath_covers_runningComparisonScore`. For every raw input,
+`polynomialRun_winner_onPath` identifies the returned chart point as a candidate point on the
+path and the returned value as the counted candidate score there.
+`polynomialRationalOnPath_covers_runValue` places a finite returned value on the path, and
+`polynomialRun_value_num_den_log2_le` returns that value as a rational number together with
+the numerator and denominator bounds above. Rational costs in best slots, update
 and scan prefixes, and the final matching scan come from table edges. The matching
 value is zero when the final scan returns no rational cost. The essential paired suffix
 maximum is zero or a cost of two original birth occurrences. For equal essential birth
