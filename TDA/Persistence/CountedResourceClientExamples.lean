@@ -8,7 +8,9 @@ set_option autoImplicit false
 namespace TDA.Persistence.CountedResourceClientExamples
 
 open TDA.Persistence.RationalPresentationInput
+open TDA.Persistence.RationalBottleneck
 open TDA.Persistence.RationalSliceMatching
+open TDA.Persistence.ThresholdMatching
 
 private def clientLeftRaw : RawPresentation where
   generatorCount := 2
@@ -25,6 +27,16 @@ private def clientRightRaw : RawPresentation where
   coefficients := fun _ j => if j.val = 1 then 1 else 0
 
 private def clientRaw : RawInput := ⟨clientLeftRaw, clientRightRaw⟩
+
+private def clientEmptyPresentation : RawPresentation where
+  generatorCount := 0
+  relationCount := 0
+  generatorGrade := Fin.elim0
+  relationGrade := Fin.elim0
+  coefficients := Fin.elim0
+
+private def clientEmptyRaw : RawInput :=
+  ⟨clientEmptyPresentation, clientEmptyPresentation⟩
 
 private theorem clientLeft_support :
     ∀ i j, clientLeftRaw.coefficients i j ≠ 0 →
@@ -82,10 +94,33 @@ private theorem clientPolynomialRun_count_le :
           clientRaw.right.generatorCount + clientRaw.right.relationCount + 1) ^ 11 := by
       rw [polynomialInputSize_encode]
 
-private def clientThreshold_witness
-    (hfinite : (polynomialRun (encode clientRaw)).value ≠ ⊤) :=
-  polynomialRun_threshold_witness clientValidated (by
-    simpa [clientRaw, clientValidated] using hfinite)
+private theorem clientThreshold_consumed_witness
+    (hfinite : (polynomialRun (encode clientRaw)).value ≠ ⊤) :
+    ∃ P : PerfectMatching
+        (rationalFiniteCostTable (polynomialRunDiagrams clientValidated).1
+          (polynomialRunDiagrams clientValidated).2)
+        (max (thresholdBottleneck (polynomialRunDiagrams clientValidated).1
+            (polynomialRunDiagrams clientValidated).2).finite.value
+          (thresholdBottleneck (polynomialRunDiagrams clientValidated).1
+            (polynomialRunDiagrams clientValidated).2).essentialValue),
+      (∀ x, (thresholdBottleneck (polynomialRunDiagrams clientValidated).1
+          (polynomialRunDiagrams clientValidated).2).finite.candidate x =
+            some (P.partner x)) ∧
+      ∃ e : Fin (polynomialRunDiagrams clientValidated).1.essentialBirths.length ≃
+          Fin (polynomialRunDiagrams clientValidated).2.essentialBirths.length,
+        ∀ i, rationalEssentialCost (polynomialRunDiagrams clientValidated).1
+            (polynomialRunDiagrams clientValidated).2 i (e i) ≤
+          max (thresholdBottleneck (polynomialRunDiagrams clientValidated).1
+              (polynomialRunDiagrams clientValidated).2).finite.value
+            (thresholdBottleneck (polynomialRunDiagrams clientValidated).1
+              (polynomialRunDiagrams clientValidated).2).essentialValue := by
+  have hfinite' :
+      (polynomialRun (encode
+        ⟨clientValidated.left.raw, clientValidated.right.raw⟩)).value ≠ ⊤ := by
+    simpa [clientRaw, clientValidated] using hfinite
+  rcases polynomialRun_threshold_witness clientValidated hfinite' with
+    ⟨_, _, P, hP, e, he⟩
+  exact ⟨P, hP, e, he⟩
 
 #eval match validateInput clientRaw with
   | .ok _ => true
@@ -95,5 +130,7 @@ private def clientThreshold_witness
     ⟨{ clientLeftRaw with relationGrade := fun _ _ => -1 }, clientRightRaw⟩ with
   | .ok _ => false
   | .error _ => true
+
+#eval (polynomialRunCounted (encode clientEmptyRaw)).2
 
 end TDA.Persistence.CountedResourceClientExamples

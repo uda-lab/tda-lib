@@ -43,9 +43,10 @@ private theorem heightRaw_gradeBound :
     norm_num [rationalHeight]
 
 private theorem rawForm_path_heightBound :
-    ∃ q : ℚ, polynomialRationalOnPath (encode heightRaw) q ∧
-      Nat.log2 q.num.natAbs ≤ 1542 * (Nat.log2 2 + 1) ∧
-      Nat.log2 q.den ≤ 1542 * (Nat.log2 2 + 1) := by
+    ∃ f ∈ polynomialRawForms (encode heightRaw),
+      polynomialRationalOnPath (encode heightRaw) f.const ∧
+        Nat.log2 f.const.num.natAbs ≤ 1542 * (Nat.log2 2 + 1) ∧
+        Nat.log2 f.const.den ≤ 1542 * (Nat.log2 2 + 1) := by
   let forms := polynomialRawForms (encode heightRaw)
   have hpos : 0 < forms.length := by
     rw [show forms = polynomialRawForms (encode heightRaw) from rfl,
@@ -65,6 +66,6 @@ private theorem rawForm_path_heightBound :
         (storedGradeHeightBound_encode_iff heightRaw 2).mpr heightRaw_gradeBound
       have hbits := polynomialPath_num_den_log2_le (encode heightRaw) 2 (by norm_num)
         hstored f.const hpath
-      exact ⟨f.const, hpath, hbits.1, hbits.2⟩
+      exact ⟨f, hf, hpath, hbits.1, hbits.2⟩
 
 end TDA.Persistence.CountedPathBitsClientExamples
