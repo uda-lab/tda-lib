@@ -41,6 +41,7 @@ FRONTIER_GATE_SCRIPTS = (
     b"scripts/check.sh", b"scripts/check-no-sorry.sh", b"scripts/check-no-custom-axiom.sh",
     b"scripts/check-transient-artifacts.sh", b"scripts/check-conflict-markers.sh",
     b"scripts/check-no-bare-mathlib-import.sh", b"scripts/check-root-aggregator.sh",
+    b"scripts/check-mathlib-cache.sh",
     b"scripts/lean-code-scan.awk", b"scripts/check-axioms.sh", b"scripts/check-axiom-coverage.sh",
     b"scripts/lean.sh", b"scripts/lib/build-lock.sh", b"scripts/lib/build-resources.py",
     b"scripts/lib/lake-artifact-cache.sh", b"scripts/lib/resources.sh",

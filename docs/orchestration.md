@@ -208,7 +208,12 @@ with separate mutable dependencies do not share a host-wide build lock. The Lake
 accepts this checkout and the TOML projects `docbuild/` and `frontier/`.
 Resource discovery covers their build, configuration and dependency directories during root
 operations too.
-Project and configuration redirection outside that set is rejected. Manifest `lakeDir`
+A symlink to this checkout or to one of these projects, including a nested project directory
+that is itself a symlink, names the same workspace: the wrapper compares resolved directories
+and locks the resolved targets.
+Project and configuration redirection outside that set is rejected. Lake package overrides
+(`--packages` and a workspace's `.lake/package-overrides.json`) are rejected too, because their
+entries can point at dependency directories that no lock covers. Manifest `lakeDir`
 and `packagesDir` select the discovered paths. Explicit Lean outputs (`-o`, `-i`, `-c`, `-b`
 and snapshot output options) must stay within these protected resources; temporary fixture
 outputs belong under the checkout's ignored scratch directory. Output-shaped arguments
@@ -235,6 +240,8 @@ Cross-account jobs need external coordination; these locks are account-scoped.
 `LEAN_GUARD_MIN_AVAIL_MIB` defaults to 1536 and remains configurable. Unavailable
 platform metrics are reported as unknown, never as measured spare capacity.
 `scripts/bootstrap.sh`, `scripts/check.sh` and axiom audits use the same guarded wrappers.
+Every mode of `scripts/check.sh` first runs `scripts/check-mathlib-cache.sh`, which fails before
+Lean compiles anything when a prebuilt mathlib artifact is missing or stale.
 The stop file (`/tmp/codex-stop`, or the path in `CODEX_STOP_FILE`) blocks guarded Lean work
 and new delegated job launches; remove it only when the stopping condition has been resolved. It does not terminate existing jobs automatically.
 

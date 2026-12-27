@@ -237,7 +237,7 @@ jobs:
       # so only build here, to keep the develop build cache saved below current.
       - name: Build only (full gate reused from the merged PR)
         if: steps.changes.outputs.build == 'true' && steps.reuse.outputs.skip == 'true'
-        run: bash scripts/lean.sh lake build
+        run: bash scripts/check-mathlib-cache.sh && bash scripts/lean.sh lake build
 
       # Save only after a successful trusted develop push. PR merge-ref caches
       # cannot be reused by develop or other PRs and would consume quota.
