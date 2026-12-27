@@ -123,3 +123,16 @@ import TDAFrontier.Persistence
 #print axioms TDA.Persistence.Morse.Optimal.rawPortColumns_eq._proof_1_1
 #print axioms TDA.Persistence.Morse.Optimal.rawPortColumns_eq._proof_1_2
 #print axioms TDA.Persistence.Morse.Optimal.rawPortColumns_eq._proof_1_3
+#print axioms TDA.Persistence.Morse.Optimal.emitWire_eq_toWire
+#print axioms TDA.Persistence.Morse.Optimal.emitVC_eq_reduceVC
+#print axioms TDA.Persistence.Morse.Optimal.emitWire_poly
+#print axioms TDA.Persistence.Morse.Optimal.emitVC_poly
+#print axioms TDA.Persistence.Morse.Optimal.reduceVC_poly
+#print axioms TDA.Persistence.Morse.Optimal.reduceVC_reducible
+#print axioms TDA.Persistence.Morse.Optimal.morse_hard
+#print axioms TDA.Persistence.Morse.Optimal.emitVC_eq_reduceVC._proof_1_2
+#print axioms TDA.Persistence.Morse.Optimal.denseEdges_length_le
+#print axioms TDA.Persistence.Morse.Optimal.budget_le_capacity
+#print axioms TDA.Persistence.Morse.Optimal.reduceVC_length_le
+#print axioms TDA.Persistence.Morse.Optimal.budget_le_capacity._proof_1_1
+#print axioms TDA.Persistence.Morse.Optimal.denseEdges_length_le._proof_1_1

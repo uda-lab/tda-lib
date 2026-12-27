@@ -4,4 +4,5 @@ import TDAFrontier.Persistence.InterleavingComplexity.Certificate
 import TDAFrontier.Persistence.Morse.Optimal.Hardness
 import TDAFrontier.Persistence.Morse.Optimal.HardnessEmit
 import TDAFrontier.Persistence.Morse.Optimal.HardnessEncoding
+import TDAFrontier.Persistence.Morse.Optimal.HardnessReduction
 import TDAFrontier.Persistence.Examples

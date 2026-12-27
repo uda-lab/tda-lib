@@ -5667,9 +5667,30 @@ lists with `(List.ofFn (ports H).rows).map (List.map Fin.val)` for every local g
 `rawPortColumns_denseGraph` specializes it to `denseGraph G`. `rawPortColumns_poly` certifies the
 columns from the unary vertex count and the edge list with unary endpoints, and
 `portColumnsVC_poly` from the encoded instance. `TDAFrontier.Persistence.Examples` checks the
-columns of the sparse source graph against `ports singleEdge`, the empty columns of the empty
+columns of the sparse source graph against `ports singleEdge`, the empty column list of the empty
 source graph, a path with a shared first endpoint, and a path whose middle vertex lists its
 first-endpoint rows before its second-endpoint rows.
+
+`TDAFrontier.Persistence.Morse.Optimal.HardnessReduction`, in the same namespace, composes these
+stages into the hardness theorem. `emitWire n es k` is the wire with faces
+`rawRootedFaces (n + 2 * es.length) (rawPortColumns n es)` and threshold
+`31 * n + 187 * es.length + 4 - k`; `emitWire_eq_toWire` identifies it with `toWire G k` on the
+vertex count and edges of a local graph `G`. `emitVC` applies it to the dense graph of a
+vertex-cover instance, with the fixed single-edge wire when the budget exceeds the number of
+distinct declared vertices, and `emitVC_eq_reduceVC` proves that it is `reduceVC`, including the
+face order. `emitWire_poly` and `emitVC_poly` are the machine certificates; the budget stays
+binary, and vertex positions, rows and face IDs are unary. `denseEdges_length_le` bounds the dense
+edge count by `n * (n - 1) / 2`, and `budget_le_capacity` shows that the threshold subtraction does
+not truncate within the budget guard. `reduceVC_poly` transfers the certificate to `reduceVC`,
+`reduceVC_length_le` bounds the encoded output by a polynomial in the encoded source length,
+`reduceVC_reducible` is the polynomial-time reduction from `Cslib.Complexity.VertexCover`, and
+`morse_hard : Cslib.Complexity.NPHard encMorse morseYes` states that deciding whether the decoded input of a wire has a certified matching with at least
+the threshold number of pairs is NP-hard. Together with `reduceVC_decodes` and
+`reduceVC_optimal_threshold`, a maximum certified matching, or only its pair count, on the emitted
+connected inputs of dimension two decides vertex cover. Membership in NP and the difficulty of
+checking a supplied matching are not addressed. `TDAFrontier.Persistence.Examples` evaluates
+`emitVC` on the sparse source graph (thresholds at the budgets `0` to `3`, and `590` faces at
+budget `2`) and lists the complete wire of the empty source graph at budget `0`.
 
 ## Unit cancellation of filtered based complexes
 
