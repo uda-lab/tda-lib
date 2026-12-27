@@ -159,8 +159,7 @@ None of the following substitutes for another (precedent: `lean-formalization-sc
 build target. This pilot establishes agreement between
 `TDA.Probability.SamplingCoverage`'s realised statement and this reviewed reference; it does
 not establish fidelity to `docs/math/rips-sampling-confidence.md` on its own, and it does not
-cover any theorem besides `TDA.Probability.measure_missedCover_le_card_mul`. Extending the
-pilot to another target needs its own Issue, its own independently authored and reviewed
-reference, and — per the private-constant and universe constraints above — a check of that
-target's full statement and named-definition closure for private declarations and universe
-names before relying on Comparator's verdict.
+cover any theorem besides `TDA.Probability.measure_missedCover_le_card_mul`. Another target needs an
+independently authored and reviewed reference and — per the private-constant and universe
+constraints above — a check of that target's full statement and named-definition closure for private
+declarations and universe names before relying on Comparator's verdict.
