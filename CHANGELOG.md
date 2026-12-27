@@ -147,6 +147,8 @@ cross-version compatibility promise.
   computability under unary 3DM and right-nested equation-wire encodings. The correspondence
   theorem identifies equation feasibility with perfect three-dimensional matching. Reusable
   list/count certificates are exposed from `TDAFrontier.Basic.ListCounts`.
+- `TDAFrontier.Simplicial.Localization.encCycle` defines the right-nested Boolean-list encoding
+  of an explicit cycle wire, with unary face entries and a binary support threshold.
 
 - Finite-grid interleaving tests in `TDA.Reeb.Complexity.RoundTrip`: `Round` records the two
   composite maps on a second grid, and `tables_iff` characterizes specified-radius interleavings
