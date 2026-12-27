@@ -7982,7 +7982,8 @@ The component APIs are `WireFraction.write`, `readGrid` and `readRadius`, with
 `WireFraction.readGrid_write` and `readRadius_write`, and `WireDiagram.read`, `write` and
 `asMerge`. `WireDiagram.read_write` and `read_counts` give the diagram round trip and exact
 counts. `WireDiagram.write_of_read` recovers the raw code from its decoded layers, and
-`readPair_layer_reads` exposes the two diagram reads of a decoded pair.
+`readPair_layer_reads` and `readPair_grid_read` expose the diagram and grid reads of a decoded
+pair. `readR_pair_read` exposes the radius and the pair of a decoded decision code.
 `WireDiagram.layers_of_asMerge` recovers the layer diagram after successful merge validation, and
 `WireDiagram.asMerge_layers` recovers a merge tree from its layer diagram.
 
@@ -8114,6 +8115,18 @@ same shape and at most `t * (6 * t + 1)` encoded bits. `warshallPivot_poly`, `wa
 and `warshall_poly` certify the three functions on every input matrix, with pivots in unary.
 `warshallPrefix_eq_reachTable` and `warshall_reachTable` identify the iteration on `reachSeed` with
 the core `reachTable`, whose last table defines `linkedBit`.
+
+#### Witness length and token records
+
+`payload x` is the length of the witness that the verifier expects for a decision code `x`:
+`proofBits` of the decoded input, and zero if `readR` rejects `x`. `payload_poly` computes it in
+unary, and `payload_le` bounds it by `20 * ((encDecision x).length + 1) ^ 4`.
+
+`TDAFrontier.Reeb.Complexity.TokenEncoding` lists the tokens of a raw diagram as the flat records
+`tokenCodes`, encoded by `encTokenCode`. `tokenCodes_write` identifies them with the core `tokens`
+in order, through the injective map `tokenToCode`, and `tokenCodes_length` counts them.
+`incidentCode_tokenToCode` identifies the incidence test on records with `incident`.
+`tokenCodes_poly`, `tokenCode_level_poly` and `incidentCode_poly` are the machine certificates.
 
 ### Geometric smoothing and distance formulas
 

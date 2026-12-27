@@ -107,3 +107,15 @@ import TDAFrontier
 #print axioms TDA.Reeb.Complexity.warshallPivot_poly
 #print axioms TDA.Reeb.Complexity.warshallPrefix_poly
 #print axioms TDA.Reeb.Complexity.warshall_poly
+#print axioms TDA.Reeb.Complexity.tokenCodes_length
+#print axioms TDA.Reeb.Complexity.tokenCodes_write
+#print axioms TDA.Reeb.Complexity.tokenToCode_injective
+#print axioms TDA.Reeb.Complexity.incidentCode_tokenToCode
+#print axioms TDA.Reeb.Complexity.tokenCodes_poly
+#print axioms TDA.Reeb.Complexity.tokenCode_level_poly
+#print axioms TDA.Reeb.Complexity.incidentCode_poly
+#print axioms TDA.Reeb.Complexity.payload_poly
+#print axioms TDA.Reeb.Complexity.payload_le
+#print axioms TDA.Reeb.Complexity.payload_le._proof_1_3
+#print axioms TDA.Reeb.Complexity.payload_le._proof_1_4
+#print axioms TDA.Reeb.Complexity.payload_le._proof_1_5
