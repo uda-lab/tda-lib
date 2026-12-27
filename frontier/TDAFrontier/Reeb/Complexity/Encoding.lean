@@ -38,6 +38,14 @@ private def signedNumerator (c : FractionCode) : ℤ :=
 /-- Interpret the raw signed numerator magnitude divided by its denominator. -/
 def fractionValue (c : FractionCode) : ℚ := mkRat (signedNumerator c) c.2.2
 
+@[simp] theorem fractionValue_positive (num den : ℕ) :
+    fractionValue (false, num, den) = (num : ℚ) / den := by
+  simp [fractionValue, signedNumerator, Rat.mkRat_eq_div]
+
+@[simp] theorem fractionValue_negative (num den : ℕ) :
+    fractionValue (true, num, den) = -(num : ℚ) / den := by
+  simp [fractionValue, signedNumerator, Rat.mkRat_eq_div]
+
 /-- A raw fraction is valid exactly when its denominator is positive and it is not negative zero.
 -/
 def fractionValid (c : FractionCode) : Bool :=
@@ -500,6 +508,28 @@ private theorem two_shift_denominator_size_bound (a b c : FractionCode) :
     _ ≤ a.2.2.size + b.2.2.size + c.2.2.size := by
       have h := Nat.size_mul_le a.2.2 b.2.2
       omega
+
+private theorem encFraction_length (c : FractionCode) :
+    (encFraction c).length = 2 * c.2.1.size + c.2.2.size + 4 := by
+  change (encProd encBool (encProd encNat encNat) c).length = _
+  rw [length_encProd, length_encProd]
+  simp only [encBool_apply, List.length_singleton, encNat_apply, Nat.size_eq_bits_len]
+  omega
+
+/-- One exact signed fraction shift has output encoding length linear in its two raw inputs. -/
+theorem shiftFraction_encFraction_length_le (a b : FractionCode) (subtract : Bool) :
+    (encFraction (shiftFraction (a, (b, subtract)))).length ≤
+      3 * ((encFraction a).length + (encFraction b).length) := by
+  by_cases ha : fractionValid a = true
+  · by_cases hb : fractionValid b = true
+    · have hn := one_shift_numerator_size_bound a b subtract
+      have hd := one_shift_denominator_size_bound a b
+      simp only [shiftFraction, ha, hb, Bool.true_and, ite_true, encFraction_length]
+      omega
+    · simp [shiftFraction, ha, hb, encFraction_length]
+      omega
+  · simp [shiftFraction, ha, encFraction_length]
+    omega
 
 example : fractionLT ((true, 2, 4), (false, 1, 2)) = true := by decide
 example : fractionLE ((false, 1, 2), (false, 2, 4)) = true := by decide

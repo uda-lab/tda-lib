@@ -42,3 +42,16 @@ import TDAFrontier
 #print axioms TDA.Reeb.Complexity.validPair_poly
 #print axioms TDA.Reeb.Complexity.validReeb_poly
 #print axioms TDA.Reeb.Complexity.validMerge_poly
+#print axioms TDA.Reeb.Complexity.fractionValue_positive
+#print axioms TDA.Reeb.Complexity.fractionValue_negative
+#print axioms TDA.Reeb.Complexity.shiftFraction_encFraction_length_le
+#print axioms TDA.Reeb.Complexity.encCellCode_none
+#print axioms TDA.Reeb.Complexity.encCellCode_some
+#print axioms TDA.Reeb.Complexity.cellCode_none_poly
+#print axioms TDA.Reeb.Complexity.cellCode_some_poly
+#print axioms TDA.Reeb.Complexity.cellCodeElim_poly
+#print axioms TDA.Reeb.Complexity.cellCodes_poly
+#print axioms TDA.Reeb.Complexity.aroundCode_poly
+#print axioms TDA.Reeb.Complexity.cellCodes_gridRead
+#print axioms TDA.Reeb.Complexity.cellCodes_length_le
+#print axioms TDA.Reeb.Complexity.aroundCode_gridRead

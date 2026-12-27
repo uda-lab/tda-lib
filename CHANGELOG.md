@@ -35,6 +35,14 @@ cross-version compatibility promise.
   `TDA.Reeb.Complexity.readR_layer_reads` and
   `TDA.Reeb.Complexity.WireDiagram.read_asMerge_isSome_eq` expose the raw parser boundaries.
 
+- `TDAFrontier.Reeb.Complexity.CellEncoding` adds the explicitly tagged finite-cell encoding,
+  polynomial-time constructors and eliminator, exact rational grid expansion and bottom-first
+  lexicographic cell enumeration, with ordered bridges to `around` and `cells`. The raw fraction
+  value equations and one-shift encoded-length bound support linear bit bounds through two
+  expansions. Module examples prove both requested expansions, semantic deduplication, cell
+  counts 7, 22 and 37, radius-zero preservation, and malformed-grid and radius rejection.
+  `TDA.Reeb.Complexity.cells_map_code` exposes the core cell enumeration correspondence.
+
 - `TDA.Persistence.CompactSliceMaximizationClientExamples` supplies generic theorems for
   candidatewise bounds, unequal cokernel ranks, strict thresholds at a maximizing left-axis
   point, and interior slice evaluation. Its fresh client presentations exercise the equal-rank
