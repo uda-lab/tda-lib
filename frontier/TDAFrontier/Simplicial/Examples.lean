@@ -1,6 +1,7 @@
 import TDAFrontier.Simplicial.Localization.ExactHardnessExamples
 import TDA.Simplicial.Localization.Wire
 import TDAFrontier.Simplicial.Localization.Gap
+import TDAFrontier.Simplicial.Localization.ParityWire
 import CslibFrontier.Computability.Complexity.Reduction
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
@@ -245,5 +246,133 @@ example :
       emitUnit gapMalformed ∉ (cycleGap 3 2 (by norm_num) (by norm_num)).yes ∧
       emitUnit gapMalformed ∉ (cycleGap 3 2 (by norm_num) (by norm_num)).no :=
   gapMalformed_off_promise 3 2 (by norm_num) (by norm_num)
+
+/-! ### Semantic parity-wire fixtures -/
+
+private abbrev parityOneBad : Cslib.Complexity.XORSAT.System := [⟨[], true⟩]
+private abbrev parityTwoBad : Cslib.Complexity.XORSAT.System := [⟨[], true⟩, ⟨[], true⟩]
+private abbrev parityCancelled : Cslib.Complexity.XORSAT.System := [⟨[7, 7], true⟩]
+private abbrev parityHugeLabel : Cslib.Complexity.XORSAT.System := [⟨[2 ^ 100], true⟩]
+private abbrev parityEncounterOrder : Cslib.Complexity.XORSAT.System :=
+  [⟨[9], true⟩, ⟨[2], false⟩]
+private abbrev parityZeroFactor : Cslib.Complexity.XORSAT.System := [⟨[3], true⟩]
+
+example : parityWire 2 parityOneBad = (16, [], List.replicate 16 true, 1) := rfl
+
+example : parityWire 2 parityTwoBad = (32, [], List.replicate 32 true, 2) := rfl
+
+example : parityWire 2 parityCancelled = (16, [[]], List.replicate 16 true, 1) := rfl
+
+example : parityWire 2 parityHugeLabel = (16, [List.range 16], List.replicate 16 true, 1) := rfl
+
+example : parityWire 2 [] = (1, [], [true], 0) := parityWire_empty 2
+
+example : parityWire 2 parityEncounterOrder =
+    (32, [List.range 16, (List.range 16).map (16 + ·)],
+      List.replicate 16 true ++ List.replicate 16 false, 2) := rfl
+
+example : parityWire 0 parityZeroFactor = (0, [[]], [], 1) := rfl
+
+private theorem parityOneBad_min (t : ℕ) :
+    withEqBound (parityWire 2 parityOneBad) t ∈ equationYes ↔ 16 ≤ t := by
+  rw [parityWire_iff (a := 2) (by norm_num) parityOneBad (by simp [parityOneBad]) t]
+  constructor
+  · rintro ⟨σ, hσ⟩
+    simpa [parityOneBad, Cslib.Logic.PL.AffineSystem.countSat,
+      Cslib.Logic.PL.AffineEquation.Holds] using hσ
+  · intro ht
+    refine ⟨fun _ => false, ?_⟩
+    simpa [parityOneBad, Cslib.Logic.PL.AffineSystem.countSat,
+      Cslib.Logic.PL.AffineEquation.Holds] using ht
+
+private theorem parityTwoBad_min (t : ℕ) :
+    withEqBound (parityWire 2 parityTwoBad) t ∈ equationYes ↔ 32 ≤ t := by
+  rw [parityWire_iff (a := 2) (by norm_num) parityTwoBad (by simp [parityTwoBad]) t]
+  constructor
+  · rintro ⟨σ, hσ⟩
+    simpa [parityTwoBad, Cslib.Logic.PL.AffineSystem.countSat,
+      Cslib.Logic.PL.AffineEquation.Holds] using hσ
+  · intro ht
+    refine ⟨fun _ => false, ?_⟩
+    simpa [parityTwoBad, Cslib.Logic.PL.AffineSystem.countSat,
+      Cslib.Logic.PL.AffineEquation.Holds] using ht
+
+private theorem parityCancelled_min (t : ℕ) :
+    withEqBound (parityWire 2 parityCancelled) t ∈ equationYes ↔ 16 ≤ t := by
+  rw [parityWire_iff (a := 2) (by norm_num) parityCancelled (by simp [parityCancelled]) t]
+  constructor
+  · rintro ⟨σ, hσ⟩
+    simpa [parityCancelled, Cslib.Logic.PL.AffineSystem.countSat,
+      Cslib.Logic.PL.AffineEquation.Holds, Bool.add_eq_xor] using hσ
+  · intro ht
+    refine ⟨fun _ => false, ?_⟩
+    have hcount : Cslib.Logic.PL.AffineSystem.countSat parityCancelled
+        (fun _ => false) = 0 := by decide
+    simpa [hcount] using ht
+
+private theorem parityHugeLabel_min :
+    withEqBound (parityWire 2 parityHugeLabel) 0 ∈ equationYes := by
+  rw [parityWire_iff (a := 2) (by norm_num) parityHugeLabel (by simp [parityHugeLabel]) 0]
+  refine ⟨fun _ => true, ?_⟩
+  simp [parityHugeLabel, Cslib.Logic.PL.AffineSystem.countSat,
+    Cslib.Logic.PL.AffineEquation.Holds]
+
+private theorem parityEncounterOrder_min :
+    withEqBound (parityWire 2 parityEncounterOrder) 0 ∈ equationYes := by
+  rw [parityWire_iff (a := 2) (by norm_num) parityEncounterOrder
+    (by simp [parityEncounterOrder]) 0]
+  refine ⟨fun v => if v = 9 then true else false, ?_⟩
+  simp [parityEncounterOrder, Cslib.Logic.PL.AffineSystem.countSat,
+    Cslib.Logic.PL.AffineEquation.Holds]
+
+example (t : ℕ) : withEqBound (parityWire 2 parityOneBad) t ∈ equationYes ↔ 16 ≤ t :=
+  parityOneBad_min t
+
+example : withEqBound (parityWire 2 parityTwoBad) 32 ∈ equationYes :=
+  (parityTwoBad_min 32).2 le_rfl
+
+example (t : ℕ) : withEqBound (parityWire 2 parityCancelled) t ∈ equationYes ↔ 16 ≤ t :=
+  parityCancelled_min t
+
+example : withEqBound (parityWire 2 parityHugeLabel) 0 ∈ equationYes := parityHugeLabel_min
+
+example (t : ℕ) : withEqBound (parityWire 2 []) t ∈ equationYes ↔ 1 ≤ t :=
+  parityWire_empty_iff 2 t
+
+example : withEqBound (parityWire 2 parityEncounterOrder) 0 ∈ equationYes :=
+  parityEncounterOrder_min
+
+example : withEqBound (parityWire 0 parityZeroFactor) 0 ∈ equationYes := by
+  rw [mem_equationYes_iff]
+  have hvalid : equationValid (withEqBound (parityWire 0 parityZeroFactor) 0) := by
+    change equationValid (0, [[]], [], 0)
+    decide
+  refine ⟨hvalid, ?_⟩
+  refine ⟨fun _ => 0, ?_⟩
+  have hz : decodeTarget (withEqBound (parityWire 0 parityZeroFactor) 0)
+      hvalid +
+        Patch.mat (decodePorts (withEqBound (parityWire 0 parityZeroFactor) 0)
+          hvalid) *ᵥ
+          (fun _ => 0) = 0 := by
+    funext i
+    exact Fin.elim0 i
+  rw [hz]
+  simp [wt, hammingNorm]
+
+example : withEqBound (parityWire 2 parityOneBad) 15 ∉ equationYes := by
+  intro h
+  have hmin := (parityOneBad_min 15).mp h
+  omega
+
+example : withEqBound (parityWire 2 parityOneBad) 16 ∈ equationYes :=
+  (parityOneBad_min 16).2 le_rfl
+
+example : withEqBound (parityWire 2 []) 0 ∉ equationYes := by
+  intro h
+  have hmin := (parityWire_empty_iff 2 0).mp h
+  omega
+
+example : withEqBound (parityWire 2 []) 1 ∈ equationYes :=
+  (parityWire_empty_iff 2 1).2 le_rfl
 
 end TDA.Simplicial.Localization
