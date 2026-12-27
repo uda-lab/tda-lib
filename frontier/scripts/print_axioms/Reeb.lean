@@ -83,3 +83,9 @@ import TDAFrontier
 #print axioms TDA.Reeb.Complexity.aroundCode_twice_denominator_form
 #print axioms TDA.Reeb.Complexity.aroundCode_twice_denominator_form._proof_1_1
 #print axioms TDA.Reeb.Complexity.aroundCode_twice_output_fraction_length._proof_1_1
+#print axioms TDA.Reeb.Complexity.warshallPrefix_size
+#print axioms TDA.Reeb.Complexity.warshallPrefix_eq_reachTable
+#print axioms TDA.Reeb.Complexity.warshall_reachTable
+#print axioms TDA.Reeb.Complexity.warshallPivot_poly
+#print axioms TDA.Reeb.Complexity.warshallPrefix_poly
+#print axioms TDA.Reeb.Complexity.warshall_poly

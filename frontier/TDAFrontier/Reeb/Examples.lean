@@ -1,3 +1,4 @@
+import TDAFrontier.Reeb.Complexity.CheckCost
 import TDAFrontier.Reeb.Complexity.Encoding
 
 namespace TDAFrontier.Reeb.Examples
@@ -148,5 +149,34 @@ example : validPair (twoLevels, oneVertexEach, ([[false], [false]], [[(0, 2 ^ 64
 
 /-- The rejected endpoint is encoded by `65` binary digits. -/
 example : (encNat (2 ^ 64)).length = 65 := by decide
+
+/-! ## Reachability on Boolean matrices -/
+
+example : warshall [] = [] := by decide
+
+/-- One row of length zero is not a square matrix. -/
+example : warshall [[]] = [] := by decide
+
+example : warshall [[false]] = [[false]] := by decide
+
+/-- A ragged matrix is unchanged before the first pivot, and `warshall` rejects it. -/
+example : (warshallPrefix [[true, true]] 0, warshall [[true, true]]) = ([[true, true]], []) := by
+  decide
+
+private def chain : BoolSquare :=
+  [[true, true, false, false], [true, true, true, false],
+    [false, true, true, true], [false, false, true, true]]
+
+/-- The ends of the chain `0 - 1 - 2 - 3` are first joined by the pivot `2`. -/
+example : (List.range 5).map (fun k => reachEntry (warshallPrefix chain k) 0 3) =
+    [false, false, false, true, true] := by decide
+
+example : warshall chain = List.replicate 4 (List.replicate 4 true) := by decide
+
+/-- Pivots beyond the matrix size do nothing. -/
+example : warshallPrefix chain 9 = warshall chain := by decide
+
+/-- The size bound is attained: a square matrix of side 4 has `4 * (6 * 4 + 1)` encoded bits. -/
+example : (encSquare (warshall chain)).length = 100 := by decide
 
 end TDAFrontier.Reeb.Examples

@@ -8,6 +8,11 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `TDAFrontier.Reeb.Complexity.CheckCost` certifies the reachability iteration of the Reeb
+  verifier on encoded Boolean matrices. `warshallPivot_poly`, `warshallPrefix_poly` and
+  `warshall_poly` are the machine certificates, `warshallPrefix_size` bounds every intermediate
+  matrix, and `warshallPrefix_eq_reachTable` and `warshall_reachTable` identify the iteration with
+  the core `reachTable`.
 - `TDA.Persistence.RationalSlicePolynomialWinnerPath` places the winning score of the polynomial
   slice evaluator on its rational path for every raw input. `polynomialRun_winner_onPath`
   identifies the returned value with the counted candidate score at the returned chart point,
