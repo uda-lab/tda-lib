@@ -8,6 +8,17 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `TDA.Persistence.MatrixPresentationSliceTemplateLabels` reindexes slice templates to client
+  occurrence labels. `MatrixPresentation.SliceBarcodeTemplate.finitePart_toDiagram` gives the
+  finite part of an evaluated template; `finiteTokens_eq_of_finitePart` recovers the finite
+  tokens from it when every token is strictly ordered on the line and the entrance-height map is
+  injective on strictly ordered label pairs; and
+  `finiteTokenEquiv` with `finiteTokenEquiv_label` gives a label-preserving equivalence onto the
+  template's finite occurrences from a client occurrence type whose labels list the finite tokens
+  with multiplicity.
+  `TDA.Persistence.SliceOccurrenceLabelClientExamples` reindexes the matching returned by
+  `weightedSliceBottleneck_active_cost_on_cell` to fresh client labels and keeps its cost equal
+  to the actual ordinary bottleneck at two parameters of one joint sign cell.
 - `TDAFrontier.Persistence.Morse.Optimal.HardnessEmit` adds natural-number emitters for the
   B7 patch stream and the rooted, size-bucketed face list of `toWire`, with polynomial-time
   certificates under unary IDs. `rawEmit_eq` identifies the raw stream with

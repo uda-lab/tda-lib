@@ -13,21 +13,6 @@ namespace TDA.Persistence
 
 open scoped ENNReal
 
-private theorem filterMap_ite_eq_map {α β : Type*} (s : Multiset α)
-    (p : α → Prop) [DecidablePred p] (f : α → β)
-    (hp : ∀ x ∈ s, p x) :
-    s.filterMap (fun x => if _h : p x then some (f x) else none) = s.map f := by
-  induction s using Multiset.induction_on with
-  | empty => simp
-  | @cons x s ih =>
-      have hx : p x := hp x (by simp)
-      have hs : ∀ y ∈ s, p y := fun y hy => hp y (by simp [hy])
-      have hfx : (if h : p x then some (f x) else none) = some (f x) := by
-        simp [hx]
-      rw [Multiset.filterMap_cons_some
-        (fun y => if h : p y then some (f y) else none) x s hfx]
-      rw [Multiset.map_cons, ih hs]
-
 namespace MatrixPresentation
 
 private noncomputable def templateTokenData {k : Type u} [Field k] {g r : ℕ}
@@ -83,7 +68,7 @@ private theorem templateTokenData_toDiagram {k : Type u} [Field k] {g r : ℕ}
     T.finiteTokens.map (fun e =>
       (L.entrance (X.generatorGrade e.1),
         (L.entrance (X.relationGrade e.2) : WithTop ℝ))) := by
-    exact filterMap_ite_eq_map T.finiteTokens
+    exact MatrixPresentation.Internal.filterMap_dite_some_eq_map T.finiteTokens
       (fun e => L.entrance (X.generatorGrade e.1) <
         L.entrance (X.relationGrade e.2))
       (fun e => (L.entrance (X.generatorGrade e.1),

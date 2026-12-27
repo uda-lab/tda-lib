@@ -11138,3 +11138,8 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.finitePart_singleton
 #print axioms TDA.Persistence.FiniteObservation.supportInterval_module_finiteDimensional
 #print axioms TDA.Persistence.supportInterval_module_isLeftBounded_of_lowerBound
+#print axioms TDA.Persistence.MatrixPresentation.SliceBarcodeTemplate.finitePart_toDiagram
+#print axioms TDA.Persistence.MatrixPresentation.SliceBarcodeTemplate.finiteTokens_eq_of_finitePart
+#print axioms TDA.Persistence.MatrixPresentation.SliceBarcodeTemplate.finiteTokenEquiv
+#print axioms TDA.Persistence.MatrixPresentation.SliceBarcodeTemplate.finiteTokenEquiv_label
+#print axioms TDA.Persistence.MatrixPresentation.Internal.filterMap_dite_some_eq_map
