@@ -625,6 +625,14 @@ cross-version compatibility promise.
   indices through `literalCode`, `testsAllowANat`, `testsAllowBNat`, `testsMustNat`,
   `cornerSlackNat`, `cornerBanFNat` and `cornerBanGNat`.
 
+- `TDAFrontier.Persistence.InterleavingComplexity.Hardness` splits `emitMask` into
+  `maskToBirthLists`, `relationRows` and `emitMaskLists` (`emitMask_eq_emitMaskLists`) and
+  certifies each stage in polynomial time from the exact stage encodings
+  (`maskToBirthLists_poly`, `relationRows_poly`, `emitMaskLists_poly`), with the encoded
+  output-length bounds `maskToBirthLists_length_bound`, `relationRows_length_bound` and
+  `emitMaskLists_length_bound` and fixtures in `MaskEmitterExamples`. The TDA equations `left_apply_nat` and `right_apply_nat` state the births
+  of `left` and `right` at natural indices through `leftOffsetNat` and `rightOffsetNat`.
+
 - Unit-edge subdivision with independent collars: `TDA.Simplicial.Localization.mesh` subdivides a
   `Plan` (a complex of dimension at most two with positive edge weights and a positive collar
   depth) by replacing each edge with a path of unit segments and each triangle with its own

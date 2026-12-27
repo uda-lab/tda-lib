@@ -131,6 +131,131 @@ private theorem stair_cost (hs : 0 < s) {o o' : Fin s → ℕ} (ho : ∀ t, o t 
     rw [NNReal.coe_natCast] at hlt'
     linarith
 
+/-! ### Natural-number slot indices -/
+
+/-- The offset of summand `i` of `left M` in slot `t`, with natural indices and the reverse mask
+`banG` read at natural indices. Slot `2 + (q + n * p)` is the forward slot of `(p, q)` and
+slot `2 + n * n + (q + n * p)` its reverse slot. -/
+def leftOffsetNat (n : ℕ) (banG : ℕ → ℕ → Bool) (i t : ℕ) : ℕ :=
+  if t = 0 then 0
+  else if t = 1 then 1
+  else if t < 2 + n * n then (if i = (t - 2) / n then 0 else 2)
+  else if i = (t - (2 + n * n)) / n then
+    (if banG i ((t - (2 + n * n)) % n) then 3 else 1)
+  else 1
+
+/-- The offset of summand `j` of `right M` in slot `t`, with natural indices and the forward mask
+`banF` read at natural indices. The slots are numbered as in `leftOffsetNat`. -/
+def rightOffsetNat (n : ℕ) (banF : ℕ → ℕ → Bool) (j t : ℕ) : ℕ :=
+  if t = 0 then 1
+  else if t = 1 then 0
+  else if t < 2 + n * n then
+    (if j = (t - 2) % n then (if banF j ((t - 2) / n) then 3 else 1) else 1)
+  else if j = (t - (2 + n * n)) % n then 0 else 2
+
+private theorem slotIndex_const (c : Fin 2) : (slotIndex n (.inl c)).val = c.val := rfl
+
+private theorem slotIndex_forward (p q : Fin n) :
+    (slotIndex n (.inr (.inl (p, q)))).val = 2 + (q.val + n * p.val) := rfl
+
+private theorem slotIndex_reverse (p q : Fin n) :
+    (slotIndex n (.inr (.inr (p, q)))).val = 2 + (n * n + (q.val + n * p.val)) := rfl
+
+private theorem pair_div {p q : ℕ} (hq : q < n) : (q + n * p) / n = p := by
+  rw [Nat.add_mul_div_left q p (by omega), Nat.div_eq_of_lt hq, Nat.zero_add]
+
+private theorem pair_mod {p q : ℕ} (hq : q < n) : (q + n * p) % n = q := by
+  rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hq]
+
+private theorem pair_lt {p q : ℕ} (hp : p < n) (hq : q < n) : q + n * p < n * n := by
+  have : n * p + n ≤ n * n := by
+    rw [← Nat.mul_succ]
+    exact Nat.mul_le_mul_left n hp
+  omega
+
+private theorem leftOffset_nat (M : Mask n) (banG : ℕ → ℕ → Bool)
+    (hG : ∀ p q : Fin n, M.banG p q = banG p.val q.val) (i : Fin n) (x : Slot n) :
+    leftOffset M i x = leftOffsetNat n banG i.val (slotIndex n x).val := by
+  rcases x with c | ⟨p, q⟩ | ⟨p, q⟩
+  · rw [slotIndex_const]
+    fin_cases c <;> simp [leftOffset, leftOffsetNat]
+  · rw [slotIndex_forward]
+    have hlt := pair_lt p.isLt q.isLt
+    simp only [leftOffset, leftOffsetNat,
+      ite_eq_right (by omega : ¬ 2 + (q.val + n * p.val) = 0),
+      ite_eq_right (by omega : ¬ 2 + (q.val + n * p.val) = 1),
+      ite_eq_left (by omega : 2 + (q.val + n * p.val) < 2 + n * n),
+      show 2 + (q.val + n * p.val) - 2 = q.val + n * p.val by omega, pair_div q.isLt]
+    by_cases hip : i = p
+    · simp [hip]
+    · have hne : i.val ≠ p.val := fun h => hip (Fin.ext h)
+      simp [hip, hne]
+  · rw [slotIndex_reverse]
+    have hlt := pair_lt p.isLt q.isLt
+    simp only [leftOffset, leftOffsetNat,
+      ite_eq_right (by omega : ¬ 2 + (n * n + (q.val + n * p.val)) = 0),
+      ite_eq_right (by omega : ¬ 2 + (n * n + (q.val + n * p.val)) = 1),
+      ite_eq_right (by omega : ¬ 2 + (n * n + (q.val + n * p.val)) < 2 + n * n),
+      show 2 + (n * n + (q.val + n * p.val)) - (2 + n * n) = q.val + n * p.val by omega,
+      pair_div q.isLt, pair_mod q.isLt]
+    by_cases hip : i = p
+    · subst hip
+      simp [hG]
+    · have hne : i.val ≠ p.val := fun h => hip (Fin.ext h)
+      simp [hip, hne]
+
+private theorem rightOffset_nat (M : Mask n) (banF : ℕ → ℕ → Bool)
+    (hF : ∀ p q : Fin n, M.banF p q = banF p.val q.val) (j : Fin n) (x : Slot n) :
+    rightOffset M j x = rightOffsetNat n banF j.val (slotIndex n x).val := by
+  rcases x with c | ⟨p, q⟩ | ⟨p, q⟩
+  · rw [slotIndex_const]
+    fin_cases c <;> simp [rightOffset, rightOffsetNat]
+  · rw [slotIndex_forward]
+    have hlt := pair_lt p.isLt q.isLt
+    simp only [rightOffset, rightOffsetNat,
+      ite_eq_right (by omega : ¬ 2 + (q.val + n * p.val) = 0),
+      ite_eq_right (by omega : ¬ 2 + (q.val + n * p.val) = 1),
+      ite_eq_left (by omega : 2 + (q.val + n * p.val) < 2 + n * n),
+      show 2 + (q.val + n * p.val) - 2 = q.val + n * p.val by omega,
+      pair_div q.isLt, pair_mod q.isLt]
+    by_cases hjq : j = q
+    · subst hjq
+      simp [hF]
+    · have hne : j.val ≠ q.val := fun h => hjq (Fin.ext h)
+      simp [hjq, hne]
+  · rw [slotIndex_reverse]
+    have hlt := pair_lt p.isLt q.isLt
+    simp only [rightOffset, rightOffsetNat,
+      ite_eq_right (by omega : ¬ 2 + (n * n + (q.val + n * p.val)) = 0),
+      ite_eq_right (by omega : ¬ 2 + (n * n + (q.val + n * p.val)) = 1),
+      ite_eq_right (by omega : ¬ 2 + (n * n + (q.val + n * p.val)) < 2 + n * n),
+      show 2 + (n * n + (q.val + n * p.val)) - (2 + n * n) = q.val + n * p.val by omega,
+      pair_mod q.isLt]
+    by_cases hjq : j = q
+    · simp [hjq]
+    · have hne : j.val ≠ q.val := fun h => hjq (Fin.ext h)
+      simp [hjq, hne]
+
+/-- The births of `left M` at natural indices: slot `t` of summand `i` is
+`(8 t + leftOffsetNat n banG i t, -(8 t))`, for any natural-index reading `banG` of `M.banG`. -/
+theorem left_apply_nat (M : Mask n) (banG : ℕ → ℕ → Bool)
+    (hG : ∀ p q : Fin n, M.banG p q = banG p.val q.val) (i : Fin n) (t : Fin (width n)) :
+    left M i t =
+      ![8 * (t.val : ℚ) + (leftOffsetNat n banG i.val t.val : ℚ), -(8 * (t.val : ℚ))] := by
+  have h := leftOffset_nat M banG hG i ((slotIndex n).symm t)
+  rw [Equiv.apply_symm_apply] at h
+  simp only [left, stair, h]
+
+/-- The births of `right M` at natural indices: slot `t` of summand `j` is
+`(8 t + rightOffsetNat n banF j t, -(8 t))`, for any natural-index reading `banF` of `M.banF`. -/
+theorem right_apply_nat (M : Mask n) (banF : ℕ → ℕ → Bool)
+    (hF : ∀ p q : Fin n, M.banF p q = banF p.val q.val) (j : Fin n) (t : Fin (width n)) :
+    right M j t =
+      ![8 * (t.val : ℚ) + (rightOffsetNat n banF j.val t.val : ℚ), -(8 * (t.val : ℚ))] := by
+  have h := rightOffset_nat M banF hF j ((slotIndex n).symm t)
+  rw [Equiv.apply_symm_apply] at h
+  simp only [right, stair, h]
+
 variable (M : Mask n)
 
 /-- The directed cost from the left staircase `i` to the right staircase `j` is `3` when

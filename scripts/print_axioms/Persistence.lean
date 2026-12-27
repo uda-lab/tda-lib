@@ -11191,3 +11191,5 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.InterleavingComplexity.tests_must_eq
 #print axioms TDA.Persistence.InterleavingComplexity.corner_banF_eq
 #print axioms TDA.Persistence.InterleavingComplexity.corner_banG_eq
+#print axioms TDA.Persistence.InterleavingComplexity.left_apply_nat
+#print axioms TDA.Persistence.InterleavingComplexity.right_apply_nat

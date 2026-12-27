@@ -12,6 +12,7 @@ import CslibFrontier.Computability.Complexity.Problems.SAT.PolyTime
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.List
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat.Div
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat.Eq
+import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat.Max
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Internal.PolyTimeOptionPrimitives
 
 set_option autoImplicit false
@@ -553,5 +554,539 @@ private theorem maskOf_encoded (φ : CNF ℕ) :
 to the optional `encMask` encoding. -/
 theorem cnfToMask_poly : ComputableInPolyTime maskOf encCNF (encOption encMask) :=
   ComputableInPolyTime.of_enc_eq maskCode_poly maskOf_encoded
+
+/-! ### The masked-pair emitter -/
+
+/-- The generator and relation grade lists of both presentations emitted for a mask. -/
+def maskToBirthLists (x : MaskInput) : PairGradeLists :=
+  (((emitMask x.2).1.1, (emitMask x.2).1.2.1), ((emitMask x.2).2.1, (emitMask x.2).2.2.1))
+
+/-- The coefficient rows of both presentations emitted for a mask. -/
+def relationRows (x : MaskInput) : PairRows :=
+  ((emitMask x.2).1.2.2, (emitMask x.2).2.2.2)
+
+/-- Assemble a presentation pair code from its grade lists and coefficient rows. -/
+def emitMaskLists (x : PairGradeLists × PairRows) : PairCode :=
+  ((x.1.1.1, x.1.1.2, x.2.1), (x.1.2.1, x.1.2.2, x.2.2))
+
+/-- The masked-pair emitter factors through the grade lists and the coefficient rows. -/
+theorem emitMask_eq_emitMaskLists {n : ℕ} (M : Mask n) :
+    emitMask M = emitMaskLists (maskToBirthLists ⟨n, M⟩, relationRows ⟨n, M⟩) :=
+  rfl
+
+private def maskInputCode (x : MaskInput) : MaskCode :=
+  (x.1, (maskRows x.2.banF, maskRows x.2.banG))
+
+private theorem maskInputCode_poly : ComputableInPolyTime maskInputCode encMask encMaskCode :=
+  ComputableInPolyTime.of_eq fun _ => rfl
+
+private def rowsLookup (rows : List (List Bool)) (p q : ℕ) : Bool :=
+  (rows.getD p []).getD q false
+
+private def codeN (x : MaskCode) : ℕ := x.2.1.length
+
+private def codeW (x : MaskCode) : ℕ := 2 + 2 * codeN x * codeN x
+
+private def natCode (k : ℕ) : RatCode := (false, k, 1)
+
+private def negCode (k : ℕ) : RatCode := (decide (0 < k), k, 1)
+
+private def genCode (off : ℕ → ℕ → ℕ) (w g : ℕ) : PointCode :=
+  (natCode (8 * (g % w) + off (g / w) (g % w)), negCode (8 * (g % w)))
+
+private def relCode (off : ℕ → ℕ → ℕ) (w r : ℕ) : PointCode :=
+  (natCode (max (8 * (r % (w * w) / w) + off (r / (w * w)) (r % (w * w) / w))
+      (8 * (r % (w * w) % w) + off (r / (w * w)) (r % (w * w) % w))),
+    negCode (min (8 * (r % (w * w) / w)) (8 * (r % (w * w) % w))))
+
+private def coeffCode (w r g : ℕ) : Bool :=
+  decide (r / (w * w) = g / w) &&
+    (decide (g % w = r % (w * w) / w) ^^ decide (g % w = r % (w * w) % w))
+
+private def leftOff (x : MaskCode) : ℕ → ℕ → ℕ := leftOffsetNat (codeN x) (rowsLookup x.2.2)
+
+private def rightOff (x : MaskCode) : ℕ → ℕ → ℕ := rightOffsetNat (codeN x) (rowsLookup x.2.1)
+
+private def gensCode (off : MaskCode → ℕ → ℕ → ℕ) (x : MaskCode) : List PointCode :=
+  (List.range (codeN x * codeW x)).map (genCode (off x) (codeW x))
+
+private def relsCode (off : MaskCode → ℕ → ℕ → ℕ) (x : MaskCode) : List PointCode :=
+  (List.range (codeN x * (codeW x * codeW x))).map (relCode (off x) (codeW x))
+
+private def rowsCode (x : MaskCode) : List (List Bool) :=
+  (List.range (codeN x * (codeW x * codeW x))).map fun r =>
+    (List.range (codeN x * codeW x)).map (coeffCode (codeW x) r)
+
+private def birthListsCode (x : MaskCode) : PairGradeLists :=
+  ((gensCode leftOff x, relsCode leftOff x), (gensCode rightOff x, relsCode rightOff x))
+
+private def relationRowsCode (x : MaskCode) : PairRows :=
+  (rowsCode x, rowsCode x)
+
+/-! #### Semantic equations -/
+
+private def pointCodeOf (p : Fin 2 → ℚ) : PointCode :=
+  ((decide ((p 0).num < 0), (p 0).num.natAbs, (p 0).den),
+    (decide ((p 1).num < 0), (p 1).num.natAbs, (p 1).den))
+
+private theorem encodePresentation_eq (X : RawPresentation) :
+    encodePresentation X =
+      (List.ofFn fun j => pointCodeOf (X.generatorGrade j),
+        List.ofFn fun i => pointCodeOf (X.relationGrade i),
+        List.ofFn fun i => List.ofFn fun j => decide (X.coefficients i j = 1)) :=
+  rfl
+
+private theorem pointCodeOf_stair (a b : ℕ) :
+    pointCodeOf ![(a : ℚ), -(b : ℚ)] = (natCode a, negCode b) := by
+  have ha : ¬ ((a : ℤ) < 0) := not_lt.mpr (Int.natCast_nonneg a)
+  simp [pointCodeOf, natCode, negCode, ha]
+
+private theorem idx_decode {n s g : ℕ} (hg : g < n * s) (hs : 0 < s) :
+    ∃ (hi : g / s < n) (ht : g % s < s), (idx (⟨g / s, hi⟩ : Fin n) ⟨g % s, ht⟩).val = g := by
+  refine ⟨Nat.div_lt_of_lt_mul (by rw [Nat.mul_comm]; exact hg), Nat.mod_lt g hs, ?_⟩
+  rw [idx_value]
+  exact Nat.div_add_mod g s
+
+private theorem ridx_decode {n s r : ℕ} (hr : r < n * (s * s)) (hs : 0 < s) :
+    ∃ (hi : r / (s * s) < n) (ht : r % (s * s) / s < s) (hu : r % (s * s) % s < s),
+      (ridx (⟨r / (s * s), hi⟩ : Fin n) ⟨r % (s * s) / s, ht⟩ ⟨r % (s * s) % s, hu⟩).val = r := by
+  have hss : 0 < s * s := Nat.mul_pos hs hs
+  refine ⟨Nat.div_lt_of_lt_mul (by rw [Nat.mul_comm]; exact hr),
+    Nat.div_lt_of_lt_mul (Nat.mod_lt r hss), Nat.mod_lt _ hs, ?_⟩
+  rw [ridx_value, Nat.add_assoc, Nat.div_add_mod, Nat.div_add_mod]
+
+/-- The births of a staircase family with natural offsets `off`. -/
+private def StairOffsets {n s : ℕ} (L : Family n s) (off : ℕ → ℕ → ℕ) : Prop :=
+  ∀ (i : Fin n) (t : Fin s),
+    L i t = ![8 * (t.val : ℚ) + (off i.val t.val : ℚ), -(8 * (t.val : ℚ))]
+
+private theorem stair_cast {n s : ℕ} {L : Family n s} {off : ℕ → ℕ → ℕ}
+    (hL : StairOffsets L off) (i : Fin n) (t : Fin s) :
+    L i t = ![((8 * t.val + off i.val t.val : ℕ) : ℚ), -((8 * t.val : ℕ) : ℚ)] := by
+  rw [hL]
+  push_cast
+  rfl
+
+private theorem gens_eq {n s : ℕ} (hs : 0 < s) {L : Family n s} {off : ℕ → ℕ → ℕ}
+    (hL : StairOffsets L off) :
+    (encodePresentation (presentation L).raw).1 =
+      (List.range (n * s)).map (genCode off s) := by
+  rw [encodePresentation_eq]
+  apply List.ext_getElem
+  · simp only [List.length_ofFn, List.length_map, List.length_range]
+    rfl
+  intro g h₁ h₂
+  have hg : g < n * s := by simpa using h₂
+  obtain ⟨hi, ht, hval⟩ := idx_decode hg hs
+  simp only [List.getElem_ofFn, List.getElem_map, List.getElem_range]
+  have key : ∀ j : Fin (presentation L).raw.generatorCount, j.val = g →
+      pointCodeOf ((presentation L).raw.generatorGrade j) = genCode off s g := by
+    intro j hjg
+    have hj : j = idx (⟨g / s, hi⟩ : Fin n) ⟨g % s, ht⟩ := Fin.ext (hjg.trans hval.symm)
+    subst hj
+    have hgrade : (presentation L).raw.generatorGrade (idx (⟨g / s, hi⟩ : Fin n) ⟨g % s, ht⟩) =
+        L ⟨g / s, hi⟩ ⟨g % s, ht⟩ := by
+      funext c
+      exact presentation_generatorGrade_apply L _ _ c
+    rw [hgrade, stair_cast hL, pointCodeOf_stair]
+    rfl
+  exact key _ rfl
+
+private theorem rels_eq {n s : ℕ} (hs : 0 < s) {L : Family n s} {off : ℕ → ℕ → ℕ}
+    (hL : StairOffsets L off) :
+    (encodePresentation (presentation L).raw).2.1 =
+      (List.range (n * (s * s))).map (relCode off s) := by
+  rw [encodePresentation_eq]
+  apply List.ext_getElem
+  · simp only [List.length_ofFn, List.length_map, List.length_range]
+    rfl
+  intro r h₁ h₂
+  have hr : r < n * (s * s) := by simpa using h₂
+  obtain ⟨hi, ht, hu, hval⟩ := ridx_decode hr hs
+  simp only [List.getElem_ofFn, List.getElem_map, List.getElem_range]
+  have hgrade : (presentation L).raw.relationGrade
+      (ridx (⟨r / (s * s), hi⟩ : Fin n) ⟨r % (s * s) / s, ht⟩ ⟨r % (s * s) % s, hu⟩) =
+      ![(((max (8 * (r % (s * s) / s) + off (r / (s * s)) (r % (s * s) / s))
+          (8 * (r % (s * s) % s) + off (r / (s * s)) (r % (s * s) % s))) : ℕ) : ℚ),
+        -(((min (8 * (r % (s * s) / s)) (8 * (r % (s * s) % s))) : ℕ) : ℚ)] := by
+    funext c
+    rw [presentation_relationGrade_apply, stair_cast hL, stair_cast hL]
+    fin_cases c
+    · simp [Nat.cast_max]
+    · simp [Nat.cast_min, max_neg_neg]
+      rw [mul_min_of_nonneg _ _ (by norm_num : (0 : ℚ) ≤ 8)]
+  have key : ∀ j : Fin (presentation L).raw.relationCount, j.val = r →
+      pointCodeOf ((presentation L).raw.relationGrade j) = relCode off s r := by
+    intro j hjr
+    have hj : j = ridx (⟨r / (s * s), hi⟩ : Fin n) ⟨r % (s * s) / s, ht⟩ ⟨r % (s * s) % s, hu⟩ :=
+      Fin.ext (hjr.trans hval.symm)
+    subst hj
+    rw [hgrade, pointCodeOf_stair]
+    rfl
+  exact key _ rfl
+
+private theorem coeff_bit (a b c : Prop) [Decidable a] [Decidable b] [Decidable c] :
+    decide ((if a then (if b then (1 : ZMod 2) else 0) + (if c then 1 else 0) else 0) = 1) =
+      (decide a && (decide b ^^ decide c)) := by
+  by_cases ha : a <;> by_cases hb : b <;> by_cases hc : c <;> simp [ha, hb, hc]
+
+private theorem rows_eq {n s : ℕ} (hs : 0 < s) (L : Family n s) :
+    (encodePresentation (presentation L).raw).2.2 =
+      (List.range (n * (s * s))).map fun r => (List.range (n * s)).map (coeffCode s r) := by
+  rw [encodePresentation_eq]
+  apply List.ext_getElem
+  · simp only [List.length_ofFn, List.length_map, List.length_range]
+    rfl
+  intro r h₁ h₂
+  have hr : r < n * (s * s) := by simpa using h₂
+  obtain ⟨hi, ht, hu, hrval⟩ := ridx_decode hr hs
+  simp only [List.getElem_ofFn, List.getElem_map, List.getElem_range]
+  apply List.ext_getElem
+  · simp only [List.length_ofFn, List.length_map, List.length_range]
+    rfl
+  intro g h₃ h₄
+  have hg : g < n * s := by simpa using h₄
+  obtain ⟨hj, hv, hgval⟩ := idx_decode hg hs
+  simp only [List.getElem_ofFn, List.getElem_map, List.getElem_range]
+  have key : ∀ (x : Fin (presentation L).raw.relationCount)
+      (y : Fin (presentation L).raw.generatorCount), x.val = r → y.val = g →
+      decide ((presentation L).raw.coefficients x y = 1) = coeffCode s r g := by
+    intro x y hx hy
+    have hrow : x =
+        ridx (⟨r / (s * s), hi⟩ : Fin n) ⟨r % (s * s) / s, ht⟩ ⟨r % (s * s) % s, hu⟩ :=
+      Fin.ext (hx.trans hrval.symm)
+    have hcol : y = idx (⟨g / s, hj⟩ : Fin n) ⟨g % s, hv⟩ := Fin.ext (hy.trans hgval.symm)
+    subst hrow hcol
+    rw [presentation_coefficients_apply, coeff_bit]
+    simp only [coeffCode, Fin.ext_iff]
+  exact key _ _ rfl rfl
+
+private theorem maskRows_length {n : ℕ} (f : Fin n → Fin n → Bool) : (maskRows f).length = n := by
+  simp [maskRows]
+
+private theorem rowsLookup_maskRows {n : ℕ} (f : Fin n → Fin n → Bool) (p q : Fin n) :
+    f p q = rowsLookup (maskRows f) p.val q.val := by
+  simp [rowsLookup, maskRows, List.getD_eq_getElem?_getD]
+
+private theorem width_pos (n : ℕ) : 0 < width n := by
+  unfold width
+  omega
+
+private theorem codeW_maskInputCode {n : ℕ} (M : Mask n) :
+    codeW (maskInputCode ⟨n, M⟩) = width n := by
+  simp [codeW, codeN, maskInputCode, maskRows_length, width]
+
+private theorem maskToBirthLists_eq (x : MaskInput) :
+    maskToBirthLists x = birthListsCode (maskInputCode x) := by
+  rcases x with ⟨n, M⟩
+  have hN : codeN (maskInputCode ⟨n, M⟩) = n := maskRows_length M.banF
+  have hW := codeW_maskInputCode M
+  have hleft : StairOffsets (left M) (leftOff (maskInputCode ⟨n, M⟩)) := by
+    intro i t
+    rw [leftOff, hN]
+    exact left_apply_nat M _ (rowsLookup_maskRows M.banG) i t
+  have hright : StairOffsets (right M) (rightOff (maskInputCode ⟨n, M⟩)) := by
+    intro j t
+    rw [rightOff, hN]
+    exact right_apply_nat M _ (rowsLookup_maskRows M.banF) j t
+  simp only [maskToBirthLists, emitMask, birthListsCode, gensCode, relsCode, hN, hW,
+    gens_eq (width_pos n) hleft, rels_eq (width_pos n) hleft,
+    gens_eq (width_pos n) hright, rels_eq (width_pos n) hright]
+
+private theorem relationRows_eq (x : MaskInput) :
+    relationRows x = relationRowsCode (maskInputCode x) := by
+  rcases x with ⟨n, M⟩
+  have hN : codeN (maskInputCode ⟨n, M⟩) = n := maskRows_length M.banF
+  have hW := codeW_maskInputCode M
+  simp only [relationRows, emitMask, relationRowsCode, rowsCode, hN, hW,
+    rows_eq (width_pos n) (left M), rows_eq (width_pos n) (right M)]
+
+/-! #### Certificates -/
+
+section EmitterCertificate
+
+variable {γ : Type} {encIn : γ ↪ List Bool}
+
+private theorem natCode_poly {k : γ → ℕ} (hk : ComputableInPolyTime k encIn encUnary) :
+    ComputableInPolyTime (fun x => natCode (k x)) encIn encRatCode :=
+  ComputableInPolyTime.prod (ComputableInPolyTime.const false)
+    (ComputableInPolyTime.prod (ComputableInPolyTime.unary_to_binary.comp' hk)
+      (ComputableInPolyTime.const 1))
+
+private theorem negCode_poly {k : γ → ℕ} (hk : ComputableInPolyTime k encIn encUnary) :
+    ComputableInPolyTime (fun x => negCode (k x)) encIn encRatCode :=
+  ComputableInPolyTime.prod (ComputableInPolyTime.unary_lt' (natConst_poly 0) hk)
+    (ComputableInPolyTime.prod (ComputableInPolyTime.unary_to_binary.comp' hk)
+      (ComputableInPolyTime.const 1))
+
+private theorem natCallback_poly {f : γ → ℕ → ℕ → ℕ} {p q : γ → ℕ}
+    (hf : ComputableInPolyTime (fun y : γ × (ℕ × ℕ) => f y.1 y.2.1 y.2.2)
+      (encProd encIn encUnaryPair) encUnary)
+    (hp : ComputableInPolyTime p encIn encUnary) (hq : ComputableInPolyTime q encIn encUnary) :
+    ComputableInPolyTime (fun x => f x (p x) (q x)) encIn encUnary :=
+  hf.comp' (ComputableInPolyTime.prod ComputableInPolyTime.id' (ComputableInPolyTime.prod hp hq))
+
+private theorem genCode_poly {off : γ → ℕ → ℕ → ℕ} {w g : γ → ℕ}
+    (hoff : ComputableInPolyTime (fun y : γ × (ℕ × ℕ) => off y.1 y.2.1 y.2.2)
+      (encProd encIn encUnaryPair) encUnary)
+    (hw : ComputableInPolyTime w encIn encUnary) (hg : ComputableInPolyTime g encIn encUnary) :
+    ComputableInPolyTime (fun x => genCode (off x) (w x) (g x)) encIn encPointCode := by
+  have ht := ComputableInPolyTime.unary_mod' hg hw
+  have hi := ComputableInPolyTime.unary_div' hg hw
+  have h8t := ComputableInPolyTime.unary_mul' (natConst_poly 8) ht
+  exact ComputableInPolyTime.prod
+    (natCode_poly (ComputableInPolyTime.unary_add' h8t (natCallback_poly hoff hi ht)))
+    (negCode_poly h8t)
+
+private theorem relCode_poly {off : γ → ℕ → ℕ → ℕ} {w r : γ → ℕ}
+    (hoff : ComputableInPolyTime (fun y : γ × (ℕ × ℕ) => off y.1 y.2.1 y.2.2)
+      (encProd encIn encUnaryPair) encUnary)
+    (hw : ComputableInPolyTime w encIn encUnary) (hr : ComputableInPolyTime r encIn encUnary) :
+    ComputableInPolyTime (fun x => relCode (off x) (w x) (r x)) encIn encPointCode := by
+  have hww := ComputableInPolyTime.unary_mul' hw hw
+  have hi := ComputableInPolyTime.unary_div' hr hww
+  have hm := ComputableInPolyTime.unary_mod' hr hww
+  have ht := ComputableInPolyTime.unary_div' hm hw
+  have hu := ComputableInPolyTime.unary_mod' hm hw
+  have h8t := ComputableInPolyTime.unary_mul' (natConst_poly 8) ht
+  have h8u := ComputableInPolyTime.unary_mul' (natConst_poly 8) hu
+  exact ComputableInPolyTime.prod
+    (natCode_poly (ComputableInPolyTime.unary_max'
+      (ComputableInPolyTime.unary_add' h8t (natCallback_poly hoff hi ht))
+      (ComputableInPolyTime.unary_add' h8u (natCallback_poly hoff hi hu))))
+    (negCode_poly (ComputableInPolyTime.unary_min' h8t h8u))
+
+private theorem coeffCode_poly {w r g : γ → ℕ}
+    (hw : ComputableInPolyTime w encIn encUnary) (hr : ComputableInPolyTime r encIn encUnary)
+    (hg : ComputableInPolyTime g encIn encUnary) :
+    ComputableInPolyTime (fun x => coeffCode (w x) (r x) (g x)) encIn encBool := by
+  have hww := ComputableInPolyTime.unary_mul' hw hw
+  have hm := ComputableInPolyTime.unary_mod' hr hww
+  have hv := ComputableInPolyTime.unary_mod' hg hw
+  have hsame := ComputableInPolyTime.unary_decide_eq (ComputableInPolyTime.unary_div' hr hww)
+    (ComputableInPolyTime.unary_div' hg hw)
+  have ht := ComputableInPolyTime.unary_decide_eq hv (ComputableInPolyTime.unary_div' hm hw)
+  have hu := ComputableInPolyTime.unary_decide_eq hv (ComputableInPolyTime.unary_mod' hm hw)
+  exact ComputableInPolyTime.bool_and' hsame
+    (ComputableInPolyTime.bool_xor.comp' (ComputableInPolyTime.prod ht hu))
+
+private theorem rowsLookup_poly {rows : γ → List (List Bool)} {p q : γ → ℕ}
+    (hrows : ComputableInPolyTime rows encIn (encList (encList encBool)))
+    (hp : ComputableInPolyTime p encIn encUnary) (hq : ComputableInPolyTime q encIn encUnary) :
+    ComputableInPolyTime (fun x => rowsLookup (rows x) (p x) (q x)) encIn encBool :=
+  ComputableInPolyTime.listGetDWithInput (ComputableInPolyTime.listGetDWithInput hrows hp []) hq
+    false
+
+private theorem leftOffsetNat_poly {N i t : γ → ℕ} {rows : γ → List (List Bool)}
+    (hN : ComputableInPolyTime N encIn encUnary)
+    (hrows : ComputableInPolyTime rows encIn (encList (encList encBool)))
+    (hi : ComputableInPolyTime i encIn encUnary) (ht : ComputableInPolyTime t encIn encUnary) :
+    ComputableInPolyTime (fun x => leftOffsetNat (N x) (rowsLookup (rows x)) (i x) (t x))
+      encIn encUnary := by
+  have hNN := ComputableInPolyTime.unary_add' (natConst_poly 2)
+    (ComputableInPolyTime.unary_mul' hN hN)
+  have hk := ComputableInPolyTime.unary_sub' ht hNN
+  have hp := ComputableInPolyTime.unary_div' hk hN
+  have hq := ComputableInPolyTime.unary_mod' hk hN
+  have hrev := ComputableInPolyTime.ite_decide (ComputableInPolyTime.unary_decide_eq hi hp)
+    (ComputableInPolyTime.ite' (rowsLookup_poly hrows hi hq) (natConst_poly 3) (natConst_poly 1))
+    (natConst_poly 1)
+  have hfwd := ComputableInPolyTime.ite_decide
+    (ComputableInPolyTime.unary_decide_eq hi
+      (ComputableInPolyTime.unary_div' (ComputableInPolyTime.unary_sub' ht (natConst_poly 2)) hN))
+    (natConst_poly 0) (natConst_poly 2)
+  have hmid := ComputableInPolyTime.ite_decide (ComputableInPolyTime.unary_lt' ht hNN) hfwd hrev
+  have hone := ComputableInPolyTime.ite_decide
+    (ComputableInPolyTime.unary_decide_eq ht (natConst_poly 1)) (natConst_poly 1) hmid
+  exact ComputableInPolyTime.ite_decide
+    (ComputableInPolyTime.unary_decide_eq ht (natConst_poly 0)) (natConst_poly 0) hone
+
+private theorem rightOffsetNat_poly {N j t : γ → ℕ} {rows : γ → List (List Bool)}
+    (hN : ComputableInPolyTime N encIn encUnary)
+    (hrows : ComputableInPolyTime rows encIn (encList (encList encBool)))
+    (hj : ComputableInPolyTime j encIn encUnary) (ht : ComputableInPolyTime t encIn encUnary) :
+    ComputableInPolyTime (fun x => rightOffsetNat (N x) (rowsLookup (rows x)) (j x) (t x))
+      encIn encUnary := by
+  have hNN := ComputableInPolyTime.unary_add' (natConst_poly 2)
+    (ComputableInPolyTime.unary_mul' hN hN)
+  have hk := ComputableInPolyTime.unary_sub' ht hNN
+  have hrev := ComputableInPolyTime.ite_decide
+    (ComputableInPolyTime.unary_decide_eq hj (ComputableInPolyTime.unary_mod' hk hN))
+    (natConst_poly 0) (natConst_poly 2)
+  have ht2 := ComputableInPolyTime.unary_sub' ht (natConst_poly 2)
+  have hfwd := ComputableInPolyTime.ite_decide
+    (ComputableInPolyTime.unary_decide_eq hj (ComputableInPolyTime.unary_mod' ht2 hN))
+    (ComputableInPolyTime.ite' (rowsLookup_poly hrows hj (ComputableInPolyTime.unary_div' ht2 hN))
+      (natConst_poly 3) (natConst_poly 1))
+    (natConst_poly 1)
+  have hmid := ComputableInPolyTime.ite_decide (ComputableInPolyTime.unary_lt' ht hNN) hfwd hrev
+  have hone := ComputableInPolyTime.ite_decide
+    (ComputableInPolyTime.unary_decide_eq ht (natConst_poly 1)) (natConst_poly 0) hmid
+  exact ComputableInPolyTime.ite_decide
+    (ComputableInPolyTime.unary_decide_eq ht (natConst_poly 0)) (natConst_poly 1) hone
+
+private theorem codeF_poly {c : γ → MaskCode} (hc : ComputableInPolyTime c encIn encMaskCode) :
+    ComputableInPolyTime (fun x => (c x).2.1) encIn (encList (encList encBool)) :=
+  (ComputableInPolyTime.fst (encList (encList encBool)) (encList (encList encBool))).comp'
+    ((ComputableInPolyTime.snd encNat
+      (encProd (encList (encList encBool)) (encList (encList encBool)))).comp' hc)
+
+private theorem codeG_poly {c : γ → MaskCode} (hc : ComputableInPolyTime c encIn encMaskCode) :
+    ComputableInPolyTime (fun x => (c x).2.2) encIn (encList (encList encBool)) :=
+  (ComputableInPolyTime.snd (encList (encList encBool)) (encList (encList encBool))).comp'
+    ((ComputableInPolyTime.snd encNat
+      (encProd (encList (encList encBool)) (encList (encList encBool)))).comp' hc)
+
+private theorem codeN_poly {c : γ → MaskCode} (hc : ComputableInPolyTime c encIn encMaskCode) :
+    ComputableInPolyTime (fun x => codeN (c x)) encIn encUnary :=
+  ComputableInPolyTime.length_list' (codeF_poly hc)
+
+private theorem codeW_poly {c : γ → MaskCode} (hc : ComputableInPolyTime c encIn encMaskCode) :
+    ComputableInPolyTime (fun x => codeW (c x)) encIn encUnary :=
+  ComputableInPolyTime.unary_add' (natConst_poly 2)
+    (ComputableInPolyTime.unary_mul'
+      (ComputableInPolyTime.unary_mul' (natConst_poly 2) (codeN_poly hc)) (codeN_poly hc))
+
+end EmitterCertificate
+
+private abbrev encOffCtx : (MaskCode × ℕ) × (ℕ × ℕ) ↪ List Bool :=
+  encProd (encProd encMaskCode encUnary) encUnaryPair
+
+private theorem offCtx_poly :
+    ComputableInPolyTime (fun y : (MaskCode × ℕ) × (ℕ × ℕ) => y.1.1) encOffCtx encMaskCode ∧
+      ComputableInPolyTime (fun y : (MaskCode × ℕ) × (ℕ × ℕ) => y.2.1) encOffCtx encUnary ∧
+      ComputableInPolyTime (fun y : (MaskCode × ℕ) × (ℕ × ℕ) => y.2.2) encOffCtx encUnary :=
+  ⟨(ComputableInPolyTime.fst encMaskCode encUnary).comp'
+      (ComputableInPolyTime.fst (encProd encMaskCode encUnary) encUnaryPair),
+    (ComputableInPolyTime.fst encUnary encUnary).comp'
+      (ComputableInPolyTime.snd (encProd encMaskCode encUnary) encUnaryPair),
+    (ComputableInPolyTime.snd encUnary encUnary).comp'
+      (ComputableInPolyTime.snd (encProd encMaskCode encUnary) encUnaryPair)⟩
+
+private theorem leftOff_poly :
+    ComputableInPolyTime (fun y : (MaskCode × ℕ) × (ℕ × ℕ) => leftOff y.1.1 y.2.1 y.2.2)
+      encOffCtx encUnary := by
+  obtain ⟨hx, hi, ht⟩ := offCtx_poly
+  exact leftOffsetNat_poly (codeN_poly hx) (codeG_poly hx) hi ht
+
+private theorem rightOff_poly :
+    ComputableInPolyTime (fun y : (MaskCode × ℕ) × (ℕ × ℕ) => rightOff y.1.1 y.2.1 y.2.2)
+      encOffCtx encUnary := by
+  obtain ⟨hx, hj, ht⟩ := offCtx_poly
+  exact rightOffsetNat_poly (codeN_poly hx) (codeF_poly hx) hj ht
+
+private theorem tabCtx_poly :
+    ComputableInPolyTime (fun q : MaskCode × ℕ => q.1) (encProd encMaskCode encUnary)
+        encMaskCode ∧
+      ComputableInPolyTime (fun q : MaskCode × ℕ => q.2) (encProd encMaskCode encUnary)
+        encUnary :=
+  ⟨ComputableInPolyTime.fst encMaskCode encUnary, ComputableInPolyTime.snd encMaskCode encUnary⟩
+
+private theorem gensCode_poly {off : MaskCode → ℕ → ℕ → ℕ}
+    (hoff : ComputableInPolyTime (fun y : (MaskCode × ℕ) × (ℕ × ℕ) => off y.1.1 y.2.1 y.2.2)
+      encOffCtx encUnary) :
+    ComputableInPolyTime (gensCode off) encMaskCode (encList encPointCode) := by
+  obtain ⟨hx, hg⟩ := tabCtx_poly
+  have hcell : ComputableInPolyTime (fun q : MaskCode × ℕ => genCode (off q.1) (codeW q.1) q.2)
+      (encProd encMaskCode encUnary) encPointCode :=
+    genCode_poly (off := fun q : MaskCode × ℕ => off q.1) hoff (codeW_poly hx) hg
+  exact ComputableInPolyTime.listTabulate (n := fun x => codeN x * codeW x)
+    (g := fun x => genCode (off x) (codeW x))
+    (ComputableInPolyTime.unary_mul' (codeN_poly ComputableInPolyTime.id')
+      (codeW_poly ComputableInPolyTime.id')) hcell
+
+private theorem relsCode_poly {off : MaskCode → ℕ → ℕ → ℕ}
+    (hoff : ComputableInPolyTime (fun y : (MaskCode × ℕ) × (ℕ × ℕ) => off y.1.1 y.2.1 y.2.2)
+      encOffCtx encUnary) :
+    ComputableInPolyTime (relsCode off) encMaskCode (encList encPointCode) := by
+  obtain ⟨hx, hr⟩ := tabCtx_poly
+  have hcell : ComputableInPolyTime (fun q : MaskCode × ℕ => relCode (off q.1) (codeW q.1) q.2)
+      (encProd encMaskCode encUnary) encPointCode :=
+    relCode_poly (off := fun q : MaskCode × ℕ => off q.1) hoff (codeW_poly hx) hr
+  have hW := codeW_poly (ComputableInPolyTime.id' (encIn := encMaskCode))
+  exact ComputableInPolyTime.listTabulate (n := fun x => codeN x * (codeW x * codeW x))
+    (g := fun x => relCode (off x) (codeW x))
+    (ComputableInPolyTime.unary_mul' (codeN_poly ComputableInPolyTime.id')
+      (ComputableInPolyTime.unary_mul' hW hW)) hcell
+
+private theorem rowsCode_poly :
+    ComputableInPolyTime rowsCode encMaskCode (encList (encList encBool)) := by
+  obtain ⟨hx, hr⟩ := tabCtx_poly
+  have hcell : ComputableInPolyTime
+      (fun q : (MaskCode × ℕ) × ℕ => coeffCode (codeW q.1.1) q.1.2 q.2)
+      (encProd (encProd encMaskCode encUnary) encUnary) encBool :=
+    coeffCode_poly
+      (codeW_poly ((ComputableInPolyTime.fst encMaskCode encUnary).comp'
+        (ComputableInPolyTime.fst (encProd encMaskCode encUnary) encUnary)))
+      ((ComputableInPolyTime.snd encMaskCode encUnary).comp'
+        (ComputableInPolyTime.fst (encProd encMaskCode encUnary) encUnary))
+      (ComputableInPolyTime.snd (encProd encMaskCode encUnary) encUnary)
+  have hrow : ComputableInPolyTime
+      (fun q : MaskCode × ℕ => (List.range (codeN q.1 * codeW q.1)).map (coeffCode (codeW q.1) q.2))
+      (encProd encMaskCode encUnary) (encList encBool) :=
+    ComputableInPolyTime.listTabulate (n := fun q : MaskCode × ℕ => codeN q.1 * codeW q.1)
+      (g := fun q => coeffCode (codeW q.1) q.2)
+      (ComputableInPolyTime.unary_mul' (codeN_poly hx) (codeW_poly hx)) hcell
+  have hW := codeW_poly (ComputableInPolyTime.id' (encIn := encMaskCode))
+  exact ComputableInPolyTime.listTabulate (n := fun x => codeN x * (codeW x * codeW x))
+    (g := fun x r => (List.range (codeN x * codeW x)).map (coeffCode (codeW x) r))
+    (ComputableInPolyTime.unary_mul' (codeN_poly ComputableInPolyTime.id')
+      (ComputableInPolyTime.unary_mul' hW hW)) hrow
+
+/-- The grade lists of both emitted presentations are polynomial-time from the mask encoding. -/
+theorem maskToBirthLists_poly :
+    ComputableInPolyTime maskToBirthLists encMask encPairGradeLists := by
+  have hcode : ComputableInPolyTime birthListsCode encMaskCode encPairGradeLists :=
+    ComputableInPolyTime.prod
+      (ComputableInPolyTime.prod (gensCode_poly leftOff_poly) (relsCode_poly leftOff_poly))
+      (ComputableInPolyTime.prod (gensCode_poly rightOff_poly) (relsCode_poly rightOff_poly))
+  exact ComputableInPolyTime.of_enc_eq (hcode.comp' maskInputCode_poly)
+    fun x => by rw [maskToBirthLists_eq]
+
+/-- The coefficient rows of both emitted presentations are polynomial-time from the mask
+encoding. -/
+theorem relationRows_poly : ComputableInPolyTime relationRows encMask encPairRows := by
+  have hcode : ComputableInPolyTime relationRowsCode encMaskCode encPairRows :=
+    ComputableInPolyTime.prod rowsCode_poly rowsCode_poly
+  exact ComputableInPolyTime.of_enc_eq (hcode.comp' maskInputCode_poly)
+    fun x => by rw [relationRows_eq]
+
+/-- Assembling the pair code from grade lists and coefficient rows is polynomial-time. -/
+theorem emitMaskLists_poly :
+    ComputableInPolyTime emitMaskLists (encProd encPairGradeLists encPairRows) encPair := by
+  have hG := ComputableInPolyTime.fst encPairGradeLists encPairRows
+  have hR := ComputableInPolyTime.snd encPairGradeLists encPairRows
+  have hGL := (ComputableInPolyTime.fst encPresGradeLists encPresGradeLists).comp' hG
+  have hGR := (ComputableInPolyTime.snd encPresGradeLists encPresGradeLists).comp' hG
+  have hRL := (ComputableInPolyTime.fst (encList (encList encBool))
+    (encList (encList encBool))).comp' hR
+  have hRR := (ComputableInPolyTime.snd (encList (encList encBool))
+    (encList (encList encBool))).comp' hR
+  have hGLg := (ComputableInPolyTime.fst (encList encPointCode) (encList encPointCode)).comp' hGL
+  have hGLr := (ComputableInPolyTime.snd (encList encPointCode) (encList encPointCode)).comp' hGL
+  have hGRg := (ComputableInPolyTime.fst (encList encPointCode) (encList encPointCode)).comp' hGR
+  have hGRr := (ComputableInPolyTime.snd (encList encPointCode) (encList encPointCode)).comp' hGR
+  exact ComputableInPolyTime.prod
+    (ComputableInPolyTime.prod hGLg (ComputableInPolyTime.prod hGLr hRL))
+    (ComputableInPolyTime.prod hGRg (ComputableInPolyTime.prod hGRr hRR))
+
+/-- The encoded grade lists have length polynomial in the encoded mask. -/
+theorem maskToBirthLists_length_bound :
+    PolyBounded (fun x : MaskInput => (encMask x).length)
+      (fun x => (encPairGradeLists (maskToBirthLists x)).length) :=
+  ComputableInPolyTime.polyBounded_length maskToBirthLists_poly
+
+/-- The encoded coefficient rows have length polynomial in the encoded mask. -/
+theorem relationRows_length_bound :
+    PolyBounded (fun x : MaskInput => (encMask x).length)
+      (fun x => (encPairRows (relationRows x)).length) :=
+  ComputableInPolyTime.polyBounded_length relationRows_poly
+
+/-- The encoded pair code has length polynomial in the encoded grade lists and rows. -/
+theorem emitMaskLists_length_bound :
+    PolyBounded
+      (fun x : PairGradeLists × PairRows => (encProd encPairGradeLists encPairRows x).length)
+      (fun x => (encPair (emitMaskLists x)).length) :=
+  ComputableInPolyTime.polyBounded_length emitMaskLists_poly
 
 end TDA.Persistence.InterleavingComplexity
