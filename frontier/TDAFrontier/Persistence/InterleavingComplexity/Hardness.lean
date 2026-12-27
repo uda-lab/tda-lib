@@ -4,6 +4,7 @@ import TDA.Persistence.InterleavingComplexity.Wire.Emitter
 import TDA.Persistence.InterleavingComplexity.Wire.Size
 import TDA.Persistence.InterleavingComplexity.Gap
 import TDAFrontier.Persistence.InterleavingComplexity.Encoding
+import TDAFrontier.Persistence.InterleavingComplexity.Membership
 import CslibFrontier.Foundations.Data.List.SelectDistinct
 import CslibFrontier.Logics.Propositional.CNF.ModelCount.DenseRelabel
 
