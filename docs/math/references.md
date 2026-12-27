@@ -326,6 +326,25 @@ The following manifestations were inspected for bibliography, attribution and se
 scope only. They are preparation/background sources; this register does not certify a
 new Lean theorem or a complete mathematical review of these papers.
 
+<a id="BBK20-VoR"></a>
+### BBK20-VoR — complexity of the interleaving distance
+
+- **Identity/version:** Håvard Bakke Bjerkevik; Magnus Bakke Botnan; Michael Kerber.
+  *Computing the Interleaving Distance is NP-Hard*. *Foundations of Computational Mathematics*
+  **20**(5), 1237–1271 (October 2020), published online 2019-11-11.
+  [Journal version of record](https://doi.org/10.1007/s10208-019-09442-y).
+- **Use/classification:** Bibliographic registration for the interleaving-distance source audit
+  in [#1647](https://github.com/uda-lab/tda-lib/issues/1647), based on metadata only.
+- **Rights/evidence:** **CC4**. The article's
+  [Crossref record](https://api.crossref.org/works/10.1007/s10208-019-09442-y), checked on
+  2026-12-27 UTC, lists [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) for
+  `content-version: vor`, with `start` at `2019-11-11T00:00:00Z` and `delay-in-days: 0`.
+  It also lists a separate `tdm` entry with the same license URL, start and delay.
+  The CC4 conditions above apply to reading, local copies and research processing of the
+  licensed version of record. Retain attribution, the license link and applicable notices,
+  and indicate changes when adapting licensed material. Third-party rights and service terms
+  remain to be established for any use that depends on them.
+
 <a id="FG10"></a>
 ### FG10 — boundary transport
 
