@@ -7951,8 +7951,10 @@ lengths.
 The component APIs are `WireFraction.write`, `readGrid` and `readRadius`, with
 `WireFraction.readGrid_write` and `readRadius_write`, and `WireDiagram.read`, `write` and
 `asMerge`. `WireDiagram.read_write` and `read_counts` give the diagram round trip and exact
-counts. `WireDiagram.layers_of_asMerge` recovers the layer diagram after successful merge
-validation, and `WireDiagram.asMerge_layers` recovers a merge tree from its layer diagram.
+counts. `WireDiagram.write_of_read` recovers the raw code from its decoded layers, and
+`readPair_layer_reads` exposes the two diagram reads of a decoded pair.
+`WireDiagram.layers_of_asMerge` recovers the layer diagram after successful merge validation, and
+`WireDiagram.asMerge_layers` recovers a merge tree from its layer diagram.
 
 #### Shared raw encodings and scans
 
@@ -8035,6 +8037,39 @@ validity.
 The module fixtures round the first expansion of `[-1/2, 3/2]` at radius `1` back to the original
 grid: `(2, 3)` goes to `(0, 2)` and `(3, 4)` to `(1, 3)`. They also show Reeb yes-instances that
 merge syntax rejects, one with an empty level and one with a repeated arc.
+
+#### Reductions between graph and Reeb isomorphism
+
+Import `TDAFrontier.Reeb.Complexity.GraphReductions` for the polynomial-time reductions
+`gi_to_reeb` and `reeb_to_gi` between graph isomorphism and height-preserving Reeb isomorphism.
+The two problems are `Cslib.Complexity.GraphIsomorphism` under `encGraphIsomorphism` and
+`isoProblem` under `encIso`.
+
+`graphAdj G` is the adjacency of `G` on the positions of its distinct declared vertices, in
+first-occurrence order. `emitFlags G` writes the two-level flag diagram of `graphAdj G` directly
+from the raw graph: one low vertex for each position, one high vertex for each edge in
+lexicographic order of its positions `i < j`, and one arc from each endpoint to the edge.
+`emitFlags_eq_write` identifies the output with `WireDiagram.write (flags (graphAdj G))`.
+`ofGI` puts the two flag diagrams of an instance over the common heights `0/1` and `1/1`;
+`emitIso_eq_writePair` identifies it with `writePair`, and `ofGI_mem_iff` states that it preserves
+and reflects membership. `emitFlags_poly` and `ofGI_poly` are the machine certificates.
+
+Repeated vertex labels, repeated edges, loops and edges with an undeclared endpoint do not affect
+the output.
+
+For the other direction, `emitGraph (x, side)` writes the occurrence graph of one diagram of a
+code `x`, the first for `side = false` and the second for `side = true`. Its vertices
+`emitNodes (x, side)` number the core `nodes` in order: vertex centers by level, arc centers by
+gap, then the pendant leaves of each center. Its edges are the pairs `i < j` accepted by
+`nodeAdj`, which returns false for a position out of range. On an invalid code the vertex and edge
+lists are empty. `emitGraph_distinctVertices`, `emitNodes_length` and
+`emitGraph_adjIndex_eq_plain` identify the emitted positions and adjacency with the core relation
+`plain`. `toGI` returns both occurrence graphs of a valid code, and graphs with 0 and 1 vertices
+for an invalid one; `toGI_mem_iff` states that it preserves and reflects membership.
+`emitNodes_poly`, `nodeAdj_poly`, `emitGraph_poly` and `toGI_poly` are the machine certificates.
+
+The reductions compare the two problems; they give neither NP-hardness nor a polynomial-time
+algorithm for either one.
 
 #### Reachability on Boolean matrices
 

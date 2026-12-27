@@ -155,6 +155,18 @@ private theorem layer_reads_of_readPairAt {x : IsoCode} {hl : x.1.length = n + 1
   cases h
   exact ⟨hA, hB⟩
 
+/-- Both raw diagrams of a decoded pair decode to its layers. -/
+theorem readPair_layer_reads {x : IsoCode} {g : Grid n} {L N : Layers n}
+    (h : readPair x = some ⟨n, g, L, N⟩) :
+    WireDiagram.read x.2.1 = some L ∧ WireDiagram.read x.2.2 = some N := by
+  unfold readPair at h
+  split at h
+  · contradiction
+  next k hk =>
+    obtain ⟨data, hd, hs⟩ := Option.map_eq_some_iff.mp h
+    cases hs
+    exact layer_reads_of_readPairAt hd
+
 /-- A successful Reeb read exposes the two raw diagrams it decoded. -/
 theorem readR_layer_reads {x : DecisionCode} {g : Grid n} {L N : Layers n} {r : Radius}
     (h : readR x = some ⟨n, g, L, N, r⟩) :
@@ -163,13 +175,7 @@ theorem readR_layer_reads {x : DecisionCode} {g : Grid n} {L N : Layers n} {r : 
   obtain ⟨s, _, h⟩ := Option.bind_eq_some_iff.mp h
   obtain ⟨⟨m, t, A, B⟩, hp, h⟩ := Option.bind_eq_some_iff.mp h
   cases h
-  unfold readPair at hp
-  split at hp
-  · contradiction
-  next k hk =>
-    obtain ⟨data, hd, hs⟩ := Option.map_eq_some_iff.mp hp
-    cases hs
-    exact layer_reads_of_readPairAt hd
+  exact readPair_layer_reads hp
 
 /-- Both diagrams of a decoded pair have exactly the vertex and arc totals supplied by their
 blocks, and their common level count is the number of supplied heights. -/

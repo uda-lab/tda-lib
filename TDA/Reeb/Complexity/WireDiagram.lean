@@ -100,6 +100,29 @@ theorem read_write (L : Layers n) : read (write L) = some L := by
   · intro e a b hab
     exact congrArg Prod.snd (written_arc L he e a b hab)
 
+/-- A successfully decoded diagram code is the emitted code of its layers. -/
+theorem write_of_read {d : DiagramCode} {L : Layers n} (h : read d = some L) : write L = d := by
+  unfold read at h
+  split at h
+  next hv =>
+    split at h
+    next he =>
+      split at h
+      next hb =>
+        cases h
+        refine Prod.ext (List.ext_getElem (by simp [write, hv]) ?_)
+          (List.ext_getElem (by simp [write, he]) ?_)
+        · intro i hi hj
+          have hfalse := List.all_eq_true.mp hb.2 _ (List.getElem_mem hj)
+          simp only [write, List.getElem_ofFn]
+          exact (List.eq_replicate_iff.mpr ⟨rfl, by simpa [block] using hfalse⟩).symm
+        · intro e _ hj
+          simp only [write, List.getElem_ofFn]
+          exact List.ofFn_getElem
+      next => contradiction
+    next => contradiction
+  next => contradiction
+
 private theorem block_lengths {α : Type} {k : ℕ} (xs : List (List α)) (h : xs.length = k) :
     List.ofFn (fun i => (block xs h i).length) = xs.map List.length := by
   apply List.ext_getElem (by simp [h])
