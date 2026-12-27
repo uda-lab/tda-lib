@@ -20,6 +20,12 @@ cross-version compatibility promise.
   acceptance with `ValidAt` of the decoded certificate, `checkAt_iff` identifies existence of an
   accepted list with a coordinate interleaving at that shift, and `checkAt_one` recovers
   `checkOne`.
+- `TDA.Persistence.PositiveSlopeBoxCandidates` connects the active slice costs to the affine-ratio
+  candidate theorem on a closed slope/intercept box with positive slopes. For presentations with
+  equal essential counts, `positiveSlopeRealValue_continuousOn`,
+  `positiveSlopeRealValue_hasOpenCellFormula` and `positiveSlopeForms_hasSideForms` supply the
+  premises of `AffineRatioArrangement.exists_candidate_dominating`, and
+  `exists_positiveSlope_candidate_dominating` is the resulting domination by a candidate point.
 - `TDA.Persistence.MatrixPresentationSliceTemplateLabels` reindexes slice templates to client
   occurrence labels. `MatrixPresentation.SliceBarcodeTemplate.finitePart_toDiagram` gives the
   finite part of an evaluated template; `finiteTokens_eq_of_finitePart` recovers the finite
