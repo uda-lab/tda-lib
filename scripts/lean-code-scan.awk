@@ -70,6 +70,7 @@ BEGIN { q = "\047"; G = "«"; GC = "»"; LG = length(G); LGC = length(GC); SENTI
     for (b = 192; b < 224; b++) seqlen[sprintf("%c", b)] = 2
     for (b = 224; b < 240; b++) seqlen[sprintf("%c", b)] = 3
     for (b = 240; b < 248; b++) seqlen[sprintf("%c", b)] = 4
+    for (b = 128; b < 256; b++) ord[sprintf("%c", b)] = b
   }
   if (mode == "import" && import_target == "") {
     print "lean-code-scan.awk: mode=import requires import_target" > "/dev/stderr"; exit 2
@@ -180,8 +181,11 @@ END {
   if (mode == "imports" && import_file != "") emitImports(import_code)
 }
 # The code-stream token for the escaped identifier `«…»` spanning [i, j): the opaque `«x»`, except
-# that `«sorryAx»` names the axiom behind `sorry` and stays `sorryAx`, visible to the sorry rule.
-function opaqueEscape(s, i, j) { return (substr(s, i + LG, j - i - LG - LGC) == "sorryAx") ? "sorryAx" : "«x»" }
+# that in the sorry modes `«sorryAx»` names the axiom behind `sorry` and appears as ` sorryAx `, a
+# whole token visible to the sorry rule whatever follows the closing guillemet.
+function opaqueEscape(s, i, j) {
+  return ((mode == "sorry" || mode == "stable") && substr(s, i + LG, j - i - LG - LGC) == "sorryAx") ? " sorryAx " : "«x»"
+}
 # True if `s` (a line's code stream) holds one of `words` (an alternation of names) as a whole
 # token: neither the character before it nor the one after it continues an identifier. With
 # `dotJoins`, a `.` before it also makes it a name component: a keyword after `.` is part of a
@@ -196,17 +200,42 @@ function hasToken(s, words, dotJoins,   pos, at) {
   return 0
 }
 # Whether the character at index i of s continues an identifier next to a token candidate (before
-# it if `before`): ASCII letters, digits, `_ ' ! ?` (`.` too if `dot`), and every non-ASCII byte
-# (Lean names take letter-like and subscript characters: `axiom₁`, `βunsafe`, `sorryAx'`), except
-# the guillemets of an escaped name (`axiom«x»`). The guards run this lexer in the C locale,
-# where a byte outside ASCII is neither printable nor a control character.
-function continuesIdent(s, i, before, dot,   c) {
+# it if `before`, where i is the last byte of that character): ASCII letters, digits, `_ ' ! ?`
+# (`.` too if `dot`), and the letter-like and subscript characters Lean accepts inside a name
+# (`axiom₁`, `βunsafe`; Lean's `isLetterLike` and `isSubScriptAlnum`). Any other character ends
+# the name (`⟨sorryAx …⟩`, `↦sorryAx`), and so does every non-ASCII character in character mode,
+# where the lexer cannot decode bytes: there it fails closed. The guards run the lexer in the C
+# locale, in byte mode.
+function continuesIdent(s, i, before, dot,   c, j, b) {
   if (i < 1 || i > length(s)) return 0
-  if (before && i >= LGC && substr(s, i - LGC + 1, LGC) == GC) return 0
-  if (!before && substr(s, i, LG) == G) return 0
   c = substr(s, i, 1)
   if (c ~ /[A-Za-z0-9_'!?]/ || (dot && c == ".")) return 1
-  return c !~ /[[:print:][:cntrl:]]/
+  if (!(c in ord)) return 0
+  j = i
+  # Back from a continuation byte to its lead byte; test membership before indexing `ord`.
+  if (before) while (j > 1) { b = substr(s, j, 1); if (!(b in ord) || ord[b] >= 192) break; j-- }
+  return isNameCodePoint(codePointAt(s, j))
+}
+# The code point of the UTF-8 sequence whose lead byte is at index i of s (byte mode), or -1.
+function codePointAt(s, i,   b, n, cp, k) {
+  b = substr(s, i, 1)
+  if (!(b in seqlen)) return -1
+  n = seqlen[b]; cp = ord[b] % (n == 2 ? 32 : (n == 3 ? 16 : 8))
+  for (k = 1; k < n; k++) {
+    b = substr(s, i + k, 1)
+    if (!(b in ord) || ord[b] >= 192) return -1
+    cp = cp * 64 + ord[b] - 128
+  }
+  return cp
+}
+# Lean's `isLetterLike` or `isSubScriptAlnum` (Greek without λ, Π, Σ; Coptic; Greek Extended;
+# letter-like symbols; mathematical script letters; subscript digits, letters and the small
+# subscript block).
+function isNameCodePoint(cp) {
+  return (cp >= 945 && cp <= 969 && cp != 955) || (cp >= 913 && cp <= 937 && cp != 928 && cp != 931) ||
+    (cp >= 970 && cp <= 1019) || (cp >= 7936 && cp <= 8190) || (cp >= 8448 && cp <= 8527) ||
+    (cp >= 119964 && cp <= 120223) || (cp >= 8320 && cp <= 8329) || (cp >= 8336 && cp <= 8348) ||
+    (cp >= 7522 && cp <= 7530)
 }
 function hashes(k,   s) { s = ""; while (k-- > 0) s = s "#"; return s }
 # Index just past the `»` closing the `«` at position i (end of line if unterminated).

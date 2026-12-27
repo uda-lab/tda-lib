@@ -178,11 +178,15 @@ EOF
 
 # #1882: a direct use of `sorryAx`, the axiom behind `sorry`, plain or escaped, also inside an
 # interpolation hole or through `_root_`; other names containing it are not uses.
-case_ direct_sorryAx 4 0 <<'EOF'
+case_ direct_sorryAx 8 0 <<'EOF'
 def hidden1 : True := sorryAx True false
 def hidden2 : True := «sorryAx» True false
 def hidden3 : String := s!"{(«sorryAx» Nat false : Nat)}"
 def hidden4 : True := _root_.sorryAx True false
+def hidden5 : True ∧ True := ⟨sorryAx True false, trivial⟩
+def hidden6 : False → False := fun _ ↦sorryAx False false
+def hidden7 : True := «sorryAx»True false
+def hidden8 : True := (h ▸sorryAx True false)
 def other : Nat := «sorryAx'» + mySorryAx + Foo.sorryAxiom + «x sorryAx» + sorryAx' + sorryAx₁
 EOF
 # #1882: an axiom, opaque or unsafe keyword after a command prefix or behind any modifier,
@@ -203,10 +207,12 @@ EOF
 
 # A keyword inside a longer name (letter-like or subscript characters included) is no keyword;
 # one directly before an escaped name is.
-case_ keyword_inside_unicode_name 0 1 <<'EOF'
-def f (axiom₁ opaqueα : Nat) : Nat := axiom₁ + opaqueα + βunsafe
+case_ keyword_inside_unicode_name 0 3 <<'EOF'
+def f (axiom₁ opaqueα : Nat) : Nat := axiom₁ + opaqueα + βunsafe + ℝopaque + opaqueₐ
 def unsafe₁ : Nat := 0
 axiom«hidden» : False
+def p : Nat × Nat := ⟨unsafe (0 : Nat), 1⟩
+def q : Unit := ⟨⟩axiom bad : False
 EOF
 
 # Stable releases reject Issue-authorized holes too; comments remain harmless.
