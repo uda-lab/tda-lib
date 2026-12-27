@@ -249,6 +249,17 @@ EOF
 case_ interpolation_char_in_hole_quote 1 0 <<'EOF'
 def d := s!"{('"', (by sorry : Nat))}"
 EOF
+case_ interpolation_raw_in_nested_hole 2 1 <<'EOF'
+def a := s!"{s!"{(r#"a" /- "b sorryAx axiom"#, sorryAx Nat false)}"}"
+def between := sorryAx Nat false
+axiom bad : False
+def b := s!"{s!"{r#"a" -/ "b sorryAx axiom"#}"}"
+EOF
+case_ interpolation_hole_comment_separates_tokens 3 0 <<'EOF'
+def c := s!"{(g/- x -/'}', sorryAx Nat false)}"
+def n := s!"{s!"{sorryAx/- x -/Nat false}"}"
+def s := s!"{s!"{(by/- x -/sorry : Nat)}"}"
+EOF
 printf '%s\n' 'def d := s!"{s!"unfinished' > "$tmp/unfinished-interpolation.lean"
 for following in "" "$tmp/interpolated_string.lean"; do
   n=$((n + 1))

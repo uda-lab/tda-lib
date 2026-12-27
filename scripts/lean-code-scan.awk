@@ -108,6 +108,13 @@ mode == "import-lines" && hdone { next }
       if (inStr) skipping = hole > 0 && (holeCmt > 0 || inLine || (!holeStr && (two == "/-" || two == "--")))
       else skipping = depth > 0 || inLine || two == "/-" || two == "--"
     }
+    if (rawHashes >= 0) {                          # raw string: `"` + rawHashes × `#` closes it
+      if (c == "\"" && substr(line, i + 1, rawHashes) == hashes(rawHashes)) {
+        i += 1 + rawHashes; rawHashes = -1; code = code "\"\""
+        if (holeStr) holeStr = 0; else inStr = 0
+      } else i++
+      continue
+    }
     if (inStr && hole > 0) {                       # inside an interpolation hole: Lean code
       if (holeCmt > 0) {                            # block comment inside the hole
         if (two == "-/") { holeCmt--; i += 2; continue }
@@ -117,7 +124,7 @@ mode == "import-lines" && hdone { next }
       if (inLine) { i++; continue }                # `--` inside a hole: rest of line is comment
       if (holeStr) { if (c == "\\") { i += 2; continue } if (c == "\"") holeStr = 0; i++; continue }
       if (substr(line, i, LG) == G) { j = skipGuillemets(line, i); code = code opaqueEscape(line, i, j); i = j; continue }
-      if (two == "/-") { holeCmt = 1; i += 2; continue }
+      if (two == "/-") { holeCmt = 1; code = code " "; i += 2; continue }
       if (two == "--") { inLine = 1; trailing = substr(line, i); i += 2; continue }
       if (c == "\"") {
         if (interpolationStart(code)) {
@@ -126,6 +133,9 @@ mode == "import-lines" && hdone { next }
         } else holeStr = 1
         code = code "\"\""; i++; continue
       }
+      if (c == "r" && (j = rawLiteralQuote(line, i, code)) > i) {
+        holeStr = 1; rawHashes = j - i - 1; i = j + 1; continue
+      }
       if (c == q && (j = charLiteralEnd(line, i, code)) > i) {
         code = code "''"; i = j; continue
       }
@@ -133,12 +143,6 @@ mode == "import-lines" && hdone { next }
       code = code c; i++; continue
     }
     if (inStr) {
-      if (rawHashes >= 0) {                        # raw string: `"` + rawHashes × `#` closes it
-        if (c == "\"" && substr(line, i + 1, rawHashes) == hashes(rawHashes)) {
-          i += 1 + rawHashes; inStr = 0; rawHashes = -1; code = code "\"\""; continue
-        }
-        i++; continue
-      }
       if (c == "\\") { i += 2; continue }
       if (interp && c == "{") { hole = 1; code = code " "; i++; continue }
       if (c == "\"") {
@@ -167,10 +171,8 @@ mode == "import-lines" && hdone { next }
     if (two == "--") { inLine = 1; trailing = substr(line, i); i += 2; continue }
     if (two == "/-") { depth++; code = code " "; i += 2; continue }   # a comment separates tokens
     if (c == "\"") { inStr = 1; rawHashes = -1; interp = interpolationStart(code); i++; continue }
-    if (c == "r" && (code == "" || substr(code, length(code), 1) !~ /[A-Za-z0-9_.!?]/)) {
-      j = i + 1; h = 0
-      while (substr(line, j, 1) == "#") { h++; j++ }
-      if (substr(line, j, 1) == "\"") { inStr = 1; rawHashes = h; interp = 0; i = j + 1; continue }
+    if (c == "r" && (j = rawLiteralQuote(line, i, code)) > i) {
+      inStr = 1; rawHashes = j - i - 1; interp = 0; i = j + 1; continue
     }
     if (c == q && (j = charLiteralEnd(line, i, code)) > i) {
       code = code "''"; i = j; continue
@@ -214,6 +216,12 @@ END {
   if (lexicalError) exit 2
 }
 function interpolationStart(code) { return code ~ /[A-Za-z0-9_]![[:space:]]*$/ }
+function rawLiteralQuote(s, i, code,   j) {
+  if (code != "" && substr(code, length(code), 1) ~ /[A-Za-z0-9_.!?]/) return i
+  j = i + 1
+  while (substr(s, j, 1) == "#") j++
+  return substr(s, j, 1) == "\"" ? j : i
+}
 # Index past a character literal, or i if this apostrophe does not open one.
 function charLiteralEnd(s, i, code,   prev, c) {
   prev = (code == "") ? "" : substr(code, length(code), 1)
