@@ -8,6 +8,13 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `TDAFrontier.Persistence.Morse.Optimal.Hardness` defines the vertex-cover reduction `reduceVC`
+  to rooted Morse wires through the dense graph of a source graph, proves that it preserves
+  membership (`reduceVC_iff`), that every output decodes to a connected rooted complex of
+  dimension two (`reduceVC_decodes`), and that comparing the threshold with the pair count or the
+  critical count of a maximum certified matching decides the source instance
+  (`reduceVC_optimal_threshold`, `reduceVC_optimal_critical_threshold`).
+
 - `LabeledSupportIntervalPresentation` in `TDA.Persistence.LabeledOccurrencePresentation` lets
   a client present a left-bounded pointwise finite-dimensional module by finite and essential
   occurrence labels. Its `finiteOccurrenceEquiv` and `essentialOccurrenceEquiv` identify the
