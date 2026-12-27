@@ -329,6 +329,12 @@ cross-version compatibility promise.
 - Added public round-trip laws for the `TopologicalSheaf` Mathlib carrier and pushforward adapters,
   plus finite-limit preservation bridges for `asSource` and right adjoints. The client examples
   compile degree-zero counit naturality and both PL restriction comparison squares.
+- `TDA.Sheaf.RationalPLRestrictionBarcode` derives the bars of a rational PL projection from its
+  restriction data. `restrictions_stars` reads the dimensions and matrices of a star path from
+  the encoded nerves, `bars_eq_barsOfRanks` assembles `bars X v` from the rank tables of those
+  paths for every input, and `bars_eq_of_restrictions` uses checked rank tables when the
+  restriction data is that of standard paths. `RationalPLPipeline.nerves` moves to this module
+  from `TDA.Sheaf.RationalPLPipelineExamples` with the same name.
 - Added `TDA.Sheaf.BandProjectionClientExamples` with
   `clientLinearProjection_nonexpanding`, plus downstream clients for projected convolution
   witnesses, finite direction bounds, and normalized rational point-cloud matching.
