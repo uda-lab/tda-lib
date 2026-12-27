@@ -136,6 +136,27 @@ gate. `scripts/check-released-signatures.sh [<tag>]` (manual, before a release, 
 any gate; it builds the tag in a temporary worktree from the shared Lake cache) lists pinned
 declarations whose elaborated type changed since the last tag, or that disappeared, and says
 whether the changelog "Unreleased" section names them. It always exits 0 after a comparison.
+
+`scripts/check-pin-types.sh [<base-ref>]` (on request, not part of any gate) compares elaborated
+types with the merge base (default: with `origin/develop`). An edit to `import` lines can change
+which instance a statement elaborates to while its source and printed form stay the same. The
+check compares, by name, the structural hash of the type of every pinned declaration and of every
+declaration written in a `TDA` source file, private ones included.
+
+- Strict: only `import` lines and comments of existing files under `TDA/` or of `TDA.lean`
+  differ. A changed type or a missing declaration fails the check, and the message lists the
+  constants that differ.
+- Advisory: anything else under `TDA/` differs, or `lakefile.toml`, `lake-manifest.json` or
+  `lean-toolchain` does. Differences are listed and the exit status is 0.
+
+Run it before opening a PR that changes only imports, and record the result there. It builds both
+trees; the base is built in a temporary worktree that links to this checkout's packages when both
+pin the same dependencies. With both builds in the shared Lake cache it takes about one minute;
+modules missing from the cache are compiled first. It stays outside the gates because most PRs
+change `TDA/` code and would get only an advisory. After a change to the check or to the mathlib
+pin, run `scripts/test-pin-types.sh`: it removes, in scratch copies, two imports whose removal
+changes a type, and requires the strict comparison to fail.
+
 `scripts/lean.sh lake env lean scripts/public_theorem_inventory.lean` (manual, outside every
 gate) prints a TSV of all public declarations with theorem, pinned, `*Examples`, alias,
 first-pass family and reference-count columns for the downstream-use audit.
