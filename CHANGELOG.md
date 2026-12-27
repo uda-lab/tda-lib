@@ -8,6 +8,11 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `TDAFrontier.Reeb.Complexity.Membership` proves that deciding a Reeb interleaving and deciding a
+  strict-cut merge interleaving at a given rational radius are in NP (`reeb_mem_NP`,
+  `merge_mem_NP`). The verifiers `verifyR` and `verifyM` read a witness of `verifyExact` padded by
+  false bits to the length `membershipBound`, with the machine certificates `verifyR_poly` and
+  `verifyM_poly`.
 - `TDAFrontier.Reeb.Complexity.CheckCost` runs the Reeb verifier on raw codes and bit strings in
   polynomial time. `verifyExact_eq` identifies `verifyExact` with the core `checkReeb`,
   `verifyExact_poly` is its machine certificate, and `verifyExact_iff` characterizes `reebProblem`

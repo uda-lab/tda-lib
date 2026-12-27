@@ -123,3 +123,7 @@ import TDAFrontier
 #print axioms TDA.Reeb.Complexity.verifyExact_length
 #print axioms TDA.Reeb.Complexity.verifyExact_iff
 #print axioms TDA.Reeb.Complexity.verifyExact_poly
+#print axioms TDA.Reeb.Complexity.verifyR_poly
+#print axioms TDA.Reeb.Complexity.verifyM_poly
+#print axioms TDA.Reeb.Complexity.reeb_mem_NP
+#print axioms TDA.Reeb.Complexity.merge_mem_NP

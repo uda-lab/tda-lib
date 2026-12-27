@@ -1,6 +1,7 @@
 import TDAFrontier.Reeb.Complexity.CheckCost
 import TDAFrontier.Reeb.Complexity.Encoding
 import TDAFrontier.Reeb.Complexity.GraphReductions
+import TDAFrontier.Reeb.Complexity.Membership
 
 namespace TDAFrontier.Reeb.Examples
 
@@ -362,9 +363,12 @@ example : (verifyExact (shifted, bitsAt 44 (shiftedPositions.erase 3)),
 
 private def parallelPositions : List ℕ := [32, 42, 47, 48, 53, 58, 63, 74, 79, 85, 90, 95]
 
+private def parallelWitness : List Bool :=
+  bitsAt 224 (parallelPositions ++ parallelPositions.map (112 + ·))
+
 /-- The identity witness on two parallel arcs: a row is zero when its source token is inactive. -/
-example : verifyExact (parallel,
-    bitsAt 224 (parallelPositions ++ parallelPositions.map (112 + ·))) = true := by decide +kernel
+private theorem parallel_accepted : verifyExact (parallel, parallelWitness) = true := by
+  decide +kernel
 
 /-- On the cell `(0, 2)` the parallel arcs 2 and 3 have no direct entry. The pivot 0, their common
 lower vertex, links them. -/
@@ -380,5 +384,81 @@ example : (verifyExact ((zeroRadius, noTokens), []),
     verifyExact ((unitRadius, twoHeights, lowerVertex, ([[], []], [[]])), []),
     verifyExact ((zeroRadius, [], ([[]], []), ([[]], [])), [])) = (true, false, false) := by
   decide +kernel
+
+/-! ## Padded certificates -/
+
+private def emptyPair : DecisionCode := (zeroRadius, noTokens)
+private def emptyGrid : DecisionCode := (zeroRadius, [], ([], []), ([], []))
+private def singletonPair : DecisionCode :=
+  (zeroRadius, [(false, 0, 1)], ([[false]], []), ([[false]], []))
+private def singletonWitness : List Bool :=
+  [false, false, true, false, false, false, true, false]
+
+private theorem verifyR_append {x : DecisionCode} {z : List Bool} (s : List Bool)
+    (h : verifyExact (x, z) = true) : verifyR (x, z ++ s) = s.all fun b => !b := by
+  simp [verifyR, ← verifyExact_length x z h, h]
+
+/-- Without tokens the whole certificate is padding. -/
+example : (verifyR (emptyPair, []), verifyR (emptyPair, [false, false, false]),
+    verifyR (emptyPair, [true]), verifyR (emptyPair, [false, false, true])) =
+      (true, true, false, false) := by decide +kernel
+
+/-- A merge tree has exactly one vertex at the last height, so the merge verifier rejects diagrams
+without tokens. -/
+example (w : List Bool) : verifyM (emptyPair, w) = false := by
+  rw [verifyM, show validMerge emptyPair = false by decide +kernel, Bool.false_and]
+
+/-- An empty height list is rejected with every certificate. -/
+example (w : List Bool) : verifyR (emptyGrid, w) = false ∧ verifyM (emptyGrid, w) = false := by
+  have h : verifyR (emptyGrid, w) = false := by
+    rw [verifyR, verifyExact_eq, show readR emptyGrid = none by rfl, Bool.false_and]
+  exact ⟨h, by rw [verifyM, h, Bool.and_false]⟩
+
+private theorem singleton_accepted : verifyExact (singletonPair, singletonWitness) = true := by
+  decide +kernel
+
+/-- One vertex on each side gives four cells and two blocks of four bits. Both verifiers accept the
+witness alone and with false padding. They reject its first seven bits and a true padding bit. -/
+example : payload singletonPair = 8 ∧
+    ([singletonWitness, singletonWitness ++ [false, false], singletonWitness.take 7,
+      singletonWitness ++ [false, true]].map fun w =>
+        (verifyR (singletonPair, w), verifyM (singletonPair, w))) =
+      [(true, true), (true, true), (false, false), (false, false)] := by decide +kernel
+
+/-- Two parallel arcs pass the Reeb verifier with false padding only. They are not a merge tree,
+because their lower endpoints `[0, 0]` are not the list `[0]` of all lower vertices. -/
+example : verifyR (parallel, parallelWitness ++ [false, false]) = true ∧
+    verifyR (parallel, parallelWitness ++ [false, true]) = false ∧
+    ∀ w, verifyM (parallel, w) = false := by
+  refine ⟨verifyR_append _ parallel_accepted, verifyR_append _ parallel_accepted, fun w => ?_⟩
+  rw [verifyM, show validMerge parallel = false by decide +kernel, Bool.false_and]
+
+private theorem exact_certificate {x : DecisionCode} {z : List Bool} {l b : ℕ}
+    (hl : (encDecision x).length = l) (hb : 20 * (l + 1) ^ 4 = z.length + b)
+    (h : verifyExact (x, z) = true) :
+    (z ++ List.replicate b false).length = membershipBound.eval (encDecision x).length ∧
+      verifyR (x, z ++ List.replicate b false) = true := by
+  refine ⟨?_, ?_⟩
+  · simp [membershipBound, hl, hb]
+  · simp [verifyR_append _ h]
+
+/-- Without tokens the certificate of the exact length consists of 82012500 false bits. -/
+example : (List.replicate 82012500 false).length =
+      membershipBound.eval (encDecision emptyPair).length ∧
+    verifyR (emptyPair, List.replicate 82012500 false) = true := by
+  have h := exact_certificate (x := emptyPair) (z := []) (l := 44) (b := 82012500)
+    (by decide +kernel) (by norm_num) (by decide +kernel)
+  rwa [List.nil_append] at h
+
+/-- One vertex on each side needs 860934412 false bits after the witness. Both verifiers accept
+this certificate. -/
+example : (singletonWitness ++ List.replicate 860934412 false).length =
+      membershipBound.eval (encDecision singletonPair).length ∧
+    verifyR (singletonPair, singletonWitness ++ List.replicate 860934412 false) = true ∧
+    verifyM (singletonPair, singletonWitness ++ List.replicate 860934412 false) = true := by
+  have h := exact_certificate (x := singletonPair) (z := singletonWitness) (l := 80)
+    (b := 860934412) (by decide +kernel) (by norm_num [singletonWitness]) singleton_accepted
+  refine ⟨h.1, h.2, ?_⟩
+  rw [verifyM, h.2, show validMerge singletonPair = true by decide +kernel, Bool.true_and]
 
 end TDAFrontier.Reeb.Examples
