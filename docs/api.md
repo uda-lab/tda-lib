@@ -1954,6 +1954,15 @@ strict NO pair whose source has two cancelling occurrences of one row (the emitt
 at the replacement threshold `2` and holds at `4`), and an invalid source whose emitted
 sentinel, like the source, lies in neither promise set.
 
+`TDAFrontier.Simplicial.Localization.ParityWire` defines `parityWire a S` for a native
+`XORSAT.System`. For nonempty `S`, it keeps one column per label in first-occurrence order,
+emits `8 * a` rows per equation occurrence, repeats each occurrence's right-hand bit across
+those rows, and stores `S.length` as the threshold. The empty system maps to the inconsistent
+one-row wire. `parityWire_valid` and `parityWire_bound` give validity and the stored threshold;
+`parityWire_empty_iff` gives the empty override's minimum threshold. For `0 < a` and nonempty
+`S`, `parityWire_iff` identifies feasibility at threshold `t` with the existence of a Boolean
+assignment whose unsatisfied equation occurrence count, multiplied by `8 * a`, is at most `t`.
+
 `TDA.Simplicial.LocalizationTransferClientExamples` (imported by `TDA.Simplicial.Examples`) uses the
 rounding, the transfer and the wires as a client would.
 

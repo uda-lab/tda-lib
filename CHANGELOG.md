@@ -308,6 +308,12 @@ cross-version compatibility promise.
   `transfer_gap` transports a supplied NP-hardness of the equation gap to the cycle gap with
   the same ratio.
 
+- In `TDAFrontier.Simplicial.Localization.ParityWire`, `parityWire` converts a native XOR system
+  into a valid equation wire. `parityWire_empty`, `parityWire_valid`, `parityWire_bound`,
+  `parityWire_empty_iff` and `parityWire_iff` state its empty override, validity, stored threshold
+  and exact residual-count feasibility contract; the Simplicial examples check the concrete wire
+  fields and threshold boundaries.
+
 - Finite-grid interleaving tests in `TDA.Reeb.Complexity.RoundTrip`: `Round` records the two
   composite maps on a second grid, and `tables_iff` characterizes specified-radius interleavings
   by natural table pairs. `round_iff_selectedRunTokens` expresses the lookup test through equality
