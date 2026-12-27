@@ -91,6 +91,36 @@ theorem cellCodeElim_poly {γ : Type} {encγ : γ ↪ List Bool}
   rw [heq]
   exact hc
 
+/-- Eliminate a computed cell code by branches that also read the input. -/
+theorem cellCodeElimWithInput_poly {γ δ : Type} {encIn : γ ↪ List Bool} {encOut : δ ↪ List Bool}
+    {value : γ → CellCode} {left : γ → δ} {right : γ → ℕ × ℕ → δ}
+    (hv : ComputableInPolyTime value encIn encCellCode)
+    (hl : ComputableInPolyTime left encIn encOut)
+    (hr : ComputableInPolyTime (fun p : γ × (ℕ × ℕ) => right p.1 p.2)
+      (encProd encIn (encProd encNat encNat)) encOut) :
+    ComputableInPolyTime (fun x => (value x).elim (left x) (right x)) encIn encOut := by
+  have htag : ComputableInPolyTime cellCodeTag encCellCode
+      (encSum encUnit (encProd encNat encNat)) :=
+    ComputableInPolyTime.of_eq fun c => (encCellCode_eq_tag c).symm
+  have h := ComputableInPolyTime.sumElimWithInput (left := fun x (_ : Unit) => left x)
+    (htag.comp hv) (hl.comp (ComputableInPolyTime.fst encIn encUnit)) hr
+  exact h.of_enc_eq fun x => by
+    cases hx : value x <;> simp [cellCodeTag, hx]
+
+/-- Every height of an accepted grid is a valid fraction. -/
+theorem fractionValid_of_validGrid {hs : List FractionCode} (h : validGrid hs = true)
+    {a : FractionCode} (ha : a ∈ hs) : fractionValid a = true := by
+  have hall : hs.all fractionValid = true := by
+    unfold validGrid at h
+    cases h' : hs.all fractionValid <;> simp_all
+  exact List.all_eq_true.mp hall a ha
+
+/-- An accepted radius is a valid fraction. -/
+theorem fractionValid_of_validRadius {rc : FractionCode} (h : validRadius rc = true) :
+    fractionValid rc = true := by
+  simp only [fractionValid, validRadius] at h ⊢
+  simp_all
+
 private def aroundCandidates (hs : List FractionCode) (rc : FractionCode) :
     List FractionCode :=
   hs ++ hs.map (fun h => shiftFraction (h, (rc, true))) ++
@@ -147,14 +177,9 @@ private theorem aroundCandidates_valid {hs : List FractionCode} {rc : FractionCo
     (hr : WireFraction.readRadius rc = some r) :
     ∀ c ∈ aroundCandidates hs rc, fractionValid c = true := by
   have hgrid : validGrid hs = true := (validGrid_spec hs).2 ⟨n, g, hg⟩
-  have hfractions : hs.all fractionValid = true := by
-    unfold validGrid at hgrid
-    cases h : hs.all fractionValid <;> simp_all
-  have hvalid : ∀ a ∈ hs, fractionValid a = true := List.all_eq_true.mp hfractions
-  have hradius : validRadius rc = true := (validRadius_spec rc).2 ⟨r, hr⟩
-  have hrcvalid : fractionValid rc = true := by
-    simp only [fractionValid, validRadius] at hradius ⊢
-    simp_all
+  have hvalid : ∀ a ∈ hs, fractionValid a = true := fun _ => fractionValid_of_validGrid hgrid
+  have hrcvalid : fractionValid rc = true :=
+    fractionValid_of_validRadius ((validRadius_spec rc).2 ⟨r, hr⟩)
   intro c hc
   simp only [aroundCandidates, List.mem_append, List.mem_map] at hc
   rcases hc with hleft | hplus
@@ -174,14 +199,9 @@ private theorem aroundCandidates_values {hs : List FractionCode} {rc : FractionC
     (hr : WireFraction.readRadius rc = some r) :
     (aroundCandidates hs rc).map fractionValue = aroundGridValues g r := by
   have hgrid : validGrid hs = true := (validGrid_spec hs).2 ⟨n, g, hg⟩
-  have hall : hs.all fractionValid = true := by
-    unfold validGrid at hgrid
-    cases h : hs.all fractionValid <;> simp_all
-  have hvalid : ∀ a ∈ hs, fractionValid a = true := List.all_eq_true.mp hall
-  have hrc : fractionValid rc = true := by
-    have hradius : validRadius rc = true := (validRadius_spec rc).2 ⟨r, hr⟩
-    simp only [fractionValid, validRadius] at hradius ⊢
-    simp_all
+  have hvalid : ∀ a ∈ hs, fractionValid a = true := fun _ => fractionValid_of_validGrid hgrid
+  have hrc : fractionValid rc = true :=
+    fractionValid_of_validRadius ((validRadius_spec rc).2 ⟨r, hr⟩)
   have hminus : hs.map (fun h => fractionValue (shiftFraction (h, (rc, true)))) =
       (hs.map fractionValue).map (fun q => q - r.val) := by
     rw [List.map_map]
@@ -489,14 +509,8 @@ private theorem aroundCode_denominator_form {hs : List FractionCode}
     (hradius : validRadius rc = true) (hc : c ∈ aroundCode hs rc) :
     ∃ a ∈ hs, ∃ k ≤ 1, c.2.2 = a.2.2 * rc.2.2 ^ k := by
   obtain ⟨a, ha, hcase⟩ := aroundCandidates_source (aroundCode_mem_candidates hc)
-  have hall : hs.all fractionValid = true := by
-    have h := hgrid
-    unfold validGrid at h
-    cases h' : hs.all fractionValid <;> simp_all
-  have haValid : fractionValid a = true := List.all_eq_true.mp hall a ha
-  have hrValid : fractionValid rc = true := by
-    simp only [fractionValid, validRadius] at hradius ⊢
-    simp_all
+  have haValid : fractionValid a = true := fractionValid_of_validGrid hgrid ha
+  have hrValid : fractionValid rc = true := fractionValid_of_validRadius hradius
   rcases hcase with hbase | hminus | hplus
   · subst c
     exact ⟨a, ha, 0, by omega, by simp⟩
@@ -515,7 +529,9 @@ private theorem aroundCode_valid {hs : List FractionCode} {rc : FractionCode}
   exact (validGrid_spec (aroundCode hs rc)).2
     ⟨(around g r).1, (around g r).2, aroundCode_gridRead hg hr⟩
 
-private theorem aroundCode_twice_output_fraction_length {hs : List FractionCode}
+/-- Each height of two nested expansions has encoded length linear in one input height and the
+radius. -/
+theorem aroundCode_twice_output_fraction_length {hs : List FractionCode}
     {rc c : FractionCode} (hc : c ∈ aroundCode (aroundCode hs rc) rc) :
     ∃ a ∈ hs, (encFraction c).length ≤
       9 * (encFraction a).length + 12 * (encFraction rc).length := by
@@ -523,7 +539,9 @@ private theorem aroundCode_twice_output_fraction_length {hs : List FractionCode}
   obtain ⟨a, ha, hba⟩ := aroundCode_output_fraction_length hb
   exact ⟨a, ha, by omega⟩
 
-private theorem aroundCode_twice_denominator_form {hs : List FractionCode}
+/-- Each denominator of two nested expansions is one input denominator times at most two factors
+of the radius denominator. -/
+theorem aroundCode_twice_denominator_form {hs : List FractionCode}
     {rc c : FractionCode} (hgrid : validGrid hs = true)
     (hradius : validRadius rc = true) (hc : c ∈ aroundCode (aroundCode hs rc) rc) :
     ∃ a ∈ hs, ∃ k ≤ 2, c.2.2 = a.2.2 * rc.2.2 ^ k := by
@@ -543,6 +561,15 @@ private theorem aroundCandidates_length (hs : List FractionCode) (rc : FractionC
     (aroundCandidates hs rc).length = 3 * hs.length := by
   simp [aroundCandidates]
   omega
+
+/-- One expansion returns at most three heights for each input height. -/
+theorem aroundCode_length_le (hs : List FractionCode) (rc : FractionCode) :
+    (aroundCode hs rc).length ≤ 3 * hs.length := by
+  unfold aroundCode
+  split
+  · exact List.eraseDupsBy_sublist.length_le.trans
+      ((List.length_insertionSort _ _).trans (aroundCandidates_length hs rc)).le
+  · simp
 
 private theorem aroundCandidates_poly :
     ComputableInPolyTime

@@ -75,3 +75,11 @@ import TDAFrontier
 #print axioms TDA.Reeb.Complexity.roundCellCode_gridRead._proof_1_1
 #print axioms TDA.Reeb.Complexity.roundCellCode_gridRead._proof_1_2
 #print axioms TDA.Reeb.Complexity.roundCellCode_gridRead._simp_1_4
+#print axioms TDA.Reeb.Complexity.cellCodeElimWithInput_poly
+#print axioms TDA.Reeb.Complexity.fractionValid_of_validGrid
+#print axioms TDA.Reeb.Complexity.fractionValid_of_validRadius
+#print axioms TDA.Reeb.Complexity.aroundCode_length_le
+#print axioms TDA.Reeb.Complexity.aroundCode_twice_output_fraction_length
+#print axioms TDA.Reeb.Complexity.aroundCode_twice_denominator_form
+#print axioms TDA.Reeb.Complexity.aroundCode_twice_denominator_form._proof_1_1
+#print axioms TDA.Reeb.Complexity.aroundCode_twice_output_fraction_length._proof_1_1

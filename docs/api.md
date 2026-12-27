@@ -7982,6 +7982,7 @@ Import `TDAFrontier.Reeb.Complexity.Encoding` for `CellCode := Option (ℕ × �
 `encCellCode`, whose explicit tag encodes bottom as `[false]` and an endpoint pair as `true`
 followed by its framed pair encoding. `cellCode_none_poly`, `cellCode_some_poly` and
 `cellCodeElim_poly` certify construction and elimination under that encoding.
+`cellCodeElimWithInput_poly` eliminates a computed cell with branches that also read the input.
 
 `cellCodes` returns bottom followed by every increasing endpoint pair in lexicographic order on
 a valid grid, and returns `[]` on empty or invalid input. `cellCodes_poly` certifies the exact
@@ -7994,10 +7995,11 @@ by the radius in both directions, sorts by `fractionLE`, and removes equal ratio
 `fractionEq`. It returns `[]` on malformed inputs. `aroundCode_poly` certifies this raw-code
 function, while `aroundCode_gridRead` proves ordered agreement with the core `around` grid.
 `shiftFraction_encFraction_length_le` bounds one shifted fraction's encoded length linearly in
-the two input encodings. Each output of one expansion is an input height or one shift; for two
-nested expansions, each output denominator contains the original height denominator and at most
-two radius-denominator factors. The module fixtures state the ordered values
-`[-3/2, -1/2, 1/2, 3/2, 5/2]` and
+the two input encodings. `aroundCode_length_le` bounds one expansion by three heights for each
+input height. For two nested expansions, `aroundCode_twice_output_fraction_length` bounds the
+encoded length of each output, and `aroundCode_twice_denominator_form` writes its denominator as an
+original height denominator times at most two radius-denominator factors. The module fixtures
+state the ordered values `[-3/2, -1/2, 1/2, 3/2, 5/2]` and
 `[-5/2, -3/2, -1/2, 1/2, 3/2, 5/2, 7/2]`, with cell counts 7, 22 and 37.
 
 #### Outward rounding of raw cells
@@ -8013,7 +8015,8 @@ If the grids and the radius are read by `GridRead` and `WireFraction.readRadius`
 `roundCell`, including equality at excluded endpoints. `roundCellCode_encCellCode_length_le`
 bounds the encoded output by `2 + 3 * (target.length + 1).size` on every raw input.
 `GridRead.value_at` and `readRadius_value` give the rational values of a read grid level and of a
-read radius.
+read radius; `fractionValid_of_validGrid` and `fractionValid_of_validRadius` give their
+validity.
 
 The module fixtures round the first expansion of `[-1/2, 3/2]` at radius `1` back to the original
 grid: `(2, 3)` goes to `(0, 2)` and `(3, 4)` to `(1, 3)`. They also show Reeb yes-instances that

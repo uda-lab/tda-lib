@@ -3,7 +3,7 @@ import TDAFrontier.Reeb.Complexity.CellEncoding
 /-! # Outward rounding of raw cells
 
 `roundCellCode` thickens a source cell by a raw radius and rounds it outward onto a target grid.
-Both rounded positions are counts of target heights, so no binary endpoint is expanded. -/
+A finite endpoint is rounded by counting target heights, so no binary position is expanded. -/
 
 set_option autoImplicit false
 
@@ -104,19 +104,9 @@ private theorem GridRead.valid {n : ℕ} {hs : List FractionCode} {g : Grid n}
 private theorem GridRead.fractionValid_at {n : ℕ} {hs : List FractionCode} {g : Grid n}
     (hg : GridRead hs g) (i : Fin (n + 1)) :
     fractionValid (hs.getD i.val (false, 0, 1)) = true := by
-  have hall : hs.all fractionValid = true := by
-    have h := hg.valid
-    unfold validGrid at h
-    cases h' : hs.all fractionValid <;> simp_all
   have hi : i.val < hs.length := by have := hg.1; omega
   rw [List.getD_eq_getElem _ _ hi]
-  exact List.all_eq_true.mp hall _ (List.getElem_mem hi)
-
-private theorem fractionValid_of_readRadius {rc : FractionCode} {r : Radius}
-    (hr : WireFraction.readRadius rc = some r) : fractionValid rc = true := by
-  have hradius : validRadius rc = true := (validRadius_spec rc).2 ⟨r, hr⟩
-  simp only [fractionValid, validRadius] at hradius ⊢
-  simp_all
+  exact fractionValid_of_validGrid hg.valid (List.getElem_mem hi)
 
 /-- Count the raw heights satisfying a test by the levels of the read grid. -/
 private theorem GridRead.countP_eq {n : ℕ} {hs : List FractionCode} {g : Grid n}
@@ -173,7 +163,7 @@ private theorem lowerCode_eq (ht : GridRead target g) (hs : GridRead source t)
     cases i using Fin.lastCases with
     | last => exact (hi rfl).elim
     | cast i =>
-      have hrc := fractionValid_of_readRadius hr
+      have hrc := fractionValid_of_validRadius ((validRadius_spec rc).2 ⟨r, hr⟩)
       have hh : heightAt t i.castSucc.succ = some (t.q i) := by simp [heightAt]
       rw [hh]
       have hcount := ht.countP_eq
@@ -207,7 +197,7 @@ private theorem upperCode_eq (ht : GridRead target g) (hs : GridRead source t)
       rw [hh]
       simp [upperCode, upperPosition, ht.1, hs.1]
     | cast j =>
-      have hrc := fractionValid_of_readRadius hr
+      have hrc := fractionValid_of_validRadius ((validRadius_spec rc).2 ⟨r, hr⟩)
       have hh : heightAt t j.castSucc.succ = some (t.q j) := by simp [heightAt]
       rw [hh]
       have hcount := ht.countP_eq
@@ -397,12 +387,6 @@ private theorem roundPairCode_poly : ComputableInPolyTime
     (cellCode_some_poly.comp (lowerCode_poly.prod upperCode_poly))
     (ComputableInPolyTime.const none)
 
-private def cellTag (c : CellCode) : Unit ⊕ (ℕ × ℕ) := c.elim (Sum.inl ()) Sum.inr
-
-private theorem cellTag_poly :
-    ComputableInPolyTime cellTag encCellCode (encSum encUnit (encProd encNat encNat)) :=
-  ComputableInPolyTime.of_eq fun c => by cases c <;> simp [cellTag]
-
 /-- Outward rounding of a raw cell is polynomial-time computable in the encoded grids, radius
 and cell. -/
 theorem roundCellCode_poly :
@@ -413,11 +397,6 @@ theorem roundCellCode_poly :
         (encProd (encList encFraction) (encProd encFraction encCellCode))) encCellCode := by
   have hcell : ComputableInPolyTime (fun p : RoundContext => p.2.2.2)
       encRoundContext encCellCode := by fun_prop
-  have h := ComputableInPolyTime.sumElimWithInput
-    (left := fun (_ : RoundContext) (_ : Unit) => (none : CellCode))
-    (right := fun (p : RoundContext) q => roundPairCode p.1 p.2.1 p.2.2.1 q)
-    (cellTag_poly.comp hcell) (ComputableInPolyTime.const none) roundPairCode_poly
-  exact h.of_enc_eq fun p => by
-    rcases p with ⟨target, source, rc, _ | q⟩ <;> rfl
+  exact cellCodeElimWithInput_poly hcell (ComputableInPolyTime.const none) roundPairCode_poly
 
 end TDA.Reeb.Complexity

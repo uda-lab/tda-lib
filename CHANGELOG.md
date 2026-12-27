@@ -100,6 +100,9 @@ cross-version compatibility promise.
   onto a target grid, with its polynomial-time certificate, exact agreement with the core
   `roundCell` positions and an encoded output bound logarithmic in the target grid size.
   `GridRead.value_at` and `readRadius_value` expose the rational values of read grids and radii.
+  `cellCodeElimWithInput_poly` eliminates a computed cell with branches that read the input, and
+  `aroundCode_length_le`, `aroundCode_twice_output_fraction_length` and
+  `aroundCode_twice_denominator_form` bound grid expansions.
 
 - `TDA.Persistence.CompactSliceMaximizationClientExamples` supplies generic theorems for
   candidatewise bounds, unequal cokernel ranks, strict thresholds at a maximizing left-axis

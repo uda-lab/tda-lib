@@ -91,9 +91,9 @@ example : roundCellCode twoHeights descendingHeights unitRadius (some (0, 1)) = 
 
 example : roundCellCode twoHeights twoHeights (true, 1, 1) (some (0, 1)) = none := by decide
 
-example : roundCellCode twoHeights twoHeights zeroRadius (some (2, 2)) = none := by decide
+example : roundCellCode twoHeights twoHeights unitRadius (some (2, 2)) = none := by decide
 
-example : roundCellCode twoHeights twoHeights zeroRadius (some (2, 4)) = none := by decide
+example : roundCellCode twoHeights twoHeights unitRadius (some (1, 4)) = none := by decide
 
 example : roundCellCode twoHeights twoHeights zeroRadius (some (0, 2 ^ 64)) = none := by decide
 
@@ -146,7 +146,7 @@ example : validPair ([(false, 1, 2), (false, 2, 4)], oneVertexEach, oneVertexEac
 example : validPair (twoLevels, oneVertexEach, ([[false], [false]], [[(0, 2 ^ 64)]])) = false := by
   decide
 
-/-- The rejected endpoint contributes its `65` binary digits to the scan, not its value. -/
+/-- The rejected endpoint is encoded by `65` binary digits. -/
 example : (encNat (2 ^ 64)).length = 65 := by decide
 
 end TDAFrontier.Reeb.Examples
