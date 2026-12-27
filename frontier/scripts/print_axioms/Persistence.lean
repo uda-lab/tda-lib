@@ -63,6 +63,7 @@ import TDAFrontier.Persistence
 #print axioms TDA.Persistence.InterleavingComplexity.denseNames_eq_distinctVars
 #print axioms TDA.Persistence.InterleavingComplexity.denseFormula_matches_denseRelabel
 #print axioms TDA.Persistence.InterleavingComplexity.emit_eq_emitMask_of_syntax
+#print axioms TDA.Persistence.InterleavingComplexity.cnfToMask_poly
 #print axioms TDA.Persistence.Morse.Optimal.mem_denseEdges
 #print axioms TDA.Persistence.Morse.Optimal.denseEdges_nodup
 #print axioms TDA.Persistence.Morse.Optimal.denseGraph_n

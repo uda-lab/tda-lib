@@ -265,4 +265,301 @@ theorem tests_iff {n m : ℕ} (φ : Formula n m) : Feasible (tests φ) ↔ Sat �
   (feasible_iff_realizes φ).trans
     ⟨fun ⟨_, _, h⟩ => sat_of_realizes h, realizes_of_sat⟩
 
+/-! ### Natural-number indices of the masks -/
+
+/-- The coordinate number `2 v + s` of the literal `(v, s)` in `tests`. -/
+def literalCode (l : ℕ × Bool) : ℕ := 2 * l.1 + l.2.toNat
+
+/-- `(tests φ).allowA` at natural row `i` and coordinate `k`, for a formula on `n` variables.
+Row `i < n` admits the two literal coordinates `2 i` and `2 i + 1`, row `n` admits every
+coordinate, and row `n + 1` admits only the guard coordinate `2 n`. -/
+def testsAllowANat (n i k : ℕ) : Bool :=
+  if i < n then decide (k < 2 * n) && decide (k / 2 = i)
+  else if i = n then true else decide (k = 2 * n)
+
+/-- `(tests φ).allowB` at natural coordinate `k` and column `j`, for a formula on `n`
+variables whose literal at position `p` of clause `c` is `lit c p`. Column `0` is the guard
+test, column `1 + 3 v + s` is the test of variable `v` at slot `s < 3`, and column
+`1 + 3 n + c` is the test of clause `c`. -/
+def testsAllowBNat (n : ℕ) (lit : ℕ → ℕ → ℕ × Bool) (k j : ℕ) : Bool :=
+  if j = 0 then decide (k = 2 * n)
+  else if j ≤ 3 * n then
+    if (j - 1) % 3 = 2 then
+      decide (k = 2 * n) || decide (k = 2 * ((j - 1) / 3)) ||
+        decide (k = 2 * ((j - 1) / 3) + 1)
+    else decide (k = 2 * ((j - 1) / 3) + (j - 1) % 3)
+  else
+    decide (k = literalCode (lit (j - (1 + 3 * n)) 0)) ||
+      decide (k = literalCode (lit (j - (1 + 3 * n)) 1)) ||
+      decide (k = literalCode (lit (j - (1 + 3 * n)) 2))
+
+/-- `(tests φ).must` at natural row `i` and column `j`, for a formula on `n` variables, with
+the row and column numbering of `testsAllowANat` and `testsAllowBNat`. -/
+def testsMustNat (n i j : ℕ) : Bool :=
+  if j = 0 then decide (i = n) || decide (i = n + 1)
+  else if j ≤ 3 * n then
+    if (j - 1) % 3 = 2 then
+      decide (i = (j - 1) / 3) || decide (i = n + 1) || decide (i = n)
+    else decide (i = (j - 1) / 3)
+  else decide (i = n)
+
+private theorem rowIndex_variable {n : ℕ} (i : Fin n) :
+    (rowIndex n (variableRow i)).val = i.val := by
+  simp [rowIndex, -Equiv.optionCongr_symm, finSuccEquivLast_symm_some]
+
+private theorem rowIndex_assignment {n : ℕ} : (rowIndex n assignmentRow).val = n := by
+  simp [rowIndex, -Equiv.optionCongr_symm, finSuccEquivLast_symm_some]
+
+private theorem rowIndex_guard {n : ℕ} : (rowIndex n guardRow).val = n + 1 := by
+  simp [rowIndex, -Equiv.optionCongr_symm]
+
+private theorem coordIndex_literal {n : ℕ} (i : Fin n) (s : Bool) :
+    (coordIndex n (some (i, s))).val = 2 * i.val + s.toNat := by
+  cases s <;> simp [coordIndex, -Equiv.optionCongr_symm, finSuccEquivLast_symm_some,
+    finProdFinEquiv, finTwoEquiv]
+  omega
+
+private theorem coordIndex_guard {n : ℕ} : (coordIndex n none).val = 2 * n := by
+  simp [coordIndex, -Equiv.optionCongr_symm]
+
+private theorem colIndex_guard {n m : ℕ} : (colIndex n m (.inl none)).val = 0 := by
+  simp [colIndex, -Equiv.optionCongr_symm, finSumFinEquiv_apply_left, finSuccEquiv_symm_none]
+
+private theorem colIndex_slot {n m : ℕ} (i : Fin n) (s : Bool) :
+    (colIndex n m (.inl (some (i, some s)))).val = 1 + (3 * i.val + s.toNat) := by
+  cases s <;> simp [colIndex, -Equiv.optionCongr_symm, finSumFinEquiv_apply_left,
+    finSuccEquiv_symm_some, finSuccEquivLast_symm_some, finProdFinEquiv, finTwoEquiv] <;> omega
+
+private theorem colIndex_variable {n m : ℕ} (i : Fin n) :
+    (colIndex n m (.inl (some (i, none)))).val = 1 + (3 * i.val + 2) := by
+  simp [colIndex, -Equiv.optionCongr_symm, finSumFinEquiv_apply_left, finSuccEquiv_symm_some,
+    finProdFinEquiv]
+  omega
+
+private theorem colIndex_clause {n m : ℕ} (c : Fin m) :
+    (colIndex n m (.inr c)).val = 1 + 3 * n + c.val := by
+  simp [colIndex, finSumFinEquiv_apply_right]
+
+private theorem bool_eq_iff_toNat (s t : Bool) : s = t ↔ s.toNat = t.toNat := by
+  cases s <;> cases t <;> decide
+
+private theorem testsAllowBNat_guard (n : ℕ) (lit : ℕ → ℕ → ℕ × Bool) (k : ℕ) :
+    testsAllowBNat n lit k 0 = decide (k = 2 * n) := by
+  simp [testsAllowBNat]
+
+private theorem testsAllowBNat_variable (n : ℕ) (lit : ℕ → ℕ → ℕ × Bool) (k : ℕ)
+    {i : ℕ} (hi : i < n) :
+    testsAllowBNat n lit k (1 + (3 * i + 2)) =
+      (decide (k = 2 * n) || decide (k = 2 * i) || decide (k = 2 * i + 1)) := by
+  have hdiv : (1 + (3 * i + 2) - 1) / 3 = i := by omega
+  unfold testsAllowBNat
+  split_ifs <;> first | contradiction | omega | rw [hdiv]
+
+private theorem testsAllowBNat_slot (n : ℕ) (lit : ℕ → ℕ → ℕ × Bool) (k : ℕ)
+    {i : ℕ} (hi : i < n) (s : Bool) :
+    testsAllowBNat n lit k (1 + (3 * i + s.toNat)) = decide (k = 2 * i + s.toNat) := by
+  have hs := Bool.toNat_le s
+  have hdiv : (1 + (3 * i + s.toNat) - 1) / 3 = i := by omega
+  have hmod : (1 + (3 * i + s.toNat) - 1) % 3 = s.toNat := by omega
+  unfold testsAllowBNat
+  split_ifs <;> first | omega | rw [hdiv, hmod]
+
+private theorem testsAllowBNat_clause (n : ℕ) (lit : ℕ → ℕ → ℕ × Bool) (k c : ℕ) :
+    testsAllowBNat n lit k (1 + 3 * n + c) =
+      (decide (k = literalCode (lit c 0)) || decide (k = literalCode (lit c 1)) ||
+        decide (k = literalCode (lit c 2))) := by
+  have hsub : 1 + 3 * n + c - (1 + 3 * n) = c := by omega
+  unfold testsAllowBNat
+  split_ifs <;> first | omega | rw [hsub]
+
+private theorem testsMustNat_guard (n i : ℕ) :
+    testsMustNat n i 0 = (decide (i = n) || decide (i = n + 1)) := by
+  simp [testsMustNat]
+
+private theorem testsMustNat_variable (n r : ℕ) {i : ℕ} (hi : i < n) :
+    testsMustNat n r (1 + (3 * i + 2)) =
+      (decide (r = i) || decide (r = n + 1) || decide (r = n)) := by
+  have hdiv : (1 + (3 * i + 2) - 1) / 3 = i := by omega
+  unfold testsMustNat
+  split_ifs <;> first | contradiction | omega | rw [hdiv]
+
+private theorem testsMustNat_slot (n r : ℕ) {i : ℕ} (hi : i < n) (s : Bool) :
+    testsMustNat n r (1 + (3 * i + s.toNat)) = decide (r = i) := by
+  have hs := Bool.toNat_le s
+  have hdiv : (1 + (3 * i + s.toNat) - 1) / 3 = i := by omega
+  unfold testsMustNat
+  split_ifs <;> first | omega | rw [hdiv]
+
+private theorem testsMustNat_clause (n r c : ℕ) :
+    testsMustNat n r (1 + 3 * n + c) = decide (r = n) := by
+  unfold testsMustNat
+  split_ifs <;> first | omega | rfl
+
+private theorem leftMask_nat {n : ℕ} (r : Row n) (k : Coord n) :
+    leftMask r k = testsAllowANat n (rowIndex n r).val (coordIndex n k).val := by
+  rcases r with _ | _ | i <;> rcases k with _ | ⟨j, s⟩
+  · simp [leftMask, testsAllowANat, rowIndex_guard, coordIndex_guard]
+  · rw [rowIndex_guard, coordIndex_literal]
+    have hs := Bool.toNat_le s
+    simp only [leftMask, testsAllowANat]
+    simp
+    omega
+  · simp [leftMask, testsAllowANat, rowIndex_assignment]
+  · simp [leftMask, testsAllowANat, rowIndex_assignment]
+  · simp [leftMask, testsAllowANat, rowIndex_variable, coordIndex_guard]
+  · rw [rowIndex_variable, coordIndex_literal]
+    have hs := Bool.toNat_le s
+    have hj := j.isLt
+    have hi := i.isLt
+    simp only [leftMask, testsAllowANat, hi, ↓reduceIte]
+    rw [Bool.eq_iff_iff]
+    simp only [decide_eq_true_eq, Bool.and_eq_true, Fin.ext_iff]
+    omega
+
+private theorem coordIndex_eq_literalCode {n : ℕ} (k : Coord n) (l : Fin n × Bool) :
+    (coordIndex n k).val = literalCode (l.1.val, l.2) ↔ k = some l := by
+  obtain ⟨v, s⟩ := l
+  have hv := v.isLt
+  have hs := Bool.toNat_le s
+  rcases k with _ | ⟨j, t⟩
+  · rw [coordIndex_guard]
+    simp only [literalCode, reduceCtorEq, iff_false]
+    omega
+  · rw [coordIndex_literal]
+    have ht := Bool.toNat_le t
+    simp only [literalCode, Option.some.injEq, Prod.mk.injEq, Fin.ext_iff, bool_eq_iff_toNat t s]
+    constructor
+    · intro h
+      omega
+    · intro h
+      omega
+
+private theorem rightMask_nat {n m : ℕ} (φ : Formula n m) (lit : ℕ → ℕ → ℕ × Bool)
+    (hlit : ∀ c p, lit c.val p.val = ((φ c p).1.val, (φ c p).2))
+    (k : Coord n) (col : Col n m) :
+    rightMask φ k col = testsAllowBNat n lit (coordIndex n k).val (colIndex n m col).val := by
+  rcases col with (_ | ⟨i, _ | s⟩) | c
+  · rw [colIndex_guard, testsAllowBNat_guard]
+    rcases k with _ | ⟨j, t⟩
+    · simp [rightMask, coordIndex_guard]
+    · rw [coordIndex_literal]
+      have hj := j.isLt
+      have ht := Bool.toNat_le t
+      simp only [rightMask, reduceCtorEq, decide_false]
+      symm
+      rw [decide_eq_false_iff_not]
+      omega
+  · rw [colIndex_variable, testsAllowBNat_variable n lit _ i.isLt]
+    rcases k with _ | ⟨j, t⟩
+    · simp [rightMask, coordIndex_guard]
+    · rw [coordIndex_literal]
+      have hj := j.isLt
+      have ht := Bool.toNat_le t
+      rw [Bool.eq_iff_iff]
+      simp only [rightMask, decide_eq_true_eq, Bool.or_eq_true, reduceCtorEq, false_or,
+        Option.some.injEq, Prod.mk.injEq, Fin.ext_iff, bool_eq_iff_toNat t,
+        Bool.toNat_false, Bool.toNat_true]
+      constructor
+      · intro h
+        omega
+      · intro h
+        omega
+  · rw [colIndex_slot, testsAllowBNat_slot n lit _ i.isLt]
+    rcases k with _ | ⟨j, t⟩
+    · rw [coordIndex_guard]
+      have hi := i.isLt
+      have hs := Bool.toNat_le s
+      simp only [rightMask, reduceCtorEq, decide_false]
+      symm
+      rw [decide_eq_false_iff_not]
+      omega
+    · rw [coordIndex_literal]
+      have hs := Bool.toNat_le s
+      have ht := Bool.toNat_le t
+      rw [Bool.eq_iff_iff]
+      simp only [rightMask, decide_eq_true_eq, Option.some.injEq, Prod.mk.injEq, Fin.ext_iff,
+        bool_eq_iff_toNat t s]
+      constructor
+      · intro h
+        omega
+      · intro h
+        omega
+  · rw [colIndex_clause, testsAllowBNat_clause]
+    have hcode : ∀ p : Fin 3, (coordIndex n k).val = literalCode (lit c.val p.val) ↔
+        k = some (φ c p) := by
+      intro p
+      rw [hlit c p]
+      exact coordIndex_eq_literalCode k (φ c p)
+    have h0 : (coordIndex n k).val = literalCode (lit c.val 0) ↔ k = some (φ c 0) := hcode 0
+    have h1 : (coordIndex n k).val = literalCode (lit c.val 1) ↔ k = some (φ c 1) := hcode 1
+    have h2 : (coordIndex n k).val = literalCode (lit c.val 2) ↔ k = some (φ c 2) := hcode 2
+    rw [Bool.eq_iff_iff, rightMask_clause]
+    simp only [Bool.or_eq_true, decide_eq_true_eq]
+    rw [h0, h1, h2]
+    constructor
+    · rintro ⟨p, rfl⟩
+      fin_cases p <;> simp
+    · rintro ((h | h) | h) <;> exact ⟨_, h⟩
+
+private theorem required_nat {n m : ℕ} (r : Row n) (col : Col n m) :
+    required r col = testsMustNat n (rowIndex n r).val (colIndex n m col).val := by
+  have hrow : ∀ x : Row n, (rowIndex n x).val = n ↔ x = assignmentRow := by
+    intro x
+    constructor
+    · intro h
+      apply (rowIndex n).injective
+      exact Fin.ext (h.trans rowIndex_assignment.symm)
+    · rintro rfl
+      exact rowIndex_assignment
+  have hguard : ∀ x : Row n, (rowIndex n x).val = n + 1 ↔ x = guardRow := by
+    intro x
+    constructor
+    · intro h
+      apply (rowIndex n).injective
+      exact Fin.ext (h.trans rowIndex_guard.symm)
+    · rintro rfl
+      exact rowIndex_guard
+  have hvar : ∀ (x : Row n) (i : Fin n), (rowIndex n x).val = i.val ↔ x = variableRow i := by
+    intro x i
+    constructor
+    · intro h
+      apply (rowIndex n).injective
+      exact Fin.ext (h.trans (rowIndex_variable i).symm)
+    · rintro rfl
+      exact rowIndex_variable i
+  rcases col with (_ | ⟨i, _ | s⟩) | c
+  · rw [colIndex_guard, testsMustNat_guard, Bool.eq_iff_iff]
+    simp [required, hrow, hguard]
+  · rw [colIndex_variable, testsMustNat_variable n _ i.isLt, Bool.eq_iff_iff]
+    simp [required, hrow, hguard, hvar, or_assoc]
+  · rw [colIndex_slot, testsMustNat_slot n _ i.isLt, Bool.eq_iff_iff]
+    simp [required, hvar]
+  · rw [colIndex_clause, testsMustNat_clause, Bool.eq_iff_iff]
+    simp [required, hrow]
+
+/-- The left support mask of `tests φ` is `testsAllowANat` at the natural indices. -/
+theorem tests_allowA_eq {n m : ℕ} (φ : Formula n m) (i : Fin (n + 2)) (k : Fin (2 * n + 1)) :
+    (tests φ).allowA i k = testsAllowANat n i.val k.val := by
+  have h := leftMask_nat ((rowIndex n).symm i) ((coordIndex n).symm k)
+  rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply] at h
+  exact h
+
+/-- The right support mask of `tests φ` is `testsAllowBNat` at the natural indices, for any
+natural lookup `lit` that returns the dense index and sign of every literal of `φ`. -/
+theorem tests_allowB_eq {n m : ℕ} (φ : Formula n m) (lit : ℕ → ℕ → ℕ × Bool)
+    (hlit : ∀ c p, lit c.val p.val = ((φ c p).1.val, (φ c p).2))
+    (k : Fin (2 * n + 1)) (j : Fin (1 + 3 * n + m)) :
+    (tests φ).allowB k j = testsAllowBNat n lit k.val j.val := by
+  have h := rightMask_nat φ lit hlit ((coordIndex n).symm k) ((colIndex n m).symm j)
+  rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply] at h
+  exact h
+
+/-- The prescribed entries of `tests φ` are `testsMustNat` at the natural indices. -/
+theorem tests_must_eq {n m : ℕ} (φ : Formula n m) (i : Fin (n + 2))
+    (j : Fin (1 + 3 * n + m)) :
+    (tests φ).must i j = testsMustNat n i.val j.val := by
+  have h := required_nat (m := m) ((rowIndex n).symm i) ((colIndex n m).symm j)
+  rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply] at h
+  exact h
+
 end TDA.Persistence.InterleavingComplexity

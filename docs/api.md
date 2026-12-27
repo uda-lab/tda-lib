@@ -3265,6 +3265,13 @@ with zeros outside the support masks and product one at each required entry.
 and two additional rows for the assignment and guard. Each clause uses the union of its
 literal coordinates as its support. `tests_iff φ` states `Feasible (tests φ) ↔ Sat φ` for all
 `n` and `m`, including empty formulas, repeated literals and unused variables.
+`tests_allowA_eq`, `tests_allowB_eq` and `tests_must_eq` state the three masks of `tests φ` at
+natural row and column numbers: `testsAllowANat n`, `testsAllowBNat n lit` and `testsMustNat n`
+number variable rows `0, …, n - 1` followed by the assignment row `n` and the guard row `n + 1`,
+the literal `(v, s)` by `literalCode (v, s) = 2 * v + s.toNat`, then the guard coordinate `2 n`,
+and the columns as the guard test `0`, the variable slots `1 + 3 v + s` with `s < 3`, and the
+clause tests `1 + 3 n + c`. `tests_allowB_eq` holds for every `lit : ℕ → ℕ → ℕ × Bool` that returns
+at clause `c` and position `p`, the variable index and sign of that literal of `φ`.
 
 ### Fibers of validated presentations as supported columns
 
@@ -3395,7 +3402,12 @@ square matrices `A` and `B` over `F = ZMod 2` with both `B * A = 1` and `A * B =
 respecting the two masks. `dim a d b` is `(a + b) + 1 + d + (a + b) * (a + b)`, and executable
 `corner T` encodes a `OneTest a d b` at that size. `corner_iff T` proves
 `InverseOK (corner T) ↔ Feasible T`. `dim_pos a d b` gives positivity of every encoded
-dimension, including the zero outer-size and zero data-size cases.
+dimension, including the zero outer-size and zero data-size cases. `corner_banF_eq` and
+`corner_banG_eq` state both masks of `corner T` at natural indices as `cornerBanFNat` and
+`cornerBanGNat`, for any natural masks that agree with `T` on its index ranges: with
+`t = a + b`, outer indices `i < t` index the prefix, and the other index decodes to the anchor
+`0`, data `1 + k`, the slack `1 + d + (q + t p)` of the ordered pair `(p, q)` (admitted by
+`cornerSlackNat`), or padding.
 
 The fixtures in `TDA.Persistence.InterleavingComplexity.CornerExamples` check zero outer size,
 zero data with a required or free cell, a feasible 2×2 partial product, repeated product
@@ -3582,6 +3594,11 @@ encoding for dimension-tagged inverse masks and the exact carrier encodings for 
 equation. `denseNames_eq_distinctVars` and `denseFormula_matches_denseRelabel` establish
 agreement between I11's first-occurrence variable numbering and Frontier's dense relabeling, while
 `emit_eq_emitMask_of_syntax` identifies the valid-CNF wire with the concrete mask emitter.
+`cnfToMask_poly` proves `ComputableInPolyTime maskOf encCNF (encOption encMask)` for the total
+encoder `maskOf`: the machine checks Frontier's exact-three syntax, relabels densely in unary,
+computes the unary variable and clause counts and the mask dimension, and tabulates both masks
+row by row from `cornerBanFNat` and `cornerBanGNat`; its output equals `encOption encMask (maskOf φ)`
+on every input, including the empty word on invalid syntax.
 
 ### Finite presentations of categorical colimits
 

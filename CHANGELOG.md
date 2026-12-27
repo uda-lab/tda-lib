@@ -581,6 +581,13 @@ cross-version compatibility promise.
   valid-CNF emitter with the concrete mask emitter. The TDA bridge `denseFormula_index_eq_idxOf`
   exposes the index equation needed for that comparison.
 
+- `TDAFrontier.Persistence.InterleavingComplexity.Hardness` proves `cnfToMask_poly`, a
+  polynomial-time certificate for I11's total CNF-to-mask encoder `maskOf` from `encCNF` to
+  `encOption encMask`. The TDA equations `tests_allowA_eq`, `tests_allowB_eq`, `tests_must_eq`,
+  `corner_banF_eq` and `corner_banG_eq` state the masks of `tests` and `corner` at natural
+  indices through `literalCode`, `testsAllowANat`, `testsAllowBNat`, `testsMustNat`,
+  `cornerSlackNat`, `cornerBanFNat` and `cornerBanGNat`.
+
 - Unit-edge subdivision with independent collars: `TDA.Simplicial.Localization.mesh` subdivides a
   `Plan` (a complex of dimension at most two with positive edge weights and a positive collar
   depth) by replacing each edge with a path of unit segments and each triangle with its own
