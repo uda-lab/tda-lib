@@ -8,12 +8,12 @@ namespace TDAFrontier.Basic
 /-- Read the exclusive prefix sum stored at an index of a dropped-last partial-sum list. -/
 theorem partialSums_dropLast_getD (xs : List ℕ) {i : ℕ} (hi : i < xs.length) :
     (xs.partialSums.dropLast).getD i 0 = (xs.take i).sum := by
-  have hdrop : i < xs.partialSums.dropLast.length := by simpa using hi
-  have hsum : i < xs.partialSums.length := by
-    simp only [List.length_partialSums]
-    omega
-  rw [List.getD_eq_getElem _ _ hdrop, List.getElem_dropLast hdrop]
-  exact List.getElem_partialSums hsum
+  have hdrop : i < xs.partialSums.length - 1 := by
+    rw [List.length_partialSums, Nat.add_sub_cancel]
+    exact hi
+  rw [List.getD_eq_getElem?_getD, List.getElem?_dropLast, ite_eq_left hdrop,
+    List.getElem?_partialSums, ite_eq_left (Nat.le_of_lt hi)]
+  rfl
 
 /-- Zip each item with its exclusive partial-sum offset, preserving encounter order. -/
 theorem zip_map_partialSums_dropLast_eq_prefix {α β : Type} [DecidableEq α]
