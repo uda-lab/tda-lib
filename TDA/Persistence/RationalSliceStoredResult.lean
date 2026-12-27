@@ -20,6 +20,13 @@ def runStored (X : ValidatedInput) : Result :=
 def computeStored (I : RawInput) : Except ValidationError Result :=
   (validateInput I).map runStored
 
+/-- A successful public validation exposes the result returned by the stored computation. -/
+theorem computeStored_of_validateInput_eq_ok {I : RawInput} {X : ValidatedInput}
+    (h : validateInput I = .ok X) :
+    computeStored I = .ok (runStored X) := by
+  rw [computeStored, h]
+  rfl
+
 private theorem argmax_getD (l : List CandidateEvaluation) (hne : l ≠ [])
     (d : CandidateEvaluation) :
     l.argmax CandidateEvaluation.value = some (selectStored l d).winner := by
@@ -50,6 +57,23 @@ theorem runStored_winner_spec (X : ValidatedInput) :
   obtain ⟨z, hz, h⟩ := List.mem_map.mp (List.argmax_mem (runStored_argmax X))
   exact ⟨z, (candidatePointsStored_perm _).mem_iff.mp hz,
     h.symm.trans (evaluateCandidateStored_eq _ _)⟩
+
+/-- The stored winner's diagrams are the chart diagrams at its selected point. -/
+theorem runStored_winner_chartDiagrams_eq (X : ValidatedInput) :
+    (runStored X).winner.leftDiagram =
+        chartDiagram X.left.raw (runStored X).chartPoint ∧
+      (runStored X).winner.rightDiagram =
+        chartDiagram X.right.raw (runStored X).chartPoint := by
+  obtain ⟨z, _, hwinner⟩ := runStored_winner_spec X
+  constructor
+  · change (runStored X).winner.leftDiagram =
+      chartDiagram X.left.raw (runStored X).winner.chartPoint
+    rw [hwinner]
+    rfl
+  · change (runStored X).winner.rightDiagram =
+      chartDiagram X.right.raw (runStored X).winner.chartPoint
+    rw [hwinner]
+    rfl
 
 /-- The validated stored winner's chart point belongs to the reference candidate list. -/
 theorem runStored_winner_mem (X : ValidatedInput) :

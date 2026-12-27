@@ -2976,6 +2976,11 @@ the zero-shear lower and upper axis points when present, in that order. A tie ca
 select a different maximizing point. For validated inputs, `runStored_value_eq` preserves the
 maximum and `runStored_correct` identifies its embedding with the slice matching distance of
 the presented modules.
+`computeStored_of_validateInput_eq_ok` exposes the `runStored` result from successful raw-input
+validation. `chartDiagram_finiteBars_eq` and `chartDiagram_essentialBirths_eq` expose the ordinary
+barcode lists used by each rational chart diagram, so clients can follow indexed occurrences
+through the public `PresentationBarcode` output equations. `runStored_winner_chartDiagrams_eq`
+identifies both diagrams in the selected winner with the chart diagrams at its winning point.
 
 For computation without the module semantics, import
 `TDA.Persistence.RationalSliceStoredKernel`. In `RationalSliceMatching.Stored`, `compute`
@@ -6461,6 +6466,8 @@ and `integerPresentation_essential_length` preserve the finite and essential occ
 lengths; `rationalFiniteAt_eq_offDiagonalBars_get` and
 `rationalEssentialAt_eq_essentialBirths_get` identify each rescaled witness coordinate with the
 original rational occurrence at the transported list index.
+`denominator_mem_common_dvd` and `denominator_mem_common_dvd_right` provide the divisibility
+conditions for transporting either diagram's rational endpoints to the shared integer scale.
 
 `RationalDiagram.offDiagonalBarPosition` maps an off-diagonal occurrence index back to its
 position in the input `finiteBars` list. `offDiagonalBarPosition_get` identifies the bar at that
