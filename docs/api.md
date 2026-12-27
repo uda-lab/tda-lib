@@ -8086,7 +8086,9 @@ and `warshall_poly` certify the three functions on every input matrix, with pivo
 `warshallPrefix_eq_reachTable` and `warshall_reachTable` identify the iteration on `reachSeed` with
 the core `reachTable`, whose last table defines `linkedBit`.
 
-`payload x` is the length of the witness for a decision code `x`: `proofBits` of the decoded input,
+#### Witness length and token records
+
+`payload x` is the length of the witness that the verifier expects for a decision code `x`: `proofBits` of the decoded input,
 and zero if `readR` rejects `x`. `payload_poly` computes it in unary, and `payload_le` bounds it by
 `20 * ((encDecision x).length + 1) ^ 4`.
 

@@ -167,15 +167,21 @@ theorem readPair_layer_reads {x : IsoCode} {g : Grid n} {L N : Layers n}
     cases hs
     exact layer_reads_of_readPairAt hd
 
+/-- A successful Reeb read exposes the raw radius and the pair it decoded. -/
+theorem readR_pair_read {x : DecisionCode} {g : Grid n} {L N : Layers n} {r : Radius}
+    (h : readR x = some ⟨n, g, L, N, r⟩) :
+    WireFraction.readRadius x.1 = some r ∧ readPair x.2 = some ⟨n, g, L, N⟩ := by
+  unfold readR at h
+  obtain ⟨s, hs, h⟩ := Option.bind_eq_some_iff.mp h
+  obtain ⟨⟨m, t, A, B⟩, hp, h⟩ := Option.bind_eq_some_iff.mp h
+  cases h
+  exact ⟨hs, hp⟩
+
 /-- A successful Reeb read exposes the two raw diagrams it decoded. -/
 theorem readR_layer_reads {x : DecisionCode} {g : Grid n} {L N : Layers n} {r : Radius}
     (h : readR x = some ⟨n, g, L, N, r⟩) :
-    WireDiagram.read x.2.2.1 = some L ∧ WireDiagram.read x.2.2.2 = some N := by
-  unfold readR at h
-  obtain ⟨s, _, h⟩ := Option.bind_eq_some_iff.mp h
-  obtain ⟨⟨m, t, A, B⟩, hp, h⟩ := Option.bind_eq_some_iff.mp h
-  cases h
-  exact readPair_layer_reads hp
+    WireDiagram.read x.2.2.1 = some L ∧ WireDiagram.read x.2.2.2 = some N :=
+  readPair_layer_reads (readR_pair_read h).2
 
 /-- The raw heights of a decoded pair decode to its grid. -/
 theorem readPair_grid_read {x : IsoCode} {g : Grid n} {L N : Layers n}
@@ -194,16 +200,6 @@ theorem readPair_grid_read {x : IsoCode} {g : Grid n} {L N : Layers n}
     obtain ⟨B, _, hd⟩ := Option.bind_eq_some_iff.mp hd
     cases hd
     exact ⟨hk, ht⟩
-
-/-- A successful Reeb read exposes the raw radius and the pair it decoded. -/
-theorem readR_pair_read {x : DecisionCode} {g : Grid n} {L N : Layers n} {r : Radius}
-    (h : readR x = some ⟨n, g, L, N, r⟩) :
-    WireFraction.readRadius x.1 = some r ∧ readPair x.2 = some ⟨n, g, L, N⟩ := by
-  unfold readR at h
-  obtain ⟨s, hs, h⟩ := Option.bind_eq_some_iff.mp h
-  obtain ⟨⟨m, t, A, B⟩, hp, h⟩ := Option.bind_eq_some_iff.mp h
-  cases h
-  exact ⟨hs, hp⟩
 
 /-- Both diagrams of a decoded pair have exactly the vertex and arc totals supplied by their
 blocks, and their common level count is the number of supplied heights. -/
