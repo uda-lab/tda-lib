@@ -9,11 +9,14 @@ import TDA.Reeb.Complexity.Packing
 import TDA.Reeb.Complexity.Wire
 import TDAFrontier.Reeb.Complexity.Encoding
 
-/-! # Unary 3-Partition as a source problem
+/-! # From unary 3-Partition to merge trees
 
-`valid3` decides the validity of a 3-Partition instance, and `emitEarly` writes the merge tree of
-its items. The atoms of the item `i` have consecutive ranks from `prefixOffset`, which adds the
-sizes of the items before `i`. All three functions run in polynomial time on unary numbers. -/
+`toTrees` maps a 3-Partition instance to a decision code with radius one and the heights
+`0, 3, 4, 5`. For a valid instance the first diagram is the merge tree of the items, written by
+`emitEarly`, and the second is the merge tree of the bins, written by `emitLate`. An invalid
+instance, detected by `valid3`, gives the constant `fixedNoCode`. The atoms of the item `i` have
+consecutive ranks from `prefixOffset`, which adds the sizes of the items before `i`. The map runs
+in polynomial time on unary numbers. -/
 
 set_option autoImplicit false
 
@@ -194,5 +197,141 @@ private theorem emitEarly_poly :
       (identityArcs_poly.comp hlength) (ComputableInPolyTime.cons' (rootArcs_poly.comp hlength)
         (ComputableInPolyTime.const []))))
   exact (funext emitEarly_eq_raw : emitEarly = emitEarlyRaw) ▸ h
+
+/-! ## The diagram of the bins -/
+
+/-- One arc for every atom of every bin, from its rank to the position of the bin. -/
+private def binArcs (p : ℕ × ℕ) : List (ℕ × ℕ) :=
+  (List.range p.1).flatMap fun j => (List.range p.2).map fun k => (j * p.2 + k, j)
+
+private theorem itemArcs_replicate (m B : ℕ) : itemArcs (List.replicate m B) = binArcs (m, B) := by
+  rw [itemArcs, List.length_replicate, binArcs]
+  refine List.flatMap_congr fun j hj => ?_
+  have hj := List.mem_range.1 hj
+  rw [List.getD_eq_getElem _ _ (by simpa using hj), List.getElem_replicate, prefixOffset,
+    List.take_replicate, min_eq_left hj.le, List.sum_replicate, smul_eq_mul]
+
+private theorem binArcs_poly :
+    ComputableInPolyTime binArcs (encProd encUnary encUnary) (encList (encProd encNat encNat)) := by
+  refine ComputableInPolyTime.flatMapWithInput (encA := encUnary)
+    (f := fun (p : ℕ × ℕ) j => (List.range p.2).map fun k => (j * p.2 + k, j))
+    (ComputableInPolyTime.range.comp (ComputableInPolyTime.fst encUnary encUnary)) ?_
+  have hp := ComputableInPolyTime.fst (encProd encUnary encUnary) encUnary
+  have hj := ComputableInPolyTime.snd (encProd encUnary encUnary) encUnary
+  have hB := (ComputableInPolyTime.snd encUnary encUnary).comp hp
+  refine ComputableInPolyTime.listTabulate
+    (g := fun (q : (ℕ × ℕ) × ℕ) k => (q.2 * q.1.2 + k, q.2)) hB ?_
+  have hq := ComputableInPolyTime.fst (encProd (encProd encUnary encUnary) encUnary) encUnary
+  exact (ComputableInPolyTime.unary_to_binary.comp (ComputableInPolyTime.unary_add'
+      (ComputableInPolyTime.unary_mul' (hj.comp hq) (hB.comp hq))
+      (ComputableInPolyTime.snd (encProd (encProd encUnary encUnary) encUnary) encUnary))).prod
+    (ComputableInPolyTime.unary_to_binary.comp (hj.comp hq))
+
+/-- The code of the merge tree of the bins: the atoms stay apart in the first gap, join their bins
+in the second gap, and all bins join in the last gap. -/
+private def emitLate (x : ThreePartitionInstance) : DiagramCode :=
+  WireDiagram.write (late (bins x.numGroups x.target)).layers
+
+private def emitLateRaw (x : ThreePartitionInstance) : DiagramCode :=
+  ([List.replicate (x.numGroups * x.target) false, List.replicate (x.numGroups * x.target) false,
+      List.replicate x.numGroups false, List.replicate 1 false],
+    [identityArcs (x.numGroups * x.target), binArcs (x.numGroups, x.target),
+      rootArcs x.numGroups])
+
+private theorem emitLate_eq_raw (x : ThreePartitionInstance) : emitLate x = emitLateRaw x := by
+  have hsum : (List.replicate x.numGroups x.target).sum = x.numGroups * x.target := by
+    rw [List.sum_replicate, smul_eq_mul]
+  have hlength : (List.replicate x.numGroups x.target).length = x.numGroups :=
+    List.length_replicate
+  have h : emitLate x =
+      ([List.replicate (List.replicate x.numGroups x.target).sum false,
+          List.replicate (List.replicate x.numGroups x.target).sum false,
+          List.replicate (List.replicate x.numGroups x.target).length false,
+          List.replicate 1 false],
+        [identityArcs (List.replicate x.numGroups x.target).sum,
+          itemArcs (List.replicate x.numGroups x.target),
+          rootArcs (List.replicate x.numGroups x.target).length]) := by
+    rw [← ofFn_blocks_arcs, ← ofFn_identityArcs, ← ofFn_rootArcs]
+    rfl
+  rw [h, itemArcs_replicate, hsum, hlength, emitLateRaw]
+
+private theorem emitLate_poly :
+    ComputableInPolyTime emitLate encThreePartitionUnary encDiagram := by
+  have hatoms := ComputableInPolyTime.unary_mul' numGroups_poly target_poly
+  have h : ComputableInPolyTime emitLateRaw encThreePartitionUnary encDiagram :=
+    (ComputableInPolyTime.cons' (markers_poly hatoms) (ComputableInPolyTime.cons'
+      (markers_poly hatoms) (ComputableInPolyTime.cons' (markers_poly numGroups_poly)
+        (ComputableInPolyTime.const [List.replicate 1 false])))).prod
+    (ComputableInPolyTime.cons' (identityArcs_poly.comp hatoms) (ComputableInPolyTime.cons'
+      (binArcs_poly.comp (numGroups_poly.prod target_poly)) (ComputableInPolyTime.cons'
+        (rootArcs_poly.comp numGroups_poly) (ComputableInPolyTime.const []))))
+  exact (funext emitLate_eq_raw : emitLate = emitLateRaw) ▸ h
+
+/-! ## The map to decision codes -/
+
+/-- The radius one. -/
+def unitRadius : Radius := ⟨1, by norm_num⟩
+
+/-- The decision code with radius one, the heights `0, 3, 4, 5` and the two given diagrams. -/
+private def decisionFromDiagrams (p : DiagramCode × DiagramCode) : DecisionCode :=
+  (WireFraction.write unitRadius.val,
+    (List.ofFn (fun i : Fin 4 => WireFraction.write (levels0345.q i)), p.1, p.2))
+
+private theorem decisionFromDiagrams_write (L N : Layers 3) :
+    decisionFromDiagrams (WireDiagram.write L, WireDiagram.write N) =
+      writeDecision levels0345 L N unitRadius := rfl
+
+private theorem decisionFromDiagrams_poly :
+    ComputableInPolyTime decisionFromDiagrams (encProd encDiagram encDiagram) encDecision :=
+  (ComputableInPolyTime.const (WireFraction.write unitRadius.val)).prod
+    ((ComputableInPolyTime.const
+      (List.ofFn (fun i : Fin 4 => WireFraction.write (levels0345.q i)))).prod
+        ((ComputableInPolyTime.fst encDiagram encDiagram).prod
+          (ComputableInPolyTime.snd encDiagram encDiagram)))
+
+/-- The decision code of one item of size two and two bins of size one. -/
+def fixedNoCode : DecisionCode :=
+  decisionFromDiagrams (WireDiagram.write (early (blocks [2])).layers,
+    WireDiagram.write (late (bins 2 1)).layers)
+
+/-- The merge tree of the items and the merge tree of the bins of a valid instance, at radius one.
+An invalid instance gives `fixedNoCode`. -/
+def toTrees (x : ThreePartitionInstance) : DecisionCode :=
+  if valid3 x then decisionFromDiagrams (emitEarly x, emitLate x) else fixedNoCode
+
+/-- The map `toTrees` runs in polynomial time on unary numbers. -/
+theorem toTrees_poly : ComputableInPolyTime toTrees encThreePartitionUnary encDecision :=
+  ComputableInPolyTime.ite' valid3_poly
+    (decisionFromDiagrams_poly.comp (emitEarly_poly.prod emitLate_poly))
+    (ComputableInPolyTime.const fixedNoCode)
+
+private theorem fixedNoCode_readR :
+    readR fixedNoCode = some ⟨3, levels0345, (early (blocks [2])).layers,
+      (late (bins 2 1)).layers, unitRadius⟩ := by
+  rw [fixedNoCode, decisionFromDiagrams_write, readR_writeDecision]
+
+private theorem fixedNoCode_readM :
+    readM fixedNoCode =
+      some ⟨3, levels0345, early (blocks [2]), late (bins 2 1), unitRadius⟩ := by
+  rw [fixedNoCode, decisionFromDiagrams_write, readM_writeDecision]
+
+private theorem toTrees_of_valid (x : ThreePartitionInstance)
+    (h : ThreePartitionInstance.Valid x) :
+    toTrees x = writeDecision levels0345 (early (blocks x.numbers)).layers
+      (late (bins x.numGroups x.target)).layers unitRadius := by
+  rw [toTrees, ite_eq_left ((valid3_iff x).2 h)]
+  exact decisionFromDiagrams_write _ _
+
+private theorem toTrees_readR (x : ThreePartitionInstance)
+    (h : ThreePartitionInstance.Valid x) :
+    readR (toTrees x) = some ⟨3, levels0345, (early (blocks x.numbers)).layers,
+      (late (bins x.numGroups x.target)).layers, unitRadius⟩ := by
+  rw [toTrees_of_valid x h, readR_writeDecision]
+
+private theorem toTrees_readM (x : ThreePartitionInstance)
+    (h : ThreePartitionInstance.Valid x) :
+    readM (toTrees x) = some ⟨3, levels0345, early (blocks x.numbers),
+      late (bins x.numGroups x.target), unitRadius⟩ := by
+  rw [toTrees_of_valid x h, readM_writeDecision]
 
 end TDA.Reeb.Complexity

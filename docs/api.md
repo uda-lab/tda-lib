@@ -8206,6 +8206,15 @@ A certificate for `x` has the length `membershipBound.eval (encDecision x).lengt
 also requires `validMerge x`. Both verifiers accept a shorter padding when they are applied
 directly. `verifyR_poly` and `verifyM_poly` are the machine certificates.
 
+### From 3-Partition to merge trees
+
+Import `TDAFrontier.Reeb.Complexity.Hardness` for `toTrees`, a map from 3-Partition instances to
+decision codes with the radius `unitRadius` and the heights `0, 3, 4, 5`. A valid instance with
+the sizes `xs`, `m` groups and the target `B` gives the merge trees `early (blocks xs)` and
+`late (bins m B)`. An invalid instance gives `fixedNoCode`, the code of `early (blocks [2])` and
+`late (bins 2 1)`. `toTrees_poly` is the machine certificate, with all numbers of the instance
+written in unary.
+
 ### Geometric smoothing and distance formulas
 
 For every finite real graph `A` and every radius `ε ≥ 0`,
