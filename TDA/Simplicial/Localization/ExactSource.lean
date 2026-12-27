@@ -67,7 +67,8 @@ private def badCount (q : ℕ) (T : List (Fin q × Fin q × Fin q))
     (x : Fin T.length → F) : ℕ :=
   ∑ z : Fin 3 × Fin q, if Even (coverage q T z.1 z.2 x) then q + 1 else 0
 
-private theorem binary_eq_zero_or_one (a : F) : a = 0 ∨ a = 1 := by
+/-- Every coefficient in the binary field `F` is zero or one. -/
+theorem binary_eq_zero_or_one (a : F) : a = 0 ∨ a = 1 := by
   have hv := a.val_lt
   rcases (show a.val = 0 ∨ a.val = 1 by omega) with hval | hval
   · exact Or.inl ((ZMod.val_eq_zero a).mp hval)

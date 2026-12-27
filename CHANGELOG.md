@@ -8,6 +8,12 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- Shared Reeb wire encodings and raw arithmetic in
+  `TDAFrontier.Reeb.Complexity.Encoding` provide
+  polynomial-time certificates for fraction, radius and strict-grid scans, signed fraction
+  comparisons, and one add/subtract step. Their specifications agree with `WireFraction` reads,
+  and occurrence counts for diagram and decision codes are bounded by their encoded lengths.
+
 - `TDA.Persistence.CompactSliceMaximizationClientExamples` supplies generic theorems for
   candidatewise bounds, unequal cokernel ranks, strict thresholds at a maximizing left-axis
   point, and interior slice evaluation. Its fresh client presentations exercise the equal-rank
@@ -31,6 +37,14 @@ cross-version compatibility promise.
   `supportInterval_module_isLeftBounded_of_lowerBound` gives left boundedness from a support lower
   bound. `TDA.Persistence.finitePart_add` and `TDA.Persistence.finitePart_singleton` expose
   finite-part multiset laws used to enumerate a two-point diagram and verify its unique partner.
+
+- `TDA.Persistence.RationalSliceEvaluationClientExamples` exercises exact rational stored
+  evaluation from fresh validated and invalid raw presentations, permutation invariance, finite
+  winner classification and witness cost, and indexed chart-bar provenance through public imports.
+  The API adds `computeStored_of_validateInput_eq_ok`, `chartDiagram_finiteBars_eq`,
+  `chartDiagram_essentialBirths_eq`, and `runStored_winner_chartDiagrams_eq`,
+  `denominator_mem_common_dvd` and `denominator_mem_common_dvd_right` to expose the validation
+  branch and endpoint-index bridges used by those clients.
 - Supplied constructible-height presentations now expose their graph comparison through
   `RGraph.HeightPresentation.reebGraphOfHeightIso`, identifying that presentation graph with
   the graph selected by `RGraph.reebGraphOfHeight`. The companion
@@ -119,10 +133,12 @@ cross-version compatibility promise.
 - Exact threshold source gap for three-dimensional matching in
   `TDA.Simplicial.Localization.ExactSource`: `perfect_iff` characterizes threshold `3*q`
   by a perfect matching, and `strict_no` rules out threshold `3*q+2` when no matching exists.
+  `binary_eq_zero_or_one` exposes the two-value coefficient fact used by residual proofs.
   `ExactSourceExamples` checks empty, single, repeated and non-covering occurrence inputs.
 
 - Equation and cycle wires in `TDA.Simplicial.Localization.Wire`. `equationValid`,
-  `decodePorts` and `decodeTarget` validate and decode sources. `equationYes` expresses
+  `decodePorts` and `decodeTarget` validate and decode sources; `decodePorts_row_values`
+  recovers the exact serialized row lists from the decoded columns. `equationYes` expresses
   residual feasibility. `emitUnit` serializes the subdivided complex and its lifted cycle.
   `cycleValid` checks the face records and selected-edge parity, and `cycleYes` expresses
   unit-weight attainability. `emitUnit_decode` establishes output validity, threshold scaling
@@ -133,6 +149,12 @@ cross-version compatibility promise.
   and public-theorem coverage. Its smoke theorem
   `TDA.Simplicial.Localization.equationYes_polyTimeReducible_refl` applies polynomial-time
   reduction reflexivity to the equation-wire YES problem for any binary encoding.
+
+- In the Frontier Simplicial package, `systemOfDM` serializes the exact 3DM equation system
+  with a global candidate-coordinate range check, and `dm_poly` proves polynomial-time
+  computability under unary 3DM and right-nested equation-wire encodings. The correspondence
+  theorem identifies equation feasibility with perfect three-dimensional matching. Reusable
+  list/count certificates are exposed from `TDAFrontier.Basic.ListCounts`.
 
 - Finite-grid interleaving tests in `TDA.Reeb.Complexity.RoundTrip`: `Round` records the two
   composite maps on a second grid, and `tables_iff` characterizes specified-radius interleavings
@@ -412,6 +434,20 @@ cross-version compatibility promise.
   unreduced coordinates, missing and ragged rows, support failure after parsing, zero generators
   and repeated grades.
   This is an independent construction with no paper-equivalence claim.
+
+- The rational presentation wire parser exposes its rational and point decoders, exact
+  shape-and-denominator success condition, raw counts and grade/coefficient access equations.
+  Parser facts are `parsePresentation_isSome_iff`, `parsePresentation_counts`,
+  `parsePresentation_generatorGrade_eq`, `parsePresentation_relationGrade_eq`,
+  `parsePresentation_coefficient_eq`, and `parse_counts`. The separate Frontier package adds
+  matching pair-code encodings, the six-block certificate length and polynomial-time wire-shape
+  and layout certificates.
+
+- `TDAFrontier.Persistence.InterleavingComplexity.Support` implements the exact
+  validator-backed `gradedSupportOK` predicate, characterizes it by successful parsing and both
+  support checks, and certifies its list-length-bounded wire scan as polynomial-time. The raw
+  signed cross-product comparison `shiftedRatCodeLE` is correct for positive denominators and is
+  certified under the nested rational-code encoding.
 
 - Unit-edge subdivision with independent collars: `TDA.Simplicial.Localization.mesh` subdivides a
   `Plan` (a complex of dimension at most two with positive edge weights and a positive collar

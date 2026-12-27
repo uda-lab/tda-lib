@@ -1,0 +1,22 @@
+import TDAFrontier.Persistence
+
+#print axioms TDA.Persistence.InterleavingComplexity.wireBits_eq_bits
+#print axioms TDA.Persistence.InterleavingComplexity.parsedOccurrences_le_encodedInput
+#print axioms TDA.Persistence.InterleavingComplexity.parsedOccurrences_le_encodedInput._proof_1_2
+#print axioms TDA.Persistence.InterleavingComplexity.parsedOccurrences_le_encodedInput._proof_1_3
+#print axioms TDA.Persistence.InterleavingComplexity.parsedOccurrences_le_encodedInput._proof_1_5
+#print axioms TDA.Persistence.InterleavingComplexity.parsedOccurrences_le_encodedInput._proof_1_6
+#print axioms TDA.Persistence.InterleavingComplexity.wireBits_le_encodedInput_sq
+#print axioms TDA.Persistence.InterleavingComplexity.wireShapeOK_poly
+#print axioms TDA.Persistence.InterleavingComplexity.wireLayout_poly
+#print axioms TDA.Persistence.InterleavingComplexity.shiftedRatCodeLE_correct
+#print axioms TDA.Persistence.InterleavingComplexity.shiftedRatCodeLE_correct._simp_1_1
+#print axioms TDA.Persistence.InterleavingComplexity.shiftedRatCodeLE_correct._simp_1_2
+#print axioms TDA.Persistence.InterleavingComplexity.shiftedRatCodeLE_correct._simp_1_3
+#print axioms TDA.Persistence.InterleavingComplexity.shiftedRatCodeLE_correct._simp_1_4
+#print axioms TDA.Persistence.InterleavingComplexity.shiftedRatCodeLE_correct._simp_1_5
+#print axioms TDA.Persistence.InterleavingComplexity.shiftedRatCodeLE_correct._simp_1_6
+#print axioms TDA.Persistence.InterleavingComplexity.shiftedRatCodeLE_correct._simp_1_7
+#print axioms TDA.Persistence.InterleavingComplexity.gradedSupportOK_eq_true_iff
+#print axioms TDA.Persistence.InterleavingComplexity.shiftedRatCodeLE_poly
+#print axioms TDA.Persistence.InterleavingComplexity.gradedSupportOK_poly

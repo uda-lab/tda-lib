@@ -885,6 +885,13 @@ def decodePorts (s : EquationWire) (hs : equationValid s) :
     Patch.Ports s.1 s.2.1.length :=
   ⟨fun j => (sparseColumns s hs).get (j.cast (sparseColumns_length s hs).symm)⟩
 
+/-- Decoding preserves each serialized column as a list of its row values. -/
+theorem decodePorts_row_values (s : EquationWire) (hs : equationValid s)
+    (j : Fin s.2.1.length) :
+    ((decodePorts s hs).rows j).map Fin.val = s.2.1.get j := by
+  simp [decodePorts, sparseColumns, List.map_map]
+  rfl
+
 /-- Decode the target bits as a binary vector, with `false` represented by zero. -/
 def decodeTarget (s : EquationWire) (_hs : equationValid s) :
     Fin s.1 → ZMod 2 := fun i => if s.2.2.1.getD i.val false then 1 else 0

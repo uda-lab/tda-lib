@@ -1859,6 +1859,7 @@ column; `rhs q m` assigns one to coordinate equations and zero to selector equat
 exactly once in all three positions. `perfect_iff q T` identifies this condition with
 `unitLE (system q T) (rhs q T.length) (3*q)`. If `Perfect q T` fails,
 `strict_no q T h` rules out threshold `3*q+2`.
+`binary_eq_zero_or_one` states that every coefficient in `F = ZMod 2` is zero or one.
 `TDA.Simplicial.Localization.ExactSourceExamples` checks the empty `q=0` instance, the empty
 and single-triple `q=1` cases, two identical occurrences with distinct selector rows and
 residual weight eight when both are selected, and a non-covering `q=2` instance.
@@ -1867,8 +1868,9 @@ residual weight eight when both are selected, and a non-covering `q=2` instance.
 
 `TDA.Simplicial.Localization.EquationWire` stores a row count, column occurrence lists, target
 bits and a residual threshold. `equationValid` checks the target length and each occurrence's
-row bound; `decodePorts` preserves occurrences in `Patch.Ports`, and `decodeTarget` maps the
-bits to `ZMod 2`. `equationYes` applies `residualLE` to those decoded values. `CycleWire` stores
+row bound; `decodePorts` preserves occurrences in `Patch.Ports`, and `decodePorts_row_values`
+states that erasing the decoded Fin wrappers recovers each serialized row list. `decodeTarget`
+maps the bits to `ZMod 2`. `equationYes` applies `residualLE` to those decoded values. `CycleWire` stores
 explicit face records, edge bits and a support threshold. `cycleValid` checks sorted distinct
 faces, closure, edge-bit count and even selected-edge incidence at each vertex. `cycleYes`
 asks for a homologous cycle within the stored unit-support threshold. `emitUnit` serializes
@@ -1883,6 +1885,14 @@ The separate `frontier/` package exposes
 `enc : EquationWire ↪ List Bool`, the equation-wire YES problem reduces to itself in
 polynomial time with respect to `enc`. Import
 `TDAFrontier.Simplicial.Examples` from that package.
+
+`TDAFrontier.Simplicial.Localization.ExactHardness` adds `encEq` and `systemOfDM` for the
+three-dimensional matching source. The reduction checks every coordinate of every candidate
+before preserving its occurrence in the serialized H6 equation system; its equation threshold
+is the matching instance size, encoded in binary. `dm_poly` proves polynomial-time
+computability, and `systemOfDM_iff` gives exact YES-membership correspondence.
+`TDAFrontier.Basic.ListCounts` provides general list count and finite-index certificates used
+by the reduction and available to the other Frontier families.
 
 ### Finite graph complexes and edge-weight filtrations
 
@@ -2986,6 +2996,11 @@ the zero-shear lower and upper axis points when present, in that order. A tie ca
 select a different maximizing point. For validated inputs, `runStored_value_eq` preserves the
 maximum and `runStored_correct` identifies its embedding with the slice matching distance of
 the presented modules.
+`computeStored_of_validateInput_eq_ok` exposes the `runStored` result from successful raw-input
+validation. `chartDiagram_finiteBars_eq` and `chartDiagram_essentialBirths_eq` expose the ordinary
+barcode lists used by each rational chart diagram, so clients can follow indexed occurrences
+through the public `PresentationBarcode` output equations. `runStored_winner_chartDiagrams_eq`
+identifies both diagrams in the selected winner with the chart diagrams at its winning point.
 
 For computation without the module semantics, import
 `TDA.Persistence.RationalSliceStoredKernel`. In `RationalSliceMatching.Stored`, `compute`
@@ -3455,6 +3470,29 @@ including four occurrences, valid shared names across clauses, and that natural 
 unreduced rational decoding, missing and ragged rows, support failure after parsing an encoded
 raw presentation, zero generators with one empty row, and repeated generator grades. This is an
 independent construction and makes no paper-equivalence claim.
+
+`Wire/Format.lean` exposes `ratCodeValue`, `pointCodeValue` and `parsePresentation`.
+`parsePresentation_isSome_iff` gives the exact row-count, row-width and positive-denominator
+conditions. `parsePresentation_counts`, `parsePresentation_generatorGrade_eq`,
+`parsePresentation_relationGrade_eq`, `parsePresentation_coefficient_eq` and `parse_counts`
+state the raw list counts and the grade and coefficient access equations for successful parses.
+The separate `tda-frontier` package adds
+`TDAFrontier.Persistence.InterleavingComplexity.Encoding`, which defines `encRatCode`,
+`encPointCode`, `encPresCode` and `encPair`; `wireShapeOK` reuses `parse`, while
+`wireBits` equals the six-block checker length after parsing and validation. `wireLayout` splits
+raw certificate bits at that length, with polynomial-time certificates for both wire shape and
+layout. The square bound relates this exact prefix length to the encoded input size for every
+successfully parsed and validated pair.
+
+`TDAFrontier.Persistence.InterleavingComplexity.Support` keeps `gradedSupportOK` equal to the
+parser followed by `validateInput`: malformed wire shapes return false, and parsed pairs pass
+exactly when both raw presentations pass `supportCheck`. Its polynomial-time certificate scans
+relation and generator positions using their encoded list lengths, so empty dimensions need no
+special case. `ratCodeNumerator` interprets the sign and magnitude fields, and
+`shiftedRatCodeLE` compares shifted wire rationals by signed denominator cross-products without
+decoding magnitudes into loop bounds. `shiftedRatCodeLE_correct` states the rational-order
+equivalence under positive denominators; `shiftedRatCodeLE_poly` and `gradedSupportOK_poly`
+certify the exact functions under their specified encodings.
 
 ### Finite presentations of categorical colimits
 
@@ -6458,6 +6496,8 @@ and `integerPresentation_essential_length` preserve the finite and essential occ
 lengths; `rationalFiniteAt_eq_offDiagonalBars_get` and
 `rationalEssentialAt_eq_essentialBirths_get` identify each rescaled witness coordinate with the
 original rational occurrence at the transported list index.
+`denominator_mem_common_dvd` and `denominator_mem_common_dvd_right` provide the divisibility
+conditions for transporting either diagram's rational endpoints to the shared integer scale.
 
 `RationalDiagram.offDiagonalBarPosition` maps an off-diagonal occurrence index back to its
 position in the input `finiteBars` list. `offDiagonalBarPosition_get` identifies the bar at that
@@ -7686,6 +7726,31 @@ The component APIs are `WireFraction.write`, `readGrid` and `readRadius`, with
 `asMerge`. `WireDiagram.read_write` and `read_counts` give the diagram round trip and exact
 counts. `WireDiagram.layers_of_asMerge` recovers the layer diagram after successful merge
 validation, and `WireDiagram.asMerge_layers` recovers a merge tree from its layer diagram.
+
+#### Shared raw encodings and scans
+
+Import `TDAFrontier.Reeb.Complexity.Encoding` for the shared `encFraction`, `encDiagram`, `encIso`
+and `encDecision` encodings. `fractionValue` interprets a raw signed numerator magnitude and
+denominator, while `fractionValid` accepts exactly positive denominators without negative zero.
+`validRadius` agrees with `WireFraction.readRadius`; `validGrid` accepts a nonempty list of valid
+fractions with strictly increasing adjacent values and agrees with `WireFraction.readGrid` via
+`GridRead`.
+
+`fractionLT`, `fractionLE` and `fractionEq` compare valid raw tuples by signed cross
+multiplication, return false if either tuple is invalid, and agree with the corresponding rational
+comparison. This keeps unreduced inputs such as `1/2` and `2/4` equal without normalizing them.
+`shiftFraction (a, (b, subtract))` returns the explicit product-denominator sum or difference;
+invalid inputs produce `(false, 0, 1)`, and a zero result has a positive sign. Its value and
+validity are specified by `shiftFraction_value` and `shiftFraction_valid`.
+
+`fractionValid_poly`, `validRadius_poly`, `validGrid_poly`, the three comparison cost theorems,
+and `shiftFraction_poly` certify these operations under the shared encodings. The occurrence
+bounds `diagramOccurrenceCount_le_encDiagram_length`,
+`isoOccurrenceCount_le_encIso_length` and `decisionOccurrenceCount_le_encDecision_length` count
+the height, vertex-marker and arc occurrences against encoded size. Module fixtures check signed
+comparison, equality of `1/2` and `2/4`, addition to `8/8`, subtraction to positive `0/8`, invalid
+zero-denominator and negative-zero inputs, invalid-shift fallback, and empty, equal-height and
+increasing-grid scans.
 
 ### Geometric smoothing and distance formulas
 

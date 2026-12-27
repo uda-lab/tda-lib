@@ -10214,6 +10214,8 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.RationalSliceMatching.chartDiagram_essentialBirths_length
 #print axioms TDA.Persistence.RationalSliceMatching.embedValue_div
 #print axioms TDA.Persistence.RationalSliceMatching.candidateValue_correct
+#print axioms TDA.Persistence.RationalSliceMatching.chartDiagram_finiteBars_eq
+#print axioms TDA.Persistence.RationalSliceMatching.chartDiagram_essentialBirths_eq
 #print axioms TDA.Persistence.RationalSliceMatching.compute_validated
 #print axioms TDA.Persistence.RationalSliceMatching.run_winner_spec
 #print axioms TDA.Persistence.RationalSliceMatching.run_winner_mem
@@ -10257,6 +10259,8 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.RationalSliceMatching.runStored_maximal
 #print axioms TDA.Persistence.RationalSliceMatching.runStored_value_eq
 #print axioms TDA.Persistence.RationalSliceMatching.computeStored_value_eq
+#print axioms TDA.Persistence.RationalSliceMatching.computeStored_of_validateInput_eq_ok
+#print axioms TDA.Persistence.RationalSliceMatching.runStored_winner_chartDiagrams_eq
 #print axioms TDA.Persistence.RationalSliceMatching.runStored_chartPoint_classification
 #print axioms TDA.Persistence.RationalSliceMatching.runStored_witness_cost
 #print axioms TDA.Persistence.RationalSliceMatching.runStored_value_top_iff
@@ -10796,6 +10800,12 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.InterleavingComplexity.checkOne_witness_iff
 #print axioms TDA.Persistence.InterleavingComplexity.checkOne_length
 #print axioms TDA.Persistence.InterleavingComplexity.checkOne_iff
+#print axioms TDA.Persistence.InterleavingComplexity.parsePresentation_isSome_iff
+#print axioms TDA.Persistence.InterleavingComplexity.parsePresentation_counts
+#print axioms TDA.Persistence.InterleavingComplexity.parsePresentation_generatorGrade_eq
+#print axioms TDA.Persistence.InterleavingComplexity.parsePresentation_relationGrade_eq
+#print axioms TDA.Persistence.InterleavingComplexity.parsePresentation_coefficient_eq
+#print axioms TDA.Persistence.InterleavingComplexity.parse_counts
 
 -- Pair counts of acyclic matchings on finite complexes.
 #print axioms TDA.Persistence.Morse.Optimal.pairs_eq_lowerCount
@@ -11104,6 +11114,8 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.RationalBottleneck.RationalDiagram.offDiagonalBarPosition
 #print axioms TDA.Persistence.RationalBottleneck.RationalDiagram.offDiagonalBarPosition_get
 #print axioms TDA.Persistence.RationalBottleneck.RationalDiagram.offDiagonalBarPosition_injective
+#print axioms TDA.Persistence.RationalBottleneck.denominator_mem_common_dvd
+#print axioms TDA.Persistence.RationalBottleneck.denominator_mem_common_dvd_right
 #print axioms TDA.Persistence.ThresholdMatching.thresholdBottleneck_value_eq_max_of_len_eq
 #print axioms TDA.Persistence.InterleavingsClientExamples.clientLeftQTame
 #print axioms TDA.Persistence.InterleavingsClientExamples.clientLeft_finiteDimensional

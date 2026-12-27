@@ -35,6 +35,20 @@ def chartDiagram (X : RawPresentation) (z : ℚ × ℚ) : RationalDiagram :=
     (generatorHeights X z) (relationHeights X z)
   ⟨output.1, output.2⟩
 
+/-- The finite bars of a chart diagram are the finite bars of its barcode output. -/
+theorem chartDiagram_finiteBars_eq (X : RawPresentation) (z : ℚ × ℚ) :
+    (chartDiagram X z).finiteBars =
+      PresentationBarcode.finiteBars X.coefficients
+        (generatorHeights X z) (relationHeights X z) := by
+  rfl
+
+/-- The essential births of a chart diagram are the essential births of its barcode output. -/
+theorem chartDiagram_essentialBirths_eq (X : RawPresentation) (z : ℚ × ℚ) :
+    (chartDiagram X z).essentialBirths =
+      PresentationBarcode.essentialBirths X.coefficients
+        (generatorHeights X z) (relationHeights X z) := by
+  rfl
+
 /-- The rational diagram formed from the one-parameter barcode output is exactly its real
 barcode diagram. The executable finite bars have strictly increasing endpoints, so filtering
 the diagonal removes no output occurrence. -/

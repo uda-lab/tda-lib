@@ -179,12 +179,14 @@ private theorem essentialDenominator_mem (D : RationalDiagram) (q : ℚ)
   exact List.mem_append_right _ <| List.mem_append_right _ <|
     List.mem_map.mpr ⟨q, hq, rfl⟩
 
-private theorem denominator_mem_common_dvd (D E : RationalDiagram)
+/-- Every denominator from `D` divides the common denominator of `D` and `E`. -/
+theorem denominator_mem_common_dvd (D E : RationalDiagram)
     (d : ℕ) (hD : d ∈ D.denominators) : d ∣ commonDenominator D E := by
   unfold commonDenominator
   exact mem_denominatorProduct_dvd d _ (List.mem_append_left _ hD)
 
-private theorem denominator_mem_common_dvd_right (D E : RationalDiagram)
+/-- Every denominator from `E` divides the common denominator of `D` and `E`. -/
+theorem denominator_mem_common_dvd_right (D E : RationalDiagram)
     (d : ℕ) (hE : d ∈ E.denominators) : d ∣ commonDenominator D E := by
   unfold commonDenominator
   exact mem_denominatorProduct_dvd d _ (List.mem_append_right _ hE)
