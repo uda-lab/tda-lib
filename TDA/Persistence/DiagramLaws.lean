@@ -13,6 +13,23 @@ def finitePart {α : Type u} [LinearOrder α]
     | none => none
     | some d => some (p.1, d)
 
+/-- A finite diagram point contributes its endpoint pair to the finite part. -/
+@[simp] theorem finitePart_singleton {α : Type u} [LinearOrder α] (a b : α) :
+    finitePart ({(a, (b : WithTop α))} : Multiset (α × WithTop α)) = {(a, b)} := by
+  rw [finitePart]
+  change Multiset.filterMap (fun q : α × WithTop α =>
+    match q.2 with
+    | none => none
+    | some d => some (q.1, d))
+      (((a, (b : WithTop α)) ::ₘ 0)) = {(a, b)}
+  rw [Multiset.filterMap_cons_some
+    (f := fun q : α × WithTop α =>
+      match q.2 with
+      | none => none
+      | some d => some (q.1, d))
+    (a := (a, (b : WithTop α))) (s := 0) (b := (a, b)) (by rfl)]
+  simp
+
 def essentialPart {α : Type u} [LinearOrder α]
     (s : Multiset (α × WithTop α)) : Multiset α :=
   s.filterMap fun p => match p.2 with
@@ -46,6 +63,8 @@ theorem finitePart_top_singleton {α : Type u} [LinearOrder α] (b : α) :
   rfl
 
 end Internal
+
+export Internal (finitePart_add)
 
 private theorem essentialPart_add {α : Type u} [LinearOrder α]
     (s t : Multiset (α × WithTop α)) :
@@ -103,7 +122,7 @@ theorem finitePart_orderedQ {α : Type u} [LinearOrder α] (m n : ℕ)
   change finitePart (((Multiset.ofList (List.ofFn z.1)).filter
     (fun p => p.1 ≠ p.2)).map finiteEmbed +
     (Multiset.ofList (List.ofFn z.2)).map essentialEmbed) = _
-  rw [Internal.finitePart_add, finitePart_finiteEmbed, finitePart_essentialEmbed, add_zero]
+  rw [finitePart_add, finitePart_finiteEmbed, finitePart_essentialEmbed, add_zero]
 
 theorem essentialPart_orderedQ {α : Type u} [LinearOrder α] (m n : ℕ)
     (z : (Fin m → α × α) × (Fin n → α)) :

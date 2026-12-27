@@ -91,18 +91,9 @@ private noncomputable abbrev fineResidual : Chain1 (mesh kite) :=
 private theorem base_cost : cost kite.base kite.weight z.val = 4 := by
   unfold cost
   simp only [z, boundary_unit (C := kite.base) t012]
-  have hsum :
-      ∑ e : EdgeOf kite.base,
-        (if (if e.val ⊆ t012.val then (1 : F) else 0) = 0 then 0
-          else if e.val = {0, 2} then 2 else 1) =
-      ∑ s ∈ kite.base.faces with s.card = 2,
-        (if (if s ⊆ t012.val then (1 : F) else 0) = 0 then 0
-          else if s = {0, 2} then 2 else 1) :=
-    (Finset.sum_subtype (kite.base.faces.filter fun s => s.card = 2)
-      (fun s => by rw [Finset.mem_filter, FiniteComplex.mem_toPre])
-      (fun s : Finset (Fin 4) => if (if s ⊆ t012.val then (1 : F) else 0) = 0
-        then (0 : ℕ) else if s = {0, 2} then 2 else 1)).symm
-  rw [show kite.weight = (fun e => if e.val = {0, 2} then 2 else 1) from rfl, hsum]
+  refine (kite.base.sum_face (d := 1) fun s : Finset (Fin 4) =>
+    if (if s ⊆ t012.val then (1 : F) else 0) = 0 then (0 : ℕ)
+      else if s = {0, 2} then 2 else 1).trans ?_
   decide
 
 private theorem outerSegment_subset : outerSegment.val ⊆ selected.val := by

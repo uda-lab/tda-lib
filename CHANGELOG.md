@@ -17,6 +17,13 @@ cross-version compatibility promise.
   `TDA.Persistence.SliceOccurrenceLabelClientExamples` reindexes the matching returned by
   `weightedSliceBottleneck_active_cost_on_cell` to fresh client labels and keeps its cost equal
   to the actual ordinary bottleneck at two parameters of one joint sign cell.
+- `TDAFrontier.Persistence.Morse.Optimal.Hardness` defines the vertex-cover reduction `reduceVC`
+  to rooted Morse wires through the dense graph of a source graph, proves that it preserves
+  membership (`reduceVC_iff`), that every output decodes to a connected rooted complex of
+  dimension two (`reduceVC_decodes`), and that comparing the threshold with the pair count or the
+  critical count of a maximum certified matching decides the source instance
+  (`reduceVC_optimal_threshold`, `reduceVC_optimal_critical_threshold`).
+
 - Shared Reeb wire encodings and raw arithmetic in
   `TDAFrontier.Reeb.Complexity.Encoding` provide
   polynomial-time certificates for fraction, radius and strict-grid scans, signed fraction
@@ -39,6 +46,14 @@ cross-version compatibility promise.
   finranks; and
   `TDA.Persistence.CompactSliceMaximizationClientExamples.interior_candidate_slice_value`
   identifies an interior candidate's actual slice.
+- Downstream interleaving and partner clients in
+  `TDA.Persistence.InterleavingsClientExamples` use fresh modules and diagrams through public
+  imports. `FiniteObservation.supportInterval_module_finiteDimensional` gives pointwise
+  finite-dimensionality of a support module, and
+  `supportInterval_module_isLeftBounded_of_lowerBound` gives left boundedness from a support lower
+  bound. `TDA.Persistence.finitePart_add` and `TDA.Persistence.finitePart_singleton` expose
+  finite-part multiset laws used to enumerate a two-point diagram and verify its unique partner.
+
 - `TDA.Persistence.RationalSliceEvaluationClientExamples` exercises exact rational stored
   evaluation from fresh validated and invalid raw presentations, permutation invariance, finite
   winner classification and witness cost, and indexed chart-bar provenance through public imports.
@@ -51,6 +66,16 @@ cross-version compatibility promise.
   the graph selected by `RGraph.reebGraphOfHeight`. The companion
   `RGraph.HeightPresentation.geometricInterleavingDistance_eq_constructibleHeightDistance`
   equates the distance of supplied presentation graphs with the constructible-height distance.
+
+- Downstream interface lemmas for rounding, support transfer and equation wires, exercised by
+  `TDA.Simplicial.LocalizationTransferClientExamples`:
+  - `Localization.exists_band_round_cost` refines `round_cost` with the coefficients of the rounded
+    filling.
+  - `Localization.residualLE_iff` states a residual bound as the existence of an assignment.
+  - `Localization.equationValid_iff`, the instance `Localization.decidableEquationValid`,
+    `Localization.mat_decodePorts_apply`, `Localization.decodeTarget_apply`,
+    `Localization.mem_equationYes_iff` and `Localization.emitUnit_of_not_valid` describe an
+    equation wire, its decoding and its emission in terms of the wire.
 
 - Downstream interface lemmas for the port complex and its simplex stream, exercised by
   `TDA.Simplicial.PatchClientExamples`:

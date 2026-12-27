@@ -1111,3 +1111,11 @@ import TDA
 #print axioms TDA.Simplicial.Patch.decodedHomologyIso
 #print axioms TDA.Simplicial.Patch.finrank_homology_eq_beta2
 #print axioms TDA.Simplicial.Patch.decodedHomologyIso_hom
+#print axioms TDA.Simplicial.Localization.exists_band_round_cost
+#print axioms TDA.Simplicial.Localization.residualLE_iff
+#print axioms TDA.Simplicial.Localization.equationValid_iff
+#print axioms TDA.Simplicial.Localization.decidableEquationValid
+#print axioms TDA.Simplicial.Localization.mat_decodePorts_apply
+#print axioms TDA.Simplicial.Localization.decodeTarget_apply
+#print axioms TDA.Simplicial.Localization.mem_equationYes_iff
+#print axioms TDA.Simplicial.Localization.emitUnit_of_not_valid
