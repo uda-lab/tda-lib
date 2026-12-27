@@ -281,6 +281,13 @@ cross-version compatibility promise.
 - `TDA.Simplicial.Localization.unit_hard` proves that the exact unit-weight cycle language
   `cycleYes` is NP-hard under `encCycle`, composing the reductions `systemOfDM` and `emitUnit`
   with the NP-hardness of three-dimensional matching.
+- In `TDAFrontier.Simplicial.Localization.Gap`, `equationGap a d hd ha` and
+  `cycleGap a d hd ha` are the fixed-ratio gap promise problems on equation and cycle wires
+  for `0 < d ≤ a`, with threshold setters `withEqBound` and `withCycleBound` and NO sets
+  `equationNo` and `cycleNo`. `emitUnit_bound_iff` relates emitted cycle membership at every
+  replacement threshold to equation membership at a third of it, `gap_reduction` proves that
+  `emitUnit` is a polynomial-time promise reduction between the two gaps, and `transfer_gap`
+  transports a supplied NP-hardness of the equation gap to the cycle gap with the same ratio.
 
 - Finite-grid interleaving tests in `TDA.Reeb.Complexity.RoundTrip`: `Round` records the two
   composite maps on a second grid, and `tables_iff` characterizes specified-radius interleavings

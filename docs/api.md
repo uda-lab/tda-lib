@@ -1933,6 +1933,26 @@ three of them range-rejected, fail at threshold `3 * q + 2`. For one range-rejec
 in-range instance they also check that the emitted wire satisfies `cycleValid` and has
 threshold `3 * q`.
 
+`TDAFrontier.Simplicial.Localization.Gap` states fixed-ratio gap promise problems on the two
+wires. `withEqBound s t` and `withCycleBound w t` replace only the stored threshold. For
+natural numbers `a d`, `equationNo a d` consists of the wires `s` satisfying `equationValid s`
+whose stored threshold `k` satisfies `a * k < d * t` at every `t` with
+`withEqBound s t ∈ equationYes`; `cycleNo a d` is the same with `cycleValid`, `withCycleBound`
+and `cycleYes`. For `hd : 0 < d` and `ha : d ≤ a`, `equationGap a d hd ha` and
+`cycleGap a d hd ha` are the `Cslib.Complexity.PromiseProblem`s with YES sets `equationYes`
+and `cycleYes` and these NO sets. `emitUnit_bound_iff` states, for a valid equation wire `s`
+and every natural `t`, that `withCycleBound (emitUnit s) t ∈ cycleYes` holds exactly when
+`withEqBound s u ∈ equationYes` for some `u` with `3 * u ≤ t`. `gap_reduction` proves
+`PromiseProblem.PolyTimeReducible encEq encCycle (equationGap a d hd ha) (cycleGap a d hd ha)`
+with the map `emitUnit`, and `transfer_gap` turns
+`PromiseProblem.NPHard encEq (equationGap a d hd ha)` into
+`PromiseProblem.NPHard encCycle (cycleGap a d hd ha)`; no hardness of the equation gap is
+proved. The fixtures in `TDAFrontier.Simplicial.Examples` check both promise sets and the
+emitted threshold `3 * k` for an off-promise wire at the equality boundary, two YES wires
+(including the empty system), a strict NO wire whose two occurrences of one row cancel (its
+emitted wire fails at the replacement threshold `2` and holds at `4`), and an invalid wire
+whose source and emitted sentinel lie in neither promise set.
+
 `TDA.Simplicial.LocalizationTransferClientExamples` (imported by `TDA.Simplicial.Examples`) uses the
 rounding, the transfer and the wires as a client would.
 
