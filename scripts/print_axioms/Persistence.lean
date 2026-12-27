@@ -10172,6 +10172,7 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.Reduction.PresentationBarcode.zero_rectangular_output
 #print axioms TDA.Persistence.Reduction.PresentationBarcode.no_generator_output
 #print axioms TDA.Persistence.Reduction.PresentationBarcode.no_relation_output
+#print axioms TDA.Persistence.Reduction.PresentationBarcode.barcodeOutputListsDiagram_eq_of_eq
 
 -- Validated rational matrix presentations and permutation invariance.
 #print axioms TDA.Persistence.RationalPresentationInput.ValidationError.ofNat_ctorIdx
@@ -10806,6 +10807,7 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.InterleavingComplexity.parsePresentation_relationGrade_eq
 #print axioms TDA.Persistence.InterleavingComplexity.parsePresentation_coefficient_eq
 #print axioms TDA.Persistence.InterleavingComplexity.parse_counts
+#print axioms TDA.Persistence.InterleavingComplexity.decode_rowMajor_reads
 
 -- Pair counts of acyclic matchings on finite complexes.
 #print axioms TDA.Persistence.Morse.Optimal.pairs_eq_lowerCount
@@ -11136,6 +11138,11 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.finitePart_singleton
 #print axioms TDA.Persistence.FiniteObservation.supportInterval_module_finiteDimensional
 #print axioms TDA.Persistence.supportInterval_module_isLeftBounded_of_lowerBound
+#print axioms TDA.Persistence.MatrixPresentation.SliceBarcodeTemplate.finitePart_toDiagram
+#print axioms TDA.Persistence.MatrixPresentation.SliceBarcodeTemplate.finiteTokens_eq_of_finitePart
+#print axioms TDA.Persistence.MatrixPresentation.SliceBarcodeTemplate.finiteTokenEquiv
+#print axioms TDA.Persistence.MatrixPresentation.SliceBarcodeTemplate.finiteTokenEquiv_label
+#print axioms TDA.Persistence.MatrixPresentation.Internal.filterMap_dite_some_eq_map
 #print axioms TDA.Persistence.LabeledSupportIntervalPresentation.cutPair
 #print axioms TDA.Persistence.LabeledSupportIntervalPresentation.support_eq_cutPair
 #print axioms TDA.Persistence.LabeledSupportIntervalPresentation.finitePoint

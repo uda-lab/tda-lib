@@ -1912,6 +1912,8 @@ is the matching instance size, encoded in binary. `dm_poly` proves polynomial-ti
 computability, and `systemOfDM_iff` gives exact YES-membership correspondence.
 `TDAFrontier.Basic.ListCounts` provides general list count and finite-index certificates used
 by the reduction and available to the other Frontier families.
+`TDA.Simplicial.Localization.encCycle` encodes explicit face-record lists and edge-bit
+lists with unary entries and a binary support threshold.
 
 `TDA.Simplicial.LocalizationTransferClientExamples` (imported by `TDA.Simplicial.Examples`) uses the
 rounding, the transfer and the wires as a client would.
@@ -2646,6 +2648,24 @@ obtained when that factor is omitted.
 `MatrixPresentationSliceActiveCostExamples.ordinaryBarcode_transport_addRight_one` applies the
 transport theorem to translation by one.
 
+`MatrixPresentation.SliceBarcodeTemplate.finitePart_toDiagram` identifies the finite part of an
+evaluated template with the generator and relation entrance heights of its finite tokens when every
+token is strictly ordered on the line.
+`MatrixPresentation.SliceBarcodeTemplate.finiteTokens_eq_of_finitePart` recovers the finite token
+multiset from that finite part: if every template token is strictly ordered on the line, a client
+occurrence type labels strictly ordered pairs with the same multiset of entrance heights, and the
+entrance-height map is injective on strictly ordered label pairs, then the client labels list
+exactly the template's finite tokens.
+`MatrixPresentation.SliceBarcodeTemplate.finiteTokenEquiv` turns such a listing into an
+equivalence from the client type onto the template's finite occurrence type, and
+`MatrixPresentation.SliceBarcodeTemplate.finiteTokenEquiv_label` states that it preserves each
+label. When a client knows the finite part of the actual slice barcode at the sample line and
+the injectivity condition holds there, these bridges and `OccurrenceMatching.cost_relabel` reindex
+the matching returned by `MatrixPresentation.weightedSliceBottleneck_active_cost_on_cell` to the
+client's own active labels and keep its cost equal to the ordinary bottleneck throughout the cell.
+`SliceOccurrenceLabelClientExamples` does this for two one-generator, one-relation presentations
+with different relation grades, at two parameters of one joint sign cell.
+
 ### Finite parts of diagrams
 
 `TDA.Persistence.finitePart_add` states that extracting finite diagram points preserves multiset
@@ -2665,6 +2685,10 @@ casts those heights to `ℝ`. For every `MatrixPresentation k P g r` and rationa
 height assignments satisfying the coefficient-support condition,
 `barcodeOutputDiagram_eq_ordinaryBarcode` identifies that diagram with the actual
 ordinary barcode after `regradeLabels`.
+`barcodeOutputListsDiagram` constructs the corresponding real diagram from explicit finite-bar
+and essential-birth lists when every finite bar has increasing endpoints.
+`barcodeOutputListsDiagram_eq_of_eq` identifies that diagram with `barcodeOutputDiagram` when
+the supplied lists equal `barcodeOutput` for the same coefficient matrix and rational grades.
 
 ### Finite token diagrams and active bottleneck costs
 
@@ -3498,6 +3522,8 @@ independent construction and makes no paper-equivalence claim.
 conditions. `parsePresentation_counts`, `parsePresentation_generatorGrade_eq`,
 `parsePresentation_relationGrade_eq`, `parsePresentation_coefficient_eq` and `parse_counts`
 state the raw list counts and the grade and coefficient access equations for successful parses.
+`TDA.Persistence.InterleavingComplexity.decode_rowMajor_reads` states the six certificate block
+read offsets used by the Frontier wire checker.
 The separate `tda-frontier` package adds
 `TDAFrontier.Persistence.InterleavingComplexity.Encoding`, which defines `encRatCode`,
 `encPointCode`, `encPresCode` and `encPair`; `wireShapeOK` reuses `parse`, while
@@ -3515,6 +3541,14 @@ special case. `ratCodeNumerator` interprets the sign and magnitude fields, and
 decoding magnitudes into loop bounds. `shiftedRatCodeLE_correct` states the rational-order
 equivalence under positive denominators; `shiftedRatCodeLE_poly` and `gradedSupportOK_poly`
 certify the exact functions under their specified encodings.
+`TDAFrontier.Persistence.InterleavingComplexity.Certificate` defines
+`TDA.Persistence.InterleavingComplexity.wireCertificateCheck` on `PairCode × List Bool`. It
+checks the parser, support and exact-length guard before running the indexed scans.
+`TDA.Persistence.InterleavingComplexity.wireCertificateCheck_iff` states that, for parsed and
+validated input with an exact `wireBits` length, acceptance is equivalent to validity of the
+decoded certificate at unit shift, including its six support masks and four matrix equations.
+`TDA.Persistence.InterleavingComplexity.wireCertificateCheck_poly` certifies that exact checker
+under `encProd encPair encBits` to `encBool`.
 
 ### Finite presentations of categorical colimits
 
@@ -5585,6 +5619,57 @@ edge, with thresholds `253`, `252`, `251` and `253` at the budgets `0` to `3` (t
 the fixed branch), and the empty source graph: at budget `0` it gives the eleven faces of the
 rooted padding triangle, threshold `4` and maximum pair count `4`; at budget `1` it gives the
 fixed branch.
+
+In the same package, `TDAFrontier.Persistence.Morse.Optimal.HardnessEmit` is the raw emitter for
+the Morse hardness reduction. Its functions take a row count `r` and natural row lists `cols : List (List ℕ)` and
+return faces as ID lists. `rawRows`, `rawColumn` (from `rawShellVertices`, `rawShellEdges`,
+`rawShellTriangles` and `rawPorts`, which numbers occurrences from 0) and `rawPad` mirror the
+B7 record templates. `rawColumns` places column `j` at `rawColumnBases r cols`, namely
+`3*r` plus the prefix sum (`List.partialSums`) of the earlier widths `4*rows.length + 5`; the
+final prefix, `rawPadBase r cols`, is the pad base. `rawEmit_eq` proves
+`rawEmit s.r (rawCols s) = (Patch.emit s).map Patch.Record.ids` for every `Patch.Sparse`, with
+`rawCols s` the rows mapped by `Fin.val`; `rawEdge_eq`, `rawTriangle_eq`, `rawRows_eq`,
+`rawColumn_eq`, `rawColumns_eq`, `rawPadBase_eq` and `rawPad_eq` give the corresponding equations
+per template. `rawColumnBases_length`, `rawColumnBases_bounds` and `rawColumnBases_getLast` bound
+the prefix offsets between `3*r` and the pad base; `rawPadBase_add_three`, `rawEmit_ids` and
+`rawEmit_length` give the patch size, sorted faces with IDs below it, and the stream length.
+`rawRootedStream` appends the root singleton `[N]`, with `N = rawPadBase r cols + 3`, and the
+spokes `[i, N]` for `i < N`; `rawRootedFaces` concatenates its stable `rawBucket` filters for
+sizes 1, 2 and 3. `toWire_faces_eq_rawRootedFaces` proves
+`(toWire G k).1 = rawRootedFaces (G.n + 2 * G.edges.length) (graphCols G)`, where `graphCols G`
+lists the row values of `ports G` column by column. Each of the following templates and streams
+has a compositional polynomial-time certificate (`rawEdge_poly`, `rawTriangle_poly`, `rawRows_poly`,
+`rawShellVertices_poly`, `rawShellEdges_poly`, `rawShellTriangles_poly`, `rawPort_poly`,
+`rawPorts_poly`, `rawColumn_poly`, `rawPad_poly`, `rawColumnWidths_poly`, `rawColumnBases_poly`,
+`rawPadBase_poly`, `rawColumns_poly`, `rawEmit_poly`, `rawRootedStream_poly`, `rawBucket_poly`
+and `rawRootedFaces_poly`) with unary IDs and counts and faces under `encRawFaces`, that is
+`encList (encList encUnary)`. `rawEmit_patch_poly` and `rawRootedFaces_patch_poly` are the
+closed forms on `encRawPatch`, that is `encProd encUnary (encList (encList encUnary))`. The
+certificates compose prefix sums, zips, indexed flat maps and stable filters; `rawCols` and
+`graphCols` are the specification maps used by the correspondence theorems.
+
+`TDAFrontier.Persistence.Morse.Optimal.HardnessEncoding`, in the same namespace, fixes the wire
+encoding and certifies the first machine stages of the reduction. `encLengthFramedList E` encodes
+`xs` as `encProd encNat (encList E) (xs.length, xs)` (`encLengthFramedList_apply`), through the
+embedding `listLengthPair`. `encFace` frames a list of unary vertex IDs, `encFaces` frames a
+list of faces, and `encMorse` is `encProd encFaces encNat`, so the threshold is binary.
+`lengthFramed_id_poly` certifies `id` from `encList E` to `encLengthFramedList E`, and
+`lengthFramed_poly` applies it to a computed list; `faces_id_poly` and `morse_id_poly` convert plain
+nested unary lists to `encFaces` and, with a binary threshold, to `encMorse`. `denseEdges_poly`
+certifies `denseEdges` from `Cslib.Complexity.encGraph` to a list of unary pairs, and
+`denseEdgesVC_poly` from `Cslib.Complexity.encVertexCoverInstance`. `rawPortColumns n es` lists the
+port columns of the graph with `n` vertices and edge list `es` as natural row lists: first the
+column of each vertex `v` (its row `v`, then both copies of row `n + 2 * e` for each edge position
+`e` whose first endpoint is `v`, then both copies of row `n + 2 * e + 1` for each edge position `e`
+whose second endpoint is `v`), then the column of each edge (its rows `n + 2 * e` and
+`n + 2 * e + 1`, then two copies of each endpoint's vertex row). `rawPortColumns_eq` identifies these
+lists with `(List.ofFn (ports H).rows).map (List.map Fin.val)` for every local graph `H`, and
+`rawPortColumns_denseGraph` specializes it to `denseGraph G`. `rawPortColumns_poly` certifies the
+columns from the unary vertex count and the edge list with unary endpoints, and
+`portColumnsVC_poly` from the encoded instance. `TDAFrontier.Persistence.Examples` checks the
+columns of the sparse source graph against `ports singleEdge`, the empty columns of the empty
+source graph, a path with a shared first endpoint, and a path whose middle vertex lists its
+first-endpoint rows before its second-endpoint rows.
 
 ## Unit cancellation of filtered based complexes
 
@@ -7828,6 +7913,17 @@ the height, vertex-marker and arc occurrences against encoded size. Module fixtu
 comparison, equality of `1/2` and `2/4`, addition to `8/8`, subtraction to positive `0/8`, invalid
 zero-denominator and negative-zero inputs, invalid-shift fallback, and empty, equal-height and
 increasing-grid scans.
+
+Import `TDAFrontier.Reeb.Complexity.Encoding` for the total raw scans `validPair` and `validReeb`.
+`validPair_eq_readPair_isSome` and `validReeb_eq_readR_isSome` identify them with parser success
+on every raw code. Both scans check exact block counts, false vertex markers and binary endpoints
+against adjacent widths. The TDA wire bridges `TDA.Reeb.Complexity.readPair_isSome_eq` and
+`TDA.Reeb.Complexity.readR_layer_reads` expose the raw diagram reads;
+`TDA.Reeb.Complexity.WireDiagram.read_asMerge_isSome_eq` identifies merge acceptance with a
+singleton terminal level and ascending left indices in every gap. `validMerge_poly` certifies the
+existing `validMerge` validator, alongside `validPair_poly` and `validReeb_poly`: the pair scan
+uses `encIso`, and the Reeb and merge certificates use `encDecision`. Reeb syntax preserves
+parallel arc occurrences; merge syntax rejects repeated left indices.
 
 ### Geometric smoothing and distance formulas
 

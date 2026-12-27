@@ -37,3 +37,8 @@ import TDAFrontier
 #print axioms TDA.Reeb.Complexity.validGrid_spec._proof_1_2
 #print axioms TDA.Reeb.Complexity.validGrid_spec._proof_1_3
 #print axioms TDA.Reeb.Complexity.validRadius_spec._simp_1_2
+#print axioms TDA.Reeb.Complexity.validPair_eq_readPair_isSome
+#print axioms TDA.Reeb.Complexity.validReeb_eq_readR_isSome
+#print axioms TDA.Reeb.Complexity.validPair_poly
+#print axioms TDA.Reeb.Complexity.validReeb_poly
+#print axioms TDA.Reeb.Complexity.validMerge_poly

@@ -362,6 +362,11 @@ import TDA.Persistence.RationalSliceStoredSwappedExample
 import TDA.Persistence.RationalSliceStoredTwoGeneratorExample
 import TDA.Persistence.RationalSliceStoredExamples
 import TDA.Persistence.RationalSliceEvaluationClientExamples
+import TDA.Persistence.CountedResourceClientExamples
+import TDA.Persistence.CountedResourcePathClientExamples
+import TDA.Persistence.CountedPathBitsClientExamples
+import TDA.Persistence.CountedResourceStorageClientExamples
+import TDA.Persistence.CountedResourceBarcodeClientExamples
 import TDA.Persistence.ThresholdMatching.Examples
 import TDA.Persistence.ThresholdMatching.RationalExamples
 import TDA.Persistence.ThresholdMatching.TreeGrowth.DecisionExamples
@@ -430,4 +435,5 @@ import TDA.Persistence.InterleavingComplexity.GapExamples
 import TDA.Persistence.ReductionsHardnessClientExamples
 import TDA.Persistence.InterleavingComplexity.WireExamples
 import TDA.Persistence.InterleavingComplexityWireClientExamples
+import TDA.Persistence.SliceOccurrenceLabelClientExamples
 import TDA.Persistence.LabeledOccurrenceInterleavingExamples
