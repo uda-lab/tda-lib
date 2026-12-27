@@ -18,11 +18,14 @@ rooted, size-bucketed face list of `toWire`. They take a row count `r` and the r
 * `rawEmit_eq`: `rawEmit s.r (rawCols s) = (Patch.emit s).map Patch.Record.ids`.
 * `toWire_faces_eq_rawRootedFaces`: the faces of `toWire G k` are
   `rawRootedFaces (G.n + 2 * G.edges.length) (graphCols G)`.
-* `rawEmit_poly`, `rawRootedFaces_poly` and the certificates of every template: polynomial time
-  with unary IDs and counts (`encUnary`) and face lists under
+* `rawEmit_poly`, `rawRootedFaces_poly` and the public `*_poly` certificates of the templates and
+  streams: polynomial time with unary IDs and counts (`encUnary`) and face lists under
   `encRawFaces = encList (encList encUnary)`; the closed forms on
   `encRawPatch = encProd encUnary (encList (encList encUnary))` are `rawEmit_patch_poly` and
-  `rawRootedFaces_patch_poly`.
+  `rawRootedFaces_patch_poly`. The helpers `rawRowBlock`, `rawPortEdge`, `rawStripInner`,
+  `rawStripOuter` and `rawStripTriangle` have no public certificate of their own; they are
+  covered inside `rawRows_poly` and `rawPort_poly`. The specification maps `rawCols` and
+  `graphCols` are not certified.
 
 The declarations live in `TDA.Persistence.Morse.Optimal`, beside `toWire`, because the rooted
 list and its certificates serve the Morse hardness reduction.
@@ -220,7 +223,8 @@ theorem rawPad_eq (base : ℕ) : rawPad base = (Patch.emitPad base).map Patch.Re
 /-- The number of IDs reserved by each column: two poles, `k+3` rim and `3k` collar vertices. -/
 def rawColumnWidths (cols : List (List ℕ)) : List ℕ := cols.map fun rows => 4 * rows.length + 5
 
-/-- The base of every column: `3*r` plus the prefix sum of the earlier column widths. -/
+/-- The prefix offsets: entry `j < cols.length` is the base of column `j`, namely `3*r` plus the
+sum of the earlier column widths; the final entry, number `cols.length`, is the pad base. -/
 def rawColumnBases (r : ℕ) (cols : List (List ℕ)) : List ℕ :=
   (rawColumnWidths cols).partialSums.map fun o => 3 * r + o
 

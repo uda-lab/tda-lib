@@ -5557,15 +5557,16 @@ the prefix offsets between `3*r` and the pad base; `rawPadBase_add_three`, `rawE
 spokes `[i, N]` for `i < N`; `rawRootedFaces` concatenates its stable `rawBucket` filters for
 sizes 1, 2 and 3. `toWire_faces_eq_rawRootedFaces` proves
 `(toWire G k).1 = rawRootedFaces (G.n + 2 * G.edges.length) (graphCols G)`, where `graphCols G`
-lists the row values of `ports G` column by column. Every function above has a compositional
-polynomial-time certificate (`rawEdge_poly`, `rawTriangle_poly`, `rawRows_poly`,
+lists the row values of `ports G` column by column. Each of the following templates and streams
+has a compositional polynomial-time certificate (`rawEdge_poly`, `rawTriangle_poly`, `rawRows_poly`,
 `rawShellVertices_poly`, `rawShellEdges_poly`, `rawShellTriangles_poly`, `rawPort_poly`,
 `rawPorts_poly`, `rawColumn_poly`, `rawPad_poly`, `rawColumnWidths_poly`, `rawColumnBases_poly`,
 `rawPadBase_poly`, `rawColumns_poly`, `rawEmit_poly`, `rawRootedStream_poly`, `rawBucket_poly`
 and `rawRootedFaces_poly`) with unary IDs and counts and faces under `encRawFaces`, that is
 `encList (encList encUnary)`. `rawEmit_patch_poly` and `rawRootedFaces_patch_poly` are the
-closed forms on `encRawPatch`, that is `encProd encUnary (encList (encList encUnary))`. No
-certificate uses a stateful loop. The length-framed output encoding, the dense source scan and
+closed forms on `encRawPatch`, that is `encProd encUnary (encList (encList encUnary))`. The
+specification maps `rawCols` and `graphCols` have no certificate. No certificate uses a stateful
+loop. The length-framed output encoding, the dense source scan and
 the final threshold belong to the remaining parts of the reduction.
 
 ## Unit cancellation of filtered based complexes
