@@ -38,6 +38,18 @@ private def clientEmptyPresentation : RawPresentation where
 private def clientEmptyRaw : RawInput :=
   ⟨clientEmptyPresentation, clientEmptyPresentation⟩
 
+private def clientInvalidLeftRaw : RawPresentation where
+  generatorCount := 1
+  relationCount := 1
+  generatorGrade := fun _ _ => 0
+  relationGrade := fun _ _ => -1
+  coefficients := fun _ _ => 1
+
+private def clientInvalidRightRaw : RawPresentation := clientEmptyPresentation
+
+private def clientInvalidRaw : RawInput :=
+  ⟨clientInvalidLeftRaw, clientInvalidRightRaw⟩
+
 private theorem clientLeft_support :
     ∀ i j, clientLeftRaw.coefficients i j ≠ 0 →
       ∀ c, clientLeftRaw.generatorGrade j c ≤ clientLeftRaw.relationGrade i c := by
@@ -132,5 +144,7 @@ private theorem clientThreshold_consumed_witness
   | .error _ => true
 
 #eval (polynomialRunCounted (encode clientEmptyRaw)).2
+
+#eval (polynomialRunCounted (encode clientInvalidRaw)).2
 
 end TDA.Persistence.CountedResourceClientExamples
