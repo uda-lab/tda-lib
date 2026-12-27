@@ -1,5 +1,6 @@
 import TDA.Persistence.InterleavingComplexity.Certificate
 import Mathlib.Logic.Equiv.Fin.Basic
+import Mathlib.Data.List.GetD
 import Mathlib.Tactic.Ring
 
 set_option autoImplicit false
@@ -132,5 +133,71 @@ theorem encode_decode (X Y : ValidatedPresentation) (w : List Bool)
   · simpa only [List.length_ofFn] using h.symm
   · intro i hi hj
     simp [List.get_eq_getElem]
+
+private theorem readEntry_getD (X Y : ValidatedPresentation) (w : List Bool)
+    (h : w.length = bits X Y) (e : Entry X Y) (offset : ℕ)
+    (hoffset : (position X Y e).val = offset) :
+    readEntry w h e = (if w.getD offset false then (1 : F) else 0) := by
+  unfold readEntry
+  have hlt : offset < w.length := by
+    rw [h, ← hoffset]
+    exact (position X Y e).isLt
+  have hcast : Fin.cast h.symm (position X Y e) = ⟨offset, hlt⟩ := by
+    apply Fin.ext
+    exact hoffset
+  rw [List.getD_eq_getElem _ _ hlt]
+  simp [List.get_eq_getElem, hcast, ofBit]
+
+/-- The decoded certificate reads the six row-major blocks at their wire offsets. -/
+theorem decode_rowMajor_reads (X Y : ValidatedPresentation) (w : List Bool)
+    (h : w.length = bits X Y) :
+    let m := X.raw.generatorCount
+    let n := Y.raw.generatorCount
+    let p := X.raw.relationCount
+    let q := Y.raw.relationCount
+    (∀ i j, (decode X Y w h).A i j =
+      (if w.getD (j.val + m * i.val) false then (1 : F) else 0)) ∧
+    (∀ i j, (decode X Y w h).B i j =
+      (if w.getD (n * m + (j.val + n * i.val)) false then (1 : F) else 0)) ∧
+    (∀ i j, (decode X Y w h).U i j =
+      (if w.getD (n * m + (m * n + (j.val + p * i.val))) false then (1 : F) else 0)) ∧
+    (∀ i j, (decode X Y w h).V i j =
+      (if w.getD (n * m + (m * n + (q * p + (j.val + q * i.val)))) false then
+        (1 : F) else 0)) ∧
+    (∀ i j, (decode X Y w h).H i j =
+      (if w.getD (n * m + (m * n + (q * p + (p * q + (j.val + m * i.val))))) false then
+        (1 : F) else 0)) ∧
+    (∀ i j, (decode X Y w h).K i j =
+      (if w.getD (n * m + (m * n + (q * p + (p * q + (p * m +
+        (j.val + n * i.val)))))) false then (1 : F) else 0)) := by
+  constructor
+  · intro i j
+    change readEntry w h (.inl (i, j)) = _
+    apply readEntry_getD X Y w h (.inl (i, j))
+    rfl
+  constructor
+  · intro i j
+    change readEntry w h (.inr (.inl (i, j))) = _
+    apply readEntry_getD X Y w h (.inr (.inl (i, j)))
+    rfl
+  constructor
+  · intro i j
+    change readEntry w h (.inr (.inr (.inl (i, j)))) = _
+    apply readEntry_getD X Y w h (.inr (.inr (.inl (i, j))))
+    rfl
+  constructor
+  · intro i j
+    change readEntry w h (.inr (.inr (.inr (.inl (i, j))))) = _
+    apply readEntry_getD X Y w h (.inr (.inr (.inr (.inl (i, j)))))
+    rfl
+  constructor
+  · intro i j
+    change readEntry w h (.inr (.inr (.inr (.inr (.inl (i, j)))))) = _
+    apply readEntry_getD X Y w h (.inr (.inr (.inr (.inr (.inl (i, j))))))
+    rfl
+  · intro i j
+    change readEntry w h (.inr (.inr (.inr (.inr (.inr (i, j)))))) = _
+    apply readEntry_getD X Y w h (.inr (.inr (.inr (.inr (.inr (i, j))))))
+    rfl
 
 end TDA.Persistence.InterleavingComplexity

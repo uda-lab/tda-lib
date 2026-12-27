@@ -1912,6 +1912,8 @@ is the matching instance size, encoded in binary. `dm_poly` proves polynomial-ti
 computability, and `systemOfDM_iff` gives exact YES-membership correspondence.
 `TDAFrontier.Basic.ListCounts` provides general list count and finite-index certificates used
 by the reduction and available to the other Frontier families.
+`TDA.Simplicial.Localization.encCycle` encodes explicit face-record lists and edge-bit
+lists with unary entries and a binary support threshold.
 
 `TDA.Simplicial.LocalizationTransferClientExamples` (imported by `TDA.Simplicial.Examples`) uses the
 rounding, the transfer and the wires as a client would.
@@ -2646,6 +2648,24 @@ obtained when that factor is omitted.
 `MatrixPresentationSliceActiveCostExamples.ordinaryBarcode_transport_addRight_one` applies the
 transport theorem to translation by one.
 
+`MatrixPresentation.SliceBarcodeTemplate.finitePart_toDiagram` identifies the finite part of an
+evaluated template with the generator and relation entrance heights of its finite tokens when every
+token is strictly ordered on the line.
+`MatrixPresentation.SliceBarcodeTemplate.finiteTokens_eq_of_finitePart` recovers the finite token
+multiset from that finite part: if every template token is strictly ordered on the line, a client
+occurrence type labels strictly ordered pairs with the same multiset of entrance heights, and the
+entrance-height map is injective on strictly ordered label pairs, then the client labels list
+exactly the template's finite tokens.
+`MatrixPresentation.SliceBarcodeTemplate.finiteTokenEquiv` turns such a listing into an
+equivalence from the client type onto the template's finite occurrence type, and
+`MatrixPresentation.SliceBarcodeTemplate.finiteTokenEquiv_label` states that it preserves each
+label. When a client knows the finite part of the actual slice barcode at the sample line and
+the injectivity condition holds there, these bridges and `OccurrenceMatching.cost_relabel` reindex
+the matching returned by `MatrixPresentation.weightedSliceBottleneck_active_cost_on_cell` to the
+client's own active labels and keep its cost equal to the ordinary bottleneck throughout the cell.
+`SliceOccurrenceLabelClientExamples` does this for two one-generator, one-relation presentations
+with different relation grades, at two parameters of one joint sign cell.
+
 ### Finite parts of diagrams
 
 `TDA.Persistence.finitePart_add` states that extracting finite diagram points preserves multiset
@@ -2665,6 +2685,10 @@ casts those heights to `ℝ`. For every `MatrixPresentation k P g r` and rationa
 height assignments satisfying the coefficient-support condition,
 `barcodeOutputDiagram_eq_ordinaryBarcode` identifies that diagram with the actual
 ordinary barcode after `regradeLabels`.
+`barcodeOutputListsDiagram` constructs the corresponding real diagram from explicit finite-bar
+and essential-birth lists when every finite bar has increasing endpoints.
+`barcodeOutputListsDiagram_eq_of_eq` identifies that diagram with `barcodeOutputDiagram` when
+the supplied lists equal `barcodeOutput` for the same coefficient matrix and rational grades.
 
 ### Finite token diagrams and active bottleneck costs
 
@@ -3498,6 +3522,8 @@ independent construction and makes no paper-equivalence claim.
 conditions. `parsePresentation_counts`, `parsePresentation_generatorGrade_eq`,
 `parsePresentation_relationGrade_eq`, `parsePresentation_coefficient_eq` and `parse_counts`
 state the raw list counts and the grade and coefficient access equations for successful parses.
+`TDA.Persistence.InterleavingComplexity.decode_rowMajor_reads` states the six certificate block
+read offsets used by the Frontier wire checker.
 The separate `tda-frontier` package adds
 `TDAFrontier.Persistence.InterleavingComplexity.Encoding`, which defines `encRatCode`,
 `encPointCode`, `encPresCode` and `encPair`; `wireShapeOK` reuses `parse`, while
@@ -3515,6 +3541,14 @@ special case. `ratCodeNumerator` interprets the sign and magnitude fields, and
 decoding magnitudes into loop bounds. `shiftedRatCodeLE_correct` states the rational-order
 equivalence under positive denominators; `shiftedRatCodeLE_poly` and `gradedSupportOK_poly`
 certify the exact functions under their specified encodings.
+`TDAFrontier.Persistence.InterleavingComplexity.Certificate` defines
+`TDA.Persistence.InterleavingComplexity.wireCertificateCheck` on `PairCode × List Bool`. It
+checks the parser, support and exact-length guard before running the indexed scans.
+`TDA.Persistence.InterleavingComplexity.wireCertificateCheck_iff` states that, for parsed and
+validated input with an exact `wireBits` length, acceptance is equivalent to validity of the
+decoded certificate at unit shift, including its six support masks and four matrix equations.
+`TDA.Persistence.InterleavingComplexity.wireCertificateCheck_poly` certifies that exact checker
+under `encProd encPair encBits` to `encBool`.
 
 ### Finite presentations of categorical colimits
 

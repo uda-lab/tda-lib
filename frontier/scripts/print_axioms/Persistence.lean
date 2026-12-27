@@ -20,6 +20,8 @@ import TDAFrontier.Persistence
 #print axioms TDA.Persistence.InterleavingComplexity.gradedSupportOK_eq_true_iff
 #print axioms TDA.Persistence.InterleavingComplexity.shiftedRatCodeLE_poly
 #print axioms TDA.Persistence.InterleavingComplexity.gradedSupportOK_poly
+#print axioms TDA.Persistence.InterleavingComplexity.wireCertificateCheck_iff
+#print axioms TDA.Persistence.InterleavingComplexity.wireCertificateCheck_poly
 #print axioms TDA.Persistence.Morse.Optimal.mem_denseEdges
 #print axioms TDA.Persistence.Morse.Optimal.denseEdges_nodup
 #print axioms TDA.Persistence.Morse.Optimal.denseGraph_n

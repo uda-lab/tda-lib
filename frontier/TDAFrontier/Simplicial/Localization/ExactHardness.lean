@@ -18,6 +18,7 @@ import CslibFrontier.Computability.Machines.Turing.MultiTape.Internal.PolyTimeLo
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Internal.PolyTimeBinaryPrimitives
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Internal.PolyTimeNatFrontends
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Internal.PolyTimePrimitives
+import Batteries.Tactic.OpenPrivate
 
 set_option autoImplicit false
 
@@ -28,10 +29,649 @@ open Turing.MultiTapeTM.ComputableInPolyTime
 open TDAFrontier.Basic
 open scoped Matrix
 
+open private equationValidBits sparseColumns wireRecords wireRecords_faces wireRecords_edges
+  equationRowLt edgeRecords edgeRecords_asLists triangleRecords baseFaces vertexCount wireEdges
+  from TDA.Simplicial.Localization.Wire
+open private edgeRecords_length_each triangleRecords_length_each
+  from TDA.Simplicial.Localization.Wire
+
 /-- The right-nested binary encoding of an equation wire. -/
 def encEq : EquationWire ↪ List Bool :=
   encProd encUnary (encProd (encList (encList encUnary))
     (encProd (encList encBool) encNat))
+
+/-- The right-nested binary encoding of a cycle wire. -/
+def encCycle : CycleWire ↪ List Bool :=
+  encProd (encList (encList encUnary)) (encProd (encList encBool) encNat)
+
+private def encFin (r : ℕ) : Fin r ↪ List Bool :=
+  ⟨fun i => encUnary i.val, fun {_i _j} h => Fin.ext (encUnary.injective h)⟩
+
+private theorem encFin_apply (r : ℕ) (i : Fin r) : encFin r i = encUnary i.val := rfl
+
+private def encSparseCols (r : ℕ) : List (List (Fin r)) ↪ List Bool :=
+  encList (encList (encFin r))
+
+private theorem encSparseCols_inj (r : ℕ) : Function.Injective (encSparseCols r) :=
+  (encSparseCols r).injective
+
+private enc_structure encSparse : Patch.Sparse where
+  r : encUnary,
+  cols : (encSparseCols r) using (encSparseCols_inj r)
+
+private abbrev SparseWire := ℕ × List (List ℕ)
+
+private def encSparseWire : SparseWire ↪ List Bool :=
+  encProd encUnary (encList (encList encUnary))
+
+private def encSparseWireData (s : SparseWire) : List Bool := encSparseWire s
+
+private abbrev ValidSparseWire :=
+  {s : SparseWire // ∀ col ∈ s.2, ∀ row ∈ col, row < s.1}
+
+private def encValidSparseWire : ValidSparseWire ↪ List Bool :=
+  ⟨fun s => encSparseWireData s.1,
+    fun {_s _t} h => Subtype.ext (encSparseWire.injective h)⟩
+
+private def sparseOfValidSparseWire (s : ValidSparseWire) : Patch.Sparse :=
+  ⟨s.1.1, s.1.2.attach.map fun col =>
+    col.1.attach.map fun row => ⟨row.1, s.2 col.1 col.2 row.1 row.2⟩⟩
+
+private theorem encFinList (r : ℕ) (xs : List ℕ) (hxs : ∀ x ∈ xs, x < r) :
+    encList (encFin r) (xs.attach.map fun x => ⟨x.1, hxs x.1 x.2⟩) =
+      encList encUnary xs := by
+  induction xs with
+  | nil => rfl
+  | cons x xs ih =>
+      have hx : x < r := hxs x (by simp)
+      have htail : ∀ y ∈ xs, y < r := by
+        intro y hy
+        exact hxs y (by simp [hy])
+      simp only [List.attach_cons, List.map_cons, List.map_map, Function.comp_def,
+        encList_cons, encFin_apply]
+      rw [ih htail]
+
+private theorem encFinCols (r : ℕ) (cols : List (List ℕ))
+    (hcols : ∀ col ∈ cols, ∀ row ∈ col, row < r) :
+    encList (encList (encFin r))
+      (cols.attach.map fun col =>
+        col.1.attach.map fun row => ⟨row.1, hcols col.1 col.2 row.1 row.2⟩) =
+      encList (encList encUnary) cols := by
+  induction cols with
+  | nil => rfl
+  | cons col cols ih =>
+      have hcol : ∀ row ∈ col, row < r := hcols col (by simp)
+      have htail : ∀ xs ∈ cols, ∀ row ∈ xs, row < r := by
+        intro xs hxs row hrow
+        exact hcols xs (by simp [hxs]) row hrow
+      simp only [List.attach_cons, List.map_cons, List.map_map, Function.comp_def,
+        encList_cons]
+      rw [encFinList r col hcol, ih htail]
+
+private theorem encFinVals (r : ℕ) (xs : List (Fin r)) :
+    encList (encFin r) xs = encList encUnary (xs.map Fin.val) := by
+  induction xs with
+  | nil => rfl
+  | cons x xs ih =>
+      simp only [List.map_cons, encList_cons, encFin_apply]
+      rw [ih]
+
+private theorem encFinColsVals (r : ℕ) (cols : List (List (Fin r))) :
+    encList (encList (encFin r)) cols =
+      encList (encList encUnary) (cols.map fun col => col.map Fin.val) := by
+  induction cols with
+  | nil => rfl
+  | cons col cols ih =>
+      simp only [List.map_cons, encList_cons]
+      rw [encFinVals r col, ih]
+
+private theorem encSparse_ofValidSparseWire (s : ValidSparseWire) :
+    encSparse (sparseOfValidSparseWire s) = encValidSparseWire s := by
+  rcases s with ⟨⟨r, cols⟩, hcols⟩
+  change Cslib.Encoding.delimit (encUnary r) ++
+      encList (encList (encFin r))
+        (cols.attach.map fun col =>
+          col.1.attach.map fun row => ⟨row.1, hcols col.1 col.2 row.1 row.2⟩) =
+    Cslib.Encoding.delimit (encUnary r) ++ encList (encList encUnary) cols
+  congr 1
+  exact encFinCols r cols hcols
+
+private def checkedEquation (s : EquationWire) : Unit ⊕ ValidSparseWire :=
+  haveI : Decidable (equationValid s) := inferInstanceAs (Decidable (equationValidBits s = true))
+  if hs : equationValid s then
+    Sum.inr ⟨(s.1, s.2.1), fun col hcol row hrow => equationRowLt s hs col hcol row hrow⟩
+  else Sum.inl ()
+
+private def checkedEquationWord (s : EquationWire) : List Bool :=
+  if equationValidBits s then true :: encSparseWireData (s.1, s.2.1) else [false]
+
+private def sparseOfChecked : Unit ⊕ ValidSparseWire → Patch.Sparse :=
+  Sum.elim (fun _ => (⟨0, []⟩ : Patch.Sparse)) sparseOfValidSparseWire
+
+private def sparseOfEquation (s : EquationWire) : Patch.Sparse :=
+  sparseOfChecked (checkedEquation s)
+
+private theorem sparseOfEquation_eq (s : EquationWire) (hs : equationValid s) :
+    sparseOfEquation s = ⟨s.1, sparseColumns s hs⟩ := by
+  simp [sparseOfEquation, sparseOfChecked, sparseOfValidSparseWire, checkedEquation,
+    sparseColumns, hs]
+
+private theorem equationValidBits_poly :
+    ComputableInPolyTime equationValidBits encEq encBool := by
+  polytime [equationValidBits, encEq]
+
+private theorem checkedEquation_poly :
+    ComputableInPolyTime checkedEquation encEq (encSum encUnit encValidSparseWire) := by
+  have hraw : ComputableInPolyTime checkedEquationWord encEq encBits := by
+    polytime [checkedEquationWord, equationValidBits, encSparseWireData, encEq]
+  exact hraw.of_enc_eq fun s => by
+    cases hb : equationValidBits s with
+    | false =>
+        simp [checkedEquation, checkedEquationWord, equationValid, hb, encSum, encUnit,
+          encValidSparseWire]
+    | true =>
+        simp [checkedEquation, checkedEquationWord, equationValid, hb, encSum,
+          encValidSparseWire, encSparseWireData]
+
+private theorem sparseOfValidSparseWire_poly :
+    ComputableInPolyTime sparseOfValidSparseWire encValidSparseWire encSparse := by
+  apply ComputableInPolyTime.of_eq
+  exact encSparse_ofValidSparseWire
+
+private theorem sparseOfChecked_poly :
+    ComputableInPolyTime sparseOfChecked (encSum encUnit encValidSparseWire) encSparse := by
+  have hleft : ComputableInPolyTime (fun _ : Unit => (⟨0, []⟩ : Patch.Sparse))
+      encUnit encSparse := by
+    polytime [encSparse]
+  exact ComputableInPolyTime.sumElim hleft sparseOfValidSparseWire_poly
+
+private theorem sparseOfEquation_poly :
+    ComputableInPolyTime sparseOfEquation encEq encSparse := by
+  change ComputableInPolyTime (sparseOfChecked ∘ checkedEquation) encEq encSparse
+  exact sparseOfChecked_poly.comp checkedEquation_poly
+
+private def erasedB7Edge (p : ℕ × ℕ) : List ℕ :=
+  if p.1 ≤ p.2 then [p.1, p.2] else [p.2, p.1]
+
+private def erasedB7Triangle (p : ℕ × (ℕ × ℕ)) : List ℕ :=
+  let (a₁, b₁) := if p.1 ≤ p.2.1 then (p.1, p.2.1) else (p.2.1, p.1)
+  let (b₂, c₂) := if b₁ ≤ p.2.2 then (b₁, p.2.2) else (p.2.2, b₁)
+  let (a₃, b₃) := if a₁ ≤ b₂ then (a₁, b₂) else (b₂, a₁)
+  [a₃, b₃, c₂]
+
+private abbrev B7PortParams := ℕ × (ℕ × (ℕ × ℕ))
+private abbrev B7PortEdgeParams := ℕ × (ℕ × (ℕ × (ℕ × (ℕ × ℕ))))
+private abbrev B7StripParams := ℕ × (ℕ × (ℕ × (ℕ × (ℕ × (ℕ × ℕ)))))
+
+private def erasedB7PortEdge (p : B7PortEdgeParams) : List ℕ :=
+  let base := p.1
+  let k := p.2.1
+  let s := p.2.2.1
+  let row := p.2.2.2.1
+  let q := p.2.2.2.2.1
+  let t := p.2.2.2.2.2
+  let next := if t = 2 then 0 else t + 1
+  if q = 0 then erasedB7Edge (base + k + 5 + 3 * s + t, base + k + 5 + 3 * s + next)
+  else if q = 1 then erasedB7Edge
+      ((if t = 0 then base else if t = 1 then base + 2 + s else base + 3 + s),
+        base + k + 5 + 3 * s + t)
+  else if q = 2 then erasedB7Edge
+      ((if t = 0 then base else if t = 1 then base + 2 + s else base + 3 + s),
+        base + k + 5 + 3 * s + next)
+  else if q = 3 then erasedB7Edge
+      (base + k + 5 + 3 * s + t, 3 * row + t)
+  else erasedB7Edge (base + k + 5 + 3 * s + t, 3 * row + next)
+
+private def erasedB7StripArgs (p : B7StripParams) : ℕ × (ℕ × ℕ) :=
+  let base := p.1
+  let k := p.2.1
+  let s := p.2.2.1
+  let row := p.2.2.2.1
+  let stage := p.2.2.2.2.1
+  let shape := p.2.2.2.2.2.1
+  let t := p.2.2.2.2.2.2
+  let next := if t = 2 then 0 else t + 1
+  let gap (i : ℕ) := if i = 0 then base else if i = 1 then base + 2 + s else base + 3 + s
+  let collar (i : ℕ) := base + k + 5 + 3 * s + i
+  let rowId (i : ℕ) := 3 * row + i
+  let a := if stage = 0 then gap t else collar t
+  let aNext := if stage = 0 then gap next else collar next
+  let b := if stage = 0 then collar t else rowId t
+  let bNext := if stage = 0 then collar next else rowId next
+  if shape = 0 then (a, (aNext, bNext)) else (a, (b, bNext))
+
+private def erasedB7StripTriangle (p : B7StripParams) : List ℕ :=
+  erasedB7Triangle (erasedB7StripArgs p)
+
+private def erasedB7ColumnPort (p : B7PortParams) : List (List ℕ) :=
+  let base := p.1
+  let k := p.2.1
+  let s := p.2.2.1
+  let row := p.2.2.2
+  let privateVertices := (List.range 3).map fun t => [base + k + 5 + 3 * s + t]
+  let portEdges := (List.range 5).flatMap fun q =>
+    (List.range 3).map fun t => erasedB7PortEdge (base, (k, (s, (row, (q, t)))))
+  let stripTriangles := (List.range 2).flatMap fun stage =>
+    (List.range 2).flatMap fun shape =>
+      (List.range 3).map fun t =>
+        erasedB7StripTriangle (base, (k, (s, (row, (stage, (shape, t))))))
+  privateVertices ++ portEdges ++ stripTriangles
+
+private def erasedB7ColumnPortsFrom (p : ℕ × (ℕ × (ℕ × List ℕ))) : List (List ℕ) :=
+  (p.2.2.2.zipIdx).flatMap fun q =>
+    erasedB7ColumnPort (p.1, (p.2.1, (p.2.2.1 + q.2, q.1)))
+
+private def erasedB7ColumnPorts (p : ℕ × (ℕ × List ℕ)) : List (List ℕ) :=
+  erasedB7ColumnPortsFrom (p.1, (p.2.1, (0, p.2.2)))
+
+private def erasedB7Column (p : ℕ × List ℕ) : List (List ℕ) :=
+  let base := p.1
+  let rows := p.2
+  let k := rows.length
+  let rimNext (i : ℕ) := if i = k + 2 then 0 else i + 1
+  let rimId (i : ℕ) := base + 2 + i
+  let shellVertices := [[base], [base + 1]] ++
+    (List.range (k + 3)).map fun i => [rimId i]
+  let rimEdges := (List.range (k + 3)).map fun i => erasedB7Edge (rimId i, rimId (rimNext i))
+  let topEdges := (List.range (k + 3)).map fun i => erasedB7Edge (base, rimId i)
+  let bottomEdges := (List.range (k + 3)).map fun i => erasedB7Edge (base + 1, rimId i)
+  let shellEdges := rimEdges ++ topEdges ++ bottomEdges
+  let bottomTriangles := (List.range (k + 3)).map fun i =>
+    erasedB7Triangle (base + 1, (rimId i, rimId (rimNext i)))
+  let topTriangles := (List.range 3).map fun i =>
+    let gap := k + i
+    erasedB7Triangle (base, (rimId gap, rimId (rimNext gap)))
+  let shellTriangles := bottomTriangles ++ topTriangles
+  shellVertices ++ shellEdges ++ shellTriangles ++ erasedB7ColumnPorts (base, (k, rows))
+
+private def erasedB7Rows (s : SparseWire) : List (List ℕ) :=
+  (List.range s.1).flatMap fun i =>
+    [[3 * i], [3 * i + 1], [3 * i + 2], [3 * i, 3 * i + 1],
+      [3 * i + 1, 3 * i + 2], [3 * i, 3 * i + 2]]
+
+private def columnWidth (rows : List ℕ) : ℕ := 4 * rows.length + 5
+
+private def columnWidths (s : SparseWire) : List ℕ :=
+  s.2.map columnWidth
+
+private def columnOffsets (p : ℕ × List (List ℕ)) : List ℕ :=
+  (p.2.map columnWidth).partialSums.dropLast.map (p.1 + ·)
+
+private def columnBases (s : SparseWire) : List ℕ :=
+  columnOffsets (3 * s.1, s.2)
+
+private def columnPairs (p : ℕ × List (List ℕ)) : List (ℕ × List ℕ) :=
+  (columnOffsets p).zip p.2
+
+private def erasedB7ColumnsAt (p : ℕ × List (List ℕ)) : List (List ℕ) :=
+  (columnPairs p).flatMap fun q => erasedB7Column (q.1, q.2)
+
+private def erasedB7ColumnRun (s : SparseWire) : List (List ℕ) × ℕ :=
+  (erasedB7ColumnsAt (3 * s.1, s.2),
+    3 * s.1 + (columnWidths s).sum)
+
+private def erasedB7Pad (base : ℕ) : List (List ℕ) :=
+  [[base], [base + 1], [base + 2], [base, base + 1], [base, base + 2],
+    [base + 1, base + 2], [base, base + 1, base + 2]]
+
+private def erasedB7SkeletonWire (s : SparseWire) : List (List ℕ) :=
+  erasedB7Rows s ++ (erasedB7ColumnRun s).1 ++ erasedB7Pad (erasedB7ColumnRun s).2
+
+private def wireOfSparse (s : Patch.Sparse) : SparseWire :=
+  (s.r, s.cols.map fun rows => rows.map Fin.val)
+
+private def erasedB7Skeleton (s : Patch.Sparse) : List (List ℕ) :=
+  erasedB7SkeletonWire (wireOfSparse s)
+
+private theorem erasedB7Edge_eq (a b : ℕ) :
+    erasedB7Edge (a, b) = (Patch.edgeRecord a b).ids := by
+  unfold erasedB7Edge Patch.edgeRecord Patch.Record.ids
+  split_ifs <;> rfl
+
+private theorem erasedB7Triangle_eq (a b c : ℕ) :
+    erasedB7Triangle (a, (b, c)) = (Patch.triangleRecord a b c).ids := rfl
+
+private theorem erasedB7PortEdge_eq {r : ℕ} (base k s : ℕ) (row : Fin r) (q t : ℕ) :
+    erasedB7PortEdge (base, (k, (s, (row.val, (q, t))))) =
+      (Patch.portEdgeRecord base k s row q t).ids := by
+  simp only [erasedB7PortEdge, Patch.portEdgeRecord, Patch.nextThree, Patch.collarId,
+    Patch.gapId, Patch.rowId, erasedB7Edge_eq, Patch.Record.ids]
+  split_ifs <;> rfl
+
+private theorem erasedB7StripTriangle_eq {r : ℕ} (base k s : ℕ) (row : Fin r)
+    (stage shape t : ℕ) :
+    erasedB7StripTriangle (base, (k, (s, (row.val, (stage, (shape, t)))))) =
+      (Patch.stripTriangleRecord base k s row stage shape t).ids := by
+  unfold erasedB7StripTriangle
+  rw [erasedB7Triangle_eq]
+  by_cases hshape : shape = 0
+  · simp [erasedB7StripArgs, Patch.stripTriangleRecord, Patch.nextThree,
+      Patch.collarId, Patch.gapId, Patch.rowId, hshape]
+    rfl
+  · simp [erasedB7StripArgs, Patch.stripTriangleRecord, Patch.nextThree,
+      Patch.collarId, Patch.gapId, Patch.rowId, hshape]
+
+private theorem erasedB7ColumnPort_eq {r : ℕ} (base k s : ℕ) (row : Fin r) :
+    erasedB7ColumnPort (base, (k, (s, row.val))) =
+      (Patch.emitColumnPort base k s row).map Patch.Record.ids := by
+  simp [erasedB7ColumnPort, Patch.emitColumnPort, erasedB7PortEdge_eq,
+    erasedB7StripTriangle_eq, Patch.collarId, List.map_flatMap, List.map_map,
+    Function.comp_def, Patch.Record.ids]
+
+private theorem zipIdx_start_eq {α : Type} (xs : List α) (start : ℕ) :
+    xs.zipIdx start = xs.zipIdx.map fun p => (p.1, start + p.2) := by
+  have h := List.map_snd_add_zipIdx_eq_zipIdx (l := xs) (n := start) (k := 0)
+  simp only [Nat.add_zero] at h
+  rw [← h]
+  apply List.map_congr_left
+  intro p hp
+  simp [Prod.map, Nat.add_comm]
+
+private theorem erasedB7ColumnPortsFrom_eq {r : ℕ} (base k start : ℕ)
+    (rows : List (Fin r)) :
+    erasedB7ColumnPortsFrom (base, (k, (start, rows.map Fin.val))) =
+      (Patch.emitColumnPorts base k start rows).map Patch.Record.ids := by
+  induction rows generalizing start with
+  | nil => simp [erasedB7ColumnPortsFrom, Patch.emitColumnPorts]
+  | cons row rows ih =>
+      simp only [erasedB7ColumnPortsFrom, List.map_cons, List.zipIdx_cons,
+        List.flatMap_cons, Patch.emitColumnPorts, List.map_append, Nat.zero_add]
+      rw [zipIdx_start_eq (rows.map Fin.val) 1]
+      have hhead :
+          erasedB7ColumnPort (base, (k, (start, row.val))) =
+            (Patch.emitColumnPort base k start row).map Patch.Record.ids :=
+        erasedB7ColumnPort_eq base k start row
+      have htail :
+          List.flatMap
+              (fun q => erasedB7ColumnPort (base, (k, (start + q.2, q.1))))
+              ((rows.map Fin.val).zipIdx.map fun p => (p.1, 1 + p.2)) =
+            (Patch.emitColumnPorts base k (start + 1) rows).map Patch.Record.ids := by
+        calc
+          _ = (rows.map Fin.val).zipIdx.flatMap
+                (fun q => erasedB7ColumnPort (base, (k, (start + (1 + q.2), q.1)))) := by
+              simp only [List.flatMap_map]
+          _ = (rows.map Fin.val).zipIdx.flatMap
+                (fun q => erasedB7ColumnPort (base, (k, (start + 1 + q.2, q.1)))) := by
+              apply List.flatMap_congr
+              intro q hq
+              exact congrArg (fun n => erasedB7ColumnPort (base, (k, (n, q.1)))) (by omega)
+          _ = (Patch.emitColumnPorts base k (start + 1) rows).map Patch.Record.ids := by
+              simpa [erasedB7ColumnPortsFrom] using ih (start + 1)
+      simp only [Nat.add_zero]
+      rw [hhead, htail]
+
+private theorem erasedB7ColumnPorts_eq {r : ℕ} (base k : ℕ) (rows : List (Fin r)) :
+    erasedB7ColumnPorts (base, (k, rows.map Fin.val)) =
+      (Patch.emitColumnPorts base k 0 rows).map Patch.Record.ids := by
+  simpa [erasedB7ColumnPorts] using erasedB7ColumnPortsFrom_eq base k 0 rows
+
+private theorem erasedB7Column_eq {r : ℕ} (base : ℕ) (rows : List (Fin r)) :
+    erasedB7Column (base, rows.map Fin.val) =
+      (Patch.emitColumn base rows.length rows rfl).map Patch.Record.ids := by
+  simp [erasedB7Column, Patch.emitColumn, Patch.emitColumnShellVertices,
+    Patch.emitColumnShellEdges, Patch.emitColumnShellTriangles, Patch.rimNext,
+    Patch.rimId, erasedB7ColumnPorts_eq, erasedB7Edge_eq, erasedB7Triangle_eq,
+    Patch.Record.ids, List.map_append, List.map_map, Function.comp_def]
+
+private theorem dropLast_map_eq {α β : Type} (f : α → β) (xs : List α) :
+    (xs.map f).dropLast = xs.dropLast.map f := by
+  induction xs with
+  | nil => rfl
+  | cons x xs ih =>
+      cases xs with
+      | nil => rfl
+      | cons y ys =>
+          simp only [List.dropLast_cons_cons, List.map_cons]
+          exact congrArg (fun zs => f x :: zs) ih
+
+private theorem columnOffsets_cons (base : ℕ) (rows : List ℕ) (cols : List (List ℕ)) :
+    columnOffsets (base, rows :: cols) = base :: columnOffsets (base + columnWidth rows, cols) := by
+  have hne : (cols.map columnWidth).partialSums ≠ [] := List.partialSums_ne_nil
+  simp only [columnOffsets, List.map_cons, List.partialSums_cons]
+  rw [show (0 :: (cols.map columnWidth).partialSums.map (columnWidth rows + ·)).dropLast =
+      0 :: (cols.map columnWidth).partialSums.dropLast.map (columnWidth rows + ·) by
+    cases h : (cols.map columnWidth).partialSums with
+    | nil => exact False.elim (hne h)
+    | cons head tail =>
+      cases tail with
+      | nil => rfl
+      | cons next tail =>
+          calc
+            (0 :: (head :: next :: tail).map (columnWidth rows + ·)).dropLast =
+                0 :: ((head :: next :: tail).map (columnWidth rows + ·)).dropLast := rfl
+            _ = 0 :: (head :: next :: tail).dropLast.map (columnWidth rows + ·) :=
+              congrArg (fun xs => 0 :: xs) <| dropLast_map_eq (columnWidth rows + ·)
+                (head :: next :: tail)]
+  simp [List.map_map, Function.comp_def, Nat.add_assoc]
+
+private theorem erasedB7ColumnsAt_cons (base : ℕ) (rows : List ℕ)
+    (cols : List (List ℕ)) :
+    erasedB7ColumnsAt (base, rows :: cols) =
+      erasedB7Column (base, rows) ++ erasedB7ColumnsAt (base + columnWidth rows, cols) := by
+  simp [erasedB7ColumnsAt, columnPairs, columnOffsets_cons]
+
+private theorem erasedB7ColumnsAt_eq {r : ℕ} (base : ℕ) (cols : List (List (Fin r))) :
+    erasedB7ColumnsAt (base, cols.map fun rows => rows.map Fin.val) =
+      (Patch.emitColumns base cols).1.map Patch.Record.ids := by
+  induction cols generalizing base with
+  | nil => simp [erasedB7ColumnsAt, columnPairs, columnOffsets,
+      Patch.emitColumns]
+  | cons rows cols ih =>
+      simp only [List.map_cons]
+      rw [erasedB7ColumnsAt_cons, Patch.emitColumns_cons]
+      simp only [List.map_append]
+      have htail :
+          erasedB7ColumnsAt (base + columnWidth (rows.map Fin.val),
+            cols.map fun xs => xs.map Fin.val) =
+            (Patch.emitColumns (base + 4 * rows.length + 5) cols).1.map Patch.Record.ids := by
+        have hbase : base + columnWidth (rows.map Fin.val) = base + 4 * rows.length + 5 := by
+          simp [columnWidth, List.length_map]
+          omega
+        simpa only [hbase] using ih (base + columnWidth (rows.map Fin.val))
+      rw [erasedB7Column_eq, htail]
+
+private theorem emittedColumnEnd_eq {r : ℕ} (base : ℕ) (cols : List (List (Fin r))) :
+    base + (cols.map fun rows => 4 * rows.length + 5).sum =
+      (Patch.emitColumns base cols).2 := by
+  induction cols generalizing base with
+  | nil => simp [Patch.emitColumns]
+  | cons rows cols ih =>
+      calc
+        base + (4 * rows.length + 5 + (cols.map fun xs => 4 * xs.length + 5).sum) =
+            (base + (4 * rows.length + 5)) + (cols.map fun xs => 4 * xs.length + 5).sum := by omega
+        _ = (Patch.emitColumns (base + 4 * rows.length + 5) cols).2 := ih _
+
+private theorem erasedB7ColumnRun_eq (s : Patch.Sparse) :
+    erasedB7ColumnRun (wireOfSparse s) =
+      ((Patch.emitColumnRun s).1.map Patch.Record.ids, (Patch.emitColumnRun s).2) := by
+  apply Prod.ext
+  · simpa [erasedB7ColumnRun, wireOfSparse, Patch.emitColumnRun] using
+      erasedB7ColumnsAt_eq (3 * s.r) s.cols
+  · simpa [erasedB7ColumnRun, columnWidths, columnWidth, wireOfSparse,
+      Patch.emitColumnRun, List.length_map, List.map_map, Function.comp_def] using
+        emittedColumnEnd_eq (3 * s.r) s.cols
+
+private theorem erasedB7Rows_eq (s : Patch.Sparse) :
+    erasedB7Rows (wireOfSparse s) = (Patch.emitRows s.r).map Patch.Record.ids := by
+  simp [erasedB7Rows, wireOfSparse, Patch.emitRows, Patch.emitRowBlock,
+    Patch.rowId, Patch.edgeRecord, Patch.Record.ids, List.map_flatMap]
+
+private theorem erasedB7Pad_eq (base : ℕ) :
+    erasedB7Pad base = (Patch.emitPad base).map Patch.Record.ids := by
+  simp [erasedB7Pad, Patch.emitPad, Patch.edgeRecord, Patch.triangleRecord,
+    Patch.Record.ids]
+
+private theorem erasedB7Skeleton_eq (s : Patch.Sparse) :
+    erasedB7Skeleton s = (Patch.emit s).map Patch.Record.ids := by
+  unfold erasedB7Skeleton erasedB7SkeletonWire
+  rw [erasedB7Rows_eq, erasedB7ColumnRun_eq]
+  simp [erasedB7Pad_eq, Patch.emit, List.map_append]
+
+private theorem erasedB7Rows_poly :
+    ComputableInPolyTime erasedB7Rows encSparseWire (encList (encList encUnary)) := by
+  polytime [erasedB7Rows]
+
+private theorem erasedB7Edge_poly :
+    ComputableInPolyTime erasedB7Edge (encProd encUnary encUnary) (encList encUnary) := by
+  polytime [erasedB7Edge]
+
+private theorem erasedB7Triangle_poly :
+    ComputableInPolyTime erasedB7Triangle
+      (encProd encUnary (encProd encUnary encUnary)) (encList encUnary) := by
+  polytime [erasedB7Triangle]
+
+attribute [local fun_prop] erasedB7Edge_poly erasedB7Triangle_poly
+
+private theorem erasedB7PortEdge_poly :
+    ComputableInPolyTime erasedB7PortEdge
+      (encProd encUnary (encProd encUnary (encProd encUnary
+        (encProd encUnary (encProd encUnary encUnary))))) (encList encUnary) := by
+  polytime [erasedB7PortEdge, erasedB7Edge]
+
+attribute [local fun_prop] erasedB7PortEdge_poly
+
+private theorem erasedB7StripTriangle_poly :
+    ComputableInPolyTime erasedB7StripTriangle
+      (encProd encUnary (encProd encUnary (encProd encUnary
+        (encProd encUnary (encProd encUnary (encProd encUnary encUnary))))))
+      (encList encUnary) := by
+  exact erasedB7Triangle_poly.comp (by polytime [erasedB7StripArgs])
+
+attribute [local fun_prop] erasedB7StripTriangle_poly
+
+private theorem erasedB7ColumnPort_poly :
+    ComputableInPolyTime erasedB7ColumnPort
+      (encProd encUnary (encProd encUnary (encProd encUnary encUnary)))
+      (encList (encList encUnary)) := by
+  polytime [erasedB7ColumnPort]
+
+attribute [local fun_prop] erasedB7ColumnPort_poly
+
+private theorem erasedB7ColumnPortsFrom_poly :
+    ComputableInPolyTime erasedB7ColumnPortsFrom
+      (encProd encUnary (encProd encUnary (encProd encUnary (encList encUnary))))
+      (encList (encList encUnary)) := by
+  polytime [erasedB7ColumnPortsFrom]
+
+attribute [local fun_prop] erasedB7ColumnPortsFrom_poly
+
+private theorem erasedB7ColumnPorts_poly :
+    ComputableInPolyTime erasedB7ColumnPorts
+      (encProd encUnary (encProd encUnary (encList encUnary)))
+      (encList (encList encUnary)) := by
+  polytime [erasedB7ColumnPorts]
+
+attribute [local fun_prop] erasedB7ColumnPorts_poly
+
+private theorem erasedB7Column_poly :
+    ComputableInPolyTime erasedB7Column (encProd encUnary (encList encUnary))
+      (encList (encList encUnary)) := by
+  polytime [erasedB7Column, erasedB7ColumnPorts]
+
+attribute [local fun_prop] erasedB7Column_poly
+
+private theorem columnWidth_poly :
+    ComputableInPolyTime columnWidth (encList encUnary) encUnary := by
+  polytime [columnWidth]
+
+attribute [local fun_prop] columnWidth_poly
+
+private theorem columnWidths_poly :
+    ComputableInPolyTime columnWidths encSparseWire (encList encUnary) := by
+  exact (ComputableInPolyTime.map columnWidth_poly).comp
+    (ComputableInPolyTime.snd encUnary (encList (encList encUnary)))
+
+attribute [local fun_prop] columnWidths_poly
+
+private theorem columnOffsets_poly :
+    ComputableInPolyTime columnOffsets
+      (encProd encUnary (encList (encList encUnary))) (encList encUnary) := by
+  polytime [columnOffsets, columnWidth]
+
+attribute [local fun_prop] columnOffsets_poly
+
+private theorem columnBases_poly :
+    ComputableInPolyTime columnBases encSparseWire (encList encUnary) := by
+  polytime [columnBases]
+
+attribute [local fun_prop] columnBases_poly
+
+private theorem erasedB7ColumnsAt_poly :
+    ComputableInPolyTime erasedB7ColumnsAt
+      (encProd encUnary (encList (encList encUnary))) (encList (encList encUnary)) := by
+  have hpairs : ComputableInPolyTime columnPairs
+      (encProd encUnary (encList (encList encUnary)))
+      (encList (encProd encUnary (encList encUnary))) := by
+    polytime [columnPairs]
+  have hbody : ComputableInPolyTime
+      (fun q : (ℕ × List (List ℕ)) × (ℕ × List ℕ) => erasedB7Column q.2)
+      (encProd (encProd encUnary (encList (encList encUnary)))
+        (encProd encUnary (encList encUnary))) (encList (encList encUnary)) := by
+    exact erasedB7Column_poly.comp
+      (ComputableInPolyTime.snd (encProd encUnary (encList (encList encUnary)))
+        (encProd encUnary (encList encUnary)))
+  exact ComputableInPolyTime.flatMapWithInput hpairs hbody
+
+attribute [local fun_prop] erasedB7ColumnsAt_poly
+
+private theorem erasedB7ColumnRun_poly :
+    ComputableInPolyTime erasedB7ColumnRun encSparseWire
+      (encProd (encList (encList encUnary)) encUnary) := by
+  polytime [erasedB7ColumnRun]
+
+attribute [local fun_prop] erasedB7ColumnRun_poly
+
+private theorem erasedB7Pad_poly :
+    ComputableInPolyTime erasedB7Pad encUnary (encList (encList encUnary)) := by
+  polytime [erasedB7Pad]
+
+attribute [local fun_prop] erasedB7Rows_poly erasedB7ColumnRun_poly erasedB7Pad_poly
+  columnBases_poly
+
+private theorem patchEmitWire_poly :
+    ComputableInPolyTime erasedB7SkeletonWire encSparseWire (encList (encList encUnary)) := by
+  polytime [erasedB7SkeletonWire]
+
+private theorem patchEmit_poly :
+    ComputableInPolyTime erasedB7Skeleton encSparse (encList (encList encUnary)) := by
+  have hwire : ComputableInPolyTime wireOfSparse encSparse encSparseWire := by
+    apply ComputableInPolyTime.of_eq
+    intro s
+    -- The dependent finite encoding stores each index in the same unary word.
+    cases s with
+    | mk r cols =>
+      rw [encSparse_apply]
+      simp only [wireOfSparse, encSparseWire, encProd_apply, encSparseFields,
+        encSparseCols]
+      simp only [encBits_apply]
+      rw [encFinColsVals]
+  exact (by
+    change ComputableInPolyTime (erasedB7SkeletonWire ∘ wireOfSparse) encSparse
+      (encList (encList encUnary))
+    exact patchEmitWire_poly.comp hwire)
+
+private def wireTriangles (w : List (List ℕ) × List Bool × ℕ) : List (List ℕ) :=
+  w.1.filter fun q => q.length == 3
+
+private theorem wireRecords_triangles (P : Patch.Sparse) (target : List Bool) (k : ℕ) :
+    wireTriangles (wireRecords P target k) = triangleRecords P := by
+  have hv : List.filter (fun q : List ℕ => q.length == 3)
+      ((List.range (vertexCount P)).map fun v => [v]) = [] := by
+    apply List.filter_eq_nil_iff.mpr
+    intro q hq
+    obtain ⟨v, _, rfl⟩ := List.mem_map.mp hq
+    simp
+  have he : List.filter (fun q : List ℕ => q.length == 3) (edgeRecords P) = [] := by
+    apply List.filter_eq_nil_iff.mpr
+    intro q hq
+    simp [edgeRecords_length_each P q hq]
+  have ht : List.filter (fun q : List ℕ => q.length == 3) (triangleRecords P) =
+      triangleRecords P := by
+    apply List.filter_eq_self.mpr
+    intro q hq
+    simp [triangleRecords_length_each P q hq]
+  rw [wireTriangles, wireRecords_faces, List.filter_append, List.filter_append, hv, he, ht]
+  simp
 
 private def tripleInRange (q : ℕ) (t : ThreeDMTriple) : Bool :=
   decide (t.w < q) && decide (t.x < q) && decide (t.y < q)

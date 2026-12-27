@@ -54,6 +54,27 @@ noncomputable def toDiagram (T : SliceBarcodeTemplate g r)
 
 end SliceBarcodeTemplate
 
+namespace Internal
+
+/-- A `filterMap` whose guard holds on every element of the multiset is the
+corresponding `map`. -/
+theorem filterMap_dite_some_eq_map {α β : Type*} (s : Multiset α)
+    (p : α → Prop) [DecidablePred p] (f : α → β)
+    (hp : ∀ x ∈ s, p x) :
+    s.filterMap (fun x => if _h : p x then some (f x) else none) = s.map f := by
+  induction s using Multiset.induction_on with
+  | empty => simp
+  | @cons x s ih =>
+      have hx : p x := hp x (by simp)
+      have hs : ∀ y ∈ s, p y := fun y hy => hp y (by simp [hy])
+      have hfx : (if _h : p x then some (f x) else none) = some (f x) := by
+        simp [hx]
+      rw [Multiset.filterMap_cons_some
+        (fun y => if h : p y then some (f y) else none) x s hfx]
+      rw [Multiset.map_cons, ih hs]
+
+end Internal
+
 end MatrixPresentation
 
 end TDA.Persistence

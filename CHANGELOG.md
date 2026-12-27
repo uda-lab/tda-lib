@@ -8,6 +8,17 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `TDA.Persistence.MatrixPresentationSliceTemplateLabels` reindexes slice templates to client
+  occurrence labels. `MatrixPresentation.SliceBarcodeTemplate.finitePart_toDiagram` gives the
+  finite part of an evaluated template; `finiteTokens_eq_of_finitePart` recovers the finite
+  tokens from it when every token is strictly ordered on the line and the entrance-height map is
+  injective on strictly ordered label pairs; and
+  `finiteTokenEquiv` with `finiteTokenEquiv_label` gives a label-preserving equivalence onto the
+  template's finite occurrences from a client occurrence type whose labels list the finite tokens
+  with multiplicity.
+  `TDA.Persistence.SliceOccurrenceLabelClientExamples` reindexes the matching returned by
+  `weightedSliceBottleneck_active_cost_on_cell` to fresh client labels and keeps its cost equal
+  to the actual ordinary bottleneck at two parameters of one joint sign cell.
 - `TDAFrontier.Persistence.Morse.Optimal.HardnessEmit` adds natural-number emitters for the
   B7 patch stream and the rooted, size-bucketed face list of `toWire`, with polynomial-time
   certificates under unary IDs. `rawEmit_eq` identifies the raw stream with
@@ -74,6 +85,10 @@ cross-version compatibility promise.
   `chartDiagram_essentialBirths_eq`, and `runStored_winner_chartDiagrams_eq`,
   `denominator_mem_common_dvd` and `denominator_mem_common_dvd_right` to expose the validation
   branch and endpoint-index bridges used by those clients.
+- `TDA.Persistence.CountedResourceBarcodeClientExamples` chains counted barcode output through
+  the semantic ordinary-barcode result. `barcodeOutputListsDiagram` constructs a real diagram from
+  supplied output lists, and `barcodeOutputListsDiagram_eq_of_eq` identifies it with
+  `barcodeOutputDiagram` when those lists equal the executable output.
 - Supplied constructible-height presentations now expose their graph comparison through
   `RGraph.HeightPresentation.reebGraphOfHeightIso`, identifying that presentation graph with
   the graph selected by `RGraph.reebGraphOfHeight`. The companion
@@ -202,6 +217,8 @@ cross-version compatibility promise.
   computability under unary 3DM and right-nested equation-wire encodings. The correspondence
   theorem identifies equation feasibility with perfect three-dimensional matching. Reusable
   list/count certificates are exposed from `TDAFrontier.Basic.ListCounts`.
+- `TDA.Simplicial.Localization.encCycle` defines the right-nested Boolean-list encoding
+  of an explicit cycle wire, with unary face entries and a binary support threshold.
 
 - Finite-grid interleaving tests in `TDA.Reeb.Complexity.RoundTrip`: `Round` records the two
   composite maps on a second grid, and `tables_iff` characterizes specified-radius interleavings
@@ -495,6 +512,13 @@ cross-version compatibility promise.
   support checks, and certifies its list-length-bounded wire scan as polynomial-time. The raw
   signed cross-product comparison `shiftedRatCodeLE` is correct for positive denominators and is
   certified under the nested rational-code encoding.
+
+- `TDAFrontier.Persistence.InterleavingComplexity.Certificate` implements the exact-length
+  `wireCertificateCheck`. The TDA bridge `TDA.Persistence.InterleavingComplexity.decode_rowMajor_reads`
+  records all six row-major wire offsets. `wireCertificateCheck_iff` identifies accepted wires
+  with the six support and four matrix conditions of `ValidAt 1` on the decoded matrices, and
+  `wireCertificateCheck_poly` certifies this exact checker under `encProd encPair encBits` to
+  `encBool`.
 
 - Unit-edge subdivision with independent collars: `TDA.Simplicial.Localization.mesh` subdivides a
   `Plan` (a complex of dimension at most two with positive edge weights and a positive collar
