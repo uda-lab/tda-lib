@@ -292,6 +292,9 @@ cross-version compatibility promise.
   threshold `3 * k` computed in binary. `TDAFrontier.Basic.ListPrefixes` provides
   exclusive prefix-sum lookup and ordered offset-zip certificates for the other Frontier
   families.
+- `TDA.Simplicial.Localization.unit_hard` proves that the exact unit-weight cycle language
+  `cycleYes` is NP-hard under `encCycle`, composing the reductions `systemOfDM` and `emitUnit`
+  with the NP-hardness of three-dimensional matching.
 
 - Finite-grid interleaving tests in `TDA.Reeb.Complexity.RoundTrip`: `Round` records the two
   composite maps on a second grid, and `tables_iff` characterizes specified-radius interleavings
@@ -611,6 +614,13 @@ cross-version compatibility promise.
   with Frontier's first-occurrence relabeling; `emit_eq_emitMask_of_syntax` identifies I11's
   valid-CNF emitter with the concrete mask emitter. The TDA bridge `denseFormula_index_eq_idxOf`
   exposes the index equation needed for that comparison.
+
+- `TDAFrontier.Persistence.InterleavingComplexity.Hardness` proves `cnfToMask_poly`, a
+  polynomial-time certificate for I11's total CNF-to-mask encoder `maskOf` from `encCNF` to
+  `encOption encMask`. The TDA equations `tests_allowA_eq`, `tests_allowB_eq`, `tests_must_eq`,
+  `corner_banF_eq` and `corner_banG_eq` state the masks of `tests` and `corner` at natural
+  indices through `literalCode`, `testsAllowANat`, `testsAllowBNat`, `testsMustNat`,
+  `cornerSlackNat`, `cornerBanFNat` and `cornerBanGNat`.
 
 - Unit-edge subdivision with independent collars: `TDA.Simplicial.Localization.mesh` subdivides a
   `Plan` (a complex of dimension at most two with positive edge weights and a positive collar

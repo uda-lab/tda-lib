@@ -5,4 +5,3 @@ import TDAFrontier
 #print axioms TDAFrontier.Basic.exists_fin_get
 #print axioms TDAFrontier.Basic.partialSums_dropLast_getD
 #print axioms TDAFrontier.Basic.zip_map_partialSums_dropLast_eq_prefix
-#print axioms TDAFrontier.Basic.partialSums_dropLast_getD._proof_1_1
