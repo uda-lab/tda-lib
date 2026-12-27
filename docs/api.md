@@ -7832,6 +7832,17 @@ comparison, equality of `1/2` and `2/4`, addition to `8/8`, subtraction to posit
 zero-denominator and negative-zero inputs, invalid-shift fallback, and empty, equal-height and
 increasing-grid scans.
 
+Import `TDAFrontier.Reeb.Complexity.Encoding` for the total raw scans `validPair` and `validReeb`.
+`validPair_eq_readPair_isSome` and `validReeb_eq_readR_isSome` identify them with parser success
+on every raw code. Both scans check exact block counts, false vertex markers and binary endpoints
+against adjacent widths. The TDA wire bridges `TDA.Reeb.Complexity.readPair_isSome_eq` and
+`TDA.Reeb.Complexity.readR_layer_reads` expose the raw diagram reads;
+`TDA.Reeb.Complexity.WireDiagram.read_asMerge_isSome_eq` identifies merge acceptance with a
+singleton terminal level and ascending left indices in every gap. `validMerge_poly` certifies the
+existing `validMerge` validator, alongside `validPair_poly` and `validReeb_poly`: the pair scan
+uses `encIso`, and the Reeb and merge certificates use `encDecision`. Reeb syntax preserves
+parallel arc occurrences; merge syntax rejects repeated left indices.
+
 ### Geometric smoothing and distance formulas
 
 For every finite real graph `A` and every radius `ε ≥ 0`,
