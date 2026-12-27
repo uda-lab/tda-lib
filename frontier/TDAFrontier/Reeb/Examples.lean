@@ -5,6 +5,7 @@ namespace TDAFrontier.Reeb.Examples
 open TDA.Reeb.Complexity
 
 private def twoHeights : List FractionCode := [(true, 2, 4), (false, 3, 2)]
+private def descendingHeights : List FractionCode := [(false, 3, 2), (true, 2, 4)]
 private def unitRadius : FractionCode := (false, 1, 1)
 private def zeroRadius : FractionCode := (false, 0, 1)
 private def firstExpansion : List FractionCode :=
@@ -55,9 +56,9 @@ example : aroundCode [(false, 1, 2), (false, 2, 4)] unitRadius = [] := by decide
 
 example : cellCodes [(false, 1, 2), (false, 2, 4)] = [] := by decide
 
-example : aroundCode [(false, 2, 4), (false, 1, 2)] unitRadius = [] := by decide
+example : aroundCode descendingHeights unitRadius = [] := by decide
 
-example : cellCodes [(false, 2, 4), (false, 1, 2)] = [] := by decide
+example : cellCodes descendingHeights = [] := by decide
 
 example : aroundCode twoHeights (false, 0, 0) = [] := by decide
 

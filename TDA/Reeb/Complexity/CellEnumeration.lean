@@ -42,29 +42,6 @@ theorem cells_length_le (n : ℕ) : (cells n).length ≤ 1 + (n + 3)^2 := by
       (List.length_filterMap_le (f := validPair)
         (List.finRange (n + 3) ×ˢ List.finRange (n + 3)))
 
-private theorem map_filterMap_code {α β γ : Type} (l : List α)
-    (f : α → Option β) (g : β → γ) :
-    (l.filterMap f).map g = l.filterMap (fun a => (f a).map g) := by
-  induction l with
-  | nil => rfl
-  | cons a l ih => cases h : f a <;> simp [h, ih]
-
-private theorem filterMap_map_code {α β γ : Type} (l : List α)
-    (f : α → β) (g : β → Option γ) :
-    (l.map f).filterMap g = l.filterMap (fun a => g (f a)) := by
-  induction l with
-  | nil => rfl
-  | cons a l ih => cases h : g (f a) <;> simp [h, ih]
-
-private theorem filterMap_flatMap_code {α β γ : Type} (l : List α)
-    (f : α → List β) (g : β → Option γ) :
-    (l.flatMap f).filterMap g = l.flatMap (fun a => (f a).filterMap g) := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-      simp only [List.flatMap_cons, List.filterMap_append]
-      rw [ih]
-
 private theorem pairRow_code (i : ℕ) (js : List ℕ) :
     ((js.map (Prod.mk i)).filterMap fun p =>
       if p.1 < p.2 then some (some p) else none) =
@@ -80,7 +57,7 @@ private theorem rangeProduct_filterMap_code (m : ℕ) :
         ((List.range m).filter fun j => decide (i < j)).map (fun j => some (i, j)) := by
   change ((List.range m).flatMap fun i => (List.range m).map (Prod.mk i)).filterMap
       (fun p => if p.1 < p.2 then some (some p) else none) = _
-  rw [filterMap_flatMap_code]
+  rw [List.filterMap_flatMap]
   exact List.flatMap_congr fun i _ => pairRow_code i (List.range m)
 
 private theorem finRangeProduct_map_code (m : ℕ) :
@@ -102,7 +79,7 @@ theorem cells_map_code (n : ℕ) :
   change none ::
       ((List.finRange (n + 3) ×ˢ List.finRange (n + 3)).filterMap validPair).map
         (fun c => c.map (fun p => (p.val.1.val, p.val.2.val))) = _
-  rw [map_filterMap_code]
+  rw [List.map_filterMap]
   have hvalid : ∀ p : Fin (n + 3) × Fin (n + 3),
       (validPair p).map (fun c => c.map (fun q => (q.val.1.val, q.val.2.val))) =
         (if p.1.val < p.2.val then some (some (p.1.val, p.2.val)) else none) := by
@@ -121,7 +98,9 @@ theorem cells_map_code (n : ℕ) :
   rw [hfun]
   change none :: (List.finRange (n + 3) ×ˢ List.finRange (n + 3)).filterMap
       (fun p => codePair (valPair p)) = _
-  rw [← filterMap_map_code (l := List.finRange (n + 3) ×ˢ List.finRange (n + 3))
+  change none :: (List.finRange (n + 3) ×ˢ List.finRange (n + 3)).filterMap
+      (codePair ∘ valPair) = _
+  rw [← List.filterMap_map (l := List.finRange (n + 3) ×ˢ List.finRange (n + 3))
     (f := valPair) (g := codePair)]
   rw [finRangeProduct_map_code, rangeProduct_filterMap_code]
 

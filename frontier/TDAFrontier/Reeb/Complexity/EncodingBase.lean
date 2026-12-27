@@ -499,16 +499,6 @@ private theorem one_shift_numerator_size_bound (a b : FractionCode) (subtract : 
 private theorem one_shift_denominator_size_bound (a b : FractionCode) :
     (a.2.2 * b.2.2).size ≤ a.2.2.size + b.2.2.size := Nat.size_mul_le _ _
 
-private theorem two_shift_denominator_size_bound (a b c : FractionCode) :
-    (a.2.2 * b.2.2 * c.2.2).size ≤
-      a.2.2.size + b.2.2.size + c.2.2.size := by
-  calc
-    (a.2.2 * b.2.2 * c.2.2).size ≤ (a.2.2 * b.2.2).size + c.2.2.size :=
-      Nat.size_mul_le _ _
-    _ ≤ a.2.2.size + b.2.2.size + c.2.2.size := by
-      have h := Nat.size_mul_le a.2.2 b.2.2
-      omega
-
 private theorem encFraction_length (c : FractionCode) :
     (encFraction c).length = 2 * c.2.1.size + c.2.2.size + 4 := by
   change (encProd encBool (encProd encNat encNat) c).length = _
