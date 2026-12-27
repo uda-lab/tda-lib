@@ -24,6 +24,10 @@ cross-version compatibility promise.
   finranks; and
   `TDA.Persistence.CompactSliceMaximizationClientExamples.interior_candidate_slice_value`
   identifies an interior candidate's actual slice.
+- Downstream interleaving and partner clients in
+  `TDA.Persistence.InterleavingsClientExamples` use fresh modules and diagrams through public
+  imports. `TDA.Persistence.finitePart_add` and `TDA.Persistence.finitePart_singleton` expose
+  finite-part multiset laws used to enumerate a two-point diagram and verify its unique partner.
 - Supplied constructible-height presentations now expose their graph comparison through
   `RGraph.HeightPresentation.reebGraphOfHeightIso`, identifying that presentation graph with
   the graph selected by `RGraph.reebGraphOfHeight`. The companion

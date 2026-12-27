@@ -7,6 +7,7 @@ import TDA.Persistence.CenteredImageSmoothingDimensions
 import TDA.Persistence.CenteredImageSmoothingInterleaving
 import TDA.Persistence.CenteredImageSmoothingLeftBounded
 import TDA.Persistence.LeftBoundedQTameIsometry
+import TDA.Persistence.DiagramLaws
 import TDA.Persistence.DiagramBottleneckIsolated
 import TDA.Persistence.DiagramBottleneckLaws
 
@@ -211,46 +212,40 @@ theorem partnerClientFiniteMatching_cost_lt :
     finitePairCost, diagonalCost, essentialPairCost]
 
 def isolatedClientDiagram : Diagram ℝ where
-  points := {((2 : ℝ), (8 : WithTop ℝ))}
+  points := {((2 : ℝ), ((8 : ℝ) : WithTop ℝ))} +
+    {((20 : ℝ), ((26 : ℝ) : WithTop ℝ))}
   offDiagonal := by
     intro p hp
-    simp only [Multiset.mem_singleton] at hp
-    subst p
-    norm_num
+    simp only [Multiset.mem_add, Multiset.mem_singleton] at hp
+    rcases hp with hp | hp <;> subst p <;> norm_num
 
-def isolatedClientEnumeration (_ : Fin 1) : ℝ × ℝ := (2, 8)
+def isolatedClientEnumeration (i : Fin 2) : ℝ × ℝ :=
+  if i.val = 0 then ((2 : ℝ), 8) else (20, 26)
 
 theorem isolatedClientEnumeration_spec :
-    (Finset.univ : Finset (Fin 1)).val.map isolatedClientEnumeration =
+    (Finset.univ : Finset (Fin 2)).val.map isolatedClientEnumeration =
       finitePart isolatedClientDiagram.points := by
-  rw [finitePart]
-  change ((2, 8) : ℝ × ℝ) ::ₘ 0 =
-    Multiset.filterMap
-      (fun p : ℝ × WithTop ℝ =>
-        match p.2 with
-        | none => none
-        | some d => some (p.1, d))
-      (((2 : ℝ), (8 : WithTop ℝ)) ::ₘ 0)
-  rw [Multiset.filterMap_cons_some
-    (f := fun p : ℝ × WithTop ℝ =>
-      match p.2 with
-      | none => none
-      | some d => some (p.1, d))
-    (a := ((2 : ℝ), (8 : WithTop ℝ))) (s := 0)
-    (b := ((2 : ℝ), (8 : ℝ))) (by rfl)]
-  simp
+  change (Finset.univ : Finset (Fin 2)).val.map isolatedClientEnumeration =
+    finitePart
+      ({((2 : ℝ), ((8 : ℝ) : WithTop ℝ))} +
+        {((20 : ℝ), ((26 : ℝ) : WithTop ℝ))})
+  rw [finitePart_add]
+  rw [finitePart_singleton, finitePart_singleton]
+  simp [isolatedClientEnumeration]
+  rfl
 
 theorem isolatedClient_uniquePartner :
-    ∃! j : Fin 1,
+    ∃! j : Fin 2,
       finitePairCost (isolatedClientEnumeration 0) (isolatedClientEnumeration j) ≤ 0 := by
   have hdiag : (1 : ℝ≥0∞) ≤ diagonalCost (isolatedClientEnumeration 0) := by
     norm_num [isolatedClientEnumeration, diagonalCost]
-  have hsep : ∀ i' : Fin 1, i' ≠ 0 →
+  have hsep : ∀ i' : Fin 2, i' ≠ 0 →
       (1 : ℝ≥0∞) ≤ finitePairCost (isolatedClientEnumeration 0)
         (isolatedClientEnumeration i') := by
     intro i' hi
     fin_cases i'
-    exact (hi rfl).elim
+    · exact (hi rfl).elim
+    · norm_num [isolatedClientEnumeration, finitePairCost]
   have hself : bottleneck isolatedClientDiagram isolatedClientDiagram ≤ 0 := by
     rw [bottleneck_self]
   exact existsUnique_partner_of_bottleneck_le

@@ -2611,6 +2611,13 @@ obtained when that factor is omitted.
 `MatrixPresentationSliceActiveCostExamples.ordinaryBarcode_transport_addRight_one` applies the
 transport theorem to translation by one.
 
+### Finite parts of diagrams
+
+`TDA.Persistence.finitePart_add` states that extracting finite diagram points preserves multiset
+addition. `TDA.Persistence.finitePart_singleton` identifies the finite part of one point with a
+finite death as its endpoint pair. `TDA.Persistence.InterleavingsClientExamples` uses these laws
+to enumerate fresh finite diagram data through the public interface.
+
 ### Rational-height executable barcodes
 
 `TDA.Persistence.Reduction.PresentationBarcode` orders generator and relation

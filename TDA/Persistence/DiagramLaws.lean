@@ -13,6 +13,29 @@ def finitePart {α : Type u} [LinearOrder α]
     | none => none
     | some d => some (p.1, d)
 
+/-- The finite part preserves addition of diagram point multisets. -/
+theorem finitePart_add {α : Type u} [LinearOrder α]
+    (s t : Multiset (α × WithTop α)) :
+    finitePart (s + t) = finitePart s + finitePart t :=
+  Multiset.filterMap_add _ _ _
+
+/-- A finite diagram point contributes its endpoint pair to the finite part. -/
+@[simp] theorem finitePart_singleton {α : Type u} [LinearOrder α] (a b : α) :
+    finitePart ({(a, (b : WithTop α))} : Multiset (α × WithTop α)) = {(a, b)} := by
+  rw [finitePart]
+  change Multiset.filterMap (fun q : α × WithTop α =>
+    match q.2 with
+    | none => none
+    | some d => some (q.1, d))
+      (((a, (b : WithTop α)) ::ₘ 0)) = {(a, b)}
+  rw [Multiset.filterMap_cons_some
+    (f := fun q : α × WithTop α =>
+      match q.2 with
+      | none => none
+      | some d => some (q.1, d))
+    (a := (a, (b : WithTop α))) (s := 0) (b := (a, b)) (by rfl)]
+  simp
+
 def essentialPart {α : Type u} [LinearOrder α]
     (s : Multiset (α × WithTop α)) : Multiset α :=
   s.filterMap fun p => match p.2 with
