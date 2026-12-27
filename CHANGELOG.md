@@ -8,6 +8,7 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `ofFn_blocks_group` lists the group positions of all atoms of `blocks xs` in order.
 - `TDAFrontier.Reeb.Complexity.Membership` proves that deciding a Reeb interleaving and deciding a
   strict-cut merge interleaving at a given rational radius are in NP (`reeb_mem_NP`,
   `merge_mem_NP`). The verifiers `verifyR` and `verifyM` read a witness of `verifyExact` padded by
