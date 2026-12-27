@@ -8,6 +8,12 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `TDAFrontier.Persistence.Morse.Optimal.HardnessEmit` adds natural-number emitters for the
+  B7 patch stream and the rooted, size-bucketed face list of `toWire`, with polynomial-time
+  certificates under unary IDs. `rawEmit_eq` identifies the raw stream with
+  `(Patch.emit s).map Patch.Record.ids`, and `toWire_faces_eq_rawRootedFaces` identifies the
+  rooted bucket list with the faces of `toWire`.
+
 - `TDAFrontier.Persistence.Morse.Optimal.Hardness` defines the vertex-cover reduction `reduceVC`
   to rooted Morse wires through the dense graph of a source graph, proves that it preserves
   membership (`reduceVC_iff`), that every output decodes to a connected rooted complex of
