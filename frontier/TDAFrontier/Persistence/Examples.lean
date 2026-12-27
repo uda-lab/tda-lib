@@ -68,7 +68,8 @@ example : reduceVC ⟨sparse, 2⟩ ∈ morseYes := by
 
 /-- The budget `3` exceeds the two declared vertices: the output is the fixed single-edge wire
 with budget `0`, which is rejected. -/
-example : reduceVC ⟨sparse, 3⟩ = toWire singleEdge 0 ∧ reduceVC ⟨sparse, 3⟩ ∉ morseYes := by
+example :
+    reduceVC ⟨sparse, 3⟩ = toWire singleEdge 0 ∧ reduceVC ⟨sparse, 3⟩ ∉ morseYes := by
   refine ⟨reduceVC_of_lt _ (by rw [sparse_card]; decide), ?_⟩
   rw [← reduceVC_iff, mem_VertexCover_iff_exists_card_le]
   rintro ⟨h, -⟩
@@ -114,7 +115,8 @@ example {xs : Input} (hdecode : decodeFaces (reduceVC ⟨empty, 0⟩).1 = some x
   rw [empty_zero, decodeFaces_toWire] at hdecode
   cases Option.some.inj hdecode
   have hcheck := (check_eq_true_iff _ c.pairs c.rank).mpr ⟨c.isMatching, c.isTopologicalRank⟩
-  obtain ⟨Q, hQ, hle⟩ := (reaches_iff_checked _ c.pairs.length).mpr ⟨c.pairs, le_rfl, c.rank, hcheck⟩
+  obtain ⟨Q, hQ, hle⟩ :=
+    (reaches_iff_checked _ c.pairs.length).mpr ⟨c.pairs, le_rfl, c.rank, hcheck⟩
   obtain ⟨R, hR, hbest⟩ := exists_optimal_matching (denseGraph empty)
   obtain ⟨S, -, hcount, -⟩ := optimal_pair_count (denseGraph empty) R hR hbest
   have hcap := empty_capacity
@@ -162,7 +164,8 @@ private theorem max_pairs_add_le (G : Graph) (b : ℕ)
     (c : CertifiedMatching (input G)) :
     c.pairs.length + b ≤ capacity G := by
   have hcheck := (check_eq_true_iff _ c.pairs c.rank).mpr ⟨c.isMatching, c.isTopologicalRank⟩
-  obtain ⟨Q, hQ, hle⟩ := (reaches_iff_checked G c.pairs.length).mpr ⟨c.pairs, le_rfl, c.rank, hcheck⟩
+  obtain ⟨Q, hQ, hle⟩ :=
+    (reaches_iff_checked G c.pairs.length).mpr ⟨c.pairs, le_rfl, c.rank, hcheck⟩
   obtain ⟨R, hR, hbest⟩ := exists_optimal_matching G
   obtain ⟨S, hS, hcount, -⟩ := optimal_pair_count G R hR hbest
   have := hbest Q hQ
@@ -188,6 +191,12 @@ private theorem max_pairs_of_edge (G : Graph) (hcap : capacity G = 253)
   have h2 := le_max_pairs G 1 hk c hmax
   omega
 
+/-- The fixed output, for the sparse graph at budget `3` and the empty graph at budget `1`, has
+root label `78` and `590` faces. -/
+example : rootId singleEdge = 78 ∧ (toWire singleEdge 0).1.length = 590 := by
+  rw [rootId_eq, toWire_record_count]
+  exact ⟨rfl, rfl⟩
+
 /-- The fixed output decodes to the single-edge input, whose maximum certified matchings have
 `252` pairs; this covers the sparse graph at budget `3` and the empty graph at budget `1`. -/
 example (c : CertifiedMatching (input singleEdge))
@@ -208,7 +217,8 @@ example (c : CertifiedMatching (input (denseGraph sparse)))
       d.pairs.length ≤ c.pairs.length) :
     c.pairs.length = 252 := by
   have hedge : ((⟨0, by rw [sparse_n]; decide⟩ : Fin (denseGraph sparse).n),
-      (⟨1, by rw [sparse_n]; decide⟩ : Fin (denseGraph sparse).n)) ∈ (denseGraph sparse).edges :=
+      (⟨1, by rw [sparse_n]; decide⟩ : Fin (denseGraph sparse).n)) ∈
+      (denseGraph sparse).edges :=
     (mem_denseGraph_edges sparse _ _).mpr ⟨Fin.mk_lt_mk.mpr (by decide), by decide⟩
   refine max_pairs_of_edge (denseGraph sparse)
     (by rw [capacity_eq, sparse_edges]; simp only [sparse_n]) (fun S hS => ?_)

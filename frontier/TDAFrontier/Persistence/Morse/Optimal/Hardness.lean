@@ -318,12 +318,14 @@ theorem exists_max_certifiedMatching (G : Graph) :
       ∀ d : TDA.Persistence.Morse.MatchingInput.CertifiedMatching (input G),
         d.pairs.length ≤ c.pairs.length := by
   obtain ⟨R, hR, hbest⟩ := exists_optimal_matching G
-  obtain ⟨ps, hps, rank, hcheck⟩ := (reaches_iff_checked G (pairs (target G) R)).mp ⟨R, hR, le_rfl⟩
+  obtain ⟨ps, hps, rank, hcheck⟩ :=
+    (reaches_iff_checked G (pairs (target G) R)).mp ⟨R, hR, le_rfl⟩
   obtain ⟨c, rfl⟩ := certified_of_check ps rank hcheck
   refine ⟨c, fun d => ?_⟩
   have hd := (TDA.Persistence.Morse.MatchingInput.check_eq_true_iff _ d.pairs d.rank).mpr
     ⟨d.isMatching, d.isTopologicalRank⟩
-  obtain ⟨Q, hQ, hle⟩ := (reaches_iff_checked G d.pairs.length).mpr ⟨d.pairs, le_rfl, d.rank, hd⟩
+  obtain ⟨Q, hQ, hle⟩ :=
+    (reaches_iff_checked G d.pairs.length).mpr ⟨d.pairs, le_rfl, d.rank, hd⟩
   exact hle.trans ((hbest Q hQ).trans hps)
 
 /-- Every output decodes to an input with a maximum certified matching. -/
