@@ -16,8 +16,9 @@ cross-version compatibility promise.
   (`reduceVC_optimal_threshold`, `reduceVC_optimal_critical_threshold`).
   `TDAFrontier.Persistence.Morse.Optimal.HardnessEncoding` fixes the length-framed wire encoding
   (`encLengthFramedList`, `encFace`, `encFaces`, `encMorse`) with polynomial-time framing
-  conversions, and certifies the dense edge scan (`denseEdges_poly`) and the raw port columns of
-  the dense graph (`rawPortColumns_poly`), which agree with `ports` (`rawPortColumns_eq`).
+  conversions, and certifies the dense edge scan (`denseEdges_poly`) and the raw port columns
+  (`rawPortColumns_poly`, and `portColumnsVC_poly` for the dense graph of the encoded instance),
+  which agree with `ports` (`rawPortColumns_eq`, `rawPortColumns_denseGraph`).
 
 - Shared Reeb wire encodings and raw arithmetic in
   `TDAFrontier.Reeb.Complexity.Encoding` provide
