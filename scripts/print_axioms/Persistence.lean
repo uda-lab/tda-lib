@@ -11169,3 +11169,8 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.LabeledOccurrenceInterleavingExamples.clientInterleaving
 #print axioms TDA.Persistence.LabeledOccurrenceInterleavingExamples.nonempty_realInterleaving_one
 #print axioms TDA.Persistence.LabeledOccurrenceInterleavingExamples.canonical_multiplicities
+#print axioms TDA.Persistence.InterleavingComplexity.checkAt_one
+#print axioms TDA.Persistence.InterleavingComplexity.checkAt_witness_iff
+#print axioms TDA.Persistence.InterleavingComplexity.checkAt_eq_true_iff
+#print axioms TDA.Persistence.InterleavingComplexity.checkAt_length
+#print axioms TDA.Persistence.InterleavingComplexity.checkAt_iff

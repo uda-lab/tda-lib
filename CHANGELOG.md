@@ -8,6 +8,11 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `TDA.Persistence.InterleavingComplexity.checkAt` checks an encoded interleaving certificate at
+  a caller-supplied natural shift. `checkAt_witness_iff` and `checkAt_eq_true_iff` identify
+  acceptance with `ValidAt` of the decoded certificate, `checkAt_iff` identifies existence of an
+  accepted list with a coordinate interleaving at that shift, and `checkAt_one` recovers
+  `checkOne`.
 - `TDA.Persistence.MatrixPresentationSliceTemplateLabels` reindexes slice templates to client
   occurrence labels. `MatrixPresentation.SliceBarcodeTemplate.finitePart_toDiagram` gives the
   finite part of an evaluated template; `finiteTokens_eq_of_finitePart` recovers the finite

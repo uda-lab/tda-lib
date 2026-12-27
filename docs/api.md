@@ -3360,6 +3360,16 @@ length of any accepted list for those validated inputs. `checkOne_iff` character
 of an accepted list by `oneYes I`, meaning successful validation and existence of a coordinate
 one-interleaving of the resulting presented modules.
 
+`checkAt δ I w` is the same check at a caller-supplied natural shift `δ`: support is tested at
+`δ` and `δ + δ`, and `checkAt_one` states `checkAt 1 I w = checkOne I w`.
+`checkAt_witness_iff` characterizes acceptance by successful validation and `ValidAt δ` of the
+decoded certificate, with `δ` read in `ℝ≥0`; `checkAt_eq_true_iff` is the same equivalence for a
+given validated pair and a list of the exact length. `checkAt_length` gives the length of any
+accepted list, and `checkAt_iff` characterizes existence of an accepted list by successful
+validation and a coordinate `δ`-interleaving of the presented modules.
+`TDA.Persistence.InterleavingCheckAtClientExamples` evaluates one certificate that is accepted
+at shift three and rejected at shift two.
+
 ### Rectangular inverse completion
 
 Import `TDA.Persistence.InterleavingComplexity.Completion`. Given
