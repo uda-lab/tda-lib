@@ -1061,11 +1061,11 @@ cp scripts/check-pin-types.sh scripts/lean-code-scan.awk "$mr/scripts/"; cp scri
 printf 'import TDA.A\n' > "$mr/TDA.lean"; printf 'v4\n' > "$mr/lean-toolchain"
 printf 'import Mathlib.Order.Basic\n-- first note\nimport Mathlib.Data.Set.Basic\n\n/-- Doc. -/\ntheorem a : "-- x" = "-- x" := by -- why\n  rfl\n' > "$mr/TDA/A.lean"
 cp "$mr/TDA/A.lean" "$ty/A.lean"
-fgit() { git -C "$mr" -c user.name=t -c user.email=t@example.invalid -c commit.gpgsign=false "$@"; }
-fgit init -q; fgit add -A; fgit commit -qm base --no-verify
+fgit -C "$mr" init -q && fgit -C "$mr" config user.email t@example.invalid && fgit -C "$mr" config user.name t
+fgit -C "$mr" add -A && fgit -C "$mr" commit -q -m fixture
 mode_case() {  # mode_case <name> <want mode>: classify the edited fixture, then restore it
   local got; tn=$((tn + 1))
-  got="$(bash "$mr/scripts/check-pin-types.sh" --mode HEAD 2>&1)" || got="$got (failed)"
+  got="$(fenv bash "$mr/scripts/check-pin-types.sh" --mode HEAD 2>&1)" || got="$got (failed)"
   [ "$got" = "$2" ] || { echo "FAIL [types:mode:$1]: want $2 got $got"; tfail=1; }
   rm -f "$mr/TDA/B.lean"; cp "$ty/A.lean" "$mr/TDA/A.lean"
   printf 'v4\n' > "$mr/lean-toolchain"; printf 'import TDA.A\n' > "$mr/TDA.lean"
