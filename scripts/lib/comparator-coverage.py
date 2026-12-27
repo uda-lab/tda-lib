@@ -9,7 +9,7 @@ and renders them as Lean definitions that are placed in front of that body.
     comparator-coverage.py step --package root|frontier [--repo DIR] [--partial]
                                 --out-lean FILE [--out-json FILE]
     comparator-coverage.py same --package root|frontier [--repo DIR] --snapshot FILE
-    comparator-coverage.py verify-ok FILE
+    comparator-coverage.py verify-ok FILE --snapshot FILE
 
 Inputs, relative to the repository root DIR (default: this checkout):
 
@@ -39,7 +39,9 @@ Every problem is reported in the rendered `inputErrors`; the Lean step prints ea
 canonical JSON; `scripts/lib/incremental-cache.py coverage-key` keys a recorded pass on it.
 `same` reads the inputs again and fails with `COMPARATOR COVERAGE INPUT CHANGED DURING THE RUN`
 when they differ from a snapshot. `verify-ok` fails unless the last two lines of a step's output
-are its backlog line and an OK line with at least one name, n = c + e.
+are its backlog line and an OK line whose n is the snapshot's number of marked names (at least
+one) and equals c + e. Any failure to read or validate an input, a deeply nested JSON document
+included, is an input error.
 """
 
 import argparse
@@ -264,15 +266,24 @@ def snapshot(package: str, repo: Path, partial: bool) -> dict:
     headlines: list[str] = []
     exemptions: list[tuple[str, str]] = []
     targets: list[str] = []
+    def failed(rel: str, error: Exception) -> None:
+        """Any failure to read or validate an input is an input error; only MemoryError, which
+        the callers do not catch, stops the run."""
+        if isinstance(error, MemoryError):
+            raise error
+        text = str(error) if isinstance(error, InputError) else \
+            f"{rel}: cannot be read: {type(error).__name__}"
+        errors.append(clean(text))
+
     try:
         headlines = parse_headlines(spec["list"], read(repo, spec["list"]))
-    except InputError as error:
-        errors.append(clean(str(error)))
+    except Exception as error:
+        failed(spec["list"], error)
     try:
         exemptions = parse_exemptions(spec["exemptions"], read(repo, spec["exemptions"]),
                                       spec.get("no_runner", False))
-    except InputError as error:
-        errors.append(clean(str(error)))
+    except Exception as error:
+        failed(spec["exemptions"], error)
     try:
         if "contract" in spec:
             targets = parse_contract(spec["contract"], read(repo, spec["contract"]),
@@ -280,8 +291,8 @@ def snapshot(package: str, repo: Path, partial: bool) -> dict:
         elif (repo / spec["no_contract"]).exists() or (repo / spec["no_contract"]).is_symlink():
             raise InputError(f"{spec['no_contract']}: this package has no Comparator run, so it "
                              "has no contract")
-    except InputError as error:
-        errors.append(clean(str(error)))
+    except Exception as error:
+        failed(spec.get("contract", spec.get("no_contract")), error)
     return {
         "package": package,
         "list": spec["list"],
@@ -344,18 +355,24 @@ OK_LINE = re.compile(r"COMPARATOR COVERAGE OK \u2014 ([0-9]+) headline: ([0-9]+)
 BACKLOG_LINE = re.compile(r"COMPARATOR COVERAGE BACKLOG \u2014 ([0-9]+) not-yet-authored")
 
 
-def verify_ok(log: Path) -> str:
-    """An error message unless the last two non-empty lines of `log` are the backlog line and
-    the OK line of the coverage step, with n >= 1, n = c + e and the backlog at most e."""
-    lines = [line for line in log.read_bytes().decode("utf-8", "replace").split("\n")
-             if line.strip()]
+def verify_ok(log: Path, snapshot_path: Path) -> str:
+    """An error message unless the last two lines of `log` are the backlog line and the OK line
+    of the coverage step, with n the number of marked names of the snapshot (at least one),
+    n = c + e and the backlog at most e."""
+    try:
+        marked = len(json.loads(snapshot_path.read_text(encoding="utf-8"))["headlines"])
+    except (OSError, UnicodeError, ValueError, KeyError, TypeError):
+        return f"cannot read the coverage snapshot {snapshot_path}"
+    lines = log.read_bytes().decode("utf-8", "replace").split("\n")
+    if lines and lines[-1] == "":
+        lines.pop()
     ok = OK_LINE.fullmatch(lines[-1]) if lines else None
     backlog = BACKLOG_LINE.fullmatch(lines[-2]) if len(lines) > 1 else None
     if ok is None or backlog is None:
         last = lines[-1] if lines else "(no output)"
         return f"the Comparator coverage step did not end with its OK line (last line: {last})"
     n, c, e = (int(x) for x in ok.groups())
-    if n < 1 or n != c + e or int(backlog.group(1)) > e:
+    if n < 1 or n != marked or n != c + e or int(backlog.group(1)) > e:
         return f"inconsistent Comparator coverage counts: {lines[-2]} / {lines[-1]}"
     return ""
 
@@ -375,9 +392,10 @@ def main(argv: list[str]) -> int:
     same.add_argument("--snapshot", required=True)
     verify = sub.add_parser("verify-ok")
     verify.add_argument("log")
+    verify.add_argument("--snapshot", required=True)
     args = parser.parse_args(argv)
     if args.command == "verify-ok":
-        message = verify_ok(Path(args.log))
+        message = verify_ok(Path(args.log), Path(args.snapshot))
         if message:
             print(f"ERROR: {message}", file=sys.stderr)
             return 1

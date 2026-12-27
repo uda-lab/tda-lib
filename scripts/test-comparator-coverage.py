@@ -207,6 +207,8 @@ def main() -> int:
               [f"{EX}: malformed name \"TDA.«a.b»\""])
         check("exemption_object", ex_errors(text="{}"), [f"{EX}: not a JSON array"])
         check("exemption_nan", ex_errors(text="[NaN]"), [f"{EX}: NaN is not JSON"])
+        check("exemption_deeply_nested", ex_errors(text="[" * 100000 + "]" * 100000),
+              [f"{EX}: cannot be read: RecursionError"])
         surrogate = ('[{"name": "TDA.Fixture.pending", "reason": "\\ud800", "detail": "d", '
                      '"issue": 1}]')
         check("lone_surrogate", ex_errors(text=surrogate),
@@ -290,11 +292,18 @@ def main() -> int:
             (repo / rel).write_bytes(saved)
         (tmp / "bad.json").write_text("{", encoding="utf-8")
         check("same_unreadable_snapshot", same(tmp / "bad.json"), (1, changed))
+        step(repo, "frontier", out)
+        frontier_readme = (repo / "frontier/README.md").read_bytes()
+        (repo / "frontier/README.md").write_text(listing(FRONTIER_NAMES + ["TDA.Frontier.dm"]))
+        res = run("same", "--package", "frontier", "--repo", repo, "--snapshot",
+                  out / "frontier.json")
+        (repo / "frontier/README.md").write_bytes(frontier_readme)
+        check("same_frontier_list_changed", (res.returncode, res.stdout.strip()), (1, changed))
 
         # `verify-ok`: the step's output must end with its backlog and OK lines.
         def verify(text: str) -> int:
             (tmp / "out.log").write_text(text, encoding="utf-8")
-            return run("verify-ok", tmp / "out.log").returncode
+            return run("verify-ok", tmp / "out.log", "--snapshot", out / "root.json").returncode
 
         backlog = "COMPARATOR COVERAGE BACKLOG \u2014 1 not-yet-authored\n"
         ok = "COMPARATOR COVERAGE OK \u2014 3 headline: 1 covered, 2 exempt\n"
@@ -308,6 +317,12 @@ def main() -> int:
                                     "0 exempt\n"), 1)
         check("verify_sum", verify(backlog + ok.replace("2 exempt", "1 exempt")), 1)
         check("verify_backlog_too_large", verify(backlog.replace("1 not", "3 not") + ok), 1)
+        check("verify_count_not_snapshot",
+              verify(backlog.replace("1 not", "0 not")
+                     + "COMPARATOR COVERAGE OK \u2014 1 headline: 1 covered, 0 exempt\n"), 1)
+        check("verify_trailing_blank_lines", verify(backlog + ok + "\n\n"), 1)
+        check("verify_no_snapshot", run("verify-ok", tmp / "out.log", "--snapshot",
+                                        tmp / "missing.json").returncode, 1)
 
         # The record key: formed from the snapshot Lean ran on, never from the live files.
         keys = tmp / "keys.tsv"

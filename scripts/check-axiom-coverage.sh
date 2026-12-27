@@ -53,9 +53,9 @@ if [ "$package" = frontier ]; then
 else
   cp scripts/check_axiom_coverage.lean "$SCRIPT"
 fi
+snapshot="${snapshot_out:-$work_dir/comparator-coverage-snapshot.json}"
 python3 -I scripts/lib/comparator-coverage.py step --package "$package" --repo "$ROOT" \
-  --out-lean "$work_dir/comparator-coverage.lean" \
-  --out-json "${snapshot_out:-$work_dir/comparator-coverage-snapshot.json}"
+  --out-lean "$work_dir/comparator-coverage.lean" --out-json "$snapshot"
 cat "$work_dir/comparator-coverage.lean" >> "$SCRIPT"
 if [ "$package" = frontier ]; then
   export TDA_COVERAGE_LIBRARY=TDAFrontier
@@ -71,4 +71,5 @@ fi
 
 echo "==> lake env lean $SCRIPT"
 "$ROOT/scripts/lean.sh" lake env lean "$SCRIPT" | tee "$work_dir/lean.out"
-python3 -I "$ROOT/scripts/lib/comparator-coverage.py" verify-ok "$work_dir/lean.out"
+python3 -I "$ROOT/scripts/lib/comparator-coverage.py" verify-ok "$work_dir/lean.out" \
+  --snapshot "$snapshot"

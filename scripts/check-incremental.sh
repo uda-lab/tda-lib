@@ -211,6 +211,13 @@ run_full_mode() {
   exit 0
 }
 
+# The Comparator coverage inputs, read once, before the Comparator record lookup below.
+coverage_step="$WORK/comparator-coverage.lean"
+coverage_snapshot="$WORK/comparator-coverage-snapshot.json"
+python3 -I "$ROOT/scripts/lib/comparator-coverage.py" step --package root --repo "$ROOT" --partial \
+  --out-lean "$coverage_step" --out-json "$coverage_snapshot" \
+  || run_full_mode "the Comparator coverage inputs could not be read"
+
 # --- Step 2 (part 2) / selective read: attempt every record only while still eligible ------
 need_audit=()
 reused_count=0
@@ -266,17 +273,12 @@ fi
 # sandboxed run is skipped independently of the audit/coverage decision, on its own key.
 # ------------------------------------------------------------------------------------------- #
 
-# Comparator coverage (scripts/lib/comparator-coverage-body.lean): the inputs are read once,
-# here, into the step that Lean runs and the snapshot its record key is formed from. A recorded
-# pass is reused when that key matches, i.e. the inputs and every module declaring one of their
-# names are unchanged. Otherwise the step runs in the selective Lean file below, which then also
-# imports the reused modules that declare those names; a name no loaded module declares is left
-# to the full gate.
-coverage_step="$WORK/comparator-coverage.lean"
-coverage_snapshot="$WORK/comparator-coverage-snapshot.json"
-python3 -I "$ROOT/scripts/lib/comparator-coverage.py" step --package root --repo "$ROOT" --partial \
-  --out-lean "$coverage_step" --out-json "$coverage_snapshot" \
-  || run_full_mode "the Comparator coverage inputs could not be read"
+# Comparator coverage (scripts/lib/comparator-coverage-body.lean): the inputs were read once,
+# before the record lookups, into the step that Lean runs and the snapshot its record key is
+# formed from. A recorded pass is reused when that key matches, i.e. the inputs and every module
+# declaring one of their names are unchanged. Otherwise the step runs in the selective Lean file
+# below, which then also imports the reused modules that declare those names; a name no loaded
+# module declares is left to the full gate.
 coverage_run=1
 coverage_imports=()
 coverage_key_status=0
@@ -340,7 +342,8 @@ if [ "${#need_audit[@]}" -gt 0 ] || [ "$coverage_run" = 1 ]; then
     if [ -n "$unresolved" ]; then
       run_full_mode "Comparator coverage name not in the selective environment: ${unresolved#COMPARATOR COVERAGE UNRESOLVED: }"
     fi
-    python3 -I "$ROOT/scripts/lib/comparator-coverage.py" verify-ok "$WORK/selective.out" || exit 1
+    python3 -I "$ROOT/scripts/lib/comparator-coverage.py" verify-ok "$WORK/selective.out" \
+      --snapshot "$coverage_snapshot" || exit 1
   fi
 fi
 if [ "${#need_audit[@]}" -gt 0 ]; then

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Fail-closed Comparator wrapper for the contract in comparator.json. Called standalone and as
-# the last step of scripts/check.sh (inside the same build lock). That gate's coverage step
+# Fail-closed Comparator wrapper for the contract in comparator.json. Called standalone and by
+# scripts/check.sh after its coverage step (inside the same build lock); the gate then reads the
+# coverage inputs, this contract included, again. That coverage step
 # (scripts/lib/comparator-coverage-body.lean) requires every contract target to be a listed
 # headline result of docs/api.md.
 #

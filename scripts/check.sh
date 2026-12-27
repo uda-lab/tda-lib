@@ -70,12 +70,23 @@ fi
 # shellcheck disable=SC2046
 unset $(git rev-parse --local-env-vars)
 
+# The coverage step's inputs go to a private file and are read again before the final line (on
+# the root path after the Comparator run, so the contract Comparator ran is the one coverage read).
+mkdir -p "$ROOT/.agents/scratch"
+coverage_dir="$(mktemp -d "$ROOT/.agents/scratch/check-coverage.XXXXXX")"
+trap 'rm -rf "$coverage_dir"' EXIT
+
 if [ "$frontier" = 1 ]; then
   step "Frontier mathlib cache completeness"; bash "$ROOT/scripts/check-mathlib-cache.sh" --frontier
   step "lake build (Frontier)"
   (cd "$ROOT/frontier" && "$ROOT/scripts/lean.sh" lake build)
   step "live axiom audit (Frontier)"; bash "$ROOT/scripts/check-axioms.sh" --frontier
-  step "axiom coverage (Frontier)"; bash "$ROOT/scripts/check-axiom-coverage.sh" --frontier
+  step "axiom coverage (Frontier)"
+  bash "$ROOT/scripts/check-axiom-coverage.sh" --frontier \
+    --snapshot-out "$coverage_dir/snapshot.json"
+  step "Comparator coverage inputs unchanged (Frontier)"
+  python3 -I "$ROOT/scripts/lib/comparator-coverage.py" same --package frontier --repo "$ROOT" \
+    --snapshot "$coverage_dir/snapshot.json"
   echo "CHECK OK (frontier)"
   exit 0
 fi
@@ -102,11 +113,6 @@ if [ -z "${TDA_PIN_ADVISORY_BASE+x}" ]; then
   TDA_PIN_ADVISORY_BASE="$(git merge-base HEAD "$integration" 2>/dev/null || true)"
   export TDA_PIN_ADVISORY_BASE
 fi
-# The coverage step's inputs go to a private file and are read again after the Comparator run,
-# so the contract Comparator ran is the one coverage read.
-mkdir -p "$ROOT/.agents/scratch"
-coverage_dir="$(mktemp -d "$ROOT/.agents/scratch/check-coverage.XXXXXX")"
-trap 'rm -rf "$coverage_dir"' EXIT
 step "axiom coverage"
 bash scripts/check-axiom-coverage.sh --snapshot-out "$coverage_dir/snapshot.json"
 step "Comparator agreement";          bash scripts/check-comparator.sh
