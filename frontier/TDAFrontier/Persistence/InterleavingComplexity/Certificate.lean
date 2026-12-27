@@ -1097,8 +1097,9 @@ private theorem matrixScans_eq_equations (z : PairCode) (I : RawInput)
 
 /-- Check the six support masks and four matrix equations on an exact raw certificate prefix. -/
 def wireCertificateCheck (x : PairCode × List Bool) : Bool :=
-  (gradedSupportOK x.1 && decide (x.2.length = wireBits x.1)) &&
-    (maskScans x.1 x.2 && matrixScans x.1 x.2)
+  if gradedSupportOK x.1 && decide (x.2.length = wireBits x.1) then
+    maskScans x.1 x.2 && matrixScans x.1 x.2
+  else false
 
 /-- The exact-length checker accepts precisely the decoded certificates valid at unit shift. -/
 theorem wireCertificateCheck_iff (z : PairCode) (I : RawInput) (J : ValidatedInput)
@@ -1114,15 +1115,20 @@ theorem wireCertificateCheck_iff (z : PairCode) (I : RawInput) (J : ValidatedInp
     exact hw
   have hguard : gradedSupportOK z = true := by
     simp [gradedSupportOK, hp, hv]
+  have hguardExact :
+      (gradedSupportOK z && decide (w.length = wireBits z)) = true := by
+    rw [Bool.and_eq_true_iff]
+    exact ⟨hguard, decide_eq_true_eq.mpr hw⟩
   have hmask := maskScans_eq_fits z I J w hp hv hbits
   have hmatrix := matrixScans_eq_equations z I J w hp hv hbits
   constructor
   · intro hcheck
-    have hparts :
-        (gradedSupportOK z = true ∧ decide (w.length = wireBits z) = true) ∧
-          (maskScans z w = true ∧ matrixScans z w = true) := by
-      simpa only [wireCertificateCheck, Bool.and_eq_true] using hcheck
-    have hscans := hparts.2
+    have hscan : maskScans z w && matrixScans z w = true := by
+      change (if gradedSupportOK z && decide (w.length = wireBits z) then
+        maskScans z w && matrixScans z w else false) = true at hcheck
+      rw [ite_eq_left hguardExact] at hcheck
+      exact hcheck
+    have hscans := Bool.and_eq_true_iff.mp hscan
     have hfits := hmask.mp hscans.1
     have hequations := hmatrix.mp hscans.2
     exact ValidAt.intro hfits.1 hfits.2.1 hfits.2.2.1 hfits.2.2.2.1
@@ -1159,7 +1165,7 @@ theorem wireCertificateCheck_poly :
   have hexact := ComputableInPolyTime.unary_decide_eq hlength hwireBits
   have hguard := ComputableInPolyTime.bool_and.comp (hsupport.prod hexact)
   have hscans := ComputableInPolyTime.bool_and.comp (maskScans_poly.prod matrixScans_poly)
-  have hcheck := ComputableInPolyTime.bool_and.comp (hguard.prod hscans)
+  have hcheck := hguard.ite' hscans (ComputableInPolyTime.const false)
   exact hcheck.of_enc_eq fun x => congrArg encBool (by rfl)
 
 end TDA.Persistence.InterleavingComplexity

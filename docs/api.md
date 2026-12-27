@@ -3498,8 +3498,8 @@ independent construction and makes no paper-equivalence claim.
 conditions. `parsePresentation_counts`, `parsePresentation_generatorGrade_eq`,
 `parsePresentation_relationGrade_eq`, `parsePresentation_coefficient_eq` and `parse_counts`
 state the raw list counts and the grade and coefficient access equations for successful parses.
-`CheckEncoding.decode_rowMajor_reads` states the six certificate block read offsets used by the
-Frontier wire checker.
+`TDA.Persistence.InterleavingComplexity.decode_rowMajor_reads` states the six certificate block
+read offsets used by the Frontier wire checker.
 The separate `tda-frontier` package adds
 `TDAFrontier.Persistence.InterleavingComplexity.Encoding`, which defines `encRatCode`,
 `encPointCode`, `encPresCode` and `encPair`; `wireShapeOK` reuses `parse`, while
@@ -3517,11 +3517,14 @@ special case. `ratCodeNumerator` interprets the sign and magnitude fields, and
 decoding magnitudes into loop bounds. `shiftedRatCodeLE_correct` states the rational-order
 equivalence under positive denominators; `shiftedRatCodeLE_poly` and `gradedSupportOK_poly`
 certify the exact functions under their specified encodings.
-`TDAFrontier.Persistence.InterleavingComplexity.Certificate` defines `wireCertificateCheck` on
-`PairCode × List Bool`. `wireCertificateCheck_iff` states that, for parsed and validated input
-with an exact `wireBits` length, acceptance is equivalent to validity of the decoded certificate
-at unit shift, including its six support masks and four matrix equations. `wireCertificateCheck_poly`
-certifies that exact checker under `encProd encPair encBits` to `encBool`.
+`TDAFrontier.Persistence.InterleavingComplexity.Certificate` defines
+`TDA.Persistence.InterleavingComplexity.wireCertificateCheck` on `PairCode × List Bool`. It
+checks the parser, support and exact-length guard before running the indexed scans.
+`TDA.Persistence.InterleavingComplexity.wireCertificateCheck_iff` states that, for parsed and
+validated input with an exact `wireBits` length, acceptance is equivalent to validity of the
+decoded certificate at unit shift, including its six support masks and four matrix equations.
+`TDA.Persistence.InterleavingComplexity.wireCertificateCheck_poly` certifies that exact checker
+under `encProd encPair encBits` to `encBool`.
 
 ### Finite presentations of categorical colimits
 
