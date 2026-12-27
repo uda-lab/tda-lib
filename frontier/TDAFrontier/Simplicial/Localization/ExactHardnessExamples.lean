@@ -1,8 +1,16 @@
 import TDAFrontier.Simplicial.Localization.ExactHardness
+import TDA.Simplicial.Localization.WireExamples
+import Batteries.Tactic.OpenPrivate
 
 namespace TDA.Simplicial.Localization
 
 open Cslib.Complexity
+
+open private sparseColumns from TDA.Simplicial.Localization.Wire
+open private rawValidCycle rawValidCycle_eq_wireRecords
+  from TDAFrontier.Simplicial.Localization.ExactHardness
+open private repeatedSource recordsOfLength emit_valid repeatedSource_reversed_perimeters
+  from TDA.Simplicial.Localization.WireExamples
 
 private def zeroEmpty : ThreeDMInstance := ⟨0, []⟩
 private def zeroBad : ThreeDMInstance := ⟨0, [⟨0, 0, 0⟩]⟩
@@ -107,5 +115,30 @@ example : systemOfDM oneMixed ∉ equationYes := by
 example : systemOfDM oneEmpty ∉ equationYes := by
   intro h
   exact oneEmpty_not_threeDM ((systemOfDM_iff oneEmpty).mpr h)
+
+private abbrev largeThresholdSource : EquationWire := (0, [], [], 2 ^ 64)
+private abbrev zeroThresholdSource : EquationWire := (0, [], [], 0)
+
+example : (emitUnit largeThresholdSource).2.2 = 3 * 2 ^ 64 :=
+  (emitUnit_decode largeThresholdSource rfl).2.1
+
+example : (emitUnit largeThresholdSource).1 = (emitUnit zeroThresholdSource).1 ∧
+    (emitUnit largeThresholdSource).2.1 = (emitUnit zeroThresholdSource).2.1 := by
+  simp only [emitUnit, dite_eq_left (show equationValid largeThresholdSource from rfl),
+    dite_eq_left (show equationValid zeroThresholdSource from rfl)]
+  exact ⟨rfl, rfl⟩
+
+-- The certified numeric emitter reads the shared path in opposite directions on two collars.
+example :
+    ((recordsOfLength (rawValidCycle ⟨repeatedSource.1, sparseColumns repeatedSource rfl⟩
+        repeatedSource.2.2.1 repeatedSource.2.2.2) 2).drop 215).take 4 =
+      [[6, 171], [54, 172], [53, 173], [52, 174]] ∧
+    ((recordsOfLength (rawValidCycle ⟨repeatedSource.1, sparseColumns repeatedSource rfl⟩
+        repeatedSource.2.2.1 repeatedSource.2.2.2) 2).drop 363).take 5 =
+      [[4, 212], [52, 213], [53, 214], [54, 215], [6, 216]] := by
+  have h := repeatedSource_reversed_perimeters
+  rw [emit_valid repeatedSource rfl] at h
+  rw [rawValidCycle_eq_wireRecords]
+  exact h
 
 end TDA.Simplicial.Localization
