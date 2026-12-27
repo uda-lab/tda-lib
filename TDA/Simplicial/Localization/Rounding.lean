@@ -65,11 +65,12 @@ private theorem exists_cleanBand (r : Chain1 (mesh L)) (t : Face L.base.toPre 2)
   rw [Finset.card_univ, Fintype.card_fin, ← cost_one] at hcard
   exact (Nat.not_lt_of_ge hcard) h
 
-private theorem cleanBand_outer_eq (z : Cycle1 L.base) (y : Face (mesh L).toPre 2 → F)
+private theorem cleanBand_eq (z : Cycle1 L.base) (y : Face (mesh L).toPre 2 → F)
     (t : Face L.base.toPre 2) (b : Fin L.depth)
     (hc : cleanBand (residual (liftCycle L z) y) t b)
     (i i₀ : Fin (perimeter L t)) :
-    bandCoeff y t b false i = bandCoeff y t b false i₀ := by
+    bandCoeff y t b false i = bandCoeff y t b false i₀ ∧
+      bandCoeff y t b true i = bandCoeff y t b false i₀ := by
   have diagonal (p : Fin (perimeter L t)) :
       bandCoeff y t b false p = bandCoeff y t b true p := by
     have hp := hc p false
@@ -97,7 +98,8 @@ private theorem cleanBand_outer_eq (z : Cycle1 L.base) (y : Face (mesh L).toPre 
       refine (diagonal _).trans ((radial _).trans ?_)
       rw [hprev]
       exact ih hp'
-  exact (fromZero i.val i.isLt).trans (fromZero i₀.val i₀.isLt).symm
+  have h := (fromZero i.val i.isLt).trans (fromZero i₀.val i₀.isLt).symm
+  exact ⟨h, (diagonal i).symm.trans h⟩
 
 private def pathEdge {D m : ℕ} (j : Fin D) (i : Fin m) (ring : Bool) : CollarEdge D m :=
   if ring then .ring j i else .diagonal j i
@@ -218,12 +220,13 @@ private theorem exists_charge (z : Cycle1 L.base) (y : Face (mesh L).toPre 2 →
     exact ⟨_, hq, (representedSegment_pathEdge t k i ring).trans hi⟩
   · exact ⟨_, hfine, representedSegment_segment e j⟩
 
-/-- Round any fine filling with unit-weight residual cost strictly below the collar depth to a
-base filling whose weighted residual cost is at most the fine residual cost. -/
-theorem round_cost (L : Plan n) (z : Cycle1 L.base) (y : Face (mesh L).toPre 2 → F)
+/-- `round_cost` with the coefficients of the base filling: its value on each old triangle `t` is
+the common value of the fine filling on all triangles of one band of the collar of `t`. -/
+theorem exists_band_round_cost (L : Plan n) (z : Cycle1 L.base) (y : Face (mesh L).toPre 2 → F)
     (h : cost (mesh L) (fun _ => 1)
       (liftCycle L z + coordinateBoundaryToCycles (mesh L).toPre F 1 y).val < L.depth) :
     ∃ x : Face L.base.toPre 2 → F,
+      (∀ t, ∃ j : Fin L.depth, ∀ inner i, y (triEquiv L ⟨t, .band j inner i⟩) = x t) ∧
       cost L.base L.weight (z + coordinateBoundaryToCycles L.base.toPre F 1 x).val ≤
         cost (mesh L) (fun _ => 1)
           (liftCycle L z + coordinateBoundaryToCycles (mesh L).toPre F 1 y).val := by
@@ -231,10 +234,15 @@ theorem round_cost (L : Plan n) (z : Cycle1 L.base) (y : Face (mesh L).toPre 2 �
   choose band hband using fun t => exists_cleanBand (residual (liftCycle L z) y) t h
   let x (t : Face L.base.toPre 2) : F :=
     bandCoeff y t (band t) false ⟨0, by have := three_le_perimeter L t; omega⟩
+  have hband_eq (t : Face L.base.toPre 2) (i : Fin (perimeter L t)) :=
+    cleanBand_eq z y t (band t) (hband t) i
+      ⟨0, by have := three_le_perimeter L t; omega⟩
   have hx (t : Face L.base.toPre 2) (i : Fin (perimeter L t)) :
-      bandCoeff y t (band t) false i = x t :=
-    cleanBand_outer_eq z y t (band t) (hband t) i _
-  refine ⟨x, ?_⟩
+      bandCoeff y t (band t) false i = x t := (hband_eq t i).1
+  refine ⟨x, fun t => ⟨band t, fun inner i => ?_⟩, ?_⟩
+  · cases inner
+    · exact (hband_eq t i).1
+    · exact (hband_eq t i).2
   let support := Finset.univ.filter fun e : EdgeOf L.base => residual z x e ≠ 0
   let segments := support.sigma fun e => (Finset.univ : Finset (Fin (L.weight e)))
   have hsegments : segments.card = cost L.base L.weight (residual z x) := by
@@ -269,6 +277,17 @@ theorem round_cost (L : Plan n) (z : Cycle1 L.base) (y : Face (mesh L).toPre 2 �
       segment L a.1 a.2 = representedSegment L (charge a ha) := (hrepr a ha).symm
       _ = representedSegment L (charge b hb) := congrArg _ heq
       _ = segment L b.1 b.2 := hrepr b hb
+
+/-- Round any fine filling with unit-weight residual cost strictly below the collar depth to a
+base filling whose weighted residual cost is at most the fine residual cost. -/
+theorem round_cost (L : Plan n) (z : Cycle1 L.base) (y : Face (mesh L).toPre 2 → F)
+    (h : cost (mesh L) (fun _ => 1)
+      (liftCycle L z + coordinateBoundaryToCycles (mesh L).toPre F 1 y).val < L.depth) :
+    ∃ x : Face L.base.toPre 2 → F,
+      cost L.base L.weight (z + coordinateBoundaryToCycles L.base.toPre F 1 x).val ≤
+        cost (mesh L) (fun _ => 1)
+          (liftCycle L z + coordinateBoundaryToCycles (mesh L).toPre F 1 y).val :=
+  (exists_band_round_cost L z y h).imp fun _ => And.right
 
 /-- Below the collar depth, the unit-weight subdivision and the weighted base have equivalent
 attainability of a binary support threshold, for the lifted and original references. -/
