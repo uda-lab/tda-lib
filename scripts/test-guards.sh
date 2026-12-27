@@ -1099,6 +1099,7 @@ echo "public-theorem inventory columns OK"
 # Resource locking is tested in isolated fake workspaces, without the host's active locks.
 fenv bash scripts/agent/test-build-resources.sh
 fenv bash scripts/agent/test-build-docs-lock.sh
+fenv bash scripts/agent/test-mathlib-cache.sh
 fenv python3 scripts/agent/test-tda-cache.py
 fenv python3 scripts/agent/test-develop-push-reuse.py
 fenv python3 scripts/agent/test-docs-cache.py

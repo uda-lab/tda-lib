@@ -125,6 +125,50 @@ fi
 if (cd "$test_dir" && "$ROOT/scripts/lean.sh" lake build) >/dev/null 2>&1; then
   echo 'foreign cwd escaped resource exclusion'; exit 1
 fi
+rejected() {  # rejected <label> <diagnostic> <command...>: fails, says why, never starts Lake
+  local label=$1 diagnostic=$2 out
+  shift 2
+  rm -f "$ARGV_OUT"
+  if out="$("$@" 2>&1)"; then echo "$label escaped resource exclusion"; exit 1; fi
+  [[ "$out" == *"$diagnostic"* ]] || { echo "$label: unexpected diagnostic: $out"; exit 1; }
+  [ ! -e "$ARGV_OUT" ] || { echo "$label: Lake was started"; exit 1; }
+}
+# Lake reads `--option value`, `--option=value` and the single argument `--option value`.
+for option in '--dir=/tmp' '--dir /tmp' '--file /tmp/lakefile.toml' '-d /tmp'; do
+  rejected "redirection [$option]" 'project/config redirection' "$ROOT/scripts/lean.sh" lake "$option" build
+done
+printf '{"schemaVersion": "1.2.0", "packages": [{"type": "path", "name": "x", "dir": "%s"}]}\n' \
+  "$test_dir/outside" > "$test_dir/overrides.json"
+rejected 'package override [separate]' 'package overrides' \
+  "$ROOT/scripts/lean.sh" lake --packages "$test_dir/overrides.json" build
+for option in "--packages=$test_dir/overrides.json" "--packages $test_dir/overrides.json"; do
+  rejected "package override [$option]" 'package overrides' "$ROOT/scripts/lean.sh" lake build "$option"
+done
+# Lake also reads overrides from the workspace; either workspace's file blocks the shared lock plan.
+for workspace in "$ROOT" "$ROOT/docbuild"; do
+  mkdir -p "$workspace/.lake"
+  cp "$test_dir/overrides.json" "$workspace/.lake/package-overrides.json"
+  rejected "override file [$workspace]" 'package overrides' "$ROOT/scripts/lean.sh" lake build
+  rm "$workspace/.lake/package-overrides.json"
+done
+# Any alias of this checkout or of its nested projects names the same workspace. The nested
+# project may itself be a symlink; a project of another tree stays rejected through any alias.
+in_dir() { (cd "$1" && "$ROOT/scripts/lean.sh" lake build); }
+ln -s "$ROOT" "$test_dir/root-alias"
+ln -s "$ROOT/docbuild" "$test_dir/docbuild-alias"
+mkdir -p "$test_dir/frontier-target" "$test_dir/foreign"
+printf 'name = "wrapper-frontier-fixture"\n' > "$test_dir/frontier-target/lakefile.toml"
+printf 'name = "foreign-fixture"\n' > "$test_dir/foreign/lakefile.toml"
+ln -s "$test_dir/frontier-target" "$ROOT/frontier"
+ln -s "$test_dir/foreign" "$ROOT/foreign-alias"
+for alias in "$test_dir/root-alias" "$test_dir/root-alias/docbuild" "$test_dir/docbuild-alias" \
+    "$ROOT/frontier" "$test_dir/frontier-target"; do
+  rm -f "$ARGV_OUT"
+  in_dir "$alias" || { echo "project alias rejected: $alias"; exit 1; }
+  [ -e "$ARGV_OUT" ] || { echo "project alias did not reach Lake: $alias"; exit 1; }
+done
+rejected 'foreign project alias' 'run the Lake wrapper from its own checkout' in_dir "$ROOT/foreign-alias"
+rm "$ROOT/frontier" "$ROOT/foreign-alias"
 # A parent guard starts at the repository root, then its nested Lake wrapper runs in docbuild.
 # An explicit relative cache path must be normalized once so the nested lock set matches.
 python3 - "$ROOT" "$ARGV_OUT" <<'PY'

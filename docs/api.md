@@ -3156,7 +3156,12 @@ cost, score and running comparison values are covered by
 `polynomialRationalOnPath_covers_candidateChart`,
 `polynomialRationalOnPath_covers_candidateCosts`,
 `polynomialRationalOnPath_covers_candidateScore`, and
-`polynomialPath_covers_runningComparisonScore`. Rational costs in best slots, update
+`polynomialPath_covers_runningComparisonScore`. For every raw input,
+`polynomialRun_winner_onPath` identifies the returned chart point as a candidate point on the
+path and the returned value as the counted candidate score there.
+`polynomialRationalOnPath_covers_runValue` places a finite returned value on the path, and
+`polynomialRun_value_num_den_log2_le` returns that value as a rational number together with
+the numerator and denominator bounds above. Rational costs in best slots, update
 and scan prefixes, and the final matching scan come from table edges. The matching
 value is zero when the final scan returns no rational cost. The essential paired suffix
 maximum is zero or a cost of two original birth occurrences. For equal essential birth
@@ -3360,6 +3365,16 @@ length of any accepted list for those validated inputs. `checkOne_iff` character
 of an accepted list by `oneYes I`, meaning successful validation and existence of a coordinate
 one-interleaving of the resulting presented modules.
 
+`checkAt δ I w` is the same check at a caller-supplied natural shift `δ`: support is tested at
+`δ` and `δ + δ`, and `checkAt_one` states `checkAt 1 I w = checkOne I w`.
+`checkAt_witness_iff` characterizes acceptance by successful validation and `ValidAt δ` of the
+decoded certificate, with `δ` read in `ℝ≥0`; `checkAt_eq_true_iff` is the same equivalence for a
+given validated pair and a list of the exact length. `checkAt_length` gives the length of any
+accepted list, and `checkAt_iff` characterizes existence of an accepted list by successful
+validation and a coordinate `δ`-interleaving of the presented modules.
+`TDA.Persistence.InterleavingCheckAtClientExamples` evaluates one certificate that is accepted
+at shift three and rejected at shift two.
+
 ### Rectangular inverse completion
 
 Import `TDA.Persistence.InterleavingComplexity.Completion`. Given
@@ -3549,6 +3564,14 @@ validated input with an exact `wireBits` length, acceptance is equivalent to val
 decoded certificate at unit shift, including its six support masks and four matrix equations.
 `TDA.Persistence.InterleavingComplexity.wireCertificateCheck_poly` certifies that exact checker
 under `encProd encPair encBits` to `encBool`.
+`TDAFrontier.Persistence.InterleavingComplexity.Membership` adds the total `verify` wrapper,
+which checks the exact certificate prefix and requires a false suffix. `verify_iff` states its
+parser, prefix and checker semantics; `verify_exactLength_iff` gives the exact witness length
+`2 * (n + 1)^2` for encoded input length `n`; `verify_poly` certifies the full wrapper and
+`one_mem_NP` proves membership of the validated rational input problem in NP. The proof-level
+fixtures check the empty, one-generator, repeated-generator, boundary-short-prefix, ragged-row,
+zero-denominator and unsupported-coefficient cases. Their accepted input/witness lengths are
+7/128, 349/245000 and 691/957728, with prefix lengths 0, 2 and 8.
 
 ### Finite presentations of categorical colimits
 
@@ -5688,7 +5711,11 @@ not truncate within the budget guard. `reduceVC_poly` transfers the certificate 
 the threshold number of pairs is NP-hard. Together with `reduceVC_decodes` and
 `reduceVC_optimal_threshold`, a maximum certified matching, or only its pair count, on the emitted
 connected inputs of dimension two decides vertex cover. Membership in NP and the difficulty of
-checking a supplied matching are not addressed. `TDAFrontier.Persistence.Examples` evaluates
+checking a supplied matching are not addressed.
+`TDAFrontier.Persistence.HardnessClientExamples` starts from a path on four vertices with source
+labels `10, 20, 30, 40`: it identifies `reduceVC` with `toWire` at each budget up to `4`, decides the
+budgets `2` and `1` through `toWire_iff`, and restates the time and output-length bounds and the
+transfer of hardness along a further reduction. `TDAFrontier.Persistence.Examples` evaluates
 `emitVC` on the sparse source graph (thresholds at the budgets `0` to `3`, and `590` faces at
 budget `2`) and lists the complete wire of the empty source graph at budget `0`.
 
@@ -7945,6 +7972,30 @@ singleton terminal level and ascending left indices in every gap. `validMerge_po
 existing `validMerge` validator, alongside `validPair_poly` and `validReeb_poly`: the pair scan
 uses `encIso`, and the Reeb and merge certificates use `encDecision`. Reeb syntax preserves
 parallel arc occurrences; merge syntax rejects repeated left indices.
+
+#### Tagged cells and ordered grid expansion
+
+Import `TDAFrontier.Reeb.Complexity.Encoding` for `CellCode := Option (ℕ × ℕ)` and
+`encCellCode`, whose explicit tag encodes bottom as `[false]` and an endpoint pair as `true`
+followed by its framed pair encoding. `cellCode_none_poly`, `cellCode_some_poly` and
+`cellCodeElim_poly` certify construction and elimination under that encoding.
+
+`cellCodes` returns bottom followed by every increasing endpoint pair in lexicographic order on
+a valid grid, and returns `[]` on empty or invalid input. `cellCodes_poly` certifies the exact
+function. `cellCodes_gridRead` identifies its output position-for-position with `cells`, through
+`cellToCode`; `cellCodes_length_le` gives the stated quadratic bound. The TDA bridge
+`TDA.Reeb.Complexity.cells_map_code` gives the same correspondence for core cells.
+
+`aroundCode` accepts a valid strictly increasing grid and nonnegative radius, shifts every height
+by the radius in both directions, sorts by `fractionLE`, and removes equal rational values with
+`fractionEq`. It returns `[]` on malformed inputs. `aroundCode_poly` certifies this raw-code
+function, while `aroundCode_gridRead` proves ordered agreement with the core `around` grid.
+`shiftFraction_encFraction_length_le` bounds one shifted fraction's encoded length linearly in
+the two input encodings. Each output of one expansion is an input height or one shift; for two
+nested expansions, each output denominator contains the original height denominator and at most
+two radius-denominator factors. The module fixtures state the ordered values
+`[-3/2, -1/2, 1/2, 3/2, 5/2]` and
+`[-5/2, -3/2, -1/2, 1/2, 3/2, 5/2, 7/2]`, with cell counts 7, 22 and 37.
 
 ### Geometric smoothing and distance formulas
 
@@ -12468,6 +12519,17 @@ target-by-source matrices (`restrictions`), and inclusive rank tables (`ranks`).
 For paths with dimensions at most two, `ranks_of_restrictions` certifies a table of span
 minima when every matrix agrees with `standard` and `checks` verifies the table.
 Here the maps between dimensions one and two are the diagonal and first projection.
+
+Import `TDA.Sheaf.RationalPLRestrictionBarcode` for the route from restriction data to bars on
+any rational PL input. `restrictions_stars` reads the restriction data of `stars X v d` from
+`nerves X v` as `nerveRestrictions`, and `nerveRows_eq` spells its matrix rows through the
+computed homology maps. `barsOfRanks p d ts` lists the degree-`d` bars of a rank table over the
+stars of the cut list `p`. `bars_eq_barsOfRanks` assembles `bars X v` from the rank tables of
+the star paths in every degree below the facet count, without a condition on dimensions or
+arrows. `bars_eq_of_restrictions` replaces those tables by checked tables of span minima, under
+the hypothesis that the restriction data in each such degree is that of a `standard` path.
+`TDA.Sheaf.RationalPLRestrictionBarcodeClientExamples` applies it to a filled triangle and an
+edge and compares the two graded barcode families at scale two.
 
 The two clouds `A` and `B` use opposite diagonals of the unit square. Theorems
 `bars_Ax`, `bars_Ay`, `bars_Bx`, `bars_By`, `bars_Ag` and `bars_Bg` give the bar lists for
