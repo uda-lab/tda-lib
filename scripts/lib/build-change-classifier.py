@@ -35,14 +35,24 @@ def is_build_relevant(path: bytes) -> bool:
     return path.startswith(b"scripts/") or path.startswith(b".github/workflows/")
 
 
+# The scripts the hosted `frontier` job runs: `scripts/check.sh --frontier` and every guard,
+# audit and helper it calls (its Lean inputs end in `.lean`).
+FRONTIER_GATE_SCRIPTS = (
+    b"scripts/check.sh", b"scripts/check-no-sorry.sh", b"scripts/check-no-custom-axiom.sh",
+    b"scripts/check-transient-artifacts.sh", b"scripts/check-conflict-markers.sh",
+    b"scripts/check-no-bare-mathlib-import.sh", b"scripts/check-root-aggregator.sh",
+    b"scripts/lean-code-scan.awk", b"scripts/check-axioms.sh", b"scripts/check-axiom-coverage.sh",
+    b"scripts/lean.sh", b"scripts/lib/build-lock.sh", b"scripts/lib/build-resources.py",
+    b"scripts/lib/lake-artifact-cache.sh", b"scripts/lib/resources.sh",
+)
+
+
 def is_frontier_relevant(path: bytes) -> bool:
     if path.endswith(b".lean"):
         return True
-    return path in (
+    return path in FRONTIER_GATE_SCRIPTS or path in (
         b"lean-toolchain", b"lakefile.toml", b"lakefile.lean", b"lake-manifest.json",
         b"frontier/lean-toolchain", b"frontier/lakefile.toml", b"frontier/lake-manifest.json",
-        b"scripts/lean.sh", b"scripts/lib/build-lock.sh", b"scripts/lib/build-resources.py",
-        b"scripts/lib/lake-artifact-cache.sh", b"scripts/lib/resources.sh",
         b"scripts/lib/build-change-classifier.py", b".github/workflows/ci.yml",
     )
 

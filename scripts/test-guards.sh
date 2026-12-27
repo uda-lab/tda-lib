@@ -176,6 +176,49 @@ def «say "hi"» : Nat := 0
 axiom «c--» : False
 EOF
 
+# #1882: a direct use of `sorryAx`, the axiom behind `sorry`, plain or escaped, also inside an
+# interpolation hole or through `_root_`; other names containing it are not uses.
+case_ direct_sorryAx 11 0 <<'EOF'
+def hidden1 : True := sorryAx True false
+def hidden2 : True := «sorryAx» True false
+def hidden3 : String := s!"{(«sorryAx» Nat false : Nat)}"
+def hidden4 : True := _root_.sorryAx True false
+def hidden5 : True ∧ True := ⟨sorryAx True false, trivial⟩
+def hidden6 : False → False := fun _ ↦sorryAx False false
+def hidden7 : True := «sorryAx»True false
+def hidden8 : True := (h ▸sorryAx True false)
+def hidden9 : Bool := !sorryAx Bool false
+def hidden10 : String := s!"{!sorryAx Bool false}"
+def hidden11 : Nat := 0sorryAx Nat false
+def other : Nat := «sorryAx'» + mySorryAx + Foo.sorryAxiom + «x sorryAx» + sorryAx' + sorryAx₁ + foo!sorryAx + x₁sorryAx + sorryAxé + αsorryAx
+EOF
+# #1882: an axiom, opaque or unsafe keyword after a command prefix or behind any modifier,
+# including `public`; `constant` (no Lean 4 command) only at the start of a line.
+case_ prefixed_axiom 0 6 <<'EOF'
+set_option linter.all false in axiom bad : False
+open Nat in opaque hidden : Nat
+public axiom pbad : False
+@[simp] public noncomputable opaque o : Nat
+private constant c : Nat
+def iterate (constant : List Nat) : IO Unit := for x in constant do IO.println x
+def u : Nat := unsafe (0 : Nat)
+def ok : Nat := Lean.Parser.Command.axiom + 0
+def useConstant (constant : Nat) : Nat := constant
+theorem axioms_ok : True := trivial
+#print axioms axioms_ok
+EOF
+
+# A keyword inside a longer name (letter-like or subscript characters included) is no keyword;
+# one directly before an escaped name is.
+case_ keyword_inside_unicode_name 0 4 <<'EOF'
+def f (axiom₁ opaqueα : Nat) : Nat := axiom₁ + opaqueα + βunsafe + ℝopaque + opaqueₐ + axiomé + unsafeⱼ + éunsafe + h'axiom
+def b : Bool := !unsafe (pure true : IO Bool) |>.isEmpty
+def unsafe₁ : Nat := 0
+axiom«hidden» : False
+def p : Nat × Nat := ⟨unsafe (0 : Nat), 1⟩
+def q : Unit := ⟨⟩axiom bad : False
+EOF
+
 # Stable releases reject Issue-authorized holes too; comments remain harmless.
 for fixture in marked_sorry plain_sorry; do
   hits="$(LC_ALL=C awk -v mode=stable -f scripts/lean-code-scan.awk "$tmp/$fixture.lean" | wc -l)"
@@ -603,6 +646,43 @@ if [[ "$out" != *'doc.md:2:'* ]]; then echo "FAIL [marker:report]: missing path:
 # The repository itself is clean.
 cn=$((cn + 1)); fenv bash scripts/check-conflict-markers.sh >/dev/null || { echo 'FAIL [marker:self]: repository index rejected'; cfail=1; }
 if [ "$cfail" -eq 0 ]; then echo "merge-conflict marker guard self-test OK ($cn fixtures)"; else exit 1; fi
+
+# --- tracked symlinks (scripts/check-transient-artifacts.sh) -------------------------------
+# #1882: a tracked symlink may exist only under a top-level dot-directory other than .github/,
+# or as a top-level Markdown file, and never with a .lean name. Each case commits one symlink in
+# a fixture repository and runs the real guard on the index and on HEAD.
+lfail=0; lnk=0
+link_case() {  # link_case <name> <want: 0 pass | 1 fail> <link path> <target>
+  local name="$1" want="$2" link="$3" target="$4" d="$tmp/link-$1" got mode
+  lnk=$((lnk + 1)); mkdir -p "$d/scripts" "$(dirname "$d/$link")"
+  cp scripts/check-transient-artifacts.sh "$d/scripts/"
+  fgit -C "$d" init -q && fgit -C "$d" config user.email t@example.invalid && fgit -C "$d" config user.name t
+  printf 'theorem t : True := sorry\naxiom bad : False\n' > "$d/hidden.txt"
+  ln -s "$target" "$d/$link"
+  fgit -C "$d" add -A && fgit -C "$d" commit -q -m fixture
+  for mode in index HEAD; do
+    got=0
+    if [ "$mode" = index ]; then
+      fenv bash "$d/scripts/check-transient-artifacts.sh" >/dev/null 2>&1 || got=$?
+    else
+      fenv bash "$d/scripts/check-transient-artifacts.sh" HEAD >/dev/null 2>&1 || got=$?
+    fi
+    if [ "$got" -ne "$want" ]; then echo "FAIL [symlink:$name $mode]: want exit $want got $got"; lfail=1; fi
+  done
+}
+link_case lean_source 1 TDA/Link.lean ../hidden.txt                            # unscanned source
+link_case pin_file 1 scripts/print_axioms/Extra.lean ../../hidden.txt          # unaudited pins
+link_case frontier_source 1 frontier/TDAFrontier/X.lean ../sources/X.src       # unseen target
+link_case source_directory 1 frontier/TDAFrontier/Data ../sources               # `..` through it
+link_case area_directory 1 TDA/Area ../elsewhere                               # unchecked aggregator
+link_case frontier_area_directory 1 frontier/TDAFrontier/Persistence ../elsewhere
+link_case lean_name_in_dot_directory 1 .claude/Hidden.lean ../hidden.txt
+link_case top_level_lean 1 Hidden.lean hidden.txt
+link_case github_directory 1 .github/workflows/ci.yml ../../hidden.txt
+link_case nested_markdown 1 docs/guide.md ../hidden.txt
+link_case skill_compatibility 0 .claude/skills/x ../../.agents/skills/x
+link_case agents_markdown 0 CLAUDE.md AGENTS.md
+if [ "$lfail" -eq 0 ]; then echo "tracked-symlink rule self-test OK ($lnk fixtures)"; else exit 1; fi
 
 # --- exposition note check (scripts/check-note.sh) ----------------------------------------
 # Fixture repositories with a fake latexmk (deterministic) and, when TeX is installed, one real

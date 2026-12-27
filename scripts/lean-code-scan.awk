@@ -41,12 +41,20 @@
 #     by `"` followed by the same number of `#`; recognised where the `r` cannot be part of
 #     an identifier;
 #   * escaped identifiers `«…»` are opaque (a `--`, `/-`, `"` or `sorry` inside is part of the
-#     name) and appear in the code stream as `«x»`; length() and substr() agree on `«` whether
+#     name) and appear in the code stream as `«x»`, except `«sorryAx»`, which is the name of the
+#     axiom behind `sorry` and appears as `sorryAx`; length() and substr() agree on `«` whether
 #     the awk counts bytes or characters;
 #   * character literals `'x'` / `'\n'` are opaque, recognised only where a `'` cannot be part
 #     of an identifier (`h'` stays an identifier).
-# A declaration keyword may end its line (`axiom` ⏎ `bad : False`); the axiom rule therefore
-# also fires on a code line that ends with the keyword.
+# mode=sorry and mode=stable flag a code line containing the token `sorry`, `admit` or `sorryAx`
+# (a direct use of the axiom behind `sorry`, also written `«sorryAx»`).
+# mode=axiom and mode=stable_axiom flag a code line containing the keyword `axiom`, `opaque` or
+# `unsafe` anywhere: Lean reserves these words, so outside comments, strings and `«…»` escapes
+# (and after a `.`, where they are a name component) they are keywords, whatever command prefix
+# (`set_option … in`, `open … in`) or modifier (`public`, `private`, attributes) comes first.
+# `constant` declares nothing in Lean 4 (no such command) and stays flagged only at the start of a
+# line, behind attributes and modifiers, as before. A keyword may end its line (`axiom` ⏎
+# `bad : False`), and is flagged there.
 # mode=root flags every line whose code is neither blank, the `module` header nor an `import` of
 # exactly ONE module name (optionally `public`/`private`/`meta`-prefixed): the root aggregator
 # carries imports and comments only. It honours no marker. One name per line means no command can
@@ -62,6 +70,7 @@ BEGIN { q = "\047"; G = "«"; GC = "»"; LG = length(G); LGC = length(GC); SENTI
     for (b = 192; b < 224; b++) seqlen[sprintf("%c", b)] = 2
     for (b = 224; b < 240; b++) seqlen[sprintf("%c", b)] = 3
     for (b = 240; b < 248; b++) seqlen[sprintf("%c", b)] = 4
+    for (b = 128; b < 256; b++) ord[sprintf("%c", b)] = b
   }
   if (mode == "import" && import_target == "") {
     print "lean-code-scan.awk: mode=import requires import_target" > "/dev/stderr"; exit 2
@@ -95,7 +104,7 @@ mode == "import-lines" && hdone { next }
       }
       if (inLine) { i++; continue }                # `--` inside a hole: rest of line is comment
       if (holeStr) { if (c == "\\") { i += 2; continue } if (c == "\"") holeStr = 0; i++; continue }
-      if (substr(line, i, LG) == G) { i = skipGuillemets(line, i); code = code "«x»"; continue }
+      if (substr(line, i, LG) == G) { j = skipGuillemets(line, i); code = code opaqueEscape(line, i, j); i = j; continue }
       if (two == "/-") { holeCmt = 1; i += 2; continue }
       if (two == "--") { inLine = 1; trailing = substr(line, i); i += 2; continue }
       if (c == "\"") { holeStr = 1; code = code "\"\""; i++; continue }
@@ -123,7 +132,7 @@ mode == "import-lines" && hdone { next }
     if (substr(line, i, LG) == G) {
       j = skipGuillemets(line, i)
       keepEscapes = mode == "import" || mode == "imports" || mode == "import-lines"
-      code = code (keepEscapes ? substr(line, i, j - i) : "«x»")
+      code = code (keepEscapes ? substr(line, i, j - i) : opaqueEscape(line, i, j))
       i = j; continue
     }
     if (two == "--") { inLine = 1; trailing = substr(line, i); i += 2; continue }
@@ -146,10 +155,13 @@ mode == "import-lines" && hdone { next }
     code = code c; i++
   }
   if ((mode == "sorry" || mode == "stable")) {
-    if (code ~ /(^|[^A-Za-z0-9_])(sorry|admit)([^A-Za-z0-9_]|$)/ && (mode == "stable" || trailing !~ /ALLOW_SORRY: .*#[0-9]+/))
+    if ((code ~ /(^|[^A-Za-z0-9_])(sorry|admit)([^A-Za-z0-9_]|$)/ || hasToken(code, "sorryAx", 0)) &&
+        (mode == "stable" || trailing !~ /ALLOW_SORRY: .*#[0-9]+/))
       printf "%s:%d:%s\n", FILENAME, FNR, line
   } else if ((mode == "axiom" || mode == "stable_axiom")) {
-    if (code ~ /^[[:space:]]*(@\[[^]]*\][[:space:]]*)*((private|protected|noncomputable|scoped|local)[[:space:]]+)*(axiom|constant|opaque|unsafe)([[:space:]]|$)/ && (mode == "stable_axiom" || trailing !~ /ALLOW_AXIOM: .*#[0-9]+/))
+    if ((hasToken(code, "axiom|opaque|unsafe", 1) ||
+         code ~ /^[[:space:]]*(@\[[^]]*\][[:space:]]*)*((private|protected|noncomputable|scoped|local)[[:space:]]+)*constant([[:space:]]|$)/) &&
+        (mode == "stable_axiom" || trailing !~ /ALLOW_AXIOM: .*#[0-9]+/))
       printf "%s:%d:%s\n", FILENAME, FNR, line
   } else if (mode == "root") {
     if (!rootLineOk(code)) printf "%s:%d:%s\n", FILENAME, FNR, line
@@ -167,6 +179,80 @@ END {
   if (mode == "import" && import_file != "" && moduleHasImport(import_code, import_target))
     printf "%s: forbidden import of %s\n", import_file, import_target
   if (mode == "imports" && import_file != "") emitImports(import_code)
+}
+# The code-stream token for the escaped identifier `«…»` spanning [i, j): the opaque `«x»`, except
+# that in the sorry modes `«sorryAx»` names the axiom behind `sorry` and appears as ` sorryAx `, a
+# whole token visible to the sorry rule whatever follows the closing guillemet.
+function opaqueEscape(s, i, j) {
+  return ((mode == "sorry" || mode == "stable") && substr(s, i + LG, j - i - LG - LGC) == "sorryAx") ? " sorryAx " : "«x»"
+}
+# True if `s` (a line's code stream) holds one of `words` (an alternation of names) as a whole
+# token: neither the character before it nor the one after it continues an identifier. With
+# `dotJoins`, a `.` before it also makes it a name component: a keyword after `.` is part of a
+# longer name, whereas `_root_.sorryAx` still names the axiom.
+function hasToken(s, words, dotJoins,   pos, at) {
+  pos = 1
+  while (match(substr(s, pos), words)) {
+    at = pos + RSTART - 1
+    if (!continuesIdent(s, at - 1, 1, dotJoins) && !continuesIdent(s, at + RLENGTH, 0, 0)) return 1
+    pos = at + 1
+  }
+  return 0
+}
+# Whether the token candidate next to index i of s is part of a longer Lean name. After it (i is
+# the first byte after the token): the next character is a name character. Before it (i is the
+# last byte before the token): with `dot`, a `.` makes a keyword a name component; otherwise the
+# token continues a name only if the run of name characters ending at i holds a character that can
+# start a name, because Lean starts a name only there (`foo!sorryAx`, `h'axiom`, `x₁sorryAx` are
+# single names; `!sorryAx`, `0sorryAx`, `₁ sorryAx` are not). The classes follow Lean 4.37's
+# `isLetterLike` and `isSubScriptAlnum` (`nameClass`).
+function continuesIdent(s, i, before, dot,   k, j) {
+  if (i < 1 || i > length(s)) return 0
+  if (!before) return nameClass(s, i) != ""
+  if (dot && substr(s, i, 1) == ".") return 1
+  while (i >= 1) {
+    j = charStart(s, i); k = nameClass(s, j)
+    if (k == "") return 0
+    if (k == "F") return 1
+    i = j - 1
+  }
+  return 0
+}
+# The index of the first byte of the character whose last byte is at index i (byte mode); i itself
+# for ASCII and in character mode. Membership is tested before indexing `ord`.
+function charStart(s, i,   b) {
+  while (i > 1) { b = substr(s, i, 1); if (!(b in ord) || ord[b] >= 192) break; i-- }
+  return i
+}
+# The class of the character starting at index i of s as part of a Lean name: "F" if it can start
+# a name (ASCII letter, `_`, letter-like), "R" if it can only continue one (digit, `'`, `!`, `?`,
+# subscript), "" otherwise. A non-ASCII character is decoded in byte mode; in character mode it is
+# "" (fails closed: the token counts).
+function nameClass(s, i,   c, cp) {
+  c = substr(s, i, 1)
+  if (c ~ /[A-Za-z_]/) return "F"
+  if (c ~ /[0-9'!?]/) return "R"
+  if (!(c in seqlen)) return ""
+  cp = codePointAt(s, i)
+  if ((cp >= 192 && cp <= 214) || (cp >= 216 && cp <= 246) || (cp >= 248 && cp <= 383) ||
+      (cp >= 913 && cp <= 927) || (cp >= 929 && cp <= 930) || (cp >= 932 && cp <= 937) ||
+      (cp >= 945 && cp <= 954) || (cp >= 956 && cp <= 1019) || (cp >= 7936 && cp <= 8190) ||
+      (cp >= 8448 && cp <= 8527) || (cp >= 119964 && cp <= 120223)) return "F"
+  if ((cp >= 7522 && cp <= 7530) || (cp >= 8320 && cp <= 8329) || (cp >= 8336 && cp <= 8348) ||
+      cp == 11388) return "R"
+  return ""
+}
+# The code point of the UTF-8 sequence whose lead byte is at index i of s (byte mode), or -1.
+function codePointAt(s, i,   b, n, cp, k) {
+  b = substr(s, i, 1)
+  if (!(b in seqlen)) return -1
+  n = seqlen[b]; cp = ord[b] % (n == 2 ? 32 : (n == 3 ? 16 : 8))
+  for (k = 1; k < n; k++) {
+    b = substr(s, i + k, 1)
+    if (!(b in ord) || ord[b] >= 192) return -1
+    cp = cp * 64 + ord[b] - 128
+  }
+  return cp
 }
 function hashes(k,   s) { s = ""; while (k-- > 0) s = s "#"; return s }
 # Index just past the `»` closing the `«` at position i (end of line if unterminated).

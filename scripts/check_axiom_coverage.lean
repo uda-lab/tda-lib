@@ -37,7 +37,15 @@ roots need no explicit pins: every one of them has its own transitive axioms che
 directly, against `propext`, `Classical.choice`, and `Quot.sound` with Lean's own axiom
 collector (`#949`: no pinned-dependency-closure walk is computed first to exclude roots a
 public pin already reaches transitively — auditing every root directly is a strict superset of
-that older check and removes the closure walk's cost). Computational `#eval` results are not
+that older check and removes the closure walk's cost).
+
+The same direct audit covers every other theorem that neither classifier selects but that has
+its own declaration range (`findDeclarationRanges?`). Lean records a range for a declaration
+written in the source and none for the equation lemmas, `injEq`/`inj`/`sizeOf_spec` lemmas and
+`_proof_N` helpers it generates, yet it accepts a hand-written theorem with such a name: a
+`theorem f.eq_2` written before a `def f` with two equations (a reserved name from then on), or
+a public `theorem g.proof_1` (skipped by the lexical heuristics above). These need no pins
+either; their names cannot hide a forbidden axiom. Computational `#eval` results are not
 theorem claims and do not become additional audit roots. Generated declarations can still be
 traversed as dependencies by the live audit on a public pin that reaches them; they do not need
 blanket pins themselves. This checks elaborated theorem trust, not computational test
@@ -124,6 +132,19 @@ private def isPrivateProjectTheorem (env : Environment) (n : Name) (info : Const
     return true
   | _ => return false
 
+/-- A theorem that neither classifier above selects, although it was written by hand: Lean
+records a declaration range for it, which it does not record for the theorems it generates.
+See the header for the names this covers. Field projections stay excluded. -/
+private def isHandWrittenUnclassifiedTheorem (strict : Bool) (env : Environment) (n : Name)
+    (info : ConstantInfo) : CoreM Bool := do
+  match info with
+  | .thmInfo _ =>
+    if env.isProjectionFn n then return false
+    if (← isPublicProjectTheorem strict env n info) then return false
+    if (← isPrivateProjectTheorem env n info) then return false
+    return (← findDeclarationRanges? n).isSome
+  | _ => return false
+
 /-- Keep the existing live audit's exact trust policy. `#eval` computations are not
 claims: only theorem declarations selected above are additional audit roots. -/
 private def allowedAxiom (n : Name) : Bool :=
@@ -134,13 +155,13 @@ the same primitive `#print axioms` uses). No pinned-dependency-closure walk prec
 a root already reachable from a public pin is checked both here and, transitively, by the
 live audit on that pin — redundant but never unsound, and this is what removes the closure
 walk's cost (#949). -/
-private def auditPrivateTheorems (claims : Array Name) : CoreM Nat := do
+private def auditPrivateTheorems (claims : Array Name) (label := "PRIVATE") : CoreM Nat := do
   let mut failures := 0
   for n in claims.qsort (fun a b => a.toString < b.toString) do
     let forbidden := (← collectAxioms n).filter (!allowedAxiom ·)
     unless forbidden.isEmpty do
       failures := failures + 1
-      IO.println s!"PRIVATE AXIOM FAILURE: {privateToUserName n} ({n}) depends on {forbidden}"
+      IO.println s!"{label} AXIOM FAILURE: {privateToUserName n} ({n}) depends on {forbidden}"
   return failures
 
 /-- Every `.lean` file under `dir`, recursively. -/
@@ -302,6 +323,7 @@ private def reportPrivatePinTypes (env : Environment) (pinned : Std.HashSet Stri
   let mut total : Nat := 0
   let mut missing : Array String := #[]
   let mut privateClaims : Array Name := #[]
+  let mut handWrittenClaims : Array Name := #[]
   -- §#951 side-car accumulators: populated inline below using each module's own `modIdx`-
   -- derived name. Never a second `getModuleIdxFor?` lookup per constant — that per-constant
   -- lookup is exactly what the `ModuleData` restructuring below removed (see its comment);
@@ -346,8 +368,11 @@ private def reportPrivatePinTypes (env : Environment) (pinned : Std.HashSet Stri
               ((perModuleDeclared.getD modStr #[]).push name)
             perModulePublic := perModulePublic.insert modStr
               ((perModulePublic.getD modStr #[]).push name)
+          if (← isHandWrittenUnclassifiedTheorem strict env n info) then
+            handWrittenClaims := handWrittenClaims.push n
   let t2 ← IO.monoMsNow
-  let privateFailures ← auditPrivateTheorems privateClaims
+  let privateFailures := (← auditPrivateTheorems privateClaims)
+    + (← auditPrivateTheorems handWrittenClaims "HAND-WRITTEN GENERATED-NAME")
   let t3 ← IO.monoMsNow
   -- §#951 side-car: a per-module breakdown of the same names already classified above.
   -- Written unconditionally (before the pass/fail decision below) so a caller can refresh
@@ -369,6 +394,7 @@ private def reportPrivatePinTypes (env : Environment) (pinned : Std.HashSet Stri
     IO.FS.writeFile ".agents/scratch/full-gate-module-audit.json" (Json.mkObj [("modules", modulesJson)]).compress
   IO.println s!"COVERAGE TIMING — setup (unloaded files + pins): {t1 - t0} ms, scan constants: {t2 - t1} ms, private audit: {t3 - t2} ms, total: {t3 - t0} ms"
   IO.println s!"PRIVATE AUDIT — {privateClaims.size} private theorem root(s), each audited directly with collectAxioms"
+  IO.println s!"HAND-WRITTEN GENERATED-NAME AUDIT — {handWrittenClaims.size} theorem(s), each audited directly with collectAxioms"
   for f in unloaded do
     IO.println s!"UNLOADED: {f} (module {moduleStringOfPath f} is not reachable from 'import {lib}' — its declarations were never checked)"
   for name in missing.qsort (· < ·) do
@@ -380,4 +406,4 @@ private def reportPrivatePinTypes (env : Environment) (pinned : Std.HashSet Stri
     -- discards the `MISSING:`/`UNLOADED:` lines printed above when stdout is not a terminal.
     -- `throwError` reports through Lean's own elaboration-error channel, which both prints
     -- reliably and gives the wrapper a nonzero exit code.
-    throwError s!"{unloaded.size} {lib} file(s) not reachable from 'import {lib}' and {missing.size} public theorem(s) not pinned in scripts/print_axioms/, {privateFailures} private theorem(s) with forbidden axioms (see lines above)"
+    throwError s!"{unloaded.size} {lib} file(s) not reachable from 'import {lib}' and {missing.size} public theorem(s) not pinned in scripts/print_axioms/, {privateFailures} private or hand-written generated-name theorem(s) with forbidden axioms (see lines above)"
