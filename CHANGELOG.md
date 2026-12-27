@@ -340,6 +340,13 @@ cross-version compatibility promise.
   `XORSAT.encoding` to H8's
   right-nested output encoding `encEq` on every typed `XORSAT.System`, for each fixed `a`.
 
+- `TDAFrontier.Simplicial.Localization.GapSource` defines the GapLin promise `parityGap a` with
+  completeness `1 - 1 / (8 * a)` and soundness `3 / 4`. `parity_reduction` uses the exact
+  polynomial-time `parityWire` certificate for every typed XORSAT system, and `residual_gap_hard`
+  and `cycle_gap_hard` establish NP-hardness of the equation and unit-cycle gaps for each fixed
+  natural ratio `a / d` with `0 < d ≤ a`. Simplicial fixtures check exact YES boundaries, strict
+  NO, the exact `3 / 4` boundary outside both promises, and the empty-system override.
+
 - Finite-grid interleaving tests in `TDA.Reeb.Complexity.RoundTrip`: `Round` records the two
   composite maps on a second grid, and `tables_iff` characterizes specified-radius interleavings
   by natural table pairs. `round_iff_selectedRunTokens` expresses the lookup test through equality

@@ -1971,6 +1971,18 @@ ragged rows. The private `denseToEquationWire_poly` implementation lemma certifi
 `XORSAT.encoding` to H8's right-nested output encoding `encEq` on every typed `XORSAT.System`,
 for each fixed `a`.
 
+`TDAFrontier.Simplicial.Localization.GapSource` defines `parityGap a` as the GapLin promise with
+completeness `1 - 1 / (8 * a)` and soundness `3 / 4`. For natural `a d` with `hd : 0 < d` and
+`ha : d ≤ a`, `parity_reduction a d hd ha` is a promise reduction from `XORSAT.encoding` to
+`encEq`, using the exact H10 map `parityWire a` and its `parityWire_poly` certificate.
+`residual_gap_hard a d hd ha` applies Frontier's parameterized `GapLin_npHard_of_lt` to prove
+`PromiseProblem.NPHard encEq (equationGap a d hd ha)`, and `cycle_gap_hard` transfers this result
+to `PromiseProblem.NPHard encCycle (cycleGap a d hd ha)`. The nonempty NO proof checks every
+feasible replacement threshold; the empty system maps to a valid inconsistent one-row wire with
+stored threshold `0` and first feasible replacement threshold `1`. The Simplicial fixtures check
+the ratios `1 / 1`, `3 / 2` and `10 / 1`, exact YES equality, strict NO, the exact `3 / 4` source
+value outside both promises, the empty override, and the typed reductions.
+
 `TDA.Simplicial.LocalizationTransferClientExamples` (imported by `TDA.Simplicial.Examples`) uses the
 rounding, the transfer and the wires as a client would.
 

@@ -1,3 +1,4 @@
 import TDAFrontier.Simplicial.Localization.Gap
 import TDAFrontier.Simplicial.Localization.ParityWire
+import TDAFrontier.Simplicial.Localization.GapSource
 import TDAFrontier.Simplicial.Examples
