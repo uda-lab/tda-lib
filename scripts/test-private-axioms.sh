@@ -32,7 +32,8 @@ fixture_lean() {
 
 run_case() {
   local name="$1" expected="$2" pattern="$3" status=0
-  { printf '%s\n' 'import Lean' 'namespace AxiomAuditFixture'; cat; printf '%s\n' 'end AxiomAuditFixture'; } > "$tmp/TDA/AxiomAuditFixture.lean"
+  { if [ -n "${fixture_module:-}" ]; then printf '%s\n' 'module'; fi
+    printf '%s\n' 'import Lean' 'namespace AxiomAuditFixture'; cat; printf '%s\n' 'end AxiomAuditFixture'; } > "$tmp/TDA/AxiomAuditFixture.lean"
   if ! fixture_lean -o TDA/AxiomAuditFixture.olean TDA/AxiomAuditFixture.lean > "$tmp/compile.log" 2>&1 || \
      ! fixture_lean -o TDA.olean TDA.lean >> "$tmp/compile.log" 2>&1; then
     cat "$tmp/compile.log" >&2
@@ -168,6 +169,55 @@ for pattern in \
   fi
 done
 
+# Lean accepts a hand-written theorem whose name Lean reserves or treats as generated: an
+# equation lemma `f.eq_2` written before a `def f` with two equations, private or public, and a
+# public `g.proof_1`. Neither classifier selects them, so they must be audited directly; a
+# generated equation lemma of the same shape (no declaration range) stays out of the audit.
+hand_written_generated_names='theorem recursive.eq_2 : (2 : Nat) + 2 = 4 := by native_decide
+def recursive : Nat → Nat | 0 => 0 | n + 1 => recursive n
+private theorem privateRecursive.eq_2 : (2 : Nat) + 2 = 4 := by native_decide
+private def privateRecursive : Nat → Nat | 0 => 0 | n + 1 => privateRecursive n
+theorem helper.proof_1 : (2 : Nat) + 2 = 4 := by native_decide
+def generated : Nat → Nat | 0 => 0 | n + 1 => generated n
+theorem usesGenerated : generated 0 = 0 := by rw [generated.eq_1]'
+printf '%s\n' 'import TDA' '#print axioms AxiomAuditFixture.usesGenerated' > "$tmp/scripts/print_axioms/Fixture.lean"
+for fixture_module in '' module; do
+  run_case "hand_written_generated_names${fixture_module:+_$fixture_module}" fail \
+    'HAND-WRITTEN GENERATED-NAME AXIOM FAILURE: AxiomAuditFixture.recursive.eq_2' \
+    <<<"$hand_written_generated_names"
+  for pattern in \
+    'HAND-WRITTEN GENERATED-NAME AXIOM FAILURE: AxiomAuditFixture.privateRecursive.eq_2' \
+    'HAND-WRITTEN GENERATED-NAME AXIOM FAILURE: AxiomAuditFixture.helper.proof_1' \
+    'HAND-WRITTEN GENERATED-NAME AUDIT — 3 theorem(s)'; do
+    if ! rg -F -- "$pattern" "$tmp/check.log" >/dev/null; then
+      cat "$tmp/check.log" >&2
+      echo "FAIL [hand_written_generated_names${fixture_module:+_$fixture_module}]: missing '$pattern'" >&2
+      exit 1
+    fi
+  done
+  # The incremental gate's audit body (scripts/check-incremental.sh) applies the same rule.
+  mkdir -p "$tmp/.agents/scratch"
+  printf '%s\n' TDA.AxiomAuditFixture > "$tmp/.agents/scratch/incremental-audit-scope.txt"
+  { printf '%s\n' 'import TDA.AxiomAuditFixture'; cat scripts/lib/incremental-audit-body.lean; } \
+    > "$tmp/IncrementalAudit.lean"
+  status=0; fixture_lean IncrementalAudit.lean > "$tmp/check.log" 2>&1 || status=$?
+  for pattern in recursive.eq_2 privateRecursive.eq_2 helper.proof_1; do
+    if [ "$status" -eq 0 ] || ! grep -E "^INCREMENTAL AXIOM FAILURE: .*AxiomAuditFixture\.$pattern depends" "$tmp/check.log" >/dev/null; then
+      cat "$tmp/check.log" >&2
+      echo "FAIL [incremental_hand_written_generated_names${fixture_module:+_$fixture_module}]: $pattern not rejected (exit $status)" >&2
+      exit 1
+    fi
+  done
+  if grep -F 'generated.eq_' "$tmp/check.log" >/dev/null; then
+    cat "$tmp/check.log" >&2
+    echo 'FAIL [incremental_hand_written_generated_names]: a generated equation lemma was audited as hand-written' >&2
+    exit 1
+  fi
+  echo "PASS [incremental_hand_written_generated_names${fixture_module:+_$fixture_module}]"
+done
+fixture_module=''
+printf '%s\n' 'import TDA' > "$tmp/scripts/print_axioms/Fixture.lean"
+
 # Frontier package: the production wrappers `check-axiom-coverage.sh --frontier` and
 # `check-axioms.sh --frontier`, copied into the fixture root, run on an isolated
 # `frontier/` package compiled here. Their Lean calls go through a stub `scripts/lean.sh`
@@ -230,6 +280,12 @@ if ! grep -F 'MISSING: TDA.Basic.AuditFixture._underbar' "$tmp/check.log" >/dev/
   echo 'FAIL [frontier:unpinned_public]: «_underbar» not reported' >&2
   exit 1
 fi
+# Strict classification skips reserved names; a hand-written one is audited directly.
+frontier_case hand_written_reserved_name check-axiom-coverage.sh 'import TDAFrontier\n' \
+  'HAND-WRITTEN GENERATED-NAME AXIOM FAILURE: TDA.Basic.AuditFixture.recursive.eq_2' <<'LEAN'
+theorem recursive.eq_2 : (2 : Nat) + 2 = 4 := by native_decide
+def recursive : Nat → Nat | 0 => 0 | n + 1 => recursive n
+LEAN
 frontier_case missing_declaration check-axioms.sh \
   'import TDAFrontier\n#print axioms TDA.Basic.AuditFixture.missing\n' \
   'TDA.Basic.AuditFixture.missing' <<'LEAN'

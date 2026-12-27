@@ -41,12 +41,20 @@
 #     by `"` followed by the same number of `#`; recognised where the `r` cannot be part of
 #     an identifier;
 #   * escaped identifiers `«…»` are opaque (a `--`, `/-`, `"` or `sorry` inside is part of the
-#     name) and appear in the code stream as `«x»`; length() and substr() agree on `«` whether
+#     name) and appear in the code stream as `«x»`, except `«sorryAx»`, which is the name of the
+#     axiom behind `sorry` and appears as `sorryAx`; length() and substr() agree on `«` whether
 #     the awk counts bytes or characters;
 #   * character literals `'x'` / `'\n'` are opaque, recognised only where a `'` cannot be part
 #     of an identifier (`h'` stays an identifier).
-# A declaration keyword may end its line (`axiom` ⏎ `bad : False`); the axiom rule therefore
-# also fires on a code line that ends with the keyword.
+# mode=sorry and mode=stable flag a code line containing the token `sorry`, `admit` or `sorryAx`
+# (a direct use of the axiom behind `sorry`, also written `«sorryAx»`).
+# mode=axiom and mode=stable_axiom flag a code line containing the keyword `axiom`, `opaque` or
+# `unsafe` anywhere: Lean reserves these words, so outside comments, strings and `«…»` escapes
+# (and after a `.`, where they are a name component) they are keywords, whatever command prefix
+# (`set_option … in`, `open … in`) or modifier (`public`, `private`, attributes) comes first.
+# `constant`, no Lean 4 keyword, is flagged where a declaration starts: at the start of the line
+# or after `in`, behind attributes and modifiers. A keyword may end its line (`axiom` ⏎
+# `bad : False`), and is flagged there.
 # mode=root flags every line whose code is neither blank, the `module` header nor an `import` of
 # exactly ONE module name (optionally `public`/`private`/`meta`-prefixed): the root aggregator
 # carries imports and comments only. It honours no marker. One name per line means no command can
@@ -95,7 +103,7 @@ mode == "import-lines" && hdone { next }
       }
       if (inLine) { i++; continue }                # `--` inside a hole: rest of line is comment
       if (holeStr) { if (c == "\\") { i += 2; continue } if (c == "\"") holeStr = 0; i++; continue }
-      if (substr(line, i, LG) == G) { i = skipGuillemets(line, i); code = code "«x»"; continue }
+      if (substr(line, i, LG) == G) { j = skipGuillemets(line, i); code = code opaqueEscape(line, i, j); i = j; continue }
       if (two == "/-") { holeCmt = 1; i += 2; continue }
       if (two == "--") { inLine = 1; trailing = substr(line, i); i += 2; continue }
       if (c == "\"") { holeStr = 1; code = code "\"\""; i++; continue }
@@ -123,7 +131,7 @@ mode == "import-lines" && hdone { next }
     if (substr(line, i, LG) == G) {
       j = skipGuillemets(line, i)
       keepEscapes = mode == "import" || mode == "imports" || mode == "import-lines"
-      code = code (keepEscapes ? substr(line, i, j - i) : "«x»")
+      code = code (keepEscapes ? substr(line, i, j - i) : opaqueEscape(line, i, j))
       i = j; continue
     }
     if (two == "--") { inLine = 1; trailing = substr(line, i); i += 2; continue }
@@ -146,10 +154,12 @@ mode == "import-lines" && hdone { next }
     code = code c; i++
   }
   if ((mode == "sorry" || mode == "stable")) {
-    if (code ~ /(^|[^A-Za-z0-9_])(sorry|admit)([^A-Za-z0-9_]|$)/ && (mode == "stable" || trailing !~ /ALLOW_SORRY: .*#[0-9]+/))
+    if (code ~ /(^|[^A-Za-z0-9_])(sorry|admit|sorryAx)([^A-Za-z0-9_]|$)/ && (mode == "stable" || trailing !~ /ALLOW_SORRY: .*#[0-9]+/))
       printf "%s:%d:%s\n", FILENAME, FNR, line
   } else if ((mode == "axiom" || mode == "stable_axiom")) {
-    if (code ~ /^[[:space:]]*(@\[[^]]*\][[:space:]]*)*((private|protected|noncomputable|scoped|local)[[:space:]]+)*(axiom|constant|opaque|unsafe)([[:space:]]|$)/ && (mode == "stable_axiom" || trailing !~ /ALLOW_AXIOM: .*#[0-9]+/))
+    if ((code ~ /(^|[^A-Za-z0-9_.'!?])(axiom|opaque|unsafe)([^A-Za-z0-9_'!?]|$)/ ||
+         code ~ /(^|(^|[^A-Za-z0-9_.'!?])in[[:space:]]+)[[:space:]]*(@\[[^]]*\][[:space:]]*)*((private|protected|public|noncomputable|scoped|local|partial|nonrec|meta)[[:space:]]+)*constant([[:space:]]|$)/) &&
+        (mode == "stable_axiom" || trailing !~ /ALLOW_AXIOM: .*#[0-9]+/))
       printf "%s:%d:%s\n", FILENAME, FNR, line
   } else if (mode == "root") {
     if (!rootLineOk(code)) printf "%s:%d:%s\n", FILENAME, FNR, line
@@ -168,6 +178,9 @@ END {
     printf "%s: forbidden import of %s\n", import_file, import_target
   if (mode == "imports" && import_file != "") emitImports(import_code)
 }
+# The code-stream token for the escaped identifier `«…»` spanning [i, j): the opaque `«x»`, except
+# that `«sorryAx»` names the axiom behind `sorry` and stays `sorryAx`, visible to the sorry rule.
+function opaqueEscape(s, i, j) { return (substr(s, i + LG, j - i - LG - LGC) == "sorryAx") ? "sorryAx" : "«x»" }
 function hashes(k,   s) { s = ""; while (k-- > 0) s = s "#"; return s }
 # Index just past the `»` closing the `«` at position i (end of line if unterminated).
 function skipGuillemets(s, i,   k) {

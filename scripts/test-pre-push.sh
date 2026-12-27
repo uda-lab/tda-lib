@@ -174,6 +174,27 @@ else
   status=$?
   if [ "$status" -eq 1 ]; then pass classifier_prose_and_nested_config; else fail classifier_prose_and_nested_config "unexpected classifier status $status"; fi
 fi
+# #1882: every script that `scripts/check.sh --frontier` runs triggers the hosted `frontier` job:
+# the guards, audits and helpers named here, and every script check.sh names except the two it
+# runs for the TDA library only.
+frontier_gate_scripts="$(
+  printf '%s\n' scripts/check-axioms.sh scripts/check-axiom-coverage.sh scripts/check_axiom_coverage.lean \
+    scripts/check-root-aggregator.sh scripts/check-no-sorry.sh scripts/check-no-custom-axiom.sh \
+    scripts/lean-code-scan.awk scripts/lean.sh scripts/lib/build-lock.sh scripts/lib/build-resources.py \
+    scripts/lib/lake-artifact-cache.sh scripts/lib/resources.sh
+  grep -oE 'scripts/[A-Za-z0-9_./-]+[.](sh|awk|py|lean)' "$ROOT/scripts/check.sh" \
+    | grep -vxE 'scripts/check-(incremental|comparator)[.]sh'
+)"
+missed=""
+while IFS= read -r script; do
+  printf '%s\0' "$script" > "$paths"
+  python3 "$classifier" --frontier < "$paths" > "$matches" || missed="$missed $script"
+done <<< "$frontier_gate_scripts"
+if [ -z "$missed" ]; then
+  pass classifier_frontier_gate_scripts
+else
+  fail classifier_frontier_gate_scripts "not frontier-relevant:$missed"
+fi
 printf 'TDA/Main.lean' > "$paths"
 if python3 "$classifier" < "$paths" > "$matches"; then
   fail classifier_malformed_input "malformed input accepted"
