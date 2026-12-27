@@ -11177,3 +11177,11 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.InterleavingComplexity.checkAt_eq_true_iff
 #print axioms TDA.Persistence.InterleavingComplexity.checkAt_length
 #print axioms TDA.Persistence.InterleavingComplexity.checkAt_iff
+#print axioms TDA.Persistence.ofReal_positiveSlopeRealValue
+#print axioms TDA.Persistence.positiveSlopeRealValue_continuousOn
+#print axioms TDA.Persistence.switchAffineForm_eval
+#print axioms TDA.Persistence.mem_positiveSlopeForms_iff
+#print axioms TDA.Persistence.positiveSlopeForms_hasSideForms
+#print axioms TDA.Persistence.sameCell_of_positiveSlopeForms_signVector_eq
+#print axioms TDA.Persistence.positiveSlopeRealValue_hasOpenCellFormula
+#print axioms TDA.Persistence.exists_positiveSlope_candidate_dominating

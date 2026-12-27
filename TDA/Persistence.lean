@@ -583,6 +583,7 @@ import TDA.Persistence.CompactSliceCandidateArrangement
 import TDA.Persistence.CompactSliceCandidateValue
 import TDA.Persistence.CompactSliceCandidateCellFormula
 import TDA.Persistence.CompactSliceCandidateSemantics
+import TDA.Persistence.PositiveSlopeBoxCandidates
 import TDA.Persistence.RationalSliceCandidateIntersection
 import TDA.Persistence.RationalSliceCandidateGeometry
 import TDA.Persistence.RationalSliceCandidateBarcode
