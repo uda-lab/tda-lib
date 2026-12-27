@@ -595,4 +595,221 @@ theorem corner_iff {a d b : ℕ} (T : OneTest a d b) :
     (Iff.intro (inverse_rectangular T) (rectangular_inverse T))
     (rectangular_iff_feasible T)
 
+/-! ### Natural-number indices of the masks -/
+
+/-- Whether `corner` permits the use of the slack coordinate of the ordered pair `(p, q)` of
+outer indices. Every ordered pair, including a diagonal pair `(p, p)`, has a slack coordinate;
+its use is permitted when `p ≠ q` and `(p, q)` is not a prescribed entry `must p (q - a)` with
+`p < a ≤ q`. -/
+def cornerSlackNat (a : ℕ) (must : ℕ → ℕ → Bool) (p q : ℕ) : Bool :=
+  decide (p ≠ q) && !(decide (p < a) && decide (a ≤ q) && must p (q - a))
+
+/-- `(corner T).banF` at natural row `i` and column `j`, for `T : OneTest a d b` with
+natural-index masks `allowA` and `must`. With `t = a + b`, rows `i ≥ t` are unrestricted;
+column `0` is the anchor, columns `1 + k` with `k < d` are data, columns `1 + d + (q + t p)`
+are the slack of `(p, q)`, and the remaining columns are padding. -/
+def cornerBanFNat (a d b : ℕ) (allowA must : ℕ → ℕ → Bool) (i j : ℕ) : Bool :=
+  if a + b ≤ i then false
+  else if j = 0 then false
+  else if j ≤ d then (if i < a then !(allowA i (j - 1)) else true)
+  else if j < 1 + d + (a + b) * (a + b) then
+    !(decide ((j - (1 + d)) / (a + b) = i) &&
+      cornerSlackNat a must ((j - (1 + d)) / (a + b)) ((j - (1 + d)) % (a + b)))
+  else true
+
+/-- `(corner T).banG` at natural row `i` and column `j`, for `T : OneTest a d b` with
+natural-index masks `allowB` and `must`; the column is the outer index and the row is decoded
+as in `cornerBanFNat`. -/
+def cornerBanGNat (a d b : ℕ) (allowB must : ℕ → ℕ → Bool) (i j : ℕ) : Bool :=
+  if a + b ≤ j then false
+  else if i = 0 then false
+  else if i ≤ d then (if j < a then true else !(allowB (i - 1) (j - a)))
+  else if i < 1 + d + (a + b) * (a + b) then
+    !(decide ((i - (1 + d)) % (a + b) = j) &&
+      cornerSlackNat a must ((i - (1 + d)) / (a + b)) ((i - (1 + d)) % (a + b)))
+  else true
+
+private theorem coordinateIndex_anchor {a d b : ℕ} (o : Fin 1) :
+    (coordinateIndex a d b (.inl (.inl o))).val = 0 := by
+  fin_cases o
+  rfl
+
+private theorem coordinateIndex_data {a d b : ℕ} (k : Fin d) :
+    (coordinateIndex a d b (.inl (.inr (.inl k)))).val = 1 + k.val := rfl
+
+private theorem coordinateIndex_slack {a d b : ℕ} (p q : Fin (a + b)) :
+    (coordinateIndex a d b (.inl (.inr (.inr (p, q))))).val =
+      1 + d + (q.val + (a + b) * p.val) := rfl
+
+private theorem coordinateIndex_padding {a d b : ℕ} (k : Fin (a + b)) :
+    (coordinateIndex a d b (.inr k)).val = 1 + d + (a + b) * (a + b) + k.val := rfl
+
+private theorem prefixDecode_eq {a d b : ℕ} (i : Fin (dim a d b)) :
+    prefixDecode (a := a) (d := d) (b := b) i =
+      if h : i.val < a + b then some ⟨i.val, h⟩ else none := by
+  simp [prefixDecode]
+
+private theorem outer_val_inl {a b : ℕ} {i : Fin (a + b)} {x : Fin a}
+    (h : finSumFinEquiv.symm i = .inl x) : i.val = x.val := by
+  rw [Equiv.symm_apply_eq] at h
+  rw [h, finSumFinEquiv_apply_left, Fin.val_castAdd]
+
+private theorem outer_val_inr {a b : ℕ} {i : Fin (a + b)} {y : Fin b}
+    (h : finSumFinEquiv.symm i = .inr y) : i.val = a + y.val := by
+  rw [Equiv.symm_apply_eq] at h
+  rw [h, finSumFinEquiv_apply_right, Fin.val_natAdd]
+
+private theorem slackAllowed_nat {a d b : ℕ} (T : OneTest a d b) (must : ℕ → ℕ → Bool)
+    (hM : ∀ x y, T.must x y = must x.val y.val) (p q : Fin (a + b)) :
+    slackAllowed T p q = cornerSlackNat a must p.val q.val := by
+  have hne : decide (p ≠ q) = decide (p.val ≠ q.val) := by
+    simp [Fin.ext_iff]
+  unfold slackAllowed cornerSlackNat
+  rw [hne]
+  congr 1
+  congr 1
+  unfold testedAt
+  rcases hp : finSumFinEquiv.symm p with x | x <;>
+    rcases hq : finSumFinEquiv.symm q with y | y
+  · have hx := outer_val_inl hp
+    have hy := outer_val_inl hq
+    have hyb := y.isLt
+    simp only [hx, hy, x.isLt, decide_true, Bool.true_and]
+    simp [show ¬ a ≤ y.val by omega]
+  · have hx := outer_val_inl hp
+    have hy := outer_val_inr hq
+    simp [hx, hy, hM]
+  · have hx := outer_val_inr hp
+    simp [hx]
+  · have hx := outer_val_inr hp
+    simp [hx]
+
+private theorem slack_div {t d : ℕ} {p q : ℕ} (hq : q < t) :
+    (1 + d + (q + t * p) - (1 + d)) / t = p := by
+  have ht : 0 < t := by omega
+  rw [show 1 + d + (q + t * p) - (1 + d) = q + t * p by omega,
+    Nat.add_mul_div_left q p ht, Nat.div_eq_of_lt hq, Nat.zero_add]
+
+private theorem slack_mod {t d : ℕ} {p q : ℕ} (hq : q < t) :
+    (1 + d + (q + t * p) - (1 + d)) % t = q := by
+  rw [show 1 + d + (q + t * p) - (1 + d) = q + t * p by omega,
+    Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hq]
+
+private theorem slack_lt {t d : ℕ} {p q : ℕ} (hp : p < t) (hq : q < t) :
+    1 + d + (q + t * p) < 1 + d + t * t := by
+  have : t * p + t ≤ t * t := by
+    rw [← Nat.mul_succ]
+    exact Nat.mul_le_mul_left t hp
+  omega
+
+private theorem banFAt_nat {a d b : ℕ} (T : OneTest a d b) (allowA must : ℕ → ℕ → Bool)
+    (hA : ∀ x k, T.allowA x k = allowA x.val k.val)
+    (hM : ∀ x y, T.must x y = must x.val y.val)
+    (i : Fin (dim a d b)) (z : CornerCoord a d b) :
+    banFAt T (prefixDecode i) z =
+      cornerBanFNat a d b allowA must i.val (coordinateIndex a d b z).val := by
+  rw [prefixDecode_eq]
+  by_cases hi : i.val < a + b
+  · rw [dite_eq_left hi]
+    have hnot : ¬ a + b ≤ i.val := by omega
+    rcases z with (o | (k | ⟨p, q⟩)) | k
+    · rw [coordinateIndex_anchor]
+      simp [banFAt, cornerBanFNat, hnot]
+    · rw [coordinateIndex_data]
+      have hk := k.isLt
+      simp only [banFAt, cornerBanFNat, ite_eq_right hnot,
+        ite_eq_right (by omega : 1 + k.val ≠ 0),
+        ite_eq_left (by omega : 1 + k.val ≤ d),
+        show 1 + k.val - 1 = k.val by omega]
+      rcases hx : finSumFinEquiv.symm (⟨i.val, hi⟩ : Fin (a + b)) with x | y
+      · have hv := outer_val_inl hx
+        simp only at hv
+        have hxa : i.val < a := hv ▸ x.isLt
+        simp [hA, hxa, ← hv]
+      · have hv := outer_val_inr hx
+        simp only at hv
+        simp [show ¬ i.val < a by omega]
+    · rw [coordinateIndex_slack]
+      have hp := p.isLt
+      have hq := q.isLt
+      have hlt := slack_lt (d := d) hp hq
+      simp only [banFAt, cornerBanFNat, ite_eq_right hnot,
+        ite_eq_right (by omega : ¬ 1 + d + (q.val + (a + b) * p.val) ≤ d), ite_eq_left hlt,
+        slack_div hq, slack_mod hq, ← slackAllowed_nat T must hM]
+      by_cases hpi : p = ⟨i.val, hi⟩
+      · subst hpi
+        cases slackAllowed T ⟨i.val, hi⟩ q <;> simp
+      · have hpi' : p.val ≠ i.val := fun h => hpi (Fin.ext h)
+        simp [hpi, hpi']
+    · rw [coordinateIndex_padding]
+      simp only [banFAt, cornerBanFNat, ite_eq_right hnot]
+      rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+  · rw [dite_eq_right hi]
+    simp [banFAt, cornerBanFNat, show a + b ≤ i.val by omega]
+
+private theorem banGAt_nat {a d b : ℕ} (T : OneTest a d b) (allowB must : ℕ → ℕ → Bool)
+    (hB : ∀ k y, T.allowB k y = allowB k.val y.val)
+    (hM : ∀ x y, T.must x y = must x.val y.val)
+    (j : Fin (dim a d b)) (z : CornerCoord a d b) :
+    banGAt T (prefixDecode j) z =
+      cornerBanGNat a d b allowB must (coordinateIndex a d b z).val j.val := by
+  rw [prefixDecode_eq]
+  by_cases hj : j.val < a + b
+  · rw [dite_eq_left hj]
+    have hnot : ¬ a + b ≤ j.val := by omega
+    rcases z with (o | (k | ⟨p, q⟩)) | k
+    · rw [coordinateIndex_anchor]
+      simp [banGAt, cornerBanGNat, hnot]
+    · rw [coordinateIndex_data]
+      have hk := k.isLt
+      simp only [banGAt, cornerBanGNat, ite_eq_right hnot,
+        ite_eq_right (by omega : 1 + k.val ≠ 0),
+        ite_eq_left (by omega : 1 + k.val ≤ d),
+        show 1 + k.val - 1 = k.val by omega]
+      rcases hx : finSumFinEquiv.symm (⟨j.val, hj⟩ : Fin (a + b)) with x | y
+      · have hv := outer_val_inl hx
+        simp only at hv
+        have hxa : j.val < a := hv ▸ x.isLt
+        simp [hxa]
+      · have hv := outer_val_inr hx
+        simp only at hv
+        simp [hB, hv]
+    · rw [coordinateIndex_slack]
+      have hp := p.isLt
+      have hq := q.isLt
+      have hlt := slack_lt (d := d) hp hq
+      simp only [banGAt, cornerBanGNat, ite_eq_right hnot,
+        ite_eq_right (by omega : ¬ 1 + d + (q.val + (a + b) * p.val) ≤ d), ite_eq_left hlt,
+        slack_div hq, slack_mod hq, ← slackAllowed_nat T must hM]
+      by_cases hqj : q = ⟨j.val, hj⟩
+      · subst hqj
+        cases slackAllowed T p ⟨j.val, hj⟩ <;> simp
+      · have hqj' : q.val ≠ j.val := fun h => hqj (Fin.ext h)
+        simp [hqj, hqj']
+    · rw [coordinateIndex_padding]
+      simp only [banGAt, cornerBanGNat, ite_eq_right hnot]
+      rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+  · rw [dite_eq_right hj]
+    simp [banGAt, cornerBanGNat, show a + b ≤ j.val by omega]
+
+/-- The forward mask of `corner T` is `cornerBanFNat` at the natural indices, for any natural
+masks `allowA` and `must` that agree with `T` on its index ranges. -/
+theorem corner_banF_eq {a d b : ℕ} (T : OneTest a d b) (allowA must : ℕ → ℕ → Bool)
+    (hA : ∀ x k, T.allowA x k = allowA x.val k.val)
+    (hM : ∀ x y, T.must x y = must x.val y.val) (i j : Fin (dim a d b)) :
+    (corner T).banF i j = cornerBanFNat a d b allowA must i.val j.val := by
+  have h := banFAt_nat T allowA must hA hM i ((coordinateIndex a d b).symm j)
+  rw [Equiv.apply_symm_apply] at h
+  exact h
+
+/-- The reverse mask of `corner T` is `cornerBanGNat` at the natural indices, for any natural
+masks `allowB` and `must` that agree with `T` on its index ranges. -/
+theorem corner_banG_eq {a d b : ℕ} (T : OneTest a d b) (allowB must : ℕ → ℕ → Bool)
+    (hB : ∀ k y, T.allowB k y = allowB k.val y.val)
+    (hM : ∀ x y, T.must x y = must x.val y.val) (i j : Fin (dim a d b)) :
+    (corner T).banG i j = cornerBanGNat a d b allowB must i.val j.val := by
+  have h := banGAt_nat T allowB must hB hM j ((coordinateIndex a d b).symm i)
+  rw [Equiv.apply_symm_apply] at h
+  exact h
+
 end TDA.Persistence.InterleavingComplexity

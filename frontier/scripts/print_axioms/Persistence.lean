@@ -177,3 +177,4 @@ import TDAFrontier.Persistence
 #print axioms TDA.Persistence.Morse.Optimal.reduceVC_length_le
 #print axioms TDA.Persistence.Morse.Optimal.budget_le_capacity._proof_1_1
 #print axioms TDA.Persistence.Morse.Optimal.denseEdges_length_le._proof_1_1
+#print axioms TDA.Persistence.InterleavingComplexity.cnfToMask_poly

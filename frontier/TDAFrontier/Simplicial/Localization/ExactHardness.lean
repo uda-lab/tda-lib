@@ -31,17 +31,14 @@ open TDAFrontier.Basic
 open scoped Matrix
 
 open private equationValidBits sparseColumns wireRecords packRecords wireRecords_faces
-  wireRecords_edges wireRecords_bits equationRowLt edgeRecords edgeRecords_asLists triangleRecords
-  baseFaces baseFaces_nodup recordVertices recordVertices_image recordVertices_card vertexCount
-  wireEdges rowTags findRow findRow_matches wirePlan blockPrefix pathWidth pathsEnd wireVertexID
-  wireEdgeLabels wireTriLabels faceRecord collarEdgeLabels collarTriLabels
-  segmentBit wirePerimeter wireCollarSize wirePositions wirePositions_eq wireSide wirePathTag
-  wireRingTag wirePathTag_eq wirePerimeter_eq wireCollarSize_eq wireRingTag_eq
-  edgeTagList triTagList sortedTagList pathBits collarEdgeCount
-  orderedVertex wireSide_eq
-  edgeRecord_tagList triRecord_tagList cachedVertexID_eq vertexCount_eq mem_baseFaces
-  from TDA.Simplicial.Localization.Wire
-open private edgeRecords_length_each triangleRecords_length_each
+  wireRecords_bits equationRowLt edgeRecords edgeRecords_asLists triangleRecords baseFaces
+  baseFaces_nodup recordVertices recordVertices_image vertexCount rowTags findRow findRow_matches
+  wirePlan blockPrefix pathWidth pathsEnd wireVertexID wireEdgeLabels wireTriLabels faceRecord
+  collarEdgeLabels collarTriLabels segmentBit wirePerimeter wireCollarSize wirePositions
+  wirePositions_eq wireSide wirePathTag wireRingTag wirePathTag_eq wirePerimeter_eq
+  wireCollarSize_eq wireRingTag_eq edgeTagList triTagList sortedTagList pathBits collarEdgeCount
+  orderedVertex wireSide_eq edgeRecord_tagList triRecord_tagList cachedVertexID_eq vertexCount_eq
+  mem_baseFaces
   from TDA.Simplicial.Localization.Wire
 
 /-- The right-nested binary encoding of an equation wire. -/
@@ -661,21 +658,9 @@ private theorem patchEmitWire_poly :
 
 private theorem patchEmit_poly :
     ComputableInPolyTime erasedB7Skeleton encSparse (encList (encList encUnary)) := by
-  have hwire : ComputableInPolyTime wireOfSparse encSparse encSparseWire := by
-    apply ComputableInPolyTime.of_eq
-    intro s
-    -- The dependent finite encoding stores each index in the same unary word.
-    cases s with
-    | mk r cols =>
-      rw [encSparse_apply]
-      simp only [wireOfSparse, encSparseWire, encProd_apply, encSparseFields,
-        encSparseCols]
-      simp only [encBits_apply]
-      rw [encFinColsVals]
-  exact (by
-    change ComputableInPolyTime (erasedB7SkeletonWire ∘ wireOfSparse) encSparse
-      (encList (encList encUnary))
-    exact patchEmitWire_poly.comp hwire)
+  change ComputableInPolyTime (erasedB7SkeletonWire ∘ wireOfSparse) encSparse
+    (encList (encList encUnary))
+  exact patchEmitWire_poly.comp wireOfSparse_poly
 
 attribute [local fun_prop] patchEmit_poly
 
@@ -803,30 +788,6 @@ private theorem baseEdgeKey_endpoints (P : Patch.Sparse) (e : EdgeOf (wirePlan P
   rw [finset_pair_sort _ _ (ne_of_lt (edgeLo_lt_edgeHi e))]
   simp [Nat.le_of_lt (edgeLo_lt_edgeHi e)]
 
-
-
-private def wireTriangles (w : List (List ℕ) × List Bool × ℕ) : List (List ℕ) :=
-  w.1.filter fun q => q.length == 3
-
-private theorem wireRecords_triangles (P : Patch.Sparse) (target : List Bool) (k : ℕ) :
-    wireTriangles (wireRecords P target k) = triangleRecords P := by
-  have hv : List.filter (fun q : List ℕ => q.length == 3)
-      ((List.range (vertexCount P)).map fun v => [v]) = [] := by
-    apply List.filter_eq_nil_iff.mpr
-    intro q hq
-    obtain ⟨v, _, rfl⟩ := List.mem_map.mp hq
-    simp
-  have he : List.filter (fun q : List ℕ => q.length == 3) (edgeRecords P) = [] := by
-    apply List.filter_eq_nil_iff.mpr
-    intro q hq
-    simp [edgeRecords_length_each P q hq]
-  have ht : List.filter (fun q : List ℕ => q.length == 3) (triangleRecords P) =
-      triangleRecords P := by
-    apply List.filter_eq_self.mpr
-    intro q hq
-    simp [triangleRecords_length_each P q hq]
-  rw [wireTriangles, wireRecords_faces, List.filter_append, List.filter_append, hv, he, ht]
-  simp
 
 private def tripleInRange (q : ℕ) (t : ThreeDMTriple) : Bool :=
   decide (t.w < q) && decide (t.x < q) && decide (t.y < q)
@@ -2654,16 +2615,6 @@ private theorem rawWireBit_poly :
 attribute [local fun_prop] rawEdgeRecord_poly rawTriangleRecord_poly
   rawWireWeight_poly rawWireBit_poly rawPortSize_poly
 
-private def rawPathWidth (P : Patch.Sparse) (e : List ℕ) : ℕ :=
-  rawWireWeight P e - 1
-
-private theorem rawPathWidth_poly :
-    ComputableInPolyTime (fun p : Patch.Sparse × List ℕ => rawPathWidth p.1 p.2)
-      (encProd encSparse (encList encUnary)) encUnary := by
-  have hsub : ComputableInPolyTime (fun n : ℕ => n - 1) encUnary encUnary := by
-    polytime
-  exact hsub.comp rawWireWeight_poly
-
 private theorem rawPathWidths_poly :
     ComputableInPolyTime rawPathWidths encSparse (encList encUnary) := by
   change ComputableInPolyTime
@@ -2951,5 +2902,95 @@ private theorem emitCheckedUnit_poly :
 theorem unit_poly : ComputableInPolyTime emitUnit encEq encCycle := by
   have h := emitCheckedUnit_poly.comp checkedUnitWire_poly
   exact h.of_enc_eq fun s => congrArg encCycle (emitUnit_eq_checked s)
+
+private theorem systemOfDM_valid (inst : ThreeDMInstance) :
+    equationValid (systemOfDM inst) := by
+  unfold systemOfDM
+  split
+  · exact h6Wire_valid _ _
+  · exact rejectedWire_valid _
+
+private theorem systemOfDM_threshold (inst : ThreeDMInstance) :
+    (systemOfDM inst).2.2.2 = inst.size := by
+  unfold systemOfDM
+  split <;> rfl
+
+private theorem unitLE_cast
+    {r c c' : ℕ} {P : Patch.Ports r c} {Q : Patch.Ports r c'}
+    (hcols : c' = c)
+    (hrows : ∀ j : Fin c', Q.rows j = P.rows (Fin.cast hcols j))
+    (b : Fin r → F) (k : ℕ) :
+    unitLE Q b k ↔ unitLE P b k := by
+  cases hcols
+  cases P with
+  | mk pRows =>
+    cases Q with
+    | mk qRows =>
+      have hPQ : qRows = pRows := funext hrows
+      subst qRows
+      rfl
+
+private theorem h6Wire_strict_no (q : ℕ) (T : List (Fin q × Fin q × Fin q))
+    (hv : equationValid (h6Wire q T)) (h : ¬ Perfect q T) :
+    ¬ unitLE (decodePorts (h6Wire q T) hv) (decodeTarget (h6Wire q T) hv) (3 * q + 2) := by
+  have hc : (h6Wire q T).2.1.length = T.length := by simp [h6Wire]
+  rw [decodeTarget_h6Wire q T hv]
+  intro hu
+  exact strict_no q T h
+    ((unitLE_cast hc (decodePorts_h6Wire_row q T hv hc) (rhs q T.length) (3 * q + 2)).mp hu)
+
+private theorem rejected_strict_no (q : ℕ) (hv : equationValid (rejectedWire q)) :
+    ¬ unitLE (decodePorts (rejectedWire q) hv) (decodeTarget (rejectedWire q) hv)
+      (3 * q + 2) := by
+  intro hu
+  obtain ⟨x, hx⟩ := (unit_iff _ _ _).mp hu
+  rw [rejected_residual_weight q hv x] at hx
+  omega
+
+/-- A NO instance of 3DM emits a cycle wire that fails the replacement threshold `3q+2`. -/
+private theorem emitted_strict_no (inst : ThreeDMInstance) (h : inst ∉ ThreeDM) :
+    ((emitUnit (systemOfDM inst)).1, (emitUnit (systemOfDM inst)).2.1,
+      3 * inst.size + 2) ∉ cycleYes := by
+  have key : ∀ s : EquationWire, s = systemOfDM inst → ∀ hs : equationValid s,
+      ¬ unitLE (decodePorts s hs) (decodeTarget s hs) (3 * inst.size + 2) := by
+    intro s hseq hs
+    by_cases hr : candidatesInRange inst = true
+    · rw [systemOfDM, dite_eq_left hr] at hseq
+      subst hseq
+      apply h6Wire_strict_no
+      intro hp
+      apply h
+      apply (systemOfDM_iff inst).mpr
+      rw [systemOfDM, dite_eq_left hr]
+      exact (h6Wire_yes_iff_perfect _ _).mpr hp
+    · rw [systemOfDM, dite_eq_right hr] at hseq
+      subst hseq
+      exact rejected_strict_no _ hs
+  have hs := systemOfDM_valid inst
+  intro hmem
+  exact key _ rfl hs
+    (((emitUnit_decode (systemOfDM inst) hs).2.2 (3 * inst.size + 2)).mp hmem)
+
+/-- Every 3DM instance emits a valid cycle wire whose threshold is `3q`. -/
+private theorem emitted_valid (inst : ThreeDMInstance) :
+    cycleValid (emitUnit (systemOfDM inst)) ∧
+      (emitUnit (systemOfDM inst)).2.2 = 3 * inst.size := by
+  have h := emitUnit_decode (systemOfDM inst) (systemOfDM_valid inst)
+  refine ⟨h.1, ?_⟩
+  rw [h.2.1, systemOfDM_threshold]
+
+/-- A YES instance of 3DM emits a cycle wire in `cycleYes` at its emitted threshold `3q`. -/
+private theorem emitted_yes (inst : ThreeDMInstance) (h : inst ∈ ThreeDM) :
+    ((emitUnit (systemOfDM inst)).1, (emitUnit (systemOfDM inst)).2.1,
+      3 * inst.size) ∈ cycleYes := by
+  rw [← (emitted_valid inst).2]
+  exact (emitUnit_iff (systemOfDM inst)).mp ((systemOfDM_iff inst).mp h)
+
+/-- The exact unit-weight cycle language is NP-hard under `encCycle`, by the polynomial-time
+reductions from three-dimensional matching through `systemOfDM` and `emitUnit`. -/
+theorem unit_hard : NPHard encCycle cycleYes :=
+  NPHard.trans ThreeDM_npHard
+    (PolyTimeReducible.trans ⟨systemOfDM, dm_poly, systemOfDM_iff⟩
+      ⟨emitUnit, unit_poly, emitUnit_iff⟩)
 
 end TDA.Simplicial.Localization
