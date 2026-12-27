@@ -96,6 +96,14 @@ cross-version compatibility promise.
   counts 7, 22 and 37, radius-zero preservation, and malformed-grid and radius rejection.
   `TDA.Reeb.Complexity.cells_map_code` exposes the core cell enumeration correspondence.
 
+- `TDAFrontier.Reeb.Complexity.Encoding` adds `roundCellCode`, the outward rounding of a raw cell
+  onto a target grid, with its polynomial-time certificate, exact agreement with the core
+  `roundCell` positions and an encoded output bound logarithmic in the target grid size.
+  `GridRead.value_at` and `readRadius_value` expose the rational values of read grids and radii.
+  `cellCodeElimWithInput_poly` eliminates a computed cell with branches that read the input, and
+  `aroundCode_length_le`, `aroundCode_twice_output_fraction_length` and
+  `aroundCode_twice_denominator_form` bound grid expansions.
+
 - `TDA.Persistence.CompactSliceMaximizationClientExamples` supplies generic theorems for
   candidatewise bounds, unequal cokernel ranks, strict thresholds at a maximizing left-axis
   point, and interior slice evaluation. Its fresh client presentations exercise the equal-rank
