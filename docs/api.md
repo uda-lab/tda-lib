@@ -3589,6 +3589,9 @@ otherwise. `emit_iff` identifies positive emitted instances with `GoodSat`;
 `maskOf_success_inverse_iff` state its syntax, dimension and semantic contracts.
 `emitMask` serializes a concrete mask. `encodePresentation` serializes one raw presentation;
 `parse_encodePresentation` proves two encoded copies recover the raw pair exactly.
+The two-clause sparse-name input in `TDA.Persistence.InterleavingComplexityWireClientExamples`
+has 210,309,040 generator grades in its left staircase presentation before their `PointCode`
+list is materialized.
 `parse_emitMask` and `validate_emitMask` recover the raw and validated staircase presentations.
 `wireSize` counts one bit per Boolean, `2 * Nat.size k + 1` bits per natural `k`, one framing
 bit per list entry and one terminator per list; product sizes add. `wireSize_emitMask_bound`
