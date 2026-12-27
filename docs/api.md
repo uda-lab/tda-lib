@@ -1912,6 +1912,8 @@ is the matching instance size, encoded in binary. `dm_poly` proves polynomial-ti
 computability, and `systemOfDM_iff` gives exact YES-membership correspondence.
 `TDAFrontier.Basic.ListCounts` provides general list count and finite-index certificates used
 by the reduction and available to the other Frontier families.
+`TDA.Simplicial.Localization.encCycle` encodes explicit face-record lists and edge-bit
+lists with unary entries and a binary support threshold.
 
 `TDA.Simplicial.LocalizationTransferClientExamples` (imported by `TDA.Simplicial.Examples`) uses the
 rounding, the transfer and the wires as a client would.
