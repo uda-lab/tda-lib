@@ -13,46 +13,53 @@ ordered by `cells` and `tokens`. -/
 def proofBits (g : Grid n) (L N : Layers n) (r : Radius) : ℕ :=
   2 * (cells (around g r).1).length * (tokens L).length * (tokens N).length
 
-private def zeroRadius : Radius := ⟨0, le_rfl⟩
+/-- For each cell and source token, the list of selected target tokens. -/
+abbrev Rows (m : ℕ) (L N : Layers n) := Cell m → Token L → List (Token N)
 
-private abbrev Rows (m : ℕ) (L N : Layers n) := Cell m → Token L → List (Token N)
-
-private def readRows (L N : Layers n) (z : List Bool) (offset : ℕ) : Rows m L N :=
+/-- Read a block of a certificate that starts at `offset`: the selected targets of cell `c` and
+source `x` are those whose bit is true. -/
+def readRows (L N : Layers n) (z : List Bool) (offset : ℕ) : Rows m L N :=
   fun c x =>
     let start := offset + ((cells m).idxOf c * (tokens L).length +
       (tokens L).idxOf x) * (tokens N).length
     (tokens N).zipIdx.filterMap fun (y, yi) =>
       if z.getD (start + yi) false then some y else none
 
-private def rowValid (g : Grid n) (t : Grid m) (r : Radius) (L N : Layers n)
+/-- An active source selects exactly one target, active at the shifted cell; an inactive source
+selects none. -/
+def rowValid (g : Grid n) (t : Grid m) (r : Radius) (L N : Layers n)
     (row : Rows m L N) (c : Cell m) (x : Token L) : Bool :=
-  if activeBit g L (roundCell g t zeroRadius c) x then
+  if activeBit g L (roundCell g t ⟨0, le_rfl⟩ c) x then
     match row c x with
     | [y] => activeBit g N (roundCell g t r c) y
     | _ => false
   else (row c x).isEmpty
 
-private def rowsValid (g : Grid n) (t : Grid m) (r : Radius) (L N : Layers n)
+/-- Every cell and source token has a valid row. -/
+def rowsValid (g : Grid n) (t : Grid m) (r : Radius) (L N : Layers n)
     (row : Rows m L N) : Bool :=
   (cells m).all fun c =>
     (tokens L).all fun x => rowValid g t r L N row c x
 
-private def selectedLinked (g : Grid n) (L : Layers n) (c : Cell n)
+/-- Whether two selected tokens exist and are linked on a cell. -/
+def selectedLinked (g : Grid n) (L : Layers n) (c : Cell n)
     (x y : Option (Token L)) : Bool :=
   match x, y with
   | some x, some y => linkedBit g L c x y
   | _, _ => false
 
-private def withinValid (g : Grid n) (t : Grid m) (r : Radius) (L N : Layers n)
+/-- Sources linked on a cell select targets linked at the shifted cell. -/
+def withinValid (g : Grid n) (t : Grid m) (r : Radius) (L N : Layers n)
     (row : Rows m L N) : Bool :=
   (cells m).all fun c =>
     (tokens L).all fun x =>
       (tokens L).all fun y =>
-        if linkedBit g L (roundCell g t zeroRadius c) x y then
+        if linkedBit g L (roundCell g t ⟨0, le_rfl⟩ c) x y then
           selectedLinked g N (roundCell g t r c) (row c x).head? (row c y).head?
         else true
 
-private def cellContained : Cell m → Cell m → Bool
+/-- Containment of cells by endpoint positions. -/
+def cellContained : Cell m → Cell m → Bool
   | none, _ => true
   | some _, none => false
   | some c, some d => decide (d.1.1 ≤ c.1.1 ∧ c.1.2 ≤ d.1.2)
@@ -117,29 +124,33 @@ private theorem cellContained_iff (S : CriticalValues m) (c d : Cell m) :
           ofEReal (cellEndpoint S d.1.1) (cellEndpoint S d.1.2)
       rw [← hleft, ← hright, erealInterval_subset_iff hcc]
 
-private def naturalValid (g : Grid n) (t : Grid m) (r : Radius) (L N : Layers n)
+/-- For nested cells, the two selections of an active source are linked at the larger shifted
+cell. -/
+def naturalValid (g : Grid n) (t : Grid m) (r : Radius) (L N : Layers n)
     (row : Rows m L N) : Bool :=
   (cells m).all fun c =>
     (cells m).all fun d =>
       if cellContained c d then
         (tokens L).all fun x =>
-          if activeBit g L (roundCell g t zeroRadius c) x then
+          if activeBit g L (roundCell g t ⟨0, le_rfl⟩ c) x then
             selectedLinked g N (roundCell g t r d) (row c x).head? (row d x).head?
           else true
       else true
 
-private def roundTripValid (g : Grid n) (t : Grid m) (u : Grid k) (r : Radius)
+/-- Following both blocks returns an active source to a token linked to it at twice the radius. -/
+def roundTripValid (g : Grid n) (t : Grid m) (u : Grid k) (r : Radius)
     (L N : Layers n) (a : Rows m L N) (b : Rows m N L) : Bool :=
   (cells k).all fun c =>
     (tokens L).all fun x =>
-      if activeBit g L (roundCell g u zeroRadius c) x then
-        let c₀ := roundCell t u zeroRadius c
+      if activeBit g L (roundCell g u ⟨0, le_rfl⟩ c) x then
+        let c₀ := roundCell t u ⟨0, le_rfl⟩ c
         let c₁ := roundCell t u r c
         let c₂ := roundCell g u (doubleRadius r) c
         selectedLinked g L c₂ ((a c₀ x).head?.bind fun y => (b c₁ y).head?) (some x)
       else true
 
-private def checkRows (g : Grid n) (t : Grid m) (u : Grid k) (r : Radius)
+/-- All row, within-cell, naturality and round-trip checks of two blocks. -/
+def checkRows (g : Grid n) (t : Grid m) (u : Grid k) (r : Radius)
     (L N : Layers n) (ab : Rows m L N) (ba : Rows m N L) : Bool :=
   rowsValid g t r L N ab &&
   rowsValid g t r N L ba &&
@@ -192,14 +203,11 @@ theorem checkReeb_length (g : Grid n) (L N : Layers n) (r : Radius)
   · exact hlen
   · simp [checkReeb, hlen] at h
 
-private theorem eps_zeroRadius : eps zeroRadius = 0 := by
-  simpa [zeroRadius] using eps_zero
-
 private theorem active_source (g : Grid n) (t : Grid m) (L : Layers n)
     (c : Cell m) (x : Token L) :
-    activeBit g L (roundCell g t zeroRadius c) x = true ↔
+    activeBit g L (roundCell g t ⟨0, le_rfl⟩ c) x = true ↔
       support g.real L x ≤ g.real.envelope (view t.real c) := by
-  rw [activeBit_roundCell_iff, eps_zeroRadius, thicken_zero]
+  rw [activeBit_roundCell_iff, eps_zero, thicken_zero]
 
 private theorem linked_rounded (g : Grid n) (t : Grid m) (r : Radius) (L : Layers n)
     (c : Cell m) (x y : Active g.real L (thicken (eps r) (view t.real c))) :
@@ -237,7 +245,7 @@ private theorem rowsValid_iff (g : Grid n) (t : Grid m) (r : Radius) (L N : Laye
     (row : Rows m L N) :
     rowsValid g t r L N row = true ↔
       (∃ f : Representatives g t r L N, Represents g t r L N row f) ∧
-      ∀ c x, activeBit g L (roundCell g t zeroRadius c) x = false → row c x = [] := by
+      ∀ c x, activeBit g L (roundCell g t ⟨0, le_rfl⟩ c) x = false → row c x = [] := by
   simp only [rowsValid, allCells, allTokens]
   constructor
   · intro h
@@ -245,7 +253,7 @@ private theorem rowsValid_iff (g : Grid n) (t : Grid m) (r : Radius) (L N : Laye
     exact ⟨⟨fun c x => (hex c x).choose, fun c x => (hex c x).choose_spec⟩,
       fun c x hx => by simpa [rowValid, hx, List.isEmpty_iff] using h c x⟩
   · rintro ⟨⟨f, hf⟩, hz⟩ c x
-    cases hx : activeBit g L (roundCell g t zeroRadius c) x with
+    cases hx : activeBit g L (roundCell g t ⟨0, le_rfl⟩ c) x with
     | false => simp [rowValid, hx, hz c x hx]
     | true =>
       let a : Active g.real L (view t.real c) := ⟨x, (active_source g t L c x).1 hx⟩
@@ -265,9 +273,9 @@ private theorem withinValid_iff (g : Grid n) (t : Grid m) (r : Radius) (L N : La
         Quot.mk link (f c x) = Quot.mk link (f c y) := by
   simp only [withinValid, allCells, allTokens, guard_true]
   have source c (x y : Active g.real L (view t.real c)) :
-      linkedBit g L (roundCell g t zeroRadius c) x.val y.val = true ↔
+      linkedBit g L (roundCell g t ⟨0, le_rfl⟩ c) x.val y.val = true ↔
         Quot.mk link x = Quot.mk link y :=
-    linkedBit_iff_of_view_eq g L (by rw [roundCell_spec, eps_zeroRadius, thicken_zero]) x y
+    linkedBit_iff_of_view_eq g L (by rw [roundCell_spec, eps_zero, thicken_zero]) x y
   constructor
   · intro h c x y e
     apply (linked_rounded g t r N c _ _).1
@@ -346,15 +354,15 @@ private theorem roundTripValid_iff (g : Grid n) (t : Grid m) (u : Grid k) (r : R
   rw [round_iff_selectedRunTokens g t u r h a b f j ha hb]
   simp only [roundTripValid, allCells, allTokens, guard_true]
   have step (c : Cell k) (x : Active g.real L (view u.real c)) :
-      let c₀ := roundCell t u zeroRadius c
+      let c₀ := roundCell t u ⟨0, le_rfl⟩ c
       let c₁ := roundCell t u r c
       let c₂ := roundCell g u (doubleRadius r) c
       let x₀ : Active g.real L (view t.real c₀) := ⟨x.val, x.property.trans (show _ = _ by
-        rw [roundCell_spec, eps_zeroRadius, thicken_zero]
+        rw [roundCell_spec, eps_zero, thicken_zero]
         exact (envelope_refine h.base _).symm).le⟩
       let y₀ := f c₀ x₀
       let y₁ : Active g.real N (view t.real c₁) := ⟨y₀.val, y₀.property.trans (show _ = _ by
-        rw [roundCell_spec, eps_zeroRadius, thicken_zero, roundCell_spec,
+        rw [roundCell_spec, eps_zero, thicken_zero, roundCell_spec,
           envelope_shift h.shift, envelope_refine h.base]).le⟩
       selectedLinked g L c₂ ((ab c₀ x.val).head?.bind fun y => (ba c₁ y).head?)
         (some x.val) = linkedBit g L c₂ (j c₁ y₁).val x.val := by
@@ -429,6 +437,29 @@ private theorem filterMap_zipIdx {α : Type} [BEq α] [LawfulBEq α] (xs : List 
       simp only [Function.comp_apply, Option.guard, hindex]
     _ = _ := by rw [List.zipIdx_map_fst]
 
+private theorem map_idxOf_self {α : Type} [BEq α] [LawfulBEq α] {xs : List α} (hxs : xs.Nodup) :
+    xs.map xs.idxOf = List.range xs.length := by
+  apply List.ext_getElem (by simp)
+  intro i hi hj
+  simp [hxs.idxOf_getElem]
+
+/-- The positions of the enumerated tokens are the numbers below their count, in order. -/
+theorem tokens_map_idxOf (L : Layers n) :
+    (tokens L).map (tokens L).idxOf = List.range (tokens L).length :=
+  map_idxOf_self (tokens_nodup L)
+
+/-- The target positions selected by one row are the positions of its true bits. -/
+theorem readRows_map_idxOf (L N : Layers n) (z : List Bool) (offset : ℕ) (c : Cell m)
+    (x : Token L) :
+    (readRows L N z offset c x).map (tokens N).idxOf =
+      (List.range (tokens N).length).filter fun y =>
+        z.getD (offset + ((cells m).idxOf c * (tokens L).length + (tokens L).idxOf x) *
+          (tokens N).length + y) false := by
+  rw [← tokens_map_idxOf, List.filter_map]
+  exact congrArg (List.map _) (filterMap_zipIdx (tokens N) (tokens_nodup N) fun y =>
+    z.getD (offset + ((cells m).idxOf c * (tokens L).length + (tokens L).idxOf x) *
+      (tokens N).length + y) false)
+
 private theorem readRows_of_entries {L N : Layers n} (row : Rows m L N)
     (z : List Bool) (offset : ℕ) (shape : ∀ c x, row c x = [] ∨ ∃ y, row c x = [y])
     (entry : ∀ c x y, z.getD (offset + ((cells m).idxOf c * (tokens L).length +
@@ -471,7 +502,7 @@ private theorem readRows_append {L N : Layers n} (ab : Rows m L N) (ba : Rows m 
 
 private def rowsOf (g : Grid n) (t : Grid m) (r : Radius) (L N : Layers n)
     (f : Representatives g t r L N) : Rows m L N := fun c x =>
-  if h : activeBit g L (roundCell g t zeroRadius c) x = true then
+  if h : activeBit g L (roundCell g t ⟨0, le_rfl⟩ c) x = true then
     [(f c ⟨x, (active_source g t L c x).1 h⟩).val]
   else []
 
@@ -490,7 +521,7 @@ private theorem rows_shape (g : Grid n) (t : Grid m) (r : Radius) (L N : Layers 
     ∀ c x, row c x = [] ∨ ∃ y, row c x = [y] := by
   obtain ⟨⟨f, hf⟩, hz⟩ := (rowsValid_iff g t r L N row).1 hr
   intro c x
-  cases hx : activeBit g L (roundCell g t zeroRadius c) x with
+  cases hx : activeBit g L (roundCell g t ⟨0, le_rfl⟩ c) x with
   | false => exact .inl (hz c x hx)
   | true =>
     let a : Active g.real L (view t.real c) := ⟨x, (active_source g t L c x).1 hx⟩
