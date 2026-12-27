@@ -208,6 +208,13 @@ name = "ComparatorBridge"
 srcDir = "bridge"
 EOF
 run_case target_source_dir_rejected 2 'configures a srcDir' no "$all_bin"
+# A tomllib.py in the checkout root, or on PYTHONPATH, must not replace the TOML parser.
+printf 'def load(f):\n    return {}\n' > "$repo/tomllib.py"
+run_case planted_tomllib_rejected 2 'configures a srcDir' no "$all_bin"
+mkdir -p "$tmp/pythonpath"
+mv "$repo/tomllib.py" "$tmp/pythonpath/tomllib.py"
+PYTHONPATH="$tmp/pythonpath" run_case pythonpath_tomllib_rejected 2 'configures a srcDir' no "$all_bin"
+rm -r "$tmp/pythonpath"
 cp lakefile.toml "$repo/lakefile.toml"
 
 printf 'public meta import all ComparatorChallenge.Reference\n' > "$tmp/symlink-source.lean"

@@ -45,12 +45,12 @@ fi
 # .agents/scratch/comparator-coverage-snapshot.json for scripts/check-incremental.sh.
 if [ "${1:-}" = --frontier ]; then
   snapshot="$work_dir/comparator-coverage-snapshot.json"
-  python3 scripts/lib/comparator-coverage.py step --package frontier --repo "$ROOT" \
+  python3 -I scripts/lib/comparator-coverage.py step --package frontier --repo "$ROOT" \
     --out-lean "$work_dir/comparator-coverage.lean" --out-json "$snapshot"
 else
   snapshot="$ROOT/.agents/scratch/comparator-coverage-snapshot.json"
   rm -f "$snapshot"
-  python3 scripts/lib/comparator-coverage.py step --package root --repo "$ROOT" \
+  python3 -I scripts/lib/comparator-coverage.py step --package root --repo "$ROOT" \
     --out-lean "$work_dir/comparator-coverage.lean" --out-json "$snapshot"
 fi
 cat "$work_dir/comparator-coverage.lean" >> "$SCRIPT"

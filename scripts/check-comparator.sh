@@ -120,7 +120,7 @@ esac
   || die "lakefile.lean exists; this wrapper only supports lakefile.toml and cannot scan a Lean build config for a programmatic srcDir override."
 # No `set -e` is active in this script, so this assignment does not abort on a nonzero exit
 # and `$?` right after it still reflects python3's own exit status.
-srcdir_check_output="$(python3 -c '
+srcdir_check_output="$(python3 -I -c '
 import sys, tomllib
 
 def has_src_dir(node):

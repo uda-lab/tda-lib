@@ -102,7 +102,7 @@ run_case() {
   local name="$1" expected="$2" status=0 partial=()
   shift 2
   if [ "${1:-}" = --partial ]; then partial=(--partial); shift; fi
-  python3 "$ROOT/scripts/lib/comparator-coverage.py" step --package root --repo "$tmp" \
+  python3 -I "$ROOT/scripts/lib/comparator-coverage.py" step --package root --repo "$tmp" \
     "${partial[@]}" --out-lean "$tmp/step.lean"
   cat "$ROOT/scripts/check_axiom_coverage.lean" "$tmp/step.lean" > "$tmp/scripts/check.lean"
   fixture_lean -DwarningAsError=true scripts/check.lean > "$tmp/check.log" 2>&1 || status=$?
