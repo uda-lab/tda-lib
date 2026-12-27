@@ -9,11 +9,7 @@ open TDA.Persistence
 private def zeroMaskInput : MaskInput :=
   ⟨0, ⟨fun i _ => Fin.elim0 i, fun i _ => Fin.elim0 i⟩⟩
 
-private def fixedForwardBanMask : Mask 1 where
-  banF _ _ := true
-  banG _ _ := false
-
-private def fixedForwardBanInput : MaskInput := ⟨1, fixedForwardBanMask⟩
+private def fixedForwardBanInput : MaskInput := ⟨1, fixedPromiseMask⟩
 
 /-- The mask of size `0` emits empty grade lists and empty coefficient rows on both sides, and
 the emitted pair of empty presentations has a seven-bit `encPair` encoding. -/
@@ -59,11 +55,11 @@ theorem fixedForwardBanShapeFixture :
           List.replicate 4 false) ∧
       directedFiniteUpsetCost (m := width 1) (l := width 1)
           (by unfold width; omega) (by unfold width; omega)
-          (realBirth (left fixedForwardBanMask) 0) (realBirth (right fixedForwardBanMask) 0) =
+          (realBirth (left fixedPromiseMask) 0) (realBirth (right fixedPromiseMask) 0) =
         3 ∧
       directedFiniteUpsetCost (m := width 1) (l := width 1)
           (by unfold width; omega) (by unfold width; omega)
-          (realBirth (right fixedForwardBanMask) 0) (realBirth (left fixedForwardBanMask) 0) =
+          (realBirth (right fixedPromiseMask) 0) (realBirth (left fixedPromiseMask) 0) =
         1 := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · decide +kernel
@@ -73,8 +69,8 @@ theorem fixedForwardBanShapeFixture :
   · decide +kernel
   · decide +kernel
   · rw [forward_cost]
-    simp [fixedForwardBanMask]
+    simp [fixedPromiseMask]
   · rw [reverse_cost]
-    simp [fixedForwardBanMask]
+    simp [fixedPromiseMask]
 
 end TDA.Persistence.InterleavingComplexity

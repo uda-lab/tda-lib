@@ -8,11 +8,13 @@ import TDAFrontier.Persistence.InterleavingComplexity.Membership
 import CslibFrontier.Foundations.Data.List.SelectDistinct
 import CslibFrontier.Logics.Propositional.CNF.ModelCount.DenseRelabel
 import CslibFrontier.Computability.Complexity.Problems.EUThreeSAT
+import CslibFrontier.Computability.Complexity.Classes.Promise.Reduction
 import CslibFrontier.Computability.Complexity.Problems.SAT.PolyTime
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.List
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat.Div
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat.Eq
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat.Max
+import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Rat
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Internal.PolyTimeOptionPrimitives
 
 set_option autoImplicit false
@@ -22,6 +24,7 @@ namespace TDA.Persistence.InterleavingComplexity
 open TDA.Persistence.RationalPresentationInput
 open Cslib.Logic.PL
 open Cslib.Complexity
+open Cslib.Complexity.PromiseProblem
 open Turing.MultiTapeTM
 open scoped ENNReal
 
@@ -1088,5 +1091,244 @@ theorem emitMaskLists_length_bound :
       (fun x : PairGradeLists × PairRows => (encProd encPairGradeLists encPairRows x).length)
       (fun x => (encPair (emitMaskLists x)).length) :=
   ComputableInPolyTime.polyBounded_length emitMaskLists_poly
+
+/-! ### Ordinary and promise reductions -/
+
+private theorem euThreeSAT_iff_goodSat (φ : CNF ℕ) :
+    φ ∈ EUThreeSAT ↔ GoodSat φ := by
+  change (φ.IsExactThreeDistinct ∧ φ.Satisfiable) ↔ GoodSat φ
+  constructor
+  · rintro ⟨hsyntax, ⟨σ, hsat⟩⟩
+    refine ⟨hsyntax, σ, ?_⟩
+    intro c hc
+    exact (Cslib.Logic.PL.Clause.eval_eq_true_iff σ c).1
+      ((Cslib.Logic.PL.CNF.eval_eq_true_iff σ φ).1 hsat c hc)
+  · rintro ⟨hsyntax, σ, hclauses⟩
+    refine ⟨hsyntax, σ, ?_⟩
+    apply (Cslib.Logic.PL.CNF.eval_eq_true_iff σ φ).2
+    intro c hc
+    exact (Cslib.Logic.PL.Clause.eval_eq_true_iff σ c).2 (hclauses c hc)
+
+/-- The total ordinary reduction is I11's emitter, including its malformed-syntax branch. -/
+def reduceSAT (φ : CNF ℕ) : PairCode := emit φ
+
+private theorem badClause_maskOf_none : maskOf ([] :: [] : CNF ℕ) = none := by
+  apply (maskOf_none_iff _).2
+  intro h
+  have hlen := (h [] (by simp)).1
+  norm_num at hlen
+
+private theorem emit_none_eq_bad (φ : CNF ℕ) (h : maskOf φ = none) :
+    emit φ = emit ([] :: [] : CNF ℕ) := by
+  simp [emit, h, badClause_maskOf_none]
+
+private theorem emitMaskInput_poly :
+    ComputableInPolyTime (fun x : MaskInput => emitMask x.2) encMask encPair := by
+  apply ComputableInPolyTime.of_enc_eq
+    (emitMaskLists_poly.comp' (maskToBirthLists_poly.prod relationRows_poly))
+  rintro ⟨n, M⟩
+  exact congrArg encPair (emitMask_eq_emitMaskLists M)
+
+/-- The exact total ordinary reduction has a polynomial-time certificate. -/
+theorem reduceSAT_poly : ComputableInPolyTime reduceSAT encCNF encPair := by
+  have hbody :
+      ComputableInPolyTime (fun p : CNF ℕ × MaskInput => emitMask p.2.2)
+        (encProd encCNF encMask) encPair :=
+    emitMaskInput_poly.comp' (ComputableInPolyTime.snd encCNF encMask)
+  have hpoly := ComputableInPolyTime.optionElimWithInput
+    (body := fun _ x => emitMask x.2) cnfToMask_poly
+    (ComputableInPolyTime.const (emit ([] :: [] : CNF ℕ))) hbody
+  apply hpoly.of_enc_eq
+  intro φ
+  cases hmask : maskOf φ with
+  | none => exact congrArg encPair (emit_none_eq_bad φ hmask)
+  | some x => simp [reduceSAT, emit, hmask]
+
+/-- Ordinary CNF membership is preserved exactly by the total emitter. -/
+theorem reduceSAT_iff (φ : CNF ℕ) :
+    φ ∈ EUThreeSAT ↔ reduceSAT φ ∈ problem := by
+  rw [reduceSAT, emit_iff]
+  exact euThreeSAT_iff_goodSat φ
+
+/-- The emitted wire problem is NP-complete under the shared presentation-pair encoding. -/
+theorem one_npComplete : NPComplete encPair problem := by
+  refine ⟨one_mem_NP, ?_⟩
+  exact Cslib.Complexity.NPHard.trans EUThreeSAT_npHard
+    ⟨reduceSAT, reduceSAT_poly, reduceSAT_iff⟩
+
+/-- A pair code has exact distance `d` when parsing and validation select that pair. -/
+def pairHasDistance (z : PairCode) (d : ℝ≥0∞) : Prop :=
+  ∃ I J, parse z = some I ∧ validateInput I = .ok J ∧
+    coordinateInterleavingDistance
+      J.left.presentedModule J.right.presentedModule = d
+
+/-- Pair codes at exact distance `1` and exact distance `3` are disjoint. -/
+theorem distancePromise_disjoint :
+    Disjoint {z : PairCode | pairHasDistance z 1}
+      {z : PairCode | pairHasDistance z 3} := by
+  apply Set.disjoint_left.2
+  intro z hyes hno
+  rcases hyes with ⟨I, J, hparse, hvalid, hdist⟩
+  rcases hno with ⟨I', J', hparse', hvalid', hdist'⟩
+  have hI : I = I' := Option.some.inj (hparse.symm.trans hparse')
+  subst I'
+  have hJ : J = J' := Except.ok.inj (hvalid.symm.trans hvalid')
+  subst J'
+  rw [hdist] at hdist'
+  norm_num at hdist'
+
+/-- The promise problem separates validated pairs at exact distances `1` and `3`. -/
+def distancePromise : PromiseProblem PairCode :=
+  ⟨{z | pairHasDistance z 1}, {z | pairHasDistance z 3}, distancePromise_disjoint⟩
+
+/-- The fixed positive-dimensional mask for inputs outside exact-three syntax. -/
+def fixedPromiseMask : Mask 1 where
+  banF _ _ := true
+  banG _ _ := false
+
+/-- The promise reduction emits the ordinary wire on valid syntax and a fixed distance-three
+wire otherwise. -/
+def reduceSATPromise (φ : CNF ℕ) : PairCode :=
+  (maskOf φ).elim (emitMask fixedPromiseMask) (fun x => emitMask x.2)
+
+private theorem fixedPromiseMask_notInverse : ¬ InverseOK fixedPromiseMask := by
+  rintro ⟨A, B, hBA, _hAB, hbanF, _hbanG⟩
+  have hA0 : A (0 : Fin 1) 0 = 0 := hbanF 0 0 (by rfl)
+  have hdiag := congrFun (congrFun hBA (0 : Fin 1)) (0 : Fin 1)
+  have hprod : (B * A) 0 0 = 0 := by
+    rw [Matrix.mul_apply]
+    simp [hA0]
+  have hone : (1 : Matrix (Fin 1) (Fin 1) F) 0 0 = 1 := by simp
+  rw [hprod, hone] at hdiag
+  exact zero_ne_one hdiag
+
+private theorem pairHasDistance_emitMask_one {n : ℕ} (M : Mask n) (hn : 0 < n)
+    (hinv : InverseOK M) : pairHasDistance (emitMask M) 1 := by
+  refine ⟨⟨(presentation (left M)).raw, (presentation (right M)).raw⟩,
+    ⟨presentation (left M), presentation (right M)⟩,
+    parse_emitMask M, validate_emitMask M, ?_⟩
+  simpa [dist] using (gap M hn).1 hinv
+
+private theorem pairHasDistance_emitMask_three {n : ℕ} (M : Mask n) (hn : 0 < n)
+    (hnot : ¬ InverseOK M) : pairHasDistance (emitMask M) 3 := by
+  refine ⟨⟨(presentation (left M)).raw, (presentation (right M)).raw⟩,
+    ⟨presentation (left M), presentation (right M)⟩,
+    parse_emitMask M, validate_emitMask M, ?_⟩
+  simpa [dist] using (gap M hn).2 hnot
+
+/-- The promise reduction sends every exact-three satisfiable formula to exact distance `1`. -/
+theorem reduceSATPromise_yes_distance (φ : CNF ℕ) (hφ : φ ∈ EUThreeSAT) :
+    pairHasDistance (reduceSATPromise φ) 1 := by
+  have hgood : GoodSat φ := (euThreeSAT_iff_goodSat φ).1 hφ
+  have hmask := maskOf_of_syntax φ hgood.1
+  have hn := maskOf_success_pos hmask
+  have hinv : InverseOK (corner (tests (denseFormula φ hgood.1))) :=
+    (maskOf_success_inverse_iff hmask).2 hgood
+  have hred : reduceSATPromise φ = emitMask (corner (tests (denseFormula φ hgood.1))) := by
+    simp [reduceSATPromise, hmask]
+  rw [hred]
+  exact pairHasDistance_emitMask_one _ hn hinv
+
+/-- The promise reduction sends every formula outside exact-three SAT to exact distance `3`. -/
+theorem reduceSATPromise_no_distance (φ : CNF ℕ) (hφ : φ ∉ EUThreeSAT) :
+    pairHasDistance (reduceSATPromise φ) 3 := by
+  have hnotGood : ¬ GoodSat φ := fun hgood => hφ ((euThreeSAT_iff_goodSat φ).2 hgood)
+  by_cases hsyntax : SyntaxOK φ
+  · have hmask := maskOf_of_syntax φ hsyntax
+    have hn := maskOf_success_pos hmask
+    have hnotinv : ¬ InverseOK (corner (tests (denseFormula φ hsyntax))) := by
+      intro hinv
+      exact hnotGood ((maskOf_success_inverse_iff hmask).1 hinv)
+    have hred : reduceSATPromise φ = emitMask (corner (tests (denseFormula φ hsyntax))) := by
+      simp [reduceSATPromise, hmask]
+    rw [hred]
+    exact pairHasDistance_emitMask_three _ hn hnotinv
+  · have hnone : maskOf φ = none := (maskOf_none_iff φ).2 hsyntax
+    have hred : reduceSATPromise φ = emitMask fixedPromiseMask := by
+      simp [reduceSATPromise, hnone]
+    rw [hred]
+    exact pairHasDistance_emitMask_three fixedPromiseMask (by omega)
+      fixedPromiseMask_notInverse
+
+/-- The promise reduction has a polynomial-time certificate for its exact total function. -/
+theorem reduceSATPromise_poly :
+    ComputableInPolyTime reduceSATPromise encCNF encPair := by
+  have hbody :
+      ComputableInPolyTime (fun p : CNF ℕ × MaskInput => emitMask p.2.2)
+        (encProd encCNF encMask) encPair :=
+    emitMaskInput_poly.comp' (ComputableInPolyTime.snd encCNF encMask)
+  have hpoly := ComputableInPolyTime.optionElimWithInput cnfToMask_poly
+    (body := fun _ x => emitMask x.2)
+    (ComputableInPolyTime.const (emitMask fixedPromiseMask)) hbody
+  exact hpoly.of_enc_eq fun φ => rfl
+
+/-- The total promise reduction maps each exact-three SAT side to its exact-distance side. -/
+theorem reduceSATPromise_reduces :
+    PromiseProblem.PolyTimeReducible encCNF encPair
+      (PromiseProblem.ofSet EUThreeSAT) distancePromise := by
+  refine ⟨reduceSATPromise, reduceSATPromise_poly, ?_, ?_⟩
+  · intro φ hφ
+    simpa [distancePromise] using reduceSATPromise_yes_distance φ hφ
+  · intro φ hφ
+    simpa [distancePromise] using reduceSATPromise_no_distance φ hφ
+
+/-- The exact-distance promise problem is NP-hard under `encPair`. -/
+theorem distancePromise_npHard : PromiseProblem.NPHard encPair distancePromise := by
+  exact PromiseProblem.NPHard.trans
+    (PromiseProblem.npHard_ofSet_iff.mpr EUThreeSAT_npHard) reduceSATPromise_reduces
+
+/-- A computed rational's strict comparison with `3` is polynomial time. -/
+theorem estimateCutoff_poly {e : PairCode → ℚ}
+    (he : ComputableInPolyTime e encPair encRat) :
+    ComputableInPolyTime (fun z => decide (e z < 3)) encPair encBool := by
+  exact ComputableInPolyTime.rat_lt' he (ComputableInPolyTime.const (3 : ℚ))
+
+/-- Any certified estimate between the exact distance and a factor below `3` solves the promise.
+-/
+theorem estimator_separates (c : ℝ≥0∞) (e : PairCode → ℚ)
+    (hc₁ : 1 ≤ c) (hc₃ : c < 3)
+    (he : ComputableInPolyTime e encPair encRat)
+    (hyes : ∀ z ∈ distancePromise.yes,
+      1 ≤ ENNReal.ofReal (e z : ℝ) ∧
+        ENNReal.ofReal (e z : ℝ) ≤ c * 1)
+    (hno : ∀ z ∈ distancePromise.no,
+      3 ≤ ENNReal.ofReal (e z : ℝ) ∧
+        ENNReal.ofReal (e z : ℝ) ≤ c * 3) :
+    distancePromise ∈ PromiseP encPair := by
+  apply Cslib.Complexity.mem_PromiseP_iff.2
+  refine ⟨fun z => decide (e z < 3), estimateCutoff_poly he, ?_⟩
+  refine ⟨?_, ?_⟩
+  · intro z hz
+    have hlt : ENNReal.ofReal (e z : ℝ) < 3 := by
+      calc
+        ENNReal.ofReal (e z : ℝ) ≤ c * 1 := (hyes z hz).2
+        _ < 3 := by simpa using hc₃
+    have hreal : (e z : ℝ) < 3 :=
+      (ENNReal.ofReal_lt_ofReal_iff (by norm_num : (0 : ℝ) < 3)).1 hlt
+    have hrat : e z < 3 := by exact_mod_cast hreal
+    simp [hrat]
+  · intro z hz
+    have hnot : ¬ e z < 3 := by
+      intro hlt
+      have hcast : (e z : ℝ) < 3 := by exact_mod_cast hlt
+      have hreal : ENNReal.ofReal (e z : ℝ) < 3 :=
+        (ENNReal.ofReal_lt_ofReal_iff (by norm_num : (0 : ℝ) < 3)).2 hcast
+      exact (not_lt_of_ge (hno z hz).1) hreal
+    simp [hnot]
+
+/-- A certified estimator satisfying the factor bounds would imply `P enc = NP enc`. -/
+theorem estimator_implies_P_eq_NP (c : ℝ≥0∞) (e : PairCode → ℚ)
+    (hc₁ : 1 ≤ c) (hc₃ : c < 3)
+    (he : ComputableInPolyTime e encPair encRat)
+    (hyes : ∀ z ∈ distancePromise.yes,
+      1 ≤ ENNReal.ofReal (e z : ℝ) ∧
+        ENNReal.ofReal (e z : ℝ) ≤ c * 1)
+    (hno : ∀ z ∈ distancePromise.no,
+      3 ≤ ENNReal.ofReal (e z : ℝ) ∧
+        ENNReal.ofReal (e z : ℝ) ≤ c * 3)
+    {α : Type*} (enc : α ↪ List Bool) :
+    Cslib.Complexity.P enc = Cslib.Complexity.NP enc := by
+  exact PromiseProblem.NPHard.P_eq_NP_of_mem_PromiseP distancePromise_npHard
+    (estimator_separates c e hc₁ hc₃ he hyes hno) enc
 
 end TDA.Persistence.InterleavingComplexity
