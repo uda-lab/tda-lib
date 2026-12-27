@@ -123,4 +123,5 @@ import TDA.Sheaf.BandProjectionClientExamples
 import TDA.Sheaf.RealPointProjectionFixture
 import TDA.Sheaf.RationalPointProjectionBounds
 import TDA.Sheaf.RationalPLPipelineExamples
+import TDA.Sheaf.RationalPLRestrictionBarcodeClientExamples
 import TDA.Sheaf.TopologicalSheafExamples

@@ -201,6 +201,7 @@ import TDA.Sheaf.RationalPLDecoration
 import TDA.Sheaf.RationalPLBarcode
 import TDA.Sheaf.RationalPLPipeline
 import TDA.Sheaf.RationalPLPipelineCertificates
+import TDA.Sheaf.RationalPLRestrictionBarcode
 import TDA.Sheaf.PLProjectedDirectionMax
 import TDA.Sheaf.RationalPLMatching
 import TDA.Sheaf.RationalPLPipelineCorrectness

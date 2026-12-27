@@ -12482,6 +12482,17 @@ For paths with dimensions at most two, `ranks_of_restrictions` certifies a table
 minima when every matrix agrees with `standard` and `checks` verifies the table.
 Here the maps between dimensions one and two are the diagonal and first projection.
 
+Import `TDA.Sheaf.RationalPLRestrictionBarcode` for the route from restriction data to bars on
+any rational PL input. `restrictions_stars` reads the restriction data of `stars X v d` from
+`nerves X v` as `nerveRestrictions`, and `nerveRows_eq` spells its matrix rows through the
+computed homology maps. `barsOfRanks p d ts` lists the degree-`d` bars of a rank table over the
+stars of the cut list `p`. `bars_eq_barsOfRanks` assembles `bars X v` from the rank tables of
+the star paths in every degree below the facet count, without a condition on dimensions or
+arrows. `bars_eq_of_restrictions` replaces those tables by checked tables of span minima, under
+the hypothesis that the restriction data in each such degree is that of a `standard` path.
+`TDA.Sheaf.RationalPLRestrictionBarcodeClientExamples` applies it to a filled triangle and an
+edge and compares the two graded barcode families at scale two.
+
 The two clouds `A` and `B` use opposite diagonals of the unit square. Theorems
 `bars_Ax`, `bars_Ay`, `bars_Bx`, `bars_By`, `bars_Ag` and `bars_Bg` give the bar lists for
 the two axes and the diagonal `g = (1, 1)`. The squared maximum goes from zero in
