@@ -8,6 +8,9 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- `TDAFrontier.Reeb.Complexity.Hardness` maps 3-Partition instances to pairs of merge trees on the
+  heights `0, 3, 4, 5` with radius one (`toTrees`), in polynomial time on unary numbers
+  (`toTrees_poly`). Invalid instances give the constant `fixedNoCode`.
 - `ofFn_blocks_group` lists the group positions of all atoms of `blocks xs` in order.
 - `TDAFrontier.Reeb.Complexity.Membership` proves that deciding a Reeb interleaving and deciding a
   strict-cut merge interleaving at a given rational radius are in NP (`reeb_mem_NP`,

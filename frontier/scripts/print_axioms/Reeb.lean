@@ -128,3 +128,5 @@ import TDAFrontier
 #print axioms TDA.Reeb.Complexity.reeb_mem_NP
 #print axioms TDA.Reeb.Complexity.merge_mem_NP
 #print axioms TDA.Reeb.Complexity.membershipBound._proof_1
+#print axioms TDA.Reeb.Complexity.toTrees_poly
+#print axioms TDA.Reeb.Complexity.unitRadius._proof_1
