@@ -2,6 +2,12 @@ import TDA.Simplicial.Localization.Wire
 import TDAFrontier.Simplicial.Localization.ExactHardness
 import TDAFrontier.Simplicial.Localization.Gap
 import CslibFrontier.Computability.Complexity.Problems.XORSAT
+import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.List
+import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat
+import CslibFrontier.Computability.Machines.Turing.MultiTape.Internal.PolyTimeNatFrontends
+import CslibFrontier.Computability.Machines.Turing.MultiTape.Internal.PolyTimePrimitives
+import CslibFrontier.Computability.Machines.Turing.MultiTape.Internal.PolyTimeListPrimitives
+import CslibFrontier.Tactic.PolyTime
 
 set_option autoImplicit false
 
@@ -9,6 +15,7 @@ namespace TDA.Simplicial.Localization
 
 open Cslib.Complexity Turing.MultiTapeTM Cslib.Logic.PL
 open scoped BigOperators Matrix
+open scoped Cslib.Complexity.XORSAT.Dense
 
 private def replicatedColumn (b : ℕ) (D : XORSAT.Dense.Input) (j : ℕ) : List ℕ :=
   D.rows.zipIdx.flatMap fun p =>
@@ -559,5 +566,135 @@ theorem parityWire_iff {a : ℕ} (ha : 0 < a) (S : XORSAT.System)
     refine ⟨x, ?_⟩
     rw [hweight σ x hxbit]
     simpa [b, m] using hbound
+
+/-- The row-local default in `replicatedColumn` is used even on ragged dense inputs. -/
+private theorem replicatedColumn_ragged_fixture :
+    replicatedColumn 1 (⟨0, [⟨[true], false⟩]⟩ : XORSAT.Dense.Input) 0 = [0] := by
+  simp [replicatedColumn]
+
+/-- A captured column scan with total coefficient lookup is polynomial-time. -/
+private theorem replicatedColumn_poly (b : ℕ) :
+    ComputableInPolyTime
+      (fun p : XORSAT.Dense.Input × ℕ => replicatedColumn b p.1 p.2)
+      (encProd XORSAT.Dense.encInput encUnary) (encList encUnary) := by
+  let encD := XORSAT.Dense.encInput
+  let encRow := XORSAT.Dense.encRow
+  let encBase := encProd encD encUnary
+  let encEntry := encProd encRow encUnary
+  let encCallback := encProd encBase encEntry
+  have hRows :
+      ComputableInPolyTime
+        (fun p : XORSAT.Dense.Input × ℕ => p.1.rows.zipIdx)
+        encBase (encList encEntry) := by
+    exact (ComputableInPolyTime.zipIdx encRow).comp
+      ((XORSAT.Dense.encInput_rows_polyTime ComputableInPolyTime.id').comp
+        (ComputableInPolyTime.fst encD encUnary))
+  have hCallback :
+      ComputableInPolyTime
+        (fun p : (XORSAT.Dense.Input × ℕ) × (XORSAT.Dense.Row × ℕ) =>
+          if p.2.1.coeffs.getD p.1.2 false then
+            (List.range b).map fun q => b * p.2.2 + q
+          else [])
+        encCallback (encList encUnary) := by
+    have hBase := ComputableInPolyTime.fst encBase encEntry
+    have hEntry := ComputableInPolyTime.snd encBase encEntry
+    have hColumn := (ComputableInPolyTime.snd encD encUnary).comp hBase
+    have hRow := (ComputableInPolyTime.fst encRow encUnary).comp hEntry
+    have hRowIndex := (ComputableInPolyTime.snd encRow encUnary).comp hEntry
+    have hCoeffs :=
+      (XORSAT.Dense.encRow_coeffs_polyTime ComputableInPolyTime.id').comp hRow
+    have hBit := ComputableInPolyTime.bitsGetDWithInput hCoeffs hColumn false
+    have hRange : ComputableInPolyTime
+        (fun _ : (XORSAT.Dense.Input × ℕ) × (XORSAT.Dense.Row × ℕ) => List.range b)
+        encCallback (encList encUnary) :=
+      ComputableInPolyTime.range.comp (ComputableInPolyTime.const b)
+    have hMapBody : ComputableInPolyTime
+        (fun p : ((XORSAT.Dense.Input × ℕ) × (XORSAT.Dense.Row × ℕ)) × ℕ =>
+          b * p.1.2.2 + p.2)
+        (encProd encCallback encUnary) encUnary := by
+      have hMapBase := ComputableInPolyTime.fst encCallback encUnary
+      have hMapIndex := ComputableInPolyTime.snd encCallback encUnary
+      have hIndex := hRowIndex.comp hMapBase
+      exact ComputableInPolyTime.unary_add'
+        (ComputableInPolyTime.unary_mul' (ComputableInPolyTime.const b) hIndex)
+        hMapIndex
+    have hMap : ComputableInPolyTime
+        (fun p : (XORSAT.Dense.Input × ℕ) × (XORSAT.Dense.Row × ℕ) =>
+          (List.range b).map fun q => b * p.2.2 + q)
+        encCallback (encList encUnary) :=
+      ComputableInPolyTime.mapWithInput hRange hMapBody
+    exact ComputableInPolyTime.ite hBit hMap (ComputableInPolyTime.const [])
+  simpa only [replicatedColumn] using
+    (ComputableInPolyTime.flatMapWithInput hRows hCallback)
+
+/-- The exact dense-to-wire layout is polynomial-time on every typed dense input. -/
+private theorem denseToEquationWire_poly (a : ℕ) :
+    ComputableInPolyTime (denseToEquationWire a) XORSAT.Dense.encInput encEq := by
+  let b := 8 * a
+  let encD := XORSAT.Dense.encInput
+  let encRow := XORSAT.Dense.encRow
+  have hRows : ComputableInPolyTime
+      (fun D : XORSAT.Dense.Input => D.rows) encD (encList encRow) :=
+    XORSAT.Dense.encInput_rows_polyTime ComputableInPolyTime.id'
+  have hWidth : ComputableInPolyTime
+      (fun D : XORSAT.Dense.Input => D.width) encD encUnary :=
+    XORSAT.Dense.encInput_width_polyTime ComputableInPolyTime.id'
+  have hEmpty : ComputableInPolyTime
+      (fun D : XORSAT.Dense.Input => D.rows.isEmpty) encD encBool :=
+    (ComputableInPolyTime.listIsEmpty' encRow).comp hRows
+  have hRowsLength : ComputableInPolyTime
+      (fun D : XORSAT.Dense.Input => D.rows.length) encD encUnary :=
+    ComputableInPolyTime.length_list' hRows
+  have hRowCount : ComputableInPolyTime
+      (fun D : XORSAT.Dense.Input => b * D.rows.length) encD encUnary :=
+    ComputableInPolyTime.unary_mul' (ComputableInPolyTime.const b) hRowsLength
+  have hColumns : ComputableInPolyTime
+      (fun D : XORSAT.Dense.Input =>
+        (List.range D.width).map (replicatedColumn b D))
+      encD (encList (encList encUnary)) :=
+    ComputableInPolyTime.mapWithInput
+      (ComputableInPolyTime.range.comp hWidth) (replicatedColumn_poly b)
+  have hRowRhs : ComputableInPolyTime
+      (fun row : XORSAT.Dense.Row => row.rhs) encRow encBool :=
+    XORSAT.Dense.encRow_rhs_polyTime ComputableInPolyTime.id'
+  have hReplicatedRhs : ComputableInPolyTime
+      (fun p : XORSAT.Dense.Input × XORSAT.Dense.Row => List.replicate b p.2.rhs)
+      (encProd encD encRow) (encList encBool) :=
+    ComputableInPolyTime.replicate (ComputableInPolyTime.const b)
+      (hRowRhs.comp (ComputableInPolyTime.snd encD encRow))
+  have hTargets : ComputableInPolyTime
+      (fun D : XORSAT.Dense.Input =>
+        D.rows.flatMap fun row => List.replicate b row.rhs)
+      encD (encList encBool) :=
+    ComputableInPolyTime.flatMapWithInput hRows hReplicatedRhs
+  have hThreshold : ComputableInPolyTime
+      (fun D : XORSAT.Dense.Input => D.rows.length) encD encNat :=
+    ComputableInPolyTime.unary_to_binary.comp hRowsLength
+  have hNonempty : ComputableInPolyTime
+      (fun D : XORSAT.Dense.Input =>
+        (b * D.rows.length,
+          ((List.range D.width).map (replicatedColumn b D),
+            (D.rows.flatMap fun row => List.replicate b row.rhs, D.rows.length))))
+      encD encEq :=
+    hRowCount.prod (hColumns.prod (hTargets.prod hThreshold))
+  have hEmptyWire : ComputableInPolyTime
+      (fun _ : XORSAT.Dense.Input => (1, [], [true], 0)) encD encEq :=
+    ComputableInPolyTime.const (1, [], [true], 0)
+  change ComputableInPolyTime
+    (fun D : XORSAT.Dense.Input =>
+      if D.rows.isEmpty then (1, [], [true], 0)
+      else
+        (b * D.rows.length,
+          ((List.range D.width).map (replicatedColumn b D),
+            (D.rows.flatMap fun row => List.replicate b row.rhs, D.rows.length))))
+    encD encEq
+  exact ComputableInPolyTime.ite hEmpty hEmptyWire hNonempty
+
+/-- The exact parity wire is polynomial-time from the native typed XORSAT encoding. -/
+theorem parityWire_poly (a : ℕ) :
+    ComputableInPolyTime (parityWire a) XORSAT.encoding encEq := by
+  change ComputableInPolyTime
+    (fun S => denseToEquationWire a (XORSAT.compile S)) XORSAT.encoding encEq
+  exact (denseToEquationWire_poly a).comp XORSAT.computableInPolyTime_compile
 
 end TDA.Simplicial.Localization
