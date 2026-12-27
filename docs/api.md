@@ -5688,7 +5688,11 @@ not truncate within the budget guard. `reduceVC_poly` transfers the certificate 
 the threshold number of pairs is NP-hard. Together with `reduceVC_decodes` and
 `reduceVC_optimal_threshold`, a maximum certified matching, or only its pair count, on the emitted
 connected inputs of dimension two decides vertex cover. Membership in NP and the difficulty of
-checking a supplied matching are not addressed. `TDAFrontier.Persistence.Examples` evaluates
+checking a supplied matching are not addressed.
+`TDAFrontier.Persistence.HardnessClientExamples` starts from a path on four vertices with source
+labels `10, 20, 30, 40`: it identifies `reduceVC` with `toWire` at each budget up to `4`, decides the
+budgets `2` and `1` through `toWire_iff`, and restates the time and output-length bounds and the
+transfer of hardness along a further reduction. `TDAFrontier.Persistence.Examples` evaluates
 `emitVC` on the sparse source graph (thresholds at the budgets `0` to `3`, and `590` faces at
 budget `2`) and lists the complete wire of the empty source graph at budget `0`.
 
