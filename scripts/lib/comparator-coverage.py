@@ -80,7 +80,7 @@ CONTRACT_KEYS = ["challenge_module", "definition_names", "permitted_axioms", "so
                  "theorem_names"]
 CONTRACT_FIXED = {
     "challenge_module": "ComparatorChallenge.Reference",
-    "solution_module": "TDA.Probability.SamplingCoverage",
+    "solution_module": "TDA.Library",
     "definition_names": [],
     "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"],
 }

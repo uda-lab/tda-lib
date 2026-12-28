@@ -181,6 +181,7 @@ frontier_gate_scripts="$(
   printf '%s\n' scripts/check-axioms.sh scripts/check-axiom-coverage.sh scripts/check_axiom_coverage.lean \
     scripts/check-root-aggregator.sh scripts/check-no-sorry.sh scripts/check-no-custom-axiom.sh \
     scripts/lean-code-scan.awk scripts/lean.sh scripts/lib/build-lock.sh scripts/lib/build-resources.py \
+    scripts/lib/check-comparator-sorry.py \
     scripts/lib/lake-artifact-cache.sh scripts/lib/resources.sh
   grep -oE 'scripts/[A-Za-z0-9_./-]+[.](sh|awk|py|lean)' "$ROOT/scripts/check.sh" \
     | grep -vxE 'scripts/check-(incremental|comparator)[.]sh'
@@ -292,7 +293,9 @@ make_repo clean_filter_conceal
 # Reproduce the source mismatch that clean filters can hide from Git's worktree diff.
 cp "$ROOT/scripts/check-no-sorry.sh" "$repo/scripts/check-no-sorry.sh"
 cp "$ROOT/scripts/lean-code-scan.awk" "$repo/scripts/lean-code-scan.awk"
-git -C "$repo" add scripts/check-no-sorry.sh scripts/lean-code-scan.awk
+cp "$ROOT/scripts/lib/check-comparator-sorry.py" "$repo/scripts/lib/check-comparator-sorry.py"
+git -C "$repo" add scripts/check-no-sorry.sh scripts/lean-code-scan.awk \
+  scripts/lib/check-comparator-sorry.py
 git -C "$repo" commit -qm real_no_sorry_guard
 printf 'def fixtureLean : False := by sorry\n' > "$repo/TDA/Main.lean"
 git -C "$repo" add TDA/Main.lean

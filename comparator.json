@@ -1,7 +1,12 @@
 {
   "challenge_module": "ComparatorChallenge.Reference",
-  "solution_module": "TDA.Probability.SamplingCoverage",
-  "theorem_names": ["TDA.Probability.measure_missedCover_le_card_mul"],
+  "solution_module": "TDA.Library",
+  "theorem_names": [
+    "TDA.Probability.measure_missedCover_le_card_mul",
+    "TDA.Persistence.nonempty_iso_iff_structureMapRank_eq",
+    "TDA.Filtration.exists_compatibleOrder",
+    "TDA.Stability.Flow.interleavingDist_triangle"
+  ],
   "definition_names": [],
   "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"]
 }

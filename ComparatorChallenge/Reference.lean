@@ -1,23 +1,28 @@
 import Mathlib.MeasureTheory.Measure.FiniteMeasurePi
+import ComparatorChallenge.ReferenceFiltration
+import ComparatorChallenge.ReferenceFlow
+import ComparatorChallenge.ReferencePersistence
 
 /-!
-# Frozen Comparator reference for the bounded pilot (Issue #855)
+# Frozen Comparator references for the bounded pilot and B1 batch
 
 Independently restates, under the same fully qualified names and the same literal universe
 names as the production module `TDA.Probability.SamplingCoverage`, the full statement closure
-of the one frozen target `TDA.Probability.measure_missedCover_le_card_mul`: the `missedCover`
+of the pilot target `TDA.Probability.measure_missedCover_le_card_mul`: the `missedCover`
 event, the `iidMeasure` iid product law, and the theorem itself. Written from the source digest
 `docs/math/rips-sampling-confidence.md` ([Fasy et al., Lemma 4](https://arxiv.org/html/1303.7117v3))
 and PR #766's independent source ↔ Lean review of the production statement — never regenerated
-from the candidate solution module. This module imports mathlib only; it must never import
-`TDA` (enforced by `scripts/check-comparator.sh`'s import-boundary check).
+from the candidate solution module. The pilot declarations import mathlib only. The root
+reference module also imports the B1 references `ReferenceFiltration`, `ReferenceFlow`, and
+`ReferencePersistence`; none imports `TDA` (enforced by `scripts/check-comparator.sh`'s
+import-boundary check).
 
-The reference carries its own proof (same argument as the production module: exact avoidance
-probability of one measurable set under the iid product law, a finite union bound, then the
-common-mass bound) so that it contains no `sorry`; what is frozen and independently reviewed
-is the statement and the two definitions, not the proof. Comparator judges only the production
-solution's proof against `scripts/check.sh`'s existing gates, never this reference's. The two
-intermediate steps (`measure_iid_no_hit`, `measure_missedCover_le_sum`) are `private`: Lean
+The pilot reference carries its own proof (same argument as the production module: exact
+avoidance probability of one measurable set under the iid product law, a finite union bound,
+then the common-mass bound), so the pilot target has no `sorry`; what is frozen and independently
+reviewed is its statement and two definitions, not its proof. Comparator judges only the
+production solution's proof against `scripts/check.sh`'s existing gates, never this reference's.
+The two intermediate steps (`measure_iid_no_hit`, `measure_missedCover_le_sum`) are `private`: Lean
 mangles a private declaration's name with its declaring module's path, so they never surface
 as `TDA.Probability.*` names and never enter the target's statement closure.
 -/

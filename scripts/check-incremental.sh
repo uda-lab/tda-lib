@@ -41,7 +41,7 @@ export TDA_SORRY_AUDIT_MARKERS_FILE="$sorry_markers_file"
 
 step() { echo "==> $*"; }
 
-solution_module="TDA.Probability.SamplingCoverage"
+solution_module="TDA.Library"
 
 # --- Step 2 (part 1): static fallback triggers, decided before anything is read -----------
 fallback_reason=""
