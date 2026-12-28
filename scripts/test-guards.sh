@@ -1200,12 +1200,28 @@ include_str_case bang_function_call_string_text 0 <<'EOF'
 def keep! (x : String) := x
 def source : String := s!"{keep! "{include_str}"}"
 EOF
+include_str_case bang_function_top_level_string_text 0 <<'EOF'
+def keep! (x : String) := x
+def source : String := keep! "{include_str}"
+EOF
 include_str_case interpolation_prefix_across_line 1 <<'EOF'
 def source : String := s!
   "{include_str "fixture.txt"}"
 EOF
 include_str_case block_comment_before_raw_string 0 <<'EOF'
 def source : String := s!"{id/- separator -/r#"a "include_str" b"#}"
+EOF
+include_str_case message_interpolation 1 <<'EOF'
+def source : MessageData := m!"{include_str "fixture.txt"}"
+EOF
+include_str_case format_interpolation 1 <<'EOF'
+def source : Format := f!"{include_str "fixture.txt"}"
+EOF
+include_str_case println_interpolation 1 <<'EOF'
+def source : TermElabM Unit := println! "{include_str "fixture.txt"}"
+EOF
+include_str_case throw_error_interpolation 1 <<'EOF'
+def source : TermElabM Unit := throwError "{include_str "fixture.txt"}"
 EOF
 
 # The nested-hole fix must leave the sorry and stable-sorry checks active around an
@@ -1246,4 +1262,4 @@ if [ "$malformed_status" -eq 0 ] || \
   echo "FAIL [include-str:unterminated_source_dir_stream]: status $malformed_status: $malformed_output" >&2
   exit 1
 fi
-echo "include_str guard fixtures OK (16 cases plus malformed source-dir stream)"
+echo "include_str guard fixtures OK (21 cases plus malformed source-dir stream)"

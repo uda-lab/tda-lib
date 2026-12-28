@@ -204,7 +204,10 @@ mode == "import-lines" && hdone { next }
     if (two == "/-") { depth++; code = code " "; i += 2; continue }   # a comment separates tokens
     if (c == "\"") {
       inStr = 1; rawHashes = -1
-      interp = (code ~ /[A-Za-z0-9_]![[:space:]]*$/ || nestedInterpolationPrefix(code) || interpPending) ? 1 : 0
+      if (mode == "include-str")
+        interp = (nestedInterpolationPrefix(code) || interpPending) ? 1 : 0
+      else
+        interp = (code ~ /[A-Za-z0-9_]![[:space:]]*$/ || nestedInterpolationPrefix(code) || interpPending) ? 1 : 0
       interpPending = 0; i++; continue
     }
     if (c == "r" && (code == "" || substr(code, length(code), 1) !~ /[A-Za-z0-9_.!?]/)) {
@@ -223,7 +226,7 @@ mode == "import-lines" && hdone { next }
     }
     code = code c; i++
   }
-  if ((!inStr || hole > 0) && depth == 0 && holeCmt == 0 && nestedInterpolationPrefix(code)) interpPending = 1
+  if ((!inStr || hole > 0) && nestedInterpolationPrefix(code)) interpPending = 1
   if ((mode == "sorry" || mode == "stable")) {
     if ((code ~ /(^|[^A-Za-z0-9_])(sorry|admit)([^A-Za-z0-9_]|$)/ || hasToken(code, "sorryAx", 0)) &&
         (mode == "stable" || trailing !~ /ALLOW_SORRY: .*#[0-9]+/))
