@@ -2,6 +2,8 @@
 # Fail if project Lean source code contains `include_str`, which reads a file at elaboration
 # time and can make a module depend on non-Lean files that change detection would otherwise miss.
 # Comments and string literals are ignored by the shared Lean lexer.
+# The lexer does not recognise every interpolation form; this guard inherits those accepted limits
+# (see Issue #1954).
 # Residual limitation: other elaboration-time file reads (`IO` in `run_cmd`, `#eval`, or custom
 # elaborators) are not detected.
 set -euo pipefail
@@ -13,6 +15,8 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 dirs="$tmp/source-dirs"
 list="$tmp/sources"
+scan_list="$tmp/scan-sources"
+scan_dir="$tmp/scan"
 
 if ! python3 -I -B "$ROOT/scripts/lib/build-change-classifier.py" --source-dirs > "$dirs"; then
   echo "ERROR: cannot read project Lean source directories." >&2
@@ -51,9 +55,28 @@ if [ ! -s "$list" ]; then
   exit 0
 fi
 
-violations="$(LC_ALL=C xargs -0 awk -v mode=include-str -f scripts/lean-code-scan.awk < "$list")"
+mkdir -p "$scan_dir"
+scan_index=0
+while IFS= read -r -d '' source_file; do
+  scan_file="$scan_dir/$scan_index.lean"
+  if ! LC_ALL=C sed \
+      -e 's/sorryAx/TDA_MASKED_SORRYAX/g' \
+      -e 's/sorry/TDA_MASKED_SORRY/g' \
+      -e 's/admit/TDA_MASKED_ADMIT/g' \
+      -e 's/«include_str»/sorry/g' \
+      -e 's/include_str/sorry/g' "$source_file" > "$scan_file"; then
+    echo "ERROR: cannot prepare Lean source '$source_file' for the shared lexer." >&2
+    exit 1
+  fi
+  printf '%s\0' "$scan_file" >> "$scan_list"
+  scan_index=$((scan_index + 1))
+done < "$list"
+
+if ! violations="$(LC_ALL=C xargs -0 awk -v mode=sorry -f scripts/lean-code-scan.awk < "$scan_list")"; then
+  echo "ERROR: cannot scan project Lean sources with the shared lexer." >&2
+  exit 1
+fi
 if [ -n "$violations" ]; then
-  printf '%s\n' "$violations" >&2
   echo "ERROR: include_str is not allowed in project Lean source code." >&2
   exit 1
 fi

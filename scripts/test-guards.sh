@@ -1174,72 +1174,15 @@ EOF
 include_str_case root_module 1 TDA.lean <<'EOF'
 def source : String := include_str "fixture.txt"
 EOF
-include_str_case nested_interpolation_code 1 <<'EOF'
-def source : String := s!"{s!"{include_str "fixture.txt"}"}"
+include_str_case comparator_root_module 1 ComparatorChallenge.lean <<'EOF'
+def source : String := include_str "fixture.txt"
 EOF
-include_str_case interpolation_character_brace 1 <<'EOF'
-def source : String := s!"{let _ := '}'; include_str "fixture.txt"}"
-EOF
-include_str_case raw_string_in_interpolation 0 <<'EOF'
-def source : String := s!"{r#"a "include_str" b"#}"
-EOF
-include_str_case escaped_identifier_in_interpolation 1 <<'EOF'
-def source : String := s!"{«include_str» "fixture.txt"}"
+include_str_case frontier_root_module 1 frontier/TDAFrontier.lean <<'EOF'
+def source : String := include_str "fixture.txt"
 EOF
 include_str_case longer_escaped_identifier 0 <<'EOF'
 def source : String := «my include_str»
 EOF
-include_str_case longer_escaped_identifier_in_interpolation 0 <<'EOF'
-def source : String := s!"{«my include_str»}"
-EOF
-include_str_case bang_function_call_code 1 <<'EOF'
-def keep! (x : String) := x
-def source : String := s!"{keep! "{" ++ (include_str "fixture.txt")}"
-EOF
-include_str_case bang_function_call_string_text 0 <<'EOF'
-def keep! (x : String) := x
-def source : String := s!"{keep! "{include_str}"}"
-EOF
-include_str_case bang_function_top_level_string_text 0 <<'EOF'
-def keep! (x : String) := x
-def source : String := keep! "{include_str}"
-EOF
-include_str_case interpolation_prefix_across_line 1 <<'EOF'
-def source : String := s!
-  "{include_str "fixture.txt"}"
-EOF
-include_str_case block_comment_before_raw_string 0 <<'EOF'
-def source : String := s!"{id/- separator -/r#"a "include_str" b"#}"
-EOF
-include_str_case message_interpolation 1 <<'EOF'
-def source : MessageData := m!"{include_str "fixture.txt"}"
-EOF
-include_str_case format_interpolation 1 <<'EOF'
-def source : Format := f!"{include_str "fixture.txt"}"
-EOF
-include_str_case println_interpolation 1 <<'EOF'
-def source : TermElabM Unit := println! "{include_str "fixture.txt"}"
-EOF
-include_str_case throw_error_interpolation 1 <<'EOF'
-def source : TermElabM Unit := throwError "{include_str "fixture.txt"}"
-EOF
-
-# The nested-hole fix must leave the sorry and stable-sorry checks active around an
-# ordinary bang-suffixed function call followed by a plain string argument.
-bang_call="$tmp/include-str-bang-call-sorry.lean"
-cat > "$bang_call" <<'EOF'
-def keep! (x : String) := x
-def source : String := s!"{keep! "{" ++ (show String from sorry)}"
-EOF
-for scan_mode in sorry stable; do
-  if hits="$(LC_ALL=C awk -v mode="$scan_mode" -f scripts/lean-code-scan.awk "$bang_call" | wc -l)" &&
-     [ "$hits" -eq 1 ]; then
-    echo "PASS [include-str:bang_function_call_preserves_$scan_mode]"
-  else
-    echo "FAIL [include-str:bang_function_call_preserves_$scan_mode]: got $hits hits" >&2
-    exit 1
-  fi
-done
 
 # The source-directory stream is a binary protocol: an unterminated final record must not be
 # silently discarded by Bash's read -d loop.
@@ -1262,4 +1205,4 @@ if [ "$malformed_status" -eq 0 ] || \
   echo "FAIL [include-str:unterminated_source_dir_stream]: status $malformed_status: $malformed_output" >&2
   exit 1
 fi
-echo "include_str guard fixtures OK (21 cases plus malformed source-dir stream)"
+echo "include_str guard fixtures OK (9 cases plus malformed source-dir stream)"

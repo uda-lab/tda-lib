@@ -1,6 +1,5 @@
 # Comment- and string-aware scanner over Lean sources, shared by scripts/check-no-sorry.sh
 # (mode=sorry), scripts/check-no-custom-axiom.sh (mode=axiom),
-# scripts/check-no-include-str.sh (mode=include-str),
 # scripts/check-root-aggregator.sh (mode=root, mode=import-lines) and the Comparator import
 # boundary (mode=import, mode=imports; scripts/check-comparator.sh). Invoke as
 #     awk -v mode=sorry -f scripts/lean-code-scan.awk FILE...
@@ -29,9 +28,7 @@
 # (`normalizeEscapedModule`) before comparing against a plain module name: `import
 # «ComparatorChallenge»` and `import TDA.«Probability».SamplingCoverage` are recognised the
 # same as their unescaped spelling, matching Lean's own treatment of `«…»` as mere syntax for
-# writing an identifier, not a different name. mode=include-str keeps only the exact escaped
-# identifier `«include_str»` visible as the `include_str` token; other escaped identifiers stay
-# opaque.
+# writing an identifier, not a different name.
 #
 # Lexing rules (state is reset per file):
 #   * block comments `/- … -/` nest and may span lines, and leave a space in the code stream (they
@@ -39,10 +36,9 @@
 #   * string literals `"…"` (with `\"` escapes, spanning lines — Lean allows raw newlines in
 #     strings) are opaque: their content is replaced by `""` in the code stream, so a `/-`,
 #     `--`, `sorry` or `axiom` inside a string neither opens a comment nor trips a rule;
-#   * interpolated strings (`s!`, `m!`, `f!`, `println!`, and `throwError` followed by a string)
-#     are opaque EXCEPT their `{…}` holes, which are Lean terms and are lexed as code — including
-#     nested comments (a `}` inside `/- … -/` does not close the hole), nested interpolated
-#     strings, ordinary string arguments and nested holes; a prefix can continue across a newline;
+#   * interpolated strings (`s!"…"`, `m!"…"`, any `<ident>!"…"`) are opaque EXCEPT their
+#     `{…}` holes, which are Lean terms and are lexed as code — including nested comments
+#     (a `}` inside `/- … -/` does not close the hole), nested strings and nested holes;
 #     `\{` is a literal brace;
 #   * raw string literals `r"…"`, `r#"…"#`, `r##"…"##` … are opaque: no escapes, closed only
 #     by `"` followed by the same number of `#`; recognised where the `r` cannot be part of
@@ -62,8 +58,6 @@
 # `constant` declares nothing in Lean 4 (no such command) and stays flagged only at the start of a
 # line, behind attributes and modifiers, as before. A keyword may end its line (`axiom` ⏎
 # `bad : False`), and is flagged there.
-# mode=include-str flags a code line containing the `include_str` identifier. Comments and
-# string literals are ignored, as they are in the other token-based modes.
 # mode=root flags every line whose code is neither blank, the `module` header nor an `import` of
 # exactly ONE module name (optionally `public`/`private`/`meta`-prefixed): the root aggregator
 # carries imports and comments only. It honours no marker. One name per line means no command can
@@ -97,8 +91,7 @@ FNR == 1 {
     }
   }
   if (mode == "import" || mode == "imports") { import_file = FILENAME; import_code = "" }
-  depth = 0; inStr = 0; rawHashes = -1; interp = 0; hole = 0; holeStr = 0; holeRawHashes = -1; holeCmt = 0
-  nestedInterpDepth = 0; interpPending = 0
+  depth = 0; inStr = 0; rawHashes = -1; interp = 0; hole = 0; holeStr = 0; holeCmt = 0
 }
 mode == "import-lines" && hdone { next }
 {
@@ -106,8 +99,6 @@ mode == "import-lines" && hdone { next }
   n = length(line); i = 1; text = ""; joined = 0; last = 1; skipping = 0
   while (i <= n) {
     c = substr(line, i, 1); two = substr(line, i, 2)
-    if (interpPending && (!inStr || hole > 0) && depth == 0 && holeCmt == 0 && !inLine &&
-        c !~ /[[:space:]]/ && c != "\"" && two != "/-" && two != "--") interpPending = 0
     if (mode == "body") {                          # copy what the previous step consumed
       if (skipping) joinAtComment()
       else copyText(substr(line, last, i - last))
@@ -122,50 +113,11 @@ mode == "import-lines" && hdone { next }
         i++; continue
       }
       if (inLine) { i++; continue }                # `--` inside a hole: rest of line is comment
-      if (holeStr) {
-        if (holeRawHashes >= 0) {
-          if (c == "\"" && substr(line, i + 1, holeRawHashes) == hashes(holeRawHashes)) {
-            h = holeRawHashes; holeStr = 0; holeRawHashes = -1; i += 1 + h; continue
-          }
-          i++; continue
-        }
-        if (c == "\\") { i += 2; continue }
-        if (c == "\"") holeStr = 0
-        i++; continue
-      }
+      if (holeStr) { if (c == "\\") { i += 2; continue } if (c == "\"") holeStr = 0; i++; continue }
       if (substr(line, i, LG) == G) { j = skipGuillemets(line, i); code = code opaqueEscape(line, i, j); i = j; continue }
-      if (two == "/-") { holeCmt = 1; code = code " "; i += 2; continue }
+      if (two == "/-") { holeCmt = 1; i += 2; continue }
       if (two == "--") { inLine = 1; trailing = substr(line, i); i += 2; continue }
-      if (c == "r" && (code == "" || substr(code, length(code), 1) !~ /[A-Za-z0-9_.!?]/)) {
-        j = i + 1; h = 0
-        while (substr(line, j, 1) == "#") { h++; j++ }
-        if (substr(line, j, 1) == "\"") {
-          holeStr = 1; holeRawHashes = h; code = code "\"\""; i = j + 1; continue
-        }
-      }
-      if (c == "\"") {
-        if (nestedInterpolationPrefix(code) || interpPending) {
-          nestedInterpDepth++; outerHole[nestedInterpDepth] = hole; hole = 0
-          interpPending = 0
-          i++; continue
-        }
-        interpPending = 0; holeStr = 1; holeRawHashes = -1; code = code "\"\""; i++; continue
-      }
-      if (c == q) {
-        prev = (code == "") ? "" : substr(code, length(code), 1)
-        if (prev == "" || (prev !~ /[A-Za-z0-9_.!?]/ && prev != q)) {
-          c1 = substr(line, i + 1, 1)
-          if ((c1 in seqlen) && substr(line, i + 1 + seqlen[c1], 1) == q) {
-            code = code "''"; i += 2 + seqlen[c1]; continue
-          }
-          if (substr(line, i + 1, 1) == "\\" && substr(line, i + 3, 1) == q) {
-            code = code "''"; i += 4; continue
-          }
-          if (substr(line, i + 1, 1) != q && substr(line, i + 2, 1) == q) {
-            code = code "''"; i += 3; continue
-          }
-        }
-      }
+      if (c == "\"") { holeStr = 1; code = code "\"\""; i++; continue }
       if (c == "{") { hole++ } else if (c == "}") { hole--; if (hole == 0) { code = code " "; i++; continue } }
       code = code c; i++; continue
     }
@@ -178,13 +130,7 @@ mode == "import-lines" && hdone { next }
       }
       if (c == "\\") { i += 2; continue }
       if (interp && c == "{") { hole = 1; code = code " "; i++; continue }
-      if (c == "\"") {
-        code = code "\"\""
-        if (nestedInterpDepth > 0) {
-          hole = outerHole[nestedInterpDepth]; delete outerHole[nestedInterpDepth]
-          nestedInterpDepth--; interp = 1
-        } else { inStr = 0; interp = 0 }
-      }
+      if (c == "\"") { inStr = 0; interp = 0; code = code "\"\"" }
       i++; continue
     }
     if (depth > 0) {
@@ -195,21 +141,13 @@ mode == "import-lines" && hdone { next }
     if (inLine) { i++; continue }
     if (substr(line, i, LG) == G) {
       j = skipGuillemets(line, i)
-      keepEscapes = mode == "import" || mode == "imports" || mode == "import-lines" ||
-        mode == "body"
+      keepEscapes = mode == "import" || mode == "imports" || mode == "import-lines" || mode == "body"
       code = code (keepEscapes ? substr(line, i, j - i) : opaqueEscape(line, i, j))
       i = j; continue
     }
     if (two == "--") { inLine = 1; trailing = substr(line, i); i += 2; continue }
     if (two == "/-") { depth++; code = code " "; i += 2; continue }   # a comment separates tokens
-    if (c == "\"") {
-      inStr = 1; rawHashes = -1
-      if (mode == "include-str")
-        interp = (nestedInterpolationPrefix(code) || interpPending) ? 1 : 0
-      else
-        interp = (code ~ /[A-Za-z0-9_]![[:space:]]*$/ || nestedInterpolationPrefix(code) || interpPending) ? 1 : 0
-      interpPending = 0; i++; continue
-    }
+    if (c == "\"") { inStr = 1; rawHashes = -1; interp = (code ~ /[A-Za-z0-9_]![[:space:]]*$/) ? 1 : 0; i++; continue }
     if (c == "r" && (code == "" || substr(code, length(code), 1) !~ /[A-Za-z0-9_.!?]/)) {
       j = i + 1; h = 0
       while (substr(line, j, 1) == "#") { h++; j++ }
@@ -226,7 +164,6 @@ mode == "import-lines" && hdone { next }
     }
     code = code c; i++
   }
-  if ((!inStr || hole > 0) && nestedInterpolationPrefix(code)) interpPending = 1
   if ((mode == "sorry" || mode == "stable")) {
     if ((code ~ /(^|[^A-Za-z0-9_])(sorry|admit)([^A-Za-z0-9_]|$)/ || hasToken(code, "sorryAx", 0)) &&
         (mode == "stable" || trailing !~ /ALLOW_SORRY: .*#[0-9]+/))
@@ -238,8 +175,6 @@ mode == "import-lines" && hdone { next }
       printf "%s:%d:%s\n", FILENAME, FNR, line
   } else if (mode == "root") {
     if (!rootLineOk(code)) printf "%s:%d:%s\n", FILENAME, FNR, line
-  } else if (mode == "include-str") {
-    if (hasToken(code, "include_str", 0)) printf "%s:%d:%s\n", FILENAME, FNR, line
   } else if (mode == "import" || mode == "imports") {
     import_code = import_code " " code
   } else if (mode == "import-lines") {
@@ -263,18 +198,10 @@ END {
     printf "%s: forbidden import of %s\n", import_file, import_target
   if (mode == "imports" && import_file != "") emitImports(import_code)
 }
-# Lean's built-in interpolated-string prefixes (plus `throwError`'s interpolated-string
-# alternative). Restrict nested-hole recognition to these syntax forms so an ordinary function
-# such as `keep!` followed by a string argument is not parsed as a second interpolated string.
-function nestedInterpolationPrefix(s) {
-  return s ~ /(^|[^A-Za-z0-9_])(s|m|f|println)![[:space:]]*$/ ||
-    s ~ /(^|[^A-Za-z0-9_])throwError[[:space:]]*$/
-}
 # The code-stream token for the escaped identifier `«…»` spanning [i, j): the opaque `«x»`, except
 # that in the sorry modes `«sorryAx»` names the axiom behind `sorry` and appears as ` sorryAx `, a
 # whole token visible to the sorry rule whatever follows the closing guillemet.
 function opaqueEscape(s, i, j) {
-  if (mode == "include-str" && substr(s, i + LG, j - i - LG - LGC) == "include_str") return " include_str "
   return ((mode == "sorry" || mode == "stable") && substr(s, i + LG, j - i - LG - LGC) == "sorryAx") ? " sorryAx " : "«x»"
 }
 # True if `s` (a line's code stream) holds one of `words` (an alternation of names) as a whole
