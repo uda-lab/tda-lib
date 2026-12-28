@@ -308,7 +308,7 @@ class BuiltSiteTests(unittest.TestCase):
             trap.write_text("#!/bin/sh\necho Forbidden tool invocation >&2\nexit 99\n")
             trap.chmod(0o755)
         env = dict(os.environ, PATH=cls.traps.name + os.pathsep + os.environ["PATH"])
-        subprocess.run([sys.executable, str(build.ROOT / "docsite/build.py")], check=True, env=env)
+        subprocess.run([sys.executable, "-I", "-B", str(build.ROOT / "docsite/build.py")], check=True, env=env)
         cls.names = build.sources()
         cls.info = json.loads((build.OUTPUT / "build-info.json").read_text())
 
@@ -423,7 +423,7 @@ class BuiltSiteTests(unittest.TestCase):
     def test_clean_requirement_when_modified(self):
         if not self.info["modified_preview"]:
             self.skipTest("This checkout is clean")
-        result = subprocess.run([sys.executable, str(build.ROOT / "docsite/build.py"), "--require-clean"],
+        result = subprocess.run([sys.executable, "-I", "-B", str(build.ROOT / "docsite/build.py"), "--require-clean"],
                                 capture_output=True, text=True)
         self.assertEqual(result.returncode, 2)
         self.assertIn("A clean checkout is required", result.stderr)

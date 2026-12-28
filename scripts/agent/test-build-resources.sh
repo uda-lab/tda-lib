@@ -2,7 +2,7 @@
 # Real lock descriptors, fake workloads; no Lean execution or cache writes.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-python3 -I - "$ROOT" <<'PY'
+python3 -I -B - "$ROOT" <<'PY'
 import json
 import os
 from pathlib import Path
@@ -30,7 +30,7 @@ with tempfile.TemporaryDirectory(prefix='lean-resources-') as temporary:
     test_bin.mkdir()
     flock = test_bin / 'flock'
     flock.write_text(
-        f'#!{sys.executable}\n'
+        f'#!/usr/bin/env -S {sys.executable} -I -B\n'
         'import fcntl, os, sys\n'
         '*options, descriptor = sys.argv[1:]\n'
         'mode = fcntl.LOCK_SH if options == ["-s"] else fcntl.LOCK_EX\n'
@@ -124,7 +124,7 @@ with tempfile.TemporaryDirectory(prefix='lean-resources-') as temporary:
     (aliased / 'lakefile.toml').write_bytes(frontier_config)
     for root in (a, b):
         (root / 'docbuild').symlink_to(aliased, target_is_directory=True)
-        subprocess.run([sys.executable, str(root / 'scripts/lib/build-resources.py'),
+        subprocess.run([sys.executable, '-I', '-B', str(root / 'scripts/lib/build-resources.py'),
                         '--check-project', str(root), str(aliased)], check=True)
     pair(True)
     for root in (a, b):
@@ -134,7 +134,7 @@ with tempfile.TemporaryDirectory(prefix='lean-resources-') as temporary:
     nested = a / 'frontier'
     (nested / 'lakefile.toml').unlink()
     (nested / 'lakefile.lean').touch()
-    helper = [sys.executable, str(a / 'scripts/lib/build-resources.py')]
+    helper = [sys.executable, '-I', '-B', str(a / 'scripts/lib/build-resources.py')]
     for args in ([str(a)], ['--check-project', str(a), str(nested)]):
         rejected = subprocess.run(helper + args, capture_output=True, text=True)
         assert rejected.returncode != 0 and 'require lakefile.toml' in rejected.stderr

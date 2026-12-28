@@ -207,7 +207,7 @@ assert_no_relevant_untracked() {
     return 1
   fi
   status=0
-  python3 -I "$CLASSIFIER" --untracked < "$paths" > "$matches" || status=$?
+  python3 -I -B "$CLASSIFIER" --untracked < "$paths" > "$matches" || status=$?
   case "$status" in
     0)
       block "build-relevant untracked source exists $phase"
@@ -365,7 +365,7 @@ if [ "$stable_push" = 1 ]; then
   need_gate=1
 elif [ "$force_full" = 0 ]; then
   classification_status=0
-  python3 -I "$CLASSIFIER" < "$changed_paths" > "$WORK/build-relevant-paths" || classification_status=$?
+  python3 -I -B "$CLASSIFIER" < "$changed_paths" > "$WORK/build-relevant-paths" || classification_status=$?
   case "$classification_status" in
     0)
       need_gate=1 ;;
@@ -409,7 +409,7 @@ if [ "$need_gate" = 1 ]; then
       gate_label='scripts/check.sh --incremental'
     fi
     remote_status=0
-    python3 -I scripts/lib/remote-gate.py client --mode "$gate_mode" --commit "$pushed_commit" || remote_status=$?
+    python3 -I -B scripts/lib/remote-gate.py client --mode "$gate_mode" --commit "$pushed_commit" || remote_status=$?
     case "$remote_status" in
       0)
         ;;

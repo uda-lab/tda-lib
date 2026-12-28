@@ -102,7 +102,7 @@ fi
 # somewhere new) is its own explicit trigger, distinct from an ordinary per-module cache miss:
 # run the proven full-gate code path rather than exercising the selective path's "nothing is
 # cached yet" degenerate case, which provides no incremental benefit anyway.
-store_path="$(python3 -I "$CACHE_PY" store-dir)"
+store_path="$(python3 -I -B "$CACHE_PY" store-dir)"
 if [ -z "$fallback_reason" ] && [ ! -d "$store_path" ]; then
   fallback_reason="the incremental-audit record store does not exist yet ($store_path)"
 fi
@@ -128,7 +128,7 @@ fi
 # --- Compute every module's current key (needed in both modes, to refresh records) --------
 keys_output=""
 keys_status=0
-keys_output="$(python3 -I "$CACHE_PY" keys)" || keys_status=$?
+keys_output="$(python3 -I -B "$CACHE_PY" keys)" || keys_status=$?
 if [ "$keys_status" -ne 0 ]; then
   [ -n "$fallback_reason" ] || fallback_reason="module key computation failed (see stderr above)"
   keys_output=""
@@ -150,9 +150,9 @@ module_key() {
 write_coverage_record() {
   local key
   [ -s "$1" ] || return 0
-  key="$(python3 -I "$CACHE_PY" coverage-key "$keys_file" "$@" 2>/dev/null)" || return 0
+  key="$(python3 -I -B "$CACHE_PY" coverage-key "$keys_file" "$@" 2>/dev/null)" || return 0
   printf '{"schema":1,"kind":"comparator-coverage"}' \
-    | python3 -I "$CACHE_PY" write-record "$key" comparator-coverage \
+    | python3 -I -B "$CACHE_PY" write-record "$key" comparator-coverage \
     || echo "WARNING: could not write the Comparator coverage record." >&2
 }
 
@@ -161,7 +161,7 @@ write_coverage_record() {
 # coverage step checked.
 coverage_inputs_unchanged() {
   step "Comparator coverage inputs unchanged"
-  python3 -I "$ROOT/scripts/lib/comparator-coverage.py" same --package root --repo "$ROOT" \
+  python3 -I -B "$ROOT/scripts/lib/comparator-coverage.py" same --package root --repo "$ROOT" \
     --snapshot "$1" || exit 1
 }
 
@@ -196,11 +196,11 @@ run_full_mode() {
   if [ -n "$keys_output" ] && [ -s "$SCRATCH/full-gate-module-audit.json" ]; then
     step "refreshing incremental-audit records from this full-gate run"
     printf '%s\n' "$keys_output" \
-      | python3 -I "$CACHE_PY" refresh-audit-records "$SCRATCH/full-gate-module-audit.json" \
+      | python3 -I -B "$CACHE_PY" refresh-audit-records "$SCRATCH/full-gate-module-audit.json" \
       || echo "WARNING: the incremental-audit record refresh was incomplete." >&2
     if solution_key="$(module_key "$solution_module")" \
-       && refreshed_comparator_key="$(python3 -I "$CACHE_PY" comparator-key "$solution_key")"; then
-      printf '{"schema":1,"kind":"comparator"}' | python3 -I "$CACHE_PY" write-record "$refreshed_comparator_key" comparator \
+       && refreshed_comparator_key="$(python3 -I -B "$CACHE_PY" comparator-key "$solution_key")"; then
+      printf '{"schema":1,"kind":"comparator"}' | python3 -I -B "$CACHE_PY" write-record "$refreshed_comparator_key" comparator \
         || echo "WARNING: could not refresh the Comparator record." >&2
     fi
     write_coverage_record "$WORK/coverage-full-snapshot.json" \
@@ -222,7 +222,7 @@ if [ -z "$fallback_reason" ]; then
   while IFS=$'\t' read -r module key; do
     [ -n "$module" ] || continue
     record_status=0
-    record_json="$(python3 -I "$CACHE_PY" read-record "$key" audit)" || record_status=$?
+    record_json="$(python3 -I -B "$CACHE_PY" read-record "$key" audit)" || record_status=$?
     case "$record_status" in
       0) reused_count=$((reused_count + 1)); printf '%s\n' "$record_json" >>"$reused_record_file" ;;
       2) need_audit+=("$module") ;;
@@ -233,14 +233,14 @@ if [ -z "$fallback_reason" ]; then
 fi
 if [ -z "$fallback_reason" ]; then
   if solution_key="$(module_key "$solution_module")"; then
-    comparator_key="$(python3 -I "$CACHE_PY" comparator-key "$solution_key")" || fallback_reason="Comparator key computation failed"
+    comparator_key="$(python3 -I -B "$CACHE_PY" comparator-key "$solution_key")" || fallback_reason="Comparator key computation failed"
   else
     fallback_reason="no incremental-audit key for the Comparator solution module $solution_module"
   fi
 fi
 if [ -z "$fallback_reason" ]; then
   comparator_status=0
-  python3 -I "$CACHE_PY" read-record "$comparator_key" comparator >/dev/null 2>"$WORK/comparator-read-err" || comparator_status=$?
+  python3 -I -B "$CACHE_PY" read-record "$comparator_key" comparator >/dev/null 2>"$WORK/comparator-read-err" || comparator_status=$?
   case "$comparator_status" in
     0) comparator_cache_status=hit ;;
     2) comparator_cache_status=miss ;;
@@ -274,17 +274,17 @@ fi
 # to the full gate.
 coverage_step="$WORK/comparator-coverage.lean"
 coverage_snapshot="$WORK/comparator-coverage-snapshot.json"
-python3 -I "$ROOT/scripts/lib/comparator-coverage.py" step --package root --repo "$ROOT" --partial \
+python3 -I -B "$ROOT/scripts/lib/comparator-coverage.py" step --package root --repo "$ROOT" --partial \
   --out-lean "$coverage_step" --out-json "$coverage_snapshot" \
   || run_full_mode "the Comparator coverage inputs could not be read"
 coverage_run=1
 coverage_imports=()
 coverage_key_status=0
-coverage_key="$(python3 -I "$CACHE_PY" coverage-key "$keys_file" "$coverage_snapshot" \
+coverage_key="$(python3 -I -B "$CACHE_PY" coverage-key "$keys_file" "$coverage_snapshot" \
   "jsonl:$reused_record_file" 2>/dev/null)" || coverage_key_status=$?
 if [ "$coverage_key_status" -eq 0 ]; then
   coverage_record_status=0
-  python3 -I "$CACHE_PY" read-record "$coverage_key" comparator-coverage >/dev/null || coverage_record_status=$?
+  python3 -I -B "$CACHE_PY" read-record "$coverage_key" comparator-coverage >/dev/null || coverage_record_status=$?
   case "$coverage_record_status" in
     0) coverage_run=0 ;;
     2) ;;
@@ -293,7 +293,7 @@ if [ "$coverage_key_status" -eq 0 ]; then
 fi
 if [ "$coverage_run" = 1 ]; then
   located_status=0
-  located="$(python3 -I "$CACHE_PY" coverage-modules "$coverage_snapshot" "jsonl:$reused_record_file" \
+  located="$(python3 -I -B "$CACHE_PY" coverage-modules "$coverage_snapshot" "jsonl:$reused_record_file" \
     2>"$WORK/coverage-unlocated")" || located_status=$?
   case "$located_status" in
     0|3) ;;
@@ -340,7 +340,7 @@ if [ "${#need_audit[@]}" -gt 0 ] || [ "$coverage_run" = 1 ]; then
     if [ -n "$unresolved" ]; then
       run_full_mode "Comparator coverage name not in the selective environment: ${unresolved#COMPARATOR COVERAGE UNRESOLVED: }"
     fi
-    python3 -I "$ROOT/scripts/lib/comparator-coverage.py" verify-ok "$WORK/selective.out" \
+    python3 -I -B "$ROOT/scripts/lib/comparator-coverage.py" verify-ok "$WORK/selective.out" \
       --snapshot "$coverage_snapshot" || exit 1
   fi
 fi
@@ -423,12 +423,12 @@ if [ "${#need_audit[@]}" -gt 0 ]; then
       '.modules[$m] // {"public":[],"declared":[],"clean":[]}
        | {schema: 1, kind: "audit", module: $m, public: .public, declared: .declared, clean: .clean}' \
       "$fresh_json")" || { echo "ERROR: could not read fresh audit output for $m." >&2; exit 1; }
-    printf '%s' "$record" | python3 -I "$CACHE_PY" write-record "$key" audit \
+    printf '%s' "$record" | python3 -I -B "$CACHE_PY" write-record "$key" audit \
       || { echo "ERROR: could not write incremental-audit record for $m." >&2; exit 1; }
   done
 fi
 if [ "$comparator_cache_status" = miss ]; then
-  printf '{"schema":1,"kind":"comparator"}' | python3 -I "$CACHE_PY" write-record "$comparator_key" comparator \
+  printf '{"schema":1,"kind":"comparator"}' | python3 -I -B "$CACHE_PY" write-record "$comparator_key" comparator \
     || echo "WARNING: could not write the Comparator record." >&2
 fi
 if [ "$coverage_run" = 1 ]; then
@@ -439,4 +439,6 @@ if [ "$coverage_run" = 1 ]; then
   fi
 fi
 
-echo "INCREMENTAL CHECK OK — audited ${#need_audit[@]}/${total_modules} modules ($reused_count reused); full gate is hosted CI job \"check\""
+printf 'INCREMENTAL CHECK OK — audited %s/%s modules (%s reused).\n' \
+  "${#need_audit[@]}" "$total_modules" "$reused_count"
+echo 'Hosted full-gate job: "check-work"; aggregate status job: "check".'

@@ -115,17 +115,17 @@ class SnapshotTests(unittest.TestCase):
         script = Path(snapshot.__file__)
         before = snapshot.inventory(self.site)
         env = {**os.environ, "CODEX_STOP_FILE": str(self.root / "stop")}
-        result = subprocess.run([sys.executable, str(script), str(self.site)],
+        result = subprocess.run([sys.executable, "-I", "-B", str(script), str(self.site)],
                                 capture_output=True, text=True, env=env)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(json.loads(result.stdout)["schema_version"], 1)
         self.assertEqual(snapshot.inventory(self.site), before)
-        result = subprocess.run([sys.executable, str(script), str(self.root / "absent")],
+        result = subprocess.run([sys.executable, "-I", "-B", str(script), str(self.root / "absent")],
                                 capture_output=True, text=True, env=env)
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(result.stdout, "")
         (self.root / "stop").touch()
-        result = subprocess.run([sys.executable, str(script), str(self.site)],
+        result = subprocess.run([sys.executable, "-I", "-B", str(script), str(self.site)],
                                 capture_output=True, text=True, env=env)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("Stopped", result.stderr)

@@ -85,7 +85,7 @@ if [ "$frontier" = 1 ]; then
   bash "$ROOT/scripts/check-axiom-coverage.sh" --frontier \
     --snapshot-out "$coverage_dir/snapshot.json"
   step "Comparator coverage inputs unchanged (Frontier)"
-  python3 -I "$ROOT/scripts/lib/comparator-coverage.py" same --package frontier --repo "$ROOT" \
+  python3 -I -B "$ROOT/scripts/lib/comparator-coverage.py" same --package frontier --repo "$ROOT" \
     --snapshot "$coverage_dir/snapshot.json"
   echo "CHECK OK (frontier)"
   exit 0
@@ -117,6 +117,6 @@ step "axiom coverage"
 bash scripts/check-axiom-coverage.sh --snapshot-out "$coverage_dir/snapshot.json"
 step "Comparator agreement";          bash scripts/check-comparator.sh
 step "Comparator coverage inputs unchanged"
-python3 -I scripts/lib/comparator-coverage.py same --package root --repo "$ROOT" \
+python3 -I -B scripts/lib/comparator-coverage.py same --package root --repo "$ROOT" \
   --snapshot "$coverage_dir/snapshot.json"
 echo "CHECK OK"

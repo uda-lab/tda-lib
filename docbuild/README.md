@@ -55,7 +55,7 @@ extracts an archive, and it does not update the generator, cache or source stamp
 
 ```sh
 python3 docbuild/inspect_snapshot.py docbuild/.lake/build/doc
-python3 docbuild/test_snapshot.py -v
+python3 -B docbuild/test_snapshot.py -v
 ```
 
 The site must have a regular `index.html`. All files, including hidden assets,
@@ -95,9 +95,9 @@ reuse or overwrite another snapshot's destination.
   set -eu
   site="$(pwd -P)/docbuild/.lake/build/doc"
   work="$(mktemp -d "${TMPDIR:-/tmp}/tda-api-snapshot.XXXXXX")"
-  python3 docbuild/inspect_snapshot.py "$site" > "$work/before.json"
+  python3 -I -B docbuild/inspect_snapshot.py "$site" > "$work/before.json"
   tar -czf "$work/site.tar.gz" -C "$site" .
-  python3 docbuild/inspect_snapshot.py "$site" --archive "$work/site.tar.gz" \
+  python3 -I -B docbuild/inspect_snapshot.py "$site" --archive "$work/site.tar.gz" \
     > "$work/measurement.json.tmp"
   mv "$work/measurement.json.tmp" "$work/measurement.json"
   printf 'Private staging directory: %s\n' "$work"

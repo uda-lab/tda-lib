@@ -46,7 +46,7 @@ for skill in "$ROOT"/.agents/skills/*; do
   [ "$(cd "$skill" && pwd -P)" = "$(cd "$legacy" && pwd -P)" ]
 done
 # Native Codex hook commands resolve from arbitrary project subdirectories.
-fenv python3 -I - "$ROOT" <<'PY'
+fenv python3 -I -B - "$ROOT" <<'PY'
 import json, pathlib, subprocess, sys
 root = pathlib.Path(sys.argv[1])
 hooks = json.loads((root / '.codex/hooks.json').read_text())['hooks']
