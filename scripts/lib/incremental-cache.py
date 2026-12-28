@@ -14,8 +14,9 @@ declarations of its own, which is exactly what the generated incremental-audit f
 combined `check-axioms.sh` file both are), `env.checked` is itself reconstructed entirely by
 deserializing the `.olean` bytes of every module in the import closure; nothing is
 re-elaborated. So the result of `collectAxioms d` for a declaration `d` defined in module `M`
-is a pure, deterministic function of: the fixed toolchain algorithm, plus the `.olean` bytes
-of every module in `{M} ∪ forward-import-closure(M)` (mathlib's own content is pinned by
+is a pure, deterministic function of: the fixed toolchain algorithm, the generated
+`ALLOW_SORRY` marker lines for every module in `{M} ∪ forward-import-closure(M)`, plus the
+`.olean` bytes of every module in that closure (mathlib's own content is pinned by
 `lean-toolchain` + `lake-manifest.json`, already part of every key below, so mathlib modules
 are not hashed individually). Hashing `M`'s own olean alone would be unsound: a private
 declaration in `M` can be walked (case (b) above) straight into a constant that `M` imports
@@ -61,6 +62,8 @@ DOMAIN_COMPARATOR_COVERAGE = b"tda-incremental-comparator-coverage-v1\0"
 AUDIT_TOOL_SOURCES = (
     "scripts/lib/incremental-cache.py",
     "scripts/lib/incremental-audit-body.lean",
+    "scripts/lib/all-declarations-sorry-audit.lean",
+    "scripts/lib/write-sorry-markers.sh",
     "scripts/check-incremental.sh",
     "scripts/lean-code-scan.awk",
     "scripts/lib/build-lock.sh",
@@ -214,7 +217,9 @@ def read_common_inputs():
     return toolchain, manifest, tool_sources, allowlist
 
 
-def module_key(closure: list[str], common, artifact_digests: dict[str, bytes]) -> str:
+def module_key(
+    closure: list[str], common, artifact_digests: dict[str, bytes], marker_data: dict[str, bytes]
+) -> str:
     toolchain, manifest, tool_sources, allowlist = common
     digest = hashlib.sha256()
     digest.update(DOMAIN_AUDIT)
@@ -224,7 +229,31 @@ def module_key(closure: list[str], common, artifact_digests: dict[str, bytes]) -
     framed(digest, "allowlist", allowlist)
     for n in closure:  # already sorted by forward_closure
         framed(digest, n, artifact_digests[n])
+        framed(digest, f"sorry-markers:{n}", marker_data.get(n, b""))
     return digest.hexdigest()
+
+
+def read_sorry_marker_data(path: str) -> dict[str, bytes]:
+    """Read the canonical writer output and keep each module's marker lines in its key."""
+    try:
+        contents = Path(path).read_text(encoding="ascii")
+    except (OSError, UnicodeError) as error:
+        raise KeyError_(f"cannot read sorry marker map: {error}") from None
+    by_module: dict[str, set[str]] = {}
+    for row in contents.splitlines():
+        module, separator, line_text = row.partition("\t")
+        if not separator or not module or re.fullmatch(r"[1-9][0-9]*", line_text) is None:
+            raise KeyError_(f"malformed sorry marker row: {row!r}")
+        if module != "TDA" and not module.startswith("TDA."):
+            raise KeyError_(f"sorry marker module is outside TDA: {module}")
+        lines = by_module.setdefault(module, set())
+        if line_text in lines:
+            raise KeyError_(f"duplicate sorry marker row: {row!r}")
+        lines.add(line_text)
+    return {
+        module: "\n".join(sorted(lines)).encode("ascii")
+        for module, lines in by_module.items()
+    }
 
 
 def cmd_graph(_args: list[str]) -> int:
@@ -336,7 +365,7 @@ def cmd_smallest_leaf(args: list[str]) -> int:
     return 0
 
 
-def cmd_keys(_args: list[str]) -> int:
+def cmd_keys(args: list[str]) -> int:
     """Print `<module>\\t<key>` for every TDA module found on disk, one per line, sorted.
     Cross-checks the statically discovered module set against the set Lake actually built
     (every module must have an olean; an extra or missing olean is an error either way), and
@@ -351,10 +380,17 @@ def cmd_keys(_args: list[str]) -> int:
     "module key computation failed" fallback routes the run to the full gate, whose
     environment-based check then fails it for real — fail-closed, never a silent pass."""
     try:
+        if len(args) != 1:
+            print("usage: incremental-cache.py keys <sorry-markers.tsv>", file=sys.stderr)
+            return 64
         graph = discover_tda_modules()
         common = read_common_inputs()
+        marker_data = read_sorry_marker_data(args[0])
         if "TDA" not in graph:
             raise KeyError_("TDA.lean (root aggregator) is missing or has no parseable imports")
+        unknown_marker_modules = sorted(set(marker_data).difference(graph))
+        if unknown_marker_modules:
+            raise KeyError_(f"sorry marker module(s) are not TDA sources: {unknown_marker_modules[:5]}")
         reachable = forward_closure(graph, "TDA")
         declared = set(graph)
         unreachable = sorted(declared.difference(reachable))
@@ -382,7 +418,7 @@ def cmd_keys(_args: list[str]) -> int:
         lines = []
         for module in sorted(graph):
             closure = forward_closure(graph, module)
-            lines.append(f"{module}\t{module_key(closure, common, artifact_digests)}")
+            lines.append(f"{module}\t{module_key(closure, common, artifact_digests, marker_data)}")
         sys.stdout.write("\n".join(lines) + ("\n" if lines else ""))
         return 0
     except KeyError_ as error:

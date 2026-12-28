@@ -27,6 +27,12 @@ cd "$ROOT"
 export PATH="$HOME/.elan/bin:$PATH"
 
 CACHE_PY="$ROOT/scripts/lib/incremental-cache.py"
+KEY_MARKERS="$(mktemp)"
+if ! bash "$ROOT/scripts/lib/write-sorry-markers.sh" "$ROOT" TDA "$KEY_MARKERS"; then
+  echo 'FAIL [setup]: could not write the TDA marker map for cache-key probes' >&2
+  rm -f "$KEY_MARKERS"
+  exit 1
+fi
 fail=0
 
 pass() { echo "PASS [$1]"; }
@@ -89,6 +95,7 @@ restore_touched() {
   fi
 }
 cleanup() {
+  rm -f "$KEY_MARKERS"
   rm -rf "$STORE_PARENT"
   local f
   for f in "${!BACKUP_OF[@]}"; do
@@ -200,7 +207,7 @@ fi
 orphan_file="TDA/_SelfTestOrphanProbe951.lean"
 CREATED+=("$orphan_file")
 printf -- '-- test-incremental.sh: self-test orphan-module probe, deleted immediately\ntheorem _selfTestOrphanProbe951Thm : True := trivial\n' >"$orphan_file"
-out="$(python3 -I -B "$CACHE_PY" keys 2>&1)"; status=$?
+out="$(python3 -I -B "$CACHE_PY" keys "$KEY_MARKERS" 2>&1)"; status=$?
 rm -f "$orphan_file"
 if [ "$status" -ne 0 ] && printf '%s' "$out" | grep -q 'not reachable from TDA.lean'; then
   pass orphan_module_not_reachable
@@ -298,7 +305,7 @@ else
     echo "==> test-incremental.sh: using $leaf ($leaf_path), reverse-closure size $expected_audited, as the test leaf"
 
     # --- corrupted record forces the full gate (checked via dry run; restored after) -----
-    corrupt_key_line="$(python3 -I -B "$CACHE_PY" keys | awk -F'\t' -v m="$leaf" '$1 == m')"
+    corrupt_key_line="$(python3 -I -B "$CACHE_PY" keys "$KEY_MARKERS" | awk -F'\t' -v m="$leaf" '$1 == m')"
     corrupt_key="${corrupt_key_line#*$'\t'}"
     corrupt_record="$STORE/$corrupt_key.json"
     cp "$corrupt_record" "$corrupt_record.bak"

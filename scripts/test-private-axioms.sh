@@ -232,7 +232,10 @@ mkdir -p "$f/TDAFrontier" "$f/scripts/print_axioms"
 printf 'name = "TDA"\n' > "$tmp/lakefile.toml"
 cp scripts/check-axioms.sh scripts/check-axiom-coverage.sh "$tmp/scripts/"
 mkdir -p "$tmp/scripts/lib"
-cp scripts/lib/comparator-coverage.py scripts/lib/comparator-coverage-body.lean "$tmp/scripts/lib/"
+cp scripts/lib/comparator-coverage.py scripts/lib/comparator-coverage-body.lean \
+  scripts/lib/all-declarations-sorry-audit.lean scripts/lib/write-sorry-markers.sh \
+  "$tmp/scripts/lib/"
+cp scripts/lean-code-scan.awk "$tmp/scripts/"
 cat > "$tmp/scripts/lean.sh" <<'SH'
 #!/usr/bin/env bash
 set -euo pipefail
@@ -303,3 +306,4 @@ theorem customRoot : True := forbidden
 LEAN
 
 echo 'PRIVATE AXIOM REGRESSIONS OK — kernel proofs accepted; forbidden private proofs rejected'
+bash scripts/test-all-declarations-sorry.sh
