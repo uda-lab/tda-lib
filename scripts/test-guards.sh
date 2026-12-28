@@ -1125,7 +1125,7 @@ echo "Python bytecode cache guard OK"
 # #1905: reject include_str only in project Lean code; comments and string contents are ignored.
 include_str_case() {
   local name="$1" want="$2" source_path="${3:-TDA/Fixture.lean}" \
-    fixture="$tmp/include-str-$1" got
+    fixture="$tmp/include-str-$1" got output expected
   mkdir -p "$fixture/TDA" "$fixture/ComparatorChallenge" "$fixture/frontier/TDAFrontier" \
     "$fixture/scripts/lib"
   mkdir -p "$fixture/$(dirname "$source_path")"
@@ -1135,9 +1135,17 @@ include_str_case() {
   cp scripts/check-no-include-str.sh scripts/lean-code-scan.awk "$fixture/scripts/"
   cp scripts/lib/build-change-classifier.py "$fixture/scripts/lib/"
   cat > "$fixture/$source_path"
-  if (cd "$fixture" &&
-      bash scripts/check-no-include-str.sh >/dev/null 2>&1); then got=0; else got=1; fi
-  if [ "$got" -eq "$want" ]; then
+  if output="$(cd "$fixture" && bash scripts/check-no-include-str.sh 2>&1)"; then
+    got=0
+  else
+    got=$?
+  fi
+  if [ "$want" -eq 0 ]; then
+    expected='OK: no include_str in project Lean source code.'
+  else
+    expected='ERROR: include_str is not allowed in project Lean source code.'
+  fi
+  if [ "$got" -eq "$want" ] && grep -Fq "$expected" <<<"$output"; then
     echo "PASS [include-str:$name]"
   else
     echo "FAIL [include-str:$name]: want exit $want got $got" >&2
@@ -1181,6 +1189,41 @@ EOF
 include_str_case longer_escaped_identifier 0 <<'EOF'
 def source : String := «my include_str»
 EOF
+include_str_case longer_escaped_identifier_in_interpolation 0 <<'EOF'
+def source : String := s!"{«my include_str»}"
+EOF
+include_str_case bang_function_call_code 1 <<'EOF'
+def keep! (x : String) := x
+def source : String := s!"{keep! "{" ++ (include_str "fixture.txt")}"
+EOF
+include_str_case bang_function_call_string_text 0 <<'EOF'
+def keep! (x : String) := x
+def source : String := s!"{keep! "{include_str}"}"
+EOF
+include_str_case interpolation_prefix_across_line 1 <<'EOF'
+def source : String := s!
+  "{include_str "fixture.txt"}"
+EOF
+include_str_case block_comment_before_raw_string 0 <<'EOF'
+def source : String := s!"{id/- separator -/r#"a "include_str" b"#}"
+EOF
+
+# The nested-hole fix must leave the sorry and stable-sorry checks active around an
+# ordinary bang-suffixed function call followed by a plain string argument.
+bang_call="$tmp/include-str-bang-call-sorry.lean"
+cat > "$bang_call" <<'EOF'
+def keep! (x : String) := x
+def source : String := s!"{keep! "{" ++ (show String from sorry)}"
+EOF
+for scan_mode in sorry stable; do
+  if hits="$(LC_ALL=C awk -v mode="$scan_mode" -f scripts/lean-code-scan.awk "$bang_call" | wc -l)" &&
+     [ "$hits" -eq 1 ]; then
+    echo "PASS [include-str:bang_function_call_preserves_$scan_mode]"
+  else
+    echo "FAIL [include-str:bang_function_call_preserves_$scan_mode]: got $hits hits" >&2
+    exit 1
+  fi
+done
 
 # The source-directory stream is a binary protocol: an unterminated final record must not be
 # silently discarded by Bash's read -d loop.
@@ -1203,4 +1246,4 @@ if [ "$malformed_status" -eq 0 ] || \
   echo "FAIL [include-str:unterminated_source_dir_stream]: status $malformed_status: $malformed_output" >&2
   exit 1
 fi
-echo "include_str guard fixtures OK (11 cases plus malformed source-dir stream)"
+echo "include_str guard fixtures OK (16 cases plus malformed source-dir stream)"

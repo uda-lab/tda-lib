@@ -39,9 +39,10 @@
 #   * string literals `"…"` (with `\"` escapes, spanning lines — Lean allows raw newlines in
 #     strings) are opaque: their content is replaced by `""` in the code stream, so a `/-`,
 #     `--`, `sorry` or `axiom` inside a string neither opens a comment nor trips a rule;
-#   * interpolated strings (`s!"…"`, `m!"…"`, any `<ident>!"…"`) are opaque EXCEPT their
-#     `{…}` holes, which are Lean terms and are lexed as code — including nested comments
-#     (a `}` inside `/- … -/` does not close the hole), nested strings and nested holes;
+#   * interpolated strings (`s!`, `m!`, `f!`, `println!`, and `throwError` followed by a string)
+#     are opaque EXCEPT their `{…}` holes, which are Lean terms and are lexed as code — including
+#     nested comments (a `}` inside `/- … -/` does not close the hole), nested interpolated
+#     strings, ordinary string arguments and nested holes; a prefix can continue across a newline;
 #     `\{` is a literal brace;
 #   * raw string literals `r"…"`, `r#"…"#`, `r##"…"##` … are opaque: no escapes, closed only
 #     by `"` followed by the same number of `#`; recognised where the `r` cannot be part of
@@ -97,7 +98,7 @@ FNR == 1 {
   }
   if (mode == "import" || mode == "imports") { import_file = FILENAME; import_code = "" }
   depth = 0; inStr = 0; rawHashes = -1; interp = 0; hole = 0; holeStr = 0; holeRawHashes = -1; holeCmt = 0
-  nestedInterpDepth = 0
+  nestedInterpDepth = 0; interpPending = 0
 }
 mode == "import-lines" && hdone { next }
 {
@@ -105,6 +106,8 @@ mode == "import-lines" && hdone { next }
   n = length(line); i = 1; text = ""; joined = 0; last = 1; skipping = 0
   while (i <= n) {
     c = substr(line, i, 1); two = substr(line, i, 2)
+    if (interpPending && (!inStr || hole > 0) && depth == 0 && holeCmt == 0 && !inLine &&
+        c !~ /[[:space:]]/ && c != "\"" && two != "/-" && two != "--") interpPending = 0
     if (mode == "body") {                          # copy what the previous step consumed
       if (skipping) joinAtComment()
       else copyText(substr(line, last, i - last))
@@ -131,7 +134,7 @@ mode == "import-lines" && hdone { next }
         i++; continue
       }
       if (substr(line, i, LG) == G) { j = skipGuillemets(line, i); code = code opaqueEscape(line, i, j); i = j; continue }
-      if (two == "/-") { holeCmt = 1; i += 2; continue }
+      if (two == "/-") { holeCmt = 1; code = code " "; i += 2; continue }
       if (two == "--") { inLine = 1; trailing = substr(line, i); i += 2; continue }
       if (c == "r" && (code == "" || substr(code, length(code), 1) !~ /[A-Za-z0-9_.!?]/)) {
         j = i + 1; h = 0
@@ -141,11 +144,12 @@ mode == "import-lines" && hdone { next }
         }
       }
       if (c == "\"") {
-        if (code ~ /[A-Za-z0-9_]![[:space:]]*$/) {
+        if (nestedInterpolationPrefix(code) || interpPending) {
           nestedInterpDepth++; outerHole[nestedInterpDepth] = hole; hole = 0
+          interpPending = 0
           i++; continue
         }
-        holeStr = 1; holeRawHashes = -1; code = code "\"\""; i++; continue
+        interpPending = 0; holeStr = 1; holeRawHashes = -1; code = code "\"\""; i++; continue
       }
       if (c == q) {
         prev = (code == "") ? "" : substr(code, length(code), 1)
@@ -198,7 +202,11 @@ mode == "import-lines" && hdone { next }
     }
     if (two == "--") { inLine = 1; trailing = substr(line, i); i += 2; continue }
     if (two == "/-") { depth++; code = code " "; i += 2; continue }   # a comment separates tokens
-    if (c == "\"") { inStr = 1; rawHashes = -1; interp = (code ~ /[A-Za-z0-9_]![[:space:]]*$/) ? 1 : 0; i++; continue }
+    if (c == "\"") {
+      inStr = 1; rawHashes = -1
+      interp = (code ~ /[A-Za-z0-9_]![[:space:]]*$/ || nestedInterpolationPrefix(code) || interpPending) ? 1 : 0
+      interpPending = 0; i++; continue
+    }
     if (c == "r" && (code == "" || substr(code, length(code), 1) !~ /[A-Za-z0-9_.!?]/)) {
       j = i + 1; h = 0
       while (substr(line, j, 1) == "#") { h++; j++ }
@@ -215,6 +223,7 @@ mode == "import-lines" && hdone { next }
     }
     code = code c; i++
   }
+  if ((!inStr || hole > 0) && depth == 0 && holeCmt == 0 && nestedInterpolationPrefix(code)) interpPending = 1
   if ((mode == "sorry" || mode == "stable")) {
     if ((code ~ /(^|[^A-Za-z0-9_])(sorry|admit)([^A-Za-z0-9_]|$)/ || hasToken(code, "sorryAx", 0)) &&
         (mode == "stable" || trailing !~ /ALLOW_SORRY: .*#[0-9]+/))
@@ -250,6 +259,13 @@ END {
   if (mode == "import" && import_file != "" && moduleHasImport(import_code, import_target))
     printf "%s: forbidden import of %s\n", import_file, import_target
   if (mode == "imports" && import_file != "") emitImports(import_code)
+}
+# Lean's built-in interpolated-string prefixes (plus `throwError`'s interpolated-string
+# alternative). Restrict nested-hole recognition to these syntax forms so an ordinary function
+# such as `keep!` followed by a string argument is not parsed as a second interpolated string.
+function nestedInterpolationPrefix(s) {
+  return s ~ /(^|[^A-Za-z0-9_])(s|m|f|println)![[:space:]]*$/ ||
+    s ~ /(^|[^A-Za-z0-9_])throwError[[:space:]]*$/
 }
 # The code-stream token for the escaped identifier `«…»` spanning [i, j): the opaque `«x»`, except
 # that in the sorry modes `«sorryAx»` names the axiom behind `sorry` and appears as ` sorryAx `, a
