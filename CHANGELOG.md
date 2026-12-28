@@ -353,6 +353,12 @@ cross-version compatibility promise.
   `filledTriangle_homologous_zero` and `filledTriangle_zero_support_feasible` check the
   zero-support representative on the explicit filled triangle.
 
+- `TDAFrontier.Simplicial.Localization.Approximation` defines the fixed-factor contracts
+  `Approximates` and `EmitsFactorApproximation`. `cycleNo_has_feasible` supplies a feasible
+  threshold for every NO wire. `approx_implies_P_eq_NP` and `emitter_implies_P_eq_NP` prove a
+  collapse under the supplied Boolean-list encoding from, respectively, a polynomial-time
+  estimator or emitter at any fixed ratio `a / d` with `0 < d ≤ a`.
+
 - Finite-grid interleaving tests in `TDA.Reeb.Complexity.RoundTrip`: `Round` records the two
   composite maps on a second grid, and `tables_iff` characterizes specified-radius interleavings
   by natural table pairs. `round_iff_selectedRunTokens` expresses the lookup test through equality

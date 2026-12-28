@@ -27,3 +27,8 @@ import TDAFrontier
 #print axioms TDA.Simplicial.Localization.parity_reduction._proof_1_2
 #print axioms TDA.Simplicial.Localization.residual_gap_hard
 #print axioms TDA.Simplicial.Localization.cycle_gap_hard
+#print axioms TDA.Simplicial.Localization.Approximates
+#print axioms TDA.Simplicial.Localization.cycleNo_has_feasible
+#print axioms TDA.Simplicial.Localization.approx_implies_P_eq_NP
+#print axioms TDA.Simplicial.Localization.EmitsFactorApproximation
+#print axioms TDA.Simplicial.Localization.emitter_implies_P_eq_NP
