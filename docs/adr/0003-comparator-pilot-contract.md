@@ -69,8 +69,7 @@ None of the following substitutes for another (precedent: `lean-formalization-sc
   config that drifts from this.
 - **Gate.** Measured wall time of the real contract on this container: a cold run 54.7s, an
   immediately repeated (warm) run 46.0s — both under the 60-second threshold set on the Issue,
-  so `scripts/check-comparator.sh` is wired into `scripts/check.sh` (as its last step at the time of the pilot) and
-  `comparator.json` is added to `scripts/hooks/pre-push`'s full-gate trigger pattern. Both
+  so `scripts/check-comparator.sh` is wired into `scripts/check.sh` (as its last step at the time of the pilot) and `comparator.json` is added to `scripts/hooks/pre-push`'s full-gate trigger pattern. Both
   runs spend most of their time inside Comparator's own bubblewrap sandbox replaying ~3,000
   Lake jobs against already-built oleans (the sandbox re-verifies on every invocation
   regardless of host-side caching), so "cold" and "repeated" differ only modestly here. Nothing
@@ -114,9 +113,7 @@ None of the following substitutes for another (precedent: `lean-formalization-sc
   (`scripts/lib/resources.sh`'s `lean_check_headroom`).
 - **Stable-release sorry policy.** `scripts/check-no-sorry.sh --stable` (run for `main`/stable
   checks) ignores the `ALLOW_SORRY` marker everywhere, requiring every staging hole to be
-  discharged before a stable release. At the pilot, `ComparatorChallenge/Reference.lean` carried
-  no `sorry` in either mode and the guard ran over `ComparatorChallenge/` exactly like any other
-  directory; the amendment below changes this for contract targets only.
+  discharged before a stable release. At the pilot, `ComparatorChallenge/Reference.lean` carried no `sorry` in either mode and the guard ran over `ComparatorChallenge/` exactly like any other directory; the amendment below changes this for contract targets only.
 - **Guard self-test fixtures.** `scripts/test-guards.sh`'s root-aggregator fixture helper
   (`fixture()`) and `scripts/claude-cloud-setup.sh`'s embedded `lakefile.toml` copy both model
   the full library layout; adding a second `[[lean_lib]]` here means both needed updating
@@ -158,11 +155,7 @@ None of the following substitutes for another (precedent: `lean-formalization-sc
 `TDA.lean` does not import `ComparatorChallenge`, and `ComparatorChallenge` is not a default
 build target. This pilot establishes agreement between
 `TDA.Probability.SamplingCoverage`'s realised statement and this reviewed reference; it does
-not establish fidelity to `docs/math/rips-sampling-confidence.md` on its own, and the pilot
-covered no theorem besides `TDA.Probability.measure_missedCover_le_card_mul`. Every further
-target needs an independently authored and reviewed reference and — per the private-constant
-and universe constraints above — a check of that target's full statement and named-definition
-closure for private declarations and universe names before relying on Comparator's verdict.
+not establish fidelity to `docs/math/rips-sampling-confidence.md` on its own, and the pilot covered no theorem besides `TDA.Probability.measure_missedCover_le_card_mul`. Every further target needs an independently authored and reviewed reference and — per the private-constant and universe constraints above — a check of that target's full statement and named-definition closure for private declarations and universe names before relying on Comparator's verdict.
 
 ## Amendment (2026-12-28, Issue #1931): targets beyond the pilot
 
@@ -174,9 +167,9 @@ closure for private declarations and universe names before relying on Comparator
   definition completely, under the same fully qualified names and literal universe names, and
   in the same exported form as production (field names, field order, formulation): Comparator
   compares these constants up to renaming of bound variables, not up to mathematical
-  equivalence — and the target's statement. The proof of a target theorem in the reference may
-  be `sorry`: Comparator judges the solution's proof, not the challenge's. `definition_names`
-  stays `[]`. The pilot's reference keeps its proof.
+  equivalence — and the target's statement. The proof of a target theorem in the reference may be `sorry`:
+  Comparator judges the solution's proof, not the challenge's. `definition_names` stays `[]`.
+  The pilot's reference keeps its proof.
 - **Guards.** In `ComparatorChallenge/`, `sorry` is permitted only as the proof of a theorem
   named in a contract's `theorem_names`, in both guard modes. A `sorry` anywhere else there (a
   definition, an instance, a helper lemma, a theorem that is not a target) fails the gate. No

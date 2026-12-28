@@ -66,6 +66,11 @@ def simple_name(rest: str) -> str | None:
     return name.removeprefix("_root_.")
 
 
+def declaration_name(rest: str) -> str | None:
+    match = re.match(r"([^\s:(\[]+)", rest)
+    return match.group(1) if match else None
+
+
 def read_code(root: Path, path: Path, scanner: Path) -> list[tuple[int, str]]:
     proc = subprocess.run(
         ["awk", "-v", "mode=comparator-code", "-f", str(scanner), str(path)],
@@ -86,14 +91,15 @@ def read_code(root: Path, path: Path, scanner: Path) -> list[tuple[int, str]]:
     return rows
 
 
-def full_decl_name(namespace: list[str], raw: str, targets: set[str]) -> str:
-    if raw in targets:
-        return raw
+def full_decl_name(namespace: list[str], raw: str) -> str:
+    if raw.startswith("_root_."):
+        return raw.removeprefix("_root_.")
     prefix = ".".join(namespace)
     return f"{prefix}.{raw}" if prefix else raw
 
 
-def check_file(path: Path, root: Path, scanner: Path, targets: set[str]) -> list[str]:
+def check_file(path: Path, root: Path, scanner: Path,
+               targets: set[str]) -> tuple[list[str], set[str]]:
     errors: list[str] = []
     code_rows = read_code(root, path, scanner)
     namespace: list[str] = []
@@ -146,11 +152,11 @@ def check_file(path: Path, root: Path, scanner: Path, targets: set[str]) -> list
                 continue
             if kind in {"theorem", "lemma", "def", "abbrev", "instance", "structure", "class",
                         "inductive", "opaque", "axiom", "example"}:
-                raw_name = simple_name(rest)
+                raw_name = declaration_name(rest)
                 full_name = None
                 if (raw_name and kind in {"theorem", "lemma"}
                         and not modifiers.intersection({"private", "local"})):
-                    full_name = full_decl_name(namespace, raw_name, targets)
+                    full_name = full_decl_name(namespace, raw_name)
                 active = Declaration(kind, full_name, line_no, [code])
                 continue
             # Other Lean commands terminate a previous declaration context.
@@ -184,7 +190,9 @@ def check_file(path: Path, root: Path, scanner: Path, targets: set[str]) -> list
             if SORRY.search(" ".join(before_body)):
                 errors.append(f"{path}:{line_no}: sorry in the target theorem statement is forbidden")
 
-    return errors
+    theorem_names = {decl.name for decl in declarations
+                     if decl.kind in {"theorem", "lemma"} and decl.name}
+    return errors, theorem_names
 
 
 def main(argv: list[str]) -> int:
@@ -213,12 +221,17 @@ def main(argv: list[str]) -> int:
     targets = set(theorem_names)
     files = [root / "ComparatorChallenge.lean"] + sorted(challenge.rglob("*.lean"))
     errors: list[str] = []
+    declared_targets: set[str] = set()
     try:
         for path in files:
             if path.is_file():
-                errors.extend(check_file(path.relative_to(root), root, scanner, targets))
+                file_errors, file_targets = check_file(path.relative_to(root), root, scanner, targets)
+                errors.extend(file_errors)
+                declared_targets.update(file_targets)
     except (OSError, RuntimeError, ValueError) as exc:
         return fail(f"ERROR: Comparator sorry guard failed closed: {exc}", 2)
+    for target in sorted(targets - declared_targets):
+        errors.append(f"Comparator contract target {target} is not declared as a public theorem in ComparatorChallenge")
     if errors:
         print("\n".join(errors), file=sys.stderr)
         print("ERROR: disallowed sorry/admit/sorryAx in ComparatorChallenge.", file=sys.stderr)

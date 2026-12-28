@@ -265,6 +265,29 @@ theorem target : True := by
   sorry
 end TDA.Fixture
 EOF
+comparator_sorry_guard_case qualified_target_at_root 0 <<'EOF'
+theorem TDA.Fixture.target : True := by sorry
+EOF
+comparator_sorry_guard_case qualified_relative_target_in_namespace 0 <<'EOF'
+namespace TDA
+theorem Fixture.target : True := by sorry
+end TDA
+EOF
+comparator_sorry_guard_case root_qualified_target_in_namespace 0 <<'EOF'
+namespace Other
+theorem _root_.TDA.Fixture.target : True := by sorry
+end Other
+EOF
+comparator_sorry_guard_case qualified_relative_non_target 1 <<'EOF'
+namespace Other
+theorem TDA.Fixture.target : True := by sorry
+end Other
+EOF
+comparator_sorry_guard_case target_without_reference 1 <<'EOF'
+namespace TDA.Fixture
+theorem unrelated : True := trivial
+end TDA.Fixture
+EOF
 comparator_sorry_guard_case target_partial_proof 1 <<'EOF'
 namespace TDA.Fixture
 theorem target : True := by
@@ -313,7 +336,7 @@ theorem target : True := by sorryAx True false
 end TDA.Fixture
 EOF
 if [ "$csfail" -eq 0 ]; then
-  echo "Comparator sorry guard self-test OK ($csn mode checks across 9 fixtures)"
+  echo "Comparator sorry guard self-test OK ($csn mode checks across 14 fixtures)"
 else
   exit 1
 fi
@@ -500,6 +523,9 @@ fixture() {  # fixture <dir>: a minimal repository with the current library layo
     [ -n "$extra_lib" ] && [ "$extra_lib" != "$root_lib" ] || continue
     mkdir -p "$1/$extra_lib"
     printf 'namespace %s\ntheorem basic_ok : True := trivial\nend %s\n' "$extra_lib" "$extra_lib" > "$1/$extra_lib/Basic.lean"
+    if [ "$extra_lib" = ComparatorChallenge ]; then
+      printf 'theorem TDA.Fixture.target : True := trivial\n' >> "$1/$extra_lib/Basic.lean"
+    fi
     printf 'import %s.Basic\n' "$extra_lib" > "$1/$extra_lib.lean"
   done < <(python3 -I -B -c '
 import tomllib
