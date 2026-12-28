@@ -1204,3 +1204,152 @@ if [ -n "$pycache_dirs" ]; then
   exit 1
 fi
 echo "Python bytecode cache guard OK"
+
+# #1905: reject include_str only in project Lean code; comments and string contents are ignored.
+include_str_case() {
+  local name="$1" want="$2" source_path="${3:-TDA/Fixture.lean}" \
+    fixture="$tmp/include-str-$1" got output expected
+  mkdir -p "$fixture/TDA" "$fixture/Bench" "$fixture/ComparatorChallenge" \
+    "$fixture/frontier/TDAFrontier" \
+    "$fixture/scripts/lib"
+  mkdir -p "$fixture/$(dirname "$source_path")"
+  : > "$fixture/TDA.lean"
+  : > "$fixture/Bench/ErosionFixture.lean"
+  : > "$fixture/ComparatorChallenge.lean"
+  : > "$fixture/frontier/TDAFrontier.lean"
+  cp scripts/check-no-include-str.sh scripts/lean-code-scan.awk "$fixture/scripts/"
+  cp scripts/lib/build-change-classifier.py "$fixture/scripts/lib/"
+  cat > "$fixture/$source_path"
+  if output="$(cd "$fixture" && bash scripts/check-no-include-str.sh 2>&1)"; then
+    got=0
+  else
+    got=$?
+  fi
+  if [ "$want" -eq 0 ]; then
+    expected='OK: no include_str in project Lean source code.'
+  else
+    expected='ERROR: include_str is not allowed in project Lean source code.'
+  fi
+  if [ "$got" -eq "$want" ] && grep -Fq "$expected" <<<"$output"; then
+    echo "PASS [include-str:$name]"
+  else
+    echo "FAIL [include-str:$name]: want exit $want got $got" >&2
+    exit 1
+  fi
+}
+include_str_case code 1 <<'EOF'
+def source : String := include_str "fixture.txt"
+EOF
+include_str_case code_allow_sorry 1 <<'EOF'
+def source : String := include_str "fixture.txt" -- ALLOW_SORRY: demo #1905
+EOF
+include_str_case line_comment 0 <<'EOF'
+-- include_str "fixture.txt"
+def source : String := "plain"
+EOF
+include_str_case block_comment 0 <<'EOF'
+/- include_str "fixture.txt" -/
+def source : String := "plain"
+EOF
+include_str_case string_literal 0 <<'EOF'
+def source : String := "include_str"
+def interpolated : String := s!"include_str"
+def raw : String := r#"include_str"#
+EOF
+include_str_case escaped_identifier 1 <<'EOF'
+def source : String := «include_str» "fixture.txt"
+EOF
+include_str_case nested_escaped_identifier_then_code 1 <<'EOF'
+def «my «include_str» : String := include_str "fixture.txt"
+EOF
+include_str_case root_module 1 TDA.lean <<'EOF'
+def source : String := include_str "fixture.txt"
+EOF
+include_str_case comparator_root_module 1 ComparatorChallenge.lean <<'EOF'
+def source : String := include_str "fixture.txt"
+EOF
+include_str_case bench_executable_root_module 1 Bench/ErosionFixture.lean <<'EOF'
+def source : String := include_str "fixture.txt"
+EOF
+include_str_case frontier_root_module 1 frontier/TDAFrontier.lean <<'EOF'
+def source : String := include_str "fixture.txt"
+EOF
+include_str_case longer_escaped_identifier 0 <<'EOF'
+def source : Nat := include_str'
+def subscripted : Nat := include_str₁
+def escaped : Nat := «my include_str»
+EOF
+
+# The source-directory stream is a counted binary protocol: a complete NUL-terminated prefix
+# must not be accepted after later source directories have been omitted.
+malformed="$tmp/include-str-malformed-dirs"
+mkdir -p "$malformed/bin" "$malformed/TDA" "$malformed/Bench" \
+  "$malformed/ComparatorChallenge" \
+  "$malformed/frontier/TDAFrontier" "$malformed/scripts/lib"
+: > "$malformed/TDA.lean"; : > "$malformed/ComparatorChallenge.lean"
+: > "$malformed/Bench/ErosionFixture.lean"
+: > "$malformed/frontier/TDAFrontier.lean"
+cp scripts/check-no-include-str.sh scripts/lean-code-scan.awk "$malformed/scripts/"
+cp scripts/lib/build-change-classifier.py "$malformed/scripts/lib/"
+cat > "$malformed/bin/python3" <<'EOF'
+#!/usr/bin/env bash
+if [ "${@: -1}" = --source-dirs ]; then
+  if [ "${OVERFLOW_COUNT:-}" = 1 ]; then
+    printf '18446744073709551617\0Bench/\0'
+  else
+    printf '4\0TDA/\0'
+  fi
+else
+  printf '4\0TDA.lean\0Bench/ErosionFixture.lean\0ComparatorChallenge.lean\0frontier/TDAFrontier.lean\0'
+fi
+EOF
+chmod +x "$malformed/bin/python3"
+malformed_output="$(cd "$malformed" && PATH="$malformed/bin:$PATH" bash scripts/check-no-include-str.sh 2>&1)" \
+  && malformed_status=0 || malformed_status=$?
+if [ "$malformed_status" -eq 0 ] || \
+   ! grep -Fq 'source directory list count does not match its records' <<<"$malformed_output"; then
+  echo "FAIL [include-str:truncated_source_dir_stream]: status $malformed_status: $malformed_output" >&2
+  exit 1
+fi
+overflow_output="$(cd "$malformed" && PATH="$malformed/bin:$PATH" OVERFLOW_COUNT=1 \
+  bash scripts/check-no-include-str.sh 2>&1)" && overflow_status=0 || overflow_status=$?
+if [ "$overflow_status" -eq 0 ] || \
+   ! grep -Fq 'source directory list count is missing or invalid' <<<"$overflow_output"; then
+  echo "FAIL [include-str:overflowing_source_dir_count]: status $overflow_status: $overflow_output" >&2
+  exit 1
+fi
+echo "PASS [include-str:overflowing_source_dir_count]"
+
+if [ -e /dev/full ]; then
+  full="$tmp/include-str-full-write"
+  mkdir -p "$full/bin" "$full/scripts/lib"
+  cp scripts/check-no-include-str.sh scripts/lean-code-scan.awk "$full/scripts/"
+  cp scripts/lib/build-change-classifier.py "$full/scripts/lib/"
+  cat > "$full/bin/python3" <<'EOF'
+#!/usr/bin/env bash
+if [ "${@: -1}" = --source-dirs ]; then
+  printf '4\0TDA/\0Bench/\0ComparatorChallenge/\0frontier/TDAFrontier/\0'
+else
+  printf '4\0TDA.lean\0Bench/ErosionFixture.lean\0ComparatorChallenge.lean\0frontier/TDAFrontier.lean\0'
+fi
+EOF
+  real_mktemp="$(command -v mktemp)"
+  cat > "$full/bin/mktemp" <<EOF
+#!/usr/bin/env bash
+tmp_dir="\$("$real_mktemp" -d)"
+ln -s /dev/full "\$tmp_dir/source-dirs"
+printf '%s\\n' "\$tmp_dir"
+EOF
+  chmod +x "$full/bin/python3" "$full/bin/mktemp"
+  full_output="$(cd "$full" && PATH="$full/bin:$PATH" \
+    bash scripts/check-no-include-str.sh 2>&1)" && full_status=0 || full_status=$?
+  if [ "$full_status" -eq 0 ] || \
+     ! grep -Fq 'cannot write project Lean source directory list records' <<<"$full_output"; then
+    echo "FAIL [include-str:record_copy_write_failure]: status $full_status: $full_output" >&2
+    exit 1
+  fi
+  echo "PASS [include-str:record_copy_write_failure]"
+else
+  echo "SKIP [include-str:record_copy_write_failure]: /dev/full is unavailable on this host"
+fi
+echo "include_str guard fixtures OK (12 source cases, malformed-count cases, and checked write failure)"

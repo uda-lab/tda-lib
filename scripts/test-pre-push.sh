@@ -696,6 +696,102 @@ else
   fail remote_gate_real_git_protocol_suite "real-Git remote-gate protocol fixtures failed"
 fi
 
+# #1905: non-Lean files under configured source directories trigger the same build paths
+# as Lean modules; source roots are kept in one classifier list checked against both Lakefiles.
+source_dir_case() {
+  local label="$1" expected="$2" path="$3" got
+  shift 3
+  printf '%s\0' "$path" > "$paths"
+  if python3 -I -B "$classifier" "$@" < "$paths" > "$matches"; then got=0; else got=$?; fi
+  if [ "$got" -eq "$expected" ]; then
+    pass "$label"
+  else
+    fail "$label" "expected exit $expected, got $got"
+  fi
+}
+source_dir_case source_data_is_build_relevant 0 'TDA/data/X.txt'
+source_dir_case executable_data_is_build_relevant 0 'Bench/data/X.txt'
+source_dir_case comparator_data_is_build_relevant 0 'ComparatorChallenge/data/X.txt'
+source_dir_case frontier_source_data_is_build_relevant 0 'frontier/TDAFrontier/sources/X.src'
+source_dir_case frontier_source_data_runs_frontier_gate 0 \
+  'frontier/TDAFrontier/sources/X.src' --frontier
+source_dir_case documentation_classification_unchanged 1 'docs/guide.txt'
+source_dir_case source_dir_prefix_is_component_bounded 1 'TDAx/data/X.txt'
+source_dir_case outside_frontier_source_dir_skips_frontier_gate 1 \
+  'frontier/sources/X.src' --frontier
+
+if python3 -I -B - "$ROOT/scripts/lib/build-change-classifier.py" "$ROOT" <<'PY'
+import importlib.util
+import os
+import sys
+import tomllib
+
+classifier_path, repo = sys.argv[1:]
+spec = importlib.util.spec_from_file_location("build_change_classifier", classifier_path)
+classifier = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(classifier)
+
+configured = []
+configured_frontier = []
+configured_roots = []
+for package_file, package_dir in (("lakefile.toml", ""),
+                                  ("frontier/lakefile.toml", "frontier")):
+    with open(os.path.join(repo, package_file), "rb") as lakefile:
+        config = tomllib.load(lakefile)
+    package_src = config.get("srcDir", ".")
+    targets = [("lean_lib", target) for target in config.get("lean_lib", [])]
+    targets += [("lean_exe", target) for target in config.get("lean_exe", [])]
+    if not targets:
+        raise SystemExit(f"no Lean library or executable entries in {package_file}")
+    for kind, target in targets:
+        if kind == "lean_lib":
+            roots = target.get("roots", [target.get("name")])
+            module_dirs = [root.split(".") if isinstance(root, str) else [] for root in roots]
+        else:
+            root = target.get("root", target.get("name"))
+            roots = [root]
+            module_dirs = [root.split(".")[:-1]] if isinstance(root, str) else []
+        if not roots or any(not isinstance(root, str) or not root for root in roots):
+            raise SystemExit(f"invalid roots in {package_file}: {target!r}")
+        for root, module_dir in zip(roots, module_dirs):
+            target_src = target.get("srcDir", ".")
+            path = os.path.normpath(os.path.join(package_dir, package_src, target_src,
+                                                 *module_dir))
+            source_dir = os.fsencode(path.rstrip("/") + "/")
+            configured.append(source_dir)
+            root_parts = root.split(".")
+            root_path = os.path.normpath(os.path.join(
+                package_dir, package_src, target_src, *root_parts[:-1], root_parts[-1] + ".lean"
+            ))
+            configured_roots.append(os.fsencode(root_path))
+            if package_dir == "frontier":
+                configured_frontier.append(source_dir)
+
+if tuple(sorted(configured)) != tuple(sorted(classifier.PROJECT_SOURCE_DIRS)):
+    raise SystemExit(
+        f"classifier source dirs {classifier.PROJECT_SOURCE_DIRS!r} do not match "
+        f"Lake roots {configured!r}"
+    )
+if tuple(sorted(configured_roots)) != tuple(sorted(classifier.PROJECT_SOURCE_ROOTS)):
+    raise SystemExit(
+        f"classifier source roots {classifier.PROJECT_SOURCE_ROOTS!r} do not match "
+        f"Lake roots {configured_roots!r}"
+    )
+if tuple(sorted(configured_frontier)) != tuple(sorted(classifier.FRONTIER_SOURCE_DIRS)):
+    raise SystemExit(
+        f"classifier Frontier source dirs {classifier.FRONTIER_SOURCE_DIRS!r} do not match "
+        f"Frontier Lake roots {configured_frontier!r}"
+    )
+PY
+then
+  pass classifier_source_dirs_match_lake_roots
+  pass classifier_source_roots_match_lake_roots
+  pass classifier_frontier_source_dirs_match_lake_roots
+else
+  fail classifier_source_dirs_match_lake_roots \
+    "classifier source dirs differ from Lake configuration"
+fi
+
 if [ "$failed" -ne 0 ]; then
   echo "pre-push fixture suite failed: $failed failure(s), $passed pass(es)" >&2
   exit 1
