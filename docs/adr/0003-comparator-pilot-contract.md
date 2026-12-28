@@ -60,13 +60,14 @@ None of the following substitutes for another (precedent: `lean-formalization-sc
   independently reviewed is the statement and the two definitions, not the proof; the
   reference is never imported by production — Comparator judges the solution's proof, not the
   challenge's. `definition_names` stays `[]`: no definition is a declared hole.
-- **Contract.** `comparator.json`: `challenge_module` `ComparatorChallenge.Reference`,
+- **Pilot contract.** At the pilot, `comparator.json` was: `challenge_module`
+  `ComparatorChallenge.Reference`,
   `solution_module` `TDA.Probability.SamplingCoverage` (the leaf module, not the root
   aggregator `TDA`), `theorem_names` `["TDA.Probability.measure_missedCover_le_card_mul"]` (a
   pinned subset of the union of `scripts/print_axioms/*.lean`, not equal to the whole
   inventory), `definition_names: []`, `permitted_axioms`
-  `["propext", "Classical.choice", "Quot.sound"]`. `scripts/check-comparator.sh` refuses a
-  config that drifts from this.
+  `["propext", "Classical.choice", "Quot.sound"]`. `scripts/check-comparator.sh` refused a
+  config that drifted from this; the amendment below describes the contract now in force.
 - **Gate.** Measured wall time of the real contract on this container: a cold run 54.7s, an
   immediately repeated (warm) run 46.0s — both under the 60-second threshold set on the Issue,
   so `scripts/check-comparator.sh` is wired into `scripts/check.sh` (as its last step at the time of the pilot) and
@@ -144,10 +145,10 @@ None of the following substitutes for another (precedent: `lean-formalization-sc
 
 | Safeguard | Enforced by | Comparator overlap |
 |---|---|---|
-| No unmarked `sorry`/`admit` | `scripts/check-no-sorry.sh` (textual, whole tree) | Partial — for `TDA.Probability.SamplingCoverage` only, Comparator independently rejects a `sorry`-closed proof; it does not scan the rest of the tree |
-| No custom axiom/`opaque`/`unsafe` | `scripts/check-no-custom-axiom.sh` (textual, whole tree) | Partial — same single-module scope; Comparator checks the solution's realised axiom closure against `permitted_axioms`, not the declaration text |
-| Live axiom-closure audit (⊆ allowlist) | `scripts/check-axioms.sh` | Partial — overlaps for the one target only; Comparator additionally rejects a changed theorem statement or a changed named definition in its closure, neither of which the axiom audit alone detects |
-| Every public theorem pinned, root/area aggregators imports-only | `scripts/check_axiom_coverage.lean`, `scripts/check-root-aggregator.sh` | None — `comparator.json`'s `theorem_names` is the one frozen target, not full coverage; `ComparatorChallenge` is checked by the same root-aggregator guard as any other `[[lean_lib]]` but is not a safeguard Comparator substitutes for |
+| No unmarked `sorry`/`admit` | `scripts/check-no-sorry.sh` (textual, whole tree) | Partial — for the contract's targets only, Comparator independently rejects a `sorry`-closed proof; it does not scan the rest of the tree |
+| No custom axiom/`opaque`/`unsafe` | `scripts/check-no-custom-axiom.sh` (textual, whole tree) | Partial — same scope; Comparator checks the solution's realised axiom closure against `permitted_axioms`, not the declaration text |
+| Live axiom-closure audit (⊆ allowlist) | `scripts/check-axioms.sh` | Partial — overlaps for the contract's targets only; Comparator additionally rejects a changed theorem statement or a changed named definition in its closure, neither of which the axiom audit alone detects |
+| Every public theorem pinned, root/area aggregators imports-only | `scripts/check_axiom_coverage.lean`, `scripts/check-root-aggregator.sh` | None — `comparator.json`'s `theorem_names` lists the contract's targets, not full coverage; `ComparatorChallenge` is checked by the same root-aggregator guard as any other `[[lean_lib]]` but is not a safeguard Comparator substitutes for |
 | Transient/status artefacts, merge-conflict markers rejected | `scripts/check-transient-artifacts.sh`, `scripts/check-conflict-markers.sh` | None |
 | Production/challenge import boundary | `scripts/check-comparator.sh` itself (the wrapper's own precondition) | N/A — not a pre-existing guard |
 | Source ↔ Lean fidelity of the reference and the target | independent source ↔ Lean review (PR #766 for production; a fresh fidelity review of the reference for this PR) | None — Comparator never reads `docs/math/rips-sampling-confidence.md` |
