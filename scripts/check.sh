@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Canonical local/CI integrity gate, in this order:
-#   textual guards (sorry/admit, custom axioms, transient artefacts, merge-conflict markers,
-#   imports-only root/area aggregator, no bare `import Mathlib`) → mathlib cache preflight →
-#   lake build →
+#   textual guards (sorry/admit, custom axioms, include_str, transient artefacts,
+#   merge-conflict markers, imports-only root/area aggregator, no bare `import Mathlib`) →
+#   mathlib cache preflight → lake build →
 #   live axiom audit → axiom-coverage guard (every public theorem is pinned in
 #   scripts/print_axioms/*.lean; uncovered private theorem roots obey the same allowlist; every
 #   headline result of docs/api.md is a Comparator contract target or validly exempt) →
@@ -54,6 +54,8 @@ else
   bash scripts/check-no-sorry.sh
   bash scripts/check-no-custom-axiom.sh
 fi
+step "no compile-time include_str reads in project Lean sources"
+bash scripts/check-no-include-str.sh
 step "no transient artefacts tracked"; bash scripts/check-transient-artifacts.sh
 step "no merge-conflict markers tracked"; bash scripts/check-conflict-markers.sh
 step "no bare 'import Mathlib'"; bash scripts/check-no-bare-mathlib-import.sh

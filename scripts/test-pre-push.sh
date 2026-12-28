@@ -696,6 +696,72 @@ else
   fail remote_gate_real_git_protocol_suite "real-Git remote-gate protocol fixtures failed"
 fi
 
+# #1905: non-Lean files under configured source directories trigger the same build paths
+# as Lean modules; source roots are kept in one classifier list checked against both Lakefiles.
+source_dir_case() {
+  local label="$1" expected="$2" path="$3" got
+  shift 3
+  printf '%s\0' "$path" > "$paths"
+  if python3 -I -B "$classifier" "$@" < "$paths" > "$matches"; then got=0; else got=$?; fi
+  if [ "$got" -eq "$expected" ]; then
+    pass "$label"
+  else
+    fail "$label" "expected exit $expected, got $got"
+  fi
+}
+source_dir_case source_data_is_build_relevant 0 'TDA/data/X.txt'
+source_dir_case comparator_data_is_build_relevant 0 'ComparatorChallenge/data/X.txt'
+source_dir_case frontier_source_data_is_build_relevant 0 'frontier/TDAFrontier/sources/X.src'
+source_dir_case frontier_source_data_runs_frontier_gate 0 \
+  'frontier/TDAFrontier/sources/X.src' --frontier
+source_dir_case documentation_classification_unchanged 1 'docs/guide.txt'
+source_dir_case source_dir_prefix_is_component_bounded 1 'TDAx/data/X.txt'
+source_dir_case outside_frontier_source_dir_skips_frontier_gate 1 \
+  'frontier/sources/X.src' --frontier
+
+if python3 -I -B - "$ROOT/scripts/lib/build-change-classifier.py" "$ROOT" <<'PY'
+import importlib.util
+import os
+import sys
+import tomllib
+
+classifier_path, repo = sys.argv[1:]
+spec = importlib.util.spec_from_file_location("build_change_classifier", classifier_path)
+classifier = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(classifier)
+
+configured = []
+for package_file, package_dir in (("lakefile.toml", ""),
+                                  ("frontier/lakefile.toml", "frontier")):
+    with open(os.path.join(repo, package_file), "rb") as lakefile:
+        config = tomllib.load(lakefile)
+    package_src = config.get("srcDir", ".")
+    libraries = config.get("lean_lib", [])
+    if not libraries:
+        raise SystemExit(f"no lean_lib entries in {package_file}")
+    for library in libraries:
+        roots = library.get("roots", [library.get("name")])
+        if not roots or any(not isinstance(root, str) or not root for root in roots):
+            raise SystemExit(f"invalid roots in {package_file}: {library!r}")
+        for root in roots:
+            path = os.path.normpath(os.path.join(package_dir, package_src,
+                                                 library.get("srcDir", "."),
+                                                 *root.split(".")))
+            configured.append(os.fsencode(path.rstrip("/") + "/"))
+
+if tuple(sorted(configured)) != tuple(sorted(classifier.PROJECT_SOURCE_DIRS)):
+    raise SystemExit(
+        f"classifier source dirs {classifier.PROJECT_SOURCE_DIRS!r} do not match "
+        f"Lake roots {configured!r}"
+    )
+PY
+then
+  pass classifier_source_dirs_match_lake_roots
+else
+  fail classifier_source_dirs_match_lake_roots \
+    "classifier source dirs differ from Lake configuration"
+fi
+
 if [ "$failed" -ne 0 ]; then
   echo "pre-push fixture suite failed: $failed failure(s), $passed pass(es)" >&2
   exit 1

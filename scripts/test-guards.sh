@@ -1121,3 +1121,49 @@ if [ -n "$pycache_dirs" ]; then
   exit 1
 fi
 echo "Python bytecode cache guard OK"
+
+# #1905: reject include_str only in project Lean code; comments and string contents are ignored.
+include_str_case() {
+  local name="$1" want="$2" source_path="${3:-TDA/Fixture.lean}" \
+    fixture="$tmp/include-str-$1" got
+  mkdir -p "$fixture/TDA" "$fixture/ComparatorChallenge" "$fixture/frontier/TDAFrontier" \
+    "$fixture/scripts/lib"
+  mkdir -p "$fixture/$(dirname "$source_path")"
+  : > "$fixture/TDA.lean"
+  : > "$fixture/ComparatorChallenge.lean"
+  : > "$fixture/frontier/TDAFrontier.lean"
+  cp scripts/check-no-include-str.sh scripts/lean-code-scan.awk "$fixture/scripts/"
+  cp scripts/lib/build-change-classifier.py "$fixture/scripts/lib/"
+  cat > "$fixture/$source_path"
+  if (cd "$fixture" &&
+      bash scripts/check-no-include-str.sh >/dev/null 2>&1); then got=0; else got=1; fi
+  if [ "$got" -eq "$want" ]; then
+    echo "PASS [include-str:$name]"
+  else
+    echo "FAIL [include-str:$name]: want exit $want got $got" >&2
+    exit 1
+  fi
+}
+include_str_case code 1 <<'EOF'
+def source : String := include_str "fixture.txt"
+EOF
+include_str_case line_comment 0 <<'EOF'
+-- include_str "fixture.txt"
+def source : String := "plain"
+EOF
+include_str_case block_comment 0 <<'EOF'
+/- include_str "fixture.txt" -/
+def source : String := "plain"
+EOF
+include_str_case string_literal 0 <<'EOF'
+def source : String := "include_str"
+def interpolated : String := s!"include_str"
+def raw : String := r#"include_str"#
+EOF
+include_str_case escaped_identifier 1 <<'EOF'
+def source : String := «include_str» "fixture.txt"
+EOF
+include_str_case root_module 1 TDA.lean <<'EOF'
+def source : String := include_str "fixture.txt"
+EOF
+echo "include_str guard fixtures OK (6 cases)"

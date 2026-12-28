@@ -1,5 +1,6 @@
 # Comment- and string-aware scanner over Lean sources, shared by scripts/check-no-sorry.sh
 # (mode=sorry), scripts/check-no-custom-axiom.sh (mode=axiom),
+# scripts/check-no-include-str.sh (mode=include-str),
 # scripts/check-root-aggregator.sh (mode=root, mode=import-lines) and the Comparator import
 # boundary (mode=import, mode=imports; scripts/check-comparator.sh). Invoke as
 #     awk -v mode=sorry -f scripts/lean-code-scan.awk FILE...
@@ -28,7 +29,8 @@
 # (`normalizeEscapedModule`) before comparing against a plain module name: `import
 # «ComparatorChallenge»` and `import TDA.«Probability».SamplingCoverage` are recognised the
 # same as their unescaped spelling, matching Lean's own treatment of `«…»` as mere syntax for
-# writing an identifier, not a different name.
+# writing an identifier, not a different name. mode=include-str retains the escaped identifier
+# text so it can reject the `include_str` token there too.
 #
 # Lexing rules (state is reset per file):
 #   * block comments `/- … -/` nest and may span lines, and leave a space in the code stream (they
@@ -58,6 +60,8 @@
 # `constant` declares nothing in Lean 4 (no such command) and stays flagged only at the start of a
 # line, behind attributes and modifiers, as before. A keyword may end its line (`axiom` ⏎
 # `bad : False`), and is flagged there.
+# mode=include-str flags a code line containing the `include_str` identifier. Comments and
+# string literals are ignored, as they are in the other token-based modes.
 # mode=root flags every line whose code is neither blank, the `module` header nor an `import` of
 # exactly ONE module name (optionally `public`/`private`/`meta`-prefixed): the root aggregator
 # carries imports and comments only. It honours no marker. One name per line means no command can
@@ -141,7 +145,8 @@ mode == "import-lines" && hdone { next }
     if (inLine) { i++; continue }
     if (substr(line, i, LG) == G) {
       j = skipGuillemets(line, i)
-      keepEscapes = mode == "import" || mode == "imports" || mode == "import-lines" || mode == "body"
+      keepEscapes = mode == "import" || mode == "imports" || mode == "import-lines" ||
+        mode == "body" || mode == "include-str"
       code = code (keepEscapes ? substr(line, i, j - i) : opaqueEscape(line, i, j))
       i = j; continue
     }
@@ -175,6 +180,8 @@ mode == "import-lines" && hdone { next }
       printf "%s:%d:%s\n", FILENAME, FNR, line
   } else if (mode == "root") {
     if (!rootLineOk(code)) printf "%s:%d:%s\n", FILENAME, FNR, line
+  } else if (mode == "include-str") {
+    if (hasToken(code, "include_str", 0)) printf "%s:%d:%s\n", FILENAME, FNR, line
   } else if (mode == "import" || mode == "imports") {
     import_code = import_code " " code
   } else if (mode == "import-lines") {

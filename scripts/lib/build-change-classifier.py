@@ -21,9 +21,21 @@ IGNORED_GENERATED_PREFIXES = (
     b".claude/worktrees/",
 )
 
+# These are the source directories of the root package's TDA and ComparatorChallenge
+# libraries and the Frontier package's TDAFrontier library. Keep in sync with the Lake
+# roots; scripts/test-pre-push.sh checks this list against both configurations.
+PROJECT_SOURCE_DIRS = (
+    b"TDA/",
+    b"ComparatorChallenge/",
+    b"frontier/TDAFrontier/",
+)
+FRONTIER_SOURCE_DIRS = (b"frontier/TDAFrontier/",)
+
 
 def is_build_relevant(path: bytes) -> bool:
     if path.endswith(b".lean"):
+        return True
+    if path.startswith(PROJECT_SOURCE_DIRS):
         return True
     if path.startswith(b"lakefile"):
         return True
@@ -40,6 +52,7 @@ def is_build_relevant(path: bytes) -> bool:
 # audit and helper it calls (its Lean inputs end in `.lean`).
 FRONTIER_GATE_SCRIPTS = (
     b"scripts/check.sh", b"scripts/check-no-sorry.sh", b"scripts/check-no-custom-axiom.sh",
+    b"scripts/check-no-include-str.sh",
     b"scripts/check-transient-artifacts.sh", b"scripts/check-conflict-markers.sh",
     b"scripts/check-no-bare-mathlib-import.sh", b"scripts/check-root-aggregator.sh",
     b"scripts/check-mathlib-cache.sh",
@@ -53,6 +66,8 @@ FRONTIER_GATE_SCRIPTS = (
 def is_frontier_relevant(path: bytes) -> bool:
     if path.endswith(b".lean"):
         return True
+    if path.startswith(FRONTIER_SOURCE_DIRS):
+        return True
     return path in FRONTIER_GATE_SCRIPTS or path in (
         b"lean-toolchain", b"lakefile.toml", b"lakefile.lean", b"lake-manifest.json",
         b"frontier/lean-toolchain", b"frontier/lakefile.toml", b"frontier/lake-manifest.json",
@@ -65,8 +80,14 @@ def is_frontier_relevant(path: bytes) -> bool:
 
 def main() -> int:
     mode = sys.argv[1:]
+    if mode == ["--source-dirs"]:
+        sys.stdout.buffer.write(b"\0".join(PROJECT_SOURCE_DIRS) + b"\0")
+        return 0
     if mode not in ([], ["--untracked"], ["--frontier"]):
-        print("usage: build-change-classifier.py [--untracked|--frontier]", file=sys.stderr)
+        print(
+            "usage: build-change-classifier.py [--untracked|--frontier|--source-dirs]",
+            file=sys.stderr,
+        )
         return 2
     raw = sys.stdin.buffer.read()
     if raw and not raw.endswith(b"\0"):

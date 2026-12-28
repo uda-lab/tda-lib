@@ -12,8 +12,9 @@ cp "$SOURCE_ROOT/scripts/"{check.sh,check-mathlib-cache.sh,lean.sh} "$root/scrip
 cp "$SOURCE_ROOT/scripts/lib/"{build-lock.sh,build-resources.py,resources.sh,lake-artifact-cache.sh} "$root/scripts/lib/"
 printf 'name = "root-fixture"\n' > "$root/lakefile.toml"
 printf 'name = "frontier-fixture"\n' > "$root/frontier/lakefile.toml"
-for stub in check-no-sorry check-no-custom-axiom check-transient-artifacts check-conflict-markers \
-    check-no-bare-mathlib-import check-root-aggregator check-axioms check-axiom-coverage check-comparator; do
+for stub in check-no-sorry check-no-custom-axiom check-no-include-str check-transient-artifacts \
+    check-conflict-markers check-no-bare-mathlib-import check-root-aggregator check-axioms \
+    check-axiom-coverage check-comparator; do
   printf '#!/usr/bin/env bash\n' > "$root/scripts/$stub.sh"
 done
 printf 'raise SystemExit(0)\n' > "$root/scripts/lib/comparator-coverage.py"
