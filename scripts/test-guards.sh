@@ -260,6 +260,15 @@ def c := s!"{(g/- x -/'}', sorryAx Nat false)}"
 def n := s!"{s!"{sorryAx/- x -/Nat false}"}"
 def s := s!"{s!"{(by/- x -/sorry : Nat)}"}"
 EOF
+case_ interpolation_hole_ordinary_string_argument 3 1 <<'EOF'
+def copyTexts! (x : String) := x
+def a := s!"{copyTexts! "{/-"}"
+def between := sorryAx Nat false
+axiom bad : False
+def b := s!"{copyTexts! "-/}"}"
+def c := s!"{s! "{sorryAx Nat false}"}"
+def d := s!"{custom!"{sorryAx Nat false}"}"
+EOF
 printf '%s\n' 'def d := s!"{s!"unfinished' > "$tmp/unfinished-interpolation.lean"
 for following in "" "$tmp/interpolated_string.lean"; do
   n=$((n + 1))

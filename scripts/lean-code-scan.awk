@@ -127,7 +127,7 @@ mode == "import-lines" && hdone { next }
       if (two == "/-") { holeCmt = 1; code = code " "; i += 2; continue }
       if (two == "--") { inLine = 1; trailing = substr(line, i); i += 2; continue }
       if (c == "\"") {
-        if (interpolationStart(code)) {
+        if (interpolationStart(code, 1)) {
           outerHole[++interpDepth] = hole
           hole = 0; nestedFile = FILENAME
         } else holeStr = 1
@@ -215,7 +215,13 @@ END {
   if (mode == "imports" && import_file != "") emitImports(import_code)
   if (lexicalError) exit 2
 }
-function interpolationStart(code) { return code ~ /[A-Za-z0-9_]![[:space:]]*$/ }
+function interpolationStart(code, inHole) {
+  if (!inHole) return code ~ /[A-Za-z0-9_]![[:space:]]*$/
+  if (code ~ /[A-Za-z0-9_]!$/) return 1
+  # An unknown !-suffixed name followed by whitespace can take an ordinary string argument.
+  return match(code, /(s|m|f|println|report(Dbg|EMatch)?Issue)![[:space:]]+$/) &&
+         !continuesIdent(code, RSTART - 1, 1, 1)
+}
 function rawLiteralQuote(s, i, code,   j) {
   if (code != "" && substr(code, length(code), 1) ~ /[A-Za-z0-9_.!?]/) return i
   j = i + 1
