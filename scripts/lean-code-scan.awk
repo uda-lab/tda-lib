@@ -39,15 +39,16 @@
 #   * interpolated strings (`s!"…"`, `m!"…"`, any `<ident>!"…"`) are opaque EXCEPT their
 #     `{…}` holes, which are Lean terms and are lexed as code — including nested comments
 #     (a `}` inside `/- … -/` does not close the hole), nested strings and nested holes;
-#     `\{` is a literal brace. Inside a hole, a quote opens a nested interpolated string after
-#     `<ident>!` with no blank, or after `s!`, `m!`, `f!`, `println!`, `reportIssue!`,
-#     `reportDbgIssue!` or `reportEMatchIssue!` with blanks; another string there is opaque.
-#     A top-level string after another `<ident>!` and blanks may be an ordinary argument
-#     (`copyTexts! "{"`): its holes are lexed without nested strings and without character
-#     and raw literals, and a block comment in them separates no tokens. Not recognised as
-#     interpolation: a string after another `<ident>!` and blanks inside a hole, a string
-#     after an interpolating command without `!` (`throwError "{x}"`), a prefix and its quote
-#     on different lines, and a prefix whose last character before `!` is not ASCII;
+#     `\{` is a literal brace. Inside a hole, a quote opens a nested interpolated string only
+#     after `s!`, `m!`, `f!`, `println!`, `reportIssue!`, `reportDbgIssue!` or
+#     `reportEMatchIssue!`, with or without blanks; another string there is opaque. A top-level
+#     string after another `<ident>!` may be an ordinary argument (`copyTexts! "{"`, or
+#     `copyTexts!"{"` for a macro taking a string): its holes are lexed without nested strings
+#     and without character and raw literals, and a block comment in them separates no tokens.
+#     Not recognised as interpolation: a string after another `<ident>!` inside a hole (a custom
+#     interpolation syntax), a string after an interpolating command without `!`
+#     (`throwError "{x}"`), a prefix and its quote on different lines, and a prefix whose last
+#     character before `!` is not ASCII;
 #   * raw string literals `r"…"`, `r#"…"#`, `r##"…"##` … are opaque: no escapes, closed only
 #     by `"` followed by the same number of `#`; recognised where the `r` cannot be part of
 #     an identifier;
@@ -228,9 +229,8 @@ END {
 }
 function interpolationStart(code, inHole) {
   if (!inHole) return code ~ /[A-Za-z0-9_]![[:space:]]*$/
-  if (code ~ /[A-Za-z0-9_]!$/) return 1
-  # An unknown !-suffixed name followed by whitespace can take an ordinary string argument.
-  return match(code, /(s|m|f|println|report(Dbg|EMatch)?Issue)![[:space:]]+$/) &&
+  # Another !-suffixed name may be a function or macro taking an ordinary string argument.
+  return match(code, /(s|m|f|println|report(Dbg|EMatch)?Issue)![[:space:]]*$/) &&
          !continuesIdent(code, RSTART - 1, 1, 1)
 }
 function rawLiteralQuote(s, i, code,   j) {
