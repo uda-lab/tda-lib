@@ -40,7 +40,7 @@ mkdir -p "$fixture/scripts/lib" "$fixture/docbuild/.lake/build/doc-data" \
   "$tmp/bin"
 # Portable fixture-only flock adapter; production supports flock or Perl.
 cat > "$tmp/bin/flock" <<'EOF'
-#!/usr/bin/env python3
+#!/usr/bin/env -S python3 -I -B
 import fcntl, os, subprocess, sys, time
 args = sys.argv[1:]
 nonblock = False
@@ -84,7 +84,7 @@ cp "$SOURCE_ROOT/scripts/lib/docs-cache.py" "$fixture/scripts/lib/"
 for file in lean-toolchain lakefile.toml lake-manifest.json docbuild/lean-toolchain docbuild/lake-manifest.json; do
   cp "$SOURCE_ROOT/$file" "$fixture/$file"
 done
-LOCK=$(python3 -I "$fixture/scripts/lib/build-resources.py" --root-lock "$fixture")
+LOCK=$(python3 -I -B "$fixture/scripts/lib/build-resources.py" --root-lock "$fixture")
 export LOCK
 if [ -n "${TEST_CLEANUP_LOCK_REPORT:-}" ]; then
   printf '%s\n' "$LOCK" > "$TEST_CLEANUP_LOCK_REPORT"
@@ -182,7 +182,7 @@ frun CODEX_STOP_FILE="$cancel_file" timeout --kill-after=2s 10s \
   "$fixture/scripts/build-docs.sh" > "$tmp/second.log" 2>&1 & second=$!
 wait "$first" || { cat "$tmp/first.log" >&2; exit 1; }
 wait "$second" || { cat "$tmp/second.log" >&2; exit 1; }
-python3 -I - "$TEST_EVENTS" <<'PY'
+python3 -I -B - "$TEST_EVENTS" <<'PY'
 import sys
 events = [line.split()[0] for line in open(sys.argv[1])]
 expected = [

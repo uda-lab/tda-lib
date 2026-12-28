@@ -30,7 +30,7 @@ cd "$PROJECT_ROOT"
 
 # Prints one `<lib><TAB><root file><TAB><root module>` line per library root; exits non-zero on
 # any problem.
-roots="$(python3 -I - <<'PY'
+roots="$(python3 -I -B - <<'PY'
 import os, sys
 try:
     import tomllib

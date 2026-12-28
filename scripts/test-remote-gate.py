@@ -81,11 +81,11 @@ case \"${GATE_ACTION:-}\" in
   verify-lock-fds)
     ROOT="$PWD"
     . "$ROOT/scripts/lib/build-lock.sh"
-    count=$(python3 -I scripts/lib/build-resources.py --inherited | wc -l)
+    count=$(python3 -I -B scripts/lib/build-resources.py --inherited | wc -l)
     [ "$count" -gt 0 ] || exit 20
     echo "$count" > "$GATE_LOCK_COUNT" ;;
   timeout-term-zero)
-    python3 -I -c 'import signal,time; signal.signal(signal.SIGTERM, signal.SIG_IGN); time.sleep(30)' &
+    python3 -I -B -c 'import signal,time; signal.signal(signal.SIGTERM, signal.SIG_IGN); time.sleep(30)' &
     echo $! > \"$GATE_CHILD_PID\"
     trap 'exit 0' TERM
     while :; do sleep 0.1; done ;;
@@ -118,7 +118,7 @@ exit \"${GATE_EXIT:-0}\"
 
 
 def write_adapter(path: Path) -> None:
-    write_executable(path, r'''#!/usr/bin/env python3
+    write_executable(path, r'''#!/usr/bin/env -S python3 -I -B
 import fcntl, json, os, signal, subprocess, sys, time
 from pathlib import Path
 request, bundle, result, log = sys.argv[1:]
@@ -126,11 +126,11 @@ helper = os.environ["TEST_RECEIVER_HELPER"]
 checkout = os.environ.get("TEST_EXECUTOR", os.getcwd())
 action = os.environ.get("TEST_ADAPTER_ACTION", "")
 if action == "adapter-timeout":
-    child = subprocess.Popen([sys.executable, "-I", "-c", "import signal,time; signal.signal(signal.SIGTERM, signal.SIG_IGN); time.sleep(30)"])
+    child = subprocess.Popen([sys.executable, "-I", "-B", "-c", "import signal,time; signal.signal(signal.SIGTERM, signal.SIG_IGN); time.sleep(30)"])
     Path(os.environ["TEST_CHILD_PID"]).write_text(str(child.pid))
     while True: time.sleep(1)
 if action == "receiver-lock-timeout":
-    lock = subprocess.check_output([sys.executable, "-I", str(Path(checkout) / "scripts/lib/build-resources.py"), "--root-lock", checkout], text=True).strip()
+    lock = subprocess.check_output([sys.executable, "-I", "-B", str(Path(checkout) / "scripts/lib/build-resources.py"), "--root-lock", checkout], text=True).strip()
     fd = os.open(lock, os.O_RDWR | os.O_CREAT, 0o600)
     fcntl.flock(fd, fcntl.LOCK_EX)
 if action == "cancel-receiver":
@@ -140,7 +140,7 @@ if action == "cancel-receiver":
     Path(request).write_text(json.dumps(request_obj, sort_keys=True, separators=(",", ":")) + "\n")
 if action == "transport-fail":
     sys.exit(8)
-receiver = [sys.executable, "-I", helper, "receive", "--checkout", checkout,
+receiver = [sys.executable, "-I", "-B", helper, "receive", "--checkout", checkout,
             "--request", request, "--bundle", bundle, "--result", result, "--log", log]
 if action == "mutate-request":
     os.chmod(request, 0o600)
@@ -447,7 +447,7 @@ def main() -> int:
                     "GATE_CHILD_PID": str(pidfile), "TDA_REMOTE_GATE_TIMEOUT_SECONDS": "30",
                     "GATE_CALLS": str(repo / ".gate-calls"), "XDG_CACHE_HOME": str(temp / "cache"),
                     "LAKE_CACHE_DIR": str(temp / "lake-artifact-cache")})
-        client_process = subprocess.Popen([sys.executable, "-I", str(HELPER), "client", "--mode", "incremental",
+        client_process = subprocess.Popen([sys.executable, "-I", "-B", str(HELPER), "client", "--mode", "incremental",
                                            "--commit", target], cwd=repo, env=env,
                                           stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
         for _ in range(100):

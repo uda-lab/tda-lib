@@ -72,7 +72,7 @@ def base_facts():
         ],
         "evidence_run_id": RUN,
         "jobs_attempt": 1,
-        "jobs": [{"id": JOB, "name": "check", "conclusion": "success", "steps": [
+        "jobs": [{"id": JOB, "name": "check-work", "conclusion": "success", "steps": [
             {"name": "Run actions/checkout@v4", "conclusion": "success"},
             {"name": "Full gate (scripts/check.sh)", "conclusion": "success"},
             {"name": "Save TDA build cache", "conclusion": "skipped"},
@@ -210,10 +210,10 @@ class DecisionTests(unittest.TestCase):
         self.assertIneligible(facts, "job conclusion is failure")
         facts = base_facts()
         facts["jobs"] = []
-        self.assertIneligible(facts, "0 'check' jobs")
+        self.assertIneligible(facts, "0 'check-work' jobs")
         facts = base_facts()
         facts["jobs"].append(dict(facts["jobs"][0], id=JOB + 1))
-        self.assertIneligible(facts, "2 'check' jobs")
+        self.assertIneligible(facts, "2 'check-work' jobs")
         facts = base_facts()
         evidence_run(facts)["run_attempt"] = 2
         self.assertIneligible(facts, "latest attempt")
@@ -294,7 +294,7 @@ class DecisionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="reuse-decide-") as tmp:
             path = Path(tmp) / "facts.json"
             path.write_text(json.dumps(base_facts()), encoding="utf-8")
-            result = subprocess.run(["python3", "-I", str(HELPER), "decide", str(path), "enforce"],
+            result = subprocess.run(["python3", "-I", "-B", str(HELPER), "decide", str(path), "enforce"],
                                     capture_output=True, text=True, check=False)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(json.loads(result.stdout), reuse.decide(base_facts(), "enforce"))
@@ -447,7 +447,7 @@ class EvaluateTests(unittest.TestCase):
             "TDA_REUSE_MODE": "enforce",
         })
         env.update(extra)
-        result = subprocess.run(["python3", "-I", str(HELPER), "evaluate"], cwd=root, env=env,
+        result = subprocess.run(["python3", "-I", "-B", str(HELPER), "evaluate"], cwd=root, env=env,
                                 capture_output=True, text=True, check=False, timeout=120)
         self.assertEqual(result.returncode, 0, result.stderr)
         return result, dict(line.split("=", 1) for line in
@@ -539,6 +539,40 @@ def step_block(workflow, name):
     return workflow[start:] if end < 0 else workflow[start:end]
 
 
+def job_block(workflow, name):
+    jobs_start = workflow.index("jobs:\n")
+    marker = f"  {name}:\n"
+    start = workflow.index(marker, jobs_start)
+    end = re.search(r"(?m)^  [A-Za-z0-9_-]+:\n", workflow[start + len(marker):])
+    return workflow[start:] if end is None else workflow[start:start + len(marker) + end.start()]
+
+
+def run_body(step):
+    lines = step.splitlines()
+    for index, line in enumerate(lines):
+        if line == "        run: |":
+            body = []
+            for candidate in lines[index + 1:]:
+                if not candidate.startswith("          "):
+                    break
+                body.append(candidate[10:])
+            return "\n".join(body) + "\n"
+    raise ValueError("workflow step has no block run body")
+
+
+def python_calls_are_isolated(workflow):
+    interpreter = re.compile(r"(?<![\w.-])python(?:\d+(?:\.\d+)*)?(?![\w./-])")
+    found = False
+    for line in workflow.splitlines():
+        if line.lstrip().startswith("#"):
+            continue
+        for call in interpreter.finditer(line):
+            found = True
+            if call[0] != "python3" or not re.match(r"\s+-I\s+-B(?=\s|$)", line[call.end():]):
+                return False
+    return found
+
+
 class WorkflowWiringTests(unittest.TestCase):
     SKIPPABLE = (
         "Transient-artefact guard",
@@ -562,7 +596,7 @@ class WorkflowWiringTests(unittest.TestCase):
         self.assertIn("id: reuse", self.reuse)
         self.assertIn("if: github.event_name == 'push' && github.ref == 'refs/heads/develop'", self.reuse)
         self.assertIn("continue-on-error: true", self.reuse)
-        self.assertIn("run: python3 scripts/lib/develop-push-reuse.py evaluate", self.reuse)
+        self.assertIn("run: python3 -I -B scripts/lib/develop-push-reuse.py evaluate", self.reuse)
         self.assertIn("GITHUB_TOKEN: ${{ github.token }}", self.reuse)
         self.assertIn("BEFORE: ${{ github.event.before }}", self.reuse)
         mode = re.search(r"TDA_REUSE_MODE: (\w+)", self.reuse)
@@ -597,9 +631,65 @@ class WorkflowWiringTests(unittest.TestCase):
         self.assertIn(f"  {reuse.JOB_NAME}:\n", self.workflow)
         self.assertIn(f"    name: {reuse.JOB_NAME}\n", self.workflow)
 
+    def test_check_rejects_failed_frontier_and_preserves_legitimate_skip(self):
+        check = job_block(self.workflow, "check")
+        self.assertIn("needs: [check-work, frontier-changes, frontier]", check)
+        expected_if = (
+            "if: ${{ always() && "
+            "(github.event_name != 'pull_request' || !github.event.pull_request.draft) }}"
+        )
+        self.assertIn(expected_if, check)
+        result_step = step_block(check, "Require check and Frontier results")
+        for binding in (
+            "CHECK_WORK_RESULT: ${{ needs.check-work.result }}",
+            "FRONTIER_CHANGES_RESULT: ${{ needs.frontier-changes.result }}",
+            "FRONTIER_BUILD: ${{ needs.frontier-changes.outputs.build }}",
+            "FRONTIER_RESULT: ${{ needs.frontier.result }}",
+        ):
+            self.assertIn(binding, result_step)
+
+        script = run_body(result_step)
+        for check_work in ("success", "failure", "cancelled", "skipped", "timed_out"):
+            for changes in ("success", "failure", "cancelled", "skipped", "timed_out"):
+                for build in ("true", "false", ""):
+                    for frontier in ("success", "failure", "cancelled", "timed_out", "skipped"):
+                        expected = int(not (
+                            check_work == "success"
+                            and changes == "success"
+                            and (frontier == "success" or (frontier == "skipped" and build == "false"))
+                        ))
+                        with self.subTest(
+                            check_work=check_work, changes=changes, build=build, frontier=frontier
+                        ):
+                            env = os.environ.copy()
+                            env.update({
+                                "CHECK_WORK_RESULT": check_work,
+                                "FRONTIER_CHANGES_RESULT": changes,
+                                "FRONTIER_BUILD": build,
+                                "FRONTIER_RESULT": frontier,
+                            })
+                            result = subprocess.run(
+                                ["bash", "-euo", "pipefail", "-c", script],
+                                env=env, text=True, capture_output=True,
+                            )
+                            self.assertEqual(expected, result.returncode, result.stderr or result.stdout)
+
+    def test_workflow_python_calls_require_isolated_no_bytecode_mode(self):
+        self.assertTrue(python_calls_are_isolated(self.workflow))
+        original = "python3 -I -B scripts/lib/develop-push-reuse.py evaluate"
+        self.assertIn(original, self.workflow)
+        for line in (
+            original.replace("-I ", ""),
+            original.replace("-B ", ""),
+            original.replace("python3", "python"),
+            original + "; python3 -I scripts/lib/tda-cache.py key",
+        ):
+            with self.subTest(line=line):
+                self.assertFalse(python_calls_are_isolated(self.workflow.replace(original, line)))
+
     def test_guard_suite_runs_these_tests(self):
         guards = (SOURCE / "scripts/test-guards.sh").read_text(encoding="utf-8")
-        self.assertIn("fenv python3 -I scripts/agent/test-develop-push-reuse.py", guards)
+        self.assertIn("fenv python3 -I -B scripts/agent/test-develop-push-reuse.py", guards)
 
 
 if __name__ == "__main__":

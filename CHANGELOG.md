@@ -347,6 +347,12 @@ cross-version compatibility promise.
   natural ratio `a / d` with `0 < d ≤ a`. Simplicial fixtures check exact YES boundaries, strict
   NO, the exact `3 / 4` boundary outside both promises, and the empty-system override.
 
+- `TDA.Simplicial.Localization.Wire` adds `cycleHomologous` and `cycleHomologous_refl` for
+  valid wires on a common face list. `cycleHomologous_support_feasible` gives feasibility for
+  the reference cycle at the true-bit count of a homologous wire.
+  `filledTriangle_homologous_zero` and `filledTriangle_zero_support_feasible` check the
+  zero-support representative on the explicit filled triangle.
+
 - Finite-grid interleaving tests in `TDA.Reeb.Complexity.RoundTrip`: `Round` records the two
   composite maps on a second grid, and `tables_iff` characterizes specified-radius interleavings
   by natural table pairs. `round_iff_selectedRunTokens` expresses the lookup test through equality

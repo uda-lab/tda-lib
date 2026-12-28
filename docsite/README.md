@@ -27,8 +27,8 @@ checkout, including under ignored `build/`.
 DOCSITE_VENV="${TMPDIR:-/tmp}/tda-lib-docsite-venv"
 python3 -m venv "$DOCSITE_VENV"
 "$DOCSITE_VENV/bin/python" -m pip install -r docsite/requirements.txt
-"$DOCSITE_VENV/bin/python" docsite/build.py
-"$DOCSITE_VENV/bin/python" docsite/test_site.py
+"$DOCSITE_VENV/bin/python" -B docsite/build.py
+"$DOCSITE_VENV/bin/python" -B docsite/test_site.py
 python3 -m http.server 8000 --bind 127.0.0.1 --directory build/curated-docs/preview
 ```
 

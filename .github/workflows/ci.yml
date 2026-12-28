@@ -18,11 +18,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Job name `check` is the required status-check context in the develop/main rulesets. It always
-  # reports; the expensive toolchain/build/audit steps run only when build-relevant files
-  # changed (same conditional pattern as scripts/hooks/pre-push).
-  check:
-    name: check
+  # The `check` status aggregates `check-work` and `frontier`, which start independently.
+  # The toolchain/build/audit steps run only when build-relevant files changed
+  # (same pattern as scripts/hooks/pre-push).
+  check-work:
+    name: check-work
     runs-on: ubuntu-latest
     # The TDA build cache is saved only on develop pushes, and GitHub lets a run restore
     # caches of its own ref, its PR base and the default branch (main) only. Runs for
@@ -73,7 +73,8 @@ jobs:
           build=true
           if [ "$decided" = true ]; then
             classification_status=0
-            python3 scripts/lib/build-change-classifier.py < "$list" > "$matches" || classification_status=$?
+            python3 -I -B scripts/lib/build-change-classifier.py \
+              < "$list" > "$matches" || classification_status=$?
             if [ "$classification_status" -eq 1 ]; then
               build=false
             elif [ "$classification_status" -ne 0 ]; then
@@ -97,7 +98,7 @@ jobs:
           TDA_REUSE_MODE: enforce
           GITHUB_TOKEN: ${{ github.token }}
           BEFORE: ${{ github.event.before }}
-        run: python3 scripts/lib/develop-push-reuse.py evaluate
+        run: python3 -I -B scripts/lib/develop-push-reuse.py evaluate
 
       # Textual guards first: they fail in seconds, before any toolchain download.
       - name: Transient-artefact guard
@@ -190,7 +191,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          output="$(python3 scripts/lib/tda-cache.py key)"
+          output="$(python3 -I -B scripts/lib/tda-cache.py key)"
           compat="$(sed -n 's/^compat=//p' <<< "$output")"
           full="$(sed -n 's/^full=//p' <<< "$output")"
           if [[ ! "$compat" =~ ^[0-9a-f]{64}$ ]] || [[ ! "$full" =~ ^[0-9a-f]{64}$ ]]; then
@@ -284,7 +285,7 @@ jobs:
           trap 'rm -f "$paths"' EXIT
           git diff --no-renames --name-only -z "$range" > "$paths"
           status=0
-          python3 scripts/lib/build-change-classifier.py --frontier < "$paths" || status=$?
+          python3 -I -B scripts/lib/build-change-classifier.py --frontier < "$paths" || status=$?
           case "$status" in
             0) echo "build=true" >> "$GITHUB_OUTPUT" ;;
             1) echo "build=false" >> "$GITHUB_OUTPUT" ;;
@@ -316,3 +317,43 @@ jobs:
         run: ../scripts/lean.sh lake exe cache get
       - name: Check TDA Frontier
         run: ../scripts/check.sh --frontier
+
+  check:
+    name: check
+    needs: [check-work, frontier-changes, frontier]
+    if: ${{ always() && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require check and Frontier results
+        env:
+          CHECK_WORK_RESULT: ${{ needs.check-work.result }}
+          FRONTIER_CHANGES_RESULT: ${{ needs.frontier-changes.result }}
+          FRONTIER_BUILD: ${{ needs.frontier-changes.outputs.build }}
+          FRONTIER_RESULT: ${{ needs.frontier.result }}
+        run: |
+          set -euo pipefail
+          if [[ "$CHECK_WORK_RESULT" != success ]]; then
+            echo "check-work concluded $CHECK_WORK_RESULT" >&2
+            exit 1
+          fi
+          if [[ "$FRONTIER_CHANGES_RESULT" != success ]]; then
+            echo "frontier-changes concluded $FRONTIER_CHANGES_RESULT" >&2
+            exit 1
+          fi
+          case "$FRONTIER_RESULT" in
+            success)
+              echo "frontier succeeded"
+              ;;
+            skipped)
+              if [[ "$FRONTIER_BUILD" == false ]]; then
+                echo "frontier skipped because change detection found no Frontier changes"
+              else
+                echo "frontier skipped without a successful no-change decision" >&2
+                exit 1
+              fi
+              ;;
+            *)
+              echo "frontier concluded $FRONTIER_RESULT (build=$FRONTIER_BUILD)" >&2
+              exit 1
+              ;;
+          esac

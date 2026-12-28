@@ -31,7 +31,7 @@ source_rev_file="$ROOT/docbuild/.lake/docs-source-rev"
 . "$ROOT/scripts/lib/resources.sh"
 lean_resolve_num_threads
 echo "API documentation: +TDA.Library:docs at $current_rev (Lean threads: $(lean_num_threads_summary))."
-python3 -I "$ROOT/scripts/lib/docs-cache.py" prepare "$current_rev"
+python3 -I -B "$ROOT/scripts/lib/docs-cache.py" prepare "$current_rev"
 
 cd "$ROOT/docbuild"
 generation_start=$SECONDS

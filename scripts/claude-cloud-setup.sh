@@ -187,7 +187,7 @@ run_bounded() {
 }
 
 verify_manifest_packages() {
-  python3 -I - "$PROJECT_DIR/lake-manifest.json" "$PROJECT_DIR/.lake/packages" <<'PY'
+  python3 -I -B - "$PROJECT_DIR/lake-manifest.json" "$PROJECT_DIR/.lake/packages" <<'PY'
 import json
 import subprocess
 import sys
@@ -621,7 +621,7 @@ skills_step() {
 
 # Exit 0 only when both directory trees hold the same entries, file contents and link targets.
 skill_trees_equal() {
-  python3 -I - "$1" "$2" <<'PY'
+  python3 -I -B - "$1" "$2" <<'PY'
 import hashlib
 import os
 import sys

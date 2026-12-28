@@ -104,7 +104,7 @@ run_case() {
   shift 2
   if [ "${1:-}" = --partial ]; then partial=(--partial); shift; fi
   if [ "${1:-}" = --edit ]; then edit="$2"; shift 2; fi
-  python3 -I "$ROOT/scripts/lib/comparator-coverage.py" step --package root --repo "$tmp" \
+  python3 -I -B "$ROOT/scripts/lib/comparator-coverage.py" step --package root --repo "$tmp" \
     "${partial[@]}" --out-lean "$tmp/step.lean"
   if [ -n "$edit" ]; then sed -i "$edit" "$tmp/step.lean"; fi
   cat "$ROOT/scripts/check_axiom_coverage.lean" "$tmp/step.lean" > "$tmp/scripts/check.lean"

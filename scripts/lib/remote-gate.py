@@ -371,7 +371,7 @@ def check_untracked_sources(root: Path) -> None:
     if not classifier.is_file():
         raise ProtocolError("build-change classifier is missing")
     env = git_env()
-    result = subprocess.run([sys.executable, "-I", str(classifier), "--untracked"], input=b"".join(p + b"\0" for p in sorted(paths)),
+    result = subprocess.run([sys.executable, "-I", "-B", str(classifier), "--untracked"], input=b"".join(p + b"\0" for p in sorted(paths)),
                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, check=False)
     if result.returncode == 0:
         raise ProtocolError("executor has build-relevant untracked source")
@@ -424,7 +424,7 @@ def replay_marker(request: dict[str, Any], cache_root: Path) -> None:
 
 def build_lock_records(root: Path, env: dict[str, str]) -> list[tuple[str, str]]:
     helper = root / "scripts/lib/build-resources.py"
-    result = subprocess.run([sys.executable, "-I", str(helper), str(root)], stdout=subprocess.PIPE,
+    result = subprocess.run([sys.executable, "-I", "-B", str(helper), str(root)], stdout=subprocess.PIPE,
                             stderr=subprocess.PIPE, env=env, cwd=root, check=False)
     if result.returncode != 0:
         raise ProtocolError("cannot determine canonical build-resource locks")
@@ -857,7 +857,7 @@ def main() -> int:
     args = parser.parse_args()
     try:
         if not sys.flags.isolated:
-            raise ProtocolError("invoke this helper with python3 -I")
+            raise ProtocolError("invoke this helper with python3 -I -B")
         if args.command == "client":
             try:
                 return client(args)

@@ -7,6 +7,7 @@ import hashlib
 import json
 from pathlib import Path, PurePosixPath
 import subprocess
+import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -133,6 +134,7 @@ def main() -> None:
         )
         build(config)
         info.pop("committed_files")
+        sys.path.insert(0, str(ROOT / "docsite"))
         from validate import validate
         checked = validate(rendered, names)
         (rendered / "build-info.json").write_text(json.dumps(info, indent=2) + "\n")

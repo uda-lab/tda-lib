@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if shutil.which("jq") is None:
     raise SystemExit("jq is required to evaluate the setup script's actual queries")
 
-FAKE_GH = r'''#!/usr/bin/env python3
+FAKE_GH = r'''#!/usr/bin/env -S python3 -I -B
 import json, os, subprocess, sys
 from pathlib import Path
 a = sys.argv[1:]
