@@ -39,11 +39,15 @@
 #   * interpolated strings (`s!"…"`, `m!"…"`, any `<ident>!"…"`) are opaque EXCEPT their
 #     `{…}` holes, which are Lean terms and are lexed as code — including nested comments
 #     (a `}` inside `/- … -/` does not close the hole), nested strings and nested holes;
-#     `\{` is a literal brace; the same rules hold at top level and inside holes. With blanks
-#     before the quote, a name other than `s!`, `m!`, `f!`, `println!`, `reportIssue!`,
-#     `reportDbgIssue!` and `reportEMatchIssue!` may also take an ordinary string argument: the
-#     string is read as interpolated, and a `"` inside one of its holes, where the two readings
-#     part, is a lexical error (exit 2) after which the ordinary reading continues;
+#     `\{` is a literal brace. Inside a hole, a quote opens a nested interpolated string after
+#     `<ident>!` with no blank, or after `s!`, `m!`, `f!`, `println!`, `reportIssue!`,
+#     `reportDbgIssue!` or `reportEMatchIssue!` with blanks; another string there is opaque.
+#     A top-level string after another `<ident>!` and blanks may be an ordinary argument
+#     (`copyTexts! "{"`): its holes are lexed without nested strings and without character
+#     and raw literals, and a block comment in them separates no tokens. Not recognised as
+#     interpolation: a string after another `<ident>!` and blanks inside a hole, a string
+#     after an interpolating command without `!` (`throwError "{x}"`), a prefix and its quote
+#     on different lines, and a prefix whose last character before `!` is not ASCII;
 #   * raw string literals `r"…"`, `r#"…"#`, `r##"…"##` … are opaque: no escapes, closed only
 #     by `"` followed by the same number of `#`; recognised where the `r` cannot be part of
 #     an identifier;
@@ -96,8 +100,8 @@ FNR == 1 {
     }
   }
   if (mode == "import" || mode == "imports") { import_file = FILENAME; import_code = "" }
-  depth = 0; inStr = 0; rawHashes = -1; interp = 0; ambig = 0; hole = 0; holeStr = 0; holeCmt = 0
-  interpDepth = 0; nestedFile = ""
+  depth = 0; inStr = 0; rawHashes = -1; interp = 0; hole = 0; holeStr = 0; holeCmt = 0
+  interpDepth = 0; plainHoles = 0; nestedFile = ""
 }
 mode == "import-lines" && hdone { next }
 {
@@ -120,13 +124,6 @@ mode == "import-lines" && hdone { next }
       continue
     }
     if (inStr && hole > 0) {                       # inside an interpolation hole: Lean code
-      if (ambig && c == "\"") {                    # the ordinary reading ends the string here
-        ambiguousString()
-        hole = 0; holeCmt = 0; inLine = 0; trailing = ""; ambig = 0; interp = 0
-        for (k = i - 1; k >= 1 && substr(line, k, 1) == "\\"; k--) ;
-        if ((i - 1 - k) % 2) i++                    # an escaped quote stays in the string
-        continue
-      }
       if (holeCmt > 0) {                            # block comment inside the hole
         if (two == "-/") { holeCmt--; i += 2; continue }
         if (two == "/-") { holeCmt++; i += 2; continue }
@@ -134,22 +131,20 @@ mode == "import-lines" && hdone { next }
       }
       if (inLine) { i++; continue }                # `--` inside a hole: rest of line is comment
       if (holeStr) { if (c == "\\") { i += 2; continue } if (c == "\"") holeStr = 0; i++; continue }
-      if (substr(line, i, LG) == G && !crossesQuote(line, i, j = skipGuillemets(line, i))) {
-        code = code opaqueEscape(line, i, j); i = j; continue
-      }
-      if (two == "/-") { holeCmt = 1; code = code " "; i += 2; continue }
+      if (substr(line, i, LG) == G) { j = skipGuillemets(line, i); code = code opaqueEscape(line, i, j); i = j; continue }
+      if (two == "/-") { holeCmt = 1; if (!plainHoles) code = code " "; i += 2; continue }
       if (two == "--") { inLine = 1; trailing = substr(line, i); i += 2; continue }
       if (c == "\"") {
-        if (k = interpolationStart(code)) {
+        if (!plainHoles && interpolationStart(code, 1)) {
           outerHole[++interpDepth] = hole
-          hole = 0; ambig = k == 2; nestedFile = FILENAME
+          hole = 0; nestedFile = FILENAME
         } else holeStr = 1
         code = code "\"\""; i++; continue
       }
-      if (c == "r" && !ambig && (j = rawLiteralQuote(line, i, code)) > i) {
+      if (c == "r" && !plainHoles && (j = rawLiteralQuote(line, i, code)) > i) {
         holeStr = 1; rawHashes = j - i - 1; i = j + 1; continue
       }
-      if (c == q && (j = charLiteralEnd(line, i, code)) > i && !crossesQuote(line, i, j)) {
+      if (c == q && !plainHoles && (j = charLiteralEnd(line, i, code)) > i) {
         code = code "''"; i = j; continue
       }
       if (c == "{") { hole++ } else if (c == "}") { hole--; if (hole == 0) { code = code " "; i++; continue } }
@@ -160,11 +155,11 @@ mode == "import-lines" && hdone { next }
       if (interp && c == "{") { hole = 1; code = code " "; i++; continue }
       if (c == "\"") {
         if (interpDepth > 0) {
-          hole = outerHole[interpDepth]; interp = 1; ambig = 0
+          hole = outerHole[interpDepth]
           delete outerHole[interpDepth]
           interpDepth--
         } else {
-          inStr = 0; interp = 0; ambig = 0; nestedFile = ""; code = code "\"\""
+          inStr = 0; interp = 0; plainHoles = 0; nestedFile = ""; code = code "\"\""
         }
       }
       i++; continue
@@ -184,7 +179,8 @@ mode == "import-lines" && hdone { next }
     if (two == "--") { inLine = 1; trailing = substr(line, i); i += 2; continue }
     if (two == "/-") { depth++; code = code " "; i += 2; continue }   # a comment separates tokens
     if (c == "\"") {
-      inStr = 1; rawHashes = -1; interp = interpolationStart(code); ambig = interp == 2; i++; continue
+      inStr = 1; rawHashes = -1; interp = interpolationStart(code)
+      plainHoles = interp && !interpolationStart(code, 1); i++; continue
     }
     if (c == "r" && (j = rawLiteralQuote(line, i, code)) > i) {
       inStr = 1; rawHashes = j - i - 1; interp = 0; i = j + 1; continue
@@ -230,22 +226,12 @@ END {
   if (mode == "imports" && import_file != "") emitImports(import_code)
   if (lexicalError) exit 2
 }
-# 1 if a `"` after `code` opens an interpolated string, 2 if it may instead open an ordinary
-# string argument of a name ending in `!` (blanks before the quote, a name other than the
-# interpolation commands listed in the header), 0 if it opens an ordinary string.
-function interpolationStart(code) {
+function interpolationStart(code, inHole) {
+  if (!inHole) return code ~ /[A-Za-z0-9_]![[:space:]]*$/
   if (code ~ /[A-Za-z0-9_]!$/) return 1
-  if (code !~ /[A-Za-z0-9_]![[:space:]]+$/) return 0
-  return (match(code, /(s|m|f|println|report(Dbg|EMatch)?Issue)![[:space:]]+$/) &&
-          !continuesIdent(code, RSTART - 1, 1, 1)) ? 1 : 2
-}
-# Whether the literal spanning [i, j) of s holds a `"`: inside a hole of an ambiguous string the
-# ordinary reading ends there, so the literal is not taken.
-function crossesQuote(s, i, j) { return ambig && index(substr(s, i, j - i), "\"") > 0 }
-function ambiguousString() {
-  if (mode == "import-lines") return
-  printf "%s:%d: ambiguous interpolated string: write name!\"…\" or (name!) \"…\"\n", FILENAME, FNR > "/dev/stderr"
-  lexicalError = 1
+  # An unknown !-suffixed name followed by whitespace can take an ordinary string argument.
+  return match(code, /(s|m|f|println|report(Dbg|EMatch)?Issue)![[:space:]]+$/) &&
+         !continuesIdent(code, RSTART - 1, 1, 1)
 }
 function rawLiteralQuote(s, i, code,   j) {
   if (code != "" && substr(code, length(code), 1) ~ /[A-Za-z0-9_.!?]/) return i

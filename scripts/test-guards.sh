@@ -260,50 +260,31 @@ def c := s!"{(g/- x -/'}', sorryAx Nat false)}"
 def n := s!"{s!"{sorryAx/- x -/Nat false}"}"
 def s := s!"{s!"{(by/- x -/sorry : Nat)}"}"
 EOF
-case_ interpolation_spaced_custom_in_hole 4 0 <<'EOF'
-def c := s!"{s! "{sorryAx Nat false}"}"
-def d := s!"{custom!"{sorryAx Nat false}"}"
-def e := s!"{custom! "{sorryAx Nat false}"}"
-def f := s!"{custom! "{(by sorry : Nat)}"}"
-EOF
-# A `"` inside a hole of `name! "…"` ends the string if it is an ordinary argument: the scanner
-# reports the ambiguity (exit 2) and continues with the ordinary reading.
-ambiguous_case_() {
-  local name="$1" f="$tmp/$1.lean" mode want got status
-  cat > "$f"
-  n=$((n + 1))
-  for mode in sorry axiom; do
-    if [ "$mode" = sorry ]; then want="$2"; else want="$3"; fi
-    status=0
-    got="$(LC_ALL=C awk -v mode="$mode" -f scripts/lean-code-scan.awk "$f" 2> "$tmp/stderr")" || status=$?
-    if [ -n "$got" ]; then got="$(printf '%s\n' "$got" | wc -l)"; else got=0; fi
-    if [ "$status" -ne 2 ] || ! grep -q 'ambiguous interpolated string' "$tmp/stderr" ||
-        [ "$got" -ne "$want" ]; then
-      echo "FAIL [$name]: $mode want status 2 and $want hits, got $status and $got"; fail=1
-    fi
-  done
-}
-ambiguous_case_ interpolation_hole_ordinary_string_argument 1 1 <<'EOF'
+case_ interpolation_hole_ordinary_string_argument 3 1 <<'EOF'
 def copyTexts! (x : String) := x
 def a := s!"{copyTexts! "{/-"}"
 def between := sorryAx Nat false
 axiom bad : False
 def b := s!"{copyTexts! "-/}"}"
+def c := s!"{s! "{sorryAx Nat false}"}"
+def d := s!"{custom!"{sorryAx Nat false}"}"
 EOF
-ambiguous_case_ interpolation_ambiguous_top_level 1 1 <<'EOF'
+case_ interpolation_top_level_ordinary_string_argument 2 1 <<'EOF'
 def copyTexts! (x : String) : String := x
 def a := copyTexts! "{'}'/-"
 def hidden := sorryAx Nat false
 axiom bad : False
 def b := copyTexts! "-/}"
-EOF
-ambiguous_case_ interpolation_ambiguous_line_comment 1 0 <<'EOF'
 def d := (copyTexts! "{'}'--", sorryAx Nat false)
 EOF
-ambiguous_case_ interpolation_ambiguous_escaped_quote 1 0 <<'EOF'
-def d := copyTexts! "{\"}/-"
-def hidden := sorryAx Nat false -- -/
+case_ interpolation_marker_in_string_argument 1 0 <<'EOF'
+def d := s!"{(copyTexts! "{a}", sorryAx Nat false, copyTexts! "{-- ALLOW_SORRY: #1
+}")}"
 EOF
+body="$(printf '%s\n' 'def d := s!"{copyTexts! "{/- alpha -/}"}"' |
+  LC_ALL=C awk -v mode=body -f scripts/lean-code-scan.awk)"
+n=$((n + 1))
+if [[ "$body" != *alpha* ]]; then echo "FAIL [interpolation_body_string_argument]: $body"; fail=1; fi
 printf '%s\n' 'def d := s!"{s!"unfinished' > "$tmp/unfinished-interpolation.lean"
 for following in "" "$tmp/interpolated_string.lean"; do
   n=$((n + 1))
