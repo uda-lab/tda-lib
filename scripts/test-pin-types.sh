@@ -1,12 +1,8 @@
 #!/usr/bin/env bash
 # Seeded self-test of scripts/check-pin-types.sh (#1791), run on request: it needs a built
-# checkout. PR #1789 kept the elaborated types of four modules with one import each. Removing that
-# import must make the strict comparison fail; the module compared with itself must pass.
-#
-# Two of the four imports change no type with mathlib v4.37.0, so their removal cannot be seeded
-# here: `Mathlib.Order.ConditionallyCompletePartialOrder.Defs` in `CechWeightedKernelExamples` and
-# `TDA.Sheaf.BandDirectImageApplications` in `RealConstructibleDerivedExamples`. The type changes
-# their removal made with mathlib v4.35.0 are fixtures of scripts/test-guards.sh.
+# checkout. Two modules keep an elaborated type with one import each. Removing that import must make
+# the strict comparison fail; the module compared with itself must pass. scripts/test-guards.sh
+# tests the comparison without Lean, on recorded type changes.
 #
 # Each case elaborates one copy of a module under its own module name, with the signature dump of
 # scripts/dump_pin_signatures.lean appended, so nothing is built and no tracked file changes.
