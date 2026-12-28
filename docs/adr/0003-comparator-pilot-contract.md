@@ -183,7 +183,7 @@ closure for private declarations and universe names before relying on Comparator
   `ALLOW_SORRY` marker is involved. `TDA/` and the Frontier package are unaffected.
 - **Gate time.** One `comparator.json` contract names four targets in four production modules,
   with `ComparatorChallenge.Reference` and `TDA.Library` as its challenge and solution roots;
-  its measured warm run took 149.63 seconds (18,454 challenge jobs and 12,704 solution jobs).
+  its clean measured run took 178.02 seconds (18,454 challenge jobs and 12,704 solution jobs).
   Compared with the 65.08-second mean for the one-target develop contract, the three added
-  targets average 28.18 seconds each, including the shared expansion to `TDA.Library` as the
-  solution root.
+  targets added 112.94 seconds, averaging 37.65 seconds each, including the shared expansion to
+  `TDA.Library` as the solution root.
