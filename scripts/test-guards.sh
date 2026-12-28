@@ -1126,10 +1126,12 @@ echo "Python bytecode cache guard OK"
 include_str_case() {
   local name="$1" want="$2" source_path="${3:-TDA/Fixture.lean}" \
     fixture="$tmp/include-str-$1" got output expected
-  mkdir -p "$fixture/TDA" "$fixture/ComparatorChallenge" "$fixture/frontier/TDAFrontier" \
+  mkdir -p "$fixture/TDA" "$fixture/Bench" "$fixture/ComparatorChallenge" \
+    "$fixture/frontier/TDAFrontier" \
     "$fixture/scripts/lib"
   mkdir -p "$fixture/$(dirname "$source_path")"
   : > "$fixture/TDA.lean"
+  : > "$fixture/Bench/ErosionFixture.lean"
   : > "$fixture/ComparatorChallenge.lean"
   : > "$fixture/frontier/TDAFrontier.lean"
   cp scripts/check-no-include-str.sh scripts/lean-code-scan.awk "$fixture/scripts/"
@@ -1155,6 +1157,9 @@ include_str_case() {
 include_str_case code 1 <<'EOF'
 def source : String := include_str "fixture.txt"
 EOF
+include_str_case code_allow_sorry 1 <<'EOF'
+def source : String := include_str "fixture.txt" -- ALLOW_SORRY: demo #1905
+EOF
 include_str_case line_comment 0 <<'EOF'
 -- include_str "fixture.txt"
 def source : String := "plain"
@@ -1177,32 +1182,43 @@ EOF
 include_str_case comparator_root_module 1 ComparatorChallenge.lean <<'EOF'
 def source : String := include_str "fixture.txt"
 EOF
+include_str_case bench_executable_root_module 1 Bench/ErosionFixture.lean <<'EOF'
+def source : String := include_str "fixture.txt"
+EOF
 include_str_case frontier_root_module 1 frontier/TDAFrontier.lean <<'EOF'
 def source : String := include_str "fixture.txt"
 EOF
 include_str_case longer_escaped_identifier 0 <<'EOF'
-def source : String := «my include_str»
+def source : Nat := include_str'
+def subscripted : Nat := include_str₁
+def escaped : Nat := «my include_str»
 EOF
 
-# The source-directory stream is a binary protocol: an unterminated final record must not be
-# silently discarded by Bash's read -d loop.
+# The source-directory stream is a counted binary protocol: a complete NUL-terminated prefix
+# must not be accepted after later source directories have been omitted.
 malformed="$tmp/include-str-malformed-dirs"
-mkdir -p "$malformed/bin" "$malformed/TDA" "$malformed/ComparatorChallenge" \
+mkdir -p "$malformed/bin" "$malformed/TDA" "$malformed/Bench" \
+  "$malformed/ComparatorChallenge" \
   "$malformed/frontier/TDAFrontier" "$malformed/scripts/lib"
 : > "$malformed/TDA.lean"; : > "$malformed/ComparatorChallenge.lean"
+: > "$malformed/Bench/ErosionFixture.lean"
 : > "$malformed/frontier/TDAFrontier.lean"
 cp scripts/check-no-include-str.sh scripts/lean-code-scan.awk "$malformed/scripts/"
 cp scripts/lib/build-change-classifier.py "$malformed/scripts/lib/"
 cat > "$malformed/bin/python3" <<'EOF'
 #!/usr/bin/env bash
-printf 'TDA/\0frontier/TDAFrontier/'
+if [ "${@: -1}" = --source-dirs ]; then
+  printf '4\0TDA/\0'
+else
+  printf '4\0TDA.lean\0Bench/ErosionFixture.lean\0ComparatorChallenge.lean\0frontier/TDAFrontier.lean\0'
+fi
 EOF
 chmod +x "$malformed/bin/python3"
 malformed_output="$(cd "$malformed" && PATH="$malformed/bin:$PATH" bash scripts/check-no-include-str.sh 2>&1)" \
   && malformed_status=0 || malformed_status=$?
 if [ "$malformed_status" -eq 0 ] || \
-   ! grep -Fq 'source directory list is not NUL terminated' <<<"$malformed_output"; then
-  echo "FAIL [include-str:unterminated_source_dir_stream]: status $malformed_status: $malformed_output" >&2
+   ! grep -Fq 'source directory list count does not match its records' <<<"$malformed_output"; then
+  echo "FAIL [include-str:truncated_source_dir_stream]: status $malformed_status: $malformed_output" >&2
   exit 1
 fi
-echo "include_str guard fixtures OK (9 cases plus malformed source-dir stream)"
+echo "include_str guard fixtures OK (11 cases plus malformed source-dir stream)"

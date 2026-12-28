@@ -21,13 +21,20 @@ IGNORED_GENERATED_PREFIXES = (
     b".claude/worktrees/",
 )
 
-# These are the source directories of the root package's TDA and ComparatorChallenge
-# libraries and the Frontier package's TDAFrontier library. Keep in sync with the Lake
-# roots; scripts/test-pre-push.sh checks this list against both configurations.
+# These are the source directories of every root-package Lean library/executable and the
+# Frontier package's Lean libraries/executables. Keep in sync with Lake roots;
+# scripts/test-pre-push.sh checks this list against both configurations.
 PROJECT_SOURCE_DIRS = (
     b"TDA/",
+    b"Bench/",
     b"ComparatorChallenge/",
     b"frontier/TDAFrontier/",
+)
+PROJECT_SOURCE_ROOTS = (
+    b"TDA.lean",
+    b"Bench/ErosionFixture.lean",
+    b"ComparatorChallenge.lean",
+    b"frontier/TDAFrontier.lean",
 )
 FRONTIER_SOURCE_DIRS = (b"frontier/TDAFrontier/",)
 
@@ -78,14 +85,23 @@ def is_frontier_relevant(path: bytes) -> bool:
     )
 
 
+def write_nul_records(records: tuple[bytes, ...]) -> None:
+    stream = b"\0".join(records) + b"\0"
+    sys.stdout.buffer.write(str(len(records)).encode() + b"\0" + stream)
+
+
 def main() -> int:
     mode = sys.argv[1:]
     if mode == ["--source-dirs"]:
-        sys.stdout.buffer.write(b"\0".join(PROJECT_SOURCE_DIRS) + b"\0")
+        write_nul_records(PROJECT_SOURCE_DIRS)
+        return 0
+    if mode == ["--source-roots"]:
+        write_nul_records(PROJECT_SOURCE_ROOTS)
         return 0
     if mode not in ([], ["--untracked"], ["--frontier"]):
         print(
-            "usage: build-change-classifier.py [--untracked|--frontier|--source-dirs]",
+            "usage: build-change-classifier.py [--untracked|--frontier|--source-dirs|"
+            "--source-roots]",
             file=sys.stderr,
         )
         return 2

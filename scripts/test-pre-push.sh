@@ -710,6 +710,7 @@ source_dir_case() {
   fi
 }
 source_dir_case source_data_is_build_relevant 0 'TDA/data/X.txt'
+source_dir_case executable_data_is_build_relevant 0 'Bench/data/X.txt'
 source_dir_case comparator_data_is_build_relevant 0 'ComparatorChallenge/data/X.txt'
 source_dir_case frontier_source_data_is_build_relevant 0 'frontier/TDAFrontier/sources/X.src'
 source_dir_case frontier_source_data_runs_frontier_gate 0 \
@@ -732,24 +733,37 @@ spec.loader.exec_module(classifier)
 
 configured = []
 configured_frontier = []
+configured_roots = []
 for package_file, package_dir in (("lakefile.toml", ""),
                                   ("frontier/lakefile.toml", "frontier")):
     with open(os.path.join(repo, package_file), "rb") as lakefile:
         config = tomllib.load(lakefile)
     package_src = config.get("srcDir", ".")
-    libraries = config.get("lean_lib", [])
-    if not libraries:
-        raise SystemExit(f"no lean_lib entries in {package_file}")
-    for library in libraries:
-        roots = library.get("roots", [library.get("name")])
+    targets = [("lean_lib", target) for target in config.get("lean_lib", [])]
+    targets += [("lean_exe", target) for target in config.get("lean_exe", [])]
+    if not targets:
+        raise SystemExit(f"no Lean library or executable entries in {package_file}")
+    for kind, target in targets:
+        if kind == "lean_lib":
+            roots = target.get("roots", [target.get("name")])
+            module_dirs = [root.split(".") if isinstance(root, str) else [] for root in roots]
+        else:
+            root = target.get("root", target.get("name"))
+            roots = [root]
+            module_dirs = [root.split(".")[:-1]] if isinstance(root, str) else []
         if not roots or any(not isinstance(root, str) or not root for root in roots):
-            raise SystemExit(f"invalid roots in {package_file}: {library!r}")
-        for root in roots:
-            path = os.path.normpath(os.path.join(package_dir, package_src,
-                                                 library.get("srcDir", "."),
-                                                 *root.split(".")))
+            raise SystemExit(f"invalid roots in {package_file}: {target!r}")
+        for root, module_dir in zip(roots, module_dirs):
+            target_src = target.get("srcDir", ".")
+            path = os.path.normpath(os.path.join(package_dir, package_src, target_src,
+                                                 *module_dir))
             source_dir = os.fsencode(path.rstrip("/") + "/")
             configured.append(source_dir)
+            root_parts = root.split(".")
+            root_path = os.path.normpath(os.path.join(
+                package_dir, package_src, target_src, *root_parts[:-1], root_parts[-1] + ".lean"
+            ))
+            configured_roots.append(os.fsencode(root_path))
             if package_dir == "frontier":
                 configured_frontier.append(source_dir)
 
@@ -757,6 +771,11 @@ if tuple(sorted(configured)) != tuple(sorted(classifier.PROJECT_SOURCE_DIRS)):
     raise SystemExit(
         f"classifier source dirs {classifier.PROJECT_SOURCE_DIRS!r} do not match "
         f"Lake roots {configured!r}"
+    )
+if tuple(sorted(configured_roots)) != tuple(sorted(classifier.PROJECT_SOURCE_ROOTS)):
+    raise SystemExit(
+        f"classifier source roots {classifier.PROJECT_SOURCE_ROOTS!r} do not match "
+        f"Lake roots {configured_roots!r}"
     )
 if tuple(sorted(configured_frontier)) != tuple(sorted(classifier.FRONTIER_SOURCE_DIRS)):
     raise SystemExit(
@@ -766,6 +785,7 @@ if tuple(sorted(configured_frontier)) != tuple(sorted(classifier.FRONTIER_SOURCE
 PY
 then
   pass classifier_source_dirs_match_lake_roots
+  pass classifier_source_roots_match_lake_roots
   pass classifier_frontier_source_dirs_match_lake_roots
 else
   fail classifier_source_dirs_match_lake_roots \

@@ -14,35 +14,78 @@ cd "$ROOT"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 dirs="$tmp/source-dirs"
+roots="$tmp/source-roots"
 list="$tmp/sources"
 scan_list="$tmp/scan-sources"
 scan_dir="$tmp/scan"
 
-if ! python3 -I -B "$ROOT/scripts/lib/build-change-classifier.py" --source-dirs > "$dirs"; then
-  echo "ERROR: cannot read project Lean source directories." >&2
+read_source_records() {
+  local mode="$1" label="$2" records="$3" stream last_byte expected_count count record
+  stream="$tmp/$label-stream"
+  if ! python3 -I -B "$ROOT/scripts/lib/build-change-classifier.py" "$mode" > "$stream"; then
+    echo "ERROR: cannot read project Lean $label." >&2
+    return 1
+  fi
+  last_byte="$(tail -c 1 "$stream" | od -An -tu1 | tr -d '[:space:]')"
+  if [ "$last_byte" != 0 ]; then
+    echo "ERROR: project Lean $label is not NUL terminated." >&2
+    return 1
+  fi
+  exec 3< "$stream"
+  if ! IFS= read -r -d '' expected_count <&3 || \
+      [[ ! "$expected_count" =~ ^[1-9][0-9]*$ ]]; then
+    echo "ERROR: project Lean $label count is missing or invalid." >&2
+    exec 3<&-
+    return 1
+  fi
+  count=0
+  declare -A seen_records=()
+  : > "$records"
+  while IFS= read -r -d '' record <&3; do
+    if [ -z "$record" ]; then
+      echo "ERROR: project Lean $label contains an empty record." >&2
+      exec 3<&-
+      return 1
+    fi
+    if (( count >= expected_count )); then
+      echo "ERROR: project Lean $label has extra records." >&2
+      exec 3<&-
+      return 1
+    fi
+    if [[ -n "${seen_records[$record]+present}" ]]; then
+      echo "ERROR: project Lean $label repeats '$record'." >&2
+      exec 3<&-
+      return 1
+    fi
+    seen_records[$record]=1
+    printf '%s\0' "$record" >> "$records"
+    count=$((count + 1))
+  done
+  exec 3<&-
+  if (( count != expected_count )); then
+    echo "ERROR: project Lean $label count does not match its records." >&2
+    return 1
+  fi
+}
+
+if ! read_source_records --source-dirs "source directory list" "$dirs" || \
+    ! read_source_records --source-roots "source root list" "$roots"; then
   exit 1
 fi
-if [ ! -s "$dirs" ]; then
-  echo "ERROR: project Lean source directory list is empty." >&2
-  exit 1
-fi
-last_byte="$(tail -c 1 "$dirs" | od -An -tu1 | tr -d '[:space:]')"
-if [ "$last_byte" != 0 ]; then
-  echo "ERROR: project Lean source directory list is not NUL terminated." >&2
-  exit 1
-fi
+
+while IFS= read -r -d '' source_root; do
+  if [ ! -f "$source_root" ]; then
+    echo "ERROR: project Lean source root '$source_root' is missing." >&2
+    exit 1
+  fi
+  printf '%s\0' "$source_root" >> "$list"
+done < "$roots"
 
 while IFS= read -r -d '' source_dir; do
   if [ ! -d "$source_dir" ]; then
     echo "ERROR: project Lean source directory '$source_dir' is missing." >&2
     exit 1
   fi
-  source_root="${source_dir%/}.lean"
-  if [ ! -f "$source_root" ]; then
-    echo "ERROR: project Lean root module '$source_root' is missing." >&2
-    exit 1
-  fi
-  printf '%s\0' "$source_root" >> "$list"
   if ! find "$source_dir" \( -name .git -o -name .lake \) -prune \
       -o -type f -name '*.lean' -print0 >> "$list"; then
     echo "ERROR: cannot enumerate Lean sources under '$source_dir'." >&2
@@ -63,8 +106,8 @@ while IFS= read -r -d '' source_file; do
       -e 's/sorryAx/TDA_MASKED_SORRYAX/g' \
       -e 's/sorry/TDA_MASKED_SORRY/g' \
       -e 's/admit/TDA_MASKED_ADMIT/g' \
-      -e 's/«include_str»/sorry/g' \
-      -e 's/include_str/sorry/g' "$source_file" > "$scan_file"; then
+      -e 's/«include_str»/sorryAx/g' \
+      -e 's/include_str/sorryAx/g' "$source_file" > "$scan_file"; then
     echo "ERROR: cannot prepare Lean source '$source_file' for the shared lexer." >&2
     exit 1
   fi
@@ -72,7 +115,7 @@ while IFS= read -r -d '' source_file; do
   scan_index=$((scan_index + 1))
 done < "$list"
 
-if ! violations="$(LC_ALL=C xargs -0 awk -v mode=sorry -f scripts/lean-code-scan.awk < "$scan_list")"; then
+if ! violations="$(LC_ALL=C xargs -0 awk -v mode=stable -f scripts/lean-code-scan.awk < "$scan_list")"; then
   echo "ERROR: cannot scan project Lean sources with the shared lexer." >&2
   exit 1
 fi
