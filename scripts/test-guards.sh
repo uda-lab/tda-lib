@@ -266,6 +266,23 @@ theorem target : True := by
   sorry
 end TDA.Fixture
 EOF
+comparator_sorry_guard_case sorry_after_end 1 <<'EOF'
+namespace TDA.Fixture
+theorem target : True := by sorry
+end TDA.Fixture
+#check (sorry : False)
+EOF
+comparator_sorry_guard_case sorry_in_following_command 1 <<'EOF'
+namespace TDA.Fixture
+theorem target : True := by sorry
+#check (sorry : False)
+end TDA.Fixture
+EOF
+comparator_sorry_guard_case target_then_end_only 0 <<'EOF'
+namespace TDA.Fixture
+theorem target : True := by sorry
+end TDA.Fixture
+EOF
 comparator_sorry_guard_case qualified_target_at_root 0 <<'EOF'
 theorem TDA.Fixture.target : True := by sorry
 EOF
@@ -369,7 +386,7 @@ theorem target : True := by sorryAx True false
 end TDA.Fixture
 EOF
 if [ "$csfail" -eq 0 ]; then
-  echo "Comparator sorry guard self-test OK ($csn mode checks across 19 fixtures)"
+  echo "Comparator sorry guard self-test OK ($csn mode checks across 22 fixtures)"
 else
   exit 1
 fi

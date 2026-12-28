@@ -31,6 +31,7 @@ class Declaration:
     name: str | None
     start_line: int
     lines: list[str] = field(default_factory=list)
+    end_line: int | None = None
 
 
 def fail(message: str, status: int = 1) -> int:
@@ -53,7 +54,8 @@ def command_start(code: str) -> tuple[str, str, set[str]] | None:
         modifiers.add(match.group("kind"))
         rest = match.group("rest").lstrip()
     match = COMMAND_RE.match(rest)
-    if not match or match.group("kind") not in COMMANDS:
+    if not match or (match.group("kind") not in COMMANDS
+                     and not match.group("kind").startswith("#")):
         return None
     return match.group("kind"), match.group("rest").strip(), modifiers
 
@@ -116,6 +118,7 @@ def check_file(path: Path, root: Path, scanner: Path,
         if start:
             kind, rest, modifiers = start
             if active:
+                active.end_line = line_no - 1
                 declarations.append(active)
                 active = None
             if kind == "namespace":
@@ -187,14 +190,16 @@ def check_file(path: Path, root: Path, scanner: Path,
             active.lines.append(code)
 
     if active:
+        active.end_line = code_rows[-1][0]
         declarations.append(active)
 
     for line_no, code in code_rows:
         if FORBIDDEN.search(code):
             errors.append(f"{path}:{line_no}: admit and sorryAx are never allowed in ComparatorChallenge")
         for match in SORRY.finditer(code):
-            owner = next((decl for decl in reversed(declarations)
-                          if decl.start_line <= line_no), None)
+            owner = next((decl for decl in declarations
+                          if decl.end_line is not None
+                          and decl.start_line <= line_no <= decl.end_line), None)
             if not owner or owner.kind not in {"theorem", "lemma"} or owner.name not in targets:
                 errors.append(f"{path}:{line_no}: sorry is not the whole proof of a contract target theorem")
                 continue
