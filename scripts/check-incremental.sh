@@ -24,12 +24,19 @@ export PATH="$HOME/.elan/bin:$PATH"
 # assignment at this file's own hit-path call site can ever set it for a `check-comparator.sh`
 # invocation this file makes.
 unset TDA_COMPARATOR_SKIP_SANDBOXED_RUN
+unset TDA_SORRY_AUDIT_SCOPE_FILE TDA_SORRY_AUDIT_COMPARATOR_TARGETS_FILE
 
 CACHE_PY="$ROOT/scripts/lib/incremental-cache.py"
 SCRATCH="$ROOT/.agents/scratch"
 mkdir -p "$SCRATCH"
 WORK="$(mktemp -d "$SCRATCH/incremental.XXXXXX")"
 trap 'rm -rf "$WORK" "$SCRATCH/incremental-audit-scope.txt" "$SCRATCH/incremental-audit-output.json"' EXIT
+
+sorry_markers_file="$WORK/sorry-markers.tsv"
+bash "$ROOT/scripts/lib/write-sorry-markers.sh" "$ROOT" TDA "$sorry_markers_file" \
+  || { echo "ERROR: could not map ALLOW_SORRY markers for the incremental audit." >&2; exit 1; }
+export TDA_SORRY_AUDIT_LIBRARY=TDA
+export TDA_SORRY_AUDIT_MARKERS_FILE="$sorry_markers_file"
 
 step() { echo "==> $*"; }
 
@@ -325,6 +332,8 @@ if [ "${#need_audit[@]}" -gt 0 ] || [ "$coverage_run" = 1 ]; then
   done
   if [ "${#need_audit[@]}" -gt 0 ]; then
     cat "$ROOT/scripts/lib/incremental-audit-body.lean" >>"$generated"
+    cat "$ROOT/scripts/lib/all-declarations-sorry-audit.lean" >>"$generated"
+    export TDA_SORRY_AUDIT_SCOPE_FILE="$SCRATCH/incremental-audit-scope.txt"
   else
     printf 'import Lean.Data.Json\n' >>"$generated"
   fi
@@ -335,6 +344,7 @@ if [ "${#need_audit[@]}" -gt 0 ] || [ "$coverage_run" = 1 ]; then
     echo "ERROR: incremental audit or Comparator coverage failed (modules audited: ${need_audit[*]-none})" >&2
     exit 1
   fi
+  unset TDA_SORRY_AUDIT_SCOPE_FILE
   if [ "$coverage_run" = 1 ]; then
     unresolved="$(grep -m1 '^COMPARATOR COVERAGE UNRESOLVED: ' "$WORK/selective.out")"
     if [ -n "$unresolved" ]; then

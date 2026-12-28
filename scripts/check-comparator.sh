@@ -13,6 +13,7 @@ set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 export PATH="$HOME/.elan/bin:$PATH"
+unset TDA_SORRY_AUDIT_SCOPE_FILE
 
 die() {
   printf 'ERROR: %s\n' "$1" >&2
@@ -23,7 +24,8 @@ die() {
 # inventory is passed to jq through a file (--slurpfile), never as a command-line argument
 # (--argjson), to stay well under ARG_MAX.
 pinned_targets_file="$(mktemp)" || die "could not create a temporary file for the pinned theorem inventory."
-trap 'rm -f "$pinned_targets_file"' EXIT
+audit_dir="$(mktemp -d)" || die "could not create a temporary directory for the all-declarations audit."
+trap 'rm -f "$pinned_targets_file"; rm -rf "$audit_dir"' EXIT
 
 [ "$#" -eq 0 ] || die "this wrapper accepts no command-line overrides; refusing sandbox bypass and externally supplied exports."
 
@@ -242,6 +244,29 @@ while IFS= read -r source; do
     done
   done <<< "$imported_modules"
 done <<< "$project_sources"
+
+# Audit every declaration in ComparatorChallenge itself. The shared Lean pass checks direct
+# sorryAx uses and permits one only when comparator.json names that exact theorem and its whole
+# proof value is `sorry`; ALLOW_SORRY markers still map to one declaration range as elsewhere.
+"$ROOT/scripts/lean.sh" lake build ComparatorChallenge \
+  || die "could not build ComparatorChallenge for the all-declarations audit."
+comparator_targets_file="$audit_dir/comparator-targets.txt"
+sorry_markers_file="$audit_dir/sorry-markers.tsv"
+audit_script="$audit_dir/comparator-sorry-audit.lean"
+jq -r '.theorem_names[]' "$CONFIG" > "$comparator_targets_file" \
+  || die "could not read Comparator theorem targets for the all-declarations audit."
+bash "$ROOT/scripts/lib/write-sorry-markers.sh" "$ROOT" ComparatorChallenge "$sorry_markers_file" \
+  || die "could not map ALLOW_SORRY markers in ComparatorChallenge."
+{
+  printf '%s\n' 'import ComparatorChallenge' 'import Lean.Util.CollectAxioms'
+  cat "$ROOT/scripts/lib/all-declarations-sorry-audit.lean"
+} > "$audit_script" || die "could not create the Comparator all-declarations audit."
+if ! TDA_SORRY_AUDIT_LIBRARY=ComparatorChallenge \
+  TDA_SORRY_AUDIT_MARKERS_FILE="$sorry_markers_file" \
+  TDA_SORRY_AUDIT_COMPARATOR_TARGETS_FILE="$comparator_targets_file" \
+  "$ROOT/scripts/lean.sh" lake env lean "$audit_script"; then
+  die "ComparatorChallenge all-declarations sorryAx audit failed."
+fi
 
 bwrap_path="$(command -v bwrap 2>/dev/null || true)"
 [ -n "$bwrap_path" ] || die "bubblewrap (bwrap) is unavailable; refusing to run Comparator without its sandbox."

@@ -61,6 +61,8 @@ DOMAIN_COMPARATOR_COVERAGE = b"tda-incremental-comparator-coverage-v1\0"
 AUDIT_TOOL_SOURCES = (
     "scripts/lib/incremental-cache.py",
     "scripts/lib/incremental-audit-body.lean",
+    "scripts/lib/all-declarations-sorry-audit.lean",
+    "scripts/lib/write-sorry-markers.sh",
     "scripts/check-incremental.sh",
     "scripts/lean-code-scan.awk",
     "scripts/lib/build-lock.sh",

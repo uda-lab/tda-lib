@@ -46,6 +46,7 @@ cd "$ROOT"
 export PATH="$HOME/.elan/bin:$PATH"
 
 unset TDA_COVERAGE_LIBRARY
+unset TDA_SORRY_AUDIT_SCOPE_FILE TDA_SORRY_AUDIT_COMPARATOR_TARGETS_FILE
 mkdir -p "$ROOT/.agents/scratch"
 work_dir="$(mktemp -d "$ROOT/.agents/scratch/coverage.XXXXXX")"
 trap 'rm -rf "$work_dir"' EXIT
@@ -59,9 +60,20 @@ if [ "$package" = frontier ]; then
 else
   cp scripts/check_axiom_coverage.lean "$SCRIPT"
 fi
+library=TDA
+source_root="$ROOT"
+if [ "$package" = frontier ]; then
+  library=TDAFrontier
+  source_root="$ROOT/frontier"
+fi
+markers_file="$work_dir/sorry-markers.tsv"
+bash "$ROOT/scripts/lib/write-sorry-markers.sh" "$source_root" "$library" "$markers_file"
+export TDA_SORRY_AUDIT_LIBRARY="$library"
+export TDA_SORRY_AUDIT_MARKERS_FILE="$markers_file"
 snapshot="${snapshot_out:-$work_dir/comparator-coverage-snapshot.json}"
 python3 -I -B scripts/lib/comparator-coverage.py step --package "$package" --repo "$ROOT" \
   --out-lean "$work_dir/comparator-coverage.lean" --out-json "$snapshot"
+cat "$ROOT/scripts/lib/all-declarations-sorry-audit.lean" >> "$SCRIPT"
 cat "$work_dir/comparator-coverage.lean" >> "$SCRIPT"
 if [ "$package" = frontier ]; then
   export TDA_COVERAGE_LIBRARY=TDAFrontier
