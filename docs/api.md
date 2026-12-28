@@ -2034,6 +2034,21 @@ stored threshold `0` and first feasible replacement threshold `1`. The Simplicia
 the ratios `1 / 1`, `3 / 2` and `10 / 1`, exact YES equality, strict NO, the exact `3 / 4` source
 value outside both promises, the empty override, and the typed reductions.
 
+`TDAFrontier.Simplicial.Localization.Approximation` defines `Approximates a d v`.
+On a wire `x` with a feasible threshold, it requires feasibility at `v x` and
+`d * v x ≤ a * t` for every feasible threshold `t`. `cycleNo_has_feasible` supplies a
+feasible threshold for any wire in `cycleNo a d`. For `0 < d ≤ a`,
+`approx_implies_P_eq_NP` takes a polynomial-time estimate under `encCycle` and `encNat` and
+proves `P enc = NP enc` for the supplied Boolean-list encoding `enc`. Its promise separator
+certifies the exact comparison `d * v x ≤ a * x.2.2`.
+
+`EmitsFactorApproximation a d emit` replaces the estimate by the true-bit count of a valid
+homologous cycle in the wire's edge order. `emitter_implies_P_eq_NP` gives the same collapse
+for an emitter certified polynomial time under `encCycle` and `encBits`. The Simplicial
+fixtures check the empty and filled optimum of zero, the unfilled optimum of three and its
+NO instance at threshold zero, acceptance at equality, the malformed empty-face record,
+and an emitted list of length three with support zero.
+
 `TDA.Simplicial.LocalizationTransferClientExamples` (imported by `TDA.Simplicial.Examples`) uses the
 rounding, the transfer and the wires as a client would.
 

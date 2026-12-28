@@ -1,8 +1,10 @@
 import TDAFrontier.Simplicial.Localization.ExactHardnessExamples
 import TDA.Simplicial.Localization.Wire
+import TDA.Simplicial.Localization.WireExamples
 import TDAFrontier.Simplicial.Localization.Gap
 import TDAFrontier.Simplicial.Localization.ParityWire
 import TDAFrontier.Simplicial.Localization.GapSource
+import TDAFrontier.Simplicial.Localization.Approximation
 import CslibFrontier.Computability.Complexity.Reduction
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
@@ -661,5 +663,166 @@ example (t : ℕ) : withEqBound (parityWire 10 []) t ∈ equationYes ↔ 1 ≤ t
 example (t : ℕ) : withCycleBound (emitUnit (parityWire 10 [])) t ∈ cycleYes ↔ 3 ≤ t :=
   emitUnit_min (s := parityWire 10 []) (parityWire_valid 10 []) 1
     (fun u => parityWire_empty_iff 10 u) t
+
+/-! ### Fixed-factor approximation fixtures -/
+
+open private wireSyntax wireComplex wireEdgeEquiv wireChain wireChain_at decodedCycle castCycle
+  cycleValid_retarget from TDA.Simplicial.Localization.Wire
+open private emptyTarget_yes emptyFace_rejected filledTriangleFaces filledTriangleTrue
+  filledTriangleTrue_valid from TDA.Simplicial.Localization.WireExamples
+
+private abbrev approximationEmpty : CycleWire := ([], [], 0)
+private abbrev approximationMalformed : CycleWire := ([[]], [], 0)
+
+example : withCycleBound approximationEmpty 0 ∈ cycleYes :=
+  emptyTarget_yes
+
+example (a d : ℕ) (hd : 0 < d) (v : CycleWire → ℕ) (hv : Approximates a d v) :
+    v approximationEmpty = 0 := by
+  have h := (hv approximationEmpty ⟨0, emptyTarget_yes⟩).2 0 emptyTarget_yes
+  rw [Nat.mul_zero] at h
+  by_contra hne
+  exact (Nat.not_lt_of_ge h) (Nat.mul_pos hd (Nat.pos_of_ne_zero hne))
+
+example : withCycleBound filledTriangleTrue 0 ∈ cycleYes :=
+  filledTriangle_zero_support_feasible
+
+private abbrev triangleBoundaryFaces : List (List ℕ) :=
+  [[0], [1], [2], [0, 1], [0, 2], [1, 2]]
+
+private abbrev unfilledTriangleWire (t : ℕ) : CycleWire :=
+  (triangleBoundaryFaces, [true, true, true], t)
+
+private theorem triangleBoundary_mem_filled {q : List ℕ} (h : q ∈ triangleBoundaryFaces) :
+    q ∈ filledTriangleFaces := by
+  simp [triangleBoundaryFaces] at h
+  rcases h with rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+
+private theorem triangleBoundary_card_le {q : List ℕ} (h : q ∈ triangleBoundaryFaces) :
+    q.toFinset.card ≤ 2 := by
+  simp [triangleBoundaryFaces] at h
+  rcases h with rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+
+private theorem unfilledTriangleWire_valid : cycleValid (unfilledTriangleWire 0) := by
+  have hfilled := filledTriangleTrue_valid.1
+  refine ⟨⟨?_, ?_, ?_, rfl⟩, ?_⟩
+  · intro q hq
+    exact hfilled.1 q (triangleBoundary_mem_filled hq)
+  · change triangleBoundaryFaces.Nodup
+    decide
+  · intro q hq u hu
+    have huSub := Finset.mem_powerset.mp (Finset.mem_erase.mp hu).2
+    have hcard := (Finset.card_le_card huSub).trans (triangleBoundary_card_le hq)
+    obtain ⟨p, hp, hpu⟩ := hfilled.2.2.1 q (triangleBoundary_mem_filled hq) u hu
+    have hnot : p ≠ [0, 1, 2] := by
+      intro hp'
+      subst p
+      have hc : u.card = 3 :=
+        (congrArg Finset.card hpu).symm.trans (by decide)
+      omega
+    exact ⟨p, by simpa [filledTriangleTrue, filledTriangleFaces, hnot] using hp, hpu⟩
+  · intro v hv
+    obtain ⟨q, hq, hqv⟩ := List.mem_flatten.mp hv
+    exact filledTriangleTrue_valid.2 v
+      (List.mem_flatten.mpr ⟨q, triangleBoundary_mem_filled hq, hqv⟩)
+
+private theorem unfilledTriangle_complex_eq :
+    wireComplex (unfilledTriangleWire 0) unfilledTriangleWire_valid.1 =
+      InternalLocalizationFixtures.unfilled := by
+  let C : FiniteComplex 3 := wireComplex (unfilledTriangleWire 0) unfilledTriangleWire_valid.1
+  change C = InternalLocalizationFixtures.unfilled
+  have hfaces : C.faces = InternalLocalizationFixtures.unfilled.faces := by
+    dsimp only [C]
+    decide +kernel
+  cases hC : C with
+  | mk faces hnonempty hdownClosed =>
+    cases hU : InternalLocalizationFixtures.unfilled with
+    | mk triangleFaces htriangleNonempty htriangleDownClosed =>
+      have hfaces' : faces = triangleFaces := by simpa [hC, hU] using hfaces
+      subst triangleFaces
+      rfl
+
+private theorem unfilledTriangle_cycle_eq
+    (h : wireComplex (unfilledTriangleWire 0) unfilledTriangleWire_valid.1 =
+      InternalLocalizationFixtures.unfilled) :
+    castCycle h (decodedCycle (unfilledTriangleWire 0) unfilledTriangleWire_valid) =
+      InternalLocalizationFixtures.onesCycle InternalLocalizationFixtures.unfilled
+        InternalLocalizationFixtures.unfilled_skel := by
+  cases h
+  apply Subtype.ext
+  funext e
+  let edges := wireEdgeEquiv (unfilledTriangleWire 0) unfilledTriangleWire_valid.1
+  obtain ⟨i, rfl⟩ := edges.surjective e
+  change wireChain (unfilledTriangleWire 0) unfilledTriangleWire_valid.1 (edges i) = 1
+  exact (wireChain_at (unfilledTriangleWire 0) unfilledTriangleWire_valid.1 i).trans
+    (by fin_cases i <;> rfl)
+
+private theorem attainable_cast {n : ℕ} {C D : FiniteComplex n} (h : C = D)
+    (z : Cycle1 C) (t : ℕ) :
+    attainable C (fun _ => 1) z t ↔ attainable D (fun _ => 1) (castCycle h z) t := by
+  cases h
+  rfl
+
+private theorem unfilledTriangleWire_yes_iff (t : ℕ) :
+    withCycleBound (unfilledTriangleWire 0) t ∈ cycleYes ↔ 3 ≤ t := by
+  have hretarget : withCycleBound (unfilledTriangleWire 0) t ∈ cycleYes ↔
+      attainable _ (fun _ => 1)
+        (decodedCycle (unfilledTriangleWire 0) unfilledTriangleWire_valid) t :=
+    ⟨fun ⟨_, h⟩ => h, fun h => ⟨unfilledTriangleWire_valid, h⟩⟩
+  refine hretarget.trans ((attainable_cast unfilledTriangle_complex_eq _ t).trans ?_)
+  rw [unfilledTriangle_cycle_eq]
+  constructor
+  · intro ht
+    by_contra h
+    exact InternalLocalizationFixtures.unfilled_not_two
+      (attainable_mono _ _ (show t ≤ 2 by omega) ht)
+  · intro ht
+    exact attainable_mono _ _ ht InternalLocalizationFixtures.unfilled_three
+
+example (a d : ℕ) (hd : 0 < d) : unfilledTriangleWire 0 ∈ cycleNo a d := by
+  refine ⟨unfilledTriangleWire_valid, fun t ht => ?_⟩
+  have ht' := (unfilledTriangleWire_yes_iff t).mp ht
+  change a * 0 < d * t
+  rw [Nat.mul_zero]
+  exact Nat.mul_pos hd (by omega)
+
+example (a : ℕ) (x : CycleWire) : x ∉ cycleNo a 0 := by
+  intro h
+  obtain ⟨t, ht⟩ := cycleNo_has_feasible a 0 x h
+  have hlt := h.2 t ht
+  rw [Nat.zero_mul] at hlt
+  exact Nat.not_lt_zero _ hlt
+
+private def boundaryEstimate (_ : CycleWire) : ℕ := 6
+
+example :
+    withCycleBound (unfilledTriangleWire 3) 3 ∈ cycleYes ∧
+      withCycleBound (unfilledTriangleWire 3) (boundaryEstimate (unfilledTriangleWire 3))
+        ∈ cycleYes ∧
+      decide (1 * boundaryEstimate (unfilledTriangleWire 3) ≤
+        2 * (unfilledTriangleWire 3).2.2) = true :=
+  ⟨(unfilledTriangleWire_yes_iff 3).mpr le_rfl,
+    (unfilledTriangleWire_yes_iff 6).mpr (by decide), by decide⟩
+
+private theorem approximationMalformed_no_threshold :
+    ¬ ∃ t, withCycleBound approximationMalformed t ∈ cycleYes := by
+  rintro ⟨t, hv, _⟩
+  exact emptyFace_rejected ((cycleValid_retarget approximationMalformed t).mp hv)
+
+example (a d : ℕ) (v : CycleWire → ℕ) :
+    (∃ t, withCycleBound approximationMalformed t ∈ cycleYes) →
+      withCycleBound approximationMalformed (v approximationMalformed) ∈ cycleYes ∧
+      ∀ t, withCycleBound approximationMalformed t ∈ cycleYes →
+        d * v approximationMalformed ≤ a * t :=
+  fun h => (approximationMalformed_no_threshold h).elim
+
+private def filledTriangleEmitter (_ : CycleWire) : List Bool := [false, false, false]
+
+example :
+    cycleHomologous filledTriangleTrue
+      (filledTriangleTrue.1, filledTriangleEmitter filledTriangleTrue, 0) ∧
+      (filledTriangleEmitter filledTriangleTrue).length = 3 ∧
+      (filledTriangleEmitter filledTriangleTrue).count true = 0 :=
+  ⟨filledTriangle_homologous_zero, rfl, rfl⟩
 
 end TDA.Simplicial.Localization
