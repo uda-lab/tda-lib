@@ -233,6 +233,89 @@ printf 'private axiom staging : True -- ALLOW_AXIOM: #1 staging\n' > "$tmp/stabl
 hits="$(LC_ALL=C awk -v mode=stable_axiom -f scripts/lean-code-scan.awk "$tmp/stable-axiom.lean" | wc -l)"
 if [ "$hits" -ne 1 ]; then echo "FAIL [stable:marked_axiom]: expected one declaration"; fail=1; fi
 
+# Interpolated strings and character literals inside interpolation holes.
+case_ interpolation_string_in_hole_sorryAx 1 0 <<'EOF'
+def d := s!"{s!"{sorryAx Nat false}"}"
+EOF
+case_ interpolation_string_in_hole_sorry 3 0 <<'EOF'
+def d := s!"{({ field := s!"admit \{ sorry /- {
+  /- } -/ (by sorry : Nat)}"
+  }, (by sorry : Nat))} and
+  {(by sorry : Nat)}"
+EOF
+case_ interpolation_char_in_hole_brace 1 0 <<'EOF'
+def d := s!"{(g '}', sorryAx Nat false)}"
+EOF
+case_ interpolation_char_in_hole_quote 1 0 <<'EOF'
+def d := s!"{('"', (by sorry : Nat))}"
+EOF
+case_ interpolation_raw_in_nested_hole 2 1 <<'EOF'
+def a := s!"{s!"{(r#"a" /- "b sorryAx axiom"#, sorryAx Nat false)}"}"
+def between := sorryAx Nat false
+axiom bad : False
+def b := s!"{s!"{r#"a" -/ "b sorryAx axiom"#}"}"
+EOF
+case_ interpolation_hole_comment_separates_tokens 3 0 <<'EOF'
+def c := s!"{(g/- x -/'}', sorryAx Nat false)}"
+def n := s!"{s!"{sorryAx/- x -/Nat false}"}"
+def s := s!"{s!"{(by/- x -/sorry : Nat)}"}"
+EOF
+case_ interpolation_hole_ordinary_string_argument 2 1 <<'EOF'
+def copyTexts! (x : String) := x
+def a := s!"{copyTexts! "{/-"}"
+def between := sorryAx Nat false
+axiom bad : False
+def b := s!"{copyTexts! "-/}"}"
+def c := s!"{s! "{sorryAx Nat false}"}"
+EOF
+case_ interpolation_top_level_ordinary_string_argument 2 1 <<'EOF'
+def copyTexts! (x : String) : String := x
+def a := copyTexts! "{'}'/-"
+def hidden := sorryAx Nat false
+axiom bad : False
+def b := copyTexts! "-/}"
+def d := (copyTexts! "{'}'--", sorryAx Nat false)
+EOF
+case_ interpolation_marker_in_string_argument 1 0 <<'EOF'
+def d := s!"{(copyTexts! "{a}", sorryAx Nat false, copyTexts! "{-- ALLOW_SORRY: #1
+}")}"
+EOF
+body="$(printf '%s\n' 'def d := s!"{copyTexts! "{/- alpha -/}"}"' |
+  LC_ALL=C awk -v mode=body -f scripts/lean-code-scan.awk)"
+n=$((n + 1))
+if [[ "$body" != *alpha* ]]; then echo "FAIL [interpolation_body_string_argument]: $body"; fail=1; fi
+# A macro may take an attached string argument: only built-in prefixes open nested strings.
+printf '%s\n' 'macro "copyTexts!" str : term => `("")' \
+  'def d := s!"{(copyTexts!"{/-", sorryAx Nat false, copyTexts!"-/}")}"' \
+  'def e := s!"{(copyTexts!"{/-", sorryAx Nat false)}"' > "$tmp/attached-string-argument.lean"
+case_ interpolation_top_level_attached_string_argument 1 1 <<'EOF'
+macro "copyTexts!" str : term => `("")
+def a := copyTexts!"{'}'/-"
+def hidden := sorryAx Nat false
+axiom bad : False
+def b := copyTexts!"-/}"
+EOF
+for mode in sorry body; do
+  n=$((n + 1))
+  status=0
+  out="$(LC_ALL=C awk -v mode="$mode" -f scripts/lean-code-scan.awk \
+    "$tmp/attached-string-argument.lean" 2>&1)" || status=$?
+  if [ "$status" -ne 0 ] || [ "$(grep -c sorryAx <<< "$out")" -ne 2 ]; then
+    echo "FAIL [interpolation_attached_string_argument:$mode]: status $status: $out"; fail=1
+  fi
+done
+printf '%s\n' 'def d := s!"{s!"unfinished' > "$tmp/unfinished-interpolation.lean"
+for following in "" "$tmp/interpolated_string.lean"; do
+  n=$((n + 1))
+  files=("$tmp/unfinished-interpolation.lean")
+  if [ -n "$following" ]; then files+=("$following"); fi
+  status=0
+  out="$(LC_ALL=C awk -v mode=sorry -f scripts/lean-code-scan.awk "${files[@]}" 2>&1)" || status=$?
+  if [ "$status" -ne 2 ] || [[ "$out" != *"unterminated nested interpolation"* ]]; then
+    echo "FAIL [interpolation_unfinished]: want scanner error, got $status: $out"; fail=1
+  fi
+done
+
 if [ "$fail" -eq 0 ]; then echo "guard lexer self-test OK ($n cases)"; else exit 1; fi
 
 # --- no-bare-Mathlib-import guard (scripts/check-no-bare-mathlib-import.sh) -----------------
