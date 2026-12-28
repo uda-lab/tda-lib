@@ -233,14 +233,15 @@ done
 # Run the real two-mode guard in isolated miniature repositories so the allow and every
 # disallowed declaration form are exercised without compiling Lean.
 csn=0; csfail=0
-comparator_sorry_guard_case() {  # comparator_sorry_guard_case <name> <want: 0 pass | 1 fail>
-  local name="$1" want="$2" d="$tmp/comparator-sorry-$1" got mode out
+comparator_sorry_guard_case() {  # comparator_sorry_guard_case <name> <want> [contract target]
+  local name="$1" want="$2" target="${3:-TDA.Fixture.target}" \
+    d="$tmp/comparator-sorry-$1" got mode out
   mkdir -p "$d/scripts/lib" "$d/ComparatorChallenge"
   cp scripts/check-no-sorry.sh scripts/lean-code-scan.awk "$d/scripts/"
   cp scripts/lib/check-comparator-sorry.py "$d/scripts/lib/"
   printf '%s\n' '{"challenge_module":"ComparatorChallenge.Reference",' \
     '"solution_module":"TDA.Library",' \
-    '"theorem_names":["TDA.Fixture.target"],"definition_names":[],' \
+    '"theorem_names":["'"$target"'"],"definition_names":[],' \
     '"permitted_axioms":["propext","Classical.choice","Quot.sound"]}' > "$d/comparator.json"
   printf 'import ComparatorChallenge.Reference\n' > "$d/ComparatorChallenge.lean"
   cat > "$d/ComparatorChallenge/Reference.lean"
@@ -282,6 +283,38 @@ comparator_sorry_guard_case qualified_relative_non_target 1 <<'EOF'
 namespace Other
 theorem TDA.Fixture.target : True := by sorry
 end Other
+EOF
+comparator_sorry_guard_case nested_named_section_after_namespace 0 \
+  TDA.Stability.Flow.target <<'EOF'
+namespace TDA
+namespace Stability
+section Named
+end Named
+theorem Flow.target : True := by sorry
+end Stability
+end TDA
+EOF
+comparator_sorry_guard_case dotted_namespace_end_root_target 0 A.B.target <<'EOF'
+namespace A.B
+end A.B
+theorem A.B.target : True := by sorry
+EOF
+comparator_sorry_guard_case dotted_namespace_end_does_not_leak 1 A.B.target <<'EOF'
+namespace A.B
+end A.B
+theorem target : True := by sorry
+EOF
+comparator_sorry_guard_case dotted_namespace_end_component_mismatch 1 A.B.target <<'EOF'
+namespace A.B
+end A
+theorem target : True := by sorry
+EOF
+comparator_sorry_guard_case bare_end_on_named_section 1 <<'EOF'
+namespace TDA
+section Named
+end
+theorem Fixture.target : True := by sorry
+end TDA
 EOF
 comparator_sorry_guard_case target_without_reference 1 <<'EOF'
 namespace TDA.Fixture
@@ -336,7 +369,7 @@ theorem target : True := by sorryAx True false
 end TDA.Fixture
 EOF
 if [ "$csfail" -eq 0 ]; then
-  echo "Comparator sorry guard self-test OK ($csn mode checks across 14 fixtures)"
+  echo "Comparator sorry guard self-test OK ($csn mode checks across 19 fixtures)"
 else
   exit 1
 fi

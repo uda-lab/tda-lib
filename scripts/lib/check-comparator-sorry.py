@@ -91,18 +91,22 @@ def read_code(root: Path, path: Path, scanner: Path) -> list[tuple[int, str]]:
     return rows
 
 
-def full_decl_name(namespace: list[str], raw: str) -> str:
+def current_namespace(scopes: list[tuple[str, str | None]]) -> str:
+    return ".".join(
+        name for scope_kind, name in scopes if scope_kind == "namespace" and name
+    )
+
+
+def full_decl_name(namespace: str, raw: str) -> str:
     if raw.startswith("_root_."):
         return raw.removeprefix("_root_.")
-    prefix = ".".join(namespace)
-    return f"{prefix}.{raw}" if prefix else raw
+    return f"{namespace}.{raw}" if namespace else raw
 
 
 def check_file(path: Path, root: Path, scanner: Path,
                targets: set[str]) -> tuple[list[str], set[str]]:
     errors: list[str] = []
     code_rows = read_code(root, path, scanner)
-    namespace: list[str] = []
     scopes: list[tuple[str, str | None]] = []
     active: Declaration | None = None
     declarations: list[Declaration] = []
@@ -117,38 +121,56 @@ def check_file(path: Path, root: Path, scanner: Path,
             if kind == "namespace":
                 raw = simple_name(rest)
                 if raw:
-                    parent = ".".join(namespace)
-                    full = f"{parent}.{raw}" if parent else raw
-                    scopes.append(("namespace", full))
-                    namespace.append(raw)
+                    components = raw.split(".")
+                    if any(not component for component in components):
+                        errors.append(
+                            f"{path}:{line_no}: malformed namespace components in ComparatorChallenge"
+                        )
+                    else:
+                        scopes.extend(("namespace", component) for component in components)
                 else:
                     errors.append(f"{path}:{line_no}: malformed namespace in ComparatorChallenge")
                 continue
             if kind == "section":
-                scopes.append(("section", simple_name(rest)))
+                section_name = simple_name(rest)
+                if rest and not section_name:
+                    errors.append(
+                        f"{path}:{line_no}: malformed section in ComparatorChallenge"
+                    )
+                else:
+                    scopes.append(("section", section_name))
                 continue
             if kind == "end":
                 end_name = simple_name(rest)
                 if end_name:
-                    match_at = None
-                    for i in range(len(scopes) - 1, -1, -1):
-                        scope_kind, scope_name = scopes[i]
-                        if scope_name:
-                            if scope_name == end_name or (
-                                scope_kind == "namespace" and scope_name.split(".")[-1] == end_name
-                            ):
-                                match_at = i
-                                break
-                    if match_at is None:
-                        errors.append(f"{path}:{line_no}: unmatched namespace end {end_name}")
+                    end_components = end_name.split(".")
+                    if any(not component for component in end_components):
+                        errors.append(
+                            f"{path}:{line_no}: malformed end components in ComparatorChallenge"
+                        )
                         continue
-                    scopes = scopes[:match_at]
-                    namespace = [name for scope_kind, name in scopes
-                                 if scope_kind == "namespace" and name]
-                elif scopes:
-                    scope_kind, _ = scopes.pop()
-                    if scope_kind == "namespace" and namespace:
-                        namespace.pop()
+                    count = len(end_components)
+                    innermost_names = [name for _, name in reversed(scopes[-count:])]
+                    if count > len(scopes) or innermost_names != list(reversed(end_components)):
+                        expected = ", ".join(
+                            "<anonymous>" if name is None else name
+                            for _, name in reversed(scopes[-count:])
+                        )
+                        errors.append(
+                            f"{path}:{line_no}: end {end_name} does not match the "
+                            f"innermost scope components ({expected or 'none'})"
+                        )
+                        continue
+                    del scopes[-count:]
+                elif not scopes:
+                    errors.append(f"{path}:{line_no}: unmatched bare end in ComparatorChallenge")
+                elif scopes[-1][1] is not None:
+                    scope_kind, scope_name = scopes[-1]
+                    errors.append(
+                        f"{path}:{line_no}: bare end cannot close named {scope_kind} {scope_name}"
+                    )
+                else:
+                    scopes.pop()
                 continue
             if kind in {"theorem", "lemma", "def", "abbrev", "instance", "structure", "class",
                         "inductive", "opaque", "axiom", "example"}:
@@ -156,7 +178,7 @@ def check_file(path: Path, root: Path, scanner: Path,
                 full_name = None
                 if (raw_name and kind in {"theorem", "lemma"}
                         and not modifiers.intersection({"private", "local"})):
-                    full_name = full_decl_name(namespace, raw_name)
+                    full_name = full_decl_name(current_namespace(scopes), raw_name)
                 active = Declaration(kind, full_name, line_no, [code])
                 continue
             # Other Lean commands terminate a previous declaration context.
