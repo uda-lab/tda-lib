@@ -46,7 +46,8 @@ cd "$ROOT"
 export PATH="$HOME/.elan/bin:$PATH"
 
 unset TDA_COVERAGE_LIBRARY
-unset TDA_SORRY_AUDIT_SCOPE_FILE TDA_SORRY_AUDIT_COMPARATOR_TARGETS_FILE
+unset TDA_SORRY_AUDIT_SCOPE_FILE TDA_SORRY_AUDIT_COMPARATOR_TARGETS_FILE \
+  TDA_SORRY_AUDIT_EXPECTED_MODULES_FILE
 mkdir -p "$ROOT/.agents/scratch"
 work_dir="$(mktemp -d "$ROOT/.agents/scratch/coverage.XXXXXX")"
 trap 'rm -rf "$work_dir"' EXIT

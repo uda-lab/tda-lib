@@ -86,6 +86,8 @@ class IncrementalCacheTest(unittest.TestCase):
 
         # Use the real Probability import graph with synthetic build artifacts and no Lean run.
         (cls.root / "TDA.lean").symlink_to(ROOT / "TDA/Probability.lean")
+        cls.marker_file = cls.root / "sorry-markers.tsv"
+        cls.marker_file.write_text("", encoding="ascii")
         (cls.root / "TDA/Probability").mkdir(parents=True)
         for path in sorted((ROOT / "TDA/Probability").glob("*.lean")):
             (cls.root / "TDA/Probability" / path.name).symlink_to(path)
@@ -93,7 +95,7 @@ class IncrementalCacheTest(unittest.TestCase):
             artifact = cls.cache["olean_path_for_module"](module)
             artifact.parent.mkdir(parents=True, exist_ok=True)
             artifact.write_text(module, encoding="utf-8")
-        cls.keys = run_helper(cls.root, "keys")
+        cls.keys = run_helper(cls.root, "keys", str(cls.marker_file))
         cls.key_for = dict(line.split("\t") for line in cls.keys.splitlines())
         cls.sidecar = cls.root / "audit.json"
         cls.sidecar.write_text(json.dumps({"modules": {
@@ -185,7 +187,7 @@ class IncrementalCacheTest(unittest.TestCase):
         read_spy = Mock(wraps=self.cache["read_nonempty"])
         with patch.dict(cmd_keys.__globals__, {"read_nonempty": read_spy}), \
              contextlib.redirect_stdout(io.StringIO()) as output:
-            self.assertEqual(cmd_keys([]), 0)
+            self.assertEqual(cmd_keys([str(self.marker_file)]), 0)
         reads = [call.args[0] for call in read_spy.call_args_list if ".olean" in call.args[0].name]
         bases = [self.cache["olean_path_for_module"](module) for module in self.key_for]
         self.assertCountEqual(reads, [*bases, split])

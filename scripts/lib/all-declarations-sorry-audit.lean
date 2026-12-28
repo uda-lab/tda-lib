@@ -69,6 +69,10 @@ private def auditAppendFailure (failures : Array String) (message : String) : Ar
     | some path => try auditReadScope path catch _ =>
         throwError "could not read the Comparator theorem target list"
     | none => pure ({} : Std.HashSet String)
+  let expectedModules ← match ← IO.getEnv "TDA_SORRY_AUDIT_EXPECTED_MODULES_FILE" with
+    | some path => try auditReadScope path catch _ =>
+        throwError "could not read the expected project module list"
+    | none => pure ({} : Std.HashSet String)
   let isScopedRun := !(← IO.getEnv "TDA_SORRY_AUDIT_SCOPE_FILE").isNone
   if isScopedRun && scope.isEmpty then
     throwError "the all-declarations audit scope is empty"
@@ -76,6 +80,12 @@ private def auditAppendFailure (failures : Array String) (message : String) : Ar
     throwError "the Comparator theorem target list is empty"
   let loadedModules : Std.HashSet String :=
     Std.HashSet.ofList (env.header.moduleNames.toList.map (·.toString))
+  for moduleName in expectedModules.toList do
+    unless auditIsProjectModule library moduleName do
+      throwError s!"expected module {moduleName} is outside the requested {library} library"
+    unless loadedModules.contains moduleName do
+      let sourcePath := String.intercalate "/" (moduleName.splitOn ".") ++ ".lean"
+      throwError s!"project source {sourcePath} was not loaded by import {library}"
   let selectedModules :=
     if isScopedRun then scope else
       loadedModules.fold (init := ({} : Std.HashSet String)) fun selected moduleName =>
@@ -92,7 +102,7 @@ private def auditAppendFailure (failures : Array String) (message : String) : Ar
     unless auditIsProjectModule library moduleName do
       failures := auditAppendFailure failures
         s!"marker module {moduleName} is outside the requested {library} library"
-    if !isScopedRun then
+    if !isScopedRun || selectedModules.contains moduleName then
       unless loadedModules.contains moduleName do
         failures := auditAppendFailure failures
           s!"marker module {moduleName} was not loaded by import {library}"

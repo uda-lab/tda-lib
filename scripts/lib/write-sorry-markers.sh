@@ -32,8 +32,14 @@ find "$source_root/$library" -type f -name '*.lean' -print0 >> "$sources_file"
 
 sources=()
 while IFS= read -r -d '' source; do
-  [[ "$source" != *[[:space:]]* ]] || {
-    echo "ERROR: Lean module paths with whitespace cannot be mapped to ALLOW_SORRY markers: $source" >&2
+  case "$source" in
+    "$source_root/$library.lean") relative="$library.lean" ;;
+    "$source_root/$library/"*) relative="${source#"$source_root"/}" ;;
+    *) echo "ERROR: source escaped $library sources: $source" >&2; exit 1 ;;
+  esac
+  module_stem="${relative%.lean}"
+  [[ "$module_stem" != *.* ]] || {
+    echo "ERROR: Lean source paths containing dots before the .lean extension cannot be mapped unambiguously to module names: $source" >&2
     exit 1
   }
   sources+=("$source")

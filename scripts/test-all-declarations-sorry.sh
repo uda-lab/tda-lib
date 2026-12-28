@@ -71,6 +71,18 @@ if grep -Fq 'AxiomAuditFixture.markedHole contains direct sorryAx' "$tmp/after.l
 fi
 echo 'PASS [all-declarations]: stop in def, stop in instance, macro-produced sorryAx and adjacent unmarked hole fail; exact marker stays scoped'
 
+# Dotted path components collapse distinct Lean source paths to the same dotted module name.
+mkdir -p "$tmp/TDA/Dot.Name"
+printf '%s\n' 'import Lean' 'def escaped : Nat := 0' > "$tmp/TDA/Dot.Name/Fixture.lean"
+status=0
+bash scripts/lib/write-sorry-markers.sh "$tmp" TDA "$tmp/dotted-markers.tsv" > "$tmp/dotted-path.log" 2>&1 || status=$?
+if [ "$status" -eq 0 ] || ! grep -Fq 'paths containing dots before the .lean extension' "$tmp/dotted-path.log"; then
+  cat "$tmp/dotted-path.log" >&2
+  echo 'FAIL [marker ownership]: dotted source path did not fail closed' >&2
+  exit 1
+fi
+echo 'PASS [marker ownership]: dotted source paths fail closed before module-name collisions'
+
 # The selective body must run the same scan for its named modules and marker map.
 mkdir -p "$tmp/.agents/scratch"
 printf '%s\n' 'TDA.AxiomAuditFixture' > "$tmp/.agents/scratch/incremental-audit-scope.txt"
@@ -102,6 +114,7 @@ echo 'PASS [incremental audit]: scoped declarations receive the same direct-use 
 comp="$tmp/comparator"
 mkdir -p "$comp/ComparatorChallenge"
 printf '%s\n' 'import ComparatorChallenge.Reference' > "$comp/ComparatorChallenge.lean"
+printf '%s\n' 'ComparatorChallenge' 'ComparatorChallenge.Reference' > "$comp/expected-modules.txt"
 cat > "$comp/ComparatorChallenge/Reference.lean" <<'LEAN'
 import Lean
 namespace TDA.Probability
@@ -119,6 +132,7 @@ comp_lean() {
     TDA_SORRY_AUDIT_LIBRARY=ComparatorChallenge \
     TDA_SORRY_AUDIT_MARKERS_FILE="$comp/markers.tsv" \
     TDA_SORRY_AUDIT_COMPARATOR_TARGETS_FILE="$comp/targets.txt" \
+    TDA_SORRY_AUDIT_EXPECTED_MODULES_FILE="$comp/expected-modules.txt" \
     "$ROOT/scripts/lean.sh" lean "$@")
 }
 if ! comp_lean -o ComparatorChallenge/Reference.olean ComparatorChallenge/Reference.lean > "$tmp/comparator-compile.log" 2>&1 || \
@@ -177,6 +191,30 @@ if [ "$status" -eq 0 ] || \
 fi
 echo 'PASS [Comparator exception]: exact whole-proof target is permitted; non-target definition, lemma, theorem, instance and marker fail'
 
+# Every ComparatorChallenge source must be imported by its audit root, even if it has no
+# sorryAx of its own. An unimported source with a hole must not disappear from the scan.
+cat > "$comp/ComparatorChallenge/Unloaded.lean" <<'LEAN'
+import Lean
+def unloadedHole : Nat := by
+  stop
+  exact 0
+LEAN
+comp_lean -o ComparatorChallenge/Unloaded.olean ComparatorChallenge/Unloaded.lean > "$tmp/comparator-unloaded-compile.log" 2>&1 || {
+  cat "$tmp/comparator-unloaded-compile.log" >&2
+  echo 'FAIL [Comparator modules]: unloaded source fixture did not compile' >&2
+  exit 1
+}
+printf '%s\n' 'ComparatorChallenge' 'ComparatorChallenge.Reference' 'ComparatorChallenge.Unloaded' > "$comp/expected-modules.txt"
+status=0
+comp_lean AllDeclarationAudit.lean > "$tmp/comparator-unloaded.log" 2>&1 || status=$?
+if [ "$status" -eq 0 ] || ! grep -Fq 'ComparatorChallenge/Unloaded.lean was not loaded' "$tmp/comparator-unloaded.log"; then
+  cat "$tmp/comparator-unloaded.log" >&2
+  echo 'FAIL [Comparator modules]: an unloaded source escaped the Comparator audit' >&2
+  exit 1
+fi
+printf '%s\n' 'ComparatorChallenge' 'ComparatorChallenge.Reference' > "$comp/expected-modules.txt"
+echo 'PASS [Comparator modules]: an unimported source fails with its source path'
+
 # An empty Comparator target list is invalid input, never an implicit no-exception contract.
 : > "$comp/targets.txt"
 status=0
@@ -200,3 +238,23 @@ if [ "$status" -eq 0 ] || ! grep -Fq 'could not read the all-declarations sorry 
   exit 1
 fi
 echo 'PASS [malformed input]: malformed marker map fails closed'
+
+# A marker-only edit must invalidate the audit record even when the compiled artifact digest
+# remains exactly the same.
+python3 - "$ROOT/scripts/lib/incremental-cache.py" <<'PY'
+import hashlib
+import importlib.util
+import sys
+
+spec = importlib.util.spec_from_file_location("incremental_cache_fixture", sys.argv[1])
+cache = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(cache)
+common = (b"toolchain", b"manifest", b"tools", b"allowlist")
+artifacts = {"TDA.Fixture": hashlib.sha256(b"unchanged olean").digest()}
+closure = ["TDA.Fixture"]
+before = cache.module_key(closure, common, artifacts, {"TDA.Fixture": b"17"})
+after = cache.module_key(closure, common, artifacts, {})
+if before == after:
+    raise SystemExit("marker eligibility change reused the old module key")
+print("PASS [incremental marker key]: marker-only eligibility change invalidates the same artifact key")
+PY

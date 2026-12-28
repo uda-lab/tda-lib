@@ -24,7 +24,8 @@ export PATH="$HOME/.elan/bin:$PATH"
 # assignment at this file's own hit-path call site can ever set it for a `check-comparator.sh`
 # invocation this file makes.
 unset TDA_COMPARATOR_SKIP_SANDBOXED_RUN
-unset TDA_SORRY_AUDIT_SCOPE_FILE TDA_SORRY_AUDIT_COMPARATOR_TARGETS_FILE
+unset TDA_SORRY_AUDIT_SCOPE_FILE TDA_SORRY_AUDIT_COMPARATOR_TARGETS_FILE \
+  TDA_SORRY_AUDIT_EXPECTED_MODULES_FILE
 
 CACHE_PY="$ROOT/scripts/lib/incremental-cache.py"
 SCRATCH="$ROOT/.agents/scratch"
@@ -135,7 +136,7 @@ fi
 # --- Compute every module's current key (needed in both modes, to refresh records) --------
 keys_output=""
 keys_status=0
-keys_output="$(python3 -I -B "$CACHE_PY" keys)" || keys_status=$?
+keys_output="$(python3 -I -B "$CACHE_PY" keys "$sorry_markers_file")" || keys_status=$?
 if [ "$keys_status" -ne 0 ]; then
   [ -n "$fallback_reason" ] || fallback_reason="module key computation failed (see stderr above)"
   keys_output=""

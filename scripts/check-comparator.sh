@@ -251,10 +251,24 @@ done <<< "$project_sources"
 "$ROOT/scripts/lean.sh" lake build ComparatorChallenge \
   || die "could not build ComparatorChallenge for the all-declarations audit."
 comparator_targets_file="$audit_dir/comparator-targets.txt"
+comparator_modules_file="$audit_dir/comparator-source-modules.txt"
 sorry_markers_file="$audit_dir/sorry-markers.tsv"
 audit_script="$audit_dir/comparator-sorry-audit.lean"
 jq -r '.theorem_names[]' "$CONFIG" > "$comparator_targets_file" \
   || die "could not read Comparator theorem targets for the all-declarations audit."
+while IFS= read -r source; do
+  [ -n "$source" ] || continue
+  case "$source" in
+    "$ROOT/ComparatorChallenge.lean"|"$ROOT/ComparatorChallenge/"*) ;;
+    *) continue ;;
+  esac
+  relative_source="${source#"$ROOT"/}"
+  module_name="${relative_source%.lean}"
+  module_name="${module_name//\//.}"
+  printf '%s\n' "$module_name" >> "$comparator_modules_file"
+done <<< "$project_sources"
+LC_ALL=C sort -u "$comparator_modules_file" -o "$comparator_modules_file" \
+  || die "could not sort ComparatorChallenge source modules for the all-declarations audit."
 bash "$ROOT/scripts/lib/write-sorry-markers.sh" "$ROOT" ComparatorChallenge "$sorry_markers_file" \
   || die "could not map ALLOW_SORRY markers in ComparatorChallenge."
 {
@@ -264,6 +278,7 @@ bash "$ROOT/scripts/lib/write-sorry-markers.sh" "$ROOT" ComparatorChallenge "$so
 if ! TDA_SORRY_AUDIT_LIBRARY=ComparatorChallenge \
   TDA_SORRY_AUDIT_MARKERS_FILE="$sorry_markers_file" \
   TDA_SORRY_AUDIT_COMPARATOR_TARGETS_FILE="$comparator_targets_file" \
+  TDA_SORRY_AUDIT_EXPECTED_MODULES_FILE="$comparator_modules_file" \
   "$ROOT/scripts/lean.sh" lake env lean "$audit_script"; then
   die "ComparatorChallenge all-declarations sorryAx audit failed."
 fi
