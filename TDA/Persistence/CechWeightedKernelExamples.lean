@@ -1,6 +1,3 @@
--- Must stay first: `Disjoint` on `Set (ℝ × ℝ)` in `empty_coincide`, `self_bounds`,
--- `Repeated.cech_bounds` and `ThreePoints.arctan_bounds` then uses `ChainCompletePartialOrder`.
-import Mathlib.Order.ConditionallyCompletePartialOrder.Defs
 import TDA.Persistence.CechPersistenceImage
 import TDA.Persistence.CechStabilityExamples
 import TDA.Persistence.ArctanWeightExamples
