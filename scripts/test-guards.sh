@@ -1176,6 +1176,9 @@ EOF
 include_str_case escaped_identifier 1 <<'EOF'
 def source : String := «include_str» "fixture.txt"
 EOF
+include_str_case nested_escaped_identifier_then_code 1 <<'EOF'
+def «my «include_str» : String := include_str "fixture.txt"
+EOF
 include_str_case root_module 1 TDA.lean <<'EOF'
 def source : String := include_str "fixture.txt"
 EOF
@@ -1208,7 +1211,11 @@ cp scripts/lib/build-change-classifier.py "$malformed/scripts/lib/"
 cat > "$malformed/bin/python3" <<'EOF'
 #!/usr/bin/env bash
 if [ "${@: -1}" = --source-dirs ]; then
-  printf '4\0TDA/\0'
+  if [ "${OVERFLOW_COUNT:-}" = 1 ]; then
+    printf '18446744073709551617\0Bench/\0'
+  else
+    printf '4\0TDA/\0'
+  fi
 else
   printf '4\0TDA.lean\0Bench/ErosionFixture.lean\0ComparatorChallenge.lean\0frontier/TDAFrontier.lean\0'
 fi
@@ -1221,4 +1228,45 @@ if [ "$malformed_status" -eq 0 ] || \
   echo "FAIL [include-str:truncated_source_dir_stream]: status $malformed_status: $malformed_output" >&2
   exit 1
 fi
-echo "include_str guard fixtures OK (11 cases plus malformed source-dir stream)"
+overflow_output="$(cd "$malformed" && PATH="$malformed/bin:$PATH" OVERFLOW_COUNT=1 \
+  bash scripts/check-no-include-str.sh 2>&1)" && overflow_status=0 || overflow_status=$?
+if [ "$overflow_status" -eq 0 ] || \
+   ! grep -Fq 'source directory list count is missing or invalid' <<<"$overflow_output"; then
+  echo "FAIL [include-str:overflowing_source_dir_count]: status $overflow_status: $overflow_output" >&2
+  exit 1
+fi
+echo "PASS [include-str:overflowing_source_dir_count]"
+
+if [ -e /dev/full ]; then
+  full="$tmp/include-str-full-write"
+  mkdir -p "$full/bin" "$full/scripts/lib"
+  cp scripts/check-no-include-str.sh scripts/lean-code-scan.awk "$full/scripts/"
+  cp scripts/lib/build-change-classifier.py "$full/scripts/lib/"
+  cat > "$full/bin/python3" <<'EOF'
+#!/usr/bin/env bash
+if [ "${@: -1}" = --source-dirs ]; then
+  printf '4\0TDA/\0Bench/\0ComparatorChallenge/\0frontier/TDAFrontier/\0'
+else
+  printf '4\0TDA.lean\0Bench/ErosionFixture.lean\0ComparatorChallenge.lean\0frontier/TDAFrontier.lean\0'
+fi
+EOF
+  real_mktemp="$(command -v mktemp)"
+  cat > "$full/bin/mktemp" <<EOF
+#!/usr/bin/env bash
+tmp_dir="\$("$real_mktemp" -d)"
+ln -s /dev/full "\$tmp_dir/source-dirs"
+printf '%s\\n' "\$tmp_dir"
+EOF
+  chmod +x "$full/bin/python3" "$full/bin/mktemp"
+  full_output="$(cd "$full" && PATH="$full/bin:$PATH" \
+    bash scripts/check-no-include-str.sh 2>&1)" && full_status=0 || full_status=$?
+  if [ "$full_status" -eq 0 ] || \
+     ! grep -Fq 'cannot write project Lean source directory list records' <<<"$full_output"; then
+    echo "FAIL [include-str:record_copy_write_failure]: status $full_status: $full_output" >&2
+    exit 1
+  fi
+  echo "PASS [include-str:record_copy_write_failure]"
+else
+  echo "SKIP [include-str:record_copy_write_failure]: /dev/full is unavailable on this host"
+fi
+echo "include_str guard fixtures OK (12 source cases, malformed-count cases, and checked write failure)"

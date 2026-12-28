@@ -4,6 +4,7 @@
 # Comments and string literals are ignored by the shared Lean lexer.
 # The lexer does not recognise every interpolation form; this guard inherits those accepted limits
 # (see Issue #1954).
+# Escaped names spelled `«include_str»` may also be rejected; this is fail-closed.
 # Residual limitation: other elaboration-time file reads (`IO` in `run_cmd`, `#eval`, or custom
 # elaborators) are not detected.
 set -euo pipefail
@@ -33,14 +34,20 @@ read_source_records() {
   fi
   exec 3< "$stream"
   if ! IFS= read -r -d '' expected_count <&3 || \
-      [[ ! "$expected_count" =~ ^[1-9][0-9]*$ ]]; then
+      [[ ! "$expected_count" =~ ^[0-9]{1,6}$ ]] || \
+      [[ ! "$expected_count" =~ [1-9] ]]; then
     echo "ERROR: project Lean $label count is missing or invalid." >&2
     exec 3<&-
     return 1
   fi
+  expected_count=$((10#$expected_count))
   count=0
   declare -A seen_records=()
-  : > "$records"
+  if ! : > "$records"; then
+    echo "ERROR: cannot write project Lean $label records." >&2
+    exec 3<&-
+    return 1
+  fi
   while IFS= read -r -d '' record <&3; do
     if [ -z "$record" ]; then
       echo "ERROR: project Lean $label contains an empty record." >&2
@@ -58,7 +65,11 @@ read_source_records() {
       return 1
     fi
     seen_records[$record]=1
-    printf '%s\0' "$record" >> "$records"
+    if ! printf '%s\0' "$record" >> "$records"; then
+      echo "ERROR: cannot write project Lean $label records." >&2
+      exec 3<&-
+      return 1
+    fi
     count=$((count + 1))
   done
   exec 3<&-
@@ -106,7 +117,6 @@ while IFS= read -r -d '' source_file; do
       -e 's/sorryAx/TDA_MASKED_SORRYAX/g' \
       -e 's/sorry/TDA_MASKED_SORRY/g' \
       -e 's/admit/TDA_MASKED_ADMIT/g' \
-      -e 's/«include_str»/sorryAx/g' \
       -e 's/include_str/sorryAx/g' "$source_file" > "$scan_file"; then
     echo "ERROR: cannot prepare Lean source '$source_file' for the shared lexer." >&2
     exit 1
