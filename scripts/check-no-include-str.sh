@@ -22,6 +22,11 @@ if [ ! -s "$dirs" ]; then
   echo "ERROR: project Lean source directory list is empty." >&2
   exit 1
 fi
+last_byte="$(tail -c 1 "$dirs" | od -An -tu1 | tr -d '[:space:]')"
+if [ "$last_byte" != 0 ]; then
+  echo "ERROR: project Lean source directory list is not NUL terminated." >&2
+  exit 1
+fi
 
 while IFS= read -r -d '' source_dir; do
   if [ ! -d "$source_dir" ]; then

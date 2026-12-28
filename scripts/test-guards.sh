@@ -1166,4 +1166,41 @@ EOF
 include_str_case root_module 1 TDA.lean <<'EOF'
 def source : String := include_str "fixture.txt"
 EOF
-echo "include_str guard fixtures OK (6 cases)"
+include_str_case nested_interpolation_code 1 <<'EOF'
+def source : String := s!"{s!"{include_str "fixture.txt"}"}"
+EOF
+include_str_case interpolation_character_brace 1 <<'EOF'
+def source : String := s!"{let _ := '}'; include_str "fixture.txt"}"
+EOF
+include_str_case raw_string_in_interpolation 0 <<'EOF'
+def source : String := s!"{r#"a "include_str" b"#}"
+EOF
+include_str_case escaped_identifier_in_interpolation 1 <<'EOF'
+def source : String := s!"{«include_str» "fixture.txt"}"
+EOF
+include_str_case longer_escaped_identifier 0 <<'EOF'
+def source : String := «my include_str»
+EOF
+
+# The source-directory stream is a binary protocol: an unterminated final record must not be
+# silently discarded by Bash's read -d loop.
+malformed="$tmp/include-str-malformed-dirs"
+mkdir -p "$malformed/bin" "$malformed/TDA" "$malformed/ComparatorChallenge" \
+  "$malformed/frontier/TDAFrontier" "$malformed/scripts/lib"
+: > "$malformed/TDA.lean"; : > "$malformed/ComparatorChallenge.lean"
+: > "$malformed/frontier/TDAFrontier.lean"
+cp scripts/check-no-include-str.sh scripts/lean-code-scan.awk "$malformed/scripts/"
+cp scripts/lib/build-change-classifier.py "$malformed/scripts/lib/"
+cat > "$malformed/bin/python3" <<'EOF'
+#!/usr/bin/env bash
+printf 'TDA/\0frontier/TDAFrontier/'
+EOF
+chmod +x "$malformed/bin/python3"
+malformed_output="$(cd "$malformed" && PATH="$malformed/bin:$PATH" bash scripts/check-no-include-str.sh 2>&1)" \
+  && malformed_status=0 || malformed_status=$?
+if [ "$malformed_status" -eq 0 ] || \
+   ! grep -Fq 'source directory list is not NUL terminated' <<<"$malformed_output"; then
+  echo "FAIL [include-str:unterminated_source_dir_stream]: status $malformed_status: $malformed_output" >&2
+  exit 1
+fi
+echo "include_str guard fixtures OK (11 cases plus malformed source-dir stream)"

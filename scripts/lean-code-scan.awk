@@ -29,8 +29,9 @@
 # (`normalizeEscapedModule`) before comparing against a plain module name: `import
 # «ComparatorChallenge»` and `import TDA.«Probability».SamplingCoverage` are recognised the
 # same as their unescaped spelling, matching Lean's own treatment of `«…»` as mere syntax for
-# writing an identifier, not a different name. mode=include-str retains the escaped identifier
-# text so it can reject the `include_str` token there too.
+# writing an identifier, not a different name. mode=include-str keeps only the exact escaped
+# identifier `«include_str»` visible as the `include_str` token; other escaped identifiers stay
+# opaque.
 #
 # Lexing rules (state is reset per file):
 #   * block comments `/- … -/` nest and may span lines, and leave a space in the code stream (they
@@ -95,7 +96,8 @@ FNR == 1 {
     }
   }
   if (mode == "import" || mode == "imports") { import_file = FILENAME; import_code = "" }
-  depth = 0; inStr = 0; rawHashes = -1; interp = 0; hole = 0; holeStr = 0; holeCmt = 0
+  depth = 0; inStr = 0; rawHashes = -1; interp = 0; hole = 0; holeStr = 0; holeRawHashes = -1; holeCmt = 0
+  nestedInterpDepth = 0
 }
 mode == "import-lines" && hdone { next }
 {
@@ -117,11 +119,49 @@ mode == "import-lines" && hdone { next }
         i++; continue
       }
       if (inLine) { i++; continue }                # `--` inside a hole: rest of line is comment
-      if (holeStr) { if (c == "\\") { i += 2; continue } if (c == "\"") holeStr = 0; i++; continue }
+      if (holeStr) {
+        if (holeRawHashes >= 0) {
+          if (c == "\"" && substr(line, i + 1, holeRawHashes) == hashes(holeRawHashes)) {
+            h = holeRawHashes; holeStr = 0; holeRawHashes = -1; i += 1 + h; continue
+          }
+          i++; continue
+        }
+        if (c == "\\") { i += 2; continue }
+        if (c == "\"") holeStr = 0
+        i++; continue
+      }
       if (substr(line, i, LG) == G) { j = skipGuillemets(line, i); code = code opaqueEscape(line, i, j); i = j; continue }
       if (two == "/-") { holeCmt = 1; i += 2; continue }
       if (two == "--") { inLine = 1; trailing = substr(line, i); i += 2; continue }
-      if (c == "\"") { holeStr = 1; code = code "\"\""; i++; continue }
+      if (c == "r" && (code == "" || substr(code, length(code), 1) !~ /[A-Za-z0-9_.!?]/)) {
+        j = i + 1; h = 0
+        while (substr(line, j, 1) == "#") { h++; j++ }
+        if (substr(line, j, 1) == "\"") {
+          holeStr = 1; holeRawHashes = h; code = code "\"\""; i = j + 1; continue
+        }
+      }
+      if (c == "\"") {
+        if (code ~ /[A-Za-z0-9_]![[:space:]]*$/) {
+          nestedInterpDepth++; outerHole[nestedInterpDepth] = hole; hole = 0
+          i++; continue
+        }
+        holeStr = 1; holeRawHashes = -1; code = code "\"\""; i++; continue
+      }
+      if (c == q) {
+        prev = (code == "") ? "" : substr(code, length(code), 1)
+        if (prev == "" || (prev !~ /[A-Za-z0-9_.!?]/ && prev != q)) {
+          c1 = substr(line, i + 1, 1)
+          if ((c1 in seqlen) && substr(line, i + 1 + seqlen[c1], 1) == q) {
+            code = code "''"; i += 2 + seqlen[c1]; continue
+          }
+          if (substr(line, i + 1, 1) == "\\" && substr(line, i + 3, 1) == q) {
+            code = code "''"; i += 4; continue
+          }
+          if (substr(line, i + 1, 1) != q && substr(line, i + 2, 1) == q) {
+            code = code "''"; i += 3; continue
+          }
+        }
+      }
       if (c == "{") { hole++ } else if (c == "}") { hole--; if (hole == 0) { code = code " "; i++; continue } }
       code = code c; i++; continue
     }
@@ -134,7 +174,13 @@ mode == "import-lines" && hdone { next }
       }
       if (c == "\\") { i += 2; continue }
       if (interp && c == "{") { hole = 1; code = code " "; i++; continue }
-      if (c == "\"") { inStr = 0; interp = 0; code = code "\"\"" }
+      if (c == "\"") {
+        code = code "\"\""
+        if (nestedInterpDepth > 0) {
+          hole = outerHole[nestedInterpDepth]; delete outerHole[nestedInterpDepth]
+          nestedInterpDepth--; interp = 1
+        } else { inStr = 0; interp = 0 }
+      }
       i++; continue
     }
     if (depth > 0) {
@@ -146,7 +192,7 @@ mode == "import-lines" && hdone { next }
     if (substr(line, i, LG) == G) {
       j = skipGuillemets(line, i)
       keepEscapes = mode == "import" || mode == "imports" || mode == "import-lines" ||
-        mode == "body" || mode == "include-str"
+        mode == "body"
       code = code (keepEscapes ? substr(line, i, j - i) : opaqueEscape(line, i, j))
       i = j; continue
     }
@@ -209,6 +255,7 @@ END {
 # that in the sorry modes `«sorryAx»` names the axiom behind `sorry` and appears as ` sorryAx `, a
 # whole token visible to the sorry rule whatever follows the closing guillemet.
 function opaqueEscape(s, i, j) {
+  if (mode == "include-str" && substr(s, i + LG, j - i - LG - LGC) == "include_str") return " include_str "
   return ((mode == "sorry" || mode == "stable") && substr(s, i + LG, j - i - LG - LGC) == "sorryAx") ? " sorryAx " : "«x»"
 }
 # True if `s` (a line's code stream) holds one of `words` (an alternation of names) as a whole

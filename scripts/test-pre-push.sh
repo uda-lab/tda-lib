@@ -731,6 +731,7 @@ classifier = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(classifier)
 
 configured = []
+configured_frontier = []
 for package_file, package_dir in (("lakefile.toml", ""),
                                   ("frontier/lakefile.toml", "frontier")):
     with open(os.path.join(repo, package_file), "rb") as lakefile:
@@ -747,16 +748,25 @@ for package_file, package_dir in (("lakefile.toml", ""),
             path = os.path.normpath(os.path.join(package_dir, package_src,
                                                  library.get("srcDir", "."),
                                                  *root.split(".")))
-            configured.append(os.fsencode(path.rstrip("/") + "/"))
+            source_dir = os.fsencode(path.rstrip("/") + "/")
+            configured.append(source_dir)
+            if package_dir == "frontier":
+                configured_frontier.append(source_dir)
 
 if tuple(sorted(configured)) != tuple(sorted(classifier.PROJECT_SOURCE_DIRS)):
     raise SystemExit(
         f"classifier source dirs {classifier.PROJECT_SOURCE_DIRS!r} do not match "
         f"Lake roots {configured!r}"
     )
+if tuple(sorted(configured_frontier)) != tuple(sorted(classifier.FRONTIER_SOURCE_DIRS)):
+    raise SystemExit(
+        f"classifier Frontier source dirs {classifier.FRONTIER_SOURCE_DIRS!r} do not match "
+        f"Frontier Lake roots {configured_frontier!r}"
+    )
 PY
 then
   pass classifier_source_dirs_match_lake_roots
+  pass classifier_frontier_source_dirs_match_lake_roots
 else
   fail classifier_source_dirs_match_lake_roots \
     "classifier source dirs differ from Lake configuration"
