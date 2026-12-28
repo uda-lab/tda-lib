@@ -1946,6 +1946,13 @@ validity of the output, gives its tripled threshold, and identifies its unit-wei
 at every replacement threshold with `unitLE`. `emitUnit_iff` identifies membership in
 `equationYes` with membership of the emitted instance in `cycleYes`. The fixtures in
 `TDA.Simplicial.Localization.WireExamples` exercise emitted edge bits and rejected records.
+
+`cycleHomologous x y` requires valid cycle wires with the same face list whose decoded cycles
+differ by a boundary. `cycleHomologous_refl` applies to every valid wire.
+`cycleHomologous_support_feasible` gives membership in `cycleYes` for the reference wire `x`
+with its threshold replaced by the number of true bits in `y`. The explicit filled-triangle
+fixtures `filledTriangle_homologous_zero` and `filledTriangle_zero_support_feasible` show that
+the three-edge reference is homologous to the zero cycle and feasible at threshold zero.
 The separate `frontier/` package exposes
 `TDA.Simplicial.Localization.equationYes_polyTimeReducible_refl`: for any embedding
 `enc : EquationWire ↪ List Bool`, the equation-wire YES problem reduces to itself in
