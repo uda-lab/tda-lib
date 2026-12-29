@@ -283,8 +283,10 @@ private theorem composeLiftHom {C : Type*} [Category C]
   simp only [Iso.trans_hom, hs, Category.id_comp, hq]
 
 set_option backward.defeqAttrib.useBackward true in
-/-- A linear chain map lifts oriented tuples by `ULift.up`. For every cycle its image
-represents the class obtained by applying the order-free homology lift isomorphism. -/
+/-- For the internally chosen orders, there is a degree-`n` linear map that sends each
+oriented tuple whose vertex set is a face of `K` to its lift along `ULift.up`. It sends each
+cycle `z` to the underlying chain of a lifted cycle whose class is the image of
+`ULift.up (simplicialHomologyClass R K n z)` under the order-free homology lift isomorphism. -/
 theorem simplicialHomologyOrderFreeULiftIso_chain_classes
     {V : Type u} (K : PreAbstractSimplicialComplex V)
     (R : Type v) [Ring R] (n : ℕ) :
