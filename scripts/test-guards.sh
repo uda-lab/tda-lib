@@ -232,10 +232,11 @@ done
 # ComparatorChallenge may use sorry only as the entire proof of a configured theorem target.
 # Run the real two-mode guard in isolated miniature repositories so the allow and every
 # disallowed declaration form are exercised without compiling Lean.
-csn=0; csfail=0
-comparator_sorry_guard_case() {  # comparator_sorry_guard_case <name> <want> [contract target]
-  local name="$1" want="$2" target="${3:-TDA.Fixture.target}" \
+csn=0; cscases=0; csfail=0
+comparator_sorry_guard_case() {  # comparator_sorry_guard_case <name> <want> [target] [required output]
+  local name="$1" want="$2" target="${3:-TDA.Fixture.target}" expected="${4:-}" \
     d="$tmp/comparator-sorry-$1" got mode out
+  cscases=$((cscases + 1))
   mkdir -p "$d/scripts/lib" "$d/ComparatorChallenge"
   cp scripts/check-no-sorry.sh scripts/lean-code-scan.awk "$d/scripts/"
   cp scripts/lib/check-comparator-sorry.py "$d/scripts/lib/"
@@ -256,6 +257,10 @@ comparator_sorry_guard_case() {  # comparator_sorry_guard_case <name> <want> [co
     if { [ "$want" -eq 0 ] && [ "$got" -ne 0 ]; } || \
        { [ "$want" -eq 1 ] && [ "$got" -eq 0 ]; }; then
       echo "FAIL [comparator-sorry:$name:$mode]: want $want got $got: $out"
+      csfail=1
+    fi
+    if [ -n "$expected" ] && [[ "$out" != *"$expected"* ]]; then
+      echo "FAIL [comparator-sorry:$name:$mode]: missing expected output '$expected': $out"
       csfail=1
     fi
   done
@@ -295,6 +300,116 @@ comparator_sorry_guard_case root_qualified_target_in_namespace 0 <<'EOF'
 namespace Other
 theorem _root_.TDA.Fixture.target : True := by sorry
 end Other
+EOF
+comparator_sorry_guard_case target_explicit_universe_binders 0 <<'EOF'
+theorem TDA.Fixture.target.{u_1, u_2, u_3} : True := by sorry
+EOF
+comparator_sorry_guard_case target_private_preceding_explicit_universes 1 \
+  TDA.Fixture.target 'Comparator contract target TDA.Fixture.target is not declared as a public theorem' <<'EOF'
+private
+theorem TDA.Fixture.target.{u_1, u_2, u_3} : True := by sorry
+EOF
+comparator_sorry_guard_case target_private_preceding_no_universes 1 \
+  TDA.Fixture.target 'Comparator contract target TDA.Fixture.target is not declared as a public theorem' <<'EOF'
+private
+theorem TDA.Fixture.target : True := by sorry
+EOF
+comparator_sorry_guard_case target_private_multiline_modifiers 1 \
+  TDA.Fixture.target 'Comparator contract target TDA.Fixture.target is not declared as a public theorem' <<'EOF'
+private
+/-- A doc comment does not detach the visibility modifier. -/
+noncomputable
+theorem TDA.Fixture.target : True := by sorry
+EOF
+comparator_sorry_guard_case target_modifier_with_unexpected_code 1 \
+  TDA.Fixture.target 'Comparator modifier/attribute prefix could not be attached to a declaration' <<'EOF'
+private unexpected
+theorem TDA.Fixture.target : True := by sorry
+EOF
+comparator_sorry_guard_case target_private_nonrec_prefix 1 \
+  TDA.Fixture.target 'Comparator contract target TDA.Fixture.target is not declared as a public theorem' <<'EOF'
+private nonrec
+theorem TDA.Fixture.target : True := by sorry
+EOF
+comparator_sorry_guard_case target_private_nonrec_same_line 1 \
+  TDA.Fixture.target 'Comparator contract target TDA.Fixture.target is not declared as a public theorem' <<'EOF'
+private nonrec theorem TDA.Fixture.target : True := by sorry
+EOF
+comparator_sorry_guard_case target_nested_attribute_modifier_unexpected 1 \
+  TDA.Fixture.target \
+  'Comparator modifier/attribute prefix could not be attached to a declaration' <<'EOF'
+@[aesop safe (rule_sets := [rules])] private unexpected
+theorem TDA.Fixture.target : True := by sorry
+EOF
+comparator_sorry_guard_case target_nested_attribute_private_nonrec 1 \
+  TDA.Fixture.target 'Comparator contract target TDA.Fixture.target is not declared as a public theorem' <<'EOF'
+@[aesop safe (rule_sets := [rules])] private nonrec
+theorem TDA.Fixture.target : True := by sorry
+EOF
+comparator_sorry_guard_case target_nested_attribute_before_public 0 <<'EOF'
+@[simp, aesop safe (rule_sets := [rules])]
+theorem TDA.Fixture.target : True := by sorry
+EOF
+comparator_sorry_guard_case private_in_macro_quote 1 \
+  TDA.Fixture.target \
+  'Comparator modifier/attribute prefix could not be attached to a declaration' <<'EOF'
+macro "t" : command => `(private theorem x : True := trivial)
+theorem TDA.Fixture.target : True := by sorry
+EOF
+comparator_sorry_guard_case pending_private_with_macro_quote 1 TDA.Fixture.target \
+  'ComparatorChallenge/Reference.lean:3: Comparator modifier/attribute prefix' <<'EOF'
+import Lean
+private
+def helper : Lean.MacroM (Lean.TSyntax `command) := `(private theorem x : True := trivial)
+theorem TDA.Fixture.target : True := by sorry
+EOF
+comparator_sorry_guard_case inline_private_with_macro_quote 1 TDA.Fixture.target \
+  'ComparatorChallenge/Reference.lean:1: Comparator modifier/attribute prefix' <<'EOF'
+private def helper := `(private theorem x : True := trivial)
+theorem TDA.Fixture.target : True := by sorry
+EOF
+comparator_sorry_guard_case private_question_mark_identifier 0 <<'EOF'
+def private? := false
+theorem TDA.Fixture.target : True := by sorry
+EOF
+comparator_sorry_guard_case target_multiline_attribute 0 <<'EOF'
+@[
+  simp
+]
+theorem TDA.Fixture.target : True := by sorry
+EOF
+comparator_sorry_guard_case helper_private_after_multiline_attribute 0 <<'EOF'
+@[inline
+  ] private
+def helper := false
+theorem TDA.Fixture.target : True := by sorry
+EOF
+comparator_sorry_guard_case target_private_after_multiline_attribute 1 TDA.Fixture.target \
+  'Comparator contract target TDA.Fixture.target is not declared as a public theorem' <<'EOF'
+@[
+  simp
+] private
+theorem TDA.Fixture.target : True := by sorry
+EOF
+comparator_sorry_guard_case private_inside_multiline_attribute 1 TDA.Fixture.target \
+  'ComparatorChallenge/Reference.lean:2: Comparator modifier/attribute prefix' <<'EOF'
+@[
+  foo private
+]
+theorem TDA.Fixture.target : True := by sorry
+EOF
+comparator_sorry_guard_case target_protected_preceding 1 \
+  TDA.Fixture.target 'Comparator contract target TDA.Fixture.target is not declared as a public theorem' <<'EOF'
+protected
+theorem TDA.Fixture.target : True := by sorry
+EOF
+comparator_sorry_guard_case target_preceding_attribute 0 <<'EOF'
+@[simp]
+theorem TDA.Fixture.target : True := by sorry
+EOF
+comparator_sorry_guard_case target_preceding_doc_comment 0 <<'EOF'
+/-- Public target documentation stays attached to the following theorem. -/
+theorem TDA.Fixture.target : True := by sorry
 EOF
 comparator_sorry_guard_case qualified_relative_non_target 1 <<'EOF'
 namespace Other
@@ -386,7 +501,7 @@ theorem target : True := by sorryAx True false
 end TDA.Fixture
 EOF
 if [ "$csfail" -eq 0 ]; then
-  echo "Comparator sorry guard self-test OK ($csn mode checks across 22 fixtures)"
+  echo "Comparator sorry guard self-test OK ($csn mode checks across $cscases fixtures)"
 else
   exit 1
 fi

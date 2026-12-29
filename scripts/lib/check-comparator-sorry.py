@@ -17,12 +17,22 @@ COMMANDS = {
     "macro", "mutual", "namespace", "notation", "opaque", "open", "section", "set_option",
     "structure", "syntax", "theorem", "universe", "variable",
 }
-MODIFIERS = {"local", "meta", "noncomputable", "partial", "private", "protected", "scoped",
-             "unsafe"}
+MODIFIERS = {"local", "meta", "noncomputable", "nonrec", "partial", "private", "protected",
+             "scoped", "unsafe"}
 TOKEN = re.compile(r":=|[A-Za-z_][A-Za-z0-9_'.!?]*|[^\s]", re.UNICODE)
 FORBIDDEN = re.compile(r"(?<![\w'])sorryAx(?![\w'])|(?<![\w'])admit(?![\w'])", re.UNICODE)
 SORRY = re.compile(r"(?<![\w'])sorry(?![\w'])", re.UNICODE)
-COMMAND_RE = re.compile(r"^\s*(?P<kind>[A-Za-z_#][A-Za-z0-9_#]*)\b(?P<rest>.*)$")
+# Lean 4.37's isIdRest: ASCII alphanumerics, punctuation, letter-like characters and subscripts.
+IDENT_CHAR = (
+    r"A-Za-z0-9_!?'\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u017f"
+    r"\u0391-\u039f\u03a1-\u03a2\u03a4-\u03a9\u03b1-\u03ba\u03bc-\u03fb"
+    r"\u1f00-\u1ffe\u2100-\u214f\U0001d49c-\U0001d59f"
+    r"\u1d62-\u1d6a\u2080-\u2089\u2090-\u209c\u2c7c"
+)
+COMMAND_RE = re.compile(rf"\s*(?P<kind>[A-Za-z_#][A-Za-z0-9_#]*)(?![{IDENT_CHAR}#])")
+VISIBILITY_WORD = re.compile(
+    rf"(?<![{IDENT_CHAR}])(?:private|protected)(?![{IDENT_CHAR}])"
+)
 
 
 @dataclass
@@ -39,25 +49,77 @@ def fail(message: str, status: int = 1) -> int:
     return status
 
 
-def command_start(code: str) -> tuple[str, str, set[str]] | None:
+def skip_leading_attributes(code: str) -> str | None:
     rest = code.lstrip()
-    modifiers: set[str] = set()
     while rest.startswith("@["):
-        close = rest.find("]")
-        if close < 0:
+        depth = 1
+        index = 2
+        while index < len(rest) and depth:
+            if rest[index] == "[":
+                depth += 1
+            elif rest[index] == "]":
+                depth -= 1
+            index += 1
+        if depth:
             return None
-        rest = rest[close + 1 :].lstrip()
+        rest = rest[index:].lstrip()
+    return rest
+
+
+def read_modifier_prefix(code: str) -> tuple[int, list[re.Match[str]]] | None:
+    after_attributes = skip_leading_attributes(code)
+    if after_attributes is None:
+        return None
+    end = len(code) - len(after_attributes)
+    modifiers: list[re.Match[str]] = []
     while True:
-        match = COMMAND_RE.match(rest)
+        match = COMMAND_RE.match(code, end)
         if not match or match.group("kind") not in MODIFIERS:
-            break
-        modifiers.add(match.group("kind"))
-        rest = match.group("rest").lstrip()
-    match = COMMAND_RE.match(rest)
+            return end, modifiers
+        modifiers.append(match)
+        end = match.end()
+
+
+def command_start(code: str) -> tuple[str, str, list[re.Match[str]]] | None:
+    prefix = read_modifier_prefix(code)
+    if prefix is None:
+        return None
+    end, modifiers = prefix
+    match = COMMAND_RE.match(code, end)
     if not match or (match.group("kind") not in COMMANDS
                      and not match.group("kind").startswith("#")):
         return None
-    return match.group("kind"), match.group("rest").strip(), modifiers
+    return match.group("kind"), code[match.end():].strip(), modifiers
+
+
+def modifier_prefix_only(code: str) -> bool:
+    """Return whether the accumulated code contains only an attribute/modifier prefix."""
+    prefix = read_modifier_prefix(code)
+    if prefix is None:
+        # An incomplete attribute may continue on the next source line.
+        return True
+    end, _ = prefix
+    return end > len(code) - len(code.lstrip()) and not code[end:].strip()
+
+
+def first_keyword_after_attributes(code: str) -> str | None:
+    rest = skip_leading_attributes(code)
+    if rest is None:
+        return None
+    match = COMMAND_RE.match(rest)
+    return match.group("kind") if match else None
+
+
+def without_modifier_keywords(code: str, modifiers: list[re.Match[str]]) -> str:
+    """Blank the parsed keyword spans, preserving attributes and source row boundaries."""
+    parts: list[str] = []
+    end = 0
+    for modifier in modifiers:
+        start, stop = modifier.span("kind")
+        parts.extend((code[end:start], " " * (stop - start)))
+        end = stop
+    parts.append(code[end:])
+    return "".join(parts)
 
 
 def simple_name(rest: str) -> str | None:
@@ -70,7 +132,13 @@ def simple_name(rest: str) -> str | None:
 
 def declaration_name(rest: str) -> str | None:
     match = re.match(r"([^\s:(\[]+)", rest)
-    return match.group(1) if match else None
+    if not match:
+        return None
+    name = match.group(1)
+    # Lean permits a declaration to name its universe parameters explicitly as
+    # `theorem target.{u, v} ...`.  They are part of the command text, not the
+    # declaration's name; this also handles spaces inside the universe list.
+    return name.split(".{", 1)[0]
 
 
 def read_code(root: Path, path: Path, scanner: Path) -> list[tuple[int, str]]:
@@ -112,11 +180,60 @@ def check_file(path: Path, root: Path, scanner: Path,
     scopes: list[tuple[str, str | None]] = []
     active: Declaration | None = None
     declarations: list[Declaration] = []
+    pending_prefix: list[tuple[int, str]] = []
+    rows_without_modifiers: dict[int, str] = {}
 
     for line_no, code in code_rows:
-        start = command_start(code)
+        if not code.strip():
+            if active:
+                active.lines.append(code)
+            continue
+
+        row = (line_no, code)
+        command_rows = [*pending_prefix, row]
+        # Keep row boundaries so a modifier parsed on one row cannot mask text on another.
+        command_code = "\n".join(text for _, text in command_rows)
+        start = command_start(command_code)
+        if pending_prefix:
+            if not start:
+                if modifier_prefix_only(command_code):
+                    pending_prefix.append(row)
+                    continue
+                errors.append(
+                    f"{path}:{pending_prefix[0][0]}: Comparator modifier/attribute prefix "
+                    "could not be attached to a declaration"
+                )
+                pending_prefix = []
+                command_rows = [row]
+                command_code = code
+                start = command_start(code)
+
         if start:
-            kind, rest, modifiers = start
+            remaining_rows = without_modifier_keywords(command_code, start[2]).split("\n")
+            rows_without_modifiers.update(
+                (source_line, remaining)
+                for (source_line, _), remaining in zip(command_rows, remaining_rows, strict=True)
+            )
+        elif (first_keyword_after_attributes(code) in MODIFIERS - {"private", "protected"}
+              and not modifier_prefix_only(code)):
+            errors.append(
+                f"{path}:{line_no}: Comparator modifier/attribute prefix "
+                "could not be attached to a declaration"
+            )
+
+        if start and pending_prefix:
+            kind, _, _ = start
+            if kind not in {"theorem", "lemma", "def", "abbrev", "instance", "structure",
+                            "class", "inductive", "opaque", "axiom", "example"}:
+                errors.append(
+                    f"{path}:{pending_prefix[0][0]}: Comparator modifier/attribute prefix "
+                    "could not be attached to a declaration"
+                )
+            pending_prefix = []
+
+        if start:
+            kind, rest, modifier_matches = start
+            modifiers = {match.group("kind") for match in modifier_matches}
             if active:
                 active.end_line = line_no - 1
                 declarations.append(active)
@@ -180,20 +297,38 @@ def check_file(path: Path, root: Path, scanner: Path,
                 raw_name = declaration_name(rest)
                 full_name = None
                 if (raw_name and kind in {"theorem", "lemma"}
-                        and not modifiers.intersection({"private", "local"})):
+                        and not modifiers.intersection({"private", "local", "protected"})):
                     full_name = full_decl_name(current_namespace(scopes), raw_name)
                 active = Declaration(kind, full_name, line_no, [code])
                 continue
             # Other Lean commands terminate a previous declaration context.
             continue
+        if modifier_prefix_only(code):
+            if active:
+                active.end_line = line_no - 1
+                declarations.append(active)
+                active = None
+            pending_prefix.append(row)
+            continue
         if active:
             active.lines.append(code)
+
+    if pending_prefix:
+        errors.append(
+            f"{path}:{pending_prefix[0][0]}: Comparator modifier/attribute prefix "
+            "could not be attached to a declaration"
+        )
 
     if active:
         active.end_line = code_rows[-1][0]
         declarations.append(active)
 
     for line_no, code in code_rows:
+        if VISIBILITY_WORD.search(rows_without_modifiers.get(line_no, code)):
+            errors.append(
+                f"{path}:{line_no}: Comparator modifier/attribute prefix "
+                "could not be attached to a declaration"
+            )
         if FORBIDDEN.search(code):
             errors.append(f"{path}:{line_no}: admit and sorryAx are never allowed in ComparatorChallenge")
         for match in SORRY.finditer(code):
