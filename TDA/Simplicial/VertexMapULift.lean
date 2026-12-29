@@ -15,8 +15,8 @@ namespace TDA.Simplicial
 
 noncomputable section
 
-local instance {V : Type u} : DecidableEq (ULift.{a} V) := Classical.decEq _
-local instance {W : Type u'} : DecidableEq (ULift.{b} W) := Classical.decEq _
+private local instance {V : Type u} : DecidableEq (ULift.{a} V) := Classical.decEq _
+private local instance {W : Type u'} : DecidableEq (ULift.{b} W) := Classical.decEq _
 
 /-- Lift both sides of a vertex map to independently chosen universe levels. -/
 def VertexMap.uliftTo {V : Type u} {W : Type u'}

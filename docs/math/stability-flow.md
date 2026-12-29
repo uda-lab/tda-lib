@@ -161,10 +161,10 @@ about zero-parameter interleavings:
 
 - a noninvertible unit at parameter `0`, as for the constructible-space smoothing
   `TDA.Reeb.RGraph.constructibleSmoothing`, whose zero smoothing is, up to natural
-  isomorphism, the Reeb reflection. Its zero-radius comparison can relate nonisomorphic objects:
-  `interval_toQuotient_nonempty` gives a zero interleaving from the constant-height interval to
-  its Reeb quotient (which has one point, `interval_quotient_card`), while
-  `not_nonempty_interval_iso_point` rules out an isomorphism with the point;
+  isomorphism, the Reeb reflection. The fixture
+  `TDA.Reeb.Examples.ConstructibleGeometricInterleaving.interval_quotient_zero_not_iso`
+  shows that the constant-height interval is zero-interleaved with its Reeb quotient and that the
+  two objects are nonisomorphic as constructible spaces over `ℝ`;
 - a noninvertible composition, as for the geometric product thickening, whose addition map at
   parameters `1, 1` is not an isomorphism at the one-point space
   (`TDA.Reeb.GeometricThickening.not_isIso_addNatTrans_app_one_one`, from

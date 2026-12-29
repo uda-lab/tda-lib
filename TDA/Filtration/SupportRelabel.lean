@@ -11,7 +11,7 @@ open TDA.Simplicial
 
 noncomputable section
 
-local instance supportRelabelDecidableEq (X : Type*) : DecidableEq X := Classical.decEq X
+private local instance supportRelabelDecidableEq (X : Type*) : DecidableEq X := Classical.decEq X
 
 variable {V : Type u} {α : Type w} [LinearOrder α]
 

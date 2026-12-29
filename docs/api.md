@@ -382,8 +382,11 @@ the distance identification at `n = 0` for the constant rational and zero module
 
 For a space translation `τ : TDA.Sheaf.SpaceTranslation X`, the explicit hypothesis
 `h0 : ∀ V, (Opens.map (τ.T 0)).obj V = V` gives the strong flow `τ.toFlow C h0` on
-`X.Sheaf C`. `interleavingEquiv` identifies its witnesses with `τ.Interleaving`, and
-`interleavingDistance_eq_interleavingDist` identifies the extended distances.
+`X.Sheaf C`. The lemmas `toFlow_obj`, `toFlow_unit_eq_transition` and `toFlow_compIso`
+identify its endofunctors, unit and composition isomorphism with the corresponding shift,
+transition and composition isomorphism of `τ`. `interleavingEquiv` identifies its witnesses
+with `τ.Interleaving`, and `interleavingDistance_eq_interleavingDist` identifies the extended
+distances.
 `interleavingDistance_triangle` gives the triangle inequality under the same hypothesis.
 The ray and orthant translations satisfy `h0` by `rayTranslation_zero_fixed` and
 `orthantTranslation_zero_fixed`, with specialized distance results
@@ -7662,6 +7665,11 @@ pairwise disjoint pixels. The line has the bottleneck form
 [Sup-norm consumers](math/cech-weighted-kernel-images.md#sup-norm-consumers).
 
 ## Reeb component and graph formulas
+
+`TDA.Reeb.Examples.ConstructibleGeometricInterleaving.interval_quotient_zero_not_iso`
+exhibits a zero interleaving of the constant-height interval with its Reeb quotient and rules out
+an isomorphism between these two constructible spaces over `ℝ`. See
+[strong flows](math/stability-flow.md#scope).
 
 ### Rational finite layers on a common grid
 
