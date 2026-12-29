@@ -25,10 +25,16 @@ theorem dgmOrderFree_isPositive (k : Type v) [Field k] (f : FilterFunction K α)
 
 /-- If a finite-face complex has no faces, its order-free sublevel diagram has no points. -/
 theorem dgmOrderFree_empty_faces (k : Type v) [Field k]
-    [IsEmpty (TotalFace K)] (f : FilterFunction K ℝ) (n : ℕ) :
+    [IsEmpty (TotalFace K)] (f : FilterFunction K α) (n : ℕ) :
     (dgmOrderFree k f n).points = 0 := by
   letI : IsEmpty (TotalFace (supportComplex.{u, v} K)) :=
     ⟨fun s => isEmptyElim ((totalFaceRelabelEquiv.{u, v} K).symm s)⟩
-  exact dgm_empty_faces k f.toSupport n
+  let g := f.toSupport.{u, v, w}
+  simp only [dgmOrderFree, dgm, ofIndexBars, Multiset.map_eq_zero]
+  apply Multiset.eq_zero_of_forall_notMem
+  intro I _
+  let i : Fin g.criticalValues.card := ⟨I.birth, I.birth_lt_death.trans_le I.death_le_size⟩
+  obtain ⟨s, _⟩ := (g.mem_criticalValues _).mp (g.criticalValue_mem i)
+  exact isEmptyElim s
 
 end TDA.Persistence

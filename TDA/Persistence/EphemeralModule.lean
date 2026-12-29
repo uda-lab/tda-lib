@@ -4,9 +4,8 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 
 set_option autoImplicit false
 
-namespace TDA.Persistence.CutSubspacesExamples
+namespace TDA.Persistence
 
-open TDA.Persistence
 open CategoryTheory
 
 /-- The persistence module with a rational line in every fiber and zero maps across
@@ -50,4 +49,4 @@ theorem ephemeralModule_self_map (t : ℝ) :
   simp [structureMapLinear, structureMap, ephemeralModule]
   rfl
 
-end TDA.Persistence.CutSubspacesExamples
+end TDA.Persistence
