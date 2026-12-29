@@ -38,19 +38,13 @@
 #   * string literals `"…"` (with `\"` escapes, spanning lines — Lean allows raw newlines in
 #     strings) are opaque: their content is replaced by `""` in the code stream, so a `/-`,
 #     `--`, `sorry` or `axiom` inside a string neither opens a comment nor trips a rule;
-#   * interpolated strings (`s!"…"`, `m!"…"`, any `<ident>!"…"`) are opaque EXCEPT their
-#     `{…}` holes, which are Lean terms and are lexed as code — including nested comments
-#     (a `}` inside `/- … -/` does not close the hole), nested strings and nested holes;
-#     `\{` is a literal brace. Inside a hole, a quote opens a nested interpolated string only
-#     after `s!`, `m!`, `f!`, `println!`, `reportIssue!`, `reportDbgIssue!` or
-#     `reportEMatchIssue!`, with or without blanks; another string there is opaque. A top-level
-#     string after another `<ident>!` may be an ordinary argument (`copyTexts! "{"`, or
-#     `copyTexts!"{"` for a macro taking a string): its holes are lexed without nested strings
-#     and without character and raw literals, and a block comment in them separates no tokens.
-#     Not recognised as interpolation: a string after another `<ident>!` inside a hole (a custom
-#     interpolation syntax), a string after an interpolating command without `!`
-#     (`throwError "{x}"`), a prefix and its quote on different lines, and a prefix whose last
-#     character before `!` is not ASCII;
+#   * interpolation holes are code, including nested comments and literals. In hole-detecting
+#     modes (sorry, stable, comparator-code), known interpolating prefixes open streaming
+#     interpolation. Every other non-raw string is also checked for balanced brace regions,
+#     independent of its prefix. This reading treats nested non-raw strings as interpolating
+#     and keeps character and raw string literals opaque. It contributes hole words only,
+#     so ordinary string arguments cannot hide surrounding code or supply staging markers.
+#     An escaped opening brace \{ is literal. Other modes retain the prefix-based scan.
 #   * raw string literals `r"…"`, `r#"…"#`, `r##"…"##` … are opaque: no escapes, closed only
 #     by `"` followed by the same number of `#`; recognised where the `r` cannot be part of
 #     an identifier;
@@ -86,11 +80,13 @@ BEGIN { q = "\047"; G = "«"; GC = "»"; LG = length(G); LGC = length(GC); SENTI
     for (b = 240; b < 248; b++) seqlen[sprintf("%c", b)] = 4
     for (b = 128; b < 256; b++) ord[sprintf("%c", b)] = b
   }
+  holeMode = mode == "sorry" || mode == "stable" || mode == "comparator-code"
   if (mode == "import" && import_target == "") {
     print "lean-code-scan.awk: mode=import requires import_target" > "/dev/stderr"; exit 2
   }
 }
 FNR == 1 {
+  if (holeMode) scanSourceFile()
   checkNestedInterpolation()
   if (mode == "import-lines" && hstate == 3) emitHeaderImport()
   if (mode == "import-lines" || mode == "body") { hstate = 0; hdone = 0; import_file = FILENAME }
@@ -107,10 +103,31 @@ FNR == 1 {
   interpDepth = 0; plainHoles = 0; nestedFile = ""
 }
 mode == "import-lines" && hdone { next }
-{
-  line = $0; code = ""; inLine = 0; trailing = ""
+holeMode { sourceLines[++sourceCount] = $0; sourceFile = FILENAME; next }
+{ scanLine($0, FILENAME, FNR) }
+
+# Keep one file available for lookahead. Ambiguous braces can span lines, but a candidate
+# that never balances must not consume the rest of the file.
+function scanSourceFile(   k) {
+  for (k = 1; k <= sourceCount; k++) {
+    scanLine(sourceLines[k], sourceFile, k)
+    delete sourceLines[k]; delete inferredWords[k]
+  }
+  sourceCount = 0
+}
+function scanLine(input, file, lineNumber,   ln) {
+  line = input; code = ""; inLine = 0; trailing = ""
   n = length(line); i = 1; text = ""; joined = 0; last = 1; skipping = 0
-  while (i <= n) {
+  probeStart = 0
+  while (i <= n || probeStart) {
+    if (i > n) {
+      if (probeLine < sourceCount) {
+        probeWords[probeLine] = holeWords(code)
+        line = sourceLines[++probeLine]; code = ""; inLine = 0
+        n = length(line); i = 1
+      } else restoreString(input)
+      continue
+    }
     c = substr(line, i, 1); two = substr(line, i, 2)
     if (mode == "body") {                          # copy what the previous step consumed
       if (skipping) joinAtComment()
@@ -138,9 +155,12 @@ mode == "import-lines" && hdone { next }
       if (two == "/-") { holeCmt = 1; if (!plainHoles) code = code " "; i += 2; continue }
       if (two == "--") { inLine = 1; trailing = substr(line, i); i += 2; continue }
       if (c == "\"") {
-        if (!plainHoles && interpolationStart(code, 1)) {
+        knownPrefix = interpolationStart(code, 1)
+        if (!plainHoles && (holeMode || knownPrefix)) {
           outerHole[++interpDepth] = hole
-          hole = 0; nestedFile = FILENAME
+          outerInterp[interpDepth] = interp
+          hole = 0; interp = !holeMode || knownPrefix || probeStart
+          nestedFile = file
         } else holeStr = 1
         code = code "\"\""; i++; continue
       }
@@ -150,16 +170,37 @@ mode == "import-lines" && hdone { next }
       if (c == q && !plainHoles && (j = charLiteralEnd(line, i, code)) > i) {
         code = code "''"; i = j; continue
       }
-      if (c == "{") { hole++ } else if (c == "}") { hole--; if (hole == 0) { code = code " "; i++; continue } }
+      if (c == "{") hole++
+      if (c == "}") {
+        hole--
+        if (hole == 0) {
+          if (probeStart && interpDepth == probeDepth) {
+            probeWords[probeLine] = holeWords(code)
+            for (ln in probeWords) {
+              if (probeWords[ln] != "")
+                inferredWords[ln] = holeWords(inferredWords[ln] probeWords[ln])
+            }
+            restoreString(input)
+          } else { code = code " "; i++ }
+          continue
+        }
+      }
       code = code c; i++; continue
     }
     if (inStr) {
       if (c == "\\") { i += 2; continue }
-      if (interp && c == "{") { hole = 1; code = code " "; i++; continue }
+      if (c == "{" && (interp || holeMode)) {
+        if (!interp && !probeStart) {
+          probeStart = i; probeLine = lineNumber
+          probeDepth = interpDepth; probeNestedFile = nestedFile
+          probeSavedCode = code; code = ""
+        }
+        hole = 1; code = code " "; i++; continue
+      }
       if (c == "\"") {
         if (interpDepth > 0) {
-          hole = outerHole[interpDepth]
-          delete outerHole[interpDepth]
+          hole = outerHole[interpDepth]; interp = outerInterp[interpDepth]
+          delete outerHole[interpDepth]; delete outerInterp[interpDepth]
           interpDepth--
         } else {
           inStr = 0; interp = 0; plainHoles = 0; nestedFile = ""; code = code "\"\""
@@ -182,8 +223,9 @@ mode == "import-lines" && hdone { next }
     if (two == "--") { inLine = 1; trailing = substr(line, i); i += 2; continue }
     if (two == "/-") { depth++; code = code " "; i += 2; continue }   # a comment separates tokens
     if (c == "\"") {
-      inStr = 1; rawHashes = -1; interp = interpolationStart(code)
-      plainHoles = interp && !interpolationStart(code, 1); i++; continue
+      inStr = 1; rawHashes = -1
+      interp = interpolationStart(code, holeMode)
+      plainHoles = interp && !holeMode && !interpolationStart(code, 1); i++; continue
     }
     if (c == "r" && (j = rawLiteralQuote(line, i, code)) > i) {
       inStr = 1; rawHashes = j - i - 1; interp = 0; i = j + 1; continue
@@ -193,37 +235,39 @@ mode == "import-lines" && hdone { next }
     }
     code = code c; i++
   }
-  if ((mode == "sorry" || mode == "stable")) {
-    if ((code ~ /(^|[^A-Za-z0-9_])(sorry|admit)([^A-Za-z0-9_]|$)/ || hasToken(code, "sorryAx", 0)) &&
+  if (holeMode && (lineNumber in inferredWords)) code = code inferredWords[lineNumber]
+  if (mode == "sorry" || mode == "stable") {
+    if (holeWords(code) != "" &&
         (mode == "stable" || trailing !~ /ALLOW_SORRY: .*#[0-9]+/))
-      printf "%s:%d:%s\n", FILENAME, FNR, line
+      printf "%s:%d:%s\n", file, lineNumber, input
   } else if ((mode == "axiom" || mode == "stable_axiom")) {
     if ((hasToken(code, "axiom|opaque|unsafe", 1) ||
          code ~ /^[[:space:]]*(@\[[^]]*\][[:space:]]*)*((private|protected|noncomputable|scoped|local)[[:space:]]+)*constant([[:space:]]|$)/) &&
         (mode == "stable_axiom" || trailing !~ /ALLOW_AXIOM: .*#[0-9]+/))
-      printf "%s:%d:%s\n", FILENAME, FNR, line
+      printf "%s:%d:%s\n", file, lineNumber, input
   } else if (mode == "root") {
-    if (!rootLineOk(code)) printf "%s:%d:%s\n", FILENAME, FNR, line
+    if (!rootLineOk(code)) printf "%s:%d:%s\n", file, lineNumber, input
   } else if (mode == "import" || mode == "imports") {
     import_code = import_code " " code
   } else if (mode == "import-lines") {
     nt = split(protectEscapes(code), toks, /[[:space:]]+/)
-    for (k = 1; k <= nt && !hdone; k++) if (toks[k] != "") headerToken(toks[k], FNR)
+    for (k = 1; k <= nt && !hdone; k++) if (toks[k] != "") headerToken(toks[k], lineNumber)
   } else if (mode == "body") {
     if (!skipping) copyText(substr(line, last))
     if (!hdone) {
       nt = split(protectEscapes(code), toks, /[[:space:]]+/)
-      for (k = 1; k <= nt && !hdone; k++) if (toks[k] != "") headerToken(toks[k], FNR)
+      for (k = 1; k <= nt && !hdone; k++) if (toks[k] != "") headerToken(toks[k], lineNumber)
     }
     sub(/[[:space:]]+$/, "", text)
     if (hdone && text != "") print text
   } else if (mode == "comparator-code") {
-    if (code != "") printf "%s:%d:%s\n", FILENAME, FNR, code
+    if (code != "") printf "%s:%d:%s\n", file, lineNumber, code
   } else {
     print "lean-code-scan.awk: unknown mode '" mode "'" > "/dev/stderr"; exit 2
   }
 }
 END {
+  if (holeMode) scanSourceFile()
   checkNestedInterpolation()
   if (mode == "import-lines" && hstate == 3) emitHeaderImport()
   if (mode == "import" && import_file != "" && moduleHasImport(import_code, import_target))
@@ -231,11 +275,30 @@ END {
   if (mode == "imports" && import_file != "") emitImports(import_code)
   if (lexicalError) exit 2
 }
-function interpolationStart(code, inHole) {
-  if (!inHole) return code ~ /[A-Za-z0-9_]![[:space:]]*$/
+function interpolationStart(code, knownOnly) {
+  if (!knownOnly) return code ~ /[A-Za-z0-9_]![[:space:]]*$/
   # Another !-suffixed name may be a function or macro taking an ordinary string argument.
   return match(code, /(s|m|f|println|report(Dbg|EMatch)?Issue)![[:space:]]*$/) &&
          !continuesIdent(code, RSTART - 1, 1, 1)
+}
+# Resume the ordinary-string reading at the first character after the candidate's opening brace.
+function restoreString(input,   k) {
+  for (k in probeWords) delete probeWords[k]
+  line = input; n = length(line)
+  while (interpDepth > probeDepth) {
+    delete outerHole[interpDepth]; delete outerInterp[interpDepth]
+    interpDepth--
+  }
+  i = probeStart + 1; probeStart = 0
+  rawHashes = -1; interp = 0; hole = 0; holeStr = 0; holeCmt = 0
+  inLine = 0; trailing = ""; nestedFile = probeNestedFile; code = probeSavedCode
+}
+function holeWords(s,   words) {
+  words = ""
+  if (s ~ /(^|[^A-Za-z0-9_])sorry([^A-Za-z0-9_]|$)/) words = words " sorry "
+  if (s ~ /(^|[^A-Za-z0-9_])admit([^A-Za-z0-9_]|$)/) words = words " admit "
+  if (hasToken(s, "sorryAx", 0)) words = words " sorryAx "
+  return words
 }
 function rawLiteralQuote(s, i, code,   j) {
   if (code != "" && substr(code, length(code), 1) ~ /[A-Za-z0-9_.!?]/) return i

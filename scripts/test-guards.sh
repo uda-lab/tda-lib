@@ -526,6 +526,59 @@ EOF
 case_ interpolation_char_in_hole_quote 1 0 <<'EOF'
 def d := s!"{('"', (by sorry : Nat))}"
 EOF
+
+# Each probe has the same spelling in its clean control, apart from the hole term.
+interpolation_probe() {
+  local name="$1" f="$tmp/$1.lean" mode out
+  cat > "$f"
+  sed 's/sorryAx Nat false/0/g' "$f" > "$tmp/$name-clean.lean"
+  for mode in sorry stable comparator-code; do
+    n=$((n + 1))
+    out="$(LC_ALL=C awk -v mode="$mode" -f scripts/lean-code-scan.awk "$f")"
+    if [ "$(grep -cF sorryAx <<<"$out")" -ne 1 ]; then
+      echo "FAIL [$name:$mode]: expected one hole line: $out"; fail=1
+    fi
+    n=$((n + 1))
+    out="$(LC_ALL=C awk -v mode="$mode" -f scripts/lean-code-scan.awk "$tmp/$name-clean.lean")"
+    if { [ "$mode" != comparator-code ] && [ -n "$out" ]; } || [[ "$out" == *sorryAx* ]]; then
+      echo "FAIL [$name-clean:$mode]: unexpected hole: $out"; fail=1
+    fi
+  done
+}
+interpolation_probe nested_unknown_spaced <<'EOF'
+def d := s!"{custom! "{sorryAx Nat false}"}"
+EOF
+interpolation_probe nested_unknown_attached <<'EOF'
+def d := s!"{custom!"{sorryAx Nat false}"}"
+EOF
+interpolation_probe top_unknown_spaced <<'EOF'
+#check custom! "{(g '}', sorryAx Nat false)}"
+EOF
+interpolation_probe top_unknown_attached <<'EOF'
+#check custom!"{(g '}', sorryAx Nat false)}"
+EOF
+interpolation_probe prefix_without_bang <<'EOF'
+def d : MetaM Unit := throwError "{sorryAx Nat false}"
+EOF
+interpolation_probe prefix_on_previous_line <<'EOF'
+def d := s!"{s!
+  "{sorryAx Nat false}"}"
+EOF
+interpolation_probe prefix_ending_in_subscript <<'EOF'
+def d := s!"{custom₁!"{sorryAx Nat false}"}"
+EOF
+interpolation_probe bare_string_with_nested_literals <<'EOF'
+def d := "{(nested! "{sorryAx Nat false}", r#"} " {"#)}"
+EOF
+interpolation_probe bare_string_multiline_brace_region <<'EOF'
+def d := "{
+  /- } -/ (g '}', sorryAx Nat false)
+}"
+EOF
+case_ interpolation_candidate_preserves_surrounding_code 1 0 <<'EOF'
+def d := ("{", sorryAx Nat false, "}")
+EOF
+
 case_ interpolation_raw_in_nested_hole 2 1 <<'EOF'
 def a := s!"{s!"{(r#"a" /- "b sorryAx axiom"#, sorryAx Nat false)}"}"
 def between := sorryAx Nat false
@@ -1451,7 +1504,45 @@ printf 'theorem b : True := trivial\n' > "$mr/TDA/B.lean"; mode_case new_file ad
 rm "$mr/TDA/A.lean";                                 mode_case deleted_file advisory
 printf 'import TDA.A\nimport TDA.C\n' > "$mr/TDA.lean"; mode_case root_import strict
 edit_a '/Data.Set.Basic/d'; printf 'v5\n' > "$mr/lean-toolchain"; mode_case import_and_toolchain advisory
+
+# A successful prefix of a mode=body scan is insufficient to classify the change.
+cat >> "$mr/scripts/lean-code-scan.awk" <<'EOF'
+mode == "body" && FILENAME == "TDA/A.lean" && /rfl/ {
+  print "fixture body scan failed" > "/dev/stderr"; exit 2
+}
+EOF
+edit_a '/Data.Set.Basic/d'
+tn=$((tn + 1)); status=0
+out="$(fenv bash "$mr/scripts/check-pin-types.sh" --mode HEAD 2>"$ty/body.err")" || status=$?
+if [ "$status" -ne 2 ] || [ -n "$out" ] || ! grep -Fq 'fixture body scan failed' "$ty/body.err"; then
+  echo "FAIL [types:mode:failed_scan]: want scanner failure and no classification, got $status: $out"
+  tfail=1
+fi
 if [ "$tfail" -eq 0 ]; then echo "pin type comparison OK ($tn cases)"; else exit 1; fi
+
+# A failed root scan must abort selection even if another leaf could be returned.
+leaf="$tmp/smallest-leaf"
+mkdir -p "$leaf/scripts/lib" "$leaf/TDA/Fixture"
+cp scripts/lib/incremental-cache.py "$leaf/scripts/lib/"
+cp scripts/lean-code-scan.awk "$leaf/scripts/"
+printf '%s\n' 'import TDA.Fixture.A' 'import TDA.Fixture.B' > "$leaf/TDA.lean"
+printf '%s\n' 'def first := 0' > "$leaf/TDA/Fixture/A.lean"
+printf '%s\n' 'def second := 1' > "$leaf/TDA/Fixture/B.lean"
+out="$(fenv python3 -I -B "$leaf/scripts/lib/incremental-cache.py" smallest-leaf)"
+if [ "$out" != $'TDA.Fixture.A\t2' ]; then
+  echo "FAIL [smallest-leaf:fixture]: $out"; exit 1
+fi
+cat >> "$leaf/scripts/lean-code-scan.awk" <<'EOF'
+mode == "root" && FILENAME ~ /Fixture\/B[.]lean$/ { exit 2 }
+EOF
+status=0
+out="$(fenv python3 -I -B "$leaf/scripts/lib/incremental-cache.py" smallest-leaf \
+  2>"$leaf/root.err")" || status=$?
+if [ "$status" -ne 1 ] || [ -n "$out" ] || ! grep -Fq 'could not scan content of' "$leaf/root.err"; then
+  echo "FAIL [smallest-leaf:failed_scan]: want scanner error and no leaf, got $status: $out"
+  exit 1
+fi
+echo "smallest-leaf scanner failure OK"
 
 # #1207: the public-theorem inventory is an advisory audit aid. No Lean runs here; this only
 # keeps it out of the gate and its documented column list equal to the header it prints.
