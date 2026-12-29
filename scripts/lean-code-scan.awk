@@ -39,10 +39,11 @@
 #     strings) are opaque: their content is replaced by `""` in the code stream, so a `/-`,
 #     `--`, `sorry` or `axiom` inside a string neither opens a comment nor trips a rule;
 #   * interpolation holes are code, including nested comments and literals. In hole-detecting
-#     modes (sorry, stable, comparator-code), known interpolating prefixes open streaming
-#     interpolation, including the interpolatedStr form of Lean's throwError. For other
-#     non-raw strings, try balanced brace regions within the ordinary string's quote
-#     boundaries, regardless of prefix. These candidates contribute hole words only.
+#     modes (sorry, stable, comparator-code), a known prefix on the opening quote's line
+#     selects streaming interpolation, including the interpolatedStr form of Lean's throwError.
+#     For other non-raw strings, try brace regions within the ordinary string's quote boundaries.
+#     A candidate is read as code, so an escaped quote encountered as code starts a nested
+#     literal and hides the rest of the candidate. Only balanced candidates contribute hole words.
 #     The ordinary reading supplies surrounding code and trailing staging markers.
 #     An escaped opening brace \{ is literal. Other modes retain the prefix-based scan.
 #   * raw string literals `r"…"`, `r#"…"#`, `r##"…"##` … are opaque: no escapes, closed only
