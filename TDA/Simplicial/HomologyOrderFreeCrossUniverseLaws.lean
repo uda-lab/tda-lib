@@ -89,7 +89,7 @@ theorem vertexMapCycle_coe.{s,v} {V W : Type s}
   rfl
 
 /-- After transport along the lift isomorphisms, the cross-universe map sends the class of a
-cycle of the lifted source complex to the class of its vertex-chain image. -/
+cycle of the lifted source complex to the class of its image under the lifted vertex map. -/
 theorem simplicialHomologyMapOrderFreeCrossUniverse_apply_simplicialHomologyClass.{u,u',v}
     {V : Type u} {W : Type u'}
     {K : PreAbstractSimplicialComplex V} {L : PreAbstractSimplicialComplex W}

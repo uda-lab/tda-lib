@@ -11,6 +11,8 @@ cross-version compatibility promise.
 - The strong-flow examples evaluate the coordinate interleaving distance at dimensions zero and
   two, exhibit strict contraction under postcomposition of interval precosheaves, and identify
   the distance between rational skyscrapers at zero and one with the opposite-flow distance.
+  Further fixtures transport witnesses using `Compatible.id` and `Compatible.comp` and apply
+  `Flow.assoc` to three positive interval smoothings.
   The flow guide covers diagonal shifts (`coordinateTranslation`, `realTranslation_apply`)
   and compatible postcomposition (`Translation.compatibleWhiskeringRight`,
   `intervalInterleavingDistance_postcomp`, `realInterleavingDistance_postcomp`).
@@ -257,6 +259,8 @@ cross-version compatibility promise.
     points of the realization.
   - `linkedBit_iff_of_view_eq` reads a reachability bit for any open interval, and
     `activeBit_of_linkedBit` recovers activity from a true bit.
+- The flag-graph fixture distinguishes a triangle with an isolated vertex from a four-vertex
+  star. Each has four vertices and three edges.
 
 - Downstream interface lemmas for merge trees, packing and natural tables, exercised by
   `TDA.Reeb.ComplexityPackingClientExamples`:
@@ -1261,7 +1265,8 @@ retain their names. See the release notes for migration and review details.
   `cech_stability_client`.
 
 - The standalone fixtures of `TDA.Persistence` and `TDA.Sheaf` moved to
-  `TDA.Persistence.Examples` and `TDA.Sheaf.Examples`; `import TDA` loads them. `TDA.Sheaf.OrthantBirthFixture` remains imported by `TDA.Sheaf` as a reusable
+  `TDA.Persistence.Examples` and `TDA.Sheaf.Examples`; `import TDA` loads them.
+  `TDA.Sheaf.OrthantBirthFixture` remains imported by `TDA.Sheaf` as a reusable
   library interface.
 
 - `LocallyFiniteDecoratedDiagram.finiteSourceCost_le_matchingCost` and

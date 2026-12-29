@@ -354,6 +354,58 @@ characterizes lower bounds by the same bounds on every admissible parameter.
 `Flow.interleavingDist_lt_iff` characterizes strict upper bounds by the existence of
 an admissible parameter strictly below the bound.
 
+The order maps, parameter equalities and the associated functor have component lemmas
+`Flow.eqIso_hom`, `Flow.eqIso_inv`, `Flow.eqIso_refl`, `Flow.le_app_comp_le_app`,
+`Flow.le_app_comp_le_app_assoc`, `Flow.le_app_comp_map_le_app_comp_compIso_hom_app`,
+`Flow.le_app_comp_map_le_app_comp_compIso_hom_app_assoc`, `Flow.le_app_self`, `Flow.le_self`,
+`Flow.toFunctor_map`, `Flow.toFunctor_obj`.
+
+The zero and composition isomorphisms have component laws `Flow.compIso_hom_app_naturality`,
+`Flow.compIso_hom_app_naturality_assoc`, `Flow.compIso_hom_app_zero_left`,
+`Flow.compIso_hom_app_zero_right`, `Flow.compIso_inv_app_naturality`,
+`Flow.compIso_inv_app_naturality_assoc`, `Flow.zeroIso_hom_app_naturality`,
+`Flow.zeroIso_hom_app_naturality_assoc`.
+
+The unit laws and their component forms include `Flow.map_unit_app_comp_compIso_hom_app`,
+`Flow.map_unit_app_comp_compIso_hom_app_assoc`, `Flow.unit_app`,
+`Flow.unit_app_comp_compIso_inv_app`, `Flow.unit_app_comp_compIso_inv_app_assoc`,
+`Flow.unit_app_comp_le_app`, `Flow.unit_app_comp_le_app_assoc`,
+`Flow.unit_app_comp_map_unit_app_comp_compIso_hom_app`,
+`Flow.unit_app_comp_map_unit_app_comp_compIso_hom_app_assoc`,
+`Flow.unit_app_comp_unit_app_obj_comp_compIso_hom_app`,
+`Flow.unit_app_comp_unit_app_obj_comp_compIso_hom_app_assoc`, `Flow.unit_app_naturality`,
+`Flow.unit_app_naturality_assoc`, `Flow.unit_app_obj_comp_compIso_hom_app`,
+`Flow.unit_app_obj_comp_compIso_hom_app_assoc`, `Flow.unit_comp_le_assoc`.
+
+The witness API includes conversion, projection, composition and distance results
+`Flow.Interleaving.congr_φ`, `Flow.Interleaving.congr_ψ`,
+`Flow.Interleaving.interleavingDist_eq_zero`, `Flow.Interleaving.isInterleaving`,
+`Flow.Interleaving.mono_φ`, `Flow.Interleaving.mono_ψ`, `Flow.Interleaving.nonempty_iff`,
+`Flow.Interleaving.ofIso_φ`, `Flow.Interleaving.ofIso_ψ`, `Flow.Interleaving.symm_symm`,
+`Flow.Interleaving.symm_φ`, `Flow.Interleaving.symm_ψ`, `Flow.Interleaving.toIso_hom`,
+`Flow.Interleaving.toIso_inv`, `Flow.Interleaving.trans_φ`, `Flow.Interleaving.trans_ψ`,
+`Flow.Interleaving.φ_comp_map_ψ`, `Flow.Interleaving.φ_comp_map_ψ_assoc`,
+`Flow.Interleaving.ψ_comp_map_φ`, `Flow.Interleaving.ψ_comp_map_φ_assoc`.
+
+`Flow.Interleaving.interleavingDist_le` bounds the distance by the parameter of a supplied
+witness, and `Flow.Compatible.interleavingDist_le` compares the distances before and after
+applying a compatible functor.
+`Flow.Interleaving.nonempty_zero_iff` identifies zero interleavings of a strong flow with
+isomorphisms in its category, and `BandConvolution.Witness.nonempty_zero_iff` identifies
+zero-radius band witnesses with isomorphisms in the bounded-below derived category of sheaves.
+
+For the trivial flow on types, `TDA.Stability.Examples.trivialFlow_nonempty_iso` derives
+an isomorphism from an interleaving, and
+`TDA.Stability.Examples.trivialFlow_interleavingDist_pEmpty_pUnit` computes the distance
+between the empty type and the unit type as `⊤`.
+
+The translation order map is evaluated by `Translation.le_apply`.
+The translation flow has object and component formulas `Flow.ofTranslation_compIso_hom_app_app`,
+`Flow.ofTranslation_compIso_inv_app_app`, `Flow.ofTranslation_le_app_app`,
+`Flow.ofTranslation_obj`, `Flow.ofTranslation_obj_map_app`, `Flow.ofTranslation_obj_obj_map`,
+`Flow.ofTranslation_obj_obj_obj`, `Flow.ofTranslation_unit_app_app`,
+`Flow.ofTranslation_zeroIso_hom_app_app`, `Flow.ofTranslation_zeroIso_inv_app_app`.
+
 `TDA.Stability.intervalThickening` and `intervalSmoothing C` identify the existing
 interval-precosheaf smoothing with a strong flow. `intervalSmoothing_obj`,
 `intervalSmoothing_le`, `intervalSmoothing_zeroIso`, `intervalSmoothing_compIso` and
@@ -409,6 +461,11 @@ The identity functor is compatible (`Compatible.id`), compatible functors compos
 postcomposition of translation flows. The public corollaries
 `intervalInterleavingDistance_postcomp` and `realInterleavingDistance_postcomp` give the distance
 bounds for arbitrary functors on interval precosheaves and real-indexed modules.
+
+The compatibility data and its laws on components include `Flow.Compatible.comm`,
+`Flow.Compatible.comm_comp`, `Flow.Compatible.comm_le`, `Flow.Compatible.comm_zero`,
+`Flow.Compatible.mapInterleaving_φ`, `Flow.Compatible.mapInterleaving_ψ`,
+`Flow.Compatible.map_unit_app_comp_comm_app`, `Flow.Compatible.map_unit_app_comp_comm_app_assoc`.
 
 ### Directional lower-star homology
 

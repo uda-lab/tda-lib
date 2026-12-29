@@ -1,5 +1,13 @@
 import TDA.Stability.FlowBandOppositeDistance
+import TDA.Stability.FlowContraction
 import TDA.Sheaf.BandSkyscraperDistance
+
+/-!
+# Opposite band-flow fixtures
+
+The band witness equivalence and distance identification apply to the opposite derived
+category. Rational skyscrapers at distinct heights give a distance and witness at radius one.
+-/
 
 open CategoryTheory Opposite
 open scoped NNReal ENNReal
@@ -31,5 +39,14 @@ example :
     (bandOpFlow ℚ).interleavingDist (op (skyscraper ℚ 0)) (op (skyscraper ℚ 1)) = 1 := by
   rw [← distance_eq_bandOpFlow, distance_skyscraper]
   norm_num
+
+/-- The identity comparison transports the radius-one witness of the two rational
+skyscrapers. -/
+example : Nonempty ((bandOpFlow ℚ).Interleaving 1
+    (op (skyscraper ℚ 0)) (op (skyscraper ℚ 1))) := by
+  have h₁ : (0 : ℝ) ≤ 1 := by norm_num
+  obtain ⟨w⟩ := (nonempty_witness_skyscraper_iff ℚ 0 1 h₁).mpr (by norm_num)
+  exact ⟨(TDA.Stability.Flow.Compatible.id (bandOpFlow ℚ)).mapInterleaving
+    (bandWitnessEquiv ℚ h₁ _ _ w)⟩
 
 end TDA.Sheaf.BandConvolution
