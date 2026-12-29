@@ -17,8 +17,8 @@ COMMANDS = {
     "macro", "mutual", "namespace", "notation", "opaque", "open", "section", "set_option",
     "structure", "syntax", "theorem", "universe", "variable",
 }
-MODIFIERS = {"local", "meta", "noncomputable", "partial", "private", "protected", "scoped",
-             "unsafe"}
+MODIFIERS = {"local", "meta", "noncomputable", "nonrec", "partial", "private", "protected",
+             "scoped", "unsafe"}
 TOKEN = re.compile(r":=|[A-Za-z_][A-Za-z0-9_'.!?]*|[^\s]", re.UNICODE)
 FORBIDDEN = re.compile(r"(?<![\w'])sorryAx(?![\w'])|(?<![\w'])admit(?![\w'])", re.UNICODE)
 SORRY = re.compile(r"(?<![\w'])sorry(?![\w'])", re.UNICODE)
@@ -78,6 +78,17 @@ def modifier_prefix_only(code: str) -> bool:
         saw_prefix = True
         rest = match.group("rest").lstrip()
     return saw_prefix and not rest
+
+
+def first_keyword_after_attributes(code: str) -> str | None:
+    rest = code.lstrip()
+    while rest.startswith("@["):
+        close = rest.find("]")
+        if close < 0:
+            return None
+        rest = rest[close + 1 :].lstrip()
+    match = COMMAND_RE.match(rest)
+    return match.group("kind") if match else None
 
 
 def simple_name(rest: str) -> str | None:
@@ -163,6 +174,13 @@ def check_file(path: Path, root: Path, scanner: Path,
                 start = command_start(code)
         else:
             start = command_start(code)
+
+        if (not start and first_keyword_after_attributes(code) in MODIFIERS
+                and not modifier_prefix_only(code)):
+            errors.append(
+                f"{path}:{line_no}: Comparator modifier/attribute prefix "
+                "could not be attached to a declaration"
+            )
 
         if start and pending_prefix:
             kind, _, _ = start

@@ -232,10 +232,11 @@ done
 # ComparatorChallenge may use sorry only as the entire proof of a configured theorem target.
 # Run the real two-mode guard in isolated miniature repositories so the allow and every
 # disallowed declaration form are exercised without compiling Lean.
-csn=0; csfail=0
+csn=0; cscases=0; csfail=0
 comparator_sorry_guard_case() {  # comparator_sorry_guard_case <name> <want> [target] [required output]
   local name="$1" want="$2" target="${3:-TDA.Fixture.target}" expected="${4:-}" \
     d="$tmp/comparator-sorry-$1" got mode out
+  cscases=$((cscases + 1))
   mkdir -p "$d/scripts/lib" "$d/ComparatorChallenge"
   cp scripts/check-no-sorry.sh scripts/lean-code-scan.awk "$d/scripts/"
   cp scripts/lib/check-comparator-sorry.py "$d/scripts/lib/"
@@ -319,6 +320,20 @@ private
 /-- A doc comment does not detach the visibility modifier. -/
 noncomputable
 theorem TDA.Fixture.target : True := by sorry
+EOF
+comparator_sorry_guard_case target_modifier_with_unexpected_code 1 \
+  TDA.Fixture.target 'Comparator modifier/attribute prefix could not be attached to a declaration' <<'EOF'
+private unexpected
+theorem TDA.Fixture.target : True := by sorry
+EOF
+comparator_sorry_guard_case target_private_nonrec_prefix 1 \
+  TDA.Fixture.target 'Comparator contract target TDA.Fixture.target is not declared as a public theorem' <<'EOF'
+private nonrec
+theorem TDA.Fixture.target : True := by sorry
+EOF
+comparator_sorry_guard_case target_private_nonrec_same_line 1 \
+  TDA.Fixture.target 'Comparator contract target TDA.Fixture.target is not declared as a public theorem' <<'EOF'
+private nonrec theorem TDA.Fixture.target : True := by sorry
 EOF
 comparator_sorry_guard_case target_protected_preceding 1 \
   TDA.Fixture.target 'Comparator contract target TDA.Fixture.target is not declared as a public theorem' <<'EOF'
@@ -423,7 +438,7 @@ theorem target : True := by sorryAx True false
 end TDA.Fixture
 EOF
 if [ "$csfail" -eq 0 ]; then
-  echo "Comparator sorry guard self-test OK ($csn mode checks across 23 fixtures)"
+  echo "Comparator sorry guard self-test OK ($csn mode checks across $cscases fixtures)"
 else
   exit 1
 fi
