@@ -120,6 +120,31 @@ theorem typeOne_repeated_face_values :
     cases hbase
   · rfl
 
+private def twoBirthFilter (b : ℝ) (hb : 0 ≤ b) : FilterFunction twoPointComplex ℝ where
+  value s := if ULift.up TypeOneVertexBase.b ∈ s.val then b else 0
+  mono := by
+    intro s t hst
+    by_cases hs : ULift.up TypeOneVertexBase.b ∈ s.val
+    · simp [hs, hst hs]
+    · by_cases ht : ULift.up TypeOneVertexBase.b ∈ t.val <;> simp [hs, ht, hb]
+
+private theorem twoBirthFilter_bound (s : TotalFace twoPointComplex) :
+    |(twoBirthFilter 2 (by norm_num)).value s -
+      (twoBirthFilter 3 (by norm_num)).value s| ≤ 1 := by
+  by_cases h : ULift.up TypeOneVertexBase.b ∈ s.val <;> norm_num [twoBirthFilter, h]
+
+/-- Delay one of two distinct births on the lifted vertex type, over `ZMod 2`. -/
+example :
+    bottleneck (dgmOrderFree (ZMod 2) (twoBirthFilter 2 (by norm_num)) 0)
+      (dgmOrderFree (ZMod 2) (twoBirthFilter 3 (by norm_num)) 0) ≤ ENNReal.ofReal 1 :=
+  bottleneck_dgmOrderFree_le_of_abs_sub_le (ZMod 2) _ _ (by norm_num) twoBirthFilter_bound 0
+
+/-- The same two-birth perturbation over `ZMod 3`. -/
+example :
+    bottleneck (dgmOrderFree (ZMod 3) (twoBirthFilter 2 (by norm_num)) 0)
+      (dgmOrderFree (ZMod 3) (twoBirthFilter 3 (by norm_num)) 0) ≤ ENNReal.ofReal 1 :=
+  bottleneck_dgmOrderFree_le_of_abs_sub_le (ZMod 3) _ _ (by norm_num) twoBirthFilter_bound 0
+
 private def emptyFilter (V : Type v) :
     FilterFunction (⊥ : PreAbstractSimplicialComplex V) ℝ where
   value s := ((mem_bot_iff s.val).mp s.property).elim

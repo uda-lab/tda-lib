@@ -260,7 +260,6 @@ theorem simplicialHomologyOrderFreeULiftIso_naturality_vertexMap {V W : Type u}
   simpa only [Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom, Category.assoc] using
     (hs'.vert_comp (ha'.vert_comp (hb'.vert_comp ht'))).w
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem mappedCycles_projection {C D : Type*} [Category C] [Category D]
     [Limits.HasZeroMorphisms C] [Limits.HasZeroMorphisms D]
     {S : ShortComplex C} [S.HasHomology] (d : S.LeftHomologyData)
@@ -284,7 +283,8 @@ private theorem composeLiftHom {C : Type*} [Category C]
   simp only [Iso.trans_hom, hs, Category.id_comp, hq]
 
 set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
+/-- A linear chain map lifts oriented tuples by `ULift.up`. For every cycle its image
+represents the class obtained by applying the order-free homology lift isomorphism. -/
 theorem simplicialHomologyOrderFreeULiftIso_chain_classes
     {V : Type u} (K : PreAbstractSimplicialComplex V)
     (R : Type v) [Ring R] (n : ℕ) :

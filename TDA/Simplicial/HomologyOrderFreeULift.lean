@@ -279,7 +279,6 @@ private theorem chainULiftMappedComplexIso_natural {V : Type u} [LinearOrder V]
       ((chainULiftEquiv.{u, v, r} K k i) c.down)
   exact congrArg (fun f => f c.down) (chainULiftEquiv_natural h k i)
 
-set_option backward.isDefEq.respectTransparency false in
 set_option maxHeartbeats 800000 in
 private theorem pasteIsoSquares {C : Type*} [Category C]
     {X₀ X₁ X₂ X₃ X₄ Y₀ Y₁ Y₂ Y₃ Y₄ : C}
@@ -298,7 +297,6 @@ private theorem pasteIsoSquares {C : Type*} [Category C]
   simp only [Iso.trans_hom, Category.assoc,
     reassoc_of% ha, reassoc_of% hb, reassoc_of% hc, hd]
 
-set_option backward.isDefEq.respectTransparency false in
 set_option maxHeartbeats 800000 in
 theorem simplicialHomologyOrderFreeULiftIso_naturality {V : Type u}
     {K L : PreAbstractSimplicialComplex V} (h : K ≤ L) (k : Type v) [Ring k] (n : ℕ) :

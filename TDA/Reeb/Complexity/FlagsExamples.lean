@@ -235,4 +235,8 @@ theorem path_not_iso_triangle :
   rw [path_edge_count, triangle_edge_count] at hlen
   omega
 
+/-- The two relabelled single-edge graphs give isomorphic Reeb realizations. -/
+example : IsoYes levels01 (flags edge01) (flags edge12) :=
+  (flags_iff edge01 edge12).mpr reversal_sameAdj
+
 end TDA.Reeb.Complexity.Examples

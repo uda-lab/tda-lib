@@ -20,59 +20,14 @@ variable {V : Type u} {α : Type w} [LinearOrder α]
 variable {K : PreAbstractSimplicialComplex V} [Fintype (TotalFace K)]
 variable {f : FilterFunction K α}
 
-private def usedVertices (K : PreAbstractSimplicialComplex V) [Fintype (TotalFace K)] :
-    Finset V :=
-  TDA.Filtration.usedVertices K
+private noncomputable def supportUnlabel [Nonempty V] :
+    ULift.{v} (WithBot (Fin (Fintype.card (usedVertexType K)))) → V :=
+  Function.invFunOn (supportLabel.{u, v} K) (↑(usedVertices K))
 
-private abbrev usedVertexType (K : PreAbstractSimplicialComplex V)
-    [Fintype (TotalFace K)] :=
-  TDA.Filtration.usedVertexType K
-
-private noncomputable def usedVertexOrderIso (K : PreAbstractSimplicialComplex V)
-    [Fintype (TotalFace K)] : usedVertexType K ≃o Fin (Fintype.card (usedVertexType K)) := by
-  exact (Fintype.orderIsoFinOfCardEq (usedVertexType K) rfl).symm
-
-private theorem mem_usedVertices_of_face {s : Finset V} (hs : s ∈ K) {x : V}
-    (hx : x ∈ s) : x ∈ usedVertices K :=
-  TDA.Filtration.mem_usedVertices_of_face hs hx
-
-private def supportLabel (K : PreAbstractSimplicialComplex V) [Fintype (TotalFace K)]
-    (x : V) : ULift.{v} (Option (Fin (Fintype.card (usedVertexType K)))) :=
-  ULift.up <|
-    if hx : x ∈ usedVertices K then some (usedVertexOrderIso K ⟨x, hx⟩) else none
-
-private theorem supportLabel_injectiveOn (K : PreAbstractSimplicialComplex V)
-    [Fintype (TotalFace K)] : Set.InjOn (supportLabel K) (↑(usedVertices K)) := by
-  intro x hx y hy hxy
-  have hx' : x ∈ usedVertices K := by simpa using hx
-  have hy' : y ∈ usedVertices K := by simpa using hy
-  have hsome : some (usedVertexOrderIso K ⟨x, hx⟩) =
-      some (usedVertexOrderIso K ⟨y, hy⟩) := by
-    simpa only [supportLabel, dite_eq_left hx', dite_eq_left hy'] using
-      congrArg ULift.down hxy
-  have hidx := Option.some.inj hsome
-  have hsub : (⟨x, hx⟩ : usedVertexType K) = ⟨y, hy⟩ :=
-    (usedVertexOrderIso K).injective hidx
-  exact congrArg Subtype.val hsub
-
-private noncomputable def supportUnlabel (K : PreAbstractSimplicialComplex V)
-    [Fintype (TotalFace K)] [Nonempty V] :
-    ULift.{v} (Option (Fin (Fintype.card (usedVertexType K)))) → V
-  | ⟨none⟩ => Classical.choice (inferInstance : Nonempty V)
-  | ⟨some i⟩ => (usedVertexOrderIso K).symm i
-
-private theorem supportUnlabel_supportLabel (K : PreAbstractSimplicialComplex V)
-    [Fintype (TotalFace K)] [Nonempty V] {x : V} (hx : x ∈ usedVertices K) :
-    supportUnlabel K (supportLabel K x) = x := by
-  simp [supportUnlabel, supportLabel, hx]
-
-private theorem supportLabel_supportUnlabel_of_face_mem (K : PreAbstractSimplicialComplex V)
-    [Fintype (TotalFace K)] [Nonempty V] {s : Finset V} (hs : s ∈ K)
-    {y : ULift.{v} (Option (Fin (Fintype.card (usedVertexType K))))}
-    (hy : y ∈ s.image (supportLabel K)) :
-    supportLabel K (supportUnlabel K y) = y := by
-  obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hy
-  rw [supportUnlabel_supportLabel K (mem_usedVertices_of_face hs hx)]
+private theorem supportUnlabel_supportLabel [Nonempty V] {x : V}
+    (hx : x ∈ usedVertices K) :
+    supportUnlabel (K := K) (supportLabel.{u, v} K x) = x :=
+  (supportLabel_injOn.{u, v} K).leftInvOn_invFunOn hx
 
 private noncomputable def moduleULiftDownIso (k : Type v) [Ring k]
     (M : ModuleCat.{max u v} k) :
@@ -99,109 +54,15 @@ private theorem moduleULiftDownIso_naturality (k : Type v) [Ring k]
   ext x
   rfl
 
-private def relabelledComplex (K : PreAbstractSimplicialComplex V)
-    [Fintype (TotalFace K)] :
-    PreAbstractSimplicialComplex (ULift.{v} (Option (Fin (Fintype.card (usedVertexType K))))) :=
-  PreAbstractSimplicialComplex.map K (supportLabel K)
-
-private theorem supportLabel_injOn_face (s : TotalFace K) :
-    Set.InjOn (supportLabel K) (↑s.val) := by
-  intro x hx y hy hxy
-  exact supportLabel_injectiveOn K
-    (mem_usedVertices_of_face s.property hx)
-    (mem_usedVertices_of_face s.property hy) hxy
-
-private theorem supportLabel_image_injective {s t : TotalFace K}
-    (h : s.val.image (supportLabel K) = t.val.image (supportLabel K)) : s = t := by
-  apply Subtype.ext
-  apply Finset.ext
-  intro x
-  constructor
-  · intro hx
-    have hxs := mem_usedVertices_of_face s.property hx
-    have hmem : supportLabel K x ∈ t.val.image (supportLabel K) := by
-      rw [← h]
-      exact Finset.mem_image.mpr ⟨x, hx, rfl⟩
-    obtain ⟨y, hy, hxy⟩ := Finset.mem_image.mp hmem
-    have hxy' := supportLabel_injectiveOn K hxs
-      (mem_usedVertices_of_face t.property hy) hxy.symm
-    simpa [hxy'] using hy
-  · intro hx
-    have htx := mem_usedVertices_of_face t.property hx
-    have hmem : supportLabel K x ∈ s.val.image (supportLabel K) := by
-      rw [h]
-      exact Finset.mem_image.mpr ⟨x, hx, rfl⟩
-    obtain ⟨y, hy, hxy⟩ := Finset.mem_image.mp hmem
-    have hxy' := supportLabel_injectiveOn K
-      (mem_usedVertices_of_face s.property hy) htx hxy
-    simpa [hxy'] using hy
-
-private noncomputable def totalFaceRelabelEquiv :
-    TotalFace K ≃ TotalFace (relabelledComplex K) := by
-  let F : TotalFace K → TotalFace (relabelledComplex K) := fun s =>
-    ⟨s.val.image (supportLabel K), by
-      change s.val.image (supportLabel K) ∈
-        (fun t : Finset V => t.image (supportLabel K)) '' K.faces
-      exact Set.mem_image_of_mem _ s.property⟩
-  refine Equiv.ofBijective F ⟨?_, ?_⟩
-  · intro s t h
-    apply supportLabel_image_injective
-    exact congrArg Subtype.val h
-  · intro t
-    have ht := t.property
-    change t.val ∈ (fun s : Finset V => s.image (supportLabel K)) '' K.faces at ht
-    simp only [Set.mem_image] at ht
-    rcases ht with ⟨s, hs, hst⟩
-    exact ⟨⟨s, hs⟩, Subtype.ext hst⟩
-
-private theorem totalFaceRelabel_card (s : TotalFace K) :
-    (totalFaceRelabelEquiv (K := K) s).val.card = s.val.card := by
-  change (s.val.image (supportLabel K)).card = s.val.card
-  apply Finset.card_image_of_injOn
-  intro x hx y hy hxy
-  exact supportLabel_injectiveOn K
-    (mem_usedVertices_of_face s.property hx)
-    (mem_usedVertices_of_face s.property hy) hxy
-
-private noncomputable instance relabelledTotalFaceFintype :
-    Fintype (TotalFace (relabelledComplex K)) :=
-  Fintype.ofEquiv (TotalFace K) (totalFaceRelabelEquiv (K := K))
-
 private theorem totalFaceRelabelCard :
-    Fintype.card (TotalFace K) = Fintype.card (TotalFace (relabelledComplex K)) :=
-  Fintype.card_congr (totalFaceRelabelEquiv (K := K))
-
-private theorem totalFaceRelabel_subset_reflect {s t : TotalFace K}
-    (h : (totalFaceRelabelEquiv (K := K) s).val ⊆
-      (totalFaceRelabelEquiv (K := K) t).val) : s.val ⊆ t.val := by
-  intro x hx
-  have hxused := mem_usedVertices_of_face s.property hx
-  have hmem : supportLabel K x ∈ (totalFaceRelabelEquiv (K := K) t).val :=
-    h (Finset.mem_image.mpr ⟨x, hx, rfl⟩)
-  obtain ⟨y, hy, hxy⟩ := Finset.mem_image.mp hmem
-  have hxy' := supportLabel_injectiveOn K hxused
-    (mem_usedVertices_of_face t.property hy) hxy.symm
-  simpa [hxy'] using hy
-
-private noncomputable def relabelledFilter :
-    FilterFunction (relabelledComplex K) α where
-  value s := f.value ((totalFaceRelabelEquiv (K := K)).symm s)
-  mono := by
-    intro s t hst
-    apply f.mono
-    have hst' :
-        (totalFaceRelabelEquiv (K := K) ((totalFaceRelabelEquiv (K := K)).symm s)).val ⊆
-          (totalFaceRelabelEquiv (K := K) ((totalFaceRelabelEquiv (K := K)).symm t)).val := by
-      rw [(totalFaceRelabelEquiv (K := K)).apply_symm_apply s,
-        (totalFaceRelabelEquiv (K := K)).apply_symm_apply t]
-      exact hst
-    exact totalFaceRelabel_subset_reflect (K := K) hst'
+    Fintype.card (TotalFace K) = Fintype.card (TotalFace (supportComplex.{u, v} K)) :=
+  Fintype.card_congr (totalFaceRelabelEquiv.{u, v} K)
 
 private theorem totalFaceRelabel_ssubset_reflect {s t : TotalFace K}
-    (h : (totalFaceRelabelEquiv (K := K) s).val ⊂
-      (totalFaceRelabelEquiv (K := K) t).val) : s.val ⊂ t.val := by
+    (h : (totalFaceRelabelEquiv.{u, v} K s).val ⊂
+      (totalFaceRelabelEquiv.{u, v} K t).val) : s.val ⊂ t.val := by
   apply Finset.ssubset_iff_subset_ne.mpr
-  refine ⟨totalFaceRelabel_subset_reflect (K := K) h.subset, ?_⟩
+  refine ⟨(totalFaceRelabel_subset_iff.{u, v} s t).mp h.subset, ?_⟩
   intro hst
   apply h.ne
   have hst' : s = t := Subtype.ext hst
@@ -209,19 +70,19 @@ private theorem totalFaceRelabel_ssubset_reflect {s t : TotalFace K}
   rfl
 
 private noncomputable def relabelledCompatibleOrder (e : CompatibleOrder f) :
-    CompatibleOrder (relabelledFilter (K := K) (f := f)) := by
+    CompatibleOrder (f.toSupport.{u, v, w}) := by
   let hcard := totalFaceRelabelCard (K := K)
   refine
     { enum := (finCongr hcard.symm).trans
-        (e.enum.trans (totalFaceRelabelEquiv (K := K)))
+        (e.enum.trans (totalFaceRelabelEquiv.{u, v} K))
       face_lt := ?_
       monotone := ?_ }
   · intro i j hface
     let i' : Fin (Fintype.card (TotalFace K)) := finCongr hcard.symm i
     let j' : Fin (Fintype.card (TotalFace K)) := finCongr hcard.symm j
     have hface' :
-        (totalFaceRelabelEquiv (K := K) (e.enum i')).val ⊂
-          (totalFaceRelabelEquiv (K := K) (e.enum j')).val := hface
+        (totalFaceRelabelEquiv.{u, v} K (e.enum i')).val ⊂
+          (totalFaceRelabelEquiv.{u, v} K (e.enum j')).val := hface
     exact e.face_lt i' j' (totalFaceRelabel_ssubset_reflect (K := K) hface')
   · intro i j hij
     let i' : Fin (Fintype.card (TotalFace K)) := finCongr hcard.symm i
@@ -230,27 +91,27 @@ private noncomputable def relabelledCompatibleOrder (e : CompatibleOrder f) :
       apply Fin.le_iff_val_le_val.mpr
       have hij' := Fin.le_iff_val_le_val.mp hij
       simpa [i', j', finCongr_apply] using hij'
-    change f.value ((totalFaceRelabelEquiv (K := K)).symm
-      (totalFaceRelabelEquiv (K := K) (e.enum i'))) ≤
-      f.value ((totalFaceRelabelEquiv (K := K)).symm
-        (totalFaceRelabelEquiv (K := K) (e.enum j')))
+    change f.value ((totalFaceRelabelEquiv.{u, v} K).symm
+      (totalFaceRelabelEquiv.{u, v} K (e.enum i'))) ≤
+      f.value ((totalFaceRelabelEquiv.{u, v} K).symm
+        (totalFaceRelabelEquiv.{u, v} K (e.enum j')))
     have hmon := e.monotone hindex
     change f.value (e.enum i') ≤ f.value (e.enum j') at hmon
-    rw [(totalFaceRelabelEquiv (K := K)).symm_apply_apply,
-      (totalFaceRelabelEquiv (K := K)).symm_apply_apply]
+    rw [(totalFaceRelabelEquiv.{u, v} K).symm_apply_apply,
+      (totalFaceRelabelEquiv.{u, v} K).symm_apply_apply]
     exact hmon
 
 private theorem relabelledCompatibleOrder_enum_map (e : CompatibleOrder f)
     (i : Fin (Fintype.card (TotalFace K))) :
     ((relabelledCompatibleOrder (K := K) (f := f) e).enum)
         (finCongr (totalFaceRelabelCard (K := K)) i) =
-      totalFaceRelabelEquiv (K := K) (e.enum i) := by
+      totalFaceRelabelEquiv.{u, v} K (e.enum i) := by
   simp [relabelledCompatibleOrder]
 
 private theorem relabelledCompatibleOrder_index (e : CompatibleOrder f)
     (s : TotalFace K) :
     ((relabelledCompatibleOrder (K := K) (f := f) e).enum.symm
-      (totalFaceRelabelEquiv (K := K) s)).val = (e.enum.symm s).val := by
+      (totalFaceRelabelEquiv.{u, v} K s)).val = (e.enum.symm s).val := by
   have h := congrArg (relabelledCompatibleOrder (K := K) (f := f) e).enum.symm
     (relabelledCompatibleOrder_enum_map (K := K) (f := f) e (e.enum.symm s))
   have hval := congrArg Fin.val h
@@ -259,17 +120,17 @@ private theorem relabelledCompatibleOrder_index (e : CompatibleOrder f)
   simpa only [finCongr_apply_coe] using hval.symm
 
 private theorem relabelledPrefix_image_iff (e : CompatibleOrder f) (m : ℕ)
-    (t : Finset (ULift.{v} (Option (Fin (Fintype.card (usedVertexType K)))))) :
+    (t : Finset (ULift.{v} (WithBot (Fin (Fintype.card (usedVertexType K)))))) :
     t ∈ (relabelledCompatibleOrder (K := K) (f := f) e).prefixComplex m ↔
-      ∃ s ∈ e.prefixComplex m, s.image (supportLabel K) = t := by
+      ∃ s ∈ e.prefixComplex m, s.image (supportLabel.{u, v} K) = t := by
   constructor
   · intro ht
     obtain ⟨htK, hidx⟩ :=
       ((relabelledCompatibleOrder (K := K) (f := f) e).mem_prefixComplex m t).mp ht
-    let t' : TotalFace K := (totalFaceRelabelEquiv (K := K)).symm ⟨t, htK⟩
-    have hface : totalFaceRelabelEquiv (K := K) t' = ⟨t, htK⟩ :=
-      (totalFaceRelabelEquiv (K := K)).apply_symm_apply ⟨t, htK⟩
-    have hval : t'.val.image (supportLabel K) = t := congrArg Subtype.val hface
+    let t' : TotalFace K := (totalFaceRelabelEquiv.{u, v} K).symm ⟨t, htK⟩
+    have hface : totalFaceRelabelEquiv.{u, v} K t' = ⟨t, htK⟩ :=
+      (totalFaceRelabelEquiv.{u, v} K).apply_symm_apply ⟨t, htK⟩
+    have hval : t'.val.image (supportLabel.{u, v} K) = t := congrArg Subtype.val hface
     have hindex := relabelledCompatibleOrder_index (K := K) (f := f) e t'
     rw [← hface, hindex] at hidx
     have htidx : (e.enum.symm t').val < m := hidx
@@ -277,12 +138,12 @@ private theorem relabelledPrefix_image_iff (e : CompatibleOrder f) (m : ℕ)
   · rintro ⟨s, hs, rfl⟩
     obtain ⟨hsK, hidx⟩ := (e.mem_prefixComplex m s).mp hs
     let s' : TotalFace K := ⟨s, hsK⟩
-    have hsrel : s.image (supportLabel K) ∈ relabelledComplex K := by
-      change s.image (supportLabel K) ∈
-        (fun t : Finset V => t.image (supportLabel K)) '' K.faces
+    have hsrel : s.image (supportLabel.{u, v} K) ∈ supportComplex.{u, v} K := by
+      change s.image (supportLabel.{u, v} K) ∈
+        (fun t : Finset V => t.image (supportLabel.{u, v} K)) '' K.faces
       exact ⟨s, s'.property, rfl⟩
-    let t' : TotalFace (relabelledComplex K) := ⟨s.image (supportLabel K), hsrel⟩
-    have hface : totalFaceRelabelEquiv (K := K) s' = t' := by
+    let t' : TotalFace (supportComplex.{u, v} K) := ⟨s.image (supportLabel.{u, v} K), hsrel⟩
+    have hface : totalFaceRelabelEquiv.{u, v} K s' = t' := by
       apply Subtype.ext
       rfl
     have hindex := relabelledCompatibleOrder_index (K := K) (f := f) e s'
@@ -297,12 +158,12 @@ private noncomputable def liftedSupportForward (e : CompatibleOrder f) (i : ℕ)
     VertexMap (simplicialComplexULift.{u, v} (e.prefixComplex i))
       (simplicialComplexULift.{v, u}
         ((relabelledCompatibleOrder (K := K) (f := f) e).prefixComplex i)) where
-  toFun x := ULift.up (supportLabel K x.down)
+  toFun x := ULift.up (supportLabel.{u, v} K x.down)
   map_face := by
     intro s hs
     simp only [simplicialComplexULift, PreAbstractSimplicialComplex.map, Set.mem_image] at hs
     rcases hs with ⟨t, ht, rfl⟩
-    refine ⟨t.image (supportLabel K), ?_, ?_⟩
+    refine ⟨t.image (supportLabel.{u, v} K), ?_, ?_⟩
     · exact (relabelledPrefix_image_iff (K := K) (f := f) e i _).mpr
         ⟨t, ht, rfl⟩
     · apply Finset.ext
@@ -315,7 +176,7 @@ private noncomputable def liftedSupportForward (e : CompatibleOrder f) (i : ℕ)
         simpa only [ULift.down_up] using hay
       · rintro ⟨a, ⟨x, hx, hxa⟩, hay⟩
         subst a
-        refine ⟨supportLabel K x, ⟨x, hx, rfl⟩, ?_⟩
+        refine ⟨supportLabel.{u, v} K x, ⟨x, hx, rfl⟩, ?_⟩
         simpa only [ULift.down_up] using hay
 
 private noncomputable def liftedSupportBackward (e : CompatibleOrder f) (i : ℕ)
@@ -323,7 +184,7 @@ private noncomputable def liftedSupportBackward (e : CompatibleOrder f) (i : ℕ
     VertexMap (simplicialComplexULift.{v, u}
       ((relabelledCompatibleOrder (K := K) (f := f) e).prefixComplex i))
       (simplicialComplexULift.{u, v} (e.prefixComplex i)) where
-  toFun y := ULift.up (supportUnlabel K y.down)
+  toFun y := ULift.up (supportUnlabel (K := K) y.down)
   map_face := by
     intro s hs
     simp only [simplicialComplexULift, PreAbstractSimplicialComplex.map,
@@ -337,20 +198,20 @@ private noncomputable def liftedSupportBackward (e : CompatibleOrder f) (i : ℕ
     simp only [Finset.mem_image, Function.comp_apply, ULift.down_up]
     constructor
     · rintro ⟨x, hx, hxz⟩
-      refine ⟨ULift.up (supportLabel K x), ?_, ?_⟩
-      · refine ⟨supportLabel K x, ?_, rfl⟩
+      refine ⟨ULift.up (supportLabel.{u, v} K x), ?_, ?_⟩
+      · refine ⟨supportLabel.{u, v} K x, ?_, rfl⟩
         rw [← hlabel]
         exact Finset.mem_image.mpr ⟨x, hx, rfl⟩
       · simpa only [ULift.down_up,
-          supportUnlabel_supportLabel K
+          supportUnlabel_supportLabel.{u, v} (K := K)
             (mem_usedVertices_of_face ((e.mem_prefixComplex i t₀).mp ht₀).1 hx)] using hxz
     · rintro ⟨a, ⟨y, hy, hay⟩, haz⟩
       subst a
-      have hy' : y ∈ t₀.image (supportLabel K) := by
+      have hy' : y ∈ t₀.image (supportLabel.{u, v} K) := by
         simpa [hlabel] using hy
       obtain ⟨x, hx, hxy⟩ := Finset.mem_image.mp hy'
       refine ⟨x, hx, ?_⟩
-      rw [← hxy, supportUnlabel_supportLabel K
+      rw [← hxy, supportUnlabel_supportLabel.{u, v} (K := K)
         (mem_usedVertices_of_face ((e.mem_prefixComplex i t₀).mp ht₀).1 hx)] at haz
       exact haz
 
@@ -364,23 +225,23 @@ private theorem liftedSupportBackward_forward_on_face (e : CompatibleOrder f) (i
   simp only [simplicialComplexULift, PreAbstractSimplicialComplex.map] at hs
   rcases hs with ⟨t, ht, rfl⟩
   obtain ⟨a, ha, rfl⟩ := Finset.mem_image.mp hx
-  change ULift.up (supportUnlabel K (supportLabel K a)) = ULift.up a
+  change ULift.up (supportUnlabel (K := K) (supportLabel.{u, v} K a)) = ULift.up a
   exact congrArg ULift.up
-    (supportUnlabel_supportLabel K (mem_usedVertices_of_face
+    (supportUnlabel_supportLabel.{u, v} (K := K) (mem_usedVertices_of_face
       ((e.mem_prefixComplex i t).mp ht).1 ha))
 
 private theorem liftedSupportForward_backward_on_face (e : CompatibleOrder f) (i : ℕ)
     [Nonempty V] {s : Finset (ULift.{u} (ULift.{v}
-      (Option (Fin (Fintype.card (usedVertexType K))))))}
+      (WithBot (Fin (Fintype.card (usedVertexType K))))))}
     (hs : s ∈ simplicialComplexULift.{v, u}
       ((relabelledCompatibleOrder (K := K) (f := f) e).prefixComplex i))
-    {x : ULift.{u} (ULift.{v} (Option (Fin (Fintype.card (usedVertexType K)))))}
+    {x : ULift.{u} (ULift.{v} (WithBot (Fin (Fintype.card (usedVertexType K)))))}
     (hx : x ∈ s) :
     liftedSupportForward (K := K) (f := f) e i
       (liftedSupportBackward (K := K) (f := f) e i x) = x := by
   letI : DecidableEq (ULift.{u} (ULift.{v}
-      (Option (Fin (Fintype.card (usedVertexType K)))))) := Classical.decEq _
-  letI : DecidableEq (ULift.{v} (Option (Fin (Fintype.card (usedVertexType K))))) :=
+      (WithBot (Fin (Fintype.card (usedVertexType K)))))) := Classical.decEq _
+  letI : DecidableEq (ULift.{v} (WithBot (Fin (Fintype.card (usedVertexType K))))) :=
     Classical.decEq _
   simp only [simplicialComplexULift, PreAbstractSimplicialComplex.map] at hs
   rcases hs with ⟨t, ht, rfl⟩
@@ -388,15 +249,15 @@ private theorem liftedSupportForward_backward_on_face (e : CompatibleOrder f) (i
   obtain ⟨t₀, ht₀, hlabel⟩ :=
     (relabelledPrefix_image_iff (K := K) (f := f) e i t).mp ht
   have hmem := congrArg (fun s : Finset (ULift.{v}
-      (Option (Fin (Fintype.card (usedVertexType K))))) => y ∈ s) hlabel.symm
-  have hy' : y ∈ t₀.image (supportLabel K) := by
+      (WithBot (Fin (Fintype.card (usedVertexType K))))) => y ∈ s) hlabel.symm
+  have hy' : y ∈ t₀.image (supportLabel.{u, v} K) := by
     simpa only [Finset.mem_image] using hmem.mp hy
   obtain ⟨a, ha, hya⟩ := Finset.mem_image.mp hy'
   subst y
-  change ULift.up (supportLabel K (supportUnlabel K (supportLabel K a))) =
-    ULift.up (supportLabel K a)
-  exact congrArg (fun x => ULift.up (supportLabel K x))
-    (supportUnlabel_supportLabel K
+  change ULift.up (supportLabel.{u, v} K (supportUnlabel (K := K) (supportLabel.{u, v} K a))) =
+    ULift.up (supportLabel.{u, v} K a)
+  exact congrArg (fun x => ULift.up (supportLabel.{u, v} K x))
+    (supportUnlabel_supportLabel.{u, v} (K := K)
       (mem_usedVertices_of_face ((e.mem_prefixComplex i t₀).mp ht₀).1 ha))
 
 private noncomputable def liftedPrefixHomologyIso (e : CompatibleOrder f) (i : ℕ)
@@ -408,7 +269,7 @@ private noncomputable def liftedPrefixHomologyIso (e : CompatibleOrder f) (i : �
           ((relabelledCompatibleOrder (K := K) (f := f) e).prefixComplex i)) k p := by
   letI : LinearOrder (ULift.{v} V) := IsWellOrder.linearOrder WellOrderingRel
   letI : LinearOrder (ULift.{u} (ULift.{v}
-      (Option (Fin (Fintype.card (usedVertexType K)))))) :=
+      (WithBot (Fin (Fintype.card (usedVertexType K)))))) :=
     IsWellOrder.linearOrder WellOrderingRel
   let φ := liftedSupportForward (K := K) (f := f) e i
   let ψ := liftedSupportBackward (K := K) (f := f) e i
@@ -466,9 +327,9 @@ private theorem liftedPrefixHomologyIso_naturality (e : CompatibleOrder f)
 
 private def relabelledStageMap :
     Fin (faceCount K + 1) →o
-      Fin (faceCount (relabelledComplex K) + 1) where
+      Fin (faceCount (supportComplex.{u, v} K) + 1) where
   toFun i := ⟨i.val, by
-    change i.val < Fintype.card (TotalFace (relabelledComplex K)) + 1
+    change i.val < Fintype.card (TotalFace (supportComplex.{u, v} K)) + 1
     rw [← totalFaceRelabelCard (K := K)]
     exact i.isLt⟩
   monotone' := by
@@ -697,8 +558,8 @@ private theorem prefixComplex_eq_bot_of_base_eq_bot
     exact (TDA.Filtration.mem_bot_iff s).mp hsL
   · exact bot_le
 
-private theorem relabelledComplex_eq_bot_of_emptyVertices [IsEmpty V] :
-    relabelledComplex K = ⊥ := by
+private theorem supportComplex_eq_bot_of_emptyVertices [IsEmpty V] :
+    supportComplex.{u, v} K = ⊥ := by
   have hK : K = ⊥ := by
     apply le_antisymm
     · intro s hs
@@ -709,7 +570,7 @@ private theorem relabelledComplex_eq_bot_of_emptyVertices [IsEmpty V] :
   subst K
   ext s
   change (∃ t ∈ (⊥ : PreAbstractSimplicialComplex V).faces,
-      t.image (supportLabel (⊥ : PreAbstractSimplicialComplex V)) = s) ↔
+      t.image (supportLabel.{u, v} (⊥ : PreAbstractSimplicialComplex V)) = s) ↔
     s ∈ (⊥ : PreAbstractSimplicialComplex _).faces
   constructor
   · rintro ⟨t, ht, _⟩
@@ -732,7 +593,7 @@ private theorem relabelledPrefixModuleOrderFreeOnOriginalIndex_subsingleton_of_e
     (i : Fin (faceCount K + 1)) :
     Subsingleton ((relabelledPrefixModuleOrderFreeOnOriginalIndex
       (K := K) (f := f) k e p ⋙ ModuleCat.uliftFunctor.{u, v} k).obj i) := by
-  have hL : relabelledComplex K = ⊥ := relabelledComplex_eq_bot_of_emptyVertices (K := K)
+  have hL : supportComplex.{u, v} K = ⊥ := supportComplex_eq_bot_of_emptyVertices (K := K)
   letI : Subsingleton (simplicialHomologyOrderFree
       ((relabelledCompatibleOrder (K := K) (f := f) e).prefixComplex i.val) k p) := by
     rw [prefixComplex_eq_bot_of_base_eq_bot

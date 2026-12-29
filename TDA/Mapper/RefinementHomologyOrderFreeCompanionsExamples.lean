@@ -28,9 +28,6 @@ open TDA.Reeb.Examples.GraphRealization (edgeGraph)
 open TDA.Mapper.RefinementHomologyExamples (emptyMap)
 open TDA.Mapper.RefinementHomologyBarcodeExamples
 
-set_option backward.defeqAttrib.useBackward true
-set_option backward.isDefEq.respectTransparency false
-
 noncomputable section
 
 /-! ## Perturbation -/

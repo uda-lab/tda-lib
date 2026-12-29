@@ -1,4 +1,5 @@
 import TDA.Stability.FlowBandOppositeDistance
+import TDA.Sheaf.BandSkyscraperDistance
 
 open CategoryTheory Opposite
 open scoped NNReal ENNReal
@@ -22,5 +23,13 @@ example {ε : ℝ} (hε : 0 ≤ ε) (F G : D⁺[k]) (w : Witness k hε F G) :
 example (F G : D⁺[k]) :
     distance (k := k) F G = (bandOpFlow k).interleavingDist (op F) (op G) :=
   distance_eq_bandOpFlow k F G
+
+attribute [local instance] HasDerivedCategory.standard
+
+/-- The opposite band flow separates the rational skyscrapers at zero and one by distance one. -/
+example :
+    (bandOpFlow ℚ).interleavingDist (op (skyscraper ℚ 0)) (op (skyscraper ℚ 1)) = 1 := by
+  rw [← distance_eq_bandOpFlow, distance_skyscraper]
+  norm_num
 
 end TDA.Sheaf.BandConvolution

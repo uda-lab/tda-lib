@@ -39,10 +39,12 @@ attribute [local instance] generatorsFintype relationsFintype
 def live {α : Type} (b : α → Grade) (p : Grade) (v : α → F) : Prop :=
   ∀ i, v i ≠ 0 → b i ≤ p
 
+/-- A column live at `p` remains live at every `q ≥ p`. -/
 theorem live.mono {α : Type} {b : α → Grade} {p q : Grade} {v : α → F}
     (hv : live b p v) (h : p ≤ q) : live b q v :=
   fun i hi => (hv i hi).trans h
 
+/-- The sum of two columns live at the same grade is live there. -/
 theorem live.add {α : Type} {b : α → Grade} {p : Grade} {v u : α → F}
     (hv : live b p v) (hu : live b p u) : live b p (v + u) := by
   intro i hi
@@ -81,16 +83,19 @@ noncomputable def cls (X : ValidatedPresentation) (p : Grade)
 
 variable {X : ValidatedPresentation} {p : Grade}
 
+/-- The packed generator column evaluates to the input coordinate. -/
 @[simp] theorem pack_apply (v : G X → F) (hv : live (gen X) p v) (j : G X) :
     (pack X p v hv).val j = v j := by
   show (Finsupp.equivFunOnFinite.symm v : G X →₀ F) j = v j
   simp
 
+/-- The packed relation column evaluates to the input coordinate. -/
 @[simp] theorem packRel_apply (w : R X → F) (hw : live (rel X) p w) (i : R X) :
     (packRel X p w hw).val i = w i := by
   show (Finsupp.equivFunOnFinite.symm w : R X →₀ F) i = w i
   simp
 
+/-- Equal packed generator columns have equal input columns. -/
 theorem pack_injective {v u : G X → F} (hv : live (gen X) p v) (hu : live (gen X) p u)
     (h : pack X p v hv = pack X p u hu) : v = u := by
   funext j
