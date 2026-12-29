@@ -335,6 +335,27 @@ comparator_sorry_guard_case target_private_nonrec_same_line 1 \
   TDA.Fixture.target 'Comparator contract target TDA.Fixture.target is not declared as a public theorem' <<'EOF'
 private nonrec theorem TDA.Fixture.target : True := by sorry
 EOF
+comparator_sorry_guard_case target_nested_attribute_modifier_unexpected 1 \
+  TDA.Fixture.target \
+  'Comparator modifier/attribute prefix could not be attached to a declaration' <<'EOF'
+@[aesop safe (rule_sets := [rules])] private unexpected
+theorem TDA.Fixture.target : True := by sorry
+EOF
+comparator_sorry_guard_case target_nested_attribute_private_nonrec 1 \
+  TDA.Fixture.target 'Comparator contract target TDA.Fixture.target is not declared as a public theorem' <<'EOF'
+@[aesop safe (rule_sets := [rules])] private nonrec
+theorem TDA.Fixture.target : True := by sorry
+EOF
+comparator_sorry_guard_case target_nested_attribute_before_public 0 <<'EOF'
+@[simp, aesop safe (rule_sets := [rules])]
+theorem TDA.Fixture.target : True := by sorry
+EOF
+comparator_sorry_guard_case private_in_macro_quote 1 \
+  TDA.Fixture.target \
+  'Comparator modifier/attribute prefix could not be attached to a declaration' <<'EOF'
+macro "t" : command => `(private theorem x : True := trivial)
+theorem TDA.Fixture.target : True := by sorry
+EOF
 comparator_sorry_guard_case target_protected_preceding 1 \
   TDA.Fixture.target 'Comparator contract target TDA.Fixture.target is not declared as a public theorem' <<'EOF'
 protected

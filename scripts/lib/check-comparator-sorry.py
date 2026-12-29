@@ -23,6 +23,9 @@ TOKEN = re.compile(r":=|[A-Za-z_][A-Za-z0-9_'.!?]*|[^\s]", re.UNICODE)
 FORBIDDEN = re.compile(r"(?<![\w'])sorryAx(?![\w'])|(?<![\w'])admit(?![\w'])", re.UNICODE)
 SORRY = re.compile(r"(?<![\w'])sorry(?![\w'])", re.UNICODE)
 COMMAND_RE = re.compile(r"^\s*(?P<kind>[A-Za-z_#][A-Za-z0-9_#]*)\b(?P<rest>.*)$")
+VISIBILITY_WORD = re.compile(
+    r"(?<![\w'.])(?:private|protected)(?![\w'])", re.UNICODE
+)
 
 
 @dataclass
@@ -39,14 +42,28 @@ def fail(message: str, status: int = 1) -> int:
     return status
 
 
-def command_start(code: str) -> tuple[str, str, set[str]] | None:
+def skip_leading_attributes(code: str) -> str | None:
     rest = code.lstrip()
-    modifiers: set[str] = set()
     while rest.startswith("@["):
-        close = rest.find("]")
-        if close < 0:
+        depth = 1
+        index = 2
+        while index < len(rest) and depth:
+            if rest[index] == "[":
+                depth += 1
+            elif rest[index] == "]":
+                depth -= 1
+            index += 1
+        if depth:
             return None
-        rest = rest[close + 1 :].lstrip()
+        rest = rest[index:].lstrip()
+    return rest
+
+
+def command_start(code: str) -> tuple[str, str, set[str]] | None:
+    rest = skip_leading_attributes(code)
+    if rest is None:
+        return None
+    modifiers: set[str] = set()
     while True:
         match = COMMAND_RE.match(rest)
         if not match or match.group("kind") not in MODIFIERS:
@@ -62,15 +79,13 @@ def command_start(code: str) -> tuple[str, str, set[str]] | None:
 
 def modifier_prefix_only(code: str) -> bool:
     """Return whether a code row contains only an attribute/modifier prefix."""
-    rest = code.lstrip()
+    rest = skip_leading_attributes(code)
+    if rest is None:
+        # An incomplete attribute may continue on the next source line.
+        return True
     saw_prefix = False
-    while rest.startswith("@["):
-        close = rest.find("]")
-        if close < 0:
-            # An incomplete attribute may continue on the next source line.
-            return True
+    if rest != code.lstrip():
         saw_prefix = True
-        rest = rest[close + 1 :].lstrip()
     while True:
         match = COMMAND_RE.match(rest)
         if not match or match.group("kind") not in MODIFIERS:
@@ -81,12 +96,9 @@ def modifier_prefix_only(code: str) -> bool:
 
 
 def first_keyword_after_attributes(code: str) -> str | None:
-    rest = code.lstrip()
-    while rest.startswith("@["):
-        close = rest.find("]")
-        if close < 0:
-            return None
-        rest = rest[close + 1 :].lstrip()
+    rest = skip_leading_attributes(code)
+    if rest is None:
+        return None
     match = COMMAND_RE.match(rest)
     return match.group("kind") if match else None
 
@@ -158,8 +170,13 @@ def check_file(path: Path, root: Path, scanner: Path,
                 active.lines.append(code)
             continue
 
+        current_visibility = set(VISIBILITY_WORD.findall(code))
+        joined_visibility: set[str] | None = None
         if pending_prefix:
             combined = " ".join(" ".join((*pending_prefix, code)).split())
+            joined_visibility = current_visibility | {
+                word for prefix in pending_prefix for word in VISIBILITY_WORD.findall(prefix)
+            }
             start = command_start(combined)
             if not start:
                 if modifier_prefix_only(code):
@@ -171,12 +188,22 @@ def check_file(path: Path, root: Path, scanner: Path,
                 )
                 pending_prefix = []
                 pending_prefix_line = None
+                joined_visibility = None
                 start = command_start(code)
         else:
             start = command_start(code)
 
-        if (not start and first_keyword_after_attributes(code) in MODIFIERS
-                and not modifier_prefix_only(code)):
+        if start:
+            checked_visibility = (
+                joined_visibility if joined_visibility is not None else current_visibility
+            )
+            if checked_visibility - start[2]:
+                errors.append(
+                    f"{path}:{line_no}: Comparator modifier/attribute prefix "
+                    "could not be attached to a declaration"
+                )
+        elif ((first_keyword_after_attributes(code) in MODIFIERS or current_visibility)
+              and not modifier_prefix_only(code)):
             errors.append(
                 f"{path}:{line_no}: Comparator modifier/attribute prefix "
                 "could not be attached to a declaration"
