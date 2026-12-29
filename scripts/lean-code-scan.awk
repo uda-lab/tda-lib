@@ -39,9 +39,13 @@
 #     strings) are opaque: their content is replaced by `""` in the code stream, so a `/-`,
 #     `--`, `sorry` or `axiom` inside a string neither opens a comment nor trips a rule;
 #   * interpolation holes are code, including nested comments and literals. In hole-detecting
-#     modes (sorry, stable, comparator-code), a known prefix on the opening quote's line
-#     selects streaming interpolation, including the interpolatedStr form of Lean's throwError.
-#     For other non-raw strings, try brace regions within the ordinary string's quote boundaries.
+#     modes (sorry, stable, comparator-code), a known same-line prefix (including throwError)
+#     or a same-line suffix matching [A-Za-z0-9_]! plus optional whitespace outside a hole
+#     selects streaming interpolation, and other non-raw strings try brace candidates within
+#     their ordinary quote boundaries.
+#     For an unknown prefix outside a hole, a leading '}' character on the hole's opening
+#     line closes an ambiguous hole before an ordinary closing quote or a comment that
+#     would consume that quote on the same line.
 #     A candidate is read as code, so an escaped quote encountered as code starts a nested
 #     literal and hides the rest of the candidate. Only balanced candidates contribute hole words.
 #     The ordinary reading supplies surrounding code and trailing staging markers.
@@ -115,7 +119,7 @@ function scanSourceFile(   k) {
   }
   sourceCount = 0
 }
-function scanLine(input, file, lineNumber,   ln) {
+function scanLine(input, file, lineNumber,   ln, unknownHoleStart) {
   line = input; code = ""; inLine = 0; trailing = ""
   n = length(line); i = 1; text = ""; joined = 0; last = 1; skipping = 0
   probeStart = 0
@@ -168,6 +172,11 @@ function scanLine(input, file, lineNumber,   ln) {
         holeStr = 1; rawHashes = j - i - 1; i = j + 1; continue
       }
       if (c == q && !plainHoles && (j = charLiteralEnd(line, i, code)) > i) {
+        # An unknown top-level prefix can take an ordinary string argument. Keep its
+        # quote boundary if the old scan closed the hole at a brace character.
+        if (interp == 2 && hole == 1 && unknownHoleStart &&
+            substr(line, unknownHoleStart + 1, i - unknownHoleStart - 1) ~ /^[[:space:]]*$/ &&
+            substr(line, i + 1, 1) == "}" && endsAtOrdinaryQuote(line, j)) hole = 0
         code = code "''"; i = j; continue
       }
       if (c == "{") hole++
@@ -190,6 +199,7 @@ function scanLine(input, file, lineNumber,   ln) {
     if (inStr) {
       if (c == "\\") { i += 2; continue }
       if (c == "{" && (interp || holeMode)) {
+        if (interp == 2) unknownHoleStart = i
         if (!interp && !probeStart) {
           probeStart = i; probeLine = lineNumber
           probeDepth = interpDepth; probeNestedFile = nestedFile
@@ -225,8 +235,12 @@ function scanLine(input, file, lineNumber,   ln) {
     if (two == "/-") { depth++; code = code " "; i += 2; continue }   # a comment separates tokens
     if (c == "\"") {
       inStr = 1; rawHashes = -1
-      interp = interpolationStart(code, holeMode)
-      plainHoles = interp && !holeMode && !interpolationStart(code, 1); i++; continue
+      knownPrefix = interpolationStart(code, 1)
+      interp = interpolationStart(code) || (holeMode && knownPrefix)
+      plainHoles = interp && !holeMode && !knownPrefix
+      # State 2 keeps track of an unknown prefix admitted by the top-level ! rule.
+      if (holeMode && interp && !knownPrefix) interp = 2
+      i++; continue
     }
     if (c == "r" && (j = rawLiteralQuote(line, i, code)) > i) {
       inStr = 1; rawHashes = j - i - 1; interp = 0; i = j + 1; continue
@@ -286,16 +300,31 @@ function interpolationStart(code, knownOnly) {
 }
 # Bound speculative code to the fragment within the enclosing ordinary string. Truncate
 # before lexing so a comment or a nested literal cannot consume the enclosing quote.
-function setProbeLine(s, start,   k, c, end) {
+function setProbeLine(s, start,   k) {
+  k = ordinaryQuote(s, start)
+  probeAtQuote = k <= length(s)
+  line = probeAtQuote ? substr(s, 1, k - 1) : s
+  n = length(line)
+}
+# Index of the next quote in the ordinary-string reading, or beyond the line.
+function ordinaryQuote(s, start,   k, c, end) {
   end = length(s)
   for (k = start; k <= end; k++) {
     c = substr(s, k, 1)
     if (c == "\\") { k++; continue }
     if (c == "\"") break
   }
-  probeAtQuote = k <= end
-  line = probeAtQuote ? substr(s, 1, k - 1) : s
-  n = length(line)
+  return k
+}
+function endsAtOrdinaryQuote(s, start,   rest, opener, quote) {
+  rest = substr(s, start)
+  if (rest ~ /^[[:space:]]*"/) return 1
+  if (!match(rest, /^[[:space:]]*(--|\/-)/)) return 0
+  opener = substr(rest, RLENGTH - 1, 2)
+  rest = substr(rest, RLENGTH + 1)
+  quote = ordinaryQuote(rest, 1)
+  return quote <= length(rest) &&
+         (opener == "--" || index(substr(rest, 1, quote - 1), "-/") == 0)
 }
 # Resume the ordinary-string reading at the first character after the candidate's opening brace.
 function restoreString(input,   k) {

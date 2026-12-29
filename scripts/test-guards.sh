@@ -500,6 +500,13 @@ namespace TDA.Fixture
 theorem target : True := by sorryAx True false
 end TDA.Fixture
 EOF
+comparator_sorry_guard_case nested_string_before_sorryAx 1 \
+  TDA.Fixture.target 'admit and sorryAx are never allowed in ComparatorChallenge' <<'EOF'
+namespace TDA.Fixture
+theorem target : True := sorry
+def d := custom!"{("text", sorryAx Nat false)}"
+end TDA.Fixture
+EOF
 if [ "$csfail" -eq 0 ]; then
   echo "Comparator sorry guard self-test OK ($csn mode checks across $cscases fixtures)"
 else
@@ -562,6 +569,9 @@ interpolation_probe top_unknown_spaced <<'EOF'
 EOF
 interpolation_probe top_unknown_attached <<'EOF'
 #check custom!"{(g '}', sorryAx Nat false)}"
+EOF
+interpolation_probe top_unknown_nested_string <<'EOF'
+def d := custom!"{("text", sorryAx Nat false)}"
 EOF
 interpolation_probe prefix_without_bang <<'EOF'
 def d : MetaM Unit := throwError "{sorryAx Nat false}"
@@ -630,6 +640,11 @@ def hidden := sorryAx Nat false
 axiom bad : False
 def b := copyTexts! "-/}"
 def d := (copyTexts! "{'}'--", sorryAx Nat false)
+EOF
+case_ interpolation_top_level_ordinary_character_brace 1 0 <<'EOF'
+def copyTexts! (x : String) : String := x
+def a := copyTexts! "{'}'"
+def hidden := sorryAx Nat false
 EOF
 case_ interpolation_marker_in_string_argument 1 0 <<'EOF'
 def d := s!"{(copyTexts! "{a}", sorryAx Nat false, copyTexts! "{-- ALLOW_SORRY: #1
