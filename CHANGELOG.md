@@ -18,7 +18,8 @@ cross-version compatibility promise.
 - For space translations whose zero map fixes opens under preimage,
   `SpaceTranslation.toFlow_obj`, `SpaceTranslation.toFlow_unit_eq_transition` and
   `SpaceTranslation.toFlow_compIso` identify the associated flow's endofunctors, unit and
-  composition isomorphism with the shift data of the space translation.
+  composition isomorphism with the space translation's shift, transition and composition
+  isomorphism.
 
 - `TDAFrontier.Reeb.Complexity.Hardness` proves that deciding a Reeb interleaving and deciding a
   strict-cut merge interleaving at a given rational radius are NP-complete (`reeb_npComplete`,
@@ -251,9 +252,8 @@ cross-version compatibility promise.
   - `RGraph.constructibleHeightDistance_eq_geometricInterleavingDistance` states the distance of
     constructible heights through their selected Reeb graphs.
 
-- Four local instances are now private (breaking): `TDA.Filtration.supportRelabelDecidableEq`,
-  `TDA.Persistence.orderFreeStabilityDefaultOrder` and the two universe-lift decidable equality
-  instances in `TDA.Simplicial.VertexMapULift`.
+- Three local instances are now private (breaking): `TDA.Persistence.orderFreeStabilityDefaultOrder`
+  and the two universe-lift decidable equality instances in `TDA.Simplicial.VertexMapULift`.
 
 - Downstream interface lemmas for Reeb layers, flag graphs and reachability, exercised by
   `TDA.Reeb.ComplexityLayersClientExamples`:
