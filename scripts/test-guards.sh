@@ -356,6 +356,22 @@ comparator_sorry_guard_case private_in_macro_quote 1 \
 macro "t" : command => `(private theorem x : True := trivial)
 theorem TDA.Fixture.target : True := by sorry
 EOF
+comparator_sorry_guard_case pending_private_with_macro_quote 1 TDA.Fixture.target \
+  'ComparatorChallenge/Reference.lean:3: Comparator modifier/attribute prefix' <<'EOF'
+import Lean
+private
+def helper : Lean.MacroM (Lean.TSyntax `command) := `(private theorem x : True := trivial)
+theorem TDA.Fixture.target : True := by sorry
+EOF
+comparator_sorry_guard_case inline_private_with_macro_quote 1 TDA.Fixture.target \
+  'ComparatorChallenge/Reference.lean:1: Comparator modifier/attribute prefix' <<'EOF'
+private def helper := `(private theorem x : True := trivial)
+theorem TDA.Fixture.target : True := by sorry
+EOF
+comparator_sorry_guard_case private_question_mark_identifier 0 <<'EOF'
+def private? := false
+theorem TDA.Fixture.target : True := by sorry
+EOF
 comparator_sorry_guard_case target_protected_preceding 1 \
   TDA.Fixture.target 'Comparator contract target TDA.Fixture.target is not declared as a public theorem' <<'EOF'
 protected

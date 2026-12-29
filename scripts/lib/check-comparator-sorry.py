@@ -22,9 +22,16 @@ MODIFIERS = {"local", "meta", "noncomputable", "nonrec", "partial", "private", "
 TOKEN = re.compile(r":=|[A-Za-z_][A-Za-z0-9_'.!?]*|[^\s]", re.UNICODE)
 FORBIDDEN = re.compile(r"(?<![\w'])sorryAx(?![\w'])|(?<![\w'])admit(?![\w'])", re.UNICODE)
 SORRY = re.compile(r"(?<![\w'])sorry(?![\w'])", re.UNICODE)
-COMMAND_RE = re.compile(r"^\s*(?P<kind>[A-Za-z_#][A-Za-z0-9_#]*)\b(?P<rest>.*)$")
+# Lean 4.37's isIdRest: ASCII alphanumerics, punctuation, letter-like characters and subscripts.
+IDENT_CHAR = (
+    r"A-Za-z0-9_!?'\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u017f"
+    r"\u0391-\u039f\u03a1-\u03a2\u03a4-\u03a9\u03b1-\u03ba\u03bc-\u03fb"
+    r"\u1f00-\u1ffe\u2100-\u214f\U0001d49c-\U0001d59f"
+    r"\u1d62-\u1d6a\u2080-\u2089\u2090-\u209c\u2c7c"
+)
+COMMAND_RE = re.compile(rf"\s*(?P<kind>[A-Za-z_#][A-Za-z0-9_#]*)(?![{IDENT_CHAR}#])")
 VISIBILITY_WORD = re.compile(
-    r"(?<![\w'.])(?:private|protected)(?![\w'])", re.UNICODE
+    rf"(?<![{IDENT_CHAR}])(?:private|protected)(?![{IDENT_CHAR}])"
 )
 
 
@@ -59,40 +66,40 @@ def skip_leading_attributes(code: str) -> str | None:
     return rest
 
 
-def command_start(code: str) -> tuple[str, str, set[str]] | None:
-    rest = skip_leading_attributes(code)
-    if rest is None:
+def read_modifier_prefix(code: str) -> tuple[int, list[re.Match[str]]] | None:
+    after_attributes = skip_leading_attributes(code)
+    if after_attributes is None:
         return None
-    modifiers: set[str] = set()
+    end = len(code) - len(after_attributes)
+    modifiers: list[re.Match[str]] = []
     while True:
-        match = COMMAND_RE.match(rest)
+        match = COMMAND_RE.match(code, end)
         if not match or match.group("kind") not in MODIFIERS:
-            break
-        modifiers.add(match.group("kind"))
-        rest = match.group("rest").lstrip()
-    match = COMMAND_RE.match(rest)
+            return end, modifiers
+        modifiers.append(match)
+        end = match.end()
+
+
+def command_start(code: str) -> tuple[str, str, list[re.Match[str]]] | None:
+    prefix = read_modifier_prefix(code)
+    if prefix is None:
+        return None
+    end, modifiers = prefix
+    match = COMMAND_RE.match(code, end)
     if not match or (match.group("kind") not in COMMANDS
                      and not match.group("kind").startswith("#")):
         return None
-    return match.group("kind"), match.group("rest").strip(), modifiers
+    return match.group("kind"), code[match.end():].strip(), modifiers
 
 
 def modifier_prefix_only(code: str) -> bool:
     """Return whether a code row contains only an attribute/modifier prefix."""
-    rest = skip_leading_attributes(code)
-    if rest is None:
+    prefix = read_modifier_prefix(code)
+    if prefix is None:
         # An incomplete attribute may continue on the next source line.
         return True
-    saw_prefix = False
-    if rest != code.lstrip():
-        saw_prefix = True
-    while True:
-        match = COMMAND_RE.match(rest)
-        if not match or match.group("kind") not in MODIFIERS:
-            break
-        saw_prefix = True
-        rest = match.group("rest").lstrip()
-    return saw_prefix and not rest
+    end, _ = prefix
+    return end > len(code) - len(code.lstrip()) and not code[end:].strip()
 
 
 def first_keyword_after_attributes(code: str) -> str | None:
@@ -101,6 +108,18 @@ def first_keyword_after_attributes(code: str) -> str | None:
         return None
     match = COMMAND_RE.match(rest)
     return match.group("kind") if match else None
+
+
+def without_modifier_keywords(code: str, modifiers: list[re.Match[str]]) -> str:
+    """Blank the parsed keyword spans, preserving attributes and source row boundaries."""
+    parts: list[str] = []
+    end = 0
+    for modifier in modifiers:
+        start, stop = modifier.span("kind")
+        parts.extend((code[end:start], " " * (stop - start)))
+        end = stop
+    parts.append(code[end:])
+    return "".join(parts)
 
 
 def simple_name(rest: str) -> str | None:
@@ -161,8 +180,8 @@ def check_file(path: Path, root: Path, scanner: Path,
     scopes: list[tuple[str, str | None]] = []
     active: Declaration | None = None
     declarations: list[Declaration] = []
-    pending_prefix: list[str] = []
-    pending_prefix_line: int | None = None
+    pending_prefix: list[tuple[int, str]] = []
+    rows_without_modifiers: dict[int, str] = {}
 
     for line_no, code in code_rows:
         if not code.strip():
@@ -170,39 +189,32 @@ def check_file(path: Path, root: Path, scanner: Path,
                 active.lines.append(code)
             continue
 
-        current_visibility = set(VISIBILITY_WORD.findall(code))
-        joined_visibility: set[str] | None = None
+        row = (line_no, code)
+        command_rows = [*pending_prefix, row]
+        # Keep row boundaries so a modifier parsed on one row cannot mask text on another.
+        command_code = "\n".join(text for _, text in command_rows)
+        start = command_start(command_code)
         if pending_prefix:
-            combined = " ".join(" ".join((*pending_prefix, code)).split())
-            joined_visibility = current_visibility | {
-                word for prefix in pending_prefix for word in VISIBILITY_WORD.findall(prefix)
-            }
-            start = command_start(combined)
             if not start:
                 if modifier_prefix_only(code):
-                    pending_prefix.append(code)
+                    pending_prefix.append(row)
                     continue
                 errors.append(
-                    f"{path}:{pending_prefix_line}: Comparator modifier/attribute prefix "
+                    f"{path}:{pending_prefix[0][0]}: Comparator modifier/attribute prefix "
                     "could not be attached to a declaration"
                 )
                 pending_prefix = []
-                pending_prefix_line = None
-                joined_visibility = None
+                command_rows = [row]
+                command_code = code
                 start = command_start(code)
-        else:
-            start = command_start(code)
 
         if start:
-            checked_visibility = (
-                joined_visibility if joined_visibility is not None else current_visibility
+            remaining_rows = without_modifier_keywords(command_code, start[2]).split("\n")
+            rows_without_modifiers.update(
+                (source_line, remaining)
+                for (source_line, _), remaining in zip(command_rows, remaining_rows, strict=True)
             )
-            if checked_visibility - start[2]:
-                errors.append(
-                    f"{path}:{line_no}: Comparator modifier/attribute prefix "
-                    "could not be attached to a declaration"
-                )
-        elif ((first_keyword_after_attributes(code) in MODIFIERS or current_visibility)
+        elif (first_keyword_after_attributes(code) in MODIFIERS - {"private", "protected"}
               and not modifier_prefix_only(code)):
             errors.append(
                 f"{path}:{line_no}: Comparator modifier/attribute prefix "
@@ -214,14 +226,14 @@ def check_file(path: Path, root: Path, scanner: Path,
             if kind not in {"theorem", "lemma", "def", "abbrev", "instance", "structure",
                             "class", "inductive", "opaque", "axiom", "example"}:
                 errors.append(
-                    f"{path}:{pending_prefix_line}: Comparator modifier/attribute prefix "
+                    f"{path}:{pending_prefix[0][0]}: Comparator modifier/attribute prefix "
                     "could not be attached to a declaration"
                 )
             pending_prefix = []
-            pending_prefix_line = None
 
         if start:
-            kind, rest, modifiers = start
+            kind, rest, modifier_matches = start
+            modifiers = {match.group("kind") for match in modifier_matches}
             if active:
                 active.end_line = line_no - 1
                 declarations.append(active)
@@ -296,16 +308,14 @@ def check_file(path: Path, root: Path, scanner: Path,
                 active.end_line = line_no - 1
                 declarations.append(active)
                 active = None
-            if pending_prefix_line is None:
-                pending_prefix_line = line_no
-            pending_prefix.append(code)
+            pending_prefix.append(row)
             continue
         if active:
             active.lines.append(code)
 
     if pending_prefix:
         errors.append(
-            f"{path}:{pending_prefix_line}: Comparator modifier/attribute prefix "
+            f"{path}:{pending_prefix[0][0]}: Comparator modifier/attribute prefix "
             "could not be attached to a declaration"
         )
 
@@ -314,6 +324,11 @@ def check_file(path: Path, root: Path, scanner: Path,
         declarations.append(active)
 
     for line_no, code in code_rows:
+        if VISIBILITY_WORD.search(rows_without_modifiers.get(line_no, code)):
+            errors.append(
+                f"{path}:{line_no}: Comparator modifier/attribute prefix "
+                "could not be attached to a declaration"
+            )
         if FORBIDDEN.search(code):
             errors.append(f"{path}:{line_no}: admit and sorryAx are never allowed in ComparatorChallenge")
         for match in SORRY.finditer(code):
