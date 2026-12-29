@@ -86,6 +86,21 @@ fixed-zero hypothesis is used to build the flow's zero isomorphism by restrictio
 Sierpiński translation shows that the `SpaceTranslation` laws alone do not imply this
 normalization.
 
+## Opposite band flow
+
+For a ring `k : Type`, `TDA.Sheaf.BandConvolution.bandOpFlow k` is the strong flow on the
+opposite of the bounded-below derived category of sheaves of `k`-modules on the real line.
+The construction uses derived category instances on the real line, every band `D a`, every
+composition space `Z a b`, the point `pt` and every closed interval `[u, v]`.
+The endofunctors are the opposites of the band functors, with order maps given by the
+opposites of the band restrictions. The unit is the opposite of the augmentation
+(`bandOpFlow_unit`).
+
+For `ε : ℝ` with `hε : 0 ≤ ε`, `bandWitnessEquiv k hε F G` takes a band witness `w` on
+`F, G` to an interleaving on `op F, op G` at radius `⟨ε, hε⟩`. Its two maps are
+`w.inv.op` and `w.hom.op`. The equality `distance_eq_bandOpFlow` identifies the extended
+band distance on `F, G` with the flow interleaving distance on `op F, op G`.
+
 ## Interleavings
 
 For a strong flow `T`, an `ε`-interleaving `T.Interleaving ε X Y` consists of
@@ -121,6 +136,22 @@ empty witness sets and infinite summands) and is invariant under isomorphisms of
 parameter (`interleavingDist_eq_zero_iff`); the infimum need not be attained, so zero distance
 does not give a `0`-interleaving or an isomorphism. No `EDist`, `PseudoEMetricSpace` or
 `MetricSpace` instance is installed.
+
+## Contraction under compatible functors
+
+For flows `T` on `C` and `T'` on `D`, `T.Compatible T' Φ` equips a functor
+`Φ : C ⥤ D` with natural transformations `T.obj a ⋙ Φ ⟶ Φ ⋙ T'.obj a` at each
+`a : ℝ≥0`. They satisfy the order, zero and composition equations
+`comm_le`, `comm_zero` and `comm_comp`. The identity functor is compatible
+(`Flow.Compatible.id`), and compatible functors compose (`Flow.Compatible.comp`).
+
+`Flow.Compatible.mapInterleaving` sends an `ε`-interleaving on `X, Y` over `T` to one on
+`Φ.obj X, Φ.obj Y` over `T'` at the same parameter. Thus
+`Flow.Compatible.interleavingDist_le` bounds the target extended distance by the source
+extended distance. For translation flows, `Translation.compatibleWhiskeringRight` gives
+such comparisons for postcomposition by a functor. The instances for interval precosheaves
+and real-indexed modules give `intervalInterleavingDistance_postcomp` and
+`realInterleavingDistance_postcomp`, respectively.
 
 ## Scope
 

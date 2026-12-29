@@ -1,5 +1,7 @@
 import TDA.Reeb.Complexity.Wire
 
+open CategoryTheory
+
 namespace TDA.Reeb.Complexity
 
 private def zeroRadius : FractionCode := (false, 0, 1)
@@ -103,5 +105,30 @@ example :
   rfl
 
 example : writePair pointGrid pointTree.layers pointTree.layers = singletonHeight := by rfl
+
+/-- The code for the one-vertex point tree paired with itself is an isomorphism instance. -/
+example : singletonHeight ∈ isoProblem := by
+  apply (mem_isoProblem_iff _).mpr
+  change (match readPair (writePair pointGrid pointTree.layers pointTree.layers) with
+    | none => False
+    | some ⟨_, g, L, N⟩ => IsoYes g L N)
+  rw [readPair_writePair]
+  exact (isoYes_iff _ _ _).mpr ⟨Iso.refl _⟩
+
+/-- The two copies of the point tree admit a Reeb interleaving at radius one. -/
+example :
+    writeDecision pointGrid pointTree.layers pointTree.layers ⟨1, by decide⟩ ∈
+      reebProblem := by
+  apply (mem_reebProblem_iff _).mpr
+  rw [readR_writeDecision]
+  exact ⟨TDA.Reeb.Interleaving.refl _ _⟩
+
+/-- The two copies of the point tree admit a strict-cut merge interleaving at radius one. -/
+example :
+    writeDecision pointGrid pointTree.layers pointTree.layers ⟨1, by decide⟩ ∈
+      mergeProblem := by
+  apply (mem_mergeProblem_iff _).mpr
+  rw [readM_writeDecision]
+  exact ⟨TDA.Stability.Flow.Interleaving.refl _ _ _⟩
 
 end TDA.Reeb.Complexity

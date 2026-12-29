@@ -8,6 +8,13 @@ cross-version compatibility promise.
 
 ## Unreleased
 
+- The strong-flow examples evaluate the coordinate interleaving distance at dimensions zero and
+  two, exhibit strict contraction under postcomposition of interval precosheaves, and identify
+  the distance between rational skyscrapers at zero and one with the opposite-flow distance.
+  The flow guide covers diagonal shifts (`coordinateTranslation`, `realTranslation_apply`)
+  and compatible postcomposition (`Translation.compatibleWhiskeringRight`,
+  `intervalInterleavingDistance_postcomp`, `realInterleavingDistance_postcomp`).
+
 - `TDAFrontier.Reeb.Complexity.Hardness` proves that deciding a Reeb interleaving and deciding a
   strict-cut merge interleaving at a given rational radius are NP-complete (`reeb_npComplete`,
   `merge_npComplete`). Both are NP-hard already for the heights `0, 3, 4, 5` and radius one

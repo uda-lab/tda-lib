@@ -16,7 +16,7 @@ structure Ports (r c : ℕ) where
 /-- The list positions of the ports in one column. -/
 abbrev Occ {r c : ℕ} (P : Ports r c) (j : Fin c) := Fin (P.rows j).length
 
-/-- The cyclic rim positions associated with one column. -/
+/-- The rim indices of column `j`, with three more positions than its list of ports. -/
 abbrev Rim {r c : ℕ} (P : Ports r c) (j : Fin c) := Fin ((P.rows j).length + 3)
 
 /-- The total number of row occurrences across all columns. -/

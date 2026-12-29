@@ -56,10 +56,12 @@ theorem live_mulVec_of_fits {α β : Type} [Fintype α] {ε : ℝ≥0} {s : α �
   exact (hA i j (left_ne_zero_of_mul hj)).trans
     ((translation ε).monotone (hv j (right_ne_zero_of_mul hj)))
 
+/-- Scalar multiplication preserves liveness at the same grade. -/
 theorem live.smul {α : Type} {b : α → Grade} {p : Grade} {v : α → F}
     (hv : live b p v) (c : F) : live b p (c • v) := fun i hi =>
   hv i (right_ne_zero_of_mul hi)
 
+/-- The coordinate vector at `i` is live at its birth grade `b i`. -/
 theorem live_single {α : Type} [DecidableEq α] {b : α → Grade} (i : α) :
     live b (b i) (Pi.single i 1) := by
   intro j hj
@@ -75,6 +77,7 @@ theorem cls_congr {p : Grade} {v u : G X → F} (e : v = u) (hv : live (gen X) p
   subst e
   rfl
 
+/-- The class of a sum of live columns is the sum of their classes. -/
 theorem cls_add {p : Grade} (v u : G X → F) (hv : live (gen X) p v)
     (hu : live (gen X) p u) (hvu : live (gen X) p (v + u)) :
     cls X p (v + u) hvu = cls X p v hv + cls X p u hu := by
@@ -87,6 +90,7 @@ theorem cls_add {p : Grade} (v u : G X → F) (hv : live (gen X) p v)
     ((P X).cover.app p).hom (pack X p v hv) + ((P X).cover.app p).hom (pack X p u hu)
   rw [hpack, map_add]
 
+/-- The class of a scaled live column is the scalar multiple of its class. -/
 theorem cls_smul {p : Grade} (c : F) (v : G X → F) (hv : live (gen X) p v)
     (hcv : live (gen X) p (c • v)) : cls X p (c • v) hcv = c • cls X p v hv := by
   have hpack : pack X p (c • v) hcv = c • pack X p v hv := by

@@ -348,6 +348,12 @@ argument. The client fixtures `singleEdge_component_follower_fixture`,
 
 ### Strong-flow identifications
 
+For a strong flow `T`, `Flow.interleavingDist_le_of_nonempty` bounds the extended
+distance by any parameter admitting an interleaving. `Flow.le_interleavingDist_iff`
+characterizes lower bounds by the same bounds on every admissible parameter.
+`Flow.interleavingDist_lt_iff` characterizes strict upper bounds by the existence of
+an admissible parameter strictly below the bound.
+
 `TDA.Stability.intervalThickening` and `intervalSmoothing C` identify the existing
 interval-precosheaf smoothing with a strong flow. `intervalSmoothing_obj`,
 `intervalSmoothing_le`, `intervalSmoothing_zeroIso`, `intervalSmoothing_compIso` and
@@ -371,8 +377,8 @@ every ring `R`, including the empty coordinate set. `coordinateShift_obj`,
 `coordinateShift_unit_app` compare the flow data with `CoordinateShift`. The equivalence
 `coordinateInterleavingEquiv` identifies the concrete and flow witnesses, and
 `interleavingDist_coordinateShift` identifies their extended distances. The fixtures check
-the object identification at `n = 0` and `n = 2`, generic composition and the triangle
-inequality.
+the distance identification at `n = 0` for the constant rational and zero modules and at
+`n = 2` for two rectangle families, as well as composition and the triangle inequality.
 
 For a space translation `τ : TDA.Sheaf.SpaceTranslation X`, the explicit hypothesis
 `h0 : ∀ V, (Opens.map (τ.T 0)).obj V = V` gives the strong flow `τ.toFlow C h0` on
@@ -1669,7 +1675,9 @@ for the proof and conventions.
 ### Minimum support in a fixed binary homology class
 
 `TDA.Simplicial.Localization` works over `F = ZMod 2` on a finite complex
-`C : FiniteComplex n`, with the scoped degreewise face enumeration `faceFintype`.
+`C : FiniteComplex n`, with the scoped degreewise face enumeration `faceFintype`. Use
+`open scoped TDA.Simplicial.Localization` to enable that instance when stating results
+about `cost`.
 `EdgeOf C` is the edge type, `Chain1 C` the binary edge coordinates and `Cycle1 C`
 the coordinate 1-cycles. For edge weights `w : EdgeOf C → ℕ`, `cost C w z` sums the
 weights of the edges where `z` is nonzero. `attainable C w z k` states that some

@@ -86,29 +86,39 @@ theorem ValidAt.intro (hA : fits ε (gen X) (gen Y) w.A) (hB : fits ε (gen Y) (
     ValidAt ε X Y w :=
   ⟨hA, hB, hU, hV, hH, hK, hAD, hBD, hBA, hAB⟩
 
+/-- The generator map from `X` to `Y` fits the shift `ε`. -/
 theorem ValidAt.fits_A (h : ValidAt ε X Y w) : fits ε (gen X) (gen Y) w.A := h.1
 
+/-- The generator map from `Y` to `X` fits the shift `ε`. -/
 theorem ValidAt.fits_B (h : ValidAt ε X Y w) : fits ε (gen Y) (gen X) w.B := h.2.1
 
+/-- The relation map from `X` to `Y` fits the shift `ε`. -/
 theorem ValidAt.fits_U (h : ValidAt ε X Y w) : fits ε (rel X) (rel Y) w.U := h.2.2.1
 
+/-- The relation map from `Y` to `X` fits the shift `ε`. -/
 theorem ValidAt.fits_V (h : ValidAt ε X Y w) : fits ε (rel Y) (rel X) w.V := h.2.2.2.1
 
+/-- The correction from generators to relations of `X` fits the shift `ε + ε`. -/
 theorem ValidAt.fits_H (h : ValidAt ε X Y w) : fits (ε + ε) (gen X) (rel X) w.H :=
   h.2.2.2.2.1
 
+/-- The correction from generators to relations of `Y` fits the shift `ε + ε`. -/
 theorem ValidAt.fits_K (h : ValidAt ε X Y w) : fits (ε + ε) (gen Y) (rel Y) w.K :=
   h.2.2.2.2.2.1
 
+/-- The forward generator and relation maps commute with the presentation matrices. -/
 theorem ValidAt.A_mul_D (h : ValidAt ε X Y w) : w.A * D X = D Y * w.U :=
   h.2.2.2.2.2.2.1
 
+/-- The reverse generator and relation maps commute with the presentation matrices. -/
 theorem ValidAt.B_mul_D (h : ValidAt ε X Y w) : w.B * D Y = D X * w.V :=
   h.2.2.2.2.2.2.2.1
 
+/-- On `X`, the round trip plus the identity factors as `D X * w.H`. -/
 theorem ValidAt.B_mul_A_add_one (h : ValidAt ε X Y w) : w.B * w.A + 1 = D X * w.H :=
   h.2.2.2.2.2.2.2.2.1
 
+/-- On `Y`, the round trip plus the identity factors as `D Y * w.K`. -/
 theorem ValidAt.A_mul_B_add_one (h : ValidAt ε X Y w) : w.A * w.B + 1 = D Y * w.K :=
   h.2.2.2.2.2.2.2.2.2
 
