@@ -67,12 +67,15 @@ compare_types() {
 code_of() { LC_ALL=C awk -v mode=body -f "$ROOT/scripts/lean-code-scan.awk" "$1"; }
 
 # change_mode <base commit>: compares the base with the working tree, uncommitted edits included.
-change_mode() {
+change_mode() (
+  # The caller captures stdout in a command substitution, which clears errexit.
+  set -e
   local base="$1" tmp status path mode=unchanged
   git diff --quiet "$base" -- lean-toolchain lake-manifest.json lakefile.toml lakefile.lean \
     || { echo advisory; return; }
   if [ -n "$(git ls-files --others --exclude-standard -- TDA TDA.lean)" ]; then echo advisory; return; fi
   tmp="$(mktemp -d)"
+  trap 'rm -rf -- "$tmp"' EXIT
   git diff --no-renames --no-ext-diff --name-status -z "$base" -- TDA TDA.lean > "$tmp/changes"
   while IFS= read -r -d '' status && IFS= read -r -d '' path; do
     mode=strict
@@ -82,9 +85,8 @@ change_mode() {
     code_of "$path" > "$tmp/head.code"
     cmp -s "$tmp/base.code" "$tmp/head.code" || { mode=advisory; break; }
   done < "$tmp/changes"
-  rm -rf -- "$tmp"
   echo "$mode"
-}
+)
 
 if [ "${1:-}" = --compare ]; then
   [ "$#" -eq 4 ] || usage

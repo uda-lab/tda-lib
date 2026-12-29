@@ -316,8 +316,8 @@ def has_real_content(module: str) -> bool:
             ["awk", "-v", "mode=root", "-f", str(SCAN_AWK), str(path)],
             cwd=ROOT, capture_output=True, text=True, check=True, env={**os.environ, "LC_ALL": "C"},
         )
-    except (OSError, subprocess.CalledProcessError):
-        return False
+    except (OSError, subprocess.CalledProcessError) as error:
+        raise KeyError_(f"could not scan content of {path}: {error}") from None
     return result.stdout.strip() != ""
 
 
@@ -349,7 +349,12 @@ def cmd_smallest_leaf(args: list[str]) -> int:
             continue
         if (ROOT / module.replace(".", "/")).is_dir():
             continue
-        if not has_real_content(module):
+        try:
+            has_content = has_real_content(module)
+        except KeyError_ as error:
+            print(f"ERROR: {error}", file=sys.stderr)
+            return 1
+        if not has_content:
             continue
         size = len(reverse_closure(reverse, module))
         if best_size is None or size < best_size:

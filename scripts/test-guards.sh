@@ -500,6 +500,13 @@ namespace TDA.Fixture
 theorem target : True := by sorryAx True false
 end TDA.Fixture
 EOF
+comparator_sorry_guard_case nested_string_before_sorryAx 1 \
+  TDA.Fixture.target 'admit and sorryAx are never allowed in ComparatorChallenge' <<'EOF'
+namespace TDA.Fixture
+theorem target : True := sorry
+def d := custom!"{("text", sorryAx Nat false)}"
+end TDA.Fixture
+EOF
 if [ "$csfail" -eq 0 ]; then
   echo "Comparator sorry guard self-test OK ($csn mode checks across $cscases fixtures)"
 else
@@ -526,6 +533,78 @@ EOF
 case_ interpolation_char_in_hole_quote 1 0 <<'EOF'
 def d := s!"{('"', (by sorry : Nat))}"
 EOF
+
+interpolation_modes() {
+  local name="$1" want_sorry="$2" want_stable="$3" mode out want hits
+  cat > "$tmp/$name.lean"
+  for mode in sorry stable comparator-code; do
+    n=$((n + 1))
+    out="$(LC_ALL=C awk -v mode="$mode" -f scripts/lean-code-scan.awk "$tmp/$name.lean")"
+    want="$want_stable"
+    if [ "$mode" = sorry ]; then want="$want_sorry"; fi
+    if [ "$mode" = comparator-code ]; then
+      hits="$(grep -cF sorryAx <<<"$out" || true)"
+    else
+      hits="$(grep -c . <<<"$out" || true)"
+    fi
+    if [ "$hits" -ne "$want" ]; then
+      echo "FAIL [$name:$mode]: want $want hole lines, got $hits: $out"; fail=1
+    fi
+  done
+}
+# Each probe has the same spelling in its clean control, apart from the hole term.
+interpolation_probe() {
+  local name="$1"
+  interpolation_modes "$name" 1 1
+  interpolation_modes "$name-clean" 0 0 < <(sed 's/sorryAx Nat false/0/g' "$tmp/$name.lean")
+}
+interpolation_probe nested_unknown_spaced <<'EOF'
+def d := s!"{custom! "{sorryAx Nat false}"}"
+EOF
+interpolation_probe nested_unknown_attached <<'EOF'
+def d := s!"{custom!"{sorryAx Nat false}"}"
+EOF
+interpolation_probe top_unknown_spaced <<'EOF'
+#check custom! "{(g '}', sorryAx Nat false)}"
+EOF
+interpolation_probe top_unknown_attached <<'EOF'
+#check custom!"{(g '}', sorryAx Nat false)}"
+EOF
+interpolation_probe top_unknown_nested_string <<'EOF'
+def d := custom!"{("text", sorryAx Nat false)}"
+EOF
+interpolation_probe prefix_without_bang <<'EOF'
+def d : MetaM Unit := throwError "{sorryAx Nat false}"
+EOF
+interpolation_probe prefix_on_previous_line <<'EOF'
+def d := s!"{s!
+  "{sorryAx Nat false}"}"
+EOF
+interpolation_probe prefix_ending_in_subscript <<'EOF'
+def d := s!"{custom₁!"{sorryAx Nat false}"}"
+EOF
+interpolation_probe throw_error_with_nested_literals <<'EOF'
+def d : MetaM Unit := throwError "{(nested! "{sorryAx Nat false}", r#"} " {"#)}"
+EOF
+interpolation_probe bare_string_multiline_brace_region <<'EOF'
+def d := "{
+  /- } -/ (g '}', sorryAx Nat false)
+}"
+EOF
+case_ interpolation_candidate_preserves_surrounding_code 1 0 <<'EOF'
+def d := ("{", sorryAx Nat false, "}")
+EOF
+interpolation_modes separate_ordinary_strings 0 0 <<'EOF'
+def d := ("{", "sorryAx Nat false}")
+EOF
+# The candidate scan retains reports and staging-marker decisions of the prefix-based scan.
+interpolation_modes throw_error_raw_literal 1 1 <<'EOF'
+def d : MetaM Unit := throwError "{r#"sorryAx"#}"
+EOF
+interpolation_modes throw_error_trailing_marker 1 1 <<'EOF'
+#check (sorryAx Nat false, throwError "{('"')}") -- ALLOW_SORRY: #1
+EOF
+
 case_ interpolation_raw_in_nested_hole 2 1 <<'EOF'
 def a := s!"{s!"{(r#"a" /- "b sorryAx axiom"#, sorryAx Nat false)}"}"
 def between := sorryAx Nat false
@@ -552,6 +631,11 @@ def hidden := sorryAx Nat false
 axiom bad : False
 def b := copyTexts! "-/}"
 def d := (copyTexts! "{'}'--", sorryAx Nat false)
+EOF
+case_ interpolation_top_level_ordinary_character_brace 1 0 <<'EOF'
+def copyTexts! (x : String) : String := x
+def a := copyTexts! "{'}'"
+def hidden := sorryAx Nat false
 EOF
 case_ interpolation_marker_in_string_argument 1 0 <<'EOF'
 def d := s!"{(copyTexts! "{a}", sorryAx Nat false, copyTexts! "{-- ALLOW_SORRY: #1
@@ -1451,7 +1535,45 @@ printf 'theorem b : True := trivial\n' > "$mr/TDA/B.lean"; mode_case new_file ad
 rm "$mr/TDA/A.lean";                                 mode_case deleted_file advisory
 printf 'import TDA.A\nimport TDA.C\n' > "$mr/TDA.lean"; mode_case root_import strict
 edit_a '/Data.Set.Basic/d'; printf 'v5\n' > "$mr/lean-toolchain"; mode_case import_and_toolchain advisory
+
+# A successful prefix of a mode=body scan is insufficient to classify the change.
+cat >> "$mr/scripts/lean-code-scan.awk" <<'EOF'
+mode == "body" && FILENAME == "TDA/A.lean" && /rfl/ {
+  print "fixture body scan failed" > "/dev/stderr"; exit 2
+}
+EOF
+edit_a '/Data.Set.Basic/d'
+tn=$((tn + 1)); status=0
+out="$(fenv bash "$mr/scripts/check-pin-types.sh" --mode HEAD 2>"$ty/body.err")" || status=$?
+if [ "$status" -ne 2 ] || [ -n "$out" ] || ! grep -Fq 'fixture body scan failed' "$ty/body.err"; then
+  echo "FAIL [types:mode:failed_scan]: want scanner failure and no classification, got $status: $out"
+  tfail=1
+fi
 if [ "$tfail" -eq 0 ]; then echo "pin type comparison OK ($tn cases)"; else exit 1; fi
+
+# A failed root scan must abort selection even if another leaf could be returned.
+leaf="$tmp/smallest-leaf"
+mkdir -p "$leaf/scripts/lib" "$leaf/TDA/Fixture"
+cp scripts/lib/incremental-cache.py "$leaf/scripts/lib/"
+cp scripts/lean-code-scan.awk "$leaf/scripts/"
+printf '%s\n' 'import TDA.Fixture.A' 'import TDA.Fixture.B' > "$leaf/TDA.lean"
+printf '%s\n' 'def first := 0' > "$leaf/TDA/Fixture/A.lean"
+printf '%s\n' 'def second := 1' > "$leaf/TDA/Fixture/B.lean"
+out="$(fenv python3 -I -B "$leaf/scripts/lib/incremental-cache.py" smallest-leaf)"
+if [ "$out" != $'TDA.Fixture.A\t2' ]; then
+  echo "FAIL [smallest-leaf:fixture]: $out"; exit 1
+fi
+cat >> "$leaf/scripts/lean-code-scan.awk" <<'EOF'
+mode == "root" && FILENAME ~ /Fixture\/B[.]lean$/ { exit 2 }
+EOF
+status=0
+out="$(fenv python3 -I -B "$leaf/scripts/lib/incremental-cache.py" smallest-leaf \
+  2>"$leaf/root.err")" || status=$?
+if [ "$status" -ne 1 ] || [ -n "$out" ] || ! grep -Fq 'could not scan content of' "$leaf/root.err"; then
+  echo "FAIL [smallest-leaf:failed_scan]: want scanner error and no leaf, got $status: $out"
+  exit 1
+fi
+echo "smallest-leaf scanner failure OK"
 
 # #1207: the public-theorem inventory is an advisory audit aid. No Lean runs here; this only
 # keeps it out of the gate and its documented column list equal to the header it prints.
