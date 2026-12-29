@@ -6,7 +6,7 @@ import TDA.Sheaf.BandSkyscraperDistance
 # Opposite band-flow fixtures
 
 The band witness equivalence and distance identification apply to the opposite derived
-category. Rational skyscrapers at distinct heights give a distance and witness at radius one.
+category. The rational skyscrapers at heights `0` and `1` have distance one and a radius-one witness.
 -/
 
 open CategoryTheory Opposite

@@ -399,7 +399,7 @@ an isomorphism from an interleaving, and
 `TDA.Stability.Examples.trivialFlow_interleavingDist_pEmpty_pUnit` computes the distance
 between the empty type and the unit type as `⊤`.
 
-The translation order map is evaluated by `Translation.le_apply`.
+For a translation `τ`, `Translation.le_apply` states `p ≤ τ.toFun a p` at each parameter `a`.
 The translation flow has object and component formulas `Flow.ofTranslation_compIso_hom_app_app`,
 `Flow.ofTranslation_compIso_inv_app_app`, `Flow.ofTranslation_le_app_app`,
 `Flow.ofTranslation_obj`, `Flow.ofTranslation_obj_map_app`, `Flow.ofTranslation_obj_obj_map`,
