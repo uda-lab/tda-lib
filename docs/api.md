@@ -13,8 +13,8 @@ import TDA.Persistence -- one ordinary library area
 Use `import TDA.Library` for all nine ordinary areas, including `TDA.Probability`,
 `TDA.Sheaf` and `TDA.Stability`, which have their own aggregators and pin files. These entry points exclude the standalone example and
 acceptance modules. The standalone `TDA.Persistence.EphemeralIntervalIso` module identifies
-the algebraic sum of all real singleton intervals with the rational ephemeral module. The two
-rational Hom-cover demonstrations are in
+the algebraic sum of all real singleton intervals with `TDA.Persistence.ephemeralModule`.
+The two rational Hom-cover demonstrations are in
 `TDA.Persistence.FiniteRankProjectiveHomCoverExamples`; import either module directly or use
 `TDA.Persistence.Examples` for both and the other Persistence examples.
 For other worked examples, import their module directly or import the area's example
@@ -248,8 +248,8 @@ original face (`supportLabel_mem_totalFaceRelabelEquiv_iff`). With an order supp
 the real-grade theorem `dgmOrderFree_eq_dgm` compares with the existing same-universe `dgm`;
 `dgmOrderFree_eq_toSupport` gives the real-grade support relabelling equality.
 `dgmOrderFree_isPositive` applies to every linearly ordered grade type;
-`dgmOrderFree_empty_faces` states that the point multiset is zero for a real-grade filter whose
-total-face type is empty.
+`dgmOrderFree_empty_faces` states that the point multiset is zero over any linearly ordered
+grade type when the total-face type is empty.
 
 For real grades, `dgmOrderFree_eq_of_vertexMaps` transports diagrams across mutually inverse
 vertex maps that preserve every sublevel, with hypotheses `[DecidableEq V]` and
@@ -2715,8 +2715,11 @@ presentation comparison lemmas are `toPresentation_regrade_relationMap_square`,
 and stability declarations are `gradedFamily`, `gradedFamilyShiftMap`,
 `height₂_le_height₁_add` (deprecated; use `abs_sub_le_iff`), `matrixGeneratorShiftMap`, `matrixRelationShiftMap`,
 `matrixRelationShiftSquare`, `matrixGeneratorShiftInterleaving`,
-`matrixGeneratorShiftInterleaving_of_one_sided_bound`, `regrade_interleaving`,
+`matrixGeneratorShiftInterleaving_of_abs_sub_le`, `regrade_interleaving`,
 `regrade_continuity`, `monotone_regrade_continuity` and `regrading_continuity`.
+`matrixGeneratorShiftInterleaving_of_abs_sub_le` uses the absolute difference bound on
+each generator height to identify the forward map followed by the shifted reverse map
+and the composition isomorphism with the generator transition at twice the shift.
 
 The normalized-line identities are `slopeIntercept_normalized`, `slopeIntercept_offset_zero`,
 `slopeIntercept_offset_one`, `slopeIntercept_slope_zero`, `slopeIntercept_slope_one`,
@@ -6819,6 +6822,10 @@ decorated cut pair, with a positive count at some pair.
 interval modules and finite diagram realizations. Its `constructibleIso` result
 additionally assumes the existing constructibility predicate and
 finite-dimensionality at the supplied sample levels.
+`TDA.Persistence.ephemeralModule` puts a rational line at every real index.
+`ephemeralModule_pfd` gives finite-dimensional fibers, `ephemeralModule_strict_map_zero`
+gives zero maps across strict inequalities, and `ephemeralModule_self_map` gives the
+identity at each index.
 `IntervalCompatibility.ephemeralIso` applies specifically to
 `PModule.{0,0,0} ℚ ℝ` and retains all real singleton occurrences. Examples cover
 empty families, endpoints, singleton supports, both

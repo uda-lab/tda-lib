@@ -183,8 +183,10 @@ theorem matrixGeneratorShiftInterleaving (X : MatrixPresentation k P g r)
   apply ModuleCat.hom_ext
   rfl
 
-/-- One direction of the generator-height bound supplies the reverse bound and both shift maps. -/
-theorem matrixGeneratorShiftInterleaving_of_one_sided_bound
+/-- Under the absolute difference bound on each generator height, the forward shift map
+followed by the shifted reverse map and the composition isomorphism is the
+`2ε` generator transition. -/
+theorem matrixGeneratorShiftInterleaving_of_abs_sub_le
     (X : MatrixPresentation k P g r) (h₁ h₂ : P →o ℝ) (ε : ℝ≥0)
     (hg₁ : ∀ j : Fin g,
       |h₁ (X.generatorGrade j) - h₂ (X.generatorGrade j)| ≤ (ε : ℝ)) :

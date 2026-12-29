@@ -77,30 +77,30 @@ private theorem evaluation_strict_map_zero {s t : ℝ} (h : s < t)
 
 /-- The unique active coordinate gives a linear isomorphism at each fiber. -/
 noncomputable def evaluationIso (t : ℝ) :
-    singletonFamily.obj t ≅ CutSubspacesExamples.ephemeralModule.obj t :=
+    singletonFamily.obj t ≅ ephemeralModule.obj t :=
   (LinearEquiv.ofBijective (evaluation t)
     ⟨evaluation_injective t, evaluation_surjective t⟩).toModuleIso
 
 /-- Explicit natural isomorphism from the algebraic direct sum over *all*
 real singleton intervals to the rational ephemeral module. -/
 noncomputable def ephemeralIso :
-    singletonFamily ≅ CutSubspacesExamples.ephemeralModule := by
+    singletonFamily ≅ ephemeralModule := by
   refine NatIso.ofComponents evaluationIso ?_
   intro s t f
   by_cases hst : s = t
   · subst t
     have hf : f = 𝟙 s := Subsingleton.elim _ _
     subst f
-    rw [singletonFamily.map_id, CutSubspacesExamples.ephemeralModule.map_id]
+    rw [singletonFamily.map_id, ephemeralModule.map_id]
     rw [Category.id_comp, Category.comp_id]
   · have hlt : s < t := lt_of_le_of_ne (leOfHom f) hst
     apply ModuleCat.hom_ext
     apply LinearMap.ext
     intro x
     change evaluation t (structureMapLinear singletonFamily hlt.le x) =
-      structureMapLinear CutSubspacesExamples.ephemeralModule hlt.le (evaluation s x)
+      structureMapLinear ephemeralModule hlt.le (evaluation s x)
     rw [evaluation_strict_map_zero hlt x,
-      CutSubspacesExamples.ephemeralModule_strict_map_zero hlt]
+      ephemeralModule_strict_map_zero hlt]
     rfl
 
 end TDA.Persistence.IntervalCompatibility

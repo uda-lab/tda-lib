@@ -3815,9 +3815,9 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.CutSubspacesExamples.support_after_before
 #print axioms TDA.Persistence.CutSubspacesExamples.support_before_after_singleton
 #print axioms TDA.Persistence.CutSubspacesExamples.support_before_after_empty_of_reversed
-#print axioms TDA.Persistence.CutSubspacesExamples.ephemeralModule_pfd
-#print axioms TDA.Persistence.CutSubspacesExamples.ephemeralModule_strict_map_zero
-#print axioms TDA.Persistence.CutSubspacesExamples.ephemeralModule_self_map
+#print axioms TDA.Persistence.ephemeralModule_pfd
+#print axioms TDA.Persistence.ephemeralModule_strict_map_zero
+#print axioms TDA.Persistence.ephemeralModule_self_map
 #print axioms TDA.Persistence.CutSubspacesExamples.ephemeral_imagePlus_singleton_eq_top
 #print axioms TDA.Persistence.CutSubspacesExamples.ephemeral_imageMinus_singleton_eq_bot
 #print axioms TDA.Persistence.CutSubspacesExamples.ephemeral_kernelPlus_singleton_eq_top
@@ -10693,7 +10693,7 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.CompactSliceMaximizationClientExamples.left_axis_threshold_line
 #print axioms TDA.Persistence.CompactSliceMaximizationClientExamples.interior_candidate_slice_value
 #print axioms TDA.Persistence.MatrixPresentation.coefficientCokernel_finrank_eq_of_coefficients_eq
-#print axioms TDA.Persistence.matrixGeneratorShiftInterleaving_of_one_sided_bound
+#print axioms TDA.Persistence.matrixGeneratorShiftInterleaving_of_abs_sub_le
 #print axioms TDA.Persistence.Reduction.Counted.vector_get_ofFn
 #print axioms TDA.Persistence.rationalHeight_cast_eq_mulHeight₁
 #print axioms TDA.Persistence.MatrixPresentation.regradeLabels_congr

@@ -46,6 +46,13 @@ cross-version compatibility promise.
   emitter `emitGraph` with `emitNodes`, `nodeAdj`, `emitGraph_adjIndex_eq_plain` and the machine
   certificates. In TDA, `WireDiagram.write_of_read` and `readPair_layer_reads` recover the raw
   diagrams of a decoded pair.
+- `dgmOrderFree_empty_faces` applies over every linearly ordered grade type.
+- **Breaking.** In `TDA.Persistence`, rename
+  `matrixGeneratorShiftInterleaving_of_one_sided_bound` to
+  `matrixGeneratorShiftInterleaving_of_abs_sub_le` for its absolute generator-height bound.
+- **Breaking.** Move `ephemeralModule`, `ephemeralModule_pfd`,
+  `ephemeralModule_strict_map_zero` and `ephemeralModule_self_map` from
+  `TDA.Persistence.CutSubspacesExamples` to `TDA.Persistence`.
 - `TDA.Persistence.RationalSlicePolynomialWinnerPath` places the winning score of the polynomial
   slice evaluator on its rational path for every raw input. `polynomialRun_winner_onPath`
   identifies the returned value with the counted candidate score at the returned chart point,
