@@ -13,7 +13,7 @@ noncomputable section
 
 variable {V : Type u} {K : PreAbstractSimplicialComplex V} [Fintype (TotalFace K)]
 
-local instance orderFreeStabilityDefaultOrder : LinearOrder V :=
+private local instance orderFreeStabilityDefaultOrder : LinearOrder V :=
   IsWellOrder.linearOrder WellOrderingRel
 
 private theorem faceSupDifference_toSupport_le (f g : FilterFunction K ℝ) :

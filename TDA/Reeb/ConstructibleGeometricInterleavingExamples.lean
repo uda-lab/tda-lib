@@ -79,6 +79,38 @@ theorem not_nonempty_interval_iso_point : ¬ Nonempty (intervalSpace ≅ pointSp
   apply hinj
   exact @Subsingleton.elim pointGraph.obj.left hpoint _ _
 
+/-- The constant-height interval is zero-interleaved with its Reeb quotient, and the two
+constructible spaces over `ℝ` are nonisomorphic. -/
+theorem interval_quotient_zero_not_iso :
+    Nonempty (ConstructibleInterleaving 0 intervalSpace
+      (rgraphToConstructible.obj (quotientRGraphFunctor.obj intervalSpace))) ∧
+    ¬ Nonempty (intervalSpace ≅
+      rgraphToConstructible.obj (quotientRGraphFunctor.obj intervalSpace)) := by
+  refine ⟨interval_toQuotient_nonempty, ?_⟩
+  let Q := rgraphToConstructible.obj (quotientRGraphFunctor.obj intervalSpace)
+  change ¬ Nonempty (intervalSpace ≅ Q)
+  have hcard : Nat.card Q.obj.left = 1 :=
+    TDA.Reeb.Examples.ConstructibleQuotient.interval_quotient_card
+  letI : Subsingleton Q.obj.left := (Nat.card_eq_one_iff_unique.mp hcard).1
+  let x₀ : intervalSpace.obj.left := intervalPres.ofVertex S0 0 (0 : unitInterval)
+  let q₀ : Q.obj.left := ReebQuotient.mk (intervalPres.height S0) x₀
+  letI : Unique Q.obj.left := ⟨⟨q₀⟩, fun _ => Subsingleton.elim _ _⟩
+  let collapse : intervalSpace.obj ⟶ pointSpace.obj :=
+    constInterval_iso_realization.inv ≫ collapseToPoint
+  let p₀ : pointSpace.obj.left := collapse.left.hom x₀
+  letI : Subsingleton pointSpace.obj.left := by
+    have : Subsingleton ((ofFiniteData pt0).V 0) := inferInstanceAs (Subsingleton Unit)
+    exact (homeomorphZero S0 (ofFiniteData pt0)).symm.injective.subsingleton
+  letI : Unique pointSpace.obj.left := ⟨⟨p₀⟩, fun _ => Subsingleton.elim _ _⟩
+  let e := Homeomorph.homeomorphOfUnique Q.obj.left pointSpace.obj.left
+  have height_match (q : Q.obj.left) : overBaseMap pointSpace.obj (e q) = overBaseMap Q.obj q := by
+    rw [Subsingleton.elim (e q) p₀, Subsingleton.elim q q₀]
+    exact overBaseMap_comm collapse x₀
+  let quotientIsoPoint : Q ≅ pointSpace :=
+    ObjectProperty.isoMk _ (Over.isoMk (TopCat.isoOfHomeo e) (by ext q; exact height_match q))
+  rintro ⟨i⟩
+  exact not_nonempty_interval_iso_point ⟨i ≪≫ quotientIsoPoint⟩
+
 /-! ### F2: exact values on graph inputs -/
 
 /-- The constructible distance between the singleton graphs at heights `0` and `1` is `1`. -/

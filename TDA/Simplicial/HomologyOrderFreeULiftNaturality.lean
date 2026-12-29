@@ -22,7 +22,8 @@ open CategoryTheory
 
 noncomputable section
 
-local instance {V : Type u} : DecidableEq (ULift.{r} V) := Classical.decEq _
+local instance instDecidableEqULift_tDA_3 {V : Type u} : DecidableEq (ULift.{r} V) :=
+  Classical.decEq _
 
 private theorem uliftUp_injective {V : Type u} :
     Function.Injective (ULift.up : V → ULift.{r} V) :=

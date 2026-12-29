@@ -17,6 +17,12 @@ cross-version compatibility promise.
   and compatible postcomposition (`Translation.compatibleWhiskeringRight`,
   `intervalInterleavingDistance_postcomp`, `realInterleavingDistance_postcomp`).
 
+- For space translations whose zero map fixes opens under preimage,
+  `SpaceTranslation.toFlow_obj`, `SpaceTranslation.toFlow_unit_eq_transition` and
+  `SpaceTranslation.toFlow_compIso` identify the associated flow's endofunctors, unit and
+  composition isomorphism with the space translation's shift, transition and composition
+  isomorphism.
+
 - `TDAFrontier.Reeb.Complexity.Hardness` proves that deciding a Reeb interleaving and deciding a
   strict-cut merge interleaving at a given rational radius are NP-complete (`reeb_npComplete`,
   `merge_npComplete`). Both are NP-hard already for the heights `0, 3, 4, 5` and radius one
@@ -198,6 +204,8 @@ cross-version compatibility promise.
   the graph selected by `RGraph.reebGraphOfHeight`. The companion
   `RGraph.HeightPresentation.geometricInterleavingDistance_eq_constructibleHeightDistance`
   equates the distance of supplied presentation graphs with the constructible-height distance.
+- `interval_quotient_zero_not_iso` gives a zero interleaving between the constant-height
+  interval and its Reeb quotient as constructible spaces over `ℝ` and proves their non-isomorphism.
 
 - Downstream interface lemmas for rounding, support transfer and equation wires, exercised by
   `TDA.Simplicial.LocalizationTransferClientExamples`:
@@ -245,6 +253,9 @@ cross-version compatibility promise.
     transported to `Type`.
   - `RGraph.constructibleHeightDistance_eq_geometricInterleavingDistance` states the distance of
     constructible heights through their selected Reeb graphs.
+
+- Three local instances are now private (breaking): `TDA.Persistence.orderFreeStabilityDefaultOrder`
+  and the two universe-lift decidable equality instances in `TDA.Simplicial.VertexMapULift`.
 
 - Downstream interface lemmas for Reeb layers, flag graphs and reachability, exercised by
   `TDA.Reeb.ComplexityLayersClientExamples`:

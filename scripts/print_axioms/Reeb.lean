@@ -3055,6 +3055,7 @@ import TDA
 #print axioms TDA.Reeb.Examples.ConstructibleGeometricInterleaving.constZero_isConstructibleSpace
 #print axioms TDA.Reeb.Examples.ConstructibleGeometricInterleaving.constOne_isConstructibleSpace
 #print axioms TDA.Reeb.Examples.ConstructibleGeometricInterleaving.constructibleInterleavingDistance_const_zero_one_le
+#print axioms TDA.Reeb.Examples.ConstructibleGeometricInterleaving.interval_quotient_zero_not_iso
 
 -- Changes of levels: segment and realization maps.
 #print axioms TDA.Reeb.CylinderPresentation.segMap

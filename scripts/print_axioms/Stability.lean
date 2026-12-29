@@ -138,6 +138,9 @@ import TDA
 #print axioms TDA.Sheaf.SpaceTranslation.interleavingEquiv
 #print axioms TDA.Sheaf.SpaceTranslation.interleavingDistance_eq_interleavingDist
 #print axioms TDA.Sheaf.SpaceTranslation.interleavingDistance_triangle
+#print axioms TDA.Sheaf.SpaceTranslation.toFlow_unit_eq_transition
+#print axioms TDA.Sheaf.SpaceTranslation.toFlow_obj
+#print axioms TDA.Sheaf.SpaceTranslation.toFlow_compIso
 #print axioms TDA.Stability.rayTranslation_zero_fixed
 #print axioms TDA.Stability.raySheafInterleavingDistance_triangle
 #print axioms TDA.Stability.orthantTranslation_zero_fixed

@@ -115,7 +115,8 @@ noncomputable def toFlow (h0 : ∀ V : Opens X, (Opens.map (τ.T 0)).obj V = V) 
       shiftLe_app_hom_app]
     exact TDA.Sheaf.presheaf_map_comp_map F.presheaf _ _ _
 
-private theorem toFlow_unit_eq_transition
+/-- The unit of the associated flow at `ε` is the space-translation transition at `ε`. -/
+theorem toFlow_unit_eq_transition
     (h0 : ∀ V : Opens X, (Opens.map (τ.T 0)).obj V = V) (ε : ℝ≥0) :
     (τ.toFlow C h0).unit ε = τ.transition C ε := by
   apply NatTrans.ext
@@ -125,12 +126,14 @@ private theorem toFlow_unit_eq_transition
   change F.presheaf.map _ ≫ F.presheaf.map _ = F.presheaf.map _
   exact TDA.Sheaf.presheaf_map_comp_map F.presheaf _ _ _
 
-private theorem toFlow_obj
+/-- The endofunctor of the associated flow at `ε` is the space-translation shift at `ε`. -/
+theorem toFlow_obj
     (h0 : ∀ V : Opens X, (Opens.map (τ.T 0)).obj V = V) (ε : ℝ≥0) :
     (τ.toFlow C h0).obj ε = τ.shift C ε :=
   rfl
 
-private theorem toFlow_compIso
+/-- The composition isomorphism of the associated flow is the space-translation one. -/
+theorem toFlow_compIso
     (h0 : ∀ V : Opens X, (Opens.map (τ.T 0)).obj V = V) (ε δ : ℝ≥0) :
     (τ.toFlow C h0).compIso ε δ = τ.compIso C ε δ :=
   rfl
