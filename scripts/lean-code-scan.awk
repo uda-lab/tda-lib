@@ -38,18 +38,11 @@
 #   * string literals `"…"` (with `\"` escapes, spanning lines — Lean allows raw newlines in
 #     strings) are opaque: their content is replaced by `""` in the code stream, so a `/-`,
 #     `--`, `sorry` or `axiom` inside a string neither opens a comment nor trips a rule;
-#   * interpolation holes are code, including nested comments and literals. In hole-detecting
-#     modes (sorry, stable, comparator-code), a known same-line prefix (including throwError)
-#     or a same-line suffix matching [A-Za-z0-9_]! plus optional whitespace outside a hole
-#     selects streaming interpolation, and other non-raw strings try brace candidates within
-#     their ordinary quote boundaries.
-#     For an unknown prefix outside a hole, a leading '}' character on the hole's opening
-#     line closes an ambiguous hole before an ordinary closing quote or a comment that
-#     would consume that quote on the same line.
-#     A candidate is read as code, so an escaped quote encountered as code starts a nested
-#     literal and hides the rest of the candidate. Only balanced candidates contribute hole words.
-#     The ordinary reading supplies surrounding code and trailing staging markers.
-#     An escaped opening brace \{ is literal. Other modes retain the prefix-based scan.
+#   * The prefix-based scan reads interpolation holes as code and supplies the code stream
+#     and staging markers. In the hole-detecting modes, a separate pass over string quotes
+#     adds hole words from balanced brace regions within ordinary quote boundaries, regardless
+#     of prefix. Escaped opening braces stay literal, and regions that cross the ordinary
+#     closing quote or stay unbalanced contribute no additional words.
 #   * raw string literals `r"…"`, `r#"…"#`, `r##"…"##` … are opaque: no escapes, closed only
 #     by `"` followed by the same number of `#`; recognised where the `r` cannot be part of
 #     an identifier;
@@ -89,9 +82,12 @@ BEGIN { q = "\047"; G = "«"; GC = "»"; LG = length(G); LGC = length(GC); SENTI
   if (mode == "import" && import_target == "") {
     print "lean-code-scan.awk: mode=import requires import_target" > "/dev/stderr"; exit 2
   }
+  if (holeMode) {
+    readHoleInputs()
+    exit (lexicalError ? 2 : 0)
+  }
 }
 FNR == 1 {
-  if (holeMode) scanSourceFile()
   checkNestedInterpolation()
   if (mode == "import-lines" && hstate == 3) emitHeaderImport()
   if (mode == "import-lines" || mode == "body") { hstate = 0; hdone = 0; import_file = FILENAME }
@@ -104,34 +100,19 @@ FNR == 1 {
     }
   }
   if (mode == "import" || mode == "imports") { import_file = FILENAME; import_code = "" }
+  resetLexer()
+}
+mode == "import-lines" && hdone { next }
+{ scanLine($0, FILENAME, FNR) }
+
+function resetLexer() {
   depth = 0; inStr = 0; rawHashes = -1; interp = 0; hole = 0; holeStr = 0; holeCmt = 0
   interpDepth = 0; plainHoles = 0; nestedFile = ""
 }
-mode == "import-lines" && hdone { next }
-holeMode { sourceLines[++sourceCount] = $0; sourceFile = FILENAME; next }
-{ scanLine($0, FILENAME, FNR) }
-
-# Keep one file available for lookahead, since a brace region within a string can span lines.
-function scanSourceFile(   k) {
-  for (k = 1; k <= sourceCount; k++) {
-    scanLine(sourceLines[k], sourceFile, k)
-    delete sourceLines[k]; delete inferredWords[k]
-  }
-  sourceCount = 0
-}
-function scanLine(input, file, lineNumber,   ln, unknownHoleStart) {
+function scanLine(input, file, row) {
   line = input; code = ""; inLine = 0; trailing = ""
   n = length(line); i = 1; text = ""; joined = 0; last = 1; skipping = 0
-  probeStart = 0
-  while (i <= n || probeStart) {
-    if (i > n) {
-      if (!probeAtQuote && probeLine < sourceCount) {
-        probeWords[probeLine] = holeWords(code)
-        setProbeLine(sourceLines[++probeLine], 1)
-        code = ""; inLine = 0; i = 1
-      } else restoreString(input)
-      continue
-    }
+  while (i <= n) {
     c = substr(line, i, 1); two = substr(line, i, 2)
     if (mode == "body") {                          # copy what the previous step consumed
       if (skipping) joinAtComment()
@@ -159,12 +140,10 @@ function scanLine(input, file, lineNumber,   ln, unknownHoleStart) {
       if (two == "/-") { holeCmt = 1; if (!plainHoles) code = code " "; i += 2; continue }
       if (two == "--") { inLine = 1; trailing = substr(line, i); i += 2; continue }
       if (c == "\"") {
-        knownPrefix = interpolationStart(code, 1)
-        if (!plainHoles && (holeMode || knownPrefix)) {
+        if (holeMode) rememberQuote(row, i)
+        if (!plainHoles && interpolationStart(code, 1)) {
           outerHole[++interpDepth] = hole
-          outerInterp[interpDepth] = interp
-          hole = 0; interp = !holeMode || knownPrefix
-          nestedFile = file
+          hole = 0; nestedFile = file
         } else holeStr = 1
         code = code "\"\""; i++; continue
       }
@@ -172,46 +151,18 @@ function scanLine(input, file, lineNumber,   ln, unknownHoleStart) {
         holeStr = 1; rawHashes = j - i - 1; i = j + 1; continue
       }
       if (c == q && !plainHoles && (j = charLiteralEnd(line, i, code)) > i) {
-        # An unknown top-level prefix can take an ordinary string argument. Keep its
-        # quote boundary if the old scan closed the hole at a brace character.
-        if (interp == 2 && hole == 1 && unknownHoleStart &&
-            substr(line, unknownHoleStart + 1, i - unknownHoleStart - 1) ~ /^[[:space:]]*$/ &&
-            substr(line, i + 1, 1) == "}" && endsAtOrdinaryQuote(line, j)) hole = 0
         code = code "''"; i = j; continue
       }
-      if (c == "{") hole++
-      if (c == "}") {
-        hole--
-        if (hole == 0) {
-          if (probeStart && interpDepth == probeDepth) {
-            probeWords[probeLine] = holeWords(code)
-            for (ln in probeWords) {
-              if (probeWords[ln] != "")
-                inferredWords[ln] = holeWords(inferredWords[ln] probeWords[ln])
-            }
-            restoreString(input)
-          } else { code = code " "; i++ }
-          continue
-        }
-      }
+      if (c == "{") { hole++ } else if (c == "}") { hole--; if (hole == 0) { code = code " "; i++; continue } }
       code = code c; i++; continue
     }
     if (inStr) {
       if (c == "\\") { i += 2; continue }
-      if (c == "{" && (interp || holeMode)) {
-        if (interp == 2) unknownHoleStart = i
-        if (!interp && !probeStart) {
-          probeStart = i; probeLine = lineNumber
-          probeDepth = interpDepth; probeNestedFile = nestedFile
-          probeSavedCode = code; code = ""
-          setProbeLine(line, i + 1)
-        }
-        hole = 1; code = code " "; i++; continue
-      }
+      if (interp && c == "{") { hole = 1; code = code " "; i++; continue }
       if (c == "\"") {
         if (interpDepth > 0) {
-          hole = outerHole[interpDepth]; interp = outerInterp[interpDepth]
-          delete outerHole[interpDepth]; delete outerInterp[interpDepth]
+          hole = outerHole[interpDepth]
+          delete outerHole[interpDepth]
           interpDepth--
         } else {
           inStr = 0; interp = 0; plainHoles = 0; nestedFile = ""; code = code "\"\""
@@ -234,13 +185,9 @@ function scanLine(input, file, lineNumber,   ln, unknownHoleStart) {
     if (two == "--") { inLine = 1; trailing = substr(line, i); i += 2; continue }
     if (two == "/-") { depth++; code = code " "; i += 2; continue }   # a comment separates tokens
     if (c == "\"") {
-      inStr = 1; rawHashes = -1
-      knownPrefix = interpolationStart(code, 1)
-      interp = interpolationStart(code) || (holeMode && knownPrefix)
-      plainHoles = interp && !holeMode && !knownPrefix
-      # State 2 keeps track of an unknown prefix admitted by the top-level ! rule.
-      if (holeMode && interp && !knownPrefix) interp = 2
-      i++; continue
+      if (holeMode) rememberQuote(row, i)
+      inStr = 1; rawHashes = -1; interp = interpolationStart(code)
+      plainHoles = interp && !interpolationStart(code, 1); i++; continue
     }
     if (c == "r" && (j = rawLiteralQuote(line, i, code)) > i) {
       inStr = 1; rawHashes = j - i - 1; interp = 0; i = j + 1; continue
@@ -250,39 +197,38 @@ function scanLine(input, file, lineNumber,   ln, unknownHoleStart) {
     }
     code = code c; i++
   }
-  if (holeMode && (lineNumber in inferredWords)) code = code inferredWords[lineNumber]
-  if (mode == "sorry" || mode == "stable") {
-    if (holeWords(code) != "" &&
-        (mode == "stable" || trailing !~ /ALLOW_SORRY: .*#[0-9]+/))
-      printf "%s:%d:%s\n", file, lineNumber, input
+  if ((mode == "sorry" || mode == "stable")) {
+    allowSorry[row] = mode == "sorry" && trailing ~ /ALLOW_SORRY: .*#[0-9]+/
+    if ((code ~ /(^|[^A-Za-z0-9_])(sorry|admit)([^A-Za-z0-9_]|$)/ || hasToken(code, "sorryAx", 0)) &&
+        !allowSorry[row])
+      baseReports[row] = 1
   } else if ((mode == "axiom" || mode == "stable_axiom")) {
     if ((hasToken(code, "axiom|opaque|unsafe", 1) ||
          code ~ /^[[:space:]]*(@\[[^]]*\][[:space:]]*)*((private|protected|noncomputable|scoped|local)[[:space:]]+)*constant([[:space:]]|$)/) &&
         (mode == "stable_axiom" || trailing !~ /ALLOW_AXIOM: .*#[0-9]+/))
-      printf "%s:%d:%s\n", file, lineNumber, input
+      printf "%s:%d:%s\n", file, row, line
   } else if (mode == "root") {
-    if (!rootLineOk(code)) printf "%s:%d:%s\n", file, lineNumber, input
+    if (!rootLineOk(code)) printf "%s:%d:%s\n", file, row, line
   } else if (mode == "import" || mode == "imports") {
     import_code = import_code " " code
   } else if (mode == "import-lines") {
     nt = split(protectEscapes(code), toks, /[[:space:]]+/)
-    for (k = 1; k <= nt && !hdone; k++) if (toks[k] != "") headerToken(toks[k], lineNumber)
+    for (k = 1; k <= nt && !hdone; k++) if (toks[k] != "") headerToken(toks[k], row)
   } else if (mode == "body") {
     if (!skipping) copyText(substr(line, last))
     if (!hdone) {
       nt = split(protectEscapes(code), toks, /[[:space:]]+/)
-      for (k = 1; k <= nt && !hdone; k++) if (toks[k] != "") headerToken(toks[k], lineNumber)
+      for (k = 1; k <= nt && !hdone; k++) if (toks[k] != "") headerToken(toks[k], row)
     }
     sub(/[[:space:]]+$/, "", text)
     if (hdone && text != "") print text
   } else if (mode == "comparator-code") {
-    if (code != "") printf "%s:%d:%s\n", file, lineNumber, code
+    baseCode[row] = code
   } else {
     print "lean-code-scan.awk: unknown mode '" mode "'" > "/dev/stderr"; exit 2
   }
 }
 END {
-  if (holeMode) scanSourceFile()
   checkNestedInterpolation()
   if (mode == "import-lines" && hstate == 3) emitHeaderImport()
   if (mode == "import" && import_file != "" && moduleHasImport(import_code, import_target))
@@ -290,60 +236,154 @@ END {
   if (mode == "imports" && import_file != "") emitImports(import_code)
   if (lexicalError) exit 2
 }
-function interpolationStart(code, knownOnly) {
-  if (!knownOnly) return code ~ /[A-Za-z0-9_]![[:space:]]*$/
-  if (holeMode && match(code, /throwError[[:space:]]*$/) &&
-      !continuesIdent(code, RSTART - 1, 1, 1)) return 1
+# Read explicitly in the buffered modes so a failed read can flush the base rows
+# accumulated so far before returning an error to the caller.
+function readHoleInputs(   arg, seen) {
+  for (arg = 1; arg < ARGC; arg++) {
+    if (ARGV[arg] == "") continue
+    seen = 1
+    if (!readHoleFile(ARGV[arg])) return
+  }
+  if (!seen) readHoleFile("-")
+}
+function readHoleFile(file,   path, input, status) {
+  resetLexer()
+  sourceFile = file
+  path = file == "-" ? "/dev/stdin" : file
+  while ((status = (getline input < path)) > 0) {
+    sourceLines[++sourceCount] = input
+    scanLine(input, file, sourceCount)
+  }
+  if (file != "-") close(path)
+  emitHoleFile()
+  checkNestedInterpolation()
+  nestedFile = ""
+  if (status < 0) {
+    printf "%s: could not read source\n", file > "/dev/stderr"
+    lexicalError = 1
+  }
+  return status >= 0
+}
+function rememberQuote(row, col) {
+  quoteRows[++quoteCount] = row
+  quoteCols[quoteCount] = col
+}
+# Finish the base scan before reading candidates. The two passes share the source
+# lines, but only the base sets baseReports, baseCode and allowSorry.
+function emitHoleFile(   k, row, stream) {
+  for (k = 1; k <= quoteCount; k++) {
+    scanBraceCandidates(quoteRows[k], quoteCols[k] + 1)
+    delete quoteRows[k]; delete quoteCols[k]
+  }
+  for (row = 1; row <= sourceCount; row++) {
+    if (mode == "comparator-code") {
+      stream = baseCode[row] holeWords(candidateWords[row], baseCode[row])
+      if (stream != "") printf "%s:%d:%s\n", sourceFile, row, stream
+    } else if (baseReports[row] || (candidateWords[row] != "" && !allowSorry[row])) {
+      printf "%s:%d:%s\n", sourceFile, row, sourceLines[row]
+    }
+    delete sourceLines[row]; delete baseCode[row]; delete baseReports[row]
+    delete allowSorry[row]; delete candidateWords[row]
+  }
+  quoteCount = 0; sourceCount = 0
+}
+function ordinaryQuote(s, from,   i, c) {
+  for (i = from; i <= length(s); i++) {
+    c = substr(s, i, 1)
+    if (c == "\\") i++
+    else if (c == "\"") break
+  }
+  return i
+}
+function scanBraceCandidates(row, from,   endRow, endCol, s, limit, i, c) {
+  for (endRow = row; endRow <= sourceCount; endRow++) {
+    s = sourceLines[endRow]
+    endCol = ordinaryQuote(s, endRow == row ? from : 1)
+    if (endCol <= length(s)) break
+  }
+  if (endRow > sourceCount) return
+  for (; row <= endRow; row++) {
+    s = sourceLines[row]; limit = row == endRow ? endCol - 1 : length(s)
+    for (i = from; i <= limit; i++) {
+      c = substr(s, i, 1)
+      if (c == "\\") i++
+      else if (c == "{" && readCandidateBrace(row, i + 1, endRow, endCol)) {
+        row = candidateEndRow; i = candidateEndCol
+        s = sourceLines[row]; limit = row == endRow ? endCol - 1 : length(s)
+      }
+    }
+    from = 1
+  }
+}
+# Read a brace region with its own lexical state. Commit words to their source rows
+# only after the region balances within the string boundary.
+function readCandidateBrace(row, from, endRow, endCol,   s, code, i, j, c, two, braces,
+                            comments, raw, quoted, pending, k) {
+  braces = 1; raw = -1
+  for (; row <= endRow; row++) {
+    s = sourceLines[row]
+    if (row == endRow) s = substr(s, 1, endCol - 1)
+    code = ""
+    i = from
+    while (i <= length(s)) {
+      c = substr(s, i, 1); two = substr(s, i, 2)
+      if (raw >= 0) {
+        if (c == "\"" && substr(s, i + 1, raw) == hashes(raw)) {
+          i += 1 + raw; raw = -1; code = code "\"\""
+        } else i++
+        continue
+      }
+      if (quoted) {
+        if (c == "\\") { i += 2; continue }
+        if (c == "\"") quoted = 0
+        i++; continue
+      }
+      if (comments) {
+        if (two == "/-") { comments++; i += 2; continue }
+        if (two == "-/") { comments--; i += 2; continue }
+        i++; continue
+      }
+      if (two == "--") break
+      if (two == "/-") { comments = 1; code = code " "; i += 2; continue }
+      if (substr(s, i, LG) == G) {
+        j = skipGuillemets(s, i); code = code opaqueEscape(s, i, j); i = j; continue
+      }
+      if (c == "r" && (j = rawLiteralQuote(s, i, code)) > i) {
+        raw = j - i - 1; i = j + 1; continue
+      }
+      if (c == q && (j = charLiteralEnd(s, i, code)) > i) {
+        code = code "''"; i = j; continue
+      }
+      if (c == "\"") { quoted = 1; code = code "\"\""; i++; continue }
+      if (c == "{") braces++
+      if (c == "}" && --braces == 0) break
+      code = code c; i++
+    }
+    pending[row] = holeWords(code, "")
+    if (braces == 0) {
+      for (k in pending)
+        if (pending[k] != "") candidateWords[k] = candidateWords[k] holeWords(pending[k], candidateWords[k])
+      candidateEndRow = row; candidateEndCol = i
+      return 1
+    }
+    from = 1
+  }
+  return 0
+}
+function holeWords(code, existing,   words) {
+  if (code ~ /(^|[^A-Za-z0-9_])sorry([^A-Za-z0-9_]|$)/ &&
+      existing !~ /(^|[^A-Za-z0-9_])sorry([^A-Za-z0-9_]|$)/) words = words " sorry"
+  if (code ~ /(^|[^A-Za-z0-9_])admit([^A-Za-z0-9_]|$)/ &&
+      existing !~ /(^|[^A-Za-z0-9_])admit([^A-Za-z0-9_]|$)/) words = words " admit"
+  if (hasToken(code, "sorryAx", 0) && !hasToken(existing, "sorryAx", 0))
+    words = words " sorryAx"
+  return words
+}
+function interpolationStart(code, inHole) {
+  if (!inHole) return code ~ /[A-Za-z0-9_]![[:space:]]*$/
   # Another !-suffixed name may be a function or macro taking an ordinary string argument.
   return match(code, /(s|m|f|println|report(Dbg|EMatch)?Issue)![[:space:]]*$/) &&
          !continuesIdent(code, RSTART - 1, 1, 1)
-}
-# Bound speculative code to the fragment within the enclosing ordinary string. Truncate
-# before lexing so a comment or a nested literal cannot consume the enclosing quote.
-function setProbeLine(s, start,   k) {
-  k = ordinaryQuote(s, start)
-  probeAtQuote = k <= length(s)
-  line = probeAtQuote ? substr(s, 1, k - 1) : s
-  n = length(line)
-}
-# Index of the next quote in the ordinary-string reading, or beyond the line.
-function ordinaryQuote(s, start,   k, c, end) {
-  end = length(s)
-  for (k = start; k <= end; k++) {
-    c = substr(s, k, 1)
-    if (c == "\\") { k++; continue }
-    if (c == "\"") break
-  }
-  return k
-}
-function endsAtOrdinaryQuote(s, start,   rest, opener, quote) {
-  rest = substr(s, start)
-  if (rest ~ /^[[:space:]]*"/) return 1
-  if (!match(rest, /^[[:space:]]*(--|\/-)/)) return 0
-  opener = substr(rest, RLENGTH - 1, 2)
-  rest = substr(rest, RLENGTH + 1)
-  quote = ordinaryQuote(rest, 1)
-  return quote <= length(rest) &&
-         (opener == "--" || index(substr(rest, 1, quote - 1), "-/") == 0)
-}
-# Resume the ordinary-string reading at the first character after the candidate's opening brace.
-function restoreString(input,   k) {
-  for (k in probeWords) delete probeWords[k]
-  line = input; n = length(line)
-  while (interpDepth > probeDepth) {
-    delete outerHole[interpDepth]; delete outerInterp[interpDepth]
-    interpDepth--
-  }
-  i = probeStart + 1; probeStart = 0
-  rawHashes = -1; interp = 0; hole = 0; holeStr = 0; holeCmt = 0
-  inLine = 0; trailing = ""; nestedFile = probeNestedFile; code = probeSavedCode
-}
-function holeWords(s,   words) {
-  words = ""
-  if (s ~ /(^|[^A-Za-z0-9_])sorry([^A-Za-z0-9_]|$)/) words = words " sorry "
-  if (s ~ /(^|[^A-Za-z0-9_])admit([^A-Za-z0-9_]|$)/) words = words " admit "
-  if (hasToken(s, "sorryAx", 0)) words = words " sorryAx "
-  return words
 }
 function rawLiteralQuote(s, i, code,   j) {
   if (code != "" && substr(code, length(code), 1) ~ /[A-Za-z0-9_.!?]/) return i

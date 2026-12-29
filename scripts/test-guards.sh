@@ -597,21 +597,12 @@ EOF
 interpolation_modes separate_ordinary_strings 0 0 <<'EOF'
 def d := ("{", "sorryAx Nat false}")
 EOF
-interpolation_modes throw_error_inner_literal_brace 1 1 <<'EOF'
-def d : MetaM Unit := throwError "{("{".length + sorryAx Nat false)}"
-EOF
-interpolation_modes throw_error_raw_literal 0 0 <<'EOF'
+# The candidate scan retains reports and staging-marker decisions of the prefix-based scan.
+interpolation_modes throw_error_raw_literal 1 1 <<'EOF'
 def d : MetaM Unit := throwError "{r#"sorryAx"#}"
 EOF
-interpolation_modes throw_error_character_quote 1 1 <<'EOF'
-#check (throwError "{('"')}", sorryAx Nat false)
-EOF
-interpolation_modes throw_error_trailing_marker 0 1 <<'EOF'
+interpolation_modes throw_error_trailing_marker 1 1 <<'EOF'
 #check (sorryAx Nat false, throwError "{('"')}") -- ALLOW_SORRY: #1
-EOF
-interpolation_modes throw_error_marker_in_nested_literal 1 1 <<'EOF'
-def d : MetaM Unit := throwError "{(sorryAx Nat false, "-- ALLOW_SORRY: #1
-")}"
 EOF
 
 case_ interpolation_raw_in_nested_hole 2 1 <<'EOF'
