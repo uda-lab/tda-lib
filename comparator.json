@@ -5,7 +5,8 @@
     "TDA.Probability.measure_missedCover_le_card_mul",
     "TDA.Persistence.nonempty_iso_iff_structureMapRank_eq",
     "TDA.Filtration.exists_compatibleOrder",
-    "TDA.Stability.Flow.interleavingDist_triangle"
+    "TDA.Stability.Flow.interleavingDist_triangle",
+    "TDA.Persistence.PersistenceImage.norm_image_sub_le_matching"
   ],
   "definition_names": [],
   "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"]

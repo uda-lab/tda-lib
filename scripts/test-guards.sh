@@ -296,6 +296,9 @@ namespace Other
 theorem _root_.TDA.Fixture.target : True := by sorry
 end Other
 EOF
+comparator_sorry_guard_case target_explicit_universe_binders 0 <<'EOF'
+theorem TDA.Fixture.target.{u_1, u_2, u_3} : True := by sorry
+EOF
 comparator_sorry_guard_case qualified_relative_non_target 1 <<'EOF'
 namespace Other
 theorem TDA.Fixture.target : True := by sorry
@@ -386,7 +389,7 @@ theorem target : True := by sorryAx True false
 end TDA.Fixture
 EOF
 if [ "$csfail" -eq 0 ]; then
-  echo "Comparator sorry guard self-test OK ($csn mode checks across 22 fixtures)"
+  echo "Comparator sorry guard self-test OK ($csn mode checks across 23 fixtures)"
 else
   exit 1
 fi

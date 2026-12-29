@@ -70,7 +70,13 @@ def simple_name(rest: str) -> str | None:
 
 def declaration_name(rest: str) -> str | None:
     match = re.match(r"([^\s:(\[]+)", rest)
-    return match.group(1) if match else None
+    if not match:
+        return None
+    name = match.group(1)
+    # Lean permits a declaration to name its universe parameters explicitly as
+    # `theorem target.{u, v} ...`.  They are part of the command text, not the
+    # declaration's name; this also handles spaces inside the universe list.
+    return name.split(".{", 1)[0]
 
 
 def read_code(root: Path, path: Path, scanner: Path) -> list[tuple[int, str]]:
