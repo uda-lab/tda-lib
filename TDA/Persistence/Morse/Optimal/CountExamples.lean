@@ -167,6 +167,21 @@ theorem segment_not_reaches_two : ¬ reaches segment 2 := by
   rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
   decide
 
+/-- A matching attaining one pair on the segment leaves exactly one critical face. -/
+example :
+    ∃ R : Rel segment, IsAcyclicMatching R ∧ pairs segment R = 1 ∧
+      Nat.card {σ : FaceOf segment // (¬ ∃ τ, R σ τ) ∧ ¬ ∃ τ, R τ σ} = 1 := by
+  obtain ⟨R, hR, hlower⟩ := segment_reaches_one
+  have hupper : pairs segment R < 2 := by
+    by_contra! h
+    exact segment_not_reaches_two ⟨R, hR, h⟩
+  have hfaces : Nat.card (FaceOf segment) = 3 := by
+    rw [Nat.card_eq_fintype_card]
+    decide
+  have hcount := critical_add_two_mul_pairs segment R hR.1
+  rw [hfaces] at hcount
+  exact ⟨R, hR, by omega, by omega⟩
+
 /-! ### The filled triangle and the three-edge loop -/
 
 /-- The filled triangle on `Fin 3`. -/

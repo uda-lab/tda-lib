@@ -222,6 +222,15 @@ private def mergedVertexMap : VertexMap hollowTriangle mergedEdge :=
     change (s.image mergedVertex).Nonempty
     exact hs.1.image _)
 
+private def swap01VertexMap : VertexMap hollowTriangle hollowTriangle :=
+  VertexMap.ofFaceImage (Equiv.swap (0 : Fin 3) 1) (by
+    intro s hs
+    change (s.image (Equiv.swap (0 : Fin 3) 1)).Nonempty ∧
+      (s.image (Equiv.swap (0 : Fin 3) 1)).card ≤ 2
+    refine ⟨hs.1.image _, ?_⟩
+    rw [Finset.card_image_of_injective _ (Equiv.swap (0 : Fin 3) 1).injective]
+    exact hs.2)
+
 example : mergedVertex 0 = mergedVertex 1 ∧ mergedVertex 1 ≠ mergedVertex 2 := by
   decide
 
@@ -282,5 +291,131 @@ theorem mergeTwo_crossUniverse_degreeOne_zero :
   letI := ModuleCat.subsingleton_of_isZero h
   exact @Subsingleton.elim
     (ULift.{0} (simplicialHomologyOrderFree mergedEdge (ZMod 3) 1)) inferInstance _ _
+
+example :
+    simplicialHomologyMapOrderFreeCrossUniverse (ZMod 3) 1 swap01VertexMap =
+      (ModuleCat.uliftFunctor.{0, 0} (ZMod 3)).map
+        (simplicialHomologyMapOrderFree (ZMod 3) 1 swap01VertexMap) :=
+  simplicialHomologyMapOrderFreeCrossUniverse_eq_of_sameUniverse
+    (R := ZMod 3) 1 swap01VertexMap
+
+example :
+    (ModuleCat.uliftFunctor.{1, 0} (ZMod 3)).map
+        (simplicialHomologyMapOrderFree (ZMod 3) 1 swap01VertexMap) ≫
+      (simplicialHomologyOrderFreeULiftIso.{0, 0, 1} hollowTriangle (ZMod 3) 1).hom =
+    (simplicialHomologyOrderFreeULiftIso.{0, 0, 1} hollowTriangle (ZMod 3) 1).hom ≫
+      simplicialHomologyMapOrderFree (ZMod 3) 1
+        (VertexMap.uliftTo.{0, 0, 1, 1} swap01VertexMap) :=
+  simplicialHomologyOrderFreeULiftIso_naturality_vertexMap.{0, 0, 1}
+    (ZMod 3) 1 swap01VertexMap
+
+example :
+    letI : LinearOrder (Fin 3) := IsWellOrder.linearOrder WellOrderingRel
+    letI : LinearOrder (ULift.{1} (Fin 3)) := IsWellOrder.linearOrder WellOrderingRel
+    letI : LinearOrder (ULift.{0} (ULift.{1} ℕ)) := IsWellOrder.linearOrder WellOrderingRel
+    let z : simplicialCycles hollowTriangle (ZMod 3) 0 :=
+      ⟨Finsupp.single vertex0 1, by rw [simplicialCycles_zero]; trivial⟩
+    ∃ A : Chain hollowTriangle (ZMod 3) 0 →ₗ[ZMod 3]
+        Chain (simplicialComplexULift.{0, 1} hollowTriangle) (ZMod 3) 0,
+      ∃ w : simplicialCycles (simplicialComplexULift.{0, 1} hollowTriangle) (ZMod 3) 0,
+        A (orientedTuple hollowTriangle (ZMod 3) ![0]) =
+            orientedTuple (simplicialComplexULift.{0, 1} hollowTriangle) (ZMod 3)
+              (ULift.up ∘ ![0]) ∧
+          (w : Chain (simplicialComplexULift.{0, 1} hollowTriangle) (ZMod 3) 0) =
+              A (z : Chain hollowTriangle (ZMod 3) 0) ∧
+            (simplicialHomologyOrderFreeULiftIso.{0, 0, 1} hollowTriangle (ZMod 3) 0).hom.hom
+                (ULift.up (simplicialHomologyClass (ZMod 3) hollowTriangle 0 z)) =
+              simplicialHomologyClass (ZMod 3) (simplicialComplexULift.{0, 1} hollowTriangle) 0 w ∧
+            ((simplicialHomologyOrderFreeULiftIso.{1, 0, 0} natHollowTriangle (ZMod 3) 0).hom.hom)
+                (((simplicialHomologyMapOrderFreeCrossUniverse (ZMod 3) 0
+                  naturalEmbeddingVertexMap).hom)
+                  ((simplicialHomologyOrderFreeULiftIso.{0, 0, 1} hollowTriangle (ZMod 3) 0).inv.hom
+                    (simplicialHomologyClass (ZMod 3)
+                      (simplicialComplexULift.{0, 1} hollowTriangle) 0 w))) =
+              simplicialHomologyClass (ZMod 3)
+                (simplicialComplexULift.{1, 0} natHollowTriangle) 0
+                (vertexMapCycle (ZMod 3) 0 (VertexMap.ulift naturalEmbeddingVertexMap) w) := by
+  letI : LinearOrder (Fin 3) := IsWellOrder.linearOrder WellOrderingRel
+  letI : LinearOrder (ULift.{1} (Fin 3)) := IsWellOrder.linearOrder WellOrderingRel
+  letI : LinearOrder (ULift.{0} (ULift.{1} ℕ)) := IsWellOrder.linearOrder WellOrderingRel
+  let z : simplicialCycles hollowTriangle (ZMod 3) 0 :=
+    ⟨Finsupp.single vertex0 1, by rw [simplicialCycles_zero]; trivial⟩
+  obtain ⟨A, hA, hcycle⟩ :=
+    simplicialHomologyOrderFreeULiftIso_chain_classes.{0, 0, 1} hollowTriangle (ZMod 3) 0
+  obtain ⟨w, hwchain, hwclass⟩ := hcycle z
+  refine ⟨A, w, hA ![0] ?_, ?_, hwclass, ?_⟩
+  · change ({0} : Finset (Fin 3)) ∈ hollowTriangle
+    change ({0} : Finset (Fin 3)).Nonempty ∧ ({0} : Finset (Fin 3)).card ≤ 2
+    decide
+  · exact hwchain
+  · exact simplicialHomologyMapOrderFreeCrossUniverse_apply_simplicialHomologyClass
+      (R := ZMod 3) 0 naturalEmbeddingVertexMap w
+
+/-- Swapping vertices 0 and 1 negates the nonzero class of the rational triangle cycle. -/
+example :
+    simplicialHomologyClass ℚ hollowTriangle 1 (vertexMapCycle ℚ 1 swap01VertexMap (hollowCycle ℚ)) =
+        -simplicialHomologyClass ℚ hollowTriangle 1 (hollowCycle ℚ) ∧
+      simplicialHomologyClass ℚ hollowTriangle 1 (hollowCycle ℚ) ≠ 0 := by
+  let e01 := edge01.1.orderEmbOfFin edge01.2.2
+  let e02 := edge02.1.orderEmbOfFin edge02.2.2
+  let e12 := edge12.1.orderEmbOfFin edge12.2.2
+  have hk01 : Finset.univ.image e01 ∈ hollowTriangle := by
+    simpa only [e01, Finset.image_orderEmbOfFin_univ] using edge01.2.1
+  have hk02 : Finset.univ.image e02 ∈ hollowTriangle := by
+    simpa only [e02, Finset.image_orderEmbOfFin_univ] using edge02.2.1
+  have hk12 : Finset.univ.image e12 ∈ hollowTriangle := by
+    simpa only [e12, Finset.image_orderEmbOfFin_univ] using edge12.2.1
+  have hdecomp : hollowCycleChain ℚ =
+      orientedTuple hollowTriangle ℚ e01 - orientedTuple hollowTriangle ℚ e02 +
+        orientedTuple hollowTriangle ℚ e12 := by
+    rw [hollowCycleChain, ← orientedTuple_face hollowTriangle ℚ edge01,
+      ← orientedTuple_face hollowTriangle ℚ edge02,
+      ← orientedTuple_face hollowTriangle ℚ edge12]
+  have h01 : swap01VertexMap ∘ e01 = e01 ∘ Equiv.swap (0 : Fin 2) 1 := by
+    dsimp only [e01]
+    rw [edge01_orderEmb]
+    funext i
+    fin_cases i <;> rfl
+  have h02 : swap01VertexMap ∘ e02 = e12 := by
+    dsimp only [e02, e12]
+    rw [edge02_orderEmb, edge12_orderEmb]
+    funext i
+    fin_cases i <;> rfl
+  have h12 : swap01VertexMap ∘ e12 = e02 := by
+    dsimp only [e12, e02]
+    rw [edge12_orderEmb, edge02_orderEmb]
+    funext i
+    fin_cases i <;> rfl
+  have hsign01 : orientedTuple hollowTriangle ℚ (swap01VertexMap ∘ e01) =
+      - orientedTuple hollowTriangle ℚ e01 := by
+    rw [h01, orientedTuple_comp_perm]
+    norm_num [Equiv.Perm.sign_swap]
+  have hchain : vertexChainMap ℚ swap01VertexMap 1 (hollowCycleChain ℚ) =
+      - hollowCycleChain ℚ := by
+    calc
+      vertexChainMap ℚ swap01VertexMap 1 (hollowCycleChain ℚ) =
+          vertexChainMap ℚ swap01VertexMap 1
+            (orientedTuple hollowTriangle ℚ e01 - orientedTuple hollowTriangle ℚ e02 +
+              orientedTuple hollowTriangle ℚ e12) := by rw [hdecomp]
+      _ = orientedTuple hollowTriangle ℚ (swap01VertexMap ∘ e01) -
+          orientedTuple hollowTriangle ℚ (swap01VertexMap ∘ e02) +
+          orientedTuple hollowTriangle ℚ (swap01VertexMap ∘ e12) := by
+        simp only [map_add, map_sub,
+          vertexChainMap_orientedTuple ℚ swap01VertexMap e01 hk01,
+          vertexChainMap_orientedTuple ℚ swap01VertexMap e02 hk02,
+          vertexChainMap_orientedTuple ℚ swap01VertexMap e12 hk12]
+      _ = -(orientedTuple hollowTriangle ℚ e01 - orientedTuple hollowTriangle ℚ e02 +
+          orientedTuple hollowTriangle ℚ e12) := by
+        rw [hsign01, h02, h12]
+        abel
+      _ = -hollowCycleChain ℚ := by rw [hdecomp]
+  have hcycle : vertexMapCycle ℚ 1 swap01VertexMap (hollowCycle ℚ) = -hollowCycle ℚ := by
+    apply Subtype.ext
+    rw [vertexMapCycle_coe]
+    exact hchain
+  refine ⟨?_, hollowCycle_class_ne_zero ℚ⟩
+  rw [hcycle]
+  let S := (simplicialChainComplex hollowTriangle ℚ).sc 1
+  exact (S.moduleCatCyclesIso.inv ≫ S.homologyπ).hom.map_neg (hollowCycle ℚ)
 
 end TDA.Simplicial.CrossUniverseExamples

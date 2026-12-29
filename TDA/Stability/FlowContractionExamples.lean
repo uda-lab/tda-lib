@@ -2,7 +2,16 @@ import TDA.Stability.FlowContractionIntervalPrecosheaf
 import TDA.Stability.FlowContractionRealModule
 import TDA.Reeb.InterleavingDistanceExamples
 
+/-!
+# Compatible functor fixtures
+
+Postcomposition can strictly contract the interval-precosheaf distance. A composite
+comparison transports the radius-one witness for two point precosheaves. The associativity
+fixture evaluates the smoothing coherence at three positive shifts.
+-/
+
 open CategoryTheory
+open scoped NNReal
 
 universe v v' u u' w w'
 
@@ -35,5 +44,33 @@ example :
     ((Functor.const OpenInterval).obj PUnit.{1}) ≠ ⊤
   rw [interleavingDistance_self]
   exact ENNReal.zero_ne_top
+
+open TDA.Reeb TDA.Reeb.Examples in
+/-- Compose the identity comparison with postcomposition to a point and transport the
+radius-one interleaving. -/
+example :
+    let forgetLabels := (Functor.const Type).obj PUnit.{1}
+    Nonempty ((intervalSmoothing Type).Interleaving 1
+      (pointPrecosheaf 0 ⋙ forgetLabels) (pointPrecosheaf 1 ⋙ forgetLabels)) := by
+  dsimp only
+  let T := intervalSmoothing Type
+  let h := Translation.compatibleWhiskeringRight intervalThickening
+    ((Functor.const Type).obj PUnit.{1})
+  let i := intervalInterleavingEquiv 1 (pointPrecosheaf 0) (pointPrecosheaf 1)
+    pointInterleaving
+  exact ⟨((Flow.Compatible.id T).comp h).mapInterleaving i⟩
+
+open TDA.Reeb.Examples in
+/-- The two composite smoothings agree on the point precosheaf at shifts one, two and three. -/
+example :
+    let T := intervalSmoothing Type
+    let F := pointPrecosheaf 0
+    let a : ℝ≥0 := 1
+    let b : ℝ≥0 := 2
+    let c : ℝ≥0 := 3
+    (T.obj a).map ((T.compIso b c).hom.app F) ≫ (T.compIso a (b + c)).hom.app F ≫
+        (T.le (add_assoc a b c).ge).app F =
+      (T.compIso a b).hom.app ((T.obj c).obj F) ≫ (T.compIso (a + b) c).hom.app F :=
+  (intervalSmoothing Type).assoc 1 2 3 (pointPrecosheaf 0)
 
 end TDA.Stability

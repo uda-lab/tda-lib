@@ -239,4 +239,40 @@ theorem path_not_iso_triangle :
 example : IsoYes levels01 (flags edge01) (flags edge12) :=
   (flags_iff edge01 edge12).mpr reversal_sameAdj
 
+private def triangleAndPoint : Adj 4 where
+  bit i j := decide (i.val < 3 ∧ j.val < 3 ∧ i ≠ j)
+  symm i j := by fin_cases i <;> fin_cases j <;> decide
+  loopless i := by fin_cases i <;> decide
+
+private def starFour : Adj 4 where
+  bit i j := decide ((i = 0 ∧ j ≠ 0) ∨ (j = 0 ∧ i ≠ 0))
+  symm i j := by fin_cases i <;> fin_cases j <;> decide
+  loopless i := by fin_cases i <;> decide
+
+/-- A triangle with an isolated vertex and the four-vertex star have four vertices and three
+edges each. Their flag realizations distinguish the isolated vertex. -/
+example :
+    (flags triangleAndPoint).verts 0 = 4 ∧ (flags starFour).verts 0 = 4 ∧
+      (flags triangleAndPoint).verts 1 = 3 ∧ (flags starFour).verts 1 = 3 ∧
+      ¬ IsoYes levels01 (flags triangleAndPoint) (flags starFour) := by
+  refine ⟨flags_verts_zero _, flags_verts_zero _, ?_, ?_, ?_⟩
+  · rw [flags_verts_one]
+    decide
+  · rw [flags_verts_one]
+    decide
+  · intro h
+    obtain ⟨p, hp⟩ := (flags_iff triangleAndPoint starFour).mp h
+    have neighbor (i : Fin 4) : ∃ j, starFour.bit i j = true := by
+      fin_cases i
+      · exact ⟨1, by decide⟩
+      · exact ⟨0, by decide⟩
+      · exact ⟨0, by decide⟩
+      · exact ⟨0, by decide⟩
+    obtain ⟨j, hj⟩ := neighbor (p 3)
+    have isolated (i : Fin 4) : triangleAndPoint.bit 3 i = false := by
+      fin_cases i <;> decide
+    have hbit := hp 3 (p.symm j)
+    rw [p.apply_symm_apply, hj, isolated] at hbit
+    contradiction
+
 end TDA.Reeb.Complexity.Examples
