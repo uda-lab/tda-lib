@@ -27,7 +27,7 @@ EXEMPTIONS = [
 ]
 CONTRACT = {
     "challenge_module": "ComparatorChallenge.Reference",
-    "solution_module": "TDA.Probability.SamplingCoverage",
+    "solution_module": "TDA.Library",
     "definition_names": [],
     "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"],
     "theorem_names": ["TDA.Fixture.covered"],

@@ -67,6 +67,7 @@ FRONTIER_GATE_SCRIPTS = (
     b"scripts/lean.sh", b"scripts/lib/build-lock.sh", b"scripts/lib/build-resources.py",
     b"scripts/lib/lake-artifact-cache.sh", b"scripts/lib/resources.sh",
     b"scripts/lib/comparator-coverage.py",
+    b"scripts/lib/check-comparator-sorry.py",
 )
 
 

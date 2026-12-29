@@ -80,7 +80,7 @@ contract() {  # contract <name>...: a contract of the shape scripts/check-compar
   local names
   names="$(printf '"TDA.CoverageFixture.%s",' "$@")"
   printf '%s\n' '{"challenge_module": "ComparatorChallenge.Reference",' \
-    '"solution_module": "TDA.Probability.SamplingCoverage", "definition_names": [],' \
+    '"solution_module": "TDA.Library", "definition_names": [],' \
     '"permitted_axioms": ["propext", "Classical.choice", "Quot.sound"],' \
     "\"theorem_names\": [${names%,}]}" > "$tmp/comparator.json"
 }

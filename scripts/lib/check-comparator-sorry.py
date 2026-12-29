@@ -1,0 +1,271 @@
+#!/usr/bin/env python3
+"""Allow only whole-proof sorry holes on Comparator theorem targets."""
+
+from __future__ import annotations
+
+import json
+import re
+import subprocess
+import sys
+from dataclasses import dataclass, field
+from pathlib import Path
+
+
+COMMANDS = {
+    "abbrev", "attribute", "axiom", "builtin_initialize", "class", "def", "end",
+    "example", "export", "import", "inductive", "initialize", "instance", "lemma",
+    "macro", "mutual", "namespace", "notation", "opaque", "open", "section", "set_option",
+    "structure", "syntax", "theorem", "universe", "variable",
+}
+MODIFIERS = {"local", "meta", "noncomputable", "partial", "private", "protected", "scoped",
+             "unsafe"}
+TOKEN = re.compile(r":=|[A-Za-z_][A-Za-z0-9_'.!?]*|[^\s]", re.UNICODE)
+FORBIDDEN = re.compile(r"(?<![\w'])sorryAx(?![\w'])|(?<![\w'])admit(?![\w'])", re.UNICODE)
+SORRY = re.compile(r"(?<![\w'])sorry(?![\w'])", re.UNICODE)
+COMMAND_RE = re.compile(r"^\s*(?P<kind>[A-Za-z_#][A-Za-z0-9_#]*)\b(?P<rest>.*)$")
+
+
+@dataclass
+class Declaration:
+    kind: str
+    name: str | None
+    start_line: int
+    lines: list[str] = field(default_factory=list)
+    end_line: int | None = None
+
+
+def fail(message: str, status: int = 1) -> int:
+    print(message, file=sys.stderr)
+    return status
+
+
+def command_start(code: str) -> tuple[str, str, set[str]] | None:
+    rest = code.lstrip()
+    modifiers: set[str] = set()
+    while rest.startswith("@["):
+        close = rest.find("]")
+        if close < 0:
+            return None
+        rest = rest[close + 1 :].lstrip()
+    while True:
+        match = COMMAND_RE.match(rest)
+        if not match or match.group("kind") not in MODIFIERS:
+            break
+        modifiers.add(match.group("kind"))
+        rest = match.group("rest").lstrip()
+    match = COMMAND_RE.match(rest)
+    if not match or (match.group("kind") not in COMMANDS
+                     and not match.group("kind").startswith("#")):
+        return None
+    return match.group("kind"), match.group("rest").strip(), modifiers
+
+
+def simple_name(rest: str) -> str | None:
+    match = re.match(r"([^\s:(\[]+)", rest)
+    if not match:
+        return None
+    name = match.group(1)
+    return name.removeprefix("_root_.")
+
+
+def declaration_name(rest: str) -> str | None:
+    match = re.match(r"([^\s:(\[]+)", rest)
+    return match.group(1) if match else None
+
+
+def read_code(root: Path, path: Path, scanner: Path) -> list[tuple[int, str]]:
+    proc = subprocess.run(
+        ["awk", "-v", "mode=comparator-code", "-f", str(scanner), str(path)],
+        cwd=root,
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    if proc.returncode:
+        raise RuntimeError(proc.stderr.strip() or f"scanner failed on {path}")
+    rows: list[tuple[int, str]] = []
+    for output in proc.stdout.splitlines():
+        prefix, sep, code = output.partition(":")
+        line_text, sep2, body = code.partition(":")
+        if not sep or not sep2 or prefix != str(path):
+            raise RuntimeError(f"malformed scanner output for {path}: {output}")
+        rows.append((int(line_text), body))
+    return rows
+
+
+def current_namespace(scopes: list[tuple[str, str | None]]) -> str:
+    return ".".join(
+        name for scope_kind, name in scopes if scope_kind == "namespace" and name
+    )
+
+
+def full_decl_name(namespace: str, raw: str) -> str:
+    if raw.startswith("_root_."):
+        return raw.removeprefix("_root_.")
+    return f"{namespace}.{raw}" if namespace else raw
+
+
+def check_file(path: Path, root: Path, scanner: Path,
+               targets: set[str]) -> tuple[list[str], set[str]]:
+    errors: list[str] = []
+    code_rows = read_code(root, path, scanner)
+    scopes: list[tuple[str, str | None]] = []
+    active: Declaration | None = None
+    declarations: list[Declaration] = []
+
+    for line_no, code in code_rows:
+        start = command_start(code)
+        if start:
+            kind, rest, modifiers = start
+            if active:
+                active.end_line = line_no - 1
+                declarations.append(active)
+                active = None
+            if kind == "namespace":
+                raw = simple_name(rest)
+                if raw:
+                    components = raw.split(".")
+                    if any(not component for component in components):
+                        errors.append(
+                            f"{path}:{line_no}: malformed namespace components in ComparatorChallenge"
+                        )
+                    else:
+                        scopes.extend(("namespace", component) for component in components)
+                else:
+                    errors.append(f"{path}:{line_no}: malformed namespace in ComparatorChallenge")
+                continue
+            if kind == "section":
+                section_name = simple_name(rest)
+                if rest and not section_name:
+                    errors.append(
+                        f"{path}:{line_no}: malformed section in ComparatorChallenge"
+                    )
+                else:
+                    scopes.append(("section", section_name))
+                continue
+            if kind == "end":
+                end_name = simple_name(rest)
+                if end_name:
+                    end_components = end_name.split(".")
+                    if any(not component for component in end_components):
+                        errors.append(
+                            f"{path}:{line_no}: malformed end components in ComparatorChallenge"
+                        )
+                        continue
+                    count = len(end_components)
+                    innermost_names = [name for _, name in reversed(scopes[-count:])]
+                    if count > len(scopes) or innermost_names != list(reversed(end_components)):
+                        expected = ", ".join(
+                            "<anonymous>" if name is None else name
+                            for _, name in reversed(scopes[-count:])
+                        )
+                        errors.append(
+                            f"{path}:{line_no}: end {end_name} does not match the "
+                            f"innermost scope components ({expected or 'none'})"
+                        )
+                        continue
+                    del scopes[-count:]
+                elif not scopes:
+                    errors.append(f"{path}:{line_no}: unmatched bare end in ComparatorChallenge")
+                elif scopes[-1][1] is not None:
+                    scope_kind, scope_name = scopes[-1]
+                    errors.append(
+                        f"{path}:{line_no}: bare end cannot close named {scope_kind} {scope_name}"
+                    )
+                else:
+                    scopes.pop()
+                continue
+            if kind in {"theorem", "lemma", "def", "abbrev", "instance", "structure", "class",
+                        "inductive", "opaque", "axiom", "example"}:
+                raw_name = declaration_name(rest)
+                full_name = None
+                if (raw_name and kind in {"theorem", "lemma"}
+                        and not modifiers.intersection({"private", "local"})):
+                    full_name = full_decl_name(current_namespace(scopes), raw_name)
+                active = Declaration(kind, full_name, line_no, [code])
+                continue
+            # Other Lean commands terminate a previous declaration context.
+            continue
+        if active:
+            active.lines.append(code)
+
+    if active:
+        active.end_line = code_rows[-1][0]
+        declarations.append(active)
+
+    for line_no, code in code_rows:
+        if FORBIDDEN.search(code):
+            errors.append(f"{path}:{line_no}: admit and sorryAx are never allowed in ComparatorChallenge")
+        for match in SORRY.finditer(code):
+            owner = next((decl for decl in declarations
+                          if decl.end_line is not None
+                          and decl.start_line <= line_no <= decl.end_line), None)
+            if not owner or owner.kind not in {"theorem", "lemma"} or owner.name not in targets:
+                errors.append(f"{path}:{line_no}: sorry is not the whole proof of a contract target theorem")
+                continue
+            tokens = TOKEN.findall("\n".join(owner.lines))
+            try:
+                assign_at = tokens.index(":=")
+            except ValueError:
+                errors.append(f"{path}:{line_no}: target declaration has no proof assignment")
+                continue
+            body = tokens[assign_at + 1 :]
+            if tokens.count("sorry") != 1 or body not in (["sorry"], ["by", "sorry"]):
+                errors.append(f"{path}:{line_no}: sorry must be the target theorem's entire proof")
+                continue
+            before_body = tokens[: assign_at + 1]
+            if SORRY.search(" ".join(before_body)):
+                errors.append(f"{path}:{line_no}: sorry in the target theorem statement is forbidden")
+
+    theorem_names = {decl.name for decl in declarations
+                     if decl.kind in {"theorem", "lemma"} and decl.name}
+    return errors, theorem_names
+
+
+def main(argv: list[str]) -> int:
+    if len(argv) > 1:
+        return fail("usage: check-comparator-sorry.py [repository-root]", 64)
+    root = Path(argv[0]).resolve() if argv else Path.cwd().resolve()
+    config_path = root / "comparator.json"
+    challenge = root / "ComparatorChallenge"
+    scanner = Path(__file__).resolve().parents[1] / "lean-code-scan.awk"
+    if not config_path.exists() and not challenge.exists():
+        print("OK: no ComparatorChallenge library in this checkout.")
+        return 0
+    if not config_path.is_file() or not challenge.is_dir() or not scanner.is_file():
+        return fail("ERROR: Comparator sorry guard inputs are missing.", 2)
+    try:
+        config = json.loads(config_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        return fail(f"ERROR: cannot read Comparator contract for sorry guard: {exc}", 2)
+    if not isinstance(config, dict) or config.get("challenge_module") != "ComparatorChallenge.Reference":
+        return fail("ERROR: Comparator sorry guard requires the frozen challenge module.", 2)
+    theorem_names = config.get("theorem_names")
+    if (not isinstance(theorem_names, list) or not theorem_names
+            or any(not isinstance(name, str) or not name for name in theorem_names)
+            or len(set(theorem_names)) != len(theorem_names)):
+        return fail("ERROR: Comparator contract theorem_names are malformed for sorry guard.", 2)
+    targets = set(theorem_names)
+    files = [root / "ComparatorChallenge.lean"] + sorted(challenge.rglob("*.lean"))
+    errors: list[str] = []
+    declared_targets: set[str] = set()
+    try:
+        for path in files:
+            if path.is_file():
+                file_errors, file_targets = check_file(path.relative_to(root), root, scanner, targets)
+                errors.extend(file_errors)
+                declared_targets.update(file_targets)
+    except (OSError, RuntimeError, ValueError) as exc:
+        return fail(f"ERROR: Comparator sorry guard failed closed: {exc}", 2)
+    for target in sorted(targets - declared_targets):
+        errors.append(f"Comparator contract target {target} is not declared as a public theorem in ComparatorChallenge")
+    if errors:
+        print("\n".join(errors), file=sys.stderr)
+        print("ERROR: disallowed sorry/admit/sorryAx in ComparatorChallenge.", file=sys.stderr)
+        return 1
+    print("OK: ComparatorChallenge sorry holes are target theorem proofs only.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))

@@ -5,6 +5,8 @@
 #     awk -v mode=sorry -f scripts/lean-code-scan.awk FILE...
 # and it prints `file:line:content` for every violating line; no output means clean.
 #
+# mode=comparator-code prints comment- and string-free code lines with file/line locations for
+# the Comparator reference-hole validator. `sorryAx` remains visible, including its escaped name.
 # mode=import (needs `-v import_target=<Name>`) prints one `file: forbidden import of
 # <Name>` line per file whose import list names a module equal to `<Name>` or dotted under
 # it (`<Name>.Sub`), honouring `module`/`public`/`meta`/`all` import modifiers. mode=imports
@@ -215,6 +217,8 @@ mode == "import-lines" && hdone { next }
     }
     sub(/[[:space:]]+$/, "", text)
     if (hdone && text != "") print text
+  } else if (mode == "comparator-code") {
+    if (code != "") printf "%s:%d:%s\n", FILENAME, FNR, code
   } else {
     print "lean-code-scan.awk: unknown mode '" mode "'" > "/dev/stderr"; exit 2
   }
@@ -258,7 +262,7 @@ function checkNestedInterpolation() {
 # that in the sorry modes `«sorryAx»` names the axiom behind `sorry` and appears as ` sorryAx `, a
 # whole token visible to the sorry rule whatever follows the closing guillemet.
 function opaqueEscape(s, i, j) {
-  return ((mode == "sorry" || mode == "stable") && substr(s, i + LG, j - i - LG - LGC) == "sorryAx") ? " sorryAx " : "«x»"
+  return ((mode == "sorry" || mode == "stable" || mode == "comparator-code") && substr(s, i + LG, j - i - LG - LGC) == "sorryAx") ? " sorryAx " : "«x»"
 }
 # True if `s` (a line's code stream) holds one of `words` (an alternation of names) as a whole
 # token: neither the character before it nor the one after it continues an identifier. With

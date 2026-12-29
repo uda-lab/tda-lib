@@ -36,7 +36,7 @@ entry points above, whatever its harness. Launchers, command hooks and hosted-en
 setup for particular harnesses are optional adapters; see `docs/orchestration.md` § Harness adapters.
 
 ## Code Conventions
-- No unmarked `sorry`/`admit` or custom axioms; Issue-authorized private staging holes on develop obey inherited guards and cannot enter pinned theorem closures or stable releases. `ComparatorChallenge/`'s frozen reference (docs/adr/0003-comparator-pilot-contract.md) is fully proved and carries no exemption from either guard mode.
+- No unmarked `sorry`/`admit` or custom axioms; Issue-authorized private staging holes on develop obey inherited guards and cannot enter pinned theorem closures or stable releases. In `ComparatorChallenge/` (docs/adr/0003-comparator-pilot-contract.md) every definition is complete, and `sorry` is allowed only as the proof of a theorem named in a Comparator contract's `theorem_names`; the gate checks this in both guard modes.
 - Never weaken or trivialize statements to close proofs; statement changes need independent source ↔ Lean review.
 - Apply `.agents/skills/lean-review-routing/SKILL.md` § Semantic and API quality to current work and the pre-release consolidated review; use existing CI evidence for mechanical checks.
 - Pin every public theorem in its area's append-only `scripts/print_axioms/<Area>.lean`; keep `TDA.lean` and each `TDA/<Area>.lean` aggregator imports-only. Add modules to their owning area aggregator.

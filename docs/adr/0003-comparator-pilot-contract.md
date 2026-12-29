@@ -41,7 +41,8 @@ None of the following substitutes for another (precedent: `lean-formalization-sc
 
 ## Decision
 
-- **Target.** One theorem: `TDA.Probability.measure_missedCover_le_card_mul`
+- **Initial pilot target.** The pilot contract targeted one theorem:
+  `TDA.Probability.measure_missedCover_le_card_mul`
   (`TDA/Probability/SamplingCoverage.lean`), already proved and pinned in
   `scripts/print_axioms/Probability.lean`. No other theorem is part of this pilot; the
   finite-API semantic-regression candidates noted on the Issue (2026-11-13 comment) stay
@@ -59,16 +60,17 @@ None of the following substitutes for another (precedent: `lean-formalization-sc
   independently reviewed is the statement and the two definitions, not the proof; the
   reference is never imported by production — Comparator judges the solution's proof, not the
   challenge's. `definition_names` stays `[]`: no definition is a declared hole.
-- **Contract.** `comparator.json`: `challenge_module` `ComparatorChallenge.Reference`,
+- **Pilot contract.** At the pilot, `comparator.json` was: `challenge_module`
+  `ComparatorChallenge.Reference`,
   `solution_module` `TDA.Probability.SamplingCoverage` (the leaf module, not the root
   aggregator `TDA`), `theorem_names` `["TDA.Probability.measure_missedCover_le_card_mul"]` (a
   pinned subset of the union of `scripts/print_axioms/*.lean`, not equal to the whole
   inventory), `definition_names: []`, `permitted_axioms`
-  `["propext", "Classical.choice", "Quot.sound"]`. `scripts/check-comparator.sh` refuses a
-  config that drifts from this.
+  `["propext", "Classical.choice", "Quot.sound"]`. `scripts/check-comparator.sh` refused a
+  config that drifted from this; the amendment below describes the contract now in force.
 - **Gate.** Measured wall time of the real contract on this container: a cold run 54.7s, an
   immediately repeated (warm) run 46.0s — both under the 60-second threshold set on the Issue,
-  so `scripts/check-comparator.sh` is wired as the last step of `scripts/check.sh` and
+  so `scripts/check-comparator.sh` is wired into `scripts/check.sh` (as its last step at the time of the pilot) and
   `comparator.json` is added to `scripts/hooks/pre-push`'s full-gate trigger pattern. Both
   runs spend most of their time inside Comparator's own bubblewrap sandbox replaying ~3,000
   Lake jobs against already-built oleans (the sandbox re-verifies on every invocation
@@ -113,10 +115,9 @@ None of the following substitutes for another (precedent: `lean-formalization-sc
   (`scripts/lib/resources.sh`'s `lean_check_headroom`).
 - **Stable-release sorry policy.** `scripts/check-no-sorry.sh --stable` (run for `main`/stable
   checks) ignores the `ALLOW_SORRY` marker everywhere, requiring every staging hole to be
-  discharged before a stable release. `ComparatorChallenge/Reference.lean` carries no `sorry`
-  in either mode: its proof is fully discharged, so `--stable` needs no exclusion for
-  `ComparatorChallenge/` and the guard runs over it exactly like any other directory, in both
-  modes, unmodified from `develop`.
+  discharged before a stable release. At the pilot, `ComparatorChallenge/Reference.lean` carried
+  no `sorry` in either mode and the guard ran over `ComparatorChallenge/` exactly like any other
+  directory; the amendment below changes this for contract targets only.
 - **Guard self-test fixtures.** `scripts/test-guards.sh`'s root-aggregator fixture helper
   (`fixture()`) and `scripts/claude-cloud-setup.sh`'s embedded `lakefile.toml` copy both model
   the full library layout; adding a second `[[lean_lib]]` here means both needed updating
@@ -144,10 +145,10 @@ None of the following substitutes for another (precedent: `lean-formalization-sc
 
 | Safeguard | Enforced by | Comparator overlap |
 |---|---|---|
-| No unmarked `sorry`/`admit` | `scripts/check-no-sorry.sh` (textual, whole tree) | Partial — for `TDA.Probability.SamplingCoverage` only, Comparator independently rejects a `sorry`-closed proof; it does not scan the rest of the tree |
-| No custom axiom/`opaque`/`unsafe` | `scripts/check-no-custom-axiom.sh` (textual, whole tree) | Partial — same single-module scope; Comparator checks the solution's realised axiom closure against `permitted_axioms`, not the declaration text |
-| Live axiom-closure audit (⊆ allowlist) | `scripts/check-axioms.sh` | Partial — overlaps for the one target only; Comparator additionally rejects a changed theorem statement or a changed named definition in its closure, neither of which the axiom audit alone detects |
-| Every public theorem pinned, root/area aggregators imports-only | `scripts/check_axiom_coverage.lean`, `scripts/check-root-aggregator.sh` | None — `comparator.json`'s `theorem_names` is the one frozen target, not full coverage; `ComparatorChallenge` is checked by the same root-aggregator guard as any other `[[lean_lib]]` but is not a safeguard Comparator substitutes for |
+| No unmarked `sorry`/`admit` | `scripts/check-no-sorry.sh` (textual, whole tree) | Partial — for the contract's targets only, Comparator independently rejects a `sorry`-closed proof; it does not scan the rest of the tree |
+| No custom axiom/`opaque`/`unsafe` | `scripts/check-no-custom-axiom.sh` (textual, whole tree) | Partial — same scope; Comparator checks the solution's realised axiom closure against `permitted_axioms`, not the declaration text |
+| Live axiom-closure audit (⊆ allowlist) | `scripts/check-axioms.sh` | Partial — overlaps for the contract's targets only; Comparator additionally rejects a changed theorem statement or a changed named definition in its closure, neither of which the axiom audit alone detects |
+| Every public theorem pinned, root/area aggregators imports-only | `scripts/check_axiom_coverage.lean`, `scripts/check-root-aggregator.sh` | None — `comparator.json`'s `theorem_names` lists the contract's targets, not full coverage; `ComparatorChallenge` is checked by the same root-aggregator guard as any other `[[lean_lib]]` but is not a safeguard Comparator substitutes for |
 | Transient/status artefacts, merge-conflict markers rejected | `scripts/check-transient-artifacts.sh`, `scripts/check-conflict-markers.sh` | None |
 | Production/challenge import boundary | `scripts/check-comparator.sh` itself (the wrapper's own precondition) | N/A — not a pre-existing guard |
 | Source ↔ Lean fidelity of the reference and the target | independent source ↔ Lean review (PR #766 for production; a fresh fidelity review of the reference for this PR) | None — Comparator never reads `docs/math/rips-sampling-confidence.md` |
@@ -158,8 +159,32 @@ None of the following substitutes for another (precedent: `lean-formalization-sc
 `TDA.lean` does not import `ComparatorChallenge`, and `ComparatorChallenge` is not a default
 build target. This pilot establishes agreement between
 `TDA.Probability.SamplingCoverage`'s realised statement and this reviewed reference; it does
-not establish fidelity to `docs/math/rips-sampling-confidence.md` on its own, and it does not
-cover any theorem besides `TDA.Probability.measure_missedCover_le_card_mul`. Another target needs an
-independently authored and reviewed reference and — per the private-constant and universe
-constraints above — a check of that target's full statement and named-definition closure for private
-declarations and universe names before relying on Comparator's verdict.
+not establish fidelity to `docs/math/rips-sampling-confidence.md` on its own, and the pilot
+covered no theorem besides `TDA.Probability.measure_missedCover_le_card_mul`. Every further
+target needs an independently authored and reviewed reference and — per the private-constant
+and universe constraints above — a check of that target's full statement and named-definition
+closure for private declarations and universe names before relying on Comparator's verdict.
+
+## Amendment (2026-12-28, Issue #1931): targets beyond the pilot
+
+- **Targets.** A contract's `theorem_names` may list several theorems. Which results must be
+  targets is enforced by the gate, not listed here: its Comparator coverage step requires every
+  headline result between the `headline-results` markers of `docs/api.md` to be a contract
+  target or to carry a machine-read exemption.
+- **Reference form.** A reference restates the full statement closure of its target — every
+  definition completely, under the same fully qualified names and literal universe names, and
+  in the same exported form as production (field names, field order, formulation): Comparator
+  compares these constants up to renaming of bound variables, not up to mathematical
+  equivalence — and the target's statement. The proof of a target theorem in the reference may
+  be `sorry`: Comparator judges the solution's proof, not the challenge's. `definition_names`
+  stays `[]`. The pilot's reference keeps its proof.
+- **Guards.** In `ComparatorChallenge/`, `sorry` is permitted only as the proof of a theorem
+  named in a contract's `theorem_names`, in both guard modes. A `sorry` anywhere else there (a
+  definition, an instance, a helper lemma, a theorem that is not a target) fails the gate. No
+  `ALLOW_SORRY` marker is involved. `TDA/` and the Frontier package are unaffected.
+- **Gate time.** One `comparator.json` contract names four targets in four production modules,
+  with `ComparatorChallenge.Reference` and `TDA.Library` as its challenge and solution roots;
+  its clean measured run took 178.02 seconds (18,454 challenge jobs and 12,704 solution jobs).
+  Compared with the 65.08-second mean for the one-target develop contract, the three added
+  targets added 112.94 seconds, averaging 37.65 seconds each, including the shared expansion to
+  `TDA.Library` as the solution root.

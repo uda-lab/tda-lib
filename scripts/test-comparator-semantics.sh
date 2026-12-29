@@ -129,6 +129,9 @@ write_pair Sorry \
 write_pair BuildFail \
   'theorem build_fail_demo (x : ℝ) : x + 0 = x := add_zero x' \
   'theorem build_fail_demo (x : ℝ) : x + 0 = x := add_zero'
+write_pair MissingReference \
+  '' \
+  'theorem missing_reference_demo (x : ℝ) : x + 0 = x := add_zero x'
 
 standard_axioms='["propext", "Classical.choice", "Quot.sound"]'
 write_config() {
@@ -145,6 +148,8 @@ write_config definition_mismatch "ComparatorChallenge.CaseDefinition" "TDA.CaseD
 write_config forbidden_axiom "ComparatorChallenge.CaseAxiom" "TDA.CaseAxiom" '["TDA.axiom_demo"]'
 write_config sorry_closed "ComparatorChallenge.CaseSorry" "TDA.CaseSorry" '["TDA.sorry_demo"]'
 write_config build_failure "ComparatorChallenge.CaseBuildFail" "TDA.CaseBuildFail" '["TDA.build_fail_demo"]'
+write_config missing_reference "ComparatorChallenge.CaseMissingReference" \
+  "TDA.CaseMissingReference" '["TDA.missing_reference_demo"]'
 
 : > "$fixtures/empty_config.json"
 printf '{ "challenge_module": "ComparatorChallenge.Reference",\n' > "$fixtures/malformed_config.json"
@@ -181,6 +186,8 @@ for pair in \
 done
 assert_build "build_failure challenge" "ComparatorChallenge.CaseBuildFail" yes
 assert_build "build_failure solution" "TDA.CaseBuildFail" no
+assert_build "missing_reference challenge" "ComparatorChallenge.CaseMissingReference" yes
+assert_build "missing_reference solution" "TDA.CaseMissingReference" yes
 assert_build "accepted challenge" "ComparatorChallenge.Reference" yes
 assert_build "accepted solution" "TDA.Probability.SamplingCoverage" yes
 
@@ -261,6 +268,7 @@ run_comparator "definition mismatch" "$fixtures/definition_mismatch.json" 1 'Con
 run_comparator "forbidden axiom" "$fixtures/forbidden_axiom.json" 1 "Illegal axiom detected: 'TDA.forbiddenAxiom'"
 run_comparator "sorry-closed solution" "$fixtures/sorry_closed.json" 1 "Illegal axiom detected: 'sorryAx'"
 run_comparator "build failure" "$fixtures/build_failure.json" 1 'build failed'
+run_comparator "target without reference" "$fixtures/missing_reference.json" 1
 
 if [ "$failures" -eq 0 ]; then
   printf 'Comparator semantic regression suite OK (%s cases).\n' "$cases"

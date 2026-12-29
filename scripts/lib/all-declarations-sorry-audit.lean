@@ -37,9 +37,14 @@ private def auditUsesSorryAx (info : ConstantInfo) : Bool :=
   info.type.getUsedConstants.contains auditSorryAxiomName ||
     (info.value? true).any fun value => value.getUsedConstants.contains auditSorryAxiomName
 
+private partial def auditWholeSorryExpression (value : Expr) : Bool :=
+  match value.consumeMData with
+  | .lam _ _ body _ => auditWholeSorryExpression body
+  | body => body.isSorry
+
 private def auditWholeSorryProof (info : ConstantInfo) : Bool :=
   match info with
-  | .thmInfo thmInfo => thmInfo.value.consumeMData.isSorry
+  | .thmInfo thmInfo => auditWholeSorryExpression thmInfo.value
   | _ => false
 
 private def auditTypeUsesSorryAx (info : ConstantInfo) : Bool :=

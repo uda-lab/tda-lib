@@ -13,7 +13,8 @@ repo="$tmp/repo"
 mkdir -p "$repo/scripts/lib" "$repo/scripts/print_axioms" "$tmp/home/.elan/bin"
 cp scripts/check-comparator.sh scripts/lean.sh "$repo/scripts/"
 cp scripts/lib/build-lock.sh scripts/lib/build-resources.py scripts/lib/resources.sh \
-  scripts/lib/lake-artifact-cache.sh "$repo/scripts/lib/"
+  scripts/lib/lake-artifact-cache.sh scripts/lib/write-sorry-markers.sh \
+  scripts/lib/all-declarations-sorry-audit.lean "$repo/scripts/lib/"
 cp scripts/lean-code-scan.awk "$repo/scripts/"
 cp scripts/print_axioms/*.lean "$repo/scripts/print_axioms/"
 cp comparator.json lake-manifest.json lakefile.toml lean-toolchain "$repo/"
@@ -25,7 +26,7 @@ cp -R ComparatorChallenge "$repo/"
 make_bin() {
   local dir="$1" have_lake="$2" have_bwrap="$3" tool source
   mkdir -p "$dir"
-  for tool in jq awk find xargs sed dirname readlink flock python3 mktemp cat rm grep perl bash; do
+  for tool in jq awk find xargs sed dirname readlink flock python3 mktemp cat rm grep perl bash sort comm mkdir; do
     source="$(command -v "$tool" 2>/dev/null || true)"
     [ -n "$source" ] || { echo "ERROR: test prerequisite '$tool' is unavailable." >&2; exit 1; }
     ln -s "$source" "$dir/$tool"
@@ -37,9 +38,15 @@ make_bin() {
   if [ "$have_lake" = yes ]; then
     cat > "$dir/lake" <<'EOF'
 #!/bin/bash
-printf '%s\n' "$@" > "${COMPARATOR_TEST_LOG:?}"
-printf '%s\n' "${COMPARATOR_TEST_MESSAGE:-stub Comparator result}" >&2
-exit "${COMPARATOR_TEST_STATUS:-0}"
+case "${1:-}" in
+  comparator)
+    printf '%s\n' "$@" > "${COMPARATOR_TEST_LOG:?}"
+    printf '%s\n' "${COMPARATOR_TEST_MESSAGE:-stub Comparator result}" >&2
+    exit "${COMPARATOR_TEST_STATUS:-0}"
+    ;;
+  build|env) exit 0 ;;
+  *) echo "unexpected lake subcommand: ${1:-<empty>}" >&2; exit 64 ;;
+esac
 EOF
     chmod +x "$dir/lake"
   fi
@@ -266,6 +273,10 @@ jq '.permitted_axioms += ["Fake.CustomAxiom"]' "$repo/comparator.json" > "$tmp/c
 mv "$tmp/config.json" "$repo/comparator.json"
 run_case axiom_allowlist_expansion_rejected 2 'differs from the reviewed contract shape' no "$all_bin"
 cp "$tmp/comparator.json.saved" "$repo/comparator.json"
+jq '.solution_module = "TDA.Probability.SamplingCoverage"' "$repo/comparator.json" > "$tmp/config.json"
+mv "$tmp/config.json" "$repo/comparator.json"
+run_case stale_solution_module_rejected 2 'differs from the reviewed contract shape' no "$all_bin"
+cp "$tmp/comparator.json.saved" "$repo/comparator.json"
 
 # A grown pinned inventory (another area file, or another pin in an existing one) is accepted
 # as long as theorem_names stays a (not necessarily proper) subset of the union of
@@ -278,6 +289,18 @@ mv "$tmp/config.json" "$repo/comparator.json"
 run_case second_pinned_target_accepted 0 'stub Comparator result' yes "$all_bin"
 cp "$tmp/comparator.json.saved" "$repo/comparator.json"
 cp scripts/print_axioms/Probability.lean "$repo/scripts/print_axioms/Probability.lean"
+
+# One contract names targets from different production areas; TDA.Library is the single
+# imports-only solution module that makes all declarations available to this one run.
+jq '.theorem_names = [
+  "TDA.Probability.measure_missedCover_le_card_mul",
+  "TDA.Filtration.exists_compatibleOrder",
+  "TDA.Persistence.nonempty_iso_iff_structureMapRank_eq",
+  "TDA.Stability.Flow.interleavingDist_triangle"
+]' "$repo/comparator.json" > "$tmp/config.json"
+mv "$tmp/config.json" "$repo/comparator.json"
+run_case multi_area_targets_accepted 0 'stub Comparator result' yes "$all_bin"
+cp "$tmp/comparator.json.saved" "$repo/comparator.json"
 
 jq '.theorem_names += ["TDA.Probability.not_pinned"]' "$repo/comparator.json" > "$tmp/config.json"
 mv "$tmp/config.json" "$repo/comparator.json"

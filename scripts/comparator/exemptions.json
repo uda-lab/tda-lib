@@ -1,8 +1,6 @@
 [
-  {"name": "TDA.Filtration.exists_compatibleOrder", "reason": "not-yet-authored", "detail": "Eligible; no reference has been written from docs/math/compatible-order-existence.md.", "issue": 1931},
   {"name": "TDA.Simplicial.finrank_simplicialHomologyOrderFree_eq", "reason": "not-yet-authored", "detail": "No source digest under docs/math/ to write a reference from.", "issue": 1931},
   {"name": "TDA.Simplicial.barycentricHomologyIso_naturality", "reason": "not-yet-authored", "detail": "No source digest under docs/math/ to write a reference from. The statement closure also contains private barycentric helpers.", "issue": 1931},
-  {"name": "TDA.Persistence.nonempty_iso_iff_structureMapRank_eq", "reason": "not-yet-authored", "detail": "Eligible; no reference has been written from docs/math/finite-rank-isomorphism.md.", "issue": 1931},
   {"name": "TDA.Persistence.exists_barcode_decomposition", "reason": "not-yet-authored", "detail": "Eligible; no reference has been written from docs/math/finite-interval-decomposition.md.", "issue": 1931},
   {"name": "TDA.Persistence.RealIntervalDecomposition.exists_interval_decomposition", "reason": "private-closure", "detail": "The statement closure contains the private SupportInterval.map, which a reference in another module cannot match.", "issue": 1931},
   {"name": "TDA.Persistence.bottleneck_dgm_le_faceSupDifference", "reason": "private-closure", "detail": "The statement closure contains the private indexPoint, which a reference in another module cannot match.", "issue": 1931},
@@ -35,6 +33,5 @@
   {"name": "TDA.Sheaf.Alexandrov.upperSetEquivalence", "reason": "definition-not-theorem", "detail": "A definition (an equivalence of categories), not a theorem.", "issue": 1931},
   {"name": "TDA.Sheaf.BandConvolution.distance_eq_matchingDistance_of_iso", "reason": "not-yet-authored", "detail": "No source digest under docs/math/ to write a reference from.", "issue": 1931},
   {"name": "TDA.Sheaf.BandConvolution.distance_directImage_le", "reason": "not-yet-authored", "detail": "No source digest under docs/math/ to write a reference from.", "issue": 1931},
-  {"name": "TDA.Sheaf.BandConvolution.distance_eq_bandOpFlow", "reason": "not-yet-authored", "detail": "No source digest under docs/math/ to write a reference from.", "issue": 1931},
-  {"name": "TDA.Stability.Flow.interleavingDist_triangle", "reason": "not-yet-authored", "detail": "Eligible; no reference has been written from docs/math/stability-flow.md.", "issue": 1931}
+  {"name": "TDA.Sheaf.BandConvolution.distance_eq_bandOpFlow", "reason": "not-yet-authored", "detail": "No source digest under docs/math/ to write a reference from.", "issue": 1931}
 ]

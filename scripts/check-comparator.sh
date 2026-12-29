@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Fail-closed Comparator wrapper for the contract in comparator.json. Called standalone and by
-# scripts/check.sh after its coverage step (inside the same build lock); the gate then reads the
-# coverage inputs, this contract included, again. That coverage step
+# Fail-closed Comparator wrapper for the single root contract in comparator.json. Its solution
+# module is an imports-only aggregator so the contract can list targets from several modules.
+# Called standalone and by scripts/check.sh after its coverage step (inside the same build lock);
+# the gate then reads the coverage inputs, this contract included, again. That coverage step
 # (scripts/lib/comparator-coverage-body.lean) requires every contract target to be a listed
 # headline result of docs/api.md.
 #
@@ -42,6 +43,8 @@ command -v awk >/dev/null 2>&1 || die "awk is required to verify the production/
 command -v find >/dev/null 2>&1 || die "find is required to enumerate project Lean modules."
 command -v xargs >/dev/null 2>&1 || die "xargs is required to read pinned theorem names from scripts/print_axioms/*.lean."
 command -v python3 >/dev/null 2>&1 || die "python3 (with the standard tomllib module) is required to reject a configured srcDir."
+[ -x "$ROOT/scripts/lean.sh" ] || die "scripts/lean.sh is missing or not executable."
+command -v lake >/dev/null 2>&1 || die "lake is unavailable; install/use the repository's pinned Lean toolchain."
 
 # Keep the Comparator target inventory aligned with the current pinned-theorem inventory
 # rather than maintaining a second target list in this wrapper. comparator.json's
@@ -65,7 +68,7 @@ if ! jq -e --slurpfile pinned_targets_wrapped "$pinned_targets_file" '
   type == "object" and
   (keys | sort) == ["challenge_module", "definition_names", "permitted_axioms", "solution_module", "theorem_names"] and
   .challenge_module == "ComparatorChallenge.Reference" and
-  .solution_module == "TDA.Probability.SamplingCoverage" and
+  .solution_module == "TDA.Library" and
   (.theorem_names | type) == "array" and
   (.theorem_names | length) > 0 and
   (.theorem_names | all(type == "string")) and
@@ -320,8 +323,6 @@ if [ "${TDA_COMPARATOR_SKIP_SANDBOXED_RUN:-}" = 1 ]; then
   exit 0
 fi
 
-command -v lake >/dev/null 2>&1 || die "lake is unavailable; install/use the repository's pinned Lean toolchain."
-
 # Run through the repository's guarded Lean entry point, never a direct `lake` call: on top of
 # the shared build lock, scripts/lean.sh also honours ${CODEX_STOP_FILE:-/tmp/codex-stop},
 # checks memory headroom before starting, and resolves LEAN_NUM_THREADS (an explicit value is kept; unset
@@ -332,8 +333,6 @@ command -v lake >/dev/null 2>&1 || die "lake is unavailable; install/use the rep
 # scripts/check.sh pipeline provided when this step ran as part of it. No sandbox bypass,
 # export override, or stale-export input is accepted by this wrapper, and scripts/lean.sh
 # independently rejects -M/-j/--memory/--threads and a redirected Lake project/config.
-[ -x "$ROOT/scripts/lean.sh" ] || die "scripts/lean.sh is missing or not executable."
-
 if "$ROOT/scripts/lean.sh" lake comparator --config "$CONFIG"; then
   exit 0
 else

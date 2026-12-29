@@ -20,7 +20,7 @@ from unittest.mock import Mock, patch
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = Path("scripts/lib/incremental-cache.py")
 GATE = Path("scripts/check-incremental.sh")
-SOLUTION = "TDA.Probability.SamplingCoverage"
+SOLUTION = "TDA.Library"
 
 
 def run_helper(root, *args, **kwargs):
@@ -84,13 +84,22 @@ class IncrementalCacheTest(unittest.TestCase):
             if not target.exists():
                 target.symlink_to(ROOT / path)
 
-        # Use the real Probability import graph with synthetic build artifacts and no Lean run.
-        (cls.root / "TDA.lean").symlink_to(ROOT / "TDA/Probability.lean")
+        # Use the real Probability imports behind a fixture TDA.Library aggregator, with
+        # synthetic build artifacts and no Lean run.
+        (cls.root / "TDA.lean").write_text("import TDA.Library\n", encoding="utf-8")
         cls.marker_file = cls.root / "sorry-markers.tsv"
         cls.marker_file.write_text("", encoding="ascii")
         (cls.root / "TDA/Probability").mkdir(parents=True)
+        (cls.root / "TDA/Probability.lean").symlink_to(ROOT / "TDA/Probability.lean")
         for path in sorted((ROOT / "TDA/Probability").glob("*.lean")):
             (cls.root / "TDA/Probability" / path.name).symlink_to(path)
+        root_imports = ["import TDA.Library"]
+        root_imports.extend(
+            f"import {cls.cache['module_name_of_path'](path.relative_to(ROOT).as_posix())}"
+            for path in sorted((ROOT / "TDA/Probability").glob("*.lean"))
+        )
+        (cls.root / "TDA.lean").write_text("\n".join(root_imports) + "\n", encoding="utf-8")
+        (cls.root / "TDA/Library.lean").write_text("import TDA.Probability\n", encoding="utf-8")
         for module in cls.cache["discover_tda_modules"]():
             artifact = cls.cache["olean_path_for_module"](module)
             artifact.parent.mkdir(parents=True, exist_ok=True)

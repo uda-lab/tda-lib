@@ -6,10 +6,11 @@ fixture=$(mktemp -d)
 trap 'rm -rf -- "$fixture"' EXIT
 fenv() { env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 "$@"; }
 fgit() { fenv git "$@"; }
-mkdir -p "$fixture/scripts" "$fixture/TDA"
+mkdir -p "$fixture/scripts/lib" "$fixture/TDA"
 for name in check-no-sorry.sh check-no-custom-axiom.sh check-transient-artifacts.sh lean-code-scan.awk; do
   cp "$ROOT/scripts/$name" "$fixture/scripts/$name"
 done
+cp "$ROOT/scripts/lib/check-comparator-sorry.py" "$fixture/scripts/lib/check-comparator-sorry.py"
 for harness in .agents .claude; do
   for area in scratch worktrees; do
     mkdir -p "$fixture/$harness/$area"

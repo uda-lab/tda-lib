@@ -229,6 +229,168 @@ for fixture in sorry_in_comments sorry_in_string; do
   if [ "$hits" -ne 0 ]; then echo "FAIL [stable:$fixture]: comment/string counted"; fail=1; fi
 done
 
+# ComparatorChallenge may use sorry only as the entire proof of a configured theorem target.
+# Run the real two-mode guard in isolated miniature repositories so the allow and every
+# disallowed declaration form are exercised without compiling Lean.
+csn=0; csfail=0
+comparator_sorry_guard_case() {  # comparator_sorry_guard_case <name> <want> [contract target]
+  local name="$1" want="$2" target="${3:-TDA.Fixture.target}" \
+    d="$tmp/comparator-sorry-$1" got mode out
+  mkdir -p "$d/scripts/lib" "$d/ComparatorChallenge"
+  cp scripts/check-no-sorry.sh scripts/lean-code-scan.awk "$d/scripts/"
+  cp scripts/lib/check-comparator-sorry.py "$d/scripts/lib/"
+  printf '%s\n' '{"challenge_module":"ComparatorChallenge.Reference",' \
+    '"solution_module":"TDA.Library",' \
+    '"theorem_names":["'"$target"'"],"definition_names":[],' \
+    '"permitted_axioms":["propext","Classical.choice","Quot.sound"]}' > "$d/comparator.json"
+  printf 'import ComparatorChallenge.Reference\n' > "$d/ComparatorChallenge.lean"
+  cat > "$d/ComparatorChallenge/Reference.lean"
+  for mode in default --stable; do
+    got=0; out=""
+    if [ "$mode" = default ]; then
+      out="$(cd "$d" && bash scripts/check-no-sorry.sh 2>&1)" || got=$?
+    else
+      out="$(cd "$d" && bash scripts/check-no-sorry.sh --stable 2>&1)" || got=$?
+    fi
+    csn=$((csn + 1))
+    if { [ "$want" -eq 0 ] && [ "$got" -ne 0 ]; } || \
+       { [ "$want" -eq 1 ] && [ "$got" -eq 0 ]; }; then
+      echo "FAIL [comparator-sorry:$name:$mode]: want $want got $got: $out"
+      csfail=1
+    fi
+  done
+}
+comparator_sorry_guard_case target_whole_proof 0 <<'EOF'
+namespace TDA.Fixture
+theorem target : True := by
+  sorry
+end TDA.Fixture
+EOF
+comparator_sorry_guard_case sorry_after_end 1 <<'EOF'
+namespace TDA.Fixture
+theorem target : True := by sorry
+end TDA.Fixture
+#check (sorry : False)
+EOF
+comparator_sorry_guard_case sorry_in_following_command 1 <<'EOF'
+namespace TDA.Fixture
+theorem target : True := by sorry
+#check (sorry : False)
+end TDA.Fixture
+EOF
+comparator_sorry_guard_case target_then_end_only 0 <<'EOF'
+namespace TDA.Fixture
+theorem target : True := by sorry
+end TDA.Fixture
+EOF
+comparator_sorry_guard_case qualified_target_at_root 0 <<'EOF'
+theorem TDA.Fixture.target : True := by sorry
+EOF
+comparator_sorry_guard_case qualified_relative_target_in_namespace 0 <<'EOF'
+namespace TDA
+theorem Fixture.target : True := by sorry
+end TDA
+EOF
+comparator_sorry_guard_case root_qualified_target_in_namespace 0 <<'EOF'
+namespace Other
+theorem _root_.TDA.Fixture.target : True := by sorry
+end Other
+EOF
+comparator_sorry_guard_case qualified_relative_non_target 1 <<'EOF'
+namespace Other
+theorem TDA.Fixture.target : True := by sorry
+end Other
+EOF
+comparator_sorry_guard_case nested_named_section_after_namespace 0 \
+  TDA.Stability.Flow.target <<'EOF'
+namespace TDA
+namespace Stability
+section Named
+end Named
+theorem Flow.target : True := by sorry
+end Stability
+end TDA
+EOF
+comparator_sorry_guard_case dotted_namespace_end_root_target 0 A.B.target <<'EOF'
+namespace A.B
+end A.B
+theorem A.B.target : True := by sorry
+EOF
+comparator_sorry_guard_case dotted_namespace_end_does_not_leak 1 A.B.target <<'EOF'
+namespace A.B
+end A.B
+theorem target : True := by sorry
+EOF
+comparator_sorry_guard_case dotted_namespace_end_component_mismatch 1 A.B.target <<'EOF'
+namespace A.B
+end A
+theorem target : True := by sorry
+EOF
+comparator_sorry_guard_case bare_end_on_named_section 1 <<'EOF'
+namespace TDA
+section Named
+end
+theorem Fixture.target : True := by sorry
+end TDA
+EOF
+comparator_sorry_guard_case target_without_reference 1 <<'EOF'
+namespace TDA.Fixture
+theorem unrelated : True := trivial
+end TDA.Fixture
+EOF
+comparator_sorry_guard_case target_partial_proof 1 <<'EOF'
+namespace TDA.Fixture
+theorem target : True := by
+  have h : True := sorry
+  exact h
+end TDA.Fixture
+EOF
+comparator_sorry_guard_case definition 1 <<'EOF'
+namespace TDA.Fixture
+theorem target : True := trivial
+def hidden : True := sorry
+end TDA.Fixture
+EOF
+comparator_sorry_guard_case instance 1 <<'EOF'
+namespace TDA.Fixture
+theorem target : True := trivial
+instance : Inhabited Nat := ⟨sorry⟩
+end TDA.Fixture
+EOF
+comparator_sorry_guard_case helper_lemma 1 <<'EOF'
+namespace TDA.Fixture
+theorem target : True := trivial
+theorem helper : True := by sorry
+end TDA.Fixture
+EOF
+comparator_sorry_guard_case non_target_theorem 1 <<'EOF'
+namespace TDA.Fixture
+theorem target : True := trivial
+theorem other : True := by sorry
+end TDA.Fixture
+EOF
+comparator_sorry_guard_case target_statement 1 <<'EOF'
+namespace TDA.Fixture
+theorem target : sorry = True := by trivial
+end TDA.Fixture
+EOF
+comparator_sorry_guard_case marker_does_not_authorize 1 <<'EOF'
+namespace TDA.Fixture
+theorem target : True := trivial
+theorem helper : True := by sorry -- ALLOW_SORRY: #1931 no
+end TDA.Fixture
+EOF
+comparator_sorry_guard_case direct_sorryAx 1 <<'EOF'
+namespace TDA.Fixture
+theorem target : True := by sorryAx True false
+end TDA.Fixture
+EOF
+if [ "$csfail" -eq 0 ]; then
+  echo "Comparator sorry guard self-test OK ($csn mode checks across 22 fixtures)"
+else
+  exit 1
+fi
+
 printf 'private axiom staging : True -- ALLOW_AXIOM: #1 staging\n' > "$tmp/stable-axiom.lean"
 hits="$(LC_ALL=C awk -v mode=stable_axiom -f scripts/lean-code-scan.awk "$tmp/stable-axiom.lean" | wc -l)"
 if [ "$hits" -ne 1 ]; then echo "FAIL [stable:marked_axiom]: expected one declaration"; fail=1; fi
@@ -388,9 +550,14 @@ if [ "$bfail" -eq 0 ]; then echo "no-bare-Mathlib-import guard self-test OK ($bn
 root_lib="$(sed -n 's/^name = "\(.*\)"$/\1/p' lakefile.toml | head -1)"
 rfail=0; rn=0
 fixture() {  # fixture <dir>: a minimal repository with the current library layout
-  mkdir -p "$1/scripts" "$1/$root_lib"
+  mkdir -p "$1/scripts/lib" "$1/$root_lib"
   cp lakefile.toml "$1/"
   cp scripts/check-root-aggregator.sh scripts/lean-code-scan.awk scripts/rename-project.sh "$1/scripts/"
+  cp scripts/lib/check-comparator-sorry.py "$1/scripts/lib/"
+  printf '%s\n' '{"challenge_module":"ComparatorChallenge.Reference",' \
+    '"solution_module":"TDA.Library",' \
+    '"theorem_names":["TDA.Fixture.target"],"definition_names":[],' \
+    '"permitted_axioms":["propext","Classical.choice","Quot.sound"]}' > "$1/comparator.json"
   printf 'namespace %s\ntheorem basic_ok : True := trivial\nend %s\n' "$root_lib" "$root_lib" > "$1/$root_lib/Basic.lean"
   # Every OTHER declared [[lean_lib]] (e.g. ComparatorChallenge) needs its own valid root
   # aggregator too, or the real guard — which reads every library from the copied
@@ -406,6 +573,9 @@ fixture() {  # fixture <dir>: a minimal repository with the current library layo
     [ -n "$extra_lib" ] && [ "$extra_lib" != "$root_lib" ] || continue
     mkdir -p "$1/$extra_lib"
     printf 'namespace %s\ntheorem basic_ok : True := trivial\nend %s\n' "$extra_lib" "$extra_lib" > "$1/$extra_lib/Basic.lean"
+    if [ "$extra_lib" = ComparatorChallenge ]; then
+      printf 'theorem TDA.Fixture.target : True := trivial\n' >> "$1/$extra_lib/Basic.lean"
+    fi
     printf 'import %s.Basic\n' "$extra_lib" > "$1/$extra_lib.lean"
   done < <(python3 -I -B -c '
 import tomllib
@@ -658,8 +828,9 @@ if [ "$rfail" -eq 0 ]; then echo "root-aggregator guard self-test OK ($rn cases)
 # in a module of the Frontier package.
 frontier_guard_case() {  # frontier_guard_case <name> <guard> <<'EOF' module source EOF
   local name="$1" guard="$2" d="$tmp/frontier-guard-$1" got=0 out
-  mkdir -p "$d/frontier/TDAFrontier/Basic" "$d/scripts"
+  mkdir -p "$d/frontier/TDAFrontier/Basic" "$d/scripts/lib" "$d/scripts"
   cp "scripts/$guard.sh" scripts/lean-code-scan.awk "$d/scripts/"
+  cp scripts/lib/check-comparator-sorry.py "$d/scripts/lib/"
   cat > "$d/frontier/TDAFrontier/Basic/Fixture.lean"
   out="$(fenv bash "$d/scripts/$guard.sh" 2>&1)" || got=$?
   if [ "$got" -eq 0 ] || [[ "$out" != *'frontier/TDAFrontier/Basic/Fixture.lean'* ]]; then

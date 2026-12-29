@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Fail if an unmarked `sorry` (or `admit`, which is `sorry` under another name)
-# appears in *code* in Lean sources.
+# Fail if a disallowed `sorry`/`admit`/`sorryAx` appears in Lean source. In the Comparator
+# challenge library only, a contract target theorem may have `sorry` as its entire proof.
 #
-# A `sorry` is permitted only when its OWN line carries a marker citing the Issue
+# Outside `ComparatorChallenge/`, a `sorry` is permitted only when its OWN line carries a marker citing the Issue
 # that explicitly authorises the work to land incomplete:
 #     theorem foo : P := by sorry  -- ALLOW_SORRY: #<n> <reason>
 #
@@ -10,7 +10,7 @@
 # justified in place and traceable, so `sorry` cannot accumulate silently. A marked
 # `sorry` still fails scripts/check-axioms.sh if it reaches a pinned theorem.
 #
-# Only a `sorry` token in actual code counts. Comments and string literals are
+# Only a token in actual code counts. Comments and string literals are
 # stripped by the shared lexer scripts/lean-code-scan.awk before matching, so the
 # word may appear freely in docstrings and strings; the ALLOW_SORRY marker, which
 # lives in the trailing line comment, is still honoured on real code lines.
@@ -37,7 +37,7 @@ cd "$ROOT"
 # proof experiments and is never a source.
 list="$(mktemp)"
 trap 'rm -f "$list"' EXIT
-find . \( -name '.git' -o -name '.lake' -o -path './.agents/worktrees' -o -path './.agents/scratch' -o -path './.claude/worktrees' -o -path './.claude/scratch' \) -prune \
+find . \( -name '.git' -o -name '.lake' -o -path './ComparatorChallenge' -o -path './.agents/worktrees' -o -path './.agents/scratch' -o -path './.claude/worktrees' -o -path './.claude/scratch' \) -prune \
      -o -type f -name '*.lean' -print0 > "$list"
 
 if [ ! -s "$list" ]; then
@@ -60,4 +60,5 @@ if [ -n "$violations" ]; then
   echo "Add '-- ALLOW_SORRY: #<issue> <reason>' on the same line (only for work an Issue explicitly authorises to land incomplete), or finish the proof." >&2
   exit 1
 fi
+python3 -I -B scripts/lib/check-comparator-sorry.py
 echo "OK ($mode): no disallowed 'sorry'/'admit'/'sorryAx' in Lean sources."
