@@ -93,7 +93,7 @@ def command_start(code: str) -> tuple[str, str, list[re.Match[str]]] | None:
 
 
 def modifier_prefix_only(code: str) -> bool:
-    """Return whether a code row contains only an attribute/modifier prefix."""
+    """Return whether the accumulated code contains only an attribute/modifier prefix."""
     prefix = read_modifier_prefix(code)
     if prefix is None:
         # An incomplete attribute may continue on the next source line.
@@ -196,7 +196,7 @@ def check_file(path: Path, root: Path, scanner: Path,
         start = command_start(command_code)
         if pending_prefix:
             if not start:
-                if modifier_prefix_only(code):
+                if modifier_prefix_only(command_code):
                     pending_prefix.append(row)
                     continue
                 errors.append(

@@ -372,6 +372,32 @@ comparator_sorry_guard_case private_question_mark_identifier 0 <<'EOF'
 def private? := false
 theorem TDA.Fixture.target : True := by sorry
 EOF
+comparator_sorry_guard_case target_multiline_attribute 0 <<'EOF'
+@[
+  simp
+]
+theorem TDA.Fixture.target : True := by sorry
+EOF
+comparator_sorry_guard_case helper_private_after_multiline_attribute 0 <<'EOF'
+@[inline
+  ] private
+def helper := false
+theorem TDA.Fixture.target : True := by sorry
+EOF
+comparator_sorry_guard_case target_private_after_multiline_attribute 1 TDA.Fixture.target \
+  'Comparator contract target TDA.Fixture.target is not declared as a public theorem' <<'EOF'
+@[
+  simp
+] private
+theorem TDA.Fixture.target : True := by sorry
+EOF
+comparator_sorry_guard_case private_inside_multiline_attribute 1 TDA.Fixture.target \
+  'ComparatorChallenge/Reference.lean:2: Comparator modifier/attribute prefix' <<'EOF'
+@[
+  foo private
+]
+theorem TDA.Fixture.target : True := by sorry
+EOF
 comparator_sorry_guard_case target_protected_preceding 1 \
   TDA.Fixture.target 'Comparator contract target TDA.Fixture.target is not declared as a public theorem' <<'EOF'
 protected
