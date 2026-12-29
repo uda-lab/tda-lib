@@ -60,6 +60,26 @@ def command_start(code: str) -> tuple[str, str, set[str]] | None:
     return match.group("kind"), match.group("rest").strip(), modifiers
 
 
+def modifier_prefix_only(code: str) -> bool:
+    """Return whether a code row contains only an attribute/modifier prefix."""
+    rest = code.lstrip()
+    saw_prefix = False
+    while rest.startswith("@["):
+        close = rest.find("]")
+        if close < 0:
+            # An incomplete attribute may continue on the next source line.
+            return True
+        saw_prefix = True
+        rest = rest[close + 1 :].lstrip()
+    while True:
+        match = COMMAND_RE.match(rest)
+        if not match or match.group("kind") not in MODIFIERS:
+            break
+        saw_prefix = True
+        rest = match.group("rest").lstrip()
+    return saw_prefix and not rest
+
+
 def simple_name(rest: str) -> str | None:
     match = re.match(r"([^\s:(\[]+)", rest)
     if not match:
@@ -118,9 +138,43 @@ def check_file(path: Path, root: Path, scanner: Path,
     scopes: list[tuple[str, str | None]] = []
     active: Declaration | None = None
     declarations: list[Declaration] = []
+    pending_prefix: list[str] = []
+    pending_prefix_line: int | None = None
 
     for line_no, code in code_rows:
-        start = command_start(code)
+        if not code.strip():
+            if active:
+                active.lines.append(code)
+            continue
+
+        if pending_prefix:
+            combined = " ".join(" ".join((*pending_prefix, code)).split())
+            start = command_start(combined)
+            if not start:
+                if modifier_prefix_only(code):
+                    pending_prefix.append(code)
+                    continue
+                errors.append(
+                    f"{path}:{pending_prefix_line}: Comparator modifier/attribute prefix "
+                    "could not be attached to a declaration"
+                )
+                pending_prefix = []
+                pending_prefix_line = None
+                start = command_start(code)
+        else:
+            start = command_start(code)
+
+        if start and pending_prefix:
+            kind, _, _ = start
+            if kind not in {"theorem", "lemma", "def", "abbrev", "instance", "structure",
+                            "class", "inductive", "opaque", "axiom", "example"}:
+                errors.append(
+                    f"{path}:{pending_prefix_line}: Comparator modifier/attribute prefix "
+                    "could not be attached to a declaration"
+                )
+            pending_prefix = []
+            pending_prefix_line = None
+
         if start:
             kind, rest, modifiers = start
             if active:
@@ -186,14 +240,29 @@ def check_file(path: Path, root: Path, scanner: Path,
                 raw_name = declaration_name(rest)
                 full_name = None
                 if (raw_name and kind in {"theorem", "lemma"}
-                        and not modifiers.intersection({"private", "local"})):
+                        and not modifiers.intersection({"private", "local", "protected"})):
                     full_name = full_decl_name(current_namespace(scopes), raw_name)
                 active = Declaration(kind, full_name, line_no, [code])
                 continue
             # Other Lean commands terminate a previous declaration context.
             continue
+        if modifier_prefix_only(code):
+            if active:
+                active.end_line = line_no - 1
+                declarations.append(active)
+                active = None
+            if pending_prefix_line is None:
+                pending_prefix_line = line_no
+            pending_prefix.append(code)
+            continue
         if active:
             active.lines.append(code)
+
+    if pending_prefix:
+        errors.append(
+            f"{path}:{pending_prefix_line}: Comparator modifier/attribute prefix "
+            "could not be attached to a declaration"
+        )
 
     if active:
         active.end_line = code_rows[-1][0]

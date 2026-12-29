@@ -233,8 +233,8 @@ done
 # Run the real two-mode guard in isolated miniature repositories so the allow and every
 # disallowed declaration form are exercised without compiling Lean.
 csn=0; csfail=0
-comparator_sorry_guard_case() {  # comparator_sorry_guard_case <name> <want> [contract target]
-  local name="$1" want="$2" target="${3:-TDA.Fixture.target}" \
+comparator_sorry_guard_case() {  # comparator_sorry_guard_case <name> <want> [target] [required output]
+  local name="$1" want="$2" target="${3:-TDA.Fixture.target}" expected="${4:-}" \
     d="$tmp/comparator-sorry-$1" got mode out
   mkdir -p "$d/scripts/lib" "$d/ComparatorChallenge"
   cp scripts/check-no-sorry.sh scripts/lean-code-scan.awk "$d/scripts/"
@@ -256,6 +256,10 @@ comparator_sorry_guard_case() {  # comparator_sorry_guard_case <name> <want> [co
     if { [ "$want" -eq 0 ] && [ "$got" -ne 0 ]; } || \
        { [ "$want" -eq 1 ] && [ "$got" -eq 0 ]; }; then
       echo "FAIL [comparator-sorry:$name:$mode]: want $want got $got: $out"
+      csfail=1
+    fi
+    if [ -n "$expected" ] && [[ "$out" != *"$expected"* ]]; then
+      echo "FAIL [comparator-sorry:$name:$mode]: missing expected output '$expected': $out"
       csfail=1
     fi
   done
@@ -298,6 +302,36 @@ end Other
 EOF
 comparator_sorry_guard_case target_explicit_universe_binders 0 <<'EOF'
 theorem TDA.Fixture.target.{u_1, u_2, u_3} : True := by sorry
+EOF
+comparator_sorry_guard_case target_private_preceding_explicit_universes 1 \
+  TDA.Fixture.target 'Comparator contract target TDA.Fixture.target is not declared as a public theorem' <<'EOF'
+private
+theorem TDA.Fixture.target.{u_1, u_2, u_3} : True := by sorry
+EOF
+comparator_sorry_guard_case target_private_preceding_no_universes 1 \
+  TDA.Fixture.target 'Comparator contract target TDA.Fixture.target is not declared as a public theorem' <<'EOF'
+private
+theorem TDA.Fixture.target : True := by sorry
+EOF
+comparator_sorry_guard_case target_private_multiline_modifiers 1 \
+  TDA.Fixture.target 'Comparator contract target TDA.Fixture.target is not declared as a public theorem' <<'EOF'
+private
+/-- A doc comment does not detach the visibility modifier. -/
+noncomputable
+theorem TDA.Fixture.target : True := by sorry
+EOF
+comparator_sorry_guard_case target_protected_preceding 1 \
+  TDA.Fixture.target 'Comparator contract target TDA.Fixture.target is not declared as a public theorem' <<'EOF'
+protected
+theorem TDA.Fixture.target : True := by sorry
+EOF
+comparator_sorry_guard_case target_preceding_attribute 0 <<'EOF'
+@[simp]
+theorem TDA.Fixture.target : True := by sorry
+EOF
+comparator_sorry_guard_case target_preceding_doc_comment 0 <<'EOF'
+/-- Public target documentation stays attached to the following theorem. -/
+theorem TDA.Fixture.target : True := by sorry
 EOF
 comparator_sorry_guard_case qualified_relative_non_target 1 <<'EOF'
 namespace Other
