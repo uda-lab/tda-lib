@@ -40,10 +40,10 @@
 #     `--`, `sorry` or `axiom` inside a string neither opens a comment nor trips a rule;
 #   * interpolation holes are code, including nested comments and literals. In hole-detecting
 #     modes (sorry, stable, comparator-code), known interpolating prefixes open streaming
-#     interpolation. Every other non-raw string is also checked for balanced brace regions,
-#     independent of its prefix. This reading treats nested non-raw strings as interpolating
-#     and keeps character and raw string literals opaque. It contributes hole words only,
-#     so ordinary string arguments cannot hide surrounding code or supply staging markers.
+#     interpolation, including the interpolatedStr form of Lean's throwError. For other
+#     non-raw strings, try balanced brace regions within the ordinary string's quote
+#     boundaries, regardless of prefix. These candidates contribute hole words only.
+#     The ordinary reading supplies surrounding code and trailing staging markers.
 #     An escaped opening brace \{ is literal. Other modes retain the prefix-based scan.
 #   * raw string literals `r"…"`, `r#"…"#`, `r##"…"##` … are opaque: no escapes, closed only
 #     by `"` followed by the same number of `#`; recognised where the `r` cannot be part of
@@ -106,8 +106,7 @@ mode == "import-lines" && hdone { next }
 holeMode { sourceLines[++sourceCount] = $0; sourceFile = FILENAME; next }
 { scanLine($0, FILENAME, FNR) }
 
-# Keep one file available for lookahead. Ambiguous braces can span lines, but a candidate
-# that never balances must not consume the rest of the file.
+# Keep one file available for lookahead, since a brace region within a string can span lines.
 function scanSourceFile(   k) {
   for (k = 1; k <= sourceCount; k++) {
     scanLine(sourceLines[k], sourceFile, k)
@@ -121,10 +120,10 @@ function scanLine(input, file, lineNumber,   ln) {
   probeStart = 0
   while (i <= n || probeStart) {
     if (i > n) {
-      if (probeLine < sourceCount) {
+      if (!probeAtQuote && probeLine < sourceCount) {
         probeWords[probeLine] = holeWords(code)
-        line = sourceLines[++probeLine]; code = ""; inLine = 0
-        n = length(line); i = 1
+        setProbeLine(sourceLines[++probeLine], 1)
+        code = ""; inLine = 0; i = 1
       } else restoreString(input)
       continue
     }
@@ -159,7 +158,7 @@ function scanLine(input, file, lineNumber,   ln) {
         if (!plainHoles && (holeMode || knownPrefix)) {
           outerHole[++interpDepth] = hole
           outerInterp[interpDepth] = interp
-          hole = 0; interp = !holeMode || knownPrefix || probeStart
+          hole = 0; interp = !holeMode || knownPrefix
           nestedFile = file
         } else holeStr = 1
         code = code "\"\""; i++; continue
@@ -194,6 +193,7 @@ function scanLine(input, file, lineNumber,   ln) {
           probeStart = i; probeLine = lineNumber
           probeDepth = interpDepth; probeNestedFile = nestedFile
           probeSavedCode = code; code = ""
+          setProbeLine(line, i + 1)
         }
         hole = 1; code = code " "; i++; continue
       }
@@ -277,9 +277,24 @@ END {
 }
 function interpolationStart(code, knownOnly) {
   if (!knownOnly) return code ~ /[A-Za-z0-9_]![[:space:]]*$/
+  if (holeMode && match(code, /throwError[[:space:]]*$/) &&
+      !continuesIdent(code, RSTART - 1, 1, 1)) return 1
   # Another !-suffixed name may be a function or macro taking an ordinary string argument.
   return match(code, /(s|m|f|println|report(Dbg|EMatch)?Issue)![[:space:]]*$/) &&
          !continuesIdent(code, RSTART - 1, 1, 1)
+}
+# Bound speculative code to the fragment within the enclosing ordinary string. Truncate
+# before lexing so a comment or a nested literal cannot consume the enclosing quote.
+function setProbeLine(s, start,   k, c, end) {
+  end = length(s)
+  for (k = start; k <= end; k++) {
+    c = substr(s, k, 1)
+    if (c == "\\") { k++; continue }
+    if (c == "\"") break
+  }
+  probeAtQuote = k <= end
+  line = probeAtQuote ? substr(s, 1, k - 1) : s
+  n = length(line)
 }
 # Resume the ordinary-string reading at the first character after the candidate's opening brace.
 function restoreString(input,   k) {

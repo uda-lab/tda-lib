@@ -527,23 +527,29 @@ case_ interpolation_char_in_hole_quote 1 0 <<'EOF'
 def d := s!"{('"', (by sorry : Nat))}"
 EOF
 
-# Each probe has the same spelling in its clean control, apart from the hole term.
-interpolation_probe() {
-  local name="$1" f="$tmp/$1.lean" mode out
-  cat > "$f"
-  sed 's/sorryAx Nat false/0/g' "$f" > "$tmp/$name-clean.lean"
+interpolation_modes() {
+  local name="$1" want_sorry="$2" want_stable="$3" mode out want hits
+  cat > "$tmp/$name.lean"
   for mode in sorry stable comparator-code; do
     n=$((n + 1))
-    out="$(LC_ALL=C awk -v mode="$mode" -f scripts/lean-code-scan.awk "$f")"
-    if [ "$(grep -cF sorryAx <<<"$out")" -ne 1 ]; then
-      echo "FAIL [$name:$mode]: expected one hole line: $out"; fail=1
+    out="$(LC_ALL=C awk -v mode="$mode" -f scripts/lean-code-scan.awk "$tmp/$name.lean")"
+    want="$want_stable"
+    if [ "$mode" = sorry ]; then want="$want_sorry"; fi
+    if [ "$mode" = comparator-code ]; then
+      hits="$(grep -cF sorryAx <<<"$out" || true)"
+    else
+      hits="$(grep -c . <<<"$out" || true)"
     fi
-    n=$((n + 1))
-    out="$(LC_ALL=C awk -v mode="$mode" -f scripts/lean-code-scan.awk "$tmp/$name-clean.lean")"
-    if { [ "$mode" != comparator-code ] && [ -n "$out" ]; } || [[ "$out" == *sorryAx* ]]; then
-      echo "FAIL [$name-clean:$mode]: unexpected hole: $out"; fail=1
+    if [ "$hits" -ne "$want" ]; then
+      echo "FAIL [$name:$mode]: want $want hole lines, got $hits: $out"; fail=1
     fi
   done
+}
+# Each probe has the same spelling in its clean control, apart from the hole term.
+interpolation_probe() {
+  local name="$1"
+  interpolation_modes "$name" 1 1
+  interpolation_modes "$name-clean" 0 0 < <(sed 's/sorryAx Nat false/0/g' "$tmp/$name.lean")
 }
 interpolation_probe nested_unknown_spaced <<'EOF'
 def d := s!"{custom! "{sorryAx Nat false}"}"
@@ -567,8 +573,8 @@ EOF
 interpolation_probe prefix_ending_in_subscript <<'EOF'
 def d := s!"{custom₁!"{sorryAx Nat false}"}"
 EOF
-interpolation_probe bare_string_with_nested_literals <<'EOF'
-def d := "{(nested! "{sorryAx Nat false}", r#"} " {"#)}"
+interpolation_probe throw_error_with_nested_literals <<'EOF'
+def d : MetaM Unit := throwError "{(nested! "{sorryAx Nat false}", r#"} " {"#)}"
 EOF
 interpolation_probe bare_string_multiline_brace_region <<'EOF'
 def d := "{
@@ -577,6 +583,25 @@ def d := "{
 EOF
 case_ interpolation_candidate_preserves_surrounding_code 1 0 <<'EOF'
 def d := ("{", sorryAx Nat false, "}")
+EOF
+interpolation_modes separate_ordinary_strings 0 0 <<'EOF'
+def d := ("{", "sorryAx Nat false}")
+EOF
+interpolation_modes throw_error_inner_literal_brace 1 1 <<'EOF'
+def d : MetaM Unit := throwError "{("{".length + sorryAx Nat false)}"
+EOF
+interpolation_modes throw_error_raw_literal 0 0 <<'EOF'
+def d : MetaM Unit := throwError "{r#"sorryAx"#}"
+EOF
+interpolation_modes throw_error_character_quote 1 1 <<'EOF'
+#check (throwError "{('"')}", sorryAx Nat false)
+EOF
+interpolation_modes throw_error_trailing_marker 0 1 <<'EOF'
+#check (sorryAx Nat false, throwError "{('"')}") -- ALLOW_SORRY: #1
+EOF
+interpolation_modes throw_error_marker_in_nested_literal 1 1 <<'EOF'
+def d : MetaM Unit := throwError "{(sorryAx Nat false, "-- ALLOW_SORRY: #1
+")}"
 EOF
 
 case_ interpolation_raw_in_nested_hole 2 1 <<'EOF'
