@@ -554,7 +554,8 @@ cross-version compatibility promise.
   finite sublevel diagram, preserving multiplicities and giving independence of tie order.
   `mem_finitePart_dgm_iff_exists_isPersistencePair` characterizes membership by a simplex
   pair. `bottleneck_persistencePairDiagram_le_of_abs_sub_le` gives stability under uniform
-  changes in real grades.
+  changes in real grades. `finitePart_finiteEmbed`, `essentialPart_finiteEmbed` and
+  `finitePart_essentialEmbed` give the multiset projection laws for the explicit embeddings.
 
 - Partners of isolated diagram points, in `TDA.Persistence.DiagramBottleneckIsolated`. The
   finite occurrence `x i` is isolated at `ρ` when `ρ ≤ diagonalCost (x i)` (`hdiag`) and

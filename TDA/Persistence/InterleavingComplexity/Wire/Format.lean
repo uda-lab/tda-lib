@@ -319,95 +319,79 @@ theorem validate_emitMask {n : ℕ} (M : Mask n) :
   rw [validate_validated, validate_validated]
   rfl
 
-private abbrev SizeSlot (n : ℕ) := Fin 2 ⊕ ((Fin n × Fin n) ⊕ (Fin n × Fin n))
+private def maskBanGNat {n : ℕ} (M : Mask n) (p q : ℕ) : Bool :=
+  if hp : p < n then
+    if hq : q < n then M.banG ⟨p, hp⟩ ⟨q, hq⟩ else false
+  else false
 
-private theorem size_slot_length (n : ℕ) : 2 + (n * n + n * n) = width n := by
-  unfold width
-  ring
+private def maskBanFNat {n : ℕ} (M : Mask n) (p q : ℕ) : Bool :=
+  if hp : p < n then
+    if hq : q < n then M.banF ⟨p, hp⟩ ⟨q, hq⟩ else false
+  else false
 
-private def sizeSlotIndex (n : ℕ) : SizeSlot n ≃ Fin (width n) :=
-  ((Equiv.refl (Fin 2)).sumCongr
-    ((finProdFinEquiv.sumCongr finProdFinEquiv).trans finSumFinEquiv)).trans
-    (finSumFinEquiv.trans (finCongr (size_slot_length n)))
+private theorem maskBanGNat_eq {n : ℕ} (M : Mask n) (p q : Fin n) :
+    M.banG p q = maskBanGNat M p.val q.val := by
+  simp [maskBanGNat, p.isLt, q.isLt]
 
-private def sizeLeftOffset {n : ℕ} (M : Mask n) (i : Fin n) : SizeSlot n → ℕ
-  | .inl c => if c = 0 then 0 else 1
-  | .inr (.inl (p, _)) => if i = p then 0 else 2
-  | .inr (.inr (p, q)) => if i = p ∧ M.banG p q = true then 3 else 1
+private theorem maskBanFNat_eq {n : ℕ} (M : Mask n) (p q : Fin n) :
+    M.banF p q = maskBanFNat M p.val q.val := by
+  simp [maskBanFNat, p.isLt, q.isLt]
 
-private def sizeRightOffset {n : ℕ} (M : Mask n) (j : Fin n) : SizeSlot n → ℕ
-  | .inl c => if c = 0 then 1 else 0
-  | .inr (.inl (p, q)) => if j = q ∧ M.banF q p = true then 3 else 1
-  | .inr (.inr (_, q)) => if j = q then 0 else 2
+private theorem leftOffsetNat_le_three (n : ℕ) (banG : ℕ → ℕ → Bool) (i t : ℕ) :
+    leftOffsetNat n banG i t ≤ 3 := by
+  unfold leftOffsetNat
+  split_ifs <;> omega
 
-private def sizeStair {s : ℕ} (o : Fin s → ℕ) (t : Fin s) : Fin 2 → ℚ :=
-  ![8 * (t.val : ℚ) + (o t : ℚ), -(8 * (t.val : ℚ))]
+private theorem rightOffsetNat_le_three (n : ℕ) (banF : ℕ → ℕ → Bool) (j t : ℕ) :
+    rightOffsetNat n banF j t ≤ 3 := by
+  unfold rightOffsetNat
+  split_ifs <;> omega
 
-private def sizeLeft {n : ℕ} (M : Mask n) : Family n (width n) :=
-  fun i => sizeStair fun t => sizeLeftOffset M i ((sizeSlotIndex n).symm t)
-
-private def sizeRight {n : ℕ} (M : Mask n) : Family n (width n) :=
-  fun j => sizeStair fun t => sizeRightOffset M j ((sizeSlotIndex n).symm t)
-
-private theorem sizeLeft_eq_left {n : ℕ} (M : Mask n) : sizeLeft M = left M := by
-  rfl
-
-private theorem sizeRight_eq_right {n : ℕ} (M : Mask n) : sizeRight M = right M := by
-  rfl
-
-private theorem sizeLeftOffset_le {n : ℕ} (M : Mask n) (i : Fin n) (x : SizeSlot n) :
-    sizeLeftOffset M i x ≤ 3 := by
-  rcases x with c | rest
-  · by_cases hc : c = 0 <;> simp [sizeLeftOffset, hc]
-  · rcases rest with ⟨p, q⟩ | ⟨p, q⟩
-    · by_cases hp : i = p <;> simp [sizeLeftOffset, hp]
-    · by_cases hp : i = p <;> by_cases hb : M.banG p q = true <;>
-        simp [sizeLeftOffset, hp, hb]
-
-private theorem sizeRightOffset_le {n : ℕ} (M : Mask n) (j : Fin n) (x : SizeSlot n) :
-    sizeRightOffset M j x ≤ 3 := by
-  rcases x with c | rest
-  · by_cases hc : c = 0 <;> simp [sizeRightOffset, hc]
-  · rcases rest with ⟨p, q⟩ | ⟨p, q⟩
-    · by_cases hq : j = q <;> by_cases hb : M.banF q p = true <;>
-        simp [sizeRightOffset, hq, hb]
-    · by_cases hq : j = q <;> simp [sizeRightOffset, hq]
-
-private theorem sizeLeft_value_bound {n : ℕ} (M : Mask n) (i : Fin n)
+private theorem left_value_bound {n : ℕ} (M : Mask n) (i : Fin n)
     (t : Fin (width n)) (c : Fin 2) :
     ∃ k ≤ 8 * width n + 3,
-      sizeLeft M i t c = (k : ℚ) ∨ sizeLeft M i t c = -(k : ℚ) := by
+      left M i t c = (k : ℚ) ∨ left M i t c = -(k : ℚ) := by
+  let banG := maskBanGNat M
+  have hG : ∀ p q : Fin n, M.banG p q = banG p.val q.val := by
+    intro p q
+    exact maskBanGNat_eq M p q
+  have hform := left_apply_nat M banG hG i t
   fin_cases c
-  · let k := 8 * t.val + sizeLeftOffset M i ((sizeSlotIndex n).symm t)
+  · let k := 8 * t.val + leftOffsetNat n banG i.val t.val
     refine ⟨k, ?_, Or.inl ?_⟩
     · dsimp [k]
       have ht := t.isLt
-      have ho := sizeLeftOffset_le M i ((sizeSlotIndex n).symm t)
+      have ho := leftOffsetNat_le_three n banG i.val t.val
       omega
-    · simp [sizeLeft, sizeStair, k, Nat.cast_add, Nat.cast_mul]
+    · simpa [k, Nat.cast_add, Nat.cast_mul] using congrFun hform 0
   · let k := 8 * t.val
     refine ⟨k, ?_, Or.inr ?_⟩
     · dsimp [k]
       omega
-    · simp [sizeLeft, sizeStair, k, Nat.cast_mul]
+    · simpa [k, Nat.cast_mul] using congrFun hform 1
 
-private theorem sizeRight_value_bound {n : ℕ} (M : Mask n) (j : Fin n)
+private theorem right_value_bound {n : ℕ} (M : Mask n) (j : Fin n)
     (t : Fin (width n)) (c : Fin 2) :
     ∃ k ≤ 8 * width n + 3,
-      sizeRight M j t c = (k : ℚ) ∨ sizeRight M j t c = -(k : ℚ) := by
+      right M j t c = (k : ℚ) ∨ right M j t c = -(k : ℚ) := by
+  let banF := maskBanFNat M
+  have hF : ∀ p q : Fin n, M.banF p q = banF p.val q.val := by
+    intro p q
+    exact maskBanFNat_eq M p q
+  have hform := right_apply_nat M banF hF j t
   fin_cases c
-  · let k := 8 * t.val + sizeRightOffset M j ((sizeSlotIndex n).symm t)
+  · let k := 8 * t.val + rightOffsetNat n banF j.val t.val
     refine ⟨k, ?_, Or.inl ?_⟩
     · dsimp [k]
       have ht := t.isLt
-      have ho := sizeRightOffset_le M j ((sizeSlotIndex n).symm t)
+      have ho := rightOffsetNat_le_three n banF j.val t.val
       omega
-    · simp [sizeRight, sizeStair, k, Nat.cast_add, Nat.cast_mul]
+    · simpa [k, Nat.cast_add, Nat.cast_mul] using congrFun hform 0
   · let k := 8 * t.val
     refine ⟨k, ?_, Or.inr ?_⟩
     · dsimp [k]
       omega
-    · simp [sizeRight, sizeStair, k, Nat.cast_mul]
+    · simpa [k, Nat.cast_mul] using congrFun hform 1
 
 private theorem size_max_nat_cast (B a b : ℕ) (ha : a ≤ B) (hb : b ≤ B) :
     ∃ k ≤ B, max (a : ℚ) (b : ℚ) = (k : ℚ) := by
@@ -487,8 +471,8 @@ private theorem leftGenerator_value_form {n : ℕ} (M : Mask n)
   have hj : idx z.1 z.2 = j := by
     dsimp [idx, z]
     exact (idxEquiv n (width n)).apply_symm_apply j
-  rw [← hj, presentation_generatorGrade_apply, ← sizeLeft_eq_left]
-  exact sizeLeft_value_bound M z.1 z.2 c
+  rw [← hj, presentation_generatorGrade_apply]
+  exact left_value_bound M z.1 z.2 c
 
 private theorem rightGenerator_value_form {n : ℕ} (M : Mask n)
     (j : Fin (n * width n)) (c : Fin 2) :
@@ -499,66 +483,98 @@ private theorem rightGenerator_value_form {n : ℕ} (M : Mask n)
   have hj : idx z.1 z.2 = j := by
     dsimp [idx, z]
     exact (idxEquiv n (width n)).apply_symm_apply j
-  rw [← hj, presentation_generatorGrade_apply, ← sizeRight_eq_right]
-  exact sizeRight_value_bound M z.1 z.2 c
+  rw [← hj, presentation_generatorGrade_apply]
+  exact right_value_bound M z.1 z.2 c
 
-private theorem sizeLeft_max_value_bound {n : ℕ} (M : Mask n) (i : Fin n)
+private theorem left_max_value_bound {n : ℕ} (M : Mask n) (i : Fin n)
     (t u : Fin (width n)) (c : Fin 2) :
     ∃ k ≤ 8 * width n + 3,
-      max (sizeLeft M i t c) (sizeLeft M i u c) = (k : ℚ) ∨
-        max (sizeLeft M i t c) (sizeLeft M i u c) = -(k : ℚ) := by
+      max (left M i t c) (left M i u c) = (k : ℚ) ∨
+        max (left M i t c) (left M i u c) = -(k : ℚ) := by
+  let banG := maskBanGNat M
+  have hG : ∀ p q : Fin n, M.banG p q = banG p.val q.val := by
+    intro p q
+    exact maskBanGNat_eq M p q
+  have htform := left_apply_nat M banG hG i t
+  have huform := left_apply_nat M banG hG i u
   fin_cases c
-  · let a := 8 * t.val + sizeLeftOffset M i ((sizeSlotIndex n).symm t)
-    let b := 8 * u.val + sizeLeftOffset M i ((sizeSlotIndex n).symm u)
+  · let a := 8 * t.val + leftOffsetNat n banG i.val t.val
+    let b := 8 * u.val + leftOffsetNat n banG i.val u.val
     have ha : a ≤ 8 * width n + 3 := by
       dsimp [a]
       have ht := t.isLt
-      have ho := sizeLeftOffset_le M i ((sizeSlotIndex n).symm t)
+      have ho := leftOffsetNat_le_three n banG i.val t.val
       omega
     have hb : b ≤ 8 * width n + 3 := by
       dsimp [b]
       have hu := u.isLt
-      have ho := sizeLeftOffset_le M i ((sizeSlotIndex n).symm u)
+      have ho := leftOffsetNat_le_three n banG i.val u.val
       omega
     obtain ⟨k, hk, hmax⟩ := size_max_nat_cast (8 * width n + 3) a b ha hb
     refine ⟨k, hk, Or.inl ?_⟩
-    simpa [sizeLeft, sizeStair, a, b] using hmax
+    have ht : left M i t 0 = (a : ℚ) := by
+      simpa [a, Nat.cast_add, Nat.cast_mul] using congrFun htform 0
+    have hu : left M i u 0 = (b : ℚ) := by
+      simpa [b, Nat.cast_add, Nat.cast_mul] using congrFun huform 0
+    change max (left M i t (0 : Fin 2)) (left M i u (0 : Fin 2)) = (k : ℚ)
+    simpa only [ht, hu] using hmax
   · let a := 8 * t.val
     let b := 8 * u.val
     have ha : a ≤ 8 * width n + 3 := by dsimp [a]; omega
     have hb : b ≤ 8 * width n + 3 := by dsimp [b]; omega
     obtain ⟨k, hk, hmax⟩ := size_max_neg_nat_cast (8 * width n + 3) a b ha hb
     refine ⟨k, hk, Or.inr ?_⟩
-    simpa [sizeLeft, sizeStair, a, b] using hmax
+    have ht : left M i t 1 = -(a : ℚ) := by
+      simpa [a, Nat.cast_mul] using congrFun htform 1
+    have hu : left M i u 1 = -(b : ℚ) := by
+      simpa [b, Nat.cast_mul] using congrFun huform 1
+    change max (left M i t (1 : Fin 2)) (left M i u (1 : Fin 2)) = -(k : ℚ)
+    simpa only [ht, hu] using hmax
 
-private theorem sizeRight_max_value_bound {n : ℕ} (M : Mask n) (j : Fin n)
+private theorem right_max_value_bound {n : ℕ} (M : Mask n) (j : Fin n)
     (t u : Fin (width n)) (c : Fin 2) :
     ∃ k ≤ 8 * width n + 3,
-      max (sizeRight M j t c) (sizeRight M j u c) = (k : ℚ) ∨
-        max (sizeRight M j t c) (sizeRight M j u c) = -(k : ℚ) := by
+      max (right M j t c) (right M j u c) = (k : ℚ) ∨
+        max (right M j t c) (right M j u c) = -(k : ℚ) := by
+  let banF := maskBanFNat M
+  have hF : ∀ p q : Fin n, M.banF p q = banF p.val q.val := by
+    intro p q
+    exact maskBanFNat_eq M p q
+  have htform := right_apply_nat M banF hF j t
+  have huform := right_apply_nat M banF hF j u
   fin_cases c
-  · let a := 8 * t.val + sizeRightOffset M j ((sizeSlotIndex n).symm t)
-    let b := 8 * u.val + sizeRightOffset M j ((sizeSlotIndex n).symm u)
+  · let a := 8 * t.val + rightOffsetNat n banF j.val t.val
+    let b := 8 * u.val + rightOffsetNat n banF j.val u.val
     have ha : a ≤ 8 * width n + 3 := by
       dsimp [a]
       have ht := t.isLt
-      have ho := sizeRightOffset_le M j ((sizeSlotIndex n).symm t)
+      have ho := rightOffsetNat_le_three n banF j.val t.val
       omega
     have hb : b ≤ 8 * width n + 3 := by
       dsimp [b]
       have hu := u.isLt
-      have ho := sizeRightOffset_le M j ((sizeSlotIndex n).symm u)
+      have ho := rightOffsetNat_le_three n banF j.val u.val
       omega
     obtain ⟨k, hk, hmax⟩ := size_max_nat_cast (8 * width n + 3) a b ha hb
     refine ⟨k, hk, Or.inl ?_⟩
-    simpa [sizeRight, sizeStair, a, b] using hmax
+    have ht : right M j t 0 = (a : ℚ) := by
+      simpa [a, Nat.cast_add, Nat.cast_mul] using congrFun htform 0
+    have hu : right M j u 0 = (b : ℚ) := by
+      simpa [b, Nat.cast_add, Nat.cast_mul] using congrFun huform 0
+    change max (right M j t (0 : Fin 2)) (right M j u (0 : Fin 2)) = (k : ℚ)
+    simpa only [ht, hu] using hmax
   · let a := 8 * t.val
     let b := 8 * u.val
     have ha : a ≤ 8 * width n + 3 := by dsimp [a]; omega
     have hb : b ≤ 8 * width n + 3 := by dsimp [b]; omega
     obtain ⟨k, hk, hmax⟩ := size_max_neg_nat_cast (8 * width n + 3) a b ha hb
     refine ⟨k, hk, Or.inr ?_⟩
-    simpa [sizeRight, sizeStair, a, b] using hmax
+    have ht : right M j t 1 = -(a : ℚ) := by
+      simpa [a, Nat.cast_mul] using congrFun htform 1
+    have hu : right M j u 1 = -(b : ℚ) := by
+      simpa [b, Nat.cast_mul] using congrFun huform 1
+    change max (right M j t (1 : Fin 2)) (right M j u (1 : Fin 2)) = -(k : ℚ)
+    simpa only [ht, hu] using hmax
 
 private theorem leftRelation_value_form {n : ℕ} (M : Mask n)
     (r : Fin (n * (width n * width n))) (c : Fin 2) :
@@ -569,8 +585,8 @@ private theorem leftRelation_value_form {n : ℕ} (M : Mask n)
   have hr : ridx z.1 z.2.1 z.2.2 = r := by
     dsimp [ridx, z]
     exact (ridxEquiv n (width n)).apply_symm_apply r
-  rw [← hr, presentation_relationGrade_apply, ← sizeLeft_eq_left]
-  exact sizeLeft_max_value_bound M z.1 z.2.1 z.2.2 c
+  rw [← hr, presentation_relationGrade_apply]
+  exact left_max_value_bound M z.1 z.2.1 z.2.2 c
 
 private theorem rightRelation_value_form {n : ℕ} (M : Mask n)
     (r : Fin (n * (width n * width n))) (c : Fin 2) :
@@ -581,8 +597,8 @@ private theorem rightRelation_value_form {n : ℕ} (M : Mask n)
   have hr : ridx z.1 z.2.1 z.2.2 = r := by
     dsimp [ridx, z]
     exact (ridxEquiv n (width n)).apply_symm_apply r
-  rw [← hr, presentation_relationGrade_apply, ← sizeRight_eq_right]
-  exact sizeRight_max_value_bound M z.1 z.2.1 z.2.2 c
+  rw [← hr, presentation_relationGrade_apply]
+  exact right_max_value_bound M z.1 z.2.1 z.2.2 c
 
 private theorem encodedPresentationWireSize_le (X : RawPresentation) (B : ℕ)
     (hgen : ∀ j c, ∃ k ≤ B, X.generatorGrade j c = (k : ℚ) ∨

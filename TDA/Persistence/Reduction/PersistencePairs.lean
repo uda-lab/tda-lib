@@ -205,30 +205,12 @@ private theorem facePairs_map_values (e : CompatibleOrder f) (p : ℕ) :
   simp only [Function.comp_apply, facePairValues, pairValues, facePairIndices,
     degreewiseFaceIndex, Equiv.apply_symm_apply]
 
-private theorem finitePart_map_coe (s : Multiset (α × α)) :
-    finitePart (s.map fun q => (q.1, (q.2 : WithTop α))) = s := by
-  rw [finitePart, Multiset.filterMap_map]
-  exact Multiset.filterMap_some s
-
-private theorem essentialPart_map_coe (s : Multiset (α × α)) :
-    essentialPart (s.map fun q => (q.1, (q.2 : WithTop α))) = 0 := by
-  rw [essentialPart, Multiset.filterMap_map]
-  induction s using Multiset.induction_on with
-  | empty => rfl
-  | cons q s ih => rwa [Multiset.filterMap_cons_none q s rfl]
-
-private theorem finitePart_map_top (s : Multiset α) :
-    finitePart (s.map fun b => (b, (⊤ : WithTop α))) = 0 := by
-  rw [finitePart, Multiset.filterMap_map]
-  induction s using Multiset.induction_on with
-  | empty => rfl
-  | cons b s ih => rwa [Multiset.filterMap_cons_none b s rfl]
-
 private theorem increasingPairValues_eq_finitePart (e : CompatibleOrder f) (p : ℕ) :
     increasingPairValues k e p = finitePart (dgm k f p).points := by
   rw [← evaluatePivotTemplate_eq_dgm k e f e.monotone p]
   unfold evaluatePivotTemplate increasingPairValues
-  rw [Internal.finitePart_add, finitePart_map_coe, finitePart_map_top, add_zero,
+  rw [Internal.finitePart_add, TDA.Persistence.finitePart_finiteEmbed,
+    TDA.Persistence.finitePart_essentialEmbed, add_zero,
     ← facePairs_map_values k e p]
   apply Multiset.filter_congr
   intro q hq
@@ -287,13 +269,15 @@ private theorem bottleneck_finite_le (D E D' E' : Diagram ℝ)
     refine le_iInf fun M => ?_
     exact (presentationBottleneck_le_cost _ _ _ _ M.finiteRestriction).trans
       (finiteRestriction_cost_le M _ _ _ _)
-  · rw [hD, finitePart_map_coe]
+  · rw [hD, TDA.Persistence.finitePart_finiteEmbed]
     exact Multiset.map_univ_coe _
-  · rw [hE, finitePart_map_coe]
+  · rw [hE, TDA.Persistence.finitePart_finiteEmbed]
     exact Multiset.map_univ_coe _
-  · simp only [hD, essentialPart_map_coe, Finset.univ_eq_empty, Finset.empty_val,
+  · simp only [hD, TDA.Persistence.essentialPart_finiteEmbed, Finset.univ_eq_empty,
+      Finset.empty_val,
       Multiset.map_zero]
-  · simp only [hE, essentialPart_map_coe, Finset.univ_eq_empty, Finset.empty_val,
+  · simp only [hE, TDA.Persistence.essentialPart_finiteEmbed, Finset.univ_eq_empty,
+      Finset.empty_val,
       Multiset.map_zero]
 
 /-- A pointwise change of at most `ε` in real face grades moves the finite pair diagram
