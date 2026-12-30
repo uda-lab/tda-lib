@@ -338,22 +338,29 @@ new Lean theorem or a complete mathematical review of these papers.
   against the journal version of record. Its §3.3 and Theorems 1–2 and 5 (pp. 1240–1254),
   with Lemmas 5–8 (pp. 1252–1253), describe the finite-presentation input, the CI reduction,
   the 1/3 distance gap and the direct-sum staircase argument. The library specializes this
-  route to F₂, rational grades in ℝ², and nonempty equal-slot staircase families through
-  `TDA.Persistence.InterleavingComplexity.Compress.compress`, `Expand.expand`,
-  `Expand.family_iff`, `Gap.atRadius_iff` and `Gap.gap`, followed by the wire promise reduction
+  route to F₂, rational grades in ℝ², and staircase families with equal positive slot counts
+  through the literal declarations `TDA.Persistence.InterleavingComplexity.compress`,
+  `TDA.Persistence.InterleavingComplexity.expand`,
+  `TDA.Persistence.InterleavingComplexity.family_iff`,
+  `TDA.Persistence.InterleavingComplexity.atRadius_iff` and
+  `TDA.Persistence.InterleavingComplexity.gap`, followed by the wire promise reduction
   in `frontier/TDAFrontier/Persistence/InterleavingComplexity/Hardness.lean`.
-  Theorem 3 (p. 1251) is the 1-interleaving NP-completeness result; the literal targets are
-  `Membership.one_mem_NP` and `Hardness.one_npComplete`, with rational-coordinate wire input
+  Theorem 3 (p. 1251) is the 1-interleaving NP-completeness result; its literal targets are
+  `TDA.Persistence.InterleavingComplexity.one_mem_NP` and
+  `TDA.Persistence.InterleavingComplexity.one_npComplete`, with rational-coordinate wire input
   and a finite certificate. Theorem 4 (p. 1251) uses the one-sided bound
-  `dI ≤ r ≤ c·dI` for `c < 3`; its encoded promise specialization is recorded by
-  `Hardness.distancePromise_npHard`, `estimator_separates` and
-  `estimator_implies_P_eq_NP`. These comparisons are bound to `develop` commit
+  `dI ≤ r ≤ c·dI` for `1 ≤ c < 3`; its encoded promise specialization is recorded by
+  `TDA.Persistence.InterleavingComplexity.distancePromise_npHard`,
+  `TDA.Persistence.InterleavingComplexity.estimateCutoff_poly`,
+  `TDA.Persistence.InterleavingComplexity.estimator_separates` and
+  `TDA.Persistence.InterleavingComplexity.estimator_implies_P_eq_NP`. These comparisons are
+  bound to `develop` commit
   `8b49e22454deed1975b925c5442d891cf5702a4f`; the per-claim table and limitations are on
   Issue #1647. The journal labels the decision and approximation results Theorems 3 and 4,
   but does not establish that they are the parent’s unverified arXiv Theorems 7 and 8.
   No cross-edition theorem-number mapping is claimed. The direct-sum matrix equivalence is
-  proved by `compress` and `expand`; the finite-upset cost result in #1412 covers the directed
-  support costs and is not its proof.
+  proved by `compress` and `expand`; journal §4.2 and Lemmas 5–8 give that construction. The
+  finite-upset cost result in #1412 covers the directed support costs and is not its proof.
 - **Rights/evidence:** **CC4**. The article's
   [Crossref record](https://api.crossref.org/works/10.1007/s10208-019-09442-y), checked on
   2026-12-27 UTC, lists [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) for
@@ -363,9 +370,10 @@ new Lean theorem or a complete mathematical review of these papers.
   licensed version of record. Retain attribution, the license link and applicable notices,
   and indicate changes when adapting licensed material. Third-party rights and service terms
   remain to be established for any use that depends on them. The publisher's
-  [journal article page](https://link.springer.com/article/10.1007/s10208-019-09442-y) also
-  displays the article-specific CC BY 4.0 notice. The comparison used that page and the
-  publisher's PDF for the same DOI.
+  [journal article page](https://link.springer.com/article/10.1007/s10208-019-09442-y) and
+  [version-of-record PDF](https://link.springer.com/content/pdf/10.1007/s10208-019-09442-y.pdf)
+  display the article-specific CC BY 4.0 notice. The comparison used both publisher routes for
+  this DOI.
 
 <a id="FG10"></a>
 ### FG10 — boundary transport
