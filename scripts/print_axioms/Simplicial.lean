@@ -1095,7 +1095,6 @@ import TDA
 #print axioms TDA.Simplicial.Localization.cycleHomologous
 #print axioms TDA.Simplicial.Localization.cycleHomologous_refl
 #print axioms TDA.Simplicial.Localization.cycleHomologous_support_feasible
-#print axioms TDA.Simplicial.Localization.cycleHomologous_of_triangleFilling
 #print axioms TDA.Simplicial.Localization.filledTriangle_homologous_zero
 #print axioms TDA.Simplicial.Localization.filledTriangle_zero_support_feasible
 #print axioms TDA.Simplicial.FiniteComplex.sum_face
@@ -1127,3 +1126,4 @@ import TDA
 #print axioms TDA.Simplicial.Localization.emitUnit_of_not_valid
 #print axioms TDA.Simplicial.Patch.pair_of_card_two_subset_triple
 #print axioms TDA.Simplicial.Localization.strip_hyps
+#print axioms TDA.Simplicial.Localization.cycleHomologous_of_triangleFilling
