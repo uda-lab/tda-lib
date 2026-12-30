@@ -891,8 +891,9 @@ cross-version compatibility promise.
   `38 + columnCount + occurrences + 3 * wire.length`, with one addition unit at each end. The
   public `run_work_bound` constant changed from `4096` to `8192`; the `linear_work` witness and
   `run_correctness` work conjunct changed accordingly. For one column with 20 occurrences, work
-  plus one is `98617 > 4096 * 24 = 98304`, so the earlier constant is insufficient. This is a
-  count under `Run.lean`'s unit table, not a machine-model running time. The evaluator retains
+  plus one is `98617 > 4096 * 24 = 98304`, so the earlier constant is insufficient.
+  `run_word_bound` keeps the separate `4096` numeric-word envelope. This is a count under
+  `Run.lean`'s unit table, not a machine-model running time. The evaluator retains
   column and occurrence counts without a second indexed mass traversal. `oracle_decode` applies
   B6's rank recovery to the retained count. `run_correctness` proves the face-set, parser and
   work facts unconditionally, and uses the single ordinary F₂ `beta2` answer contract to decode
