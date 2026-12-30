@@ -1,4 +1,4 @@
-import TDA.Simplicial
+import TDA.Simplicial.Localization.Wire
 
 namespace TDA.Simplicial.Localization
 
