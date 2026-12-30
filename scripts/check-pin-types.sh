@@ -14,8 +14,12 @@
 #
 # Mode: strict exactly when the comment-free code outside import rows has the same row normal
 # form in every changed existing file: collapse blank runs, trim row ends, and drop empty rows.
-# The check cannot know whether `name!"…"` interpolates; it treats it as interpolated, so a
-# blank-only change inside the braces of such a literal is classified `strict`, the failing mode.
+# Character literal contents remain exact, and string literal contents are compared as written,
+# except that a literal written `name!"…"` (the quote directly after `!`) is treated as
+# interpolated and code inside its braces is normalized like other code. A blank-only change
+# inside the braces of a `name!"…"` literal that does not interpolate is classified `strict`; a
+# comment or blank change inside any other literal, including an interpolated one written with a
+# blank after `!`, is classified `advisory`.
 #   unchanged  neither TDA/, TDA.lean nor a dependency input differs from the base; no comparison
 #   strict     any declaration whose type changed, or that is missing, fails the check (exit 1)
 #   advisory   anything else, including a changed toolchain, manifest or lakefile: differences

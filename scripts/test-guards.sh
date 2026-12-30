@@ -1914,6 +1914,11 @@ pin_mode_seed "$irn" 'def keep! (s : String) : String := s' \
 sed 's/left  right/left right/' "$irn/TDA/A.lean" > "$irn/A.next.lean"
 mv "$irn/A.next.lean" "$irn/TDA/A.lean"
 pin_mode_case nested_ambiguous_interpolator_string_contents advisory "$irn"
+# Limit (b): comment or blank changes inside any other literal, including an interpolation with a blank after `!`, are advisory.
+cl="$tmp/pin-mode-spaced-interpolation-comment"
+pin_mode_seed "$cl" $'def x := s! "{0\n\n}"'
+printf '%s\n' 'import Mathlib.Order.Basic' 'def x := s! "{0' '-- c' '}"' > "$cl/TDA/A.lean"
+pin_mode_case comment_inside_spaced_interpolation advisory "$cl"
 if [ "$pfail" -eq 0 ]; then echo "pin type classifier fixtures OK ($pn cases)"; else exit 1; fi
 
 # A failed root scan must abort selection even if another leaf could be returned.
