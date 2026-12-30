@@ -126,7 +126,7 @@ private theorem GridRead.countP_eq {n : ℕ} {hs : List FractionCode} {g : Grid 
   rw [List.countP_map]
   exact List.countP_congr fun i _ => by simp only [Function.comp_apply, h i]
 
-/-- The endpoint positions computed by `roundCell`, whose own helpers are private. -/
+/-- The endpoint positions computed here agree with those returned by `roundCell`. -/
 private theorem roundCell_some {n m : ℕ} (g : Grid n) (t : Grid m) (r : Radius)
     (p : {p : Fin (m + 3) × Fin (m + 3) // p.1 < p.2}) :
     roundCell g t r (some p) =
