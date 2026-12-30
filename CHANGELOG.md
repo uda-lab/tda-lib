@@ -564,6 +564,11 @@ cross-version compatibility promise.
 - `PersistentVolumes` defines the chain constraint set for a simplex pair, proves its
   boundary relations at birth and death, and supplies a volume for every existing pair.
 
+- `IsOptimalVolume` minimizes support cardinality on `persistentVolumes` and exists for
+  every pair. The stable-volume predicates define real-bandwidth candidates and their
+  support-restricted sub-volumes; minimizers exist when the corresponding candidate set is
+  nonempty.
+
 - Partners of isolated diagram points, in `TDA.Persistence.DiagramBottleneckIsolated`. The
   finite occurrence `x i` is isolated at `ρ` when `ρ ≤ diagonalCost (x i)` (`hdiag`) and
   `ρ ≤ finitePairCost (x i) (x i')` for every `i' ≠ i` (`hsep`), equal pairs with different

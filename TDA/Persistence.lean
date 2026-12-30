@@ -214,6 +214,8 @@ import TDA.Persistence.Reduction.SimplicialAdapterTemplate
 import TDA.Persistence.Reduction.PersistencePairs
 import TDA.Persistence.Reduction.ReductionDegreeComponents
 import TDA.Persistence.Reduction.PersistentVolumes
+import TDA.Persistence.Reduction.OptimalVolumes
+import TDA.Persistence.Reduction.StableVolumes
 import TDA.Persistence.Reduction.SimplicialReductionBasis
 import TDA.Persistence.Simplicial
 import TDA.Persistence.SublevelDiagram

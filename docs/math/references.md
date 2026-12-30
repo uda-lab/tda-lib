@@ -650,6 +650,19 @@ Registered under #1170, parent #1166. The catalogue records below come from #117
   separate existence theorem. Comparison with the cited Obayashi (2018) text remains
   outstanding.
 
+  `IsOptimalVolume` minimizes the cardinality of `Chain.support` on the Eq. 10 constraint
+  set, and `exists_optimalVolume_of_isPersistencePair` derives attainment for every existing
+  pair from finite support-cardinality values. `stableVolumeCandidates` records the
+  Definition 6 constraints for a real bandwidth: coefficient one at the death face, support
+  among the death face and preceding faces whose grades are at least the birth grade plus the
+  bandwidth, and zero boundary coefficients on preceding degree-`p` faces meeting that
+  grade cutoff. `IsStableVolume` minimizes support cardinality on that set. `stableSubVolumes`
+  imposes Definition 7's support restriction to the supplied chain, and
+  `IsStableSubVolume` minimizes support cardinality on that set. The two stable minimizer
+  theorems take nonemptiness of their corresponding candidate sets as a premise. The
+  comparison mode currently recorded for Definitions 6 and 7 is digest-based, with
+  primary-source comparison outstanding.
+
   The article attributes its Theorem B discussion to Obayashi (2018), and Theorems C–D to
   Schweinhart (2015) and Obayashi (2018); these are recorded as the article's attributions,
   not claims about the cited works. In §3.1, the article says Facts 1–2 used in the proof of

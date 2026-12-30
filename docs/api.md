@@ -4837,6 +4837,19 @@ and a coefficient field `k`; the two declarations using `IsPersistencePair` also
 that the single death triangle is not a member because its boundary is nonzero on the
 intervening diagonal.
 
+`IsOptimalVolume` minimizes `Chain.support.card` on `persistentVolumes`, and
+`exists_optimalVolume_of_isPersistencePair` supplies a minimizer for every persistence pair
+on a finite complex. The minimum is over natural support cardinalities and does not require a
+finite coefficient field. For real grades and a positive bandwidth `δ`,
+`stableVolumeCandidates` requires coefficient one at the death face, restricts every other
+supported face to a preceding face of grade at least the birth grade plus `δ`, and requires
+zero boundary coefficients on preceding degree-`p` faces whose grades meet that cutoff.
+`IsStableVolume` minimizes support cardinality on this candidate set.
+`stableSubVolumes` further restricts support to a supplied chain's support, and
+`IsStableSubVolume` minimizes on that set. `exists_isStableVolume_of_nonempty` and
+`exists_isStableSubVolume_of_nonempty` supply minimizers under nonemptiness of their
+respective candidate sets.
+
 `TDA.Persistence.Reduction.ReductionDegreeComponents` projects all-face vectors onto a
 homological degree using `faceDegreeComponent`. The lemmas `faceDegreeComponent_apply_same`
 and `faceDegreeComponent_zero` give the retained coordinate and the projection of zero.
