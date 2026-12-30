@@ -104,14 +104,14 @@ cross-version compatibility promise.
   premises of `AffineRatioArrangement.exists_candidate_dominating`, and
   `exists_positiveSlope_candidate_dominating` is the resulting domination by a candidate point.
 - `TDA.Persistence.MatrixPresentationSliceTemplateLabels` reindexes slice templates to client
-  occurrence labels. `MatrixPresentation.SliceBarcodeTemplate.finitePart_toDiagram` gives the
-  finite part of an evaluated template; `finiteTokens_eq_of_finitePart` recovers the finite
-  tokens from it when every template token and client label is strictly ordered on the line, the
-  endpoint-height map is injective on strictly ordered label pairs, and the finite part equals the
-  client-label endpoint multiset. Tied endpoint heights cannot identify distinct strictly ordered
-  label pairs. Essential points with death `⊤` are excluded by `finitePart`; the hypotheses
-  concern finite labels, and the theorem recovers finite tokens only. `finiteTokenEquiv` with
-  `finiteTokenEquiv_label` gives a
+  occurrence labels. `MatrixPresentation.SliceBarcodeTemplate.finitePart_toDiagram` identifies
+  the finite part of an evaluated template with its finite-token endpoint multiset when every
+  finite token has strictly increasing entrance heights on the line. `finiteTokens_eq_of_finitePart`
+  then recovers the client-label multiset when the client type is finite, every finite token and
+  every client label has strictly increasing entrance heights, the endpoint-height map is
+  injective on strictly ordered endpoint pairs, and the finite part equals the client-label
+  endpoint multiset. The equality retains multiplicities; essential labels with death `⊤` are
+  excluded by `finitePart`. `finiteTokenEquiv` with `finiteTokenEquiv_label` gives a
   label-preserving equivalence onto the template's finite occurrences from a client occurrence
   type whose labels list the finite tokens with multiplicity.
   `TDA.Persistence.SliceOccurrenceLabelClientExamples` reindexes the matching returned by
@@ -498,8 +498,9 @@ cross-version compatibility promise.
   `diagram_eq_map_of_realize_reindex_orderIso`, `rank_realize_map_orderIso`, and
   `ordinaryBarcode_regrade_orderIso`.
 
-- Added the `frontier/` Lake package, which builds with TDA, `cslib-frontier` v4.37.0 and its
-  pinned `cslib` dependency, all under Apache-2.0. See [NOTICE](NOTICE).
+- Added the `frontier/` Lake package, which builds with TDA and `cslib-frontier` v4.37.0.
+  The root `lakefile.toml` declares TDA under Apache-2.0; [NOTICE](NOTICE) lists Apache-2.0 for
+  the `cslib-frontier` and `cslib` dependencies.
 - **Compatibility.** Changed the generated reassociation lemmas
   `TDA.Sheaf.stalkPullbackSheafIso_hom_naturality_assoc` and
   `TDA.Sheaf.stalkExternalTensorIso_naturality_assoc` to state compositions with
@@ -534,8 +535,11 @@ cross-version compatibility promise.
 - `TDA.Sheaf.RationalPLRestrictionBarcode` derives the bars of a rational PL projection from its
   restriction data. `restrictions_stars` reads the dimensions and matrices of a star path from
   the encoded nerves, `bars_eq_barsOfRanks` assembles `bars X v` from the rank tables of those
-  paths for every input, and `bars_eq_of_restrictions` uses checked rank tables when the
-  restriction data is that of standard paths whose checked dimensions are at most two.
+  paths for every input, and `bars_eq_of_restrictions` assembles the tables for standard paths when,
+  for every `d < (facets X).length`, the restriction data equals that of
+  `standard (orient (cuts X v).length) (ds d)` and
+  `checks (2 * (cuts X v).length) (ds d) (ts d)` holds. The checked tables have the required shape,
+  span minima on and above the diagonal, zeros below the diagonal, and dimensions at most two.
   `RationalPLPipeline.nerves` moves to this module from
   `TDA.Sheaf.RationalPLPipelineExamples` with the same name.
 - Added `TDA.Sheaf.BandProjectionClientExamples` with
@@ -722,11 +726,11 @@ cross-version compatibility promise.
   direct client use. `WireExamples` checks empty and sparse-name formulas, repeated and
   shared names, malformed clause lengths including four occurrences, both grade-list denominators,
   unreduced coordinates, missing and ragged rows, support failure after parsing, zero generators
-  and repeated grades. `emit` has a known runtime limit: the two-clause sparse-name input in
-  `TDA.Persistence.InterleavingComplexityWireClientExamples` has 210,309,040 generator grades in
-  its left staircase presentation before their `PointCode` list is materialized. For this valid
-  input, projecting the emitted `List PointCode` was stopped by the recorded 3,500 MiB guard at
-  3,513 MiB, so its runtime value remains unresolved.
+  and repeated grades. For the valid two-clause sparse-name input in
+  `TDA.Persistence.InterleavingComplexityWireClientExamples`, the left staircase presentation has
+  210,309,040 generator grades before the `PointCode` list is materialized. One recorded attempt to
+  project the emitted `List PointCode` was stopped by the 3,500 MiB guard at 3,513 MiB; the runtime
+  for this fixture remains unmeasured.
   This is an independent construction with no paper-equivalence claim.
 
 - The rational presentation wire parser exposes its rational and point decoders, exact
@@ -788,9 +792,9 @@ cross-version compatibility promise.
   `distancePromise_npHard` from `EUThreeSAT`. These complexity-class results live in the separate
   Frontier package under `frontier/`, which `TDA` does not import. `estimateCutoff_poly` certifies
   the strict rational test `e z < 3` for a polynomial-time estimator `e : PairCode → ℚ`
-  (`ComputableInPolyTime e encPair encRat`). On every exact-distance promise pair, the estimator
-  bounds are `1 ≤ ENNReal.ofReal (e z) ≤ c * 1` on the yes side and
-  `3 ≤ ENNReal.ofReal (e z) ≤ c * 3` on the no side, with `1 ≤ c < 3`.
+  (`ComputableInPolyTime e encPair encRat`). On every exact-distance promise pair, the one-sided
+  bounds are `1 ≤ ENNReal.ofReal (e z) ≤ c * 1` on the distance-1 side and
+  `3 ≤ ENNReal.ofReal (e z) ≤ c * 3` on the distance-3 side, with `1 ≤ c < 3`.
   `estimator_separates` puts `distancePromise` in `PromiseP encPair`, and
   `estimator_implies_P_eq_NP` concludes `P enc = NP enc` for a supplied Boolean-list encoding
   `enc : α ↪ List Bool`. `HardnessExamples` checks

@@ -607,7 +607,8 @@ Registered under #1170, parent #1166. The catalogue records below come from #117
   bandwidth away in sup norm and meeting the stated order condition at the death simplex
   (p. 683, Eqs. 17–20); the proof is in §3.1–3.3 (pp. 683–689).
   <br><br>
-  Over a coefficient field, Definition 6 minimizes support size over degree-(p+1) chains equal to
+  For homology degree p over a coefficient field, Definition 6 minimizes support size over
+  degree-(p+1) chains equal to
   the death simplex plus a linear combination of degree-(p+1)
   simplices whose levels are at least the birth level plus the bandwidth and which precede the
   death simplex in the order with levels. Thus the death-simplex coefficient is 1, and the boundary
