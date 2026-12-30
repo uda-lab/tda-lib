@@ -176,6 +176,10 @@ reversed-order diagrams `{(1, ⊤)}` over both fields (`hollowReal_dgm_reversed_
 diagram of a finite complex without faces has no points in every degree
 (`logDgmOrderFree_points_eq_zero_of_isEmpty`).
 
+For multisets of points in `α × WithTop α`, `finitePart_finiteEmbed`,
+`essentialPart_finiteEmbed`, and `finitePart_essentialEmbed` give the multiset projection laws
+for the explicit finite and essential embeddings.
+
 ### Universe descent of pointwise finite-dimensional persistence modules
 
 For a field `k : Type u` and a persistence module `M : PModule.{u,v,w} k P` on a preorder with
