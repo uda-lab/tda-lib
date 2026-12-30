@@ -624,6 +624,21 @@ Registered under #1170, parent #1166. The catalogue records below come from #117
   </tbody>
   </table>
 
+  **Library correspondence.** `TDA.Persistence.Reduction.persistentVolumes` formalizes the
+  constraint set described in §2.3, p. 679, Eq. 10, with coefficient one at the death face
+  as the library's normalization. Its Eq. 10 comparison is digest-based; primary-source
+  comparison is outstanding. `persistentVolume_boundary_not_cycle_before_birth`,
+  `persistentVolume_boundary_cycle_at_birth`,
+  `persistentVolume_boundary_not_boundary_before_death`, and
+  `persistentVolume_boundary_boundary_at_death` formalize the four relations stated in
+  Theorem B, p. 679, Eqs. 11–14. The library states the first, second and fourth for every
+  member of the constraint set and the third for every member of an actual
+  `IsPersistencePair`; these statements include the source's optimal-volume case.
+  Their comparison is digest-based; primary-source comparison is outstanding.
+  `exists_persistentVolume_of_isPersistencePair` derives nonemptiness of the constraint set
+  from the existing pair reduction; Eq. 10 locates the set and is not a source locator for a
+  separate existence theorem.
+
   The article attributes its Theorem B discussion to Obayashi (2018), and Theorems C–D to
   Schweinhart (2015) and Obayashi (2018); these are recorded as the article's attributions,
   not claims about the cited works. In §3.1, the article says Facts 1–2 used in the proof of

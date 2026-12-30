@@ -11044,6 +11044,13 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.Reduction.mem_finitePart_dgm_iff_exists_isPersistencePair
 #print axioms TDA.Persistence.Reduction.bottleneck_persistencePairDiagram_le_of_abs_sub_le
 
+#print axioms TDA.Persistence.Reduction.persistentVolumes
+#print axioms TDA.Persistence.Reduction.persistentVolume_boundary_not_cycle_before_birth
+#print axioms TDA.Persistence.Reduction.persistentVolume_boundary_cycle_at_birth
+#print axioms TDA.Persistence.Reduction.persistentVolume_boundary_not_boundary_before_death
+#print axioms TDA.Persistence.Reduction.persistentVolume_boundary_boundary_at_death
+#print axioms TDA.Persistence.Reduction.exists_persistentVolume_of_isPersistencePair
+
 #print axioms TDA.Persistence.InterleavingComplexity.idx_value
 #print axioms TDA.Persistence.InterleavingComplexity.ridx_value
 #print axioms TDA.Persistence.InterleavingComplexity.presentation_generatorGrade_apply

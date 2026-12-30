@@ -556,6 +556,9 @@ cross-version compatibility promise.
   pair. `bottleneck_persistencePairDiagram_le_of_abs_sub_le` gives stability under uniform
   changes in real grades.
 
+- `PersistentVolumes` defines the chain constraint set for a simplex pair, proves its
+  boundary relations at birth and death, and supplies a volume for every existing pair.
+
 - Partners of isolated diagram points, in `TDA.Persistence.DiagramBottleneckIsolated`. The
   finite occurrence `x i` is isolated at `ρ` when `ρ ≤ diagonalCost (x i)` (`hdiag`) and
   `ρ ≤ finitePairCost (x i) (x i')` for every `i' ≠ i` (`hsep`), equal pairs with different
