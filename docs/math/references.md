@@ -743,9 +743,9 @@ Registered under #1170, parent #1166. The catalogue records below come from #117
 
 - **Identity/version:** H. Edelsbrunner; S. Parsa. *On the Computational Complexity of Betti
   Numbers: Reductions from Matrix Rank*. The Issue identifies SODA 2014; Crossref names the
-  Twenty-Fifth Annual ACM-SIAM Symposium on Discrete Algorithms as the event and container
-  title, gives no event year, and records publication/issue on 2013-12-18. The proceedings
-  article is pp. 152–160, DOI `10.1137/1.9781611973402.11`
+  Proceedings of the Twenty-Fifth Annual ACM-SIAM Symposium on Discrete Algorithms as the
+  event and container title, gives no event year, and records publication/issue on 2013-12-18.
+  The proceedings article is pp. 152–160, DOI `10.1137/1.9781611973402.11`
   ([Crossref record](https://api.crossref.org/works/10.1137/1.9781611973402.11)).
 - **Use/classification:** Issue [#1648](https://github.com/uda-lab/tda-lib/issues/1648)
   identifies this manifestation. Parent [#1627](https://github.com/uda-lab/tda-lib/issues/1627)
