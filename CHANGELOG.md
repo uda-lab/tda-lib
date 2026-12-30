@@ -356,8 +356,9 @@ cross-version compatibility promise.
 - `TDA.Simplicial.Localization.encCycle` defines the right-nested Boolean-list encoding
   of an explicit cycle wire, with unary face entries and a binary support threshold.
 - `TDA.Simplicial.Localization.unit_poly` proves that the exact equation-to-cycle emitter
-  `emitUnit` is polynomial-time computable from `encEq` to `encCycle`, with the emitted
-  threshold `3 * k` computed in binary. `TDAFrontier.Basic.ListPrefixes` provides
+  `emitUnit` is polynomial-time computable from `encEq` to `encCycle`. On a valid equation wire
+  with stored threshold `k`, it emits threshold `3 * k` in binary; on an invalid wire it returns
+  `([[]], [], 0)`. `TDAFrontier.Basic.ListPrefixes` provides
   exclusive prefix-sum lookup and ordered offset-zip certificates for the other Frontier
   families.
 - `TDA.Simplicial.Localization.unit_hard` proves that the exact unit-weight cycle language
@@ -390,22 +391,28 @@ cross-version compatibility promise.
 
 - `TDAFrontier.Simplicial.Localization.GapSource` defines the GapLin promise `parityGap a` with
   completeness `1 - 1 / (8 * a)` and soundness `3 / 4`. `parity_reduction` uses the exact
-  polynomial-time `parityWire` certificate for every typed XORSAT system, and `residual_gap_hard`
-  and `cycle_gap_hard` establish NP-hardness of the equation and unit-cycle gaps for each fixed
-  natural ratio `a / d` with `0 < d ≤ a`. Simplicial fixtures check exact YES boundaries, strict
+  polynomial-time `parityWire` certificate for every typed XORSAT system. `residual_gap_hard`
+  proves `PromiseProblem.NPHard encEq (equationGap a d hd ha)`, and `cycle_gap_hard` proves
+  `PromiseProblem.NPHard encCycle (cycleGap a d hd ha)` for each fixed natural ratio `a / d`
+  with `0 < d ≤ a`. Simplicial fixtures check exact YES boundaries, strict
   NO, the exact `3 / 4` boundary outside both promises, and the empty-system override.
 
 - `TDA.Simplicial.Localization.Wire` adds `cycleHomologous` and `cycleHomologous_refl` for
-  valid wires on a common face list. `cycleHomologous_support_feasible` gives feasibility for
-  the reference cycle at the true-bit count of a homologous wire.
+  valid wires on a common face list. `cycleHomologous_of_triangleFilling` proves
+  `cycleHomologous x y` for valid `x` and `y` with the same ordered face list, when a Boolean
+  list has one bit per triangle record in face-list order and its mod-two incidence sum at each
+  edge equals the difference of the two edge bits. `cycleHomologous_support_feasible` gives
+  feasibility for the reference cycle at the true-bit count of a homologous wire.
   `filledTriangle_homologous_zero` and `filledTriangle_zero_support_feasible` check the
   zero-support representative on the explicit filled triangle.
 
 - `TDAFrontier.Simplicial.Localization.Approximation` defines the fixed-factor contracts
   `Approximates` and `EmitsFactorApproximation`. `cycleNo_has_feasible` supplies a feasible
-  threshold for every NO wire. `approx_implies_P_eq_NP` and `emitter_implies_P_eq_NP` prove a
-  collapse under the supplied Boolean-list encoding from, respectively, a polynomial-time
-  estimator or emitter at any fixed ratio `a / d` with `0 < d ≤ a`.
+  threshold for every NO wire. For each `0 < d ≤ a` and supplied embedding
+  `enc : α ↪ List Bool`, `approx_implies_P_eq_NP` proves `P enc = NP enc` from
+  `ComputableInPolyTime v encCycle encNat` with `Approximates a d v`, and
+  `emitter_implies_P_eq_NP` proves `P enc = NP enc` from
+  `ComputableInPolyTime emit encCycle encBits` with `EmitsFactorApproximation a d emit`.
 
 - Finite-grid interleaving tests in `TDA.Reeb.Complexity.RoundTrip`: for
   `h : Adequate S T ε`, `Round h U a b` checks the ordered composite from `L` through `N` by `a`
@@ -775,11 +782,13 @@ cross-version compatibility promise.
   give counts and the behaviour of old vertices, with `exists_not_oldVertex_of_triangle` and
   `pair_oldVertex_mem_iff` excluding old triangles and unsplit heavy edges; `perimEquiv`,
   `segment_perimEquiv`, `perimVertex_injective` and `perimVertex_eq_perimVertex` describe
-  perimeters; `ringVertex_succ_ne`, `centerVertex_injective`, `ringVertex_succ_ne_centerVertex`,
-  `ringVertex_succ_ne_pathVertex`, `centerVertex_ne_pathVertex`, `ringVertex_succ_ne_oldVertex`,
-  `centerVertex_ne_oldVertex`, `ringVertex_succ_ne_perimVertex` and `centerVertex_ne_perimVertex`
-  separate the private collar vertices from path, perimeter and old vertices, from every centre
-  and from the private ring vertices of other triangles. Public examples are
+  perimeters; `ringVertex_succ_ne` states that private ring vertices of distinct triangles
+  differ. `ringVertex_succ_ne_centerVertex` states that each private ring vertex differs from
+  every centre, and `centerVertex_injective` states that centres of distinct triangles differ.
+  `ringVertex_succ_ne_pathVertex`, `ringVertex_succ_ne_oldVertex`,
+  `ringVertex_succ_ne_perimVertex`, `centerVertex_ne_pathVertex`, `centerVertex_ne_oldVertex`
+  and `centerVertex_ne_perimVertex` give the remaining separation from path, old and perimeter
+  vertices. Public examples are
   `heavy_perimeter`, `heavy_vertices`, `heavy_vertexFaces`, `heavy_edges`, `heavy_triangles`,
   `heavy_old_faces`, `t012_side_two`, `t023_side_zero`,
   `kite_perimeter`, `kite_perimEquiv`, `kite_reversed`, `kite_segments`,
