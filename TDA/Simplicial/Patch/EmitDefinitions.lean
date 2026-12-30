@@ -268,7 +268,8 @@ theorem emitColumnPorts_cons {r : ℕ} (base k s : ℕ) (row : Fin r)
     emitColumnPorts base k s (row :: rows) =
       emitColumnPort base k s row ++ emitColumnPorts base k (s + 1) rows := rfl
 
-/-- Emit one column block after its list length has been read once. -/
+/-- Emit one column block after the caller supplies `rows.length = k`, having read the row count
+once. -/
 def emitColumn {r : ℕ} (base k : ℕ) (rows : List (Fin r))
     (_hrows : rows.length = k) : List Record :=
   emitColumnShellVertices base k ++ emitColumnShellEdges base k ++

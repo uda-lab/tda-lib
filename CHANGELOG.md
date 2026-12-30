@@ -24,9 +24,10 @@ cross-version compatibility promise.
   isomorphism.
 
 - `TDAFrontier.Reeb.Complexity.Hardness` proves NP-completeness under `encDecision` for Reeb
-  interleaving and strict-cut merge interleaving on valid finite common-grid codes, with the
-  nonnegative rational radius supplied in the input (`reeb_npComplete`, `merge_npComplete`). The
-  merge language also requires valid merge syntax. The separate hardness results
+  interleaving and strict-cut merge interleaving on valid finite common-grid codes whose shared
+  heights form a strictly increasing list of rationals, with the nonnegative rational radius
+  supplied in the input (`reeb_npComplete`, `merge_npComplete`). The merge language also requires
+  valid merge syntax. The separate hardness results
   `reeb_fourHeightUnitRadius_npHard` and `merge_fourHeightUnitRadius_npHard` restrict to the
   heights `0, 3, 4, 5` and radius one. The reduction
   `toTrees` maps 3-Partition instances to pairs of merge trees in polynomial time on unary numbers
@@ -35,14 +36,16 @@ cross-version compatibility promise.
 - `ofFn_blocks_group` in `TDA.Reeb.Complexity.Packing` lists the group positions of all atoms of
   `blocks xs` in order.
 - `TDAFrontier.Reeb.Complexity.Membership` proves that Reeb interleaving and strict-cut merge
-  interleaving are in NP under `encDecision` for valid finite common-grid codes with their
-  nonnegative rational radius supplied in the input (`reeb_mem_NP`, `merge_mem_NP`). The merge
-  language also requires valid merge syntax. The verifiers `verifyR` and `verifyM` read a witness
+  interleaving are in NP under `encDecision` for valid finite common-grid codes whose shared
+  heights form a strictly increasing list of rationals, with their nonnegative rational radius
+  supplied in the input (`reeb_mem_NP`, `merge_mem_NP`). The merge language also requires valid
+  merge syntax. The verifiers `verifyR` and `verifyM` read a witness
   of `verifyExact` padded by false bits. The certificate length is the value of the polynomial
   `membershipBound` at the length of the encoded input. `verifyR_poly` and `verifyM_poly` are the
   machine certificates.
 - `TDAFrontier.Reeb.Complexity.CheckCost` runs the Reeb verifier on raw codes and bit strings in
-  polynomial time. `verifyExact_eq` identifies `verifyExact` with the core `checkReeb`,
+  polynomial time. `verifyExact_eq` says that when `readR x` succeeds, `verifyExact (x, z)` is
+  `checkReeb` on the decoded input, and that it is `false` when `readR x` fails;
   `verifyExact_poly` is its machine certificate, and `verifyExact_iff` characterizes `reebProblem`
   by an accepted witness of length `payload`. The reachability iteration is certified on encoded
   Boolean matrices: `warshallPivot_poly`, `warshallPrefix_poly` and `warshall_poly` are the
@@ -57,10 +60,11 @@ cross-version compatibility promise.
   definitions. `tokens_map_idxOf` and `readRows_map_idxOf` describe a table row by the positions
   of its true bits.
 - `TDAFrontier.Reeb.Complexity.GraphReductions` reduces `Cslib.Complexity.GraphIsomorphism` under
-  `encGraphIsomorphism` and finite common-grid Reeb isomorphism (`isoProblem`) under `encIso` to
-  each other in polynomial time (`gi_to_reeb`, `reeb_to_gi`). `emitFlags`
-  writes the two-level flag diagram of a raw graph and `ofGI` pairs two of them over the heights
-  `0/1` and `1/1`, with `emitFlags_eq_write`, `emitIso_eq_writePair`, `ofGI_mem_iff`,
+  `encGraphIsomorphism` and Reeb isomorphism under `encIso` to each other in polynomial time
+  (`gi_to_reeb`, `reeb_to_gi`). `isoProblem` contains the codes accepted by `readPair` (a shared
+  strictly increasing rational grid and two valid diagrams) whose diagrams are isomorphic.
+  `emitFlags` writes the two-level flag diagram of a raw graph. `ofGI` pairs two of them over
+  the heights `0/1` and `1/1`, with `emitFlags_eq_write`, `emitIso_eq_writePair`, `ofGI_mem_iff`,
   `emitFlags_poly` and `ofGI_poly`. `toGI` maps an encoded pair to its two occurrence graphs, with
   `toGI_mem_iff` and `toGI_poly`. `TDAFrontier.Reeb.Complexity.OccurrenceGraph` provides their
   emitter `emitGraph` with `emitNodes`, `nodeAdj`, `emitGraph_adjIndex_eq_plain` and the machine
@@ -73,10 +77,11 @@ cross-version compatibility promise.
 - **Breaking.** Move `ephemeralModule`, `ephemeralModule_pfd`,
   `ephemeralModule_strict_map_zero` and `ephemeralModule_self_map` from
   `TDA.Persistence.CutSubspacesExamples` to `TDA.Persistence`.
-- `TDA.Persistence.RationalSlicePolynomialWinnerPath` places the winning score of the polynomial
-  slice evaluator on its rational path for every raw input. `polynomialRun_winner_onPath`
-  identifies the returned value with the counted candidate score at the returned chart point,
-  `polynomialRationalOnPath_covers_runValue` gives path membership of a finite value, and
+- `TDA.Persistence.RationalSlicePolynomialWinnerPath` puts the returned chart point on the
+  candidate path for every raw input. `polynomialRun_winner_onPath` equates the returned
+  `WithTop ℚ` value with the counted candidate score at that point.
+  `polynomialRationalOnPath_covers_runValue` gives rational path membership when the returned
+  value is finite, and
   `polynomialRun_value_num_den_log2_le` gives its numerator and denominator bounds.
   `TDA.Persistence.CountedPathScoreClientExamples` applies them to a fresh input with one
   generator and one relation on each side.
@@ -501,9 +506,9 @@ cross-version compatibility promise.
   Affected underived pinned declarations are `TDA.Sheaf.externalTensor`,
   `TDA.Sheaf.pullbackCompIso_assoc`, `TDA.Sheaf.stalkExternalTensorIso`,
   `TDA.Sheaf.pushforwardEquivalence`, `TDA.Sheaf.pushforward_isEquivalence`,
-  `TDA.Sheaf.pullback_preservesFiniteLimits`, `TDA.Sheaf.pullback_additive` and
+  `TDA.Sheaf.pullback_preservesFiniteLimits`, `TDA.Sheaf.pullback_additive`,
   `TDA.Sheaf.pushforward_additive`, `TDA.Sheaf.externalTensorLeft_exact`,
-  `TDA.Sheaf.extensionByZero`, `TDA.Sheaf.baseChangeSheaf` and
+  `TDA.Sheaf.extensionByZero`, `TDA.Sheaf.baseChangeSheaf`, and
   `TDA.Sheaf.pushforwardCompIso`.
 - Added public round-trip laws for the `TopologicalSheaf` Mathlib carrier and pushforward adapters,
   plus finite-limit preservation bridges for `asSource` and right adjoints. The client examples
@@ -754,9 +759,11 @@ cross-version compatibility promise.
   `reduceSATPromise`, two distance lemmas and polynomial certificate prove
   `distancePromise_npHard` from `EUThreeSAT`. These complexity-class results live in the separate
   Frontier package under `frontier/`, which `TDA` does not import. `estimateCutoff_poly` certifies
-  the strict rational cutoff, and `estimator_separates` and `estimator_implies_P_eq_NP` give the
-  stated conditional consequences. `HardnessExamples` checks malformed syntax, the eight-sign
-  UNSAT formula, empty and sparse-label YES formulas, both producer equations, the fixed NO wire,
+  the strict rational test `e z < 3` for a polynomial-time estimator `e : PairCode → ℚ`
+  (`ComputableInPolyTime e encPair encRat`). The conditional results `estimator_separates` and
+  `estimator_implies_P_eq_NP` give the stated consequences. `HardnessExamples` checks
+  malformed syntax, the eight-sign UNSAT formula, empty and sparse-label YES formulas, both
+  producer equations, the fixed NO wire,
   and the cutoff.
 
 - Unit-edge subdivision with independent collars: `TDA.Simplicial.Localization.mesh` subdivides a

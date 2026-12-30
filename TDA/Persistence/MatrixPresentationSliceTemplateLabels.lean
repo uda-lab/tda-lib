@@ -54,10 +54,9 @@ theorem finitePart_toDiagram (T : SliceBarcodeTemplate g r)
         exact ih
   rw [h1, h2, add_zero]
 
-/-- The finite tokens of a template are determined by the finite part of its
-evaluated diagram when the endpoint map is injective on strictly ordered label
-pairs. A client occurrence type `A` whose strictly ordered labels have the same
-endpoint multiset has exactly the template's finite token multiset. -/
+/-- When the finite tokens of a template and each client label have strictly increasing entrance
+heights, and the endpoint map is injective on strictly ordered label pairs, equality of the
+evaluated finite parts determines the template's token labels. -/
 theorem finiteTokens_eq_of_finitePart (T : SliceBarcodeTemplate g r)
     (X : MatrixPresentation k (Fin 2 → ℝ) g r) (L : PositiveAffineLine 2)
     (hstrict : ∀ e ∈ T.finiteTokens,

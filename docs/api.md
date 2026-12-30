@@ -3366,9 +3366,10 @@ cost, score and running comparison values are covered by
 `polynomialRationalOnPath_covers_candidateCosts`,
 `polynomialRationalOnPath_covers_candidateScore`, and
 `polynomialPath_covers_runningComparisonScore`. For every raw input,
-`polynomialRun_winner_onPath` identifies the returned chart point as a candidate point on the
-path and the returned value as the counted candidate score there.
-`polynomialRationalOnPath_covers_runValue` places a finite returned value on the path, and
+`polynomialRun_winner_onPath` puts the returned chart point on the candidate path and equates the
+returned `WithTop ℚ` value with the counted candidate score there.
+`polynomialRationalOnPath_covers_runValue` gives rational path membership when the returned value
+is finite, and
 `polynomialRun_value_num_den_log2_le` returns that value as a rational number together with
 the numerator and denominator bounds above. Rational costs in best slots, update
 and scan prefixes, and the final matching scan come from table edges. The matching
@@ -3862,6 +3863,7 @@ with a forward ban and no reverse ban on invalid syntax. `reduceSATPromise_poly`
 total computation, and `reduceSATPromise_yes_distance` and `reduceSATPromise_no_distance` state
 the exact distance of each language side. `reduceSATPromise_reduces` and `distancePromise_npHard`
 give its promise reduction and the resulting hardness.
+When `e : PairCode → ℚ` satisfies `ComputableInPolyTime e encPair encRat`,
 `estimateCutoff_poly` certifies the rational test `e z < 3`. Under the stated one-sided estimator
 bounds on every promised pair, both `estimator_separates` and `estimator_implies_P_eq_NP` assume
 `ComputableInPolyTime e encPair encRat` and `1 ≤ c < 3`. The yes-side bounds are
@@ -8009,8 +8011,9 @@ to tree witnesses. `stayBornLate` is a radius-one interleaving of the trees with
 `ray_upper_shift` gives the upper endpoint of a thickened live interval with finite upper endpoint.
 For merge trees over the same grid, `treeAt_strict_iff` identifies strict-tree interleavings with
 interleavings of the component cosheaves of their layer data at the same radius, and `treeAt_iff`
-extends that equivalence to either cut. `treeAt_geometric_iff` identifies the same witnesses with
-geometric interleavings of the realized graphs, without a connectedness condition.
+extends that equivalence to either cut. `treeAt_geometric_iff` gives an equivalence, at the same
+radius, between existence of a tree interleaving and existence of a geometric interleaving of the
+realized graphs, without a connectedness condition.
 
 For an interleaving `i` of strict trees, `SetInterleaving.cosheaf i` is an interleaving of the
 component cosheaves at the same radius. On an interval with finite upper endpoint `u`, its two maps
@@ -8352,7 +8355,8 @@ merge syntax rejects, one with an empty level and one with a repeated arc.
 Import `TDAFrontier.Reeb.Complexity.GraphReductions` for the polynomial-time reductions
 `gi_to_reeb` and `reeb_to_gi` between graph isomorphism and height-preserving Reeb isomorphism.
 The two problems are `Cslib.Complexity.GraphIsomorphism` under `encGraphIsomorphism` and
-`isoProblem` under `encIso`.
+`isoProblem` under `encIso`, which contains the codes accepted by `readPair` (a shared strictly
+increasing rational grid and two valid diagrams) whose diagrams are isomorphic.
 
 `graphAdj G` is the adjacency of `G` on the positions of its distinct declared vertices, in
 first-occurrence order. `emitFlags G` writes the two-level flag diagram of `graphAdj G` directly
@@ -8409,10 +8413,11 @@ in order, through the injective map `tokenToCode`, and `tokenCodes_length` count
 #### The verifier on raw codes
 
 Import `TDAFrontier.Reeb.Complexity.CheckCost` for `verifyExact (x, z)`, the Reeb verifier on a
-decision code `x` and a bit string `z`. `verifyExact_eq` identifies it with `checkReeb` on the
-decoded input, and with `false` if `readR` rejects `x`. Hence `verifyExact_length` gives every
-accepted witness the length `payload x`, and `verifyExact_iff` states that a code has an accepted
-witness exactly when it is in `reebProblem`. `verifyExact_poly` certifies that the verifier runs in
+decision code `x` and a bit string `z`. `verifyExact_eq` says that when `readR x` succeeds it is
+`checkReeb` on the decoded input, and that it returns `false` when `readR x` fails. Hence
+`verifyExact_length` gives every accepted witness the length `payload x`, and `verifyExact_iff`
+states that a code has an accepted witness exactly when it is in `reebProblem`.
+`verifyExact_poly` certifies that the verifier runs in
 polynomial time in `x` and `z`, on every input.
 
 The fixtures accept a 44-bit witness for one shifted vertex at radius `1` and a 224-bit witness for
@@ -14636,6 +14641,8 @@ positive slopes. `positiveSlopeForms X Y B` consists of the affine-switch cuts o
 sets, which include the cut at slope one, and the four box sides
 (`mem_positiveSlopeForms_iff`, `positiveSlopeForms_hasSideForms`); points with equal sign vectors
 lie in one `AffineSwitch.SameCell` (`sameCell_of_positiveSlopeForms_signVector_eq`).
+`switchAffineForm_eval` states that evaluating `switchAffineForm f` at a point gives `f.eval` at
+that point.
 `positiveSlopeRealValue_hasOpenCellFormula` turns
 `MatrixPresentation.weightedSliceBottleneck_active_cost_on_cell` into the formula required on
 every open sign class: the value zero, or an absolute affine numerator over `δ` at slopes at most
