@@ -557,6 +557,9 @@ cross-version compatibility promise.
   changes in real grades. `finitePart_finiteEmbed`, `essentialPart_finiteEmbed` and
   `finitePart_essentialEmbed` give the multiset projection laws for the explicit embeddings.
 
+- `PersistentVolumes` defines the chain constraint set for a simplex pair, proves its
+  boundary relations at birth and death, and supplies a volume for every existing pair.
+
 - Partners of isolated diagram points, in `TDA.Persistence.DiagramBottleneckIsolated`. The
   finite occurrence `x i` is isolated at `ρ` when `ρ ≤ diagonalCost (x i)` (`hdiag`) and
   `ρ ≤ finitePairCost (x i) (x i')` for every `i' ≠ i` (`hsep`), equal pairs with different

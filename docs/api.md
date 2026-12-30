@@ -4813,6 +4813,24 @@ existence of a simplex pair with the specified strictly increasing grades for me
 a finite point. For real grades, `bottleneck_persistencePairDiagram_le_of_abs_sub_le` bounds
 the bottleneck distance by any nonnegative uniform bound on the pointwise grade difference.
 
+`persistentVolumes k e b d` defines the chain constraint set for a degree-`p` birth face and
+degree-`p + 1` death face in a finite filtered complex over the field `k` with compatible
+order `e`. Its chains have coefficient one at `d`, support strictly after `b` and at or before
+`d`, nonzero boundary coefficient at `b`, and zero boundary coefficients at degree-`p` faces
+strictly between them. For every member, `persistentVolume_boundary_not_cycle_before_birth`,
+`persistentVolume_boundary_cycle_at_birth`, and
+`persistentVolume_boundary_boundary_at_death` give the boundary relations at the birth and
+death prefix cutoffs. Their cutoffs are the zero-based `degreewiseFaceIndex` of `b`, one more
+than that index, and one more than the zero-based index of `d`, respectively. For an actual
+`IsPersistencePair`, `persistentVolume_boundary_not_boundary_before_death` excludes a
+boundary representation in the prefix ending just before `d`, and
+`exists_persistentVolume_of_isPersistencePair` constructs a member of the set.
+These declarations use a finite `TotalFace K`, linearly ordered vertices `V` and grades `α`,
+and a coefficient field `k`; the two declarations using `IsPersistencePair` also require
+`[DecidableEq k]`. The examples include a two-triangle member of the constraint set and show
+that the single death triangle is not a member because its boundary is nonzero on the
+intervening diagonal.
+
 `TDA.Persistence.Reduction.ReductionDegreeComponents` projects all-face vectors onto a
 homological degree using `faceDegreeComponent`. The lemmas `faceDegreeComponent_apply_same`
 and `faceDegreeComponent_zero` give the retained coordinate and the projection of zero.
