@@ -99,7 +99,7 @@ private theorem triangle_of_round (h : Adequate S T ε) (q : Adequate T U ε)
 
 /-- Given `h : Adequate S T ε` and `q : Adequate T U ε`, interleavings of two component cosheaves
 at radius `ε` correspond to pairs of natural tables whose composites agree with the
-double-thickening maps on the second grid. -/
+double-thickening maps on the second grid `U`. -/
 noncomputable def tablesEquiv (h : Adequate S T ε) (q : Adequate T U ε) :
     Interleaving ε (L.data.toCosheaf S) (N.data.toCosheaf S) ≃
       {p : Table S T L N ε × Table S T N L ε // Round h U p.1 p.2 ∧ Round h U p.2 p.1} where

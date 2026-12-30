@@ -3379,9 +3379,10 @@ cost, score and running comparison values are covered by
 `polynomialRun_winner_onPath` puts the returned chart point on the candidate path and equates the
 returned `WithTop ℚ` value with the counted candidate score there.
 `polynomialRationalOnPath_covers_runValue` gives rational path membership when the returned value
-is finite, and
-`polynomialRun_value_num_den_log2_le` returns that value as a rational number together with
-the numerator and denominator bounds above. Rational costs in best slots, update
+is finite. If `H ≥ 2`, `storedGradeHeightBound (encode I) H`, and the returned value is finite,
+`polynomialRun_value_num_den_log2_le` proves that there is a rational `t` on the path equal to
+that `WithTop ℚ` value, with numerator and denominator base-two logarithms at most
+`1542 * (Nat.log2 H + 1)`. Rational costs in best slots, update
 and scan prefixes, and the final matching scan come from table edges. The matching
 value is zero when the final scan returns no rational cost. The essential paired suffix
 maximum is zero or a cost of two original birth occurrences. For equal essential birth
@@ -8427,8 +8428,8 @@ decision code `x` and a bit string `z`. `verifyExact_eq` says that when `readR x
 `checkReeb` on the decoded input, and that it returns `false` when `readR x` fails. Hence
 `verifyExact_length` gives every accepted witness the length `payload x`, and `verifyExact_iff`
 states that a code has an accepted witness exactly when it is in `reebProblem`.
-`verifyExact_poly` certifies that the verifier runs in
-polynomial time in `x` and `z`, on every input.
+`verifyExact_poly` certifies that the verifier runs in polynomial time from the encoded pair
+`encProd encDecision encBits` to a Boolean encoded by `encBool`, on every input.
 
 The fixtures accept a 44-bit witness for one shifted vertex at radius `1` and a 224-bit witness for
 two parallel arcs at radius `0`. They reject wrong lengths, single changed bits, and the empty

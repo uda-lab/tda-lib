@@ -81,8 +81,9 @@ cross-version compatibility promise.
   candidate path for every raw input. `polynomialRun_winner_onPath` equates the returned
   `WithTop ℚ` value with the counted candidate score at that point.
   `polynomialRationalOnPath_covers_runValue` gives rational path membership when the returned
-  value is finite, and
-  `polynomialRun_value_num_den_log2_le` gives its numerator and denominator bounds.
+  value is finite. If `H ≥ 2`, `storedGradeHeightBound (encode I) H`, and the returned value is
+  finite, `polynomialRun_value_num_den_log2_le` proves it equals a rational `t` on the path whose
+  numerator and denominator base-two logarithms are at most `1542 * (Nat.log2 H + 1)`.
   `TDA.Persistence.CountedPathScoreClientExamples` applies them to a fresh input with one
   generator and one relation on each side.
 - `TDA.Persistence.InterleavingComplexity.checkAt` checks an encoded interleaving certificate at
