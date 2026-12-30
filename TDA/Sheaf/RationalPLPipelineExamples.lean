@@ -847,6 +847,43 @@ theorem bars_T : bars T x = [(.icc 0 2 (by decide), 0), (.ioo 0 2 (by decide), 0
   simp only [List.flatMap_cons, List.flatMap_nil, ranks_T_0, ranks_T_1, ranks_T_2, cuts_T]
   decide +kernel
 
+private def triangleRestrictionDimensions (d : ℕ) : List ℕ :=
+  if d = 0 then [0, 1, 2, 2, 2, 1, 0] else List.replicate 7 0
+
+private def triangleRestrictionRanks (d : ℕ) : List (List ℕ) :=
+  if d = 0 then
+    [[0, 0, 0, 0, 0, 0, 0], [0, 1, 1, 1, 1, 1, 0], [0, 0, 2, 2, 2, 1, 0],
+      [0, 0, 0, 2, 2, 1, 0], [0, 0, 0, 0, 2, 1, 0], [0, 0, 0, 0, 0, 1, 0],
+      [0, 0, 0, 0, 0, 0, 0]]
+  else List.replicate 7 (List.replicate 7 0)
+
+private def triangleRestrictionRanksLowered : List (List ℕ) :=
+  [[0, 0, 0, 0, 0, 0, 0], [0, 1, 1, 1, 1, 1, 0], [0, 0, 1, 2, 2, 1, 0],
+    [0, 0, 0, 2, 2, 1, 0], [0, 0, 0, 0, 2, 1, 0], [0, 0, 0, 0, 0, 1, 0],
+    [0, 0, 0, 0, 0, 0, 0]]
+
+example : bars T x =
+    (List.range (facets T).length).flatMap fun d =>
+      barsOfRanks (cuts T x) d (triangleRestrictionRanks d) := by
+  apply bars_eq_of_restrictions T x triangleRestrictionDimensions triangleRestrictionRanks
+  intro d hd
+  have hfacets : (facets T).length = 3 := by decide +kernel
+  rw [hfacets] at hd
+  have hd_cases : d = 0 ∨ d = 1 ∨ d = 2 := by omega
+  rcases hd_cases with hd0 | hd1 | hd2
+  · subst d
+    rw [restrictions_T_0, cuts_T]
+    exact ⟨by decide +kernel, by decide +kernel⟩
+  · subst d
+    rw [restrictions_T_1, cuts_T]
+    exact ⟨by decide +kernel, by decide +kernel⟩
+  · subst d
+    rw [restrictions_T_2, cuts_T]
+    exact ⟨by decide +kernel, by decide +kernel⟩
+
+example : ¬ checks 6 [0, 1, 2, 2, 2, 1, 0] triangleRestrictionRanksLowered := by
+  decide +kernel
+
 theorem run_T_C :
     run T C [x] = some
       ([(x, [(.icc 0 2 (by decide), 0), (.ioo 0 2 (by decide), 0)],

@@ -1,6 +1,7 @@
 import TDAFrontier.Persistence.Morse.Optimal.Hardness
 import TDAFrontier.Persistence.Morse.Optimal.HardnessEncoding
 import TDAFrontier.Persistence.Morse.Optimal.HardnessReduction
+import TDA.Persistence.Morse.FiniteInputMatching
 
 /-!
 # Fixtures for the vertex-cover reduction
@@ -296,5 +297,76 @@ decisions above hold for the emitter. -/
 example (x : Cslib.Complexity.VertexCoverInstance) :
     x ∈ Cslib.Complexity.VertexCover ↔ emitVC x ∈ morseYes := by
   rw [emitVC_eq_reduceVC, reduceVC_iff]
+
+example (c : TDA.Persistence.Morse.MatchingInput.CertifiedMatching
+      (input (denseGraph empty)))
+    (hmax : ∀ d : TDA.Persistence.Morse.MatchingInput.CertifiedMatching
+      (input (denseGraph empty)),
+      d.pairs.length ≤ c.pairs.length) :
+    c.pairs.length = 4 ∧ c.critical.length = 3 ∧
+      (⟨empty, 0⟩ : Cslib.Complexity.VertexCoverInstance) ∈ Cslib.Complexity.VertexCover ∧
+      ((⟨empty, 0⟩ : Cslib.Complexity.VertexCoverInstance) ∈ Cslib.Complexity.VertexCover ↔
+        c.critical.length ≤ 3) := by
+  let x : Cslib.Complexity.VertexCoverInstance := ⟨empty, 0⟩
+  have hdecode : decodeFaces (reduceVC x).1 = some (input (denseGraph empty)) := by
+    rw [show x = ⟨empty, 0⟩ by rfl, empty_zero]
+    exact decodeFaces_toWire (denseGraph empty) 0
+  have hcover : x ∈ Cslib.Complexity.VertexCover := by
+    rw [Cslib.Complexity.mem_VertexCover_iff_mk]
+    exact ⟨∅, by simp, by simp [empty], rfl⟩
+  have hthreshold : (reduceVC x).2 = 4 := by
+    rw [reduceVC_threshold]
+    decide
+  have hpairLower := (reduceVC_optimal_threshold x hdecode c hmax).mp hcover
+  rw [hthreshold] at hpairLower
+  have hpairUpper : c.pairs.length ≤ 4 := by
+    have h := max_pairs_add_le (denseGraph empty) 0 (by intro S hS; omega) c
+    rw [empty_capacity] at h
+    omega
+  have hpair : c.pairs.length = 4 := by omega
+  have hlen : (input (denseGraph empty)).length = 11 := by decide +kernel
+  have hcritical : c.critical.length = 3 := by
+    have hsum := c.critical_length_add
+    omega
+  have hdecision := reduceVC_optimal_critical_threshold x hdecode c hmax
+  have hdecision' : x ∈ Cslib.Complexity.VertexCover ↔ c.critical.length ≤ 3 := by
+    simpa [hlen, hthreshold] using hdecision
+  exact ⟨hpair, hcritical, hcover, hdecision'⟩
+
+example (c : TDA.Persistence.Morse.MatchingInput.CertifiedMatching (input singleEdge))
+    (hmax : ∀ d : TDA.Persistence.Morse.MatchingInput.CertifiedMatching
+      (input singleEdge), d.pairs.length ≤ c.pairs.length) :
+    c.pairs.length = 252 ∧ c.critical.length = 86 ∧
+      (⟨empty, 1⟩ : Cslib.Complexity.VertexCoverInstance) ∉ Cslib.Complexity.VertexCover ∧
+      ((⟨empty, 1⟩ : Cslib.Complexity.VertexCoverInstance) ∈ Cslib.Complexity.VertexCover ↔
+        c.critical.length ≤ 84) := by
+  let x : Cslib.Complexity.VertexCoverInstance := ⟨empty, 1⟩
+  have hdecode : decodeFaces (reduceVC x).1 = some (input singleEdge) := by
+    rw [show x = ⟨empty, 1⟩ by rfl, reduceVC_of_lt _ (by decide)]
+    exact decodeFaces_toWire singleEdge 0
+  have hpair : c.pairs.length = 252 := by
+    refine max_pairs_of_edge singleEdge (by rw [capacity_eq]; rfl) (fun S hS => ?_)
+      ⟨{⟨0, by decide⟩}, fun e he => ?_, by simp⟩ c hmax
+    · rcases hS (⟨0, by decide⟩, ⟨1, by decide⟩) (by decide) with h | h <;>
+        exact Finset.card_pos.mpr ⟨_, h⟩
+    · have he' : e = (⟨0, by decide⟩, ⟨1, by decide⟩) :=
+        List.mem_singleton.mp he
+      subst he'
+      simp
+  have hlen : (input singleEdge).length = 590 := by decide +kernel
+  have hcritical : c.critical.length = 86 := by
+    have hsum := c.critical_length_add
+    omega
+  have hthreshold : (reduceVC x).2 = 253 := by
+    rw [reduceVC_threshold]
+    decide
+  have hdecision := reduceVC_optimal_critical_threshold x hdecode c hmax
+  have hdecision' : x ∈ Cslib.Complexity.VertexCover ↔ c.critical.length ≤ 84 := by
+    simpa [hlen, hthreshold] using hdecision
+  have hnot : x ∉ Cslib.Complexity.VertexCover := by
+    intro hx
+    have := hdecision'.mp hx
+    omega
+  exact ⟨hpair, hcritical, hnot, hdecision'⟩
 
 end TDA.Persistence.Morse.Optimal

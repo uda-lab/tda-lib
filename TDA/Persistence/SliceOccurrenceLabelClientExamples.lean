@@ -277,4 +277,22 @@ private theorem reindexed_active_matching_cost_at_two_lines
         (hMatching q hq hqcell)
     exact ⟨hcost p hp (AffineSwitch.SameCell.refl _ _), hcost q hq hcell⟩
 
+private def repeatedTokenTemplate : MatrixPresentation.SliceBarcodeTemplate 1 1 where
+  finiteTokens := Multiset.replicate 2 ((0, 0) : Fin 1 × Fin 1)
+  essentialLabels := 0
+
+private def repeatedClientLabel (_ : Fin 2) : Fin 1 × Fin 1 := (0, 0)
+
+example :
+    ∃ hlabels : (Finset.univ : Finset (Fin 2)).val.map repeatedClientLabel =
+      repeatedTokenTemplate.finiteTokens,
+      ∀ i : Fin 2,
+        (repeatedTokenTemplate.finiteTokenEquiv repeatedClientLabel hlabels i).1 =
+          repeatedClientLabel i := by
+  let hlabels : (Finset.univ : Finset (Fin 2)).val.map repeatedClientLabel =
+      repeatedTokenTemplate.finiteTokens := by decide
+  refine ⟨hlabels, ?_⟩
+  intro i
+  exact repeatedTokenTemplate.finiteTokenEquiv_label repeatedClientLabel hlabels i
+
 end TDA.Persistence.SliceOccurrenceLabelClientExamples

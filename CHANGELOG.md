@@ -41,6 +41,12 @@ cross-version compatibility promise.
   of `verifyExact` padded by false bits. The certificate length is the value of the polynomial
   `membershipBound` at the length of the encoded input. `verifyR_poly` and `verifyM_poly` are the
   machine certificates.
+- Client examples apply `reeb_npComplete`, `merge_npComplete`,
+  `reeb_fourHeightUnitRadius_npHard`, `merge_fourHeightUnitRadius_npHard`,
+  `wireCertificateCheck_iff`, `wireBits_le_encodedInput_sq`, `verify_exactLength_iff`,
+  `estimator_implies_P_eq_NP`, `finiteTokenEquiv`, `finiteTokenEquiv_label`, `emitColumn`,
+  `reduceVC_optimal_critical_threshold`, `bars_eq_of_restrictions` and `supportLabel.eq_1` on
+  concrete fixtures.
 - `TDAFrontier.Reeb.Complexity.CheckCost` runs the Reeb verifier on raw codes and bit strings in
   polynomial time. `verifyExact_eq` identifies `verifyExact` with the core `checkReeb`,
   `verifyExact_poly` is its machine certificate, and `verifyExact_iff` characterizes `reebProblem`
