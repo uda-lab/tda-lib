@@ -55,6 +55,7 @@ import TDA
 #print axioms TDA.Persistence.CoordinateShift.shift_structureMap
 #print axioms TDA.Persistence.CoordinateShift.zeroIso
 #print axioms TDA.Persistence.CoordinateShift.compIso
+#print axioms TDA.Persistence.CoordinateShift.reindexIso._proof_1
 #print axioms TDA.Persistence.CoordinateShift.zeroIso_hom_app
 #print axioms TDA.Persistence.CoordinateShift.zeroIso_inv_app
 #print axioms TDA.Persistence.CoordinateShift.compIso_hom_app
@@ -131,6 +132,7 @@ import TDA
 #print axioms TDA.Persistence.IsPointwiseShortExact.rankExact_of_section
 #print axioms TDA.Persistence.SupportInterval.fiber
 #print axioms TDA.Persistence.SupportInterval.module
+#print axioms TDA.Persistence.SupportInterval.map._proof_1
 #print axioms TDA.Persistence.SupportInterval.one
 #print axioms TDA.Persistence.SupportInterval.val_eq_zero
 #print axioms TDA.Persistence.SupportInterval.structureMap_val
@@ -9442,6 +9444,7 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.FiniteInterval.fiber_eq_classical
 #print axioms TDA.Persistence.intervalMap_eq_classical
 #print axioms TDA.Persistence.intervalModule_obj_eq_classical
+#print axioms TDA.Persistence.FiniteInterval.alive_middle
 -- TDA.Persistence.Interval: direct structure-map rank interface for Issue #1836.
 #print axioms TDA.Persistence.structureMapRank_eq_finrank_range
 #print axioms TDA.Persistence.IntegerBottleneck.Examples.empty

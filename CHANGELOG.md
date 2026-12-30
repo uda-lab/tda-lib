@@ -103,6 +103,9 @@ cross-version compatibility promise.
   `positiveSlopeRealValue_hasOpenCellFormula` and `positiveSlopeForms_hasSideForms` supply the
   premises of `AffineRatioArrangement.exists_candidate_dominating`, and
   `exists_positiveSlope_candidate_dominating` is the resulting domination by a candidate point.
+- `SupportInterval.map` is the linear map between supported fibers at any two indices;
+  `FiniteInterval.alive_middle` preserves interval membership between live endpoints, and
+  `CoordinateShift.reindexIso` identifies pointwise-equal reindexings of a persistence module.
 - `TDA.Persistence.MatrixPresentationSliceTemplateLabels` reindexes slice templates to client
   occurrence labels. `MatrixPresentation.SliceBarcodeTemplate.finitePart_toDiagram` gives the
   finite part of an evaluated template; `finiteTokens_eq_of_finitePart` recovers the finite
@@ -148,6 +151,9 @@ cross-version compatibility promise.
   `boundary_apply_binary` and `mem_coordinateCycles_binary`, with unchanged names and statements.
   `TDA.Simplicial.Patch.pair_of_card_two_subset_triple` and
   `TDA.Simplicial.Localization.strip_hyps` are public.
+- `TDA.Simplicial.ChainComplex` exposes the adjusted deletion swap and signed pair-deletion
+  terms, with the involution, distinctness, face-order, pair-cancellation, boundary-expansion
+  and total-cancellation laws.
 - `LabeledSupportIntervalPresentation` in `TDA.Persistence.LabeledOccurrencePresentation` lets
   a client present a left-bounded pointwise finite-dimensional module by finite and essential
   occurrence labels. Its `finiteOccurrenceEquiv` and `essentialOccurrenceEquiv` identify the
