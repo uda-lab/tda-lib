@@ -1005,10 +1005,9 @@ cross-version compatibility promise.
   proving symmetry. Fixtures cover zero tokens, inactive vertices, an isolated vertex,
   parallel arcs and a multi-pivot path.
 
-- Volume sources (#1784): `docs/math/references.md` registers, as background and from
-  bibliographic metadata records only, `Obayashi18-VoR` (profile **U**),
-  `Obayashi17-1712.05103` (**AR**, exact arXiv version unresolved) and `Obayashi23-VoR`
-  (**CC4**).
+- Volume-source register: docs/math/references.md records an original, located background
+  summary for Obayashi23-VoR. Its CC BY 4.0 notice and third-party credit-line scope are
+  recorded.
 
 - Natural identification of active-token classes with the existing finite-data component
   cosheaf, in `TDA.Reeb.Complexity.TokenEquiv`. `partsEquiv` identifies `Parts S L I` with
