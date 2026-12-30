@@ -8438,8 +8438,9 @@ witness when only one diagram has tokens.
 #### Membership in NP
 
 Import `TDAFrontier.Reeb.Complexity.Membership` for `reeb_mem_NP` and `merge_mem_NP`: these NP
-results use `encDecision` for valid finite common-grid codes, with the nonnegative rational radius
-supplied in the input. The merge language also requires valid merge syntax.
+results use `encDecision` for valid finite common-grid codes whose shared heights form a strictly
+increasing list of rationals, with the nonnegative rational radius supplied in the input. The
+merge language also requires valid merge syntax.
 
 A certificate for `x` has the length `membershipBound.eval (encDecision x).length`, which is
 `20 * (L + 1) ^ 4` for a code of `L` bits. Its first `payload x` bits are a witness for
@@ -8451,8 +8452,9 @@ directly. `verifyR_poly` and `verifyM_poly` are the machine certificates.
 
 Import `TDAFrontier.Reeb.Complexity.Hardness` for `reeb_npComplete` and `merge_npComplete`:
 Reeb interleaving and strict-cut merge interleaving are NP-complete under `encDecision` for valid
-finite common-grid codes with the nonnegative rational radius supplied in the input. The merge
-language also requires valid merge syntax.
+finite common-grid codes whose shared heights form a strictly increasing list of rationals, with
+the nonnegative rational radius supplied in the input. The merge language also requires valid
+merge syntax.
 `reeb_fourHeightUnitRadius_npHard` and `merge_fourHeightUnitRadius_npHard` state that both
 problems are NP-hard already for the codes with the heights `0, 3, 4, 5` and radius one, which
 `fourHeightUnitRadius` describes.
