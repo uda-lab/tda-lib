@@ -51,7 +51,8 @@ theorem nat_one_is_unused : 1 ∉ usedVertices natSingletonComplex := by
   rw [hface] at hs
   norm_num [natSingletonFace] at hs
 
-theorem nat_ambient_is_infinite : Set.Infinite (Set.univ : Set Nat) := Set.infinite_univ
+/-- The ambient vertex type `Nat` is infinite for the finite `natSingletonComplex` fixture. -/
+theorem nat_ambient_is_infinite : Infinite Nat := inferInstance
 
 private def natPair : PreAbstractSimplicialComplex Nat :=
   singletonFace 0 ⊔ singletonFace 1
