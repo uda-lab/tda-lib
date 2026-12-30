@@ -2195,7 +2195,7 @@ if [ -n "$pycache_dirs" ]; then
 fi
 echo "Python bytecode cache guard OK"
 
-# #1905: reject include_str only in project Lean code; comments and string contents are ignored.
+# #1905/#1973: comments are ignored; balanced-brace regions in ordinary strings are scanned.
 include_str_case() {
   local name="$1" want="$2" source_path="${3:-TDA/Fixture.lean}" \
     fixture="$tmp/include-str-$1" got output expected
@@ -2227,6 +2227,12 @@ include_str_case() {
     exit 1
   fi
 }
+if grep -Eq '^[[:space:]]*declare[[:space:]]+-A([[:space:]]|$)' \
+    scripts/check-no-include-str.sh; then
+  echo 'FAIL [include-str:bash-3.2-record-tracking]: associative arrays are unsupported' >&2
+  exit 1
+fi
+echo 'PASS [include-str:bash-3.2-record-tracking]'
 include_str_case code 1 <<'EOF'
 def source : String := include_str "fixture.txt"
 EOF
