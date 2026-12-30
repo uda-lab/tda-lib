@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Fail if project Lean source code contains `include_str`, which reads a file at elaboration
 # time and can make a module depend on non-Lean files that change detection would otherwise miss.
-# Comments and string literals are ignored by the shared Lean lexer.
+# The stable scan checks balanced-brace regions inside ordinary string literals.
 # The lexer does not recognise every interpolation form; this guard inherits those accepted limits
 # (see Issue #1954).
 # Escaped names spelled `«include_str»` may also be rejected; this is fail-closed.
@@ -21,7 +21,7 @@ scan_list="$tmp/scan-sources"
 scan_dir="$tmp/scan"
 
 read_source_records() {
-  local mode="$1" label="$2" records="$3" stream last_byte expected_count count record
+  local mode="$1" label="$2" records="$3" stream last_byte expected_count count record seen_record
   stream="$tmp/$label-stream"
   if ! python3 -I -B "$ROOT/scripts/lib/build-change-classifier.py" "$mode" > "$stream"; then
     echo "ERROR: cannot read project Lean $label." >&2
@@ -42,7 +42,7 @@ read_source_records() {
   fi
   expected_count=$((10#$expected_count))
   count=0
-  declare -A seen_records=()
+  local -a seen_records=()
   if ! : > "$records"; then
     echo "ERROR: cannot write project Lean $label records." >&2
     exec 3<&-
@@ -59,12 +59,16 @@ read_source_records() {
       exec 3<&-
       return 1
     fi
-    if [[ -n "${seen_records[$record]+present}" ]]; then
-      echo "ERROR: project Lean $label repeats '$record'." >&2
-      exec 3<&-
-      return 1
+    if (( count > 0 )); then
+      for seen_record in "${seen_records[@]}"; do
+        if [ "$seen_record" = "$record" ]; then
+          echo "ERROR: project Lean $label repeats '$record'." >&2
+          exec 3<&-
+          return 1
+        fi
+      done
     fi
-    seen_records[$record]=1
+    seen_records[$count]="$record"
     if ! printf '%s\0' "$record" >> "$records"; then
       echo "ERROR: cannot write project Lean $label records." >&2
       exec 3<&-
