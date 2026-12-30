@@ -38,8 +38,7 @@ theorem val_eq_zero (S : Set P) {p : P} (hp : p ∉ S)
     (x : fiber (k := k) S p) : (x : k) = 0 := by
   simpa [fiber, hp] using x.property
 
-/-- A linear map from the supported fiber at `p` to the supported fiber at `q`. -/
-noncomputable def map (S : Set P) {p q : P} :
+private noncomputable def map (S : Set P) {p q : P} :
     fiber (k := k) S p →ₗ[k] fiber (k := k) S q := by
   classical
   exact if h : p ∈ S ∧ q ∈ S then

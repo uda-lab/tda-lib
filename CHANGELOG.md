@@ -103,8 +103,7 @@ cross-version compatibility promise.
   `positiveSlopeRealValue_hasOpenCellFormula` and `positiveSlopeForms_hasSideForms` supply the
   premises of `AffineRatioArrangement.exists_candidate_dominating`, and
   `exists_positiveSlope_candidate_dominating` is the resulting domination by a candidate point.
-- `SupportInterval.map` is the linear map between supported fibers at any two indices;
-  `FiniteInterval.alive_middle` preserves interval membership between live endpoints, and
+- `FiniteInterval.alive_middle` preserves interval membership between live endpoints, and
   `CoordinateShift.reindexIso` identifies pointwise-equal reindexings of a persistence module.
 - `TDA.Persistence.MatrixPresentationSliceTemplateLabels` reindexes slice templates to client
   occurrence labels. `MatrixPresentation.SliceBarcodeTemplate.finitePart_toDiagram` gives the

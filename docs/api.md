@@ -4489,9 +4489,6 @@ existence and uniqueness of the barcode on a finite chain, the classification by
 uniqueness of a positive real realization, equality of the diagrams of filters with
 isomorphic sublevel modules, and the real interval decomposition.
 
-For a set `S` and indices `p` and `q`, `SupportInterval.map S` is the linear map from
-the supported fiber at `p` to the supported fiber at `q`.
-
 Over a linearly ordered index type,
 `SupportInterval.exists_smul_id` states that every endomorphism of
 `SupportInterval.module S hS` is a scalar multiple of the identity, and

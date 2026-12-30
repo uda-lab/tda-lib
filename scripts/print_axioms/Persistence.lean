@@ -132,7 +132,6 @@ import TDA
 #print axioms TDA.Persistence.IsPointwiseShortExact.rankExact_of_section
 #print axioms TDA.Persistence.SupportInterval.fiber
 #print axioms TDA.Persistence.SupportInterval.module
-#print axioms TDA.Persistence.SupportInterval.map._proof_1
 #print axioms TDA.Persistence.SupportInterval.one
 #print axioms TDA.Persistence.SupportInterval.val_eq_zero
 #print axioms TDA.Persistence.SupportInterval.structureMap_val
