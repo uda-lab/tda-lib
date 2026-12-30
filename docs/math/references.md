@@ -528,7 +528,7 @@ Registered under #1170, parent #1166. The catalogue records below come from #117
   reproduced.
 
 <a id="Obayashi23-VoR"></a>
-### Obayashi23-VoR — stable and optimal volumes, journal version of record (background; CC4)
+### Obayashi23-VoR — stable and optimal volumes (background; source comparison #1984; CC4)
 
 - **Identity/version:** Ippei Obayashi (sole author in the record; ORCID
   [0000-0002-7207-7280](https://orcid.org/0000-0002-7207-7280), recorded as not
@@ -647,8 +647,7 @@ Registered under #1170, parent #1166. The catalogue records below come from #117
 
   `exists_persistentVolume_of_isPersistencePair` derives nonemptiness of the constraint set
   from the existing pair reduction; Eq. 10 locates the set and is not a source locator for a
-  separate existence theorem. The article's attribution of Theorem B and the Eq. 10
-  definition to Obayashi (2018), and comparison with that cited work's text, remain
+  separate existence theorem. Comparison with the cited Obayashi (2018) text remains
   outstanding.
 
   The article attributes its Theorem B discussion to Obayashi (2018), and Theorems C–D to
