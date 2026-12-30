@@ -188,6 +188,33 @@ frontier_gate_scripts="$(
   grep -oE 'scripts/[A-Za-z0-9_./-]+[.](sh|awk|py|lean)' "$ROOT/scripts/check.sh" \
     | grep -vxE 'scripts/check-(incremental|comparator)[.]sh'
 )"
+if python3 -I -B - "$classifier" "$frontier_gate_scripts" <<'PY'
+import ast
+import pathlib
+import sys
+
+module = ast.parse(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))
+assignments = [
+    node
+    for node in module.body
+    if isinstance(node, ast.Assign)
+    and any(isinstance(target, ast.Name) and target.id == "FRONTIER_GATE_SCRIPTS"
+            for target in node.targets)
+]
+if len(assignments) != 1:
+    sys.exit("expected one FRONTIER_GATE_SCRIPTS inventory")
+actual = set(ast.literal_eval(assignments[0].value))
+expected = {path.encode() for path in sys.argv[2].splitlines() if path}
+missing = sorted(expected - actual)
+extra = sorted(actual - expected)
+if missing or extra:
+    sys.exit(f"Frontier gate inventory mismatch; missing={missing!r}, extra={extra!r}")
+PY
+then
+  pass classifier_frontier_gate_inventory_matches_call_closure
+else
+  fail classifier_frontier_gate_inventory_matches_call_closure "inventory differs from the fixture"
+fi
 missed=""
 while IFS= read -r script; do
   printf '%s\0' "$script" > "$paths"
