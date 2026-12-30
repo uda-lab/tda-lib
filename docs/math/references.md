@@ -586,11 +586,12 @@ Registered under #1170, parent #1166. The catalogue records below come from #117
   infimum, geometric versus functor interleavings, open versus closed sublevel cuts, an
   infinite root ray versus a common cap, disconnected graphs, valence restrictions, exact
   input encoding and both GI reductions. Any missing merge-tree extension is a library
-  argument, not a source claim.
+  argument, not a source claim. No agent opens its text (profile **AR**).
 - **Rights/evidence:** **AR** on the unsuffixed DataCite DOI record, which gives `version: 2`.
   Its `rightsList` names the arXiv.org perpetual, non-exclusive distribution license at
   `http://arxiv.org/licenses/nonexclusive-distrib/1.0/`; it gives no content-version or start date.
-  The exact-version license link or banner is not established by this metadata, and no
+  The exact-version license link or banner is not established by this metadata, so the
+  per-version grant remains unresolved. The AR conditions of the profile table apply; no
   article-specific CC BY 3.0/4.0 license is recorded. Metadata checked 2026-12-30 UTC; no
   source prose or figures are reproduced.
 
@@ -614,11 +615,13 @@ Registered under #1170, parent #1166. The catalogue records below come from #117
   citation scope only; no source-result match is claimed. The
   comparison of these Lean statements with the article text has not been made. The footnote,
   its exact statement and hypotheses, and whether it proves any merge-tree extension remain
-  unverified; a missing extension remains a library argument.
+  unverified; a missing extension remains a library argument. No agent opens its text
+  (profile **AR**).
 - **Rights/evidence:** **AR** on the unsuffixed DataCite DOI record, which gives `version: 2`.
   Its `rightsList` names the arXiv.org perpetual, non-exclusive distribution license at
   `http://arxiv.org/licenses/nonexclusive-distrib/1.0/`; it gives no content-version or start date.
-  The exact-version license link or banner is not established by this metadata, and no
+  The exact-version license link or banner is not established by this metadata, so the
+  per-version grant remains unresolved. The AR conditions of the profile table apply; no
   article-specific CC BY 3.0/4.0 license is recorded. Metadata checked 2026-12-30 UTC; no
   source prose or figures are reproduced.
 
@@ -632,8 +635,9 @@ Registered under #1170, parent #1166. The catalogue records below come from #117
   ([Crossref record](https://api.crossref.org/works/10.1145/3185466)).
 - **Use/classification:** Issue [#1646](https://github.com/uda-lab/tda-lib/issues/1646)
   identifies this journal DOI. Parent [#1625](https://github.com/uda-lab/tda-lib/issues/1625)
-  relays an unverified footnote pointer for a possible merge-tree extension, not an exact
-  theorem or footnote locator. Relevant independent statements include
+  relays a footnote for the preprint as background for a possible merge-tree extension; its
+  pointer and exact locator are unverified, and its presence in this journal version has not
+  been established. Relevant independent statements include
   `TDA.Reeb.Complexity.fits_of_treeAt` and the Frontier declarations
   `TDA.Reeb.Complexity.merge_npComplete`,
   `TDA.Reeb.Complexity.merge_fourHeightUnitRadius_npHard`,
@@ -654,14 +658,15 @@ Registered under #1170, parent #1166. The catalogue records below come from #117
 ### EdelsbrunnerParsa14-SODA — sparse rank and Betti numbers (metadata only)
 
 - **Identity/version:** H. Edelsbrunner; S. Parsa. *On the Computational Complexity of Betti
-  Numbers: Reductions from Matrix Rank*. SODA 2014, pp. 152–160, DOI
-  `10.1137/1.9781611973402.11`
-  ([Crossref record](https://api.crossref.org/works/10.1137/1.9781611973402.11)); the record
-  identifies a proceedings article published 2013-12-18.
+  Numbers: Reductions from Matrix Rank*. The Issue identifies SODA 2014; Crossref names the
+  Twenty-Fifth Annual ACM-SIAM Symposium on Discrete Algorithms as the event and container
+  title, gives no event year, and records publication/issue on 2013-12-18. The proceedings
+  article is pp. 152–160, DOI `10.1137/1.9781611973402.11`
+  ([Crossref record](https://api.crossref.org/works/10.1137/1.9781611973402.11)).
 - **Use/classification:** Issue [#1648](https://github.com/uda-lab/tda-lib/issues/1648)
   identifies this manifestation. Parent [#1627](https://github.com/uda-lab/tda-lib/issues/1627)
-  relays Theorem 3.1 (the source's own numbering) as an unverified locator for a sparse F₂
-  matrix-rank reduction to a Betti number; its output component is unverified. The current
+  relays the unverified label Theorem 3.1 for a sparse F₂ matrix-rank reduction to a Betti
+  number; its output component is unverified. The current
   TDA declarations include
   `TDA.Simplicial.Patch.run_correctness`, `TDA.Simplicial.Patch.linear_work` and
   `TDA.Simplicial.Patch.oracle_decode`. This records citation scope only; no source-result
@@ -674,7 +679,10 @@ Registered under #1170, parent #1166. The catalogue records below come from #117
   `rank A + β₂(K(A), F₂) = c` for an r-row, c-column matrix from one ordinary β₂ query, with
   O(1+r+c+N) word work on column lists, where N counts incidences. A linear output size alone
   is not a time bound, and an input-size convention based only on nonzeros still needs the
-  separate empty-dimension normalization.
+  separate empty-dimension normalization. `TDA.Simplicial.Patch.linear_work` and
+  `TDA.Simplicial.Patch.run_work_exact` bound the evaluator's assigned charge; the per-row,
+  per-column and per-record budgets rest on hand tallies that Lean does not check. Their
+  derivation by evaluating counted primitives remains outstanding in #1974.
 - **Rights/evidence:** **U**. Crossref has no `license` entry (`license: null`); its listed
   link is for similarity checking, not reuse. Metadata checked 2026-12-30 UTC; no source prose
   or figures are reproduced.
@@ -739,8 +747,8 @@ Registered under #1170, parent #1166. The catalogue records below come from #117
 - **Rights/evidence:** **U**. Crossref has one `license` entry for `content-version: tdm`,
   starting 2011-01-14 with `delay-in-days: 0` and URL `http://www.springer.com/tdm`; this is
   not an article-specific CC BY reuse license. Its version-of-record links are marked for text
-  mining, which is not a reuse license. Metadata checked 2026-12-30 UTC; no source prose or
-  figures are reproduced.
+  mining and similarity checking; neither link is a reuse license. Metadata checked
+  2026-12-30 UTC; no source prose or figures are reproduced.
 
 <a id="JoswigPfetsch04-arXivv1"></a>
 ### JoswigPfetsch04-arXivv1 — optimal Morse matchings (metadata only)
