@@ -912,7 +912,7 @@ retained column count and a numeric-word envelope. `run_fst`, `run_columnCount`,
 `s.cols.length`, and the parser result with the stream;
 `run_wire_length` gives `15 * s.r + 114 * mass s.ports + 61 * s.cols.length + 19`.
 `run_work_exact` gives the exact value of the accumulated word-operation count
-`476 * s.r + 2483 * s.cols.length + 5592 * mass s.ports + 474`. `emitColumnCounted_work`
+`476 * s.r + 2483 * s.cols.length + 5592 * mass s.ports + 490`. `emitColumnCounted_work`
 gives the exact column contribution `3333 * k + 1217` after evaluating counted primitives,
 including structural append work `7 * xs.length + 2`; `emitColumnCounted_value` proves that the
 counted evaluator's output equals the existing `emitColumn` stream. Row emission, column
@@ -922,7 +922,8 @@ not a machine-model running time. The
 public `run_work_bound` constant, the `linear_work` witness, and the work conjunct of
 `run_correctness` changed from `4096` to `16384`: the evaluated per-occurrence cost exceeds the
 earlier assigned envelope. For one column with 20 occurrences, work plus one is
-`115274 > 4096 * 24 = 98304`, so the earlier constant is insufficient. The bound is
+`115290 > 4096 * 24 = 98304`, so the earlier constant is insufficient.
+`run_word_bound` keeps the separate `4096` numeric-word envelope. The bound is
 `16384 * scale s`, where `scale s = 2 + s.cols.length + mass s.ports + s.r`. The returned
 `wordBound` remains `4096 * (2 + r + c + N) - 1`, using the equivalent construction
 `4096 * (1 + r + c + N) + 4095` so the multiplication intermediate also fits in the envelope.

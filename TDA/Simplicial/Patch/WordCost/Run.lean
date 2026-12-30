@@ -1588,8 +1588,31 @@ private def Counted.runEval (s : Sparse) : Counted RunPayload :=
                             Counted.tick.bind fun _ =>
                               Counted.pure ⟨stream, wire, columnCount, bound⟩
 
+private def Counted.finishRunEval (run : Counted RunPayload) : Counted RunResult :=
+  run.bind fun payload =>
+    Counted.readField payload.stream fun stream =>
+      Counted.readField payload.wire fun wire =>
+        Counted.readField payload.columnCount fun columnCount =>
+          Counted.readField payload.wordBound fun wordBound =>
+            Counted.readField run.work fun baseWork =>
+              (Counted.natOp (baseWork + 16)).bind fun work =>
+                Counted.tick.bind fun _ =>
+                  Counted.pure ⟨stream, wire, work, columnCount, wordBound⟩
+
+@[simp] private theorem Counted.finishRunEval_value (run : Counted RunPayload) :
+    (Counted.finishRunEval run).value =
+      ⟨run.value.stream, run.value.wire, run.work + 16,
+        run.value.columnCount, run.value.wordBound⟩ := by
+  simp [Counted.finishRunEval, Counted.bind_value, Counted.readField_value,
+    Counted.natOp, Counted.tick, Counted.charge, Counted.pure]
+
+private theorem Counted.finishRunEval_work (run : Counted RunPayload) :
+    (Counted.finishRunEval run).work = run.work + 16 := by
+  simp [Counted.finishRunEval, Counted.bind_work, Counted.readField_work,
+    Counted.natOp_work, Counted.tick, Counted.charge, Counted.pure_work]
+
 private def Counted.run (s : Sparse) : Counted (List Record) :=
-  let result := Counted.runEval s
+  let result := Counted.finishRunEval (Counted.runEval s)
   result.bind fun output =>
     Counted.readField output.stream fun stream =>
       Counted.readField result.work fun _ =>
@@ -1601,19 +1624,14 @@ private theorem Counted.run_value (s : Sparse) :
     Counted.tick, Counted.charge, Counted.pure]
 
 private theorem Counted.run_work (s : Sparse) :
-    (Counted.run s).work = (Counted.runEval s).work + 7 := by
+    (Counted.run s).work = (Counted.finishRunEval (Counted.runEval s)).work + 7 := by
   simp [Counted.run, Counted.bind_work, Counted.readField_work,
     Counted.tick, Counted.charge, Counted.pure]
 
-/-- Emit and serialize the B7 stream, with work obtained from counted operations under the unit
-table above. The returned numeric-word envelope is evaluated from its arithmetic steps. -/
+/-- Emit and serialize the B7 stream. Its work, including the result fields and word envelope,
+is obtained from counted operations under the unit table above. -/
 def runEval (s : Sparse) : RunResult :=
-  let counted := Counted.runEval s
-  { stream := counted.value.stream
-    wire := counted.value.wire
-    work := counted.work
-    columnCount := counted.value.columnCount
-    wordBound := counted.value.wordBound }
+  (Counted.finishRunEval (Counted.runEval s)).value
 
 /-- The output stream and its evaluated word-operation charge. -/
 def run (s : Sparse) : List Record × ℕ :=
@@ -1913,7 +1931,7 @@ theorem run_wire_length (s : Sparse) :
   rw [hw, runEval_stream]
   exact emit_wire_length s
 
-private theorem Counted.runEval_work_exact (s : Sparse) :
+private theorem Counted.runEval_payload_work_exact (s : Sparse) :
     (Counted.runEval s).work =
       476 * s.r + 2483 * s.cols.length + 5592 * mass s.ports + 467 := by
   cases s with
@@ -1957,10 +1975,15 @@ private theorem Counted.runEval_work_exact (s : Sparse) :
         hrows, hcolumns, hserialized]
       omega
 
+private theorem Counted.runEval_work_exact (s : Sparse) :
+    (Counted.finishRunEval (Counted.runEval s)).work =
+      476 * s.r + 2483 * s.cols.length + 5592 * mass s.ports + 483 := by
+  rw [Counted.finishRunEval_work, Counted.runEval_payload_work_exact]
+
 /-- Exact source-equation word-operation count obtained from the counted evaluation. -/
 theorem run_work_exact (s : Sparse) :
     (run s).2 =
-      476 * s.r + 2483 * s.cols.length + 5592 * mass s.ports + 474 := by
+      476 * s.r + 2483 * s.cols.length + 5592 * mass s.ports + 490 := by
   change (Counted.run s).work = _
   rw [Counted.run_work, Counted.runEval_work_exact]
 
@@ -2020,14 +2043,16 @@ private theorem run_counter_components_bound (s : Sparse) :
     omega
   rw [hmass] at htotal
   constructor
-  · change (rowRun s.r).work ≤ (Counted.runEval s).work
+  · change (rowRun s.r).work ≤ (Counted.finishRunEval (Counted.runEval s)).work
     rw [hrow, htotal]
     omega
   constructor
-  · change (Counted.columnRun (3 * s.r) s.cols).work ≤ (Counted.runEval s).work
+  · change (Counted.columnRun (3 * s.r) s.cols).work ≤
+      (Counted.finishRunEval (Counted.runEval s)).work
     rw [hcolumn, htotal]
     omega
-  · change (serializationRun (runEval s).stream).work ≤ (Counted.runEval s).work
+  · change (serializationRun (runEval s).stream).work ≤
+      (Counted.finishRunEval (Counted.runEval s)).work
     rw [hserialization, htotal]
     omega
 

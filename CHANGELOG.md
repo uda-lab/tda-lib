@@ -891,7 +891,7 @@ cross-version compatibility promise.
   `run_wire_roundtrip` connect the parser and stream to B7 emission; `run_wire_length` counts
   record tags and vertex words. For declared rows `r`, columns `c`, and occurrences `N`,
   `run_work_exact` gives the evaluated word-operation count
-  `476 * r + 2483 * c + 5592 * N + 474`.
+  `476 * r + 2483 * c + 5592 * N + 490`.
   `emitColumnCounted_work` gives the exact column work `3333 * k + 1217` after evaluating
   counted primitives, including structural append work `7 * xs.length + 2`;
   `emitColumnCounted_value` proves that the output equals the existing `emitColumn` stream. Row
@@ -901,8 +901,8 @@ cross-version compatibility promise.
   public `run_work_bound` constant, the `linear_work` witness, and the work conjunct of
   `run_correctness` changed from `4096` to `16384`: the evaluated per-occurrence cost exceeds the
   earlier assigned envelope. For one column with 20 occurrences, work plus one is
-  `115274 > 4096 * 24 = 98304`, so the earlier constant is insufficient. `run_word_bound` keeps the separate
-  `4096` numeric-word envelope. The evaluator retains
+  `115290 > 4096 * 24 = 98304`, so the earlier constant is insufficient.
+  `run_word_bound` keeps the separate `4096` numeric-word envelope. The evaluator retains
   column and occurrence counts without a second indexed mass traversal. `oracle_decode` applies
   B6's rank recovery to the retained count. `run_correctness` proves the face-set, parser and
   work facts unconditionally, and uses the single ordinary F₂ `beta2` answer contract to decode
