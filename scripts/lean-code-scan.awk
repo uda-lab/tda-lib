@@ -18,7 +18,10 @@
 # `import` inside a command body is never reported, and takes each line number from the same
 # tokens it recognises imports in. mode=body prints what is left of a file without its comments
 # and header imports: the text of every non-blank line, literals included, with each comment
-# replaced by a space (scripts/check-pin-types.sh compares two versions of a file by it). A line
+# replaced by a space.
+# mode=pin-body preserves source rows with comment text removed and comment boundaries joined
+# by a token separator; comment-only rows are omitted, and blank rows are kept so the pin-type
+# classifier can remove complete header import rows separately. A line
 # holding both an import and a later command is printed whole. mode=import and mode=imports may be invoked on multiple files;
 # state resets per file, and the accumulated per-file import list is only resolved once the
 # whole file has been scanned (at the next file's FNR==1, or at END for the last file), so a
@@ -112,6 +115,8 @@ function resetLexer() {
 function scanLine(input, file, row) {
   line = input; code = ""; inLine = 0; trailing = ""
   n = length(line); i = 1; text = ""; joined = 0; last = 1; skipping = 0
+  pinText = ""; pinCopyStart = 1; pinSawComment = depth > 0 || holeCmt > 0
+  pinPendingSpace = pinSawComment
   while (i <= n) {
     c = substr(line, i, 1); two = substr(line, i, 2)
     if (mode == "body") {                          # copy what the previous step consumed
@@ -130,15 +135,31 @@ function scanLine(input, file, row) {
     }
     if (inStr && hole > 0) {                       # inside an interpolation hole: Lean code
       if (holeCmt > 0) {                            # block comment inside the hole
-        if (two == "-/") { holeCmt--; i += 2; continue }
+        if (two == "-/") {
+          holeCmt--
+          if (mode == "pin-body" && holeCmt == 0) pinCopyStart = i + 2
+          i += 2; continue
+        }
         if (two == "/-") { holeCmt++; i += 2; continue }
         i++; continue
       }
       if (inLine) { i++; continue }                # `--` inside a hole: rest of line is comment
       if (holeStr) { if (c == "\\") { i += 2; continue } if (c == "\"") holeStr = 0; i++; continue }
       if (substr(line, i, LG) == G) { j = skipGuillemets(line, i); code = code opaqueEscape(line, i, j); i = j; continue }
-      if (two == "/-") { holeCmt = 1; if (!plainHoles) code = code " "; i += 2; continue }
-      if (two == "--") { inLine = 1; trailing = substr(line, i); i += 2; continue }
+      if (two == "/-") {
+        if (mode == "pin-body") {
+          pinCommentStart(substr(line, pinCopyStart, i - pinCopyStart))
+          pinCopyStart = i + 2
+        }
+        holeCmt = 1; if (!plainHoles) code = code " "; i += 2; continue
+      }
+      if (two == "--") {
+        if (mode == "pin-body") {
+          pinCommentStart(substr(line, pinCopyStart, i - pinCopyStart))
+          pinCopyStart = n + 1
+        }
+        inLine = 1; trailing = substr(line, i); i += 2; continue
+      }
       if (c == "\"") {
         if (holeMode) rememberQuote(row, i)
         if (!plainHoles && interpolationStart(code, 1)) {
@@ -171,7 +192,11 @@ function scanLine(input, file, row) {
       i++; continue
     }
     if (depth > 0) {
-      if (two == "-/") { depth--; i += 2; continue }
+      if (two == "-/") {
+        depth--
+        if (mode == "pin-body" && depth == 0) pinCopyStart = i + 2
+        i += 2; continue
+      }
       if (two == "/-") { depth++; i += 2; continue }
       i++; continue
     }
@@ -182,8 +207,20 @@ function scanLine(input, file, row) {
       code = code (keepEscapes ? substr(line, i, j - i) : opaqueEscape(line, i, j))
       i = j; continue
     }
-    if (two == "--") { inLine = 1; trailing = substr(line, i); i += 2; continue }
-    if (two == "/-") { depth++; code = code " "; i += 2; continue }   # a comment separates tokens
+    if (two == "--") {
+      if (mode == "pin-body") {
+        pinCommentStart(substr(line, pinCopyStart, i - pinCopyStart))
+        pinCopyStart = n + 1
+      }
+      inLine = 1; trailing = substr(line, i); i += 2; continue
+    }
+    if (two == "/-") {
+      if (mode == "pin-body") {
+        pinCommentStart(substr(line, pinCopyStart, i - pinCopyStart))
+        pinCopyStart = i + 2
+      }
+      depth++; code = code " "; i += 2; continue
+    }   # a comment separates tokens
     if (c == "\"") {
       if (holeMode) rememberQuote(row, i)
       inStr = 1; rawHashes = -1; interp = interpolationStart(code)
@@ -222,11 +259,29 @@ function scanLine(input, file, row) {
     }
     sub(/[[:space:]]+$/, "", text)
     if (hdone && text != "") print text
+  } else if (mode == "pin-body") {
+    if (pinCopyStart <= n && depth == 0 && holeCmt == 0 && !inLine)
+      pinAppend(substr(line, pinCopyStart))
+    if (!pinSawComment || pinText ~ /[^[:space:]]/) print pinText
   } else if (mode == "comparator-code") {
     baseCode[row] = code
   } else {
     print "lean-code-scan.awk: unknown mode '" mode "'" > "/dev/stderr"; exit 2
   }
+}
+function pinCommentStart(segment) {
+  sub(/[[:space:]]+$/, "", segment)
+  pinAppend(segment)
+  pinSawComment = 1
+  pinPendingSpace = 1
+}
+function pinAppend(segment) {
+  if (pinPendingSpace) {
+    sub(/^[[:space:]]+/, "", segment)
+    if (segment ~ /[^[:space:]]/ && pinText ~ /[^[:space:]]/) pinText = pinText " " segment
+    else pinText = pinText segment
+    pinPendingSpace = 0
+  } else pinText = pinText segment
 }
 END {
   checkNestedInterpolation()

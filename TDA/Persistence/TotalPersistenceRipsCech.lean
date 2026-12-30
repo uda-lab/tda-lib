@@ -247,24 +247,6 @@ private theorem finitePart_add' {β : Type*} [LinearOrder β]
   unfold finitePart
   exact Multiset.filterMap_add _ _ _
 
-private theorem finitePart_finiteEmbed' {β : Type*} [LinearOrder β]
-    (s : Multiset (β × β)) :
-    finitePart (s.map (fun p => (p.1, (p.2 : WithTop β)))) = s := by
-  unfold finitePart
-  rw [Multiset.filterMap_map]
-  induction s using Multiset.induction_on with
-  | empty => rfl
-  | @cons p s ih => simp [ih]
-
-private theorem finitePart_essentialEmbed' {β : Type*} [LinearOrder β]
-    (s : Multiset β) :
-    finitePart (s.map (fun b => (b, (⊤ : WithTop β)))) = 0 := by
-  unfold finitePart
-  rw [Multiset.filterMap_map]
-  induction s using Multiset.induction_on with
-  | empty => rfl
-  | @cons b s ih => simp [ih]
-
 private theorem finitePart_dgm_card_le_templatePairs (e : CompatibleOrder f)
     (n : ℕ) :
     (finitePart (dgm k f n).points).card ≤ (faceTemplatePairs k e n).card := by
@@ -278,7 +260,8 @@ private theorem finitePart_dgm_card_le_templatePairs (e : CompatibleOrder f)
         ((faceTemplateEssential k e n).map (birthValue f e)).map
           (fun b => (b, (⊤ : WithTop α))))).card ≤
       (faceTemplatePairs k e n).card
-  rw [finitePart_add', finitePart_finiteEmbed', finitePart_essentialEmbed']
+  rw [finitePart_add', TDA.Persistence.finitePart_finiteEmbed,
+    TDA.Persistence.finitePart_essentialEmbed]
   simp only [add_zero]
   exact
     (Multiset.card_le_card
@@ -292,15 +275,6 @@ private theorem essentialPart_add' {β : Type*} [LinearOrder β]
     essentialPart (s + t) = essentialPart s + essentialPart t := by
   unfold essentialPart
   exact Multiset.filterMap_add _ _ _
-
-private theorem essentialPart_finiteEmbed' {β : Type*} [LinearOrder β]
-    (s : Multiset (β × β)) :
-    essentialPart (s.map (fun p => (p.1, (p.2 : WithTop β)))) = 0 := by
-  unfold essentialPart
-  rw [Multiset.filterMap_map]
-  induction s using Multiset.induction_on with
-  | empty => rfl
-  | @cons p s ih => simp [ih]
 
 private theorem essentialPart_essentialEmbed' {β : Type*} [LinearOrder β]
     (s : Multiset β) :
@@ -323,7 +297,8 @@ private theorem essentialPart_dgm_card_le_templateEssential (e : CompatibleOrder
         ((faceTemplateEssential k e n).map (birthValue f e)).map
           (fun b => (b, (⊤ : WithTop α))))).card ≤
       (faceTemplateEssential k e n).card
-  rw [essentialPart_add', essentialPart_finiteEmbed', essentialPart_essentialEmbed']
+  rw [essentialPart_add', TDA.Persistence.essentialPart_finiteEmbed,
+    essentialPart_essentialEmbed']
   simp
 
 /-- The finite bar count is bounded by the number of `(n+2)`-vertex faces. -/

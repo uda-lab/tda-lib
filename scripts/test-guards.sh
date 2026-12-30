@@ -1966,9 +1966,9 @@ rm "$mr/TDA/A.lean";                                 mode_case deleted_file advi
 printf 'import TDA.A\nimport TDA.C\n' > "$mr/TDA.lean"; mode_case root_import strict
 edit_a '/Data.Set.Basic/d'; printf 'v5\n' > "$mr/lean-toolchain"; mode_case import_and_toolchain advisory
 
-# A successful prefix of a mode=body scan is insufficient to classify the change.
+# A successful prefix of a pin-body scan is insufficient to classify the change.
 cat >> "$mr/scripts/lean-code-scan.awk" <<'EOF'
-mode == "body" && FILENAME == "TDA/A.lean" && /rfl/ {
+mode == "pin-body" && FILENAME == "TDA/A.lean" && /rfl/ {
   print "fixture body scan failed" > "/dev/stderr"; exit 2
 }
 EOF
@@ -1980,6 +1980,158 @@ if [ "$status" -ne 2 ] || [ -n "$out" ] || ! grep -Fq 'fixture body scan failed'
   tfail=1
 fi
 if [ "$tfail" -eq 0 ]; then echo "pin type comparison OK ($tn cases)"; else exit 1; fi
+
+# #1973 group S: only complete header imports and comment text may leave strict mode unchanged.
+pn=0; pfail=0
+pin_mode_repo_init() {  # create a small independent repository at the given path
+  local d="$1"
+  mkdir -p "$d/scripts/lib" "$d/TDA"
+  cp scripts/check-pin-types.sh scripts/lean-code-scan.awk "$d/scripts/"
+  cp scripts/lib/pin-signatures.sh "$d/scripts/lib/"
+  printf 'import TDA.A\n' > "$d/TDA.lean"
+  printf 'v4\n' > "$d/lean-toolchain"
+}
+pin_mode_case() {  # pin_mode_case <name> <want mode> <fixture repo>
+  local name="$1" want="$2" d="$3" got
+  pn=$((pn + 1))
+  got="$(fenv bash "$d/scripts/check-pin-types.sh" --mode HEAD 2>&1)" || got="$got (failed)"
+  [ "$got" = "$want" ] || { echo "FAIL [types:classifier:$name]: want $want got $got"; pfail=1; }
+}
+sm="$tmp/pin-mode-classifier"; pin_mode_repo_init "$sm"
+cat > "$sm/TDA/A.lean" <<'EOF'
+import Mathlib.Order.Basic
+-- comment between imports
+import Mathlib.Data.Set.Basic
+/-- First declaration documentation. -/
+private
+theorem first : True := by trivial
+private theorem second : True := by trivial
+EOF
+fgit -C "$sm" init -q && fgit -C "$sm" config user.email t@example.invalid && fgit -C "$sm" config user.name t
+fgit -C "$sm" add -A && fgit -C "$sm" commit -q -m fixture
+cp "$sm/TDA/A.lean" "$sm/A.base.lean"
+pin_mode_edit() {  # pin_mode_edit <sed program> <name> <want mode>
+  sed "$1" "$sm/A.base.lean" > "$sm/TDA/A.lean"
+  pin_mode_case "$2" "$3" "$sm"
+}
+pin_mode_seed() {  # pin_mode_seed <repo> <one or more declaration rows>
+  local d="$1"
+  shift
+  pin_mode_repo_init "$d"
+  { printf '%s\n' 'import Mathlib.Order.Basic'; printf '%s\n' "$@"; } > "$d/TDA/A.lean"
+  fgit -C "$d" init -q && fgit -C "$d" config user.email t@example.invalid
+  fgit -C "$d" config user.name t && fgit -C "$d" add -A && fgit -C "$d" commit -q -m fixture
+}
+pin_mode_edit 's/^private$/public/' standalone_modifier advisory
+pin_mode_edit 's/^private$/private  /' modifier_whitespace strict
+pin_mode_edit 's/^private theorem second/public theorem second/' same_row_modifier advisory
+pin_mode_edit 's/^import Mathlib.Order.Basic$/public import Mathlib.Order.Lattice/' public_import strict
+pin_mode_edit \
+  's/^import Mathlib.Order.Basic$/public import «Odd Module».Core/' escaped_public_import strict
+pin_mode_edit 's/comment between imports/changed comment between imports/' comment_between_imports strict
+pin_mode_edit \
+  's@-- comment between imports@/- comment between imports -/@' block_comment_between_imports strict
+pin_mode_edit 's/^import Mathlib.Data.Set.Basic$/import all Mathlib.Data.Set.Basic/' import_all strict
+
+# Code whitespace is normalized per row, and rows that become empty are dropped.
+wr="$tmp/pin-mode-whitespace"; pin_mode_seed "$wr" 'def first : Nat := 1'
+cp "$wr/TDA/A.lean" "$wr/A.base.lean"
+sed 's/def first/def  first/' "$wr/A.base.lean" > "$wr/TDA/A.lean"
+pin_mode_case declaration_whitespace strict "$wr"
+awk '
+  { print; if ($0 == "import Mathlib.Order.Basic") print "" }
+' "$wr/A.base.lean" > "$wr/TDA/A.lean"
+pin_mode_case blank_source_row strict "$wr"
+
+# The review's two whitespace/comment boundaries, plus comment-only edits, use the same
+# normalized code: comment replacement is one separator and trailing blanks are discarded.
+lc="$tmp/pin-mode-line-comment"; pin_mode_seed "$lc" 'def first : Nat := 1 -- note'
+sed 's/ := 1 --/ := 1  --/' "$lc/TDA/A.lean" > "$lc/A.next.lean"
+mv "$lc/A.next.lean" "$lc/TDA/A.lean"
+pin_mode_case extra_space_before_line_comment strict "$lc"
+bc="$tmp/pin-mode-block-trailing"; pin_mode_seed "$bc" 'def first : Nat := 1 '
+sed 's/1 $/1 \/- note -\//' "$bc/TDA/A.lean" > "$bc/A.next.lean"
+mv "$bc/A.next.lean" "$bc/TDA/A.lean"
+pin_mode_case appended_block_comment_after_trailing_space strict "$bc"
+bc2="$tmp/pin-mode-block-no-trailing"; pin_mode_seed "$bc2" 'def first : Nat := 1'
+sed 's/1$/1\/- note -\//' "$bc2/TDA/A.lean" > "$bc2/A.next.lean"
+mv "$bc2/A.next.lean" "$bc2/TDA/A.lean"
+pin_mode_case appended_block_comment_without_trailing_space strict "$bc2"
+bc3="$tmp/pin-mode-block-between-tokens"; pin_mode_seed "$bc3" 'def first : Nat := 1 + 2'
+sed 's/1 + 2/1 \/- note -\/ + 2/' "$bc3/TDA/A.lean" > "$bc3/A.next.lean"
+mv "$bc3/A.next.lean" "$bc3/TDA/A.lean"
+pin_mode_case block_comment_between_spaced_tokens strict "$bc3"
+sp="$tmp/pin-mode-token-separation"; pin_mode_seed "$sp" 'def first := f -x'
+sed 's/f -x/f - x/' "$sp/TDA/A.lean" > "$sp/A.next.lean"
+mv "$sp/A.next.lean" "$sp/TDA/A.lean"
+pin_mode_case spacing_changes_token_separation advisory "$sp"
+mg="$tmp/pin-mode-merge-tokens"; pin_mode_seed "$mg" 'def first := a /- c -/b'
+printf '%s\n' 'import Mathlib.Order.Basic' 'def first := ab' > "$mg/TDA/A.lean"
+pin_mode_case removed_comment_merges_tokens advisory "$mg"
+
+# An attribute row above the first declaration must remain visible to the classifier.
+ar="$tmp/pin-mode-attribute"; pin_mode_repo_init "$ar"
+printf 'import Mathlib.Order.Basic\n@[simp]\ntheorem first : True := by trivial\n' > "$ar/TDA/A.lean"
+fgit -C "$ar" init -q && fgit -C "$ar" config user.email t@example.invalid && fgit -C "$ar" config user.name t
+fgit -C "$ar" add -A && fgit -C "$ar" commit -q -m fixture
+sed -i 's/@\[simp\]/@[inline]/' "$ar/TDA/A.lean"
+pin_mode_case attribute_row advisory "$ar"
+
+# Trailing whitespace inside a multiline string is source content, even when it is at a
+# physical line boundary. The classifier must see it through the pin-body scan.
+sr="$tmp/pin-mode-string"; pin_mode_repo_init "$sr"
+printf '%s\n' 'import Mathlib.Order.Basic' \
+  'def first : String := "left ' 'right"' > "$sr/TDA/A.lean"
+fgit -C "$sr" init -q
+fgit -C "$sr" config user.email t@example.invalid
+fgit -C "$sr" config user.name t
+fgit -C "$sr" add -A && fgit -C "$sr" commit -q -m fixture
+sed 's/left $/left  /' "$sr/TDA/A.lean" > "$sr/TDA/A.next.lean"
+mv "$sr/TDA/A.next.lean" "$sr/TDA/A.lean"
+pin_mode_case multiline_string_trailing advisory "$sr"
+rr="$tmp/pin-mode-raw-string"; pin_mode_seed "$rr" \
+  'def first : String := r###########"left  right"###########'
+sed 's/left  right/left right/' "$rr/TDA/A.lean" > "$rr/A.next.lean"
+mv "$rr/A.next.lean" "$rr/TDA/A.lean"
+pin_mode_case raw_string_contents advisory "$rr"
+
+# The classifier cannot distinguish an actual interpolator from a name followed by a string.
+# Treat `name! "..."` as an opaque literal, including when nested in an interpolation.
+ir="$tmp/pin-mode-ambiguous-interpolation"
+pin_mode_seed "$ir" 'def keep! (s : String) : String := s' 'def first := keep! "{left  right}"'
+sed 's/left  right/left right/' "$ir/TDA/A.lean" > "$ir/A.next.lean"
+mv "$ir/A.next.lean" "$ir/TDA/A.lean"
+pin_mode_case ambiguous_interpolator_string_contents advisory "$ir"
+irn="$tmp/pin-mode-nested-ambiguous-interpolation"
+pin_mode_seed "$irn" 'def keep! (s : String) : String := s' \
+  'def first := s!"{keep! "{left  right}"}"'
+sed 's/left  right/left right/' "$irn/TDA/A.lean" > "$irn/A.next.lean"
+mv "$irn/A.next.lean" "$irn/TDA/A.lean"
+pin_mode_case nested_ambiguous_interpolator_string_contents advisory "$irn"
+# Limit (b): comment or blank changes inside any other literal, including an interpolation with a blank after `!`, are advisory.
+cl="$tmp/pin-mode-spaced-interpolation-comment"
+pin_mode_seed "$cl" $'def x := s! "{0\n\n}"'
+printf '%s\n' 'import Mathlib.Order.Basic' 'def x := s! "{0' '-- c' '}"' > "$cl/TDA/A.lean"
+pin_mode_case comment_inside_spaced_interpolation advisory "$cl"
+# Limit: an inserted comment can leave a new separator between adjacent tokens.
+p0="$tmp/pin-mode-comment-separator"; pin_mode_seed "$p0" '#check(0)'
+printf '%s\n' 'import Mathlib.Order.Basic' '#check/-x-/(0)' > "$p0/TDA/A.lean"
+pin_mode_case comment_separator advisory "$p0"
+# Limit: blank-only edits inside «…» collapse away even if the identifier token changes.
+p1="$tmp/pin-mode-escaped-identifier-blanks"; pin_mode_seed "$p1" 'def «a b» := 0'
+printf '%s\n' 'import Mathlib.Order.Basic' 'def «a  b» := 0' > "$p1/TDA/A.lean"
+pin_mode_case escaped_identifier_blank_change strict "$p1"
+# Limit: comment edits inside a string-like interpolation can also collapse away.
+p2="$tmp/pin-mode-spaced-interpolation-comment-text"
+pin_mode_seed "$p2" $'#check s! "{0 -- x\n}"'
+printf '%s\n' 'import Mathlib.Order.Basic' '#check s! "{0 -- y' '}"' > "$p2/TDA/A.lean"
+pin_mode_case comment_text_inside_spaced_interpolation strict "$p2"
+# Limit: blank-only edits inside string literals can also be advisory.
+p3="$tmp/pin-mode-name-bang-blank"; pin_mode_seed "$p3" \
+  $'def g! := @id String\n#check g!"{ a}"'
+printf '%s\n' 'import Mathlib.Order.Basic' 'def g! := @id String' '#check g!"{a}"' > "$p3/TDA/A.lean"
+pin_mode_case name_bang_literal_blank_change advisory "$p3"
+if [ "$pfail" -eq 0 ]; then echo "pin type classifier fixtures OK ($pn cases)"; else exit 1; fi
 
 # A failed root scan must abort selection even if another leaf could be returned.
 leaf="$tmp/smallest-leaf"

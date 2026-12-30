@@ -39,19 +39,10 @@ private theorem finitePart_eq_pivotValues (e : CompatibleOrder f) (p : ℕ) :
     finitePart (dgm k f p).points =
       ((pivotIndexPairs (faceDegree e) (reducedFaceBoundary k e) p).map
         (pairValues f e)).filter (fun q => q.1 ≠ q.2) := by
-  have htop (s : Multiset α) :
-      finitePart (s.map fun b => (b, (⊤ : WithTop α))) = 0 := by
-    rw [finitePart, Multiset.filterMap_map]
-    induction s using Multiset.induction_on with
-    | empty => rfl
-    | cons b s ih => rwa [Multiset.filterMap_cons_none b s rfl]
-  have hcoe (s : Multiset (α × α)) :
-      finitePart (s.map fun q => (q.1, (q.2 : WithTop α))) = s := by
-    rw [finitePart, Multiset.filterMap_map]
-    exact Multiset.filterMap_some s
   rw [← evaluatePivotTemplate_eq_dgm k e f e.monotone p]
   unfold evaluatePivotTemplate
-  rw [Internal.finitePart_add, htop, hcoe, add_zero]
+  rw [Internal.finitePart_add, TDA.Persistence.finitePart_essentialEmbed,
+    TDA.Persistence.finitePart_finiteEmbed, add_zero]
 
 local notation "Z₂" => ZMod 2
 local notation "DE" => DelayedEdge.C.toPre

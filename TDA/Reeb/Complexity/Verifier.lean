@@ -60,70 +60,7 @@ def withinValid (g : Grid n) (t : Grid m) (r : Radius) (L N : Layers n)
         else true
 
 /-- Containment of cells by endpoint positions. -/
-def cellContained : Cell m → Cell m → Bool
-  | none, _ => true
-  | some _, none => false
-  | some c, some d => decide (d.1.1 ≤ c.1.1 ∧ c.1.2 ≤ d.1.2)
-
-private theorem erealInterval_subset_iff {a b c d : EReal} (hab : a < b) :
-    ofEReal a b ≤ ofEReal c d ↔ c ≤ a ∧ b ≤ d := by
-  rw [OpenInterval.le_iff_subset]
-  change (∀ x : ℝ, a < (x : EReal) ∧ (x : EReal) < b →
-      c < (x : EReal) ∧ (x : EReal) < d) ↔ _
-  constructor
-  · intro h
-    constructor
-    · by_contra hca
-      have hac : a < c := lt_of_not_ge hca
-      obtain ⟨x, hax, hxmin⟩ := EReal.exists_between_coe_real (lt_min hac hab)
-      have hx := h x ⟨hax, (lt_min_iff.mp hxmin).2⟩
-      have hxc : (x : EReal) < c := (lt_min_iff.mp hxmin).1
-      exact (not_lt_of_ge hxc.le) hx.1
-    · by_contra hdb
-      have hdb' : d < b := lt_of_not_ge hdb
-      obtain ⟨x, hmaxx, hxb⟩ := EReal.exists_between_coe_real
-        (max_lt_iff.mpr ⟨hab, hdb'⟩)
-      have hx := h x ⟨(le_max_left _ _).trans_lt hmaxx, hxb⟩
-      have hdx : d < (x : EReal) := (le_max_right _ _).trans_lt hmaxx
-      exact (not_lt_of_ge hdx.le) hx.2
-  · rintro ⟨hca, hbd⟩ x ⟨hax, hxb⟩
-    exact ⟨hca.trans_lt hax, hxb.trans_le hbd⟩
-
-private theorem cellContained_iff (S : CriticalValues m) (c d : Cell m) :
-    cellContained c d = true ↔ view S c ≤ view S d := by
-  cases c with
-  | none => simp [cellContained, view]
-  | some c =>
-    cases d with
-    | none =>
-      have hfalse : cellContained (some c) none = false := rfl
-      rw [hfalse, Bool.false_eq_true]
-      constructor
-      · intro h
-        exact h.elim
-      · intro h
-        have hp : cellEndpoint S c.1.1 < cellEndpoint S c.1.2 :=
-          (cellEndpoint_strictMono S) c.2
-        obtain ⟨x, h₁, h₂⟩ := EReal.exists_between_coe_real hp
-        have hx : x ∈ view S (some c) := by
-          change cellEndpoint S c.1.1 < (x : EReal) ∧ (x : EReal) < cellEndpoint S c.1.2
-          exact ⟨h₁, h₂⟩
-        have hx' : x ∈ view S none := (OpenInterval.le_iff_subset.mp h) hx
-        change x ∈ (∅ : Set ℝ) at hx'
-        simp at hx'
-    | some d =>
-      rw [cellContained]
-      simp only [decide_eq_true_eq]
-      have hcc : cellEndpoint S c.1.1 < cellEndpoint S c.1.2 :=
-        (cellEndpoint_strictMono S) c.2
-      have hleft : cellEndpoint S d.1.1 ≤ cellEndpoint S c.1.1 ↔ d.1.1 ≤ c.1.1 :=
-        (cellEndpoint_strictMono S).le_iff_le
-      have hright : cellEndpoint S c.1.2 ≤ cellEndpoint S d.1.2 ↔ c.1.2 ≤ d.1.2 :=
-        (cellEndpoint_strictMono S).le_iff_le
-      change (d.1.1 ≤ c.1.1 ∧ c.1.2 ≤ d.1.2) ↔
-        ofEReal (cellEndpoint S c.1.1) (cellEndpoint S c.1.2) ≤
-          ofEReal (cellEndpoint S d.1.1) (cellEndpoint S d.1.2)
-      rw [← hleft, ← hright, erealInterval_subset_iff hcc]
+def cellContained : Cell m → Cell m → Bool := cellLE
 
 /-- For nested cells, the two selections of an active source are linked at the larger shifted
 cell. -/
@@ -311,10 +248,10 @@ private theorem naturalValid_iff (g : Grid n) (t : Grid m) (r : Radius) (L N : L
     have hr : row d x.val = [(f d x').val] := hf d x'
     rw [hf c x, hr]
     exact linked_rounded g t r N d y' (f d x')
-  exact ⟨fun h c d e x => (step c d e x).1 (h c d ((cellContained_iff t.real c d).2 e) x.val
+  exact ⟨fun h c d e x => (step c d e x).1 (h c d ((cellLE_spec (S := t.real) c d).2 e) x.val
       ((active_source g t L c x.val).2 x.property)),
     fun h c d e x hx => by
-      have e' := (cellContained_iff t.real c d).1 e
+      have e' := (cellLE_spec (S := t.real) c d).1 e
       exact (step c d e' ⟨x, (active_source g t L c x).1 hx⟩).2 (h c d e' _)⟩
 
 private def RunsBy (g : Grid n) (t : Grid m) (r : Radius) (L N : Layers n)
