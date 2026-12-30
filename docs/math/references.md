@@ -528,7 +528,7 @@ Registered under #1170, parent #1166. The catalogue records below come from #117
   reproduced.
 
 <a id="Obayashi23-VoR"></a>
-### Obayashi23-VoR — stable and optimal volumes (background; source comparison #1984; CC4)
+### Obayashi23-VoR — stable and optimal volumes (background; CC4; #1984/#1985)
 
 - **Identity/version:** Ippei Obayashi (sole author in the record; ORCID
   [0000-0002-7207-7280](https://orcid.org/0000-0002-7207-7280), recorded as not
@@ -542,10 +542,10 @@ Registered under #1170, parent #1166. The catalogue records below come from #117
   16 March 2023, accepted 28 March 2023 and first online 4 May 2023. Crossref has no
   update-to or updated-by field and links no update; this is not an exhaustive errata
   search.
-- **Use/classification:** **background and source comparison for Issue #1984**; the library's
-  definition and proofs are its own, and no library theorem, definition or proof is attributed
-  to this source. The following is an original summary in the library's own wording. Pages are
-  the journal's printed pages. In Condition 1, n ≥ 2 and X is a simplicial complex in R^n,
+- **Use/classification:** **background and source comparison for Issues #1984 and #1985**; the
+  library's definition and proofs are its own. The library attributes no theorem, definition
+  or proof to this source. The following is an original summary in the library's own wording.
+  Pages are the journal's printed pages. In Condition 1, n ≥ 2 and X is a simplicial complex in R^n,
   every simplex of dimension below n is a face of an n-simplex, and |X| is contractible
   (§2.4, p. 679).
 
@@ -650,6 +650,35 @@ Registered under #1170, parent #1166. The catalogue records below come from #117
   from the existing pair reduction; Eq. 10 locates the set and is not a source locator for a
   separate existence theorem. Comparison with the cited Obayashi (2018) text remains
   outstanding.
+
+  `IsOptimalVolume` minimizes the cardinality of `Chain.support` on the Eq. 10 constraint
+  set, and `exists_optimalVolume_of_isPersistencePair` derives attainment for every existing
+  pair from finite support-cardinality values. `stableVolumeCandidates` records the
+  Definition 6 constraints for a real bandwidth: coefficient one at the death face, support
+  among the death face and preceding faces whose grades are at least the birth grade plus the
+  bandwidth, and zero boundary coefficients on preceding degree-`p` faces meeting that
+  grade cutoff. `IsStableVolume` minimizes support cardinality on that set. `stableSubVolumes`
+  imposes Definition 7's support restriction to the supplied chain, and
+  `IsStableSubVolume` minimizes support cardinality on that set. The two stable minimizer
+  theorems take nonemptiness of their corresponding candidate sets as a premise. The
+  source-based comparison for #1985 used the registered DOI once to access this version of
+  record. Eq. 10's objective counts the support of the whole chain, including the death face
+  whose coefficient is fixed at one; counting only the additional supported faces differs by
+  one and has the same minimizers. The source's real-level, finite-death pair setting is the
+  `α = ℝ` specialization of the library definitions. The existence theorem is derived from
+  `exists_persistentVolume_of_isPersistencePair` and well-founded minimization of the attained
+  natural support cardinalities; Eq. 10 locates the objective, not this attainment theorem.
+
+  Definition 6 fixes coefficient one at the death face, permits that face independently of
+  the bandwidth cutoff, and restricts every other supported face to a face strictly before
+  death with grade at least birth grade plus the positive bandwidth. Its boundary condition
+  has the same strict order cutoff and inclusive grade cutoff. The Lean candidate definition
+  uses these conditions and is total in `δ`; source comparison concerns positive `δ`.
+  Definition 7 keeps the same cutoffs and restricts support to the supplied optimal volume;
+  the Lean data-only definition accepts a chain as input and includes the source case when
+  that chain is optimal. The conditional attainment theorems are library-derived from the
+  explicit nonempty-set premises. The comparison covers Definitions 6 and 7 (Eqs. 49–50 and
+  Eqs. 58–59), not Theorem 4.1 or Proposition 4.4.
 
   The article attributes its Theorem B discussion to Obayashi (2018), and Theorems C–D to
   Schweinhart (2015) and Obayashi (2018); these are recorded as the article's attributions,

@@ -11053,6 +11053,14 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.Reduction.persistentVolume_boundary_not_boundary_before_death
 #print axioms TDA.Persistence.Reduction.persistentVolume_boundary_boundary_at_death
 #print axioms TDA.Persistence.Reduction.exists_persistentVolume_of_isPersistencePair
+#print axioms TDA.Persistence.Reduction.IsOptimalVolume
+#print axioms TDA.Persistence.Reduction.exists_optimalVolume_of_isPersistencePair
+#print axioms TDA.Persistence.Reduction.stableVolumeCandidates
+#print axioms TDA.Persistence.Reduction.IsStableVolume
+#print axioms TDA.Persistence.Reduction.stableSubVolumes
+#print axioms TDA.Persistence.Reduction.IsStableSubVolume
+#print axioms TDA.Persistence.Reduction.exists_isStableVolume_of_nonempty
+#print axioms TDA.Persistence.Reduction.exists_isStableSubVolume_of_nonempty
 #print axioms TDA.Persistence.Reduction.Examples.SquareVolume.faceBoundaryMatrix_eq_expected
 #print axioms TDA.Persistence.Reduction.Examples.SquareVolume.square_pivots
 
