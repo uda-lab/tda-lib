@@ -106,11 +106,14 @@ cross-version compatibility promise.
 - `TDA.Persistence.MatrixPresentationSliceTemplateLabels` reindexes slice templates to client
   occurrence labels. `MatrixPresentation.SliceBarcodeTemplate.finitePart_toDiagram` gives the
   finite part of an evaluated template; `finiteTokens_eq_of_finitePart` recovers the finite
-  tokens from it when every token is strictly ordered on the line and the entrance-height map is
-  injective on strictly ordered label pairs; and
-  `finiteTokenEquiv` with `finiteTokenEquiv_label` gives a label-preserving equivalence onto the
-  template's finite occurrences from a client occurrence type whose labels list the finite tokens
-  with multiplicity.
+  tokens from it when every template token and client label is strictly ordered on the line, the
+  endpoint-height map is injective on strictly ordered label pairs, and the finite part equals the
+  client-label endpoint multiset. Tied endpoint heights cannot identify distinct strictly ordered
+  label pairs. Essential points with death `⊤` are excluded by `finitePart`; the hypotheses
+  concern finite labels, and the theorem recovers finite tokens only. `finiteTokenEquiv` with
+  `finiteTokenEquiv_label` gives a
+  label-preserving equivalence onto the template's finite occurrences from a client occurrence
+  type whose labels list the finite tokens with multiplicity.
   `TDA.Persistence.SliceOccurrenceLabelClientExamples` reindexes the matching returned by
   `weightedSliceBottleneck_active_cost_on_cell` to fresh client labels and keeps its cost equal
   to the actual ordinary bottleneck at two parameters of one joint sign cell.
@@ -399,8 +402,8 @@ cross-version compatibility promise.
   completeness `1 - 1 / (8 * a)` and soundness `3 / 4`. `parity_reduction` uses the exact
   polynomial-time `parityWire` certificate for every typed XORSAT system. `residual_gap_hard`
   proves `PromiseProblem.NPHard encEq (equationGap a d hd ha)`, and `cycle_gap_hard` proves
-  `PromiseProblem.NPHard encCycle (cycleGap a d hd ha)` for each fixed natural ratio `a / d`
-  with `0 < d ≤ a`. Simplicial fixtures check exact YES boundaries, strict
+  `PromiseProblem.NPHard encCycle (cycleGap a d hd ha)` for each fixed rational factor `a / d`,
+  with natural `a`, `d` and `0 < d ≤ a`. Simplicial fixtures check exact YES boundaries, strict
   NO, the exact `3 / 4` boundary outside both promises, and the empty-system override.
 
 - `TDA.Simplicial.Localization.Wire` adds `cycleHomologous` and `cycleHomologous_refl` for
@@ -480,8 +483,8 @@ cross-version compatibility promise.
   `T0Iso` and `corrUnitIso` use these transports, preserving all existing statements and
   substantially reducing kernel type-checking time in the band modules.
 
-- Lean 4.37.0 and mathlib v4.37.0 are the library pins. Explicit Lean terms preserve the
-  propositions of
+- **Compatibility.** Lean 4.37.0 and mathlib v4.37.0 are the library pins. Explicit Lean terms
+  preserve the propositions of
   `denseRange_compactlySupported`, `comp_realize`,
   `quotientComponentGraphHomeomorph_comp_proj`, `height_comp_quotientComponentGraphHomeomorph`,
   `intervalComponentComparison_ofFiniteData`, `parallel_comparison_eq_projHomeomorph`,
@@ -495,12 +498,13 @@ cross-version compatibility promise.
   `diagram_eq_map_of_realize_reindex_orderIso`, `rank_realize_map_orderIso`, and
   `ordinaryBarcode_regrade_orderIso`.
 
-- Added the `frontier/` Lake package, which builds with TDA and cslib-frontier v4.37.0.
-- Changed the generated reassociation lemmas
+- Added the `frontier/` Lake package, which builds with TDA, `cslib-frontier` v4.37.0 and its
+  pinned `cslib` dependency, all under Apache-2.0. See [NOTICE](NOTICE).
+- **Compatibility.** Changed the generated reassociation lemmas
   `TDA.Sheaf.stalkPullbackSheafIso_hom_naturality_assoc` and
   `TDA.Sheaf.stalkExternalTensorIso_naturality_assoc` to state compositions with
   right-associated parentheses, from `(a ≫ b) ≫ h = (c ≫ d) ≫ h` to `a ≫ b ≫ h = c ≫ d ≫ h`.
-- Changed these public definitions to `noncomputable`:
+- **Compatibility.** These public definitions became `noncomputable`:
 
   - `TDA.Persistence.RectangleMeasure.boxRectangleCell`
   - `TDA.Persistence.FiniteBarcode.inducedDomain`
@@ -531,13 +535,18 @@ cross-version compatibility promise.
   restriction data. `restrictions_stars` reads the dimensions and matrices of a star path from
   the encoded nerves, `bars_eq_barsOfRanks` assembles `bars X v` from the rank tables of those
   paths for every input, and `bars_eq_of_restrictions` uses checked rank tables when the
-  restriction data is that of standard paths. `RationalPLPipeline.nerves` moves to this module
-  from `TDA.Sheaf.RationalPLPipelineExamples` with the same name.
+  restriction data is that of standard paths whose checked dimensions are at most two.
+  `RationalPLPipeline.nerves` moves to this module from
+  `TDA.Sheaf.RationalPLPipelineExamples` with the same name.
 - Added `TDA.Sheaf.BandProjectionClientExamples` with
   `clientLinearProjection_nonexpanding`, plus downstream clients for projected convolution
   witnesses, finite direction bounds, and normalized rational point-cloud matching.
-- Changed `isIso_baseChange_of_isIso` to a theorem, with the same `IsIso` instance supplied
-  by a registration indexed by the base-change morphism.
+- The declaration `isIso_baseChange_of_isIso` remains a theorem; its `[instance]` registration
+  moved to `baseChange_isIso_of_isIso`, indexed by the base-change morphism.
+- Shared cyclic strip helpers `cycNext_val`, `cycNext_ne` and `pair_of_card_two_subset_triple`
+  now live in `TDA.Simplicial.Patch.Strip`; localization modules use those shared declarations.
+- Example modules now import their provider modules directly instead of importing area
+  aggregators.
 
 - Simplex persistence pairs in `TDA.Persistence.Reduction.PersistencePairs`.
   `IsPersistencePair` relates a degree-`p` birth face to a degree-`p + 1` death face.
@@ -712,7 +721,11 @@ cross-version compatibility promise.
   direct client use. `WireExamples` checks empty and sparse-name formulas, repeated and
   shared names, malformed clause lengths including four occurrences, both grade-list denominators,
   unreduced coordinates, missing and ragged rows, support failure after parsing, zero generators
-  and repeated grades.
+  and repeated grades. `emit` has a known runtime limit: the two-clause sparse-name input in
+  `TDA.Persistence.InterleavingComplexityWireClientExamples` has 210,309,040 generator grades in
+  its left staircase presentation before their `PointCode` list is materialized. For this valid
+  input, projecting the emitted `List PointCode` was stopped by the recorded 3,500 MiB guard at
+  3,513 MiB, so its runtime value remains unresolved.
   This is an independent construction with no paper-equivalence claim.
 
 - The rational presentation wire parser exposes its rational and point decoders, exact
@@ -774,8 +787,12 @@ cross-version compatibility promise.
   `distancePromise_npHard` from `EUThreeSAT`. These complexity-class results live in the separate
   Frontier package under `frontier/`, which `TDA` does not import. `estimateCutoff_poly` certifies
   the strict rational test `e z < 3` for a polynomial-time estimator `e : PairCode → ℚ`
-  (`ComputableInPolyTime e encPair encRat`). The conditional results `estimator_separates` and
-  `estimator_implies_P_eq_NP` give the stated consequences. `HardnessExamples` checks
+  (`ComputableInPolyTime e encPair encRat`). On every exact-distance promise pair, the estimator
+  bounds are `1 ≤ ENNReal.ofReal (e z) ≤ c * 1` on the yes side and
+  `3 ≤ ENNReal.ofReal (e z) ≤ c * 3` on the no side, with `1 ≤ c < 3`.
+  `estimator_separates` puts `distancePromise` in `PromiseP encPair`, and
+  `estimator_implies_P_eq_NP` concludes `P enc = NP enc` for a supplied Boolean-list encoding
+  `enc : α ↪ List Bool`. `HardnessExamples` checks
   malformed syntax, the eight-sign UNSAT formula, empty and sparse-label YES formulas, both
   producer equations, the fixed NO wire,
   and the cutoff.
