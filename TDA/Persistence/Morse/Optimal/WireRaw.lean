@@ -57,8 +57,9 @@ private theorem graph_ext {G H : Graph} (hn : G.n = H.n)
           cases he
           rfl
 
-/-- Emit the rooted Morse wire for `n` vertices and threshold `k` when `edges` is duplicate-free
-and every edge `(u, v)` satisfies `u < v < n`; otherwise return the fixed malformed wire. -/
+/-- Emit the rooted Morse wire for vertex-cover budget `k` on `n` vertices when `edges` is
+duplicate-free and every edge `(u, v)` satisfies `u < v < n`; otherwise return the fixed malformed
+wire. -/
 def toWireRaw (n : ℕ) (edges : List (ℕ × ℕ)) (k : ℕ) : MorseWire :=
   if h : rawGraphValid n edges then toWire (rawGraph n edges h) k else ([[]], 0)
 
