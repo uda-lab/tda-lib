@@ -178,6 +178,73 @@ def instance_name_rest(rest: str) -> tuple[str | None, bool]:
     return tail, False
 
 
+def priority_group_prefix_kind(code: str) -> bool | None:
+    tokens = iter(TOKEN.finditer(code))
+    opening = next(tokens, None)
+    if not opening or opening.group() != "(":
+        return False
+    name = next(tokens, None)
+    if not name:
+        return None
+    if name.group() != "priority":
+        return False
+    assignment = next(tokens, None)
+    if not assignment:
+        return None
+    return assignment.group() == ":="
+
+
+def parenthesis_closing_index(code: str) -> int | None:
+    depth = 0
+    for index, char in enumerate(code):
+        if char == "(":
+            depth += 1
+        elif char == ")":
+            depth -= 1
+            if depth == 0:
+                return index
+    return None
+
+
+def joined_code_rows(code_rows: list[tuple[int, str]], start: int) -> str:
+    return " ".join(code for _, code in code_rows[start:] if code.strip())
+
+
+def instance_row_has_only_priority(rest: str) -> bool:
+    tail = rest.strip()
+    if not tail:
+        return True
+    if priority_group_prefix_kind(tail) is not True:
+        return False
+    closing = parenthesis_closing_index(tail)
+    return closing is not None and not tail[closing + 1 :].strip()
+
+
+def instance_row_opens_split_priority(
+    rest: str, code_rows: list[tuple[int, str]], row_index: int
+) -> bool:
+    tail = rest.lstrip()
+    if not tail.startswith("("):
+        return False
+    stream = " ".join([tail, joined_code_rows(code_rows, row_index + 1)])
+    prefix_kind = priority_group_prefix_kind(stream)
+    return prefix_kind is not False and parenthesis_closing_index(tail) is None
+
+
+def next_code_row_starts_instance_type(
+    code_rows: list[tuple[int, str]], row_index: int
+) -> bool:
+    for next_index, (_, code) in enumerate(code_rows[row_index + 1 :], row_index + 1):
+        if code.strip():
+            first = code.lstrip()
+            if first.startswith(":="):
+                return False
+            if first.startswith("("):
+                return priority_group_prefix_kind(joined_code_rows(code_rows, next_index)) is False
+            return first.startswith((":", "[", "{", "⦃"))
+    return False
+
+
 def read_code(root: Path, path: Path, scanner: Path) -> list[tuple[int, str]]:
     proc = subprocess.run(
         ["awk", "-v", "mode=comparator-code", "-f", str(scanner), str(path)],
@@ -220,8 +287,9 @@ def check_file(path: Path, root: Path, scanner: Path,
     pending_prefix: list[tuple[int, str]] = []
     rows_without_modifiers: dict[int, str] = {}
     command_columns: dict[int, int] = {}
+    file_seen_names: set[str] = set()
 
-    for line_no, code in code_rows:
+    for row_index, (line_no, code) in enumerate(code_rows):
         if not code.strip():
             if active:
                 active.lines.append(code)
@@ -336,14 +404,24 @@ def check_file(path: Path, root: Path, scanner: Path,
             if kind in DECLARATIONS:
                 raw_name = declaration_name(rest)
                 full_name = None
-                # Reject named declarations without an unescaped name on the command row,
-                # since the scanner hides escaped spellings and attribution is row-based.
-                # A fully qualified name attributed to two named declarations rejects.
                 if kind == "instance":
-                    instance_rest, anonymous_instance = instance_name_rest(
-                        rest.split("\n", 1)[0]
-                    )
-                    raw_name = declaration_name(instance_rest) if instance_rest else None
+                    instance_row = rest.split("\n", 1)[0]
+                    # Form 0 accepts an instance with nothing after an optional closed priority
+                    # group only when the next code row begins with :, (, [, { or ⦃; split
+                    # priority groups and undecidable readings reject.
+                    if instance_row_has_only_priority(instance_row):
+                        raw_name = None
+                        anonymous_instance = next_code_row_starts_instance_type(
+                            code_rows, row_index
+                        )
+                    elif instance_row_opens_split_priority(
+                        instance_row, code_rows, row_index
+                    ):
+                        raw_name = None
+                        anonymous_instance = False
+                    else:
+                        instance_rest, anonymous_instance = instance_name_rest(instance_row)
+                        raw_name = declaration_name(instance_rest) if instance_rest else None
                 else:
                     anonymous_instance = False
                 if kind != "example" and not anonymous_instance:
@@ -353,11 +431,17 @@ def check_file(path: Path, root: Path, scanner: Path,
                         )
                     else:
                         attributed_name = full_decl_name(current_namespace(scopes), raw_name)
-                        if attributed_name in seen_names:
+                        is_private = "private" in modifiers
+                        # Every named declaration checks its file's names; non-private names also
+                        # check the global non-private set.
+                        if (attributed_name in file_seen_names
+                                or (not is_private and attributed_name in seen_names)):
                             errors.append(
                                 f"{path}:{line_no}: duplicate declaration {attributed_name}"
                             )
-                        seen_names.add(attributed_name)
+                        file_seen_names.add(attributed_name)
+                        if not is_private:
+                            seen_names.add(attributed_name)
                 if (raw_name and kind in {"theorem", "lemma"}
                         and not modifiers.intersection({"private", "local", "protected"})):
                     full_name = full_decl_name(current_namespace(scopes), raw_name)

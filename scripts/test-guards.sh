@@ -265,6 +265,40 @@ comparator_sorry_guard_case() {  # comparator_sorry_guard_case <name> <want> [ta
     fi
   done
 }
+comparator_sorry_guard_two_file_case() {
+  # comparator_sorry_guard_two_file_case <name> <want> <target> <required output> <second file>
+  local name="$1" want="$2" target="$3" expected="$4" second="$5" \
+    d="$tmp/comparator-sorry-$1" got mode out
+  cscases=$((cscases + 1))
+  mkdir -p "$d/scripts/lib" "$d/ComparatorChallenge"
+  cp scripts/check-no-sorry.sh scripts/lean-code-scan.awk "$d/scripts/"
+  cp scripts/lib/check-comparator-sorry.py "$d/scripts/lib/"
+  printf '%s\n' '{"challenge_module":"ComparatorChallenge.Reference",' \
+    '"solution_module":"TDA.Library",' \
+    '"theorem_names":["'"$target"'"],"definition_names":[],' \
+    '"permitted_axioms":["propext","Classical.choice","Quot.sound"]}' > "$d/comparator.json"
+  printf 'import ComparatorChallenge.Reference\n' > "$d/ComparatorChallenge.lean"
+  cat > "$d/ComparatorChallenge/Reference.lean"
+  printf '%s\n' "$second" > "$d/ComparatorChallenge/Other.lean"
+  for mode in default --stable; do
+    got=0; out=""
+    if [ "$mode" = default ]; then
+      out="$(cd "$d" && bash scripts/check-no-sorry.sh 2>&1)" || got=$?
+    else
+      out="$(cd "$d" && bash scripts/check-no-sorry.sh --stable 2>&1)" || got=$?
+    fi
+    csn=$((csn + 1))
+    if { [ "$want" -eq 0 ] && [ "$got" -ne 0 ]; } || \
+       { [ "$want" -eq 1 ] && [ "$got" -eq 0 ]; }; then
+      echo "FAIL [comparator-sorry:$name:$mode]: want $want got $got: $out"
+      csfail=1
+    fi
+    if [ -n "$expected" ] && [[ "$out" != *"$expected"* ]]; then
+      echo "FAIL [comparator-sorry:$name:$mode]: missing expected output '$expected': $out"
+      csfail=1
+    fi
+  done
+}
 comparator_sorry_guard_case target_whole_proof 0 <<'EOF'
 namespace TDA.Fixture
 theorem target : True := by
@@ -742,6 +776,166 @@ EOF
 comparator_sorry_guard_case priority_instance_named_fresh 0 <<'EOF'
 theorem TDA.Fixture.target : True := by sorry
 instance (priority := 100) TDA.Fixture.helper : Inhabited Unit := ⟨()⟩
+EOF
+comparator_sorry_guard_case anonymous_instance_next_row_colon 0 <<'EOF'
+theorem TDA.Fixture.target : True := by sorry
+instance
+  : Inhabited Unit := ⟨()⟩
+EOF
+comparator_sorry_guard_case anonymous_priority_instance_next_row_colon 0 <<'EOF'
+theorem TDA.Fixture.target : True := by sorry
+instance (priority := 100)
+  : Inhabited Unit := ⟨()⟩
+EOF
+comparator_sorry_guard_case anonymous_modified_instance_next_row_colon 0 <<'EOF'
+theorem TDA.Fixture.target : True := by sorry
+@[simp]
+private instance (priority := 100)
+  : Inhabited Unit := ⟨()⟩
+EOF
+comparator_sorry_guard_case anonymous_instance_next_row_paren 0 <<'EOF'
+theorem TDA.Fixture.target : True := by sorry
+instance
+  (α : Type) [Inhabited α] : Inhabited (Option α) := ⟨some default⟩
+EOF
+comparator_sorry_guard_case anonymous_instance_next_row_square 0 <<'EOF'
+theorem TDA.Fixture.target : True := by sorry
+instance
+  [Inhabited Unit] : Inhabited (Option Unit) := ⟨some default⟩
+EOF
+comparator_sorry_guard_case anonymous_instance_next_row_brace 0 <<'EOF'
+theorem TDA.Fixture.target : True := by sorry
+instance
+  {α : Type} [Inhabited α] : Inhabited (Option α) := ⟨some default⟩
+EOF
+comparator_sorry_guard_case anonymous_instance_next_row_double_brace 0 <<'EOF'
+theorem TDA.Fixture.target : True := by sorry
+instance
+  ⦃α : Type⦄ [Inhabited α] : Inhabited (Option α) := ⟨some default⟩
+EOF
+comparator_sorry_guard_case anonymous_instance_next_row_name 1 TDA.Fixture.target \
+  'declaration requires an unescaped name on its row' <<'EOF'
+theorem TDA.Fixture.target : True := by sorry
+instance
+  TDA.Fixture.helper : Inhabited Unit := ⟨()⟩
+EOF
+comparator_sorry_guard_case anonymous_instance_next_row_priority_name 1 TDA.Fixture.target \
+  'declaration requires an unescaped name on its row' <<'EOF'
+theorem TDA.Fixture.target : True := by sorry
+instance
+  (priority := 100) helper : Inhabited Unit := ⟨()⟩
+EOF
+comparator_sorry_guard_case anonymous_instance_next_row_split_priority_name 1 \
+  TDA.Fixture.target 'declaration requires an unescaped name on its row' <<'EOF'
+theorem TDA.Fixture.target : True := by sorry
+instance
+  (priority := 100)
+  helper : Inhabited Unit := ⟨()⟩
+EOF
+comparator_sorry_guard_case anonymous_instance_next_row_split_priority_type 1 \
+  TDA.Fixture.target 'declaration requires an unescaped name on its row' <<'EOF'
+theorem TDA.Fixture.target : True := by sorry
+instance
+  (priority := 100)
+  : Inhabited Unit := ⟨()⟩
+EOF
+comparator_sorry_guard_case anonymous_instance_next_row_assignment 1 TDA.Fixture.target \
+  'declaration requires an unescaped name on its row' <<'EOF'
+theorem TDA.Fixture.target : True := by sorry
+instance
+  := (inferInstance : Inhabited Unit)
+EOF
+comparator_sorry_guard_case anonymous_instance_next_row_existing_name 1 TDA.Fixture.target \
+  'declaration requires an unescaped name on its row' <<'EOF'
+theorem TDA.Fixture.target : True := by sorry
+def helper : Unit := ()
+instance
+  (priority := 100) helper : Inhabited Unit := ⟨()⟩
+EOF
+comparator_sorry_guard_case anonymous_instance_next_row_multiline_priority_name 1 \
+  TDA.Fixture.target 'declaration requires an unescaped name on its row' <<'EOF'
+theorem TDA.Fixture.target : True := by sorry
+instance
+  (
+    priority := 100) helper : Inhabited Unit := ⟨()⟩
+EOF
+comparator_sorry_guard_case anonymous_instance_next_row_split_priority_assignment 1 \
+  TDA.Fixture.target 'declaration requires an unescaped name on its row' <<'EOF'
+theorem TDA.Fixture.target : True := by sorry
+instance
+  (priority
+    := 100) helper : Inhabited Unit := ⟨()⟩
+EOF
+comparator_sorry_guard_case anonymous_instance_next_row_split_priority_tokens 1 \
+  TDA.Fixture.target 'declaration requires an unescaped name on its row' <<'EOF'
+theorem TDA.Fixture.target : True := by sorry
+instance
+  (
+    priority
+    :=
+    100) helper : Inhabited Unit := ⟨()⟩
+EOF
+comparator_sorry_guard_case anonymous_instance_next_row_priority_after_comment 1 \
+  TDA.Fixture.target 'declaration requires an unescaped name on its row' <<'EOF'
+theorem TDA.Fixture.target : True := by sorry
+instance
+  ( /- c -/ priority := 100) helper : Inhabited Unit := ⟨()⟩
+EOF
+comparator_sorry_guard_case anonymous_instance_next_row_multiline_binder_named_priority 0 \
+  <<'EOF'
+theorem TDA.Fixture.target : True := by sorry
+instance
+  (
+    priority : Type) : Inhabited (Option priority) := ⟨none⟩
+EOF
+comparator_sorry_guard_case anonymous_instance_command_row_split_priority 1 \
+  TDA.Fixture.target 'declaration requires an unescaped name on its row' <<'EOF'
+theorem TDA.Fixture.target : True := by sorry
+instance (priority
+  := 100) helper : Inhabited Unit := ⟨()⟩
+EOF
+comparator_sorry_guard_case anonymous_instance_at_end_of_file 1 TDA.Fixture.target \
+  'declaration requires an unescaped name on its row' <<'EOF'
+theorem TDA.Fixture.target : True := by sorry
+instance
+EOF
+comparator_sorry_guard_case duplicate_private_name_same_file 1 TDA.Fixture.target \
+  'duplicate declaration helper' <<'EOF'
+theorem TDA.Fixture.target : True := by sorry
+private theorem helper : True := trivial
+private theorem helper : True := trivial
+EOF
+comparator_sorry_guard_case duplicate_private_nonprivate_name_same_file 1 TDA.Fixture.target \
+  'duplicate declaration helper' <<'EOF'
+theorem TDA.Fixture.target : True := by sorry
+private theorem helper : True := trivial
+theorem helper : True := trivial
+EOF
+comparator_sorry_guard_case duplicate_nonprivate_private_name_same_file 1 TDA.Fixture.target \
+  'duplicate declaration helper' <<'EOF'
+theorem TDA.Fixture.target : True := by sorry
+theorem helper : True := trivial
+private theorem helper : True := trivial
+EOF
+comparator_sorry_guard_two_file_case private_name_in_two_files 0 TDA.Fixture.target '' \
+  'private theorem helper : True := trivial' <<'EOF'
+theorem TDA.Fixture.target : True := by sorry
+private theorem helper : True := trivial
+EOF
+comparator_sorry_guard_two_file_case nonprivate_then_private_across_files 0 \
+  TDA.Fixture.target '' 'theorem helper : True := trivial' <<'EOF'
+theorem TDA.Fixture.target : True := by sorry
+private theorem helper : True := trivial
+EOF
+comparator_sorry_guard_two_file_case private_then_nonprivate_across_files 0 \
+  TDA.Fixture.target '' 'private theorem helper : True := trivial' <<'EOF'
+theorem TDA.Fixture.target : True := by sorry
+theorem helper : True := trivial
+EOF
+comparator_sorry_guard_two_file_case nonprivate_name_in_two_files 1 TDA.Fixture.target \
+  'duplicate declaration helper' 'theorem helper : True := trivial' <<'EOF'
+theorem TDA.Fixture.target : True := by sorry
+theorem helper : True := trivial
 EOF
 if [ "$csfail" -eq 0 ]; then
   echo "Comparator sorry guard self-test OK ($csn mode checks across $cscases fixtures)"
