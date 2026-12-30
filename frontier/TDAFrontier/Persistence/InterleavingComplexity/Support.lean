@@ -13,7 +13,8 @@ open Turing.MultiTapeTM
 def ratCodeNumerator (r : RatCode) : ℤ :=
   if r.1 then -(r.2.1 : ℤ) else r.2.1
 
-/-- Compare two wire rationals after adding a natural shift to the right operand. -/
+/-- Compare two raw wire rationals with a natural shift on the right. Rational-order semantics
+require both encoded denominators to be positive. -/
 def shiftedRatCodeLE (x : RatCode × (RatCode × ℕ)) : Bool :=
   let r := x.1
   let s := x.2.1

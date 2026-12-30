@@ -21,7 +21,8 @@ abbrev PresCode := List PointCode × List PointCode × List (List Bool)
 /-- A pair of coded rationally graded presentations. -/
 abbrev PairCode := PresCode × PresCode
 
-/-- A list of signed three-literal clauses, with natural variable names. -/
+/-- A raw list of clauses of signed natural variable names. `SyntaxOK` requires exactly three
+literals with distinct variable names in each clause. -/
 abbrev CNFCode := List (List (ℕ × Bool))
 
 /-- Decode the sign, numerator magnitude and denominator of one rational code. -/

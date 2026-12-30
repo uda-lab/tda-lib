@@ -56,6 +56,15 @@ private theorem candidate_dominates {x : Point} (hx : x ∈ box.contains) :
       positiveSlopeRealValue left right x ≤ positiveSlopeRealValue left right y :=
   exists_candidate_dominating box forms _ continuous_on_box open_cell_formula side_forms hx
 
+example :
+    ∃ y, y ∈ box.candidatePoints forms ∧
+      positiveSlopeRealValue left right (box.pLo, box.qLo) ≤
+        positiveSlopeRealValue left right y :=
+  exists_positiveSlope_candidate_dominating left right equal_essential box box_pos
+    (x := (box.pLo, box.qLo)) (by
+      simp only [Box.contains, Set.mem_setOf_eq]
+      exact ⟨le_rfl, le_of_lt box.pLt, le_rfl, le_of_lt box.qLt⟩)
+
 /-- In terms of the slice bottlenecks themselves, on every line of the box. -/
 example (m b : ℝ) (hm : 1 ≤ m) (hm' : m ≤ 2) (hb : -1 ≤ b) (hb' : b ≤ 1) :
     ∃ y ∈ box.candidatePoints forms, ∃ hy : 0 < y.1,

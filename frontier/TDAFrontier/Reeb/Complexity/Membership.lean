@@ -81,11 +81,13 @@ private theorem verifyM_exact_iff (x : DecisionCode) :
       w.length = membershipBound.eval ((encDecision x).length) ∧ verifyM (x, w) = true :=
   (merge_guard_iff x).trans (mem_iff_exists_certificate_guard validMerge verifyR_exact_iff x)
 
-/-- Deciding a Reeb interleaving at a given radius is in NP. -/
+/-- Reeb interleaving on valid finite common-grid codes under `encDecision`, with the
+nonnegative rational radius supplied in the input, is in NP. -/
 theorem reeb_mem_NP : reebProblem ∈ NP encDecision :=
   mem_NP.2 ⟨membershipBound, verifyR, verifyR_poly, verifyR_exact_iff⟩
 
-/-- Deciding a strict-cut merge interleaving at a given radius is in NP. -/
+/-- Strict-cut merge interleaving on valid finite common-grid codes under `encDecision`, with the
+nonnegative rational radius supplied in the input and valid merge syntax, is in NP. -/
 theorem merge_mem_NP : mergeProblem ∈ NP encDecision :=
   mem_NP.2 ⟨membershipBound, verifyM, verifyM_poly, verifyM_exact_iff⟩
 

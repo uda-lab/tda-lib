@@ -12,9 +12,10 @@ import TDAFrontier.Reeb.Complexity.Membership
 
 /-! # NP-completeness of Reeb and merge interleavings
 
-Deciding a Reeb interleaving or a strict-cut merge interleaving at a given rational radius is
-NP-complete, and NP-hard already for the heights `0, 3, 4, 5` and radius one. The hardness comes
-from 3-Partition with unary numbers.
+For valid finite common-grid decision codes under `encDecision`, with the nonnegative rational
+radius supplied in the input, deciding a Reeb interleaving or a strict-cut merge interleaving is
+NP-complete. Separate hardness statements restrict to the heights `0, 3, 4, 5` and radius one.
+The hardness comes from 3-Partition with unary numbers.
 
 `toTrees` maps a 3-Partition instance to a decision code with that radius and these heights. For a
 valid instance the first diagram is the merge tree of the items, written by `emitEarly`, and the
@@ -425,24 +426,25 @@ private theorem toTrees_merge_slice (x : ThreePartitionInstance) :
       toTrees x ∈ {y : DecisionCode | y ∈ mergeProblem ∧ fourHeightUnitRadius y} :=
   (toTrees_merge x).trans (and_iff_left (toTrees_fourHeightUnitRadius x)).symm
 
-/-- Deciding a Reeb interleaving is NP-hard already for the heights `0, 3, 4, 5` and radius one. -/
+/-- Reeb interleaving is NP-hard for `encDecision` codes with heights `0, 3, 4, 5` and radius
+one. -/
 theorem reeb_fourHeightUnitRadius_npHard :
     NPHard encDecision {x : DecisionCode | x ∈ reebProblem ∧ fourHeightUnitRadius x} :=
   ThreePartition_npHard_unary.trans ⟨toTrees, toTrees_poly, toTrees_reeb_slice⟩
 
-/-- Deciding a strict-cut merge interleaving is NP-hard already for the heights `0, 3, 4, 5` and
+/-- Strict-cut merge interleaving is NP-hard for `encDecision` codes with heights `0, 3, 4, 5` and
 radius one. -/
 theorem merge_fourHeightUnitRadius_npHard :
     NPHard encDecision {x : DecisionCode | x ∈ mergeProblem ∧ fourHeightUnitRadius x} :=
   ThreePartition_npHard_unary.trans ⟨toTrees, toTrees_poly, toTrees_merge_slice⟩
 
-/-- Deciding whether two diagrams have a Reeb interleaving at a given rational radius is
-NP-complete. -/
+/-- Reeb interleaving on valid finite common-grid codes under `encDecision`, with the
+nonnegative rational radius supplied in the input, is NP-complete. -/
 theorem reeb_npComplete : NPComplete encDecision reebProblem :=
   ⟨reeb_mem_NP, ThreePartition_npHard_unary.trans ⟨toTrees, toTrees_poly, toTrees_reeb⟩⟩
 
-/-- Deciding whether two merge trees have a strict-cut interleaving at a given rational radius is
-NP-complete. -/
+/-- Strict-cut merge interleaving on valid finite common-grid codes under `encDecision`, with the
+nonnegative rational radius supplied in the input and valid merge syntax, is NP-complete. -/
 theorem merge_npComplete : NPComplete encDecision mergeProblem :=
   ⟨merge_mem_NP, ThreePartition_npHard_unary.trans ⟨toTrees, toTrees_poly, toTrees_merge⟩⟩
 

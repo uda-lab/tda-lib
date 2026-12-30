@@ -45,8 +45,11 @@ theorem nerveRows_eq (small large : Input) (d : ℕ) :
   unfold nerveRows res
   cases runHomologyMap small large d 0 0 id <;> rfl
 
-/-- Dimensions and matrices, in the format of `restrictions`, read from a list of nerves for
-`m` cuts. Missing nerves are read as empty inputs. -/
+/-- For any list of inputs, read only the first `2 * m + 1` entries and ignore extras; missing
+entries are read as empty inputs. Compute degree-`d` dimensions and restriction matrices at grade
+zero, reading an undefined restriction as the zero matrix. For the resulting table to have its
+intended semantic meaning, the used entries must be valid grade-zero nerves in star order, and each
+inclusion must be admitted by `res`. -/
 def nerveRestrictions (m : ℕ) (ns : List Input) (d : ℕ) : List ℕ × List (List (List F)) :=
   let U := fun i : Fin (2 * m + 1) => ns[i.val]?.getD []
   (List.ofFn fun i => nerveDim (U i) d,
@@ -70,9 +73,9 @@ private theorem fromRows_ranks {m : ℕ} {o : Fin m → Bool} (A : PathData o) :
   simp only [fromRows, Vector.getElem_ofFn, ranks, List.getElem?_ofFn, hi, hj,
     dite_true, Option.getD_some, imageRank]
 
-/-- The degree-`d` bars of a full rank table over the stars of the cut list `p`, with one entry
-per copy. Missing table entries are read as zero, and the list is empty unless `p` is strictly
-increasing. -/
+/-- Build degree-`d` bars from any nested-list table over the cuts `p`. This checks only that `p`
+is strictly increasing; it does not validate the table. Missing entries are read as zero, and
+negative multiplicities are cut to zero, so their occurrences are dropped. -/
 def barsOfRanks (p : List ℚ) (d : ℕ) (ts : List (List ℕ)) : List Bar :=
   if h : p.Pairwise (· < ·) then
     let hp : StrictMono p.get := fun _ _ hij => List.pairwise_iff_get.1 h _ _ hij

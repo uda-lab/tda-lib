@@ -140,8 +140,10 @@ theorem sameCell_of_positiveSlopeForms_signVector_eq (X : MatrixPresentation k (
   exact (AffineSwitch.sameCell_iff _ _ _).mpr fun f hf =>
     congrFun h ⟨switchAffineForm f, (mem_positiveSlopeForms_iff X Y B _).mpr (Or.inl ⟨f, hf, rfl⟩)⟩
 
-/-- On every open sign class of the arrangement of a positive-slope box, the real slice value is
-one absolute affine form over an affine form that is positive on the compatible closed cell. -/
+/-- If `X` and `Y` have equal coefficient-cokernel finranks and `0 < B.pLo`, then on each open
+sign class in the arrangement of `B` and their grade sets, `positiveSlopeRealValue X Y` is the
+absolute value of an affine form divided by an affine form positive on the compatible closed cell.
+-/
 theorem positiveSlopeRealValue_hasOpenCellFormula (X : MatrixPresentation k (Fin 2 → ℝ) g r)
     (Y : MatrixPresentation k (Fin 2 → ℝ) g' r')
     (hEss : Module.finrank k X.coefficientCokernel =
@@ -187,8 +189,9 @@ theorem positiveSlopeRealValue_hasOpenCellFormula (X : MatrixPresentation k (Fin
         rw [hy', max_eq_right (le_of_not_ge fun h => hw1 (hiff.mpr h))]
         simp [AffineForm.eval]
 
-/-- Every weighted slice bottleneck on a positive-slope box is at most the one at some candidate
-point of the box arrangement. -/
+/-- If `X` and `Y` have equal coefficient-cokernel finranks and `0 < B.pLo`, then for each
+`x ∈ B.contains` there is a candidate `y` with
+`positiveSlopeRealValue X Y x ≤ positiveSlopeRealValue X Y y`. -/
 theorem exists_positiveSlope_candidate_dominating (X : MatrixPresentation k (Fin 2 → ℝ) g r)
     (Y : MatrixPresentation k (Fin 2 → ℝ) g' r')
     (hEss : Module.finrank k X.coefficientCokernel =
