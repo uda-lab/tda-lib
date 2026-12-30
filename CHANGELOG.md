@@ -76,6 +76,10 @@ cross-version compatibility promise.
   emitter `emitGraph` with `emitNodes`, `nodeAdj`, `emitGraph_adjIndex_eq_plain` and the machine
   certificates. In TDA, `WireDiagram.write_of_read` and `readPair_layer_reads` recover the raw
   diagrams of a decoded pair.
+- The shared rooted face helpers (`rootedInputFaces`, `cardinalityBucket`, `orderedFaces`),
+  localization row equivalences (`coordinateEquiv`, `rowEquiv`), Reeb endpoint helpers
+  (`heightAt`, `lowerPosition`, `upperPosition`), and `WireFraction.numerator` and
+  `WireFraction.value` are public for reuse by their Frontier clients.
 - `dgmOrderFree_empty_faces` applies over every linearly ordered grade type.
 - **Breaking.** In `TDA.Persistence`, rename
   `matrixGeneratorShiftInterleaving_of_one_sided_bound` to

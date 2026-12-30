@@ -22,7 +22,6 @@ theorem count_map_eq_card_filter_toFinset
 /-- A list member occurs at some finite index. -/
 theorem exists_fin_get {α : Type} {l : List α} {a : α} (ha : a ∈ l) :
     ∃ i : Fin l.length, l.get i = a := by
-  obtain ⟨i, hi, hget⟩ := List.mem_iff_getElem.mp ha
-  exact ⟨⟨i, hi⟩, hget⟩
+  exact List.mem_iff_get.mp ha
 
 end TDAFrontier.Basic

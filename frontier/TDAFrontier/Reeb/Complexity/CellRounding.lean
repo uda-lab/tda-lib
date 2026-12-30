@@ -126,20 +126,6 @@ private theorem GridRead.countP_eq {n : ℕ} {hs : List FractionCode} {g : Grid 
   rw [List.countP_map]
   exact List.countP_congr fun i _ => by simp only [Function.comp_apply, h i]
 
-private def heightAt {m : ℕ} (t : Grid m) : Fin (m + 3) → Option ℚ :=
-  Fin.cases none (Fin.lastCases none (some ∘ t.q))
-
-private def lowerPosition {n : ℕ} (g : Grid n) : Option ℚ → Fin (n + 3)
-  | none => 0
-  | some a =>
-    letI : SemilatticeSup (Fin (n + 3)) := Fin.instLattice.toSemilatticeSup
-    letI : OrderBot (Fin (n + 3)) := Fin.instBoundedOrder.toOrderBot
-    (Finset.univ.filter fun i => g.q i ≤ a).sup fun i => i.castSucc.succ
-
-private def upperPosition {n : ℕ} (g : Grid n) : Option ℚ → Fin (n + 3)
-  | none => Fin.last (n + 2)
-  | some b => (Finset.univ.filter fun i => b ≤ g.q i).inf fun i => i.castSucc.succ
-
 /-- The endpoint positions computed by `roundCell`, whose own helpers are private. -/
 private theorem roundCell_some {n m : ℕ} (g : Grid n) (t : Grid m) (r : Radius)
     (p : {p : Fin (m + 3) × Fin (m + 3) // p.1 < p.2}) :

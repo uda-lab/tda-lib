@@ -36,15 +36,15 @@ private def signedNumerator (c : FractionCode) : ℤ :=
   if c.1 then -(c.2.1 : ℤ) else c.2.1
 
 /-- Interpret the raw signed numerator magnitude divided by its denominator. -/
-def fractionValue (c : FractionCode) : ℚ := mkRat (signedNumerator c) c.2.2
+def fractionValue (c : FractionCode) : ℚ := WireFraction.value c
 
 @[simp] theorem fractionValue_positive (num den : ℕ) :
     fractionValue (false, num, den) = (num : ℚ) / den := by
-  simp [fractionValue, signedNumerator, Rat.mkRat_eq_div]
+  simp [fractionValue, WireFraction.value, WireFraction.numerator, Rat.mkRat_eq_div]
 
 @[simp] theorem fractionValue_negative (num den : ℕ) :
     fractionValue (true, num, den) = -(num : ℚ) / den := by
-  simp [fractionValue, signedNumerator, Rat.mkRat_eq_div]
+  simp [fractionValue, WireFraction.value, WireFraction.numerator, Rat.mkRat_eq_div]
 
 /-- A raw fraction is valid exactly when its denominator is positive and it is not negative zero.
 -/
@@ -116,7 +116,8 @@ private theorem signedNumerator_cross_lt_iff {a b : FractionCode}
       fractionValue a < fractionValue b := by
   have haPos : (0 : ℚ) < a.2.2 := by exact_mod_cast Nat.pos_of_ne_zero ha
   have hbPos : (0 : ℚ) < b.2.2 := by exact_mod_cast Nat.pos_of_ne_zero hb
-  rw [fractionValue, fractionValue, Rat.mkRat_eq_div, Rat.mkRat_eq_div,
+  rw [fractionValue, fractionValue, WireFraction.value, WireFraction.value,
+    Rat.mkRat_eq_div, Rat.mkRat_eq_div,
     div_lt_div_iff₀ haPos hbPos]
   exact_mod_cast Iff.rfl
 
@@ -126,7 +127,8 @@ private theorem signedNumerator_cross_le_iff {a b : FractionCode}
       fractionValue a ≤ fractionValue b := by
   have haPos : (0 : ℚ) < a.2.2 := by exact_mod_cast Nat.pos_of_ne_zero ha
   have hbPos : (0 : ℚ) < b.2.2 := by exact_mod_cast Nat.pos_of_ne_zero hb
-  rw [fractionValue, fractionValue, Rat.mkRat_eq_div, Rat.mkRat_eq_div,
+  rw [fractionValue, fractionValue, WireFraction.value, WireFraction.value,
+    Rat.mkRat_eq_div, Rat.mkRat_eq_div,
     div_le_div_iff₀ haPos hbPos]
   exact_mod_cast Iff.rfl
 
@@ -209,20 +211,20 @@ theorem shiftFraction_value {a b : FractionCode} (subtract : Bool)
   have hdenQ : ((a.2.2 * b.2.2 : ℕ) : ℚ) ≠ 0 := by
     exact_mod_cast Nat.mul_ne_zero hda hdb
   let z := shiftedNumerator (a, (b, subtract))
-  have hsign : signedNumerator (decide (z < 0), z.natAbs, a.2.2 * b.2.2) = z := by
-    simpa [signedNumerator] using signedMagnitude_value z
+  have hsign : WireFraction.numerator (decide (z < 0), z.natAbs, a.2.2 * b.2.2) = z := by
+    simpa [WireFraction.numerator] using signedMagnitude_value z
   have hrepresentation : fractionValue (shiftFraction (a, (b, subtract))) =
       (z : ℚ) / (a.2.2 * b.2.2 : ℚ) := by
     simp only [shiftFraction, ha, hb, Bool.true_and, ite_true]
-    simp only [fractionValue, Rat.mkRat_eq_div]
+    simp only [fractionValue, WireFraction.value, Rat.mkRat_eq_div]
     dsimp [z]
     rw [hsign]
     congr 1
     exact Nat.cast_mul _ _
   rw [hrepresentation]
-  simp only [fractionValue, Rat.mkRat_eq_div]
+  simp only [fractionValue, WireFraction.value, Rat.mkRat_eq_div]
   by_cases hsa : a.1 = true <;> by_cases hsb : b.1 = true <;> cases subtract <;>
-    simp [z, shiftedNumerator, signedNumerator, hsa, hsb] <;>
+  simp [z, shiftedNumerator, signedNumerator, WireFraction.numerator, hsa, hsb] <;>
     field_simp [hdaQ, hdbQ, hdenQ] <;> ring
 
 theorem shiftFraction_valid {a b : FractionCode} (subtract : Bool)
