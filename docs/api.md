@@ -4851,7 +4851,8 @@ zero boundary coefficients on preceding degree-`p` faces whose grades meet that 
 `stableSubVolumes` further restricts support to a supplied chain's support, and
 `IsStableSubVolume` minimizes on that set. `exists_isStableVolume_of_nonempty` and
 `exists_isStableSubVolume_of_nonempty` supply minimizers under nonemptiness of their
-respective candidate sets.
+respective candidate sets. A candidate set can be empty; the examples module shows this for
+bandwidth `0` on the delayed-edge fixture.
 
 `TDA.Persistence.Reduction.ReductionDegreeComponents` projects all-face vectors onto a
 homological degree using `faceDegreeComponent`. The lemmas `faceDegreeComponent_apply_same`

@@ -228,6 +228,17 @@ private theorem delayedReal_vertex_grade (s : Face DE 0) :
     DelayedEdgeReal.f.value ⟨s.1, s.2.1⟩ = 5 := by
   simp [DelayedEdgeReal.f, DelayedEdge.f, s.2.2]
 
+private theorem delayedReal_edgeFaces_subsingleton : Subsingleton (Face DE 1) := by
+  apply Fintype.card_le_one_iff_subsingleton.mp
+  decide
+
+private theorem delayedBoundaryAtBirth :
+    (boundary DE Z₂ 0 (Finsupp.single delayedDeath (1 : Z₂))) delayedBirth = 1 := by
+  have h := boundary_single_faceBoundaryMatrix Z₂ DelayedEdgeReal.e delayedBirth delayedDeath
+  rw [delayedReal_faceBoundaryMatrix_eq_expected] at h
+  simpa [delayedBirth, delayedDeath, degreewiseFaceIndex_indexedFace,
+    DelayedEdge.expected, delayedFaceCount] using h
+
 private theorem delayedDeath_mem : Finsupp.single delayedDeath (1 : Z₂) ∈
     persistentVolumes Z₂ DelayedEdgeReal.e delayedBirth delayedDeath := by
   classical
@@ -244,14 +255,7 @@ private theorem delayedDeath_mem : Finsupp.single delayedDeath (1 : Z₂) ∈
       · exact ((not_le_of_gt hlt) hs).elim
       · exact (lt_irrefl _ hs).elim
     · simp [hsd]
-  · have hboundary :
-        (boundary DE Z₂ 0 (Finsupp.single delayedDeath (1 : Z₂))) delayedBirth = 1 := by
-      have h := boundary_single_faceBoundaryMatrix Z₂ DelayedEdgeReal.e
-        delayedBirth delayedDeath
-      rw [delayedReal_faceBoundaryMatrix_eq_expected] at h
-      simpa [delayedBirth, delayedDeath, degreewiseFaceIndex_indexedFace,
-        DelayedEdge.expected, delayedFaceCount] using h
-    rw [hboundary]
+  · rw [delayedBoundaryAtBirth]
     exact one_ne_zero
   · intro s hsBirth hsDeath
     rw [delayedBirthIndex] at hsBirth
@@ -320,6 +324,26 @@ example : IsPersistencePair Z₂ DelayedEdgeReal.e delayedBirth delayedDeath := 
 example : Finsupp.single delayedDeath (1 : Z₂) ∈
     stableVolumeCandidates Z₂ DelayedEdgeReal.e delayedBirth delayedDeath 1 :=
   delayedDeath_stableCandidate
+
+example : ¬ (stableVolumeCandidates Z₂ DelayedEdgeReal.e delayedBirth delayedDeath 0).Nonempty := by
+  rintro ⟨v, hv⟩
+  have hsingle : v = Finsupp.single delayedDeath (1 : Z₂) := by
+    ext s
+    have hs : s = delayedDeath := delayedReal_edgeFaces_subsingleton.elim s delayedDeath
+    subst s
+    simpa using hv.1
+  have hgrade :
+      DelayedEdgeReal.f.value ⟨delayedBirth.1, delayedBirth.2.1⟩ + (0 : ℝ) ≤
+        DelayedEdgeReal.f.value ⟨delayedBirth.1, delayedBirth.2.1⟩ := by
+    simp [delayedReal_vertex_grade]
+  have hbefore :
+      degreewiseFaceIndex DelayedEdgeReal.e 0 delayedBirth <
+        degreewiseFaceIndex DelayedEdgeReal.e 1 delayedDeath := by
+    rw [delayedBirthIndex, delayedDeathIndex]
+    decide
+  have hzero := hv.2.2 delayedBirth hgrade hbefore
+  rw [hsingle, delayedBoundaryAtBirth] at hzero
+  exact one_ne_zero hzero
 
 example : IsOptimalVolume Z₂ DelayedEdgeReal.e delayedBirth delayedDeath
     (Finsupp.single delayedDeath (1 : Z₂)) := delayedDeath_isOptimalVolume

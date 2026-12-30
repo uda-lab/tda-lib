@@ -665,8 +665,8 @@ Registered under #1170, parent #1166. The catalogue records below come from #117
   whose coefficient is fixed at one; counting only the additional supported faces differs by
   one and has the same minimizers. The source's real-level, finite-death pair setting is the
   `α = ℝ` specialization of the library definitions. The existence theorem is derived from
-  V1's pair-based nonemptiness result and well-founded minimization of the attained natural
-  support cardinalities; Eq. 10 locates the objective, not this attainment theorem.
+  `exists_persistentVolume_of_isPersistencePair` and well-founded minimization of the attained
+  natural support cardinalities; Eq. 10 locates the objective, not this attainment theorem.
 
   Definition 6 fixes coefficient one at the death face, permits that face independently of
   the bandwidth cutoff, and restricts every other supported face to a face strictly before
