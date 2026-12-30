@@ -29,4 +29,18 @@ The root Lake package builds TDA independently. Dependency licences are listed i
 - `TDA.Persistence.InterleavingComplexity.one_mem_NP`
 - `TDA.Reeb.Complexity.gi_to_reeb`
 - `TDA.Reeb.Complexity.reeb_to_gi`
+- `TDA.Persistence.InterleavingComplexity.one_npComplete`
+- `TDA.Persistence.InterleavingComplexity.distancePromise_npHard`
+- `TDA.Persistence.InterleavingComplexity.estimator_implies_P_eq_NP`
+- `TDA.Reeb.Complexity.reeb_mem_NP`
+- `TDA.Reeb.Complexity.merge_mem_NP`
+- `TDA.Reeb.Complexity.reeb_fourHeightUnitRadius_npHard`
+- `TDA.Reeb.Complexity.merge_fourHeightUnitRadius_npHard`
+- `TDA.Reeb.Complexity.reeb_npComplete`
+- `TDA.Reeb.Complexity.merge_npComplete`
+- `TDA.Simplicial.Localization.unit_poly`
+- `TDA.Simplicial.Localization.residual_gap_hard`
+- `TDA.Simplicial.Localization.cycle_gap_hard`
+- `TDA.Simplicial.Localization.approx_implies_P_eq_NP`
+- `TDA.Simplicial.Localization.emitter_implies_P_eq_NP`
 <!-- headline-results:end -->

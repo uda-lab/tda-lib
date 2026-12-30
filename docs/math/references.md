@@ -566,11 +566,11 @@ Registered under #1170, parent #1166. The catalogue records below come from #117
   A finite simplicial complex is filtered by an order with levels: the total order respects
   faces and the real-valued level function is nondecreasing along that order. Its ordered
   prefixes form a filtration, and the interval decomposition supplies the birth/death
-  simplex pair (Definition 2, §2.2, p. 678). For a finite-death pair and coefficient field
-  k, §2.3 minimizes the number of nonzero
+  simplex pair (Definition 2, §2.2, p. 678). For a finite-death pair of homology degree p over a
+  coefficient field, §2.3 minimizes the number of nonzero
   coefficients in a chain whose death-simplex coefficient is one and whose other possible
-  support lies among intervening (k+1)-simplices. Its
-  boundary vanishes on the intervening k-simplices and has nonzero coefficient at the birth
+  support lies among intervening (p+1)-simplices. Its
+  boundary vanishes on the intervening p-simplices and has nonzero coefficient at the birth
   simplex (p. 679, Eq. 10). The article attributes its definition and Theorem B's relations
   to Obayashi (2018). The bibliography identifies
   the cited work as <i>Volume-optimal cycle: Tightest representative cycle of a generator
@@ -609,11 +609,12 @@ Registered under #1170, parent #1166. The catalogue records below come from #117
   bandwidth away in sup norm and meeting the stated order condition at the death simplex
   (p. 683, Eqs. 17–20); the proof is in §3.1–3.3 (pp. 683–689).
   <br><br>
-  For a coefficient field k, Definition 6 minimizes support size over degree-(k+1) chains
-  equal to the death simplex plus a linear combination of degree-(k+1) simplices whose
+  For homology degree p over a coefficient field, Definition 6 minimizes support size over
+  degree-(p+1) chains equal to the death simplex plus a linear combination of
+  degree-(p+1) simplices whose
   levels are at least the birth level plus the bandwidth and which precede the death simplex
   in the order with levels. Thus the death-simplex coefficient is 1, and the boundary
-  coefficient at each k-simplex in that range is zero (p. 691, Eqs. 49–50). Theorem 4.1
+  coefficient at each p-simplex in that range is zero (p. 691, Eqs. 49–50). Theorem 4.1
   equates this formulation with
   the tree definition for (n−1)-dimensional persistence under Condition 1 and coefficients
   Z/2Z; its proof is in §4.1 (pp. 691–693). Section 4.2 applies the optimization definition
