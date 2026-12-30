@@ -528,7 +528,7 @@ Registered under #1170, parent #1166. The catalogue records below come from #117
   reproduced.
 
 <a id="Obayashi23-VoR"></a>
-### Obayashi23-VoR — stable volumes, journal version of record (background; metadata only; profile CC4)
+### Obayashi23-VoR — stable and optimal volumes, journal version of record (background; CC4)
 
 - **Identity/version:** Ippei Obayashi (sole author in the record; ORCID
   [0000-0002-7207-7280](https://orcid.org/0000-0002-7207-7280), recorded as not
@@ -537,29 +537,113 @@ Registered under #1170, parent #1166. The catalogue records below come from #117
   [10.1007/s41468-023-00119-8](https://doi.org/10.1007/s41468-023-00119-8)
   ([Crossref record](https://api.crossref.org/works/10.1007/s41468-023-00119-8)). This entry
   is for the journal version of record.
-- **Manifestation/dates:** The Crossref record gives `issued` and `published-online`
-  2023-05-04 and `published-print` 2023-12, with the article history received 29 January
-  2022, revised 16 March 2023, accepted 28 March 2023, first online 4 May 2023. The
-  [OpenAlex record](https://api.openalex.org/works/doi:10.1007/s41468-023-00119-8) lists a
-  `submittedVersion` location at arXiv 2109.11711; that manifestation is not registered here,
-  has no profile and is not opened. Errata: the record has no `update-to` or `updated-by`
-  field; no update is linked from the record; not an exhaustive errata search.
+- **Manifestation/dates:** Crossref gives issued and published-online dates of 2023-05-04
+  and published-print 2023-12. The article history gives received 29 January 2022, revised
+  16 March 2023, accepted 28 March 2023 and first online 4 May 2023. Crossref has no
+  update-to or updated-by field and links no update; this is not an exhaustive errata
+  search.
 - **Use/classification:** **background**; no theorem, definition or proof of the library is
-  attributed to it, and this entry contains no summary of the article. Of the three volume
-  sources registered here, this is the manifestation that later comparisons may open, under
-  `lean-review-routing` § Source beats digest and the CC4 conditions; no agent opens the text
-  of [Obayashi18-VoR](#Obayashi18-VoR) (**U**) or
-  [Obayashi17-1712.05103](#Obayashi17-1712.05103) (**AR**) while those profiles stand.
-  The mapping of declarations to these manifestations is added by the Lean units of
-  [#1783](https://github.com/uda-lab/tda-lib/issues/1783).
-- **Rights/evidence:** **CC4**. The Crossref record has two `license` entries with the URL
-  `https://creativecommons.org/licenses/by/4.0`, start 2023-05-04 and delay 0 days, one with
-  content version `vor` and one with `tdm`; its `link` entries for the PDF and HTML version
-  of record are marked for text mining. The OpenAlex record lists `cc-by` for the
-  `publishedVersion`. The publisher's article-page notice and any third-party exclusions were
-  not inspected; third-party figures and code are excluded, and the CC4 conditions of the
-  profile table apply. Metadata records inspected 2026-12-25 JST; no article text was opened,
-  and no source prose or figures are reproduced.
+  attributed to this source. The following is an original summary in the library's own
+  wording. Pages are the journal's printed pages. In Condition 1, n ≥ 2 and X is a simplicial
+  complex in R^n, every simplex of dimension below n is a face of an n-simplex, and |X|
+  is contractible (§2.4, p. 679).
+
+  <table>
+  <thead>
+  <tr><th>Notion</th><th>Definition, setting and claims in the version of record</th></tr>
+  </thead>
+  <tbody>
+  <tr>
+  <td>Persistent volume</td>
+  <td>No separate notion with this name or definition was located in the article text
+  (pp. 671–703, §§1–9) or reference list (pp. 704–706). Section 2.3 instead defines an
+  optimal volume and names its boundary a volume-optimal cycle (p. 679, Eq. 10).</td>
+  </tr>
+  <tr>
+  <td>Optimal volume</td>
+  <td>
+  A finite simplicial complex is filtered by an order with levels: the total order respects
+  faces and the real-valued level function is nondecreasing along that order. Its ordered
+  prefixes form a filtration, and the interval decomposition supplies the birth/death
+  simplex pair (Definition 2, §2.2, p. 678). For a finite-death pair and coefficient field
+  k, §2.3 minimizes the number of nonzero
+  coefficients in a chain made from the death simplex and intervening (k+1)-simplices. Its
+  boundary vanishes on the intervening k-simplices and has nonzero coefficient at the birth
+  simplex (p. 679, Eq. 10). The article attributes its definition and Theorem B's relations
+  to Obayashi (2018). The bibliography identifies
+  the cited work as <i>Volume-optimal cycle: Tightest representative cycle of a generator
+  in persistent homology</i>, SIAM J. Appl. Algebra Geom. 2(4), 508–534 (2018)
+  (pp. 679, 705).
+  <br><br>
+  Under Condition 1, n ≥ 2 and coefficients Z/2Z, Theorems C–D state that (n−1)-dimensional
+  pairs have finite death and a unique optimal volume, and that distinct optimal volumes
+  are disjoint or nested (p. 680). The article attributes those results to Schweinhart
+  (2015) and Obayashi (2018). Its bibliography identifies Schweinhart's cited work as
+  <i>Statistical topology of embedded graphs</i>, PhD thesis, Princeton University (2015)
+  (pp. 680, 706). Theorem E identifies the volumes with descendant sets in persistence
+  trees (p. 681). A proof note there points to Alexander duality and additional cited
+  material. The p. 681 proof note says Alexander duality is used and refers to Appendix A
+  in the article's citation “(Obayashi 2017)” for discussion; note 8 says that appendix is
+  omitted from Obayashi (2018).
+  </td>
+  </tr>
+  <tr>
+  <td>Volume-optimal cycle</td>
+  <td>Section 2.3 names the boundary of an optimal volume as its associated cycle. Theorem B
+  says it is not yet a cycle strictly before the birth simplex but is a cycle by that simplex;
+  it is not yet a boundary strictly before the death simplex but is a boundary by that
+  simplex (p. 679, Theorem B, Eqs. 11–14). The article attributes these relations to
+  Obayashi (2018), and gives no proof alongside the statement.</td>
+  </tr>
+  <tr>
+  <td>Stable volume</td>
+  <td>
+  Under Condition 1, with coefficients Z/2Z and for (n−1)-dimensional persistence, §3
+  defines a stable volume from the
+  persistence trees and a positive bandwidth parameter. It includes the death simplex and
+  descendant subtrees whose joining face enters at least that parameter after the birth
+  simplex (p. 682, Definition 3, Eqs. 15–16). Theorem 3.1 identifies it with the intersection
+  of optimal volumes on the same complex over nearby orders with levels less than half a
+  bandwidth away in sup norm and meeting the stated order condition at the death simplex
+  (p. 683, Eqs. 17–20); the proof is in §3.1–3.3 (pp. 683–689).
+  <br><br>
+  For a coefficient field k, Definition 6 minimizes support size over degree-(k+1) chains
+  equal to the death simplex plus a linear combination of degree-(k+1) simplices whose
+  levels are at least the birth level plus the bandwidth and which precede the death simplex
+  in the order with levels. Thus the death-simplex coefficient is 1, and the boundary
+  coefficient at each k-simplex in that range is zero (p. 691, Eqs. 49–50). Theorem 4.1
+  equates this formulation with
+  the tree definition for (n−1)-dimensional persistence under Condition 1 and coefficients
+  Z/2Z; its proof is in §4.1 (pp. 691–693). Section 4.2 applies the optimization definition
+  in other degrees but says Theorem 4.1 need not hold there; no general uniqueness claim is
+  stated (p. 693). Definition 7 restricts the allowed support to an optimal volume, giving a
+  stable sub-volume (p. 694). Proposition 4.4 equates it with the tree stable volume in the
+  stated embedded (n−1)-dimensional case, citing the stable-volume inclusion (p. 694).
+  </td>
+  </tr>
+  </tbody>
+  </table>
+
+  The article attributes its Theorem B discussion to Obayashi (2018), and Theorems C–D to
+  Schweinhart (2015) and Obayashi (2018); these are recorded as the article's attributions,
+  not claims about the cited works. In §3.1, the article says Facts 1–2 used in the proof of
+  Theorem 3.1 are shown as Facts 17 and 18 in its citation “(Obayashi 2017)” (p. 684). The
+  p. 705 reference list identifies that citation as Obayashi, I.: *Volume optimal cycle:
+  Tightest representative cycle of a generator on persistent homology* (2017). Preprint
+  version of Obayashi (2018), arXiv:1712.05103. The article does not identify an exact
+  version of that preprint. These are the article's attributions, not claims about the cited
+  work's contents; comparisons for both cited passages remain outstanding. The VoR attributes
+  Theorem B's relations to Obayashi (2018); that proof comparison also remains outstanding.
+- **Rights/evidence:** **CC4**. The publisher article page's “Rights and permissions” section
+  identifies CC BY 4.0, links
+  [the licence](https://creativecommons.org/licenses/by/4.0/), and says third-party material
+  is included unless a credit line indicates otherwise. The version-of-record PDF identifies
+  DOI 10.1007/s41468-023-00119-8 and the journal, volume and pages on p. 671; it prints
+  “© The Author(s) 2023” on p. 671 and repeats the CC BY 4.0 and credit-line notice on p. 703.
+  The notices were inspected 2026-12-30. Attribution identifies Ippei Obayashi and the
+  article above, links the licence and identifies this entry as an original summary in new
+  wording. Separately credited material is excluded. No article prose, figures or code are
+  reproduced.
 
 ## Pinned software sources
 
