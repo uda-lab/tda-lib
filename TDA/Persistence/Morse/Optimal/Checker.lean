@@ -80,7 +80,8 @@ private theorem mem_spokeInputFaces {N : ℕ} {s : Finset ℕ} :
     apply List.mem_map.mpr
     exact ⟨i.val, List.mem_range.mpr i.isLt, rfl⟩
 
-private def rootedInputFaces (G : Graph) : List (Finset ℕ) :=
+/-- The decoded patch faces, root singleton, and rooted spokes for a graph. -/
+def rootedInputFaces (G : Graph) : List (Finset ℕ) :=
   let N := Patch.size (ports G)
   (Patch.decoded (sparseInput G) ++ [{N}]) ++ spokeInputFaces N
 
@@ -185,7 +186,8 @@ private theorem rootedInputFaces_toFinset (G : Graph) :
           exact Or.inl (Or.inl (by simpa using List.mem_toFinset.mp hdecoded))
     · exact Or.inr (mem_spokeInputFaces.mpr ⟨i, by ext x; simp⟩)
 
-private def cardinalityBucket (faces : List (Finset ℕ)) (card : ℕ) : List (Finset ℕ) :=
+/-- Keep the faces of one cardinality in their original order. -/
+def cardinalityBucket (faces : List (Finset ℕ)) (card : ℕ) : List (Finset ℕ) :=
   faces.filter fun face => decide (face.card = card)
 
 private theorem mem_cardinalityBucket (faces : List (Finset ℕ)) (card : ℕ)
@@ -193,7 +195,8 @@ private theorem mem_cardinalityBucket (faces : List (Finset ℕ)) (card : ℕ)
     face ∈ cardinalityBucket faces card ↔ face ∈ faces ∧ face.card = card := by
   simp [cardinalityBucket]
 
-private def orderedFaces (G : Graph) : List (Finset ℕ) :=
+/-- Order the rooted patch faces by cardinality, preserving stream order within each bucket. -/
+def orderedFaces (G : Graph) : List (Finset ℕ) :=
   (cardinalityBucket (rootedInputFaces G) 1 ++
     cardinalityBucket (rootedInputFaces G) 2) ++
       cardinalityBucket (rootedInputFaces G) 3

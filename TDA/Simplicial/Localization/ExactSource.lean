@@ -9,11 +9,13 @@ namespace TDA.Simplicial.Localization
 /-- The number of replicated coordinate equations and occurrence selector equations. -/
 def rows (q m : ℕ) : ℕ := 3 * q * (q + 1) + m
 
-private def coordinateEquiv (q : ℕ) :
+/-- Index replicated coordinate rows by their coordinate, value, and replica. -/
+def coordinateEquiv (q : ℕ) :
     (Fin 3 × Fin q) × Fin (q + 1) ≃ Fin (3 * q * (q + 1)) :=
   (Equiv.prodCongr finProdFinEquiv (Equiv.refl _)).trans finProdFinEquiv
 
-private def rowEquiv (q m : ℕ) :
+/-- Index coordinate rows followed by the occurrence selector rows. -/
+def rowEquiv (q m : ℕ) :
     ((Fin 3 × Fin q) × Fin (q + 1)) ⊕ Fin m ≃ Fin (rows q m) :=
   (Equiv.sumCongr (coordinateEquiv q) (Equiv.refl _)).trans finSumFinEquiv
 

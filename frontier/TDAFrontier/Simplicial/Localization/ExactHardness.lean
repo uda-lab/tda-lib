@@ -801,42 +801,37 @@ private theorem candidatesInRange_iff (inst : ThreeDMInstance) :
   simp [candidatesInRange, tripleInRange, List.all_eq_true, Bool.and_eq_true,
     decide_eq_true_eq, and_assoc]
 
-private def coordinateEquivModel (q : ℕ) :
-    (Fin 3 × Fin q) × Fin (q + 1) ≃ Fin (3 * q * (q + 1)) :=
-  (Equiv.prodCongr finProdFinEquiv (Equiv.refl _)).trans finProdFinEquiv
-
-private def rowEquivModel (q m : ℕ) :
-    ((Fin 3 × Fin q) × Fin (q + 1)) ⊕ Fin m ≃ Fin (3 * q * (q + 1) + m) :=
-  (Equiv.sumCongr (coordinateEquivModel q) (Equiv.refl _)).trans finSumFinEquiv
-
 @[simp] private theorem finCast_val {n m : ℕ} (h : n = m) (i : Fin n) :
     (Fin.cast h i).val = i.val := by
   cases h
   rfl
 
-private def rowCastEquiv (q m : ℕ) :
-    Fin (3 * q * (q + 1) + m) ≃ Fin (rows q m) :=
-  finCongr (by simp [rows])
-
-@[simp] private theorem rowCastEquiv_val (q m : ℕ) (i : Fin (3 * q * (q + 1) + m)) :
-    (rowCastEquiv q m i).val = i.val := by
-  exact finCongr_apply_coe (by simp [rows]) i
-
-private theorem rowEquivModel_selector_val (q m : ℕ) (j : Fin m) :
-    (rowEquivModel q m (Sum.inr j)).val = 3 * q * (q + 1) + j.val := by
+private theorem rowEquiv_selector_val (q m : ℕ) (j : Fin m) :
+    (rowEquiv q m (Sum.inr j)).val = 3 * q * (q + 1) + j.val := by
   rfl
 
 @[simp] private theorem rhs_eq_one_iff (q m : ℕ) (i : Fin (rows q m)) :
     rhs q m i = 1 ↔ i.val < 3 * q * (q + 1) := by
   unfold rhs
-  change (match (rowEquivModel q m).symm i with
+  change (match (rowEquiv q m).symm i with
     | Sum.inl _ => (1 : F)
     | Sum.inr _ => 0) = 1 ↔ i.val < 3 * q * (q + 1)
   refine Fin.addCases ?_ ?_ i
   · intro j
-    simp [rowEquivModel, coordinateEquivModel, rows]
+    change (match ((coordinateEquiv q).sumCongr (Equiv.refl _)).symm
+        (finSumFinEquiv.symm (Fin.castAdd m j)) with
+      | Sum.inl _ => (1 : F)
+      | Sum.inr _ => 0) = 1 ↔ (Fin.castAdd m j).val < 3 * q * (q + 1)
+    rw [finSumFinEquiv_symm_apply_castAdd]
+    simp
   · intro j
-    simp [rowEquivModel, coordinateEquivModel, rows]
+    change (match ((coordinateEquiv q).sumCongr (Equiv.refl _)).symm
+        (finSumFinEquiv.symm (Fin.natAdd (3 * q * (q + 1)) j)) with
+      | Sum.inl _ => (1 : F)
+      | Sum.inr _ => 0) = 1 ↔
+        (Fin.natAdd (3 * q * (q + 1)) j).val < 3 * q * (q + 1)
+    rw [finSumFinEquiv_symm_apply_natAdd]
+    simp
 
 private def coordinateRows (q a p : ℕ) : List ℕ :=
   (List.range (q + 1)).map fun t => (p * q + a) * (q + 1) + t
@@ -844,17 +839,19 @@ private def coordinateRows (q a p : ℕ) : List ℕ :=
 private def coordinateCopiesModel (q m : ℕ) (p : Fin 3) (a : Fin q) :
     List (Fin (rows q m)) :=
   (List.finRange (q + 1)).map fun t =>
-    rowCastEquiv q m (rowEquivModel q m (Sum.inl ((p, a), t)))
+    rowEquiv q m (Sum.inl ((p, a), t))
 
 private theorem coordinateCopiesModel_val (q m : ℕ) (p : Fin 3) (a : Fin q) :
     (coordinateCopiesModel q m p a).map Fin.val = coordinateRows q a.val p.val := by
   apply List.ext_getElem
   · simp [coordinateCopiesModel, coordinateRows, List.length_finRange]
   · intro i hi₁ hi₂
+    have hi : i < q + 1 := by
+      simpa [coordinateCopiesModel] using hi₁
     simp only [coordinateCopiesModel, List.getElem_map, List.getElem_finRange,
       Fin.cast_mk]
-    rw [rowCastEquiv_val]
-    simp [coordinateRows, rowEquivModel, coordinateEquivModel, finProdFinEquiv]
+    change (Fin.castAdd m (coordinateEquiv q ((p, a), ⟨i, hi⟩))).val = _
+    simp [coordinateRows, coordinateEquiv, finProdFinEquiv]
     ac_rfl
 
 private def rawColumn (q : ℕ) (entry : ThreeDMTriple × ℕ) : List ℕ :=
@@ -875,14 +872,12 @@ private theorem systemColumn_raw (q : ℕ) (T : List (Fin q × Fin q × Fin q))
   change ((coordinateCopiesModel q T.length 0 (T.get j).1 ++
       coordinateCopiesModel q T.length 1 (T.get j).2.1 ++
         coordinateCopiesModel q T.length 2 (T.get j).2.2 ++
-          [rowCastEquiv q T.length (rowEquivModel q T.length (Sum.inr j))]).map Fin.val) = _
+          [rowEquiv q T.length (Sum.inr j)]).map Fin.val) = _
   simp only [List.map_append, coordinateCopiesModel_val, List.map_singleton]
   have hlast :
-      (rowCastEquiv q T.length (rowEquivModel q T.length (Sum.inr j))).val =
+      (rowEquiv q T.length (Sum.inr j)).val =
         3 * q * (q + 1) + j.val := by
-    calc
-      _ = (rowEquivModel q T.length (Sum.inr j)).val := rowCastEquiv_val _ _ _
-      _ = 3 * q * (q + 1) + j.val := rowEquivModel_selector_val q T.length j
+    exact rowEquiv_selector_val q T.length j
   rw [hlast]
   rfl
 
@@ -1220,11 +1215,11 @@ private theorem selected_coordinate_perm {q m : ℕ} (S : Finset (Fin m))
 
 private noncomputable def occurrenceIndex (inst : ThreeDMInstance)
     (t : {t // t ∈ inst.triples}) : Fin inst.triples.length :=
-  Classical.choose (exists_fin_get t.property)
+  Classical.choose (List.mem_iff_get.mp t.property)
 
 private theorem occurrenceIndex_get (inst : ThreeDMInstance)
     (t : {t // t ∈ inst.triples}) : inst.triples.get (occurrenceIndex inst t) = t.1 :=
-  Classical.choose_spec (exists_fin_get t.property)
+  Classical.choose_spec (List.mem_iff_get.mp t.property)
 
 private theorem occurrenceIndex_injective (inst : ThreeDMInstance) :
     Function.Injective (occurrenceIndex inst) := by

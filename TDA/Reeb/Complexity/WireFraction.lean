@@ -7,10 +7,12 @@ abbrev FractionCode := Bool × ℕ × ℕ
 
 namespace WireFraction
 
-private def numerator (c : FractionCode) : ℤ :=
+/-- The signed numerator represented by a wire fraction's sign and magnitude. -/
+def numerator (c : FractionCode) : ℤ :=
   if c.1 then -(c.2.1 : ℤ) else c.2.1
 
-private def value (c : FractionCode) : ℚ :=
+/-- Interpret a wire fraction with `mkRat`; a zero denominator yields zero. -/
+def value (c : FractionCode) : ℚ :=
   mkRat (numerator c) c.2.2
 
 private abbrev Valid (c : FractionCode) : Prop :=
