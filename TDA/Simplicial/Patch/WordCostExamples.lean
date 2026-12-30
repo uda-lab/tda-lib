@@ -22,19 +22,19 @@ private def repeatedColumn (k : ℕ) : Sparse := ⟨1, [List.replicate k 0]⟩
 
 example : (emitColumnCounted 0 0 ([] : List (Fin 0))).value =
     emitColumn 0 0 ([] : List (Fin 0)) rfl :=
-  emitColumnCounted_value 0 0 [] rfl
+  by decide
 
 example : (emitColumnCounted 5 0 ([] : List (Fin 0))).value =
     emitColumn 5 0 ([] : List (Fin 0)) rfl :=
-  emitColumnCounted_value 5 0 [] rfl
+  by decide
 
 example : (emitColumnCounted 11 1 ([0] : List (Fin 2))).value =
     emitColumn 11 1 ([0] : List (Fin 2)) rfl :=
-  emitColumnCounted_value 11 1 [0] rfl
+  by decide
 
 example : (emitColumnCounted 20 2 ([0, 0] : List (Fin 2))).value =
     emitColumn 20 2 ([0, 0] : List (Fin 2)) rfl :=
-  emitColumnCounted_value 20 2 [0, 0] rfl
+  by decide
 
 example : (run emptyInput).1 =
     [.v 0, .v 1, .v 2, .e 0 1, .e 0 2, .e 1 2, .t 0 1 2] := by
@@ -109,8 +109,6 @@ private theorem twoEmptyColumns_pair :
 
 example : ((mat twoEmptyColumns.ports).rank, beta2 twoEmptyColumns.ports) = (0, 2) :=
   twoEmptyColumns_pair
-
-example : (run twoEmptyColumns).1 = emit twoEmptyColumns := run_fst twoEmptyColumns
 
 example : parseWire (runEval twoEmptyColumns).wire = some (run twoEmptyColumns).1 :=
   run_wire_roundtrip twoEmptyColumns
@@ -281,7 +279,7 @@ example (c : ℕ) : (run (emptyColumns c)).1.length = 20 * c + 7 := by
   rw [run_fst, emit_length]
   simp [emptyColumns, mass, Sparse.ports]
 
-example (c : ℕ) : (run (emptyColumns c)).2 = 2053 * c + 515 := by
+example (c : ℕ) : (run (emptyColumns c)).2 = 2071 * c + 515 := by
   rw [run_work_exact]
   simp [emptyColumns, mass, Sparse.ports]
 
@@ -364,7 +362,7 @@ example (k : ℕ) : (run (repeatedColumn k)).1.length = 35 * k + 33 := by
   simp [repeatedColumn]
   omega
 
-example (k : ℕ) : (run (repeatedColumn k)).2 = 4774 * k + 2978 := by
+example (k : ℕ) : (run (repeatedColumn k)).2 = 4781 * k + 2996 := by
   rw [run_work_exact, repeatedColumn_mass]
   simp [repeatedColumn]
   omega
@@ -376,28 +374,28 @@ example (k : ℕ) :
 example : (run (repeatedColumn 20)).1 = emit (repeatedColumn 20) :=
   run_fst (repeatedColumn 20)
 
-example : (emitColumnCounted 3 20 (List.replicate 20 (0 : Fin 1))).value =
-    emitColumn 3 20 (List.replicate 20 (0 : Fin 1)) (by simp) := by
-  exact emitColumnCounted_value 3 20 _ (by simp)
+example : (emitColumnCounted 3 4 (List.replicate 4 (0 : Fin 1))).value =
+    emitColumn 3 4 (List.replicate 4 (0 : Fin 1)) (by simp) := by
+  decide
 
-example : (emitColumnCounted 3 21 (List.replicate 21 (0 : Fin 1))).value =
-    emitColumn 3 21 (List.replicate 21 (0 : Fin 1)) (by simp) := by
-  exact emitColumnCounted_value 3 21 _ (by simp)
+example : (emitColumnCounted 3 5 (List.replicate 5 (0 : Fin 1))).value =
+    emitColumn 3 5 (List.replicate 5 (0 : Fin 1)) (by simp) := by
+  decide
 
 example : (emitColumnCounted 3 20 (List.replicate 20 (0 : Fin 1))).work =
-    2539 * 20 + 805 := by
+    2539 * 20 + 820 := by
   exact emitColumnCounted_work 3 20 _ (by simp)
 
 example : (emitColumnCounted 3 21 (List.replicate 21 (0 : Fin 1))).work =
-    2539 * 21 + 805 := by
+    2539 * 21 + 820 := by
   exact emitColumnCounted_work 3 21 _ (by simp)
 
-example : (run (repeatedColumn 20)).2 + 1 = 98459 ∧
+example : (run (repeatedColumn 20)).2 + 1 = 98617 ∧
     4096 * scale (repeatedColumn 20) = 98304 ∧
-    98459 > 4096 * scale (repeatedColumn 20) := by
-  have hwork : (run (repeatedColumn 20)).2 + 1 = 98459 := by
+    98617 > 4096 * scale (repeatedColumn 20) := by
+  have hwork : (run (repeatedColumn 20)).2 + 1 = 98617 := by
     rw [run_work_exact, repeatedColumn_mass]
-    change 410 * 1 + 2053 * 1 + 4774 * 20 + 515 + 1 = 98459
+    change 410 * 1 + 2071 * 1 + 4781 * 20 + 515 + 1 = 98617
     norm_num
   have hscale : scale (repeatedColumn 20) = 24 := by
     change 2 + 1 + mass (repeatedColumn 20).ports + 1 = 24

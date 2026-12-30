@@ -908,7 +908,7 @@ retained column count and a numeric-word envelope. `run_fst`, `run_columnCount`,
 `s.cols.length`, and the parser result with the stream;
 `run_wire_length` gives `15 * s.r + 114 * mass s.ports + 61 * s.cols.length + 19`.
 `run_work_exact` gives the exact value of the accumulated charge
-`410 * s.r + 2053 * s.cols.length + 4774 * mass s.ports + 515`. `emitColumnCounted_work`
+`410 * s.r + 2071 * s.cols.length + 4781 * mass s.ports + 515`. `emitColumnCounted_work`
 derives each column's contribution by evaluating counted primitives, and
 `emitColumnCounted_value` proves that the counted evaluator emits the existing `emitColumn`
 stream. The row and serialization contributions still use their conservative charges. The

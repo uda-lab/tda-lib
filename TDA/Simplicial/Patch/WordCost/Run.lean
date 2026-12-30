@@ -144,6 +144,17 @@ private def Counted.choose {α : Type} (p : Prop) [Decidable p]
 private def Counted.natOp (value : ℕ) : Counted ℕ :=
   Counted.tick.bind fun _ => Counted.pure value
 
+private def Counted.rangeMapAddThree {α : Type} (k : ℕ) (f : ℕ → Counted α) :
+    Counted (List α) :=
+  (Counted.natOp (k + 3)).bind fun n => Counted.rangeMap n f
+
+private def Counted.listLength {α : Type} : List α → Counted ℕ
+  | [] => Counted.tick.bind fun _ => Counted.pure 0
+  | _ :: xs =>
+      Counted.tick.bind fun _ =>
+        Counted.tick.bind fun _ =>
+          (Counted.listLength xs).bind fun n => Counted.natOp (n + 1)
+
 private def Counted.vertexRecord (a : ℕ) : Counted Record :=
   Counted.tick.bind fun _ => Counted.pure (.v a)
 
@@ -275,7 +286,7 @@ private def Counted.shellVertices (base k : ℕ) : Counted (List Record) :=
       (Counted.vertexRecord upperId).bind fun upperPole =>
         Counted.tick.bind fun _ =>
           Counted.tick.bind fun _ =>
-            (Counted.rangeMap (k + 3) (fun i =>
+            (Counted.rangeMapAddThree k (fun i =>
               (Counted.rimId base i).bind fun id => Counted.vertexRecord id)).bind fun rim =>
                 Counted.append [lowerPole, upperPole] rim
 
@@ -291,17 +302,17 @@ private def Counted.emitColumnPorts {r : ℕ} (base k s : ℕ) :
                 Counted.append port tail
 
 private def Counted.rimEdges (base k : ℕ) : Counted (List Record) :=
-  Counted.rangeMap (k + 3) fun i =>
+  Counted.rangeMapAddThree k fun i =>
     (Counted.rimId base i).bind fun a =>
       (Counted.rimNext k i).bind fun next =>
         (Counted.rimId base next).bind fun b => Counted.edgeRecord a b
 
 private def Counted.topEdges (base k : ℕ) : Counted (List Record) :=
-  Counted.rangeMap (k + 3) fun i =>
+  Counted.rangeMapAddThree k fun i =>
     (Counted.rimId base i).bind fun b => Counted.edgeRecord base b
 
 private def Counted.bottomEdges (base k : ℕ) : Counted (List Record) :=
-  Counted.rangeMap (k + 3) fun i =>
+  Counted.rangeMapAddThree k fun i =>
     (Counted.rimId base i).bind fun b =>
       (Counted.natOp (base + 1)).bind fun lowerPole =>
         Counted.edgeRecord lowerPole b
@@ -314,7 +325,7 @@ private def Counted.shellEdges (base k : ℕ) : Counted (List Record) :=
           Counted.append leftRecords bottomRecords
 
 private def Counted.bottomTriangles (base k : ℕ) : Counted (List Record) :=
-  Counted.rangeMap (k + 3) fun i =>
+  Counted.rangeMapAddThree k fun i =>
     (Counted.rimId base i).bind fun rim =>
       (Counted.rimNext k i).bind fun next =>
         (Counted.rimId base next).bind fun rimNext =>
@@ -451,6 +462,38 @@ private theorem Counted.work_ite {α : Type} (p : Prop) [Decidable p]
 private theorem Counted.natOp_work (value : ℕ) :
     (Counted.natOp value).work = 2 := by
   simp [Counted.natOp, Counted.bind_work, Counted.tick, Counted.charge]
+
+private theorem Counted.rangeMapAddThree_work {α : Type} (k : ℕ)
+    (f : ℕ → Counted α) :
+    (Counted.rangeMapAddThree k f).work = (Counted.rangeMap (k + 3) f).work + 3 := by
+  simp only [Counted.rangeMapAddThree, Counted.bind_work]
+  have hvalue : (Counted.natOp (k + 3)).value = k + 3 := rfl
+  rw [hvalue, Counted.natOp_work]
+  omega
+
+private theorem Counted.rangeMapAddThree_value {α : Type} (k : ℕ)
+    (f : ℕ → Counted α) :
+    (Counted.rangeMapAddThree k f).value = (Counted.rangeMap (k + 3) f).value := by
+  simp [Counted.rangeMapAddThree, Counted.bind_value, Counted.natOp]
+
+private theorem Counted.listLength_value {α : Type} (xs : List α) :
+    (Counted.listLength xs).value = xs.length := by
+  induction xs with
+  | nil => simp [Counted.listLength, Counted.bind_value, Counted.tick, Counted.charge,
+      Counted.pure]
+  | cons x xs ih =>
+      simp [Counted.listLength, Counted.bind_value, Counted.natOp, Counted.tick,
+        Counted.charge, Counted.pure, ih]
+
+private theorem Counted.listLength_work {α : Type} (xs : List α) :
+    (Counted.listLength xs).work = 7 * xs.length + 2 := by
+  induction xs with
+  | nil => simp [Counted.listLength, Counted.bind_work, Counted.tick, Counted.charge,
+      Counted.pure]
+  | cons x xs ih =>
+      simp [Counted.listLength, Counted.bind_work, Counted.natOp_work,
+        Counted.tick, Counted.charge, Counted.pure, ih]
+      omega
 
 private theorem Counted.vertexRecord_work (a : ℕ) :
     (Counted.vertexRecord a).work = 2 := by
@@ -600,8 +643,9 @@ private theorem Counted.sum_map_add_const (n c : ℕ) (f : ℕ → ℕ) :
   rfl
 
 private theorem Counted.shellVertices_work (base k : ℕ) :
-    (Counted.shellVertices base k).work = 85 + 21 * k := by
-  simp [Counted.shellVertices, Counted.bind_work, Counted.rangeMap_work,
+    (Counted.shellVertices base k).work = 88 + 21 * k := by
+  simp [Counted.shellVertices, Counted.bind_work, Counted.rangeMapAddThree_work,
+    Counted.rangeMap_work,
     Counted.rimId_work, Counted.vertexRecord_work, Counted.natOp_work,
     Counted.tick, Counted.charge, Counted.append]
   omega
@@ -831,19 +875,20 @@ private theorem Counted.emitColumnPorts_work {r : ℕ} (base k s : ℕ)
 private theorem Counted.shellVertices_value (base k : ℕ) :
     (Counted.shellVertices base k).value = emitColumnShellVertices base k := by
   simp [Counted.shellVertices, Counted.bind, Counted.natOp, Counted.vertexRecord,
-    Counted.rangeMap_value, Counted.rimId_value, emitColumnShellVertices]
+    Counted.rangeMapAddThree_value, Counted.rangeMap_value, Counted.rimId_value,
+    emitColumnShellVertices]
 
 private theorem Counted.shellEdges_value (base k : ℕ) :
     (Counted.shellEdges base k).value = emitColumnShellEdges base k := by
   simp [Counted.shellEdges, Counted.rimEdges, Counted.topEdges, Counted.bottomEdges,
-    Counted.bind, Counted.append, Counted.rangeMap_value,
+    Counted.bind, Counted.append, Counted.rangeMapAddThree_value, Counted.rangeMap_value,
     Counted.rimId_value, Counted.rimNext_value, Counted.edgeRecord_value,
     Counted.natOp, emitColumnShellEdges]
 
 private theorem Counted.shellTriangles_value (base k : ℕ) :
     (Counted.shellTriangles base k).value = emitColumnShellTriangles base k := by
   simp [Counted.shellTriangles, Counted.bottomTriangles, Counted.topTriangles,
-    Counted.bind, Counted.append, Counted.rangeMap_value,
+    Counted.bind, Counted.append, Counted.rangeMapAddThree_value, Counted.rangeMap_value,
     Counted.rimId_value, Counted.rimNext_value, Counted.edgeRecord_value,
     Counted.triangleRecord_value, Counted.natOp, emitColumnShellTriangles]
 
@@ -867,18 +912,21 @@ private theorem Counted.shellTriangles_length (base k : ℕ) :
 
 private theorem Counted.rimEdges_length (base k : ℕ) :
     (Counted.rimEdges base k).value.length = k + 3 := by
-  simp [Counted.rimEdges, Counted.rangeMap_value, List.length_map, List.length_range]
+  simp [Counted.rimEdges, Counted.rangeMapAddThree_value, Counted.rangeMap_value,
+    Counted.natOp, List.length_map, List.length_range]
 
 private theorem Counted.topEdges_length (base k : ℕ) :
     (Counted.topEdges base k).value.length = k + 3 := by
-  simp [Counted.topEdges, Counted.rangeMap_value, List.length_map, List.length_range]
+  simp [Counted.topEdges, Counted.rangeMapAddThree_value, Counted.rangeMap_value,
+    Counted.natOp, List.length_map, List.length_range]
 
 private theorem Counted.bottomEdges_length (base k : ℕ) :
     (Counted.bottomEdges base k).value.length = k + 3 := by
-  simp [Counted.bottomEdges, Counted.rangeMap_value, List.length_map, List.length_range]
+  simp [Counted.bottomEdges, Counted.rangeMapAddThree_value, Counted.rangeMap_value,
+    Counted.natOp, List.length_map, List.length_range]
 
 private theorem Counted.rimEdges_work (base k : ℕ) :
-    (Counted.rimEdges base k).work = 39 * k + 120 := by
+    (Counted.rimEdges base k).work = 39 * k + 123 := by
   have hbody (i : ℕ) :
       ((Counted.rimId base i).bind fun a =>
         (Counted.rimNext k i).bind fun next =>
@@ -886,27 +934,27 @@ private theorem Counted.rimEdges_work (base k : ℕ) :
         17 + (Counted.rimNext k i).work := by
     simp [Counted.bind_work, Counted.rimId_work, Counted.edgeRecord_work]
     omega
-  rw [Counted.rimEdges, Counted.rangeMap_work]
+  rw [Counted.rimEdges, Counted.rangeMapAddThree_work, Counted.rangeMap_work]
   simp_rw [hbody]
   rw [Counted.sum_map_add_const, Counted.rimNext_range_work]
   omega
 
 private theorem Counted.topEdges_work (base k : ℕ) :
-    (Counted.topEdges base k).work = 25 * k + 80 := by
-  rw [Counted.topEdges, Counted.rangeMap_work]
+    (Counted.topEdges base k).work = 25 * k + 83 := by
+  rw [Counted.topEdges, Counted.rangeMapAddThree_work, Counted.rangeMap_work]
   simp [Counted.bind_work, Counted.rimId_work, Counted.edgeRecord_work,
     Counted.sum_range_const]
   omega
 
 private theorem Counted.bottomEdges_work (base k : ℕ) :
-    (Counted.bottomEdges base k).work = 28 * k + 89 := by
-  rw [Counted.bottomEdges, Counted.rangeMap_work]
+    (Counted.bottomEdges base k).work = 28 * k + 92 := by
+  rw [Counted.bottomEdges, Counted.rangeMapAddThree_work, Counted.rangeMap_work]
   simp [Counted.bind_work, Counted.rimId_work, Counted.natOp_work,
     Counted.edgeRecord_work, Counted.sum_range_const]
   omega
 
 private theorem Counted.shellEdges_work (base k : ℕ) :
-    (Counted.shellEdges base k).work = 95 * k + 304 := by
+    (Counted.shellEdges base k).work = 95 * k + 313 := by
   simp [Counted.shellEdges, Counted.bind_work, Counted.append,
     Counted.rimEdges_work, Counted.topEdges_work, Counted.bottomEdges_work,
     Counted.rimEdges_length, Counted.topEdges_length, Counted.bottomEdges_length]
@@ -914,7 +962,8 @@ private theorem Counted.shellEdges_work (base k : ℕ) :
 
 private theorem Counted.bottomTriangles_length (base k : ℕ) :
     (Counted.bottomTriangles base k).value.length = k + 3 := by
-  simp [Counted.bottomTriangles, Counted.rangeMap_value, List.length_map,
+  simp [Counted.bottomTriangles, Counted.rangeMapAddThree_value, Counted.rangeMap_value,
+    Counted.natOp, List.length_map,
     List.length_range]
 
 private theorem Counted.topTriangles_length (base k : ℕ) :
@@ -923,7 +972,7 @@ private theorem Counted.topTriangles_length (base k : ℕ) :
     List.length_range]
 
 private theorem Counted.bottomTriangles_work (base k : ℕ) :
-    (Counted.bottomTriangles base k).work = 59 * k + 180 := by
+    (Counted.bottomTriangles base k).work = 59 * k + 183 := by
   have hbody (i : ℕ) :
       ((Counted.rimId base i).bind fun rim =>
         (Counted.rimNext k i).bind fun next =>
@@ -934,7 +983,7 @@ private theorem Counted.bottomTriangles_work (base k : ℕ) :
     simp [Counted.bind_work, Counted.rimId_work, Counted.natOp_work,
       Counted.triangleRecord_work]
     omega
-  rw [Counted.bottomTriangles, Counted.rangeMap_work]
+  rw [Counted.bottomTriangles, Counted.rangeMapAddThree_work, Counted.rangeMap_work]
   simp_rw [hbody]
   rw [Counted.sum_map_add_const, Counted.rimNext_range_work]
   omega
@@ -956,7 +1005,7 @@ private theorem Counted.topTriangles_work (base k : ℕ) :
   rw [Counted.sum_map_add_const, Counted.rimNext_top_sum]
 
 private theorem Counted.shellTriangles_work (base k : ℕ) :
-    (Counted.shellTriangles base k).work = 60 * k + 366 := by
+    (Counted.shellTriangles base k).work = 60 * k + 369 := by
   simp [Counted.shellTriangles, Counted.bind_work, Counted.append,
     Counted.bottomTriangles_work, Counted.topTriangles_work,
     Counted.bottomTriangles_length]
@@ -965,7 +1014,7 @@ private theorem Counted.shellTriangles_work (base k : ℕ) :
 private theorem Counted.emitColumnCounted_work {r : ℕ} (base k : ℕ)
     (rows : List (Fin r)) :
     (emitColumnCounted base k rows).work =
-      186 * k + 2353 * rows.length + 805 := by
+      186 * k + 2353 * rows.length + 820 := by
   simp [emitColumnCounted, Counted.bind_work, Counted.append,
     Counted.shellVertices_work, Counted.shellEdges_work,
     Counted.shellTriangles_work, Counted.emitColumnPorts_work,
@@ -976,7 +1025,7 @@ private theorem Counted.emitColumnCounted_work {r : ℕ} (base k : ℕ)
 /-- Exact source-equation work of one counted column when its row list has length `k`. -/
 theorem emitColumnCounted_work {r : ℕ} (base k : ℕ) (rows : List (Fin r))
     (hrows : rows.length = k) :
-    (emitColumnCounted base k rows).work = 2539 * k + 805 := by
+    (emitColumnCounted base k rows).work = 2539 * k + 820 := by
   rw [Counted.emitColumnCounted_work, hrows]
   omega
 
@@ -1030,23 +1079,24 @@ private def columnRun {r : ℕ} (base : ℕ) : List (List (Fin r)) → ColumnRun
   | [] =>
       ⟨[], base, 0, 0, 11⟩
   | rows :: cols =>
-      let k := rows.length
-      let tail := columnRun (base + 4 * k + 5) cols
-      let emitted := emitColumnCounted base k rows
-      let accumulated : Counted ColumnRun := ⟨tail, tail.work⟩
-      let counted : Counted ColumnRun := accumulated.bind fun tailRun =>
-        emitted.bind fun columnRecords =>
-          (Counted.append columnRecords tailRun.stream).bind fun stream =>
-            (Counted.charge 11).bind fun _ =>
-              Counted.pure (⟨stream, tailRun.nextBase, tailRun.columnCount + 1,
-                tailRun.occurrenceCount + k, 0⟩ : ColumnRun)
+      let counted : Counted ColumnRun := (Counted.listLength rows).bind fun k =>
+        let tail := columnRun (base + 4 * k + 5) cols
+        let emitted := emitColumnCounted base k rows
+        let accumulated : Counted ColumnRun := ⟨tail, tail.work⟩
+        accumulated.bind fun tailRun =>
+          emitted.bind fun columnRecords =>
+            (Counted.append columnRecords tailRun.stream).bind fun stream =>
+              (Counted.charge 11).bind fun _ =>
+                Counted.pure (⟨stream, tailRun.nextBase, tailRun.columnCount + 1,
+                  tailRun.occurrenceCount + k, 0⟩ : ColumnRun)
       { counted.value with work := counted.work }
 
 private theorem columnRun_tail_work_le {r : ℕ} (base : ℕ) (rows : List (Fin r))
     (cols : List (List (Fin r))) :
     (columnRun (base + 4 * rows.length + 5) cols).work ≤
       (columnRun base (rows :: cols)).work := by
-  simp only [columnRun, Counted.bind, Counted.charge, Counted.pure]
+  simp only [columnRun, Counted.bind, Counted.charge, Counted.pure,
+    Counted.listLength_value, Counted.listLength_work]
   omega
 
 private def columnBases {r : ℕ} (base : ℕ) : List (List (Fin r)) → List ℕ
@@ -1067,6 +1117,7 @@ private theorem columnRun_nextBase_formula {r : ℕ} (base : ℕ)
   | nil => rfl
   | cons rows cols ih =>
       simp only [columnRun, Counted.bind, Counted.charge, Counted.pure,
+        Counted.listLength_value,
         List.map_cons, List.sum_cons, List.length_cons]
       rw [ih]
       omega
@@ -1083,7 +1134,8 @@ private theorem columnBases_le_nextBase {r : ℕ} (base : ℕ)
         simp only [List.map_cons, List.sum_cons, List.length_cons]
         omega
       · have ht := ih (base + 4 * rows.length + 5) hb
-        simpa [columnRun, Counted.bind, Counted.charge, Counted.pure] using ht
+        simpa [columnRun, Counted.bind, Counted.charge, Counted.pure,
+          Counted.listLength_value] using ht
 
 private theorem columnSpan_end_le_nextBase {r : ℕ} (base : ℕ)
     (cols : List (List (Fin r))) {b k : ℕ}
@@ -1100,7 +1152,8 @@ private theorem columnSpan_end_le_nextBase {r : ℕ} (base : ℕ)
         simp only [List.map_cons, List.sum_cons, List.length_cons]
         omega
       · have ht := ih (base + 4 * rows.length + 5) htail
-        simpa [columnRun, Counted.bind, Counted.charge, Counted.pure] using ht
+        simpa [columnRun, Counted.bind, Counted.charge, Counted.pure,
+          Counted.listLength_value] using ht
 
 private theorem mem_column_length_le_sum {r : ℕ} (cols : List (List (Fin r)))
     {rows : List (Fin r)} (hrows : rows ∈ cols) :
@@ -1269,7 +1322,7 @@ private theorem columnRun_records {r : ℕ} (base : ℕ)
   | cons rows cols ih =>
       obtain ⟨hstream, hbase, hcount, hocc⟩ := ih (base + 4 * rows.length + 5)
       have hcolumn := emitColumnCounted_value base rows.length rows rfl
-      simp [columnRun, Counted.bind, Counted.append, Counted.charge,
+      simp [columnRun, Counted.bind, Counted.listLength_value, Counted.append, Counted.charge,
         Counted.pure, emitColumns, hcolumn, hstream, hbase, hcount, hocc,
         List.length_cons, Nat.add_comm]
 
@@ -1296,11 +1349,12 @@ private theorem rowRun_work (indices : List ℕ) :
 private theorem columnRun_work {r : ℕ} (base : ℕ)
     (cols : List (List (Fin r))) :
     (columnRun base cols).work =
-      11 + 841 * cols.length + 2574 * (cols.map List.length).sum := by
+      11 + 859 * cols.length + 2581 * (cols.map List.length).sum := by
   induction cols generalizing base with
   | nil => simp [columnRun, Counted.bind, Counted.charge, Counted.pure]
   | cons rows cols ih =>
-      simp [columnRun, Counted.bind_work, Counted.bind_value, Counted.append,
+      simp [columnRun, Counted.bind_work, Counted.bind_value, Counted.listLength_work,
+        Counted.listLength_value, Counted.append,
         Counted.charge, Counted.pure, Counted.emitColumnCounted_work,
         emitColumnCounted_length, ih, List.map_cons, List.length_cons, List.sum_cons]
       omega
@@ -1502,7 +1556,7 @@ theorem run_wire_length (s : Sparse) :
 /-- Exact value of the evaluator's accumulated charge under its word-operation unit table. -/
 theorem run_work_exact (s : Sparse) :
     (run s).2 =
-    410 * s.r + 2053 * s.cols.length + 4774 * mass s.ports + 515 := by
+    410 * s.r + 2071 * s.cols.length + 4781 * mass s.ports + 515 := by
   have hs := runEval_stream s
   have hl := emit_length s
   have hm : (s.cols.map List.length).sum = mass s.ports := by

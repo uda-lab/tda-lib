@@ -882,7 +882,7 @@ cross-version compatibility promise.
   `TDA.Simplicial.Patch.WordCost`. `parseWire_serialize`, `run_fst`, `run_columnCount`, and
   `run_wire_roundtrip` connect the parser and stream to B7 emission; `run_wire_length` counts
   record tags and vertex words. For declared rows `r`, columns `c`, and occurrences `N`,
-  `run_work_exact` gives the evaluator charge `410 * r + 2053 * c + 4774 * N + 515`.
+  `run_work_exact` gives the evaluator charge `410 * r + 2071 * c + 4781 * N + 515`.
   `emitColumnCounted_work` derives each column's contribution by evaluating counted primitives,
   and `emitColumnCounted_value` proves that this emits the existing `emitColumn` stream. The row
   and serialization contributions still use their conservative charges. The evaluated

@@ -189,7 +189,7 @@ private theorem scale_input : scale input = 19 := by decide
 private theorem work_input : (run input).2 + 1 ≤ 8192 * 19 :=
   scale_input ▸ run_work_bound input
 
-private theorem work_input_exact : (run input).2 + 1 = 57698 := by
+private theorem work_input_exact : (run input).2 + 1 = 57840 := by
   rw [run_work_exact, mass_input]
   norm_num [input]
 
