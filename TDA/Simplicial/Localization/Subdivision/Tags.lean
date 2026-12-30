@@ -631,7 +631,8 @@ def pathTag (e : EdgeOf L.base) (i : ℕ) : Tag L :=
   else if h : i < L.weight e then .path e ⟨i - 1, by omega⟩
   else .old (edgeHi e)
 
-/-- The two endpoints of segment `i` of the path of `e`. -/
+/-- For `i < L.weight e`, the two endpoint tags of segment `i` of the path of `e`; for
+`L.weight e ≤ i`, the singleton containing the larger endpoint tag. -/
 def segTags (e : EdgeOf L.base) (i : ℕ) : Finset (Tag L) :=
   {pathTag L e i, pathTag L e (i + 1)}
 
