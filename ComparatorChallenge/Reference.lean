@@ -3,6 +3,8 @@ import ComparatorChallenge.ReferenceFiltration
 import ComparatorChallenge.ReferenceFlow
 import ComparatorChallenge.ReferencePersistence
 import ComparatorChallenge.ReferencePersistenceImage
+import ComparatorChallenge.ReferencePersistenceBoundaryTransportMetric
+import ComparatorChallenge.ReferenceReebGraphRealization
 
 /-!
 # Frozen Comparator references for the bounded pilot and B1–B2 batches
