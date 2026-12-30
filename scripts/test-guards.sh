@@ -719,6 +719,30 @@ namespace «Fixture»
 def helper : Nat := 0
 end «Fixture»
 EOF
+comparator_sorry_guard_case priority_instance_escaped_name 1 TDA.Fixture.target \
+  'declaration requires an unescaped name on its row' <<'EOF'
+theorem TDA.Fixture.target : True := by sorry
+instance (priority := 100) TDA.Fixture.«helper» : Inhabited Unit := ⟨()⟩
+EOF
+comparator_sorry_guard_case priority_instance_split_name 1 TDA.Fixture.target \
+  'declaration requires an unescaped name on its row' <<'EOF'
+theorem TDA.Fixture.target : True := by sorry
+instance (priority := 100)
+  TDA.Fixture.target : Inhabited Unit := ⟨()⟩
+EOF
+comparator_sorry_guard_case priority_instance_duplicate_name 1 TDA.Fixture.target \
+  'duplicate declaration TDA.Fixture.target' <<'EOF'
+theorem TDA.Fixture.target : True := by sorry
+instance (priority := 100) TDA.Fixture.target : Inhabited Unit := ⟨()⟩
+EOF
+comparator_sorry_guard_case priority_instance_anonymous 0 <<'EOF'
+theorem TDA.Fixture.target : True := by sorry
+instance (priority := 100) : Inhabited Unit := ⟨()⟩
+EOF
+comparator_sorry_guard_case priority_instance_named_fresh 0 <<'EOF'
+theorem TDA.Fixture.target : True := by sorry
+instance (priority := 100) TDA.Fixture.helper : Inhabited Unit := ⟨()⟩
+EOF
 if [ "$csfail" -eq 0 ]; then
   echo "Comparator sorry guard self-test OK ($csn mode checks across $cscases fixtures)"
 else

@@ -150,6 +150,34 @@ def declaration_name(rest: str) -> str | None:
     return name.split(".{", 1)[0]
 
 
+def instance_name_rest(rest: str) -> tuple[str | None, bool]:
+    """Return the name-bearing tail and whether an instance is anonymous."""
+    tail = rest.lstrip()
+    if tail.startswith("("):
+        priority = re.match(r"\(\s*priority\s*:=", tail)
+        if priority:
+            depth = 0
+            closing = None
+            for index, char in enumerate(tail):
+                if char == "(":
+                    depth += 1
+                elif char == ")":
+                    depth -= 1
+                    if depth == 0:
+                        closing = index
+                        break
+            if closing is None:
+                return None, False
+            tail = tail[closing + 1 :].lstrip()
+            if not tail:
+                return None, False
+        else:
+            return None, True
+    if tail.startswith((":", "(", "[", "{", "⦃")):
+        return None, True
+    return tail, False
+
+
 def read_code(root: Path, path: Path, scanner: Path) -> list[tuple[int, str]]:
     proc = subprocess.run(
         ["awk", "-v", "mode=comparator-code", "-f", str(scanner), str(path)],
@@ -311,9 +339,13 @@ def check_file(path: Path, root: Path, scanner: Path,
                 # Reject named declarations without an unescaped name on the command row,
                 # since the scanner hides escaped spellings and attribution is row-based.
                 # A fully qualified name attributed to two named declarations rejects.
-                anonymous_instance = kind == "instance" and rest.startswith(
-                    (":", "(", "[", "{", "⦃")
-                )
+                if kind == "instance":
+                    instance_rest, anonymous_instance = instance_name_rest(
+                        rest.split("\n", 1)[0]
+                    )
+                    raw_name = declaration_name(instance_rest) if instance_rest else None
+                else:
+                    anonymous_instance = False
                 if kind != "example" and not anonymous_instance:
                     if not raw_name or "«" in raw_name:
                         errors.append(
