@@ -33,29 +33,6 @@ private def finiteEmbed (p : ℝ × ℝ) : ℝ × WithTop ℝ := (p.1, (p.2 : Wi
 
 private def essentialEmbed (b : ℝ) : ℝ × WithTop ℝ := (b, ⊤)
 
-private theorem filterMap_none {α β : Type*} (s : Multiset α) :
-    s.filterMap (fun _ => (none : Option β)) = 0 := by
-  induction s using Multiset.induction_on with
-  | empty => rfl
-  | @cons a s ih => simpa using ih
-
-private theorem finitePart_finiteEmbed (s : Multiset (ℝ × ℝ)) :
-    finitePart (s.map finiteEmbed) = s := by
-  rw [finitePart, Multiset.filterMap_map]
-  simpa only [finiteEmbed, Function.comp_def] using Multiset.filterMap_some s
-
-private theorem finitePart_essentialEmbed (s : Multiset ℝ) :
-    finitePart (s.map essentialEmbed) = 0 := by
-  rw [finitePart, Multiset.filterMap_map]
-  simpa only [essentialEmbed, Function.comp_def] using
-    filterMap_none (s := s) (β := ℝ × ℝ)
-
-private theorem essentialPart_finiteEmbed (s : Multiset (ℝ × ℝ)) :
-    essentialPart (s.map finiteEmbed) = 0 := by
-  rw [essentialPart, Multiset.filterMap_map]
-  simpa only [finiteEmbed, Function.comp_def] using
-    filterMap_none (s := s) (β := ℝ)
-
 private theorem essentialPart_essentialEmbed (s : Multiset ℝ) :
     essentialPart (s.map essentialEmbed) = s := by
   rw [essentialPart, Multiset.filterMap_map]
@@ -90,7 +67,15 @@ theorem finitePart_toDiagram (D : TokenDiagramData P F E) (p : P)
   change finitePart
       ((D.finiteTokens.map (fun x => (D.birth p x, D.death p x))).map finiteEmbed +
         (D.essentialTokens.map (fun x => D.essentialBirth p x)).map essentialEmbed) = _
-  rw [Internal.finitePart_add, finitePart_finiteEmbed, finitePart_essentialEmbed, add_zero]
+  rw [Internal.finitePart_add]
+  change finitePart
+      ((D.finiteTokens.map (fun x => (D.birth p x, D.death p x))).map
+        (fun q => (q.1, (q.2 : WithTop ℝ)))) +
+    finitePart
+      ((D.essentialTokens.map (fun x => D.essentialBirth p x)).map
+        (fun b => (b, (⊤ : WithTop ℝ)))) = _
+  rw [TDA.Persistence.finitePart_finiteEmbed,
+    TDA.Persistence.finitePart_essentialEmbed, add_zero]
 
 /-- The essential part of a token diagram preserves every essential token occurrence. -/
 theorem essentialPart_toDiagram (D : TokenDiagramData P F E) (p : P)
@@ -100,7 +85,13 @@ theorem essentialPart_toDiagram (D : TokenDiagramData P F E) (p : P)
   change essentialPart
       ((D.finiteTokens.map (fun x => (D.birth p x, D.death p x))).map finiteEmbed +
         (D.essentialTokens.map (fun x => D.essentialBirth p x)).map essentialEmbed) = _
-  rw [essentialPart_add, essentialPart_finiteEmbed, essentialPart_essentialEmbed, zero_add]
+  rw [essentialPart_add]
+  change essentialPart
+      ((D.finiteTokens.map (fun x => (D.birth p x, D.death p x))).map
+        (fun q => (q.1, (q.2 : WithTop ℝ)))) +
+    essentialPart
+      ((D.essentialTokens.map (fun x => D.essentialBirth p x)).map essentialEmbed) = _
+  rw [TDA.Persistence.essentialPart_finiteEmbed, essentialPart_essentialEmbed, zero_add]
 
 end TokenDiagramData
 
