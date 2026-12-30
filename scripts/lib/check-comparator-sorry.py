@@ -178,6 +178,34 @@ def instance_name_rest(rest: str) -> tuple[str | None, bool]:
     return tail, False
 
 
+def instance_row_has_only_priority(rest: str) -> bool:
+    tail = rest.strip()
+    if not tail:
+        return True
+    if not tail.startswith("(") or not re.match(r"\(\s*priority\s*:=", tail):
+        return False
+    depth = 0
+    closing = None
+    for index, char in enumerate(tail):
+        if char == "(":
+            depth += 1
+        elif char == ")":
+            depth -= 1
+            if depth == 0:
+                closing = index
+                break
+    return closing is not None and not tail[closing + 1 :].strip()
+
+
+def next_code_row_starts_instance_type(
+    code_rows: list[tuple[int, str]], row_index: int
+) -> bool:
+    for _, code in code_rows[row_index + 1 :]:
+        if code.strip():
+            return code.lstrip().startswith((":", "(", "[", "{", "⦃"))
+    return False
+
+
 def read_code(root: Path, path: Path, scanner: Path) -> list[tuple[int, str]]:
     proc = subprocess.run(
         ["awk", "-v", "mode=comparator-code", "-f", str(scanner), str(path)],
@@ -220,8 +248,9 @@ def check_file(path: Path, root: Path, scanner: Path,
     pending_prefix: list[tuple[int, str]] = []
     rows_without_modifiers: dict[int, str] = {}
     command_columns: dict[int, int] = {}
+    file_seen_names: set[str] = set()
 
-    for line_no, code in code_rows:
+    for row_index, (line_no, code) in enumerate(code_rows):
         if not code.strip():
             if active:
                 active.lines.append(code)
@@ -336,14 +365,18 @@ def check_file(path: Path, root: Path, scanner: Path,
             if kind in DECLARATIONS:
                 raw_name = declaration_name(rest)
                 full_name = None
-                # Reject named declarations without an unescaped name on the command row,
-                # since the scanner hides escaped spellings and attribution is row-based.
-                # A fully qualified name attributed to two named declarations rejects.
                 if kind == "instance":
-                    instance_rest, anonymous_instance = instance_name_rest(
-                        rest.split("\n", 1)[0]
-                    )
-                    raw_name = declaration_name(instance_rest) if instance_rest else None
+                    instance_row = rest.split("\n", 1)[0]
+                    # An instance row with only an optional priority group is anonymous only when
+                    # the next code row begins with :, (, [, { or ⦃; otherwise it fails closed.
+                    if instance_row_has_only_priority(instance_row):
+                        raw_name = None
+                        anonymous_instance = next_code_row_starts_instance_type(
+                            code_rows, row_index
+                        )
+                    else:
+                        instance_rest, anonymous_instance = instance_name_rest(instance_row)
+                        raw_name = declaration_name(instance_rest) if instance_rest else None
                 else:
                     anonymous_instance = False
                 if kind != "example" and not anonymous_instance:
@@ -353,11 +386,17 @@ def check_file(path: Path, root: Path, scanner: Path,
                         )
                     else:
                         attributed_name = full_decl_name(current_namespace(scopes), raw_name)
-                        if attributed_name in seen_names:
+                        is_private = "private" in modifiers
+                        # A private declaration checks duplicates only within its file; every other
+                        # named declaration also checks the global non-private set.
+                        if (attributed_name in file_seen_names
+                                or (not is_private and attributed_name in seen_names)):
                             errors.append(
                                 f"{path}:{line_no}: duplicate declaration {attributed_name}"
                             )
-                        seen_names.add(attributed_name)
+                        file_seen_names.add(attributed_name)
+                        if not is_private:
+                            seen_names.add(attributed_name)
                 if (raw_name and kind in {"theorem", "lemma"}
                         and not modifiers.intersection({"private", "local", "protected"})):
                     full_name = full_decl_name(current_namespace(scopes), raw_name)
