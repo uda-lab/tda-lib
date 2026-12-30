@@ -4840,7 +4840,10 @@ intervening diagonal.
 `IsOptimalVolume` minimizes `Chain.support.card` on `persistentVolumes`, and
 `exists_optimalVolume_of_isPersistencePair` supplies a minimizer for every persistence pair
 on a finite complex. The minimum is over natural support cardinalities and does not require a
-finite coefficient field. For real grades and a positive bandwidth `δ`,
+finite coefficient field. For an actual pair, each optimal volume is a member of
+`persistentVolumes`, so `persistentVolume_boundary_not_boundary_before_death` applies to it
+and gives the before-death boundary exclusion in Theorem B's Eq. 13. For real grades and a
+positive bandwidth `δ`,
 `stableVolumeCandidates` requires coefficient one at the death face, restricts every other
 supported face to a preceding face of grade at least the birth grade plus `δ`, and requires
 zero boundary coefficients on preceding degree-`p` faces whose grades meet that cutoff.

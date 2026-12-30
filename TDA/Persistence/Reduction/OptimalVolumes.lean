@@ -33,16 +33,14 @@ theorem exists_optimalVolume_of_isPersistencePair
     (hpair : IsPersistencePair k e b d) :
     ∃ v : Chain K k (p + 1), IsOptimalVolume k e b d v := by
   classical
-  obtain ⟨v, hv⟩ := exists_persistentVolume_of_isPersistencePair k e b d hpair
-  let P : ℕ → Prop := fun n =>
-    ∃ w : Chain K k (p + 1), w ∈ persistentVolumes k e b d ∧ w.support.card = n
-  have hP : ∃ n, P n := ⟨v.support.card, v, hv, rfl⟩
-  let n := Nat.find hP
-  have hn : P n := Nat.find_spec hP
-  rcases hn with ⟨w, hw, hnw⟩
-  refine ⟨w, hw, ?_⟩
-  intro w' hw'
-  rw [hnw]
-  exact Nat.find_min' hP ⟨w', hw', rfl⟩
+  obtain ⟨v, hmin⟩ := exists_minimalFor_of_wellFoundedLT
+    (fun w : Chain K k (p + 1) => w ∈ persistentVolumes k e b d)
+    (fun w => w.support.card)
+    (by
+      obtain ⟨w, hw⟩ := exists_persistentVolume_of_isPersistencePair k e b d hpair
+      exact ⟨w, hw⟩)
+  refine ⟨v, hmin.1, ?_⟩
+  intro w hw
+  exact not_lt.mp (hmin.not_lt hw)
 
 end TDA.Persistence.Reduction

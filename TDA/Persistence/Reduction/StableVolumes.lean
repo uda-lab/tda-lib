@@ -65,17 +65,12 @@ theorem exists_isStableVolume_of_nonempty
     (hne : (stableVolumeCandidates k e b d δ).Nonempty) :
     ∃ v : Chain K k (p + 1), IsStableVolume k e b d δ v := by
   classical
-  rcases hne with ⟨v, hv⟩
-  let P : ℕ → Prop := fun n =>
-    ∃ w : Chain K k (p + 1), w ∈ stableVolumeCandidates k e b d δ ∧ w.support.card = n
-  have hP : ∃ n, P n := ⟨v.support.card, v, hv, rfl⟩
-  let n := Nat.find hP
-  have hn : P n := Nat.find_spec hP
-  rcases hn with ⟨w, hw, hnw⟩
-  refine ⟨w, hw, ?_⟩
-  intro w' hw'
-  rw [hnw]
-  exact Nat.find_min' hP ⟨w', hw', rfl⟩
+  obtain ⟨v, hmin⟩ := exists_minimalFor_of_wellFoundedLT
+    (fun w : Chain K k (p + 1) => w ∈ stableVolumeCandidates k e b d δ)
+    (fun w => w.support.card) hne
+  refine ⟨v, hmin.1, ?_⟩
+  intro w hw
+  exact not_lt.mp (hmin.not_lt hw)
 
 omit [DecidableEq k] in
 /-- A nonempty stable-sub-volume candidate set has a minimum-support member. -/
@@ -85,16 +80,11 @@ theorem exists_isStableSubVolume_of_nonempty
     (hne : (stableSubVolumes k e b d δ o).Nonempty) :
     ∃ v : Chain K k (p + 1), IsStableSubVolume k e b d δ o v := by
   classical
-  rcases hne with ⟨v, hv⟩
-  let P : ℕ → Prop := fun n =>
-    ∃ w : Chain K k (p + 1), w ∈ stableSubVolumes k e b d δ o ∧ w.support.card = n
-  have hP : ∃ n, P n := ⟨v.support.card, v, hv, rfl⟩
-  let n := Nat.find hP
-  have hn : P n := Nat.find_spec hP
-  rcases hn with ⟨w, hw, hnw⟩
-  refine ⟨w, hw, ?_⟩
-  intro w' hw'
-  rw [hnw]
-  exact Nat.find_min' hP ⟨w', hw', rfl⟩
+  obtain ⟨v, hmin⟩ := exists_minimalFor_of_wellFoundedLT
+    (fun w : Chain K k (p + 1) => w ∈ stableSubVolumes k e b d δ o)
+    (fun w => w.support.card) hne
+  refine ⟨v, hmin.1, ?_⟩
+  intro w hw
+  exact not_lt.mp (hmin.not_lt hw)
 
 end TDA.Persistence.Reduction

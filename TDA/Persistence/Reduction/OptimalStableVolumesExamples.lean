@@ -159,13 +159,13 @@ example : ¬ ∃ z : simplicialBoundaries
 
 namespace DelayedEdgeReal
 
-def f : FilterFunction DE ℝ where
+private def f : FilterFunction DE ℝ where
   value s := (DelayedEdge.f.value s : ℝ)
   mono := by
     intro s t hst
     exact_mod_cast DelayedEdge.f.mono hst
 
-noncomputable def e : CompatibleOrder f where
+private noncomputable def e : CompatibleOrder f where
   enum := DelayedEdge.e.enum
   face_lt := DelayedEdge.e.face_lt
   monotone := by
