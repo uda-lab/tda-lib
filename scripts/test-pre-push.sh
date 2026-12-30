@@ -182,7 +182,9 @@ frontier_gate_scripts="$(
     scripts/check-root-aggregator.sh scripts/check-no-sorry.sh scripts/check-no-custom-axiom.sh \
     scripts/lean-code-scan.awk scripts/lean.sh scripts/lib/build-lock.sh scripts/lib/build-resources.py \
     scripts/lib/check-comparator-sorry.py \
-    scripts/lib/lake-artifact-cache.sh scripts/lib/resources.sh
+    scripts/lib/lake-artifact-cache.sh scripts/lib/resources.sh \
+    scripts/lib/all-declarations-sorry-audit.lean scripts/lib/build-change-classifier.py \
+    scripts/lib/comparator-coverage-body.lean scripts/lib/write-sorry-markers.sh
   grep -oE 'scripts/[A-Za-z0-9_./-]+[.](sh|awk|py|lean)' "$ROOT/scripts/check.sh" \
     | grep -vxE 'scripts/check-(incremental|comparator)[.]sh'
 )"

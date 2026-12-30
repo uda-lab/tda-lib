@@ -2246,6 +2246,10 @@ def source : String := "include_str"
 def interpolated : String := s!"include_str"
 def raw : String := r#"include_str"#
 EOF
+# The stable hole scan checks balanced-brace regions inside ordinary strings.
+include_str_case balanced_braces_in_string_literal 1 <<'EOF'
+def source : String := "{include_str}"
+EOF
 include_str_case escaped_identifier 1 <<'EOF'
 def source : String := «include_str» "fixture.txt"
 EOF
@@ -2286,9 +2290,15 @@ cat > "$malformed/bin/python3" <<'EOF'
 if [ "${@: -1}" = --source-dirs ]; then
   if [ "${OVERFLOW_COUNT:-}" = 1 ]; then
     printf '18446744073709551617\0Bench/\0'
+  elif [ "${DUPLICATE_RECORDS:-}" = dirs ]; then
+    printf '2\0TDA/\0TDA/\0'
+  elif [ "${DUPLICATE_RECORDS:-}" = roots ]; then
+    printf '4\0TDA/\0Bench/\0ComparatorChallenge/\0frontier/TDAFrontier/\0'
   else
     printf '4\0TDA/\0'
   fi
+elif [ "${DUPLICATE_RECORDS:-}" = roots ]; then
+  printf '2\0TDA.lean\0TDA.lean\0'
 else
   printf '4\0TDA.lean\0Bench/ErosionFixture.lean\0ComparatorChallenge.lean\0frontier/TDAFrontier.lean\0'
 fi
@@ -2309,6 +2319,22 @@ if [ "$overflow_status" -eq 0 ] || \
   exit 1
 fi
 echo "PASS [include-str:overflowing_source_dir_count]"
+for duplicate_kind in dirs roots; do
+  duplicate_output="$(cd "$malformed" && PATH="$malformed/bin:$PATH" \
+    DUPLICATE_RECORDS="$duplicate_kind" bash scripts/check-no-include-str.sh 2>&1)" \
+    && duplicate_status=0 || duplicate_status=$?
+  if [ "$duplicate_kind" = dirs ]; then
+    duplicate_label='project Lean source directory list repeats'
+  else
+    duplicate_label='project Lean source root list repeats'
+  fi
+  if [ "$duplicate_status" -eq 0 ] || ! grep -Fq "$duplicate_label" <<<"$duplicate_output"; then
+    printf 'FAIL [include-str:duplicate-%s-record]: status %s: %s\n' \
+      "$duplicate_kind" "$duplicate_status" "$duplicate_output" >&2
+    exit 1
+  fi
+  echo "PASS [include-str:duplicate-$duplicate_kind-record]"
+done
 
 if [ -e /dev/full ]; then
   full="$tmp/include-str-full-write"
@@ -2342,4 +2368,5 @@ EOF
 else
   echo "SKIP [include-str:record_copy_write_failure]: /dev/full is unavailable on this host"
 fi
-echo "include_str guard fixtures OK (12 source cases, malformed-count cases, and checked write failure)"
+echo "include_str guard fixtures OK (13 source cases, malformed-count and" \
+  "duplicate-record cases, and checked write failure)"
