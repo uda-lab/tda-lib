@@ -514,7 +514,7 @@ Registered under #1170, parent #1166. The catalogue records below come from #117
   search.
 - **Use/classification:** **background**; no theorem, definition or proof of the library is
   attributed to this source. The following is an original summary in the library's own
-  wording. Pages are the journal's printed pages. In Condition 1, X is a simplicial
+  wording. Pages are the journal's printed pages. In Condition 1, n ≥ 2 and X is a simplicial
   complex in R^n, every simplex of dimension below n is a face of an n-simplex, and |X|
   is contractible (§2.4, p. 679).
 
@@ -532,11 +532,13 @@ Registered under #1170, parent #1166. The catalogue records below come from #117
   <tr>
   <td>Optimal volume</td>
   <td>
-  For a finite simplicial complex with an order with levels, coefficient field k, and a
-  birth-death simplex pair with finite death, §2.3 minimizes the number of nonzero
-  coefficients of a chain supported on the death simplex and intervening (k+1)-simplices,
-  subject to boundary constraints (p. 679, Eq. 10). The article attributes its definition
-  and Theorem B's birth/death relations to Obayashi (2018). The bibliography identifies
+  A finite simplicial complex is filtered by an order with levels; the order respects faces,
+  and its interval decomposition supplies the birth/death simplex pair (§2.2, p. 678). For a
+  finite-death pair and coefficient field k, §2.3 minimizes the number of nonzero
+  coefficients in a chain made from the death simplex and intervening (k+1)-simplices. Its
+  boundary vanishes on the intervening k-simplices and has nonzero coefficient at the birth
+  simplex (p. 679, Eq. 10). The article attributes its definition and Theorem B's relations
+  to Obayashi (2018). The bibliography identifies
   the cited work as <i>Volume-optimal cycle: Tightest representative cycle of a generator
   in persistent homology</i>, SIAM J. Appl. Algebra Geom. 2(4), 508–534 (2018)
   (pp. 679, 705).
@@ -553,9 +555,11 @@ Registered under #1170, parent #1166. The catalogue records below come from #117
   </tr>
   <tr>
   <td>Volume-optimal cycle</td>
-  <td>Section 2.3 names the boundary of an optimal volume as its associated cycle and states
-  Theorem B's birth/death relations (p. 679, Eq. 10 and Theorem B). The article attributes
-  those relations to Obayashi (2018); it gives no proof at that location.</td>
+  <td>Section 2.3 names the boundary of an optimal volume as its associated cycle. Theorem B
+  says it is not yet a cycle strictly before the birth simplex but is a cycle by that simplex;
+  it is not yet a boundary strictly before the death simplex but is a boundary by that
+  simplex (p. 679, Theorem B, Eqs. 11–14). The article attributes these relations to
+  Obayashi (2018), and gives no proof alongside the statement.</td>
   </tr>
   <tr>
   <td>Stable volume</td>
@@ -567,16 +571,18 @@ Registered under #1170, parent #1166. The catalogue records below come from #117
   simplex (p. 682, Definition 3, Eqs. 15–16). Theorem 3.1 identifies it with the intersection
   of optimal volumes on the same complex over nearby orders with levels less than half a
   bandwidth away in sup norm and meeting the stated order condition at the death simplex
-  (p. 683, Eqs. 17–20); the argument is in §3 (pp. 683–690).
+  (p. 683, Eqs. 17–20); the proof is in §3.1–3.3 (pp. 683–689).
   <br><br>
-  Definition 6 formulates a minimization for an order-with-level pair in degree k. It uses
-  chains supported between the birth threshold plus the bandwidth and the death simplex,
-  with boundary constraints (p. 691, Eqs. 49–50). Theorem 4.1 equates this formulation with
+  Definition 6 minimizes over chains with coefficients in a field k, supported on the death
+  simplex and simplices whose levels reach the birth level plus the bandwidth and which
+  precede the death simplex in the order with levels. The intervening k-simplex boundary
+  coefficients must vanish (p. 691, Eqs. 49–50). Theorem 4.1 equates this formulation with
   the tree definition for (n−1)-dimensional persistence under Condition 1 and coefficients
-  Z/2Z. Section 4.2 applies the optimization definition in other degrees but says Theorem
-  4.1 need not hold there; no general uniqueness claim is stated (pp. 691, 693). Definition
-  7 gives a stable sub-volume; Proposition 4.4 equates it with the stable volume in the
-  stated embedded (n−1)-dimensional case (p. 694).
+  Z/2Z; its proof is in §4.1 (pp. 691–693). Section 4.2 applies the optimization definition
+  in other degrees but says Theorem 4.1 need not hold there; no general uniqueness claim is
+  stated (p. 693). Definition 7 restricts the allowed support to an optimal volume, giving a
+  stable sub-volume (p. 694). Proposition 4.4 equates it with the tree stable volume in the
+  stated embedded (n−1)-dimensional case, citing the stable-volume inclusion (p. 694).
   </td>
   </tr>
   </tbody>
@@ -584,8 +590,11 @@ Registered under #1170, parent #1166. The catalogue records below come from #117
 
   The article attributes its Theorem B discussion to Obayashi (2018), and Theorems C–D to
   Schweinhart (2015) and Obayashi (2018); these are recorded as the article's attributions,
-  not claims about the cited works. The citation at the proof note on p. 681 is not identified
-  here, so the proof comparison noted above remains outstanding.
+  not claims about the cited works. Additional cited material appears in the proof note on
+  p. 681 and for Facts 1–2 in §3.1 (p. 684). Their bibliographic identity is omitted under
+  the confidentiality instruction, so these proof comparisons remain outstanding. The VoR
+  attributes Theorem B's relations to Obayashi (2018); that proof comparison also remains
+  outstanding.
 - **Rights/evidence:** **CC4**. The publisher article page's “Rights and permissions” section
   identifies CC BY 4.0, links
   [the licence](https://creativecommons.org/licenses/by/4.0/), and says third-party material
