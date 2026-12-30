@@ -901,25 +901,27 @@ with the `Fin.val`-relabelled faces of `complex s.ports`. `emit_length` gives th
 `TDA.Simplicial.Patch.WordCost` adds a tagged word encoding: `encodeRecord` writes the record
 tag and its vertex IDs, `serialize` concatenates those records, and `parseWire` reads a full
 stream; `parseWire_serialize` proves the parser roundtrip. `runEval` returns the B7 stream, its
-wire, a conservative charge for the declared word-operation model, the retained column count
-and a numeric-word envelope. `run_fst`, `run_columnCount`, and `run_wire_roundtrip` identify the
-counted stream with `emit`, the retained count with `s.cols.length`, and the parser result with
-the stream;
+wire, the evaluator's accumulated charge under the module's word-operation unit table, the
+retained column count and a numeric-word envelope. `run_fst`, `run_columnCount`, and
+`run_wire_roundtrip` identify the counted stream with `emit`, the retained count with
+`s.cols.length`, and the parser result with the stream;
 `run_wire_length` gives `15 * s.r + 114 * mass s.ports + 61 * s.cols.length + 19`.
-`run_work_exact` gives the charge
-`410 * s.r + 3121 * s.cols.length + 4012 * mass s.ports + 515`, including recursive
-base-case projections and bind additions, per-record reads and writes, both stream assembly
-appends, stream and wire length passes, serialization temporary writes, length branches and
-successors, append branches and output writes, and the one subtraction in `decodeRank`;
-`run_work_bound` bounds it by `4096 * scale s`, where
+`run_work_exact` gives the exact value of the accumulated charge
+`410 * s.r + 3121 * s.cols.length + 4012 * mass s.ports + 515`. The evaluator assigns charge to
+recursive base-case projections and bind additions, per-record reads and writes, both stream
+assembly appends, stream and wire length passes, serialization temporary writes, length branches
+and successors, append branches and output writes, and the subtraction in `decodeRank`;
+`run_work_bound` bounds that charge linearly by `4096 * scale s`, where
 `scale s = 2 + s.cols.length + mass s.ports + s.r`. The returned `wordBound` is computed from
 the retained column and occurrence counts as `4096 * (2 + r + c + N) - 1`, using the equivalent
 construction `4096 * (1 + r + c + N) + 4095` so the multiplication intermediate also fits in
-the envelope. `run_word_bound` proves its linear bound, and the evaluator's intermediate
-invariant bounds helper indices, emitted IDs, wire positions, scaled lengths and counter
-prefixes. `linear_work` packages the operation bound with its
-explicit constant. `decodeRank` subtracts the ordinary F₂ `beta2` answer from the retained
-column count. `oracle_decode` proves that this answer recovers `mat s.ports`'s rank. In
+the envelope. `run_word_bound` proves a linear bound on that numeric-word envelope, and the
+evaluator's intermediate invariant bounds helper indices, emitted IDs, wire positions, scaled
+lengths and counter prefixes. `linear_work` packages the linear bound with explicit constant
+`4096`. The per-row, per-column and per-record budgets are justified by hand tallies of source
+equations that Lean does not check; the results count under `Run.lean`'s unit table and are not
+machine-model running-time bounds. `decodeRank` subtracts the ordinary F₂ `beta2` answer from the
+retained column count. `oracle_decode` proves that this answer recovers `mat s.ports`'s rank. In
 `run_correctness`, the face-set, parser and work facts are unconditional; when the single oracle
 answer on the wire is `beta2 s.ports`, it recovers the rank for the same duplicate-free emitted
 complex identified by B7.
@@ -5837,14 +5839,17 @@ and above-capacity budgets. Its public fixtures are
 `TDA.Persistence.Morse.Optimal.ThresholdExamples.named_graph_capacity_boundaries`.
 
 `TDA.Persistence.Morse.Optimal.Checker` defines `input G`, a constant-grade finite input for
-the rooted target `target G`. `input_valid` proves that the input lists each target face once,
-with the empty face omitted and faces ordered by cardinality. `reaches_iff_checked` identifies
+the rooted target `target G`. `input_valid` proves `Valid (input G)`: each face is nonempty, the
+face list has no duplicates, every nonempty subset of a listed face is listed, strict subsets
+precede their supersets, and grades are nondecreasing. `input_faces_targetImage` identifies the
+exact finite face set with the rooted target faces relabelled by `Fin.val`. The cardinality order
+comes from the construction of `input` using the `1`, `2`, and `3` cardinality buckets; every
+entry has grade zero. `reaches_iff_checked` identifies
 an acyclic matching with at least `b` pairs on `target G` with a position-pair list of length at
 least `b` accepted by `MatchingInput.check` on `input G`. `reaches_iff_critical_bound` gives the
 equivalent statement using a `CertifiedMatching` whose number of critical positions plus `2*b`
 is at most the input length. `input_face_card_bounds` records that each input face has cardinality
-from one through three. `input_faces_targetImage` identifies the complete finite-input face set
-with the rooted target faces under their natural-number labels.
+from one through three.
 `TDA.Persistence.Morse.Optimal.CheckerExamples` checks 590 positions for the one-edge graph,
 its accepted threshold 252 and rejected threshold 253, a one-pair spoke certificate with 588
 critical positions and the exact 588 + 2 = 590 count, and rejection of a reversed pair, duplicate
@@ -5909,10 +5914,12 @@ threshold, and `reduceVC_iff` preserves membership.
 that it be connected, that every face have at most three vertices and that some face have
 exactly three; `rootedTwoDimensional_target` proves it for every local graph. `reduceVC_decodes`
 decodes every output to `input G` of such a graph, with threshold `capacity G - k`. For a decoded
-input with a maximum certified matching `c`, `mem_morseYes_iff_le_of_max` compares a wire
-threshold with the pair count of `c`; `reduceVC_optimal_threshold` decides the source instance by
-that comparison and `reduceVC_optimal_critical_threshold` by the critical count, using
-`reduceVC_two_mul_threshold_le` and `CertifiedMatching.critical_length_add`.
+input `xs` and a maximum certified matching `c`, `mem_morseYes_iff_le_of_max` compares a wire
+pair threshold `b` with `c.pairs.length`. When `decodeFaces (reduceVC x).1 = some xs` and
+`b = (reduceVC x).2`, `reduceVC_optimal_threshold` says that `x` is a yes-instance exactly when
+`b ≤ c.pairs.length`; `reduceVC_optimal_critical_threshold` says exactly when
+`c.critical.length ≤ xs.length - 2 * b`, using `reduceVC_two_mul_threshold_le` and
+`CertifiedMatching.critical_length_add`.
 `exists_max_certifiedMatching` and `reduceVC_exists_optimal` supply a maximum. The results concern
 deciding the threshold on the emitted connected, possibly non-pure, dimension-two family, not
 checking a supplied matching. `TDAFrontier.Persistence.Examples` checks a sparse source graph
@@ -5986,11 +5993,12 @@ edge count by `n * (n - 1) / 2`, and `budget_le_capacity` shows that the thresho
 not truncate within the budget guard. `reduceVC_poly` transfers the certificate to `reduceVC`,
 `reduceVC_length_le` bounds the encoded output by a polynomial in the encoded source length,
 `reduceVC_reducible` is the polynomial-time reduction from `Cslib.Complexity.VertexCover`, and
-`morse_hard : Cslib.Complexity.NPHard encMorse morseYes` states that deciding whether the decoded input of a wire has a certified matching with at least
-the threshold number of pairs is NP-hard. Together with `reduceVC_decodes` and
-`reduceVC_optimal_threshold`, a maximum certified matching, or only its pair count, on the emitted
-connected inputs of dimension two decides vertex cover. Membership in NP and the difficulty of
-checking a supplied matching are not addressed.
+`morse_hard : Cslib.Complexity.NPHard encMorse morseYes` states that deciding whether the decoded
+input of a wire has a certified matching with at least the threshold number of pairs is NP-hard.
+This NP-hardness theorem is in the separate `frontier/` package, which `TDA` does not import.
+Together with `reduceVC_decodes` and `reduceVC_optimal_threshold`, a maximum certified matching,
+or only its pair count, on the emitted connected inputs of dimension two decides vertex cover.
+Membership in NP and the difficulty of checking a supplied matching are not addressed.
 `TDAFrontier.Persistence.HardnessClientExamples` starts from a path on four vertices with source
 labels `10, 20, 30, 40`: it identifies `reduceVC` with `toWire` at each budget up to `4`, decides the
 budgets `2` and `1` through `toWire_iff`, and restates the time and output-length bounds and the
@@ -8157,20 +8165,23 @@ followed by the inclusion is the table entry of `c` on the included class. When 
 envelope of `I`, `applyAt_eq_iff` states that `applyAt h a I x = y` holds exactly when the table
 entry of `c` takes the included class of `x` to that of `y`.
 
-In `TDA.Reeb.Complexity.RoundTrip`, `Round h U a b` requires the composites of two natural
-tables to agree with the double-thickening maps at every cell of `U`. `tables_iff` characterizes
-specified-radius interleavings by such table pairs in both directions. `tablesEquiv` is the
+In `TDA.Reeb.Complexity.RoundTrip`, for `h : Adequate S T ε`, `Round h U a b` requires the
+ordered composite from `L` through `N` by `a` and back to `L` by `b` to agree with the
+double-thickening map at every cell of `U`. Given `q : Adequate T U ε`, `tables_iff` characterizes
+an ε-interleaving between the component cosheaves of `L` and `N` by a pair of natural tables
+satisfying `Round` in both orders. `tablesEquiv` is the
 corresponding equivalence between interleavings and table pairs with both round trips: the tables of
 an interleaving are those of its two maps (`tablesEquiv_apply`), and the maps rebuilt from a pair
-are those of its tables (`tablesEquiv_symm_φ`, `tablesEquiv_symm_ψ`). `Round.applyAt_applyAt`
-extends a round trip from the cells of `U` to every open interval. For tables represented by
-token selectors, `round_iff_selectedRunTokens` tests the composite by equality of its final
-component class with the starting token's class in the final cell.
+are those of its tables (`tablesEquiv_symm_φ`, `tablesEquiv_symm_ψ`). Under `q : Adequate T U ε`,
+`Round.applyAt_applyAt` extends one ordered round trip from the cells of `U` to every open interval.
+For tables represented by token selectors, `round_iff_selectedRunTokens` tests the composite by
+equality of its final component class with the starting token's class in the final cell.
 
 `TDA.Reeb.ComplexityPackingClientExamples` applies these tables to merge trees on the grid
 `0, 1/2, 3/2`. Two trees that are interleaved exactly at the radii of at least `3/4` give tables on
-the critical grids of `around`, whose rows are read at the window `(1/8, 5/8)`, and no tables at the
-radius `1/2`. Two trees that differ by a relabelling give injective rows at the radius `0`.
+the critical grids of `around`, whose rows are read at the window `(1/8, 5/8)`. At radius `1/2`,
+for any grids `T` and `U` adequate for these trees, no pair of tables satisfies both round-trip
+tests. Two trees that differ by a relabelling give injective rows at the radius `0`.
 
 In `TDA.Reeb.Complexity.Verifier`, `proofBits g L N r` gives the exact length of the two Boolean
 tables. `checkReeb g L N r z` checks one-hot rows, activity, within-cell connectedness,

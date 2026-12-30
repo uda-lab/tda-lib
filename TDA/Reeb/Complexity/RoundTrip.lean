@@ -10,15 +10,16 @@ variable {S : CriticalValues n} {T : CriticalValues m} {U : CriticalValues k}
 variable {L N : Layers n}
 variable {ε : ℝ≥0}
 
-/-- The two composites of natural tables agree with the double-thickening maps on every cell
-of the test grid. -/
+/-- Given `h : Adequate S T ε`, `Round h U a b` says that the ordered composite from `L` to
+`N` by `a` and back to `L` by `b` agrees with the double-thickening map on every cell of `U`. -/
 def Round (h : Adequate S T ε) (U : CriticalValues k)
     (a : Table S T L N ε) (b : Table S T N L ε) : Prop :=
   ∀ (c : Cell k) (x : Parts S L (view U c)),
     applyAt h b (thicken ε (view U c)) (applyAt h a (view U c) x) =
       push S L ((le_thicken ε (view U c)).trans (le_thicken ε _)) x
 
-/-- A round trip that holds on every cell of the second grid holds on every open interval. -/
+/-- If `Round h U a b` holds and `q : Adequate T U ε`, this ordered round trip holds on every
+open interval. -/
 theorem Round.applyAt_applyAt {h : Adequate S T ε} {a : Table S T L N ε} {b : Table S T N L ε}
     (hr : Round h U a b) (q : Adequate T U ε) (I : OpenInterval) (x : Parts S L I) :
     applyAt h b (thicken ε I) (applyAt h a I x) =
@@ -127,8 +128,9 @@ theorem tablesEquiv_symm_ψ (h : Adequate S T ε) (q : Adequate T U ε)
     ((tablesEquiv h q).symm p).ψ = tableEquiv h p.1.2 :=
   rfl
 
-/-- A specified-radius interleaving is equivalent to a pair of natural tables whose composites
-agree with the double-thickening maps on the second finite grid. -/
+/-- Given `h : Adequate S T ε` and `q : Adequate T U ε`, an ε-interleaving of the component
+cosheaves of `L` and `N` is equivalent to a pair of natural tables satisfying `Round` in both
+orders on the second finite grid. -/
 theorem tables_iff (h : Adequate S T ε) (q : Adequate T U ε) :
     Nonempty (Interleaving ε (L.data.toCosheaf S) (N.data.toCosheaf S)) ↔
       ∃ a : Table S T L N ε, ∃ b : Table S T N L ε,

@@ -13,11 +13,12 @@ ordered by `cells` and `tokens`. -/
 def proofBits (g : Grid n) (L N : Layers n) (r : Radius) : ℕ :=
   2 * (cells (around g r).1).length * (tokens L).length * (tokens N).length
 
-/-- For each cell and source token, the list of selected target tokens. -/
+/-- For each cell and source token, the selected target tokens. -/
 abbrev Rows (m : ℕ) (L N : Layers n) := Cell m → Token L → List (Token N)
 
-/-- Read a block of a certificate that starts at `offset`: the selected targets of cell `c` and
-source `x` are those whose bit is true. -/
+/-- Read a block of `z` starting at `offset`: for each cell `c` and source token `x`, return the
+targets whose corresponding bits are true. Missing bits are read as `false`; `checkReeb` checks
+the exact certificate length. -/
 def readRows (L N : Layers n) (z : List Bool) (offset : ℕ) : Rows m L N :=
   fun c x =>
     let start := offset + ((cells m).idxOf c * (tokens L).length +
