@@ -1772,9 +1772,9 @@ rm "$mr/TDA/A.lean";                                 mode_case deleted_file advi
 printf 'import TDA.A\nimport TDA.C\n' > "$mr/TDA.lean"; mode_case root_import strict
 edit_a '/Data.Set.Basic/d'; printf 'v5\n' > "$mr/lean-toolchain"; mode_case import_and_toolchain advisory
 
-# A successful prefix of a mode=body scan is insufficient to classify the change.
+# A successful prefix of a pin-body scan is insufficient to classify the change.
 cat >> "$mr/scripts/lean-code-scan.awk" <<'EOF'
-mode == "body" && FILENAME == "TDA/A.lean" && /rfl/ {
+mode == "pin-body" && FILENAME == "TDA/A.lean" && /rfl/ {
   print "fixture body scan failed" > "/dev/stderr"; exit 2
 }
 EOF
@@ -1787,7 +1787,7 @@ if [ "$status" -ne 2 ] || [ -n "$out" ] || ! grep -Fq 'fixture body scan failed'
 fi
 if [ "$tfail" -eq 0 ]; then echo "pin type comparison OK ($tn cases)"; else exit 1; fi
 
-# #1973 group S: non-import edits must never be hidden as header text by mode=body.
+# #1973 group S: only complete header imports and comment text may leave strict mode unchanged.
 pn=0; pfail=0
 pin_mode_repo_init() {  # create a small independent repository at the given path
   local d="$1"
@@ -1821,10 +1821,30 @@ pin_mode_edit() {  # pin_mode_edit <sed program> <name> <want mode>
   pin_mode_case "$2" "$3" "$sm"
 }
 pin_mode_edit 's/^private$/public/' standalone_modifier advisory
+pin_mode_edit 's/^private$/private  /' modifier_whitespace advisory
 pin_mode_edit 's/^private theorem second/public theorem second/' same_row_modifier advisory
 pin_mode_edit 's/^import Mathlib.Order.Basic$/public import Mathlib.Order.Lattice/' public_import strict
+pin_mode_edit \
+  's/^import Mathlib.Order.Basic$/public import «Odd Module».Core/' escaped_public_import strict
 pin_mode_edit 's/comment between imports/changed comment between imports/' comment_between_imports strict
+pin_mode_edit \
+  's@-- comment between imports@/- comment between imports -/@' block_comment_between_imports strict
 pin_mode_edit 's/^import Mathlib.Data.Set.Basic$/import all Mathlib.Data.Set.Basic/' import_all strict
+
+# Whitespace in declaration rows and blank source rows are non-import edits too.
+wr="$tmp/pin-mode-whitespace"; pin_mode_repo_init "$wr"
+printf '%s\n' 'import Mathlib.Order.Basic' 'def first : Nat := 1' > "$wr/TDA/A.lean"
+fgit -C "$wr" init -q
+fgit -C "$wr" config user.email t@example.invalid
+fgit -C "$wr" config user.name t
+fgit -C "$wr" add -A && fgit -C "$wr" commit -q -m fixture
+cp "$wr/TDA/A.lean" "$wr/A.base.lean"
+sed 's/def first/def  first/' "$wr/A.base.lean" > "$wr/TDA/A.lean"
+pin_mode_case declaration_whitespace advisory "$wr"
+awk '
+  { print; if ($0 == "import Mathlib.Order.Basic") print "" }
+' "$wr/A.base.lean" > "$wr/TDA/A.lean"
+pin_mode_case blank_source_row advisory "$wr"
 
 # An attribute row above the first declaration must remain visible to the classifier.
 ar="$tmp/pin-mode-attribute"; pin_mode_repo_init "$ar"
@@ -1833,6 +1853,19 @@ fgit -C "$ar" init -q && fgit -C "$ar" config user.email t@example.invalid && fg
 fgit -C "$ar" add -A && fgit -C "$ar" commit -q -m fixture
 sed -i 's/@\[simp\]/@[inline]/' "$ar/TDA/A.lean"
 pin_mode_case attribute_row advisory "$ar"
+
+# Trailing whitespace inside a multiline string is source content, even when it is at a
+# physical line boundary. The classifier must see it through the pin-body scan.
+sr="$tmp/pin-mode-string"; pin_mode_repo_init "$sr"
+printf '%s\n' 'import Mathlib.Order.Basic' \
+  'def first : String := "left ' 'right"' > "$sr/TDA/A.lean"
+fgit -C "$sr" init -q
+fgit -C "$sr" config user.email t@example.invalid
+fgit -C "$sr" config user.name t
+fgit -C "$sr" add -A && fgit -C "$sr" commit -q -m fixture
+sed 's/left $/left  /' "$sr/TDA/A.lean" > "$sr/TDA/A.next.lean"
+mv "$sr/TDA/A.next.lean" "$sr/TDA/A.lean"
+pin_mode_case multiline_string_trailing advisory "$sr"
 if [ "$pfail" -eq 0 ]; then echo "pin type classifier fixtures OK ($pn cases)"; else exit 1; fi
 
 # A failed root scan must abort selection even if another leaf could be returned.

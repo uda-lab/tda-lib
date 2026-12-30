@@ -63,26 +63,44 @@ compare_types() {
     }' "$2" "$3"
 }
 
-# code_of <file>: its text without comments and header imports.
-code_of() { LC_ALL=C awk -v mode=body -f "$ROOT/scripts/lean-code-scan.awk" "$1"; }
-
-# non_import_code_of <file>: comment-free code, with complete import rows removed. Unlike
-# mode=body, this keeps standalone header words such as `private`, so changing one directly
-# above the first declaration cannot be mistaken for an import-only edit. Keep the body scan
-# too: it retains string contents, which comparator-code intentionally masks.
+# non_import_code_of <file>: exact source rows with comments and complete header import rows
+# removed. Whitespace and string contents are retained so any non-import edit selects advisory.
 non_import_code_of() {
-  LC_ALL=C awk -v mode=comparator-code -f "$ROOT/scripts/lean-code-scan.awk" "$1" |
+  LC_ALL=C awk -v mode=pin-body -f "$ROOT/scripts/lean-code-scan.awk" "$1" |
     LC_ALL=C awk '
-      {
-        code = $0
-        sub(/^[^:]*:[0-9]+:/, "", code)
-        gsub(/[[:space:]]+/, " ", code)
-        sub(/^ /, "", code)
-        sub(/ $/, "", code)
-        if (code ~ /^[[:space:]]*((public|private)[[:space:]]+)?(meta[[:space:]]+)?import[[:space:]]+(all[[:space:]]+)?[^[:space:]]+[[:space:]]*$/)
-          next
-        print code
-      }'
+      function is_import_row(source,   rest, i, n, start, close_at, open_size, close_size) {
+        rest = source
+        open_size = length("«"); close_size = length("»")
+        sub(/^[[:space:]]*/, "", rest)
+        if (rest ~ /^(public|private)[[:space:]]+/) sub(/^(public|private)[[:space:]]+/, "", rest)
+        if (rest ~ /^meta[[:space:]]+/) sub(/^meta[[:space:]]+/, "", rest)
+        if (!sub(/^import[[:space:]]+/, "", rest)) return 0
+        if (rest ~ /^all[[:space:]]+/) sub(/^all[[:space:]]+/, "", rest)
+        n = length(rest); i = 1
+        while (i <= n && substr(rest, i, 1) ~ /[[:space:]]/) i++
+        if (i > n) return 0
+        while (i <= n) {
+          if (substr(rest, i, open_size) == "«") {
+            close_at = index(substr(rest, i + open_size), "»")
+            if (!close_at) return 0
+            i += open_size + close_at + close_size - 1
+          } else {
+            start = i
+            while (i <= n && substr(rest, i, 1) !~ /[[:space:].]/) i++
+            if (i == start) return 0
+          }
+          while (i <= n && substr(rest, i, 1) ~ /[[:space:]]/) i++
+          if (i > n) return 1
+          if (substr(rest, i, 1) != ".") return 0
+          i++
+        }
+        return 0
+      }
+      BEGIN { header = 1 }
+      header && /^[[:space:]]*$/ { print; next }
+      header && /^[[:space:]]*(module|prelude)([[:space:]]|$)/ { print; next }
+      header && is_import_row($0) { next }
+      { header = 0; print }'
 }
 
 # change_mode <base commit>: compares the base with the working tree, uncommitted edits included.
@@ -100,9 +118,6 @@ change_mode() (
     mode=strict
     if [ "$status" != M ] || [ "${path%.lean}" = "$path" ]; then mode=advisory; break; fi
     git show "$base:$path" > "$tmp/base.lean"
-    code_of "$tmp/base.lean" > "$tmp/base.code"
-    code_of "$path" > "$tmp/head.code"
-    cmp -s "$tmp/base.code" "$tmp/head.code" || { mode=advisory; break; }
     non_import_code_of "$tmp/base.lean" > "$tmp/base.non-import.code"
     non_import_code_of "$path" > "$tmp/head.non-import.code"
     cmp -s "$tmp/base.non-import.code" "$tmp/head.non-import.code" || { mode=advisory; break; }
