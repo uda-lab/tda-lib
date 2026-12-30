@@ -7,7 +7,8 @@
     "TDA.Filtration.exists_compatibleOrder",
     "TDA.Stability.Flow.interleavingDist_triangle",
     "TDA.Persistence.PersistenceImage.norm_image_sub_le_matching",
-    "TDA.Persistence.BoundaryTransport.boundaryTransportDistance_triangle"
+    "TDA.Persistence.BoundaryTransport.boundaryTransportDistance_triangle",
+    "TDA.Reeb.GraphTreeContraction.isTree_iff_simplyConnectedSpace_realization"
   ],
   "definition_names": [],
   "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"]
