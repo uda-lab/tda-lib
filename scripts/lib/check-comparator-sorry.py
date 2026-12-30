@@ -202,7 +202,12 @@ def next_code_row_starts_instance_type(
 ) -> bool:
     for _, code in code_rows[row_index + 1 :]:
         if code.strip():
-            return code.lstrip().startswith((":", "(", "[", "{", "⦃"))
+            first = code.lstrip()
+            if first.startswith(":="):
+                return False
+            if first.startswith("("):
+                return not re.match(r"\(\s*priority\s*:=", first)
+            return first.startswith((":", "[", "{", "⦃"))
     return False
 
 
@@ -367,8 +372,9 @@ def check_file(path: Path, root: Path, scanner: Path,
                 full_name = None
                 if kind == "instance":
                     instance_row = rest.split("\n", 1)[0]
-                    # An instance row with only an optional priority group is anonymous only when
-                    # the next code row begins with :, (, [, { or ⦃; otherwise it fails closed.
+                    # An instance command row with only an optional priority group is anonymous only
+                    # when the next code row starts with :, (, [, { or ⦃ as a type or binder; a
+                    # priority group or := on that row rejects.
                     if instance_row_has_only_priority(instance_row):
                         raw_name = None
                         anonymous_instance = next_code_row_starts_instance_type(
@@ -387,8 +393,8 @@ def check_file(path: Path, root: Path, scanner: Path,
                     else:
                         attributed_name = full_decl_name(current_namespace(scopes), raw_name)
                         is_private = "private" in modifiers
-                        # A private declaration checks duplicates only within its file; every other
-                        # named declaration also checks the global non-private set.
+                        # Every named declaration checks its file's names; non-private names also
+                        # check the global non-private set.
                         if (attributed_name in file_seen_names
                                 or (not is_private and attributed_name in seen_names)):
                             errors.append(

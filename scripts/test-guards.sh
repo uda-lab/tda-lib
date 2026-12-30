@@ -819,6 +819,39 @@ theorem TDA.Fixture.target : True := by sorry
 instance
   TDA.Fixture.helper : Inhabited Unit := ⟨()⟩
 EOF
+comparator_sorry_guard_case anonymous_instance_next_row_priority_name 1 TDA.Fixture.target \
+  'declaration requires an unescaped name on its row' <<'EOF'
+theorem TDA.Fixture.target : True := by sorry
+instance
+  (priority := 100) helper : Inhabited Unit := ⟨()⟩
+EOF
+comparator_sorry_guard_case anonymous_instance_next_row_split_priority_name 1 \
+  TDA.Fixture.target 'declaration requires an unescaped name on its row' <<'EOF'
+theorem TDA.Fixture.target : True := by sorry
+instance
+  (priority := 100)
+  helper : Inhabited Unit := ⟨()⟩
+EOF
+comparator_sorry_guard_case anonymous_instance_next_row_split_priority_type 1 \
+  TDA.Fixture.target 'declaration requires an unescaped name on its row' <<'EOF'
+theorem TDA.Fixture.target : True := by sorry
+instance
+  (priority := 100)
+  : Inhabited Unit := ⟨()⟩
+EOF
+comparator_sorry_guard_case anonymous_instance_next_row_assignment 1 TDA.Fixture.target \
+  'declaration requires an unescaped name on its row' <<'EOF'
+theorem TDA.Fixture.target : True := by sorry
+instance
+  := (inferInstance : Inhabited Unit)
+EOF
+comparator_sorry_guard_case anonymous_instance_next_row_existing_name 1 TDA.Fixture.target \
+  'declaration requires an unescaped name on its row' <<'EOF'
+theorem TDA.Fixture.target : True := by sorry
+def helper : Unit := ()
+instance
+  (priority := 100) helper : Inhabited Unit := ⟨()⟩
+EOF
 comparator_sorry_guard_case anonymous_instance_at_end_of_file 1 TDA.Fixture.target \
   'declaration requires an unescaped name on its row' <<'EOF'
 theorem TDA.Fixture.target : True := by sorry
