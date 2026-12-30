@@ -17,6 +17,8 @@ COMMANDS = {
     "macro", "mutual", "namespace", "notation", "opaque", "open", "section", "set_option",
     "structure", "syntax", "theorem", "universe", "variable",
 }
+DECLARATIONS = {"theorem", "lemma", "def", "abbrev", "instance", "structure",
+                "class", "inductive", "opaque", "axiom", "example"}
 MODIFIERS = {"local", "meta", "noncomputable", "nonrec", "partial", "private", "protected",
              "scoped", "unsafe"}
 TOKEN = re.compile(r":=|[A-Za-z_][A-Za-z0-9_'.!?]*|[^\s]", re.UNICODE)
@@ -33,6 +35,12 @@ COMMAND_RE = re.compile(rf"\s*(?P<kind>[A-Za-z_#][A-Za-z0-9_#]*)(?![{IDENT_CHAR}
 VISIBILITY_WORD = re.compile(
     rf"(?<![{IDENT_CHAR}])(?:private|protected)(?![{IDENT_CHAR}])"
 )
+# Match standalone code words, including hash commands, outside qualified identifiers.
+CODE_WORD = re.compile(
+    rf"(?<![{IDENT_CHAR}#.])#?[A-Za-z_][A-Za-z0-9_#]*(?![{IDENT_CHAR}#]|\.[{IDENT_CHAR}«])"
+)
+WORD_START = re.compile(r"\s*(?:[^\W\d]|«)")
+UNSUPPORTED = {"public", "simproc"}
 
 
 @dataclass
@@ -80,7 +88,7 @@ def read_modifier_prefix(code: str) -> tuple[int, list[re.Match[str]]] | None:
         end = match.end()
 
 
-def command_start(code: str) -> tuple[str, str, list[re.Match[str]]] | None:
+def command_start(code: str) -> tuple[re.Match[str], str, list[re.Match[str]]] | None:
     prefix = read_modifier_prefix(code)
     if prefix is None:
         return None
@@ -89,7 +97,7 @@ def command_start(code: str) -> tuple[str, str, list[re.Match[str]]] | None:
     if not match or (match.group("kind") not in COMMANDS
                      and not match.group("kind").startswith("#")):
         return None
-    return match.group("kind"), code[match.end():].strip(), modifiers
+    return match, code[match.end():].strip(), modifiers
 
 
 def modifier_prefix_only(code: str) -> bool:
@@ -174,7 +182,7 @@ def full_decl_name(namespace: str, raw: str) -> str:
 
 
 def check_file(path: Path, root: Path, scanner: Path,
-               targets: set[str]) -> tuple[list[str], set[str]]:
+               targets: set[str], seen_names: set[str]) -> tuple[list[str], set[str]]:
     errors: list[str] = []
     code_rows = read_code(root, path, scanner)
     scopes: list[tuple[str, str | None]] = []
@@ -182,6 +190,7 @@ def check_file(path: Path, root: Path, scanner: Path,
     declarations: list[Declaration] = []
     pending_prefix: list[tuple[int, str]] = []
     rows_without_modifiers: dict[int, str] = {}
+    command_columns: dict[int, int] = {}
 
     for line_no, code in code_rows:
         if not code.strip():
@@ -222,9 +231,7 @@ def check_file(path: Path, root: Path, scanner: Path,
             )
 
         if start and pending_prefix:
-            kind, _, _ = start
-            if kind not in {"theorem", "lemma", "def", "abbrev", "instance", "structure",
-                            "class", "inductive", "opaque", "axiom", "example"}:
+            if start[0].group("kind") not in DECLARATIONS:
                 errors.append(
                     f"{path}:{pending_prefix[0][0]}: Comparator modifier/attribute prefix "
                     "could not be attached to a declaration"
@@ -232,7 +239,9 @@ def check_file(path: Path, root: Path, scanner: Path,
             pending_prefix = []
 
         if start:
-            kind, rest, modifier_matches = start
+            command, rest, modifier_matches = start
+            kind = command.group("kind")
+            command_columns[line_no] = command.start("kind") - (len(command_code) - len(code))
             modifiers = {match.group("kind") for match in modifier_matches}
             if active:
                 active.end_line = line_no - 1
@@ -292,10 +301,15 @@ def check_file(path: Path, root: Path, scanner: Path,
                 else:
                     scopes.pop()
                 continue
-            if kind in {"theorem", "lemma", "def", "abbrev", "instance", "structure", "class",
-                        "inductive", "opaque", "axiom", "example"}:
+            if kind in DECLARATIONS:
                 raw_name = declaration_name(rest)
                 full_name = None
+                # A fully qualified name attributed to two named declarations rejects.
+                if raw_name and kind != "example" and not raw_name.startswith(("{", "⦃")):
+                    attributed_name = full_decl_name(current_namespace(scopes), raw_name)
+                    if attributed_name in seen_names:
+                        errors.append(f"{path}:{line_no}: duplicate declaration {attributed_name}")
+                    seen_names.add(attributed_name)
                 if (raw_name and kind in {"theorem", "lemma"}
                         and not modifiers.intersection({"private", "local", "protected"})):
                     full_name = full_decl_name(current_namespace(scopes), raw_name)
@@ -310,6 +324,13 @@ def check_file(path: Path, root: Path, scanner: Path,
                 active = None
             pending_prefix.append(row)
             continue
+        # A word-headed row without a recognized command or prefix must be
+        # indented past the active declaration's first row to count as its continuation.
+        indent = len(code) - len(code.lstrip())
+        if WORD_START.match(code) and (
+            not active or indent <= len(active.lines[0]) - len(active.lines[0].lstrip())
+        ):
+            errors.append(f"{path}:{line_no}: unrecognized Comparator command")
         if active:
             active.lines.append(code)
 
@@ -323,7 +344,25 @@ def check_file(path: Path, root: Path, scanner: Path,
         active.end_line = code_rows[-1][0]
         declarations.append(active)
 
+    # A namespace still open at EOF rejects. Sections may remain open at EOF.
+    if any(kind == "namespace" for kind, _ in scopes):
+        errors.append(f"{path}: unclosed namespace at end of Comparator file")
+
     for line_no, code in code_rows:
+        # A command keyword after the first command on its row rejects.
+        # Scope commands must be first after any modifiers the base reader accepts there.
+        # The unsupported command words public and simproc reject wherever they occur in code.
+        # A module header and any standalone stop code token reject.
+        for word in CODE_WORD.finditer(code):
+            token = word[0]
+            if token in UNSUPPORTED:
+                errors.append(f"{path}:{line_no}: unsupported Comparator command word {token}")
+            elif token in {"module", "stop"}:
+                errors.append(f"{path}:{line_no}: {token} is forbidden in ComparatorChallenge")
+            elif (token in COMMANDS or token.startswith("#")) and (
+                word.start() != command_columns.get(line_no)
+            ):
+                errors.append(f"{path}:{line_no}: unexpected command keyword {token}")
         if VISIBILITY_WORD.search(rows_without_modifiers.get(line_no, code)):
             errors.append(
                 f"{path}:{line_no}: Comparator modifier/attribute prefix "
@@ -338,7 +377,11 @@ def check_file(path: Path, root: Path, scanner: Path,
             if not owner or owner.kind not in {"theorem", "lemma"} or owner.name not in targets:
                 errors.append(f"{path}:{line_no}: sorry is not the whole proof of a contract target theorem")
                 continue
-            tokens = TOKEN.findall("\n".join(owner.lines))
+            declaration_code = "\n".join(owner.lines)
+            # A target with a where block cannot use a field hole as its entire proof.
+            if any(word[0] == "where" for word in CODE_WORD.finditer(declaration_code)):
+                errors.append(f"{path}:{line_no}: sorry in a target with where is forbidden")
+            tokens = TOKEN.findall(declaration_code)
             try:
                 assign_at = tokens.index(":=")
             except ValueError:
@@ -384,10 +427,13 @@ def main(argv: list[str]) -> int:
     files = [root / "ComparatorChallenge.lean"] + sorted(challenge.rglob("*.lean"))
     errors: list[str] = []
     declared_targets: set[str] = set()
+    seen_names: set[str] = set()
     try:
         for path in files:
             if path.is_file():
-                file_errors, file_targets = check_file(path.relative_to(root), root, scanner, targets)
+                file_errors, file_targets = check_file(
+                    path.relative_to(root), root, scanner, targets, seen_names
+                )
                 errors.extend(file_errors)
                 declared_targets.update(file_targets)
     except (OSError, RuntimeError, ValueError) as exc:

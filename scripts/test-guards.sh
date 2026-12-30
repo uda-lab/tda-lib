@@ -507,6 +507,190 @@ theorem target : True := sorry
 def d := custom!"{("text", sorryAx Nat false)}"
 end TDA.Fixture
 EOF
+comparator_sorry_guard_case equation_then_inline_theorem 1 TDA.Fixture.target \
+  'unexpected command keyword theorem' <<'EOF'
+namespace TDA.Fixture
+theorem target : Nat → True | _ => trivial theorem other : False := by sorry
+end TDA.Fixture
+EOF
+comparator_sorry_guard_case equation_then_inline_def 1 TDA.Fixture.target \
+  'unexpected command keyword def' <<'EOF'
+namespace TDA.Fixture
+theorem target : Nat → True | _ => trivial def bad : False := by sorry
+end TDA.Fixture
+EOF
+comparator_sorry_guard_case equation_then_inline_instance 1 TDA.Fixture.target \
+  'unexpected command keyword instance' <<'EOF'
+namespace TDA.Fixture
+theorem target : Nat → True | _ => trivial instance : Inhabited Empty :=
+  sorry
+end TDA.Fixture
+EOF
+comparator_sorry_guard_case universes_then_inline_theorem 1 TDA.Fixture.target \
+  'unexpected command keyword theorem' <<'EOF'
+theorem TDA.Fixture.target.{u} : Nat → True | _ => trivial theorem other : False := by sorry
+EOF
+comparator_sorry_guard_case nonrec_then_inline_theorem 1 TDA.Fixture.target \
+  'unexpected command keyword theorem' <<'EOF'
+nonrec
+theorem TDA.Fixture.target : Nat → True | _ => trivial theorem other : False := by sorry
+EOF
+comparator_sorry_guard_case multiline_attribute_then_inline_theorem 1 TDA.Fixture.target \
+  'unexpected command keyword theorem' <<'EOF'
+@[
+  simp
+] theorem TDA.Fixture.target : Nat → True | _ => trivial theorem other : False := by sorry
+EOF
+comparator_sorry_guard_case equation_then_separate_theorem 0 <<'EOF'
+@[
+  simp
+] theorem TDA.Fixture.target.{u} : Nat → True | _ => trivial
+theorem other : True := by trivial
+EOF
+comparator_sorry_guard_case inline_end 1 TDA.Fixture.target \
+  'unexpected command keyword end' <<'EOF'
+namespace TDA.Fixture
+def helper : Nat := 0 end TDA.Fixture
+theorem target : True := by sorry
+theorem _root_.TDA.Fixture.target : True := trivial
+EOF
+comparator_sorry_guard_case inline_end_with_universes 1 TDA.Fixture.target \
+  'unexpected command keyword end' <<'EOF'
+namespace TDA.Fixture
+def helper : Nat := 0 end TDA.Fixture
+theorem target.{u} : True := by sorry
+theorem _root_.TDA.Fixture.target : True := trivial
+EOF
+comparator_sorry_guard_case inline_end_with_multiline_attribute 1 TDA.Fixture.target \
+  'unexpected command keyword end' <<'EOF'
+namespace TDA.Fixture
+def helper : Nat := 0 end TDA.Fixture
+@[
+  simp
+] theorem target : True := by sorry
+theorem _root_.TDA.Fixture.target : True := trivial
+EOF
+comparator_sorry_guard_case inline_end_with_nonrec 1 TDA.Fixture.target \
+  'unexpected command keyword end' <<'EOF'
+namespace TDA.Fixture
+def helper : Nat := 0 end TDA.Fixture
+nonrec
+theorem target : True := by sorry
+theorem _root_.TDA.Fixture.target : True := trivial
+EOF
+comparator_sorry_guard_case inline_namespace 1 TDA.Fixture.target \
+  'unexpected command keyword namespace' <<'EOF'
+theorem TDA.Fixture.target : True := by sorry
+def helper : Nat := 0 namespace Hidden
+EOF
+comparator_sorry_guard_case inline_section 1 TDA.Fixture.target \
+  'unexpected command keyword section' <<'EOF'
+theorem TDA.Fixture.target : True := by sorry
+def helper : Nat := 0 section Hidden
+EOF
+comparator_sorry_guard_case duplicate_qualified_name 1 TDA.Fixture.target \
+  'duplicate declaration TDA.Fixture.target' <<'EOF'
+namespace TDA.Fixture
+theorem target : True := by sorry
+end TDA.Fixture
+theorem _root_.TDA.Fixture.target.{u} : True := trivial
+EOF
+comparator_sorry_guard_case distinct_qualified_names 0 <<'EOF'
+namespace TDA.Fixture
+theorem target : True := by sorry
+end TDA.Fixture
+namespace Other
+theorem target : True := trivial
+end Other
+EOF
+comparator_sorry_guard_case open_namespace 1 TDA.Fixture.target \
+  'unclosed namespace at end of Comparator file' <<'EOF'
+namespace TDA.Fixture
+theorem target : True := by sorry
+EOF
+comparator_sorry_guard_case open_noncomputable_section 0 <<'EOF'
+noncomputable section
+namespace TDA.Fixture
+theorem target : True := by sorry
+end TDA.Fixture
+EOF
+comparator_sorry_guard_case open_named_section 0 <<'EOF'
+section Named
+theorem TDA.Fixture.target : True := by sorry
+EOF
+comparator_sorry_guard_case split_noncomputable_section 1 TDA.Fixture.target \
+  'Comparator modifier/attribute prefix could not be attached to a declaration' <<'EOF'
+noncomputable
+section
+theorem TDA.Fixture.target : True := by sorry
+EOF
+comparator_sorry_guard_case equation_then_simproc 1 TDA.Fixture.target \
+  'unsupported Comparator command word simproc' <<'EOF'
+namespace TDA.Fixture
+theorem target : Nat → True | _ => trivial
+simproc helper (Nat.succ _) := by sorry
+end TDA.Fixture
+EOF
+comparator_sorry_guard_case equation_then_public 1 TDA.Fixture.target \
+  'unsupported Comparator command word public' <<'EOF'
+namespace TDA.Fixture
+theorem target : Nat → True | _ => trivial
+public theorem other : False := by sorry
+end TDA.Fixture
+EOF
+comparator_sorry_guard_case nonrec_equation_then_public 1 TDA.Fixture.target \
+  'unsupported Comparator command word public' <<'EOF'
+nonrec
+theorem TDA.Fixture.target : Nat → True | _ => trivial
+public theorem other : False := by sorry
+EOF
+comparator_sorry_guard_case multiline_attribute_equation_then_simproc 1 TDA.Fixture.target \
+  'unsupported Comparator command word simproc' <<'EOF'
+@[
+  simp
+] theorem TDA.Fixture.target : Nat → True | _ => trivial
+simproc helper (Nat.succ _) := by sorry
+EOF
+comparator_sorry_guard_case equation_then_unknown_word 1 TDA.Fixture.target \
+  'unrecognized Comparator command' <<'EOF'
+theorem TDA.Fixture.target : Nat → True | _ => trivial
+customCommand helper := by sorry
+EOF
+comparator_sorry_guard_case indented_equation_continuation 0 <<'EOF'
+theorem TDA.Fixture.target : Nat → True
+  | _ => trivial
+theorem other : True := by
+  trivial
+EOF
+comparator_sorry_guard_case where_field_hole 1 TDA.Fixture.target \
+  'sorry in a target with where is forbidden' <<'EOF'
+namespace TDA.Fixture
+theorem target : Subsingleton Unit where
+  allEq := by sorry
+end TDA.Fixture
+EOF
+comparator_sorry_guard_case where_field_proved 0 <<'EOF'
+namespace TDA.Fixture
+theorem target : Subsingleton Unit where
+  allEq := by intro a b; cases a; cases b; rfl
+end TDA.Fixture
+EOF
+comparator_sorry_guard_case module_header 1 TDA.Fixture.target \
+  'module is forbidden in ComparatorChallenge' <<'EOF'
+module
+theorem TDA.Fixture.target : True := by sorry
+EOF
+comparator_sorry_guard_case stop_tactic 1 TDA.Fixture.target \
+  'stop is forbidden in ComparatorChallenge' <<'EOF'
+theorem TDA.Fixture.target : True := by sorry
+def helper : False := by stop exact trivial
+EOF
+comparator_sorry_guard_case ordinary_import_and_keyword_literals 0 <<'EOF'
+import Lean
+-- module, section, stop
+def stop? := "module stop theorem end"
+theorem TDA.Fixture.target : True := by sorry
+EOF
 if [ "$csfail" -eq 0 ]; then
   echo "Comparator sorry guard self-test OK ($csn mode checks across $cscases fixtures)"
 else
