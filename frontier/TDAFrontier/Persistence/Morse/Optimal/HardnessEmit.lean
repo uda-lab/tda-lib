@@ -376,18 +376,8 @@ private def graphSparse (G : Graph) : Patch.Sparse where
   r := G.n + 2 * G.edges.length
   cols := List.ofFn (ports G).rows
 
-private def graphRooted (G : Graph) : List (Finset ℕ) :=
-  let N := Patch.size (ports G)
-  (Patch.decoded (graphSparse G) ++ [{N}]) ++ (List.range N).map fun i => ({i, N} : Finset ℕ)
-
-private def graphBucket (faces : List (Finset ℕ)) (card : ℕ) : List (Finset ℕ) :=
-  faces.filter fun face => decide (face.card = card)
-
-private def graphOrdered (G : Graph) : List (Finset ℕ) :=
-  (graphBucket (graphRooted G) 1 ++ graphBucket (graphRooted G) 2) ++ graphBucket (graphRooted G) 3
-
-private theorem toWire_faces_graphOrdered (G : Graph) (k : ℕ) :
-    (toWire G k).1 = (graphOrdered G).map fun face => face.sort := by
+private theorem toWire_faces_orderedFaces (G : Graph) (k : ℕ) :
+    (toWire G k).1 = (orderedFaces G).map fun face => face.sort := by
   rw [toWire_faces]
   unfold input
   rw [List.map_map]
@@ -411,10 +401,15 @@ private theorem sort_spoke {i N : ℕ} (hi : i < N) : ({i, N} : Finset ℕ).sort
   have hsorted : ([i, N] : List ℕ).SortedLT := List.Pairwise.sortedLT (by simp [hi])
   simpa using hsorted.sort_toFinset
 
-private theorem graphRooted_sort (G : Graph) :
-    (graphRooted G).map (fun face => face.sort) =
+private theorem rootedInputFaces_sort (G : Graph) :
+    (rootedInputFaces G).map (fun face => face.sort) =
       rawRootedStream (G.n + 2 * G.edges.length) (graphCols G) := by
-  unfold graphRooted rawRootedStream
+  unfold rootedInputFaces rawRootedStream
+  change
+    ((Patch.decoded (graphSparse G) ++ [{Patch.size (ports G)}]) ++
+      (List.range (Patch.size (ports G))).map
+        (fun i => ({i, Patch.size (ports G)} : Finset ℕ))).map
+        (fun (face : Finset ℕ) => face.sort) = _
   rw [← size_ports_eq, graphCols_eq]
   simp only [List.map_append, List.map_cons, List.map_nil, Finset.sort_singleton, List.map_map]
   congr 1
@@ -431,9 +426,9 @@ private theorem graphRooted_sort (G : Graph) :
     exact sort_spoke (List.mem_range.mp hi)
 
 private theorem bucket_sort (faces : List (Finset ℕ)) (card : ℕ) :
-    (graphBucket faces card).map (fun face => face.sort) =
+    (cardinalityBucket faces card).map (fun face => face.sort) =
       rawBucket (faces.map fun face => face.sort) card := by
-  unfold graphBucket rawBucket
+  unfold cardinalityBucket rawBucket
   rw [List.filter_map]
   congr 1
   apply List.filter_congr
@@ -443,9 +438,9 @@ private theorem bucket_sort (faces : List (Finset ℕ)) (card : ℕ) :
 /-- The raw rooted bucket stream is literally the face list of `toWire`. -/
 theorem toWire_faces_eq_rawRootedFaces (G : Graph) (k : ℕ) :
     (toWire G k).1 = rawRootedFaces (G.n + 2 * G.edges.length) (graphCols G) := by
-  rw [toWire_faces_graphOrdered]
-  unfold graphOrdered rawRootedFaces
-  simp only [List.map_append, bucket_sort, graphRooted_sort]
+  rw [toWire_faces_orderedFaces]
+  unfold orderedFaces rawRootedFaces
+  simp only [List.map_append, bucket_sort, rootedInputFaces_sort]
 
 /-! ### Machine certificates
 

@@ -528,7 +528,7 @@ Registered under #1170, parent #1166. The catalogue records below come from #117
   reproduced.
 
 <a id="Obayashi23-VoR"></a>
-### Obayashi23-VoR — stable and optimal volumes, journal version of record (background; CC4)
+### Obayashi23-VoR — stable and optimal volumes (background; source comparison #1984; CC4)
 
 - **Identity/version:** Ippei Obayashi (sole author in the record; ORCID
   [0000-0002-7207-7280](https://orcid.org/0000-0002-7207-7280), recorded as not
@@ -542,11 +542,12 @@ Registered under #1170, parent #1166. The catalogue records below come from #117
   16 March 2023, accepted 28 March 2023 and first online 4 May 2023. Crossref has no
   update-to or updated-by field and links no update; this is not an exhaustive errata
   search.
-- **Use/classification:** **background**; no theorem, definition or proof of the library is
-  attributed to this source. The following is an original summary in the library's own
-  wording. Pages are the journal's printed pages. In Condition 1, n ≥ 2 and X is a simplicial
-  complex in R^n, every simplex of dimension below n is a face of an n-simplex, and |X|
-  is contractible (§2.4, p. 679).
+- **Use/classification:** **background and source comparison for Issue #1984**; the library's
+  definition and proofs are its own, and no library theorem, definition or proof is attributed
+  to this source. The following is an original summary in the library's own wording. Pages are
+  the journal's printed pages. In Condition 1, n ≥ 2 and X is a simplicial complex in R^n,
+  every simplex of dimension below n is a face of an n-simplex, and |X| is contractible
+  (§2.4, p. 679).
 
   <table>
   <thead>
@@ -565,10 +566,11 @@ Registered under #1170, parent #1166. The catalogue records below come from #117
   A finite simplicial complex is filtered by an order with levels: the total order respects
   faces and the real-valued level function is nondecreasing along that order. Its ordered
   prefixes form a filtration, and the interval decomposition supplies the birth/death
-  simplex pair (Definition 2, §2.2, p. 678). For a finite-death pair of degree p over a
-  coefficient field, §2.3 minimizes the number of nonzero coefficients in a chain made from the
-  death simplex and intervening (p+1)-simplices. Its boundary vanishes on the intervening
-  p-simplices and has nonzero coefficient at the birth
+  simplex pair (Definition 2, §2.2, p. 678). For a finite-death pair of homology degree p over a
+  coefficient field, §2.3 minimizes the number of nonzero
+  coefficients in a chain whose death-simplex coefficient is one and whose other possible
+  support lies among intervening (p+1)-simplices. Its
+  boundary vanishes on the intervening p-simplices and has nonzero coefficient at the birth
   simplex (p. 679, Eq. 10). The article attributes its definition and Theorem B's relations
   to Obayashi (2018). The bibliography identifies
   the cited work as <i>Volume-optimal cycle: Tightest representative cycle of a generator
@@ -608,10 +610,10 @@ Registered under #1170, parent #1166. The catalogue records below come from #117
   (p. 683, Eqs. 17–20); the proof is in §3.1–3.3 (pp. 683–689).
   <br><br>
   For homology degree p over a coefficient field, Definition 6 minimizes support size over
-  degree-(p+1) chains equal to
-  the death simplex plus a linear combination of degree-(p+1)
-  simplices whose levels are at least the birth level plus the bandwidth and which precede the
-  death simplex in the order with levels. Thus the death-simplex coefficient is 1, and the boundary
+  degree-(p+1) chains equal to the death simplex plus a linear combination of
+  degree-(p+1) simplices whose
+  levels are at least the birth level plus the bandwidth and which precede the death simplex
+  in the order with levels. Thus the death-simplex coefficient is 1, and the boundary
   coefficient at each p-simplex in that range is zero (p. 691, Eqs. 49–50). Theorem 4.1
   equates this formulation with
   the tree definition for (n−1)-dimensional persistence under Condition 1 and coefficients
@@ -624,6 +626,30 @@ Registered under #1170, parent #1166. The catalogue records below come from #117
   </tr>
   </tbody>
   </table>
+
+  **Library correspondence.** A single request through the registered DOI on 2026-12-31
+  served this journal version of record. The source-based comparison for Issue #1984 checked
+  Definition 2 (p. 678), Eq. 10 and Theorem B Eqs. 11–14 (p. 679). Eq. 10 sets the
+  death-simplex coefficient to one. `TDA.Persistence.Reduction.persistentVolumes` formalizes
+  that constraint set using the library's zero-based `degreewiseFaceIndex` and prefix API.
+  The source's real-level setting is the `α = ℝ` specialization of the library's general
+  `CompatibleOrder` statement.
+
+  `persistentVolume_boundary_not_cycle_before_birth`,
+  `persistentVolume_boundary_cycle_at_birth`,
+  `persistentVolume_boundary_not_boundary_before_death`, and
+  `persistentVolume_boundary_boundary_at_death` formalize the four relations in Theorem B.
+  The library states the first, second and fourth for every member of the constraint set and
+  the third for every member of an actual `IsPersistencePair`; these statements include the
+  source's optimal-volume case. In Eqs. 13–14 the printed symbol `σ₀` is not bound in
+  Theorem B. The comparison reads those two cutoffs as the death simplex `ω₀` identified in
+  Eq. 10; under that reading the strict-before and inclusive-at-death cutoffs agree. This
+  source-notation ambiguity is recorded here.
+
+  `exists_persistentVolume_of_isPersistencePair` derives nonemptiness of the constraint set
+  from the existing pair reduction; Eq. 10 locates the set and is not a source locator for a
+  separate existence theorem. Comparison with the cited Obayashi (2018) text remains
+  outstanding.
 
   The article attributes its Theorem B discussion to Obayashi (2018), and Theorems C–D to
   Schweinhart (2015) and Obayashi (2018); these are recorded as the article's attributions,

@@ -186,8 +186,12 @@ private theorem parsed_faces : ∃ q, parseWire (runEval input).wire = some q �
 private theorem scale_input : scale input = 19 := by decide
 
 /-- The charged work is within the linear bound. -/
-private theorem work_input : (run input).2 + 1 ≤ 4096 * 19 :=
+private theorem work_input : (run input).2 + 1 ≤ 16384 * 19 :=
   scale_input ▸ run_work_bound input
+
+private theorem work_input_exact : (run input).2 + 1 = 69952 := by
+  rw [run_work_exact, mass_input]
+  norm_num [input]
 
 /-- The numbers of records and of wire words. -/
 private theorem lengths_input :

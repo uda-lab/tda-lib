@@ -912,24 +912,30 @@ retained column count and a numeric-word envelope. `run_fst`, `run_columnCount`,
 `s.cols.length`, and the parser result with the stream;
 `run_wire_length` gives `15 * s.r + 114 * mass s.ports + 61 * s.cols.length + 19`.
 `run_work_exact` gives the exact value of the accumulated charge
-`410 * s.r + 3121 * s.cols.length + 4012 * mass s.ports + 515`. The evaluator assigns charge to
-recursive base-case projections and bind additions, per-record reads and writes, both stream
-assembly appends, stream and wire length passes, serialization temporary writes, length branches
-and successors, append branches and output writes, and the subtraction in `decodeRank`;
-`run_work_bound` bounds that charge linearly by `4096 * scale s`, where
-`scale s = 2 + s.cols.length + mass s.ports + s.r`. The returned `wordBound` is computed from
-the retained column and occurrence counts as `4096 * (2 + r + c + N) - 1`, using the equivalent
-construction `4096 * (1 + r + c + N) + 4095` so the multiplication intermediate also fits in
-the envelope. `run_word_bound` proves a linear bound on that numeric-word envelope, and the
-evaluator's intermediate invariant bounds helper indices, emitted IDs, wire positions, scaled
-lengths and counter prefixes. `linear_work` packages the linear bound with explicit constant
-`4096`. The per-row, per-column and per-record budgets are justified by hand tallies of source
-equations that Lean does not check; the results count under `Run.lean`'s unit table and are not
-machine-model running-time bounds. `decodeRank` subtracts the ordinary F₂ `beta2` answer from the
-retained column count. `oracle_decode` proves that this answer recovers `mat s.ports`'s rank. In
-`run_correctness`, the face-set, parser and work facts are unconditional; when the single oracle
-answer on the wire is `beta2 s.ports`, it recovers the rank for the same duplicate-free emitted
-complex identified by B7.
+`410 * s.r + 2589 * s.cols.length + 5785 * mass s.ports + 515`. `emitColumnCounted_work`
+gives the exact column contribution `3333 * k + 1217` after evaluating counted primitives,
+including structural append work `7 * xs.length + 2`; `emitColumnCounted_value` proves that the
+counted evaluator's output equals the existing `emitColumn` stream. Row and serialization
+contributions remain assigned charges. Column recursion assigns 11 units in the empty case and
+11 per column for its retained counts and structure fields. The top-level `runEval` envelope still
+assigns `52 + 9 * stream.length` and
+`38 + columnCount + occurrences + 3 * wire.length`, with one addition unit at each end. The
+public `run_work_bound` constant, the `linear_work` witness, and the work conjunct of
+`run_correctness` changed from `4096` to `16384`: the evaluated per-occurrence cost exceeds the
+earlier assigned envelope. For one column with 20 occurrences, work plus one is
+`119215 > 4096 * 24 = 98304`, so the earlier constant is insufficient. This is a count under
+`Run.lean`'s unit table, not a machine-model running-time bound. The bound is
+`16384 * scale s`, where `scale s = 2 + s.cols.length + mass s.ports + s.r`. The returned
+`wordBound` remains `4096 * (2 + r + c + N) - 1`, using the equivalent construction
+`4096 * (1 + r + c + N) + 4095` so the multiplication intermediate also fits in the envelope.
+`run_word_bound` proves a linear bound on that separate numeric-word envelope, and the
+evaluator's intermediate invariant bounds helper indices, emitted IDs, wire positions and
+scaled lengths; row, column and serialization work totals fit `16384 * scale s`. `decodeRank`
+subtracts the ordinary F₂ `beta2` answer from
+the retained column count. `oracle_decode` proves that this answer recovers `mat s.ports`'s rank.
+In `run_correctness`, the face-set, parser and work facts are unconditional; when the single
+oracle answer on the wire is `beta2 s.ports`, it recovers the rank for the same duplicate-free
+emitted complex identified by B7.
 
 `TDA.Simplicial.Patch.DecodedHomology` reads homology off the decoded stream. `mem_decoded_iff`
 says that a finite set of natural numbers is decoded exactly when it is the image under `Fin.val`
@@ -4927,6 +4933,24 @@ compatible order. `mem_finitePart_dgm_iff_exists_isPersistencePair` gives the eq
 existence of a simplex pair with the specified strictly increasing grades for membership of
 a finite point. For real grades, `bottleneck_persistencePairDiagram_le_of_abs_sub_le` bounds
 the bottleneck distance by any nonnegative uniform bound on the pointwise grade difference.
+
+`persistentVolumes k e b d` defines the chain constraint set for a degree-`p` birth face and
+degree-`p + 1` death face in a finite filtered complex over the field `k` with compatible
+order `e`. Its chains have coefficient one at `d`, support strictly after `b` and at or before
+`d`, nonzero boundary coefficient at `b`, and zero boundary coefficients at degree-`p` faces
+strictly between them. For every member, `persistentVolume_boundary_not_cycle_before_birth`,
+`persistentVolume_boundary_cycle_at_birth`, and
+`persistentVolume_boundary_boundary_at_death` give the boundary relations at the birth and
+death prefix cutoffs. Their cutoffs are the zero-based `degreewiseFaceIndex` of `b`, one more
+than that index, and one more than the zero-based index of `d`, respectively. For an actual
+`IsPersistencePair`, `persistentVolume_boundary_not_boundary_before_death` excludes a
+boundary representation in the prefix ending just before `d`, and
+`exists_persistentVolume_of_isPersistencePair` constructs a member of the set.
+These declarations use a finite `TotalFace K`, linearly ordered vertices `V` and grades `α`,
+and a coefficient field `k`; the two declarations using `IsPersistencePair` also require
+`[DecidableEq k]`. The examples include a two-triangle member of the constraint set and show
+that the single death triangle is not a member because its boundary is nonzero on the
+intervening diagonal.
 
 `TDA.Persistence.Reduction.ReductionDegreeComponents` projects all-face vectors onto a
 homological degree using `faceDegreeComponent`. The lemmas `faceDegreeComponent_apply_same`

@@ -102,22 +102,11 @@ private theorem mem_emitGraph_edges {p : IsoCode × Bool} {i j : ℕ} :
     simp only [nodeAdj, Bool.and_eq_true, decide_eq_true_eq] at hr
     exact ⟨⟨i, hr.1.1, j, hr.1.2, rfl⟩, h⟩
 
-private theorem eraseDups_of_nodup {l : List ℕ} (h : l.Nodup) : l.eraseDups = l := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    rw [List.nodup_cons] at h
-    have hfilter : l.filter (fun b => !b == a) = l :=
-      List.filter_eq_self.mpr fun b hb => by
-        have : b ≠ a := fun hba => h.1 (hba ▸ hb)
-        simpa using this
-    rw [List.eraseDups_cons, hfilter, ih h.2]
-
 /-- The distinct vertices of an emitted graph are its numbered nodes in order. -/
 theorem emitGraph_distinctVertices (p : IsoCode × Bool) :
     (emitGraph p).distinctVertices = emitNodes p := by
   rw [Graph.distinctVertices, selectDistinct_replicate_eq_eraseDups]
-  exact eraseDups_of_nodup List.nodup_range
+  exact List.eraseDups_eq_self.mpr List.nodup_range
 
 /-- A valid pair gives one vertex for each node of the selected diagram. -/
 theorem emitNodes_length {x : IsoCode} {g : Grid n} {L N : Layers n}

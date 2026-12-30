@@ -3,9 +3,11 @@ import ComparatorChallenge.ReferenceFiltration
 import ComparatorChallenge.ReferenceFlow
 import ComparatorChallenge.ReferencePersistence
 import ComparatorChallenge.ReferencePersistenceImage
+import ComparatorChallenge.ReferencePersistenceBoundaryTransportMetric
+import ComparatorChallenge.ReferenceReebGraphTreeContraction
 
 /-!
-# Frozen Comparator references for the bounded pilot and B1–B2 batches
+# Frozen Comparator references for bounded headline results
 
 Independently restates, under the same fully qualified names and the same literal universe
 names as the production module `TDA.Probability.SamplingCoverage`, the full statement closure
@@ -13,10 +15,9 @@ of the pilot target `TDA.Probability.measure_missedCover_le_card_mul`: the `miss
 event, the `iidMeasure` iid product law, and the theorem itself. Written from the source digest
 `docs/math/rips-sampling-confidence.md` ([Fasy et al., Lemma 4](https://arxiv.org/html/1303.7117v3))
 and PR #766's independent source ↔ Lean review of the production statement — never regenerated
-from the candidate solution module. The pilot declarations import mathlib only. The root
-reference module also imports the B1 references `ReferenceFiltration`, `ReferenceFlow`, and
-`ReferencePersistence`, and the B2 reference `ReferencePersistenceImage`; none imports `TDA`
-(enforced by `scripts/check-comparator.sh`'s import-boundary check).
+from the candidate solution module. The pilot declarations import mathlib only. Other references
+in this root cover finite persistence, compatibility orders, flows, persistence images, boundary
+transport, and graph realizations.
 
 The pilot reference carries its own proof (same argument as the production module: exact
 avoidance probability of one measurable set under the iid product law, a finite union bound,
