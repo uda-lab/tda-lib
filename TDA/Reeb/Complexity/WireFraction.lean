@@ -11,7 +11,7 @@ namespace WireFraction
 def numerator (c : FractionCode) : ℤ :=
   if c.1 then -(c.2.1 : ℤ) else c.2.1
 
-/-- Interpret a wire fraction's signed numerator and denominator with `mkRat`. -/
+/-- Interpret a wire fraction with `mkRat`; a zero denominator yields zero. -/
 def value (c : FractionCode) : ℚ :=
   mkRat (numerator c) c.2.2
 
