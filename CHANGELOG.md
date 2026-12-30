@@ -890,19 +890,18 @@ cross-version compatibility promise.
   `TDA.Simplicial.Patch.WordCost`. `parseWire_serialize`, `run_fst`, `run_columnCount`, and
   `run_wire_roundtrip` connect the parser and stream to B7 emission; `run_wire_length` counts
   record tags and vertex words. For declared rows `r`, columns `c`, and occurrences `N`,
-  `run_work_exact` gives the evaluator charge `410 * r + 2589 * c + 5785 * N + 515`.
+  `run_work_exact` gives the evaluated word-operation count
+  `476 * r + 2483 * c + 5592 * N + 474`.
   `emitColumnCounted_work` gives the exact column work `3333 * k + 1217` after evaluating
   counted primitives, including structural append work `7 * xs.length + 2`;
   `emitColumnCounted_value` proves that the output equals the existing `emitColumn` stream. Row
-  and serialization contributions remain assigned charges. Column recursion assigns 11 units in
-  the empty case and 11 per column for its retained counts and structure fields. The top-level
-  `runEval` envelope still assigns `52 + 9 * stream.length` and
-  `38 + columnCount + occurrences + 3 * wire.length`, with one addition unit at each end. The
+  emission, column recursion, serialization, and the top-level work are also derived by evaluating
+  counted primitives under the module's unit table. This is a count of word operations under that
+  table, not a machine-model running time. The
   public `run_work_bound` constant, the `linear_work` witness, and the work conjunct of
   `run_correctness` changed from `4096` to `16384`: the evaluated per-occurrence cost exceeds the
   earlier assigned envelope. For one column with 20 occurrences, work plus one is
-  `119215 > 4096 * 24 = 98304`, so the earlier constant is insufficient. This is a count under
-  `Run.lean`'s unit table, not a machine-model running time. `run_word_bound` keeps the separate
+  `115274 > 4096 * 24 = 98304`, so the earlier constant is insufficient. `run_word_bound` keeps the separate
   `4096` numeric-word envelope. The evaluator retains
   column and occurrence counts without a second indexed mass traversal. `oracle_decode` applies
   B6's rank recovery to the retained count. `run_correctness` proves the face-set, parser and
