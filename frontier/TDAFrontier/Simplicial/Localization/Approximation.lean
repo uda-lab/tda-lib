@@ -22,7 +22,7 @@ def Approximates (a d : ℕ) (v : CycleWire → ℕ) : Prop :=
     withCycleBound x (v x) ∈ cycleYes ∧
     ∀ t, withCycleBound x t ∈ cycleYes → d * v x ≤ a * t
 
-/-- The reference cycle of a NO wire is feasible at its own support. -/
+/-- A NO wire has some threshold at which it is feasible. -/
 theorem cycleNo_has_feasible (a d : ℕ) (x : CycleWire)
     (hx : x ∈ cycleNo a d) :
     ∃ t : ℕ, withCycleBound x t ∈ cycleYes :=

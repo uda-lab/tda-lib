@@ -1,4 +1,9 @@
 import TDAFrontier.Persistence.InterleavingComplexity.Hardness
+import TDAFrontier.Persistence.InterleavingComplexity.Certificate
+import TDAFrontier.Persistence.InterleavingComplexity.Encoding
+import TDAFrontier.Persistence.InterleavingComplexity.Membership
+import TDAFrontier.Persistence.InterleavingComplexity.MembershipFixtures
+import TDA.Persistence.InterleavingComplexity.CheckEncoding
 import TDAFrontier.Persistence.InterleavingComplexity.MaskEmitterExamples
 
 set_option autoImplicit false
@@ -8,6 +13,10 @@ namespace TDA.Persistence.InterleavingComplexity
 open Cslib.Logic.PL
 open Cslib.Complexity
 open TDA.Persistence
+open TDA.Persistence.RationalPresentationInput
+open Turing.MultiTapeTM
+open Turing.MultiTapeTM.ComputableInPolyTime
+open scoped ENNReal
 
 private def invalidRepeatedVariableFormula : CNF ℕ :=
   [[(0, true), (0, false), (1, true)]]
@@ -167,6 +176,68 @@ theorem fixedPromiseWireShapeFixture :
     (relationRows (⟨1, fixedPromiseMask⟩ : MaskInput)).1.length = 16 ∧
       (relationRows (⟨1, fixedPromiseMask⟩ : MaskInput)).2.length = 16 := by
   decide +kernel
+
+private def asymmetricLeftCode : PresCode :=
+  ([defaultPointCode],
+    ([defaultPointCode, defaultPointCode, defaultPointCode], [[false], [false], [false]]))
+
+private def asymmetricRightCode : PresCode :=
+  ([defaultPointCode, defaultPointCode],
+    ([defaultPointCode, defaultPointCode, defaultPointCode, defaultPointCode],
+      [[false, true], [false, false], [false, false], [false, false]]))
+
+private def asymmetricPairCode : PairCode := (asymmetricLeftCode, asymmetricRightCode)
+
+private def asymmetricInput : RawInput :=
+  ⟨rawFromCode asymmetricLeftCode, rawFromCode asymmetricRightCode⟩
+
+private def asymmetricValidated : ValidatedInput :=
+  ⟨⟨asymmetricInput.left, by
+      intro i j _ c
+      fin_cases i <;> fin_cases j <;> fin_cases c <;>
+        simp [asymmetricInput, rawFromCode, asymmetricLeftCode, defaultPointCode, pointCodeValue]⟩,
+    ⟨asymmetricInput.right, by
+      intro i j _ c
+      fin_cases i <;> fin_cases j <;> fin_cases c <;>
+        simp [asymmetricInput, rawFromCode, asymmetricRightCode, defaultPointCode, pointCodeValue]⟩⟩
+
+private def asymmetricWitness : List Bool :=
+  List.ofFn fun i : Fin 39 => decide (i.val = 0 ∨ i.val = 2 ∨ i.val = 32)
+
+example : (asymmetricPairCode.1.1.length, asymmetricPairCode.2.1.length,
+    asymmetricPairCode.1.2.1.length, asymmetricPairCode.2.2.1.length) = (1, 2, 3, 4) := by
+  decide
+
+example : wireBits asymmetricPairCode = 39 := by decide
+
+example : wireCertificateCheck (asymmetricPairCode, asymmetricWitness) = true ↔
+    ValidAt 1 asymmetricValidated.left asymmetricValidated.right
+      (decode asymmetricValidated.left asymmetricValidated.right asymmetricWitness (by
+        rw [← wireBits_eq_bits asymmetricPairCode asymmetricInput asymmetricValidated
+          (by rfl)
+          (validateInput_eq_ok_of_support asymmetricInput asymmetricValidated.left.support
+            asymmetricValidated.right.support)]
+        decide)) := by
+  exact wireCertificateCheck_iff asymmetricPairCode asymmetricInput asymmetricValidated
+    asymmetricWitness (by rfl)
+    (validateInput_eq_ok_of_support asymmetricInput asymmetricValidated.left.support
+      asymmetricValidated.right.support) (by decide)
+
+example : wireBits asymmetricPairCode ≤ (encPair asymmetricPairCode).length ^ 2 := by
+  exact wireBits_le_encodedInput_sq asymmetricPairCode asymmetricInput asymmetricValidated
+    (by rfl)
+    (validateInput_eq_ok_of_support asymmetricInput asymmetricValidated.left.support
+      asymmetricValidated.right.support)
+
+example (e : PairCode → ℚ)
+    (he : ComputableInPolyTime e encPair encRat)
+    (hyes : ∀ z ∈ distancePromise.yes,
+      1 ≤ ENNReal.ofReal (e z : ℝ) ∧ ENNReal.ofReal (e z : ℝ) ≤ (2 : ENNReal) * 1)
+    (hno : ∀ z ∈ distancePromise.no,
+      3 ≤ ENNReal.ofReal (e z : ℝ) ∧ ENNReal.ofReal (e z : ℝ) ≤ (2 : ENNReal) * 3)
+    {α : Type*} (enc : α ↪ List Bool) :
+    Cslib.Complexity.P enc = Cslib.Complexity.NP enc :=
+  estimator_implies_P_eq_NP 2 e (by norm_num) (by norm_num) he hyes hno enc
 
 end TDA.Persistence.InterleavingComplexity
 
