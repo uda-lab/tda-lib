@@ -1,6 +1,9 @@
 import TDA.Persistence.SublevelDiagramOrderFreeTransport
 import TDA.Topology.MultiNerveMapDecidableEq
-import TDA.Mapper
+import TDA.Mapper.MultiNerveRefinementDecidableEq
+import TDA.Mapper.RefinementHomologyOrderFreeCompanions
+import TDA.Mapper.GraphPLConstructibleHeight
+import TDA.Mapper.GraphPLReebExtremal
 import TDA.Reeb.ComponentsDiscrete
 import TDA.Reeb.FunctionalDistortionComparison
 import TDA.Simplicial.H0Augmentation
