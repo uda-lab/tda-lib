@@ -1919,6 +1919,24 @@ cl="$tmp/pin-mode-spaced-interpolation-comment"
 pin_mode_seed "$cl" $'def x := s! "{0\n\n}"'
 printf '%s\n' 'import Mathlib.Order.Basic' 'def x := s! "{0' '-- c' '}"' > "$cl/TDA/A.lean"
 pin_mode_case comment_inside_spaced_interpolation advisory "$cl"
+# Limit: an inserted comment can leave a new separator between adjacent tokens.
+p0="$tmp/pin-mode-comment-separator"; pin_mode_seed "$p0" '#check(0)'
+printf '%s\n' 'import Mathlib.Order.Basic' '#check/-x-/(0)' > "$p0/TDA/A.lean"
+pin_mode_case comment_separator advisory "$p0"
+# Limit: blank-only edits inside «…» collapse away even if the identifier token changes.
+p1="$tmp/pin-mode-escaped-identifier-blanks"; pin_mode_seed "$p1" 'def «a b» := 0'
+printf '%s\n' 'import Mathlib.Order.Basic' 'def «a  b» := 0' > "$p1/TDA/A.lean"
+pin_mode_case escaped_identifier_blank_change strict "$p1"
+# Limit: comment edits inside a string-like interpolation can also collapse away.
+p2="$tmp/pin-mode-spaced-interpolation-comment-text"
+pin_mode_seed "$p2" $'#check s! "{0 -- x\n}"'
+printf '%s\n' 'import Mathlib.Order.Basic' '#check s! "{0 -- y' '}"' > "$p2/TDA/A.lean"
+pin_mode_case comment_text_inside_spaced_interpolation strict "$p2"
+# Limit: blank-only edits inside string literals can also be advisory.
+p3="$tmp/pin-mode-name-bang-blank"; pin_mode_seed "$p3" \
+  $'def g! := @id String\n#check g!"{ a}"'
+printf '%s\n' 'import Mathlib.Order.Basic' 'def g! := @id String' '#check g!"{a}"' > "$p3/TDA/A.lean"
+pin_mode_case name_bang_literal_blank_change advisory "$p3"
 if [ "$pfail" -eq 0 ]; then echo "pin type classifier fixtures OK ($pn cases)"; else exit 1; fi
 
 # A failed root scan must abort selection even if another leaf could be returned.

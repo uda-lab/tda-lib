@@ -175,16 +175,13 @@ which instance a statement elaborates to while its source and printed form stay 
 check compares, by name, the structural hash of the type of every pinned declaration and of every
 declaration written in a `TDA` source file, private ones included.
 
-- Strict: outside complete `import` rows, each changed existing file under `TDA/` or `TDA.lean`
-  has the same code after comments are replaced by one space, code whitespace runs are collapsed
-  to one space, trailing row blanks and empty rows are dropped. Character literal contents remain
-  exact, and string literal contents are compared as written, except that a literal written
-  `name!"…"` (the quote directly after `!`) is treated as interpolated and code inside its braces
-  is normalized like other code. A blank-only change inside the braces of a `name!"…"` literal
-  that does not interpolate is classified `strict`; a comment or blank change inside any other
-  literal, including an interpolated one written with a blank after `!`, is classified `advisory`.
-  A changed type or a missing declaration fails the check, and the message lists the constants
-  that differ.
+- Mode: strict exactly when, in every changed existing file, the code outside `import` rows has
+  the same normal form: comments removed, blank runs collapsed, row ends trimmed, empty rows
+  dropped. Comments and literals are recognised by `scripts/lean-code-scan.awk`, not by Lean's
+  lexer, so the mode is an aid with known limits: a comment inserted between two tokens that no
+  blank separates changes the normal form (`advisory`); a blank-only edit inside `«…»` does not
+  (`strict`); an edit located inside a string literal may be classified either way. Both modes
+  print every changed type; `strict` additionally fails.
 - Advisory: anything else under `TDA/` differs, or `lakefile.toml`, `lake-manifest.json` or
   `lean-toolchain` does. Differences are listed and the exit status is 0.
 

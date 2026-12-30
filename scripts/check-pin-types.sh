@@ -12,14 +12,13 @@
 # declaration written in a TDA source file, private ones included (`rationalHookMap` of #1789 is
 # private, so the pins alone would miss it). New declarations are not reported.
 #
-# Mode: strict exactly when the comment-free code outside import rows has the same row normal
-# form in every changed existing file: collapse blank runs, trim row ends, and drop empty rows.
-# Character literal contents remain exact, and string literal contents are compared as written,
-# except that a literal written `name!"…"` (the quote directly after `!`) is treated as
-# interpolated and code inside its braces is normalized like other code. A blank-only change
-# inside the braces of a `name!"…"` literal that does not interpolate is classified `strict`; a
-# comment or blank change inside any other literal, including an interpolated one written with a
-# blank after `!`, is classified `advisory`.
+# Mode: strict exactly when, in every changed existing file, the code outside import rows has the
+# same normal form: comments removed, blank runs collapsed, row ends trimmed, empty rows dropped.
+# Comments and literals are recognised by scripts/lean-code-scan.awk, not by Lean's lexer, so the
+# mode is an aid with known limits: a comment inserted between two tokens that no blank separates
+# changes the normal form (advisory); a blank-only edit inside «…» does not (strict); an edit
+# located inside a string literal may be classified either way. Both modes print every changed
+# type; strict additionally fails.
 #   unchanged  neither TDA/, TDA.lean nor a dependency input differs from the base; no comparison
 #   strict     any declaration whose type changed, or that is missing, fails the check (exit 1)
 #   advisory   anything else, including a changed toolchain, manifest or lakefile: differences
