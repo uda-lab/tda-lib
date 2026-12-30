@@ -645,6 +645,261 @@ Registered under #1170, parent #1166. The catalogue records below come from #117
   wording. Separately credited material is excluded. No article prose, figures or code are
   reproduced.
 
+<a id="BjerkevikBotnan17-arXivv2"></a>
+### BjerkevikBotnan17-arXivv2 — interleaving complexity (metadata only)
+
+- **Identity/version:** Håvard Bakke Bjerkevik; Magnus Bakke Botnan. *Computational Complexity
+  of the Interleaving Distance*. arXiv:1712.04281, DOI `10.48550/arXiv.1712.04281`
+  ([DataCite record](https://api.datacite.org/dois/10.48550/arXiv.1712.04281)). The record
+  has version 2 and records v1 submitted 2017-12-12 and v2 submitted 2018-04-30.
+- **Use/classification:** Issue [#1646](https://github.com/uda-lab/tda-lib/issues/1646)
+  identifies this manifestation; parent [#1625](https://github.com/uda-lab/tda-lib/issues/1625)
+  relays Table 1 as an unverified locator for three claims: specified-radius interleavings of
+  merge trees and finite Reeb graphs, and height-preserving Reeb isomorphism. Current statements
+  include `TDA.Reeb.Complexity.checkReeb_iff` and `TDA.Reeb.Complexity.fits_of_treeAt`; the
+  Frontier package also defines `TDA.Reeb.Complexity.reeb_mem_NP`,
+  `TDA.Reeb.Complexity.merge_mem_NP`, `TDA.Reeb.Complexity.reeb_npComplete`,
+  `TDA.Reeb.Complexity.merge_npComplete`,
+  `TDA.Reeb.Complexity.reeb_fourHeightUnitRadius_npHard`,
+  `TDA.Reeb.Complexity.merge_fourHeightUnitRadius_npHard`,
+  `TDA.Reeb.Complexity.gi_to_reeb` and `TDA.Reeb.Complexity.reeb_to_gi`. This records citation
+  scope only; no source-result match is claimed. The comparison of these Lean statements with
+  the article text has not been made. The Table 1 locator and each source-result assignment
+  remain unverified. Outstanding comparisons include the independent levels 0, 3, 4, 5
+  construction and two-level incidence encoding, existence of a witness at ε versus an
+  infimum, geometric versus functor interleavings, open versus closed sublevel cuts, an
+  infinite root ray versus a common cap, disconnected graphs, valence restrictions, exact
+  input encoding and both GI reductions. Any missing merge-tree extension is a library
+  argument, not a source claim. No agent opens its text (profile **AR**).
+- **Rights/evidence:** **AR** on the unsuffixed DataCite DOI record, which gives `version: 2`.
+  Its `rightsList` names the arXiv.org perpetual, non-exclusive distribution license at
+  `http://arxiv.org/licenses/nonexclusive-distrib/1.0/`; it gives no content-version or start date.
+  The exact-version license link or banner is not established by this metadata, so the
+  per-version grant remains unresolved. The AR conditions of the profile table apply; no
+  article-specific CC BY 3.0/4.0 license is recorded. Metadata checked 2026-12-30 UTC; no
+  source prose or figures are reproduced.
+
+<a id="AgarwalEtAl15-arXivv2"></a>
+### AgarwalEtAl15-arXivv2 — metric-tree distance (metadata only)
+
+- **Identity/version:** Pankaj K. Agarwal; Kyle Fox; Abhinandan Nath; Anastasios Sidiropoulos;
+  Yusu Wang. *Computing the Gromov-Hausdorff Distance for Metric Trees*. arXiv:1509.05751,
+  DOI `10.48550/arXiv.1509.05751`
+  ([DataCite record](https://api.datacite.org/dois/10.48550/arXiv.1509.05751)). The record
+  has version 2 and records v1 submitted 2015-09-18 and v2 submitted 2017-06-13.
+- **Use/classification:** Issue [#1646](https://github.com/uda-lab/tda-lib/issues/1646)
+  identifies this arXiv manifestation. Parent
+  [#1625](https://github.com/uda-lab/tda-lib/issues/1625)
+  relays an unverified footnote as background for a possible merge-tree extension; it gives
+  no exact theorem or footnote locator. Relevant independent statements include
+  `TDA.Reeb.Complexity.fits_of_treeAt` and the Frontier declarations
+  `TDA.Reeb.Complexity.merge_npComplete`,
+  `TDA.Reeb.Complexity.merge_fourHeightUnitRadius_npHard`,
+  `TDA.Reeb.Complexity.toTrees_merge` and `TDA.Reeb.Complexity.toTrees_poly`. This records
+  citation scope only; no source-result match is claimed. The
+  comparison of these Lean statements with the article text has not been made. The footnote,
+  its exact statement and hypotheses, and whether it proves any merge-tree extension remain
+  unverified; a missing extension remains a library argument. No agent opens its text
+  (profile **AR**).
+- **Rights/evidence:** **AR** on the unsuffixed DataCite DOI record, which gives `version: 2`.
+  Its `rightsList` names the arXiv.org perpetual, non-exclusive distribution license at
+  `http://arxiv.org/licenses/nonexclusive-distrib/1.0/`; it gives no content-version or start date.
+  The exact-version license link or banner is not established by this metadata, so the
+  per-version grant remains unresolved. The AR conditions of the profile table apply; no
+  article-specific CC BY 3.0/4.0 license is recorded. Metadata checked 2026-12-30 UTC; no
+  source prose or figures are reproduced.
+
+<a id="AgarwalEtAl18-ACMVoR"></a>
+### AgarwalEtAl18-ACMVoR — metric-tree distance (metadata only)
+
+- **Identity/version:** Pankaj K. Agarwal; Kyle Fox; Abhinandan Nath; Anastasios Sidiropoulos;
+  Yusu Wang. *Computing the Gromov-Hausdorff Distance for Metric Trees*. DOI `10.1145/3185466`,
+  *ACM Transactions on Algorithms* **14**(2), 1–20 (2018), published 2018-04-16. This is the
+  journal manifestation identified in Issue [#1646](https://github.com/uda-lab/tda-lib/issues/1646)
+  ([Crossref record](https://api.crossref.org/works/10.1145/3185466)).
+- **Use/classification:** Issue [#1646](https://github.com/uda-lab/tda-lib/issues/1646)
+  identifies this journal DOI. Parent [#1625](https://github.com/uda-lab/tda-lib/issues/1625)
+  relays a footnote for the preprint as background for a possible merge-tree extension; its
+  pointer and exact locator are unverified, and its presence in this journal version has not
+  been established. Relevant independent statements include
+  `TDA.Reeb.Complexity.fits_of_treeAt` and the Frontier declarations
+  `TDA.Reeb.Complexity.merge_npComplete`,
+  `TDA.Reeb.Complexity.merge_fourHeightUnitRadius_npHard`,
+  `TDA.Reeb.Complexity.toTrees_merge` and `TDA.Reeb.Complexity.toTrees_poly`. This records
+  citation scope only; no source-result match is claimed. The
+  comparison of these Lean statements with the article text has not been made. Under profile U,
+  agents do not open this manifestation; the source comparison remains digest-based and
+  outstanding. The footnote, its exact statement and hypotheses, and whether it proves any
+  merge-tree extension remain unverified; a missing extension remains a library argument.
+- **Rights/evidence:** **U**. Crossref has one `license` entry for `content-version: vor`,
+  starting 2018-04-16 with `delay-in-days: 0` and URL
+  `https://www.acm.org/publications/policies/copyright_policy#Background`; it does not
+  identify an article-specific CC BY 3.0/4.0 license. Its text-mining and syndication links
+  are not reuse licenses.
+  Metadata checked 2026-12-30 UTC; no source prose or figures are reproduced.
+
+<a id="EdelsbrunnerParsa14-SODA"></a>
+### EdelsbrunnerParsa14-SODA — sparse rank and Betti numbers (metadata only)
+
+- **Identity/version:** H. Edelsbrunner; S. Parsa. *On the Computational Complexity of Betti
+  Numbers: Reductions from Matrix Rank*. The Issue identifies SODA 2014; Crossref names the
+  Proceedings of the Twenty-Fifth Annual ACM-SIAM Symposium on Discrete Algorithms as the
+  event and container title, gives no event year, and records publication/issue on 2013-12-18.
+  The proceedings article is pp. 152–160, DOI `10.1137/1.9781611973402.11`
+  ([Crossref record](https://api.crossref.org/works/10.1137/1.9781611973402.11)).
+- **Use/classification:** Issue [#1648](https://github.com/uda-lab/tda-lib/issues/1648)
+  identifies this manifestation. Parent [#1627](https://github.com/uda-lab/tda-lib/issues/1627)
+  relays the unverified label Theorem 3.1 for a sparse F₂ matrix-rank reduction to a Betti
+  number; its output component is unverified. The current
+  TDA declarations include
+  `TDA.Simplicial.Patch.run_correctness`, `TDA.Simplicial.Patch.linear_work` and
+  `TDA.Simplicial.Patch.oracle_decode`. This records citation scope only; no source-result
+  match is claimed. Under profile U, agents do not open this manifestation; the source
+  comparison remains digest-based and outstanding. The comparison of these Lean statements
+  with the article text has not been made. The relayed Theorem 3.1 locator, output Betti
+  component, matrix shape, field,
+  complex type and dimension, simplicial condition, isolated rows and columns, sparse input
+  format and computation model remain unverified. The independent contract is
+  `rank A + β₂(K(A), F₂) = c` for an r-row, c-column matrix from one ordinary β₂ query, with
+  O(1+r+c+N) word work on column lists, where N counts incidences. A linear output size alone
+  is not a time bound, and an input-size convention based only on nonzeros still needs the
+  separate empty-dimension normalization. `TDA.Simplicial.Patch.linear_work` and
+  `TDA.Simplicial.Patch.run_work_exact` bound the evaluator's assigned charge; the per-row,
+  per-column and per-record budgets rest on hand tallies that Lean does not check. Their
+  derivation by evaluating counted primitives remains outstanding in #1974.
+- **Rights/evidence:** **U**. Crossref has no `license` entry (`license: null`); its listed
+  link is for similarity checking, not reuse. Metadata checked 2026-12-30 UTC; no source prose
+  or figures are reproduced.
+
+<a id="ChenFreedman10-SODA"></a>
+### ChenFreedman10-SODA — homology localization (metadata only)
+
+- **Identity/version:** Chao Chen; Daniel Freedman. *Hardness Results for Homology Localization*.
+  SODA publication, pp. 1594–1604, DOI `10.1137/1.9781611973075.129`
+  ([Crossref record](https://api.crossref.org/works/10.1137/1.9781611973075.129)); the record
+  identifies a proceedings article published 2010-01-17.
+- **Use/classification:** Issue [#1649](https://github.com/uda-lab/tda-lib/issues/1649)
+  identifies this manifestation; parent [#1628](https://github.com/uda-lab/tda-lib/issues/1628)
+  treats it as a candidate source for homology-localization hardness but
+  supplies no theorem number, precise variant or factor. Independent library statements
+  include `TDA.Simplicial.Localization.weighted_iff` and the Frontier declarations
+  `TDA.Simplicial.Localization.unit_hard`,
+  `TDA.Simplicial.Localization.cycle_gap_hard` and
+  `TDA.Simplicial.Localization.approx_implies_P_eq_NP`. This records citation scope only; no
+  source-result match is claimed. Under profile U, agents do not open this manifestation; the
+  source comparison remains digest-based and outstanding. The comparison of these Lean
+  statements with the article text has not been made.
+  Still unverified for any admissible pinpoint are its coefficient ring, dimension, ambient
+  constraints, input cycle versus class, support/weight/diameter or other objective,
+  approximation target and ratio as a function of size, whether the reduction is deterministic
+  or randomized, and any complexity assumption. The independent contract concerns support size
+  for a representative homologous to a supplied binary 1-cycle on a finite 2-complex. The library
+  separately gives a fixed-rational-factor route for every a/d ≥ 1; its
+  `approx_implies_P_eq_NP` premise is a deterministic polynomial-time estimator. This is not
+  attributed to the source, and a size-dependent factor remains separate.
+- **Rights/evidence:** **U**. Crossref has no `license` entry (`license: null`); its listed
+  link is for similarity checking, not reuse. Metadata checked 2026-12-30 UTC; no source prose
+  or figures are reproduced.
+
+<a id="ChenFreedman11-VoR"></a>
+### ChenFreedman11-VoR — homology localization (metadata only)
+
+- **Identity/version:** Chao Chen; Daniel Freedman. *Hardness Results for Homology Localization*.
+  *Discrete & Computational Geometry* **45**(3), 425–448, DOI `10.1007/s00454-010-9322-8`
+  ([Crossref record](https://api.crossref.org/works/10.1007/s00454-010-9322-8)); the record
+  gives `container-title: Discrete &amp; Computational Geometry` and published/issued
+  2011-01-14.
+- **Use/classification:** Issue [#1649](https://github.com/uda-lab/tda-lib/issues/1649)
+  identifies this journal version; parent [#1628](https://github.com/uda-lab/tda-lib/issues/1628)
+  treats it as a candidate source for homology-localization hardness
+  but supplies no theorem number, precise variant or factor. Independent library statements
+  include `TDA.Simplicial.Localization.weighted_iff` and the Frontier declarations
+  `TDA.Simplicial.Localization.unit_hard`,
+  `TDA.Simplicial.Localization.cycle_gap_hard` and
+  `TDA.Simplicial.Localization.approx_implies_P_eq_NP`. This records citation scope only; no
+  source-result match is claimed. Under profile U, agents do not open this manifestation; the
+  source comparison remains digest-based and outstanding. The comparison of these Lean
+  statements with the article text has not been made.
+  Still unverified for any admissible pinpoint are its coefficient ring, dimension, ambient
+  constraints, input cycle versus class, support/weight/diameter or other objective,
+  approximation target and ratio as a function of size, whether the reduction is deterministic
+  or randomized, and any complexity assumption. The independent contract concerns support size
+  for a representative homologous to a supplied binary 1-cycle on a finite 2-complex. The library
+  separately gives a fixed-rational-factor route for every a/d ≥ 1; its
+  `approx_implies_P_eq_NP` premise is a deterministic polynomial-time estimator. This is not
+  attributed to the source, and a size-dependent factor remains separate.
+- **Rights/evidence:** **U**. Crossref has one `license` entry for `content-version: tdm`,
+  starting 2011-01-14 with `delay-in-days: 0` and URL `http://www.springer.com/tdm`; this is
+  not an article-specific CC BY reuse license. Its version-of-record links are marked for text
+  mining and similarity checking; neither link is a reuse license. Metadata checked
+  2026-12-30 UTC; no source prose or figures are reproduced.
+
+<a id="JoswigPfetsch04-arXivv1"></a>
+### JoswigPfetsch04-arXivv1 — optimal Morse matchings (metadata only)
+
+- **Identity/version:** Michael Joswig; Marc E. Pfetsch. *Computing Optimal Morse Matchings*.
+  arXiv:math/0408331, DOI `10.48550/arXiv.math/0408331`
+  ([DataCite record](https://api.datacite.org/dois/10.48550%2FarXiv.math%2F0408331)). The
+  record has version 1; it gives submission 2004-08-24 and an update dated 2009-12-01.
+- **Use/classification:** Issue [#1650](https://github.com/uda-lab/tda-lib/issues/1650)
+  identifies this arXiv manifestation; parent
+  [#1629](https://github.com/uda-lab/tda-lib/issues/1629)
+  relays it for NP-hardness of optimal Morse matchings, without a theorem number.
+  Current TDA declarations include `TDA.Persistence.Morse.Optimal.optimal_pair_count` and
+  `TDA.Persistence.Morse.Optimal.exists_optimal_matching`; the Frontier package includes
+  `TDA.Persistence.Morse.Optimal.reduceVC_iff`,
+  `TDA.Persistence.Morse.Optimal.reduceVC_optimal_threshold`,
+  `TDA.Persistence.Morse.Optimal.reduceVC_optimal_critical_threshold` and
+  `TDA.Persistence.Morse.Optimal.morse_hard`. This records citation scope only;
+  no source-result match is claimed. The comparison of these Lean statements with the article
+  text has not been made. Under profile U, agents do not open this manifestation; the source
+  comparison remains digest-based and outstanding. The admissible source pinpoint, decision
+  threshold and optimization corollary remain unverified, including empty-face convention,
+  ordinary versus filtered
+  matching, purity, dimension, connectedness, triangulation class, maximizing pairs versus
+  minimizing critical cells by degree or total, and `2·pairs + critical` under the same face
+  convention. The independent reduction covers ordinary acyclic matchings on finite connected,
+  possibly non-pure, two-dimensional complexes with root spokes; a pure-complex restriction
+  needs a proved transformation.
+- **Rights/evidence:** **U**. The DataCite v1 record gives a `Submitted` date of 2004-08-24,
+  but its `rightsList` describes an assumed arXiv.org perpetual, non-exclusive distribution
+  license only for submissions made before January 2004, with URI
+  `http://arxiv.org/licenses/assumed-1991-2003/`. It has no content-version or start date.
+  This metadata does not establish that the assumed grant covers this item; no article-specific
+  CC BY 3.0/4.0 license is recorded. Metadata checked 2026-12-30 UTC; no source prose or
+  figures are reproduced.
+
+<a id="JoswigPfetsch06-VoR"></a>
+### JoswigPfetsch06-VoR — optimal Morse matchings (metadata only)
+
+- **Identity/version:** Michael Joswig; Marc E. Pfetsch. *Computing Optimal Morse Matchings*.
+  *SIAM Journal on Discrete Mathematics* **20**(1), 11–25 (2006), DOI
+  `10.1137/S0895480104445885`
+  ([Crossref record](https://api.crossref.org/works/10.1137/S0895480104445885)).
+- **Use/classification:** Issue [#1650](https://github.com/uda-lab/tda-lib/issues/1650)
+  identifies this journal DOI; parent
+  [#1629](https://github.com/uda-lab/tda-lib/issues/1629)
+  relays the arXiv source for NP-hardness of optimal Morse matchings, without a theorem number.
+  Current TDA declarations include `TDA.Persistence.Morse.Optimal.optimal_pair_count` and
+  `TDA.Persistence.Morse.Optimal.exists_optimal_matching`; the Frontier package includes
+  `TDA.Persistence.Morse.Optimal.reduceVC_iff`,
+  `TDA.Persistence.Morse.Optimal.reduceVC_optimal_threshold`,
+  `TDA.Persistence.Morse.Optimal.reduceVC_optimal_critical_threshold` and
+  `TDA.Persistence.Morse.Optimal.morse_hard`. This records citation scope only;
+  no source-result match is claimed. The comparison of these Lean statements with the article
+  text has not been made. Under profile U, agents do not open this manifestation; the source
+  comparison remains digest-based and outstanding. The admissible source pinpoint, decision
+  threshold and optimization corollary remain unverified, including empty-face convention,
+  ordinary versus filtered
+  matching, purity, dimension, connectedness, triangulation class, maximizing pairs versus
+  minimizing critical cells by degree or total, and `2·pairs + critical` under the same face
+  convention. The independent reduction covers ordinary acyclic matchings on finite connected,
+  possibly non-pure, two-dimensional complexes with root spokes; a pure-complex restriction
+  needs a proved transformation.
+- **Rights/evidence:** **U**. Crossref has no `license` entry (`license: null`); its listed
+  link is for similarity checking, not reuse. Metadata checked 2026-12-30 UTC; no source prose
+  or figures are reproduced.
+
 ## Pinned software sources
 
 Software projects have contributor/file notices rather than inferred academic affiliations;

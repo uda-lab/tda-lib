@@ -553,9 +553,14 @@ single occurrence of degree `1` and grade `0`.
 - Generation exists only as the greedy pass above. No maximality (by inclusion or by
   cardinality), optimality or minimal number of critical faces is claimed, nor that every
   rejected candidate reuses a face or closes a cycle; MN13 §5.1 notes that constructing an
-  optimal acyclic matching is NP-hard in general. No runtime bound is stated for `check` or
-  `generate`. Guarded `Option`-valued wrappers `check?`, `generate?` and the Morse run are provided;
-  see [behaviour on invalid input](#behaviour-on-invalid-input).
+  optimal acyclic matching is NP-hard in general. That remark is background only. The
+  comparison of the library's separate optimal-matching complexity results with the
+  Joswig–Pfetsch journal and arXiv texts has not been made; their theorem pinpoint, threshold,
+  face convention, dimension and optimization criterion remain unverified (see the
+  [journal](references.md#JoswigPfetsch06-VoR) and
+  [arXiv](references.md#JoswigPfetsch04-arXivv1) register entries). No runtime bound is stated
+  for `check` or `generate`. Guarded `Option`-valued wrappers `check?`, `generate?` and the Morse
+  run are provided; see [behaviour on invalid input](#behaviour-on-invalid-input).
 - The checker and generator modules of this note provide no chain contraction or Morse
   complex; for a certified matching on a valid input, they are in
   `TDA.Persistence.Morse.MatchingSchedule`, together with an isomorphism of grade-sublevel
