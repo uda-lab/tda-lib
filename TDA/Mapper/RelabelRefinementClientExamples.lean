@@ -85,6 +85,9 @@ private theorem usedVertices_clientPath : usedVertices clientPath = {10, 20, 30}
       simp only [Finset.mem_insert, Finset.mem_singleton] at hx
       rcases hx with rfl | rfl | rfl <;> simp⟩, Finset.mem_singleton_self x⟩
 
+example : 10 ∈ usedVertices clientPath :=
+  mem_usedVertices_of_face clientEdge.property (by simp [clientEdge])
+
 /-- The relabelled edge has entered the support filtration at `25`. -/
 private theorem clientEdge_mem_support_sublevel :
     (totalFaceRelabelEquiv.{0, v} clientPath clientEdge).val ∈

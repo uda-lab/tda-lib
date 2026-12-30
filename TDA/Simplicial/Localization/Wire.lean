@@ -1699,9 +1699,9 @@ private theorem unitLE_reindex {r c c' : ℕ} (h : c = c') (P : Patch.Ports r c)
   cases P
   rfl
 
-/-- The emitted complex carries the subdivided reference cycle and triples the stored
-threshold. At any replacement threshold, unit-weight attainability agrees with that of the
-subdivided reference class. -/
+/-- For a valid equation wire, the emitted complex carries the subdivided reference cycle and
+triples the stored threshold. At any replacement threshold, unit-weight attainability agrees with
+that of the subdivided reference class. -/
 theorem emitUnit_decode (s : EquationWire) (hs : equationValid s) :
     let out := emitUnit s
     cycleValid out ∧ out.2.2 = 3 * s.2.2.2 ∧
