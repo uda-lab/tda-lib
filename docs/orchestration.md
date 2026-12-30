@@ -179,8 +179,8 @@ declaration written in a `TDA` source file, private ones included.
   the same normal form: comments removed, blank runs collapsed, row ends trimmed, empty rows
   dropped. Comments and literals are recognised by `scripts/lean-code-scan.awk`, not by Lean's
   lexer, so the mode is an aid with known limits: a comment inserted between two tokens that no
-  blank separates changes the normal form (`advisory`); a blank-only edit inside `«…»` does not
-  (`strict`); an edit located inside a string literal may be classified either way. Both modes
+  blank separates changes the normal form (`advisory`); a change in the length of a blank run
+  inside `«…»` does not (`strict`); an edit located inside a string literal may be classified either way. Both modes
   print every changed type; `strict` additionally fails.
 - Advisory: anything else under `TDA/` differs, or `lakefile.toml`, `lake-manifest.json` or
   `lean-toolchain` does. Differences are listed and the exit status is 0.
