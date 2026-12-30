@@ -190,10 +190,31 @@ private def Counted.compareSwap (a b : ℕ) : Counted (ℕ × ℕ) :=
     (fun _ => Counted.tick.bind fun _ => Counted.pure (a, b))
     (fun _ => Counted.tick.bind fun _ => Counted.pure (b, a))
 
+private def Counted.readPair {α β γ : Type} (pair : Counted (α × β))
+    (next : α → β → Counted γ) : Counted γ :=
+  pair.bind fun value =>
+    Counted.tick.bind fun _ =>
+      Counted.tick.bind fun _ =>
+        next value.1 value.2
+
+@[simp] private theorem Counted.readPair_value {α β γ : Type}
+    (pair : Counted (α × β)) (next : α → β → Counted γ) :
+    (Counted.readPair pair next).value = (next pair.value.1 pair.value.2).value := by
+  simp [Counted.readPair, Counted.bind_value, Counted.tick, Counted.charge,
+    Counted.pure]
+
+@[simp] private theorem Counted.readPair_work {α β γ : Type}
+    (pair : Counted (α × β)) (next : α → β → Counted γ) :
+    (Counted.readPair pair next).work =
+      pair.work + (next pair.value.1 pair.value.2).work + 5 := by
+  simp [Counted.readPair, Counted.bind_work, Counted.tick, Counted.charge,
+    Counted.pure]
+  omega
+
 private def Counted.triangleRecord (a b c : ℕ) : Counted Record :=
-  (Counted.compareSwap a b).bind fun (a₁, b₁) =>
-    (Counted.compareSwap b₁ c).bind fun (b₂, c₂) =>
-      (Counted.compareSwap a₁ b₂).bind fun (a₃, b₃) =>
+  Counted.readPair (Counted.compareSwap a b) fun a₁ b₁ =>
+    Counted.readPair (Counted.compareSwap b₁ c) fun b₂ c₂ =>
+      Counted.readPair (Counted.compareSwap a₁ b₂) fun a₃ b₃ =>
         Counted.tick.bind fun _ => Counted.pure (.t a₃ b₃ c₂)
 
 private def Counted.rowId (i t : ℕ) : Counted ℕ :=
@@ -570,8 +591,8 @@ private theorem Counted.compareSwap_work (a b : ℕ) :
     Counted.tick, Counted.charge]
 
 private theorem Counted.triangleRecord_work (a b c : ℕ) :
-    (Counted.triangleRecord a b c).work = 23 := by
-  simp [Counted.triangleRecord, Counted.bind_work, Counted.compareSwap_work,
+    (Counted.triangleRecord a b c).work = 35 := by
+  simp [Counted.triangleRecord, Counted.readPair_work, Counted.compareSwap_work,
     Counted.tick, Counted.charge]
 
 private theorem Counted.portEdgeRecord_work {r : ℕ} (base k s : ℕ)
@@ -607,8 +628,8 @@ private theorem Counted.stripTriangleRecord_work {r : ℕ} (base k s : ℕ)
       (Counted.nextThree t).work +
         (if stage = 0 then
           (Counted.gapId base s t).work +
-            (Counted.gapId base s (Counted.nextThree t).value).work + 56
-        else 68) := by
+            (Counted.gapId base s (Counted.nextThree t).value).work + 68
+        else 80) := by
   by_cases hs : stage = 0
   · simp [Counted.stripTriangleRecord, Counted.bind_work, Counted.choose_work,
       Counted.collarId_work, Counted.finRowId_work, Counted.triangleRecord_work,
@@ -688,7 +709,8 @@ private theorem Counted.compareSwap_value (a b : ℕ) :
 private theorem Counted.triangleRecord_value (a b c : ℕ) :
     (Counted.triangleRecord a b c).value =
       TDA.Simplicial.Patch.triangleRecord a b c := by
-  simp [Counted.triangleRecord, Counted.bind, Counted.tick, Counted.charge,
+  simp [Counted.triangleRecord, Counted.readPair_value, Counted.bind,
+    Counted.tick, Counted.charge,
     Counted.pure, Counted.compareSwap_value, TDA.Simplicial.Patch.triangleRecord]
 
 private theorem Counted.rowId_value (i t : ℕ) :
@@ -809,7 +831,7 @@ private theorem Counted.stripTriangleMap_length {r : ℕ} (base k s : ℕ)
 private theorem Counted.stripTriangleMap_work {r : ℕ} (base k s : ℕ)
     (row : Fin r) (stage shape : ℕ) :
     (Counted.stripTriangleMap base k s row stage shape).work =
-      if stage = 0 then 287 else 267 := by
+      if stage = 0 then 323 else 303 := by
   by_cases hstage : stage = 0
   · simp [Counted.stripTriangleMap, Counted.rangeMap_work,
       Counted.stripTriangleRecord_work,
@@ -832,7 +854,7 @@ private theorem Counted.stripTrianglesForStage_length {r : ℕ} (base k s : ℕ)
 private theorem Counted.stripTrianglesForStage_work {r : ℕ} (base k s : ℕ)
     (row : Fin r) (stage : ℕ) :
     (Counted.stripTrianglesForStage base k s row stage).work =
-      if stage = 0 then 649 else 609 := by
+      if stage = 0 then 721 else 681 := by
   simp [Counted.stripTrianglesForStage, Counted.rangeFlatMap_work,
     Counted.stripTriangleMap_work, Counted.stripTriangleMap_length,
     List.range_succ]
@@ -845,13 +867,13 @@ private theorem Counted.portTriangles_length {r : ℕ} (base k s : ℕ)
     List.range_succ]
 
 private theorem Counted.portTriangles_work {r : ℕ} (base k s : ℕ)
-    (row : Fin r) : (Counted.portTriangles base k s row).work = 1375 := by
+    (row : Fin r) : (Counted.portTriangles base k s row).work = 1519 := by
   simp [Counted.portTriangles, Counted.rangeFlatMap_work,
     Counted.stripTrianglesForStage_work, Counted.stripTrianglesForStage_length,
     List.range_succ]
 
 private theorem Counted.emitColumnPort_work {r : ℕ} (base k s : ℕ)
-    (row : Fin r) : (Counted.emitColumnPort base k s row).work = 2686 := by
+    (row : Fin r) : (Counted.emitColumnPort base k s row).work = 2830 := by
   simp [Counted.emitColumnPort, Counted.bind_work, Counted.append_work,
     Counted.portVertices_work, Counted.portEdges_work, Counted.portTriangles_work,
     Counted.portVertices_length, Counted.portEdges_length, Counted.portTriangles_length]
@@ -885,7 +907,7 @@ private theorem Counted.emitColumnPorts_length {r : ℕ} (base k s : ℕ)
 
 private theorem Counted.emitColumnPorts_work {r : ℕ} (base k s : ℕ)
     (rows : List (Fin r)) :
-    (Counted.emitColumnPorts base k s rows).work = 2 + 2907 * rows.length := by
+    (Counted.emitColumnPorts base k s rows).work = 2 + 3051 * rows.length := by
   induction rows generalizing s with
   | nil => rfl
   | cons row rows ih =>
@@ -994,14 +1016,14 @@ private theorem Counted.topTriangles_length (base k : ℕ) :
     List.length_range]
 
 private theorem Counted.bottomTriangles_work (base k : ℕ) :
-    (Counted.bottomTriangles base k).work = 59 * k + 183 := by
+    (Counted.bottomTriangles base k).work = 71 * k + 219 := by
   have hbody (i : ℕ) :
       ((Counted.rimId base i).bind fun rim =>
         (Counted.rimNext k i).bind fun next =>
           (Counted.rimId base next).bind fun rimNext =>
             (Counted.natOp (base + 1)).bind fun lowerPole =>
               Counted.triangleRecord lowerPole rim rimNext).work =
-        37 + (Counted.rimNext k i).work := by
+        49 + (Counted.rimNext k i).work := by
     simp [Counted.bind_work, Counted.rimId_work, Counted.natOp_work,
       Counted.triangleRecord_work]
     omega
@@ -1011,14 +1033,14 @@ private theorem Counted.bottomTriangles_work (base k : ℕ) :
   omega
 
 private theorem Counted.topTriangles_work (base k : ℕ) :
-    (Counted.topTriangles base k).work = 180 := by
+    (Counted.topTriangles base k).work = 216 := by
   have hbody (i : ℕ) :
       ((Counted.natOp (k + i)).bind fun gap =>
         (Counted.rimId base gap).bind fun rim =>
           (Counted.rimNext k gap).bind fun next =>
             (Counted.rimId base next).bind fun rimNext =>
               Counted.triangleRecord base rim rimNext).work =
-        37 + (Counted.rimNext k (k + i)).work := by
+        49 + (Counted.rimNext k (k + i)).work := by
     simp [Counted.bind_work, Counted.natOp, Counted.tick, Counted.charge,
       Counted.rimId_work, Counted.triangleRecord_work]
     omega
@@ -1027,7 +1049,7 @@ private theorem Counted.topTriangles_work (base k : ℕ) :
   rw [Counted.sum_map_add_const, Counted.rimNext_top_sum]
 
 private theorem Counted.shellTriangles_work (base k : ℕ) :
-    (Counted.shellTriangles base k).work = 66 * k + 388 := by
+    (Counted.shellTriangles base k).work = 78 * k + 460 := by
   simp [Counted.shellTriangles, Counted.bind_work, Counted.append_work,
     Counted.bottomTriangles_work, Counted.topTriangles_work,
     Counted.bottomTriangles_length]
@@ -1036,7 +1058,7 @@ private theorem Counted.shellTriangles_work (base k : ℕ) :
 private theorem Counted.emitColumnCounted_work {r : ℕ} (base k : ℕ)
     (rows : List (Fin r)) :
     (emitColumnCounted base k rows).work =
-      270 * k + 2907 * rows.length + 1145 := by
+      282 * k + 3051 * rows.length + 1217 := by
   simp [emitColumnCounted, Counted.bind_work, Counted.append_work,
     Counted.shellVertices_work, Counted.shellEdges_work,
     Counted.shellTriangles_work, Counted.emitColumnPorts_work,
@@ -1047,7 +1069,7 @@ private theorem Counted.emitColumnCounted_work {r : ℕ} (base k : ℕ)
 /-- Exact source-equation work of one counted column when its row list has length `k`. -/
 theorem emitColumnCounted_work {r : ℕ} (base k : ℕ) (rows : List (Fin r))
     (hrows : rows.length = k) :
-    (emitColumnCounted base k rows).work = 3177 * k + 1145 := by
+    (emitColumnCounted base k rows).work = 3333 * k + 1217 := by
   rw [Counted.emitColumnCounted_work, hrows]
   omega
 
@@ -1302,9 +1324,10 @@ private theorem serializationRun_tail_work_le (record : Record) (records : List 
   omega
 
 /-- Emit row records, counted column records and padding, serialize the stream, and return the
-word-operation charge together with a numeric-word envelope. Column work is evaluated from
-counted primitives; row and serialization work and the fixed envelope still use their stated
-conservative charges. Compiler substitutions and processor instructions are outside this model. -/
+word-operation charge together with a numeric-word envelope. Column emission work is evaluated
+from counted primitives; the column recursion assigns 11 units in the empty case and 11 per
+column. Row and serialization work and the fixed envelope still use their stated conservative
+charges. Compiler substitutions and processor instructions are outside this model. -/
 def runEval (s : Sparse) : RunResult :=
   let rows := rowRun (List.range s.r)
   let cols := columnRun (3 * s.r) s.cols
@@ -1371,7 +1394,7 @@ private theorem rowRun_work (indices : List ℕ) :
 private theorem columnRun_work {r : ℕ} (base : ℕ)
     (cols : List (List (Fin r))) :
     (columnRun base cols).work =
-      11 + 1305 * cols.length + 3429 * (cols.map List.length).sum := by
+      11 + 1377 * cols.length + 3585 * (cols.map List.length).sum := by
   induction cols generalizing base with
   | nil => simp [columnRun, Counted.bind, Counted.charge, Counted.pure]
   | cons rows cols ih =>
@@ -1578,7 +1601,7 @@ theorem run_wire_length (s : Sparse) :
 /-- Exact value of the evaluator's accumulated charge under its word-operation unit table. -/
 theorem run_work_exact (s : Sparse) :
     (run s).2 =
-    410 * s.r + 2517 * s.cols.length + 5629 * mass s.ports + 515 := by
+    410 * s.r + 2589 * s.cols.length + 5785 * mass s.ports + 515 := by
   have hs := runEval_stream s
   have hl := emit_length s
   have hm : (s.cols.map List.length).sum = mass s.ports := by

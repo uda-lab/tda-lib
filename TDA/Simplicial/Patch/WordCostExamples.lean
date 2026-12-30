@@ -279,14 +279,14 @@ example (c : ℕ) : (run (emptyColumns c)).1.length = 20 * c + 7 := by
   rw [run_fst, emit_length]
   simp [emptyColumns, mass, Sparse.ports]
 
-example (c : ℕ) : (run (emptyColumns c)).2 = 2517 * c + 515 := by
+example (c : ℕ) : (run (emptyColumns c)).2 = 2589 * c + 515 := by
   rw [run_work_exact]
   simp [emptyColumns, mass, Sparse.ports]
 
-example : (run twoEmptyColumns).2 = 5549 := by
+example : (run twoEmptyColumns).2 = 5693 := by
   have hm : mass twoEmptyColumns.ports = 0 := by decide
   rw [run_work_exact, hm]
-  change 410 * 0 + 2517 * 2 + 5629 * 0 + 515 = 5549
+  change 410 * 0 + 2589 * 2 + 5785 * 0 + 515 = 5693
   norm_num
 
 private theorem repeatedColumn_mass (k : ℕ) : mass (repeatedColumn k).ports = k := by
@@ -368,7 +368,7 @@ example (k : ℕ) : (run (repeatedColumn k)).1.length = 35 * k + 33 := by
   simp [repeatedColumn]
   omega
 
-example (k : ℕ) : (run (repeatedColumn k)).2 = 5629 * k + 3442 := by
+example (k : ℕ) : (run (repeatedColumn k)).2 = 5785 * k + 3514 := by
   rw [run_work_exact, repeatedColumn_mass]
   simp [repeatedColumn]
   omega
@@ -393,19 +393,19 @@ example : (emitColumnCounted 3 20 (List.replicate 20 (0 : Fin 1))).value =
   decide +kernel
 
 example : (emitColumnCounted 3 20 (List.replicate 20 (0 : Fin 1))).work =
-    3177 * 20 + 1145 := by
+    3333 * 20 + 1217 := by
   exact emitColumnCounted_work 3 20 _ (by simp)
 
 example : (emitColumnCounted 3 21 (List.replicate 21 (0 : Fin 1))).work =
-    3177 * 21 + 1145 := by
+    3333 * 21 + 1217 := by
   exact emitColumnCounted_work 3 21 _ (by simp)
 
-example : (run (repeatedColumn 20)).2 + 1 = 116023 ∧
+example : (run (repeatedColumn 20)).2 + 1 = 119215 ∧
     4096 * scale (repeatedColumn 20) = 98304 ∧
-    116023 > 4096 * scale (repeatedColumn 20) := by
-  have hwork : (run (repeatedColumn 20)).2 + 1 = 116023 := by
+    119215 > 4096 * scale (repeatedColumn 20) := by
+  have hwork : (run (repeatedColumn 20)).2 + 1 = 119215 := by
     rw [run_work_exact, repeatedColumn_mass]
-    change 410 * 1 + 2517 * 1 + 5629 * 20 + 515 + 1 = 116023
+    change 410 * 1 + 2589 * 1 + 5785 * 20 + 515 + 1 = 119215
     norm_num
   have hscale : scale (repeatedColumn 20) = 24 := by
     change 2 + 1 + mass (repeatedColumn 20).ports + 1 = 24

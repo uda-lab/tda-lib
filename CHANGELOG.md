@@ -882,8 +882,8 @@ cross-version compatibility promise.
   `TDA.Simplicial.Patch.WordCost`. `parseWire_serialize`, `run_fst`, `run_columnCount`, and
   `run_wire_roundtrip` connect the parser and stream to B7 emission; `run_wire_length` counts
   record tags and vertex words. For declared rows `r`, columns `c`, and occurrences `N`,
-  `run_work_exact` gives the evaluator charge `410 * r + 2517 * c + 5629 * N + 515`.
-  `emitColumnCounted_work` gives the exact column work `3177 * k + 1145` after evaluating
+  `run_work_exact` gives the evaluator charge `410 * r + 2589 * c + 5785 * N + 515`.
+  `emitColumnCounted_work` gives the exact column work `3333 * k + 1217` after evaluating
   counted primitives, including structural append work `7 * xs.length + 2`;
   `emitColumnCounted_value` proves that the output equals the existing `emitColumn` stream. Row
   and serialization contributions remain assigned charges. Column recursion assigns 11 units in
@@ -893,7 +893,7 @@ cross-version compatibility promise.
   public `run_work_bound` constant, the `linear_work` witness, and the work conjunct of
   `run_correctness` changed from `4096` to `16384`: the evaluated per-occurrence cost exceeds the
   earlier assigned envelope. For one column with 20 occurrences, work plus one is
-  `116023 > 4096 * 24 = 98304`, so the earlier constant is insufficient. This is a count under
+  `119215 > 4096 * 24 = 98304`, so the earlier constant is insufficient. This is a count under
   `Run.lean`'s unit table, not a machine-model running time. `run_word_bound` keeps the separate
   `4096` numeric-word envelope. The evaluator retains
   column and occurrence counts without a second indexed mass traversal. `oracle_decode` applies
