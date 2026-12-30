@@ -261,7 +261,7 @@ example (r : ℕ) :
   simp [hr, hb]
 
 example (r : ℕ) :
-    (run (isolatedRows r)).2 + 1 ≤ 8192 * scale (isolatedRows r) :=
+    (run (isolatedRows r)).2 + 1 ≤ 16384 * scale (isolatedRows r) :=
   run_work_bound (isolatedRows r)
 
 example (c : ℕ) : (runEval (emptyColumns c)).columnCount = c := by
@@ -279,9 +279,15 @@ example (c : ℕ) : (run (emptyColumns c)).1.length = 20 * c + 7 := by
   rw [run_fst, emit_length]
   simp [emptyColumns, mass, Sparse.ports]
 
-example (c : ℕ) : (run (emptyColumns c)).2 = 2071 * c + 515 := by
+example (c : ℕ) : (run (emptyColumns c)).2 = 2517 * c + 515 := by
   rw [run_work_exact]
   simp [emptyColumns, mass, Sparse.ports]
+
+example : (run twoEmptyColumns).2 = 5549 := by
+  have hm : mass twoEmptyColumns.ports = 0 := by decide
+  rw [run_work_exact, hm]
+  change 410 * 0 + 2517 * 2 + 5629 * 0 + 515 = 5549
+  norm_num
 
 private theorem repeatedColumn_mass (k : ℕ) : mass (repeatedColumn k).ports = k := by
   change (∑ j : Fin 1,
@@ -362,13 +368,13 @@ example (k : ℕ) : (run (repeatedColumn k)).1.length = 35 * k + 33 := by
   simp [repeatedColumn]
   omega
 
-example (k : ℕ) : (run (repeatedColumn k)).2 = 4781 * k + 2996 := by
+example (k : ℕ) : (run (repeatedColumn k)).2 = 5629 * k + 3442 := by
   rw [run_work_exact, repeatedColumn_mass]
   simp [repeatedColumn]
   omega
 
 example (k : ℕ) :
-    (run (repeatedColumn k)).2 + 1 ≤ 8192 * scale (repeatedColumn k) :=
+    (run (repeatedColumn k)).2 + 1 ≤ 16384 * scale (repeatedColumn k) :=
   run_work_bound (repeatedColumn k)
 
 example : (run (repeatedColumn 20)).1 = emit (repeatedColumn 20) :=
@@ -387,19 +393,19 @@ example : (emitColumnCounted 3 20 (List.replicate 20 (0 : Fin 1))).value =
   decide +kernel
 
 example : (emitColumnCounted 3 20 (List.replicate 20 (0 : Fin 1))).work =
-    2539 * 20 + 820 := by
+    3177 * 20 + 1145 := by
   exact emitColumnCounted_work 3 20 _ (by simp)
 
 example : (emitColumnCounted 3 21 (List.replicate 21 (0 : Fin 1))).work =
-    2539 * 21 + 820 := by
+    3177 * 21 + 1145 := by
   exact emitColumnCounted_work 3 21 _ (by simp)
 
-example : (run (repeatedColumn 20)).2 + 1 = 98617 ∧
+example : (run (repeatedColumn 20)).2 + 1 = 116023 ∧
     4096 * scale (repeatedColumn 20) = 98304 ∧
-    98617 > 4096 * scale (repeatedColumn 20) := by
-  have hwork : (run (repeatedColumn 20)).2 + 1 = 98617 := by
+    116023 > 4096 * scale (repeatedColumn 20) := by
+  have hwork : (run (repeatedColumn 20)).2 + 1 = 116023 := by
     rw [run_work_exact, repeatedColumn_mass]
-    change 410 * 1 + 2071 * 1 + 4781 * 20 + 515 + 1 = 98617
+    change 410 * 1 + 2517 * 1 + 5629 * 20 + 515 + 1 = 116023
     norm_num
   have hscale : scale (repeatedColumn 20) = 24 := by
     change 2 + 1 + mass (repeatedColumn 20).ports + 1 = 24
@@ -485,7 +491,7 @@ example (oracle : List ℕ → ℕ) :
       (((run mixedInput).1.map vertices).toFinset =
         (complex mixedInput.ports).faces.image (fun f => f.image Fin.val)) ∧
       (parseWire e.wire = some (run mixedInput).1) ∧
-      ((run mixedInput).2 + 1 ≤ 8192 * scale mixedInput) ∧
+      ((run mixedInput).2 + 1 ≤ 16384 * scale mixedInput) ∧
       (ans = beta2 mixedInput.ports →
         decodeRank e.columnCount ans = (mat mixedInput.ports).rank) :=
   run_correctness mixedInput oracle

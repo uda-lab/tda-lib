@@ -908,24 +908,26 @@ retained column count and a numeric-word envelope. `run_fst`, `run_columnCount`,
 `s.cols.length`, and the parser result with the stream;
 `run_wire_length` gives `15 * s.r + 114 * mass s.ports + 61 * s.cols.length + 19`.
 `run_work_exact` gives the exact value of the accumulated charge
-`410 * s.r + 2071 * s.cols.length + 4781 * mass s.ports + 515`. `emitColumnCounted_work`
-derives each column's contribution by evaluating counted primitives, and
-`emitColumnCounted_value` proves that the counted evaluator emits the existing `emitColumn`
-stream. The row and serialization contributions remain conservatively charged. Column recursion
-retains its assigned 11-unit empty-case and per-column charges. The top-level `runEval` envelope
-retains the assigned terms `52 + 9 * stream.length` and
+`410 * s.r + 2517 * s.cols.length + 5629 * mass s.ports + 515`. `emitColumnCounted_work`
+gives the exact column contribution `3177 * k + 1145` after evaluating counted primitives,
+including structural append work `7 * xs.length + 2`; `emitColumnCounted_value` proves that the
+counted evaluator's output equals the existing `emitColumn` stream. Row and serialization
+contributions remain assigned charges. Column recursion assigns 11 units in the empty case and
+11 per column for its retained counts and structure fields. The top-level `runEval` envelope still
+assigns `52 + 9 * stream.length` and
 `38 + columnCount + occurrences + 3 * wire.length`, with one addition unit at each end. The
-public `run_work_bound` constant changed from `4096` to `8192`; the `linear_work` witness and
-`run_correctness` work conjunct changed accordingly. For one column with 20 occurrences, work
-plus one is `98617 > 4096 * 24 = 98304`, so the earlier constant is insufficient. The bound is
-`8192 * scale s`, where `scale s = 2 + s.cols.length + mass s.ports + s.r`. The returned
+public `run_work_bound` constant, the `linear_work` witness, and the work conjunct of
+`run_correctness` changed from `4096` to `16384`: the evaluated per-occurrence cost exceeds the
+earlier assigned envelope. For one column with 20 occurrences, work plus one is
+`116023 > 4096 * 24 = 98304`, so the earlier constant is insufficient. This is a count under
+`Run.lean`'s unit table, not a machine-model running-time bound. The bound is
+`16384 * scale s`, where `scale s = 2 + s.cols.length + mass s.ports + s.r`. The returned
 `wordBound` remains `4096 * (2 + r + c + N) - 1`, using the equivalent construction
 `4096 * (1 + r + c + N) + 4095` so the multiplication intermediate also fits in the envelope.
 `run_word_bound` proves a linear bound on that separate numeric-word envelope, and the
 evaluator's intermediate invariant bounds helper indices, emitted IDs, wire positions and
-scaled lengths; row, column and serialization work totals fit `8192 * scale s`. This is a
-count under `Run.lean`'s unit table,
-not a machine-model running-time bound. `decodeRank` subtracts the ordinary F₂ `beta2` answer from
+scaled lengths; row, column and serialization work totals fit `16384 * scale s`. `decodeRank`
+subtracts the ordinary F₂ `beta2` answer from
 the retained column count. `oracle_decode` proves that this answer recovers `mat s.ports`'s rank.
 In `run_correctness`, the face-set, parser and work facts are unconditional; when the single
 oracle answer on the wire is `beta2 s.ports`, it recovers the rank for the same duplicate-free

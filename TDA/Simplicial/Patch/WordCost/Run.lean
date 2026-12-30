@@ -17,8 +17,9 @@ Source-equation word-operation charges:
 | Add the two `Counted.work` totals in a bind | 1 |
 | Construct/write one list cell in a cons or append step | 1 |
 
-Row, serialization and envelope charges are still conservative budgets under this table. Column
-work is evaluated from counted primitives. Proof-only helper evaluations and the β₂ oracle's
+Column emission work is evaluated from counted primitives. The column recursion's 11-unit
+empty-case and per-column charges, row and serialization charges, and the `runEval` envelope
+remain assigned charges under this table. Proof-only helper evaluations and the β₂ oracle's
 computation are outside the evaluator.
 -/
 
@@ -90,10 +91,31 @@ private def Counted.tick : Counted Unit := Counted.charge 1
     (Counted.pure value).work = 0 := rfl
 
 private def Counted.append {α : Type} (xs ys : List α) : Counted (List α) :=
-  ⟨xs ++ ys, xs.length + 1⟩
+  match xs with
+  | [] => Counted.tick.bind fun _ => Counted.pure ys
+  | x :: xs =>
+      Counted.tick.bind fun _ =>
+        Counted.tick.bind fun _ =>
+          (Counted.append xs ys).bind fun tail =>
+            Counted.tick.bind fun _ => Counted.pure (x :: tail)
 
 @[simp] private theorem Counted.append_value {α : Type} (xs ys : List α) :
-    (Counted.append xs ys).value = xs ++ ys := rfl
+    (Counted.append xs ys).value = xs ++ ys := by
+  induction xs with
+  | nil => simp [Counted.append, Counted.bind_value, Counted.tick, Counted.charge,
+      Counted.pure]
+  | cons x xs ih => simp [Counted.append, Counted.bind_value, Counted.tick,
+      Counted.charge, Counted.pure, ih]
+
+@[simp] private theorem Counted.append_work {α : Type} (xs ys : List α) :
+    (Counted.append xs ys).work = 7 * xs.length + 2 := by
+  induction xs with
+  | nil => simp [Counted.append, Counted.bind_work, Counted.tick, Counted.charge,
+      Counted.pure]
+  | cons x xs ih =>
+      simp [Counted.append, Counted.bind_work, Counted.tick, Counted.charge,
+        Counted.pure, ih]
+      omega
 
 private def Counted.rangeFrom (n : ℕ) (acc : List ℕ) : Counted (List ℕ) :=
   match n with
@@ -407,13 +429,13 @@ private theorem Counted.map_work {α β : Type} (f : α → Counted β) (xs : Li
 private theorem Counted.flatMap_work {α β : Type}
     (f : α → Counted (List β)) (xs : List α) :
     (Counted.flatMap f xs).work =
-      2 + 7 * xs.length + (xs.map fun x => (f x).work).sum +
-        (xs.map fun x => (f x).value.length).sum := by
+      2 + 8 * xs.length + (xs.map fun x => (f x).work).sum +
+        7 * (xs.map fun x => (f x).value.length).sum := by
   induction xs with
   | nil => rfl
   | cons x xs ih =>
       simp [Counted.flatMap, Counted.bind, Counted.tick, Counted.charge,
-        Counted.pure, Counted.append, ih, List.map_cons, List.length_cons,
+        Counted.pure, Counted.append_work, ih, List.map_cons, List.length_cons,
         List.sum_cons, List.length_append]
       omega
 
@@ -440,8 +462,8 @@ private theorem Counted.rangeFlatMap_value {α : Type} (n : ℕ)
 private theorem Counted.rangeFlatMap_work {α : Type} (n : ℕ)
     (f : ℕ → Counted (List α)) :
     (Counted.rangeFlatMap n f).work =
-      5 + 13 * n + ((List.range n).map fun i => (f i).work).sum +
-        ((List.range n).map fun i => (f i).value.length).sum := by
+      5 + 14 * n + ((List.range n).map fun i => (f i).work).sum +
+        7 * ((List.range n).map fun i => (f i).value.length).sum := by
   simp [Counted.rangeFlatMap, Counted.bind, Counted.rangeFrom_work,
     Counted.rangeFrom_value, Counted.flatMap_work, List.length_range]
   omega
@@ -643,11 +665,11 @@ private theorem Counted.sum_map_add_const (n c : ℕ) (f : ℕ → ℕ) :
   rfl
 
 private theorem Counted.shellVertices_work (base k : ℕ) :
-    (Counted.shellVertices base k).work = 88 + 21 * k := by
+    (Counted.shellVertices base k).work = 101 + 21 * k := by
   simp [Counted.shellVertices, Counted.bind_work, Counted.rangeMapAddThree_work,
     Counted.rangeMap_work,
     Counted.rimId_work, Counted.vertexRecord_work, Counted.natOp_work,
-    Counted.tick, Counted.charge, Counted.append]
+    Counted.tick, Counted.charge]
   omega
 
 private theorem Counted.edgeRecord_value (a b : ℕ) :
@@ -774,7 +796,7 @@ private theorem Counted.portEdges_length {r : ℕ} (base k s : ℕ)
     List.length_flatMap, List.length_range, List.range_succ]
 
 private theorem Counted.portEdges_work {r : ℕ} (base k s : ℕ)
-    (row : Fin r) : (Counted.portEdges base k s row).work = 975 := by
+    (row : Fin r) : (Counted.portEdges base k s row).work = 1070 := by
   simp [Counted.portEdges, Counted.rangeFlatMap_work, Counted.portEdgeMap_work,
     Counted.portEdgeMap_length, List.range_succ]
 
@@ -810,7 +832,7 @@ private theorem Counted.stripTrianglesForStage_length {r : ℕ} (base k s : ℕ)
 private theorem Counted.stripTrianglesForStage_work {r : ℕ} (base k s : ℕ)
     (row : Fin r) (stage : ℕ) :
     (Counted.stripTrianglesForStage base k s row stage).work =
-      if stage = 0 then 611 else 571 := by
+      if stage = 0 then 649 else 609 := by
   simp [Counted.stripTrianglesForStage, Counted.rangeFlatMap_work,
     Counted.stripTriangleMap_work, Counted.stripTriangleMap_length,
     List.range_succ]
@@ -823,14 +845,14 @@ private theorem Counted.portTriangles_length {r : ℕ} (base k s : ℕ)
     List.range_succ]
 
 private theorem Counted.portTriangles_work {r : ℕ} (base k s : ℕ)
-    (row : Fin r) : (Counted.portTriangles base k s row).work = 1225 := by
+    (row : Fin r) : (Counted.portTriangles base k s row).work = 1375 := by
   simp [Counted.portTriangles, Counted.rangeFlatMap_work,
     Counted.stripTrianglesForStage_work, Counted.stripTrianglesForStage_length,
     List.range_succ]
 
 private theorem Counted.emitColumnPort_work {r : ℕ} (base k s : ℕ)
-    (row : Fin r) : (Counted.emitColumnPort base k s row).work = 2313 := by
-  simp [Counted.emitColumnPort, Counted.bind_work, Counted.append,
+    (row : Fin r) : (Counted.emitColumnPort base k s row).work = 2686 := by
+  simp [Counted.emitColumnPort, Counted.bind_work, Counted.append_work,
     Counted.portVertices_work, Counted.portEdges_work, Counted.portTriangles_work,
     Counted.portVertices_length, Counted.portEdges_length, Counted.portTriangles_length]
 
@@ -863,13 +885,13 @@ private theorem Counted.emitColumnPorts_length {r : ℕ} (base k s : ℕ)
 
 private theorem Counted.emitColumnPorts_work {r : ℕ} (base k s : ℕ)
     (rows : List (Fin r)) :
-    (Counted.emitColumnPorts base k s rows).work = 2 + 2353 * rows.length := by
+    (Counted.emitColumnPorts base k s rows).work = 2 + 2907 * rows.length := by
   induction rows generalizing s with
   | nil => rfl
   | cons row rows ih =>
       simp [Counted.emitColumnPorts, Counted.bind_work, Counted.natOp_work,
         Counted.emitColumnPort_work, Counted.emitColumnPort_length,
-        Counted.append, Counted.tick, Counted.charge, ih, List.length_cons]
+        Counted.append_work, Counted.tick, Counted.charge, ih, List.length_cons]
       omega
 
 private theorem Counted.shellVertices_value (base k : ℕ) :
@@ -954,8 +976,8 @@ private theorem Counted.bottomEdges_work (base k : ℕ) :
   omega
 
 private theorem Counted.shellEdges_work (base k : ℕ) :
-    (Counted.shellEdges base k).work = 95 * k + 313 := by
-  simp [Counted.shellEdges, Counted.bind_work, Counted.append,
+    (Counted.shellEdges base k).work = 113 * k + 369 := by
+  simp [Counted.shellEdges, Counted.bind_work, Counted.append_work,
     Counted.rimEdges_work, Counted.topEdges_work, Counted.bottomEdges_work,
     Counted.rimEdges_length, Counted.topEdges_length, Counted.bottomEdges_length]
   omega
@@ -1005,8 +1027,8 @@ private theorem Counted.topTriangles_work (base k : ℕ) :
   rw [Counted.sum_map_add_const, Counted.rimNext_top_sum]
 
 private theorem Counted.shellTriangles_work (base k : ℕ) :
-    (Counted.shellTriangles base k).work = 60 * k + 369 := by
-  simp [Counted.shellTriangles, Counted.bind_work, Counted.append,
+    (Counted.shellTriangles base k).work = 66 * k + 388 := by
+  simp [Counted.shellTriangles, Counted.bind_work, Counted.append_work,
     Counted.bottomTriangles_work, Counted.topTriangles_work,
     Counted.bottomTriangles_length]
   omega
@@ -1014,8 +1036,8 @@ private theorem Counted.shellTriangles_work (base k : ℕ) :
 private theorem Counted.emitColumnCounted_work {r : ℕ} (base k : ℕ)
     (rows : List (Fin r)) :
     (emitColumnCounted base k rows).work =
-      186 * k + 2353 * rows.length + 820 := by
-  simp [emitColumnCounted, Counted.bind_work, Counted.append,
+      270 * k + 2907 * rows.length + 1145 := by
+  simp [emitColumnCounted, Counted.bind_work, Counted.append_work,
     Counted.shellVertices_work, Counted.shellEdges_work,
     Counted.shellTriangles_work, Counted.emitColumnPorts_work,
     Counted.shellVertices_length, Counted.shellEdges_length,
@@ -1025,7 +1047,7 @@ private theorem Counted.emitColumnCounted_work {r : ℕ} (base k : ℕ)
 /-- Exact source-equation work of one counted column when its row list has length `k`. -/
 theorem emitColumnCounted_work {r : ℕ} (base k : ℕ) (rows : List (Fin r))
     (hrows : rows.length = k) :
-    (emitColumnCounted base k rows).work = 2539 * k + 820 := by
+    (emitColumnCounted base k rows).work = 3177 * k + 1145 := by
   rw [Counted.emitColumnCounted_work, hrows]
   omega
 
@@ -1349,12 +1371,12 @@ private theorem rowRun_work (indices : List ℕ) :
 private theorem columnRun_work {r : ℕ} (base : ℕ)
     (cols : List (List (Fin r))) :
     (columnRun base cols).work =
-      11 + 859 * cols.length + 2581 * (cols.map List.length).sum := by
+      11 + 1305 * cols.length + 3429 * (cols.map List.length).sum := by
   induction cols generalizing base with
   | nil => simp [columnRun, Counted.bind, Counted.charge, Counted.pure]
   | cons rows cols ih =>
       simp [columnRun, Counted.bind_work, Counted.bind_value, Counted.listLength_work,
-        Counted.listLength_value, Counted.append,
+        Counted.listLength_value, Counted.append_work,
         Counted.charge, Counted.pure, Counted.emitColumnCounted_work,
         emitColumnCounted_length, ih, List.map_cons, List.length_cons, List.sum_cons]
       omega
@@ -1556,7 +1578,7 @@ theorem run_wire_length (s : Sparse) :
 /-- Exact value of the evaluator's accumulated charge under its word-operation unit table. -/
 theorem run_work_exact (s : Sparse) :
     (run s).2 =
-    410 * s.r + 2071 * s.cols.length + 4781 * mass s.ports + 515 := by
+    410 * s.r + 2517 * s.cols.length + 5629 * mass s.ports + 515 := by
   have hs := runEval_stream s
   have hl := emit_length s
   have hm : (s.cols.map List.length).sum = mass s.ports := by
@@ -1593,7 +1615,7 @@ private theorem runEval_wordBound_eq (s : Sparse) :
 
 /-- The emission and serialization charge is linear in declared rows, columns and ports. -/
 theorem run_work_bound (s : Sparse) :
-    (run s).2 + 1 ≤ 8192 * scale s := by
+    (run s).2 + 1 ≤ 16384 * scale s := by
   rw [run_work_exact]
   simp only [scale, inputWords, mass]
   omega
@@ -1630,7 +1652,7 @@ private theorem run_counter_components_bound (s : Sparse) :
 
 /-- Row and column loop indices, shell/occurrence indices, running column bases, emitted IDs,
 wire positions and stream positions fit inside `wordBound`. Recursive work totals fit inside
-`8192 * scale`. -/
+`16384 * scale`. -/
 private theorem run_word_intermediates_bound (s : Sparse) :
     s.r ≤ (runEval s).wordBound ∧
       s.cols.length ≤ (runEval s).wordBound ∧
@@ -1638,9 +1660,9 @@ private theorem run_word_intermediates_bound (s : Sparse) :
       (columnRun (3 * s.r) s.cols).occurrenceCount ≤ (runEval s).wordBound ∧
       (∀ rows ∈ s.cols, rows.length + 3 ≤ (runEval s).wordBound) ∧
       (∀ b ∈ columnBases (3 * s.r) s.cols, b ≤ (runEval s).wordBound) ∧
-      (rowRun (List.range s.r)).2 ≤ 8192 * scale s ∧
-      (columnRun (3 * s.r) s.cols).work ≤ 8192 * scale s ∧
-      (serializationRun (runEval s).stream).work ≤ 8192 * scale s ∧
+      (rowRun (List.range s.r)).2 ≤ 16384 * scale s ∧
+      (columnRun (3 * s.r) s.cols).work ≤ 16384 * scale s ∧
+      (serializationRun (runEval s).stream).work ≤ 16384 * scale s ∧
       (runEval s).wire.length ≤ (runEval s).wordBound ∧
       (runEval s).stream.length ≤ (runEval s).wordBound ∧
       (columnRun (3 * s.r) s.cols).nextBase ≤ (runEval s).wordBound ∧
@@ -1676,8 +1698,8 @@ private theorem run_word_intermediates_bound (s : Sparse) :
       simp only [size, scale, inputWords, mass, Sparse.ports]
       omega
     omega
-  have hwork : (runEval s).work ≤ 8192 * scale s := by
-    have hwork' : (runEval s).work + 1 ≤ 8192 * scale s := by
+  have hwork : (runEval s).work ≤ 16384 * scale s := by
+    have hwork' : (runEval s).work + 1 ≤ 16384 * scale s := by
       simpa [run] using run_work_bound s
     omega
   have hwire : (runEval s).wire.length ≤ (runEval s).wordBound := by
@@ -1765,7 +1787,7 @@ private theorem run_word_intermediates_bound (s : Sparse) :
 
 /-- A uniform linear constant follows from the explicit evaluator bound. -/
 theorem linear_work : ∃ C : ℕ, ∀ s : Sparse, (run s).2 + 1 ≤ C * scale s := by
-  exact ⟨8192, fun s => run_work_bound s⟩
+  exact ⟨16384, fun s => run_work_bound s⟩
 
 /-- One ordinary F₂ second Betti answer decodes the rank from the retained column count. -/
 theorem oracle_decode (s : Sparse) (ans : ℕ) (h : ans = beta2 s.ports) :
