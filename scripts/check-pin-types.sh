@@ -66,6 +66,25 @@ compare_types() {
 # code_of <file>: its text without comments and header imports.
 code_of() { LC_ALL=C awk -v mode=body -f "$ROOT/scripts/lean-code-scan.awk" "$1"; }
 
+# non_import_code_of <file>: comment-free code, with complete import rows removed. Unlike
+# mode=body, this keeps standalone header words such as `private`, so changing one directly
+# above the first declaration cannot be mistaken for an import-only edit. Keep the body scan
+# too: it retains string contents, which comparator-code intentionally masks.
+non_import_code_of() {
+  LC_ALL=C awk -v mode=comparator-code -f "$ROOT/scripts/lean-code-scan.awk" "$1" |
+    LC_ALL=C awk '
+      {
+        code = $0
+        sub(/^[^:]*:[0-9]+:/, "", code)
+        gsub(/[[:space:]]+/, " ", code)
+        sub(/^ /, "", code)
+        sub(/ $/, "", code)
+        if (code ~ /^[[:space:]]*((public|private)[[:space:]]+)?(meta[[:space:]]+)?import[[:space:]]+(all[[:space:]]+)?[^[:space:]]+[[:space:]]*$/)
+          next
+        print code
+      }'
+}
+
 # change_mode <base commit>: compares the base with the working tree, uncommitted edits included.
 change_mode() (
   # The caller captures stdout in a command substitution, which clears errexit.
@@ -84,6 +103,9 @@ change_mode() (
     code_of "$tmp/base.lean" > "$tmp/base.code"
     code_of "$path" > "$tmp/head.code"
     cmp -s "$tmp/base.code" "$tmp/head.code" || { mode=advisory; break; }
+    non_import_code_of "$tmp/base.lean" > "$tmp/base.non-import.code"
+    non_import_code_of "$path" > "$tmp/head.non-import.code"
+    cmp -s "$tmp/base.non-import.code" "$tmp/head.non-import.code" || { mode=advisory; break; }
   done < "$tmp/changes"
   echo "$mode"
 )

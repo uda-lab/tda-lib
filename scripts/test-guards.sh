@@ -1787,6 +1787,54 @@ if [ "$status" -ne 2 ] || [ -n "$out" ] || ! grep -Fq 'fixture body scan failed'
 fi
 if [ "$tfail" -eq 0 ]; then echo "pin type comparison OK ($tn cases)"; else exit 1; fi
 
+# #1973 group S: non-import edits must never be hidden as header text by mode=body.
+pn=0; pfail=0
+pin_mode_repo_init() {  # create a small independent repository at the given path
+  local d="$1"
+  mkdir -p "$d/scripts/lib" "$d/TDA"
+  cp scripts/check-pin-types.sh scripts/lean-code-scan.awk "$d/scripts/"
+  cp scripts/lib/pin-signatures.sh "$d/scripts/lib/"
+  printf 'import TDA.A\n' > "$d/TDA.lean"
+  printf 'v4\n' > "$d/lean-toolchain"
+}
+pin_mode_case() {  # pin_mode_case <name> <want mode> <fixture repo>
+  local name="$1" want="$2" d="$3" got
+  pn=$((pn + 1))
+  got="$(fenv bash "$d/scripts/check-pin-types.sh" --mode HEAD 2>&1)" || got="$got (failed)"
+  [ "$got" = "$want" ] || { echo "FAIL [types:classifier:$name]: want $want got $got"; pfail=1; }
+}
+sm="$tmp/pin-mode-classifier"; pin_mode_repo_init "$sm"
+cat > "$sm/TDA/A.lean" <<'EOF'
+import Mathlib.Order.Basic
+-- comment between imports
+import Mathlib.Data.Set.Basic
+/-- First declaration documentation. -/
+private
+theorem first : True := by trivial
+private theorem second : True := by trivial
+EOF
+fgit -C "$sm" init -q && fgit -C "$sm" config user.email t@example.invalid && fgit -C "$sm" config user.name t
+fgit -C "$sm" add -A && fgit -C "$sm" commit -q -m fixture
+cp "$sm/TDA/A.lean" "$sm/A.base.lean"
+pin_mode_edit() {  # pin_mode_edit <sed program> <name> <want mode>
+  sed "$1" "$sm/A.base.lean" > "$sm/TDA/A.lean"
+  pin_mode_case "$2" "$3" "$sm"
+}
+pin_mode_edit 's/^private$/public/' standalone_modifier advisory
+pin_mode_edit 's/^private theorem second/public theorem second/' same_row_modifier advisory
+pin_mode_edit 's/^import Mathlib.Order.Basic$/public import Mathlib.Order.Lattice/' public_import strict
+pin_mode_edit 's/comment between imports/changed comment between imports/' comment_between_imports strict
+pin_mode_edit 's/^import Mathlib.Data.Set.Basic$/import all Mathlib.Data.Set.Basic/' import_all strict
+
+# An attribute row above the first declaration must remain visible to the classifier.
+ar="$tmp/pin-mode-attribute"; pin_mode_repo_init "$ar"
+printf 'import Mathlib.Order.Basic\n@[simp]\ntheorem first : True := by trivial\n' > "$ar/TDA/A.lean"
+fgit -C "$ar" init -q && fgit -C "$ar" config user.email t@example.invalid && fgit -C "$ar" config user.name t
+fgit -C "$ar" add -A && fgit -C "$ar" commit -q -m fixture
+sed -i 's/@\[simp\]/@[inline]/' "$ar/TDA/A.lean"
+pin_mode_case attribute_row advisory "$ar"
+if [ "$pfail" -eq 0 ]; then echo "pin type classifier fixtures OK ($pn cases)"; else exit 1; fi
+
 # A failed root scan must abort selection even if another leaf could be returned.
 leaf="$tmp/smallest-leaf"
 mkdir -p "$leaf/scripts/lib" "$leaf/TDA/Fixture"
