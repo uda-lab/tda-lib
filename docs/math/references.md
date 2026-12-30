@@ -542,11 +542,12 @@ Registered under #1170, parent #1166. The catalogue records below come from #117
   16 March 2023, accepted 28 March 2023 and first online 4 May 2023. Crossref has no
   update-to or updated-by field and links no update; this is not an exhaustive errata
   search.
-- **Use/classification:** **background**; no theorem, definition or proof of the library is
-  attributed to this source. The following is an original summary in the library's own
-  wording. Pages are the journal's printed pages. In Condition 1, n ≥ 2 and X is a simplicial
-  complex in R^n, every simplex of dimension below n is a face of an n-simplex, and |X|
-  is contractible (§2.4, p. 679).
+- **Use/classification:** **background and source comparison for Issue #1984**; the library's
+  definition and proofs are its own, and no library theorem, definition or proof is attributed
+  to this source. The following is an original summary in the library's own wording. Pages are
+  the journal's printed pages. In Condition 1, n ≥ 2 and X is a simplicial complex in R^n,
+  every simplex of dimension below n is a face of an n-simplex, and |X| is contractible
+  (§2.4, p. 679).
 
   <table>
   <thead>
@@ -567,7 +568,8 @@ Registered under #1170, parent #1166. The catalogue records below come from #117
   prefixes form a filtration, and the interval decomposition supplies the birth/death
   simplex pair (Definition 2, §2.2, p. 678). For a finite-death pair and coefficient field
   k, §2.3 minimizes the number of nonzero
-  coefficients in a chain made from the death simplex and intervening (k+1)-simplices. Its
+  coefficients in a chain whose death-simplex coefficient is one and whose other possible
+  support lies among intervening (k+1)-simplices. Its
   boundary vanishes on the intervening k-simplices and has nonzero coefficient at the birth
   simplex (p. 679, Eq. 10). The article attributes its definition and Theorem B's relations
   to Obayashi (2018). The bibliography identifies
@@ -624,20 +626,30 @@ Registered under #1170, parent #1166. The catalogue records below come from #117
   </tbody>
   </table>
 
-  **Library correspondence.** `TDA.Persistence.Reduction.persistentVolumes` formalizes the
-  constraint set described in §2.3, p. 679, Eq. 10, with coefficient one at the death face
-  as the library's normalization. Its Eq. 10 comparison is digest-based; primary-source
-  comparison is outstanding. `persistentVolume_boundary_not_cycle_before_birth`,
+  **Library correspondence.** A single request through the registered DOI on 2026-12-31
+  served this journal version of record. The source-based comparison for Issue #1984 checked
+  Definition 2 (p. 678), Eq. 10 and Theorem B Eqs. 11–14 (p. 679). Eq. 10 sets the
+  death-simplex coefficient to one. `TDA.Persistence.Reduction.persistentVolumes` formalizes
+  that constraint set using the library's zero-based `degreewiseFaceIndex` and prefix API.
+  The source's real-level setting is the `α = ℝ` specialization of the library's general
+  `CompatibleOrder` statement.
+
+  `persistentVolume_boundary_not_cycle_before_birth`,
   `persistentVolume_boundary_cycle_at_birth`,
   `persistentVolume_boundary_not_boundary_before_death`, and
-  `persistentVolume_boundary_boundary_at_death` formalize the four relations stated in
-  Theorem B, p. 679, Eqs. 11–14. The library states the first, second and fourth for every
-  member of the constraint set and the third for every member of an actual
-  `IsPersistencePair`; these statements include the source's optimal-volume case.
-  Their comparison is digest-based; primary-source comparison is outstanding.
+  `persistentVolume_boundary_boundary_at_death` formalize the four relations in Theorem B.
+  The library states the first, second and fourth for every member of the constraint set and
+  the third for every member of an actual `IsPersistencePair`; these statements include the
+  source's optimal-volume case. In Eqs. 13–14 the printed symbol `σ₀` is not bound in
+  Theorem B. The comparison reads those two cutoffs as the death simplex `ω₀` identified in
+  Eq. 10; under that reading the strict-before and inclusive-at-death cutoffs agree. This
+  source-notation ambiguity is recorded here.
+
   `exists_persistentVolume_of_isPersistencePair` derives nonemptiness of the constraint set
   from the existing pair reduction; Eq. 10 locates the set and is not a source locator for a
-  separate existence theorem.
+  separate existence theorem. The article's attribution of Theorem B and the Eq. 10
+  definition to Obayashi (2018), and comparison with that cited work's text, remain
+  outstanding.
 
   The article attributes its Theorem B discussion to Obayashi (2018), and Theorems C–D to
   Schweinhart (2015) and Obayashi (2018); these are recorded as the article's attributions,

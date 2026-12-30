@@ -4821,6 +4821,11 @@ than that index, and one more than the zero-based index of `d`, respectively. Fo
 `IsPersistencePair`, `persistentVolume_boundary_not_boundary_before_death` excludes a
 boundary representation in the prefix ending just before `d`, and
 `exists_persistentVolume_of_isPersistencePair` constructs a member of the set.
+These declarations use a finite `TotalFace K`, linearly ordered vertices `V` and grades `α`,
+and a coefficient field `k`; the two declarations using `IsPersistencePair` also require
+`[DecidableEq k]`. The examples include a two-triangle member of the constraint set and show
+that the single death triangle is not a member because its boundary is nonzero on the
+intervening diagonal.
 
 `TDA.Persistence.Reduction.ReductionDegreeComponents` projects all-face vectors onto a
 homological degree using `faceDegreeComponent`. The lemmas `faceDegreeComponent_apply_same`
