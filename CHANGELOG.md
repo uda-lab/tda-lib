@@ -491,7 +491,9 @@ cross-version compatibility promise.
   `TDA.Sheaf.pullbackCompIso_assoc`, `TDA.Sheaf.stalkExternalTensorIso`,
   `TDA.Sheaf.pushforwardEquivalence`, `TDA.Sheaf.pushforward_isEquivalence`,
   `TDA.Sheaf.pullback_preservesFiniteLimits`, `TDA.Sheaf.pullback_additive` and
-  `TDA.Sheaf.pushforward_additive`.
+  `TDA.Sheaf.pushforward_additive`, `TDA.Sheaf.externalTensorLeft_exact`,
+  `TDA.Sheaf.extensionByZero`, `TDA.Sheaf.baseChangeSheaf` and
+  `TDA.Sheaf.pushforwardCompIso`.
 - Added public round-trip laws for the `TopologicalSheaf` Mathlib carrier and pushforward adapters,
   plus finite-limit preservation bridges for `asSource` and right adjoints. The client examples
   compile degree-zero counit naturality and both PL restriction comparison squares.

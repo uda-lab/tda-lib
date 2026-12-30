@@ -45,10 +45,11 @@ theorem nerveRows_eq (small large : Input) (d : ℕ) :
   unfold nerveRows res
   cases runHomologyMap small large d 0 0 id <;> rfl
 
-/-- Read dimensions and matrices from a list of `2 * m + 1` grade-zero nerve inputs in star order.
-For a semantic restriction table, the inputs must be valid nerves and each inclusion must be
-admitted by `res`. Missing list entries are read as empty inputs; an undefined restriction is read
-as the zero matrix. -/
+/-- For any list of inputs, read only the first `2 * m + 1` entries and ignore extras; missing
+entries are read as empty inputs. Compute degree-`d` dimensions and restriction matrices at grade
+zero, reading an undefined restriction as the zero matrix. For the resulting table to have its
+intended semantic meaning, the used entries must be valid grade-zero nerves in star order, and each
+inclusion must be admitted by `res`. -/
 def nerveRestrictions (m : ℕ) (ns : List Input) (d : ℕ) : List ℕ × List (List (List F)) :=
   let U := fun i : Fin (2 * m + 1) => ns[i.val]?.getD []
   (List.ofFn fun i => nerveDim (U i) d,

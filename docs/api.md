@@ -3808,7 +3808,7 @@ root `TDA` does not import that package.
 which checks the exact certificate prefix and requires a false suffix. `verify_iff` states its
 parser, prefix and checker semantics; `verify_exactLength_iff` gives the exact witness length
 `2 * (n + 1)^2` for encoded input length `n`; `verify_poly` certifies the full wrapper and
-`one_mem_NP` proves membership of the validated rational input problem in NP. The proof-level
+`one_mem_NP` proves `problem ∈ NP encPair` for the validated rational input problem. The proof-level
 fixtures check the empty, one-generator, repeated-generator, boundary-short-prefix, ragged-row,
 zero-denominator and unsupported-coefficient cases. The three padded fixtures for the empty,
 one-generator and repeated-generator pairs have input/exact-witness lengths 7/128, 349/245000 and
