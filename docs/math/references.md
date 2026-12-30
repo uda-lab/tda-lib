@@ -582,7 +582,9 @@ Registered under #1170, parent #1166. The catalogue records below come from #117
   <i>Statistical topology of embedded graphs</i>, PhD thesis, Princeton University (2015)
   (pp. 680, 706). Theorem E identifies the volumes with descendant sets in persistence
   trees (p. 681). A proof note there points to Alexander duality and additional cited
-  material; the comparison of that proof attribution remains outstanding.
+  material. The p. 681 proof note says Alexander duality is used and refers to Appendix A
+  in the article's citation “(Obayashi 2017)” for discussion; note 8 says that appendix is
+  omitted from Obayashi (2018).
   </td>
   </tr>
   <tr>
@@ -624,11 +626,14 @@ Registered under #1170, parent #1166. The catalogue records below come from #117
 
   The article attributes its Theorem B discussion to Obayashi (2018), and Theorems C–D to
   Schweinhart (2015) and Obayashi (2018); these are recorded as the article's attributions,
-  not claims about the cited works. Additional cited material appears in the proof note on
-  p. 681 and for Facts 1–2 in §3.1 (p. 684). Their bibliographic identity is omitted under
-  the confidentiality instruction, so these proof comparisons remain outstanding. The VoR
-  attributes Theorem B's relations to Obayashi (2018); that proof comparison also remains
-  outstanding.
+  not claims about the cited works. In §3.1, the article says Facts 1–2 used in the proof of
+  Theorem 3.1 are shown as Facts 17 and 18 in its citation “(Obayashi 2017)” (p. 684). The
+  p. 705 reference list identifies that citation as Obayashi, I.: *Volume optimal cycle:
+  Tightest representative cycle of a generator on persistent homology* (2017). Preprint
+  version of Obayashi (2018), arXiv:1712.05103. The article does not identify an exact
+  version of that preprint. These are the article's attributions, not claims about the cited
+  work's contents; comparisons for both cited passages remain outstanding. The VoR attributes
+  Theorem B's relations to Obayashi (2018); that proof comparison also remains outstanding.
 - **Rights/evidence:** **CC4**. The publisher article page's “Rights and permissions” section
   identifies CC BY 4.0, links
   [the licence](https://creativecommons.org/licenses/by/4.0/), and says third-party material
