@@ -7,6 +7,7 @@ import TDA.Mapper.GraphPLReebExtremal
 import TDA.Reeb.ComponentsDiscrete
 import TDA.Reeb.FunctionalDistortionComparison
 import TDA.Simplicial.H0Augmentation
+import TDA.Filtration.SupportRelabel
 import Mathlib.Combinatorics.SimpleGraph.Hasse
 
 set_option autoImplicit false
@@ -102,6 +103,10 @@ private theorem label_notMem_clientEdge :
 private theorem label_ne : supportLabel.{0, v} clientPath 10 ≠ supportLabel.{0, v} clientPath 30 :=
   fun h => absurd (supportLabel_injOn clientPath
     (by simp [usedVertices_clientPath]) (by simp [usedVertices_clientPath]) h) (by decide)
+
+example : (supportLabel.{0, v} clientPath 10).down ≠ ⊥ := by
+  rw [supportLabel.eq_1]
+  simp [usedVertices_clientPath]
 
 /-- Every face of a support sublevel is the relabelling of a face of the original sublevel. -/
 private theorem exists_face_of_mem_support_sublevel {V : Type u}

@@ -353,6 +353,18 @@ private theorem shifted_accepted : verifyExact (shifted, bitsAt 44 shiftedPositi
 
 example : shifted ∈ reebProblem := (verifyExact_iff shifted).1 ⟨_, shifted_accepted⟩
 
+example : Cslib.Complexity.NPComplete encDecision reebProblem := reeb_npComplete
+
+example : Cslib.Complexity.NPComplete encDecision mergeProblem := merge_npComplete
+
+example : Cslib.Complexity.NPHard encDecision
+    {x : DecisionCode | x ∈ reebProblem ∧ fourHeightUnitRadius x} :=
+  reeb_fourHeightUnitRadius_npHard
+
+example : Cslib.Complexity.NPHard encDecision
+    {x : DecisionCode | x ∈ mergeProblem ∧ fourHeightUnitRadius x} :=
+  merge_fourHeightUnitRadius_npHard
+
 /-- The same bits are rejected at the lengths 43 and 45. -/
 example : (verifyExact (shifted, bitsAt 43 shiftedPositions),
     verifyExact (shifted, bitsAt 45 shiftedPositions)) = (false, false) := by decide +kernel
