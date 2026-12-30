@@ -535,8 +535,9 @@ cross-version compatibility promise.
 - `TDA.Sheaf.RationalPLRestrictionBarcode` derives the bars of a rational PL projection from its
   restriction data. `restrictions_stars` reads the dimensions and matrices of a star path from
   the encoded nerves, `bars_eq_barsOfRanks` assembles `bars X v` from the rank tables of those
-  paths for every input, and `bars_eq_of_restrictions` assembles the tables for standard paths when,
-  for every `d < (facets X).length`, the restriction data equals that of
+  paths for every input, and `bars_eq_of_restrictions` states that `bars X v` equals the flatMap
+  of `barsOfRanks` over supplied tables `ts d` when, for every `d < (facets X).length`, the
+  restriction data equals that of
   `standard (orient (cuts X v).length) (ds d)` and
   `checks (2 * (cuts X v).length) (ds d) (ts d)` holds. The checked tables have the required shape,
   span minima on and above the diagonal, zeros below the diagonal, and dimensions at most two.
@@ -792,11 +793,12 @@ cross-version compatibility promise.
   `distancePromise_npHard` from `EUThreeSAT`. These complexity-class results live in the separate
   Frontier package under `frontier/`, which `TDA` does not import. `estimateCutoff_poly` certifies
   the strict rational test `e z < 3` for a polynomial-time estimator `e : PairCode → ℚ`
-  (`ComputableInPolyTime e encPair encRat`). On every exact-distance promise pair, the one-sided
-  bounds are `1 ≤ ENNReal.ofReal (e z) ≤ c * 1` on the distance-1 side and
-  `3 ≤ ENNReal.ofReal (e z) ≤ c * 3` on the distance-3 side, with `1 ≤ c < 3`.
-  `estimator_separates` puts `distancePromise` in `PromiseP encPair`, and
-  `estimator_implies_P_eq_NP` concludes `P enc = NP enc` for a supplied Boolean-list encoding
+  (`ComputableInPolyTime e encPair encRat`). For an estimator `e` that runs in polynomial time
+  and satisfies the one-sided bounds on every exact-distance promise pair for a factor
+  `1 ≤ c < 3`, namely `1 ≤ ENNReal.ofReal (e z) ≤ c * 1` on the distance-1 side and
+  `3 ≤ ENNReal.ofReal (e z) ≤ c * 3` on the distance-3 side, `estimator_separates` puts
+  `distancePromise` in `PromiseP encPair`, and `estimator_implies_P_eq_NP` concludes
+  `P enc = NP enc` for a supplied Boolean-list encoding
   `enc : α ↪ List Bool`. `HardnessExamples` checks
   malformed syntax, the eight-sign UNSAT formula, empty and sparse-label YES formulas, both
   producer equations, the fixed NO wire,

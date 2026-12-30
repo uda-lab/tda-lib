@@ -1830,8 +1830,9 @@ in its triangle, and `side_injective` distinguishes the three sides. `three_le_p
 two adjacent collar rings and disjointness of their ranges for the cyclic strip lemmas.
 For path tags, `pathTag_zero` and `pathTag_weight` give the old endpoints,
 `pathTag_of_pos` gives the interior path tag when `0 < i < L.weight e`, `pathTag_old_mem` puts every
-old tag on its edge, and `pathTag_eq_path` identifies the edge of an interior tag. `owner_pathTag`
-gives no triangle owner, and `level_pathTag` gives level zero. When `i < L.weight e`,
+old tag on its edge, and `pathTag_eq_path` states
+`pathTag L e i = .path e' k → e = e'`. `owner_pathTag` gives no triangle owner, and
+`level_pathTag` gives level zero. When `i < L.weight e`,
 `segTags_card` gives two tags for segment `i`; for `i, j < L.weight e`, `segTags_injOn` says equal
 segment tag sets imply `i = j`.
 For perimeter tags, `perimTag_side_zero`, `perimTag_side_one` and `perimTag_side_two` give the side
@@ -1841,7 +1842,8 @@ formulas under their breakpoint inequalities: `p ≤ L.weight (side L t 0)`,
 at an old triangle vertex or a side-path
 interior, `perimTag_old_mem` puts old tags in the triangle, `level_perimTag` gives level zero,
 `perimTag_cycNext` identifies the cyclic successor, and `perimTag_injOn` proves distinctness for
-positions `p, q < perimeter L t`. `perimEquiv_apply` unfolds the segment equivalence, and
+positions `p, q < perimeter L t`. `perimEquiv_apply` states `perimEquiv p = perimSeg p` for
+`p : Fin (perimeter L t)`, and
 `segTags_perimSeg` says that each perimeter segment joins consecutive perimeter tags.
 For collar rings, `ringTag_zero`, `ringTag_succ` and `ringTag_last` identify the first, successor
 and last rings; `level_ringTag` gives each ring's level, `owner_ringTag` gives its absent or
@@ -2919,8 +2921,9 @@ client's own active labels and keep its cost equal to the ordinary bottleneck th
 positive-slope part of the cell.
 `SliceOccurrenceLabelClientExamples` does this for two one-generator, one-relation presentations
 with different relation grades, at two parameters of one joint sign cell.
-`MatrixPresentation.Internal.filterMap_dite_some_eq_map` states that a guarded `filterMap` equals
-`map` when every multiset element satisfies the guard.
+`MatrixPresentation.Internal.filterMap_dite_some_eq_map` states that
+`s.filterMap (fun x => if h : p x then some (f x) else none) = s.map f` when `p` is decidable
+and every `x ∈ s` satisfies `p x`.
 
 ### Finite parts of diagrams
 
@@ -2934,8 +2937,9 @@ q-tame (`clientLeft_finiteDimensional`, `clientRight_finiteDimensional`, `client
 canonical-diagram bottleneck, `smoothing_and_distance_bound` gives finite-dimensional fibres and
 left-boundedness for each module smoothed by one, a `RealInterleaving 1` from each original module
 to its own smoothing, and an interleaving-distance bound `≤ B` for the original pair.
-`partnerClientLeftSupport_ordConnected` and `partnerClientRightSupport_ordConnected` certify the
-supports of the three left and two right summands; `partnerClientLeft_finiteDimensional`,
+`partnerClientLeftSupport_ordConnected` proves `(partnerClientLeftSupport i).OrdConnected` for every
+`i : Fin 3`, and `partnerClientRightSupport_ordConnected` proves the corresponding property for
+every `i : Fin 2`. `partnerClientLeft_finiteDimensional`,
 `partnerClientRight_finiteDimensional`, `partnerClientLeft_isLeftBounded` and
 `partnerClientRight_isLeftBounded` give the corresponding module conditions.
 `partnerClientFiniteMatching_cost_lt` proves that the matching pairing `[2,7)` with `(2,7]`,
@@ -3664,8 +3668,9 @@ presentation and its self-certificate. `selfCertificate_valid` proves validity a
 `certificate_gives_interleaving` and `supplied_interleaving_gives_certificate` each assert
 existence for the fixed self-pair: a shift-one coordinate interleaving and a shift-one valid
 certificate. `rawPair_validated` checks validation, `encoded_certificate_accepted` checks its
-encoded certificate, and `accepted_bits_recover_interleaving` recovers a validated pair and a
-coordinate interleaving from any bit list accepted by `checkOne` on the raw pair.
+encoded certificate, and `accepted_bits_recover_interleaving` says that if
+`checkOne rawPair w = true`, then `rawPair` validates to a pair with a shift-one coordinate
+interleaving.
 `encoder_recovers_acceptance_from_interleaving` proves that an accepted bit list exists for the
 fixed self-pair. On the three-vertex path, `pathGraph_cover` uses the middle vertex as a cover
 of size one, `pathGraph_reaches_threshold` reaches `capacity - 1`, and
@@ -3952,16 +3957,17 @@ CNF, sparse labels at and above `2^100`, the producer equations for the two nont
 fixed NO wire shape, and strict rejection of equality at `3`.
 The named checks are `invalidOrdinaryReductionFixture` (the repeated-variable ordinary wire is
 rejected), `invalidPromiseReductionFixture` (its promise output has distance `3`),
-`allEightSignsSyntaxFixture`, `allEightSignsOrdinaryReductionFixture`,
-`allEightSignsPromiseReductionFixture` and `allEightSignsProducerFixture` (syntax, source and
-ordinary-output nonmembership, promise distance `3` and the certified producer equation for the
-eight sign vectors),
+`allEightSignsSyntaxFixture` proves syntax for `allEightSignVectors`;
+`allEightSignsOrdinaryReductionFixture` proves both `allEightSignVectors ∉ EUThreeSAT` and
+`reduceSAT allEightSignVectors ∉ problem`; `allEightSignsPromiseReductionFixture` proves exact
+distance `3` for its promise output; and `allEightSignsProducerFixture` gives the certified producer
+equation for `allEightSignVectors`.
 `emptyCNFReductionFixture` (YES outputs with promised distance `1`),
 `sparseLargeLabelReductionFixture` and `sparseLargeLabelProducerFixture` (YES preservation and
 producer equation for labels at `2^100` and above), `fixedPromiseWireShapeFixture` (16 relation
-rows on each side), `strictCutoffAtThree` and `estimateThreeAllowedAtBothPromiseValues` (strict
-cutoff rejection at `3`, and the one-sided bounds for estimate `3` at both promised distances,
-including `c = 3`, outside the collapse theorem's strict condition `c < 3`).
+rows on each side), `strictCutoffAtThree` (the test rejects equality at `3`), and
+`estimateThreeAllowedAtBothPromiseValues` (the one-sided bounds hold at both promised distances for
+the fixed estimate and factor `c = 3`, outside the collapse theorem's strict condition `c < 3`).
 `distancePromise_disjoint` proves that exact-distance `1` and exact-distance `3` pair codes are
 disjoint.
 `maskZero_emit_fixture` checks the empty mask output. For the separate size-1
@@ -3971,11 +3977,13 @@ identifies the `ridx 0 0 2` row as grade `(16,0)` with coefficients `[true,false
 diagonal rows and directed costs `3` and `1`.
 
 The membership fixtures name each parser and padding boundary. `empty_membership_fixture` checks
-the 7-bit empty input, its 128-bit false witness and rejection after a flipped tail bit;
+that the 7-bit empty input has prefix length zero, accepts its fixed 128-bit all-false witness, and
+rejects the same-length witness whose last bit is true;
 `boundary_against_empty_membership_fixture` accepts its one-bit `[true]` witness and rejects the
-empty witness. `ragged_membership_fixture` rejects the named ragged-row input with its one-bit
-witness; `zero_denominator_membership_fixture` rejects the named zero-denominator input with the
-empty witness; `unsupported_membership_fixture` rejects both one-bit witnesses for its named input.
+empty witness. `ragged_membership_fixture` gives prefix length one and rejects `[false]` for
+`raggedMembershipCode`; `zero_denominator_membership_fixture` gives prefix length zero and rejects
+`[]` for `zeroDenominatorMembershipCode`; `unsupported_membership_fixture` gives prefix length one
+and rejects both `[false]` and `[true]` for `unsupportedMembershipCode`.
 For the one-generator input, `one_generator_code_length` gives 349 bits,
 `parse_one_generator_membership_code` reconstructs its raw input, and
 `one_generator_prefix_accepted` checks the `[true,true]` prefix with `checkOne` on that raw pair.
@@ -3993,7 +4001,9 @@ parsed pairs. In the wire encoding, when `parse z = some I` and `validateInput I
 `wireBits_eq_bits` identifies the six-block prefix length with the existing checker length.
 When `parse z = some I`, `parsedOccurrences_le_encodedInput` bounds the sum of the four occurrence
 counts by the encoded input length. `wireShapeOK_poly` certifies the total shape and denominator
-scan, and `wireLayout_poly` certifies computing the prefix and splitting the witness.
+scan. Under input encoding `encProd encPair encBits` and output encoding
+`encProd encUnary (encProd encBits encBits)`, `wireLayout_poly` certifies that
+`wireLayout (z, bits)` returns `(wireBits z, (bits.take (wireBits z), bits.drop (wireBits z)))`.
 
 ### Finite presentations of categorical colimits
 
@@ -6123,8 +6133,9 @@ first-endpoint rows before its second-endpoint rows.
 `TDAFrontier.Persistence.Morse.Optimal.HardnessEmit` compares raw ID lists with `Patch` records.
 `rawRowBlock_eq`, `rawShellVertices_eq`, `rawShellEdges_eq` and `rawShellTriangles_eq` identify
 row-block and shell lists with the mapped record IDs. `rawPortEdge_eq` and `rawStripTriangle_eq`
-identify one edge or triangle record
-using `row.val` for a supplied `row : Fin r`; `rawPort_eq` compares one port's list of mapped
+identify their raw row-indexed lists with the `.ids` fields of `Patch.portEdgeRecord` and
+`Patch.stripTriangleRecord`, respectively, for a supplied `row : Fin r`. `rawPort_eq` compares one
+port's list of mapped
 record IDs. For `rows : List (Fin r)`, `rawPorts_eq` compares the raw port list on
 `rows.map Fin.val` with mapped `Patch` record IDs, numbered from zero.
 
@@ -8549,8 +8560,8 @@ unary, and `payload_le` bounds it by `20 * ((encDecision x).length + 1) ^ 4`.
 `TDAFrontier.Reeb.Complexity.TokenEncoding` lists the tokens of a raw diagram as the flat records
 `tokenCodes`, encoded by `encTokenCode`. For supplied layers `L`, `tokenCodes_write` states that
 `tokenCodes (WireDiagram.write L)` is the core `tokens L` mapped through `tokenToCode L`, in order;
-`tokenToCode_injective` proves that this map is injective, and `tokenCodes_length` counts the
-records.
+`tokenToCode_injective` proves that this map is injective, and `tokenCodes_length` states
+`(tokenCodes d).length = diagramOccurrenceCount d`.
 `incidentCode_tokenToCode` identifies the incidence test on records with `incident`.
 `tokenCodes_poly`, `tokenCode_level_poly` and `incidentCode_poly` are the machine certificates.
 
@@ -8651,7 +8662,8 @@ path-connectedness assumption.
 discrete space. A supplied functional-distortion witness at radius `r` bounds geometric
 interleaving distance by `r` (`supplied_witness_bounds_geometric_distance`), while
 `reverse_factor_three` bounds functional-distortion distance by three times the geometric distance.
-`presented_height_distance_le_edist` uses uniform distance between two presented heights, and
+`presented_height_distance_le_edist` states that the geometric interleaving distance between the
+presentations of `f,g : C(X, ℝ)` on the same space `X` is at most their uniform distance, and
 `presented_distance_transport` preserves geometric distance under height-preserving homeomorphisms
 of the two presentation spaces. For two vertex-height assignments `h` and `g` on the same finite
 graph `G`, `graphPL_lifted_presentation_bound` bounds the geometric distance of their lifted PL
@@ -10000,8 +10012,9 @@ instance directly from a Mathlib sheaf adjunction.
 `instHasLimitsOfShape` provides shaped limits under `[Category J] [HasLimitsOfShape J C]`;
 `instEnoughInjectivesOfSheaf` requires `[EnoughInjectives (TopCat.Sheaf C X)]`, and
 `instHasBinaryBiproduct` requires `[Abelian (TopCat.Sheaf C X)]`.
-`instIsLeftAdjointPullback` and `instIsRightAdjointPushforward` use the concrete-category
-hypotheses on `A`: `[HasColimits A]`, `[HasLimits A]`, `[PreservesLimits (forget A)]`,
+`instIsLeftAdjointPullback` and `instIsRightAdjointPushforward` require `[Category A]`,
+`[∀ U V, FunLike (FA U V) (CA U) (CA V)]`, `[ConcreteCategory A FA]`, and the concrete-category
+hypotheses `[HasColimits A]`, `[HasLimits A]`, `[PreservesLimits (forget A)]`,
 `[PreservesFilteredColimits (forget A)]` and `[(forget A).ReflectsIsomorphisms]`.
 `injectiveToMathlib` transfers injectivity under `[Injective F]`, and `epiHomToMathlib` transfers
 epimorphisms under `[Epi f]`. `faithful_forget` and `reflectsIsomorphisms_forget` give faithfulness
@@ -12456,21 +12469,28 @@ unequal-cardinality infinite case, and rejection of the zero direction.
 The named clients state the instantiated laws: `clientLinearProjection_nonexpanding` derives
 non-expansion when the continuous linear functional has operator norm at most one.
 `projected_distance_bound_client` bounds the direct-image distance by the source convolution
-distance under `‖f‖ ≤ 1`. `projected_witness_maps_client` identifies both projected witness maps
-for a supplied convolution witness at a radius `r` with `0 ≤ r`, also under `‖f‖ ≤ 1`.
+distance when `[FiniteDimensional ℝ E]` and `‖f‖ ≤ 1`.
+`projected_witness_maps_client` identifies both projected witness maps for a supplied convolution
+witness at a radius `r` with `0 ≤ r`, under
+the same finite-dimensionality and norm hypotheses.
 `projected_comparison_natural_client` and `projected_comparison_zero_client` require finite
-dimensionality of `E` and a linear map with norm at most one; they state naturality and the
-zero-radius comparison equation, respectively. For the fixed finite simplicial inputs and point
-maps, `projected_band_matching_client` equates projected band and matching distances at a unit
-direction. `finite_direction_bound_client` bounds the maximum over a nonempty finite set of unit
+dimensionality of `E` and a linear map with norm at most one; they state naturality and that the
+zero-radius comparison on `F`, followed by the direct image of `(T0Iso k E).hom.app F`, equals
+`(T0Iso k ℝ).hom.app` on the projected object, respectively.
+For fixed finite simplicial inputs and point maps, `projected_band_matching_client` equates
+projected band and matching distances at a unit direction.
+`finite_direction_bound_client` bounds the maximum over a nonempty finite set of unit
 directions by the plane convolution distance.
 For rational clouds, `clientDirection_ne_zero`, `clientCloudA_card_eq_clientCloudB` and
 `clientCloudA_card_ne_clientCloudC` establish the input hypotheses.
 `client_direction_normalizes_to_unit_norm` gives unit norm, and
 `client_unit_heights_are_inner_product_projections` states a multiset equality between the
 projected heights of `clientCloudA` and its inner-product projections.
-`client_matching_is_normalized` gives the sorted-gap matching distance divided by the direction
-norm. For a supplied `q : ℚ`, `client_exact_squared_bridge` states that the squared distance is
+`client_matching_is_normalized` equates the matching distance for fixed clouds `clientCloudA` and
+`clientCloudB` in direction `clientDirection` with `ENNReal.ofReal` of the `maxGap` of their sorted
+heights, divided by `Real.sqrt (directionSq clientDirection : ℝ)` using
+`(Fin.castOrderIso clientCloudA_card_eq_clientCloudB).toEquiv`.
+For a supplied `q : ℚ`, `client_exact_squared_bridge` states that the squared distance is
 `.finite q` iff `q` equals the real squared matching distance (using `.toReal`).
 `client_equal_clouds_have_finite_rational_distance`
 gives the exact output
