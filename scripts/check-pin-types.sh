@@ -12,10 +12,10 @@
 # declaration written in a TDA source file, private ones included (`rationalHookMap` of #1789 is
 # private, so the pins alone would miss it). New declarations are not reported.
 #
-# Mode:
+# Mode: strict exactly when the comment-free code outside import rows has the same row normal
+# form in every changed existing file: collapse blank runs, trim row ends, and drop empty rows.
 #   unchanged  neither TDA/, TDA.lean nor a dependency input differs from the base; no comparison
-#   strict     only `import` lines and comments of existing TDA files differ: any declaration
-#              whose type changed, or that is missing, fails the check (exit 1)
+#   strict     any declaration whose type changed, or that is missing, fails the check (exit 1)
 #   advisory   anything else, including a changed toolchain, manifest or lakefile: differences
 #              are listed and the exit status is 0
 #
@@ -63,11 +63,102 @@ compare_types() {
     }' "$2" "$3"
 }
 
-# non_import_code_of <file>: exact source rows with comments and complete header import rows
-# removed. Whitespace and string contents are retained so any non-import edit selects advisory.
+# non_import_code_of <file>: normalized source rows with comments and complete header import
+# rows removed. Whitespace in code is normalized, while string and character contents are kept.
 non_import_code_of() {
   LC_ALL=C awk -v mode=pin-body -f "$ROOT/scripts/lean-code-scan.awk" "$1" |
     LC_ALL=C awk '
+      function char_literal_end(source, at,   prev, c, j) {
+        prev = at > 1 ? substr(source, at - 1, 1) : ""
+        if (prev ~ /[A-Za-z0-9_.!?]/ || prev == q) return at
+        c = substr(source, at + 1, 1)
+        if (c == "\\") {
+          j = at + 3
+          while (j <= length(source) && substr(source, j, 1) != q) j++
+          return substr(source, j, 1) == q ? j : at
+        }
+        if (c == "" || c == q) return at
+        j = at + 2
+        if (c in seqlen) j = at + 1 + seqlen[c]
+        return substr(source, j, 1) == q ? j : at
+      }
+      function hash_marks(count,   marks) {
+        marks = ""
+        while (count-- > 0) marks = marks "#"
+        return marks
+      }
+      function raw_quote(source, at,   j, prev) {
+        prev = at > 1 ? substr(source, at - 1, 1) : ""
+        if (prev ~ /[A-Za-z0-9_.!?]/) return at
+        j = at + 1
+        while (substr(source, j, 1) == "#") j++
+        return substr(source, j, 1) == "\"" ? j : at
+      }
+      function normalize_row(source,   i, n, c, j, close_at, prefix, pending, out,
+                             literal_row, hashes, end_at) {
+        n = length(source); i = 1; pending = 0; out = ""
+        literal_row = (depth > 0 && literal[depth] && hole[depth] == 0)
+        while (i <= n) {
+          c = substr(source, i, 1)
+          if (depth > 0 && hole[depth] == 0) {
+            literal_row = 1
+            if (raw[depth]) {
+              hashes = raw_hashes[depth]
+              if (c == "\"" && substr(source, i + 1, hashes) == hash_marks(hashes)) {
+                out = out substr(source, i, hashes + 1)
+                i += hashes + 1; depth--; continue
+              }
+              out = out c; i++; continue
+            }
+            if (c == "\\") {
+              out = out substr(source, i, 2); i += 2; continue
+            }
+            if (c == "\"") { out = out c; depth--; i++; continue }
+            if (interp[depth] && c == "{") { out = out c; hole[depth] = 1; i++; continue }
+            out = out c; i++; continue
+          }
+          if (substr(source, i, 1) == "«") {
+            close_at = index(substr(source, i + 1), "»")
+            end_at = close_at ? i + close_at : n
+            if (pending && out != "") out = out " "
+            pending = 0; out = out substr(source, i, end_at - i + 1); i = end_at + 1
+            continue
+          }
+          if (c == "r" && (j = raw_quote(source, i)) > i) {
+            if (pending && out != "") out = out " "
+            pending = 0; hashes = j - i - 1
+            out = out substr(source, i, hashes + 2)
+            raw[++depth] = 1; raw_hashes[depth] = hashes
+            interp[depth] = 0; hole[depth] = 0; literal[depth] = 1
+            i = j + 1; continue
+          }
+          if (c == "\"") {
+            if (pending && out != "") out = out " "
+            pending = 0; prefix = substr(source, 1, i - 1)
+            out = out c; depth++; raw[depth] = 0; raw_hashes[depth] = 0
+            interp[depth] = prefix ~ /[A-Za-z0-9_]![[:space:]]*$/
+            hole[depth] = 0; literal[depth] = 1; i++; continue
+          }
+          if (c == q && (j = char_literal_end(source, i)) > i) {
+            if (pending && out != "") out = out " "
+            pending = 0; out = out substr(source, i, j - i + 1); i = j + 1; continue
+          }
+          if (depth > 0 && hole[depth] > 0) {
+            if (c == "{") hole[depth]++
+            else if (c == "}") {
+              hole[depth]--
+              if (pending && out != "") out = out " "
+              pending = 0; out = out c; i++
+              continue
+            }
+          }
+          if (c ~ /[[:space:]]/) { pending = 1; i++; continue }
+          if (pending && out != "") out = out " "
+          pending = 0; out = out c; i++
+        }
+        keep_row = out != "" || literal_row || (depth > 0 && literal[depth] && hole[depth] == 0)
+        return out
+      }
       function is_import_row(source,   rest, i, n, start, close_at, open_size, close_size) {
         rest = source
         open_size = length("«"); close_size = length("»")
@@ -96,11 +187,19 @@ non_import_code_of() {
         }
         return 0
       }
-      BEGIN { header = 1 }
-      header && /^[[:space:]]*$/ { print; next }
-      header && /^[[:space:]]*(module|prelude)([[:space:]]|$)/ { print; next }
-      header && is_import_row($0) { next }
-      { header = 0; print }'
+      BEGIN {
+        header = 1; q = sprintf("%c", 39)
+        for (b = 192; b < 224; b++) seqlen[sprintf("%c", b)] = 2
+        for (b = 224; b < 240; b++) seqlen[sprintf("%c", b)] = 3
+        for (b = 240; b < 248; b++) seqlen[sprintf("%c", b)] = 4
+      }
+      {
+        row = normalize_row($0)
+        if (!keep_row) next
+        if (header && /^[[:space:]]*(module|prelude)([[:space:]]|$)/) { print row; next }
+        if (header && is_import_row(row)) next
+        header = 0; print row
+      }'
 }
 
 # change_mode <base commit>: compares the base with the working tree, uncommitted edits included.

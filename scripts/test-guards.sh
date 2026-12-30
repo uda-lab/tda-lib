@@ -1820,8 +1820,15 @@ pin_mode_edit() {  # pin_mode_edit <sed program> <name> <want mode>
   sed "$1" "$sm/A.base.lean" > "$sm/TDA/A.lean"
   pin_mode_case "$2" "$3" "$sm"
 }
+pin_mode_seed() {  # pin_mode_seed <repo> <declaration row>
+  local d="$1" declaration="$2"
+  pin_mode_repo_init "$d"
+  printf '%s\n' 'import Mathlib.Order.Basic' "$declaration" > "$d/TDA/A.lean"
+  fgit -C "$d" init -q && fgit -C "$d" config user.email t@example.invalid
+  fgit -C "$d" config user.name t && fgit -C "$d" add -A && fgit -C "$d" commit -q -m fixture
+}
 pin_mode_edit 's/^private$/public/' standalone_modifier advisory
-pin_mode_edit 's/^private$/private  /' modifier_whitespace advisory
+pin_mode_edit 's/^private$/private  /' modifier_whitespace strict
 pin_mode_edit 's/^private theorem second/public theorem second/' same_row_modifier advisory
 pin_mode_edit 's/^import Mathlib.Order.Basic$/public import Mathlib.Order.Lattice/' public_import strict
 pin_mode_edit \
@@ -1831,20 +1838,41 @@ pin_mode_edit \
   's@-- comment between imports@/- comment between imports -/@' block_comment_between_imports strict
 pin_mode_edit 's/^import Mathlib.Data.Set.Basic$/import all Mathlib.Data.Set.Basic/' import_all strict
 
-# Whitespace in declaration rows and blank source rows are non-import edits too.
-wr="$tmp/pin-mode-whitespace"; pin_mode_repo_init "$wr"
-printf '%s\n' 'import Mathlib.Order.Basic' 'def first : Nat := 1' > "$wr/TDA/A.lean"
-fgit -C "$wr" init -q
-fgit -C "$wr" config user.email t@example.invalid
-fgit -C "$wr" config user.name t
-fgit -C "$wr" add -A && fgit -C "$wr" commit -q -m fixture
+# Code whitespace is normalized per row, and rows that become empty are dropped.
+wr="$tmp/pin-mode-whitespace"; pin_mode_seed "$wr" 'def first : Nat := 1'
 cp "$wr/TDA/A.lean" "$wr/A.base.lean"
 sed 's/def first/def  first/' "$wr/A.base.lean" > "$wr/TDA/A.lean"
-pin_mode_case declaration_whitespace advisory "$wr"
+pin_mode_case declaration_whitespace strict "$wr"
 awk '
   { print; if ($0 == "import Mathlib.Order.Basic") print "" }
 ' "$wr/A.base.lean" > "$wr/TDA/A.lean"
-pin_mode_case blank_source_row advisory "$wr"
+pin_mode_case blank_source_row strict "$wr"
+
+# The review's two whitespace/comment boundaries, plus comment-only edits, use the same
+# normalized code: comment replacement is one separator and trailing blanks are discarded.
+lc="$tmp/pin-mode-line-comment"; pin_mode_seed "$lc" 'def first : Nat := 1 -- note'
+sed 's/ := 1 --/ := 1  --/' "$lc/TDA/A.lean" > "$lc/A.next.lean"
+mv "$lc/A.next.lean" "$lc/TDA/A.lean"
+pin_mode_case extra_space_before_line_comment strict "$lc"
+bc="$tmp/pin-mode-block-trailing"; pin_mode_seed "$bc" 'def first : Nat := 1 '
+sed 's/1 $/1 \/- note -\//' "$bc/TDA/A.lean" > "$bc/A.next.lean"
+mv "$bc/A.next.lean" "$bc/TDA/A.lean"
+pin_mode_case appended_block_comment_after_trailing_space strict "$bc"
+bc2="$tmp/pin-mode-block-no-trailing"; pin_mode_seed "$bc2" 'def first : Nat := 1'
+sed 's/1$/1\/- note -\//' "$bc2/TDA/A.lean" > "$bc2/A.next.lean"
+mv "$bc2/A.next.lean" "$bc2/TDA/A.lean"
+pin_mode_case appended_block_comment_without_trailing_space strict "$bc2"
+bc3="$tmp/pin-mode-block-between-tokens"; pin_mode_seed "$bc3" 'def first : Nat := 1 + 2'
+sed 's/1 + 2/1 \/- note -\/ + 2/' "$bc3/TDA/A.lean" > "$bc3/A.next.lean"
+mv "$bc3/A.next.lean" "$bc3/TDA/A.lean"
+pin_mode_case block_comment_between_spaced_tokens strict "$bc3"
+sp="$tmp/pin-mode-token-separation"; pin_mode_seed "$sp" 'def first := f -x'
+sed 's/f -x/f - x/' "$sp/TDA/A.lean" > "$sp/A.next.lean"
+mv "$sp/A.next.lean" "$sp/TDA/A.lean"
+pin_mode_case spacing_changes_token_separation advisory "$sp"
+mg="$tmp/pin-mode-merge-tokens"; pin_mode_seed "$mg" 'def first := a /- c -/b'
+printf '%s\n' 'import Mathlib.Order.Basic' 'def first := ab' > "$mg/TDA/A.lean"
+pin_mode_case removed_comment_merges_tokens advisory "$mg"
 
 # An attribute row above the first declaration must remain visible to the classifier.
 ar="$tmp/pin-mode-attribute"; pin_mode_repo_init "$ar"
@@ -1866,6 +1894,11 @@ fgit -C "$sr" add -A && fgit -C "$sr" commit -q -m fixture
 sed 's/left $/left  /' "$sr/TDA/A.lean" > "$sr/TDA/A.next.lean"
 mv "$sr/TDA/A.next.lean" "$sr/TDA/A.lean"
 pin_mode_case multiline_string_trailing advisory "$sr"
+rr="$tmp/pin-mode-raw-string"; pin_mode_seed "$rr" \
+  'def first : String := r###########"left  right"###########'
+sed 's/left  right/left right/' "$rr/TDA/A.lean" > "$rr/A.next.lean"
+mv "$rr/A.next.lean" "$rr/TDA/A.lean"
+pin_mode_case raw_string_contents advisory "$rr"
 if [ "$pfail" -eq 0 ]; then echo "pin type classifier fixtures OK ($pn cases)"; else exit 1; fi
 
 # A failed root scan must abort selection even if another leaf could be returned.

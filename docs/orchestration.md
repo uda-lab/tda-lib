@@ -175,8 +175,10 @@ which instance a statement elaborates to while its source and printed form stay 
 check compares, by name, the structural hash of the type of every pinned declaration and of every
 declaration written in a `TDA` source file, private ones included.
 
-- Strict: only `import` lines and comments of existing files under `TDA/` or of `TDA.lean`
-  differ. A changed type or a missing declaration fails the check, and the message lists the
+- Strict: outside complete `import` rows, each changed existing file under `TDA/` or `TDA.lean`
+  has the same code after comments are replaced by one space, code whitespace runs are collapsed
+  to one space, trailing row blanks and empty rows are dropped, and string and character contents
+  stay exact. A changed type or a missing declaration fails the check, and the message lists the
   constants that differ.
 - Advisory: anything else under `TDA/` differs, or `lakefile.toml`, `lake-manifest.json` or
   `lean-toolchain` does. Differences are listed and the exit status is 0.
