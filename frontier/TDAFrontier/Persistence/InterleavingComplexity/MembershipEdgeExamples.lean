@@ -1,4 +1,6 @@
 import TDAFrontier.Persistence.InterleavingComplexity.MembershipFixtures
+import TDAFrontier.Persistence.InterleavingComplexity.Membership
+import TDAFrontier.Persistence.InterleavingComplexity.Encoding
 
 set_option autoImplicit false
 
@@ -57,5 +59,23 @@ theorem unsupported_membership_fixture :
   constructor
   · norm_num [wireBits, unsupportedMembershipCode, emptyPresentationCode]
   constructor <;> decide +kernel
+
+private def asymmetricMembershipPair : PairCode :=
+  (([defaultPointCode],
+      ([defaultPointCode, defaultPointCode, defaultPointCode], [[false], [false], [false]])),
+    ([defaultPointCode, defaultPointCode],
+      ([defaultPointCode, defaultPointCode, defaultPointCode, defaultPointCode],
+        [[false, true], [false, false], [false, false], [false, false]])))
+
+example : (asymmetricMembershipPair.1.1.length, asymmetricMembershipPair.2.1.length,
+    asymmetricMembershipPair.1.2.1.length, asymmetricMembershipPair.2.2.1.length) =
+      (1, 2, 3, 4) := by
+  decide
+
+example : asymmetricMembershipPair ∈ problem ↔
+    ∃ w : List Bool,
+      w.length = membershipPolynomial.eval (encPair asymmetricMembershipPair).length ∧
+        verify (asymmetricMembershipPair, w) = true :=
+  verify_exactLength_iff asymmetricMembershipPair
 
 end TDA.Persistence.InterleavingComplexity

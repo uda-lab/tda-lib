@@ -1803,14 +1803,16 @@ reverses it, and `segment_perimEquiv` joins each position to the next one;
 corresponding path vertices; `TDA.Simplicial.Patch.cycNext_val` gives
 `(cycNext i).val = (i.val + 1) % m`. `perimVertex_injective` says that the vertices of each
 perimeter are distinct, and `perimVertex_eq_perimVertex` that two perimeters meet only in shared
-old vertices or interior vertices of a shared old edge. The private ring vertices
-`ringVertex L t k.succ i` and the centres are separated from path vertices, perimeter vertices,
-old vertices, every centre and the private ring vertices of other triangles, for arbitrary
-triangles `t` and `t'`: `ringVertex_succ_ne` (rings of distinct triangles),
-`centerVertex_injective`, `ringVertex_succ_ne_centerVertex`, `ringVertex_succ_ne_pathVertex`,
-`centerVertex_ne_pathVertex`, `ringVertex_succ_ne_oldVertex`, `centerVertex_ne_oldVertex`,
-`ringVertex_succ_ne_perimVertex` and `centerVertex_ne_perimVertex`; `oldVertex_injective`
-separates the old vertices. `mem_mesh` states membership of a face through its tags under
+old vertices or interior vertices of a shared old edge. Each private ring vertex
+`ringVertex L t k.succ i` differs from every centre `centerVertex L t'`
+(`ringVertex_succ_ne_centerVertex`), and centres of distinct triangles differ
+(`centerVertex_injective`). Private ring vertices of distinct triangles differ
+(`ringVertex_succ_ne`); ring vertices also differ from path vertices, perimeter vertices and old
+vertices by `ringVertex_succ_ne_pathVertex`, `ringVertex_succ_ne_perimVertex` and
+`ringVertex_succ_ne_oldVertex`. `centerVertex_ne_pathVertex`, `centerVertex_ne_oldVertex` and
+`centerVertex_ne_perimVertex` separate centres from path, old and perimeter vertices.
+`oldVertex_injective` separates the old
+vertices. `mem_mesh` states membership of a face through its tags under
 `(numEquiv L).symm`; `numEquiv_symm_oldVertex`, `numEquiv_symm_pathVertex`,
 `numEquiv_symm_perimVertex`, `numEquiv_symm_ringVertex` and `numEquiv_symm_centerVertex` give the
 tag of each vertex map, and `edgeTags_segment` with `edgeTags_mem` gives the tags of a path segment
@@ -2017,8 +2019,12 @@ at every replacement threshold with `unitLE`. `emitUnit_iff` identifies membersh
 `equationYes` with membership of the emitted instance in `cycleYes`. The fixtures in
 `TDA.Simplicial.Localization.WireExamples` exercise emitted edge bits and rejected records.
 
-`cycleHomologous x y` requires valid cycle wires with the same face list whose decoded cycles
-differ by a boundary. `cycleHomologous_refl` applies to every valid wire.
+`cycleHomologous x y` requires valid cycle wires with the same ordered face list whose decoded
+cycles differ by a boundary. `cycleHomologous_refl` applies to every valid wire.
+`cycleHomologous_of_triangleFilling` proves `cycleHomologous x y` from valid wires `x` and `y`
+with the same ordered face list, a Boolean list with one bit per triangle record in face-list
+order, and an equality at each edge between the mod-two sum of filling bits on incident
+triangles and the difference of the two edge bits.
 `cycleHomologous_support_feasible` gives membership in `cycleYes` for the reference wire `x`
 with its threshold replaced by the number of true bits in `y`. The explicit filled-triangle
 fixtures `filledTriangle_homologous_zero` and `filledTriangle_zero_support_feasible` show that
@@ -2039,9 +2045,10 @@ by the reduction and available to the other Frontier families.
 `TDA.Simplicial.Localization.encCycle` encodes explicit face-record lists and edge-bit
 lists with unary entries and a binary support threshold.
 `unit_poly` proves `ComputableInPolyTime emitUnit encEq encCycle` for the exact emitter
-`TDA.Simplicial.Localization.emitUnit`: on a valid equation wire it computes every vertex, edge
-and triangle record and the paired edge bits in emitted order, with threshold `3 * k` in binary;
-on an invalid wire it returns `([[]], [], 0)`. `TDAFrontier.Basic.ListPrefixes` provides
+`TDA.Simplicial.Localization.emitUnit`: on a valid equation wire with stored threshold `k`, it
+computes every vertex, edge and triangle record and the paired edge bits in emitted order, with
+threshold `3 * k` in binary; on an invalid wire it returns `([[]], [], 0)`.
+`TDAFrontier.Basic.ListPrefixes` provides
 `partialSums_dropLast_getD`, the exclusive prefix sum stored at an index of
 `xs.partialSums.dropLast`, and `zip_map_partialSums_dropLast_eq_prefix`, which pairs each entry
 of a duplicate-free list with the sum of the widths of the entries before it.
@@ -2096,10 +2103,11 @@ for each fixed `a`.
 completeness `1 - 1 / (8 * a)` and soundness `3 / 4`. For natural `a d` with `hd : 0 < d` and
 `ha : d ≤ a`, `parity_reduction a d hd ha` is a promise reduction from `XORSAT.encoding` to
 `encEq`, using the exact H10 map `parityWire a` and its `parityWire_poly` certificate.
-`residual_gap_hard a d hd ha` applies Frontier's parameterized `GapLin_npHard_of_lt` to prove
-`PromiseProblem.NPHard encEq (equationGap a d hd ha)`, and `cycle_gap_hard` transfers this result
-to `PromiseProblem.NPHard encCycle (cycleGap a d hd ha)`. The nonempty NO proof checks every
-feasible replacement threshold; the empty system maps to a valid inconsistent one-row wire with
+`residual_gap_hard a d hd ha` proves
+`PromiseProblem.NPHard encEq (equationGap a d hd ha)`, and `cycle_gap_hard` proves
+`PromiseProblem.NPHard encCycle (cycleGap a d hd ha)` by transferring that result. The nonempty
+NO proof checks every feasible replacement threshold; the empty system maps to a valid
+inconsistent one-row wire with
 stored threshold `0` and first feasible replacement threshold `1`. The Simplicial fixtures check
 the ratios `1 / 1`, `3 / 2` and `10 / 1`, exact YES equality, strict NO, the exact `3 / 4` source
 value outside both promises, the empty override, and the typed reductions.
@@ -2108,15 +2116,17 @@ value outside both promises, the empty override, and the typed reductions.
 On a wire `x` with a feasible threshold, it requires feasibility at `v x` and
 `d * v x ≤ a * t` for every feasible threshold `t`. `cycleNo_has_feasible` supplies a
 feasible threshold for any wire in `cycleNo a d`. For `0 < d ≤ a`,
-`approx_implies_P_eq_NP` takes a polynomial-time estimate under `encCycle` and `encNat` and
-proves `P enc = NP enc` for the supplied Boolean-list encoding `enc`. Its promise separator
-certifies the exact comparison `d * v x ≤ a * x.2.2`.
+`approx_implies_P_eq_NP` proves `P enc = NP enc` for a supplied Boolean-list encoding `enc` from
+a function `v : CycleWire → ℕ` with `ComputableInPolyTime v encCycle encNat` and
+`Approximates a d v`. Its promise separator certifies the exact comparison
+`d * v x ≤ a * x.2.2`.
 
 `EmitsFactorApproximation a d emit` replaces the estimate by the true-bit count of a valid
-homologous cycle in the wire's edge order. `emitter_implies_P_eq_NP` gives the same collapse
-for an emitter certified polynomial time under `encCycle` and `encBits`. The Simplicial
-fixtures check the empty and filled optimum of zero, the unfilled optimum of three and its
-NO instance at threshold zero, acceptance at equality, the malformed empty-face record,
+homologous cycle in the wire's edge order. `emitter_implies_P_eq_NP` gives the same equality
+from a function `emit : CycleWire → List Bool` with
+`ComputableInPolyTime emit encCycle encBits` and `EmitsFactorApproximation a d emit`. The
+Simplicial fixtures check the empty and filled optimum of zero, the unfilled optimum of three and
+its NO instance at threshold zero, acceptance at equality, the malformed empty-face record,
 and an emitted list of length three with support zero.
 
 `TDA.Simplicial.LocalizationTransferClientExamples` (imported by `TDA.Simplicial.Examples`) uses the

@@ -1,4 +1,5 @@
 import TDA.Simplicial.Patch.Emit
+import TDA.Simplicial.Patch.EmitDefinitions
 
 set_option autoImplicit false
 set_option maxRecDepth 4096
@@ -60,6 +61,9 @@ example : (emit repeatedColumns).count (Record.e 3 5) = 1 := by
   decide
 
 example : (emit repeatedColumns).count (Record.e 4 5) = 1 := by
+  decide
+
+example : (emitColumn 0 1 ([0] : List (Fin 2)) rfl).length = 55 := by
   decide
 
 example : (emit repeatedColumns).take 6 =
