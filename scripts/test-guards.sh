@@ -1820,10 +1820,11 @@ pin_mode_edit() {  # pin_mode_edit <sed program> <name> <want mode>
   sed "$1" "$sm/A.base.lean" > "$sm/TDA/A.lean"
   pin_mode_case "$2" "$3" "$sm"
 }
-pin_mode_seed() {  # pin_mode_seed <repo> <declaration row>
-  local d="$1" declaration="$2"
+pin_mode_seed() {  # pin_mode_seed <repo> <one or more declaration rows>
+  local d="$1"
+  shift
   pin_mode_repo_init "$d"
-  printf '%s\n' 'import Mathlib.Order.Basic' "$declaration" > "$d/TDA/A.lean"
+  { printf '%s\n' 'import Mathlib.Order.Basic'; printf '%s\n' "$@"; } > "$d/TDA/A.lean"
   fgit -C "$d" init -q && fgit -C "$d" config user.email t@example.invalid
   fgit -C "$d" config user.name t && fgit -C "$d" add -A && fgit -C "$d" commit -q -m fixture
 }
@@ -1899,6 +1900,20 @@ rr="$tmp/pin-mode-raw-string"; pin_mode_seed "$rr" \
 sed 's/left  right/left right/' "$rr/TDA/A.lean" > "$rr/A.next.lean"
 mv "$rr/A.next.lean" "$rr/TDA/A.lean"
 pin_mode_case raw_string_contents advisory "$rr"
+
+# The classifier cannot distinguish an actual interpolator from a name followed by a string.
+# Treat `name! "..."` as an opaque literal, including when nested in an interpolation.
+ir="$tmp/pin-mode-ambiguous-interpolation"
+pin_mode_seed "$ir" 'def keep! (s : String) : String := s' 'def first := keep! "{left  right}"'
+sed 's/left  right/left right/' "$ir/TDA/A.lean" > "$ir/A.next.lean"
+mv "$ir/A.next.lean" "$ir/TDA/A.lean"
+pin_mode_case ambiguous_interpolator_string_contents advisory "$ir"
+irn="$tmp/pin-mode-nested-ambiguous-interpolation"
+pin_mode_seed "$irn" 'def keep! (s : String) : String := s' \
+  'def first := s!"{keep! "{left  right}"}"'
+sed 's/left  right/left right/' "$irn/TDA/A.lean" > "$irn/A.next.lean"
+mv "$irn/A.next.lean" "$irn/TDA/A.lean"
+pin_mode_case nested_ambiguous_interpolator_string_contents advisory "$irn"
 if [ "$pfail" -eq 0 ]; then echo "pin type classifier fixtures OK ($pn cases)"; else exit 1; fi
 
 # A failed root scan must abort selection even if another leaf could be returned.

@@ -14,6 +14,8 @@
 #
 # Mode: strict exactly when the comment-free code outside import rows has the same row normal
 # form in every changed existing file: collapse blank runs, trim row ends, and drop empty rows.
+# The check cannot know whether `name!"…"` interpolates; it treats it as interpolated, so a
+# blank-only change inside the braces of such a literal is classified `strict`, the failing mode.
 #   unchanged  neither TDA/, TDA.lean nor a dependency input differs from the base; no comparison
 #   strict     any declaration whose type changed, or that is missing, fails the check (exit 1)
 #   advisory   anything else, including a changed toolchain, manifest or lakefile: differences
@@ -136,7 +138,7 @@ non_import_code_of() {
             if (pending && out != "") out = out " "
             pending = 0; prefix = substr(source, 1, i - 1)
             out = out c; depth++; raw[depth] = 0; raw_hashes[depth] = 0
-            interp[depth] = prefix ~ /[A-Za-z0-9_]![[:space:]]*$/
+            interp[depth] = prefix ~ /[A-Za-z0-9_]!$/
             hole[depth] = 0; literal[depth] = 1; i++; continue
           }
           if (c == q && (j = char_literal_end(source, i)) > i) {
