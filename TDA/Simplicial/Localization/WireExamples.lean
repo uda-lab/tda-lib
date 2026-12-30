@@ -15,10 +15,7 @@ open private wireEdges wireRecords wireRecords_bits wireRecords_edges edgeRecord
   pathBits collarEdgeCount
   wireRecords_faces vertexCount triangleRecords edgeRecords_length_each triangleRecords_length_each
   from TDA.Simplicial.Localization.Wire
-open private wireEdgeEquiv wireChain_at wireChainBits_at wireSelectedDegreeBits_valid
-  wireSelectedDegree
-  decodedCycle decodedCycleBits castCycle castCycle_boundary_iff
-  from TDA.Simplicial.Localization.Wire
+open private wireSelectedDegree from TDA.Simplicial.Localization.Wire
 open private unsupported repeatedZeroOccurrences bOne
   from TDA.Simplicial.Localization.TransferExamples
 
@@ -328,63 +325,16 @@ private theorem filledTriangleTrue_valid : cycleValid filledTriangleTrue :=
 private theorem filledTriangleZero_valid : cycleValid filledTriangleZero :=
   ⟨filledTriangle_syntax [false, false, false] rfl, filledTriangle_parity false⟩
 
-private theorem filledTriangle_complex_eq :
-    wireComplex filledTriangleTrue filledTriangleTrue_valid.1 =
-      InternalLocalizationFixtures.filled := by
-  let C : FiniteComplex 3 := wireComplex filledTriangleTrue filledTriangleTrue_valid.1
-  change C = InternalLocalizationFixtures.filled
-  have hfaces : C.faces = InternalLocalizationFixtures.filled.faces := by
-    dsimp only [C]
-    decide +kernel
-  cases hC : C with
-  | mk faces hnonempty hdownClosed =>
-    cases hF : InternalLocalizationFixtures.filled with
-    | mk filledFaces hfilledNonempty hfilledDownClosed =>
-      have hfaces' : faces = filledFaces := by simpa [hC, hF] using hfaces
-      subst filledFaces
-      rfl
-
-private theorem filledTriangle_true_cycle
-    (hcomplex : wireComplex filledTriangleTrue filledTriangleTrue_valid.1 =
-      InternalLocalizationFixtures.filled) :
-    castCycle hcomplex (decodedCycle filledTriangleTrue filledTriangleTrue_valid) =
-      InternalLocalizationFixtures.onesCycle InternalLocalizationFixtures.filled
-        InternalLocalizationFixtures.filled_skel := by
-  cases hcomplex
-  apply Subtype.ext
-  funext e
-  obtain ⟨i, rfl⟩ := (wireEdgeEquiv filledTriangleTrue filledTriangleTrue_valid.1).surjective e
-  simp only [castCycle, decodedCycle, wireChain_at]
-  fin_cases i <;> rfl
-
-private theorem filledTriangle_zero_cycle
-    (hcomplex : wireComplex filledTriangleTrue filledTriangleTrue_valid.1 =
-      InternalLocalizationFixtures.filled) :
-    castCycle hcomplex
-        (decodedCycleBits filledTriangleTrue filledTriangleZero.2.1
-          filledTriangleTrue_valid.1
-          (wireSelectedDegreeBits_valid filledTriangleTrue filledTriangleZero
-            filledTriangleZero_valid rfl)) = 0 := by
-  cases hcomplex
-  apply Subtype.ext
-  funext e
-  obtain ⟨i, rfl⟩ := (wireEdgeEquiv filledTriangleTrue filledTriangleTrue_valid.1).surjective e
-  simp only [castCycle, decodedCycleBits, wireChainBits_at]
-  fin_cases i <;> rfl
-
 /-- The all-edge cycle on a filled triangle is homologous to the empty cycle. -/
 theorem filledTriangle_homologous_zero :
     cycleHomologous
       ([[0], [1], [2], [0, 1], [0, 2], [1, 2], [0, 1, 2]], [true, true, true], 3)
       ([[0], [1], [2], [0, 1], [0, 2], [1, 2], [0, 1, 2]], [false, false, false], 0) := by
   change cycleHomologous filledTriangleTrue filledTriangleZero
-  refine ⟨filledTriangleTrue_valid, filledTriangleZero_valid, rfl, ?_⟩
-  let hcomplex := filledTriangle_complex_eq
-  apply (castCycle_boundary_iff hcomplex _ _).mp
-  rw [filledTriangle_true_cycle hcomplex, filledTriangle_zero_cycle hcomplex]
-  exact (coordinateBoundaries InternalLocalizationFixtures.filled.toPre F 1).sub_mem
-    InternalLocalizationFixtures.filled_mem_boundaries
-    (coordinateBoundaries InternalLocalizationFixtures.filled.toPre F 1).zero_mem
+  exact cycleHomologous_of_triangleFilling filledTriangleTrue filledTriangleZero
+    filledTriangleTrue_valid filledTriangleZero_valid rfl [true] (by decide +kernel) (by
+      intro i
+      fin_cases i <;> decide +kernel)
 
 /-- The false-bit replacement has support zero and is feasible for the filled triangle wire. -/
 theorem filledTriangle_zero_support_feasible :

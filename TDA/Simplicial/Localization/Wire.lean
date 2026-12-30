@@ -1091,6 +1091,57 @@ private noncomputable def wireEdgeEquiv (w : CycleWire) (hw : wireSyntax w) :
     rw [hs]
     simpa only [List.get_eq_getElem, List.getElem_idxOf] using he
 
+private def wireTriangles (w : CycleWire) : List (List ℕ) :=
+  w.1.filter fun q => q.length == 3
+
+private def wireTriangleAt (w : CycleWire) (hw : wireSyntax w)
+    (i : Fin (wireTriangles w).length) : Face (wireComplex w hw).toPre 2 := by
+  let q := (wireTriangles w).get i
+  have hq' : q ∈ wireTriangles w := List.get_mem _ _
+  have hq : q ∈ w.1 := List.mem_of_mem_filter hq'
+  have hlen : q.length = 3 := of_decide_eq_true (List.mem_filter.mp hq').2
+  refine ⟨wireFace w q hq, (FiniteComplex.mem_toPre _ _).mpr
+    ((mem_wireFaceSet _ _).mpr ⟨q, hq, (wireFace_image w q hq).symm⟩), ?_⟩
+  rw [← Finset.card_image_of_injective _ Fin.val_injective, wireFace_image,
+    List.toFinset_card_of_nodup (hw.1 q hq).2.nodup]
+  exact hlen
+
+private theorem wireTriangleAt_sort (w : CycleWire) (hw : wireSyntax w)
+    (i : Fin (wireTriangles w).length) :
+    ((wireTriangleAt w hw i).1.image Fin.val).sort = (wireTriangles w).get i := by
+  apply sortedRecord_eq (Finset.sortedLT_sort _).pairwise
+    (hw.1 _ (List.mem_of_mem_filter (List.get_mem _ _))).2
+  rw [Finset.sort_toFinset]
+  exact wireFace_image w _ (List.mem_of_mem_filter (List.get_mem _ _))
+
+private noncomputable def wireTriangleEquiv (w : CycleWire) (hw : wireSyntax w) :
+    Fin (wireTriangles w).length ≃ Face (wireComplex w hw).toPre 2 := by
+  apply Equiv.ofBijective (wireTriangleAt w hw)
+  have hn : (wireTriangles w).Nodup := hw.2.1.filter _
+  constructor
+  · intro i j h
+    have he := congrArg (fun t : Face (wireComplex w hw).toPre 2 => (t.1.image Fin.val).sort) h
+    rw [wireTriangleAt_sort, wireTriangleAt_sort] at he
+    apply Fin.ext
+    simpa only [List.get_eq_getElem, hn.idxOf_getElem] using
+      congrArg (wireTriangles w).idxOf he
+  · intro t
+    obtain ⟨q, hq, he⟩ := (mem_wireFaceSet _ _).mp
+      ((FiniteComplex.mem_toPre _ _).mp t.2.1)
+    have hlen : q.length = 3 := by
+      rw [← List.toFinset_card_of_nodup (hw.1 q hq).2.nodup, he,
+        Finset.card_image_of_injective _ Fin.val_injective, t.2.2]
+    have hq' : q ∈ wireTriangles w :=
+      List.mem_filter.mpr ⟨hq, beq_iff_eq.mpr hlen⟩
+    refine ⟨⟨(wireTriangles w).idxOf q, List.idxOf_lt_length_of_mem hq'⟩, ?_⟩
+    apply Subtype.ext
+    apply Finset.image_injective Fin.val_injective
+    have hs := congrArg List.toFinset (wireTriangleAt_sort w hw
+      ⟨(wireTriangles w).idxOf q, List.idxOf_lt_length_of_mem hq'⟩)
+    rw [Finset.sort_toFinset] at hs
+    rw [hs]
+    simpa only [List.get_eq_getElem, List.getElem_idxOf] using he
+
 private theorem wireChainBits_at (w : CycleWire) (bits : List Bool) (hw : wireSyntax w)
     (i : Fin (wireEdges w).length) :
     wireChainBits w bits hw (wireEdgeEquiv w hw i) = bitValue (bits.getD i.val false) := by
@@ -1260,6 +1311,102 @@ def cycleHomologous (x y : CycleWire) : Prop :=
     decodedCycle x hx -
         decodedCycleBits x y.2.1 hx.1 (wireSelectedDegreeBits_valid x y hy hfaces) ∈
       coordinateBoundaries (wireComplex x hx.1).toPre F 1
+
+/-- A Boolean list with one bit per triangle record in face-list order certifies homology of
+valid wires with the same ordered face list when the mod-two sum of its bits on triangles
+containing each edge equals the difference of the two edge bits. -/
+theorem cycleHomologous_of_triangleFilling (x y : CycleWire)
+    (hx : cycleValid x) (hy : cycleValid y) (hfaces : x.1 = y.1)
+    (filling : List Bool)
+    (hfilling_length : filling.length =
+      (x.1.filter (fun q : List ℕ => q.length == 3)).length)
+    (hparity : ∀ i : Fin ((x.1.filter (fun q : List ℕ => q.length == 2)).length),
+      (if x.2.1.getD i.val false then (1 : F) else 0) -
+          (if y.2.1.getD i.val false then (1 : F) else 0) =
+        ∑ j : Fin ((x.1.filter (fun q : List ℕ => q.length == 3)).length),
+          if ((x.1.filter (fun q : List ℕ => q.length == 2)).get i).toFinset ⊆
+              ((x.1.filter (fun q : List ℕ => q.length == 3)).get j).toFinset then
+            if filling.get (j.cast hfilling_length.symm) then (1 : F) else 0 else 0) :
+    cycleHomologous x y := by
+  classical
+  rcases hx with ⟨hxSyntax, hxCycle⟩
+  let hx' : cycleValid x := ⟨hxSyntax, hxCycle⟩
+  refine ⟨hx', hy, hfaces, ?_⟩
+  let edgeRows := x.1.filter fun q : List ℕ => q.length == 2
+  let triangleRows := x.1.filter fun q : List ℕ => q.length == 3
+  have hedgeRows : wireEdges x = edgeRows := rfl
+  have htriangleRows : wireTriangles x = triangleRows := rfl
+  let edgeIndexCast : Fin edgeRows.length ≃ Fin (wireEdges x).length :=
+    finCongr (congrArg List.length hedgeRows).symm
+  let triangleIndexCast : Fin triangleRows.length ≃ Fin (wireTriangles x).length :=
+    finCongr (congrArg List.length htriangleRows).symm
+  let edges : Fin edgeRows.length ≃ EdgeOf (wireComplex x hxSyntax) :=
+    edgeIndexCast.trans (wireEdgeEquiv x hxSyntax)
+  let triangles : Fin triangleRows.length ≃ Face (wireComplex x hxSyntax).toPre 2 :=
+    triangleIndexCast.trans (wireTriangleEquiv x hxSyntax)
+  let fillingChain : Face (wireComplex x hxSyntax).toPre 2 → F :=
+    fun t => if filling.get ((triangles.symm t).cast hfilling_length.symm) then 1 else 0
+  have hEdgeMap (i : Fin edgeRows.length) :
+      edges i = wireEdgeAt x hxSyntax (edgeIndexCast i) := by
+    rfl
+  have hTriangleMap (j : Fin triangleRows.length) :
+      triangles j = wireTriangleAt x hxSyntax (triangleIndexCast j) := by
+    rfl
+  have hEdgeImage (i : Fin edgeRows.length) :
+      (edges i).1.image Fin.val = (edgeRows.get i).toFinset := by
+    have hs := congrArg List.toFinset (wireEdgeAt_sort x hxSyntax (edgeIndexCast i))
+    rw [Finset.sort_toFinset] at hs
+    have hi : (edgeIndexCast i).val = i.val := by simp [edgeIndexCast]
+    rw [hEdgeMap]
+    simpa only [List.get_eq_getElem, hi, hedgeRows] using hs
+  have hTriangleImage (j : Fin triangleRows.length) :
+      (triangles j).1.image Fin.val = (triangleRows.get j).toFinset := by
+    have hs := congrArg List.toFinset (wireTriangleAt_sort x hxSyntax (triangleIndexCast j))
+    rw [Finset.sort_toFinset] at hs
+    have hj : (triangleIndexCast j).val = j.val := by simp [triangleIndexCast]
+    rw [hTriangleMap]
+    simpa only [List.get_eq_getElem, hj, htriangleRows] using hs
+  have hsubset (i : Fin edgeRows.length) (j : Fin triangleRows.length) :
+      (edges i).1 ⊆ (triangles j).1 ↔
+        (edgeRows.get i).toFinset ⊆ (triangleRows.get j).toFinset := by
+    rw [← hEdgeImage, ← hTriangleImage, Finset.image_subset_image_iff Fin.val_injective]
+  have hboundary :
+      (coordinateBoundaryToCycles (wireComplex x hxSyntax).toPre F 1 fillingChain).val =
+        wireChain x hxSyntax - wireChainBits x y.2.1 hxSyntax := by
+    funext e
+    obtain ⟨i, rfl⟩ := edges.surjective e
+    calc
+      (coordinateBoundaryToCycles (wireComplex x hxSyntax).toPre F 1 fillingChain).val (edges i) =
+        ∑ j : Fin triangleRows.length,
+          if (edges i).1 ⊆ (triangles j).1 then
+            if filling.get (j.cast hfilling_length.symm) then (1 : F) else 0 else 0 := by
+        rw [boundary_apply_binary, ← triangles.sum_comp]
+        simp only [fillingChain, Equiv.symm_apply_apply]
+      _ = ∑ j : Fin triangleRows.length,
+          if (edgeRows.get i).toFinset ⊆ (triangleRows.get j).toFinset then
+            if filling.get (j.cast hfilling_length.symm) then (1 : F) else 0 else 0 := by
+        apply Finset.sum_congr rfl
+        intro j hj
+        by_cases h : (edgeRows.get i).toFinset ⊆ (triangleRows.get j).toFinset
+        · have h' := (hsubset i j).mpr h
+          simp only [ite_eq_left h', ite_eq_left h]
+        · have h' : ¬ (edges i).1 ⊆ (triangles j).1 := fun h' =>
+            h ((hsubset i j).mp h')
+          simp only [ite_eq_right h', ite_eq_right h]
+      _ = (if x.2.1.getD i.val false then (1 : F) else 0) -
+          (if y.2.1.getD i.val false then (1 : F) else 0) := by
+        simpa [edgeRows, triangleRows] using (hparity i).symm
+      _ = (wireChain x hxSyntax - wireChainBits x y.2.1 hxSyntax) (edges i) := by
+        have heq : edges i = wireEdgeEquiv x hxSyntax (edgeIndexCast i) := by rfl
+        rw [heq, Pi.sub_apply, wireChain_at, wireChainBits_at]
+        have hi : (edgeIndexCast i).val = i.val := by
+          simp [edgeIndexCast]
+        simp [bitValue, hi]
+  apply (mem_coordinateBoundaries_iff (wireComplex x hxSyntax).toPre F 1 _).mpr
+  refine ⟨fillingChain, ?_⟩
+  have hboundary' := hboundary
+  rw [coordinateBoundaryToCycles_coe] at hboundary'
+  simpa [decodedCycle, decodedCycleBits, hx'] using hboundary'
 
 /-- Every valid cycle wire is homologous to itself. -/
 theorem cycleHomologous_refl (x : CycleWire) (hx : cycleValid x) :
