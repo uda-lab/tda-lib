@@ -235,7 +235,9 @@ def rawPadBase (r : ℕ) (cols : List (List ℕ)) : ℕ := 3 * r + (rawColumnWid
 def rawColumns (r : ℕ) (cols : List (List ℕ)) : List (List ℕ) :=
   (cols.zip (rawColumnBases r cols)).flatMap fun p => rawColumn p.2 p.1
 
-/-- The raw patch stream: rows, columns, then the pad, as ID lists. -/
+/-- Emit the raw patch stream as row, column and pad ID lists. `cols` contains natural row IDs;
+when built from a sparse patch input, `rawCols` converts IDs from `Fin r` with `Fin.val`. This
+function accepts arbitrary natural lists and does not check their range or uniqueness. -/
 def rawEmit (r : ℕ) (cols : List (List ℕ)) : List (List ℕ) :=
   rawRows r ++ rawColumns r cols ++ rawPad (rawPadBase r cols)
 

@@ -80,6 +80,31 @@ private theorem twoEmptyColumns_pair :
   have hb : beta2 twoEmptyColumns = 2 := by omega
   simp [hr, hb]
 
+/-- `kernelHomology` sends a nonzero kernel vector for two empty columns to a nonzero
+patch-filling class. -/
+example :
+    kernelHomology twoEmptyColumns
+      ⟨(fun _ : Fin 2 => (1 : F)), by
+        simp [twoEmptyColumns_mat]⟩ ≠ 0 := by
+  let v : Fin 2 → F := fun _ => 1
+  have hker : Matrix.toLin' (mat twoEmptyColumns) v = 0 := by
+    simp [twoEmptyColumns_mat]
+  let x : LinearMap.ker (Matrix.toLin' (mat twoEmptyColumns)) := ⟨v, hker⟩
+  change kernelHomology twoEmptyColumns x ≠ 0
+  have hv : v ≠ 0 := by
+    intro hz
+    have hzero : (1 : F) = 0 := by simpa [v] using congrFun hz 0
+    exact one_ne_zero hzero
+  have hx : x ≠ 0 := by
+    intro hz
+    apply hv
+    exact congrArg Subtype.val hz
+  intro hzero
+  apply hx
+  apply (kernelHomology twoEmptyColumns).injective
+  rw [map_zero]
+  exact hzero
+
 private def equalNonzeroColumns : Ports 1 2 := ⟨fun _ => [0]⟩
 
 private theorem equalNonzeroColumns_rank : (mat equalNonzeroColumns).rank = 1 := by

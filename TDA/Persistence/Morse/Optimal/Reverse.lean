@@ -386,7 +386,7 @@ private theorem obstruction_has_missed (G : Graph) (e : Fin G.edges.length)
   omega
 
 /-- Every acyclic matching on the rooted port complex determines a vertex cover whose size is at
-most the number of missed column triangles. -/
+most the number of missed triangles of the rooted complex. -/
 theorem cover_of_matching (G : Graph)
     (R : Rel (rooted (Patch.complex (ports G))))
     (hR : IsAcyclicMatching R) :

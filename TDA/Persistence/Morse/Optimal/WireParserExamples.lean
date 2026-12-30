@@ -45,4 +45,8 @@ theorem closure_and_order_failures_rejected :
 theorem fixed_malformed_wire_not_yes : (([[]], 0) : MorseWire) ∉ morseYes := by
   simp [morseYes, decodeFaces]
 
+/-- A reversed edge passed directly to `toWireRaw` produces its malformed-wire fallback. -/
+example : toWireRaw 2 [(1, 0)] 0 = ([[]], 0) := by
+  decide
+
 end TDA.Persistence.Morse.Optimal.WireParserExamples

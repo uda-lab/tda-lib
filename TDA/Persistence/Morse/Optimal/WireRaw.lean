@@ -57,8 +57,8 @@ private theorem graph_ext {G H : Graph} (hn : G.n = H.n)
           cases he
           rfl
 
-/-- Emit a rooted Morse threshold from natural-number graph data. Invalid edge lists map to the
-fixed malformed wire; valid simple-graph lists use the same M7 input stream as `toWire`. -/
+/-- Emit the rooted Morse wire for `n` vertices and threshold `k` when `edges` is duplicate-free
+and every edge `(u, v)` satisfies `u < v < n`; otherwise return the fixed malformed wire. -/
 def toWireRaw (n : ℕ) (edges : List (ℕ × ℕ)) (k : ℕ) : MorseWire :=
   if h : rawGraphValid n edges then toWire (rawGraph n edges h) k else ([[]], 0)
 

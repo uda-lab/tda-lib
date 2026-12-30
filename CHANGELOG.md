@@ -106,9 +106,11 @@ cross-version compatibility promise.
 - `TDAFrontier.Persistence.Morse.Optimal.Hardness` defines the vertex-cover reduction `reduceVC`
   to rooted Morse wires through the dense graph of a source graph, proves that it preserves
   membership (`reduceVC_iff`), that every output decodes to a connected rooted complex of
-  dimension two (`reduceVC_decodes`), and that comparing the threshold with the pair count or the
-  critical count of a maximum certified matching decides the source instance
-  (`reduceVC_optimal_threshold`, `reduceVC_optimal_critical_threshold`).
+  dimension two (`reduceVC_decodes`). For a vertex-cover instance `x`, if
+  `decodeFaces (reduceVC x).1 = some xs` and `c` is a maximum certified matching on `xs`, set the
+  wire pair threshold `b = (reduceVC x).2`. `reduceVC_optimal_threshold` says `x` is a yes-instance
+  exactly when `b ≤ c.pairs.length`; `reduceVC_optimal_critical_threshold` says `x` is a
+  yes-instance exactly when `c.critical.length ≤ xs.length - 2 * b`.
   `TDAFrontier.Persistence.Morse.Optimal.HardnessEncoding` fixes the length-framed wire encoding
   (`encLengthFramedList`, `encFace`, `encFaces`, `encMorse`) with polynomial-time framing
   conversions, and certifies the dense edge scan (`denseEdges_poly`) and the raw port columns
@@ -118,6 +120,8 @@ cross-version compatibility promise.
   emitter `emitVC`, proves it equal to `reduceVC` and polynomial time (`emitVC_eq_reduceVC`,
   `emitVC_poly`, `reduceVC_poly`), and concludes that deciding the pair threshold `morseYes` is
   NP-hard under `encMorse` (`reduceVC_reducible`, `morse_hard`).
+  These complexity-class results are in the separate `frontier/` package, which `TDA` does not
+  import.
 
 - `TDA.Simplicial.BinaryCoordinates` holds the binary boundary formulas `boundaryMatrix_binary`,
   `boundary_apply_binary` and `mem_coordinateCycles_binary`, with unchanged names and statements.
@@ -299,10 +303,10 @@ cross-version compatibility promise.
 - Public zero-radius conversion in `TDA.Reeb.Complexity.CellShifts`: `eps_zero` identifies
   `eps ⟨0, le_rfl⟩` with `0` for downstream verifier clients.
 
-- Position-indexed packing in `TDA.Reeb.Complexity.Packing`: `Packs` is equivalent to the
-  associated bucket fit, radius-one Reeb interleaving, and strict or closed merge-tree
-  interleaving. `PackingExamples` checks feasible, infeasible, repeated-size, empty, and zero-size
-  inputs.
+- Position-indexed packing in `TDA.Reeb.Complexity.Packing`: when every item size is positive,
+  `m` and `B` are positive, and `xs.sum = m * B`, `Packs xs m B` is equivalent to the associated
+  bucket fit, radius-one Reeb interleaving, and strict or closed merge-tree interleaving.
+  `PackingExamples` checks feasible, infeasible, repeated-size, empty, and zero-size inputs.
 
 - Common-grid merge interleavings in `TDA.Reeb.Complexity.MergeBridge`: `ray_upper_shift`
   computes the endpoint after thickening a live finite-upper interval, and
@@ -388,10 +392,13 @@ cross-version compatibility promise.
   collapse under the supplied Boolean-list encoding from, respectively, a polynomial-time
   estimator or emitter at any fixed ratio `a / d` with `0 < d ≤ a`.
 
-- Finite-grid interleaving tests in `TDA.Reeb.Complexity.RoundTrip`: `Round` records the two
-  composite maps on a second grid, and `tables_iff` characterizes specified-radius interleavings
-  by natural table pairs. `round_iff_selectedRunTokens` expresses the lookup test through equality
-  of final component classes.
+- Finite-grid interleaving tests in `TDA.Reeb.Complexity.RoundTrip`: for
+  `h : Adequate S T ε`, `Round h U a b` checks the ordered composite from `L` through `N` by `a`
+  and back to `L` by `b` on each cell of `U`. Given `q : Adequate T U ε`, `tables_iff`
+  characterizes an ε-interleaving between the component cosheaves of `L` and `N` by a pair of
+  natural tables satisfying `Round` in both orders.
+  `round_iff_selectedRunTokens` expresses the lookup test through equality of final component
+  classes.
 
 - Homology bases from simplicial column reductions in
   `TDA.Persistence.Reduction.SimplicialReductionBasis`. `AliveFaceIndex` labels the live
@@ -827,14 +834,16 @@ cross-version compatibility promise.
   face list has no duplicates, and `decoded_faces` equates its `toFinset` with the B3 face
   set after relabelling by `Fin.val`. `emit_length` gives the exact record count.
 
-- Tagged serialization and certified linear word work for sparse port streams in
+- Tagged serialization and linear charge bounds for sparse port streams in
   `TDA.Simplicial.Patch.WordCost`. `parseWire_serialize`, `run_fst`, `run_columnCount`, and
   `run_wire_roundtrip` connect the parser and counted stream to B7 emission, with recursive
   base projections and bind additions and per-record serialization operations charged;
-  `run_wire_length` counts record tags and vertex words. `run_work_exact` gives the conservative
-  charge `410 * r + 3121 * c + 4012 * N + 515` for declared rows `r`, columns `c`, and
-  occurrences `N`; `run_work_bound`, `run_word_bound`, and `linear_work` certify the linear
-  operation and numeric-word bounds.
+  `run_wire_length` counts record tags and vertex words. For declared rows `r`, columns `c`, and
+  occurrences `N`, `run_work_exact` gives the exact evaluator charge
+  `410 * r + 3121 * c + 4012 * N + 515`. `run_work_bound` and `linear_work` prove a linear bound
+  on that charge; `run_word_bound` proves a linear bound on the numeric-word envelope. The
+  per-row, per-column and per-record budgets are hand tallies of source equations that Lean does
+  not check. This is a count under `Run.lean`'s unit table, not a machine-model running time.
   The evaluator retains column and occurrence counts for its linear envelope without a second
   indexed mass traversal. `oracle_decode` applies B6's rank recovery to the retained count.
   `run_correctness` proves the face-set, parser and work facts
