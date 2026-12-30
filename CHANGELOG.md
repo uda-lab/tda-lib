@@ -857,19 +857,19 @@ cross-version compatibility promise.
 
 - Tagged serialization and linear charge bounds for sparse port streams in
   `TDA.Simplicial.Patch.WordCost`. `parseWire_serialize`, `run_fst`, `run_columnCount`, and
-  `run_wire_roundtrip` connect the parser and counted stream to B7 emission, with recursive
-  base projections and bind additions and per-record serialization operations charged;
-  `run_wire_length` counts record tags and vertex words. For declared rows `r`, columns `c`, and
-  occurrences `N`, `run_work_exact` gives the exact evaluator charge
-  `410 * r + 3121 * c + 4012 * N + 515`. `run_work_bound` and `linear_work` prove a linear bound
-  on that charge; `run_word_bound` proves a linear bound on the numeric-word envelope. The
-  per-row, per-column and per-record budgets are hand tallies of source equations that Lean does
-  not check. This is a count under `Run.lean`'s unit table, not a machine-model running time.
-  The evaluator retains column and occurrence counts for its linear envelope without a second
-  indexed mass traversal. `oracle_decode` applies B6's rank recovery to the retained count.
-  `run_correctness` proves the face-set, parser and work facts
-  unconditionally, and uses the single ordinary F₂ `beta2` answer contract to decode the matrix
-  rank for that same duplicate-free emitted complex.
+  `run_wire_roundtrip` connect the parser and stream to B7 emission; `run_wire_length` counts
+  record tags and vertex words. For declared rows `r`, columns `c`, and occurrences `N`,
+  `run_work_exact` gives the evaluator charge `410 * r + 2053 * c + 4774 * N + 515`.
+  `emitColumnCounted_work` derives each column's contribution by evaluating counted primitives,
+  and `emitColumnCounted_value` proves that this emits the existing `emitColumn` stream. The row
+  and serialization contributions still use their conservative charges. The evaluated
+  per-occurrence column cost exceeds the earlier assigned budget, so `run_work_bound` and
+  `linear_work` use the linear constant `8192`; `run_word_bound` keeps the separate `4096`
+  numeric-word envelope. This is a count under `Run.lean`'s unit table, not a machine-model
+  running time. The evaluator retains column and occurrence counts without a second indexed mass
+  traversal. `oracle_decode` applies B6's rank recovery to the retained count. `run_correctness`
+  proves the face-set, parser and work facts unconditionally, and uses the single ordinary F₂
+  `beta2` answer contract to decode the matrix rank for that same duplicate-free emitted complex.
 
 - Port incidence systems for finite vertex-cover instances:
   `TDA.Persistence.Morse.Optimal.PortGraph` defines `Graph` with vertex positions and a

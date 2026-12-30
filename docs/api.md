@@ -908,24 +908,23 @@ retained column count and a numeric-word envelope. `run_fst`, `run_columnCount`,
 `s.cols.length`, and the parser result with the stream;
 `run_wire_length` gives `15 * s.r + 114 * mass s.ports + 61 * s.cols.length + 19`.
 `run_work_exact` gives the exact value of the accumulated charge
-`410 * s.r + 3121 * s.cols.length + 4012 * mass s.ports + 515`. The evaluator assigns charge to
-recursive base-case projections and bind additions, per-record reads and writes, both stream
-assembly appends, stream and wire length passes, serialization temporary writes, length branches
-and successors, append branches and output writes, and the subtraction in `decodeRank`;
-`run_work_bound` bounds that charge linearly by `4096 * scale s`, where
-`scale s = 2 + s.cols.length + mass s.ports + s.r`. The returned `wordBound` is computed from
-the retained column and occurrence counts as `4096 * (2 + r + c + N) - 1`, using the equivalent
-construction `4096 * (1 + r + c + N) + 4095` so the multiplication intermediate also fits in
-the envelope. `run_word_bound` proves a linear bound on that numeric-word envelope, and the
-evaluator's intermediate invariant bounds helper indices, emitted IDs, wire positions, scaled
-lengths and counter prefixes. `linear_work` packages the linear bound with explicit constant
-`4096`. The per-row, per-column and per-record budgets are justified by hand tallies of source
-equations that Lean does not check; the results count under `Run.lean`'s unit table and are not
-machine-model running-time bounds. `decodeRank` subtracts the ordinary F₂ `beta2` answer from the
-retained column count. `oracle_decode` proves that this answer recovers `mat s.ports`'s rank. In
-`run_correctness`, the face-set, parser and work facts are unconditional; when the single oracle
-answer on the wire is `beta2 s.ports`, it recovers the rank for the same duplicate-free emitted
-complex identified by B7.
+`410 * s.r + 2053 * s.cols.length + 4774 * mass s.ports + 515`. `emitColumnCounted_work`
+derives each column's contribution by evaluating counted primitives, and
+`emitColumnCounted_value` proves that the counted evaluator emits the existing `emitColumn`
+stream. The row and serialization contributions still use their conservative charges. The
+evaluated per-occurrence column cost exceeds the earlier assigned budget, so `run_work_bound`
+uses `8192 * scale s`, where `scale s = 2 + s.cols.length + mass s.ports + s.r`; `linear_work`
+has witness `8192`. The returned `wordBound` remains `4096 * (2 + r + c + N) - 1`, using the
+equivalent construction `4096 * (1 + r + c + N) + 4095` so the multiplication intermediate
+also fits in the envelope. `run_word_bound` proves a linear bound on that separate numeric-word
+envelope, and the evaluator's intermediate invariant bounds helper indices, emitted IDs, wire
+positions and scaled lengths; row, column and serialization work totals fit `8192 * scale s`.
+This is a count under `Run.lean`'s unit table,
+not a machine-model running-time bound. `decodeRank` subtracts the ordinary F₂ `beta2` answer from
+the retained column count. `oracle_decode` proves that this answer recovers `mat s.ports`'s rank.
+In `run_correctness`, the face-set, parser and work facts are unconditional; when the single
+oracle answer on the wire is `beta2 s.ports`, it recovers the rank for the same duplicate-free
+emitted complex identified by B7.
 
 `TDA.Simplicial.Patch.DecodedHomology` reads homology off the decoded stream. `mem_decoded_iff`
 says that a finite set of natural numbers is decoded exactly when it is the image under `Fin.val`

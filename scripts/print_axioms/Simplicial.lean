@@ -1070,6 +1070,8 @@ import TDA
 #print axioms TDA.Simplicial.Patch.linear_work
 #print axioms TDA.Simplicial.Patch.oracle_decode
 #print axioms TDA.Simplicial.Patch.run_correctness
+#print axioms TDA.Simplicial.Patch.emitColumnCounted_value
+#print axioms TDA.Simplicial.Patch.emitColumnCounted_work
 
 -- Exact threshold source for three-dimensional matching.
 #print axioms TDA.Simplicial.Localization.rows

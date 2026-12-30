@@ -14,7 +14,7 @@ theorem run_correctness (s : Sparse) (oracle : List ℕ → ℕ) :
       (((run s).1.map vertices).toFinset =
         (complex s.ports).faces.image (fun f => f.image Fin.val)) ∧
       (parseWire e.wire = some (run s).1) ∧
-      ((run s).2 + 1 ≤ 4096 * scale s) ∧
+      ((run s).2 + 1 ≤ 8192 * scale s) ∧
       (ans = beta2 s.ports → decodeRank e.columnCount ans = (mat s.ports).rank) := by
   dsimp
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
