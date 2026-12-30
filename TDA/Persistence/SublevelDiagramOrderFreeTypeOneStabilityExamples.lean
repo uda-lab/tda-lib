@@ -152,6 +152,13 @@ private def emptyFilter (V : Type v) :
     intro s t h
     exact ((mem_bot_iff s.val).mp s.property).elim
 
+private def emptyNatFilter (V : Type v) :
+    FilterFunction (⊥ : PreAbstractSimplicialComplex V) ℕ where
+  value s := ((mem_bot_iff s.val).mp s.property).elim
+  mono := by
+    intro s t h
+    exact ((mem_bot_iff s.val).mp s.property).elim
+
 private instance emptyTotalFaces (V : Type v) :
     IsEmpty (TotalFace (⊥ : PreAbstractSimplicialComplex V)) :=
   ⟨fun s => ((mem_bot_iff s.val).mp s.property).elim⟩
@@ -162,6 +169,10 @@ private instance emptyFaces (V : Type v) :
 theorem no_face_diagram_has_no_points (k : Type v) [Field k] (n : ℕ) :
     (dgmOrderFree k (emptyFilter TypeOneVertex) n).points = 0 :=
   dgmOrderFree_empty_faces k (emptyFilter TypeOneVertex) n
+
+example (k : Type v) [Field k] (n : ℕ) :
+    (dgmOrderFree k (emptyNatFilter TypeOneVertex) n).points = 0 :=
+  dgmOrderFree_empty_faces k (emptyNatFilter TypeOneVertex) n
 
 end
 

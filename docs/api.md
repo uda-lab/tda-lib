@@ -249,7 +249,8 @@ the real-grade theorem `dgmOrderFree_eq_dgm` compares with the existing same-uni
 `dgmOrderFree_eq_toSupport` gives the real-grade support relabelling equality.
 `dgmOrderFree_isPositive` applies to every linearly ordered grade type;
 `dgmOrderFree_empty_faces` states that the point multiset is zero over any linearly ordered
-grade type when the total-face type is empty.
+grade type when the total-face type is empty. Its empty-face fixture also instantiates the result
+with grade type `ℕ`.
 
 For real grades, `dgmOrderFree_eq_of_vertexMaps` transports diagrams across mutually inverse
 vertex maps that preserve every sublevel, with hypotheses `[DecidableEq V]` and
@@ -330,7 +331,7 @@ argument. The client fixtures `singleEdge_component_follower_fixture`,
 | `TDA.Sheaf` / `TDA.Sheaf.BandAmplitude` | `isGE_rightDerivedFunctorPlus_obj`, `nonempty_homology_rightDerivedFunctorPlus_of_exact`, `isLE_rightDerivedFunctorPlus_obj_of_exact`, `isLE_pushforwardPlus_toPt_Icc`, `isGE_isLE_pushforwardPlus_toPt_Icc`, `boundedToPlus`, `PreservesBounded`, `PreservesBounded.id`, `PreservesBounded.comp`, `restrictBounded`, `restrictBounded_comp_boundedToPlus`, `whiskerRight_whiskerRight_restrictBounded`, `whiskerLeft_restrictBounded_whiskerLeft`, `restrictBoundedMap`, `restrictBoundedMap_app`, `whiskerRight_restrictBoundedMap`, `restrictBoundedMap_id`, `restrictBoundedMap_comp`, `restrictBoundedIso`, `restrictBoundedIso_hom`, `restrictBoundedIso_inv`, `restrictBoundedId`, `restrictBoundedComp`, `restrictBoundedCompMap`, `whiskerRight_restrictBoundedCompMap`, `restrictBoundedCompMapIso`; `BandConvolution.isGE_T_obj`, `isLE_T_obj`, `isGE_isLE_T_obj`, `preservesBounded_T`, `TB`, `TB_comp_boundedToPlus`, `restrB`, `whiskerRight_restrB`, `restrB_refl`, `restrB_trans`, `T0IsoB`, `whiskerRight_T0IsoB_hom`, `augB`, `whiskerRight_augB`, `augB_eq`, `augB_zero`, `restrB_comp_augB`, `compIsoB`, `whiskerRight_compIsoB_hom` | Degrees are those of the canonical t-structure (`IsGE`, `IsLE`) on `DerivedCategory.Plus`; `Dᵇ` is `DerivedCategory.Bounded`. The general statements are for abelian categories with derived category structures, the source with enough injectives; the derived functor of an exact functor for `F` preserving finite limits and colimits. The band statements take derived category structures on `ℝ` and every `D a`; the upper bound and the bounded functors also on `pt` and every `[u, v]`. See [Amplitude of the band functors](#amplitude-of-the-band-functors). |
 | `TDA.Sheaf` / `TDA.Sheaf.BaseChangePasting` | `pullbackSquareSheaf`, `isIso_pullbackSquareSheaf`, `baseChangeSheaf`, `baseChangeSheaf_app`, `unit_baseChangeSheaf`, `baseChangeSheaf_app_hom_app_top`, `pullbackSquareCochain`, `pullbackSquareCochain_app_hom_f`, `baseChangeCochain`, `baseChangeCochain_app`, `baseChangeCochain_app_hom_f`, `isIso_baseChangeCochain_app`, `pullbackPlusSquare_fac_app`, `pullbackPlusSquare_fac_app_assoc`, `baseChange_app_Q`, `baseChange_comp_app` | Sheaves of `k`-modules over a ring `k : Type` on spaces in `TopCat.{0}`; commutative squares `w : g' ≫ f = f' ≫ g`, and for pasting a second square `w₂ : h' ≫ f' = f'' ≫ h` stacked along the inverse images; derived categories as instance arguments. See [Underived base change and pasting](#underived-base-change-and-pasting). |
 | `TDA.Sheaf` / `TDA.Sheaf.BandBaseChange` | `BandConvolution.baseChangeCochain_fibreEmb_app_hom_f`, `isIso_baseChangeCochain_fibreEmb_app`, `isIso_baseChange_fibreEmb`, `stalkFormula`, `stalkFormula_hom`, `stalkFormula_hom_app_Q` | The fibre square `fibreEmb a y ≫ q a = toPt _ ≫ ptAt y` of the band projection for all `a y : ℝ`, `k : Type` a ring; derived category structures on `D a`, `ℝ`, `pt` and `[y - a, y + a]` as instance arguments. See [Base change on band fibres](#base-change-on-band-fibres). |
-| `TDA.Sheaf` / `TDA.Sheaf.PointDetection` | `rightDerivedFunctorPlusCompHomologyIso`, `isIso_iff_forall_isIso_pullbackPlus_pt`, `isIso_baseChange_congr`, `isIso_baseChange_of_fibres` | Exact functors between abelian categories with derived category structures, the source with enough injectives; sheaves of `k`-modules over a ring `k : Type` on spaces in `TopCat.{0}`, points read through `ptOf x : pt ⟶ X`; commutative squares `w : g' ≫ f = f' ≫ g` with a family of squares `e z ≫ f' = toPt (F z) ≫ ptOf z` over the points of `Y'`; derived categories as instance arguments, for the family `[∀ z, HasDerivedCategory ((F z).Sheaf _)]`. See [Interval fibrations and the fibrewise criterion](#interval-fibrations-and-the-fibrewise-criterion). |
+| `TDA.Sheaf` / `TDA.Sheaf.PointDetection` | `rightDerivedFunctorPlusCompHomologyIso`, `isIso_iff_forall_isIso_pullbackPlus_pt`, `isIso_baseChange_congr`, `isIso_baseChange_of_fibres` | Exact functors between abelian categories with derived category structures, the source with enough injectives; sheaves of `k`-modules over a ring `k : Type` on spaces in `TopCat.{0}`, points read through `ptOf x : pt ⟶ X`; commutative squares `w : g' ≫ f = f' ≫ g` with a family of squares `e z ≫ f' = toPt (F z) ≫ ptOf z` over the points of `Y'`; derived categories as instance arguments, for the family `[∀ z, HasDerivedCategory (TopologicalSheaf (ModuleCat.{0} k) (F z))]`. See [Interval fibrations and the fibrewise criterion](#interval-fibrations-and-the-fibrewise-criterion). |
 | `TDA.Sheaf` / `TDA.Sheaf.IntervalFibration` | `exists_le_eq_zero_of_pullback_eq_zero`, `exists_unit_eq_of_pt`, `exists_preimage_le_of_isClosedMap`; `FibreCoordinate`, `FibreCoordinate.IsFibreParam`, `IsFibreParam.apply_eq`, `IsFibreParam.mem_range_iff`, `IsFibreParam.exists_preimage_le`, `IsFibreParam.exists_unit_eq`, `IsFibreParam.isIso_baseChangeSheaf_app`, `IsFibreParam.isIso_baseChangeCochain_app`, `IsFibreParam.isIso_baseChange`, `IsFibreParam.isZero_H_stalk_pushforwardPlus`; `IntervalFibration`, `IntervalFibration.e_comp`, `t_e`, `mem_range`, `apply_e`, `isIso_baseChangeSheaf_app`, `isIso_baseChange`, `stalkFormula`, `stalkFormula_hom`, `isZero_H_stalk_pushforwardPlus`; `isIso_baseChange_of_isFibreParam`; `IntervalFibration.isIso_derivedUnit` | Continuous `π : X ⟶ Y` in `TopCat.{0}` with a fibre coordinate `t : C(X, ℝ)` (`(π, t)` inducing, `π` closed); fibre parametrisations `ε : [u, v] ⟶ X` for all `u v : ℝ`, empty and one-point intervals included; the derived unit statement for nonempty fibres `lo y ≤ hi y` at every `y`; `k : Type` a ring; derived category structures on `X`, `Y`, `pt` and the fibre interval as instance arguments. See [Interval fibrations and the fibrewise criterion](#interval-fibrations-and-the-fibrewise-criterion). |
 | `TDA.Sheaf` / `TDA.Sheaf.BandComposition` | `BandConvolution.bandChain`, `mem_bandChain`, `isClosed_bandChain`, `Z`, `dist_le_add_of_mem_bandChain`, `pr₁₂`, `pr₂₃`, `pr₁₃`, `coe_pr₁₂_apply`, `coe_pr₂₃_apply`, `coe_pr₁₃_apply`, `pr₁₂_q`, `pr₁₃_p`, `pr₁₃_q`, `isProperMap_pr₂₃`, `isProperMap_pr₁₃`; `fibreCoordinate_pr₂₃`, `fibreCoordinate_pr₂₃_t`, `fibreEmb₂₃`, `coe_fibreEmb₂₃_apply`, `isFibreParam_fibreEmb₂₃`, `intervalFibration_pr₂₃`, `intervalFibration_pr₂₃_e`, `lo_le_hi_pr₂₃`; `fibreCoordinate_pr₁₃`, `fibreCoordinate_pr₁₃_t`, `fibreEmb₁₃`, `coe_fibreEmb₁₃_apply`, `isFibreParam_fibreEmb₁₃`, `intervalFibration_pr₁₃`, `intervalFibration_pr₁₃_e`, `lo_le_hi_pr₁₃`; `isIso_baseChange_pr₁₂_q`, `isIso_derivedUnit_pr₁₃`, `TCompRestr`, `TCompRestr_eq`, `TCompRestr_app`, `isIso_TCompRestr`, `TComp`, `TComp_hom_app_TCompRestr`, `TComp_inv_app` | `Z a b = {(x, y, z) ∈ ℝ³ | dist x y ≤ a ∧ dist y z ≤ b}` as `TopCat.{0}`, all `a b : ℝ` for the spaces, maps, interval fibrations and the base change; nonempty fibres, the derived unit of `pr₁₃`, `isIso_TCompRestr` and `TComp` for `0 ≤ a`, `0 ≤ b`; `k : Type` a ring; derived category structures on `ℝ`, every `D a`, every `Z a b`, `pt` and every `[u, v]` as instance arguments. See [The composition isomorphism of the band functors](#the-composition-isomorphism-of-the-band-functors). |
 | `TDA.Sheaf` / `TDA.Sheaf.BandCompositionLaws` | `BandConvolution.inclZ`, `pr₁₃Of`, `pr₁₃Of_zero_add`, `pr₁₃Of_add_zero`, `TCompCounit`, `TCompCounit_eq`, `TComp_hom_app_TCompRestr_eq`, `TComp_hom_app_TCompRestr_eq_assoc`, `restr_TCompRestr`, `whiskerRight_restr_TComp_hom`, `whiskerLeft_restr_TComp_hom`, `hcomp_restr_TComp_hom`, `eqToHom_TCompRestr`, `T0Iso_eq_corrUnitIso`, `T0Iso_inv_TCompCounit`, `eqToHom_TCompRestr_zero_add`, `TCompOfEq`, `TCompOfEq_rfl`, `TCompOfEq_hom`; `TCompB`, `whiskerRight_TCompB_hom`, `eq_of_whiskerRight_boundedToPlus`, `whiskerRight_restrB_TCompB_hom`, `whiskerLeft_restrB_TCompB_hom`, `hcomp_restrB_TCompB_hom` | `0 ≤ a`, `0 ≤ b` for the composition isomorphism, `a ≤ a'`, `b ≤ b'` for the radius maps, `a + b = c` for `pr₁₃Of` and `TCompOfEq`; `k : Type` a ring; derived category structures on `ℝ`, every `D a`, every `Z a b`, `pt` and every `[u, v]` as instance arguments. See [Laws of the composition isomorphism](#laws-of-the-composition-isomorphism). |
@@ -2838,12 +2839,12 @@ right cells are distinct by `strict_and_right_samples_in_distinct_cells`.
 `AffineSwitch.SameCell.mono_of_subset` restricts a sign cell from a larger grade set to any
 subset, allowing the union arrangement of two presentations to carry both fixed slice templates.
 `MatrixPresentation.weightedSliceBottleneck_active_cost_on_cell` applies the token matching
-theorem to the actual ordinary slice diagrams. When their essential counts agree, one occurrence
-matching attains the ordinary bottleneck throughout every positive part of the cell, and the
-weighted bottleneck is identically zero or one selected endpoint or deletion cost. The selected
-grades lie in the union grade set; the cost is the difference of their active affine forms divided
-by `δ * max 1 m`, where `δ` is `1` for endpoints or `2` for a finite-token deletion. The
-comparisons include zero costs and ties. Unequal essential counts give `⊤` by
+theorem to the actual ordinary slice diagrams. When their coefficient-cokernel finranks agree,
+one occurrence matching attains the ordinary bottleneck throughout every positive part of the cell,
+and the weighted bottleneck is identically zero or one selected endpoint or deletion cost. The
+selected grades lie in the union grade set; their cost is the absolute difference of the active
+affine forms divided by `δ * max 1 m`. Here `δ` is `1` for endpoints or `2` for a finite-token deletion.
+The comparisons include zero costs and ties. Unequal coefficient-cokernel finranks give `⊤` by
 `PositiveAffineLine.weightedSliceBottleneck_eq_top_of_coefficientCokernel_finrank_ne`.
 `MatrixPresentation.ordinaryBarcode_regrade_orderIso` transports the actual ordinary barcode
 through every order isomorphism of `ℝ`. The actual-diagram fixture
@@ -2867,7 +2868,8 @@ equivalence from the client type onto the template's finite occurrence type, and
 label. When a client knows the finite part of the actual slice barcode at the sample line and
 the injectivity condition holds there, these bridges and `OccurrenceMatching.cost_relabel` reindex
 the matching returned by `MatrixPresentation.weightedSliceBottleneck_active_cost_on_cell` to the
-client's own active labels and keep its cost equal to the ordinary bottleneck throughout the cell.
+client's own active labels and keep its cost equal to the ordinary bottleneck throughout the
+positive-slope part of the cell.
 `SliceOccurrenceLabelClientExamples` does this for two one-generator, one-relation presentations
 with different relation grades, at two parameters of one joint sign cell.
 
@@ -3688,7 +3690,8 @@ families with repeated births and empty summand sets.
 The fixtures in `TDA.Persistence.InterleavingComplexity.CompressExamples` construct a
 zero-shift interleaving whose block lifts project to the non-permutation binary shear, test a
 missing-target-slot constraint, and exercise one-slot and zero-summand families. This is an
-independent construction and makes no paper-equivalence claim.
+independent construction and makes no paper-equivalence claim. The shear fixture ties the
+projected matrix to the `A` block of the certificate and an explicit `MatrixPair` witness.
 
 ### Expanding masked inverses to certificates
 
@@ -3748,7 +3751,9 @@ otherwise. `emit_iff` identifies positive emitted instances with `GoodSat`;
 `parse_encodePresentation` proves two encoded copies recover the raw pair exactly.
 The two-clause sparse-name input in `TDA.Persistence.InterleavingComplexityWireClientExamples`
 has 210,309,040 generator grades in its left staircase presentation before their `PointCode`
-list is materialized.
+list is materialized. For this valid input, projecting the emitted `List PointCode` was stopped by
+the recorded 3,500 MiB guard at 3,513 MiB, so its runtime value remains unresolved. The valid-input
+client establishes membership and size at proof level (`emit_iff`, `wireSize_emit_bound_explicit`).
 `parse_emitMask` and `validate_emitMask` recover the raw and validated staircase presentations.
 `wireSize` counts one bit per Boolean, `2 * Nat.size k + 1` bits per natural `k`, one framing
 bit per list entry and one terminator per list; product sizes add. `wireSize_emitMask_bound`
@@ -3795,14 +3800,21 @@ validated input with an exact `wireBits` length, acceptance is equivalent to val
 decoded certificate at unit shift, including its six support masks and four matrix equations.
 `TDA.Persistence.InterleavingComplexity.wireCertificateCheck_poly` certifies that exact checker
 under `encProd encPair encBits` to `encBool`.
+
+The complexity-class results below belong to the separate Frontier package under `frontier/`;
+root `TDA` does not import that package.
+
 `TDAFrontier.Persistence.InterleavingComplexity.Membership` adds the total `verify` wrapper,
 which checks the exact certificate prefix and requires a false suffix. `verify_iff` states its
 parser, prefix and checker semantics; `verify_exactLength_iff` gives the exact witness length
 `2 * (n + 1)^2` for encoded input length `n`; `verify_poly` certifies the full wrapper and
 `one_mem_NP` proves membership of the validated rational input problem in NP. The proof-level
 fixtures check the empty, one-generator, repeated-generator, boundary-short-prefix, ragged-row,
-zero-denominator and unsupported-coefficient cases. Their accepted input/witness lengths are
-7/128, 349/245000 and 691/957728, with prefix lengths 0, 2 and 8.
+zero-denominator and unsupported-coefficient cases. The three padded fixtures for the empty,
+one-generator and repeated-generator pairs have input/exact-witness lengths 7/128, 349/245000 and
+691/957728, and prefix lengths 0, 2 and 8, respectively. `verify_exactLength_iff` gives an
+accepted padded witness of the prescribed length for each input in `problem`. The separate
+boundary fixture accepts a one-bit witness.
 
 `TDAFrontier.Persistence.InterleavingComplexity.Hardness` defines the injective `encMask`
 encoding for dimension-tagged inverse masks and the exact carrier encodings for producer stages.
@@ -3836,18 +3848,25 @@ both birth lists, the row `ridx 0 0 2` with grade `(16, 0)` and coefficients
 directed costs `3` and `1`.
 
 `reduceSAT` is the total ordinary reduction `emit`; its certificate `reduceSAT_poly` covers the
-malformed zero-denominator output as well as valid syntax. `reduceSAT_iff` identifies exact-three
-SAT with membership in `problem`, and `one_npComplete` proves NP-completeness under `encPair`.
-`pairHasDistance z d` requires that `z` parse and validate to a pair whose coordinate interleaving
-distance is exactly `d`. `distancePromise` separates exact distances `1` and `3`.
+malformed zero-denominator output as well as valid syntax. `reduceSAT_iff` identifies `EUThreeSAT`
+with membership in `problem`. The language `problem` consists of pair codes under `encPair` that
+parse and validate to rationally graded F₂ presentations admitting a witnessed coordinate
+1-interleaving; `one_npComplete` proves it NP-complete under `encPair`. `pairHasDistance z d`
+requires that `z` parse and validate to a pair whose coordinate interleaving distance is exactly
+`d`. `distancePromise` is the exact 1-versus-3 promise over those validated pairs, and
+`distancePromise_npHard` proves its hardness under `encPair` from `EUThreeSAT`.
 `reduceSATPromise` uses the ordinary emitted pair on valid syntax and the validated one-entry mask
 with a forward ban and no reverse ban on invalid syntax. `reduceSATPromise_poly` certifies its
 total computation, and `reduceSATPromise_yes_distance` and `reduceSATPromise_no_distance` state
 the exact distance of each language side. `reduceSATPromise_reduces` and `distancePromise_npHard`
 give its promise reduction and the resulting hardness.
 `estimateCutoff_poly` certifies the rational test `e z < 3`. Under the stated one-sided estimator
-bounds on every promised pair, `estimator_separates` puts `distancePromise` in `PromiseP encPair`,
-and `estimator_implies_P_eq_NP` concludes `P enc = NP enc` for every source encoding.
+bounds on every promised pair, both `estimator_separates` and `estimator_implies_P_eq_NP` assume
+`ComputableInPolyTime e encPair encRat` and `1 ≤ c < 3`. The yes-side bounds are
+`1 ≤ ENNReal.ofReal (e z) ≤ c * 1`; the no-side bounds are
+`3 ≤ ENNReal.ofReal (e z) ≤ c * 3`. `estimator_separates` puts `distancePromise` in
+`PromiseP encPair`, and `estimator_implies_P_eq_NP` concludes `P enc = NP enc` for every source
+encoding.
 `HardnessExamples` checks the invalid repeated-variable clause, all eight sign vectors, the empty
 CNF, sparse labels at and above `2^100`, the producer equations for the two nontrivial masks, the
 fixed NO wire shape, and strict rejection of equality at `3`.
@@ -8265,7 +8284,8 @@ on every raw code. Both scans check exact block counts, false vertex markers and
 against adjacent widths. The TDA wire bridges `TDA.Reeb.Complexity.readPair_isSome_eq` and
 `TDA.Reeb.Complexity.readR_layer_reads` expose the raw diagram reads;
 `TDA.Reeb.Complexity.WireDiagram.read_asMerge_isSome_eq` identifies merge acceptance with a
-singleton terminal level and ascending left indices in every gap. `validMerge_poly` certifies the
+singleton terminal level and, after successful layer parsing, left indices in each gap that
+enumerate all lower vertices in order. `validMerge_poly` certifies the
 existing `validMerge` validator, alongside `validPair_poly` and `validReeb_poly`: the pair scan
 uses `encIso`, and the Reeb and merge certificates use `encDecision`. Reeb syntax preserves
 parallel arc occurrences; merge syntax rejects repeated left indices.
@@ -8390,10 +8410,9 @@ witness when only one diagram has tokens.
 
 #### Membership in NP
 
-Import `TDAFrontier.Reeb.Complexity.Membership` for `reeb_mem_NP` and `merge_mem_NP`: deciding
-whether two diagrams on a common grid have a Reeb interleaving at a given rational radius, and
-deciding the strict-cut merge interleaving, are in NP under the encoding `encDecision`. Both
-languages contain valid codes only.
+Import `TDAFrontier.Reeb.Complexity.Membership` for `reeb_mem_NP` and `merge_mem_NP`: these NP
+results use `encDecision` for valid finite common-grid codes, with the nonnegative rational radius
+supplied in the input. The merge language also requires valid merge syntax.
 
 A certificate for `x` has the length `membershipBound.eval (encDecision x).length`, which is
 `20 * (L + 1) ^ 4` for a code of `L` bits. Its first `payload x` bits are a witness for
@@ -8404,8 +8423,9 @@ directly. `verifyR_poly` and `verifyM_poly` are the machine certificates.
 ### NP-completeness of Reeb and merge interleavings
 
 Import `TDAFrontier.Reeb.Complexity.Hardness` for `reeb_npComplete` and `merge_npComplete`:
-deciding a Reeb interleaving at a given rational radius, and deciding a strict-cut merge
-interleaving, are NP-complete under the encoding `encDecision`.
+Reeb interleaving and strict-cut merge interleaving are NP-complete under `encDecision` for valid
+finite common-grid codes with the nonnegative rational radius supplied in the input. The merge
+language also requires valid merge syntax.
 `reeb_fourHeightUnitRadius_npHard` and `merge_fourHeightUnitRadius_npHard` state that both
 problems are NP-hard already for the codes with the heights `0, 3, 4, 5` and radius one, which
 `fourHeightUnitRadius` describes.
@@ -14599,7 +14619,7 @@ degenerate cuts, and a maximum attained on a box side.
 Import `TDA.Persistence.PositiveSlopeBoxCandidates` to apply these results to slice costs on a
 closed slope/intercept box `B` with `0 < B.pLo`. `positiveSlopeRealValue X Y (m, b)` is the real
 value of the weighted slice bottleneck on the line of slope `m > 0` and intercept `b`, and zero at
-nonpositive slopes. With equal essential counts the bottleneck is finite
+nonpositive slopes. With equal coefficient-cokernel finranks the bottleneck is finite
 (`ofReal_positiveSlopeRealValue`) and `positiveSlopeRealValue_continuousOn` gives continuity at
 positive slopes. `positiveSlopeForms X Y B` consists of the affine-switch cuts of the two grade
 sets, which include the cut at slope one, and the four box sides
@@ -14609,8 +14629,9 @@ lie in one `AffineSwitch.SameCell` (`sameCell_of_positiveSlopeForms_signVector_e
 `MatrixPresentation.weightedSliceBottleneck_active_cost_on_cell` into the formula required on
 every open sign class: the value zero, or an absolute affine numerator over `δ` at slopes at most
 one and over `δ` times the slope at larger slopes. `exists_positiveSlope_candidate_dominating`
-is the resulting bound of every value on `B` by the value at a candidate point.
-`TDA.Persistence.PositiveSlopeBoxClientExamples` uses these premises on `[1, 2] × [-1, 1]`.
+is the resulting bound of `positiveSlopeRealValue X Y` at every point of `B` by its value at a
+candidate point. `TDA.Persistence.PositiveSlopeBoxClientExamples` uses these premises on
+`[1, 2] × [-1, 1]`, including a direct application at the lower-left boundary of the box.
 
 ## Finite affine endpoint-cost arrangement
 

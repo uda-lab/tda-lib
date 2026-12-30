@@ -110,6 +110,29 @@ private theorem blockShearInterleaving :
 example : MatrixPair 0 commonBirth commonBirth :=
   compress 0 (by norm_num) blockShearInterleaving
 
+example :
+    ∃ C : Cert (presentation commonBirth) (presentation commonBirth),
+      ValidAt 0 (presentation commonBirth) (presentation commonBirth) C ∧
+        ∃ a b : Matrix (Fin 2) (Fin 2) F,
+          allowed 0 commonBirth commonBirth a ∧ allowed 0 commonBirth commonBirth b ∧
+            b * a = 1 ∧ a * b = 1 ∧
+              sumSlots commonBirth * C.A = a * sumSlots commonBirth := by
+  refine ⟨blockShearCertificate, blockShearCertificate_valid,
+    binaryShear, binaryShear, ?_, ?_, ?_, ?_, ?_⟩
+  · intro j i hai t
+    refine ⟨0, ?_⟩
+    intro c
+    simp [commonBirth, realBirth, CoordinateShift.translation]
+  · intro j i hai t
+    refine ⟨0, ?_⟩
+    intro c
+    simp [commonBirth, realBirth, CoordinateShift.translation]
+  · decide
+  · decide
+  · change sumSlots commonBirth * blockShearLift =
+      binaryShear * sumSlots commonBirth
+    decide
+
 example (i t : Fin 2) : D (presentation commonBirth) (idx i t) (ridx i t t) = 0 := by
   simp [D_presentation_apply, CharTwo.add_self_eq_zero]
 

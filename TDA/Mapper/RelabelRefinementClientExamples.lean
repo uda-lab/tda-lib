@@ -1,9 +1,6 @@
 import TDA.Persistence.SublevelDiagramOrderFreeTransport
 import TDA.Topology.MultiNerveMapDecidableEq
-import TDA.Mapper.MultiNerveRefinementDecidableEq
-import TDA.Mapper.RefinementHomologyOrderFreeCompanions
-import TDA.Mapper.GraphPLConstructibleHeight
-import TDA.Mapper.GraphPLReebExtremal
+import TDA.Mapper
 import TDA.Reeb.ComponentsDiscrete
 import TDA.Reeb.FunctionalDistortionComparison
 import TDA.Simplicial.H0Augmentation
@@ -444,6 +441,59 @@ private theorem line_iso_point :
   · rw [Nat.card_congr (pointIndexEquiv 1), Nat.card_congr (Equiv.subtypeUnivEquiv fun b => by
       cases b <;> norm_num [pointHeight, pointTower])]
     simp
+
+example :
+    (mapperHomologyPModuleOrderFree ℚ (ContinuousMap.id ℝ) lineTower lineRefinement 0).obj
+        (1 : Fin 2) =
+      simplicialHomologyOrderFree
+        (mapper (ContinuousMap.id ℝ) (lineTower (1 : Fin 2))) ℚ 0 :=
+  mapperHomologyPModuleOrderFree_obj ℚ (ContinuousMap.id ℝ) lineTower lineRefinement 0
+    (1 : Fin 2)
+
+example :
+    structureMap
+        (mapperHomologyPModuleOrderFree ℚ (ContinuousMap.id ℝ) lineTower lineRefinement 0)
+        (show (0 : Fin 2) ≤ 1 from by decide) =
+      simplicialHomologyMapOrderFree ℚ 0
+        (mapperMap (ContinuousMap.id ℝ)
+          (lineRefinement (show (0 : Fin 2) ≤ 1 from by decide))) :=
+  structureMap_mapperHomologyPModuleOrderFree ℚ (ContinuousMap.id ℝ) lineTower lineRefinement 0
+    (show (0 : Fin 2) ≤ 1 from by decide)
+
+example : Nonempty
+    (mapperHomologyPModuleOrderFree ℚ (ContinuousMap.id ℝ) lineTower lineRefinement 0 ≅
+      mapperHomologyPModuleOrderFree ℚ pointHeight pointTower pointRefinement 0) := by
+  have hlineBarcode :
+      mapperBarcodeOrderFree ℚ (ContinuousMap.id ℝ) lineTower lineRefinement 0 =
+        {bar02, bar12} :=
+    barcode_of_one_then_two _ _ _ lineTower_disjoint
+      (by rw [Nat.card_congr (lineIndexEquiv 0)]; simp)
+      (by rw [Nat.card_congr (lineIndexEquiv 1)]; simp)
+  have hpointBarcode :
+      mapperBarcodeOrderFree ℚ pointHeight pointTower pointRefinement 0 = {bar02, bar12} :=
+    barcode_of_one_then_two _ _ _ (fun _ i j hij => absurd (Subsingleton.elim i j) hij)
+      (by
+        rw [Nat.card_congr (pointIndexEquiv 0), Nat.card_eq_one_iff_exists]
+        refine ⟨⟨false, by norm_num [pointHeight, pointTower]⟩, ?_⟩
+        rintro ⟨b, hb⟩
+        cases b
+        · rfl
+        · norm_num [pointHeight, pointTower] at hb)
+      (by
+        rw [Nat.card_congr (pointIndexEquiv 1), Nat.card_congr (Equiv.subtypeUnivEquiv fun b => by
+          cases b <;> norm_num [pointHeight, pointTower])]
+        simp)
+  have hbar := hlineBarcode.trans hpointBarcode.symm
+  have hlineRanks :=
+    (mapperBarcodeOrderFree_eq_iff ℚ (ContinuousMap.id ℝ) lineTower lineRefinement 0
+      (mapperBarcodeOrderFree ℚ pointHeight pointTower pointRefinement 0)).mp hbar
+  have hpointRanks :=
+    (mapperBarcodeOrderFree_eq_iff ℚ pointHeight pointTower pointRefinement 0
+      (mapperBarcodeOrderFree ℚ pointHeight pointTower pointRefinement 0)).mp rfl
+  apply iso_of_equal_ranks ℚ (ContinuousMap.id ℝ) pointHeight lineTower pointTower
+    lineRefinement pointRefinement 0
+  intro q t h
+  exact (hlineRanks q t h).trans (hpointRanks q t h).symm
 
 end Modules
 
