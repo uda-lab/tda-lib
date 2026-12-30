@@ -382,6 +382,10 @@ example : (emitColumnCounted 3 5 (List.replicate 5 (0 : Fin 1))).value =
     emitColumn 3 5 (List.replicate 5 (0 : Fin 1)) (by simp) := by
   decide
 
+example : (emitColumnCounted 3 20 (List.replicate 20 (0 : Fin 1))).value =
+    emitColumn 3 20 (List.replicate 20 (0 : Fin 1)) (by simp) := by
+  decide +kernel
+
 example : (emitColumnCounted 3 20 (List.replicate 20 (0 : Fin 1))).work =
     2539 * 20 + 820 := by
   exact emitColumnCounted_work 3 20 _ (by simp)
