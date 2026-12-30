@@ -691,6 +691,34 @@ import Lean
 def stop? := "module stop theorem end"
 theorem TDA.Fixture.target : True := by sorry
 EOF
+comparator_sorry_guard_case adjacent_hash_commands 1 TDA.Fixture.target \
+  'unexpected command keyword #check' <<'EOF'
+theorem TDA.Fixture.target : True := by sorry
+#check Nat#check Nat
+EOF
+comparator_sorry_guard_case separate_hash_commands 0 <<'EOF'
+theorem TDA.Fixture.target : True := by sorry
+#check Nat
+#check Nat
+EOF
+comparator_sorry_guard_case duplicate_escaped_declaration 1 TDA.Fixture.target \
+  'declaration requires an unescaped name on its row' <<'EOF'
+theorem TDA.Fixture.target : True := by sorry
+theorem TDA.Fixture.«target» : True := trivial
+EOF
+comparator_sorry_guard_case duplicate_split_declaration 1 TDA.Fixture.target \
+  'declaration requires an unescaped name on its row' <<'EOF'
+theorem TDA.Fixture.target : True := by sorry
+theorem
+  TDA.Fixture.target : True := trivial
+EOF
+comparator_sorry_guard_case escaped_namespace_name 1 TDA.Fixture.target \
+  'namespace name must be unescaped' <<'EOF'
+theorem TDA.Fixture.target : True := by sorry
+namespace «Fixture»
+def helper : Nat := 0
+end «Fixture»
+EOF
 if [ "$csfail" -eq 0 ]; then
   echo "Comparator sorry guard self-test OK ($csn mode checks across $cscases fixtures)"
 else

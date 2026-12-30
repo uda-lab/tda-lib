@@ -35,9 +35,10 @@ COMMAND_RE = re.compile(rf"\s*(?P<kind>[A-Za-z_#][A-Za-z0-9_#]*)(?![{IDENT_CHAR}
 VISIBILITY_WORD = re.compile(
     rf"(?<![{IDENT_CHAR}])(?:private|protected)(?![{IDENT_CHAR}])"
 )
-# Match standalone code words, including hash commands, outside qualified identifiers.
+# A hash starts a command token even when attached to the preceding word.
 CODE_WORD = re.compile(
-    rf"(?<![{IDENT_CHAR}#.])#?[A-Za-z_][A-Za-z0-9_#]*(?![{IDENT_CHAR}#]|\.[{IDENT_CHAR}«])"
+    rf"#[A-Za-z_][A-Za-z0-9_]*(?![{IDENT_CHAR}])"
+    rf"|(?<![{IDENT_CHAR}#.])[A-Za-z_][A-Za-z0-9_]*(?![{IDENT_CHAR}]|\.[{IDENT_CHAR}«])"
 )
 WORD_START = re.compile(r"\s*(?:[^\W\d]|«)")
 UNSUPPORTED = {"public", "simproc"}
@@ -250,6 +251,9 @@ def check_file(path: Path, root: Path, scanner: Path,
             if kind == "namespace":
                 raw = simple_name(rest)
                 if raw:
+                    # Reject escaped namespace names because the scanner hides their spelling.
+                    if "«" in raw:
+                        errors.append(f"{path}:{line_no}: namespace name must be unescaped")
                     components = raw.split(".")
                     if any(not component for component in components):
                         errors.append(
@@ -304,12 +308,24 @@ def check_file(path: Path, root: Path, scanner: Path,
             if kind in DECLARATIONS:
                 raw_name = declaration_name(rest)
                 full_name = None
+                # Reject named declarations without an unescaped name on the command row,
+                # since the scanner hides escaped spellings and attribution is row-based.
                 # A fully qualified name attributed to two named declarations rejects.
-                if raw_name and kind != "example" and not raw_name.startswith(("{", "⦃")):
-                    attributed_name = full_decl_name(current_namespace(scopes), raw_name)
-                    if attributed_name in seen_names:
-                        errors.append(f"{path}:{line_no}: duplicate declaration {attributed_name}")
-                    seen_names.add(attributed_name)
+                anonymous_instance = kind == "instance" and rest.startswith(
+                    (":", "(", "[", "{", "⦃")
+                )
+                if kind != "example" and not anonymous_instance:
+                    if not raw_name or "«" in raw_name:
+                        errors.append(
+                            f"{path}:{line_no}: declaration requires an unescaped name on its row"
+                        )
+                    else:
+                        attributed_name = full_decl_name(current_namespace(scopes), raw_name)
+                        if attributed_name in seen_names:
+                            errors.append(
+                                f"{path}:{line_no}: duplicate declaration {attributed_name}"
+                            )
+                        seen_names.add(attributed_name)
                 if (raw_name and kind in {"theorem", "lemma"}
                         and not modifiers.intersection({"private", "local", "protected"})):
                     full_name = full_decl_name(current_namespace(scopes), raw_name)
