@@ -51,7 +51,7 @@ theorem nat_one_is_unused : 1 ∉ usedVertices natSingletonComplex := by
   rw [hface] at hs
   norm_num [natSingletonFace] at hs
 
-theorem nat_ambient_is_infinite : Infinite Nat := inferInstance
+theorem nat_ambient_is_infinite : Set.Infinite (Set.univ : Set Nat) := Set.infinite_univ
 
 private def natPair : PreAbstractSimplicialComplex Nat :=
   singletonFace 0 ⊔ singletonFace 1

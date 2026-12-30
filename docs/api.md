@@ -265,8 +265,8 @@ stability under same-label point displacement. The examples are
 `nat_singleton_ordered_diagram_agrees`, `nat_one_is_unused`, `nat_ambient_is_infinite`,
 `no_face_diagram_has_no_points`,
 `hollow_triangle_repeated_face_grades`, and `cech_stability_client`. They cover independent
-label and coefficient universes, unused labels, empty complexes, repeated face grades, and the
-Cech bound.
+label and coefficient universes, unused labels, the infinitude of the ambient `Nat` carrier,
+empty complexes, repeated face grades, and the Cech bound.
 
 ### Height-map pairs from graph interleavings
 

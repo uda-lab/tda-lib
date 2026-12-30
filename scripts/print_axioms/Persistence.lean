@@ -11043,6 +11043,9 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.Reduction.persistencePairDiagram_points_eq_finitePart_dgm
 #print axioms TDA.Persistence.Reduction.mem_finitePart_dgm_iff_exists_isPersistencePair
 #print axioms TDA.Persistence.Reduction.bottleneck_persistencePairDiagram_le_of_abs_sub_le
+#print axioms TDA.Persistence.finitePart_finiteEmbed
+#print axioms TDA.Persistence.essentialPart_finiteEmbed
+#print axioms TDA.Persistence.finitePart_essentialEmbed
 
 #print axioms TDA.Persistence.InterleavingComplexity.idx_value
 #print axioms TDA.Persistence.InterleavingComplexity.ridx_value

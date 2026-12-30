@@ -77,20 +77,26 @@ private theorem filterMap_none {β γ : Type*} (s : Multiset β) :
   | empty => rfl
   | @cons a s ih => simpa using ih
 
-private theorem finitePart_finiteEmbed {α : Type u} [LinearOrder α]
-    (s : Multiset (α × α)) : finitePart (s.map finiteEmbed) = s := by
+/-- Mapping finite points into `WithTop` preserves the finite-part multiset. -/
+theorem finitePart_finiteEmbed {α : Type u} [LinearOrder α]
+    (s : Multiset (α × α)) :
+    finitePart (s.map fun p => (p.1, (p.2 : WithTop α))) = s := by
   rw [finitePart, Multiset.filterMap_map]
-  simpa only [finiteEmbed, Function.comp_def] using (Multiset.filterMap_some s)
+  simpa only [Function.comp_def] using (Multiset.filterMap_some s)
 
-private theorem finitePart_essentialEmbed {α : Type u} [LinearOrder α]
-    (s : Multiset α) : finitePart (s.map essentialEmbed) = 0 := by
+/-- Mapping essential births to `⊤` contributes no finite points. -/
+theorem finitePart_essentialEmbed {α : Type u} [LinearOrder α]
+    (s : Multiset α) :
+    finitePart (s.map fun b => (b, (⊤ : WithTop α))) = 0 := by
   rw [finitePart, Multiset.filterMap_map]
-  simpa only [essentialEmbed, Function.comp_def] using (filterMap_none (γ := α × α) s)
+  simpa only [Function.comp_def] using (filterMap_none (γ := α × α) s)
 
-private theorem essentialPart_finiteEmbed {α : Type u} [LinearOrder α]
-    (s : Multiset (α × α)) : essentialPart (s.map finiteEmbed) = 0 := by
+/-- Mapping finite points into `WithTop` contributes no essential births. -/
+theorem essentialPart_finiteEmbed {α : Type u} [LinearOrder α]
+    (s : Multiset (α × α)) :
+    essentialPart (s.map fun p => (p.1, (p.2 : WithTop α))) = 0 := by
   rw [essentialPart, Multiset.filterMap_map]
-  simpa only [finiteEmbed, Function.comp_def] using (filterMap_none (γ := α) s)
+  simpa only [Function.comp_def] using (filterMap_none (γ := α) s)
 
 private theorem essentialPart_essentialEmbed {α : Type u} [LinearOrder α]
     (s : Multiset α) : essentialPart (s.map essentialEmbed) = s := by
@@ -120,8 +126,8 @@ theorem finitePart_orderedQ {α : Type u} [LinearOrder α] (m n : ℕ)
     finitePart (orderedQ m n z).points =
       (Multiset.ofList (List.ofFn z.1)).filter (fun p => p.1 ≠ p.2) := by
   change finitePart (((Multiset.ofList (List.ofFn z.1)).filter
-    (fun p => p.1 ≠ p.2)).map finiteEmbed +
-    (Multiset.ofList (List.ofFn z.2)).map essentialEmbed) = _
+    (fun p => p.1 ≠ p.2)).map (fun p => (p.1, (p.2 : WithTop α))) +
+    (Multiset.ofList (List.ofFn z.2)).map (fun b => (b, (⊤ : WithTop α)))) = _
   rw [finitePart_add, finitePart_finiteEmbed, finitePart_essentialEmbed, add_zero]
 
 theorem essentialPart_orderedQ {α : Type u} [LinearOrder α] (m n : ℕ)
@@ -129,7 +135,7 @@ theorem essentialPart_orderedQ {α : Type u} [LinearOrder α] (m n : ℕ)
     essentialPart (orderedQ m n z).points =
       Multiset.ofList (List.ofFn z.2) := by
   change essentialPart (((Multiset.ofList (List.ofFn z.1)).filter
-    (fun p => p.1 ≠ p.2)).map finiteEmbed +
+    (fun p => p.1 ≠ p.2)).map (fun p => (p.1, (p.2 : WithTop α))) +
     (Multiset.ofList (List.ofFn z.2)).map essentialEmbed) = _
   rw [essentialPart_add, essentialPart_finiteEmbed, essentialPart_essentialEmbed, zero_add]
 
