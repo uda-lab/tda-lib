@@ -119,6 +119,10 @@ cross-version compatibility promise.
   `emitVC_poly`, `reduceVC_poly`), and concludes that deciding the pair threshold `morseYes` is
   NP-hard under `encMorse` (`reduceVC_reducible`, `morse_hard`).
 
+- The source register records the Reeb, sparse-rank, homology-localization and optimal-Morse
+  complexity references as metadata-only, with comparisons between the current Lean statements
+  and the article text outstanding.
+
 - `TDA.Simplicial.BinaryCoordinates` holds the binary boundary formulas `boundaryMatrix_binary`,
   `boundary_apply_binary` and `mem_coordinateCycles_binary`, with unchanged names and statements.
   `TDA.Simplicial.Patch.pair_of_card_two_subset_triple` and
