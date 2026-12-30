@@ -55,19 +55,24 @@ def is_build_relevant(path: bytes) -> bool:
     return path.startswith(b"scripts/") or path.startswith(b".github/workflows/")
 
 
-# The scripts the hosted `frontier` job runs: `scripts/check.sh --frontier` and every guard,
-# audit and helper it calls (its Lean inputs end in `.lean`).
+# The scripts and fixed Lean inputs used by the hosted `frontier` job, starting at
+# `scripts/check.sh --frontier` and following its guard, audit and helper calls.
 FRONTIER_GATE_SCRIPTS = (
     b"scripts/check.sh", b"scripts/check-no-sorry.sh", b"scripts/check-no-custom-axiom.sh",
     b"scripts/check-no-include-str.sh",
     b"scripts/check-transient-artifacts.sh", b"scripts/check-conflict-markers.sh",
     b"scripts/check-no-bare-mathlib-import.sh", b"scripts/check-root-aggregator.sh",
     b"scripts/check-mathlib-cache.sh",
+    b"scripts/check_axiom_coverage.lean",
     b"scripts/lean-code-scan.awk", b"scripts/check-axioms.sh", b"scripts/check-axiom-coverage.sh",
     b"scripts/lean.sh", b"scripts/lib/build-lock.sh", b"scripts/lib/build-resources.py",
     b"scripts/lib/lake-artifact-cache.sh", b"scripts/lib/resources.sh",
+    b"scripts/lib/all-declarations-sorry-audit.lean",
+    b"scripts/lib/build-change-classifier.py",
     b"scripts/lib/comparator-coverage.py",
+    b"scripts/lib/comparator-coverage-body.lean",
     b"scripts/lib/check-comparator-sorry.py",
+    b"scripts/lib/write-sorry-markers.sh",
 )
 
 
