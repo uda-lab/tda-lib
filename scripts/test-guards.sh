@@ -852,6 +852,48 @@ def helper : Unit := ()
 instance
   (priority := 100) helper : Inhabited Unit := ⟨()⟩
 EOF
+comparator_sorry_guard_case anonymous_instance_next_row_multiline_priority_name 1 \
+  TDA.Fixture.target 'declaration requires an unescaped name on its row' <<'EOF'
+theorem TDA.Fixture.target : True := by sorry
+instance
+  (
+    priority := 100) helper : Inhabited Unit := ⟨()⟩
+EOF
+comparator_sorry_guard_case anonymous_instance_next_row_split_priority_assignment 1 \
+  TDA.Fixture.target 'declaration requires an unescaped name on its row' <<'EOF'
+theorem TDA.Fixture.target : True := by sorry
+instance
+  (priority
+    := 100) helper : Inhabited Unit := ⟨()⟩
+EOF
+comparator_sorry_guard_case anonymous_instance_next_row_split_priority_tokens 1 \
+  TDA.Fixture.target 'declaration requires an unescaped name on its row' <<'EOF'
+theorem TDA.Fixture.target : True := by sorry
+instance
+  (
+    priority
+    :=
+    100) helper : Inhabited Unit := ⟨()⟩
+EOF
+comparator_sorry_guard_case anonymous_instance_next_row_priority_after_comment 1 \
+  TDA.Fixture.target 'declaration requires an unescaped name on its row' <<'EOF'
+theorem TDA.Fixture.target : True := by sorry
+instance
+  ( /- c -/ priority := 100) helper : Inhabited Unit := ⟨()⟩
+EOF
+comparator_sorry_guard_case anonymous_instance_next_row_multiline_binder_named_priority 0 \
+  <<'EOF'
+theorem TDA.Fixture.target : True := by sorry
+instance
+  (
+    priority : Type) : Inhabited (Option priority) := ⟨none⟩
+EOF
+comparator_sorry_guard_case anonymous_instance_command_row_split_priority 1 \
+  TDA.Fixture.target 'declaration requires an unescaped name on its row' <<'EOF'
+theorem TDA.Fixture.target : True := by sorry
+instance (priority
+  := 100) helper : Inhabited Unit := ⟨()⟩
+EOF
 comparator_sorry_guard_case anonymous_instance_at_end_of_file 1 TDA.Fixture.target \
   'declaration requires an unescaped name on its row' <<'EOF'
 theorem TDA.Fixture.target : True := by sorry

@@ -178,35 +178,69 @@ def instance_name_rest(rest: str) -> tuple[str | None, bool]:
     return tail, False
 
 
-def instance_row_has_only_priority(rest: str) -> bool:
-    tail = rest.strip()
-    if not tail:
-        return True
-    if not tail.startswith("(") or not re.match(r"\(\s*priority\s*:=", tail):
+def priority_group_prefix_kind(code: str) -> bool | None:
+    tokens = iter(TOKEN.finditer(code))
+    opening = next(tokens, None)
+    if not opening or opening.group() != "(":
         return False
+    name = next(tokens, None)
+    if not name:
+        return None
+    if name.group() != "priority":
+        return False
+    assignment = next(tokens, None)
+    if not assignment:
+        return None
+    return assignment.group() == ":="
+
+
+def parenthesis_closing_index(code: str) -> int | None:
     depth = 0
-    closing = None
-    for index, char in enumerate(tail):
+    for index, char in enumerate(code):
         if char == "(":
             depth += 1
         elif char == ")":
             depth -= 1
             if depth == 0:
-                closing = index
-                break
+                return index
+    return None
+
+
+def joined_code_rows(code_rows: list[tuple[int, str]], start: int) -> str:
+    return " ".join(code for _, code in code_rows[start:] if code.strip())
+
+
+def instance_row_has_only_priority(rest: str) -> bool:
+    tail = rest.strip()
+    if not tail:
+        return True
+    if priority_group_prefix_kind(tail) is not True:
+        return False
+    closing = parenthesis_closing_index(tail)
     return closing is not None and not tail[closing + 1 :].strip()
+
+
+def instance_row_opens_split_priority(
+    rest: str, code_rows: list[tuple[int, str]], row_index: int
+) -> bool:
+    tail = rest.lstrip()
+    if not tail.startswith("("):
+        return False
+    stream = " ".join([tail, joined_code_rows(code_rows, row_index + 1)])
+    prefix_kind = priority_group_prefix_kind(stream)
+    return prefix_kind is not False and parenthesis_closing_index(tail) is None
 
 
 def next_code_row_starts_instance_type(
     code_rows: list[tuple[int, str]], row_index: int
 ) -> bool:
-    for _, code in code_rows[row_index + 1 :]:
+    for next_index, (_, code) in enumerate(code_rows[row_index + 1 :], row_index + 1):
         if code.strip():
             first = code.lstrip()
             if first.startswith(":="):
                 return False
             if first.startswith("("):
-                return not re.match(r"\(\s*priority\s*:=", first)
+                return priority_group_prefix_kind(joined_code_rows(code_rows, next_index)) is False
             return first.startswith((":", "[", "{", "⦃"))
     return False
 
@@ -372,14 +406,19 @@ def check_file(path: Path, root: Path, scanner: Path,
                 full_name = None
                 if kind == "instance":
                     instance_row = rest.split("\n", 1)[0]
-                    # An instance command row with only an optional priority group is anonymous only
-                    # when the next code row starts with :, (, [, { or ⦃ as a type or binder; a
-                    # priority group or := on that row rejects.
+                    # Form 0 accepts an instance with nothing after an optional closed priority
+                    # group only when the next code row begins with :, (, [, { or ⦃; split
+                    # priority groups and undecidable readings reject.
                     if instance_row_has_only_priority(instance_row):
                         raw_name = None
                         anonymous_instance = next_code_row_starts_instance_type(
                             code_rows, row_index
                         )
+                    elif instance_row_opens_split_priority(
+                        instance_row, code_rows, row_index
+                    ):
+                        raw_name = None
+                        anonymous_instance = False
                     else:
                         instance_rest, anonymous_instance = instance_name_rest(instance_row)
                         raw_name = declaration_name(instance_rest) if instance_rest else None
