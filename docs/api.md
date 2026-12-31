@@ -97,6 +97,14 @@ Mapper's `coverResolution` and Persistence's `finiteUpsetPairCost` use this maxi
 
 ### Cross-universe order-free simplicial barcodes
 
+In the ordered chain complex, `swapDeletion` exchanges the adjusted indices for
+deleting a pair of ordered vertices. `swapDeletion_involutive` and `swapDeletion_ne`
+state that applying the swap twice returns the original pair and that the adjusted
+pair differs from it. `deletedFace_twice` equates the two orders of deleting a pair;
+`doubleTerm` is the signed contribution of one pair, and `doubleTerm_pair` proves
+that the two adjusted orders cancel. `boundary_on_signed_sum` expands the boundary
+into pair-deletion terms, and `double_sum_zero` proves their total sum is zero.
+
 For `V : Type u`, a field `k : Type v`, a finite total-face type, and a compatible order `e`,
 `facePrefixModuleOrderFreeCrossUniverse` has the actual order-free `k`-homology of the original
 indexed prefixes `e.prefixComplex i.val`, in `ModuleCat.{max u v} k`. Its object theorem

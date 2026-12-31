@@ -22,6 +22,13 @@ import TDA
 #print axioms TDA.Simplicial.simplicialChainComplex_X
 #print axioms TDA.Simplicial.simplicialChainComplex_d
 #print axioms TDA.Simplicial.simplicialChainComplex_d_zero
+#print axioms TDA.Simplicial.swapDeletion_involutive
+#print axioms TDA.Simplicial.swapDeletion_ne
+#print axioms TDA.Simplicial.deletedFace_twice
+#print axioms TDA.Simplicial.deletedFace_twice._simp_1_1
+#print axioms TDA.Simplicial.doubleTerm_pair
+#print axioms TDA.Simplicial.boundary_on_signed_sum
+#print axioms TDA.Simplicial.double_sum_zero
 -- simplicial chain inclusion naturality and chain maps (Issue #86).
 #print axioms TDA.Simplicial.simplicialChainIncl
 #print axioms TDA.Simplicial.faceIncl_deletedFace
