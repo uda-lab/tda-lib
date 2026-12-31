@@ -437,3 +437,9 @@ side-2 square fixture has one degree-one interval $[1,2)$, and the obtuse
 triangle has no degree-one occurrence. The closed α carrier can include a
 face on four or more sites at a full tie. The procedure is a finite reference
 implementation for exact input.
+
+## Library conventions used by the statement
+
+- `essentialIndices xs` filters `List.finRange xs.length`, so its zero-based indices are in
+  strictly increasing order. `essentialOccurrences xs` preserves that order, and a valid
+  `run xs` returns those essential records after the finite records.
