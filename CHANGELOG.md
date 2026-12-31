@@ -76,6 +76,10 @@ cross-version compatibility promise.
   emitter `emitGraph` with `emitNodes`, `nodeAdj`, `emitGraph_adjIndex_eq_plain` and the machine
   certificates. In TDA, `WireDiagram.write_of_read` and `readPair_layer_reads` recover the raw
   diagrams of a decoded pair.
+- The shared rooted face helpers (`rootedInputFaces`, `cardinalityBucket`, `orderedFaces`),
+  localization row equivalences (`coordinateEquiv`, `rowEquiv`), Reeb endpoint helpers
+  (`heightAt`, `lowerPosition`, `upperPosition`), and `WireFraction.numerator` and
+  `WireFraction.value` are public for reuse by their Frontier clients.
 - `dgmOrderFree_empty_faces` applies over every linearly ordered grade type.
 - **Breaking.** In `TDA.Persistence`, rename
   `matrixGeneratorShiftInterleaving_of_one_sided_bound` to
@@ -107,13 +111,16 @@ cross-version compatibility promise.
 - `CoordinateShift.reindexIso` identifies pointwise-equal reindexings of a persistence module.
 - `FiniteInterval.alive_middle` preserves interval membership between live endpoints.
 - `TDA.Persistence.MatrixPresentationSliceTemplateLabels` reindexes slice templates to client
-  occurrence labels. `MatrixPresentation.SliceBarcodeTemplate.finitePart_toDiagram` gives the
-  finite part of an evaluated template; `finiteTokens_eq_of_finitePart` recovers the finite
-  tokens from it when every token is strictly ordered on the line and the entrance-height map is
-  injective on strictly ordered label pairs; and
-  `finiteTokenEquiv` with `finiteTokenEquiv_label` gives a label-preserving equivalence onto the
-  template's finite occurrences from a client occurrence type whose labels list the finite tokens
-  with multiplicity.
+  occurrence labels. `MatrixPresentation.SliceBarcodeTemplate.finitePart_toDiagram` identifies
+  the finite part of an evaluated template with its finite-token endpoint multiset when every
+  finite token has strictly increasing entrance heights on the line. `finiteTokens_eq_of_finitePart`
+  then recovers the client-label multiset when the client type is finite, every finite token and
+  every client label has strictly increasing entrance heights, the endpoint-height map is
+  injective on strictly ordered endpoint pairs, and the finite part equals the client-label
+  endpoint multiset. The equality retains multiplicities; essential labels with death `⊤` are
+  excluded by `finitePart`. `finiteTokenEquiv` with `finiteTokenEquiv_label` gives a
+  label-preserving equivalence onto the template's finite occurrences from a client occurrence
+  type whose labels list the finite tokens with multiplicity.
   `TDA.Persistence.SliceOccurrenceLabelClientExamples` reindexes the matching returned by
   `weightedSliceBottleneck_active_cost_on_cell` to fresh client labels and keeps its cost equal
   to the actual ordinary bottleneck at two parameters of one joint sign cell.
@@ -402,8 +409,8 @@ cross-version compatibility promise.
   completeness `1 - 1 / (8 * a)` and soundness `3 / 4`. `parity_reduction` uses the exact
   polynomial-time `parityWire` certificate for every typed XORSAT system. `residual_gap_hard`
   proves `PromiseProblem.NPHard encEq (equationGap a d hd ha)`, and `cycle_gap_hard` proves
-  `PromiseProblem.NPHard encCycle (cycleGap a d hd ha)` for each fixed natural ratio `a / d`
-  with `0 < d ≤ a`. Simplicial fixtures check exact YES boundaries, strict
+  `PromiseProblem.NPHard encCycle (cycleGap a d hd ha)` for each fixed rational factor `a / d`,
+  with natural `a`, `d` and `0 < d ≤ a`. Simplicial fixtures check exact YES boundaries, strict
   NO, the exact `3 / 4` boundary outside both promises, and the empty-system override.
 
 - `TDA.Simplicial.Localization.Wire` adds `cycleHomologous` and `cycleHomologous_refl` for
@@ -483,8 +490,8 @@ cross-version compatibility promise.
   `T0Iso` and `corrUnitIso` use these transports, preserving all existing statements and
   substantially reducing kernel type-checking time in the band modules.
 
-- Lean 4.37.0 and mathlib v4.37.0 are the library pins. Explicit Lean terms preserve the
-  propositions of
+- **Compatibility.** Lean 4.37.0 and mathlib v4.37.0 are the library pins. Explicit Lean terms
+  preserve the propositions of
   `denseRange_compactlySupported`, `comp_realize`,
   `quotientComponentGraphHomeomorph_comp_proj`, `height_comp_quotientComponentGraphHomeomorph`,
   `intervalComponentComparison_ofFiniteData`, `parallel_comparison_eq_projHomeomorph`,
@@ -498,12 +505,14 @@ cross-version compatibility promise.
   `diagram_eq_map_of_realize_reindex_orderIso`, `rank_realize_map_orderIso`, and
   `ordinaryBarcode_regrade_orderIso`.
 
-- Added the `frontier/` Lake package, which builds with TDA and cslib-frontier v4.37.0.
-- Changed the generated reassociation lemmas
+- Added the `frontier/` Lake package, which builds with TDA and `cslib-frontier` v4.37.0.
+  The root `lakefile.toml` declares TDA under Apache-2.0; [NOTICE](NOTICE) lists Apache-2.0 for
+  the `cslib-frontier` and `cslib` dependencies.
+- **Compatibility.** Changed the generated reassociation lemmas
   `TDA.Sheaf.stalkPullbackSheafIso_hom_naturality_assoc` and
   `TDA.Sheaf.stalkExternalTensorIso_naturality_assoc` to state compositions with
   right-associated parentheses, from `(a ≫ b) ≫ h = (c ≫ d) ≫ h` to `a ≫ b ≫ h = c ≫ d ≫ h`.
-- Changed these public definitions to `noncomputable`:
+- **Compatibility.** These public definitions became `noncomputable`:
 
   - `TDA.Persistence.RectangleMeasure.boxRectangleCell`
   - `TDA.Persistence.FiniteBarcode.inducedDomain`
@@ -533,14 +542,23 @@ cross-version compatibility promise.
 - `TDA.Sheaf.RationalPLRestrictionBarcode` derives the bars of a rational PL projection from its
   restriction data. `restrictions_stars` reads the dimensions and matrices of a star path from
   the encoded nerves, `bars_eq_barsOfRanks` assembles `bars X v` from the rank tables of those
-  paths for every input, and `bars_eq_of_restrictions` uses checked rank tables when the
-  restriction data is that of standard paths. `RationalPLPipeline.nerves` moves to this module
-  from `TDA.Sheaf.RationalPLPipelineExamples` with the same name.
+  paths for every input, and `bars_eq_of_restrictions` states that `bars X v` equals the flatMap
+  of `barsOfRanks` over supplied tables `ts d` when, for every `d < (facets X).length`, the
+  restriction data equals that of
+  `standard (orient (cuts X v).length) (ds d)` and
+  `checks (2 * (cuts X v).length) (ds d) (ts d)` holds. The checked tables have the required shape,
+  span minima on and above the diagonal, zeros below the diagonal, and dimensions at most two.
+  `RationalPLPipeline.nerves` moves to this module from
+  `TDA.Sheaf.RationalPLPipelineExamples` with the same name.
 - Added `TDA.Sheaf.BandProjectionClientExamples` with
   `clientLinearProjection_nonexpanding`, plus downstream clients for projected convolution
   witnesses, finite direction bounds, and normalized rational point-cloud matching.
-- Changed `isIso_baseChange_of_isIso` to a theorem, with the same `IsIso` instance supplied
-  by a registration indexed by the base-change morphism.
+- The declaration `isIso_baseChange_of_isIso` remains a theorem; its `[instance]` registration
+  moved to `baseChange_isIso_of_isIso`, indexed by the base-change morphism.
+- Shared cyclic strip helpers `cycNext_val`, `cycNext_ne` and `pair_of_card_two_subset_triple`
+  now live in `TDA.Simplicial.Patch.Strip`; localization modules use those shared declarations.
+- Example modules now import their provider modules directly instead of importing area
+  aggregators.
 
 - Simplex persistence pairs in `TDA.Persistence.Reduction.PersistencePairs`.
   `IsPersistencePair` relates a degree-`p` birth face to a degree-`p + 1` death face.
@@ -559,6 +577,14 @@ cross-version compatibility promise.
   pair. `bottleneck_persistencePairDiagram_le_of_abs_sub_le` gives stability under uniform
   changes in real grades. `finitePart_finiteEmbed`, `essentialPart_finiteEmbed` and
   `finitePart_essentialEmbed` give the multiset projection laws for the explicit embeddings.
+
+- `PersistentVolumes` defines the chain constraint set for a simplex pair, proves its
+  boundary relations at birth and death, and supplies a volume for every existing pair.
+
+- `IsOptimalVolume` minimizes support cardinality on `persistentVolumes` and exists for
+  every pair. The stable-volume predicates define real-bandwidth candidates and their
+  support-restricted sub-volumes; minimizers exist when the corresponding candidate set is
+  nonempty.
 
 - Partners of isolated diagram points, in `TDA.Persistence.DiagramBottleneckIsolated`. The
   finite occurrence `x i` is isolated at `ρ` when `ρ ≤ diagonalCost (x i)` (`hdiag`) and
@@ -716,7 +742,11 @@ cross-version compatibility promise.
   direct client use. `WireExamples` checks empty and sparse-name formulas, repeated and
   shared names, malformed clause lengths including four occurrences, both grade-list denominators,
   unreduced coordinates, missing and ragged rows, support failure after parsing, zero generators
-  and repeated grades.
+  and repeated grades. For the valid two-clause sparse-name input in
+  `TDA.Persistence.InterleavingComplexityWireClientExamples`, the left staircase presentation has
+  210,309,040 generator grades before the `PointCode` list is materialized. One recorded attempt to
+  project the emitted `List PointCode` was stopped by the 3,500 MiB guard at 3,513 MiB; the runtime
+  for this fixture remains unmeasured.
   This is an independent construction with no paper-equivalence claim.
 
 - The rational presentation wire parser exposes its rational and point decoders, exact
@@ -778,8 +808,13 @@ cross-version compatibility promise.
   `distancePromise_npHard` from `EUThreeSAT`. These complexity-class results live in the separate
   Frontier package under `frontier/`, which `TDA` does not import. `estimateCutoff_poly` certifies
   the strict rational test `e z < 3` for a polynomial-time estimator `e : PairCode → ℚ`
-  (`ComputableInPolyTime e encPair encRat`). The conditional results `estimator_separates` and
-  `estimator_implies_P_eq_NP` give the stated consequences. `HardnessExamples` checks
+  (`ComputableInPolyTime e encPair encRat`). For an estimator `e` that runs in polynomial time
+  and satisfies the one-sided bounds on every exact-distance promise pair for a factor
+  `1 ≤ c < 3`, namely `1 ≤ ENNReal.ofReal (e z) ≤ c * 1` on the distance-1 side and
+  `3 ≤ ENNReal.ofReal (e z) ≤ c * 3` on the distance-3 side, `estimator_separates` puts
+  `distancePromise` in `PromiseP encPair`, and `estimator_implies_P_eq_NP` concludes
+  `P enc = NP enc` for a supplied Boolean-list encoding
+  `enc : α ↪ List Bool`. `HardnessExamples` checks
   malformed syntax, the eight-sign UNSAT formula, empty and sparse-label YES formulas, both
   producer equations, the fixed NO wire,
   and the cutoff.
@@ -884,19 +919,25 @@ cross-version compatibility promise.
 
 - Tagged serialization and linear charge bounds for sparse port streams in
   `TDA.Simplicial.Patch.WordCost`. `parseWire_serialize`, `run_fst`, `run_columnCount`, and
-  `run_wire_roundtrip` connect the parser and counted stream to B7 emission, with recursive
-  base projections and bind additions and per-record serialization operations charged;
-  `run_wire_length` counts record tags and vertex words. For declared rows `r`, columns `c`, and
-  occurrences `N`, `run_work_exact` gives the exact evaluator charge
-  `410 * r + 3121 * c + 4012 * N + 515`. `run_work_bound` and `linear_work` prove a linear bound
-  on that charge; `run_word_bound` proves a linear bound on the numeric-word envelope. The
-  per-row, per-column and per-record budgets are hand tallies of source equations that Lean does
-  not check. This is a count under `Run.lean`'s unit table, not a machine-model running time.
-  The evaluator retains column and occurrence counts for its linear envelope without a second
-  indexed mass traversal. `oracle_decode` applies B6's rank recovery to the retained count.
-  `run_correctness` proves the face-set, parser and work facts
-  unconditionally, and uses the single ordinary F₂ `beta2` answer contract to decode the matrix
-  rank for that same duplicate-free emitted complex.
+  `run_wire_roundtrip` connect the parser and stream to B7 emission; `run_wire_length` counts
+  record tags and vertex words. For declared rows `r`, columns `c`, and occurrences `N`,
+  `run_work_exact` gives the evaluated word-operation count
+  `476 * r + 2483 * c + 5592 * N + 490`.
+  `emitColumnCounted_work` gives the exact column work `3333 * k + 1217` after evaluating
+  counted primitives, including structural append work `7 * xs.length + 2`;
+  `emitColumnCounted_value` proves that the output equals the existing `emitColumn` stream. Row
+  emission, column recursion, serialization, and the top-level work are also derived by evaluating
+  counted primitives under the module's unit table. This is a count of word operations under that
+  table, not a machine-model running time. The
+  public `run_work_bound` constant, the `linear_work` witness, and the work conjunct of
+  `run_correctness` changed from `4096` to `16384`: the evaluated per-occurrence cost exceeds the
+  earlier assigned envelope. For one column with 20 occurrences, work plus one is
+  `115290 > 4096 * 24 = 98304`, so the earlier constant is insufficient.
+  `run_word_bound` keeps the separate `4096` numeric-word envelope. The evaluator retains
+  column and occurrence counts without a second indexed mass traversal. `oracle_decode` applies
+  B6's rank recovery to the retained count. `run_correctness` proves the face-set, parser and
+  work facts unconditionally, and uses the single ordinary F₂ `beta2` answer contract to decode
+  the matrix rank for that same duplicate-free emitted complex.
 
 - Port incidence systems for finite vertex-cover instances:
   `TDA.Persistence.Morse.Optimal.PortGraph` defines `Graph` with vertex positions and a

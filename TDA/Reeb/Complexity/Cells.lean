@@ -7,7 +7,8 @@ namespace TDA.Reeb.Complexity
 
 variable {n m : ℕ}
 
-private def heightAt (t : Grid m) : Fin (m + 3) → Option ℚ :=
+/-- Read a grid endpoint height, returning `none` at the bottom and top sentinels. -/
+def heightAt (t : Grid m) : Fin (m + 3) → Option ℚ :=
   Fin.cases none (Fin.lastCases none (some ∘ t.q))
 
 @[simp] private theorem heightAt_zero (t : Grid m) : heightAt t 0 = none := by
@@ -22,14 +23,16 @@ private def heightAt (t : Grid m) : Fin (m + 3) → Option ℚ :=
     heightAt t i.castSucc.succ = some (t.q i) := by
   simp [heightAt]
 
-private def lowerPosition (g : Grid n) : Option ℚ → Fin (n + 3)
+/-- Round a lower rational bound down to its grid endpoint, using bottom for no bound. -/
+def lowerPosition (g : Grid n) : Option ℚ → Fin (n + 3)
   | none => 0
   | some a =>
     letI : SemilatticeSup (Fin (n + 3)) := Fin.instLattice.toSemilatticeSup
     letI : OrderBot (Fin (n + 3)) := Fin.instBoundedOrder.toOrderBot
     (Finset.univ.filter fun i => g.q i ≤ a).sup fun i => i.castSucc.succ
 
-private def upperPosition (g : Grid n) : Option ℚ → Fin (n + 3)
+/-- Round an upper rational bound up to its grid endpoint, using top for no bound. -/
+def upperPosition (g : Grid n) : Option ℚ → Fin (n + 3)
   | none => Fin.last (n + 2)
   | some b => (Finset.univ.filter fun i => b ≤ g.q i).inf fun i => i.castSucc.succ
 

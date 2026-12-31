@@ -69,6 +69,8 @@ import TDA.Persistence.Reduction.DelayedEdgeReduction
 import TDA.Persistence.Reduction.PersistencePairsExamples
 import TDA.Persistence.ReductionClientExamples
 import TDA.Persistence.Reduction.ReductionDegreeComponentsExamples
+import TDA.Persistence.Reduction.PersistentVolumesExamples
+import TDA.Persistence.Reduction.OptimalStableVolumesExamples
 import TDA.Persistence.Reduction.SimplicialReductionBasisExamples
 import TDA.Persistence.SimplicialExamples
 import TDA.Persistence.FiniteFilterStabilityExamples
