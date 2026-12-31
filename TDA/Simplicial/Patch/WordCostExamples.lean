@@ -54,6 +54,13 @@ example : (runEval emptyInput).wire.length = 19 := by
 example : scale emptyInput = 2 := by
   decide
 
+example : (run emptyInput).2 = 490 := by
+  have hm : mass emptyInput.ports = 0 := by decide
+  rw [run_work_exact]
+  rw [hm]
+  change 476 * 0 + 2483 * 0 + 5592 * 0 + 490 = 490
+  norm_num
+
 example : (run emptyInput).1.length = 7 := by
   decide
 
@@ -85,6 +92,12 @@ example : (runEval twoEmptyColumns).wire.length = 141 := by
 
 example : scale twoEmptyColumns = 4 := by
   decide
+
+example : (run twoEmptyColumns).2 = 5456 := by
+  have hm : mass twoEmptyColumns.ports = 0 := by decide
+  rw [run_work_exact, hm]
+  change 476 * 0 + 2483 * 2 + 5592 * 0 + 490 = 5456
+  norm_num
 
 example : (run twoEmptyColumns).1.length = 47 := by
   have hm : mass twoEmptyColumns.ports = 0 := by decide
@@ -124,6 +137,12 @@ example : (runEval mixedInput).wire.length = 574 := by
 
 example : scale mixedInput = 10 := by
   decide
+
+example : (run mixedInput).2 = 25667 := by
+  have hm : mass mixedInput.ports = 3 := by decide
+  rw [run_work_exact, hm]
+  change 476 * 2 + 2483 * 3 + 5592 * 3 + 490 = 25667
+  norm_num
 
 example : (run mixedInput).1.length = 184 := by
   have hm : mass mixedInput.ports = 3 := by decide
@@ -249,6 +268,10 @@ example (r : ℕ) : (run (isolatedRows r)).1.length = 6 * r + 7 := by
   rw [run_fst, emit_length]
   simp [isolatedRows, mass, Sparse.ports]
 
+example (r : ℕ) : (run (isolatedRows r)).2 = 476 * r + 490 := by
+  rw [run_work_exact]
+  simp [isolatedRows, mass, Sparse.ports]
+
 example (r : ℕ) :
     ((mat (isolatedRows r).ports).rank, beta2 (isolatedRows r).ports) = (0, 0) := by
   have hmat : mat (isolatedRows r).ports = 0 := by
@@ -279,15 +302,9 @@ example (c : ℕ) : (run (emptyColumns c)).1.length = 20 * c + 7 := by
   rw [run_fst, emit_length]
   simp [emptyColumns, mass, Sparse.ports]
 
-example (c : ℕ) : (run (emptyColumns c)).2 = 2589 * c + 515 := by
+example (c : ℕ) : (run (emptyColumns c)).2 = 2483 * c + 490 := by
   rw [run_work_exact]
   simp [emptyColumns, mass, Sparse.ports]
-
-example : (run twoEmptyColumns).2 = 5693 := by
-  have hm : mass twoEmptyColumns.ports = 0 := by decide
-  rw [run_work_exact, hm]
-  change 410 * 0 + 2589 * 2 + 5785 * 0 + 515 = 5693
-  norm_num
 
 private theorem repeatedColumn_mass (k : ℕ) : mass (repeatedColumn k).ports = k := by
   change (∑ j : Fin 1,
@@ -368,10 +385,20 @@ example (k : ℕ) : (run (repeatedColumn k)).1.length = 35 * k + 33 := by
   simp [repeatedColumn]
   omega
 
-example (k : ℕ) : (run (repeatedColumn k)).2 = 5785 * k + 3514 := by
+example (k : ℕ) : (run (repeatedColumn k)).2 = 5592 * k + 3449 := by
   rw [run_work_exact, repeatedColumn_mass]
   simp [repeatedColumn]
   omega
+
+example : (run (repeatedColumn 20)).2 = 115289 := by
+  rw [run_work_exact, repeatedColumn_mass]
+  change 476 * 1 + 2483 * 1 + 5592 * 20 + 490 = 115289
+  norm_num
+
+example : (run (repeatedColumn 21)).2 = 120881 := by
+  rw [run_work_exact, repeatedColumn_mass]
+  change 476 * 1 + 2483 * 1 + 5592 * 21 + 490 = 120881
+  norm_num
 
 example (k : ℕ) :
     (run (repeatedColumn k)).2 + 1 ≤ 16384 * scale (repeatedColumn k) :=
@@ -400,12 +427,12 @@ example : (emitColumnCounted 3 21 (List.replicate 21 (0 : Fin 1))).work =
     3333 * 21 + 1217 := by
   exact emitColumnCounted_work 3 21 _ (by simp)
 
-example : (run (repeatedColumn 20)).2 + 1 = 119215 ∧
+example : (run (repeatedColumn 20)).2 + 1 = 115290 ∧
     4096 * scale (repeatedColumn 20) = 98304 ∧
-    119215 > 4096 * scale (repeatedColumn 20) := by
-  have hwork : (run (repeatedColumn 20)).2 + 1 = 119215 := by
+    115290 > 4096 * scale (repeatedColumn 20) := by
+  have hwork : (run (repeatedColumn 20)).2 + 1 = 115290 := by
     rw [run_work_exact, repeatedColumn_mass]
-    change 410 * 1 + 2589 * 1 + 5785 * 20 + 515 + 1 = 119215
+    change 476 * 1 + 2483 * 1 + 5592 * 20 + 490 + 1 = 115290
     norm_num
   have hscale : scale (repeatedColumn 20) = 24 := by
     change 2 + 1 + mass (repeatedColumn 20).ports + 1 = 24
