@@ -168,6 +168,10 @@ cross-version compatibility promise.
 - The ordered-face chain-complex API exposes `swapDeletion`, `deletedFace_twice`, and
   `doubleTerm`, with involution, distinctness, pair cancellation, boundary expansion, and total
   cancellation theorems.
+- Nineteen headline results use statement-only Comparator contracts. Coverage matches each
+  challenge theorem to its production statement, Comparator checks the solution and permitted
+  axioms, and `scripts/comparator/closure-record.tsv` hashes reachable project declaration types
+  and non-theorem values.
 - `LabeledSupportIntervalPresentation` in `TDA.Persistence.LabeledOccurrencePresentation` lets
   a client present a left-bounded pointwise finite-dimensional module by finite and essential
   occurrence labels. Its `finiteOccurrenceEquiv` and `essentialOccurrenceEquiv` identify the

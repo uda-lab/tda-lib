@@ -186,7 +186,7 @@ frontier_gate_scripts="$(
     scripts/lib/all-declarations-sorry-audit.lean scripts/lib/build-change-classifier.py \
     scripts/lib/comparator-coverage-body.lean scripts/lib/write-sorry-markers.sh
   grep -oE 'scripts/[A-Za-z0-9_./-]+[.](sh|awk|py|lean)' "$ROOT/scripts/check.sh" \
-    | grep -vxE 'scripts/check-(incremental|comparator)[.]sh'
+    | grep -vxE 'scripts/check-(incremental|comparator|comparator-closure)[.]sh'
 )"
 if python3 -I -B - "$classifier" "$frontier_gate_scripts" <<'PY'
 import ast
@@ -744,6 +744,14 @@ source_dir_case() {
 source_dir_case source_data_is_build_relevant 0 'TDA/data/X.txt'
 source_dir_case executable_data_is_build_relevant 0 'Bench/data/X.txt'
 source_dir_case comparator_data_is_build_relevant 0 'ComparatorChallenge/data/X.txt'
+source_dir_case statement_comparator_data_is_build_relevant 0 'ComparatorStatements/Challenge/data/X.txt'
+source_dir_case statement_comparator_config_is_build_relevant 0 'comparator-statements.json'
+source_dir_case statement_closure_record_is_build_relevant 0 'scripts/comparator/closure-record.tsv'
+source_dir_case statement_closure_checker_is_build_relevant 0 'scripts/check-comparator-closure.sh'
+source_dir_case statement_comparator_config_skips_frontier_gate 1 \
+  'comparator-statements.json' --frontier
+source_dir_case statement_closure_record_skips_frontier_gate 1 \
+  'scripts/comparator/closure-record.tsv' --frontier
 source_dir_case frontier_source_data_is_build_relevant 0 'frontier/TDAFrontier/sources/X.src'
 source_dir_case frontier_source_data_runs_frontier_gate 0 \
   'frontier/TDAFrontier/sources/X.src' --frontier

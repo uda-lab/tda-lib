@@ -14,7 +14,7 @@ printf 'name = "root-fixture"\n' > "$root/lakefile.toml"
 printf 'name = "frontier-fixture"\n' > "$root/frontier/lakefile.toml"
 for stub in check-no-sorry check-no-custom-axiom check-no-include-str check-transient-artifacts \
     check-conflict-markers check-no-bare-mathlib-import check-root-aggregator check-axioms \
-    check-axiom-coverage check-comparator; do
+    check-axiom-coverage check-comparator check-comparator-closure; do
   printf '#!/usr/bin/env bash\n' > "$root/scripts/$stub.sh"
 done
 printf 'raise SystemExit(0)\n' > "$root/scripts/lib/comparator-coverage.py"

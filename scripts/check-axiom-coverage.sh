@@ -59,7 +59,13 @@ if [ "$package" = frontier ]; then
     exit 1
   fi
 else
-  cp scripts/check_axiom_coverage.lean "$SCRIPT"
+  awk '{ print; if ($0 == "import TDA") print "import ComparatorStatements.Challenge" }' \
+    scripts/check_axiom_coverage.lean > "$SCRIPT"
+  if [ "$(grep -c '^import ComparatorStatements.Challenge$' "$SCRIPT")" -ne 1 ]; then
+    echo "ERROR: could not add the statement-only challenge environment to the root coverage step." >&2
+    exit 1
+  fi
+  "$ROOT/scripts/lean.sh" lake build ComparatorStatements.Challenge
 fi
 library=TDA
 source_root="$ROOT"

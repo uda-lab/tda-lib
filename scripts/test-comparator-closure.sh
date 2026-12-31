@@ -1,0 +1,182 @@
+#!/usr/bin/env bash
+# Seeded test of the statement-closure record walk and its fail-closed comparison.
+set -euo pipefail
+unset TDA_COVERAGE_LIBRARY TDA_PIN_ADVISORY_BASE
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+if [ "$#" -ne 0 ]; then
+  echo 'usage: scripts/test-comparator-closure.sh' >&2
+  exit 64
+fi
+
+mkdir -p "$ROOT/.agents/scratch"
+tmp="$(mktemp -d "$ROOT/.agents/scratch/comparator-closure-test.XXXXXX")"
+trap 'rm -rf -- "$tmp"' EXIT
+mkdir -p "$tmp/scripts/lib" "$tmp/scripts/comparator" "$tmp/TDA" \
+  "$tmp/ComparatorStatements/Challenge"
+cp scripts/lib/comparator-closure-record.py scripts/lib/comparator-closure-record-body.lean \
+  scripts/lib/comparator-coverage-body.lean "$tmp/scripts/lib/"
+
+cat > "$tmp/comparator-statements.json" <<'JSON'
+{
+  "challenge_module": "ComparatorStatements.Challenge",
+  "solution_module": "ComparatorStatements.Solution",
+  "theorem_names": [
+    "ComparatorStatement.TDA.CoverageFixture.target",
+    "ComparatorStatement.TDA.CoverageFixture.proofTarget",
+    "ComparatorStatement.TDA.CoverageFixture.privateTarget",
+    "ComparatorStatement.TDA.CoverageFixture.generatedTarget"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"]
+}
+JSON
+
+write_fixture() {
+  cat > "$tmp/TDA/CoverageFixture.lean" <<'LEAN'
+namespace TDA.CoverageFixture
+
+def stableDep : Nat := 1
+def otherDep : Nat := 2
+def linked : Nat := stableDep
+private def hidden : Nat := 7
+def privateUsesHidden : Nat := hidden
+
+theorem helper (n : Nat) : n = n := by
+  have h : n = n := rfl
+  exact h
+
+def theoremUse : {n : Nat // n = n} := ⟨0, helper 0⟩
+
+def generatedRec (n : Nat) : Nat :=
+  if h : n = 0 then 0 else generatedRec (n - 1)
+termination_by n
+decreasing_by omega
+
+theorem target : linked = linked := rfl
+theorem proofTarget : theoremUse = theoremUse := rfl
+theorem privateTarget : privateUsesHidden = privateUsesHidden := rfl
+theorem generatedTarget : generatedRec 0 = 0 := by simp [generatedRec]
+
+end TDA.CoverageFixture
+LEAN
+  cat > "$tmp/ComparatorStatements/Challenge/Fixture.lean" <<'LEAN'
+import TDA.CoverageFixture
+
+namespace ComparatorStatement.TDA.CoverageFixture
+
+theorem target : TDA.CoverageFixture.linked = TDA.CoverageFixture.linked := by sorry
+theorem proofTarget : TDA.CoverageFixture.theoremUse = TDA.CoverageFixture.theoremUse := by sorry
+theorem privateTarget : TDA.CoverageFixture.privateUsesHidden =
+    TDA.CoverageFixture.privateUsesHidden := by sorry
+theorem generatedTarget : TDA.CoverageFixture.generatedRec 0 = 0 := by sorry
+
+end ComparatorStatement.TDA.CoverageFixture
+LEAN
+  cat > "$tmp/TDA.lean" <<'LEAN'
+import TDA.CoverageFixture
+LEAN
+  cat > "$tmp/ComparatorStatements/Challenge.lean" <<'LEAN'
+import ComparatorStatements.Challenge.Fixture
+LEAN
+}
+
+base_lean_path="$("$ROOT/scripts/lean.sh" lake env printenv LEAN_PATH)"
+fixture_lean() {
+  LEAN_PATH="$tmp${base_lean_path:+:$base_lean_path}" "$ROOT/scripts/lean.sh" lean "$@"
+}
+compile_fixture() {
+  if ! fixture_lean -o "$tmp/TDA/CoverageFixture.olean" "$tmp/TDA/CoverageFixture.lean" \
+      >"$tmp/compile.log" 2>&1 || \
+     ! fixture_lean -o "$tmp/TDA.olean" "$tmp/TDA.lean" >>"$tmp/compile.log" 2>&1 || \
+     ! fixture_lean -o "$tmp/ComparatorStatements/Challenge/Fixture.olean" \
+       "$tmp/ComparatorStatements/Challenge/Fixture.lean" >>"$tmp/compile.log" 2>&1 || \
+     ! fixture_lean -o "$tmp/ComparatorStatements/Challenge.olean" \
+       "$tmp/ComparatorStatements/Challenge.lean" >>"$tmp/compile.log" 2>&1; then
+    cat "$tmp/compile.log" >&2
+    echo 'FAIL: closure fixture did not compile' >&2
+    exit 1
+  fi
+}
+render_and_run() {
+  python3 -I -B "$tmp/scripts/lib/comparator-closure-record.py" render \
+    --repo "$tmp" --out "$tmp/closure.lean"
+  if ! fixture_lean "$tmp/closure.lean" >"$tmp/closure.out" 2>"$tmp/closure.err"; then
+    cat "$tmp/closure.err" >&2
+    tail -n 40 "$tmp/closure.out" >&2
+    echo 'FAIL: closure fixture Lean pass failed' >&2
+    exit 1
+  fi
+}
+record_update() {
+  python3 -I -B "$tmp/scripts/lib/comparator-closure-record.py" update \
+    --repo "$tmp" --output "$tmp/closure.out" >/dev/null
+}
+record_check() {
+  python3 -I -B "$tmp/scripts/lib/comparator-closure-record.py" check \
+    --repo "$tmp" --output "$tmp/closure.out"
+}
+expect_check_failure() {
+  local label="$1" expected="$2" status=0
+  if record_check >"$tmp/check.log" 2>&1; then status=0; else status=$?; fi
+  if [ "$status" -eq 0 ] || ! grep -Fq "$expected" "$tmp/check.log"; then
+    cat "$tmp/check.log" >&2
+    echo "FAIL [$label]: expected closure check to fail with $expected" >&2
+    exit 1
+  fi
+  echo "PASS [$label]"
+}
+
+write_fixture
+compile_fixture
+render_and_run
+record_update
+if ! grep -Fq $'hidden\tdefinition, private\t' "$tmp/closure.out"; then
+  grep -E 'private|hidden|privateUsesHidden' "$tmp/closure.out" >&2 || true
+  echo 'FAIL [private declaration]: private closure declaration missing from the record walk' >&2
+  exit 1
+fi
+if ! grep -Fq '_proof_' "$tmp/closure.out"; then
+  echo 'FAIL [generated proof auxiliary]: no generated _proof_n reached by the fixture closure' >&2
+  exit 1
+fi
+echo 'PASS [private declaration and generated _proof_n]'
+
+# A changed definition body is detected by the value hash.
+sed -i 's/def stableDep : Nat := 1/def stableDep : Nat := 3/' "$tmp/TDA/CoverageFixture.lean"
+compile_fixture
+render_and_run
+expect_check_failure definition_body 'value hash'
+
+# The theorem proof changes structurally, but its closure record stores only its type.
+write_fixture
+sed -i 's/exact h/exact Eq.trans h rfl/' "$tmp/TDA/CoverageFixture.lean"
+compile_fixture
+render_and_run
+record_update
+sed -i 's/exact Eq.trans h rfl/exact h/' "$tmp/TDA/CoverageFixture.lean"
+compile_fixture
+render_and_run
+if ! record_check >"$tmp/check.log" 2>&1; then
+  cat "$tmp/check.log" >&2
+  echo 'FAIL [theorem proof change]: theorem proof changed the statement closure record' >&2
+  exit 1
+fi
+echo 'PASS [theorem proof change ignored]'
+
+# Adding and then removing a dependency emits NEW and STALE for the declaration.
+write_fixture
+compile_fixture
+render_and_run
+record_update
+sed -i 's/def linked : Nat := stableDep/def linked : Nat := stableDep + otherDep/' "$tmp/TDA/CoverageFixture.lean"
+compile_fixture
+render_and_run
+expect_check_failure new_dependency 'COMPARATOR CLOSURE NEW: TDA.CoverageFixture.otherDep'
+record_update
+sed -i 's/def linked : Nat := stableDep + otherDep/def linked : Nat := stableDep/' "$tmp/TDA/CoverageFixture.lean"
+compile_fixture
+render_and_run
+expect_check_failure removed_dependency 'COMPARATOR CLOSURE STALE: TDA.CoverageFixture.otherDep'
+
+echo 'Comparator closure record self-test OK'

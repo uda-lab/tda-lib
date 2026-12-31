@@ -199,6 +199,9 @@ run_full_mode() {
     || { echo "ERROR: axiom coverage failed." >&2; exit 1; }
   step "Comparator agreement (full mode)"
   bash scripts/check-comparator.sh || { echo "ERROR: Comparator agreement failed." >&2; exit 1; }
+  step "Comparator statement closure record (full mode)"
+  bash scripts/check-comparator-closure.sh check \
+    || { echo "ERROR: Comparator statement closure record failed." >&2; exit 1; }
   coverage_inputs_unchanged "$WORK/coverage-full-snapshot.json"
 
   if [ -n "$keys_output" ] && [ -s "$SCRATCH/full-gate-module-audit.json" ]; then
@@ -422,6 +425,15 @@ case "$comparator_cache_status" in
     echo "ERROR: internal error — Comparator cache status was never decided." >&2
     exit 1
     ;;
+esac
+
+step "Comparator statement closure record"
+closure_status=0
+bash scripts/check-comparator-closure.sh check --partial || closure_status=$?
+case "$closure_status" in
+  0) ;;
+  3) run_full_mode "the statement closure was unresolved in the partial environment" ;;
+  *) echo "ERROR: Comparator statement closure record failed (exit $closure_status)." >&2; exit 1 ;;
 esac
 
 coverage_inputs_unchanged "$coverage_snapshot"

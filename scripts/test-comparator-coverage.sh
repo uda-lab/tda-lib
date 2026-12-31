@@ -16,15 +16,17 @@ fi
 mkdir -p "$ROOT/.agents/scratch"
 tmp="$(mktemp -d "$ROOT/.agents/scratch/comparator-coverage.XXXXXX")"
 trap 'rm -rf -- "$tmp"' EXIT
-mkdir -p "$tmp/TDA" "$tmp/scripts/print_axioms" "$tmp/scripts/comparator" "$tmp/docs"
+mkdir -p "$tmp/TDA" "$tmp/scripts/print_axioms" "$tmp/scripts/comparator" "$tmp/docs" \
+  "$tmp/ComparatorStatements/Challenge"
 printf '%s\n' 'import TDA.CoverageFixture' > "$tmp/TDA.lean"
 # viaTheorem and viaOpaque reach a private constant only through the proof of a theorem or the
 # value of an opaque constant, which Comparator compares in full.
 cat > "$tmp/TDA/CoverageFixture.lean" <<'LEAN'
 import Lean
+universe u
 namespace TDA.CoverageFixture
 theorem covered : True := trivial
-theorem pending : True := trivial
+theorem pending {α : Type u} (x : α) : x = x := rfl
 private def hidden : Nat := 1
 def usesHidden : Nat := hidden
 theorem privateClosure : usesHidden = 1 := rfl
@@ -39,6 +41,16 @@ def notTheorem : Nat := 2
 theorem plain : (1 : Nat) = 1 := rfl
 end TDA.CoverageFixture
 LEAN
+cat > "$tmp/ComparatorStatements/Challenge/Fixture.lean" <<'LEAN'
+import TDA.CoverageFixture
+universe v
+namespace ComparatorStatement.TDA.CoverageFixture
+theorem pending {β : Type v} (y : β) : y = y := by sorry
+theorem plain : (1 : Nat) = 1 := by sorry
+end ComparatorStatement.TDA.CoverageFixture
+LEAN
+printf 'import ComparatorStatements.Challenge.Fixture\n' \
+  > "$tmp/ComparatorStatements/Challenge.lean"
 { echo 'import TDA'
   for n in covered pending privateClosure witness viaTheorem viaOpaque autoUniverse plain; do
     echo "#print axioms TDA.CoverageFixture.$n"
@@ -53,7 +65,11 @@ fixture_lean() {
 }
 if ! fixture_lean -o TDA/CoverageFixture.olean TDA/CoverageFixture.lean \
      > "$tmp/compile.log" 2>&1 || \
-   ! fixture_lean -o TDA.olean TDA.lean >> "$tmp/compile.log" 2>&1; then
+   ! fixture_lean -o TDA.olean TDA.lean >> "$tmp/compile.log" 2>&1 || \
+   ! fixture_lean -o ComparatorStatements/Challenge/Fixture.olean \
+     ComparatorStatements/Challenge/Fixture.lean >> "$tmp/compile.log" 2>&1 || \
+   ! fixture_lean -o ComparatorStatements/Challenge.olean \
+     ComparatorStatements/Challenge.lean >> "$tmp/compile.log" 2>&1; then
   cat "$tmp/compile.log" >&2
   echo 'FAIL: fixture did not compile' >&2
   exit 1
@@ -84,17 +100,27 @@ contract() {  # contract <name>...: a contract of the shape scripts/check-compar
     '"permitted_axioms": ["propext", "Classical.choice", "Quot.sound"],' \
     "\"theorem_names\": [${names%,}]}" > "$tmp/comparator.json"
 }
+statement_contract() {  # statement_contract <production-name>...: second Comparator contract
+  local aliases
+  aliases="$(printf '"ComparatorStatement.TDA.CoverageFixture.%s",' "$@")"
+  printf '%s\n' '{"challenge_module": "ComparatorStatements.Challenge",' \
+    '"solution_module": "ComparatorStatements.Solution",' \
+    '"definition_names": [], "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"],' \
+    "\"theorem_names\": [${aliases%,}]}" > "$tmp/comparator-statements.json"
+}
 headlines=(covered pending privateClosure viaTheorem viaOpaque autoUniverse notTheorem)
-exempt=(pending:not-yet-authored privateClosure:private-closure viaTheorem:private-closure
+exempt=(privateClosure:private-closure viaTheorem:private-closure
   viaOpaque:private-closure autoUniverse:auto-universe notTheorem:definition-not-theorem)
 reset() {
   list "${headlines[@]}"
   exemptions "${exempt[@]}"
   contract covered
+  statement_contract pending
 }
 
 coverage_lines='UNCOVERED|STALE EXEMPTION|UNLISTED CONTRACT TARGET|UNKNOWN HEADLINE'
-coverage_lines+='|NOT A THEOREM|COMPARATOR COVERAGE'
+coverage_lines+='|UNLISTED STATEMENT-ONLY TARGET|STATEMENT TARGET HAS TWO FORMS'
+coverage_lines+='|STATEMENT TYPE MISMATCH|NOT A THEOREM|COMPARATOR COVERAGE'
 fail=0
 # run_case <name> <pass|fail> [--partial] [--edit <sed script>] <line>...: the run must pass or
 # fail, and its coverage lines must be exactly the given lines, in order. `--edit` changes the
@@ -107,7 +133,9 @@ run_case() {
   python3 -I -B "$ROOT/scripts/lib/comparator-coverage.py" step --package root --repo "$tmp" \
     "${partial[@]}" --out-lean "$tmp/step.lean"
   if [ -n "$edit" ]; then sed -i "$edit" "$tmp/step.lean"; fi
-  cat "$ROOT/scripts/check_axiom_coverage.lean" "$tmp/step.lean" > "$tmp/scripts/check.lean"
+  awk '{ print; if ($0 == "import TDA") print "import ComparatorStatements.Challenge" }' \
+    "$ROOT/scripts/check_axiom_coverage.lean" > "$tmp/scripts/check.lean"
+  cat "$tmp/step.lean" >> "$tmp/scripts/check.lean"
   fixture_lean -DwarningAsError=true scripts/check.lean > "$tmp/check.log" 2>&1 || status=$?
   grep -E "^($coverage_lines)|^  [a-z]" "$tmp/check.log" > "$tmp/got" || true
   if [ "$#" -gt 0 ]; then printf '%s\n' "$@"; fi > "$tmp/want"
@@ -124,8 +152,33 @@ run_case() {
 F=TDA.CoverageFixture
 
 reset
-run_case accepted pass 'COMPARATOR COVERAGE BACKLOG — 1 not-yet-authored' \
-  'COMPARATOR COVERAGE OK — 7 headline: 1 covered, 6 exempt'
+run_case accepted pass 'COMPARATOR COVERAGE BACKLOG — 0 not-yet-authored' \
+  'COMPARATOR COVERAGE OK — 7 headline: 1 reference, 1 statement-only, 5 exempt'
+
+# Statement-only targets cover a headline only when the alias has the production theorem's type.
+statement_contract plain
+run_case statement_unlisted fail "UNCOVERED: $F.pending" \
+  "UNLISTED STATEMENT-ONLY TARGET: ComparatorStatement.$F.plain"
+reset
+contract covered pending
+run_case statement_duplicate_form fail \
+  "COMPARATOR COVERAGE INPUT ERROR: $F.pending is targeted in both Comparator forms"
+reset
+sed -i 's/(y : β) : y = y/(y : β) : True/' \
+  "$tmp/ComparatorStatements/Challenge/Fixture.lean"
+fixture_lean -o "$tmp/ComparatorStatements/Challenge/Fixture.olean" \
+  "$tmp/ComparatorStatements/Challenge/Fixture.lean" > "$tmp/compile.log" 2>&1
+fixture_lean -o "$tmp/ComparatorStatements/Challenge.olean" \
+  "$tmp/ComparatorStatements/Challenge.lean" >> "$tmp/compile.log" 2>&1
+run_case statement_type_mismatch fail \
+  'STATEMENT TYPE MISMATCH: ComparatorStatement.TDA.CoverageFixture.pending does not have the type of TDA.CoverageFixture.pending'
+sed -i 's/(y : β) : True/(y : β) : y = y/' \
+  "$tmp/ComparatorStatements/Challenge/Fixture.lean"
+fixture_lean -o "$tmp/ComparatorStatements/Challenge/Fixture.olean" \
+  "$tmp/ComparatorStatements/Challenge/Fixture.lean" > "$tmp/compile.log" 2>&1
+fixture_lean -o "$tmp/ComparatorStatements/Challenge.olean" \
+  "$tmp/ComparatorStatements/Challenge.lean" >> "$tmp/compile.log" 2>&1
+reset
 
 list "${headlines[@]}" plain
 run_case uncovered fail "UNCOVERED: $F.plain"
@@ -144,7 +197,7 @@ for reason in private-closure auto-universe definition-not-theorem; do
 done
 reset
 
-exemptions pending:not-yet-authored privateClosure:private-closure viaTheorem:private-closure \
+exemptions privateClosure:private-closure viaTheorem:private-closure \
   viaOpaque:private-closure autoUniverse:auto-universe notTheorem:not-yet-authored
 run_case kind_not_theorem fail "STALE EXEMPTION: $F.notTheorem" \
   '  not a theorem, so its reason must be definition-not-theorem, not not-yet-authored'
@@ -172,7 +225,7 @@ reset
 # A definition as a contract target (its pin makes the contract one the wrapper accepts).
 echo "#print axioms $F.notTheorem" > "$tmp/scripts/print_axioms/Target.lean"
 contract covered notTheorem
-exemptions pending:not-yet-authored privateClosure:private-closure viaTheorem:private-closure \
+exemptions privateClosure:private-closure viaTheorem:private-closure \
   viaOpaque:private-closure autoUniverse:auto-universe
 run_case target_not_theorem fail "NOT A THEOREM: $F.notTheorem"
 rm "$tmp/scripts/print_axioms/Target.lean"

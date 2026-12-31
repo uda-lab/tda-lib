@@ -31,6 +31,9 @@ private def auditReadMarkers (path : System.FilePath) : IO (Std.HashMap String (
 private def auditIsProjectModule (library moduleName : String) : Bool :=
   moduleName == library || moduleName.startsWith (library ++ ".")
 
+private def auditIsComparatorLibrary (library : String) : Bool :=
+  library == "ComparatorChallenge" || library == "ComparatorStatements.Challenge"
+
 private def auditSorryAxiomName : Name := Name.str Name.anonymous "sorryAx"
 
 private def auditUsesSorryAx (info : ConstantInfo) : Bool :=
@@ -81,7 +84,7 @@ private def auditAppendFailure (failures : Array String) (message : String) : Ar
   let isScopedRun := !(← IO.getEnv "TDA_SORRY_AUDIT_SCOPE_FILE").isNone
   if isScopedRun && scope.isEmpty then
     throwError "the all-declarations audit scope is empty"
-  if library == "ComparatorChallenge" && targetNames.isEmpty then
+  if auditIsComparatorLibrary library && targetNames.isEmpty then
     throwError "the Comparator theorem target list is empty"
   let loadedModules : Std.HashSet String :=
     Std.HashSet.ofList (env.header.moduleNames.toList.map (·.toString))
@@ -140,9 +143,9 @@ private def auditAppendFailure (failures : Array String) (message : String) : Ar
         if auditUsesSorryAx info then
           directSorryCount := directSorryCount + 1
           directSorryNames := directSorryNames.insert nameString
-          if library == "ComparatorChallenge" && auditComparatorAllowed targetNames nameString info then
+          if auditIsComparatorLibrary library && auditComparatorAllowed targetNames nameString info then
             comparatorAllowedNames := comparatorAllowedNames.insert nameString
-        if library == "ComparatorChallenge" && targetNames.contains nameString then
+        if auditIsComparatorLibrary library && targetNames.contains nameString then
           foundTargets := foundTargets.insert nameString
           match info with
           | .thmInfo _ => pure ()
@@ -155,7 +158,7 @@ private def auditAppendFailure (failures : Array String) (message : String) : Ar
         match (rangeOwners.getD line #[]).toList with
         | [owner] =>
           if directSorryNames.contains owner then
-            if library == "ComparatorChallenge" then
+            if auditIsComparatorLibrary library then
               unless comparatorAllowedNames.contains owner do
                 failures := auditAppendFailure failures
                   s!"ALLOW_SORRY marker at {moduleName}:{line} cannot authorize a non-target Comparator declaration"
@@ -176,14 +179,14 @@ private def auditAppendFailure (failures : Array String) (message : String) : Ar
         let comparatorAllowed := comparatorAllowedNames.contains name
         if comparatorAllowed then
           comparatorExceptionCount := comparatorExceptionCount + 1
-        else if library == "ComparatorChallenge" then
+        else if auditIsComparatorLibrary library then
           failures := auditAppendFailure failures
             s!"{name} contains direct sorryAx but is not an exact whole-proof Comparator contract target"
         else if !authorizedByMarker.contains name then
           failures := auditAppendFailure failures
             s!"{name} contains direct sorryAx without an exact ALLOW_SORRY marker or Comparator contract exception"
 
-  if library == "ComparatorChallenge" then
+  if auditIsComparatorLibrary library then
     for target in targetNames.toList do
       unless foundTargets.contains target do
         failures := auditAppendFailure failures

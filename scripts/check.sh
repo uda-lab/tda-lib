@@ -6,8 +6,8 @@
 #   live axiom audit → axiom-coverage guard (every public theorem is pinned in
 #   scripts/print_axioms/*.lean; uncovered private theorem roots obey the same allowlist; every
 #   headline result of docs/api.md is a Comparator contract target or validly exempt) →
-#   Comparator agreement for the contract in comparator.json
-#   (docs/adr/0003-comparator-pilot-contract.md).
+#   agreement of the reference and statement-only Comparator contracts → the statement closure
+#   record check (docs/adr/0003-comparator-pilot-contract.md).
 # `--frontier` checks the frontier/ package instead: the same textual guards, its imports-only
 # aggregators, a mathlib cache preflight, its lake build, then the live axiom audit and the
 # coverage guard over frontier/scripts/print_axioms/*.lean and the headline results of
@@ -118,6 +118,7 @@ fi
 step "axiom coverage"
 bash scripts/check-axiom-coverage.sh --snapshot-out "$coverage_dir/snapshot.json"
 step "Comparator agreement";          bash scripts/check-comparator.sh
+step "Comparator statement closure record"; bash scripts/check-comparator-closure.sh check
 step "Comparator coverage inputs unchanged"
 python3 -I -B scripts/lib/comparator-coverage.py same --package root --repo "$ROOT" \
   --snapshot "$coverage_dir/snapshot.json"

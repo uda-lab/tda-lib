@@ -10,18 +10,89 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
 repo="$tmp/repo"
-mkdir -p "$repo/scripts/lib" "$repo/scripts/print_axioms" "$tmp/home/.elan/bin"
+mkdir -p "$repo/scripts/lib" "$repo/scripts/print_axioms" "$repo/TDA/Probability" \
+  "$repo/ComparatorChallenge" "$repo/ComparatorStatements/Challenge" \
+  "$repo/ComparatorStatements/Solution" "$tmp/home/.elan/bin"
 cp scripts/check-comparator.sh scripts/lean.sh "$repo/scripts/"
 cp scripts/lib/build-lock.sh scripts/lib/build-resources.py scripts/lib/resources.sh \
   scripts/lib/lake-artifact-cache.sh scripts/lib/write-sorry-markers.sh \
-  scripts/lib/all-declarations-sorry-audit.lean "$repo/scripts/lib/"
+  scripts/lib/all-declarations-sorry-audit.lean scripts/lib/check-comparator-sorry.py \
+  "$repo/scripts/lib/"
 cp scripts/lean-code-scan.awk "$repo/scripts/"
-cp scripts/print_axioms/*.lean "$repo/scripts/print_axioms/"
 cp comparator.json lake-manifest.json lakefile.toml lean-toolchain "$repo/"
+python3 -I -B - "$repo" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+repo = Path(sys.argv[1])
+names = json.loads((repo / "comparator.json").read_text())["theorem_names"]
+pins = [*names, "TDA.placeholder_add_zero"]
+(repo / "scripts/print_axioms/ComparatorFixture.lean").write_text(
+    "".join(f"#print axioms {name}\n" for name in pins)
+)
+PY
+printf '%s\n' '{"challenge_module":"ComparatorStatements.Challenge",' \
+  '"solution_module":"ComparatorStatements.Solution",' \
+  '"theorem_names":["ComparatorStatement.TDA.placeholder_add_zero"],' \
+  '"definition_names":[],"permitted_axioms":["propext","Classical.choice","Quot.sound"]}' \
+  > "$repo/comparator-statements.json"
 cp TDA.lean "$repo/"
-cp -R TDA "$repo/"
-cp ComparatorChallenge.lean "$repo/"
-cp -R ComparatorChallenge "$repo/"
+cat > "$repo/TDA.lean" <<'LEAN'
+import TDA.Library
+LEAN
+cat > "$repo/TDA/Library.lean" <<'LEAN'
+import TDA.Probability.SamplingCoverage
+LEAN
+cat > "$repo/TDA/Probability/SamplingCoverage.lean" <<'LEAN'
+namespace TDA.Probability
+
+theorem measure_missedCover_le_card_mul : True := by trivial
+
+end TDA.Probability
+LEAN
+cat > "$repo/ComparatorChallenge.lean" <<'LEAN'
+import ComparatorChallenge.Reference
+LEAN
+write_challenge_reference() {
+  python3 -I -B - "$1" "$repo/ComparatorChallenge/Reference.lean" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+config = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+lines = []
+for name in config["theorem_names"]:
+    *namespace, theorem = name.split(".")
+    scope = ".".join(namespace)
+    lines.extend((f"namespace {scope}", f"theorem {theorem} : True := by sorry",
+                  f"end {scope}", ""))
+Path(sys.argv[2]).write_text("\n".join(lines), encoding="utf-8")
+PY
+}
+write_challenge_reference "$repo/comparator.json"
+printf 'import ComparatorStatements.Challenge.Reference\n' > "$repo/ComparatorStatements/Challenge.lean"
+printf 'import ComparatorStatements.Solution.Reference\n' > "$repo/ComparatorStatements/Solution.lean"
+cat > "$repo/ComparatorStatements/Challenge/Reference.lean" <<'LEAN'
+import TDA
+
+namespace ComparatorStatement.TDA
+
+theorem placeholder_add_zero : 0 + 0 = 0 := by sorry
+
+end ComparatorStatement.TDA
+LEAN
+cat > "$repo/ComparatorStatements/Solution/Reference.lean" <<'LEAN'
+import TDA
+
+namespace ComparatorStatement.TDA
+
+theorem placeholder_add_zero : 0 + 0 = 0 := by exact Nat.add_zero 0
+
+end ComparatorStatement.TDA
+LEAN
+printf '\n#print axioms TDA.placeholder_add_zero\n' >> \
+  "$repo/scripts/print_axioms/Probability.lean"
 
 make_bin() {
   local dir="$1" have_lake="$2" have_bwrap="$3" tool source
@@ -40,7 +111,7 @@ make_bin() {
 #!/bin/bash
 case "${1:-}" in
   comparator)
-    printf '%s\n' "$@" > "${COMPARATOR_TEST_LOG:?}"
+    printf '%s\n' "$@" >> "${COMPARATOR_TEST_LOG:?}"
     printf '%s\n' "${COMPARATOR_TEST_MESSAGE:-stub Comparator result}" >&2
     exit "${COMPARATOR_TEST_STATUS:-0}"
     ;;
@@ -109,11 +180,15 @@ run_case() {
     failures=$((failures + 1))
   fi
   if [ "$want_call" = yes ]; then
-    if [ ! -s "$log" ] || ! grep -Fxq 'comparator' "$log" \
-      || ! grep -Fxq -- '--config' "$log" \
-      || ! grep -Fxq "$repo/comparator.json" "$log" \
+    expected_comparator_calls=1
+    [ "$lake_status" -ne 0 ] || expected_comparator_calls=2
+    if [ ! -s "$log" ] || [ "$(grep -Fxc 'comparator' "$log")" -ne "$expected_comparator_calls" ] \
+      || [ "$(grep -Fxc -- '--config' "$log")" -ne "$expected_comparator_calls" ] \
+      || [ "$(grep -Fxc "$repo/comparator.json" "$log")" -ne 1 ] \
+      || { [ "$expected_comparator_calls" -eq 2 ] && \
+           [ "$(grep -Fxc "$repo/comparator-statements.json" "$log")" -ne 1 ]; } \
       || grep -Fq -- '--inadvisably-no-sandbox' "$log"; then
-      printf 'FAIL [%s]: expected only the sandboxed lake comparator --config invocation; args: ' "$name" >&2
+      printf 'FAIL [%s]: expected both sandboxed lake comparator --config invocations; args: ' "$name" >&2
       cat "$log" >&2 2>/dev/null || true
       failures=$((failures + 1))
     fi
@@ -179,6 +254,22 @@ cp "$tmp/Reference.lean.saved" "$repo/ComparatorChallenge/Reference.lean"
 printf '\npublic meta import all TDA.Probability.SamplingCoverage\n' >> "$repo/ComparatorChallenge/Reference.lean"
 run_case challenge_reference_full_production_import_rejected 2 'ComparatorChallenge modules must not import TDA' no "$all_bin"
 cp "$tmp/Reference.lean.saved" "$repo/ComparatorChallenge/Reference.lean"
+cp "$repo/TDA.lean" "$tmp/TDA.lean.saved"
+printf '\nimport ComparatorStatements.Challenge\n' >> "$repo/TDA.lean"
+run_case production_root_statement_import_rejected 2 'must not import ComparatorStatements' no "$all_bin"
+cp "$tmp/TDA.lean.saved" "$repo/TDA.lean"
+cp "$repo/ComparatorStatements/Challenge/Reference.lean" "$tmp/StatementChallenge.lean.saved"
+printf '\nimport ComparatorStatements.Solution.Reference\n' >> \
+  "$repo/ComparatorStatements/Challenge/Reference.lean"
+run_case statement_challenge_solution_import_rejected 2 \
+  'ComparatorStatements subtrees must not import each other' no "$all_bin"
+cp "$tmp/StatementChallenge.lean.saved" "$repo/ComparatorStatements/Challenge/Reference.lean"
+cp "$repo/ComparatorStatements/Solution/Reference.lean" "$tmp/StatementSolution.lean.saved"
+printf '\nimport ComparatorStatements.Challenge.Reference\n' >> \
+  "$repo/ComparatorStatements/Solution/Reference.lean"
+run_case statement_solution_challenge_import_rejected 2 \
+  'ComparatorStatements subtrees must not import each other' no "$all_bin"
+cp "$tmp/StatementSolution.lean.saved" "$repo/ComparatorStatements/Solution/Reference.lean"
 cp "$repo/ComparatorChallenge.lean" "$tmp/ComparatorChallenge.lean.saved"
 printf '\nimport TDA\n' >> "$repo/ComparatorChallenge.lean"
 run_case challenge_root_production_import_rejected 2 'ComparatorChallenge modules must not import TDA' no "$all_bin"
@@ -286,9 +377,10 @@ printf '\n#print axioms TDA.Probability.unlisted\n' >> "$repo/scripts/print_axio
 run_case pinned_subset_accepted 0 'stub Comparator result' yes "$all_bin"
 jq '.theorem_names += ["TDA.Probability.unlisted"]' "$repo/comparator.json" > "$tmp/config.json"
 mv "$tmp/config.json" "$repo/comparator.json"
+write_challenge_reference "$repo/comparator.json"
 run_case second_pinned_target_accepted 0 'stub Comparator result' yes "$all_bin"
 cp "$tmp/comparator.json.saved" "$repo/comparator.json"
-cp scripts/print_axioms/Probability.lean "$repo/scripts/print_axioms/Probability.lean"
+rm "$repo/scripts/print_axioms/Probability.lean"
 
 # One contract names targets from different production areas; TDA.Library is the single
 # imports-only solution module that makes all declarations available to this one run.
@@ -299,6 +391,7 @@ jq '.theorem_names = [
   "TDA.Stability.Flow.interleavingDist_triangle"
 ]' "$repo/comparator.json" > "$tmp/config.json"
 mv "$tmp/config.json" "$repo/comparator.json"
+write_challenge_reference "$repo/comparator.json"
 run_case multi_area_targets_accepted 0 'stub Comparator result' yes "$all_bin"
 cp "$tmp/comparator.json.saved" "$repo/comparator.json"
 
@@ -316,6 +409,28 @@ jq '.theorem_names = []' "$repo/comparator.json" > "$tmp/config.json"
 mv "$tmp/config.json" "$repo/comparator.json"
 run_case empty_theorem_names_rejected 2 'differs from the reviewed contract shape' no "$all_bin"
 cp "$tmp/comparator.json.saved" "$repo/comparator.json"
+
+cp "$repo/comparator-statements.json" "$tmp/comparator-statements.json.saved"
+jq '.definition_names = ["TDA.someDefinition"]' "$repo/comparator-statements.json" \
+  > "$tmp/statement-config.json"
+mv "$tmp/statement-config.json" "$repo/comparator-statements.json"
+run_case statement_definition_hole_rejected 2 'comparator-statements.json' no "$all_bin"
+cp "$tmp/comparator-statements.json.saved" "$repo/comparator-statements.json"
+jq '.theorem_names = ["TDA.placeholder_add_zero"]' "$repo/comparator-statements.json" \
+  > "$tmp/statement-config.json"
+mv "$tmp/statement-config.json" "$repo/comparator-statements.json"
+run_case statement_alias_prefix_rejected 2 'comparator-statements.json' no "$all_bin"
+cp "$tmp/comparator-statements.json.saved" "$repo/comparator-statements.json"
+jq '.theorem_names += ["ComparatorStatement.TDA.not_pinned"]' \
+  "$repo/comparator-statements.json" > "$tmp/statement-config.json"
+mv "$tmp/statement-config.json" "$repo/comparator-statements.json"
+run_case statement_unpinned_target_rejected 2 'not pinned' no "$all_bin"
+cp "$tmp/comparator-statements.json.saved" "$repo/comparator-statements.json"
+jq '.theorem_names += .theorem_names' "$repo/comparator-statements.json" \
+  > "$tmp/statement-config.json"
+mv "$tmp/statement-config.json" "$repo/comparator-statements.json"
+run_case statement_duplicate_target_rejected 2 'comparator-statements.json' no "$all_bin"
+cp "$tmp/comparator-statements.json.saved" "$repo/comparator-statements.json"
 
 if [ "$failures" -eq 0 ]; then
   printf 'Comparator wrapper stub self-test OK (%s cases; semantic Comparator checks not run).\n' "$cases"

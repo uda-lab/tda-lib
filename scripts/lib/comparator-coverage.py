@@ -64,6 +64,7 @@ PACKAGES = {
         "list": "docs/api.md",
         "exemptions": "scripts/comparator/exemptions.json",
         "contract": "comparator.json",
+        "statement_contract": "comparator-statements.json",
         "pins": "scripts/print_axioms",
         "module_prefix": "TDA",
     },
@@ -84,6 +85,13 @@ CONTRACT_FIXED = {
     "definition_names": [],
     "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"],
 }
+STATEMENT_CONTRACT_FIXED = {
+    "challenge_module": "ComparatorStatements.Challenge",
+    "solution_module": "ComparatorStatements.Solution",
+    "definition_names": [],
+    "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"],
+}
+STATEMENT_PREFIX = "ComparatorStatement."
 # The pin extraction of scripts/check-comparator.sh (its `sed -nE` over the pin files, where
 # [[:space:]] is the C-locale whitespace class).
 SPACE = rb"[ \t\n\v\f\r]"
@@ -255,6 +263,32 @@ def parse_contract(path: str, data: bytes, pins: set[bytes]) -> list[str]:
     return names
 
 
+def parse_statement_contract(path: str, data: bytes, pins: set[bytes]) -> list[tuple[str, str]]:
+    """Return (alias, production-name) pairs accepted by the statement-only contract."""
+    contract = strict_json(path, data)
+    if not isinstance(contract, dict) or sorted(contract) != CONTRACT_KEYS:
+        raise InputError(f"{path}: the keys must be exactly {', '.join(CONTRACT_KEYS)}")
+    for key, value in STATEMENT_CONTRACT_FIXED.items():
+        if contract[key] != value:
+            raise InputError(f"{path}: {key} must be {json.dumps(value)}")
+    aliases = contract["theorem_names"]
+    if not isinstance(aliases, list) or not aliases or not all(isinstance(n, str) for n in aliases):
+        raise InputError(f"{path}: theorem_names must be a non-empty array of strings")
+    if len(set(aliases)) != len(aliases):
+        raise InputError(f"{path}: theorem_names repeats a name")
+    pairs: list[tuple[str, str]] = []
+    for alias in aliases:
+        if not alias.startswith(STATEMENT_PREFIX):
+            raise InputError(f"{path}: target {alias} must start with {STATEMENT_PREFIX}")
+        production = alias[len(STATEMENT_PREFIX):]
+        if not valid_name(production):
+            raise InputError(f"{path}: malformed production name in target {alias}")
+        if production.encode("utf-8") not in pins:
+            raise InputError(f"{path}: production target {production} is not pinned")
+        pairs.append((alias, production))
+    return pairs
+
+
 def read(repo: Path, rel: str) -> bytes:
     try:
         return (repo / rel).read_bytes()
@@ -268,6 +302,7 @@ def snapshot(package: str, repo: Path, partial: bool) -> dict:
     headlines: list[str] = []
     exemptions: list[tuple[str, str]] = []
     targets: list[str] = []
+    statement_targets: list[tuple[str, str]] = []
     def failed(rel: str, error: Exception) -> None:
         """Any failure to read or validate an input is an input error; only MemoryError, which
         the callers do not catch, stops the run."""
@@ -295,6 +330,21 @@ def snapshot(package: str, repo: Path, partial: bool) -> dict:
                              "has no contract")
     except Exception as error:
         failed(spec.get("contract", spec.get("no_contract")), error)
+    if package == "root":
+        try:
+            statement_targets = parse_statement_contract(
+                spec["statement_contract"], read(repo, spec["statement_contract"]),
+                pinned_names(repo / spec["pins"]),
+            )
+            production_names = [production for _, production in statement_targets]
+            if len(set(production_names)) != len(production_names):
+                raise InputError(f"{spec['statement_contract']}: a production result is targeted twice")
+            overlap = set(targets) & set(production_names)
+            if overlap:
+                name = sorted(overlap)[0]
+                raise InputError(f"{name} is targeted in both Comparator forms")
+        except Exception as error:
+            failed(spec["statement_contract"], error)
     return {
         "package": package,
         "list": spec["list"],
@@ -304,6 +354,7 @@ def snapshot(package: str, repo: Path, partial: bool) -> dict:
         "headlines": headlines,
         "exemptions": [list(x) for x in exemptions],
         "targets": targets,
+        "statement_targets": [list(x) for x in statement_targets],
     }
 
 
@@ -329,6 +380,8 @@ def lean_array(items: list[str]) -> str:
 
 def render(snap: dict) -> str:
     exemptions = [f"({lean_string(n)}, {lean_string(r)})" for n, r in snap["exemptions"]]
+    statement_targets = [f"({lean_string(alias)}, {lean_string(production)})"
+                         for alias, production in snap["statement_targets"]]
     return "\n".join([
         "/- The Comparator coverage inputs, rendered by scripts/lib/comparator-coverage.py. -/",
         "namespace ComparatorCoverage.Snapshot",
@@ -341,6 +394,7 @@ def render(snap: dict) -> str:
         + lean_array([lean_string(n) for n in snap["headlines"]]),
         "def exemptions : Array (String × String) := " + lean_array(exemptions),
         "def targets : Array String := " + lean_array([lean_string(n) for n in snap["targets"]]),
+        "def statementTargets : Array (String × String) := " + lean_array(statement_targets),
         "end ComparatorCoverage.Snapshot",
         "",
     ])
@@ -352,8 +406,10 @@ def canonical(snap: dict) -> str:
                       sort_keys=True, separators=(",", ":"))
 
 
-OK_LINE = re.compile(r"COMPARATOR COVERAGE OK \u2014 ([0-9]+) headline: ([0-9]+) covered, "
-                     r"([0-9]+) exempt")
+OK_LINE = re.compile(
+    r"COMPARATOR COVERAGE OK \u2014 ([0-9]+) headline: ([0-9]+) reference, "
+    r"([0-9]+) statement-only, ([0-9]+) exempt"
+)
 BACKLOG_LINE = re.compile(r"COMPARATOR COVERAGE BACKLOG \u2014 ([0-9]+) not-yet-authored")
 
 
@@ -373,8 +429,9 @@ def verify_ok(log: Path, snapshot_path: Path) -> str:
     if ok is None or backlog is None:
         last = lines[-1] if lines else "(no output)"
         return f"the Comparator coverage step did not end with its OK line (last line: {last})"
-    n, c, e = (int(x) for x in ok.groups())
-    if n < 1 or n != marked or n != c + e or int(backlog.group(1)) > e:
+    n, reference, statement_only, exempt = (int(x) for x in ok.groups())
+    if n < 1 or n != marked or n != reference + statement_only + exempt \
+            or int(backlog.group(1)) > exempt:
         return f"inconsistent Comparator coverage counts: {lines[-2]} / {lines[-1]}"
     return ""
 

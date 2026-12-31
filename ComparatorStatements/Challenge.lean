@@ -1,0 +1,6 @@
+import ComparatorStatements.Challenge.Mapper
+import ComparatorStatements.Challenge.Persistence
+import ComparatorStatements.Challenge.Reeb
+import ComparatorStatements.Challenge.Sheaf
+import ComparatorStatements.Challenge.Simplicial
+import ComparatorStatements.Challenge.Stability
