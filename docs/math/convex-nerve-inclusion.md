@@ -30,6 +30,9 @@ ask for openness of `D i`, nonempty members, finite dimension of `E`, or a union
 equal to `E`; an empty label type is handled directly, since both nerves are then
 empty.
 
+The ordered face, chain, and homology inclusion conventions used here are stated
+in [simplicial-homology.md](simplicial-homology.md#library-conventions-used-by-the-statement).
+
 `ConvexNerve.isIso_simplicialHomologyIncl_of_compact` has the same conclusion
 for `I` with `[LinearOrder I] [Finite I]` when every `C i` and every `D i` is compact
 and convex, with `C i ⊆ D i` and equal unions; openness is not assumed. It applies

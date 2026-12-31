@@ -131,6 +131,13 @@ noncomputable def simplicialChainComplex : ChainComplex (ModuleCat R) ℕ :=
       apply ModuleCat.hom_ext
       exact boundary_comp_boundary K R n)
 
+@[simp]
+theorem simplicialChainComplex_d (n : ℕ) :
+    (simplicialChainComplex K R).d (n + 1) n =
+      ModuleCat.ofHom (boundary K R n) := by
+  exact ChainComplex.of_d (fun q => ModuleCat.of R (Chain K R q))
+    (fun q => ModuleCat.ofHom (boundary K R q)) n
+
 end ChainComplex
 
 end TDA.Simplicial

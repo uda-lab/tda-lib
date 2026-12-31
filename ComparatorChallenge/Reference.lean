@@ -9,6 +9,7 @@ import ComparatorChallenge.ReferencePersistenceImage
 import ComparatorChallenge.ReferencePersistenceBoundaryTransportMetric
 import ComparatorChallenge.ReferenceReebGraphTreeContraction
 import ComparatorChallenge.ReferenceSimplicialHomologyOrderFree
+import ComparatorChallenge.ReferenceTopologyConvexNerve
 
 /-!
 # Frozen Comparator references for bounded headline results
