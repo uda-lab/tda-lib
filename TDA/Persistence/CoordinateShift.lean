@@ -50,8 +50,7 @@ theorem shift_structureMap (ε : ℝ≥0) (M : PModule.{u,0,w} R (Fin n → ℝ)
     {a b : Fin n → ℝ} (h : a ≤ b) :
     structureMap ((shift ε).obj M) h = structureMap M ((translation ε).monotone' h) := rfl
 
-/-- Transport a persistence module between reindexings that agree pointwise. -/
-def reindexIso {a b : (Fin n → ℝ) →o (Fin n → ℝ)}
+private def reindexIso {a b : (Fin n → ℝ) →o (Fin n → ℝ)}
     (h : ∀ p, a p = b p) (M : PModule.{u,0,w} R (Fin n → ℝ)) :
     reindex a M ≅ reindex b M :=
   Functor.isoWhiskerRight
