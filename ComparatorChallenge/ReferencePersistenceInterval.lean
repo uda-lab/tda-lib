@@ -13,7 +13,7 @@ structure FiniteInterval (N : ℕ) where
   death : ℕ
   birth_lt_death : birth < death
   death_le_size : death ≤ N
-deriving DecidableEq, Repr
+  deriving DecidableEq, Repr
 
 namespace FiniteInterval
 

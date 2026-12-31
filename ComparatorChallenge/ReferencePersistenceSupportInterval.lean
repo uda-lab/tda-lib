@@ -12,13 +12,12 @@ open scoped Classical
 
 section Ring
 
-variable {k : Type u} [Ring k] {P : Type v} [Preorder P]
+variable {k : Type u} [Ring k] {P : Type v}
 
 noncomputable def fiber (S : Set P) (p : P) : Submodule k k := by
   classical
   exact if p ∈ S then ⊤ else ⊥
 
-omit [Preorder P] in
 theorem val_eq_zero (S : Set P) {p : P} (hp : p ∉ S)
     (x : fiber (k := k) S p) : (x : k) = 0 := by
   simpa [fiber, hp] using x.property
@@ -28,6 +27,8 @@ noncomputable def map (S : Set P) {p q : P} :
   classical
   exact if h : p ∈ S ∧ q ∈ S then
     Submodule.inclusion (by simp [fiber, h.1, h.2]) else 0
+
+variable [Preorder P]
 
 @[reducible]
 noncomputable def module (S : Set P) (hS : S.OrdConnected) : PModule.{u,v,u} k P where

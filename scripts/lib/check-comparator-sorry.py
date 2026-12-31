@@ -490,7 +490,19 @@ def check_file(path: Path, root: Path, scanner: Path,
             if token in UNSUPPORTED:
                 errors.append(f"{path}:{line_no}: unsupported Comparator command word {token}")
             elif token in {"module", "stop"}:
-                errors.append(f"{path}:{line_no}: {token} is forbidden in ComparatorChallenge")
+                # `module` is forbidden as a file-header command, but it is also a
+                # valid exported declaration name (for example SupportInterval.module).
+                # Permit only the identifier occupying that declaration-name position.
+                is_module_declaration_name = False
+                command = command_start(code)
+                if (token == "module" and command
+                        and command[0].group("kind") in DECLARATIONS
+                        and declaration_name(command[1]) == "module"):
+                    suffix = code[command[0].end():]
+                    name_column = command[0].end() + len(suffix) - len(suffix.lstrip())
+                    is_module_declaration_name = word.start() == name_column
+                if not is_module_declaration_name:
+                    errors.append(f"{path}:{line_no}: {token} is forbidden in ComparatorChallenge")
             elif (token in COMMANDS or token.startswith("#")) and (
                 word.start() != command_columns.get(line_no)
             ):

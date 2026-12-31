@@ -19,7 +19,7 @@ theorem exists_interval_decomposition :
     ∃ (J : Type) (I : J → Set ℝ) (hI : ∀ j, (I j).OrdConnected),
       (∀ j, (I j).Nonempty) ∧
       Nonempty (M ≅ AlgebraicFamily.familyModule
-        (fun j => SupportInterval.module (k := k) (I j) (hI j))) ∧
+        (fun j => SupportInterval.module (I j) (hI j))) ∧
       ∀ t, Set.Finite {j | t ∈ I j} := by
   sorry
 
