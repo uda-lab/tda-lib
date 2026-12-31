@@ -22,6 +22,11 @@ def parseRecord : List ℕ → Option (Record × List ℕ)
   | 2 :: a :: b :: c :: rest => some (.t a b c, rest)
   | _ => none
 
+/-- Parsing an encoded record prefix returns its record and the untouched suffix. -/
+theorem parseRecord_encodeRecord_append (record : Record) (rest : List ℕ) :
+    parseRecord (encodeRecord record ++ rest) = some (record, rest) := by
+  cases record <;> rfl
+
 /-- Parse an entire wire, rejecting unknown tags and records with missing vertex IDs. -/
 def parseWire : List ℕ → Option (List Record)
   | [] => some []

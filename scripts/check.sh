@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Canonical local/CI integrity gate, in this order:
 #   textual guards (sorry/admit, custom axioms, include_str, transient artefacts,
-#   merge-conflict markers, imports-only root/area aggregator, no bare `import Mathlib`) →
+#   merge-conflict markers, no bare `import Mathlib`, imports-only root/area aggregator) →
 #   mathlib cache preflight → lake build →
 #   live axiom audit → axiom-coverage guard (every public theorem is pinned in
 #   scripts/print_axioms/*.lean; uncovered private theorem roots obey the same allowlist; every

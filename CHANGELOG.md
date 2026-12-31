@@ -111,11 +111,18 @@ cross-version compatibility promise.
   occurrence labels. `MatrixPresentation.SliceBarcodeTemplate.finitePart_toDiagram` identifies
   the finite part of an evaluated template with its finite-token endpoint multiset when every
   finite token has strictly increasing entrance heights on the line. `finiteTokens_eq_of_finitePart`
-  then recovers the client-label multiset when the client type is finite, every finite token and
-  every client label has strictly increasing entrance heights, the endpoint-height map is
-  injective on strictly ordered endpoint pairs, and the finite part equals the client-label
-  endpoint multiset. The equality retains multiplicities; essential labels with death `⊤` are
-  excluded by `finitePart`. `finiteTokenEquiv` with `finiteTokenEquiv_label` gives a
+  applies to a field `k`, a two-coordinate presentation
+  `X : MatrixPresentation k (Fin 2 → ℝ) g r`, and a positive affine line
+  `L : PositiveAffineLine 2`. For a finite client type `A` and `label : A → Fin g × Fin r`,
+  `hstrict` requires strictly increasing entrance heights for every `e ∈ T.finiteTokens`, and
+  `hlabel` requires them for every client label. Its `hinj` premise requires endpoint-height
+  injectivity on the set of strictly ordered generator–relation pairs in `Fin g × Fin r`; its
+  `hfinite` premise equates `finitePart (T.toDiagram X L).points` with
+  `(Finset.univ : Finset A).val.map (fun a =>
+  (L.entrance (X.generatorGrade (label a).1), L.entrance (X.relationGrade (label a).2)))`.
+  The conclusion is `(Finset.univ : Finset A).val.map label = T.finiteTokens`, retaining
+  multiplicities; essential labels with death `⊤` are excluded by `finitePart`.
+  `finiteTokenEquiv` with `finiteTokenEquiv_label` gives a
   label-preserving equivalence onto the template's finite occurrences from a client occurrence
   type whose labels list the finite tokens with multiplicity.
   `TDA.Persistence.SliceOccurrenceLabelClientExamples` reindexes the matching returned by
@@ -408,7 +415,7 @@ cross-version compatibility promise.
   proves `PromiseProblem.NPHard encEq (equationGap a d hd ha)`, and `cycle_gap_hard` proves
   `PromiseProblem.NPHard encCycle (cycleGap a d hd ha)` for each fixed rational factor `a / d`,
   with natural `a`, `d` and `0 < d ≤ a`. Simplicial fixtures check exact YES boundaries, strict
-  NO, the exact `3 / 4` boundary outside both promises, and the empty-system override.
+  NO, the exact `3 / 4` boundary outside both sides of `parityGap 1`, and the empty-system override.
 
 - `TDA.Simplicial.Localization.Wire` adds `cycleHomologous` and `cycleHomologous_refl` for
   valid wires on a common face list. `cycleHomologous_of_triangleFilling` proves
@@ -539,8 +546,9 @@ cross-version compatibility promise.
 - `TDA.Sheaf.RationalPLRestrictionBarcode` derives the bars of a rational PL projection from its
   restriction data. `restrictions_stars` reads the dimensions and matrices of a star path from
   the encoded nerves, `bars_eq_barsOfRanks` assembles `bars X v` from the rank tables of those
-  paths for every input, and `bars_eq_of_restrictions` states that `bars X v` equals the flatMap
-  of `barsOfRanks` over supplied tables `ts d` when, for every `d < (facets X).length`, the
+  paths for every input, and `bars_eq_of_restrictions` states that `bars X v` equals
+  `(List.range (facets X).length).flatMap fun d => barsOfRanks (cuts X v) d (ts d)` when, for
+  every `d < (facets X).length`, the
   restriction data equals that of
   `standard (orient (cuts X v).length) (ds d)` and
   `checks (2 * (cuts X v).length) (ds d) (ts d)` holds. The checked tables have the required shape,
@@ -550,8 +558,8 @@ cross-version compatibility promise.
 - Added `TDA.Sheaf.BandProjectionClientExamples` with
   `clientLinearProjection_nonexpanding`, plus downstream clients for projected convolution
   witnesses, finite direction bounds, and normalized rational point-cloud matching.
-- The declaration `isIso_baseChange_of_isIso` remains a theorem; its `[instance]` registration
-  moved to `baseChange_isIso_of_isIso`, indexed by the base-change morphism.
+- The declaration `isIso_baseChange_of_isIso` remains a theorem; instance search uses a private
+  instance indexed by the base-change morphism.
 - Shared cyclic strip helpers `cycNext_val`, `cycNext_ne` and `pair_of_card_two_subset_triple`
   now live in `TDA.Simplicial.Patch.Strip`; localization modules use those shared declarations.
 - Example modules now import their provider modules directly instead of importing area
@@ -572,11 +580,17 @@ cross-version compatibility promise.
   finite sublevel diagram, preserving multiplicities and giving independence of tie order.
   `mem_finitePart_dgm_iff_exists_isPersistencePair` characterizes membership by a simplex
   pair. `bottleneck_persistencePairDiagram_le_of_abs_sub_le` gives stability under uniform
-  changes in real grades. `finitePart_finiteEmbed`, `essentialPart_finiteEmbed` and
-  `finitePart_essentialEmbed` give the multiset projection laws for the explicit embeddings.
+  changes in real grades. `finitePart_add` and `essentialPart_add` preserve the respective
+  multisets under addition. `finitePart_finiteEmbed`, `essentialPart_finiteEmbed`,
+  `finitePart_essentialEmbed` and `essentialPart_essentialEmbed` give the projection laws for the
+  explicit embeddings.
 
-- `PersistentVolumes` defines the chain constraint set for a simplex pair, proves its
-  boundary relations at birth and death, and supplies a volume for every existing pair.
+- `PersistentVolumes` defines the chain constraint set for a simplex pair. Its
+  `persistentVolume_boundary_not_cycle_before_birth`,
+  `persistentVolume_boundary_cycle_at_birth`, and
+  `persistentVolume_boundary_boundary_at_death` relations hold for every member;
+  `persistentVolume_boundary_not_boundary_before_death` requires an actual `IsPersistencePair`.
+  `exists_persistentVolume_of_isPersistencePair` supplies a volume for every existing pair.
 
 - `IsOptimalVolume` minimizes support cardinality on `persistentVolumes` and exists for
   every pair. The stable-volume predicates define real-bandwidth candidates and their
@@ -807,7 +821,8 @@ cross-version compatibility promise.
   the strict rational test `e z < 3` for a polynomial-time estimator `e : PairCode → ℚ`
   (`ComputableInPolyTime e encPair encRat`). For an estimator `e` that runs in polynomial time
   and satisfies the one-sided bounds on every exact-distance promise pair for a factor
-  `1 ≤ c < 3`, namely `1 ≤ ENNReal.ofReal (e z) ≤ c * 1` on the distance-1 side and
+  `c : ℝ≥0∞` with `1 ≤ c < 3`, namely
+  `1 ≤ ENNReal.ofReal (e z) ≤ c * 1` on the distance-1 side and
   `3 ≤ ENNReal.ofReal (e z) ≤ c * 3` on the distance-3 side, `estimator_separates` puts
   `distancePromise` in `PromiseP encPair`, and `estimator_implies_P_eq_NP` concludes
   `P enc = NP enc` for a supplied Boolean-list encoding
@@ -916,21 +931,25 @@ cross-version compatibility promise.
 
 - Tagged serialization and linear charge bounds for sparse port streams in
   `TDA.Simplicial.Patch.WordCost`. `parseWire_serialize`, `run_fst`, `run_columnCount`, and
-  `run_wire_roundtrip` connect the parser and stream to B7 emission; `run_wire_length` counts
+  `run_wire_roundtrip` connect the parser and stream to B7 emission;
+  `parseRecord_encodeRecord_append` gives the record parser roundtrip with an appended suffix;
+  `run_wire_length` counts
   record tags and vertex words. For declared rows `r`, columns `c`, and occurrences `N`,
-  `run_work_exact` gives the evaluated word-operation count
-  `476 * r + 2483 * c + 5592 * N + 490`.
-  `emitColumnCounted_work` gives the exact column work `3333 * k + 1217` after evaluating
-  counted primitives, including structural append work `7 * xs.length + 2`;
-  `emitColumnCounted_value` proves that the output equals the existing `emitColumn` stream. Row
-  emission, column recursion, serialization, and the top-level work are also derived by evaluating
-  counted primitives under the module's unit table. This is a count of word operations under that
-  table, not a machine-model running time. The
+  `run_work_exact` gives the exact word-operation count of `(run s).2`,
+  `476 * r + 2483 * c + 5592 * N + 490`. `run_work_eq_runEval_work_add_seven` states that this
+  returned work is seven more than `(runEval s).work`. Under the premise `rows.length = k`,
+  `emitColumnCounted_work` gives exact column work `3333 * k + 1217` and
+  `emitColumnCounted_value` equates the counted output to `emitColumn`'s record list. Row emission,
+  column recursion, serialization, and top-level work are evaluated from counted primitives under
+  the module's unit table. `decodeRankCounted` reads the retained column count and subtracts the
+  oracle answer; `decodeRankCounted_value` equates its value with `decodeRank`, and
+  `decodeRankCounted_work` gives its exact work `4`. The work conjunct of
+  `run_correctness` includes that counted decoding step and excludes the oracle's computation.
+  This is a count of word operations under the unit table, not a machine-model running time. The
   public `run_work_bound` constant, the `linear_work` witness, and the work conjunct of
-  `run_correctness` changed from `4096` to `16384`: the evaluated per-occurrence cost exceeds the
-  earlier assigned envelope. For one column with 20 occurrences, work plus one is
-  `115290 > 4096 * 24 = 98304`, so the earlier constant is insufficient.
-  `run_word_bound` keeps the separate `4096` numeric-word envelope. The evaluator retains
+  `run_correctness` use `16384`; `run_word_bound` keeps the separate `4096` numeric-word envelope.
+  For one column with 20 occurrences, the returned work plus the counted decoder work is
+  `115293 > 4096 * 24 = 98304`, so the earlier constant is insufficient. The evaluator retains
   column and occurrence counts without a second indexed mass traversal. `oracle_decode` applies
   B6's rank recovery to the retained count. `run_correctness` proves the face-set, parser and
   work facts unconditionally, and uses the single ordinary F₂ `beta2` answer contract to decode
