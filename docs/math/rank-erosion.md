@@ -579,6 +579,60 @@ example : runErosion interval zero (1 / 4) = .fail ⟨true, ![1 / 4], ![1 / 4], 
   decide +kernel
 ```
 
+### Library conventions used by the statement
+
+These conventions are the library's own definitions and derived results.
+They apply in every dimension $n\ge 0$.
+
+For any rational list $L$ and rational number $t$, `RatGrid.floorCoord L t`
+filters $L$ to entries at most $t$ and returns their maximum if one exists,
+or $t$ if the filtered list is empty. For a grid $V$, `RatGrid.floor V x`
+applies `floorCoord` to $V(i)$ and $x_i$ in each coordinate $i$.
+For any representation $R$ with grid $V$ and any rational grades $x,y$,
+`F2GridRep.rankAt` returns zero if some coordinate of $x$ has no listed value
+at or below it. Otherwise it returns `F2Matrix.rank` of the stored matrix
+`R.map (V.floor x) (V.floor y)`. The guard checks only the source. For
+$x\nleq y$ the source can pass this guard even when a target coordinate falls
+back to its input value. In that case the target floor is off-grid and
+`rankAt` reads the stored matrix at that target.
+The identification with the structure-map rank of the actual Kan extension
+(`F2GridRep.rankAt_eq`) is for valid $R$ and pairs $x\le y$, at the real images
+of those grades.
+
+`RatGrid.pointList` in dimension zero is the singleton list `[Fin.elim0]`
+of the empty grade. In dimension $n+1$, the entries of $V(0)$ are taken in
+list order as the outer `flatMap`. For each entry, the recursively enumerated
+grades of the tail grid $i\mapsto V(i+1)$ are taken in their list order, with
+that entry prepended to each tail grade. A grade occurs once for each choice
+of list entries yielding it, including repeated entries.
+
+For any rational $e$, `RatGrid.erosionBreakpoints V W e` concatenates in
+each coordinate $i$ the lists $V(i)$, $W(i)$, $V(i)+e$, $V(i)-e$, $W(i)+e$,
+and $W(i)-e$, in that order, with the shifts applied entry by entry in list
+order. It then applies `List.dedup`, which keeps the last occurrence of each
+value in the relative order of those occurrences.
+
+The raw function `F2GridRep.erosionFailureAt R S e p q` applies to arbitrary
+representations, rational $e$, and rational grades $p,q$. The functions
+`lower e p` and `upper e q` subtract $e$ from each coordinate of $p$ and add
+$e$ to each coordinate of $q$, respectively. The first test is
+`S.rankAt p q < R.rankAt (lower e p) (upper e q)`. If it holds, the function
+returns a witness with `firstWide = true`. Otherwise it tests
+`R.rankAt p q < S.rankAt (lower e p) (upper e q)` and returns a witness with
+`firstWide = false` if that holds. Each witness has source $p$, target $q$,
+and `wideRank` and `narrowRank` equal to the right and left sides of the
+selected inequality, respectively. If neither inequality holds, the function
+returns `none`.
+
+`F2GridRep.erosionFailure?` takes the `pointList` of the breakpoint grid,
+scanning its entries as sources $p$ in list order and, for each source,
+scanning the same list as targets $q$ in list order. It calls `erosionFailureAt`
+only for $p\le q$ and returns the first witness found, or `none` if the scan
+finds none. This scan is defined for arbitrary representations and rational
+$e$, including negative $e$. `F2GridRep.runErosion` returns `.invalid` unless
+both representations are valid and $e\ge 0$. With those conditions it returns
+`.fail w` for the first witness $w$ and `.pass` if the scan returns `none`.
+
 ## Testing two rationally graded complexes
 
 `RatGradedInput.runErosion xs ys p e` runs the certified test on two rationally
