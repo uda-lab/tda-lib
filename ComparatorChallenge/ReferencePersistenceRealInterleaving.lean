@@ -1,5 +1,4 @@
 import ComparatorChallenge.ReferencePersistenceBasic
-import ComparatorChallenge.ReferencePersistenceReindex
 import Mathlib.Basic.NNReal.Basic
 import Mathlib.Algebra.Category.ModuleCat.Limits
 import Mathlib.CategoryTheory.Limits.FunctorCategory.Basic

@@ -1,5 +1,4 @@
 import ComparatorChallenge.ReferencePersistenceInterval
-import ComparatorChallenge.ReferencePersistence
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.LinearAlgebra.Dimension.Constructions
 import Mathlib.Tactic

@@ -1,7 +1,7 @@
 import ComparatorChallenge.ReferencePersistenceIndexDiagram
 import ComparatorChallenge.ReferencePersistenceConstructible
 import ComparatorChallenge.ReferencePersistenceRankBarcode
-import ComparatorChallenge.ReferencePersistenceReindex
+import ComparatorChallenge.ReferencePersistenceBasic
 
 set_option autoImplicit false
 

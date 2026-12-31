@@ -31,6 +31,17 @@ The canonical `zeroIso M : S₀M ≅ M` and
 and associative coherence equations. Parameter equalities use `congrIso`;
 the coherence statements display these transports explicitly.
 
+## Library conventions used by the statement
+
+For any ring `R` and any real persistence module `M : PModule.{u,0,w} R ℝ`,
+reindexing along an order homomorphism `a : ℝ →o ℝ` precomposes `M` with `a`.
+If two arbitrary order homomorphisms `a b : ℝ →o ℝ` satisfy `a t = b t`
+for every `t : ℝ`, `RealShift.reindexIso` gives a natural isomorphism
+between `reindex a M` and `reindex b M`. Its component maps are the
+equality transports in `M` along `a t = b t` and its reverse.
+
+This section describes the library's own definitions and derived results.
+
 ## Transitions and the two witness equations
 
 The transition `ηεM`, written `RealShift.transition ε M`, has component

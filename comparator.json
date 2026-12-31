@@ -5,6 +5,7 @@
     "TDA.Probability.measure_missedCover_le_card_mul",
     "TDA.Persistence.nonempty_iso_iff_structureMapRank_eq",
     "TDA.Persistence.exists_barcode_decomposition",
+    "TDA.Persistence.FiniteConstructible.bottleneck_eq_distance",
     "TDA.Persistence.RealIntervalDecomposition.exists_interval_decomposition",
     "TDA.Persistence.rankErosionDistance_le_coordinateInterleavingDistance",
     "TDA.Persistence.F2GridRep.runErosion_eq_pass_iff_rankErosionDistance_le",
