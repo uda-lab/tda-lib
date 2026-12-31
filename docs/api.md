@@ -4963,9 +4963,9 @@ than that index, and one more than the zero-based index of `d`, respectively. Fo
 boundary representation in the prefix ending just before `d`, and
 `exists_persistentVolume_of_isPersistencePair` constructs a member of the set.
 The chain-constraint and boundary-matrix declarations use a finite `TotalFace K`, linearly
-ordered vertices `V` and grades `α`, and a coefficient field `k`; the two declarations using
-`IsPersistencePair` also require
-`[DecidableEq k]`. The examples include a two-triangle member of the constraint set and show
+ordered vertices `V` and grades `α`, and a coefficient field `k`.
+`boundary_single_faceBoundaryMatrix` also requires `[DecidableEq k]`, as do the two declarations
+using `IsPersistencePair`. The examples include a two-triangle member of the constraint set and show
 that the single death triangle is not a member because its boundary is nonzero on the
 intervening diagonal. In the square fixture, `SquareVolume.faceBoundaryMatrix_eq_expected`
 identifies the face-boundary matrix with `SquareVolume.expected`, and `SquareVolume.square_pivots`
@@ -12527,14 +12527,18 @@ distance inequality used by the projection lemmas. The module checks naturality 
 zero-radius unit, applies the projected graded isometry and finite-direction convolution
 bound, and uses fresh rational point clouds for normalized real-height matching, the
 unequal-cardinality infinite case, and rejection of the zero direction.
-`projected_distance_bound_client` and `projected_witness_maps_client` take the witness section's
-`HasDerivedCategory` instances for sheaves on `space E`, `E × E`, the addition-cylinder and
-addition-chain spaces, `D E a`, `Z E a b`, `pt`, `Set.Icc a b`, `realLine`, and the indicated
-subsets of `ℝ × ℝ` and `ℝ × ℝ × ℝ` as hypotheses. The comparison clients
+`projected_distance_bound_client` takes the witness section's `HasDerivedCategory` instances for
+sheaves on `space E`, `E × E`, the addition-cylinder and addition-chain spaces, `D E a`, `Z E a b`,
+`pt`, `Set.Icc a b`, `realLine`, and the indicated subsets of `ℝ × ℝ` and `ℝ × ℝ × ℝ` as
+hypotheses. `projected_witness_maps_client` takes those instances and, in addition, instances for
+sheaves on the full `ℝ × ℝ`, on
+`TDA.Sheaf.closedCylinder (X := TDA.Sheaf.realLine) A TDA.Sheaf.realLine` for every
+`A : Set ℝ`, and on the families `NormedBand.AdditionChain.Space ℝ a b` and
+`BandConvolution.AdditionChain.Space a b` for every `a b : ℝ`. The comparison clients
 `projected_comparison_natural_client` and `projected_comparison_zero_client` take instances for
 `space E`, `realLine`, `D E r`, and `D ℝ r` for every `r : ℝ`. The separate
-`clientLinearProjection_nonexpanding` theorem states only a norm inequality and has no
-`HasDerivedCategory` hypothesis.
+`clientLinearProjection_nonexpanding` theorem proves
+`dist (f x) (f y) ≤ dist x y` for `‖f‖ ≤ 1` and has no `HasDerivedCategory` hypothesis.
 
 The named clients state the instantiated laws: `clientLinearProjection_nonexpanding` derives
 non-expansion when the continuous linear functional has operator norm at most one.
