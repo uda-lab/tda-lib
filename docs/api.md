@@ -1152,8 +1152,9 @@ finite parts of `D` and `E`. Under `bottleneck D E ≤ ε` and `ε + ε < ρ`,
 
 For a finite coordinate grid, `CoordinateGrid.lan` is Mathlib's actual left
 Kan extension along the grid inclusion. At each real grade with a lower grid
-point, `floor` selects the greatest such point and `appIso` identifies the
-actual Kan fiber with the grid fiber there. `kanInclusion` is the Kan unit
+point, `floor` selects the greatest such point and `floorArrow` is the canonical
+costructured arrow from it to the grade. `appIso` identifies the actual Kan fiber
+with the grid fiber there. `kanInclusion` is the Kan unit
 followed by the real structure map; without a lower grid point, the actual
 fiber is zero. `appIso_map_apply` and `appIso_structureMap_apply` identify the
 images of actual Lan maps and transitions with the corresponding grid maps,

@@ -179,6 +179,8 @@ cross-version compatibility promise.
   `essentialPoint`, and `realInterleaving` gives `RealInterleaving ε M N`
   from a labeled cost below `ε`. `TDA.Persistence.LabeledOccurrenceInterleavingExamples` applies
   it to fresh interval families, with `clientInterleaving` a `1`-interleaving.
+- `CoordinateGrid.floorArrow` exposes the canonical costructured arrow from the greatest lower
+  grid point to a real grade.
 - Shared Reeb wire encodings and raw arithmetic in
   `TDAFrontier.Reeb.Complexity.Encoding` provide
   polynomial-time certificates for fraction, radius and strict-grid scans, signed fraction
