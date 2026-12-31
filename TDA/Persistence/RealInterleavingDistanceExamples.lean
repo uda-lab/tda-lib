@@ -67,7 +67,7 @@ private theorem ephemeral_not_isZero : ¬ IsZero ephemeral := by
   have heq := congrArg (fun x : pointFiber 0 => (x : ℚ)) (hs.elim one 0)
   exact (one_ne_zero : (1 : ℚ) ≠ 0) heq
 
-/-- The q-tame stability theorem on the named nonzero ephemeral module. -/
+/-- The zero-shift self-comparison boundary case for the named nonzero ephemeral module. -/
 example :
     LocallyFiniteDecoratedDiagram.bottleneck
         (LocallyFiniteDecoratedDiagram.ofQModule ephemeral_qTame)

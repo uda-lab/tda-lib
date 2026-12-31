@@ -503,7 +503,8 @@ cross-version compatibility promise.
   `ordinaryBarcode_regrade_orderIso`.
 
   The v0.7.1 released-signature comparison found 22,276 advisories: 22,272 elaborated type
-  changes and four declarations no longer pinned. Entries above already name 1,274 advisories.
+  changes and four declarations no longer pinned. Existing entries in this Unreleased section
+  already name 1,274 advisories.
   Of the changed types, 20,893 print identically; 109 other printed forms differ by display or
   namespace changes.
   `CategoryTheory.Limits.HasCoproducts` prints universe arguments explicitly for 92 pins:

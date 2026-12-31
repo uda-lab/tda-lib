@@ -77,18 +77,21 @@ theorem resample_bottleneck_le {Z : Type w} [MetricSpace Z] {m l : ℕ} [NeZero 
       ENNReal.ofReal (Metric.hausdorffDist (Set.range p) (Set.range q)) :=
   TDA.Persistence.Cech.bottleneck_dgm_le_hausdorffDist k p q n
 
+private def firstCloud (i : Fin 2) : ℝ := i
+
+private def shiftedCloud (i : Fin 2) : ℝ := (i : ℝ) + 3
+
 /-- The direct Hausdorff theorem on two named two-point clouds in the real line. -/
 example :
     TDA.Persistence.bottleneck
         (TDA.Persistence.dgm (ZMod 2)
-          (TDA.Filtration.Cech.filter (fun i : Fin 2 => (i : ℝ))) 0)
+          (TDA.Filtration.Cech.filter firstCloud) 0)
         (TDA.Persistence.dgm (ZMod 2)
-          (TDA.Filtration.Cech.filter (fun _ : Fin 2 => (0 : ℝ))) 0) ≤
+          (TDA.Filtration.Cech.filter shiftedCloud) 0) ≤
       ENNReal.ofReal (Metric.hausdorffDist
-        (Set.range (fun i : Fin 2 => (i : ℝ)))
-        (Set.range (fun _ : Fin 2 => (0 : ℝ)))) := by
+        (Set.range firstCloud) (Set.range shiftedCloud)) := by
   exact TDA.Persistence.Cech.bottleneck_dgm_le_hausdorffDist (ZMod 2)
-    (fun i : Fin 2 => (i : ℝ)) (fun _ : Fin 2 => (0 : ℝ)) 0
+    firstCloud shiftedCloud 0
 
 /-- The threshold form of the resampling bound, for every real `ε`. -/
 theorem lt_hausdorffDist_of_lt_bottleneck {Z : Type w} [MetricSpace Z] {m l : ℕ}

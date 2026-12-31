@@ -17,6 +17,7 @@ private noncomputable def constantFlowModule :
     TDA.Persistence.PModule.{0, 0, 0} ℚ ℝ :=
   (Functor.const ℝ).obj (ModuleCat.of ℚ ℚ)
 
+/-- The reflexive boundary case of the triangle bound for a named constant module. -/
 example :
     (realShift ℚ).interleavingDist constantFlowModule constantFlowModule ≤
       (realShift ℚ).interleavingDist constantFlowModule constantFlowModule +

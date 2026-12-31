@@ -73,11 +73,13 @@ private def sampleBReordered : Multiset (FiniteInterval 3) :=
 private def sampleS : Multiset (FiniteInterval 3) := {shortBar}
 private def sampleR : Multiset (FiniteInterval 3) := shortBar ::ₘ sampleB
 
+/-- Existence applied to the concrete sample barcode module with its displayed decomposition. -/
 example :
     ∃ B : Multiset (FiniteInterval 3),
       Nonempty (barcodeModule (k := ℚ) sampleB ≅ barcodeModule (k := ℚ) B) := by
   exact exists_barcode_decomposition (barcodeModule (k := ℚ) sampleB)
 
+/-- The rank criterion recognizes the same sample multiset after a permutation. -/
 example :
     Nonempty (barcodeModule (k := ℚ) sampleB ≅ barcodeModule (k := ℚ) sampleBReordered) ↔
       ∀ (i j : Fin 3) (hij : i ≤ j),
@@ -86,6 +88,7 @@ example :
   exact nonempty_iso_iff_structureMapRank_eq
     (barcodeModule (k := ℚ) sampleB) (barcodeModule (k := ℚ) sampleBReordered)
 
+/-- Real interval decomposition at the singleton-support boundary for the ephemeral module. -/
 example :
     ∃ (J : Type) (I : J → Set ℝ) (hI : ∀ j, (I j).OrdConnected),
       (∀ j, (I j).Nonempty) ∧
