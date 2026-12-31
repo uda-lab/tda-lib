@@ -4081,6 +4081,10 @@ finite-presentation proof establishes all four. `FinitePresentationClosure` also
 identifies the descended distance on representatives. These statements include the zero ring, empty
 presentations and `n = 0`.
 
+When monotone reindexings `a` and `b` of `Fin n → ℝ` agree at every point,
+`CoordinateShift.reindexIso` gives a natural isomorphism from `reindex a M` to
+`reindex b M` for each persistence module `M`.
+
 The support and module constructors `finiteUpsetSupport` and `finiteUpsetModule` accept finite
 indexed families `f : Fin m → Fin n → ℝ`, including empty families and `n = 0`. The module is
 defined over a ring `k`. For `n > 0`, `finiteUpsetPairCost` for births `a` and `b` is

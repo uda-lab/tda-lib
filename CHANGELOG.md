@@ -104,6 +104,7 @@ cross-version compatibility promise.
   premises of `AffineRatioArrangement.exists_candidate_dominating`, and
   `exists_positiveSlope_candidate_dominating` is the resulting domination by a candidate point.
 - `SupportInterval.map` is the linear map between supported fibers at any two indices.
+- `CoordinateShift.reindexIso` identifies pointwise-equal reindexings of a persistence module.
 - `FiniteInterval.alive_middle` preserves interval membership between live endpoints.
 - `TDA.Persistence.MatrixPresentationSliceTemplateLabels` reindexes slice templates to client
   occurrence labels. `MatrixPresentation.SliceBarcodeTemplate.finitePart_toDiagram` gives the

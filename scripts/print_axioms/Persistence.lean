@@ -55,6 +55,7 @@ import TDA
 #print axioms TDA.Persistence.CoordinateShift.shift_structureMap
 #print axioms TDA.Persistence.CoordinateShift.zeroIso
 #print axioms TDA.Persistence.CoordinateShift.compIso
+#print axioms TDA.Persistence.CoordinateShift.reindexIso._proof_1
 #print axioms TDA.Persistence.CoordinateShift.zeroIso_hom_app
 #print axioms TDA.Persistence.CoordinateShift.zeroIso_inv_app
 #print axioms TDA.Persistence.CoordinateShift.compIso_hom_app
