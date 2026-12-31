@@ -41,9 +41,6 @@ resulting homology map in the forward direction. This construction makes no
 barcode, rank, finite-dimensionality, reduced-homology, or arbitrary vertex-map
 claim.
 
-The persistence-module conventions are given in
-[multiparameter-foundations.md](multiparameter-foundations.md#library-conventions-used-by-the-statement).
-
 ## Library conventions used by the statement
 
 All statements in this section are the library's own definitions and derived results.

@@ -151,9 +151,6 @@ cross-version compatibility promise.
   `boundary_apply_binary` and `mem_coordinateCycles_binary`, with unchanged names and statements.
   `TDA.Simplicial.Patch.pair_of_card_two_subset_triple` and
   `TDA.Simplicial.Localization.strip_hyps` are public.
-- `TDA.Simplicial.ChainComplex` exposes the adjusted deletion swap and signed pair-deletion
-  terms, with the involution, distinctness, face-order, pair-cancellation, boundary-expansion
-  and total-cancellation laws.
 - `LabeledSupportIntervalPresentation` in `TDA.Persistence.LabeledOccurrencePresentation` lets
   a client present a left-bounded pointwise finite-dimensional module by finite and essential
   occurrence labels. Its `finiteOccurrenceEquiv` and `essentialOccurrenceEquiv` identify the

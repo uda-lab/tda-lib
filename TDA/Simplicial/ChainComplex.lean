@@ -18,29 +18,25 @@ namespace TDA.Simplicial
 variable {V : Type u} [LinearOrder V]
 variable (K : PreAbstractSimplicialComplex V)
 
-/-- Exchange the adjusted indices for deleting two vertices. -/
-def swapDeletion (n : ℕ) (x : Fin (n + 2) × Fin (n + 1)) :
+private def swapDeletion (n : ℕ) (x : Fin (n + 2) × Fin (n + 1)) :
     Fin (n + 2) × Fin (n + 1) :=
   (x.1.succAbove x.2, x.2.predAbove x.1)
 
-/-- Applying `swapDeletion` twice returns the original pair. -/
-theorem swapDeletion_involutive (n : ℕ)
+private theorem swapDeletion_involutive (n : ℕ)
     (x : Fin (n + 2) × Fin (n + 1)) :
     swapDeletion n (swapDeletion n x) = x := by
   rcases x with ⟨i, j⟩
   simp [swapDeletion, Fin.succAbove_succAbove_predAbove,
     Fin.predAbove_predAbove_succAbove]
 
-/-- The adjusted deletion pair differs from the original pair. -/
-theorem swapDeletion_ne (n : ℕ)
+private theorem swapDeletion_ne (n : ℕ)
     (x : Fin (n + 2) × Fin (n + 1)) : swapDeletion n x ≠ x := by
   rcases x with ⟨i, j⟩
   intro h
   have hi : i.succAbove j = i := congrArg Prod.fst h
   exact (Fin.succAbove_ne i j) hi
 
-/-- Deleting two vertices gives the same face in either adjusted order. -/
-theorem deletedFace_twice (n : ℕ) (s : Face K (n + 2))
+private theorem deletedFace_twice (n : ℕ) (s : Face K (n + 2))
     (i : Fin (n + 3)) (j : Fin (n + 2)) :
     deletedFace K n (deletedFace K (n + 1) s i) j =
       deletedFace K n (deletedFace K (n + 1) s (i.succAbove j))
@@ -79,15 +75,13 @@ theorem deletedFace_twice (n : ℕ) (s : Face K (n + 2))
 
 variable (R : Type v) [Ring R]
 
-/-- The signed contribution from deleting an ordered pair of vertices. -/
-noncomputable def doubleTerm (n : ℕ) (s : Face K (n + 2))
+private noncomputable def doubleTerm (n : ℕ) (s : Face K (n + 2))
     (x : Fin (n + 3) × Fin (n + 2)) : Chain K R n :=
   Finsupp.single
     (deletedFace K n (deletedFace K (n + 1) s x.1) x.2)
     ((-1 : R) ^ (x.1 : ℕ) * (-1 : R) ^ (x.2 : ℕ))
 
-/-- The signed terms in the paired deletion orders cancel. -/
-theorem doubleTerm_pair (n : ℕ) (s : Face K (n + 2))
+private theorem doubleTerm_pair (n : ℕ) (s : Face K (n + 2))
     (x : Fin (n + 3) × Fin (n + 2)) :
     doubleTerm K R n s x + doubleTerm K R n s (swapDeletion (n + 1) x) = 0 := by
   rcases x with ⟨i, j⟩
@@ -98,8 +92,7 @@ theorem doubleTerm_pair (n : ℕ) (s : Face K (n + 2))
   simp
 
 
-/-- The boundary of the signed sum expands to pair-deletion terms. -/
-theorem boundary_on_signed_sum (n : ℕ) (s : Face K (n + 2)) :
+private theorem boundary_on_signed_sum (n : ℕ) (s : Face K (n + 2)) :
     boundary K R n
       (∑ i : Fin (n + 3),
         Finsupp.single (deletedFace K (n + 1) s i) ((-1 : R) ^ (i : ℕ))) =
@@ -109,8 +102,7 @@ theorem boundary_on_signed_sum (n : ℕ) (s : Face K (n + 2)) :
   rfl
 
 
-/-- The signed pair-deletion terms sum to zero. -/
-theorem double_sum_zero (n : ℕ) (s : Face K (n + 2)) :
+private theorem double_sum_zero (n : ℕ) (s : Face K (n + 2)) :
     ∑ x : Fin (n + 3) × Fin (n + 2), doubleTerm K R n s x = 0 := by
   classical
   simpa using (Finset.sum_involution
