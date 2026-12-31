@@ -8,7 +8,11 @@ namespace TDA.Simplicial
 
 open CategoryTheory Module
 
-variable {V : Type u} [LinearOrder V]
+variable {V : Type u}
+
+section
+
+variable [LinearOrder V]
 variable {K L : PreAbstractSimplicialComplex V}
 
 theorem faceIncl_deletedFace (h : K ≤ L) (n : ℕ)
@@ -18,14 +22,26 @@ theorem faceIncl_deletedFace (h : K ≤ L) (n : ℕ)
   apply Subtype.ext
   rfl
 
+end
+
+section
+
+variable {K L : PreAbstractSimplicialComplex V}
 variable (R : Type v) [Ring R]
 
-omit [LinearOrder V] in
 theorem chainIncl_single (h : K ≤ L) (n : ℕ)
     (s : Face K n) (a : R) :
     chainIncl R h n (Finsupp.single s a) =
       Finsupp.single (faceIncl h n s) a := by
   simp [chainIncl]
+
+end
+
+section
+
+variable [LinearOrder V]
+variable {K L : PreAbstractSimplicialComplex V}
+variable (R : Type v) [Ring R]
 
 theorem boundary_chainIncl (h : K ≤ L) (n : ℕ) :
     (boundary L R n).comp (chainIncl R h (n + 1)) =
@@ -48,5 +64,7 @@ noncomputable def simplicialChainIncl (h : K ≤ L) :
     apply ModuleCat.hom_ext
     simp only [simplicialChainComplex_d]
     exact boundary_chainIncl R h n)
+
+end
 
 end TDA.Simplicial
