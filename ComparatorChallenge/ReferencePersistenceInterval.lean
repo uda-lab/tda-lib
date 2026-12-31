@@ -1,0 +1,85 @@
+import ComparatorChallenge.ReferencePersistenceBasic
+import Mathlib.LinearAlgebra.Dimension.Finrank
+import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+
+universe u
+
+namespace TDA.Persistence
+
+open CategoryTheory
+
+structure FiniteInterval (N : ℕ) where
+  birth : ℕ
+  death : ℕ
+  birth_lt_death : birth < death
+  death_le_size : death ≤ N
+deriving DecidableEq, Repr
+
+namespace FiniteInterval
+
+def alive {N : ℕ} (I : FiniteInterval N) (i : Fin N) : Prop :=
+  I.birth ≤ i.val ∧ i.val < I.death
+
+instance decidableAlive {N : ℕ} (I : FiniteInterval N) (i : Fin N) : Decidable (I.alive i) :=
+  inferInstanceAs (Decidable (I.birth ≤ i.val ∧ i.val < I.death))
+
+def fiber {N : ℕ} {k : Type u} [Field k] (I : FiniteInterval N) (i : Fin N) :
+    Submodule k k :=
+  if I.alive i then ⊤ else ⊥
+
+theorem alive_middle {N : ℕ} (I : FiniteInterval N) {i j ℓ : Fin N}
+    (hij : i ≤ j) (hjℓ : j ≤ ℓ) (hi : I.alive i) (hℓ : I.alive ℓ) : I.alive j := by
+  exact ⟨hi.1.trans (Fin.le_iff_val_le_val.mp hij),
+    (Fin.le_iff_val_le_val.mp hjℓ).trans_lt hℓ.2⟩
+
+end FiniteInterval
+
+open FiniteInterval
+
+def intervalMap {N : ℕ} {k : Type u} [Field k]
+    (I : FiniteInterval N) {i j : Fin N} (_hij : i ≤ j) :
+    FiniteInterval.fiber (k := k) I i →ₗ[k] FiniteInterval.fiber (k := k) I j :=
+  if h : I.alive i ∧ I.alive j then
+    Submodule.inclusion (by simp [FiniteInterval.fiber, h.1, h.2])
+  else 0
+
+def intervalModule {N : ℕ} {k : Type u} [Field k]
+    (I : FiniteInterval N) : PModule.{u,0,u} k (Fin N) where
+  obj i := ModuleCat.of k (FiniteInterval.fiber (k := k) I i)
+  map {i j} f := ModuleCat.ofHom (intervalMap (k := k) I (leOfHom f))
+  map_id i := by
+    classical
+    apply ModuleCat.hom_ext
+    apply LinearMap.ext
+    intro x
+    change intervalMap (k := k) I (leOfHom (𝟙 i)) x = x
+    by_cases h : I.alive i
+    · apply Subtype.ext
+      simp [intervalMap, h]
+    · apply Subtype.ext
+      have hx : (x : k) = 0 := by
+        simpa [FiniteInterval.fiber, h] using x.property
+      simp [intervalMap, h, hx]
+  map_comp {i j ℓ} f g := by
+    classical
+    apply ModuleCat.hom_ext
+    change intervalMap (k := k) I (leOfHom (f ≫ g)) =
+      (intervalMap (k := k) I (leOfHom g)).comp
+        (intervalMap (k := k) I (leOfHom f))
+    apply LinearMap.ext
+    intro x
+    simp only [LinearMap.comp_apply]
+    have hconv := alive_middle I (leOfHom f) (leOfHom g)
+    by_cases hi : I.alive i
+    · by_cases hℓ : I.alive ℓ
+      · have hj : I.alive j := hconv hi hℓ
+        apply Subtype.ext
+        simp [intervalMap, hi, hj, hℓ]
+      ·
+        apply Subtype.ext
+        simp [intervalMap, hℓ]
+    ·
+      apply Subtype.ext
+      simp [intervalMap, hi]
+
+end TDA.Persistence

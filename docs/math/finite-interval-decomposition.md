@@ -5,6 +5,9 @@ The field and module carriers share the same arbitrary universe. An interval has
 endpoints `b < d ≤ N` and support `b ≤ i < d`. Death `N` means survival through the last
 observed stage; it does not assert an infinite lifetime or a continuation beyond the data.
 
+The persistence-module conventions are given in
+[multiparameter-foundations.md](multiparameter-foundations.md#library-conventions-used-by-the-statement).
+
 ## Using the existence result
 
 Import [`TDA.Persistence.FiniteDecomposition`](../../TDA/Persistence/FiniteDecomposition.lean) to use the existence theorem:

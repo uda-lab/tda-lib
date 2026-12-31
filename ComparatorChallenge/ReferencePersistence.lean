@@ -1,34 +1,11 @@
 import Mathlib
+import ComparatorChallenge.ReferencePersistenceBasic
 
 universe u v w
 
 namespace TDA.Persistence
 
 open CategoryTheory
-
--- finite-interval-decomposition.md, opening sentence introducing M : PModule k (Fin N).
-abbrev PModule (R : Type u) [Ring R] (P : Type v) [Preorder P] :=
-  P ⥤ ModuleCat.{w} R
-
-section
-
-variable {R : Type u} [inst : Ring R] {P : Type v} [Preorder P]
-
--- finite-rank-isomorphism.md, the naturality sentence referring to the structure map from i to j.
-def structureMap (M : PModule.{u,v,w} R P) {p q : P} (h : p ≤ q) :
-    @Quiver.Hom.{w, max u (w + 1)} (ModuleCat.{w} R)
-      (@CategoryTheory.CategoryStruct.toQuiver.{w, max u (w + 1)} (ModuleCat.{w} R)
-        (@CategoryTheory.Category.toCategoryStruct.{w, max u (w + 1)} (ModuleCat.{w} R)
-          (@ModuleCat.moduleCategory.{w, u} R inst)))
-      (M.obj p) (M.obj q) :=
-  M.map (homOfLE h)
-
--- finite-rank-nonnegativity.md, the map M(i → j) in the sentence defining r(i,j).
-def structureMapLinear (M : PModule.{u,v,w} R P) {p q : P} (h : p ≤ q) :
-    M.obj p →ₗ[R] M.obj q :=
-  (structureMap M h).hom
-
-end
 
 -- finite-rank-nonnegativity.md, the sentence defining r(i,j) as the image dimension of M(i → j).
 noncomputable def structureMapRank {N : ℕ} {k : Type u} [Field k]
