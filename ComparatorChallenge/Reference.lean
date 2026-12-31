@@ -8,6 +8,7 @@ import ComparatorChallenge.ReferencePersistenceRankErosionInterleaving
 import ComparatorChallenge.ReferencePersistenceImage
 import ComparatorChallenge.ReferencePersistenceBoundaryTransportMetric
 import ComparatorChallenge.ReferenceReebGraphTreeContraction
+import ComparatorChallenge.ReferenceSimplicialHomologyOrderFree
 
 /-!
 # Frozen Comparator references for bounded headline results
