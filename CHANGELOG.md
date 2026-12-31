@@ -111,15 +111,18 @@ cross-version compatibility promise.
   occurrence labels. `MatrixPresentation.SliceBarcodeTemplate.finitePart_toDiagram` identifies
   the finite part of an evaluated template with its finite-token endpoint multiset when every
   finite token has strictly increasing entrance heights on the line. `finiteTokens_eq_of_finitePart`
-  then recovers the client-label multiset for a field `k`, a two-coordinate presentation
+  applies to a field `k`, a two-coordinate presentation
   `X : MatrixPresentation k (Fin 2 → ℝ) g r`, and a positive affine line
-  `L : PositiveAffineLine 2`.
-  Its `hinj` premise is injectivity of the map from generator–relation labels in `Fin g × Fin r`
-  to their entrance-height pairs on the set of labels whose entrance heights are strictly
-  increasing. With the finite-type, strict-order and finite-part equality premises, its conclusion
-  is `(Finset.univ : Finset A).val.map label = T.finiteTokens`. The equality retains
-  multiplicities; essential labels with death `⊤` are
-  excluded by `finitePart`. `finiteTokenEquiv` with `finiteTokenEquiv_label` gives a
+  `L : PositiveAffineLine 2`. For a finite client type `A` and `label : A → Fin g × Fin r`,
+  `hstrict` requires strictly increasing entrance heights for every `e ∈ T.finiteTokens`, and
+  `hlabel` requires them for every client label. Its `hinj` premise requires endpoint-height
+  injectivity on the set of strictly ordered generator–relation pairs in `Fin g × Fin r`; its
+  `hfinite` premise equates `finitePart (T.toDiagram X L).points` with
+  `(Finset.univ : Finset A).val.map (fun a =>
+  (L.entrance (X.generatorGrade (label a).1), L.entrance (X.relationGrade (label a).2)))`.
+  The conclusion is `(Finset.univ : Finset A).val.map label = T.finiteTokens`, retaining
+  multiplicities; essential labels with death `⊤` are excluded by `finitePart`.
+  `finiteTokenEquiv` with `finiteTokenEquiv_label` gives a
   label-preserving equivalence onto the template's finite occurrences from a client occurrence
   type whose labels list the finite tokens with multiplicity.
   `TDA.Persistence.SliceOccurrenceLabelClientExamples` reindexes the matching returned by

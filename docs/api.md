@@ -2941,8 +2941,9 @@ finite points and essential births preserves multiset addition. `finitePart_sing
 the finite part of one point with a finite death as its endpoint pair. `finitePart_finiteEmbed` and
 `essentialPart_essentialEmbed` recover their corresponding multisets from the two explicit
 embeddings; `finitePart_essentialEmbed` and `essentialPart_finiteEmbed` give zero for the opposite
-parts. `TDA.Persistence.InterleavingsClientExamples` uses these laws
-to enumerate fresh finite diagram data through the public interface.
+parts. These laws specify how finite and essential projections act on multiset addition and the
+explicit embeddings. `TDA.Persistence.InterleavingsClientExamples` uses `finitePart_add` and
+`finitePart_singleton` to enumerate fresh finite diagram data through the public interface.
 Its `[2,7)` and `(3,8]` interval modules have finite-dimensional fibres, are left-bounded and
 q-tame (`clientLeft_finiteDimensional`, `clientRight_finiteDimensional`, `clientLeft_isLeftBounded`,
 `clientRight_isLeftBounded`, `clientLeftQTame`, `clientRightQTame`). Given `B` bounding their
@@ -3972,9 +3973,9 @@ rejected), `invalidPromiseReductionFixture` (its promise output has distance `3`
 `allEightSignsSyntaxFixture` proves syntax for `allEightSignVectors`;
 `allEightSignsOrdinaryReductionFixture` proves both `allEightSignVectors ∉ EUThreeSAT` and
 `reduceSAT allEightSignVectors ∉ problem`; `allEightSignsPromiseReductionFixture` proves exact
-distance `3` for its promise output; and `allEightSignsProducerFixture` states
-`reduceSAT allEightSignVectors = emitMaskLists
-  (maskToBirthLists allEightMaskInput, relationRows allEightMaskInput)`.
+distance `3` for its promise output; and `allEightSignsProducerFixture` states the equation
+`reduceSAT allEightSignVectors = emitMaskLists (maskToBirthLists M, relationRows M)`, where `M`
+denotes the fixture's all-eight-sign `MaskInput`.
 `emptyCNFReductionFixture` (YES outputs with promised distance `1`),
 `sparseLargeLabelReductionFixture` and `sparseLargeLabelProducerFixture` (YES preservation and
 producer equation for labels at `2^100` and above), `fixedPromiseWireShapeFixture` (16 relation
@@ -4947,9 +4948,11 @@ the bottleneck distance by any nonnegative uniform bound on the pointwise grade 
 `persistentVolumes k e b d` defines the chain constraint set for a degree-`p` birth face and
 degree-`p + 1` death face in a finite filtered complex over the field `k` with compatible
 order `e`. `prefixComplex_le_self` proves that each compatible-order prefix complex is a
-subcomplex of `K`. `boundary_single_faceBoundaryMatrix` identifies the boundary coefficient at
-`b` of the unit chain on `d` with the corresponding degreewise face-boundary matrix entry.
-Its chains have coefficient one at `d`, support strictly after `b` and at or before
+subcomplex of `K`; it uses finite `TotalFace K` and a compatible order but omits
+`[LinearOrder V]` while retaining the linearly ordered grade type.
+`boundary_single_faceBoundaryMatrix` identifies the boundary coefficient at `b` of the unit chain
+on `d` with the corresponding degreewise face-boundary matrix entry. The chain constraint set has
+coefficient one at `d`, support strictly after `b` and at or before
 `d`, nonzero boundary coefficient at `b`, and zero boundary coefficients at degree-`p` faces
 strictly between them. For every member, `persistentVolume_boundary_not_cycle_before_birth`,
 `persistentVolume_boundary_cycle_at_birth`, and
@@ -4959,8 +4962,9 @@ than that index, and one more than the zero-based index of `d`, respectively. Fo
 `IsPersistencePair`, `persistentVolume_boundary_not_boundary_before_death` excludes a
 boundary representation in the prefix ending just before `d`, and
 `exists_persistentVolume_of_isPersistencePair` constructs a member of the set.
-These declarations use a finite `TotalFace K`, linearly ordered vertices `V` and grades `α`,
-and a coefficient field `k`; the two declarations using `IsPersistencePair` also require
+The chain-constraint and boundary-matrix declarations use a finite `TotalFace K`, linearly
+ordered vertices `V` and grades `α`, and a coefficient field `k`; the two declarations using
+`IsPersistencePair` also require
 `[DecidableEq k]`. The examples include a two-triangle member of the constraint set and show
 that the single death triangle is not a member because its boundary is nonzero on the
 intervening diagonal. In the square fixture, `SquareVolume.faceBoundaryMatrix_eq_expected`
@@ -8724,8 +8728,8 @@ presentations of `f,g : C(X, ℝ)` on the same space `X` is at most
 `presented_distance_transport` preserves geometric distance under height-preserving homeomorphisms
 of the two presentation spaces. For a finite type `V : Type 1`, a simple graph `G : SimpleGraph V`,
 and vertex-height assignments `h` and `g`, `graphPL_lifted_presentation_bound` bounds the
-geometric distance of their lifted PL height presentations by the uniform distance between `h` and
-`g`.
+geometric distance of their lifted PL height presentations by
+`edist (UniformFun.ofFun h) (UniformFun.ofFun g)`.
 
 For continuous maps `φ : C(X, Y)` and `ψ : C(Y, X)`,
 `functionalDistortionCorrespondence φ ψ` is the union of the graph of `φ` and the swapped graph
@@ -12523,8 +12527,14 @@ distance inequality used by the projection lemmas. The module checks naturality 
 zero-radius unit, applies the projected graded isometry and finite-direction convolution
 bound, and uses fresh rational point clouds for normalized real-height matching, the
 unequal-cardinality infinite case, and rejection of the zero direction.
-The client declarations carry the relevant `HasDerivedCategory` instances for their sheaf
-categories as hypotheses.
+`projected_distance_bound_client` and `projected_witness_maps_client` take the witness section's
+`HasDerivedCategory` instances for sheaves on `space E`, `E × E`, the addition-cylinder and
+addition-chain spaces, `D E a`, `Z E a b`, `pt`, `Set.Icc a b`, `realLine`, and the indicated
+subsets of `ℝ × ℝ` and `ℝ × ℝ × ℝ` as hypotheses. The comparison clients
+`projected_comparison_natural_client` and `projected_comparison_zero_client` take instances for
+`space E`, `realLine`, `D E r`, and `D ℝ r` for every `r : ℝ`. The separate
+`clientLinearProjection_nonexpanding` theorem states only a norm inequality and has no
+`HasDerivedCategory` hypothesis.
 
 The named clients state the instantiated laws: `clientLinearProjection_nonexpanding` derives
 non-expansion when the continuous linear functional has operator norm at most one.
