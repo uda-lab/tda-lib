@@ -4213,6 +4213,10 @@ finite-presentation proof establishes all four. `FinitePresentationClosure` also
 identifies the descended distance on representatives. These statements include the zero ring, empty
 presentations and `n = 0`.
 
+When monotone reindexings `a` and `b` of `Fin n → ℝ` agree at every point,
+`CoordinateShift.reindexIso` gives a natural isomorphism from `reindex a M` to
+`reindex b M` for each persistence module `M`.
+
 The support and module constructors `finiteUpsetSupport` and `finiteUpsetModule` accept finite
 indexed families `f : Fin m → Fin n → ℝ`, including empty families and `n = 0`. The module is
 defined over a ring `k`. For `n > 0`, `finiteUpsetPairCost` for births `a` and `b` is
@@ -4581,6 +4585,9 @@ the ranks of all structure maps, including composites. The canonical object is
 the interval multiset; the chosen summands and isomorphism are not canonical. See
 [finite interval decomposition](math/finite-interval-decomposition.md).
 
+`FiniteInterval.alive_middle` states that if `i ≤ j ≤ ℓ` and a finite interval is
+alive at `i` and `ℓ`, then it is alive at `j`.
+
 For `t : BarcodeOccurrence N B` alive at stage `i : Fin N`,
 `barcodeOccurrenceGenerator` has scalar coefficient one at `t` and zero at every other
 occurrence, including other copies of the same interval. The generator belongs to the
@@ -4605,6 +4612,9 @@ is a downstream regression fixture. It replays
 existence and uniqueness of the barcode on a finite chain, the classification by ranks,
 uniqueness of a positive real realization, equality of the diagrams of filters with
 isomorphic sublevel modules, and the real interval decomposition.
+
+For a set `S` and indices `p` and `q`, `SupportInterval.map S` is the linear map from
+the supported fiber at `p` to the supported fiber at `q`.
 
 Over a linearly ordered index type,
 `SupportInterval.exists_smul_id` states that every endomorphism of

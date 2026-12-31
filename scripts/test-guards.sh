@@ -714,6 +714,12 @@ comparator_sorry_guard_case module_header 1 TDA.Fixture.target \
 module
 theorem TDA.Fixture.target : True := by sorry
 EOF
+comparator_sorry_guard_case module_declaration_name 0 TDA.Fixture.target <<'EOF'
+namespace TDA.Fixture
+noncomputable def module : Nat := 0
+theorem target : True := by sorry
+end TDA.Fixture
+EOF
 comparator_sorry_guard_case stop_tactic 1 TDA.Fixture.target \
   'stop is forbidden in ComparatorChallenge' <<'EOF'
 theorem TDA.Fixture.target : True := by sorry

@@ -40,7 +40,8 @@ def fiber {N : ℕ} {k : Type u} [Field k] (I : FiniteInterval N) (i : Fin N) :
     Submodule k k :=
   if I.alive i then ⊤ else ⊥
 
-private theorem alive_middle {N : ℕ} (I : FiniteInterval N) {i j ℓ : Fin N}
+/-- An interval containing two ordered indices contains each intermediate index. -/
+theorem alive_middle {N : ℕ} (I : FiniteInterval N) {i j ℓ : Fin N}
     (hij : i ≤ j) (hjℓ : j ≤ ℓ) (hi : I.alive i) (hℓ : I.alive ℓ) : I.alive j := by
   exact ⟨hi.1.trans (Fin.le_iff_val_le_val.mp hij),
     (Fin.le_iff_val_le_val.mp hjℓ).trans_lt hℓ.2⟩

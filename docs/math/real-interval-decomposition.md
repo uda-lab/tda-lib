@@ -26,6 +26,37 @@ grid, zero left tail, continuity condition, supplied basis, invertible
 structure maps, or prior decomposition. Its proof builds compatible interval
 pieces and then refines them to scalar copies.
 
+The persistence-module conventions are given in
+[multiparameter-foundations.md](multiparameter-foundations.md#library-conventions-used-by-the-statement).
+
+## Library conventions used by the statement
+
+All statements in this section are the library's own definitions and derived results.
+
+Let `k : Type u` be an arbitrary ring and `P : Type v` any type, with `u`
+and `v` independent. For a set `S ⊆ P` and `p : P`, `SupportInterval.fiber S p`
+is the top submodule of the left regular module `k` in `Submodule k k` if
+`p ∈ S`, and the bottom submodule otherwise. For `p ∉ S`,
+`SupportInterval.val_eq_zero` states that every `x : SupportInterval.fiber S p`
+has underlying coefficient `(x : k) = 0`.
+
+For any `p, q : P`, `SupportInterval.map S` is the `k`-linear map from
+`SupportInterval.fiber S p` to `SupportInterval.fiber S q`. If both `p ∈ S`
+and `q ∈ S`, it is the submodule inclusion, using the inclusion of the source
+fiber in the target fiber since both are top. Otherwise it is the zero linear
+map. These fiber and map constructions and the vanishing statement apply to
+arbitrary `S` in `P`, with no order assumption.
+
+Now equip `P` with a preorder and take `hS : S.OrdConnected`. This hypothesis
+says that if `p, r ∈ S` and `p ≤ q ≤ r`, then `q ∈ S`. It allows the empty
+set. `SupportInterval.module S hS` is in `PModule.{u,v,u} k P`, with carriers
+in the coefficient universe `u`. At `p` its object is the left `k`-module
+of elements of `SupportInterval.fiber S p`. For the arrow associated to any
+`p ≤ q` it uses the morphism with underlying linear map `SupportInterval.map S`.
+At a point outside `S` the zero map of its zero fiber is the identity. Along
+`p ≤ q ≤ r`, the composite equals the direct map, using order convexity when
+both endpoints are in `S`.
+
 ## Cuts and interval quotients
 
 A cut `c` partitions the real line into a downward-closed lower part and an

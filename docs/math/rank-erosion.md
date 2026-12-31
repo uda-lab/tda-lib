@@ -1,5 +1,8 @@
 # Weak-pair rank erosion
 
+The persistence-module and coordinate-reindexing conventions are stated in
+[multiparameter-foundations.md](multiparameter-foundations.md#library-conventions-used-by-the-statement).
+
 Let $M,N$ be persistence modules on $\mathbb R^n$ over a field $k$, with
 finite-dimensional fibers. The current API permits every $n\in\mathbb N$,
 including $n=0$. Write $r_M(a,b)$ for the dimension of the image of the actual

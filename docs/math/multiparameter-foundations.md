@@ -7,6 +7,60 @@ for finite rectangle sums, together with free presentations and lifting lemmas.
 Rank-exact resolutions are not covered here; minimal finite rank-projective resolutions are
 constructed in [finite rank-projective resolutions](finite-rank-projective-resolution.md).
 
+## Library conventions used by the statement
+
+All statements in this section are the library's own definitions and derived results.
+
+Let `R : Type u` be a ring, possibly noncommutative, and let `P : Type v` be a
+preorder. `PModule.{u,v,w} R P` is `P ⥤ ModuleCat.{w} R`, where the category of
+`P` has one arrow `homOfLE h` from `p` to `q` for `h : p ≤ q`. The universes
+`u`, `v` and `w` of the ring, index and module carriers are independent. A
+module `M` is covariant. Its `structureMap M h` is `M.map (homOfLE h)` from
+`M.obj p` to `M.obj q`, and `structureMapLinear M h` is the underlying
+`R`-linear map.
+
+For any `h : p ≤ p`, `structureMap_self` gives `structureMap M h = 𝟙 (M.obj p)`
+and `structureMapLinear_self` gives `structureMapLinear M h = LinearMap.id`.
+For `hpq : p ≤ q` and `hqr : q ≤ r`, `structureMap_comp` and
+`structureMapLinear_comp` give the equations
+
+```text
+structureMap M hpq ≫ structureMap M hqr = structureMap M (hpq.trans hqr)
+structureMapLinear M (hpq.trans hqr) =
+  (structureMapLinear M hqr).comp (structureMapLinear M hpq)
+```
+
+For a preorder `Q : Type x` and a monotone map `f : Q →o P`, `reindex f M`
+is the precomposition `f.toFunctor ⋙ M`, in `PModule.{u,x,w} R Q`. Here `x`
+is independent of `u`, `v` and `w`. By `reindex_obj` its value at `q` is
+`M.obj (f q)`. For `h : q₁ ≤ q₂`, `structureMap_reindex` and
+`structureMapLinear_reindex` identify its categorical and linear structure
+maps with `structureMap M (f.monotone' h)` and
+`structureMapLinear M (f.monotone' h)`, respectively. Reindexing is
+contravariant in the indexing map. `reindex_id` gives `reindex (OrderHom.id) M = M`,
+and for a further preorder `S : Type y` in an independent universe and
+`g : S →o Q`, `reindex_comp` gives
+`reindex g (reindex f M) = reindex (f.comp g) M`. Both are definitional equalities.
+
+For `M, N : PModule.{u,v,w} R P` and a natural transformation `α : M ⟶ N`,
+`reindexNatTrans f α : reindex f M ⟶ reindex f N` is left whiskering by
+`f.toFunctor`. Its component at `q : Q` is `α.app (f q)`
+(`reindexNatTrans_app`). For fixed `f` this action is covariant in the
+persistence modules. It preserves identity transformations
+(`reindexNatTrans_id`), and for `β : N ⟶ L` with `L` in the same functor
+category, `reindexNatTrans_comp` gives
+`reindexNatTrans f (α ≫ β) = reindexNatTrans f α ≫ reindexNatTrans f β`.
+
+For any `n : ℕ`, let `A = Fin n → ℝ` in universe zero with the coordinatewise
+preorder category. For `a, b : A →o A`, `h : ∀ p : A, a p = b p` and
+`M : PModule.{u,0,w} R A`, `CoordinateShift.reindexIso h M` is a natural
+isomorphism `reindex a M ≅ reindex b M`. It right-whiskers by `M` the natural
+isomorphism between `a.toFunctor` and `b.toFunctor` with components
+`eqToIso (h p)`. The transport is natural because the two paths around each
+square are arrows with the same endpoints in a preorder category. The forward
+and inverse components at `p` are `M.map (eqToHom (h p))` and
+`M.map (eqToHom ((h p).symm))`, respectively.
+
 ## Supports and rectangle transitions
 
 Fix a ring R and an order-convex subset S of a preorder P. The module

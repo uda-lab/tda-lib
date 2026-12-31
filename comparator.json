@@ -4,6 +4,9 @@
   "theorem_names": [
     "TDA.Probability.measure_missedCover_le_card_mul",
     "TDA.Persistence.nonempty_iso_iff_structureMapRank_eq",
+    "TDA.Persistence.exists_barcode_decomposition",
+    "TDA.Persistence.RealIntervalDecomposition.exists_interval_decomposition",
+    "TDA.Persistence.rankErosionDistance_le_coordinateInterleavingDistance",
     "TDA.Filtration.exists_compatibleOrder",
     "TDA.Stability.Flow.interleavingDist_triangle",
     "TDA.Persistence.PersistenceImage.norm_image_sub_le_matching",
