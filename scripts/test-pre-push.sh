@@ -747,6 +747,7 @@ source_dir_case comparator_data_is_build_relevant 0 'ComparatorChallenge/data/X.
 source_dir_case frontier_source_data_is_build_relevant 0 'frontier/TDAFrontier/sources/X.src'
 source_dir_case frontier_source_data_runs_frontier_gate 0 \
   'frontier/TDAFrontier/sources/X.src' --frontier
+source_dir_case comparator_contract_runs_frontier_gate 0 'comparator.json' --frontier
 source_dir_case documentation_classification_unchanged 1 'docs/guide.txt'
 source_dir_case source_dir_prefix_is_component_bounded 1 'TDAx/data/X.txt'
 source_dir_case outside_frontier_source_dir_skips_frontier_gate 1 \

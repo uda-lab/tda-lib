@@ -1641,6 +1641,21 @@ def run (s : Sparse) : List Record × ℕ :=
 /-- Decode one ordinary second Betti number from the retained column count. -/
 def decodeRank (c ans : ℕ) : ℕ := c - ans
 
+/-- Count reading the retained column count and subtracting one oracle answer. -/
+def decodeRankCounted (c ans : ℕ) : Counted ℕ :=
+  Counted.readField c fun count => Counted.natOp (count - ans)
+
+/-- The counted decoder returns the rank decoded from the retained column count. -/
+theorem decodeRankCounted_value (c ans : ℕ) :
+    (decodeRankCounted c ans).value = decodeRank c ans := by
+  rfl
+
+/-- The counted decoder charges one read and one subtraction, including their binds. -/
+theorem decodeRankCounted_work (c ans : ℕ) :
+    (decodeRankCounted c ans).work = 4 := by
+  simp [decodeRankCounted, Counted.readField, Counted.natOp, Counted.tick,
+    Counted.charge, Counted.bind, Counted.pure]
+
 private theorem columnRun_records {r : ℕ} (base : ℕ)
     (cols : List (List (Fin r))) :
     (columnRun base cols).stream = (emitColumns base cols).1 ∧
@@ -1987,6 +2002,13 @@ theorem run_work_exact (s : Sparse) :
   change (Counted.run s).work = _
   rw [Counted.run_work, Counted.runEval_work_exact]
 
+/-- The returned pair adds seven units to `runEval`'s accumulated work. -/
+theorem run_work_eq_runEval_work_add_seven (s : Sparse) :
+    (run s).2 = (runEval s).work + 7 := by
+  change (Counted.run s).work = _
+  rw [Counted.run_work]
+  rfl
+
 private theorem runEval_wordBound_eq (s : Sparse) :
     (runEval s).wordBound + 1 = 4096 * scale s := by
   cases s with
@@ -2106,10 +2128,7 @@ private theorem run_word_intermediates_bound (s : Sparse) :
     omega
   have hwork : (runEval s).work ≤ 16384 * scale s := by
     have hrun := run_work_bound s
-    have hrunEq : (run s).2 = (runEval s).work + 7 := by
-      change (Counted.run s).work = _
-      rw [Counted.run_work]
-      rfl
+    have hrunEq := run_work_eq_runEval_work_add_seven s
     omega
   have hword : (runEval s).wordBound =
       4096 * (1 + s.r + (columnRun (3 * s.r) s.cols).columnCount +

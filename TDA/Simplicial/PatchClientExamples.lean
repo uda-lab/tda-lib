@@ -186,11 +186,18 @@ private theorem parsed_faces : ∃ q, parseWire (runEval input).wire = some q �
 private theorem scale_input : scale input = 19 := by decide
 
 /-- The charged work is within the linear bound. -/
-private theorem work_input : (run input).2 + 1 ≤ 16384 * 19 :=
-  scale_input ▸ run_work_bound input
+private theorem work_input :
+    (run input).2 +
+      (decodeRankCounted (runEval input).columnCount (oracle (runEval input).wire)).work ≤
+        16384 * 19 := by
+  rw [run_work_exact, mass_input, decodeRankCounted_work]
+  norm_num [input]
 
-private theorem work_input_exact : (run input).2 + 1 = 67771 := by
-  rw [run_work_exact, mass_input]
+private theorem work_input_exact :
+    (run input).2 +
+      (decodeRankCounted (runEval input).columnCount (oracle (runEval input).wire)).work =
+        67774 := by
+  rw [run_work_exact, mass_input, decodeRankCounted_work]
   norm_num [input]
 
 /-- The numbers of records and of wire words. -/

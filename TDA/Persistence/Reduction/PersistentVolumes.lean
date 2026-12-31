@@ -19,9 +19,8 @@ variable {K : PreAbstractSimplicialComplex V} [Fintype (TotalFace K)]
 variable {α : Type w} [LinearOrder α] {f : FilterFunction K α}
 variable (k : Type u) [Field k] [DecidableEq k]
 
-/-- The constraint set stated for a birth–death pair in §2.3, p. 679, Eq. 10, using the
-library's normalization and boundary data. The term's attribution to the 2018 article is not
-compared with that article's text. -/
+/-- The constraint set for a birth–death pair, using the library's normalization and boundary
+data. Correspondence locator: `Obayashi23-VoR`, §2.3, p. 679, Eq. 10. -/
 def persistentVolumes (e : CompatibleOrder f) {p : ℕ}
     (b : Face K p) (d : Face K (p + 1)) : Set (Chain K k (p + 1)) :=
   {v | v d = 1 ∧
@@ -36,10 +35,44 @@ def persistentVolumes (e : CompatibleOrder f) {p : ℕ}
       (boundary K k p v) s = 0}
 
 omit [LinearOrder V] in
-private theorem prefixComplex_le_self (e : CompatibleOrder f) (t : ℕ) :
+/-- Every prefix complex from a compatible order is a subcomplex of the original complex. -/
+theorem prefixComplex_le_self (e : CompatibleOrder f) (t : ℕ) :
     e.prefixComplex t ≤ K := by
   intro s hs
   exact ((e.mem_prefixComplex t s).mp hs).1
+
+omit [Fintype (TotalFace K)] in
+private theorem boundary_single_coeff
+    (R : Type*) [CommRing R] {p : ℕ} (b : Face K p) (d : Face K (p + 1)) :
+    (boundary K R p (Finsupp.single d (1 : R))) b =
+      ∑ i : Fin (p + 2),
+        if deletedFace K p d i = b then (-1 : R) ^ (i : ℕ) else 0 := by
+  classical
+  rw [boundary_single]
+  rw [smul_apply, one_smul, sum_apply]
+  apply Finset.sum_congr rfl
+  intro i hi
+  by_cases hdel : deletedFace K p d i = b
+  · simp [hdel]
+  · simp [hdel]
+
+/-- Evaluation of a single-face boundary is the corresponding degreewise matrix entry. -/
+theorem boundary_single_faceBoundaryMatrix
+    {p : ℕ} (e : CompatibleOrder f) (b : Face K p) (d : Face K (p + 1)) :
+    (boundary K k p (Finsupp.single d (1 : k))) b =
+      faceBoundaryMatrix (K := K) k e (degreewiseFaceIndex (K := K) e p b)
+        (degreewiseFaceIndex (K := K) e (p + 1) d) := by
+  have hcoeff := boundary_single_coeff (K := K) k b d
+  letI : Fintype (Face K (p + 1)) := Fintype.ofFinite _
+  have hentry := faceBoundaryMatrix_of_degree (K := K) k e
+    (degreewiseFaceIndex (K := K) e p b)
+    (degreewiseFaceIndex (K := K) e (p + 1) d) p
+    (degreewiseFaceIndex_degree e p b) (degreewiseFaceIndex_degree e (p + 1) d)
+  rw [indexedFace_degreewiseFaceIndex e p b,
+    indexedFace_degreewiseFaceIndex e (p + 1) d] at hentry
+  have hmatrix := boundaryMatrix_apply K k p b d
+  rw [hmatrix] at hentry
+  exact hcoeff.trans hentry.symm
 
 omit [LinearOrder V] in
 private theorem faceIncl_injective {L M : PreAbstractSimplicialComplex V}

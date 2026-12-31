@@ -1072,6 +1072,10 @@ import TDA
 #print axioms TDA.Simplicial.Patch.run_correctness
 #print axioms TDA.Simplicial.Patch.emitColumnCounted_value
 #print axioms TDA.Simplicial.Patch.emitColumnCounted_work
+#print axioms TDA.Simplicial.Patch.decodeRankCounted_value
+#print axioms TDA.Simplicial.Patch.decodeRankCounted_work
+#print axioms TDA.Simplicial.Patch.run_work_eq_runEval_work_add_seven
+#print axioms TDA.Simplicial.Patch.parseRecord_encodeRecord_append
 
 -- Exact threshold source for three-dimensional matching.
 #print axioms TDA.Simplicial.Localization.rows
