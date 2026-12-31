@@ -109,7 +109,10 @@ cross-version compatibility promise.
   `exists_positiveSlope_candidate_dominating` is the resulting domination by a candidate point.
 - `SupportInterval.map` is the linear map between supported fibers at any two indices.
 - `CoordinateShift.reindexIso` identifies pointwise-equal reindexings of a persistence module.
+- `RealShift.reindexIso` identifies pointwise-equal real reindexings of a persistence module.
 - `FiniteInterval.alive_middle` preserves interval membership between live endpoints.
+- `indexPoint` maps finite index-bar endpoints through a grid and sends terminal death `N` to
+  `⊤`; `indexPoint_positive` proves strict endpoint order when the grid is strictly monotone.
 - `TDA.Persistence.MatrixPresentationSliceTemplateLabels` reindexes slice templates to client
   occurrence labels. `MatrixPresentation.SliceBarcodeTemplate.finitePart_toDiagram` identifies
   the finite part of an evaluated template with its finite-token endpoint multiset when every

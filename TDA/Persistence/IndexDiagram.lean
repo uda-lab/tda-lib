@@ -6,14 +6,16 @@ namespace TDA.Persistence
 
 variable {α : Type u} [LinearOrder α] {N : ℕ}
 
-private def indexPoint (v : Fin N → α) (I : FiniteInterval N) : α × WithTop α :=
+/-- Sends finite grid interval endpoints through `v`, with terminal death `N` sent to `⊤`. -/
+def indexPoint (v : Fin N → α) (I : FiniteInterval N) : α × WithTop α :=
   (v ⟨I.birth, lt_of_lt_of_le I.birth_lt_death I.death_le_size⟩,
    if hd : I.death < N then
      (v ⟨I.death, hd⟩ : WithTop α)
    else
      (⊤ : WithTop α))
 
-private theorem indexPoint_positive (v : Fin N → α) (hv : StrictMono v)
+/-- A strictly increasing grid sends each interval's birth strictly below its death. -/
+theorem indexPoint_positive (v : Fin N → α) (hv : StrictMono v)
     (I : FiniteInterval N) :
     ((indexPoint v I).1 : WithTop α) < (indexPoint v I).2 := by
   dsimp [indexPoint]
